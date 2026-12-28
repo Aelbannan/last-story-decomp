@@ -120,9 +120,9 @@ Em308ParmCrab::Em308ParmCrab(atn::Task* parent, const gs::NpcSetPoint* point)
     Event::String fileName(path + name);
     mParamFile.LoadRequest(fileName.c_str());
     mMoveSpeed = 0.5f;
-    mTackleSkill = db::GetSkill(1016);
-    mNeedleSkill = db::GetSkill(1015);
-    mBuildUpSkill = db::GetSkill(1024);
+    mTackleSkill = db::GetSkill(db::SKILL_ID_PALM_CRAB_CHARGE);
+    mNeedleSkill = db::GetSkill(db::SKILL_ID_PALM_CRAB_NEEDLE);
+    mBuildUpSkill = db::GetSkill(db::SKILL_ID_PALM_CRAB_REGENERATION);
     mUc001Efp.LoadRequest("/effect/ef_uc001.efp");
     mSk002dEfp.LoadRequest("/effect/ef_sk002d.efp");
     mUc007Efp.LoadRequest("/effect/ef_uc007.efp");
@@ -367,7 +367,7 @@ void Em308ParmCrab::Damaged(AttackInfo& info, int unused) {
         if (mActionMode == ACTION_MODE_NEEDLE) {
             info.mForce = atn::constant::VEC3_ZERO;
         }
-        if (!(atn::Abs(mGuardTheta) < FLT_EPSILON) && info.mSkill->mId != 209) {
+        if (!(atn::Abs(mGuardTheta) < FLT_EPSILON) && info.mSkill->mId != db::SKILL_ID_THRUST_SPIDER) {
             atn::Vector3 direction = (info.mHitPosition - mPosition).GetNormalize();
             if (mIsGuardReversed != 0) {
                 direction *= -1.0f;
@@ -404,7 +404,7 @@ void Em308ParmCrab::DamagedSub(AttackInfo& info) {
         StartDeath();
         return;
     }
-    if (info.mSkill != 0 && info.mSkill->mId == 6033) {
+    if (info.mSkill != 0 && info.mSkill->mId == db::SKILL_ID_SHADOW_STITCH) {
         StartFreeze();
     }
 }

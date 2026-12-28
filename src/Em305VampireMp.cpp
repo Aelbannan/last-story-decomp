@@ -299,7 +299,7 @@ void Em305VampireMp::Draw() {
 }
 
 void Em305VampireMp::Damaged(AttackInfo& info, int unused) {
-    if (mWeakenTimer <= 0 && info.mSkill->mId != 308) {
+    if (mWeakenTimer <= 0 && info.mSkill->mId != db::SKILL_ID_SILVER_ARROW) {
         info.mResult.mAmount = 0;
         info.mHitEffectType = info.mSkill->mHitEffectType;
         info.mEffectKind = AttackInfo::EFFECT_KIND_GUARDED;
@@ -311,7 +311,7 @@ void Em305VampireMp::Damaged(AttackInfo& info, int unused) {
         }
     } else {
         info.mForce *= 0.0f;
-        if (info.mSkill->mId == 308) {
+        if (info.mSkill->mId == db::SKILL_ID_SILVER_ARROW) {
             info.mFlags |= AttackInfo::FLAG_NO_DEFENSE;
         }
         ApplyDamage(info);
@@ -326,7 +326,7 @@ void Em305VampireMp::Damaged(AttackInfo& info, int unused) {
 void Em305VampireMp::DamagedSub(AttackInfo& info) {
     if ((mStatus.mCondition & CharaStatus::COND_DEAD) == CharaStatus::COND_DEAD) {
         StartDeath();
-    } else if (info.mSkill->mId == 308) {
+    } else if (info.mSkill->mId == db::SKILL_ID_SILVER_ARROW) {
         if (mWeakenTimer > 0) {
             StartStun();
         } else {

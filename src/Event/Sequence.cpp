@@ -211,7 +211,7 @@ void Sequence::StartEvent() {
             }
         }
     }
-    if (Manager::s_Instance->mStaffRoll != 0 && (mId == 9998 || mId == 5403)) {
+    if (Manager::s_Instance->mStaffRoll != 0 && (mId == db::EVENT_KANAN_SONG || mId == db::EVENT_EMBRACE)) {
         Manager::s_Instance->mStaffRoll->SetTaskPause(0);
         Manager::s_Instance->mStaffRoll->mScrollPos = 0.0f;
     }
@@ -250,12 +250,13 @@ void Sequence::EndEvent() {
     if (Manager::s_Instance == 0) {
         return;
     }
-    if (Manager::s_Instance->mStaffRoll != 0 && mId != 5403 && mId != 5407 && mId != 5406) {
+    if (Manager::s_Instance->mStaffRoll != 0 && mId != db::EVENT_EMBRACE && mId != db::EVENT_SHIP_MOVIE &&
+        mId != db::EVENT_STAFF_ROLL) {
         Manager::s_Instance->mStaffRoll->SetTaskPause(1);
         Manager::s_Instance->mStaffRoll->mScrollPos = 0.0f;
     }
     if (mType == TYPE_MAIN || mType == TYPE_IN_GAME) {
-        if (Config::instance_->mIsDemo == 0 || mId != 413) {
+        if (Config::instance_->mIsDemo == 0 || mId != db::EVENT_RETURN_TO_ABYSS) {
             Manager::s_Instance->RestoreBackup(mBgm, GetKeepActors());
         }
         for (int i = 0; i < 4; i++) {
@@ -314,7 +315,7 @@ void Sequence::RestoreActors() {
                 CrowdManager::sInstance->MeltTask();
             }
         }
-        if (Config::instance_->mIsDemo == 0 || mId != 413) {
+        if (Config::instance_->mIsDemo == 0 || mId != db::EVENT_RETURN_TO_ABYSS) {
             Manager::s_Instance->RestoreSounds(mBgm);
         }
     }
@@ -378,7 +379,7 @@ void Sequence::UpdateState() {
         }
         StartEvent();
         mState = STATE_PLAYING;
-        if (mId >= 9101 && mId <= 9106) {
+        if (mId >= db::EVENT_LANDMARK_FIRST && mId <= db::EVENT_LANDMARK_LAST) {
             atn::D2A_Task* task = mAnimations[0].GetObject();
             float width = atn::Font::instance_->GetFontSizeUnicode(
                 20.0f, task->GetVars().GetVariableString("mapName")->GetValue(0, 0).c_str(), true, 1, 0.0f);
@@ -393,7 +394,7 @@ void Sequence::UpdateState() {
         mDemoEndFrames = 0;
         // fall through
     case STATE_PAUSED:
-        if (Config::instance_->mIsDemo != 0 && mId == 413) {
+        if (Config::instance_->mIsDemo != 0 && mId == db::EVENT_RETURN_TO_ABYSS) {
             if (mDemoEndFrames > 0) {
                 if (--mDemoEndFrames == 0) {
                     mState = STATE_FINISH;
@@ -527,17 +528,17 @@ void Sequence::LoadResources() {
                     }
                 }
             }
-            if (mId == 9998) {
+            if (mId == db::EVENT_KANAN_SONG) {
                 Manager::s_Instance->CreateStaffRoll();
                 Manager::s_Instance->mStaffRoll->SetTaskPause(1);
             }
-            if (mId == 5403) {
+            if (mId == db::EVENT_EMBRACE) {
                 Manager::s_Instance->CreateStaffRoll();
                 Manager::s_Instance->mStaffRoll->SetTaskPause(1);
                 Manager::s_Instance->mStaffRoll->mSpeed /= 1.31f;
                 Manager::s_Instance->mStaffRoll->mStartWaitTime = 1763.0f;
             }
-            if (Config::instance_->mIsDemo != 0 && mId == 413) {
+            if (Config::instance_->mIsDemo != 0 && mId == db::EVENT_RETURN_TO_ABYSS) {
                 mDemoEnd = atn::D2A_Task::SetTask(this, "/data/d2anime/ui_demo_end.d2a", 0);
                 mDemoEnd->SetTaskPause(1);
                 mDemoEnd->SetLoop(0);
@@ -658,7 +659,7 @@ void Sequence::ReleaseResources(int deleteTasks) {
             mDialog->DeleteTask();
             mDialog = 0;
         }
-        if (Manager::s_Instance->mStaffRoll != 0 && mId != 5403 && mId != 5407) {
+        if (Manager::s_Instance->mStaffRoll != 0 && mId != db::EVENT_EMBRACE && mId != db::EVENT_SHIP_MOVIE) {
             Manager::s_Instance->DeleteStaffRoll();
         }
     }

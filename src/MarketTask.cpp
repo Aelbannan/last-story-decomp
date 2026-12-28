@@ -73,7 +73,7 @@ void MarketTask::Execute() {
     if (mSoundTimer <= 0 && mSound.GetCore() != 0) {
         mSound.Stop(90, 0);
     }
-    if (GameTask::instance_->GetGlobalFlag(250) != 1) {
+    if (GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_MARKET_STOPPED) != 1) {
         if (GameTask::instance_->mPlayTime != 0) {
             if (GameTask::instance_->mPlayTime % mInterval == 0) {
                 UpdatePrices();

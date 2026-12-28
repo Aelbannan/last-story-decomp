@@ -523,16 +523,16 @@ void DropItem::GiveItem() {
     }
     if (gManager2 != 0) {
         switch (mItem->mId) {
-        case 1101:
+        case ITEM_POINT_1:
             gManager2->AddScore(player, 1);
             break;
-        case 1102:
+        case ITEM_POINT_3:
             gManager2->AddScore(player, 3);
             break;
-        case 1103:
+        case ITEM_POINT_5:
             gManager2->AddScore(player, 5);
             break;
-        case 1104:
+        case ITEM_POINT_10:
             gManager2->AddScore(player, 10);
             break;
         }
@@ -565,7 +565,7 @@ int DropItem::GetEffectNo(int itemId) {
     } else if (item != 0 && item->mMenuCategory == db::Item::CATEGORY_ARROW) {
         kind = 4;
     }
-    if (item != 0 && item->mId == 411) {
+    if (item != 0 && item->mId == ITEM_TOY_COIN) {
         kind = 5;
     }
     return kind;

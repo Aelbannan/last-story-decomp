@@ -240,14 +240,16 @@ int CanSell(const db::Item* item) {
     if (item->mMenuCategory == db::Item::CATEGORY_PRECIOUS || item->mMenuCategory == db::Item::CATEGORY_COLOR) {
         return 0;
     }
-    if (item->mId == 101) {
+    if (item->mId == ITEM_ARROW) {
         return 0;
     }
     if (db::IsWeaponItemId(item->mId)) {
         if ((db::GetWeaponByItemId(item->mId)->mFlags & ArmsParam::FLAG_NO_SELL) == ArmsParam::FLAG_NO_SELL) {
             return 0;
         }
-        if (item->mId == 100621 && GameTask::instance_ != 0 && GameTask::instance_->GetGlobalFlag(283) == 0) {
+        if (item->mId == 100621 &&  // 「真のなまくら剣」
+            GameTask::instance_ != 0 &&
+            GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_SECOND_PLAYTHROUGH) == 0) {
             return 0;
         }
     }
@@ -264,10 +266,10 @@ int IsUnlimitedItem(const db::Item* item) {
     if (item->mMenuCategory == db::Item::CATEGORY_PRECIOUS) {
         return 1;
     }
-    return item->mId == 101;
+    return item->mId == ITEM_ARROW;
 }
 
-int fn_8021175C(const db::Item* item) { return item->mId == 101; }
+int fn_8021175C(const db::Item* item) { return item->mId == ITEM_ARROW; }
 
 const wchar_t* MakeUpgradeItemName(int id, int index) {
     wchar_t* name;

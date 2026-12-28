@@ -159,7 +159,7 @@ int ControlCannonThrow::Execute() {
     atn::Model* model = mOwner->GetModel();
     if (model->GetMotionFrame(0) >= 10.0f && mOwner->mCannonball != 0) {
         if (GameTask::Order() != 0 && GameTask::Order()->GetCurrentMap() != 0 &&
-            GameTask::Order()->GetCurrentMap()->GetMapId() == 11 &&
+            GameTask::Order()->GetCurrentMap()->GetMapId() == db::DUNGEON_LIZARD_HIDEOUT &&
             GameTask::Order()->GetCurrentMap()->GetMapSubId() == 3) {
             Em208Queen* queen = (Em208Queen*)EnemyManager::Order()->FindByScriptId(4);
             if (queen != 0 && queen->IsEating()) {
@@ -188,7 +188,7 @@ int ControlCannonThrow::Execute() {
         return 1;
     }
     if (GameTask::Order() != 0 && GameTask::Order()->GetCurrentMap() != 0 &&
-        GameTask::Order()->GetCurrentMap()->GetMapId() == 11 &&
+        GameTask::Order()->GetCurrentMap()->GetMapId() == db::DUNGEON_LIZARD_HIDEOUT &&
         GameTask::Order()->GetCurrentMap()->GetMapSubId() == 3) {
         Em208Queen* queen = (Em208Queen*)EnemyManager::Order()->FindByScriptId(4);
         if (queen != 0 && queen->IsEating()) {
@@ -222,7 +222,7 @@ int ControlCannonTarget::Execute() {
         bool hasQueen = false;
         ControlMoveCursor::RaisedArea param;
         if (GameTask::Order() != 0 && GameTask::Order()->GetCurrentMap() != 0 &&
-            GameTask::Order()->GetCurrentMap()->GetMapId() == 11 &&
+            GameTask::Order()->GetCurrentMap()->GetMapId() == db::DUNGEON_LIZARD_HIDEOUT &&
             GameTask::Order()->GetCurrentMap()->GetMapSubId() == 3) {
             Em208Queen* queen = (Em208Queen*)EnemyManager::Order()->FindByScriptId(4);
             if (queen != 0 && queen->IsEating()) {
@@ -238,7 +238,7 @@ int ControlCannonTarget::Execute() {
             MoveCursor(0, 30.0f, 450.0f, 2.0f * (float)M_PI);
         }
         if (GameTask::Order() != 0 && GameTask::Order()->GetCurrentMap() != 0 &&
-            GameTask::Order()->GetCurrentMap()->GetMapId() == 11 &&
+            GameTask::Order()->GetCurrentMap()->GetMapId() == db::DUNGEON_LIZARD_HIDEOUT &&
             GameTask::Order()->GetCurrentMap()->GetMapSubId() == 3) {
             Em208Queen* queen = (Em208Queen*)EnemyManager::Order()->FindByScriptId(4);
             if (queen != 0 && queen->IsEating()) {

@@ -216,7 +216,7 @@ int ControlCdnBetray::Execute() {
         }
     }
     if (model.GetMotionFrame(0) >= model.GetMotionEndFrame(0)) {
-        if (mOwner->mCharaId == 1) {
+        if (mOwner->mCharaId == db::CHARA_ID_ELZA) {
             mOwner->SetAITable(mOwner->mAiType, 0x238D);
         }
         mOwner->ClearAiAction(0, 1, 1, 1);

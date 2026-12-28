@@ -101,7 +101,7 @@ int ControlDropDown::Execute() {
                 }
             }
 
-            if (fell && !GameTask::instance_->GetGlobalFlag(299)) {
+            if (fell && !GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_GROUND_CHECK_OFF)) {
                 mOwner->SetPosition(mReturnPosition);
                 mOwner->SetVelocity(atn::constant::VEC3_ZERO);
                 mAcceleration = atn::constant::VEC3_ZERO;

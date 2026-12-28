@@ -385,7 +385,7 @@ int MotionObject::Damaged(GimmickDamageParam* param) {
         if (param->mSkill == 0) {
             return 0;
         }
-        if (param->mSkill->mId != 205 && param->mSkill->mId != 2000) {
+        if (param->mSkill->mId != db::SKILL_ID_VERTICAL_SLICE && param->mSkill->mId != db::SKILL_ID_CANNONBALL) {
             return 0;
         }
     }

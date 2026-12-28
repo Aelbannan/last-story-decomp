@@ -220,7 +220,7 @@ void EnemyQuarkFirst::Execute() {
                 mIsAttackNext = 0;
                 mIsGuardCounter = 1;
                 mHitId = BattleTask::instance_->GetHitId();
-                const db::Skill* skill = db::GetSkill(229);
+                const db::Skill* skill = db::GetSkill(db::SKILL_ID_GUARD_COUNTER_ENEMY);
                 mPrevSkill = mSkill;
                 mSkill = skill;
                 static_cast<chr::ControlGuardCounter*>(mControl.get())->SetGuarded(1);
@@ -706,8 +706,9 @@ void EnemyQuarkFirst::UpdateAction() {
                     atn::EffectManager::instance_->GroupSkip(&mBu047aEfp, 0, 10);
                     atn::SE::Play("SE_DG040_105", 1.0f, 0, -1);
                     BattleTask* battle = BattleTask::instance_;
-                    battle->Explode(PlayerManager::instance_->GetCharaTop(), db::GetSkill(1920), battle->GetHitId(),
-                                    mPosition, mRotation, 0.0f, 0, 30, -1, -1, 1.0f);
+                    battle->Explode(PlayerManager::instance_->GetCharaTop(),
+                                    db::GetSkill(db::SKILL_ID_QUARK_EVENT_HEAL), battle->GetHitId(), mPosition,
+                                    mRotation, 0.0f, 0, 30, -1, -1, 1.0f);
                     return;
                 }
             } else {
@@ -768,7 +769,7 @@ void EnemyQuarkFirst::UpdateAction() {
                 if (mCtrlModeSub == CTRL_SUB_ATTACK_LAST_ONE && mModel.GetMotionNo(0) == 366 &&
                     mControl->GetHitIndex() == 0 &&
                     !mTarget->mGuard) {
-                    if (IsHit(mTarget, db::GetSkill(227)) &&
+                    if (IsHit(mTarget, db::GetSkill(db::SKILL_ID_FINISHING_LAUNCH)) &&
                         !(mTarget->mCtrlMode == CONTROL_MODE_PROGRAM &&
                           mTarget->mCtrlModeSub == CTRL_SUB_DAMAGE_LAST_ONE)) {
                         mTarget->SetProgramControl(new (MEMORY_TAG_3, "", "", 0) chr::ControlDamageLastOne(

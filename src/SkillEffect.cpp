@@ -82,7 +82,7 @@ void SkillEffect::Start(const db::SkillBase* skill, CharaTask* owner, CharaTask*
         }
         if (mChangedSkill.mType == db::Skill::TYPE_RECOVER_CIRCLE) {
             mChangedSkill.mType = db::Skill::TYPE_MAGIC_CIRCLE;
-            const db::Skill* s = db::GetSkill(1684);
+            const db::Skill* s = db::GetSkill(db::SKILL_ID_DAMAGE_CIRCLE_TRIAL);
             if (s != 0) {
                 mChangedSkill.mId = s->mId;
                 mChangedSkill.mName = s->mName;
@@ -98,8 +98,8 @@ void SkillEffect::Start(const db::SkillBase* skill, CharaTask* owner, CharaTask*
             }
         } else if (mChangedSkill.mType == db::Skill::TYPE_MAGIC_CIRCLE) {
             mChangedSkill.mType = db::Skill::TYPE_RECOVER_CIRCLE;
-            const db::Skill* s1 = db::GetSkill(2028);
-            const db::Skill* s2 = db::GetSkill(20216);
+            const db::Skill* s1 = db::GetSkill(db::SKILL_ID_HEAL_CANNONBALL);
+            const db::Skill* s2 = db::GetSkill(db::SKILL_ID_HEAL);
             if (s1 != 0 && s2 != 0) {
                 mChangedSkill.mId = s2->mId;
                 mChangedSkill.mName = s2->mName;
@@ -135,7 +135,7 @@ void SkillEffect::Finish() {
     mState = STATE_FREE;
     if (mOwner != 0) {
         mOwner->RemoveSkillEffect(this);
-        if (mSkill->mId == 6004) {
+        if (mSkill->mId == db::SKILL_ID_ACCELERATE) {
             mOwner->RemoveBufferedSkill(mSkill, mOwner);
         }
     }
@@ -211,7 +211,7 @@ void SkillEffect::Update(int isPaused) {
                     mFrame++;
                 }
             }
-            if (mSkill->mId == 6004 || mSkill->mId == 6047) {
+            if (mSkill->mId == db::SKILL_ID_ACCELERATE || mSkill->mId == db::SKILL_ID_ANCIENT_BARRIER) {
                 if (mOwner != 0 && mOwner->IsFreezeTask()) {
                     mState = STATE_END;
                 }
@@ -444,8 +444,10 @@ bool FitToGround(atn::Vector3& position, atn::Vector3& rotation, int flag) {
             if (isAttr20) {
                 MapTask* map = GameTask::instance_ != 0 ? GameTask::instance_->GetCurrentMap() : 0;
                 if (map != 0 && map->mType == MapTask::MAP_TYPE_DUNGEON &&
-                    ((map->mId == 5 && map->mSubId == 3) || (map->mId == 14 && map->mSubId == 3) ||
-                     (map->mId == 24 && map->mSubId == 3) || (map->mId == 35 && map->mSubId == 3))) {
+                    ((map->mId == db::DUNGEON_CASTLE_BALL && map->mSubId == 3) ||
+                     (map->mId == db::DUNGEON_CASTLE_2 && map->mSubId == 3) ||
+                     (map->mId == db::DUNGEON_CASTLE_4 && map->mSubId == 3) ||
+                     (map->mId == db::DUNGEON_CASTLE_BOMBARDMENT && map->mSubId == 3))) {
                     position.y += 2.0f;
                 }
             }

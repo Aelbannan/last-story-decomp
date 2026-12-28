@@ -132,9 +132,9 @@ Em308InvertCrab::Em308InvertCrab(atn::Task* parent, const gs::NpcSetPoint* point
     mParamFile.LoadRequest(fileName.c_str());
     mMoveSpeed = 0.5f;
     mColliCapsule.ClearFlags(atn::ColliBase::FLAG_UPRIGHT);
-    mTackleSkill = db::GetSkill(1016);
-    mNeedleSkill = db::GetSkill(1015);
-    mBuildUpSkill = db::GetSkill(1024);
+    mTackleSkill = db::GetSkill(db::SKILL_ID_PALM_CRAB_CHARGE);
+    mNeedleSkill = db::GetSkill(db::SKILL_ID_PALM_CRAB_NEEDLE);
+    mBuildUpSkill = db::GetSkill(db::SKILL_ID_PALM_CRAB_REGENERATION);
     mMoveOption = 10;
     mUc001Efp.LoadRequest("/effect/ef_uc001.efp");
     mSk002dEfp.LoadRequest("/effect/ef_sk002d.efp");
@@ -392,7 +392,8 @@ bool Em308InvertCrab::IsOverWater() {
 }
 
 void Em308InvertCrab::Damaged(AttackInfo& info, int unused) {
-    if (info.mSkill->mId != 209 && mActionMode >= ACTION_MODE_RECOVER && mActionMode <= ACTION_MODE_FINISHED) {
+    if (info.mSkill->mId != db::SKILL_ID_THRUST_SPIDER && mActionMode >= ACTION_MODE_RECOVER &&
+        mActionMode <= ACTION_MODE_FINISHED) {
         info.mResult.mAmount = 0;
         info.mIsHateAdded = 0;
         info.mEffectKind = AttackInfo::EFFECT_KIND_GUARDED;
@@ -404,7 +405,7 @@ void Em308InvertCrab::Damaged(AttackInfo& info, int unused) {
         if (mActionMode == ACTION_MODE_NEEDLE) {
             info.mForce = atn::constant::VEC3_ZERO;
         }
-        if (!(atn::Abs(mGuardTheta) < FLT_EPSILON) && info.mSkill->mId != 209) {
+        if (!(atn::Abs(mGuardTheta) < FLT_EPSILON) && info.mSkill->mId != db::SKILL_ID_THRUST_SPIDER) {
             atn::Vector3 direction = (info.mHitPosition - mPosition).GetNormalize();
             if (mActionMode == ACTION_MODE_NEEDLE) {
                 direction *= -1.0f;
@@ -434,7 +435,7 @@ void Em308InvertCrab::DamagedSub(AttackInfo& info) {
         mNeedleChargeSound.Stop(15, 0);
     }
     if (IsDead()) {
-        if (info.mSkill->mId != 209) {
+        if (info.mSkill->mId != db::SKILL_ID_THRUST_SPIDER) {
             StartRecover();
         } else if (mDebugDisp != 0) {
             mStatus.ClearCondition(CharaStatus::COND_DEAD);

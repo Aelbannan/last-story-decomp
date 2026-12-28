@@ -10,6 +10,7 @@
 #include "SetConfig.h"
 #include "Event/Behavior.h"
 #include "atn/MemoryManager.h"
+#include "db/EventTable.h"
 
 // The objects that run the actions of an event, and the methods of Event::Sequence that use them. The name of the
 // file is descriptive, that of the class ActionProcessor is known from its RTTI.
@@ -325,9 +326,9 @@ void Sequence::ExecTransition(int stopActions) {
                     actor->ClearMotions();
                 }
             }
-            if (mId == 1511 || mId == 2113 ||
-                (mId == 3604 && GetCurrentCut() != 0 && GetCurrentCut()->mId == 0) ||
-                (mId == 5406 && GetCurrentCut() != 0 && GetCurrentCut()->mId == 3)) {
+            if (mId == db::EVENT_ELZA_WAKES_UP || mId == db::EVENT_ELZA_ROOM_2 ||
+                (mId == db::EVENT_LEAD_FRIENDS && GetCurrentCut() != 0 && GetCurrentCut()->mId == 0) ||
+                (mId == db::EVENT_STAFF_ROLL && GetCurrentCut() != 0 && GetCurrentCut()->mId == 3)) {
                 mIsCameraFree = 0;
             }
         } else {
@@ -518,7 +519,7 @@ void Sequence::UpdateActions() {
                     if (current->GetNextCutId() != current->GetId()) {
                         UpdateActions();
                     }
-                } else if (Config::Order()->mIsDemo != 0 && mId == 413) {
+                } else if (Config::Order()->mIsDemo != 0 && mId == db::EVENT_RETURN_TO_ABYSS) {
                     GameTask::Order()->StartFadeColor(-1, 0, 0, 0.0f);
                     SetState(STATE_PAUSE);
                 } else {

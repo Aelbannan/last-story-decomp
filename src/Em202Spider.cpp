@@ -447,7 +447,7 @@ void Em202Spider::DamagedSub(AttackInfo& info) {
         StartDeath();
         return;
     }
-    if (info.mSkill != 0 && info.mSkill->mId == 6033) {
+    if (info.mSkill != 0 && info.mSkill->mId == db::SKILL_ID_SHADOW_STITCH) {
         StartStun();
     }
     switch (mStartState) {

@@ -18,8 +18,8 @@ inline void EnemyLizerdBlade::FinishAction() {
 }
 
 EnemyLizerdBlade::EnemyLizerdBlade(atn::Task* parent, const gs::NpcSetPoint* point)
-    : EnemyTask(parent, point->mCharaId), mActionState(0), mPressTimer(0), mPressWaitTime(120), mPressSkillId(205),
-      mTackleTimer(0), mTackleWaitTime(120), mTackleSkillId(0), mTarget(0) {
+    : EnemyTask(parent, point->mCharaId), mActionState(0), mPressTimer(0), mPressWaitTime(120),
+      mPressSkillId(db::SKILL_ID_VERTICAL_SLICE), mTackleTimer(0), mTackleWaitTime(120), mTackleSkillId(0), mTarget(0) {
     mDissolveHeight = 45.0f;
     Event::String path("/database/chara/special/db_em_lizerd_blade.csv");
     const char* name = strstr(point->mUserData, "db_name=");

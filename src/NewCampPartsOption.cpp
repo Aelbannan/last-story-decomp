@@ -1035,7 +1035,7 @@ void NewCampPartsOption::UpdateItems(int num, int first) {
         }
         SaveSettings();
         if (mPage == PAGE_CONTROLLER && mItemIndex == 1 && item->mValue == 1) {
-            GameTask::Order()->SetGlobalFlagOnce(341);
+            GameTask::Order()->SetGlobalFlagOnce(TUTORIAL_MANUAL_MODE);
         }
     }
     if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_5)) {

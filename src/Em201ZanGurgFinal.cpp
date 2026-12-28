@@ -114,7 +114,7 @@ Em201ZanGurgFinal::Em201ZanGurgFinal(atn::Task* parent, const gs::NpcSetPoint* p
     mWe006Efp.LoadRequest("ef_we006.efp");
     mBs073fEfp.LoadRequest("ef_bs073f.efp");
     mIsHomingTarget = 1;
-    const ArmsParam* param = db::GetWeaponByItemId(0x18875);
+    const ArmsParam* param = db::GetWeaponByItemId(0x18875);  // 100469, 「ザンランス」
     mOwnSword = mSword = CreateArms(param->mCategory, param->mNumber, 0, this, 0);
 }
 
@@ -238,7 +238,7 @@ void Em201ZanGurgFinal::Execute() {
             mStatus.SetTensionRate(0.0f);
         }
     }
-    GameTask::Order()->SetGlobalFlag(918, 0, 0);
+    GameTask::Order()->SetGlobalFlag(GLOBAL_FLAG_ZANGURG_SWORD_TIME, 0, 0);
     if (mSwordOut != 0) {
         UpdateSword();
     }
@@ -426,7 +426,7 @@ void Em201ZanGurgFinal::Damaged(AttackInfo& info, int unused) {
                 info.mForce *= 0.0f;
             }
         } else {
-            if (info.mSkill->mId == 208 && mSwordOut == 0) {
+            if (info.mSkill->mId == db::SKILL_ID_GUARD_COUNTER && mSwordOut == 0) {
                 StartDropSword();
             }
             info.mIsGuarded = 1;
@@ -483,7 +483,7 @@ void Em201ZanGurgFinal::DamagedSub(AttackInfo& info) {
             if (mShieldHP < mMaxShieldHP / 2 && GameTask::Order()->GetLocalFlag(239) == 0) {
                 GameTask::Order()->SetLocalFlag(239, 1);
             }
-        } else if (info.mSkill->mId == 208 && mSwordOut == 0) {
+        } else if (info.mSkill->mId == db::SKILL_ID_GUARD_COUNTER && mSwordOut == 0) {
             StartDropSword();
         }
     }
@@ -551,11 +551,11 @@ void Em201ZanGurgFinal::DamagedSub(AttackInfo& info) {
         mStatus.mHP = 1.0f;
         if (mSequence == 0) {
             mIsDefeated = 1;
-            GameTask::Order()->SetGlobalFlag(917, 1, 0);
+            GameTask::Order()->SetGlobalFlag(GLOBAL_FLAG_ZANGURG_DEFEATED, 1, 0);
         } else {
             atn::EffectManager::GetInstance()->SetGroup(this, 101);
-            GameTask::Order()->SetGlobalFlag(917, 0, 0);
-            GameTask::Order()->SetGlobalFlag(918, 0, 0);
+            GameTask::Order()->SetGlobalFlag(GLOBAL_FLAG_ZANGURG_DEFEATED, 0, 0);
+            GameTask::Order()->SetGlobalFlag(GLOBAL_FLAG_ZANGURG_SWORD_TIME, 0, 0);
             if (GameTask::Order()->GetLocalFlag(234) == 0) {
                 GameTask::Order()->SetLocalFlag(234, 1);
                 PlayerTask* player = PlayerManager::Order()->GetLeader();
@@ -843,7 +843,7 @@ void Em201ZanGurgFinal::UpdateNormalAttack() {
         if (mExplosionTime > 0 && mActionTimer == 43) {
             StartExplosion("rightwepoint");
         }
-        const db::Skill* skill = db::GetSkill(0x60E);
+        const db::Skill* skill = db::GetSkill(db::SKILL_ID_LAST_ZANGURG_MELEE);
         CalcBaseMatrix();
         BattleTask::Order()->Attack(this, skill, mHitId, 0.0f, 30, -1);
     }
@@ -869,7 +869,8 @@ void Em201ZanGurgFinal::UpdateShot() {
             homing.mTurnAngleMax = 0.3f * (float)M_PI;
             homing.mTargetNode = atn::crc32("hips");
             BattleTask* battle = BattleTask::Order();
-            battle->Throw(this, db::GetSkill(0x617), left, mShotDirection, &homing, 0, 0, 0.0f, 1.0f);
+            battle->Throw(this, db::GetSkill(db::SKILL_ID_LAST_ZANGURG_NEEDLE_2), left, mShotDirection, &homing, 0, 0,
+                          0.0f, 1.0f);
             // The second one follows a magician.
             CharaTask* target = 0;
             for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0;
@@ -885,12 +886,15 @@ void Em201ZanGurgFinal::UpdateShot() {
             homing.mTurnAngleMax = 0.3f * (float)M_PI;
             homing.mTargetNode = atn::crc32("hips");
             battle = BattleTask::Order();
-            battle->Throw(this, db::GetSkill(0x617), right, mShotDirection, &homing, 0, 0, 0.0f, 1.0f);
+            battle->Throw(this, db::GetSkill(db::SKILL_ID_LAST_ZANGURG_NEEDLE_2), right, mShotDirection, &homing, 0, 0,
+                          0.0f, 1.0f);
         } else {
             BattleTask* battle = BattleTask::Order();
-            battle->Throw(this, db::GetSkill(0x60F), left, mShotDirection, 0, 0, 0, 0.0f, 1.0f);
+            battle->Throw(this, db::GetSkill(db::SKILL_ID_LAST_ZANGURG_NEEDLE), left, mShotDirection, 0, 0, 0, 0.0f,
+                          1.0f);
             battle = BattleTask::Order();
-            battle->Throw(this, db::GetSkill(0x60F), right, mShotDirection, 0, 0, 0, 0.0f, 1.0f);
+            battle->Throw(this, db::GetSkill(db::SKILL_ID_LAST_ZANGURG_NEEDLE), right, mShotDirection, 0, 0, 0, 0.0f,
+                          1.0f);
         }
     }
 }
@@ -902,21 +906,21 @@ void Em201ZanGurgFinal::UpdateCombo() {
         if (mExplosionTime > 0 && mActionTimer == 29) {
             StartExplosion("rightwepoint");
         }
-        const db::Skill* skill = db::GetSkill(0x610);
+        const db::Skill* skill = db::GetSkill(db::SKILL_ID_LAST_ZANGURG_COMBO_1);
         CalcBaseMatrix();
         BattleTask::Order()->Attack(this, skill, mHitId, 0.0f, 30, -1);
     } else if (mModel.GetMotionFrame(0) >= 44.0f && mModel.GetMotionFrame(0) <= 46.0f) {
         if (mExplosionTime > 0 && mActionTimer == 45) {
             StartExplosion("rightwepoint");
         }
-        const db::Skill* skill = db::GetSkill(0x611);
+        const db::Skill* skill = db::GetSkill(db::SKILL_ID_LAST_ZANGURG_COMBO_2);
         CalcBaseMatrix();
         BattleTask::Order()->Attack(this, skill, mHitId, 0.0f, 30, -1);
     } else if (mModel.GetMotionFrame(0) >= 70.0f && mModel.GetMotionFrame(0) <= 73.0f) {
         if (mExplosionTime > 0 && mActionTimer == 72) {
             StartExplosion("rightwepoint");
         }
-        const db::Skill* skill = db::GetSkill(0x612);
+        const db::Skill* skill = db::GetSkill(db::SKILL_ID_LAST_ZANGURG_COMBO_3);
         CalcBaseMatrix();
         BattleTask::Order()->Attack(this, skill, mHitId, 0.0f, 30, -1);
     }
@@ -942,7 +946,7 @@ void Em201ZanGurgFinal::UpdateShieldAttack() {
         if (mExplosionTime > 0 && mActionTimer == 15) {
             StartExplosion("leftwepoint");
         }
-        const db::Skill* skill = db::GetSkill(0x613);
+        const db::Skill* skill = db::GetSkill(db::SKILL_ID_LAST_ZANGURG_SHIELD);
         CalcBaseMatrix();
         BattleTask::Order()->Attack(this, skill, mHitId, 0.0f, 30, -1);
     }
@@ -953,7 +957,7 @@ void Em201ZanGurgFinal::UpdateHomingShots() {
         StartDefaultAction();
     } else if (mActionState == 0 && mModel.GetMotionFrame(0) >= 34.0f) {
         mActionState++;
-        const db::Skill* skill = db::GetSkill(0x61D);
+        const db::Skill* skill = db::GetSkill(db::SKILL_ID_LAST_ZANGURG_BURST);
         BattleTask* battle = BattleTask::Order();
         battle->Explode(this, skill, battle->GetHitId(), mPosition, mRotation, 0.0f, 0, 30, -1, -1, 1.0f);
         atn::static_vector<CharaTask*, 32> targets;
@@ -1026,7 +1030,8 @@ void Em201ZanGurgFinal::UpdateCatch() {
             StartExplosion("leftwepoint");
         }
         Battle::ApplyResult result;
-        Battle::ApplySkillChara(&result, db::GetSkill(0x61E), this, mCaughtChara, 0, Battle::gNullFactor, 0, 0);
+        Battle::ApplySkillChara(&result, db::GetSkill(db::SKILL_ID_LAST_ZANGURG_SLAM), this, mCaughtChara, 0,
+                                Battle::gNullFactor, 0, 0);
         if (mCaughtChara->IsDead()) {
             mCaughtChara->SetDead();
         }
@@ -1079,7 +1084,7 @@ void Em201ZanGurgFinal::UpdateRush() {
             mActionState = 2;
             StartMotion(332, 0);
         }
-        const db::Skill* skill = db::GetSkill(0x615);
+        const db::Skill* skill = db::GetSkill(db::SKILL_ID_LAST_ZANGURG_RUSH);
         CalcBaseMatrix();
         BattleTask::Order()->Attack(this, skill, mHitId, 0.0f, 30, -1);
     } else if (mActionState == 2) {
@@ -1087,7 +1092,7 @@ void Em201ZanGurgFinal::UpdateRush() {
         if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
             StartDefaultAction();
         } else if (mModel.GetMotionFrame(0) <= 15.0f) {
-            const db::Skill* skill = db::GetSkill(0x615);
+            const db::Skill* skill = db::GetSkill(db::SKILL_ID_LAST_ZANGURG_RUSH);
             CalcBaseMatrix();
             BattleTask::Order()->Attack(this, skill, mHitId, 0.0f, 30, -1);
         }
@@ -1183,7 +1188,7 @@ void Em201ZanGurgFinal::UpdateCounter() {
         if (mExplosionTime > 0 && mActionTimer == 20) {
             StartExplosion("rightwepoint");
         }
-        const db::Skill* skill = db::GetSkill(0x61C);
+        const db::Skill* skill = db::GetSkill(db::SKILL_ID_LAST_ZANGURG_COUNTER);
         CalcBaseMatrix();
         BattleTask::Order()->Attack(this, skill, mHitId, 0.0f, 30, -1);
     }
@@ -1241,7 +1246,7 @@ void Em201ZanGurgFinal::UpdateWarpAttack() {
         atn::Vector3 position = mPosition + GetDirection() * 20.0f;
         atn::EffectManager::GetInstance()->SetGroup(0, 0);
         atn::EffectManager::GetInstance()->PlayEfp(mWe006Efp, position, atn::constant::VEC3_ZERO, 3.0f);
-        const db::Skill* skill = db::GetSkill(0x619);
+        const db::Skill* skill = db::GetSkill(db::SKILL_ID_LAST_ZANGURG_GROUND);
         BattleTask* battle = BattleTask::Order();
         battle->Explode(this, skill, battle->GetHitId(), position, mRotation, 0.0f, 0, 30, -1, -1, 1.0f);
         atn::SE::Play("SE_MB099_003", position, 1.0f, 0, -1);
@@ -1560,7 +1565,7 @@ void Em201ZanGurgFinal::UpdateSword() {
                 mSwordState = 2;
                 mSwordRate = 2.0f;
                 int hitId = BattleTask::Order()->GetHitId();
-                const db::Skill* skill = db::GetSkill(0x61A);
+                const db::Skill* skill = db::GetSkill(db::SKILL_ID_LAST_ZANGURG_SWORD_THUNDER);
                 atn::EffectManager::GetInstance()->SetGroup(this, 1000);
                 atn::EffectManager::GetInstance()->PlayEfp(mBs065cEfp, mSwordEnd, mRotation, 1.0f);
                 BattleTask::Order()->Explode(this, skill, hitId, mSwordEnd, mRotation, 0.0f, 0, 30, -1, -1, 1.0f);
@@ -1589,7 +1594,7 @@ void Em201ZanGurgFinal::UpdateSword() {
                 (entry.mOwner->GetFlags() & atn::ColliBase::FLAG_CHARA) == atn::ColliBase::FLAG_CHARA) {
                 atn::Vector3 hitPosition = entry.mContact;
                 CharaTask* chara = (CharaTask*)entry.mOwner->GetOwner();
-                const db::Skill* skill = db::GetSkill(0x61B);
+                const db::Skill* skill = db::GetSkill(db::SKILL_ID_LAST_ZANGURG_SWORD_THROW);
                 atn::Vector3 direction = difference;
                 direction.y = 0.0f;
                 direction.Normalize();
@@ -1687,7 +1692,7 @@ void Em201ZanGurgFinal::UpdateSword() {
                     GameUI::instance_->ClearButtonHelp();
                 }
                 if (mIsFinalDefeated == 0) {
-                    GameTask::Order()->SetGlobalFlag(918, 1, 0);
+                    GameTask::Order()->SetGlobalFlag(GLOBAL_FLAG_ZANGURG_SWORD_TIME, 1, 0);
                 }
             }
         }
@@ -1698,14 +1703,14 @@ void Em201ZanGurgFinal::UpdateSword() {
     }
     case 3: {
         if (mIsFinalDefeated == 0) {
-            GameTask::Order()->SetGlobalFlag(918, 1, 0);
+            GameTask::Order()->SetGlobalFlag(GLOBAL_FLAG_ZANGURG_SWORD_TIME, 1, 0);
         }
         PlayerTask* player = PlayerManager::instance_->GetCharaTop();
         if (player->mCtrlMode == CONTROL_MODE_PROGRAM &&
             (player->mCtrlModeSub == CTRL_SUB_KNOCKDOWN || player->mCtrlModeSub == CTRL_SUB_SLIP)) {
             ExchangeSword(player);
             ReleaseSword(1);
-            GameTask::Order()->SetGlobalFlag(918, 0, 0);
+            GameTask::Order()->SetGlobalFlag(GLOBAL_FLAG_ZANGURG_SWORD_TIME, 0, 0);
             mWatchSword = 0;
         }
         break;
@@ -1768,7 +1773,7 @@ void Em201ZanGurgFinal::StartExplosion(const char* nodeName) {
         position = entry.mPosition;
     }
     int hitId = BattleTask::Order()->GetHitId();
-    const db::Skill* skill = db::GetSkill(0x616);
+    const db::Skill* skill = db::GetSkill(db::SKILL_ID_LAST_ZANGURG_METEOR);
     atn::EffectManager::GetInstance()->SetGroup(this, 1000);
     atn::EffectManager::GetInstance()->PlayEfp(mBs065cEfp, position, mRotation, 1.0f);
     BattleTask::Order()->Explode(this, skill, hitId, position, mRotation, 0.0f, 0, 30, -1, -1, 1.0f);

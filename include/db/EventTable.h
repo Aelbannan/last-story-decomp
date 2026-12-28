@@ -7,6 +7,42 @@
 #include "std/basic_string.h"
 
 namespace db {
+
+// Ids of the events that the code treats in a special way, event_id_table.csv. The names translate the titles; mv01 and
+// the like are movies.
+enum {
+    EVENT_MOVIE_1 = 405,              // 「mv01」
+    EVENT_RETURN_TO_ABYSS = 413,      // 「深淵への回帰」, the last one of the demo version
+    EVENT_MOVIE_6 = 507,              // 「mv06」
+    EVENT_MERCENARY_TRADE = 804,      // 「傭兵稼業」
+    EVENT_WAR_LION_END = 1248,        // 「ウォーライオンの最後」
+    EVENT_MEET_TASHA = 1316,          // 「タシャと合流」
+    EVENT_JILL_ASKS_ON = 1421,        // 「ジル更に追及」
+    EVENT_LIFE_ON_THE_BLADE = 1508,   // 「刃の上を歩く人生」
+    EVENT_MOVIE_4 = 1510,             // 「mv04」
+    EVENT_ELZA_WAKES_UP = 1511,       // 「エルザ起床」
+    EVENT_CONTROL_REALM = 2004,       // 「操りの領域」
+    EVENT_ELZA_ROOM_2 = 2113,         // 「エルザの自室からパート２」
+    EVENT_GURG_CASTLE = 3207,         // 「グルグ城」
+    EVENT_ELZA_DEPRESSED = 3303,      // 「落ち込むエルザ」
+    EVENT_LEAD_FRIENDS = 3604,        // 「仲間を導く」
+    EVENT_SEIREN_TRAPPED = 3609,      // 「セイレン出てこれない」
+    EVENT_JOIN_TALK = 3781,           // 「合流会話」
+    EVENT_LAST_COMBO = 4021,          // 「ラストコンボ」
+    EVENT_SONG = 4803,                // 「歌」
+    EVENT_EMBRACE = 5403,             // 「抱きしめる」
+    EVENT_STAFF_ROLL = 5406,          // 「スタッフロール」
+    EVENT_SHIP_MOVIE = 5407,          // 「船RTMV」
+    EVENT_DAY_TOWN_NARRATION = 9007,  // 「昼の町ナレーション」
+    EVENT_LANDMARK_FIRST = 9101,      // 「ランドマーク紹介（教会）」
+    EVENT_LANDMARK_FOUNTAIN = 9105,   // 「ランドマーク紹介（噴水広場（仮））」
+    EVENT_LANDMARK_LAST = 9106,       // 「ランドマーク紹介（職人通り）」
+    EVENT_FIND_PICKPOCKET = 9201,     // 「スリの青年発見」
+    EVENT_ROBE_MAN = 9203,            // 「ローブの男＠噴水広場」
+    EVENT_TOWN_REBUILT = 9901,        // 「街復興」
+    EVENT_KANAN_SONG = 9998           // 「カナンの歌声（キャラオフ）」
+};
+
 namespace Event {
 
 // Record of /boot/event_id_table.csv, sizeof 0x60. Constructor 0x8020F710.

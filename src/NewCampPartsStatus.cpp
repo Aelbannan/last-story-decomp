@@ -355,92 +355,92 @@ void NewCampPartsStatus::SetMemberTexts() {
         status->UpdateLevelSkills(member->mPlayerType);
         switch (member->mPlayerType) {
             case db::PLAYER_TYPE_ELZA:
-                if (leaderStatus->IsLearnedSkill(9, 0)) {
+                if (leaderStatus->IsLearnedSkill(db::SKILL_GROWTH_COMMAND_MODE, 0)) {
                     fn_80528458(task, &num, member);
                 }
-                AddSkill(task, status, 10, &num, member, 147);
-                if (status->IsLearnedSkill(63, 0)) {
-                    AddSkill(task, status, 63, &num, member, 334);
+                AddSkill(task, status, db::SKILL_GROWTH_GATHERING, &num, member, TUTORIAL_GATHERING_AND_CURE);
+                if (status->IsLearnedSkill(db::SKILL_GROWTH_GATHERING_BURST_3, 0)) {
+                    AddSkill(task, status, db::SKILL_GROWTH_GATHERING_BURST_3, &num, member, TUTORIAL_GATHERING_BURST);
                 }
-                AddSkill(task, status, 13, &num, member, 147);
-                AddSkill(task, status, 9, &num, member, 338);
-                AddSkill(task, status, 14, &num, member, 157);
-                AddSkill(task, status, 15, &num, member, 164);
-                AddSkill(task, status, 16, &num, member, 225);
-                AddSkill(task, status, 2, &num, member, 190);
-                tension = 28;
-                tutorial = 167;
+                AddSkill(task, status, db::SKILL_GROWTH_CURE, &num, member, TUTORIAL_GATHERING_AND_CURE);
+                AddSkill(task, status, db::SKILL_GROWTH_COMMAND_MODE, &num, member, TUTORIAL_COMMAND_MODE);
+                AddSkill(task, status, db::SKILL_GROWTH_SLASH, &num, member, TUTORIAL_SLASH);
+                AddSkill(task, status, db::SKILL_GROWTH_WIND, &num, member, TUTORIAL_WIND);
+                AddSkill(task, status, db::SKILL_GROWTH_VERTICAL_SLICE, &num, member, TUTORIAL_VERTICAL_SLICE);
+                AddSkill(task, status, db::SKILL_GROWTH_GUARD_COUNTER, &num, member, TUTORIAL_GUARD_COUNTER);
+                tension = db::SKILL_GROWTH_ACCELERATE;
+                tutorial = TUTORIAL_ACCELERATE;
                 break;
             case db::PLAYER_TYPE_KANAN:
-                if (status->IsLearnedSkill(50, 0)) {
-                    AddSkill(task, status, 50, &num, member, -1);
-                } else if (status->IsLearnedSkill(49, 0)) {
-                    AddSkill(task, status, 49, &num, member, -1);
+                if (status->IsLearnedSkill(db::SKILL_GROWTH_SHINING, 0)) {
+                    AddSkill(task, status, db::SKILL_GROWTH_SHINING, &num, member, -1);
+                } else if (status->IsLearnedSkill(db::SKILL_GROWTH_HOLY, 0)) {
+                    AddSkill(task, status, db::SKILL_GROWTH_HOLY, &num, member, -1);
                 }
-                if (status->IsLearnedSkill(26, 0)) {
-                    AddSkill(task, status, 26, &num, member, -1);
-                } else if (status->IsLearnedSkill(25, 0)) {
-                    AddSkill(task, status, 25, &num, member, -1);
+                if (status->IsLearnedSkill(db::SKILL_GROWTH_RECOVER, 0)) {
+                    AddSkill(task, status, db::SKILL_GROWTH_RECOVER, &num, member, -1);
+                } else if (status->IsLearnedSkill(db::SKILL_GROWTH_HEAL, 0)) {
+                    AddSkill(task, status, db::SKILL_GROWTH_HEAL, &num, member, -1);
                 }
-                tension = 60;
-                tutorial = 197;
+                tension = db::SKILL_GROWTH_ANCIENT_BARRIER;
+                tutorial = TUTORIAL_ANCIENT_BARRIER;
                 break;
             case db::PLAYER_TYPE_QUARK:
-                if (leaderStatus->IsLearnedSkill(9, 0)) {
+                if (leaderStatus->IsLearnedSkill(db::SKILL_GROWTH_COMMAND_MODE, 0)) {
                     fn_80528458(task, &num, member);
                 }
-                if (status->IsLearnedSkill(34, 0)) {
-                    AddSkill(task, status, 34, &num, member, -1);
+                if (status->IsLearnedSkill(db::SKILL_GROWTH_FULL_COUNTER, 0)) {
+                    AddSkill(task, status, db::SKILL_GROWTH_FULL_COUNTER, &num, member, -1);
                 } else {
-                    AddSkill(task, status, 54, &num, member, -1);
+                    AddSkill(task, status, db::SKILL_GROWTH_FULL_GUARD, &num, member, -1);
                 }
-                AddSkill(task, status, 3, &num, member, -1);
-                tension = 36;
-                tutorial = 192;
+                AddSkill(task, status, db::SKILL_GROWTH_GUARD_COUNTER_2, &num, member, -1);
+                tension = db::SKILL_GROWTH_DEATH_SENTENCE;
+                tutorial = TUTORIAL_DEATH_SENTENCE;
                 break;
             case db::PLAYER_TYPE_SEIREN:
-                if (leaderStatus->IsLearnedSkill(9, 0)) {
+                if (leaderStatus->IsLearnedSkill(db::SKILL_GROWTH_COMMAND_MODE, 0)) {
                     fn_80528578(task, &num, member);
                 }
-                AddSkill(task, status, 54, &num, member, -1);
-                AddSkill(task, status, 3, &num, member, -1);
-                tension = 53;
-                tutorial = 195;
+                AddSkill(task, status, db::SKILL_GROWTH_FULL_GUARD, &num, member, -1);
+                AddSkill(task, status, db::SKILL_GROWTH_GUARD_COUNTER_2, &num, member, -1);
+                tension = db::SKILL_GROWTH_SHADOW_STITCH;
+                tutorial = TUTORIAL_SHADOW_STITCH;
                 break;
             case db::PLAYER_TYPE_YURIS:
-                if (status->IsLearnedSkill(19, 0)) {
-                    AddSkill(task, status, 19, &num, member, -1);
-                } else if (status->IsLearnedSkill(18, 0)) {
-                    AddSkill(task, status, 18, &num, member, -1);
+                if (status->IsLearnedSkill(db::SKILL_GROWTH_PROMINENCE, 0)) {
+                    AddSkill(task, status, db::SKILL_GROWTH_PROMINENCE, &num, member, -1);
+                } else if (status->IsLearnedSkill(db::SKILL_GROWTH_FLARE, 0)) {
+                    AddSkill(task, status, db::SKILL_GROWTH_FLARE, &num, member, -1);
                 }
-                AddSkill(task, status, 59, &num, member, -1);
-                tension = 41;
-                tutorial = 193;
+                AddSkill(task, status, db::SKILL_GROWTH_REVERSE, &num, member, -1);
+                tension = db::SKILL_GROWTH_METEOR;
+                tutorial = TUTORIAL_METEOR;
                 break;
             case db::PLAYER_TYPE_MANAMIA:
-                if (status->IsLearnedSkill(26, 0)) {
-                    AddSkill(task, status, 26, &num, member, -1);
-                } else if (status->IsLearnedSkill(25, 0)) {
-                    AddSkill(task, status, 25, &num, member, -1);
+                if (status->IsLearnedSkill(db::SKILL_GROWTH_RECOVER, 0)) {
+                    AddSkill(task, status, db::SKILL_GROWTH_RECOVER, &num, member, -1);
+                } else if (status->IsLearnedSkill(db::SKILL_GROWTH_HEAL, 0)) {
+                    AddSkill(task, status, db::SKILL_GROWTH_HEAL, &num, member, -1);
                 }
-                if (status->IsLearnedSkill(57, 0)) {
-                    AddSkill(task, status, 57, &num, member, -1);
-                } else if (status->IsLearnedSkill(56, 0)) {
-                    AddSkill(task, status, 56, &num, member, -1);
+                if (status->IsLearnedSkill(db::SKILL_GROWTH_FOREST, 0)) {
+                    AddSkill(task, status, db::SKILL_GROWTH_FOREST, &num, member, -1);
+                } else if (status->IsLearnedSkill(db::SKILL_GROWTH_PLANT, 0)) {
+                    AddSkill(task, status, db::SKILL_GROWTH_PLANT, &num, member, -1);
                 }
-                tension = 1;
-                tutorial = 194;
+                tension = db::SKILL_GROWTH_REVIVE;
+                tutorial = TUTORIAL_REVIVE;
                 break;
             case db::PLAYER_TYPE_JACKAL:
-                if (status->IsLearnedSkill(23, 0)) {
-                    AddSkill(task, status, 23, &num, member, -1);
-                } else if (status->IsLearnedSkill(22, 0)) {
-                    AddSkill(task, status, 22, &num, member, -1);
+                if (status->IsLearnedSkill(db::SKILL_GROWTH_BLIZZARD, 0)) {
+                    AddSkill(task, status, db::SKILL_GROWTH_BLIZZARD, &num, member, -1);
+                } else if (status->IsLearnedSkill(db::SKILL_GROWTH_FREEZE, 0)) {
+                    AddSkill(task, status, db::SKILL_GROWTH_FREEZE, &num, member, -1);
                 }
-                AddSkill(task, status, 44, &num, member, -1);
-                AddSkill(task, status, 3, &num, member, -1);
-                tension = 39;
-                tutorial = 196;
+                AddSkill(task, status, db::SKILL_GROWTH_BERSERKER, &num, member, -1);
+                AddSkill(task, status, db::SKILL_GROWTH_GUARD_COUNTER_2, &num, member, -1);
+                tension = db::SKILL_GROWTH_ABSOLUTE_ZERO;
+                tutorial = TUTORIAL_ABSOLUTE_ZERO;
                 break;
         }
         if (status->IsLearnedSkill(tension, 0)) {

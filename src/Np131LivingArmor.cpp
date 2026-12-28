@@ -118,8 +118,8 @@ void Np131LivingArmor::Execute() {
                 position.y += 8.0f;
                 atn::EffectManager::instance_->GroupClear(&mStartEff, 0, 1);
                 BattleTask* battle = BattleTask::instance_;
-                battle->Explode(this, db::GetSkill(0x7F1), battle->GetHitId(), mPosition, mRotation, 0.0f, 0, 30, -1,
-                                -1, 1.0f);
+                battle->Explode(this, db::GetSkill(db::SKILL_ID_SOUL_EXPLOSION), battle->GetHitId(), mPosition,
+                                mRotation, 0.0f, 0, 30, -1, -1, 1.0f);
                 SetDead();
                 mExplodeState = 2;
             }

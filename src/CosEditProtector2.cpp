@@ -96,8 +96,8 @@ void CosEditProtector::ExecColorMenu() {
                     PlaySystemSe(11);
                     return;
                 }
-                if (!GameTask::instance_->GetGlobalFlag(327)) {
-                    GameTask::instance_->SetGlobalFlag(327, 1, 0);
+                if (!GameTask::instance_->GetGlobalFlag(TUTORIAL_INVISIBLE_DYE)) {
+                    GameTask::instance_->SetGlobalFlag(TUTORIAL_INVISIBLE_DYE, 1, 0);
                 }
                 if (Inventory::instance_->GetInvisibleItemNum(0) > 0 ||
                     Inventory::instance_->GetInvisibleItemNum(1) > 0) {

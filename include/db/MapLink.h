@@ -6,6 +6,21 @@ namespace db {
 
 // The places of the map screen: where they lead to, how they are shown and their names. All names are descriptive.
 
+// Numbers of the places of the map menu, maplink_name_xx.u16, that the code itself uses. The names translate the
+// titles.
+enum {
+    PLACE_ARIEL_TAVERN = 201,         // 「アリエルの酒場」
+    PLACE_ARENA = 203,                // 「闘技場」
+    PLACE_CENTRAL_SQUARE = 205,       // 「中央広場」
+    PLACE_SARMANDLE_TAVERN = 208,     // 「酒場サルマンドル」
+    PLACE_CANNON_CONTROL_ROOM = 310,  // 「砲台管制室」
+    PLACE_LIVING_AREA = 312,          // 「生活エリア」
+    PLACE_TOWER_OF_TRIALS = 314,      // 「試練の塔」
+    PLACE_GURG_SHIP = 403,            // 「グルグ船」
+    PLACE_TO_GURG_SHIP = 504,         // 「グルグ船へ……」
+    PLACE_TRISTA_SHIP = 630           // 「トリスタ船」
+};
+
 // Cell of /boot/maplink_jump.csv, like "wd000_00:1", sizeof 8. Constructor 0x80216488.
 struct MapLinkJump {
     MapLinkJump() : mMapType(0), mMapNo(0), mSubNo(0), mPoint(0) {}

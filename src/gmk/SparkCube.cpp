@@ -291,8 +291,9 @@ int SparkCube::Damaged(GimmickDamageParam* param) {
             return 0;
         }
         if (param->mSkill != 0) {
-            if ((param->mSkill->mId >= 1933 && param->mSkill->mId <= 1935) ||
-                param->mSkill->mId == 1925) {
+            if ((param->mSkill->mId >= db::SKILL_ID_QUARK_DEATH_RAIN &&
+                 param->mSkill->mId <= db::SKILL_ID_QUARK_DEATH_RAIN_2) ||
+                param->mSkill->mId == db::SKILL_ID_QUARK_SONIC_WAVE) {
                 return 0;
             }
             if ((param->mSkill->mFlags & db::Skill::FLAG_DIFFUSION) == db::Skill::FLAG_DIFFUSION) {

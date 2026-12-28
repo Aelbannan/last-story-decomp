@@ -60,15 +60,15 @@ bool CrossbowMenuTask::Query() {
 }
 
 void CrossbowMenuTask::MakeItemList() {
-    mDefaultItemId = GameTask::instance_->GetGlobalFlag(0x6D);
+    mDefaultItemId = GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_DEFAULT_ARROW);
     if (mDefaultItemId == 0) {
-        mDefaultItemId = 101;
+        mDefaultItemId = ITEM_ARROW;
     } else if (mIsSingle != 0) {
         mCursor = 0;
     }
     mItemIds.clear();
     mIsSingle = 1;
-    const ArrowSet* arrowSet = GetArrowSet(GameTask::instance_->GetGlobalFlag(0x64));
+    const ArrowSet* arrowSet = GetArrowSet(GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_ARROW_SET));
     if (arrowSet == 0 || arrowSet->mItemIds.size() == 0) {
         mItemIds.push_back(mDefaultItemId);
         for (int i = 0; i < db::GetSkillNum(); i++) {
@@ -196,21 +196,21 @@ void CrossbowMenuTask::SetArrowSlot(int index, int slot) {
     if (IsUnlimitedItem(item) != 0) {
         strcpy(numStr, "--");
     }
-    int flag = GameTask::instance_->GetGlobalFlag(0xDA);
-    if (flag > 0 && item->mId == 101) {
+    int flag = GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_ARROW_DAMAGE);
+    if (flag > 0 && item->mId == ITEM_ARROW) {
         atn::swprintf(nameBuf, L"%s + %d", item->mName, flag / 10);
     } else {
         atn::swprintf(nameBuf, L"%s", item->mName);
     }
-    if (gManager2 != 0 && item->mId == 101) {
+    if (gManager2 != 0 && item->mId == ITEM_ARROW) {
         PlayerTask* player = PlayerManager::instance_->GetCharaTop();
         int skillId = 0;
-        if (player->mParam->mJobType == CharaParam::JOB_TYPE_ATTACK_MAGIC || player->mCharaId == 700018) {
+        if (player->mParam->mJobType == CharaParam::JOB_TYPE_ATTACK_MAGIC || player->mCharaId == db::CHARA_ID_MP_ZEFA) {
             const db::Skill* skill = db::GetSkill(player->mStatus.mSkillPacks[0].mSkillIds[0]);
             if (skill != 0 && skill->mWeakSkillId > 0) {
                 skillId = skill->mWeakSkillId;
             }
-        } else if (player->mCharaId == 700022 || player->mCharaId == 700023) {
+        } else if (player->mCharaId == db::CHARA_ID_MP_ZANGURG || player->mCharaId == db::CHARA_ID_MP_BERITH) {
             skillId = player->mStatus.mSkillPacks[1].mSkillIds[0];
         }
         if (skillId > 0) {
@@ -272,7 +272,7 @@ int CrossbowMenuTask::GetSelectedSkillId() const {
     if (itemId != 0 && Inventory::instance_->GetItemNum(itemId) > 0) {
         const db::Item* item = db::GetItem(itemId);
         skillId = item->mSkillId;
-        if (itemId == 0x71) {
+        if (itemId == ITEM_FIREWORK) {
             skillId += rand() % 3;
         }
     }
@@ -291,22 +291,22 @@ void CrossbowMenuTask::UseSelectedArrow() {
 
 CrossbowMenuTask::ArrowIcon CrossbowMenuTask::GetArrowIcon(const db::Item* item) {
     if (item != 0) {
-        if (item->mId == 0x69) {
+        if (item->mId == ITEM_BURST_ARROW) {
             return sArrowIcons[1];
         }
-        if (item->mId == 0x71) {
+        if (item->mId == ITEM_FIREWORK) {
             return sArrowIcons[4];
         }
-        if (item->mId == 0x6F) {
+        if (item->mId == ITEM_CHARM_ARROW) {
             return sArrowIcons[5];
         }
-        if (item->mId == 0x70) {
+        if (item->mId == ITEM_PRANK_BANANA) {
             return sArrowIcons[6];
         }
-        if (item->mId == 0x6C) {
+        if (item->mId == ITEM_DESTRUCT_ARROW) {
             return sArrowIcons[1];
         }
-        if (item->mId == 0x72) {
+        if (item->mId == ITEM_HEAL_ARROW) {
             return sArrowIcons[4];
         }
         for (int i = 0; i < 2; i++) {

@@ -21,9 +21,24 @@ struct CharaFlag {
 };
 
 static const CharaFlag sCharaFlags[3][6] = {
-    {{200, 100401}, {201, 100201}, {202, 0}, {203, 101101}, {204, 100601}, {205, 0}},
-    {{200, 0}, {201, 100401}, {202, 100201}, {203, 0}, {204, 101101}, {205, 100601}},
-    {{200, 100601}, {201, 0}, {202, 100401}, {203, 100201}, {204, 0}, {205, 101101}},
+    {{200, db::CHARA_ID_YURIS},
+     {201, db::CHARA_ID_QUARK},
+     {202, 0},
+     {203, db::CHARA_ID_LOTTA},
+     {204, db::CHARA_ID_JACKAL},
+     {205, 0}},
+    {{200, 0},
+     {201, db::CHARA_ID_YURIS},
+     {202, db::CHARA_ID_QUARK},
+     {203, 0},
+     {204, db::CHARA_ID_LOTTA},
+     {205, db::CHARA_ID_JACKAL}},
+    {{200, db::CHARA_ID_JACKAL},
+     {201, 0},
+     {202, db::CHARA_ID_YURIS},
+     {203, db::CHARA_ID_QUARK},
+     {204, 0},
+     {205, db::CHARA_ID_LOTTA}},
 };
 
 inline void Em002_01BlackSkelton::ChangeAction(int action) {
@@ -96,7 +111,7 @@ void Em002_01BlackSkelton::Execute() {
                 case db::PLAYER_TYPE_YURIS:
                     GameTask::instance_->SetLocalFlag(242, 1);
                     break;
-                case 11:
+                case db::PLAYER_TYPE_LOTTA:
                     GameTask::instance_->SetLocalFlag(243, 1);
                     break;
                 }
@@ -299,7 +314,7 @@ void Em002_01BlackSkelton::UpdateEnterCoffin() {
         case db::PLAYER_TYPE_YURIS:
             GameTask::instance_->SetLocalFlag(32, 1);
             break;
-        case 11:
+        case db::PLAYER_TYPE_LOTTA:
             GameTask::instance_->SetLocalFlag(33, 1);
             break;
         }

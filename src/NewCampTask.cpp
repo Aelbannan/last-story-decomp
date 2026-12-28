@@ -333,30 +333,30 @@ void NewCampTask::Open(const OpenOption& option) {
         for (unsigned int i = 1; i < Inventory::PARTY_MAX; i++) {
             int isAway = 0;
             switch (i) {
-                case 0:
-                    isAway = GameTask::Order()->GetGlobalFlag(292);
+                case db::PLAYER_TYPE_ELZA:
+                    isAway = GameTask::Order()->GetGlobalFlag(GLOBAL_FLAG_ELZA_AWAY);
                     break;
-                case 1:
-                    isAway = GameTask::Order()->GetGlobalFlag(293);
+                case db::PLAYER_TYPE_KANAN:
+                    isAway = GameTask::Order()->GetGlobalFlag(GLOBAL_FLAG_KANAN_AWAY);
                     if (GameTask::Order()->GetSceneNo() <= 109000 &&
-                        GameTask::Order()->GetGlobalFlag(1892) < 1) {
+                        GameTask::Order()->GetGlobalFlag(GLOBAL_FLAG_KANAN_JOINED) < 1) {
                         isAway = 1;
                     }
                     break;
-                case 2:
-                    isAway = GameTask::Order()->GetGlobalFlag(294);
+                case db::PLAYER_TYPE_QUARK:
+                    isAway = GameTask::Order()->GetGlobalFlag(GLOBAL_FLAG_QUARK_AWAY);
                     break;
-                case 3:
-                    isAway = GameTask::Order()->GetGlobalFlag(295);
+                case db::PLAYER_TYPE_SEIREN:
+                    isAway = GameTask::Order()->GetGlobalFlag(GLOBAL_FLAG_SEIREN_AWAY);
                     break;
-                case 4:
-                    isAway = GameTask::Order()->GetGlobalFlag(296);
+                case db::PLAYER_TYPE_YURIS:
+                    isAway = GameTask::Order()->GetGlobalFlag(GLOBAL_FLAG_YURIS_AWAY);
                     break;
-                case 5:
-                    isAway = GameTask::Order()->GetGlobalFlag(298);
+                case db::PLAYER_TYPE_MANAMIA:
+                    isAway = GameTask::Order()->GetGlobalFlag(GLOBAL_FLAG_MANAMIA_AWAY);
                     break;
-                case 6:
-                    isAway = GameTask::Order()->GetGlobalFlag(297);
+                case db::PLAYER_TYPE_JACKAL:
+                    isAway = GameTask::Order()->GetGlobalFlag(GLOBAL_FLAG_JACKAL_AWAY);
                     break;
             }
             if (party->mCampMembers[i] && isAway == 0) {
@@ -566,13 +566,13 @@ void NewCampTask::ChangePage(int page) {
             mCurrentParts = mPartsTop;
             break;
         case PAGE_STATUS:
-            GameTask::instance_->SetGlobalFlagOnce(326);
+            GameTask::instance_->SetGlobalFlagOnce(TUTORIAL_AGILITY);
             mCurrentParts = mPartsStatus;
             break;
         case PAGE_MAP_SELECT:
-            GameTask::instance_->SetGlobalFlagOnce(236);
+            GameTask::instance_->SetGlobalFlagOnce(TUTORIAL_MAP_TRAVEL);
             if (TownTask::instance_ != 0) {
-                GameTask::instance_->SetGlobalFlagOnce(442);
+                GameTask::instance_->SetGlobalFlagOnce(TUTORIAL_MAP_TRAVEL_ICONS);
             }
             mCurrentParts = mPartsMapSelect;
             break;

@@ -208,7 +208,7 @@ int Em309GhoulSimple::PreDamaged(AttackInfo& info) {
         return 0;
     }
     if (mActionMode == ACTION_MODE_ROLLING_END) {
-        if (info.mSkill != 0 && info.mSkill->mId == 1624) {
+        if (info.mSkill != 0 && info.mSkill->mId == db::SKILL_ID_THRUST_GHOUL_HEAD) {
             info.mForce *= 0.0f;
             info.mFlags |= AttackInfo::FLAG_CRITICAL;
             return 1;
@@ -227,7 +227,7 @@ void Em309GhoulSimple::DamagedSub(AttackInfo& info) {
         SetActionMode(ACTION_MODE_DEAD);
         return;
     }
-    if (info.mSkill != 0 && info.mSkill->mId == 203) {
+    if (info.mSkill != 0 && info.mSkill->mId == db::SKILL_ID_SLASH) {
         atn::Vector3 direction(info.mForce);
         direction.y = 0.0f;
         if (!(atn::Abs(direction.GetSquareLength()) < FLT_EPSILON)) {
@@ -238,7 +238,8 @@ void Em309GhoulSimple::DamagedSub(AttackInfo& info) {
         StartIdle();
         SetActionMode(ACTION_MODE_ATTACK_ROLLING);
     }
-    if (mActionMode == ACTION_MODE_ROLLING_END && info.mSkill != 0 && info.mSkill->mId == 1624) {
+    if (mActionMode == ACTION_MODE_ROLLING_END && info.mSkill != 0 &&
+        info.mSkill->mId == db::SKILL_ID_THRUST_GHOUL_HEAD) {
         SetEventFlag(mHeadAttackNotifyFlag, 1);
         mHeadAttackHit = 1;
     }
@@ -704,7 +705,7 @@ boost::function<void()> Em309GhoulSimple::GetSpecialWallSlashFunc(CharaTask* cha
     atn::DirectionToRotation(mMoveRotation);
     atn::Vector3 target;
     GetWallSlashTarget(target);
-    const db::Skill* skill = db::GetSkill(1624);
+    const db::Skill* skill = db::GetSkill(db::SKILL_ID_THRUST_GHOUL_HEAD);
     chara->mPrevSkill = chara->mSkill;
     chara->mSkill = skill;
     return boost::bind(&CharaTask::SetProgramControl, chara,

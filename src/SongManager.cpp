@@ -2,6 +2,7 @@
 
 #include "EnvSeManager.h"
 #include "GameBgm.h"
+#include "MapTask.h"
 #include "MemoryTag.h"
 #include "PlayerManager.h"
 #include "PlayerTask.h"
@@ -9,6 +10,7 @@
 #include "atn/MatrixUtil.h"
 #include "atn/SoundCore.h"
 #include "atn/SoundManager.h"
+#include "db/MapTable.h"
 
 namespace {
 
@@ -53,7 +55,9 @@ SongManager* SongManager::SetTask(atn::Task* parent) {
 }
 
 int SongManager::IsSongScene(int type, int sceneId, int subId) {
-    if (type == 2 && (sceneId == 33 || sceneId == 63 || sceneId == 999)) {
+    if (type == MapTask::MAP_TYPE_DUNGEON &&
+        (sceneId == db::DUNGEON_CASTLE_VICTORY || sceneId == db::DUNGEON_WITCH_CORRIDOR ||
+         sceneId == db::DUNGEON_TEST)) {
         return 1;
     }
     return 0;

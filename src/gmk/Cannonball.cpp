@@ -117,7 +117,7 @@ void Cannonball::ParseFileAfterLoad() {
             if (strcmp(token, "EXPLODE_PARAM") == 0) {
                 mExplodeTime = atoi(csv.GetNextCell());
                 mExplodeSkill = atoi(csv.GetNextCell());
-                if (MP::Manager2::Instance() != 0 && mExplodeSkill == 2000) {
+                if (MP::Manager2::Instance() != 0 && mExplodeSkill == db::SKILL_ID_CANNONBALL) {
                     mExplodeSkill = 22000;
                 }
             } else if (strcmp(token, "RESET_PARAM") == 0) {
@@ -177,7 +177,7 @@ void Cannonball::Execute() {
             mTimerSound = atn::SE::Play(sSeNames[1], mPosition, 1.0f, 0, -1);
         }
         if (GameTask::Order() != 0 && GameTask::Order()->GetCurrentMap() != 0 &&
-            GameTask::Order()->GetCurrentMap()->GetMapId() == 11 &&
+            GameTask::Order()->GetCurrentMap()->GetMapId() == db::DUNGEON_LIZARD_HIDEOUT &&
             GameTask::Order()->GetCurrentMap()->GetMapSubId() == 3 && mState == STATE_CARRIED && mTimer <= 180) {
             mTimer = 180;
         }
@@ -334,7 +334,7 @@ int Cannonball::ScriptTrigger(ScriptParam* param) {
     case STATE_CARRIED: {
         bool isMap11_3 = false;
         if (GameTask::instance_ != 0 && GameTask::instance_->GetCurrentMap() != 0 &&
-            GameTask::instance_->GetCurrentMap()->GetMapId() == 11 &&
+            GameTask::instance_->GetCurrentMap()->GetMapId() == db::DUNGEON_LIZARD_HIDEOUT &&
             GameTask::instance_->GetCurrentMap()->GetMapSubId() == 3) {
             isMap11_3 = true;
         }
@@ -349,9 +349,9 @@ int Cannonball::ScriptTrigger(ScriptParam* param) {
         }
         if (mId % 1000 != 1 && GameTask::instance_ != 0) {
             if (mId % 1000 == 3) {
-                GameTask::instance_->SetGlobalFlagOnce(244);
+                GameTask::instance_->SetGlobalFlagOnce(TUTORIAL_DAZE_CANNONBALL);
             } else {
-                GameTask::instance_->SetGlobalFlagOnce(148);
+                GameTask::instance_->SetGlobalFlagOnce(TUTORIAL_CANNONBALL);
             }
         }
         mIgnoreColli = mCarrier != 0 ? &mCarrier->mColliCapsule : 0;

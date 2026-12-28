@@ -210,7 +210,8 @@ void Em206EggMonster::Execute() {
                 if (GameTask::instance_->GetLocalFlag(0xF8) == 0) {
                     GameTask::instance_->SetLocalFlag(0xF8, 1);
                 }
-                BattleTask::Order()->Explode(this, db::GetSkill(0x57C), mHitId, mPosition, mRotation, 0.0f, 0, 30,
+                BattleTask::Order()->Explode(this, db::GetSkill(db::SKILL_ID_COCOON_CALL_FRIENDS), mHitId, mPosition,
+                                             mRotation, 0.0f, 0, 30,
                                                -1, -1, 1.0f);
             }
             if (mModel.GetMotionFrame(0) >= 50.1f && mModel.GetMotionFrame(0) <= 51.0f &&
@@ -394,7 +395,8 @@ void Em206EggMonster::Damaged(AttackInfo& info, int unused) {
         return;
     }
     info.mForce *= 0.0f;
-    if (info.mSkill->mType == db::Skill::TYPE_MAGIC && info.mDamageSphereNo == 1 && info.mSkill->mId != 20104) {
+    if (info.mSkill->mType == db::Skill::TYPE_MAGIC && info.mDamageSphereNo == 1 &&
+        info.mSkill->mId != db::SKILL_ID_FLARE_SMALL) {
         SetParam(mWeakParam);
         if (GameTask::instance_->GetLocalFlag(0xFC) == 0 && mFastGlow == 0) {
             info.mFlags |= AttackInfo::FLAG_GUARD_BREAK;
@@ -758,7 +760,9 @@ void Em206EggMonster::UpdateSwing() {
         EndAction();
     }
     if (mModel.GetMotionFrame(0) >= 57.0f && mModel.GetMotionFrame(0) <= 63.0f) {
-        const db::Skill* skill = mIsPoweredUp != 0 ? db::GetSkill(0x582) : db::GetSkill(0x578);
+        const db::Skill* skill = mIsPoweredUp != 0
+                                 ? db::GetSkill(db::SKILL_ID_COCOON_SWING_STRONG)
+                                 : db::GetSkill(db::SKILL_ID_COCOON_SWING);
         CalcBaseMatrix();
         BattleTask::instance_->Attack(0, 0, this, skill, mHitId, 0.0f, 30, -1);
     } else if (mModel.GetMotionFrame(0) >= 71.0f && mModel.GetMotionFrame(0) <= 76.0f) {
@@ -824,7 +828,9 @@ void Em206EggMonster::UpdateJump() {
         mPosition = position;
     }
     if (mModel.GetMotionFrame(0) >= 36.0f && mModel.GetMotionFrame(0) <= 60.0f) {
-        const db::Skill* skill = mIsPoweredUp != 0 ? db::GetSkill(0x584) : db::GetSkill(0x57A);
+        const db::Skill* skill = mIsPoweredUp != 0
+                                 ? db::GetSkill(db::SKILL_ID_COCOON_TACKLE_STRONG)
+                                 : db::GetSkill(db::SKILL_ID_COCOON_TACKLE);
         CalcBaseMatrix();
         BattleTask::instance_->Attack(0, 0, this, skill, mHitId, 0.0f, 30, -1);
     }
@@ -1124,7 +1130,9 @@ void Em206EggMonster::UpdateThrownObject() {
             front.Transform(atn::RotMatrix('y', mWebTarget->mRotation.y));
             position += front;
         }
-        const db::Skill* skill = mIsPoweredUp != 0 ? db::GetSkill(0x583) : db::GetSkill(0x579);
+        const db::Skill* skill = mIsPoweredUp != 0
+                                 ? db::GetSkill(db::SKILL_ID_COCOON_SWORD_STRONG)
+                                 : db::GetSkill(db::SKILL_ID_COCOON_SWORD);
         BattleTask::instance_->Explode(this, skill, 2000, position, atn::constant::VEC3_ZERO, 0.0f, 0, 30, -1, -1,
                                        1.0f);
         atn::SE::Play("SE_EM206_035", 1.0f, 0, -1);
@@ -1173,7 +1181,9 @@ void Em206EggMonster::UpdateThrownObject() {
                 mWebTarget = static_cast<CharaTask*>(entry.mOwner->GetOwner());
                 atn::SE::Play("SE_SP015_001", entry.mPosition, 1.0f, 0, -1);
                 if (chara->mCtrlMode != CONTROL_MODE_LOCK) {
-                    const db::Skill* skill = mIsPoweredUp != 0 ? db::GetSkill(0x583) : db::GetSkill(0x579);
+                    const db::Skill* skill = mIsPoweredUp != 0
+                                             ? db::GetSkill(db::SKILL_ID_COCOON_SWORD_STRONG)
+                                             : db::GetSkill(db::SKILL_ID_COCOON_SWORD);
                     BattleTask::instance_->ApplyBulletHit(this, mWebTarget, 0, skill, 10000,
                                                           mWebMatrix.GetTranslation(), mWebMove, 0.0f, 30);
                     if ((mWebTarget->mStatus.mCondition & CharaStatus::COND_DEAD) != CharaStatus::COND_DEAD) {

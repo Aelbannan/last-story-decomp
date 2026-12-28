@@ -6,8 +6,53 @@
 #include "atn/static_string.h"
 #include "db/Skill.h"
 
-// Numbers of items that stand for something else. The names are descriptive.
-enum { ITEM_MONEY = 10004, ITEM_MONEY_2 = 10009 };
+// Ids of the items that the code itself uses, not all of item_param.csv. The names translate the titles; the English
+// words of item_param_text_en.u16 where they mean the same.
+enum {
+    ITEM_ARROW = 101,                // 「アロー」
+    ITEM_BURST_ARROW = 105,          // 「バーストアロー」
+    ITEM_DESTRUCT_ARROW = 108,       // 「デストラクトアロー」, "Annihilator Arrow"
+    ITEM_CHARM_ARROW = 111,          // 「チャームアロー」
+    ITEM_PRANK_BANANA = 112,         // 「いたずらバナナ」
+    ITEM_FIREWORK = 113,             // 「花火」
+    ITEM_HEAL_ARROW = 114,           // 「ヒールアロー」
+    ITEM_WIZARD_SLAYER = 116,        // 「ウィザードキラー」
+    ITEM_SALAMANDER_BONE = 301,      // 「サラマンダーの骨」
+    ITEM_GNOME_COPPER = 311,         // 「ノームの銅塊」
+    ITEM_GNOME_SILVER = 312,         // 「ノームの銀塊」
+    ITEM_GNOME_GOLD = 313,           // 「ノームの金塊」
+    ITEM_OUTSIDER_PARTICLE = 323,    // 「異邦の粒」
+    ITEM_DRAGON_SKIN = 330,          // 「竜の皮」
+    ITEM_JEWEL_OF_LIFE = 400,        // 「試練の勾玉」, "Jewel of Life"
+    ITEM_TOY_COIN = 411,             // 「おもちゃのコイン」
+    ITEM_LOTTA_RING = 412,           // 「ロッタの指輪」
+    ITEM_LENSES = 413,               // 「レンズ」
+    ITEM_INVISIBLE_DYE_UPPER = 450,  // 「透明にするアイテム(上)」
+    ITEM_INVISIBLE_DYE_LOWER = 451,  // 「透明にするアイテム(下)」
+    ITEM_PUMPKIN_SMALL = 621,        // 「小さなかぼちゃ」
+    ITEM_PUMPKIN = 622,              // 「普通のかぼちゃ」
+    ITEM_PUMPKIN_BIG = 623,          // 「大きなかぼちゃ」
+    ITEM_PUMPKIN_OVERRIPE = 624,     // 「過熟のかぼちゃ(削除)」
+    ITEM_POINT_1 = 1101,             // 「1ポイント」
+    ITEM_POINT_3 = 1102,             // 「3ポイント」
+    ITEM_POINT_5 = 1103,             // 「5ポイント」
+    ITEM_POINT_10 = 1104             // 「10ポイント」
+};
+
+// Items of the drop tables that stand for something else (「ドロップテーブル用」 in item_param.csv): a random piece of a kind, or
+// money.
+enum {
+    ITEM_RANDOM_WEAPON = 10001,            // 「武器」
+    ITEM_RANDOM_ARMOR = 10002,             // 「防具」
+    ITEM_RANDOM_ITEM = 10003,              // 「アイテム」
+    ITEM_MONEY = 10004,                    // 「ゴールド」
+    ITEM_RANDOM_WEAPON_EXPENSIVE = 10005,  // 「高い武器」
+    ITEM_RANDOM_ARMOR_EXPENSIVE = 10006,   // 「高い防具」
+    ITEM_RANDOM_GROWTH_ITEM = 10007,       // 「成長アイテム」
+    ITEM_RANDOM_WEAPON_PLUS = 10008,       // 「プラスの武器」
+    ITEM_MONEY_2 = 10009,                  // 「ゴールド金額固定」
+    ITEM_RANDOM_WEAPON_RARE = 10010        // 「レア率5倍武器」
+};
 
 namespace db {
 

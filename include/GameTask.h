@@ -8,6 +8,7 @@
 #include "GameSaveLoadCommon.h"
 #include "GameScene.h"
 #include "GameMessage.h"
+#include "GlobalFlag.h"
 #include "Inventory.h"
 #include "atn/Camera.h"
 #include "atn/CompositeIntensityTintMulti.h"

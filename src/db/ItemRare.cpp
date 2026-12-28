@@ -89,7 +89,7 @@ const db::ItemRare* GetItemRare(int mapType, int mapNo, int subNo) {
     const db::ItemRare* rare = sTable;
     for (int i = 0; i < sTableNum; i++, rare++) {
         if (rare->mMapNo == mapNo) {
-            if (rare->mMapNo == 9) {
+            if (rare->mMapNo == db::DUNGEON_ARENA) {
                 if (rare->mSubNo == subNo) {
                     return rare;
                 }

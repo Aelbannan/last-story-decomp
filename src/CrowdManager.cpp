@@ -15,6 +15,7 @@
 #include "atn/Font.h"
 #include "atn/RenderManager.h"
 #include "std/vector.h"
+#include "db/MapTable.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -47,7 +48,9 @@ CrowdManager::CrowdManager(atn::Task* parent, atn::SimpleArray<CrowdType>* types
     if (mSizeMax > 0) {
         if (GameTask::instance_->mOption.mMapSubId == 1) {
             int mapId = GameTask::instance_->mOption.mMapId;
-            if (mapId == 14 || mapId == 60 || mapId == 21 || mapId == 31 || mapId == 33 || mapId == 41) {
+            if (mapId == db::DUNGEON_CASTLE_2 || mapId == db::DUNGEON_CASTLE_BEFORE_GUARD ||
+                mapId == db::DUNGEON_CASTLE_3 || mapId == db::DUNGEON_CASTLE_MOVING ||
+                mapId == db::DUNGEON_CASTLE_VICTORY || mapId == db::DUNGEON_CASTLE_POST_WAR) {
                 mSizeMax = 5;
             }
         }

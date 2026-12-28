@@ -117,7 +117,7 @@ void SavePoint::Execute() {
         if (mState == STATE_CLOSED) {
             if (sqDist < 8.0f * 8.0f) {
                 if (GameTask::instance_ != 0 && GameTask::instance_->IsBattle()) {
-                    GameTask::instance_->SetGlobalFlagOnce(0x145);
+                    GameTask::instance_->SetGlobalFlagOnce(TUTORIAL_NO_SAVE_IN_BATTLE);
                 }
             }
         } else if (mState >= STATE_OPEN) {
@@ -266,8 +266,8 @@ bool SavePoint::CanOperate(const atn::Vector3& position, const atn::Vector3& dir
         return false;
     }
     if ((mPosition - position).GetSquareLength() < 8.0f * 8.0f) {
-        if (GameTask::instance_ != 0 && GameTask::instance_->GetGlobalFlag(0x92) == 0) {
-            GameTask::instance_->SetGlobalFlag(0x92, 1, 0);
+        if (GameTask::instance_ != 0 && GameTask::instance_->GetGlobalFlag(TUTORIAL_SAVE_POINT) == 0) {
+            GameTask::instance_->SetGlobalFlag(TUTORIAL_SAVE_POINT, 1, 0);
         }
         return true;
     }

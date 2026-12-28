@@ -54,7 +54,7 @@ Em309Ghoul::Em309Ghoul(atn::Task* parent, const gs::NpcSetPoint* point)
     mBs068Efp.LoadRequest("ef_bs068.efp");
     mCameraFiles[0].LoadRequest("camera/battle/cm000_em309_00.xsca");
     mCameraFiles[1].LoadRequest("camera/battle/cm000_em309_01.xsca");
-    if (point->mCharaId == 301001) {
+    if (point->mCharaId == db::CHARA_ID_GHOUL) {
         mBoss = 1;
         mStatus.mBaseParam.mFlags |= CharaParamBase::FLAG_NO_GUARD_MOTION;
     }
@@ -191,11 +191,11 @@ void Em309Ghoul::Execute() {
                 }
                 if (mModel.GetMotionFrame(0) >= 35.0f && mModel.GetMotionFrame(0) <= 38.0f) {
                     CalcBaseMatrix();
-                    const db::Skill* skill = db::GetSkill(1610);
+                    const db::Skill* skill = db::GetSkill(db::SKILL_ID_GHOUL_ATTACK);
                     BattleTask::instance_->Attack(this, skill, mHitId, 0.0f, 30, -1);
                 }
                 if (mDebugDisp != 0) {
-                    const db::Skill* skill = db::GetSkill(1610);
+                    const db::Skill* skill = db::GetSkill(db::SKILL_ID_GHOUL_ATTACK);
                     atn::DrawHelper::instance_->DrawLineSphere(
                         mPosition, mStatus.mBaseParam.mRange + skill->mEffect.mRange, 0.0f, 0xFFFF0000);
                 }
@@ -212,11 +212,11 @@ void Em309Ghoul::Execute() {
                 }
                 if (mModel.GetMotionFrame(0) >= 35.0f && mModel.GetMotionFrame(0) <= 38.0f) {
                     CalcBaseMatrix();
-                    const db::Skill* skill = db::GetSkill(1611);
+                    const db::Skill* skill = db::GetSkill(db::SKILL_ID_GHOUL_ALL_AROUND);
                     BattleTask::instance_->Attack(this, skill, mHitId, 0.0f, 30, -1);
                 }
                 if (mDebugDisp != 0) {
-                    const db::Skill* skill = db::GetSkill(1611);
+                    const db::Skill* skill = db::GetSkill(db::SKILL_ID_GHOUL_ALL_AROUND);
                     atn::DrawHelper::instance_->DrawLineSphere(
                         mPosition, mStatus.mBaseParam.mRange + skill->mEffect.mRange, 0.0f, 0xFFFF0000);
                 }
@@ -345,12 +345,13 @@ void Em309Ghoul::Execute() {
 }
 
 void Em309Ghoul::Damaged(AttackInfo& info, int unused) {
-    if ((info.mDamageSphereNo == 1 && mActionMode != ACTION_MODE_DAMAGE_ROLLING) || info.mSkill->mId == 308) {
+    if ((info.mDamageSphereNo == 1 && mActionMode != ACTION_MODE_DAMAGE_ROLLING) ||
+        info.mSkill->mId == db::SKILL_ID_SILVER_ARROW) {
         if (info.mDamageSphereNo == 1) {
             GameTask::instance_->StartMotionBlur(3, 5);
         }
         info.mFlags |= AttackInfo::FLAG_NO_DEFENSE;
-        if (info.mSkill->mId == 308) {
+        if (info.mSkill->mId == db::SKILL_ID_SILVER_ARROW) {
             GameTask::instance_->SetLocalFlag(6, 1);
         }
         if (mActionMode == ACTION_MODE_ATTACK || (mActionMode == ACTION_MODE_SHAKE && mActionState == 1) ||
@@ -428,7 +429,7 @@ void Em309Ghoul::DamagedSub(AttackInfo& info) {
             mModel.SetMotion(0, 55, 0.0f, 0, 0, 0.1f, 1);
             mDeadKind = true;
             mCameraFrame = 0.0f;
-            GameTask::instance_->SetGlobalFlag(0xD0, 1, 0);
+            GameTask::instance_->SetGlobalFlag(GLOBAL_FLAG_CROUCH_OFF, 1, 0);
             atn::EffectManager::instance_->GroupClear(this, 0x131, 1);
             AddDefeatExp();
         } else {
@@ -446,7 +447,7 @@ void Em309Ghoul::DamagedSub(AttackInfo& info) {
             mModel.SetMotion(0, 46, 0.0f, 0, 0, 0.1f, 1);
             mDeadKind = false;
             mCameraFrame = 0.0f;
-            GameTask::instance_->SetGlobalFlag(0xD0, 1, 0);
+            GameTask::instance_->SetGlobalFlag(GLOBAL_FLAG_CROUCH_OFF, 1, 0);
             AddDefeatExp();
         }
     }
@@ -695,7 +696,7 @@ void Em309Ghoul::SelectAction() {
     int attack = 0;
     if (mMoveState == 0) {
         if (mActionTimer > mWaitTime && pointDistance < 20.0f) {
-            if (targetDistance < 0.7f * db::GetSkill(1610)->mEffect.mRadius) {
+            if (targetDistance < 0.7f * db::GetSkill(db::SKILL_ID_GHOUL_ATTACK)->mEffect.mRadius) {
                 attack = 1;
             } else if (atn::Fabs(targetAngle)) {
                 attack = 3;
@@ -709,8 +710,8 @@ void Em309Ghoul::SelectAction() {
         } else if (leaderDistance < 50.0f && atn::Fabs(leaderAngle) < atn::math::DegreeToRadian(60.0f)) {
             attack = 2;
         } else if (targetPointDistance < mBaseRadius) {
-            if (targetDistance < 0.7f * db::GetSkill(1610)->mEffect.mRadius &&
-                atn::Fabs(targetAngle) < db::GetSkill(1610)->mEffect.mAngle) {
+            if (targetDistance < 0.7f * db::GetSkill(db::SKILL_ID_GHOUL_ATTACK)->mEffect.mRadius &&
+                atn::Fabs(targetAngle) < db::GetSkill(db::SKILL_ID_GHOUL_ATTACK)->mEffect.mAngle) {
                 attack = 1;
             }
         } else if (atn::Fabs(targetAngle) < atn::math::DegreeToRadian(30.0f)) {
@@ -718,8 +719,8 @@ void Em309Ghoul::SelectAction() {
         }
     } else if (mActionTimer > mWaitTime) {
         if (targetPointDistance < mBaseRadius) {
-            if (targetDistance < 0.7f * db::GetSkill(1610)->mEffect.mRadius &&
-                atn::Fabs(targetAngle) < db::GetSkill(1610)->mEffect.mAngle) {
+            if (targetDistance < 0.7f * db::GetSkill(db::SKILL_ID_GHOUL_ATTACK)->mEffect.mRadius &&
+                atn::Fabs(targetAngle) < db::GetSkill(db::SKILL_ID_GHOUL_ATTACK)->mEffect.mAngle) {
                 attack = 1;
             }
         } else if (atn::Fabs(targetAngle) < atn::math::DegreeToRadian(30.0f)) {
@@ -896,7 +897,7 @@ void Em309Ghoul::ControlDead() {
             mDeadTime--;
             if (mDeadTime == 60) {
                 atn::EffectManager::instance_->GroupClear(this, 0x12C, 1);
-                if (db::GetSkill(4002) != 0) {
+                if (db::GetSkill(db::SKILL_ID_CORPSE_BOMB) != 0) {
                     atn::eff::nbEffGroup(0, 0);
                     atn::EffectManager::instance_->PlayEfp(mUc027cEfp, &mModel, 1.0f);
                     atn::SE::Play("SE_EM309_001", mPosition, 1.0f, 0, -1);
@@ -906,7 +907,7 @@ void Em309Ghoul::ControlDead() {
                 SetVisible(0);
             }
         } else {
-            GameTask::instance_->SetGlobalFlag(0xD0, 0, 0);
+            GameTask::instance_->SetGlobalFlag(GLOBAL_FLAG_CROUCH_OFF, 0, 0);
             atn::RenderConfig::instance_->mFrameSpeed = 1.0f;
             mDeadDone = 1;
             Deactivate();
@@ -1076,8 +1077,8 @@ void Em309Ghoul::UpdateAttackLong() {
             mAttackTimer++;
         } else {
             BattleTask* battle = BattleTask::instance_;
-            battle->Explode(this, db::GetSkill(1612), battle->GetHitId(), mPosition + direction * mActionTimer,
-                            mRotation, 0.0f, 0, 30, -1, -1, 1.0f);
+            battle->Explode(this, db::GetSkill(db::SKILL_ID_GHOUL_SHOCK_WAVE), battle->GetHitId(),
+                            mPosition + direction * mActionTimer, mRotation, 0.0f, 0, 30, -1, -1, 1.0f);
             atn::EffectManager::instance_->GroupClear(this, mEffectGroup, 0);
             atn::eff::nbEffGroup(this, ++mEffectGroup);
             atn::EffectManager::instance_->PlayEfp(mSk030bEfp, mPosition + direction * mActionTimer, mRotation, 1.0f);
@@ -1111,8 +1112,9 @@ void Em309Ghoul::UpdateJumpAttack() {
         offset.Transform(atn::RotMatrixZXY(rotation));
         if (distance < 20.0f) {
             BattleTask* battle = BattleTask::instance_;
-            battle->Explode(this, db::GetSkill(1614), 1000, PlayerManager::instance_->GetCharaTop()->mPosition + offset,
-                            mRotation, 0.0f, 0, 30, -1, -1, 1.0f);
+            battle->Explode(this, db::GetSkill(db::SKILL_ID_GHOUL_BLOW_OFF), 1000,
+                            PlayerManager::instance_->GetCharaTop()->mPosition + offset, mRotation, 0.0f, 0, 30, -1, -1,
+                            1.0f);
         }
         mRotation.y += atn::math::DegreeToRadian(180.0f / 28.0f);
         if (mDebugDisp != 0) {
@@ -1279,7 +1281,8 @@ void Em309Ghoul::UpdateDamageRolling() {
         if (mActionTimer > mNoHitFrame) {
             atn::Vector3 hips = mModel.GetNodeMatrix("hips")->GetTranslation();
             BattleTask* battle = BattleTask::instance_;
-            battle->Explode(this, db::GetSkill(1613), 1000, hips, mRotation, 0.0f, 0, mHitLag, -1, -1, 1.0f);
+            battle->Explode(this, db::GetSkill(db::SKILL_ID_GHOUL_ROLL), 1000, hips, mRotation, 0.0f, 0, mHitLag, -1,
+                            -1, 1.0f);
         }
     } else if (mActionState == 1) {
         mRotation.y = (float)M_PI + mCenterPoint->mRotationY;
@@ -1387,7 +1390,7 @@ void Em309Ghoul::UpdateAttackRolling() {
             GameTask::Order()->GetCamera().SetShake(1, 0.5f, 0.5f);
         }
         atn::Vector3 hips = mModel.GetNodeMatrix("hips")->GetTranslation();
-        const db::Skill* skill = db::GetSkill(1613);
+        const db::Skill* skill = db::GetSkill(db::SKILL_ID_GHOUL_ROLL);
         BattleTask::Order()->Explode(this, skill, 1000, hips, mRotation, 0.0f, 0, 30, -1, -1, 1.0f);
     }
 }
@@ -1509,11 +1512,14 @@ void Em309Ghoul::UpdateExplosionRows() {
         center.y = 10.0f;
         left.y = 10.0f;
         right.y = 10.0f;
-        BattleTask::Order()->Explode(this, db::GetSkill(1612), 2000, mPosition + center, mRotation, 0.0f, 0, 30, -1,
+        BattleTask::Order()->Explode(this, db::GetSkill(db::SKILL_ID_GHOUL_SHOCK_WAVE), 2000, mPosition + center,
+                                     mRotation, 0.0f, 0, 30, -1,
                                        -1, 1.0f);
-        BattleTask::Order()->Explode(this, db::GetSkill(1612), 2000, mPosition + left, leftRotation, 0.0f, 0, 30, -1,
+        BattleTask::Order()->Explode(this, db::GetSkill(db::SKILL_ID_GHOUL_SHOCK_WAVE), 2000, mPosition + left,
+                                     leftRotation, 0.0f, 0, 30, -1,
                                        -1, 1.0f);
-        BattleTask::Order()->Explode(this, db::GetSkill(1612), 2000, mPosition + right, rightRotation, 0.0f, 0, 30,
+        BattleTask::Order()->Explode(this, db::GetSkill(db::SKILL_ID_GHOUL_SHOCK_WAVE), 2000, mPosition + right,
+                                     rightRotation, 0.0f, 0, 30,
                                        -1, -1, 1.0f);
         if (mExplosionRowsTimer % 2 == 0) {
             atn::EffectManager::instance_->GroupClear(this, mEffectGroup - 3, 1);

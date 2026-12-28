@@ -98,7 +98,7 @@ void LastCocoonChrysalis::Execute() {
         mEnemy->mCharaFlags |= CHARA_FLAG_HIDDEN;
         GameTask::Order()->SetLocalFlag(231, 2);
     } else if (GameTask::Order()->GetLocalFlag(231) == 2) {
-        mEnemy->AddBufferedSkill(db::GetSkill(5013), 0, 2, mEnemy, 0);
+        mEnemy->AddBufferedSkill(db::GetSkill(db::SKILL_ID_DIFFUSE_ACCELERATE), 0, 2, mEnemy, 0);
         atn::Vector3 pos = mEnemy->GetOverheadPosition();
         const wchar_t* text = gGameTextList->GetText(ID_POPUP_HASTE);
         float fontSize = 12.0f;
@@ -118,7 +118,7 @@ void LastCocoonChrysalis::Execute() {
             GameTask::Order()->SetLocalFlag(75, 1);
         }
     } else if (GameTask::Order()->GetLocalFlag(231) == 3) {
-        mEnemy->AddBufferedSkill(db::GetSkill(5013), 0, 2, mEnemy, 0);
+        mEnemy->AddBufferedSkill(db::GetSkill(db::SKILL_ID_DIFFUSE_ACCELERATE), 0, 2, mEnemy, 0);
         if (PlayerManager::Order()->GetCharaTop()->IsAttackEnd()) {
             GameTask::Order()->SetLocalFlag(91, 1);
         }

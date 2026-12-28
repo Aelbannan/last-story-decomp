@@ -145,7 +145,7 @@ void SelectMember::SetState(int state) {
     switch (state) {
         case STATE_CONFIRM:
             mInfoCursor = 0;
-            if (mPlaceId == 0x13A) {
+            if (mPlaceId == db::PLACE_TOWER_OF_TRIALS) {
                 mSelectInfo->GetVars().SetVariableString("check_msg", GetMenuText(0, 9000152));
             } else {
                 mSelectInfo->GetVars().SetVariableString("check_msg", gGameTextList->GetText(ID_SELECT_MEMBER));
@@ -275,7 +275,7 @@ void SelectMember::MakeMemberList() {
     int flag = 0;
     if (GameTask::instance_ != 0) {
         sceneNo = GameTask::instance_->mSceneNo;
-        flag = GameTask::instance_->GetGlobalFlag(99);
+        flag = GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_MAP_LINK_STATE);
     }
 
     db::MemberTable* member = db::GetMember(sceneNo);

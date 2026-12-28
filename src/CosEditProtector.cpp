@@ -402,13 +402,14 @@ void CosEditProtector::Open() {
     mOtherSets.clear();
     for (int i = 0; i < 7; i++) {
         switch (i) {
-            case 1:
-                if (GameTask::instance_->mSceneNo <= 109000 && GameTask::instance_->GetGlobalFlag(1892) < 1) {
+            case db::PLAYER_TYPE_KANAN:
+                if (GameTask::instance_->mSceneNo <= 109000 &&
+                    GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_KANAN_JOINED) < 1) {
                     continue;
                 }
                 break;
-            case 5:
-            case 6:
+            case db::PLAYER_TYPE_MANAMIA:
+            case db::PLAYER_TYPE_JACKAL:
                 if (GameTask::instance_->mSceneNo < 103000) {
                     continue;
                 }
@@ -1284,8 +1285,8 @@ void CosEditProtector::ChangeState(int value) {
             UpdateWeaponList();
             break;
         case STATE_COLOR_MENU:
-            if (GameTask::instance_->GetGlobalFlag(232) == 0) {
-                GameTask::instance_->SetGlobalFlag(232, 1, 0);
+            if (GameTask::instance_->GetGlobalFlag(TUTORIAL_DYE) == 0) {
+                GameTask::instance_->SetGlobalFlag(TUTORIAL_DYE, 1, 0);
             }
             ChangeBoardKind(BOARD_COLOR_MENU, previous != STATE_SELECT && previous != STATE_CLOSE);
             mIsClosing = 0;
@@ -1320,7 +1321,7 @@ void CosEditProtector::ChangeState(int value) {
             break;
         case STATE_PARTS:
             if (GameTask::instance_ != 0) {
-                GameTask::instance_->SetGlobalFlagOnce(231);
+                GameTask::instance_->SetGlobalFlagOnce(TUTORIAL_REMOVE_PARTS);
             }
             ChangeBoardKind(BOARD_PARTS, 1);
             mIsClosing = 0;
@@ -1468,9 +1469,9 @@ void CosEditProtector::SetBoard(int slot, int boardKind) {
 }
 
 int CosEditProtector::CanChangeWeapon(int playerType, int slot) {
-    if (GameTask::instance_ != 0 && GameTask::instance_->GetGlobalFlag(917) && playerType == db::PLAYER_TYPE_ELZA &&
-        slot == 0 &&
-        GameTask::instance_->GetGlobalFlag(918)) {
+    if (GameTask::instance_ != 0 && GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_ZANGURG_DEFEATED) &&
+        playerType == db::PLAYER_TYPE_ELZA && slot == 0 &&
+        GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_ZANGURG_SWORD_TIME)) {
         return 0;
     }
     return 1;

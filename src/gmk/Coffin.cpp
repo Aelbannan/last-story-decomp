@@ -207,7 +207,7 @@ void Coffin::Execute() {
         if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
             bool done = false;
             if (mCharaKind == 0) {
-                const db::Skill* skill = db::GetSkill(4004);
+                const db::Skill* skill = db::GetSkill(db::SKILL_ID_COFFIN_EXPLOSION);
                 if (skill != 0) {
                     atn::SE::Play("SE_MB003_003", mPosition, 1.0f, 0, -1);
                     int hitId = BattleTask::instance_->GetHitId();

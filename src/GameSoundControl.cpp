@@ -68,7 +68,8 @@ void GameSoundControl::Execute() {
     int isSpecialMap = 0;
     if (GameTask::instance_ != 0 && GameTask::instance_->GetCurrentMap() != 0) {
         MapTask* map = GameTask::instance_->GetCurrentMap();
-        if (map->GetMapType() == MapTask::MAP_TYPE_DUNGEON && map->GetMapId() == 54 && map->GetMapSubId() == 1) {
+        if (map->GetMapType() == MapTask::MAP_TYPE_DUNGEON && map->GetMapId() == db::DUNGEON_STAR_TOWER_3 &&
+            map->GetMapSubId() == 1) {
             isSpecialMap = 1;
         }
     }
@@ -222,9 +223,9 @@ int IsTownLikeMap(int mapType, int mapId, int mapSubId) {
         result = 1;
     }
     if (mapType == MapTask::MAP_TYPE_DUNGEON) {
-        if (mapId == 16) {
+        if (mapId == db::DUNGEON_GURG_SHIP_2) {
             result = 1;
-        } else if (mapId == 68 && mapSubId == 1) {
+        } else if (mapId == db::DUNGEON_NORTH_GATE_SQUARE && mapSubId == 1) {
             result = 1;
         }
     }
@@ -254,28 +255,28 @@ int fn_803CE278(int mapType, int mapId, int mapSubId) {
     }
     if (mapType == MapTask::MAP_TYPE_DUNGEON) {
         switch (mapId) {
-        case 5:
-        case 6:
-        case 7:
-        case 13:
-        case 24:
-        case 35:
+        case db::DUNGEON_CASTLE_BALL:
+        case db::DUNGEON_CLIFF_ROAD:
+        case db::DUNGEON_MANSION:
+        case db::DUNGEON_HARBOR:
+        case db::DUNGEON_CASTLE_4:
+        case db::DUNGEON_CASTLE_BOMBARDMENT:
             break;
-        case 40:
+        case db::DUNGEON_LAST:
             if (mapSubId < 9 || mapSubId > 12) {
                 result = 0;
             }
             break;
-        case 14:
-        case 29:
-        case 30:
-        case 31:
-        case 33:
-        case 34:
-        case 51:
-        case 60:
-        case 61:
-        case 66:
+        case db::DUNGEON_CASTLE_2:
+        case db::DUNGEON_CASTLE_ESCAPE:
+        case db::DUNGEON_CASTLE_INFILTRATION:
+        case db::DUNGEON_CASTLE_MOVING:
+        case db::DUNGEON_CASTLE_VICTORY:
+        case db::DUNGEON_CASTLE_BEFORE_WEDDING:
+        case db::DUNGEON_CASTLE_TO_WATCHTOWER:
+        case db::DUNGEON_CASTLE_BEFORE_GUARD:
+        case db::DUNGEON_CASTLE_14_TEMP:
+        case db::DUNGEON_QUARK_GRAVE:
             if (mapSubId != 9) {
                 result = 0;
             }

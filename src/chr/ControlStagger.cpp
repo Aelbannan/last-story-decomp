@@ -152,7 +152,7 @@ ControlSlip::ControlSlip(CharaTask* owner, int inPlace) : ControlBase(owner), mI
     }
     if (mOwner->IsPlayer() && GameTask::instance_ != 0) {
         GameTask::instance_->SetGlobalFlag(
-            0xF9, MIN(GameTask::instance_->GetGlobalFlag(0xF9) + 1, 999), 0);
+            GLOBAL_FLAG_FALL_OVER_NUM, MIN(GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_FALL_OVER_NUM) + 1, 999), 0);
     }
     if (mInPlace != 0) {
         mOwner->SetTwist(0.0f, 0.0f);

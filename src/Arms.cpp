@@ -234,7 +234,7 @@ int CheckSPHitCondition(const db::wp::SP& sp, int kind, const atn::Vector3& posi
              (subMode >= CharaTask::CTRL_SUB_THRUST && subMode <= CharaTask::CTRL_SUB_THRUST_FOR_GHOUL))) {
             return 1;
         }
-        if (skill != 0 && skill->mId == 1216) {
+        if (skill != 0 && skill->mId == db::SKILL_ID_VERTICAL_SLICE_ARENA_3) {
             return 1;
         }
         break;
@@ -243,7 +243,7 @@ int CheckSPHitCondition(const db::wp::SP& sp, int kind, const atn::Vector3& posi
             !(mode == CharaTask::CONTROL_MODE_PROGRAM &&
               ((subMode >= CharaTask::CTRL_SUB_THRUST && subMode <= CharaTask::CTRL_SUB_THRUST_FOR_GHOUL) ||
                subMode == CharaTask::CTRL_SUB_WALL_SLASH)) &&
-            !(skill != 0 && skill->mId == 1216)) {
+            !(skill != 0 && skill->mId == db::SKILL_ID_VERTICAL_SLICE_ARENA_3)) {
             return 1;
         }
         break;
@@ -375,7 +375,10 @@ int CheckSPHitCondition(const db::wp::SP& sp, int kind, const atn::Vector3& posi
         }
         break;
     case db::wp::SP_COND_GATHERINGBURST:
-        if (skill != 0 && ((skill->mId >= 506 && skill->mId <= 508) || (skill->mId >= 516 && skill->mId <= 518))) {
+        if (skill != 0 &&
+            ((skill->mId >= db::SKILL_ID_GATHERING_CHAIN_SHOT_1 && skill->mId <= db::SKILL_ID_GATHERING_CHAIN_SHOT_3) ||
+             (skill->mId >= db::SKILL_ID_RED_GATHERING_CHAIN_SHOT_1 &&
+              skill->mId <= db::SKILL_ID_RED_GATHERING_CHAIN_SHOT_3))) {
             return 1;
         }
         break;

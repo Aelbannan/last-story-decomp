@@ -137,8 +137,8 @@ Em301LShade::Em301LShade(atn::Task* parent, const gs::NpcSetPoint* point)
       mEndBattleState(0),
       mUnk150C(0),
       mIsFirstCall(1),
-      mSwingSkillId(1105),
-      mShadesSkillId(1104),
+      mSwingSkillId(db::SKILL_ID_LESSER_SHADE_SWING),
+      mShadesSkillId(db::SKILL_ID_LESSER_SHADE_SHADES),
       mShadesStarted(0),
       mAbsorbCount(0),
       mAbsorbRate(0.5f),
@@ -455,7 +455,7 @@ void Em301LShade::Draw() {
 }
 
 void Em301LShade::Damaged(AttackInfo& info, int unused) {
-    if (info.mSkill->mId == 10000) {
+    if (info.mSkill->mId == db::SKILL_ID_DEBUG_KILL) {
         ApplyDamage(info);
         DamagedSub(info);
         return;
@@ -498,8 +498,8 @@ void Em301LShade::Damaged(AttackInfo& info, int unused) {
     int isHit = 0;
     if (mVulnerableTimer > 0) {
         isHit = 1;
-        if (GameTask::instance_->GetCurrentMap()->GetMapId() == 3 && info.mSkill->mType == db::Skill::TYPE_ATTACK &&
-            GameTask::instance_->GetLocalFlag(110) == 0) {
+        if (GameTask::instance_->GetCurrentMap()->GetMapId() == db::DUNGEON_SARMANDLE_TAVERN &&
+            info.mSkill->mType == db::Skill::TYPE_ATTACK && GameTask::instance_->GetLocalFlag(110) == 0) {
             GameTask::instance_->SetLocalFlag(110, 1);
         }
     }
@@ -1000,7 +1000,7 @@ void Em301LShade::ControlDead() {
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
         mInactive = 1;
         mColliCapsule.ClearFlags(atn::ColliBase::FLAG_ACTIVE);
-        GameTask::instance_->SetGlobalFlag(208, 0, 0);
+        GameTask::instance_->SetGlobalFlag(GLOBAL_FLAG_CROUCH_OFF, 0, 0);
         NotifyDefeat();
         mDeadDone = 1;
         Deactivate();
@@ -1071,7 +1071,7 @@ void Em301LShade::StartDeath() {
     atn::RenderConfig::instance_->mMotionBlur = effect;
     atn::RenderConfig* config = atn::RenderConfig::instance_;
     config->mFrameSpeed = 0.5f;
-    GameTask::instance_->SetGlobalFlag(208, 1, 0);
+    GameTask::instance_->SetGlobalFlag(GLOBAL_FLAG_CROUCH_OFF, 1, 0);
     atn::Vector3 direction = param.mTarget - mPosition;
     direction.y = 0.0f;
     mRotation.y = atn::GetRotationFromDirection(direction).y;

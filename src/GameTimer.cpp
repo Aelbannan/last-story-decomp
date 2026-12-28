@@ -78,8 +78,8 @@ void GameTimer::SubTime(int time) {
 void GameTimer::Load() {
     if (GameTask::instance_) {
         mTime = GameTask::instance_->GetTimerTime();
-        mEndTime = GameTask::instance_->GetGlobalFlag(0x385);
-        unsigned int state = GameTask::instance_->GetGlobalFlag(0x386);
+        mEndTime = GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_SAVED_TIMER_END);
+        unsigned int state = GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_SAVED_TIMER_STATE);
         mState = state >> 16;
         mCountDown = (state & 0xFFFF) != 0;
     }
@@ -88,7 +88,7 @@ void GameTimer::Load() {
 void GameTimer::Save() {
     if (GameTask::instance_) {
         GameTask::instance_->SetTimerTime(mTime);
-        GameTask::instance_->SetGlobalFlag(0x385, mEndTime, 0);
-        GameTask::instance_->SetGlobalFlag(0x386, (mState << 16) | (mCountDown & 0xFFFF), 0);
+        GameTask::instance_->SetGlobalFlag(GLOBAL_FLAG_SAVED_TIMER_END, mEndTime, 0);
+        GameTask::instance_->SetGlobalFlag(GLOBAL_FLAG_SAVED_TIMER_STATE, (mState << 16) | (mCountDown & 0xFFFF), 0);
     }
 }

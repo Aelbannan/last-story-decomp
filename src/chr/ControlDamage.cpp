@@ -191,7 +191,7 @@ ControlKnockdown::ControlKnockdown(CharaTask* owner, const atn::Vector3& directi
         model.SetMotion(0, motionNo, 0.0f, 0, 0, 0.1f, 1);
         mCheckWall = 0;
     }
-    if (mOwner->mCharaId == 200205) {
+    if (mOwner->mCharaId == db::CHARA_ID_BLACK_WIDOW) {
         model.SetMotionSpeed(0, 3.0f);
     } else {
         model.SetMotionSpeed(0, 1.0f);
@@ -214,8 +214,8 @@ ControlKnockdown::ControlKnockdown(CharaTask* owner, const atn::Vector3& directi
         if ((mOwner->mStatus.mCondition & CharaStatus::COND_DEAD) == CharaStatus::COND_DEAD) {
             GameVoice::instance_->PlayBattleVoice(owner, db::VoiceTable::VOICE_DEATH_1, 0, 1.0f, 10.0f);
             if (mOwner->mType == CharaTask::TYPE_PLAYER && GameTask::instance_ != 0 &&
-                !GameTask::instance_->GetGlobalFlag(0xB6)) {
-                GameTask::instance_->SetGlobalFlag(0xB6, 1, 0);
+                !GameTask::instance_->GetGlobalFlag(TUTORIAL_DOWN_AND_KO)) {
+                GameTask::instance_->SetGlobalFlag(TUTORIAL_DOWN_AND_KO, 1, 0);
             }
         } else if (rand() % 2 == 0) {
             GameVoice::instance_->PlayBattleVoice(owner, db::VoiceTable::VOICE_DOWN_1, 0, 1.0f, 10.0f);
@@ -601,7 +601,7 @@ ControlDamageLastOne::ControlDamageLastOne(CharaTask* owner, const atn::Vector3&
     mRotation = atn::GetRotationFromDirection(-normal);
     mOwner->ClearChant();
     if (mOwner->mAttractHate && GameTask::instance_ != 0) {
-        GameTask::instance_->SetGlobalFlagOnce(0xB5);
+        GameTask::instance_->SetGlobalFlagOnce(TUTORIAL_GATHERING_DOWN);
     }
     mOwner->EndAttractHate(1);
     if (mOwner->mHide) {

@@ -5,6 +5,7 @@
 #include "atn/SoundHandle.h"
 #include "atn/Task.h"
 #include "atn/static_vector.h"
+#include "db/Item.h"
 
 // One item of the market. The three flags are numbers of global flags.
 struct MarketEntry {
@@ -39,8 +40,8 @@ public:
 private:
     // Inlined in 0x804A24C4 and 0x804A251C; the name is descriptive.
     const MarketEntry* FindEntry(int id) const {
-        if (id >= 622 && id <= 624) {
-            id = 621;
+        if (id >= ITEM_PUMPKIN && id <= ITEM_PUMPKIN_OVERRIPE) {
+            id = ITEM_PUMPKIN_SMALL;
         }
         const MarketEntry* entry = mEntries.begin();
         for (unsigned int i = 0; i < mEntries.size(); i++, entry++) {

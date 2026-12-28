@@ -1347,7 +1347,7 @@ void D2AMpMenuLobby::UpdateSlots() {
             mSlots[i].mFace->GetVars().SetVariableFloat("patternIndex", 0.0f);
         } else {
             mSlots[i].mProfile->GetVars().SetVariableString("string0027(2)", member->mName);
-            const db::CharaIdTable* table = db::GetCharaIdTableFromCharaId(chara + 700000);
+            const db::CharaIdTable* table = db::GetCharaIdTableFromCharaId(chara + db::CHARA_ID_MP_ELZA);
             if (chara == -1) {
                 atn::swprintf(text, gMpText->GetText(42));
             } else if (0 <= chara && chara < 26) {
@@ -1521,7 +1521,7 @@ int D2AMpMenuLobby::HasPlayerLeft() {
     for (int i = 0; i < gNetManager->GetMemberNum(); i++) {
         PlayerInfo* player = gManager2->FindPlayer(gNetManager->GetMemberId(i));
         if (player != 0 && player->mValid == 1 && player->mLobbyState == 0) {
-            return 1;
+            return db::CHARA_ID_ELZA;
         }
     }
     return 0;

@@ -132,9 +132,9 @@ Em001Necromancer::Em001Necromancer(atn::Task* parent, const gs::NpcSetPoint* poi
     mEfp->LoadRequest("/effect/ef_bu013.efp");
     mUiPointSlash = atn::D2A_Task::SetTask(this, "ui_point_slash.d2a", 0);
     mUiPointSlash->SetTaskPause(1);
-    mMagicSkill[0] = db::GetSkill(101);
-    mMagicSkill[1] = db::GetSkill(101);
-    mMagicSkill[2] = db::GetSkill(101);
+    mMagicSkill[0] = db::GetSkill(db::SKILL_ID_FLARE_ENEMY);
+    mMagicSkill[1] = db::GetSkill(db::SKILL_ID_FLARE_ENEMY);
+    mMagicSkill[2] = db::GetSkill(db::SKILL_ID_FLARE_ENEMY);
 }
 
 Em001Necromancer::~Em001Necromancer() {}
@@ -375,8 +375,8 @@ void Em001Necromancer::DamagedSub(AttackInfo& info) {
             atn::Vector3 position = mPosition;
             position.y += 8.0f;
             BattleTask* battle = BattleTask::instance_;
-            battle->Explode(this, db::GetSkill(0x69D), battle->GetHitId(), mPosition, mRotation, 0.0f, 0, 30, -1, -1,
-                            1.0f);
+            battle->Explode(this, db::GetSkill(db::SKILL_ID_NECROMANCER_POISON), battle->GetHitId(), mPosition,
+                            mRotation, 0.0f, 0, 30, -1, -1, 1.0f);
             StartDead();
         }
     } else {

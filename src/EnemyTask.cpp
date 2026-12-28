@@ -135,7 +135,8 @@ int EnemyTask::GetAttackedSpecialType(CharaTask* attacker) {
             }
         }
         if (enable) {
-            int damage = CalcDamage(db::GetSkill(200), &attacker->mStatus, &mStatus, 0x80, &Battle::gNullFactor);
+            int damage = CalcDamage(db::GetSkill(db::SKILL_ID_MELEE), &attacker->mStatus, &mStatus, 0x80,
+                                    &Battle::gNullFactor);
             if (mStatus.mHP - damage <= 0.0f || Config::instance_->mPlayer.mAlwaysAttackedSpecial) {
                 return rand() % 3 + 9;
             }

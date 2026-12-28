@@ -11,9 +11,11 @@
 #include "GameScene.h"
 #include "GameTextMessageWindow.h"
 #include "GameUI.h"
+#include "MapTask.h"
 #include "atn/DrawHelper.h"
 #include "atn/Font.h"
 #include "atn/SE.h"
+#include "db/MapTable.h"
 
 static const char* const sLayoutNames[4] = {
     "/data/d2anime/arena_ready_go_xx.d2a",
@@ -40,7 +42,7 @@ ArenaTask* ArenaTask::SetTask(atn::Task* parent) {
 }
 
 int ArenaTask::IsArenaScene(int type, int sceneId, int subId) {
-    if (type == 2 && sceneId == 9) {
+    if (type == MapTask::MAP_TYPE_DUNGEON && sceneId == db::DUNGEON_ARENA) {
         return 1;
     }
     return 0;

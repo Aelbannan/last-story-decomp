@@ -307,7 +307,8 @@ int EnemyTasha::PreDamaged(AttackInfo& info) {
         break;
     case STANCE_HASTE: {
         const db::Skill* skill = info.mSkill;
-        if (skill != 0 && skill->mId >= 503 && skill->mId <= 505) {
+        if (skill != 0 && skill->mId >= db::SKILL_ID_GATHERING_EXPLOSION_1 &&
+            skill->mId <= db::SKILL_ID_GATHERING_EXPLOSION_3) {
             return 0;
         }
         if (info.mSkill->mCondition.Check(CharaStatus::COND_SLOW) ||
@@ -1079,7 +1080,8 @@ int EnemyTasha::GetAttackedSpecialType(CharaTask* attacker) {
         enable = false;
     }
     if (enable) {
-        int damage = CalcDamage(db::GetSkill(200), &attacker->mStatus, &mStatus, 0x80, &Battle::gNullFactor);
+        int damage = CalcDamage(db::GetSkill(db::SKILL_ID_MELEE), &attacker->mStatus, &mStatus, 0x80,
+                                &Battle::gNullFactor);
         if (mStatus.mHP - damage <= 0.0f) {
             return 10;
         }

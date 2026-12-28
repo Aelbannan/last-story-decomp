@@ -335,7 +335,7 @@ void Em202ForestSpider::Damaged(AttackInfo& info, int unused) {
 void Em202ForestSpider::DamagedSub(AttackInfo& info) {
     if (IsDead()) {
         StartDead();
-    } else if (info.mSkill != 0 && info.mSkill->mId == 6033) {
+    } else if (info.mSkill != 0 && info.mSkill->mId == db::SKILL_ID_SHADOW_STITCH) {
         StartStop();
     }
 }

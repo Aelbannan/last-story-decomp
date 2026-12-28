@@ -320,11 +320,12 @@ void BattleResult::Open(int type) {
             }
         }
     }
-    if (GameTask::instance_ != 0 && GameTask::instance_->GetGlobalFlag(283) > 0 && mTreasures.size() == 1) {
-        Inventory::instance_->AddItem(323, 5, 1, 0, 0, 1, 1);
+    if (GameTask::instance_ != 0 && GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_SECOND_PLAYTHROUGH) > 0 &&
+        mTreasures.size() == 1) {
+        Inventory::instance_->AddItem(ITEM_OUTSIDER_PARTICLE, 5, 1, 0, 0, 1, 1);
         wchar_t text[64];
         memset(text, 0, sizeof(text));
-        Inventory::GetItemMessage(text, 323, 5, 1);
+        Inventory::GetItemMessage(text, ITEM_OUTSIDER_PARTICLE, 5, 1);
         mItem->SetVariableString("item01", text);
         mItemLoop->SetVariableString("item01", text);
         itemCount++;

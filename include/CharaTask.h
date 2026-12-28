@@ -28,6 +28,7 @@
 #include "atn/static_vector.h"
 #include "boost/array.h"
 #include "boost/function.h"
+#include "db/CharaParam.h"
 #include "db/Item.h"
 #include <boost/scoped_ptr.hpp>
 
@@ -1090,9 +1091,9 @@ public:
         }
         return result;
     }      // inlined in 0x80149A30
-    // Inlined in 0x80145334, which compares the two ids one by one; the names are unknown.
-    bool IsUnkO() const { return mCharaId == 700022; }
-    bool IsUnkP() const { return mCharaId == 700023; }
+    // Inlined in 0x80145334, which compares the two ids one by one; the names are descriptive.
+    bool IsZangurg() const { return mCharaId == db::CHARA_ID_MP_ZANGURG; }
+    bool IsBerith() const { return mCharaId == db::CHARA_ID_MP_BERITH; }
     // Inlined in 0x80149A30, the name is descriptive.
     bool IsPartVisible(int kind) const {
         return (mVisibleParts & (1u << kind)) == (1u << kind);

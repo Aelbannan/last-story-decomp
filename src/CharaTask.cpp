@@ -166,7 +166,7 @@ static bool CompareSurroundChara(const CharaTask::SurroundChara& a, const CharaT
 
 // 0x8013539C, name descriptive: is there an arrow that the player can use now
 static int HasUsableArrow() {
-    const ArrowSet* arrowSet = GetArrowSet(GameTask::instance_->GetGlobalFlag(0x64));
+    const ArrowSet* arrowSet = GetArrowSet(GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_ARROW_SET));
     if (arrowSet == 0 || arrowSet->mItemIds.size() == 0) {
         const db::Skill* skills = db::GetSkillList();
         int num = db::GetSkillNum();
@@ -176,7 +176,7 @@ static int HasUsableArrow() {
                 return 1;
             }
         }
-        if (Inventory::instance_->GetItemNum(412) > 0) {
+        if (Inventory::instance_->GetItemNum(ITEM_LOTTA_RING) > 0) {
             return 1;
         }
     } else {
@@ -208,7 +208,7 @@ static bool IsTown() {
 
 // Number of motions that the model gets room for.
 static int GetMotionNum(atn::Task* parent, int charaId) {
-    if (charaId == 1) {
+    if (charaId == db::CHARA_ID_ELZA) {
         return 570;
     }
     if (parent == CrowdManager::sInstance) {
@@ -450,7 +450,7 @@ int CharaTask::IsLoading() {
             if (mHairBackControl) {
                 mModel.AddCallbackNode("hair_b");
             }
-            if (mCharaId == 1 || mCharaId / 1000 == 100) {
+            if (mCharaId == db::CHARA_ID_ELZA || mCharaId / 1000 == 100) {
                 mUseMapBrightness = 1;
             }
             mReferenceNodeNo = mModel.GetNodeNoByName("reference", 0);
@@ -461,7 +461,7 @@ int CharaTask::IsLoading() {
             if (strstr(mModel.GetName(), "k00.") != 0 || strstr(mModel.GetName(), "k01.") != 0) {
                 mModel.SetHipsOffset("hips", 0.532537222f, "nk000");
             }
-            if (mCharaId == 700023) {
+            if (mCharaId == db::CHARA_ID_MP_BERITH) {
                 mModel.SetHipsOffset("hips", 1.6f, "em003");
             }
             mSightControl.Init(this);
@@ -512,7 +512,7 @@ int CharaTask::IsLoading() {
             if (mBoss == 1 || mModel.GetMotion(142) == 0) {
                 mCharaFlags |= CHARA_FLAG_NO_SLIP;
             }
-            if (mCharaId == 203001) {
+            if (mCharaId == db::CHARA_ID_RURI_KNIGHT) {
                 mStatus.mImmuneCondition |= CharaStatus::COND_POISON;
                 mStatus.mImmuneCondition |= CharaStatus::COND_WEAK_POISON;
                 mStatus.mImmuneCondition |= CharaStatus::COND_SHADE;
@@ -710,7 +710,7 @@ void CharaTask::ParseOptionParts() {
             variation.Parse(csv);
             mModel.AddNodeVariation(variation);
         } else if (strcmp(cell, "COLLISION") == 0) {
-            if (mCharaId != 700019) {
+            if (mCharaId != db::CHARA_ID_MP_UNDEAD_W_SWORD) {
                 mCollisionRadius = atn::atof(csv.GetNextCell());
                 mCollisionHeight = atn::atof(csv.GetNextCell());
                 mVaryCollisionRadius = atoi(csv.GetNextCell()) == 0;
@@ -738,7 +738,7 @@ void CharaTask::ParseOptionParts() {
             mUseMapBrightness = atoi(csv.GetNextCell());
         }
     } while (csv.NextLine());
-    if (mCharaId == 700017 || mCharaId == 700018) {
+    if (mCharaId == db::CHARA_ID_MP_ZESHA || mCharaId == db::CHARA_ID_MP_ZEFA) {
         atn::ModelNodeVariation variation("hair_r", atn::constant::VEC3_ZERO, atn::constant::VEC3_ZERO,
                                           atn::Vector3(1.0f, 1.0f, 1.0f), 8);
         mModel.AddNodeVariation(variation);
@@ -875,9 +875,9 @@ void CharaTask::ControlAction() {
                 speed = 1.0f;
             } else if (HasDragTarget()) {
                 speed = 1.0f;
-            } else if (GameTask::Order() != 0 && GameTask::Order()->GetGlobalFlag(3) == 1) {
+            } else if (GameTask::Order() != 0 && GameTask::Order()->GetGlobalFlag(GLOBAL_FLAG_ELZA_WALK_SPEED) == 1) {
                 speed = 0.4f;
-            } else if (GameTask::Order() != 0 && GameTask::Order()->GetGlobalFlag(3) == 2) {
+            } else if (GameTask::Order() != 0 && GameTask::Order()->GetGlobalFlag(GLOBAL_FLAG_ELZA_WALK_SPEED) == 2) {
                 speed = 0.5f;
             } else {
                 if (!GetGuard() && !GetGuardStance()) {
@@ -888,7 +888,7 @@ void CharaTask::ControlAction() {
                 } else {
                     speed = 0.8f;
                 }
-                if (GameTask::Order() != 0 && GameTask::Order()->GetGlobalFlag(3) == 3) {
+                if (GameTask::Order() != 0 && GameTask::Order()->GetGlobalFlag(GLOBAL_FLAG_ELZA_WALK_SPEED) == 3) {
                     speed *= 0.75f;
                 }
             }
@@ -929,7 +929,8 @@ void CharaTask::ControlAction() {
             } else {
                 rotation = mRotation;
             }
-            if (IsPlayer() && GameTask::Order() != 0 && GameTask::Order()->GetGlobalFlag(3) == 1) {
+            if (IsPlayer() && GameTask::Order() != 0 &&
+                GameTask::Order()->GetGlobalFlag(GLOBAL_FLAG_ELZA_WALK_SPEED) == 1) {
                 speed = 0.4f;
             }
             if (mAIData.mPick.IsSlowWalk()) {
@@ -993,7 +994,7 @@ void CharaTask::ControlAction() {
     if ((mCharaFlags & CHARA_FLAG_EXPLOSION_A) == CHARA_FLAG_EXPLOSION_A ||
         (mCharaFlags & CHARA_FLAG_EXPLOSION_B) == CHARA_FLAG_EXPLOSION_B) {
         if (BattleTask::Order() != 0) {
-            const db::Skill* skill = db::GetSkill(2014);
+            const db::Skill* skill = db::GetSkill(db::SKILL_ID_ELECTRIC_SHOCK);
             mExplosionPosition.y += 6.0f;
             BattleTask::Order()->SetDisableSP(1);
             BattleTask::Order()->Explode(this, skill, BattleTask::Order()->GetHitId(), mExplosionPosition, mRotation,
@@ -1004,7 +1005,7 @@ void CharaTask::ControlAction() {
     }
     if ((mCharaFlags & CHARA_FLAG_EXPLOSION_C) == CHARA_FLAG_EXPLOSION_C) {
         if (BattleTask::Order() != 0) {
-            const db::Skill* skill = db::GetSkill(2024);
+            const db::Skill* skill = db::GetSkill(db::SKILL_ID_FLOATING_MINE);
             BattleTask::Order()->Explode(0, skill, BattleTask::Order()->GetHitId(), mExplosionPosition, mRotation, 0.0f,
                                          0, 30, -1, -1, 1.0f);
         }
@@ -1262,11 +1263,13 @@ int CharaTask::CalcAIMovement(float* length, atn::Vector3* rotation, float* spee
             if (mAIData.mDamageWait <= 0) {
                 if (mAIData.mSkillPack != 0 && HasEnoughMp(this, mAIData.mSkillPack)) {
                     const db::Skill* skill = db::GetSkill(mAIData.mSkillPack->mSkillIds[0]);
-                    if (skill != 0 && skill->mId == 315) {
+                    if (skill != 0 && skill->mId == db::SKILL_ID_LIZARD_SCOUT_BOMB) {
                         StartUseSkill(mAIData.mSkillPack, mAIData.mActTarget, 106, "righthand", 122.0f);
-                    } else if (skill != 0 && skill->mId == 116) {
+                    } else if (skill != 0 && skill->mId == db::SKILL_ID_ACID_PEEL) {
                         StartUseSkill(mAIData.mSkillPack, mAIData.mActTarget, 319, "head", 21.0f);
-                    } else if (skill != 0 && ((6021 <= skill->mId && skill->mId <= 6024) || skill->mId == 6033)) {
+                    } else if (skill != 0 &&
+                               ((db::SKILL_ID_SONIC_BLADE <= skill->mId && skill->mId <= db::SKILL_ID_DEATH_SENTENCE) ||
+                                skill->mId == db::SKILL_ID_SHADOW_STITCH)) {
                         StartCharge(skill, 0, 0);
                     } else {
                         if (skill != 0 && skill->mLaunchKind == 4) {
@@ -1740,7 +1743,7 @@ static bool HitsPlayerWall(const CharaTask* chara) {
         return true;
     }
     if (GameTask::instance_ != 0 && GameTask::instance_->mOption.mMapType == MapTask::MAP_TYPE_DUNGEON &&
-        GameTask::instance_->mOption.mMapId == 25) {
+        GameTask::instance_->mOption.mMapId == db::DUNGEON_CANNON_BASE) {
         return GameTask::instance_->mOption.mMapSubId == 2;
     }
     return false;
@@ -1966,8 +1969,8 @@ void CharaTask::fn_8013CB68(float speed, const atn::Vector3& direction, float mo
             CharaTask* other = static_cast<CharaTask*>(entry.mOwner->GetOwner());
             if (GetType() == TYPE_PLAYER && mMainArms != 0 && mAIData.mBattleMode == 0 && GameTask::instance_ != 0 &&
                 other->GetType() == TYPE_FRIEND &&
-                GameTask::instance_->GetGlobalFlag(1000) >= 48) {
-                GameTask::instance_->SetGlobalFlagOnce(306);
+                GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_DG004_PROGRESS) >= 48) {
+                GameTask::instance_->SetGlobalFlagOnce(TUTORIAL_VAULT_FRIEND);
             }
             if ((GetType() == TYPE_PLAYER || GetType() == TYPE_ENEMY) && mMainArms == 0) {
                 bool push = true;
@@ -3143,7 +3146,8 @@ static bool IsModelResidentMap() {
         return true;
     }
     if (GameTask::instance_ != 0 && GameTask::instance_->mOption.mMapType == MapTask::MAP_TYPE_DUNGEON &&
-        GameTask::instance_->mOption.mMapId == 42 && GameTask::instance_->mOption.mMapSubId == 2) {
+        GameTask::instance_->mOption.mMapId == db::DUNGEON_LIZARD_CAVE_5 &&
+        GameTask::instance_->mOption.mMapSubId == 2) {
         return true;
     }
     return false;
@@ -3178,7 +3182,7 @@ void CharaTask::Update() {
                     check = 1;
                     break;
                 case CTRL_SUB_CHARGE_ATTACK:
-                    if (IsUnkO() || IsUnkP()) {
+                    if (IsZangurg() || IsBerith()) {
                         addRadius = 2.0f;
                         check = 1;
                         push = 20.0f;
@@ -3561,7 +3565,7 @@ void CharaTask::Update() {
                     }
                     break;
                 case CTRL_SUB_CHARGE:
-                    if (gManager2 == 0 && Config::instance_->mPlayer.mTacViewWind && mCharaId == 1) {
+                    if (gManager2 == 0 && Config::instance_->mPlayer.mTacViewWind && mCharaId == db::CHARA_ID_ELZA) {
                         break;
                     }
                 case CTRL_SUB_CANNON_TARGET:
@@ -3588,7 +3592,7 @@ void CharaTask::Update() {
             }
         }
     }
-    if (mCharaId == 700023) {
+    if (mCharaId == db::CHARA_ID_MP_BERITH) {
         if (mGuard) {
             PlayModelEfp();
         } else {
@@ -3673,17 +3677,17 @@ static bool IsTownMap() {
         }
         if (GameTask::instance_->mOption.mMapType == MapTask::MAP_TYPE_DUNGEON) {
             switch (GameTask::instance_->mOption.mMapId) {
-                case 15:
-                case 16:
-                case 27:
-                case 46:
-                case 55:
-                case 56:
-                case 57:
-                case 58:
-                case 59:
-                case 64:
-                case 65:
+                case db::DUNGEON_ARIEL_TAVERN_DAY:
+                case db::DUNGEON_GURG_SHIP_2:
+                case db::DUNGEON_TRISTA_SHIP:
+                case db::DUNGEON_ARIEL_TAVERN_4:
+                case db::DUNGEON_ARIEL_TAVERN_NIGHT:
+                case db::DUNGEON_ARIEL_TAVERN_3_TEMP:
+                case db::DUNGEON_ARIEL_TAVERN_4_TEMP:
+                case db::DUNGEON_ARIEL_TAVERN_5:
+                case db::DUNGEON_ARIEL_TAVERN_6_TEMP:
+                case db::DUNGEON_ARIEL_TAVERN_9:
+                case db::DUNGEON_ARIEL_TAVERN_10_TEMP:
                     return true;
             }
         }
@@ -3921,7 +3925,7 @@ void CharaTask::CalcMatrixStackCallback(atn::Matrix3x4* matrix, const atn::NodeC
                     matrix->SetTranslation(translation);
                 }
             }
-        } else if (GetCrouch() && mCharaId == 700023) {
+        } else if (GetCrouch() && mCharaId == db::CHARA_ID_MP_BERITH) {
             atn::Vector3 rotation = atn::GetRotationFromDirection(mAimDirection);
             atn::Vector3 translation = matrix->GetTranslation();
             float angle = rotation.x;
@@ -3957,7 +3961,7 @@ void CharaTask::CalcMatrixStackCallback(atn::Matrix3x4* matrix, const atn::NodeC
                 matrix->ClearTranslation();
                 matrix->RotateXYZ(x, y, 0.0f);
                 matrix->SetTranslation(translation);
-            } else if (GetCrouch() && mCharaId != 700022 && mCharaId != 700023) {
+            } else if (GetCrouch() && mCharaId != db::CHARA_ID_MP_ZANGURG && mCharaId != db::CHARA_ID_MP_BERITH) {
                 if (mModel.GetMotionNo(0) == 38 || mModel.GetMotionNo(0) == 382) {
                     if (strcmp(node.mName, "leftshoulder") == 0) {
                         atn::Vector3 rotation = atn::GetRotationFromDirection(mAimDirection);
@@ -4041,33 +4045,33 @@ static bool IsShadowLimited(const CharaTask* chara) {
         }
         if (GameTask::instance_->mOption.mMapType == MapTask::MAP_TYPE_DUNGEON) {
             switch (GameTask::instance_->mOption.mMapId) {
-                case 2:
-                case 3:
-                case 10:
-                case 15:
-                case 16:
-                case 17:
-                case 27:
-                case 38:
-                case 46:
-                case 55:
-                case 56:
-                case 57:
-                case 58:
-                case 59:
-                case 64:
-                case 65:
+                case db::DUNGEON_GURG_SHIP:
+                case db::DUNGEON_SARMANDLE_TAVERN:
+                case db::DUNGEON_BANDIT_STOREHOUSE:
+                case db::DUNGEON_ARIEL_TAVERN_DAY:
+                case db::DUNGEON_GURG_SHIP_2:
+                case db::DUNGEON_SHIPWRECK:
+                case db::DUNGEON_TRISTA_SHIP:
+                case db::DUNGEON_GURG_SHIP_TEMP:
+                case db::DUNGEON_ARIEL_TAVERN_4:
+                case db::DUNGEON_ARIEL_TAVERN_NIGHT:
+                case db::DUNGEON_ARIEL_TAVERN_3_TEMP:
+                case db::DUNGEON_ARIEL_TAVERN_4_TEMP:
+                case db::DUNGEON_ARIEL_TAVERN_5:
+                case db::DUNGEON_ARIEL_TAVERN_6_TEMP:
+                case db::DUNGEON_ARIEL_TAVERN_9:
+                case db::DUNGEON_ARIEL_TAVERN_10_TEMP:
                     return true;
-                case 25:
+                case db::DUNGEON_CANNON_BASE:
                     return GameTask::instance_->mOption.mMapSubId == 2;
-                case 14:
-                case 29:
-                case 30:
-                case 31:
-                case 33:
-                case 34:
-                case 41:
-                case 51:
+                case db::DUNGEON_CASTLE_2:
+                case db::DUNGEON_CASTLE_ESCAPE:
+                case db::DUNGEON_CASTLE_INFILTRATION:
+                case db::DUNGEON_CASTLE_MOVING:
+                case db::DUNGEON_CASTLE_VICTORY:
+                case db::DUNGEON_CASTLE_BEFORE_WEDDING:
+                case db::DUNGEON_CASTLE_POST_WAR:
+                case db::DUNGEON_CASTLE_TO_WATCHTOWER:
                     switch (GameTask::instance_->mOption.mMapSubId) {
                         case 2:
                         case 3:
@@ -4189,7 +4193,7 @@ void CharaTask::DrawRegister() {
     if (GameTask::instance_ != 0 && TownTask::instance_ == 0) {
         bool shown = true;
         if (GameTask::instance_ != 0) {
-            switch (GameTask::instance_->GetGlobalFlag(217)) {
+            switch (GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_WATER_REFLECTION)) {
                 case 1:
                     shown = true;
                     if (!IsPlayerOrBoss() && mCtrlMode != CONTROL_MODE_EVENT) {
@@ -4324,7 +4328,7 @@ void CharaTask::DrawRegister() {
         }
     }
     int charaId = GetCharaId();
-    if (charaId == 700022) {
+    if (charaId == db::CHARA_ID_MP_ZANGURG) {
         mModel.SetNodeVisible("op_03_shield1", shield);
         mModel.SetNodeVisible("op_03_shield2", shield);
         mModel.SetNodeVisible("op_04_shield_dam_a", shield);
@@ -4334,7 +4338,7 @@ void CharaTask::DrawRegister() {
         mModel.SetNodeVisible("op_02_arm1", shield);
         mModel.SetNodeVisible("op_02_cloth1", shield);
         mModel.SetNodeVisible("op_02_cloth2", shield);
-    } else if (charaId == 700023) {
+    } else if (charaId == db::CHARA_ID_MP_BERITH) {
         mModel.SetNodeVisible("archery1", armed);
         mModel.SetNodeVisible("archery1_light", armed);
         mModel.SetNodeVisible("archery2", armed);
@@ -5089,7 +5093,7 @@ void CharaTask::ChangeArms(int index, int swapOnly, int keepMotion) {
             SetBaseMotion(28, 459);
             SetBaseMotion(29, 464);
             SetBaseMotion(30, 465);
-        } else if (mCharaId == 100105) {
+        } else if (mCharaId == db::CHARA_ID_KANAN_BALL_DRESS) {
             SetBaseMotion(25, 2);
             SetBaseMotion(26, 51);
             SetBaseMotion(27, 20);
@@ -5888,7 +5892,8 @@ void CharaTask::ApplyDamage(AttackInfo& info) {
         } else {
             info.mResult.mComboCount = 0;
         }
-        if (GameTask::instance_->GetGlobalFlag(1352) == 1 && mType != TYPE_PLAYER && info.mSkill->mId != 0xD0) {
+        if (GameTask::instance_->GetGlobalFlag(1352) == 1 && mType != TYPE_PLAYER &&
+            info.mSkill->mId != db::SKILL_ID_GUARD_COUNTER) {
             flags |= AttackInfo::FLAG_GUARDED | AttackInfo::FLAG_GUARD_COUNTER;
             info.mAttacker->StartGuarded(1);
         } else if (GameTask::instance_->GetGlobalFlag(40) == 0 && info.mAttacker != 0 &&
@@ -5898,7 +5903,8 @@ void CharaTask::ApplyDamage(AttackInfo& info) {
                 !info.mResult.mDefeated) {
                 guard = true;
             }
-            if (gManager2 == 0 && !mStatus.IsLearnedSkill(2, 0) && !mStatus.IsLearnedSkill(3, 0)) {
+            if (gManager2 == 0 && !mStatus.IsLearnedSkill(db::SKILL_GROWTH_GUARD_COUNTER, 0) &&
+                !mStatus.IsLearnedSkill(db::SKILL_GROWTH_GUARD_COUNTER_2, 0)) {
                 guard = false;
             }
             if (guard) {
@@ -5967,8 +5973,8 @@ void CharaTask::ApplyDamage(AttackInfo& info) {
         option.mIsBoss = mBoss;
         if (GameTask::instance_ != 0 && info.mAttacker != 0 && info.mAttacker->mType == TYPE_PLAYER &&
             info.mSkill != 0 &&
-            info.mSkill->mId == 0x133) {
-            option.mExtraDamage = GameTask::instance_->GetGlobalFlag(218);
+            info.mSkill->mId == db::SKILL_ID_ARROW) {
+            option.mExtraDamage = GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_ARROW_DAMAGE);
         }
         if (info.mAttacker != 0 && info.mAttacker->mStatus.FindBuffSP(db::wp::SP_TYPE_SPEEDSHOT) != 0) {
             option.mDamageRate =
@@ -5997,7 +6003,7 @@ void CharaTask::ApplyDamage(AttackInfo& info) {
             if (CanSlip(this) && !mRemote) {
                 StartSlip(1);
             }
-            if (info.mSkill->mId == 0x147) {
+            if (info.mSkill->mId == db::SKILL_ID_PRANK_ARROW) {
                 info.mIsPopupShown = 0;
             }
         }
@@ -6032,7 +6038,7 @@ void CharaTask::ApplyDamage(AttackInfo& info) {
             StartHitReaction(info.mHitId, info.mForce, info.mHitPosition, info.mTime, flags, &info);
         }
         info.mHitEffectType = -1;
-        if (info.mSkill != 0 && info.mSkill->mId == 0xA4) {
+        if (info.mSkill != 0 && info.mSkill->mId == db::SKILL_ID_TACKLE) {
             info.mHitEffectType = 2;
         }
         info.mEffectKind = AttackInfo::EFFECT_KIND_HIT;
@@ -6042,7 +6048,7 @@ void CharaTask::ApplyDamage(AttackInfo& info) {
             if (CanSlip(this) && !mRemote) {
                 StartSlip(1);
             }
-            if (info.mSkill->mId == 0x147) {
+            if (info.mSkill->mId == db::SKILL_ID_PRANK_ARROW) {
                 info.mIsPopupShown = 0;
             }
         }
@@ -6096,8 +6102,9 @@ int CharaTask::GetMagicGuardType(CharaTask* attacker, const db::Skill* skill, co
                 bool guard = mGuardFrame < 30 ||
                              (mStatus.mSkillFlags & db::Skill::FLAG_NO_DAMAGE) == db::Skill::FLAG_NO_DAMAGE;
                 if (direction.Dot(-GetDirection()) > -0.70710677f && guard) {
-                    if (mStatus.IsLearnedSkill(2, 0) || mStatus.IsLearnedSkill(3, 0) || mStatus.IsLearnedSkill(46, 0) ||
-                        gManager2 != 0) {
+                    if (mStatus.IsLearnedSkill(db::SKILL_GROWTH_GUARD_COUNTER, 0) ||
+                        mStatus.IsLearnedSkill(db::SKILL_GROWTH_GUARD_COUNTER_2, 0) ||
+                        mStatus.IsLearnedSkill(db::SKILL_GROWTH_MAGIC_REFLECT, 0) || gManager2 != 0) {
                         return 2;
                     }
                     return 1;
@@ -6113,7 +6120,7 @@ int CharaTask::GetMagicGuardType(CharaTask* attacker, const db::Skill* skill, co
                 guard = true;
             }
             if (direction.Dot(-GetDirection()) > -0.70710677f && guard) {
-                if (FindBufferedSkill(6025) != 0) {
+                if (FindBufferedSkill(db::SKILL_ID_FULL_COUNTER) != 0) {
                     return 2;
                 }
                 return 1;
@@ -6304,9 +6311,9 @@ void CharaTask::StartHide(const GameScene::HideWall& edge, int keepMotion) {
             EndAttractHate(1);
         }
     }
-    if (mType == TYPE_PLAYER && GameTask::instance_->GetGlobalFlag(0xED) == 0 &&
-        GameTask::instance_->GetGlobalFlag(0xEA) == 1) {
-        GameTask::instance_->SetGlobalFlag(0xED, 1, 0);
+    if (mType == TYPE_PLAYER && GameTask::instance_->GetGlobalFlag(TUTORIAL_VAULT_DIRECTION) == 0 &&
+        GameTask::instance_->GetGlobalFlag(TUTORIAL_HIDE) == 1) {
+        GameTask::instance_->SetGlobalFlag(TUTORIAL_VAULT_DIRECTION, 1, 0);
     }
 }
 
@@ -6320,7 +6327,7 @@ void CharaTask::EndHide() {
         scene->mHidePointList[mHideEndNo - 1].mIsUsed = 0;
     }
     if (ChangesArmsInHide()) {
-        if (GameTask::instance_->GetGlobalFlag(0x25) >= 1) {
+        if (GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_CROSSBOW_ANYWHERE) >= 1) {
             RemoveArms(0);
         } else if (mArmsNo >= 0) {
             ChangeArms(0, 0, 0);
@@ -6408,8 +6415,8 @@ bool CharaTask::SetHideSide(int side) {
     }
     if (mHideSide != 0) {
         if (ChangesArmsInHide()) {
-            if (mArmsNo >= 0 || GameTask::instance_->GetGlobalFlag(0x25) == 1 ||
-                (GameTask::instance_->GetGlobalFlag(0x25) == 2 && HasUsableArrow())) {
+            if (mArmsNo >= 0 || GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_CROSSBOW_ANYWHERE) == 1 ||
+                (GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_CROSSBOW_ANYWHERE) == 2 && HasUsableArrow())) {
                 ChangeArms(1, 0, 0);
             }
         }
@@ -6452,7 +6459,7 @@ void CharaTask::EndHideSide() {
     }
     mHideSide = 0;
     if (ChangesArmsInHide()) {
-        if (GameTask::instance_->GetGlobalFlag(0x25) >= 1) {
+        if (GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_CROSSBOW_ANYWHERE) >= 1) {
             RemoveArms(0);
         } else if (mArmsNo >= 0) {
             ChangeArms(0, 0, 0);
@@ -6525,7 +6532,7 @@ int CharaTask::GetAiKind() const {
     int kind = StrategyAi::AI_KIND_SWORD;
     switch (mParam->mJob) {
         case CharaParam::JOB_ARCHER:
-            if (mCharaId != 101101) {
+            if (mCharaId != db::CHARA_ID_LOTTA) {
                 kind = StrategyAi::AI_KIND_ARCHER_SWORD;
             }
             break;
@@ -6661,13 +6668,13 @@ void CharaTask::SetCrouch(int enable) {
     }
     mCrouch = enable | mForceCrouch;
     if (mCrouch) {
-        if (mCharaId == 700022) {
+        if (mCharaId == db::CHARA_ID_MP_ZANGURG) {
             mModel.SetActiveSetNum(1);
             mModel.SetMotionWeight(0, 1.0f);
             mModel.SetMotion(0, GetBaseMotions(4), 0.0f, 0, 0, 0.1f, 1);
             mModel.SetMotionSpeed(0, 0.0f);
             mModel.SetMotionFrame(0, 50.0f);
-        } else if (mCharaId == 700023) {
+        } else if (mCharaId == db::CHARA_ID_MP_BERITH) {
             mModel.SetActiveSetNum(1);
             mModel.SetMotionWeight(0, 1.0f);
             mModel.SetMotion(0, GetBaseMotions(4), 0.0f, 0, 0, 0.1f, 1);
@@ -6675,8 +6682,8 @@ void CharaTask::SetCrouch(int enable) {
             mModel.SetMotionFrame(0, 34.0f);
         } else {
             if (ChangesArmsInHide()) {
-                if (mArmsNo >= 0 || GameTask::instance_->GetGlobalFlag(0x25) == 1 ||
-                    (GameTask::instance_->GetGlobalFlag(0x25) == 2 && HasUsableArrow())) {
+                if (mArmsNo >= 0 || GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_CROSSBOW_ANYWHERE) == 1 ||
+                    (GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_CROSSBOW_ANYWHERE) == 2 && HasUsableArrow())) {
                     ChangeArms(1, 0, 0);
                     atn::SE::Play(sSoundNames[4], mPosition, 1.0f, 0, -1);
                 }
@@ -6696,7 +6703,7 @@ void CharaTask::SetCrouch(int enable) {
         atn::EffectManager::instance_->GroupSetFlag(this, 4, atn::eff::Emitter::FLAG_FADE_NEAR);
     } else {
         if (ChangesArmsInHide()) {
-            if (GameTask::instance_->GetGlobalFlag(0x25) >= 1) {
+            if (GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_CROSSBOW_ANYWHERE) >= 1) {
                 RemoveArms(0);
             } else if (mArmsNo >= 0) {
                 ChangeArms(0, 0, 0);
@@ -6735,7 +6742,7 @@ void CharaTask::StartAttackTo(const db::Skill* skill, const atn::Vector3& target
     if (skill != 0) {
         SetSkill(skill);
     } else {
-        SetSkill(db::GetSkill(200));
+        SetSkill(db::GetSkill(db::SKILL_ID_MELEE));
     }
     atn::Vector3 direction;
     direction = target - mPosition;
@@ -6804,7 +6811,7 @@ void CharaTask::StartAttackNext(const db::Skill* skill, const atn::Vector3& targ
     if (skill != 0) {
         SetSkill(skill);
     } else {
-        SetSkill(db::GetSkill(200));
+        SetSkill(db::GetSkill(db::SKILL_ID_MELEE));
     }
     if (mMainArms != 0) {
         mMainArms->VFunc04(atn::constant::VEC3_ZERO, atn::constant::VEC3_ZERO, 0, 200);
@@ -6827,7 +6834,7 @@ void CharaTask::StartMultiAttack(const db::Skill* skill, const atn::Vector3& tar
     if (skill != 0) {
         SetSkill(skill);
     } else {
-        SetSkill(db::GetSkill(200));
+        SetSkill(db::GetSkill(db::SKILL_ID_MELEE));
     }
     if (mMainArms != 0) {
         mMainArms->VFunc04(atn::constant::VEC3_ZERO, atn::constant::VEC3_ZERO, 0, 200);
@@ -6850,7 +6857,7 @@ void CharaTask::StartSideWallAttack(const db::Skill* skill, const atn::Vector3& 
     if (skill != 0) {
         SetSkill(skill);
     } else {
-        SetSkill(db::GetSkill(200));
+        SetSkill(db::GetSkill(db::SKILL_ID_MELEE));
     }
     if (mMainArms != 0) {
         mMainArms->VFunc04(atn::constant::VEC3_ZERO, atn::constant::VEC3_ZERO, 0, 200);
@@ -6873,7 +6880,7 @@ void CharaTask::StartSwapAttack(const db::Skill* skill, CharaTask* target) {
     if (skill != 0) {
         SetSkill(skill);
     } else {
-        SetSkill(db::GetSkill(200));
+        SetSkill(db::GetSkill(db::SKILL_ID_MELEE));
     }
     if (mMainArms != 0) {
         mMainArms->VFunc04(atn::constant::VEC3_ZERO, atn::constant::VEC3_ZERO, 0, 200);
@@ -7085,7 +7092,7 @@ void CharaTask::StartStickZanGurgCliff(const atn::Vector3 position, const atn::V
 
 // 0x8015D8C0
 void CharaTask::StartControlGuard(const atn::Vector3& direction, CharaTask* attacker, float speed) {
-    if (mCharaId != 700023) {
+    if (mCharaId != db::CHARA_ID_MP_BERITH) {
         SetProgramControl(new (MEMORY_TAG_0, "", "", 0) chr::ControlGuard(this, direction, attacker, speed));
     }
 }
@@ -7116,7 +7123,7 @@ void CharaTask::StartKnockdown(const atn::Vector3& direction, int motionNo, int 
     SetProgramControl(new (MEMORY_TAG_0, "", "", 0) chr::ControlKnockdown(this, direction, motionNo, hitGimmick));
     mSkill = 0;
     if (mAttractHate && GameTask::instance_ != 0) {
-        GameTask::instance_->SetGlobalFlagOnce(0xB5);
+        GameTask::instance_->SetGlobalFlagOnce(TUTORIAL_GATHERING_DOWN);
     }
     EndAttractHate(1);
     if (mCannonball != 0) {
@@ -7417,10 +7424,10 @@ void CharaTask::StartJumpAt(const atn::Vector3 position, CharaTask* target) {
 void CharaTask::StartAttractHateCharge() {
     SetProgramControl(new (MEMORY_TAG_0, "", "", 0) chr::ControlAttractHateCharge(this));
     if (GameTask::instance_ != 0) {
-        if (!GameTask::instance_->GetGlobalFlag(0x135)) {
-            GameTask::instance_->SetGlobalFlag(0x135, 1, 0);
-        } else if (!GameTask::instance_->GetGlobalFlag(0x136)) {
-            GameTask::instance_->SetGlobalFlag(0x136, 1, 0);
+        if (!GameTask::instance_->GetGlobalFlag(TUTORIAL_GATHERING_CHANT_SPEED)) {
+            GameTask::instance_->SetGlobalFlag(TUTORIAL_GATHERING_CHANT_SPEED, 1, 0);
+        } else if (!GameTask::instance_->GetGlobalFlag(TUTORIAL_GATHERING_ATTACK_HEAL)) {
+            GameTask::instance_->SetGlobalFlag(TUTORIAL_GATHERING_ATTACK_HEAL, 1, 0);
         }
     }
 }
@@ -7438,7 +7445,7 @@ void CharaTask::StartAttractHate(const AttractHateParam& param) {
         BattleTask::instance_->ClearIgnoreLongRate(0, this);
     }
     if (GameTask::instance_ != 0 && !GameTask::instance_->IsBattle() &&
-        GameTask::instance_->GetGlobalFlag(0xD6) == 1) {
+        GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_LOTTA_HATE) == 1) {
         PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetCharaTop() : 0;
         for (; player != 0; player = player->GetNext()) {
             if (player->IsLiving() && !player->IsUntargetable()) {
@@ -8641,7 +8648,8 @@ bool CharaTask::RunUpWall(const atn::Vector3& position, const atn::Vector3& dire
     if (enable && (mCtrlMode == CONTROL_MODE_PROGRAM || mCtrlMode == CONTROL_MODE_EVENT)) {
         enable = false;
     }
-    if (enable && !mStatus.IsLearnedSkill(16, 0) && !(gManager2 != 0 && mStatus.IsJobFighter())) {
+    if (enable && !mStatus.IsLearnedSkill(db::SKILL_GROWTH_VERTICAL_SLICE, 0) &&
+        !(gManager2 != 0 && mStatus.IsJobFighter())) {
         enable = false;
     }
     if (enable && (!CanAct() || mCannonball != 0 || mCarriedChara != 0)) {
@@ -8663,7 +8671,7 @@ bool CharaTask::RunUpWall(const atn::Vector3& position, const atn::Vector3& dire
     }
     int limit = 12;
     if (GameTask::instance_ != 0) {
-        int flag = GameTask::instance_->GetGlobalFlag(0x120);
+        int flag = GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_VERTICAL_SLICE_EASE);
         if (flag == 1) {
             limit = 4;
         } else if (flag == 2) {
@@ -8775,7 +8783,8 @@ bool CharaTask::SitDownAtEdge(const atn::Vector3& position, const atn::Vector3& 
         return false;
     }
     if (GameTask::instance_ != 0 &&
-        (GameTask::instance_->GetGlobalFlag(0x1F) > 0 || GameTask::instance_->GetGlobalFlag(0xD2) > 0)) {
+        (GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_WALL_CLING_AND_GIMMICKS_OFF) > 0 ||
+         GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_WALL_CLING_OFF) > 0)) {
         return false;
     }
     atn::Vector3 forward(direction.x, 0.0f, direction.z);
@@ -9157,7 +9166,7 @@ void CharaTask::PlayModelEfp() {
         db::GetPlayerTypeFromCharaId(mCharaId) == db::PLAYER_TYPE_ELZA) {
         play = play && GameTask::instance_->fn_80376150();
     }
-    if (mCharaId == 700023) {
+    if (mCharaId == db::CHARA_ID_MP_BERITH) {
         play = play && mGuard;
     }
     if (play) {
@@ -9245,9 +9254,9 @@ void CharaTask::UpdateSurrounded() {
         rangeScale = 1.75f;
         angleScale = 1.75f;
     }
-    if (mCharaId == 100801 && GameTask::instance_ != 0 && GameTask::instance_->GetCurrentMap() != 0 &&
+    if (mCharaId == db::CHARA_ID_TASHA && GameTask::instance_ != 0 && GameTask::instance_->GetCurrentMap() != 0 &&
         GameTask::instance_->GetCurrentMap()->mType == MapTask::MAP_TYPE_DUNGEON &&
-        GameTask::instance_->GetCurrentMap()->mId == 13) {
+        GameTask::instance_->GetCurrentMap()->mId == db::DUNGEON_HARBOR) {
         rangeScale *= 2.0f;
         angleScale *= 1.5f;
     }
@@ -9737,7 +9746,7 @@ unsigned int CharaTask::GetSkillBuffFlags(const db::Skill* skill, int isNotTarge
     if ((skill->mFlags & db::Skill::FLAG_AURA) == db::Skill::FLAG_AURA) {
         result |= SKILL_EFFECT_AURA;
         result &= ~(SKILL_EFFECT_SUPPORT | SKILL_EFFECT_ATTACK_UP | SKILL_EFFECT_HASTE);
-        GameTask::instance_->SetGlobalFlagOnce(233);
+        GameTask::instance_->SetGlobalFlagOnce(TUTORIAL_LEADER_COMMAND);
     }
     if ((skill->mFlags & db::Skill::FLAG_REFLECT_SHOTS) == db::Skill::FLAG_REFLECT_SHOTS &&
         skill->mParamRates[0] == 0) {
@@ -9825,7 +9834,8 @@ unsigned int CharaTask::GetColliMask() const {
         mask |= atn::ColliAttribute::FLAG_PASS_FRIEND;
     } else if (mType == TYPE_ENEMY) {
         if (GameTask::instance_ == 0 || GameTask::instance_->mOption.mMapType != MapTask::MAP_TYPE_DUNGEON ||
-            GameTask::instance_->mOption.mMapId != 25 || GameTask::instance_->mOption.mMapSubId != 2) {
+            GameTask::instance_->mOption.mMapId != db::DUNGEON_CANNON_BASE ||
+            GameTask::instance_->mOption.mMapSubId != 2) {
             mask |= atn::ColliAttribute::FLAG_PASS_ENEMY;
         }
     } else if (IsNpc()) {
@@ -9846,7 +9856,8 @@ unsigned int CharaTask::GetColliMask() const {
             mask |= atn::ColliList::QUERY_NO_CHARA;
         }
         if (IsMpRaidMode() && mType == TYPE_ENEMY &&
-            GameTask::instance_->mOption.mMapId == 3 && GameTask::instance_->mOption.mMapSubId == 6) {
+            GameTask::instance_->mOption.mMapId == db::DUNGEON_SARMANDLE_TAVERN &&
+            GameTask::instance_->mOption.mMapSubId == 6) {
             mask |= atn::ColliList::QUERY_NO_CHARA;
         }
     }
@@ -9901,7 +9912,7 @@ bool CharaTask::CanGuard() const {
     if (!CanAct()) {
         return false;
     }
-    if (gManager2 == 0 && !mStatus.IsLearnedSkill(14, 0)) {
+    if (gManager2 == 0 && !mStatus.IsLearnedSkill(db::SKILL_GROWTH_SLASH, 0)) {
         return false;
     }
     return HasSwordArms() && IsSwordType(this);
@@ -10366,5 +10377,6 @@ atn::Vector3 CharaTask::GetNearestViewRayPoint() const {
 
 // 0x8017CB2C
 bool CharaTask::fn_8017CB2C() const {
-    return (mPointFlags & 0x400) == 0x400 || mCharaId == 201612 || mCharaId == 203932 || mCharaId == 203900;
+    return (mPointFlags & 0x400) == 0x400 || mCharaId == db::CHARA_ID_UNDEAD_MAGE_SKULL ||
+           mCharaId == db::CHARA_ID_SUMMONED_GURG_HEALER || mCharaId == db::CHARA_ID_SUMMONED_GURG_GUARD;
 }

@@ -42,7 +42,7 @@ ControlWallUp::ControlWallUp(CharaTask* owner, const atn::Vector3& position, con
     model->SetMotionWeight(0, 1.0f);
     model->SetMotion(0, 0x16B, 0.0f, 0, 0, 0.1f, 1);
     model->SetMotionSpeed(0, 1.3f);
-    mOwner->SetSkill(db::GetSkill(205));
+    mOwner->SetSkill(db::GetSkill(db::SKILL_ID_VERTICAL_SLICE));
     mOwner->mSkillPlace.mTarget = mCursorPosition;
     mOwner->mSkillPlace.mRadius = mOwner->mSkill->mEffect.mRadius;
     mStartHeight = mBasePosition.y;
@@ -53,7 +53,7 @@ int ControlWallUp::Execute() {
     int result = 0;
     mOwner->SetPosition(atn::Lerp(mWallPosition, mBasePosition, mMoveTimer / 15.0f));
     mOwner->SetRotation(atn::GetRotationFromDirection(mDirection));
-    mOwner->SetSkill(db::GetSkill(205));
+    mOwner->SetSkill(db::GetSkill(db::SKILL_ID_VERTICAL_SLICE));
     if (mMoveTimer > 0.0f) {
         mMoveTimer -= atn::RenderConfig::instance_->GetFrameStep() * model->GetMotionSpeed(0);
     } else {
@@ -116,14 +116,14 @@ int ControlWallUp::Execute() {
         }
     }
     if (result != 0 && mSlashNext && mSlashTarget == 0) {
-        if (gManager2 == 0 && GameTask::Order()->GetCurrentMap()->GetMapId() == 40 &&
+        if (gManager2 == 0 && GameTask::Order()->GetCurrentMap()->GetMapId() == db::DUNGEON_LAST &&
             GameTask::Order()->GetCurrentMap()->GetMapSubId() == 8) {
             mBasePosition.y = mCursorPosition.y = mStartHeight;
         }
         atn::Vector3 start(mBasePosition);
         start.y = mBasePosition.y;
         AdjustGoalPosition(mOwner, start, mCursorPosition);
-        if (gManager2 == 0 && GameTask::Order()->GetCurrentMap()->GetMapId() == 40 &&
+        if (gManager2 == 0 && GameTask::Order()->GetCurrentMap()->GetMapId() == db::DUNGEON_LAST &&
             GameTask::Order()->GetCurrentMap()->GetMapSubId() == 8) {
             atn::ColliResult entry;
             atn::Vector3 top(mCursorPosition);
@@ -229,7 +229,7 @@ int ControlWallSlash::Execute() {
             mOwner->ClearChant();
             Hit(mOwner->mSkill, mOwner->GetPosition(), mOwner->GetRotation());
             if (mOwner->mStatus.HasTensionTime()) {
-                const db::Skill* bonusSkill = db::GetSkill(5013);
+                const db::Skill* bonusSkill = db::GetSkill(db::SKILL_ID_DIFFUSE_ACCELERATE);
                 BattleTask* bonusTask = BattleTask::Order();
                 bonusTask->ApplySkillInRange(mOwner, bonusSkill, bonusTask->GetHitId(), mOwner->GetPosition(), 0, 30,
                                              -1, 1);

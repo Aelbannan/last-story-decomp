@@ -325,7 +325,8 @@ int CalcDamage(const db::SkillBase* skill, CharaStatus* attacker, CharaStatus* t
             damage = 1.1f * damage;
         }
         if ((flags & AttackInfo::FLAG_HEAD_SHOT) == AttackInfo::FLAG_HEAD_SHOT) {
-            if (attacker->mOwner != 0 && attacker->mOwner->mType == CharaTask::TYPE_PLAYER && skill->mId == 307) {
+            if (attacker->mOwner != 0 && attacker->mOwner->mType == CharaTask::TYPE_PLAYER &&
+                skill->mId == db::SKILL_ID_ARROW) {
                 damage *= config.mHeadShootDamage;
             } else {
                 damage *= config.mHeadShootSubDamage;
@@ -464,7 +465,7 @@ float GetStrongestResistance(const float* values, const CharaStatus* target, int
     if (damageOnly != 0 && best >= 0.0f) {
         return 0.0f;
     }
-    if (GameTask::instance_ != 0 && GameTask::instance_->GetGlobalFlag(0x11B) > 0) {
+    if (GameTask::instance_ != 0 && GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_SECOND_PLAYTHROUGH) > 0) {
         best *= 2.0f;
     }
     return best;
@@ -773,7 +774,7 @@ int ApplySkillMain(Battle::ApplyResult* result, const db::SkillBase* skill, Char
         if (effect <= -2) {
             result->mKind = Battle::ApplyResult::KIND_STRONGLY_RESISTED;
             if (GameTask::instance_ != 0) {
-                GameTask::instance_->SetGlobalFlagOnce(0x15B);
+                GameTask::instance_->SetGlobalFlagOnce(TUTORIAL_RESISTED_ELEMENT);
             }
         } else if (effect <= -1) {
             result->mKind = Battle::ApplyResult::KIND_RESISTED;
@@ -781,7 +782,7 @@ int ApplySkillMain(Battle::ApplyResult* result, const db::SkillBase* skill, Char
             result->mKind = Battle::ApplyResult::KIND_HIT;
             if (attacker->mOwner != 0 && attacker->mOwner->mType == CharaTask::TYPE_PLAYER &&
                 GameTask::instance_ != 0) {
-                GameTask::instance_->SetGlobalFlagOnce(0x15A);
+                GameTask::instance_->SetGlobalFlagOnce(TUTORIAL_WEAK_ELEMENT);
             }
         } else {
             result->mKind = Battle::ApplyResult::KIND_HIT;

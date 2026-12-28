@@ -731,7 +731,7 @@ int AIManager::RunBattleScript(CharaTask* chara) {
     input->mBattleMoveRange1 = aiTable->mBattleMoveRange1;
     input->mBattleMoveRange2 = aiTable->mBattleMoveRange2;
     if (chara->mType == CharaTask::TYPE_FRIEND && GameTask::instance_ != 0 &&
-        GameTask::instance_->GetGlobalFlag(10) > 0) {
+        GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_GATHERING_FAR) > 0) {
         input->mBattleMoveRange1 *= 3;
         input->mBattleMoveRange2 *= 3;
     }

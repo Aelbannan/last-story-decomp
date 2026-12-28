@@ -93,8 +93,8 @@ Em201ZanGurg::Em201ZanGurg(atn::Task* parent, const gs::NpcSetPoint* point)
       mUnk14C8(0),
       mAIType(0),
       mCounterCount(0),
-      mAttackSkillId(1500),
-      mMagicSkillId(1502),
+      mAttackSkillId(db::SKILL_ID_ZANGURG_ATTACK),
+      mMagicSkillId(db::SKILL_ID_ZANGURG_FLARE_DG006),
       mDebugDisp(0) {
     Event::String path("database/chara/special/");
     Event::String name("db_ch3006_02_00.csv");

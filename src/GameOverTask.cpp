@@ -118,11 +118,11 @@ void GameOverTask::MakeItems() {
             for (int i = 0; i < sizeof(sRetryItems) / sizeof(sRetryItems[0]); i++) {
                 mItems.push_back(sRetryItems[i]);
             }
-            bool flag = GameTask::instance_->GetGlobalFlag(0xD4) == 1;
+            bool flag = GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_RETRY) == 1;
             if (flag) {
                 mCursor = 3;
             }
-        } else if (GameTask::instance_->GetGlobalFlag(0x122) == 0) {
+        } else if (GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_DEMO) == 0) {
             mMenuKind = 0;
             for (int i = 0; i < sizeof(sCheckPointItems) / sizeof(sCheckPointItems[0]); i++) {
                 mItems.push_back(sCheckPointItems[i]);
@@ -133,7 +133,7 @@ void GameOverTask::MakeItems() {
                 mItems.push_back(sNoLoadItems[i]);
             }
         }
-    } else if (GameTask::instance_->GetGlobalFlag(0x122) == 0) {
+    } else if (GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_DEMO) == 0) {
         mMenuKind = 2;
         for (int i = 0; i < sizeof(sNoCheckPointItems) / sizeof(sNoCheckPointItems[0]); i++) {
             mItems.push_back(sNoCheckPointItems[i]);
@@ -189,7 +189,7 @@ void GameOverTask::Execute() {
             break;
         case 4:
             if (GameTask::instance_ != 0) {
-                GameTask::instance_->SetGlobalFlag(0x1B, 1, 0);
+                GameTask::instance_->SetGlobalFlag(GLOBAL_FLAG_LEAVE_DUNGEON, 1, 0);
                 GameTask::instance_->ContinueGame(0, 0, 1);
             }
             break;

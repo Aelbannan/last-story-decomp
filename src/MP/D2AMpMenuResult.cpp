@@ -478,7 +478,8 @@ void D2AMpMenuResult::SetOwnResult() {
             int id2 = gManager2->GetHealerChara(2);
             if (id1 != players[i].mSetting.mChara && id2 != players[i].mSetting.mChara) {
                 const atn::net::Manager::Player& console = gManager2->mResultConsoles[players[i].mId];
-                const db::CharaIdTable* chara = db::GetCharaIdTableFromCharaId(players[i].mSetting.mChara + 700000);
+                const db::CharaIdTable* chara =
+                    db::GetCharaIdTableFromCharaId(players[i].mSetting.mChara + db::CHARA_ID_MP_ELZA);
                 const PlayerInfo* player = &players[i];
                 int gain = gManager2->GetGainedExp(player);
                 int exp;

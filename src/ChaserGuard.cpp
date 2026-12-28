@@ -587,7 +587,7 @@ void ChaserGuard::MoveOnPath() {
             mSlowTime--;
             moveSpeed *= 0.85f;
         }
-        bool slow = GameTask::instance_->GetGlobalFlag(212) == 1;
+        bool slow = GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_RETRY) == 1;
         if (slow) {
             moveSpeed *= 0.9f;
         }

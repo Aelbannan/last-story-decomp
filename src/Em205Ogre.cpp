@@ -28,9 +28,10 @@
 #include "gs/NpcSetPoint.h"
 
 Em205Ogre::Em205Ogre(atn::Task* parent, const gs::NpcSetPoint* point)
-    : SpecialEnemyBase(parent, point), mAttackDirection(0.0f, 0.0f, 0.0f), mAttackDistance(40.0f), mSkillId(1040),
-      mSwingSkillId(1041), mSpitSkillId(1042), mWaitFrame(90), mHealCircle(0), mGoToHealCircle(0),
-      mHealCircleMoveHpMin(0), mHealCircleMoveHpMax(100), mUnk150C(0) {
+    : SpecialEnemyBase(parent, point), mAttackDirection(0.0f, 0.0f, 0.0f), mAttackDistance(40.0f),
+      mSkillId(db::SKILL_ID_OGRE_ATTACK), mSwingSkillId(db::SKILL_ID_OGRE_SWING), mSpitSkillId(db::SKILL_ID_OGRE_SPIT),
+      mWaitFrame(90), mHealCircle(0), mGoToHealCircle(0), mHealCircleMoveHpMin(0), mHealCircleMoveHpMax(100),
+      mUnk150C(0) {
     mStatus.mImmuneCondition &= ~CharaStatus::COND_STONE;
     // Both literals are followed by a second zero in the string pool (0x80746837, 0x80746863).
     char name[0x100];
@@ -43,7 +44,8 @@ Em205Ogre::Em205Ogre(atn::Task* parent, const gs::NpcSetPoint* point)
     mDbFile.LoadRequest(path);
     if (GameTask::instance_ != 0 && GameTask::instance_->GetCurrentMap() != 0) {
         MapTask* map = GameTask::instance_->GetCurrentMap();
-        if (map->GetMapType() == MapTask::MAP_TYPE_DUNGEON && map->GetMapId() == 10 && map->GetMapSubId() == 2) {
+        if (map->GetMapType() == MapTask::MAP_TYPE_DUNGEON && map->GetMapId() == db::DUNGEON_BANDIT_STOREHOUSE &&
+            map->GetMapSubId() == 2) {
             mGm001000a02Eff.reset(new (MEMORY_TAG_3, "", "", 0) atn::EffFile);
             mGm001000a02Eff->LoadRequest("/data/eff/gm001_000a02.eff");
         }

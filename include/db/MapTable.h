@@ -6,6 +6,70 @@
 
 namespace db {
 
+// Numbers of the dungeons, dgNNN in map_id_table_xx.u16, that the code itself uses; the towns have numbers of their
+// own. The names translate the titles of the table, a number at the end is that of the title.
+enum {
+    DUNGEON_MOTHERS_TOMB = 1,               // 「母の墓」
+    DUNGEON_GURG_SHIP = 2,                  // 「グルグ船」
+    DUNGEON_SARMANDLE_TAVERN = 3,           // 「酒場サルマンドル」
+    DUNGEON_LIZARD_CAVE = 4,                // 「リザードの洞窟」
+    DUNGEON_CASTLE_BALL = 5,                // 「ルリ城/舞踏会」
+    DUNGEON_CLIFF_ROAD = 6,                 // 「崖へと続く道」
+    DUNGEON_MANSION = 7,                    // 「貴族の館」
+    DUNGEON_TOWN_ROAD = 8,                  // 「城下町へ向かう道」
+    DUNGEON_ARENA = 9,                      // 「闘技場」
+    DUNGEON_BANDIT_STOREHOUSE = 10,         // 「盗賊団の蔵」
+    DUNGEON_LIZARD_HIDEOUT = 11,            // 「リザードのアジト」
+    DUNGEON_GURG_BASE = 12,                 // 「グルグ基地」
+    DUNGEON_HARBOR = 13,                    // 「港」
+    DUNGEON_CASTLE_2 = 14,                  // 「瑠璃城2」
+    DUNGEON_ARIEL_TAVERN_DAY = 15,          // 「アリエルの酒場・昼」
+    DUNGEON_GURG_SHIP_2 = 16,               // 「グルグ船2」
+    DUNGEON_SHIPWRECK = 17,                 // 「難破船」
+    DUNGEON_MYSTIC_FOREST = 18,             // 「神秘の森」
+    DUNGEON_UNDERGROUND_PASSAGE = 19,       // 「地下の抜け道」
+    DUNGEON_DARK_CORRIDOR = 20,             // 「闇の意識の回廊」
+    DUNGEON_CASTLE_3 = 21,                  // 「瑠璃城3」
+    DUNGEON_TRIALS = 22,                    // 「試練のダンジョン」
+    DUNGEON_CASTLE_4 = 24,                  // 「瑠璃城４」
+    DUNGEON_CANNON_BASE = 25,               // 「砲台基部」
+    DUNGEON_TRISTA_SHIP = 27,               // 「トリスタ船」
+    DUNGEON_CASTLE_ESCAPE = 29,             // 「ルリ城/逃亡」
+    DUNGEON_CASTLE_INFILTRATION = 30,       // 「ルリ城/潜入」
+    DUNGEON_CASTLE_MOVING = 31,             // 「ルリ城/移動」
+    DUNGEON_CASTLE_VICTORY = 33,            // 「ルリ城/戦勝と歌」
+    DUNGEON_CASTLE_BEFORE_WEDDING = 34,     // 「ルリ城/結婚式準備前」
+    DUNGEON_CASTLE_BOMBARDMENT = 35,        // 「ルリ城/要塞島の砲撃」
+    DUNGEON_FORTRESS_ISLAND = 36,           // 「要塞島」
+    DUNGEON_GURG_SHIP_TEMP = 38,            // 「（仮マップ）グルグ船」
+    DUNGEON_LIZARD_CAVE_4 = 39,             // 「リザードの洞窟4」
+    DUNGEON_LAST = 40,                      // 「ラストダンジョン」
+    DUNGEON_CASTLE_POST_WAR = 41,           // 「ルリ城/戦後」
+    DUNGEON_LIZARD_CAVE_5 = 42,             // 「リザードの洞窟5」
+    DUNGEON_CASTLE_12_TEMP = 43,            // 「（仮マップ）瑠璃城12」
+    DUNGEON_ARIEL_TAVERN_4 = 46,            // 「アリエルの酒場4（ルリ城脱獄後）」
+    DUNGEON_STAR_TOWER_1 = 48,              // 「星見の塔1」
+    DUNGEON_CASTLE_TO_WATCHTOWER = 51,      // 「ルリ城/移動(見張り台へ)」
+    DUNGEON_STAR_TOWER_2 = 53,              // 「星見の塔2（エンディング）」
+    DUNGEON_STAR_TOWER_3 = 54,              // 「星見の塔3（エンディング）」
+    DUNGEON_ARIEL_TAVERN_NIGHT = 55,        // 「アリエルの酒場・夜」
+    DUNGEON_ARIEL_TAVERN_3_TEMP = 56,       // 「（仮マップ）アリエルの酒場3」
+    DUNGEON_ARIEL_TAVERN_4_TEMP = 57,       // 「（仮マップ）アリエルの酒場4」
+    DUNGEON_ARIEL_TAVERN_5 = 58,            // 「アリエルの酒場5（Act3）」
+    DUNGEON_ARIEL_TAVERN_6_TEMP = 59,       // 「（仮マップ）アリエルの酒場6」
+    DUNGEON_CASTLE_BEFORE_GUARD = 60,       // 「ルリ城/舞踏会警備前」
+    DUNGEON_CASTLE_14_TEMP = 61,            // 「（仮マップ）瑠璃城14」
+    DUNGEON_WITCH_CORRIDOR = 63,            // 「魔女の回廊」
+    DUNGEON_ARIEL_TAVERN_9 = 64,            // 「アリエルの酒場9（闘技場トリガー）」
+    DUNGEON_ARIEL_TAVERN_10_TEMP = 65,      // 「（仮マップ）アリエルの酒場10」
+    DUNGEON_QUARK_GRAVE = 66,               // 「クォークの墓」
+    DUNGEON_TRIALS_TASHA = 67,              // 「試練のダンジョン・タシャ戦」
+    DUNGEON_NORTH_GATE_SQUARE = 68,         // 「北門広場（イベント専用）」
+    DUNGEON_STAR_TOWER_ENDING = 69,         // 「星見の塔（ED）」
+    DUNGEON_BANDIT_STOREHOUSE_SLUICE = 71,  // 「盗賊団の蔵　水門より侵入」
+    DUNGEON_TEST = 999                      // 「テストマップ」
+};
+
 // Record of map_id_table_xx.u16, map_motion_table.csv and map_chara_list.csv, sizeof 0xCC.
 // Constructor 0x802174E8, parsers 0x80216CD0 and 0x802174F4. The names of the members are descriptive.
 struct MapIDTable {

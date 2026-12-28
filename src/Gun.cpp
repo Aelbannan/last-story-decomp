@@ -11,7 +11,7 @@
 enum { ITEM_BOLT_6F = 0x6F, ITEM_BOLT_70 = 0x70, ITEM_BOLT_71 = 0x71 };
 
 Gun::Gun(int category, int number, int c, CharaTask* owner, int unused) : Arms(category, number, c, owner, unused) {
-    if (mOwner->mType == CharaTask::TYPE_PLAYER || mOwner->mCharaId == 1) {
+    if (mOwner->mType == CharaTask::TYPE_PLAYER || mOwner->mCharaId == db::CHARA_ID_ELZA) {
         mArrowModel.reset(new (MEMORY_TAG_3, "", "", 0) atn::ModelBase(0x505));
         mArrowModel->LoadRequest("it090_00.model", 0);
     }

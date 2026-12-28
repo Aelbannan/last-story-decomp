@@ -134,7 +134,7 @@ void Em202_01_BSpider::Execute() {
                 } else if (mModel.GetMotionFrame(0) >= 17.0f && mModel.GetMotionFrame(0) <= 22.0f) {
                     CalcBaseMatrix();
                     int hitId = mHitId;
-                    const db::Skill* skill = db::GetSkill(1011);
+                    const db::Skill* skill = db::GetSkill(db::SKILL_ID_SPIDER_CLAW);
                     BattleTask::instance_->Attack(0, 0, this, skill, hitId, 0.0f, 30, -1);
                 }
                 break;
@@ -143,7 +143,7 @@ void Em202_01_BSpider::Execute() {
                     StartWait();
                 } else if (mModel.GetMotionFrame(0) >= 12.0f && mModel.GetMotionFrame(0) <= 17.0f) {
                     int hitId = mHitId;
-                    const db::Skill* skill = db::GetSkill(1013);
+                    const db::Skill* skill = db::GetSkill(db::SKILL_ID_SPIDER_CHARGE);
                     BattleTask::instance_->Attack(0, 0, this, skill, hitId, 0.0f, 30, -1);
                 }
                 break;
@@ -269,7 +269,7 @@ void Em202_01_BSpider::DamagedSub(AttackInfo& info) {
     }
     if ((mStatus.mCondition & CharaStatus::COND_DEAD) == CharaStatus::COND_DEAD) {
         StartDeath();
-    } else if (info.mSkill != 0 && info.mSkill->mId == 6033) {
+    } else if (info.mSkill != 0 && info.mSkill->mId == db::SKILL_ID_SHADOW_STITCH) {
         StartStun();
     }
 }
@@ -349,7 +349,8 @@ void Em202_01_BSpider::UpdateNeedle() {
             } else if (mModel.GetMotionFrame(0) >= 7.0f && mModel.GetMotionFrame(0) <= 9.0f) {
                 atn::Vector3 position = GetModel()->GetNodeMatrix("hips")->GetTranslation();
                 atn::Vector3 direction = GetDirection();
-                BattleTask::Order()->Throw(this, db::GetSkill(1010), position, direction, 0, 0, 0, 0.0f, 1.0f);
+                BattleTask::Order()->Throw(this, db::GetSkill(db::SKILL_ID_SPIDER_NEEDLE), position, direction, 0, 0, 0,
+                                           0.0f, 1.0f);
             }
             break;
     }

@@ -33,7 +33,7 @@ static inline bool IsTacViewWindMode() {
 }
 
 inline bool ControlCharge::IsTacViewWind() const {
-    return IsTacViewWindMode() && mOwner->mCharaId == 1;
+    return IsTacViewWindMode() && mOwner->mCharaId == db::CHARA_ID_ELZA;
 }
 
 ControlCharge::ControlCharge(CharaTask* owner, int startsCharged, const atn::Vector3* position, int useKey0)
@@ -164,7 +164,7 @@ int ControlCharge::Execute() {
             }
             result = 1;
         } else if (IsTacViewWind() && mChargeFrame >= 20.0f) {
-            if (mUseKey0 == 0 && mOwner->mCharaId == 1) {
+            if (mUseKey0 == 0 && mOwner->mCharaId == db::CHARA_ID_ELZA) {
                 TacView::Area wind;
                 wind.mKind = TacView::Area::KIND_AREA;
                 wind.mPosition = mOwner->GetPosition() + mOwner->GetDirection() * 5.0f;
@@ -188,7 +188,7 @@ int ControlCharge::Execute() {
         } else {
             mRadius = skill->mEffect.mRadius;
             if (mHasGoal == 0) {
-                if (skill->mId == 6024 || skill->mId == 6033) {
+                if (skill->mId == db::SKILL_ID_DEATH_SENTENCE || skill->mId == db::SKILL_ID_SHADOW_STITCH) {
                     AiTarget* aiTarget = gAIManager->FindTarget(mOwner, skill);
                     if (aiTarget != 0 && aiTarget->mType == 0 && aiTarget->mChara != 0 &&
                         aiTarget->mChara->IsLiving()) {
@@ -210,7 +210,7 @@ int ControlCharge::Execute() {
     }
     if (result != 0 && mCharged != 0) {
         const db::Skill* skill = mOwner->mSkill;
-        if ((skill->mId == 6024 || skill->mId == 6033) &&
+        if ((skill->mId == db::SKILL_ID_DEATH_SENTENCE || skill->mId == db::SKILL_ID_SHADOW_STITCH) &&
             (skill->mFlags & db::Skill::FLAG_USE_TENSION) == db::Skill::FLAG_USE_TENSION &&
             !GameTask::instance_->RequestActionCamera(mOwner)) {
             result = 0;
@@ -227,14 +227,14 @@ boost::function<void()> ControlCharge::GetNextFunc() const {
                                new (MEMORY_TAG_0, "", "", 0)
                                    ControlChargeAttack(mOwner, mCursorPosition, mHasGoal == 0));
         }
-        if ((skill->mId == 6024 || skill->mId == 6033) &&
+        if ((skill->mId == db::SKILL_ID_DEATH_SENTENCE || skill->mId == db::SKILL_ID_SHADOW_STITCH) &&
             (skill->mFlags & db::Skill::FLAG_USE_TENSION) == db::Skill::FLAG_USE_TENSION) {
             return boost::bind(&CharaTask::SetProgramControl, mOwner,
                                new (MEMORY_TAG_0, "", "", 0)
                                    ControlQuarkSeirenAttack(mOwner, mCursorPosition, mHasGoal == 0, 150.0f));
         }
-        if (mOwner->mCharaId == 700001 || mOwner->mCharaId == 700002 || mOwner->mCharaId == 700013 ||
-            mOwner->mCharaId == 700014) {
+        if (mOwner->mCharaId == db::CHARA_ID_MP_QUARK || mOwner->mCharaId == db::CHARA_ID_MP_SEIREN ||
+            mOwner->mCharaId == db::CHARA_ID_MP_LIZARD_ELITE || mOwner->mCharaId == db::CHARA_ID_MP_GURG_GUARD) {
             return boost::bind(&CharaTask::SetProgramControl, mOwner,
                                new (MEMORY_TAG_0, "", "", 0)
                                    ControlHighJumpAttack(mOwner, mCursorPosition, mHasGoal == 0, 10.0f));
@@ -380,7 +380,7 @@ void AdjustGoalPosition(CharaTask* owner, const atn::Vector3& start, atn::Vector
         goal = start + owner->GetDirection() * 0.001f;
     }
     if (MP::IsVersusBattle()) {
-        if (GameTask::instance_->GetCurrentMap()->GetMapId() == 1 &&
+        if (GameTask::instance_->GetCurrentMap()->GetMapId() == db::DUNGEON_MOTHERS_TOMB &&
             GameTask::instance_->GetCurrentMap()->GetMapSubId() == 5) {
             atn::ColliResult entry;
             atn::Vector3 from(goal);
@@ -430,7 +430,7 @@ int ControlChargeAttack::Execute() {
         mOwner->ClearChant();
         Hit(mOwner->mSkill, mOwner->GetPosition(), mOwner->GetRotation());
         if (mOwner->mStatus.HasTensionTime()) {
-            const db::Skill* bonusSkill = db::GetSkill(5013);
+            const db::Skill* bonusSkill = db::GetSkill(db::SKILL_ID_DIFFUSE_ACCELERATE);
             BattleTask* task = BattleTask::instance_;
             task->ApplySkillInRange(mOwner, bonusSkill, task->GetHitId(), mOwner->GetPosition(), 0, 30, -1, 1);
             if (mOwner->HasBufferedSkill(5013, 0) != 0) {
@@ -682,7 +682,7 @@ int ControlZanTackle::Execute() {
     } else if (model.GetMotionNo(0) == 0x14B) {
         move = 1.0f;
         if (mOwner->mType == CharaTask::TYPE_PLAYER) {
-            float speed = mOwner->mCharaId == 700023 ? 0.05f : 0.03f;
+            float speed = mOwner->mCharaId == db::CHARA_ID_MP_BERITH ? 0.05f : 0.03f;
             rotation.y += speed *
                           ((float)M_PI * -atn::Pad::instance_->Analog(atn::Pad::PORT_0, atn::Pad::ANALOG_STICK_0, 0));
             if (Config::instance_->GetKeyInput().On(CharaPadData::ACTION_CHARGE) == 0) {
@@ -691,7 +691,7 @@ int ControlZanTackle::Execute() {
         }
         atn::Vector3 position(mOwner->GetPosition() + mOwner->GetDirection() * 5.0f);
         BattleTask* task = BattleTask::instance_;
-        task->Explode(mOwner, db::GetSkill(164), mHitId, position, rotation, 0.0f, 0, 30, -1, -1, 1.0f);
+        task->Explode(mOwner, db::GetSkill(db::SKILL_ID_TACKLE), mHitId, position, rotation, 0.0f, 0, 30, -1, -1, 1.0f);
     } else if (model.GetMotionFrame(0) >= model.GetMotionEndFrame(0)) {
         result = 1;
     }

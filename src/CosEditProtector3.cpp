@@ -227,8 +227,8 @@ void CosEditProtector::ExecEquipSelect() {
     atn::Pad* pad = atn::Pad::instance_;
     if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
         if (mSelectCursor == SELECT_BEST) {
-            if (!GameTask::instance_->GetGlobalFlag(0xC6)) {
-                GameTask::instance_->SetGlobalFlag(0xC6, 1, 0);
+            if (!GameTask::instance_->GetGlobalFlag(TUTORIAL_AUTO_EQUIP)) {
+                GameTask::instance_->SetGlobalFlag(TUTORIAL_AUTO_EQUIP, 1, 0);
             }
             PlaySystemSe(1);
             ChangeState(STATE_BEST_MENU);
@@ -241,7 +241,7 @@ void CosEditProtector::ExecEquipSelect() {
                 if (weapon == 0) {
                     PlaySystemSe(11);
                     if (GameTask::instance_ != 0) {
-                        GameTask::instance_->SetGlobalFlagOnce(0x159);
+                        GameTask::instance_->SetGlobalFlagOnce(TUTORIAL_SUB_WEAPON);
                     }
                 } else {
                     PlaySystemSe(1);
@@ -249,14 +249,14 @@ void CosEditProtector::ExecEquipSelect() {
                     mSlot = slot;
                     ChangeState(STATE_WEAPON);
                 }
-            } else if (GameTask::instance_ != 0 && GameTask::instance_->GetGlobalFlag(0x395) &&
-                       GameTask::instance_->GetGlobalFlag(0x396)) {
+            } else if (GameTask::instance_ != 0 && GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_ZANGURG_DEFEATED) &&
+                       GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_ZANGURG_SWORD_TIME)) {
                 PlaySystemSe(11);
                 MenuCommonTask::GetInstance()->OpenMessage(GetMenuText(1, ID_CAMP_CANT_EQUIP));
             } else {
                 PlaySystemSe(11);
                 if (GameTask::instance_ != 0) {
-                    GameTask::instance_->SetGlobalFlagOnce(0x159);
+                    GameTask::instance_->SetGlobalFlagOnce(TUTORIAL_SUB_WEAPON);
                 }
             }
         } else {

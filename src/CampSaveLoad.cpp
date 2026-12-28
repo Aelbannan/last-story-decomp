@@ -275,7 +275,7 @@ bool CampSaveLoad::Query() {
         mPreload.Release();
         return true;
     }
-    if (GameTask::instance_ != 0 && GameTask::instance_->GetGlobalFlag(0x391) > 0) {
+    if (GameTask::instance_ != 0 && GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_SAVE_TYPE) > 0) {
         atn::GraphicsDevice* device = atn::GraphicsDevice::instance_;
         atn::DrawHelper::instance_->DrawD2Rect(0.0f, 0.0f, 100.0f, device->GetWidth(), device->GetHeight(), 0xFF000000);
     }
@@ -433,7 +433,7 @@ void CampSaveLoad::Draw() {
     } else {
         mSaveInfoBar->GetVars().SetVariableColor("logColor", 0.0f, 0);
     }
-    if (GameTask::instance_ != 0 && GameTask::instance_->GetGlobalFlag(0x391) > 0) {
+    if (GameTask::instance_ != 0 && GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_SAVE_TYPE) > 0) {
         atn::GraphicsDevice* device = atn::GraphicsDevice::instance_;
         atn::DrawHelper::instance_->DrawD2Rect(0.0f, 0.0f, 100.0f, device->GetWidth(), device->GetHeight(), 0xFF000000);
     }
@@ -504,7 +504,7 @@ void CampSaveLoad::UpdateSelect() {
         }
     } else if (atn::Pad::IsPress(atn::Pad::KEY_5)) {
         if (GameTask::instance_ != 0) {
-            if (GameTask::instance_->GetGlobalFlag(0x391) > 0) {
+            if (GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_SAVE_TYPE) > 0) {
                 mAccessType = ACCESS_CLOSE;
                 PlaySystemSe(2);
                 SetState(STATE_CONFIRM, 0);
@@ -733,7 +733,7 @@ void CampSaveLoad::DrawSlotInfo() {
             }
             int level = header.mMembers.mMembers[0].mLevel;
             for (int i = 0; i < 7; i++) {
-                if (header.mMembers.mMembers[i].mCharaId == 1) {
+                if (header.mMembers.mMembers[i].mCharaId == db::CHARA_ID_ELZA) {
                     level = header.mMembers.mMembers[i].mLevel;
                     break;
                 }

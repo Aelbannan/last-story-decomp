@@ -113,7 +113,7 @@ bool Item::IsActive() {
 }
 
 bool Item::CanOperate(const atn::Vector3& position, const atn::Vector3& direction, int isDisabled) {
-    if (IsActive() && isDisabled == 0 && PlayerManager::instance_->GetCharaTop()->mCharaId != 700023) {
+    if (IsActive() && isDisabled == 0 && PlayerManager::instance_->GetCharaTop()->mCharaId != db::CHARA_ID_MP_BERITH) {
         atn::Vector3 diff = mDropItem->mPosition - position;
         float length = diff.GetSquareLength();
         if (length > 0.0001f && length < 225.0f) {

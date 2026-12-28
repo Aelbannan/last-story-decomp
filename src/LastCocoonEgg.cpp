@@ -611,8 +611,8 @@ void LastCocoonEgg::UpdateExplosion() {
             atn::EffectManager::instance_->PlayEfp(mBs040cEfp, mExplodePosition, mExplodeRotation, 1.0f);
         }
     } else if (mActionTimer > 15) {
-        BattleTask::Order()->Explode(this, db::GetSkill(0x5AA), mHitId, mExplodePosition, mExplodeRotation, 0.0f, 0, 30,
-                                     -1, -1, 1.0f);
+        BattleTask::Order()->Explode(this, db::GetSkill(db::SKILL_ID_LAST_COCOON_MIND_NOISE), mHitId, mExplodePosition,
+                                     mExplodeRotation, 0.0f, 0, 30, -1, -1, 1.0f);
         EndAction();
     }
 }
@@ -649,7 +649,7 @@ void LastCocoonEgg::UpdateShootAll() {
                 if (atn::HitSegmentCapsule(&entry, segment, mColliCapsule.mShape)) {
                     position = entry.mContact;
                 }
-                BattleTask::Order()->Throw(this, db::GetSkill(0x5AB), position, direction, 0,
+                BattleTask::Order()->Throw(this, db::GetSkill(db::SKILL_ID_LAST_COCOON_NEEDLE), position, direction, 0,
                                            Bullet::FLAG_STAY | Bullet::FLAG_STICK, 0, 0.0f, 1.0f);
             }
         }
@@ -659,7 +659,7 @@ void LastCocoonEgg::UpdateShootAll() {
             front.Transform(atn::RotMatrixY(angle));
             atn::Matrix3x4 matrix = atn::EulerMatrix(atn::GetRotationFromDirection(front));
             // The number of bullets comes from another skill than the one that is thrown.
-            const db::Skill* skill = db::GetSkill(0x5AC);
+            const db::Skill* skill = db::GetSkill(db::SKILL_ID_LAST_COCOON_NEEDLES);
             for (int j = 0; j < skill->mEffect.mBulletNum; j++) {
                 atn::Vector3 direction(0.0f, 0.0f, 1.0f);
                 direction.Transform(
@@ -674,7 +674,7 @@ void LastCocoonEgg::UpdateShootAll() {
                 if (atn::HitSegmentCapsule(&entry, segment, mColliCapsule.mShape)) {
                     position = entry.mContact;
                 }
-                BattleTask::Order()->Throw(this, db::GetSkill(0x5AB), position, direction, 0,
+                BattleTask::Order()->Throw(this, db::GetSkill(db::SKILL_ID_LAST_COCOON_NEEDLE), position, direction, 0,
                                            Bullet::FLAG_STAY | Bullet::FLAG_STICK, 0, 0.0f, 1.0f);
             }
         }

@@ -1404,7 +1404,7 @@ void GameUI::UpdateScreen() {
         mTargetLockInfos.clear();
     } else if (isPlaying || GameTask::Order()->GetState() == GameTask::STATE_PLAY) {
         // Colour of the screen: the fewer HP the player has, the stronger it is.
-        if (GameTask::Order()->GetGlobalFlag(0x2B) == 1) {
+        if (GameTask::Order()->GetGlobalFlag(GLOBAL_FLAG_LOW_HP_EFFECT) == 1) {
             atn::RenderConfig::DamageEffect param;
             param.mEnabled = 1;
             param.mAngle = 1.0f;
@@ -1838,12 +1838,13 @@ void GameUI::UpdateScreen() {
                     }
                     if (!isVisible && enemy->GetSpecialType() == SpecialEnemyBase::TYPE_EM005 &&
                         GameTask::Order() != 0) {
-                        if (enemy->GetCharaId() == 301701 && (GameTask::Order()->GetGlobalFlag(0x4BA) == 0x1E ||
-                                                              GameTask::Order()->GetGlobalFlag(0x4C2) == 0xE)) {
+                        if (enemy->GetCharaId() == db::CHARA_ID_DOPPELGANGER &&
+                            (GameTask::Order()->GetGlobalFlag(GLOBAL_FLAG_DG017_PROGRESS) == 0x1E ||
+                             GameTask::Order()->GetGlobalFlag(GLOBAL_FLAG_DG017_REVISIT_PROGRESS) == 0xE)) {
                             isVisible = 1;
                         }
-                        if (GameTask::Order()->GetGlobalFlag(0x4BA) == 0x1F ||
-                            GameTask::Order()->GetGlobalFlag(0x4C2) == 0xF) {
+                        if (GameTask::Order()->GetGlobalFlag(GLOBAL_FLAG_DG017_PROGRESS) == 0x1F ||
+                            GameTask::Order()->GetGlobalFlag(GLOBAL_FLAG_DG017_REVISIT_PROGRESS) == 0xF) {
                             isVisible = 1;
                         }
                     }
@@ -2623,14 +2624,14 @@ void GameUI::UpdateBattleLayouts() {
         return;
     }
 
-    if (GameTask::Order()->GetGlobalFlag(0x6A) == 1) {
-        GameTask::Order()->SetGlobalFlag(0x6A, 0, 0);
+    if (GameTask::Order()->GetGlobalFlag(GLOBAL_FLAG_ROTATE_RING_SHOWN) == 1) {
+        GameTask::Order()->SetGlobalFlag(GLOBAL_FLAG_ROTATE_RING_SHOWN, 0, 0);
     }
     mRotateRing->FreezeTask();
     if (mIsRotateRingShown != 0) {
         mRotateRing->MeltTask();
-        if (GameTask::Order()->GetGlobalFlag(0x6A) == 0) {
-            GameTask::Order()->SetGlobalFlag(0x6A, 1, 0);
+        if (GameTask::Order()->GetGlobalFlag(GLOBAL_FLAG_ROTATE_RING_SHOWN) == 0) {
+            GameTask::Order()->SetGlobalFlag(GLOBAL_FLAG_ROTATE_RING_SHOWN, 1, 0);
         }
     }
     mIsRotateRingShown = 0;
@@ -2936,7 +2937,8 @@ void GameUI::UpdateBattleLayouts() {
         if (chara != 0) {
             const atn::Matrix3x4* spine = chara->GetModel()->GetNodeMatrix("spine");
             atn::Vector3 position = spine != 0 ? spine->GetTranslation() : chara->mColliCapsule.GetEnd();
-            if (chara->mCharaId == 700104 || chara->mCharaId == 302301 || chara->mCharaId == 304201) {
+            if (chara->mCharaId == db::CHARA_ID_MP_KRAKEN || chara->mCharaId == db::CHARA_ID_KRAKEN ||
+                chara->mCharaId == db::CHARA_ID_MAD_KRAKEN) {
                 position = chara->mColliCapsule.GetEnd();
             }
             atn::Vector3 screenPosition = atn::RenderManager::instance_->GetScreenPosition(position);
@@ -3623,7 +3625,7 @@ void GameUI::SetEnemyName(CharaTask* chara, int index, int isTacView, int isTarg
             skill = chara->mMainArms->GetSkill(0);
         }
     }
-    if (skill != 0 && skill->mId != 200) {
+    if (skill != 0 && skill->mId != db::SKILL_ID_MELEE) {
         info->SetVariableFloat("showSkill", 1.0f);
         info->SetVariableString("jobName", skill->mName);
     } else {
@@ -3894,22 +3896,22 @@ void GameUI::SetSkillAreaName(SkillEffect* effect, int index) {
     const db::SkillBase* nameSkill = effect->GetSkill();
     if (nameSkill != 0) {
         switch (nameSkill->mId) {
-        case 7:
-        case 10:
-        case 13:
-        case 16:
-        case 17:
-        case 18:
-        case 20:
-        case 1752:
-        case 20216:
-            nameSkill = db::GetSkill(30001);
+        case db::SKILL_ID_HEAL_ENEMY:
+        case db::SKILL_ID_HEAL_ENEMY_SMALL:
+        case db::SKILL_ID_HEAL_DOPPELGANGER:
+        case db::SKILL_ID_HEAL_FRIEND_LONG:
+        case db::SKILL_ID_HEAL_ENEMY_WEAK:
+        case db::SKILL_ID_HEAL_FRIEND_TRIAL_3:
+        case db::SKILL_ID_HEAL_FRIEND_TRIAL_4:
+        case db::SKILL_ID_HEAL_DOPPELGANGER_2:
+        case db::SKILL_ID_HEAL:
+            nameSkill = db::GetSkill(db::SKILL_ID_HEAL_CIRCLE_NAME);
             break;
-        case 19:
+        case db::SKILL_ID_DIFFUSE_RECOVER:
             break;
         }
-        if (nameSkill->mId == 20217) {
-            nameSkill = db::GetSkill(30002);
+        if (nameSkill->mId == db::SKILL_ID_RECOVER) {
+            nameSkill = db::GetSkill(db::SKILL_ID_RECOVER_CIRCLE_NAME);
         }
         mOverlookSkill[index]->SetVariableString("skill_name", nameSkill->mName);
     }
@@ -3990,27 +3992,27 @@ const wchar_t* GameUI::GetSkillAreaText(const SkillEffect* effect) {
     }
     if (effect != 0 && effect->mOwner != 0 && effect->mOwner->mType != CharaTask::TYPE_ENEMY) {
         switch (skill->mId) {
-        case 20204:
+        case db::SKILL_ID_FLARE_CIRCLE:
             return gGameTextList->GetText(ID_TACVIEW_SKL_FIRE);
-        case 20205:
+        case db::SKILL_ID_PROMINENCE_CIRCLE:
             return gGameTextList->GetText(ID_TACVIEW_SKL_FIRE_STRONG);
-        case 20207:
+        case db::SKILL_ID_FREEZE_CIRCLE:
             return gGameTextList->GetText(ID_TACVIEW_SKL_ICE);
-        case 20208:
+        case db::SKILL_ID_BLIZZARD_CIRCLE:
             return gGameTextList->GetText(ID_TACVIEW_SKL_ICE_STRONG);
-        case 20210:
+        case db::SKILL_ID_PLANT_CIRCLE:
             return gGameTextList->GetText(ID_TACVIEW_SKL_FOREST);
-        case 20211:
-        case 20432:
+        case db::SKILL_ID_FOREST_CIRCLE:
+        case db::SKILL_ID_ONLINE_FOREST_CIRCLE:
             return gGameTextList->GetText(ID_TACVIEW_SKL_FOREST_STRONG);
-        case 20201:
+        case db::SKILL_ID_HOLY_CIRCLE:
             return gGameTextList->GetText(ID_TACVIEW_SKL_HOLY);
-        case 20202:
-        case 20425:
+        case db::SKILL_ID_SHINING_CIRCLE:
+        case db::SKILL_ID_ONLINE_SHINING_CIRCLE:
             return gGameTextList->GetText(ID_TACVIEW_SKL_HOLY_STRONG);
-        case 20216:
+        case db::SKILL_ID_HEAL:
             return gGameTextList->GetText(ID_TACVIEW_SKL_HEAL);
-        case 20217:
+        case db::SKILL_ID_RECOVER:
             return gGameTextList->GetText(ID_TACVIEW_SKL_HEAL_STRONG);
         default:
             if (IsRecoverCircle(skill)) {
@@ -4119,10 +4121,10 @@ void GameUI::SetPlayerInfo(CharaTask* chara, PlayerInfo* info, int index) {
 
     GameTask* game = GameTask::Order();
     int isShown = 1;
-    int mode = game->GetGlobalFlag(0x69);
+    int mode = game->GetGlobalFlag(GLOBAL_FLAG_PLAYER_INFO_MODE);
     PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetCharaTop() : 0;
     int isBattle = GameTask::Order()->mIsChased;
-    int isHidden = GameTask::Order()->GetGlobalFlag(0x25);
+    int isHidden = GameTask::Order()->GetGlobalFlag(GLOBAL_FLAG_CROSSBOW_ANYWHERE);
     if (mode == 1) {
         if (index != -1 && player != 0) {
             isShown = isShown && (isBattle != 0 || (player->HasMainArms() && !isHidden));
@@ -4209,7 +4211,7 @@ void GameUI::SetPlayerInfo(CharaTask* chara, PlayerInfo* info, int index) {
     float slide = info->mSlideFrame / 20.0f;
     int hasMagic = GetCharaSkill(chara, PlayerSkillParam::SKILL_AI_ATTACK_1) != 0;
     isEnabled = 1;
-    if (GameTask::Order() != 0 && GameTask::Order()->GetGlobalFlag(0x88)) {
+    if (GameTask::Order() != 0 && GameTask::Order()->GetGlobalFlag(GLOBAL_FLAG_COMMAND_MODE_OFF)) {
         isEnabled = 0;
     }
     hasMagic |= isEnabled;
@@ -5424,31 +5426,31 @@ void GameUI::StartCenterMessage(int type, int time, int skillId) {
         if (skill != 0) {
             const wchar_t* text;
             switch (skill->mId) {
-            case 6004:
+            case db::SKILL_ID_ACCELERATE:
                 text = gGameTextList->GetText(ID_TENSION_MAX_ACCELERATE);
                 break;
-            case 6042:
+            case db::SKILL_ID_BIG_BANG:
                 text = gGameTextList->GetText(ID_TENSION_MAX_BIG_BANG);
                 break;
-            case 6043:
+            case db::SKILL_ID_METEOR:
                 text = gGameTextList->GetText(ID_TENSION_MAX_METEOR);
                 break;
-            case 6015:
+            case db::SKILL_ID_REVIVE:
                 text = gGameTextList->GetText(ID_TENSION_MAX_REVIVE);
                 break;
-            case 6044:
+            case db::SKILL_ID_ABSOLUTE_ZERO:
                 text = gGameTextList->GetText(ID_TENSION_MAX_GLACIER);
                 break;
-            case 6047:
+            case db::SKILL_ID_ANCIENT_BARRIER:
                 text = gGameTextList->GetText(ID_TENSION_MAX_BARRIER);
                 break;
-            case 6033:
+            case db::SKILL_ID_SHADOW_STITCH:
                 text = gGameTextList->GetText(ID_TENSION_MAX_STITCH);
                 break;
-            case 6024:
+            case db::SKILL_ID_DEATH_SENTENCE:
                 text = gGameTextList->GetText(ID_TENSION_MAX_DEATH);
                 break;
-            case 1730:
+            case db::SKILL_ID_ANCIENT_SUMMON:
                 text = gGameTextList->GetText(ID_TENSION_MAX_SUMMON);
                 break;
             default:
@@ -5717,51 +5719,51 @@ void GameUI::AddDiffuseMessage(CharaTask* chara, const db::SkillBase* skill) {
     }
     DiffuseParam param(-1, chara, skill);
     if (chara == 0 || chara->mType == CharaTask::TYPE_ENEMY) {
-        if (skill->mId == 138) {
+        if (skill->mId == db::SKILL_ID_DIFFUSE_HEAL_ENEMY) {
             param.mType = DiffuseParam::TYPE_ENEMY_HEAL;
         }
     } else {
         switch (skill->mId) {
-        case 130:
-        case 136:
+        case db::SKILL_ID_DIFFUSE_FLARE:
+        case db::SKILL_ID_DIFFUSE_FLARE_WEAK:
             param.mType = DiffuseParam::TYPE_FLAME;
             break;
-        case 131:
-        case 143:
+        case db::SKILL_ID_DIFFUSE_PROMINENCE:
+        case db::SKILL_ID_DIFFUSE_PROMINENCE_WEAK:
             param.mType = DiffuseParam::TYPE_FLAME2;
             break;
-        case 133:
-        case 137:
+        case db::SKILL_ID_DIFFUSE_FREEZE:
+        case db::SKILL_ID_DIFFUSE_FREEZE_WEAK:
             param.mType = DiffuseParam::TYPE_FREEZE;
             break;
-        case 134:
-        case 144:
+        case db::SKILL_ID_DIFFUSE_BLIZZARD:
+        case db::SKILL_ID_DIFFUSE_BLIZZARD_WEAK:
             param.mType = DiffuseParam::TYPE_FREEZE2;
             break;
-        case 153:
-        case 157:
+        case db::SKILL_ID_DIFFUSE_PLANT:
+        case db::SKILL_ID_DIFFUSE_PLANT_WEAK:
             param.mType = DiffuseParam::TYPE_FOREST;
             break;
-        case 154:
-        case 161:
-        case 20433:
-        case 20434:
+        case db::SKILL_ID_DIFFUSE_FOREST:
+        case db::SKILL_ID_DIFFUSE_FOREST_WEAK:
+        case db::SKILL_ID_ONLINE_DIFFUSE_FOREST:
+        case db::SKILL_ID_ONLINE_DIFFUSE_FOREST_WEAK:
             param.mType = DiffuseParam::TYPE_FOREST2;
             break;
-        case 150:
-        case 156:
+        case db::SKILL_ID_DIFFUSE_HOLY:
+        case db::SKILL_ID_DIFFUSE_HOLY_WEAK:
             param.mType = DiffuseParam::TYPE_HOLY;
             break;
-        case 151:
-        case 160:
-        case 20426:
-        case 20427:
+        case db::SKILL_ID_DIFFUSE_SHINING:
+        case db::SKILL_ID_DIFFUSE_SHINING_WEAK:
+        case db::SKILL_ID_ONLINE_DIFFUSE_SHINING:
+        case db::SKILL_ID_ONLINE_DIFFUSE_SHINING_WEAK:
             param.mType = DiffuseParam::TYPE_HOLY2;
             break;
-        case 12:
+        case db::SKILL_ID_DIFFUSE_HEAL:
             param.mType = DiffuseParam::TYPE_HEAL;
             break;
-        case 19:
+        case db::SKILL_ID_DIFFUSE_RECOVER:
             param.mType = DiffuseParam::TYPE_HEAL2;
             break;
         }

@@ -130,7 +130,7 @@ void DialogHead::SetSide(int isRight) {
         mCameraOffset.x = 0.3f;
         mCameraOffset.z = 0.0f;
     } else {
-        if (playerType < 0 || playerType == 11) {
+        if (playerType < 0 || playerType == db::PLAYER_TYPE_LOTTA) {
             mCameraOffset.x = isRight ? 0.9f : -0.9f;
             mCameraOffset.z = 1.1f;
         } else if (playerType == db::PLAYER_TYPE_SEIREN) {
@@ -272,7 +272,7 @@ void DialogHead::SetFace(int mood, int moodId, int isRight) {
         if (motionNo < 0 || mModel.GetMotion(motionNo) == 0) {
             motionNo = 180;
         }
-        if (mChara->mCharaId == 1 && motionNo == 163) {
+        if (mChara->mCharaId == db::CHARA_ID_ELZA && motionNo == 163) {
             motionNo = 166;
         }
         mFaceControl.SetMotion(motionNo, true, true, true, 1.0f, frame);

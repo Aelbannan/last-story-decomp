@@ -476,7 +476,7 @@ float GetWeaponRange(const CharaTask* chara) {
                     break;
             }
             if (chara->mType == CharaTask::TYPE_FRIEND && GameTask::instance_ != 0 &&
-                GameTask::instance_->GetGlobalFlag(10) > 0) {
+                GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_GATHERING_FAR) > 0) {
                 if (chara->mParam != 0 &&
                     (chara->mParam->mJob == CharaParam::JOB_ARCHER || chara->mParam->mJob == CharaParam::JOB_MAGIC)) {
                     result *= 3.0f;
@@ -508,7 +508,7 @@ int IsCharaHiding(const CharaTask* chara) {
     if (chara != 0) {
         result = chara->mHide;
     }
-    if (chara->mCharaId == 100105) {
+    if (chara->mCharaId == db::CHARA_ID_KANAN_BALL_DRESS) {
         result = 1;
     }
     return result;

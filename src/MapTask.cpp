@@ -32,69 +32,69 @@ void MapTask::OnChangeEnable(void* listener, void* value) {
 }
 
 int MapTask::IsNoDepthMap(int type, int id, int subId) {
-    if (type == 1) {
+    if (type == MAP_TYPE_TOWN) {
         return 1;
     }
-    if (type == 2) {
-        if (id == 4) {
+    if (type == MAP_TYPE_DUNGEON) {
+        if (id == db::DUNGEON_LIZARD_CAVE) {
             return subId == 1 || subId == 3;
         }
-        if (id == 5) {
+        if (id == db::DUNGEON_CASTLE_BALL) {
             return subId == 1 || subId == 3;
         }
-        if (id == 2 && subId == 1) {
+        if (id == db::DUNGEON_GURG_SHIP && subId == 1) {
             return 1;
         }
-        if (id == 16 && subId == 2) {
+        if (id == db::DUNGEON_GURG_SHIP_2 && subId == 2) {
             return 1;
         }
-        if (id == 7 && subId == 1) {
+        if (id == db::DUNGEON_MANSION && subId == 1) {
             return 1;
         }
-        if (id == 18 && subId == 1) {
+        if (id == db::DUNGEON_MYSTIC_FOREST && subId == 1) {
             return 1;
         }
-        if (id == 12) {
+        if (id == db::DUNGEON_GURG_BASE) {
             return 1;
         }
-        if (id == 19) {
+        if (id == db::DUNGEON_UNDERGROUND_PASSAGE) {
             return 1;
         }
-        if (id == 24) {
+        if (id == db::DUNGEON_CASTLE_4) {
             return subId == 2 || subId == 3;
         }
-        if (id == 25) {
+        if (id == db::DUNGEON_CANNON_BASE) {
             return subId == 1 || subId == 2;
         }
-        if (id == 35 && subId == 3) {
+        if (id == db::DUNGEON_CASTLE_BOMBARDMENT && subId == 3) {
             return 1;
         }
-        if (id == 36) {
+        if (id == db::DUNGEON_FORTRESS_ISLAND) {
             return 1;
         }
-        if (id == 39 && subId == 3) {
+        if (id == db::DUNGEON_LIZARD_CAVE_4 && subId == 3) {
             return 1;
         }
-        if (id == 10 && subId == 1) {
+        if (id == db::DUNGEON_BANDIT_STOREHOUSE && subId == 1) {
             return 1;
         }
-        if (id == 14) {
+        if (id == db::DUNGEON_CASTLE_2) {
             return subId == 2 || subId == 3 || subId == 6;
         }
-        if (id == 41) {
+        if (id == db::DUNGEON_CASTLE_POST_WAR) {
             return subId == 2 || subId == 3 || subId == 6 || subId == 8;
         }
-        if (id == 42) {
+        if (id == db::DUNGEON_LIZARD_CAVE_5) {
             return 1;
         }
-        if (id == 40) {
+        if (id == db::DUNGEON_LAST) {
             return subId == 5 || subId == 8;
         }
-        if (id == 54) {
+        if (id == db::DUNGEON_STAR_TOWER_3) {
             return subId == 1;
         }
     }
-    if (type == 3 || type == 4) {
+    if (type == MAP_TYPE_MP_COOP || type == MAP_TYPE_MP_PVP) {
         return 1;
     }
     return 0;
@@ -233,7 +233,7 @@ MapTask::MapTask(atn::Task* parent, int type, int id, int subId)
     if (GimmickManager::instance_ != 0) {
         GimmickManager::instance_->LoadSeTable(mType, mId, mSubId);
     }
-    if (id == 48 || id == 54) {
+    if (id == db::DUNGEON_STAR_TOWER_1 || id == db::DUNGEON_STAR_TOWER_3) {
         mBrightness = 1;
     }
 }
@@ -406,14 +406,14 @@ void MapTask::Draw() {
 
 // 0 for the towns and dungeon 18-1. The name is descriptive.
 static int GetMapDeferred(int type, int id, int subId) {
-    if (type == 1) {
+    if (type == MapTask::MAP_TYPE_TOWN) {
         return 0;
     }
-    if (type == 2) {
-        if (id == 4 && subId == 3) {
+    if (type == MapTask::MAP_TYPE_DUNGEON) {
+        if (id == db::DUNGEON_LIZARD_CAVE && subId == 3) {
             return 1;
         }
-        if (id == 18 && subId == 1) {
+        if (id == db::DUNGEON_MYSTIC_FOREST && subId == 1) {
             return 0;
         }
         return 1;
@@ -866,20 +866,22 @@ void MapTask::UpdateArea() {
 
 void MapTask::LoadAreaFromFlags() {
     if (GameTask::instance_ != 0) {
-        int index = GameTask::instance_->GetGlobalFlag(0x387);
-        unsigned int value = GameTask::instance_->GetGlobalFlag(0x388);
+        int index = GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_SAVED_AREA_INDEX);
+        unsigned int value = GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_SAVED_AREA_BLEND);
         float blend = (int)(value >> 16) / 10000.0f;
         float speed = (int)(value & 0xFFFF) / 10000.0f;
         ChangeArea(index, blend, speed);
-        atn::RenderManager::instance_->mLayers[4]->SetEnabled(GameTask::instance_->GetGlobalFlag(0x38B));
+        atn::RenderManager::instance_->mLayers[4]->SetEnabled(
+            GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_SAVED_LAYER_4));
     }
 }
 
 void MapTask::SaveAreaToFlags() {
     if (GameTask::instance_ != 0) {
         int value = (unsigned int)(10000.0f * mAreaBlend) << 16 | (int)(10000.0f * mAreaBlendSpeed);
-        GameTask::instance_->SetGlobalFlag(0x387, mAreaIndex, 0);
-        GameTask::instance_->SetGlobalFlag(0x388, value, 0);
-        GameTask::instance_->SetGlobalFlag(0x38B, atn::RenderManager::instance_->mLayers[4]->IsEnabled(), 0);
+        GameTask::instance_->SetGlobalFlag(GLOBAL_FLAG_SAVED_AREA_INDEX, mAreaIndex, 0);
+        GameTask::instance_->SetGlobalFlag(GLOBAL_FLAG_SAVED_AREA_BLEND, value, 0);
+        GameTask::instance_->SetGlobalFlag(GLOBAL_FLAG_SAVED_LAYER_4,
+                                           atn::RenderManager::instance_->mLayers[4]->IsEnabled(), 0);
     }
 }

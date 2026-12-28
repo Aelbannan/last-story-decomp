@@ -339,7 +339,7 @@ public:
     // The names of the inline functions are descriptive.
     // The key of the action does not start a page now.
     static bool IsEventFlagSet() {
-        return GameTask::instance_ != 0 && GameTask::instance_->GetGlobalFlag(0xA1E) != 0;
+        return GameTask::instance_ != 0 && GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_NO_LOOK_TARGETS) != 0;
     }
     bool IsKeyDisabled() const { return mKeyDisableFrames > 0 || IsEventFlagSet(); }
     int IsKeyPressed() const;

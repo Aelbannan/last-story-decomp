@@ -80,9 +80,10 @@ static void SetPartScale(NewCampPartsBase::LayoutPart* part, float scale) {
     }
 }
 
-// Is it one of the two maps of the ship.
-static bool IsShipMap(int mapType, int mapNo) {
-    if (mapType == MapTask::MAP_TYPE_DUNGEON && (mapNo == 15 || mapNo == 55)) {
+// Is it Ariel's tavern by day or by night. The name is descriptive.
+static bool IsArielTavern(int mapType, int mapNo) {
+    if (mapType == MapTask::MAP_TYPE_DUNGEON &&
+        (mapNo == db::DUNGEON_ARIEL_TAVERN_DAY || mapNo == db::DUNGEON_ARIEL_TAVERN_NIGHT)) {
         return true;
     }
     return false;
@@ -304,7 +305,7 @@ static int GetSceneLevel() {
         return 1;
     }
     if (sceneNo < 600000) {
-        return GameTask::instance_->GetGlobalFlag(200) == 0 ? 1 : 2;
+        return GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_ARENA_CLEAR_NUM) == 0 ? 1 : 2;
     }
     return 4;
 }
@@ -356,11 +357,11 @@ void NewCampPartsMapSelect::Execute() {
             if (flag >= 100) {
                 visited = 1;
             }
-            if (place->mId == 203) {
+            if (place->mId == db::PLACE_ARENA) {
                 visited = 1;
             }
             if (visited && param->mIsBattle != 0) {
-                if (place->mId == 203) {
+                if (place->mId == db::PLACE_ARENA) {
                     int sceneLevel = GetSceneLevel();
                     level = MIN(5, sceneLevel);
                 } else {
@@ -379,13 +380,13 @@ void NewCampPartsMapSelect::Execute() {
             int sceneNo = GameTask::instance_->mSceneNo;
             const wchar_t* name = GetMapLinkName(param->mId);
             if (name != 0) {
-                if (param->mId == 403) {
+                if (param->mId == db::PLACE_GURG_SHIP) {
                     if (sceneNo == 205000) {
-                        name = GetMapLinkName(630);
+                        name = GetMapLinkName(db::PLACE_TRISTA_SHIP);
                     }
                 } else if (param->mId == AREA_MAP_ID) {
                     if (201000 <= sceneNo && sceneNo <= 202000) {
-                        name = GetMapLinkName(504);
+                        name = GetMapLinkName(db::PLACE_TO_GURG_SHIP);
                     }
                 }
                 task->GetVars().SetVariableString("mapName01", name);
@@ -981,31 +982,31 @@ int NewCampPartsMapSelect::GetCurrentPlace(int* id) {
     int mapType = map->GetMapType();
     int mapNo = map->GetMapId();
     int subNo = map->GetMapSubId();
-    *id = 205;
-    FindPlace(205);  // the result is not used
-    if (IsShipMap(mapType, mapNo)) {
-        if (FindPlace(201) != 0) {
-            *id = 201;
+    *id = db::PLACE_CENTRAL_SQUARE;
+    FindPlace(db::PLACE_CENTRAL_SQUARE);  // the result is not used
+    if (IsArielTavern(mapType, mapNo)) {
+        if (FindPlace(db::PLACE_ARIEL_TAVERN) != 0) {
+            *id = db::PLACE_ARIEL_TAVERN;
         }
-    } else if (mapType == MapTask::MAP_TYPE_DUNGEON && mapNo == 9) {
-        if (FindPlace(203) != 0) {
-            *id = 203;
+    } else if (mapType == MapTask::MAP_TYPE_DUNGEON && mapNo == db::DUNGEON_ARENA) {
+        if (FindPlace(db::PLACE_ARENA) != 0) {
+            *id = db::PLACE_ARENA;
         }
-    } else if (mapType == MapTask::MAP_TYPE_DUNGEON && mapNo == 25) {
-        if (FindPlace(310) != 0) {
-            *id = 310;
+    } else if (mapType == MapTask::MAP_TYPE_DUNGEON && mapNo == db::DUNGEON_CANNON_BASE) {
+        if (FindPlace(db::PLACE_CANNON_CONTROL_ROOM) != 0) {
+            *id = db::PLACE_CANNON_CONTROL_ROOM;
         }
-    } else if (mapType == MapTask::MAP_TYPE_DUNGEON && mapNo == 67) {
-        if (FindPlace(314) != 0) {
-            *id = 314;
+    } else if (mapType == MapTask::MAP_TYPE_DUNGEON && mapNo == db::DUNGEON_TRIALS_TASHA) {
+        if (FindPlace(db::PLACE_TOWER_OF_TRIALS) != 0) {
+            *id = db::PLACE_TOWER_OF_TRIALS;
         }
-    } else if (mapType == MapTask::MAP_TYPE_DUNGEON && mapNo == 27) {
-        if (FindPlace(403) != 0) {
-            *id = 403;
+    } else if (mapType == MapTask::MAP_TYPE_DUNGEON && mapNo == db::DUNGEON_TRISTA_SHIP) {
+        if (FindPlace(db::PLACE_GURG_SHIP) != 0) {
+            *id = db::PLACE_GURG_SHIP;
         }
-    } else if (mapType == MapTask::MAP_TYPE_DUNGEON && mapNo == 3) {
-        if (FindPlace(208) != 0) {
-            *id = 208;
+    } else if (mapType == MapTask::MAP_TYPE_DUNGEON && mapNo == db::DUNGEON_SARMANDLE_TAVERN) {
+        if (FindPlace(db::PLACE_SARMANDLE_TAVERN) != 0) {
+            *id = db::PLACE_SARMANDLE_TAVERN;
         }
     } else if (mapType == MapTask::MAP_TYPE_TOWN && TownTask::instance_ != 0) {
         atn::Vector3 position = PlayerManager::instance_->GetCharaTop()->mPosition;
@@ -1091,7 +1092,7 @@ void NewCampPartsMapSelect::MakePlaceList() {
     int flag = 0;
     if (GameTask::instance_ != 0) {
         sceneNo = GameTask::instance_->mSceneNo;
-        flag = GameTask::instance_->GetGlobalFlag(99);
+        flag = GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_MAP_LINK_STATE);
     }
 
     for (int i = 0; i < GetMapLinkNum(); i++) {
@@ -1111,7 +1112,8 @@ void NewCampPartsMapSelect::MakePlaceList() {
         place.mId = id;
         if (place.mState == Place::STATE_OPEN && GameTask::instance_ != 0) {
             if (GameTask::instance_->IsBattle() || GameTask::instance_->mState == GameTask::STATE_SHOP ||
-                GameTask::instance_->GetGlobalFlag(916) || GameTask::instance_->GetGlobalFlag(98)) {
+                GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_SHOP_OPEN) ||
+                GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_MAP_LINK_OFF)) {
                 place.mState = Place::STATE_SHOWN;
             }
         }
@@ -1126,16 +1128,16 @@ void NewCampPartsMapSelect::MakePlaceList() {
     }
 
     MapTask* map = GameTask::instance_->GetCurrentMap();
-    bool isShip = IsShipMap(map->GetMapType(), map->GetMapId());
+    bool isArielTavern = IsArielTavern(map->GetMapType(), map->GetMapId());
 
-    int currentId = 201;
+    int currentId = db::PLACE_ARIEL_TAVERN;
     GetCurrentPlace(&currentId);
     MapParam* current = FindParam(currentId);
     for (unsigned int i = 0; i < mPlaces.size(); i++) {
         Place& place = mPlaces[i];
         MapParam* param = place.mParam;
         if ((place.mState == Place::STATE_SHOWN || place.mState == Place::STATE_OPEN) && GameTask::instance_ != 0) {
-            if (isShip) {
+            if (isArielTavern) {
                 place.mState = Place::STATE_SHOWN;
                 if (param == 0 || param->mOpenGroup == 2) {
                     place.mState = Place::STATE_HIDDEN;

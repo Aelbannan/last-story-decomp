@@ -391,7 +391,8 @@ void Em101ElderZesya::Execute() {
             PlayerTask* player = PlayerManager::instance_->GetCharaTop();
             player->StartRestoreParalyzed();
             Battle::ApplyResult damage;
-            Battle::ApplySkillChara(&damage, db::GetSkill(4010), this, player, 0, Battle::gNullFactor, 0, 0);
+            Battle::ApplySkillChara(&damage, db::GetSkill(db::SKILL_ID_ZESHA_COMBO), this, player, 0,
+                                    Battle::gNullFactor, 0, 0);
             if ((player->mStatus.mCondition & CharaStatus::COND_DEAD) != CharaStatus::COND_DEAD) {
                 player->StartGetUp();
             } else {

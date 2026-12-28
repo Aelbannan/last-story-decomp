@@ -197,7 +197,7 @@ void ItemSlot::StartSlot() {
     if (GameTask::instance_ != 0 && GameTask::instance_->mSceneNo >= 105000 &&
         GameTask::instance_->GetCurrentMap() != 0 &&
         GameTask::instance_->GetCurrentMap()->GetMapType() == MapTask::MAP_TYPE_DUNGEON) {
-        GameTask::instance_->SetGlobalFlagOnce(186);
+        GameTask::instance_->SetGlobalFlagOnce(TUTORIAL_SLOT_ITEM);
     }
 }
 
@@ -532,7 +532,7 @@ int ItemSlot::IsRareDrop() const {
     if (mItem == 0) {
         return 0;
     }
-    if (mItem->mId == 301) {
+    if (mItem->mId == ITEM_SALAMANDER_BONE) {
         return 1;
     }
     return IsRare();
@@ -551,7 +551,7 @@ void ItemSlot::MeltLayouts() {
 }
 
 int ItemSlot::IsRandomItemId(int id) {
-    if ((id >= 10001 && id <= 10008) || id == 10010) {
+    if ((id >= ITEM_RANDOM_WEAPON && id <= ITEM_RANDOM_WEAPON_PLUS) || id == ITEM_RANDOM_WEAPON_RARE) {
         return 1;
     }
     return 0;

@@ -216,7 +216,7 @@ bool Em005DoppelGanger::Query() {
 void Em005DoppelGanger::Execute() {
     if (mIsFirstFrame != 0) {
         mIsFirstFrame = 0;
-        GameTask::Order()->SetGlobalFlag(217, 3, 0);
+        GameTask::Order()->SetGlobalFlag(GLOBAL_FLAG_WATER_REFLECTION, 3, 0);
         switch (db::GetPlayerTypeFromCharaId(mCopySource->mCharaId)) {
         case db::PLAYER_TYPE_ELZA:
         case db::PLAYER_TYPE_QUARK:
@@ -280,7 +280,7 @@ void Em005DoppelGanger::Execute() {
         SkillEffectManager::GetInstance()->StopGroup11(mCopyRobot);
     }
     if (mMirrorState == 0) {
-        GameTask::Order()->SetGlobalFlag(905, 1, 0);
+        GameTask::Order()->SetGlobalFlag(GLOBAL_FLAG_FRIENDS_HOLD_BACK, 1, 0);
         if (mCopyRobot != 0) {
             mCopyRobot->SetModelAttributes(0x20, 1);
             mCopyRobot->SetModelAttributes(0x10, 1);
@@ -339,7 +339,7 @@ void Em005DoppelGanger::Execute() {
         }
     } else if (mMirrorState == 1) {
         atn::EffectManager::GetInstance()->GroupClear(&mMirrorAreaCenter, 0, 0);
-        GameTask::Order()->SetGlobalFlag(905, 0, 0);
+        GameTask::Order()->SetGlobalFlag(GLOBAL_FLAG_FRIENDS_HOLD_BACK, 0, 0);
         mMirrorAreaTimer = 0;
         if (mCopyRobot != 0 && mCopyRobot->IsVisible()) {
             mCopyRobot->SetVisible(0);
@@ -531,7 +531,7 @@ void Em005DoppelGanger::Damaged(AttackInfo& info, int unused) {
                     GameTask::instance_->SetLocalFlag(233, 1);
                 }
             } else if (info.mSkill != 0) {
-                if (info.mSkill->mId == 200) {
+                if (info.mSkill->mId == db::SKILL_ID_MELEE) {
                     ResetAction(ACTION_MODE_ATTACK);
                     StartGuardCounter(info.mForce);
                     static_cast<chr::ControlGuardCounter*>(mControl.get())->SetGuarded(1);
@@ -540,7 +540,7 @@ void Em005DoppelGanger::Damaged(AttackInfo& info, int unused) {
                     info.mEffectKind = AttackInfo::EFFECT_KIND_AVOIDED;
                     return;
                 }
-                if (info.mSkill->mId != 208 && info.mSkill->mId != 10000) {
+                if (info.mSkill->mId != db::SKILL_ID_GUARD_COUNTER && info.mSkill->mId != db::SKILL_ID_DEBUG_KILL) {
                     return;
                 }
             }
@@ -607,7 +607,7 @@ void Em005DoppelGanger::ControlAttackSetup() {
         if (mCtrlMode == CONTROL_MODE_PROGRAM && mCtrlModeSub == CTRL_SUB_ATTACK_SETUP) {
             if (static_cast<chr::ControlAttackSetup*>(mControl.get())->IsEnd()) {
                 ResetAction(ACTION_MODE_ATTACK);
-                StartAttackFront(db::GetSkill(200));
+                StartAttackFront(db::GetSkill(db::SKILL_ID_MELEE));
             }
         } else {
             ChangeAction(ACTION_MODE_NORMAL);
@@ -623,7 +623,7 @@ void Em005DoppelGanger::ControlThrow() {
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
         ChangeAction(ACTION_MODE_NORMAL);
     } else if (fabsf(mModel.GetMotionFrame(0) - 58.0f) < FLT_EPSILON) {
-        const db::Skill* skill = db::GetSkill(1750);
+        const db::Skill* skill = db::GetSkill(db::SKILL_ID_PIE);
         atn::Vector3 position = mPosition;
         if (mCopyRobot != 0) {
             position = mCopyRobot->GetModel()->GetNodeMatrix("rightwepoint")->GetTranslation();
@@ -778,9 +778,9 @@ void Em005DoppelGanger::UpdateAttack() {
             CalcBaseMatrix();
             const db::Skill* skill;
             if (mCtrlModeSub == CTRL_SUB_GUARD_COUNTER) {
-                skill = db::GetSkill(229);
+                skill = db::GetSkill(db::SKILL_ID_GUARD_COUNTER_ENEMY);
             } else {
-                skill = db::GetSkill(200);
+                skill = db::GetSkill(db::SKILL_ID_MELEE);
             }
             BattleTask::instance_->Attack(0, 0, this, skill, mHitId, 0.0f, 30, -1);
         }

@@ -40,10 +40,10 @@ static inline bool HasCeiling() {
 static inline float GetBirdViewHeight() {
     if (GameTask::instance_ && GameTask::instance_->GetCurrentMap()) {
         MapTask* map = GameTask::instance_->GetCurrentMap();
-        if (map->mId == 3) {
+        if (map->mId == db::DUNGEON_SARMANDLE_TAVERN) {
             return 10.0f;
         }
-        if (map->mId == 17 && map->mSubId == 2) {
+        if (map->mId == db::DUNGEON_SHIPWRECK && map->mSubId == 2) {
             return 8.0f;
         }
     }
@@ -1481,7 +1481,7 @@ void GameCamera::UpdateShoot(const CharaTask* player) {
     center = mHipsPosition;
     atn::Vector3 offset(offsetX, offsetY, mShootParam.mOffsetZ);
     float step = -2.0f;
-    if (GameTask::instance_ && GameTask::instance_->GetGlobalFlag(0x6A)) {
+    if (GameTask::instance_ && GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_ROTATE_RING_SHOWN)) {
         step = 2.0f;
     }
     mAimOffsetZAdd += step;
@@ -1703,7 +1703,7 @@ void GameCamera::UpdateCrouch(const CharaTask* player) {
     }
     atn::Vector3 offset(offsetX, offsetY, mAimOffsetZ);
     float step = -2.0f;
-    if (GameTask::instance_ && GameTask::instance_->GetGlobalFlag(0x6A)) {
+    if (GameTask::instance_ && GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_ROTATE_RING_SHOWN)) {
         step = 2.0f;
     }
     mAimOffsetZAdd += step;
@@ -2446,16 +2446,16 @@ void GameCamera::StartShoot(const CharaTask* player) {
         mAimOffsetY = y;
         mAimOffsetZ = 0.0f;
         switch (player->mCharaId) {
-            case 700013:
-            case 700014:
-            case 700015:
-            case 700016:
-            case 700017:
-            case 700018:
-            case 700019:
-            case 700020:
-            case 700022:
-            case 700023:
+            case db::CHARA_ID_MP_LIZARD_ELITE:
+            case db::CHARA_ID_MP_GURG_GUARD:
+            case db::CHARA_ID_MP_GURG_MAGE:
+            case db::CHARA_ID_MP_GURG_ELITE:
+            case db::CHARA_ID_MP_ZESHA:
+            case db::CHARA_ID_MP_ZEFA:
+            case db::CHARA_ID_MP_UNDEAD_W_SWORD:
+            case db::CHARA_ID_MP_UNDEAD_MAGE:
+            case db::CHARA_ID_MP_ZANGURG:
+            case db::CHARA_ID_MP_BERITH:
                 mAimOffsetX = mAimOffsetX > 0.0f ? 6.5f : -6.5f;
                 break;
             default:
@@ -2478,7 +2478,7 @@ void GameCamera::StartShoot(const CharaTask* player) {
         atn::Vector3 center = player->GetModel()->GetNodeMatrix("hips")->GetTranslation();
         atn::Vector3 offset(x, y, mShootParam.mOffsetZ);
         float step = -2.0f;
-        if (GameTask::instance_ && GameTask::instance_->GetGlobalFlag(0x6A)) {
+        if (GameTask::instance_ && GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_ROTATE_RING_SHOWN)) {
             step = 2.0f;
         }
         mAimOffsetZAdd += step;
@@ -2540,21 +2540,21 @@ void GameCamera::StartCrouch(const CharaTask* player) {
             mAimOffsetZ -= 20.0f;
         } else {
             switch (player->mCharaId) {
-                case 700013:
-                case 700014:
-                case 700015:
-                case 700016:
-                case 700017:
-                case 700018:
-                case 700019:
-                case 700020:
+                case db::CHARA_ID_MP_LIZARD_ELITE:
+                case db::CHARA_ID_MP_GURG_GUARD:
+                case db::CHARA_ID_MP_GURG_MAGE:
+                case db::CHARA_ID_MP_GURG_ELITE:
+                case db::CHARA_ID_MP_ZESHA:
+                case db::CHARA_ID_MP_ZEFA:
+                case db::CHARA_ID_MP_UNDEAD_W_SWORD:
+                case db::CHARA_ID_MP_UNDEAD_MAGE:
                     mAimOffsetX = mAimOffsetX > 0.0f ? 7.0f : -7.0f;
                     break;
-                case 700022:
+                case db::CHARA_ID_MP_ZANGURG:
                     mAimOffsetX = mAimOffsetX > 0.0f ? 6.0f : -6.0f;
                     mAimOffsetY += 10.0f;
                     break;
-                case 700023:
+                case db::CHARA_ID_MP_BERITH:
                     mAimOffsetX = 3.0f;
                     mAimOffsetY += 12.0f;
                     break;
@@ -2577,7 +2577,7 @@ void GameCamera::StartCrouch(const CharaTask* player) {
     }
     atn::Vector3 offset(x, y, mAimOffsetZ);
     float step = -2.0f;
-    if (GameTask::instance_ && GameTask::instance_->GetGlobalFlag(0x6A)) {
+    if (GameTask::instance_ && GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_ROTATE_RING_SHOWN)) {
         step = 2.0f;
     }
     mAimOffsetZAdd += step;

@@ -97,8 +97,8 @@ void AttractHatePoint::Execute() {
                 ui->mButtonLHelp = help;
                 mIsPlayerNear = 1;
             }
-            if (GameTask::instance_ != 0 && GameTask::instance_->GetGlobalFlag(0xA2) == 0) {
-                GameTask::instance_->SetGlobalFlag(0xA2, 1, 0);
+            if (GameTask::instance_ != 0 && GameTask::instance_->GetGlobalFlag(TUTORIAL_SUMMON_CIRCLE) == 0) {
+                GameTask::instance_->SetGlobalFlag(TUTORIAL_SUMMON_CIRCLE, 1, 0);
             }
         }
     }

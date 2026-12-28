@@ -60,13 +60,13 @@ ControlShoot::ControlShoot(CharaTask* owner, int skillId, const atn::Vector3& po
     int scaleSpeed = 1;
     if (mOwner->mCrouch != 0) {
         switch (mOwner->mCharaId) {
-        case 700022:
+        case db::CHARA_ID_MP_ZANGURG:
             model.SetMotion(0, 0x25, 1.0f, 0, 1, 0.1f, 1);
             scaleSpeed = 0;
             model.SetMotionFrame(0, 50.0f);
             model.SetMotionSpeed(0, 1.0f);
             break;
-        case 700023:
+        case db::CHARA_ID_MP_BERITH:
             model.SetMotion(0, 0x25, 1.0f, 0, 1, 0.1f, 1);
             scaleSpeed = 0;
             model.SetMotionFrame(0, 34.0f);
@@ -74,15 +74,15 @@ ControlShoot::ControlShoot(CharaTask* owner, int skillId, const atn::Vector3& po
             break;
         }
     }
-    if (mSkill->mId >= 0x148 && mSkill->mId <= 0x14A) {
+    if (mSkill->mId >= db::SKILL_ID_FIREWORK_ARROW_1 && mSkill->mId <= db::SKILL_ID_FIREWORK_ARROW_3) {
         BattleTask::instance_->Throw(mOwner, mSkill, mPosition, mDirection, 0, Bullet::FLAG_BOUNCED | Bullet::FLAG_RISE,
                                      0, 0.0f, 1.0f);
         GameTask* game = GameTask::instance_;
-        game->SetGlobalFlag(0xCF7, game->GetGlobalFlag(0xCF7) + 1, 0);
-    } else if (mSkill->mId == 0x144) {
+        game->SetGlobalFlag(GLOBAL_FLAG_FIREWORK_NUM, game->GetGlobalFlag(GLOBAL_FLAG_FIREWORK_NUM) + 1, 0);
+    } else if (mSkill->mId == db::SKILL_ID_CHARM_ARROW) {
         BattleTask::instance_->Throw(mOwner, mSkill, mPosition, mDirection, 0, Bullet::FLAG_CLEAR_EFFECT, 0, 0.0f,
                                      1.0f);
-    } else if (mOwner->mCharaId == 700023) {
+    } else if (mOwner->mCharaId == db::CHARA_ID_MP_BERITH) {
         BattleTask::instance_->Throw(mOwner, mSkill, mPosition, mDirection, 0, 0, 0, 0.0f, 1.0f);
         {
             atn::Matrix3x4 matrix = atn::RotMatrix('y', 0.15f * M_PI);
@@ -148,18 +148,18 @@ int ControlShoot::Execute() {
         mOwner->ControlActionSub(0.0f, mOwner->mRotation, 1.0f, 0);
     }
     int finished = model.GetMotionFrame(0) >= model.GetMotionEndFrame(0);
-    if (mOwner->mCharaId == 700022 && mOwner->mCrouch != 0) {
+    if (mOwner->mCharaId == db::CHARA_ID_MP_ZANGURG && mOwner->mCrouch != 0) {
         finished = model.GetMotionFrame(0) >= 60.0f;
     }
     if (finished) {
         model.SetMotion(0, mPrevMotionNo, 0.0f, 0, 0, 0.1f, 1);
         if (mOwner->mCrouch != 0) {
             switch (mOwner->mCharaId) {
-            case 700022:
+            case db::CHARA_ID_MP_ZANGURG:
                 model.SetMotionFrame(0, 50.0f);
                 model.SetMotionSpeed(0, 0.0f);
                 break;
-            case 700023:
+            case db::CHARA_ID_MP_BERITH:
                 model.SetMotionFrame(0, 34.0f);
                 model.SetMotionSpeed(0, 0.0f);
                 break;

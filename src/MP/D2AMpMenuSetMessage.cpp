@@ -26,8 +26,23 @@ namespace MP {
 
 // Characters of the message categories; the others have a text.
 static const int sCategoryCharaIds[] = {
-    1,      100101, 100201, 100301, 100401, 100501, 100601, 100701, 100801, 100901, 101001,
-    200561, 200562, 300501, 101101, 201004, -1,     -1,     -1,     -1,     -1,     -1,
+    db::CHARA_ID_ELZA,
+    db::CHARA_ID_KANAN,
+    db::CHARA_ID_QUARK,
+    db::CHARA_ID_SEIREN,
+    db::CHARA_ID_YURIS,
+    db::CHARA_ID_MANAMIA,
+    db::CHARA_ID_JACKAL,
+    db::CHARA_ID_TRISTA,
+    db::CHARA_ID_TASHA,
+    db::CHARA_ID_JILL,
+    db::CHARA_ID_ARGANAN,
+    db::CHARA_ID_ZESHA,
+    db::CHARA_ID_ZEFA,
+    db::CHARA_ID_ZANGURG,
+    db::CHARA_ID_LOTTA,
+    db::CHARA_ID_ZOLA,
+    -1, -1, -1, -1, -1, -1,
 };
 
 static inline const wchar_t* GetCategoryName(int category) {

@@ -426,10 +426,10 @@ void EnemyQuarkStand::DamagedSub(AttackInfo& info) {
             if (!GameTask::Order()->GetLocalFlag(201)) {
                 GameTask::Order()->SetLocalFlag(201, 1);
             }
-            GameTask::Order()->SetGlobalFlag(905, 1, 0);
+            GameTask::Order()->SetGlobalFlag(GLOBAL_FLAG_FRIENDS_HOLD_BACK, 1, 0);
             mShowHateLine = 0;
             atn::SE::Play("SE_DG040_109", 1.0f, 0, -1);
-        } else if (info.mSkill->mId == 6033) {
+        } else if (info.mSkill->mId == db::SKILL_ID_SHADOW_STITCH) {
             ResetAction();
             SetControlMode(CONTROL_MODE_ACTION);
             mActionMode = ACTION_MODE_DOWN;
@@ -1196,7 +1196,8 @@ void EnemyQuarkStand::UpdateBattleEnd() {
             atn::eff::nbEffGroup(this, 1006);
             atn::EffectManager::instance_->PlayEfp(mBd009aEfp, &mModel, 1.0f);
             PlayerTask* player = PlayerManager::Order()->GetLeader();
-            BattleTask::Order()->Explode(player, db::GetSkill(1920), BattleTask::Order()->GetHitId(),
+            BattleTask::Order()->Explode(player, db::GetSkill(db::SKILL_ID_QUARK_EVENT_HEAL),
+                                         BattleTask::Order()->GetHitId(),
                                                mPosition, mRotation, 0.0f, 0, 30, -1, -1, 1.0f);
             mManamia->mStatus.mTensionRate = 1.0f;
         }
@@ -1499,7 +1500,7 @@ void EnemyQuarkStand::StartBattleEnd() {
     if (!GameTask::Order()->GetLocalFlag(201)) {
         GameTask::Order()->SetLocalFlag(201, 1);
     }
-    GameTask::Order()->SetGlobalFlag(905, 1, 0);
+    GameTask::Order()->SetGlobalFlag(GLOBAL_FLAG_FRIENDS_HOLD_BACK, 1, 0);
     mShowHateLine = 0;
     atn::SE::Play("SE_DG040_109", 1.0f, 0, -1);
 }

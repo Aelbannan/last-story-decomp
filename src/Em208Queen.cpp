@@ -36,7 +36,7 @@ static const atn::Vector3 sCatchOffset(3.882f, 98.679f, 10.846f);
 
 // Is it one of the two skills that make the queen drop the character in its mouth?
 static inline bool IsDropSkill(const db::Skill* skill) {
-    return skill->mId == 2000 || skill->mId == 2009;
+    return skill->mId == db::SKILL_ID_CANNONBALL || skill->mId == db::SKILL_ID_CANNONBALL_UNDERGROUND_QUEEN;
 }
 
 // Part of the HP that a bite takes. A function of its own: 0x802CB43C keeps its float results as statements.
@@ -152,7 +152,7 @@ inline void Em208Queen::UpdateRoar() {
         ClearBufferedSkills();
         SetAction(6);
     } else if (mActionTimer == 50) {
-        const db::Skill* skill = db::GetSkill(1661);
+        const db::Skill* skill = db::GetSkill(db::SKILL_ID_UNDERGROUND_QUEEN_ROAR);
         atn::Vector3 position(-450.0f, 0.0f, -1100.0f);
         const gs::WarpPoint* point = GameTask::instance_->GetCurrentScene()->FindPoint(607);
         if (point != 0) {
@@ -541,12 +541,12 @@ void Em208Queen::UpdateJump() {
         }
     }
     if (mModel.GetMotionFrame(0) >= 56.0f && mModel.GetMotionFrame(0) <= 59.0f) {
-        const db::Skill* skill = db::GetSkill(1660);
+        const db::Skill* skill = db::GetSkill(db::SKILL_ID_UNDERGROUND_QUEEN_JUMP);
         atn::Vector3 position = mPosition;  // not used by the game
         BattleTask::Order()->Explode(this, skill, mHitId, mPosition, mRotation, 0.0f, 0, 30, -1, -1, 1.0f);
     }
     if (mModel.GetMotionFrame(0) >= 59.0f && mModel.GetMotionFrame(0) <= 65.0f) {
-        const db::Skill* skill = db::GetSkill(1660);
+        const db::Skill* skill = db::GetSkill(db::SKILL_ID_UNDERGROUND_QUEEN_JUMP);
         atn::Vector3 position = mModel.GetNodeMatrix("rightfoot")->GetTranslation();  // not used by the game
         BattleTask::Order()->Explode(this, skill, mHitId, mPosition, mRotation, 0.0f, 0, 30, -1, -1, 1.0f);
     }
@@ -555,7 +555,7 @@ void Em208Queen::UpdateJump() {
         DamageGimmicks(position, 100, 50.0f, 2.0f * (float)M_PI);
     }
     if (mDebugDisp != 0) {
-        const db::Skill* skill = db::GetSkill(1660);
+        const db::Skill* skill = db::GetSkill(db::SKILL_ID_UNDERGROUND_QUEEN_JUMP);
         atn::DrawHelper::instance_->DrawLineSphere(mPosition, skill->mEffect.mRadius, 0.0f, 0xFFFF0000);
     }
 }
@@ -776,7 +776,7 @@ void Em208Queen::UpdateTackle() {
     }
     fn_8013CB68(speed, rotation, mMoveSpeed * rate, 0);
     if (mInertia > 0.05f) {
-        const db::Skill* skill = db::GetSkill(1662);
+        const db::Skill* skill = db::GetSkill(db::SKILL_ID_UNDERGROUND_QUEEN_RUSH);
         BattleTask::Order()->Explode(this, skill, mHitId, mPosition, mRotation, 0.0f, 0, 60, -1, -1, 1.0f);
     }
     DamageGimmicks(mPosition, 100, 35.0f, 2.0f * (float)M_PI);

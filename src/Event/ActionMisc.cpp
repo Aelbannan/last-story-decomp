@@ -35,6 +35,7 @@
 #include "atn/SoundManager.h"
 #include "atn/StringUtil.h"
 #include "atn/TextAnimation.h"
+#include "db/EventTable.h"
 
 #include <cwchar>
 
@@ -360,7 +361,7 @@ int ActionCheck::Update(Action* action) {
             }
         }
         if (state.mCount >= count) {
-            if (sequence->mId != 5406 ||
+            if (sequence->mId != db::EVENT_STAFF_ROLL ||
                 (Manager::s_Instance->mStaffRoll != 0 && Manager::s_Instance->mStaffRoll->IsEndReached())) {
                 state.mDone = 1;
             }
@@ -727,7 +728,7 @@ int ActionMusicPlay::Notify(Action* action, int mode) {
         int frame = action->mFadeIn + action->mFadeOut;
         if (GameBgm::instance_ != 0) {
             if (Manager::s_Instance->mSkip != 0) {
-                if (sequence->mId == 0x5E6) {
+                if (sequence->mId == db::EVENT_MOVIE_4) {
                     frame = frame / 2;
                 } else {
                     frame = frame * 2 / 3;
@@ -886,11 +887,11 @@ int ActionMoviePlay::Notify(Action* action, int mode) {
                     stopBgm = 0;
                 }
             }
-            if (sequence->mId == 0x151F) {
+            if (sequence->mId == db::EVENT_SHIP_MOVIE) {
                 stopBgm = 0;
             }
             Manager::s_Instance->PauseSounds(sequence, "", 1.0f, 10, stopBgm, 1, 1, 1, 1, 0x400000);
-            if (sequence->mId == 0x5E6 && GameBgm::instance_ != 0) {
+            if (sequence->mId == db::EVENT_MOVIE_4 && GameBgm::instance_ != 0) {
                 if (GameBgm::instance_->mActivePlayers[0] != 0) {
                     GameBgm::instance_->mActivePlayers[0]->Stop(0);
                 }
@@ -927,7 +928,7 @@ int ActionMoviePlay::Notify(Action* action, int mode) {
             }
         }
         Manager::s_Instance->EndMovie();
-        if (Config::instance_->mIsDemo != 0 && sequence->mId == 0x19D) {
+        if (Config::instance_->mIsDemo != 0 && sequence->mId == db::EVENT_RETURN_TO_ABYSS) {
             GameTask::instance_->StartFadeColor(-1, 0, 0, 0.0f);
             sequence->SetState(Sequence::STATE_PAUSE);
         } else {

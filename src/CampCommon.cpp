@@ -134,7 +134,7 @@ int IsItemInCategory(int category, const db::Item* item) {
         return 0;
     }
     if (category == 99) {
-        if (621 <= item->mId && item->mId <= 624) {
+        if (ITEM_PUMPKIN_SMALL <= item->mId && item->mId <= ITEM_PUMPKIN_OVERRIPE) {
             return 1;
         }
     } else if (category == 98) {

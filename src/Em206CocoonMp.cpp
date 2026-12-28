@@ -94,8 +94,8 @@ inline void Em206CocoonMp::StartDead() {
     mVelocity = atn::constant::VEC3_ZERO;
     GameTask::instance_->SetLocalFlag(0x65, 1);
     BattleTask* battle = BattleTask::Order();
-    battle->Explode(PlayerManager::instance_->GetCharaTop(), db::GetSkill(0x5C3), battle->GetHitId(), mPosition,
-                    mRotation, 0.0f, 0, 30, -1, -1, 1.0f);
+    battle->Explode(PlayerManager::instance_->GetCharaTop(), db::GetSkill(db::SKILL_ID_MP_COCOON_KILL_HELPERS),
+                    battle->GetHitId(), mPosition, mRotation, 0.0f, 0, 30, -1, -1, 1.0f);
     mDeathStarted = 1;
 }
 
@@ -156,7 +156,8 @@ inline void Em206CocoonMp::StartCall() {
 
 inline void Em206CocoonMp::ApplyRage() {
     Battle::ApplyResult damage;
-    Battle::ApplySkillChara(&damage, db::GetSkill(0x5C2), this, this, 0, Battle::gNullFactor, 0, 0);
+    Battle::ApplySkillChara(&damage, db::GetSkill(db::SKILL_ID_MP_COCOON_RAGE), this, this, 0, Battle::gNullFactor, 0,
+                            0);
 }
 
 inline void Em206CocoonMp::StartRage() {
@@ -826,7 +827,7 @@ void Em206CocoonMp::UpdateSwing() {
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
         EndAction();
     } else if (mModel.GetMotionFrame(0) >= 57.0f && mModel.GetMotionFrame(0) <= 65.0f) {
-        const db::Skill* skill = db::GetSkill(0x5BF);
+        const db::Skill* skill = db::GetSkill(db::SKILL_ID_MP_COCOON_SWING);
         CalcBaseMatrix();
         BattleTask::instance_->Attack(0, 0, this, skill, mHitId, 0.0f, 30, -1);
         if (mDebugDisp != 0) {
@@ -849,7 +850,7 @@ void Em206CocoonMp::UpdateJumpAttack() {
         float turn = time * (0.15f * (rotation.y - mRotation.y));
         mRotation.y = atn::NormalizeAngle(mRotation.y + turn);
         if (mModel.GetMotionFrame(0) >= 35.0f && mModel.GetMotionFrame(0) <= 46.0f) {
-            const db::Skill* skill = db::GetSkill(0x5BE);
+            const db::Skill* skill = db::GetSkill(db::SKILL_ID_MP_COCOON_TACKLE);
             CalcBaseMatrix();
             BattleTask::instance_->Attack(this, skill, mHitId, 0.0f, 30, -1);
         }
@@ -865,7 +866,8 @@ void Em206CocoonMp::UpdateThrow() {
             atn::Vector3 position = mModel.GetNodeMatrix("righthand")->GetTranslation();
             atn::Vector3 target = mAIData.mTarget->mModel.GetNodeMatrix("hips")->GetTranslation();
             atn::Vector3 direction = (target - position).GetNormalize();
-            BattleTask::Order()->Throw(this, db::GetSkill(0x5C5), position, direction, 0, 0, 0, 0.0f, 1.0f);
+            BattleTask::Order()->Throw(this, db::GetSkill(db::SKILL_ID_MP_COCOON_SWORD), position, direction, 0, 0, 0,
+                                       0.0f, 1.0f);
         }
     } else if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
         EndAction();
@@ -881,8 +883,8 @@ void Em206CocoonMp::UpdateCall() {
             GameTask::instance_->SetLocalFlag(150, 1);
         }
         mCallToggle = !mCallToggle;
-        BattleTask::Order()->Explode(this, db::GetSkill(0x57C), mHitId, mPosition, mRotation, 0.0f, 0, 30, -1, -1,
-                                     1.0f);
+        BattleTask::Order()->Explode(this, db::GetSkill(db::SKILL_ID_COCOON_CALL_FRIENDS), mHitId, mPosition, mRotation,
+                                     0.0f, 0, 30, -1, -1, 1.0f);
         mCallWait = 900;
     }
 }
@@ -956,7 +958,7 @@ void Em206CocoonMp::UpdateDash() {
     atn::Vector3 oldPosition = mPosition;
     mPosition -= atn::GetFront(mRotation) * 5.0f;
     int hitId = mHitId;
-    BattleTask::instance_->Attack(0, 0, this, db::GetSkill(0x5C0), hitId, 0.0f, 60, -1);
+    BattleTask::instance_->Attack(0, 0, this, db::GetSkill(db::SKILL_ID_MP_COCOON_RUSH), hitId, 0.0f, 60, -1);
     mPosition = oldPosition;
     mDashTimer++;
     if (mDashTimer > 60) {
@@ -1082,8 +1084,8 @@ void Em206CocoonMp::UpdateJump() {
         }
         if (mActionState == 0 && mModel.GetMotionFrame(0) >= 21.0f) {
             BattleTask* battle = BattleTask::Order();
-            battle->Explode(this, db::GetSkill(0x5C1), battle->GetHitId(), mMoveEnd, mRotation, 0.0f, 0, 30, -1, -1,
-                            1.0f);
+            battle->Explode(this, db::GetSkill(db::SKILL_ID_MP_COCOON_LANDING), battle->GetHitId(), mMoveEnd, mRotation,
+                            0.0f, 0, 30, -1, -1, 1.0f);
             mActionState++;
         }
     } else if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {

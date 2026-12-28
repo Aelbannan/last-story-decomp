@@ -164,7 +164,7 @@ void Em002_02SkeltonKing::UpdateThrowEnemy() {
             target.y += 4.0f;
             if (mThrowEnemy != 0) {
                 mThrowEnemy->SetProgramControl(new (MEMORY_TAG_3, "", "", 0) chr::ControlThrownSkelton(
-                    mThrowEnemy, target, db::GetSkill(1695)));
+                    mThrowEnemy, target, db::GetSkill(db::SKILL_ID_SKELETON_THROW)));
                 mThrowEnemy = 0;
                 if (GameTask::instance_->GetLocalFlag(230) == 0) {
                     GameTask::instance_->SetLocalFlag(230, 1);

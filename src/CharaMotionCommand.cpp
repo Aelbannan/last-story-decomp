@@ -254,7 +254,7 @@ int CharaMotionCommand::ExecCommands(const atn::MotionCommandData* data, int* fo
         case MapTask::MAP_TYPE_MP_COOP:
         case MapTask::MAP_TYPE_MP_PVP:
             place = atn::MotionCommandData::PLACE_DUNGEON;
-            if (map->GetMapId() == 18) {
+            if (map->GetMapId() == db::DUNGEON_MYSTIC_FOREST) {
                 isMap18 = 1;
             }
             break;

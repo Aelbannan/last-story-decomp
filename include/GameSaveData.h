@@ -6,6 +6,7 @@
 
 #include "CharaStatus.h"
 #include "CharaTask.h"
+#include "GlobalFlag.h"
 #include "Inventory.h"
 #include "SetConfig.h"
 #include "atn/Vector3.h"

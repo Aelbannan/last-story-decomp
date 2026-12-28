@@ -2,6 +2,7 @@
 #define AI_SCRIPT_SCRIPTLIBRARY_H
 
 #include "TeamAIManager.h"
+#include "GlobalFlag.h"
 #include "atn/Vector3.h"
 
 class CharaTask;

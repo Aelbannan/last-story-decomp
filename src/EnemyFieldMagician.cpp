@@ -174,7 +174,7 @@ void EnemyFieldMagician::Execute() {
         case ACTION_MODE_FIELD:
             mFieldTimer++;
             if (mFieldTimer >= 600) {
-                GameTask::instance_->SetGlobalFlagOnce(247);
+                GameTask::instance_->SetGlobalFlagOnce(TUTORIAL_GURG_FIELD);
             }
             Update();
             UpdateStatus();
@@ -295,7 +295,8 @@ void EnemyFieldMagician::Damaged(AttackInfo& info, int unused) {
         info.mEffectKind = AttackInfo::EFFECT_KIND_AVOIDED;
         return;
     }
-    if (info.mSkill->mId >= 506 && info.mSkill->mId <= 508) {
+    if (info.mSkill->mId >= db::SKILL_ID_GATHERING_CHAIN_SHOT_1 &&
+        info.mSkill->mId <= db::SKILL_ID_GATHERING_CHAIN_SHOT_3) {
         return;
     }
     if (mFieldActive && info.mAttacker != 0) {

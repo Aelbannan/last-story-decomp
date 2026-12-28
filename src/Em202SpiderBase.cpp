@@ -141,8 +141,8 @@ Em202SpiderBase::Em202SpiderBase(atn::Task* parent, const gs::NpcSetPoint* point
     Event::String fileName(path + name);
     mParamFile.LoadRequest(fileName.c_str());
     mMoveSpeed = 0.5f;
-    mTackle = db::GetSkill(1016);
-    mNeedle = db::GetSkill(1015);
+    mTackle = db::GetSkill(db::SKILL_ID_PALM_CRAB_CHARGE);
+    mNeedle = db::GetSkill(db::SKILL_ID_PALM_CRAB_NEEDLE);
     mUc001Efp.LoadRequest("/effect/ef_uc001.efp");
     mSk002dEfp.LoadRequest("/effect/ef_sk002d.efp");
     mUc007Efp.LoadRequest("/effect/ef_uc007.efp");
@@ -255,7 +255,8 @@ void Em202SpiderBase::Execute() {
                 if (frame >= 17.0f && frame <= 22.0f) {
                     CalcBaseMatrix();
                     int hitId = mHitId;
-                    BattleTask::instance_->Attack(0, 0, this, db::GetSkill(1011), hitId, 0.0f, 30, -1);
+                    BattleTask::instance_->Attack(0, 0, this, db::GetSkill(db::SKILL_ID_SPIDER_CLAW), hitId, 0.0f, 30,
+                                                  -1);
                 }
                 break;
             }
@@ -377,7 +378,7 @@ void Em202SpiderBase::DamagedSub(AttackInfo& info) {
     }
     if ((mStatus.mCondition & CharaStatus::COND_DEAD) == CharaStatus::COND_DEAD) {
         StartDeath();
-    } else if (info.mSkill != 0 && info.mSkill->mId == 6033) {
+    } else if (info.mSkill != 0 && info.mSkill->mId == db::SKILL_ID_SHADOW_STITCH) {
         StartStun();
     }
 }

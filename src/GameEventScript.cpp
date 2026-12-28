@@ -1099,7 +1099,7 @@ static inline bool CanAct(const PlayerTask* player) {
 static inline bool CanLook(const GameCamera* camera) {
     if (camera->mMode == GameCamera::MODE_SHOOT || camera->mMode == GameCamera::MODE_CONTROL ||
         camera->mMode == GameCamera::MODE_CROUCH) {
-        if (GameTask::Order() == 0 || GameTask::Order()->GetGlobalFlag(0xA1E) <= 0) {
+        if (GameTask::Order() == 0 || GameTask::Order()->GetGlobalFlag(GLOBAL_FLAG_NO_LOOK_TARGETS) <= 0) {
             return true;
         }
     }
@@ -1474,7 +1474,7 @@ int GameEventScript::GetPageNo(const T& place) {
             return -1;
         }
     }
-    int flag = GameTask::instance_->GetGlobalFlag(0x1B);
+    int flag = GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_LEAVE_DUNGEON);
     int no = -1;
     for (int i = place.mPages.size() - 1; i >= 0; i--) {
         if (IsPageTrue(FindPage(place.mPages[i]), 0)) {
@@ -1554,11 +1554,16 @@ void GameEventScript::UpdatePages(const atn::SimpleArray<gs::NpcSetPoint>& point
                                 MapTask* map = mScene != 0 ? mScene->mMap : 0;
                                 // In these maps an enemy keeps its state when its page changes.
                                 if (map != 0 && map->mType == MapTask::MAP_TYPE_DUNGEON &&
-                                    ((map->mId == 1 && map->mSubId == 1) || (map->mId == 3 && map->mSubId == 1) ||
-                                     (map->mId == 12 && map->mSubId == 3) || (map->mId == 22 && map->mSubId == 1) ||
-                                     (map->mId == 22 && map->mSubId == 2) || (map->mId == 36 && map->mSubId == 1) ||
-                                     (map->mId == 36 && map->mSubId == 2) || (map->mId == 36 && map->mSubId == 3) ||
-                                     (map->mId == 36 && map->mSubId == 4) || (map->mId == 39 && map->mSubId == 3))) {
+                                    ((map->mId == db::DUNGEON_MOTHERS_TOMB && map->mSubId == 1) ||
+                                     (map->mId == db::DUNGEON_SARMANDLE_TAVERN && map->mSubId == 1) ||
+                                     (map->mId == db::DUNGEON_GURG_BASE && map->mSubId == 3) ||
+                                     (map->mId == db::DUNGEON_TRIALS && map->mSubId == 1) ||
+                                     (map->mId == db::DUNGEON_TRIALS && map->mSubId == 2) ||
+                                     (map->mId == db::DUNGEON_FORTRESS_ISLAND && map->mSubId == 1) ||
+                                     (map->mId == db::DUNGEON_FORTRESS_ISLAND && map->mSubId == 2) ||
+                                     (map->mId == db::DUNGEON_FORTRESS_ISLAND && map->mSubId == 3) ||
+                                     (map->mId == db::DUNGEON_FORTRESS_ISLAND && map->mSubId == 4) ||
+                                     (map->mId == db::DUNGEON_LIZARD_CAVE_4 && map->mSubId == 3))) {
                                     reset = false;
                                 }
                             }
@@ -2059,7 +2064,7 @@ void GameEventScript::StartSpherePages() {
                                 mLookedPageId = mLookPageId;
                             }
                             mLookFrames++;
-                            int waitType = GameTask::instance_->GetGlobalFlag(0x121);
+                            int waitType = GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_LOOK_WAIT_TYPE);
                             if (mLookFrames > sWaitTimes[waitType]) {
                                 mLookFrames = 0;
                                 start = true;
@@ -2112,7 +2117,8 @@ void GameEventScript::StartSpherePages() {
                         }
                         if (!isLockOn && distance < 1200.0f) {
                             if (IsSightClear(line.mStart, sphere.mCenter, sphere.mRadius) ||
-                                (GameTask::instance_ != 0 && GameTask::instance_->GetGlobalFlag(0xCE) != 0)) {
+                                (GameTask::instance_ != 0 &&
+                                 GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_SEEK_COLLISION_OFF) != 0)) {
                                 atn::Vector3 screen(center.x, center.y, screen0.z);
                                 GameUI::instance_->AddTargetLock(target.mCenter, screen, size, distance);
                             }
@@ -3045,8 +3051,8 @@ void GameEventScript::ExecComChangeChapter(ExecResult& result, const gs::Command
     const Com018* com = static_cast<const Com018*>(command);
     GameTask::instance_->SetSceneNo(com->mSceneNo);
     mFlagChanged = 1;
-    GameTask::instance_->SetGlobalFlag(99, 0, 0);
-    GameTask::instance_->SetGlobalFlag(285, 0, 0);
+    GameTask::instance_->SetGlobalFlag(GLOBAL_FLAG_MAP_LINK_STATE, 0, 0);
+    GameTask::instance_->SetGlobalFlag(GLOBAL_FLAG_STORY_LOG, 0, 0);
     result.mNext = GetNextCommand(com);
     result.mWait = 0;
 }
@@ -3171,7 +3177,7 @@ void GameEventScript::SetCharaInfo(CharaTask* chara, const gs::Command* command)
         }
         if (value > 99.0f && GameTask::instance_ != 0 && GameTask::instance_->GetCurrentMap() != 0 &&
             GameTask::instance_->GetCurrentMap()->mType == MapTask::MAP_TYPE_DUNGEON &&
-            GameTask::instance_->GetCurrentMap()->mId == 67 &&
+            GameTask::instance_->GetCurrentMap()->mId == db::DUNGEON_TRIALS_TASHA &&
             GameTask::instance_->GetCurrentMap()->mSubId == 1) {
             chara->mStatus.ResetHpMp();
         }
@@ -3371,8 +3377,8 @@ void GameEventScript::ExecComAimGimmick(ExecResult& result, const gs::Command* c
                     chara6 = player;
                     break;
                 case db::PLAYER_TYPE_KANAN:
-                case 9:
-                case 10:
+                case db::PLAYER_TYPE_AL:
+                case db::PLAYER_TYPE_KANAN_TORN_DRESS:
                     chara9 = player;
                     break;
                 default:
@@ -3582,13 +3588,13 @@ bool StartEventAtPoint(int id, int notifyFlag, int pointId, const db::Event::Tab
             ChaseManager::sInstance->Pause();
         }
         GameTask::Order()->StartEvent();
-        if (id == 3781) {
+        if (id == db::EVENT_JOIN_TALK) {
             atn::RenderConfig::instance_->mEnableCoverage = 0;
         }
-        if (id == 5406) {
+        if (id == db::EVENT_STAFF_ROLL) {
             atn::RenderManager::instance_->mLayers[4]->SetEnabled(0);
         }
-        if (id == 9201) {
+        if (id == db::EVENT_FIND_PICKPOCKET) {
             EnemyTask* enemy = EnemyManager::instance_->FindByScriptId(400004);
             if (enemy != 0) {
                 PlayerTask* player = PlayerManager::instance_->GetCharaTop();
@@ -3630,7 +3636,7 @@ bool StartEventAtPoint(int id, int notifyFlag, int pointId, const db::Event::Tab
     }
     if (GameTask::Order()->mFadeState == GameTask::FADE_COLOR) {
         float depth = -9.0f;
-        GameTask::Order()->StartFadeIn(20, id == 507 ? 15 : 3, depth);
+        GameTask::Order()->StartFadeIn(20, id == db::EVENT_MOVIE_6 ? 15 : 3, depth);
     }
     return started;
 }
@@ -3654,13 +3660,13 @@ bool StopEventById(int id, int unlockPlayer, int skip) {
                 GameVoice::instance_->mVoiceNum = 1;
             }
         }
-        if (id == 3781) {
+        if (id == db::EVENT_JOIN_TALK) {
             atn::RenderConfig::instance_->mEnableCoverage = 1;
         }
-        if (id == 5406) {
+        if (id == db::EVENT_STAFF_ROLL) {
             atn::RenderManager::instance_->mLayers[4]->SetEnabled(1);
         }
-        if (id == 1316) {
+        if (id == db::EVENT_MEET_TASHA) {
             for (PlayerTask* task = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetCharaTop() : 0;
                  task != 0; task = task->GetNext()) {
                 task->ClearAttackers();
@@ -3763,7 +3769,8 @@ void GameEventScript::WaitComStartStopEvent(ExecResult& result, const gs::Comman
     if (info != 0 && mWaitFrames > 15 && info->mStartType != 3) {
         bool ready = Event::Manager::s_Instance->mFadeCaptureState == Event::Manager::FADE_CAPTURE_NONE;
         if (Event::Manager::s_Instance->mFadeCaptureState == Event::Manager::FADE_CAPTURE_READY &&
-            (com->mEventId == 9007 || com->mEventId == 4803 || com->mEventId == 1508)) {
+            (com->mEventId == db::EVENT_DAY_TOWN_NARRATION || com->mEventId == db::EVENT_SONG ||
+             com->mEventId == db::EVENT_LIFE_ON_THE_BLADE)) {
             ready = true;
         }
         if (ready) {
@@ -3806,7 +3813,7 @@ void GameEventScript::WaitComStartStopEvent(ExecResult& result, const gs::Comman
     } else if (Event::Manager::s_Instance->mSequence != 0) {
         if (Event::Manager::s_Instance->mSequence->mState != Event::Sequence::STATE_PLAYING) {
             GameTask::instance_->DelayFade();
-        } else if (com->mEventId == 804 || com->mEventId == 1248) {
+        } else if (com->mEventId == db::EVENT_MERCENARY_TRADE || com->mEventId == db::EVENT_WAR_LION_END) {
             for (PlayerTask* task = PlayerManager::instance_->GetCharaTop(); task != 0; task = task->GetNext()) {
                 if (task->IsMainChara() &&
                     (task->mStatus.mCondition & CharaStatus::COND_DEAD) == CharaStatus::COND_DEAD) {
@@ -3879,7 +3886,8 @@ void GameEventScript::ExecComGameClear(ExecResult& result, const gs::Command* co
     result.mWait = 0;
     if (GameTask::instance_->GetCurrentMap() != 0 &&
         GameTask::instance_->GetCurrentMap()->mType == MapTask::MAP_TYPE_DUNGEON &&
-        GameTask::instance_->GetCurrentMap()->mId == 54 && GameTask::instance_->GetCurrentMap()->mSubId == 1) {
+        GameTask::instance_->GetCurrentMap()->mId == db::DUNGEON_STAR_TOWER_3 &&
+        GameTask::instance_->GetCurrentMap()->mSubId == 1) {
         Sequence::instance_->SetNextSequence("Title");
         GameTask::instance_->DeleteTask();
     }
@@ -3921,7 +3929,8 @@ void GameEventScript::ExecComControlChara(ExecResult& result, const gs::Command*
         int noWait = com->mFlags & 1;
         int warp = (com->mFlags >> 1) & 1;
         int push = (com->mFlags >> 2) & 1;
-        if (warp && chara->GetCharaId() == 600802 && chara->GetCtrlMode() == CharaTask::CONTROL_MODE_PROGRAM) {
+        if (warp && chara->GetCharaId() == db::CHARA_ID_TIMID_MAN &&
+            chara->GetCtrlMode() == CharaTask::CONTROL_MODE_PROGRAM) {
             chara->ResetControl(0, 0, 0);
         }
         switch (com->mType) {
@@ -5930,8 +5939,8 @@ void GameEventScript::WaitComPrepareMapChange(ExecResult& result, const gs::Comm
             GameTask::instance_->StartFadeColor(0xFF000000, mUnkC0 - 5, 5, -9.0f);
         }
         if ((com->mFlags & Com096::FLAG_SLOW_WALK) == Com096::FLAG_SLOW_WALK) {
-            mUnkC4 = GameTask::instance_->GetGlobalFlag(3);
-            GameTask::instance_->SetGlobalFlag(3, 1, 0);
+            mUnkC4 = GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_ELZA_WALK_SPEED);
+            GameTask::instance_->SetGlobalFlag(GLOBAL_FLAG_ELZA_WALK_SPEED, 1, 0);
         }
         if ((com->mFlags & Com096::FLAG_KEEP_CAMERA) != Com096::FLAG_KEEP_CAMERA && GameTask::instance_ != 0) {
             GameTask::instance_->mUpdateCamera = 0;
@@ -5979,7 +5988,7 @@ void GameEventScript::WaitComPrepareMapChange(ExecResult& result, const gs::Comm
         // fall through
     case 2:
         if ((com->mFlags & Com096::FLAG_SLOW_WALK) == Com096::FLAG_SLOW_WALK && GameTask::instance_ != 0) {
-            GameTask::instance_->SetGlobalFlag(3, mUnkC4, 0);
+            GameTask::instance_->SetGlobalFlag(GLOBAL_FLAG_ELZA_WALK_SPEED, mUnkC4, 0);
         }
         if ((com->mFlags & Com096::FLAG_KEEP_CAMERA) != Com096::FLAG_KEEP_CAMERA && GameTask::instance_ != 0) {
             GameTask::instance_->mUpdateCamera = 1;
@@ -6348,7 +6357,7 @@ void GameEventScript::WaitComSelectChara(ExecResult& result, const gs::Command* 
 // 0x803AB1F4: command 109, セーブ画面開く
 void GameEventScript::ExecComOpenSave(ExecResult& result, const gs::Command* command) {
     const Com109* com = static_cast<const Com109*>(command);
-    GameTask::instance_->SetGlobalFlag(0x391, com->mUnk14, 0);
+    GameTask::instance_->SetGlobalFlag(GLOBAL_FLAG_SAVE_TYPE, com->mUnk14, 0);
     GameTask::instance_->OpenSaveLoadMenu(1);
     result.mWait = 1;
     result.mNext = GetNextCommand(com);
@@ -6364,7 +6373,7 @@ void GameEventScript::WaitComOpenSave(ExecResult& result, const gs::Command* com
         } else {
             ChangeFlag(com->mFlagType, com->mFlagIndex, OPERATOR_SET, VALUE_NUMBER, 0);
         }
-        GameTask::instance_->SetGlobalFlag(0x391, 0, 0);
+        GameTask::instance_->SetGlobalFlag(GLOBAL_FLAG_SAVE_TYPE, 0, 0);
         wait = 0;
     }
     result.mNext = GetNextCommand(com);
@@ -6760,7 +6769,8 @@ int GameEventScript::CountPlaces(const atn::SimpleArray<T>& places, atn::SimpleA
                     if (atn::ColliList::GetInstance()->FindSegmentHitPosition(
                             0, position + direction * offset, place.mPosition - direction * place.mRadius * 1.2f,
                             atn::ColliAttribute::FLAG_PASS_SIGHT | atn::ColliList::QUERY_NO_CHARA, 0, 0) == 0 ||
-                        (GameTask::instance_ != 0 && GameTask::instance_->GetGlobalFlag(0xCE) != 0)) {
+                        (GameTask::instance_ != 0 &&
+                         GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_SEEK_COLLISION_OFF) != 0)) {
                         count++;
                     }
                 }
@@ -6788,7 +6798,8 @@ int GameEventScript::CountCharas(const atn::SimpleArray<T>& points, atn::SimpleA
                                                                                atn::ColliAttribute::FLAG_PASS_SIGHT |
                                                                                atn::ColliList::QUERY_NO_CHARA, 0,
                                                                                0) == 0 ||
-                         (GameTask::instance_ != 0 && GameTask::instance_->GetGlobalFlag(0xCE) != 0))) {
+                         (GameTask::instance_ != 0 &&
+                          GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_SEEK_COLLISION_OFF) != 0))) {
                         count++;
                     }
                 }
@@ -7016,7 +7027,7 @@ void GameEventScript::StartPages(Manager* manager, const atn::SimpleArray<gs::Np
                             }
                             mLookPageId = page->mId;
                             mLookFrames++;
-                            int waitType = GameTask::instance_->GetGlobalFlag(0x121);
+                            int waitType = GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_LOOK_WAIT_TYPE);
                             if (mLookFrames > sWaitTimes[waitType]) {
                                 mLookFrames = 0;
                                 start = true;
@@ -7053,7 +7064,8 @@ void GameEventScript::StartPages(Manager* manager, const atn::SimpleArray<gs::Np
                             }
                             if (!isLockOn && distance < 1200.0f) {
                                 if (IsSightClear(line.mStart, shape.mEnd, shape.mRadius) ||
-                                    (GameTask::instance_ != 0 && GameTask::instance_->GetGlobalFlag(0xCE) != 0)) {
+                                    (GameTask::instance_ != 0 &&
+                                     GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_SEEK_COLLISION_OFF) != 0)) {
                                     atn::Vector3 screen(center.x, center.y, screen0.z);
                                     GameUI::instance_->AddTargetLock((shape.mStart + shape.mEnd) * 0.5f, screen, size,
                                                 distance);

@@ -149,7 +149,8 @@ int ControlOverdrive::Execute() {
             AIManager::Instance()->RemoveTarget(mOwner, skill);
         }
         if (Config::instance_->mPlayer.mOverdriveExplosion != 0) {
-            BattleTask::Order()->Explode(mOwner, db::GetSkill(0x1F6), BattleTask::Order()->GetHitId(),
+            BattleTask::Order()->Explode(mOwner, db::GetSkill(db::SKILL_ID_OVERDRIVE_EXPLOSION),
+                                         BattleTask::Order()->GetHitId(),
                                                mOwner->mPosition, mOwner->mRotation, 0.0f, 0, 30, -1, -1, 1.0f);
         }
     }

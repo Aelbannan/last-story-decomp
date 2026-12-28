@@ -500,7 +500,8 @@ void Em204MulueMp::UpdateSpin() {
         direction.y = 0.0f;
         mPosition += direction * 10.0f;
         atn::Vector3 position = mModel.GetNodeMatrix("hips")->GetTranslation();
-        BattleTask::Order()->Explode(this, db::GetSkill(1205), 1000, position, mRotation, 0.0f, 0, 30, -1, -1, 1.0f);
+        BattleTask::Order()->Explode(this, db::GetSkill(db::SKILL_ID_MURUU_MOVE), 1000, position, mRotation, 0.0f, 0,
+                                     30, -1, -1, 1.0f);
     }
     if (mActionTimer <= 35.0f) {
         ShootStings(mActionTimer % 10 == 0, 0);
@@ -736,7 +737,8 @@ void Em204MulueMp::UpdateIceSpin() {
         atn::Vector3 direction = difference.GetNormalize();
         mPosition += direction * 10.0f;
         atn::Vector3 position = mModel.GetNodeMatrix("hips")->GetTranslation();
-        BattleTask::Order()->Explode(this, db::GetSkill(1205), 1000, position, mRotation, 0.0f, 0, 30, -1, -1, 1.0f);
+        BattleTask::Order()->Explode(this, db::GetSkill(db::SKILL_ID_MURUU_MOVE), 1000, position, mRotation, 0.0f, 0,
+                                     30, -1, -1, 1.0f);
     }
 }
 

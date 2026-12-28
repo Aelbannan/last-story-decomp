@@ -184,7 +184,7 @@ void NewCampPartsTop::Draw() {
         mCampInfo3->GetVars().SetVariableFloat("enableCheckPoint", 1.0f);
     } else {
         mCampInfo3->GetVars().SetVariableString("select00_text", GetMenuText(0, 0x2764));
-        if (GameTask::instance_->GetGlobalFlag(0x394) != 0) {
+        if (GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_SHOP_OPEN) != 0) {
             mCampInfo3->GetVars().SetVariableFloat("enableLoad", 0.5f);
             mCampInfo3->GetVars().SetVariableFloat("enableCheckPoint", 0.5f);
         } else {
@@ -253,7 +253,7 @@ void NewCampPartsTop::ExecutePage() {
                     break;
                 case INFO_LEAVE_DUNGEON:
                     mCampTask->Close();
-                    GameTask::instance_->SetGlobalFlag(0x1B, 1, 0);
+                    GameTask::instance_->SetGlobalFlag(GLOBAL_FLAG_LEAVE_DUNGEON, 1, 0);
                     if (GameTask::instance_->mScene != 0) {
                         GameTask::instance_->mScene->SetEventWaitFrames(999999);
                     }
@@ -378,7 +378,7 @@ void NewCampPartsTop::ExecutePage() {
         if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
             switch (table[mInfoCursor]) {
                 case INFO_CONTINUE:
-                    if (GameTask::instance_->GetGlobalFlag(0x394) != 0) {
+                    if (GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_SHOP_OPEN) != 0) {
                         PlaySystemSe(11);
                         return;
                     }
@@ -391,7 +391,7 @@ void NewCampPartsTop::ExecutePage() {
                     }
                     break;
                 case INFO_LOAD:
-                    if (mEnableLoad == 0 || GameTask::instance_->GetGlobalFlag(0x394) != 0) {
+                    if (mEnableLoad == 0 || GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_SHOP_OPEN) != 0) {
                         PlaySystemSe(11);
                         return;
                     }

@@ -19,24 +19,24 @@ static const atn::Vector3 sForward(0.0f, 0.0f, 1.0f);  // 0x807C7CA0, name descr
 static const atn::Vector3 sMirrorPosition(0.0f, 0.0f, 26.81f);  // 0x807C7CAC, name descriptive
 
 static inline int ResolveCharaId(int charaId) {
-    if (charaId >= 201750 && charaId <= 201759) {
+    if (charaId >= db::CHARA_ID_FALSE_FRIEND_FIRST && charaId <= db::CHARA_ID_FALSE_FRIEND_LAST) {
         return db::GetCharaIdFromPlayerType(Inventory::instance_->GetPlayerOrder(charaId % 10));
     }
     switch (charaId) {
-    case 201708:
-        return 1;
-    case 201709:
-        return 100201;
-    case 201722:
-        return 100501;
-    case 201723:
-        return 100401;
-    case 203922:
-        return 100401;
-    case 203923:
-        return 100501;
-    case 203924:
-        return 100601;
+    case db::CHARA_ID_FALSE_ELZA:
+        return db::CHARA_ID_ELZA;
+    case db::CHARA_ID_FALSE_QUARK:
+        return db::CHARA_ID_QUARK;
+    case db::CHARA_ID_FALSE_MANAMIA:
+        return db::CHARA_ID_MANAMIA;
+    case db::CHARA_ID_FALSE_YURIS:
+        return db::CHARA_ID_YURIS;
+    case db::CHARA_ID_YURIS_2:
+        return db::CHARA_ID_YURIS;
+    case db::CHARA_ID_MANAMIA_2:
+        return db::CHARA_ID_MANAMIA;
+    case db::CHARA_ID_JACKAL_2:
+        return db::CHARA_ID_JACKAL;
     }
     return charaId;
 }

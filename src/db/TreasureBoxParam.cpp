@@ -138,8 +138,9 @@ int GetTreasureBoxItem(int* itemId, int* num, int id, unsigned int flags) {
 static bool IsMaterial(int id) {
     // Inferred: a list like the one in IsMoney. The object code has three ranges in this order; with ranges written
     // here the loops of CalcPatternIndex come out differently.
-    if (id == 10004 || id == 10005 || id == 10006 || id == 10008 || id == 10009 || id == 10010 || id == 10001 ||
-        id == 10002) {
+    if (id == ITEM_MONEY || id == ITEM_RANDOM_WEAPON_EXPENSIVE || id == ITEM_RANDOM_ARMOR_EXPENSIVE ||
+        id == ITEM_RANDOM_WEAPON_PLUS || id == ITEM_MONEY_2 || id == ITEM_RANDOM_WEAPON_RARE ||
+        id == ITEM_RANDOM_WEAPON || id == ITEM_RANDOM_ARMOR) {
         return false;
     }
     if (db::IsWeaponItemId(id) || db::IsArmorItemId(id)) {
@@ -190,7 +191,8 @@ static inline void GetRate(const db::TBItem& item, unsigned int flags, float& ra
         IsItemKind(item.mItemId, db::Item::CATEGORY_GROWTH)) {
         rate = 0.0f;
     }
-    if (gManager2 != 0 && gManager2->GetMode() == MP::GAME_MODE_RAID && item.mItemId >= 1101 && item.mItemId <= 1104) {
+    if (gManager2 != 0 && gManager2->GetMode() == MP::GAME_MODE_RAID && item.mItemId >= ITEM_POINT_1 &&
+        item.mItemId <= ITEM_POINT_10) {
         rate = 0.0f;
     }
 }

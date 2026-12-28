@@ -513,7 +513,7 @@ TutorialPopup::TutorialPopup(atn::Task* parent, int id, CharaTask* chara)
         sprintf(path, "database/tutorial/%s", mInfo->mFileName.c_str());
     }
     mFile.LoadRequest(path);
-    if (id != 0x8E) {
+    if (id != TUTORIAL_AUTO_SAVE) {
         mShadow = atn::D2A_Task::SetTask(this, "tips_shd.d2a", 0);
         mShadow->SetTaskPause(1);
     }
@@ -532,7 +532,7 @@ bool TutorialPopup::Query() {
         if (Config::instance_ != 0) {
             y = Config::instance_->mUI.mTipsYOffset;
         }
-        if (mId == 0xC6) {
+        if (mId == TUTORIAL_AUTO_EQUIP) {
             y = 0.0f;
         }
         for (unsigned int i = 0; i < mPages.size(); i++) {

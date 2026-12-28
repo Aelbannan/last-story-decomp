@@ -271,7 +271,7 @@ void Em401_01_WhiteLeoPard::UpdateAction() {
         UpdateMove();
         if (BattleTask::instance_ != 0 && IsHitFrame() && mRestHitNum != 0) {
             CalcBaseMatrix();
-            const db::Skill* skill = db::GetSkill(0x687);
+            const db::Skill* skill = db::GetSkill(db::SKILL_ID_WHITE_LEOPARD_CLAW_WEAK);
             if (GameTask::instance_->GetLocalFlag(61) == 0) {
                 int count = 3;
                 for (int i = 0; i < 3; i++) {
@@ -281,13 +281,13 @@ void Em401_01_WhiteLeoPard::UpdateAction() {
                 }
                 switch (count) {
                 case 3:
-                    skill = db::GetSkill(0x687);
+                    skill = db::GetSkill(db::SKILL_ID_WHITE_LEOPARD_CLAW_WEAK);
                     break;
                 case 2:
-                    skill = db::GetSkill(0x688);
+                    skill = db::GetSkill(db::SKILL_ID_WHITE_LEOPARD_CLAW_MIDDLE);
                     break;
                 default:
-                    skill = db::GetSkill(0x689);
+                    skill = db::GetSkill(db::SKILL_ID_WHITE_LEOPARD_CLAW_STRONG);
                     break;
                 }
             }
@@ -743,7 +743,7 @@ void Em401_01_WhiteLeoPard::UpdateDash() {
     mPosition -= mColliOffset;
     mPosition.y -= shape.mRadius;
     if (mDashSpeed >= 3.0f) {
-        BattleTask::instance_->Attack(0, 0, this, db::GetSkill(0x686), mHitId, 0.0f, 30, -1);
+        BattleTask::instance_->Attack(0, 0, this, db::GetSkill(db::SKILL_ID_WHITE_LEOPARD_RUSH), mHitId, 0.0f, 30, -1);
     }
 }
 

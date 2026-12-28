@@ -2206,7 +2206,7 @@ void Manager2::SendOwnEquip() {
     if (gManager2->mSaveLoad != 0) {
         GameSaveData* save = gManager2->mSaveLoad->mSaveData;
         if (save != 0) {
-            int chara = 700000 + player->mSetting.mChara;
+            int chara = db::CHARA_ID_MP_ELZA + player->mSetting.mChara;
             atn::net::Packet<EquipData> equip(MESSAGE_PLAYER_INFO_PROTECTOR);
             EquipData* equipData = equip.GetData();
             SendEquip(save, player->mEquip.mEquip0, chara, 0, equipData);
@@ -3579,19 +3579,19 @@ void Manager2::MakeResult() {
         if (mSaveLoad->mSaveData != 0 &&
             mSaveLoad->mSaveData->GetInventoryInfo()->GetItemNumAll(mResult.mItemId) >= 10) {
             switch (mResult.mItemId) {
-            case 0x1890D:
+            case 0x1890D:  // 100621, 「真のなまくら剣」
                 mResult.mItemId = 691;
                 break;
-            case 0x1890C:
+            case 0x1890C:  // 100620, 「ダイヤのなまくら剣」
                 mResult.mItemId = 650;
                 break;
-            case 0x1890B:
+            case 0x1890B:  // 100619, 「黄金のなまくら剣」
                 mResult.mItemId = 651;
                 break;
-            case 0x1890A:
+            case 0x1890A:  // 100618, 「銀のなまくら剣」
                 mResult.mItemId = 662;
                 break;
-            case 0x18909:
+            case 0x18909:  // 100617, 「銅のなまくら剣」
                 mResult.mItemId = 661;
                 break;
             default:
@@ -3825,11 +3825,12 @@ void Manager2::UpdateRespawns() {
                                                 CharaParamBase::FLAG_NO_MAGIC_DAMAGE;
                     CharaTask* chara = player->mChara;
                     if (chara != 0) {
-                        player->mChara->AddBufferedSkill(db::GetSkill(20417), 0, 9999, chara, 0);
+                        player->mChara->AddBufferedSkill(db::GetSkill(db::SKILL_ID_ONLINE_INVINCIBLE), 0, 9999, chara,
+                                                         0);
                     }
                 }
                 SendProtection(player, 1);
-                const db::Skill* skill = db::GetSkill(10001);
+                const db::Skill* skill = db::GetSkill(db::SKILL_ID_REVIVAL);
                 Battle::ApplyResult result;
                 Battle::ApplySkillChara(&result, skill, player->mChara, player->mChara, 0, Battle::gNullFactor, 0, 0);
                 player->mChara->StartRevival(10);
@@ -3839,7 +3840,7 @@ void Manager2::UpdateRespawns() {
                 packet.GetData()->mDead = 0;
                 ManagerMP::Instance()->GetPacketPack()->AddMessage(-1, MESSAGE_PLAYER_LIFE, packet.GetData(), 1);
             } else if (player->mChara->mType == CharaTask::TYPE_PLAYER) {
-                const db::Skill* skill = db::GetSkill(10001);
+                const db::Skill* skill = db::GetSkill(db::SKILL_ID_REVIVAL);
                 Battle::ApplyResult result;
                 EventHookList::GetInstance()->SetEnabled(0);
                 Battle::ApplySkillChara(&result, skill, player->mChara, player->mChara, 0, Battle::gNullFactor, 0, 0);
@@ -3850,12 +3851,12 @@ void Manager2::UpdateRespawns() {
                 player->mChara->mAIData.mBattleMode = 0;
                 player->mChara->SetUntargetable(1);
                 mGameTask->EndBirdView(1);
-                mGameTask->SetGlobalFlag(31, 1, 0);
-                mGameTask->SetGlobalFlag(37, 1, 0);
-                mGameTask->SetGlobalFlag(100, 7, 0);
+                mGameTask->SetGlobalFlag(GLOBAL_FLAG_WALL_CLING_AND_GIMMICKS_OFF, 1, 0);
+                mGameTask->SetGlobalFlag(GLOBAL_FLAG_CROSSBOW_ANYWHERE, 1, 0);
+                mGameTask->SetGlobalFlag(GLOBAL_FLAG_ARROW_SET, 7, 0);
                 player->mChara->SetTransparent(1);
-                Inventory::instance_->AddItem(114, 99, 0, 0, 0, 1, 1);
-                Inventory::instance_->AddItem(112, 99, 0, 0, 0, 1, 1);
+                Inventory::instance_->AddItem(ITEM_HEAL_ARROW, 99, 0, 0, 0, 1, 1);
+                Inventory::instance_->AddItem(ITEM_PRANK_BANANA, 99, 0, 0, 0, 1, 1);
                 if (MP::Manager2::Instance()->mPlayStep == 0) {
                     ShowHelp(447, 2);
                 }
@@ -3885,7 +3886,7 @@ void Manager2::UpdatePlay() {
                                                   CharaParamBase::FLAG_NO_MAGIC_DAMAGE);
                     CharaTask* chara = player->mChara;
                     if (chara != 0) {
-                        player->mChara->RemoveBufferedSkill(db::GetSkill(20417), chara);
+                        player->mChara->RemoveBufferedSkill(db::GetSkill(db::SKILL_ID_ONLINE_INVINCIBLE), chara);
                     }
                 }
                 if (player->mValid == 1) {
@@ -4612,7 +4613,7 @@ void Manager2::AssignEnemies() {
         }
         // The characters of the players.
         int charaId = enemy->GetCharaId();
-        if (700000 <= charaId && charaId < 700026) {
+        if (db::CHARA_ID_MP_ELZA <= charaId && charaId < db::CHARA_ID_MP_END) {
             continue;
         }
         int mine = num++ % consoles == own;
@@ -6317,7 +6318,7 @@ void OnHit(PlayerInfo* player, unsigned char type) {
                 target->StartSlip(1);
             }
             int damage = 1;
-            if (skill->mId != 327) {
+            if (skill->mId != db::SKILL_ID_PRANK_ARROW) {
                 if (attacker != 0) {
                     target->SetComboAttacker(attacker, data->mComboCount);
                 }
@@ -6325,11 +6326,13 @@ void OnHit(PlayerInfo* player, unsigned char type) {
                 Battle::ApplyFactor option;
                 option.mComboCount = target->mComboCount;
                 option.mAttackPowerRate = data->mAttackPowerRate;
-                if (target->mStatus.CheckCondition(CharaStatus::COND_DEAD) && skill->mId != 10001) {
+                if (target->mStatus.CheckCondition(CharaStatus::COND_DEAD) && skill->mId != db::SKILL_ID_REVIVAL) {
                     damage = 0;
                 }
                 if ((target->mStatus.mSkillFlags & db::Skill::FLAG_NO_DAMAGE) == db::Skill::FLAG_NO_DAMAGE &&
-                    !IsHealMagic(skill) && (skill->mId == 322 || skill->mId == 305)) {
+                    !IsHealMagic(skill) &&
+                    (skill->mId == db::SKILL_ID_STICKY_ARROW_ENEMY ||
+                     skill->mId == db::SKILL_ID_PARALYSIS_ARROW_ENEMY)) {
                     damage = 0;
                 }
                 if (damage) {
@@ -6389,7 +6392,8 @@ void OnHit(PlayerInfo* player, unsigned char type) {
                 if (battle != 0 &&
                     (skill->mFlags & db::Skill::FLAG_NO_DAMAGE_POPUP) != db::Skill::FLAG_NO_DAMAGE_POPUP &&
                     skill->mType != db::Skill::TYPE_SUPPORT_CIRCLE && skill->mType != db::Skill::TYPE_RECOVER_CIRCLE &&
-                    skill->mType != db::Skill::TYPE_SUPPORT && skill->mId != 6004 && skill->mId != 20428) {
+                    skill->mType != db::Skill::TYPE_SUPPORT && skill->mId != db::SKILL_ID_ACCELERATE &&
+                    skill->mId != db::SKILL_ID_ONLINE_ANCIENT_BARRIER) {
                     battle->PopupDamage(result, target->GetPopupDefaultPos(), attacker, 0, flags, 0);
                 }
             }
@@ -6464,7 +6468,7 @@ void OnTimeLimit() {
         }
         if (GameTask::instance_ != 0) {
             SetConfig::instance_->mEventUI.mShowTutorial = 1;
-            GameTask::instance_->SetGlobalFlagOnce(432);
+            GameTask::instance_->SetGlobalFlagOnce(TUTORIAL_ONLINE_RAID_RULE);
             SetConfig::instance_->mEventUI.mShowTutorial = 0;
         }
     }
@@ -6968,7 +6972,7 @@ void OnProtection() {
             player->mProtectionFlags |= CharaParamBase::FLAG_NO_PHYSICAL_DAMAGE | CharaParamBase::FLAG_NO_MAGIC_DAMAGE;
             CharaTask* chara = player->mChara;
             if (chara != 0) {
-                const db::Skill* skill = db::GetSkill(20417);
+                const db::Skill* skill = db::GetSkill(db::SKILL_ID_ONLINE_INVINCIBLE);
                 player->mChara->AddBufferedSkill(skill, 0, 9999, chara, 0);
             }
         } else {
@@ -6976,7 +6980,7 @@ void OnProtection() {
                                           CharaParamBase::FLAG_NO_MAGIC_DAMAGE);
             CharaTask* chara = player->mChara;
             if (chara != 0) {
-                const db::Skill* skill = db::GetSkill(20417);
+                const db::Skill* skill = db::GetSkill(db::SKILL_ID_ONLINE_INVINCIBLE);
                 player->mChara->RemoveBufferedSkill(skill, chara);
             }
         }
@@ -8145,7 +8149,7 @@ bool Manager2::IsCheating(PlayerTask* player) const {
     const CharaStatus& status = player->mStatus;
     bool cheat = false;
     if (mGameMode == GAME_MODE_RAID) {
-        if (mGameTask->GetGlobalFlag(37) == 1) {
+        if (mGameTask->GetGlobalFlag(GLOBAL_FLAG_CROSSBOW_ANYWHERE) == 1) {
             return false;
         }
         cheat = cheat || status.mNakedParam.mMaxHP > 10000;

@@ -33,11 +33,7 @@
 #include "db/SpText.h"
 
 enum {
-    FLAG_SHOP_B = 215,        // the second shop is open
-    FLAG_DISCOUNT = 219,      // percent
-    FLAG_EXTRA_UPGRADE = 283,  // items can be upgraded beyond their last record
-    FLAG_TUTORIAL = 284,
-    MATERIAL_EXTRA = 323,     // item that such an upgrade costs
+    // In the second playthrough items can be upgraded beyond their last record; that costs ITEM_OUTSIDER_PARTICLE.
     EXTRA_ITEM_ID = 1000000
 };
 
@@ -110,7 +106,7 @@ ShopUpGrade* ShopUpGrade::CreateInstance(atn::Task* parent, int shopNo, int town
 ShopUpGrade::ShopUpGrade(atn::Task* parent, int shopNo, int town, int kind)
     : ShopBase(parent, 2, shopNo, town), mKind(kind), mIsLoaded(0), mMenuCursor(0), mMenuLine(0), mUnk2607C(0),
       mUpgradeEffectIndex(-1), mSortType(0), mTab(0), mNewItemId(-1), mNewPlayerType(-1), mOldItemId(-1) {
-    if (mKind == 1 && !GameTask::instance_->GetGlobalFlag(FLAG_SHOP_B)) {
+    if (mKind == 1 && !GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_SHOP_B)) {
         mKind = 0;
     }
     memset(mListCursors, 0, sizeof(mListCursors));
@@ -481,8 +477,8 @@ void ShopUpGrade::AcceptQuestion(int state) {
             mNewItemId = newId;
             mNewPlayerType = entry->mPlayerType;
         }
-        if (GameTask::instance_->GetGlobalFlag(FLAG_TUTORIAL)) {
-            GameTask::instance_->SetGlobalFlag(FLAG_TUTORIAL, 0, 0);
+        if (GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_UPGRADE_TUTORIAL)) {
+            GameTask::instance_->SetGlobalFlag(GLOBAL_FLAG_UPGRADE_TUTORIAL, 0, 0);
         }
         mUpgradeEffectIndex = -1;
         if (state == STATE_CLOSE) {
@@ -498,8 +494,8 @@ void ShopUpGrade::AcceptQuestion(int state) {
         }
         ChangeState(STATE_LOADING);
     } else if (state == STATE_MESSAGE) {
-        if (GameTask::instance_->GetGlobalFlag(FLAG_TUTORIAL)) {
-            GameTask::instance_->SetGlobalFlag(FLAG_TUTORIAL, 0, 0);
+        if (GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_UPGRADE_TUTORIAL)) {
+            GameTask::instance_->SetGlobalFlag(GLOBAL_FLAG_UPGRADE_TUTORIAL, 0, 0);
         }
         PlaySystemSe(1);
         ChangeState(STATE_CLOSE);
@@ -551,7 +547,7 @@ void ShopUpGrade::UpdateTopMenu() {
             ChangeState(STATE_SELL_LIST);
             break;
         case 4:
-            if (GameTask::instance_->GetGlobalFlag(FLAG_TUTORIAL)) {
+            if (GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_UPGRADE_TUTORIAL)) {
                 PlaySystemSe(2);
                 ShowQuestion(1, 2, 0);
                 ChangeState(STATE_QUESTION);
@@ -562,7 +558,7 @@ void ShopUpGrade::UpdateTopMenu() {
             break;
         }
     } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_5)) {
-        if (GameTask::instance_->GetGlobalFlag(FLAG_TUTORIAL)) {
+        if (GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_UPGRADE_TUTORIAL)) {
             PlaySystemSe(2);
             ShowQuestion(1, 2, 1);
             ChangeState(STATE_QUESTION);
@@ -786,8 +782,9 @@ int ShopUpGrade::CheckUpGrade(Entry* entry) {
     if (entry->mPrice > Inventory::instance_->mMoney) {
         return 1;
     }
-    if (next == 0 && GameTask::instance_ != 0 && GameTask::instance_->GetGlobalFlag(FLAG_EXTRA_UPGRADE) > 0) {
-        if (Inventory::instance_->GetItemNum(MATERIAL_EXTRA) < 1) {
+    if (next == 0 && GameTask::instance_ != 0 &&
+        GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_SECOND_PLAYTHROUGH) > 0) {
+        if (Inventory::instance_->GetItemNum(ITEM_OUTSIDER_PARTICLE) < 1) {
             return 14;
         }
         if (!CanMakeUpgradeItem(item, 1)) {
@@ -828,7 +825,7 @@ int ShopUpGrade::UpGradeItem(Entry* entry, int addItem) {
         newId = item->mUpgradeId;
         const db::Item* next = db::GetItem(newId);
         if (next == 0) {
-            Inventory::instance_->SubItem(MATERIAL_EXTRA, 1);
+            Inventory::instance_->SubItem(ITEM_OUTSIDER_PARTICLE, 1);
             Inventory::instance_->SubMoney(entry->mPrice);
             if (addItem != 0) {
                 AddExtraItem(item, newId);
@@ -1119,7 +1116,7 @@ void ShopUpGrade::AddEntry(int id, int playerType, int slot, int isKnown) {
     }
     if (db::GetItem(item->mUpgradeId) == 0) {
         hasExtra = 0;
-        if (GameTask::instance_ != 0 && GameTask::instance_->GetGlobalFlag(FLAG_EXTRA_UPGRADE) > 0) {
+        if (GameTask::instance_ != 0 && GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_SECOND_PLAYTHROUGH) > 0) {
             hasExtra = 1;
         }
         if (db::IsWeaponItemId(item->mId) && db::GetWeaponByItemId(item->mId) != 0 &&
@@ -1141,22 +1138,22 @@ void ShopUpGrade::AddEntry(int id, int playerType, int slot, int isKnown) {
         entry.mCanUpgrade = 0;
     } else {
         hasExtra = 0;
-        if (GameTask::instance_ != 0 && GameTask::instance_->GetGlobalFlag(FLAG_EXTRA_UPGRADE) > 0) {
+        if (GameTask::instance_ != 0 && GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_SECOND_PLAYTHROUGH) > 0) {
             hasExtra = 1;
         }
-        if (hasExtra == 0 && item->mMaterialIds[0] == MATERIAL_EXTRA) {
+        if (hasExtra == 0 && item->mMaterialIds[0] == ITEM_OUTSIDER_PARTICLE) {
             entry.mPrice = 0;
             entry.mCanUpgrade = 0;
         } else {
             entry.mPrice = item->mUpgradePrice;
             if (GameTask::instance_ != 0) {
-                int discount = GameTask::instance_->GetGlobalFlag(FLAG_DISCOUNT);
+                int discount = GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_UPGRADE_DISCOUNT);
                 entry.mPrice = entry.mPrice * (100 - discount) / 100;
             }
             entry.mCanUpgrade = 1;
         }
     }
-    if (GameTask::instance_->GetGlobalFlag(FLAG_TUTORIAL)) {
+    if (GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_UPGRADE_TUTORIAL)) {
         entry.mPrice = 0;
     }
     entry.mItemId = id;
@@ -1307,7 +1304,7 @@ void ShopUpGrade::DrawDetails(Entry* entry) {
             }
         }
     } else if (entry->mCanUpgrade != 0 && GameTask::instance_ != 0 &&
-               GameTask::instance_->GetGlobalFlag(FLAG_EXTRA_UPGRADE) > 0) {
+               GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_SECOND_PLAYTHROUGH) > 0) {
         mNewItem = *item;
         next = &mNewItem;
         if (db::IsArmorItemId(next->mId)) {
@@ -1337,7 +1334,7 @@ void ShopUpGrade::DrawDetails(Entry* entry) {
         SetItemTexts(mUpgradedItem, next, -1, num, -1, 1);
         mUpgradedItem->SetVariableColor("itemCol", 255.0f, 255.0f, 255.0f);
         if (isExtra != 0) {
-            const db::Item* material = db::GetItem(MATERIAL_EXTRA);
+            const db::Item* material = db::GetItem(ITEM_OUTSIDER_PARTICLE);
             if (material != 0) {
                 int num = inventory->GetItemNum(material->mId);
                 SetItemTexts(mMaterials[0], material, -1, 1, num, 1);

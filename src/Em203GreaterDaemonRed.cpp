@@ -361,8 +361,8 @@ void Em203GreaterDaemonRed::Execute() {
                 player = PlayerManager::instance_->GetCharaTop();
             }
             BattleTask* battle = BattleTask::instance_;
-            battle->Explode(player, db::GetSkill(0x6C2), battle->GetHitId(), mPosition, mRotation, 0.0f, 0, 30, -1, -1,
-                            1.0f);
+            battle->Explode(player, db::GetSkill(db::SKILL_ID_ANCIENT_SUMMON), battle->GetHitId(), mPosition, mRotation,
+                            0.0f, 0, 30, -1, -1, 1.0f);
         }
     }
     mAirActionWait--;
@@ -1288,7 +1288,7 @@ void Em203GreaterDaemonRed::UpdateSpecialAttacked() {
         }
     }
     atn::RenderConfig::instance_->mFrameSpeed = step;
-    GameTask::instance_->SetGlobalFlag(909, 0, 0);
+    GameTask::instance_->SetGlobalFlag(GLOBAL_FLAG_KANAN_SUMMON, 0, 0);
 }
 
 int Em203GreaterDaemonRed::GetAttackedSpecialType(CharaTask* attacker) {
@@ -1304,7 +1304,7 @@ void Em203GreaterDaemonRed::StartAttackedSpecialType(int type, CharaTask* attack
         mActionMode = ACTION_MODE_SPECIAL_ATTACKED;
         ResetAction();
         SetControlMode(CONTROL_MODE_ACTION);
-        GameTask::instance_->SetGlobalFlag(909, 0, 0);
+        GameTask::instance_->SetGlobalFlag(GLOBAL_FLAG_KANAN_SUMMON, 0, 0);
     }
 }
 

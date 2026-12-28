@@ -26,10 +26,12 @@ static const int sLevelRates[6][2] = {{30, 0}, {50, 1}, {70, 2}, {80, 3}, {90, 4
 // Level that a character is shown with, by the progress of the story. The names are descriptive.
 struct LevelEntry {
     int mCharaId;  // +0x00
-    int mLevel0;   // +0x04, until the global flag 283 is set
+    int mLevel0;   // +0x04, until GLOBAL_FLAG_SECOND_PLAYTHROUGH is set
     int mLevel1;   // +0x08, after that
 };
 
+// The nine ids below 700000 are cave cougars, the others bosses of the multiplayer mode: Kraken, the last cocoon,
+// Nebirous, Muruu, Atar and Mitra (chara_id_table_xx.u16).
 static const LevelEntry sLevels[15] = {
     {201845, 30, 70}, {201842, 35, 75}, {201846, 40, 80}, {202207, 30, 70}, {202208, 35, 75},
     {202209, 40, 80}, {202306, 40, 80}, {207101, 40, 80}, {207102, 35, 75}, {700104, 20, 20},
@@ -155,7 +157,7 @@ void CharaStatus::CalcBaseParam() {
     if (mOwner->mType == CharaTask::TYPE_ENEMY && (Config::instance_->mGameOver.mEasyModeType == 2 ||
                                db::GetGrowthCurve(mOwner->GetParam()->mGrowthCurveId) == 0) &&
         GameTask::Order() != 0) {
-        int num = GameTask::instance_->GetGlobalFlag(282);
+        int num = GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_RETRY_NUM);
         if (num > 0) {
             float rate = MAX(0.1f, 1.0f - 0.2f * num);
             mBaseParam.mMaxHP *= rate;
@@ -239,7 +241,7 @@ void CharaStatus::CalcLevelParam(CharaParamBase* param, int level, int levelOffs
         curveLevel = MIN(99, MAX(1, level + levelOffset));
     }
     if (gManager2 == 0 && mOwner != 0 && mOwner->mType == CharaTask::TYPE_ENEMY) {
-        if (GameTask::Order() != 0 && GameTask::Order()->GetGlobalFlag(283) == 0) {
+        if (GameTask::Order() != 0 && GameTask::Order()->GetGlobalFlag(GLOBAL_FLAG_SECOND_PLAYTHROUGH) == 0) {
             param->mLv = MIN(69, MAX(1, level));
             curveLevel = MIN(69, MAX(1, level + levelOffset));
         } else {
@@ -256,7 +258,7 @@ void CharaStatus::CalcLevelParam(CharaParamBase* param, int level, int levelOffs
         if (mOwner != 0 && mOwner->mType == CharaTask::TYPE_ENEMY) {
             limit = 120;
         }
-        if (GameTask::Order() != 0 && GameTask::Order()->GetGlobalFlag(283) > 0) {
+        if (GameTask::Order() != 0 && GameTask::Order()->GetGlobalFlag(GLOBAL_FLAG_SECOND_PLAYTHROUGH) > 0) {
             limit = 120;
         }
         int over = MAX(0, curveLevel - limit);
@@ -291,42 +293,44 @@ void CharaStatus::UpdateLevelSkills(int playerType) {
                 case 10:
                 case 13:
                     if (playerType == db::PLAYER_TYPE_QUARK) {
-                        if (GameTask::Order()->GetGlobalFlag(283) == 0) {
+                        if (GameTask::Order()->GetGlobalFlag(GLOBAL_FLAG_SECOND_PLAYTHROUGH) == 0) {
                             enable = false;
                         }
-                    } else if (GameTask::Order()->GetGlobalFlag(5) > 0) {
+                    } else if (GameTask::Order()->GetGlobalFlag(GLOBAL_FLAG_GATHERING_OFF) > 0) {
                         enable = false;
                     }
                     break;
                 case 9:
-                    if (GameTask::Order()->GetGlobalFlag(136) > 0) {
+                    if (GameTask::Order()->GetGlobalFlag(GLOBAL_FLAG_COMMAND_MODE_OFF) > 0) {
                         enable = false;
                     }
                     break;
                 case 61:
                     if (playerType == db::PLAYER_TYPE_QUARK) {
-                        if (GameTask::Order()->GetGlobalFlag(283) == 0) {
+                        if (GameTask::Order()->GetGlobalFlag(GLOBAL_FLAG_SECOND_PLAYTHROUGH) == 0) {
                             enable = false;
                         }
-                    } else if (GameTask::Order()->GetGlobalFlag(286) > 0) {
+                    } else if (GameTask::Order()->GetGlobalFlag(GLOBAL_FLAG_GATHERING_BURST_OFF) > 0) {
                         enable = false;
                     }
                     break;
                 case 62:
                 case 63:
-                    if (playerType == db::PLAYER_TYPE_QUARK && GameTask::Order()->GetGlobalFlag(283) == 0) {
+                    if (playerType == db::PLAYER_TYPE_QUARK &&
+                        GameTask::Order()->GetGlobalFlag(GLOBAL_FLAG_SECOND_PLAYTHROUGH) == 0) {
                         enable = false;
                     }
                     break;
                 case 2:
-                    if (GameTask::Order()->GetGlobalFlag(287) > 0) {
+                    if (GameTask::Order()->GetGlobalFlag(GLOBAL_FLAG_GUARD_COUNTER_OFF) > 0) {
                         enable = false;
                     }
                     break;
                 case 14:
                 case 16:
                     if ((playerType == db::PLAYER_TYPE_QUARK || playerType == db::PLAYER_TYPE_SEIREN) &&
-                        GameTask::Order()->GetGlobalFlag(283) == 0 && Config::instance_->mIsDemo == 0) {
+                        GameTask::Order()->GetGlobalFlag(GLOBAL_FLAG_SECOND_PLAYTHROUGH) == 0 &&
+                        Config::instance_->mIsDemo == 0) {
                         enable = false;
                     }
                     break;
@@ -382,8 +386,8 @@ void CharaStatus::SetPlayerSkills() {
             } else {
                 SetSkillPack(0, SkillPack(ids[PlayerSkillParam::SKILL_AI_RECOVER]));
             }
-            if (GameTask::Order() != 0 && GameTask::Order()->GetGlobalFlag(909) == 1) {
-                SetSkillPack(3, SkillPack(1730));
+            if (GameTask::Order() != 0 && GameTask::Order()->GetGlobalFlag(GLOBAL_FLAG_KANAN_SUMMON) == 1) {
+                SetSkillPack(3, SkillPack(db::SKILL_ID_ANCIENT_SUMMON));
             } else {
                 SetSkillPack(3, SkillPack(ids[PlayerSkillParam::SKILL_TENSION_MAX]));
             }
@@ -401,8 +405,8 @@ void CharaStatus::SetPlayerSkills() {
             } else {
                 SetSkillPack(0, SkillPack(ids[PlayerSkillParam::SKILL_AI_BUFFER]));
             }
-            if (GameTask::Order() != 0 && GameTask::Order()->GetGlobalFlag(908) == 1) {
-                SetSkillPack(3, SkillPack(6042));
+            if (GameTask::Order() != 0 && GameTask::Order()->GetGlobalFlag(GLOBAL_FLAG_YURIS_BIG_BANG) == 1) {
+                SetSkillPack(3, SkillPack(db::SKILL_ID_BIG_BANG));
             } else {
                 SetSkillPack(3, SkillPack(ids[PlayerSkillParam::SKILL_TENSION_MAX]));
             }
@@ -810,7 +814,7 @@ void CharaStatus::AddTension(float rate) {
     float before = mTension;
     rate *= mTensionRate;
     rate *= 1.0f + CalcBuffSPTotal(db::wp::SP_TYPE_TENSIONUP, -1) / 100.0f;
-    if (mOwner != 0 && mOwner->mCharaId == 1) {
+    if (mOwner != 0 && mOwner->mCharaId == db::CHARA_ID_ELZA) {
         rate *= sRates[MIN(4, mGrowth.mEffectValues[0])];
     }
     mTension += rate;
@@ -827,13 +831,13 @@ void CharaStatus::AddExplosion(float rate) {
     if (mOwner == 0 || !mOwner->mAttractHate) {
         return;
     }
-    if (!IsLearnedSkill(61, 0)) {
+    if (!IsLearnedSkill(db::SKILL_GROWTH_GATHERING_BURST_1, 0)) {
         return;
     }
     float max = 10.0f;
-    if (!IsLearnedSkill(63, 0)) {
+    if (!IsLearnedSkill(db::SKILL_GROWTH_GATHERING_BURST_3, 0)) {
         max = 5.0f;
-        if (!IsLearnedSkill(62, 0)) {
+        if (!IsLearnedSkill(db::SKILL_GROWTH_GATHERING_BURST_2, 0)) {
             max = 3.0f;
         }
     }
@@ -1368,7 +1372,7 @@ int CharaStatus::CalcLevel(int useTableInMp) const {
     if (gManager2 == 0 || useTableInMp != 0) {
         const LevelEntry* entry = FindLevelEntry(mOwner->mCharaId);
         if (entry != 0) {
-            if (GameTask::Order() != 0 && GameTask::Order()->GetGlobalFlag(283) == 0) {
+            if (GameTask::Order() != 0 && GameTask::Order()->GetGlobalFlag(GLOBAL_FLAG_SECOND_PLAYTHROUGH) == 0) {
                 level = entry->mLevel0;
             } else {
                 level = entry->mLevel1;
@@ -1376,7 +1380,7 @@ int CharaStatus::CalcLevel(int useTableInMp) const {
         }
     }
     if (gManager2 == 0 && mOwner != 0 && mOwner->mType == CharaTask::TYPE_ENEMY) {
-        if (GameTask::Order() != 0 && GameTask::Order()->GetGlobalFlag(283) == 0) {
+        if (GameTask::Order() != 0 && GameTask::Order()->GetGlobalFlag(GLOBAL_FLAG_SECOND_PLAYTHROUGH) == 0) {
             level = MIN(69, MAX(1, level));
         } else {
             level = MIN(999, MAX(1, level));
@@ -1601,8 +1605,8 @@ void CharaStatus::ApplyDoping(const db::Item* item, int growthKind) {
         case db::SkillBase::Doping::KIND_ARROW_DAMAGE:
             if (GameTask::Order() != 0) {
                 int num = (int)value;
-                num += GameTask::instance_->GetGlobalFlag(218);
-                GameTask::instance_->SetGlobalFlag(218, MIN(num, 990), 0);
+                num += GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_ARROW_DAMAGE);
+                GameTask::instance_->SetGlobalFlag(GLOBAL_FLAG_ARROW_DAMAGE, MIN(num, 990), 0);
                 message = BattleTask::LOG_EVENT_DOPING_ARROW_DAMAGE;
             }
             break;

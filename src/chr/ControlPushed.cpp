@@ -32,7 +32,8 @@ int CanGetAngry(const CharaTask* chara) {
     if (db::GetPlayerTypeFromCharaId(chara->mCharaId) >= 0) {
         return 0;
     }
-    if (chara->mCharaId >= 100107 && chara->mCharaId <= 100108) {
+    if (chara->mCharaId >= db::CHARA_ID_KANAN_WEDDING_DRESS &&
+        chara->mCharaId <= db::CHARA_ID_KANAN_WEDDING_DRESS_MINI) {
         return 0;
     }
     if (strstr(chara->mModel.GetName(), "np201") != 0) {
@@ -125,8 +126,8 @@ ControlPushedDown::ControlPushedDown(CharaTask* owner, const atn::Vector3& direc
         }
     }
     if (mOwner->IsNpc() && GameTask::instance_ != 0) {
-        int count = GameTask::instance_->GetGlobalFlag(0xAB);
-        GameTask::instance_->SetGlobalFlag(0xAB, MIN(count + 1, 999), 0);
+        int count = GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_PUSHED_NUM);
+        GameTask::instance_->SetGlobalFlag(GLOBAL_FLAG_PUSHED_NUM, MIN(count + 1, 999), 0);
     }
 }
 

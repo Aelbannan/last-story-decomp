@@ -58,7 +58,7 @@ Em306GurgBeast::Em306GurgBeast(atn::Task* parent, const gs::NpcSetPoint* point)
     : SpecialEnemyBase(parent, point),
       mRushTarget(0),
       mRushDirection(0.0f, 0.0f, 0.0f),
-      mSkillId(1600),
+      mSkillId(db::SKILL_ID_GURG_BEAST_RUSH),
       mWaitFrame(30),
       mHomePoint(0),
       mUnk1520(0),

@@ -23,6 +23,7 @@
 #include "atn/RenderConfig.h"
 #include "atn/SE.h"
 #include "atn/TextAnimation.h"
+#include "db/MapTable.h"
 
 namespace Event {
 
@@ -184,8 +185,10 @@ void Dialog::SetSpeaker(int place, const Actor* actor, int mood, int moodId, int
     task->SetFace(mood, moodId, place == 1);
     int scene = 0;
     if (GameTask::instance_ != 0 &&
-        ((GameTask::instance_->GetOption().mMapId == 14 && GameTask::instance_->GetOption().mMapSubId == 6) ||
-         (GameTask::instance_->GetOption().mMapId == 29 && GameTask::instance_->GetOption().mMapSubId == 6))) {
+        ((GameTask::instance_->GetOption().mMapId == db::DUNGEON_CASTLE_2 &&
+          GameTask::instance_->GetOption().mMapSubId == 6) ||
+         (GameTask::instance_->GetOption().mMapId == db::DUNGEON_CASTLE_ESCAPE &&
+          GameTask::instance_->GetOption().mMapSubId == 6))) {
         scene = 1;
     }
     task->SetScene(scene, place == 1);
@@ -270,8 +273,8 @@ void Dialog::Start() {
         }
     }
     if (GameTask::instance_ != 0) {
-        mSavedFlag = GameTask::instance_->GetGlobalFlag(3);
-        GameTask::instance_->SetGlobalFlag(3, 1, 0);
+        mSavedFlag = GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_ELZA_WALK_SPEED);
+        GameTask::instance_->SetGlobalFlag(GLOBAL_FLAG_ELZA_WALK_SPEED, 1, 0);
         GameCamera& camera = GameTask::instance_->GetCamera();
         if (camera.mMode != GameCamera::MODE_DEFAULT) {
             camera.SetMode(GameCamera::MODE_DEFAULT);
@@ -303,7 +306,7 @@ bool Dialog::WaitForButton() {
 void Dialog::End() {
     gPostFxManager->mLayer = 14;
     if (GameTask::instance_ != 0) {
-        GameTask::instance_->SetGlobalFlag(3, mSavedFlag, 0);
+        GameTask::instance_->SetGlobalFlag(GLOBAL_FLAG_ELZA_WALK_SPEED, mSavedFlag, 0);
     }
     mFilterFrame = -1;
     Clear(1);

@@ -11,6 +11,49 @@ namespace db {
 
 class GrowthParseGlobal;
 
+// Numbers of the records of skill_growth.csv, the skills that a character learns: CharaStatusGrowth::mLearned,
+// PlayerSkillParam. The names translate the titles 「スキル名」.
+enum {
+    SKILL_GROWTH_REVIVE = 1,              // 「リバイブ」
+    SKILL_GROWTH_GUARD_COUNTER = 2,       // 「ガード斬り」 of Elza
+    SKILL_GROWTH_GUARD_COUNTER_2 = 3,     // 「ガード斬り」 of the others
+    SKILL_GROWTH_STEAL = 4,               // 「くすねる(未)」, unused
+    SKILL_GROWTH_UTSUSEMI = 5,            // 「うつせみ(未)」, unused
+    SKILL_GROWTH_MAGIC_GUARD = 7,         // 「魔法ガード(未)」, unused
+    SKILL_GROWTH_MAGIC_GUARD_2 = 8,       // 「魔法ガード(未)」, unused
+    SKILL_GROWTH_COMMAND_MODE = 9,        // 「コマンドモード」
+    SKILL_GROWTH_GATHERING = 10,          // 「ギャザリング」
+    SKILL_GROWTH_CURE = 13,               // 「キュア」
+    SKILL_GROWTH_SLASH = 14,              // 「スラッシュ」
+    SKILL_GROWTH_WIND = 15,               // 「ウィンド」
+    SKILL_GROWTH_VERTICAL_SLICE = 16,     // 「垂直斬り」
+    SKILL_GROWTH_FLARE = 18,              // 「フレア」
+    SKILL_GROWTH_PROMINENCE = 19,         // 「プロミネンス」
+    SKILL_GROWTH_FREEZE = 22,             // 「フリーズ」
+    SKILL_GROWTH_BLIZZARD = 23,           // 「ブリザード」
+    SKILL_GROWTH_HEAL = 25,               // 「ヒール」
+    SKILL_GROWTH_RECOVER = 26,            // 「リカバー」
+    SKILL_GROWTH_ACCELERATE = 28,         // 「アクセラレイト」
+    SKILL_GROWTH_FULL_COUNTER = 34,       // 「フルカウンター」
+    SKILL_GROWTH_DEATH_SENTENCE = 36,     // 「死の宣告」
+    SKILL_GROWTH_ABSOLUTE_ZERO = 39,      // 「絶対０度」
+    SKILL_GROWTH_METEOR = 41,             // 「メテオ」
+    SKILL_GROWTH_BERSERKER = 44,          // 「バーサーカー」
+    SKILL_GROWTH_MAGIC_REFLECT = 46,      // 「魔法反射(未)」, unused
+    SKILL_GROWTH_MAGIC_REFLECT_2 = 47,    // 「魔法反射(未)」, unused
+    SKILL_GROWTH_HOLY = 49,               // 「ホーリー」
+    SKILL_GROWTH_SHINING = 50,            // 「シャイニング」
+    SKILL_GROWTH_SHADOW_STITCH = 53,      // 「影縫い」
+    SKILL_GROWTH_FULL_GUARD = 54,         // 「フルガード」
+    SKILL_GROWTH_PLANT = 56,              // 「プラント」
+    SKILL_GROWTH_FOREST = 57,             // 「フォレスト」
+    SKILL_GROWTH_REVERSE = 59,            // 「リバース」
+    SKILL_GROWTH_ANCIENT_BARRIER = 60,    // 「古の障壁」
+    SKILL_GROWTH_GATHERING_BURST_1 = 61,  // 「ギャザリングバースト Lv1」
+    SKILL_GROWTH_GATHERING_BURST_2 = 62,  // 「ギャザリングバースト Lv2」
+    SKILL_GROWTH_GATHERING_BURST_3 = 63   // 「ギャザリングバースト Lv3」
+};
+
 // One formula of growth_curve.csv, sizeof 0xC. The type name is in the typeinfo of its vtable 0x80783078.
 struct GrowthParse {
     GrowthParse() : mLevel(0.0f) {}

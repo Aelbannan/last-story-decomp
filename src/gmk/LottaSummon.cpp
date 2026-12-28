@@ -102,7 +102,7 @@ void LottaSummon::Execute() {
             if (player != 0) {
                 if ((player->mPosition - mPosition).GetSquareLength() < 16.0f * 16.0f) {
                     if (GameTask::instance_ != 0) {
-                        GameTask::instance_->SetGlobalFlagOnce(0x1BD);
+                        GameTask::instance_->SetGlobalFlagOnce(TUTORIAL_BLUE_SUMMON_CIRCLE);
                     }
                     if (!player->GetCrouch() && !player->IsHidingAtSide() && !player->GetHide()) {
                         GameUI* ui = GameUI::instance_;

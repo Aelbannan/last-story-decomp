@@ -296,8 +296,9 @@ void Em303KrakenFoot::Damaged(AttackInfo& info, int unused) {
     if (mActionMode == ACTION_MODE_APPEAR || mActionMode == ACTION_MODE_HOLD_END) {
         return;
     }
-    if (info.mKind == AttackInfo::KIND_BULLET && info.mSkill != 0 && info.mSkill->mId != 507 &&
-        info.mSkill->mId != 508) {
+    if (info.mKind == AttackInfo::KIND_BULLET && info.mSkill != 0 &&
+        info.mSkill->mId != db::SKILL_ID_GATHERING_CHAIN_SHOT_2 &&
+        info.mSkill->mId != db::SKILL_ID_GATHERING_CHAIN_SHOT_3) {
         return;
     }
     ApplyDamage(info);

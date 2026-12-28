@@ -122,8 +122,8 @@ void GameSceneSaveData::Save() {
     }
 
     if (ChaseManager::GetInstance() != 0) {
-        mGlobalFlag[919] = ChaseManager::GetInstance()->GetTargetPointId();
-        mGlobalFlag[920] = ChaseManager::GetInstance()->GetDirectionDraw();
+        mGlobalFlag[GLOBAL_FLAG_SAVED_CHASE_TARGET] = ChaseManager::GetInstance()->GetTargetPointId();
+        mGlobalFlag[GLOBAL_FLAG_SAVED_CHASE_DIRECTION] = ChaseManager::GetInstance()->GetDirectionDraw();
     }
 
     int num = 0;
@@ -174,7 +174,7 @@ void GameSceneSaveData::LoadFlags() {
     GameTask* task = GameTask::instance_;
     if (task != 0) {
         task->SetSceneNo(mSceneNo);
-        task->SetGlobalFlag(283, 0, 1);
+        task->SetGlobalFlag(GLOBAL_FLAG_SECOND_PLAYTHROUGH, 0, 1);
         for (int i = 0; i < GLOBAL_FLAG_NUM; i++) {
             if (i == 30) {
                 task->SetGlobalFlag(i, 1, 1);
@@ -182,7 +182,7 @@ void GameSceneSaveData::LoadFlags() {
                 task->SetGlobalFlag(i, mGlobalFlag[i], 1);
             }
         }
-        if (mGlobalFlag[283] > 0) {
+        if (mGlobalFlag[GLOBAL_FLAG_SECOND_PLAYTHROUGH] > 0) {
             Config::instance_->mCurrentLevel = 3;
         } else {
             Config::instance_->mCurrentLevel = 1;
@@ -210,8 +210,8 @@ void GameSceneSaveData::LoadMap() {
     }
 
     if (ChaseManager::GetInstance() != 0) {
-        ChaseManager::GetInstance()->SetTarget(task->GetGlobalFlag(919));
-        ChaseManager::GetInstance()->SetDirectionDraw(task->GetGlobalFlag(920));
+        ChaseManager::GetInstance()->SetTarget(task->GetGlobalFlag(GLOBAL_FLAG_SAVED_CHASE_TARGET));
+        ChaseManager::GetInstance()->SetDirectionDraw(task->GetGlobalFlag(GLOBAL_FLAG_SAVED_CHASE_DIRECTION));
     }
 
     memcpy(script->mMapPartsInfos, mMapParts, sizeof(mMapParts));
@@ -255,26 +255,26 @@ const GameSceneSaveData::CharaLoadInfo* GameSceneSaveData::FindCharaLoadInfo(int
 // 0x803BA120
 void GameSceneSaveData::InitNewGame(int type) {
     if (type == 2) {
-        int count = mGlobalFlag[283];
+        int count = mGlobalFlag[GLOBAL_FLAG_SECOND_PLAYTHROUGH];
         mSceneNo = 101000;
         for (int i = 0; i < GLOBAL_FLAG_NUM; i++) {
             if (!IsNewGameFlag(i)) {
                 mGlobalFlag[i] = 0;
             }
         }
-        mGlobalFlag[283] = count + 1 > 1 ? 1 : count + 1;
-        mGlobalFlag[903] = 0;
-        mGlobalFlag[904] = 0;
-        mGlobalFlag[907] = 1;
-        mGlobalFlag[901] = 0;
-        mGlobalFlag[902] = 0;
-        mGlobalFlag[911] = 0;
-        mGlobalFlag[912] = 100;
-        mGlobalFlag[919] = 0;
-        mGlobalFlag[920] = 0;
+        mGlobalFlag[GLOBAL_FLAG_SECOND_PLAYTHROUGH] = count + 1 > 1 ? 1 : count + 1;
+        mGlobalFlag[GLOBAL_FLAG_SAVED_AREA_INDEX] = 0;
+        mGlobalFlag[GLOBAL_FLAG_SAVED_AREA_BLEND] = 0;
+        mGlobalFlag[GLOBAL_FLAG_SAVED_LAYER_4] = 1;
+        mGlobalFlag[GLOBAL_FLAG_SAVED_TIMER_END] = 0;
+        mGlobalFlag[GLOBAL_FLAG_SAVED_TIMER_STATE] = 0;
+        mGlobalFlag[GLOBAL_FLAG_SAVED_BGM_NO] = 0;
+        mGlobalFlag[GLOBAL_FLAG_SAVED_BGM_VOLUME] = 100;
+        mGlobalFlag[GLOBAL_FLAG_SAVED_CHASE_TARGET] = 0;
+        mGlobalFlag[GLOBAL_FLAG_SAVED_CHASE_DIRECTION] = 0;
         mGlobalFlag[0] = 1;
         mGlobalFlag[30] = 1;
-        mGlobalFlag[44] = 1;
+        mGlobalFlag[GLOBAL_FLAG_TENSION] = 1;
         memset(mLocalFlag, 0, sizeof(mLocalFlag));
         memset(mEvents, 0, sizeof(mEvents));
         mEventNum = 0;
@@ -382,7 +382,7 @@ void PlayerSaveData::Load() {
             player->StartKnockdown(-player->GetDirection(), -1, 0);
         }
         if (mPlayers[index].mArms >= 0) {
-            player->ChangeArms(player->mCharaId == 1 ? 0 : mPlayers[index].mArms, 0, 0);
+            player->ChangeArms(player->mCharaId == db::CHARA_ID_ELZA ? 0 : mPlayers[index].mArms, 0, 0);
         } else {
             player->RemoveArms(0);
         }
@@ -841,12 +841,13 @@ void InventorySaveData::InitNewGame(int type) {
         for (int i = 0; i < 4; i++) {
             mEquipInfos[2].mArmor[i].mNumber = 29;
         }
-        mEquipInfos[2].mWeapon[0].mNumber = 504;
+        mEquipInfos[2].mWeapon[0].mNumber = 504;  // 「エンペラー」
         for (int i = 0; i < ITEM_MAX; i++) {
             const db::Item* item = db::GetItemByIndex(i);
-            if (item != 0 && item->mMenuCategory == db::Item::CATEGORY_PRECIOUS && item->mId != 450 &&
-                item->mId != 451 && item->mId != 330 &&
-                item->mId != 413) {
+            if (item != 0 && item->mMenuCategory == db::Item::CATEGORY_PRECIOUS &&
+                item->mId != ITEM_INVISIBLE_DYE_UPPER &&
+                item->mId != ITEM_INVISIBLE_DYE_LOWER && item->mId != ITEM_DRAGON_SKIN &&
+                item->mId != ITEM_LENSES) {
                 if (i < OLD_ITEM_MAX + OLD_ITEM2_MAX) {
                     mItems[i].mNum = 0;
                 } else {
@@ -931,7 +932,7 @@ void GameSaveData::Save() {
     mInventoryInfo.Save();
     mConfigInfo.Save();
 
-    InitNewGame(mMap.mGlobalFlag[913]);
+    InitNewGame(mMap.mGlobalFlag[GLOBAL_FLAG_SAVE_TYPE]);
     mCrc = CalcCrc();
 }
 
@@ -1012,8 +1013,8 @@ void GameSaveDataHeader::Create(const GameSaveData& data, const OSCalendarTime& 
     mMapInfo = data.mMap.mMapInfo;
     mPlayTime = data.mInventoryInfo.mPlayTime;
     mSceneNo = data.mMap.mSceneNo;
-    mIsClear = data.mMap.mGlobalFlag[283];
-    mStoryLogNo = data.mMap.mGlobalFlag[285];
+    mIsClear = data.mMap.mGlobalFlag[GLOBAL_FLAG_SECOND_PLAYTHROUGH];
+    mStoryLogNo = data.mMap.mGlobalFlag[GLOBAL_FLAG_STORY_LOG];
     mIsDemo = Config::instance_->mIsDemo != 0;
     int num = 0;
     mMembers.Clear();

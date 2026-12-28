@@ -36,7 +36,7 @@ inline void Em101LittleZesyaSecond::EndCamera(GameTask* game) {
 }
 
 inline void Em101LittleZesyaSecond::UpdateDash() {
-    const db::Skill* skill = db::GetSkill(1507);
+    const db::Skill* skill = db::GetSkill(db::SKILL_ID_ZESHA_SHOCK_WAVE);
     float rate = (mModel.GetMotionFrame(0) - 17.0f) / 8.0f;
     atn::Vector3 position = mPosition + GetDirection() * 120.0f * rate;
     BattleTask::instance_->Explode(this, skill, mHitId, position, mRotation, 0.0f, 0, 30, -1, -1, 1.0f);
@@ -50,7 +50,7 @@ inline void Em101LittleZesyaSecond::UpdateDash() {
 inline void Em101LittleZesyaSecond::StartAttack() {
     ResetAction();
     mActionMode = ACTION_MODE_ATTACK;
-    StartAttackFront(db::GetSkill(200));
+    StartAttackFront(db::GetSkill(db::SKILL_ID_MELEE));
     if (!mStatus.IsSlow()) {
         mModel.SetMotionSpeed(0, 1.5f);
     } else {
@@ -194,8 +194,8 @@ void Em101LittleZesyaSecond::Execute() {
             case ACTION_MODE_EXPLODE: {
                 float frame = mModel.GetMotionFrame(0);
                 if (fabsf(frame - 24.0f) < FLT_EPSILON) {
-                    BattleTask::instance_->Explode(this, db::GetSkill(1513), mHitId, mPosition, mRotation, 0.0f, 0, 30,
-                                                   -1, -1, 1.0f);
+                    BattleTask::instance_->Explode(this, db::GetSkill(db::SKILL_ID_ZESHA_GROUND_BREAK), mHitId,
+                                                   mPosition, mRotation, 0.0f, 0, 30, -1, -1, 1.0f);
                 } else if (frame >= mModel.GetMotionEndFrame(0)) {
                     ResetAction();
                     mActionMode = ACTION_MODE_NORMAL;
@@ -256,7 +256,8 @@ void Em101LittleZesyaSecond::Execute() {
                 break;
             case ACTION_MODE_WARP_SLASH:
                 if (17.0f < mModel.GetMotionFrame(0) && mModel.GetMotionFrame(0) <= 19.0f) {
-                    BattleTask::instance_->Attack(0, 0, this, db::GetSkill(1512), mHitId, 0.0f, 30, -1);
+                    BattleTask::instance_->Attack(0, 0, this, db::GetSkill(db::SKILL_ID_ZESHA_MELEE), mHitId, 0.0f, 30,
+                                                  -1);
                 } else if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
                     ResetAction();
                     mActionMode = ACTION_MODE_NORMAL;
@@ -359,7 +360,7 @@ void Em101LittleZesyaSecond::SelectAction() {
                 mHitCount = 0;
                 mActionStartPosition = mPosition;
                 mGuard = 0;
-                StartCharge(db::GetSkill(1506), 0, 0);
+                StartCharge(db::GetSkill(db::SKILL_ID_ZESHA_JUMP_SLASH), 0, 0);
             } else {
                 ResetAction();
                 mActionMode = ACTION_MODE_LIGHT_SWORD;
@@ -409,7 +410,7 @@ void Em101LittleZesyaSecond::UpdateNormalAttack() {
                 mIsAttackNext = 0;
                 mIsGuardCounter = 1;
                 mHitId = BattleTask::instance_->GetHitId();
-                const db::Skill* skill = db::GetSkill(229);
+                const db::Skill* skill = db::GetSkill(db::SKILL_ID_GUARD_COUNTER_ENEMY);
                 mPrevSkill = mSkill;
                 mSkill = skill;
                 static_cast<chr::ControlGuardCounter*>(mControl.get())->SetGuarded(1);
@@ -449,7 +450,7 @@ void Em101LittleZesyaSecond::UpdateLightSword() {
                     homing.mTarget = player;
                     homing.mTurnAngleMax = 1.2566371f;
                     BattleTask* battle = BattleTask::instance_;
-                    battle->Throw(this, db::GetSkill(1511), start, direction, &homing,
+                    battle->Throw(this, db::GetSkill(db::SKILL_ID_ZESHA_LIGHT_SWORD), start, direction, &homing,
                                   Bullet::FLAG_STAY | Bullet::FLAG_STICK, 0, 0.0f, 1.0f);
                 }
             }

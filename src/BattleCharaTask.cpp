@@ -76,7 +76,7 @@ BattleCharaTask::BattleCharaTask(atn::Task* parent, int type, int charaId)
         for (int i = 0; i < 4; i++) {
             EquipArms(mParam->mArmsCategories[i], mParam->mArmsNumbers[i], i);
         }
-        if (charaId == 100101 && GameTask::instance_ != 0 && GameTask::instance_->mSceneNo == 405000) {
+        if (charaId == db::CHARA_ID_KANAN && GameTask::instance_ != 0 && GameTask::instance_->mSceneNo == 405000) {
             mHasCrossbow = 1;
             EquipArms(1, db::GetLevelCrossbowIdByLevel(4, 1), -1);
         }
@@ -91,7 +91,7 @@ BattleCharaTask::BattleCharaTask(atn::Task* parent, int type, int charaId)
             }
         }
         if (none) {
-            if (mCharaId == 700023) {
+            if (mCharaId == db::CHARA_ID_MP_BERITH) {
                 EquipArms(1, 118, -1);
             } else {
                 EquipArms(1, 581, -1);
@@ -99,7 +99,7 @@ BattleCharaTask::BattleCharaTask(atn::Task* parent, int type, int charaId)
             mHasCrossbow = 1;
         }
     }
-    if (mCharaId == 700017 || mCharaId == 700018) {
+    if (mCharaId == db::CHARA_ID_MP_ZESHA || mCharaId == db::CHARA_ID_MP_ZEFA) {
         mNoSubArmsTurn = 1;
     }
 }
@@ -127,13 +127,14 @@ bool BattleCharaTask::Query() {
             mGimmick->FreezeTask();
             if ((mPointFlags & 0x400) == 0x400 && gManager2 == 0) {
                 mGimmick->Slot24(10020, 1);
-            } else if (mCharaId == 200404 && GameTask::instance_ != 0 && GameTask::instance_->GetGlobalFlag(283) > 0) {
+            } else if (mCharaId == db::CHARA_ID_LIZARD_BLADE && GameTask::instance_ != 0 &&
+                       GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_SECOND_PLAYTHROUGH) > 0) {
                 mGimmick->Slot24(10055, 1);
             }
         }
-        if (mCharaId == 100701 || mCharaId == 100801 || mCharaId == 201353) {
+        if (mCharaId == db::CHARA_ID_TRISTA || mCharaId == db::CHARA_ID_TASHA || mCharaId == db::CHARA_ID_TASHA_2) {
             SkillPack skill;
-            skill.mSkillIds[0] = 6021;
+            skill.mSkillIds[0] = db::SKILL_ID_SONIC_BLADE;
             mStatus.mSkillPacks[3] = skill;
             mStatus.mTensionRate = 2.0f;
         }
@@ -587,7 +588,7 @@ void BattleCharaTask::ControlButtons(GameTask* task) {
                     }
                     if (!GetCrouch() && !IsHidingAtSide() && mCarriedChara == 0 && FindHideSide() != 0 &&
                         Config::instance_->mKeyInput.IsPadDisable() == 0 &&
-                        GameTask::instance_->GetGlobalFlag(208) == 0) {
+                        GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_CROUCH_OFF) == 0) {
                         GameUI* ui = GameUI::instance_;
                         GameUI::ButtonHelp mark;
                         mark.mAction = 13;
@@ -671,9 +672,9 @@ void BattleCharaTask::ControlButtons(GameTask* task) {
                                     help.mAction = 9;
                                 }
                             } else if (target->mStatus.CheckCondition(CharaStatus::COND_STONE)) {
-                                int num = Inventory::instance_->GetItemNum(400);
+                                int num = Inventory::instance_->GetItemNum(ITEM_JEWEL_OF_LIFE);
                                 if (num > 0) {
-                                    const db::Item* item = db::GetItem(400);
+                                    const db::Item* item = db::GetItem(ITEM_JEWEL_OF_LIFE);
                                     items.push_back(item);
                                     if (!found) {
                                         help.mItemNum = num;
@@ -685,14 +686,14 @@ void BattleCharaTask::ControlButtons(GameTask* task) {
                             if (Config::instance_->mPlayer.mTouchHelp != 0 ||
                                 Config::instance_->mKeyInput.Press(CharaPadData::ACTION_INTERACT) != 0) {
                                 if (help.mAction == 9) {
-                                    const db::Skill* skill = db::GetSkill(10001);
+                                    const db::Skill* skill = db::GetSkill(db::SKILL_ID_REVIVAL);
                                     if (!target->IsDead()) {
                                         target->mStatus.SetCondition(CharaStatus::COND_DEAD, 0);
                                     }
                                     Battle::ApplyResult result;
                                     Battle::ApplySkillChara(&result, skill, this, target, 0, Battle::gNullFactor, 0, 0);
                                     BattleTask::instance_->AddLogEvent(BattleTask::LOG_EVENT_REVIVE, target, 0, 0);
-                                    const db::Skill* effect = db::GetSkill(20415);
+                                    const db::Skill* effect = db::GetSkill(db::SKILL_ID_CURE_BOOST);
                                     if (effect != 0) {
                                         target->AddBufferedSkill(effect, 0, effect->mEffect.mDuration, this, 0);
                                         if ((target->mType == TYPE_PLAYER || target->mType == TYPE_FRIEND) &&
@@ -714,7 +715,7 @@ void BattleCharaTask::ControlButtons(GameTask* task) {
                                         }
                                         Battle::ApplyResult result;
                                         ApplyItem(&result, items[i], this, target, 0);
-                                        if (items[i]->mId != 400) {
+                                        if (items[i]->mId != ITEM_JEWEL_OF_LIFE) {
                                             BattleTask::instance_->PopupDamage(
                                                 result, target->mPosition + atn::Vector3(0.0f, 15.0f, 0.0f), this, 0,
                                                 AttackInfo::FLAG_HIDDEN,
@@ -742,9 +743,9 @@ void BattleCharaTask::ControlButtons(GameTask* task) {
                 }
             }
         }
-        if (task->GetGlobalFlag(143) == 1 && task->GetGlobalFlag(169) == 0 &&
+        if (task->GetGlobalFlag(TUTORIAL_SEEK_MODE) == 1 && task->GetGlobalFlag(TUTORIAL_SEEK_MODE_CONTROLS) == 0 &&
             (GetCrouch() || IsHidingAtSide()) && mModel.mMotionSets[0].mBlend >= 0.99f) {
-            GameTask::instance_->SetGlobalFlag(169, 1, 0);
+            GameTask::instance_->SetGlobalFlag(TUTORIAL_SEEK_MODE_CONTROLS, 1, 0);
         }
     } else if (mCtrlMode == CONTROL_MODE_PROGRAM) {
         switch (mCtrlModeSub) {
@@ -854,7 +855,7 @@ void BattleCharaTask::ExecActionMode() {
             }
         } else if (mCtrlModeSub == CTRL_SUB_ATTACK || mCtrlModeSub == CTRL_SUB_ATTACK_NEXT) {
             float limit = 12.0f;
-            if (GetCharaId() == 700022 || GetCharaId() == 700023) {
+            if (GetCharaId() == db::CHARA_ID_MP_ZANGURG || GetCharaId() == db::CHARA_ID_MP_BERITH) {
                 limit = mModel.GetMotionEndFrame(0) - 5.0f;
             }
             if (mNextAttackTime > 0 && mModel.GetMotionFrame(0) >= limit) {
@@ -983,7 +984,8 @@ void BattleCharaTask::ControlSwordButtons(GameTask* task, int helpAction, int he
     bool charge;
     bool canCharge = true;
     if (gManager2 == 0 && GameTask::instance_->IsBattle() &&
-        fabsf(mStatus.GetMPRate() - 1.0f) < FLT_EPSILON && GameTask::instance_->GetGlobalFlag(136) == 0 &&
+        fabsf(mStatus.GetMPRate() - 1.0f) < FLT_EPSILON &&
+        GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_COMMAND_MODE_OFF) == 0 &&
         Config::instance_->mKeyInput.Press(CharaPadData::ACTION_BATTLE_VIEW) != 0) {
         bool start = false;
         if (mCtrlMode == CONTROL_MODE_PLAYER) {
@@ -1071,7 +1073,7 @@ void BattleCharaTask::ControlSwordButtons(GameTask* task, int helpAction, int he
             mGuard = 0;
             if (Config::instance_->mKeyInput.On(CharaPadData::ACTION_CROUCH) == 0) {
                 SetCrouch(0);
-            } else if (mCharaId == 700022 || mCharaId == 700023) {
+            } else if (mCharaId == db::CHARA_ID_MP_ZANGURG || mCharaId == db::CHARA_ID_MP_BERITH) {
                 if (Config::instance_->mKeyInput.Repeat(CharaPadData::ACTION_BOLT_PREVIOUS) != 0) {
                     gCrossbowMenuTask->MoveSelection(-1, 1);
                     atn::SE::Play(SE_NAMES[4], 1.0f, 0, -1);
@@ -1184,11 +1186,11 @@ void BattleCharaTask::ControlSwordButtons(GameTask* task, int helpAction, int he
                         case CharaParam::JOB_TYPE_SWORD:
                         case CharaParam::JOB_TYPE_ARCHER:
                         case CharaParam::JOB_TYPE_DOUBLE_SWORD:
-                            if (mCharaId == 700018) {
+                            if (mCharaId == db::CHARA_ID_MP_ZEFA) {
                                 if (!mStatus.CheckCondition(CharaStatus::COND_SILENCE)) {
                                     ChantSelectedSkill();
                                 }
-                            } else if (mCharaId == 700022 || mCharaId == 700023) {
+                            } else if (mCharaId == db::CHARA_ID_MP_ZANGURG || mCharaId == db::CHARA_ID_MP_BERITH) {
                                 SetProgramControl(new (MEMORY_TAG_3, "", "", 0) chr::ControlZanTackle(this));
                             } else if (mStatus.GetMPRate() >= 0.25f &&
                                        !mStatus.CheckCondition(CharaStatus::COND_SILENCE)) {
@@ -1294,8 +1296,9 @@ bool BattleCharaTask::ControlAttackButtons(GameTask* task, int helpAction, int h
                (!mHide || !mHideLow) &&
                !mSwallowed) {
         atn::SE::Play(SE_NAMES[0], mPosition, 1.0f, 0, -1);
-        if (GameTask::instance_->GetGlobalFlag(239) == 0 && GameTask::instance_->GetGlobalFlag(238) == 1) {
-            GameTask::instance_->SetGlobalFlag(239, 1, 0);
+        if (GameTask::instance_->GetGlobalFlag(TUTORIAL_VAULT_GO_ON) == 0 &&
+            GameTask::instance_->GetGlobalFlag(TUTORIAL_VAULT_GUARD) == 1) {
+            GameTask::instance_->SetGlobalFlag(TUTORIAL_VAULT_GO_ON, 1, 0);
         }
         if (mLookTarget == 0) {
             if (mLockOnTarget != 0) {
@@ -1382,8 +1385,9 @@ void BattleCharaTask::ControlNormalButtons(GameTask* task, int, int) {
             mLookTarget = 0;
         } else if (Config::instance_->mKeyInput.On(CharaPadData::ACTION_GUARD) != 0) {
             atn::SE::Play(SE_NAMES[0], mPosition, 1.0f, 0, -1);
-            if (GameTask::instance_->GetGlobalFlag(239) == 0 && GameTask::instance_->GetGlobalFlag(238) == 1) {
-                GameTask::instance_->SetGlobalFlag(239, 1, 0);
+            if (GameTask::instance_->GetGlobalFlag(TUTORIAL_VAULT_GO_ON) == 0 &&
+                GameTask::instance_->GetGlobalFlag(TUTORIAL_VAULT_GUARD) == 1) {
+                GameTask::instance_->SetGlobalFlag(TUTORIAL_VAULT_GO_ON, 1, 0);
             }
             if (mLookTarget == 0) {
                 mLookTarget = BattleTask::Order()->FindTargetInDirection(
@@ -1424,16 +1428,16 @@ void BattleCharaTask::CheckAutoTensionSkill() {
     int skillId = 0;
     if (mType == TYPE_PLAYER || mType == TYPE_FRIEND) {
         if (mStatus.FindBuffSP(db::wp::SP_TYPE_METEOR) != 0) {
-            skillId = 6043;
+            skillId = db::SKILL_ID_METEOR;
         } else if (mStatus.FindBuffSP(db::wp::SP_TYPE_LIFE_RECOVER) != 0) {
-            skillId = 6011;
+            skillId = db::SKILL_ID_LEVEL_BOOST;
         } else if (mStatus.mTension >= 1.0f && GetCharaSkill(this, PlayerSkillParam::SKILL_TENSION_MAX) != 0) {
             skillId = mStatus.mSkillPacks[3].mSkillIds[0];
         }
     }
     bool start = false;
     if (IsNormalMode(0) && skillId > 0) {
-        if (skillId == 6004 || skillId == 6005) {
+        if (skillId == db::SKILL_ID_ACCELERATE || skillId == db::SKILL_ID_OVERDRIVE) {
             if (mType == TYPE_PLAYER || (mAIData.mBattleMode > 0 && mAIData.mTarget != 0)) {
                 const db::Skill* skill = db::GetSkill(skillId);
                 AiTarget* target = gAIManager != 0 ? gAIManager->FindTarget(this, skill) : 0;
@@ -1451,24 +1455,24 @@ void BattleCharaTask::CheckAutoTensionSkill() {
     }
     if (start && skillId > 0) {
         switch (skillId) {
-        case 6004:
-        case 6005:
+        case db::SKILL_ID_ACCELERATE:
+        case db::SKILL_ID_OVERDRIVE:
             if (GameTask::instance_ != 0 && GameTask::instance_->RequestActionCamera(this)) {
                 SetProgramControl(new (MEMORY_TAG_0, "", "", 0) chr::ControlOverdrive(this, skillId));
             }
             break;
-        case 6021:
+        case db::SKILL_ID_SONIC_BLADE:
         case 6022:
-        case 6023:
-        case 6024:
-        case 6033:
+        case db::SKILL_ID_FLARE_BLADE:
+        case db::SKILL_ID_DEATH_SENTENCE:
+        case db::SKILL_ID_SHADOW_STITCH:
         case 6034:
             if (mType != TYPE_PLAYER) {
                 StartCharge(db::GetSkill(skillId), 0, 0);
             }
             break;
-        case 6031:
-        case 6032:
+        case db::SKILL_ID_BERSERKER_SEIREN:
+        case db::SKILL_ID_BARBARIAN:
             StartUseSkill(&mStatus.mSkillPacks[3], this, 371, 0, 10.0f);
             break;
         default:
@@ -1501,7 +1505,7 @@ void BattleCharaTask::CheckAttractHateButton() {
             config->mAttractHate.mButtonReset != 0) {
             const db::Skill* skill = 0;
             int playerType = db::GetPlayerTypeFromCharaId(mCharaId);
-            if (config->mAttractHate.mExplosion != 0 && mStatus.IsLearnedSkill(61, 0) &&
+            if (config->mAttractHate.mExplosion != 0 && mStatus.IsLearnedSkill(db::SKILL_GROWTH_GATHERING_BURST_1, 0) &&
                 mStatus.GetExplosionStage() > 0 &&
                 BattleTask::instance_ != 0) {
                 int stage = mStatus.GetExplosionStage();
@@ -1558,7 +1562,7 @@ void BattleCharaTask::CheckAttractHateButton() {
             mUnk14A8_08 = 1;
         }
     } else if ((mAttractChara == 0 || !mAttractChara->mAttractHateCharging) && IsNormalMode(1) &&
-               mAttractHateWait <= 0 && mStatus.IsLearnedSkill(10, 0) && gManager2 == 0) {
+               mAttractHateWait <= 0 && mStatus.IsLearnedSkill(db::SKILL_GROWTH_GATHERING, 0) && gManager2 == 0) {
         bool start = false;
         if (Config::instance_->mKeyInput.Press(CharaPadData::ACTION_ATTRACT_HATE) != 0) {
             start = true;
@@ -1614,7 +1618,7 @@ void BattleCharaTask::StartSkill(int skillId, int byButton, CharaTask* target, c
         return;
     }
     mUnk1460 = 0;
-    if (target != 0 && skillId == 200) {
+    if (target != 0 && skillId == db::SKILL_ID_MELEE) {
         float distance = (target->mPosition - mPosition).GetLength() - target->mCollisionRadius;
         if (distance < target->GetSpecialAttackLimit()) {
             int type = target->GetAttackedSpecialType(this);
@@ -1634,7 +1638,7 @@ void BattleCharaTask::StartSkill(int skillId, int byButton, CharaTask* target, c
                     mIsGuardCounter = 0;
                     mAttackPowerRate = 1.0f;
                     SetProgramControl(new (MEMORY_TAG_3, "", "", 0) chr::ControlAttackLastOne(
-                        this, direction, target, 9, db::GetSkill(226)));
+                        this, direction, target, 9, db::GetSkill(db::SKILL_ID_FINISHING_SLASH)));
                     mGuard = 0;
                     mActionMode = ACTION_MODE_ATTACK;
                     return;
@@ -1655,7 +1659,7 @@ void BattleCharaTask::StartSkill(int skillId, int byButton, CharaTask* target, c
                     mIsGuardCounter = 0;
                     mAttackPowerRate = 1.0f;
                     SetProgramControl(new (MEMORY_TAG_3, "", "", 0) chr::ControlAttackLastOne(
-                        this, direction, target, type, db::GetSkill(226)));
+                        this, direction, target, type, db::GetSkill(db::SKILL_ID_FINISHING_SLASH)));
                     mGuard = 0;
                     mActionMode = ACTION_MODE_ATTACK;
                     return;
@@ -1672,7 +1676,7 @@ void BattleCharaTask::StartSkill(int skillId, int byButton, CharaTask* target, c
     Config* config = Config::instance_;
     float radius = 0.0f;
     int jump = 0;
-    if (skillId == 203 || skillId == 205) {
+    if (skillId == db::SKILL_ID_SLASH || skillId == db::SKILL_ID_VERTICAL_SLICE) {
         jump = 1;
     }
     bool found = false;
@@ -1728,10 +1732,10 @@ void BattleCharaTask::StartSkill(int skillId, int byButton, CharaTask* target, c
         goal += mPosition;
     }
     if (mHide) {
-        skillId = 201;
+        skillId = db::SKILL_ID_WALL_CLING_SLASH;
     }
     const db::Skill* skill = db::GetSkill(skillId);
-    if (skillId == 200 && mMainArms != 0) {
+    if (skillId == db::SKILL_ID_MELEE && mMainArms != 0) {
         skill = mMainArms->GetSkill(0);
     }
     mActionMode = ACTION_MODE_ATTACK;
@@ -1739,7 +1743,7 @@ void BattleCharaTask::StartSkill(int skillId, int byButton, CharaTask* target, c
         mHitId = BattleTask::instance_->GetHitId();
     }
     mGuard = 0;
-    if (skillId == 208 || skillId == 229) {
+    if (skillId == db::SKILL_ID_GUARD_COUNTER || skillId == db::SKILL_ID_GUARD_COUNTER_ENEMY) {
         mRestHitNum = -1;
         mIsMultiAttack = 0;
         mIsAttackNext = 0;
@@ -1753,7 +1757,7 @@ void BattleCharaTask::StartSkill(int skillId, int byButton, CharaTask* target, c
         mRestHitNum = config->mPlayer.mAttackNextHitNum;
         StartAttackNext(skill, goal, radius);
     } else {
-        mRestHitNum = skillId == 200 ? config->mPlayer.mAttackHitNum : -1;
+        mRestHitNum = skillId == db::SKILL_ID_MELEE ? config->mPlayer.mAttackHitNum : -1;
         if (kind == 2) {
             StartMultiAttack(skill, goal, radius);
         } else if (kind == 4) {
@@ -1770,7 +1774,7 @@ void BattleCharaTask::StartSkill(int skillId, int byButton, CharaTask* target, c
         if (IsPlayer() && SetConfig::instance_->mController.mAttackType != 0) {
             manual = true;
         }
-        if (manual && skillId == 200) {
+        if (manual && skillId == db::SKILL_ID_MELEE) {
             mAttackPowerRate = config->mPlayer.mManualPower;
         } else {
             mAttackPowerRate = 1.0f;
@@ -1780,7 +1784,7 @@ void BattleCharaTask::StartSkill(int skillId, int byButton, CharaTask* target, c
     }
     mHasNextAttack = 0;
     mAttackGuarded = 0;
-    mNextAttackTime = skill != 0 ? skill->mEffect.mInterval : db::GetSkill(200)->mEffect.mInterval;
+    mNextAttackTime = skill != 0 ? skill->mEffect.mInterval : db::GetSkill(db::SKILL_ID_MELEE)->mEffect.mInterval;
 }
 
 // 0x800E8FB8
@@ -1798,12 +1802,12 @@ void BattleCharaTask::ShootCrossbow() {
         skillId = buff->mSP->mValue;
     }
     if (gManager2 != 0 && gCrossbowMenuTask->mItemIds[gCrossbowMenuTask->mCursor] == 101) {
-        if (mParam->mJobType == CharaParam::JOB_TYPE_ATTACK_MAGIC || mCharaId == 700018) {
+        if (mParam->mJobType == CharaParam::JOB_TYPE_ATTACK_MAGIC || mCharaId == db::CHARA_ID_MP_ZEFA) {
             const db::Skill* skill = db::GetSkill(mStatus.GetSkillPacks()[mSkillPackNo].mSkillIds[0]);
             if (skill != 0 && skill->mWeakSkillId > 0) {
                 skillId = skill->mWeakSkillId;
             }
-        } else if (mCharaId == 700022 || mCharaId == 700023) {
+        } else if (mCharaId == db::CHARA_ID_MP_ZANGURG || mCharaId == db::CHARA_ID_MP_BERITH) {
             skillId = mStatus.mSkillPacks[1].mSkillIds[0];
         }
     }
@@ -1844,9 +1848,9 @@ void BattleCharaTask::CalcShotPosition(atn::Vector3& position, atn::Vector3& dir
         shot = mMainArms->GetShotPosition();
     }
     if (mCrouch) {
-        if (mCharaId == 700022) {
+        if (mCharaId == db::CHARA_ID_MP_ZANGURG) {
             shot = mModel.GetNodeMatrix("ef_locater01")->GetTranslation();
-        } else if (mCharaId == 700023) {
+        } else if (mCharaId == db::CHARA_ID_MP_BERITH) {
             shot = mModel.GetNodeMatrix("rightwepoint")->GetTranslation();
         }
     }
@@ -1946,8 +1950,8 @@ void BattleCharaTask::CalcShotPosition(atn::Vector3& position, atn::Vector3& dir
         position = mPosition;
         position += offset;
     }
-    if ((mMainArms != 0 && mMainArms->mCategory != ArmsParam::CATEGORY_SWORD) || mCharaId == 700022 ||
-        mCharaId == 700023) {
+    if ((mMainArms != 0 && mMainArms->mCategory != ArmsParam::CATEGORY_SWORD) || mCharaId == db::CHARA_ID_MP_ZANGURG ||
+        mCharaId == db::CHARA_ID_MP_BERITH) {
         position = shot;
     }
 }
@@ -2055,8 +2059,8 @@ void BattleCharaTask::ExecNextAction() {
                             }
                             mRestHitNum = -1;
                             CharaTask* target = mAIData.mTarget;
-                            StartAttackTo(db::GetSkill(200), target->mPosition, 1, target->GetCollisionRadius(), 1, 0,
-                                          guard);
+                            StartAttackTo(db::GetSkill(db::SKILL_ID_MELEE), target->mPosition, 1,
+                                          target->GetCollisionRadius(), 1, 0, guard);
                         }
                         mAIData.mStuckCount = 0;
                     }
@@ -2151,7 +2155,7 @@ void BattleCharaTask::ControlDead() {
         } else if (mReviveTime > 0) {
             mReviveTime--;
             if (mReviveTime == 0) {
-                const db::Skill* skill = db::GetSkill(10001);
+                const db::Skill* skill = db::GetSkill(db::SKILL_ID_REVIVAL);
                 if (!IsDead()) {
                     mStatus.SetCondition(CharaStatus::COND_DEAD, 0);
                 }
@@ -2163,7 +2167,7 @@ void BattleCharaTask::ControlDead() {
             mColliCapsule.ClearFlags(atn::ColliBase::FLAG_ACTIVE);
             if (mStatus.mLife <= 0) {
                 SetTaskPause(1);
-                if (GameTask::instance_->GetGlobalFlag(102) == 0) {
+                if (GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_NO_GAME_OVER) == 0) {
                     GameTask::instance_->RequestGameOver();
                 }
             } else {
@@ -2187,19 +2191,19 @@ void BattleCharaTask::ControlDeadNpc() {
         if (mDragger == 0 && !IsCaughtByThread() &&
             !(mCtrlMode == CONTROL_MODE_PROGRAM && mCtrlModeSub == CTRL_SUB_CHASE_HELD)) {
             if (mReviveTime > 0) {
-                if (GameTask::instance_ == 0 || GameTask::instance_->GetGlobalFlag(172) == 0) {
+                if (GameTask::instance_ == 0 || GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_NEW_MAP_FLASH) == 0) {
                     mReviveTime--;
                 }
                 if (mReviveTime == 0) {
-                    const db::Skill* skill = db::GetSkill(10001);
+                    const db::Skill* skill = db::GetSkill(db::SKILL_ID_REVIVAL);
                     if (!IsDead()) {
                         mStatus.SetCondition(CharaStatus::COND_DEAD, 0);
                     }
                     Battle::ApplyResult result;
                     Battle::ApplySkillChara(&result, skill, this, this, 0, Battle::gNullFactor, 0, 0);
                     if (mType == TYPE_FRIEND && GameTask::instance_ != 0 &&
-                        GameTask::instance_->GetGlobalFlag(5) == 0) {
-                        GameTask::instance_->SetGlobalFlagOnce(439);
+                        GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_GATHERING_OFF) == 0) {
+                        GameTask::instance_->SetGlobalFlagOnce(TUTORIAL_AUTO_REVIVAL);
                     }
                 }
             } else if (mStatus.mLife <= 0) {
@@ -2290,11 +2294,11 @@ void BattleCharaTask::AttackAITarget(int skillId) {
     if (BattleTask::instance_ != 0) {
         mHitId = BattleTask::instance_->GetHitId();
     }
-    mRestHitNum = skillId == 200 ? config->mPlayer.mAttackHitNum : -1;
+    mRestHitNum = skillId == db::SKILL_ID_MELEE ? config->mPlayer.mAttackHitNum : -1;
     mHitCount = 0;
     mAttackGuarded = 0;
     atn::Vector3 position;
-    if (skillId == 208 || skillId == 229) {
+    if (skillId == db::SKILL_ID_GUARD_COUNTER || skillId == db::SKILL_ID_GUARD_COUNTER_ENEMY) {
         mRestHitNum = -1;
         mIsMultiAttack = 0;
         mIsAttackNext = 0;
@@ -2389,7 +2393,7 @@ void BattleCharaTask::AddDefeatExp() {
             color = 2;
             rate *= Config::instance_->mPlayer.mPickSucceedBounus;
             if (GameTask::instance_ != 0) {
-                GameTask::instance_->SetGlobalFlagOnce(235);
+                GameTask::instance_->SetGlobalFlagOnce(TUTORIAL_ALONE_BONUS);
             }
         }
         if (fn_8017CB2C()) {
@@ -2573,7 +2577,7 @@ void BattleCharaTask::NotifyDefeat() {
     if (gManager2 != 0 && gManager2->IsHost() == 0) {
         return;
     }
-    if (mBoss != 1 && GameTask::instance_ != 0 && GameTask::instance_->GetGlobalFlag(921) > 0) {
+    if (mBoss != 1 && GameTask::instance_ != 0 && GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_LAST_DUNGEON_4) > 0) {
         return;
     }
     if ((mParam->mFlags & CharaParamBase::FLAG_BATTLE_RESULT) == CharaParamBase::FLAG_BATTLE_RESULT) {
@@ -2809,9 +2813,9 @@ int BattleCharaTask::MoveToMagicCircle(SkillEffect* effect) {
 
 // 0x800EEFDC
 bool BattleCharaTask::IsLimitAttackers() {
-    if (mCharaId == 100801 && GameTask::instance_ != 0 && GameTask::instance_->GetCurrentMap() != 0) {
+    if (mCharaId == db::CHARA_ID_TASHA && GameTask::instance_ != 0 && GameTask::instance_->GetCurrentMap() != 0) {
         MapTask* map = GameTask::instance_->GetCurrentMap();
-        if (map->mType == MapTask::MAP_TYPE_DUNGEON && map->mId == 13) {
+        if (map->mType == MapTask::MAP_TYPE_DUNGEON && map->mId == db::DUNGEON_HARBOR) {
             return false;
         }
     }

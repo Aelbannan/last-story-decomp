@@ -447,7 +447,7 @@ CharaTask* GameScene::CreateFriend(int index) {
          IsNeededByScript(mEventScript, mFriendSetPointList[index], a)) &&
         CheckPageMode(mFriendSetPointList[index])) {
         int charaId = mFriendSetPointList[index].mCharaId;
-        if (charaId >= 199900 && charaId < 200000) {
+        if (charaId >= db::CHARA_ID_PARTY_FIRST && charaId < 200000) {
             charaId = db::GetCharaIdFromPlayerType(Inventory::instance_->GetPlayerOrder(charaId % 100));
         }
         PlayerTask* chara = PlayerTask::SetTask(PlayerManager::instance_, CharaTask::TYPE_FRIEND, charaId);
@@ -1904,7 +1904,7 @@ void GameScene::CreateGimmicks() {
             GimmickCommon::SetTask(this, &mGimmickList[i]);
         }
         if (mMap->GetMapType() == MapTask::MAP_TYPE_TOWN && GameTask::instance_ != 0) {
-            if (mMap->GetMapId() != 3) {
+            if (mMap->GetMapId() != db::DUNGEON_SARMANDLE_TAVERN) {
                 GimmickCommon::SetTask(this, 60000, 1);
             }
             GimmickCommon::SetTask(this, 61000, 1);
@@ -1919,7 +1919,7 @@ void GameScene::CreateTreasureBoxes() {
     if (GameTask::instance_ != 0) {
         if (GameTask::instance_->mIsDungeonFinished != 0) {
             isNew = 1;
-            int flag = GameTask::instance_->GetGlobalFlag(0x392);
+            int flag = GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_VISITED_SUB_MAPS);
             int subId = mMap->GetMapSubId();
             for (int i = 0; i < 8; i++) {
                 if (subId == (flag & 0xF)) {
@@ -1930,10 +1930,11 @@ void GameScene::CreateTreasureBoxes() {
             }
             if (isNew) {
                 GameTask::instance_->SetGlobalFlag(
-                    0x392, (GameTask::instance_->GetGlobalFlag(0x392) << 4) | (subId & 0xF), 1);
+                    GLOBAL_FLAG_VISITED_SUB_MAPS,
+                    (GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_VISITED_SUB_MAPS) << 4) | (subId & 0xF), 1);
             }
         } else {
-            GameTask::instance_->SetGlobalFlag(0x392, 0, 1);
+            GameTask::instance_->SetGlobalFlag(GLOBAL_FLAG_VISITED_SUB_MAPS, 0, 1);
         }
     }
 
@@ -2297,8 +2298,8 @@ int GameScene::StartInteraction(const atn::Vector3& position, const atn::Vector3
                         chara->StartAlleyWay(start, end);
                     } else if (from.mKind == gs::InteractionPoint::KIND_CONSTRICT) {
                         float width = 0.5f;
-                        if (mMap != 0 && mMap->GetMapType() == MapTask::MAP_TYPE_DUNGEON && mMap->GetMapId() == 4 &&
-                            mMap->GetMapSubId() == 1) {
+                        if (mMap != 0 && mMap->GetMapType() == MapTask::MAP_TYPE_DUNGEON &&
+                            mMap->GetMapId() == db::DUNGEON_LIZARD_CAVE && mMap->GetMapSubId() == 1) {
                             if ((start - atn::Vector3(1260.05f, 0.04f, 205.73f)).GetSquareLength() < 1.0f) {
                                 start.Set(1259.11f, 0.1f, 204.26f);
                                 width = 0.7f;
@@ -2468,7 +2469,7 @@ int GameScene::CountLookTargets() const {
             result += static_cast<gmk::WindyItem*>(gimmick)->GetVisibleItemNum();
         }
     }
-    if (GameTask::instance_ != 0 && GameTask::instance_->GetGlobalFlag(0xA1E) > 0) {
+    if (GameTask::instance_ != 0 && GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_NO_LOOK_TARGETS) > 0) {
         result = 0;
     }
     return result;
@@ -2486,7 +2487,7 @@ int GameScene::CountSeekTargets() const {
             }
         }
     }
-    if (GameTask::instance_ != 0 && GameTask::instance_->GetGlobalFlag(0xA1E) > 0) {
+    if (GameTask::instance_ != 0 && GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_NO_LOOK_TARGETS) > 0) {
         result = 0;
     }
     return result;

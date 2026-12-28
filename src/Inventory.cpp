@@ -97,13 +97,13 @@ Inventory::Inventory()
             }
         }
         if (Config::instance_->mIsDemo != 0) {
-            AddItem(100313, 1, 1, 0, 0, 1, 1);
-            AddItem(100320, 1, 1, 0, 0, 1, 1);
-            AddItem(100665, 1, 1, 0, 0, 1, 1);
-            AddItem(200061, 1, 1, 0, 0, 1, 1);
-            AddItem(201061, 1, 1, 0, 0, 1, 1);
-            AddItem(450, 1, 1, 0, 0, 1, 1);
-            AddItem(451, 1, 1, 0, 0, 1, 1);
+            AddItem(100313, 1, 1, 0, 0, 1, 1);  // 「ローグエッジ+5」
+            AddItem(100320, 1, 1, 0, 0, 1, 1);  // 「キラーカッター+5」
+            AddItem(100665, 1, 1, 0, 0, 1, 1);  // 「ファング」
+            AddItem(200061, 1, 1, 0, 0, 1, 1);  // 「ブレイブARMOR+1」
+            AddItem(201061, 1, 1, 0, 0, 1, 1);  // 「ブレイブLEGS+1」
+            AddItem(ITEM_INVISIBLE_DYE_UPPER, 1, 1, 0, 0, 1, 1);
+            AddItem(ITEM_INVISIBLE_DYE_LOWER, 1, 1, 0, 0, 1, 1);
         }
     }
 
@@ -217,34 +217,34 @@ int Inventory::AddItem(int id, int num, int force, int upgrade, int* success, in
             AddLostItem(id);
         }
         if (GameTask::instance_ != 0) {
-            GameTask::instance_->SetGlobalFlagOnce(161);
+            GameTask::instance_->SetGlobalFlagOnce(TUTORIAL_APPRAISAL);
         }
     }
     if (success != 0) {
         *success = added;
     }
     if (GameTask::instance_ != 0) {
-        if (id == 116) {
-            GameTask::instance_->SetGlobalFlagOnce(145);
+        if (id == ITEM_WIZARD_SLAYER) {
+            GameTask::instance_->SetGlobalFlagOnce(TUTORIAL_WIZARD_SLAYER);
         }
-        if (id == 323) {
-            GameTask::instance_->SetGlobalFlagOnce(440);
+        if (id == ITEM_OUTSIDER_PARTICLE) {
+            GameTask::instance_->SetGlobalFlagOnce(TUTORIAL_OUTSIDER_PARTICLE);
         }
         if ((db::IsWeaponItemId(id) || db::IsArmorItemId(id)) && GameTask::instance_->mSceneNo >= 108000) {
-            GameTask::instance_->SetGlobalFlagOnce(328);
+            GameTask::instance_->SetGlobalFlagOnce(TUTORIAL_EQUIPMENT);
         }
         if (item->mMenuCategory == db::Item::CATEGORY_GROWTH &&
             item->mDoping.mKind == db::SkillBase::Doping::KIND_SPD) {
-            GameTask::instance_->SetGlobalFlagOnce(326);
+            GameTask::instance_->SetGlobalFlagOnce(TUTORIAL_AGILITY);
         }
         if (db::IsWeaponItemId(id) && db::GetWeaponByItemId(id)->mIsCursed != 0 &&
             GameTask::instance_->mSceneNo >= 108000) {
-            GameTask::instance_->SetGlobalFlagOnce(337);
+            GameTask::instance_->SetGlobalFlagOnce(TUTORIAL_CURSED_WEAPON);
         }
         if (db::IsArmorItemId(id)) {
             if ((db::GetArmorByItemId(id)->mCategory == 0 && db::GetArmorByItemId(id)->mUpgradeLevel >= 6) ||
                 (db::GetArmorByItemId(id)->mCategory == 1 && db::GetArmorByItemId(id)->mUpgradeLevel >= 7)) {
-                GameTask::instance_->SetGlobalFlagOnce(431);
+                GameTask::instance_->SetGlobalFlagOnce(TUTORIAL_ARMOR_UPGRADE_SKILL);
             }
         }
         if (db::IsWeaponItemId(id)) {
@@ -254,7 +254,7 @@ int Inventory::AddItem(int id, int num, int force, int upgrade, int* success, in
                 (weapon->mSPs[1].mType == db::wp::SP_TYPE_ENCHANT_SWORD &&
                  weapon->mSPs[1].mValue == CharaParam::ATTRIBUTE_STAR) ||
                 (weapon->mCategory == ArmsParam::CATEGORY_SWORD && 399 <= weapon->mNumber && weapon->mNumber <= 405)) {
-                GameTask::instance_->SetGlobalFlagOnce(436);
+                GameTask::instance_->SetGlobalFlagOnce(TUTORIAL_STAR_ELEMENT);
             }
         }
     }
@@ -294,7 +294,9 @@ int Inventory::AddTreasureBoxItem(int treasureId, int showMessage, int index, co
                         BattleTask* battle = BattleTask::instance_;
                         if (battle != 0 &&
                             (skill->mFlags & db::Skill::FLAG_NO_DAMAGE_POPUP) != db::Skill::FLAG_NO_DAMAGE_POPUP &&
-                            (gManager2 == 0 || (skill->mId != 6004 && skill->mId != 20428))) {
+                            (gManager2 == 0 ||
+                             (skill->mId != db::SKILL_ID_ACCELERATE &&
+                              skill->mId != db::SKILL_ID_ONLINE_ANCIENT_BARRIER))) {
                             battle->PopupDamage(result, target->GetPopupDefaultPos(), target, target, 0, 0);
                         }
                     }
@@ -599,10 +601,10 @@ int Inventory::CheckRandomDropItem(int& id, int& num, int fromTreasureBox) {
     int unkNum = 0;
     int found = 1;
     switch (id) {
-        case 10001:
-        case 10005:
-        case 10008:
-        case 10010: {
+        case ITEM_RANDOM_WEAPON:
+        case ITEM_RANDOM_WEAPON_EXPENSIVE:
+        case ITEM_RANDOM_WEAPON_PLUS:
+        case ITEM_RANDOM_WEAPON_RARE: {
             if (!GetRandomDropItemList(list, id, num, fromTreasureBox)) {
                 break;
             }
@@ -612,7 +614,7 @@ int Inventory::CheckRandomDropItem(int& id, int& num, int fromTreasureBox) {
                 }
             }
             float rate = param->mDrop.mWeaponRate;
-            if (id == 10010) {
+            if (id == ITEM_RANDOM_WEAPON_RARE) {
                 rate *= 5.0f;
             }
             if (rate > RandomPercent()) {
@@ -642,16 +644,16 @@ int Inventory::CheckRandomDropItem(int& id, int& num, int fromTreasureBox) {
             }
             break;
         }
-        case 10002:
-        case 10006:
+        case ITEM_RANDOM_ARMOR:
+        case ITEM_RANDOM_ARMOR_EXPENSIVE:
             if (GetRandomDropItemList(list, id, num, fromTreasureBox)) {
                 for (unsigned int i = 0; i < list.size(); i++) {
                     sum += list[i].mRate;
                 }
             }
             break;
-        case 10003:
-        case 10007: {
+        case ITEM_RANDOM_ITEM:
+        case ITEM_RANDOM_GROWTH_ITEM: {
             if (!GetRandomDropItemList(list, id, num, fromTreasureBox)) {
                 break;
             }
@@ -661,7 +663,7 @@ int Inventory::CheckRandomDropItem(int& id, int& num, int fromTreasureBox) {
                 }
             }
             float rate = param->mDrop.mItemRate;
-            if (id == 10007) {
+            if (id == ITEM_RANDOM_GROWTH_ITEM) {
                 rate = param->mDrop.mItemRate2;
             }
             if (rate > RandomPercent()) {
@@ -698,7 +700,7 @@ int Inventory::CheckRandomDropItem(int& id, int& num, int fromTreasureBox) {
                 kindNum[item->mMenuCategory]++;
             }
             int kindRate[10];
-            if (id == 10003) {
+            if (id == ITEM_RANDOM_ITEM) {
                 memset(kindRate, 0, sizeof(kindRate));
                 for (int i = 0; i < 10; i++) {
                     if (kindNum[i] > 0) {
@@ -747,10 +749,10 @@ int Inventory::CheckRandomDropItem(int& id, int& num, int fromTreasureBox) {
         }
     }
     if (mReplaceItems != 0 &&
-        ((GameTask::instance_ != 0 && GameTask::instance_->GetGlobalFlag(283) > 0) ||
+        ((GameTask::instance_ != 0 && GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_SECOND_PLAYTHROUGH) > 0) ||
          (mUseMap != 0 && mMapFlag283 > 0)) &&
-        (id == 311 || id == 312)) {
-        id = 313;
+        (id == ITEM_GNOME_COPPER || id == ITEM_GNOME_SILVER)) {
+        id = ITEM_GNOME_GOLD;
     }
     return found;
 }
@@ -817,10 +819,10 @@ struct CompareArmor {
 
 int Inventory::GetRandomDropItemList(CandidateList& list, int id, int num, int fromTreasureBox) {
     switch (id) {
-        case 10001:
-        case 10005:
-        case 10008:
-        case 10010: {
+        case ITEM_RANDOM_WEAPON:
+        case ITEM_RANDOM_WEAPON_EXPENSIVE:
+        case ITEM_RANDOM_WEAPON_PLUS:
+        case ITEM_RANDOM_WEAPON_RARE: {
             int weaponNum = db::GetArmsParamNumber();
             for (int i = 0; i < weaponNum; i++) {
                 const ArmsParam* weapon = db::GetArmsParamByIndex(i);
@@ -837,13 +839,13 @@ int Inventory::GetRandomDropItemList(CandidateList& list, int id, int num, int f
                         limit = 1;
                     }
                     if (ownedNum >= limit && GameTask::instance_ != 0 && GameTask::instance_->mIsDungeonFinished == 0 &&
-                        GameTask::instance_->GetGlobalFlag(283) <= 0) {
+                        GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_SECOND_PLAYTHROUGH) <= 0) {
                         continue;
                     }
                 }
                 AddCandidate(list, GetItemIdByWeapon(weapon), 1, weapon);
             }
-            if (id == 10008) {
+            if (id == ITEM_RANDOM_WEAPON_PLUS) {
                 int upgradeNum = 0;
                 for (unsigned int i = 0; i < list.size(); i++) {
                     if (static_cast<const ArmsParam*>(list[i].mParam)->mUpgradeLevel > 0) {
@@ -860,7 +862,7 @@ int Inventory::GetRandomDropItemList(CandidateList& list, int id, int num, int f
                     }
                 }
             }
-            if (id == 10005) {
+            if (id == ITEM_RANDOM_WEAPON_EXPENSIVE) {
                 // Only the better half.
                 std::sort(list.begin(), list.end(), CompareWeapon());
                 unsigned int removeNum = list.size() / 2;
@@ -868,7 +870,7 @@ int Inventory::GetRandomDropItemList(CandidateList& list, int id, int num, int f
                     list.pop_back();
                 }
             }
-            if (GameTask::instance_ != 0 && GameTask::instance_->GetGlobalFlag(213) > 0) {
+            if (GameTask::instance_ != 0 && GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_BETTER_TREASURE) > 0) {
                 // Only the other half.
                 std::sort(list.begin(), list.end(), CompareWeapon());
                 unsigned int removeNum = list.size() / 2;
@@ -878,8 +880,8 @@ int Inventory::GetRandomDropItemList(CandidateList& list, int id, int num, int f
             }
             break;
         }
-        case 10002:
-        case 10006: {
+        case ITEM_RANDOM_ARMOR:
+        case ITEM_RANDOM_ARMOR_EXPENSIVE: {
             int armorNum = db::GetEquipParamNumber();
             for (int i = 0; i < armorNum; i++) {
                 const EquipParam* armor = db::GetEquipParamByIndex(i);
@@ -887,14 +889,14 @@ int Inventory::GetRandomDropItemList(CandidateList& list, int id, int num, int f
                     AddCandidate(list, db::GetItemIdByArmor(armor), 1, armor);
                 }
             }
-            if (id == 10006) {
+            if (id == ITEM_RANDOM_ARMOR_EXPENSIVE) {
                 std::sort(list.begin(), list.end(), CompareArmor());
                 unsigned int removeNum = list.size() / 2;
                 for (unsigned int i = 0; i < removeNum; i++) {
                     list.pop_back();
                 }
             }
-            if (GameTask::instance_ != 0 && GameTask::instance_->GetGlobalFlag(213) > 0) {
+            if (GameTask::instance_ != 0 && GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_BETTER_TREASURE) > 0) {
                 std::sort(list.begin(), list.end(), CompareArmor());
                 unsigned int removeNum = list.size() / 2;
                 for (unsigned int i = 0; i < removeNum; i++) {
@@ -903,12 +905,12 @@ int Inventory::GetRandomDropItemList(CandidateList& list, int id, int num, int f
             }
             break;
         }
-        case 10003:
-        case 10007: {
+        case ITEM_RANDOM_ITEM:
+        case ITEM_RANDOM_GROWTH_ITEM: {
             int itemNum = db::GetItemNum();
             for (int i = 0; i < itemNum; i++) {
                 const db::Item* item = db::GetItemByIndex(i);
-                if (id == 10003) {
+                if (id == ITEM_RANDOM_ITEM) {
                     if (item->mMenuCategory == db::Item::CATEGORY_GROWTH ||
                         item->mMenuCategory == db::Item::CATEGORY_TRADE) {
                         continue;
@@ -942,11 +944,11 @@ int Inventory::GetRandomDropItemList(CandidateList& list, int id, int num, int f
             break;
     }
 
-    if ((id >= 10001 && id <= 10008) || id == 10010) {
-        if ((GameTask::instance_ != 0 && GameTask::instance_->GetGlobalFlag(283) > 0) ||
+    if ((id >= ITEM_RANDOM_WEAPON && id <= ITEM_RANDOM_WEAPON_PLUS) || id == ITEM_RANDOM_WEAPON_RARE) {
+        if ((GameTask::instance_ != 0 && GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_SECOND_PLAYTHROUGH) > 0) ||
            (mUseMap != 0 && mMapFlag283 > 0)) {
-            if (fromTreasureBox != 0 || id == 10003 || id == 10007) {
-                const db::Item* item = db::GetItem(323);
+            if (fromTreasureBox != 0 || id == ITEM_RANDOM_ITEM || id == ITEM_RANDOM_GROWTH_ITEM) {
+                const db::Item* item = db::GetItem(ITEM_OUTSIDER_PARTICLE);
                 if (item != 0) {
                     AddItemCandidate(list, item);
                 }
@@ -968,7 +970,7 @@ int Inventory::IsMapBetween(const char* from, const char* to) {
     int mapType = map != 0 ? map->GetMapType() : -1;
     int mapNo = map != 0 ? map->GetMapId() : 0;
     int subNo = map != 0 ? map->GetMapSubId() : 0;
-    if (mapType == MapTask::MAP_TYPE_DUNGEON && mapNo == 9) {
+    if (mapType == MapTask::MAP_TYPE_DUNGEON && mapNo == db::DUNGEON_ARENA) {
         if (subNo == 12) {
             subNo = 2;
         }
@@ -979,7 +981,7 @@ int Inventory::IsMapBetween(const char* from, const char* to) {
             subNo = 6;
         }
     }
-    if (mapType != MapTask::MAP_TYPE_DUNGEON || mapNo == 999) {
+    if (mapType != MapTask::MAP_TYPE_DUNGEON || mapNo == db::DUNGEON_TEST) {
         if (mUseMap == 0) {
             return 1;
         }
@@ -1071,9 +1073,9 @@ int Inventory::GetWeaponRate(int id) const {
             rate = sWeaponRate[weapon->mRank];
         }
         if (GameTask::instance_ != 0) {
-            if (GameTask::instance_->GetGlobalFlag(138) == 1) {
+            if (GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_APPRAISAL) == 1) {
                 rate = 0;
-            } else if (GameTask::instance_->GetGlobalFlag(138) >= 2) {
+            } else if (GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_APPRAISAL) >= 2) {
                 rate = 100;
             }
         }
@@ -1153,7 +1155,7 @@ void Inventory::AdjustReward(int& first, int& second, int playerLevel, int level
             second *= MAX(0.1f, MIN(100.0f, 0.75f * (level - playerLevel) + 1.0f));
         }
     } else {
-        int isUnk = GameTask::instance_ != 0 ? GameTask::instance_->GetGlobalFlag(291) == 0 : 1;
+        int isUnk = GameTask::instance_ != 0 ? GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_FIXED_EXP) == 0 : 1;
         if (isUnk || playerLevel - level > 10) {
             first *= MAX(0.05f, MIN(100.0f, 0.18f * (level - playerLevel) + 1.0f));
             second *= MAX(0.05f, MIN(100.0f, 0.18f * (level - playerLevel) + 1.0f));

@@ -297,7 +297,7 @@ void Em403WarLion::Draw() {
 }
 
 void Em403WarLion::Damaged(AttackInfo& info, int unused) {
-    if (info.mSkill->mId == 10000) {
+    if (info.mSkill->mId == db::SKILL_ID_DEBUG_KILL) {
         ApplyDamage(info);
         DamagedSub(info);
         return;
@@ -307,7 +307,7 @@ void Em403WarLion::Damaged(AttackInfo& info, int unused) {
         mActionMode == ACTION_MODE_DIZZY) {
         info.mForce *= 0.0f;
     }
-    if (info.mSkill->mId == 208) {
+    if (info.mSkill->mId == db::SKILL_ID_GUARD_COUNTER) {
         ApplyDamage(info);
         DamagedSub(info);
         return;
@@ -971,7 +971,7 @@ void Em403WarLion::UpdateNormalAttack() {
     }
     if (mModel.GetMotionFrame(0) >= 19.0f && mModel.GetMotionFrame(0) <= 26.0f) {
         CalcBaseMatrix();
-        BattleTask::instance_->Attack(0, 0, this, db::GetSkill(0x672), mHitId, 0.0f, 30, -1);
+        BattleTask::instance_->Attack(0, 0, this, db::GetSkill(db::SKILL_ID_WAR_LION_ATTACK), mHitId, 0.0f, 30, -1);
     }
 }
 
@@ -997,7 +997,7 @@ void Em403WarLion::UpdateAngerEnd() {
             SetMotion(0x14A, 0.0f, 0, 0);
         } else if (mModel.GetMotionFrame(0) <= 10.0f) {
             CalcBaseMatrix();
-            const db::Skill* skill = db::GetSkill(0x673);
+            const db::Skill* skill = db::GetSkill(db::SKILL_ID_WAR_LION_LANDING);
             BattleTask::instance_->Explode(this, skill, mHitId, mPosition, mRotation, 0.0f, 0, 30, -1, -1, 1.0f);
         }
     } else {
@@ -1030,7 +1030,7 @@ void Em403WarLion::UpdateRoomLight() {
             SetMotion(0x14D, 0.0f, 0, 0);
         } else if (mModel.GetMotionFrame(0) <= 10.0f) {
             CalcBaseMatrix();
-            const db::Skill* skill = db::GetSkill(0x673);
+            const db::Skill* skill = db::GetSkill(db::SKILL_ID_WAR_LION_LANDING);
             BattleTask::instance_->Explode(this, skill, mHitId, mPosition, mRotation, 0.0f, 0, 30, -1, -1, 1.0f);
         }
     } else {
@@ -1056,7 +1056,7 @@ void Em403WarLion::UpdateExplosion() {
     if (mActionState == 0) {
         if (mModel.GetMotionFrame(0) >= 40.0f) {
             mActionState = 1;
-            const db::Skill* skill = db::GetSkill(0x675);
+            const db::Skill* skill = db::GetSkill(db::SKILL_ID_WAR_LION_PRESS);
             BattleTask::instance_->Explode(this, skill, mHitId, mPosition, mRotation, 0.0f, 0, 30, -1, -1, 1.0f);
             GameTask::instance_->SetShake(10, 4.0f, 10.0f);
         }
@@ -1110,7 +1110,8 @@ void Em403WarLion::UpdateJump() {
     mRotation = atn::GetRotationFromDirection(mPosition - previous);
     if (mModel.GetMotionFrame(0) >= 5.0f && mModel.GetMotionFrame(0) <= 25.0f) {
         CalcBaseMatrix();
-        BattleTask::instance_->Attack(0, 0, this, db::GetSkill(0x674), mAttackHitId, 0.0f, 30, -1);
+        BattleTask::instance_->Attack(0, 0, this, db::GetSkill(db::SKILL_ID_WAR_LION_CHARGE), mAttackHitId, 0.0f, 30,
+                                      -1);
     }
 }
 
@@ -1122,7 +1123,7 @@ void Em403WarLion::UpdateJumpEnd() {
     mPosition += mMoveVector;
     if (mModel.GetMotionFrame(0) >= 5.0f && mModel.GetMotionFrame(0) <= 25.0f) {
         CalcBaseMatrix();
-        BattleTask::instance_->Attack(0, 0, this, db::GetSkill(0x674), mHitId, 0.0f, 30, -1);
+        BattleTask::instance_->Attack(0, 0, this, db::GetSkill(db::SKILL_ID_WAR_LION_CHARGE), mHitId, 0.0f, 30, -1);
     }
 }
 
@@ -1150,7 +1151,7 @@ void Em403WarLion::UpdateRush() {
     }
     mPosition += mMoveVector;
     CalcBaseMatrix();
-    const db::Skill* skill = db::GetSkill(0x674);
+    const db::Skill* skill = db::GetSkill(db::SKILL_ID_WAR_LION_CHARGE);
     BattleTask::instance_->Attack(this, skill, mHitId, 0.0f, 30, -1);
     atn::Vector3 hit;
     atn::Vector3 start = mPosition;

@@ -300,7 +300,7 @@ void Em316LastLaser::UpdateLaser() {
         if (gColliList->FindSegmentHit(&entry, mPosition, end, atn::ColliList::QUERY_ONLY_CHARA, &mColliCapsule, 0)) {
             if (entry.mOwner != 0 &&
                 (entry.mOwner->GetFlags() & atn::ColliBase::FLAG_CHARA) == atn::ColliBase::FLAG_CHARA) {
-                const db::Skill* skill = db::GetSkill(1902);
+                const db::Skill* skill = db::GetSkill(db::SKILL_ID_DEFENSE_LASER);
                 CharaTask* chara = (CharaTask*)entry.mOwner->GetOwner();
                 if (!chara->IsIgnoreHit(mHitId, skill)) {
                     atn::Vector3 rotation = atn::GetRotationFromDirection(-direction);

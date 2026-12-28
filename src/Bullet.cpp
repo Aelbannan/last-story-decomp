@@ -587,7 +587,8 @@ void Bullet::HitEntry(const atn::ColliResult& entry) {
             }
         }
     }
-    if (GameVoice::instance_ != 0 && rand() % 2 == 0 && mParam.mSkill->mId >= 328 && mParam.mSkill->mId <= 330 &&
+    if (GameVoice::instance_ != 0 && rand() % 2 == 0 && mParam.mSkill->mId >= db::SKILL_ID_FIREWORK_ARROW_1 &&
+        mParam.mSkill->mId <= db::SKILL_ID_FIREWORK_ARROW_3 &&
         GameTask::instance_ != 0 && !GameTask::instance_->IsBattle() && mOwner != 0) {
         atn::static_vector<CharaTask*, 16> charas;
         for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {

@@ -32,7 +32,7 @@ bool PlayerManager::Query() {
 
 void PlayerManager::CreatePlayer(int mapType) {
     if (mapType == MapTask::MAP_TYPE_MP_COOP || mapType == MapTask::MAP_TYPE_MP_PVP) {
-        int charaId = 700000;
+        int charaId = db::CHARA_ID_MP_ELZA;
         MP::PlayerInfo* info = gManager2->GetMyPlayerInfo();
         if (info != 0) {
             charaId += info->mSetting.mChara;
@@ -47,7 +47,7 @@ void PlayerManager::CreatePlayer(int mapType) {
             AddChara(head);
         }
     } else {
-        PlayerTask* player = PlayerTask::SetTask(this, CharaTask::TYPE_PLAYER, 1);
+        PlayerTask* player = PlayerTask::SetTask(this, CharaTask::TYPE_PLAYER, db::CHARA_ID_ELZA);
         player->SetTaskPause(1);
         player->mScriptID = -1;
     }
@@ -109,13 +109,13 @@ void PlayerManager::SetLeader(PlayerTask* player, int swapScriptId) {
             teamManager->GetTeam(i).FindMembers();
         }
     }
-    if (mHead->mCharaId == 1) {
+    if (mHead->mCharaId == db::CHARA_ID_ELZA) {
         mHead->ResetStrategyAi(0, atn::constant::VEC3_ZERO, 0.0f);
         if (swapScriptId == 0) {
             mHead->Deactivate();
         }
     }
-    if (player->mCharaId == 1) {
+    if (player->mCharaId == db::CHARA_ID_ELZA) {
         player->mScriptID = -1;
         if (swapScriptId == 0) {
             player->Activate();

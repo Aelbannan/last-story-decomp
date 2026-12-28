@@ -105,7 +105,7 @@ EnemyTrista::EnemyTrista(atn::Task* parent, const gs::NpcSetPoint* point)
     mShinganEfp.LoadRequest(sShinganEfp);
     mShinganLoopEfp.LoadRequest(sShinganLoopEfp);
     mShinganEndEfp.LoadRequest(sShinganEndEfp);
-    mAvoidSkills.push_back(db::GetSkill(200));
+    mAvoidSkills.push_back(db::GetSkill(db::SKILL_ID_MELEE));
 }
 
 bool EnemyTrista::Query() {

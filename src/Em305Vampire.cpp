@@ -291,10 +291,10 @@ void Em305Vampire::Draw() {
 }
 
 void Em305Vampire::Damaged(AttackInfo& info, int unused) {
-    if (info.mSkill->mId == 10000) {
+    if (info.mSkill->mId == db::SKILL_ID_DEBUG_KILL) {
         ApplyDamage(info);
         DamagedSub(info);
-    } else if (mWeakenTimer <= 0 && info.mSkill->mId != 308) {
+    } else if (mWeakenTimer <= 0 && info.mSkill->mId != db::SKILL_ID_SILVER_ARROW) {
         info.mResult.mAmount = 0;
         info.mHitEffectType = info.mSkill->mHitEffectType;
         info.mEffectKind = AttackInfo::EFFECT_KIND_GUARDED;
@@ -316,7 +316,7 @@ void Em305Vampire::Damaged(AttackInfo& info, int unused) {
         if (mActionMode == ACTION_MODE_STUN) {
             info.mFlags |= AttackInfo::FLAG_CRITICAL;
         }
-        if (info.mSkill->mId == 308) {
+        if (info.mSkill->mId == db::SKILL_ID_SILVER_ARROW) {
             if (mSkill308Hit == 0) {
                 GameTask::instance_->SetLocalFlag(4, 2);
                 mSkill308Hit = 1;
@@ -331,12 +331,12 @@ void Em305Vampire::Damaged(AttackInfo& info, int unused) {
 }
 
 void Em305Vampire::DamagedSub(AttackInfo& info) {
-    if (info.mSkill->mId == 308) {
+    if (info.mSkill->mId == db::SKILL_ID_SILVER_ARROW) {
         mSilverArrowHitCount++;
         if (mSilverArrowHitCount >= mSilverArrowCount) {
             StartWeaken();
         }
-    } else if (info.mSkill->mId == 6033) {
+    } else if (info.mSkill->mId == db::SKILL_ID_SHADOW_STITCH) {
         StartStun();
     } else if (mXxxState == 0) {
         mXxxState = 1;

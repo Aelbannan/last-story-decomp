@@ -301,8 +301,8 @@ int CanEquipWeapon(const ArmsParam* weapon, int player, int slot) {
                     result = 1;
                 }
                 GetArmsParam(0, Inventory::instance_->mEquipInfos[0].mWeapon[slot].mNumber);  // the result is not used
-                if (GameTask::instance_ != 0 && GameTask::instance_->GetGlobalFlag(917) &&
-                    GameTask::instance_->GetGlobalFlag(918)) {
+                if (GameTask::instance_ != 0 && GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_ZANGURG_DEFEATED) &&
+                    GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_ZANGURG_SWORD_TIME)) {
                     result = 0;
                 }
             } else if (weapon->mCategory == ArmsParam::CATEGORY_CROSSBOW) {

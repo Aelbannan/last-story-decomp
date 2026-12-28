@@ -557,12 +557,12 @@ void Em204Mulue::Damaged(AttackInfo& info, int unused) {
         !mStatus.IsDefenseDown()) {
         info.mIsGuarded = 1;
     }
-    if (info.mSkill != 0 && info.mSkill->mId == 204) {
+    if (info.mSkill != 0 && info.mSkill->mId == db::SKILL_ID_THRUST_MURUU) {
         info.mIgnoreFlags |= AttackInfo::FLAG_CRITICAL;
     }
     ApplyDamage(info);
     DamagedSub(info);
-    if (info.mSkill != 0 && info.mSkill->mId == 204) {
+    if (info.mSkill != 0 && info.mSkill->mId == db::SKILL_ID_THRUST_MURUU) {
         info.mResultFlags |= AttackInfo::FLAG_CRITICAL;
     }
 }
@@ -917,7 +917,7 @@ void Em204Mulue::UpdateThrow() {
     if (mCaughtPlayer != 0 && mModel.GetMotionFrame(0) > 31.0f && mModel.GetMotionFrame(0) <= 32.0f) {
         Battle::ApplyResult result;
         result.mKind = Battle::ApplyResult::KIND_HIT;
-        const db::Skill* skill = db::GetSkill(1204);
+        const db::Skill* skill = db::GetSkill(db::SKILL_ID_MURUU_SLAM);
         CalcBaseMatrix();
         Battle::ApplySkillChara(&result, skill, this, mTarget, 0, Battle::gNullFactor, 0, 0);
         atn::Vector3 position = mTarget->GetDamageSphere(0)->mPosition;
@@ -1097,7 +1097,8 @@ void Em204Mulue::UpdateSpinBack() {
         direction.y = 0.0f;
         mPosition += direction * 10.0f;
         atn::Vector3 position = mModel.GetNodeMatrix("hips")->GetTranslation();
-        BattleTask::Order()->Explode(this, db::GetSkill(1205), 1000, position, mRotation, 0.0f, 0, 30, -1, -1, 1.0f);
+        BattleTask::Order()->Explode(this, db::GetSkill(db::SKILL_ID_MURUU_MOVE), 1000, position, mRotation, 0.0f, 0,
+                                     30, -1, -1, 1.0f);
     }
     if (mStaggerHitCount > 0 && mActionTimer <= 35.0f) {
         ShootStings(mActionTimer % 10 == 5, mStaggerHitCount >= 1);

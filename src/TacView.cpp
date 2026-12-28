@@ -639,7 +639,7 @@ void TacView::SetCommand(BattleCharaTask* chara, int direction) {
             chara->SetNextAction(command);
         } else if (no == COMMON_SKILL_RETURN) {
             AiTarget* aiTarget = AIManager::Instance() != 0 ? AIManager::Instance()->FindTarget(owner, 0) : 0;
-            if (aiTarget != 0 && aiTarget->mSkill != 0 && aiTarget->mSkill->mId == 20413) {
+            if (aiTarget != 0 && aiTarget->mSkill != 0 && aiTarget->mSkill->mId == db::SKILL_ID_BERSERKER) {
                 mCommand.mCanStart = 0;
             }
         } else if (no == COMMON_SKILL_ESCAPE) {
@@ -667,8 +667,8 @@ void TacView::SetCommand(BattleCharaTask* chara, int direction) {
         }
     } else if (owner->mType == CharaTask::TYPE_PLAYER) {
         switch (skill->mId) {
-            case 6024:
-            case 6033: {
+            case db::SKILL_ID_DEATH_SENTENCE:
+            case db::SKILL_ID_SHADOW_STITCH: {
                 Area area;
                 area.mKind = TacView::Area::KIND_AREA;
                 area.mPosition = chara->mPosition;
@@ -677,9 +677,9 @@ void TacView::SetCommand(BattleCharaTask* chara, int direction) {
                 mArea = area;
                 break;
             }
-            case 6042:
-            case 6043:
-            case 6044: {
+            case db::SKILL_ID_BIG_BANG:
+            case db::SKILL_ID_METEOR:
+            case db::SKILL_ID_ABSOLUTE_ZERO: {
                 Area area;
                 area.mKind = TacView::Area::KIND_AREA;
                 area.mPosition = chara->mPosition;
@@ -689,8 +689,8 @@ void TacView::SetCommand(BattleCharaTask* chara, int direction) {
                 mArea = area;
                 break;
             }
-            case 20411:
-            case 6025: {
+            case db::SKILL_ID_FULL_GUARD:
+            case db::SKILL_ID_FULL_COUNTER: {
                 Area area;
                 area.mKind = TacView::Area::KIND_AREA;
                 area.mPosition = chara->mPosition;
@@ -700,14 +700,15 @@ void TacView::SetCommand(BattleCharaTask* chara, int direction) {
                 break;
             }
         }
-    } else if (skill->mId == 20411 || skill->mId == 6025) {
+    } else if (skill->mId == db::SKILL_ID_FULL_GUARD || skill->mId == db::SKILL_ID_FULL_COUNTER) {
         Area area;
         area.mKind = TacView::Area::KIND_AREA;
         area.mPosition = chara->mPosition;
         area.mRadius = skill->mEffect.mRadius;
         area.mIsFixed = true;
         mArea = area;
-    } else if (IsAttackMagic(skill) || skill->mId == 6024 || skill->mId == 6033) {
+    } else if (IsAttackMagic(skill) || skill->mId == db::SKILL_ID_DEATH_SENTENCE ||
+               skill->mId == db::SKILL_ID_SHADOW_STITCH) {
         if (chara->mType != CharaTask::TYPE_ENEMY) {
             int enemyNum = 0;
             for (EnemyTask* enemy = EnemyManager::instance_ != 0 ? EnemyManager::instance_->GetCharaTop() : 0;
@@ -733,8 +734,8 @@ void TacView::StartCommandMotion(CharaTask* chara, int kind) {
     switch (db::GetPlayerTypeFromCharaId(chara->mCharaId)) {
         case db::PLAYER_TYPE_KANAN:
         case db::PLAYER_TYPE_MANAMIA:
-        case 9:
-        case 10:
+        case db::PLAYER_TYPE_AL:
+        case db::PLAYER_TYPE_KANAN_TORN_DRESS:
             if (kind == PlayerSkillParam::SKILL_AI_RECOVER || kind == PlayerSkillParam::SKILL_AI_BUFFER ||
                 kind == PlayerSkillParam::SKILL_TENSION_MAX) {
                 chara->SetAiTargetTable(9104);
@@ -778,14 +779,14 @@ void TacView::StartCommandMotion(CharaTask* chara, int kind) {
                 chara->SetAiTargetTable(9103);
             }
             break;
-        case 11:
+        case db::PLAYER_TYPE_LOTTA:
             if (kind == Command::KIND_ESCAPE) {
                 chara->SetAiTargetTable(rand() % 2 == 0 ? 10213 : 10214);
             } else {
                 chara->SetAiTargetTable(9101);
             }
             break;
-        case 14:
+        case db::PLAYER_TYPE_LOTTA_DG019:
             if (kind == Command::KIND_ESCAPE) {
                 chara->SetAiTargetTable(rand() % 2 == 0 ? 10213 : 10214);
             } else if (kind == Command::KIND_ARCHER) {
@@ -816,8 +817,8 @@ int TacView::GetMotionDirection(const BattleCharaTask* chara) const {
     switch (db::GetPlayerTypeFromCharaId(chara->mCharaId)) {
         case db::PLAYER_TYPE_KANAN:
         case db::PLAYER_TYPE_MANAMIA:
-        case 9:
-        case 10:
+        case db::PLAYER_TYPE_AL:
+        case db::PLAYER_TYPE_KANAN_TORN_DRESS:
             if (motion == 9103) {
                 return 2;
             } else if (motion == 10213 || motion == 10214) {
@@ -846,9 +847,9 @@ int TacView::GetMotionDirection(const BattleCharaTask* chara) const {
                 return 3;
             }
             return 1;
-        case 11:
+        case db::PLAYER_TYPE_LOTTA:
             return 1;
-        case 14:
+        case db::PLAYER_TYPE_LOTTA_DG019:
             if (motion == 9102) {
                 return 2;
             } else if (motion == 10213 || motion == 10214) {
@@ -890,8 +891,8 @@ void TacView::Open() {
     SelectTarget(mCharaIndex);
     UpdateActiveCommands(0);
     if (GameTask::instance_ != 0) {
-        GameTask::instance_->SetGlobalFlagOnce(187);
-        GameTask::instance_->SetGlobalFlagOnce(188);
+        GameTask::instance_->SetGlobalFlagOnce(TUTORIAL_TARGET);
+        GameTask::instance_->SetGlobalFlagOnce(TUTORIAL_RETURN);
     }
     if (atn::Pad::instance_->On(atn::Pad::PORT_0, atn::Pad::KEY_0) ||
         atn::Pad::instance_->On(atn::Pad::PORT_0, atn::Pad::KEY_1) ||
@@ -980,24 +981,25 @@ void TacView::SelectTarget(const atn::Vector3& position, const atn::Vector3& mov
                 const db::SkillBase* skill = effect->GetSkill();
                 if (skill != 0) {
                     switch (skill->mId) {
-                        case 7:
-                        case 10:
-                        case 13:
-                        case 16:
-                        case 17:
-                        case 18:
-                        case 20:
-                        case 1752:
-                        case 20216:
-                            skill = db::GetSkill(30001);
+                        case db::SKILL_ID_HEAL_ENEMY:
+                        case db::SKILL_ID_HEAL_ENEMY_SMALL:
+                        case db::SKILL_ID_HEAL_DOPPELGANGER:
+                        case db::SKILL_ID_HEAL_FRIEND_LONG:
+                        case db::SKILL_ID_HEAL_ENEMY_WEAK:
+                        case db::SKILL_ID_HEAL_FRIEND_TRIAL_3:
+                        case db::SKILL_ID_HEAL_FRIEND_TRIAL_4:
+                        case db::SKILL_ID_HEAL_DOPPELGANGER_2:
+                        case db::SKILL_ID_HEAL:
+                            skill = db::GetSkill(db::SKILL_ID_HEAL_CIRCLE_NAME);
                             break;
                     }
-                    if (skill->mId == 20217) {
-                        skill = db::GetSkill(30002);
+                    if (skill->mId == db::SKILL_ID_RECOVER) {
+                        skill = db::GetSkill(db::SKILL_ID_RECOVER_CIRCLE_NAME);
                     }
-                    if ((skill->mId == 20204 || skill->mId == 20205) && target.GetSkillEffect()->mOwner != 0 &&
+                    if ((skill->mId == db::SKILL_ID_FLARE_CIRCLE || skill->mId == db::SKILL_ID_PROMINENCE_CIRCLE) &&
+                        target.GetSkillEffect()->mOwner != 0 &&
                         target.GetSkillEffect()->mOwner->mType == CharaTask::TYPE_ENEMY) {
-                        skill = db::GetSkill(3007);
+                        skill = db::GetSkill(db::SKILL_ID_FLARE_CIRCLE_ENEMY);
                     }
                     if (skill->mLaunchKind == 4 || skill->mLaunchKind == 0) {
                         skill = 0;
@@ -1005,12 +1007,14 @@ void TacView::SelectTarget(const atn::Vector3& position, const atn::Vector3& mov
                 }
                 if (skill != 0) {
                     const db::SkillBase* nameSkill = effect->GetSkill();
-                    if (nameSkill != 0 && (nameSkill->mId == 20216 || nameSkill->mId == 20217)) {
-                        nameSkill = db::GetSkill(30000);
+                    if (nameSkill != 0 &&
+                        (nameSkill->mId == db::SKILL_ID_HEAL || nameSkill->mId == db::SKILL_ID_RECOVER)) {
+                        nameSkill = db::GetSkill(db::SKILL_ID_HEAL_HELP);
                     }
-                    if ((nameSkill->mId == 20204 || nameSkill->mId == 20205) && effect->mOwner != 0 &&
+                    if ((nameSkill->mId == db::SKILL_ID_FLARE_CIRCLE ||
+                         nameSkill->mId == db::SKILL_ID_PROMINENCE_CIRCLE) && effect->mOwner != 0 &&
                         effect->mOwner->mType == CharaTask::TYPE_ENEMY) {
-                        nameSkill = db::GetSkill(3007);
+                        nameSkill = db::GetSkill(db::SKILL_ID_FLARE_CIRCLE_ENEMY);
                     }
                     GameUI::instance_->ShowSkillInfo(skill, nameSkill);
                     mUnk15D4 = true;
@@ -1116,12 +1120,12 @@ void TacView::ListTargets(int mode) {
             AddMember(list, PlayerManager::Order()->GetPlayerByType(db::PLAYER_TYPE_SEIREN));
             AddMember(list, PlayerManager::Order()->GetPlayerByType(db::PLAYER_TYPE_JACKAL));
             AddMember(list, PlayerManager::Order()->GetPlayerByType(db::PLAYER_TYPE_KANAN));
-            AddMember(list, PlayerManager::Order()->GetPlayerByType(9));
-            AddMember(list, PlayerManager::Order()->GetPlayerByType(10));
+            AddMember(list, PlayerManager::Order()->GetPlayerByType(db::PLAYER_TYPE_AL));
+            AddMember(list, PlayerManager::Order()->GetPlayerByType(db::PLAYER_TYPE_KANAN_TORN_DRESS));
             AddMember(list, PlayerManager::Order()->GetPlayerByType(db::PLAYER_TYPE_YURIS));
             AddMember(list, PlayerManager::Order()->GetPlayerByType(db::PLAYER_TYPE_MANAMIA));
-            AddMember(list, PlayerManager::Order()->GetPlayerByType(11));
-            AddMember(list, PlayerManager::Order()->GetPlayerByType(14));
+            AddMember(list, PlayerManager::Order()->GetPlayerByType(db::PLAYER_TYPE_LOTTA));
+            AddMember(list, PlayerManager::Order()->GetPlayerByType(db::PLAYER_TYPE_LOTTA_DG019));
         }
         for (PlayerTask* player = PlayerManager::Order()->GetCharaTop(); player != 0; player = player->GetNext()) {
             for (int i = 0; GUEST_ID[i] > 0; i++) {

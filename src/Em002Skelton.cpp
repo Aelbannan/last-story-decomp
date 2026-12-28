@@ -83,7 +83,8 @@ void Em002Skelton::ControlDeadNpc() {
         mModel.SetMotionFrame(0, mModel.GetMotionEndFrame(0));
         if (mReviveWait < 0) {
             Battle::ApplyResult result;
-            Battle::ApplySkillChara(&result, db::GetSkill(10002), this, this, 0, Battle::gNullFactor, 0, 0);
+            Battle::ApplySkillChara(&result, db::GetSkill(db::SKILL_ID_REVIVAL_SKELETON), this, this, 0,
+                                    Battle::gNullFactor, 0, 0);
             mRestLife--;
         }
         mReviveWait--;

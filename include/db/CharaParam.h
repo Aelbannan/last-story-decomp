@@ -230,11 +230,93 @@ struct MotionAttack {
     int mKnockdownMotionNos[4];  // +0x48, column 「Knockdown1」 to 「Knockdown4」, motion number or -1
 };
 
+// Ids of characters that the code compares with. The names are the words of the fourth column of chara_id_table_xx.u16
+// (ELZA, KANAN, ...) or translate its other titles.
+enum {
+    CHARA_ID_ELZA = 1,                           // ELZA
+    CHARA_ID_ELZA_MARK = 2,                      // 「エルザ（痣あり）」
+    CHARA_ID_ELZA_DARK_BLUE_MARK = 3,            // 「エルザ・色黒（青痣）」
+    CHARA_ID_ELZA_DARK_WHITE_MARK = 4,           // 「エルザ・色黒（白痣）」
+    CHARA_ID_KANAN = 100101,                     // KANAN
+    CHARA_ID_AL = 100102,                        // AL, 「カナンＡ（ローブ）」
+    CHARA_ID_KANAN_TORN_DRESS = 100103,          // 「カナン（ドレス破いた後）」
+    CHARA_ID_KANAN_BALL_DRESS = 100105,          // 「カナン(舞踏会の青ドレス)」
+    CHARA_ID_KANAN_WEDDING_DRESS = 100107,       // 「カナン(結婚式の白ドレス)」
+    CHARA_ID_KANAN_WEDDING_DRESS_MINI = 100108,  // 「カナン(結婚式の白ドレス・ミニ)」
+    CHARA_ID_KANAN_DG016 = 100110,               // 「カナン（dg016イベント用ハイポリモデル）」
+    CHARA_ID_QUARK = 100201,                     // QUARK
+    CHARA_ID_QUARK_SCABBARD = 100203,            // 「クォーク(腕のアザなし　サヤのみ)」
+    CHARA_ID_SEIREN = 100301,                    // SEIREN
+    CHARA_ID_YURIS = 100401,                     // YURIS
+    CHARA_ID_MANAMIA = 100501,                   // MANAMIA
+    CHARA_ID_JACKAL = 100601,                    // JACKAL
+    CHARA_ID_TRISTA = 100701,                    // TRISTA
+    CHARA_ID_TASHA = 100801,                     // TASHA
+    CHARA_ID_JILL = 100901,                      // JILL
+    CHARA_ID_ARGANAN = 101001,                   // ARGANAN
+    CHARA_ID_LOTTA = 101101,                     // LOTTA
+    CHARA_ID_LOTTA_DG019 = 101102,               // 「ロッタ（地下の抜け道用）」
+    CHARA_ID_PARTY_FIRST = 199900,               // 「同行中の仲間１」 has 199901: the last two digits are the place in the party
+    CHARA_ID_PARTY_LAST = 199999,
+    CHARA_ID_BLACK_WIDOW = 200205,               // 「グルグ船・ブラックウィドウ」
+    CHARA_ID_LIZARD_BLADE = 200404,              // 「リザードブレイド」
+    CHARA_ID_ZESHA = 200561,                     // ZESHA
+    CHARA_ID_ZEFA = 200562,                      // ZEFA
+    CHARA_ID_KANAN_TORN_DRESS_2 = 200570,        // 「カナン（ドレス・破った後）」
+    CHARA_ID_ZOLA = 201004,                      // ZOLA
+    CHARA_ID_TASHA_2 = 201353,                   // TASHA
+    CHARA_ID_UNDEAD_MAGE_SKULL = 201612,         // 「アンデッドメイジ(しゃれこうべドロップ)」
+    CHARA_ID_FALSE_ELZA = 201708,                // 「偽エルザ（ドッペル変身）」
+    CHARA_ID_FALSE_QUARK = 201709,               // 「偽クォーク（ドッペル変身）」
+    CHARA_ID_FALSE_MANAMIA = 201722,             // 「偽マナミア（ドッペル変身）」
+    CHARA_ID_FALSE_YURIS = 201723,               // 「偽ユーリス（ドッペル変身）」
+    CHARA_ID_FALSE_FRIEND_FIRST = 201750,  // 「再訪用偽仲間1（ドッペル変身）」 has 201751: the last digit is the place in the party
+    CHARA_ID_FALSE_FRIEND_LAST = 201759,
+    CHARA_ID_RURI_KNIGHT = 203001,               // 「ルリ兵士:瑠璃城潜入」
+    CHARA_ID_SUMMONED_GURG_GUARD = 203900,       // 「グルグガード(サモンドロップ)」
+    CHARA_ID_YURIS_2 = 203922,                   // YURIS
+    CHARA_ID_MANAMIA_2 = 203923,                 // MANAMIA
+    CHARA_ID_JACKAL_2 = 203924,                  // JACKAL
+    CHARA_ID_SUMMONED_GURG_HEALER = 203932,      // 「グルグヒーラー(サモン用)」
+    CHARA_ID_ZANGURG = 300501,                   // ZANGURG
+    CHARA_ID_GHOUL = 301001,                     // GHOUL, 「グール：盗賊団の蔵」
+    CHARA_ID_DOPPELGANGER = 301701,              // DOPPEL GANGER
+    CHARA_ID_KRAKEN = 302301,                    // KRAKEN
+    CHARA_ID_JILL_LAST_FORM = 303706,            // 「ジル最終形態（剣を鞘から抜いた）」
+    CHARA_ID_LAST_COCOON_QUADRUPED = 303903,     // 「繭の魔物（第三形態・四つ足）」
+    CHARA_ID_MAD_KRAKEN = 304201,                // MAD KRAKEN
+    CHARA_ID_TIMID_MAN = 600802,                 // 「気弱な男性」
+    CHARA_ID_MP_ELZA = 700000,                   // the characters of the multiplayer mode begin here
+    CHARA_ID_MP_QUARK = 700001,
+    CHARA_ID_MP_SEIREN = 700002,
+    CHARA_ID_MP_YURIS = 700003,
+    CHARA_ID_MP_JACKAL = 700004,
+    CHARA_ID_MP_MANAMIA = 700005,
+    CHARA_ID_MP_KANAN = 700006,
+    CHARA_ID_MP_TASHA = 700007,
+    CHARA_ID_MP_TRISTA = 700008,
+    CHARA_ID_MP_LIZARD_ELITE = 700013,
+    CHARA_ID_MP_GURG_GUARD = 700014,
+    CHARA_ID_MP_GURG_MAGE = 700015,
+    CHARA_ID_MP_GURG_ELITE = 700016,
+    CHARA_ID_MP_ZESHA = 700017,
+    CHARA_ID_MP_ZEFA = 700018,
+    CHARA_ID_MP_UNDEAD_W_SWORD = 700019,
+    CHARA_ID_MP_UNDEAD_MAGE = 700020,
+    CHARA_ID_MP_ZANGURG = 700022,
+    CHARA_ID_MP_BERITH = 700023,                 // BERITH, 「神獣　ベリト」
+    CHARA_ID_MP_END = 700026,
+    CHARA_ID_MP_KRAKEN = 700104
+};
+
 // Types of the players. CanEquipWeapon tests the bits that LoadWeaponParam sets for the texts "elza", "yuris", "kanan",
-// "quark", "seiren", "manamia" and "jackal"; the types from 7 on have no name.
+// "quark", "seiren", "manamia" and "jackal"; the names from 7 on are descriptive, after the character ids of
+// GetCharaIdFromPlayerType.
 enum {
     PLAYER_TYPE_ELZA = 0, PLAYER_TYPE_KANAN = 1, PLAYER_TYPE_QUARK = 2, PLAYER_TYPE_SEIREN = 3, PLAYER_TYPE_YURIS = 4,
-    PLAYER_TYPE_MANAMIA = 5, PLAYER_TYPE_JACKAL = 6
+    PLAYER_TYPE_MANAMIA = 5, PLAYER_TYPE_JACKAL = 6, PLAYER_TYPE_TRISTA = 7, PLAYER_TYPE_TASHA = 8, PLAYER_TYPE_AL = 9,
+    PLAYER_TYPE_KANAN_TORN_DRESS = 10, PLAYER_TYPE_LOTTA = 11, PLAYER_TYPE_KANAN_BALL_DRESS = 12,
+    PLAYER_TYPE_QUARK_SCABBARD = 13, PLAYER_TYPE_LOTTA_DG019 = 14
 };
 
 int GetPlayerTypeFromCharaId(int id);                      // 0x80219558, -1 if it is no player character

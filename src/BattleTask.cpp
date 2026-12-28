@@ -186,7 +186,7 @@ BattleTask* BattleTask::instance_;
 // Is the sphere protected against the skill? Inlined in 0x800FBA9C, 0x800FBE70 and 0x800FC1D0; descriptive name.
 static inline bool IsGuardSphere(int flags, const db::Skill* skill) {
     bool result = false;
-    if (skill->mId == 203) {
+    if (skill->mId == db::SKILL_ID_SLASH) {
         if ((flags & CharaTask::DamageSphere::FLAG_NO_SKILL_203) == CharaTask::DamageSphere::FLAG_NO_SKILL_203) {
             result = true;
         }
@@ -228,7 +228,8 @@ static inline const Arms* GetAttackArms(const CharaTask* chara) {
 static inline bool IsGimmickSkill(const db::Skill* skill) {
     bool result = true;
     int id = skill->mId;
-    if ((id >= 503 && id <= 505) || (id >= 513 && id <= 515)) {
+    if ((id >= db::SKILL_ID_GATHERING_EXPLOSION_1 && id <= db::SKILL_ID_GATHERING_EXPLOSION_3) ||
+        (id >= db::SKILL_ID_RED_GATHERING_EXPLOSION_1 && id <= db::SKILL_ID_RED_GATHERING_EXPLOSION_3)) {
         result = false;
     }
     return result;
@@ -285,8 +286,10 @@ static inline bool IsNoHeadChara(const CharaTask* chara) {
 
 // Skills that count as a hit of the weapon. Inlined in 0x800FDF14; the name is a guess.
 static inline bool IsWeaponSkill(const db::Skill* skill) {
-    if (skill != 0 && (skill->mId == 204 || skill->mId == 209 || skill->mId == 213 || skill->mId == 1468 ||
-                       skill->mId == 1624)) {
+    if (skill != 0 &&
+        (skill->mId == db::SKILL_ID_THRUST_MURUU || skill->mId == db::SKILL_ID_THRUST_SPIDER ||
+         skill->mId == db::SKILL_ID_THRUST_KRAKEN || skill->mId == db::SKILL_ID_THRUST_LAST_COCOON ||
+         skill->mId == db::SKILL_ID_THRUST_GHOUL_HEAD)) {
         return true;
     }
     return false;
@@ -934,7 +937,7 @@ void BattleTask::Execute() {
                 } else {
                     chara->GetAIData()->mHoldBack = !isLocked && !hasTarget && !hasMorale;
                 }
-                if (GameTask::instance_->GetGlobalFlag(905) == 1) {
+                if (GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_FRIENDS_HOLD_BACK) == 1) {
                     chara->GetAIData()->mHoldBack = 1;
                 }
             } else {
@@ -1614,26 +1617,28 @@ int BattleTask::Attack(AttackResult* results, int resultMax, CharaTask* attacker
             if (attacker->mStatus.FindWeaponSP(db::wp::SP_TYPE_INTERNAL_EXPLOSION) != 0 ||
                 attacker->mStatus.FindBuffSP(db::wp::SP_TYPE_INTERNAL_EXPLOSION) != 0) {
                 int id = instance_->GetHitId();
-                Explode(attacker, db::GetSkill(9001), id, position, attacker->mRotation, 0.0f, 0, 30, -1, -1, 1.0f);
+                Explode(attacker, db::GetSkill(db::SKILL_ID_WEAPON_INNER_EXPLOSION), id, position, attacker->mRotation,
+                        0.0f, 0, 30, -1, -1, 1.0f);
             }
             if (attacker->mStatus.FindWeaponSP(db::wp::SP_TYPE_LIGHTNING) != 0 ||
                 attacker->mStatus.FindBuffSP(db::wp::SP_TYPE_LIGHTNING) != 0) {
                 int id = instance_->GetHitId();
-                Explode(attacker, db::GetSkill(9002), id, front, attacker->mRotation, 0.0f, 0, 30, -1, -1, 1.0f);
+                Explode(attacker, db::GetSkill(db::SKILL_ID_WEAPON_THUNDER), id, front, attacker->mRotation, 0.0f, 0,
+                        30, -1, -1, 1.0f);
             }
             if (attacker->mStatus.FindWeaponSP(db::wp::SP_TYPE_GROUNDER) != 0 ||
                 attacker->mStatus.FindBuffSP(db::wp::SP_TYPE_GROUNDER) != 0) {
                 CharaTask* target = targets[i].mChara;
-                if (target->mCharaId == 303903 && target->GetDamageSphere(2) != 0) {
+                if (target->mCharaId == db::CHARA_ID_LAST_COCOON_QUADRUPED && target->GetDamageSphere(2) != 0) {
                     int id = instance_->GetHitId();
-                    Explode(attacker, db::GetSkill(9003), id,
+                    Explode(attacker, db::GetSkill(db::SKILL_ID_WEAPON_GRANDA), id,
                             target->GetDamageSphere(2)->mPosition -
                                 atn::Vector3(0.0f, target->GetDamageSphere(2)->mRadius, 0.0f) + target->GetDirection(),
                             attacker->mRotation, 0.0f, 0, 30, -1, -1, 1.0f);
                 } else {
                     int id = instance_->GetHitId();
-                    Explode(attacker, db::GetSkill(9003), id, target->mPosition + target->GetDirection(),
-                            attacker->mRotation, 0.0f, 0, 30, -1, -1, 1.0f);
+                    Explode(attacker, db::GetSkill(db::SKILL_ID_WEAPON_GRANDA), id,
+                            target->mPosition + target->GetDirection(), attacker->mRotation, 0.0f, 0, 30, -1, -1, 1.0f);
                 }
             }
             if (attacker->mStatus.FindWeaponSP(db::wp::SP_TYPE_GOLD) != 0) {
@@ -2245,7 +2250,7 @@ void BattleTask::ApplyExplodeHit(CharaTask* attacker, CharaTask* target, int no,
                                  AttackInfo* result) {
     if (gManager2 != 0 && (target->mStatus.mSkillFlags & db::Skill::FLAG_NO_DAMAGE) == db::Skill::FLAG_NO_DAMAGE &&
         skill != 0 &&
-        (skill->mId == 322 || skill->mId == 305)) {
+        (skill->mId == db::SKILL_ID_STICKY_ARROW_ENEMY || skill->mId == db::SKILL_ID_PARALYSIS_ARROW_ENEMY)) {
         Battle::ApplyResult damage;
         damage.mAmount = 0;
         damage.mKind = Battle::ApplyResult::KIND_HIT;
@@ -2286,10 +2291,10 @@ void BattleTask::ApplyExplodeHit(CharaTask* attacker, CharaTask* target, int no,
         mAttackInfo.mForce = -target->GetDirection();
     }
     mAttackInfo.mForce *= force;
-    if (attacker != 0 && target->GetHide() && mAttackInfo.mSkill->mId == 313) {
+    if (attacker != 0 && target->GetHide() && mAttackInfo.mSkill->mId == db::SKILL_ID_BURST_ARROW_ENEMY) {
         mAttackInfo.mForce *= 0.0f;
     }
-    if (mAttackInfo.mSkill != 0 && mAttackInfo.mSkill->mId == 213) {
+    if (mAttackInfo.mSkill != 0 && mAttackInfo.mSkill->mId == db::SKILL_ID_THRUST_KRAKEN) {
         mAttackInfo.mFlags |= AttackInfo::FLAG_CRITICAL;
     }
     ApplyHit(mAttackInfo);
@@ -2339,7 +2344,7 @@ int BattleTask::ApplyBulletHit(CharaTask* attacker, CharaTask* target, int no, c
         skill != 0 &&
         (skill->mFlags & db::Skill::FLAG_IGNORE_NO_DAMAGE) != db::Skill::FLAG_IGNORE_NO_DAMAGE) {
         if (attacker != 0 && attacker->mIdTable->mSpecialType == SpecialEnemyBase::TYPE_EM204) {
-            GameTask::instance_->SetGlobalFlagOnce(316);
+            GameTask::instance_->SetGlobalFlagOnce(TUTORIAL_BARRIER_EFFECT);
         }
         Battle::ApplyResult damage;
         damage.mAmount = 0;
@@ -2379,7 +2384,7 @@ int BattleTask::ExecDeadDamage(CharaTask* attacker, CharaTask* target, const atn
     mAttackInfo.Clear();
     mAttackInfo.mAttacker = attacker;
     mAttackInfo.mTarget = target;
-    mAttackInfo.mSkill = db::GetSkill(10000);
+    mAttackInfo.mSkill = db::GetSkill(db::SKILL_ID_DEBUG_KILL);
     mAttackInfo.mKind = AttackInfo::KIND_EFFECT;
     mAttackInfo.mDirection = direction;
     mAttackInfo.mIsGuarded = 0;
@@ -2426,7 +2431,7 @@ int BattleTask::ApplyHit(AttackInfo& info) {
         info.mFlags |= AttackInfo::FLAG_PROTECTED;
         info.mResultFlags |= AttackInfo::FLAG_PROTECTED;
     }
-    if (skill->mId >= 506 && skill->mId <= 508) {
+    if (skill->mId >= db::SKILL_ID_GATHERING_CHAIN_SHOT_1 && skill->mId <= db::SKILL_ID_GATHERING_CHAIN_SHOT_3) {
         info.mFlags &= ~AttackInfo::FLAG_HEAD_SHOT;
         info.mResultFlags &= ~AttackInfo::FLAG_HEAD_SHOT;
     }
@@ -2523,7 +2528,7 @@ int BattleTask::ApplyHit(AttackInfo& info) {
             info.mFlags &= ~AttackInfo::FLAG_CRITICAL;
         }
     }
-    if (skill->mId >= 506 && skill->mId <= 508) {
+    if (skill->mId >= db::SKILL_ID_GATHERING_CHAIN_SHOT_1 && skill->mId <= db::SKILL_ID_GATHERING_CHAIN_SHOT_3) {
         info.mFlags &= ~AttackInfo::FLAG_CRITICAL;
         info.mResultFlags &= ~AttackInfo::FLAG_CRITICAL;
     }
@@ -2927,11 +2932,11 @@ CharaTask* BattleTask::FindTargetInDirection(const CharaTask* chara, const atn::
             int type = GameTask::instance_->GetCurrentMap()->GetMapType();
             int id = GameTask::instance_->GetCurrentMap()->GetMapId();
             int subId = GameTask::instance_->GetCurrentMap()->GetMapSubId();
-            if (type == 2 && id == 17 && subId == 2 &&
+            if (type == MapTask::MAP_TYPE_DUNGEON && id == db::DUNGEON_SHIPWRECK && subId == 2 &&
                 atn::Abs(chara->mPosition.y - mTargets[i]->mPosition.y) > 25.0f) {
                 continue;
             }
-            if (type == 2 && id == 10 && subId == 2 &&
+            if (type == MapTask::MAP_TYPE_DUNGEON && id == db::DUNGEON_BANDIT_STOREHOUSE && subId == 2 &&
                 mTargets[i]->mIdTable->mSpecialType == SpecialEnemyBase::TYPE_EM309 &&
                 atn::Abs(chara->mPosition.y - mTargets[i]->mPosition.y) > 18.0f) {
                 continue;
@@ -3491,7 +3496,7 @@ void BattleTask::PlayAttackHitSe(const AttackInfo& info) {
             const Arms* arms = GetAttackArms(attacker);
             if (arms != 0 && arms->mParam != 0) {
                 SetHitSe(arms->mParam->mNumber, no, pitch);
-                if (attacker->mCharaId == 303706) {
+                if (attacker->mCharaId == db::CHARA_ID_JILL_LAST_FORM) {
                     no = 16;
                 }
             }
@@ -4050,7 +4055,8 @@ void BattleTask::UpdateHate() {
                             (hate.mChara->mStatus.mCondition & CharaStatus::COND_HATE) != CharaStatus::COND_HATE) {
                             if (hate.mDistance[j] < mHateAttRange || hate.mChara->mAIData.mTarget == target ||
                                 (hate.mChara->mPointFlags & gs::NpcSetPoint::FLAG_ATTRACT_FAR) ==
-                                gs::NpcSetPoint::FLAG_ATTRACT_FAR || GameTask::instance_->GetGlobalFlag(10) > 0) {
+                                gs::NpcSetPoint::FLAG_ATTRACT_FAR ||
+                                GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_GATHERING_FAR) > 0) {
                                 attracted = target;
                             }
                         } else {
@@ -4167,8 +4173,8 @@ void BattleTask::UpdateHate() {
                 (hate.mChara->mPointFlags & 0x2000) == 0x2000 && GameTask::instance_ != 0 &&
                 GameTask::instance_->GetCurrentMap() != 0 && PlayerManager::instance_ != 0) {
                 MapTask* map = GameTask::instance_->GetCurrentMap();
-                if (map->GetMapType() == MapTask::MAP_TYPE_DUNGEON && map->GetMapId() == 13) {
-                    PlayerTask* player = PlayerManager::instance_->FindByKey(8);
+                if (map->GetMapType() == MapTask::MAP_TYPE_DUNGEON && map->GetMapId() == db::DUNGEON_HARBOR) {
+                    PlayerTask* player = PlayerManager::instance_->FindByKey(db::PLAYER_TYPE_TASHA);
                     if (player != 0 && player->IsLiving() && !player->IsUntargetable()) {
                         float distance = (hate.mChara->mPosition - attracted->mPosition).GetSquareLength();
                         float distance2 = (hate.mChara->mPosition - player->mPosition).GetSquareLength();
@@ -4240,9 +4246,9 @@ void BattleTask::SetHateAttRange(int range) {
     }
     if (GameTask::instance_ != 0) {
         if (mHateAttRange == 9999) {
-            GameTask::instance_->SetGlobalFlag(10, 1, 0);
+            GameTask::instance_->SetGlobalFlag(GLOBAL_FLAG_GATHERING_FAR, 1, 0);
         } else {
-            GameTask::instance_->SetGlobalFlag(10, 0, 0);
+            GameTask::instance_->SetGlobalFlag(GLOBAL_FLAG_GATHERING_FAR, 0, 0);
         }
     }
 }
@@ -4971,7 +4977,7 @@ void BattleTask::UpdateLookTarget(CharaTask* chara, const atn::Vector3& rotation
         }
     }
     if (GameTask::instance_ != 0 && GameTask::instance_->GetCurrentMap() != 0 &&
-        GameTask::instance_->GetCurrentMap()->GetMapId() == 63 &&
+        GameTask::instance_->GetCurrentMap()->GetMapId() == db::DUNGEON_WITCH_CORRIDOR &&
         GameTask::instance_->GetCurrentMap()->GetMapSubId() == 2) {
         target = 0;
     }
@@ -5535,8 +5541,8 @@ void BattleTask::SetSurroundEffect(CharaTask* chara) {
     param.mSizeType = 2;
     gPopupTask->PushPopup(param);
     if (chara->mType == CharaTask::TYPE_PLAYER && GameTask::instance_ != 0 &&
-        GameTask::instance_->GetGlobalFlag(0x442) >= 7) {
-        GameTask::instance_->SetGlobalFlagOnce(180);
+        GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_DG010_PROGRESS) >= 7) {
+        GameTask::instance_->SetGlobalFlagOnce(TUTORIAL_SURROUND);
     }
 }
 
@@ -6130,25 +6136,25 @@ float BattleTask::GetMagicTension(const CharaTask* chara) {
 }
 
 // 0x8010CD3C
-bool BattleTask::CheckAutoSkill(int condition, const CharaTask* chara, const CharaTask* target) {
-    switch (condition) {
-    case 2:
-    case 3:
+bool BattleTask::CheckAutoSkill(int skillGrowth, const CharaTask* chara, const CharaTask* target) {
+    switch (skillGrowth) {
+    case db::SKILL_GROWTH_GUARD_COUNTER:
+    case db::SKILL_GROWTH_GUARD_COUNTER_2:
         if (chara != 0 && chara->mCtrlMode != CharaTask::CONTROL_MODE_PROGRAM &&
-            chara->mStatus.IsLearnedSkill(condition, 0) && rand() % 100 < 15) {
+            chara->mStatus.IsLearnedSkill(skillGrowth, 0) && rand() % 100 < 15) {
             return true;
         }
         break;
-    case 4:
-        if (chara != 0 && target != 0 && chara->mStatus.IsLearnedSkill(4, 0)) {
+    case db::SKILL_GROWTH_STEAL:
+        if (chara != 0 && target != 0 && chara->mStatus.IsLearnedSkill(db::SKILL_GROWTH_STEAL, 0)) {
             int rate = target->mParam != 0 ? target->mParam->mTreasureId : 0;
             if (rate > 0 && rand() % 100 < 5) {
                 return true;
             }
         }
         break;
-    case 7:
-    case 8:
+    case db::SKILL_GROWTH_MAGIC_GUARD:
+    case db::SKILL_GROWTH_MAGIC_GUARD_2:
         if (chara != 0 &&
             (chara->mCtrlMode == CharaTask::CONTROL_MODE_PLAYER || chara->mCtrlMode == CharaTask::CONTROL_MODE_AI) &&
             (chara->mParam->mJobType == CharaParam::JOB_TYPE_SWORD ||
@@ -6158,8 +6164,8 @@ bool BattleTask::CheckAutoSkill(int condition, const CharaTask* chara, const Cha
             return true;
         }
         break;
-    case 5:
-        if (chara != 0 && chara->mStatus.IsLearnedSkill(5, 0) && rand() % 100 < 30) {
+    case db::SKILL_GROWTH_UTSUSEMI:
+        if (chara != 0 && chara->mStatus.IsLearnedSkill(db::SKILL_GROWTH_UTSUSEMI, 0) && rand() % 100 < 30) {
             return true;
         }
         break;
@@ -6249,8 +6255,10 @@ void BattleTask::ShowArrow(atn::Vector3 position) {
 
 // 0x8010D770
 bool BattleTask::fn_8010D770(const db::Skill* skill) {
-    if (skill != 0 && (skill->mId == 0xCC || skill->mId == 0xD1 || skill->mId == 0xD5 ||
-                       skill->mId == 0x5BC || skill->mId == 0x658)) {
+    if (skill != 0 &&
+        (skill->mId == db::SKILL_ID_THRUST_MURUU || skill->mId == db::SKILL_ID_THRUST_SPIDER ||
+         skill->mId == db::SKILL_ID_THRUST_KRAKEN ||
+         skill->mId == db::SKILL_ID_THRUST_LAST_COCOON || skill->mId == db::SKILL_ID_THRUST_GHOUL_HEAD)) {
         return true;
     }
     return false;
@@ -6261,8 +6269,9 @@ bool BattleTask::fn_8010D7B4(const db::Skill* skill) {
     if (skill == 0) {
         return false;
     }
-    if (skill->mId == 0x136 || skill->mId == 0x139 || skill->mId == 0x13C || skill->mId == 0x146 ||
-        skill->mId == 0x15A || skill->mId == 9004) {
+    if (skill->mId == db::SKILL_ID_GARGOYLE_KILLER || skill->mId == db::SKILL_ID_BURST_ARROW_ENEMY ||
+        skill->mId == db::SKILL_ID_BURST_ARROW || skill->mId == db::SKILL_ID_BURST_ARROW_2 ||
+        skill->mId == db::SKILL_ID_DESTRUCT_ARROW || skill->mId == db::SKILL_ID_WEAPON_BURST_ARROW) {
         return true;
     }
     return false;

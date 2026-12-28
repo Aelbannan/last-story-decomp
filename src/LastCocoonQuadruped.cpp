@@ -410,7 +410,7 @@ void LastCocoonQuadruped::DamagedSub(AttackInfo& info) {
     if (isReleased) {
         StartHoldEnd();
     }
-    if (info.mSkill->mId == 0x5BA) {
+    if (info.mSkill->mId == db::SKILL_ID_LAST_COCOON_QUADRUPED_SWORD_THROW) {
         mHitBySkill5BA = 1;
     }
     if (mStatus.GetHPRate() < 0.5f) {
@@ -942,7 +942,8 @@ void LastCocoonQuadruped::UpdateNormalAttack() {
     }
     if (mModel.GetMotionFrame(0) >= 19.0f && mModel.GetMotionFrame(0) <= 26.0f) {
         CalcBaseMatrix();
-        BattleTask::instance_->Attack(0, 0, this, db::GetSkill(0x5B4), mHitId, 0.0f, 30, -1);
+        BattleTask::instance_->Attack(0, 0, this, db::GetSkill(db::SKILL_ID_LAST_COCOON_QUADRUPED_ATTACK), mHitId, 0.0f,
+                                      30, -1);
     }
 }
 
@@ -980,7 +981,7 @@ void LastCocoonQuadruped::UpdateJump() {
     atn::Vector3 previous = mJumpCurve.GetPosition(1.0f / 45.0f * (mActionTimer - 1));
     mRotation = atn::GetRotationFromDirection(mPosition - previous);
     CalcBaseMatrix();
-    const db::Skill* skill = db::GetSkill(0x5B4);
+    const db::Skill* skill = db::GetSkill(db::SKILL_ID_LAST_COCOON_QUADRUPED_ATTACK);
     BattleTask::instance_->Attack(0, 0, this, skill, mHitId, 0.0f, 30, -1);
     if (mDebugDisp != 0) {
         atn::DrawHelper::instance_->DrawLineSphere(mPosition, mStatus.mBaseParam.mRange + skill->mEffect.mRange, 0.0f,
@@ -997,7 +998,7 @@ void LastCocoonQuadruped::UpdateJumpBeforeCatch() {
     atn::Vector3 previous = mJumpCurve.GetPosition(1.0f / 45.0f * (mActionTimer - 1));
     mRotation = atn::GetRotationFromDirection(mPosition - previous);
     CalcBaseMatrix();
-    const db::Skill* skill = db::GetSkill(0x5B4);
+    const db::Skill* skill = db::GetSkill(db::SKILL_ID_LAST_COCOON_QUADRUPED_ATTACK);
     BattleTask::instance_->Attack(0, 0, this, skill, mHitId, 0.0f, 30, -1);
     if (mDebugDisp != 0) {
         atn::DrawHelper::instance_->DrawLineSphere(mPosition, mStatus.mBaseParam.mRange + skill->mEffect.mRange, 0.0f,
@@ -1033,7 +1034,8 @@ void LastCocoonQuadruped::UpdateCatch() {
         mHoldChara = 0;
         float rotationY = mRotation.y;
         int hitId = BattleTask::instance_->GetHitId();
-        BattleTask::instance_->Attack(0, 0, this, db::GetSkill(0x5B5), hitId, rotationY, 30, -1);
+        BattleTask::instance_->Attack(0, 0, this, db::GetSkill(db::SKILL_ID_LAST_COCOON_QUADRUPED_LANDING), hitId,
+                                      rotationY, 30, -1);
     } else {
         atn::ColliResult entry;
         atn::Vector3 move(0.0f, -98.1f / (Config::instance_->mFrameRate * Config::instance_->mFrameRate), 1.0f);
@@ -1124,7 +1126,7 @@ void LastCocoonQuadruped::UpdateShootFromGimmick() {
             atn::Vector3 direction = target - position;
             float distance = direction.GetLength();
             direction.Normalize();
-            const db::Skill* skill = db::GetSkill(0x5BA);
+            const db::Skill* skill = db::GetSkill(db::SKILL_ID_LAST_COCOON_QUADRUPED_SWORD_THROW);
             HomingParam homing;
             homing.mTarget = mTarget;
             homing.mTurnAngleMax = (float)M_PI / 25;
@@ -1147,7 +1149,8 @@ void LastCocoonQuadruped::UpdateShootFromGimmick() {
     }
     for (int i = 0; i < BattleTask::HOMING_BULLET_MAX; i++) {
         HomingBullet& bullet = BattleTask::instance_->mHomingBullet[i];
-        if (bullet.IsUsed() && bullet.GetParam().mSkill != 0 && bullet.GetParam().mSkill->mId == 0x5BA &&
+        if (bullet.IsUsed() && bullet.GetParam().mSkill != 0 &&
+            bullet.GetParam().mSkill->mId == db::SKILL_ID_LAST_COCOON_QUADRUPED_SWORD_THROW &&
             bullet.GetOwner() != this) {
             bullet.AddFlags(Bullet::FLAG_PASS_WALLS);
         }
@@ -1162,7 +1165,7 @@ void LastCocoonQuadruped::UpdateDiveAttack() {
     if (mModel.GetMotionFrame(0) <= 20.0f) {
         mPosition += mFrameMove;
     } else if (20.0f < mModel.GetMotionFrame(0) && mModel.GetMotionFrame(0) < 24.0f && mActionState == 0) {
-        const db::Skill* skill = db::GetSkill(0x5B5);
+        const db::Skill* skill = db::GetSkill(db::SKILL_ID_LAST_COCOON_QUADRUPED_LANDING);
         BattleTask::Order()->Explode(this, skill, mHitId, mPosition, mRotation, 0.0f, 0, 30, -1, -1,
                                        1.0f);
         mActionState = 1;

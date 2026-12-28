@@ -173,7 +173,7 @@ void PickTask::Execute() {
             }
         }
 
-        if (safe == 0 && GameTask::instance_ != 0 && GameTask::instance_->GetGlobalFlag(0xD8) == 1 &&
+        if (safe == 0 && GameTask::instance_ != 0 && GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_PICK_ALONE) == 1 &&
             activeCount == 1) {
             if ((player->mPosition - chara->mPosition).GetSquareLength() < 4900.0f) {
                 safe = 1;

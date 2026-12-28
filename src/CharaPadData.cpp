@@ -79,7 +79,7 @@ int GetAttackKey() {
 // 0x80122288, name descriptive
 bool IsGatheringEnabled() {
     bool result = true;
-    if (GameTask::Order() != 0 && GameTask::Order()->GetGlobalFlag(0xD0) != 0) {
+    if (GameTask::Order() != 0 && GameTask::Order()->GetGlobalFlag(GLOBAL_FLAG_CROUCH_OFF) != 0) {
         result = false;
     }
     return result;

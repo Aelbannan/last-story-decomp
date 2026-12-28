@@ -279,14 +279,15 @@ void Em310Gargoyle::Draw() {
 void Em310Gargoyle::Damaged(AttackInfo& info, int unused) {
     switch (mDamageCalcMode) {
     case 1:
-        if (info.mSkill != 0 && info.mSkill->mId == 316) {
+        if (info.mSkill != 0 && info.mSkill->mId == db::SKILL_ID_BURST_ARROW) {
             info.mFlags |= AttackInfo::FLAG_CRITICAL | AttackInfo::FLAG_NO_DEFENSE;
         }
         EnemyTask::Damaged(info, unused);
         break;
     case 2:
     case 0:
-        if (info.mSkill != 0 && (info.mSkill->mId == 316 || info.mSkill->mId == 9004)) {
+        if (info.mSkill != 0 &&
+            (info.mSkill->mId == db::SKILL_ID_BURST_ARROW || info.mSkill->mId == db::SKILL_ID_WEAPON_BURST_ARROW)) {
             info.mFlags |= AttackInfo::FLAG_NO_DEFENSE;
         } else {
             info.mResult.mAmount = 0;
@@ -453,7 +454,7 @@ void Em310Gargoyle::UpdateFlyRound() {
         mReloadTimer = 0;
     }
     if (mShootTimer > 20 && mShooting && mShotCount < 4) {
-        const db::Skill* skill = db::GetSkill(311);
+        const db::Skill* skill = db::GetSkill(db::SKILL_ID_GARGOYLE_BOMB);
         const atn::Matrix3x4* seat = mModel.GetNodeMatrix(mShotCount % 2 == 0 ? "seatpoint_LF" : "seatpoint_RF");
         if (seat == 0) {
             seat = &mModel.GetMatrix();

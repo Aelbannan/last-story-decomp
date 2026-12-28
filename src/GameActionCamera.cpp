@@ -354,7 +354,7 @@ void GameActionCamera::Update() {
                     float aspectRate = mCamera.mAspectRate;
                     angle = 2.0f * (float)atan((float)tan(0.5f * angle) / aspectRate);
                 }
-                if (frame > 50.0f && mChara->mSkill && mChara->mSkill->mId == 6042) {
+                if (frame > 50.0f && mChara->mSkill && mChara->mSkill->mId == db::SKILL_ID_BIG_BANG) {
                     float rate = MIN(1.0f, (frame - 50.0f) / 4.0f);
                     angle *= atn::Lerp(1.0f, 0.3f, rate);
                     position.y += 2.0f * rate;
@@ -365,7 +365,7 @@ void GameActionCamera::Update() {
                 up.Transform(atn::RotMatrixZ(atn::math::DegreeToRadian(anim->GetRotation(frame).z)));
                 if ((mNextXsca && mFrame > anim->GetEndFrame() - 30.0f) ||
                     (!mNextXsca && mFrame > anim->GetEndFrame())) {
-                    if (mChara->mSkill && mChara->mSkill->mId == 6042) {
+                    if (mChara->mSkill && mChara->mSkill->mId == db::SKILL_ID_BIG_BANG) {
                         atn::RenderConfig::instance_->mFrameSpeed = 1.0f;
                     }
                     if (mNextXsca) {
@@ -382,7 +382,7 @@ void GameActionCamera::Update() {
                 float rotationY = FindVisibleAngle(anim, mTargetPosition + atn::Vector3(0.0f, 5.0f, 0.0f), 5.0f,
                                                    (float)M_PI + mCharaRotation.y);
                 float scale = 1.5f * sinf(0.5f * rotationY);
-                if (mChara->mSkill && mChara->mSkill->mId == 6042) {
+                if (mChara->mSkill && mChara->mSkill->mId == db::SKILL_ID_BIG_BANG) {
                     frame = MIN(anim->GetEndFrame(), 0.6f * mFrame);
                 }
                 target = mTargetPosition;
@@ -398,7 +398,7 @@ void GameActionCamera::Update() {
                     float aspectRate = mCamera.mAspectRate;
                     angle = 2.0f * (float)atan((float)tan(0.5f * angle) / aspectRate);
                 }
-                if (mChara->mSkill && mChara->mSkill->mId == 6042) {
+                if (mChara->mSkill && mChara->mSkill->mId == db::SKILL_ID_BIG_BANG) {
                     angle *= 1.2f;
                 }
                 AvoidWall(position, mTargetPosition + atn::Vector3(0.0f, 5.0f, 0.0f), lastPosition, mFrame > 0);
@@ -413,7 +413,7 @@ void GameActionCamera::Update() {
                     offset.Transform(atn::RotMatrixY(atn::GetRotationFromDirection(view).y));
                     target += offset;
                 }
-                if (mChara->mSkill && mChara->mSkill->mId == 6042) {
+                if (mChara->mSkill && mChara->mSkill->mId == db::SKILL_ID_BIG_BANG) {
                     if (0.6f * mFrame > anim->GetEndFrame() && mFrame > mMinFrame) {
                         Stop();
                     }
@@ -509,7 +509,7 @@ void GameActionCamera::Update() {
                     mMotionChara->mModel.SetMotion(0, mMotionChara->mBaseMotions[0], 0.0f, 1, 0, 0.1f, 1);
                 } else if (mMotionChara->mParam->mJobType == CharaParam::JOB_TYPE_DOUBLE_SWORD) {
                     mMotionChara->mModel.SetMotion(0, 4, 1.0f, 1, 0, 0.1f, 1);
-                } else if (mMotionChara->mCharaId == 1) {
+                } else if (mMotionChara->mCharaId == db::CHARA_ID_ELZA) {
                     mMotionChara->mModel.SetMotion(0, 5, 1.0f, 1, 0, 0.1f, 1);
                 } else {
                     mMotionChara->mModel.SetMotion(0, 3, 1.0f, 1, 0, 0.1f, 1);

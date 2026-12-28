@@ -13,6 +13,7 @@
 #include "atn/MindowsFolder.h"
 #include "atn/RenderConfig.h"
 #include "atn/StringUtil.h"
+#include "db/EventTable.h"
 
 NewStaffRoll::NewStaffRoll(atn::Task* parent)
     : atn::Task(parent), mScrollPos(0.0f), mSpeed(1.3812156f), mBrakePos(0.0f), mStartWaitTime(0.0f), mStopPos(0.0f),
@@ -123,7 +124,7 @@ void NewStaffRoll::Execute() {
     }
     if (IsEndReached()) {
         if (Event::Manager::s_Instance != 0 && Event::Manager::s_Instance->mSequence != 0 &&
-            Event::Manager::s_Instance->mSequence->mId == 5406) {
+            Event::Manager::s_Instance->mSequence->mId == db::EVENT_STAFF_ROLL) {
             return;
         }
         mEndTime += atn::RenderConfig::instance_->GetFrameStep();

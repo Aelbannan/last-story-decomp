@@ -42,8 +42,8 @@ static inline bool UsesTension(const db::Skill* skill) {
 static inline atn::Color GetMagicColor(const CharaTask* chara) {
     atn::Color color(1.0f, 1.0f, 1.0f, 1.0f);
     switch (db::GetPlayerTypeFromCharaId(chara->mCharaId)) {
-        case 9:
-        case 10:
+        case db::PLAYER_TYPE_AL:
+        case db::PLAYER_TYPE_KANAN_TORN_DRESS:
         case db::PLAYER_TYPE_KANAN:
             color.Set(1.0f, 0.9f, 0.5f, 1.0f);
             break;
@@ -152,7 +152,8 @@ int ControlChant::Execute() {
         } else if (mChantFrame >= mChantTime || (skill != 0 && mChantFrame >= skill->mCastTime)) {
             mMagicNext = true;
             result = 1;
-            if (skill != 0 && fullSkill == skill && skill->mId >= 6042 && skill->mId <= 6046) {
+            if (skill != 0 && fullSkill == skill && skill->mId >= db::SKILL_ID_BIG_BANG &&
+                skill->mId <= db::SKILL_ID_SHINING_TENSION) {
                 mUsePosition = true;
             }
         } else {
@@ -302,7 +303,8 @@ ControlMagic::ControlMagic(CharaTask* owner, CharaTask* target, const atn::Vecto
     mTarget = target;
     if (target != 0 && !target->IsLiving()) {
         CharaTask* aiTarget = mOwner->mAIData.mTarget;
-        if (aiTarget != 0 && skill != 0 && (skill->mId == 6042 || skill->mId == 6044)) {
+        if (aiTarget != 0 && skill != 0 &&
+            (skill->mId == db::SKILL_ID_BIG_BANG || skill->mId == db::SKILL_ID_ABSOLUTE_ZERO)) {
             mTarget = aiTarget;
         }
     }
@@ -329,8 +331,8 @@ ControlMagic::ControlMagic(CharaTask* owner, CharaTask* target, const atn::Vecto
                     break;
                 case db::PLAYER_TYPE_KANAN:
                 case db::PLAYER_TYPE_MANAMIA:
-                case 9:
-                case 10:
+                case db::PLAYER_TYPE_AL:
+                case db::PLAYER_TYPE_KANAN_TORN_DRESS:
                     model.SetMotion(0, 0x17B, 0.0f, 0, 0, 0.1f, 1);
                     if (BattleTask::instance_ != 0) {
                         BattleTask::instance_->StopChantEfp(mOwner);
@@ -363,7 +365,7 @@ ControlMagic::ControlMagic(CharaTask* owner, CharaTask* target, const atn::Vecto
     GameUI::instance_->PlayOneshotIcon(2, mOwner);
     if (mIsSpecialMotion) {
         int voice = db::VoiceTable::VOICE_TENSION_MAX_1;
-        if (skill != 0 && (skill->mId == 6042 || skill->mId == 1730)) {
+        if (skill != 0 && (skill->mId == db::SKILL_ID_BIG_BANG || skill->mId == db::SKILL_ID_ANCIENT_SUMMON)) {
             voice = db::VoiceTable::VOICE_TENSION_MAX_2;
         }
         if (mOwner->mVoiceTable != 0 && mOwner->mVoiceTable->GetVoiceName(voice) != 0) {
@@ -427,9 +429,9 @@ int ControlMagic::Execute() {
     if (isHit) {
         mOwner->ClearChant();
         mMagicStarted = true;
-        if (skill->mId == 1730) {
-            if (GameTask::instance_->GetGlobalFlag(909) > 0) {
-                GameTask::instance_->SetGlobalFlag(910, 1, 0);
+        if (skill->mId == db::SKILL_ID_ANCIENT_SUMMON) {
+            if (GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_KANAN_SUMMON) > 0) {
+                GameTask::instance_->SetGlobalFlag(GLOBAL_FLAG_KANAN_SUMMON_DONE, 1, 0);
                 mOwner->mStatus.mTension = 0.0f;
             }
             if (gAIManager != 0 && gAIManager->FindTarget(mOwner, skill) != 0) {
@@ -444,17 +446,17 @@ int ControlMagic::Execute() {
         direction.Normalize();
         if (skill->mLaunchKind == 2 || skill->mLaunchKind == 1 || skill->mLaunchKind == 6 || skill->mLaunchKind == 9) {
             switch (skill->mId) {
-                case 6042: {
+                case db::SKILL_ID_BIG_BANG: {
                     atn::Vector3 position(mUsePosition ? mTargetPosition : mTarget->GetPosition());
                     BattleTask* task = BattleTask::instance_;
                     task->Explode(mOwner, skill, task->GetHitId(), position, atn::constant::VEC3_ZERO, 0.0f, 0, 30, -1,
                                   -1, 1.0f);
                     break;
                 }
-                case 6043:
-                case 6044:
-                case 6045:
-                case 6046: {
+                case db::SKILL_ID_METEOR:
+                case db::SKILL_ID_ABSOLUTE_ZERO:
+                case db::SKILL_ID_GIGA_HOLY:
+                case db::SKILL_ID_SHINING_TENSION: {
                     atn::Vector3 positions[4];
                     atn::Vector3 flat(direction.x, 0.0f, direction.z);
                     if (!(atn::Abs(flat.GetSquareLength()) < FLT_EPSILON)) {
@@ -507,7 +509,7 @@ int ControlMagic::Execute() {
                     break;
             }
         } else if (skill->mLaunchKind == 8) {
-            if (skill->mId >= 6042 && skill->mId <= 6046) {
+            if (skill->mId >= db::SKILL_ID_BIG_BANG && skill->mId <= db::SKILL_ID_SHINING_TENSION) {
                 atn::static_vector<CharaTask*, 16> targets;
                 for (EnemyTask* enemy = EnemyManager::instance_->GetCharaTop(); enemy != 0; enemy = enemy->GetNext()) {
                     if (enemy->IsLiving() && !enemy->IsUntargetable()) {
@@ -520,7 +522,7 @@ int ControlMagic::Execute() {
                 atn::Vector3 front(mOwner->GetDirection());
                 front.y += 3.0f;
                 front.Normalize();
-                int num = skill->mId == 6042 ? 6 : 4;
+                int num = skill->mId == db::SKILL_ID_BIG_BANG ? 6 : 4;
                 const char* nodes[] = {"neck", "leftarm", "rightarm", "hips", "leftleg", "rightleg"};
                 for (int i = 0; i < num; i++) {
                     HomingParam homing;
@@ -536,11 +538,11 @@ int ControlMagic::Execute() {
                     BattleTask::instance_->Throw(mOwner, skill, start, way, &homing, Bullet::FLAG_ONLY_CHARAS, 0, 0.0f,
                                                  1.0f);
                 }
-                if (skill->mId == 6042) {
+                if (skill->mId == db::SKILL_ID_BIG_BANG) {
                     atn::Vector3 position(mUsePosition ? mTargetPosition : mTarget->GetPosition());
                     BattleTask* task = BattleTask::instance_;
-                    task->Explode(mOwner, db::GetSkill(6049), task->GetHitId(), position, atn::constant::VEC3_ZERO,
-                                  0.0f, 0, 30, -1, -1, 1.0f);
+                    task->Explode(mOwner, db::GetSkill(db::SKILL_ID_BIG_BANG_LOOK), task->GetHitId(), position,
+                                  atn::constant::VEC3_ZERO, 0.0f, 0, 30, -1, -1, 1.0f);
                     model.SetMotionSpeed(0, 0.5f);
                 }
             } else {
@@ -549,10 +551,10 @@ int ControlMagic::Execute() {
                 BattleTask::instance_->Throw(mOwner, skill, start, direction, &homing, 0, 0, 0.0f, 1.0f);
             }
         } else {
-            if (skill->mId == 6015) {
+            if (skill->mId == db::SKILL_ID_REVIVE) {
                 BattleTask* task = BattleTask::instance_;
                 task->ApplySkillInRange(mOwner, skill, task->GetHitId(), mOwner->GetPosition(), 0, 30, -1, 1);
-            } else if (skill->mId == 6047) {
+            } else if (skill->mId == db::SKILL_ID_ANCIENT_BARRIER) {
                 PlayerTask* player = PlayerManager::instance_->GetCharaTop();
                 Battle::ApplyResult result;
                 Battle::ApplySkillChara(&result, skill, player, player, 0, Battle::gNullFactor, 0, 0);
@@ -588,8 +590,8 @@ int ControlMagic::Execute() {
             }
             if ((mOwner->mType == CharaTask::TYPE_PLAYER || mOwner->mType == CharaTask::TYPE_FRIEND) &&
                 IsRecoverCircle(skill) &&
-                GameTask::instance_->GetGlobalFlag(1090) >= 7) {
-                GameTask::instance_->SetGlobalFlagOnce(156);
+                GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_DG010_PROGRESS) >= 7) {
+                GameTask::instance_->SetGlobalFlagOnce(TUTORIAL_HEAL_CIRCLE);
             }
         }
         if (GameTask::instance_ != 0 && GameTask::instance_->IsChargeEnabled() &&
@@ -598,20 +600,20 @@ int ControlMagic::Execute() {
             (mOwner->mType == CharaTask::TYPE_PLAYER || mOwner->mType == CharaTask::TYPE_FRIEND)) {
             switch (db::GetPlayerTypeFromCharaId(mOwner->mCharaId)) {
                 case db::PLAYER_TYPE_KANAN:
-                case 9:
-                case 10:
+                case db::PLAYER_TYPE_AL:
+                case db::PLAYER_TYPE_KANAN_TORN_DRESS:
                     if (IsAttackMagic(skill)) {
-                        GameTask::instance_->SetGlobalFlagOnce(224);
+                        GameTask::instance_->SetGlobalFlagOnce(TUTORIAL_DIFFUSE_BARRIER);
                     }
                     break;
                 case db::PLAYER_TYPE_JACKAL:
                     if (IsAttackMagic(skill)) {
-                        GameTask::instance_->SetGlobalFlagOnce(245);
+                        GameTask::instance_->SetGlobalFlagOnce(TUTORIAL_DIFFUSE_SLIP);
                     }
                     break;
                 case db::PLAYER_TYPE_YURIS:
                     if (IsAttackMagic(skill) && GameTask::instance_ != 0 && GameTask::instance_->mSceneNo >= 204000) {
-                        GameTask::instance_->SetGlobalFlagOnce(450);
+                        GameTask::instance_->SetGlobalFlagOnce(TUTORIAL_ATTACK_CIRCLE);
                     }
                     break;
             }
@@ -649,7 +651,7 @@ int ControlMagic::Execute() {
         } else {
             mMagicEndNext = true;
             result = 1;
-            if (mOwner->mSkill != 0 && mOwner->mSkill->mId == 6042) {
+            if (mOwner->mSkill != 0 && mOwner->mSkill->mId == db::SKILL_ID_BIG_BANG) {
                 mOwner->mStatus.mTension = 0.0f;
             }
         }

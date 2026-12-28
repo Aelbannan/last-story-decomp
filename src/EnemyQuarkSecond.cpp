@@ -266,7 +266,7 @@ void EnemyQuarkSecond::Execute() {
             atn::EffectManager::GetInstance()->SetGroup(&mBu040aEfp, 0);
             atn::EffectManager::GetInstance()->PlayEfp(mBu040aEfp, &mModel, atn::Vector3(0.0f, 0.0f, 0.0f),
                                                        atn::Vector3(0.0f, 0.0f, 0.0f), 4.0f);
-            GameTask::Order()->SetGlobalFlag(908, 1, 0);
+            GameTask::Order()->SetGlobalFlag(GLOBAL_FLAG_YURIS_BIG_BANG, 1, 0);
             mType4Player->GetStatus()->SetPlayerSkills();
             mType4Player->GetStatus()->mTension = 1.0f;
             mType4Player->GetModel()->SetNodeVisible("op_eyepatch", 0);
@@ -295,7 +295,8 @@ void EnemyQuarkSecond::Execute() {
                 SetLocalFlagOnce(117, 1);
                 mType4Chants = false;
             }
-        } else if (mType4Player->GetCtrlModeSub() == CTRL_SUB_CHANT && mType4Player->GetSkill()->mId == 6042) {
+        } else if (mType4Player->GetCtrlModeSub() == CTRL_SUB_CHANT &&
+                   mType4Player->GetSkill()->mId == db::SKILL_ID_BIG_BANG) {
             mType4Chants = true;
         }
     }
@@ -400,7 +401,7 @@ void EnemyQuarkSecond::Damaged(AttackInfo& info, int unused) {
     info.mDamageSphereNo = 0;
     switch (mBarrierState) {
     case 1:
-        if (info.mSkill->mId == 6042 || info.mSkill->mId == 10000) {
+        if (info.mSkill->mId == db::SKILL_ID_BIG_BANG || info.mSkill->mId == db::SKILL_ID_DEBUG_KILL) {
             info.mFlags |= AttackInfo::FLAG_CRITICAL;
             SetLocalFlagOnce(148, 1);
         } else {
@@ -449,13 +450,13 @@ void EnemyQuarkSecond::DamagedSub(AttackInfo& info) {
             mStatus.ClearCondition(CharaStatus::COND_DEAD);
             mBarrierState = 2;
             StartDown();
-        } else if (info.mSkill->mId == 6033) {
+        } else if (info.mSkill->mId == db::SKILL_ID_SHADOW_STITCH) {
             StartDown();
         }
         break;
     case 2:
         if (mStatus.mHP <= 0.0f) {
-            if (mActionMode != ACTION_MODE_END || info.mSkill->mId != 226) {
+            if (mActionMode != ACTION_MODE_END || info.mSkill->mId != db::SKILL_ID_FINISHING_SLASH) {
                 mStatus.mHP = 1.0f;
                 mStatus.ClearCondition(CharaStatus::COND_DEAD);
             } else {
@@ -469,7 +470,8 @@ void EnemyQuarkSecond::DamagedSub(AttackInfo& info) {
         mStatus.mHP += info.mResult.mAmount;
         mStatus.ClearCondition(CharaStatus::COND_DEAD);
         mBarrierHp -= info.mResult.mAmount;
-        if (mBarrierHp <= 0 || info.mSkill->mId == 6042 || info.mSkill->mId == 10000) {
+        if (mBarrierHp <= 0 || info.mSkill->mId == db::SKILL_ID_BIG_BANG ||
+            info.mSkill->mId == db::SKILL_ID_DEBUG_KILL) {
             mBarrierHp = 0;
             info.mResultFlags &= ~AttackInfo::FLAG_PROTECTED;
             info.mResultFlags |= AttackInfo::FLAG_BARRIER_BROKEN;
@@ -1231,7 +1233,8 @@ void EnemyQuarkSecond::UpdateEnd() {
             mThird->mModel.SetMotionFrame(0, 0.0f);
             mThird->mModel.SetMotionSpeed(0, mModel.GetMotionSpeed(0));
             PlayerTask* player = PlayerManager::Order()->GetLeader();
-            BattleTask::Order()->Explode(player, db::GetSkill(1920), BattleTask::Order()->GetHitId(),
+            BattleTask::Order()->Explode(player, db::GetSkill(db::SKILL_ID_QUARK_EVENT_HEAL),
+                                         BattleTask::Order()->GetHitId(),
                                                mPosition, mRotation, 0.0f, 0, 30, -1, -1, 1.0f);
             atn::eff::nbEffGroup(&mBu047cEfp, 0);
             atn::EffectManager::GetInstance()->PlayEfp(mBu047cEfp, &mModel, 1.0f);

@@ -6388,7 +6388,7 @@ int AI_np_approach::State01() {
     if (gScriptOutput.mVar[1] < gScriptOutput.mVar[2]) {
         gScriptOutput.mVar[1]++;
         gScriptOutput.mChanged = 1;
-    } else if (GetScriptGlobalFlag(2) >= gScriptOutput.mVar[5] &&
+    } else if (GetScriptGlobalFlag(GLOBAL_FLAG_FAVORABILITY_LEVEL) >= gScriptOutput.mVar[5] &&
         Distance(gScriptInput.mSelf, gScriptCharas.mPlayer) < gScriptOutput.mVar[3]) {
         Follow(gScriptCharas.mPlayer, gScriptOutput.mVar[4]);
         state = Change(6);
@@ -6457,7 +6457,7 @@ int AI_np_approach_plus::State01() {
     if (gScriptOutput.mVar[1] < gScriptOutput.mVar[2]) {
         gScriptOutput.mVar[1]++;
         gScriptOutput.mChanged = 1;
-    } else if (GetScriptGlobalFlag(2) >= gScriptOutput.mVar[5] &&
+    } else if (GetScriptGlobalFlag(GLOBAL_FLAG_FAVORABILITY_LEVEL) >= gScriptOutput.mVar[5] &&
         Distance(gScriptInput.mSelf, gScriptCharas.mPlayer) < gScriptOutput.mVar[3]) {
         Follow(gScriptCharas.mPlayer, gScriptOutput.mVar[4]);
         state = Change(6);
@@ -6719,7 +6719,7 @@ int AI_np_wait_reaction::State01() {
     if (gScriptOutput.mVar[1] < gScriptOutput.mVar[2]) {
         gScriptOutput.mVar[1]++;
         gScriptOutput.mChanged = 1;
-    } else if (GetScriptGlobalFlag(2) >= gScriptOutput.mVar[5] &&
+    } else if (GetScriptGlobalFlag(GLOBAL_FLAG_FAVORABILITY_LEVEL) >= gScriptOutput.mVar[5] &&
         Distance(gScriptInput.mSelf, gScriptCharas.mPlayer) < gScriptOutput.mVar[3]) {
         gScriptOutput.mVar[1] = 0;
         Order(SCRIPT_COMMAND_WAIT, 2);
@@ -6737,7 +6737,7 @@ int AI_np_wait_reaction::State01() {
 
 int AI_np_wait_reaction::State11() {
     if (Distance(gScriptInput.mSelf, gScriptCharas.mPlayer) < gScriptOutput.mVar[3] &&
-        GetScriptGlobalFlag(2) >= gScriptOutput.mVar[5]) {
+        GetScriptGlobalFlag(GLOBAL_FLAG_FAVORABILITY_LEVEL) >= gScriptOutput.mVar[5]) {
         Order(SCRIPT_COMMAND_WAIT, 2);
         if (gScriptOutput.mVar[4] == 0) {
             PlayScriptMotion("CH_AI01", gScriptCharas.mPlayer);
@@ -6766,7 +6766,7 @@ int AI_np_wait_reaction_minus::State01() {
     if (gScriptOutput.mVar[1] < gScriptOutput.mVar[2]) {
         gScriptOutput.mVar[1]++;
         gScriptOutput.mChanged = 1;
-    } else if (GetScriptGlobalFlag(2) <= gScriptOutput.mVar[5] &&
+    } else if (GetScriptGlobalFlag(GLOBAL_FLAG_FAVORABILITY_LEVEL) <= gScriptOutput.mVar[5] &&
         Distance(gScriptInput.mSelf, gScriptCharas.mPlayer) < gScriptOutput.mVar[3]) {
         gScriptOutput.mVar[1] = 0;
         Order(SCRIPT_COMMAND_MOTION, "CH_AI01");
@@ -6777,7 +6777,7 @@ int AI_np_wait_reaction_minus::State01() {
 
 int AI_np_wait_reaction_minus::State11() {
     if (Distance(gScriptInput.mSelf, gScriptCharas.mPlayer) < gScriptOutput.mVar[3] &&
-        GetScriptGlobalFlag(2) <= gScriptOutput.mVar[5]) {
+        GetScriptGlobalFlag(GLOBAL_FLAG_FAVORABILITY_LEVEL) <= gScriptOutput.mVar[5]) {
         Order(SCRIPT_COMMAND_MOTION, "CH_AI01");
         return Change(11);
     }
@@ -6799,7 +6799,7 @@ int AI_np_wait_reaction_minus2::State01() {
     if (gScriptOutput.mVar[1] < gScriptOutput.mVar[2]) {
         gScriptOutput.mVar[1]++;
         gScriptOutput.mChanged = 1;
-    } else if (GetScriptGlobalFlag(2) <= gScriptOutput.mVar[5] &&
+    } else if (GetScriptGlobalFlag(GLOBAL_FLAG_FAVORABILITY_LEVEL) <= gScriptOutput.mVar[5] &&
         Distance(gScriptInput.mSelf, gScriptCharas.mPlayer) < gScriptOutput.mVar[3]) {
         gScriptOutput.mVar[1] = 0;
         Order(SCRIPT_COMMAND_WAIT, 2);
@@ -6817,7 +6817,7 @@ int AI_np_wait_reaction_minus2::State01() {
 
 int AI_np_wait_reaction_minus2::State11() {
     if (Distance(gScriptInput.mSelf, gScriptCharas.mPlayer) < gScriptOutput.mVar[3] &&
-        GetScriptGlobalFlag(2) <= gScriptOutput.mVar[5]) {
+        GetScriptGlobalFlag(GLOBAL_FLAG_FAVORABILITY_LEVEL) <= gScriptOutput.mVar[5]) {
         Order(SCRIPT_COMMAND_WAIT, 2);
         if (gScriptOutput.mVar[4] == 0) {
             PlayScriptMotion("CH_AI01", gScriptCharas.mPlayer);
@@ -6847,7 +6847,7 @@ int AI_np_wait_reaction_plus::State01() {
     if (gScriptOutput.mVar[1] < gScriptOutput.mVar[2]) {
         gScriptOutput.mVar[1]++;
         gScriptOutput.mChanged = 1;
-    } else if (GetScriptGlobalFlag(2) >= gScriptOutput.mVar[5] &&
+    } else if (GetScriptGlobalFlag(GLOBAL_FLAG_FAVORABILITY_LEVEL) >= gScriptOutput.mVar[5] &&
         Distance(gScriptInput.mSelf, gScriptCharas.mPlayer) < gScriptOutput.mVar[3]) {
         gScriptOutput.mVar[1] = 0;
         Order(SCRIPT_COMMAND_WAIT, 2);
@@ -6865,7 +6865,7 @@ int AI_np_wait_reaction_plus::State01() {
 
 int AI_np_wait_reaction_plus::State11() {
     if (Distance(gScriptInput.mSelf, gScriptCharas.mPlayer) < gScriptOutput.mVar[3] &&
-        GetScriptGlobalFlag(2) >= gScriptOutput.mVar[5]) {
+        GetScriptGlobalFlag(GLOBAL_FLAG_FAVORABILITY_LEVEL) >= gScriptOutput.mVar[5]) {
         if (gScriptOutput.mVar[4] == 0) {
             PlayScriptMotion("CH_AI01", gScriptCharas.mPlayer);
             gScriptOutput.mVar[4] = 1;

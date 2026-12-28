@@ -336,8 +336,8 @@ void GameBgm::LoadFromFlags() {
     if (GameTask::instance_ == 0 || GameTask::instance_->mScene == 0) {
         return;
     }
-    int number = GameTask::instance_->GetGlobalFlag(911);
-    float volume = GameTask::instance_->GetGlobalFlag(912) / 100.0f;
+    int number = GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_SAVED_BGM_NO);
+    float volume = GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_SAVED_BGM_VOLUME) / 100.0f;
     if (number > 0) {
         ChangeBgm(number, volume, 60, 1, 0);
     }
@@ -358,6 +358,6 @@ void GameBgm::SaveToFlags() {
             volume = mCurrent.mVolume;
         }
     }
-    GameTask::instance_->SetGlobalFlag(911, number, 0);
-    GameTask::instance_->SetGlobalFlag(912, 100.0f * volume, 0);
+    GameTask::instance_->SetGlobalFlag(GLOBAL_FLAG_SAVED_BGM_NO, number, 0);
+    GameTask::instance_->SetGlobalFlag(GLOBAL_FLAG_SAVED_BGM_VOLUME, 100.0f * volume, 0);
 }

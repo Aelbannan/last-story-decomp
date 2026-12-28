@@ -225,7 +225,7 @@ void RandomMerchant::Execute() {
             GameUI::instance_->OpenMessage(&mMessage, mMessage.mTime, 7.5f);
 
             if (GameTask::instance_ != 0) {
-                GameTask::instance_->SetGlobalFlagOnce(220);
+                GameTask::instance_->SetGlobalFlagOnce(TUTORIAL_MERCHANT);
             }
             mState = 1;
             mMerchantState = 2;

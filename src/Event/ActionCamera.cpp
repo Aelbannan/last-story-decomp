@@ -10,6 +10,7 @@
 #include "atn/RenderManager.h"
 #include "atn/Scene.h"
 #include "atn/SoundManager.h"
+#include "db/EventTable.h"
 
 #include <boost/bind.hpp>
 
@@ -411,7 +412,8 @@ int ActionCameraEffect::Notify(Action* action, int mode) {
             unsigned int color = action->GetParam(1)->GetInt();
             Manager::s_Instance->SetFadeColorDepth(-1.0f);
             Manager::s_Instance->StartFadeColor(action->mFadeIn, color & 0x00FFFFFF, color | 0xFF000000);
-            if (action->GetSequence()->mId == 5406 && action->mFadeIn > 0 && atn::SoundManager::instance_ != 0) {
+            if (action->GetSequence()->mId == db::EVENT_STAFF_ROLL && action->mFadeIn > 0 &&
+                atn::SoundManager::instance_ != 0) {
                 atn::SoundManager::instance_->SetPauseAll(1, 4, action->mFadeIn - 30);
             }
             break;
@@ -438,12 +440,13 @@ int ActionCameraEffect::Notify(Action* action, int mode) {
         }
         case TYPE_COLOR_FADE: {
             Sequence* sequence = action->GetSequence();
-            if (sequence == 0 || (sequence->mId != 3207 &&
-                                  (sequence->mId != 4021 || sequence->GetCurrentCut() == 0 ||
+            if (sequence == 0 || (sequence->mId != db::EVENT_GURG_CASTLE &&
+                                  (sequence->mId != db::EVENT_LAST_COMBO || sequence->GetCurrentCut() == 0 ||
                                    sequence->GetCurrentCut()->mId != 14))) {
                 Manager::s_Instance->SetFadeColorDepth(-100.0f);
             }
-            if (action->GetSequence()->mId == 5406 && action->mFadeIn > 0 && atn::SoundManager::instance_ != 0) {
+            if (action->GetSequence()->mId == db::EVENT_STAFF_ROLL && action->mFadeIn > 0 &&
+                atn::SoundManager::instance_ != 0) {
                 atn::SoundManager::instance_->StopAll(0, 0);
             }
             break;

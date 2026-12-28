@@ -102,6 +102,7 @@
 #include "chr/ControlWall.h"
 #include "db/TutorialInfo.h"
 #include "db/CharaParam.h"
+#include "db/EventTable.h"
 #include "db/Growth.h"
 #include "db/Item.h"
 #include "db/LevelEquip.h"
@@ -153,7 +154,7 @@ static int GetDungeonNo(const char* name) {
     if (strncmp(name, "dg", 2) == 0) {
         int mapNo = atoi(name + 2);
         no = mapNo * 100;
-        if (mapNo == 9 && strlen(name) >= 8) {
+        if (mapNo == db::DUNGEON_ARENA && strlen(name) >= 8) {
             no += atoi(name + 6);
         }
     }
@@ -223,37 +224,37 @@ static bool HasNoBattleUI(int mapType, int mapId, int mapSubId) {
     }
     if (mapType == MapTask::MAP_TYPE_DUNGEON) {
         switch (mapId) {
-        case 16:
+        case db::DUNGEON_GURG_SHIP_2:
             return mapSubId != 3;
-        case 27:
+        case db::DUNGEON_TRISTA_SHIP:
             return mapSubId == 1 || mapSubId == 2;
-        case 15:
-        case 55:
+        case db::DUNGEON_ARIEL_TAVERN_DAY:
+        case db::DUNGEON_ARIEL_TAVERN_NIGHT:
             if (mapSubId == 1) {
                 return true;
             }
             return false;
-        case 14:
-        case 31:
-        case 33:
-        case 34:
-        case 41:
-        case 51:
+        case db::DUNGEON_CASTLE_2:
+        case db::DUNGEON_CASTLE_MOVING:
+        case db::DUNGEON_CASTLE_VICTORY:
+        case db::DUNGEON_CASTLE_BEFORE_WEDDING:
+        case db::DUNGEON_CASTLE_POST_WAR:
+        case db::DUNGEON_CASTLE_TO_WATCHTOWER:
             return mapSubId != 5 && mapSubId != 3;
-        case 68:
+        case db::DUNGEON_NORTH_GATE_SQUARE:
             if (mapSubId == 1) {
                 return true;
             }
             return false;
-        case 43:
+        case db::DUNGEON_CASTLE_12_TEMP:
             if (mapSubId == 1) {
                 return true;
             }
             return false;
-        case 48:
-        case 53:
-        case 54:
-        case 69:
+        case db::DUNGEON_STAR_TOWER_1:
+        case db::DUNGEON_STAR_TOWER_2:
+        case db::DUNGEON_STAR_TOWER_3:
+        case db::DUNGEON_STAR_TOWER_ENDING:
             if (mapSubId == 1) {
                 return true;
             }
@@ -270,37 +271,37 @@ static bool UsesNpcManager(int mapType, int mapId, int mapSubId, int sceneNo) {
     }
     if (mapType == MapTask::MAP_TYPE_DUNGEON) {
         switch (mapId) {
-        case 15:
-        case 55:
+        case db::DUNGEON_ARIEL_TAVERN_DAY:
+        case db::DUNGEON_ARIEL_TAVERN_NIGHT:
             if (mapSubId == 1) {
                 return true;
             }
             return false;
-        case 68:
+        case db::DUNGEON_NORTH_GATE_SQUARE:
             if (mapSubId == 1) {
                 return true;
             }
             return false;
-        case 48:
+        case db::DUNGEON_STAR_TOWER_1:
             if (mapSubId == 1) {
                 return true;
             }
             return false;
-        case 14:
-        case 31:
-        case 33:
-        case 34:
-        case 41:
-        case 51:
+        case db::DUNGEON_CASTLE_2:
+        case db::DUNGEON_CASTLE_MOVING:
+        case db::DUNGEON_CASTLE_VICTORY:
+        case db::DUNGEON_CASTLE_BEFORE_WEDDING:
+        case db::DUNGEON_CASTLE_POST_WAR:
+        case db::DUNGEON_CASTLE_TO_WATCHTOWER:
             return mapSubId == 2 || mapSubId == 4 || mapSubId == 11;
         default:
-            if (sceneNo >= 104000 && mapId == 8) {
+            if (sceneNo >= 104000 && mapId == db::DUNGEON_TOWN_ROAD) {
                 if (mapSubId == 1) {
                 return true;
             }
             return false;
             }
-            if (mapId == 71) {
+            if (mapId == db::DUNGEON_BANDIT_STOREHOUSE_SLUICE) {
                 if (mapSubId == 1) {
                 return true;
             }
@@ -317,7 +318,7 @@ static bool IsTown(int mapType, int mapId, int mapSubId) {
     if (mapType == MapTask::MAP_TYPE_TOWN) {
         return true;
     }
-    if (mapType == MapTask::MAP_TYPE_DUNGEON && mapId == 68) {
+    if (mapType == MapTask::MAP_TYPE_DUNGEON && mapId == db::DUNGEON_NORTH_GATE_SQUARE) {
         return mapSubId == 1;
     }
     return false;
@@ -385,7 +386,7 @@ GameTask::GameTask(atn::Task* parent, const Option& option)
     }
     mGameSaveBackground = GameSaveBackground::SetTask(this);
     if (gManager2 == 0) {
-        if (mOption.mMapType == MapTask::MAP_TYPE_DUNGEON && mOption.mMapId == 9) {
+        if (mOption.mMapType == MapTask::MAP_TYPE_DUNGEON && mOption.mMapId == db::DUNGEON_ARENA) {
             mChapter = db::GetChapterTableInSubId(mOption.mMapType, mOption.mMapId, mOption.mMapSubId);
         } else {
             mChapter = db::GetChapterTable(mOption.mMapType, mOption.mMapId);
@@ -467,11 +468,11 @@ GameTask::GameTask(atn::Task* parent, const Option& option)
     mFadeColor->mActive = 1;
     SetSceneNo(mOption.mSceneNo);
     mGlobalFlag[0] = 1;
-    mGlobalFlag[44] = 1;
+    mGlobalFlag[GLOBAL_FLAG_TENSION] = 1;
     Config::instance_->mCurrentLevel = 1;
     SetConfig::instance_->mEventUI.mShowTutorial = 1;
     if (Config::instance_->mIsDemo != 0) {
-        mGlobalFlag[290] = 1;
+        mGlobalFlag[GLOBAL_FLAG_DEMO] = 1;
     }
     mGlobalFlag[30] = 1;
     if (mOption.mCallBack != 0) {
@@ -715,11 +716,12 @@ bool GameTask::Query() {
                 mCamera.StartRollBack(1, 1, -1.0f);
             }
             SetMemberLevels(1);
-            if (Config::instance_->mEnableMindows != 0 && PlayerManager::instance_->FindByCharaId(1) != 0) {
+            if (Config::instance_->mEnableMindows != 0 &&
+                PlayerManager::instance_->FindByCharaId(db::CHARA_ID_ELZA) != 0) {
                 PlayerManager::instance_->SetMindows(1);
             }
             if (mOption.mSaveData == 0 && 100000 <= mSceneNo && mSceneNo < 403000) {
-                SetGlobalFlag(287, 1, 0);
+                SetGlobalFlag(GLOBAL_FLAG_GUARD_COUNTER_OFF, 1, 0);
             }
             GameUI::instance_->StopCommonLayouts();
             GameUI::instance_->StopBattleLayouts();
@@ -749,7 +751,7 @@ bool GameTask::Query() {
                     int level = player->mStatus.mBaseParam.mLv;
                     const db::ChapterTable* chapter = db::GetChapterTable(mOption.mMapType, mOption.mMapId);
                     if (chapter != 0 && table != 0) {
-                        mGlobalFlag[281] =
+                        mGlobalFlag[GLOBAL_FLAG_REVISIT_LEVEL] =
                             table->mRevisitLevelAdd + (int)(level * table->mRevisitLevelRate) - chapter->mLevel;
                     }
                 }
@@ -832,7 +834,7 @@ void GameTask::SetMemberLevels(int correctLevels) {
         int type = db::GetPlayerTypeFromCharaId(player->mCharaId);
         if ((type < 0 || 7 <= type) && type != 9 && type != 10 && type != 12) {
             if (mChapter != 0 && player->mParam->mGrowthCurveId >= 0) {
-                if (mGlobalFlag[283] > 0) {
+                if (mGlobalFlag[GLOBAL_FLAG_SECOND_PLAYTHROUGH] > 0) {
                     const Config::DifficultyInfo& difficulty =
                         Config::instance_->mDifficulty[Config::instance_->mCurrentLevel];
                     int level = (int)(mChapter->mAddLevel * difficulty.mLevelMul + 0.2f);
@@ -854,7 +856,8 @@ bool GameTask::IsTownMap() const {
     if (mOption.mMapType == MapTask::MAP_TYPE_TOWN) {
         return true;
     }
-    if (mOption.mMapType == MapTask::MAP_TYPE_DUNGEON && mOption.mMapId == 0x44 && mOption.mMapSubId == 1) {
+    if (mOption.mMapType == MapTask::MAP_TYPE_DUNGEON && mOption.mMapId == db::DUNGEON_NORTH_GATE_SQUARE &&
+        mOption.mMapSubId == 1) {
         return true;
     }
     return false;
@@ -864,16 +867,16 @@ bool GameTask::IsTownMap() const {
 
 // Can the characters of the next map be loaded before the scene ends.
 static bool CanPreload(int oldMapType, int mapType, int mapId, int mapSubId) {
-    if (mapId == 68 && mapSubId == 1) {
+    if (mapId == db::DUNGEON_NORTH_GATE_SQUARE && mapSubId == 1) {
         return true;
     }
-    if (mapId == 7 && mapSubId == 1) {
+    if (mapId == db::DUNGEON_MANSION && mapSubId == 1) {
         return true;
     }
     if (mapType != oldMapType) {
         return false;
     }
-    if (mapId == 15 || mapId == 55) {
+    if (mapId == db::DUNGEON_ARIEL_TAVERN_DAY || mapId == db::DUNGEON_ARIEL_TAVERN_NIGHT) {
         return false;
     }
     return true;
@@ -916,7 +919,7 @@ void GameTask::Execute() {
     if (mSaveWait != 0) {
         mSaveWait--;
     }
-    mGlobalFlag[3280] = mPlayTime / 30 / 60;
+    mGlobalFlag[GLOBAL_FLAG_PLAY_MINUTES] = mPlayTime / 30 / 60;
 
     if (mNextSceneInfo.GetStep() != 0) {
         switch (mNextSceneInfo.GetStep()) {
@@ -941,7 +944,7 @@ void GameTask::Execute() {
                 if (table != 0 && table->mCharaIds != 0) {
                     int charaId;
                     for (int i = 0; (charaId = table->mCharaIds[i]) >= 0; i++) {
-                        if (charaId >= 199900 && charaId <= 199999) {
+                        if (charaId >= db::CHARA_ID_PARTY_FIRST && charaId <= db::CHARA_ID_PARTY_LAST) {
                             charaId = db::GetCharaIdFromPlayerType(Inventory::instance_->GetPlayerOrder(charaId % 100));
                         }
                         for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0;
@@ -1083,7 +1086,7 @@ void GameTask::Execute() {
             }
             atn::RenderConfig::Order()->SetFrameStep(1.0f);
             atn::RenderConfig::Order()->SetMotionBlurEnabled(0);
-            if (mNextSceneInfo.mMapType == MapTask::MAP_TYPE_DUNGEON && mNextSceneInfo.mMapId == 9) {
+            if (mNextSceneInfo.mMapType == MapTask::MAP_TYPE_DUNGEON && mNextSceneInfo.mMapId == db::DUNGEON_ARENA) {
                 mChapter = db::GetChapterTableInSubId(mNextSceneInfo.mMapType, mNextSceneInfo.mMapId,
                                                       mNextSceneInfo.mMapSubId);
             } else {
@@ -1129,7 +1132,7 @@ void GameTask::Execute() {
             PlayerTask* player = PlayerManager::instance_->GetCharaTop();
             if (player != 0) {
                 int mapType = mNextSceneInfo.mMapType;
-                if (mNextSceneInfo.mMapId == 68 && mNextSceneInfo.mMapSubId == 1) {
+                if (mNextSceneInfo.mMapId == db::DUNGEON_NORTH_GATE_SQUARE && mNextSceneInfo.mMapSubId == 1) {
                     mapType = MapTask::MAP_TYPE_TOWN;
                 }
                 player->LoadSceneMotions(mapType, mNextSceneInfo.mPrevMapType);
@@ -1162,7 +1165,7 @@ void GameTask::Execute() {
                             const db::ChapterTable* chapter =
                                 db::GetChapterTable(mNextSceneInfo.mMapType, mNextSceneInfo.mMapId);
                             if (chapter != 0 && table != 0) {
-                                mGlobalFlag[281] =
+                                mGlobalFlag[GLOBAL_FLAG_REVISIT_LEVEL] =
                                     table->mRevisitLevelAdd + (int)(level * table->mRevisitLevelRate) - chapter->mLevel;
                             }
                         }
@@ -1238,8 +1241,8 @@ void GameTask::Execute() {
             GameUI::instance_->UpdateButtonHelp();
             GameUI::instance_->SetTaskPause(0);
             if (mRetryCount > 0) {
-                mGlobalFlag[212] = 1;
-                mGlobalFlag[282] = mRetryCount;
+                mGlobalFlag[GLOBAL_FLAG_RETRY] = 1;
+                mGlobalFlag[GLOBAL_FLAG_RETRY_NUM] = mRetryCount;
             }
             mRetryCount = 0;
             Inventory::instance_->ClearMemberExps();
@@ -1269,7 +1272,7 @@ void GameTask::Execute() {
                     const db::ChapterTable* chapter =
                         db::GetChapterTable(mNextSceneInfo.mMapType, mNextSceneInfo.mMapId);
                     if (chapter != 0 && table != 0) {
-                        mGlobalFlag[281] =
+                        mGlobalFlag[GLOBAL_FLAG_REVISIT_LEVEL] =
                             table->mRevisitLevelAdd + (int)(level * table->mRevisitLevelRate) - chapter->mLevel;
                     }
                 }
@@ -1311,8 +1314,8 @@ void GameTask::Execute() {
                 }
             }
             mIsArenaReturn = 0;
-            if (IsRevisitedDungeon() && mGlobalFlag[448] == 0) {
-                SetGlobalFlag(448, 1, 0);
+            if (IsRevisitedDungeon() && mGlobalFlag[TUTORIAL_REVISIT] == 0) {
+                SetGlobalFlag(TUTORIAL_REVISIT, 1, 0);
             }
             mStateFrame = 0;
             if (!mNextSceneInfo.mSharedFiles.empty()) {
@@ -1472,12 +1475,12 @@ void GameTask::Execute() {
                 atn::RenderConfig::instance_->mFrameSpeed = mSavedBlurFrameStep;
             }
         }
-        if (mGlobalFlag[1] >= 10) {
-            mGlobalFlag[2] = mGlobalFlag[1] / 10;
-        } else if (mGlobalFlag[1] <= -10) {
-            mGlobalFlag[2] = -1;
+        if (mGlobalFlag[GLOBAL_FLAG_FAVORABILITY_POINTS] >= 10) {
+            mGlobalFlag[GLOBAL_FLAG_FAVORABILITY_LEVEL] = mGlobalFlag[GLOBAL_FLAG_FAVORABILITY_POINTS] / 10;
+        } else if (mGlobalFlag[GLOBAL_FLAG_FAVORABILITY_POINTS] <= -10) {
+            mGlobalFlag[GLOBAL_FLAG_FAVORABILITY_LEVEL] = -1;
         } else {
-            mGlobalFlag[2] = 0;
+            mGlobalFlag[GLOBAL_FLAG_FAVORABILITY_LEVEL] = 0;
         }
         if (mReplayBuffer != 0) {
             mReplayBuffer->RecordFrame();
@@ -1567,7 +1570,8 @@ void GameTask::Execute() {
             mEventFrame++;
         }
         if ((mEventFrame > 90 || config->mEventUI.mEventSkipType == 2) && Event::Manager::s_Instance->mSequence != 0 &&
-            (Config::instance_->mIsDemo == 0 || Event::Manager::s_Instance->mSequence->mId != 413)) {
+            (Config::instance_->mIsDemo == 0 ||
+             Event::Manager::s_Instance->mSequence->mId != db::EVENT_RETURN_TO_ABYSS)) {
             const Event::Cut* cut = Event::Manager::s_Instance->mSequence->GetCurrentCut();
             switch (cut->mSkip) {
             case Event::Cut::SKIP_NEXT:
@@ -1700,8 +1704,8 @@ void GameTask::Execute() {
                 num++;
             }
         }
-        if (mGlobalFlag[134] != num) {
-            SetGlobalFlag(134, num, 0);
+        if (mGlobalFlag[GLOBAL_FLAG_MAGICIAN_NUM] != num) {
+            SetGlobalFlag(GLOBAL_FLAG_MAGICIAN_NUM, num, 0);
         }
     }
     if (mLastState != mState) {
@@ -1888,7 +1892,8 @@ void GameTask::Draw() {
     if (mState == STATE_PLAY && mCamera.mMode != GameCamera::MODE_BIRD_VIEW &&
         mCamera.mMode != GameCamera::MODE_CHANT) {
         if ((player->mMainArms != 0 && player->mMainArms->mCategory == ArmsParam::CATEGORY_CROSSBOW) ||
-            (player->mCrouch && (player->GetCharaId() == 700022 || player->GetCharaId() == 700023))) {
+            (player->mCrouch &&
+             (player->GetCharaId() == db::CHARA_ID_MP_ZANGURG || player->GetCharaId() == db::CHARA_ID_MP_BERITH))) {
             gCrossbowMenuTask->MeltTask();
         }
     }
@@ -2034,7 +2039,7 @@ void GameTask::StartScene(int pointId) {
                 player->ChangeArms(0, 0, 0);
             }
         }
-        if (map->mType == MapTask::MAP_TYPE_DUNGEON && mReplayBuffer == 0 && map->mId == 9) {
+        if (map->mType == MapTask::MAP_TYPE_DUNGEON && mReplayBuffer == 0 && map->mId == db::DUNGEON_ARENA) {
             mReplayBuffer = new (MEMORY_TAG_1, "", "", 0) ReplayBuffer;
             atn::EffectManager::instance_->mCallback = mReplayBuffer;
         }
@@ -2047,8 +2052,8 @@ void GameTask::StartScene(int pointId) {
     if (EnvSeManager::instance_ != 0) {
         if (EnvSeManager::instance_->mState != EnvSeManager::STATE_RUNNING) {
             MapTask* current = mScene->GetMap();
-            if (current != 0 && current->mType == MapTask::MAP_TYPE_DUNGEON && current->mId == 0x29 &&
-                current->mSubId == 13 &&
+            if (current != 0 && current->mType == MapTask::MAP_TYPE_DUNGEON &&
+                current->mId == db::DUNGEON_CASTLE_POST_WAR && current->mSubId == 13 &&
                 pointId == 100) {
                 EnvSeManager::instance_->mMusicWaitFrame = 3;
             }
@@ -2056,8 +2061,8 @@ void GameTask::StartScene(int pointId) {
         }
         EnvSeManager::instance_->StopLoadingSe();
     }
-    if (map->mType == MapTask::MAP_TYPE_DUNGEON && map->mId == 0x28 && map->mSubId == 4) {
-        mGlobalFlag[921] = 1;
+    if (map->mType == MapTask::MAP_TYPE_DUNGEON && map->mId == db::DUNGEON_LAST && map->mSubId == 4) {
+        mGlobalFlag[GLOBAL_FLAG_LAST_DUNGEON_4] = 1;
     }
 }
 
@@ -2092,7 +2097,7 @@ void GameTask::UpdateCamera() {
     if (Config::instance_->mKeyInput.Press(CharaPadData::ACTION_ATTRACT_HATE) != 0 &&
         GameUI::instance_->mNewMapType == GameUI::NEW_MAP_FLASH) {
         GameUI::instance_->HideNewMap();
-        SetGlobalFlag(172, 0, 0);
+        SetGlobalFlag(GLOBAL_FLAG_NEW_MAP_FLASH, 0, 0);
         BattleCharaTask::NextActionCommand command(BattleCharaTask::NextActionCommand::COMMAND_ATTRACT_HATE);
         command.mDelay = 3;
         if (PlayerManager::instance_ != 0) {
@@ -2374,7 +2379,7 @@ int GameTask::FindHideWay(atn::Vector3* position, int* id, CharaTask* chara) {
     if (mScene->FindHideWay(&wall, chara) != 0) {
         *id = wall.mStartNo;
         *position = wall.mStart;
-        return 1;
+        return db::CHARA_ID_ELZA;
     }
     return 0;
 }
@@ -2385,7 +2390,7 @@ int GameTask::UseFrontObject(const atn::Vector3& position, const atn::Vector3& d
         return 0;
     }
     if (mScene->StartInteraction(position, direction, chara) != 0) {
-        return 1;
+        return db::CHARA_ID_ELZA;
     }
     if (chara->mCtrlMode == CharaTask::CONTROL_MODE_PROGRAM) {
         return 0;
@@ -2409,7 +2414,7 @@ int GameTask::UseFrontObject(const atn::Vector3& position, const atn::Vector3& d
                     param.mChara = chara;
                     gimmick->ScriptTrigger(&param);
                     chara->StartSlip(0);
-                    return 1;
+                    return db::CHARA_ID_ELZA;
                 }
             }
         }
@@ -2456,7 +2461,7 @@ PlayerTask* GameTask::FindFrontFriend() {
 
 // 0x8036E098
 GimmickCommon* GameTask::FindUsableGimmick() const {
-    bool flag = mGlobalFlag[31] == 1;
+    bool flag = mGlobalFlag[GLOBAL_FLAG_WALL_CLING_AND_GIMMICKS_OFF] == 1;
     PlayerTask* player = PlayerManager::instance_->GetCharaTop();
     atn::Vector3 direction = player->GetDirection();
     for (GimmickCommon* gimmick = GimmickManager::instance_->GetHead(); gimmick != 0; gimmick = gimmick->mNext) {
@@ -2616,7 +2621,7 @@ void GameTask::CloseFieldMenu() {
 // 0x8036E6D4
 void GameTask::OpenShop(int shopType, int shopNo, int town) {
     if (instance_ != 0) {
-        instance_->SetGlobalFlag(916, 1, 0);
+        instance_->SetGlobalFlag(GLOBAL_FLAG_SHOP_OPEN, 1, 0);
     }
     PauseGame(STATE_SHOP);
     switch (shopType) {
@@ -2655,7 +2660,7 @@ void GameTask::OpenShop(int shopType, int shopNo, int town) {
 // 0x8036E89C
 void GameTask::CloseShop() {
     if (instance_ != 0) {
-        instance_->SetGlobalFlag(916, 0, 0);
+        instance_->SetGlobalFlag(GLOBAL_FLAG_SHOP_OPEN, 0, 0);
     }
     ResumeGame();
     if (gShopBuySell != 0) {
@@ -2971,45 +2976,45 @@ void GameTask::ChangeMap(int mapType, int mapId, int mapSubId, int pointId, int 
     mOption.mMapSubId = mNextSceneInfo.mMapSubId;
     mOption.mPointId = mNextSceneInfo.mPointId;
 
-    mGlobalFlag[6] = 0;
-    mGlobalFlag[27] = 0;
-    mGlobalFlag[37] = 0;
-    mGlobalFlag[3] = 0;
-    mGlobalFlag[10] = 0;
-    mGlobalFlag[11] = 0;
-    mGlobalFlag[31] = 0;
-    mGlobalFlag[32] = 0;
-    mGlobalFlag[38] = 0;
-    mGlobalFlag[43] = 0;
-    mGlobalFlag[100] = 0;
-    mGlobalFlag[102] = 0;
+    mGlobalFlag[GLOBAL_FLAG_SLASH_OFF] = 0;
+    mGlobalFlag[GLOBAL_FLAG_LEAVE_DUNGEON] = 0;
+    mGlobalFlag[GLOBAL_FLAG_CROSSBOW_ANYWHERE] = 0;
+    mGlobalFlag[GLOBAL_FLAG_ELZA_WALK_SPEED] = 0;
+    mGlobalFlag[GLOBAL_FLAG_GATHERING_FAR] = 0;
+    mGlobalFlag[GLOBAL_FLAG_BATTLE_VOICE_OFF] = 0;
+    mGlobalFlag[GLOBAL_FLAG_WALL_CLING_AND_GIMMICKS_OFF] = 0;
+    mGlobalFlag[GLOBAL_FLAG_BATTLE_BGM] = 0;
+    mGlobalFlag[GLOBAL_FLAG_SHOOT_AREA] = 0;
+    mGlobalFlag[GLOBAL_FLAG_LOW_HP_EFFECT] = 0;
+    mGlobalFlag[GLOBAL_FLAG_ARROW_SET] = 0;
+    mGlobalFlag[GLOBAL_FLAG_NO_GAME_OVER] = 0;
     mGlobalFlag[104] = 0;
-    mGlobalFlag[105] = 0;
-    mGlobalFlag[109] = 0;
+    mGlobalFlag[GLOBAL_FLAG_PLAYER_INFO_MODE] = 0;
+    mGlobalFlag[GLOBAL_FLAG_DEFAULT_ARROW] = 0;
     mGlobalFlag[137] = 0;
-    mGlobalFlag[206] = 0;
-    mGlobalFlag[210] = 0;
-    mGlobalFlag[905] = 0;
+    mGlobalFlag[GLOBAL_FLAG_SEEK_COLLISION_OFF] = 0;
+    mGlobalFlag[GLOBAL_FLAG_WALL_CLING_OFF] = 0;
+    mGlobalFlag[GLOBAL_FLAG_FRIENDS_HOLD_BACK] = 0;
     mGlobalFlag[906] = 0;
-    mGlobalFlag[208] = 0;
-    mGlobalFlag[212] = 0;
+    mGlobalFlag[GLOBAL_FLAG_CROUCH_OFF] = 0;
+    mGlobalFlag[GLOBAL_FLAG_RETRY] = 0;
     mGlobalFlag[1352] = 0;
     mGlobalFlag[103] = 0;
-    mGlobalFlag[217] = 0;
-    mGlobalFlag[219] = 0;
-    mGlobalFlag[281] = 0;
-    mGlobalFlag[282] = 0;
+    mGlobalFlag[GLOBAL_FLAG_WATER_REFLECTION] = 0;
+    mGlobalFlag[GLOBAL_FLAG_UPGRADE_DISCOUNT] = 0;
+    mGlobalFlag[GLOBAL_FLAG_REVISIT_LEVEL] = 0;
+    mGlobalFlag[GLOBAL_FLAG_RETRY_NUM] = 0;
     mGlobalFlag[101] = 0;
-    mGlobalFlag[908] = 0;
-    mGlobalFlag[909] = 0;
-    mGlobalFlag[910] = 0;
-    mGlobalFlag[288] = 0;
-    mGlobalFlag[289] = 0;
-    mGlobalFlag[916] = 0;
-    mGlobalFlag[291] = 0;
-    mGlobalFlag[917] = 0;
-    mGlobalFlag[918] = 0;
-    mGlobalFlag[921] = 0;
+    mGlobalFlag[GLOBAL_FLAG_YURIS_BIG_BANG] = 0;
+    mGlobalFlag[GLOBAL_FLAG_KANAN_SUMMON] = 0;
+    mGlobalFlag[GLOBAL_FLAG_KANAN_SUMMON_DONE] = 0;
+    mGlobalFlag[GLOBAL_FLAG_VERTICAL_SLICE_EASE] = 0;
+    mGlobalFlag[GLOBAL_FLAG_LOOK_WAIT_TYPE] = 0;
+    mGlobalFlag[GLOBAL_FLAG_SHOP_OPEN] = 0;
+    mGlobalFlag[GLOBAL_FLAG_FIXED_EXP] = 0;
+    mGlobalFlag[GLOBAL_FLAG_ZANGURG_DEFEATED] = 0;
+    mGlobalFlag[GLOBAL_FLAG_ZANGURG_SWORD_TIME] = 0;
+    mGlobalFlag[GLOBAL_FLAG_LAST_DUNGEON_4] = 0;
 
     if (atn::RenderManager::instance_->mLayers[4] != 0) {
         atn::RenderManager::instance_->mLayers[4]->SetEnabled(1);
@@ -3035,7 +3040,7 @@ void GameTask::ChangeMap(int mapType, int mapId, int mapSubId, int pointId, int 
     if (GameUI::instance_ != 0 && GameUI::instance_->mTownState != GameUI::TOWN_CLOSED) {
         GameUI::instance_->ReleaseTownPictures();
     }
-    if (mTutorialPopup != 0 && mTutorialPopup->mId == 142) {
+    if (mTutorialPopup != 0 && mTutorialPopup->mId == TUTORIAL_AUTO_SAVE) {
         mTutorialPopup->DeleteTask();
         mTutorialPopup = 0;
     }
@@ -3050,22 +3055,23 @@ void GameTask::ChangeMap(int mapType, int mapId, int mapSubId, int pointId, int 
 
     // Some maps share their music.
     int stop = 1;
-    if (oldMapType == 2) {
+    if (oldMapType == MapTask::MAP_TYPE_DUNGEON) {
         switch (oldMapId) {
-            case 0x21:
-            case 0x3F:
+            case db::DUNGEON_CASTLE_VICTORY:
+            case db::DUNGEON_WITCH_CORRIDOR:
                 if (mOption.mMapType == MapTask::MAP_TYPE_DUNGEON &&
-                    (mOption.mMapId == 0x21 || mOption.mMapId == 0x3F)) {
+                    (mOption.mMapId == db::DUNGEON_CASTLE_VICTORY || mOption.mMapId == db::DUNGEON_WITCH_CORRIDOR)) {
                     stop = 0;
                 }
                 break;
-            case 0x22:
-                if (mOption.mMapType == MapTask::MAP_TYPE_DUNGEON && mOption.mMapId == 0x22) {
+            case db::DUNGEON_CASTLE_BEFORE_WEDDING:
+                if (mOption.mMapType == MapTask::MAP_TYPE_DUNGEON &&
+                    mOption.mMapId == db::DUNGEON_CASTLE_BEFORE_WEDDING) {
                     stop = 0;
                 }
                 break;
-            case 0x28:
-                if (mOption.mMapType == MapTask::MAP_TYPE_DUNGEON && mOption.mMapId == 0x28) {
+            case db::DUNGEON_LAST:
+                if (mOption.mMapType == MapTask::MAP_TYPE_DUNGEON && mOption.mMapId == db::DUNGEON_LAST) {
                     stop = 0;
                 }
                 break;
@@ -3269,11 +3275,13 @@ void GameTask::SetGlobalFlag(int index, int value, int skipEffects) {
     if (index == 0) {
         return;
     }
-    if (mGlobalFlag[283] > 0 &&
-        (index == 136 || index == 286 || index == 287 || index == 6 || index == 208 || index == 5)) {
+    if (mGlobalFlag[GLOBAL_FLAG_SECOND_PLAYTHROUGH] > 0 &&
+        (index == GLOBAL_FLAG_COMMAND_MODE_OFF || index == GLOBAL_FLAG_GATHERING_BURST_OFF ||
+         index == GLOBAL_FLAG_GUARD_COUNTER_OFF || index == GLOBAL_FLAG_SLASH_OFF || index == GLOBAL_FLAG_CROUCH_OFF ||
+         index == GLOBAL_FLAG_GATHERING_OFF)) {
         return;
     }
-    if (Config::instance_->mIsDemo != 0 && (index == 287 || index == 6)) {
+    if (Config::instance_->mIsDemo != 0 && (index == GLOBAL_FLAG_GUARD_COUNTER_OFF || index == GLOBAL_FLAG_SLASH_OFF)) {
         return;
     }
     int oldValue = mGlobalFlag[index];
@@ -3287,34 +3295,36 @@ void GameTask::SetGlobalFlag(int index, int value, int skipEffects) {
 
     if (oldValue != value && Inventory::instance_ != 0 && PlayerManager::instance_ != 0) {
         PlayerTask* player = PlayerManager::instance_->GetFirstPlayer();
-        if (index == 5) {
-            EnablePlayerSkill(player, 10, value == 0);
-            EnablePlayerSkill(player, 13, value == 0);
+        if (index == GLOBAL_FLAG_GATHERING_OFF) {
+            EnablePlayerSkill(player, db::SKILL_GROWTH_GATHERING, value == 0);
+            EnablePlayerSkill(player, db::SKILL_GROWTH_CURE, value == 0);
         }
-        if (index == 136) {
-            EnablePlayerSkill(player, 9, value == 0);
-            if (player != 0 && player->mStatus.mGrowth.IsLearnedSkill(9)) {
-                ShowLearnedSkill(player, 9);
+        if (index == GLOBAL_FLAG_COMMAND_MODE_OFF) {
+            EnablePlayerSkill(player, db::SKILL_GROWTH_COMMAND_MODE, value == 0);
+            if (player != 0 && player->mStatus.mGrowth.IsLearnedSkill(db::SKILL_GROWTH_COMMAND_MODE)) {
+                ShowLearnedSkill(player, db::SKILL_GROWTH_COMMAND_MODE);
             }
         }
-        if (index == 286) {
-            EnablePlayerSkill(player, 61, value == 0);
-            if (player != 0 && player->mStatus.mGrowth.IsLearnedSkill(61)) {
-                ShowLearnedSkill(player, 61);
+        if (index == GLOBAL_FLAG_GATHERING_BURST_OFF) {
+            EnablePlayerSkill(player, db::SKILL_GROWTH_GATHERING_BURST_1, value == 0);
+            if (player != 0 && player->mStatus.mGrowth.IsLearnedSkill(db::SKILL_GROWTH_GATHERING_BURST_1)) {
+                ShowLearnedSkill(player, db::SKILL_GROWTH_GATHERING_BURST_1);
             }
         }
-        if (index == 287) {
-            EnablePlayerSkill(player, 2, value == 0);
-            if (player != 0 && player->mStatus.mGrowth.IsLearnedSkill(2)) {
-                ShowLearnedSkill(player, 2);
+        if (index == GLOBAL_FLAG_GUARD_COUNTER_OFF) {
+            EnablePlayerSkill(player, db::SKILL_GROWTH_GUARD_COUNTER, value == 0);
+            if (player != 0 && player->mStatus.mGrowth.IsLearnedSkill(db::SKILL_GROWTH_GUARD_COUNTER)) {
+                ShowLearnedSkill(player, db::SKILL_GROWTH_GUARD_COUNTER);
             }
         }
     }
 
+    // Tutorials are the flags from 140 to 350 and from 430 to 480.
     if (((index >= 140 && index <= 350) || (index >= 430 && index <= 480)) && oldValue != value && value != 0) {
         const db::TutorialInfo* param = db::GetTutorialInfo(index);
-        if (param != 0 && (SetConfig::instance_->mEventUI.mShowTutorial != 0 || index == 435) &&
-            (mGlobalFlag[283] == 0 || index == 440 || index == 441)) {
+        if (param != 0 && (SetConfig::instance_->mEventUI.mShowTutorial != 0 || index == TUTORIAL_CLEAR_DATA) &&
+            (mGlobalFlag[GLOBAL_FLAG_SECOND_PLAYTHROUGH] == 0 || index == TUTORIAL_OUTSIDER_PARTICLE ||
+             index == TUTORIAL_SECOND_PLAYTHROUGH)) {
             if (param->mIsPopup != 0) {
                 StartTutorial(index);
             } else {
@@ -3325,13 +3335,13 @@ void GameTask::SetGlobalFlag(int index, int value, int skipEffects) {
             }
         }
     }
-    if (index == 172 && value != 0) {
+    if (index == GLOBAL_FLAG_NEW_MAP_FLASH && value != 0) {
         GameUI::instance_->ShowNewMapFlash(1, -1);
     }
-    if (index == 109 && value != 0) {
+    if (index == GLOBAL_FLAG_DEFAULT_ARROW && value != 0) {
         gCrossbowMenuTask->ResetCursor();
     }
-    if (index == 37 && value == 0 && oldValue != 0) {
+    if (index == GLOBAL_FLAG_CROSSBOW_ANYWHERE && value == 0 && oldValue != 0) {
         PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetCharaTop() : 0;
         if (player != 0) {
             mGlobalFlag[index] = oldValue;
@@ -3488,7 +3498,7 @@ void GameTask::StartGameOver() {
 // 0x80370F8C
 void GameTask::ContinueGame(int retry, GameSaveData* saveData, int noMapChange) {
     if (retry) {
-        mRetryCount = mGlobalFlag[282] + 1;
+        mRetryCount = mGlobalFlag[GLOBAL_FLAG_RETRY_NUM] + 1;
     }
     if (TownTask::instance_ != 0 && TownTask::instance_->mMiniMap != 0) {
         TownTask::instance_->mMiniMap->MeltTask();
@@ -3523,22 +3533,23 @@ void GameTask::ContinueGame(int retry, GameSaveData* saveData, int noMapChange) 
 void GameTask::ChangeMapAfterArena() {
     int id;
     if (201000 <= mSceneNo && mSceneNo < 205000) {
-        id = 403;
+        id = db::PLACE_GURG_SHIP;
     } else if (205000 <= mSceneNo && mSceneNo < 301000) {
         id = 408;
     } else {
-        id = 201;
+        id = db::PLACE_ARIEL_TAVERN;
     }
     bool arena = false;
     if (GetCurrentMap() != 0) {
         int mapType = GetCurrentMap()->mType;
         int mapId = GetCurrentMap()->mId;
-        if (mapType == MapTask::MAP_TYPE_DUNGEON && (mapId == 22 || mapId == 20)) {
-            id = 312;
+        if (mapType == MapTask::MAP_TYPE_DUNGEON &&
+            (mapId == db::DUNGEON_TRIALS || mapId == db::DUNGEON_DARK_CORRIDOR)) {
+            id = db::PLACE_LIVING_AREA;
             arena = true;
         }
     }
-    const db::MapLinkJump* entry = GetMapLinkJump(id, mSceneNo, instance_->mGlobalFlag[99]);
+    const db::MapLinkJump* entry = GetMapLinkJump(id, mSceneNo, instance_->mGlobalFlag[GLOBAL_FLAG_MAP_LINK_STATE]);
     if (entry != 0) {
         mIsArenaReturn = 1;
         ChangeMap(entry->mMapType, entry->mMapNo, entry->mSubNo, arena ? 200 : entry->mPoint, 1, 0, 18, 0);
@@ -3699,7 +3710,7 @@ void GameTask::StartLevelUpView() {
                     }
 
                     bool learned = false;
-                    if (chara->mCharaId == 1) {
+                    if (chara->mCharaId == db::CHARA_ID_ELZA) {
                         int playerType = db::GetPlayerTypeFromCharaId(chara->mCharaId);
                         for (int j = 1; j <= member.mLevelUpNum; j++) {
                             const PlayerSkillParam* param =
@@ -3738,7 +3749,7 @@ void GameTask::StartLevelUpView() {
                         chara->mModel.SetMotion(0, 375, 1.0f, 0, 1, 0.1f, 1);
                     } else if (chara->mParam->mJobType == CharaParam::JOB_TYPE_DOUBLE_SWORD) {
                         chara->mModel.SetMotion(0, 4, 1.0f, 1, 0, 0.1f, 1);
-                    } else if (chara->mCharaId == 1) {
+                    } else if (chara->mCharaId == db::CHARA_ID_ELZA) {
                         chara->mModel.SetMotion(0, 5, 1.0f, 1, 0, 0.1f, 1);
                     } else {
                         chara->mModel.SetMotion(0, 3, 1.0f, 1, 0, 0.1f, 1);
@@ -4298,8 +4309,8 @@ void GameTask::StartBirdView(int pointId) {
     }
     mCamera.SetBirdViewTarget(position, angle, 1);
     mCamera.mBirdViewWideRange = 0;
-    if (GetCurrentMap() != 0 && GetCurrentMap()->mType == MapTask::MAP_TYPE_DUNGEON && GetCurrentMap()->mId == 11 &&
-        GetCurrentMap()->mSubId == 2 && pointId == 6003) {
+    if (GetCurrentMap() != 0 && GetCurrentMap()->mType == MapTask::MAP_TYPE_DUNGEON &&
+        GetCurrentMap()->mId == db::DUNGEON_LIZARD_HIDEOUT && GetCurrentMap()->mSubId == 2 && pointId == 6003) {
         mCamera.mBirdViewWideRange = 1;
     }
     player->mCharaFlags |= CharaTask::CHARA_FLAG_CONTROL_LOCK;
@@ -4329,7 +4340,7 @@ void GameTask::SetBattleState(int state) {
     if (state == 0) {
         bool enable = fn_803761BC();
         if (enable) {
-            mGlobalFlag[4] = 0;
+            mGlobalFlag[GLOBAL_FLAG_MARK_EFFECT_OFF] = 0;
         }
         SetStrategyAi(0, 0, 60.0f);
         if (BattleTask::instance_ != 0) {
@@ -4373,8 +4384,8 @@ void GameTask::SetBattleState(int state) {
     } else {
         Inventory::instance_->ClearMemberExps();
     }
-    if (fn_80376150() && mGlobalFlag[5] == 0) {
-        mGlobalFlag[4] = 1;
+    if (fn_80376150() && mGlobalFlag[GLOBAL_FLAG_GATHERING_OFF] == 0) {
+        mGlobalFlag[GLOBAL_FLAG_MARK_EFFECT_OFF] = 1;
     }
 
     for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
@@ -4382,7 +4393,7 @@ void GameTask::SetBattleState(int state) {
             player->EndAttractHate(1);
         }
         if (player->IsDead()) {
-            const db::Skill* skill = db::GetSkill(10001);
+            const db::Skill* skill = db::GetSkill(db::SKILL_ID_REVIVAL);
             Battle::ApplyResult result;
             Battle::ApplySkillChara(&result, skill, player, player, 0, Battle::gNullFactor, 0, 0);
         }
@@ -4429,57 +4440,57 @@ void GameTask::AddSkillTutorials() {
             }
             switch (i) {
                 case 9:
-                    SetGlobalFlagOnce(163);
+                    SetGlobalFlagOnce(TUTORIAL_TAC_VIEW);
                     break;
                 case 15:
-                    SetGlobalFlagOnce(164);
+                    SetGlobalFlagOnce(TUTORIAL_WIND);
                     break;
                 case 2:
-                    SetGlobalFlagOnce(190);
+                    SetGlobalFlagOnce(TUTORIAL_GUARD_COUNTER);
                     break;
                 case 16:
-                    SetGlobalFlagOnce(225);
+                    SetGlobalFlagOnce(TUTORIAL_VERTICAL_SLICE);
                     break;
                 case 14:
-                    SetGlobalFlagOnce(157);
+                    SetGlobalFlagOnce(TUTORIAL_SLASH);
                     break;
                 case 7:
-                    SetGlobalFlagOnce(221);
+                    SetGlobalFlagOnce(TUTORIAL_MAGIC_GUARD);
                     break;
                 case 46:
-                    SetGlobalFlagOnce(222);
+                    SetGlobalFlagOnce(TUTORIAL_MAGIC_REFLECT);
                     break;
                 case 34:
-                    SetGlobalFlagOnce(226);
+                    SetGlobalFlagOnce(TUTORIAL_PERFECT_COUNTER);
                     break;
                 case 19:
-                    SetGlobalFlagOnce(300);
+                    SetGlobalFlagOnce(TUTORIAL_YURIS_PROMINENCE);
                     break;
                 case 26:
                     if (playerType == db::PLAYER_TYPE_MANAMIA) {
-                        SetGlobalFlagOnce(301);
+                        SetGlobalFlagOnce(TUTORIAL_MANAMIA_RECOVER);
                         break;
                     }
                 default:
                     if (i == 57) {
-                        SetGlobalFlagOnce(302);
+                        SetGlobalFlagOnce(TUTORIAL_MANAMIA_FOREST);
                     } else if (i == 23) {
-                        SetGlobalFlagOnce(303);
+                        SetGlobalFlagOnce(TUTORIAL_JACKAL_BLIZZARD);
                     } else if (i == 50) {
-                        SetGlobalFlagOnce(304);
+                        SetGlobalFlagOnce(TUTORIAL_KANAN_SHINING);
                     } else if (i == 26 && playerType == db::PLAYER_TYPE_KANAN) {
-                        SetGlobalFlagOnce(305);
+                        SetGlobalFlagOnce(TUTORIAL_KANAN_RECOVER);
                     } else if (i == 62 || i == 63) {
-                        SetGlobalFlagOnce(334);
+                        SetGlobalFlagOnce(TUTORIAL_GATHERING_BURST);
                     }
                     break;
             }
         }
         if (param->mSkills[PlayerSkillParam::SKILL_TENSION_MAX] > 0) {
             if (player->mType == CharaTask::TYPE_PLAYER) {
-                SetGlobalFlagOnce(167);
+                SetGlobalFlagOnce(TUTORIAL_ACCELERATE);
             } else {
-                SetGlobalFlagOnce(227);
+                SetGlobalFlagOnce(TUTORIAL_FRIEND_TENSION_SKILL);
             }
         }
     }
@@ -4566,7 +4577,7 @@ bool GameTask::IsRevisitedDungeon() {
         int mapNo = GetCurrentMap()->GetMapId();
         int subNo = GetCurrentMap()->GetMapSubId();
         if (CanRevisitDungeon(mapType, mapNo, subNo)) {
-            if (mapType == MapTask::MAP_TYPE_DUNGEON && mapNo == 9) {
+            if (mapType == MapTask::MAP_TYPE_DUNGEON && mapNo == db::DUNGEON_ARENA) {
                 return false;
             }
             return true;
@@ -4614,13 +4625,13 @@ int GameTask::GetDungeonLevel(bool addMapLevel) {
         int flag = FindDungeonLevelFlag(table->mFileName);
         if (flag > 0) {
             level = GetGlobalFlag(flag);
-        } else if (mGlobalFlag[281] > 0) {
-            level = mGlobalFlag[281];
+        } else if (mGlobalFlag[GLOBAL_FLAG_REVISIT_LEVEL] > 0) {
+            level = mGlobalFlag[GLOBAL_FLAG_REVISIT_LEVEL];
         } else if (addMapLevel) {
             level = table->mLevelAdd;
         }
         if (Config::instance_->mGameOver.mEasyModeType == 1 && addMapLevel) {
-            level -= mGlobalFlag[282];
+            level -= mGlobalFlag[GLOBAL_FLAG_RETRY_NUM];
         }
     }
     return level;
@@ -4651,62 +4662,62 @@ bool GameTask::fn_80376150() const {
     if (mScene == 0 || mScene->GetMap() == 0) {
         return false;
     }
-    return mGlobalFlag[4] == 0 && mScene->GetMap()->mType != MapTask::MAP_TYPE_TOWN;
+    return mGlobalFlag[GLOBAL_FLAG_MARK_EFFECT_OFF] == 0 && mScene->GetMap()->mType != MapTask::MAP_TYPE_TOWN;
 }
 
 // 0x80376194
 void GameTask::fn_80376194(int value) {
-    mGlobalFlag[4] = !value;
+    mGlobalFlag[GLOBAL_FLAG_MARK_EFFECT_OFF] = !value;
 }
 
 // 0x803761A4
 int GameTask::fn_803761A4() const {
-    return 1;
+    return db::CHARA_ID_ELZA;
 }
 
 // 0x803761AC
 bool GameTask::IsChargeEnabled() const {
-    return GetGlobalFlag(6) == 0;
+    return GetGlobalFlag(GLOBAL_FLAG_SLASH_OFF) == 0;
 }
 
 // 0x803761BC
 bool GameTask::fn_803761BC() const {
-    return GetGlobalFlag(5) == 0;
+    return GetGlobalFlag(GLOBAL_FLAG_GATHERING_OFF) == 0;
 }
 
 // 0x803761CC
 bool GameTask::IsBattleVoiceEnabled() const {
-    return GetGlobalFlag(11) == 0;
+    return GetGlobalFlag(GLOBAL_FLAG_BATTLE_VOICE_OFF) == 0;
 }
 
 // 0x803761DC
 int GameTask::GetFavorabilityLevel() const {
-    return GetGlobalFlag(2);
+    return GetGlobalFlag(GLOBAL_FLAG_FAVORABILITY_LEVEL);
 }
 
 // 0x803761E4
 void GameTask::SetTimerActive(int value) {
-    mGlobalFlag[13] = value;
+    mGlobalFlag[GLOBAL_FLAG_TIMER_ACTIVE] = value;
 }
 
 // 0x803761EC
 int GameTask::GetTimerTime() const {
-    return GetGlobalFlag(14);
+    return GetGlobalFlag(GLOBAL_FLAG_TIMER_TIME);
 }
 
 // 0x803761F4
 void GameTask::SetTimerTime(int value) {
-    mGlobalFlag[14] = value;
+    mGlobalFlag[GLOBAL_FLAG_TIMER_TIME] = value;
 }
 
 // 0x803761FC
 bool GameTask::IsBattleBgmEnabled() const {
-    return GetGlobalFlag(32) != 0;
+    return GetGlobalFlag(GLOBAL_FLAG_BATTLE_BGM) != 0;
 }
 
 // 0x80376210
 bool GameTask::IsShootAreaEnabled() const {
-    return GetGlobalFlag(38) != 0;
+    return GetGlobalFlag(GLOBAL_FLAG_SHOOT_AREA) != 0;
 }
 
 // 0x80376224
@@ -4716,12 +4727,12 @@ bool GameTask::fn_80376224() const {
 
 // 0x80376238
 bool GameTask::IsEnableTension() const {
-    return GetGlobalFlag(44) != 0;
+    return GetGlobalFlag(GLOBAL_FLAG_TENSION) != 0;
 }
 
 // 0x8037624C
 void GameTask::SetEnableTension(bool enable) {
-    mGlobalFlag[44] = enable;
+    mGlobalFlag[GLOBAL_FLAG_TENSION] = enable;
 }
 
 // 0x80376254
@@ -4751,7 +4762,7 @@ void GameTask::StartTutorial(int no) {
             }
         } else {
             mTutorialPopup = TutorialPopup::SetTask(this, no, PlayerManager::instance_->GetCharaTop());
-            if (no == 142 && GetGlobalFlag(no) > 1) {
+            if (no == TUTORIAL_AUTO_SAVE && GetGlobalFlag(no) > 1) {
                 mTutorialPopup->mTimerStep = 3.0f;
             }
             if (Event::Manager::s_Instance->IsBlackMaskClosing() != 0) {
@@ -4780,8 +4791,8 @@ void GameTask::StartTutorial(int no) {
         }
         mState = STATE_TUTORIAL;
         mTutorialTask = TutorialTask::SetTask(this, no, PlayerManager::instance_->GetCharaTop());
-        if (no == 167 && mGlobalFlag[319] == 0) {
-            SetGlobalFlag(319, 1, 0);
+        if (no == TUTORIAL_ACCELERATE && mGlobalFlag[TUTORIAL_TENSION] == 0) {
+            SetGlobalFlag(TUTORIAL_TENSION, 1, 0);
         }
     }
 }
@@ -4835,7 +4846,7 @@ void GameTask::StartAutoSave() {
                 mIsUnsaved = 0;
             }
             mGameSaveBackground->Start(*mSaveBuffer, 0, 1);
-            SetGlobalFlag(142, mGlobalFlag[142] + 1, 0);
+            SetGlobalFlag(TUTORIAL_AUTO_SAVE, mGlobalFlag[TUTORIAL_AUTO_SAVE] + 1, 0);
         }
     }
 }

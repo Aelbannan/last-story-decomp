@@ -79,7 +79,7 @@ int ControlChaseHeld::Execute() {
     if (--mTimer <= 0) {
         return 1;
     }
-    int interval = GameTask::Order()->GetGlobalFlag(0xD4) ? 18 : 12;
+    int interval = GameTask::Order()->GetGlobalFlag(GLOBAL_FLAG_RETRY) ? 18 : 12;
     if (mTimer % interval == 0 && !mOwner->IsEnemy()) {
         CharaStatus* status = mOwner->GetStatus();
         status->ApplyDamage(status->mBaseParam.mMaxHP * Config::Order()->mChase.mCatchDamage, 0, 0);

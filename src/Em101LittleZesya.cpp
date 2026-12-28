@@ -59,7 +59,7 @@ inline void Em101LittleZesya::StartAttack() {
     mActionTimer = 0;
     mActionState = 0;
     mActionMode = ACTION_MODE_ATTACK;
-    StartAttackFront(db::GetSkill(200));
+    StartAttackFront(db::GetSkill(db::SKILL_ID_MELEE));
     mHitCount = 0;
     atn::Vector3 direction = mTarget->mPosition - mPosition;
     direction.Normalize();

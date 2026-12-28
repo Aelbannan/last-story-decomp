@@ -213,7 +213,7 @@ inline void LastCocoonImago::ControlSwing() {
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
         EndAction();
     } else if (mModel.GetMotionFrame(0) >= 57.0f && mModel.GetMotionFrame(0) <= 65.0f) {
-        const db::Skill* skill = db::GetSkill(0x5B8);
+        const db::Skill* skill = db::GetSkill(db::SKILL_ID_LAST_COCOON_IMAGO_SWING);
         CalcBaseMatrix();
         BattleTask::instance_->Attack(0, 0, this, skill, mHitId, 0.0f, 30, -1);
         if (mDebugDisp != 0) {
@@ -429,7 +429,7 @@ void LastCocoonImago::Execute() {
 }
 
 void LastCocoonImago::Damaged(AttackInfo& info, int unused) {
-    if (mActionMode == ACTION_MODE_THRUST_DAMAGE && info.mSkill->mId != 0x5BC) {
+    if (mActionMode == ACTION_MODE_THRUST_DAMAGE && info.mSkill->mId != db::SKILL_ID_THRUST_LAST_COCOON) {
         return;
     }
     if (info.mDamageSphereNo == 3) {
@@ -486,7 +486,7 @@ void LastCocoonImago::DamagedSub(AttackInfo& info) {
         StartEnd();
         return;
     }
-    if (info.mSkill->mId == 6033) {
+    if (info.mSkill->mId == db::SKILL_ID_SHADOW_STITCH) {
         atn::Vector3 direction = info.mDirection * 0.5f;
         if (mIsSecondPhase != 0) {
             SetFlagOnce(207);
@@ -1012,7 +1012,7 @@ void LastCocoonImago::UpdateDown() {
             mGimmick28060->mRotation = rotation;
             if (mModel.GetMotionFrame(0) >= 85.0f) {
                 mActionState++;
-                const db::Skill* skill = db::GetSkill(0x5BD);
+                const db::Skill* skill = db::GetSkill(db::SKILL_ID_GUILLOTINE_LAST_COCOON);
                 atn::Vector3 hitPosition = mPosition + atn::GetFront(mRotation);
                 BattleTask* battle = BattleTask::Order();
                 battle->Explode(PlayerManager::instance_->GetCharaTop(), skill, battle->GetHitId(), hitPosition,
@@ -1102,7 +1102,7 @@ void LastCocoonImago::UpdateJumpAttack() {
         float turn = time * (0.15f * (atn::GetRotationFromDirection(mTurnDirection).y - mRotation.y));
         mRotation.y = atn::NormalizeAngle(mRotation.y + turn);
         if (mModel.GetMotionFrame(0) >= 35.0f && mModel.GetMotionFrame(0) <= 46.0f) {
-            const db::Skill* skill = db::GetSkill(0x5B6);
+            const db::Skill* skill = db::GetSkill(db::SKILL_ID_LAST_COCOON_IMAGO_TACKLE);
             CalcBaseMatrix();
             BattleTask::instance_->Attack(0, 0, this, skill, mHitId, 0.0f, 30, -1);
         }
@@ -1117,7 +1117,7 @@ void LastCocoonImago::ControlThrow() {
             atn::Vector3 position = mModel.GetNodeMatrix("righthand")->GetTranslation();
             atn::Vector3 target = mThrowTarget->mModel.GetNodeMatrix("hips")->GetTranslation();
             atn::Vector3 direction = (target - position).GetNormalize();
-            BattleTask::Order()->Throw(this, db::GetSkill(0x5B7), position, direction, 0,
+            BattleTask::Order()->Throw(this, db::GetSkill(db::SKILL_ID_LAST_COCOON_IMAGO_SWORD), position, direction, 0,
                                        Bullet::FLAG_STAY | Bullet::FLAG_STICK, 0, 0.0f, 1.0f);
         }
     } else if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {

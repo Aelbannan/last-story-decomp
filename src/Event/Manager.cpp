@@ -469,7 +469,7 @@ void Manager::DeleteSequences() {
 void Manager::StartPreloadVoice() {
     if (Config::instance_->mPreloadEventVoice != 0 && atn::AudioDevice::Order() != 0 &&
         atn::AudioDevice::Order()->IsOpen()) {
-        if (mSequence != 0 && mSequence->GetId() == 5406) {
+        if (mSequence != 0 && mSequence->GetId() == db::EVENT_STAFF_ROLL) {
             return;
         }
         if (GameVoice::instance_ != 0) {
@@ -593,7 +593,8 @@ int Manager::Play(int id, atn::Vector3 position, float rotation, int notifyFlag)
             } else if (cut->mSkip == Event::Cut::SKIP_NEXT || cut->mSkip == Event::Cut::SKIP_ALL) {
                 cut->mSkip = Event::Cut::SKIP_FAST;
             }
-            if ((id == 9105 || id == 9203) && cut->mSkip != Event::Cut::SKIP_NONE) {
+            if ((id == db::EVENT_LANDMARK_FOUNTAIN || id == db::EVENT_ROBE_MAN) &&
+                cut->mSkip != Event::Cut::SKIP_NONE) {
                 cut->mSkip = Event::Cut::SKIP_NONE;
             }
         }
@@ -831,7 +832,8 @@ void Manager::SetSpeed(float speed) {
 }
 
 void Manager::AddCommand(int command, int now) {
-    if (command == 0 && Config::instance_->mIsDemo != 0 && mSequence != 0 && mSequence->mId == 413) {
+    if (command == 0 && Config::instance_->mIsDemo != 0 && mSequence != 0 &&
+        mSequence->mId == db::EVENT_RETURN_TO_ABYSS) {
         GameTask::instance_->StartFadeColor(-1, 0, 0, 0.0f);
         mSequence->SetState(Sequence::STATE_PAUSE);
         return;
@@ -903,7 +905,7 @@ void Manager::ExecCommands() {
                 mSkip = 0;
                 Sequence* sequence = GetCurrentSequence();
                 if (strlen(mMultiAudioName.c_str()) != 0) {
-                    if (sequence == 0 || sequence->mId != 5403 || sequence->GetCurrentCut() == 0 ||
+                    if (sequence == 0 || sequence->mId != db::EVENT_EMBRACE || sequence->GetCurrentCut() == 0 ||
                         (sequence->GetCurrentCut()->mId != 7 && sequence->GetCurrentCut()->mId != 8)) {
                         PrepareResumeMultiAudio(60);
                     }
@@ -914,7 +916,7 @@ void Manager::ExecCommands() {
 }
 
 CharaTask* Manager::CreateChara(int kind, int charaId, const atn::Vector3& position, float rotation) {
-    if (charaId >= 199900 && charaId <= 199999) {
+    if (charaId >= db::CHARA_ID_PARTY_FIRST && charaId <= db::CHARA_ID_PARTY_LAST) {
         charaId = db::GetCharaIdFromPlayerType(Inventory::instance_->GetPlayerOrder(charaId % 100));
     }
     CharaTask* chara;
@@ -1858,7 +1860,7 @@ void Manager::Execute() {
         }
     }
     if (GetCurrentSequence() != 0 && !GetCurrentSequence()->IsFinished() &&
-        GetCurrentSequence()->GetId() == 3303 &&
+        GetCurrentSequence()->GetId() == db::EVENT_ELZA_DEPRESSED &&
         GameBgm::GetInstance() != 0 && !GameBgm::GetInstance()->IsPaused()) {
         GameBgm::GetInstance()->SetPause(1, 4, 0);
     }
@@ -2008,7 +2010,7 @@ void Manager::PauseSounds(Sequence* sequence, const char* name, float volume, in
 
 void Manager::ResumeSounds(Sequence* sequence, int frame) {
     mHasMultiAudio = 0;
-    if (Config::instance_->mIsDemo != 0 && sequence->mId == 413) {
+    if (Config::instance_->mIsDemo != 0 && sequence->mId == db::EVENT_RETURN_TO_ABYSS) {
         return;
     }
     unsigned int flags = mPausedSounds;
@@ -2177,7 +2179,7 @@ void Manager::CreateVoiceList(const Sequence* sequence) {
                                 !atn::AudioDevice::Order()->HasSound(name->GetName().c_str())) {
                                 continue;
                             }
-                            if (!mVoiceActions.empty() && sequence->mId == 3609) {
+                            if (!mVoiceActions.empty() && sequence->mId == db::EVENT_SEIREN_TRAPPED) {
                                 const StringData* last = sequence->GetSounds().Find(
                                     mVoiceActions.back().mAction->GetParamInt(0));
                                 if (name->GetName() == last->GetName()) {
@@ -2520,17 +2522,17 @@ void Manager::StartMovie() {
     mSavedFilter = atn::RenderConfig::instance_->mFilter != 0;
     if (mSequence != 0) {
         switch (mSequence->mId) {
-        case 405:
-        case 507:
-        case 1421:
-        case 1510:
-        case 9901: {
+        case db::EVENT_MOVIE_1:
+        case db::EVENT_MOVIE_6:
+        case db::EVENT_JILL_ASKS_ON:
+        case db::EVENT_MOVIE_4:
+        case db::EVENT_TOWN_REBUILT: {
             atn::RenderConfig::instance_->SetGammaValue(
                 MAX(atn::RenderConfig::instance_->GetGammaValue(),
                     MIN(atn::RenderConfig::instance_->GetGammaValue() + 1, 11)));
             break;
         }
-        case 2004: {
+        case db::EVENT_CONTROL_REALM: {
             atn::RenderConfig::instance_->SetGammaValue(
                 MAX(atn::RenderConfig::instance_->GetGammaValue(),
                     MIN(atn::RenderConfig::instance_->GetGammaValue() + 2, 12)));

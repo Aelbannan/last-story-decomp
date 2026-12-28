@@ -598,7 +598,8 @@ void EnvSeManager::ChangeVolume(float volume, int frame) {
     mNormalVolume = param != 0 ? param->mVolume : 0.0f;
     if (GameTask::instance_ != 0 && GameTask::instance_->GetCurrentMap() != 0) {
         MapTask* map = GameTask::instance_->GetCurrentMap();
-        if (map->mType == MapTask::MAP_TYPE_DUNGEON && map->mId == 0x28 && 9 <= map->mSubId && map->mSubId <= 12) {
+        if (map->mType == MapTask::MAP_TYPE_DUNGEON && map->mId == db::DUNGEON_LAST && 9 <= map->mSubId &&
+            map->mSubId <= 12) {
             volume = 1.0f;
         }
     }
@@ -675,7 +676,7 @@ void EnvSeManager::SaveToFlags() {
                 }
             }
         }
-        GameTask::instance_->SetGlobalFlag(0x393, number, 0);
+        GameTask::instance_->SetGlobalFlag(GLOBAL_FLAG_SAVED_LOADING_SE_NO, number, 0);
     }
 }
 
@@ -686,7 +687,8 @@ void EnvSeManager::LoadLoadingSe(int mapType, int mapId, int mapSubId, int point
         }
         mLoadingEnvSe = 0;
         if (data != 0) {
-            mLoadingEnvSe = GetLoadingEnvSeBySoundId(GameTask::instance_->GetGlobalFlag(0x393));
+            mLoadingEnvSe =
+                GetLoadingEnvSeBySoundId(GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_SAVED_LOADING_SE_NO));
         } else {
             mLoadingEnvSe = GetLoadingEnvSe(mapType, mapId, mapSubId, pointId);
         }

@@ -202,7 +202,7 @@ ControlAttack::ControlAttack(CharaTask* owner, const atn::Vector3& direction) : 
                     isUnk = true;
                 }
                 int charaId = mOwner->mCharaId;
-                if (charaId == 700022 || charaId == 700023) {
+                if (charaId == db::CHARA_ID_MP_ZANGURG || charaId == db::CHARA_ID_MP_BERITH) {
                     isUnk = false;
                 }
                 bool isUnkMotion = isUnk && mOwner->mSubArms == 0;
@@ -232,14 +232,14 @@ ControlAttack::ControlAttack(CharaTask* owner, const atn::Vector3& direction) : 
     model.SetMotionFrame(0, GetStartFrame());
     if (mOwner->mType == CharaTask::TYPE_PLAYER) {
         switch (mOwner->mCharaId) {
-            case 700022: {
+            case db::CHARA_ID_MP_ZANGURG: {
                 int motionNo = model.GetMotionNo(0);
                 if (motionNo == 0x156 || motionNo == 0x157) {
                     model.SetMotionFrame(0, 15.0f);
                 }
                 break;
             }
-            case 700023: {
+            case db::CHARA_ID_MP_BERITH: {
                 int motionNo = model.GetMotionNo(0);
                 if (motionNo == 0x156 || motionNo == 0x157) {
                     model.SetMotionFrame(0, 48.0f);
@@ -274,7 +274,7 @@ int ControlAttack::Execute() {
             mOwner->mInertia = 0.0f;
         }
     }
-    if (mOwner->mType == CharaTask::TYPE_PLAYER && mOwner->mCharaId == 700022 &&
+    if (mOwner->mType == CharaTask::TYPE_PLAYER && mOwner->mCharaId == db::CHARA_ID_MP_ZANGURG &&
         (model.GetMotionNo(0) == 0x156 || model.GetMotionNo(0) == 0x157)) {
         if (model.GetMotionFrame(0) < 72.0f) {
             if (model.GetMotionFrame(0) > 50.0f) {
@@ -309,7 +309,7 @@ ControlAttackNext::ControlAttackNext(CharaTask* owner, const atn::Vector3& direc
         float front = cosf((float)M_PI / 180.0f * 35.0f);
         float back = cosf((float)M_PI / 180.0f * 70.0f);
         bool isUnk = mOwner->IsPlayer() && !SetConfig::instance_->IsAutoAttack();
-        if (mOwner->GetCharaId() == 700022 || mOwner->GetCharaId() == 700023) {
+        if (mOwner->GetCharaId() == db::CHARA_ID_MP_ZANGURG || mOwner->GetCharaId() == db::CHARA_ID_MP_BERITH) {
             isUnk = false;
         }
         if (model.GetMotion(0x158) != 0) {
@@ -350,12 +350,12 @@ ControlAttackNext::ControlAttackNext(CharaTask* owner, const atn::Vector3& direc
     model.SetMotionFrame(0, GetStartFrame());
     if (mOwner->mType == CharaTask::TYPE_PLAYER) {
         switch (mOwner->mCharaId) {
-            case 700022:
+            case db::CHARA_ID_MP_ZANGURG:
                 if (model.GetMotionNo(0) == 0x156 || model.GetMotionNo(0) == 0x157) {
                     model.SetMotionFrame(0, 15.0f);
                 }
                 break;
-            case 700023:
+            case db::CHARA_ID_MP_BERITH:
                 if (model.GetMotionNo(0) == 0x156 || model.GetMotionNo(0) == 0x157) {
                     model.SetMotionFrame(0, 48.0f);
                 }
@@ -388,7 +388,7 @@ int ControlAttackNext::Execute() {
             mOwner->mInertia = 0.0f;
         }
     }
-    if (mOwner->mType == CharaTask::TYPE_PLAYER && mOwner->mCharaId == 700022 &&
+    if (mOwner->mType == CharaTask::TYPE_PLAYER && mOwner->mCharaId == db::CHARA_ID_MP_ZANGURG &&
         (model.GetMotionNo(0) == 0x156 || model.GetMotionNo(0) == 0x157)) {
         if (model.GetMotionFrame(0) < 72.0f) {
             if (model.GetMotionFrame(0) > 50.0f) {
@@ -840,7 +840,7 @@ ControlAttackLastOne::ControlAttackLastOne(CharaTask* owner, const atn::Vector3&
     SetHitTimes();
     mUnk1C = BattleTask::instance_->GetHitId();
     mHitNo = 0;
-    mOwner->SetSkill(db::GetSkill(0xE3));
+    mOwner->SetSkill(db::GetSkill(db::SKILL_ID_FINISHING_LAUNCH));
 }
 
 int ControlAttackLastOne::Execute() {

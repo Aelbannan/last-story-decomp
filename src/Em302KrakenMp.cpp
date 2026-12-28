@@ -186,7 +186,7 @@ Em302KrakenMp::Em302KrakenMp(atn::Task* parent, const gs::NpcSetPoint* point)
       mAttackCount(0),
       mSinceAttackTimer(0),
       mBattleTimer(0),
-      mShadesSkillId(1104),
+      mShadesSkillId(db::SKILL_ID_LESSER_SHADE_SHADES),
       mHidden(0),
       mAppearType(0),
       mEndBattleState(0),
@@ -197,7 +197,7 @@ Em302KrakenMp::Em302KrakenMp(atn::Task* parent, const gs::NpcSetPoint* point)
       mPrevGimmickOffToggle(0),
       mPillarCommand(0),
       mPrevPillarCommand(0),
-      mLaserSkillId(1810),
+      mLaserSkillId(db::SKILL_ID_KRAKEN_FOOT_SWING),
       mPositionOffset(0.0f, 0.0f, 0.0f),
       mChargePoint(0),
       mGimmickOffTimer(-1),
@@ -407,7 +407,8 @@ void Em302KrakenMp::Execute() {
         if (mSkill625Used == 0 && mReinforceCount > 3) {
             mSkill625Used = 1;
             Battle::ApplyResult result;
-            Battle::ApplySkillChara(&result, db::GetSkill(625), this, this, 0, Battle::gNullFactor, 0, 0);
+            Battle::ApplySkillChara(&result, db::GetSkill(db::SKILL_ID_MP_LEADER_COMMAND), this, this, 0,
+                                    Battle::gNullFactor, 0, 0);
         }
         UpdateActionMode();
         UpdatePosition();
@@ -723,8 +724,8 @@ void Em302KrakenMp::UpdateShadesAttack() {
         mAttackPosition.x += 0.3f;
         mAttackPosition.z += 0.3f;
         for (int i = 0; i < EFFECT_OFFSET_COUNT; i++) {
-            BattleTask::Order()->Explode(this, db::GetSkill(1814), 0, mAttackPosition + sEffectOffsets[i], mRotation,
-                                         0.0f, 0, 30, -1, -1, 1.0f);
+            BattleTask::Order()->Explode(this, db::GetSkill(db::SKILL_ID_MP_KRAKEN_SHADES_SIGN), 0,
+                                         mAttackPosition + sEffectOffsets[i], mRotation, 0.0f, 0, 30, -1, -1, 1.0f);
             atn::eff::nbEffGroup(this, 500);
             atn::EffectManager::instance_->PlayEfp(mBu023Efp, mAttackPosition, atn::constant::VEC3_ZERO, 1.0f);
         }

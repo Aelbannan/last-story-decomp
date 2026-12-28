@@ -149,7 +149,8 @@ inline bool ControlThrust::CanRepeat() const { return mRepeatable != 0 && mRepea
 
 inline void ControlThrust::Hit(const atn::Vector3& position, const atn::Vector3& rotation) {
     BattleTask* battle = BattleTask::instance_;
-    battle->Explode(mOwner, db::GetSkill(0xCC), battle->GetHitId(), position, rotation, 0.0f, 0, 30, -1, -1, 1.0f);
+    battle->Explode(mOwner, db::GetSkill(db::SKILL_ID_THRUST_MURUU), battle->GetHitId(), position, rotation, 0.0f, 0,
+                    30, -1, -1, 1.0f);
 }
 
 int ControlThrust::Execute() {
@@ -253,7 +254,8 @@ ControlThrustForCrab::ControlThrustForCrab(CharaTask* owner, CharaTask* target) 
 
 inline void ControlThrustForCrab::Hit(const atn::Vector3& position, const atn::Vector3& rotation) {
     BattleTask* battle = BattleTask::instance_;
-    battle->Explode(mOwner, db::GetSkill(0xD1), 1000, position, rotation, 0.0f, 0, 30, -1, -1, 1.0f);
+    battle->Explode(mOwner, db::GetSkill(db::SKILL_ID_THRUST_SPIDER), 1000, position, rotation, 0.0f, 0, 30, -1, -1,
+                    1.0f);
 }
 
 int ControlThrustForCrab::Execute() {
@@ -307,7 +309,8 @@ ControlThrustForKraken::ControlThrustForKraken(CharaTask* owner, Em302Kraken* ta
 
 inline void ControlThrustForKraken::Hit(const atn::Vector3& position, const atn::Vector3& rotation) {
     BattleTask* battle = BattleTask::instance_;
-    battle->Explode(mOwner, db::GetSkill(0xD5), 1000, position, rotation, 0.0f, 0, 30, -1, -1, 1.0f);
+    battle->Explode(mOwner, db::GetSkill(db::SKILL_ID_THRUST_KRAKEN), 1000, position, rotation, 0.0f, 0, 30, -1, -1,
+                    1.0f);
 }
 
 int ControlThrustForKraken::Execute() {
@@ -1707,7 +1710,8 @@ int ControlReflectLaser::Execute() {
             entry.mOwner->IsCharaColli()) {
             CharaTask* chara = static_cast<CharaTask*>(entry.mOwner->GetOwner());
             if (chara != 0 && chara->IsEnemy() && chara->IsLiving()) {
-                BattleTask::Order()->Explode(mOwner, db::GetSkill(0x76F), BattleTask::Order()->GetHitId(),
+                BattleTask::Order()->Explode(mOwner, db::GetSkill(db::SKILL_ID_BIT_BEAM_REFLECTION),
+                                             BattleTask::Order()->GetHitId(),
                                                    entry.mContact, atn::constant::VEC3_ZERO, 0.0f, 0, 30, -1, -1, 1.0f);
             }
         }
