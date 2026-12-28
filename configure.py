@@ -895,7 +895,7 @@ config.libs.append({
         Object(Matching, "db/VoiceTable.cpp"),
         Object(Matching, "chr/ControlBreakOpen.cpp"),
         Object(NonMatching, "chr/ControlAppear.cpp"),
-        Object(NonMatching, "chr/ControlAttack.cpp"),
+        Object(Matching, "chr/ControlAttack.cpp"),
         Object(Matching, "chr/ControlCdn.cpp"),
         Object(Matching, "chr/ControlBase.cpp"),
         Object(NonMatching, "chr/ControlStickByQuark.cpp"),

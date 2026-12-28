@@ -200,7 +200,8 @@ ControlAttack::ControlAttack(CharaTask* owner, const atn::Vector3& direction) : 
                 if (mOwner->mType == 0 && SetConfig::instance_->mUnk24.mUnk04 != 0) {
                     isUnk = true;
                 }
-                if (mOwner->mCharaId == 700022 || mOwner->mCharaId == 700023) {
+                int charaId = mOwner->mCharaId;
+                if (charaId == 700022 || charaId == 700023) {
                     isUnk = false;
                 }
                 bool isUnkMotion = isUnk && mOwner->mUnk64C == 0;
@@ -230,16 +231,20 @@ ControlAttack::ControlAttack(CharaTask* owner, const atn::Vector3& direction) : 
     model.SetMotionFrame(0, GetStartFrame());
     if (mOwner->mType == 0) {
         switch (mOwner->mCharaId) {
-            case 700022:
-                if (model.GetMotionNo(0) == 0x156 || model.GetMotionNo(0) == 0x157) {
+            case 700022: {
+                int motionNo = model.GetMotionNo(0);
+                if (motionNo == 0x156 || motionNo == 0x157) {
                     model.SetMotionFrame(0, 15.0f);
                 }
                 break;
-            case 700023:
-                if (model.GetMotionNo(0) == 0x156 || model.GetMotionNo(0) == 0x157) {
+            }
+            case 700023: {
+                int motionNo = model.GetMotionNo(0);
+                if (motionNo == 0x156 || motionNo == 0x157) {
                     model.SetMotionFrame(0, 48.0f);
                 }
                 break;
+            }
         }
     }
     BattleTask::instance_->fn_80106878(mOwner);
