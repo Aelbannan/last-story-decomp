@@ -332,7 +332,7 @@ void ShopBuySell::UpdateTopMenu() {
     MoveCursor(1);
     mMenuCursor = mCursor;
     atn::Pad* pad = atn::Pad::instance_;
-    if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
+    if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_A)) {
         int cursor = mMenuCursor;
         if (mShopType == SHOP_TYPE_ONLY_SELL) {
             cursor++;
@@ -351,7 +351,7 @@ void ShopBuySell::UpdateTopMenu() {
             ChangeState(STATE_CLOSE);
             break;
         }
-    } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_5)) {
+    } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_B)) {
         PlaySystemSe(2);
         ChangeState(STATE_CLOSE);
     }
@@ -362,7 +362,7 @@ void ShopBuySell::UpdateBuyList() {
     mListCursor = mCursor;
     mListTop = mTop;
     atn::Pad* pad = atn::Pad::instance_;
-    if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
+    if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_A)) {
         int message = CheckBuy(&mShopItems[mListCursor]);
         if (message == 0) {
             PlaySystemSe(1);
@@ -372,7 +372,7 @@ void ShopBuySell::UpdateBuyList() {
             ShowMessage(1, message, 0);
             ChangeState(STATE_MESSAGE);
         }
-    } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_5)) {
+    } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_B)) {
         PlaySystemSe(2);
         ChangeState(STATE_TOP_MENU);
     }
@@ -381,12 +381,12 @@ void ShopBuySell::UpdateBuyList() {
 void ShopBuySell::UpdateBuyCount() {
     ChangeCount();
     atn::Pad* pad = atn::Pad::instance_;
-    if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
+    if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_A)) {
         BuyItem(&mShopItems[mListCursor], mCount);
         ParseFile(mShopFile.GetBuffer(), mShopFile.GetSize());
         PlaySystemSe(25);
         ChangeState(STATE_BUY_LIST);
-    } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_5)) {
+    } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_B)) {
         PlaySystemSe(2);
         ChangeState(STATE_BUY_LIST);
     }

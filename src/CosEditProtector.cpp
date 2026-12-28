@@ -1175,24 +1175,25 @@ void CosEditProtector::ExecutePage() {
         if (mIsBoardMove == 0 && mMoveDirection == 0 && mIsClosing == 0 && mIsShowWait == 0) {
             int move = 0;
             if (mState == STATE_SELECT || mState == STATE_COLOR_MENU) {
-                if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_2) || pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_23) ||
-                    pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_10)) {
+                if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_LEFT) ||
+                    pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_STICK_LEFT) ||
+                    pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_CL_L)) {
                     move = -1;
-                } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_3) ||
-                           pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_24) ||
-                           pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_11)) {
+                } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_RIGHT) ||
+                           pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_STICK_RIGHT) ||
+                           pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_CL_R)) {
                     move = 1;
-                } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_6)) {
+                } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_C)) {
                     move = 1;
                 }
             } else if (mState != STATE_BEST_ALL) {
                 if (pad->IsClassicController(atn::Pad::PORT_0)) {
-                    if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_10)) {
+                    if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_CL_L)) {
                         move = -1;
-                    } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_11)) {
+                    } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_CL_R)) {
                         move = 1;
                     }
-                } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_6)) {
+                } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_C)) {
                     move = 1;
                 }
             }

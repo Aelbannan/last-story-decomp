@@ -1040,7 +1040,7 @@ void NB_EFF_DIRECTOR::Emit(Emitter* emitter, const EffectParam* param, const Mat
 // 0x80230780: gives a new particle its first values.
 int InitParticle(const EffectSub* sub, Emitter* emitter, const EffectParam* param, NB_PTCL* particle, float share) {
     if (sub->mEntries[param->mEntry].mKind == 1) {
-        particle->mModel = sub->mResults[param->mEntry].mModel;
+        particle->mModel = sub->mResources[param->mEntry].mModel;
         particle->mLife = param->mLife;
         particle->mEntry = &sub->mEntries[param->mEntry];
     } else {
@@ -1053,13 +1053,13 @@ int InitParticle(const EffectSub* sub, Emitter* emitter, const EffectParam* para
         }
         particle->mTexFrame = particle->mStartTexFrame;
         if (sub->mEntries[param->mEntry].mKind == 2) {
-            particle->mTexture = &sub->mResults[param->mEntry].mTextures->mTexture0;
-            particle->mTexture2 = &sub->mResults[param->mEntry].mTextures->mTexture1;
+            particle->mTexture = &sub->mResources[param->mEntry].mTextures->mTexture0;
+            particle->mTexture2 = &sub->mResources[param->mEntry].mTextures->mTexture1;
             if ((param->mFlags & EffectParam::FLAG_SCREEN_MASK) == EffectParam::FLAG_BLUR) {
                 particle->mTexture = particle->mTexture2;
             }
         } else {
-            particle->mTexture = sub->mResults[param->mEntry].mTexture;
+            particle->mTexture = sub->mResources[param->mEntry].mTexture;
             particle->mTexture2 = 0;
         }
         if (param->mLife == 0) {

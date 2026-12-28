@@ -522,7 +522,7 @@ void Em204Mulue::Execute() {
                 help.mReactionIndex = 1;
                 GameUI::instance_->mButtonRHelp = help;
             }
-            if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
+            if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_A)) {
                 player->StartThrustControl(this, atn::Vector3(0.0f, 24.0f, -20.0f));
                 mThrustPlayer = player;
                 StartThrust();

@@ -208,7 +208,7 @@ void MiniMapTask::Draw() {
         }
     }
 
-    mCamera.SetProjection(atn::Camera::CAM_PROJECTION_1);
+    mCamera.SetProjection(atn::Camera::CAM_PROJECTION_ORTHO);
     mCamera.SetPosition(position.x, 100.0f, position.z);
     mCamera.SetTarget(position.x, 0.0f, position.z);
     mCamera.SetUpVector(0.0f, 0.0f, -1.0f);
@@ -485,7 +485,7 @@ void MiniMapTask::RenderWholeMap(atn::RenderManager* manager) {
     camera.SetBottom(0.5f * -size);
     camera.SetLeft(0.5f * -size * aspect);
     camera.SetRight(0.5f * size * aspect);
-    camera.SetProjection(atn::Camera::CAM_PROJECTION_1);
+    camera.SetProjection(atn::Camera::CAM_PROJECTION_ORTHO);
     camera.SetPosition(50.0f, 100.0f, -70.0f);
     camera.SetTarget(50.0f, 0.0f, -70.0f);
     camera.SetUpVector(0.0f, 0.0f, -1.0f);

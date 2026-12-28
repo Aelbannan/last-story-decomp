@@ -21,7 +21,7 @@ Rain::Rain()
 
 Rain::~Rain() {}
 
-void Rain::DebugDraw() {
+void Rain::Draw() {
     RenderManager::instance_->AddRender(this, 8, -1.0f);
 }
 
@@ -86,6 +86,7 @@ void Rain::DrawDrops(RenderManager* render) {
         GXBegin(GX_LINES, GX_VTXFMT0, mCount * 2);
         for (unsigned int i = 0; i < mCount; i++) {
             Vector3 p0 = mDrops[i].mPosition;
+            // BUG: the length of the drop is not used, neither its variation nor that it gets shorter at the ground.
             Vector3 p1 = p0 + mDirection * mLength;
             GXPosition3f32(p0.x, p0.y, p0.z);
             GXPosition3f32(p1.x, p1.y, p1.z);
@@ -114,7 +115,7 @@ void Rain::AddMindows(MindowsFolder* folder) {
     sub->AddVector3("Area Max", &mBox.mMax, -10000.0f, 10000.0f, 0.1f, 0, 0);
 }
 
-void Rain::InitDrop(Drop* drop, bool init) {
+void Rain::InitDrop(Drop* drop, bool isRandomHeight) {
     float x = GetRandom(mBox.mMin.x, mBox.mMax.x);
     float y = mBox.mMax.y;
     float z = GetRandom(mBox.mMin.z, mBox.mMax.z);
@@ -132,7 +133,7 @@ void Rain::InitDrop(Drop* drop, bool init) {
     drop->mSpeed = GetRandom(mMinSpd, mMaxSpd);
     drop->mLength = Max(0.0f, Min(42.0f, mLength + GetRandom(-0.5f * mLengthV, 0.5f * mLengthV)));
 
-    if (init) {
+    if (isRandomHeight) {
         float range = drop->mPosition.y - drop->mGroundY;
         drop->mPosition.y += mDirection.y * (range * RANDOM_RATE());
     }

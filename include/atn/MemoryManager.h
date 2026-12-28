@@ -24,7 +24,8 @@ public:
     unsigned char* Alloc(unsigned long size, unsigned long align, MemoryTag tag);  // 0x800832AC, name descriptive
     // 0x800838AC, name descriptive: with the alignment +0x04
     unsigned char* Alloc(unsigned long size, MemoryTag tag, const char* file, const char* func, int line);
-    // Allocates from the normal heap and then from the spare one (+0x168). The name is descriptive.
+    // Allocates from MEM1 and then from the spare heap (+0x168), or from MEM2 if there is none. The name is
+    // descriptive.
     unsigned char* Alloc(unsigned long size, unsigned long align, MemoryTag tag, const char* file,
                          const char* func, int line);  // 0x800838B8
     // 0x800839EC. The file, function and line are empty in the game. allowFail: returns 0 if there is no memory; the
@@ -38,8 +39,8 @@ public:
     unsigned int GetMem2Size() { return mMem2.GetEnd() - mMem2.GetBegin() + 4; }
     unsigned int GetDebugSize() { return mOverflow.GetEnd() - mOverflow.GetBegin() + 4; }
 
-    // Sets the two values that the array operator new gives to 0x800838B8 (0x800846FC); called around the allocation of
-    // many small arrays. 0x803C5FC4, name descriptive.
+    // Sets the two values that 0x800832AC uses, which is behind the operators new; called around the allocation of many
+    // small arrays. 0x803C5FC4, name descriptive.
     void SetAllocMode(int mem2First, int align) {
         mMem2First = mem2First;
         mDefaultAlign = align;
@@ -62,8 +63,9 @@ public:
     SmallAllocator<6> mSma2;         // +0x0C8, "SMA2", in MEM2
     DLAllocator mMem1;               // +0x138, "MEM1"
     DLAllocator mMem2;               // +0x150, "MEM2"
-    DLAllocator mOverflow;           // +0x168, "Overflow", the spare heap ("MEMDBG" in 0x8036BC40)
-    DLAllocator mMindows;            // +0x180, "Mindows"
+    // +0x168, "Overflow", the spare heap, only on a console for development ("MEMDBG" in 0x8036BC40)
+    DLAllocator mOverflow;
+    DLAllocator mMindows;            // +0x180, "Mindows", the same
     DLAllocator mMatrixBuffers;      // +0x198, "MatrixBuffers"
     int mUseMutex;                   // +0x1B0
     OSMutex mMutex;                  // +0x1B4

@@ -103,7 +103,7 @@ int ControlLadder::Execute() {
             bool isUp = mDirection.y > 0.0f;
             float move = 0.0f;
             if (mOwner->GetType() == CharaTask::TYPE_PLAYER && !mOwner->mAutoClimb) {
-                float stick = atn::Pad::instance_->Analog(atn::Pad::PORT_0, atn::Pad::ANALOG_STICK_1, 0);
+                float stick = atn::Pad::instance_->Analog(atn::Pad::PORT_0, atn::Pad::ANALOG_STICK_LEFT_Y, 0);
                 if (fabsf(stick) > 0.4f) {
                     if (stick > 0.0f) {
                         move = 0.3f;

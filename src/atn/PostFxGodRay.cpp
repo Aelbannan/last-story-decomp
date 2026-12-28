@@ -250,8 +250,8 @@ void PostFxGodRay::Render(RenderManager* render) {
         copyFormat = GX_TF_RGB565;
     }
     buffer0 = PostFxManager::GetInstance()->AllocTextureBuffer(width, height, format);
-    GXInitTexObj(&mBrightTexObj, buffer0, width, height, (GXTexFmt)format, GX_CLAMP, GX_CLAMP, GX_FALSE);
-    GXInitTexObjLOD(&mBrightTexObj, GX_LINEAR, GX_LINEAR, 0.0f, 0.0f, 0.0f, GX_FALSE, GX_FALSE, GX_ANISO_1);
+    GXInitTexObj(&mFarTexObj, buffer0, width, height, (GXTexFmt)format, GX_CLAMP, GX_CLAMP, GX_FALSE);
+    GXInitTexObjLOD(&mFarTexObj, GX_LINEAR, GX_LINEAR, 0.0f, 0.0f, 0.0f, GX_FALSE, GX_FALSE, GX_ANISO_1);
     unsigned char* buffer1 = PostFxManager::GetInstance()->AllocTextureBuffer(width, height, format);
     GXTexObj texture1;
     GXInitTexObj(&texture1, buffer1, width, height, (GXTexFmt)format, GX_CLAMP, GX_CLAMP, GX_FALSE);
@@ -316,16 +316,16 @@ void PostFxGodRay::Render(RenderManager* render) {
     GXPixModeSync();
     GraphicsDevice::instance_->ResetViewport();
 
-    BlurTexture(&mBrightTexObj, buffer1, width, height, copyFormat, 1.0f, 0.0f);
+    BlurTexture(&mFarTexObj, buffer1, width, height, copyFormat, 1.0f, 0.0f);
     BlurTexture(&texture1, buffer0, width, height, copyFormat, 0.0f, 1.0f);
     if (settings->mMode == 0 || settings->mMode == 2) {
         for (int i = 0; i < settings->mIterations; i++) {
-            StretchTexture(&mBrightTexObj, buffer0, width, height, copyFormat, mPosition.x, mPosition.y,
+            StretchTexture(&mFarTexObj, buffer0, width, height, copyFormat, mPosition.x, mPosition.y,
                            settings->mBlurWidth, settings->mBlurHeight, settings->mRadialScale);
         }
     } else if (settings->mMode == 1) {
         for (int i = 0; i < settings->mIterations; i++) {
-            BlurTexture(&mBrightTexObj, buffer0, width, height, copyFormat, mPosition.x * settings->mBlurWidth,
+            BlurTexture(&mFarTexObj, buffer0, width, height, copyFormat, mPosition.x * settings->mBlurWidth,
                         mPosition.y * settings->mBlurHeight, 0, 1);
         }
     }
@@ -374,7 +374,7 @@ void PostFxGodRay::Render(RenderManager* render) {
     GXSetTexCoordGen(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, GX_IDENTITY);
     GXSetTexCoordGen(GX_TEXCOORD1, GX_TG_MTX2x4, GX_TG_TEX0, GX_IDENTITY);
     GraphicsDevice::instance_->LoadTexObj(RenderManager::instance_->GetFrameBuffer().GetTexObj(), 0);
-    GraphicsDevice::instance_->LoadTexObj(&mBrightTexObj, 1);
+    GraphicsDevice::instance_->LoadTexObj(&mFarTexObj, 1);
     GXSetBlendMode(GX_BM_NONE, GX_BL_SRCALPHA, GX_BL_ONE, GX_LO_COPY);
     GraphicsDevice::instance_->SetViewport(0, 0, screenWidth, screenHeight);
     RenderManager::instance_->DrawFullScreen();
@@ -383,7 +383,7 @@ void PostFxGodRay::Render(RenderManager* render) {
         DrawHelper::instance_->DrawD2(16.0f, 16.0f, 0.0f, screenWidth / 3.0f, screenHeight / 3.0f, 0xFFFFFFFF,
                                       &RenderManager::instance_->mDepthTexture, false);
         DrawHelper::instance_->DrawD2(16.0f, 32.0f + screenHeight / 3.0f, 0.0f, screenWidth / 3.0f,
-                                      screenHeight / 3.0f, 0xFFFFFFFF, &mBrightTexObj, false);
+                                      screenHeight / 3.0f, 0xFFFFFFFF, &mFarTexObj, false);
     }
 }
 

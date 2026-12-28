@@ -63,19 +63,19 @@ void GameLoadTask::Execute() {
             if (mOption.mSequence == "Multiplayer") {
             }
 
-            if (atn::Pad::instance_->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_0) ||
-                atn::Pad::instance_->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_26)) {
+            if (atn::Pad::instance_->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_UP) ||
+                atn::Pad::instance_->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_STICK_UP)) {
                 if (mOption.mSequence == "Multiplayer") {
                     mCursor = mCursor < 0 ? 16 : mCursor - 1;
                 } else {
                     mCursor = mCursor == 0 ? 16 : mCursor - 1;
                 }
-            } else if (atn::Pad::instance_->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_1) ||
-                       atn::Pad::instance_->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_25)) {
+            } else if (atn::Pad::instance_->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_DOWN) ||
+                       atn::Pad::instance_->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_STICK_DOWN)) {
                 mCursor = (mCursor + 1) % 17;
             }
 
-            if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
+            if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_A)) {
                 if (mCursor < 0) {
                     mState = STATE_CLOSE;
                 } else if (mUseTestHeaders) {
@@ -101,7 +101,7 @@ void GameLoadTask::Execute() {
                 }
             }
 
-            if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_5)) {
+            if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_B)) {
                 Sequence::instance_->SetNextSequence("Title");
                 DeleteTask();
             }

@@ -251,14 +251,14 @@ void D2ACommonDialog::Execute() {
     atn::Pad* pad = atn::Pad::instance_;
     MoveListCursor(&mCursor, mCursorNum, mCursorRowNum, 1, 3);
     bool decided = false;
-    if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
+    if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_A)) {
         if (mState == STATE_NOTICE) {
             mState = STATE_NOTICE_END;
         } else if (mState == STATE_YES_NO) {
             mState = mCursor + STATE_YES;
         }
         decided = true;
-    } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_5)) {
+    } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_B)) {
         if (mState == STATE_NOTICE) {
             mState = STATE_NOTICE_END;
         } else if (mState == STATE_YES_NO) {

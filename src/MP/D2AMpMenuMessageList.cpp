@@ -159,33 +159,33 @@ static inline bool IsRepeatStick(atn::Pad::Key key) {
 }
 
 static inline bool IsRepeatUp() {
-    bool result = atn::Pad::IsRepeat(atn::Pad::KEY_0);
+    bool result = atn::Pad::IsRepeat(atn::Pad::KEY_UP);
     if (!result) {
-        result = IsRepeatStick(atn::Pad::KEY_26);
+        result = IsRepeatStick(atn::Pad::KEY_STICK_UP);
     }
     return result;
 }
 
 static inline bool IsRepeatDown() {
-    bool result = atn::Pad::IsRepeat(atn::Pad::KEY_1);
+    bool result = atn::Pad::IsRepeat(atn::Pad::KEY_DOWN);
     if (!result) {
-        result = IsRepeatStick(atn::Pad::KEY_25);
+        result = IsRepeatStick(atn::Pad::KEY_STICK_DOWN);
     }
     return result;
 }
 
 static inline bool IsRepeatLeft() {
-    bool result = atn::Pad::IsRepeat(atn::Pad::KEY_2);
+    bool result = atn::Pad::IsRepeat(atn::Pad::KEY_LEFT);
     if (!result) {
-        result = IsRepeatStick(atn::Pad::KEY_23);
+        result = IsRepeatStick(atn::Pad::KEY_STICK_LEFT);
     }
     return result;
 }
 
 static inline bool IsRepeatRight() {
-    bool result = atn::Pad::IsRepeat(atn::Pad::KEY_3);
+    bool result = atn::Pad::IsRepeat(atn::Pad::KEY_RIGHT);
     if (!result) {
-        result = IsRepeatStick(atn::Pad::KEY_24);
+        result = IsRepeatStick(atn::Pad::KEY_STICK_RIGHT);
     }
     return result;
 }
@@ -201,34 +201,34 @@ int D2AMpMenuMessageList::MoveCursor(int count) {
         if (--mCursor < 0) {
             mCursor += atn::net::UserSetting::PAGE_SIZE;
         }
-        Config::instance_->GetKeyInput().LockKey(atn::Pad::KEY_0, 1);
+        Config::instance_->GetKeyInput().LockKey(atn::Pad::KEY_UP, 1);
     } else if (IsRepeatDown()) {
         if (++mCursor >= atn::net::UserSetting::PAGE_SIZE) {
             mCursor -= atn::net::UserSetting::PAGE_SIZE;
         }
-        Config::instance_->GetKeyInput().LockKey(atn::Pad::KEY_1, 1);
+        Config::instance_->GetKeyInput().LockKey(atn::Pad::KEY_DOWN, 1);
     } else if (IsRepeatLeft()) {
         if (--gMessagePage < 0) {
             gMessagePage += atn::net::UserSetting::PAGE_COUNT;
         }
-        Config::instance_->GetKeyInput().LockKey(atn::Pad::KEY_2, 1);
+        Config::instance_->GetKeyInput().LockKey(atn::Pad::KEY_LEFT, 1);
     } else if (IsRepeatRight()) {
         if (++gMessagePage >= atn::net::UserSetting::PAGE_COUNT) {
             gMessagePage -= atn::net::UserSetting::PAGE_COUNT;
         }
-        Config::instance_->GetKeyInput().LockKey(atn::Pad::KEY_3, 1);
+        Config::instance_->GetKeyInput().LockKey(atn::Pad::KEY_RIGHT, 1);
     }
     if (cursor != mCursor || page != gMessagePage) {
         PlaySystemSe(3);
         mScrollTimer = 0.0f;
     }
-    if (atn::Pad::IsPress(atn::Pad::KEY_4)) {
+    if (atn::Pad::IsPress(atn::Pad::KEY_A)) {
         PlaySystemSe(1);
-        Config::instance_->GetKeyInput().LockKey(atn::Pad::KEY_4, 1);
+        Config::instance_->GetKeyInput().LockKey(atn::Pad::KEY_A, 1);
         result = 1;
-    } else if (atn::Pad::IsPress(atn::Pad::KEY_5)) {
+    } else if (atn::Pad::IsPress(atn::Pad::KEY_B)) {
         PlaySystemSe(2);
-        Config::instance_->GetKeyInput().LockKey(atn::Pad::KEY_5, 1);
+        Config::instance_->GetKeyInput().LockKey(atn::Pad::KEY_B, 1);
         result = 2;
     }
     return result;

@@ -517,7 +517,7 @@ void ShopUpGrade::UpdateTopMenu() {
     mMenuLine = sMenus[mKind].mLines[mCursor];
 
     const atn::Pad* pad = atn::Pad::instance_;
-    if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
+    if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_A)) {
         switch (mMenuLine) {
         case 0:
         case 1:
@@ -558,7 +558,7 @@ void ShopUpGrade::UpdateTopMenu() {
             }
             break;
         }
-    } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_5)) {
+    } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_B)) {
         if (GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_UPGRADE_TUTORIAL)) {
             PlaySystemSe(2);
             ShowQuestion(1, 2, 1);
@@ -588,7 +588,7 @@ void ShopUpGrade::UpdateItemList() {
     mListTops[mTab] = mTop;
 
     const atn::Pad* pad = atn::Pad::instance_;
-    if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
+    if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_A)) {
         int message = CheckUpGrade(&mEntries[mListCursors[mTab]]);
         if (message == 0) {
             PlaySystemSe(1);
@@ -603,10 +603,10 @@ void ShopUpGrade::UpdateItemList() {
             ShowMessage(1, message, 0);
             ChangeState(STATE_MESSAGE);
         }
-    } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_5)) {
+    } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_B)) {
         PlaySystemSe(2);
         ChangeState(STATE_TOP_MENU);
-    } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_12)) {
+    } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_ONE)) {
         if (mSortType == 1) {
             mSortType = 0;
             Entry entry = mEntries[mListCursors[mTab]];
@@ -616,7 +616,7 @@ void ShopUpGrade::UpdateItemList() {
             mListTops[mTab] = mTop;
         }
         PlaySystemSe(18);
-    } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_13)) {
+    } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_TWO)) {
         if (mSortType == 0) {
             mSortType = 1;
             Entry entry = mEntries[mListCursors[mTab]];

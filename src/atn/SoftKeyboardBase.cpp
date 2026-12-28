@@ -41,7 +41,7 @@ void CallCallback(const boost::function<void()>& function) {
 template <typename T, int N>
 SoftKeyboardBase<T, N>::SoftKeyboardBase()
     : mUsePad(1), mUsePointer(1), mUseKeyboard(1), mUnk2410(0), mActive(0), mCursorRow(-1), mCursorColumn(-1),
-      mMaxLength(0x400), mPressedKey(0) {}
+      mMaxLength(0x400), mCursorKey(0) {}
 
 template <typename T, int N>
 SoftKeyboardBase<T, N>::~SoftKeyboardBase() {}
@@ -197,7 +197,7 @@ void SoftKeyboardBase<T, N>::Execute() {
             mOnCancel();
         }
     }
-    mPressedKey = &mKeys[mCursorRow][mCursorColumn];
+    mCursorKey = &mKeys[mCursorRow][mCursorColumn];
 }
 
 template <typename T, int N>
@@ -209,7 +209,7 @@ void SoftKeyboardBase<T, N>::Draw() {
         for (int column = 0; column < 32; column++) {
             Key* key = &mKeys[row][column];
             if (key->mEnabled != 0 && key->mCode != 0) {
-                mOnDraw(row, column, *key, mPressedKey == key);
+                mOnDraw(row, column, *key, mCursorKey == key);
             }
         }
     }
@@ -236,9 +236,9 @@ template <typename T, int N>
 bool SoftKeyboardBase<T, N>::IsUp() const {
     bool result = mUsePad != 0;
     if (result) {
-        result = Pad::IsRepeat(Pad::KEY_0);
+        result = Pad::IsRepeat(Pad::KEY_UP);
         if (!result) {
-            result = Pad::IsRepeat(Pad::KEY_26);
+            result = Pad::IsRepeat(Pad::KEY_STICK_UP);
         }
     }
     return result;
@@ -248,9 +248,9 @@ template <typename T, int N>
 bool SoftKeyboardBase<T, N>::IsDown() const {
     bool result = mUsePad != 0;
     if (result) {
-        result = Pad::IsRepeat(Pad::KEY_1);
+        result = Pad::IsRepeat(Pad::KEY_DOWN);
         if (!result) {
-            result = Pad::IsRepeat(Pad::KEY_25);
+            result = Pad::IsRepeat(Pad::KEY_STICK_DOWN);
         }
     }
     return result;
@@ -260,9 +260,9 @@ template <typename T, int N>
 bool SoftKeyboardBase<T, N>::IsLeft() const {
     bool result = mUsePad != 0;
     if (result) {
-        result = Pad::IsRepeat(Pad::KEY_2);
+        result = Pad::IsRepeat(Pad::KEY_LEFT);
         if (!result) {
-            result = Pad::IsRepeat(Pad::KEY_23);
+            result = Pad::IsRepeat(Pad::KEY_STICK_LEFT);
         }
     }
     return result;
@@ -272,9 +272,9 @@ template <typename T, int N>
 bool SoftKeyboardBase<T, N>::IsRight() const {
     bool result = mUsePad != 0;
     if (result) {
-        result = Pad::IsRepeat(Pad::KEY_3);
+        result = Pad::IsRepeat(Pad::KEY_RIGHT);
         if (!result) {
-            result = Pad::IsRepeat(Pad::KEY_24);
+            result = Pad::IsRepeat(Pad::KEY_STICK_RIGHT);
         }
     }
     return result;
@@ -287,7 +287,7 @@ bool SoftKeyboardBase<T, N>::IsDecide() const {
         result = mUsePointer != 0;
     }
     if (result) {
-        result = Pad::IsPress(Pad::KEY_4);
+        result = Pad::IsPress(Pad::KEY_A);
     }
     return result;
 }
@@ -299,7 +299,7 @@ bool SoftKeyboardBase<T, N>::IsDecideReleased() const {
         result = mUsePointer != 0;
     }
     if (result) {
-        result = IsPadRelease(Pad::KEY_4);
+        result = IsPadRelease(Pad::KEY_A);
     }
     return result;
 }
@@ -311,7 +311,7 @@ bool SoftKeyboardBase<T, N>::IsFinish() const {
         result = mUsePointer != 0;
     }
     if (result) {
-        result = IsPadRelease(Pad::KEY_14);
+        result = IsPadRelease(Pad::KEY_PLUS_2);
     }
     return result;
 }
@@ -323,7 +323,7 @@ bool SoftKeyboardBase<T, N>::IsDelete() const {
         result = mUsePointer != 0;
     }
     if (result) {
-        result = Pad::IsPress(Pad::KEY_15);
+        result = Pad::IsPress(Pad::KEY_MINUS_2);
     }
     return result;
 }
@@ -335,7 +335,7 @@ bool SoftKeyboardBase<T, N>::IsCancel() const {
         result = mUsePointer != 0;
     }
     if (result) {
-        result = Pad::IsPress(Pad::KEY_5);
+        result = Pad::IsPress(Pad::KEY_B);
     }
     return result;
 }

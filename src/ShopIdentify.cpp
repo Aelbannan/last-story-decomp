@@ -305,7 +305,7 @@ void ShopIdentify::UpdateTopMenu() {
     MoveCursor(1);
     mMenuCursor = mCursor;
     atn::Pad* pad = atn::Pad::instance_;
-    if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
+    if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_A)) {
         switch (mMenuCursor) {
         case 0:
             PlaySystemSe(1);
@@ -320,7 +320,7 @@ void ShopIdentify::UpdateTopMenu() {
             ChangeState(STATE_CLOSE);
             break;
         }
-    } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_5)) {
+    } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_B)) {
         PlaySystemSe(2);
         ChangeState(STATE_CLOSE);
     }
@@ -346,7 +346,7 @@ void ShopIdentify::UpdateItemList() {
     mListCursor = mCursor;
     mListTop = mTop;
     atn::Pad* pad = atn::Pad::instance_;
-    if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
+    if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_A)) {
         int message = GetMessage(&mEntries[mListCursor]);
         if (message == 0) {
             PlaySystemSe(1);
@@ -361,7 +361,7 @@ void ShopIdentify::UpdateItemList() {
             ShowMessage(1, message, 0);
             ChangeState(STATE_MESSAGE);
         }
-    } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_5)) {
+    } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_B)) {
         PlaySystemSe(2);
         ChangeState(STATE_TOP_MENU);
     }
@@ -379,7 +379,7 @@ inline void ShopIdentify::RemoveUnidentified(const Entry& entry) {
 void ShopIdentify::UpdateResult() {
     if (mIdentify->IsFinished()) {
         atn::Pad* pad = atn::Pad::instance_;
-        if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_4) || pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_5)) {
+        if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_A) || pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_B)) {
             mEntries[mListCursor].mIsIdentified = 1;
             int num = Inventory::instance_->GetTotalItemNum(mEntries[mListCursor].mItemId);
             RemoveUnidentified(mEntries[mListCursor]);

@@ -842,7 +842,7 @@ void NewCampPartsMapSelect::ExecutePage() {
             break;
     }
     mUnkD7 = true;
-    if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_6)) {
+    if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_C)) {
         PlaySystemSe(33);
         mZoom++;
         if (mZoom > 1) {
@@ -897,7 +897,7 @@ void NewCampPartsMapSelect::SetState(int state) {
 void NewCampPartsMapSelect::UpdateNormal() {
     atn::Pad* pad = atn::Pad::instance_;
     UpdateCursor();
-    if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_5)) {
+    if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_B)) {
         if (mCampTask->mOption.mPage == NewCampTask::PAGE_MAP_SELECT) {
             mCampTask->ResetPage();
             mCampTask->StartClose();
@@ -908,7 +908,7 @@ void NewCampPartsMapSelect::UpdateNormal() {
             mZoom = 0;
             SetState(STATE_CLOSE);
         }
-    } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
+    } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_A)) {
         Place* place = FindPlace(mSelectedPlaceId);
         if (place != 0 && place->mState == Place::STATE_OPEN) {
             if (place->mId < AREA_MAP_ID) {
@@ -1257,8 +1257,8 @@ static float GetLengthSq2D(const atn::Vector3& vector) {
 
 void NewCampPartsMapSelect::UpdateCursor() {
     atn::Vector3 move;
-    move.x = atn::Pad::instance_->Analog(atn::Pad::PORT_0, atn::Pad::ANALOG_STICK_0, 0);
-    move.y = atn::Pad::instance_->Analog(atn::Pad::PORT_0, atn::Pad::ANALOG_STICK_1, 0);
+    move.x = atn::Pad::instance_->Analog(atn::Pad::PORT_0, atn::Pad::ANALOG_STICK_LEFT_X, 0);
+    move.y = atn::Pad::instance_->Analog(atn::Pad::PORT_0, atn::Pad::ANALOG_STICK_LEFT_Y, 0);
     move.z = 0.0f;
     if (fabsf(move.x) < 0.3f) {
         move.x = 0.0f;

@@ -133,7 +133,7 @@ int ControlCharge::Execute() {
         mOwner->SetPosition(position);
         int isReleased = 0;
         if (mUseKey0 != 0) {
-            isReleased = !atn::Pad::instance_->On(atn::Pad::PORT_0, atn::Pad::KEY_0);
+            isReleased = !atn::Pad::instance_->On(atn::Pad::PORT_0, atn::Pad::KEY_UP);
         } else {
             switch (SetConfig::instance_->GetWindKey()) {
                 case 0:
@@ -684,8 +684,8 @@ int ControlZanTackle::Execute() {
         move = 1.0f;
         if (mOwner->IsPlayer()) {
             float speed = mOwner->GetCharaId() == db::CHARA_ID_MP_BERITH ? 0.05f : 0.03f;
-            rotation.y += speed *
-                          ((float)M_PI * -atn::Pad::instance_->Analog(atn::Pad::PORT_0, atn::Pad::ANALOG_STICK_0, 0));
+            rotation.y += speed * ((float)M_PI *
+                                   -atn::Pad::instance_->Analog(atn::Pad::PORT_0, atn::Pad::ANALOG_STICK_LEFT_X, 0));
             if (Config::instance_->GetKeyInput().On(CharaPadData::ACTION_CHARGE) == 0) {
                 model.SetMotion(0, 0x14C, 0.0f, 0, 0, 0.1f, 1);
             }

@@ -3120,7 +3120,7 @@ void CharaTask::EndDissolve() {
 
 // 0x80144F4C
 void CharaTask::SetDissolveEffect(float top, float bottom, int flags, const atn::Texture* texture) {
-    atn::Camera camera(atn::Camera::CAM_TYPE_0, atn::Camera::CAM_PROJECTION_1);
+    atn::Camera camera(atn::Camera::CAM_TYPE_LOOK_AT, atn::Camera::CAM_PROJECTION_ORTHO);
     camera.mUpVector.Set(0.0f, 1.0f, 0.0f);
     camera.mPosition.Set(0.0f, (bottom + top) * 0.5f, -100.0f);
     camera.mTarget.Set(0.0f, (bottom + top) * 0.5f, 0.0f);

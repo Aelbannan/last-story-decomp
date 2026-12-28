@@ -200,7 +200,7 @@ void AutomaticDoor::UpdateProjectEffect() {
     if (mHasProjectEffect == 0 || GameTask::instance_ == 0 || GameUI::instance_ == 0) {
         return;
     }
-    atn::Camera camera(atn::Camera::CAM_TYPE_0, atn::Camera::CAM_PROJECTION_1);
+    atn::Camera camera(atn::Camera::CAM_TYPE_LOOK_AT, atn::Camera::CAM_PROJECTION_ORTHO);
     GameCamera& gameCam = GameTask::Order()->GetCamera();
     if (GameUI::Order()->mIsRotateRingShown != 0 &&
         (gameCam.GetMode() == GameCamera::MODE_CROUCH || gameCam.GetMode() == GameCamera::MODE_SHOOT)) {

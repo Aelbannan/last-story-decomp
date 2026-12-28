@@ -9,14 +9,14 @@ LoadMotionCommandData::~LoadMotionCommandData() {}
 
 void LoadMotionCommandData::Setup() {
     if (mState == 2) {
-        if (mCount != 0) {
+        if (mNeedsParse != 0) {
             if (mCallback != 0) {
                 mCallback(&mSub, mBuffer, mBufferSize);
             }
-            if (mField64 == 0) {
+            if (mHoldBuffer == 0) {
                 Clear();
             }
-            mCount = 0;
+            mNeedsParse = 0;
         } else if (mSub.IsLoading() == 0) {
             SetState(3);
         }
@@ -28,7 +28,7 @@ void LH_MotionCommandData::LoadRequest(const char* name) {
     Release();
     core = Loader::sInstance->Request<LoadMotionCommandData>(name, 1);
     mCore = core;
-    core->mCallback = mLoadParam;
+    core->mCallback = mCallback;
 }
 
 MotionCommandData* LH_MotionCommandData::GetData() const {

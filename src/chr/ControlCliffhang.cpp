@@ -328,10 +328,10 @@ int ControlCliffhang::LoadPoint(int pointId) {
 }
 
 int ControlCliffhang::GetInputDirection() {
-    int up = atn::Pad::instance_->On(atn::Pad::PORT_0, atn::Pad::KEY_26);
-    int down = atn::Pad::instance_->On(atn::Pad::PORT_0, atn::Pad::KEY_25);
-    int left = atn::Pad::instance_->On(atn::Pad::PORT_0, atn::Pad::KEY_23);
-    int right = atn::Pad::instance_->On(atn::Pad::PORT_0, atn::Pad::KEY_24);
+    int up = atn::Pad::instance_->On(atn::Pad::PORT_0, atn::Pad::KEY_STICK_UP);
+    int down = atn::Pad::instance_->On(atn::Pad::PORT_0, atn::Pad::KEY_STICK_DOWN);
+    int left = atn::Pad::instance_->On(atn::Pad::PORT_0, atn::Pad::KEY_STICK_LEFT);
+    int right = atn::Pad::instance_->On(atn::Pad::PORT_0, atn::Pad::KEY_STICK_RIGHT);
     int result = -1;
     if (mDirection == 1) {
         if (up != 0 && mRate < 1.0f) {

@@ -62,7 +62,7 @@ struct CharaPadData {
     void Update(int isReset);
     // 0x8012256C, name descriptive: frees the locked actions whose button is no longer held
     void UpdateLocks();
-    // 0x80122C70, name descriptive: button (atn::Pad::Key) of an action, KEY_33 for none
+    // 0x80122C70, name descriptive: button (atn::Pad::Key) of an action, KEY_NONE for none
     int GetKey(int id) const;
     int Repeat(int id) const;         // 0x801237F0, name descriptive: button pressed or repeating
     int Release(int id) const;        // 0x80123C7C, name descriptive: the same with atn::Pad::Release

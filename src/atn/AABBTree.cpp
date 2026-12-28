@@ -22,6 +22,7 @@ AABBTree::Handle AABBTree::AddBox(const AABB& box) {
 void AABBTree::Prerender(RenderManager* render) {
     int* visible = mVisible.GetData();
     if (RenderConfig::instance_->mOcclusionAabb != 0) {
+        // BUG: size() is the number of the elements and not of the bytes, here and below.
         memset(visible, 0, mVisible.size());
         const Frustum& frustum = RenderManager::instance_->GetCamera().GetFrustum();
         mRoot->UpdateVisible(frustum, visible);

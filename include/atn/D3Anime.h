@@ -20,14 +20,15 @@ struct D3AnimeFlags {
 
 class D3Anime : public Task {
 public:
-    static D3Anime* SetTask(Task* parent, const char* name, int noWait);  // 0x80201E78
-    D3Anime(Task* parent, const char* name, int flag);
+    // 0x80201E78. start: calls Start(0) at once, else the layout is not loaded before Start.
+    static D3Anime* SetTask(Task* parent, const char* name, int start);
+    D3Anime(Task* parent, const char* name, int start);
     virtual ~D3Anime();
     virtual bool Query();
     virtual void Execute();
     virtual void Draw();
     void DrawLayout();  // 0x80202460, name descriptive
-    int Start(int loop);
+    int Start(int noWait);  // creates the layout, the argument is that of D2A_Task::SetTask
     D2A_Task* GetModel();
     // Inlined in 0x8051D868; the names are descriptive.
     void SetVisible(int visible) { mAnimeFlags.bits.mVisible = visible; }

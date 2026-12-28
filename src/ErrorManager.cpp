@@ -800,13 +800,14 @@ void ErrorManager::UpdateCursor() {
     if (pad == 0) {
         return;
     }
-    if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_0) || pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_26)) {
+    if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_UP) || pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_STICK_UP)) {
         mChoice--;
         if (mChoice < 0) {
             mChoice += 2;
         }
         atn::SE::Play("SE_UICOM_003", 1.0f, 0, -1);
-    } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_1) || pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_25)) {
+    } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_DOWN) ||
+               pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_STICK_DOWN)) {
         mChoice++;
         if (mChoice >= sizeof(sChoiceTextVars) / sizeof(sChoiceTextVars[0])) {
             mChoice -= 2;

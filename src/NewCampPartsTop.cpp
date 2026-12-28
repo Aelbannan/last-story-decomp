@@ -375,7 +375,7 @@ void NewCampPartsTop::ExecutePage() {
     } else if (mState == STATE_INFO) {
         MoveListCursor(&mInfoCursor, 3, 3, 1, 3);
         atn::Pad* pad = atn::Pad::instance_;
-        if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
+        if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_A)) {
             switch (table[mInfoCursor]) {
                 case INFO_CONTINUE:
                     if (GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_SHOP_OPEN) != 0) {
@@ -410,7 +410,7 @@ void NewCampPartsTop::ExecutePage() {
                     break;
             }
             PlaySystemSe(1);
-        } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_5)) {
+        } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_B)) {
             mState = STATE_MENU;
             PlaySystemSe(2);
         }
@@ -426,7 +426,7 @@ void NewCampPartsTop::ExecutePage() {
             16.0f, task->GetVariableString("string0004(1)(1)")->GetValue(0, 0).c_str(), true, 1, 0.0f);
         task->SetVariablePos("TimePos", 18.0f + width, 0);
         atn::Pad* pad = atn::Pad::instance_;
-        if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
+        if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_A)) {
             switch (mShownItems[mCursor]->mNo) {
                 case ITEM_ITEM:
                     mCampTask->ChangePage(4);
@@ -467,7 +467,7 @@ void NewCampPartsTop::ExecutePage() {
                     break;
             }
             PlaySystemSe(6);
-        } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_5)) {
+        } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_B)) {
             mCampTask->StartClose();
         }
     }

@@ -373,14 +373,14 @@ int D2AMpMenuSetMessage::MoveCursor(int columns, int rows) {
     int cursor = mCursor;
 
     if (rows != 0) {
-        if (pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_26) || pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_0)) {
+        if (pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_STICK_UP) || pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_UP)) {
             if (mCursor % rows - 1 >= 0) {
                 mCursor--;
             } else {
                 mCursor += rows - 1;
             }
-        } else if (pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_25) ||
-                   pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_1)) {
+        } else if (pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_STICK_DOWN) ||
+                   pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_DOWN)) {
             if (mCursor % rows + 1 < rows) {
                 mCursor++;
             } else {
@@ -389,13 +389,14 @@ int D2AMpMenuSetMessage::MoveCursor(int columns, int rows) {
         }
     }
     if (columns > 1) {
-        if (pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_23) || pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_2)) {
+        if (pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_STICK_LEFT) ||
+            pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_LEFT)) {
             mCursor -= rows;
             if (mCursor < 0) {
                 mCursor += columns * rows;
             }
-        } else if (pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_24) ||
-                   pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_3)) {
+        } else if (pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_STICK_RIGHT) ||
+                   pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_RIGHT)) {
             mCursor += rows;
             if (mCursor >= columns * rows) {
                 mCursor -= columns * rows;
@@ -406,12 +407,12 @@ int D2AMpMenuSetMessage::MoveCursor(int columns, int rows) {
         PlaySystemSe(3);
         mScrollTimer = 0.0f;
     }
-    if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
+    if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_A)) {
         if (mState != STATE_MESSAGE || mCount != 0) {
             PlaySystemSe(1);
             result = 1;
         }
-    } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_5)) {
+    } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_B)) {
         PlaySystemSe(2);
         result = 2;
     }
@@ -436,19 +437,19 @@ void D2AMpMenuSetMessage::UpdateSlots() {
         SetState(STATE_CATEGORY);
     } else if (input == 2) {
         SetState(STATE_CLOSE);
-    } else if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_12)) {
+    } else if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_ONE)) {
         PlaySystemSe(1);
         SetState(STATE_RESET);
-    } else if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_2) ||
-               atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_23)) {
+    } else if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_LEFT) ||
+               atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_STICK_LEFT)) {
         page = before - 1;
         if (page < 0) {
             page += atn::net::UserSetting::PAGE_COUNT;
         }
         gMessagePage = page;
         PlaySystemSe(3);
-    } else if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_3) ||
-               atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_24)) {
+    } else if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_RIGHT) ||
+               atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_STICK_RIGHT)) {
         page = before + 1;
         if (page >= atn::net::UserSetting::PAGE_COUNT) {
             page -= atn::net::UserSetting::PAGE_COUNT;
@@ -491,8 +492,8 @@ void D2AMpMenuSetMessage::UpdateMessages() {
     if (mCount != 0) {
         if (Config::instance_->GetKeyInput().Press(CharaPadData::ACTION_MESSAGE_LIST)) {
             PlayMessageVoice(gManager2->GetMessages().Get(mCategory, mRows[mCursor]));
-        } else if (pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_26) ||
-                   pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_0)) {
+        } else if (pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_STICK_UP) ||
+                   pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_UP)) {
             if (--mCursor < 0) {
                 mCursor = 0;
                 if (mTop != 0) {
@@ -502,8 +503,8 @@ void D2AMpMenuSetMessage::UpdateMessages() {
                     mTop = mCount - ROW_COUNT;
                 }
             }
-        } else if (pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_25) ||
-                   pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_1)) {
+        } else if (pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_STICK_DOWN) ||
+                   pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_DOWN)) {
             if (++mCursor > ROW_COUNT - 1) {
                 if (mTop + mCursor < mCount) {
                     mTop++;
@@ -513,8 +514,8 @@ void D2AMpMenuSetMessage::UpdateMessages() {
                     mTop = 0;
                 }
             }
-        } else if (pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_23) ||
-                   pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_2)) {
+        } else if (pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_STICK_LEFT) ||
+                   pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_LEFT)) {
             if (mTop == 0 && mCursor == 0 && mCount > ROW_COUNT) {
                 mCursor = ROW_COUNT - 1;
                 mTop = mCount - ROW_COUNT;
@@ -525,8 +526,8 @@ void D2AMpMenuSetMessage::UpdateMessages() {
                     mTop = 0;
                 }
             }
-        } else if (pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_24) ||
-                   pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_3)) {
+        } else if (pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_STICK_RIGHT) ||
+                   pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_RIGHT)) {
             if (mCount <= ROW_COUNT) {
                 mCursor = mCount - 1;
                 mTop = 0;

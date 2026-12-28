@@ -77,7 +77,8 @@ NewTitleTask* NewTitleTask::SetTask(atn::Task* parent, int titleNo) {
 }
 
 NewTitleTask::NewTitleTask(atn::Task* parent, int titleNo)
-    : Task(parent), mUi(0), mCamera(atn::Camera::CAM_TYPE_0, atn::Camera::CAM_PROJECTION_0), mMap(0), mTitleNo(titleNo),
+    : Task(parent), mUi(0), mCamera(atn::Camera::CAM_TYPE_LOOK_AT, atn::Camera::CAM_PROJECTION_PERSPECTIVE), mMap(0),
+      mTitleNo(titleNo),
       mIsLogoBgmStarted(0), mQueryStep(0), mState(0), mLastState(0), mCursorIndex(0), mMenuIndex(0), mNoSaveData(1),
       mFadeColor(0), mFreeCamera(0), mCameraPos(13.7977f, 19.7862f, 33.8753f),
       mCameraTarget(-73.4619f, 21.8608f, -115.7171f), mUnk334(-17.5f, -3.0f, -47.0f),
@@ -356,19 +357,19 @@ bool NewTitleTask::Query() {
 int NewTitleTask::MoveCursor(int num, int direction) {
     int move = 0;
     if (direction == 0) {
-        if (atn::Pad::instance_->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_0) ||
-            atn::Pad::instance_->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_26)) {
+        if (atn::Pad::instance_->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_UP) ||
+            atn::Pad::instance_->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_STICK_UP)) {
             move = -1;
-        } else if (atn::Pad::instance_->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_1) ||
-                   atn::Pad::instance_->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_25)) {
+        } else if (atn::Pad::instance_->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_DOWN) ||
+                   atn::Pad::instance_->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_STICK_DOWN)) {
             move = 1;
         }
     } else if (direction == 1) {
-        if (atn::Pad::instance_->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_2) ||
-            atn::Pad::instance_->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_23)) {
+        if (atn::Pad::instance_->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_LEFT) ||
+            atn::Pad::instance_->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_STICK_LEFT)) {
             move = -1;
-        } else if (atn::Pad::instance_->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_3) ||
-                   atn::Pad::instance_->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_24)) {
+        } else if (atn::Pad::instance_->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_RIGHT) ||
+                   atn::Pad::instance_->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_STICK_RIGHT)) {
             move = 1;
         }
     } else {
@@ -526,9 +527,9 @@ void NewTitleTask::Execute() {
                 mButtonHoldFrame = 0;
                 mShowTitleText = 0;
             }
-        } else if (atn::Pad::instance_->On(atn::Pad::PORT_0, atn::Pad::KEY_14) &&
-                   atn::Pad::instance_->On(atn::Pad::PORT_0, atn::Pad::KEY_12) &&
-                   atn::Pad::instance_->On(atn::Pad::PORT_0, atn::Pad::KEY_13)) {
+        } else if (atn::Pad::instance_->On(atn::Pad::PORT_0, atn::Pad::KEY_PLUS_2) &&
+                   atn::Pad::instance_->On(atn::Pad::PORT_0, atn::Pad::KEY_ONE) &&
+                   atn::Pad::instance_->On(atn::Pad::PORT_0, atn::Pad::KEY_TWO)) {
             if (++mButtonHoldFrame > 30) {
                 mShowTitleText = 1;
             }
@@ -540,7 +541,7 @@ void NewTitleTask::Execute() {
     int isPush = 0;
     switch (mState) {
         case STATE_LOGO:
-            if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
+            if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_A)) {
                 if (mLogo->IsFinished()) {
                     SetState(STATE_MAP);
                     atn::SE::Play(sSoundNames[SOUND_DECIDE], 1.0f, 0, -1);
@@ -591,7 +592,7 @@ void NewTitleTask::Execute() {
                 if (mFrame >= 60) {
                     isEnd = 1;
                 }
-                if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
+                if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_A)) {
                     isEnd = 1;
                     mFadeCapture->mTime = mFadeCapture->mDuration + mFadeCapture->mStart + mFadeCapture->mHold;
                 }
@@ -622,7 +623,7 @@ void NewTitleTask::Execute() {
             mLogoClose->MeltTask();
             mLogoClose->SetTimerStep(0.0f);
             mLogoClose->SetTimer(0.0f);
-            if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
+            if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_A)) {
                 GameSystemSaveData* info = (GameSystemSaveData*)mSystemSaveData;
                 if (mNoSaveData == 0 && info->IsBroken()) {
                     SetState(STATE_FILE_ERROR);
@@ -695,7 +696,7 @@ void NewTitleTask::Execute() {
             if (ErrorManager::instance_ != 0) {
                 ErrorManager::instance_->UpdateCursor();
             }
-            if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
+            if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_A)) {
                 if (ErrorManager::instance_ != 0) {
                     ErrorManager::instance_->CloseMessage();
                 }
@@ -711,7 +712,7 @@ void NewTitleTask::Execute() {
                     SetState(STATE_PUSH);
                     atn::SE::Play(sSoundNames[SOUND_CANCEL], 1.0f, 0, -1);
                 }
-            } else if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_5)) {
+            } else if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_B)) {
                 if (ErrorManager::instance_ != 0) {
                     ErrorManager::instance_->CloseMessage();
                 }
@@ -778,7 +779,7 @@ void NewTitleTask::Execute() {
                     isEnd = 1;
                 }
             }
-            if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
+            if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_A)) {
                 isEnd = 1;
             }
             if (isEnd) {
@@ -805,7 +806,7 @@ void NewTitleTask::Execute() {
             }
             if (mLogoClose->GetTimer() <= 0.0f) {
                 SetState(STATE_READY);
-            } else if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
+            } else if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_A)) {
                 mCamera.SetPosition(mCurrentCamera->mPos);
                 mCamera.SetTarget(mCurrentCamera->mTgt);
                 mCamera.SetAngleOfView(mCurrentCamera->mAng);
@@ -826,7 +827,7 @@ void NewTitleTask::Execute() {
                 menu = sMenuNoMultiPlay;
             }
             if (!MoveCursor(num, 1)) {
-                if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
+                if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_A)) {
                     switch (menu[mMenuIndex]) {
                         case 0:
                             mChoice = 1;
@@ -840,7 +841,7 @@ void NewTitleTask::Execute() {
                     }
                     SetState(STATE_DECIDED);
                     atn::SE::Play(sSoundNames[SOUND_DECIDE], 1.0f, 0, -1);
-                } else if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_5)) {
+                } else if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_B)) {
                     SetState(STATE_MENU_OUT);
                     atn::SE::Play(sSoundNames[SOUND_CANCEL], 1.0f, 0, -1);
                 }
@@ -881,11 +882,11 @@ void NewTitleTask::Execute() {
             break;
         case STATE_LANGUAGE:
             if (!MoveCursor(2, 0)) {
-                if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
+                if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_A)) {
                     atn::SetSubLanguage(sVoiceLanguages[mCursorIndex].mLang);
                     SetState(STATE_END);
                     atn::SE::Play(sSoundNames[SOUND_DECIDE], 1.0f, 0, -1);
-                } else if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_5)) {
+                } else if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_B)) {
                     SetState(STATE_MENU);
                     atn::SE::Play(sSoundNames[SOUND_CANCEL], 1.0f, 0, -1);
                 }
@@ -1050,8 +1051,8 @@ void NewTitleTask::Execute() {
             if (ResetShutdown::instance_ != 0 && ResetShutdown::instance_->mIsSaving != 0) {
                 ResetShutdown::instance_->mIsSaving = 0;
             }
-            if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_4) ||
-                atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_5)) {
+            if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_A) ||
+                atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_B)) {
                 if (ErrorManager::instance_ != 0) {
                     ErrorManager::instance_->CloseMessage();
                     ErrorManager::instance_->ShowSaveError(30);
@@ -1064,8 +1065,8 @@ void NewTitleTask::Execute() {
             if (ErrorManager::instance_ != 0) {
                 ErrorManager::instance_->UpdateCursor();
             }
-            if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_4) ||
-                atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_5)) {
+            if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_A) ||
+                atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_B)) {
                 if (ErrorManager::instance_ != 0) {
                     ErrorManager::instance_->CloseMessage();
                 }

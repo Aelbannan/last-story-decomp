@@ -80,7 +80,7 @@ public:
         int mEnabled;   // +0x00
         int mDebug;     // +0x04
         int mView;      // +0x08
-        int mClearFar;  // +0x0C: word CLEARFAR
+        int mClearFar;  // +0x0C: word CLEARFAR, the greatest depth is not blurred
         float mStart;   // +0x10
         float mEnd;     // +0x14
         float mNearStart;  // +0x18
@@ -219,7 +219,7 @@ public:
         Vector2 mScale;     // +0x14
         Vector2 mPosition;  // +0x1C
         Vector2 mSize;      // +0x24
-        Vector4 mFade;      // +0x2C
+        Vector4 mFade;      // +0x2C: how strong the effect is at the four corners
     };
 
     // Settings of the motion blur, debug folder "MotionBlur". The type name is in LastWorld_tools.rso.

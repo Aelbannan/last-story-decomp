@@ -15,7 +15,7 @@ public:
     PostFxGamma();                               // 0x800AD0F0
     virtual void Render(RenderManager* render);  // 0x800AD834
 
-    void Update();       // 0x800AD340, name descriptive: takes the settings of RenderConfig, called every frame
+    void Update();       // 0x800AD340, name descriptive: takes the settings of RenderConfig if a gamma has changed
     void CalcGammaRamp();  // 0x800AD484, name descriptive: calculates mGammaRamp
     void CalcAverageLum();  // 0x800AD648, name descriptive: average of mLumFrame
 
@@ -24,7 +24,7 @@ private:
     GXTexObj mTexObjs[8];                   // +0x038: the picture, smaller each time
     // The names of the textures are those of their strings.
     Texture mAverageLum;   // +0x138
-    int mLumFrameNum;      // +0x168: number of valid textures in mLumFrame, at most 8
+    int mLumFrameNum;      // +0x168: counts the textures in mLumFrame, never read
     int mLumFrameNo;       // +0x16C: next one that is written
     Texture mLumFrame[8];  // +0x170: luminance of the last frames
     Texture mGammaLut;     // +0x2F0

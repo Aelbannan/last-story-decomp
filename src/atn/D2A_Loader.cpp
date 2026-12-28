@@ -1,4 +1,4 @@
-// Reads the files of 2D layouts (.d2a). The name of the file is descriptive.
+// Reads the files of 2D layouts (.d2b). The name of the file is descriptive.
 #include "atn/D2A_Data.h"
 #include "atn/D2A_Frame.h"
 #include "atn/D2A_Line.h"

@@ -55,6 +55,7 @@ Task::~Task() {
     }
     gTaskInfo.mCount--;
     mRoot->mChildCount--;
+    // BUG: RemoveChild has set mParent to 0, so this never happens and mChildCount of the parent never gets smaller.
     if (mParent != 0 && mRoot != mParent) {
         mRoot->mChildCount--;
     }

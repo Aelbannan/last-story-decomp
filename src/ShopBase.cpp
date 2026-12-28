@@ -196,7 +196,7 @@ void ShopBase::UpdateClose() {
 void ShopBase::UpdateMessage() {
     atn::Pad* pad = atn::Pad::instance_;
     bool isOpen = mIsMessageOpen == 0 || mCampInfo->IsFinished();
-    if (isOpen && (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_4) || pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_5))) {
+    if (isOpen && (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_A) || pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_B))) {
         CloseMessage(mMessage);
         ShowMessage(0, 0, 0);
         ChangeState(mLastState);
@@ -211,7 +211,7 @@ void ShopBase::UpdateQuestion() {
     MoveCursor(1);
     mQuestionCursor = mCursor;
     atn::Pad* pad = atn::Pad::instance_;
-    if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
+    if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_A)) {
         if (mQuestionCursor == 0) {
             AcceptQuestion(mQuestion);
         } else {
@@ -219,7 +219,7 @@ void ShopBase::UpdateQuestion() {
             ChangeState(mLastState);
         }
         ShowQuestion(0, 0, 0);
-    } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_5)) {
+    } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_B)) {
         PlaySystemSe(2);
         ChangeState(mLastState);
         ShowQuestion(0, 0, 0);
@@ -231,7 +231,7 @@ void ShopBase::UpdateSellList() {
     mSellCursor = mCursor;
     mSellTop = mTop;
     atn::Pad* pad = atn::Pad::instance_;
-    if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
+    if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_A)) {
         if (mSellItems.size() == 0) {
             PlaySystemSe(11);
         } else {
@@ -252,7 +252,7 @@ void ShopBase::UpdateSellList() {
                 ChangeState(STATE_MESSAGE);
             }
         }
-    } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_5)) {
+    } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_B)) {
         PlaySystemSe(2);
         ChangeState(STATE_TOP_MENU);
     }
@@ -261,7 +261,7 @@ void ShopBase::UpdateSellList() {
 void ShopBase::UpdateSellCount() {
     ChangeCount();
     atn::Pad* pad = atn::Pad::instance_;
-    if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
+    if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_A)) {
         OwnedItem* item = &mSellItems[mSellCursor];
         int price = item->mPrice * mCount;
         if (price + Inventory::instance_->mMoney >= MONEY_MAX) {
@@ -273,7 +273,7 @@ void ShopBase::UpdateSellCount() {
             PlaySystemSe(25);
             ChangeState(STATE_SELL_LIST);
         }
-    } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_5)) {
+    } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_B)) {
         PlaySystemSe(2);
         ChangeState(STATE_SELL_LIST);
     }
@@ -428,22 +428,25 @@ void ShopBase::DrawSellItems() {
 
 void ShopBase::ChangeCount() {
     atn::Pad* pad = atn::Pad::instance_;
-    if (pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_0) || pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_26)) {
+    if (pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_UP) || pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_STICK_UP)) {
         mCount = MIN(mCount + 1, mCountMax);
         mCountFrame = 5;
         mCountDirection = 1;
         PlaySystemSe(3);
-    } else if (pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_1) || pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_25)) {
+    } else if (pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_DOWN) ||
+               pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_STICK_DOWN)) {
         mCount = MAX(mCount - 1, 1);
         mCountFrame = 5;
         mCountDirection = 2;
         PlaySystemSe(3);
-    } else if (pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_2) || pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_23)) {
+    } else if (pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_LEFT) ||
+               pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_STICK_LEFT)) {
         mCount = MIN(mCount + 10, mCountMax);
         mCountFrame = 5;
         mCountDirection = 1;
         PlaySystemSe(3);
-    } else if (pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_3) || pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_24)) {
+    } else if (pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_RIGHT) ||
+               pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_STICK_RIGHT)) {
         mCount = MAX(mCount - 10, 1);
         mCountFrame = 5;
         mCountDirection = 2;

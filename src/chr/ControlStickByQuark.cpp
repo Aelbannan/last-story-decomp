@@ -196,7 +196,7 @@ int ControlThrust::Execute() {
                 GameUI::instance_->mButtonRHelp = help;
             }
             if (model.GetMotionFrame(0) > 55.0f && model.GetMotionFrame(0) <= 75.0f &&
-                atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
+                atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_A)) {
                 mRepeatCount++;
                 mRewinding = 1;
                 model.SetMotionSpeed(0, -1.5f);
@@ -1457,7 +1457,7 @@ int ControlCliffhangZanGurg::Execute() {
         }
     } else if (mStep == 1) {
         GameUI::instance_->mIsEventButtonShown = 1;
-        if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
+        if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_A)) {
             mPressCount++;
         }
         mOwner->SetPosition(mGoalPosition);
@@ -1470,7 +1470,7 @@ int ControlCliffhangZanGurg::Execute() {
         }
     } else if (mStep == 2) {
         GameUI::instance_->mIsEventButtonShown = 1;
-        if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
+        if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_A)) {
             mPressCount++;
         }
     }

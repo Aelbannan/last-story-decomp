@@ -149,7 +149,7 @@ public:
         return 0;
     }
     // The buffer that was filled last; the other one is the next to be filled.
-    // The offset is in bytes but counts as elements here (mulli at 0x8009A1F8), so it is only right if it is 0.
+    // BUG: the offset is in bytes but counts as elements here (mulli at 0x8009A1F8), so it is only right if it is 0.
     const MatrixWeightT<Num>* Swap() {
         MatrixWeightT<Num>* blends = mBuffers[mIndex] + mOffsets[mIndex];
         mIndex = (mIndex + 1) % 2;

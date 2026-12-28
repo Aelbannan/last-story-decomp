@@ -301,7 +301,7 @@ void NewCampPartsBase::MoveCursorVertical(int loop, int sound) {
     }
     atn::Pad* pad = atn::Pad::instance_;
     int cursor = mCursor;
-    if (pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_26) || pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_0)) {
+    if (pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_STICK_UP) || pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_UP)) {
         mCursor--;
         if (mCursor < 0) {
             if (loop) {
@@ -310,7 +310,8 @@ void NewCampPartsBase::MoveCursorVertical(int loop, int sound) {
                 mCursor = 0;
             }
         }
-    } else if (pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_25) || pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_1)) {
+    } else if (pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_STICK_DOWN) ||
+               pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_DOWN)) {
         mCursor++;
         if (mCursor >= mItemNum) {
             if (loop) {
@@ -328,7 +329,7 @@ void NewCampPartsBase::MoveCursorVertical(int loop, int sound) {
 void NewCampPartsBase::MoveCursorHorizontal(int loop, int sound) {
     atn::Pad* pad = atn::Pad::instance_;
     int cursor = mCursor;
-    if (pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_23) || pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_2)) {
+    if (pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_STICK_LEFT) || pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_LEFT)) {
         mCursor--;
         if (mCursor < 0) {
             if (loop) {
@@ -337,7 +338,8 @@ void NewCampPartsBase::MoveCursorHorizontal(int loop, int sound) {
                 mCursor = 0;
             }
         }
-    } else if (pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_24) || pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_3)) {
+    } else if (pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_STICK_RIGHT) ||
+               pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_RIGHT)) {
         mCursor++;
         if (mCursor >= mItemNum) {
             if (loop) {
@@ -355,7 +357,7 @@ void NewCampPartsBase::MoveCursorHorizontal(int loop, int sound) {
 void NewCampPartsBase::MoveCursorGrid(int loop, int sound) {
     atn::Pad* pad = atn::Pad::instance_;
     int cursor = mCursor;
-    if (pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_0) || pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_26)) {
+    if (pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_UP) || pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_STICK_UP)) {
         mCursor--;
         if (mCursor < 0) {
             if (loop) {
@@ -364,7 +366,8 @@ void NewCampPartsBase::MoveCursorGrid(int loop, int sound) {
                 mCursor = 0;
             }
         }
-    } else if (pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_1) || pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_25)) {
+    } else if (pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_DOWN) ||
+               pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_STICK_DOWN)) {
         mCursor++;
         if (mCursor >= mItemNum) {
             if (loop) {
@@ -373,7 +376,8 @@ void NewCampPartsBase::MoveCursorGrid(int loop, int sound) {
                 mCursor = mItemNum - 1;
             }
         }
-    } else if (pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_2) || pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_23)) {
+    } else if (pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_LEFT) ||
+               pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_STICK_LEFT)) {
         mCursor -= mRowNum;
         if (mCursor < 0) {
             if (loop) {
@@ -385,7 +389,8 @@ void NewCampPartsBase::MoveCursorGrid(int loop, int sound) {
                 mCursor = mItemNum - 1;
             }
         }
-    } else if (pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_3) || pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_24)) {
+    } else if (pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_RIGHT) ||
+               pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_STICK_RIGHT)) {
         mCursor += mRowNum;
         if (mCursor >= mItemNum) {
             if (loop) {

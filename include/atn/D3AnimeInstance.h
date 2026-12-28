@@ -11,13 +11,13 @@ namespace atn {
 
 class D3AnimeInstance : public Task {
 public:
-    static D3AnimeInstance* SetTask(Task* parent, const char* name, int noWait);  // 0x80202A6C
-    D3AnimeInstance(Task* parent, const char* name, int flag);
+    static D3AnimeInstance* SetTask(Task* parent, const char* name, int start);  // 0x80202A6C
+    D3AnimeInstance(Task* parent, const char* name, int start);
     virtual ~D3AnimeInstance();
     virtual bool Query();
     virtual void Execute();
     virtual void Draw();
-    int Start(int loop);  // the argument is not used; 0x80521E84 passes 1
+    int Start(int noWait);  // the argument is not used; 0x80521E84 passes 1
     D2A_TaskInstanceBase<32, 8>* GetModel();
     // 0x8020303C, name descriptive: takes scale, rotation and position from a matrix
     void SetMatrix(const Matrix3x4& matrix);

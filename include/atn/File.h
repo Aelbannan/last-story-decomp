@@ -36,8 +36,8 @@ std::string FileGetNameWithoutExtension(const std::string& path);  // 0x8006B2D8
 const char* ReplaceLanguageName(char* path);        // 0x8006B404, name descriptive: in place
 std::string GetLanguagePath(const std::string& path);  // 0x8006B46C, name descriptive
 std::string GetSubLanguagePath(const std::string& path);  // 0x8006B53C, name descriptive: with the second language
-// 0x8006B594, name descriptive: removes the language directory
-std::string RemoveLanguageDirectory(const std::string& path);
+// 0x8006B594, name descriptive: removes the "_jp", "_xx" and so on in front of the extension
+std::string RemoveLanguageName(const std::string& path);
 
 char* FileReadBuffer(const char* name, unsigned int& size, bool direct);  // 0x8006BA8C: direct bypasses the Loader
 void FileFreeBuffer(char* buffer, bool direct);                           // 0x8006BB6C

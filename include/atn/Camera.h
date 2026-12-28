@@ -10,24 +10,25 @@
 namespace atn {
 
 // sizeof 0x1F4 (GameCamera holds them at +0x000, +0x1F4 and +0xA20).
-// The method names and the two enum names are in LastWorld_tools.rso; the enumerators are not.
+// The method names and the two enum names are in LastWorld_tools.rso; the enumerators are not, their names
+// are descriptive.
 // Member names without a source in their comment are descriptive.
 class Camera {
 public:
     enum CAM_TYPE {
-        CAM_TYPE_0 = 0,  // position, target and up vector give the matrix (0x8004B3F0)
-        CAM_TYPE_1 = 1,  // position and angles give the matrix, target and up vector (0x8004B9B8)
-        CAM_TYPE_2 = 2,  // position, target and the angle around the view axis (0x8004B6F0)
+        CAM_TYPE_LOOK_AT = 0,   // position, target and up vector give the matrix (0x8004B3F0)
+        CAM_TYPE_ROTATION = 1,  // position and angles give the matrix, target and up vector (0x8004B9B8)
+        CAM_TYPE_ROLL = 2,      // position, target and the angle around the view axis (0x8004B6F0)
         CAM_TYPE_MAX = 0x7FFFFFFF
     };
     enum CAM_PROJECTION {
-        CAM_PROJECTION_0 = 0,  // perspective (0x8004BD54)
-        CAM_PROJECTION_1 = 1,  // orthographic (0x8004BDF0)
+        CAM_PROJECTION_PERSPECTIVE = 0,  // perspective (0x8004BD54)
+        CAM_PROJECTION_ORTHO = 1,        // orthographic (0x8004BDF0)
         CAM_PROJECTION_MAX = 0x7FFFFFFF
     };
 
     // 0x8004B290; 0x80477DAC is the call without arguments.
-    Camera(CAM_TYPE type = CAM_TYPE_0, CAM_PROJECTION projection = CAM_PROJECTION_0);
+    Camera(CAM_TYPE type = CAM_TYPE_LOOK_AT, CAM_PROJECTION projection = CAM_PROJECTION_PERSPECTIVE);
     ~Camera();  // 0x8004B338
 
     void CalcMatrix();  // 0x8004B378, matrices and frustum from the values above them
@@ -42,7 +43,6 @@ public:
     Vector3 GetDirection() const { return (mTarget - mPosition).GetNormalize(); }
     const Vector3& GetRotation() const { return mRotation; }  // 0x80116E6C, name descriptive, weak
     const Vector3& GetUpVector() const { return mUpVector; }
-    // From the position to the target.
     float GetAngleOfView() const { return mAngleOfView; }
     float GetNearClip() const { return mNearClip; }
     float GetFarClip() const { return mFarClip; }
@@ -51,7 +51,8 @@ public:
     float GetBottom() const { return mBottom; }
     float GetLeft() const { return mLeft; }
     float GetRight() const { return mRight; }
-    float GetLength() const { return mLength; }  // weak at 0x80385B40, name descriptive
+    // weak at 0x80385B40, name descriptive: from the position to the target
+    float GetLength() const { return mLength; }
     const Frustum& GetFrustum() const { return mFrustum; }  // 0x800F80A0, the name is descriptive
     void SetPosition(const Vector3& position) { mPosition = position; }
     void SetTarget(const Vector3& target) { mTarget = target; }
@@ -80,12 +81,12 @@ public:
     Vector3 mTarget;             // +0x014
     Vector3 mUpVector;           // +0x020, (0, 1, 0)
     Vector3 mRotation;           // +0x02C, (pi/4, pi/4, 0)
-    float mRoll;                 // +0x038, angle around the view axis for CAM_TYPE_2 (0x8004B8C4)
+    float mRoll;                 // +0x038, angle around the view axis for CAM_TYPE_ROLL (0x8004B8C4)
     float mTop;                  // +0x03C, the next four are arguments of C_MTXOrtho (0x8004BDF0)
     float mBottom;               // +0x040
     float mLeft;                 // +0x044
     float mRight;                // +0x048
-    float mLength;               // +0x04C, 1
+    float mLength;               // +0x04C, 1: distance of the position and the target
     float mAngleOfView;          // +0x050, radians, pi/6
     float mAspectRate;           // +0x054
     Matrix3x4 mViewMtx;          // +0x058

@@ -336,7 +336,7 @@ void Dialog::Clear(int hideHeads) {
 
 // 0x80229414
 void Dialog::UpdateInput() {
-    if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_4) || Manager::s_Instance->mForceInput != 0) {
+    if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_A) || Manager::s_Instance->mForceInput != 0) {
         if (mTextState == 1 && atn::TextAnimation::instance_->GetFade() <= -1) {
             if (atn::TextAnimation::instance_->IsShownAll()) {
                 Manager::s_Instance->SkipDialogCut();

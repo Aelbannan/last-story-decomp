@@ -82,6 +82,6 @@ void MapPartsRain::Execute() {
 
 void MapPartsRain::Draw() {
     if (mEnabled != 0) {
-        mRain.DebugDraw();
+        mRain.Draw();
     }
 }

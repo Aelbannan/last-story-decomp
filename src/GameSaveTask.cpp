@@ -40,15 +40,15 @@ void GameSaveTask::Execute() {
             break;
 
         case STATE_SELECT:
-            if (atn::Pad::instance_->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_0) ||
-                atn::Pad::instance_->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_26)) {
+            if (atn::Pad::instance_->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_UP) ||
+                atn::Pad::instance_->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_STICK_UP)) {
                 mCursor = mCursor == 0 ? 16 : mCursor - 1;
-            } else if (atn::Pad::instance_->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_1) ||
-                       atn::Pad::instance_->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_25)) {
+            } else if (atn::Pad::instance_->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_DOWN) ||
+                       atn::Pad::instance_->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_STICK_DOWN)) {
                 mCursor = (mCursor + 1) % 17;
             }
 
-            if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
+            if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_A)) {
                 if (!mHeaders[mCursor].IsEnable()) {
                     mBuffer.GetGameSaveData()->Save();
                     mHeaders[mCursor].Create(*mBuffer.GetGameSaveData(), atn::GetCalenderTime());
@@ -61,18 +61,18 @@ void GameSaveTask::Execute() {
                     mState = STATE_OVERWRITE;
                     mOverwrite = 0;
                 }
-            } else if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_5)) {
+            } else if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_B)) {
                 mState = STATE_CLOSE;
             }
             break;
 
         case STATE_OVERWRITE:
-            if (atn::Pad::instance_->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_26) ||
-                atn::Pad::instance_->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_25)) {
+            if (atn::Pad::instance_->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_STICK_UP) ||
+                atn::Pad::instance_->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_STICK_DOWN)) {
                 mOverwrite = !mOverwrite;
             }
 
-            if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
+            if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_A)) {
                 mState = STATE_SELECT;
                 if (mOverwrite != 0) {
                     mBuffer.GetGameSaveData()->Save();
@@ -83,7 +83,7 @@ void GameSaveTask::Execute() {
                     }
                     mState = STATE_SAVING;
                 }
-            } else if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_5)) {
+            } else if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_B)) {
                 mState = STATE_SELECT;
             }
             break;

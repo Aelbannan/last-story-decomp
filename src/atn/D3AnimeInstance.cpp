@@ -13,14 +13,14 @@
 
 namespace atn {
 
-D3AnimeInstance* D3AnimeInstance::SetTask(Task* parent, const char* name, int noWait) {
+D3AnimeInstance* D3AnimeInstance::SetTask(Task* parent, const char* name, int start) {
     if (parent != 0) {
-        return new (MEMORY_TAG_8, "", "", 0) D3AnimeInstance(parent, name, noWait);
+        return new (MEMORY_TAG_8, "", "", 0) D3AnimeInstance(parent, name, start);
     }
     return 0;
 }
 
-D3AnimeInstance::D3AnimeInstance(Task* parent, const char* name, int flag)
+D3AnimeInstance::D3AnimeInstance(Task* parent, const char* name, int start)
     : Task(parent), mModel(0), mTrans(0.0f, -10000.0f, 0.0f), mScale(1.0f, 1.0f, 1.0f) {
     mAnimeFlags.bits.mState = 0;
     mAnimeFlags.bits.mVisible = 1;
@@ -30,7 +30,7 @@ D3AnimeInstance::D3AnimeInstance(Task* parent, const char* name, int flag)
     mRotMtx.SetIdentity();
     mMtx.SetIdentity();
     strcpy(mName, name);
-    if (flag != 0) {
+    if (start != 0) {
         Start(0);
     }
 }

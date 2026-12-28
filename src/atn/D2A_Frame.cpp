@@ -26,10 +26,10 @@ void D2A_Frame::Draw() {
     if (color.a <= 0.0f) {
         return;
     }
-    Color copyColor = outTransform.mColor;
-    copyColor.a = copyColor.a * color.a;
+    Color shadowColor = outTransform.mColor;
+    shadowColor.a = shadowColor.a * color.a;
     unsigned int packedColor = color.ToArgb();
-    unsigned int packedCopy = copyColor.ToArgb();
+    unsigned int packedShadowColor = shadowColor.ToArgb();
     Texture* white = DrawHelper::instance_->GetWhiteTexture();
 
     DrawHelper::instance_->DrawD2UV(rect.mX, rect.mY, rect.mZ, rect.mWidth, rect.mHeight,
@@ -38,45 +38,45 @@ void D2A_Frame::Draw() {
     if (mShadowKind == 1) {
         DrawHelper::instance_->DrawD2UV(rect.mX + outTransform.mShadowOffsetX, rect.mY +
             outTransform.mShadowOffsetY, 0.001f + rect.mZ, rect.mWidth, rect.mHeight, 0.0f, 0.0f, 1.0f,
-            1.0f, packedCopy, white, param.mBlend, 1);
+            1.0f, packedShadowColor, white, param.mBlend, 1);
     } else if (mShadowKind == 2) {
         DrawHelper::instance_->DrawD2UV(rect.mX + outTransform.mShadowOffsetX, rect.mY, 0.001f +
-            rect.mZ, rect.mWidth, rect.mHeight, 0.0f, 0.0f, 1.0f, 1.0f, packedCopy, white,
+            rect.mZ, rect.mWidth, rect.mHeight, 0.0f, 0.0f, 1.0f, 1.0f, packedShadowColor, white,
             param.mBlend, 1);
         DrawHelper::instance_->DrawD2UV(rect.mX, rect.mY + outTransform.mShadowOffsetY, 0.001f +
-            rect.mZ, rect.mWidth, rect.mHeight, 0.0f, 0.0f, 1.0f, 1.0f, packedCopy, white,
+            rect.mZ, rect.mWidth, rect.mHeight, 0.0f, 0.0f, 1.0f, 1.0f, packedShadowColor, white,
             param.mBlend, 1);
         DrawHelper::instance_->DrawD2UV(rect.mX - outTransform.mShadowOffsetX, rect.mY, 0.001f +
-            rect.mZ, rect.mWidth, rect.mHeight, 0.0f, 0.0f, 1.0f, 1.0f, packedCopy, white,
+            rect.mZ, rect.mWidth, rect.mHeight, 0.0f, 0.0f, 1.0f, 1.0f, packedShadowColor, white,
             param.mBlend, 1);
         DrawHelper::instance_->DrawD2UV(rect.mX, rect.mY - outTransform.mShadowOffsetY, 0.001f +
-            rect.mZ, rect.mWidth, rect.mHeight, 0.0f, 0.0f, 1.0f, 1.0f, packedCopy, white,
+            rect.mZ, rect.mWidth, rect.mHeight, 0.0f, 0.0f, 1.0f, 1.0f, packedShadowColor, white,
             param.mBlend, 1);
     } else if (mShadowKind == 3) {
         DrawHelper::instance_->DrawD2UV(rect.mX + outTransform.mShadowOffsetX, rect.mY, 0.001f +
-            rect.mZ, rect.mWidth, rect.mHeight, 0.0f, 0.0f, 1.0f, 1.0f, packedCopy, white,
+            rect.mZ, rect.mWidth, rect.mHeight, 0.0f, 0.0f, 1.0f, 1.0f, packedShadowColor, white,
             param.mBlend, 1);
         DrawHelper::instance_->DrawD2UV(rect.mX, rect.mY + outTransform.mShadowOffsetY, 0.001f +
-            rect.mZ, rect.mWidth, rect.mHeight, 0.0f, 0.0f, 1.0f, 1.0f, packedCopy, white,
+            rect.mZ, rect.mWidth, rect.mHeight, 0.0f, 0.0f, 1.0f, 1.0f, packedShadowColor, white,
             param.mBlend, 1);
         DrawHelper::instance_->DrawD2UV(rect.mX - outTransform.mShadowOffsetX, rect.mY, 0.001f +
-            rect.mZ, rect.mWidth, rect.mHeight, 0.0f, 0.0f, 1.0f, 1.0f, packedCopy, white,
+            rect.mZ, rect.mWidth, rect.mHeight, 0.0f, 0.0f, 1.0f, 1.0f, packedShadowColor, white,
             param.mBlend, 1);
         DrawHelper::instance_->DrawD2UV(rect.mX, rect.mY - outTransform.mShadowOffsetY, 0.001f +
-            rect.mZ, rect.mWidth, rect.mHeight, 0.0f, 0.0f, 1.0f, 1.0f, packedCopy, white,
+            rect.mZ, rect.mWidth, rect.mHeight, 0.0f, 0.0f, 1.0f, 1.0f, packedShadowColor, white,
             param.mBlend, 1);
         DrawHelper::instance_->DrawD2UV(rect.mX + outTransform.mShadowOffsetX, rect.mY +
             outTransform.mShadowOffsetY, 0.001f + rect.mZ, rect.mWidth, rect.mHeight, 0.0f, 0.0f, 1.0f,
-            1.0f, packedCopy, white, param.mBlend, 1);
+            1.0f, packedShadowColor, white, param.mBlend, 1);
         DrawHelper::instance_->DrawD2UV(rect.mX + outTransform.mShadowOffsetX, rect.mY -
             outTransform.mShadowOffsetY, 0.001f + rect.mZ, rect.mWidth, rect.mHeight, 0.0f, 0.0f, 1.0f,
-            1.0f, packedCopy, white, param.mBlend, 1);
+            1.0f, packedShadowColor, white, param.mBlend, 1);
         DrawHelper::instance_->DrawD2UV(rect.mX - outTransform.mShadowOffsetX, rect.mY -
             outTransform.mShadowOffsetY, 0.001f + rect.mZ, rect.mWidth, rect.mHeight, 0.0f, 0.0f, 1.0f,
-            1.0f, packedCopy, white, param.mBlend, 1);
+            1.0f, packedShadowColor, white, param.mBlend, 1);
         DrawHelper::instance_->DrawD2UV(rect.mX - outTransform.mShadowOffsetX, rect.mY +
             outTransform.mShadowOffsetY, 0.001f + rect.mZ, rect.mWidth, rect.mHeight, 0.0f, 0.0f, 1.0f,
-            1.0f, packedCopy, white, param.mBlend, 1);
+            1.0f, packedShadowColor, white, param.mBlend, 1);
     }
 }
 

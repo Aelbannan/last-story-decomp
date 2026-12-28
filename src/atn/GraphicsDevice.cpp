@@ -889,7 +889,7 @@ void AddCoverageStage(TevState& state, int flags, CoverageMap* coverageMap) {
         matrix = rotation * (toTexture * (scale * (translation * camera.GetInverseViewMtx())));
     } else {
         Camera lightCamera;
-        lightCamera.SetProjection(Camera::CAM_PROJECTION_1);
+        lightCamera.SetProjection(Camera::CAM_PROJECTION_ORTHO);
         direction.Normalize();
         Vector3 target = Vector3(position.x, 0.0f, position.y) + offset;
         Vector3 eye = target - direction * 100.0f;

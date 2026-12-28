@@ -237,7 +237,7 @@ void NewCampTask::Execute() {
         return;
     }
 
-    if (fabsf(atn::Pad::instance_->Analog(atn::Pad::PORT_0, atn::Pad::ANALOG_STICK_4, 0)) > 2.0f &&
+    if (fabsf(atn::Pad::instance_->Analog(atn::Pad::PORT_0, atn::Pad::ANALOG_STICK_ACC_X, 0)) > 2.0f &&
         mStickWaitFrame == 0) {
         SetConfig::instance_->mCampVariation = 1;
         mStickWaitFrame = 15;

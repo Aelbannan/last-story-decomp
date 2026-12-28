@@ -227,7 +227,7 @@ struct EffectSub {
     int* mParamEnabled;          // +0x28
     int* mEfpEnabled;            // +0x2C
     unsigned int* mFixedFlags;   // +0x30: for each element, which values do not change; 0 if there are none
-    EffectResource* mResults;    // +0x34
+    EffectResource* mResources;  // +0x34
     int mEndFrame;               // +0x38: length of the effect, 0 if it does not end
     unsigned int mVersion;       // +0x3C: of the file
     const char* mFileName;       // +0x40: name of the LoadEffect (0x80473420)
@@ -237,12 +237,12 @@ struct EffectFile;
 
 class LoadEffect : public LoadCore {
 public:
-    explicit LoadEffect(const char* name) : LoadCore(name), mTexturesRequested(0) { memset(&mSub, 0, sizeof(mSub)); }
+    explicit LoadEffect(const char* name) : LoadCore(name), mResourcesRequested(0) { memset(&mSub, 0, sizeof(mSub)); }
     virtual ~LoadEffect();
     virtual void Setup();
 
     EffectSub mSub;          // +0x5C
-    int mTexturesRequested;  // +0xA0
+    int mResourcesRequested;  // +0xA0: the file is read and its textures and models are requested
 };
 
 namespace eff {

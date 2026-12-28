@@ -21,7 +21,7 @@ public:
     void Update();            // 0x800AEF68, name descriptive: finds the light on the screen, called every frame
 
     const RenderConfig::GodRay* mSettings;  // +0x04: of the scene or of RenderConfig
-    GXTexObj mBrightTexObj;                 // +0x08: bright parts of the picture
+    GXTexObj mFarTexObj;                    // +0x08: the picture where the depth is greatest, the sky
     Color mColor;                           // +0x28: approaches the color of the settings, cleared for each map
                                             // (0x8049ED90)
     Texture mDofDepthRamp;                  // +0x38: name from its string

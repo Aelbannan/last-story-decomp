@@ -517,22 +517,24 @@ void NewCampPartsStatus::UpdateMemberCursor() {
     MoveCursorHorizontal(1, 17);
     mMemberIndex = mCursor;
     if (mMemberIndex != member) {
-        if (pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_23) || pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_2)) {
+        if (pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_STICK_LEFT) ||
+            pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_LEFT)) {
             mMoveRate = -1.0f;
             mArrow = -1.0f;
-        } else if (pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_24) || pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_3)) {
+        } else if (pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_STICK_RIGHT) ||
+                   pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_RIGHT)) {
             mMoveRate = 1.0f;
             mArrow = 1.0f;
         }
     } else if (pad->IsClassicController(atn::Pad::PORT_0)) {
-        if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_11)) {
+        if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_CL_R)) {
             mMemberIndex = (mMemberIndex + 1) % mItemNum;
             if (mMemberIndex != member) {
                 PlaySystemSe(17);
                 mMoveRate = 1.0f;
                 mArrow = 1.0f;
             }
-        } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_10)) {
+        } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_CL_L)) {
             mMemberIndex = (mItemNum + mMemberIndex - 1) % mItemNum;
             if (mMemberIndex != member) {
                 PlaySystemSe(17);
@@ -540,7 +542,7 @@ void NewCampPartsStatus::UpdateMemberCursor() {
                 mArrow = -1.0f;
             }
         }
-    } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_6)) {
+    } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_C)) {
         mMemberIndex = (mMemberIndex + 1) % mItemNum;
         if (mMemberIndex != member) {
             PlaySystemSe(17);
@@ -582,10 +584,10 @@ void NewCampPartsStatus::SetState(int state) {
 void NewCampPartsStatus::UpdateMember() {
     UpdateMemberCursor();
     atn::Pad* pad = atn::Pad::instance_;
-    if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_5)) {
+    if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_B)) {
         mCampTask->ChangePage(NewCampTask::PAGE_TOP);
         PlaySystemSe(8);
-    } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
+    } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_A)) {
         if (mMembers[mMemberIndex].mSkills.empty()) {
             PlaySystemSe(11);
         } else {
@@ -605,7 +607,7 @@ void NewCampPartsStatus::UpdateSkill() {
     if (info != 0) {
         gMenuCommonTask->AddButtonHint(8, atn::constant::VEC3_ZERO, 0);
     }
-    if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
+    if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_A)) {
         if (info != 0) {
             SetState(STATE_TUTORIAL);
             PlaySystemSe(1);
@@ -613,7 +615,7 @@ void NewCampPartsStatus::UpdateSkill() {
             PlaySystemSe(11);
         }
     }
-    if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_5)) {
+    if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_B)) {
         SetState(STATE_MEMBER);
         PlaySystemSe(2);
     }

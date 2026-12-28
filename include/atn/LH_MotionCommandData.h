@@ -11,7 +11,7 @@ void ReadMotionCommands(MotionCommandData* sub, char* buffer, unsigned int size)
 
 class LH_MotionCommandData : public LoadHandle {
 public:
-    LH_MotionCommandData() : mLoadParam(ReadMotionCommands) {}
+    LH_MotionCommandData() : mCallback(ReadMotionCommands) {}
 
     virtual void LoadRequest(const char* name);
 
@@ -19,7 +19,7 @@ public:
     MotionCommandData* GetData() const;  // 0x80476CE4, name descriptive: the data of the file, null without a file
 
 protected:
-    MotionCommandCallback mLoadParam; // +0x08, copied into the core at +0x60
+    MotionCommandCallback mCallback; // +0x08, copied into the core at +0x60
 };
 
 } // namespace atn

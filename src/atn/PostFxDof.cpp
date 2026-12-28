@@ -107,7 +107,8 @@ void PostFxDof::Render(RenderManager* render) {
     }
 }
 
-// Value of the depth buffer for a distance, 1 at the near clip. Inlined in 0x800ACCB8, the name is descriptive.
+// Value of the depth buffer for a distance, 0 at the near clip and 1 at the far clip. Inlined in 0x800ACCB8, the name
+// is descriptive.
 static inline float GetDepth(float distance, float nearClip, float farClip) {
     return 1.0f - (farClip * nearClip / distance - nearClip) / (farClip - nearClip);
 }

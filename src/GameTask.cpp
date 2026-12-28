@@ -1540,7 +1540,7 @@ void GameTask::Execute() {
             if (GameUI::instance_ != 0) {
                 GameUI::instance_->mButtonRHelp = GameUI::IconInfo(6, 13);
             }
-            if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
+            if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_A)) {
                 end = true;
             }
             if (end) {

@@ -163,16 +163,16 @@ void WiiPad::Update() {
                     case KEY_HOME:
                         button = WPAD_BUTTON_CL_HOME;
                         break;
-                    case KEY_16:
+                    case KEY_CL_L:
                         button = WPAD_BUTTON_CL_L;
                         break;
-                    case KEY_17:
+                    case KEY_CL_R:
                         button = WPAD_BUTTON_CL_R;
                         break;
-                    case KEY_18:
+                    case KEY_CL_ZL:
                         button = WPAD_BUTTON_CL_ZL;
                         break;
-                    case KEY_19:
+                    case KEY_CL_ZR:
                         button = WPAD_BUTTON_CL_ZR;
                         break;
                     default:
@@ -194,24 +194,24 @@ void WiiPad::Update() {
                     }
                 }
             }
-            mPressure[i][KEY_16] = On((Channel)i, KEY_16) ? 1.0f : 0.0f;
-            mPressure[i][KEY_17] = On((Channel)i, KEY_17) ? 1.0f : 0.0f;
-            mPressure[i][KEY_18] = On((Channel)i, KEY_18) ? 1.0f : 0.0f;
-            mPressure[i][KEY_19] = On((Channel)i, KEY_19) ? 1.0f : 0.0f;
-            if (mPressure[i][KEY_16] > 0.5f) {
-                Press(i, KEY_16);
+            mPressure[i][KEY_CL_L] = On((Channel)i, KEY_CL_L) ? 1.0f : 0.0f;
+            mPressure[i][KEY_CL_R] = On((Channel)i, KEY_CL_R) ? 1.0f : 0.0f;
+            mPressure[i][KEY_CL_ZL] = On((Channel)i, KEY_CL_ZL) ? 1.0f : 0.0f;
+            mPressure[i][KEY_CL_ZR] = On((Channel)i, KEY_CL_ZR) ? 1.0f : 0.0f;
+            if (mPressure[i][KEY_CL_L] > 0.5f) {
+                Press(i, KEY_CL_L);
                 Press(i, KEY_FS_C);
             } else {
-                Release(i, KEY_16);
+                Release(i, KEY_CL_L);
                 Release(i, KEY_FS_C);
             }
-            if (mPressure[i][KEY_17] > 0.5f) {
-                Press(i, KEY_17);
+            if (mPressure[i][KEY_CL_R] > 0.5f) {
+                Press(i, KEY_CL_R);
             } else {
-                Release(i, KEY_17);
+                Release(i, KEY_CL_R);
             }
         } else {
-            mFlags[i] &= ~FLAG_UNK2;
+            mFlags[i] &= ~FLAG_OLD_VERSION_CLASSIC;
             if (mStatus[i][0].dev_type == WPAD_DEV_FREESTYLE) {
                 mAnalog[i][0] = mStatus[i][0].ex_status.fs.stick.x;
                 mAnalog[i][1] = mStatus[i][0].ex_status.fs.stick.y;
@@ -233,7 +233,7 @@ void WiiPad::Update() {
             if (mStatus[i][0].dev_type == WPAD_DEV_FREESTYLE || mRequireFreestyle[i] == 0) {
                 for (int key = 0; key < PRESSURE_MAX; key++) {
                     unsigned int button = 1 << key;
-                    if (key >= KEY_16) {
+                    if (key >= KEY_CL_L) {
                         Release(i, key);
                     } else if ((mStatus[i][0].hold & button) == button) {
                         Press(i, key);
@@ -257,10 +257,10 @@ void WiiPad::Update() {
         mAnalog[i][1] = CutDeadZone(mAnalog[i][1]);
         mAnalog[i][2] = CutDeadZone(mAnalog[i][2]);
         mAnalog[i][3] = CutDeadZone(mAnalog[i][3]);
-        UpdateAxisKeys(i, 0, KEY_LEFT_STICK_20, KEY_LEFT_STICK_21);
-        UpdateAxisKeys(i, 1, KEY_LEFT_STICK_22, KEY_LEFT_STICK_23);
+        UpdateAxisKeys(i, 0, KEY_STICK_LEFT, KEY_STICK_RIGHT);
+        UpdateAxisKeys(i, 1, KEY_STICK_DOWN, KEY_STICK_UP);
 
-        // The game reads the sample with the number of the channel here and not the first one.
+        // BUG: the sample with the number of the channel is tested, the first one was meant.
         if (mStatus[i][i].dpd_valid_fg >= 2) {
             float width = GraphicsDevice::instance_->GetWidth();
             float height = GraphicsDevice::instance_->GetHeight();
@@ -286,7 +286,7 @@ void WiiPad::Update() {
 
 void WiiPad::UpdateAxisKeys(int channel, int axis, int negativeKey, int positiveKey) {
     float value = mAnalog[channel][axis];
-    // The test of the held buttons uses the number of the button and not its bit.
+    // BUG: the tests of the held buttons use the number of the button, its bit was meant.
     if (value < -0.5f) {
         if ((mHold[channel] & negativeKey) == negativeKey || value < -0.8f) {
             Press(channel, negativeKey);

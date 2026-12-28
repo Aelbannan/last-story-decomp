@@ -138,9 +138,9 @@ static inline int GetFloor(const atn::Vector3& position) {
 
 // 0x8037D8B8
 GameCamera::GameCamera()
-    : mCamera(atn::Camera::CAM_TYPE_0, atn::Camera::CAM_PROJECTION_0),
-      mDrawCamera(atn::Camera::CAM_TYPE_0, atn::Camera::CAM_PROJECTION_0), mDrawDebugInfo(0), mIsRollBack(0),
-      mMode(MODE_DEFAULT), mMapMode(0), mModeFrame(0), mTarget(0), mIsTurning(0), mTurnFrame(0),
+    : mCamera(atn::Camera::CAM_TYPE_LOOK_AT, atn::Camera::CAM_PROJECTION_PERSPECTIVE),
+      mDrawCamera(atn::Camera::CAM_TYPE_LOOK_AT, atn::Camera::CAM_PROJECTION_PERSPECTIVE), mDrawDebugInfo(0),
+      mIsRollBack(0), mMode(MODE_DEFAULT), mMapMode(0), mModeFrame(0), mTarget(0), mIsTurning(0), mTurnFrame(0),
       mTurnTarget(0.0f, 0.0f, 0.0f), mTurnStartTarget(0.0f, 0.0f, 0.0f), mTurnOnly(0), mInterpCount(0),
       mSavedPosition(0.0f, 0.0f, 0.0f), mSavedTarget(0.0f, 0.0f, 0.0f), mCollisionFrame(0),
       mBirdViewRotationY(3.1415927f), mBirdViewTarget(0.0f, 0.0f, 0.0f), mUnk8B0(0.0f, 0.0f, 0.0f),
@@ -151,7 +151,8 @@ GameCamera::GameCamera()
       mRollAcceleration(0.0f), mRollTurn(0.0f), mStickFrame(0), mPlayerSpeed(0.0f), mInterpSpeed(0.25f),
       mInterpFrame(10), mCollisionMode(1), mPadDisableAngle(atn::math::DegreeToRadian(40.0f)), mPadDisableFrame(15),
       mStickPitch(0.0f), mStickPitchSpeed(0.0f), mStickRollSpeed(0.0f), mAimSpeedX(0.0f), mAimSpeedY(0.0f),
-      mMoveCamera(atn::Camera::CAM_TYPE_0, atn::Camera::CAM_PROJECTION_0), mMoveRate(-1.0f), mAimOffsetZAdd(0.0f),
+      mMoveCamera(atn::Camera::CAM_TYPE_LOOK_AT, atn::Camera::CAM_PROJECTION_PERSPECTIVE), mMoveRate(-1.0f),
+      mAimOffsetZAdd(0.0f),
       mCameraBox(0), mIsBoxDof(0), mRollDelayRate(0.0f), mRollTurnLimit(0.0f), mRollBackSpeed(1.0f) {
     mCamera.SetAspectRate(atn::GraphicsDevice::instance_->GetAspect());
     mPrevMode = mMode;
@@ -687,8 +688,8 @@ void GameCamera::UpdateDefault(const CharaTask* player) {
     atn::Vector3 newPosition;
     newPosition = offset + target;
 
-    float moveX = atn::Pad::instance_->Analog(atn::Pad::PORT_0, atn::Pad::ANALOG_STICK_0, 0);
-    float moveY = atn::Pad::instance_->Analog(atn::Pad::PORT_0, atn::Pad::ANALOG_STICK_1, 0);
+    float moveX = atn::Pad::instance_->Analog(atn::Pad::PORT_0, atn::Pad::ANALOG_STICK_LEFT_X, 0);
+    float moveY = atn::Pad::instance_->Analog(atn::Pad::PORT_0, atn::Pad::ANALOG_STICK_LEFT_Y, 0);
     if (atn::Abs(moveX) > 0.2f || atn::Abs(moveY) > 0.2f) {
         mStickFrame++;
         if (mStickFrame >= 40) {
@@ -814,11 +815,11 @@ void GameCamera::UpdateDefault(const CharaTask* player) {
         }
 
         // Waits until the stick has kept its direction for a while.
-        float x = atn::Pad::instance_->Analog(atn::Pad::PORT_0, atn::Pad::ANALOG_STICK_0, 0);
+        float x = atn::Pad::instance_->Analog(atn::Pad::PORT_0, atn::Pad::ANALOG_STICK_LEFT_X, 0);
         if (atn::Abs(x) <= 0.2f) {
             x = 0.0f;
         }
-        float y = atn::Pad::instance_->Analog(atn::Pad::PORT_0, atn::Pad::ANALOG_STICK_1, 0);
+        float y = atn::Pad::instance_->Analog(atn::Pad::PORT_0, atn::Pad::ANALOG_STICK_LEFT_Y, 0);
         if (atn::Abs(y) <= 0.2f) {
             y = 0.0f;
         }
@@ -919,16 +920,16 @@ void GameCamera::UpdateDefault(const CharaTask* player) {
     float x = 0.0f;
     float y = 0.0f;
     if (atn::Pad::instance_->IsClassicController(atn::Pad::PORT_0)) {
-        x = atn::Pad::instance_->Analog(atn::Pad::PORT_0, atn::Pad::ANALOG_STICK_2, 0);
-        y = atn::Pad::instance_->Analog(atn::Pad::PORT_0, atn::Pad::ANALOG_STICK_3, 0);
+        x = atn::Pad::instance_->Analog(atn::Pad::PORT_0, atn::Pad::ANALOG_STICK_RIGHT_X, 0);
+        y = atn::Pad::instance_->Analog(atn::Pad::PORT_0, atn::Pad::ANALOG_STICK_RIGHT_Y, 0);
     }
     if (gManager2 && player->GetActionMode() == CharaTask::ACTION_MODE_DEAD && player->IsControlEnd()) {
-        x += atn::Pad::instance_->Analog(atn::Pad::PORT_0, atn::Pad::ANALOG_STICK_0, 0);
-        y += atn::Pad::instance_->Analog(atn::Pad::PORT_0, atn::Pad::ANALOG_STICK_1, 0);
+        x += atn::Pad::instance_->Analog(atn::Pad::PORT_0, atn::Pad::ANALOG_STICK_LEFT_X, 0);
+        y += atn::Pad::instance_->Analog(atn::Pad::PORT_0, atn::Pad::ANALOG_STICK_LEFT_Y, 0);
     }
-    if (atn::Pad::instance_->On(atn::Pad::PORT_0, atn::Pad::KEY_2)) {
+    if (atn::Pad::instance_->On(atn::Pad::PORT_0, atn::Pad::KEY_LEFT)) {
         x -= 0.9f;
-    } else if (atn::Pad::instance_->On(atn::Pad::PORT_0, atn::Pad::KEY_3)) {
+    } else if (atn::Pad::instance_->On(atn::Pad::PORT_0, atn::Pad::KEY_RIGHT)) {
         x += 0.9f;
     }
     const SetConfig::CameraConfig& config = SetConfig::instance_->GetCamera();
@@ -1262,14 +1263,14 @@ void GameCamera::UpdateControl(const CharaTask* player) {
             side.Set(0.0f, 0.0f, 1.0f);
         }
 
-        float stick = atn::Pad::instance_->Analog(atn::Pad::PORT_0, atn::Pad::ANALOG_STICK_0, 0);
+        float stick = atn::Pad::instance_->Analog(atn::Pad::PORT_0, atn::Pad::ANALOG_STICK_LEFT_X, 0);
         if (atn::Abs(stick) > 0.2f) {
             float value = (stick - (stick > 0.0f ? 0.2f : -0.2f)) / 0.8f;
             value *= atn::Abs(value);
             atn::Matrix3x4 matrix = atn::RotMatrix(up, -value * mControlParam.mMoveSpeed);
             target = matrix * (target - position) + position;
         }
-        stick = atn::Pad::instance_->Analog(atn::Pad::PORT_0, atn::Pad::ANALOG_STICK_1, 0);
+        stick = atn::Pad::instance_->Analog(atn::Pad::PORT_0, atn::Pad::ANALOG_STICK_LEFT_Y, 0);
         if (atn::Abs(stick) > 0.2f) {
             float value = (stick - (stick > 0.0f ? 0.2f : -0.2f)) / 0.8f;
             value *= atn::Abs(value);
@@ -1417,9 +1418,9 @@ void GameCamera::UpdateShoot(const CharaTask* player) {
         side.Set(0.0f, 0.0f, 1.0f);
     }
 
-    float x = atn::Pad::instance_->Analog(atn::Pad::PORT_0, atn::Pad::ANALOG_STICK_0, 0);
+    float x = atn::Pad::instance_->Analog(atn::Pad::PORT_0, atn::Pad::ANALOG_STICK_LEFT_X, 0);
     if (atn::Pad::instance_->IsClassicController(atn::Pad::PORT_0)) {
-        x += atn::Pad::instance_->Analog(atn::Pad::PORT_0, atn::Pad::ANALOG_STICK_2, 0);
+        x += atn::Pad::instance_->Analog(atn::Pad::PORT_0, atn::Pad::ANALOG_STICK_RIGHT_X, 0);
     }
     const SetConfig::CameraConfig& configX = SetConfig::instance_->GetCamera();
     if (configX.IsReverseX()) {
@@ -1429,9 +1430,9 @@ void GameCamera::UpdateShoot(const CharaTask* player) {
         x *= 1.0f + 0.3f * (configX.mCameraRotSpeed - 1.0f);
     }
     x = MIN(1.0f, MAX(-1.0f, x));
-    float y = atn::Pad::instance_->Analog(atn::Pad::PORT_0, atn::Pad::ANALOG_STICK_1, 0);
+    float y = atn::Pad::instance_->Analog(atn::Pad::PORT_0, atn::Pad::ANALOG_STICK_LEFT_Y, 0);
     if (atn::Pad::instance_->IsClassicController(atn::Pad::PORT_0)) {
-        y += atn::Pad::instance_->Analog(atn::Pad::PORT_0, atn::Pad::ANALOG_STICK_3, 0);
+        y += atn::Pad::instance_->Analog(atn::Pad::PORT_0, atn::Pad::ANALOG_STICK_RIGHT_Y, 0);
     }
     const SetConfig::CameraConfig& configY = SetConfig::instance_->GetCamera();
     if (configY.IsReverseY()) {
@@ -1620,9 +1621,9 @@ void GameCamera::UpdateCrouch(const CharaTask* player) {
         side.Set(0.0f, 0.0f, 1.0f);
     }
 
-    float x = atn::Pad::instance_->Analog(atn::Pad::PORT_0, atn::Pad::ANALOG_STICK_0, 0);
+    float x = atn::Pad::instance_->Analog(atn::Pad::PORT_0, atn::Pad::ANALOG_STICK_LEFT_X, 0);
     if (atn::Pad::instance_->IsClassicController(atn::Pad::PORT_0)) {
-        x += atn::Pad::instance_->Analog(atn::Pad::PORT_0, atn::Pad::ANALOG_STICK_2, 0);
+        x += atn::Pad::instance_->Analog(atn::Pad::PORT_0, atn::Pad::ANALOG_STICK_RIGHT_X, 0);
     }
     const SetConfig::CameraConfig& configX = SetConfig::instance_->GetCamera();
     if (configX.IsReverseX()) {
@@ -1632,9 +1633,9 @@ void GameCamera::UpdateCrouch(const CharaTask* player) {
         x *= 1.0f + 0.3f * (configX.mCameraRotSpeed - 1.0f);
     }
     x = MIN(1.0f, MAX(-1.0f, x));
-    float y = atn::Pad::instance_->Analog(atn::Pad::PORT_0, atn::Pad::ANALOG_STICK_1, 0);
+    float y = atn::Pad::instance_->Analog(atn::Pad::PORT_0, atn::Pad::ANALOG_STICK_LEFT_Y, 0);
     if (atn::Pad::instance_->IsClassicController(atn::Pad::PORT_0)) {
-        y += atn::Pad::instance_->Analog(atn::Pad::PORT_0, atn::Pad::ANALOG_STICK_3, 0);
+        y += atn::Pad::instance_->Analog(atn::Pad::PORT_0, atn::Pad::ANALOG_STICK_RIGHT_Y, 0);
     }
     const SetConfig::CameraConfig& configY = SetConfig::instance_->GetCamera();
     if (configY.IsReverseY()) {
@@ -1950,7 +1951,7 @@ void GameCamera::UpdateAlwaysBirdView(const CharaTask* player) {
         }
     }
     if (atn::Pad::instance_->IsClassicController(atn::Pad::PORT_0)) {
-        float stick = -atn::Pad::instance_->Analog(atn::Pad::PORT_0, atn::Pad::ANALOG_STICK_2, 0);
+        float stick = -atn::Pad::instance_->Analog(atn::Pad::PORT_0, atn::Pad::ANALOG_STICK_RIGHT_X, 0);
         float strength = atn::Abs(stick);
         if (strength > 0.2f) {
             float sign = stick > 0.0f ? 1.0f : -1.0f;
@@ -3511,9 +3512,9 @@ void GameCamera::ControlBirdView() {
         return;
     }
     atn::Vector3 move;
-    move.x = -atn::Pad::instance_->Analog(atn::Pad::PORT_0, atn::Pad::ANALOG_STICK_0, 0);
+    move.x = -atn::Pad::instance_->Analog(atn::Pad::PORT_0, atn::Pad::ANALOG_STICK_LEFT_X, 0);
     move.y = 0.0f;
-    move.z = atn::Pad::instance_->Analog(atn::Pad::PORT_0, atn::Pad::ANALOG_STICK_1, 0);
+    move.z = atn::Pad::instance_->Analog(atn::Pad::PORT_0, atn::Pad::ANALOG_STICK_LEFT_Y, 0);
     if (atn::Abs(move.x) < 0.3f) {
         move.x = 0.0f;
     }
@@ -3654,17 +3655,17 @@ void GameCamera::ControlBirdView() {
 
     float turn = 0.0f;
     if (atn::Pad::instance_->IsClassicController(atn::Pad::PORT_0)) {
-        float stick = -atn::Pad::instance_->Analog(atn::Pad::PORT_0, atn::Pad::ANALOG_STICK_2, 0);
+        float stick = -atn::Pad::instance_->Analog(atn::Pad::PORT_0, atn::Pad::ANALOG_STICK_RIGHT_X, 0);
         if (atn::Abs(stick) < 0.3f) {
             stick = 0.0f;
         }
         turn = stick * -atn::math::DegreeToRadian(5.0f);
     }
     if (!TacView::GetInstance() || !TacView::GetInstance()->IsOpen() || TacView::GetInstance()->mMode) {
-        if (atn::Pad::instance_->On(atn::Pad::PORT_0, atn::Pad::KEY_2)) {
+        if (atn::Pad::instance_->On(atn::Pad::PORT_0, atn::Pad::KEY_LEFT)) {
             turn -= atn::math::DegreeToRadian(5.0f);
         }
-        if (atn::Pad::instance_->On(atn::Pad::PORT_0, atn::Pad::KEY_3)) {
+        if (atn::Pad::instance_->On(atn::Pad::PORT_0, atn::Pad::KEY_RIGHT)) {
             turn += atn::math::DegreeToRadian(5.0f);
         }
         if (atn::Abs(turn) > 0.001f) {

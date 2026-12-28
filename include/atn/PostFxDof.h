@@ -22,7 +22,7 @@ private:
     int mClearFar;           // +0x04: RenderConfig::Dof::mClearFar of mDepthTexture
     GXTexObj mTexture0;      // +0x08
     GXTexObj mTexture1;      // +0x28
-    GXTexObj mDepthTexture;  // +0x48: 256 x 256 pixels, how sharp each depth is
+    GXTexObj mDepthTexture;  // +0x48: 256 x 256 pixels, how blurred each depth is
     unsigned char* mDepthBuffer;  // +0x68: pixels of mDepthTexture
     int mStartDepth;              // +0x6C: depths that belong to mDepthTexture, 0 to 65535
     int mEndDepth;                // +0x70

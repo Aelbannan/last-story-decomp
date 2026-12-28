@@ -283,7 +283,7 @@ void Loader::Draw() {
         }
         if (mLoadingScreenTime > 0) {
             mLoadingTask->SetTimerStep(1.0f);
-            if (--mLoadingSpeedUpWait < 0 && Pad::instance_ != 0 && Pad::instance_->On(Pad::PORT_0, Pad::KEY_4)) {
+            if (--mLoadingSpeedUpWait < 0 && Pad::instance_ != 0 && Pad::instance_->On(Pad::PORT_0, Pad::KEY_A)) {
                 mLoadingTask->SetTimerStep(3.0f);
             }
             mLoadingScreenTime--;

@@ -401,11 +401,11 @@ void NewCampPartsHint::UpdateCategory() {
         ResetList();
     }
     atn::Pad* pad = atn::Pad::instance_;
-    if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_5)) {
+    if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_B)) {
         PlaySystemSe(8);
         mCampTask->ChangePage(NewCampTask::PAGE_TOP);
         mPageTimer = -1.0f;
-    } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
+    } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_A)) {
         if (mTutorials.empty()) {
             PlaySystemSe(11);
         } else {
@@ -422,10 +422,10 @@ void NewCampPartsHint::UpdateList() {
     if (index != mListCursor) {
         SetListTexts();
     }
-    if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_5)) {
+    if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_B)) {
         PlaySystemSe(2);
         SetState(STATE_CATEGORY);
-    } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
+    } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_A)) {
         if (mListCursor < (int)mTutorials.size()) {
             if (GameTask::instance_->GetGlobalFlag(mTutorials[mListCursor]->mNo) >= 1) {
                 PlaySystemSe(1);

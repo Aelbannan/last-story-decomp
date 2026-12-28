@@ -39,6 +39,7 @@ void TextAnimation::Update() {
     for (int i = 0; i < (int)mTexts.size(); i++) {
         int length = mTexts[i].mText.length();
         if (length <= 0) {
+            // BUG: an empty text also stops all texts behind it.
             break;
         }
         for (int j = 0; j < mCurrent[i] + 1; j++) {
@@ -176,6 +177,7 @@ void TextAnimation::DrawText(const Text& text, int count, int index) const {
         float lineY = text.mSize * lineNo;
         float space = charSpace * (count - 1);
         std::wstring drawn(L"");
+        // BUG: count belongs to the whole text, so a line also draws the characters of the lines behind it.
         for (int i = 0; i < count; i++) {
             Color color(text.mColor);
             color.a = alphas[i];

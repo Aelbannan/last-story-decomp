@@ -541,10 +541,10 @@ int D2AMpMenuLobby::GetInput(int count) {
     if (mState == STATE_CHOOSE_MAP) {
         MoveListCursor(&mMapCursor, count, count, 1, 3);
     }
-    if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
+    if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_A)) {
         PlaySystemSe(1);
         result = 1;
-    } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_5)) {
+    } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_B)) {
         PlaySystemSe(2);
         result = 2;
     }
@@ -682,13 +682,15 @@ void D2AMpMenuLobby::UpdateSelect() {
 
     int& chara = mChara;
     int lastChara = chara;
-    if (pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_26) || pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_0)) {
+    if (pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_STICK_UP) || pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_UP)) {
         gManager2->GetPrevChara(0, &chara);
         mArrowTimes[0] = 0;
-    } else if (pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_25) || pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_1)) {
+    } else if (pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_STICK_DOWN) ||
+               pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_DOWN)) {
         gManager2->GetNextChara(0, &chara);
         mArrowTimes[1] = 0;
-    } else if (pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_24) || pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_3)) {
+    } else if (pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_STICK_RIGHT) ||
+               pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_RIGHT)) {
         if (gManager2->GetLobbyTimer() < 0 || gManager2->GetLobbyTimer() > 90) {
             mMapVote++;
             if (mMapVote > gManager2->GetStageNum(gManager2->GetMode())) {
@@ -698,7 +700,8 @@ void D2AMpMenuLobby::UpdateSelect() {
             mArrowTimes[3] = 0;
             PlaySystemSe(3);
         }
-    } else if (pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_23) || pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_2)) {
+    } else if (pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_STICK_LEFT) ||
+               pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_LEFT)) {
         if (gManager2->GetLobbyTimer() < 0 || gManager2->GetLobbyTimer() > 90) {
             mMapVote--;
             if (mMapVote < 0) {
@@ -805,10 +808,10 @@ void D2AMpMenuLobby::UpdateReady() {
         SetState(STATE_SELECT);
     }
     if (gD2AMpMenu->GetMode() != D2AMpMenu::MODE_RAID) {
-        if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_2)) {
+        if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_LEFT)) {
             gManager2->SayMenuText(223);
         }
-        if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_3)) {
+        if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_RIGHT)) {
             gManager2->SayMenuText(224);
         }
     }
@@ -984,7 +987,7 @@ void D2AMpMenuLobby::UpdateTeamSelect() {
     int team = player->mTeam;
 
     if (mTeamRequest == -1) {
-        if (gNetManager->GetConnectType() == 1 && pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_6)) {
+        if (gNetManager->GetConnectType() == 1 && pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_C)) {
             team--;
             if (team < 0) {
                 team += 3;

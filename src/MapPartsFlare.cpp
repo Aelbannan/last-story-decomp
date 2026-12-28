@@ -30,14 +30,14 @@ MapPartsFlare::~MapPartsFlare() {
 }
 
 bool MapPartsFlare::Query() {
-    if (mFlare->CheckChildren() != 0) {
+    if (mFlare->IsLoading() != 0) {
         return false;
     }
     return IsChildTaskAllQueried();
 }
 
 void MapPartsFlare::Execute() {
-    mFlare->DebugDraw();
+    mFlare->Draw();
 }
 
 void MapPartsFlare::Draw() {}

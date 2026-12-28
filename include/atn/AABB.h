@@ -86,8 +86,8 @@ public:
     Vector3 GetCenter() const { return (mMax - mMin) * 0.5f + mMin; }  // inlined in 0x80070B60, the name is descriptive
 
     void SetPoints(const Vector3* points, int num);  // 0x8004F45C, name descriptive: box around the points
-    // 0x8006FAB0, name descriptive: does the line cross the box, which may be behind the origin of the line. distance
-    // is measured in lengths of the direction.
+    // 0x8006FAB0, name descriptive: does the line cross the box in front of its origin. distance is measured in lengths
+    // of the direction.
     bool HitRay(float* distance, const Vector3& origin, const Vector3& direction) const;
     float GetVolume() const;                       // 0x8006FDD8, name descriptive: volume
     void DrawEdges(unsigned int color) const;      // 0x8006FE08, name descriptive: draws the edges

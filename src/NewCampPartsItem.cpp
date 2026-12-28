@@ -507,12 +507,12 @@ void NewCampPartsItem::UpdateCategory() {
         MakeItemList();
         SetListTexts();
     }
-    if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
+    if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_A)) {
         if (mItems.size() != 0) {
             SetState(STATE_LIST);
             PlaySystemSe(1);
         }
-    } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_5)) {
+    } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_B)) {
         mCampTask->ChangePage(NewCampTask::PAGE_TOP);
         PlaySystemSe(8);
     }
@@ -527,17 +527,17 @@ void NewCampPartsItem::UpdateList() {
             SetListTexts();
         }
     }
-    if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_5)) {
+    if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_B)) {
         SetState(STATE_CATEGORY);
         PlaySystemSe(2);
-    } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_12)) {
+    } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_ONE)) {
         PlaySystemSe(18);
         mSortType = 0;
         Entry entry = mItems[mListCursor];
         MakeItemList();
         MoveCursorToEntry(entry, &mListCursor, &mListTop);
         SetListTexts();
-    } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_13)) {
+    } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_TWO)) {
         PlaySystemSe(18);
         mSortType = 1;
         Entry entry = mItems[mListCursor];

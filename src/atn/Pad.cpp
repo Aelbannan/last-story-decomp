@@ -64,28 +64,28 @@ float Pad::GetPressure(Port port, Key key) const {
     return value;
 }
 
-float Pad::Analog(Port port, AnalogStick stick, int axis) const {
+float Pad::Analog(Port port, AnalogStick stick, int splitByZ) const {
     float value = 0.0f;
     switch (stick) {
-        case ANALOG_STICK_0:
-        case ANALOG_STICK_1:
+        case ANALOG_STICK_LEFT_X:
+        case ANALOG_STICK_LEFT_Y:
             if (IsClassicController(port) == 1) {
                 value += WiiPad::instance_->Analog(sChannels[port], sClassicSticks[stick]);
-            } else if (!axis || !WiiPad::instance_->On(sChannels[port], WiiPad::KEY_FS_Z)) {
+            } else if (!splitByZ || !WiiPad::instance_->On(sChannels[port], WiiPad::KEY_FS_Z)) {
                 value += WiiPad::instance_->Analog(sChannels[port], sNunchukSticks[stick]);
             }
             break;
-        case ANALOG_STICK_2:
-        case ANALOG_STICK_3:
+        case ANALOG_STICK_RIGHT_X:
+        case ANALOG_STICK_RIGHT_Y:
             if (IsClassicController(port) == 1) {
                 value += WiiPad::instance_->Analog(sChannels[port], sClassicSticks[stick]);
-            } else if (axis && WiiPad::instance_->On(sChannels[port], WiiPad::KEY_FS_Z)) {
+            } else if (splitByZ && WiiPad::instance_->On(sChannels[port], WiiPad::KEY_FS_Z)) {
                 value += WiiPad::instance_->Analog(sChannels[port], sNunchukSticks[stick]);
             }
             break;
-        case ANALOG_STICK_4:
-        case ANALOG_STICK_5:
-        case ANALOG_STICK_6:
+        case ANALOG_STICK_ACC_X:
+        case ANALOG_STICK_ACC_Y:
+        case ANALOG_STICK_ACC_Z:
             value += WiiPad::instance_->Analog(sChannels[port], sNunchukSticks[stick]);
             break;
         default:
@@ -95,9 +95,9 @@ float Pad::Analog(Port port, AnalogStick stick, int axis) const {
     return value;
 }
 
-int Pad::IsAnalogMoved(Port port, AnalogStick stick, float value) const {
+int Pad::IsAnalogMoved(Port port, AnalogStick stick, float limit) const {
     int result = 0;
-    if (WiiPad::instance_->IsAnalogMoved(sChannels[port], sNunchukSticks[stick], value)) {
+    if (WiiPad::instance_->IsAnalogMoved(sChannels[port], sNunchukSticks[stick], limit)) {
         result = 1;
     }
     return result;
@@ -111,25 +111,26 @@ int Pad::IsOldVersionClassicController(Port port) const {
     return WiiPad::instance_->IsOldVersionClassic(sChannels[port]);
 }
 
-int Pad::IsAnyKeyOn(Port port, int includeHome) const {
+int Pad::IsAnyKeyPressed(Port port, int includeHome) const {
     for (int key = 0; key < 23; key++) {
-        if (!includeHome && (key == KEY_17 || key == KEY_16)) {
+        if (!includeHome && (key == KEY_HOME || key == KEY_HOME_2)) {
             continue;
         }
         if (Press(port, (Key)key)) {
             return 1;
         }
     }
-    if (WiiPad::instance_->IsPress(sChannels[port], WiiPad::KEY_18)) {
+    if (WiiPad::instance_->IsPress(sChannels[port], WiiPad::KEY_CL_ZL)) {
         return 1;
     }
-    return WiiPad::instance_->IsPress(sChannels[port], WiiPad::KEY_19) != 0;
+    return WiiPad::instance_->IsPress(sChannels[port], WiiPad::KEY_CL_ZR) != 0;
 }
 
 int Pad::IsAnyStickOn(Port port) const {
     for (int stick = 0; stick < 4; stick++) {
         float value = 0.0f;
         value += WiiPad::instance_->Analog(sChannels[port], sNunchukSticks[stick]);
+        // BUG: left and down give negative values, which are not noticed.
         if (value > 0.1f) {
             return 1;
         }

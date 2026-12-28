@@ -187,7 +187,7 @@ void PostFxDamage::Render(RenderManager* render) {
     GXSetTexCoordGen(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, GX_TEXMTX0);
     GXSetTexCoordGen(GX_TEXCOORD1, GX_TG_MTX2x4, GX_TG_TEX0, GX_IDENTITY);
 
-    // The picture gets larger by the zoom and stays in the middle.
+    // The texture of the edges gets smaller by the zoom and stays in the middle.
     float zoom = RenderConfig::instance_->GetDamage().mZoom;
     float offset = 0.5 * ((1.0f + zoom) - 1.0f);
     Matrix3x4 matrix;

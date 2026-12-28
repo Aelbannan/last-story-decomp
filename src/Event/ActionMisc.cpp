@@ -240,10 +240,12 @@ int ActionCheck::Notify(Action* action, int mode) {
 }
 
 int ActionCheck::Update(Action* action) {
-    static atn::Pad::AnalogStick sSticks[2] = {atn::Pad::ANALOG_STICK_0, atn::Pad::ANALOG_STICK_1};
-    static atn::Pad::AnalogStick sTurnSticks[6] = {atn::Pad::ANALOG_STICK_4, atn::Pad::ANALOG_STICK_5,
-                                                         atn::Pad::ANALOG_STICK_6, atn::Pad::ANALOG_STICK_7,
-                                                         atn::Pad::ANALOG_STICK_8, atn::Pad::ANALOG_STICK_9};
+    static atn::Pad::AnalogStick sSticks[2] = {atn::Pad::ANALOG_STICK_LEFT_X, atn::Pad::ANALOG_STICK_LEFT_Y};
+    static atn::Pad::AnalogStick sTurnSticks[6] = {atn::Pad::ANALOG_STICK_ACC_X, atn::Pad::ANALOG_STICK_ACC_Y,
+                                                         atn::Pad::ANALOG_STICK_ACC_Z,
+                                                         atn::Pad::ANALOG_STICK_NUNCHUK_ACC_X,
+                                                         atn::Pad::ANALOG_STICK_NUNCHUK_ACC_Y,
+                                                         atn::Pad::ANALOG_STICK_NUNCHUK_ACC_Z};
     action->GetSection();
     Sequence* sequence = action->GetSequence();
     int type = action->GetParamInt(0);
@@ -1121,7 +1123,7 @@ int ActionCameraChange::Update(Action* action) {
     int type = action->GetParamInt(0);
     int wait;
     if (type == TYPE_PAD) {
-        if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_6)) {
+        if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_C)) {
             int cameras[4];
             int count = 3;
             int active = Manager::s_Instance->mActiveCamera;

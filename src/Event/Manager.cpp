@@ -1773,8 +1773,8 @@ void Manager::Execute() {
         mSeekFrames++;
         atn::Vector2 stick = VEC2_ZERO;
         if (atn::Pad::GetInstance() != 0) {
-            stick.x = -atn::Pad::GetInstance()->Analog(atn::Pad::PORT_0, atn::Pad::ANALOG_STICK_0, 0);
-            stick.y = atn::Pad::GetInstance()->Analog(atn::Pad::PORT_0, atn::Pad::ANALOG_STICK_1, 0);
+            stick.x = -atn::Pad::GetInstance()->Analog(atn::Pad::PORT_0, atn::Pad::ANALOG_STICK_LEFT_X, 0);
+            stick.y = atn::Pad::GetInstance()->Analog(atn::Pad::PORT_0, atn::Pad::ANALOG_STICK_LEFT_Y, 0);
         }
         if (mIsTargetSeen != 0) {
             mSeek->SetVariableFloat("colorR", 195.0f);

@@ -292,23 +292,26 @@ void TacView::Execute() {
             int isDecided = 0;
             int isCanceled = 0;
             int direction = -1;
-            if (mIsReleaseWaited == 0 && PressKey(atn::Pad::KEY_0, atn::Pad::KEY_26) && mCommand.mCanSelect[0]) {
+            if (mIsReleaseWaited == 0 && PressKey(atn::Pad::KEY_UP, atn::Pad::KEY_STICK_UP) && mCommand.mCanSelect[0]) {
                 direction = 0;
-            } else if (mIsReleaseWaited == 0 && PressKey(atn::Pad::KEY_2, atn::Pad::KEY_23) && mCommand.mCanSelect[1]) {
+            } else if (mIsReleaseWaited == 0 && PressKey(atn::Pad::KEY_LEFT, atn::Pad::KEY_STICK_LEFT) &&
+                       mCommand.mCanSelect[1]) {
                 direction = 1;
-            } else if (mIsReleaseWaited == 0 && PressKey(atn::Pad::KEY_3, atn::Pad::KEY_24) && mCommand.mCanSelect[2]) {
+            } else if (mIsReleaseWaited == 0 && PressKey(atn::Pad::KEY_RIGHT, atn::Pad::KEY_STICK_RIGHT) &&
+                       mCommand.mCanSelect[2]) {
                 direction = 2;
-            } else if (mIsReleaseWaited == 0 && PressKey(atn::Pad::KEY_1, atn::Pad::KEY_25) && mCommand.mCanSelect[3]) {
+            } else if (mIsReleaseWaited == 0 && PressKey(atn::Pad::KEY_DOWN, atn::Pad::KEY_STICK_DOWN) &&
+                       mCommand.mCanSelect[3]) {
                 direction = 3;
             }
             if (direction >= 0) {
                 SetCommand(chara, direction);
                 isDecided = 1;
             }
-            if (PressKey(atn::Pad::KEY_4)) {
+            if (PressKey(atn::Pad::KEY_A)) {
                 isDecided = 1;
             }
-            if (PressKey(atn::Pad::KEY_5)) {
+            if (PressKey(atn::Pad::KEY_B)) {
                 isCanceled = 1;
             }
             if (isDecided) {
@@ -474,7 +477,7 @@ void TacView::Execute() {
         if (GameUI::instance_ != 0) {
             GameUI::instance_->mButtonRHelp = help;
         }
-        if (atn::Pad::IsPress(atn::Pad::KEY_4)) {
+        if (atn::Pad::IsPress(atn::Pad::KEY_A)) {
             mCloseFrame = 20;
             PlayTacViewSe(3, 1.0f);
             mUnk1594++;
@@ -511,7 +514,7 @@ void TacView::Execute() {
             if (hasCommand) {
                 PlayerManager::instance_->GetCharaTop()->GetStatus()->mMP = 0.0f;
             }
-        } else if (atn::Pad::IsPress(atn::Pad::KEY_5)) {
+        } else if (atn::Pad::IsPress(atn::Pad::KEY_B)) {
             SetMode(0);
             if (mCharaIndex < 0) {
                 mCharaIndex++;
@@ -527,14 +530,14 @@ void TacView::Execute() {
         mLineMode = (mLineMode + 1) % 2;
         GameUI::instance_->ClearTacViewLines();
     }
-    if (mIsReleaseWaited != 0 && atn::Pad::instance_->Off(atn::Pad::PORT_0, atn::Pad::KEY_0) &&
-        atn::Pad::instance_->Off(atn::Pad::PORT_0, atn::Pad::KEY_1) &&
-        atn::Pad::instance_->Off(atn::Pad::PORT_0, atn::Pad::KEY_2) &&
-        atn::Pad::instance_->Off(atn::Pad::PORT_0, atn::Pad::KEY_3) &&
-        atn::Pad::instance_->Off(atn::Pad::PORT_0, atn::Pad::KEY_26) &&
-        atn::Pad::instance_->Off(atn::Pad::PORT_0, atn::Pad::KEY_25) &&
-        atn::Pad::instance_->Off(atn::Pad::PORT_0, atn::Pad::KEY_23) &&
-        atn::Pad::instance_->Off(atn::Pad::PORT_0, atn::Pad::KEY_24)) {
+    if (mIsReleaseWaited != 0 && atn::Pad::instance_->Off(atn::Pad::PORT_0, atn::Pad::KEY_UP) &&
+        atn::Pad::instance_->Off(atn::Pad::PORT_0, atn::Pad::KEY_DOWN) &&
+        atn::Pad::instance_->Off(atn::Pad::PORT_0, atn::Pad::KEY_LEFT) &&
+        atn::Pad::instance_->Off(atn::Pad::PORT_0, atn::Pad::KEY_RIGHT) &&
+        atn::Pad::instance_->Off(atn::Pad::PORT_0, atn::Pad::KEY_STICK_UP) &&
+        atn::Pad::instance_->Off(atn::Pad::PORT_0, atn::Pad::KEY_STICK_DOWN) &&
+        atn::Pad::instance_->Off(atn::Pad::PORT_0, atn::Pad::KEY_STICK_LEFT) &&
+        atn::Pad::instance_->Off(atn::Pad::PORT_0, atn::Pad::KEY_STICK_RIGHT)) {
         mIsReleaseWaited = 0;
     }
 }
@@ -895,14 +898,14 @@ void TacView::Open() {
         GameTask::instance_->SetGlobalFlagOnce(TUTORIAL_TARGET);
         GameTask::instance_->SetGlobalFlagOnce(TUTORIAL_RETURN);
     }
-    if (atn::Pad::instance_->On(atn::Pad::PORT_0, atn::Pad::KEY_0) ||
-        atn::Pad::instance_->On(atn::Pad::PORT_0, atn::Pad::KEY_1) ||
-        atn::Pad::instance_->On(atn::Pad::PORT_0, atn::Pad::KEY_2) ||
-        atn::Pad::instance_->On(atn::Pad::PORT_0, atn::Pad::KEY_3) ||
-        atn::Pad::instance_->On(atn::Pad::PORT_0, atn::Pad::KEY_26) ||
-        atn::Pad::instance_->On(atn::Pad::PORT_0, atn::Pad::KEY_25) ||
-        atn::Pad::instance_->On(atn::Pad::PORT_0, atn::Pad::KEY_23) ||
-        atn::Pad::instance_->On(atn::Pad::PORT_0, atn::Pad::KEY_24)) {
+    if (atn::Pad::instance_->On(atn::Pad::PORT_0, atn::Pad::KEY_UP) ||
+        atn::Pad::instance_->On(atn::Pad::PORT_0, atn::Pad::KEY_DOWN) ||
+        atn::Pad::instance_->On(atn::Pad::PORT_0, atn::Pad::KEY_LEFT) ||
+        atn::Pad::instance_->On(atn::Pad::PORT_0, atn::Pad::KEY_RIGHT) ||
+        atn::Pad::instance_->On(atn::Pad::PORT_0, atn::Pad::KEY_STICK_UP) ||
+        atn::Pad::instance_->On(atn::Pad::PORT_0, atn::Pad::KEY_STICK_DOWN) ||
+        atn::Pad::instance_->On(atn::Pad::PORT_0, atn::Pad::KEY_STICK_LEFT) ||
+        atn::Pad::instance_->On(atn::Pad::PORT_0, atn::Pad::KEY_STICK_RIGHT)) {
         mIsReleaseWaited = 1;
     }
 }
@@ -1394,13 +1397,13 @@ void TacView::UpdateLayouts() {
             rect = mLayout.mSelect->GetRect("select_center");
             mLayout.mHpFlash->SetVariablePosRect("basePoint", rect);
             rect = mLayout.mSelect->GetRect("select_left");
-            mLayout.mArrows[1]->SetVariablePosNoScale("basePoint", rect);
+            mLayout.mArrows[1]->SetVariablePosNoSize("basePoint", rect);
             rect = mLayout.mSelect->GetRect("select_right");
-            mLayout.mArrows[2]->SetVariablePosNoScale("basePoint", rect);
+            mLayout.mArrows[2]->SetVariablePosNoSize("basePoint", rect);
             rect = mLayout.mSelect->GetRect("select_up");
-            mLayout.mArrows[0]->SetVariablePosNoScale("basePoint", rect);
+            mLayout.mArrows[0]->SetVariablePosNoSize("basePoint", rect);
             rect = mLayout.mSelect->GetRect("select_down");
-            mLayout.mArrows[3]->SetVariablePosNoScale("basePoint", rect);
+            mLayout.mArrows[3]->SetVariablePosNoSize("basePoint", rect);
             if (chara->GetStatus()->mTension < 1.0f) {
                 mLayout.mArrows[0]->SetVariableFloat("tensionOn", 0.3f);
             } else {

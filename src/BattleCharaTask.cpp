@@ -481,9 +481,9 @@ void BattleCharaTask::ControlButtons(GameTask* task) {
                         bool found = false;
                         int side = FindHideSide();
                         atn::Vector3 stick;
-                        stick.x = -atn::Pad::instance_->Analog(atn::Pad::PORT_0, atn::Pad::ANALOG_STICK_0, 0);
+                        stick.x = -atn::Pad::instance_->Analog(atn::Pad::PORT_0, atn::Pad::ANALOG_STICK_LEFT_X, 0);
                         stick.y = 0.0f;
-                        stick.z = -atn::Pad::instance_->Analog(atn::Pad::PORT_0, atn::Pad::ANALOG_STICK_1, 0);
+                        stick.z = -atn::Pad::instance_->Analog(atn::Pad::PORT_0, atn::Pad::ANALOG_STICK_LEFT_Y, 0);
                         float length = stick.GetLength();
                         atn::Vector3 rotation = GetStickRotation();
                         float angle = atn::NormalizeAngle(rotation.y - mRotation.y);

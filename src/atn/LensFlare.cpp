@@ -20,7 +20,7 @@ LensFlare::LensFlare(int type, int count, const Vector3& position, float radius)
     for (int i = 0; i < 6; i++) {
         char name[256];
         sprintf(name, "common/fx_lensflare%02d.texture", i + 1);
-        mChild20[i].LoadRequest(name);
+        mTextures[i].LoadRequest(name);
     }
     mFlares.Create(count, MEMORY_TAG_6);
 
@@ -44,15 +44,15 @@ LensFlare::LensFlare(int type, int count, const Vector3& position, float radius)
 
 LensFlare::~LensFlare() {}
 
-int LensFlare::CheckChildren() {
+int LensFlare::IsLoading() {
     int result = 0;
     for (int i = 0; i < 6; i++) {
-        result |= mChild20[i].IsLoading();
+        result |= mTextures[i].IsLoading();
     }
     return result;
 }
 
-void LensFlare::DebugDraw() {
+void LensFlare::Draw() {
     RenderManager::instance_->AddRender(this, 12, 0.0f);
 }
 
@@ -95,18 +95,18 @@ void LensFlare::Render(RenderManager* render) {
 // then keeps it as a variable at this place, as the game does (0x80880AF0). The name is descriptive.
 static const float LIGHT_QUAD_SIZE = 50;
 
-void LensFlare::DrawFlare(const Vector3& center, const Vector3& axisU, const Vector3& axisV, const Color& color) {
+void LensFlare::DrawFlare(const Vector3& center, const Vector3& axisV, const Vector3& axisU, const Color& color) {
     DrawHelper::Vertex vertices[10];
     vertices[0].Set(center, color.ToArgb(), Vector2(0.0f, 1.0f));
-    vertices[1].Set(center + axisU, color.ToArgb(), Vector2(0.0f, 0.0f));
-    vertices[2].Set(center + axisU + axisV, color.ToArgb(), Vector2(1.0f, 0.0f));
-    vertices[3].Set(center + axisV, color.ToArgb(), Vector2(1.0f, 1.0f));
-    vertices[4].Set(center - axisU + axisV, color.ToArgb(), Vector2(1.0f, 0.0f));
-    vertices[5].Set(center - axisU, color.ToArgb(), Vector2(0.0f, 0.0f));
-    vertices[6].Set(center - axisU - axisV, color.ToArgb(), Vector2(1.0f, 0.0f));
-    vertices[7].Set(center - axisV, color.ToArgb(), Vector2(1.0f, 1.0f));
-    vertices[8].Set(center + axisU - axisV, color.ToArgb(), Vector2(1.0f, 0.0f));
-    vertices[9].Set(center + axisU, color.ToArgb(), Vector2(0.0f, 0.0f));
+    vertices[1].Set(center + axisV, color.ToArgb(), Vector2(0.0f, 0.0f));
+    vertices[2].Set(center + axisV + axisU, color.ToArgb(), Vector2(1.0f, 0.0f));
+    vertices[3].Set(center + axisU, color.ToArgb(), Vector2(1.0f, 1.0f));
+    vertices[4].Set(center - axisV + axisU, color.ToArgb(), Vector2(1.0f, 0.0f));
+    vertices[5].Set(center - axisV, color.ToArgb(), Vector2(0.0f, 0.0f));
+    vertices[6].Set(center - axisV - axisU, color.ToArgb(), Vector2(1.0f, 0.0f));
+    vertices[7].Set(center - axisU, color.ToArgb(), Vector2(1.0f, 1.0f));
+    vertices[8].Set(center + axisV - axisU, color.ToArgb(), Vector2(1.0f, 0.0f));
+    vertices[9].Set(center + axisV, color.ToArgb(), Vector2(0.0f, 0.0f));
 
     GXBegin(GX_TRIANGLEFAN, GX_VTXFMT0, 10);
     for (int i = 0; i < 10; i++) {
@@ -170,7 +170,7 @@ void LensFlare::DrawFlares(float rate) {
     for (unsigned int i = 0; i < mFlares.size(); i++) {
         Element& flare = mFlares[i];
         if (flare.mType != 0) {
-            GraphicsDevice::instance_->SetTexture(0, &mChild20[flare.mType - 1]);
+            GraphicsDevice::instance_->SetTexture(0, &mTextures[flare.mType - 1]);
             Vector3 v = up * flare.mSize;
             v.y *= height / width;
             Vector3 u = right * flare.mSize;

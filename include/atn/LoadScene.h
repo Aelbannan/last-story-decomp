@@ -20,7 +20,7 @@ private:
     void ReadChunk(const SceneChunk* chunk);  // 0x804778DC, name descriptive: takes the cameras and lights at frame 0
 
 public:
-    unsigned int mPad5C;              // +0x5C
+    unsigned int mPad5C;              // +0x5C, never used
     SimpleArray<Light> mLights;       // +0x60, filled by 0x804778DC
     SimpleArray<Camera> mCameras;     // +0x68, filled by 0x804778DC
 };

@@ -4291,7 +4291,7 @@ void GameEventScript::WaitComBirdView(ExecResult& result, const gs::Command* com
             if (GameUI::instance_ != 0) {
                 GameUI::instance_->mButtonRHelp = GameUI::IconInfo(6, com->mType == 3 ? 13 : 12);
             }
-            if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
+            if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_A)) {
                 atn::SE::Play(sSeNames[8], 1.0f, 0, -1);
                 GameTask::instance_->EndBirdView(1);
                 wait = 0;

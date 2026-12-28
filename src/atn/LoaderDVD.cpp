@@ -108,6 +108,7 @@ public:
         if (!state->Read(dest, length, queue->mOffset + queue->mReadSize)) {
             queue->mCore->SetState(4);
             delete queue;
+            // BUG: the deleted queue stays in mQueues of the state.
             state->Close();
             mActiveNum--;
         }
@@ -155,6 +156,7 @@ LoaderDVD::LoaderDVD() : mActiveNum(0), mReadSize(0x100), mUnk18(0x40) {
 
 void LoaderDVD::ReadCallback(s32 result, DVDFileInfo* info) {
     LoadState* state = (LoadState*)info->block.userData;
+    // BUG: result is not stored in mResult, so a read that failed or was cancelled counts as a good one.
     state->mState = STATE_DONE;
 }
 

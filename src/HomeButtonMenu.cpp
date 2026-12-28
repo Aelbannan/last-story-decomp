@@ -34,10 +34,10 @@ HomeButtonMenu::~HomeButtonMenu() {
 
 void HomeButtonMenu::Update() {
     if (mState == STATE_CLOSED) {
-        if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_17) ||
-            atn::Pad::instance_->Press(atn::Pad::PORT_1, atn::Pad::KEY_17) ||
-            atn::Pad::instance_->Press(atn::Pad::PORT_2, atn::Pad::KEY_17) ||
-            atn::Pad::instance_->Press(atn::Pad::PORT_3, atn::Pad::KEY_17)) {
+        if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_HOME) ||
+            atn::Pad::instance_->Press(atn::Pad::PORT_1, atn::Pad::KEY_HOME) ||
+            atn::Pad::instance_->Press(atn::Pad::PORT_2, atn::Pad::KEY_HOME) ||
+            atn::Pad::instance_->Press(atn::Pad::PORT_3, atn::Pad::KEY_HOME)) {
             if (mIsEnabled && !atn::NandManager::instance_->IsBusy()) {
                 mState = STATE_OPEN;
                 atn::SoundManager::instance_->SetPauseAll(1, 1, 9);

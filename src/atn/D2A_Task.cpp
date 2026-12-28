@@ -164,16 +164,16 @@ void D2A_Task::UpdateParts() {
     }
 }
 
-void D2A_Task::DrawLayout(int isInstance) {
+void D2A_Task::DrawLayout(int asDrawTask) {
     if (mLoaded == 0) {
         return;
     }
-    if (D2A_Manager::instance_ != 0 && isInstance != 0) {
+    if (D2A_Manager::instance_ != 0 && asDrawTask != 0) {
         D2A_Manager::instance_->mDrawTask = this;
     }
     UpdateParts();
     mData.Draw();
-    if (D2A_Manager::instance_ != 0 && isInstance != 0) {
+    if (D2A_Manager::instance_ != 0 && asDrawTask != 0) {
         D2A_Manager::instance_->mDrawTask = 0;
     }
 }

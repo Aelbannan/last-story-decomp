@@ -160,7 +160,7 @@ void PostFxRain::Render(RenderManager* render) {
     indMatrix[1][1] = 1.0f;
     indMatrix[1][2] = 0.0f;
     // GX takes values from -1 to 1 and an exponent.
-    int scale = 0;
+    int exponent = 0;
     bool isFirst = true;
     bool isScaled;
     do {
@@ -179,12 +179,12 @@ void PostFxRain::Render(RenderManager* render) {
             }
             isScaled = true;
             if (!isFirst) {
-                scale++;
+                exponent++;
             }
             isFirst = false;
         }
     } while (isScaled);
-    GXSetIndTexMtx(GX_ITM_0, indMatrix, scale);
+    GXSetIndTexMtx(GX_ITM_0, indMatrix, exponent);
     GraphicsDevice::instance_->ResetViewport();
     RenderManager::instance_->DrawFullScreen();
     GXSetBlendMode(GX_BM_NONE, GX_BL_ONE, GX_BL_ZERO, GX_LO_COPY);

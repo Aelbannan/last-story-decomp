@@ -193,10 +193,10 @@ inline int D2AMpMenuFriendRoom::GetInput(int count) {
     atn::Pad* pad = atn::Pad::GetInstance();
     int result = 0;
     MoveListCursor(&mCursor, count, count, 1, 3);
-    if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
+    if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_A)) {
         PlaySystemSe(1);
         result = 1;
-    } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_5)) {
+    } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_B)) {
         PlaySystemSe(2);
         result = 2;
     }
@@ -222,7 +222,7 @@ void D2AMpMenuFriendRoom::UpdateList() {
     int top = mTop;
     int input = GetInput(0);
     atn::Pad* pad = atn::Pad::GetInstance();
-    if (pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_26) || pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_0)) {
+    if (pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_STICK_UP) || pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_UP)) {
         mCursor--;
         if (mTop != 0) {
             if (mCursor < 1) {
@@ -234,7 +234,7 @@ void D2AMpMenuFriendRoom::UpdateList() {
             mCursor = 0;
         }
     }
-    if (pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_23) || pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_2)) {
+    if (pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_STICK_LEFT) || pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_LEFT)) {
         if (mCursor > 0) {
             int before = mTop;
             mTop = mTop - ROW_NUM > 0 ? mTop - ROW_NUM : 0;
@@ -246,7 +246,8 @@ void D2AMpMenuFriendRoom::UpdateList() {
             }
             SetRows(0);
         }
-    } else if (pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_25) || pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_1)) {
+    } else if (pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_STICK_DOWN) ||
+               pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_DOWN)) {
         mCursor++;
         if (mCursor > ROW_NUM) {
             if (mTop + mCursor <= mRoomNum) {
@@ -258,7 +259,8 @@ void D2AMpMenuFriendRoom::UpdateList() {
             mCursor = mRoomNum;
         }
     }
-    if ((pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_24) || pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_3)) &&
+    if ((pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_STICK_RIGHT) ||
+         pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_RIGHT)) &&
         mCursor > 0) {
         if (mTop >= mRoomNum - ROW_NUM) {
             mCursor = mRoomNum < ROW_NUM ? mRoomNum : ROW_NUM;

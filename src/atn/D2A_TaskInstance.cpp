@@ -226,7 +226,7 @@ void D2A_TaskInstanceBase<VAR_MAX, TEXT_MAX>::SetVariableRect(const char* name, 
 }
 
 template <int VAR_MAX, int TEXT_MAX>
-void D2A_TaskInstanceBase<VAR_MAX, TEXT_MAX>::SetVariablePosNoScale(const char* name, D2ARect& rect) {
+void D2A_TaskInstanceBase<VAR_MAX, TEXT_MAX>::SetVariablePosNoSize(const char* name, D2ARect& rect) {
     SetVariablePos(name, rect.mX, 0);
     SetVariablePos(name, rect.mY, 1);
     SetVariablePos(name, rect.mZ, 4);

@@ -50,7 +50,7 @@ public:
     PostFxDamage mDamage;            // +0x33C
     PostFxRain mRain;                // +0x340
     PostFxGamma mGamma;              // +0x428
-    int mLayer;  // +0x778: layer, set to 17 in Event::Dialog::Start, 14 in End
+    int mLayer;  // +0x778: layer of the bloom and of the color matrix, set to 17 in Event::Dialog::Start, 14 in End
     int mUnk77C;  // +0x77C: not set by the constructor, never used
 };
 

@@ -252,7 +252,7 @@ void CosEditBase::UpdateCharas() {
     if (mCurrentChara == 0) {
         return;
     }
-    if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_9)) {
+    if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_Z)) {
         mRotationGoal -= 1.57079637f;
         if (mRotationGoal <= -6.28318548f) {
             mRotationGoal += 6.28318548f;

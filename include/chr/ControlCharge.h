@@ -27,7 +27,7 @@ private:
     int mCharged;             // +0x30, set when the charge was long enough: the attack follows
     int mFullyCharged;        // +0x34, set when the effect of the full charge starts
     int mHasGoal;             // +0x38, mCursorPosition comes from the constructor argument position
-    int mUseKey0;             // +0x3C, KEY_0 holds the charge
+    int mUseKey0;             // +0x3C, KEY_UP holds the charge
     const db::Skill* mSkill;  // +0x40, skill of the owner
 };
 

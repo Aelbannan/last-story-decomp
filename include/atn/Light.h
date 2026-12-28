@@ -55,7 +55,7 @@ public:
     // Copied one by one at 0x8052E984; the default constructor does not set these three.
     float mRadius2;      // +0x28: "Radius2" or "Length2" in the debug menu, reference distance of GXInitLightDistAttn
     float mRefBrightness;  // +0x2C: reference brightness of GXInitLightDistAttn
-    float mAngle;        // +0x30: "Angle" in the debug menu
+    float mAngle;        // +0x30: "Angle" in the debug menu, in degrees
     Color mColor;        // +0x34
 };
 

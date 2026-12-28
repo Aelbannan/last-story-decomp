@@ -167,10 +167,10 @@ void SelectMember::SetState(int state) {
 void SelectMember::UpdateSelect() {
     atn::Pad* pad = atn::Pad::instance_;
     MoveListCursor(&mCursor, mMembers.size() + 1, mMembers.size() + 1, 1, 3);
-    if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_5)) {
+    if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_B)) {
         SetState(STATE_CLOSE);
         PlaySystemSe(2);
-    } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
+    } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_A)) {
         int count = 0;
         for (unsigned int i = 0; i < mMembers.size(); i++) {
             if (mMembers[i].mIsSelected) {
@@ -210,11 +210,11 @@ void SelectMember::UpdateSelect() {
 void SelectMember::UpdateConfirm() {
     atn::Pad* pad = atn::Pad::instance_;
     MoveListCursor(&mInfoCursor, 2, 2, 1, 3);
-    if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_5)) {
+    if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_B)) {
         SetState(STATE_SELECT);
         PlaySystemSe(2);
         mSelectBase->SetTimerStep(1.0f);
-    } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
+    } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_A)) {
         if (mInfoCursor == 0) {
             unsigned int i = 0;
             int front = 0;
@@ -253,10 +253,10 @@ void SelectMember::UpdateConfirm() {
 void SelectMember::UpdateInfo() {
     atn::Pad* pad = atn::Pad::instance_;
     MoveListCursor(&mInfoCursor, 2, 2, 1, 3);
-    if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_5)) {
+    if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_B)) {
         SetState(STATE_CLOSE);
         PlaySystemSe(2);
-    } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
+    } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_A)) {
         if (mInfoCursor == 0) {
             SetState(STATE_SAVE);
             PlaySystemSe(1);

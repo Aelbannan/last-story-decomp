@@ -176,10 +176,11 @@ Matrix3x4 CalcProjectionMatrix(int kind, int cameraNo, int unused, const Sphere*
         if (cameraNo > 0) {
             if (sphere != 0) {
                 // Above the sphere, looking down on it.
-                static Camera sCamera(Camera::CAM_TYPE_0, Camera::CAM_PROJECTION_1);
+                static Camera sCamera(Camera::CAM_TYPE_LOOK_AT, Camera::CAM_PROJECTION_ORTHO);
                 sCamera.SetPosition(sphere->mCenter + Vector3(0.0f, 2.0f * sphere->mRadius, 0.0f));
                 sCamera.SetTarget(sphere->mCenter);
                 sCamera.SetUpVector(0.0f, 0.0f, 1.0f);
+                // BUG: these four are measured from the camera, so the center of the sphere does not belong to them.
                 sCamera.SetTop(sphere->mCenter.y + 2.0f * sphere->mRadius);
                 sCamera.SetBottom(sphere->mCenter.y - 2.0f * sphere->mRadius);
                 sCamera.SetRight(sphere->mCenter.x - 2.0f * sphere->mRadius);
@@ -196,7 +197,7 @@ Matrix3x4 CalcProjectionMatrix(int kind, int cameraNo, int unused, const Sphere*
         Matrix3x4 inverseView = viewCamera.mInverseViewMtx;
         Matrix3x4 view = camera->mViewMtx;
         Matrix3x4 projection;
-        if (camera->mProjection == Camera::CAM_PROJECTION_1) {
+        if (camera->mProjection == Camera::CAM_PROJECTION_ORTHO) {
             CalcLightOrtho(projection, camera->GetTop(), camera->GetBottom(), camera->GetLeft(), camera->GetRight(),
                            0.5f, -0.5f, 0.5f, 0.5f);
         } else {

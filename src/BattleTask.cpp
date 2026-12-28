@@ -3579,8 +3579,8 @@ void BattleTask::DrawReticle(int unused) {
     mReticleTask->GetVars().SetVariableFloat("on", on);
     atn::Vector2 stick(0.0f, 0.0f);
     if (HomeButtonMenu::instance_->mState != HomeButtonMenu::STATE_OPEN) {
-        stick.x = -atn::Pad::instance_->Analog(atn::Pad::PORT_0, atn::Pad::ANALOG_STICK_0, 0);
-        stick.y = atn::Pad::instance_->Analog(atn::Pad::PORT_0, atn::Pad::ANALOG_STICK_1, 0);
+        stick.x = -atn::Pad::instance_->Analog(atn::Pad::PORT_0, atn::Pad::ANALOG_STICK_LEFT_X, 0);
+        stick.y = atn::Pad::instance_->Analog(atn::Pad::PORT_0, atn::Pad::ANALOG_STICK_LEFT_Y, 0);
     }
     mReticleTask->GetVars().SetVariablePos(
         "posOuter2",

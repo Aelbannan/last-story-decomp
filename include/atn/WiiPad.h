@@ -15,22 +15,23 @@ public:
     enum Channel { CHANNEL_0, CHANNEL_1, CHANNEL_2, CHANNEL_3, CHANNEL_MAX };
     enum { SAMPLE_MAX = 16, KEY_MAX = 25, ANALOG_MAX = 11, PRESSURE_MAX = 20 };
 
-    // Bits of the channels.
-    enum { FLAG_CLASSIC = 1 << 0, FLAG_UNK2 = 1 << 1 };
+    // Bits of the channels. The second is only cleared, never set.
+    enum { FLAG_CLASSIC = 1 << 0, FLAG_OLD_VERSION_CLASSIC = 1 << 1 };
 
-    // Bits that the update adds to those of the SDK, so that sticks can be used like buttons.
+    // Numbers of the bits of mHold and the others. Those up to 15 are the ones of WPAD_BUTTON_ in the SDK. The update
+    // adds the triggers of the classic controller and the sticks, so that they can be used like buttons.
     enum {
         KEY_FS_Z = 13,
         KEY_FS_C = 14,
         KEY_HOME = 15,
-        KEY_16 = 16,  // like KEY_FS_C
-        KEY_17 = 17,
-        KEY_18 = 18,
-        KEY_19 = 19,
-        KEY_LEFT_STICK_20 = 20,  // negative and positive half of the two axes
-        KEY_LEFT_STICK_21 = 21,
-        KEY_LEFT_STICK_22 = 22,
-        KEY_LEFT_STICK_23 = 23
+        KEY_CL_L = 16,  // also sets KEY_FS_C
+        KEY_CL_R = 17,
+        KEY_CL_ZL = 18,
+        KEY_CL_ZR = 19,
+        KEY_STICK_LEFT = 20,  // the left stick or the one of the Nunchuk
+        KEY_STICK_RIGHT = 21,
+        KEY_STICK_DOWN = 22,
+        KEY_STICK_UP = 23
     };
 
     int IsConnected(int channel) const { return mConnected[channel]; }  // inlined in 0x80363DBC, name descriptive
@@ -38,7 +39,9 @@ public:
     // registers of 0x800A58D0 and 0x800A58F8 differ.
     bool IsClassic(Channel channel) const { return (mFlags[channel] & FLAG_CLASSIC) == FLAG_CLASSIC; }
     // name descriptive
-    bool IsOldVersionClassic(Channel channel) const { return (mFlags[channel] & FLAG_UNK2) == FLAG_UNK2; }
+    bool IsOldVersionClassic(Channel channel) const {
+        return (mFlags[channel] & FLAG_OLD_VERSION_CLASSIC) == FLAG_OLD_VERSION_CLASSIC;
+    }
     static WiiPad* GetInstance() { return instance_; }
     static WiiPad* instance_;  // 0x8087F018
 
@@ -78,11 +81,11 @@ public:
     float mPressure[CHANNEL_MAX][PRESSURE_MAX];    // +0x3F48
     Vector2 mPointer[CHANNEL_MAX];                 // +0x4088
     int mPointerEnabled;                           // +0x40A8
-    int mMotorTime[CHANNEL_MAX];                   // +0x40AC: frames until the motor stops
+    int mMotorTime[CHANNEL_MAX];                   // +0x40AC: frames until the motor stops; nothing sets it
     int mUnk40BC;                                  // +0x40BC, only set by the constructor
     int mConnected[CHANNEL_MAX];                   // +0x40C0
     int mChannelEnabled[CHANNEL_MAX];              // +0x40D0: a controller is disconnected if it is 0
-    int mRequireFreestyle[CHANNEL_MAX];            // +0x40E0: 0 while the home button menu is open
+    int mRequireFreestyle[CHANNEL_MAX];            // +0x40E0: without the Nunchuk only the home button counts
     int mAutoSleepTime;                            // +0x40F0: minutes
 
 private:

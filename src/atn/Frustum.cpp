@@ -76,6 +76,7 @@ void Frustum::Set(const Matrix3x4& matrix, int isOrtho, float top, float bottom,
     }
     origin.Transform(inverse);
     mBounds.SetPoints(corners, 8);
+    // BUG: the sides go through the origin in the orthographic case too, where they have to be parallel.
     mWorldPlanes[0].Set(origin, corners[0], corners[3]);
     mWorldPlanes[1].Set(origin, corners[2], corners[1]);
     mWorldPlanes[2].Set(corners[0], corners[2], corners[1]);
@@ -100,6 +101,7 @@ int Frustum::IsInside(const Sphere& sphere) const {
         if (sphere.mRadius + (-center.x + mViewPlanes[1].mDistance) < 0.0f) {
             return 0;
         }
+        // BUG: y has the wrong sign here and in the next test, which is only right if bottom is -top.
         if (sphere.mRadius + (center.y + mViewPlanes[2].mDistance) < 0.0f) {
             return 0;
         }
@@ -233,6 +235,7 @@ bool Frustum::ClipSegment(const Segment& line, Segment* result) const {
     bool isInside = false;
     for (int i = 0; i < 6; i++) {
         Segment part;
+        // BUG: a line outside of one plane is not outside for this, it has to be outside of all six.
         if (CutLine(mWorldPlanes[i], line, &part)) {
             isInside = true;
             if ((result->mStart - line.mStart).GetSquareLength() < (part.mStart - line.mStart).GetSquareLength()) {

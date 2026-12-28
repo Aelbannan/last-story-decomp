@@ -46,6 +46,7 @@ static inline int RoundUp(int value, float grid) {
 }
 
 AABB LayerShadow::AlignToGrid(const AABB& box, float grid) const {
+    // BUG: rounded up, so the lower corner can move inwards.
     int minX = ceilf(box.mMin.x);
     int minY = ceilf(box.mMin.y);
     int minZ = ceilf(box.mMin.z);
@@ -70,7 +71,7 @@ Camera LayerShadow::CalcShadowCamera(const AABB& box, const Vector3& direction) 
     box.HitRay(&distance, center, direction);
 
     Camera camera(RenderManager::Order()->GetCamera());
-    camera.SetProjection(Camera::CAM_PROJECTION_1);
+    camera.SetProjection(Camera::CAM_PROJECTION_ORTHO);
     Vector3 position = center + (2.0f * distance) * direction;
     Vector3 target = center;
     Vector3 up(0.0f, 1.0f, 0.0f);
@@ -113,6 +114,7 @@ void LayerShadow::Prepare(RenderCommand* list) {
         direction = -scene->GetShadow().mDirection;
     }
     if (direction.IsZero()) {
+        // BUG: without the minus sign of the other two, the light comes from below.
         direction = Vector3(1.0f, -1.0f, 1.0f).GetNormalize();
     }
     direction.Normalize();
@@ -267,10 +269,10 @@ static inline Matrix3x4 MakeDepthMatrix(float nearClip, float farClip) {
 }
 
 void LayerShadow::End() {
-    int keepsDepth = RenderConfig::instance_->mNoDepth;
+    int noDepth = RenderConfig::instance_->mNoDepth;
     int width = RenderConfig::Order()->GetMapWidth();
     int height = RenderConfig::Order()->GetMapHeight();
-    if (keepsDepth == 0) {
+    if (noDepth == 0) {
         unsigned char* buffer = RenderManager::Order()->mDepthBuffer;
         GXSetTexCopySrc(0, 0, width, height);
         GXSetTexCopyDst(width, height, GX_TF_Z16, GX_FALSE);

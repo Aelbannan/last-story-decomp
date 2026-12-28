@@ -73,9 +73,10 @@ public:
 
     static D2A_Manager* instance_;  // 0x8087F138
 
-    Texture mWindowTextures[3][2];  // +0x048: wd_01_02.texture, wd_01_01.texture and two that are not set
+    // +0x048: wd_01_02.texture, wd_01_01.texture and two more pairs that are never loaded
+    Texture mWindowTextures[3][2];
     TextTable mTexts;                         // +0x168
-    D2A_Task* mLayouts[10];                   // +0x180: names at 0x8073CE68, paused until used
+    D2A_Task* mLayouts[10];                   // +0x180: names at 0x8073CE68, frozen; Execute and DrawIcon do the work
     Task* mDrawTask;                          // +0x1A8: the D2A_Task that is drawn, else 0
     Task* mDrawInstance;                      // +0x1AC: the D2A_TaskInstanceBase that is drawn, else 0
 };

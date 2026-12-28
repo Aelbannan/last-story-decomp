@@ -52,7 +52,7 @@ public:
         mKeys[row][column].mEnabled = 1;
     }
     void SetMaxLength(int length) { mMaxLength = length; }
-    const Key* GetPressedKey() const { return mPressedKey; }  // inlined in 0x80505C20
+    const Key* GetCursorKey() const { return mCursorKey; }  // inlined in 0x80505C20
 
     // Weak from 0x80503B10 on. Each one returns the function that was set before; the names are descriptive.
     MoveCallback SetOnMove(MoveCallback callback) {
@@ -94,14 +94,14 @@ public:
     void AddChar(T code);      // 0x800C6E60, name descriptive: adds a character to the text
     void DeleteChar();         // 0x800C6ED8, name descriptive: deletes the last character
 
-    // Keys of the pad that were pressed in this frame.
+    // Buttons of the controller that were pressed in this frame.
     bool IsUp() const;         // 0x800C6F28, name descriptive: up
     bool IsDown() const;       // 0x800C6FB4, name descriptive: down
-    bool IsLeft() const;       // 0x800C7040, name descriptive: KEY_2, to the previous column
-    bool IsRight() const;      // 0x800C70CC, name descriptive: KEY_3, to the next column
+    bool IsLeft() const;       // 0x800C7040, name descriptive: left, to the previous column
+    bool IsRight() const;      // 0x800C70CC, name descriptive: right, to the next column
     bool IsDecide() const;     // 0x800C7158, name descriptive: decide
-    bool IsDecideReleased() const;  // 0x800C71D0, name descriptive: the other state of the same key
-    bool IsFinish() const;     // 0x800C7248, name descriptive
+    bool IsDecideReleased() const;  // 0x800C71D0, name descriptive: the same button was let go
+    bool IsFinish() const;     // 0x800C7248, name descriptive: the plus button was let go
     bool IsDelete() const;     // 0x800C72C0, name descriptive: delete
     bool IsCancel() const;     // 0x800C7338, name descriptive: cancel
 
@@ -121,7 +121,7 @@ private:
     int mCursorRow;             // +0x2418: -1
     int mCursorColumn;          // +0x241C: -1
     int mMaxLength;             // +0x2420: 0x400, set by 0x80503B08
-    Key* mPressedKey;           // +0x2424
+    Key* mCursorKey;            // +0x2424: key under the cursor, null before the first Execute
     MoveCallback mOnMove;       // +0x2428: set by 0x80503B10
     KeyCallback mOnPress;       // +0x243C: set by 0x80503D3C
     KeyCallback mOnRelease;     // +0x2450: set by 0x80503F68

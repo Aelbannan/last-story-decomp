@@ -160,7 +160,7 @@ void ResetShutdown::Update() {
 
     if (atn::Pad::instance_ != 0) {
         mIdleFrame++;
-        if (atn::Pad::instance_->IsAnyKeyOn(atn::Pad::PORT_0, 1) ||
+        if (atn::Pad::instance_->IsAnyKeyPressed(atn::Pad::PORT_0, 1) ||
             atn::Pad::instance_->IsAnyStickOn(atn::Pad::PORT_0)) {
             mIdleFrame = 0;
         }

@@ -16,8 +16,8 @@ namespace atn {
 
 // Halves the matrix until GX takes its values, which must be smaller than 1. The exponent is one lower than the number
 // of times.
-static void ScaleIndMatrix(float matrix[2][3], int* scale) {  // 0x800ACFC8, name descriptive
-    *scale = 0;
+static void ScaleIndMatrix(float matrix[2][3], int* exponent) {  // 0x800ACFC8, name descriptive
+    *exponent = 0;
     bool isFirst = true;
     bool isScaled;
     do {
@@ -37,7 +37,7 @@ static void ScaleIndMatrix(float matrix[2][3], int* scale) {  // 0x800ACFC8, nam
             }
             isScaled = true;
             if (!isFirst) {
-                (*scale)++;
+                (*exponent)++;
             }
             isFirst = false;
         }
@@ -79,6 +79,7 @@ void PostFxGamma::Update() {
     for (int i = 0; i < 8; i++) {
         isChanged = isChanged || mSettings.mGamma[i] != RenderConfig::Order()->GetGamma().mGamma[i];
     }
+    // BUG: the other settings are not compared, a change of them alone is not taken over.
     if (isChanged) {
         mSettings = RenderConfig::Order()->GetGamma();
         CalcGammaRamp();
@@ -237,9 +238,9 @@ void PostFxGamma::Render(RenderManager* render) {
     indMatrix[1][0] = mSettings.mLutScale;
     indMatrix[1][1] = 0.0f;
     indMatrix[1][2] = 0.0f;
-    int scale = 0;
-    ScaleIndMatrix(indMatrix, &scale);
-    GXSetIndTexMtx(GX_ITM_0, indMatrix, scale);
+    int exponent = 0;
+    ScaleIndMatrix(indMatrix, &exponent);
+    GXSetIndTexMtx(GX_ITM_0, indMatrix, exponent);
     GraphicsDevice::instance_->SetViewport(0, 0, 64, 1);
     RenderManager::instance_->DrawFullScreen();
     GXPixModeSync();
@@ -283,9 +284,9 @@ void PostFxGamma::Render(RenderManager* render) {
     lutIndMatrix[1][0] = 0.0f;
     lutIndMatrix[1][1] = 0.0f;
     lutIndMatrix[1][2] = 0.0f;
-    int lutScale = 0;
-    ScaleIndMatrix(lutIndMatrix, &lutScale);
-    GXSetIndTexMtx(GX_ITM_0, lutIndMatrix, lutScale);
+    int lutExponent = 0;
+    ScaleIndMatrix(lutIndMatrix, &lutExponent);
+    GXSetIndTexMtx(GX_ITM_0, lutIndMatrix, lutExponent);
     GraphicsDevice::instance_->ResetViewport();
     GXSetBlendMode(GX_BM_NONE, GX_BL_SRCALPHA, GX_BL_ONE, GX_LO_COPY);
     RenderManager::instance_->DrawFullScreen();

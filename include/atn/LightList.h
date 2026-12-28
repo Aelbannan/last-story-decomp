@@ -31,7 +31,7 @@ public:
     void Add(Light light) { mLights.push_back(light); }
 
     void Remove(int index);  // 0x8007A154, name descriptive: removes one
-    // The most important lights of the list, for an object or for all. Both take the first four.
+    // Lights of the list for an object or for all. Both take the first four; the arguments are not used.
     NearLights FindNearLights(Vector3 center, float radius, const Scene* scene);  // 0x8007A36C, name descriptive
     NearLights FindNearLights();                                               // 0x8007A41C, name descriptive
     void DrawDebug();  // 0x8007A4CC, name descriptive: draws them for the debug menu

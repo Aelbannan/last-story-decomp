@@ -31,7 +31,7 @@ struct EffectFile {
     unsigned int* mEfpCurveFlags;  // +0x38
     EffectEfpCurves* mEfpCurves;   // +0x3C
     unsigned int* mFixedFlags;     // +0x40: only since version 36
-    EffectResource* mResults;      // +0x44: the same
+    EffectResource* mResources;      // +0x44: the same
 };
 
 }  // namespace atn
@@ -277,7 +277,7 @@ int ReadEffectFile(EffectFile* file, EffectSub* sub) {
     file->mEfpCurves = GetPointer(file->mEfpCurves, file);
     if (sub->mVersion > 35) {
         file->mFixedFlags = GetSwappedPointer(file->mFixedFlags, file);
-        file->mResults = GetSwappedPointer(file->mResults, file);
+        file->mResources = GetSwappedPointer(file->mResources, file);
     }
 
     sub->mParams = params;
@@ -378,9 +378,9 @@ int ReadEffectFile(EffectFile* file, EffectSub* sub) {
         sub->mEfpEnabled[i] = file->mEfpEnabled[i] != 0;
     }
     if (sub->mVersion <= 35) {
-        sub->mResults = new (MEMORY_TAG_7, "", "", 0) EffectResource[sub->mEntryNum];
+        sub->mResources = new (MEMORY_TAG_7, "", "", 0) EffectResource[sub->mEntryNum];
     } else {
-        sub->mResults = file->mResults;
+        sub->mResources = file->mResources;
     }
     sub->mEndFrame = CalcEndFrame(sub, 0);
     ConvertUnits(sub);
@@ -406,6 +406,6 @@ void FreeEffectFile(EffectSub* sub) {
         if (sub->mFixedFlags != 0) {
             delete[] sub->mFixedFlags;
         }
-        delete[] sub->mResults;
+        delete[] sub->mResources;
     }
 }

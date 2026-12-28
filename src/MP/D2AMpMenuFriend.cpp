@@ -253,10 +253,10 @@ inline int D2AMpMenuFriend::GetInput(int count) {
     atn::Pad* pad = atn::Pad::GetInstance();
     int result = 0;
     MoveListCursor(&mCursor, count, count, 1, 3);
-    if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
+    if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_A)) {
         PlaySystemSe(1);
         result = 1;
-    } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_5)) {
+    } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_B)) {
         PlaySystemSe(2);
         result = 2;
     }
@@ -283,7 +283,7 @@ void D2AMpMenuFriend::UpdateList() {
     int top = mTop;
     int input = GetInput(0);
     atn::Pad* pad = atn::Pad::GetInstance();
-    if (pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_26) || pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_0)) {
+    if (pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_STICK_UP) || pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_UP)) {
         mCursor--;
         if (mTop != 0) {
             if (mCursor < 1) {
@@ -295,7 +295,7 @@ void D2AMpMenuFriend::UpdateList() {
             mCursor = 0;
         }
     }
-    if (pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_23) || pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_2)) {
+    if (pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_STICK_LEFT) || pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_LEFT)) {
         if (mCursor > 0) {
             int before = mTop;
             mTop = mTop - ROW_NUM > 0 ? mTop - ROW_NUM : 0;
@@ -307,7 +307,8 @@ void D2AMpMenuFriend::UpdateList() {
             }
             SetRows();
         }
-    } else if (pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_25) || pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_1)) {
+    } else if (pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_STICK_DOWN) ||
+               pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_DOWN)) {
         mCursor++;
         if (mCursor > ROW_NUM) {
             if (mTop + mCursor < mFriends.size() + 1) {
@@ -319,7 +320,8 @@ void D2AMpMenuFriend::UpdateList() {
             mCursor = mFriends.size();
         }
     }
-    if ((pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_24) || pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_3)) &&
+    if ((pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_STICK_RIGHT) ||
+         pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_RIGHT)) &&
         mCursor > 0) {
         if (mTop >= (int)(mFriends.size() - ROW_NUM)) {
             mCursor = mFriends.size() < ROW_NUM ? mFriends.size() : ROW_NUM;
@@ -420,28 +422,28 @@ void D2AMpMenuFriend::UpdateKey() {
     if (!mSaving) {
         atn::Pad* pad = atn::Pad::GetInstance();
         int digit = mDigit;
-        if (pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_26) || pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_0)) {
+        if (pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_STICK_UP) || pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_UP)) {
             mDigits[mDigit]++;
             if (mDigits[mDigit] > 9) {
                 mDigits[mDigit] = 0;
             }
             mArrowTimes[0] = 0;
             PlaySystemSe(3);
-        } else if (pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_25) ||
-                   pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_1)) {
+        } else if (pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_STICK_DOWN) ||
+                   pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_DOWN)) {
             mDigits[mDigit]--;
             if (mDigits[mDigit] < 0) {
                 mDigits[mDigit] = 9;
             }
             mArrowTimes[1] = 0;
             PlaySystemSe(3);
-        } else if (pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_23) ||
-                   pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_2)) {
+        } else if (pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_STICK_LEFT) ||
+                   pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_LEFT)) {
             if (--digit < 0) {
                 digit = DIGIT_NUM - 1;
             }
-        } else if (pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_24) ||
-                   pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_3)) {
+        } else if (pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_STICK_RIGHT) ||
+                   pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_RIGHT)) {
             if (++digit >= DIGIT_NUM) {
                 digit = 0;
             }
@@ -450,7 +452,7 @@ void D2AMpMenuFriend::UpdateKey() {
             PlaySystemSe(3);
             mDigit = digit;
         }
-        if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
+        if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_A)) {
             u64 key = 0;
             for (int i = 0; i < DIGIT_NUM; i++) {
                 key = key * 10 + mDigits[i];
@@ -478,7 +480,7 @@ void D2AMpMenuFriend::UpdateKey() {
                     PlaySystemSe(11);
                 }
             }
-        } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_5)) {
+        } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_B)) {
             for (int i = 0; i < DIGIT_NUM; i++) {
                 mDigits[i] = 0;
             }

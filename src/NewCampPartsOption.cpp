@@ -776,7 +776,7 @@ inline void NewCampPartsOption::UpdateDefault() {
 
 inline void NewCampPartsOption::CheckDefault() {
     if (mOptionState == STATE_PAGE && mPageTimer > 0.0f &&
-        atn::Pad::GetInstance()->Press(atn::Pad::PORT_0, atn::Pad::KEY_6)) {
+        atn::Pad::GetInstance()->Press(atn::Pad::PORT_0, atn::Pad::KEY_C)) {
         SetState(STATE_DEFAULT, 0);
         PlaySystemSe(1);
     }
@@ -815,7 +815,7 @@ void NewCampPartsOption::ExecutePage() {
             sound.mSoundType = mPages[PAGE_SOUND].mItems[3].mValue;
             config->SetSound(sound);
             UpdateItems(5, 0);
-            if (mItemIndex == 4 && atn::Pad::GetInstance()->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
+            if (mItemIndex == 4 && atn::Pad::GetInstance()->Press(atn::Pad::PORT_0, atn::Pad::KEY_A)) {
                 SetState(STATE_BRIGHTNESS, 0);
                 PlaySystemSe(1);
             }
@@ -834,7 +834,7 @@ void NewCampPartsOption::ExecutePage() {
             if (brightness != mBrightness) {
                 SetConfig::instance_->SetBrightness(mBrightness);
             }
-            if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_5)) {
+            if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_B)) {
                 SetState(STATE_SOUND, 1);
                 PlaySystemSe(2);
             }
@@ -967,19 +967,21 @@ void NewCampPartsOption::UpdatePage() {
     MoveCursorHorizontal(1, 10);
     mPage = mCursor;
     if (mPage != page) {
-        if (pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_23) || pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_2)) {
+        if (pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_STICK_LEFT) ||
+            pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_LEFT)) {
             mMoveRate = -1.0f;
             mArrow = -1.0f;
-        } else if (pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_24) || pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_3)) {
+        } else if (pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_STICK_RIGHT) ||
+                   pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_RIGHT)) {
             mMoveRate = 1.0f;
             mArrow = 1.0f;
         }
     }
-    if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_5)) {
+    if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_B)) {
         mCampTask->ChangePage(NewCampTask::PAGE_TOP);
         PlaySystemSe(8);
         mPageTimer = -1.0f;
-    } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
+    } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_A)) {
         switch (mPage) {
             case PAGE_COMMAND:
                 SetState(STATE_COMMAND, 0);
@@ -1024,10 +1026,11 @@ void NewCampPartsOption::UpdateItems(int num, int first) {
     }
     if (value != item->mValue) {
         if (!item->IsBar()) {
-            if (pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_23) || pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_2)) {
+            if (pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_STICK_LEFT) ||
+                pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_LEFT)) {
                 item->StartMove(1);
-            } else if (pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_24) ||
-                       pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_3)) {
+            } else if (pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_STICK_RIGHT) ||
+                       pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_RIGHT)) {
                 item->StartMove(-1);
             }
         } else {
@@ -1038,7 +1041,7 @@ void NewCampPartsOption::UpdateItems(int num, int first) {
             GameTask::Order()->SetGlobalFlagOnce(TUTORIAL_MANUAL_MODE);
         }
     }
-    if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_5)) {
+    if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_B)) {
         SetState(STATE_PAGE, 0);
         PlaySystemSe(2);
     }
@@ -1093,7 +1096,7 @@ void NewCampPartsOption::UpdateCommand() {
         mCommands[mItemIndex] = mCursor;
         if (value != mCommands[mItemIndex]) {
             mCommandAlphaStep[mItemIndex] = -0.2f;
-        } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_5)) {
+        } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_B)) {
             SetState(STATE_PAGE, 1);
             PlaySystemSe(2);
         }

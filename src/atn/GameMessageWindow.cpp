@@ -118,13 +118,13 @@ void GameChoiceWindow::Execute() {
             mChoices[i]->SetTimer(15.0f);
         }
         if (mStickFree) {
-            if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_23)) {
+            if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_STICK_LEFT)) {
                 Select(0);
-            } else if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_24)) {
+            } else if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_STICK_RIGHT)) {
                 Select(1);
-            } else if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_26)) {
+            } else if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_STICK_UP)) {
                 Select(2);
-            } else if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_25)) {
+            } else if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_STICK_DOWN)) {
                 Select(3);
             }
         } else {
@@ -156,19 +156,19 @@ void GameChoiceWindow::Execute() {
 
     atn::D2ARect rect;
     rect = mBase->GetRect("select_left");
-    mChoices[0]->SetVariablePosNoScale("basePoint", rect);
+    mChoices[0]->SetVariablePosNoSize("basePoint", rect);
     mChoices[0]->SetVariableFloat("canSelect", 1.0f);
     mChoices[0]->SetVariableFloat("skipSelect", 0.0f);
     rect = mBase->GetRect("select_right");
-    mChoices[1]->SetVariablePosNoScale("basePoint", rect);
+    mChoices[1]->SetVariablePosNoSize("basePoint", rect);
     mChoices[1]->SetVariableFloat("canSelect", 1.0f);
     mChoices[1]->SetVariableFloat("skipSelect", 0.0f);
     rect = mBase->GetRect("select_up");
-    mChoices[2]->SetVariablePosNoScale("basePoint", rect);
+    mChoices[2]->SetVariablePosNoSize("basePoint", rect);
     mChoices[2]->SetVariableFloat("canSelect", 1.0f);
     mChoices[2]->SetVariableFloat("skipSelect", 0.0f);
     rect = mBase->GetRect("select_down");
-    mChoices[3]->SetVariablePosNoScale("basePoint", rect);
+    mChoices[3]->SetVariablePosNoSize("basePoint", rect);
     mChoices[3]->SetVariableFloat("canSelect", 1.0f);
     mChoices[3]->SetVariableFloat("skipSelect", 0.0f);
 }
@@ -326,7 +326,7 @@ void GameMessageWindow::OpenChoice(const GameMessage* message) {
 
 int GameMessageWindow::IsDecided() const {
     if (mState == STATE_OPEN) {
-        return atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_4);
+        return atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_A);
     }
     return 0;
 }
@@ -516,7 +516,7 @@ void GameTextMessageWindow::Execute() {
         if (mTime > 0 && --mTime == 0) {
             Close(0);
         }
-        if (IsKeyActive() && atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
+        if (IsKeyActive() && atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_A)) {
             PlayMenuSe(1, 0.8f);
             Close(0);
         }

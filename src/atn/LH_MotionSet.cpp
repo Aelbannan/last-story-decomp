@@ -54,7 +54,7 @@ void LoadMotionSet::Parse() {
             if (strcmp(cell, "MOTION") == 0) {
                 MotionSetLine line;
                 line.mName = csv.GetNextCell();
-                line.mMotionNo = mLoadParam(csv.GetNextCell());
+                line.mMotionNo = mGetMotionNo(csv.GetNextCell());
                 if (line.mMotionNo >= 0) {
                     lines.push_back(line);
                 }
@@ -78,14 +78,14 @@ void LH_MotionSet::LoadRequest(const char* name) {
     Release();
     core = Loader::sInstance->Request<LoadMotionSet>(name, 1);
     mCore = core;
-    core->mLoadParam = mLoadParam;
+    core->mGetMotionNo = mGetMotionNo;
 }
 
 void LH_MotionSet::LoadUnshared(const char* name) {
     Release();
     LoadMotionSet* core = Loader::sInstance->Request<LoadMotionSet>(name, 0);
     mCore = core;
-    core->mLoadParam = mLoadParam;
+    core->mGetMotionNo = mGetMotionNo;
     ((LoadMotionSet*)mCore)->mSkipPack = 1;
 }
 

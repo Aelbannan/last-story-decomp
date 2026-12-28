@@ -27,9 +27,9 @@
 // The left stick gives the direction seen from the camera.
 inline void Em306GurgBeast::ControlByPad() {
     atn::Vector3 rotation;
-    rotation.x = -atn::Pad::instance_->Analog(atn::Pad::PORT_0, atn::Pad::ANALOG_STICK_0, 0);
+    rotation.x = -atn::Pad::instance_->Analog(atn::Pad::PORT_0, atn::Pad::ANALOG_STICK_LEFT_X, 0);
     rotation.y = 0.0f;
-    rotation.z = -atn::Pad::instance_->Analog(atn::Pad::PORT_0, atn::Pad::ANALOG_STICK_1, 0);
+    rotation.z = -atn::Pad::instance_->Analog(atn::Pad::PORT_0, atn::Pad::ANALOG_STICK_LEFT_Y, 0);
     float power = rotation.GetLength();
     if (power < 0.4f) {
         rotation = mRotation;
@@ -423,7 +423,7 @@ void Em306GurgBeast::UpdateActionMode() {
             CharaTask* player = PlayerManager::instance_->GetCharaTop();
             atn::Vector3 difference = mPosition - player->GetPosition();
             if (difference.GetLength() < 20.0f && player->IsNormalMode(0)) {
-                if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
+                if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_A)) {
                     GetOn(player);
                 }
                 GameUI::IconInfo help;
@@ -480,13 +480,13 @@ void Em306GurgBeast::UpdateActionMode() {
             MoveRidden(mRotation, 0.0f);
         }
         SelectRiddenMotion();
-        if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_5)) {
+        if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_B)) {
             GetOff(1);
-        } else if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_9)) {
+        } else if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_Z)) {
             if (GameTask::instance_ != 0) {
                 GameTask::instance_->GetCamera().StartRollBack(0, 0, -1.0f);
             }
-        } else if (atn::Pad::instance_->On(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
+        } else if (atn::Pad::instance_->On(atn::Pad::PORT_0, atn::Pad::KEY_A)) {
             mIsFast = 1;
         } else {
             mIsFast = 0;

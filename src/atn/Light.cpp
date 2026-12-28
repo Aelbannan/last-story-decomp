@@ -197,6 +197,7 @@ void Light::CreateLightObj(GXLightObj* object, const Matrix3x4& view) const {
             break;
         case 2: {
             Vector3 direction = mDirection;
+            // BUG: not brought into the view space as the position is.
             GXInitLightDir(object, direction.x, direction.y, direction.z);
             GXInitLightSpot(object, mAngle, GX_SP_COS);
             GXInitLightDistAttn(object, 1.0f, 0.07f, GX_DA_OFF);

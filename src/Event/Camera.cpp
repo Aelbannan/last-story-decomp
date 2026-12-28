@@ -436,9 +436,9 @@ void Camera::UpdateMotion() {
 
 // 0x801151A4
 void Camera::UpdateFirstPerson() {
-    float stick = -atn::Pad::GetInstance()->Analog(atn::Pad::PORT_0, atn::Pad::ANALOG_STICK_1, 0);
+    float stick = -atn::Pad::GetInstance()->Analog(atn::Pad::PORT_0, atn::Pad::ANALOG_STICK_LEFT_Y, 0);
     if (atn::Pad::GetInstance()->IsClassicController(atn::Pad::PORT_0)) {
-        stick += -atn::Pad::GetInstance()->Analog(atn::Pad::PORT_0, atn::Pad::ANALOG_STICK_3, 0);
+        stick += -atn::Pad::GetInstance()->Analog(atn::Pad::PORT_0, atn::Pad::ANALOG_STICK_RIGHT_Y, 0);
     }
     if (SetConfig::GetInstance() && SetConfig::GetInstance()->GetCamera().IsReverseY()) {
         stick *= -1.0f;
@@ -460,9 +460,9 @@ void Camera::UpdateFirstPerson() {
         }
     }
 
-    stick = -atn::Pad::GetInstance()->Analog(atn::Pad::PORT_0, atn::Pad::ANALOG_STICK_0, 0);
+    stick = -atn::Pad::GetInstance()->Analog(atn::Pad::PORT_0, atn::Pad::ANALOG_STICK_LEFT_X, 0);
     if (atn::Pad::GetInstance()->IsClassicController(atn::Pad::PORT_0)) {
-        stick += -atn::Pad::GetInstance()->Analog(atn::Pad::PORT_0, atn::Pad::ANALOG_STICK_2, 0);
+        stick += -atn::Pad::GetInstance()->Analog(atn::Pad::PORT_0, atn::Pad::ANALOG_STICK_RIGHT_X, 0);
     }
     if (SetConfig::GetInstance() && SetConfig::GetInstance()->GetCamera().IsReverseX()) {
         stick *= -1.0f;
@@ -508,7 +508,7 @@ void Camera::UpdateFirstPerson() {
 
 // 0x80115704
 void Camera::UpdateMovable() {
-    float stick = -atn::Pad::instance_->Analog(atn::Pad::PORT_0, atn::Pad::ANALOG_STICK_0, 0);
+    float stick = -atn::Pad::instance_->Analog(atn::Pad::PORT_0, atn::Pad::ANALOG_STICK_LEFT_X, 0);
     if (fabsf(stick) > 0.2f) {
         float amount;
         float sign;
@@ -658,9 +658,9 @@ void Camera::Update(int active) {
     atn::Vector3 oldTarget(GetTarget());
     float oldAngle = GetAngleOfView();
     float sign;
-    float x = -atn::Pad::GetInstance()->Analog(atn::Pad::PORT_0, atn::Pad::ANALOG_STICK_0, 0);
+    float x = -atn::Pad::GetInstance()->Analog(atn::Pad::PORT_0, atn::Pad::ANALOG_STICK_LEFT_X, 0);
     if (atn::Pad::GetInstance()->IsClassicController(atn::Pad::PORT_0)) {
-        x += -atn::Pad::GetInstance()->Analog(atn::Pad::PORT_0, atn::Pad::ANALOG_STICK_2, 0);
+        x += -atn::Pad::GetInstance()->Analog(atn::Pad::PORT_0, atn::Pad::ANALOG_STICK_RIGHT_X, 0);
     }
     if (SetConfig::GetInstance() && SetConfig::GetInstance()->GetCamera().IsReverseX()) {
         x *= -1.0f;
@@ -674,9 +674,9 @@ void Camera::Update(int active) {
         }
         x *= sign;
     }
-    float y = -atn::Pad::GetInstance()->Analog(atn::Pad::PORT_0, atn::Pad::ANALOG_STICK_1, 0);
+    float y = -atn::Pad::GetInstance()->Analog(atn::Pad::PORT_0, atn::Pad::ANALOG_STICK_LEFT_Y, 0);
     if (atn::Pad::GetInstance()->IsClassicController(atn::Pad::PORT_0)) {
-        y += -atn::Pad::GetInstance()->Analog(atn::Pad::PORT_0, atn::Pad::ANALOG_STICK_3, 0);
+        y += -atn::Pad::GetInstance()->Analog(atn::Pad::PORT_0, atn::Pad::ANALOG_STICK_RIGHT_Y, 0);
     }
     if (SetConfig::GetInstance() && SetConfig::GetInstance()->GetCamera().IsReverseY()) {
         y *= -1.0f;

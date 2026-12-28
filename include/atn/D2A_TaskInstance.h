@@ -55,8 +55,8 @@ public:
     void SetVariablePos(const char* name, float value, int index);
     // 0x801F6E78 <32, 8>
     void SetVariableRect(const char* name, D2ARect& rect);
-    // 0x801F72D4 <32, 8>: without the scale
-    void SetVariablePosNoScale(const char* name, D2ARect& rect);
+    // 0x801F72D4 <32, 8>: without the size
+    void SetVariablePosNoSize(const char* name, D2ARect& rect);
     void SetVariableUv(const char* name, float value, int index);
     // 0x801F583C <64, 8>, 0x801F7590 <32, 8>
     void SetVariableUv(const char* name, Vector4 uv);

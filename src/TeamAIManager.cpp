@@ -337,12 +337,12 @@ void TeamAIManager::ExecSetInfoCommand(const gs::Command* command) {
 
 void TeamAIManager::Draw() {
     if (mDebugMode != 0) {
-        if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_2)) {
+        if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_LEFT)) {
             mIndex--;
             if (mIndex < 0) {
                 mIndex = mTeams.size() - 1;
             }
-        } else if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_3)) {
+        } else if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_RIGHT)) {
             mIndex++;
             if (mIndex >= (int)mTeams.size()) {
                 mIndex = 0;

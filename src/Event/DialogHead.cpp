@@ -51,7 +51,7 @@ DialogHead::DialogHead(atn::Task* parent, const CharaTask* chara)
 
 // 0x802254B0
 void DialogHead::SetFadeCamera(float top, float bottom) {
-    atn::Camera camera(atn::Camera::CAM_TYPE_0, atn::Camera::CAM_PROJECTION_1);
+    atn::Camera camera(atn::Camera::CAM_TYPE_LOOK_AT, atn::Camera::CAM_PROJECTION_ORTHO);
     camera.SetUpVector(0.0f, 1.0f, 0.0f);
     camera.SetPosition(0.0f, (bottom + top) * 0.5f, -100.0f);
     camera.SetTarget(0.0f, (bottom + top) * 0.5f, 0.0f);

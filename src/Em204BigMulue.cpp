@@ -197,7 +197,7 @@ void Em204BigMulue::Execute() {
                 help.mReactionIndex = 1;
                 GameUI::instance_->mButtonRHelp = help;
             }
-            if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
+            if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_A)) {
                 mAction.mState = 5;
                 atn::Vector3 position = mDamageSpheres[0].mPosition;
                 position.y += 18.0f;

@@ -50,7 +50,7 @@ GameOverTask* GameOverTask::SetTask(atn::Task* parent, int menuKind) {
 GameOverTask::GameOverTask(atn::Task* parent, int menuKind)
     : atn::Task(parent), mDemoEndLayout(0), mLoadTask(0), mIsReadingHeaders(0), mMenuKind(menuKind), mState(STATE_LOGO),
       mCursor(0),
-      mCamera(atn::Camera::CAM_TYPE_0, atn::Camera::CAM_PROJECTION_0), mFrame(0), mFade(0) {
+      mCamera(atn::Camera::CAM_TYPE_LOOK_AT, atn::Camera::CAM_PROJECTION_PERSPECTIVE), mFrame(0), mFade(0) {
     mLayout = atn::D2A_Task::SetTask(this, "/data/d2anime/ui_gameover.d2a", 0);
     mLayout->SetTaskPause(1);
     mCursorLayout = atn::D2A_Task::SetTask(this, "/data/d2anime/camp_cursor.d2a", 0);
@@ -212,16 +212,16 @@ void GameOverTask::Execute() {
             if (mDemoEndLayout != 0) {
                 mDemoEndLayout->Melt();
                 if (mDemoEndLayout->IsFinished()) {
-                    if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_4) ||
-                        atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_5)) {
+                    if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_A) ||
+                        atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_B)) {
                         fadeOut = true;
                     }
                 }
             } else {
                 mLayout->Melt();
                 if (mLayout->IsFinished()) {
-                    if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_4) ||
-                        atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_5)) {
+                    if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_A) ||
+                        atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_B)) {
                         SetState(STATE_MENU);
                     }
                 }
@@ -232,21 +232,21 @@ void GameOverTask::Execute() {
     } else if (mState == STATE_MENU) {
         mLayout->Melt();
         mCursorLayout->Melt();
-        if (atn::Pad::instance_->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_26) ||
-            atn::Pad::instance_->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_0)) {
+        if (atn::Pad::instance_->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_STICK_UP) ||
+            atn::Pad::instance_->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_UP)) {
             mCursor--;
             if (mCursor < 0) {
                 mCursor = mItems.size() - 1;
             }
             PlaySystemSe(3);
-        } else if (atn::Pad::instance_->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_25) ||
-                   atn::Pad::instance_->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_1)) {
+        } else if (atn::Pad::instance_->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_STICK_DOWN) ||
+                   atn::Pad::instance_->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_DOWN)) {
             mCursor++;
             if (mCursor >= (int)mItems.size()) {
                 mCursor = 0;
             }
             PlaySystemSe(3);
-        } else if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
+        } else if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_A)) {
             if (mItems[mCursor] == 0 || mItems[mCursor] == 3) {
                 if (mLoadTask != 0) {
                     if (mLoadTask->mHasHeaders == 0) {

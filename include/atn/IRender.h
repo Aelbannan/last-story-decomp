@@ -17,7 +17,7 @@ public:
     // Follows the public decompilation of the European version (TheSoraHD/TheLastStoryDecomp, CC0).
     virtual int GetRenderType() { return 2; }
     virtual void Render(RenderManager* render) = 0;
-    // Visibility test (RenderManager 0x800B8000 and ModelBase 0x8008FA24): the second argument is a position, the
+    // Visibility test (LayerShadow::Prepare and ModelBase 0x8008FA24): the second argument is a position, the
     // third the frustum tested by 0x8004FF58, the last an optional output box. The first type is inferred.
     // name descriptive
     virtual int IsShadowVisible(const Matrix3x4* matrix, const Vector3* position, const Frustum* frustum, AABB* box) {

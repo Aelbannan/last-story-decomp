@@ -98,10 +98,10 @@ int AudioDevice::Open(const char* name) {
     ConvertPathChar(path);
     path = GetSubLanguagePath(path);
     if (GetSubLanguage() == 0) {
-        path = RemoveLanguageDirectory(path);
+        path = RemoveLanguageName(path);
     }
     if (!FileExist(path.c_str())) {
-        path = RemoveLanguageDirectory(path);
+        path = RemoveLanguageName(path);
         if (!FileExist(path.c_str())) {
             return 0;
         }

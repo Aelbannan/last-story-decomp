@@ -15,15 +15,15 @@ namespace atn {
 LoadEffect::~LoadEffect() {
     for (unsigned int i = 0; i < mSub.mEntryNum; i++) {
         EffectEntry* entry = &mSub.mEntries[i];
-        if (mSub.mResults[i].mModel != 0) {
+        if (mSub.mResources[i].mModel != 0) {
             if (entry->mKind == 1) {
-                delete mSub.mResults[i].mModel;
+                delete mSub.mResources[i].mModel;
             } else if (entry->mKind == 2) {
-                delete mSub.mResults[i].mTextures;
+                delete mSub.mResources[i].mTextures;
             } else {
-                delete mSub.mResults[i].mTexture;
+                delete mSub.mResources[i].mTexture;
             }
-            mSub.mResults[i].mModel = 0;
+            mSub.mResources[i].mModel = 0;
         }
     }
     FreeEffectFile(&mSub);
@@ -31,24 +31,24 @@ LoadEffect::~LoadEffect() {
 
 void LoadEffect::Setup() {
     if (mState == 2) {
-        if (mTexturesRequested != 0) {
+        if (mResourcesRequested != 0) {
             if (mRefCount == 0) {
                 SetState(5);
             } else {
                 int isLoading = 0;
                 for (unsigned int i = 0; i < mSub.mEntryNum; i++) {
                     EffectEntry* entry = &mSub.mEntries[i];
-                    if (mSub.mResults[i].mModel != 0) {
+                    if (mSub.mResources[i].mModel != 0) {
                         if (entry->mKind == 1) {
-                            if (mSub.mResults[i].mModel->IsLoading() != 0) {
+                            if (mSub.mResources[i].mModel->IsLoading() != 0) {
                                 isLoading = 1;
                             }
                         } else if (entry->mKind == 2) {
-                            if (mSub.mResults[i].mTextures->IsLoading() != 0) {
+                            if (mSub.mResources[i].mTextures->IsLoading() != 0) {
                                 isLoading = 1;
                             }
                         } else {
-                            if (mSub.mResults[i].mTexture->IsLoading() != 0) {
+                            if (mSub.mResources[i].mTexture->IsLoading() != 0) {
                                 isLoading = 1;
                             }
                         }
@@ -79,7 +79,7 @@ void LoadEffect::Setup() {
                     } else {
                         model->LoadRequest(path.c_str(), 0);
                     }
-                    mSub.mResults[i].mModel = model;
+                    mSub.mResources[i].mModel = model;
                 } else if (entry->mKind == 2) {
                     EffectTexturePair* textures = new (MEMORY_TAG_7, "", "", 0) EffectTexturePair;
                     if (strlen(entry->mName) != 0) {
@@ -89,18 +89,18 @@ void LoadEffect::Setup() {
                     path = directory + "/" + entry->mSubName;
                     textures->mTexture1.LoadRequest(path.c_str());
                     textures->mTexture1.SetWrap(1, 1);
-                    mSub.mResults[i].mTextures = textures;
+                    mSub.mResources[i].mTextures = textures;
                 } else if (strlen(entry->mName) != 0) {
                     FileChangeExtension(path, "texture");
                     Texture* texture = new (MEMORY_TAG_7, "", "", 0) Texture;
                     texture->LoadRequest(path.c_str());
                     texture->SetWrap(1, 1);
-                    mSub.mResults[i].mTexture = texture;
+                    mSub.mResources[i].mTexture = texture;
                 } else {
-                    mSub.mResults[i].mTexture = 0;
+                    mSub.mResources[i].mTexture = 0;
                 }
             }
-            mTexturesRequested = 1;
+            mResourcesRequested = 1;
         }
     }
 }

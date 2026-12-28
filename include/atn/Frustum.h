@@ -57,7 +57,7 @@ public:
     // The four distances belong to the near plane; farScale is the size of the far plane in relation to it.
     void Set(const Matrix3x4& matrix, int isOrtho, float top, float bottom, float left, float right, float near,
              float far, float farScale);  // 0x8004F5B8, name descriptive
-    // Is the shape at least partly inside. The third returns 2 if all of the box is inside and 1 for a part.
+    // Is the shape at least partly inside. TestBox returns 2 if all of the box is inside and 1 for a part.
     int IsInside(const Sphere& sphere) const;     // 0x8004FF58, name descriptive
     int TestBox(const AABB& box) const;           // 0x800500FC, name descriptive
     int IsVisible(const AABB& box) const;         // 0x800502A8, name descriptive
@@ -68,9 +68,10 @@ public:
     int mOrtho;              // +0x30, 0 = perspective
     float mNear;             // +0x34, stored negated
     float mFar;              // +0x38, stored negated
-    Plane2 mViewPlanes[4];   // +0x3C, side planes in view space (0x8004F738, 0x8004F7DC)
+    // +0x3C, side planes in view space (0x8004F738, 0x8004F7DC); the normals point outwards, orthographic inwards
+    Plane2 mViewPlanes[4];
     AABB mBounds;            // +0x7C, box around the eight corners in world space (0x8004FAD8)
-    Plane2 mWorldPlanes[6];  // +0x94, planes in world space
+    Plane2 mWorldPlanes[6];  // +0x94, planes in world space, the normals point outwards
 };
 
 }  // namespace atn

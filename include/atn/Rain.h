@@ -32,11 +32,12 @@ public:
     virtual int IsShadowVisible(const Matrix3x4* matrix, const Vector3* position, const Frustum* frustum,
                         AABB* box);               // slot 3, 0x800B2E18
     virtual void Prerender(RenderManager* render);  // slot 4, 0x800B2E28
-    void DebugDraw();                             // 0x800B1C1C
+    void Draw();                                  // 0x800B1C1C, name descriptive: adds it to the layer 8
     void DrawDrops(RenderManager* render);        // 0x800B1C44, name descriptive
     void CreateDrops();                           // 0x800B2180, name descriptive: creates the drops
     void AddMindows(MindowsFolder* folder);       // 0x800B23C8, name descriptive
-    void InitDrop(Drop* drop, bool init);         // 0x800B257C, name descriptive
+    // 0x800B257C, name descriptive: lets a drop begin at the top or anywhere above the ground
+    void InitDrop(Drop* drop, bool isRandomHeight);
     void Blend(const Rain* from, const Rain* to, float rate);  // 0x800B28F8, name descriptive
     void Update();  // 0x800B2D2C, name descriptive
     // Inlined in 0x8049CDBC and 0x8049DEE4; the name is descriptive.
@@ -47,7 +48,7 @@ public:
     SimpleVector<Drop> mDrops;   // +0x08
     Vector3 mDirection;          // +0x14
     Color mColor;                // +0x20
-    AABB mBox;                   // +0x30, tested against the frustum
+    AABB mBox;                   // +0x30, "Area Min" and "Area Max": where the drops fall
     int mCount;                  // +0x48, -1
     float mMinSpd;               // +0x4C, 3
     float mMaxSpd;               // +0x50, 5

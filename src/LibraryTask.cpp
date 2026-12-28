@@ -109,10 +109,10 @@ void LibraryTask::Execute() {
         case STATE_LIST: {
             MoveListCursor(&mCursor, &mScroll, mBooks.size(), ROW_MAX, 1, 3);
             atn::Pad* pad = atn::Pad::instance_;
-            if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
+            if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_A)) {
                 atn::SE::Play(sSoundNames[0], 1.0f, 0, -1);
                 ChangeState(STATE_BOOK);
-            } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_5)) {
+            } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_B)) {
                 PlaySystemSe(2);
                 ChangeState(STATE_CLOSE);
             }
@@ -459,15 +459,17 @@ void BookTask::UpdateState() {
 
 void BookTask::UpdatePad() {
     atn::Pad* pad = atn::Pad::instance_;
-    if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_5)) {
+    if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_B)) {
         atn::SE::Play(sSoundNames[1], 1.0f, 0, -1);
         ChangeState(STATE_FADE_OUT);
-    } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_24) || pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_3)) {
+    } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_STICK_RIGHT) ||
+               pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_RIGHT)) {
         if (mPage + 1 < (int)mPages.size()) {
             atn::SE::Play(sSoundNames[2], 1.0f, 0, -1);
             ChangeState(STATE_NEXT);
         }
-    } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_23) || pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_2)) {
+    } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_STICK_LEFT) ||
+               pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_LEFT)) {
         if (mPage - 1 >= 0) {
             atn::SE::Play(sSoundNames[2], 1.0f, 0, -1);
             ChangeState(STATE_PREVIOUS);

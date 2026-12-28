@@ -121,25 +121,25 @@ std::string GetSubLanguagePath(const std::string& path) {
     return result;
 }
 
-std::string RemoveLanguageDirectory(const std::string& path) {
+std::string RemoveLanguageName(const std::string& path) {
     std::string result = path;
-    std::string directory = s_langNames[s_lang];
-    directory += ".";
-    unsigned long pos = result.find(directory);
+    std::string languageName = s_langNames[s_lang];
+    languageName += ".";
+    unsigned long pos = result.find(languageName);
     if (pos != std::string::npos) {
-        result.replace(pos, directory.length() - 1, "");
+        result.replace(pos, languageName.length() - 1, "");
     }
-    directory = s_langNames[s_subLang];
-    directory += ".";
-    pos = result.find(directory);
+    languageName = s_langNames[s_subLang];
+    languageName += ".";
+    pos = result.find(languageName);
     if (pos != std::string::npos) {
-        result.replace(pos, directory.length() - 1, "");
+        result.replace(pos, languageName.length() - 1, "");
     }
-    directory = s_langNames[LANG_NUM];
-    directory += ".";
-    pos = result.find(directory);
+    languageName = s_langNames[LANG_NUM];
+    languageName += ".";
+    pos = result.find(languageName);
     if (pos != std::string::npos) {
-        result.replace(pos, directory.length() - 1, "");
+        result.replace(pos, languageName.length() - 1, "");
     }
     return result;
 }

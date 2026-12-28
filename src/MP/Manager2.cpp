@@ -1041,7 +1041,7 @@ void Manager2::Execute() {
         if (ErrorManager::GetInstance() != 0) {
             ErrorManager::GetInstance()->UpdateCursor();
         }
-        if (atn::Pad::GetInstance()->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
+        if (atn::Pad::GetInstance()->Press(atn::Pad::PORT_0, atn::Pad::KEY_A)) {
             if (!ErrorManager::GetInstance()->GetChoice()) {
                 if (ErrorManager::GetInstance() != 0) {
                     ErrorManager::GetInstance()->CloseMessage();
@@ -1056,7 +1056,7 @@ void Manager2::Execute() {
                 atn::SE::Play("SE_UICOM_002", 1.0f, 0, -1);
                 DeleteTask();
             }
-        } else if (atn::Pad::GetInstance()->Press(atn::Pad::PORT_0, atn::Pad::KEY_5)) {
+        } else if (atn::Pad::GetInstance()->Press(atn::Pad::PORT_0, atn::Pad::KEY_B)) {
             if (ErrorManager::GetInstance() != 0) {
                 ErrorManager::GetInstance()->CloseMessage();
             }
@@ -1230,7 +1230,7 @@ void Manager2::Execute() {
         } else if (--mJoinWait <= 0) {
             if ((ManagerMP::Instance()->GetNetThread()->GetCommand() == 8 ||
                  ManagerMP::Instance()->GetNetThread()->GetIdle() == 1) &&
-                atn::Pad::GetInstance()->Press(atn::Pad::PORT_0, atn::Pad::KEY_5) &&
+                atn::Pad::GetInstance()->Press(atn::Pad::PORT_0, atn::Pad::KEY_B) &&
                 !ManagerMP::Instance()->GetIsProcessing()) {
                 if (ManagerMP::Instance()->GetConnectType() == 1) {
                     MP::Manager2::Instance()->SendStatus(0);
@@ -1876,7 +1876,7 @@ void Manager2::Execute() {
                     if (screen != 7 && (screen == 5 || screen == 6)) {
                         D2AMpMenuResult::GetInstance()->SetHideHelp(0);
                         bool next = false;
-                        if (atn::Pad::GetInstance()->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
+                        if (atn::Pad::GetInstance()->Press(atn::Pad::PORT_0, atn::Pad::KEY_A)) {
                             next = true;
                         } else if (mCountdown < 450) {
                             next = true;
@@ -1890,7 +1890,7 @@ void Manager2::Execute() {
                         if ((D2AMpMenuMessageList::GetInstance() == 0 ||
                              D2AMpMenuMessageList::GetInstance()->IsEnd()) &&
                             screen != 6 && screen != 5 &&
-                            (mCountdown <= 0 || atn::Pad::GetInstance()->Press(atn::Pad::PORT_0, atn::Pad::KEY_4))) {
+                            (mCountdown <= 0 || atn::Pad::GetInstance()->Press(atn::Pad::PORT_0, atn::Pad::KEY_A))) {
                             MatchResult* result = GetResult();
                             if (result->mIsRankUp != 0) {
                                 SetPlayStep(6);
@@ -4049,17 +4049,17 @@ void Manager2::UpdateSync() {
         CharaTask* chara = player->mChara;
         if (chara != 0 && !chara->GetCrouch() && (!chara->GetHide() || !chara->IsHidingAtSide())) {
             int key = -1;
-            if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_0)) {
+            if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_UP)) {
                 if (SetConfig::instance_->GetController().mInTacviewType == 0) {
                     key = 0;
                 }
-            } else if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_1)) {
+            } else if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_DOWN)) {
                 if (SetConfig::instance_->GetController().mInTacviewType == 1) {
                     key = 0;
                 }
-            } else if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_2)) {
+            } else if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_LEFT)) {
                 key = 1;
-            } else if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_3)) {
+            } else if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_RIGHT)) {
                 key = 2;
             }
             if (key >= 0 && key < 5) {
@@ -8103,7 +8103,7 @@ void Manager2::OnDvdError() {
 
 void Manager2::UpdateInputUsed() {
     if (mButtonUsed == 0) {
-        if (atn::Pad::instance_->IsAnyKeyOn(atn::Pad::PORT_0, 0) ||
+        if (atn::Pad::instance_->IsAnyKeyPressed(atn::Pad::PORT_0, 0) ||
             atn::Pad::instance_->IsAnyStickOn(atn::Pad::PORT_0)) {
             mButtonUsed = 1;
         }

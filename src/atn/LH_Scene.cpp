@@ -37,24 +37,24 @@ void LoadScene::ReadChunk(const SceneChunk* chunk) {
             float targetZ = GetCurveValue(cameraChunk->mCurves[5], 0.0f);
             camera.SetTarget(targetX, targetY, targetZ);
             camera.mRoll = GetCurveValue(cameraChunk->mCurves[9], 0.0f);
-            camera.mType = Camera::CAM_TYPE_2;
+            camera.mType = Camera::CAM_TYPE_ROLL;
         } else {
             float angleX = GetCurveValue(cameraChunk->mCurves[6], 0.0f);
             float angleY = GetCurveValue(cameraChunk->mCurves[7], 0.0f);
             float angleZ = GetCurveValue(cameraChunk->mCurves[8], 0.0f);
             camera.mRotation = Vector3(angleX, angleY, angleZ);
-            camera.mType = Camera::CAM_TYPE_1;
+            camera.mType = Camera::CAM_TYPE_ROTATION;
         }
         if (cameraChunk->mIsPerspective == 1) {
             camera.SetAngleOfView(GetCurveValue(cameraChunk->mCurves[13], 0.0f));
-            camera.SetProjection(Camera::CAM_PROJECTION_0);
+            camera.SetProjection(Camera::CAM_PROJECTION_PERSPECTIVE);
         } else {
             float top = GetCurveValue(cameraChunk->mCurves[14], 0.0f);
             camera.SetTop(top);
             camera.SetBottom(-top);
             camera.SetLeft(-top * aspect);
             camera.SetRight(top * aspect);
-            camera.SetProjection(Camera::CAM_PROJECTION_1);
+            camera.SetProjection(Camera::CAM_PROJECTION_ORTHO);
         }
         camera.CalcMatrix();
     }

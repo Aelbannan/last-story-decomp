@@ -43,38 +43,38 @@ static inline int IsPressDelete() {
         return 0;
     }
     return atn::Pad::instance_->IsClassicController(atn::Pad::PORT_0)
-               ? atn::Pad::IsPress(atn::Pad::KEY_14)
-               : atn::Pad::IsPress(atn::Pad::KEY_15);
+               ? atn::Pad::IsPress(atn::Pad::KEY_PLUS_2)
+               : atn::Pad::IsPress(atn::Pad::KEY_MINUS_2);
 }
 
 static inline bool IsRepeatUp() {
-    bool result = atn::Pad::IsRepeat(atn::Pad::KEY_0);
+    bool result = atn::Pad::IsRepeat(atn::Pad::KEY_UP);
     if (!result) {
-        result = atn::Pad::IsRepeat(atn::Pad::KEY_26);
+        result = atn::Pad::IsRepeat(atn::Pad::KEY_STICK_UP);
     }
     return result;
 }
 
 static inline bool IsRepeatDown() {
-    bool result = atn::Pad::IsRepeat(atn::Pad::KEY_1);
+    bool result = atn::Pad::IsRepeat(atn::Pad::KEY_DOWN);
     if (!result) {
-        result = atn::Pad::IsRepeat(atn::Pad::KEY_25);
+        result = atn::Pad::IsRepeat(atn::Pad::KEY_STICK_DOWN);
     }
     return result;
 }
 
 static inline bool IsRepeatRight() {
-    bool result = atn::Pad::IsRepeat(atn::Pad::KEY_3);
+    bool result = atn::Pad::IsRepeat(atn::Pad::KEY_RIGHT);
     if (!result) {
-        result = atn::Pad::IsRepeat(atn::Pad::KEY_24);
+        result = atn::Pad::IsRepeat(atn::Pad::KEY_STICK_RIGHT);
     }
     return result;
 }
 
 static inline bool IsRepeatLeft() {
-    bool result = atn::Pad::IsRepeat(atn::Pad::KEY_2);
+    bool result = atn::Pad::IsRepeat(atn::Pad::KEY_LEFT);
     if (!result) {
-        result = atn::Pad::IsRepeat(atn::Pad::KEY_23);
+        result = atn::Pad::IsRepeat(atn::Pad::KEY_STICK_LEFT);
     }
     return result;
 }
@@ -343,12 +343,12 @@ void CampSaveLoad::Execute() {
         UpdateAccess();
         break;
     case STATE_SAVED:
-        if (atn::Pad::IsPress(atn::Pad::KEY_4) || atn::Pad::IsPress(atn::Pad::KEY_5)) {
+        if (atn::Pad::IsPress(atn::Pad::KEY_A) || atn::Pad::IsPress(atn::Pad::KEY_B)) {
             SetState(STATE_CLOSE, 0);
         }
         break;
     case STATE_DELETED:
-        if (atn::Pad::IsPress(atn::Pad::KEY_4) || atn::Pad::IsPress(atn::Pad::KEY_5)) {
+        if (atn::Pad::IsPress(atn::Pad::KEY_A) || atn::Pad::IsPress(atn::Pad::KEY_B)) {
             PlaySystemSe(1);
             SetState(STATE_SELECT, 0);
         }
@@ -410,7 +410,7 @@ void CampSaveLoad::Draw() {
             mCampInfo->SetTimerStep(-2.0f);
         }
     }
-    mLogScroll += IsOn(atn::Pad::KEY_9) ? 3.0f : 1.5f;
+    mLogScroll += IsOn(atn::Pad::KEY_Z) ? 3.0f : 1.5f;
     float scroll = mLogScroll < 50.0f ? 0.0f : mLogScroll - 50.0f;
     const wchar_t* text = GetStoryLog(GetHeader(mSlot));
     if (text != 0) {
@@ -488,7 +488,7 @@ void CampSaveLoad::OnClose() {}
 
 // 0x801191A8
 void CampSaveLoad::UpdateSelect() {
-    if (atn::Pad::IsPress(atn::Pad::KEY_4)) {
+    if (atn::Pad::IsPress(atn::Pad::KEY_A)) {
         if (mIsLoad == 1) {
             if (!mLoadTask->mHeaders[mSlot].IsEnable()) {
                 PlaySystemSe(11);
@@ -502,7 +502,7 @@ void CampSaveLoad::UpdateSelect() {
             PlaySystemSe(1);
             SetState(STATE_CONFIRM, 0);
         }
-    } else if (atn::Pad::IsPress(atn::Pad::KEY_5)) {
+    } else if (atn::Pad::IsPress(atn::Pad::KEY_B)) {
         if (GameTask::instance_ != 0) {
             if (GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_SAVE_TYPE) > 0) {
                 mAccessType = ACCESS_CLOSE;
@@ -566,7 +566,7 @@ void CampSaveLoad::UpdateSelect() {
 
 // 0x8011968C
 void CampSaveLoad::UpdateWarning() {
-    if (atn::Pad::IsPress(atn::Pad::KEY_4) || atn::Pad::IsPress(atn::Pad::KEY_5)) {
+    if (atn::Pad::IsPress(atn::Pad::KEY_A) || atn::Pad::IsPress(atn::Pad::KEY_B)) {
         if (mSlot == 0 || mIsLoad != 1 || mAccessType != ACCESS_FILE || mWarning != 2) {
             SetState(STATE_SELECT, 0);
             PlaySystemSe(2);
@@ -581,7 +581,7 @@ void CampSaveLoad::UpdateWarning() {
 
 // 0x8011979C
 void CampSaveLoad::UpdateConfirm() {
-    if (atn::Pad::IsPress(atn::Pad::KEY_4)) {
+    if (atn::Pad::IsPress(atn::Pad::KEY_A)) {
         if (mAnswer == 0) {
             if (mAccessType == ACCESS_FILE) {
                 if (Config::instance_ != 0) {
@@ -610,7 +610,7 @@ void CampSaveLoad::UpdateConfirm() {
             SetState(STATE_SELECT, 0);
             PlaySystemSe(2);
         }
-    } else if (atn::Pad::IsPress(atn::Pad::KEY_5)) {
+    } else if (atn::Pad::IsPress(atn::Pad::KEY_B)) {
         SetState(STATE_SELECT, 0);
         PlaySystemSe(2);
     } else {

@@ -391,7 +391,7 @@ void SoftKeyboard::OnCancel() {
 }
 
 void SoftKeyboard::OnDraw(int row, int column, const Key& key, int isCursor) {
-    if (!isCursor && mKeyboard.GetPressedKey() != 0 && key.mCode == mKeyboard.GetPressedKey()->mCode) {
+    if (!isCursor && mKeyboard.GetCursorKey() != 0 && key.mCode == mKeyboard.GetCursorKey()->mCode) {
         isCursor = 1;
     }
     float scale = 1.0f;

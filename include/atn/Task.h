@@ -19,7 +19,7 @@ public:
         TASK_FLAG_PAUSE = 1,           // SetTaskPause
         TASK_FLAG_QUERIED = 2,         // Query has returned true
         TASK_FLAG_FREEZE = 4,          // FreezeTask
-        TASK_FLAG_ROOT = 0x10,         // stays out of the list of its parent
+        TASK_FLAG_ROOT = 0x10,         // LoopExecute and the others work on it although it may have a parent
         TASK_FLAG_EXECUTED = 0x20,     // Execute has run once, Draw needs it
         TASK_FLAG_DELETE = 0xDEAD0000  // DeleteTask, all of these bits
     };
@@ -114,7 +114,7 @@ protected:
     // +0x2C is alignment padding; nothing writes it.
     unsigned long long mDeleteCallBackId;  // +0x30, mId of that task; the call is skipped if it changed
     unsigned int mFlags;                 // +0x38 (root init = 0x52; high half 0xDEAD = delete requested)
-    unsigned int mChildCount;            // +0x3C
+    unsigned int mChildCount;            // +0x3C: of a root all tasks of its tree, itself too
     int mDeleteDelay;                    // +0x40, set to 1 by a delete request (0x800D2338), destroyed at 0
     void (*mDeleteFunc)(Task* task);     // +0x44, called instead of the virtual destructor when set (0x800D2398)
 };

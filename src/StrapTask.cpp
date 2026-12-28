@@ -70,7 +70,7 @@ void StrapTask::Execute() {
     switch (mState) {
         case STATE_SHOW: {
             bool isEnd = false;
-            if (++mShowTime >= 30 && atn::Pad::instance_->IsAnyKeyOn(atn::Pad::PORT_0, 0)) {
+            if (++mShowTime >= 30 && atn::Pad::instance_->IsAnyKeyPressed(atn::Pad::PORT_0, 0)) {
                 isEnd = true;
             }
             if (mShowTime >= 599) {
@@ -100,7 +100,7 @@ void StrapTask::Execute() {
             }
             break;
         case STATE_MESSAGE:
-            if (++mStateTime > 45 && atn::Pad::instance_->IsAnyKeyOn(atn::Pad::PORT_0, 0)) {
+            if (++mStateTime > 45 && atn::Pad::instance_->IsAnyKeyPressed(atn::Pad::PORT_0, 0)) {
                 mStateTime = FADE_TIME;
                 mState = STATE_MESSAGE_END;
                 ResetShutdown::instance_->RequestReturnToMenu(0);

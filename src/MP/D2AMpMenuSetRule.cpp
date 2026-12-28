@@ -180,21 +180,24 @@ int D2AMpMenuSetRule::GetInput(int count) {
     int cursor = mCursor;
     int value = mValues[mCursor];
 
-    if (pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_26) || pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_0)) {
+    if (pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_STICK_UP) || pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_UP)) {
         if (--mCursor < 0) {
             mCursor = ITEM_COUNT - 1;
         }
-    } else if (pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_25) || pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_1)) {
+    } else if (pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_STICK_DOWN) ||
+               pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_DOWN)) {
         if (++mCursor >= ITEM_COUNT) {
             mCursor = 0;
         }
-    } else if (pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_23) || pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_2)) {
+    } else if (pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_STICK_LEFT) ||
+               pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_LEFT)) {
         mValues[mCursor]--;
         if (mValues[mCursor] < 0) {
             mValues[mCursor] = count - 1;
         }
         SetRuleTexts(mCursor, mValues[mCursor], value, -1);
-    } else if (pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_24) || pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_3)) {
+    } else if (pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_STICK_RIGHT) ||
+               pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_RIGHT)) {
         mValues[mCursor]++;
         if (mValues[mCursor] >= count) {
             mValues[mCursor] = 0;
@@ -212,10 +215,10 @@ int D2AMpMenuSetRule::GetInput(int count) {
     if (mCursor != cursor || value != mValues[mCursor]) {
         PlaySystemSe(3);
     }
-    if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
+    if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_A)) {
         PlaySystemSe(1);
         result = 1;
-    } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_5)) {
+    } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_B)) {
         PlaySystemSe(2);
         result = 2;
     }
@@ -242,7 +245,7 @@ void D2AMpMenuSetRule::UpdateSelect() {
                 gManager2->SendLocalPlayer(0);
             }
             SetState(STATE_WAIT);
-        } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_12)) {
+        } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_ONE)) {
             PlaySystemSe(1);
             SetState(STATE_RESET);
         }

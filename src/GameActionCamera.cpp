@@ -310,8 +310,8 @@ void GameActionCamera::Update() {
             if (mFrame < 160) {
                 target = mChara->GetModel()->GetMatrix().GetTranslation();
                 target.y += mOffsetY;
-                float stickX = atn::Pad::instance_->Analog(atn::Pad::PORT_0, atn::Pad::ANALOG_STICK_0, 0);
-                float stickY = atn::Pad::instance_->Analog(atn::Pad::PORT_0, atn::Pad::ANALOG_STICK_1, 0);
+                float stickX = atn::Pad::instance_->Analog(atn::Pad::PORT_0, atn::Pad::ANALOG_STICK_LEFT_X, 0);
+                float stickY = atn::Pad::instance_->Analog(atn::Pad::PORT_0, atn::Pad::ANALOG_STICK_LEFT_Y, 0);
                 position = mCamera.GetPosition();
                 atn::Vector3 direction = target - position;
                 float length = direction.GetLength();

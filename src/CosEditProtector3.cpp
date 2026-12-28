@@ -226,7 +226,7 @@ void CosEditProtector::ExecEquipSelect() {
     }
 
     atn::Pad* pad = atn::Pad::instance_;
-    if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
+    if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_A)) {
         if (mSelectCursor == SELECT_BEST) {
             if (!GameTask::instance_->GetGlobalFlag(TUTORIAL_AUTO_EQUIP)) {
                 GameTask::instance_->SetGlobalFlag(TUTORIAL_AUTO_EQUIP, 1, 0);
@@ -273,7 +273,7 @@ void CosEditProtector::ExecEquipSelect() {
                 ChangeState(STATE_ARMOR);
             }
         }
-    } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_5)) {
+    } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_B)) {
         PlaySystemSe(2);
         ChangeState(STATE_CLOSE);
         if (atn::SoundManager::instance_ != 0) {
@@ -303,7 +303,7 @@ void CosEditProtector::ExecArmorSelect() {
     }
 
     atn::Pad* pad = atn::Pad::instance_;
-    if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
+    if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_A)) {
         if (mArmorItems[mSlot].size() != 0 && mCursor < (int)mArmorItems[mSlot].size()) {
             CharaTask* chara = GetEditChara()->GetChara();
             int playerType = GetEditChara()->GetPlayerType();
@@ -367,11 +367,11 @@ void CosEditProtector::ExecArmorSelect() {
         } else {
             PlaySystemSe(11);
         }
-    } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_5)) {
+    } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_B)) {
         PlaySystemSe(2);
         PlaySystemSe(10);
         ChangeState(STATE_SELECT);
-    } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_13) && mArmorItems[mSlot].size() != 0) {
+    } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_TWO) && mArmorItems[mSlot].size() != 0) {
         PlaySystemSe(18);
         mArmorSort = SORT_NAME;
         ArmorItem item;
@@ -381,7 +381,7 @@ void CosEditProtector::ExecArmorSelect() {
         ListArmors(GetEditChara()->GetPlayerType());
         SelectArmor(item, mSlot, mCursor, mTop);
         UpdateArmorList();
-    } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_12) && mArmorItems[mSlot].size() != 0) {
+    } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_ONE) && mArmorItems[mSlot].size() != 0) {
         PlaySystemSe(18);
         mArmorSort = SORT_VALUE;
         ArmorItem item;
@@ -413,7 +413,7 @@ void CosEditProtector::ExecWeaponSelect() {
     }
 
     atn::Pad* pad = atn::Pad::instance_;
-    if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
+    if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_A)) {
         if (!CanChangeWeapon(GetEditChara()->GetPlayerType(), mSlot)) {
             PlaySystemSe(11);
             MenuCommonTask::GetInstance()->OpenMessage(GetMenuText(1, ID_CAMP_CANT_EQUIP));
@@ -462,11 +462,11 @@ void CosEditProtector::ExecWeaponSelect() {
         } else {
             PlaySystemSe(11);
         }
-    } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_5)) {
+    } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_B)) {
         PlaySystemSe(2);
         PlaySystemSe(10);
         ChangeState(STATE_SELECT);
-    } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_13) && mWeaponItems.size() != 0) {
+    } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_TWO) && mWeaponItems.size() != 0) {
         PlaySystemSe(18);
         mWeaponSort = SORT_NAME;
         WeaponItem item;
@@ -476,7 +476,7 @@ void CosEditProtector::ExecWeaponSelect() {
         ListWeapons(GetEditChara()->GetPlayerType(), mSlot);
         SetCursorToWeapon(item, mSlot, mCursor, mTop);
         UpdateWeaponList();
-    } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_12) && mWeaponItems.size() != 0) {
+    } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_ONE) && mWeaponItems.size() != 0) {
         PlaySystemSe(18);
         mWeaponSort = SORT_VALUE;
         WeaponItem item;
@@ -498,7 +498,7 @@ void CosEditProtector::ExecWeaponSelect() {
 // 0x801D924C
 void CosEditProtector::ExecBestEquipMenu() {
     atn::Pad* pad = atn::Pad::instance_;
-    if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
+    if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_A)) {
         switch (mBestCursor) {
             case BEST_ONE:
                 PlaySystemSe(18);
@@ -509,7 +509,7 @@ void CosEditProtector::ExecBestEquipMenu() {
                 ChangeState(STATE_BEST_ALL);
                 break;
         }
-    } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_5)) {
+    } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_B)) {
         PlaySystemSe(2);
         ChangeState(STATE_SELECT);
     } else {

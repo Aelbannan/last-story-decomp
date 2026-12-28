@@ -618,10 +618,10 @@ int D2AMpMenu::GetInput(int count) {
     atn::Pad* pad = atn::Pad::GetInstance();
     int result = 0;
     MoveListCursor(&mCursor, count, count, 1, 3);
-    if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
+    if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_A)) {
         PlaySystemSe(1);
         result = 1;
-    } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_5)) {
+    } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_B)) {
         PlaySystemSe(2);
         result = 2;
     }
@@ -706,7 +706,7 @@ void D2AMpMenu::UpdateMatch() {
     do {
         MoveListCursor(&mCursor, 5, 5, 1, 3);
     } while (mCursor == 1 && !mHasFriend);
-    if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
+    if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_A)) {
         PlaySystemSe(1);
         if (mCursor == 0) {
             gManager2->SetConnectType(0);
@@ -721,7 +721,7 @@ void D2AMpMenu::UpdateMatch() {
         } else if (mCursor == 4) {
             SetState(STATE_DISCONNECT);
         }
-    } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_5)) {
+    } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_B)) {
         PlaySystemSe(2);
         SetState(STATE_DISCONNECT);
     }
@@ -814,13 +814,14 @@ void D2AMpMenu::UpdateRanking() {
 
     int tab = mTab;
     bool changed = false;
-    if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_23) || pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_2)) {
+    if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_STICK_LEFT) || pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_LEFT)) {
         mArrowTimes[0] = 0;
         if (--mTab < 0) {
             mTab = RANKING_TAB_NUM - 1;
         }
         changed = true;
-    } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_24) || pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_3)) {
+    } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_STICK_RIGHT) ||
+               pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_RIGHT)) {
         mTab++;
         mArrowTimes[1] = 0;
         if (mTab > RANKING_TAB_NUM - 1) {
@@ -840,11 +841,12 @@ void D2AMpMenu::UpdateRanking() {
         PlayRankingName(tab, mTab, 1);
     } else {
         int top = mRankings[mTab]->mTop;
-        if (pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_0) || pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_26)) {
+        if (pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_UP) || pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_STICK_UP)) {
             if (--mRankings[mTab]->mTop < 0) {
                 mRankings[mTab]->mTop = 0;
             }
-        } else if (pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_1) || pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_25)) {
+        } else if (pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_DOWN) ||
+                   pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_STICK_DOWN)) {
             if (mRankings[mTab]->IsValid(mRankings[mTab]->mTop + RANKING_ROW_NUM) == true) {
                 mRankings[mTab]->mTop++;
             }

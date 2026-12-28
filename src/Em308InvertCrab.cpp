@@ -339,7 +339,7 @@ void Em308InvertCrab::Execute() {
                 help.mReactionIndex = 1;
                 GameUI::instance_->mButtonRHelp = help;
             }
-            if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
+            if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_A)) {
                 player->StartThrustForCrab(this);
                 ChangeActionMode(ACTION_MODE_FINISHED);
                 mModel.ClearMotion(0, 0.0f);

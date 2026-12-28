@@ -25,13 +25,14 @@ public:
     virtual void Draw();
     void AdvanceTimer();
     void UpdateParts();  // 0x801F45F4, name descriptive: moves the parts to the current frame
-    // Draws the layout; the argument is 1 when an instance draws a shared layout. The name is descriptive.
-    void DrawLayout(int isInstance);  // 0x801F465C
+    // Draws the layout. asDrawTask: it is D2A_Manager::mDrawTask meanwhile; 0 for the icons that stand in a text of
+    // another layout. The name is descriptive.
+    void DrawLayout(int asDrawTask);  // 0x801F465C
 
     // Set a variable of the layout.
     // 0x801F4728, name descriptive, all five components of a position
     void SetVRect(const char* name, D2ARect& rect);
-    // 0x801F4818, name descriptive, without the scale (components 2 and 3)
+    // 0x801F4818, name descriptive, without the size (components 2 and 3)
     void SetVariablePosRect(const char* name, D2ARect& rect);
     void SetVariableUv(const char* name, Vector4 uv);  // 0x801F48C8, name from D2A_TaskInstanceBase (0x801D7AC0)
     void SetVColor(const char* name, unsigned int argb);                 // 0x801F4998

@@ -31,20 +31,20 @@ public:
     virtual int IsShadowVisible(const Matrix3x4* matrix, const Vector3* position, const Frustum* frustum, AABB* box);
     virtual void Prerender(RenderManager* render);
 
-    int CheckChildren();  // 0x800774D4
-    void DebugDraw();     // 0x80077534
+    int IsLoading();  // 0x800774D4, name descriptive
+    void Draw();      // 0x80077534, name descriptive: adds it to the layer 12
 
 private:
-    // 0x8007786C, name descriptive
-    static void DrawFlare(const Vector3& center, const Vector3& axisU, const Vector3& axisV, const Color& color);
+    // 0x8007786C, name descriptive: a quarter of the texture, mirrored to all four sides of the center
+    static void DrawFlare(const Vector3& center, const Vector3& axisV, const Vector3& axisU, const Color& color);
     void DrawFlares(float rate);  // 0x80078938, name descriptive
 
 public:
-    int mType;                  // +0x04
+    int mType;                  // +0x04: 1: Render sets mPosition to the direction of the first light
     Vector3 mPosition;          // +0x08
     float mRadius;              // +0x14
     SimpleArray<Element> mFlares;  // +0x18
-    Texture mChild20[6];        // +0x20
+    Texture mTextures[6];       // +0x20
     MindowsScopePtr mMindows;   // +0x140
 };
 

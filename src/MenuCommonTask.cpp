@@ -194,27 +194,27 @@ void MenuCommonTask::Execute() {
     const atn::Pad* pad = atn::Pad::instance_;
     if (mIsInfoOpen != 0) {
         if (mCampInfo->IsFinished()) {
-            if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_4) || pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_5)) {
+            if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_A) || pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_B)) {
                 mIsDecided = 1;
             }
         }
     } else if (mIsInfo6Open != 0) {
         if (mCampInfo6->IsFinished()) {
-            if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_4) || pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_5)) {
+            if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_A) || pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_B)) {
                 mIsDecided = 1;
             }
         }
     } else if (mIsQuestionOpen != 0) {
         if (mCampInfo2->IsFinished()) {
-            if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
+            if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_A)) {
                 mIsDecided = 1;
-            } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_5)) {
+            } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_B)) {
                 mQuestionCursor = 1;
                 mIsDecided = 1;
-            } else if (pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_26) ||
-                       pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_0) ||
-                       pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_25) ||
-                       pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_1)) {
+            } else if (pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_STICK_UP) ||
+                       pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_UP) ||
+                       pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_STICK_DOWN) ||
+                       pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_DOWN)) {
                 mQuestionCursor = !mQuestionCursor;
                 PlaySystemSe(3);
             }
@@ -408,7 +408,7 @@ void MoveListCursor(int* cursor, int num, int, int isLoop, int sound) {
     if (num > 0) {
         const atn::Pad* pad = atn::Pad::instance_;
         int old = *cursor;
-        if (pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_26) || pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_0)) {
+        if (pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_STICK_UP) || pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_UP)) {
             if (--*cursor < 0) {
                 if (isLoop) {
                     *cursor = num - 1;
@@ -416,7 +416,8 @@ void MoveListCursor(int* cursor, int num, int, int isLoop, int sound) {
                     *cursor = 0;
                 }
             }
-        } else if (pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_25) || pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_1)) {
+        } else if (pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_STICK_DOWN) ||
+                   pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_DOWN)) {
             if (++*cursor >= num) {
                 if (isLoop) {
                     *cursor = 0;
@@ -444,7 +445,7 @@ void MoveListCursor(int* cursor, int* scroll, int num, int rowNum, int, int soun
             isBottom = old == *scroll + rowNum - 1;
         }
         pad = atn::Pad::instance_;
-        if (pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_0) || pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_26)) {
+        if (pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_UP) || pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_STICK_UP)) {
             --*cursor;
             if (isTop) {
                 --*scroll;
@@ -453,7 +454,8 @@ void MoveListCursor(int* cursor, int* scroll, int num, int rowNum, int, int soun
                 *cursor = num - 1;
                 *scroll = scrollMax;
             }
-        } else if (pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_1) || pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_25)) {
+        } else if (pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_DOWN) ||
+                   pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_STICK_DOWN)) {
             ++*cursor;
             if (isBottom) {
                 ++*scroll;
@@ -462,7 +464,8 @@ void MoveListCursor(int* cursor, int* scroll, int num, int rowNum, int, int soun
                 *cursor = 0;
                 *scroll = 0;
             }
-        } else if (pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_2) || pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_23)) {
+        } else if (pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_LEFT) ||
+                   pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_STICK_LEFT)) {
             if (*cursor == 0) {
                 *cursor = num - 1;
                 *scroll = scrollMax;
@@ -477,7 +480,8 @@ void MoveListCursor(int* cursor, int* scroll, int num, int rowNum, int, int soun
                     *scroll = 0;
                 }
             }
-        } else if (pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_3) || pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_24)) {
+        } else if (pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_RIGHT) ||
+                   pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_STICK_RIGHT)) {
             if (*cursor == num - 1) {
                 *cursor = 0;
                 *scroll = 0;

@@ -63,6 +63,7 @@ bool AABB::HitRay(float* distance, const Vector3& origin, const Vector3& directi
     for (int i = 0; i < 6 && !found; i++) {
         float slope = planes[i].mNormal.Dot(direction);
         float side = planes[i].mDistance + planes[i].mNormal.Dot(origin);
+        // BUG: the origin is only on the plane of the side then, it can be beside the box.
         if (fabsf(side) < FLT_EPSILON) {
             return true;
         }
