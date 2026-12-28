@@ -98,7 +98,7 @@ void XSCameraAnimation::fn_805BF664() {
         }
         if (num == 1) {
             KeyAnimMap::const_iterator first = keys.begin();
-            KeyAnimMap::const_iterator last = keys.begin();
+            KeyAnimMap::const_iterator last = mKeys[i].begin();
             start = std::min(first->first, start);
             end = std::max(last->first, end);
         } else {

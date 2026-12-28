@@ -529,7 +529,7 @@ config.libs.append({
         Object(NonMatching, "atn/XSCAObject.cpp"),
         Object(Matching, "atn/AudioDevice.cpp"),
         Object(NonMatching, "atn/XSFFile.cpp"),
-        Object(NonMatching, "atn/XSCameraAnimation.cpp"),
+        Object(Matching, "atn/XSCameraAnimation.cpp"),
         Object(Matching, "ArenaTask.cpp"),
         Object(Matching, "SkillEffect.cpp"),
         Object(Matching, "ShopBase.cpp"),
