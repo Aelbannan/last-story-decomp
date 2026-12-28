@@ -8,8 +8,8 @@
 extern "C" {
 #endif
 
-void* fn_80698A2C(void* dst, const void* src, u32 size);
-void* fn_80698DEC(void* dst, u32 value, u32 size);
+void* NETMemCpy(void* dst, const void* src, u32 size);
+void* NETMemSet(void* dst, u32 value, u32 size);
 
 #ifdef __cplusplus
 }

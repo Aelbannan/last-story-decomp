@@ -247,7 +247,7 @@ _APPROVED_LINES = {
         r"^(?:\s+asm \{"
         r"|\s+register (?:u32|u8\*|const u8\*) \w+(?: = [^;]+)?;"
         r"|static inline void FillSmall\(u8\* dst, register u32 value, u32 size\) \{"
-        r"|u8\* fn_80698DEC\(u8\* to, register u32 value, u32 size\) \{)\s*$"
+        r"|u8\* NETMemSet\(u8\* to, register u32 value, u32 size\) \{)\s*$"
     ),
     # Reading the keys of an animation curve: OSSetGQR6 sets the scale at 0x80472050 and the values are read with psq_l and
     # GQR6 in 0x8047202C and 0x80471FD0, which no C++ makes.
@@ -515,9 +515,9 @@ _WIFI_LIBRARY_LINES = {
     # The bus clock among the OS globals (OS_BUS_CLOCK of the SDK, whose header conflicts with the types of GameSpy).
     "include/dwc/dwc_common.h": re.compile(r"^#define DWC_BUS_CLOCK \(\*\(const u32\*\)0x800000F8\)\s*$"),
     # No arithmetic: an index passed as the user parameter, and the results of allocators.
-    "src/dwc/dwc_friend.c": re.compile(r"^\s*\(GPCallback\)fn_806AD8F0, \(void\*\)sControl->mIndex\);\s*$"),
+    "src/dwc/dwc_friend.c": re.compile(r"^\s*\(GPCallback\)DWCi_GPProfileSearchCallback, \(void\*\)sControl->mIndex\);\s*$"),
     "src/revoex/NHTTP_bgnend.c": re.compile(r"^\s*stack = \(u8\*\)libContext->bgnEndInfo\.alloc\(0x2000, 8\);\s*$"),
-    "src/revoex/NHTTP_request.c": re.compile(r"^\s*fn_8069C7BC\(\(char\*\)request->response, sizeof\(NHTTPResponse\)\);\s*$"),
+    "src/revoex/NHTTP_request.c": re.compile(r"^\s*NHTTPi_memclr\(\(char\*\)request->response, sizeof\(NHTTPResponse\)\);\s*$"),
 }
 
 

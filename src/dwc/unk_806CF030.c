@@ -15,7 +15,7 @@ int fn_806CF030(void) {
 
     while (node != NULL) {
         next = node->mNext;
-        fn_806A7400(12, node, 0);
+        DWC_Free(12, node, 0);
         sNodes = next;
         node = next;
     }

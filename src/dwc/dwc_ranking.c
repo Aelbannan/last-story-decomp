@@ -24,27 +24,27 @@ static inline u32 DWCi_HToLE(u32 value) {
     return ((value >> 24) | ((value >> 8) & 0xFF00)) | ((value << 24) | ((value << 8) & 0xFF0000));
 }
 
-void fn_806D52B0(BOOL isDevelopment, const char* key) {
-    fn_806D3BF0(isDevelopment ? DWC_GAMESTATS_RELEASE : DWC_GAMESTATS_DEVELOPMENT, key);
+void DWCi_RankingSessionInitialize(BOOL isDevelopment, const char* key) {
+    DWCi_EncSessionInitialize(isDevelopment ? DWC_GAMESTATS_RELEASE : DWC_GAMESTATS_DEVELOPMENT, key);
 }
 
-int fn_806D52C0(void) {
-    return fn_806D3D70();
+int DWCi_RankingSessionProcess(void) {
+    return DWCi_EncSessionProcess();
 }
 
-void fn_806D52D0(void) {
-    fn_806D3F50();
+void DWCi_RankingSessionCancel(void) {
+    DWCi_EncSessionCancel();
 }
 
-void fn_806D52E0(void) {
-    fn_806D3F90();
+void DWCi_RankingSessionShutdown(void) {
+    DWCi_EncSessionShutdown();
 }
 
-char* fn_806D52F0(int* size) {
-    return fn_806D4030(size);
+char* DWCi_RankingSessionGetResponse(int* size) {
+    return DWCi_EncSessionGetResponse(size);
 }
 
-int fn_806D5300(u32 category, int profileId, u32 region, int score, const void* data, u32 size) {
+int DWCi_RankingSessionPutAsync(u32 category, int profileId, u32 region, int score, const void* data, u32 size) {
     PutHeader header;
     int result;
     u8* buffer;
@@ -54,19 +54,19 @@ int fn_806D5300(u32 category, int profileId, u32 region, int score, const void* 
     header.mScore = DWCi_HToLE(score);
     header.mSize = DWCi_HToLE(size);
 
-    buffer = fn_806A72E0(7, size + sizeof(header));
+    buffer = DWC_Alloc(7, size + sizeof(header));
     if (buffer == NULL) {
         return DWC_GAMESTATS_NO_MEMORY;
     }
 
     memcpy(buffer, &header, sizeof(header));
     memcpy(buffer + sizeof(header), data, size);
-    result = fn_806D42D0("/web/client/put2.asp", profileId, buffer, size + sizeof(header), NULL);
-    fn_806A7400(7, buffer, 0);
+    result = DWCi_EncSessionGetAsync("/web/client/put2.asp", profileId, buffer, size + sizeof(header), NULL);
+    DWC_Free(7, buffer, 0);
     return result;
 }
 
-int fn_806D5420(int mode, u32 category, int profileId, u32 region, const DWCRankingParam* param) {
+int DWCi_RankingSessionGetAsync(int mode, u32 category, int profileId, u32 region, const DWCRankingParam* param) {
     DWCRankingParam request = *param;
     GetHeader header;
     int result;
@@ -83,20 +83,20 @@ int fn_806D5420(int mode, u32 category, int profileId, u32 region, const DWCRank
         *word = DWCi_HToLE(*word);
     }
 
-    buffer = fn_806A72E0(7, request.mSize + sizeof(header));
+    buffer = DWC_Alloc(7, request.mSize + sizeof(header));
     if (buffer == NULL) {
         return DWC_GAMESTATS_NO_MEMORY;
     }
 
     memcpy(buffer, &header, sizeof(header));
     memcpy(buffer + sizeof(header), &request.u, request.mSize);
-    result = fn_806D42D0("/web/client/get2.asp", profileId, buffer, request.mSize + sizeof(header), fn_806D55A0);
-    fn_806A7400(7, buffer, 0);
+    result = DWCi_EncSessionGetAsync("/web/client/get2.asp", profileId, buffer, request.mSize + sizeof(header), DWCi_RankingSessionVaridateResponse);
+    DWC_Free(7, buffer, 0);
     return result;
 }
 
 // Converts an answer from little endian order.
-BOOL fn_806D55A0(char* response, int size) {
+BOOL DWCi_RankingSessionVaridateResponse(char* response, int size) {
     u32* words = (u32*)response;
 
     if (size > 0) {
@@ -121,7 +121,7 @@ BOOL fn_806D55A0(char* response, int size) {
                     int j;
 
                     if ((char*)&words[position + 5] > response + size) {
-                        fn_806A76B0(DWC_ERROR, "memory access over\n");
+                        DWC_Printf(DWC_ERROR, "memory access over\n");
                         return FALSE;
                     }
                     for (j = 0; j < 6; j++) {
@@ -134,7 +134,7 @@ BOOL fn_806D55A0(char* response, int size) {
                 break;
             }
             default:
-                fn_806A76B0(DWC_ERROR, "Invalid RNK_GET mode : %d\n", words[0]);
+                DWC_Printf(DWC_ERROR, "Invalid RNK_GET mode : %d\n", words[0]);
                 return FALSE;
         }
     }

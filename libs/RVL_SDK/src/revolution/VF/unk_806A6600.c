@@ -25,31 +25,31 @@ static inline void Unlock(void) {
 }
 
 // 0x806A6600: starts the library. The heap is optional.
-void fn_806A6600(void* heapStart, u32 heapSize) {
+void VFInitEx(void* heapStart, u32 heapSize) {
     InitMutex();
     Lock();
     if (!sIsInitialized) {
         VFSysInit(heapStart, heapSize);
-        fn_806A5DC0(0, 0);
+        VFipdm_init_diskmanager(0, 0);
         VFipf2_init_prfile2(0, NULL);
         dHash_InitHashTable();
-        fn_806A6A80(0);
+        VFSysSetTimeStampCallback(0);
         sIsInitialized = TRUE;
     }
     Unlock();
 }
 
 // 0x806A66D0: ends the library
-void fn_806A66D0(void) {
+void VFFinalize(void) {
     Lock();
     if (sIsInitialized) {
-        fn_806A68F0();
+        VFSysFinalize();
         sIsInitialized = FALSE;
     }
     Unlock();
 }
 
 // 0x806A6740
-BOOL fn_806A6740(void) {
+BOOL VFIsAvailable(void) {
     return sIsInitialized != FALSE;
 }

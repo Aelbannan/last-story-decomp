@@ -89,7 +89,7 @@ MP::Manager2* lbl_8087F610;
 int lbl_8087E160 = 1;  // version, sent as ManagerMP::GetVersionKey() when the consoles look for each other
 
 extern "C" {
-int fn_80698828(int type);
+int NETGetStartupErrorCode(int type);
 wchar_t* fn_8068B2A0(int value, wchar_t* text, int radix);
 }
 
@@ -2614,7 +2614,7 @@ int Manager2::fn_804DC378(int status) {
     }
     char text[256];
     char* fields[FIELD_NUM_OF];
-    fn_806ABEE0(text);
+    DWC_GetOwnStatusString(text);
     if (!fn_804DBE28(text, fields)) {
         return 0;
     }
@@ -2650,7 +2650,7 @@ int Manager2::fn_804DC454(int status) {
     atn::Font::instance_->ConvertSjis(key, list->fn_8050F468().c_str(), list->fn_8050F468().size() * sizeof(wchar_t));
     sprintf(text, "%s,%s,%s,%s,%s,%s", statusText != 0 ? statusText : "", modeText != 0 ? modeText : "", name, num, max,
             key);
-    return fn_806ABE70(text);
+    return DWC_SetOwnStatusString(text);
 }
 
 bool Manager2::fn_804DC688() {
@@ -2669,7 +2669,7 @@ bool Manager2::fn_804DC688() {
     atn::Font::instance_->ConvertSjis(key, list->fn_8050F468().c_str(), list->fn_8050F468().size() * sizeof(wchar_t));
     const char* mode = "9";
     sprintf(text, "%s,%s,%s,%s,%s,%s", lbl_80791190[0], mode, name, "", "", key);
-    return fn_806ABE70(text) != 0;
+    return DWC_SetOwnStatusString(text) != 0;
 }
 
 int Manager2::fn_804DC7C4(int no) {
@@ -5488,7 +5488,7 @@ int fn_804ED76C(atn::net::UserSetting* data, int write) {
 int fn_804EDB10(int server, void* param) {
     int result = 128 << 16;
     const atn::net::UserData* list = lbl_8087F628->GetUserData();
-    int version = fn_806B3AE0(server, ManagerMP::GetVersionKey(), 66666);
+    int version = DWC_GetMatchIntValue(server, ManagerMP::GetVersionKey(), 66666);
     if (version == 66666 || version != lbl_8087E160) {
         goto error;
     }
@@ -5497,14 +5497,14 @@ int fn_804EDB10(int server, void* param) {
         if (key.mType == 1) {
             if ((key.mUnk20 & 1) != 1) {
                 const char* none = "notexiststring";
-                const char* value = fn_806B3B80(server, key.mKey.c_str(), none);
+                const char* value = DWC_GetMatchStringValue(server, key.mKey.c_str(), none);
                 if (strcmp(none, value) == 0 || strcmp(key.mString.c_str(), value) != 0) {
                     goto error;
                 }
             }
         } else if (key.mType == 2) {
             if ((key.mUnk20 & 1) != 1) {
-                int value = fn_806B3AE0(server, key.mKey.c_str(), 66666);
+                int value = DWC_GetMatchIntValue(server, key.mKey.c_str(), 66666);
                 if (value == 66666 || value != key.mNumber) {
                     goto error;
                 }
@@ -5514,7 +5514,7 @@ int fn_804EDB10(int server, void* param) {
         }
     }
     if (lbl_8087F628->GetUnk25C() != 1) {
-        int value = fn_806B3AE0(server, list->fn_8050F8B4(3), 66666);
+        int value = DWC_GetMatchIntValue(server, list->fn_8050F8B4(3), 66666);
         if (value == 66666) {
             goto error;
         }
@@ -7820,7 +7820,7 @@ const wchar_t* Manager2::fn_804FAF4C(int* code, int type) {
     mUnk9750 = -1;
     if (*code < 10000) {
         if (*code == 5) {
-            *code = -fn_80698828(type);
+            *code = -NETGetStartupErrorCode(type);
         } else if (*code == 7) {
             mUnk9750 = 139;
         } else if (*code == 15) {

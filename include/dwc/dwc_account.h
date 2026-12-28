@@ -59,49 +59,49 @@ typedef struct DWCUserData {
 } DWCUserData;
 
 // Login ids
-u64 fn_806CF090(const DWCAccount* account);
-u32 fn_806CF0A0(const DWCAccount* account);
-void fn_806CF0B0(DWCAccount* account, u64 userId);
-void fn_806CF0D0(DWCAccount* account, u32 playerId);
+u64 DWCi_Acc_GetUserId(const DWCAccount* account);
+u32 DWCi_Acc_GetPlayerId(const DWCAccount* account);
+void DWCi_Acc_SetUserId(DWCAccount* account, u64 userId);
+void DWCi_Acc_SetPlayerId(DWCAccount* account, u32 playerId);
 
 // Friend list entries
-BOOL fn_806CF0E0(const DWCAccount* account);
+BOOL DWC_IsBuddyFriendData(const DWCAccount* account);
 BOOL fn_806CF130(const DWCAccount* account);
 BOOL fn_806CF160(const DWCAccount* account);
 BOOL fn_806CF190(const DWCAccount* account);
 BOOL fn_806CF1A0(const DWCAccount* account);
-int fn_806CF1B0(const DWCAccount* account);
-void fn_806CF1C0(DWCAccount* account);
+int DWC_GetFriendDataType(const DWCAccount* account);
+void DWCi_SetBuddyFriendData(DWCAccount* account);
 void fn_806CF200(DWCAccount* account, BOOL set);
 void fn_806CF250(DWCAccount* account, BOOL set);
 void fn_806CF2A0(DWCAccount* account, BOOL set);
 
-BOOL fn_806CF2F0(const DWCUserData* userData, u64 friendKey);
-void fn_806CF3A0(u64 value, int bits, char* text);
-void fn_806CF570(const DWCAccount* account, u32 gameCode, char* text);
-void fn_806CF700(DWCUserData* userData, u32 gameCode);
-void fn_806CF960(DWCAccount* account);
-BOOL fn_806CFA30(const DWCAccount* account);
-BOOL fn_806CFA80(const DWCAccount* account);
-BOOL fn_806CFAA0(const DWCUserData* userData);
-BOOL fn_806CFAC0(const DWCAccount* account);
-BOOL fn_806CFAE0(const DWCAccount* account);
-void fn_806CFB00(DWCUserData* userData);
-BOOL fn_806CFB40(const DWCUserData* userData);
-BOOL fn_806CFCC0(const DWCUserData* userData);
-void fn_806CFD00(DWCUserData* userData, const DWCAccount* account, int profileId);
-BOOL fn_806CFE90(const DWCUserData* userData);
-void fn_806CFEA0(DWCUserData* userData);
-void fn_806CFEB0(DWCUserData* userData);
-u64 fn_806D0030(const DWCAccount* account);
-int fn_806D0060(const DWCUserData* userData, const DWCAccount* account);
-u64 fn_806D01C0(const DWCUserData* userData);
-void fn_806D0260(DWCAccount* account, u64 friendKey);
-void fn_806D02E0(DWCAccount* account, int profileId);
-void fn_806D0350(const DWCUserData* userData, const DWCAccount* account, char* text);
-BOOL fn_806D04E0(const DWCAccount* a, const DWCAccount* b);
-void fn_806D05A0(const DWCUserData* userData, const DWCAccount* account);
-void fn_806D0810(const DWCUserData* userData);
+BOOL DWC_CheckFriendKey(const DWCUserData* userData, u64 friendKey);
+void DWCi_Acc_U64ToString32(u64 value, int bits, char* text);
+void DWCi_Acc_LoginIdToUserName(const DWCAccount* account, u32 gameCode, char* text);
+void DWCi_Acc_CreateUserData(DWCUserData* userData, u32 gameCode);
+void DWCi_Acc_CreateTempLoginId(DWCAccount* account);
+BOOL DWCi_Acc_CheckConsoleUserId(const DWCAccount* account);
+BOOL DWCi_Acc_IsValidLoginId(const DWCAccount* account);
+BOOL DWCi_Acc_IsAuthentic(const DWCUserData* userData);
+BOOL DWC_IsValidFriendData(const DWCAccount* account);
+BOOL DWCi_Acc_IsValidFriendData(const DWCAccount* account);
+void DWC_CreateUserData(DWCUserData* userData);
+BOOL DWC_CheckUserData(const DWCUserData* userData);
+BOOL DWC_CheckHasProfile(const DWCUserData* userData);
+void DWCi_Acc_SetLoginIdToUserData(DWCUserData* userData, const DWCAccount* account, int profileId);
+BOOL DWC_CheckDirtyFlag(const DWCUserData* userData);
+void DWC_ClearDirtyFlag(DWCUserData* userData);
+void DWCi_Acc_ClearDirty(DWCUserData* userData);
+u64 DWC_GetFriendKey(const DWCAccount* account);
+int DWC_GetGsProfileId(const DWCUserData* userData, const DWCAccount* account);
+u64 DWC_CreateFriendKey(const DWCUserData* userData);
+void DWC_CreateFriendKeyToken(DWCAccount* account, u64 friendKey);
+void DWC_SetGsProfileId(DWCAccount* account, int profileId);
+void DWC_LoginIdToUserName(const DWCUserData* userData, const DWCAccount* account, char* text);
+BOOL DWC_IsEqualFriendData(const DWCAccount* a, const DWCAccount* b);
+void DWC_ReportFriendData(const DWCUserData* userData, const DWCAccount* account);
+void DWC_ReportUserData(const DWCUserData* userData);
 
 #ifdef __cplusplus
 }

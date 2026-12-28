@@ -79,7 +79,7 @@ typedef struct NCDIpConfig {
     u8 mUnk2B8[0x50C];          // +0x2B8
 } NCDIpConfig;
 
-// State of the library. Returned by fn_806A123C, the first member of the context.
+// State of the library. Returned by NHTTPi_GetBgnEndInfoP, the first member of the context.
 typedef struct NHTTPBgnEndInfo {
     NCDIpConfig ipConfig;  // +0x000, filled by NCDGetCurrentIpConfig
     NHTTPAllocFunc alloc;  // +0x7C4
@@ -210,7 +210,7 @@ typedef struct NHTTPThreadInfo {
     char sendBuffer[NHTTP_SEND_BUFFER_SIZE] ALIGN(32);  // +0x360
 } NHTTPThreadInfo;
 
-// The one object of the library, see fn_806A11D4.
+// The one object of the library, see NHTTPi_GetSystemInfoP.
 typedef struct NHTTPContext {
     NHTTPBgnEndInfo bgnEndInfo ALIGN(32);  // +0x000
     NHTTPListInfo listInfo ALIGN(32);      // +0x800
@@ -297,150 +297,150 @@ typedef struct NHTTPAddressInfo {
 } NHTTPAddressInfo;
 
 // NHTTP_bgnend.c
-void fn_8069A0D0(NHTTPBgnEndInfo* info);
-void* fn_8069A100(u32 size, int align);
-void fn_8069A15C(void* block);
-void fn_8069A1A0(NHTTPBgnEndInfo* info, int error);
-void fn_8069A1A8(NHTTPBgnEndInfo* info, int value);
-int fn_8069A1B0(NHTTPBgnEndInfo* info);
-BOOL fn_8069A1B8(NHTTPContext* context, NHTTPAllocFunc alloc, NHTTPFreeFunc free, int priority);
-void fn_8069A348(NHTTPContext* context, NHTTPCallback callback);
+void NHTTPi_InitBgnEndInfo(NHTTPBgnEndInfo* info);
+void* NHTTPi_alloc(u32 size, int align);
+void NHTTPi_free(void* block);
+void NHTTPi_SetError(NHTTPBgnEndInfo* info, int error);
+void NHTTPi_SetSSLError(NHTTPBgnEndInfo* info, int value);
+int NHTTPi_GetSSLError(NHTTPBgnEndInfo* info);
+BOOL NHTTPi_Startup(NHTTPContext* context, NHTTPAllocFunc alloc, NHTTPFreeFunc free, int priority);
+void NHTTPi_CleanupAsync(NHTTPContext* context, NHTTPCallback callback);
 
 // Header fields and POST values
-BOOL fn_8069A438(NHTTPField** list, NHTTPBgnEndInfo* info, const char* name, const char* value);
-NHTTPField* fn_8069A574(NHTTPField** list);
-BOOL fn_8069A5BC(NHTTPRequest* request, NHTTPBgnEndInfo* info, const char* name, const char* value);
-BOOL fn_8069A5DC(NHTTPRequest* request, NHTTPBgnEndInfo* info, const char* name, const char* value);
+BOOL addHdrList(NHTTPField** list, NHTTPBgnEndInfo* info, const char* name, const char* value);
+NHTTPField* NHTTPi_getHdrFromList(NHTTPField** list);
+BOOL NHTTP_AddHeaderField(NHTTPRequest* request, NHTTPBgnEndInfo* info, const char* name, const char* value);
+BOOL NHTTP_AddPostDataAscii(NHTTPRequest* request, NHTTPBgnEndInfo* info, const char* name, const char* value);
 BOOL NHTTPi_AddPostDataBinary(NHTTPRequest* request, NHTTPBgnEndInfo* info, const char* name, const char* value,
                               int length);
 
 // Waiting requests
-void fn_8069A768(NHTTPListInfo* info);
-int fn_8069A778(NHTTPListInfo* info, NHTTPRequest* request);
-BOOL fn_8069A844(NHTTPListInfo* info, NHTTPMutexInfo* mutexInfo, int id);
-void fn_8069A960(NHTTPListInfo* info, NHTTPMutexInfo* mutexInfo);
-NHTTPQueueItem* fn_8069A9B4(NHTTPListInfo* info);
+void NHTTPi_InitListInfo(NHTTPListInfo* info);
+int NHTTPi_setReqQueue(NHTTPListInfo* info, NHTTPRequest* request);
+BOOL NHTTPi_freeReqQueue(NHTTPListInfo* info, NHTTPMutexInfo* mutexInfo, int id);
+void NHTTPi_allFreeReqQueue(NHTTPListInfo* info, NHTTPMutexInfo* mutexInfo);
+NHTTPQueueItem* NHTTPi_getReqFromReqQueue(NHTTPListInfo* info);
 
 // NHTTP_os_RVL.c
-void fn_8069A9B8(NHTTPMutexInfo* info);
-void fn_8069A9C4(NHTTPMutexInfo* info);
-void fn_8069AA04(void);
-void fn_8069AA08(NHTTPMutexInfo* info);
-void fn_8069AA0C(NHTTPMutexInfo* info);
-BOOL fn_8069AA10(NHTTPThreadInfo* info, int priority, u8* stack);
-void fn_8069AAA4(NHTTPThreadInfo* info, NHTTPBgnEndInfo* bgnEndInfo);
-void fn_8069AAEC(NHTTPThreadInfo* info);
-void fn_8069AB14(NHTTPThreadInfo* info);
+void NHTTPi_InitMutexInfo(NHTTPMutexInfo* info);
+void NHTTPi_initLockReqList(NHTTPMutexInfo* info);
+void NHTTPi_exitLockReqList(void);
+void NHTTPi_lockReqList(NHTTPMutexInfo* info);
+void NHTTPi_unlockReqList(NHTTPMutexInfo* info);
+BOOL NHTTPi_createCommThread(NHTTPThreadInfo* info, int priority, u8* stack);
+void NHTTPi_destroyCommThread(NHTTPThreadInfo* info, NHTTPBgnEndInfo* bgnEndInfo);
+void NHTTPi_idleCommThread(NHTTPThreadInfo* info);
+void NHTTPi_kickCommThread(NHTTPThreadInfo* info);
 void NHTTPi_CheckCurrentThread(NHTTPThreadInfo* info, BOOL isOtherThread);
-void* fn_8069ABB8(void* arg);
+void* NHTTPi_CommThreadProc(void* arg);
 
 // Requests, the received header and the sockets
-int fn_8069ABDC(const NHTTPResponse* response, int pos, int end, int* colon, int* newlineLength);
-int fn_8069ADD4(const NHTTPResponse* response, int pos, int end);
-int fn_8069AECC(const NHTTPResponse* response, int pos, int end, const char* text, char delimiter);
-BOOL fn_8069B0BC(NHTTPResponse* response, char* dst, int pos, int size);
-BOOL fn_8069B200(NHTTPResponse* response, u32 length);
-int fn_8069B21C(NHTTPMutexInfo* mutexInfo, NHTTPRequest* request, int socket, int offset, int flags);
-int fn_8069B23C(NHTTPMutexInfo* mutexInfo, NHTTPRequest* request, int socket, u32 offset, int size, int flags);
-void fn_8069B278(NHTTPCurrentInfo* info);
-NHTTPRequest* fn_8069B284(NHTTPBgnEndInfo* info, const char* url, int method, char* buffer, u32 bufferSize,
+int NHTTPi_findNextLineHdrRecvBuf(const NHTTPResponse* response, int pos, int end, int* colon, int* newlineLength);
+int NHTTPi_skipSpaceHdrRecvBuf(const NHTTPResponse* response, int pos, int end);
+int NHTTPi_compareTokenN_HdrRecvBuf(const NHTTPResponse* response, int pos, int end, const char* text, char delimiter);
+BOOL NHTTPi_loadFromHdrRecvBuf(NHTTPResponse* response, char* dst, int pos, int size);
+BOOL NHTTPi_isRecvBufFull(NHTTPResponse* response, u32 length);
+int NHTTPi_RecvBuf(NHTTPMutexInfo* mutexInfo, NHTTPRequest* request, int socket, int offset, int flags);
+int NHTTPi_RecvBufN(NHTTPMutexInfo* mutexInfo, NHTTPRequest* request, int socket, u32 offset, int size, int flags);
+void NHTTPi_InitRequestInfo(NHTTPCurrentInfo* info);
+NHTTPRequest* NHTTP_CreateRequest(NHTTPBgnEndInfo* info, const char* url, int method, char* buffer, u32 bufferSize,
                           void* userParam, NHTTPBufferFullCallback bufferFullCallback,
                           NHTTPFreeBufferCallback freeBufferCallback);
-void fn_8069B8AC(NHTTPContext* context, NHTTPRequest* request);
-int fn_8069BA88(NHTTPContext* context, NHTTPRequest* request);
-BOOL fn_8069BB48(NHTTPContext* context, int id);
-void fn_8069BCB4(NHTTPMutexInfo* mutexInfo, NHTTPResponse* response);
-int fn_8069BD80(const NHTTPResponse* response, const char* name, int* start);
-int fn_8069BEB4(int socket);
-int fn_8069BF0C(NHTTPRequest* request);
-int fn_8069BFE0(NHTTPMutexInfo* mutexInfo, NHTTPRequest* request, int socket);
-int fn_8069C04C(NHTTPBgnEndInfo* info, NHTTPMutexInfo* mutexInfo, NHTTPRequest* request, int socket, u32 address,
+void NHTTP_DestroyRequest(NHTTPContext* context, NHTTPRequest* request);
+int NHTTP_SendRequestAsync(NHTTPContext* context, NHTTPRequest* request);
+BOOL NHTTP_CancelRequestAsync(NHTTPContext* context, int id);
+void NHTTP_DestroyResponse(NHTTPMutexInfo* mutexInfo, NHTTPResponse* response);
+int NHTTPi_getHeaderValue(const NHTTPResponse* response, const char* name, int* start);
+int NHTTPi_SocCheckKeepAlive(int socket);
+int NHTTPi_SocOpen(NHTTPRequest* request);
+int NHTTPi_SocClose(NHTTPMutexInfo* mutexInfo, NHTTPRequest* request, int socket);
+int NHTTPi_SocConnect(NHTTPBgnEndInfo* info, NHTTPMutexInfo* mutexInfo, NHTTPRequest* request, int socket, u32 address,
                 int port);
-int fn_8069C10C(NHTTPBgnEndInfo* info, NHTTPMutexInfo* mutexInfo, NHTTPRequest* request, int socket);
-int fn_8069C2BC(NHTTPConnection* connection, int socket, char* dst, int size, int flags);
-int fn_8069C3C8(NHTTPMutexInfo* mutexInfo, NHTTPRequest* request, int socket, char* buffer, int size, int flags);
-int fn_8069C4A4(int socket, const char* data, u32 size, int flags);
-int fn_8069C63C(const NHTTPRequest* request, int socket, const char* data, int size, int flags);
-void fn_8069C6E8(NHTTPMutexInfo* mutexInfo, NHTTPRequest* request, int socket);
-u32 fn_8069C73C(NHTTPRequest* request, const char* host);
-BOOL fn_8069B9B0(NHTTPMutexInfo* mutexInfo, NHTTPRequest* request);
-void fn_8069BC0C(NHTTPContext* context);
-void fn_8069C7B0(char* dst, const char* src, u32 size);
-int fn_8069C7B4(const char* text);
-int fn_8069C7B8(const char* a, const char* b);
-void fn_8069C7BC(char* dst, u32 size);
-int fn_8069C7C8(const char* a, const char* b, int length);
-int fn_8069C894(const char* text);
-int fn_8069C904(const char* data, int size);
-int fn_8069C978(char* dst, char c);
-int fn_8069CA18(const char* text, int length);
-int fn_8069CB3C(const char* text, int length);
-int fn_8069CBDC(char* dst, u32 value);
-int fn_8069CD58(const char* a, const char* b);
-int fn_8069CE0C(const char* text, u32 length);
-int fn_8069CE9C(const char* data, int length, const char* pattern, int patternLength);
-int fn_8069CF48(char* dst, const char* src);
-void fn_8069D124(NHTTPThreadInfo* info);
-void fn_8069D130(NHTTPThreadInfo* info);
-BOOL fn_8069D13C(NHTTPThreadInfo* info);
-BOOL fn_8069D144(const char* last, int pos);
-int fn_8069D20C(NHTTPRequest* request, char* buffer, int socket, int* pos, const char* data, int size);
-BOOL fn_8069D2EC(NHTTPMutexInfo* mutexInfo, NHTTPRequest* request, const char* name, int* size, int encoding);
-int fn_8069D3F0(NHTTPMutexInfo* mutexInfo, NHTTPRequest* request, char* buffer, const char* name, int socket, int* pos,
+int NHTTPi_SocSSLConnect(NHTTPBgnEndInfo* info, NHTTPMutexInfo* mutexInfo, NHTTPRequest* request, int socket);
+int NHTTPi_SocRecv_sub(NHTTPConnection* connection, int socket, char* dst, int size, int flags);
+int NHTTPi_SocRecv(NHTTPMutexInfo* mutexInfo, NHTTPRequest* request, int socket, char* buffer, int size, int flags);
+int NHTTPi_SocSend_sub(int socket, const char* data, u32 size, int flags);
+int NHTTPi_SocSend(const NHTTPRequest* request, int socket, const char* data, int size, int flags);
+void NHTTPi_SocCancel(NHTTPMutexInfo* mutexInfo, NHTTPRequest* request, int socket);
+u32 NHTTPi_resolveHostname(NHTTPRequest* request, const char* host);
+BOOL NHTTPi_destroyRequestObject(NHTTPMutexInfo* mutexInfo, NHTTPRequest* request);
+void NHTTPi_cancelAllRequests(NHTTPContext* context);
+void NHTTPi_memcpy(char* dst, const char* src, u32 size);
+int NHTTPi_strlen(const char* text);
+int NHTTPi_strcmp(const char* a, const char* b);
+void NHTTPi_memclr(char* dst, u32 size);
+int NHTTPi_strnicmp(const char* a, const char* b, int length);
+int NHTTPi_getUrlEncodedSize(const char* text);
+int NHTTPi_getUrlEncodedSize2(const char* data, int size);
+int NHTTPi_encodeUrlChar(char* dst, char c);
+int NHTTPi_strToHex(const char* text, int length);
+int NHTTPi_strToInt(const char* text, int length);
+int NHTTPi_intToStr(char* dst, u32 value);
+int NHTTPi_compareToken(const char* a, const char* b);
+int NHTTPi_strtonum(const char* text, u32 length);
+int NHTTPi_memfind(const char* data, int length, const char* pattern, int patternLength);
+int NHTTPi_Base64Encode(char* dst, const char* src);
+void NHTTPi_InitThreadInfo(NHTTPThreadInfo* info);
+void NHTTPi_IsCreateCommThreadMessageQueueOn(NHTTPThreadInfo* info);
+BOOL NHTTPi_IsCreateCommThreadMessageQueue(NHTTPThreadInfo* info);
+BOOL NHTTPi_CheckHeaderEnd(const char* last, int pos);
+int NHTTPi_SaveBuf(NHTTPRequest* request, char* buffer, int socket, int* pos, const char* data, int size);
+BOOL NHTTPi_GetPostContentlength(NHTTPMutexInfo* mutexInfo, NHTTPRequest* request, const char* name, int* size, int encoding);
+int NHTTPi_SendPostData(NHTTPMutexInfo* mutexInfo, NHTTPRequest* request, char* buffer, const char* name, int socket, int* pos,
                 int encoding);
-BOOL fn_8069D580(NHTTPMutexInfo* mutexInfo, NHTTPResponse* response);
-int fn_8069D64C(NHTTPThreadState* state, const char* data, int size);
-int fn_8069D6F8(NHTTPThreadState* state);
-BOOL fn_8069D9A0(NHTTPThreadState* state);
-int fn_8069DB98(NHTTPThreadState* state);
-int fn_8069DC90(NHTTPThreadState* state);
-int fn_8069DE18(NHTTPThreadState* state);
-int fn_8069E1BC(NHTTPThreadState* state);
-void fn_8069E480(NHTTPThreadState* state);
-BOOL fn_8069E600(NHTTPThreadState* state);
-BOOL fn_8069E6B8(NHTTPThreadState* state);
-BOOL fn_8069E80C(NHTTPThreadState* state);
-int fn_8069E9C8(NHTTPThreadState* state);
-int fn_8069EB1C(NHTTPThreadState* state);
-BOOL fn_8069EFB8(NHTTPThreadState* state);
-BOOL fn_8069F1A4(NHTTPThreadState* state);
-BOOL fn_8069F4D4(NHTTPThreadState* state);
-void fn_8069FAC4(void);
+BOOL NHTTPi_BufFull(NHTTPMutexInfo* mutexInfo, NHTTPResponse* response);
+int NHTTPi_SendData(NHTTPThreadState* state, const char* data, int size);
+int NHTTPi_SendProxyConnectMethod(NHTTPThreadState* state);
+BOOL NHTTPi_RecvProxyConnectHeader(NHTTPThreadState* state);
+int NHTTPi_SendHeaderList(NHTTPThreadState* state);
+int NHTTPi_SendProcPostDataRaw(NHTTPThreadState* state);
+int NHTTPi_SendProcPostDataBinary(NHTTPThreadState* state);
+int NHTTPi_SendProcPostDataAscii(NHTTPThreadState* state);
+void NHTTPi_ThreadReqEnd(NHTTPThreadState* state);
+BOOL NHTTPi_ThreadExecReqQueue(NHTTPThreadState* state);
+BOOL NHTTPi_ThreadHostAddrProc(NHTTPThreadState* state);
+BOOL NHTTPi_ThreadConnectProc(NHTTPThreadState* state);
+int NHTTPi_ThreadProxyProc(NHTTPThreadState* state);
+int NHTTPi_ThreadSendProc(NHTTPThreadState* state);
+BOOL NHTTPi_ThreadRecvHeaderProc(NHTTPThreadState* state);
+BOOL NHTTPi_ThreadParseHeaderProc(NHTTPThreadState* state);
+BOOL NHTTPi_ThreadRecvBodyProc(NHTTPThreadState* state);
+void NHTTPi_CommThreadProcMain(void);
 NHTTPConnection* fn_8069FCC8(const char* url, int method, char* buffer, u32 bufferSize,
                              NHTTPConnectionCallback callback, void* userParam);
-int fn_8069FE10(NHTTPConnection* handle);
-int fn_8069FE9C(NHTTPConnection* handle, char** buffer, int* bufferSize);
-void* fn_8069FF38(NHTTPConnection* handle);
-int fn_8069FFAC(NHTTPConnection* handle);
+int NHTTPStartConnection(NHTTPConnection* handle);
+int NHTTPGetBodyBuffer(NHTTPConnection* handle, char** buffer, int* bufferSize);
+void* NHTTPGetUserParam(NHTTPConnection* handle);
+int NHTTPGetConnectionError(NHTTPConnection* handle);
 
 // Connections
-NHTTPConnection* fn_806A0DAC(NHTTPMutexInfo* mutexInfo, NHTTPResponse* response);
-NHTTPConnection* fn_806A0DA4(NHTTPMutexInfo* mutexInfo, NHTTPRequest* request);
-NHTTPConnection* fn_806A0DB4(NHTTPMutexInfo* mutexInfo, NHTTPConnection* connection);
-NHTTPResponse* fn_806A0D6C(NHTTPMutexInfo* mutexInfo, NHTTPConnection* connection);
-void fn_806A0B48(NHTTPConnection* connection);
-NHTTPConnection* fn_806A0BC4(NHTTPMutexInfo* mutexInfo, void* handle, u32 mode);
-int fn_806A0CD4(NHTTPMutexInfo* mutexInfo, NHTTPConnection* connection);
-int fn_806A0D04(NHTTPMutexInfo* mutexInfo, NHTTPConnection* connection);
-NHTTPRequest* fn_806A0D34(NHTTPMutexInfo* mutexInfo, NHTTPConnection* connection);
-NHTTPRequest* fn_806A0DBC(NHTTPMutexInfo* mutexInfo, NHTTPRequest* handle);
-NHTTPResponse* fn_806A0E00(NHTTPMutexInfo* mutexInfo, NHTTPResponse* handle);
-int fn_806A1270(NHTTPConnection* connection);
-int fn_806A0E64(NHTTPMutexInfo* mutexInfo, NHTTPConnection* connection, const char* name, int offset);
-void fn_806A0F4C(NHTTPMutexInfo* mutexInfo, NHTTPConnection* connection);
-void fn_806A1064(NHTTPMutexInfo* mutexInfo, NHTTPConnection* connection);
-void fn_806A1260(NHTTPConnection* connection, int length);
-int fn_806A0E44(void);
-void fn_806A117C(NHTTPMutexInfo* mutexInfo, NHTTPConnection* connection);
+NHTTPConnection* NHTTPi_Response2Connection(NHTTPMutexInfo* mutexInfo, NHTTPResponse* response);
+NHTTPConnection* NHTTPi_Request2Connection(NHTTPMutexInfo* mutexInfo, NHTTPRequest* request);
+NHTTPConnection* NHTTPi_GetConnection(NHTTPMutexInfo* mutexInfo, NHTTPConnection* connection);
+NHTTPResponse* NHTTPi_Connection2Response(NHTTPMutexInfo* mutexInfo, NHTTPConnection* connection);
+void NHTTPi_NotifyCompletion(NHTTPConnection* connection);
+NHTTPConnection* NHTTPi_ControlConnectionList(NHTTPMutexInfo* mutexInfo, void* handle, u32 mode);
+int NHTTPi_CommitConnectionList(NHTTPMutexInfo* mutexInfo, NHTTPConnection* connection);
+int NHTTPi_OmitConnectionList(NHTTPMutexInfo* mutexInfo, NHTTPConnection* connection);
+NHTTPRequest* NHTTPi_Connection2Request(NHTTPMutexInfo* mutexInfo, NHTTPConnection* connection);
+NHTTPRequest* NHTTPi_GetRequest(NHTTPMutexInfo* mutexInfo, NHTTPRequest* handle);
+NHTTPResponse* NHTTPi_GetResponse(NHTTPMutexInfo* mutexInfo, NHTTPResponse* handle);
+int NHTTPi_GetVirtualContentLength(NHTTPConnection* connection);
+int NHTTPi_PostSendCallback(NHTTPMutexInfo* mutexInfo, NHTTPConnection* connection, const char* name, int offset);
+void NHTTPi_BufferFullCallback(NHTTPMutexInfo* mutexInfo, NHTTPConnection* connection);
+void NHTTPi_ReceivedCallback(NHTTPMutexInfo* mutexInfo, NHTTPConnection* connection);
+void NHTTPi_SetVirtualContentLength(NHTTPConnection* connection, int length);
+int NHTTPi_GetConnectionListLength(void);
+void NHTTPi_CompleteCallback(NHTTPMutexInfo* mutexInfo, NHTTPConnection* connection);
 
 // Context
-NHTTPContext* fn_806A11D4(void);
-NHTTPBgnEndInfo* fn_806A123C(NHTTPContext* context);
-NHTTPListInfo* fn_806A1240(NHTTPContext* context);
-NHTTPCurrentInfo* fn_806A1248(NHTTPContext* context);
-NHTTPThreadInfo* fn_806A1250(NHTTPContext* context);
-NHTTPMutexInfo* fn_806A1258(NHTTPContext* context);
-void fn_806A1288(void);
+NHTTPContext* NHTTPi_GetSystemInfoP(void);
+NHTTPBgnEndInfo* NHTTPi_GetBgnEndInfoP(NHTTPContext* context);
+NHTTPListInfo* NHTTPi_GetListInfoP(NHTTPContext* context);
+NHTTPCurrentInfo* NHTTPi_GetReqInfoP(NHTTPContext* context);
+NHTTPThreadInfo* NHTTPi_GetThreadInfoP(NHTTPContext* context);
+NHTTPMutexInfo* NHTTPi_GetMutexInfoP(NHTTPContext* context);
+void NHTTPi_InitConnectionList(void);
 
 extern const char lbl_80767260[];
 

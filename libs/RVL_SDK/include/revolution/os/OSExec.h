@@ -16,8 +16,7 @@ typedef struct OSExecParams {
 } OSExecParams;
 
 extern BOOL __OSInReboot;
-extern void* lbl_8087FBF8;
-#define __OSNextPartitionType lbl_8087FBF8
+extern void* __OSNextPartitionType;
 
 void __OSGetExecParams(OSExecParams* out);
 void __OSLaunchMenu(void);

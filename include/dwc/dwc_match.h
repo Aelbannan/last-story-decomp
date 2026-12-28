@@ -215,14 +215,14 @@ typedef struct DWCMatchControl {
     /* 0x908 */ BOOL mUnk908;
 } DWCMatchControl;
 
-BOOL fn_806B3160(void); // cancels the matching
+BOOL DWC_CancelMatching(void); // cancels the matching
 
 void DWCi_MatchInit(DWCMatchControl* control, GPConnection* connection, GT2Socket* socket,
                  GT2ConnectionCallbacks* callbacks, const char* gameName, const char* secretKey, DWCAccount* list,
                  int listLength);
 
 // Start a match with anybody, as a server, and as a client of a server
-void fn_806B42B0(int type, u8 maxNodeNum, const char* filter, DWCConnectCallback callback, void* param,
+void DWCi_ConnectToAnybodyAsync(int type, u8 maxNodeNum, const char* filter, DWCConnectCallback callback, void* param,
                  DWCNewClientCallback newClientCallback, void* newClientParam, DWCEvalCallback evalCallback,
                  void* evalParam, DWCAttemptCallback attemptCallback, const u8* userData, void* attemptParam);
 void DWCi_ConnectToFriendsAsync(int type, const u8* friendIndices, int friendNum, u8 maxNodeNum,
@@ -232,126 +232,126 @@ void DWCi_ConnectToFriendsAsync(int type, const u8* friendIndices, int friendNum
 void DWCi_ConnectToGameServerByGroupID(int type, u32 groupId, DWCConnectCallback callback, void* param,
                                        DWCNewClientCallback newClientCallback, void* newClientParam,
                                        DWCAttemptCallback attemptCallback, const u8* userData, void* attemptParam);
-void fn_806B4940(int type, u8 maxNodeNum, DWCConnectCallback callback, void* param,
+void DWCi_SetupGameServer(int type, u8 maxNodeNum, DWCConnectCallback callback, void* param,
                  DWCNewClientCallback newClientCallback, void* newClientParam, DWCAttemptCallback attemptCallback,
                  const u8* userData, void* attemptParam);
-void fn_806B4D20(int type, int serverProfileId, DWCConnectCallback callback, void* param,
+void DWCi_ConnectToGameServerAsync(int type, int serverProfileId, DWCConnectCallback callback, void* param,
                  DWCNewClientCallback newClientCallback, void* newClientParam, DWCAttemptCallback attemptCallback,
                  const u8* userData, void* attemptParam);
-void fn_806B5860(BOOL isMatching); // process
+void DWCi_MatchProcess(BOOL isMatching); // process
 
 // Callbacks of the GT2 socket
-GT2Bool fn_806B8430(GT2Socket socket, unsigned int ip, unsigned short port, GT2Byte* message, int size);
-void fn_806B85B0(GT2Socket socket, GT2Connection connection, unsigned int ip, unsigned short port, int latency,
+GT2Bool DWCi_GT2UnrecognizedMessageCallback(GT2Socket socket, unsigned int ip, unsigned short port, GT2Byte* message, int size);
+void DWCi_GT2ConnectAttemptCallback(GT2Socket socket, GT2Connection connection, unsigned int ip, unsigned short port, int latency,
                  GT2Byte* message, int size);
-void fn_806B8D60(GT2Connection connection, GT2Result result, GT2Byte* message, int size);
+void DWCi_GT2ConnectedCallback(GT2Connection connection, GT2Result result, GT2Byte* message, int size);
 
-void fn_806B9410(GPConnection* connection, int profileId, char* message);
-void fn_806B9500(int error, int code);
-void fn_806B9740(void); // clears the keys of the reporting library
+void DWCi_MatchGPRecvBuddyMsgCallback(GPConnection* connection, int profileId, char* message);
+void DWCi_StopMatching(int error, int code);
+void DWCi_ClearQR2Key(void); // clears the keys of the reporting library
 
-BOOL fn_806BAE10(int error, int code, int profileId);
+BOOL DWCi_ProcessMatchClosing(int error, int code, int profileId);
 // Sends the state of the matching as the status of the player.
-GPResult fn_806BB440(int status);
+GPResult DWCi_GPSetServerStatus(int status);
 
-void fn_806BB3F0(int profileId);
-void fn_806BB5E0(void); // end of the module
-BOOL fn_806BB6A0(void); // TRUE if the module is not initialised
-void fn_806BBCA0(void);
+void DWCi_ProcessMatchSCClosing(int profileId);
+void DWCi_ShutdownMatch(void); // end of the module
+BOOL DWCi_IsShutdownMatch(void); // TRUE if the module is not initialised
+void DWCi_CloseMatch(void);
 
 // TRUE if the matching of a friend is locked.
-BOOL fn_806CD3E0(const GPBuddyStatus* status);
+BOOL DWCi_IsLockedBuddyStatus(const GPBuddyStatus* status);
 
 // Data and unreliable commands of the library from another console
-void fn_806B97B0(u8 aid, u16 type, u32* message);
-void fn_806B9820(u8 aid, u16 type, u32* message);
-void fn_806C9CE0(const u8* message, u32 size);
+void DWCi_ProcessMatchSynPacket(u8 aid, u16 type, u32* message);
+void DWCi_ProcessMatchSynPacketSub_Hybrid(u8 aid, u16 type, u32* message);
+void DWCi_HandleGT2UnreliableMatchCommandMessage(const u8* message, u32 size);
 
-BOOL fn_806CB4C0(void); // TRUE if this console is the backup of the server
-int fn_806CB8F0(BOOL isForced); // tells the clients which consoles are alive
-BOOL fn_806CCB40(void);
-void fn_806CCB70(DWCMatchState state);
-BOOL fn_806CCC70(void);
-void fn_806CCC90(void); // forgets all consoles
-int fn_806CCCB0(void); // number of consoles
-BOOL fn_806CCCC0(u8 aid); // forgets a console
-DWCNodeInfo* fn_806CCEA0(void); // the server
-DWCNodeInfo* fn_806CCED0(int index);
-DWCNodeInfo* fn_806CCF00(int profileId);
-DWCNodeInfo* fn_806CCF50(u8 aid);
-int fn_806CD150(void);
-BOOL fn_806CD3C0(void);
+BOOL DWCi_IsBackupMine(void); // TRUE if this console is the backup of the server
+int DWCi_SendServerPolling(BOOL isForced); // tells the clients which consoles are alive
+BOOL DWCi_IsServerChanging(void);
+void DWCi_SetMatchStatus(DWCMatchState state);
+BOOL DWCi_IsServerChangeEnabled(void);
+void DWCi_NodeInfoList_Clear(void); // forgets all consoles
+int DWCi_NodeInfoList_GetCount(void); // number of consoles
+BOOL DWCi_NodeInfoList_RemoveAID(u8 aid); // forgets a console
+DWCNodeInfo* DWCi_NodeInfoList_GetServerNodeInfo(void); // the server
+DWCNodeInfo* DWCi_NodeInfoList_GetNodeInfoForIndex(int index);
+DWCNodeInfo* DWCi_NodeInfoList_GetNodeInfoForProfileID(int profileId);
+DWCNodeInfo* DWCi_NodeInfoList_GetNodeInfoForAID(u8 aid);
+int DWCi_StopMeshMaking(void);
+BOOL DWCi_IsFullMesh(void);
 void fn_806CD4E0(void);
 
-int fn_806B40C0(int profileId); // starts the reporting library
-void fn_806BAC80(const u32* data);
-void fn_806BB6C0(int level);
-void fn_806BBBA0(u8 connectMode, u8 maxNodeNum, DWCConnectCallback callback, void* param);
+int DWCi_QR2Startup(int profileId); // starts the reporting library
+void DWCi_ProcessMatchPollingPacket(const u32* data);
+void DWCi_ResetMatchParam(int level);
+void DWCi_SetMatchCommonParam(u8 connectMode, u8 maxNodeNum, DWCConnectCallback callback, void* param);
 SBError DWCi_SBUpdateAsync(int profileId);
-NegotiateError fn_806BC4C0(BOOL isChild, int cookie, DWCNodeInfo* node);
+NegotiateError DWCi_NNStartupAsync(BOOL isChild, int cookie, DWCNodeInfo* node);
 
 // Commands to and from the other consoles
-int fn_806BC860(u8 command, int profileId, u32 ip, u16 port, const u32* data, int dataNum);
-BOOL fn_806BCD40(u8 command, int profileId, u32 ip, u16 port, const u32* data, int dataNum);
+int DWCi_SendMatchCommand(u8 command, int profileId, u32 ip, u16 port, const u32* data, int dataNum);
+BOOL DWCi_ProcessRecvMatchCommand(u8 command, int profileId, u32 ip, u16 port, const u32* data, int dataNum);
 
 // Answer to a console that wants to connect
-u8 fn_806BFBA0(int profileId, u32 qr2Ip, u32 qr2Port, u32 matchType, BOOL isGroupId, u32 connectionType,
+u8 DWCi_CheckResvCommand(int profileId, u32 qr2Ip, u32 qr2Port, u32 matchType, BOOL isGroupId, u32 connectionType,
                u8* userData, BOOL isMesh);
-u8 fn_806BFEA0(int profileId, u32 qr2Ip, u32 qr2Port, u32 matchType, BOOL isGroupId, u32 connectionType,
+u8 DWCi_CheckResvCommand_Sub(int profileId, u32 qr2Ip, u32 qr2Port, u32 matchType, BOOL isGroupId, u32 connectionType,
                u8* userData, BOOL isMesh);
-int fn_806C03B0(int profileId, u32 ip, u16 port);
-int fn_806C05F0(int profileId, BOOL isDelayed);
-int fn_806C0980(BOOL isDelayed, BOOL keepIndex, int lastProfileId);
-BOOL fn_806C0C20(int lastProfileId);
-BOOL fn_806C10C0(int profileId, int level);
-BOOL fn_806C1430(int profileId);
-void fn_806C1AC0(int step);
+int DWCi_ProcessResvOK(int profileId, u32 ip, u16 port);
+int DWCi_SendResvCommand(int profileId, BOOL isDelayed);
+int DWCi_SendResvCommandToFriend(BOOL isDelayed, BOOL keepIndex, int lastProfileId);
+BOOL DWCi_RetryReserving(int lastProfileId);
+BOOL DWCi_CancelPreConnectedServerProcessWithResetLevel(int profileId, int level);
+BOOL DWCi_CancelPreConnectedClientProcess(int profileId);
+void DWCi_PostProcessConnection(int step);
 void fn_806C2880(void);
-BOOL fn_806C2F70(void);
-BOOL fn_806C3270(void);
-void fn_806C3670(void);
-void fn_806C3ED0(int level);
-BOOL fn_806C4430(u32 bitmap);
-void fn_806C4740(u8 aid, u16 type);
-BOOL fn_806C4B30(void);
-BOOL fn_806C50A0(int profileId, int command, int clientProfileId);
-BOOL fn_806C57F0(void);
+BOOL DWCi_PostProcessSVConnectionHybrid(void);
+BOOL DWCi_PostProcessSVConnectionFullmesh(void);
+void DWCi_DoCancelMatch(void);
+void DWCi_RestartFromCancel(int level);
+BOOL DWCi_CloseShutdownClientSC(u32 bitmap);
+void DWCi_SendMatchSynPacket(u8 aid, u16 type);
+BOOL DWCi_ProcessMatchSynTimeout(void);
+BOOL DWCi_ProcessCancelMatchSynCommand(int profileId, int command, int clientProfileId);
+BOOL DWCi_ProcessCancelMatchSynTimeout(void);
 
 // Errors of the GameSpy SDK; they return the error, or 0 if the matching can go on.
 int fn_806C5C10(int result); // GP
-int fn_806C5EB0(int result); // server browsing
-int fn_806C6180(int result); // query and reporting
+int DWCi_HandleSBError(int result); // server browsing
+int DWCi_HandleQR2Error(int result); // query and reporting
 int fn_806C6470(int result); // GT2
 
 void DWCi_SBCallback(ServerBrowser browser, SBCallbackReason reason, SBServer server, void* param);
-void fn_806C8700(SBServer server); // logs the server
-BOOL fn_806C89D0(BOOL mustSort);   // evaluates the servers, FALSE if none is left
-void fn_806C8BE0(void);
+void DWCi_SBPrintServerData(SBServer server); // logs the server
+BOOL DWCi_EvaluateServers(BOOL mustSort);   // evaluates the servers, FALSE if none is left
+void DWCi_RandomizeServers(void);
 
 // Callbacks of the reporting library
-void fn_806C8DB0(int key, qr2_buffer_t buffer, void* param);
-void fn_806C9670(int key, int index, qr2_buffer_t buffer, void* param);
-void fn_806C9680(int key, int index, qr2_buffer_t buffer, void* param);
-void fn_806C9690(qr2_key_type type, qr2_keybuffer_t buffer, void* param);
-int fn_806C9790(qr2_key_type type, void* param);
-void fn_806C97A0(qr2_error_t error, char* message, void* param);
-void fn_806C9810(unsigned int ip, unsigned short port, void* param);
-void fn_806C9880(int cookie, void* param);
-void fn_806C9E60(char* message, int length, void* param);
+void DWCi_QR2ServerKeyCallback(int key, qr2_buffer_t buffer, void* param);
+void DWCi_QR2PlayerKeyCallback(int key, int index, qr2_buffer_t buffer, void* param);
+void DWCi_QR2TeamKeyCallback(int key, int index, qr2_buffer_t buffer, void* param);
+void DWCi_QR2KeyListCallback(qr2_key_type type, qr2_keybuffer_t buffer, void* param);
+int DWCi_QR2CountCallback(qr2_key_type type, void* param);
+void DWCi_QR2AddErrorCallback(qr2_error_t error, char* message, void* param);
+void DWCi_QR2PublicAddrCallback(unsigned int ip, unsigned short port, void* param);
+void DWCi_QR2NatnegCallback(int cookie, void* param);
+void DWCi_QR2ClientMsgCallback(char* message, int length, void* param);
 
 // Callbacks of the NAT negotiation
-void fn_806CA020(NegotiateState state, void* param);
-void fn_806CA040(NegotiateResult result, SOCKET socket, struct sockaddr_in* address, void* param);
+void DWCi_NNProgressCallback(NegotiateState state, void* param);
+void DWCi_NNCompletedCallback(NegotiateResult result, SOCKET socket, struct sockaddr_in* address, void* param);
 
-BOOL fn_806CB3A0(void);
-void fn_806CB550(BOOL isNewGroup);
-BOOL fn_806CBB20(u8 aid, BOOL suspend, int reply);
-BOOL fn_806CC020(void);
-BOOL fn_806CC550(BOOL suspend, DWCSuspendCallback callback, void* param);
-BOOL fn_806CC6D0(void);
-BOOL fn_806CC850(BOOL suspend);
-BOOL fn_806CCDB0(int profileId); // forgets a console
-s64 fn_806CCFA0(void);
+BOOL DWCi_SendServerDownQuery(void);
+void DWCi_SetupGameServer_InterChange(BOOL isNewGroup);
+BOOL DWCi_ProcessRequestMatch(u8 aid, BOOL suspend, int reply);
+BOOL DWCi_StartMatch(void);
+BOOL DWCi_RequestSuspendMatchAsync(BOOL suspend, DWCSuspendCallback callback, void* param);
+BOOL DWCi_RequestSuspendMatchProcess(void);
+BOOL DWCi_RequestSuspendMatch(BOOL suspend);
+BOOL DWCi_NodeInfoList_RemoveProfileID(int profileId); // forgets a console
+s64 DWCi_GetNextMeshMakeTryTick(void);
 
 void fn_806CD450(int profileId);
 void fn_806CD460(void);

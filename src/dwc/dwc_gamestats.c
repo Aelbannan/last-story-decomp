@@ -52,8 +52,8 @@ static inline u32 DWCi_HToLE(u32 value) {
 }
 
 static void DWCi_Gamestats_SetError(void) {
-    if (!fn_806A7110()) {
-        fn_806A7130(6, ERROR_GAMESTATS);
+    if (!DWCi_IsError()) {
+        DWCi_SetError(6, ERROR_GAMESTATS);
     }
     sControl.mState = DWC_GAMESTATS_STATE_ERROR;
 }
@@ -63,7 +63,7 @@ static u8 DWCi_Gamestats_Rand(void) {
     return sRandom >> 16;
 }
 
-BOOL fn_806D2D80(const char* gameName, const char* secret, u32 mul, u32 add, u32 mod, u32 mask) {
+BOOL DWCi_EncValidateKey(const char* gameName, const char* secret, u32 mul, u32 add, u32 mod, u32 mask) {
     int i;
     int bits;
 
@@ -104,7 +104,7 @@ BOOL fn_806D2D80(const char* gameName, const char* secret, u32 mul, u32 add, u32
 }
 
 // Compares the hash at the end of an answer.
-BOOL fn_806D2F50(char* response, int size) {
+BOOL DWCi_EncSessionValidateResponse(char* response, int size) {
     char text[DIGEST_TEXT_LENGTH + 1];
     u8 digest[DIGEST_SIZE];
     char hex[] = "0123456789abcdef";
@@ -113,22 +113,22 @@ BOOL fn_806D2F50(char* response, int size) {
     int i;
 
     if (size <= DIGEST_TEXT_LENGTH) {
-        fn_806A76B0(DWC_WARN, "response too short\n");
+        DWC_Printf(DWC_WARN, "response too short\n");
         return FALSE;
     }
 
     bodySize = size - DIGEST_TEXT_LENGTH;
-    buffer = fn_806A72E0(8, BASE64_LENGTH(bodySize) + SECRET_LENGTH * 2 + 1);
+    buffer = DWC_Alloc(8, BASE64_LENGTH(bodySize) + SECRET_LENGTH * 2 + 1);
     if (buffer == NULL) {
-        fn_806A76B0(DWC_WARN, "no enough memory\n");
+        DWC_Printf(DWC_WARN, "no enough memory\n");
         return FALSE;
     }
 
     memcpy(buffer, sControl.mSecret, SECRET_LENGTH);
     B64Encode(response, buffer + SECRET_LENGTH, bodySize, 2);
     memcpy(buffer + BASE64_LENGTH(bodySize) + SECRET_LENGTH, sControl.mSecret, SECRET_LENGTH);
-    fn_806AA7E0((u32*)digest, (const u8*)buffer, BASE64_LENGTH(bodySize) + SECRET_LENGTH * 2);
-    fn_806A7400(8, buffer, 0);
+    MATH_CalcSHA1((u32*)digest, (const u8*)buffer, BASE64_LENGTH(bodySize) + SECRET_LENGTH * 2);
+    DWC_Free(8, buffer, 0);
 
     for (i = 0; i < DIGEST_SIZE; i++) {
         text[i * 2] = hex[digest[i] >> 4];
@@ -137,7 +137,7 @@ BOOL fn_806D2F50(char* response, int size) {
     text[DIGEST_TEXT_LENGTH] = '\0';
 
     if (strncmp(&response[size - DIGEST_TEXT_LENGTH], text, DIGEST_TEXT_LENGTH) != 0) {
-        fn_806A76B0(DWC_WARN, "invalid HMAC\n");
+        DWC_Printf(DWC_WARN, "invalid HMAC\n");
         return FALSE;
     }
 
@@ -146,10 +146,10 @@ BOOL fn_806D2F50(char* response, int size) {
     return TRUE;
 }
 
-static void fn_806D3200(int state, const char* buffer, int bufferSize, int received, int total, void* param) {
+static void DWCi_EncSessionProgressCallback(int state, const char* buffer, int bufferSize, int received, int total, void* param) {
 }
 
-static void fn_806D3210(char* buffer, int size, int error, void* param) {
+static void DWCi_EncSessionCompleteCallback(char* buffer, int size, int error, void* param) {
     sControl.mRequest = -1;
 
     if (sControl.mState == DWC_GAMESTATS_STATE_ERROR) {
@@ -168,7 +168,7 @@ static void fn_806D3210(char* buffer, int size, int error, void* param) {
 
                     memcpy(source, sControl.mSecret, SECRET_LENGTH);
                     memcpy(source + SECRET_LENGTH, buffer, TOKEN_LENGTH);
-                    fn_806AA7E0((u32*)digest, (const u8*)source, sizeof(source));
+                    MATH_CalcSHA1((u32*)digest, (const u8*)source, sizeof(source));
                     for (i = 0; i < DIGEST_SIZE; i++) {
                         sControl.mHash[i * 2] = hex[digest[i] >> 4];
                         sControl.mHash[i * 2 + 1] = hex[digest[i] & 0xF];
@@ -177,29 +177,29 @@ static void fn_806D3210(char* buffer, int size, int error, void* param) {
                     strncpy(sControl.mToken, sControl.mHash, DIGEST_TEXT_LENGTH + 1);
                     sControl.mState = DWC_GAMESTATS_STATE_SEND;
                 } else {
-                    fn_806A76B0(DWC_WARN, "invalid response length : %d\n", size);
+                    DWC_Printf(DWC_WARN, "invalid response length : %d\n", size);
                     DWCi_Gamestats_SetError();
                 }
-                fn_806A75C0(buffer);
+                DWCi_GsFree(buffer);
                 break;
             case DWC_GAMESTATS_STATE_SENDING:
                 if (strncmp(buffer, "error:", strlen("error:")) == 0) {
-                    fn_806A76B0(DWC_WARN, "invalid response : (%s)\n", buffer);
-                    fn_806A75C0(buffer);
+                    DWC_Printf(DWC_WARN, "invalid response : (%s)\n", buffer);
+                    DWCi_GsFree(buffer);
                     DWCi_Gamestats_SetError();
                     break;
                 }
                 if (sControl.mResponse != NULL) {
-                    fn_806A75C0(sControl.mResponse);
+                    DWCi_GsFree(sControl.mResponse);
                     sControl.mResponse = NULL;
                 }
-                if (!fn_806D2F50(buffer, size)) {
-                    fn_806A75C0(buffer);
+                if (!DWCi_EncSessionValidateResponse(buffer, size)) {
+                    DWCi_GsFree(buffer);
                     DWCi_Gamestats_SetError();
                     break;
                 }
                 if (sControl.mCallback != NULL && !sControl.mCallback(buffer, size)) {
-                    fn_806A75C0(buffer);
+                    DWCi_GsFree(buffer);
                     DWCi_Gamestats_SetError();
                     break;
                 }
@@ -214,13 +214,13 @@ static void fn_806D3210(char* buffer, int size, int error, void* param) {
 }
 
 // Scrambles the data of a request and writes it as text. The first word of the buffer is the checksum.
-static int fn_806D35F0(char* text, const u8* header, int headerSize, const u8* data, int dataSize) {
+static int DWCi_EncSessionEncrypt(char* text, const u8* header, int headerSize, const u8* data, int dataSize) {
     u8* buffer;
     u32 sum = 0;
     int size = dataSize + headerSize;
     int i;
 
-    buffer = fn_806A72E0(8, dataSize + headerSize + sizeof(u32));
+    buffer = DWC_Alloc(8, dataSize + headerSize + sizeof(u32));
     if (buffer == NULL) {
         return DWC_GAMESTATS_NO_MEMORY;
     }
@@ -246,13 +246,13 @@ static int fn_806D35F0(char* text, const u8* header, int headerSize, const u8* d
     buffer[2] = sum >> 8;
     buffer[3] = sum;
     B64Encode((const char*)buffer, text, dataSize + headerSize + sizeof(u32), 2);
-    fn_806A7400(8, buffer, 0);
+    DWC_Free(8, buffer, 0);
     text[BASE64_LENGTH(dataSize + headerSize + sizeof(u32))] = '\0';
     return DWC_GAMESTATS_OK;
 }
 
 // The key: 20 characters of the secret, four hexadecimal numbers and the name of the game.
-void fn_806D3BF0(int server, const char* key) {
+void DWCi_EncSessionInitialize(int server, const char* key) {
     char number[9] = { 0 };
     char secret[SECRET_LENGTH + 1];
     u32 mul;
@@ -285,20 +285,20 @@ void fn_806D3BF0(int server, const char* key) {
     add = strtoul(strncpy(number, key + 28, 8), NULL, 16);
     mod = strtoul(strncpy(number, key + 36, 8), NULL, 16);
     mask = strtoul(strncpy(number, key + 44, 8), NULL, 16);
-    fn_806D2D80(key + 52, secret, mul, add, mod, mask);
+    DWCi_EncValidateKey(key + 52, secret, mul, add, mod, mask);
 
     DWC_InitGHTTP(0);
     sControl.mState = DWC_GAMESTATS_STATE_READY;
     sControl.mIsInitialized = TRUE;
 }
 
-int fn_806D3D70(void) {
+int DWCi_EncSessionProcess(void) {
     switch (sControl.mState) {
         case DWC_GAMESTATS_STATE_ERROR:
             DWCi_Gamestats_SetError();
             break;
         case DWC_GAMESTATS_STATE_GET_TOKEN:
-            sControl.mRequest = DWC_GetGHTTPDataEx(sControl.mUrl, 0, FALSE, fn_806D3200, fn_806D3210, NULL);
+            sControl.mRequest = DWC_GetGHTTPDataEx(sControl.mUrl, 0, FALSE, DWCi_EncSessionProgressCallback, DWCi_EncSessionCompleteCallback, NULL);
             if (sControl.mRequest >= 0) {
                 sControl.mState = DWC_GAMESTATS_STATE_GETTING_TOKEN;
             } else {
@@ -306,12 +306,12 @@ int fn_806D3D70(void) {
             }
             break;
         case DWC_GAMESTATS_STATE_GETTING_TOKEN:
-            if (!fn_806A7B10()) {
+            if (!DWC_ProcessGHTTP()) {
                 DWCi_Gamestats_SetError();
             }
             break;
         case DWC_GAMESTATS_STATE_SEND:
-            sControl.mRequest = DWC_GetGHTTPDataEx(sControl.mUrl, 0, FALSE, fn_806D3200, fn_806D3210, NULL);
+            sControl.mRequest = DWC_GetGHTTPDataEx(sControl.mUrl, 0, FALSE, DWCi_EncSessionProgressCallback, DWCi_EncSessionCompleteCallback, NULL);
             if (sControl.mRequest >= 0) {
                 sControl.mState = DWC_GAMESTATS_STATE_SENDING;
             } else {
@@ -319,7 +319,7 @@ int fn_806D3D70(void) {
             }
             break;
         case DWC_GAMESTATS_STATE_SENDING:
-            if (!fn_806A7B10()) {
+            if (!DWC_ProcessGHTTP()) {
                 DWCi_Gamestats_SetError();
             }
             break;
@@ -328,24 +328,24 @@ int fn_806D3D70(void) {
     return sControl.mState;
 }
 
-void fn_806D3F50(void) {
+void DWCi_EncSessionCancel(void) {
     if (sControl.mRequest >= 0) {
-        fn_806A7FB0(sControl.mRequest);
+        DWC_CancelGHTTPRequest(sControl.mRequest);
     }
     sControl.mState = DWC_GAMESTATS_STATE_IDLE;
 }
 
-void fn_806D3F90(void) {
+void DWCi_EncSessionShutdown(void) {
     if (!sControl.mIsInitialized) {
         return;
     }
 
     if (sControl.mUrl != NULL) {
-        fn_806A7400(8, sControl.mUrl, 0);
+        DWC_Free(8, sControl.mUrl, 0);
         sControl.mUrl = NULL;
     }
     if (sControl.mResponse != NULL) {
-        fn_806A75C0(sControl.mResponse);
+        DWCi_GsFree(sControl.mResponse);
         sControl.mResponseSize = 0;
         sControl.mResponse = NULL;
     }
@@ -354,12 +354,12 @@ void fn_806D3F90(void) {
     sControl.mIsInitialized = FALSE;
 }
 
-char* fn_806D4030(int* size) {
+char* DWCi_EncSessionGetResponse(int* size) {
     *size = sControl.mBodySize;
     return sControl.mBody;
 }
 
-int fn_806D4050(const char* path, int profileId, const void* data, int size, DWCGamestatsCallback callback,
+int DWCi_EncSessionGetAsyncEx(const char* path, int profileId, const void* data, int size, DWCGamestatsCallback callback,
                 BOOL hasToken) {
     char number[16];
     u32 header[2];
@@ -369,12 +369,12 @@ int fn_806D4050(const char* path, int profileId, const void* data, int size, DWC
     }
 
     if (sControl.mUrl != NULL) {
-        fn_806A7400(8, sControl.mUrl, 0);
+        DWC_Free(8, sControl.mUrl, 0);
         sControl.mUrl = NULL;
     }
 
     // the data gets a checksum and a header of two words
-    sControl.mUrl = fn_806A72E0(8, strlen(sServerUrl) + strlen(sControl.mGameName) + strlen(path) + strlen("?pid=") +
+    sControl.mUrl = DWC_Alloc(8, strlen(sServerUrl) + strlen(sControl.mGameName) + strlen(path) + strlen("?pid=") +
                                        snprintf(number, sizeof(number), "%d", profileId) + strlen("&hash=") +
                                        DIGEST_TEXT_LENGTH + strlen("&data=") + BASE64_LENGTH((u32)(size + 12)) + 1);
     if (sControl.mUrl == NULL) {
@@ -388,8 +388,8 @@ int fn_806D4050(const char* path, int profileId, const void* data, int size, DWC
 
     header[0] = DWCi_HToLE(profileId);
     header[1] = DWCi_HToLE(size);
-    if (fn_806D35F0(sControl.mData, (const u8*)header, sizeof(header), data, size) == DWC_GAMESTATS_NO_MEMORY) {
-        fn_806A7400(8, sControl.mUrl, 0);
+    if (DWCi_EncSessionEncrypt(sControl.mData, (const u8*)header, sizeof(header), data, size) == DWC_GAMESTATS_NO_MEMORY) {
+        DWC_Free(8, sControl.mUrl, 0);
         sControl.mUrl = NULL;
         return DWC_GAMESTATS_NO_MEMORY;
     }
@@ -407,10 +407,10 @@ int fn_806D4050(const char* path, int profileId, const void* data, int size, DWC
     return DWC_GAMESTATS_OK;
 }
 
-int fn_806D42D0(const char* path, int profileId, const void* data, int size, DWCGamestatsCallback callback) {
-    return fn_806D4050(path, profileId, data, size, callback, FALSE);
+int DWCi_EncSessionGetAsync(const char* path, int profileId, const void* data, int size, DWCGamestatsCallback callback) {
+    return DWCi_EncSessionGetAsyncEx(path, profileId, data, size, callback, FALSE);
 }
 
 int fn_806D42E0(void) {
-    return fn_806D16A0();
+    return DWCi_Auth_GetIngamesnCheckResult();
 }

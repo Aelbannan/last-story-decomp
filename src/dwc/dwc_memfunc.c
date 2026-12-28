@@ -3,7 +3,7 @@
 
 #include <string.h>
 
-void fn_806A9CA0(void* dst, const void* src, u32 size) {
+void DWCi_Np_CPUCopyFast(void* dst, const void* src, u32 size) {
     u32 count;
     int blocks;
     int rest;

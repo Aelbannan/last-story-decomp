@@ -21,7 +21,7 @@ extern "C" {
 #define DWC_TICKS_TO_MSEC(ticks) ((ticks) / (DWC_BUS_CLOCK / 4 / 1000))
 #define DWC_MSEC_TO_TICKS(msec) ((u64)(msec) * (DWC_BUS_CLOCK / 4 / 1000))
 
-// Classes of log messages; the names are the prefixes that fn_806A76B0 prints.
+// Classes of log messages; the names are the prefixes that DWC_Printf prints.
 enum DWCReportFlag {
     DWC_INFO = 0x00000001,
     DWC_ERROR = 0x00000002,
@@ -49,8 +49,8 @@ enum DWCReportFlag {
 };
 
 // Prints a log message if its class is enabled.
-void fn_806A76A0(u32 flags);
-void fn_806A76B0(int flag, const char* format, ...);
+void DWC_SetReportLevel(u32 flags);
+void DWC_Printf(int flag, const char* format, ...);
 
 // Kinds of errors. 0x806CA040 shows that the variables have an enum type: a test of the constant is not folded there.
 typedef enum DWCErrorType {
@@ -60,29 +60,29 @@ typedef enum DWCErrorType {
 } DWCErrorType;
 
 // Error state of the library: get, test, set (error, detailed code), clear.
-int fn_806A7020(int* code, u32* type);  // the type is unsigned in 0x8050C16C
-BOOL fn_806A7110(void);
-void fn_806A7130(int error, int code);
-void fn_806A70E0(void);
+int DWC_GetLastErrorEx(int* code, u32* type);  // the type is unsigned in 0x8050C16C
+BOOL DWCi_IsError(void);
+void DWCi_SetError(int error, int code);
+void DWC_ClearError(void);
 
 // Game code that was passed to the initialisation.
-u32 fn_806A72B0(void);
+u32 DWCi_GetGamecode(void);
 
 // Memory of the library; the first argument is the kind of the allocation.
-void* fn_806A72E0(int kind, u32 size);
-void* fn_806A7370(int kind, u32 size, int align);
-void fn_806A7400(int kind, void* buffer, u32 size);
-void fn_806A75C0(void* buffer);
+void* DWC_Alloc(int kind, u32 size);
+void* DWC_AllocEx(int kind, u32 size, int align);
+void DWC_Free(int kind, void* buffer, u32 size);
+void DWCi_GsFree(void* buffer);
 
 // Base 64: length of the encoded text or -1.
-int fn_806A6CA0(const void* src, u32 srcSize, char* dst, u32 dstSize);
-int fn_806A6E40(const char* src, int srcSize, void* dst, u32 dstSize);
+int DWC_Base64Encode(const void* src, u32 srcSize, char* dst, u32 dstSize);
+int DWC_Base64Decode(const char* src, int srcSize, void* dst, u32 dstSize);
 
 // Checksums: the first function makes the table for a polynomial.
-void fn_806A243C(u8* table, u8 polynomial);
-u8 fn_806A257C(const u8* table, const void* data, u32 size);
-void fn_806A24DC(u32* table, u32 polynomial);
-u32 fn_806A264C(const u32* table, const void* data, u32 size);
+void MATHi_CRC8InitTable(u8* table, u8 polynomial);
+u8 MATH_CalcCRC8(const u8* table, const void* data, u32 size);
+void MATHi_CRC32InitTableRev(u32* table, u32 polynomial);
+u32 MATH_CalcCRC32(const u32* table, const void* data, u32 size);
 
 // Reverses the bytes of a word.
 static inline u32 DWCi_SwapEndian(u32 value) {
@@ -91,12 +91,12 @@ static inline u32 DWCi_SwapEndian(u32 value) {
 }
 
 // Text of the form <separator>key<separator>value.
-int fn_806AB920(const char* key, const char* value, char* buffer, char separator);
-int fn_806AB980(const char* key, const char* value, char* buffer, char separator);
-int fn_806ABA10(const char* key, char* value, const char* buffer, char separator);
+int DWC_SetCommonKeyValueString(const char* key, const char* value, char* buffer, char separator);
+int DWC_AddCommonKeyValueString(const char* key, const char* value, char* buffer, char separator);
+int DWC_GetCommonValueString(const char* key, char* value, const char* buffer, char separator);
 
 // Random number below max, or any number if max is 0.
-u32 fn_806ABB70(u32 max);
+u32 DWCi_GetMathRand32(u32 max);
 
 u32 _StrLenW(const u16* text);
 

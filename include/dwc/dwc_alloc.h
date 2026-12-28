@@ -12,13 +12,13 @@ extern "C" {
 typedef void* (*DWCAllocFunc)(int kind, u32 size, int align);
 typedef void (*DWCFreeFunc)(int kind, void* block, u32 size);
 
-void fn_806A72C0(DWCAllocFunc alloc, DWCFreeFunc free);
+void DWCi_SetMemFunc(DWCAllocFunc alloc, DWCFreeFunc free);
 
 // The same for the GameSpy SDK
-void* fn_806A7420(size_t size);
-void* fn_806A74C0(void* buffer, size_t size);
-void fn_806A75C0(void* buffer);
-void* fn_806A75F0(size_t align, size_t size);
+void* DWCi_GsMalloc(size_t size);
+void* DWCi_GsRealloc(void* buffer, size_t size);
+void DWCi_GsFree(void* buffer);
+void* DWCi_GsMemalign(size_t align, size_t size);
 
 #ifdef __cplusplus
 }

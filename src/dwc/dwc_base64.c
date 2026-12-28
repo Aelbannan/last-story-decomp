@@ -10,7 +10,7 @@
 
 static const char* sCharacters = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789.-";
 
-int fn_806A6CA0(const void* src, u32 srcSize, char* dst, u32 dstSize) {
+int DWC_Base64Encode(const void* src, u32 srcSize, char* dst, u32 dstSize) {
     u32 size = srcSize / 3 * 4 + (srcSize % 3 != 0 ? 4 : 0);
     u32 characters;
     const u8* in;
@@ -35,7 +35,7 @@ int fn_806A6CA0(const void* src, u32 srcSize, char* dst, u32 dstSize) {
         characters = rest * 8u / 6 + (rest * 8u % 6 != 0 ? 1 : 0);
         blockSize = rest < 3 ? rest : 3;
         memset(block, 0, sizeof(block));
-        fn_806A9CA0(block, in, blockSize);
+        DWCi_Np_CPUCopyFast(block, in, blockSize);
 
         out[0] = sCharacters[block[0] >> 2];
         if (characters >= 2) {
@@ -61,7 +61,7 @@ int fn_806A6CA0(const void* src, u32 srcSize, char* dst, u32 dstSize) {
     return out - dst;
 }
 
-int fn_806A6E40(const char* src, int srcSize, void* dst, u32 dstSize) {
+int DWC_Base64Decode(const char* src, int srcSize, void* dst, u32 dstSize) {
     s8 values[4];
     char* out;
     int size;

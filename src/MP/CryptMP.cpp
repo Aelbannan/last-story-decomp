@@ -31,7 +31,7 @@ const char* CryptMP::processData() {
     int offset = 0;
     mDestBuffer[idx] = '\0';
 
-    unsigned int key = fn_806B3C20();
+    unsigned int key = DWC_GetLastMatchingType();
     for (int i = 0; i < getBlockSize() / 4; i++, offset += 4) {
         unsigned int* block = (unsigned int*)(mDestBuffer + offset);
         *block ^= key;

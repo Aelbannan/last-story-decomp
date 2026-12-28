@@ -1,12 +1,12 @@
 #include "dwc/dwc_common.h"
 
-// The last error of the library. It stays until fn_806A70E0 clears it, a fatal error stays for good.
+// The last error of the library. It stays until DWC_ClearError clears it, a fatal error stays for good.
 
 static int sLastError = 0;
 static int sErrorCode = 0;
 
 // 0x806A7020: returns the last error, its detailed code and what the game has to do about it
-int fn_806A7020(int* code, u32* type) {
+int DWC_GetLastErrorEx(int* code, u32* type) {
     if (code != NULL) {
         *code = sErrorCode;
     }
@@ -63,18 +63,18 @@ int fn_806A7020(int* code, u32* type) {
     return sLastError;
 }
 
-void fn_806A70E0(void) {
+void DWC_ClearError(void) {
     if (sLastError != DWC_ERROR_FATAL) {
         sLastError = 0;
         sErrorCode = 0;
     }
 }
 
-BOOL fn_806A7110(void) {
+BOOL DWCi_IsError(void) {
     return sLastError != 0;
 }
 
-void fn_806A7130(int error, int code) {
+void DWCi_SetError(int error, int code) {
     if (sLastError != DWC_ERROR_FATAL) {
         sLastError = error;
         sErrorCode = code;

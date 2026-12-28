@@ -94,7 +94,7 @@ int SOInit(const SOLibraryConfig* config) {
                 break;
             }
 
-            fn_80698DEC(&sWork, 0, sizeof(sWork));
+            NETMemSet(&sWork, 0, sizeof(sWork));
             sWork.allocFunc = config->alloc;
             sWork.freeFunc = config->free;
             sWork.allocCount = 0;

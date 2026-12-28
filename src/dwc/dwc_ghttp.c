@@ -26,11 +26,11 @@ typedef struct DWCHttpRequest {
 static DWCHttpRequest* sRequests = NULL;
 static int sInitCount = 0;
 
-static int fn_806A8030(int error);
-static void fn_806A8160(DWCHttpRequest* request);
+static int DWCi_HandleGHTTPError(int error);
+static void DWCi_RemoveDWCGHTTPParamEntry(DWCHttpRequest* request);
 
 int DWC_InitGHTTP(int kind) {
-    fn_806A76B0(DWC_DEBUG, "DWC_InitGHTTP\n");
+    DWC_Printf(DWC_DEBUG, "DWC_InitGHTTP\n");
     ghttpStartup();
     sInitCount++;
     return 1;
@@ -38,7 +38,7 @@ int DWC_InitGHTTP(int kind) {
 
 static inline void DWCi_FreeRequestBuffer(DWCHttpRequest* request) {
     if (request->mBuffer != NULL) {
-        fn_806A7400(KIND_HTTP, request->mBuffer, 0);
+        DWC_Free(KIND_HTTP, request->mBuffer, 0);
     }
 }
 
@@ -50,13 +50,13 @@ static inline void DWCi_FreeRequests(void) {
         current = request;
         request = request->mNext;
         DWCi_FreeRequestBuffer(current);
-        fn_806A7400(KIND_HTTP, current, 0);
+        DWC_Free(KIND_HTTP, current, 0);
     }
     sRequests = NULL;
 }
 
 int DWC_ShutdownGHTTP(void) {
-    fn_806A76B0(DWC_DEBUG, "DWC_ShutdownGHTTP\n");
+    DWC_Printf(DWC_DEBUG, "DWC_ShutdownGHTTP\n");
     if (sInitCount <= 0) {
         return 1;
     }
@@ -68,8 +68,8 @@ int DWC_ShutdownGHTTP(void) {
     return 1;
 }
 
-BOOL fn_806A7B10(void) {
-    if (fn_806A7110()) {
+BOOL DWC_ProcessGHTTP(void) {
+    if (DWCi_IsError()) {
         return FALSE;
     }
 
@@ -78,13 +78,13 @@ BOOL fn_806A7B10(void) {
 }
 
 // 0x806A7B50
-static GHTTPBool fn_806A7B50(GHTTPRequest request, GHTTPResult result, char* buffer, GHTTPByteCount bufferLen,
+static GHTTPBool GHTTPCompletedCallback(GHTTPRequest request, GHTTPResult result, char* buffer, GHTTPByteCount bufferLen,
                              void* param) {
     DWCHttpRequest* entry = param;
     DWCHttpCompletedCallback completed = entry->mParam.mCompleted;
     BOOL freeBuffer = entry->mParam.mFreeBuffer;
 
-    fn_806A76B0(DWC_DEBUG, "GHTTPCompleteCallback result : %d\n", result);
+    DWC_Printf(DWC_DEBUG, "GHTTPCompleteCallback result : %d\n", result);
 
     if (completed != NULL) {
         if (result == GHTTPSuccess) {
@@ -92,28 +92,28 @@ static GHTTPBool fn_806A7B50(GHTTPRequest request, GHTTPResult result, char* buf
         } else if (result == GHTTPRequestCancelled) {
             completed(NULL, 0, result, entry->mParam.mParam);
         } else {
-            fn_806A8030(result);
+            DWCi_HandleGHTTPError(result);
             completed(NULL, 0, result, entry->mParam.mParam);
         }
     } else {
-        fn_806A76B0(DWC_DEBUG, "Callback is NULL\n");
+        DWC_Printf(DWC_DEBUG, "Callback is NULL\n");
     }
 
     if (result != GHTTPSuccess || freeBuffer == TRUE) {
         if (entry != NULL && entry->mBuffer != NULL) {
-            fn_806A7400(KIND_HTTP, entry->mBuffer, 0);
+            DWC_Free(KIND_HTTP, entry->mBuffer, 0);
         } else {
             // The buffer is the one of the GameSpy SDK.
             freeBuffer = TRUE;
         }
     }
-    fn_806A8160(entry);
+    DWCi_RemoveDWCGHTTPParamEntry(entry);
 
     return freeBuffer ? GHTTPTrue : GHTTPFalse;
 }
 
 // 0x806A7C90
-static void fn_806A7C90(GHTTPRequest request, GHTTPState state, const char* buffer, GHTTPByteCount bufferLen,
+static void GHTTPProgressCallback(GHTTPRequest request, GHTTPState state, const char* buffer, GHTTPByteCount bufferLen,
                         GHTTPByteCount bytesReceived, GHTTPByteCount totalSize, void* param) {
     DWCHttpRequest* entry = param;
 
@@ -125,19 +125,19 @@ static void fn_806A7C90(GHTTPRequest request, GHTTPState state, const char* buff
 // Inlined at both uses. Its text lies before the one of DWC_GetGHTTPDataEx, so it is a normal function at this
 // place. The name is descriptive.
 void DWCi_FailMemory(DWCHttpCompletedCallback completed, void* param) {
-    fn_806A8030(GHTTPInsufficientMemory);
-    fn_806A76B0(DWC_DEBUG, "DWC_Alloc Error\n");
+    DWCi_HandleGHTTPError(GHTTPInsufficientMemory);
+    DWC_Printf(DWC_DEBUG, "DWC_Alloc Error\n");
     completed(NULL, 0, GHTTPInsufficientMemory, param);
 }
 
 int DWC_GetGHTTPDataEx(const char* url, int bufferSize, BOOL freeBuffer, DWCHttpProgressCallback progress,
                        DWCHttpCompletedCallback completed, void* param) {
-    fn_806A76B0(DWC_DEBUG, "DWC_GetGHTTPDataEx\n");
-    return fn_806A7D40(url, bufferSize, freeBuffer, NULL, progress, completed, param);
+    DWC_Printf(DWC_DEBUG, "DWC_GetGHTTPDataEx\n");
+    return DWC_GetGHTTPDataEx2(url, bufferSize, freeBuffer, NULL, progress, completed, param);
 }
 
 static inline DWCHttpRequest* DWCi_AddRequest(const DWCHttpParam* param) {
-    DWCHttpRequest* request = fn_806A72E0(KIND_HTTP, sizeof(DWCHttpRequest));
+    DWCHttpRequest* request = DWC_Alloc(KIND_HTTP, sizeof(DWCHttpRequest));
 
     if (request == NULL) {
         return NULL;
@@ -157,15 +157,15 @@ static inline DWCHttpRequest* DWCi_AddRequest(const DWCHttpParam* param) {
 }
 
 // 0x806A7D40: DWC_GetGHTTPDataEx with data to be sent
-int fn_806A7D40(const char* url, int bufferSize, BOOL freeBuffer, const DWCHttpPost* post,
+int DWC_GetGHTTPDataEx2(const char* url, int bufferSize, BOOL freeBuffer, const DWCHttpPost* post,
                 DWCHttpProgressCallback progress, DWCHttpCompletedCallback completed, void* param) {
     DWCHttpParam arg;
     DWCHttpRequest* entry;
     char* buffer = NULL;
     int request;
 
-    fn_806A76B0(DWC_DEBUG, "DWC_GetGHTTPDataEx\n");
-    if (fn_806A7110()) {
+    DWC_Printf(DWC_DEBUG, "DWC_GetGHTTPDataEx\n");
+    if (DWCi_IsError()) {
         return GHTTPUnspecifiedError;
     }
 
@@ -180,22 +180,22 @@ int fn_806A7D40(const char* url, int bufferSize, BOOL freeBuffer, const DWCHttpP
     }
 
     if (bufferSize > 0) {
-        buffer = fn_806A72E0(KIND_HTTP, bufferSize);
+        buffer = DWC_Alloc(KIND_HTTP, bufferSize);
         if (buffer == NULL) {
             DWCi_FailMemory(completed, param);
-            fn_806A8160(entry);
+            DWCi_RemoveDWCGHTTPParamEntry(entry);
             return GHTTPInsufficientMemory;
         }
         entry->mBuffer = buffer;
     }
 
     request = ghttpGetEx(url, NULL, buffer, bufferSize, post == NULL ? NULL : post->mPost, GHTTPFalse, GHTTPFalse,
-                         progress == NULL ? NULL : fn_806A7C90, fn_806A7B50, entry);
+                         progress == NULL ? NULL : GHTTPProgressCallback, GHTTPCompletedCallback, entry);
     if (request < 0) {
-        fn_806A8030(request);
+        DWCi_HandleGHTTPError(request);
         completed(NULL, 0, request, param);
         DWCi_FreeRequestBuffer(entry);
-        fn_806A8160(entry);
+        DWCi_RemoveDWCGHTTPParamEntry(entry);
     }
     entry->mRequest = request;
     ghttpSetMaxRecvTime(request, 1);
@@ -213,19 +213,19 @@ static inline DWCHttpRequest* DWCi_FindRequest(int request) {
     return entry;
 }
 
-void fn_806A7FB0(int request) {
+void DWC_CancelGHTTPRequest(int request) {
     DWCHttpRequest* entry;
 
     ghttpCancelRequest(request);
     entry = DWCi_FindRequest(request);
     if (entry != NULL) {
         DWCi_FreeRequestBuffer(entry);
-        fn_806A8160(entry);
+        DWCi_RemoveDWCGHTTPParamEntry(entry);
     }
 }
 
 // 0x806A8030: sets the error of the library
-static int fn_806A8030(int error) {
+static int DWCi_HandleGHTTPError(int error) {
     int code = ERROR_CODE_BASE;
     int dwcError = 7;
 
@@ -233,7 +233,7 @@ static int fn_806A8030(int error) {
         return 0;
     }
 
-    fn_806A76B0(DWC_ERROR, "Main, DWCGHTTP error %d\n", error);
+    DWC_Printf(DWC_ERROR, "Main, DWCGHTTP error %d\n", error);
 
     switch (error) {
         case GHTTPFailedToOpenFile:
@@ -300,12 +300,12 @@ static int fn_806A8030(int error) {
             break;
     }
 
-    fn_806A7130(dwcError, code);
+    DWCi_SetError(dwcError, code);
     return error;
 }
 
 // 0x806A8160: removes the request from the list
-static void fn_806A8160(DWCHttpRequest* request) {
+static void DWCi_RemoveDWCGHTTPParamEntry(DWCHttpRequest* request) {
     DWCHttpRequest* current = sRequests;
     DWCHttpRequest* previous;
     DWCHttpRequest* next;
@@ -316,7 +316,7 @@ static void fn_806A8160(DWCHttpRequest* request) {
 
     if (current == request) {
         next = current->mNext;
-        fn_806A7400(KIND_HTTP, current, 0);
+        DWC_Free(KIND_HTTP, current, 0);
         sRequests = next;
         return;
     }
@@ -327,7 +327,7 @@ static void fn_806A8160(DWCHttpRequest* request) {
             previous = current;
         } else {
             previous->mNext = current->mNext;
-            fn_806A7400(KIND_HTTP, current, 0);
+            DWC_Free(KIND_HTTP, current, 0);
             return;
         }
     }

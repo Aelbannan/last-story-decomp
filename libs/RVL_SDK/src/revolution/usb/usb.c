@@ -57,15 +57,15 @@ typedef struct IUSBRequest {
 } IUSBRequest;
 
 s32 lbl_8087EBA8 = -1;   // heap handle
-u8 lbl_8087EBAC = TRUE;  // error output on
-u8 lbl_808801F8;         // log output on
-void* lbl_808801F4;      // end of the IPC arena
-void* lbl_808801F0;      // start of the heap in the IPC arena
+u8 s_usb_err = TRUE;  // error output on
+u8 s_usb_log;         // log output on
+void* hi;      // end of the IPC arena
+void* lo;      // start of the heap in the IPC arena
 
 void USB_LOG(const char* msg, ...) {
     va_list list;
 
-    if (lbl_808801F8) {
+    if (s_usb_log) {
         OSReport("USB: ");
         va_start(list, msg);
         vprintf(msg, list);
@@ -76,7 +76,7 @@ void USB_LOG(const char* msg, ...) {
 void USB_ERR(const char* msg, ...) {
     va_list list;
 
-    if (lbl_8087EBAC) {
+    if (s_usb_err) {
         OSReport("USB ERR: ");
         va_start(list, msg);
         vprintf(msg, list);
@@ -112,23 +112,23 @@ IPCResult IUSB_OpenLib(void) {
         goto out;
     }
 
-    if (lbl_808801F0 == NULL) {
-        lbl_808801F0 = IPCGetBufferLo();
-        lbl_808801F4 = IPCGetBufferHi();
+    if (lo == NULL) {
+        lo = IPCGetBufferLo();
+        hi = IPCGetBufferHi();
 
-        USB_LOG("iusb size: %d lo: %x hi: %x\n", sizeof(IUSBRequest), lbl_808801F0,
-                lbl_808801F4);
+        USB_LOG("iusb size: %d lo: %x hi: %x\n", sizeof(IUSBRequest), lo,
+                hi);
 
-        if ((u8*)lbl_808801F0 + IUSB_HEAP_SIZE > (u8*)lbl_808801F4) {
+        if ((u8*)lo + IUSB_HEAP_SIZE > (u8*)hi) {
             USB_ERR("Not enough IPC arena\n");
             result = IPC_RESULT_ALLOC_FAILED;
             goto out;
         }
 
-        IPCSetBufferLo((u8*)lbl_808801F0 + IUSB_HEAP_SIZE);
+        IPCSetBufferLo((u8*)lo + IUSB_HEAP_SIZE);
     }
 
-    lbl_8087EBA8 = iosCreateHeap(lbl_808801F0, IUSB_HEAP_SIZE);
+    lbl_8087EBA8 = iosCreateHeap(lo, IUSB_HEAP_SIZE);
     if (lbl_8087EBA8 < 0) {
         USB_ERR("Not enough heaps\n");
         result = IPC_RESULT_ALLOC_FAILED;

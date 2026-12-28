@@ -31,13 +31,13 @@ UserData::UserData() : mUnk1E0(1), mUnk1E4(0), mUnk1E8(0), mUnk1EC(0), mKey(0), 
 // Follows the public decompilation of the European version (TheSoraHD/TheLastStoryDecomp, CC0).
 inline void UserData::ReportFriends() const {
     for (int i = 0; i < FRIEND_NUM; i++) {
-        if (fn_806CFAC0(&mFriends[i])) {
+        if (DWC_IsValidFriendData(&mFriends[i])) {
             char status[0x101];
             status[0] = 0;
             std::wstring text(fn_8050F2F4(&mFriends[i], status, 0));
             char sjis[0x200];
             atn::Font::instance_->ConvertSjis(sjis, text.c_str(), sizeof(sjis));
-            fn_806D05A0(&mUserData, &mFriends[i]);
+            DWC_ReportFriendData(&mUserData, &mFriends[i]);
         }
     }
 }
@@ -48,8 +48,8 @@ inline void UserData::ClearFriends() {
 }
 
 int UserData::fn_8050E998() {
-    fn_806CFB00(&mUserData);
-    fn_806D0810(&mUserData);
+    DWC_CreateUserData(&mUserData);
+    DWC_ReportUserData(&mUserData);
     ClearFriends();
     wcsncpy(mName, L"", 16);
     memset(&mSetting, 0, sizeof(mSetting));
@@ -57,7 +57,7 @@ int UserData::fn_8050E998() {
 }
 
 int UserData::fn_8050EAE8() {
-    return fn_806CFE90(&mUserData);
+    return DWC_CheckDirtyFlag(&mUserData);
 }
 
 inline unsigned int UserData::CalcCheckSum() const {
@@ -78,13 +78,13 @@ int UserData::fn_8050EB30() const {
 }
 
 int UserData::fn_8050EB8C() {
-    mKey = fn_806D01C0(&mUserData);
+    mKey = DWC_CreateFriendKey(&mUserData);
     return mKey != 0;
 }
 
 void UserData::Save() {
-    if (fn_806CFE90(&mUserData)) {
-        fn_806CFEA0(&mUserData);
+    if (DWC_CheckDirtyFlag(&mUserData)) {
+        DWC_ClearDirtyFlag(&mUserData);
         atn::NandManager::fn_800A5218("online/playerinfo7", 0, (const char*)&mUserData, sizeof(mUserData));
     }
     atn::NandManager::fn_800A5218("online/playerinfo7", sizeof(mUserData), (const char*)mFriends, 0x9B0);
@@ -92,7 +92,7 @@ void UserData::Save() {
 
 inline int UserData::HasFriend(const DWCAccount* account) const {
     for (int i = 0; i < FRIEND_NUM; i++) {
-        if (fn_806D04E0(&mFriends[i], account)) {
+        if (DWC_IsEqualFriendData(&mFriends[i], account)) {
             return 1;
         }
     }
@@ -106,7 +106,7 @@ int UserData::fn_8050EBCC(u64 key, int save) {
         mUnkA04 = 1;
         return 0;
     }
-    if (key == 0 || !fn_806CF2F0(&mUserData, key)) {
+    if (key == 0 || !DWC_CheckFriendKey(&mUserData, key)) {
         mUnkA04 = 3;
         return 0;
     }
@@ -122,12 +122,12 @@ int UserData::fn_8050EBCC(u64 key, int save) {
         mUnkA04 = 4;
         return 0;
     }
-    if (!fn_806ABF40()) {
+    if (!DWC_CanChangeFriendList()) {
         mUnkA04 = 5;
         return 0;
     }
     DWCAccount account;
-    fn_806D0260(&account, key);
+    DWC_CreateFriendKeyToken(&account, key);
     if (HasFriend(&account)) {
         return 0;
     }
@@ -142,7 +142,7 @@ int UserData::fn_8050EBCC(u64 key, int save) {
 }
 
 int UserData::fn_8050EF18(int no, int save) {
-    if (!fn_806ABF40()) {
+    if (!DWC_CanChangeFriendList()) {
         return 0;
     }
     DWC_DeleteBuddyFriendData(&mFriends[no]);
@@ -167,7 +167,7 @@ void UserData::fn_8050F19C() {
     text += mName;
     char sjis[0x100];
     atn::Font::instance_->ConvertSjis(sjis, text.c_str(), text.size() * sizeof(wchar_t));
-    fn_806AC0A0(sjis, 0);
+    DWC_SavePublicDataAsync(sjis, 0);
 }
 
 const wchar_t* UserData::fn_8050F2F4(const DWCAccount* account, char* status, int* state) const {
@@ -177,7 +177,7 @@ const wchar_t* UserData::fn_8050F2F4(const DWCAccount* account, char* status, in
     if (account == 0) {
         return 0;
     }
-    unsigned char result = fn_806ABCF0(account, status);
+    unsigned char result = DWC_GetFriendStatus(account, status);
     if (state != 0) {
         *state = result;
     }
@@ -203,7 +203,7 @@ const wchar_t* UserData::fn_8050F2F4(const DWCAccount* account, char* status, in
 
 int UserData::fn_8050F408() const {
     for (int i = 0; i < FRIEND_NUM; i++) {
-        if (!fn_806CFAC0(&mFriends[i])) {
+        if (!DWC_IsValidFriendData(&mFriends[i])) {
             return i;
         }
     }
@@ -229,7 +229,7 @@ std::wstring UserData::fn_8050F474(u64 key) {
 }
 
 inline bool UserData::IsAccepted(const DWCAccount* account) {
-    if (fn_806CF1B0(account) == DWC_ACCOUNT_GS_PROFILE && fn_806CF0E0(account)) {
+    if (DWC_GetFriendDataType(account) == DWC_ACCOUNT_GS_PROFILE && DWC_IsBuddyFriendData(account)) {
         return true;
     }
     return false;
@@ -246,7 +246,7 @@ int UserData::fn_8050F668(unsigned int kind) {
         if (kind == 1 && !IsAccepted(&mFriends[i])) {
             continue;
         }
-        if (fn_806CFAC0(&mFriends[i])) {
+        if (DWC_IsValidFriendData(&mFriends[i])) {
             return i;
         }
     }
@@ -262,11 +262,11 @@ void UserData::fn_8050F738(int no, const wchar_t* name) {
 }
 
 int UserData::fn_8050F758(int no) const {
-    return fn_806D0060(&mUserData, &mFriends[no]);
+    return DWC_GetGsProfileId(&mUserData, &mFriends[no]);
 }
 
 u64 UserData::fn_8050F768(int no) const {
-    u64 key = fn_806D0030(&mFriends[no]);
+    u64 key = DWC_GetFriendKey(&mFriends[no]);
     if (key == 0) {
         memcpy(&key, &mKeys[no], sizeof(key));
     }
@@ -274,7 +274,7 @@ u64 UserData::fn_8050F768(int no) const {
 }
 
 int UserData::fn_8050F7DC(int no) const {
-    switch (fn_806ABCF0(&mFriends[no], 0)) {
+    switch (DWC_GetFriendStatus(&mFriends[no], 0)) {
         case 0:
             return 0;
         case 1:
@@ -296,7 +296,7 @@ const wchar_t* UserData::fn_8050F85C(int no, char* status, int* state) const {
 }
 
 bool UserData::fn_8050F86C(int no) const {
-    return fn_806CF1B0(&mFriends[no]) == DWC_ACCOUNT_GS_PROFILE;
+    return DWC_GetFriendDataType(&mFriends[no]) == DWC_ACCOUNT_GS_PROFILE;
 }
 
 int UserData::fn_8050F8A4(int no) const {

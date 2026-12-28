@@ -503,7 +503,7 @@ void D2AMpMenuLobby::LoopExecute() {
         fn_804BEDB8();
         break;
     case 10: {
-        int connected = fn_806B3CC0();
+        int connected = DWC_GetSuspendMatch();
         if (--mConnectTime < 0 && (connected == 1 || lbl_8087F628->IsOffline())) {
             lbl_8087F610->fn_804DE000();
             fn_804BC628(7);

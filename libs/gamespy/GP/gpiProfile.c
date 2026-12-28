@@ -565,7 +565,7 @@ GPResult gpiRemoveFromBlockedList(GPConnection* connection, int profileid) {
 
 // Handles the blocked list that the server sends after the login. The name is
 // not known; gpi.c calls it for "\\blk\\".
-GPResult fn_806E5D70(GPConnection* connection, const char* input) {
+GPResult gpiProcessRecvBlockedList(GPConnection* connection, const char* input) {
   int i = 0, j = 0;
   int num = 0;
   int index = 0;

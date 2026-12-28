@@ -3,15 +3,15 @@
 // Queue of the waiting requests. The name of the file is descriptive.
 
 // 0x8069A768
-void fn_8069A768(NHTTPListInfo* info) {
+void NHTTPi_InitListInfo(NHTTPListInfo* info) {
     info->queue = NULL;
     info->nextId = 0;
 }
 
 // 0x8069A778
-int fn_8069A778(NHTTPListInfo* info, NHTTPRequest* request) {
+int NHTTPi_setReqQueue(NHTTPListInfo* info, NHTTPRequest* request) {
     int id = -1;
-    NHTTPQueueItem* item = (NHTTPQueueItem*)fn_8069A100(sizeof(NHTTPQueueItem), 4);
+    NHTTPQueueItem* item = (NHTTPQueueItem*)NHTTPi_alloc(sizeof(NHTTPQueueItem), 4);
 
     if (item != NULL) {
         if (info->queue != NULL) {
@@ -56,7 +56,7 @@ static NHTTPQueueItem* FindItem(NHTTPListInfo* info, int id) {
 }
 
 // 0x8069A844
-BOOL fn_8069A844(NHTTPListInfo* info, NHTTPMutexInfo* mutexInfo, int id) {
+BOOL NHTTPi_freeReqQueue(NHTTPListInfo* info, NHTTPMutexInfo* mutexInfo, int id) {
     BOOL result = FALSE;
     NHTTPQueueItem* item = FindItem(info, id);
 
@@ -72,12 +72,12 @@ BOOL fn_8069A844(NHTTPListInfo* info, NHTTPMutexInfo* mutexInfo, int id) {
         } else {
             info->queue = NULL;
         }
-        connection = fn_806A0DA4(mutexInfo, item->request);
-        fn_8069B9B0(mutexInfo, item->request);
-        fn_8069A15C(item);
+        connection = NHTTPi_Request2Connection(mutexInfo, item->request);
+        NHTTPi_destroyRequestObject(mutexInfo, item->request);
+        NHTTPi_free(item);
         if (connection != NULL) {
             connection->error = NHTTP_ERROR_CANCELED;
-            fn_806A117C(mutexInfo, connection);
+            NHTTPi_CompleteCallback(mutexInfo, connection);
         }
         result = TRUE;
     }
@@ -85,13 +85,13 @@ BOOL fn_8069A844(NHTTPListInfo* info, NHTTPMutexInfo* mutexInfo, int id) {
 }
 
 // 0x8069A960
-void fn_8069A960(NHTTPListInfo* info, NHTTPMutexInfo* mutexInfo) {
+void NHTTPi_allFreeReqQueue(NHTTPListInfo* info, NHTTPMutexInfo* mutexInfo) {
     while (info->queue != NULL) {
-        fn_8069A844(info, mutexInfo, info->queue->id);
+        NHTTPi_freeReqQueue(info, mutexInfo, info->queue->id);
     }
 }
 
 // 0x8069A9B4
-NHTTPQueueItem* fn_8069A9B4(NHTTPListInfo* info) {
-    return (NHTTPQueueItem*)fn_8069A574((NHTTPField**)&info->queue);
+NHTTPQueueItem* NHTTPi_getReqFromReqQueue(NHTTPListInfo* info) {
+    return (NHTTPQueueItem*)NHTTPi_getHdrFromList((NHTTPField**)&info->queue);
 }

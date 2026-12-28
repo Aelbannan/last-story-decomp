@@ -87,25 +87,25 @@ typedef struct DWCRankingData {
     /* 0x18 */ const void* mUserData;
 } DWCRankingData;
 
-int fn_806D49C0(const char* key, const DWCUserData* userData);
-int fn_806D4A90(void);
-int fn_806D4AC0(u32 category, u32 region, int score, const void* data, u32 size);
-int fn_806D4BE0(int mode, u32 category, u32 region, const DWCRankingParam* param);
+int DWC_RnkInitialize(const char* key, const DWCUserData* userData);
+int DWC_RnkShutdown(void);
+int DWC_RnkPutScoreAsync(u32 category, u32 region, int score, const void* data, u32 size);
+int DWC_RnkGetScoreAsync(int mode, u32 category, u32 region, const DWCRankingParam* param);
 int fn_806D4E00(void);
-int fn_806D4E70(void);
+int DWC_RnkProcess(void);
 int fn_806D4FD0(void);
-int fn_806D4FE0(DWCRankingData* data, u32 index);
-int fn_806D51D0(u32* total);
+int DWC_RnkResGetRow(DWCRankingData* data, u32 index);
+int DWC_RnkResGetRowCount(u32* total);
 
 // Requests to the server
-void fn_806D52B0(BOOL isDevelopment, const char* key);
-int fn_806D52C0(void);
-void fn_806D52D0(void);
-void fn_806D52E0(void);
-char* fn_806D52F0(int* size);
-int fn_806D5300(u32 category, int profileId, u32 region, int score, const void* data, u32 size);
-int fn_806D5420(int mode, u32 category, int profileId, u32 region, const DWCRankingParam* param);
-BOOL fn_806D55A0(char* response, int size);
+void DWCi_RankingSessionInitialize(BOOL isDevelopment, const char* key);
+int DWCi_RankingSessionProcess(void);
+void DWCi_RankingSessionCancel(void);
+void DWCi_RankingSessionShutdown(void);
+char* DWCi_RankingSessionGetResponse(int* size);
+int DWCi_RankingSessionPutAsync(u32 category, int profileId, u32 region, int score, const void* data, u32 size);
+int DWCi_RankingSessionGetAsync(int mode, u32 category, int profileId, u32 region, const DWCRankingParam* param);
+BOOL DWCi_RankingSessionVaridateResponse(char* response, int size);
 
 #ifdef __cplusplus
 }

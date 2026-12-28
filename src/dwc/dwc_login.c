@@ -15,26 +15,26 @@
 
 static DWCLoginControl* sLogin;
 
-static GPResult fn_806AEBF0(GPResult result);
-static void fn_806AED20(GPConnection* connection, GPConnectResponseArg* arg, void* param);
-static BOOL fn_806AEF90(void);
-static void fn_806AF170(void);
-static void fn_806AF3F0(GPConnection* connection, GPGetInfoResponseArg* arg, void* param);
+static GPResult DWCi_HandleGPError(GPResult result);
+static void DWCi_GPConnectCallback(GPConnection* connection, GPConnectResponseArg* arg, void* param);
+static BOOL DWCi_RemoteLogin(void);
+static void DWCi_RemoteLoginProcess(void);
+static void DWCi_GPGetInfoCallback(GPConnection* connection, GPGetInfoResponseArg* arg, void* param);
 
 static GPResult DWCi_ConnectToGP(void) {
     s64 now;
 
-    fn_806A76B0(DWC_LOGIN, "Succeeded to remote authentication.\n");
+    DWC_Printf(DWC_LOGIN, "Succeeded to remote authentication.\n");
     now = OSGetTime();
     sLogin->mConnectStart = now;
     sLogin->mConnecting = TRUE;
-    return fn_806AEBF0(gpConnectPreAuthenticated(sLogin->mGpConnection, sLogin->mAuthToken, sLogin->mPartnerChallenge,
-                                                 GP_FIREWALL, GP_NON_BLOCKING, (GPCallback)fn_806AED20, NULL));
+    return DWCi_HandleGPError(gpConnectPreAuthenticated(sLogin->mGpConnection, sLogin->mAuthToken, sLogin->mPartnerChallenge,
+                                                 GP_FIREWALL, GP_NON_BLOCKING, (GPCallback)DWCi_GPConnectCallback, NULL));
 }
 
-void fn_806AE750(DWCLoginControl* control, DWCUserData* userData, GPConnection* connection, int productId,
+void DWCi_LoginInit(DWCLoginControl* control, DWCUserData* userData, GPConnection* connection, int productId,
                  u32 gameCode, const wchar_t* playerName, DWCLoginCallback callback, void* param) {
-    fn_806A76B0(DWC_LOGIN, "Login Init\n");
+    DWC_Printf(DWC_LOGIN, "Login Init\n");
 
     sLogin = control;
     memset(control, 0, sizeof(DWCLoginControl));
@@ -47,23 +47,23 @@ void fn_806AE750(DWCLoginControl* control, DWCUserData* userData, GPConnection* 
     sLogin->mParam = param;
     sLogin->mUserData = userData;
 
-    fn_806A76B0(DWC_LOGIN, "******************************************\n");
-    fn_806A76B0(DWC_LOGIN, "userdata::\n");
-    fn_806A76B0(DWC_LOGIN, "  pseudo    UserID   : %016llx\n", fn_806CF090(&userData->mPseudo));
-    fn_806A76B0(DWC_LOGIN, "  pseudo    PlayerID : %08x\n", fn_806CF0A0(&userData->mPseudo));
-    fn_806A76B0(DWC_LOGIN, "  authentic UserID   : %016llx\n", fn_806CF090(&userData->mAuthentic));
-    fn_806A76B0(DWC_LOGIN, "  authentic PlayerID : %08x\n", fn_806CF0A0(&userData->mAuthentic));
-    fn_806A76B0(DWC_LOGIN, "console::\n");
+    DWC_Printf(DWC_LOGIN, "******************************************\n");
+    DWC_Printf(DWC_LOGIN, "userdata::\n");
+    DWC_Printf(DWC_LOGIN, "  pseudo    UserID   : %016llx\n", DWCi_Acc_GetUserId(&userData->mPseudo));
+    DWC_Printf(DWC_LOGIN, "  pseudo    PlayerID : %08x\n", DWCi_Acc_GetPlayerId(&userData->mPseudo));
+    DWC_Printf(DWC_LOGIN, "  authentic UserID   : %016llx\n", DWCi_Acc_GetUserId(&userData->mAuthentic));
+    DWC_Printf(DWC_LOGIN, "  authentic PlayerID : %08x\n", DWCi_Acc_GetPlayerId(&userData->mAuthentic));
+    DWC_Printf(DWC_LOGIN, "console::\n");
     if (fn_806D1690()) {
-        fn_806A76B0(DWC_LOGIN, "  authentic UserID   : %016llx\n", fn_806D1670());
+        DWC_Printf(DWC_LOGIN, "  authentic UserID   : %016llx\n", DWCi_Auth_GetConsoleUserId());
     } else {
-        fn_806A76B0(DWC_LOGIN, "  pseudo    UserID   : %016llx\n", fn_806D1670());
+        DWC_Printf(DWC_LOGIN, "  pseudo    UserID   : %016llx\n", DWCi_Auth_GetConsoleUserId());
     }
-    fn_806A76B0(DWC_LOGIN, "******************************************\n");
+    DWC_Printf(DWC_LOGIN, "******************************************\n");
 }
 
-BOOL fn_806AE910(void) {
-    if (fn_806AEF90()) {
+BOOL DWCi_LoginAsync(void) {
+    if (DWCi_RemoteLogin()) {
         sLogin->mState = DWC_LOGIN_STATE_AUTH;
         sLogin->mConnecting = FALSE;
         return TRUE;
@@ -72,14 +72,14 @@ BOOL fn_806AE910(void) {
     return FALSE;
 }
 
-void fn_806AE960(void) {
-    if (sLogin == NULL || fn_806A7110()) {
+void DWCi_LoginProcess(void) {
+    if (sLogin == NULL || DWCi_IsError()) {
         return;
     }
 
     switch (sLogin->mState) {
         case DWC_LOGIN_STATE_AUTH:
-            fn_806AF170();
+            DWCi_RemoteLoginProcess();
             break;
         case DWC_LOGIN_STATE_CONNECT:
         case DWC_LOGIN_STATE_CREATE:
@@ -91,18 +91,18 @@ void fn_806AE960(void) {
                 s64 now = OSGetTime();
 
                 if (DWC_TICKS_TO_MSEC(now - sLogin->mConnectStart) > CONNECT_TIMEOUT) {
-                    fn_806AEB10(6, -61070);
+                    DWCi_StopLogin(6, -61070);
                     sLogin->mConnecting = FALSE;
                 }
             }
             break;
         default:
-            fn_806A76B0(DWC_DEBUG, "Ignore invalid login state.\n");
+            DWC_Printf(DWC_DEBUG, "Ignore invalid login state.\n");
             break;
     }
 }
 
-DWCUserData* fn_806AEAF0(void) {
+DWCUserData* DWCi_GetUserData(void) {
     if (sLogin != NULL) {
         return sLogin->mUserData;
     }
@@ -110,12 +110,12 @@ DWCUserData* fn_806AEAF0(void) {
     return NULL;
 }
 
-void fn_806AEB10(int error, int code) {
+void DWCi_StopLogin(int error, int code) {
     if (sLogin == NULL || error == 0) {
         return;
     }
 
-    fn_806A7130(error, code);
+    DWCi_SetError(error, code);
     if (sLogin->mCallback != NULL) {
         sLogin->mCallback(error, 0, sLogin->mParam);
     }
@@ -126,14 +126,14 @@ void fn_806AEB10(int error, int code) {
     }
 }
 
-void fn_806AEBB0(void) {
-    if (!fn_806D1590()) {
-        fn_806D0C30();
+void DWCi_ShutdownLogin(void) {
+    if (!DWCi_Auth_IsFinished()) {
+        DWCi_Auth_AbortAuthentication();
     }
     sLogin = NULL;
 }
 
-static GPResult fn_806AEBF0(GPResult result) {
+static GPResult DWCi_HandleGPError(GPResult result) {
     int error;
     int code;
 
@@ -141,7 +141,7 @@ static GPResult fn_806AEBF0(GPResult result) {
         return GP_NO_ERROR;
     }
 
-    fn_806A76B0(DWC_ERROR, "Login, GP error %d\n", result);
+    DWC_Printf(DWC_ERROR, "Login, GP error %d\n", result);
     switch (result) {
         case GP_MEMORY_ERROR:
             error = 9;
@@ -161,186 +161,186 @@ static GPResult fn_806AEBF0(GPResult result) {
             break;
     }
 
-    fn_806AEB10(error, code - 61000);
+    DWCi_StopLogin(error, code - 61000);
     return result;
 }
 
-static void fn_806AED20(GPConnection* connection, GPConnectResponseArg* arg, void* param) {
+static void DWCi_GPConnectCallback(GPConnection* connection, GPConnectResponseArg* arg, void* param) {
     char userId[64];
     char consoleCode[32];
 
-    fn_806A76B0(DWC_LOGIN, "Finished connecting to GP server, result = %d\n", arg->result);
+    DWC_Printf(DWC_LOGIN, "Finished connecting to GP server, result = %d\n", arg->result);
     sLogin->mConnecting = FALSE;
 
-    snprintf(consoleCode, sizeof(consoleCode) - 1, "%s:%016llu", fn_806AA7C0(), fn_806AA690());
-    if (fn_806AEBF0(gpSetInfos(connection, GP_FIRSTNAME, consoleCode)) != GP_NO_ERROR) {
+    snprintf(consoleCode, sizeof(consoleCode) - 1, "%s:%016llu", DWCi_Np_GetConsoleName(), DWCi_Np_GetConsoleId());
+    if (DWCi_HandleGPError(gpSetInfos(connection, GP_FIRSTNAME, consoleCode)) != GP_NO_ERROR) {
         return;
     }
 
-    fn_806CF3A0(fn_806D1670(), USER_ID_BITS, userId);
-    if (fn_806AEBF0(gpSetInfos(connection, GP_AIMNAME, userId)) != GP_NO_ERROR) {
+    DWCi_Acc_U64ToString32(DWCi_Auth_GetConsoleUserId(), USER_ID_BITS, userId);
+    if (DWCi_HandleGPError(gpSetInfos(connection, GP_AIMNAME, userId)) != GP_NO_ERROR) {
         return;
     }
 
-    if (fn_806AEBF0(gpSetInfos(connection, GP_ZIPCODE, fn_806AA7D0())) != GP_NO_ERROR) {
+    if (DWCi_HandleGPError(gpSetInfos(connection, GP_ZIPCODE, DWCi_Np_GetAppGameName())) != GP_NO_ERROR) {
         return;
     }
 
     if (arg->result == GP_NO_ERROR) {
         if (sLogin->mState == DWC_LOGIN_STATE_CONNECT) {
             if (sLogin->mUserData->mProfileId == arg->profile) {
-                fn_806A76B0(DWC_LOGIN, "  gs profile id is valid.\n");
+                DWC_Printf(DWC_LOGIN, "  gs profile id is valid.\n");
                 sLogin->mState = DWC_LOGIN_STATE_CONNECTED;
-                if (fn_806AEBF0(fn_806BB440(1)) != GP_NO_ERROR) {
+                if (DWCi_HandleGPError(DWCi_GPSetServerStatus(1)) != GP_NO_ERROR) {
                     return;
                 }
                 sLogin->mCallback(0, arg->profile, sLogin->mParam);
-                if (fn_806B13C0() == 0) {
+                if (DWCi_GT2Startup() == 0) {
                     fn_806CD450(arg->profile);
                     fn_806CD460();
                 } else {
                     return;
                 }
             } else {
-                fn_806A76B0(DWC_LOGIN, "  gs profile id is invalid.\n");
-                fn_806A76B0(DWC_LOGIN, "  You can't use copied userdata.\n");
-                fn_806A76B0(DWC_LOGIN, "  Please find DWC_AllowMovedUserData().\n");
-                fn_806AEB10(6, -60000);
+                DWC_Printf(DWC_LOGIN, "  gs profile id is invalid.\n");
+                DWC_Printf(DWC_LOGIN, "  You can't use copied userdata.\n");
+                DWC_Printf(DWC_LOGIN, "  Please find DWC_AllowMovedUserData().\n");
+                DWCi_StopLogin(6, -60000);
             }
         } else if (sLogin->mState == DWC_LOGIN_STATE_CREATE) {
-            if (fn_806AEBF0(gpGetInfo(connection, arg->profile, GP_DONT_CHECK_CACHE, GP_NON_BLOCKING,
-                                      (GPCallback)fn_806AF3F0, NULL)) != GP_NO_ERROR) {
+            if (DWCi_HandleGPError(gpGetInfo(connection, arg->profile, GP_DONT_CHECK_CACHE, GP_NON_BLOCKING,
+                                      (GPCallback)DWCi_GPGetInfoCallback, NULL)) != GP_NO_ERROR) {
                 return;
             }
         }
     } else {
-        fn_806AEBF0(arg->result);
+        DWCi_HandleGPError(arg->result);
     }
 }
 
 // Starts the authentication with the login id, or with a new one if there is none.
-static BOOL fn_806AEF90(void) {
+static BOOL DWCi_RemoteLogin(void) {
     u64 userId;
 
-    fn_806A76B0(DWC_LOGIN, "Start Remote Auth\n");
+    DWC_Printf(DWC_LOGIN, "Start Remote Auth\n");
 
-    if (fn_806CFAA0(sLogin->mUserData)) {
-        fn_806A76B0(DWC_LOGIN, "  Hmm.. you already have authentic login id.\n");
-        fn_806CF570(&sLogin->mUserData->mAuthentic, sLogin->mUserData->mGameCode, sLogin->mLoginName);
-        userId = fn_806CF090(&sLogin->mUserData->mAuthentic);
+    if (DWCi_Acc_IsAuthentic(sLogin->mUserData)) {
+        DWC_Printf(DWC_LOGIN, "  Hmm.. you already have authentic login id.\n");
+        DWCi_Acc_LoginIdToUserName(&sLogin->mUserData->mAuthentic, sLogin->mUserData->mGameCode, sLogin->mLoginName);
+        userId = DWCi_Acc_GetUserId(&sLogin->mUserData->mAuthentic);
     } else {
-        fn_806A76B0(DWC_LOGIN, "  Hmm.. you need to create authentic login id.\n");
-        if (!fn_806CFA80(&sLogin->mTempLoginId)) {
-            fn_806A76B0(DWC_LOGIN, "    Hmm.. you are the first time to get authentic login id.");
-            if (fn_806CFA30(&sLogin->mUserData->mPseudo)) {
-                fn_806A76B0(DWC_LOGIN, "- copy temp loginid from pseudo login id\n");
+        DWC_Printf(DWC_LOGIN, "  Hmm.. you need to create authentic login id.\n");
+        if (!DWCi_Acc_IsValidLoginId(&sLogin->mTempLoginId)) {
+            DWC_Printf(DWC_LOGIN, "    Hmm.. you are the first time to get authentic login id.");
+            if (DWCi_Acc_CheckConsoleUserId(&sLogin->mUserData->mPseudo)) {
+                DWC_Printf(DWC_LOGIN, "- copy temp loginid from pseudo login id\n");
                 sLogin->mTempLoginId = sLogin->mUserData->mPseudo;
             } else {
-                fn_806A76B0(DWC_LOGIN, "- create temp loginid from console user id\n");
-                fn_806CF960(&sLogin->mTempLoginId);
+                DWC_Printf(DWC_LOGIN, "- create temp loginid from console user id\n");
+                DWCi_Acc_CreateTempLoginId(&sLogin->mTempLoginId);
             }
         } else {
             DWCRandContext context;
 
-            fn_806A76B0(DWC_LOGIN, "    Hmm.. you are NOT the first times to get authentic login id.\n");
+            DWC_Printf(DWC_LOGIN, "    Hmm.. you are NOT the first times to get authentic login id.\n");
             DWCi_InitRand(&context, OSGetTime());
-            fn_806CF0D0(&sLogin->mTempLoginId, DWCi_Rand(&context, 0));
+            DWCi_Acc_SetPlayerId(&sLogin->mTempLoginId, DWCi_Rand(&context, 0));
         }
-        fn_806CF570(&sLogin->mTempLoginId, sLogin->mGameCode, sLogin->mLoginName);
+        DWCi_Acc_LoginIdToUserName(&sLogin->mTempLoginId, sLogin->mGameCode, sLogin->mLoginName);
         userId = 0;
     }
 
-    return fn_806D0980(sLogin->mPlayerName, sLogin->mLoginName + 9, userId, fn_806A72E0, fn_806A7400);
+    return DWCi_Auth_StartAuthentication(sLogin->mPlayerName, sLogin->mLoginName + 9, userId, DWC_Alloc, DWC_Free);
 }
 
-static void fn_806AF170(void) {
-    fn_806D0EA0();
-    if (!fn_806D1590()) {
+static void DWCi_RemoteLoginProcess(void) {
+    DWCi_Auth_ProcessAuthentication();
+    if (!DWCi_Auth_IsFinished()) {
         return;
     }
 
-    if (fn_806D15E0()) {
-        fn_806A76B0(DWC_LOGIN, " *** Auth Done\n");
-        fn_806D1610(sLogin->mAuthToken, sLogin->mPartnerChallenge);
+    if (DWCi_Auth_IsSucceeded()) {
+        DWC_Printf(DWC_LOGIN, " *** Auth Done\n");
+        DWCi_Auth_GetGameSpyToken(sLogin->mAuthToken, sLogin->mPartnerChallenge);
         fn_806D1660();
-        if (fn_806CFAA0(sLogin->mUserData)) {
+        if (DWCi_Acc_IsAuthentic(sLogin->mUserData)) {
             if (DWCi_ConnectToGP() != GP_NO_ERROR) {
                 return;
             }
             sLogin->mState = DWC_LOGIN_STATE_CONNECT;
         } else {
-            fn_806CF0B0(&sLogin->mTempLoginId, fn_806D1670());
+            DWCi_Acc_SetUserId(&sLogin->mTempLoginId, DWCi_Auth_GetConsoleUserId());
             if (DWCi_ConnectToGP() != GP_NO_ERROR) {
                 return;
             }
             sLogin->mState = DWC_LOGIN_STATE_CREATE;
         }
     } else {
-        int error = fn_806D1600();
+        int error = DWCi_Auth_GetErrorCode();
 
-        fn_806A76B0(DWC_LOGIN, " *** Auth Error [%d]\n", error);
+        DWC_Printf(DWC_LOGIN, " *** Auth Error [%d]\n", error);
         if (error <= -29000) {
-            fn_806AEB10(9, error);
+            DWCi_StopLogin(9, error);
         } else {
-            fn_806AEB10(2, error);
+            DWCi_StopLogin(2, error);
         }
     }
 }
 
 // The last name of a profile is the login id that owns it.
-static void fn_806AF3F0(GPConnection* connection, GPGetInfoResponseArg* arg, void* param) {
+static void DWCi_GPGetInfoCallback(GPConnection* connection, GPGetInfoResponseArg* arg, void* param) {
     if (arg->result == GP_NO_ERROR) {
         if (sLogin->mState == DWC_LOGIN_STATE_CREATE) {
             if (arg->lastname[0] == '\0') {
                 char lastName[21];
 
-                fn_806A76B0(DWC_LOGIN, "    login id is authenticated. set lastname field.\n");
-                fn_806CF570(&sLogin->mUserData->mPseudo, sLogin->mGameCode, lastName);
-                if (fn_806AEBF0(gpSetInfos(connection, GP_LASTNAME, lastName)) != GP_NO_ERROR) {
+                DWC_Printf(DWC_LOGIN, "    login id is authenticated. set lastname field.\n");
+                DWCi_Acc_LoginIdToUserName(&sLogin->mUserData->mPseudo, sLogin->mGameCode, lastName);
+                if (DWCi_HandleGPError(gpSetInfos(connection, GP_LASTNAME, lastName)) != GP_NO_ERROR) {
                     return;
                 }
                 sLogin->mState = DWC_LOGIN_STATE_SET_INFO;
-                if (fn_806AEBF0(gpGetInfo(connection, arg->profile, GP_DONT_CHECK_CACHE, GP_NON_BLOCKING,
-                                          (GPCallback)fn_806AF3F0, NULL)) != GP_NO_ERROR) {
+                if (DWCi_HandleGPError(gpGetInfo(connection, arg->profile, GP_DONT_CHECK_CACHE, GP_NON_BLOCKING,
+                                          (GPCallback)DWCi_GPGetInfoCallback, NULL)) != GP_NO_ERROR) {
                     return;
                 }
-                fn_806A76B0(DWC_LOGIN, "    call gpSetInfos\n");
+                DWC_Printf(DWC_LOGIN, "    call gpSetInfos\n");
             } else {
-                fn_806A76B0(DWC_LOGIN, "    this login id is used by anybody.... retry.\n");
+                DWC_Printf(DWC_LOGIN, "    this login id is used by anybody.... retry.\n");
                 gpDisconnect(connection);
-                fn_806AEF90();
+                DWCi_RemoteLogin();
                 sLogin->mState = DWC_LOGIN_STATE_AUTH;
             }
         } else if (sLogin->mState == DWC_LOGIN_STATE_SET_INFO) {
             char lastName[21];
 
-            fn_806CF570(&sLogin->mUserData->mPseudo, sLogin->mGameCode, lastName);
+            DWCi_Acc_LoginIdToUserName(&sLogin->mUserData->mPseudo, sLogin->mGameCode, lastName);
             if (strcmp(arg->lastname, lastName) == 0) {
                 char loginId[21];
 
-                fn_806CF570(&sLogin->mTempLoginId, sLogin->mGameCode, loginId);
-                fn_806A76B0(DWC_LOGIN, "    Account is created : %s(%s) - %d.\n", loginId, lastName, arg->profile);
-                fn_806CFD00(sLogin->mUserData, &sLogin->mTempLoginId, arg->profile);
+                DWCi_Acc_LoginIdToUserName(&sLogin->mTempLoginId, sLogin->mGameCode, loginId);
+                DWC_Printf(DWC_LOGIN, "    Account is created : %s(%s) - %d.\n", loginId, lastName, arg->profile);
+                DWCi_Acc_SetLoginIdToUserData(sLogin->mUserData, &sLogin->mTempLoginId, arg->profile);
                 gpDisconnect(connection);
                 if (DWCi_ConnectToGP() != GP_NO_ERROR) {
                     return;
                 }
                 sLogin->mState = DWC_LOGIN_STATE_CONNECT;
             } else {
-                fn_806A76B0(DWC_LOGIN, "    Login but gpSetInfo failed... %s : %d retry gpGetInfo.\n", arg->lastname,
+                DWC_Printf(DWC_LOGIN, "    Login but gpSetInfo failed... %s : %d retry gpGetInfo.\n", arg->lastname,
                             arg->profile);
-                if (fn_806AEBF0(gpGetInfo(connection, arg->profile, GP_DONT_CHECK_CACHE, GP_NON_BLOCKING,
-                                          (GPCallback)fn_806AF3F0, NULL)) != GP_NO_ERROR) {
+                if (DWCi_HandleGPError(gpGetInfo(connection, arg->profile, GP_DONT_CHECK_CACHE, GP_NON_BLOCKING,
+                                          (GPCallback)DWCi_GPGetInfoCallback, NULL)) != GP_NO_ERROR) {
                     return;
                 }
             }
         }
     } else {
-        fn_806A76B0(DWC_LOGIN, " ERROR: gpGetInfo. why??? : %d\n", arg->result);
+        DWC_Printf(DWC_LOGIN, " ERROR: gpGetInfo. why??? : %d\n", arg->result);
     }
 }
 
-BOOL fn_806AF670(void) {
+BOOL DWCi_CheckLogin(void) {
     if (sLogin != NULL && sLogin->mState == DWC_LOGIN_STATE_CONNECTED) {
         return TRUE;
     }

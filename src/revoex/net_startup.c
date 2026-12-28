@@ -4,11 +4,11 @@
 
 s32 fn_80698088(void);
 s32 NCDiGetEnabledConfigList(u32* a, u32* b, u32* c);
-s32 fn_806985B0(u32 a, u32 b, u32 c);
-s32 fn_80698828(s32 error);
-s32 fn_806988A8(s32 error, s32 code);
-const char* fn_80698A20(void);
-s32 fn_80698A28(void);
+s32 NETiGetConnectionTypeFromConfigList(u32 a, u32 b, u32 c);
+s32 NETGetStartupErrorCode(s32 error);
+s32 GetStartupErrorCode(s32 error, s32 code);
+const char* NETGetRexPPCVersionPrintable(void);
+s32 NETGetWirelessMacAddress(void);
 
 static inline s32 GetFirstBit(u32 value) {
     s32 i;
@@ -24,7 +24,7 @@ static inline s32 GetFirstBit(u32 value) {
 }
 
 // 0x806985B0: two digits for the first flag that is set
-s32 fn_806985B0(u32 a, u32 b, u32 c) {
+s32 NETiGetConnectionTypeFromConfigList(u32 a, u32 b, u32 c) {
     s32 code = 99;
 
     if (a != 0) {
@@ -42,24 +42,24 @@ s32 fn_806985B0(u32 a, u32 b, u32 c) {
 }
 
 // 0x80698828
-s32 fn_80698828(s32 error) {
+s32 NETGetStartupErrorCode(s32 error) {
     s32 code = 99;
     u32 c;
     u32 b;
     u32 a;
 
     if (NCDiGetEnabledConfigList(&a, &b, &c) >= 0) {
-        code = fn_806985B0(a, b, c);
+        code = NETiGetConnectionTypeFromConfigList(a, b, c);
     }
     if (code < 0) {
         error = 0x80000000;
         code = 99;
     }
-    return fn_806988A8(error, code) - code;
+    return GetStartupErrorCode(error, code) - code;
 }
 
 // 0x806988A8
-s32 fn_806988A8(s32 error, s32 code) {
+s32 GetStartupErrorCode(s32 error, s32 code) {
     if (error >= 0) {
         return 0;
     }
@@ -100,11 +100,11 @@ s32 fn_806988A8(s32 error, s32 code) {
 static const char* sRexVersion = "<< REX-PPC 2.4.255.0 (RevoEX-2.4) REL 090609111526 >>";
 
 // 0x80698A20
-const char* fn_80698A20(void) {
+const char* NETGetRexPPCVersionPrintable(void) {
     return sRexVersion;
 }
 
 // 0x80698A28
-s32 fn_80698A28(void) {
+s32 NETGetWirelessMacAddress(void) {
     return fn_80698088();
 }

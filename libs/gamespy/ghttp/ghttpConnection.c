@@ -171,7 +171,7 @@ GHIConnection* ghiNewConnection(void) {
   return connection;
 }
 
-GHTTPBool fn_806F31C0(GHIConnection* connection) {
+GHTTPBool ghiCloseConnection(GHIConnection* connection) {
   assert(connection);
   assert(connection->request >= 0);
   assert(connection->request < ghiConnectionsLen);
@@ -210,7 +210,7 @@ GHTTPBool fn_806F31C0(GHIConnection* connection) {
   return GHTTPTrue;
 }
 
-GHTTPBool fn_806F3280(GHIConnection* connection) {
+GHTTPBool ghiFreeConnectionData(GHIConnection* connection) {
   assert(connection);
   assert(connection->request >= 0);
   assert(connection->request < ghiConnectionsLen);
@@ -292,10 +292,10 @@ GHTTPBool ghiFreeConnection(GHIConnection* connection) {
   if (connection->request >= ghiConnectionsLen)
     return GHTTPFalse;
 
-  if (fn_806F31C0(connection) != GHTTPTrue)
+  if (ghiCloseConnection(connection) != GHTTPTrue)
     return GHTTPFalse;
 
-  return fn_806F3280(connection);
+  return ghiFreeConnectionData(connection);
 }
 
 GHIConnection* ghiRequestToConnection(GHTTPRequest request) {

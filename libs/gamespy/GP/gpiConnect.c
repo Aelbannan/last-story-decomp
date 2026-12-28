@@ -929,7 +929,7 @@ void gpiDisconnect(GPConnection* connection, GPIBool tellServer) {
 }
 
 // The answer to a "\\rar\\" request: the namespace and the partner of the login.
-GPResult fn_806E0930(GPConnection* connection, const char* input) {
+GPResult gpiProcessRemoteAuthResponse(GPConnection* connection, const char* input) {
   char buffer[512];
   GPIConnection* iconnection = (GPIConnection*)*connection;
 

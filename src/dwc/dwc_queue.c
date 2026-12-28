@@ -21,33 +21,33 @@ typedef struct ReliableQueue {
 
 static ReliableQueue sQueue;
 
-void fn_806CD540(void) {
+void DWCi_InitReliableQueue(void) {
     sQueue.mHead = NULL;
     sQueue.mTotalSize = 0;
 }
 
-void fn_806CD560(void) {
+void DWCi_CleanupReliableQueue(void) {
     QueueEntry* entry = sQueue.mHead;
 
     while (entry != NULL) {
         sQueue.mHead = entry->mNext;
-        fn_806A7400(4, entry->mData, entry->mSize);
-        fn_806A7400(4, entry, 0);
+        DWC_Free(4, entry->mData, entry->mSize);
+        DWC_Free(4, entry, 0);
         entry = sQueue.mHead;
     }
 
-    fn_806CD540();
+    DWCi_InitReliableQueue();
 }
 
-BOOL fn_806CD5E0(void) {
+BOOL DWCi_IsReliableQueueFree(void) {
     return sQueue.mTotalSize < QUEUE_SIZE_LIMIT;
 }
 
-BOOL fn_806CD610(void) {
-    return fn_806CD620(gt2Send);
+BOOL DWCi_ProcessReliableQueue(void) {
+    return DWCi_ProcessReliableQueueEx(gt2Send);
 }
 
-BOOL fn_806CD620(DWCSendFunction send) {
+BOOL DWCi_ProcessReliableQueueEx(DWCSendFunction send) {
     QueueEntry* entry;
     int retry;
 
@@ -55,7 +55,7 @@ BOOL fn_806CD620(DWCSendFunction send) {
         for (retry = 0; retry < RETRY_MAX; retry++) {
             if (send(entry->mConnection, entry->mData, entry->mSize, GT2True) == GT2Success) {
                 sQueue.mTotalSize -= entry->mSize;
-                fn_806A7400(4, entry->mData, entry->mSize);
+                DWC_Free(4, entry->mData, entry->mSize);
                 entry->mData = NULL;
                 entry->mSize = 0;
                 entry->mConnection = NULL;
@@ -64,7 +64,7 @@ BOOL fn_806CD620(DWCSendFunction send) {
         }
 
         if (retry == RETRY_MAX) {
-            fn_806A76B0(DWC_TRANSPORT, "DWCi_ProcessReliableQueue() retry count exceeded!\n");
+            DWC_Printf(DWC_TRANSPORT, "DWCi_ProcessReliableQueue() retry count exceeded!\n");
             break;
         }
     }
@@ -76,14 +76,14 @@ BOOL fn_806CD620(DWCSendFunction send) {
             break;
         }
         sQueue.mHead = entry->mNext;
-        fn_806A7400(4, entry, 0);
+        DWC_Free(4, entry, 0);
         entry = sQueue.mHead;
     }
 
     return entry == NULL;
 }
 
-BOOL fn_806CD740(GT2Connection connection, const void* data, int size) {
+BOOL DWCi_InsertReliableQueue(GT2Connection connection, const void* data, int size) {
     QueueEntry** link;
     QueueEntry* entry;
 
@@ -98,14 +98,14 @@ BOOL fn_806CD740(GT2Connection connection, const void* data, int size) {
         entry = entry->mNext;
     }
 
-    *link = fn_806A72E0(4, sizeof(QueueEntry));
+    *link = DWC_Alloc(4, sizeof(QueueEntry));
     if (*link == NULL) {
         return FALSE;
     }
 
-    (*link)->mData = fn_806A72E0(4, size);
+    (*link)->mData = DWC_Alloc(4, size);
     if ((*link)->mData == NULL) {
-        fn_806A7400(4, *link, sizeof(QueueEntry));
+        DWC_Free(4, *link, sizeof(QueueEntry));
         *link = NULL;
         return FALSE;
     }
@@ -113,7 +113,7 @@ BOOL fn_806CD740(GT2Connection connection, const void* data, int size) {
     (*link)->mConnection = connection;
     (*link)->mSize = size;
     (*link)->mNext = NULL;
-    fn_806A9CA0((*link)->mData, data, size);
+    DWCi_Np_CPUCopyFast((*link)->mData, data, size);
     sQueue.mTotalSize += size;
     return TRUE;
 }

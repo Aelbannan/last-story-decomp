@@ -6,7 +6,7 @@
 // The name of the original file is unknown. A number is an array of words, the
 // least significant first, behind a word that holds their count.
 
-int fn_8066E080(u32* a, u32* b) {
+int LINTCmp(u32* a, u32* b) {
     u32 aCount = a[0];
     u32 bCount = b[0];
     u32* aWords = a + 1;
@@ -35,7 +35,7 @@ int fn_8066E080(u32* a, u32* b) {
 }
 
 // dst = src << shift
-void fn_8066E100(u32* dst, u32* src, u32 shift) {
+void LINTLshift(u32* dst, u32* src, u32 shift) {
     u32 count = src[0];
     u32* srcWords = src + 1;
     u32* dstWords = dst + 1;
@@ -65,7 +65,7 @@ void fn_8066E100(u32* dst, u32* src, u32 shift) {
 }
 
 // Number of significant bits
-int fn_8066E3D0(u32* a) {
+int LINTMsb(u32* a) {
     int i;
     u32 count = a[0];
     int bits = 32;
@@ -81,7 +81,7 @@ int fn_8066E3D0(u32* a) {
 }
 
 // dst = a - b
-void fn_8066E4B0(u32* dst, u32* a, u32* b) {
+void LINTSub(u32* dst, u32* a, u32* b) {
     u32 i;
     u32 aCount = a[0];
     u32 bCount = b[0];
@@ -111,7 +111,7 @@ void fn_8066E4B0(u32* dst, u32* a, u32* b) {
 
 // dst = a * b
 // Follows the public decompilation of the European version (TheSoraHD/TheLastStoryDecomp, CC0).
-void fn_8066E5C0(u32* dst, u32* a, u32* b) {
+void LINTMul(u32* dst, u32* a, u32* b) {
     u32 i;
     u32 j;
     u32 aCount = a[0];

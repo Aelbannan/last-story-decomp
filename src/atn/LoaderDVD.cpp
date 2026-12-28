@@ -166,7 +166,7 @@ void LoaderDVD::fn_8046BBF0(LoadState* state) {
         if (queue->mCompressedSize != 0) {
             if (state->mResult != DVD_RESULT_CANCELED) {
                 if (state->mLength >= queue->mCompressedSize && queue->mReadSize == 0) {
-                    fn_806254D0(data, queue->mBuffer);
+                    CXUncompressAny(data, queue->mBuffer);
                 } else {
                     CXReadUncompLZ(&queue->mUncomp, data, state->mLength);
                 }
@@ -267,7 +267,7 @@ void Loader::fn_8046C2D4(PackFile* pack, LoadCore* core, const char* name, int i
     }
     const char* data = pack->GetData(index);
     if (compressedSize != 0) {
-        fn_806254D0(data, buffer);
+        CXUncompressAny(data, buffer);
         DCFlushRangeNoSync(buffer, bufferSize);
     } else if (pack->mUnk70 == 0) {
         memcpy(buffer, data, size);

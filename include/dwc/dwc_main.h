@@ -31,28 +31,28 @@ typedef struct DWCConnectionInfo {
     /* 0x04 */ int mProfileId;
 } DWCConnectionInfo;
 
-u32 fn_806B0F80(void);     // one bit for each console
-int fn_806B1230(void);     // DWCState
-BOOL fn_806B12F0(void);    // TRUE if this console is the server
+u32 DWC_GetAIDBitmap(void);     // one bit for each console
+int DWC_GetState(void);     // DWCState
+BOOL DWC_IsServerMyself(void);    // TRUE if this console is the server
 
 // Makes the GT2 socket. Returns 0 if it exists afterwards.
-int fn_806B13C0(void);
+int DWCi_GT2Startup(void);
 
-GT2Connection fn_806B14D0(u8 aid); // NULL if there is none
-u8 fn_806B1570(GT2Connection connection);
-int fn_806B15B0(void); // free entry of the list, or -1
-GT2Connection* fn_806B1660(int index);
-GT2Connection* fn_806B1680(int profileId, BOOL unk);
-DWCConnectionInfo* fn_806B1710(int index);
-BOOL fn_806B1730(u8 aid);
+GT2Connection DWCi_GetGT2Connection(u8 aid); // NULL if there is none
+u8 DWCi_GetConnectionAID(GT2Connection connection);
+int DWCi_GT2GetConnectionListIdx(void); // free entry of the list, or -1
+GT2Connection* DWCi_GetGT2ConnectionByIdx(int index);
+GT2Connection* DWCi_GetGT2ConnectionByProfileID(int profileId, BOOL unk);
+DWCConnectionInfo* DWCi_GetConnectionInfoByIdx(int index);
+BOOL DWCi_IsValidAID(u8 aid);
 int fn_806B17B0(int result); // GPResult
 int fn_806B1910(int result); // GT2Result
-int fn_806B1A00(u8 aid);     // closes the connection at once
+int DWCi_CloseConnectionHard(u8 aid);     // closes the connection at once
 
-void fn_806B25F0(GT2Connection connection, GT2Byte* message, int size, GT2Bool reliable);
-void fn_806B2600(GT2Connection connection, int reason, BOOL hasNoConnection, int aid);
+void DWCi_GT2ReceivedCallback(GT2Connection connection, GT2Byte* message, int size, GT2Bool reliable);
+void DWCi_GT2ClosedProcess(GT2Connection connection, int reason, BOOL hasNoConnection, int aid);
 
-u8 fn_806B30A0(void); // the server, also while the match is being made
+u8 DWCi_GetServerOrSubServerAID(void); // the server, also while the match is being made
 
 #ifdef __cplusplus
 }

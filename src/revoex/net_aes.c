@@ -23,12 +23,12 @@ typedef struct AESContext {
 } AESContext;
 
 BOOL NETAESCreateEx(AESContext* context, const u8* key, u32 keySize, const u8* iv, const AESMode* mode);
-BOOL fn_80699E24(AESContext* context, const u8* key, u32 keySize, const u8* iv);
-void fn_80699E2C(AESContext* context);
-BOOL fn_80699E30(AESContext* context, u32* out, const u32* in, u32 size);
-BOOL fn_80699EE8(AESContext* context, u32* out, const u32* in, u32 size);
-static void fn_80699FA0(AESContext* context, u32* out, const u32* in);
-static void fn_8069A03C(AESContext* context, u32* out, const u32* in);
+BOOL NETAESCreate(AESContext* context, const u8* key, u32 keySize, const u8* iv);
+void NETAESDelete(AESContext* context);
+BOOL NETAESEncrypt(AESContext* context, u32* out, const u32* in, u32 size);
+BOOL NETAESDecrypt(AESContext* context, u32* out, const u32* in, u32 size);
+static void NETiAESEncryptoBlock(AESContext* context, u32* out, const u32* in);
+static void NETiAESDecryptoBlock(AESContext* context, u32* out, const u32* in);
 
 static const u8 sBox[256] = {
     0x63, 0x7C, 0x77, 0x7B, 0xF2, 0x6B, 0x6F, 0xC5, 0x30, 0x01, 0x67, 0x2B, 0xFE, 0xD7, 0xAB, 0x76,
@@ -143,7 +143,7 @@ static const u32 sDecryptTable[256] = {
     0xA8017139, 0x0CB3DE08, 0xB4E49CD8, 0x56C19064, 0xCB84617B, 0x32B670D5, 0x6C5C7448, 0xB85742D0,
 };
 
-static const AESMode sCbcMode = {fn_80699FA0, fn_8069A03C};
+static const AESMode sCbcMode = {NETiAESEncryptoBlock, NETiAESDecryptoBlock};
 
 #define B0(x) ((x) >> 24)
 #define B1(x) (((x) >> 16) & 0xFF)
@@ -153,7 +153,7 @@ static const AESMode sCbcMode = {fn_80699FA0, fn_8069A03C};
 #define MUL2(x) (((x) & 0x7F7F7F7F) << 1) ^ ((((x) & 0x80808080) >> 7) * 0x1B)
 
 // 0x80699610
-static void fn_80699610(AESContext* context, u32* out, const u32* in) {
+static void AESiEncryptBlock(AESContext* context, u32* out, const u32* in) {
     const u32* key = context->key;
     u32 round = context->rounds;
     u32 s0 = in[0];
@@ -209,7 +209,7 @@ static inline void InvMixColumns(AESContext* context, u32 round) {
 }
 
 // 0x80699888
-static void fn_80699888(AESContext* context, u32* out, const u32* in) {
+static void AESiDecryptBlock(AESContext* context, u32* out, const u32* in) {
     const u32* key = context->key;
     u32 round = context->rounds;
     u32 s0;
@@ -295,15 +295,15 @@ temp = (sBox[B3(temp)] << 8) ^ (sBox[B2(temp)] << 16) ^ (sBox[B1(temp)] << 24) ^
 }
 
 // 0x80699E24
-BOOL fn_80699E24(AESContext* context, const u8* key, u32 keySize, const u8* iv) {
+BOOL NETAESCreate(AESContext* context, const u8* key, u32 keySize, const u8* iv) {
     return NETAESCreateEx(context, key, keySize, iv, &sCbcMode);
 }
 
 // 0x80699E2C
-void fn_80699E2C(AESContext* context) {}
+void NETAESDelete(AESContext* context) {}
 
 // 0x80699E30
-BOOL fn_80699E30(AESContext* context, u32* out, const u32* in, u32 size) {
+BOOL NETAESEncrypt(AESContext* context, u32* out, const u32* in, u32 size) {
     BOOL result = FALSE;
     AESBlockFunc encrypt = context->mode->encrypt;
 
@@ -324,7 +324,7 @@ BOOL fn_80699E30(AESContext* context, u32* out, const u32* in, u32 size) {
 }
 
 // 0x80699EE8
-BOOL fn_80699EE8(AESContext* context, u32* out, const u32* in, u32 size) {
+BOOL NETAESDecrypt(AESContext* context, u32* out, const u32* in, u32 size) {
     BOOL result = FALSE;
     AESBlockFunc decrypt = context->mode->decrypt;
 
@@ -345,14 +345,14 @@ BOOL fn_80699EE8(AESContext* context, u32* out, const u32* in, u32 size) {
 }
 
 // 0x80699FA0
-static void fn_80699FA0(AESContext* context, u32* out, const u32* in) {
+static void NETiAESEncryptoBlock(AESContext* context, u32* out, const u32* in) {
     u32 block[4];
 
     block[0] = in[0] ^ context->iv[0];
     block[1] = in[1] ^ context->iv[1];
     block[2] = in[2] ^ context->iv[2];
     block[3] = in[3] ^ context->iv[3];
-    fn_80699610(context, out, block);
+    AESiEncryptBlock(context, out, block);
     context->iv[0] = out[0];
     context->iv[1] = out[1];
     context->iv[2] = out[2];
@@ -360,7 +360,7 @@ static void fn_80699FA0(AESContext* context, u32* out, const u32* in) {
 }
 
 // 0x8069A03C
-static void fn_8069A03C(AESContext* context, u32* out, const u32* in) {
+static void NETiAESDecryptoBlock(AESContext* context, u32* out, const u32* in) {
     u32 iv0 = context->iv[0];
     u32 iv1 = context->iv[1];
     u32 iv2 = context->iv[2];
@@ -370,7 +370,7 @@ static void fn_8069A03C(AESContext* context, u32* out, const u32* in) {
     context->iv[1] = in[1];
     context->iv[2] = in[2];
     context->iv[3] = in[3];
-    fn_80699888(context, out, in);
+    AESiDecryptBlock(context, out, in);
     out[0] ^= iv0;
     out[1] ^= iv1;
     out[2] ^= iv2;

@@ -19,15 +19,15 @@ typedef void (*DWCHttpCompletedCallback)(char* buffer, int size, int error, void
 
 int DWC_InitGHTTP(int kind);
 int DWC_ShutdownGHTTP(void);
-BOOL fn_806A7B10(void); // process
+BOOL DWC_ProcessGHTTP(void); // process
 
 // Gets a file and returns the number of the request or an error below 0. The buffer has the given size and is freed
 // after the call of "completed" if freeBuffer is set. Without a size the GameSpy SDK allocates the buffer.
 int DWC_GetGHTTPDataEx(const char* url, int bufferSize, BOOL freeBuffer, DWCHttpProgressCallback progress,
                        DWCHttpCompletedCallback completed, void* param);
-int fn_806A7D40(const char* url, int bufferSize, BOOL freeBuffer, const DWCHttpPost* post,
+int DWC_GetGHTTPDataEx2(const char* url, int bufferSize, BOOL freeBuffer, const DWCHttpPost* post,
                 DWCHttpProgressCallback progress, DWCHttpCompletedCallback completed, void* param);
-void fn_806A7FB0(int request); // cancels the request
+void DWC_CancelGHTTPRequest(int request); // cancels the request
 
 #ifdef __cplusplus
 }

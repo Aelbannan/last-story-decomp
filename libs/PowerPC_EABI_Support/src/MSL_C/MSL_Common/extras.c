@@ -17,7 +17,7 @@ int stricmp(const char* s1, const char* s2) {
 }
 
 // Like strupr: converts the string in place.
-char* fn_8068B1A4(char* str) {
+char* strupr(char* str) {
     char* p = str;
     while (*p != 0) {
         *p = toupper(*p);
@@ -42,7 +42,7 @@ int strcasecmp(const char* s1, const char* s2) {
 }
 
 // Like itoa.
-char* fn_8068B29C(int value, char* str, int radix) {
+char* itoa(int value, char* str, int radix) {
     return __msl_itoa(value, str, radix);
 }
 

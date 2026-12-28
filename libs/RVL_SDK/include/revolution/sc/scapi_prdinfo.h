@@ -35,9 +35,9 @@ BOOL __SCF1(const char* type, char* buf, u32 sz);
 BOOL SCGetProductAreaString(char* buf, u32 sz);
 BOOL SCGetProductGameRegionString(char* buf, u32 sz);
 // Product code of the console, NULL if it has none
-char* fn_80624F90(void);
+char* SCGetProductCode(void);
 // Serial number of the console
-BOOL fn_80624FD0(u32* serial);
+BOOL SCGetProductSN(u32* serial);
 s8 SCGetProductGameRegion(void);
 s8 SCGetProductArea(void);
 

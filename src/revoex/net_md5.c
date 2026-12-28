@@ -9,10 +9,10 @@ typedef struct MD5Context {
     u8 buffer[64];  // +0x18
 } MD5Context;
 
-void fn_80698EF0(MD5Context* context);
-void fn_80698F30(MD5Context* context, const void* data, u32 size);
-void fn_80699020(MD5Context* context, u8* digest);
-void fn_80699148(MD5Context* context);
+void NETMD5Init(MD5Context* context);
+void NETMD5Update(MD5Context* context, const void* data, u32 size);
+void NETMD5GetDigest(MD5Context* context, u8* digest);
+void ProcessBlock(MD5Context* context);
 
 #define F(x, y, z) (((x) & (y)) | ((z) & ~(x)))
 #define G(x, y, z) (((x) & (z)) | ((y) & ~(z)))
@@ -40,7 +40,7 @@ static int sIndex[48] = {
 };
 
 // 0x80698EF0
-void fn_80698EF0(MD5Context* context) {
+void NETMD5Init(MD5Context* context) {
     context->state[0] = 0x67452301;
     context->state[1] = 0xEFCDAB89;
     context->state[2] = 0x98BADCFE;
@@ -49,7 +49,7 @@ void fn_80698EF0(MD5Context* context) {
 }
 
 // 0x80698F30
-void fn_80698F30(MD5Context* context, const void* data, u32 size) {
+void NETMD5Update(MD5Context* context, const void* data, u32 size) {
     u32 used;
     u32 rest;
     s32 blocks;
@@ -65,13 +65,13 @@ void fn_80698F30(MD5Context* context, const void* data, u32 size) {
         return;
     }
     memcpy(context->buffer + used, p, rest);
-    fn_80699148(context);
+    ProcessBlock(context);
     size -= rest;
     p += rest;
     for (blocks = size >> 6; blocks > 0; blocks--) {
         memcpy(context->buffer, p, 64);
         p += 64;
-        fn_80699148(context);
+        ProcessBlock(context);
     }
     size &= 63;
     if (size != 0) {
@@ -80,18 +80,18 @@ void fn_80698F30(MD5Context* context, const void* data, u32 size) {
 }
 
 // 0x80699020
-void fn_80699020(MD5Context* context, u8* digest) {
+void NETMD5GetDigest(MD5Context* context, u8* digest) {
     static u8 sPadding[] = {0x80};
     u64 bits = context->count << 3;
     u32 used;
     u32 rest;
 
-    fn_80698F30(context, sPadding, 1);
+    NETMD5Update(context, sPadding, 1);
     used = (u32)context->count & 63;
     rest = 64 - used;
     if (rest < 8) {
         memset(context->buffer + used, 0, rest);
-        fn_80699148(context);
+        ProcessBlock(context);
         used = 0;
         rest = 64;
     }
@@ -100,7 +100,7 @@ void fn_80699020(MD5Context* context, u8* digest) {
     }
     ((u32*)context->buffer)[14] = SWAP32((u32)bits);
     ((u32*)context->buffer)[15] = SWAP32((u32)(bits >> 32));
-    fn_80699148(context);
+    ProcessBlock(context);
     __stwbrx(context->state[0], digest, 0);
     __stwbrx(context->state[1], digest + 4, 0);
     __stwbrx(context->state[2], digest + 8, 0);
@@ -130,7 +130,7 @@ static inline u32 StepI(u32 a, u32 b, u32 c, u32 d, u32* p, u32 k, int s) {
 }
 
 // 0x80699148: one block
-void fn_80699148(MD5Context* context) {
+void ProcessBlock(MD5Context* context) {
     int i;
     int* index;
     u32 a = context->state[0];

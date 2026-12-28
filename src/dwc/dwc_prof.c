@@ -67,14 +67,14 @@ BOOL fn_806D42F0(const wchar_t** words, int wordNum, const void* unused, int tim
     }
 
     if (length > CHARACTER_MAX) {
-        fn_806A76B0(DWC_AUTH, "too many characters %d(> 500)\n", length);
+        DWC_Printf(DWC_AUTH, "too many characters %d(> 500)\n", length);
         return FALSE;
     }
     if (sControl.mWordMask == 0) {
         return TRUE;
     }
 
-    text = sControl.mText = fn_806A72E0(0, (length + 1) * sizeof(wchar_t));
+    text = sControl.mText = DWC_Alloc(0, (length + 1) * sizeof(wchar_t));
     if (text == NULL) {
         return FALSE;
     }
@@ -91,7 +91,7 @@ BOOL fn_806D42F0(const wchar_t** words, int wordNum, const void* unused, int tim
         }
     }
 
-    result = fn_806D0B40(sControl.mText, length * sizeof(wchar_t), region, fn_806A72E0, fn_806A7400);
+    result = DWCi_Auth_Prof_StartAuthentication(sControl.mText, length * sizeof(wchar_t), region, DWC_Alloc, DWC_Free);
     if (result == TRUE) {
         if (timeout <= 0) {
             sControl.mEndTime = OSGetTime() + MSEC_TO_TICKS(DEFAULT_TIMEOUT);
@@ -99,14 +99,14 @@ BOOL fn_806D42F0(const wchar_t** words, int wordNum, const void* unused, int tim
             sControl.mEndTime = OSGetTime() + MSEC_TO_TICKS(timeout);
         }
     } else {
-        fn_806A7400(0, sControl.mText, 0);
+        DWC_Free(0, sControl.mText, 0);
         sControl.mText = NULL;
     }
 
     return result;
 }
 
-int fn_806D45D0(void) {
+int DWC_CheckProfanityProcess(void) {
     int state;
 
     if (sControl.mText == NULL) {
@@ -116,24 +116,24 @@ int fn_806D45D0(void) {
     if (sControl.mWordMask == 0) {
         int i;
 
-        fn_806A76B0(DWC_AUTH, " all words are empty. profcheck successed unconditionally\n");
+        DWC_Printf(DWC_AUTH, " all words are empty. profcheck successed unconditionally\n");
         memset(sControl.mResults, 0, sControl.mWordNum);
         *sControl.mBadWordNum = 0;
         for (i = 0; i < sControl.mWordNum; i++) {
             sControl.mResults[i] = 0;
         }
         state = DWC_PROF_STATE_SUCCESS;
-    } else if (fn_806D1590()) {
+    } else if (DWCi_Auth_IsFinished()) {
         DWCProfResult* answer;
 
-        fn_806A76B0(DWC_AUTH, " Auth completed\n");
+        DWC_Printf(DWC_AUTH, " Auth completed\n");
         answer = fn_806D16B0();
-        if (fn_806D15E0()) {
-            fn_806A76B0(DWC_AUTH, " profcheck successed\n");
+        if (DWCi_Auth_IsSucceeded()) {
+            DWC_Printf(DWC_AUTH, " profcheck successed\n");
             memset(sControl.mResults, 0, sControl.mWordNum);
             *sControl.mBadWordNum = 0;
             if (sControl.mWordNum - sControl.mEmptyWordNum != strlen(answer->mWords)) {
-                fn_806A7130(17, ERROR_SERVER);
+                DWCi_SetError(17, ERROR_SERVER);
                 state = DWC_PROF_STATE_ERROR;
             } else {
                 int emptyNum = 0;
@@ -153,38 +153,38 @@ int fn_806D45D0(void) {
                 state = DWC_PROF_STATE_SUCCESS;
             }
         } else {
-            int code = fn_806D1600();
+            int code = DWCi_Auth_GetErrorCode();
 
-            fn_806A76B0(DWC_AUTH, " profcheck failed (%d)\n", code);
+            DWC_Printf(DWC_AUTH, " profcheck failed (%d)\n", code);
             if (answer->mError == TRUE) {
-                fn_806A7130(18, ERROR_TIMEOUT);
+                DWCi_SetError(18, ERROR_TIMEOUT);
             } else if ((code >= -23999 && code <= -23000) || code == RESULT_NO_RETURN_CODE) {
-                fn_806A7130(18, ERROR_SERVER);
+                DWCi_SetError(18, ERROR_SERVER);
             } else if ((code >= -29999 && code <= -29000) || code == RESULT_NETWORK_ERROR) {
-                fn_806A7130(18, ERROR_CONSOLE);
+                DWCi_SetError(18, ERROR_CONSOLE);
             } else {
-                fn_806A7130(17, code % 1000 + ERROR_BASE);
+                DWCi_SetError(17, code % 1000 + ERROR_BASE);
             }
             state = DWC_PROF_STATE_ERROR;
         }
     } else if (sControl.mEndTime > 0 && OSGetTime() > sControl.mEndTime && !sControl.mIsAborted) {
-        fn_806A76B0(DWC_AUTH, "timeout hit\n");
+        DWC_Printf(DWC_AUTH, "timeout hit\n");
         sControl.mIsAborted = TRUE;
-        fn_806D0C30();
-        fn_806A7130(18, ERROR_TIMEOUT);
+        DWCi_Auth_AbortAuthentication();
+        DWCi_SetError(18, ERROR_TIMEOUT);
         state = DWC_PROF_STATE_ERROR;
     } else {
-        fn_806D0EA0();
+        DWCi_Auth_ProcessAuthentication();
         return DWC_PROF_STATE_BUSY;
     }
 
     if (sControl.mText != NULL) {
-        fn_806A7400(0, sControl.mText, 0);
+        DWC_Free(0, sControl.mText, 0);
     }
     sControl.mText = NULL;
     return state;
 }
 
-BOOL fn_806D4950(const wchar_t** words, int wordNum, const void* unused, int timeout, u8* results, int* badWordNum) {
+BOOL DWC_CheckProfanityAsync(const wchar_t** words, int wordNum, const void* unused, int timeout, u8* results, int* badWordNum) {
     return fn_806D42F0(words, wordNum, unused, timeout, results, badWordNum, OSGetAppGamename()[3]);
 }

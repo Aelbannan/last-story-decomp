@@ -354,12 +354,12 @@ void WPADiClearQueue(WPADCommandQueue* pQueue);
 BOOL WPADiPushCommand(WPADCommandQueue* pQueue, WPADCommand command);
 BOOL WPADiGetCommand(const WPADCommandQueue* pQueue, WPADCommand* pCommand);
 BOOL WPADiPopCommand(WPADCommandQueue* pQueue);
-BOOL fn_80666750(const WPADCommandQueue* pQueue, s8 num);
-int fn_8066E080(const u32* a, const u32* b);
-void fn_8066E100(u32* dst, const u32* src, u32 shift);
-int fn_8066E3D0(const u32* a);
-void fn_8066E4B0(u32* dst, const u32* a, const u32* b);
-void fn_8066E5C0(u32* dst, const u32* a, const u32* b);
+BOOL WPADiIsAvailableCmdQueue(const WPADCommandQueue* pQueue, s8 num);
+int LINTCmp(const u32* a, const u32* b);
+void LINTLshift(u32* dst, const u32* src, u32 shift);
+int LINTMsb(const u32* a);
+void LINTSub(u32* dst, const u32* a, const u32* b);
+void LINTMul(u32* dst, const u32* a, const u32* b);
 
 
 u16 _WPADGetStackBufferStatus(s32 chan);
@@ -375,9 +375,9 @@ BOOL WPADIsEnabledDRM(void);
 BOOL WPADIsEnabledTKO(void);
 BOOL WPADIsEnabledTBL(void);
 BOOL WPADIsEnabledBLK(void);
-BOOL fn_8065CEC0(void);
+BOOL WPADIsEnabledWBC(void);
 
-void fn_80665EA0(s32 chan, WPADMPConfig* pFast, WPADMPConfig* pSlow);
+void WPADiGetMplsCalibration(s32 chan, WPADMPConfig* pFast, WPADMPConfig* pSlow);
 
 void WPADiCreateKey(s32 chan);
 void WPADiCreateKeyFor3rd(s32 chan);

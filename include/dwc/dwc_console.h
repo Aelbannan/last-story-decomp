@@ -8,11 +8,11 @@ extern "C" {
 #endif
 
 // Friend code of the console, 0 if it cannot be read.
-u64 fn_806AA690(void);
+u64 DWCi_Np_GetConsoleId(void);
 
 // Name of the console and of the game.
-const char* fn_806AA7C0(void);
-const char* fn_806AA7D0(void);
+const char* DWCi_Np_GetConsoleName(void);
+const char* DWCi_Np_GetAppGameName(void);
 
 #ifdef __cplusplus
 }

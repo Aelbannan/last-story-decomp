@@ -1,6 +1,6 @@
 #include <revolution/CX.h>
 
-void fn_806254D0(const void* src, void* dest) {
+void CXUncompressAny(const void* src, void* dest) {
     switch (*(const u8*)src & CX_COMPRESSION_TYPE_MASK) {
     case CX_COMPRESSION_RL:
         CXUncompressRL(src, dest);
@@ -12,7 +12,7 @@ void fn_806254D0(const void* src, void* dest) {
         CXUncompressHuffman(src, dest);
         break;
     case CX_COMPRESSION_DIFF:
-        fn_80625890(src, dest);
+        CXUnfilterDiff(src, dest);
         break;
     }
 }
@@ -177,7 +177,7 @@ void CXUncompressHuffman(const void* src, void* dest) {
     }
 }
 
-void fn_80625890(const void* src, void* dest) {
+void CXUnfilterDiff(const void* src, void* dest) {
     const u8* srcp = (const u8*)src;
     u8* destp = (u8*)dest;
     u32 unitSize = *srcp & 0x0F;

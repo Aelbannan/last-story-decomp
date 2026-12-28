@@ -8,9 +8,9 @@ extern "C" {
 #endif
 
 // Mutex of the certificate buffers: init, lock and unlock
-void fn_806A5C88(OSMutex* mutex);
-void fn_806A5C8C(OSMutex* mutex);
-void fn_806A5C90(OSMutex* mutex);
+void SSL_InitMutex(OSMutex* mutex);
+void SSL_LockMutex(OSMutex* mutex);
+void SSL_UnlockMutex(OSMutex* mutex);
 
 #ifdef __cplusplus
 }

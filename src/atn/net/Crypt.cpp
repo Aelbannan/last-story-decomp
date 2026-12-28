@@ -1,10 +1,10 @@
 #include "atn/net/Crypt.h"
 
 // AES in the SDK. The context has 0x100 bytes.
-extern "C" void fn_80699E24(unsigned char* context, const char* key, int keySize, const char* iv);
-extern "C" void fn_80699E2C(unsigned char* context);
-extern "C" void fn_80699E30(unsigned char* context, char* dest, const char* src, int size);
-extern "C" void fn_80699EE8(unsigned char* context, char* dest, const char* src, int size);
+extern "C" void NETAESCreate(unsigned char* context, const char* key, int keySize, const char* iv);
+extern "C" void NETAESDelete(unsigned char* context);
+extern "C" void NETAESEncrypt(unsigned char* context, char* dest, const char* src, int size);
+extern "C" void NETAESDecrypt(unsigned char* context, char* dest, const char* src, int size);
 
 namespace atn {
 namespace net {
@@ -28,15 +28,15 @@ int Crypt::fn_805089E4(unsigned int mode, char* buffer, int* size) {
     }
 
     unsigned char context[0x100];
-    fn_80699E24(context, processData(), getBlockSize(), iv);
+    NETAESCreate(context, processData(), getBlockSize(), iv);
     if (mode == 0) {
-        fn_80699E30(context, mBufferA, buffer, *size);
+        NETAESEncrypt(context, mBufferA, buffer, *size);
         *size += 16;
     } else {
-        fn_80699EE8(context, mBufferB, buffer, *size - 16);
+        NETAESDecrypt(context, mBufferB, buffer, *size - 16);
         result = verifyChecksum(mBufferB, *size - 16);
     }
-    fn_80699E2C(context);
+    NETAESDelete(context);
     return result;
 }
 

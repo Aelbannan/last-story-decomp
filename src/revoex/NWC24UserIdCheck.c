@@ -14,7 +14,7 @@ static const u8 TtableInv[16] = {13, 5, 9, 7, 0, 15, 10, 2, 12, 3, 14, 1, 8, 6, 
 // Where each byte comes from
 static const u8 ExcTable[8] = {1, 5, 0, 4, 2, 3, 6, 7};
 
-static u64 fn_806A1CD8(u64 v);
+static u64 getUnScrambleId(u64 v);
 
 // The remainder is not 0 if the friend code is wrong
 static int checkCRC(u64 v) {
@@ -30,8 +30,8 @@ static int checkCRC(u64 v) {
 }
 
 // 0x806A1C40
-NWC24Err fn_806A1C40(u64 userId) {
-    u64 id = fn_806A1CD8(userId);
+NWC24Err NWC24iCheckUserIdCRC(u64 userId) {
+    u64 id = getUnScrambleId(userId);
 
     if (!checkCRC(id)) {
         return NWC24_OK;
@@ -49,7 +49,7 @@ static u64 setbyte(u64 value, u8 index, u8 set) {
 }
 
 // 0x806A1CD8: undoes the mixing of the bits of a friend code
-static u64 fn_806A1CD8(u64 v) {
+static u64 getUnScrambleId(u64 v) {
     u64 mixed;
     u8 i;
 

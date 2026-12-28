@@ -3,7 +3,7 @@
 
 #include <math.h>
 
-KPADMPDir lbl_807B8A70 = {
+KPADMPDir e_dir = {
     {1.0f, 0.0f, 0.0f}, {0.0f, 1.0f, 0.0f}, {0.0f, 0.0f, 1.0f}};
 
 static inline f32 vec_length(Vec* v) {
@@ -19,7 +19,7 @@ static inline void vec_cross(Vec* a, Vec* b, Vec* out) {
 }
 
 // Rounds to the nearest integer
-s32 fn_8065AED0(f32 x) {
+s32 __KMPLS_f2i(f32 x) {
     if (x < 0.0f) {
         return x - 0.5f;
     }
@@ -27,7 +27,7 @@ s32 fn_8065AED0(f32 x) {
 }
 
 // Normalizes the vector and returns the length it had
-f32 fn_8065AF20(Vec* v) {
+f32 __KMPLS_normalize_Fxyz(Vec* v) {
     f32 length = vec_length(v);
 
     if (0.0f != length) {
@@ -42,7 +42,7 @@ f32 fn_8065AF20(Vec* v) {
 // Makes the axes orthogonal again: every axis goes to the middle between
 // itself and the cross product of the other two, until the lengths of the
 // products reach the limit (3 for a perfect base)
-void fn_8065AFB0(KPADMPDir* dir, f32 limit) {
+void __KMPLS_normalize_directionXYZ(KPADMPDir* dir, f32 limit) {
     f32 length;
     f32 scale;
     f32 sum;
@@ -93,7 +93,7 @@ void fn_8065AFB0(KPADMPDir* dir, f32 limit) {
 
 // Makes the rotation that turns one unit vector into another. The order of the products follows a
 // published source of this library (github.com/robojumper/sdk_2009-12-11, KZMplsTestSub.c).
-void fn_8065B320(KPADMPDir* out, Vec* from, Vec* to) {
+void __KMPLS_make_vec_dir(KPADMPDir* out, Vec* from, Vec* to) {
     Vec axis;
     Vec side_from;
     Vec side_to;
@@ -116,7 +116,7 @@ void fn_8065B320(KPADMPDir* out, Vec* from, Vec* to) {
 
     length = vec_length(&axis);
     if (length == 0.0f) {
-        *out = lbl_807B8A70;
+        *out = e_dir;
         return;
     }
 
@@ -148,7 +148,7 @@ void fn_8065B320(KPADMPDir* out, Vec* from, Vec* to) {
 }
 
 // Turns the axes of the second direction by the first one
-void fn_8065B630(KPADMPDir* rot, KPADMPDir* in, KPADMPDir* out) {
+void __KMPLS_mult_dir(KPADMPDir* rot, KPADMPDir* in, KPADMPDir* out) {
     out->X.x = in->X.x * rot->X.x + in->X.y * rot->Y.x + in->X.z * rot->Z.x;
     out->X.y = in->X.x * rot->X.y + in->X.y * rot->Y.y + in->X.z * rot->Z.y;
     out->X.z = in->X.x * rot->X.z + in->X.y * rot->Y.z + in->X.z * rot->Z.z;
@@ -163,7 +163,7 @@ void fn_8065B630(KPADMPDir* rot, KPADMPDir* in, KPADMPDir* out) {
 }
 
 // Interpolates between two directions
-void fn_8065B7F0(KPADMPDir* a, KPADMPDir* b, KPADMPDir* out,
+void __KMPLS_linear_Direction(KPADMPDir* a, KPADMPDir* b, KPADMPDir* out,
                  f32 t) {
     out->X.x = a->X.x + t * (b->X.x - a->X.x);
     out->X.y = a->X.y + t * (b->X.y - a->X.y);
@@ -177,5 +177,5 @@ void fn_8065B7F0(KPADMPDir* a, KPADMPDir* b, KPADMPDir* out,
     out->Z.y = a->Z.y + t * (b->Z.y - a->Z.y);
     out->Z.z = a->Z.z + t * (b->Z.z - a->Z.z);
 
-    fn_8065AFB0(out, 2.999f);
+    __KMPLS_normalize_directionXYZ(out, 2.999f);
 }

@@ -72,35 +72,35 @@ static void DWCi_SetState(int state);
 static BOOL DWCi_IsMatched(void);
 static void DWCi_CloseQr2(void);
 static int DWCi_DeleteNode(u8 aid);
-static void fn_806B1B60(int error, int profileId, void* param);
-static void fn_806B1CD0(int error, BOOL changed, void* param);
-static void fn_806B1CF0(int error, BOOL cancel, BOOL self, BOOL isServer, int index, void* param);
-static void fn_806B2000(GPConnection* connection, GPErrorArg* arg, void* param);
-static void fn_806B2470(GPConnection* connection, GPRecvBuddyMessageArg* arg, void* param);
-static void fn_806B2FC0(GT2Connection connection, GT2CloseReason reason);
-static void fn_806B2FD0(GT2Connection connection, int latency);
-static void fn_806B3030(GT2Socket socket);
+static void DWCi_LoginCallback(int error, int profileId, void* param);
+static void DWCi_UpdateServersCallback(int error, BOOL changed, void* param);
+static void DWCi_MatchedCallback(int error, BOOL cancel, BOOL self, BOOL isServer, int index, void* param);
+static void DWCi_GPErrorCallback(GPConnection* connection, GPErrorArg* arg, void* param);
+static void DWCi_GPRecvBuddyMessageCallback(GPConnection* connection, GPRecvBuddyMessageArg* arg, void* param);
+static void DWCi_GT2ClosedCallback(GT2Connection connection, GT2CloseReason reason);
+static void DWCi_GT2PingCallback(GT2Connection connection, int latency);
+static void DWCi_GT2SocketErrorCallback(GT2Socket socket);
 
 static void DWCi_ClearConnections(void) {
     memset(sConnections, 0, sizeof(sConnections));
     memset(sConnectionInfos, 0, sizeof(sConnectionInfos));
 }
 
-void fn_806AF6A0(DWCUserData* userData, int productId, const char* secretKey, int sendSize, int recvSize,
+void DWC_InitFriendsMatch(DWCUserData* userData, int productId, const char* secretKey, int sendSize, int recvSize,
                  DWCAccount* list, int listLength) {
     int length;
 
-    fn_806A76B0(DWC_DEBUG, "!!DWC_InitFriendsMatch() was called!!\n");
+    DWC_Printf(DWC_DEBUG, "!!DWC_InitFriendsMatch() was called!!\n");
 
-    sControl = fn_806A72E0(4, sizeof(DWCControl));
+    sControl = DWC_Alloc(4, sizeof(DWCControl));
     memset(sControl, 0, sizeof(DWCControl));
-    fn_806A70E0();
+    DWC_ClearError();
 
     sControl->mGt2Socket = NULL;
-    sControl->mGt2Callbacks.connected = fn_806B8D60;
-    sControl->mGt2Callbacks.received = fn_806B25F0;
-    sControl->mGt2Callbacks.closed = fn_806B2FC0;
-    sControl->mGt2Callbacks.ping = fn_806B2FD0;
+    sControl->mGt2Callbacks.connected = DWCi_GT2ConnectedCallback;
+    sControl->mGt2Callbacks.received = DWCi_GT2ReceivedCallback;
+    sControl->mGt2Callbacks.closed = DWCi_GT2ClosedCallback;
+    sControl->mGt2Callbacks.ping = DWCi_GT2PingCallback;
     sControl->mSendSize = sendSize ? sendSize : DEFAULT_BUFFER_SIZE;
     sControl->mRecvSize = recvSize ? recvSize : DEFAULT_BUFFER_SIZE;
     sControl->mGpConnection = NULL;
@@ -121,20 +121,20 @@ void fn_806AF6A0(DWCUserData* userData, int productId, const char* secretKey, in
     sControl->mClosedParam = NULL;
     DWCi_ClearConnections();
 
-    fn_806AE750(&sControl->mLogin, userData, &sControl->mGpConnection, productId, userData->mGameCode,
-                sControl->mPlayerName, fn_806B1B60, NULL);
-    fn_806AC210(&sControl->mFriend, &sControl->mGpConnection, sControl->mPlayerName, list, listLength);
+    DWCi_LoginInit(&sControl->mLogin, userData, &sControl->mGpConnection, productId, userData->mGameCode,
+                sControl->mPlayerName, DWCi_LoginCallback, NULL);
+    DWCi_FriendInit(&sControl->mFriend, &sControl->mGpConnection, sControl->mPlayerName, list, listLength);
     DWCi_MatchInit(&sControl->mMatch, &sControl->mGpConnection, &sControl->mGt2Socket, &sControl->mGt2Callbacks,
                 gcd_gamename, gcd_secret_key, list, listLength);
-    fn_806CE090(&sControl->mTransport);
+    DWCi_InitTransport(&sControl->mTransport);
 
     length = strlen(secretKey) < sizeof(gcd_secret_key) ? strlen(secretKey) : sizeof(gcd_secret_key) - 1;
-    fn_806A9CA0(gcd_secret_key, secretKey, length);
+    DWCi_Np_CPUCopyFast(gcd_secret_key, secretKey, length);
     gcd_secret_key[length] = '\0';
 }
 
-void fn_806AF910(void) {
-    fn_806A76B0(DWC_DEBUG, "!!DWC_ShutdownFriendsMatch() was called!! stpDwcCnt = 0x%x\n", sControl);
+void DWC_ShutdownFriendsMatch(void) {
+    DWC_Printf(DWC_DEBUG, "!!DWC_ShutdownFriendsMatch() was called!! stpDwcCnt = 0x%x\n", sControl);
 
     if (sControl == NULL) {
         return;
@@ -146,9 +146,9 @@ void fn_806AF910(void) {
         sControl->mMatch.mServerBrowser = NULL;
     }
     fn_806CD4E0();
-    fn_806AE4A0();
+    DWCi_BeginCloseStatsConnection();
     CloseStatsConnection();
-    fn_806AE4B0();
+    DWCi_EndCloseStatsConnection();
 
     if (sControl->mGpConnection != NULL) {
         gpSetCallback(&sControl->mGpConnection, GP_ERROR, NULL, NULL);
@@ -160,22 +160,22 @@ void fn_806AF910(void) {
         sControl->mGpConnection = NULL;
     }
 
-    fn_806AEBB0();
-    fn_806ACF20();
-    fn_806BB5E0();
-    fn_806CE6F0();
+    DWCi_ShutdownLogin();
+    DWCi_ShutdownFriend();
+    DWCi_ShutdownMatch();
+    DWCi_ShutdownTransport();
 
     if (sControl->mGt2Socket != NULL) {
         gt2CloseSocket(sControl->mGt2Socket);
         sControl->mGt2Socket = NULL;
     }
 
-    fn_806A7400(4, sControl, 0);
+    DWC_Free(4, sControl, 0);
     sControl = NULL;
 }
 
-void fn_806AFAA0(void) {
-    if (sControl == NULL || sControl->mState == DWC_STATE_INIT || fn_806A7110()) {
+void DWC_ProcessFriendsMatch(void) {
+    if (sControl == NULL || sControl->mState == DWC_STATE_INIT || DWCi_IsError()) {
         return;
     }
 
@@ -183,62 +183,62 @@ void fn_806AFAA0(void) {
         case DWC_STATE_AVAILABLE_CHECK:
             switch (GSIAvailableCheckThink()) {
                 case GSIACAvailable:
-                    fn_806A76B0(DWC_ACHECK, "Confirmed the backend of GameSpy server.\n");
+                    DWC_Printf(DWC_ACHECK, "Confirmed the backend of GameSpy server.\n");
                     if (fn_806B17B0(gpInitialize(&sControl->mGpConnection, sControl->mLogin.mProductId,
                                                 PRODUCT_NAMESPACE, PRODUCT_PARTNER))) {
                         return;
                     }
-                    if (fn_806B17B0(gpSetCallback(&sControl->mGpConnection, GP_ERROR, (GPCallback)fn_806B2000, NULL))) {
+                    if (fn_806B17B0(gpSetCallback(&sControl->mGpConnection, GP_ERROR, (GPCallback)DWCi_GPErrorCallback, NULL))) {
                         return;
                     }
                     if (fn_806B17B0(gpSetCallback(&sControl->mGpConnection, GP_RECV_BUDDY_MESSAGE,
-                                                  (GPCallback)fn_806B2470, NULL))) {
+                                                  (GPCallback)DWCi_GPRecvBuddyMessageCallback, NULL))) {
                         return;
                     }
                     if (fn_806B17B0(gpSetCallback(&sControl->mGpConnection, GP_RECV_BUDDY_AUTH,
-                                                  (GPCallback)fn_806ACA80, NULL))) {
+                                                  (GPCallback)DWCi_GPRecvBuddyAuthCallback, NULL))) {
                         return;
                     }
                     if (fn_806B17B0(gpSetCallback(&sControl->mGpConnection, GP_RECV_BUDDY_REQUEST,
-                                                  (GPCallback)fn_806AC9E0, NULL))) {
+                                                  (GPCallback)DWCi_GPRecvBuddyRequestCallback, NULL))) {
                         return;
                     }
                     if (fn_806B17B0(gpSetCallback(&sControl->mGpConnection, GP_RECV_BUDDY_STATUS,
-                                                  (GPCallback)fn_806ACB10, NULL))) {
+                                                  (GPCallback)DWCi_GPRecvBuddyStatusCallback, NULL))) {
                         return;
                     }
 
                     DWCi_SetState(DWC_STATE_LOGIN);
-                    if (!fn_806AE910()) {
-                        fn_806AEB10(2, -20100);
+                    if (!DWCi_LoginAsync()) {
+                        DWCi_StopLogin(2, -20100);
                     }
                     break;
                 case GSIACUnavailable:
-                    fn_806AEB10(3, -20110);
+                    DWCi_StopLogin(3, -20110);
                     return;
                 case GSIACTemporarilyUnavailable:
-                    fn_806AEB10(4, -20101);
+                    DWCi_StopLogin(4, -20101);
                     return;
             }
             break;
         case DWC_STATE_LOGIN:
-            fn_806AE960();
+            DWCi_LoginProcess();
             break;
         case DWC_STATE_ONLINE:
-            fn_806AC360();
-            fn_806B5860(0);
+            DWCi_FriendProcess();
+            DWCi_MatchProcess(0);
             break;
         case DWC_STATE_MATCHING:
-            fn_806B5860(1);
-            fn_806AC360();
+            DWCi_MatchProcess(1);
+            DWCi_FriendProcess();
             break;
         case DWC_STATE_CONNECTED:
-            fn_806CE250();
-            fn_806AC360();
+            DWCi_TransportProcess();
+            DWCi_FriendProcess();
             if (sControl->mMatch.mUnk014 == 2 || sControl->mMatch.mUnk014 == 3) {
-                fn_806B5860(1);
+                DWCi_MatchProcess(1);
             } else if (sControl->mGt2Socket != NULL) {
-                fn_806B5860(0);
+                DWCi_MatchProcess(0);
             }
             break;
     }
@@ -256,21 +256,21 @@ static void DWCi_SetPlayerName(const wchar_t* playerName) {
     } else {
         memset(sControl->mPlayerName, 0, sizeof(sControl->mPlayerName));
         length = _StrLenW(playerName) <= PLAYER_NAME_LENGTH ? _StrLenW(playerName) : PLAYER_NAME_LENGTH;
-        fn_806A9CA0(sControl->mPlayerName, playerName, length * sizeof(wchar_t));
+        DWCi_Np_CPUCopyFast(sControl->mPlayerName, playerName, length * sizeof(wchar_t));
     }
     sControl->mPlayerName[length] = L'\0';
 }
 
-BOOL fn_806AFDB0(const wchar_t* playerName, const char* reserved, DWCLoginCallback callback, void* param) {
-    fn_806A76B0(DWC_DEBUG, "!!DWC_LoginAsync() was called!!\n");
+BOOL DWC_LoginAsync(const wchar_t* playerName, const char* reserved, DWCLoginCallback callback, void* param) {
+    DWC_Printf(DWC_DEBUG, "!!DWC_LoginAsync() was called!!\n");
 
     if (playerName == NULL) {
-        fn_806A76B0(DWC_WARN, "ingamesn is NULL!!\n");
+        DWC_Printf(DWC_WARN, "ingamesn is NULL!!\n");
         return FALSE;
     }
 
-    if (fn_806A7110() || sControl->mState != DWC_STATE_INIT) {
-        fn_806A76B0(DWC_DEBUG, "But ignored.\n");
+    if (DWCi_IsError() || sControl->mState != DWC_STATE_INIT) {
+        DWC_Printf(DWC_DEBUG, "But ignored.\n");
         return FALSE;
     }
 
@@ -352,34 +352,34 @@ static inline void DWCi_CacheHostNames(void) {
         return;
     } while (FALSE);
 
-    fn_806A76B0(DWC_WARN, "Failed to cache DNS query.\n");
+    DWC_Printf(DWC_WARN, "Failed to cache DNS query.\n");
 }
 
-BOOL fn_806B0180(const wchar_t* reserved, DWCUpdateServersCallback updateCallback, void* updateParam,
+BOOL DWC_UpdateServersAsync(const wchar_t* reserved, DWCUpdateServersCallback updateCallback, void* updateParam,
                  DWCFriendStatusCallback statusCallback, void* statusParam, DWCDeleteFriendCallback deleteCallback,
                  void* deleteParam) {
-    fn_806A76B0(DWC_DEBUG, "!!DWC_UpdateServersAsync() was called!!\n");
+    DWC_Printf(DWC_DEBUG, "!!DWC_UpdateServersAsync() was called!!\n");
 
-    if (fn_806A7110() || sControl->mState < DWC_STATE_ONLINE || fn_806AC820()) {
-        fn_806A76B0(DWC_DEBUG, "But ignored.\n");
+    if (DWCi_IsError() || sControl->mState < DWC_STATE_ONLINE || fn_806AC820()) {
+        DWC_Printf(DWC_DEBUG, "But ignored.\n");
         return FALSE;
     }
 
     sControl->mUpdateCallback = updateCallback;
     sControl->mUpdateParam = updateParam;
-    fn_806AC850(sControl->mLogin.mAuthToken, sControl->mLogin.mPartnerChallenge, fn_806B1CD0, NULL, statusCallback,
+    DWCi_UpdateServersAsync(sControl->mLogin.mAuthToken, sControl->mLogin.mPartnerChallenge, DWCi_UpdateServersCallback, NULL, statusCallback,
                 statusParam, deleteCallback, deleteParam);
     return TRUE;
 }
 
-BOOL fn_806B0260(int type, u8 playerNum, const char* filter, DWCConnectCallback callback, void* param,
+BOOL DWC_ConnectToAnybodyAsync(int type, u8 playerNum, const char* filter, DWCConnectCallback callback, void* param,
                  DWCNewClientCallback newClientCallback, void* newClientParam,
                  DWCEvalCallback evalCallback, void* evalParam,
                  DWCAttemptCallback attemptCallback, const u8* userData, void* attemptParam) {
-    fn_806A76B0(DWC_DEBUG, "!!DWC_ConnectToAnybodyAsync() was called!!\n");
+    DWC_Printf(DWC_DEBUG, "!!DWC_ConnectToAnybodyAsync() was called!!\n");
 
-    if (fn_806A7110() || sControl->mState != DWC_STATE_ONLINE) {
-        fn_806A76B0(DWC_DEBUG, "But ignored.\n");
+    if (DWCi_IsError() || sControl->mState != DWC_STATE_ONLINE) {
+        DWC_Printf(DWC_DEBUG, "But ignored.\n");
         return FALSE;
     }
 
@@ -389,7 +389,7 @@ BOOL fn_806B0260(int type, u8 playerNum, const char* filter, DWCConnectCallback 
     DWCi_SetState(DWC_STATE_MATCHING);
     sControl->mMatch.mMatchType = DWC_MATCH_TYPE_ANYBODY;
     sControl->mMatch.mUnk8C8 = 0;
-    fn_806B42B0(type, playerNum - 1, filter, fn_806B1CF0, NULL, newClientCallback, newClientParam, evalCallback,
+    DWCi_ConnectToAnybodyAsync(type, playerNum - 1, filter, DWCi_MatchedCallback, NULL, newClientCallback, newClientParam, evalCallback,
                 evalParam, attemptCallback, userData, attemptParam);
     return TRUE;
 }
@@ -399,10 +399,10 @@ BOOL DWC_ConnectToFriendsAsync(int type, const u8* friendIndices, int friendNum,
                                DWCConnectCallback callback, void* param, DWCNewClientCallback newClientCallback,
                                void* newClientParam, DWCEvalCallback evalCallback, void* evalParam,
                                DWCAttemptCallback attemptCallback, const u8* userData, void* attemptParam) {
-    fn_806A76B0(DWC_DEBUG, "!!DWC_ConnectToFriendsAsync() was called!!\n");
+    DWC_Printf(DWC_DEBUG, "!!DWC_ConnectToFriendsAsync() was called!!\n");
 
-    if (fn_806A7110() || sControl->mState != DWC_STATE_ONLINE) {
-        fn_806A76B0(DWC_DEBUG, "But ignored.\n");
+    if (DWCi_IsError() || sControl->mState != DWC_STATE_ONLINE) {
+        DWC_Printf(DWC_DEBUG, "But ignored.\n");
         return FALSE;
     }
 
@@ -412,18 +412,18 @@ BOOL DWC_ConnectToFriendsAsync(int type, const u8* friendIndices, int friendNum,
     DWCi_SetState(DWC_STATE_MATCHING);
     sControl->mMatch.mMatchType = DWC_MATCH_TYPE_FRIENDS;
     sControl->mMatch.mUnk8C8 = 0;
-    DWCi_ConnectToFriendsAsync(type, friendIndices, friendNum, playerNum - 1, fn_806B1CF0, NULL, newClientCallback,
+    DWCi_ConnectToFriendsAsync(type, friendIndices, friendNum, playerNum - 1, DWCi_MatchedCallback, NULL, newClientCallback,
                                newClientParam, evalCallback, evalParam, attemptCallback, userData, attemptParam);
     return TRUE;
 }
 
-BOOL fn_806B0410(int type, u8 playerNum, DWCConnectCallback callback, void* param,
+BOOL DWC_SetupGameServer(int type, u8 playerNum, DWCConnectCallback callback, void* param,
                  DWCNewClientCallback newClientCallback, void* newClientParam,
                  DWCAttemptCallback attemptCallback, const u8* userData, void* attemptParam) {
-    fn_806A76B0(DWC_DEBUG, "!!DWC_SetupGameServer() was called!!\n");
+    DWC_Printf(DWC_DEBUG, "!!DWC_SetupGameServer() was called!!\n");
 
-    if (fn_806A7110() || sControl->mState != DWC_STATE_ONLINE) {
-        fn_806A76B0(DWC_DEBUG, "But ignored.\n");
+    if (DWCi_IsError() || sControl->mState != DWC_STATE_ONLINE) {
+        DWC_Printf(DWC_DEBUG, "But ignored.\n");
         return FALSE;
     }
 
@@ -433,12 +433,12 @@ BOOL fn_806B0410(int type, u8 playerNum, DWCConnectCallback callback, void* para
     DWCi_SetState(DWC_STATE_MATCHING);
     sControl->mMatch.mMatchType = DWC_MATCH_TYPE_SERVER;
     sControl->mMatch.mUnk8C8 = 0;
-    fn_806B4940(type, playerNum - 1, fn_806B1CF0, NULL, newClientCallback, newClientParam, attemptCallback,
+    DWCi_SetupGameServer(type, playerNum - 1, DWCi_MatchedCallback, NULL, newClientCallback, newClientParam, attemptCallback,
                 userData, attemptParam);
     return TRUE;
 }
 
-BOOL fn_806B05B0(int type, int serverIndex, DWCConnectCallback callback, void* param,
+BOOL DWC_ConnectToGameServerAsync(int type, int serverIndex, DWCConnectCallback callback, void* param,
                  DWCNewClientCallback newClientCallback, void* newClientParam,
                  DWCAttemptCallback attemptCallback, const u8* userData, void* attemptParam) {
     GPBuddyStatus status;
@@ -447,10 +447,10 @@ BOOL fn_806B05B0(int type, int serverIndex, DWCConnectCallback callback, void* p
     int profileId;
     int error;
 
-    fn_806A76B0(DWC_DEBUG, "!!DWC_ConnectToGameServerAsync() was called!!\n");
+    DWC_Printf(DWC_DEBUG, "!!DWC_ConnectToGameServerAsync() was called!!\n");
 
-    if (fn_806A7110() || sControl->mState != DWC_STATE_ONLINE) {
-        fn_806A76B0(DWC_DEBUG, "But ignored.\n");
+    if (DWCi_IsError() || sControl->mState != DWC_STATE_ONLINE) {
+        DWC_Printf(DWC_DEBUG, "But ignored.\n");
         return FALSE;
     }
 
@@ -459,37 +459,37 @@ BOOL fn_806B05B0(int type, int serverIndex, DWCConnectCallback callback, void* p
     sControl->mConnectParam = param;
     DWCi_SetState(DWC_STATE_MATCHING);
 
-    profileId = fn_806ACC80(serverIndex);
+    profileId = DWCi_GetProfileIDFromList(serverIndex);
     if (profileId == 0 || !gpIsBuddy(&sControl->mGpConnection, profileId)) {
-        fn_806A76B0(DWC_ERROR, "pid %d is not buddy.\n", profileId);
+        DWC_Printf(DWC_ERROR, "pid %d is not buddy.\n", profileId);
         error = 11;
     } else {
         gpGetBuddyIndex(&sControl->mGpConnection, profileId, &buddyIndex);
         gpGetBuddyStatus(&sControl->mGpConnection, buddyIndex, &status);
 
         if (status.status != MATCH_STATUS_SERVER) {
-            fn_806A76B0(DWC_ERROR, "pid %d is not game server.\n", profileId);
+            DWC_Printf(DWC_ERROR, "pid %d is not game server.\n", profileId);
             error = 11;
         } else {
             number[0] = '0';
-            if (fn_806CD3E0(&status)) {
-                fn_806A76B0(DWC_ERROR, "pid %d is locked.\n", profileId);
+            if (DWCi_IsLockedBuddyStatus(&status)) {
+                DWC_Printf(DWC_ERROR, "pid %d is locked.\n", profileId);
                 error = 24;
             } else {
                 u8 maxNum;
                 u8 num;
 
-                fn_806ABA10("SCM", number, status.statusString, '/');
+                DWC_GetCommonValueString("SCM", number, status.statusString, '/');
                 maxNum = strtoul(number, NULL, 10);
-                fn_806ABA10("SCN", number, status.statusString, '/');
+                DWC_GetCommonValueString("SCN", number, status.statusString, '/');
                 num = strtoul(number, NULL, 10);
                 if (num == maxNum) {
-                    fn_806A76B0(DWC_ERROR, "pid %d is fully occupied.\n", profileId);
+                    DWC_Printf(DWC_ERROR, "pid %d is fully occupied.\n", profileId);
                     error = 12;
                 } else {
                     sControl->mMatch.mMatchType = DWC_MATCH_TYPE_CLIENT;
                     sControl->mMatch.mUnk8C8 = 0;
-                    fn_806B4D20(type, profileId, fn_806B1CF0, NULL, newClientCallback, newClientParam,
+                    DWCi_ConnectToGameServerAsync(type, profileId, DWCi_MatchedCallback, NULL, newClientCallback, newClientParam,
                                 attemptCallback, userData, attemptParam);
                     return TRUE;
                 }
@@ -497,11 +497,11 @@ BOOL fn_806B05B0(int type, int serverIndex, DWCConnectCallback callback, void* p
         }
     }
 
-    fn_806A7130(error, 0);
+    DWCi_SetError(error, 0);
     sControl->mConnectCallback(error, FALSE, TRUE, FALSE, 0, sControl->mConnectParam);
     if (sControl != NULL && sControl->mState == DWC_STATE_MATCHING) {
         DWCi_SetState(DWC_STATE_ONLINE);
-        fn_806BB440(1);
+        DWCi_GPSetServerStatus(1);
     }
     return TRUE;
 }
@@ -510,10 +510,10 @@ BOOL fn_806B05B0(int type, int serverIndex, DWCConnectCallback callback, void* p
 BOOL DWC_ConnectToGameServerByGroupID(int type, u32 groupId, DWCConnectCallback callback, void* param,
                                       DWCNewClientCallback newClientCallback, void* newClientParam,
                                       DWCAttemptCallback attemptCallback, const u8* userData, void* attemptParam) {
-    fn_806A76B0(DWC_DEBUG, "!!DWC_ConnectToGameServerByGroupID() was called!!\n");
+    DWC_Printf(DWC_DEBUG, "!!DWC_ConnectToGameServerByGroupID() was called!!\n");
 
-    if (fn_806A7110() || sControl->mState != DWC_STATE_ONLINE) {
-        fn_806A76B0(DWC_DEBUG, "But ignored.\n");
+    if (DWCi_IsError() || sControl->mState != DWC_STATE_ONLINE) {
+        DWC_Printf(DWC_DEBUG, "But ignored.\n");
         return FALSE;
     }
 
@@ -522,12 +522,12 @@ BOOL DWC_ConnectToGameServerByGroupID(int type, u32 groupId, DWCConnectCallback 
     sControl->mConnectParam = param;
     DWCi_SetState(DWC_STATE_MATCHING);
     sControl->mMatch.mMatchType = DWC_MATCH_TYPE_CLIENT;
-    DWCi_ConnectToGameServerByGroupID(type, groupId, fn_806B1CF0, NULL, newClientCallback, newClientParam,
+    DWCi_ConnectToGameServerByGroupID(type, groupId, DWCi_MatchedCallback, NULL, newClientCallback, newClientParam,
                                       attemptCallback, userData, attemptParam);
     return TRUE;
 }
 
-BOOL fn_806B0950(DWCConnectionClosedCallback callback, void* param) {
+BOOL DWC_SetConnectionClosedCallback(DWCConnectionClosedCallback callback, void* param) {
     if (sControl == NULL) {
         return FALSE;
     }
@@ -537,20 +537,20 @@ BOOL fn_806B0950(DWCConnectionClosedCallback callback, void* param) {
     return TRUE;
 }
 
-int fn_806B0980(void) {
+int DWC_CloseAllConnectionsHard(void) {
     BOOL isConnected = FALSE;
     int i;
 
-    fn_806A76B0(DWC_DEBUG, "!!DWC_CloseAllConnectionsHard() was called!!\n");
+    DWC_Printf(DWC_DEBUG, "!!DWC_CloseAllConnectionsHard() was called!!\n");
 
     sControl->mMatch.mIsClosingAll = TRUE;
-    if (fn_806B3160()) {
+    if (DWC_CancelMatching()) {
         return 1;
     }
 
-    if (sControl == NULL || fn_806A7110() ||
+    if (sControl == NULL || DWCi_IsError() ||
         (sControl->mState != DWC_STATE_MATCHING && sControl->mState != DWC_STATE_CONNECTED)) {
-        fn_806A76B0(DWC_DEBUG, "But ignored.\n");
+        DWC_Printf(DWC_DEBUG, "But ignored.\n");
         return -1;
     }
 
@@ -562,15 +562,15 @@ int fn_806B0980(void) {
     }
 
     if (!isConnected) {
-        fn_806CCCB0();
-        fn_806A76B0(DWC_TRANSPORT, "Closed 0 connection.\n");
-        fn_806BB440(1);
+        DWCi_NodeInfoList_GetCount();
+        DWC_Printf(DWC_TRANSPORT, "Closed 0 connection.\n");
+        DWCi_GPSetServerStatus(1);
         fn_806CD4E0();
         DWCi_SetState(DWC_STATE_ONLINE);
-        fn_806B9740();
-        fn_806CCC90();
-        fn_806CCB70(0);
-        fn_806BBCA0();
+        DWCi_ClearQR2Key();
+        DWCi_NodeInfoList_Clear();
+        DWCi_SetMatchStatus(0);
+        DWCi_CloseMatch();
         return 1;
     }
 
@@ -578,59 +578,59 @@ int fn_806B0980(void) {
     gt2CloseAllConnectionsHard(sControl->mGt2Socket);
 
     // consoles without a connection to this one
-    while (fn_806CCCB0() > 1) {
-        for (i = 0; i < fn_806CCCB0(); i++) {
-            DWCNodeInfo* node = fn_806CCED0(i);
+    while (DWCi_NodeInfoList_GetCount() > 1) {
+        for (i = 0; i < DWCi_NodeInfoList_GetCount(); i++) {
+            DWCNodeInfo* node = DWCi_NodeInfoList_GetNodeInfoForIndex(i);
 
             if (node->mProfileId != sControl->mProfileId) {
-                fn_806B2600(NULL, GT2LocalClose, TRUE, node->mAid);
+                DWCi_GT2ClosedProcess(NULL, GT2LocalClose, TRUE, node->mAid);
             }
         }
     }
 
     sControl->mIsClosing = FALSE;
-    fn_806CCC90();
-    fn_806CCB70(0);
-    fn_806BBCA0();
-    if (fn_806B1230() != DWC_STATE_ONLINE) {
+    DWCi_NodeInfoList_Clear();
+    DWCi_SetMatchStatus(0);
+    DWCi_CloseMatch();
+    if (DWC_GetState() != DWC_STATE_ONLINE) {
         fn_806CD4E0();
         DWCi_SetState(DWC_STATE_ONLINE);
-        fn_806B9740();
+        DWCi_ClearQR2Key();
     }
     return 0;
 }
 
-int fn_806B0CF0(u8 aid) {
-    if (fn_806B12F0()) {
-        return fn_806B1A00(aid);
+int DWC_CloseConnectionHard(u8 aid) {
+    if (DWC_IsServerMyself()) {
+        return DWCi_CloseConnectionHard(aid);
     }
 
     return -3;
 }
 
-int fn_806B0DE0(void) {
+int DWC_GetNumConnectionHost(void) {
     if (sControl == NULL || !DWCi_IsMatched()) {
         return 0;
     }
 
-    return fn_806CCCB0();
+    return DWCi_NodeInfoList_GetCount();
 }
 
-u8 fn_806B0E30(void) {
+u8 DWC_GetMyAID(void) {
     DWCNodeInfo* node;
 
     if (sControl == NULL || !DWCi_IsMatched()) {
         return INVALID_AID;
     }
 
-    node = fn_806CCF00(sControl->mProfileId);
+    node = DWCi_NodeInfoList_GetNodeInfoForProfileID(sControl->mProfileId);
     if (node == NULL) {
         return INVALID_AID;
     }
     return node->mAid;
 }
 
-int fn_806B0EB0(u8** aids) {
+int DWC_GetAIDList(u8** aids) {
     int i;
 
     if (sControl == NULL || !DWCi_IsMatched()) {
@@ -638,12 +638,12 @@ int fn_806B0EB0(u8** aids) {
     }
 
     memset(sAids, 0, sizeof(sAids));
-    for (i = 0; i < fn_806CCCB0(); i++) {
-        sAids[i] = fn_806CCED0(i)->mAid;
+    for (i = 0; i < DWCi_NodeInfoList_GetCount(); i++) {
+        sAids[i] = DWCi_NodeInfoList_GetNodeInfoForIndex(i)->mAid;
     }
 
     *aids = sAids;
-    return fn_806CCCB0();
+    return DWCi_NodeInfoList_GetCount();
 }
 
 // The name is descriptive.
@@ -658,7 +658,7 @@ static u32 DWCi_GetAidBitmap(const u8* aids, int count) {
     return bitmap;
 }
 
-u32 fn_806B0F80(void) {
+u32 DWC_GetAIDBitmap(void) {
     u8* aids;
     int count;
 
@@ -666,22 +666,22 @@ u32 fn_806B0F80(void) {
         return 0;
     }
 
-    count = fn_806B0EB0(&aids);
+    count = DWC_GetAIDList(&aids);
     return DWCi_GetAidBitmap(aids, count);
 }
 
-BOOL fn_806B1170(u8 aid) {
+BOOL DWC_IsValidAID(u8 aid) {
     if (sControl == NULL) {
         return FALSE;
     }
-    if (aid == fn_806B0E30()) {
+    if (aid == DWC_GetMyAID()) {
         return FALSE;
     }
 
-    return fn_806CCF50(aid) != NULL ? TRUE : FALSE;
+    return DWCi_NodeInfoList_GetNodeInfoForAID(aid) != NULL ? TRUE : FALSE;
 }
 
-int fn_806B1230(void) {
+int DWC_GetState(void) {
     if (sControl != NULL) {
         return sControl->mState;
     }
@@ -689,7 +689,7 @@ int fn_806B1230(void) {
     return DWC_STATE_INIT;
 }
 
-u8 fn_806B1250(void) {
+u8 DWC_GetServerAID(void) {
     DWCNodeInfo* node;
 
     if (sControl == NULL || sControl->mMatch.mState == 9 || sControl->mMatch.mState == 10 || sControl->mMatch.mState == 11 ||
@@ -697,49 +697,49 @@ u8 fn_806B1250(void) {
         return INVALID_AID;
     }
 
-    node = fn_806CCED0(0);
+    node = DWCi_NodeInfoList_GetNodeInfoForIndex(0);
     if (node == NULL) {
-        fn_806A76B0(DWC_WARN, "*** DWC_GetServerAID first node is NULL!!! ***\n");
+        DWC_Printf(DWC_WARN, "*** DWC_GetServerAID first node is NULL!!! ***\n");
         return INVALID_AID;
     }
     return node->mAid;
 }
 
-BOOL fn_806B12F0(void) {
+BOOL DWC_IsServerMyself(void) {
     if (sControl == NULL) {
         return FALSE;
     }
-    if (fn_806B1250() == INVALID_AID) {
+    if (DWC_GetServerAID() == INVALID_AID) {
         return FALSE;
     }
 
     return sControl->mMatch.mRole == 2;
 }
 
-int fn_806B13C0(void) {
+int DWCi_GT2Startup(void) {
     u16 port;
     GT2Result result;
 
     if (sControl->mGt2Socket != NULL) {
-        fn_806A76B0(DWC_WARN, "gt2Socket is already made.\n");
+        DWC_Printf(DWC_WARN, "gt2Socket is already made.\n");
         return 0;
     }
 
-    port = PORT_BASE + fn_806ABB70(PORT_RANGE);
-    fn_806A76B0(DWC_MATCH_NN, "--- Private port = %d ---\n", port);
+    port = PORT_BASE + DWCi_GetMathRand32(PORT_RANGE);
+    DWC_Printf(DWC_MATCH_NN, "--- Private port = %d ---\n", port);
 
     result = gt2CreateSocket(&sControl->mGt2Socket, gt2AddressToString(0, port, NULL), sControl->mSendSize,
-                             sControl->mRecvSize, fn_806B3030);
+                             sControl->mRecvSize, DWCi_GT2SocketErrorCallback);
     if (fn_806B1910(result)) {
         return result;
     }
 
-    gt2Listen(sControl->mGt2Socket, fn_806B85B0);
-    gt2SetUnrecognizedMessageCallback(sControl->mGt2Socket, fn_806B8430);
+    gt2Listen(sControl->mGt2Socket, DWCi_GT2ConnectAttemptCallback);
+    gt2SetUnrecognizedMessageCallback(sControl->mGt2Socket, DWCi_GT2UnrecognizedMessageCallback);
     return result;
 }
 
-GT2Connection fn_806B14D0(u8 aid) {
+GT2Connection DWCi_GetGT2Connection(u8 aid) {
     int i;
 
     if (sControl == NULL) {
@@ -759,7 +759,7 @@ GT2Connection fn_806B14D0(u8 aid) {
     return NULL;
 }
 
-u8 fn_806B1570(GT2Connection connection) {
+u8 DWCi_GetConnectionAID(GT2Connection connection) {
     DWCConnectionInfo* info = gt2GetConnectionData(connection);
 
     if (info != NULL) {
@@ -769,7 +769,7 @@ u8 fn_806B1570(GT2Connection connection) {
     return INVALID_AID;
 }
 
-int fn_806B15B0(void) {
+int DWCi_GT2GetConnectionListIdx(void) {
     int i;
 
     for (i = 0; i < DWC_CONNECTION_MAX; i++) {
@@ -781,11 +781,11 @@ int fn_806B15B0(void) {
     return -1;
 }
 
-GT2Connection* fn_806B1660(int index) {
+GT2Connection* DWCi_GetGT2ConnectionByIdx(int index) {
     return &sConnections[index];
 }
 
-GT2Connection* fn_806B1680(int profileId, BOOL unk) {
+GT2Connection* DWCi_GetGT2ConnectionByProfileID(int profileId, BOOL unk) {
     int i;
 
     for (i = 0; i < DWC_CONNECTION_MAX; i++) {
@@ -801,11 +801,11 @@ GT2Connection* fn_806B1680(int profileId, BOOL unk) {
     return NULL;
 }
 
-DWCConnectionInfo* fn_806B1710(int index) {
+DWCConnectionInfo* DWCi_GetConnectionInfoByIdx(int index) {
     return &sConnectionInfos[index];
 }
 
-BOOL fn_806B1730(u8 aid) {
+BOOL DWCi_IsValidAID(u8 aid) {
     int i;
 
     for (i = 0; i < DWC_CONNECTION_MAX; i++) {
@@ -825,7 +825,7 @@ static void DWCi_SetState(int state) {
     const char* names[] = { "DWC_STATE_INIT",   "DWC_STATE_AVAILABLE_CHECK", "DWC_STATE_LOGIN",
                             "DWC_STATE_ONLINE", "DWC_STATE_MATCHING",        "DWC_STATE_CONNECTED" };
 
-    fn_806A76B0(DWC_DEBUG, "dwc state changed %s -> %s\n", names[sControl->mState], names[state]);
+    DWC_Printf(DWC_DEBUG, "dwc state changed %s -> %s\n", names[sControl->mState], names[state]);
     sControl->mLastState = sControl->mState;
     sControl->mState = state;
 }
@@ -838,7 +838,7 @@ int fn_806B17B0(int result) {
         return 0;
     }
 
-    fn_806A76B0(DWC_ERROR, "Main, GP error %d\n", result);
+    DWC_Printf(DWC_ERROR, "Main, GP error %d\n", result);
 
     switch (result) {
         case GP_MEMORY_ERROR:
@@ -862,26 +862,26 @@ int fn_806B17B0(int result) {
     switch (sControl->mState) {
         case DWC_STATE_AVAILABLE_CHECK:
             code += -61000;
-            fn_806AEB10(error, code);
+            DWCi_StopLogin(error, code);
             break;
         case DWC_STATE_LOGIN:
             code += -61000;
             if (sControl->mLogin.mState < DWC_LOGIN_STATE_AUTH) {
-                fn_806AEB10(error, code);
+                DWCi_StopLogin(error, code);
             } else {
-                fn_806A76B0(DWC_ERROR, "Not handle an error here.\n");
+                DWC_Printf(DWC_ERROR, "Not handle an error here.\n");
             }
             break;
         case DWC_STATE_MATCHING:
             code += -81000;
-            fn_806B9500(error, code);
+            DWCi_StopMatching(error, code);
             break;
         default:
             code += -91000;
             break;
     }
 
-    fn_806AC8F0(error, code);
+    DWCi_StopFriendProcess(error, code);
     return result;
 }
 
@@ -893,7 +893,7 @@ int fn_806B1910(int result) {
         return 0;
     }
 
-    fn_806A76B0(DWC_ERROR, "Main, GT2 error %d\n", result);
+    DWC_Printf(DWC_ERROR, "Main, GT2 error %d\n", result);
 
     switch (result) {
         case GT2OutOfMemory:
@@ -925,31 +925,31 @@ int fn_806B1910(int result) {
     }
 
     if (error != 0) {
-        fn_806AEB10(error, code - 67000);
+        DWCi_StopLogin(error, code - 67000);
     }
     return result;
 }
 
-int fn_806B1A00(u8 aid) {
+int DWCi_CloseConnectionHard(u8 aid) {
     GT2Connection connection;
 
-    fn_806A76B0(DWC_DEBUG, "!!DWCi_CloseConnectionHard() was called!! aid = %d.\n", aid);
+    DWC_Printf(DWC_DEBUG, "!!DWCi_CloseConnectionHard() was called!! aid = %d.\n", aid);
 
-    if (sControl == NULL || fn_806A7110() ||
+    if (sControl == NULL || DWCi_IsError() ||
         (sControl->mState != DWC_STATE_MATCHING && sControl->mState != DWC_STATE_CONNECTED)) {
-        fn_806A76B0(DWC_DEBUG, "But ignored.\n");
+        DWC_Printf(DWC_DEBUG, "But ignored.\n");
         return -1;
     }
 
-    connection = fn_806B14D0(aid);
+    connection = DWCi_GetGT2Connection(aid);
     if (connection == NULL) {
-        DWCNodeInfo* node = fn_806CCF50(aid);
+        DWCNodeInfo* node = DWCi_NodeInfoList_GetNodeInfoForAID(aid);
 
         if (node == NULL) {
-            fn_806A76B0(DWC_DEBUG, "No connection!\n");
+            DWC_Printf(DWC_DEBUG, "No connection!\n");
             return -2;
         }
-        fn_806B2600(NULL, GT2LocalClose, TRUE, node->mAid);
+        DWCi_GT2ClosedProcess(NULL, GT2LocalClose, TRUE, node->mAid);
         return 0;
     }
 
@@ -961,17 +961,17 @@ int fn_806B1A00(u8 aid) {
 int DWCi_CloseConnectionHardBitmap(u32 bitmap) {
     u8 i;
 
-    fn_806A76B0(DWC_DEBUG, "!!DWCi_CloseConnectionHardBitmap() was called!! AID bitmap = 0x%x\n", bitmap);
+    DWC_Printf(DWC_DEBUG, "!!DWCi_CloseConnectionHardBitmap() was called!! AID bitmap = 0x%x\n", bitmap);
 
-    if (sControl == NULL || fn_806A7110() ||
+    if (sControl == NULL || DWCi_IsError() ||
         (sControl->mState != DWC_STATE_MATCHING && sControl->mState != DWC_STATE_CONNECTED)) {
-        fn_806A76B0(DWC_DEBUG, "But ignored.\n");
+        DWC_Printf(DWC_DEBUG, "But ignored.\n");
         return -1;
     }
 
     for (i = 0; i < DWC_CONNECTION_MAX; i++) {
         if (bitmap & (1 << i)) {
-            fn_806B1A00(i);
+            DWCi_CloseConnectionHard(i);
         }
     }
     return 0;
@@ -990,11 +990,11 @@ static BOOL DWCi_IsMatched(void) {
     return sControl->mMatch.mMatchType == DWC_MATCH_TYPE_SERVER || sControl->mMatch.mIsConnected;
 }
 
-static void fn_806B1B60(int error, int profileId, void* param) {
+static void DWCi_LoginCallback(int error, int profileId, void* param) {
     if (error == 0) {
         sControl->mProfileId = profileId;
         DWCi_SetState(DWC_STATE_ONLINE);
-        fn_806ACDB0();
+        DWCi_InitGPProcessCount();
     } else {
         DWCi_SetState(DWC_STATE_INIT);
     }
@@ -1004,17 +1004,17 @@ static void fn_806B1B60(int error, int profileId, void* param) {
     }
 }
 
-static void fn_806B1CD0(int error, BOOL changed, void* param) {
+static void DWCi_UpdateServersCallback(int error, BOOL changed, void* param) {
     sControl->mUpdateCallback(error, changed, sControl->mUpdateParam);
 }
 
-static void fn_806B1CF0(int error, BOOL cancel, BOOL self, BOOL isServer, int index, void* param) {
+static void DWCi_MatchedCallback(int error, BOOL cancel, BOOL self, BOOL isServer, int index, void* param) {
     int i;
 
     if (error == 0 && cancel) {
         if (sControl->mMatch.mState == 0) {
             DWCi_SetState(DWC_STATE_ONLINE);
-            fn_806B9740();
+            DWCi_ClearQR2Key();
         }
     } else if (error == 0) {
         DWCi_SetState(DWC_STATE_CONNECTED);
@@ -1022,19 +1022,19 @@ static void fn_806B1CF0(int error, BOOL cancel, BOOL self, BOOL isServer, int in
 
     if (error == 0) {
         // the list is printed by the same lines in 0x806B2600; as a function of its own the loops get other registers
-        fn_806A76B0(DWC_DEBUG, "[**node info]\n");
+        DWC_Printf(DWC_DEBUG, "[**node info]\n");
         for (i = 0; i < sControl->mMatch.mNodeList.mNodeNum; i++) {
-            fn_806A76B0(DWC_DEBUG, "[%02d] aid = %d, pid = %u, qr2 pub adr=%s\n", i,
+            DWC_Printf(DWC_DEBUG, "[%02d] aid = %d, pid = %u, qr2 pub adr=%s\n", i,
                         sControl->mMatch.mNodeList.mNodes[i].mAid, sControl->mMatch.mNodeList.mNodes[i].mProfileId,
                         gt2AddressToString(sControl->mMatch.mNodeList.mNodes[i].mPublicIp,
                                            sControl->mMatch.mNodeList.mNodes[i].mPublicPort, NULL));
         }
 
-        fn_806A76B0(DWC_DEBUG, "[**user data]\n");
+        DWC_Printf(DWC_DEBUG, "[**user data]\n");
         for (i = 0; i < sControl->mMatch.mNodeList.mNodeNum; i++) {
             u8* userData = sControl->mMatch.mNodeList.mNodes[i].mUserData;
 
-            fn_806A76B0(DWC_DEBUG, "[%02d] aid = %d  buf[ 0=%d 1=%d 2=%d 3=%d ]\n", i,
+            DWC_Printf(DWC_DEBUG, "[%02d] aid = %d  buf[ 0=%d 1=%d 2=%d 3=%d ]\n", i,
                         sControl->mMatch.mNodeList.mNodes[i].mAid, userData[0], userData[1],
                         userData[2], userData[3]);
         }
@@ -1050,13 +1050,13 @@ static void fn_806B1CF0(int error, BOOL cancel, BOOL self, BOOL isServer, int in
     }
 }
 
-static void fn_806B2000(GPConnection* connection, GPErrorArg* arg, void* param) {
+static void DWCi_GPErrorCallback(GPConnection* connection, GPErrorArg* arg, void* param) {
     const char* codeText;
     const char* resultText;
 
     if (arg->errorCode == GP_ADDBUDDY_ALREADY_BUDDY || arg->errorCode == GP_BM_NOT_BUDDY ||
         arg->errorCode == GP_DELBUDDY_NOT_BUDDY) {
-        fn_806A76B0(DWC_DEBUG, "Ignore GP ALLREADY_BUDDY or NOT_BUDDY %d.\n", arg->errorCode);
+        DWC_Printf(DWC_DEBUG, "Ignore GP ALLREADY_BUDDY or NOT_BUDDY %d.\n", arg->errorCode);
         return;
     }
 
@@ -1223,23 +1223,23 @@ static void fn_806B2000(GPConnection* connection, GPErrorArg* arg, void* param) 
     }
 
     if (arg->fatal) {
-        fn_806A76B0(DWC_ERROR, "FATAL ERROR\n");
+        DWC_Printf(DWC_ERROR, "FATAL ERROR\n");
     } else {
-        fn_806A76B0(DWC_ERROR, "ERROR\n");
+        DWC_Printf(DWC_ERROR, "ERROR\n");
     }
-    fn_806A76B0(DWC_ERROR, "RESULT: %s (%d)\n", resultText, arg->result);
-    fn_806A76B0(DWC_ERROR, "ERROR CODE: %s (0x%X)\n", codeText, arg->errorCode);
-    fn_806A76B0(DWC_ERROR, "ERROR STRING: %s\n", arg->errorString);
+    DWC_Printf(DWC_ERROR, "RESULT: %s (%d)\n", resultText, arg->result);
+    DWC_Printf(DWC_ERROR, "ERROR CODE: %s (0x%X)\n", codeText, arg->errorCode);
+    DWC_Printf(DWC_ERROR, "ERROR STRING: %s\n", arg->errorString);
     fn_806B17B0(GP_NETWORK_ERROR);
 }
 
-static void fn_806B2470(GPConnection* connection, GPRecvBuddyMessageArg* arg, void* param) {
+static void DWCi_GPRecvBuddyMessageCallback(GPConnection* connection, GPRecvBuddyMessageArg* arg, void* param) {
     char version[12] = { 0 };
     char* message = arg->message;
     u32 length;
 
     if (memcmp(message, "GPCM", strlen("GPCM")) != 0) {
-        fn_806A76B0(DWC_WARN, "Received undefined buddy message. '%s'\n", message);
+        DWC_Printf(DWC_WARN, "Received undefined buddy message. '%s'\n", message);
         return;
     }
 
@@ -1247,7 +1247,7 @@ static void fn_806B2470(GPConnection* connection, GPRecvBuddyMessageArg* arg, vo
     length = strchr(message, 'v') - message;
     strncpy(version, message, length);
     if (length > 10 || strtoul(version, NULL, 10) != MATCH_VERSION) {
-        fn_806A76B0(DWC_WARN, "Received different version buddy message command. '%s'\n", message);
+        DWC_Printf(DWC_WARN, "Received different version buddy message command. '%s'\n", message);
         return;
     }
 
@@ -1257,19 +1257,19 @@ static void fn_806B2470(GPConnection* connection, GPRecvBuddyMessageArg* arg, vo
             (sControl->mState == DWC_STATE_CONNECTED &&
              (sControl->mMatch.mUnk014 == 2 || sControl->mMatch.mUnk014 == 3))) {
             message += strlen("MAT");
-            fn_806B9410(connection, arg->profile, message);
+            DWCi_MatchGPRecvBuddyMsgCallback(connection, arg->profile, message);
         } else {
-            fn_806A76B0(DWC_DEBUG, "Ignore delayed GP matching command.\n");
+            DWC_Printf(DWC_DEBUG, "Ignore delayed GP matching command.\n");
         }
     }
 }
 
-void fn_806B25F0(GT2Connection connection, GT2Byte* message, int size, GT2Bool reliable) {
-    fn_806CE0F0(connection, message, size, reliable);
+void DWCi_GT2ReceivedCallback(GT2Connection connection, GT2Byte* message, int size, GT2Bool reliable) {
+    DWCi_RecvCallback(connection, message, size, reliable);
 }
 
 
-void fn_806B2600(GT2Connection connection, int reason, BOOL hasNoConnection, int aid) {
+void DWCi_GT2ClosedProcess(GT2Connection connection, int reason, BOOL hasNoConnection, int aid) {
     int profileId = 0;
     int code;
     int i;
@@ -1277,8 +1277,8 @@ void fn_806B2600(GT2Connection connection, int reason, BOOL hasNoConnection, int
     BOOL isValid;
     int error;
 
-    if (fn_806BB6A0()) {
-        fn_806A76B0(DWC_WARN, "Called DWC_ShutdownFriendsMatch() with unexpected status.\n");
+    if (DWCi_IsShutdownMatch()) {
+        DWC_Printf(DWC_WARN, "Called DWC_ShutdownFriendsMatch() with unexpected status.\n");
         return;
     }
 
@@ -1299,7 +1299,7 @@ void fn_806B2600(GT2Connection connection, int reason, BOOL hasNoConnection, int
             break;
     }
 
-    fn_806A76B0(DWC_DEBUG, "Connection was closed (reason %d) pseud(%d).\n", reason, hasNoConnection);
+    DWC_Printf(DWC_DEBUG, "Connection was closed (reason %d) pseud(%d).\n", reason, hasNoConnection);
 
     if (error == 0) {
         DWCConnectionInfo* info;
@@ -1312,28 +1312,28 @@ void fn_806B2600(GT2Connection connection, int reason, BOOL hasNoConnection, int
             aid = info->mAid;
         }
 
-        isValid = fn_806CCF50(aid) != NULL ? TRUE : FALSE;
+        isValid = DWCi_NodeInfoList_GetNodeInfoForAID(aid) != NULL ? TRUE : FALSE;
         if (!hasNoConnection) {
-            fn_806CE660(aid);
+            DWCi_ClearTransConnection(aid);
         }
-        fn_806A76B0(DWC_DEBUG, "aid = %d (validity %d).\n", (u8)aid, isValid);
+        DWC_Printf(DWC_DEBUG, "aid = %d (validity %d).\n", (u8)aid, isValid);
 
-        if (fn_806CCEA0() != NULL && (u8)aid == fn_806CCEA0()->mAid) {
+        if (DWCi_NodeInfoList_GetServerNodeInfo() != NULL && (u8)aid == DWCi_NodeInfoList_GetServerNodeInfo()->mAid) {
             isServer = TRUE;
-            fn_806A76B0(DWC_DEBUG, "**** SC server was dead....****\n");
+            DWC_Printf(DWC_DEBUG, "**** SC server was dead....****\n");
         }
 
         profileId = DWCi_DeleteNode(aid);
         sControl->mMatch.mSuspendBitmap &= ~(1 << (u8)aid);
-        if (sControl->mMatch.mIsSuspending != 0 && isServer && !fn_806CB4C0()) {
+        if (sControl->mMatch.mIsSuspending != 0 && isServer && !DWCi_IsBackupMine()) {
             sControl->mMatch.mMustRestartSuspend = 1;
         }
 
         if (profileId == 0) {
-            DWCConnectionInfo* connectionInfo = gt2GetConnectionData(fn_806B14D0(aid));
+            DWCConnectionInfo* connectionInfo = gt2GetConnectionData(DWCi_GetGT2Connection(aid));
 
             profileId = connectionInfo->mProfileId;
-            fn_806A76B0(DWC_DEBUG, "**** pid(%u) is not in node info.****\n", profileId);
+            DWC_Printf(DWC_DEBUG, "**** pid(%u) is not in node info.****\n", profileId);
         }
 
         if (!hasNoConnection) {
@@ -1341,87 +1341,87 @@ void fn_806B2600(GT2Connection connection, int reason, BOOL hasNoConnection, int
         }
     }
 
-    if (sControl->mMatch.mIsLocked == TRUE && fn_806B12F0()) {
+    if (sControl->mMatch.mIsLocked == TRUE && DWC_IsServerMyself()) {
         sControl->mMatch.mIsLocked = TRUE;
     } else if (sControl->mMatch.mMatchType == DWC_MATCH_TYPE_CLIENT ||
                sControl->mMatch.mMatchType == DWC_MATCH_TYPE_SERVER) {
         sControl->mMatch.mIsLocked = FALSE;
-    } else if (fn_806B0DE0() == 1) {
+    } else if (DWC_GetNumConnectionHost() == 1) {
         sControl->mMatch.mIsLocked = TRUE;
     } else {
         sControl->mMatch.mIsLocked = FALSE;
     }
 
-    if (fn_806CB4C0()) {
+    if (DWCi_IsBackupMine()) {
         // the server is gone, and this console takes its place
         sControl->mMatch.mServerDownBitmap = 0;
         i = 0;
-        while (i < fn_806CCCB0()) {
-            DWCNodeInfo* node = fn_806CCED0(i);
+        while (i < DWCi_NodeInfoList_GetCount()) {
+            DWCNodeInfo* node = DWCi_NodeInfoList_GetNodeInfoForIndex(i);
 
-            if (node->mProfileId != sControl->mMatch.mProfileId && fn_806B14D0(node->mAid) == NULL) {
+            if (node->mProfileId != sControl->mMatch.mProfileId && DWCi_GetGT2Connection(node->mAid) == NULL) {
                 if (sControl->mClosedCallback != NULL) {
                     sControl->mClosedCallback(error, reason == GT2LocalClose ? TRUE : FALSE, isServer, node->mAid,
-                                              fn_806ACCF0(node->mProfileId), sControl->mClosedParam);
+                                              DWCi_GetFriendListIndex(node->mProfileId), sControl->mClosedParam);
                 }
                 DWCi_DeleteNode(node->mAid);
             } else {
-                sControl->mMatch.mServerDownBitmap |= 1 << fn_806CCED0(i)->mAid;
+                sControl->mMatch.mServerDownBitmap |= 1 << DWCi_NodeInfoList_GetNodeInfoForIndex(i)->mAid;
                 i++;
             }
         }
-        fn_806A76B0(DWC_DEBUG, "[next server] serverDownBase bitmap = 0x%x\n", sControl->mMatch.mServerDownBitmap);
+        DWC_Printf(DWC_DEBUG, "[next server] serverDownBase bitmap = 0x%x\n", sControl->mMatch.mServerDownBitmap);
     }
 
-    if (reason != GT2LocalClose && fn_806B12F0() == TRUE) {
+    if (reason != GT2LocalClose && DWC_IsServerMyself() == TRUE) {
         sControl->mMatch.mServerPollingTime = 0;
-        if (fn_806CD3C0() && sControl->mMatch.mState == 16 && sControl->mMatch.mLastCommand.mCommand == 8) {
+        if (DWCi_IsFullMesh() && sControl->mMatch.mState == 16 && sControl->mMatch.mLastCommand.mCommand == 8) {
             sControl->mMatch.mLastCommand.mTime = 0;
         }
     }
 
     if (!sControl->mIsClosing && sControl->mState == DWC_STATE_CONNECTED && !isValid) {
         if (sControl->mMatch.mUnk014 == 2 && error == 0) {
-            fn_806BB440(-1);
-            fn_806BB3F0(profileId);
+            DWCi_GPSetServerStatus(-1);
+            DWCi_ProcessMatchSCClosing(profileId);
         }
-        fn_806A76B0(DWC_DEBUG, "Closing process by matching SC.\n");
+        DWC_Printf(DWC_DEBUG, "Closing process by matching SC.\n");
         return;
     }
 
-    if (fn_806BAE10(error, code, profileId)) {
-        fn_806A76B0(DWC_DEBUG, "Closing process by matching.\n");
+    if (DWCi_ProcessMatchClosing(error, code, profileId)) {
+        DWC_Printf(DWC_DEBUG, "Closing process by matching.\n");
         return;
     }
 
     if (error != 0) {
-        fn_806A7130(error, code - 80000);
+        DWCi_SetError(error, code - 80000);
         return;
     }
 
     if (sControl->mMatch.mUnk014 == 2) {
         if (!sControl->mIsClosing) {
-            fn_806BB440(-1);
-        } else if (fn_806CCCB0() == 1) {
-            fn_806BB440(1);
+            DWCi_GPSetServerStatus(-1);
+        } else if (DWCi_NodeInfoList_GetCount() == 1) {
+            DWCi_GPSetServerStatus(1);
         }
-    } else if (fn_806CCCB0() == 1) {
-        fn_806BB440(1);
+    } else if (DWCi_NodeInfoList_GetCount() == 1) {
+        DWCi_GPSetServerStatus(1);
     }
 
-    fn_806A76B0(DWC_DEBUG, "[**node info]\n");
+    DWC_Printf(DWC_DEBUG, "[**node info]\n");
     for (i = 0; i < sControl->mMatch.mNodeList.mNodeNum; i++) {
-        fn_806A76B0(DWC_DEBUG, "[%02d] aid = %d, pid = %u, qr2 pub adr=%s\n", i,
+        DWC_Printf(DWC_DEBUG, "[%02d] aid = %d, pid = %u, qr2 pub adr=%s\n", i,
                     sControl->mMatch.mNodeList.mNodes[i].mAid, sControl->mMatch.mNodeList.mNodes[i].mProfileId,
                     gt2AddressToString(sControl->mMatch.mNodeList.mNodes[i].mPublicIp,
                                        sControl->mMatch.mNodeList.mNodes[i].mPublicPort, NULL));
     }
 
-    fn_806A76B0(DWC_DEBUG, "[**user data]\n");
+    DWC_Printf(DWC_DEBUG, "[**user data]\n");
     for (i = 0; i < sControl->mMatch.mNodeList.mNodeNum; i++) {
         u8* userData = sControl->mMatch.mNodeList.mNodes[i].mUserData;
 
-        fn_806A76B0(DWC_DEBUG, "[%02d] aid = %d  buf[ 0=%d 1=%d 2=%d 3=%d ]\n", i,
+        DWC_Printf(DWC_DEBUG, "[%02d] aid = %d  buf[ 0=%d 1=%d 2=%d 3=%d ]\n", i,
                     sControl->mMatch.mNodeList.mNodes[i].mAid, userData[0], userData[1],
                     userData[2], userData[3]);
     }
@@ -1430,7 +1430,7 @@ void fn_806B2600(GT2Connection connection, int reason, BOOL hasNoConnection, int
     }
 
     if (sControl->mClosedCallback != NULL && isValid) {
-        sControl->mClosedCallback(error, reason == GT2LocalClose ? TRUE : FALSE, isServer, aid, fn_806ACCF0(profileId),
+        sControl->mClosedCallback(error, reason == GT2LocalClose ? TRUE : FALSE, isServer, aid, DWCi_GetFriendListIndex(profileId),
                                   sControl->mClosedParam);
     }
 
@@ -1438,31 +1438,31 @@ void fn_806B2600(GT2Connection connection, int reason, BOOL hasNoConnection, int
         return;
     }
 
-    if (fn_806CD150() == 1) {
-        fn_806CCB70(1);
+    if (DWCi_StopMeshMaking() == 1) {
+        DWCi_SetMatchStatus(1);
     }
 
-    if (fn_806CCCB0() == 1) {
+    if (DWCi_NodeInfoList_GetCount() == 1) {
         if (sControl->mIsClosing) {
             fn_806CD4E0();
             DWCi_SetState(DWC_STATE_ONLINE);
-            fn_806B9740();
+            DWCi_ClearQR2Key();
             sControl->mMatch.mRole = 0;
         } else {
-            fn_806CCB70(11);
+            DWCi_SetMatchStatus(11);
         }
-    } else if (sControl->mMatch.mUnk014 == 3 && isServer && fn_806CCCB0() >= 1) {
-        if (fn_806CCCB0() == 1 && fn_806CCC70()) {
-            fn_806CCB70(11);
+    } else if (sControl->mMatch.mUnk014 == 3 && isServer && DWCi_NodeInfoList_GetCount() >= 1) {
+        if (DWCi_NodeInfoList_GetCount() == 1 && DWCi_IsServerChangeEnabled()) {
+            DWCi_SetMatchStatus(11);
         } else {
-            fn_806CCB70(9);
+            DWCi_SetMatchStatus(9);
         }
     }
 }
 
 // Returns the profile id, or 0 if the console is not in the match.
 static int DWCi_DeleteNode(u8 aid) {
-    DWCNodeInfo* node = fn_806CCF50(aid);
+    DWCNodeInfo* node = DWCi_NodeInfoList_GetNodeInfoForAID(aid);
     int profileId;
 
     if (node == NULL) {
@@ -1470,31 +1470,31 @@ static int DWCi_DeleteNode(u8 aid) {
     }
 
     profileId = node->mProfileId;
-    fn_806CCCC0(aid);
+    DWCi_NodeInfoList_RemoveAID(aid);
     return profileId;
 }
 
-static void fn_806B2FC0(GT2Connection connection, GT2CloseReason reason) {
-    fn_806B2600(connection, reason, FALSE, INVALID_AID);
+static void DWCi_GT2ClosedCallback(GT2Connection connection, GT2CloseReason reason) {
+    DWCi_GT2ClosedProcess(connection, reason, FALSE, INVALID_AID);
 }
 
-static void fn_806B2FD0(GT2Connection connection, int latency) {
-    fn_806A76B0(DWC_TRANSPORT, "Ping: %dms\n", latency);
-    fn_806CE1E0(connection, latency);
+static void DWCi_GT2PingCallback(GT2Connection connection, int latency) {
+    DWC_Printf(DWC_TRANSPORT, "Ping: %dms\n", latency);
+    DWCi_PingCallback(connection, latency);
 }
 
-static void fn_806B3030(GT2Socket socket) {
+static void DWCi_GT2SocketErrorCallback(GT2Socket socket) {
     sSocketError = GOAGetLastError(gt2GetSocketSOCKET(socket));
-    fn_806A76B0(DWC_ERROR, "Socket fatal error! (%d)\n", sSocketError);
-    fn_806A7130(9, -97003);
+    DWC_Printf(DWC_ERROR, "Socket fatal error! (%d)\n", sSocketError);
+    DWCi_SetError(9, -97003);
     sControl->mGt2Socket = NULL;
 }
 
-u8 fn_806B30A0(void) {
-    u8 aid = fn_806B1250();
+u8 DWCi_GetServerOrSubServerAID(void) {
+    u8 aid = DWC_GetServerAID();
 
     if (aid == INVALID_AID) {
-        DWCNodeInfo* node = fn_806CCED0(0);
+        DWCNodeInfo* node = DWCi_NodeInfoList_GetNodeInfoForIndex(0);
 
         if (node != NULL) {
             aid = node->mAid;

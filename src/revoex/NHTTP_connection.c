@@ -24,7 +24,7 @@ static NHTTPContext* sContextPointer;
 static NHTTPConnection* sConnections;
 
 // 0x806A0B48: tells the waiting threads that the connection has ended
-void fn_806A0B48(NHTTPConnection* connection) {
+void NHTTPi_NotifyCompletion(NHTTPConnection* connection) {
     NHTTPWaitInfo* info = &sWait;
 
     if (!info->isInitialized) {
@@ -39,10 +39,10 @@ void fn_806A0B48(NHTTPConnection* connection) {
 }
 
 // 0x806A0BC4: finds, adds or removes a connection
-NHTTPConnection* fn_806A0BC4(NHTTPMutexInfo* mutexInfo, void* handle, u32 mode) {
+NHTTPConnection* NHTTPi_ControlConnectionList(NHTTPMutexInfo* mutexInfo, void* handle, u32 mode) {
     NHTTPConnection* result = NULL;
 
-    fn_8069AA08(mutexInfo);
+    NHTTPi_lockReqList(mutexInfo);
     if (mode == LIST_ADD) {
         result = (NHTTPConnection*)handle;
         result->next = sConnections;
@@ -81,65 +81,65 @@ NHTTPConnection* fn_806A0BC4(NHTTPMutexInfo* mutexInfo, void* handle, u32 mode) 
             link = &(*link)->next;
         }
     }
-    fn_8069AA0C(mutexInfo);
+    NHTTPi_unlockReqList(mutexInfo);
     return result;
 }
 
 // 0x806A0CD4
-int fn_806A0CD4(NHTTPMutexInfo* mutexInfo, NHTTPConnection* connection) {
-    return fn_806A0BC4(mutexInfo, connection, LIST_ADD) != NULL ? 0 : -1;
+int NHTTPi_CommitConnectionList(NHTTPMutexInfo* mutexInfo, NHTTPConnection* connection) {
+    return NHTTPi_ControlConnectionList(mutexInfo, connection, LIST_ADD) != NULL ? 0 : -1;
 }
 
 // 0x806A0D04
-int fn_806A0D04(NHTTPMutexInfo* mutexInfo, NHTTPConnection* connection) {
-    return fn_806A0BC4(mutexInfo, connection, LIST_REMOVE) != NULL ? 0 : -1;
+int NHTTPi_OmitConnectionList(NHTTPMutexInfo* mutexInfo, NHTTPConnection* connection) {
+    return NHTTPi_ControlConnectionList(mutexInfo, connection, LIST_REMOVE) != NULL ? 0 : -1;
 }
 
 // 0x806A0D34: request of a connection
-NHTTPRequest* fn_806A0D34(NHTTPMutexInfo* mutexInfo, NHTTPConnection* connection) {
-    NHTTPConnection* found = fn_806A0BC4(mutexInfo, connection, FIND_CONNECTION);
+NHTTPRequest* NHTTPi_Connection2Request(NHTTPMutexInfo* mutexInfo, NHTTPConnection* connection) {
+    NHTTPConnection* found = NHTTPi_ControlConnectionList(mutexInfo, connection, FIND_CONNECTION);
 
     return found != NULL ? found->request : NULL;
 }
 
 // 0x806A0D6C: answer of a connection
-NHTTPResponse* fn_806A0D6C(NHTTPMutexInfo* mutexInfo, NHTTPConnection* connection) {
-    NHTTPConnection* found = fn_806A0BC4(mutexInfo, connection, FIND_CONNECTION);
+NHTTPResponse* NHTTPi_Connection2Response(NHTTPMutexInfo* mutexInfo, NHTTPConnection* connection) {
+    NHTTPConnection* found = NHTTPi_ControlConnectionList(mutexInfo, connection, FIND_CONNECTION);
 
     return found != NULL ? found->response : NULL;
 }
 
 // 0x806A0DA4
-NHTTPConnection* fn_806A0DA4(NHTTPMutexInfo* mutexInfo, NHTTPRequest* request) {
-    return fn_806A0BC4(mutexInfo, request, FIND_REQUEST);
+NHTTPConnection* NHTTPi_Request2Connection(NHTTPMutexInfo* mutexInfo, NHTTPRequest* request) {
+    return NHTTPi_ControlConnectionList(mutexInfo, request, FIND_REQUEST);
 }
 
 // 0x806A0DAC
-NHTTPConnection* fn_806A0DAC(NHTTPMutexInfo* mutexInfo, NHTTPResponse* response) {
-    return fn_806A0BC4(mutexInfo, response, FIND_RESPONSE);
+NHTTPConnection* NHTTPi_Response2Connection(NHTTPMutexInfo* mutexInfo, NHTTPResponse* response) {
+    return NHTTPi_ControlConnectionList(mutexInfo, response, FIND_RESPONSE);
 }
 
 // 0x806A0DB4
-NHTTPConnection* fn_806A0DB4(NHTTPMutexInfo* mutexInfo, NHTTPConnection* connection) {
-    return fn_806A0BC4(mutexInfo, connection, FIND_CONNECTION);
+NHTTPConnection* NHTTPi_GetConnection(NHTTPMutexInfo* mutexInfo, NHTTPConnection* connection) {
+    return NHTTPi_ControlConnectionList(mutexInfo, connection, FIND_CONNECTION);
 }
 
 // 0x806A0DBC: request of a handle that may be a connection
-NHTTPRequest* fn_806A0DBC(NHTTPMutexInfo* mutexInfo, NHTTPRequest* handle) {
-    NHTTPConnection* connection = fn_806A0BC4(mutexInfo, handle, FIND_CONNECTION);
+NHTTPRequest* NHTTPi_GetRequest(NHTTPMutexInfo* mutexInfo, NHTTPRequest* handle) {
+    NHTTPConnection* connection = NHTTPi_ControlConnectionList(mutexInfo, handle, FIND_CONNECTION);
 
     return connection != NULL ? connection->request : handle;
 }
 
 // 0x806A0E00: answer of a handle that may be a connection
-NHTTPResponse* fn_806A0E00(NHTTPMutexInfo* mutexInfo, NHTTPResponse* handle) {
-    NHTTPConnection* connection = fn_806A0BC4(mutexInfo, handle, FIND_CONNECTION);
+NHTTPResponse* NHTTPi_GetResponse(NHTTPMutexInfo* mutexInfo, NHTTPResponse* handle) {
+    NHTTPConnection* connection = NHTTPi_ControlConnectionList(mutexInfo, handle, FIND_CONNECTION);
 
     return connection != NULL ? connection->response : handle;
 }
 
 // 0x806A0E44: number of connections
-int fn_806A0E44(void) {
+int NHTTPi_GetConnectionListLength(void) {
     NHTTPConnection* connection;
     int count = 0;
 
@@ -150,12 +150,12 @@ int fn_806A0E44(void) {
 }
 
 // 0x806A0E64: asks the user for data of a POST
-int fn_806A0E64(NHTTPMutexInfo* mutexInfo, NHTTPConnection* connection, const char* name, int offset) {
+int NHTTPi_PostSendCallback(NHTTPMutexInfo* mutexInfo, NHTTPConnection* connection, const char* name, int offset) {
     const char* data;
     int size;
     int result = -1;
 
-    if (fn_806A0DB4(mutexInfo, connection) != NULL && fn_806A0D6C(mutexInfo, connection) != NULL &&
+    if (NHTTPi_GetConnection(mutexInfo, connection) != NULL && NHTTPi_Connection2Response(mutexInfo, connection) != NULL &&
         connection->callback != NULL) {
         NHTTPEventArg arg;
         NHTTPConnection* found;
@@ -167,7 +167,7 @@ int fn_806A0E64(NHTTPMutexInfo* mutexInfo, NHTTPConnection* connection, const ch
         result = connection->callback(connection, NHTTP_EVENT_SEND, &arg);
         size = arg.send.size;
         data = arg.send.data;
-        found = fn_806A0DB4(mutexInfo, connection);
+        found = NHTTPi_GetConnection(mutexInfo, connection);
         if (found != NULL) {
             found->sendData = data;
             found->sendSize = size;
@@ -177,8 +177,8 @@ int fn_806A0E64(NHTTPMutexInfo* mutexInfo, NHTTPConnection* connection, const ch
 }
 
 static inline void CallReceive(NHTTPMutexInfo* mutexInfo, NHTTPConnection* connection, int event) {
-    if (fn_806A0DB4(mutexInfo, connection) != NULL) {
-        NHTTPResponse* response = fn_806A0D6C(mutexInfo, connection);
+    if (NHTTPi_GetConnection(mutexInfo, connection) != NULL) {
+        NHTTPResponse* response = NHTTPi_Connection2Response(mutexInfo, connection);
 
         if (response != NULL && connection->callback != NULL) {
             NHTTPEventArg arg;
@@ -193,9 +193,9 @@ static inline void CallReceive(NHTTPMutexInfo* mutexInfo, NHTTPConnection* conne
             receivedLength = arg.receive.receivedLength;
             bufferSize = arg.receive.bufferSize;
             buffer = arg.receive.buffer;
-            connection = fn_806A0DB4(mutexInfo, connection);
+            connection = NHTTPi_GetConnection(mutexInfo, connection);
             if (connection != NULL) {
-                response = fn_806A0D6C(mutexInfo, connection);
+                response = NHTTPi_Connection2Response(mutexInfo, connection);
                 if (response != NULL) {
                     response->buffer = buffer;
                     response->bufferSize = bufferSize;
@@ -207,69 +207,69 @@ static inline void CallReceive(NHTTPMutexInfo* mutexInfo, NHTTPConnection* conne
 }
 
 // 0x806A0F4C: the buffer is full, the user may give a new one
-void fn_806A0F4C(NHTTPMutexInfo* mutexInfo, NHTTPConnection* connection) {
+void NHTTPi_BufferFullCallback(NHTTPMutexInfo* mutexInfo, NHTTPConnection* connection) {
     CallReceive(mutexInfo, connection, NHTTP_EVENT_BUFFER_FULL);
 }
 
 // 0x806A1064: all data is received
-void fn_806A1064(NHTTPMutexInfo* mutexInfo, NHTTPConnection* connection) {
+void NHTTPi_ReceivedCallback(NHTTPMutexInfo* mutexInfo, NHTTPConnection* connection) {
     CallReceive(mutexInfo, connection, NHTTP_EVENT_RECEIVED);
 }
 
 // 0x806A117C: the request has ended
-void fn_806A117C(NHTTPMutexInfo* mutexInfo, NHTTPConnection* connection) {
-    if (fn_806A0DB4(mutexInfo, connection) != NULL && connection->callback != NULL) {
+void NHTTPi_CompleteCallback(NHTTPMutexInfo* mutexInfo, NHTTPConnection* connection) {
+    if (NHTTPi_GetConnection(mutexInfo, connection) != NULL && connection->callback != NULL) {
         connection->callback(connection, NHTTP_EVENT_DONE, NULL);
     }
 }
 
 // 0x806A11D4: the one object of the library
-NHTTPContext* fn_806A11D4(void) {
+NHTTPContext* NHTTPi_GetSystemInfoP(void) {
     if (sContextPointer == NULL) {
         sContextPointer = &sContext;
-        fn_8069A0D0(&sContext.bgnEndInfo);
-        fn_8069A768(&sContext.listInfo);
-        fn_8069B278(&sContext.currentInfo);
-        fn_8069A9B8(&sContext.mutexInfo);
-        fn_8069D124(&sContext.threadInfo);
+        NHTTPi_InitBgnEndInfo(&sContext.bgnEndInfo);
+        NHTTPi_InitListInfo(&sContext.listInfo);
+        NHTTPi_InitRequestInfo(&sContext.currentInfo);
+        NHTTPi_InitMutexInfo(&sContext.mutexInfo);
+        NHTTPi_InitThreadInfo(&sContext.threadInfo);
     }
     return sContextPointer;
 }
 
 // 0x806A123C
-NHTTPBgnEndInfo* fn_806A123C(NHTTPContext* context) {
+NHTTPBgnEndInfo* NHTTPi_GetBgnEndInfoP(NHTTPContext* context) {
     return &context->bgnEndInfo;
 }
 
 // 0x806A1240
-NHTTPListInfo* fn_806A1240(NHTTPContext* context) {
+NHTTPListInfo* NHTTPi_GetListInfoP(NHTTPContext* context) {
     return &context->listInfo;
 }
 
 // 0x806A1248
-NHTTPCurrentInfo* fn_806A1248(NHTTPContext* context) {
+NHTTPCurrentInfo* NHTTPi_GetReqInfoP(NHTTPContext* context) {
     return &context->currentInfo;
 }
 
 // 0x806A1250
-NHTTPThreadInfo* fn_806A1250(NHTTPContext* context) {
+NHTTPThreadInfo* NHTTPi_GetThreadInfoP(NHTTPContext* context) {
     return &context->threadInfo;
 }
 
 // 0x806A1258
-NHTTPMutexInfo* fn_806A1258(NHTTPContext* context) {
+NHTTPMutexInfo* NHTTPi_GetMutexInfoP(NHTTPContext* context) {
     return &context->mutexInfo;
 }
 
 // 0x806A1260
-void fn_806A1260(NHTTPConnection* connection, int length) {
+void NHTTPi_SetVirtualContentLength(NHTTPConnection* connection, int length) {
     if (connection != NULL) {
         connection->partLength = length;
     }
 }
 
 // 0x806A1270
-int fn_806A1270(NHTTPConnection* connection) {
+int NHTTPi_GetVirtualContentLength(NHTTPConnection* connection) {
     if (connection != NULL) {
         return connection->partLength;
     }
@@ -277,9 +277,9 @@ int fn_806A1270(NHTTPConnection* connection) {
 }
 
 // 0x806A1288
-void fn_806A1288(void) {
+void NHTTPi_InitConnectionList(void) {
     if (sConnections != NULL) {
-        int count = fn_806A0E44();
+        int count = NHTTPi_GetConnectionListLength();
 
         if (count != 0) {
             printf("*warning: %d connections rests! Please free connections.\n", count);

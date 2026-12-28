@@ -11,16 +11,16 @@ extern "C" {
 
 typedef GT2Result (*DWCSendFunction)(GT2Connection connection, const GT2Byte* message, int size, GT2Bool reliable);
 
-void fn_806CD540(void); // init
-void fn_806CD560(void); // clear
-BOOL fn_806CD5E0(void); // TRUE if there is room for more
+void DWCi_InitReliableQueue(void); // init
+void DWCi_CleanupReliableQueue(void); // clear
+BOOL DWCi_IsReliableQueueFree(void); // TRUE if there is room for more
 
 // Send what is queued. TRUE if the queue is empty afterwards.
-BOOL fn_806CD610(void);
-BOOL fn_806CD620(DWCSendFunction send);
+BOOL DWCi_ProcessReliableQueue(void);
+BOOL DWCi_ProcessReliableQueueEx(DWCSendFunction send);
 
 // Adds a message. FALSE if there is no memory or no room for it.
-BOOL fn_806CD740(GT2Connection connection, const void* data, int size);
+BOOL DWCi_InsertReliableQueue(GT2Connection connection, const void* data, int size);
 
 #ifdef __cplusplus
 }

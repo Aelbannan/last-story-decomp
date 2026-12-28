@@ -8,7 +8,7 @@
 extern "C" {
 void fn_8050D3EC();  // creates the heap
 void fn_8050D488();  // and deletes it
-// The two functions for fn_806A7150.
+// The two functions for DWC_Init.
 void* fn_8050D504(int name, u32 size, int align);
 void fn_8050D5BC(int name, void* block, u32 size);
 // The two functions for SOInit.

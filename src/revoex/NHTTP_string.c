@@ -4,29 +4,29 @@
 // Text and memory helpers of the NHTTP library. The name of the file is descriptive.
 
 // 0x8069C7B0
-void fn_8069C7B0(char* dst, const char* src, u32 size) {
+void NHTTPi_memcpy(char* dst, const char* src, u32 size) {
     memcpy(dst, src, size);
 }
 
 // 0x8069C7B4
-int fn_8069C7B4(const char* text) {
+int NHTTPi_strlen(const char* text) {
     return strlen(text);
 }
 
 // 0x8069C7B8
-int fn_8069C7B8(const char* a, const char* b) {
+int NHTTPi_strcmp(const char* a, const char* b) {
     return strcmp(a, b);
 }
 
 // 0x8069C7BC
-void fn_8069C7BC(char* dst, u32 size) {
+void NHTTPi_memclr(char* dst, u32 size) {
     memset(dst, 0, size);
 }
 
 #define TO_LOWER(c) (((c) >= 'A') & ((c) <= 'Z') ? (c) + ('a' - 'A') : (c))
 
 // 0x8069C7C8: compares without case, 0 if the texts are the same
-int fn_8069C7C8(const char* a, const char* b, int length) {
+int NHTTPi_strnicmp(const char* a, const char* b, int length) {
     while (length > 0) {
         int c1 = *a++;
         int c2 = *b++;
@@ -52,7 +52,7 @@ int fn_8069C7C8(const char* a, const char* b, int length) {
 }
 
 // 0x8069C894: length of the URL encoded text
-int fn_8069C894(const char* text) {
+int NHTTPi_getUrlEncodedSize(const char* text) {
     int length = 0;
     char c = *text++;
 
@@ -68,7 +68,7 @@ int fn_8069C894(const char* text) {
 }
 
 // 0x8069C904: length of the URL encoded data
-int fn_8069C904(const char* data, int size) {
+int NHTTPi_getUrlEncodedSize2(const char* data, int size) {
     int length = 0;
     char c = *data++;
     int i;
@@ -85,7 +85,7 @@ int fn_8069C904(const char* data, int size) {
 }
 
 // 0x8069C978: writes one URL encoded character
-int fn_8069C978(char* dst, char c) {
+int NHTTPi_encodeUrlChar(char* dst, char c) {
     int high;
     int low;
 
@@ -106,7 +106,7 @@ int fn_8069C978(char* dst, char c) {
 }
 
 // 0x8069CA18: reads a hexadecimal number
-int fn_8069CA18(const char* text, int length) {
+int NHTTPi_strToHex(const char* text, int length) {
     int value;
     BOOL hasDigit;
     char c;
@@ -138,7 +138,7 @@ int fn_8069CA18(const char* text, int length) {
 }
 
 // 0x8069CB3C: reads a decimal number
-int fn_8069CB3C(const char* text, int length) {
+int NHTTPi_strToInt(const char* text, int length) {
     int value;
     BOOL hasDigit;
     int i;
@@ -172,7 +172,7 @@ int fn_8069CB3C(const char* text, int length) {
 }
 
 // 0x8069CBDC: writes a decimal number, returns its length
-int fn_8069CBDC(char* dst, u32 value) {
+int NHTTPi_intToStr(char* dst, u32 value) {
     const u32 units[] = {1000000000, 100000000, 10000000, 1000000, 100000, 10000, 1000, 100, 10};
     int i;
     BOOL hasDigit;
@@ -199,7 +199,7 @@ int fn_8069CBDC(char* dst, u32 value) {
 }
 
 // 0x8069CD58: compares two names without case up to a space
-int fn_8069CD58(const char* a, const char* b) {
+int NHTTPi_compareToken(const char* a, const char* b) {
     while (TO_LOWER(*a) == TO_LOWER(*b)) {
         if (*a == 0 || *a == ' ') {
             return 0;
@@ -211,7 +211,7 @@ int fn_8069CD58(const char* a, const char* b) {
 }
 
 // 0x8069CE0C: reads a decimal number and skips other characters
-int fn_8069CE0C(const char* text, u32 length) {
+int NHTTPi_strtonum(const char* text, u32 length) {
     char c;
     int value;
     int digits;
@@ -235,7 +235,7 @@ int fn_8069CE0C(const char* text, u32 length) {
 }
 
 // 0x8069CE9C: 0 if the data contains the pattern
-int fn_8069CE9C(const char* data, int length, const char* pattern, int patternLength) {
+int NHTTPi_memfind(const char* data, int length, const char* pattern, int patternLength) {
     int i;
     int j;
 
@@ -260,7 +260,7 @@ int fn_8069CE9C(const char* data, int length, const char* pattern, int patternLe
 }
 
 // 0x8069CF48: Base64, returns the length
-int fn_8069CF48(char* dst, const char* src) {
+int NHTTPi_Base64Encode(char* dst, const char* src) {
     const char* table = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
     char* out = dst;
     int length = strlen(src);

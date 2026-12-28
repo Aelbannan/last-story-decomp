@@ -21,36 +21,36 @@ typedef struct VFCodePage {
 
 void* VFipf_memset(void* dest, int value, u32 size);
 
-s32 fn_806A5DA0(u32 oemWidth, u32 unicodeWidth);
-void fn_806A5DB0(u32 widths, s16* oemWidth, s16* unicodeWidth);
+s32 VFiPFCODE_Combine_Width(u32 oemWidth, u32 unicodeWidth);
+void VFiPFCODE_Divide_Width(u32 widths, s16* oemWidth, s16* unicodeWidth);
 
-int fn_806A5DC0(int param1, int param2);
-int fn_806A5EF0(u32 config, void* param);
-int fn_806A5F00(u32 config, void* param);
+int VFipdm_init_diskmanager(int param1, int param2);
+int VFiPFFATFS_initializeFATFS(u32 config, void* param);
+int VFiPFVOL_InitModule(u32 config, void* param);
 
-s32 fn_806A6090(const s8* oem, u16* unicode);
-s32 fn_806A6250(const u16* unicode, s8* oem);
+s32 VFiPFCODE_CP932_OEM2Unicode(const s8* oem, u16* unicode);
+s32 VFiPFCODE_CP932_Unicode2OEM(const u16* unicode, s8* oem);
 s32 VFiPFCODE_CP932_OEMCharWidth(const s8* oem);
-BOOL fn_806A64F0(s8 character, u32 position);
-s32 fn_806A6570(const u16* unicode);
-BOOL fn_806A6580(u16 character, u32 position);
+BOOL VFiPFCODE_CP932_isOEMMBchar(s8 character, u32 position);
+s32 VFiPFCODE_CP932_UnicodeCharWidth(const u16* unicode);
+BOOL VFiPFCODE_CP932_isUnicodeMBchar(u16 character, u32 position);
 
-int fn_806A6590(int error);
+int VFiPFAPI_convertReturnValue(int error);
 int VFipf2_init_prfile2(u32 config, void* param);
-void fn_806A65E0(void);
-void fn_806A65F0(void);
+void VFiPF_InitLockFile(void);
+void VFiPFSYS_initializeSYS(void);
 
-void fn_806A6600(void* heapStart, u32 heapSize);
-void fn_806A66D0(void);
-BOOL fn_806A6740(void);
+void VFInitEx(void* heapStart, u32 heapSize);
+void VFFinalize(void);
+BOOL VFIsAvailable(void);
 
 void VFSysInit(void* heapStart, u32 heapSize);
-void fn_806A68F0(void);
-u32 fn_806A6A80(u32 value);
+void VFSysFinalize(void);
+u32 VFSysSetTimeStampCallback(u32 value);
 
 void dHash_InitHashTable(void);
 void dCommon_initDriveInfo(void);
-void fn_806A6C90(void);
+void VFi_InitSDWrok(void);
 
 #ifdef __cplusplus
 }

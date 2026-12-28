@@ -32,18 +32,18 @@ static s64 sStartTime;
 
 static void DWCi_ResetTimeout(void) {
     sStartTime = OSGetTime();
-    fn_806A76B0(DWC_INFO, "Timeout counter has been reset.\n");
+    DWC_Printf(DWC_INFO, "Timeout counter has been reset.\n");
 }
 
-int fn_806D49C0(const char* key, const DWCUserData* userData) {
+int DWC_RnkInitialize(const char* key, const DWCUserData* userData) {
     int profileId;
 
-    if (!fn_806CFB40(userData) || !fn_806CFCC0(userData)) {
+    if (!DWC_CheckUserData(userData) || !DWC_CheckHasProfile(userData)) {
         return DWC_RANKING_INVALID_USER;
     }
 
     profileId = userData->mProfileId;
-    if (fn_806A7110()) {
+    if (DWCi_IsError()) {
         return DWC_RANKING_ERROR;
     }
     if (sControl.mState != DWC_RANKING_STATE_NOT_INITIALIZED) {
@@ -51,24 +51,24 @@ int fn_806D49C0(const char* key, const DWCUserData* userData) {
     }
 
     sControl.mProfileId = profileId;
-    if (fn_806D0970() == 1) {
-        fn_806D52B0(TRUE, key);
+    if (DWCi_Auth_GetServer() == 1) {
+        DWCi_RankingSessionInitialize(TRUE, key);
     } else {
-        fn_806D52B0(FALSE, key);
+        DWCi_RankingSessionInitialize(FALSE, key);
     }
 
     sControl.mState = DWC_RANKING_STATE_READY;
     return DWC_RANKING_OK;
 }
 
-int fn_806D4A90(void) {
-    fn_806D52E0();
+int DWC_RnkShutdown(void) {
+    DWCi_RankingSessionShutdown();
     sControl.mState = DWC_RANKING_STATE_NOT_INITIALIZED;
     return DWC_RANKING_OK;
 }
 
-int fn_806D4AC0(u32 category, u32 region, int score, const void* data, u32 size) {
-    if (fn_806A7110()) {
+int DWC_RnkPutScoreAsync(u32 category, u32 region, int score, const void* data, u32 size) {
+    if (DWCi_IsError()) {
         return DWC_RANKING_ERROR;
     }
     if (sControl.mState != DWC_RANKING_STATE_READY && sControl.mState != DWC_RANKING_STATE_COMPLETED) {
@@ -81,7 +81,7 @@ int fn_806D4AC0(u32 category, u32 region, int score, const void* data, u32 size)
         return DWC_RANKING_INVALID_PARAMETER;
     }
 
-    switch (fn_806D5300(category, sControl.mProfileId, region, score, data, size)) {
+    switch (DWCi_RankingSessionPutAsync(category, sControl.mProfileId, region, score, data, size)) {
         case DWC_GAMESTATS_NO_KEY:
             return DWC_RANKING_PUT_NO_KEY;
         case DWC_GAMESTATS_NO_MEMORY:
@@ -93,8 +93,8 @@ int fn_806D4AC0(u32 category, u32 region, int score, const void* data, u32 size)
     return DWC_RANKING_OK;
 }
 
-int fn_806D4BE0(int mode, u32 category, u32 region, const DWCRankingParam* param) {
-    if (fn_806A7110()) {
+int DWC_RnkGetScoreAsync(int mode, u32 category, u32 region, const DWCRankingParam* param) {
+    if (DWCi_IsError()) {
         return DWC_RANKING_ERROR;
     }
     if (sControl.mState != DWC_RANKING_STATE_READY && sControl.mState != DWC_RANKING_STATE_COMPLETED) {
@@ -150,7 +150,7 @@ int fn_806D4BE0(int mode, u32 category, u32 region, const DWCRankingParam* param
             break;
     }
 
-    switch (fn_806D5420(mode, category, sControl.mProfileId, region, param)) {
+    switch (DWCi_RankingSessionGetAsync(mode, category, sControl.mProfileId, region, param)) {
         case DWC_GAMESTATS_NO_KEY:
             return DWC_RANKING_GET_NO_KEY;
         case DWC_GAMESTATS_NO_MEMORY:
@@ -163,20 +163,20 @@ int fn_806D4BE0(int mode, u32 category, u32 region, const DWCRankingParam* param
 }
 
 int fn_806D4E00(void) {
-    if (fn_806A7110()) {
+    if (DWCi_IsError()) {
         return DWC_RANKING_ERROR;
     }
     if (sControl.mState != DWC_RANKING_STATE_PUT && sControl.mState != DWC_RANKING_STATE_GET) {
         return DWC_RANKING_CANCEL_NOT_BUSY;
     }
 
-    fn_806D52D0();
+    DWCi_RankingSessionCancel();
     sControl.mState = DWC_RANKING_STATE_ERROR;
     return DWC_RANKING_OK;
 }
 
-int fn_806D4E70(void) {
-    if (fn_806A7110()) {
+int DWC_RnkProcess(void) {
+    if (DWCi_IsError()) {
         return DWC_RANKING_ERROR;
     }
     if (sControl.mState == DWC_RANKING_STATE_TIMEOUT) {
@@ -186,7 +186,7 @@ int fn_806D4E70(void) {
         return DWC_RANKING_PROCESS_NOT_BUSY;
     }
 
-    switch (fn_806D52C0()) {
+    switch (DWCi_RankingSessionProcess()) {
         case DWC_GAMESTATS_STATE_ERROR:
             sControl.mState = DWC_RANKING_STATE_ERROR;
             break;
@@ -198,10 +198,10 @@ int fn_806D4E70(void) {
         case DWC_GAMESTATS_STATE_SEND:
         case DWC_GAMESTATS_STATE_SENDING:
             if (DWC_TICKS_TO_MSEC(OSGetTime() - sStartTime) > TIMEOUT) {
-                fn_806A76B0(DWC_INFO, "Timeout!!");
-                fn_806D52D0();
+                DWC_Printf(DWC_INFO, "Timeout!!");
+                DWCi_RankingSessionCancel();
                 sControl.mState = DWC_RANKING_STATE_TIMEOUT;
-                fn_806A7130(7, ERROR_TIMEOUT);
+                DWCi_SetError(7, ERROR_TIMEOUT);
                 return DWC_RANKING_TIMEOUT;
             }
             break;
@@ -222,14 +222,14 @@ static int DWCi_GetAnswer(void* buffer, int* size) {
     int bodySize;
     char* body;
 
-    if (fn_806A7110()) {
+    if (DWCi_IsError()) {
         return DWC_RANKING_ERROR;
     }
     if (sControl.mState != DWC_RANKING_STATE_COMPLETED) {
         return DWC_RANKING_NOT_COMPLETED;
     }
 
-    body = fn_806D52F0(&bodySize);
+    body = DWCi_RankingSessionGetResponse(&bodySize);
     if (bodySize == 0) {
         return DWC_RANKING_NO_ANSWER;
     }
@@ -240,13 +240,13 @@ static int DWCi_GetAnswer(void* buffer, int* size) {
     return DWC_RANKING_OK;
 }
 
-int fn_806D4FE0(DWCRankingData* data, u32 index) {
+int DWC_RnkResGetRow(DWCRankingData* data, u32 index) {
     RankingAnswer answer;
     int size;
     int result;
     const DWCRankingEntry* entry;
 
-    if (fn_806A7110()) {
+    if (DWCi_IsError()) {
         return DWC_RANKING_ERROR;
     }
 
@@ -277,12 +277,12 @@ int fn_806D4FE0(DWCRankingData* data, u32 index) {
     return DWC_RANKING_OK;
 }
 
-int fn_806D51D0(u32* total) {
+int DWC_RnkResGetRowCount(u32* total) {
     RankingAnswer answer;
     int size;
     int result;
 
-    if (fn_806A7110()) {
+    if (DWCi_IsError()) {
         return DWC_RANKING_ERROR;
     }
 

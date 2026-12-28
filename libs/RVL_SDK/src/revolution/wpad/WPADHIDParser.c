@@ -81,8 +81,8 @@ static f32 _wpadRolag[WPAD_MAX_CONTROLLERS];
 
 static u8 _wpadDevType[WPAD_MAX_CONTROLLERS];
 static u8 _wpadDevMode[WPAD_MAX_CONTROLLERS];
-static u8 lbl_8088028C[WPAD_MAX_CONTROLLERS]; // extension behind a MotionPlus
-static u8 lbl_80880288[WPAD_MAX_CONTROLLERS];
+static u8 _wpadDevType2[WPAD_MAX_CONTROLLERS]; // extension behind a MotionPlus
+static u8 _wpadDevType2Sub[WPAD_MAX_CONTROLLERS];
 static u8 _wpadCLCompt[WPAD_MAX_CONTROLLERS];
 static u8 _wpadExtInitRetryCnt[WPAD_MAX_CONTROLLERS];
 
@@ -365,7 +365,7 @@ void __wpadGetDevConfig(s32 chan, s32 result) {
     }
 }
 
-static BOOL fn_80668A40(u8* data, u8 size, BOOL crc) {
+static BOOL __wpadCheckCalibration(u8* data, u8 size, BOOL crc) {
     BOOL valid = FALSE;
     u32 sum = 0;
     u32 crc32;
@@ -412,7 +412,7 @@ static inline void __wpadSetFSConfig(s32 chan, u8* data) {
     }
 }
 
-static void fn_80668B80(s32 chan, u8* data) {
+static void __wpadGetClConfig(s32 chan, u8* data) {
     WPADCB* p = __rvl_p_wpadcb[chan];
 
     p->extConfig.u.cl.at_0x04 = (s8)data[0];
@@ -502,16 +502,16 @@ static void __wpadGetExtConfig(s32 chan, s32 result) {
     if (p->devType == WPAD_DEV_FREESTYLE) {
         __wpadSetDefaultFSConfig(p);
 
-        if (fn_80668A40(data, 14, FALSE)) {
+        if (__wpadCheckCalibration(data, 14, FALSE)) {
             __wpadSetFSConfig(chan, data);
-        } else if (fn_80668A40(data + 16, 14, FALSE)) {
+        } else if (__wpadCheckCalibration(data + 16, 14, FALSE)) {
             __wpadSetFSConfig(chan, data + 16);
         }
     } else if (p->devType == WPAD_DEV_CLASSIC) {
-        if (fn_80668A40(data, 14, FALSE)) {
-            fn_80668B80(chan, data);
+        if (__wpadCheckCalibration(data, 14, FALSE)) {
+            __wpadGetClConfig(chan, data);
         } else {
-            fn_80668B80(chan, data + 16);
+            __wpadGetClConfig(chan, data + 16);
         }
     } else if (p->devType == WPAD_DEV_MOTION_PLUS ||
                p->devType == WPAD_DEV_MPLS_PT_FS ||
@@ -541,7 +541,7 @@ static void __wpadGetExtConfig(s32 chan, s32 result) {
         data[28] = slowSum0;
         data[29] = slowSum1;
 
-        if (fn_80668A40(data, 28, TRUE)) {
+        if (__wpadCheckCalibration(data, 28, TRUE)) {
             __wpadSetMPConfig(chan, data, FALSE);
             __wpadSetMPConfig(chan, data + 14, TRUE);
 
@@ -584,7 +584,7 @@ static void __wpadGetExtConfig(s32 chan, s32 result) {
     p->cmdBlkCB = NULL;
 }
 
-static void fn_80669490(s32 chan, s32 result) {
+static void __wpadGetExtConfig2(s32 chan, s32 result) {
     WPADCB* p = __rvl_p_wpadcb[chan];
     u8* data = p->wmReadDataPtr;
 
@@ -593,10 +593,10 @@ static void fn_80669490(s32 chan, s32 result) {
     }
 
     if (result == WPAD_ERR_OK) {
-        if (lbl_8088028C[chan] == 0) {
+        if (_wpadDevType2[chan] == 0) {
             __wpadSetDefaultFSConfig(p);
 
-            if (fn_80668A40(data, 14, FALSE)) {
+            if (__wpadCheckCalibration(data, 14, FALSE)) {
                 __wpadSetFSConfig(chan, data);
                 p->mpState = 4;
             } else if (p->mpState == 3) {
@@ -613,7 +613,7 @@ static void fn_80669490(s32 chan, s32 result) {
 }
 
 // Is the device type one of Nintendo's own extensions?
-static BOOL fn_80669660(u8 devType) {
+static BOOL __wpadIsExtEncryptMain(u8 devType) {
     if ((devType >= WPAD_DEV_FREESTYLE && devType <= WPAD_DEV_VSM) ||
         (devType >= WPAD_DEV_GUITAR && devType <= WPAD_DEV_DRUM) ||
         devType == WPAD_DEV_TURNTABLE ||
@@ -669,7 +669,7 @@ static void __wpadGetExtType(s32 chan, s32 result) {
                 break;
 
             case 18:
-                _wpadDevType[chan] = fn_8065CEC0() ? WPAD_DEV_29 : WPAD_DEV_FUTURE;
+                _wpadDevType[chan] = WPADIsEnabledWBC() ? WPAD_DEV_29 : WPAD_DEV_FUTURE;
                 break;
 
             case 3:
@@ -767,8 +767,8 @@ static void __wpadGetExtType(s32 chan, s32 result) {
                 p->mpExtConnected = FALSE;
                 p->mpState = 0;
                 p->UNK_0x93C = WPAD_DEV_NOT_FOUND;
-                lbl_8088028C[chan] = data[9];
-                lbl_80880288[chan] = data[8];
+                _wpadDevType2[chan] = data[9];
+                _wpadDevType2Sub[chan] = data[8];
                 p->UNK_0xBAD = 0;
                 break;
 
@@ -811,7 +811,7 @@ static void __wpadGetExtType(s32 chan, s32 result) {
             __wpadResetCertification(chan);
             p->mpVersion = data[7];
         } else {
-            if (fn_80669660(_wpadDevType[chan])) {
+            if (__wpadIsExtEncryptMain(_wpadDevType[chan])) {
                 p->extState = WPAD_STATE_EXT_ENCRYPTED;
                 WPADiCreateKey(chan);
             } else {
@@ -871,7 +871,7 @@ static void __wpadGetGameInfo(s32 chan, s32 result, u8 index) {
 }
 
 // Does the report carry the data format that was asked for?
-static void fn_80669F30(u8 chan, u8 reportID, WPADStatusEx* status) {
+static void __wpadCheckDataFormat(u8 chan, u8 reportID, WPADStatusEx* status) {
     WPADCB* p = __rvl_p_wpadcb[chan];
 
     if ((reportID == RPTID_DATA_BTN && p->dataFormat == WPAD_FMT_CORE_BTN) ||
@@ -926,7 +926,7 @@ s32 WPADiHIDParser(u8 chan, u8* data) {
             memset(status, 0, RX_BUFFER_SIZE);
         }
 
-        fn_80669F30(chan, data[RPT_REPORT_ID], status);
+        __wpadCheckDataFormat(chan, data[RPT_REPORT_ID], status);
         __a1_input_reports_array[data[RPT_REPORT_ID] - RPTID_IN_LO](chan, data,
                                                                     status);
 
@@ -1063,8 +1063,8 @@ static inline void __wpadGetMPExtType(s32 chan, s32 result) {
         } else {
             p->mpState = 2;
             p->calibrated = FALSE;
-            lbl_8088028C[chan] = data[3];
-            lbl_80880288[chan] = data[2];
+            _wpadDevType2[chan] = data[3];
+            _wpadDevType2Sub[chan] = data[2];
         }
     }
 }
@@ -1140,7 +1140,7 @@ static void __a1_21_user_data(u8 chan, u8* data, WPADStatusEx* status) {
             }
 
             if (p->wmReadAddress == WM_REG_EXTENSION_40) {
-                fn_80669490(chan, result);
+                __wpadGetExtConfig2(chan, result);
             }
 
             if (p->wmReadAddress == WM_REG_EXTENSION_F3) {
@@ -1482,7 +1482,7 @@ static void __parse_cl_data(s32 chan, WPADStatusEx** status, s32 devMode,
 }
 
 // Balance Board
-static void fn_8066B6D0(s32 chan, WPADStatusEx** status, s32 devMode, u8* data,
+static void __parse_bl_data(s32 chan, WPADStatusEx** status, s32 devMode, u8* data,
                         u32 size) {
     WPADCB* p = __rvl_p_wpadcb[chan];
     WPADBLStatus** bl = (WPADBLStatus**)status;
@@ -1541,7 +1541,7 @@ static void __parse_vs_data(s32 chan, WPADStatusEx** status, u8 format,
 }
 
 // MotionPlus, with or without an extension plugged into it
-static void fn_8066B950(s32 chan, WPADStatusEx** status, u32 devMode, u8* data,
+static void __parse_mp_data(s32 chan, WPADStatusEx** status, u32 devMode, u8* data,
                         u32 size) {
     WPADCB* p = __rvl_p_wpadcb[chan];
     WPADMPStatus** mp = (WPADMPStatus**)status;
@@ -1763,7 +1763,7 @@ static void fn_8066B950(s32 chan, WPADStatusEx** status, u32 devMode, u8* data,
     } else if (p->mpState == 4) {
         p->mpState = 5;
 
-        switch (lbl_8088028C[chan]) {
+        switch (_wpadDevType2[chan]) {
         case 0:
             p->devType = WPAD_DEV_MPLS_PT_FS;
             break;
@@ -1789,7 +1789,7 @@ static void fn_8066B950(s32 chan, WPADStatusEx** status, u32 devMode, u8* data,
             p->extensionCB(chan, p->devType);
         }
     } else if (p->mpState == 6) {
-        if (fn_80666750(&p->extCmdQueue, 2)) {
+        if (WPADiIsAvailableCmdQueue(&p->extCmdQueue, 2)) {
             WPADiSendWriteDataCmd(&p->extCmdQueue, 1, WM_REG_EXTENSION_F3,
                                   NULL);
             WPADiSendReadData(&p->extCmdQueue, &p->UNK_0xBA4, 1,
@@ -1918,7 +1918,7 @@ static void __wpadParseExt(s32 chan, WPADStatusEx* status, u8 devMode, u8* data,
         } else if (p->devType == WPAD_DEV_29) {
             __parse_29_data(&status, p->lastExtData);
         } else if (p->devType == WPAD_DEV_BALANCE_CHECKER) {
-            fn_8066B6D0(chan, &status, p->devMode, p->lastExtData,
+            __parse_bl_data(chan, &status, p->devMode, p->lastExtData,
                         p->lastExtSize);
         } else if (p->devType == WPAD_DEV_VSM) {
             __parse_vs_data(chan, &status, p->dataFormat, p->lastExtData,
@@ -1927,7 +1927,7 @@ static void __wpadParseExt(s32 chan, WPADStatusEx* status, u8 devMode, u8* data,
                    p->devType == WPAD_DEV_MPLS_PT_FS ||
                    p->devType == WPAD_DEV_MPLS_PT_CLASSIC ||
                    p->devType == WPAD_DEV_MPLS_PT_UNKNOWN) {
-            fn_8066B950(chan, &status, p->devMode, p->lastExtData,
+            __parse_mp_data(chan, &status, p->devMode, p->lastExtData,
                         p->lastExtSize);
         }
     }

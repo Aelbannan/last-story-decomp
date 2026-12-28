@@ -13,17 +13,17 @@ static u32 sGameCode;
 static BOOL sIsInitialized;
 
 // 0x806A7150: starts the library. The server is 0 for the one of the development.
-int fn_806A7150(int server, const char* gameName, u32 gameCode, DWCAllocFunc alloc, DWCFreeFunc free) {
+int DWC_Init(int server, const char* gameName, u32 gameCode, DWCAllocFunc alloc, DWCFreeFunc free) {
     OSRegisterVersion("<< RVL_SDK - DWC \trelease build: Aug 27 2010 19:01:14 (0x4302_172) >>");
-    fn_806A72C0(alloc, free);
+    DWCi_SetMemFunc(alloc, free);
 
-    if (!fn_806D08E0(server)) {
-        fn_806A76B0(DWC_WARN, "Failed to initialize auth interface.\n");
+    if (!DWCi_Auth_InitInterface(server)) {
+        DWC_Printf(DWC_WARN, "Failed to initialize auth interface.\n");
         return -1;
     }
 
     sGameCode = gameCode;
-    gsiMemoryCallbacksSet(fn_806A7420, fn_806A75C0, fn_806A74C0, fn_806A75F0);
+    gsiMemoryCallbacksSet(DWCi_GsMalloc, DWCi_GsFree, DWCi_GsRealloc, DWCi_GsMemalign);
     strcpy(gcd_gamename, gameName);
     if (server == 0) {
         strcpy(StatsServerHostname, "sdkdev.gamespy.com");
@@ -32,19 +32,19 @@ int fn_806A7150(int server, const char* gameName, u32 gameCode, DWCAllocFunc all
     }
 
     sIsInitialized = TRUE;
-    fn_806AA690();
+    DWCi_Np_GetConsoleId();
 
     return 0;
 }
 
 // 0x806A7250: ends the library
-void fn_806A7250(void) {
-    gsiMemoryCallbacksSet(fn_806A7420, fn_806A75C0, fn_806A74C0, fn_806A75F0);
+void DWC_Shutdown(void) {
+    gsiMemoryCallbacksSet(DWCi_GsMalloc, DWCi_GsFree, DWCi_GsRealloc, DWCi_GsMemalign);
     gethostbyname("clear");
     fn_806CF030();
     sIsInitialized = FALSE;
 }
 
-u32 fn_806A72B0(void) {
+u32 DWCi_GetGamecode(void) {
     return sGameCode;
 }

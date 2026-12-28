@@ -6,11 +6,11 @@
 static u32 sReportFlags;
 
 // 0x806A76A0: sets the classes of messages that are printed
-void fn_806A76A0(u32 flags) {
+void DWC_SetReportLevel(u32 flags) {
     sReportFlags = flags;
 }
 
-void fn_806A76B0(int flag, const char* format, ...) {
+void DWC_Printf(int flag, const char* format, ...) {
     va_list args;
 
     if ((flag & sReportFlags) == 0) {

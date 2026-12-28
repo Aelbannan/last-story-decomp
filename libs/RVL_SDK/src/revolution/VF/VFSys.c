@@ -168,11 +168,11 @@ void VFSysInit(void* heapStart, u32 heapSize) {
     sUnk8088046C = 0;
     sUnk80880484 = 2;
     sUnk80880480 = 8;
-    fn_806A6C90();
+    VFi_InitSDWrok();
 }
 
 // 0x806A68F0
-void fn_806A68F0(void) {
+void VFSysFinalize(void) {
     FinishDrives();
     FinishUnk8085FA78(sDriveNum);
     if (sHeap != NULL) {
@@ -183,7 +183,7 @@ void fn_806A68F0(void) {
 }
 
 // 0x806A6A80: sets a value and returns the previous one
-u32 fn_806A6A80(u32 value) {
+u32 VFSysSetTimeStampCallback(u32 value) {
     u32 old = sUnk8088047C;
 
     sUnk8088047C = value;

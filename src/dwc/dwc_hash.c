@@ -7,9 +7,9 @@ typedef struct Md5Context {
     u32 mUnk00[22];
 } Md5Context;
 
-void fn_80698EF0(Md5Context* context);
-void fn_80698F30(Md5Context* context, const void* data, u32 length);
-void fn_80699020(Md5Context* context, u8* digest);
+void NETMD5Init(Md5Context* context);
+void NETMD5Update(Md5Context* context, const void* data, u32 length);
+void NETMD5GetDigest(Md5Context* context, u8* digest);
 
 #define BLOCK_SIZE 64
 
@@ -43,7 +43,7 @@ void fn_80699020(Md5Context* context, u8* digest);
     STEP5(func, k)
 
 // SHA-1
-void fn_806AA7E0(u32* digest, const u8* data, int length) {
+void MATH_CalcSHA1(u32* digest, const u8* data, int length) {
     u8 tail[BLOCK_SIZE * 2];
     u32 w[80];
     u32 h0 = 0x67452301;
@@ -139,10 +139,10 @@ void fn_806AA7E0(u32* digest, const u8* data, int length) {
     digest[4] = h4;
 }
 
-void fn_806AB8B0(u8* digest, const void* data, u32 length) {
+void MATH_CalcMD5(u8* digest, const void* data, u32 length) {
     Md5Context context;
 
-    fn_80698EF0(&context);
-    fn_80698F30(&context, data, length);
-    fn_80699020(&context, digest);
+    NETMD5Init(&context);
+    NETMD5Update(&context, data, length);
+    NETMD5GetDigest(&context, digest);
 }

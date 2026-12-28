@@ -56,11 +56,11 @@ int Manager::fn_80508DA0(const Callbacks* callbacks) {
     }
     mState = STATE_UNK_1;
     OSInitMutex(&mMutex);
-    fn_806A7150(1, "laststorywii", 'SLSE', fn_8050D504, fn_8050D5BC);
+    DWC_Init(1, "laststorywii", 'SLSE', fn_8050D504, fn_8050D5BC);
     if (mUnkC215 == 1 && mUnkC218 != 1) {
         fn_806A8200(0);
     }
-    fn_806A76A0(0);
+    DWC_SetReportLevel(0);
     if (mCallbacks.mLoadFriends != 0) {
         mCallbacks.mLoadFriends(&mUserData, 0x9F0);
     }
@@ -91,7 +91,7 @@ int Manager::VFunc01() {
     if (mUnkC215 == 1 && mUnkC218 != 1) {
         fn_806A8DB0();
     }
-    fn_806A7250();
+    DWC_Shutdown();
     mState = STATE_INVALID;
     return 1;
 }
@@ -191,7 +191,7 @@ int Manager::fn_80509300() {
 
     if (mUnkC215 == 0) {
         if (lbl_8087F628->mThread.mIdle == 1) {
-            fn_806AFAA0();
+            DWC_ProcessFriendsMatch();
         }
     } else if (mUnkC218 > 1 && lbl_8087F628->mUnk01F8_14 == 1) {
         fn_806A8290();
@@ -199,7 +199,7 @@ int Manager::fn_80509300() {
 
     int code;
     u32 type;
-    int error = fn_806A7020(&code, &type);
+    int error = DWC_GetLastErrorEx(&code, &type);
     if (error != 0) {
         AddError(17, error);
         mState = STATE_ERROR;
@@ -307,13 +307,13 @@ inline int Manager::Open(int send) {
         if (mUnk01F8_9 == 0) {
             return 0;
         }
-        if (fn_806B3CC0() == 0 && mUnk01F8_8 == 0) {
+        if (DWC_GetSuspendMatch() == 0 && mUnk01F8_8 == 0) {
             return 0;
         }
         mUnk01F8_8 = 0;
         mUnk01F8_9 = 0;
         if (mUnkC215 == 0) {
-            int result = fn_806B3C40(0, fn_8050B1AC, 0);
+            int result = DWC_RequestSuspendMatchAsync(0, fn_8050B1AC, 0);
             lbl_8087F628->mUnk01F8_9 = 1;
             lbl_8087F628->mUnk01F8_10 = 0;
             if (result == 0) {
@@ -338,13 +338,13 @@ inline int Manager::Close(int send) {
         if (mUnk01F8_9 == 0) {
             return 0;
         }
-        if (fn_806B3CC0() == 1 && mUnk01F8_8 == 1) {
+        if (DWC_GetSuspendMatch() == 1 && mUnk01F8_8 == 1) {
             return 0;
         }
         mUnk01F8_8 = 1;
         mUnk01F8_9 = 0;
         if (mUnkC215 == 0) {
-            int result = fn_806B3C40(1, fn_8050B1AC, 0);
+            int result = DWC_RequestSuspendMatchAsync(1, fn_8050B1AC, 0);
             if (result == 0) {
                 mUnk01F8_9 = 1;
             }
@@ -381,7 +381,7 @@ int Manager::fn_80509CB0() {
     if (mUnk01F8_6 == 1) {
         Open(0);
         if (mUnkC215 == 0) {
-            fn_806B0980();
+            DWC_CloseAllConnectionsHard();
         }
         mUnk01F8_6 = 0;
         mState = STATE_REGISTERED;
@@ -400,7 +400,7 @@ int Manager::fn_80509DA4() {
 }
 
 void Manager::fn_80509F0C() {
-    fn_806A70E0();
+    DWC_ClearError();
     mUnkBEC8 = 0;
     mUnkBEC4 = 0;
     mUnkBECC = 0;
@@ -409,7 +409,7 @@ void Manager::fn_80509F0C() {
 inline void Manager::Disconnect() {
     if (mUnk01F8_6 == 1) {
         if (mUnkC215 == 0) {
-            fn_806B0980();
+            DWC_CloseAllConnectionsHard();
         }
         mUnk01F8_6 = 0;
     }
@@ -417,7 +417,7 @@ inline void Manager::Disconnect() {
         mUnk01F8_2 = 0;
     }
     if (mUnk01F8_0 == 1) {
-        fn_806AF910();
+        DWC_ShutdownFriendsMatch();
         mUnk01F8_0 = 0;
     }
     fn_80509F0C();
@@ -432,10 +432,10 @@ int Manager::fn_80509F4C() {
         return 0;
     }
     if (mUnkC215 == 0) {
-        fn_806AF6A0(&mUserData.mUserData, 0x32B9, "2sapf3", 0, 0, mUserData.mFriends, 32);
+        DWC_InitFriendsMatch(&mUserData.mUserData, 0x32B9, "2sapf3", 0, 0, mUserData.mFriends, 32);
         wchar_t name[16];
         wcscpy(name, mUserData.mName);
-        if (!fn_806AFDB0(name, 0, fn_8050AAE4, 0)) {
+        if (!DWC_LoginAsync(name, 0, fn_8050AAE4, 0)) {
             return 0;
         }
         lbl_8087F628->mUnk01F8_0 = 1;
@@ -467,19 +467,19 @@ int Manager::fn_8050A104() {
     memset(mFilter, 0, sizeof(mFilter));
     mUnk026C = 0;
     mUnkC210 = 0;
-    fn_806B3220(0, MP::ManagerMP::GetVersionKey(), &lbl_8087E160);
+    DWC_AddMatchKeyInt(0, MP::ManagerMP::GetVersionKey(), &lbl_8087E160);
     ResetFilter();
     for (int i = 0; i < 8; i++) {
         UnkD8& condition = mUnk00D8[i];
         char text[0x80];
         text[0] = '\0';
         if (condition.mType == 1) {
-            fn_806B3680(0, condition.mKey.c_str(), condition.mString.c_str());
+            DWC_AddMatchKeyString(0, condition.mKey.c_str(), condition.mString.c_str());
             if ((condition.mUnk20 & 1) != 1) {
                 sprintf(text, "%s = %s\0", condition.mKey.c_str(), condition.mString.c_str());
             }
         } else if (condition.mType == 2) {
-            fn_806B3220(0, condition.mKey.c_str(), &condition.mNumber);
+            DWC_AddMatchKeyInt(0, condition.mKey.c_str(), &condition.mNumber);
             if ((condition.mUnk20 & 1) != 1) {
                 sprintf(text, "%s = %d\0", condition.mKey.c_str(), condition.mNumber);
             }
@@ -521,7 +521,7 @@ int Manager::fn_8050A4E4(int send) {
 }
 
 void Manager::fn_8050A5F0() {
-    if (fn_806B3CC0() == 0) {
+    if (DWC_GetSuspendMatch() == 0) {
         mUnk01F8_8 = 0;
         mUnk01F8_10 = 0;
         mUnk01F8_9 = 1;
@@ -532,13 +532,13 @@ int Manager::fn_8050A638(int closed) {
     if (mUnk01F8_9 == 0) {
         return 0;
     }
-    if (closed == fn_806B3CC0() && mUnk01F8_8 == (closed != 0)) {
+    if (closed == DWC_GetSuspendMatch() && mUnk01F8_8 == (closed != 0)) {
         return 0;
     }
     mUnk01F8_8 = closed != 0;
     mUnk01F8_9 = 0;
     if (mUnkC215 == 0) {
-        int result = fn_806B3C40(closed, fn_8050B1AC, 0);
+        int result = DWC_RequestSuspendMatchAsync(closed, fn_8050B1AC, 0);
         if (closed == 0) {
             lbl_8087F628->mUnk01F8_9 = 1;
             lbl_8087F628->mUnk01F8_10 = 0;
@@ -587,7 +587,7 @@ void Manager::fn_8050A984(unsigned int index, const unsigned char* data) {
 void Manager::fn_8050A994(unsigned int index, const unsigned char* data) {
     unsigned char id = *data;
     if (index < lbl_8087F628->mPlayers.size() && lbl_8087F628->GetMyId() == lbl_8087F628->GetHostId()) {
-        fn_806B0CF0(id);
+        DWC_CloseConnectionHard(id);
     }
 }
 
@@ -629,10 +629,10 @@ void Manager::fn_8050AB5C(int error, int profile) {
             return;
         }
         lbl_8087F628->mUnk01F8_1 = 1;
-        fn_806AC070(fn_8050ADA8, 0);
+        DWC_SetBuddyFriendCallback(fn_8050ADA8, 0);
         if (lbl_8087F628->mState == STATE_REGISTERING) {
             lbl_8087F628->mUnk01F8_3 = 1;
-            if (!fn_806B0180(0, fn_8050AE40, 0, fn_8050B1A8, 0, fn_8050ADF4, 0)) {
+            if (!DWC_UpdateServersAsync(0, fn_8050AE40, 0, fn_8050B1A8, 0, fn_8050ADF4, 0)) {
                 lbl_8087F628->AddError(10, 0);
                 lbl_8087F628->mState = STATE_ERROR;
             } else {
@@ -673,8 +673,8 @@ void Manager::fn_8050AE40(int error, BOOL changed, void* param) {
             lbl_8087F628->mUnk01F8_5 = 1;
             lbl_8087F628->mUserData.fn_8050EB8C();
             if (lbl_8087F628->mUserData.fn_8050EAE8()) {
-                if (fn_806CFE90(&lbl_8087F628->mUserData.mUserData)) {
-                    fn_806CFEA0(&lbl_8087F628->mUserData.mUserData);
+                if (DWC_CheckDirtyFlag(&lbl_8087F628->mUserData.mUserData)) {
+                    DWC_ClearDirtyFlag(&lbl_8087F628->mUserData.mUserData);
                 }
                 SaveFriends();
                 lbl_8087F628->mState = STATE_UNK_7;
@@ -703,7 +703,7 @@ void Manager::fn_8050B01C(u8 id, void* param) {
 // Removed by the linker. Reconstructed from the empty text 0x8075B0C4, which the string pool has between the texts of
 // 0x8050A104 and 0x8050B96C; the name and body are not proven.
 BOOL ClearOwnStatus() {
-    return fn_806ABE70("");
+    return DWC_SetOwnStatusString("");
 }
 
 void Manager::fn_8050B1A8(int index, u8 status, const char* statusString, void* param) {}
@@ -739,11 +739,11 @@ void Manager::fn_8050B228(int error, BOOL cancel, BOOL self, BOOL isServer, int 
             lbl_8087F628->fn_8050BDC8();
             lbl_8087F628->SetReceiveBuffers();
             if (lbl_8087F628->mUnkC215 == 0) {
-                fn_806CDF30(fn_8050AA70, 0);
-                fn_806CDF60(fn_8050AA9C, 0);
-                fn_806CDF90(fn_8050B01C, 0);
-                fn_806B0950(fn_8050AAE0, 0);
-                fn_806CDFC0(fn_8050B1E0, 0);
+                DWC_SetUserSendCallback(fn_8050AA70, 0);
+                DWC_SetUserRecvCallback(fn_8050AA9C, 0);
+                DWC_SetUserRecvTimeoutCallback(fn_8050B01C, 0);
+                DWC_SetConnectionClosedCallback(fn_8050AAE0, 0);
+                DWC_SetUserPingCallback(fn_8050B1E0, 0);
             }
             lbl_8087F628->UpdateUnk026C();
             lbl_8087F628->mUnk01F8_7 = 1;
@@ -768,13 +768,13 @@ void Manager::fn_8050B65C(int error) {
 inline void Manager::SetReceiveBuffers() {
     if (mUnkC215 == 0) {
         unsigned char* ids;
-        int num = fn_806B0EB0(&ids);
+        int num = DWC_GetAIDList(&ids);
         for (int i = 0, skipped = 0; i < num; i++) {
             if (ids[i] == GetMyId()) {
                 skipped++;
             } else {
-                fn_806CDE00(ids[i], mReceive[i - skipped], sizeof(mReceive[0]));
-                fn_806CDFF0(ids[i], 15000);
+                DWC_SetRecvBuffer(ids[i], mReceive[i - skipped], sizeof(mReceive[0]));
+                DWC_SetSendSplitMax(ids[i], 15000);
             }
         }
     }
@@ -809,23 +809,23 @@ int Manager::fn_8050B7F0(const unsigned char* data, int size, unsigned char id, 
     if (mOffline) {
         return -4;
     }
-    if (mUnkC215 == 0 && !fn_806B1170(id)) {
+    if (mUnkC215 == 0 && !DWC_IsValidAID(id)) {
         return -1;
     }
     int result;
     if (reliable == 0) {
         if (mUnkC215 == 0) {
-            result = fn_806CDD00(id, data, size);
+            result = DWC_SendUnreliable(id, data, size);
         } else {
             result = fn_806A8E80(id, data, size, 0);
         }
     } else {
-        if (mUnkC215 == 0 && !fn_806CD870(id)) {
+        if (mUnkC215 == 0 && !DWC_IsSendableReliable(id)) {
             return -2;
         }
         memcpy(mSend[mSendIndex].mData, data, size);
         if (mUnkC215 == 0) {
-            result = fn_806CDA90(id, mSend[mSendIndex].mData, size);
+            result = DWC_SendReliable(id, mSend[mSendIndex].mData, size);
         } else {
             result = fn_806A8E80(id, mSend[mSendIndex].mData, size, 1);
         }
@@ -871,7 +871,7 @@ const char* Manager::fn_8050B96C(int state) const {
 
 int Manager::fn_8050BA6C(unsigned char** ids) {
     if (lbl_8087F628->mUnkC215 == 0) {
-        return fn_806B0EB0(ids);
+        return DWC_GetAIDList(ids);
     }
     *ids = sIds;
     for (int i = 0; i < lbl_8087F628->mUnkC218; i++) {
@@ -974,7 +974,7 @@ int Manager::fn_8050C12C(int* value) {
 bool Manager::fn_8050C16C() const {
     int code;
     u32 type;
-    int error = fn_806A7020(&code, &type);
+    int error = DWC_GetLastErrorEx(&code, &type);
     lbl_8087F628->mUnkBEC4 = code - code * 2;
     lbl_8087F628->mUnkBEC8 = error;
     lbl_8087F628->mUnkBECC = type;
@@ -1019,7 +1019,7 @@ static bool CheckRankingResult(unsigned int result) {
 
 inline void Ranking::Abort() {
     fn_806D4E00();
-    fn_806D4A90();
+    DWC_RnkShutdown();
     if (mKind != -1) {
         mTimes[mKind] = -1;
     }
@@ -1028,7 +1028,7 @@ inline void Ranking::Abort() {
 
 int Ranking::fn_8050C1DC(const UserData* userData) {
     mState = 1;
-    if (!CheckRankingResult(fn_806D49C0("ObYnBUEJZyZjEVrjqxjJ00005695000079650000004030025acblaststorywii", &userData->mUserData))) {
+    if (!CheckRankingResult(DWC_RnkInitialize("ObYnBUEJZyZjEVrjqxjJ00005695000079650000004030025acblaststorywii", &userData->mUserData))) {
         Abort();
         return 0;
     }
@@ -1046,13 +1046,13 @@ int Ranking::fn_8050C2F8() {
         case 1:
             return 1;
         case 3: {
-            switch (fn_806D45D0()) {
+            switch (DWC_CheckProfanityProcess()) {
                 case 2:
                     if (mUnk73C != 0) {
                         Abort();
                         return 0;
                     }
-                    if (!CheckRankingResult(fn_806D4AC0(mCategory, 2, mScore, mName, mNameSize))) {
+                    if (!CheckRankingResult(DWC_RnkPutScoreAsync(mCategory, 2, mScore, mName, mNameSize))) {
                         Abort();
                         return 0;
                     }
@@ -1066,7 +1066,7 @@ int Ranking::fn_8050C2F8() {
             return 1;
         }
         case 4:
-            if (fn_806D4E70()) {
+            if (DWC_RnkProcess()) {
                 if (fn_806D4FD0() == 6) {
                     Abort();
                     return 0;
@@ -1075,19 +1075,19 @@ int Ranking::fn_8050C2F8() {
             }
             return 1;
         case 6:
-            if (fn_806D4E70()) {
+            if (DWC_RnkProcess()) {
                 if (fn_806D4FD0() == 6) {
                     Abort();
                     return 0;
                 }
                 u32 num;
-                if (!CheckRankingResult(fn_806D51D0(&num))) {
+                if (!CheckRankingResult(DWC_RnkResGetRowCount(&num))) {
                     Abort();
                     return 0;
                 }
                 for (unsigned int i = 0; i < num; i++) {
                     Entry entry;
-                    if (!CheckRankingResult(fn_806D4FE0((DWCRankingData*)&entry, i))) {
+                    if (!CheckRankingResult(DWC_RnkResGetRow((DWCRankingData*)&entry, i))) {
                         Abort();
                         return 0;
                     }
@@ -1112,7 +1112,7 @@ int Ranking::fn_8050C7F4() {
     if (mState == 0) {
         return 0;
     }
-    fn_806D4A90();
+    DWC_RnkShutdown();
     mEntries.clear();
     mState = 0;
     return 1;
@@ -1136,7 +1136,7 @@ int Ranking::fn_8050C89C(int category, int arg2, int arg3, Callback callback) {
     request.u.mList.mSort = 1;
     request.u.mList.mMax = arg2;
     request.u.mList.mUnk0C = arg3;
-    bool result = CheckRankingResult(fn_806D4BE0(1, category, 2, &request));
+    bool result = CheckRankingResult(DWC_RnkGetScoreAsync(1, category, 2, &request));
     if (result) {
         mState = 6;
         mTimes[1] = lbl_8087F628->GetFrame();
@@ -1154,7 +1154,7 @@ int Ranking::fn_8050C9D8(int category, int num, int arg3, Callback callback) {
     request.u.mList.mSort = 1;
     request.u.mList.mMax = num > 2 ? num : 2;
     request.u.mList.mUnk0C = arg3;
-    bool result = CheckRankingResult(fn_806D4BE0(2, category, 2, &request));
+    bool result = CheckRankingResult(DWC_RnkGetScoreAsync(2, category, 2, &request));
     if (result) {
         mState = 6;
         mTimes[0] = lbl_8087F628->GetFrame();
@@ -1178,7 +1178,7 @@ int Ranking::fn_8050CB28(int category, int num, int arg3, Callback callback) {
         request.u.mFriends.mFriends[friendNum] = lbl_8087F628->GetUserData()->fn_8050F758(i);
         i = lbl_8087F628->GetUserData()->fn_8050F668(1);
     }
-    bool result = CheckRankingResult(fn_806D4BE0(3, category, 2, &request));
+    bool result = CheckRankingResult(DWC_RnkGetScoreAsync(3, category, 2, &request));
     if (result) {
         mState = 6;
         mTimes[2] = lbl_8087F628->GetFrame();
@@ -1195,7 +1195,7 @@ inline int Ranking::Authenticate(int category, int score, const wchar_t* name, i
     mScore = score;
     mName = name;
     mNameSize = size;
-    return fn_806D4950(&name, 1, 0, 0, mUnk738, &mUnk73C);
+    return DWC_CheckProfanityAsync(&name, 1, 0, 0, mUnk738, &mUnk73C);
 }
 
 int Ranking::fn_8050CCD4(int category, int score, const wchar_t* name, int size) {
@@ -1212,7 +1212,7 @@ int Ranking::fn_8050CCD4(int category, int score, const wchar_t* name, int size)
 
 int Ranking::fn_8050CDAC() {
     fn_806D4E00();
-    fn_806D4A90();
+    DWC_RnkShutdown();
     return 1;
 }
 
@@ -1284,7 +1284,7 @@ int Manager::fn_8050CFCC() {
                 next = true;
                 break;
             case 5: {
-                int result = fn_806B0260(lbl_8087F628->GetUnk260(), 6, lbl_8087F628->mFilter, fn_8050B228, 0, fn_8050B674,
+                int result = DWC_ConnectToAnybodyAsync(lbl_8087F628->GetUnk260(), 6, lbl_8087F628->mFilter, fn_8050B228, 0, fn_8050B674,
                                          0, fn_8050B760, 0, fn_8050B780, 0, 0);
                 lbl_8087F628->mUnk01F8_6 = 1;
                 lbl_8087F628->mUnk01F8_7 = 0;
@@ -1297,9 +1297,9 @@ int Manager::fn_8050CFCC() {
             case 6: {
                 int result;
                 if (lbl_8087F628->mUnk0090 == 1) {
-                    result = fn_806B0410(lbl_8087F628->mUnk0260, 6, fn_8050B228, 0, fn_8050B674, 0, fn_8050B780, 0, 0);
+                    result = DWC_SetupGameServer(lbl_8087F628->mUnk0260, 6, fn_8050B228, 0, fn_8050B674, 0, fn_8050B780, 0, 0);
                 } else {
-                    result = fn_806B05B0(lbl_8087F628->mUnk0260, lbl_8087F628->mUnkC214, fn_8050B228, 0, fn_8050B674, 0,
+                    result = DWC_ConnectToGameServerAsync(lbl_8087F628->mUnk0260, lbl_8087F628->mUnkC214, fn_8050B228, 0, fn_8050B674, 0,
                                          0, lbl_8087F628->mUnk00C1, 0);
                 }
                 lbl_8087F628->mUnk01F8_6 = 1;
@@ -1318,7 +1318,7 @@ int Manager::fn_8050CFCC() {
                     lbl_8087F628->GetNetThread()->mCommand = 11;
                 } else {
                     lbl_8087F628->mUnk00C0 = 1;
-                    fn_806AFAA0();
+                    DWC_ProcessFriendsMatch();
                     lbl_8087F628->mUnk00C0 = 0;
                     OSSleepTicks(OS_USEC_TO_TICKS((s64)16666));
                 }

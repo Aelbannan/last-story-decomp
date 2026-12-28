@@ -16,7 +16,7 @@ BOOL __OSInReboot;
 volatile u32 DVDLowIntType;
 /* The apploader position; its place in .sbss says that it is not a static of GetApploaderPosition. */
 static s32 lbl_8087FBFC;
-void* lbl_8087FBF8;
+void* __OSNextPartitionType;
 DVDDiskID id ALIGN(32);
 
 void __OSReturnToMenuForError(void);
@@ -267,7 +267,7 @@ void __OSLaunchNextFirmware(void) {
 
     /* When the running title came from the disc, grab its ticket/TMD via ESP
      * and enforce play-time limits before relaunching firmware. */
-    if ((u32)lbl_8087FBF8 == *(u32 *)0x80003194 &&
+    if ((u32)__OSNextPartitionType == *(u32 *)0x80003194 &&
         *(u32 *)0x80003198 != 0) {
         err = ESP_InitLib();
         if (err == 0) {
@@ -363,13 +363,13 @@ void __OSLaunchNextFirmware(void) {
             break;
         }
 
-        /* Find the partition whose id matches lbl_8087FBF8: first
+        /* Find the partition whose id matches __OSNextPartitionType: first
          * in the primary table (bootInfo[0] entries), then in the fallback
          * table (bootInfo[8] entries at gameTmd+0x20). */
         entry = NULL;
         p2 = gameTmd;
         for (i = 0; i < *(u32 *)bootInfo; i++, p2 += 8) {
-            if (*(u32 *)(p2 + 4) == (u32)lbl_8087FBF8) {
+            if (*(u32 *)(p2 + 4) == (u32)__OSNextPartitionType) {
                 entry = p2;
             }
         }
@@ -377,7 +377,7 @@ void __OSLaunchNextFirmware(void) {
         if (entry == NULL) {
             p2 = gameTmd + 0x20;
             for (i = 0; i < *(u32 *)(bootInfo + 8); i++, p2 += 8) {
-                if (*(u32 *)(p2 + 4) == (u32)lbl_8087FBF8) {
+                if (*(u32 *)(p2 + 4) == (u32)__OSNextPartitionType) {
                     entry = p2;
                 }
             }
@@ -609,7 +609,7 @@ void OSLaunchDisk(const DVDDiskID* diskId, char* const argv[]) {
                 "OSLaunchDisk(): Specified id is different from one specified to DVDPrepareDisk.\n");
     }
 
-    lbl_8087FBF8 = (void*)OS_BOOT_PARTITION_TYPE;
+    __OSNextPartitionType = (void*)OS_BOOT_PARTITION_TYPE;
     OSGetSaveRegion(&saveStart, &saveEnd);
 
     argc = 0;
@@ -721,7 +721,7 @@ void __OSBootDolSimple(u32 doloffset, u32 restartCode, void* regionStart,
 
     OSDisableInterrupts();
     if (__OSInReboot) {
-        lbl_8087FBF8 = (void*)*(u32*)0x80003194;
+        __OSNextPartitionType = (void*)*(u32*)0x80003194;
     }
     __OSRestoreCodeExecOnMEM1(0xBA2CF);
 
@@ -734,7 +734,7 @@ void __OSBootDolSimple(u32 doloffset, u32 restartCode, void* regionStart,
 
     if (!argsUseDefault) {
         params->argsAddr = OSAllocFromMEM1ArenaLo(0x2000, 1);
-        if ((u32)lbl_8087FBF8 == 2 && !__OSInReboot) {
+        if ((u32)__OSNextPartitionType == 2 && !__OSInReboot) {
             PackInstallerArgs(params->argsAddr, argc, argv);
         } else {
             PackArgs(params->argsAddr, argc, argv);
@@ -896,6 +896,6 @@ void OSLaunchPartition(ESTitleId titleId, char* const argv[]) {
         __OSReturnToMenuForError();
     }
 
-    lbl_8087FBF8 = (void*)(u32)titleId;
+    __OSNextPartitionType = (void*)(u32)titleId;
     __OSBootDol(0xffffffff, 0x80000000, (u32*)argv);
 }

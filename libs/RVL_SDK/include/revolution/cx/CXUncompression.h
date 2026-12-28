@@ -24,12 +24,12 @@ static inline u16 CXiConvertEndian16(u16 x) {
 }
 
 // Uncompresses data of any type
-void fn_806254D0(const void* src, void* dest);
+void CXUncompressAny(const void* src, void* dest);
 void CXUncompressRL(const void* src, void* dest);
 void CXUncompressLZ(const void* src, void* dest);
 void CXUncompressHuffman(const void* src, void* dest);
 // Undoes the filter that stores differences of bytes or halfwords
-void fn_80625890(const void* src, void* dest);
+void CXUnfilterDiff(const void* src, void* dest);
 
 #ifdef __cplusplus
 }

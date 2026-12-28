@@ -9,16 +9,16 @@
 #define KEY_VALUE_MAX 0x1000
 
 // Hardware address of the console (6 bytes).
-void fn_80698A28(u8* address);
+void NETGetWirelessMacAddress(u8* address);
 
 static DWCRandContext sRandContext;
 
-int fn_806AB920(const char* key, const char* value, char* buffer, char separator) {
+int DWC_SetCommonKeyValueString(const char* key, const char* value, char* buffer, char separator) {
     snprintf(buffer, KEY_VALUE_MAX, "%c%s%c%s", separator, key, separator, value);
     return strlen(buffer);
 }
 
-int fn_806AB980(const char* key, const char* value, char* buffer, char separator) {
+int DWC_AddCommonKeyValueString(const char* key, const char* value, char* buffer, char separator) {
     char* end = strchr(buffer, '\0');
 
     snprintf(end, KEY_VALUE_MAX, "%c%s%c%s", separator, key, separator, value);
@@ -26,7 +26,7 @@ int fn_806AB980(const char* key, const char* value, char* buffer, char separator
     return strlen(buffer);
 }
 
-int fn_806ABA10(const char* key, char* value, const char* buffer, char separator) {
+int DWC_GetCommonValueString(const char* key, char* value, const char* buffer, char separator) {
     const char* begin;
     const char* end;
     int length;
@@ -73,12 +73,12 @@ int fn_806ABA10(const char* key, char* value, const char* buffer, char separator
     return length;
 }
 
-u32 fn_806ABB70(u32 max) {
+u32 DWCi_GetMathRand32(u32 max) {
     if (sRandContext.mValue == 0 && sRandContext.mMul == 0 && sRandContext.mAdd == 0) {
         u64 seed;
         s64 time;
 
-        fn_80698A28((u8*)&seed);
+        NETGetWirelessMacAddress((u8*)&seed);
         time = OSGetTime();
         seed = ((seed >> 24) & 0xFFFFFF) | (time << 24);
         DWCi_InitRand(&sRandContext, seed);

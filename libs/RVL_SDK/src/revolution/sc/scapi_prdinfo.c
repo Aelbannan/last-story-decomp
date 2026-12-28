@@ -103,7 +103,7 @@ s8 SCGetProductArea(void) {
     return -1;
 }
 
-char* fn_80624F90(void) {
+char* SCGetProductCode(void) {
     static char s_code[6];
 
     if (__SCF1("CODE", s_code, sizeof(s_code))) {
@@ -113,7 +113,7 @@ char* fn_80624F90(void) {
     return NULL;
 }
 
-BOOL fn_80624FD0(u32* serial) {
+BOOL SCGetProductSN(u32* serial) {
     char text[11];
 
     if (__SCF1("SERNO", text, sizeof(text)) &&

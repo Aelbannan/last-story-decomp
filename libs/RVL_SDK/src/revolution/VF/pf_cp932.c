@@ -735,7 +735,7 @@ static const u16 sUnicodeTable[ROW_NUM][COLUMN_NUM] = {
 };
 
 // 0x806A6090
-s32 fn_806A6090(const s8* oem, u16* unicode) {
+s32 VFiPFCODE_CP932_OEM2Unicode(const s8* oem, u16* unicode) {
     u8 lead = oem[0];
     u8 trail = oem[1];
     u32 row;
@@ -743,20 +743,20 @@ s32 fn_806A6090(const s8* oem, u16* unicode) {
 
     if (lead < 0x80) {
         *unicode = lead;
-        return fn_806A5DA0(1, 2);
+        return VFiPFCODE_Combine_Width(1, 2);
     }
     if (0xA1 <= lead && lead <= 0xDF) {
         *unicode = lead - 0xA0 + 0xFF60;
-        return fn_806A5DA0(1, 2);
+        return VFiPFCODE_Combine_Width(1, 2);
     }
     if (lead == 0x80 || lead == 0x85 || lead == 0x86 || lead == 0xA0 || lead == 0xEB || lead == 0xEC ||
         (lead >= 0xEF && lead <= 0xF9) || lead == 0xFF) {
         *unicode = DEFAULT_CHAR;
-        return fn_806A5DA0(1, 2);
+        return VFiPFCODE_Combine_Width(1, 2);
     }
     if (trail >= 0xFD) {
         *unicode = DEFAULT_CHAR;
-        return fn_806A5DA0(1, 2);
+        return VFiPFCODE_Combine_Width(1, 2);
     }
 
     if (lead >= 0x81 && lead <= 0x84) {
@@ -771,25 +771,25 @@ s32 fn_806A6090(const s8* oem, u16* unicode) {
         row = lead - 0xD0;
     } else {
         *unicode = DEFAULT_CHAR;
-        return fn_806A5DA0(1, 2);
+        return VFiPFCODE_Combine_Width(1, 2);
     }
 
     column = trail - TRAIL_FIRST;
     if (column > COLUMN_NUM - 1) {
         *unicode = DEFAULT_CHAR;
-        return fn_806A5DA0(1, 2);
+        return VFiPFCODE_Combine_Width(1, 2);
     }
 
     *unicode = sUnicodeTable[row][column];
     if (*unicode == 0) {
         *unicode = DEFAULT_CHAR;
-        return fn_806A5DA0(1, 2);
+        return VFiPFCODE_Combine_Width(1, 2);
     }
-    return fn_806A5DA0(2, 2);
+    return VFiPFCODE_Combine_Width(2, 2);
 }
 
 // 0x806A6250
-s32 fn_806A6250(const u16* unicode, s8* oem) {
+s32 VFiPFCODE_CP932_Unicode2OEM(const u16* unicode, s8* oem) {
     u8 low = *unicode;
     u8 high = *unicode >> 8;
     int row;
@@ -801,18 +801,18 @@ s32 fn_806A6250(const u16* unicode, s8* oem) {
     if (low < 0x80 && high == 0) {
         oem[0] = low;
         oem[1] = 0;
-        return fn_806A5DA0(1, 2);
+        return VFiPFCODE_Combine_Width(1, 2);
     }
 
     character = (high << 8) + low;
     if (0xFF61 <= character && character <= 0xFF9F) {
         oem[0] = character - 0xFF60 + 0xA0;
         oem[1] = 0;
-        return fn_806A5DA0(1, 2);
+        return VFiPFCODE_Combine_Width(1, 2);
     }
     if (character == DEFAULT_CHAR) {
         oem[0] = DEFAULT_CHAR;
-        return fn_806A5DA0(1, 2);
+        return VFiPFCODE_Combine_Width(1, 2);
     }
 
     for (row = 0; row < ROW_NUM; row++) {
@@ -828,7 +828,7 @@ s32 fn_806A6250(const u16* unicode, s8* oem) {
     }
     if (column == COLUMN_NUM) {
         oem[0] = DEFAULT_CHAR;
-        return fn_806A5DA0(1, 2);
+        return VFiPFCODE_Combine_Width(1, 2);
     }
 
     if (row >= 0 && row <= 3) {
@@ -843,12 +843,12 @@ s32 fn_806A6250(const u16* unicode, s8* oem) {
         code = ((row + 0xD0) << 8) | (column + TRAIL_FIRST);
     } else {
         oem[0] = DEFAULT_CHAR;
-        return fn_806A5DA0(1, 2);
+        return VFiPFCODE_Combine_Width(1, 2);
     }
 
     oem[0] = code >> 8;
     oem[1] = code;
-    return fn_806A5DA0(2, 2);
+    return VFiPFCODE_Combine_Width(2, 2);
 }
 
 s32 VFiPFCODE_CP932_OEMCharWidth(const s8* oem) {
@@ -856,12 +856,12 @@ s32 VFiPFCODE_CP932_OEMCharWidth(const s8* oem) {
     s16 oemWidth;
     s16 unicodeWidth;
 
-    fn_806A5DB0(fn_806A6090(oem, &unicode), &oemWidth, &unicodeWidth);
+    VFiPFCODE_Divide_Width(VFiPFCODE_CP932_OEM2Unicode(oem, &unicode), &oemWidth, &unicodeWidth);
     return oemWidth;
 }
 
 // 0x806A64F0: tells whether a byte can be the first or the second one of a character of two bytes
-BOOL fn_806A64F0(s8 character, u32 position) {
+BOOL VFiPFCODE_CP932_isOEMMBchar(s8 character, u32 position) {
     u8 byte = character;
 
     switch (position) {
@@ -875,11 +875,11 @@ BOOL fn_806A64F0(s8 character, u32 position) {
 }
 
 // 0x806A6570
-s32 fn_806A6570(const u16* unicode) {
+s32 VFiPFCODE_CP932_UnicodeCharWidth(const u16* unicode) {
     return 2;
 }
 
 // 0x806A6580
-BOOL fn_806A6580(u16 character, u32 position) {
+BOOL VFiPFCODE_CP932_isUnicodeMBchar(u16 character, u32 position) {
     return FALSE;
 }

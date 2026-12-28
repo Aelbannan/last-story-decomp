@@ -496,8 +496,8 @@ void WPADResetAutoSleepTimeCount(s32 chan);
 
 s32 WPADControlBLC(s32 chan, u8 command, WPADCallback pCallback);
 
-u8 fn_80664950(s32 chan);
-s32 fn_80665B30(s32 chan, u8 mode, WPADCallback pCallback);
+u8 WPADiGetMplsStatus(s32 chan);
+s32 WPADiControlMpls(s32 chan, u8 mode, WPADCallback pCallback);
 
 s32 WBCSetupCalibration(void);
 s32 WBCGetCalibrationStatus(void);

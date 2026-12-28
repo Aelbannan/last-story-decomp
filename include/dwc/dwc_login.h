@@ -40,19 +40,19 @@ typedef struct DWCLoginControl {
     /* 0x24C */ char mLoginName[24];
 } DWCLoginControl;
 
-void fn_806AE750(DWCLoginControl* control, DWCUserData* userData, GPConnection* connection, int productId,
+void DWCi_LoginInit(DWCLoginControl* control, DWCUserData* userData, GPConnection* connection, int productId,
                  u32 gameCode, const wchar_t* playerName, DWCLoginCallback callback, void* param);
-BOOL fn_806AE910(void);
-void fn_806AE960(void);
+BOOL DWCi_LoginAsync(void);
+void DWCi_LoginProcess(void);
 
 // Data of the player that is logged in, NULL before the login.
-DWCUserData* fn_806AEAF0(void);
+DWCUserData* DWCi_GetUserData(void);
 
 // Ends the login with an error, and the end of the module.
-void fn_806AEB10(int error, int code);
-void fn_806AEBB0(void);
+void DWCi_StopLogin(int error, int code);
+void DWCi_ShutdownLogin(void);
 
-BOOL fn_806AF670(void);
+BOOL DWCi_CheckLogin(void);
 
 #ifdef __cplusplus
 }

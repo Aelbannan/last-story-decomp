@@ -44,26 +44,26 @@ typedef struct DWCFriendControl {
     /* 0x60 */ GPProfile* mProfiles; // argument of the search for reverse buddies
 } DWCFriendControl;
 
-u8 fn_806ABD00(const DWCAccount* account, u8* maxEntry, u8* numEntry, char* statusString);
-void fn_806AC210(DWCFriendControl* control, GPConnection* connection, const u16* playerName, DWCAccount* list,
+u8 DWC_GetFriendStatusSC(const DWCAccount* account, u8* maxEntry, u8* numEntry, char* statusString);
+void DWCi_FriendInit(DWCFriendControl* control, GPConnection* connection, const u16* playerName, DWCAccount* list,
                  int listLength);
-void fn_806AC360(void);
+void DWCi_FriendProcess(void);
 BOOL fn_806AC820(void);
-void fn_806AC850(const char* authToken, const char* partnerChallenge, DWCUpdateServersCallback updateCallback, void* updateParam,
+void DWCi_UpdateServersAsync(const char* authToken, const char* partnerChallenge, DWCUpdateServersCallback updateCallback, void* updateParam,
                  DWCFriendStatusCallback statusCallback, void* statusParam, DWCDeleteFriendCallback deleteCallback,
                  void* deleteParam);
-void fn_806AC8F0(int error, int code);
-void fn_806AC9E0(GPConnection* connection, GPRecvBuddyRequestArg* arg, void* param);
-BOOL fn_806ACA80(GPConnection* connection, GPRecvBuddyAuthArg* arg, void* param);
-void fn_806ACB10(GPConnection* connection, GPRecvBuddyStatusArg* arg, void* param);
-int fn_806ACC80(int index);
-int fn_806ACCF0(int profileId);
-void fn_806ACDB0(void);
-GPResult fn_806ACE00(int status, const char* statusString, const char* locationString);
-void fn_806ACF20(void);
-BOOL fn_806AD690(const DWCAccount* account, GPBuddyStatus* status);
-void fn_806AE4A0(void);
-void fn_806AE4B0(void);
+void DWCi_StopFriendProcess(int error, int code);
+void DWCi_GPRecvBuddyRequestCallback(GPConnection* connection, GPRecvBuddyRequestArg* arg, void* param);
+BOOL DWCi_GPRecvBuddyAuthCallback(GPConnection* connection, GPRecvBuddyAuthArg* arg, void* param);
+void DWCi_GPRecvBuddyStatusCallback(GPConnection* connection, GPRecvBuddyStatusArg* arg, void* param);
+int DWCi_GetProfileIDFromList(int index);
+int DWCi_GetFriendListIndex(int profileId);
+void DWCi_InitGPProcessCount(void);
+GPResult DWCi_SetGPStatus(int status, const char* statusString, const char* locationString);
+void DWCi_ShutdownFriend(void);
+BOOL DWCi_GetFriendBuddyStatus(const DWCAccount* account, GPBuddyStatus* status);
+void DWCi_BeginCloseStatsConnection(void);
+void DWCi_EndCloseStatsConnection(void);
 
 #ifdef __cplusplus
 }

@@ -13,14 +13,14 @@ typedef struct NWC24WorkHeader {
 
 NWC24WorkHeader* lbl_808803F8;  // nothing that is left in the game sets it
 
-NWC24Err fn_806A1C40(u64 userId);
+NWC24Err NWC24iCheckUserIdCRC(u64 userId);
 
 static inline NWC24Err CheckUserId(u64* userId) {
     *userId = OS_NWC24_USER_ID;
     if (*userId == 0) {
         return NWC24_ERR_NULL;
     }
-    return fn_806A1C40(*userId);
+    return NWC24iCheckUserIdCRC(*userId);
 }
 
 static inline NWC24Err RequestUserId(u64* userId) {
@@ -53,7 +53,7 @@ static inline NWC24Err GenerateUserId(u64* userId) {
 }
 
 // 0x806A12E8: gives the friend code, makes one if there is none
-NWC24Err fn_806A12E8(u64* userId) {
+NWC24Err NWC24GetMyUserId(u64* userId) {
     NWC24Err result = NWC24_OK;
     NWC24Err error;
 

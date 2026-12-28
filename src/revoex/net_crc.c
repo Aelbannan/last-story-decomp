@@ -4,7 +4,7 @@
 // read. The names are descriptive.
 
 // 0x806A243C: table for CRC-8, highest bit first
-void fn_806A243C(u8* table, u8 polynomial) {
+void MATHi_CRC8InitTable(u8* table, u8 polynomial) {
     u32 i;
     u32 j;
 
@@ -23,7 +23,7 @@ void fn_806A243C(u8* table, u8 polynomial) {
 }
 
 // 0x806A24DC: table for CRC-32, lowest bit first
-void fn_806A24DC(u32* table, u32 polynomial) {
+void MATHi_CRC32InitTableRev(u32* table, u32 polynomial) {
     u32 i;
     u32 j;
 
@@ -84,7 +84,7 @@ static inline u32 GetCRC32(const u32* context) {
 }
 
 // 0x806A257C: CRC-8 of a buffer
-u8 fn_806A257C(const u8* table, const void* data, u32 size) {
+u8 MATH_CalcCRC8(const u8* table, const void* data, u32 size) {
     u8 context;
 
     InitCRC8(&context);
@@ -93,7 +93,7 @@ u8 fn_806A257C(const u8* table, const void* data, u32 size) {
 }
 
 // 0x806A264C: CRC-32 of a buffer
-u32 fn_806A264C(const u32* table, const void* data, u32 size) {
+u32 MATH_CalcCRC32(const u32* table, const void* data, u32 size) {
     u32 context;
 
     InitCRC32(&context);

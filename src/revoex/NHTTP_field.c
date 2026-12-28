@@ -5,14 +5,14 @@
 const char lbl_80767260[] = "--t9Sf4yfjf1RtvDu3AA";
 
 // 0x8069A438
-BOOL fn_8069A438(NHTTPField** list, NHTTPBgnEndInfo* info, const char* name, const char* value) {
+BOOL addHdrList(NHTTPField** list, NHTTPBgnEndInfo* info, const char* name, const char* value) {
     BOOL found = FALSE;
     NHTTPField* field = *list;
 
     if (field != NULL) {
-        if (fn_8069CD58(name, field->name) != 0) {
+        if (NHTTPi_compareToken(name, field->name) != 0) {
             for (field = field->next; field != *list; field = field->next) {
-                if (fn_8069CD58(name, field->name) == 0) {
+                if (NHTTPi_compareToken(name, field->name) == 0) {
                     found = TRUE;
                     break;
                 }
@@ -24,10 +24,10 @@ BOOL fn_8069A438(NHTTPField** list, NHTTPBgnEndInfo* info, const char* name, con
     if (found) {
         field->value = value;
     } else {
-        field = (NHTTPField*)fn_8069A100(sizeof(NHTTPField), 4);
+        field = (NHTTPField*)NHTTPi_alloc(sizeof(NHTTPField), 4);
         if (field == NULL) {
             printf("failed to allocate memory\n");
-            fn_8069A1A0(info, NHTTP_ERROR_ALLOC);
+            NHTTPi_SetError(info, NHTTP_ERROR_ALLOC);
             return FALSE;
         }
         field->name = name;
@@ -49,7 +49,7 @@ BOOL fn_8069A438(NHTTPField** list, NHTTPBgnEndInfo* info, const char* name, con
 }
 
 // 0x8069A574
-NHTTPField* fn_8069A574(NHTTPField** list) {
+NHTTPField* NHTTPi_getHdrFromList(NHTTPField** list) {
     NHTTPField* field = *list;
 
     if (field != NULL) {
@@ -65,11 +65,11 @@ NHTTPField* fn_8069A574(NHTTPField** list) {
 }
 
 // 0x8069A5BC
-BOOL fn_8069A5BC(NHTTPRequest* request, NHTTPBgnEndInfo* info, const char* name, const char* value) {
+BOOL NHTTP_AddHeaderField(NHTTPRequest* request, NHTTPBgnEndInfo* info, const char* name, const char* value) {
     if (request->isStarted) {
         return FALSE;
     }
-    return fn_8069A438(&request->headers, info, name, value);
+    return addHdrList(&request->headers, info, name, value);
 }
 
 static inline u8 GetNextBoundaryChar(u8 c) {
@@ -88,7 +88,7 @@ static inline u8 GetNextBoundaryChar(u8 c) {
 static inline BOOL MakeBoundary(NHTTPRequest* request, const char* value, int length) {
     int i;
 
-    if (fn_8069CE9C(value, length, &request->boundary[2], 18) < 0) {
+    if (NHTTPi_memfind(value, length, &request->boundary[2], 18) < 0) {
         return TRUE;
     }
     for (i = 19; i >= 2; i--) {
@@ -101,7 +101,7 @@ static inline BOOL MakeBoundary(NHTTPRequest* request, const char* value, int le
             if (c == last) {
                 break;
             }
-            if (fn_8069CE9C(value, length, &request->boundary[2], 18) < 0) {
+            if (NHTTPi_memfind(value, length, &request->boundary[2], 18) < 0) {
                 return TRUE;
             }
         }
@@ -110,7 +110,7 @@ static inline BOOL MakeBoundary(NHTTPRequest* request, const char* value, int le
 }
 
 // 0x8069A5DC
-BOOL fn_8069A5DC(NHTTPRequest* request, NHTTPBgnEndInfo* info, const char* name, const char* value) {
+BOOL NHTTP_AddPostDataAscii(NHTTPRequest* request, NHTTPBgnEndInfo* info, const char* name, const char* value) {
     BOOL result = FALSE;
     int length = 0;
 
@@ -122,10 +122,10 @@ BOOL fn_8069A5DC(NHTTPRequest* request, NHTTPBgnEndInfo* info, const char* name,
         return FALSE;
     }
     if (value != NULL) {
-        length = fn_8069C7B4(value);
+        length = NHTTPi_strlen(value);
     }
     if (MakeBoundary(request, value, length)) {
-        result = fn_8069A438(&request->postData, info, name, value);
+        result = addHdrList(&request->postData, info, name, value);
         if (result) {
             request->postData->prev->length = length;
         }
@@ -134,7 +134,7 @@ BOOL fn_8069A5DC(NHTTPRequest* request, NHTTPBgnEndInfo* info, const char* name,
 }
 
 // Removed by the linker. Reconstructed from the name NHTTPAddPostDataBinary at 0x807BC780, whose helper this is, and from
-// isBinary, which nothing else sets; the name and body are not proven. The sister is fn_8069A5DC.
+// isBinary, which nothing else sets; the name and body are not proven. The sister is NHTTP_AddPostDataAscii.
 BOOL NHTTPi_AddPostDataBinary(NHTTPRequest* request, NHTTPBgnEndInfo* info, const char* name, const char* value,
                               int length) {
     BOOL result = FALSE;
@@ -147,7 +147,7 @@ BOOL NHTTPi_AddPostDataBinary(NHTTPRequest* request, NHTTPBgnEndInfo* info, cons
         return FALSE;
     }
     if (MakeBoundary(request, value, length)) {
-        result = fn_8069A438(&request->postData, info, name, value);
+        result = addHdrList(&request->postData, info, name, value);
         if (result) {
             request->postData->prev->length = length;
             request->postData->prev->isBinary = TRUE;

@@ -192,11 +192,11 @@ GHTTPBool ghiFreeConnection(GHIConnection* connection);
 
 // Not in the GameSpy SDK. Closes the socket.
 /////////////////////////////////////////////
-GHTTPBool fn_806F31C0(GHIConnection* connection);
+GHTTPBool ghiCloseConnection(GHIConnection* connection);
 
 // Not in the GameSpy SDK. Frees the data of a closed connection.
 /////////////////////////////////////////////////////////////////
-GHTTPBool fn_806F3280(GHIConnection* connection);
+GHTTPBool ghiFreeConnectionData(GHIConnection* connection);
 
 // Returns the connection object for a request index.
 // Returns NULL if the index is bad.

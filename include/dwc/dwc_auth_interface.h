@@ -18,30 +18,30 @@ typedef struct DWCProfResult {
 } DWCProfResult;
 
 // Selects the server: test, release or development.
-BOOL fn_806D08E0(int server);
-int fn_806D0970(void);
+BOOL DWCi_Auth_InitInterface(int server);
+int DWCi_Auth_GetServer(void);
 
 // Starts the authentication; the user id is 0 if the login id is not authenticated yet.
-BOOL fn_806D0980(const wchar_t* playerName, const char* playerId, u64 userId, DWCAuthAlloc alloc, DWCAuthFree free);
+BOOL DWCi_Auth_StartAuthentication(const wchar_t* playerName, const char* playerId, u64 userId, DWCAuthAlloc alloc, DWCAuthFree free);
 
 // Starts the profanity check of words.
-BOOL fn_806D0B40(const void* words, int size, char region, DWCAuthAlloc alloc, DWCAuthFree free);
+BOOL DWCi_Auth_Prof_StartAuthentication(const void* words, int size, char region, DWCAuthAlloc alloc, DWCAuthFree free);
 
-void fn_806D0C30(void); // abort
-void fn_806D0EA0(void); // process
+void DWCi_Auth_AbortAuthentication(void); // abort
+void DWCi_Auth_ProcessAuthentication(void); // process
 
 // Result of the authentication.
-BOOL fn_806D1590(void);
-BOOL fn_806D15E0(void);
-int fn_806D1600(void);
-void fn_806D1610(char* authToken, char* partnerChallenge);
+BOOL DWCi_Auth_IsFinished(void);
+BOOL DWCi_Auth_IsSucceeded(void);
+int DWCi_Auth_GetErrorCode(void);
+void DWCi_Auth_GetGameSpyToken(char* authToken, char* partnerChallenge);
 void fn_806D1660(void);
 
 // User id of this console, and whether the server has given it.
-u64 fn_806D1670(void);
+u64 DWCi_Auth_GetConsoleUserId(void);
 BOOL fn_806D1690(void);
 
-int fn_806D16A0(void);
+int DWCi_Auth_GetIngamesnCheckResult(void);
 DWCProfResult* fn_806D16B0(void);
 
 #ifdef __cplusplus

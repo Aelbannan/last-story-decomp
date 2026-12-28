@@ -7,8 +7,8 @@
 #include <stdio.h>
 #include <string.h>
 
-extern "C" char* fn_8068B1A4(char* str);                       // changes the text to upper case
-extern "C" char* fn_8068B29C(int value, char* text, int base);  // itoa
+extern "C" char* strupr(char* str);                       // changes the text to upper case
+extern "C" char* itoa(int value, char* text, int base);  // itoa
 
 namespace boost {
 
@@ -191,11 +191,11 @@ extern "C" unsigned int fn_800DC880(const char* text, int unused) {
 }
 
 extern "C" char* fn_800DC978(char* str) {
-    return fn_8068B1A4(str);
+    return strupr(str);
 }
 
 extern "C" char* fn_800DC97C(int value, char* text, int base) {
-    return fn_8068B29C(value, text, base);
+    return itoa(value, text, base);
 }
 
 namespace atn {

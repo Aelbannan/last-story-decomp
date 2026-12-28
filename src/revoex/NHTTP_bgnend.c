@@ -6,7 +6,7 @@ int NCDGetCurrentIpConfig(NCDIpConfig* config);
 int SOClose(int socket);
 
 // 0x8069A0D0
-void fn_8069A0D0(NHTTPBgnEndInfo* info) {
+void NHTTPi_InitBgnEndInfo(NHTTPBgnEndInfo* info) {
     info->mUnk7D4 = 0;
     info->error = NHTTP_ERROR_NONE;
     info->alloc = NULL;
@@ -19,8 +19,8 @@ void fn_8069A0D0(NHTTPBgnEndInfo* info) {
 }
 
 // 0x8069A100
-void* fn_8069A100(u32 size, int align) {
-    NHTTPContext* context = fn_806A11D4();
+void* NHTTPi_alloc(u32 size, int align) {
+    NHTTPContext* context = NHTTPi_GetSystemInfoP();
 
     if (context->bgnEndInfo.alloc) {
         return context->bgnEndInfo.alloc(size, align);
@@ -29,8 +29,8 @@ void* fn_8069A100(u32 size, int align) {
 }
 
 // 0x8069A15C
-void fn_8069A15C(void* block) {
-    NHTTPContext* context = fn_806A11D4();
+void NHTTPi_free(void* block) {
+    NHTTPContext* context = NHTTPi_GetSystemInfoP();
 
     if (context->bgnEndInfo.free) {
         context->bgnEndInfo.free(block);
@@ -38,28 +38,28 @@ void fn_8069A15C(void* block) {
 }
 
 // 0x8069A1A0
-void fn_8069A1A0(NHTTPBgnEndInfo* info, int error) {
+void NHTTPi_SetError(NHTTPBgnEndInfo* info, int error) {
     info->error = error;
 }
 
 // 0x8069A1A8
-void fn_8069A1A8(NHTTPBgnEndInfo* info, int value) {
+void NHTTPi_SetSSLError(NHTTPBgnEndInfo* info, int value) {
     info->mUnk7D4 = value;
 }
 
 // 0x8069A1B0
-int fn_8069A1B0(NHTTPBgnEndInfo* info) {
+int NHTTPi_GetSSLError(NHTTPBgnEndInfo* info) {
     return info->mUnk7D4;
 }
 
 // 0x8069A1B8
-BOOL fn_8069A1B8(NHTTPContext* context, NHTTPAllocFunc alloc, NHTTPFreeFunc free, int priority) {
+BOOL NHTTPi_Startup(NHTTPContext* context, NHTTPAllocFunc alloc, NHTTPFreeFunc free, int priority) {
     u8* stack;
-    NHTTPBgnEndInfo* info = fn_806A123C(context);
-    NHTTPListInfo* listInfo = fn_806A1240(context);
-    NHTTPCurrentInfo* currentInfo = fn_806A1248(context);
-    NHTTPMutexInfo* mutexInfo = fn_806A1258(context);
-    NHTTPThreadInfo* threadInfo = fn_806A1250(context);
+    NHTTPBgnEndInfo* info = NHTTPi_GetBgnEndInfoP(context);
+    NHTTPListInfo* listInfo = NHTTPi_GetListInfoP(context);
+    NHTTPCurrentInfo* currentInfo = NHTTPi_GetReqInfoP(context);
+    NHTTPMutexInfo* mutexInfo = NHTTPi_GetMutexInfoP(context);
+    NHTTPThreadInfo* threadInfo = NHTTPi_GetThreadInfoP(context);
     int result;
     NHTTPContext* libContext;
 
@@ -69,26 +69,26 @@ BOOL fn_8069A1B8(NHTTPContext* context, NHTTPAllocFunc alloc, NHTTPFreeFunc free
     info->error = NHTTP_ERROR_NONE;
     info->mUnk7D4 = 0;
     info->isQuitting = FALSE;
-    fn_8069A768(listInfo);
-    fn_8069B278(currentInfo);
-    fn_8069A9C4(mutexInfo);
-    fn_806A1288();
+    NHTTPi_InitListInfo(listInfo);
+    NHTTPi_InitRequestInfo(currentInfo);
+    NHTTPi_initLockReqList(mutexInfo);
+    NHTTPi_InitConnectionList();
     info->socket = -1;
-    libContext = fn_806A11D4();
+    libContext = NHTTPi_GetSystemInfoP();
     if (libContext->bgnEndInfo.alloc) {
         stack = (u8*)libContext->bgnEndInfo.alloc(0x2000, 8);
     }
     info->threadStack = stack;
     if (!stack) {
         info->error = NHTTP_ERROR_ALLOC;
-        fn_8069AA04();
+        NHTTPi_exitLockReqList();
         return FALSE;
     }
-    if (!fn_8069AA10(threadInfo, priority, stack)) {
+    if (!NHTTPi_createCommThread(threadInfo, priority, stack)) {
         info->error = NHTTP_ERROR_SYSTEM;
-        fn_8069A15C(info->threadStack);
+        NHTTPi_free(info->threadStack);
         info->threadStack = NULL;
-        fn_8069AA04();
+        NHTTPi_exitLockReqList();
         return FALSE;
     }
     result = NCDGetCurrentIpConfig(&info->ipConfig);
@@ -101,22 +101,22 @@ BOOL fn_8069A1B8(NHTTPContext* context, NHTTPAllocFunc alloc, NHTTPFreeFunc free
 }
 
 // 0x8069A348
-void fn_8069A348(NHTTPContext* context, NHTTPCallback callback) {
-    NHTTPBgnEndInfo* info = fn_806A123C(context);
-    NHTTPThreadInfo* threadInfo = fn_806A1250(context);
+void NHTTPi_CleanupAsync(NHTTPContext* context, NHTTPCallback callback) {
+    NHTTPBgnEndInfo* info = NHTTPi_GetBgnEndInfoP(context);
+    NHTTPThreadInfo* threadInfo = NHTTPi_GetThreadInfoP(context);
     int count;
 
     NHTTPi_CheckCurrentThread(threadInfo, TRUE);
-    fn_8069BC0C(context);
-    fn_8069AAA4(threadInfo, info);
-    fn_8069A15C(info->threadStack);
+    NHTTPi_cancelAllRequests(context);
+    NHTTPi_destroyCommThread(threadInfo, info);
+    NHTTPi_free(info->threadStack);
     info->threadStack = NULL;
-    fn_8069AA04();
+    NHTTPi_exitLockReqList();
     info->isStarted = FALSE;
     if (callback) {
         callback();
     }
-    count = fn_806A0E44();
+    count = NHTTPi_GetConnectionListLength();
     if (count != 0) {
         printf("*warning: %d connections rests! Please free connections.\n", count);
     }

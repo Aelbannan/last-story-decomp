@@ -32,12 +32,12 @@ typedef struct VFSystemWork {
 static VFSystemWork sSystemWork;
 
 // 0x806A5EF0
-int fn_806A5EF0(u32 config, void* param) {
-    return fn_806A5F00(config, param);
+int VFiPFFATFS_initializeFATFS(u32 config, void* param) {
+    return VFiPFVOL_InitModule(config, param);
 }
 
 // 0x806A5F00
-int fn_806A5F00(u32 config, void* param) {
+int VFiPFVOL_InitModule(u32 config, void* param) {
     VFVolume* volume;
     int i;
 
@@ -70,19 +70,19 @@ int fn_806A5F00(u32 config, void* param) {
     sSystemWork.mLastError = 0;
     sSystemWork.mUnk20 = 0;
     sSystemWork.mUnk3C = 1;
-    sSystemWork.mCodePage.oemToUnicode = fn_806A6090;
-    sSystemWork.mCodePage.unicodeToOem = fn_806A6250;
+    sSystemWork.mCodePage.oemToUnicode = VFiPFCODE_CP932_OEM2Unicode;
+    sSystemWork.mCodePage.unicodeToOem = VFiPFCODE_CP932_Unicode2OEM;
     sSystemWork.mCodePage.oemCharWidth = VFiPFCODE_CP932_OEMCharWidth;
-    sSystemWork.mCodePage.isOemMultiByte = fn_806A64F0;
-    sSystemWork.mCodePage.unicodeCharWidth = fn_806A6570;
-    sSystemWork.mCodePage.isUnicodeMultiByte = fn_806A6580;
+    sSystemWork.mCodePage.isOemMultiByte = VFiPFCODE_CP932_isOEMMBchar;
+    sSystemWork.mCodePage.unicodeCharWidth = VFiPFCODE_CP932_UnicodeCharWidth;
+    sSystemWork.mCodePage.isUnicodeMultiByte = VFiPFCODE_CP932_isUnicodeMBchar;
 
     volume = sSystemWork.mVolumes;
     for (i = 0; i < VF_DRIVE_MAX; i++) {
         VFipf_memset(volume, 0, sizeof(VFVolume));
         volume++;
     }
-    fn_806A65E0();
+    VFiPF_InitLockFile();
 
     return 0;
 }

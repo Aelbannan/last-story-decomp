@@ -379,7 +379,7 @@ static inline void InitCertBuffers(void) {
     BOOL enabled = OSDisableInterrupts();
 
     if (!sIsCertInitialized) {
-        fn_806A5C88(&sCertMutex);
+        SSL_InitMutex(&sCertMutex);
         memset(sClientCert, 0, sizeof(sClientCert));
         memset(sClientKey, 0, sizeof(sClientKey));
         memset(sRootCa, 0, sizeof(sRootCa));
@@ -399,7 +399,7 @@ int SSLSetClientCert(int ssl, const char* cert, size_t certSize, const char* key
     }
 
     InitCertBuffers();
-    fn_806A5C8C(&sCertMutex);
+    SSL_LockMutex(&sCertMutex);
     memcpy(sClientCert, cert, certSize);
     memcpy(sClientKey, key, keySize);
 
@@ -414,7 +414,7 @@ int SSLSetClientCert(int ssl, const char* cert, size_t certSize, const char* key
     vectors[3].base = sClientKey;
     vectors[3].length = keySize;
     IOS_Ioctlv(fd, SSL_IOCTLV_SET_CLIENT_CERT, 1, 3, vectors);
-    fn_806A5C90(&sCertMutex);
+    SSL_UnlockMutex(&sCertMutex);
     IOS_Close(fd);
 
     return result[0];
@@ -431,7 +431,7 @@ int SSLSetRootCA(int ssl, const char* cert, size_t certSize) {
     }
 
     InitCertBuffers();
-    fn_806A5C8C(&sCertMutex);
+    SSL_LockMutex(&sCertMutex);
     memcpy(sRootCa, cert, certSize);
 
     id[0] = ssl;
@@ -443,7 +443,7 @@ int SSLSetRootCA(int ssl, const char* cert, size_t certSize) {
     vectors[2].base = sRootCa;
     vectors[2].length = certSize;
     IOS_Ioctlv(fd, SSL_IOCTLV_SET_ROOT_CA, 1, 2, vectors);
-    fn_806A5C90(&sCertMutex);
+    SSL_UnlockMutex(&sCertMutex);
     IOS_Close(fd);
 
     return result[0];

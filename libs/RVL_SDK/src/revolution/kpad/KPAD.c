@@ -143,16 +143,16 @@ f32 kp_err_dist_min;
 f32 kp_dist_vv1;
 u8 kp_wbc_issued;
 s8 kp_wbc_enabled;
-s8 lbl_808801D8;
-s16 lbl_808801D6;
-u8 lbl_808801D5;
-u8 lbl_808801D4;
+s8 kp_wbc_tgc_weight_err;
+s16 kp_wbc_tgc_weight_wait;
+u8 kp_wbc_tgc_weight_done;
+u8 kp_wbc_zero_point_wait;
 s8 kp_wbc_zero_point_done;
-u8 lbl_808801D2;
+u8 kp_wbc_failure_count;
 u16 kp_wbc_ave_sample_count;
 f64 kp_wbc_tgc_weight;
-f64 lbl_808801C0;
-f64 lbl_808801B8;
+f64 kp_wbc_min_weight;
+f64 kp_wbc_max_weight;
 f32 lbl_808801B0;
 Vec2 Vec2_0;
 u8 kp_initialized;
@@ -167,7 +167,7 @@ f64 kp_wbc_weight_ave[4];
 f64 kp_wbc_ave_sample[4];
 
 void KPADiControlDpdCallback(s32 chan, s32 result);
-void fn_80658300(s32 chan, s32 result);
+void KPADiControlMplsCallback(s32 chan, s32 result);
 void KPADiSamplingCallback(s32 chan);
 void KPADiConnectCallback(s32 chan, s32 result);
 s32 KPADiRead(s32 chan, KPADStatus* samples, u32 length, s32* result, BOOL param5);
@@ -1316,7 +1316,7 @@ void read_kpad_ext(KPADInternal* kp, KPADUnifiedWpadStatus* uwp) {
         } else if (kp_wbc_zero_point_done <= 3) {
             if (ex->wbc.err == 1) {
                 kp_wbc_zero_point_done = -1;
-                lbl_808801D5 = 0;
+                kp_wbc_tgc_weight_done = 0;
             }
 
             if (kp_wbc_zero_point_done < 0) {
@@ -1338,54 +1338,54 @@ void read_kpad_ext(KPADInternal* kp, KPADUnifiedWpadStatus* uwp) {
 
             if (total > 150.0) {
                 ex->wbc.err = -5;
-            } else if (lbl_808801D5 != 0) {
+            } else if (kp_wbc_tgc_weight_done != 0) {
                 lbl_808801B0 = 0.2f * lbl_8087EB9C[(u8)(total / 34.0)];
-                lbl_808801D6++;
+                kp_wbc_tgc_weight_wait++;
 
-                if (lbl_808801D6 > 2000) {
-                    lbl_808801D8 = lbl_808801D5 == 1 ? -3 : -1;
-                    lbl_808801D5 = 0;
+                if (kp_wbc_tgc_weight_wait > 2000) {
+                    kp_wbc_tgc_weight_err = kp_wbc_tgc_weight_done == 1 ? -3 : -1;
+                    kp_wbc_tgc_weight_done = 0;
                 } else if (total < 2.0) {
-                    lbl_808801D5 = 1;
+                    kp_wbc_tgc_weight_done = 1;
                 }
 
-                if (lbl_808801D5 == 1) {
-                    lbl_808801D8 = 1;
+                if (kp_wbc_tgc_weight_done == 1) {
+                    kp_wbc_tgc_weight_err = 1;
 
                     if (total >= 2.0) {
-                        lbl_808801D5 = 2;
+                        kp_wbc_tgc_weight_done = 2;
                         kp_wbc_ave_sample_count = 0;
-                        lbl_808801B8 = total;
-                        lbl_808801C0 = total;
+                        kp_wbc_max_weight = total;
+                        kp_wbc_min_weight = total;
                     }
-                } else if (lbl_808801D5 == 2) {
-                    lbl_808801D8 = 1;
-                    lbl_808801B8 = total - lbl_808801C0;
+                } else if (kp_wbc_tgc_weight_done == 2) {
+                    kp_wbc_tgc_weight_err = 1;
+                    kp_wbc_max_weight = total - kp_wbc_min_weight;
 
-                    if (lbl_808801B8 < 0.0) {
-                        lbl_808801B8 *= -1.0;
+                    if (kp_wbc_max_weight < 0.0) {
+                        kp_wbc_max_weight *= -1.0;
                     }
 
-                    if (lbl_808801B8 < lbl_808801B0) {
+                    if (kp_wbc_max_weight < lbl_808801B0) {
                         kp_wbc_ave_sample_count++;
                     } else {
-                        lbl_808801C0 += 0.5 * (total - lbl_808801C0);
+                        kp_wbc_min_weight += 0.5 * (total - kp_wbc_min_weight);
                         kp_wbc_ave_sample_count = 0;
                     }
 
                     if (kp_wbc_ave_sample_count > 100) {
-                        lbl_808801D5 = 3;
+                        kp_wbc_tgc_weight_done = 3;
                         kp_wbc_ave_sample_count = 1;
 
                         for (i = 0; i < 4; i++) {
                             kp_wbc_ave_sample[i] = ex->wbc.sample[i];
                         }
 
-                        lbl_808801B8 = total;
-                        lbl_808801C0 = total;
+                        kp_wbc_max_weight = total;
+                        kp_wbc_min_weight = total;
                     }
-                } else if (lbl_808801D5 == 3) {
-                    lbl_808801D8 = -4;
+                } else if (kp_wbc_tgc_weight_done == 3) {
+                    kp_wbc_tgc_weight_err = -4;
                     diff = total - (kp_wbc_ave_sample[0] + kp_wbc_ave_sample[1] +
                                     kp_wbc_ave_sample[2] + kp_wbc_ave_sample[3]);
 
@@ -1406,20 +1406,20 @@ void read_kpad_ext(KPADInternal* kp, KPADUnifiedWpadStatus* uwp) {
                         total = ex->wbc.sample[0] + ex->wbc.sample[1] + ex->wbc.sample[2] +
                                 ex->wbc.sample[3];
 
-                        if (lbl_808801C0 > total) {
-                            lbl_808801C0 = total;
+                        if (kp_wbc_min_weight > total) {
+                            kp_wbc_min_weight = total;
                         }
 
-                        if (lbl_808801B8 < total) {
-                            lbl_808801B8 = total;
+                        if (kp_wbc_max_weight < total) {
+                            kp_wbc_max_weight = total;
                         }
 
                         if ((f32)kp_wbc_ave_sample_count == kp_wbc_ave_count) {
-                            lbl_808801D8 = 0;
+                            kp_wbc_tgc_weight_err = 0;
                             WBCGetTGCWeightDummy(kp_wbc_ave_sample[0] + kp_wbc_ave_sample[1] +
                                                      kp_wbc_ave_sample[2] + kp_wbc_ave_sample[3],
                                                  &kp_wbc_tgc_weight, &uwp->u.bl);
-                            lbl_808801D5 = 0;
+                            kp_wbc_tgc_weight_done = 0;
                         }
                     }
                 }
@@ -1427,7 +1427,7 @@ void read_kpad_ext(KPADInternal* kp, KPADUnifiedWpadStatus* uwp) {
         }
 
         ex->wbc.tgc_weight = kp_wbc_tgc_weight;
-        ex->wbc.tgc_weight_err = lbl_808801D8;
+        ex->wbc.tgc_weight_err = kp_wbc_tgc_weight_err;
 
     } else if (((uwp->u.core.dev >= WPAD_DEV_MOTION_PLUS &&
                  uwp->u.core.dev <= WPAD_DEV_MPLS_PT_CLASSIC) ||
@@ -1468,7 +1468,7 @@ void read_kpad_ext(KPADInternal* kp, KPADUnifiedWpadStatus* uwp) {
     }
 }
 
-static void fn_80657230(s32 chan, KPADMPStatus* status) {
+static void KPADiMplsSamplingCallback(s32 chan, KPADMPStatus* status) {
     KPADInternal* kp = &inside_kpads[chan];
 
     if (kp->mpls_status == NULL) {
@@ -1498,9 +1498,9 @@ static void read_kpad_mpls(s32 chan, s32 idx, s32 count, f64 time) {
     mpls.horizon = kp->obj_horizon;
     mpls.dpd_valid_fg = kp->status.dpd_valid_fg;
 
-    fn_8065AA50(chan, kp->kp_ex, kp->kp_ex_ptr, kp->kp_ex_count);
-    fn_8065AEB0(fn_80657230);
-    fn_8065AA80(chan, &sp->mpls, idx, count, &mpls, time);
+    KMPLSSetKpadRingBuffer(chan, kp->kp_ex, kp->kp_ex_ptr, kp->kp_ex_count);
+    KMPLSSetSamplingCallback(KPADiMplsSamplingCallback);
+    KMPLSRead(chan, &sp->mpls, idx, count, &mpls, time);
 }
 
 s32 KPADiRead(s32 chan, KPADStatus* samples, u32 length, s32* result, BOOL param5) {
@@ -1551,7 +1551,7 @@ s32 KPADiRead(s32 chan, KPADStatus* samples, u32 length, s32* result, BOOL param
         }
 
         if (kp->mpls_callback != NULL && kp->mpls_cb_start && !kp->mpls_cb_end) {
-            fn_80658300(chan, WPAD_ERR_OK);
+            KPADiControlMplsCallback(chan, WPAD_ERR_OK);
         }
 
         kp->read_busy = FALSE;
@@ -1780,7 +1780,7 @@ s32 KPADiRead(s32 chan, KPADStatus* samples, u32 length, s32* result, BOOL param
             } while (--i > 0);
         }
 
-        if (fn_80658F30()) {
+        if (KMPLSIsInit()) {
             kp->mpls_status = samples + num;
 
             read_kpad_mpls(chan, idx, num, interval);
@@ -1889,7 +1889,7 @@ void KPADInitEx(KPADUnifiedWpadStatus* uwStatus, u32 length) {
         kp->mpls_mode = 0;
         kp->mpls_busy = 0;
         kp->mpls_wait = 3;
-        kp->unk_677 = kp->unk_678 = fn_80664950(i);
+        kp->unk_677 = kp->unk_678 = WPADiGetMplsStatus(i);
         kp->mpls_cb_start = 0;
         kp->mpls_cb_end = 1;
 
@@ -1940,9 +1940,9 @@ void KPADInitEx(KPADUnifiedWpadStatus* uwStatus, u32 length) {
         kp_wbc_ave_sample[i] = 0.0;
     }
 
-    lbl_808801D8 = -2;
-    lbl_808801D6 = 0;
-    lbl_808801D5 = 1;
+    kp_wbc_tgc_weight_err = -2;
+    kp_wbc_tgc_weight_wait = 0;
+    kp_wbc_tgc_weight_done = 1;
     kp_wbc_zero_point_done = 0;
 
     WPADSetCallbackByKPAD(TRUE);
@@ -2004,8 +2004,8 @@ void KPADiConnectCallback(s32 chan, s32 result) {
                 kp_wbc_zero_point_done = 0;
             }
 
-            lbl_808801D5 = 0;
-            lbl_808801D8 = -2;
+            kp_wbc_tgc_weight_done = 0;
+            kp_wbc_tgc_weight_err = -2;
             kp->status.ex_status.wbc.err = -2;
         }
 
@@ -2042,14 +2042,14 @@ KPADConnectCallback KPADSetConnectCallback(s32 chan, KPADConnectCallback cb) {
 
 void KPADiControlWbcCallback(s32 chan, s32 result) {
     kp_wbc_enabled = result == WPAD_ERR_OK;
-    lbl_808801D2 = 0;
+    kp_wbc_failure_count = 0;
     kp_wbc_issued = 0;
 }
 
 void KPADiUpdateTempWbcCallback(s32 chan, s32 result) {
     if (result == WPAD_ERR_OK) {
         kp_wbc_zero_point_done = 2;
-        lbl_808801D4 = 100;
+        kp_wbc_zero_point_wait = 100;
         kp_wbc_ave_sample_count = 0;
     }
 
@@ -2077,7 +2077,7 @@ void KPADiControlDpdCallback(s32 chan, s32 result) {
     kp->dpd_busy = 0;
 }
 
-void fn_80658300(s32 chan, s32 result) {
+void KPADiControlMplsCallback(s32 chan, s32 result) {
     KPADInternal* kp = &inside_kpads[chan];
     s32 state;
 
@@ -2352,7 +2352,7 @@ void KPADiSamplingCallback(s32 chan) {
                     kp_wbc_issued = 1;
                 }
             } else if (kp_wbc_zero_point_done == 2) {
-                if (lbl_808801D4 == 0) {
+                if (kp_wbc_zero_point_wait == 0) {
                     if (uwp->u.bl.temp == 127 || uwp->u.bl.temp == -128) {
                         kp_wbc_zero_point_done = 1;
                     } else {
@@ -2360,7 +2360,7 @@ void KPADiSamplingCallback(s32 chan) {
                         kp_wbc_ave_sample_count = 0;
                     }
                 } else {
-                    lbl_808801D4--;
+                    kp_wbc_zero_point_wait--;
                 }
             } else if (kp_wbc_zero_point_done == 3) {
                 calc_wbc_zero_point(uwp);
@@ -2370,12 +2370,12 @@ void KPADiSamplingCallback(s32 chan) {
                 kp_wbc_issued = 1;
             }
         } else if (kp_wbc_enabled == 1) {
-            if (lbl_808801D2 < 3) {
+            if (kp_wbc_failure_count < 3) {
                 if (WBCSetupCalibration() == 1) {
                     kp_wbc_enabled = 2;
-                    lbl_808801D4 = 0;
+                    kp_wbc_zero_point_wait = 0;
                 } else {
-                    lbl_808801D2++;
+                    kp_wbc_failure_count++;
                 }
             } else {
                 kp_wbc_enabled = -1;
@@ -2383,15 +2383,15 @@ void KPADiSamplingCallback(s32 chan) {
         } else if (kp_wbc_enabled == 2) {
             if (WBCGetCalibrationStatus()) {
                 kp_wbc_enabled = 3;
-                lbl_808801D2 = 0;
-            } else if (++lbl_808801D4 > kp_wbc_wait_count) {
+                kp_wbc_failure_count = 0;
+            } else if (++kp_wbc_zero_point_wait > kp_wbc_wait_count) {
                 kp_wbc_enabled = 1;
-                lbl_808801D2++;
+                kp_wbc_failure_count++;
             }
         }
     }
 
-    mode = fn_80664950(chan);
+    mode = WPADiGetMplsStatus(chan);
 
     if (!kp->mpls_busy) {
         if (kp->mpls_cb_start && mode == kp->unk_677 && mode == kp->unk_678) {
@@ -2445,7 +2445,7 @@ void KPADiSamplingCallback(s32 chan) {
                     kp->mpls_cb_end = 0;
                 }
 
-                fn_80665B30(chan, kp->mpls_mode, fn_80658300);
+                WPADiControlMpls(chan, kp->mpls_mode, KPADiControlMplsCallback);
             } else {
                 kp->unk_678 = kp->unk_679;
             }

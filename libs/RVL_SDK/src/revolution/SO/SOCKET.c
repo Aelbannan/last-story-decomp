@@ -105,8 +105,8 @@ RVL_LIB_VERSION(SOCKET, "Jun  9 2009", "12:00:01", "0x4199_60831");
 static BOOL sRegistered = FALSE;
 
 
-static int fn_806A4278(const char* funcName, int socket, void* buffer, int size, int flags, SOSockAddr* from);
-static int fn_806A4530(const char* funcName, int socket, const void* buffer, int size, int flags,
+static int RecvFrom(const char* funcName, int socket, void* buffer, int size, int flags, SOSockAddr* from);
+static int SendTo(const char* funcName, int socket, const void* buffer, int size, int flags,
                        const SOSockAddr* to);
 
 // The IOS can use a buffer in place if it has whole cache lines and lies in the MEM2.
@@ -234,7 +234,7 @@ int SOBind(int s, const void* sockAddr) {
             } else {
                 args->socket = s;
                 args->hasAddress = TRUE;
-                fn_80698A2C(args->address, address, address->len);
+                NETMemCpy(args->address, address, address->len);
                 result = IOS_Ioctl(rmFd, NET_IOCTL_SO_BIND, args, sizeof(SockAddrArgs), NULL, 0);
                 SOiFree(SO_MEM_COMMAND, args, SOi_ROUND_UP_32B(sizeof(SockAddrArgs)));
             }
@@ -261,7 +261,7 @@ int SOConnect(int s, const void* sockAddr) {
             } else {
                 args->socket = s;
                 args->hasAddress = TRUE;
-                fn_80698A2C(args->address, address, address->len);
+                NETMemCpy(args->address, address, address->len);
                 result = IOS_Ioctl(rmFd, NET_IOCTL_SO_CONNECT, args, sizeof(SockAddrArgs), NULL, 0);
                 SOiFree(SO_MEM_COMMAND, args, SOi_ROUND_UP_32B(sizeof(SockAddrArgs)));
             }
@@ -292,10 +292,10 @@ int SOGetSockName(int s, void* sockAddr) {
                 args = block;
                 out = (SOSockAddr*)((u8*)block + SOi_ROUND_UP_32B(sizeof(int)));
                 *args = s;
-                fn_80698A2C(out, sockAddr, ((SOSockAddr*)sockAddr)->len);
+                NETMemCpy(out, sockAddr, ((SOSockAddr*)sockAddr)->len);
                 result = IOS_Ioctl(rmFd, NET_IOCTL_SO_GETSOCKNAME, args, sizeof(int), out, ((SOSockAddr*)sockAddr)->len);
                 if (result >= 0) {
-                    fn_80698A2C(sockAddr, out, out->len);
+                    NETMemCpy(sockAddr, out, out->len);
                 }
                 SOiFree(SO_MEM_COMMAND, block, size);
             }
@@ -307,19 +307,19 @@ int SOGetSockName(int s, void* sockAddr) {
 }
 
 int SORecvFrom(int s, void* buf, int len, int flags, void* sockFrom) {
-    return fn_806A4278(NULL, s, buf, len, flags, sockFrom);
+    return RecvFrom(NULL, s, buf, len, flags, sockFrom);
 }
 
 int SORecv(int s, void* buf, int len, int flags) {
-    return fn_806A4278(NULL, s, buf, len, flags, NULL);
+    return RecvFrom(NULL, s, buf, len, flags, NULL);
 }
 
 int SOSendTo(int s, const void* buf, int len, int flags, const void* sockTo) {
-    return fn_806A4530(NULL, s, buf, len, flags, sockTo);
+    return SendTo(NULL, s, buf, len, flags, sockTo);
 }
 
 int SOSend(int s, const void* buf, int len, int flags) {
-    return fn_806A4530(NULL, s, buf, len, flags, NULL);
+    return SendTo(NULL, s, buf, len, flags, NULL);
 }
 
 int SOFcntl(int s, int cmd, ...) {
@@ -392,14 +392,14 @@ int SOPoll(SOPollFD fds[], unsigned nfds, s64 timeout) {
             } else {
                 out = (SOPollFD*)((u8*)args + SOi_ROUND_UP_32B(sizeof(s64)));
                 if (timeout <= SO_INFTIM) {
-                    fn_80698A2C(args, &timeout, sizeof(timeout));
+                    NETMemCpy(args, &timeout, sizeof(timeout));
                 } else {
                     *args = OS_TICKS_TO_MSEC(timeout);
                 }
-                fn_80698A2C(out, fds, size);
+                NETMemCpy(out, fds, size);
                 result = IOS_Ioctl(rmFd, NET_IOCTL_SO_POLL, args, sizeof(s64), out, size);
                 if (result >= 0) {
-                    fn_80698A2C(fds, out, size);
+                    NETMemCpy(fds, out, size);
                 }
                 SOiFree(SO_MEM_COMMAND, args, blockSize);
             }
@@ -433,7 +433,7 @@ int SOInetAtoN(const char* cp, SOInAddr* inp) {
                 }
                 result = IOS_Ioctl(rmFd, NET_IOCTL_SO_INETATON, text, strlen(cp), out, sizeof(SOInAddr));
                 if (result >= 0 && inp != NULL) {
-                    fn_80698A2C(inp, out, sizeof(SOInAddr));
+                    NETMemCpy(inp, out, sizeof(SOInAddr));
                 }
                 SOiFree(SO_MEM_COMMAND, out, blockSize);
             }
@@ -469,7 +469,7 @@ u16 SOHtoNs(u16 hostshort) {
 }
 
 // 0x806A4278: receives data, and the address of the sender if "from" is given
-static int fn_806A4278(const char* funcName, int socket, void* buffer, int size, int flags, SOSockAddr* from) {
+static int RecvFrom(const char* funcName, int socket, void* buffer, int size, int flags, SOSockAddr* from) {
     s32 rmFd;
     int blockSize;
     int result;
@@ -512,16 +512,16 @@ static int fn_806A4278(const char* funcName, int socket, void* buffer, int size,
                     vectors[2].length = 0;
                     result = IOS_Ioctlv(rmFd, NET_IOCTL_SO_RECVFROM, 1, 2, vectors);
                 } else {
-                    fn_80698A2C(address, from, from->len);
+                    NETMemCpy(address, from, from->len);
                     vectors[2].base = address;
                     vectors[2].length = from->len;
                     result = IOS_Ioctlv(rmFd, NET_IOCTL_SO_RECVFROM, 1, 2, vectors);
                     if (result >= 0) {
-                        fn_80698A2C(from, address, from->len > address->len ? address->len : from->len);
+                        NETMemCpy(from, address, from->len > address->len ? address->len : from->len);
                     }
                 }
                 if (result >= 0 && !isDirect) {
-                    fn_80698A2C(buffer, data, size);
+                    NETMemCpy(buffer, data, size);
                 }
             }
 
@@ -537,7 +537,7 @@ static int fn_806A4278(const char* funcName, int socket, void* buffer, int size,
 }
 
 // 0x806A4530: sends data, to an address if "to" is given
-static int fn_806A4530(const char* funcName, int socket, const void* buffer, int size, int flags,
+static int SendTo(const char* funcName, int socket, const void* buffer, int size, int flags,
                        const SOSockAddr* to) {
     s32 rmFd;
     int result;
@@ -568,10 +568,10 @@ static int fn_806A4530(const char* funcName, int socket, const void* buffer, int
                     args->hasAddress = FALSE;
                 } else {
                     args->hasAddress = TRUE;
-                    fn_80698A2C(args->address, to, to->len);
+                    NETMemCpy(args->address, to, to->len);
                 }
                 if (!isDirect) {
-                    fn_80698A2C(data, buffer, size);
+                    NETMemCpy(data, buffer, size);
                 }
                 vectors[0].base = data;
                 vectors[0].length = size;
@@ -693,9 +693,9 @@ int SOGetAddrInfo(const char* nodeName, const char* servName, const SOAddrInfo* 
                 vectors[1].length = servName == NULL ? 0 : strlen(servName);
 
                 if (hints != NULL) {
-                    fn_80698A2C(hintsIn, hints, sizeof(SOAddrInfo));
+                    NETMemCpy(hintsIn, hints, sizeof(SOAddrInfo));
                 } else {
-                    fn_80698DEC(hintsIn, 0, sizeof(SOAddrInfo));
+                    NETMemSet(hintsIn, 0, sizeof(SOAddrInfo));
                 }
                 if (hintsIn->family == 0) {
                     hintsIn->family = SO_PF_INET;
@@ -762,9 +762,9 @@ int SOSetSockOpt(int s, int level, int optname, const void* optval, int optlen) 
                 args->name = optname;
                 args->size = optlen;
                 if (optval != NULL) {
-                    fn_80698A2C(args->value, optval, optlen);
+                    NETMemCpy(args->value, optval, optlen);
                 } else {
-                    fn_80698DEC(args->value, 0, optlen);
+                    NETMemSet(args->value, 0, optlen);
                 }
                 result = IOS_Ioctl(rmFd, NET_IOCTL_SO_SETSOCKOPT, args, sizeof(SetSockOptArgs), NULL, 0);
                 SOiFree(SO_MEM_COMMAND, args, SOi_ROUND_UP_32B(sizeof(SetSockOptArgs)));
@@ -830,7 +830,7 @@ int SOGetInterfaceOpt(IPInterface* interface, int level, int optname, void* optv
                 if (result >= 0 && optlen != NULL) {
                     if (*optlen >= *size) {
                         if (optval != NULL) {
-                            fn_80698A2C(optval, value, *size);
+                            NETMemCpy(optval, value, *size);
                         }
                         *optlen = *size;
                     } else {

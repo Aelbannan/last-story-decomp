@@ -5,8 +5,8 @@
 // The counted loops are inline assembly like in the game: they load the counter without a test for zero (0x80698B4C,
 // 0x80698E68), which no loop in C does with this compiler.
 
-u8* fn_80698A2C(u8* dst, const u8* src, u32 size);
-u8* fn_80698DEC(u8* to, u32 value, u32 size);
+u8* NETMemCpy(u8* dst, const u8* src, u32 size);
+u8* NETMemSet(u8* to, u32 value, u32 size);
 
 static inline void CopySmall(u8* dst, const u8* src, u32 size) {
     register u32 value;
@@ -297,12 +297,12 @@ static inline u8* CopyMemory(u8* to, const u8* from, u32 size) {
 }
 
 // 0x80698A2C: like memmove
-u8* fn_80698A2C(u8* dst, const u8* src, u32 size) {
+u8* NETMemCpy(u8* dst, const u8* src, u32 size) {
     return CopyMemory(dst, src, size);
 }
 
 // 0x80698DEC: like memset
-u8* fn_80698DEC(u8* to, register u32 value, u32 size) {
+u8* NETMemSet(u8* to, register u32 value, u32 size) {
     u32 offset;
     u8* start = to;
     register u32 blocks;

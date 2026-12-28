@@ -59,16 +59,16 @@ typedef struct DWCTransportInfo {
     /* 0x824 */ u32 mAliveTimeout; // ms
 } DWCTransportInfo;
 
-BOOL fn_806CD880(u8 aid, u16 type);
-BOOL fn_806CDAB0(u16 type, u8 aid, const void* buffer, int size);
-void fn_806CE090(DWCTransportInfo* info);
-void fn_806CE0F0(GT2Connection connection, GT2Byte* message, int size, GT2Bool reliable);
-void fn_806CE1E0(GT2Connection connection, int latency);
-void fn_806CE250(void);
-void fn_806CE660(u8 aid);
-void fn_806CE6F0(void);
-void fn_806CE700(u8 aid);
-void fn_806CE750(u8 fromAid, u8 toAid, const void* buffer, int size, BOOL relay);
+BOOL DWCi_IsSendableReliable(u8 aid, u16 type);
+BOOL DWCi_SendReliable(u16 type, u8 aid, const void* buffer, int size);
+void DWCi_InitTransport(DWCTransportInfo* info);
+void DWCi_RecvCallback(GT2Connection connection, GT2Byte* message, int size, GT2Bool reliable);
+void DWCi_PingCallback(GT2Connection connection, int latency);
+void DWCi_TransportProcess(void);
+void DWCi_ClearTransConnection(u8 aid);
+void DWCi_ShutdownTransport(void);
+void DWCi_ResetLastSomeDataRecvTimeByAid(u8 aid);
+void DWCi_SendUnreliable(u8 fromAid, u8 toAid, const void* buffer, int size, BOOL relay);
 
 #ifdef __cplusplus
 }

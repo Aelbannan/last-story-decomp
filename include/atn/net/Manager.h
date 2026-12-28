@@ -361,7 +361,7 @@ public:
     // Number of this console in the session.
     unsigned char GetMyId() const {
         if (mUnkC215 == 0) {
-            return mOffline ? 0 : fn_806B0E30();
+            return mOffline ? 0 : DWC_GetMyAID();
         }
         return mOffline ? 0 : fn_806A8E40();
     }
@@ -369,7 +369,7 @@ public:
     // Number of the console that runs the shared objects.
     unsigned char GetHostId() const {
         if (mUnkC215 == 0) {
-            return mOffline ? 0 : fn_806B1250();
+            return mOffline ? 0 : DWC_GetServerAID();
         }
         return 0;
     }
@@ -440,7 +440,7 @@ public:
     // Number of connected consoles, 0x804D6304.
     int GetMemberNum() const {
         if (mUnkC215 == 0) {
-            return mOffline ? 1 : fn_806B0DE0();
+            return mOffline ? 1 : DWC_GetNumConnectionHost();
         }
         return mOffline ? 1 : fn_806A8E70();
     }
@@ -537,24 +537,24 @@ protected:
         }
         mErrors.push_back(Error(kind, value));
     }
-    int IsConnected(unsigned char id) const { return mUnkC215 == 0 ? fn_806B1170(id) : 1; }
+    int IsConnected(unsigned char id) const { return mUnkC215 == 0 ? DWC_IsValidAID(id) : 1; }
     // Looks for a console that does not answer any more.
     void CheckTimeout(unsigned char id) const {
         if (id != GetMyId() && mUnkC215 == 0) {
-            fn_806CDE80(id);
+            DWC_Ping(id);
         }
     }
     void SetTimeout(int off) {
         if (mState >= STATE_REGISTERED) {
             mUnk01F8_13 = off;
             if (off) {
-                fn_806CE060(0x19999999);
+                DWC_SetConnectionKeepAliveTime(0x19999999);
             } else {
-                fn_806CE060(15000);
+                DWC_SetConnectionKeepAliveTime(15000);
             }
         }
     }
-    void UpdateUnk026C() { mUnk026C = fn_806B3C20(); }
+    void UpdateUnk026C() { mUnk026C = DWC_GetLastMatchingType(); }
     int IsJoined() const { return mUnk01F8_6 == 1 && mUnk01F8_7 == 1; }
     int Open(int send);
     int Close(int send);

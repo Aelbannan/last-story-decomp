@@ -143,7 +143,7 @@ static GHTTPBool ghiProcessConnection(GHIConnection* connection) {
 
     // Close the socket.
     ////////////////////
-    if (!fn_806F31C0(connection)) {
+    if (!ghiCloseConnection(connection)) {
       connection->processing = GHTTPFalse;
       connection->state = GHTTPUnk11;
       return GHTTPFalse;
@@ -159,7 +159,7 @@ static GHTTPBool ghiProcessConnection(GHIConnection* connection) {
 
     // Free it.
     ///////////
-    if (!fn_806F3280(connection)) {
+    if (!ghiFreeConnectionData(connection)) {
       connection->processing = GHTTPFalse;
       return GHTTPFalse;
     }
@@ -351,7 +351,7 @@ void ghttpCancelRequest(GHTTPRequest request) {
 
   // Close the socket.
   ////////////////////
-  fn_806F31C0(connection);
+  ghiCloseConnection(connection);
 }
 
 void ghttpSetMaxRecvTime(GHTTPRequest request, gsi_time maxRecvTime) {

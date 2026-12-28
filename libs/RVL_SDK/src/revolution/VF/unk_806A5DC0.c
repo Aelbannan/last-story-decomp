@@ -21,7 +21,7 @@ typedef struct UnkStruct_80837140 {
 static UnkStruct_80837140 sUnk80837140;
 
 // 0x806A5DC0
-int fn_806A5DC0(int param1, int param2) {
+int VFipdm_init_diskmanager(int param1, int param2) {
     int i;
 
     VFipf_memset(&sUnk80837140, 0, sizeof(sUnk80837140));

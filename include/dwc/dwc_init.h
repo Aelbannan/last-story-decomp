@@ -10,8 +10,8 @@ extern "C" {
 #endif
 
 // The server is 0 for the one of the development.
-int fn_806A7150(int server, const char* gameName, u32 gameCode, DWCAllocFunc alloc, DWCFreeFunc free);
-void fn_806A7250(void);
+int DWC_Init(int server, const char* gameName, u32 gameCode, DWCAllocFunc alloc, DWCFreeFunc free);
+void DWC_Shutdown(void);
 // unk_806CF030.c: frees a list when the library ends.
 int fn_806CF030(void);
 
