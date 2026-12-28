@@ -1072,75 +1072,65 @@ void NewCampPartsMapSelect::ReadBackParameter() {
     mMapParamFile.Release();
 }
 
-inline void NewCampPartsMapSelect::AddWay(int no, int sceneNo) {
-    int id = AREA_MAP_ID + no;
-    MapParam* param = FindParam(id);
-    if (sWayRanges[no].mSceneMin <= sceneNo && sWayRanges[no].mSceneMax > sceneNo) {
-        Place place;
-        place.mParam = param;
-        place.mId = id;
-        place.mState = Place::STATE_OPEN;
-        place.mMapType = sceneNo;
-        place.mMapNo = sceneNo;
-        place.mMapSubNo = sceneNo;
-        place.mPointNo = sceneNo;
-        mPlaces.push_back(place);
+inline bool NewCampPartsMapSelect::IsPlaceVisible(MapParam* param) {
+    bool visible = true;
+    if (mCampTask->mUnlockMapAll == 0 && GameTask::instance_ != 0 && param != 0 && param->mOpenFlag > 0 &&
+        !GameTask::instance_->GetGlobalFlag(param->mOpenFlag)) {
+        visible = false;
     }
+    if (param == 0 || param->mPart == 0) {
+        visible = false;
+    }
+    return visible;
 }
 
 void NewCampPartsMapSelect::MakePlaceList() {
     mPlaces.clear();
+
     int sceneNo = 0;
     int flag = 0;
     if (GameTask::instance_ != 0) {
         sceneNo = GameTask::instance_->mSceneNo;
         flag = GameTask::instance_->GetGlobalFlag(99);
     }
+
     for (int i = 0; i < GetMapLinkNum(); i++) {
         int id = GetMapLinkId(i);
-        const db::MapLinkJump* point = GetMapLinkJump(id, sceneNo, flag);
-        const db::MapLinkDisp* state = GetMapLinkDisp(id, sceneNo, flag);
-        if (id > 0 && point != 0 && state != 0 && state->mState != 0 && id < AREA_MAP_ID) {
-            int value = state->mState;
-            MapParam* param = FindParam(id);
-            if (value == 2 && GameTask::instance_ != 0) {
-                if (GameTask::instance_->IsBattle() || GameTask::instance_->mState == GameTask::STATE_SHOP ||
-                    GameTask::instance_->GetGlobalFlag(916) || GameTask::instance_->GetGlobalFlag(98)) {
-                    value = 1;
-                }
+        const db::MapLinkJump* jump = GetMapLinkJump(id, sceneNo, flag);
+        const db::MapLinkDisp* disp = GetMapLinkDisp(id, sceneNo, flag);
+        if (id <= 0 || jump == 0 || disp == 0) {
+            continue;
+        }
+
+        Place place;
+        place.mState = disp->mState;
+        if (place.mState == 0 || id >= AREA_MAP_ID) {
+            continue;
+        }
+        place.mParam = FindParam(id);
+        place.mId = id;
+        if (place.mState == Place::STATE_OPEN && GameTask::instance_ != 0) {
+            if (GameTask::instance_->IsBattle() || GameTask::instance_->mState == GameTask::STATE_SHOP ||
+                GameTask::instance_->GetGlobalFlag(916) || GameTask::instance_->GetGlobalFlag(98)) {
+                place.mState = Place::STATE_SHOWN;
             }
-            bool isOpen = true;
-            int mapType = point->mMapType;
-            int mapNo = point->mMapNo;
-            int subNo = point->mSubNo;
-            int pointNo = point->mPoint;
-            if (mCampTask->mUnlockMapAll == 0 && GameTask::instance_ != 0 && param != 0 && param->mOpenFlag > 0) {
-                if (!GameTask::instance_->GetGlobalFlag(param->mOpenFlag)) {
-                    isOpen = false;
-                }
-            }
-            if (param == 0 || param->mPart == 0) {
-                isOpen = false;
-            }
-            if (isOpen) {
-                Place place;
-                place.mParam = param;
-                place.mId = id;
-                place.mState = value;
-                place.mMapType = mapType;
-                place.mMapNo = mapNo;
-                place.mMapSubNo = subNo;
-                place.mPointNo = pointNo;
-                mPlaces.push_back(place);
-            }
+        }
+        place.mMapType = jump->mMapType;
+        place.mMapNo = jump->mMapNo;
+        place.mMapSubNo = jump->mSubNo;
+        place.mPointNo = jump->mPoint;
+
+        if (IsPlaceVisible(place.mParam)) {
+            mPlaces.push_back(place);
         }
     }
 
     MapTask* map = GameTask::instance_->GetCurrentMap();
-    bool isShip = IsShipMap(map->mType, map->mId);
-    int current = 201;
-    GetCurrentPlace(&current);
-    MapParam* currentParam = FindParam(current);
+    bool isShip = IsShipMap(map->GetMapType(), map->GetMapId());
+
+    int currentId = 201;
+    GetCurrentPlace(&currentId);
+    MapParam* current = FindParam(currentId);
     for (unsigned int i = 0; i < mPlaces.size(); i++) {
         Place& place = mPlaces[i];
         MapParam* param = place.mParam;
@@ -1151,8 +1141,8 @@ void NewCampPartsMapSelect::MakePlaceList() {
                     place.mState = Place::STATE_HIDDEN;
                 }
             }
-            if (currentParam != 0) {
-                switch (currentParam->mOpenGroup) {
+            if (current != 0) {
+                switch (current->mOpenGroup) {
                     case 0:
                     case 3:
                         place.mState = Place::STATE_SHOWN;
@@ -1176,13 +1166,21 @@ void NewCampPartsMapSelect::MakePlaceList() {
         }
     }
 
+    // The ways to the other boards. mMapType to mPointNo are not set here: the game stores the register of sceneNo in all
+    // four, and the free registers of the loop above show that they have no value.
     for (int i = 0; i < AREA_MAP_NUM; i++) {
-        AddWay(i, sceneNo);
+        Place place;
+        place.mId = AREA_MAP_ID + i;
+        place.mParam = FindParam(place.mId);
+        place.mState = Place::STATE_OPEN;
+        if (sWayRanges[i].mSceneMin <= sceneNo && sWayRanges[i].mSceneMax > sceneNo) {
+            mPlaces.push_back(place);
+        }
     }
 
     for (Place* place = mPlaces.begin(); place != mPlaces.end();) {
         if (place->mState == Place::STATE_HIDDEN) {
-            mPlaces.erase(place);
+            place = mPlaces.erase(place);
         } else {
             place++;
         }

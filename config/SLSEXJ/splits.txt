@@ -3247,7 +3247,7 @@ NewCampPartsMapSelect.cpp:
 	.ctors      start:0x8072D3B4 end:0x8072D3B8
 	.rodata     start:0x8075BD28 end:0x8075C260
 	.data       start:0x80793508 end:0x80793598
-	.bss        start:0x807C9100 end:0x807C9110
+	.bss        start:0x807C9100 end:0x807C910C
 	.sdata2     start:0x808878E8 end:0x808879E8
 
 NewCampPartsOption.cpp:

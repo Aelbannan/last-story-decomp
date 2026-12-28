@@ -148,8 +148,8 @@ public:
     int GetCurrentPlace(int* id);  // 0x805201F0, name descriptive: number of the place where the player is
     void ReadBackParameter();     // 0x80520638, name descriptive: reads mMapParamFile
     void MakePlaceList();         // 0x80520B08, name descriptive: fills mPlaces
-    // Adds the way to another board to mPlaces; inlined in 0x80520B08, the name is descriptive.
-    void AddWay(int no, int sceneNo);
+    // Is the place open and is there a part for it; inlined in 0x80520B08, the name is descriptive.
+    bool IsPlaceVisible(MapParam* param);
     // 0x80521014, name descriptive: true while the places are not ready, makes their list in step 1
     int IsWaiting();
     void UpdateCursor();          // 0x805212C0, name descriptive: moves the cursor

@@ -463,7 +463,7 @@ config.libs.append({
         Object(Matching, "CosEditProtector.cpp"),
         Object(Matching, "NewStaffRoll.cpp"),
         Object(Matching, "NewTitleTask.cpp"),
-        Object(NonMatching, "NewCampPartsMapSelect.cpp"),
+        Object(Matching, "NewCampPartsMapSelect.cpp"),
         Object(Matching, "CampCommon.cpp"),
         Object(Matching, "CampSaveLoad.cpp"),
         Object(Matching, "NewCampTask.cpp"),
