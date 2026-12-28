@@ -54,7 +54,7 @@ public:
     const Color* mColor;                   // +0x1C
     const ModelMaterialSet* mMaterialSet;  // +0x20
     const SimpleArray<int>* mMaterialNo;   // +0x24: number in mMaterialSet for each material of the file
-    int mUnk28;                            // +0x28: set for small models (0x8009E1E4); never read
+    int mUnk28;                            // +0x28: 1 for small models and those with a shadow; never read
     float mMaxScale;                       // +0x2C: largest scale of mMtx
     Sphere mSphere;                        // +0x30: bounding sphere
     const int* mRemap;                     // +0x40: number of the nodes in LOD 0

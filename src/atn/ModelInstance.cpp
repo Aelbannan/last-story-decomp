@@ -38,8 +38,8 @@ ModelInstance::~ModelInstance() {
 void ModelInstance::AddRender(int drawFlag) {
     const Sphere& sphere = mSphere;
     PushScene(mEntry->mModel);
-    mEntry->mModel.mAttributes &= (ModelBase::ATTRIBUTE_10 | ModelBase::ATTRIBUTE_20 | ModelBase::ATTRIBUTE_2000 |
-                                   ModelBase::ATTRIBUTE_40000);
+    mEntry->mModel.mAttributes &= (ModelBase::ATTRIBUTE_TRANSPARENT | ModelBase::ATTRIBUTE_OPAQUE |
+                                   ModelBase::ATTRIBUTE_USE_FRAME_BUFFER | ModelBase::ATTRIBUTE_USE_REFLECTION);
     mEntry->mModel.SetAttribute(mAttributes);
 
     mFlag.mInView = 1;
@@ -87,19 +87,19 @@ void ModelInstance::AddRender(int drawFlag) {
     }
 
     if (mFlag.mInView != 0) {
-        if (mEntry->mModel.TestAttribute(ModelBase::ATTRIBUTE_10)) {
+        if (mEntry->mModel.TestAttribute(ModelBase::ATTRIBUTE_TRANSPARENT)) {
             RenderManager::instance_->AddRender(this, 8, mEntry->mModel.mPriority);
         }
-        if (mEntry->mModel.TestAttribute(ModelBase::ATTRIBUTE_20)) {
+        if (mEntry->mModel.TestAttribute(ModelBase::ATTRIBUTE_OPAQUE)) {
             RenderManager::instance_->AddRender(this, 6, mEntry->mModel.mPriority);
         }
     }
 
-    if (mEntry->mModel.TestAttribute(ModelBase::ATTRIBUTE_2000)) {
+    if (mEntry->mModel.TestAttribute(ModelBase::ATTRIBUTE_USE_FRAME_BUFFER)) {
         RenderManager::instance_->AddRender(this, 9, mEntry->mModel.mPriority);
     }
 
-    if (mEntry->mModel.TestAttribute(ModelBase::ATTRIBUTE_40000)) {
+    if (mEntry->mModel.TestAttribute(ModelBase::ATTRIBUTE_USE_REFLECTION)) {
         RenderManager::instance_->mReflectionEnabled = 1;
     }
 
@@ -158,7 +158,7 @@ inline void ModelInstance::RenderModel(ModelBase* pModel, RenderManager* render)
 
 void ModelInstance::Render(RenderManager* render) {
     ModelBase* pModel = &mEntry->mModel;
-    switch (render->GetKind()) {
+    switch (render->GetLayerNo()) {
     case 0:
         if (mFlag.mIsOccluder == 0) {
             return;
@@ -220,7 +220,7 @@ void ModelInstance::OnEndSwap(ModelInstance* pInstance, ModelBase* pModel) {
 void ModelInstance::SwapNodeMatrices(ModelBase* pModel) {
     Matrix3x4 mtx = mMtx;
     if ((mAttributes & ModelBase::ATTRIBUTE_REFLECT) == ModelBase::ATTRIBUTE_REFLECT &&
-        RenderManager::instance_->GetKind() == 4) {
+        RenderManager::instance_->GetLayerNo() == 4) {
         mtx = RenderManager::instance_->GetScene()->mReflectMatrix * mtx;
     }
     Matrix3x4* nodeMtx = &pModel->GetPose().mNodeMtx[0];

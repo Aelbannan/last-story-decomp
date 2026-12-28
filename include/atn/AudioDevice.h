@@ -61,7 +61,6 @@ public:
 
     static void Create();  // 0x800463A8, the name is descriptive
 
-    // The names of these functions are descriptive.
     int Open(const char* path);         // 0x80046EE0, name descriptive: opens the archive
     void Close();                       // 0x80047628, name descriptive: closes it
     void SetSoundHeap(unsigned int size);  // 0x80047B54
@@ -112,7 +111,7 @@ public:
     void AddReverbPreset(const db::ReverbPresetParam* info);
     void ClearReverbPresets();                      // 0x8004A03C, name descriptive: removes them
     void SetReverbPreset(int id);                   // 0x8004A1D4: uses the settings with this number, 0 for none
-    // 0x8004A2CC: switches the reverb off and on, frame in 1/60 s
+    // 0x8004A2CC: switches the reverb off and on, frame in 1/30 s
     void SetPauseSoundFx(int isOff, unsigned int mask, int frame);
     void SetCompressor(int isOn);                   // 0x8004A388, name descriptive: compressor
     void ReadSoundTable(const char* path);          // 0x8004A3FC, name descriptive: reads the table of the sounds
@@ -206,7 +205,7 @@ public:
 // For nw4r::snd::DvdSoundArchive and nw4r::snd::SoundArchive, which the game builds itself. The names are descriptive.
 extern int gArchiveReadDone;        // 0x8087EE80: a read of DvdSoundArchive has ended
 extern int gArchiveReadResult;      // 0x8087EE84: its result
-extern unsigned int* gStreamDirFlags;  // 0x8087EE88: one bit for each sound that has the third column of the table
+extern unsigned int* gStreamDirFlags;  // 0x8087EE88: one bit for each file whose fourth column is above 0
 extern char* gStreamDirectory;      // 0x8087EE8C: "stream"
 
 void WaitDvdRead();                               // 0x80046228, name descriptive: called while a read is not finished

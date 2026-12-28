@@ -124,13 +124,13 @@ class ColliTree;
 
 // The grid that sorts the objects by their position, sizeof 0x24.
 struct ColliVec {
-    ColliVec() : mIsEnabled(0) {}  // inlined in 0x8004C9B4
+    ColliVec() : mTree(0) {}  // inlined in 0x8004C9B4
 
-    const ColliTree* mIsEnabled;  // +0x00: the first active tree, null without one (0x8004D1E0, 0x80058EE4)
-    Vector3 mOrigin;              // +0x04: smallest corner of all active trees
-    Vector3 mMax;                 // +0x10: largest corner
-    float mW;                     // +0x1C: width of a cell
-    int mNum;                     // +0x20: number of cells along x
+    const ColliTree* mTree;  // +0x00: the first active one, null without one (0x8004D1E0, 0x80058EE4)
+    Vector3 mOrigin;         // +0x04: smallest corner of all active trees
+    Vector3 mMax;            // +0x10: largest corner
+    float mCellSize;         // +0x1C: along x and z
+    int mCellNumX;           // +0x20: never read
 };
 class ColliBase {
 public:
@@ -146,15 +146,15 @@ public:
     };
     ColliBase(int type = 1);
     virtual ~ColliBase();
-    virtual int Collide1(ColliResult* entry, int count, Sphere* query,
+    virtual int CollideSphere(ColliResult* entry, int count, Sphere* query,
                          unsigned int mask, unsigned int attribute);
-    virtual int Collide2(ColliResult* entry, int count, Segment* query,
+    virtual int CollideSegment(ColliResult* entry, int count, Segment* query,
                          unsigned int mask, unsigned int attribute);
-    virtual int Collide3(ColliResult* entry, int count, Capsule* query,
+    virtual int CollideCapsule(ColliResult* entry, int count, Capsule* query,
                          unsigned int mask, unsigned int attribute);
     // Draws the shape; the arguments go to the draw command of ColliObject and ColliTree.
-    virtual void Update(int unused1, int color, int attrColor, int unused2);
-    virtual void GetGridPos(const ColliVec* vec);
+    virtual void Draw(int unused1, int color, int attrColor, int unused2);
+    virtual void UpdateGridPos(const ColliVec* vec);
 
     // 0x80056EB0, name descriptive: is this object near the position
     bool IsNearGridPos(const ColliAreaCheckInfo& position) const;
@@ -164,13 +164,13 @@ public:
     void SetFlags(unsigned int flags) { mFlags |= flags; }
     Task* GetOwner() const { return mOwner; }              // 0x801A0400
     void SetOwner(Task* owner) { mOwner = owner; }
-    int GetAttribute() const { return mData.mFlags; }      // inlined in 0x8004CD5C, name descriptive
+    int GetAttributeFlags() const { return mData.mFlags; }      // inlined in 0x8004CD5C, name descriptive
     void ClearGridPos() {  // inlined in 0x8004D124, name descriptive
         mAreaInfo.mX = -1;
         mAreaInfo.mY = -1;
         mAreaInfo.mSize = -1;
     }
-    void SetAttribute(int attribute) { mData.mFlags = attribute; }
+    void SetAttributeFlags(int flags) { mData.mFlags = flags; }
     void SetFlag(unsigned int flag, int on) {  // inlined at 0x80395C80, name descriptive
         if (on != 0) {
             mFlags |= flag;
@@ -189,7 +189,7 @@ public:
     }
 
 protected:
-    int mType;                 // +0x04 (3: ColliObject, 4: ColliTree)
+    int mType;                 // +0x04: 0 sphere, 1 capsule, 2 box, 3 ColliObject, 4 ColliTree
     unsigned int mFlags;              // +0x08
     Task* mOwner;              // +0x0C
     ColliAreaCheckInfo mAreaInfo;  // +0x10
@@ -206,7 +206,7 @@ public:
         QUERY_UPRIGHT = 0x800000,          // see ColliBase::FLAG_UPRIGHT
         QUERY_STEPS = 0x1000000,           // a sphere moves in small steps
         QUERY_RETRY_STEPS = 0x2000000,     // the same, only after a hit
-        QUERY_ATTRIBUTE = 0x4000000,       // the attribute bits of the caller count
+        QUERY_ATTRIBUTE = 0x4000000,       // only surfaces with the attribute id of the caller
         QUERY_ONLY_BIRD_VIEW = 0x8000000,
         QUERY_ONLY_TREE = 0x20000000,
         QUERY_ONLY_CHARA = 0x40000000,
@@ -228,20 +228,20 @@ public:
     int FindSegmentHitsAt(ColliResult* entry, int count, Segment* query, unsigned int mask, const ColliBase* ignore,
                           int attribute, const ColliAreaCheckInfo& position);  // 0x8004CF3C, name descriptive
     void UpdateActives();  // 0x8004D124, name descriptive: collects the active objects again
-    // Draws the objects, either all with the flag 0x20 or all without it.
+    // Draws the objects, either all with FLAG_BIRD_VIEW or all without it.
     // 0x8004D258, name descriptive
     void DrawObjects(int unused1, int color, int attrColor, int unused2, int drawBirdView);
 
     // Moves a sphere from start by move and finds where it stops. The results may be null.
     int FindSphereHitPosition(Vector3* hit, const Vector3& start, const Vector3& move, float radius, unsigned int mask,
-                              const ColliBase* ignore, int flag);  // 0x8004D314, name descriptive
+                              const ColliBase* ignore, int attribute);  // 0x8004D314, name descriptive
     int FindSphereHit(ColliResult* result, const Vector3& start, const Vector3& move, float radius, unsigned int mask,
-                      const ColliBase* ignore, int flag);  // 0x8004D388, name descriptive
+                      const ColliBase* ignore, int attribute);  // 0x8004D388, name descriptive
     // Finds what the line from start to end hits first. The results may be null.
     int FindSegmentHitPosition(Vector3* hit, const Vector3& start, const Vector3& end, unsigned int mask,
-                               const ColliBase* ignore, int flag);  // 0x8004ECC0, name descriptive
+                               const ColliBase* ignore, int attribute);  // 0x8004ECC0, name descriptive
     int FindSegmentHit(ColliResult* result, const Vector3& start, const Vector3& end, unsigned int mask,
-                       const ColliBase* ignore, int flag);  // 0x8004ED34, name descriptive
+                       const ColliBase* ignore, int attribute);  // 0x8004ED34, name descriptive
 
     void SetOffline(int isOffline) { mIsOffline = isOffline; }  // inlined in 0x80365C94, name descriptive
     ColliResult* GetEntries() { return mEntries; }  // inlined in 0x80416268, name descriptive

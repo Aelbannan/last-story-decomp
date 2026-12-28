@@ -106,7 +106,7 @@ public:
     // 0x80074EC8, name descriptive: sets the texture coordinates and the TEV stages of a material. The flags add stages
     // for shadows (2 and 0x10), the texture of a light (4 and 8) and a projected texture (0x20);
     // 1 keeps the numbers of the coordinates fixed.
-    void SetMaterialStages(const MaterialChunk* material, int flags, CoverageMap* light0, CoverageMap* light1,
+    void SetMaterialStages(const MaterialChunk* material, int flags, CoverageMap* coverageMap, CoverageMap* cloudMap,
                            const TextureProjectEffect* projection);
 
     // Sets the viewport and the scissor box to the whole screen. The name is descriptive.

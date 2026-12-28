@@ -60,7 +60,7 @@ public:
     int mTime;                     // +0x74, frames since the change of the state
     int mState;                    // +0x78
     int mAnswer;                   // +0x7C, -1 for none
-    int mChoiceNum;                // +0x80, set to 1 by 0x803B4C38
+    int mChoiceNum;                // +0x80, number of the lines of the text
     int mStickFree;                // +0x84, the stick has been let go since the window opened
 };
 

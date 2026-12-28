@@ -95,7 +95,7 @@ void PigeonManager::Unit::Update() {
     int calculate = 1;
     mFrameCount++;
     float distance = (atn::RenderManager::instance_->GetCamera().GetPosition() - mPosition).GetSquareLength();
-    mModel.SetAttribute(atn::ModelBase::ATTRIBUTE_40);
+    mModel.SetAttribute(atn::ModelBase::ATTRIBUTE_SKIP_HIDDEN_MOTION);
     const atn::RenderConfig* config = atn::RenderConfig::instance_;
     if (distance > config->mHalfMotion * config->mHalfMotion) {
         if (distance > config->mNoMotion) {

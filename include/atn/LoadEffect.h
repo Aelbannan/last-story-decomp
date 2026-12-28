@@ -105,8 +105,8 @@ struct EffectParam {
     unsigned int mOrbitLock;      // +0x0A0
     Vector3 mPosition;            // +0x0A4
     unsigned char mUnkB0[0xC];    // +0x0B0, never used
-    Vector3 mEmitterSpeed;        // +0x0BC
-    Vector3 mEmitterSpeedScale;   // +0x0C8
+    Vector3 mPositionAdd;         // +0x0BC: moves the emitter, not the particles
+    Vector3 mPositionScale;       // +0x0C8: factor for the position of the emitter
     Vector3 mPositionRandom;      // +0x0D4
     Vector3 mRotation;            // +0x0E0
     unsigned char mUnkEC[0xC];    // +0x0EC, never used
@@ -204,7 +204,7 @@ enum CurveFlag {
     CURVE_FLAG_ALPHA = 0x20,
     CURVE_FLAG_ORBIT_RADIUS = 0x40,
     CURVE_FLAG_ORBIT_ROTATION = 0x80,
-    CURVE_FLAG_100 = 0x100
+    CURVE_FLAG_TEXTURE_TRANS = 0x100
 };
 
 // Contents of the file, sizeof 0x44: cleared with memset by the constructor of LoadEffect. The name is descriptive.
@@ -216,7 +216,7 @@ struct EffectSub {
     };
     unsigned int mParamNum;      // +0x00
     EffectParam* mParams;        // +0x04
-    unsigned int mCount;         // +0x08
+    unsigned int mEntryNum;      // +0x08
     EffectEntry* mEntries;       // +0x0C
     unsigned int mEfpNum;        // +0x10
     EffectEfpParam* mEfps;       // +0x14

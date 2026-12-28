@@ -60,7 +60,7 @@ public:
     // Inlined in the game; the names are descriptive.
     void ResetAction();
     void ChangeActionMode(int mode);
-    void StartMotion(int motionNo, float frame, int loop, int force);
+    void StartMotion(int motionNo, float blend, int loop, int force);
     void StartAppearAction();
     void StartSwing();
     void StartPound();

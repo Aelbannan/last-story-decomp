@@ -121,11 +121,11 @@ public:
 
     void ExchangeSword(PlayerTask* player);  // inlined in 0x8026DB8C, the name is descriptive
     // Inlined everywhere, the name is descriptive. UpdateGuard is short enough to be inlined in Execute with it.
-    void StartMotion(int motionNo, int loop, float speed = 1.0f, float frame = 0.0f) {
+    void StartMotion(int motionNo, int loop, float speed = 1.0f, float blend = 0.0f) {
         mModel.SetActiveSetNum(1);
         mModel.SetMotionWeight(0, 1.0f);
         mModel.SetMotionSpeed(0, speed);
-        mModel.SetMotion(0, motionNo, frame, loop, 0, 0.1f, 1);
+        mModel.SetMotion(0, motionNo, blend, loop, 0, 0.1f, 1);
     }
 
     atn::LH_Binary mParamFile;      // +0x14B0, constructed at 0x80264DEC

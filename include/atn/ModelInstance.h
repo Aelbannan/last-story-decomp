@@ -46,7 +46,7 @@ public:
 // Member names without a source in their comment are descriptive.
 class ModelInstance : public IRender {
 public:
-    // Visibility per group of layers, tested against RenderManager::mKind in Render.
+    // Visibility per group of layers, tested against RenderManager::mLayerNo in Render.
     // The constructor clears the whole byte.
     union Flag {
         unsigned char mAll;

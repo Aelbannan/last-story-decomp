@@ -13,14 +13,14 @@ struct ColliNode;
 class ColliObject : public ColliBase {
 public:
     ColliObject();
-    virtual int Collide1(ColliResult* entry, int count, Sphere* query,
+    virtual int CollideSphere(ColliResult* entry, int count, Sphere* query,
                          unsigned int mask, unsigned int attribute);
-    virtual int Collide2(ColliResult* entry, int count, Segment* query,
+    virtual int CollideSegment(ColliResult* entry, int count, Segment* query,
                          unsigned int mask, unsigned int attribute);
-    virtual int Collide3(ColliResult* entry, int count, Capsule* query,
+    virtual int CollideCapsule(ColliResult* entry, int count, Capsule* query,
                          unsigned int mask, unsigned int attribute);
-    virtual void Update(int unused1, int color, int attrColor, int unused2);
-    virtual void GetGridPos(const ColliVec* vec);
+    virtual void Draw(int unused1, int color, int attrColor, int unused2);
+    virtual void UpdateGridPos(const ColliVec* vec);
 
     void LoadRequest(const char* name);
     int IsLoading();

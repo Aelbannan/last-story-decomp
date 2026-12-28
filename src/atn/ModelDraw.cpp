@@ -92,7 +92,7 @@ static inline void GetIndirectMatrix(Matrix3x4& matrix, const MaterialTexture* t
 
 void ModelDraw::Draw() {
     Matrix3x4 view = RenderManager::Order()->GetCamera().GetViewMtx();
-    if ((mAttributes & ModelBase::ATTRIBUTE_20000) && !gIsDepthOnly) {
+    if ((mAttributes & ModelBase::ATTRIBUTE_Z_PRE_PASS) && !gIsDepthOnly) {
         sDepthPass = 1;
         DrawNodes(mChunk->mNodes[0]);
         sDepthPass = 0;
@@ -303,7 +303,7 @@ void SetMaterial(const MeshChunk* mesh, const Material* material, const Scene* s
                           (GXTevColorChan)material->GetColorSwap().g, (GXTevColorChan)material->GetColorSwap().b,
                           (GXTevColorChan)material->GetColorSwap().a);
     // The reflection turns the triangles around.
-    if (RenderManager::instance_->mKind == 4 && material->IsCullBack() == 1) {
+    if (RenderManager::instance_->mLayerNo == 4 && material->IsCullBack() == 1) {
         device->SetRenderState(STATE_TYPE_CULL_BACK, 2);
     }
     GraphicsDevice::instance_->ApplyRenderStates();
@@ -423,6 +423,7 @@ void SetIndirectMatrices(const Material* material) {
                     max = std::max(max, indMatrix[row][column]);
                 }
             }
+            // BUG: only the largest value is tested, so a value below -1 is not noticed if another one is above it.
             if (max >= 1.0f || max < -1.0f) {
                 for (int row = 0; row < 2; row++) {
                     for (int column = 0; column < 3; column++) {
@@ -440,8 +441,9 @@ void SetIndirectMatrices(const Material* material) {
     }
 }
 
-// Sets the material for the shadow, a color that gets lighter with the distance.
-void SetShadowMaterial(const MeshChunk* mesh, const Material* material, const Shader* shader, bool isOpaque,
+// Sets the material for the shadow, a color that gets lighter with the distance. The model of the shadow LOD has no
+// alpha test.
+void SetShadowMaterial(const MeshChunk* mesh, const Material* material, const Shader* shader, bool isShadowLod,
                         float distance) {  // 0x8009CC28, name descriptive
     static float sFadeStart = 0.8f;  // 0x8087D818
 
@@ -468,7 +470,7 @@ void SetShadowMaterial(const MeshChunk* mesh, const Material* material, const Sh
         color.a = 1.0f;
     }
     GXColor matColor = color;
-    int alphaTest = !isOpaque;
+    int alphaTest = !isShadowLod;
     if (alphaTest) {
         alphaTest = material->IsAlphaTest();
     }
@@ -601,7 +603,7 @@ void ModelDraw::DrawMesh(const NodeChunk* node, const NodeDisplayList* displayLi
     if (sDepthPass && !HasFlag(material->mFlags, Material::FLAG_Z_PRE_PASS)) {
         return;
     }
-    const IRenderLayer* layer = RenderManager::instance_->GetLayer(RenderManager::instance_->mKind);
+    const IRenderLayer* layer = RenderManager::instance_->GetLayer(RenderManager::instance_->mLayerNo);
     unsigned char pass = material->mPass;
     if (!gIsDepthOnly && (pass & layer->GetPassMask()) != pass) {
         return;
@@ -671,10 +673,10 @@ void ModelDraw::DrawMesh(const NodeChunk* node, const NodeDisplayList* displayLi
         distance = (shadow->GetCamera().GetPosition() - mSphere.mCenter).GetLength();
     }
     if (flags & GraphicsDevice::MATERIAL_FLAG_COVERAGE) {
-        command.mLight = mLightCoverage != 0 ? mLightCoverage : mScene->GetCoverageMap(mSphere);
+        command.mCoverageMap = mLightCoverage != 0 ? mLightCoverage : mScene->GetCoverageMap(mSphere);
     }
     if (RenderManager::instance_->HasQueue() &&
-        (RenderConfig::instance_->mDeferred || RenderManager::instance_->mKind == 8)) {
+        (RenderConfig::instance_->mDeferred || RenderManager::instance_->mLayerNo == 8)) {
         RenderManager::instance_->AddMeshCommand(command);
     } else if (priority > 0) {
         RenderManager::instance_->AddMeshCommand(command);
@@ -738,13 +740,13 @@ void DrawMeshCommand(const DeferredMeshCommand* command, float distance) {
             device->SetRenderState(STATE_TYPE_ALPHA_REF, 0xC0);
             device->ApplyRenderStates();
         }
-        CoverageMap* light = command->mLight;
+        CoverageMap* coverageMap = command->mCoverageMap;
         if (mesh->mNormalNo != -1) {
             RenderConfig::instance_->mSimpleProject = 0;
         } else {
             RenderConfig::instance_->mSimpleProject = 1;
         }
-        GraphicsDevice::instance_->SetMaterialStages(shader->mChunk, flags, light, scene->GetCloudMap(),
+        GraphicsDevice::instance_->SetMaterialStages(shader->mChunk, flags, coverageMap, scene->GetCloudMap(),
                                                      command->mProjection);
         const MaterialChunk* chunk = shader->mChunk;
         int stage = chunk->mStageNum - 1;

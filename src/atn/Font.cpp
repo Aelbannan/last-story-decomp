@@ -307,6 +307,7 @@ void Font::DrawText(RenderManager* manager, float x, float y, float width, float
                         if (code != text[j]) {
                             break;
                         }
+                        // BUG: this doubles the width each time, which is too much from the third dash on.
                         charaWidth += charaWidth;
                         skip++;
                     }

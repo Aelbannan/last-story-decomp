@@ -167,6 +167,7 @@ void MindowsUInt::Activate() {
     MINDOWS_APPEND_UINT('E', 'e', 'e');
     MINDOWS_APPEND_UINT('F', 'f', 'f');
     if (MINDOWS_KEY(0xF1AE) || MINDOWS_KEY(0xF1C8)) {
+        // BUG: without a text this writes in front of mText; MINDOWS_BACKSPACE tests the length.
         char* end = mText + strlen(mText) - 1;
         *end = 0;
     }

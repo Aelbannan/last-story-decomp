@@ -276,11 +276,11 @@ bool SpecialEnemyBase::ShowTargetPoint(const TargetPoint& point) {
     return false;
 }
 
-void SpecialEnemyBase::PlayMotion(int motionNo, float speed, float frame, int loop, int force) {
+void SpecialEnemyBase::PlayMotion(int motionNo, float speed, float blend, int loop, int force) {
     mModel.SetMotionSpeed(0, speed);
     mModel.SetActiveSetNum(1);
     mModel.SetMotionWeight(0, 1.0f);
-    mModel.SetMotion(0, motionNo, frame, loop, force, 0.1f, 1);
+    mModel.SetMotion(0, motionNo, blend, loop, force, 0.1f, 1);
 }
 
 void SpecialEnemyBase::GetSyncState(SyncState* state) {

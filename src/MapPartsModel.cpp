@@ -62,7 +62,7 @@ void MapPartsModel::ParseOption(atn::CsvTab& csv) {
         } else if (strcmp(option, "PROJECTED_SHADOW") == 0) {
             mModel.SetAttribute(atn::ModelBase::ATTRIBUTE_SHADOW_PROJ);
         } else if (strcmp(option, "OFF_RENDER_3D_OBJECT") == 0) {
-            mModel.SetAttribute(atn::ModelBase::ATTRIBUTE_1000000);
+            mModel.SetAttribute(atn::ModelBase::ATTRIBUTE_OFF_RENDER_3D_OBJECT);
         } else if (strcmp(option, "POSITION") == 0) {
             position.x = atn::atof(csv.GetNextCell());
             position.y = atn::atof(csv.GetNextCell());

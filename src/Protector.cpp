@@ -436,14 +436,14 @@ void Protector::DrawModel() {
         return;
     }
     if (mOwner != 0) {
-        mModel.SetAttribute(atn::ModelBase::ATTRIBUTE_10000);
+        mModel.SetAttribute(atn::ModelBase::ATTRIBUTE_OWN_SCENE);
         mModel.mScene = mOwner->GetModel()->GetScene();
         if (mModel.GetScene() != 0) {
             const atn::ModelBase* model = mOwner->GetModel();
             mModel.mLightCoverage = mModel.GetScene()->GetCoverageMap(model->GetBoundSphere());
         }
     } else {
-        mModel.ClearAttribute(atn::ModelBase::ATTRIBUTE_10000);
+        mModel.ClearAttribute(atn::ModelBase::ATTRIBUTE_OWN_SCENE);
         mModel.mLightCoverage = 0;
     }
     mModel.DrawRegister();

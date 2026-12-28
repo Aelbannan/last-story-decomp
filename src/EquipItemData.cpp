@@ -69,9 +69,9 @@ void EquipItemData::ParseModel() {
             }
         } else if (strcmp(cell, "COPY_MOTION") == 0) {
             mCopyMotion = 1;
-            mModel.ClearAttribute(atn::ModelBase::ATTRIBUTE_1);
+            mModel.ClearAttribute(atn::ModelBase::ATTRIBUTE_NO_MOTION);
         } else if (strcmp(cell, "MOTION") == 0) {
-            if (!mModel.TestAttribute(atn::ModelBase::ATTRIBUTE_1)) {
+            if (!mModel.TestAttribute(atn::ModelBase::ATTRIBUTE_NO_MOTION)) {
                 char name[256];
                 strcpy(name, csv.GetNextCell());
                 mModel.LoadMotion(db::GetMotionIdFromMotionName(csv.GetNextCell()), name);

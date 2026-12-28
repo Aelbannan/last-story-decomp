@@ -151,11 +151,12 @@ void EfpInstance::Update(float step) {
     }
 }
 
-// 0x802383D8: the second test makes that it never starts anything
+// 0x802383D8
 int EfpInstance::Start(NB_EFF_DIRECTOR* director, const Emitter* emitter, int index) {
     if (mSub != 0) {
         return 0;
     }
+    // BUG: after the test above mSub is always 0, so nothing is ever started.
     if (mSub == 0) {
         return 0;
     }
@@ -202,7 +203,7 @@ void EfpInstance::CalcWorldValues(Vector3* position, float* scale, Color* color)
     Matrix3x4 matrix;
     Vector3 origin;
     CalcLocatorMatrix(&mLocator, &mMatrix, &matrix, &origin, 0);
-    // Written behind the matrix: the translation is not in a fourth row, so it stays and is added twice.
+    // BUG: written behind the matrix. The translation is not in a fourth row, so it stays and is added twice.
     matrix.m[3][0] = matrix.m[3][1] = matrix.m[3][2] = 0.0f;
     position->Transform(matrix);
     *position += origin;

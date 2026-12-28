@@ -309,7 +309,7 @@ void EnemyFieldMagician::Damaged(AttackInfo& info, int unused) {
             segment.mStart = start;
             segment.mEnd = end;
             atn::ColliResult* entries = gColliList->GetEntries();
-            if (mFieldColli[0].Collide2(entries, 0x100, &segment, 0, 0)) {
+            if (mFieldColli[0].CollideSegment(entries, 0x100, &segment, 0, 0)) {
                 CharaTask* attacker = info.mAttacker;
                 if (attacker->GetCtrlMode() == CONTROL_MODE_PROGRAM) {
                     switch (attacker->GetCtrlModeSub()) {

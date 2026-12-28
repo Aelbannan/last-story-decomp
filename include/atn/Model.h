@@ -58,9 +58,8 @@ public:
     // by that use.
     void CreateMotionBufferMaps();
 
-    // Calculates the node matrices from the current motions: ModelBase::CalcMatrixStack with mMotionBuffers.
     int UpdateMotion(int step);  // 0x80097E80: calculates the motion buffers; 0 does not move the motions on
-    // The same for this model, weak at 0x8000D430. Both are called CalcMatrixStack in LastWorld_tools.rso.
+    // Calculates the node matrices from mMotionBuffers. Weak at 0x8000D430, the name is in LastWorld_tools.rso.
     void CalcMatrixStack(NodeCallback callback) { ModelBase::CalcMatrixStack(mMotionBuffers.GetData(), callback); }
 
     void LoadMotion(int motionNo, const char* name);  // 0x80097A88
@@ -78,15 +77,16 @@ public:
     void UpdateUpperBodyMotion(int step);
     // 0x800991D0, name descriptive: motions of single nodes, the last two sets
     void UpdateNodeMotions(int step);
-    void SetHipsOffset(const char* nodeName, float offset, const char* motionName);  // 0x80099E9C
+    // 0x80099E9C, name descriptive: multiplies the height of a node, but not in the motions whose file name begins
+    // with motionName
+    void SetHipsScale(const char* nodeName, float scale, const char* motionName);
 
     void AddPBone(CsvTab& csv);                       // 0x800973C0, name descriptive: adds a bone
     void ResetPBones();                               // 0x80097510, name descriptive: resets the bones
     void UpdatePBones();                              // 0x8009757C, name descriptive: moves the bones
     void SetPBoneForce(Vector3& direction, float max, float min, int time);  // 0x80097750
-    // Starts a motion in one of the sets.
-    // 0x80097C08
-    void SetMotion(int set, int motionNo, float frame, int loop, int force, float blendSpeed, int movesEyes);
+    // 0x80097C08: starts a motion in one of the sets at its first frame; blend is the weight that it begins with.
+    void SetMotion(int set, int motionNo, float blend, int loop, int force, float blendSpeed, int movesEyes);
     void ClearMotion(int set, float blendSpeed);      // 0x80097CCC
     const Motion* GetMotion(int motionNo) const;      // 0x80097D40, 0 if the motion is not loaded
     // These two are inlined, the names are descriptive.
@@ -147,7 +147,7 @@ public:
     float mPBoneForceMin;                             // +0x3B8: third argument of 0x80097750
     int mPBoneForceTime;                              // +0x3BC: fourth argument of 0x80097750
     int mHipsNodeNo;                                  // +0x3C0: -1 if none (0x80099E9C)
-    float mHipsOffset;                                // +0x3C4
+    float mHipsScale;                                 // +0x3C4: factor for its height
     static_string<8, char> mHipsMotionName;           // +0x3C8: third argument of 0x80099E9C
 };
 

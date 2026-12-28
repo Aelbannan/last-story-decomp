@@ -11,9 +11,9 @@ namespace atn {
 
 class D2A_Task;
 
-// Save data access, sizeof 0x82E0. Primary vtable 0x80778AA4. The names of the methods without an address in their name
-// are from LastWorld_tools.rso, matched by their parameters;
-// those of the members and of the enumerators are descriptive.
+// Save data access, sizeof 0x82E0. Primary vtable 0x80778AA4. The names of the methods are from
+// LastWorld_tools.rso, matched by their parameters, unless their comment says something else; those of the members and
+// of the enumerators are descriptive.
 class NandManager : public Task {
 public:
     // Every running operation is an even number, the callback sets the number after it.
@@ -81,14 +81,14 @@ public:
     bool IsActive() const;  // 0x800A4460, name descriptive: a request is running or a task of it is shown
     int GetError(int result) const;       // 0x800A4494: number of the error for a result of the NAND library
 
-    // Whether the name exists and is a file, or a directory. A full path does not begin in the home directory if it
-    // starts with a slash.
-    int ExistFileOrDirectory(const char* name, int& error, int isFile, int isFullPath);  // 0x800A45D0
+    // Whether the name exists and is a file, or a directory. With inHomeDir the home directory is put before it,
+    // otherwise it is a full path.
+    int ExistFileOrDirectory(const char* name, int& error, int isFile, int inHomeDir);  // 0x800A45D0
     int GetFileLength(unsigned long& length, int& error);  // 0x800A472C, name descriptive: length of the open file
 
     // They start a request and return 1, or 0 and the error.
     int CreateFileRequest(const char* name, int size, int& error);  // 0x800A4794
-    // Both start a request and return 1. The last argument is not used by the first one.
+    // The first one always returns 1 and does not use the last argument.
     int SaveRequest(const char* name, const char* buffer, int size, int offset, int& error);  // 0x800A48B8
     int LoadRequest(const char* name, char* buffer, int size, int offset, int& error);        // 0x800A49C4
     int CheckRequest(int size, int fileNum, int& error);  // 0x800A4AD4, name descriptive: looks for free space

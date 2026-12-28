@@ -103,7 +103,7 @@ public:
     // that is already loaded or loading is used again. The name is descriptive.
     template <class T>
     T* Request(const char* name, int share);
-    void HideLoading();  // 0x8046EED8, name descriptive: freezes the task at +0x3EE0
+    void HideLoading();  // 0x8046EED8, name descriptive: hides the loading screen
 
     void DeleteUnusedCores();  // 0x8046E410, name descriptive: deletes the files without a reference and sorts mCores
 
@@ -148,7 +148,7 @@ public:
     int mLoadingSpeedUpWait;         // +0x3EE8: frames until the speed of the loading screen can be raised
     int mBatteryTested;              // +0x3EEC: the batteries were tested
     int mBatteryLow;                 // +0x3EF0: and are low
-    int mLoadingScreenEnabled;       // +0x3EF4: tested before HideLoading
+    int mLoadingScreenEnabled;       // +0x3EF4: 0 keeps the loading screen hidden
     int mUnk3EF8;                    // +0x3EF8, only set by the constructor
     std::string mUnk3EFC;            // +0x3EFC, only set by the constructor
     static_string<0x100, char> mTestDirectory;  // +0x3F08: directory whose files replace the others, "/test"

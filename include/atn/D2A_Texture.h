@@ -24,7 +24,8 @@ public:
     virtual int IsLoading();
     virtual void Slot6();
 
-    // Load another texture of the directory of the path. The other argument is always 1.
+    // Load the texture with the name at the end of the path; its directory and extension are not used. Without load,
+    // which is always 1, nothing is loaded.
     int LoadTexture(const char* file, int load);  // 0x801FD5A0, name descriptive: the picture
     int LoadMask(const char* file, int load);     // 0x801FDA20, name descriptive: the mask
     void GetRect(Vector4* uv, Vector4* maskUv);   // 0x801F9E70: parts of the two textures that are drawn

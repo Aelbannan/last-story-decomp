@@ -120,7 +120,7 @@ bool Em316LaserSphere::Query() {
             mAfterimageModels[i].SetMaterialState(3, 0, 0, 0, 0);
             atn::ModelBase& model = mAfterimageModels[i];
             model.SetColor(atn::Color(1.0f, 1.0f, 1.0f, atn::Lerp(1.0f, 0.0f, (i + 1) / 4.0f)));
-            mAfterimageModels[i].SetAttribute(atn::ModelBase::ATTRIBUTE_10);
+            mAfterimageModels[i].SetAttribute(atn::ModelBase::ATTRIBUTE_TRANSPARENT);
         }
         return true;
     }

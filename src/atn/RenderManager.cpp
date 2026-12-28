@@ -119,7 +119,7 @@ void RenderManager::CreateInstance() {
 }
 
 RenderManager::RenderManager()
-    : mUnk0FC(0.0f, 0.0f), mKind(-1), mSceneCallbackParam(0),
+    : mUnk0FC(0.0f, 0.0f), mLayerNo(-1), mSceneCallbackParam(0),
       mDepthRampBuffer(0), mRampBuffer(0), mUseReflectionCamera(0), mIsFogSet(0) {
     mReflectionEnabled = 0;
     mUseCameraPosition = 0;
@@ -227,9 +227,9 @@ struct CompareDepth {
     }
 };
 
-// Rectangle that is smaller than the screen by the given part on every side. Inlined twice in 0x800BDBC8; its own copy
-// is removed by the linker. It is not static,
-// because its 640 and 448 come before the 514 of that function (0x808810B0).
+// Rectangle in the middle of the screen; the sizes are parts of the size of the screen. Inlined twice in 0x800BDBC8;
+// its own copy is removed by the linker. It is not static, because its 640 and 448 come before the 514 of that function
+// (0x808810B0).
 void DrawSafeArea(float sizeX, float sizeY, unsigned int color) {
     float rateX = (1.0f - sizeX) * 0.5f;
     float rateY = (1.0f - sizeY) * 0.5f;
@@ -360,7 +360,7 @@ void RenderManager::Render() {
         if (i == 4 && mReflectionEnabled == 0) {
             continue;
         }
-        mKind = i;
+        mLayerNo = i;
         if (mLayers[i] != 0 && mLayers[i]->IsEnabled()) {
             mLayers[i]->Prepare(mLists[i]);
         }
@@ -377,7 +377,7 @@ void RenderManager::Render() {
         if (i == 4 && mReflectionEnabled == 0) {
             continue;
         }
-        mKind = i;
+        mLayerNo = i;
         if (mLayers[i] != 0 && mLayers[i]->IsEnabled() && mLists[i] != 0) {
             mMeshIndices.clear();
             mMeshCommands.clear();

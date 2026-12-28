@@ -124,7 +124,7 @@ bool Em101ElderZesyaSecond::Query() {
         mBarrierSphere.SetShape(shape);
         mBarrierSphere.SetFlags(atn::ColliBase::FLAG_ACTIVE | atn::ColliBase::FLAG_CHARA);
         mBarrierSphere.SetOwner(this);
-        mBarrierSphere.SetAttribute(atn::ColliAttribute::FLAG_PASS_ENEMY);
+        mBarrierSphere.SetAttributeFlags(atn::ColliAttribute::FLAG_PASS_ENEMY);
         if (mGimmick != 0) {
             mGimmick->SetTaskPause(0);
             mGimmick->FreezeTask();

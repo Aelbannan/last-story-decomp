@@ -75,7 +75,7 @@ void Augur::FindAugurChara() {
         mAugurChara->SetRotation(mRotation);
         SetState(STATE_WAIT);
         mAugurChara->CalcBaseMatrix();
-        mAugurChara->GetModel()->ClearAttribute(atn::ModelBase::ATTRIBUTE_40);
+        mAugurChara->GetModel()->ClearAttribute(atn::ModelBase::ATTRIBUTE_SKIP_HIDDEN_MOTION);
         mAugurChara->GetModel()->SetMotionBlend(0, 1.0f);
         mAugurChara->GetModel()->UpdateMotion(1);
         mAugurChara->GetModel()->CalcMatrixStack(0);

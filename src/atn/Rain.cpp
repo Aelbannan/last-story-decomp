@@ -26,7 +26,7 @@ void Rain::DebugDraw() {
 }
 
 void Rain::Render(RenderManager* render) {
-    if (render->GetKind() != 8) {
+    if (render->GetLayerNo() != 8) {
         return;
     }
     DrawDrops(render);

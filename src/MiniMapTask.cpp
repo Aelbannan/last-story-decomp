@@ -90,7 +90,7 @@ void SetMaterialAlpha(atn::ModelBase& model, const char* name, float alpha) {
         material->SetMatColor(color);
         if (alpha < 0.99f) {
             material->SetPixelMode(atn::Material::MODE_SEMI);
-            model.SetAttribute(atn::ModelBase::ATTRIBUTE_10);
+            model.SetAttribute(atn::ModelBase::ATTRIBUTE_TRANSPARENT);
         } else {
             material->SetPixelMode(atn::Material::MODE_OPACITY);
         }
@@ -109,7 +109,7 @@ void MiniMapTask::Draw() {
 
     mLowerLayer.mAlpha = mLowerLayer.IsInside(position) ? MAX(0.2f, mLowerLayer.mAlpha - 0.05f)
                                                         : MIN(1.0f, mLowerLayer.mAlpha + 0.05f);
-    mModel.ClearAttribute(atn::ModelBase::ATTRIBUTE_10);
+    mModel.ClearAttribute(atn::ModelBase::ATTRIBUTE_TRANSPARENT);
     SetMaterialAlpha(mModel, "m_house_alpha", mLowerLayer.mAlpha);
     SetMaterialAlpha(mModel, "m_line_alpha", mLowerLayer.mAlpha);
     SetMaterialAlpha(mModel, "m_road_alpha", mLowerLayer.mAlpha);
@@ -420,7 +420,7 @@ void MiniMapTask::Render(atn::RenderManager* render) {
     atn::GraphicsDevice::Order()->SetScissor((width - 0x100) / 2, (height - 0x100) / 2, 0x100, 0x100);
     layer->SetPassMask(flags & ~atn::Material::PASS_TRANSPARENT);
     mModel.Render(render);
-    if (mModel.IsUnk004_10()) {
+    if (mModel.HasTransparent()) {
         layer->SetPassMask(flags & ~atn::Material::PASS_OPAQUE);
         mModel.Render(render);
     }
@@ -499,7 +499,7 @@ void MiniMapTask::RenderWholeMap(atn::RenderManager* manager) {
     atn::IRenderLayer* layer = atn::RenderManager::Order()->GetLayer(0x10);
     int flags = layer->GetPassMask();
     layer->SetPassMask(flags & ~atn::Material::PASS_OPAQUE);
-    mModel.SetAttribute(atn::ModelBase::ATTRIBUTE_10);
+    mModel.SetAttribute(atn::ModelBase::ATTRIBUTE_TRANSPARENT);
     for (unsigned int i = 0; i < mModel.GetMaterialSet().mMaterials.size(); i++) {
         atn::Material* material = mModel.GetMaterialSet().mMaterials[i];
         atn::Color color(material->GetMatColor());

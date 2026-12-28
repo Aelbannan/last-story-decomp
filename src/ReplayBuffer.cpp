@@ -95,7 +95,7 @@ void SetRecordedPose(atn::Model* model, const ReplayMotion* motions, int num, co
         }
         model->mMotionSets[i] = set;
     }
-    model->ClearAttribute(atn::ModelBase::ATTRIBUTE_40);
+    model->ClearAttribute(atn::ModelBase::ATTRIBUTE_SKIP_HIDDEN_MOTION);
     model->UpdateMotion(1);
     if (chara != 0) {
         atn::MotionBuffer* buffer = &model->mMotionBuffers[0];

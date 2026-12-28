@@ -174,14 +174,14 @@ void EffectManager::GroupSetSpeed(const void* key, int group, const Vector3* spe
     mDirector.GroupSetSpeed(key, group, *speed);
 }
 
-void EffectManager::GroupSetStepScale(const void* key, int group, float step) {
+void EffectManager::GroupSetStepScale(const void* key, int group, float scale) {
     for (unsigned int i = 0; i < mEfpInfos.size(); i++) {
         EfpInfo& info = mEfpInfos[i];
         if (info.mKey == key && (info.mGroup == group || group == eff::GROUP_ANY)) {
-            info.mStep = step;
+            info.mStep = scale;
         }
     }
-    mDirector.GroupSetStepScale(key, group, step);
+    mDirector.GroupSetStepScale(key, group, scale);
 }
 
 void EffectManager::StopFile(const EffFile* eff) {
@@ -372,7 +372,7 @@ void EffectManager::UpdateEfpInfo(const void* key, int group, int kind) {
     }
     const EfpData* data;
     for (EfpInfo* info = mEfpInfos.begin(); info != mEfpInfos.end();) {
-        if ((info->mFlags & FLAG_2) == FLAG_2) {
+        if ((info->mFlags & FLAG_STOPPED) == FLAG_STOPPED) {
             ++info;
             continue;
         }

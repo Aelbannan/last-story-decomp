@@ -25,7 +25,7 @@
 // The sound library reads these; their names are descriptive.
 int gArchiveReadDone;              // 0x8087EE80: a read of nw4r::snd::DvdSoundArchive has ended
 int gArchiveReadResult;            // 0x8087EE84: its result
-unsigned int* gStreamDirFlags;     // 0x8087EE88: one bit for each sound that has the third column of the table
+unsigned int* gStreamDirFlags;     // 0x8087EE88: one bit for each file whose fourth column is above 0
 char* gStreamDirectory;            // 0x8087EE8C: "stream"
 
 atn::AudioDevice* atn::AudioDevice::instance_;

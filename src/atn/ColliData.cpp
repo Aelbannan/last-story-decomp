@@ -306,7 +306,7 @@ int HitCapsuleNodes(ColliResult* entry, int count, const Capsule& query, const C
     return hits;
 }
 
-// Does the box of the node touch the shape, or the range between two heights. Inlined below, names descriptive.
+// Does the shape touch the box of the node, or a part of it along z. Inlined below, names descriptive.
 static inline bool IsInBox(const ColliTreeNode* node, const Sphere& query) {
     if (node->mBox.mMin.x > query.mCenter.x + query.mRadius) {
         return false;

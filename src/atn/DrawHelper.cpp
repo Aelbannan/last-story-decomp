@@ -800,7 +800,7 @@ void DrawHelper::DrawColliTree(ColliTree* tree, int unused1, int color, int attr
     RenderManager::instance_->AddRender(command, 13, depth);
 }
 
-void DrawHelper::DrawBox(const Vector3& center, const Vector3& size, float depth, unsigned int color,
+void DrawHelper::DrawBox(const Vector3& center, const Vector3& halfSize, float depth, unsigned int color,
                          const Matrix3x4* matrix) {
     ComDrawLine* command = mCommands.New<ComDrawLine>();
     if (command == 0) {
@@ -810,26 +810,26 @@ void DrawHelper::DrawBox(const Vector3& center, const Vector3& size, float depth
     if (vertices == 0) {
         return;
     }
-    vertices[0].mPosition.Set(-size.x, -size.y, size.z);
-    vertices[1].mPosition.Set(-size.x, size.y, size.z);
-    vertices[2].mPosition.Set(size.x, size.y, size.z);
-    vertices[3].mPosition.Set(-size.x, -size.y, size.z);
-    vertices[4].mPosition.Set(size.x, -size.y, size.z);
-    vertices[5].mPosition.Set(size.x, size.y, size.z);
-    vertices[6].mPosition.Set(size.x, size.y, -size.z);
-    vertices[7].mPosition.Set(size.x, -size.y, size.z);
-    vertices[8].mPosition.Set(size.x, -size.y, -size.z);
-    vertices[9].mPosition.Set(size.x, size.y, -size.z);
-    vertices[10].mPosition.Set(-size.x, size.y, -size.z);
-    vertices[11].mPosition.Set(size.x, -size.y, -size.z);
-    vertices[12].mPosition.Set(-size.x, -size.y, -size.z);
-    vertices[13].mPosition.Set(-size.x, size.y, -size.z);
-    vertices[14].mPosition.Set(-size.x, size.y, size.z);
-    vertices[15].mPosition.Set(-size.x, -size.y, -size.z);
-    vertices[16].mPosition.Set(-size.x, -size.y, size.z);
-    vertices[17].mPosition.Set(size.x, -size.y, -size.z);
-    vertices[18].mPosition.Set(size.x, size.y, -size.z);
-    vertices[19].mPosition.Set(-size.x, size.y, size.z);
+    vertices[0].mPosition.Set(-halfSize.x, -halfSize.y, halfSize.z);
+    vertices[1].mPosition.Set(-halfSize.x, halfSize.y, halfSize.z);
+    vertices[2].mPosition.Set(halfSize.x, halfSize.y, halfSize.z);
+    vertices[3].mPosition.Set(-halfSize.x, -halfSize.y, halfSize.z);
+    vertices[4].mPosition.Set(halfSize.x, -halfSize.y, halfSize.z);
+    vertices[5].mPosition.Set(halfSize.x, halfSize.y, halfSize.z);
+    vertices[6].mPosition.Set(halfSize.x, halfSize.y, -halfSize.z);
+    vertices[7].mPosition.Set(halfSize.x, -halfSize.y, halfSize.z);
+    vertices[8].mPosition.Set(halfSize.x, -halfSize.y, -halfSize.z);
+    vertices[9].mPosition.Set(halfSize.x, halfSize.y, -halfSize.z);
+    vertices[10].mPosition.Set(-halfSize.x, halfSize.y, -halfSize.z);
+    vertices[11].mPosition.Set(halfSize.x, -halfSize.y, -halfSize.z);
+    vertices[12].mPosition.Set(-halfSize.x, -halfSize.y, -halfSize.z);
+    vertices[13].mPosition.Set(-halfSize.x, halfSize.y, -halfSize.z);
+    vertices[14].mPosition.Set(-halfSize.x, halfSize.y, halfSize.z);
+    vertices[15].mPosition.Set(-halfSize.x, -halfSize.y, -halfSize.z);
+    vertices[16].mPosition.Set(-halfSize.x, -halfSize.y, halfSize.z);
+    vertices[17].mPosition.Set(halfSize.x, -halfSize.y, -halfSize.z);
+    vertices[18].mPosition.Set(halfSize.x, halfSize.y, -halfSize.z);
+    vertices[19].mPosition.Set(-halfSize.x, halfSize.y, halfSize.z);
     for (unsigned int i = 0; i < 20; i++) {
         if (matrix != 0) {
             vertices[i].mPosition.Transform(*matrix);
@@ -1002,6 +1002,7 @@ void DrawHelper::DrawArrow(const Vector3& start, const Vector3& end, float depth
     command->mNumPrimitives = 1;
     command->mNumVertices = 2;
     command->mVertices = vertices;
+    // BUG: mZWrite of this command is never set.
     RenderManager::instance_->AddRender(command, 13, depth);
 
     command = mCommands.New<ComDrawLine>();

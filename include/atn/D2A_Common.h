@@ -71,7 +71,7 @@ public:
     unsigned short mType;        // +0x08, as in D2A_Data::AddPart
     unsigned short mIndex;       // +0x0A, number of the part in the file
     unsigned short mParentIndex;  // +0x0C, mIndex of mParent
-    unsigned short mShadowKind;  // +0x0E, 0: no shadow
+    unsigned short mShadowKind;  // +0x0E, 0: no shadow, 1: one, 2 and 3: outline of four and eight copies
     unsigned int mFlags;         // +0x10, of a texture: 8: has a mask
     float mStartFrame;           // +0x14, drawn from here to mEndFrame
     float mEndFrame;              // +0x18

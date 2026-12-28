@@ -1643,7 +1643,7 @@ void GameEventScript::UpdateAllPages(int init) {
                     if (page != 0 &&
                         (page->mFlags & gs::EventScript::FLAG_COLLISION) == gs::EventScript::FLAG_COLLISION) {
                         mColliBoxes[i].SetFlags(atn::ColliBase::FLAG_ACTIVE);
-                        mColliBoxes[i].SetAttribute(box.mAttribute);
+                        mColliBoxes[i].SetAttributeFlags(box.mAttribute);
                         mColliBoxes[i].SetAttributeId(box.mAttributeId);
                         mColliBoxes[i].SetFlag(atn::ColliBase::FLAG_BIRD_VIEW,
                                                (page->mFlags & gs::EventScript::FLAG_BIRD_VIEW) ==

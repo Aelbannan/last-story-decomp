@@ -14,7 +14,7 @@
 namespace atn {
 
 static int sNodeOffset;    // place of the next node in mNodeBuffer
-static int sIsSingleNode;  // the next node is the first one, which goes to mValueBuffer
+static int sIsFirstLeaf;  // the next number or variable is the first one, which goes to mValueBuffer
 
 static inline bool IsInt(const char* text) {
     return strncmp(text, "INT", 3) == 0;
@@ -141,7 +141,7 @@ int ParseTree::Parse(const char* text) {
             memset(mNodeBuffer, 0, size);
         }
         sNodeOffset = 0;
-        sIsSingleNode = 1;
+        sIsFirstLeaf = 1;
         mRoot = Build(text, -1);
     }
     if (mRoot == 0) {
@@ -294,6 +294,7 @@ BaseNode* ParseTree::Build(const char* text, int function) {
                     last = node;
                 }
             } else {
+                // BUG: in the second operand of a function this takes the whole function as its left side.
                 node->SetLeft(root);
                 root = node;
                 last = node;
@@ -313,9 +314,9 @@ BaseNode* ParseTree::CreateLeaf(const char* text) {
 
 ValueNode* ParseTree::CreateValue() {
     ValueNode* node;
-    if (sIsSingleNode) {
+    if (sIsFirstLeaf) {
         node = new (mValueBuffer) ValueNode();
-        sIsSingleNode = 0;
+        sIsFirstLeaf = 0;
     } else {
         node = new (mNodeBuffer + sNodeOffset) ValueNode();
         sNodeOffset += sizeof(ValueNode);
@@ -325,9 +326,9 @@ ValueNode* ParseTree::CreateValue() {
 
 VariableNode* ParseTree::CreateVariable() {
     VariableNode* node;
-    if (sIsSingleNode) {
+    if (sIsFirstLeaf) {
         node = new (mValueBuffer) VariableNode();
-        sIsSingleNode = 0;
+        sIsFirstLeaf = 0;
     } else {
         node = new (mNodeBuffer + sNodeOffset) VariableNode();
         sNodeOffset += sizeof(VariableNode);
@@ -383,6 +384,7 @@ void ParseByteCode::Write(unsigned char* code, const BaseNode* node, int* positi
             Write(code, op->GetLeft(), position);
         }
         Write(code, op->GetRight(), position);
+        // BUG: '%' is read as an operator, but has no code.
         switch (op->GetOperator()) {
         case '+':
             code[(*position)++] = CODE_ADD;

@@ -69,35 +69,38 @@ class ModelBase : public IRender {
 public:
     typedef boost::function<void(Matrix3x4*, const NodeChunk&, const ModelNodeCallbackContext&)> NodeCallback;
 
-    // The type name is in LastWorld_tools.rso. The flags with a word are named after the texts of the debug menu
-    // (AddAttributesToMindows, "Shadow Caster" at 0x80732540 and the following); the others are unknown.
+    // The type name is in LastWorld_tools.rso. SHADOW_CASTER, SHADOW_RECEIVER, COVERAGE_RECEIVER, REFLECT, REFRACT,
+    // FORCE_REFLECT, OCCLUDER, INVERTED and SHADOW_PROJ are named after the texts of the debug menu
+    // (AddAttributesToMindows, "Shadow Caster" at 0x80732540 and the following), OFF_RENDER_3D_OBJECT after the word
+    // that sets it in the files of the map parts. The names of the others are descriptive.
     enum ATTRIBUTE_FLAG {
-        ATTRIBUTE_1 = 0x1,
+        ATTRIBUTE_NO_MOTION = 0x1,                    // Model does not allocate its motions
         ATTRIBUTE_OCCLUDER = 0x2,
         ATTRIBUTE_SHADOW_CASTER = 0x4,
         ATTRIBUTE_SHADOW_RECEIVER = 0x8,
-        ATTRIBUTE_10 = 0x10,
-        ATTRIBUTE_20 = 0x20,
-        ATTRIBUTE_40 = 0x40,
+        ATTRIBUTE_TRANSPARENT = 0x10,                 // has something for the layer of the transparent parts
+        ATTRIBUTE_OPAQUE = 0x20,                      // has something for the layer of the opaque parts
+        // while the model is not visible the motions are not calculated, only their frames go on
+        ATTRIBUTE_SKIP_HIDDEN_MOTION = 0x40,
         ATTRIBUTE_INVERTED = 0x80,
         ATTRIBUTE_COVERAGE_RECEIVER = 0x100,
-        ATTRIBUTE_200 = 0x200,
+        ATTRIBUTE_ADD_MINDOWS = 0x200,                // the materials are added to the debug menu
         ATTRIBUTE_REFLECT = 0x400,
         ATTRIBUTE_REFRACT = 0x800,
         ATTRIBUTE_FORCE_REFLECT = 0x1000,
-        ATTRIBUTE_2000 = 0x2000,
-        ATTRIBUTE_4000 = 0x4000,
+        ATTRIBUTE_USE_FRAME_BUFFER = 0x2000,          // a material shows the picture behind the model
+        ATTRIBUTE_OUTLINE = 0x4000,                   // see SetOutline
         ATTRIBUTE_SHADOW_PROJ = 0x8000,
-        ATTRIBUTE_10000 = 0x10000,
-        ATTRIBUTE_20000 = 0x20000,
-        ATTRIBUTE_40000 = 0x40000,
+        ATTRIBUTE_OWN_SCENE = 0x10000,                // mScene is not chosen by the RenderManager
+        ATTRIBUTE_Z_PRE_PASS = 0x20000,               // a material writes the depth first
+        ATTRIBUTE_USE_REFLECTION = 0x40000,           // a material shows the reflection
         ATTRIBUTE_TEXTURE_PROJECT = 0x80000,
         ATTRIBUTE_CLOUD_MAP = 0x100000,
         ATTRIBUTE_NO_CLOUD_MAP = 0x200000,
         ATTRIBUTE_400000 = 0x400000,
-        ATTRIBUTE_800000 = 0x800000,
-        ATTRIBUTE_1000000 = 0x1000000,
-        ATTRIBUTE_2000000 = 0x2000000,
+        ATTRIBUTE_MATERIAL_VISIBLE = 0x800000,        // mMaterialVisible is used
+        ATTRIBUTE_OFF_RENDER_3D_OBJECT = 0x1000000,   // not drawn with the opaque and the transparent parts
+        ATTRIBUTE_NO_OCCLUSION = 0x2000000,           // drawn without asking the occluders
     };
 
     // One level of detail, sizeof 0x18.
@@ -328,11 +331,11 @@ public:
     void CopyNodeMatrices(const ModelBase& model);  // removed by the linker, see Model.cpp
 
     // Inlined in 0x8008CD60 and 0x8008D78C; the names are descriptive.
-    bool IsNotUnk1() const { return !TestAttribute(ATTRIBUTE_1); }  // inlined in 0x8008D78C, descriptive
+    bool HasMotions() const { return !TestAttribute(ATTRIBUTE_NO_MOTION); }  // inlined in 0x8008D78C
     const OccluderChunk* GetOccluder() const { return mLod[0].mHandle.GetOccluder(); }
     const OccluderTree* GetOccluderTree() const { return mLod[0].mHandle.GetOccluderTree(); }
     bool IsOccluder() const { return (mAttributes & ATTRIBUTE_OCCLUDER) == ATTRIBUTE_OCCLUDER || GetOccluder(); }
-    bool IsOccluderOrInverted() const { return IsOccluder() || GetOccluderTree(); }
+    bool IsAnyOccluder() const { return IsOccluder() || GetOccluderTree(); }
     void RenderVisible(RenderManager* render);  // inlined in Render, the name is descriptive
     // Bounding sphere of the model for the shadow. Inlined in 0x8008D78C and 0x8008FA24; the name is descriptive.
     Sphere GetShadowSphere() const {
@@ -343,7 +346,7 @@ public:
         sphere.mCenter = matrix * sphere.mCenter;
         return sphere;
     }
-    bool IsSceneAutomatic() const { return !TestAttribute(ATTRIBUTE_10000); }
+    bool IsSceneAutomatic() const { return !TestAttribute(ATTRIBUTE_OWN_SCENE); }
     unsigned int GetAttributes() const { return mAttributes; }  // inlined in 0x8009E6EC, the name is descriptive
     bool HasReflection() const { return TestAttribute(ATTRIBUTE_REFLECT) || TestAttribute(ATTRIBUTE_REFRACT); }
     bool IsReflectionEnabled() const {
@@ -424,7 +427,7 @@ public:
         SetScale(MAX(scale.x, MAX(scale.y, scale.z)));
     }
 
-    bool IsUnk004_10() const { return (mAttributes & 0x10) == 0x10; }  // 0x804ABF08
+    bool HasTransparent() const { return (mAttributes & 0x10) == 0x10; }  // 0x804ABF08, name descriptive
     const ModelMaterialSet& GetMaterialSet() const { return mMaterialSet; }  // 0x804AC3C8
 
     // Inlined in 0x80145334, 0x80454D4C and 0x80454F08; the name is descriptive.

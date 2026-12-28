@@ -368,7 +368,7 @@ void Em305Vampire::UpdateCollision() {
         end += endOffset;
         mColliCapsule.Set(start, end, mCollisionRadius);
     }
-    mColliCapsule.SetAttribute(atn::ColliAttribute::FLAG_PASS_ENEMY);
+    mColliCapsule.SetAttributeFlags(atn::ColliAttribute::FLAG_PASS_ENEMY);
 }
 
 void Em305Vampire::UpdateMove() {

@@ -54,7 +54,7 @@ bool SparkCube::Query() {
         mColli.SetOwner(this);
         mColli.SetFlags(atn::ColliBase::FLAG_GIMMICK);
         if (mId == 48000) {
-            mColli.SetAttribute(atn::ColliAttribute::FLAG_PASS_CAMERA | atn::ColliAttribute::FLAG_PASS_SIGHT |
+            mColli.SetAttributeFlags(atn::ColliAttribute::FLAG_PASS_CAMERA | atn::ColliAttribute::FLAG_PASS_SIGHT |
                                 atn::ColliAttribute::FLAG_PASS_PLAYER | atn::ColliAttribute::FLAG_PASS_FRIEND |
                                 atn::ColliAttribute::FLAG_PASS_ENEMY);
         } else {

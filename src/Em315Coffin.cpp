@@ -65,7 +65,7 @@ bool Em315Coffin::Query() {
         return false;
     }
     mCoffinAITable.mBattleMoveRange = 5.0f * mCollisionRadius;
-    mModel.SetHipsOffset("hips", 0.5f, "em305");
+    mModel.SetHipsScale("hips", 0.5f, "em305");
     ReadParameter(mDbFile.GetBuffer(), mDbFile.GetSize());
     mStatus.mImmuneCondition |= CharaStatus::COND_SLEEP | CharaStatus::COND_DIZZY | CharaStatus::COND_BETOBETO;
     mStatus.mImmuneCondition |= CharaStatus::COND_SLIP;
@@ -556,7 +556,7 @@ void Em315Coffin::UpdateColliCapsule() {
     offset.Transform(matrix);
     end += offset;
     mColliCapsule.Set(start, end, mColliSphere.mRadius);
-    mColliCapsule.SetAttribute(atn::ColliAttribute::FLAG_PASS_ENEMY);
+    mColliCapsule.SetAttributeFlags(atn::ColliAttribute::FLAG_PASS_ENEMY);
 }
 
 void Em315Coffin::StartRayEffect() {

@@ -11,9 +11,9 @@ struct StateBlock {
     unsigned int mAlphaFunc : 3;   // 1: index of a table of GXCompare values
     unsigned int mAlphaRef : 8;    // 2
     unsigned int mBlend : 1;       // 3
-    unsigned int mBlendSrc : 3;    // 4: index of a table of GXBlendFactor values
+    unsigned int mBlendSrc : 3;    // 4: index of a table of GXBlendFactor values, only 0 to 7
     unsigned int mBlendDst : 3;    // 5
-    unsigned int mCullBack : 1;    // 6
+    unsigned int mCullBack : 1;    // 6: index of a table of GXCullMode values: 0 none, 1 back
     unsigned int mFog : 1;         // 7: not used by 0x800761A8
     unsigned int mDepthTest : 1;   // 8
     unsigned int mDepthFunc : 3;   // 9

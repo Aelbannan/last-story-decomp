@@ -43,7 +43,7 @@ bool ColliBase::IsNearGridPos(const ColliAreaCheckInfo& position) const {
     return false;
 }
 
-int ColliSphere::Collide1(ColliResult* entry, int count, Sphere* query, unsigned int mask,
+int ColliSphere::CollideSphere(ColliResult* entry, int count, Sphere* query, unsigned int mask,
                           unsigned int attribute) {
     if (count > 0 && HitSphereSphere(entry, *query, mShape)) {
         entry->mAttribute = &mData;
@@ -53,7 +53,7 @@ int ColliSphere::Collide1(ColliResult* entry, int count, Sphere* query, unsigned
     return 0;
 }
 
-int ColliSphere::Collide2(ColliResult* entry, int count, Segment* query, unsigned int mask,
+int ColliSphere::CollideSegment(ColliResult* entry, int count, Segment* query, unsigned int mask,
                           unsigned int attribute) {
     if (count > 0 && HitSegmentSphere(entry, *query, mShape)) {
         entry->mAttribute = &mData;
@@ -63,7 +63,7 @@ int ColliSphere::Collide2(ColliResult* entry, int count, Segment* query, unsigne
     return 0;
 }
 
-int ColliSphere::Collide3(ColliResult* entry, int count, Capsule* query, unsigned int mask,
+int ColliSphere::CollideCapsule(ColliResult* entry, int count, Capsule* query, unsigned int mask,
                           unsigned int attribute) {
     if (count > 0 && HitCapsuleSphere(entry, *query, mShape)) {
         entry->mAttribute = &mData;
@@ -73,19 +73,19 @@ int ColliSphere::Collide3(ColliResult* entry, int count, Capsule* query, unsigne
     return 0;
 }
 
-void ColliSphere::Update(int unused1, int color, int attrColor, int unused2) {
+void ColliSphere::Draw(int unused1, int color, int attrColor, int unused2) {
     DrawHelper::instance_->DrawLineSphere(mShape.mCenter, mShape.mRadius, 0.0f, 0xFF00FF00);
 }
 
-void ColliSphere::GetGridPos(const ColliVec* vec) {
+void ColliSphere::UpdateGridPos(const ColliVec* vec) {
     Vector3 grid = mShape.mCenter - vec->mOrigin;
-    grid /= vec->mW;
+    grid /= vec->mCellSize;
     mAreaInfo.mX = (int)grid.x;
     mAreaInfo.mY = (int)grid.z;
-    mAreaInfo.mSize = (int)(mShape.mRadius / vec->mW) + 1;
+    mAreaInfo.mSize = (int)(mShape.mRadius / vec->mCellSize) + 1;
 }
 
-int ColliCapsule::Collide1(ColliResult* entry, int count, Sphere* query, unsigned int mask,
+int ColliCapsule::CollideSphere(ColliResult* entry, int count, Sphere* query, unsigned int mask,
                            unsigned int attribute) {
     if (count > 0) {
         if ((mFlags & FLAG_CHARA) == FLAG_CHARA && 3.0f * mShape.mRadius < query->mRadius) {
@@ -110,7 +110,8 @@ int ColliCapsule::Collide1(ColliResult* entry, int count, Sphere* query, unsigne
     return 0;
 }
 
-int ColliCapsule::Collide2(ColliResult* entry, int count, Segment* query, unsigned int mask, unsigned int attribute) {
+int ColliCapsule::CollideSegment(ColliResult* entry, int count, Segment* query, unsigned int mask,
+                                 unsigned int attribute) {
     if (count > 0) {
         if ((mask & ColliList::QUERY_UPRIGHT) == ColliList::QUERY_UPRIGHT && (mFlags & FLAG_UPRIGHT) == FLAG_UPRIGHT) {
             Capsule shape = mShape;
@@ -134,7 +135,7 @@ int ColliCapsule::Collide2(ColliResult* entry, int count, Segment* query, unsign
     return 0;
 }
 
-int ColliCapsule::Collide3(ColliResult* entry, int count, Capsule* query, unsigned int mask,
+int ColliCapsule::CollideCapsule(ColliResult* entry, int count, Capsule* query, unsigned int mask,
                            unsigned int attribute) {
     if (count > 0 && HitCapsuleCapsule(entry, *query, mShape)) {
         entry->mAttribute = &mData;
@@ -144,18 +145,18 @@ int ColliCapsule::Collide3(ColliResult* entry, int count, Capsule* query, unsign
     return 0;
 }
 
-void ColliCapsule::Update(int unused1, int color, int attrColor, int unused2) {
+void ColliCapsule::Draw(int unused1, int color, int attrColor, int unused2) {
     atn::DrawHelper::instance_->DrawCapsule(mShape.mStart, mShape.mEnd, mShape.mRadius, 0.0f, 0xFF00FF00);
 }
 
-void ColliCapsule::GetGridPos(const ColliVec* vec) {
+void ColliCapsule::UpdateGridPos(const ColliVec* vec) {
     Vector3 start = mShape.mStart - vec->mOrigin;
     Vector3 end = mShape.mEnd - vec->mOrigin;
     Vector3 grid = (start + end) * 0.5f;
-    grid /= vec->mW;
+    grid /= vec->mCellSize;
     mAreaInfo.mX = (int)grid.x;
     mAreaInfo.mY = (int)grid.z;
-    mAreaInfo.mSize = (int)((mShape.mRadius + (end - start).GetLength()) / vec->mW) + 1;
+    mAreaInfo.mSize = (int)((mShape.mRadius + (end - start).GetLength()) / vec->mCellSize) + 1;
 }
 
 void ColliBox::SetBox(const Vector3& position, const Vector3& rotation, const Vector3& halfSize) {
@@ -208,7 +209,7 @@ void ColliBox::SetTriangle(Triangle* triangle, const Vector3& vertex0, const Vec
     triangle->mRadius = (vertex0 - triangle->mCenter).GetLength();
 }
 
-int ColliBox::Collide1(ColliResult* entry, int count, Sphere* query, unsigned int mask,
+int ColliBox::CollideSphere(ColliResult* entry, int count, Sphere* query, unsigned int mask,
                        unsigned int attribute) {
     if (count > 0 && IsOverlap(*query, mShape)) {
         int hits = 0;
@@ -228,7 +229,7 @@ int ColliBox::Collide1(ColliResult* entry, int count, Sphere* query, unsigned in
     return 0;
 }
 
-int ColliBox::Collide2(ColliResult* entry, int count, Segment* query, unsigned int mask,
+int ColliBox::CollideSegment(ColliResult* entry, int count, Segment* query, unsigned int mask,
                        unsigned int attribute) {
     if (count > 0 && IsOverlap(*query, mShape)) {
         int hits = 0;
@@ -248,7 +249,7 @@ int ColliBox::Collide2(ColliResult* entry, int count, Segment* query, unsigned i
     return 0;
 }
 
-int ColliBox::Collide3(ColliResult* entry, int count, Capsule* query, unsigned int mask,
+int ColliBox::CollideCapsule(ColliResult* entry, int count, Capsule* query, unsigned int mask,
                        unsigned int attribute) {
     if (count > 0 && IsOverlap(*query, mShape)) {
         int hits = 0;
@@ -268,19 +269,19 @@ int ColliBox::Collide3(ColliResult* entry, int count, Capsule* query, unsigned i
     return 0;
 }
 
-void ColliBox::Update(int unused1, int color, int attrColor, int unused2) {
+void ColliBox::Draw(int unused1, int color, int attrColor, int unused2) {
     DrawHelper::instance_->DrawBox(Vector3(0.0f, 0.0f, 0.0f), mShape.mHalfSize, 0.0f, 0xFF00FF00, &mShape.mMatrix);
 }
 
-void ColliBox::GetGridPos(const ColliVec* vec) {
+void ColliBox::UpdateGridPos(const ColliVec* vec) {
     Sphere bound;
     bound.mCenter = mShape.mMatrix.GetTranslation();
     bound.mRadius = mShape.mHalfSize.GetLength();
     Vector3 grid = bound.mCenter - vec->mOrigin;
-    grid /= vec->mW;
+    grid /= vec->mCellSize;
     mAreaInfo.mX = (int)grid.x;
     mAreaInfo.mY = (int)grid.z;
-    mAreaInfo.mSize = (int)(bound.mRadius / vec->mW) + 1;
+    mAreaInfo.mSize = (int)(bound.mRadius / vec->mCellSize) + 1;
 }
 
 ColliObject::ColliObject() : ColliBase(3), mColliData(0) {
@@ -303,7 +304,7 @@ int ColliObject::IsLoading() {
     return 0;
 }
 
-int ColliObject::Collide1(ColliResult* entry, int count, Sphere* query, unsigned int mask,
+int ColliObject::CollideSphere(ColliResult* entry, int count, Sphere* query, unsigned int mask,
                           unsigned int attribute) {
     if (!IsOverlap(*query, mBound)) {
         return 0;
@@ -315,7 +316,7 @@ int ColliObject::Collide1(ColliResult* entry, int count, Sphere* query, unsigned
     return hits;
 }
 
-int ColliObject::Collide2(ColliResult* entry, int count, Segment* query, unsigned int mask,
+int ColliObject::CollideSegment(ColliResult* entry, int count, Segment* query, unsigned int mask,
                           unsigned int attribute) {
     if (!IsOverlap(*query, mBound)) {
         return 0;
@@ -327,7 +328,7 @@ int ColliObject::Collide2(ColliResult* entry, int count, Segment* query, unsigne
     return hits;
 }
 
-int ColliObject::Collide3(ColliResult* entry, int count, Capsule* query, unsigned int mask,
+int ColliObject::CollideCapsule(ColliResult* entry, int count, Capsule* query, unsigned int mask,
                           unsigned int attribute) {
     if (!IsOverlap(*query, mBound)) {
         return 0;
@@ -339,7 +340,7 @@ int ColliObject::Collide3(ColliResult* entry, int count, Capsule* query, unsigne
     return hits;
 }
 
-void ColliObject::Update(int unused1, int color, int attrColor, int unused2) {
+void ColliObject::Draw(int unused1, int color, int attrColor, int unused2) {
     if (mColliData != 0) {
         DrawHelper::instance_->DrawColliObject(this, unused1, color, attrColor, unused2, 0.0f);
     }
@@ -390,12 +391,12 @@ int ColliObject::DrawNodeEdges(int unused1, int unused2, int count, ColliNode* n
     return count;
 }
 
-void ColliObject::GetGridPos(const ColliVec* vec) {
+void ColliObject::UpdateGridPos(const ColliVec* vec) {
     Vector3 grid = mBound.mCenter - vec->mOrigin;
-    grid /= vec->mW;
+    grid /= vec->mCellSize;
     mAreaInfo.mX = (int)grid.x;
     mAreaInfo.mY = (int)grid.z;
-    mAreaInfo.mSize = (int)(mBound.mRadius / vec->mW) + 1;
+    mAreaInfo.mSize = (int)(mBound.mRadius / vec->mCellSize) + 1;
 }
 
 void ColliObject::UpdateBound() {
@@ -434,7 +435,7 @@ int ColliTree::IsLoading() {
     return 0;
 }
 
-int ColliTree::Collide1(ColliResult* entry, int count, Sphere* query, unsigned int mask,
+int ColliTree::CollideSphere(ColliResult* entry, int count, Sphere* query, unsigned int mask,
                         unsigned int attribute) {
     int hits = HitSphereTree(entry, count, *query, mColliData, mask, attribute);
     for (int i = 0; i < hits; i++) {
@@ -443,7 +444,7 @@ int ColliTree::Collide1(ColliResult* entry, int count, Sphere* query, unsigned i
     return hits;
 }
 
-int ColliTree::Collide2(ColliResult* entry, int count, Segment* query, unsigned int mask,
+int ColliTree::CollideSegment(ColliResult* entry, int count, Segment* query, unsigned int mask,
                         unsigned int attribute) {
     int hits = HitSegmentTree(entry, count, *query, mColliData, mask, attribute);
     for (int i = 0; i < hits; i++) {
@@ -452,7 +453,7 @@ int ColliTree::Collide2(ColliResult* entry, int count, Segment* query, unsigned 
     return hits;
 }
 
-int ColliTree::Collide3(ColliResult* entry, int count, Capsule* query, unsigned int mask,
+int ColliTree::CollideCapsule(ColliResult* entry, int count, Capsule* query, unsigned int mask,
                         unsigned int attribute) {
     int hits = HitCapsuleTree(entry, count, *query, mColliData, mask, attribute);
     for (int i = 0; i < hits; i++) {
@@ -462,12 +463,12 @@ int ColliTree::Collide3(ColliResult* entry, int count, Capsule* query, unsigned 
 }
 
 void ColliTree::InitGrid(ColliVec* grid) {
-    if (grid->mIsEnabled == 0) {
-        grid->mIsEnabled = this;
+    if (grid->mTree == 0) {
+        grid->mTree = this;
         grid->mOrigin = GetData()->mRoot->GetMin() + GetData()->GetCenter();
         grid->mMax = GetData()->mRoot->GetMax() + GetData()->GetCenter();
-        grid->mW = 20.0f;
-        grid->mNum = (int)((grid->mMax.x - grid->mOrigin.x) / grid->mW) + 1;
+        grid->mCellSize = 20.0f;
+        grid->mCellNumX = (int)((grid->mMax.x - grid->mOrigin.x) / grid->mCellSize) + 1;
     } else {
         Vector3 gridMin = grid->mOrigin;
         Vector3 gridMax = grid->mMax;
@@ -475,12 +476,12 @@ void ColliTree::InitGrid(ColliVec* grid) {
         Vector3 max = GetData()->mRoot->GetMax() + GetData()->GetCenter();
         MinVector(&grid->mOrigin, &gridMin, &min);
         MaxVector(&grid->mMax, &gridMax, &max);
-        grid->mW = 20.0f;
-        grid->mNum = (int)((grid->mMax.x - grid->mOrigin.x) / grid->mW) + 1;
+        grid->mCellSize = 20.0f;
+        grid->mCellNumX = (int)((grid->mMax.x - grid->mOrigin.x) / grid->mCellSize) + 1;
     }
 }
 
-void ColliTree::Update(int unused1, int color, int attrColor, int unused2) {
+void ColliTree::Draw(int unused1, int color, int attrColor, int unused2) {
     if (mColliData != 0 && mColliData->mRoot != 0) {
         DrawHelper::instance_->DrawColliTree(this, unused1, color, attrColor, unused2, 1500.0f);
     }

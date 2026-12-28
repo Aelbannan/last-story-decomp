@@ -83,11 +83,11 @@ inline void LastCocoonQuadruped::ResetAction(int action) {
     SetControlMode(CONTROL_MODE_ACTION);
 }
 
-inline void LastCocoonQuadruped::SetMotion(int motionNo, float frame, int loop) {
+inline void LastCocoonQuadruped::SetMotion(int motionNo, float blend, int loop) {
     mModel.SetActiveSetNum(1);
     mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
-    mModel.SetMotion(0, motionNo, frame, loop, 0, 0.1f, 1);
+    mModel.SetMotion(0, motionNo, blend, loop, 0, 0.1f, 1);
 }
 
 inline void LastCocoonQuadruped::StartEscapeEnd() {
@@ -201,7 +201,7 @@ bool LastCocoonQuadruped::Query() {
             mCapsules[i].ClearFlags(atn::ColliBase::FLAG_UPRIGHT);
         }
         mCharaFlags |= CHARA_FLAG_PASS_WALLS;
-        mDeathCapsule.SetAttribute(atn::ColliAttribute::FLAG_PASS_CAMERA | atn::ColliAttribute::FLAG_PASS_SIGHT |
+        mDeathCapsule.SetAttributeFlags(atn::ColliAttribute::FLAG_PASS_CAMERA | atn::ColliAttribute::FLAG_PASS_SIGHT |
                                    atn::ColliAttribute::FLAG_PASS_ENEMY);
         mDeathCapsule.ClearFlags(atn::ColliBase::FLAG_ACTIVE);
         mDeathCapsule.SetFlags(atn::ColliBase::FLAG_CHARA);

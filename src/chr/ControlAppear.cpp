@@ -62,13 +62,13 @@ boost::function<void()> ControlAppear::GetNextFunc() const {
 
 void ControlAppear::Cancel() { mOwner->GetColliCapsule()->SetFlags(atn::ColliBase::FLAG_ACTIVE); }
 
-ControlAppearEnd::ControlAppearEnd(CharaTask* owner, int motionNo, float frame) : ControlBase(owner) {
+ControlAppearEnd::ControlAppearEnd(CharaTask* owner, int motionNo, float blend) : ControlBase(owner) {
     mOwner->SetCtrlModeSub(CharaTask::CTRL_SUB_APPEAR_END);
     mOwner->GetColliCapsule()->SetFlags(atn::ColliBase::FLAG_ACTIVE);
     atn::Model* model = mOwner->GetModel();
     model->SetActiveSetNum(1);
     model->SetMotionWeight(0, 1.0f);
-    model->SetMotion(0, motionNo, frame, 0, 0, 0.1f, 1);
+    model->SetMotion(0, motionNo, blend, 0, 0, 0.1f, 1);
     model->SetMotionSpeed(0, 1.0f);
 }
 

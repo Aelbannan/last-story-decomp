@@ -39,7 +39,7 @@ struct EffectFile {
 // The names of the types and of the tables are descriptive.
 namespace {
 
-enum { CURVE_COLOR = 3, CURVE_ROTATION = 15, CURVE_19 = 19, CURVE_NUM = 22, EFP_CURVE_NUM = 13 };
+enum { CURVE_COLOR = 3, CURVE_ROTATION = 15, CURVE_ORBIT_ROTATION = 19, CURVE_NUM = 22, EFP_CURVE_NUM = 13 };
 
 // 0x80783A18
 SwapFormat sFileFormat[] = {
@@ -170,7 +170,7 @@ void ConvertUnits(EffectSub* sub) {
         DegreeToRadian(param->mOrbitRotation);
         DegreeToRadian(param->mOrbitRotationRandom);
         DegreeToRadian(param->mOrbitRotationAdd);
-        for (unsigned int j = CURVE_19; j <= CURVE_19 + 2; j++) {
+        for (unsigned int j = CURVE_ORBIT_ROTATION; j <= CURVE_ORBIT_ROTATION + 2; j++) {
             const EffectCurve& curve = sub->mCurves[i].mCurves[j];
             EffectCurveKey* keys = curve.mKeys;
             unsigned int num = curve.mNum;
@@ -208,10 +208,10 @@ void FindFixedValues(EffectFile* file, EffectSub* sub) {
         for (unsigned int i = 0; i < sub->mParamNum; i++) {
             const EffectParam* param = &sub->mParams[i];
             sub->mFixedFlags[i] = 0;
-            if ((sub->mCurveFlags[i] & CURVE_FLAG_POSITION) != CURVE_FLAG_POSITION && 0.0f == param->mEmitterSpeed.x &&
-                0.0f == param->mEmitterSpeed.y &&
-                0.0f == param->mEmitterSpeed.z && 1.0f == param->mEmitterSpeedScale.x &&
-                1.0f == param->mEmitterSpeedScale.y && 1.0f == param->mEmitterSpeedScale.z) {
+            if ((sub->mCurveFlags[i] & CURVE_FLAG_POSITION) != CURVE_FLAG_POSITION && 0.0f == param->mPositionAdd.x &&
+                0.0f == param->mPositionAdd.y &&
+                0.0f == param->mPositionAdd.z && 1.0f == param->mPositionScale.x &&
+                1.0f == param->mPositionScale.y && 1.0f == param->mPositionScale.z) {
                 sub->mFixedFlags[i] |= EffectSub::FIXED_POSITION;
             }
             if ((sub->mCurveFlags[i] & CURVE_FLAG_ROTATION) != CURVE_FLAG_ROTATION && 0.0f == param->mRotationAdd.x &&
@@ -293,7 +293,7 @@ int ReadEffectFile(EffectFile* file, EffectSub* sub) {
             sub->mEntries[i].mSubName[0] = '\0';
         }
     }
-    sub->mCount = file->mEntryNum;
+    sub->mEntryNum = file->mEntryNum;
 
     sub->mEfps = efps;
     for (unsigned int i = 0; i < file->mEfpNum; i++) {
@@ -378,7 +378,7 @@ int ReadEffectFile(EffectFile* file, EffectSub* sub) {
         sub->mEfpEnabled[i] = file->mEfpEnabled[i] != 0;
     }
     if (sub->mVersion <= 35) {
-        sub->mResults = new (MEMORY_TAG_7, "", "", 0) EffectResource[sub->mCount];
+        sub->mResults = new (MEMORY_TAG_7, "", "", 0) EffectResource[sub->mEntryNum];
     } else {
         sub->mResults = file->mResults;
     }

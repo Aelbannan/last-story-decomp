@@ -159,7 +159,8 @@ private:
     T mDelta;         // +0x1C: change of the last update
 };
 
-// One playing sound. The class name and the names of the methods without fn_ are in LastWorld_tools.rso.
+// One playing sound. The class name and the names of the methods whose comment does not say something else are in
+// LastWorld_tools.rso.
 // sizeof 0x14C.
 // Member names without a source in their comment are descriptive.
 class SoundCore {

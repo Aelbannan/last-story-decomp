@@ -59,7 +59,7 @@ public:
 private:
     // Inlined helpers; the names are descriptive.
     void ResetAction(int action);
-    void SetMotion(int motionNo, float frame, int loop);
+    void SetMotion(int motionNo, float blend, int loop);
     void StartEscapeEnd();
     void StartHold();
     void StartHoldEnd();

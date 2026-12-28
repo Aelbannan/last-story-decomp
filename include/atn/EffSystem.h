@@ -24,10 +24,10 @@ class Texture;
 // NB_EMIT; nothing shows which of them Emitter is, so that name and all other names of types are descriptive.
 namespace eff {
 
-// Link at the start of everything that is kept in the lists of the system (0x8023793C, 0x80237C88).
 // Group that stands for all groups of a key. The name is descriptive.
 enum { GROUP_ANY = -2 };
 
+// Link at the start of everything that is kept in the lists of the system (0x8023793C, 0x80237C88).
 struct NB_LINK {
     NB_LINK() : mPrev(0), mNext(0) {}
 
@@ -63,7 +63,7 @@ struct Locator {
 
     unsigned int mType;   // +0x00
     const void* mSource;  // +0x04: a matrix, a position or an object, see mType
-    unsigned int mFlags;  // +0x08: 1 position only
+    unsigned int mFlags;  // +0x08: FLAG_POSITION_ONLY and FLAG_GROUND
     int mLife;            // +0x0C: frames until the locator is dropped, negative for no limit
 };
 
@@ -167,9 +167,9 @@ public:
 // Member names without a source in their comment are descriptive.
 struct NB_PTCL : NB_LINK {
     enum Flag {
-        FLAG_2 = 2,
+        FLAG_READY = 2,  // can be drawn, set by RemoveEndedAndCount
         FLAG_DEAD = 4,
-        FLAG_8 = 8  // a point has to be added to the trail
+        FLAG_MOVED = 8   // has a new position, which goes into the trail
     };
 
     NB_PTCL()
@@ -207,7 +207,7 @@ struct NB_PTCL : NB_LINK {
     unsigned char mUnk10C[8];   // +0x10C: never used
     Vector3 mRandomPosition;    // +0x114
     Vector3 mRandomRotation;    // +0x120
-    float mRandomCC;            // +0x12C
+    float mRandomOrbitRadius;   // +0x12C
     Vector3 mRandomOrbitRotation;  // +0x130
     float mPositionRatio[2];    // +0x13C: y / x and z / x of the first value
     float mRotationRatio[2];    // +0x144
@@ -236,10 +236,10 @@ struct Emitter : NB_LINK {
         FLAG_REFLECT_ONLY = 0x10,  // not drawn for the other layers
         FLAG_FADE_NEAR = 0x20,     // sets DRAW_FADE_NEAR
         FLAG_THIN_OUT = 0x40,      // may lose every third particle
-        FLAG_80 = 0x80,   // stopped while FLAG_4000 is not set
+        FLAG_STOP_UNSEEN = 0x80,   // stopped while FLAG_SEEN is not set
         FLAG_FADE_FAR = 0x100,     // sets DRAW_FADE_FAR
-        FLAG_4000 = 0x4000,  // set by drawing
-        FLAG_8000 = 0x8000
+        FLAG_SEEN = 0x4000,        // set by drawing
+        FLAG_READY = 0x8000        // can be drawn, set by RemoveEndedAndCount
     };
 
     Emitter()
@@ -265,7 +265,7 @@ struct Emitter : NB_LINK {
     unsigned int mId;           // +0x30: number of the effect
     int mKind;                  // +0x34: what started the effect:
                                 // 1 gimmick, 2 character, 3 bullet, 5 skill, 6 camp menu
-    int mDrawGroup;             // +0x38: compared with the scene that is drawn (0x8022D350)
+    int mDrawGroup;             // +0x38: drawn only with this group, see NB_EFF_DIRECTOR::mDrawGroup
     Matrix3x4 mMatrix;          // +0x3C
     Matrix3x4 mStartMatrix;     // +0x6C
     Vector3 mPosition;          // +0x9C: in the world
@@ -345,7 +345,7 @@ public:
     void Update(float step);                                        // 0x8022D078, name descriptive: advances everything
     void DrawParticles(int drawGroup);                              // 0x8022D478, name descriptive: draws the particles
     // 0x8022DA70, name descriptive
-    NB_PTCL* CreateParticle(const EffectSub* sub, Emitter* emitter, const EffectParam* param, float time);
+    NB_PTCL* CreateParticle(const EffectSub* sub, Emitter* emitter, const EffectParam* param, float share);
     // 0x8022FAC4, name descriptive: starts element index of an effect, all of them if it is negative.
     int Play(const EffectSub* sub, int index, unsigned int type, const void* source, const Vector3* position,
              const Vector3* rotation, float scale, const Color* color, unsigned int flags, int life);
@@ -375,8 +375,9 @@ public:
     // 0x802380D4, name descriptive: advances the .efp parts
     void UpdateEfps(float step);
 
-    // Gives the points of the trail back. The name is descriptive.
+    // Puts all particles into the free list. Inlined in 0x8022B850, the name is descriptive.
     void InitParticles();
+    // Gives the points of the trail back. The name is descriptive.
     void FreeTrail(NB_PTCL* particle) {
         if (particle->mTrail.mPoints != 0) {
             mTrails.Free(particle->mTrail.mPoints);

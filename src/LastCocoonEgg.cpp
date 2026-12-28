@@ -47,11 +47,11 @@ inline void LastCocoonEgg::EndAction() {
     mIsFloating = 1;
 }
 
-inline void LastCocoonEgg::SetCatchMotion(int motionNo, float frame, int loop, float speed) {
+inline void LastCocoonEgg::SetCatchMotion(int motionNo, float blend, int loop, float speed) {
     mIvyModel.SetActiveSetNum(1);
     mIvyModel.SetMotionWeight(0, 1.0f);
     mIvyModel.SetMotionSpeed(0, speed);
-    mIvyModel.SetMotion(0, motionNo, frame, loop, 1, 0.1f, 1);
+    mIvyModel.SetMotion(0, motionNo, blend, loop, 1, 0.1f, 1);
 }
 
 inline void LastCocoonEgg::ReleaseChara() {

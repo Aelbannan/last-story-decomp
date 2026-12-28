@@ -460,10 +460,10 @@ int CharaTask::IsLoading() {
                 mModel.SetBoundNodes(mModel.GetNodeNoByName("hips", 0), -1);
             }
             if (strstr(mModel.GetName(), "k00.") != 0 || strstr(mModel.GetName(), "k01.") != 0) {
-                mModel.SetHipsOffset("hips", 0.532537222f, "nk000");
+                mModel.SetHipsScale("hips", 0.532537222f, "nk000");
             }
             if (mCharaId == db::CHARA_ID_MP_BERITH) {
-                mModel.SetHipsOffset("hips", 1.6f, "em003");
+                mModel.SetHipsScale("hips", 1.6f, "em003");
             }
             mSightControl.Init(this);
             mFaceControl.Initialize(&mModel);
@@ -3388,9 +3388,9 @@ void CharaTask::Update() {
         cull = 0;
     }
     if (cull && (mAiNo == 0 || distance > 1600.0f) && !changed && mCtrlMode != CONTROL_MODE_EVENT) {
-        mModel.SetAttribute(atn::ModelBase::ATTRIBUTE_40);
+        mModel.SetAttribute(atn::ModelBase::ATTRIBUTE_SKIP_HIDDEN_MOTION);
     } else {
-        mModel.ClearAttribute(atn::ModelBase::ATTRIBUTE_40);
+        mModel.ClearAttribute(atn::ModelBase::ATTRIBUTE_SKIP_HIDDEN_MOTION);
     }
     mUpdateCount++;
     if (cull && !changed) {

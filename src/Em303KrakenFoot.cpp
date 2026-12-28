@@ -32,11 +32,11 @@ inline void Em303KrakenFoot::ChangeActionMode(int mode) {
     SetControlMode(CONTROL_MODE_ACTION);
 }
 
-inline void Em303KrakenFoot::StartMotion(int motionNo, float frame, int loop, int force) {
+inline void Em303KrakenFoot::StartMotion(int motionNo, float blend, int loop, int force) {
     mModel.SetActiveSetNum(1);
     mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
-    mModel.SetMotion(0, motionNo, frame, loop, force, 0.1f, 1);
+    mModel.SetMotion(0, motionNo, blend, loop, force, 0.1f, 1);
 }
 
 // Lets go of the caught character and moves it out of the wall between it and the foot.

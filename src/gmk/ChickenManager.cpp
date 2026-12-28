@@ -93,7 +93,7 @@ void ChickenManager::Unit::Update() {
         UpdateFly();
         break;
     }
-    mModel.SetAttribute(atn::ModelBase::ATTRIBUTE_40);
+    mModel.SetAttribute(atn::ModelBase::ATTRIBUTE_SKIP_HIDDEN_MOTION);
     atn::Matrix3x4 matrix = atn::EulerMatrix(mRotation);
     matrix.SetTranslation(mPosition.x, mPosition.y, mPosition.z);
     mModel.UpdateLod();

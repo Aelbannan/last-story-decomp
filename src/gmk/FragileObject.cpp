@@ -63,7 +63,7 @@ FragileObject::FragileObject(atn::Task* parent, int id, int no)
     if (gManager2 != 0) {
         attribute |= atn::ColliAttribute::FLAG_PASS_SHOT;
     }
-    mTargetCollision.SetAttribute(attribute);
+    mTargetCollision.SetAttributeFlags(attribute);
 }
 
 FragileObject::~FragileObject() {}
@@ -629,17 +629,17 @@ void MaterialGlowRow::Update(atn::Model* model) {
     mMaterial->SetMatColor(color);
     if (color.a < 0.99f) {
         mMaterial->SetPixelMode(atn::Material::MODE_SEMI);
-        model->SetAttribute(atn::ModelBase::ATTRIBUTE_10);
+        model->SetAttribute(atn::ModelBase::ATTRIBUTE_TRANSPARENT);
     } else {
         mMaterial->SetPixelMode(mPixelMode);
-        model->ClearAttribute(atn::ModelBase::ATTRIBUTE_10);
+        model->ClearAttribute(atn::ModelBase::ATTRIBUTE_TRANSPARENT);
     }
 }
 
 void FragileObject::SetScene(atn::Scene* scene) {
-    mModelAfter.SetAttribute(atn::ModelBase::ATTRIBUTE_10000);
+    mModelAfter.SetAttribute(atn::ModelBase::ATTRIBUTE_OWN_SCENE);
     mModelAfter.mScene = scene;
-    mModelBefore.SetAttribute(atn::ModelBase::ATTRIBUTE_10000);
+    mModelBefore.SetAttribute(atn::ModelBase::ATTRIBUTE_OWN_SCENE);
     mModelBefore.mScene = scene;
 }
 

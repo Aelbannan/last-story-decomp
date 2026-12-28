@@ -356,8 +356,8 @@ void OnOff::SetOn(int on) {
             if (mModel.GetMotionNum() > 0) {
                 int loop = (mOnOffFlags & FLAG_NO_MOTION_LOOP) != FLAG_NO_MOTION_LOOP ? 1 : 0;
                 int force = (loop == 0 || (mOnOffFlags & FLAG_MOTION_RESET) == FLAG_MOTION_RESET) ? 1 : 0;
-                float frame = force != 0 ? 1.0f : 0.0f;
-                mModel.SetMotion(0, mMotion, frame, loop, force, 0.1f, 1);
+                float blend = force != 0 ? 1.0f : 0.0f;
+                mModel.SetMotion(0, mMotion, blend, loop, force, 0.1f, 1);
             }
         }
     }

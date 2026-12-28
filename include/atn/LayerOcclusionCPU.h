@@ -7,12 +7,12 @@
 
 namespace atn {
 
-// Layer "OcclusionCPU", sizeof 0x30 (allocation in 0x800BC874). Primary vtable 0x807790B0.
 class Frustum;
 class Matrix3x4;
 class ModelBase;
 class Vector3;
 
+// Layer "OcclusionCPU", sizeof 0x30 (allocation in 0x800BC874). Primary vtable 0x807790B0.
 // Member names without a source in their comment are descriptive.
 class LayerOcclusionCPU : public IRenderLayer {
 public:
@@ -53,7 +53,7 @@ private:
 
     float* mDepth[5];  // +0x14, square depth maps with sides 32, 16, 8, 4 and 2, filled with 1.0f
     Span* mSpans;      // +0x28, 32 of them in the locked cache (0x800B47AC)
-    int mHasOccluder;  // +0x2C, set to 1 when slot 3 found an occluder, cleared by slot 5
+    int mHasOccluder;  // +0x2C, set to 1 when slot 3 found a model, cleared by slot 5
 };
 
 }  // namespace atn

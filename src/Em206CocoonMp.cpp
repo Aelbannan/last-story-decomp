@@ -639,13 +639,13 @@ void Em206CocoonMp::UpdateCollision() {
     if (mActionMode == ACTION_MODE_THROW) {
         attribute |= atn::ColliAttribute::FLAG_PASS_SHOT;
     }
-    mColliCapsule.SetAttribute(attribute);
+    mColliCapsule.SetAttributeFlags(attribute);
     for (int i = 0; i < 11; i++) {
         float capsuleRadius = sCapsuleNodes[i].mRadius;
         start = mModel.GetNodeMatrix(sCapsuleNodes[i].mStart)->GetTranslation();
         end = mModel.GetNodeMatrix(sCapsuleNodes[i].mEnd)->GetTranslation();
         mCapsules[i].Set(start, end, capsuleRadius);
-        mCapsules[i].SetAttribute(attribute);
+        mCapsules[i].SetAttributeFlags(attribute);
     }
     mHateLinePosition = mModel.GetNodeMatrix("head")->GetTranslation();
     mHateLineRadius = 13.0f;

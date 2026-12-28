@@ -52,11 +52,11 @@ inline void Em403WarLion::ResetAction(int action) {
     SetControlMode(CONTROL_MODE_ACTION);
 }
 
-inline void Em403WarLion::SetMotion(int motionNo, float frame, int loop, int force) {
+inline void Em403WarLion::SetMotion(int motionNo, float blend, int loop, int force) {
     mModel.SetActiveSetNum(1);
     mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
-    mModel.SetMotion(0, motionNo, frame, loop, force, 0.1f, 1);
+    mModel.SetMotion(0, motionNo, blend, loop, force, 0.1f, 1);
 }
 
 inline void Em403WarLion::PlayDiveEffect() {

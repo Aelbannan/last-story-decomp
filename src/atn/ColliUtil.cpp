@@ -245,6 +245,7 @@ int FindSegmentContact(Segment& nearest, const Segment& a, const Line& lineA, co
     Vector3 startToA = pointA - startA;
     Vector3 endToA = pointA - endA;
     Vector3 moveA = endA - startA;
+    // BUG: measured from the ends of a, not from those of b.
     Vector3 startToB = pointB - startA;
     Vector3 endToB = pointB - endA;
     Vector3 moveB = endB - startB;
@@ -408,6 +409,7 @@ bool HitSphereSphere(ColliResult* entry, const Sphere& sphere, const Sphere& oth
         Vector3 normal = diff.GetNormalize();
         Vector3 contact = normal * otherRadius + other.mCenter;
         Vector3 position = normal * sphereRadius + contact;
+        // BUG: mNormal is not set, but ColliList::FindSphereHit reads it.
         entry->mContact = contact;
         entry->mPosition = position;
         entry->mContactNormal = normal;
@@ -670,6 +672,7 @@ int HitSegmentSphere(ColliResult* entry, const Segment& segment, const Sphere& s
     float radius = sphere.mRadius;
     if ((sphere.mCenter - segment.mStart).GetSquareLength() <= radius * radius) {
         if (entry != 0) {
+            // BUG: mNormal is never set here, but ColliList::FindSegmentHit reads it.
             entry->mHitType = 1;
             Vector3 start = segment.mStart;
             if (segment.mStart == sphere.mCenter) {
@@ -725,6 +728,7 @@ int HitSegmentCapsule(ColliResult* entry, const Segment& segment, const Capsule&
     float distance = GetSquareDistance(segment.mStart, capsule, &nearest);
     if (distance < radius * radius) {
         if (entry != 0) {
+            // BUG: mNormal is never set here, but ColliList::FindSegmentHit reads it.
             entry->mHitType = 1;
             if (distance < 1e-7f) {
                 entry->mContactNormal.Set(0.0f, 0.0f, 1.0f);
@@ -900,6 +904,7 @@ bool HitSegmentBox(ColliResult* entry, const Segment& segment, const Box& box) {
         if (hit.y > bounds.mMin.y && hit.y < bounds.mMax.y && hit.z > bounds.mMin.z && hit.z < bounds.mMax.z) {
             if (entry != 0) {
                 hit.Transform(box.mMatrix);
+                // BUG: the matrix also adds the position of the box, here and below.
                 Vector3 normal = box.mMatrix * Vector3(-1.0f, 0.0f, 0.0f);
                 entry->mHitType = 1;
                 entry->mContactNormal = normal;
@@ -1028,6 +1033,7 @@ int HitCapsuleSphere(ColliResult* entry, const Capsule& capsule, const Sphere& s
         Vector3 foot = sphere.mCenter - diff;
         Vector3 hit = GetSphereSurface(foot, back, sphere.mCenter, radius);
         Vector3 normal = (hit - sphere.mCenter).GetNormalize();
+        // BUG: away from the sphere. Its surface is at hit - normal * capsuleRadius, as above.
         Vector3 contact = hit - normal * -capsuleRadius;
         entry->mContact = contact;
         entry->mPosition = hit;

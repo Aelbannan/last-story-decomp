@@ -112,7 +112,7 @@ bool EnemyQuarkSecond::Query() {
         CreateMindows();
         SetFlag(CHARA_FLAG_PASS_WALLS);
         SetTurnRate(0.03f);
-        mModel.SetHipsOffset("hips", 4.3f, "em211");
+        mModel.SetHipsScale("hips", 4.3f, "em211");
         mStatus.mImmuneCondition |= CharaStatus::COND_STONE | CharaStatus::COND_PARALYSIS | CharaStatus::COND_SHADE;
         mStatus.mImmuneCondition |= CharaStatus::COND_POISON | CharaStatus::COND_SILENCE | CharaStatus::COND_SLEEP |
                                     CharaStatus::COND_CHARM;

@@ -108,12 +108,12 @@ void InteractionSpot::Execute() {
 // Removed by the linker. Reconstructed from the constant 1.0f at 0x8088670C, which stands between those of Execute
 // and FindNpc, and from MeetingSpot::SetCharaMotion, which stands at the same place there; the name and body are not
 // proven. No other code of this file uses the 0.1f, so the linker removed it.
-void InteractionSpot::SetCharaMotion(int index, int motionNo, float frame, int loop) {
+void InteractionSpot::SetCharaMotion(int index, int motionNo, float blend, int loop) {
     mChara[index]->SetControlMode(CharaTask::CONTROL_MODE_MOTION);
     mChara[index]->GetModel()->SetActiveSetNum(1);
     mChara[index]->GetModel()->SetMotionWeight(0, 1.0f);
     mChara[index]->GetModel()->SetMotionSpeed(0, 1.0f);
-    mChara[index]->GetModel()->SetMotion(0, motionNo, frame, loop, 0, 0.1f, 1);
+    mChara[index]->GetModel()->SetMotion(0, motionNo, blend, loop, 0, 0.1f, 1);
 }
 
 CharaTask* InteractionSpot::FindNpc(CharaTask* exclude) {

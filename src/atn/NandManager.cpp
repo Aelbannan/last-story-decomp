@@ -608,10 +608,10 @@ int NandManager::GetFileName(char* path, const char* name, int& error) {
     return 1;
 }
 
-int NandManager::ExistFileOrDirectory(const char* name, int& error, int isFile, int isFullPath) {
+int NandManager::ExistFileOrDirectory(const char* name, int& error, int isFile, int inHomeDir) {
     char path[256];
     error = 0;
-    if (isFullPath) {
+    if (inHomeDir) {
         if (!GetFileName(path, name, error)) {
             return 0;
         }

@@ -283,7 +283,7 @@ void MotionObject::ParseFile() {
             if (mId == 28120) {
                 attribute |= 6;
             }
-            colli->mColli.SetAttribute(attribute);
+            colli->mColli.SetAttributeFlags(attribute);
             colli->mColli.SetFlags(atn::ColliBase::FLAG_GIMMICK);
             colli->mColli.SetOwner(this);
         } else if (strcmp(token, "EFP") == 0) {

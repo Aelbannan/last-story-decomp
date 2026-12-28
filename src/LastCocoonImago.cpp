@@ -121,7 +121,7 @@ inline void LastCocoonImago::SetMotion(int motionNo, int loop, int force, float 
 
 inline void LastCocoonImago::SetAttribute(int attribute) {
     for (int i = 0; i < 11; i++) {
-        mCapsules[i].SetAttribute(attribute);
+        mCapsules[i].SetAttributeFlags(attribute);
     }
 }
 

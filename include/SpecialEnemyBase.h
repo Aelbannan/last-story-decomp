@@ -190,7 +190,7 @@ public:
     // Shows the mark of the point on the screen. Returns true, with a sound, while the camera points at it.
     bool ShowTargetPoint(const TargetPoint& point);  // 0x805A4A58, name descriptive
     // Starts a motion. The order of the float among the int arguments cannot be seen in the code.
-    void PlayMotion(int motionNo, float speed, float frame, int loop, int force);  // 0x805A4F20, name descriptive
+    void PlayMotion(int motionNo, float speed, float blend, int loop, int force);  // 0x805A4F20, name descriptive
     // Damages the gimmicks with id 1000 to 1999 in front of a position. The angle is in radians.
     // 0x805A507C, name descriptive
     static void DamageGimmicks(atn::Vector3 position, atn::Vector3 direction, int damage, float distance, float angle);

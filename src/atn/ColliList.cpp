@@ -42,7 +42,7 @@ void ColliList::Remove(ColliBase* colli) {
 int ColliList::FindSphereHits(ColliResult* entry, int count, Sphere* query, unsigned int mask, const ColliBase* ignore,
                               int attribute) {
     ColliAreaCheckInfo position;
-    float width = mGrid.mW;
+    float width = mGrid.mCellSize;
     float scale = 1.0f / width;
     Vector3 place = query->mCenter - mGrid.mOrigin;
     place *= scale;
@@ -91,13 +91,13 @@ int ColliList::FindSphereHitsAt(ColliResult* entry, int count, Sphere* query, un
             (colli->GetFlags() & ColliBase::FLAG_BIRD_VIEW) == ColliBase::FLAG_BIRD_VIEW) {
             continue;
         }
-        if ((attributes & colli->GetAttribute()) != 0) {
+        if ((attributes & colli->GetAttributeFlags()) != 0) {
             continue;
         }
         if (!colli->IsNearGridPos(position)) {
             continue;
         }
-        int num = colli->Collide1(entry, count - total, query, attributes, attribute);
+        int num = colli->CollideSphere(entry, count - total, query, attributes, attribute);
         total += num;
         if (total >= count) {
             return total;
@@ -107,7 +107,7 @@ int ColliList::FindSphereHitsAt(ColliResult* entry, int count, Sphere* query, un
     return total;
 }
 
-int ColliBase::Collide1(ColliResult*, int, Sphere*, unsigned int, unsigned int) {
+int ColliBase::CollideSphere(ColliResult*, int, Sphere*, unsigned int, unsigned int) {
     return 0;
 }
 
@@ -150,13 +150,13 @@ int ColliList::FindSegmentHitsAt(ColliResult* entry, int count, Segment* query, 
             (colli->GetFlags() & ColliBase::FLAG_BIRD_VIEW) == ColliBase::FLAG_BIRD_VIEW) {
             continue;
         }
-        if ((attributes & colli->GetAttribute()) != 0) {
+        if ((attributes & colli->GetAttributeFlags()) != 0) {
             continue;
         }
         if (!colli->IsNearGridPos(position)) {
             continue;
         }
-        int num = colli->Collide2(entry, count - total, query, attributes, attribute);
+        int num = colli->CollideSegment(entry, count - total, query, attributes, attribute);
         total += num;
         if (total >= count) {
             return total;
@@ -174,7 +174,7 @@ int ColliList::FindHits(ColliResult* entry, int count, Segment* query, unsigned 
     Vector3 end = query->mEnd - mGrid.mOrigin;
     Vector3 place = (end + start) * 0.5f;
     float length = 0.5f * (query->mStart - query->mEnd).GetLength();
-    float width = mGrid.mW;
+    float width = mGrid.mCellSize;
     float scale = 1.0f / width;
     place *= scale;
     position.mX = (int)place.x;
@@ -183,16 +183,16 @@ int ColliList::FindHits(ColliResult* entry, int count, Segment* query, unsigned 
     return FindSegmentHitsAt(entry, count, query, mask, ignore, attribute, position);
 }
 
-int ColliBase::Collide2(ColliResult*, int, Segment*, unsigned int, unsigned int) {
+int ColliBase::CollideSegment(ColliResult*, int, Segment*, unsigned int, unsigned int) {
     return 0;
 }
 
-int ColliBase::Collide3(ColliResult*, int, Capsule*, unsigned int, unsigned int) {
+int ColliBase::CollideCapsule(ColliResult*, int, Capsule*, unsigned int, unsigned int) {
     return 0;
 }
 
 void ColliList::UpdateActives() {
-    mGrid.mIsEnabled = 0;
+    mGrid.mTree = 0;
     for (unsigned int i = 0; i < mItems.size(); i++) {
         ColliBase* colli = mItems[i];
         if ((colli->GetFlags() & ColliBase::FLAG_ACTIVE) == ColliBase::FLAG_ACTIVE &&
@@ -205,8 +205,8 @@ void ColliList::UpdateActives() {
         ColliBase* colli = mItems[i];
         if ((colli->GetFlags() & ColliBase::FLAG_ACTIVE) == ColliBase::FLAG_ACTIVE) {
             mActives.push_back(colli);
-            if (mGrid.mIsEnabled) {
-                colli->GetGridPos(&mGrid);
+            if (mGrid.mTree) {
+                colli->UpdateGridPos(&mGrid);
             } else {
                 colli->ClearGridPos();
             }
@@ -214,7 +214,7 @@ void ColliList::UpdateActives() {
     }
 }
 
-void ColliBase::GetGridPos(const ColliVec*) {}
+void ColliBase::UpdateGridPos(const ColliVec*) {}
 
 void ColliList::DrawObjects(int unused1, int color, int attrColor, int unused2, int drawBirdView) {
     for (unsigned int i = 0; i < mItems.size(); i++) {
@@ -228,16 +228,16 @@ void ColliList::DrawObjects(int unused1, int color, int attrColor, int unused2, 
         if (!drawBirdView && (colli->GetFlags() & ColliBase::FLAG_BIRD_VIEW) == ColliBase::FLAG_BIRD_VIEW) {
             continue;
         }
-        colli->Update(unused1, color, attrColor, unused2);
+        colli->Draw(unused1, color, attrColor, unused2);
     }
 }
 
-void ColliBase::Update(int, int, int, int) {}
+void ColliBase::Draw(int, int, int, int) {}
 
 int ColliList::FindSphereHitPosition(Vector3* hit, const Vector3& start, const Vector3& move, float radius,
-                                     unsigned int mask, const ColliBase* ignore, int flag) {
+                                     unsigned int mask, const ColliBase* ignore, int attribute) {
     ColliResult entry;
-    if (FindSphereHit(&entry, start, move, radius, mask, ignore, flag) != 0) {
+    if (FindSphereHit(&entry, start, move, radius, mask, ignore, attribute) != 0) {
         if (hit != 0) {
             *hit = entry.mPosition;
         }
@@ -287,7 +287,7 @@ static inline unsigned int GetSurfaceFlags(const ColliResult& entry, int isOffli
 }
 
 int ColliList::FindSphereHit(ColliResult* result, const Vector3& start, const Vector3& move, float radius,
-                             unsigned int mask, const ColliBase* ignore, int flag) {
+                             unsigned int mask, const ColliBase* ignore, int attribute) {
     if (radius <= 0.0f) {
         return 0;
     }
@@ -311,7 +311,7 @@ int ColliList::FindSphereHit(ColliResult* result, const Vector3& start, const Ve
     if (moveLength > 0.25f * (radius * radius)) {
         ColliResult entry;
         Vector3 end = velocity + start;
-        if (FindSegmentHit(&entry, start, end, mask | QUERY_UPRIGHT, ignore, flag)) {
+        if (FindSegmentHit(&entry, start, end, mask | QUERY_UPRIGHT, ignore, attribute)) {
             velocity = entry.mContact - start;
             float length = velocity.GetLength();
             if (length > 0.01f) {
@@ -357,7 +357,7 @@ int ColliList::FindSphereHit(ColliResult* result, const Vector3& start, const Ve
         while (num < maxHits) {
             Vector3 last = sphere.mCenter;
             sphere.mCenter += velocity;
-            int count = FindSphereHits(entries, ARRAY_SIZE(mEntries), &sphere, mask, ignore, flag);
+            int count = FindSphereHits(entries, ARRAY_SIZE(mEntries), &sphere, mask, ignore, attribute);
             if (count == 0) {
                 break;
             }
@@ -542,7 +542,7 @@ int ColliList::FindSphereHit(ColliResult* result, const Vector3& start, const Ve
         way.Normalize();
         ColliResult entry;
         Vector3 end = sphere.mCenter + way * radius;
-        if (FindSegmentHit(&entry, start, end, mask | QUERY_NO_CHARA, ignore, flag)) {
+        if (FindSegmentHit(&entry, start, end, mask | QUERY_NO_CHARA, ignore, attribute)) {
             sphere.mCenter = entry.mContact + entry.mContactNormal * radius;
             if (entry.mNormal.Dot(up) > 0.70710677f) {
                 if (entry.mAttribute != 0) {
@@ -592,7 +592,7 @@ int ColliList::FindSphereHit(ColliResult* result, const Vector3& start, const Ve
         if ((mask & QUERY_RETRY_STEPS) == QUERY_RETRY_STEPS && (mask & QUERY_STEPS) != QUERY_STEPS) {
             velocity = sphere.mCenter - start;
             if (velocity.GetSquareLength() > 0.04f * (radius * radius)) {
-                FindSphereHit(result, start, velocity, radius, mask | QUERY_STEPS | QUERY_NO_CHARA, ignore, flag);
+                FindSphereHit(result, start, velocity, radius, mask | QUERY_STEPS | QUERY_NO_CHARA, ignore, attribute);
                 result->mAttribute = colliAttribute;
                 result->mFlags = state;
                 result->mOwner = owner;
@@ -604,9 +604,9 @@ int ColliList::FindSphereHit(ColliResult* result, const Vector3& start, const Ve
 }
 
 int ColliList::FindSegmentHitPosition(Vector3* hit, const Vector3& start, const Vector3& end, unsigned int mask,
-                                      const ColliBase* ignore, int flag) {
+                                      const ColliBase* ignore, int attribute) {
     ColliResult entry;
-    if (FindSegmentHit(&entry, start, end, mask, ignore, flag) != 0) {
+    if (FindSegmentHit(&entry, start, end, mask, ignore, attribute) != 0) {
         if (hit != 0) {
             *hit = entry.mPosition;
         }
@@ -616,7 +616,7 @@ int ColliList::FindSegmentHitPosition(Vector3* hit, const Vector3& start, const 
 }
 
 int ColliList::FindSegmentHit(ColliResult* result, const Vector3& start, const Vector3& end, unsigned int mask,
-                              const ColliBase* ignore, int flag) {
+                              const ColliBase* ignore, int attribute) {
     ColliResult* entries = mEntries;
     Segment segment;
     segment.mStart = start;
@@ -637,7 +637,7 @@ int ColliList::FindSegmentHit(ColliResult* result, const Vector3& start, const V
         if (isLong) {
             segment.mEnd = segment.mStart + direction * 200.0f;
         }
-        int count = FindHits(entries, ARRAY_SIZE(mEntries), &segment, mask, ignore, flag);
+        int count = FindHits(entries, ARRAY_SIZE(mEntries), &segment, mask, ignore, attribute);
         if (count != 0) {
             float nearest = 1e16f;
             int index = -1;

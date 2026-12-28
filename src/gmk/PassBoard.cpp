@@ -148,11 +148,11 @@ void PassBoard::Execute() {
         }
     }
 
-    mModel.SetAttribute(atn::ModelBase::ATTRIBUTE_10);
+    mModel.SetAttribute(atn::ModelBase::ATTRIBUTE_TRANSPARENT);
     if (mDistanceIndex == 2) {
         UpdateColli();
         mColli.SetFlags(atn::ColliBase::FLAG_ACTIVE);
-        mColli.SetAttribute(atn::ColliAttribute::FLAG_EXPLOSION_C);
+        mColli.SetAttributeFlags(atn::ColliAttribute::FLAG_EXPLOSION_C);
     } else {
         mColli.ClearFlags(atn::ColliBase::FLAG_ACTIVE);
     }

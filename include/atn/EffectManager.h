@@ -98,7 +98,8 @@ public:
         float mStep;             // +0x5C: frames in each frame
         float mTime;             // +0x60: 0 to 1, the part of the next frame
     };
-    enum { FLAG_2 = 2, FLAG_INSTANCE = 0x10000 };
+    // The other bits are those of eff::Emitter.
+    enum { FLAG_STOPPED = 2, FLAG_INSTANCE = 0x10000 };
 
     EffectManager(atn::Task* parent, int emitterNum, int particleNum, int efpNum, int efpInfoNum);  // 0x80239828
     virtual ~EffectManager();
@@ -111,7 +112,7 @@ public:
     // 0x80239798: creates the instance if there is none.
     static EffectManager* SetTask(atn::Task* parent, int emitterNum, int particleNum, int efpNum, int efpInfoNum);
 
-    // The key and group number identify the caller; they are set by 0x80232B7C before Play*. Group -2 means any.
+    // The key and group number identify the caller; they are set by 0x80232B7C before Play*. eff::GROUP_ANY means any.
     int GroupCheck(const void* key, int group);                        // 0x80239D58
     void GroupClear(const void* key, int group, unsigned int stop);    // 0x80239DAC
     void GroupSetFlag(const void* key, int group, unsigned int flag);  // 0x8023A02C
@@ -130,7 +131,7 @@ public:
     unsigned int PlayParam(const EffectManagerCallback::Param& param);  // 0x8023B724, name descriptive, repeats a recorded call
     void GroupSetColor(const void* key, int group, const Color* color);  // 0x8023A184, name descriptive, sets the color
     void GroupSkip(const void* key, int group, int count);              // 0x8023A108, name descriptive
-    void GroupSetStepScale(const void* key, int group, float speed);    // 0x8023A254, name descriptive
+    void GroupSetStepScale(const void* key, int group, float scale);    // 0x8023A254, name descriptive
     void StepKind(int kind);                                            // 0x8023A614, name descriptive
     unsigned int PlayEx(const EffFile* eff, int index, int type, const void* source, const Vector3* position,
                         const Vector3* rotation, float scale, const Color* color, unsigned int locatorFlags,

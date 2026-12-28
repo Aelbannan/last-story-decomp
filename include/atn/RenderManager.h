@@ -41,11 +41,11 @@ struct StreamArrayDesc;
 struct DeferredMeshCommand {
     DeferredMeshCommand(int flags = 0, const Material* material = 0, const MeshChunk* mesh = 0,
                         const Matrix3x4* matrices = 0, Scene* scene = 0, const VertexDescriptor* descriptor = 0,
-                        const StreamArrayDesc* arrays = 0, CoverageMap* light = 0,
+                        const StreamArrayDesc* arrays = 0, CoverageMap* coverageMap = 0,
                         Color color = Color(1.0f, 1.0f, 1.0f, 1.0f), const TextureProjectEffect* projection = 0,
                         ModelBase::SwapParamPack swapParamPack = ModelBase::SwapParamPack())
         : mFlags(flags), mMaterial(material), mMesh(mesh), mScene(scene), mMatrices(matrices), mDescriptor(descriptor),
-          mArrays(arrays), mLight(light), mColor(color), mProjection(projection), mName(""),
+          mArrays(arrays), mCoverageMap(coverageMap), mColor(color), mProjection(projection), mName(""),
           mSwapParamPack(swapParamPack) {
         CalcKey();
     }
@@ -60,7 +60,7 @@ struct DeferredMeshCommand {
     const Matrix3x4* mMatrices;           // +0x14: ModelDraw::mDrawMtx
     const VertexDescriptor* mDescriptor;  // +0x18
     const StreamArrayDesc* mArrays; // +0x1C
-    CoverageMap* mLight;                 // +0x20: texture of a light, for the flag 4
+    CoverageMap* mCoverageMap;           // +0x20: for the flag 4
     Color mColor;                        // +0x24
     const TextureProjectEffect* mProjection;  // +0x34: for the flag 0x20
     const char* mName;                   // +0x38
@@ -132,11 +132,11 @@ public:
     // Rectangles in pixels with the texture and the TEV stages that are set.
     void DrawFullScreen();  // 0x800BFB70, name descriptive: the whole screen
     void DrawScreenQuad(float x, float y, Color color);  // 0x800BFC18, name descriptive: of the size of the screen
-    // 0x800BFCB4, name descriptive: the colours belong to the top left, top right, bottom left and bottom right corner.
     // One color for the four corners. Inlined in 0x800BFC18 and 0x800B089C.
     void DrawQuad(float x, float y, Color color, int width, int height) {
         DrawQuad(x, y, color, color, color, color, width, height);
     }
+    // 0x800BFCB4, name descriptive
     void DrawQuad(float x, float y, Color topLeft, Color topRight, Color bottomLeft, Color bottomRight, int width,
                   int height);
 
@@ -151,7 +151,7 @@ public:
 
     int IsBoxVisible(const AABB& box) const;     // 0x800C0A50, name descriptive: 0 if the box is hidden by an occluder
     Texture& GetReflectTexture();                // 0x800C0A8C, name descriptive: picture of the first LayerReflect
-    Texture& GetReflectTexture2();               // 0x800C0A98, name descriptive: the same of layer 5
+    Texture& GetReflectTexture2();               // 0x800C0A98, name descriptive: of layer 5, which is never made
     Scene* FindScene(Sphere sphere) const;       // 0x800C122C, name descriptive: scene of an object
     Scene* FindCameraScene() const;              // 0x800C1424, name descriptive: scene of the camera
     void AddResolveTexture(Texture* texture, int layer);  // 0x800C1660
@@ -169,7 +169,6 @@ public:
     // 0x8052C6D0; the name is descriptive
     void SetReflectionCamera(const Camera& camera) { mReflectionCamera = camera; }
 
-    // Out of line at 0x8008B964, for large functions. The name is descriptive.
     // 0x804848C4, name in LastWorld_tools.rso: first light of mScene; the body is in Event/Manager.cpp
     Light* GetKeyLight();
 
@@ -188,9 +187,10 @@ public:
     bool IsFull() const { return mMeshCommands.full() ? true : false; }
     bool HasQueue() const { return mQueueEnabled && !IsFull(); }
 
-    static RenderManager* Order() { return instance_; }  // name in LastWorld_tools.rso, assigned by elimination
+    // 0x8008B964, name in LastWorld_tools.rso, assigned by elimination
+    static RenderManager* Order() { return instance_; }
     Scene* GetScene() { return mScene; }  // 0x804923AC, name in LastWorld_tools.rso, weak in MapPartsArea.cpp
-    int GetKind() const { return mKind; }  // 0x8008E2D4, the name is descriptive
+    int GetLayerNo() const { return mLayerNo; }  // 0x8008E2D4, the name is descriptive
 
 private:
     void CreateRampTexture(GXTexObj* texture);  // 0x800BC468, name descriptive
@@ -217,7 +217,7 @@ public:
     // +0x104, copied member by member at 0x80301B58; the camera that is drawn. Its view matrix (+0x15C) is passed to
     // GXLoadPosMtxImm, its frustum (+0x204) is tested by 0x8004FF58.
     Camera mCamera;
-    int mKind;                     // +0x2F8: index of the layer being drawn
+    int mLayerNo;                  // +0x2F8: index of the layer being drawn
     Scene* mScene;                 // +0x2FC: scene used when the model has none
     SceneCallback mSceneCallback;  // +0x300
     void* mSceneCallbackParam;     // +0x314: second argument for mSceneCallback

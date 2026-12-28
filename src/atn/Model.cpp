@@ -117,17 +117,17 @@ void ModelNodeVariation::Parse(CsvTab& csv) {
     float x = atof(csv.GetNextCell());
     float y = atof(csv.GetNextCell());
     float z = atof(csv.GetNextCell());
-    Vector3 a(x, y, z);
+    Vector3 translation(x, y, z);
     x = atof(csv.GetNextCell());
     y = atof(csv.GetNextCell());
     z = atof(csv.GetNextCell());
-    Vector3 b(x, y, z);
+    Vector3 rotation(x, y, z);
     x = atof(csv.GetNextCell());
     y = atof(csv.GetNextCell());
     z = atof(csv.GetNextCell());
-    Vector3 c(x, y, z);
-    unsigned int d = atoi(csv.GetNextCell());
-    Set(name, a, b, c, d);
+    Vector3 scale(x, y, z);
+    unsigned int flags = atoi(csv.GetNextCell());
+    Set(name, translation, rotation, scale, flags);
 }
 
 void ModelNodeVariationList::Parse(const char* text, unsigned int size) {
@@ -257,7 +257,7 @@ int ModelBase::IsLoading() {
                 break;
             }
             CreateNodeBuffers();
-            if (IsOccluderOrInverted()) {
+            if (IsAnyOccluder()) {
                 if (mLod[0].mChunk != 0 && mLod[0].mChunk->mMatrixChunk->mMatrixCount != 1) {
                     char text[256];
                     sprintf(text, "WARNING Occlusion '%s' was build with motion\n", GetName());
@@ -382,7 +382,7 @@ void ModelBase::CreateMaterials() {
     }
     mUsedShaderLods.Create(materialCount, MEMORY_TAG_6);
     mMaterialSet.mMaterials.Create(materialCount, MEMORY_TAG_6);
-    if (TestAttribute(ATTRIBUTE_800000)) {
+    if (TestAttribute(ATTRIBUTE_MATERIAL_VISIBLE)) {
         mMaterialVisible.Create(materialCount, MEMORY_TAG_6);
     }
     for (int i = 0; i < materialCount; i++) {
@@ -473,6 +473,7 @@ void ModelBase::CreateMaterials() {
                 mMaterialSet.mMaterials[i]->SetTextureNames(mLod[0].mChunk->mMaterials[i]);
             }
         } else {
+            // BUG: mUsedShaderLods is not filled here, ReleaseFiles goes through its null pointers.
             ShaderLod* shader = gShaderManager->FindShaderLod("error_missing_material");
             for (int i = 0; i < lod.mChunk->mMaterialCount; i++) {
                 shader->mRefCount++;
@@ -492,7 +493,7 @@ void ModelBase::CreateMaterials() {
     for (int i = 1; i < mLodNum; i++) {
         AssignLodMaterials(i);
     }
-    if (TestAttribute(ATTRIBUTE_200)) {
+    if (TestAttribute(ATTRIBUTE_ADD_MINDOWS)) {
         MindowsFolder* folder =
             mMindows.CreateFolder(RenderConfig::instance_->mFolder, FileGetLeaf(GetName()).c_str());
         for (unsigned int i = 0; i < mMaterialSet.mMaterials.size(); i++) {
@@ -549,26 +550,26 @@ void ModelBase::SetCurrentMaterialSet(ModelMaterialSet* set) {
 }
 
 void ModelBase::SetMaterialAttributes(const ModelMaterialSet* set) {
-    ClearAttribute(ATTRIBUTE_2000);
-    ClearAttribute(ATTRIBUTE_40000);
-    ClearAttribute(ATTRIBUTE_10);
-    ClearAttribute(ATTRIBUTE_20);
-    ClearAttribute(ATTRIBUTE_20000);
+    ClearAttribute(ATTRIBUTE_USE_FRAME_BUFFER);
+    ClearAttribute(ATTRIBUTE_USE_REFLECTION);
+    ClearAttribute(ATTRIBUTE_TRANSPARENT);
+    ClearAttribute(ATTRIBUTE_OPAQUE);
+    ClearAttribute(ATTRIBUTE_Z_PRE_PASS);
     for (unsigned int i = 0; i < set->mMaterials.size(); i++) {
         Material* material = set->mMaterials[i];
         if (material->IsTransparent()) {
-            SetAttribute(ATTRIBUTE_10);
+            SetAttribute(ATTRIBUTE_TRANSPARENT);
         } else {
-            SetAttribute(ATTRIBUTE_20);
+            SetAttribute(ATTRIBUTE_OPAQUE);
         }
         if (material->HasTexture(TEXTURE_TYPE_FRAME_BUFFER1)) {
-            SetAttribute(ATTRIBUTE_2000);
+            SetAttribute(ATTRIBUTE_USE_FRAME_BUFFER);
         }
         if (material->HasTexture(TEXTURE_TYPE_REFLECT1)) {
-            SetAttribute(ATTRIBUTE_40000);
+            SetAttribute(ATTRIBUTE_USE_REFLECTION);
         }
         if (material->mFlags & Material::FLAG_Z_PRE_PASS) {
-            SetAttribute(ATTRIBUTE_20000);
+            SetAttribute(ATTRIBUTE_Z_PRE_PASS);
         }
     }
 }
@@ -626,7 +627,7 @@ void ModelBase::DrawRegister() {
         RenderManager::instance_->AddRender(this, 16, mPriority);
         return;
     }
-    if (IsOccluderOrInverted()) {
+    if (IsAnyOccluder()) {
         RenderManager::instance_->AddRender(this, 0, mPriority);
     } else if (RenderConfig::instance_->mDebugParam.mModelDrawOff == 0) {
         if (TestAttribute(ATTRIBUTE_SHADOW_CASTER)) {
@@ -635,17 +636,19 @@ void ModelBase::DrawRegister() {
         if (IsReflected()) {
             RenderManager::instance_->AddRender(this, 4, mPriority);
         }
-        if ((mAttributes & ATTRIBUTE_1000000) != ATTRIBUTE_1000000 && TestAttribute(ATTRIBUTE_10)) {
+        if ((mAttributes & ATTRIBUTE_OFF_RENDER_3D_OBJECT) != ATTRIBUTE_OFF_RENDER_3D_OBJECT &&
+            TestAttribute(ATTRIBUTE_TRANSPARENT)) {
             RenderManager::instance_->AddRender(this, 8, mPriority);
         }
-        if ((mAttributes & ATTRIBUTE_1000000) != ATTRIBUTE_1000000 && TestAttribute(ATTRIBUTE_20)) {
+        if ((mAttributes & ATTRIBUTE_OFF_RENDER_3D_OBJECT) != ATTRIBUTE_OFF_RENDER_3D_OBJECT &&
+            TestAttribute(ATTRIBUTE_OPAQUE)) {
             RenderManager::instance_->AddRender(this, 6, mPriority);
         }
-        if (TestAttribute(ATTRIBUTE_4000)) {
+        if (TestAttribute(ATTRIBUTE_OUTLINE)) {
             RenderManager::instance_->AddRender(this, 10, mPriority);
             RenderManager::instance_->AddRender(this, 5, mPriority);
         }
-        if (TestAttribute(ATTRIBUTE_2000)) {
+        if (TestAttribute(ATTRIBUTE_USE_FRAME_BUFFER)) {
             RenderManager::instance_->AddRender(this, 9, mPriority);
         }
     }
@@ -690,11 +693,11 @@ void ModelBase::UpdateVisible(RenderManager* render) {
             }
         }
     }
-    if (mIsVisible && !IsOccluderOrInverted()) {
-        if (RenderConfig::instance_->mOcclusionEnabled != 0 && render->GetKind() != 0 &&
-            (mAttributes & ATTRIBUTE_2000000) != ATTRIBUTE_2000000) {
+    if (mIsVisible && !IsAnyOccluder()) {
+        if (RenderConfig::instance_->mOcclusionEnabled != 0 && render->GetLayerNo() != 0 &&
+            (mAttributes & ATTRIBUTE_NO_OCCLUSION) != ATTRIBUTE_NO_OCCLUSION) {
             AABB box;
-            if (IsNotUnk1()) {
+            if (HasMotions()) {
                 box.mMin = sphere.mCenter - Vector3(sphere.mRadius, sphere.mRadius, sphere.mRadius);
                 box.mMax = sphere.mCenter + Vector3(sphere.mRadius, sphere.mRadius, sphere.mRadius);
             } else {
@@ -702,7 +705,7 @@ void ModelBase::UpdateVisible(RenderManager* render) {
             }
             mIsVisible = RenderManager::instance_->IsBoxVisible(box);
         }
-    } else if (mIsVisible && IsOccluderOrInverted()) {
+    } else if (mIsVisible && IsAnyOccluder()) {
         if (render->GetCamera().GetPosition().GetDistance(sphere.mCenter) - sphere.mRadius >
             RenderConfig::instance_->mOcclusionCullDist) {
             mIsVisible = 0;
@@ -724,7 +727,7 @@ void ModelBase::UpdateVisible(RenderManager* render) {
             mIsVisible = 1;
         }
     }
-    if (mIsVisible && TestAttribute(ATTRIBUTE_40000)) {
+    if (mIsVisible && TestAttribute(ATTRIBUTE_USE_REFLECTION)) {
         render->mReflectionEnabled = 1;
     }
     if (TestAttribute(ATTRIBUTE_400000)) {
@@ -735,7 +738,7 @@ void ModelBase::UpdateVisible(RenderManager* render) {
 inline void ModelBase::RenderVisible(RenderManager* render) {
     int lodNo = mPose.mLodNo;
     Sphere sphere = GetBoundSphere();
-    if (render->GetKind() == 3 || render->GetKind() == 4) {
+    if (render->GetLayerNo() == 3 || render->GetLayerNo() == 4) {
         int lodBias = RenderConfig::instance_->mLodBias;
         mPose.mLodNo += lodBias;
         if (mPose.mLodNo >= mLodNum) {
@@ -743,15 +746,15 @@ inline void ModelBase::RenderVisible(RenderManager* render) {
         }
     }
     Matrix3x4 view = render->GetCamera().mViewMtx;
-    if (TestAttribute(ATTRIBUTE_REFLECT) && render->GetKind() == 4) {
+    if (TestAttribute(ATTRIBUTE_REFLECT) && render->GetLayerNo() == 4) {
         view = view * GetScene()->GetReflectMatrix();
     }
-    if (render->GetKind() != 10) {
+    if (render->GetLayerNo() != 10) {
         UpdateDrawMatrices(view);
     }
     DrawMeshes(render);
     const int* remap = mLod[mPose.mLodNo].mNodeRemap.GetData();
-    if (render->GetKind() == 10) {
+    if (render->GetLayerNo() == 10) {
         CalcMatrixStack(0, 0);
         CalcDrawMatrices(render->GetCamera().mViewMtx, remap);
     }
@@ -767,11 +770,11 @@ void ModelBase::Render(RenderManager* render) {
 void ModelBase::DrawMeshes(RenderManager* render) {
     Pose& pose = GetPose();
     Lod* lod = &mLod[pose.mLodNo];
-    if (mHasShadowLod && mUseShadowLod && RenderManager::instance_->GetKind() == 3) {
+    if (mHasShadowLod && mUseShadowLod && RenderManager::instance_->GetLayerNo() == 3) {
         lod = &mShadowLod;
     }
     const int* remap = lod->mNodeRemap.GetData();
-    if (render->GetKind() == 10) {
+    if (render->GetLayerNo() == 10) {
         static float sColorStep = 0.01f;
         static float sColorDirection = 1.0f;
         static float sColorRate;
@@ -789,17 +792,17 @@ void ModelBase::DrawMeshes(RenderManager* render) {
         materialSet = current;
         materialNo = &materialSet->mLodMaterialNo[pose.mLodNo];
     }
-    if (render->GetKind() == 5) {
+    if (render->GetLayerNo() == 5) {
         materialSet = mOutlineColorMaterialSet;
         materialNo = &materialSet->mLodMaterialNo[pose.mLodNo];
-    } else if (render->GetKind() == 10) {
+    } else if (render->GetLayerNo() == 10) {
         materialSet = mOutlineMaterialSet;
         materialNo = &materialSet->mLodMaterialNo[pose.mLodNo];
     }
     ModelDraw draw(&lod->mHandle, &pose.mMtx, mDrawMtx, pose.mNodeMtx.GetData(), &pose.mColor, materialSet, materialNo,
                    GetBoundSphere(), remap, mAttributes, GetScene(), mProjectEffect.get(), mSwapParamPack);
     draw.SetNodeVisible(mNodeVisible.GetData(), mOnlyOpNodes);
-    if (mHasShadowLod && mUseShadowLod && RenderManager::instance_->GetKind() == 3) {
+    if (mHasShadowLod && mUseShadowLod && RenderManager::instance_->GetLayerNo() == 3) {
         draw.mMaterialVisible = 0;
     } else {
         draw.mMaterialVisible = mMaterialVisible.GetData();
@@ -809,16 +812,16 @@ void ModelBase::DrawMeshes(RenderManager* render) {
         draw.mIsShadowLod = 1;
     }
     draw.mLightCoverage = mLightCoverage;
-    int kind = RenderManager::instance_->GetKind();
-    if (kind == 8) {
+    int layerNo = RenderManager::instance_->GetLayerNo();
+    if (layerNo == 8) {
         draw.mMode = 2;
-    } else if (kind == 10) {
+    } else if (layerNo == 10) {
         draw.mMode = 1;
-    } else if (kind == 6) {
+    } else if (layerNo == 6) {
         draw.mMode = 1;
-    } else if (kind == 9) {
+    } else if (layerNo == 9) {
         draw.mMode = 4;
-    } else if (kind == 0) {
+    } else if (layerNo == 0) {
         if (TestAttribute(ATTRIBUTE_INVERTED)) {
             GraphicsDevice::instance_->SetRenderState((StateType)6, 2);
         } else {
@@ -860,7 +863,7 @@ void ModelBase::AddVisibleNodes(const NodeChunk* node, const Matrix3x4* matrix, 
 int ModelBase::IsShadowVisible(const Matrix3x4* matrix, const Vector3* position, const Frustum* frustum, AABB* box) {
     const Lod* lod = &mLod[mPose.mLodNo];
     Sphere sphere;
-    if (mHasShadowLod && mUseShadowLod && RenderManager::instance_->GetKind() == 3) {
+    if (mHasShadowLod && mUseShadowLod && RenderManager::instance_->GetLayerNo() == 3) {
         sphere = GetShadowSphere();
     } else {
         sphere = GetBoundSphere();
@@ -991,7 +994,7 @@ void ModelBase::CalcDrawMatrices(const Matrix3x4& view, const int* remap) {
     mCacheView = view;
     mCacheLodNo = pose.mLodNo;
     const Lod* lod = &mLod[pose.mLodNo];
-    if (mUseShadowLod && mHasShadowLod && RenderManager::Order()->GetKind() == 3) {
+    if (mUseShadowLod && mHasShadowLod && RenderManager::Order()->GetLayerNo() == 3) {
         mCacheLodNo = -1;
         lod = &mShadowLod;
     }
@@ -1048,7 +1051,7 @@ void ModelBase::CalcDrawMatrices(const Matrix3x4& view, const int* remap) {
 }
 
 void ModelBase::UpdateDrawMatrices(const Matrix3x4& view) {
-    if (mUseShadowLod && mHasShadowLod && RenderManager::instance_->GetKind() == 3) {
+    if (mUseShadowLod && mHasShadowLod && RenderManager::instance_->GetLayerNo() == 3) {
         CalcDrawMatrices(view, mShadowLod.mNodeRemap.GetData());
     } else if (mCacheLodNo != mPose.mLodNo) {
         CalcDrawMatrices(view, mLod[mPose.mLodNo].mNodeRemap.GetData());
@@ -1493,9 +1496,9 @@ void ModelBase::SetTextureTrans(float u, float v) {
 }
 
 // Removed by the linker. Reconstructed from the texts "color" and "outline_LS" at 0x80732529, the names of two shaders,
-// and from mOutlineColorMaterialSet, mOutlineMaterialSet and ATTRIBUTE_4000, which DrawRegister and 0x8008E818 use for
-// the layers 5 and 10 and which nothing else sets; the names and bodies are not proven. Layer 10 changes the color of
-// the first material only, so the set has one material for the whole model.
+// and from mOutlineColorMaterialSet, mOutlineMaterialSet and ATTRIBUTE_OUTLINE, which DrawRegister and 0x8008E818 use
+// for the layers 5 and 10 and which nothing else sets; the names and bodies are not proven. Layer 10 changes the color
+// of the first material only, so the set has one material for the whole model.
 ModelMaterialSet* ModelBase::CreateOutlineMaterialSet(const char* shaderName) const {
     ModelMaterialSet* set = new (MEMORY_TAG_6, "", "", 0) ModelMaterialSet;
     ShaderLod* shader = gShaderManager->FindShaderLod(shaderName);
@@ -1519,7 +1522,7 @@ void ModelBase::SetOutline(const Color& color) {
     if (mOutlineMaterialSet == 0) {
         mOutlineMaterialSet = CreateOutlineMaterialSet("outline_LS");
     }
-    SetAttribute(ATTRIBUTE_4000);
+    SetAttribute(ATTRIBUTE_OUTLINE);
 }
 
 Sphere ModelBase::GetBoundSphere() const {
@@ -1664,7 +1667,7 @@ void ModelBase::GetFileCrcs(SimpleVector<unsigned int>& models, SimpleVector<Com
 // Removed by the linker. Reconstructed from the texts "Flags" to "Shadow Proj" at 0x8073253A; the name and the
 // parameter are in LastWorld_tools.rso, the body is not proven.
 // The masks are the attributes that the drawing tests for these meanings:
-// ATTRIBUTE_INVERTED turns the culling around in the layer of the occluders (0x8008E818).
+// ATTRIBUTE_INVERTED asks for the other culling in the layer of the occluders (0x8008E818).
 void ModelBase::AddAttributesToMindows(MindowsFolder* parent) {
     MindowsFolder* folder = parent->AddFolder("Flags");
     folder->AddFlag("Shadow Caster", &mAttributes, ATTRIBUTE_SHADOW_CASTER, 0, 0);
@@ -1697,7 +1700,7 @@ void ModelBase::GetTextureNames(std::vector<std::string>& names) const {
 
 Model::Model(unsigned int attributes, unsigned int motionNum)
     : ModelBase(attributes), mActiveSetNum(1), mMotionSpeed(1.0f), mPBoneForceDir(0.0f, 0.0f, 0.0f),
-      mPBoneForceMax(0.0f), mPBoneForceMin(0.0f), mPBoneForceTime(0), mHipsNodeNo(-1), mHipsOffset(0.0f) {
+      mPBoneForceMax(0.0f), mPBoneForceMin(0.0f), mPBoneForceTime(0), mHipsNodeNo(-1), mHipsScale(0.0f) {
     CreateSharedBuffers();
     for (int i = 0; i < 6; i++) {
         mMotionSets[i].mMotionNo = -1;
@@ -1713,7 +1716,7 @@ Model::Model(unsigned int attributes, unsigned int motionNum)
         mMotionSets[i].mPrevFrame = 0.0f;
         mMotionSets[i].mPrevBlend = 0.0f;
     }
-    if (IsNotUnk1()) {
+    if (HasMotions()) {
         mMotions.Create(motionNum, MEMORY_TAG_11);
     }
 }
@@ -1768,7 +1771,7 @@ void Model::SetPBoneForce(Vector3& direction, float max, float min, int time) {
 
 void Model::CreateMotionBuffers() {
     if (mLod[0].mChunk != 0) {
-        if (IsNotUnk1()) {
+        if (HasMotions()) {
             mNodeLastFrames.Create(mLod[0].mChunk->mNodeCount, MEMORY_TAG_11);
             mMotionBuffers.Create(mLod[0].mChunk->mNodeCount, MEMORY_TAG_11);
         }
@@ -1814,7 +1817,7 @@ int Model::IsLoadingMotion() {
 }
 
 void Model::CreateMotionBufferMaps() {
-    if (IsNotUnk1()) {
+    if (HasMotions()) {
         mMotionDBHandles.Create(mMotions.size(), MEMORY_TAG_6);
         for (unsigned int i = 0; i < mMotions.size(); i++) {
             mMotionDBHandles[i].Load(this, mMotions[i]);
@@ -1822,7 +1825,7 @@ void Model::CreateMotionBufferMaps() {
     }
 }
 
-void Model::SetMotion(int set, int motionNo, float frame, int loop, int force, float blendSpeed, int movesEyes) {
+void Model::SetMotion(int set, int motionNo, float blend, int loop, int force, float blendSpeed, int movesEyes) {
     if (force || motionNo != mMotionSets[set].mMotionNo) {
         mMotionSets[set].mPrevMotion = mMotionSets[set].mMotion;
         mMotionSets[set].mPrevFrame = mMotionSets[set].mFrame;
@@ -1831,7 +1834,7 @@ void Model::SetMotion(int set, int motionNo, float frame, int loop, int force, f
         if (motionNo >= 0 && motionNo < GetMotionMax() && mMotions[motionNo].IsLoaded()) {
             mMotionSets[set].mMotion = &mMotions[motionNo];
             mMotionSets[set].mFrame = 0.0f;
-            mMotionSets[set].mBlend = frame;
+            mMotionSets[set].mBlend = blend;
             mMotionSets[set].mLoop = loop != 0;
             mMotionSets[set].mBlendSpeed = blendSpeed;
             mMotionSets[set].mMovesEyes = movesEyes != 0;
@@ -1891,7 +1894,7 @@ int Model::UpdateMotion(int step) {
     if (mLod[0].mChunk == 0) {
         return 0;
     }
-    if (TestAttribute(ATTRIBUTE_40) && !mIsVisible) {
+    if (TestAttribute(ATTRIBUTE_SKIP_HIDDEN_MOTION) && !mIsVisible) {
         AdvanceMotion();
         return 0;
     }
@@ -1934,7 +1937,7 @@ int Model::UpdateMotion(int step) {
                     if (mHipsNodeNo >= 0) {
                         if (strncmp(FileGetLeaf(motion->mHandle.GetName()).c_str(), mHipsMotionName.c_str(),
                                     mHipsMotionName.length())) {
-                            result[mHipsNodeNo].mTranslation.y *= mHipsOffset;
+                            result[mHipsNodeNo].mTranslation.y *= mHipsScale;
                         }
                     }
                 } else {
@@ -1954,7 +1957,7 @@ int Model::UpdateMotion(int step) {
                     if (mHipsNodeNo >= 0) {
                         if (strncmp(FileGetLeaf(motion->mHandle.GetName()).c_str(), mHipsMotionName.c_str(),
                                     mHipsMotionName.length())) {
-                            buffer[mHipsNodeNo].mTranslation.y *= mHipsOffset;
+                            buffer[mHipsNodeNo].mTranslation.y *= mHipsScale;
                         }
                     }
                 }
@@ -2144,6 +2147,7 @@ void Model::UpdateMotionNode(int nodeNo, int siblings, int overwrite, const Mode
                 set->mMotion->CalcNode(&mMotionBuffers[bufferNo], curveNo, mNodeLastFrames[bufferNo].mLastFrames,
                                        set->mFrame);
             } else {
+                // BUG: the flags in buffer are never cleared, a node also gets the values of the nodes before it.
                 set->mMotion->CalcNode(&buffer, curveNo, mNodeLastFrames[bufferNo].mLastFrames, set->mFrame);
                 BlendMotionBuffer(&mMotionBuffers[bufferNo], 1, &mMotionBuffers[bufferNo], &buffer, set->mBlend);
             }
@@ -2299,9 +2303,9 @@ void Model::UpdateNodeMotions(int step) {
     }
 }
 
-void Model::SetHipsOffset(const char* nodeName, float offset, const char* motionName) {
+void Model::SetHipsScale(const char* nodeName, float scale, const char* motionName) {
     mHipsNodeNo = GetNodeNoByName(nodeName, 0);
-    mHipsOffset = offset;
+    mHipsScale = scale;
     mHipsMotionName = motionName;
 }
 

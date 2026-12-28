@@ -47,9 +47,9 @@ std::string FindFilePath(const std::string& name) {
     if (Loader::Order() != 0 && !Loader::Order()->GetOverrideDirectory().empty()) {
         char localName[0x100];
         Loader::Order()->ReplaceLanguage(localName, path.c_str());
-        std::string testPath = Loader::Order()->GetOverrideDirectory() + "/" + localName;
-        if (Loader::ExistsOnDVD(testPath.c_str())) {
-            return testPath;
+        std::string overridePath = Loader::Order()->GetOverrideDirectory() + "/" + localName;
+        if (Loader::ExistsOnDVD(overridePath.c_str())) {
+            return overridePath;
         }
     }
 
@@ -120,9 +120,9 @@ void GetOpenPath(char* path, const char* name) {
     if (Loader::Order() != 0 && !Loader::Order()->GetOverrideDirectory().empty()) {
         char localName[0x100];
         Loader::Order()->ReplaceLanguage(localName, name);
-        std::string testPath = Loader::Order()->GetOverrideDirectory() + "/" + localName;
-        if (Loader::ExistsOnDVD(testPath.c_str())) {
-            strcpy(path, testPath.c_str());
+        std::string overridePath = Loader::Order()->GetOverrideDirectory() + "/" + localName;
+        if (Loader::ExistsOnDVD(overridePath.c_str())) {
+            strcpy(path, overridePath.c_str());
             return;
         }
     }
@@ -356,6 +356,7 @@ void Loader::DeleteUnusedCores() {
     }
     unsigned int last = mCores.size() - 1;
     unsigned int index = 0;
+    // BUG: the last file is not tested, it stays even without a reference.
     while (index < last) {
         LoadCore* core = mCores[index];
         if (core->mRefCount == 0) {

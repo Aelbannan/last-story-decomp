@@ -23,7 +23,7 @@ FlyObjManager::Unit::Unit()
       mPosition(0.0f, 0.0f, 0.0f),
       mRotation(0.0f, 0.0f, 0.0f),
       mVelocity(0.0f, 0.0f, 1.0f) {
-    mColli.SetAttribute(atn::ColliAttribute::FLAG_PASS_CAMERA | atn::ColliAttribute::FLAG_PASS_SIGHT);
+    mColli.SetAttributeFlags(atn::ColliAttribute::FLAG_PASS_CAMERA | atn::ColliAttribute::FLAG_PASS_SIGHT);
     Reset(mPosition, mVelocity);
 }
 

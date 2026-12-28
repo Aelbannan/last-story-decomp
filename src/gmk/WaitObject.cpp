@@ -75,7 +75,7 @@ bool WaitObject::Query() {
             if (mStateParam[i].mColli != 0) {
                 mStateParam[i].mColli->SetFlags(atn::ColliBase::FLAG_GIMMICK);
                 mStateParam[i].mColli->SetOwner(this);
-                mStateParam[i].mColli->SetAttribute(atn::ColliAttribute::FLAG_PASS_CAMERA |
+                mStateParam[i].mColli->SetAttributeFlags(atn::ColliAttribute::FLAG_PASS_CAMERA |
                                                     atn::ColliAttribute::FLAG_PASS_SIGHT |
                                                     atn::ColliAttribute::FLAG_PASS_PLAYER |
                                                     atn::ColliAttribute::FLAG_PASS_FRIEND |

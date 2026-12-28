@@ -369,6 +369,7 @@ void MaterialTexture::AddMindows(MindowsFolder* parent) {
     char name[256];
     sprintf(name, "%s", TEXTURE_NAMES[mType]);
     MindowsFolder* folder = parent->AddFolder(name);
+    // BUG: both transforms can be missing, then these addresses are near 0.
     folder->AddFloat("ScaleX", &mTransform->mScaleX, -1000.0f, 1000.0f, 0.01f, OnChange, this);
     folder->AddFloat("ScaleY", &mTransform->mScaleY, -1000.0f, 1000.0f, 0.01f, OnChange, this);
     folder->AddFloat("Rot", &mTransform->mRotate, -1000.0f, 1000.0f, 0.01f, OnChange, this);
@@ -379,7 +380,7 @@ void MaterialTexture::AddMindows(MindowsFolder* parent) {
     folder->AddFloat("IndRot", &mIndTransform->mRotate, -1000.0f, 1000.0f, 0.01f, OnChange, this);
     folder->AddFloat("IndTranxX", &mIndTransform->mTransX, -1000.0f, 1000.0f, 0.01f, OnChange, this);
     folder->AddFloat("IndTransY", &mIndTransform->mTransY, -1000.0f, 1000.0f, 0.01f, OnChange, this);
-    // The game gives the address of a byte to these two, too.
+    // BUG: both are bytes, but the menu reads and writes an int there.
     folder->AddInt("WrapU", (int*)&mWrapS, 0, 2, 1, OnChange, this);
     folder->AddInt("WrapV", (int*)&mWrapT, 0, 2, 1, OnChange, this);
 }
@@ -779,7 +780,8 @@ void Material::SetPixelMode(int mode) {
             break;
         case MODE_SCREEN:
             mState.mAlphaTest = 0;
-            SetBlend(9, GX_BL_ONE);  // 9 does not fit into the field, 1 (GX_BL_ONE) is left
+            // BUG: mBlendSrc has three bits, 9 (GX_BL_INVDSTCLR) becomes 1 (GX_BL_ONE).
+            SetBlend(9, GX_BL_ONE);
             SetDepth(1, 2, 0);
             break;
         case MODE_SUBTRACT:

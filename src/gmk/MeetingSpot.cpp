@@ -214,12 +214,12 @@ void MeetingSpot::Execute() {
     }
 }
 
-void MeetingSpot::SetCharaMotion(int index, int motionNo, float frame, int loop) {
+void MeetingSpot::SetCharaMotion(int index, int motionNo, float blend, int loop) {
     mChara[index]->SetControlMode(CharaTask::CONTROL_MODE_MOTION);
     mChara[index]->GetModel()->SetActiveSetNum(1);
     mChara[index]->GetModel()->SetMotionWeight(0, 1.0f);
     mChara[index]->GetModel()->SetMotionSpeed(0, 1.0f);
-    mChara[index]->GetModel()->SetMotion(0, motionNo, frame, loop, 0, 0.1f, 1);
+    mChara[index]->GetModel()->SetMotion(0, motionNo, blend, loop, 0, 0.1f, 1);
 }
 
 CharaTask* MeetingSpot::FindNpc(CharaTask* exclude) {

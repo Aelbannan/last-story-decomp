@@ -120,7 +120,7 @@ bool EnemyQuarkStand::Query() {
         CreateMindows();
         SetFlag(CHARA_FLAG_PASS_WALLS);
         SetTurnRate(0.03f);
-        mModel.SetHipsOffset("hips", 4.3f, "em211");
+        mModel.SetHipsScale("hips", 4.3f, "em211");
         mUiDirectionL->SetTaskPause(0);
         mUiDirectionL->FreezeTask();
         mUiDirectionR->SetTaskPause(0);

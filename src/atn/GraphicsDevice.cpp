@@ -576,6 +576,7 @@ void GraphicsDevice::SetBlendMode(int blend) {
         SetBlendFactors(0, 2);
         break;
     case 3:
+        // BUG: mBlendSrc has three bits, 9 (GX_BL_INVDSTCLR) becomes 1 (GX_BL_ONE).
         SetBlendFactors(9, 1);
         break;
     case 4:
@@ -732,7 +733,7 @@ private:
 };
 
 // Not static: the destructor record of sPetrify (0x807C6FBC) comes before sNormalToRamp of the function in front of it.
-void AddCoverageStage(TevState& state, int flags, CoverageMap* light);  // 0x80073194, name descriptive
+void AddCoverageStage(TevState& state, int flags, CoverageMap* coverageMap);  // 0x80073194, name descriptive
 void AddDepthShadowStages(TevState& state, int flags);  // 0x80073A6C, name descriptive
 void AddProjectedShadowStages(TevState& state, int flags);  // 0x800742C8, name descriptive
 void AddSimpleShadowStage(TevState& state, int flags);  // 0x800748D8, name descriptive
@@ -832,8 +833,8 @@ TevState::TevState(const MaterialChunk* material, int fixedCoords)
 }
 
 // 0x80073194: adds the picture that a light throws on the ground, for example the shadow of the clouds.
-void AddCoverageStage(TevState& state, int flags, CoverageMap* light) {
-    if (light != 0 && 0.0f == light->mSize.x && 0.0f == light->mSize.y) {
+void AddCoverageStage(TevState& state, int flags, CoverageMap* coverageMap) {
+    if (coverageMap != 0 && 0.0f == coverageMap->mSize.x && 0.0f == coverageMap->mSize.y) {
         return;
     }
     GXTevStageID stage = (GXTevStageID)state.AddStage();
@@ -852,13 +853,13 @@ void AddCoverageStage(TevState& state, int flags, CoverageMap* light) {
     float sine;
     float cosine;
     float angle = 0.0f;
-    if (light != 0 && light->mTextures[light->mTextureNo].IsValid()) {
-        position = light->mCenter;
-        size = light->mSize;
-        texture = &light->mTextures[light->mTextureNo];
-        direction = light->mDirection;
-        angle = math::DegreeToRadian(light->mAngle);
-        offset = light->mOffset;
+    if (coverageMap != 0 && coverageMap->mTextures[coverageMap->mTextureNo].IsValid()) {
+        position = coverageMap->mCenter;
+        size = coverageMap->mSize;
+        texture = &coverageMap->mTextures[coverageMap->mTextureNo];
+        direction = coverageMap->mDirection;
+        angle = math::DegreeToRadian(coverageMap->mAngle);
+        offset = coverageMap->mOffset;
     }
     GraphicsDevice::Order()->SetTexture(map, texture);
 
@@ -917,7 +918,7 @@ void AddCoverageStage(TevState& state, int flags, CoverageMap* light) {
 
     GXSetTevSwapMode(stage, GX_TEV_SWAP0, GX_TEV_SWAP0);
     GXSetTevOrder(stage, coord, map, GX_COLOR_NULL);
-    switch (light->mBlendMode) {
+    switch (coverageMap->mBlendMode) {
     case 0:
         GXSetTevColorIn(stage, GX_CC_ZERO, GX_CC_CPREV, GX_CC_TEXC, GX_CC_ZERO);
         GXSetTevColorOp(stage, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
@@ -1231,26 +1232,26 @@ void AddProjectionStages(TevState& state, const TextureProjectEffect* projection
     GXSetTevAlphaOp(stage1, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
 }
 
-void GraphicsDevice::SetMaterialStages(const MaterialChunk* material, int flags, CoverageMap* light0,
-                                       CoverageMap* light1, const TextureProjectEffect* projection) {
+void GraphicsDevice::SetMaterialStages(const MaterialChunk* material, int flags, CoverageMap* coverageMap,
+                                       CoverageMap* cloudMap, const TextureProjectEffect* projection) {
     // Local statics and the sum in CanAdd as in the public decompilation of the European version
     // (TheSoraHD/TheLastStoryDecomp, CC0).
-    static CoverageMap* sLight0;  // 0x8087EEE8: arguments of the last call
-    static CoverageMap* sLight1;  // 0x8087EEEC
+    static CoverageMap* sCoverageMap;  // 0x8087EEE8: arguments of the last call
+    static CoverageMap* sCloudMap;  // 0x8087EEEC
     if (RenderConfig::Order()->mDeltaShader != 0 && mMaterial != 0 && mMaterial == material &&
-        mMaterialFlags == flags && ((flags & MATERIAL_FLAG_CLOUDS) == 0 || sLight1 == light1) &&
-        ((flags & MATERIAL_FLAG_COVERAGE) == 0 || sLight0 == light0) &&
+        mMaterialFlags == flags && ((flags & MATERIAL_FLAG_CLOUDS) == 0 || sCloudMap == cloudMap) &&
+        ((flags & MATERIAL_FLAG_COVERAGE) == 0 || sCoverageMap == coverageMap) &&
         (projection == 0 || (flags & MATERIAL_FLAG_PROJECTION) == 0 || mProjection == projection)) {
         return;
     }
     mMaterial = material;
     mMaterialFlags = flags;
-    sLight0 = light0;
-    sLight1 = light1;
+    sCoverageMap = coverageMap;
+    sCloudMap = cloudMap;
     mProjection = projection;
     if (material == 0) {
-        sLight0 = 0;
-        sLight1 = 0;
+        sCoverageMap = 0;
+        sCloudMap = 0;
         return;
     }
 
@@ -1409,15 +1410,15 @@ void GraphicsDevice::SetMaterialStages(const MaterialChunk* material, int flags,
             }
         }
         if (flags & MATERIAL_FLAG_COVERAGE) {
-            if (sLight0 != 0 && state.CanAdd(TEV_EFFECT_LIGHT)) {
-                AddCoverageStage(state, mMaterialFlags, sLight0);
+            if (sCoverageMap != 0 && state.CanAdd(TEV_EFFECT_LIGHT)) {
+                AddCoverageStage(state, mMaterialFlags, sCoverageMap);
             } else {
                 mMaterialFlags &= ~MATERIAL_FLAG_COVERAGE;
             }
         }
         if (flags & MATERIAL_FLAG_CLOUDS) {
-            if (sLight1 != 0 && state.CanAdd(TEV_EFFECT_LIGHT)) {
-                AddCoverageStage(state, mMaterialFlags, sLight1);
+            if (sCloudMap != 0 && state.CanAdd(TEV_EFFECT_LIGHT)) {
+                AddCoverageStage(state, mMaterialFlags, sCloudMap);
             } else {
                 mMaterialFlags &= ~MATERIAL_FLAG_CLOUDS;
             }
@@ -1624,6 +1625,7 @@ void GraphicsDevice::SetRenderState(StateType type, int value) {
         mState.mBlendDst = value;
         break;
     case STATE_TYPE_CULL_BACK:
+        // BUG: the member has one bit, 2 (the front) becomes 0 (no culling).
         mState.mCullBack = value;
         break;
     case STATE_TYPE_FOG:

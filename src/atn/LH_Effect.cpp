@@ -13,7 +13,7 @@
 namespace atn {
 
 LoadEffect::~LoadEffect() {
-    for (unsigned int i = 0; i < mSub.mCount; i++) {
+    for (unsigned int i = 0; i < mSub.mEntryNum; i++) {
         EffectEntry* entry = &mSub.mEntries[i];
         if (mSub.mResults[i].mModel != 0) {
             if (entry->mKind == 1) {
@@ -36,7 +36,7 @@ void LoadEffect::Setup() {
                 SetState(5);
             } else {
                 int isLoading = 0;
-                for (unsigned int i = 0; i < mSub.mCount; i++) {
+                for (unsigned int i = 0; i < mSub.mEntryNum; i++) {
                     EffectEntry* entry = &mSub.mEntries[i];
                     if (mSub.mResults[i].mModel != 0) {
                         if (entry->mKind == 1) {
@@ -65,13 +65,14 @@ void LoadEffect::Setup() {
             }
             mSub.mFileName = GetName();
             std::string directory = FileGetBranchPath(GetName());
-            for (unsigned int i = 0; i < mSub.mCount; i++) {
+            for (unsigned int i = 0; i < mSub.mEntryNum; i++) {
                 EffectEntry* entry = &mSub.mEntries[i];
                 eff::InitTextureAnimation(entry);
                 std::string path = directory + "/" + entry->mName;
                 if (entry->mKind == 1) {
                     ModelBase* model =
-                        new (MEMORY_TAG_7, "", "", 0) ModelBase(ModelBase::ATTRIBUTE_2000000 | ModelBase::ATTRIBUTE_1);
+                        new (MEMORY_TAG_7, "", "", 0) ModelBase(ModelBase::ATTRIBUTE_NO_OCCLUSION |
+                                                                ModelBase::ATTRIBUTE_NO_MOTION);
                     if (strcmp(entry->mSubName, "") != 0) {
                         std::string materialPath = directory + "/" + entry->mSubName;
                         model->LoadRequest(path.c_str(), materialPath.c_str());

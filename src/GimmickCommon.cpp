@@ -122,10 +122,10 @@ void MaterialAlphaRow::Update(atn::Model* model) {
         mMaterial->SetMatColor(atn::ToGXColor(color));
         if (rate > 0.0f) {
             mMaterial->SetPixelMode(atn::Material::MODE_SEMI);
-            model->SetAttribute(atn::ModelBase::ATTRIBUTE_10);
+            model->SetAttribute(atn::ModelBase::ATTRIBUTE_TRANSPARENT);
         } else {
             mMaterial->SetPixelMode(mPixelMode);
-            model->ClearAttribute(atn::ModelBase::ATTRIBUTE_10);
+            model->ClearAttribute(atn::ModelBase::ATTRIBUTE_TRANSPARENT);
         }
     }
 }
