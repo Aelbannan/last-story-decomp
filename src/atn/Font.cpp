@@ -461,9 +461,11 @@ unsigned int Font::ConvertUnicode(wchar_t* dest, const char* text, unsigned long
     unsigned int num = 0;
     unsigned int length = strlen(text);
     for (unsigned int i = 0; i < length; i++) {
+        unsigned short code;
         const char* p = &text[i];
         if ((unsigned char)text[i] >= 0x80) {
-            unsigned short code = (unsigned char)p[0] << 8 | (unsigned char)p[1];
+            code = (unsigned char)p[1];
+            code |= (unsigned char)p[0] << 8;
             i++;
             unsigned short high = HIBYTE(code) - 0x80;
             dest[num++] = mSjisToUnicode[high][LOBYTE(code)];

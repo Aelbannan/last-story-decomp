@@ -44,6 +44,8 @@ private:
     int fn_800B64DC(int x0, int y0, int x1, int y1, int level, float depth);  // 0x800B64DC: is all of it hidden
     float fn_800B65B4(int x0, int y0, int x1, int y1, float depth);  // 0x800B65B4: which part of it is hidden
 
+    float* GetDepth(int level) { return mDepth[level]; }
+
     float* mDepth[5];  // +0x14, square depth maps with sides 32, 16, 8, 4 and 2, filled with 1.0f
     Span* mSpans;      // +0x28, 32 of them in the locked cache (0x800B47AC)
     int mUnk2C;        // +0x2C, set to 1 when slot 3 found an occluder, cleared by slot 5

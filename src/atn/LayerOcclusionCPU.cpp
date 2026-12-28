@@ -407,35 +407,54 @@ void LayerOcclusionCPU::fn_800B543C(int x0, int y0, int x1, int y1, int isStart,
     }
 }
 
+// The larger one of two numbers. fsel is not made from C++; the difference and the result are in one register (0x800B55C4,
+// 0x800B55CC) and the result is copied to its variable (0x800B55E0). The name is descriptive.
+static inline float FastMax(register float a, register float b) {
+    register float result;
+    asm {
+        fsubs result, a, b
+        fsel result, result, a, b
+    }
+    return result;
+}
+
+// The steps are those of the well-known FillConvexPolygon in Michael Abrash's Graphics Programming Black Book, and
+// fn_800B543C is like its ScanEdge. The order of the variables follows that listing and fits the registers.
 void LayerOcclusionCPU::fn_800B5528(const Vector3* points, int count) {
     struct Cell {
         int x;
         int y;
     };
 
+    int i, minIndexL, maxIndex, minIndexR;
+    int minY, maxY, topIsFlat, leftEdgeDir;
+    int height;
+    int left, right;
+    int nextIndex, previousIndex;
+
     Cell cells[16];
     cells[0].x = points[0].x;
     cells[0].y = points[0].y;
     int maxX = cells[0].x;
     int minX = cells[0].x;
-    int maxY = cells[0].y;
-    int minY = cells[0].y;
+    maxY = cells[0].y;
+    minY = cells[0].y;
     float depth = points[0].z;
-    int top = 0;
-    int bottom = 0;
-    for (int i = 1; i < count; i++) {
+    minIndexR = 0;
+    maxIndex = 0;
+    for (i = 1; i < count; i++) {
         cells[i].x = points[i].x;
         cells[i].y = points[i].y;
-        depth = nw4r::math::FSelect(depth - points[i].z, depth, points[i].z);
+        depth = FastMax(depth, points[i].z);
         minX = std::min(minX, cells[i].x);
         maxX = std::max(maxX, cells[i].x);
         if (cells[i].y < minY) {
             minY = cells[i].y;
-            top = i;
+            minIndexR = i;
         }
         if (cells[i].y > maxY) {
             maxY = cells[i].y;
-            bottom = i;
+            maxIndex = i;
         }
     }
     if (minY == maxY || minX == maxX) {
@@ -443,65 +462,67 @@ void LayerOcclusionCPU::fn_800B5528(const Vector3* points, int count) {
     }
 
     // The two ends of the upper edge, the same point if there is none.
-    int first = top;
-    while (cells[top].y == minY) {
-        top = (top + count + 1) % count;
+    minIndexL = minIndexR;
+    while (cells[minIndexR].y == minY) {
+        minIndexR = (minIndexR + count + 1) % count;
     }
-    int left = (top + count - 1) % count;
-    while (cells[first].y == minY) {
-        first = (first + count - 1) % count;
+    right = (minIndexR + count - 1) % count;
+    while (cells[minIndexL].y == minY) {
+        minIndexL = (minIndexL + count - 1) % count;
     }
-    int right = (first + count + 1) % count;
+    left = (minIndexL + count + 1) % count;
 
-    int step = -1;
-    int isFlat = left != right;
-    if (isFlat) {
-        if (cells[right].x > cells[left].x) {
-            int swap = right;
-            right = left;
-            left = swap;
-            step = 1;
+    // The direction from the top to the bottom along the left side.
+    leftEdgeDir = -1;
+    topIsFlat = right != left;
+    if (topIsFlat) {
+        if (cells[left].x > cells[right].x) {
+            int temp = left;
+            left = right;
+            right = temp;
+            leftEdgeDir = 1;
         }
     } else {
-        int previous = (right + count - 1) % count;
-        int next = (left + 1) % count;
-        if ((cells[next].x - cells[right].x) * (cells[previous].y - cells[right].y) -
-                (cells[next].y - cells[right].y) * (cells[previous].x - cells[right].x) <
+        previousIndex = (left + count - 1) % count;
+        nextIndex = (right + 1) % count;
+        if ((cells[nextIndex].x - cells[left].x) * (cells[previousIndex].y - cells[left].y) -
+                (cells[nextIndex].y - cells[left].y) * (cells[previousIndex].x - cells[left].x) <
             0) {
-            int swap = right;
-            right = left;
-            left = swap;
-            step = 1;
+            int temp = left;
+            left = right;
+            right = temp;
+            leftEdgeDir = 1;
         }
     }
 
     int lastLine = Clamp(maxY, 0, 31);
     int firstLine = Clamp(minY, 0, 31);
-    int visibleHeight = lastLine - firstLine + isFlat - 1;
-    int height = maxY - minY + isFlat - 1;
+    int visibleHeight = lastLine - firstLine - 1 + topIsFlat;
+    height = maxY - minY - 1 + topIsFlat;
     if (visibleHeight <= 0) {
         return;
     }
 
-    int offset = isFlat == 0 ? 1 : 0;
-    int last;
+    int skipFirst = topIsFlat ? 0 : 1;
     do {
-        last = right;
-        right = (right + count + step) % count;
-        fn_800B543C(cells[last].x, cells[last].y, cells[right].x, cells[right].y, 1, offset);
-        offset = 0;
-    } while (right != bottom);
-    step = -step;
-    offset = isFlat == 0 ? 1 : 0;
-    do {
-        last = left;
-        left = (left + count + step) % count;
-        fn_800B543C(cells[last].x - 1, cells[last].y, cells[left].x - 1, cells[left].y, 0, offset);
-        offset = 0;
-    } while (left != bottom);
+        previousIndex = left;
+        left = (left + leftEdgeDir + count) % count;
+        fn_800B543C(cells[previousIndex].x, cells[previousIndex].y, cells[left].x, cells[left].y, 1, skipFirst);
+        skipFirst = 0;
+    } while (left != maxIndex);
 
-    float* map = mDepth[0];
-    int start = minY + 1 - isFlat;
+    int rightEdgeDir = -leftEdgeDir;
+    skipFirst = topIsFlat ? 0 : 1;
+    do {
+        previousIndex = right;
+        right = (right + rightEdgeDir + count) % count;
+        fn_800B543C(cells[previousIndex].x - 1, cells[previousIndex].y, cells[right].x - 1, cells[right].y, 0,
+                    skipFirst);
+        skipFirst = 0;
+    } while (right != maxIndex);
+
+    float* map = GetDepth(0);
+    int start = minY + 1 - topIsFlat;
     for (int y = start; y < start + height; y++) {
         if (y >= 0 && y < 32) {
             const Span& span = mSpans[y];

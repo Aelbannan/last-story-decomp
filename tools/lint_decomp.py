@@ -261,8 +261,10 @@ _APPROVED_LINES = {
     # (0x800B495C and eight more), which no C++ makes. The same helper as in ChunkFile.cpp.
     # fn_800B4390: a whole function in paired singles with two results of compares in cr0 and cr1, joined by mcrf, and a
     # reciprocal estimate (fres) without the steps that make it exact.
+    # FastMax: fsubs and fsel (0x800B55C4, 0x800B55CC) with the difference and the result in one register.
     "src/atn/LayerOcclusionCPU.cpp": re.compile(
         r"^(?:static inline float ReadValue\(register const short\* value\) \{"
+        r"|static inline float FastMax\(register float a, register float b\) \{"
         r"|    register float result;|    asm \{"
         r"|asm static void fn_800B4390\(register const Plane2& plane, register const Vector3\* points, register int count,"
         r"|\s+register Vector3\* out, register int\* numOut\) \{)\s*$"
