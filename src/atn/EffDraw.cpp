@@ -426,7 +426,7 @@ extern "C" void fn_80235BF8() {
         } else {
             GXSetNumTevStages(1);
         }
-        GXSetChanMatColor(GX_COLOR0A0, item->mColor.ToGXColor());
+        GXSetChanMatColor(GX_COLOR0A0, (GXColor)item->mColor);
         indMtx[0][0] = 0.2f * item->mColor.r;
         indMtx[1][1] = 0.2f * item->mColor.r;
         GXSetIndTexMtx(GX_ITM_0, indMtx, 1);
@@ -468,7 +468,7 @@ extern "C" void fn_80235BF8() {
         GXSetTevDirect((GXTevStageID)(i + 1));
         GXSetTexCoordGen((GXTexCoordID)(i + 1), GX_TG_MTX2x4, (GXTexGenSrc)(GX_TG_TEX1 + i), GX_IDENTITY);
     }
-    GXSetTevKColor(GX_KCOLOR0, Color(1.0f / SCREEN_TEXTURE_NUM, 0.0f, 0.0f, 0.0f).ToGXColor());
+    GXSetTevKColor(GX_KCOLOR0, Color(1.0f / SCREEN_TEXTURE_NUM, 0.0f, 0.0f, 0.0f));
     GXClearVtxDesc();
     GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
     GXSetVtxDesc(GX_VA_TEX0, GX_DIRECT);
@@ -487,7 +487,7 @@ extern "C" void fn_80235BF8() {
             continue;
         }
         SetDepthState(item->mFlags);
-        GXSetChanMatColor(GX_COLOR0A0, item->mColor.ToGXColor());
+        GXSetChanMatColor(GX_COLOR0A0, (GXColor)item->mColor);
         GraphicsDevice::instance_->fn_800763C0(1, item->mTexture2 != 0 ? item->mTexture2 : item->mTexture);
         Vector3 centerPosition = RenderManager::instance_->GetScreenPosition(item->mCenter);
         Vector2 center(centerPosition.x / width, centerPosition.y / height);
@@ -529,7 +529,7 @@ extern "C" void fn_80236938(int num, const Vertex* vertices, const Color* color,
     if (hasNormal) {
         camera = RenderManager::instance_->GetCamera().GetPosition();
     }
-    GXSetChanMatColor(GX_COLOR0A0, color->ToGXColor());
+    GXSetChanMatColor(GX_COLOR0A0, *color);
     GraphicsDevice::instance_->fn_800761A8();
     GXBegin(GX_TRIANGLESTRIP, GX_VTXFMT0, num);
     for (int i = 0; i < num; i++) {

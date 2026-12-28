@@ -1502,16 +1502,16 @@ void DrawHelper::ComDrawTextureMono::Render(RenderManager* pParam) {
     SetLuminanceMatrix(matrix, 1.0f);
     Color colors[4];
     for (int i = 0; i < 3; i++) {
-        colors[i] = Color(Color(matrix.m[i][0], matrix.m[i][1], matrix.m[i][2], matrix.m[i][3]).ToGXColor());
+        colors[i] = Color((GXColor)Color(matrix.m[i][0], matrix.m[i][1], matrix.m[i][2], matrix.m[i][3]));
     }
     GXSetNumChans(1);
     GXSetNumTexGens(1);
     GXSetNumTevStages(4);
     GraphicsDevice::instance_->fn_800763FC(mTexture, 0);
     GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
-    GXSetTevKColor(GX_KCOLOR0, colors[0].ToGXColor());
-    GXSetTevKColor(GX_KCOLOR1, colors[1].ToGXColor());
-    GXSetTevKColor(GX_KCOLOR2, colors[2].ToGXColor());
+    GXSetTevKColor(GX_KCOLOR0, colors[0]);
+    GXSetTevKColor(GX_KCOLOR1, colors[1]);
+    GXSetTevKColor(GX_KCOLOR2, colors[2]);
     GXSetTevSwapModeTable(GX_TEV_SWAP0, GX_CH_RED, GX_CH_RED, GX_CH_RED, GX_CH_RED);
     GXSetTevSwapModeTable(GX_TEV_SWAP1, GX_CH_GREEN, GX_CH_GREEN, GX_CH_GREEN, GX_CH_GREEN);
     GXSetTevSwapModeTable(GX_TEV_SWAP2, GX_CH_BLUE, GX_CH_BLUE, GX_CH_BLUE, GX_CH_BLUE);
@@ -1602,14 +1602,14 @@ void DrawHelper::ComDrawTextureMaskMono::Render(RenderManager* pParam) {
     SetLuminanceMatrix(matrix, 1.0f);
     Color colors[4];
     for (int i = 0; i < 3; i++) {
-        colors[i] = Color(Color(matrix.m[i][0], matrix.m[i][1], matrix.m[i][2], matrix.m[i][3]).ToGXColor());
+        colors[i] = Color((GXColor)Color(matrix.m[i][0], matrix.m[i][1], matrix.m[i][2], matrix.m[i][3]));
     }
     GXSetNumChans(1);
     GXSetNumTexGens(2);
     GXSetNumTevStages(4);
-    GXSetTevKColor(GX_KCOLOR0, colors[0].ToGXColor());
-    GXSetTevKColor(GX_KCOLOR1, colors[1].ToGXColor());
-    GXSetTevKColor(GX_KCOLOR2, colors[2].ToGXColor());
+    GXSetTevKColor(GX_KCOLOR0, colors[0]);
+    GXSetTevKColor(GX_KCOLOR1, colors[1]);
+    GXSetTevKColor(GX_KCOLOR2, colors[2]);
     GXSetTevSwapModeTable(GX_TEV_SWAP0, GX_CH_RED, GX_CH_RED, GX_CH_RED, GX_CH_RED);
     GXSetTevSwapModeTable(GX_TEV_SWAP1, GX_CH_GREEN, GX_CH_GREEN, GX_CH_GREEN, GX_CH_GREEN);
     GXSetTevSwapModeTable(GX_TEV_SWAP2, GX_CH_BLUE, GX_CH_BLUE, GX_CH_BLUE, GX_CH_BLUE);

@@ -89,19 +89,22 @@ static inline int Clamp(int value, int min, int max) {
     return result;
 }
 
-// Weight of the uniform cubic B-spline. Inlined in 0x8037F9AC, the name is descriptive.
-static inline float GetSplineWeight(float t) {
+// Weight of point i of a uniform cubic B-spline at t. Inlined in 0x8037F9AC, the name is descriptive.
+static inline float GetSplineWeight(float t, int i) {
+    t = t - i;
     if (t < 0.0f) {
         t = -t;
     }
+    float weight;
     if (t < 1.0f) {
-        return (3.0f * t * t * t - 6.0f * t * t + 4.0f) / 6.0f;
-    }
-    if (t < 2.0f) {
+        weight = (3.0f * t * t * t - 6.0f * t * t + 4.0f) / 6.0f;
+    } else if (t < 2.0f) {
         float rest = t - 2.0f;
-        return -rest * rest * rest / 6.0f;
+        weight = -rest * rest * rest / 6.0f;
+    } else {
+        weight = 0.0f;
     }
-    return 0.0f;
+    return weight;
 }
 
 // Both are inlined in 0x80390A88, the names are descriptive.
@@ -1046,13 +1049,14 @@ void GameCamera::fn_8037F9AC(const CharaTask* player) {
         }
         position = spherePosition;
         if (mCollisionMode == 2) {
+            int last = 7;
             mUnk98C[0] = position;
             float smoothX = 0.0f;
             float smoothY = 0.0f;
             float smoothZ = 0.0f;
-            for (int i = -2; i < 10; i++) {
-                int index = Clamp(i, 0, 7);
-                float weight = GetSplineWeight(1.0f - i);
+            for (int i = -2; i <= last + 2; i++) {
+                int index = Clamp(i, 0, last);
+                float weight = GetSplineWeight(1.0f, i);
                 smoothX += weight * mUnk98C[index].x;
                 smoothY += weight * mUnk98C[index].y;
                 smoothZ += weight * mUnk98C[index].z;

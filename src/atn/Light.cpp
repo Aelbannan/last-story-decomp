@@ -139,7 +139,7 @@ void Light::fn_800798D8(float* a0, float* a1, float* a2) const {
 }
 
 void Light::fn_80079994(GXLightObj* object, const Matrix3x4& view) const {
-    GXInitLightColor(object, mColor.ToGXColor());
+    GXInitLightColor(object, mColor);
     Vector3 position = mPosition;
     if (mType == 1) {
         position = -mDirection * 1000000.0f;

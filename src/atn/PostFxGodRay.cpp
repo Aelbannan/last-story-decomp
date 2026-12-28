@@ -361,7 +361,7 @@ void PostFxGodRay::Render(RenderManager* render) {
     } else {
         mColor.a = settings->mColor.a;
     }
-    GXSetTevKColor(GX_KCOLOR0, (mColor * mStrength).ToGXColor());
+    GXSetTevKColor(GX_KCOLOR0, mColor * mStrength);
     GXSetTevColorOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
     GXSetTevColorIn(GX_TEVSTAGE0, GX_CC_ZERO, GX_CC_ZERO, GX_CC_ZERO, GX_CC_TEXC);
     GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR_NULL);

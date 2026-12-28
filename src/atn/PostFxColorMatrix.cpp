@@ -121,7 +121,7 @@ void PostFxColorMatrix::Render(RenderManager* render) {
         color.g = Clamp(color.g * rate, 0.0f, 1.0f);
         color.b = Clamp(color.b * rate, 0.0f, 1.0f);
         color.a = Clamp(color.a * rate, 0.0f, 1.0f);
-        constants[i] = Color(Color(color.r, color.g, color.b, color.a).ToGXColor());
+        constants[i] = Color((GXColor)Color(color.r, color.g, color.b, color.a));
     }
     Color offset;
     offset.r = mCurrent.mRow[3].x;
@@ -133,10 +133,10 @@ void PostFxColorMatrix::Render(RenderManager* render) {
     offset.b = 0.5f + offset.b;
     offset.a = 0.5f + offset.a;
     constants[3] = offset;
-    GXSetTevKColor(GX_KCOLOR0, constants[0].ToGXColor());
-    GXSetTevKColor(GX_KCOLOR1, constants[1].ToGXColor());
-    GXSetTevKColor(GX_KCOLOR2, constants[2].ToGXColor());
-    GXSetTevKColor(GX_KCOLOR3, constants[3].ToGXColor());
+    GXSetTevKColor(GX_KCOLOR0, constants[0]);
+    GXSetTevKColor(GX_KCOLOR1, constants[1]);
+    GXSetTevKColor(GX_KCOLOR2, constants[2]);
+    GXSetTevKColor(GX_KCOLOR3, constants[3]);
 
     GXSetTevSwapModeTable(GX_TEV_SWAP0, GX_CH_RED, GX_CH_RED, GX_CH_RED, GX_CH_RED);
     GXSetTevSwapModeTable(GX_TEV_SWAP1, GX_CH_GREEN, GX_CH_GREEN, GX_CH_GREEN, GX_CH_GREEN);

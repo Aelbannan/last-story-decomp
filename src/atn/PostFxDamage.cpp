@@ -209,7 +209,7 @@ void PostFxDamage::Render(RenderManager* render) {
     color.g *= rate;
     color.b *= rate;
     color.a = 1.0f;
-    GXSetTevKColor(GX_KCOLOR0, color.ToGXColor());
+    GXSetTevKColor(GX_KCOLOR0, color);
 
     GXSetTevKColorSel(GX_TEVSTAGE0, GX_TEV_KCSEL_K0);
     GXSetTevColorIn(GX_TEVSTAGE0, GX_CC_ZERO, GX_CC_TEXC, GX_CC_KONST, GX_CC_ZERO);

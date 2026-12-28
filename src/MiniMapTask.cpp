@@ -88,7 +88,7 @@ void SetMaterialAlpha(atn::ModelBase& model, const char* name, float alpha) {
     if (material != 0) {
         atn::Color color(material->GetUnk18());
         color.a = alpha;
-        material->SetUnk18(color.ToGXColor());
+        material->SetUnk18(color);
         if (alpha < 0.99f) {
             material->fn_8007FAF0(3);
             model.fn_804A893C(0x10);
@@ -502,7 +502,7 @@ void MiniMapTask::fn_804ABF84(atn::RenderManager* manager) {
         atn::Material* material = mModel.GetMaterialSet().mMaterials[i];
         atn::Color color(material->GetUnk18());
         color.a *= 0.6f;
-        material->SetUnk18(color.ToGXColor());
+        material->SetUnk18(color);
         material->fn_8007FAF0(5);
     }
     mModel.SetMaterialVisible("m_house_alpha", 0);
@@ -525,7 +525,7 @@ void MiniMapTask::fn_804ABF84(atn::RenderManager* manager) {
         atn::Material* material = mModel.GetMaterialSet().mMaterials[i];
         atn::Color color(material->GetUnk18());
         color.a = 1.0f;
-        material->SetUnk18(color.ToGXColor());
+        material->SetUnk18(color);
         material->fn_8007FAF0(1);
         mModel.fn_80093E30(material->GetNameCrc(), 1);
     }

@@ -142,7 +142,7 @@ void PassBoard::LoopExecute() {
         if (mat != 0) {
             atn::Color color(mat->GetUnk18());
             color.a = alpha;
-            mat->SetUnk18(color.ToGXColor());
+            mat->SetUnk18(color);
             mat->fn_8007FAF0(3);
         }
     }

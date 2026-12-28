@@ -103,7 +103,7 @@ void PostFxGamma::fn_800AD648() {
     GXSetNumChans(0);
     GXSetNumTevStages(8);
     GXSetNumIndStages(0);
-    GXSetTevKColor(GX_KCOLOR0, Color(0.125f, 0.125f, 0.125f, 0.125f).ToGXColor());
+    GXSetTevKColor(GX_KCOLOR0, Color(0.125f, 0.125f, 0.125f, 0.125f));
     for (int i = 0; i < 8; i++) {
         GraphicsDevice::instance_->fn_800763FC(&mLumFrame[(i + mLumFrameNo) % 8].mTexObj, i);
         if (i > 0) {

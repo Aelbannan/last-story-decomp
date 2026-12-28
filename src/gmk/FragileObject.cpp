@@ -622,7 +622,7 @@ void Unk803F3374::fn_803F42C8(atn::Model* model) {
     float alpha = atn::Lerp(mUnk04, mUnk08, rate);
     atn::Color color = mMaterial->GetUnk18();
     color.a = alpha;
-    mMaterial->SetUnk18(color.ToGXColor());
+    mMaterial->SetUnk18(color);
     if (color.a < 0.99f) {
         mMaterial->fn_8007FAF0(3);
         model->SetAttribute(atn::ModelBase::ATTRIBUTE_10);

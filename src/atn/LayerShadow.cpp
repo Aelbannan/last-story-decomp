@@ -246,8 +246,8 @@ void LayerShadow::vfunc5() {
     device->SetRenderState(STATE_TYPE_10, 1);
     GXSetViewport(0.0f, 0.0f, RenderConfig::GetInstance()->GetMapWidth(), RenderConfig::GetInstance()->GetMapHeight(), 0.0f, 1.0f);
 
-    GXColor clearColor = Color(GraphicsDevice::instance_->mClearColor).ToGXColor();
-    GXSetCopyClear(Color(0.0f, 0.0f, 0.0f, 1.0f).ToGXColor(), 0xFFFFFF);
+    GXColor clearColor = Color(GraphicsDevice::instance_->mClearColor);
+    GXSetCopyClear(Color(0.0f, 0.0f, 0.0f, 1.0f), 0xFFFFFF);
     GXSetTexCopySrc(0, 0, width, height);
     GXSetTexCopyDst((u16)width / 2, (u16)height / 2, GX_TF_RGB565, GX_TRUE);
     GXCopyTex(mUnk45C, GX_TRUE);

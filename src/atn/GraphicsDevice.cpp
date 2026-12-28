@@ -974,11 +974,11 @@ static void fn_80073A6C(TevState& state, int flags) {
     GXSetTevSwapModeTable(depthSwap, GX_CH_ALPHA, GX_CH_GREEN, GX_CH_BLUE, GX_CH_ALPHA);
 
     Color color = RenderConfig::GetInstance()->mShadow.mColor;
-    GXColor shadowColor = color.ToGXColor();
+    GXColor shadowColor = color;
     int mode = RenderConfig::GetInstance()->mShadow.mUnk04;
     Scene* scene = RenderManager::GetInstance()->mScene;
     if (scene->mUnk234 != 0) {
-        shadowColor = scene->mShadow.mColor.ToGXColor();
+        shadowColor = scene->mShadow.mColor;
         mode = scene->mShadow.mUnk04;
     }
     if (RenderConfig::GetInstance()->mShadowDebug != 0) {
@@ -1076,11 +1076,11 @@ static void fn_800742C8(TevState& state, int flags) {
     int rampMatrix = shadowMatrix + 3;
 
     Color color = RenderConfig::GetInstance()->mShadow.mColor;
-    GXColor shadowColor = color.ToGXColor();
+    GXColor shadowColor = color;
     int mode = RenderConfig::GetInstance()->mShadow.mUnk04;
     Scene* scene = RenderManager::GetInstance()->mScene;
     if (scene->mUnk234 != 0) {
-        shadowColor = scene->mShadow.mColor.ToGXColor();
+        shadowColor = scene->mShadow.mColor;
         mode = scene->mShadow.mUnk04;
     }
     if (RenderConfig::GetInstance()->mShadowDebug != 0) {
@@ -1566,7 +1566,7 @@ void GraphicsDevice::fn_8007642C(int index, const Light* light) {
 
         GXLightObj diffuse;
         GXLightObj highlight;
-        GXInitLightColor(&diffuse, light->mColor.ToGXColor());
+        GXInitLightColor(&diffuse, (GXColor)light->mColor);
         GXInitLightPos(&diffuse, position.x, position.y, position.z);
         GXInitLightAttn(&diffuse, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
         GXInitLightDistAttn(&diffuse, 1.0f, 0.07f, GX_DA_OFF);

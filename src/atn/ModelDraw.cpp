@@ -254,7 +254,7 @@ static inline void SetSceneColors(const Material* material, const Scene* scene, 
         GXColor white = {0xFF, 0xFF, 0xFF, 0xFF};
         GXSetTevKColor(GX_KCOLOR1, white);
     }
-    GXSetTevKColor(GX_KCOLOR2, scene->mUnk01C.ToGXColor());
+    GXSetTevKColor(GX_KCOLOR2, scene->mUnk01C);
     GXSetChanAmbColor(GX_COLOR0A0, ambColor);
     if (material->mLighting != 0) {
         GraphicsDevice* device = GraphicsDevice::instance_;
@@ -472,7 +472,7 @@ void fn_8009CC28(const MeshChunk* mesh, const Material* material, const Shader* 
         color.b = 1.0f - color.b;
         color.a = 1.0f;
     }
-    GXColor matColor = color.ToGXColor();
+    GXColor matColor = color;
     int alphaTest = !isOpaque;
     if (alphaTest) {
         alphaTest = material->IsAlphaTest();

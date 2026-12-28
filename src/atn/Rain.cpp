@@ -56,8 +56,8 @@ void Rain::fn_800B1C44(RenderManager* render) {
 
     GXSetNumChans(1);
     GXSetChanCtrl(GX_COLOR0A0, GX_FALSE, GX_SRC_REG, GX_SRC_REG, GX_LIGHT0, GX_DF_NONE, GX_AF_NONE);
-    GXSetChanMatColor(GX_COLOR0A0, mColor.ToGXColor());
-    GXSetChanAmbColor(GX_COLOR0A0, Color(1.0f, 1.0f, 1.0f, 1.0f).ToGXColor());
+    GXSetChanMatColor(GX_COLOR0A0, mColor);
+    GXSetChanAmbColor(GX_COLOR0A0, Color(1.0f, 1.0f, 1.0f, 1.0f));
 
     GXSetCurrentMtx(GX_PNMTX0);
     Matrix3x4 viewMtx = render->mCamera.mViewMtx;
@@ -70,7 +70,7 @@ void Rain::fn_800B1C44(RenderManager* render) {
     GXSetNumTexGens(0);
     GXSetNumTevStages(1);
     GXSetNumIndStages(0);
-    GXSetTevKColor(GX_KCOLOR0, mColor.ToGXColor());
+    GXSetTevKColor(GX_KCOLOR0, mColor);
     GXSetTevKColorSel(GX_TEVSTAGE0, GX_TEV_KCSEL_K0);
     GXSetTevKAlphaSel(GX_TEVSTAGE0, GX_TEV_KASEL_K0_A);
     GXSetTevColorIn(GX_TEVSTAGE0, GX_CC_ZERO, GX_CC_ZERO, GX_CC_ZERO, GX_CC_RASC);

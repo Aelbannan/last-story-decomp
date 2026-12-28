@@ -170,7 +170,7 @@ void PostFxBloom::Render(RenderManager* render) {
         GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR_NULL);
         GXSetTevKColorSel(GX_TEVSTAGE0, GX_TEV_KCSEL_K0);
         GXSetTevDirect(GX_TEVSTAGE0);
-        GXSetTevKColor(GX_KCOLOR0, bloom.mColor[i].ToGXColor());
+        GXSetTevKColor(GX_KCOLOR0, (GXColor)bloom.mColor[i]);
         GXSetBlendMode(GX_BM_BLEND, GX_BL_DSTCLR, GX_BL_ZERO, GX_LO_COPY);
         RenderManager::instance_->fn_800BFB70();
     }

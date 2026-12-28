@@ -23,7 +23,7 @@ public:
     Color(const GXColor& color)  // 0x8000DD14
         : r(color.r / 255.0f), g(color.g / 255.0f), b(color.b / 255.0f), a(color.a / 255.0f) {}
 
-    GXColor ToGXColor() const {  // 0x804A88C8, name descriptive
+    operator GXColor() const {  // 0x804A88C8; as an argument in 0x800B8964
         GXColor color;
         color.r = 255.0f * r;
         color.g = 255.0f * g;
@@ -51,7 +51,7 @@ public:
     Color operator+(const Color& other) const { return Color(r + other.r, g + other.g, b + other.b, a + other.a); }
     Color operator-(const Color& other) const { return Color(r - other.r, g - other.g, b - other.b, a - other.a); }
     Color operator*(float scale) const { return Color(r * scale, g * scale, b * scale, a * scale); }
-    // 0x8009BF3C has it as paired singles, together with ToGXColor.
+    // 0x8009BF3C has it as paired singles, together with the conversion to GXColor.
     Color operator*(const Color& other) const { return Color(r * other.r, g * other.g, b * other.b, a * other.a); }
     // 0xAARRGGBB, each component rounded and clamped. Inlined in 0x80184188 and 0x80185B2C; the names are descriptive.
     unsigned int ToArgb() const {

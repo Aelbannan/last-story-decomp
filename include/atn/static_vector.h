@@ -73,14 +73,15 @@ public:
     // Inlined in 0x8046E410. It copies the next element whatever the number of the erased ones is.
     void erase(T* first, T* last) {
         unsigned int index = first - begin();
-        unsigned int count = (last - begin()) - index;
+        unsigned int lastIndex = last - begin();
+        unsigned int count = lastIndex - index;
         for (unsigned int i = index; i < mSize - 1; i++) {
             if (i + count > mSize) {
                 break;
             }
             mItems[i] = mItems[i + 1];
         }
-        mSize -= count;
+        mSize -= lastIndex - index;
     }
     void pop_back() { mSize--; }  // inlined in 0x80445F44 and 0x804E67A0
     void resize(unsigned int size) { mSize = size; }  // inlined in 0x804E4860, 0x80508DA0 and 0x8050B228
