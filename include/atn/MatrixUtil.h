@@ -382,6 +382,8 @@ inline void SetTranslation(Matrix4x4& matrix, const Vector3& v) {
     matrix.m[2][3] = v.z;
 }
 
+// The rows are read with the getters: the weak GetRow2 (0x80551DE0) stands in ActionActor.cpp at the place where
+// UpdateActorPosition first needs GetRotationFromDirection.
 inline Matrix4x4 ToMatrix4x4(const Matrix3x4& matrix) {
     Matrix4x4 result;
     result.m[0][3] = 0.0f;
@@ -391,9 +393,9 @@ inline Matrix4x4 ToMatrix4x4(const Matrix3x4& matrix) {
     result.m[3][1] = 0.0f;
     result.m[3][2] = 0.0f;
     result.m[3][3] = 1.0f;
-    SetRow(result, 0, GetRow(matrix, 0));
-    SetRow(result, 1, GetRow(matrix, 1));
-    SetRow(result, 2, GetRow(matrix, 2));
+    SetRow(result, 0, matrix.GetRow0());
+    SetRow(result, 1, matrix.GetRow1());
+    SetRow(result, 2, matrix.GetRow2());
     SetTranslation(result, GetTranslation(matrix));
     return result;
 }

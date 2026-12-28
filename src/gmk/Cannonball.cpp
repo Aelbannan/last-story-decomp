@@ -143,7 +143,7 @@ void Cannonball::Execute() {
         case GameTask::STATE_LEARN_RESULT:
         case GameTask::STATE_MP_RESULT:
         case GameTask::STATE_MP_RESULT_LATE:
-            if (GetVisible() != 0) {
+            if (GetVisible()) {
                 ScriptParam param(STATE_EXPLODED);
                 ScriptTrigger(&param);
                 mTimer = 0;
@@ -153,7 +153,7 @@ void Cannonball::Execute() {
     }
     if (mState == STATE_EXPLODED && mVisible == 0 && mDropItem == 0) {
         mTimer--;
-        if (MP::Manager2::Instance() != 0 && MP::Manager2::Instance()->IsHost() == 0) {
+        if (MP::Manager2::Instance() != 0 && !MP::Manager2::Instance()->IsHost()) {
             mTimer = mTimer > 2 ? mTimer : 2;
         }
         if (mTimer <= 0) {
@@ -182,7 +182,7 @@ void Cannonball::Execute() {
             GameTask::Order()->GetCurrentMap()->GetMapSubId() == 3 && mState == STATE_CARRIED && mTimer <= 180) {
             mTimer = 180;
         }
-        if (mCarrier != 0 && mCarrier->GetRemote() != 0) {
+        if (mCarrier != 0 && mCarrier->GetRemote()) {
             mTimer = mTimer > 2 ? mTimer : 2;
         }
         if (mTimer <= 0) {
@@ -212,7 +212,7 @@ void Cannonball::Execute() {
             atn::Vector3 hit;
             if (atn::ColliList::GetInstance()->FindSegmentHitPosition(&hit, start, mPosition,
                                                                       atn::ColliAttribute::FLAG_PASS_PLAYER |
-                                                                      atn::ColliList::QUERY_NO_CHARA, 0, 0) != 0) {
+                                                                      atn::ColliList::QUERY_NO_CHARA, 0, 0)) {
                 mState = STATE_ON_GROUND;
                 SetUserPlayerId(0xFF);
                 mPosition = hit;
@@ -228,7 +228,7 @@ void Cannonball::Execute() {
                 mask |= atn::ColliList::QUERY_NO_CHARA;
             }
             atn::ColliResult entry;
-            if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, prevPos, mPosition, mask, mIgnoreColli, 0) != 0) {
+            if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, prevPos, mPosition, mask, mIgnoreColli, 0)) {
                 if (mPoint->mIntParams[0] == 1) {
                     if (entry.mNormal.Dot(atn::Vector3(0.0f, 1.0f, 0.0f)) < 0.70710677f) {
                         atn::Vector3 n = entry.mNormal.Dot(mVelocity) * entry.mNormal;
@@ -310,7 +310,7 @@ int Cannonball::ScriptTrigger(ScriptParam* param) {
     if (param->mIsRemote == 1 && param->mState == STATE_THROWN && param->mState == mState) {
         return 0;
     }
-    if (MP::Manager2::Instance() != 0 && MP::Manager2::Instance()->IsHost() == 0 && param->mState == STATE_SET) {
+    if (MP::Manager2::Instance() != 0 && !MP::Manager2::Instance()->IsHost() && param->mState == STATE_SET) {
         mVisible = 1;
     }
     mState = param->mState;
