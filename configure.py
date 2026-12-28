@@ -792,7 +792,7 @@ config.libs.append({
         Object(Matching, "db/MapEnvSe.cpp"),
         Object(Matching, "db/MapLink.cpp"),
         Object(Matching, "db/TutorialInfo.cpp"),
-        Object(NonMatching, "db/TreasureBoxParam.cpp"),
+        Object(Matching, "db/TreasureBoxParam.cpp"),
         Object(Matching, "db/VoiceLength.cpp"),
         Object(Matching, "db/LevelEquip.cpp"),
         Object(Matching, "db/RandomItemTable.cpp"),

@@ -135,7 +135,10 @@ int GetTreasureBoxItem(int* itemId, int* num, int id, unsigned int flags) {
 
 // The next three are inlined in CalcPatternIndex, their names are descriptive.
 static bool IsMaterial(int id) {
-    if ((id >= 10004 && id <= 10006) || (id >= 10008 && id <= 10010) || (id >= 10001 && id <= 10002)) {
+    // Inferred: a list like the one in IsMoney. The object code has three ranges in this order; with ranges written
+    // here the loops of CalcPatternIndex come out differently.
+    if (id == 10004 || id == 10005 || id == 10006 || id == 10008 || id == 10009 || id == 10010 || id == 10001 ||
+        id == 10002) {
         return false;
     }
     if (db::IsWeaponItemId(id) || db::IsArmorItemId(id)) {
@@ -145,7 +148,7 @@ static bool IsMaterial(int id) {
 }
 
 static bool IsMoney(int id) {
-    if (id == 10004 || id == 10009) {
+    if (id == ITEM_MONEY || id == ITEM_MONEY_2) {
         return true;
     }
     return false;
@@ -159,9 +162,10 @@ static bool IsItemKind(int id, int kind) {
     return false;
 }
 
-// Factor for the rate of an item, by the flags. Inlined in CalcPatternIndex, the name is descriptive.
-static inline float GetRate(const db::TBItem& item, unsigned int flags) {
-    float rate = 1.0f;
+// Factor for the rate of an item, by the flags. Inlined in CalcPatternIndex, the name is descriptive. Inferred: the
+// factor is stored in the caller's variable.
+static inline void GetRate(const db::TBItem& item, unsigned int flags, float& rate) {
+    rate = 1.0f;
     if ((flags & 2) == 2 && IsMaterial(item.mItemId)) {
         rate *= 1.5f;
     }
@@ -180,18 +184,19 @@ static inline float GetRate(const db::TBItem& item, unsigned int flags) {
     if ((flags & 0x40) == 0x40 && IsItemKind(item.mItemId, 6)) {
         rate = 0.0f;
     }
-    if (gManager2 != 0 && gManager2->mMode540 == 2 && item.mItemId >= 1101 && item.mItemId <= 1104) {
+    if (gManager2 != 0 && gManager2->GetMode() == 2 && item.mItemId >= 1101 && item.mItemId <= 1104) {
         rate = 0.0f;
     }
-    return rate;
 }
 
 int db::TreasureBoxParam::CalcPatternIndex(unsigned int flags) const {
     int result = -1;
     float total = 0.0f;
     for (unsigned int i = 0; i < mItemNum; i++) {
-        const db::TBItem& item = mItems[i];
-        total += item.mRate * GetRate(item, flags);
+        const db::TBItem& item = GetItem(i);
+        float rate;
+        GetRate(item, flags, rate);
+        total += item.mRate * rate;
     }
     if (total > 0.0f) {
         if ((flags & 1) != 1 && total < 100.0f) {
@@ -199,8 +204,10 @@ int db::TreasureBoxParam::CalcPatternIndex(unsigned int flags) const {
         }
         float value = (int)(100.0f * (total * (rand() % 1001 / 1000.0f))) / 100.0f;
         for (unsigned int i = 0; i < mItemNum; i++) {
-            const db::TBItem& item = mItems[i];
-            value -= item.mRate * GetRate(item, flags);
+            const db::TBItem& item = GetItem(i);
+            float rate;
+            GetRate(item, flags, rate);
+            value -= item.mRate * rate;
             if (value < 0.01f) {
                 result = i;
                 break;

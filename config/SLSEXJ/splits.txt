@@ -1549,7 +1549,7 @@ db/RandomItemTable.cpp:
 
 db/TreasureBoxParam.cpp:
 	.text       start:0x8021E0B0 end:0x8021EB04
-	.rodata     start:0x80742708 end:0x80742740
+	.rodata     start:0x80742708 end:0x8074273B
 	.sbss       start:0x8087F328 end:0x8087F338
 	.sdata2     start:0x80882FB0 end:0x80882FD0
 

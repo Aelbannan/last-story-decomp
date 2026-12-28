@@ -23,6 +23,8 @@ struct TreasureBoxParam {
     // Inventory::GetTreasureBoxItemPatternFlag.
     int CalcPatternIndex(unsigned int flags) const;  // 0x8021E5A4
 
+    const TBItem& GetItem(int index) const { return mItems[index]; }  // inlined in CalcPatternIndex, the name is descriptive
+
     int mId;               // +0x00
     TBItem* mItems;        // +0x04, up to 16
     int mItemNum;          // +0x08
