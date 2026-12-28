@@ -300,12 +300,16 @@ unk/unk_80099F74.cpp:
 	.sdata2     start:0x80880C38 end:0x80880C48
 
 atn/ModelDraw.cpp:
-	.text       start:0x8009B93C end:0x8009E5A0
+	.text       start:0x8009B93C end:0x8009E1E4
 	.rodata     start:0x80732638 end:0x807326B8
 	.bss        start:0x807C7270 end:0x807C73A0
 	.sdata      start:0x8087D818 end:0x8087D820
 	.sbss       start:0x8087EF28 end:0x8087EF40
-	.sdata2     start:0x80880C48 end:0x80880C78
+	.sdata2     start:0x80880C48 end:0x80880C6C
+
+unk/unk_8009E1E4.cpp:
+	.text       start:0x8009E1E4 end:0x8009E5A0
+	.sdata2     start:0x80880C70 end:0x80880C74
 
 atn/ModelInstance.cpp:
 	.text       start:0x8009E5A0 end:0x8009F70C
@@ -495,13 +499,14 @@ atn/RenderManager.cpp:
 	.text       start:0x800BC438 end:0x800C16C0
 	.rodata     start:0x807336A8 end:0x807337A8
 	.data       start:0x807791E0 end:0x807792C0
-	.sdata      start:0x8087D8F8 end:0x8087D920
+	.sdata      start:0x8087D8F8 end:0x8087D918
 	.sbss       start:0x8087EFB0 end:0x8087EFC0
 	.sdata2     start:0x80881088 end:0x808810D0
 
 atn/Scene.cpp:
 	.text       start:0x800C16C0 end:0x800C3094
 	.rodata     start:0x807337A8 end:0x807337F0
+	.sdata      start:0x8087D918 end:0x8087D920
 	.sdata2     start:0x808810D0 end:0x80881138
 
 atn/SE.cpp:
@@ -699,9 +704,9 @@ BattleResult.cpp:
 BattleTask.cpp:
 	.text       start:0x800F13BC end:0x8010D98C
 	.rodata     start:0x807355C8 end:0x80736530
-	.data       start:0x80779CE0 end:0x80779E28
+	.data       start:0x80779CE0 end:0x80779E22
 	.bss        start:0x807C7840 end:0x807C7858
-	.sdata      start:0x8087D978 end:0x8087D980
+	.sdata      start:0x8087D978 end:0x8087D97C
 	.sbss       start:0x8087F048 end:0x8087F050
 	.sdata2     start:0x808813D0 end:0x808815F8
 

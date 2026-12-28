@@ -268,6 +268,7 @@ public:
     int fn_800FDE60(CharaTask* attacker, CharaTask* target, const atn::Vector3& direction);
     int fn_800FDF14(AttackInfo& info);             // carries out one hit
     void fn_80103600(BattleCharaTask* chara);  // 0x80103600
+    static float GetWeakenedHate(float hate);
     void fn_80103FD4();
     // Returns 0.
     int fn_80100BB8(LockOnPoint& point, const CharaTask* chara, const atn::Vector3& rotation, float length, float theta);
@@ -429,6 +430,7 @@ public:
     void fn_8010A308(const atn::Vector3& start, const atn::Vector3& end, float radius);  // 0x8010A308
     void fn_8010A4A8(CharaTask* chara);  // 0x8010A4A8
     void fn_8010A868();  // 0x8010A868
+    float GetStunEffectScale(const CharaTask* chara) const;
     bool fn_8010B180(const CharaTask* a, const CharaTask* b);  // 0x8010B180
     float fn_8010B250(int power, const AttackInfo* info);  // 0x8010B250
     bool fn_8010B398(AttackInfo& info);  // 0x8010B398

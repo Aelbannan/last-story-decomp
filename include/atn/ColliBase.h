@@ -90,7 +90,7 @@ struct ColliVec {
 };
 class ColliBase {
 public:
-    ColliBase(int type);
+    ColliBase(int type = 1);
     virtual ~ColliBase();
     virtual int Collide1(ColliEntry* entry, int count, Sphere* query,
                          unsigned int mask, unsigned int arg4);

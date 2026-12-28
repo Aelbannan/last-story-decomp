@@ -90,6 +90,7 @@ public:
     };
 
     Font();  // 0x8006C8F8
+    ~Font();
 
     static void fn_8006C7FC();  // 0x8006C7FC: creates the instance
     static void fn_8006C858();  // 0x8006C858: deletes it

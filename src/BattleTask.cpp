@@ -3873,6 +3873,20 @@ BattleTask::HateStruct* BattleTask::GetHateStruct(const CharaTask* chara) {
     return 0;
 }
 
+// Removed by the linker. Reconstructed from its two inlined copies in 0x80103FD4 and from the place of its 0.8f
+// (0x80881598), in front of the constants of 0x80103FD4; the name and body are not proven.
+// Follows the public decompilation of the European version (TheSoraHD/TheLastStoryDecomp, CC0).
+float BattleTask::GetWeakenedHate(float hate) {
+    return 0.8f * hate;
+}
+
+// Removed by the linker. Reconstructed from its three inlined copies in 0x8010A4A8 and 0x8010A868 and from the place of
+// its 5.0f (0x8088159C), in front of the constants of 0x80103FD4; the name and body are not proven.
+// Follows the public decompilation of the European version (TheSoraHD/TheLastStoryDecomp, CC0).
+float BattleTask::GetStunEffectScale(const CharaTask* chara) const {
+    return MAX(1.0f, chara->mColliCapsule.mShape.mRadius / 5.0f);
+}
+
 // 0x80103FD4
 // Works out the parts of the hate that change every frame.
 void BattleTask::fn_80103FD4() {
@@ -4027,10 +4041,10 @@ void BattleTask::fn_80103FD4() {
                     hate.mUnk5AC[j] = 0;
                 }
                 if (target->mType == 0 && target->GetUnk12A4_80() && !target->IsUnkM()) {
-                    hate.mUnk48C[j] = 0.8f * hate.mUnk48C[j];
+                    hate.mUnk48C[j] = GetWeakenedHate(hate.mUnk48C[j]);
                     for (int k = 0; k < hate.mUnk6D8; k++) {
                         if (hate.mUnk6D0[k] > 0 && j == hate.mUnk6D4[k]) {
-                            hate.mUnk6D0[k] = 0.8f * hate.mUnk6D0[k];
+                            hate.mUnk6D0[k] = GetWeakenedHate(hate.mUnk6D0[k]);
                         }
                     }
                 }
@@ -5386,7 +5400,7 @@ void BattleTask::fn_8010A4A8(CharaTask* chara) {
         enemy = !enemy;
     }
     int no = enemy ? 0 : 1;
-    float scale = MAX(1.0f, chara->mColliCapsule.mShape.mRadius / 5.0f);
+    float scale = GetStunEffectScale(chara);
     atn::eff::nbEffGroup(chara, 1001);
     atn::EffectManager::instance_->PlayEfp(mUnk3E348[no][0], chara->GetModel(), 0, lbl_807C7030, lbl_807C7030, scale,
                                            atn::Color(1.0f, 1.0f, 1.0f, 1.0f), -1, -1, 1);
@@ -5415,7 +5429,7 @@ void BattleTask::fn_8010A868() {
         bool enemy = entry->IsEnemy();
         if (entry->mUnk04 <= 0) {
             int no = enemy ? 0 : 1;
-            float scale = MAX(1.0f, entry->mChara->mColliCapsule.mShape.mRadius / 5.0f);
+            float scale = GetStunEffectScale(entry->mChara);
             atn::EffectManager::instance_->GroupClear(entry->mChara, 1001, 0);
             atn::EffectManager::instance_->GroupClear(entry->mChara, 1002, 0);
             atn::eff::nbEffGroup(0, 0);
@@ -5427,7 +5441,7 @@ void BattleTask::fn_8010A868() {
             entry->mUnk04--;
             if (entry->mUnk08 == 0 && !atn::EffectManager::instance_->GroupCheck(entry->mChara, 1001)) {
                 int no = enemy ? 0 : 1;
-            float scale = MAX(1.0f, entry->mChara->mColliCapsule.mShape.mRadius / 5.0f);
+            float scale = GetStunEffectScale(entry->mChara);
                 atn::eff::nbEffGroup(entry->mChara, 1002);
                 const atn::ModelBase* model = &entry->mChara->mModel;
                 atn::EffectManager::instance_->PlayEfp(mUnk3E348[no][1], model, 0, lbl_807C7030,

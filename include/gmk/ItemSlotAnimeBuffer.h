@@ -32,7 +32,6 @@ public:
         if (gItemSlotAnimeBuffer == 0) {
             gItemSlotAnimeBuffer = new (MEMORY_TAG_1, "", "", 0) ItemSlotAnimeBuffer(parent);
         }
-        gItemSlotAnimeBuffer->Create(12);
     }
 
     // Loads the layouts. The name is descriptive.

@@ -129,6 +129,7 @@ Unk8044D710::~Unk8044D710() {
 void Unk8044D710::fn_8044D9BC(atn::Task* parent) {
     if (gItemSlotAnimeBuffer == 0) {
         ItemSlotAnimeBuffer::SetTask(GimmickManager::instance_);
+        gItemSlotAnimeBuffer->Create(12);
         gItemSlotAnimeBuffer->Load();
     }
     if (gItemSlotTextCache == 0) {

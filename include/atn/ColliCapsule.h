@@ -6,7 +6,6 @@
 namespace atn {
 class ColliCapsule : public ColliBase {
 public:
-    ColliCapsule() : ColliBase(1) {}  // 0x802AC550
     virtual int Collide1(ColliEntry* entry, int count, Sphere* query,
                          unsigned int mask, unsigned int arg4);
     virtual int Collide2(ColliEntry* entry, int count, ColliSegment* query,

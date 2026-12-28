@@ -41,11 +41,12 @@ public:
     const C* mText;  // +0x04
 
 private:
-    static const C nullChar_;  // <wchar_t, 0>: 0x808813D0; the name is in LastWorld_tools.rso
+    // The value stands here: the constant comes before those of BattleTask.cpp.
+    static const C nullChar_ = 0;  // <wchar_t, 0>: 0x808813D0; the name is in LastWorld_tools.rso
 };
 
 template <typename C, int N>
-const C ptr_string_base<C, N>::nullChar_ = 0;
+const C ptr_string_base<C, N>::nullChar_;
 
 }  // namespace atn
 

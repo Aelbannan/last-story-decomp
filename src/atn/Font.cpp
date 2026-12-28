@@ -67,6 +67,10 @@ Font::Font() : mIsTown(0), mIsLoading(0) {
     memset(mUnicodeToSjis, 0, sizeof(mUnicodeToSjis));
 }
 
+// Inlined in 0x8006C858, the linker removed the copy of its own. The weak ~TableInfo behind the constructor shows that it
+// stood here.
+Font::~Font() {}
+
 static inline void LoadCodeTable(Font& font, const std::string& path) {
     std::string tableName = path + "/";
     tableName += sCodeTableName;
