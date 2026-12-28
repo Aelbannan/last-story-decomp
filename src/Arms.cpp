@@ -224,7 +224,7 @@ int CheckSPHitCondition(const db::wp::SP& sp, int kind, const atn::Vector3& posi
     int mode = attacker->GetCtrlMode();
     int subMode = attacker->GetCtrlModeSub();
     switch (sp.mCondition) {
-    case 2:
+    case db::wp::SP_COND_ATTACK:
         if ((attacker->HasSwordArms() && (kind == 0 || special)) ||
             (attacker->HasCrossbow() && (kind == 1 || kind == 2))) {
             return 1;
@@ -238,7 +238,7 @@ int CheckSPHitCondition(const db::wp::SP& sp, int kind, const atn::Vector3& posi
             return 1;
         }
         break;
-    case 3:
+    case db::wp::SP_COND_MAGIC:
         if (!attacker->HasCrossbow() && kind == 2 &&
             !(mode == CharaTask::CONTROL_MODE_PROGRAM &&
               ((subMode >= CharaTask::CTRL_SUB_THRUST && subMode <= CharaTask::CTRL_SUB_THRUST_FOR_GHOUL) ||
@@ -247,16 +247,16 @@ int CheckSPHitCondition(const db::wp::SP& sp, int kind, const atn::Vector3& posi
             return 1;
         }
         break;
-    case 4:
+    case db::wp::SP_COND_VS_ATTRIBUTE:
         if (sp.mArgument > 0 && sp.mArgument == target->GetParam()->mAttribute) {
             return 1;
         }
         break;
-    case 5: {
+    case db::wp::SP_COND_VS_CLASS: {
         db::wp::SP hit;
         db::wp::SP guard;
-        hit.mCondition = 3;
-        guard.mCondition = 23;
+        hit.mCondition = db::wp::SP_COND_MAGIC;
+        guard.mCondition = db::wp::SP_COND_GATHERINGBURST;
         if (CheckSPHitCondition(hit, kind, position, flags, attacker, target, skill)) {
             break;
         }
@@ -266,17 +266,17 @@ int CheckSPHitCondition(const db::wp::SP& sp, int kind, const atn::Vector3& posi
         if (sp.mArgument > 0 && sp.mArgument == target->GetParam()->mJob) {
             return 1;
         }
-        if ((sp.mArgument == 2 && target->GetParam()->mJob == CharaParam::JOB_HEAL) ||
-            (sp.mArgument == 3 && target->GetParam()->mJob == CharaParam::JOB_MAGIC)) {
+        if ((sp.mArgument == CharaParam::JOB_MAGIC && target->GetParam()->mJob == CharaParam::JOB_HEAL) ||
+            (sp.mArgument == CharaParam::JOB_HEAL && target->GetParam()->mJob == CharaParam::JOB_MAGIC)) {
             return 1;
         }
         break;
     }
-    case 6: {
+    case db::wp::SP_COND_VS_RACE: {
         db::wp::SP hit;
         db::wp::SP guard;
-        hit.mCondition = 3;
-        guard.mCondition = 23;
+        hit.mCondition = db::wp::SP_COND_MAGIC;
+        guard.mCondition = db::wp::SP_COND_GATHERINGBURST;
         if (CheckSPHitCondition(hit, kind, position, flags, attacker, target, skill)) {
             break;
         }
@@ -287,28 +287,28 @@ int CheckSPHitCondition(const db::wp::SP& sp, int kind, const atn::Vector3& posi
             if (sp.mArgument == target->GetParam()->mRace) {
                 return 1;
             }
-            if (sp.mArgument == 6 && target->GetParam()->mRace == 8) {
+            if (sp.mArgument == CharaParam::RACE_BEAST && target->GetParam()->mRace == CharaParam::RACE_MONSTROUS) {
                 return 1;
             }
         }
         break;
     }
-    case 7:
+    case db::wp::SP_COND_VS_ACTION:
         switch (sp.mArgument) {
-        case 1:
+        case db::wp::SP::ACTION_CHANT:
             if (target->GetCtrlMode() == CharaTask::CONTROL_MODE_PROGRAM &&
                 target->GetCtrlModeSub() == CharaTask::CTRL_SUB_CHANT) {
                 return 1;
             }
             break;
-        case 2:
+        case db::wp::SP::ACTION_GUARD:
             if (target->mGuard) {
                 return 1;
             }
             break;
         }
         break;
-    case 8:
+    case db::wp::SP_COND_COMBO:
         if (target->mComboCount > 0) {
             const CharaTask* previous = target->mComboAttacker;
             if (previous != attacker) {
@@ -322,70 +322,70 @@ int CheckSPHitCondition(const db::wp::SP& sp, int kind, const atn::Vector3& posi
             }
         }
         break;
-    case 11:
+    case db::wp::SP_COND_SLASH:
         if (mode == CharaTask::CONTROL_MODE_PROGRAM &&
             (subMode == CharaTask::CTRL_SUB_DASH_ATTACK || subMode == CharaTask::CTRL_SUB_JUMP_ATTACK)) {
             return 1;
         }
         break;
-    case 12:
+    case db::wp::SP_COND_GUARD_COUNTER:
         if (mode == CharaTask::CONTROL_MODE_PROGRAM && subMode == CharaTask::CTRL_SUB_GUARD_COUNTER) {
             return 1;
         }
         break;
-    case 14:
+    case db::wp::SP_COND_VS_MALE:
         if (target->mParam->mSex == 1) {
             return 1;
         }
         break;
-    case 15:
+    case db::wp::SP_COND_VS_BAD_CONDITION:
         switch (sp.mArgument) {
-        case 1:
+        case db::wp::SP::BAD_CONDITION_POISON:
             if ((target->mStatus.mCondition & CharaStatus::COND_POISON) == CharaStatus::COND_POISON) {
                 return 1;
             }
             break;
-        case 2:
+        case db::wp::SP::BAD_CONDITION_STONE:
             if ((target->mStatus.mCondition & CharaStatus::COND_STONE) == CharaStatus::COND_STONE) {
                 return 1;
             }
             break;
         }
         break;
-    case 16:
+    case db::wp::SP_COND_BACKATTACK:
         if ((flags & AttackInfo::FLAG_BACK) == AttackInfo::FLAG_BACK) {
             return 1;
         }
         break;
-    case 17:
+    case db::wp::SP_COND_HEADSHOOT:
         if ((flags & AttackInfo::FLAG_HEAD_SHOT) == AttackInfo::FLAG_HEAD_SHOT) {
             return 1;
         }
         break;
-    case 19:
+    case db::wp::SP_COND_CRITICAL:
         return 1;
-    case 20:
+    case db::wp::SP_COND_MODEL:
         if (sp.mArgument == target->GetIdNameNumber()) {
             return 1;
         }
         break;
-    case 21:
+    case db::wp::SP_COND_WALLSLASH:
         if (mode == CharaTask::CONTROL_MODE_PROGRAM && subMode == CharaTask::CTRL_SUB_WALL_SLASH) {
             return 1;
         }
         break;
-    case 23:
+    case db::wp::SP_COND_GATHERINGBURST:
         if (skill != 0 && ((skill->mId >= 506 && skill->mId <= 508) || (skill->mId >= 516 && skill->mId <= 518))) {
             return 1;
         }
         break;
-    case 24:
+    case db::wp::SP_COND_WIND:
         if (mode == CharaTask::CONTROL_MODE_PROGRAM && subMode == CharaTask::CTRL_SUB_CHARGE_ATTACK &&
             attacker->mModel.GetMotionNo(0) == 349) {
             return 1;
         }
         break;
-    case 26:
+    case db::wp::SP_COND_AT_DEFEAT:
         return 1;
     }
     return 0;
@@ -396,47 +396,47 @@ int CheckSPCharaCondition(const db::wp::SP& sp, const CharaTask* chara) {
         return 0;
     }
     switch (sp.mCondition) {
-    case 1:
+    case db::wp::SP_COND_ANY:
         return 1;
-    case 9:
+    case db::wp::SP_COND_GUARD:
         if (chara->mGuard) {
             return 1;
         }
         break;
-    case 10:
+    case db::wp::SP_COND_TMAX:
         if (chara->mStatus.mTension >= 1.0f || chara->mStatus.HasTensionTime()) {
             return 1;
         }
         break;
-    case 11:
+    case db::wp::SP_COND_SLASH:
         if (chara->mCtrlMode == CharaTask::CONTROL_MODE_PROGRAM &&
             chara->mCtrlModeSub == CharaTask::CTRL_SUB_DASH_ATTACK) {
             return 1;
         }
         break;
-    case 12:
+    case db::wp::SP_COND_GUARD_COUNTER:
         if (chara->mCtrlMode == CharaTask::CONTROL_MODE_PROGRAM &&
             chara->mCtrlModeSub == CharaTask::CTRL_SUB_GUARD_COUNTER) {
             return 1;
         }
         break;
-    case 18:
+    case db::wp::SP_COND_CON_HATE:
         if (chara->mAttractHate) {
             return 1;
         }
         break;
-    case 21:
+    case db::wp::SP_COND_WALLSLASH:
         if (chara->mCtrlMode == CharaTask::CONTROL_MODE_PROGRAM &&
             chara->mCtrlModeSub == CharaTask::CTRL_SUB_WALL_SLASH) {
             return 1;
         }
         break;
-    case 22:
+    case db::wp::SP_COND_ANYBATTLE:
         if (GameTask::instance_ == 0 || GameTask::instance_->IsBattle()) {
             return 1;
         }
         break;
-    case 25:
+    case db::wp::SP_COND_BARRIER:
         for (unsigned int i = 0; i < chara->mBufferedSkills.size(); i++) {
             const CharaTask::BufferedSkill& buffered = chara->mBufferedSkills[i];
             const db::SkillBase* skill = buffered.mSkill;
@@ -452,14 +452,14 @@ int CheckSPCharaCondition(const db::wp::SP& sp, const CharaTask* chara) {
     return 0;
 }
 
-const db::wp::SP* Arms::FindSP(int condition, int conditionArg, int kind, int kindArg) const {
+const db::wp::SP* Arms::FindSP(int condition, int argument, int type, int value) const {
     const db::wp::SP* result = 0;
     if (condition >= 0) {
         result = 0;
         bool found = false;
         for (int i = 0; i < 2; i++) {
             const db::wp::SP* sp = &mParam->mSPs[i];
-            if (sp->mCondition == condition && (conditionArg < 0 || sp->mArgument == conditionArg)) {
+            if (sp->mCondition == condition && (argument < 0 || sp->mArgument == argument)) {
                 result = sp;
                 found = true;
                 break;
@@ -469,12 +469,12 @@ const db::wp::SP* Arms::FindSP(int condition, int conditionArg, int kind, int ki
             return 0;
         }
     }
-    if (kind >= 0) {
+    if (type >= 0) {
         result = 0;
         bool found = false;
         for (int i = 0; i < 2; i++) {
             const db::wp::SP* sp = &mParam->mSPs[i];
-            if (sp->mType == kind && (kindArg < 0 || sp->mValue == kindArg)) {
+            if (sp->mType == type && (value < 0 || sp->mValue == value)) {
                 result = sp;
                 found = true;
                 break;

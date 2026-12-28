@@ -514,7 +514,7 @@ void Em309Ghoul::SetDead() {
     mDeadTime = 80;
     mDeadEfpWait = 30;
     if (GameTask::instance_ != 0 && GameTask::instance_->IsBattle() && mType == TYPE_ENEMY) {
-        BattleTask::instance_->AddLogEvent(6, this, 0, 0);
+        BattleTask::instance_->AddLogEvent(BattleTask::LOG_EVENT_ENEMY_DEAD, this, 0, 0);
     }
 }
 

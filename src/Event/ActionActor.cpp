@@ -72,16 +72,16 @@ void UpdateActorPosition(Event::Action* action, float rest) {
     Event::Sequence* sequence = action->GetSequence();
     Event::Actor* actor = sequence->GetActors().Find(section->GetId());
     atn::Vector3 oldPosition = actor->GetPosition();
-    int isFitted = 0;
-    int motion = 0;
+    int syncUse = 0;
+    int syncMot = 0;
     int type = action->GetParam(0)->GetInt();
     if (type == Event::ActionActorPosition::TYPE_POINT) {
         // Position relative to an actor or one of its nodes.
         int targetId = action->GetParam(1)->GetActorId();
         Event::Actor* target = sequence->GetActors().Find(targetId);
         atn::Vector3 offset = action->GetParamVector(3);
-        int isWorldOffset = action->GetParam(6)->GetFlag();
-        int isWorldAngle = action->GetParam(10)->GetFlag();
+        int isLocalPos = action->GetParam(6)->GetFlag();
+        int isLocalAng = action->GetParam(10)->GetFlag();
         if (target->IsWorld()) {
             offset = sequence->ToWorldPosition(offset);
         }
@@ -99,8 +99,8 @@ void UpdateActorPosition(Event::Action* action, float rest) {
         position += offset;
         atn::Vector3 rotation = atn::constant::VEC3_ZERO;
         atn::Vector3 direction = position - current;
-        int isLookAt = action->GetParam(11)->GetFlag();
-        if (isLookAt) {
+        int facing = action->GetParam(11)->GetFlag();
+        if (facing) {
             if (matrix == 0) {
                 rotation = atn::GetRotationFromDirection(direction);
             }
@@ -110,7 +110,7 @@ void UpdateActorPosition(Event::Action* action, float rest) {
             if (target->IsWorld()) {
                 rotation.y = sequence->ToWorldAngle(rotation.y);
             }
-            if (isWorldAngle && matrix == 0) {
+            if (isLocalAng && matrix == 0) {
                 rotation += action->GetParamRotation(14);
             }
         }
@@ -137,7 +137,7 @@ void UpdateActorPosition(Event::Action* action, float rest) {
                 atn::Vector3 nodePosition = start + nodeLength * nodeWay;
                 offset = nodePosition - nodeMatrix.GetTranslation();
             }
-            if (!isLookAt || direction.GetLength() > 0.0f) {
+            if (!facing || direction.GetLength() > 0.0f) {
                 atn::Vector3 startRotation = actor->GetStartRotation();
                 atn::Vector3 turn = rotation - startRotation;
                 DisplacementToVelocity(&turn, rest);
@@ -153,7 +153,7 @@ void UpdateActorPosition(Event::Action* action, float rest) {
                 actor->SetStartPosition(nodePosition);
             }
             actor->SetPosition(position);
-            if (!isLookAt || direction.GetLength() > 0.0f) {
+            if (!facing || direction.GetLength() > 0.0f) {
                 actor->SetRotation(rotation);
                 actor->SetStartRotation(rotation);
             }
@@ -163,10 +163,10 @@ void UpdateActorPosition(Event::Action* action, float rest) {
             (actor->GetState() == Event::Actor::STATE_PLAYER || actor->GetState() == Event::Actor::STATE_CHARA)) {
             atn::Matrix3x4 nodeRotation(*matrix);
             nodeRotation.ClearTranslation();
-            if (!isLookAt && !isWorldAngle) {
+            if (!facing && !isLocalAng) {
                 rotation += atn::GetRotationFromDirection(nodeRotation.GetRow2());
             }
-            if (!isWorldOffset) {
+            if (!isLocalPos) {
                 nodeRotation.Transpose();
                 offset.Transform(nodeRotation);
                 position = offset;
@@ -175,29 +175,29 @@ void UpdateActorPosition(Event::Action* action, float rest) {
             local.SetTranslation(position);
         }
         actor->SetParentMatrix(matrix, 1, 1, local);
-        isFitted = action->GetParam(12)->GetFlag();
-        motion = action->GetParam(13)->GetMotionNo();
+        syncUse = action->GetParam(12)->GetFlag();
+        syncMot = action->GetParam(13)->GetMotionNo();
     } else if (type == Event::ActionActorPosition::TYPE_PATH) {
         // Position on a path.
         if (action->GetParam(1)->GetDataId() != -1) {
             float rate = Clamp(1.0f - rest / action->GetFadeIn(), 0.0f, 1.0f);
             atn::Vector3 position = sequence->ToWorldPosition(actor->GetPathPosition(rate));
             actor->SetPosition(position);
-            int turn = action->GetParam(2)->GetInt();
-            if (turn != Event::ActionActorPosition::FACING_NONE) {
+            int facing = action->GetParam(2)->GetInt();
+            if (facing != Event::ActionActorPosition::FACING_NONE) {
                 float before = Clamp(rate - 0.001f, 0.0f, 1.0f);
                 float after = Clamp(rate + 0.001f, 0.0f, 1.0f);
                 atn::Vector3 from = sequence->ToWorldPosition(actor->GetPathPosition(before));
                 atn::Vector3 to = sequence->ToWorldPosition(actor->GetPathPosition(after));
-                if (turn == Event::ActionActorPosition::FACING_HORIZONTAL) {
+                if (facing == Event::ActionActorPosition::FACING_HORIZONTAL) {
                     actor->SetRotationY(atn::GetRotationFromDirection(to - from).y);
-                } else if (turn == Event::ActionActorPosition::FACING_3D) {
+                } else if (facing == Event::ActionActorPosition::FACING_3D) {
                     actor->SetDirection(to - from);
                 }
             }
         }
-        isFitted = action->GetParam(3)->GetFlag();
-        motion = action->GetParam(4)->GetMotionNo();
+        syncUse = action->GetParam(3)->GetFlag();
+        syncMot = action->GetParam(4)->GetMotionNo();
     } else if (type == Event::ActionActorPosition::TYPE_POINT_POSITION) {
         // Position without a rotation.
         int targetId = action->GetParam(1)->GetActorId();
@@ -235,21 +235,21 @@ void UpdateActorPosition(Event::Action* action, float rest) {
             actor->SetStartPosition(position);
             actor->SetPosition(position);
         }
-        isFitted = action->GetParam(8)->GetFlag();
-        motion = action->GetParam(9)->GetMotionNo();
+        syncUse = action->GetParam(8)->GetFlag();
+        syncMot = action->GetParam(9)->GetMotionNo();
     } else if (type == Event::ActionActorPosition::TYPE_POINT_ORIENTATION) {
         // Rotation without a position.
         int targetId = action->GetParam(1)->GetActorId();
         Event::Actor* target = sequence->GetActors().Find(targetId);
         const atn::Matrix3x4* matrix = action->GetNodeMatrix(1);
-        int isWorldAngle = action->GetParam(6)->GetFlag();
+        int isLocalAng = action->GetParam(6)->GetFlag();
         atn::Vector3 rotation = action->GetParamRotation(3);
         atn::DegreeToRadian(rotation);
         if (target->IsWorld()) {
             rotation.y = sequence->ToWorldAngle(rotation.y);
         }
         atn::Vector3 startRotation = actor->GetStartRotation();
-        if (isWorldAngle && matrix == 0) {
+        if (isLocalAng && matrix == 0) {
             rotation += action->GetParamRotation(7);
         }
         if (rest > 0.0f) {
@@ -272,8 +272,8 @@ void UpdateActorPosition(Event::Action* action, float rest) {
         }
         actor->SetParentMatrix(matrix, 0, 1, local);
     }
-    if (isFitted) {
-        actor->FitMotionSpeed(GetDistance(oldPosition, actor->GetPosition()), motion);
+    if (syncUse) {
+        actor->FitMotionSpeed(GetDistance(oldPosition, actor->GetPosition()), syncMot);
     }
 }
 
@@ -387,26 +387,26 @@ int ActionActorMotion::Notify(Action* action, int mode) {
         Section* section = action->GetSection();
         Sequence* sequence = action->GetSequence();
         Actor* actor = sequence->GetActors().Find(section->GetId());
-        int blend = action->GetParamInt(0);
-        int motion0 = action->GetParamInt(1);
-        float playSpeed0 = action->GetParamFloat(2);
-        float start0 = (float)action->GetParamInt(3);
-        int loop0 = action->GetParamInt(4);
-        int isSplit = action->GetParamInt(5);
-        int motion1 = action->GetParamInt(6);
-        float playSpeed1 = action->GetParamFloat(7);
-        float start1 = (float)action->GetParamInt(8);
-        int loop1 = action->GetParamInt(9);
-        int useMotionMove = action->GetParamInt(10);
-        int movesEyes = action->GetParamInt(11);
-        actor->SetRefMatrix(useMotionMove);
+        int transition = action->GetParamInt(0);
+        int motion = action->GetParamInt(1);
+        float speed = action->GetParamFloat(2);
+        float start = (float)action->GetParamInt(3);
+        int loop = action->GetParamInt(4);
+        int partMot = action->GetParamInt(5);
+        int upMot = action->GetParamInt(6);
+        float upSpeed = action->GetParamFloat(7);
+        float upStart = (float)action->GetParamInt(8);
+        int upLoop = action->GetParamInt(9);
+        int useRefMatrix = action->GetParamInt(10);
+        int eyeMotion = action->GetParamInt(11);
+        actor->SetRefMatrix(useRefMatrix);
         int slot = actor->AddMotion(action);
         if (slot != -1) {
-            if (isSplit) {
-                actor->SetMotion(1, motion0, loop0, blend, sequence, slot, movesEyes, playSpeed0, start0);
-                actor->SetMotion(2, motion1, loop1, blend, sequence, slot, movesEyes, playSpeed1, start1);
+            if (partMot) {
+                actor->SetMotion(1, motion, loop, transition, sequence, slot, eyeMotion, speed, start);
+                actor->SetMotion(2, upMot, upLoop, transition, sequence, slot, eyeMotion, upSpeed, upStart);
             } else {
-                actor->SetMotion(0, motion0, loop0, blend, sequence, slot, movesEyes, playSpeed0, start0);
+                actor->SetMotion(0, motion, loop, transition, sequence, slot, eyeMotion, speed, start);
                 actor->EndMotion(2, 0, 0);
             }
         }
@@ -430,8 +430,8 @@ int ActionActorFacial::Notify(Action* action, int mode) {
         Sequence* sequence = action->GetSequence();
         Actor* actor = sequence->GetActors().Find(section->GetId());
         int motionNo = action->GetParamInt(0);
-        float param1 = action->GetParamFloat(1);
-        float param2 = (float)action->GetParamInt(2);
+        float speed = action->GetParamFloat(1);
+        float start = (float)action->GetParamInt(2);
         int eyes = action->GetParamInt(4);
         int neck = action->GetParamInt(5);
         int hair = action->GetParamInt(6);
@@ -452,26 +452,26 @@ void LookAtCamera(Event::Action* action, float frame) {
     Event::Actor* target = sequence->GetActors().Find(action->GetParamInt(0));
     unsigned int nodeId = action->GetParam(1)->GetNodeId();
     atn::Vector3 position = atn::RenderManager::Order()->GetCamera().GetPosition();
-    float limit = action->GetParamFloat(14);
+    float eyeSpeedMax = action->GetParamFloat(14);
     int fadeIn = action->GetFadeIn();
     int fadeOut = action->GetFadeOut();
     int length = action->GetLength();
     if (fadeIn > time && fadeIn >= 1) {
-        limit *= time / fadeIn;
+        eyeSpeedMax *= time / fadeIn;
     } else if (length - fadeOut < time && fadeOut >= 1) {
-        limit *= (length - time) / fadeOut;
+        eyeSpeedMax *= (length - time) / fadeOut;
     }
-    limit = atn::math::DegreeToRadian(limit);
-    float rangeX = fabsf(atn::math::DegreeToRadian(action->GetParamFloat(10)));
-    float rangeY = fabsf(atn::math::DegreeToRadian(action->GetParamFloat(11)));
+    eyeSpeedMax = atn::math::DegreeToRadian(eyeSpeedMax);
+    float blrX = fabsf(atn::math::DegreeToRadian(action->GetParamFloat(10)));
+    float blrY = fabsf(atn::math::DegreeToRadian(action->GetParamFloat(11)));
     atn::Vector3 offset = atn::constant::VEC3_ZERO;
-    offset.x = RandomRange(rangeX);
-    offset.y = RandomRange(rangeY);
-    actor->LookAt(target, nodeId, position, 0, offset, 1, rate, limit);
+    offset.x = RandomRange(blrX);
+    offset.y = RandomRange(blrY);
+    actor->LookAt(target, nodeId, position, 0, offset, 1, rate, eyeSpeedMax);
 }
 
 // "blr_x", "blr_y": moves the eyes a part of the way to the next random direction. The name is descriptive.
-void UpdateEyesBlur(Event::Action* action, atn::Vector3* offset, const atn::Vector3* goal, int isAngle,
+void UpdateEyesBlur(Event::Action* action, atn::Vector3* offset, const atn::Vector3* goal, int angOnly,
                             float frames) {
     Event::Section* section = action->GetSection();
     Event::Sequence* sequence = action->GetSequence();
@@ -480,23 +480,24 @@ void UpdateEyesBlur(Event::Action* action, atn::Vector3* offset, const atn::Vect
     Event::Actor* target = sequence->GetActors().Find(action->GetParamInt(0));
     unsigned int nodeId = action->GetParam(1)->GetNodeId();
     *offset = atn::Lerp(*offset, *goal, 1.0f / frames);
-    if (isAngle) {
+    if (angOnly) {
         atn::Vector3 angle;
         angle.x = atn::math::DegreeToRadian(action->GetParamFloat(6));
         angle.y = atn::math::DegreeToRadian(action->GetParamFloat(7));
         angle.z = atn::math::DegreeToRadian(action->GetParamFloat(8));
-        actor->LookAt(target, nodeId, angle, isAngle, *offset, 0, rate, 0.0f);
+        actor->LookAt(target, nodeId, angle, angOnly, *offset, 0, rate, 0.0f);
     } else {
         atn::Vector3 position = action->GetParamVector(2);
         if (target->GetState() == Event::Actor::STATE_WORLD) {
             position = sequence->ToWorldPosition(position);
         }
-        actor->LookAt(target, nodeId, position, isAngle, *offset, 0, rate, 0.0f);
+        actor->LookAt(target, nodeId, position, angOnly, *offset, 0, rate, 0.0f);
     }
 }
 
-// Turns the eyes while the action fades in and after it. The name is descriptive.
-void UpdateEyes(Event::Action* action, int length, const atn::Vector3* start, int isAngle, float rest,
+// Turns the eyes while the action fades in and after it. angOnly is the parameter that the table calls "ang_onry". The
+// name of the function is descriptive.
+void UpdateEyes(Event::Action* action, int length, const atn::Vector3* start, int angOnly, float rest,
                             float frame) {
     Event::Section* section = action->GetSection();
     Event::Sequence* sequence = action->GetSequence();
@@ -511,7 +512,7 @@ void UpdateEyes(Event::Action* action, int length, const atn::Vector3* start, in
         int curve = actor->mEyesTransCurve;
         rate = Event::Manager::GetInstance()->GetTransCurveValue(curve, rate);
     }
-    if (isAngle) {
+    if (angOnly) {
         atn::Vector3 angle;
         angle.x = atn::math::DegreeToRadian(action->GetParamFloat(6));
         angle.y = atn::math::DegreeToRadian(action->GetParamFloat(7));
@@ -527,7 +528,7 @@ void UpdateEyes(Event::Action* action, int length, const atn::Vector3* start, in
             atn::Vector3 turn = rotation - from;
             rotation = from + rate * turn;
         }
-        actor->LookAt(target, nodeId, rotation, isAngle, atn::constant::VEC3_ZERO, 0, speed, 0.0f);
+        actor->LookAt(target, nodeId, rotation, angOnly, atn::constant::VEC3_ZERO, 0, speed, 0.0f);
     } else {
         atn::Vector3 offset;
         offset.x = action->GetParamFloat(2);
@@ -563,7 +564,7 @@ void UpdateEyes(Event::Action* action, int length, const atn::Vector3* start, in
             position = from + distance * way;
             present = position;
         }
-        actor->LookAt(target, nodeId, position, isAngle, atn::constant::VEC3_ZERO, 0, speed, 0.0f);
+        actor->LookAt(target, nodeId, position, angOnly, atn::constant::VEC3_ZERO, 0, speed, 0.0f);
     }
 }
 
@@ -571,9 +572,9 @@ namespace Event {
 
 int ActionActorEyes::Update(Action* action) {
     float frame = action->GetSequence()->GetFrame();
-    float interval = action->GetParamFloat(12);
-    int isCameraEye = action->GetParamInt(13);
-    int isAngle = action->GetParamInt(9);
+    float blrInter = action->GetParamFloat(12);
+    int contCamEye = action->GetParamInt(13);
+    int angOnly = action->GetParamInt(9);
     Section* section = action->GetSection();
     Sequence* sequence = action->GetSequence();
     Actor* actor = sequence->GetActors().Find(section->GetId());
@@ -586,12 +587,12 @@ int ActionActorEyes::Update(Action* action) {
     if (fadeOut > 0 && end - sequence->GetFrame() < fadeOut) {
         return 0;
     }
-    if (isCameraEye) {
+    if (contCamEye) {
         LookAtCamera(action, frame);
         return 0;
     }
     int isRandom = 1;
-    if (interval <= 0.0f) {
+    if (blrInter <= 0.0f) {
         isRandom = 0;
     }
     if (start + action->GetFadeIn() > frame || end - fadeOut < frame) {
@@ -600,16 +601,16 @@ int ActionActorEyes::Update(Action* action) {
     if (isRandom) {
         if (actor->mEyesBlur.mFrame <= 0) {
             target = sequence->GetActors().Find(action->GetParamInt(0));
-            float rangeX = fabsf(atn::math::DegreeToRadian(action->GetParamFloat(10)));
-            float rangeY = fabsf(atn::math::DegreeToRadian(action->GetParamFloat(11)));
-            actor->mEyesBlur.mGoal.Set(RandomRange(rangeX), RandomRange(rangeY), 0.0f);
-            actor->mEyesBlur.mFrame = (int)interval;
+            float blrX = fabsf(atn::math::DegreeToRadian(action->GetParamFloat(10)));
+            float blrY = fabsf(atn::math::DegreeToRadian(action->GetParamFloat(11)));
+            actor->mEyesBlur.mGoal.Set(RandomRange(blrX), RandomRange(blrY), 0.0f);
+            actor->mEyesBlur.mFrame = (int)blrInter;
         } else {
-            UpdateEyesBlur(action, &actor->mEyesBlur.mCurrent, &actor->mEyesBlur.mGoal, isAngle, interval);
+            UpdateEyesBlur(action, &actor->mEyesBlur.mCurrent, &actor->mEyesBlur.mGoal, angOnly, blrInter);
             actor->mEyesBlur.mFrame--;
         }
     } else {
-        UpdateEyes(action, length, &actor->mEyesBlur.mUnk1C, isAngle,
+        UpdateEyes(action, length, &actor->mEyesBlur.mUnk1C, angOnly,
                     CalcFadeInRest(action->GetSequence()->GetFrame(), start, action->GetFadeIn()), frame);
         return 0;
     }
@@ -627,11 +628,11 @@ int ActionActorEyes::Notify(Action* action, int mode) {
         float speed = fadeIn > 0 ? 2.0f / fadeIn : 1.0f;
         Actor* target = sequence->GetActors().Find(action->GetParamInt(0));
         unsigned int nodeId = action->GetParam(1)->GetNodeId();
-        int isAngle = action->GetParamInt(9);
+        int angOnly = action->GetParamInt(9);
         if (action->GetFadeIn() > 0) {
             actor->mEyesTransCurve = Manager::s_Instance->AddTransCurve(action->GetParamInt(15));
         }
-        if (isAngle) {
+        if (angOnly) {
             if (actor->mResetEyes) {
                 atn::Vector3 rotation(0.0f, 0.0f, 0.0f);
                 actor->mEyesRotation = rotation;
@@ -1146,8 +1147,8 @@ int ActionActorSetting::Notify(Action* action, int mode) {
             actor->SetCollision(action->GetParamInt(1));
             break;
         case TYPE_EQUIP: {
-            int number = action->GetParam(1)->mShort[1];
-            actor->Equip(number, action->GetParam(1)->mShort[0]);
+            int category = action->GetParam(1)->mShort[1];
+            actor->Equip(category, action->GetParam(1)->mShort[0]);
             break;
         }
         case TYPE_EYES_BLINK: {
@@ -1155,29 +1156,29 @@ int ActionActorSetting::Notify(Action* action, int mode) {
             if (chara != 0) {
                 int length = action->GetLength();
                 if (length > 0) {
-                    float param4 = action->GetParamFloat(4);
+                    float blendR = action->GetParamFloat(4);
                     float fadeIn = action->GetFadeIn();
                     float fadeOut = action->GetFadeOut();
                     float frames = length;
                     if ((fadeIn >= 1.0f || fadeOut >= 1.0f) && frames >= 1.0f) {
-                        chara->GetFaceControl().StartBlink(param4, 1.0f, frames, fadeIn, fadeOut);
+                        chara->GetFaceControl().StartBlink(blendR, 1.0f, frames, fadeIn, fadeOut);
                         chara->GetFaceControl().mHoldBlink = 1;
                     } else if ((atn::Abs(fadeIn) < FLT_EPSILON && atn::Abs(fadeOut) < FLT_EPSILON) ||
                                0.0f == frames) {
-                        chara->GetFaceControl().StartBlink(param4, 1.0f, frames, 3.0f, 4.0f);
+                        chara->GetFaceControl().StartBlink(blendR, 1.0f, frames, 3.0f, 4.0f);
                         if (frames >= 1.0f) {
                             chara->GetFaceControl().mHoldBlink = 1;
                         }
                     } else {
-                        chara->GetFaceControl().StartBlink(param4, 1.0f, 0.0f, 0.0f, 0.0f);
+                        chara->GetFaceControl().StartBlink(blendR, 1.0f, 0.0f, 0.0f, 0.0f);
                     }
                 }
             }
             break;
         }
         case TYPE_TRIGGER: {
-            int state = action->GetParamInt(1);
-            actor->SetGimmickState(state, action->GetParamInt(2));
+            int trigger = action->GetParamInt(1);
+            actor->SetGimmickState(trigger, action->GetParamInt(2));
             break;
         }
         case TYPE_MODEL_EFFECT:
@@ -1288,34 +1289,34 @@ int ActionActorSetting::Update(Action* action) {
         if (chara != 0) {
             int length = action->GetLength();
             if (length == 0) {
-                float param4 = action->GetParamFloat(4);
+                float blendR = action->GetParamFloat(4);
                 float fadeIn = action->GetFadeIn();
                 float fadeOut = action->GetFadeOut();
                 float frames = length;
                 if ((fadeIn >= 1.0f || fadeOut >= 1.0f) && frames >= 1.0f) {
-                    chara->GetFaceControl().StartBlink(param4, 1.0f, frames, fadeIn, fadeOut);
+                    chara->GetFaceControl().StartBlink(blendR, 1.0f, frames, fadeIn, fadeOut);
                     chara->GetFaceControl().mHoldBlink = 1;
                 } else if ((atn::Abs(fadeIn) < FLT_EPSILON && atn::Abs(fadeOut) < FLT_EPSILON) ||
                            0.0f == frames) {
-                    chara->GetFaceControl().StartBlink(param4, frames, 0.0f, 3.0f, 4.0f);
+                    chara->GetFaceControl().StartBlink(blendR, frames, 0.0f, 3.0f, 4.0f);
                     if (frames >= 1.0f) {
                         chara->GetFaceControl().mHoldBlink = 1;
                     }
                 } else {
-                    chara->GetFaceControl().StartBlink(param4, 1.0f, 0.0f, 0.0f, 0.0f);
+                    chara->GetFaceControl().StartBlink(blendR, 1.0f, 0.0f, 0.0f, 0.0f);
                 }
             }
         }
         break;
     }
     case TYPE_STONE_EFFECT: {
-        int isFadeOut = action->GetParamInt(1);
+        int enable = action->GetParamInt(1);
         CharaTask* chara = actor != 0 ? actor->GetChara() : 0;
         if (chara != 0) {
             float max = chara->mStoneTimeMax;
             float value = Clamp<float>(chara->mStoneTime, 0.0f, max);
             float rest = action->GetEndFrame() - sequence->GetFrame();
-            if (isFadeOut) {
+            if (enable) {
                 value = value - value / rest;
             } else {
                 value = value + (max - value) / rest;
@@ -1339,9 +1340,9 @@ int ActionActorWind::Notify(Action* action, int mode) {
         if (model != 0) {
             atn::Vector3 direction;
             direction = action->GetWorldDirection(0);
-            float param3 = action->GetParamFloat(3);
-            float param4 = action->GetParamFloat(4);
-            model->SetPBoneForce(direction, param4, param3, action->GetLength());
+            float powMin = action->GetParamFloat(3);
+            float powMax = action->GetParamFloat(4);
+            model->SetPBoneForce(direction, powMax, powMin, action->GetLength());
         }
         break;
     }
@@ -1373,7 +1374,7 @@ int ActionActorMaterial::Update(Action* action) {
             goal.r = action->GetParamFloat(3);
             goal.g = action->GetParamFloat(4);
             goal.b = action->GetParamFloat(5);
-            atn::Color from = actor->GetLastColor(materialNo);
+            atn::Color from = actor->GetStartColor(materialNo);
             float frame = action->GetSequence()->GetFrame();
             atn::Color color = atn::Color(
                 model->GetMaterialVariation(chunk->mMaterialNames[materialNo])->GetMatColor());
@@ -1404,10 +1405,10 @@ int ActionActorMaterial::Update(Action* action) {
             if (frame >= length - fadeOut && fadeOut >= 1) {
                 atn::Color last;
                 if (action->GetParamInt(6) != 0) {
-                    last = actor->GetLastColor(materialNo);
+                    last = actor->GetStartColor(materialNo);
                 }
                 if (action->GetParamInt(7) != 0) {
-                    last = actor->GetFirstColor(materialNo);
+                    last = actor->GetOriginalColor(materialNo);
                 }
                 if (frame == length) {
                     color.a = last.a;
@@ -1471,14 +1472,14 @@ int ActionActorMaterial::Notify(Action* action, int mode) {
         if (materialNo >= 0) {
             int isReset = 0;
             if (action->GetParamInt(6) != 0) {
-                atn::Color color = actor->GetLastColor(materialNo);
+                atn::Color color = actor->GetStartColor(materialNo);
                 model->SetMaterialColor(chunk->mMaterialNames[materialNo], color, atn::Color(material->GetSpecColor()),
                             atn::Color(material->GetAmbColor()));
                 model->SetMaterialVisible(chunk->mMaterialNames[materialNo], actor->mStartVisibles[materialNo]);
                 isReset = 1;
             }
             if (action->GetParamInt(7) != 0) {
-                atn::Color color = actor->GetFirstColor(materialNo);
+                atn::Color color = actor->GetOriginalColor(materialNo);
                 model->SetMaterialColor(chunk->mMaterialNames[materialNo], color, atn::Color(material->GetSpecColor()),
                             atn::Color(material->GetAmbColor()));
                 model->SetMaterialVisible(chunk->mMaterialNames[materialNo], actor->mOriginalVisibles[materialNo]);

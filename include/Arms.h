@@ -52,11 +52,11 @@ public:
                    const CharaTask* target, const db::Skill* skill) const;   // 0x80044E98, name descriptive
     // 0x80044F54, name descriptive: the same for one character
     int CheckSPChara(int index, const CharaTask* chara) const;
-    // Special ability with this condition (mCondition, mArgument) or this kind (mType, mValue); -1 means any.
+    // Special ability with this condition (mCondition, mArgument) or this type (mType, mValue); -1 means any.
     // 0x80045694, name descriptive
-    const db::wp::SP* FindSP(int condition, int conditionArg, int kind, int kindArg) const;
-    bool HasSp(int condition, int conditionArg, int kind, int kindArg) const {  // inlined, name descriptive
-        return FindSP(condition, conditionArg, kind, kindArg) != 0;
+    const db::wp::SP* FindSP(int condition, int argument, int type, int value) const;
+    bool HasSp(int condition, int argument, int type, int value) const {  // inlined, name descriptive
+        return FindSP(condition, argument, type, value) != 0;
     }
 
     // Inlined in 0x8014EF48, the names are descriptive.

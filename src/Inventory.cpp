@@ -249,8 +249,10 @@ int Inventory::AddItem(int id, int num, int force, int upgrade, int* success, in
         }
         if (db::IsWeaponItemId(id)) {
             const ArmsParam* weapon = db::GetWeaponByItemId(id);
-            if ((weapon->mSPs[0].mType == 63 && weapon->mSPs[0].mValue == 7) ||
-                (weapon->mSPs[1].mType == 63 && weapon->mSPs[1].mValue == 7) ||
+            if ((weapon->mSPs[0].mType == db::wp::SP_TYPE_ENCHANT_SWORD &&
+                 weapon->mSPs[0].mValue == CharaParam::ATTRIBUTE_STAR) ||
+                (weapon->mSPs[1].mType == db::wp::SP_TYPE_ENCHANT_SWORD &&
+                 weapon->mSPs[1].mValue == CharaParam::ATTRIBUTE_STAR) ||
                 (weapon->mCategory == ArmsParam::CATEGORY_SWORD && 399 <= weapon->mNumber && weapon->mNumber <= 405)) {
                 GameTask::instance_->SetGlobalFlagOnce(436);
             }
@@ -312,9 +314,10 @@ int Inventory::AddTreasureBoxItem(int treasureId, int showMessage, int index, co
                         instance_->AddItem(id, itemNum, force, 1, &added, 1, 1);
                         if (showMessage) {
                             if (db::IsWeaponItemId(id) && !added) {
-                                BattleTask::instance_->AddLogEvent(2, 0, id, itemNum);
+                                BattleTask::instance_->AddLogEvent(BattleTask::LOG_EVENT_GET_APPRAISE_ITEM, 0, id,
+                                                                   itemNum);
                             } else if (item->mMenuCategory != db::Item::CATEGORY_GROWTH) {
-                                BattleTask::instance_->AddLogEvent(1, 0, id, itemNum);
+                                BattleTask::instance_->AddLogEvent(BattleTask::LOG_EVENT_GET_ITEM, 0, id, itemNum);
                             }
                         }
                         if (itemId != 0) {
@@ -333,7 +336,7 @@ int Inventory::AddTreasureBoxItem(int treasureId, int showMessage, int index, co
                         }
                         instance_->AddMoney(money);
                         if (showMessage) {
-                            BattleTask::instance_->AddLogEvent(3, 0, money, 0);
+                            BattleTask::instance_->AddLogEvent(BattleTask::LOG_EVENT_GET_MONEY, 0, money, 0);
                         }
                         if (itemId != 0) {
                             *itemId = id;

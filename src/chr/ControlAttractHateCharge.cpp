@@ -138,7 +138,7 @@ int ControlOverdrive::Execute() {
         const db::Skill* skill = db::GetSkill(mSkillId);
         mOwner->SetSkill(skill);
         float rate = 1.0f;
-        rate += (float)mOwner->mStatus.CalcBuffSPTotal(0x36, -1) / 100.0f;
+        rate += (float)mOwner->mStatus.CalcBuffSPTotal(db::wp::SP_TYPE_TENSION_CONT, -1) / 100.0f;
         int time = (int)((float)skill->mEffect.mDuration * rate);
         mOwner->mStatus.mTensionTime = (float)time;
         mOwner->mStatus.mTensionTimeMax = (float)time;

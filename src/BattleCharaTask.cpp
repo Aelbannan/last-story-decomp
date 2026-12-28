@@ -691,7 +691,7 @@ void BattleCharaTask::ControlButtons(GameTask* task) {
                                     }
                                     Battle::ApplyResult result;
                                     Battle::ApplySkillChara(&result, skill, this, target, 0, Battle::gNullFactor, 0, 0);
-                                    BattleTask::instance_->AddLogEvent(22, target, 0, 0);
+                                    BattleTask::instance_->AddLogEvent(BattleTask::LOG_EVENT_REVIVE, target, 0, 0);
                                     const db::Skill* effect = db::GetSkill(20415);
                                     if (effect != 0) {
                                         target->AddBufferedSkill(effect, 0, effect->mEffect.mDuration, this, 0);
@@ -1146,7 +1146,7 @@ void BattleCharaTask::ControlSwordButtons(GameTask* task, int helpAction, int he
     if (charge) {
         int time = mHide ? 12 : 6;
         if (Config::instance_->mKeyInput.On(CharaPadData::ACTION_CHARGE) != 0 && task->IsChargeEnabled() && CanAct() &&
-            mStatus.FindBuffSP(46) == 0 && task->mChargeEnabled != 0) {
+            mStatus.FindBuffSP(db::wp::SP_TYPE_OVERWEIGHT) == 0 && task->mChargeEnabled != 0) {
             if (mChantFrame >= time) {
                 switch (db::GetPlayerTypeFromCharaId(mCharaId)) {
                 case db::PLAYER_TYPE_ELZA:
@@ -1423,9 +1423,9 @@ void BattleCharaTask::CheckAutoTensionSkill() {
     }
     int skillId = 0;
     if (mType == TYPE_PLAYER || mType == TYPE_FRIEND) {
-        if (mStatus.FindBuffSP(13) != 0) {
+        if (mStatus.FindBuffSP(db::wp::SP_TYPE_METEOR) != 0) {
             skillId = 6043;
-        } else if (mStatus.FindBuffSP(41) != 0) {
+        } else if (mStatus.FindBuffSP(db::wp::SP_TYPE_LIFE_RECOVER) != 0) {
             skillId = 6011;
         } else if (mStatus.mTension >= 1.0f && GetCharaSkill(this, PlayerSkillParam::SKILL_TENSION_MAX) != 0) {
             skillId = mStatus.mSkillPacks[3].mSkillIds[0];
@@ -1792,7 +1792,7 @@ void BattleCharaTask::ShootCrossbow() {
     atn::Vector3 direction;
     CalcShotPosition(position, direction, 1);
     int skillId = gCrossbowMenuTask->GetSelectedSkillId();
-    const db::wp::BuffSP* buff = mStatus.FindBuffSP(61);
+    const db::wp::BuffSP* buff = mStatus.FindBuffSP(db::wp::SP_TYPE_BOOST_ARROW);
     if (buff != 0 && db::GetSkill(buff->mSP->mValue) != 0 &&
         gCrossbowMenuTask->mItemIds[gCrossbowMenuTask->mCursor] == 101) {
         skillId = buff->mSP->mValue;
@@ -2348,7 +2348,7 @@ void BattleCharaTask::ExecAiShoot() {
         if (mAIData.mActModeSub == 2 && mShootWait <= 0 && mReloadTime <= 0) {
             const db::Skill* skill = mMainArms->GetSkill(0);
             int skillId = skill != 0 ? skill->mId : 0;
-            const db::wp::BuffSP* buff = mStatus.FindBuffSP(61);
+            const db::wp::BuffSP* buff = mStatus.FindBuffSP(db::wp::SP_TYPE_BOOST_ARROW);
             if (buff != 0 && db::GetSkill(buff->mSP->mValue) != 0) {
                 skillId = buff->mSP->mValue;
             }

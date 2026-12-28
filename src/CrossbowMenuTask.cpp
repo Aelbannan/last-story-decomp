@@ -310,7 +310,8 @@ CrossbowMenuTask::ArrowIcon CrossbowMenuTask::GetArrowIcon(const db::Item* item)
             return sArrowIcons[4];
         }
         for (int i = 0; i < 2; i++) {
-            if (item->mSPs[i].mCondition == 5 || item->mSPs[i].mCondition == 6) {
+            if (item->mSPs[i].mCondition == db::wp::SP_COND_VS_CLASS ||
+                item->mSPs[i].mCondition == db::wp::SP_COND_VS_RACE) {
                 return sArrowIcons[0];
             }
         }

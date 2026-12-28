@@ -514,10 +514,10 @@ void Em301LShade::Damaged(AttackInfo& info, int unused) {
     if (isHit == 0 && info.mAttacker != 0 && info.mSkill->mType == db::Skill::TYPE_ATTACK &&
         info.mAttacker->HasSwordArms()) {
         unsigned int attribute = info.mAttacker->GetBufferedSkillFlags();
-        if ((attribute & SKILL_EFFECT_ATTRIBUTE_0) == SKILL_EFFECT_ATTRIBUTE_0 ||
-            (attribute & SKILL_EFFECT_ATTRIBUTE_1) == SKILL_EFFECT_ATTRIBUTE_1 ||
-            (attribute & SKILL_EFFECT_ATTRIBUTE_4) == SKILL_EFFECT_ATTRIBUTE_4 ||
-            (attribute & SKILL_EFFECT_ATTRIBUTE_3) == SKILL_EFFECT_ATTRIBUTE_3) {
+        if ((attribute & SKILL_EFFECT_ATTRIBUTE_FIRE) == SKILL_EFFECT_ATTRIBUTE_FIRE ||
+            (attribute & SKILL_EFFECT_ATTRIBUTE_ICE) == SKILL_EFFECT_ATTRIBUTE_ICE ||
+            (attribute & SKILL_EFFECT_ATTRIBUTE_HOLY) == SKILL_EFFECT_ATTRIBUTE_HOLY ||
+            (attribute & SKILL_EFFECT_ATTRIBUTE_FOREST) == SKILL_EFFECT_ATTRIBUTE_FOREST) {
             isHit = 1;
         }
     }
@@ -1054,7 +1054,7 @@ void Em301LShade::StartDeath() {
         atn::EffectManager::instance_->PlayEfp(mUc015Efp, &mModel, offset, atn::constant::VEC3_ZERO, mScale.x);
     }
     if (GameTask::instance_ != 0 && GameTask::instance_->IsBattle() && mType == TYPE_ENEMY) {
-        BattleTask::instance_->AddLogEvent(6, this, 0, 0);
+        BattleTask::instance_->AddLogEvent(BattleTask::LOG_EVENT_ENEMY_DEAD, this, 0, 0);
     }
     AddDefeatExp();
     mVulnerableTimer = 0;

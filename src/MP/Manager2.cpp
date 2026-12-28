@@ -6281,7 +6281,7 @@ void OnHit(PlayerInfo* player, unsigned char type) {
     if (attacker != 0) {
         attacker->mStatus.mSPs.clear();
         for (int i = 0; i < MP::Manager2::Instance()->GetWeaponSPNum(); i++) {
-            if (data->mSPs[i].mType != 0) {
+            if (data->mSPs[i].mType != db::wp::SP_TYPE_NONE) {
                 attacker->GetStatus()->AddSP(data->mSPs[i]);
                 BattleTask::instance_->AddWeaponSPLog(&data->mSPs[i], attacker);
             }
@@ -6334,11 +6334,11 @@ void OnHit(PlayerInfo* player, unsigned char type) {
                 if (damage) {
                     Battle::ApplySkillChara(&result, skill, attacker, target, flags, option, 0, 0);
                     if (MP::Manager2::Instance()->mGameMode == GAME_MODE_RAID && attacker != 0 &&
-                        attacker->mStatus.FindWeaponSP(35) != 0 &&
+                        attacker->mStatus.FindWeaponSP(db::wp::SP_TYPE_HP_REC) != 0 &&
                         !target->mStatus.CheckCondition(CharaStatus::COND_DEAD)) {
                         Battle::ApplyResult extra;
                         extra.mKind = Battle::ApplyResult::KIND_HIT;
-                        int percent = attacker->mStatus.CalcWeaponSPTotal(35, -1);
+                        int percent = attacker->mStatus.CalcWeaponSPTotal(db::wp::SP_TYPE_HP_REC, -1);
                         float rate = percent > 0 ? percent / 100.0f : 2.0f;
                         extra.mAmount -= (int)(result.mAmount * rate);
                         target->mStatus.ApplyDamage(extra.mAmount, 0, 0);

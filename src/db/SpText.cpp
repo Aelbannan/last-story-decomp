@@ -49,13 +49,13 @@ static SkillText* sSkillTexts;
 static unsigned int sSkillTextNum;
 static wchar_t* sSkillBuffer;
 
-// One array per section of sp_conds_text_xx.u16 after the first.
-static atn::SimpleArray<ArgumentText> sArguments1;
-static atn::SimpleArray<ArgumentText> sArguments2;
-static atn::SimpleArray<ArgumentText> sArguments3;
-static atn::SimpleArray<ArgumentText> sArguments4;
-static atn::SimpleArray<ArgumentText> sArguments5;
-static atn::SimpleArray<ArgumentText> sArguments6;
+// One array per section of sp_conds_text_xx.u16 after the first. The names are translations of the column titles there.
+static atn::SimpleArray<ArgumentText> sAttributeTexts;
+static atn::SimpleArray<ArgumentText> sJobTexts;
+static atn::SimpleArray<ArgumentText> sRaceTexts;
+static atn::SimpleArray<ArgumentText> sActionTexts;
+static atn::SimpleArray<ArgumentText> sComboTexts;
+static atn::SimpleArray<ArgumentText> sBadConditionTexts;
 
 // The names of the inline functions are descriptive.
 static inline const wchar_t* GetArgumentText(const atn::SimpleArray<ArgumentText>& texts, int argument) {
@@ -92,46 +92,46 @@ enum ArgumentFormat {
 
 static inline ArgumentFormat GetArgumentFormat(int type) {
     switch (type) {
-        case 3:
-        case 67:
+        case db::wp::SP_TYPE_DAMAGEX:
+        case db::wp::SP_TYPE_SPEEDSHOT:
             return ARGUMENT_TENTH;
-        case 5:
-        case 32:
-        case 33:
-        case 66:
-        case 68:
+        case db::wp::SP_TYPE_GAUGE_REC_UP:
+        case db::wp::SP_TYPE_POWUP:
+        case db::wp::SP_TYPE_P_POWUP:
+        case db::wp::SP_TYPE_DIFFUSIONX:
+        case db::wp::SP_TYPE_GATHERINGSLOW:
             return ARGUMENT_PERCENT;
-        case 4:
-        case 7:
-        case 8:
-        case 10:
-        case 27:
-        case 28:
-        case 29:
-        case 30:
-        case 31:
-        case 35:
-        case 36:
-        case 43:
-        case 44:
-        case 45:
-        case 51:
-        case 52:
-        case 53:
-        case 54:
-        case 55:
-        case 56:
-        case 57:
-        case 58:
-        case 59:
-        case 69:
-        case 71:
+        case db::wp::SP_TYPE_CRITICAL:
+        case db::wp::SP_TYPE_HPDR:
+        case db::wp::SP_TYPE_P_HPDR:
+        case db::wp::SP_TYPE_COMBO_CONT:
+        case db::wp::SP_TYPE_SPEEDUP:
+        case db::wp::SP_TYPE_ENEMY_DEF:
+        case db::wp::SP_TYPE_P_DEF:
+        case db::wp::SP_TYPE_ENEMY_MDEF:
+        case db::wp::SP_TYPE_P_MDEF:
+        case db::wp::SP_TYPE_HP_REC:
+        case db::wp::SP_TYPE_DEFMDEFUP:
+        case db::wp::SP_TYPE_CASTUP:
+        case db::wp::SP_TYPE_XPUP:
+        case db::wp::SP_TYPE_GUARDUP:
+        case db::wp::SP_TYPE_HATE:
+        case db::wp::SP_TYPE_GOLD:
+        case db::wp::SP_TYPE_TENSIONUP:
+        case db::wp::SP_TYPE_TENSION_CONT:
+        case db::wp::SP_TYPE_DWALL:
+        case db::wp::SP_TYPE_HIDEHEAL:
+        case db::wp::SP_TYPE_LVGUARD:
+        case db::wp::SP_TYPE_HPMAX:
+        case db::wp::SP_TYPE_RATE_DAMAGE:
+        case db::wp::SP_TYPE_BARRIERX:
+        case db::wp::SP_TYPE_HP_REC_RATE:
             return ARGUMENT_NUMBER;
-        case 63:
+        case db::wp::SP_TYPE_ENCHANT_SWORD:
             return ARGUMENT_TEXT;
         default:
             return ARGUMENT_TYPE_NAME;
-        case 0:
+        case db::wp::SP_TYPE_NONE:
             return ARGUMENT_NONE;
     }
 }
@@ -211,7 +211,7 @@ void LoadSpCondsText() {
                     length += wcslen(csv.GetNextCell()) + 1;
                     count++;
                 } else {
-                    sArguments1.Create(count);
+                    sAttributeTexts.Create(count);
                     count = 0;
                     section++;
                 }
@@ -222,7 +222,7 @@ void LoadSpCondsText() {
                     length += wcslen(csv.GetNextCell()) + 1;
                     count++;
                 } else {
-                    sArguments2.Create(count);
+                    sJobTexts.Create(count);
                     count = 0;
                     section++;
                 }
@@ -233,7 +233,7 @@ void LoadSpCondsText() {
                     length += wcslen(csv.GetNextCell()) + 1;
                     count++;
                 } else {
-                    sArguments3.Create(count);
+                    sRaceTexts.Create(count);
                     count = 0;
                     section++;
                 }
@@ -244,7 +244,7 @@ void LoadSpCondsText() {
                     length += wcslen(csv.GetNextCell()) + 1;
                     count++;
                 } else {
-                    sArguments4.Create(count);
+                    sActionTexts.Create(count);
                     count = 0;
                     section++;
                 }
@@ -255,7 +255,7 @@ void LoadSpCondsText() {
                     length += wcslen(csv.GetNextCell()) + 1;
                     count++;
                 } else {
-                    sArguments5.Create(count);
+                    sComboTexts.Create(count);
                     count = 0;
                     section++;
                 }
@@ -266,7 +266,7 @@ void LoadSpCondsText() {
                     length += wcslen(csv.GetNextCell()) + 1;
                     count++;
                 } else {
-                    sArguments6.Create(count);
+                    sBadConditionTexts.Create(count);
                     count = 0;
                     section++;
                 }
@@ -276,7 +276,7 @@ void LoadSpCondsText() {
         }
     }
     if (count > 0) {
-        sArguments6.Create(count);
+        sBadConditionTexts.Create(count);
     }
     sConditionBuffer = new (MEMORY_TAG_12, "", "", 0) wchar_t[length];
 
@@ -307,8 +307,8 @@ void LoadSpCondsText() {
                     int argument = atn::atoi(cell);
                     text = csv.GetNextCell();
                     atn::swprintf(&sConditionBuffer[position], L"%s\0", text);
-                    sArguments1[index].mArgument = argument;
-                    sArguments1[index].mText.mText = &sConditionBuffer[position];
+                    sAttributeTexts[index].mArgument = argument;
+                    sAttributeTexts[index].mText.mText = &sConditionBuffer[position];
                     index++;
                     position += wcslen(text) + 1;
                 } else {
@@ -323,8 +323,8 @@ void LoadSpCondsText() {
                     int argument = atn::atoi(cell);
                     text = csv.GetNextCell();
                     atn::swprintf(&sConditionBuffer[position], L"%s\0", text);
-                    sArguments2[index].mArgument = argument;
-                    sArguments2[index].mText.mText = &sConditionBuffer[position];
+                    sJobTexts[index].mArgument = argument;
+                    sJobTexts[index].mText.mText = &sConditionBuffer[position];
                     index++;
                     position += wcslen(text) + 1;
                 } else {
@@ -339,8 +339,8 @@ void LoadSpCondsText() {
                     int argument = atn::atoi(cell);
                     text = csv.GetNextCell();
                     atn::swprintf(&sConditionBuffer[position], L"%s\0", text);
-                    sArguments3[index].mArgument = argument;
-                    sArguments3[index].mText.mText = &sConditionBuffer[position];
+                    sRaceTexts[index].mArgument = argument;
+                    sRaceTexts[index].mText.mText = &sConditionBuffer[position];
                     index++;
                     position += wcslen(text) + 1;
                 } else {
@@ -355,8 +355,8 @@ void LoadSpCondsText() {
                     int argument = atn::atoi(cell);
                     text = csv.GetNextCell();
                     atn::swprintf(&sConditionBuffer[position], L"%s\0", text);
-                    sArguments4[index].mArgument = argument;
-                    sArguments4[index].mText.mText = &sConditionBuffer[position];
+                    sActionTexts[index].mArgument = argument;
+                    sActionTexts[index].mText.mText = &sConditionBuffer[position];
                     index++;
                     position += wcslen(text) + 1;
                 } else {
@@ -371,8 +371,8 @@ void LoadSpCondsText() {
                     int argument = atn::atoi(cell);
                     text = csv.GetNextCell();
                     atn::swprintf(&sConditionBuffer[position], L"%s\0", text);
-                    sArguments5[index].mArgument = argument;
-                    sArguments5[index].mText.mText = &sConditionBuffer[position];
+                    sComboTexts[index].mArgument = argument;
+                    sComboTexts[index].mText.mText = &sConditionBuffer[position];
                     index++;
                     position += wcslen(text) + 1;
                 } else {
@@ -387,8 +387,8 @@ void LoadSpCondsText() {
                     int argument = atn::atoi(cell);
                     text = csv.GetNextCell();
                     atn::swprintf(&sConditionBuffer[position], L"%s\0", text);
-                    sArguments6[index].mArgument = argument;
-                    sArguments6[index].mText.mText = &sConditionBuffer[position];
+                    sBadConditionTexts[index].mArgument = argument;
+                    sBadConditionTexts[index].mText.mText = &sConditionBuffer[position];
                     index++;
                     position += wcslen(text) + 1;
                 } else {
@@ -409,48 +409,48 @@ int MakeSpTypeText(wchar_t* text, const db::wp::SP* sp) {
         int value = sp->mValue;
         const wchar_t* format = sTypeTexts[type].c_str();
         switch (type) {
-            case 3:
-            case 67:
+            case db::wp::SP_TYPE_DAMAGEX:
+            case db::wp::SP_TYPE_SPEEDSHOT:
                 atn::swprintf(text, format, value / 10.0f);
                 return 1;
-            case 4:
-            case 5:
-            case 7:
-            case 8:
-            case 10:
-            case 27:
-            case 28:
-            case 29:
-            case 30:
-            case 31:
-            case 32:
-            case 33:
-            case 36:
-            case 43:
-            case 44:
-            case 45:
-            case 51:
-            case 52:
-            case 53:
-            case 54:
-            case 55:
-            case 56:
-            case 57:
-            case 58:
-            case 59:
-            case 66:
-            case 69:
-            case 70:
-            case 71:
+            case db::wp::SP_TYPE_CRITICAL:
+            case db::wp::SP_TYPE_GAUGE_REC_UP:
+            case db::wp::SP_TYPE_HPDR:
+            case db::wp::SP_TYPE_P_HPDR:
+            case db::wp::SP_TYPE_COMBO_CONT:
+            case db::wp::SP_TYPE_SPEEDUP:
+            case db::wp::SP_TYPE_ENEMY_DEF:
+            case db::wp::SP_TYPE_P_DEF:
+            case db::wp::SP_TYPE_ENEMY_MDEF:
+            case db::wp::SP_TYPE_P_MDEF:
+            case db::wp::SP_TYPE_POWUP:
+            case db::wp::SP_TYPE_P_POWUP:
+            case db::wp::SP_TYPE_DEFMDEFUP:
+            case db::wp::SP_TYPE_CASTUP:
+            case db::wp::SP_TYPE_XPUP:
+            case db::wp::SP_TYPE_GUARDUP:
+            case db::wp::SP_TYPE_HATE:
+            case db::wp::SP_TYPE_GOLD:
+            case db::wp::SP_TYPE_TENSIONUP:
+            case db::wp::SP_TYPE_TENSION_CONT:
+            case db::wp::SP_TYPE_DWALL:
+            case db::wp::SP_TYPE_HIDEHEAL:
+            case db::wp::SP_TYPE_LVGUARD:
+            case db::wp::SP_TYPE_HPMAX:
+            case db::wp::SP_TYPE_RATE_DAMAGE:
+            case db::wp::SP_TYPE_DIFFUSIONX:
+            case db::wp::SP_TYPE_BARRIERX:
+            case db::wp::SP_TYPE_LIFEMAX:
+            case db::wp::SP_TYPE_HP_REC_RATE:
                 atn::swprintf(text, format, value);
                 return 1;
-            case 63:
-                atn::swprintf(text, format, sArguments1[value].mText.c_str());
+            case db::wp::SP_TYPE_ENCHANT_SWORD:
+                atn::swprintf(text, format, sAttributeTexts[value].mText.c_str());
                 return 1;
             default:
                 atn::swprintf(text, format);
                 return 1;
-            case 0:
+            case db::wp::SP_TYPE_NONE:
                 return 0;
         }
     }
@@ -460,23 +460,23 @@ int MakeSpTypeText(wchar_t* text, const db::wp::SP* sp) {
 int MakeSpCondText(wchar_t* text, int condition, int argument) {
     const wchar_t* format = sConditionTexts[condition].c_str();
     switch (condition) {
-        case 1:
+        case db::wp::SP_COND_ANY:
             text[0] = L'\0';
             return 1;
-        case 4:
-            atn::swprintf(text, format, GetArgumentText(sArguments1, argument));
+        case db::wp::SP_COND_VS_ATTRIBUTE:
+            atn::swprintf(text, format, GetArgumentText(sAttributeTexts, argument));
             return 1;
-        case 5:
-            atn::swprintf(text, format, GetArgumentText(sArguments2, argument));
+        case db::wp::SP_COND_VS_CLASS:
+            atn::swprintf(text, format, GetArgumentText(sJobTexts, argument));
             return 1;
-        case 6:
-            atn::swprintf(text, format, GetArgumentText(sArguments3, argument));
+        case db::wp::SP_COND_VS_RACE:
+            atn::swprintf(text, format, GetArgumentText(sRaceTexts, argument));
             return 1;
-        case 7:
-            atn::swprintf(text, format, GetArgumentText(sArguments4, argument));
+        case db::wp::SP_COND_VS_ACTION:
+            atn::swprintf(text, format, GetArgumentText(sActionTexts, argument));
             return 1;
-        case 8: {
-            const wchar_t* name = GetArgumentText(sArguments5, argument);
+        case db::wp::SP_COND_COMBO: {
+            const wchar_t* name = GetArgumentText(sComboTexts, argument);
             if (argument == 0) {
                 atn::swprintf(text, format, name);
             } else {
@@ -490,10 +490,10 @@ int MakeSpCondText(wchar_t* text, int condition, int argument) {
             }
             return 1;
         }
-        case 15:
-            atn::swprintf(text, format, GetArgumentText(sArguments6, argument));
+        case db::wp::SP_COND_VS_BAD_CONDITION:
+            atn::swprintf(text, format, GetArgumentText(sBadConditionTexts, argument));
             return 1;
-        case 20: {
+        case db::wp::SP_COND_MODEL: {
             const db::CharaIdTable* table = 0;
             for (unsigned int i = 0; i < db::GetCharaIdTableSize(); i++) {
                 // BUG: when no id fits, table is the last one and not 0.
@@ -515,7 +515,7 @@ int MakeSpCondText(wchar_t* text, int condition, int argument) {
         default:
             atn::swprintf(text, format);
             return 1;
-        case 0:
+        case db::wp::SP_COND_NONE:
             break;
     }
     return 0;
@@ -603,7 +603,7 @@ int MakeSpText(wchar_t* text, const db::wp::SP* sp) {
                     atn::swprintf(text, skill->mText);
                     break;
                 case ARGUMENT_TEXT:
-                    atn::swprintf(text, skill->mText, sArguments1[sp->mValue].mText.c_str());
+                    atn::swprintf(text, skill->mText, sAttributeTexts[sp->mValue].mText.c_str());
                     break;
                 case ARGUMENT_TYPE_NAME:
                     atn::swprintf(text, skill->mText, sTypeTexts[sp->mType].c_str());

@@ -45,8 +45,8 @@ int Battle::ApplySkillChara(ApplyResult* result, const db::Skill* skill, CharaTa
                             unsigned int flags, ApplyFactor& factor, const atn::Vector3* position,
                             const atn::Vector3* rotation) {
     if (attacker != 0 && (flags & AttackInfo::FLAG_GUARDED) != AttackInfo::FLAG_GUARDED) {
-        attacker->mStatus.RemoveWeaponSP(0x40, 9);
-        attacker->mStatus.RemoveWeaponSP(0x23, 9);
+        attacker->mStatus.RemoveWeaponSP(db::wp::SP_TYPE_PERFECT_GUARD, db::wp::SP_COND_GUARD);
+        attacker->mStatus.RemoveWeaponSP(db::wp::SP_TYPE_HP_REC, db::wp::SP_COND_GUARD);
         if (attacker->mStatus.GetWeaponSPNum(-1, -1) <= 0) {
             flags &= ~AttackInfo::FLAG_WEAPON_SP;
             result->mWeaponSPUsedUp = 1;
@@ -70,7 +70,7 @@ int Battle::ApplySkillChara(ApplyResult* result, const db::Skill* skill, CharaTa
                                                 0);
         }
         if (attacker != 0 && result->mAmount < 0) {
-            attacker->mStatus.RemoveWeaponSP(0x23, 9);
+            attacker->mStatus.RemoveWeaponSP(db::wp::SP_TYPE_HP_REC, db::wp::SP_COND_GUARD);
             if (attacker->mStatus.GetWeaponSPNum(-1, -1) <= 0) {
                 flags &= ~AttackInfo::FLAG_WEAPON_SP;
                 result->mWeaponSPUsedUp = 1;
@@ -79,28 +79,28 @@ int Battle::ApplySkillChara(ApplyResult* result, const db::Skill* skill, CharaTa
         if (attacker != 0 && target != 0 && fn_8021A684(skill)) {
             CharaStatus& status = attacker->mStatus;
             CharaStatus& targetStatus = target->mStatus;
-            if (status.FindWeaponSP(0x1A) != 0) {
-                const db::wp::SP* sp = status.FindWeaponSP(0x1A);
+            if (status.FindWeaponSP(db::wp::SP_TYPE_MORALE_DOWN) != 0) {
+                const db::wp::SP* sp = status.FindWeaponSP(db::wp::SP_TYPE_MORALE_DOWN);
                 db::wp::BuffSP buff(sp, (unsigned int)attacker->mMainArms, attacker, 900, 0);
                 targetStatus.AddBuffSP(buff, 1);
             }
-            if (status.FindWeaponSP(0x1C) != 0) {
-                const db::wp::SP* sp = status.FindWeaponSP(0x1C);
+            if (status.FindWeaponSP(db::wp::SP_TYPE_ENEMY_DEF) != 0) {
+                const db::wp::SP* sp = status.FindWeaponSP(db::wp::SP_TYPE_ENEMY_DEF);
                 db::wp::BuffSP buff(sp, (unsigned int)attacker->mMainArms, attacker, 900, 0);
                 targetStatus.AddBuffSP(buff, 1);
             }
-            if (status.FindWeaponSP(0x1E) != 0) {
-                const db::wp::SP* sp = status.FindWeaponSP(0x1E);
+            if (status.FindWeaponSP(db::wp::SP_TYPE_ENEMY_MDEF) != 0) {
+                const db::wp::SP* sp = status.FindWeaponSP(db::wp::SP_TYPE_ENEMY_MDEF);
                 db::wp::BuffSP buff(sp, (unsigned int)attacker->mMainArms, attacker, 900, 0);
                 targetStatus.AddBuffSP(buff, 1);
             }
-            if (status.FindWeaponSP(0x20) != 0) {
-                const db::wp::SP* sp = status.FindWeaponSP(0x20);
+            if (status.FindWeaponSP(db::wp::SP_TYPE_POWUP) != 0) {
+                const db::wp::SP* sp = status.FindWeaponSP(db::wp::SP_TYPE_POWUP);
                 db::wp::BuffSP buff(sp, (unsigned int)attacker->mMainArms, attacker, 300, 0);
                 targetStatus.AddBuffSP(buff, 0);
             }
-            if (status.FindWeaponSP(0x34) != 0) {
-                const db::wp::SP* sp = status.FindWeaponSP(0x34);
+            if (status.FindWeaponSP(db::wp::SP_TYPE_GOLD) != 0) {
+                const db::wp::SP* sp = status.FindWeaponSP(db::wp::SP_TYPE_GOLD);
                 float money = (float)result->mAmount * sp->mValue / 100.0f;
                 Inventory::instance_->SetMoney(money + Inventory::instance_->mMoney);
             }
@@ -187,16 +187,16 @@ static int CalcAttributeDamage(int damage, const float* values, const CharaStatu
 // The attributes that are given by the flags. Inlined, the name is descriptive.
 static void AddFlagAttributes(float* values, unsigned int flags) {
     float least = 1.0f;
-    if ((flags & AttackInfo::FLAG_ATTRIBUTE_0) == AttackInfo::FLAG_ATTRIBUTE_0) {
+    if ((flags & AttackInfo::FLAG_ATTRIBUTE_FIRE) == AttackInfo::FLAG_ATTRIBUTE_FIRE) {
         values[0] = MAX(values[0], least);
     }
-    if ((flags & AttackInfo::FLAG_ATTRIBUTE_1) == AttackInfo::FLAG_ATTRIBUTE_1) {
+    if ((flags & AttackInfo::FLAG_ATTRIBUTE_ICE) == AttackInfo::FLAG_ATTRIBUTE_ICE) {
         values[1] = MAX(values[1], least);
     }
-    if ((flags & AttackInfo::FLAG_ATTRIBUTE_4) == AttackInfo::FLAG_ATTRIBUTE_4) {
+    if ((flags & AttackInfo::FLAG_ATTRIBUTE_HOLY) == AttackInfo::FLAG_ATTRIBUTE_HOLY) {
         values[4] = MAX(values[4], least);
     }
-    if ((flags & AttackInfo::FLAG_ATTRIBUTE_3) == AttackInfo::FLAG_ATTRIBUTE_3) {
+    if ((flags & AttackInfo::FLAG_ATTRIBUTE_FOREST) == AttackInfo::FLAG_ATTRIBUTE_FOREST) {
         values[3] = MAX(values[3], least);
     }
 }
@@ -262,11 +262,11 @@ int CalcDamage(const db::SkillBase* skill, CharaStatus* attacker, CharaStatus* t
         if ((flags & AttackInfo::FLAG_GUARDED) == AttackInfo::FLAG_GUARDED) {
             defense *= target->mBaseParam.mGuardDefRate;
         }
-        if (attacker->FindWeaponSP(0x30) != 0) {
+        if (attacker->FindWeaponSP(db::wp::SP_TYPE_STRIKE_WEAPON) != 0) {
             defense = 0.5f * defense;
         }
         if ((flags & AttackInfo::FLAG_NO_DEFENSE) == AttackInfo::FLAG_NO_DEFENSE ||
-            (option->mIsBoss == 0 && attacker->FindWeaponSP(1) != 0)) {
+            (option->mIsBoss == 0 && attacker->FindWeaponSP(db::wp::SP_TYPE_IGNORE_DEF) != 0)) {
             defense = 0;
         }
         int magicDefense = target->mBaseParam.mMDef * skill->mEffect.mMDefRate;
@@ -306,17 +306,17 @@ int CalcDamage(const db::SkillBase* skill, CharaStatus* attacker, CharaStatus* t
                     damage /= 2;
                 }
             }
-            if (target->FindBuffSP(0x2D) != 0) {
-                damage = damage * (100 - MIN(target->CalcBuffSPTotal(0x2D, -1), 100)) / 100.0f;
+            if (target->FindBuffSP(db::wp::SP_TYPE_GUARDUP) != 0) {
+                damage = damage * (100 - MIN(target->CalcBuffSPTotal(db::wp::SP_TYPE_GUARDUP, -1), 100)) / 100.0f;
             }
         }
-        if (target->FindBuffSP(0x45) != 0) {
+        if (target->FindBuffSP(db::wp::SP_TYPE_BARRIERX) != 0) {
             // The value is not used.
-            int rate = target->CalcBuffSPTotal(0x45, -1);
+            int rate = target->CalcBuffSPTotal(db::wp::SP_TYPE_BARRIERX, -1);
             if ((flags & AttackInfo::FLAG_GUARDED) != AttackInfo::FLAG_GUARDED) {
-                rate = target->CalcBuffSPTotal(0x45, 9);
+                rate = target->CalcBuffSPTotal(db::wp::SP_TYPE_BARRIERX, db::wp::SP_COND_GUARD);
             }
-            damage = damage * (100 - MIN(target->CalcBuffSPTotal(0x45, -1), 100)) / 100.0f;
+            damage = damage * (100 - MIN(target->CalcBuffSPTotal(db::wp::SP_TYPE_BARRIERX, -1), 100)) / 100.0f;
         }
         if ((flags & AttackInfo::FLAG_CRITICAL) == AttackInfo::FLAG_CRITICAL) {
             damage *= 2;
@@ -346,10 +346,10 @@ int CalcDamage(const db::SkillBase* skill, CharaStatus* attacker, CharaStatus* t
             }
             damage *= rate;
         } else {
-            if ((flags & AttackInfo::FLAG_ATTRIBUTE_0) == AttackInfo::FLAG_ATTRIBUTE_0 ||
-                (flags & AttackInfo::FLAG_ATTRIBUTE_1) == AttackInfo::FLAG_ATTRIBUTE_1 ||
-                (flags & AttackInfo::FLAG_ATTRIBUTE_4) == AttackInfo::FLAG_ATTRIBUTE_4 ||
-                (flags & AttackInfo::FLAG_ATTRIBUTE_3) == AttackInfo::FLAG_ATTRIBUTE_3) {
+            if ((flags & AttackInfo::FLAG_ATTRIBUTE_FIRE) == AttackInfo::FLAG_ATTRIBUTE_FIRE ||
+                (flags & AttackInfo::FLAG_ATTRIBUTE_ICE) == AttackInfo::FLAG_ATTRIBUTE_ICE ||
+                (flags & AttackInfo::FLAG_ATTRIBUTE_HOLY) == AttackInfo::FLAG_ATTRIBUTE_HOLY ||
+                (flags & AttackInfo::FLAG_ATTRIBUTE_FOREST) == AttackInfo::FLAG_ATTRIBUTE_FOREST) {
                 if ((flags & AttackInfo::FLAG_STRONG_ATTRIBUTE) == AttackInfo::FLAG_STRONG_ATTRIBUTE) {
                     damage = 1.2f * damage;
                 } else {
@@ -368,21 +368,21 @@ int CalcDamage(const db::SkillBase* skill, CharaStatus* attacker, CharaStatus* t
             }
         }
 
-        if (attacker->FindWeaponSP(3) != 0) {
-            damage = damage * attacker->CalcWeaponSPTotal(3, -1) / 10.0f;
+        if (attacker->FindWeaponSP(db::wp::SP_TYPE_DAMAGEX) != 0) {
+            damage = damage * attacker->CalcWeaponSPTotal(db::wp::SP_TYPE_DAMAGEX, -1) / 10.0f;
         }
-        if (attacker->FindWeaponSP(0x41) != 0) {
-            damage += attacker->CalcWeaponSPTotal(0x41, -1);
+        if (attacker->FindWeaponSP(db::wp::SP_TYPE_DAMAGE_ADD) != 0) {
+            damage += attacker->CalcWeaponSPTotal(db::wp::SP_TYPE_DAMAGE_ADD, -1);
         }
-        if (attacker->FindWeaponSP(0x42) != 0 &&
+        if (attacker->FindWeaponSP(db::wp::SP_TYPE_DIFFUSIONX) != 0 &&
             (skill->mFlags & db::Skill::FLAG_DIFFUSION) == db::Skill::FLAG_DIFFUSION) {
-            int rate = attacker->CalcWeaponSPTotal(0x42, -1);
+            int rate = attacker->CalcWeaponSPTotal(db::wp::SP_TYPE_DIFFUSIONX, -1);
             damage = damage * (1.0f + rate / 100.0f);
         }
-        if (attacker->FindWeaponSP(0x3B) != 0) {
-            damage = target->mBaseParam.mMaxHP * attacker->CalcWeaponSPTotal(0x3B, -1) / 100.0f;
+        if (attacker->FindWeaponSP(db::wp::SP_TYPE_RATE_DAMAGE) != 0) {
+            damage = target->mBaseParam.mMaxHP * attacker->CalcWeaponSPTotal(db::wp::SP_TYPE_RATE_DAMAGE, -1) / 100.0f;
         }
-        if (attacker->FindWeaponSP(0xB) != 0 && damage >= target->mHP) {
+        if (attacker->FindWeaponSP(db::wp::SP_TYPE_GO_EASY) != 0 && damage >= target->mHP) {
             damage -= damage - (int)target->mHP + 1;
         }
         damage += option->mExtraDamage / 10;
@@ -393,7 +393,7 @@ int CalcDamage(const db::SkillBase* skill, CharaStatus* attacker, CharaStatus* t
         if ((flags & AttackInfo::FLAG_NO_DAMAGE) == AttackInfo::FLAG_NO_DAMAGE) {
             result = 0;
         }
-        if (attacker->FindWeaponSP(0xE) != 0) {
+        if (attacker->FindWeaponSP(db::wp::SP_TYPE_ZERO_DAMAGE) != 0) {
             result = 0;
         }
         result = MIN(result, 99999);
@@ -415,27 +415,27 @@ int CalcDamage(const db::SkillBase* skill, CharaStatus* attacker, CharaStatus* t
 
 // 0x80040434
 void AddWeaponAttributes(float* values, CharaStatus* attacker, unsigned int flags) {
-    if (attacker->FindWeaponSP(0x3F) != 0) {
+    if (attacker->FindWeaponSP(db::wp::SP_TYPE_ENCHANT_SWORD) != 0) {
         for (unsigned int i = 0; i < attacker->mSPs.size(); i++) {
             const db::wp::SP& sp = attacker->mSPs[i];
-            if (sp.mType == 0x3F) {
+            if (sp.mType == db::wp::SP_TYPE_ENCHANT_SWORD) {
                 switch (sp.mValue) {
-                case 1:
+                case CharaParam::ATTRIBUTE_ICE:
                     values[1] = MAX(values[1], 1.0f);
                     break;
-                case 2:
+                case CharaParam::ATTRIBUTE_FIRE:
                     values[0] = MAX(values[0], 1.0f);
                     break;
-                case 4:
+                case CharaParam::ATTRIBUTE_FOREST:
                     values[3] = MAX(values[3], 1.0f);
                     break;
-                case 5:
+                case CharaParam::ATTRIBUTE_HOLY:
                     values[4] = MAX(values[4], 1.0f);
                     break;
-                case 6:
+                case CharaParam::ATTRIBUTE_DARK:
                     values[5] = MAX(values[5], 1.0f);
                     break;
-                case 7:
+                case CharaParam::ATTRIBUTE_STAR:
                     values[6] = MAX(values[6], 1.0f);
                     break;
                 }
@@ -477,25 +477,25 @@ int FindWeakAttribute(const db::SkillBase* skill, CharaStatus* attacker, const C
         return -1;
     }
     int index = -1;
-    if ((flags & AttackInfo::FLAG_ATTRIBUTE_0) == AttackInfo::FLAG_ATTRIBUTE_0) {
+    if ((flags & AttackInfo::FLAG_ATTRIBUTE_FIRE) == AttackInfo::FLAG_ATTRIBUTE_FIRE) {
         index = 0;
         if (target->mBaseParam.mAttributeResists[0] < 0.0f) {
             return 0;
         }
     }
-    if ((flags & AttackInfo::FLAG_ATTRIBUTE_1) == AttackInfo::FLAG_ATTRIBUTE_1) {
+    if ((flags & AttackInfo::FLAG_ATTRIBUTE_ICE) == AttackInfo::FLAG_ATTRIBUTE_ICE) {
         index = 1;
         if (target->mBaseParam.mAttributeResists[1] < 0.0f) {
             return 1;
         }
     }
-    if ((flags & AttackInfo::FLAG_ATTRIBUTE_4) == AttackInfo::FLAG_ATTRIBUTE_4) {
+    if ((flags & AttackInfo::FLAG_ATTRIBUTE_HOLY) == AttackInfo::FLAG_ATTRIBUTE_HOLY) {
         index = 4;
         if (target->mBaseParam.mAttributeResists[4] < 0.0f) {
             return 4;
         }
     }
-    if ((flags & AttackInfo::FLAG_ATTRIBUTE_3) == AttackInfo::FLAG_ATTRIBUTE_3) {
+    if ((flags & AttackInfo::FLAG_ATTRIBUTE_FOREST) == AttackInfo::FLAG_ATTRIBUTE_FOREST) {
         index = 3;
         if (target->mBaseParam.mAttributeResists[3] < 0.0f) {
             return 3;
@@ -525,19 +525,19 @@ int FindAbsorbAttribute(const db::SkillBase* skill, CharaStatus* attacker, const
     if ((flags & AttackInfo::FLAG_NO_ATTRIBUTE) == AttackInfo::FLAG_NO_ATTRIBUTE) {
         return -1;
     }
-    if ((flags & AttackInfo::FLAG_ATTRIBUTE_0) == AttackInfo::FLAG_ATTRIBUTE_0 &&
+    if ((flags & AttackInfo::FLAG_ATTRIBUTE_FIRE) == AttackInfo::FLAG_ATTRIBUTE_FIRE &&
         target->mBaseParam.mAttributeResists[0] < 0.0f) {
         index = 0;
     }
-    if ((flags & AttackInfo::FLAG_ATTRIBUTE_1) == AttackInfo::FLAG_ATTRIBUTE_1 &&
+    if ((flags & AttackInfo::FLAG_ATTRIBUTE_ICE) == AttackInfo::FLAG_ATTRIBUTE_ICE &&
         target->mBaseParam.mAttributeResists[1] < 0.0f) {
         index = 1;
     }
-    if ((flags & AttackInfo::FLAG_ATTRIBUTE_4) == AttackInfo::FLAG_ATTRIBUTE_4 &&
+    if ((flags & AttackInfo::FLAG_ATTRIBUTE_HOLY) == AttackInfo::FLAG_ATTRIBUTE_HOLY &&
         target->mBaseParam.mAttributeResists[4] < 0.0f) {
         index = 4;
     }
-    if ((flags & AttackInfo::FLAG_ATTRIBUTE_3) == AttackInfo::FLAG_ATTRIBUTE_3 &&
+    if ((flags & AttackInfo::FLAG_ATTRIBUTE_FOREST) == AttackInfo::FLAG_ATTRIBUTE_FOREST &&
         target->mBaseParam.mAttributeResists[3] < 0.0f) {
         index = 3;
     }
@@ -568,7 +568,7 @@ int FindAbsorbAttribute(const db::SkillBase* skill, CharaStatus* attacker, const
 bool IsAbsorbed(const db::SkillBase* skill, CharaStatus* attacker, const CharaStatus* target, unsigned int flags) {
     bool absorbed = false;
     bool other = false;
-    if ((flags & AttackInfo::FLAG_ATTRIBUTE_0) == AttackInfo::FLAG_ATTRIBUTE_0) {
+    if ((flags & AttackInfo::FLAG_ATTRIBUTE_FIRE) == AttackInfo::FLAG_ATTRIBUTE_FIRE) {
         bool absorb = target->mBaseParam.mAttributeResists[0] > 0.0f;
         if (absorb) {
             absorbed = true;
@@ -577,7 +577,7 @@ bool IsAbsorbed(const db::SkillBase* skill, CharaStatus* attacker, const CharaSt
             other = true;
         }
     }
-    if ((flags & AttackInfo::FLAG_ATTRIBUTE_1) == AttackInfo::FLAG_ATTRIBUTE_1) {
+    if ((flags & AttackInfo::FLAG_ATTRIBUTE_ICE) == AttackInfo::FLAG_ATTRIBUTE_ICE) {
         bool absorb = target->mBaseParam.mAttributeResists[1] > 0.0f;
         if (absorb) {
             absorbed = true;
@@ -586,7 +586,7 @@ bool IsAbsorbed(const db::SkillBase* skill, CharaStatus* attacker, const CharaSt
             other = true;
         }
     }
-    if ((flags & AttackInfo::FLAG_ATTRIBUTE_4) == AttackInfo::FLAG_ATTRIBUTE_4) {
+    if ((flags & AttackInfo::FLAG_ATTRIBUTE_HOLY) == AttackInfo::FLAG_ATTRIBUTE_HOLY) {
         bool absorb = target->mBaseParam.mAttributeResists[4] > 0.0f;
         if (absorb) {
             absorbed = true;
@@ -595,7 +595,7 @@ bool IsAbsorbed(const db::SkillBase* skill, CharaStatus* attacker, const CharaSt
             other = true;
         }
     }
-    if ((flags & AttackInfo::FLAG_ATTRIBUTE_3) == AttackInfo::FLAG_ATTRIBUTE_3) {
+    if ((flags & AttackInfo::FLAG_ATTRIBUTE_FOREST) == AttackInfo::FLAG_ATTRIBUTE_FOREST) {
         bool absorb = target->mBaseParam.mAttributeResists[3] > 0.0f;
         if (absorb) {
             absorbed = true;
@@ -658,37 +658,38 @@ int ApplySkillMain(Battle::ApplyResult* result, const db::SkillBase* skill, Char
         condition = conditions[rand() % num];
     }
     if (target->mOwner != 0 && !target->IsInvincible()) {
-        if (attacker->FindWeaponSP(0x10) != 0) {
+        if (attacker->FindWeaponSP(db::wp::SP_TYPE_DEATH) != 0) {
             condition |= CharaStatus::COND_DEAD;
             if (BattleTask::Order() != 0) {
                 BattleTask::Order()->PopupCondition(target->mOwner->GetCapsuleCenter(), CharaStatus::COND_DEAD);
             }
         }
-        if (attacker->FindWeaponSP(0x11) != 0) {
+        if (attacker->FindWeaponSP(db::wp::SP_TYPE_CHARM) != 0) {
             condition |= CharaStatus::COND_CHARM;
         }
-        if (attacker->FindWeaponSP(0x12) != 0) {
+        if (attacker->FindWeaponSP(db::wp::SP_TYPE_POISON_MILD) != 0) {
             condition |= CharaStatus::COND_WEAK_POISON;
         }
-        if (attacker->FindWeaponSP(0x13) != 0) {
+        if (attacker->FindWeaponSP(db::wp::SP_TYPE_PARA) != 0) {
             condition |= CharaStatus::COND_PARALYSIS;
         }
-        if (attacker->FindWeaponSP(0x14) != 0) {
+        if (attacker->FindWeaponSP(db::wp::SP_TYPE_POISON) != 0) {
             condition |= CharaStatus::COND_POISON;
         }
-        if (attacker->FindWeaponSP(0x15) != 0) {
+        if (attacker->FindWeaponSP(db::wp::SP_TYPE_STONE) != 0) {
             condition |= CharaStatus::COND_STONE;
         }
-        if (attacker->FindWeaponSP(0x16) != 0) {
+        if (attacker->FindWeaponSP(db::wp::SP_TYPE_SLEEP) != 0) {
             condition |= CharaStatus::COND_SLEEP;
         }
-        if (attacker->FindWeaponSP(0x17) != 0) {
+        if (attacker->FindWeaponSP(db::wp::SP_TYPE_BETOBETO) != 0) {
             condition |= CharaStatus::COND_BETOBETO;
         }
-        if (attacker->FindWeaponSP(0x19) != 0) {
+        if (attacker->FindWeaponSP(db::wp::SP_TYPE_SILENCE) != 0) {
             condition |= CharaStatus::COND_SILENCE;
         }
-        if (attacker->FindWeaponSP(0x18) != 0 && (flags & AttackInfo::FLAG_GUARDED) != AttackInfo::FLAG_GUARDED &&
+        if (attacker->FindWeaponSP(db::wp::SP_TYPE_FURAFURA) != 0 &&
+            (flags & AttackInfo::FLAG_GUARDED) != AttackInfo::FLAG_GUARDED &&
             (flags & AttackInfo::FLAG_DIVING) != AttackInfo::FLAG_DIVING &&
             (flags & AttackInfo::FLAG_HIDDEN) != AttackInfo::FLAG_HIDDEN &&
             (flags & AttackInfo::FLAG_AVOIDED) != AttackInfo::FLAG_AVOIDED) {
@@ -819,8 +820,8 @@ int GetPlayerAttackBonus(int kind, const CharaTask* attacker, const CharaTask* t
         if (attacker->HasBufferedSkill(0x1789, 0)) {
             rate = 1.0f;
         }
-        if (attacker->mStatus.FindBuffSP(0xC) != 0) {
-            const db::wp::BuffSP* buff = attacker->mStatus.FindBuffSP(0xC);
+        if (attacker->mStatus.FindBuffSP(db::wp::SP_TYPE_GUARD_COUNTER) != 0) {
+            const db::wp::BuffSP* buff = attacker->mStatus.FindBuffSP(db::wp::SP_TYPE_GUARD_COUNTER);
             if (buff->mSP->mRate > rand() % 100) {
                 rate = 1.0f;
             }
@@ -893,11 +894,11 @@ int GetEnemyAttackBonus(int kind, const CharaTask* attacker, const CharaTask* ta
     }
     if (kind == 1) {
         if (BattleTask::instance_ != 0 && BattleTask::instance_->CheckAutoSkill(3, attacker, target)) {
-            BattleTask::instance_->AddLogEvent(14, attacker, 3, 0);
+            BattleTask::instance_->AddLogEvent(BattleTask::LOG_EVENT_FRIEND_GROWTH_SKILL, attacker, 3, 0);
             rate = 1.0f;
         }
-        if (attacker->mStatus.FindBuffSP(0xC) != 0) {
-            const db::wp::BuffSP* buff = attacker->mStatus.FindBuffSP(0xC);
+        if (attacker->mStatus.FindBuffSP(db::wp::SP_TYPE_GUARD_COUNTER) != 0) {
+            const db::wp::BuffSP* buff = attacker->mStatus.FindBuffSP(db::wp::SP_TYPE_GUARD_COUNTER);
             if (rand() % 100 < buff->mSP->mRate) {
                 rate = 1.0f;
             }

@@ -94,12 +94,12 @@ public:
         SKILL_EFFECT_SUPPORT = 4,
         SKILL_EFFECT_ATTACK_UP = 8,
         SKILL_EFFECT_HASTE = 0x10,
-        SKILL_EFFECT_ATTRIBUTE_0 = 0x20,        // the weapon has the element of a circle
-        SKILL_EFFECT_ATTRIBUTE_1 = 0x40,
+        SKILL_EFFECT_ATTRIBUTE_FIRE = 0x20,     // the weapon has the attribute of a circle
+        SKILL_EFFECT_ATTRIBUTE_ICE = 0x40,
         SKILL_EFFECT_OWN_AURA = 0x80,           // db::Skill::FLAG_AURA of the character itself
         SKILL_EFFECT_AURA = 0x100,              // the same of another character
-        SKILL_EFFECT_ATTRIBUTE_4 = 0x200,
-        SKILL_EFFECT_ATTRIBUTE_3 = 0x400,
+        SKILL_EFFECT_ATTRIBUTE_HOLY = 0x200,
+        SKILL_EFFECT_ATTRIBUTE_FOREST = 0x400,
         SKILL_EFFECT_REFLECT_SHOTS = 0x800,
         SKILL_EFFECT_STRONG_ATTRIBUTE = 0x1000
     };

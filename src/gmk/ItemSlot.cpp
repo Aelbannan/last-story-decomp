@@ -496,7 +496,7 @@ void ItemSlot::GiveItem() {
     if (mItem->mId == ITEM_MONEY || mItem->mId == ITEM_MONEY_2) {
         Inventory::instance_->AddMoney(mNum);
         if (BattleTask::instance_ != 0) {
-            BattleTask::instance_->AddLogEvent(3, 0, mNum, 0);
+            BattleTask::instance_->AddLogEvent(BattleTask::LOG_EVENT_GET_MONEY, 0, mNum, 0);
         }
     } else if ((mItem != 0 && mItem->mUseType == 3) ||
                (mItem->mFlags & db::Skill::FLAG_INSTANT_CONDITION) == db::Skill::FLAG_INSTANT_CONDITION) {
@@ -513,9 +513,9 @@ void ItemSlot::GiveItem() {
         Inventory::instance_->AddItem(mItem->mId, mNum, mShowName, 0, 0, 1, 1);
         if (BattleTask::instance_ != 0) {
             if (db::IsWeaponItemId(mItem->mId) && !mShowName) {
-                BattleTask::instance_->AddLogEvent(2, 0, mItem->mId, mNum);
+                BattleTask::instance_->AddLogEvent(BattleTask::LOG_EVENT_GET_APPRAISE_ITEM, 0, mItem->mId, mNum);
             } else if (mItem->mMenuCategory != db::Item::CATEGORY_GROWTH) {
-                BattleTask::instance_->AddLogEvent(1, 0, mItem->mId, mNum);
+                BattleTask::instance_->AddLogEvent(BattleTask::LOG_EVENT_GET_ITEM, 0, mItem->mId, mNum);
             }
         }
     }

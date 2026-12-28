@@ -113,16 +113,16 @@ ControlShoot::ControlShoot(CharaTask* owner, int skillId, const atn::Vector3& po
             speed = atn::Lerp(1.0f, 1.5f, 1.0f - rate);
         }
     }
-    if (status.CalcBuffSPTotal(0x43, -1) > 0) {
-        speed *= mOwner->mStatus.CalcBuffSPTotal(0x43, -1) / 10.0f;
+    if (status.CalcBuffSPTotal(db::wp::SP_TYPE_SPEEDSHOT, -1) > 0) {
+        speed *= mOwner->mStatus.CalcBuffSPTotal(db::wp::SP_TYPE_SPEEDSHOT, -1) / 10.0f;
     }
     model.SetMotionSpeed(0, speed);
     int wait = MAX(0, (int)(mSkill->mEffect.mInterval * rate));
     if (mOwner->mType == CharaTask::TYPE_PLAYER) {
         wait = MIN(40, wait);
     }
-    if (mOwner->mStatus.CalcBuffSPTotal(0x43, -1) > 0) {
-        wait = wait / (mOwner->mStatus.CalcBuffSPTotal(0x43, -1) / 10.0f);
+    if (mOwner->mStatus.CalcBuffSPTotal(db::wp::SP_TYPE_SPEEDSHOT, -1) > 0) {
+        wait = wait / (mOwner->mStatus.CalcBuffSPTotal(db::wp::SP_TYPE_SPEEDSHOT, -1) / 10.0f);
     }
     CharaTask* chara = mOwner;
     chara->mShootWait = chara->mShootWaitMax = wait;

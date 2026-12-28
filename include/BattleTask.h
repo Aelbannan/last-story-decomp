@@ -55,6 +55,43 @@ class BattleTask : public atn::Task {
 public:
     enum { CHARA_MAX = 72, BULLET_MAX = 256, HOMING_BULLET_MAX = 32 };
 
+    // Kinds of AddLogEvent, the rows of LOG_LINES in BattleTask.cpp in their order. The names are those of the texts of
+    // the rows; NONE, FRIEND_GROWTH_SKILL (a second row with ID_LOG_FRIEND_SKILL) and TEXT are descriptive.
+    enum {
+        LOG_EVENT_NONE = 0,
+        LOG_EVENT_GET_ITEM = 1,
+        LOG_EVENT_GET_APPRAISE_ITEM = 2,
+        LOG_EVENT_GET_MONEY = 3,
+        LOG_EVENT_LOST_MONEY = 4,
+        LOG_EVENT_SURROUNDED = 5,
+        LOG_EVENT_ENEMY_DEAD = 6,
+        LOG_EVENT_FRIEND_DEAD = 7,
+        LOG_EVENT_ENEMY_BAD_CONDITION = 8,
+        LOG_EVENT_FRIEND_BAD_CONDITION = 9,
+        LOG_EVENT_ENEMY_BAD_CONDITION_REGIST = 10,
+        LOG_EVENT_FRIEND_BAD_CONDITION_REGIST = 11,
+        LOG_EVENT_ENEMY_SKILL = 12,
+        LOG_EVENT_FRIEND_SKILL = 13,
+        LOG_EVENT_FRIEND_GROWTH_SKILL = 14,          // value: number of a db::SkillGrowth
+        LOG_EVENT_CHECK_POINT = 15,
+        LOG_EVENT_GROWTH_LEVEL = 16,
+        LOG_EVENT_GROWTH_HP = 17,
+        LOG_EVENT_GROWTH_ATK = 18,
+        LOG_EVENT_GROWTH_DEF = 19,
+        LOG_EVENT_LEARN_SKILL = 20,
+        LOG_EVENT_TEXT = 21,                         // value: number of the text
+        LOG_EVENT_REVIVE = 22,
+        LOG_EVENT_DOPING_HP = 23,
+        LOG_EVENT_DOPING_ATK = 24,
+        LOG_EVENT_DOPING_DEF = 25,
+        LOG_EVENT_DOPING_MATK = 26,
+        LOG_EVENT_DOPING_MDEF = 27,
+        LOG_EVENT_DOPING_AGI = 28,
+        LOG_EVENT_DOPING_SKILL_HASTE = 29,
+        LOG_EVENT_DOPING_SKILL_GATHERING = 30,
+        LOG_EVENT_DOPING_ARROW_DAMAGE = 31
+    };
+
     // Which side is winning (0x8010AEF4). The names of the values are descriptive.
     enum SITUATION_TYPE {
         SITUATION_UNK0 = 0,
@@ -316,8 +353,8 @@ public:
     // damage shows nothing.
     void PopupDamage(Battle::ApplyResult& result, const atn::Vector3& position, CharaTask* attacker,
                      CharaTask* target, unsigned int flags, int skipZero);  // 0x80108C10, name descriptive
-    // Adds the line of an event of the battle to the LogMessageTask. The kind selects the text and its arguments: a
-    // number of an item, a weapon, a skill or a text, or plain numbers.
+    // Adds the line of an event of the battle to the LogMessageTask. The kind, a LOG_EVENT_, selects the text and
+    // its arguments: a number of an item, a weapon, a skill or a text, or plain numbers.
     void AddLogEvent(int kind, const CharaTask* chara, int value, int num);  // 0x801092C8, name descriptive
     void AddLogMessage(const wchar_t* text);  // 0x80109828, name descriptive: adds a line to the LogMessageTask
     // 0x80109864, name descriptive: line about a special effect of a weapon

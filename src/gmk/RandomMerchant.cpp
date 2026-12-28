@@ -354,7 +354,7 @@ int RandomMerchant::ScriptTrigger(ScriptParam* param) {
             Inventory::instance_->SubMoney(mPrice);
             Inventory::instance_->AddItem(mItem, mItemNum, 0, 0, 0, 1, 1);
             if (BattleTask::instance_ != 0) {
-                BattleTask::instance_->AddLogEvent(1, 0, mItem, mItemNum);
+                BattleTask::instance_->AddLogEvent(BattleTask::LOG_EVENT_GET_ITEM, 0, mItem, mItemNum);
             }
             GameUI::instance_->StartItemGet(mItem, mItemNum, 1);
             atn::SE::Play("SE_UICOM_008", 1.0f, 0, -1);

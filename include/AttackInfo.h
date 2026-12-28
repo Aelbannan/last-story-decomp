@@ -92,11 +92,11 @@ struct AttackInfo {
         FLAG_NO_ATTRIBUTE = 0x100000,
         FLAG_GUARD_BREAK = 0x200000,        // the hit has ended the guard (COND_GUARD_BREAK)
         FLAG_IGNORE_GUARD = 0x400000,
-        FLAG_ATTRIBUTE_0 = 0x800000,        // the weapon has this element of mAttributes
-        FLAG_ATTRIBUTE_1 = 0x1000000,
+        FLAG_ATTRIBUTE_FIRE = 0x800000,     // the weapon has this attribute (mAttributes[0]); [1], [4], [3] below
+        FLAG_ATTRIBUTE_ICE = 0x1000000,
         FLAG_WEAPON_SP = 0x2000000,         // a special property of the weapon was used
-        FLAG_ATTRIBUTE_4 = 0x4000000,
-        FLAG_ATTRIBUTE_3 = 0x8000000,
+        FLAG_ATTRIBUTE_HOLY = 0x4000000,
+        FLAG_ATTRIBUTE_FOREST = 0x8000000,
         FLAG_REMOTE = 0x10000000,           // the hit comes from another console
         FLAG_NO_EFFECT = 0x20000000,        // BattleTask::PlayExplosion plays no effect
         FLAG_SHIELD = 0x40000000,           // the shield of the target has taken the hit

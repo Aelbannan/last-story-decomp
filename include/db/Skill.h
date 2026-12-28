@@ -107,7 +107,7 @@ struct SkillBase {
         FLAG_REFLECT_SHOTS = 0x400000,      // the magic circle throws shots back
         FLAG_TAKE_CIRCLES = 0x800000,       // takes over the magic circles of the enemies
         FLAG_AI_IGNORE = 0x1000000,         // the AI does not walk to the magic circle
-        FLAG_DIFFUSION = 0x2000000,         // the skills 「拡散」 of skill_param.csv; weapon property 66 counts
+        FLAG_DIFFUSION = 0x2000000,         // the skills 「拡散」 of skill_param.csv; SP_TYPE_DIFFUSIONX counts
         FLAG_COMBO = 0x4000000,             // hits always continue a combo, which lasts longer
         FLAG_EXPLOSION_HIT_EFFECT = 0x8000000,  // the explosion plays the effect of a hit
         FLAG_IGNORE_NO_DAMAGE = 0x10000000, // works against FLAG_NO_DAMAGE

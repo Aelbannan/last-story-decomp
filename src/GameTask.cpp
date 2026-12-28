@@ -3242,7 +3242,7 @@ static void EnablePlayerSkill(PlayerTask* player, int no, int enable) {
     if (enable) {
         skills.LearnSkill(no);
         if (BattleTask::instance_ != 0) {
-            BattleTask::instance_->AddLogEvent(20, player, no, 0);
+            BattleTask::instance_->AddLogEvent(BattleTask::LOG_EVENT_LEARN_SKILL, player, no, 0);
         }
     } else {
         skills.ForgetSkill(no);

@@ -120,11 +120,11 @@ void CharaStatus::CalcNakedParam() {
     SetPlayerSkills();
 }
 
-inline int CharaStatus::GetBuffNum(int id) {
+inline int CharaStatus::GetBuffNum(int type) {
     int count = 0;
     for (unsigned int i = 0; i < mBuffSPs.size(); i++) {
         const db::wp::BuffSP& buff = mBuffSPs[i];
-        if (buff.mSP->mType == id) {
+        if (buff.mSP->mType == type) {
             count++;
         }
     }
@@ -189,21 +189,21 @@ void CharaStatus::CalcBaseParam() {
     float addAtk = 0.0f;
     float addMAtk = 0.0f;
     float addMDef = 0.0f;
-    addHPRecovery += 0.005f * GetBuffNum(2);
-    addDef += mBaseParam.mDef * CalcBuffSPTotal(28, -1) / 100.0f;
-    addDef += mBaseParam.mDef * CalcBuffSPTotal(29, -1) / 100.0f;
-    addDef += mBaseParam.mDef * CalcBuffSPTotal(36, -1) / 100.0f;
-    addMDef += mBaseParam.mMDef * CalcBuffSPTotal(30, -1) / 100.0f;
-    addMDef += mBaseParam.mMDef * CalcBuffSPTotal(31, -1) / 100.0f;
-    addMDef += mBaseParam.mMDef * CalcBuffSPTotal(36, -1) / 100.0f;
-    addAtk += mBaseParam.mAtk * CalcBuffSPTotal(32, -1) / 100.0f;
-    addAtk += mBaseParam.mAtk * CalcBuffSPTotal(33, -1) / 100.0f;
-    addMAtk += mBaseParam.mMAtk * CalcBuffSPTotal(32, -1) / 100.0f;
-    addMAtk += mBaseParam.mMAtk * CalcBuffSPTotal(33, -1) / 100.0f;
+    addHPRecovery += 0.005f * GetBuffNum(db::wp::SP_TYPE_REGENE);
+    addDef += mBaseParam.mDef * CalcBuffSPTotal(db::wp::SP_TYPE_ENEMY_DEF, -1) / 100.0f;
+    addDef += mBaseParam.mDef * CalcBuffSPTotal(db::wp::SP_TYPE_P_DEF, -1) / 100.0f;
+    addDef += mBaseParam.mDef * CalcBuffSPTotal(db::wp::SP_TYPE_DEFMDEFUP, -1) / 100.0f;
+    addMDef += mBaseParam.mMDef * CalcBuffSPTotal(db::wp::SP_TYPE_ENEMY_MDEF, -1) / 100.0f;
+    addMDef += mBaseParam.mMDef * CalcBuffSPTotal(db::wp::SP_TYPE_P_MDEF, -1) / 100.0f;
+    addMDef += mBaseParam.mMDef * CalcBuffSPTotal(db::wp::SP_TYPE_DEFMDEFUP, -1) / 100.0f;
+    addAtk += mBaseParam.mAtk * CalcBuffSPTotal(db::wp::SP_TYPE_POWUP, -1) / 100.0f;
+    addAtk += mBaseParam.mAtk * CalcBuffSPTotal(db::wp::SP_TYPE_P_POWUP, -1) / 100.0f;
+    addMAtk += mBaseParam.mMAtk * CalcBuffSPTotal(db::wp::SP_TYPE_POWUP, -1) / 100.0f;
+    addMAtk += mBaseParam.mMAtk * CalcBuffSPTotal(db::wp::SP_TYPE_P_POWUP, -1) / 100.0f;
     float rate = 1.0f - GetHPRate();
     rate *= rate;
-    addAtk += mBaseParam.mAtk * rate * GetBuffNum(39);
-    mBaseParam.mMaxHP += (int)(mBaseParam.mMaxHP * CalcBuffSPTotal(58, -1) / 100.0f);
+    addAtk += mBaseParam.mAtk * rate * GetBuffNum(db::wp::SP_TYPE_FLESH_CUT);
+    mBaseParam.mMaxHP += (int)(mBaseParam.mMaxHP * CalcBuffSPTotal(db::wp::SP_TYPE_HPMAX, -1) / 100.0f);
     mBaseParam.mHPRecovery += addHPRecovery;
     mBaseParam.mDef = MAX(mBaseParam.mDef + addDef, 1.0f);
     mBaseParam.mAtk = MAX(mBaseParam.mAtk + addAtk, 1.0f);
@@ -217,8 +217,8 @@ void CharaStatus::CalcBaseParam() {
         mBaseParam.mMAtk = MIN(mBaseParam.mMAtk, 9999.0f);
         mBaseParam.mAgi = MIN(mBaseParam.mAgi, 9999);
     }
-    if (FindBuffSP(70) != 0) {
-        mBaseParam.mMaxLife = MIN(MAX(mBaseParam.mMaxLife + CalcBuffSPTotal(70, -1), 1), 5);
+    if (FindBuffSP(db::wp::SP_TYPE_LIFEMAX) != 0) {
+        mBaseParam.mMaxLife = MIN(MAX(mBaseParam.mMaxLife + CalcBuffSPTotal(db::wp::SP_TYPE_LIFEMAX, -1), 1), 5);
         mLife = MIN(mLife, mBaseParam.mMaxLife);
     }
     if (IsDefenseDown()) {
@@ -480,7 +480,7 @@ void CharaStatus::ResetHpMp() {
     if (mOwner != 0) {
         mOwner->ClearConditionEffect();
     }
-    mLevelGuardCount = CalcBuffSPTotal(57, -1);
+    mLevelGuardCount = CalcBuffSPTotal(db::wp::SP_TYPE_LVGUARD, -1);
     mDefenseDownRate = 0.0f;
     mShownHP = mHP;
     mSkillFlags = 0;
@@ -508,8 +508,9 @@ float CharaStatus::GetMotionSpeedRate() const {
             speed = MIN(MAX(speed - 0.6f * (180.0f - mHateAttTime) / 180.0f, 0.05f), 1.0f);
         }
         if (CheckCondition(COND_HATE) && mOwner != 0) {
-            if (mOwner->mAIData.GetTarget() != 0 && mOwner->mAIData.GetTarget()->mStatus.FindBuffSP(0x44) != 0) {
-                int rate = mOwner->mAIData.GetTarget()->mStatus.CalcBuffSPTotal(0x44, -1);
+            if (mOwner->mAIData.GetTarget() != 0 &&
+                mOwner->mAIData.GetTarget()->mStatus.FindBuffSP(db::wp::SP_TYPE_GATHERINGSLOW) != 0) {
+                int rate = mOwner->mAIData.GetTarget()->mStatus.CalcBuffSPTotal(db::wp::SP_TYPE_GATHERINGSLOW, -1);
                 speed = MIN(MAX(speed - 0.1f * rate / 100.0f, 0.05f), 1.0f);
             }
         }
@@ -577,15 +578,15 @@ void CharaStatus::ApplyDamage(int damage, unsigned int condition, const db::Skil
         BattleTask::Order() != 0) {
         if (change > 0) {
             if (mOwner->mType == CharaTask::TYPE_ENEMY) {
-                BattleTask::instance_->AddLogEvent(8, mOwner, 0, 0);
+                BattleTask::instance_->AddLogEvent(BattleTask::LOG_EVENT_ENEMY_BAD_CONDITION, mOwner, 0, 0);
             } else {
-                BattleTask::instance_->AddLogEvent(9, mOwner, 0, 0);
+                BattleTask::instance_->AddLogEvent(BattleTask::LOG_EVENT_FRIEND_BAD_CONDITION, mOwner, 0, 0);
             }
         } else if (change < 0) {
             if (mOwner->mType == CharaTask::TYPE_ENEMY) {
-                BattleTask::instance_->AddLogEvent(10, mOwner, 0, 0);
+                BattleTask::instance_->AddLogEvent(BattleTask::LOG_EVENT_ENEMY_BAD_CONDITION_REGIST, mOwner, 0, 0);
             } else {
-                BattleTask::instance_->AddLogEvent(11, mOwner, 0, 0);
+                BattleTask::instance_->AddLogEvent(BattleTask::LOG_EVENT_FRIEND_BAD_CONDITION_REGIST, mOwner, 0, 0);
             }
         }
     }
@@ -692,8 +693,8 @@ void CharaStatus::Update() {
         if (mOwner != 0 && mOwner->mType == CharaTask::TYPE_PLAYER) {
             if (mOwner->mAIData.mBattleMode != 0 && IsFree(mOwner)) {
                 float rate = BattleTask::Order() != 0 ? BattleTask::instance_->GetPlayerMPRecoveryRate(mOwner) : 1.0f;
-                if (FindBuffSP(5) != 0) {
-                    rate *= 1.0f + CalcBuffSPTotal(5, -1) / 100.0f;
+                if (FindBuffSP(db::wp::SP_TYPE_GAUGE_REC_UP) != 0) {
+                    rate *= 1.0f + CalcBuffSPTotal(db::wp::SP_TYPE_GAUGE_REC_UP, -1) / 100.0f;
                 }
                 mMP += rate * (mBaseParam.mMaxMP * mBaseParam.mMPRecovery / 30.0f);
             }
@@ -808,7 +809,7 @@ void CharaStatus::AddTension(float rate) {
     }
     float before = mTension;
     rate *= mTensionRate;
-    rate *= 1.0f + CalcBuffSPTotal(0x35, -1) / 100.0f;
+    rate *= 1.0f + CalcBuffSPTotal(db::wp::SP_TYPE_TENSIONUP, -1) / 100.0f;
     if (mOwner != 0 && mOwner->mCharaId == 1) {
         rate *= sRates[MIN(4, mGrowth.mEffectValues[0])];
     }
@@ -1303,7 +1304,7 @@ int CharaStatus::AddExp(int exp, CharaGrowth* growth) {
     if (oldLevel >= 99) {
         return 0;
     }
-    exp += (int)(exp * CalcBuffSPTotal(44, -1) / 100.0f);
+    exp += (int)(exp * CalcBuffSPTotal(db::wp::SP_TYPE_XPUP, -1) / 100.0f);
     int num = 0;
     int next = GetNextLevelExp(oldLevel);
     mGrowth.mTotalExp += exp;
@@ -1385,10 +1386,10 @@ int CharaStatus::CalcLevel(int useTableInMp) const {
 }
 
 // 0x80133E24
-void CharaStatus::RemoveWeaponSP(int id, int condition) {
+void CharaStatus::RemoveWeaponSP(int type, int condition) {
     db::wp::SP* sp = mSPs.begin();
     while (sp != mSPs.end()) {
-        if ((condition < 0 || sp->mCondition == condition) && (id < 0 || sp->mType == id)) {
+        if ((condition < 0 || sp->mCondition == condition) && (type < 0 || sp->mType == type)) {
             mSPs.erase(sp);
         } else {
             sp++;
@@ -1397,10 +1398,10 @@ void CharaStatus::RemoveWeaponSP(int id, int condition) {
 }
 
 // 0x80133EE8
-db::wp::SP* CharaStatus::FindWeaponSP(int id) {
+db::wp::SP* CharaStatus::FindWeaponSP(int type) {
     for (unsigned int i = 0; i < mSPs.size(); i++) {
         db::wp::SP& sp = mSPs[i];
-        if (sp.mType == id) {
+        if (sp.mType == type) {
             return &sp;
         }
     }
@@ -1408,11 +1409,11 @@ db::wp::SP* CharaStatus::FindWeaponSP(int id) {
 }
 
 // 0x80133F18
-int CharaStatus::CalcWeaponSPTotal(int id, int condition) const {
+int CharaStatus::CalcWeaponSPTotal(int type, int condition) const {
     int sum = 0;
     for (unsigned int i = 0; i < mSPs.size(); i++) {
         const db::wp::SP& sp = mSPs[i];
-        if ((id < 0 || sp.mType == id) && (condition < 0 || sp.mCondition == condition)) {
+        if ((type < 0 || sp.mType == type) && (condition < 0 || sp.mCondition == condition)) {
             sum += sp.mValue;
         }
     }
@@ -1420,22 +1421,22 @@ int CharaStatus::CalcWeaponSPTotal(int id, int condition) const {
 }
 
 // 0x80133F6C
-int CharaStatus::GetWeaponSPNum(int id, int condition) const {
+int CharaStatus::GetWeaponSPNum(int type, int condition) const {
     int count = 0;
     for (unsigned int i = 0; i < mSPs.size(); i++) {
         const db::wp::SP& sp = mSPs[i];
-        if ((id < 0 || sp.mType == id) && (condition < 0 || sp.mCondition == condition)) {
+        if ((type < 0 || sp.mType == type) && (condition < 0 || sp.mCondition == condition)) {
             count++;
         }
     }
     return count;
 }
 
-// Element of mBuffSPs with this id and mSource or null (inlined, the name is descriptive).
-inline db::wp::BuffSP* CharaStatus::FindBuff(int id, unsigned int source) {
+// Element of mBuffSPs with this type and mSource or null (inlined, the name is descriptive).
+inline db::wp::BuffSP* CharaStatus::FindBuff(int type, unsigned int source) {
     for (unsigned int i = 0; i < mBuffSPs.size(); i++) {
         db::wp::BuffSP& buff = mBuffSPs[i];
-        if (buff.mSP->mType == id && buff.mSource == source) {
+        if (buff.mSP->mType == type && buff.mSource == source) {
             return &buff;
         }
     }
@@ -1472,10 +1473,10 @@ void CharaStatus::ClearBuffSP() {
 }
 
 // 0x80134134
-const db::wp::BuffSP* CharaStatus::FindBuffSP(int id) const {
+const db::wp::BuffSP* CharaStatus::FindBuffSP(int type) const {
     for (unsigned int i = 0; i < mBuffSPs.size(); i++) {
         const db::wp::BuffSP& buff = mBuffSPs[i];
-        if (buff.mSP->mType == id) {
+        if (buff.mSP->mType == type) {
             return &buff;
         }
     }
@@ -1483,11 +1484,11 @@ const db::wp::BuffSP* CharaStatus::FindBuffSP(int id) const {
 }
 
 // 0x80134168
-int CharaStatus::CalcBuffSPTotal(int id, int condition) const {
+int CharaStatus::CalcBuffSPTotal(int type, int condition) const {
     int sum = 0;
     for (unsigned int i = 0; i < mBuffSPs.size(); i++) {
         const db::wp::BuffSP& buff = mBuffSPs[i];
-        if (buff.mSP->mType == id && (condition < 0 || buff.mSP->mCondition == condition)) {
+        if (buff.mSP->mType == type && (condition < 0 || buff.mSP->mCondition == condition)) {
             sum += buff.mSP->mValue;
         }
     }
@@ -1495,11 +1496,11 @@ int CharaStatus::CalcBuffSPTotal(int id, int condition) const {
 }
 
 // 0x801341B8
-int CharaStatus::CalcBuffSPRateTotal(int id, int condition) const {
+int CharaStatus::CalcBuffSPRateTotal(int type, int condition) const {
     int sum = 0;
     for (unsigned int i = 0; i < mBuffSPs.size(); i++) {
         const db::wp::BuffSP& buff = mBuffSPs[i];
-        if (buff.mSP->mType == id && (condition < 0 || buff.mSP->mCondition == condition)) {
+        if (buff.mSP->mType == type && (condition < 0 || buff.mSP->mCondition == condition)) {
             sum += buff.mSP->mRate;
         }
     }
@@ -1557,52 +1558,52 @@ void CharaStatus::ApplyDoping(const db::Item* item, int growthKind) {
             mGrowth.mAtk += value;
             mNakedParam.mAtk += value;
             mBaseParam.mAtk += value;
-            message = 24;
+            message = BattleTask::LOG_EVENT_DOPING_ATK;
             break;
         case db::SkillBase::Doping::KIND_PDEF:
             mGrowth.mDef += value;
             mNakedParam.mDef += value;
             mBaseParam.mDef += value;
-            message = 25;
+            message = BattleTask::LOG_EVENT_DOPING_DEF;
             break;
         case db::SkillBase::Doping::KIND_MATK:
             mGrowth.mMAtk += value;
             mNakedParam.mMAtk += value;
             mBaseParam.mMAtk += value;
-            message = 26;
+            message = BattleTask::LOG_EVENT_DOPING_MATK;
             break;
         case db::SkillBase::Doping::KIND_MDEF:
             mGrowth.mMDef += value;
             mNakedParam.mMDef += value;
             mBaseParam.mMDef += value;
-            message = 27;
+            message = BattleTask::LOG_EVENT_DOPING_MDEF;
             break;
         case db::SkillBase::Doping::KIND_SPD:
             mGrowth.mAgi += (int)value;
             mNakedParam.mAgi += (int)value;
             mBaseParam.mAgi += (int)value;
-            message = 28;
+            message = BattleTask::LOG_EVENT_DOPING_AGI;
             break;
         case db::SkillBase::Doping::KIND_HP:
             mGrowth.mMaxHP += value;
             mNakedParam.mMaxHP += (int)value;
             mBaseParam.mMaxHP += (int)value;
-            message = 23;
+            message = BattleTask::LOG_EVENT_DOPING_HP;
             break;
         case db::SkillBase::Doping::KIND_SKILL_HASTE:
             mGrowth.mEffectValues[0] += (int)value;
-            message = 29;
+            message = BattleTask::LOG_EVENT_DOPING_SKILL_HASTE;
             break;
         case db::SkillBase::Doping::KIND_SKILL_GATHERING:
             mGrowth.mEffectValues[1] += (int)value;
-            message = 30;
+            message = BattleTask::LOG_EVENT_DOPING_SKILL_GATHERING;
             break;
         case db::SkillBase::Doping::KIND_ARROW_DAMAGE:
             if (GameTask::Order() != 0) {
                 int num = (int)value;
                 num += GameTask::instance_->GetGlobalFlag(218);
                 GameTask::instance_->SetGlobalFlag(218, MIN(num, 990), 0);
-                message = 31;
+                message = BattleTask::LOG_EVENT_DOPING_ARROW_DAMAGE;
             }
             break;
     }
@@ -1767,7 +1768,7 @@ CharaParamBase CharaStatus::CalcEquipParam(int playerType, int kind0, int slot0,
         if (arms != 0) {
             for (int j = 0; j < 2; j++) {
                 const db::wp::SP& sp = arms->mSPs[j];
-                if (sp.mType == 32 && sp.mCondition == 1) {
+                if (sp.mType == db::wp::SP_TYPE_POWUP && sp.mCondition == db::wp::SP_COND_ANY) {
                     atkRate += 0.01f * sp.mValue;
                     mAtkRate += 0.01f * sp.mValue;
                 }
@@ -1786,11 +1787,11 @@ CharaParamBase CharaStatus::CalcEquipParam(int playerType, int kind0, int slot0,
         if (equip != 0) {
             for (int j = 0; j < 2; j++) {
                 const db::wp::SP& sp = equip->mSPs[j];
-                if (sp.mType == 36 && sp.mCondition == 1) {
+                if (sp.mType == db::wp::SP_TYPE_DEFMDEFUP && sp.mCondition == db::wp::SP_COND_ANY) {
                     defRate += 0.01f * sp.mValue;
                     mDefRate += 0.01f * sp.mValue;
                 }
-                if (sp.mType == 58 && sp.mCondition == 1) {
+                if (sp.mType == db::wp::SP_TYPE_HPMAX && sp.mCondition == db::wp::SP_COND_ANY) {
                     maxHPRate += 0.01f * sp.mValue;
                 }
             }

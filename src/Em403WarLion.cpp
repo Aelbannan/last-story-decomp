@@ -361,7 +361,7 @@ void Em403WarLion::DamagedSub(AttackInfo& info) {
     if ((mStatus.mCondition & CharaStatus::COND_DIZZY) == CharaStatus::COND_DIZZY &&
         (info.mSkill->mCondition.Check(CharaStatus::COND_DIZZY) ||
          info.mSkill->mCondition.Check(CharaStatus::COND_STOP) ||
-         (info.mAttacker != 0 && info.mAttacker->mStatus.FindWeaponSP(24) != 0))) {
+         (info.mAttacker != 0 && info.mAttacker->mStatus.FindWeaponSP(db::wp::SP_TYPE_FURAFURA) != 0))) {
         ResetAction(ACTION_MODE_DIZZY);
         mStatus.ClearCondition(CharaStatus::COND_DIZZY);
         mModel.SetActiveSetNum(1);

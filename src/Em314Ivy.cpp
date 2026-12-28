@@ -521,7 +521,7 @@ void Em314Ivy::UpdateAction() {
                         BattleTask::Order()->PlayExplodeEfp(9005, 0, 0, 0, mCaughtChara->GetCapsuleCenter(),
                                                             atn::constant::VEC3_ZERO, 1.0f,
                                                             atn::Color(1.0f, 1.0f, 1.0f, 1.0f));
-                        BattleTask::instance_->AddLogEvent(4, 0, 10, 0);
+                        BattleTask::instance_->AddLogEvent(BattleTask::LOG_EVENT_LOST_MONEY, 0, 10, 0);
                     }
                 }
             }
@@ -656,7 +656,7 @@ void Em314Ivy::ThrowCaughtChara() {
             BattleTask::Order()->PlayExplodeEfp(9005, 0, 0, 0, mCaughtChara->GetCapsuleCenter(),
                                                 atn::constant::VEC3_ZERO, 1.0f, atn::Color(1.0f, 1.0f, 1.0f, 1.0f));
         }
-        BattleTask::instance_->AddLogEvent(4, 0, amount, 0);
+        BattleTask::instance_->AddLogEvent(BattleTask::LOG_EVENT_LOST_MONEY, 0, amount, 0);
     }
     atn::Vector3 force = GetDirection();
     force *= mReleaseForce;

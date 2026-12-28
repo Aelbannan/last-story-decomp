@@ -214,8 +214,8 @@ public:
             mMotionActions[i] = 0;
         }
     }
-    atn::Color GetFirstColor(int materialNo) const { return mOriginalColors[materialNo]; }
-    atn::Color GetLastColor(int materialNo) const { return mStartColors[materialNo]; }
+    atn::Color GetOriginalColor(int materialNo) const { return mOriginalColors[materialNo]; }
+    atn::Color GetStartColor(int materialNo) const { return mStartColors[materialNo]; }
     // The next four are inlined in ActionActorNode::Update, the names are descriptive.
     atn::Vector3 GetNodeTranslation(int nodeNo) const {
         for (unsigned int i = 0; i < mNodeTranslations.size(); i++) {

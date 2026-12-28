@@ -24,6 +24,32 @@ struct CharaParam : public CharaParamBase {
         JOB_HEAL = 3,
         JOB_ARCHER = 4
     };
+    // Values of mAttribute in the order of sAttributeWords. The names are translations of the titles in
+    // sp_conds_text_jp.u16, except for HOLY, which follows GameUI::mFrHolyB. db::wp::SP uses the same numbers;
+    // db::SkillBase::mAttributes has another order: fire, ice, wind, forest, holy, dark, star.
+    enum {
+        ATTRIBUTE_NONE = 0,    // "aN"
+        ATTRIBUTE_ICE = 1,     // "aI", 「氷属性」
+        ATTRIBUTE_FIRE = 2,    // "aF", 「炎属性」
+        ATTRIBUTE_WIND = 3,    // "aW", 「風属性」
+        ATTRIBUTE_FOREST = 4,  // "aE", 「森属性」
+        ATTRIBUTE_HOLY = 5,    // "aH", 「光属性」
+        ATTRIBUTE_DARK = 6,    // "aD", 「闇属性」
+        ATTRIBUTE_STAR = 7     // "aS", 「星属性」
+    };
+    // Values of mRace in the order of sRaceWords. The names are translations of the titles in sp_conds_text_jp.u16.
+    enum {
+        RACE_SPECIAL = 0,    // "SP", 「特殊」
+        RACE_HUMAN = 1,      // "HM", 「ヒューマン」
+        RACE_GURG = 2,       // "GG", 「グルグ」
+        RACE_LIZARD = 3,     // "LZ", 「リザード」
+        RACE_UNDEAD = 4,     // "UD", 「アンデッド」
+        RACE_GIANT = 5,      // "GI", 「ジャイアント」
+        RACE_BEAST = 6,      // "BS", 「ビースト」
+        RACE_ARCANE = 7,     // "RN", 「魔導」
+        RACE_MONSTROUS = 8,  // "MN", 「モンストラス」
+        RACE_DEMON = 9       // "DM", 「デーモン」
+    };
     // Values of mJobType. The names are descriptive, from the weapons and descriptions of the records with each value.
     enum {
         JOB_TYPE_SWORD = 0,         // also everything without a job

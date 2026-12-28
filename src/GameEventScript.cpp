@@ -4393,10 +4393,12 @@ void GameEventScript::ExecComControlItem(ExecResult& result, const gs::Command* 
         int success = 1;
         Inventory::instance_->AddItem(id, GetValue(com->mValueType, com->mValue), 0, 1, &success, 1, 1);
         if (db::IsWeaponItemId(com->mItemId) && success == 0) {
-            BattleTask::instance_->AddLogEvent(2, 0, com->mItemId, GetValue(com->mValueType, com->mValue));
+            BattleTask::instance_->AddLogEvent(BattleTask::LOG_EVENT_GET_APPRAISE_ITEM, 0, com->mItemId,
+                                               GetValue(com->mValueType, com->mValue));
             GameUI::instance_->StartItemGet(id, GetValue(com->mValueType, com->mValue), 0);
         } else {
-            BattleTask::instance_->AddLogEvent(1, 0, id, GetValue(com->mValueType, com->mValue));
+            BattleTask::instance_->AddLogEvent(BattleTask::LOG_EVENT_GET_ITEM, 0, id,
+                                               GetValue(com->mValueType, com->mValue));
             GameUI::instance_->StartItemGet(id, GetValue(com->mValueType, com->mValue), 1);
         }
         atn::SE::Play(sSeNames[4], 1.0f, 0, -1);
@@ -5504,9 +5506,9 @@ void GameEventScript::ExecComSetInventoryInfo(ExecResult& result, const gs::Comm
         if (BattleTask::instance_ != 0) {
             int money = value - Inventory::instance_->mMoney;
             if (money >= 0) {
-                BattleTask::instance_->AddLogEvent(3, 0, money, 0);
+                BattleTask::instance_->AddLogEvent(BattleTask::LOG_EVENT_GET_MONEY, 0, money, 0);
             } else {
-                BattleTask::instance_->AddLogEvent(4, 0, -money, 0);
+                BattleTask::instance_->AddLogEvent(BattleTask::LOG_EVENT_LOST_MONEY, 0, -money, 0);
             }
             GameUI::instance_->StartItemGet(10004, money, 1);
             atn::SE::Play(sSeNames[4], 1.0f, 0, -1);

@@ -106,7 +106,7 @@ int Em006DarkMaster::PreDamaged(AttackInfo& info) {
     }
     if (info.mSkill != 0) {
         if (info.mSkill->mCondition.Check(CharaStatus::COND_SILENCE) ||
-            (info.mAttacker != 0 && info.mAttacker->mStatus.FindWeaponSP(25) != 0)) {
+            (info.mAttacker != 0 && info.mAttacker->mStatus.FindWeaponSP(db::wp::SP_TYPE_SILENCE) != 0)) {
             mStatus.ApplyDamage(0, 4, info.mSkill);
         }
     }

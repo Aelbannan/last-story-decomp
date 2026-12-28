@@ -343,7 +343,7 @@ void Em002_01BlackSkelton::StartVanish(int damaged) {
     mLookTarget = 0;
     mDeadTime = 30;
     if (damaged && GameTask::instance_ != 0 && GameTask::instance_->IsBattle()) {
-        BattleTask::instance_->AddLogEvent(6, this, 0, 0);
+        BattleTask::instance_->AddLogEvent(BattleTask::LOG_EVENT_ENEMY_DEAD, this, 0, 0);
     }
     if (mDragTarget != 0) {
         ReleaseDragged();

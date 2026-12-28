@@ -64,14 +64,131 @@ struct SkillBase;
 
 namespace wp {
 
+// Values of SP::mType, the effect. The name of the enum is in LastWorld_tools.rso. The names of the values are the
+// words that weapon_param.csv, equip_param.csv, item_param.csv and player_protector_priority.csv write behind the
+// numbers; the files have no word for those with a * and their names are translations of the title in
+// sp_types_text_jp.u16, which every line shows.
+enum SP_TYPE {
+    SP_TYPE_NONE = 0,                 // 「なし」
+    SP_TYPE_IGNORE_DEF = 1,           // 「敵の物理防御無視」
+    SP_TYPE_REGENE = 2,               // 「リジェネ弱」
+    SP_TYPE_DAMAGEX = 3,              // 「ダメージ %.1f倍」
+    SP_TYPE_CRITICAL = 4,             // 「クリティカル」
+    SP_TYPE_GAUGE_REC_UP = 5,         // 「スキルゲージ回復」
+    SP_TYPE_FRIEND_HIT = 6,           // *「味方ヒット」
+    SP_TYPE_HPDR = 7,                 // 「ＨＰ吸収」
+    SP_TYPE_P_HPDR = 8,               // 「パーティHP吸収」
+    SP_TYPE_LIFEDRAIN = 9,            // 「ライフ吸収」
+    SP_TYPE_COMBO_CONT = 10,          // 「コンボ持続」
+    SP_TYPE_GO_EASY = 11,             // *「手加減」
+    SP_TYPE_GUARD_COUNTER = 12,       // *「ガードカウンター」
+    SP_TYPE_METEOR = 13,              // *「メテオ」
+    SP_TYPE_ZERO_DAMAGE = 14,         // *「ゼロダメージ」
+    SP_TYPE_DAMAGE_UP = 15,           // *「ダメージアップ」
+    SP_TYPE_DEATH = 16,               // 「即死」
+    SP_TYPE_CHARM = 17,               // 「チャーム」
+    SP_TYPE_POISON_MILD = 18,         // 「混乱」, 「弱い毒」 in sp_text_jp.u16
+    SP_TYPE_PARA = 19,                // 「マヒ」
+    SP_TYPE_POISON = 20,              // 「毒」
+    SP_TYPE_STONE = 21,               // 「石化」
+    SP_TYPE_SLEEP = 22,               // *「スリープ」
+    SP_TYPE_BETOBETO = 23,            // 「ベトベト」
+    SP_TYPE_FURAFURA = 24,            // 「フラフラ」
+    SP_TYPE_SILENCE = 25,             // 「サイレンス」
+    SP_TYPE_MORALE_DOWN = 26,         // *「士気低下」
+    SP_TYPE_SPEEDUP = 27,             // 「移動速度」
+    SP_TYPE_ENEMY_DEF = 28,           // *「敵の物理防御」
+    SP_TYPE_P_DEF = 29,               // *「パーティ物理防御」
+    SP_TYPE_ENEMY_MDEF = 30,          // *「魔法防御」, 「相手の魔法防御を下げる」
+    SP_TYPE_P_MDEF = 31,              // *「パーティ魔法防御」
+    SP_TYPE_POWUP = 32,               // 「物理攻撃」
+    SP_TYPE_P_POWUP = 33,             // *「パーティ物理攻撃」
+    SP_TYPE_HANA = 34,                // 「花びら」
+    SP_TYPE_HP_REC = 35,              // 「ＨＰ回復」
+    SP_TYPE_DEFMDEFUP = 36,           // 「物理・魔法防御」
+    SP_TYPE_CURE_ALL = 37,            // *「キュアオール」
+    SP_TYPE_DISPEL = 38,              // *「ディスペル」
+    SP_TYPE_FLESH_CUT = 39,           // *「肉を斬らせて」
+    SP_TYPE_INTERNAL_EXPLOSION = 40,  // *「内部爆発」
+    SP_TYPE_LIFE_RECOVER = 41,        // *「ライフリカバー」
+    SP_TYPE_ARMAGEDDON = 42,          // *「アルマゲドン」
+    SP_TYPE_CASTUP = 43,              // 「詠唱速度」
+    SP_TYPE_XPUP = 44,                // 「経験値」
+    SP_TYPE_GUARDUP = 45,             // 「ガードダメージ軽減」
+    SP_TYPE_OVERWEIGHT = 46,          // *「過重量」
+    SP_TYPE_LIGHTNING = 47,           // 「雷撃」
+    SP_TYPE_STRIKE_WEAPON = 48,       // *「打撃武器」
+    SP_TYPE_BAT = 49,                 // *「バット」
+    SP_TYPE_GROUNDER = 50,            // 「グランダ」
+    SP_TYPE_HATE = 51,                // *「HATE」
+    SP_TYPE_GOLD = 52,                // 「ゴールド」
+    SP_TYPE_TENSIONUP = 53,           // 「テンション速度」
+    SP_TYPE_TENSION_CONT = 54,        // *「テンション持続」
+    SP_TYPE_DWALL = 55,               // 「倒れにくい」
+    SP_TYPE_HIDEHEAL = 56,            // 「隠れ回復」
+    SP_TYPE_LVGUARD = 57,             // 「レベルガード」
+    SP_TYPE_HPMAX = 58,               // 「ＨＰＭＡＸアップ」
+    SP_TYPE_RATE_DAMAGE = 59,         // *「割合ダメージ」
+    SP_TYPE_SNATCH = 60,              // 「ぶんどる」
+    SP_TYPE_BOOST_ARROW = 61,         // 「バーストアロー化」
+    SP_TYPE_BOOST_SWORD = 62,         // *「ブーストソード」
+    SP_TYPE_ENCHANT_SWORD = 63,       // 「属性剣」 in sp_text_jp.u16
+    SP_TYPE_PERFECT_GUARD = 64,       // 「パーフェクトガード」
+    SP_TYPE_DAMAGE_ADD = 65,          // *「ダメージ増加」
+    SP_TYPE_DIFFUSIONX = 66,          // 「ディフュージョンアップ」
+    SP_TYPE_SPEEDSHOT = 67,           // 「ボウガン連射」
+    SP_TYPE_GATHERINGSLOW = 68,       // 「ギャザリングアップ」
+    SP_TYPE_BARRIERX = 69,            // 「ダメージ軽減」
+    SP_TYPE_LIFEMAX = 70,             // 「ライフ」
+    SP_TYPE_HP_REC_RATE = 71,         // 「ＨＰＭＡＸの%d％回復」
+    SP_TYPE_PIERCING = 72             // 「ガード貫通」
+};
+
+// Values of SP::mCondition, when the effect works. The name of the enum is in LastWorld_tools.rso, the names of the
+// values are as above, the titles are those of sp_conds_text_jp.u16.
+enum SP_COND {
+    SP_COND_NONE = 0,               // 「なし」
+    SP_COND_ANY = 1,                // 「常時」
+    SP_COND_ATTACK = 2,             // 「攻撃時」
+    SP_COND_MAGIC = 3,              // 「魔法攻撃時」
+    SP_COND_VS_ATTRIBUTE = 4,       // *「特定の属性」
+    SP_COND_VS_CLASS = 5,           // 「特定のクラス」
+    SP_COND_VS_RACE = 6,            // 「特定の種族」
+    SP_COND_VS_ACTION = 7,          // *「相手が何かアクション中」
+    SP_COND_COMBO = 8,              // 「コンボ」
+    SP_COND_GUARD = 9,              // 「ガード時」
+    SP_COND_TMAX = 10,              // 「テンションMAX時」
+    SP_COND_SLASH = 11,             // 「スラッシュ時」
+    SP_COND_GUARD_COUNTER = 12,     // *「ガードカウンターしたとき」
+    SP_COND_BATTLE_FIRST = 13,      // *「バトル初回」
+    SP_COND_VS_MALE = 14,           // *「VS男」
+    SP_COND_VS_BAD_CONDITION = 15,  // *「敵が状態異常になっているとき」
+    SP_COND_BACKATTACK = 16,        // 「背後攻撃時」
+    SP_COND_HEADSHOOT = 17,         // 「ヘッドショット時」
+    SP_COND_CON_HATE = 18,          // 「HATE集中中」
+    SP_COND_CRITICAL = 19,          // *「クリティカル時」
+    SP_COND_MODEL = 20,             // 「特定のモデル」
+    SP_COND_WALLSLASH = 21,         // 「垂直斬り時」
+    SP_COND_ANYBATTLE = 22,         // 「バトル時」
+    SP_COND_GATHERINGBURST = 23,    // 「ギャザリングバースト時」
+    SP_COND_WIND = 24,              // 「ウィンド時」
+    SP_COND_BARRIER = 25,           // 「バリア時」
+    SP_COND_AT_DEFEAT = 26          // 「撃破時」
+};
+
 struct SP {
     SP() : mType(0), mValue(0), mCondition(0), mArgument(0), mRate(0) {}
 
-    int mType;       // +0x00
-    int mValue;      // +0x04
-    int mCondition;  // +0x08
-    int mArgument;   // +0x0C
-    int mRate;       // +0x10
+    // Values of mArgument with SP_COND_VS_ACTION; sp_conds_text_jp.u16 has 0 and 1 for these two. Translated names.
+    enum { ACTION_CHANT = 1, ACTION_GUARD = 2 };
+    // The same with SP_COND_VS_BAD_CONDITION, names translated from sp_conds_text_jp.u16.
+    enum { BAD_CONDITION_POISON = 1, BAD_CONDITION_STONE = 2 };
+
+    int mType;       // +0x00, SP_TYPE_
+    int mValue;      // +0x04, amount; with SP_TYPE_ENCHANT_SWORD CharaParam::ATTRIBUTE_
+    int mCondition;  // +0x08, SP_COND_
+    int mArgument;   // +0x0C, of the condition: CharaParam::ATTRIBUTE_, JOB_ or RACE_, a weapon, a character
+    int mRate;       // +0x10, column 「SP1確率」, in percent
 };
 
 struct BuffSP {
@@ -274,18 +391,19 @@ public:
     int AddExp(int exp, CharaGrowth* growth);
     void SetLevelOffset(int levelOffset);  // 0x80133B30, name descriptive
     int CalcLevel(int useTableInMp) const;  // 0x80133BD8, name descriptive: the level that is shown
-    // A negative argument stands for any value.
-    void RemoveWeaponSP(int id, int condition);  // 0x80133E24, name descriptive: removes one entry of mSPs
-    db::wp::SP* FindWeaponSP(int id);      // 0x80133EE8, name descriptive: element of mSPs with this id or null
-    int CalcWeaponSPTotal(int id, int condition) const;  // 0x80133F18, name descriptive: sum of mValue in mSPs
-    int GetWeaponSPNum(int id, int condition) const;  // 0x80133F6C, name descriptive: number of entries in mSPs
-    db::wp::BuffSP* FindBuff(int id, unsigned int source);
+    // type is a db::wp::SP_TYPE, condition a db::wp::SP_COND. A negative argument stands for any value.
+    void RemoveWeaponSP(int type, int condition);  // 0x80133E24, name descriptive: removes one entry of mSPs
+    db::wp::SP* FindWeaponSP(int type);    // 0x80133EE8, name descriptive: element of mSPs with this type or null
+    int CalcWeaponSPTotal(int type, int condition) const;  // 0x80133F18, name descriptive: sum of mValue in mSPs
+    int GetWeaponSPNum(int type, int condition) const;  // 0x80133F6C, name descriptive: number of entries in mSPs
+    db::wp::BuffSP* FindBuff(int type, unsigned int source);
     void AddBuffSP(const db::wp::BuffSP& buff, int merge);  // 0x80133FBC, name descriptive
     void ClearBuffSP();  // 0x8013407C, name descriptive: removes the buffs of the owner
-    // 0x80134134, name descriptive: element of mBuffSPs with this id or null
-    const db::wp::BuffSP* FindBuffSP(int id) const;
-    int CalcBuffSPTotal(int id, int condition) const;  // 0x80134168, name descriptive: sum of SP::mValue in mBuffSPs
-    int CalcBuffSPRateTotal(int id, int condition) const;  // 0x801341B8, name descriptive: sum of SP::mRate in mBuffSPs
+    // 0x80134134, name descriptive: element of mBuffSPs with this type or null
+    const db::wp::BuffSP* FindBuffSP(int type) const;
+    int CalcBuffSPTotal(int type, int condition) const;  // 0x80134168, name descriptive: sum of SP::mValue in mBuffSPs
+    // 0x801341B8, name descriptive: sum of SP::mRate in mBuffSPs
+    int CalcBuffSPRateTotal(int type, int condition) const;
     // Tests of CharaParam::mJob and mJobType of the owner.
     bool IsJobFighter() const;  // 0x80134208, name descriptive: 0 or 1
     bool IsJobDoubleSword() const;  // 0x80134234, name descriptive: mJobType is JOB_TYPE_DOUBLE_SWORD
@@ -319,7 +437,7 @@ public:
 private:
     void UpdateWeaponCondition();             // the condition of ArmsParam::mIsCursed; inlined, the name is descriptive
     void AddSkillParam(const db::SkillBase* skill);  // inlined in 0x8012E244, the name is descriptive
-    int GetBuffNum(int id);                   // entries of mBuffSPs with this id; inlined, the name is descriptive
+    int GetBuffNum(int type);                 // entries of mBuffSPs with this type; inlined, the name is descriptive
 
 public:
     int mSkillImmuneCondition;                       // +0x240

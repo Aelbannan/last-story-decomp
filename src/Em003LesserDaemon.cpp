@@ -23,6 +23,7 @@
 #include "atn/SE.h"
 #include "atn/StringUtil.h"
 #include "chr/ControlMagic.h"
+#include "db/CharaParam.h"
 #include "db/Skill.h"
 #include "gs/NpcSetPoint.h"
 
@@ -577,10 +578,11 @@ void Em003LesserDaemon::Damaged(AttackInfo& info, int unused) {
             }
             if (info.mSkill != 0) {
                 bool isStrong = false;
-                if (info.mAttacker != 0 && info.mAttacker->mStatus.FindWeaponSP(63) != 0) {
+                if (info.mAttacker != 0 && info.mAttacker->mStatus.FindWeaponSP(db::wp::SP_TYPE_ENCHANT_SWORD) != 0) {
                     db::wp::SP* skills = info.mAttacker->mStatus.mSPs.begin();
                     for (unsigned int i = 0; i < info.mAttacker->mStatus.mSPs.size(); i++) {
-                        if (skills[i].mType == 63 && skills[i].mValue == 7) {
+                        if (skills[i].mType == db::wp::SP_TYPE_ENCHANT_SWORD &&
+                            skills[i].mValue == CharaParam::ATTRIBUTE_STAR) {
                             isStrong = true;
                         }
                     }

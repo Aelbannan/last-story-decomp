@@ -121,7 +121,7 @@ static const char* const EFP_WS000[] = {"ef_ws000_00.efp", "ef_ws000_01.efp", "e
 static const char* const EFF_CONDITION[] = {"ef_hm003c.eff", "ef_hm004c.eff", "ef_hm002c.eff"};
 static const char* const EFP_SP017H = "ef_sp017h.efp";
 
-// Lines of the log by their kind (0x801092C8). Descriptive names.
+// Lines of the log by their kind, BattleTask::LOG_EVENT_ (0x801092C8). Descriptive names.
 struct LogLine {
     int mTextId;          // +0x00
     unsigned int mColor;  // +0x04
@@ -1611,15 +1611,18 @@ int BattleTask::Attack(AttackResult* results, int resultMax, CharaTask* attacker
             atn::Vector3 position = mAttackInfo.mHitPosition;
             atn::Vector3 front = targets[i].mChara->GetDamageSphere(targets[i].mNo)->mPosition +
                                  targets[i].mChara->GetDirection();
-            if (attacker->mStatus.FindWeaponSP(40) != 0 || attacker->mStatus.FindBuffSP(40) != 0) {
+            if (attacker->mStatus.FindWeaponSP(db::wp::SP_TYPE_INTERNAL_EXPLOSION) != 0 ||
+                attacker->mStatus.FindBuffSP(db::wp::SP_TYPE_INTERNAL_EXPLOSION) != 0) {
                 int id = instance_->GetHitId();
                 Explode(attacker, db::GetSkill(9001), id, position, attacker->mRotation, 0.0f, 0, 30, -1, -1, 1.0f);
             }
-            if (attacker->mStatus.FindWeaponSP(47) != 0 || attacker->mStatus.FindBuffSP(47) != 0) {
+            if (attacker->mStatus.FindWeaponSP(db::wp::SP_TYPE_LIGHTNING) != 0 ||
+                attacker->mStatus.FindBuffSP(db::wp::SP_TYPE_LIGHTNING) != 0) {
                 int id = instance_->GetHitId();
                 Explode(attacker, db::GetSkill(9002), id, front, attacker->mRotation, 0.0f, 0, 30, -1, -1, 1.0f);
             }
-            if (attacker->mStatus.FindWeaponSP(50) != 0 || attacker->mStatus.FindBuffSP(50) != 0) {
+            if (attacker->mStatus.FindWeaponSP(db::wp::SP_TYPE_GROUNDER) != 0 ||
+                attacker->mStatus.FindBuffSP(db::wp::SP_TYPE_GROUNDER) != 0) {
                 CharaTask* target = targets[i].mChara;
                 if (target->mCharaId == 303903 && target->GetDamageSphere(2) != 0) {
                     int id = instance_->GetHitId();
@@ -1633,20 +1636,21 @@ int BattleTask::Attack(AttackResult* results, int resultMax, CharaTask* attacker
                             attacker->mRotation, 0.0f, 0, 30, -1, -1, 1.0f);
                 }
             }
-            if (attacker->mStatus.FindWeaponSP(52) != 0) {
+            if (attacker->mStatus.FindWeaponSP(db::wp::SP_TYPE_GOLD) != 0) {
                 PlayExplodeEfp(9005, 0, 0, 0, front, attacker->GetRotation(), 1.0f,
                                atn::Color(1.0f, 1.0f, 1.0f, 1.0f));
                 PlayExplodeSe(9005, front, 1.0f);
             }
-            if (attacker->mStatus.FindWeaponSP(7) != 0 || attacker->mStatus.FindWeaponSP(8) != 0 ||
-                attacker->mStatus.FindWeaponSP(9) != 0) {
+            if (attacker->mStatus.FindWeaponSP(db::wp::SP_TYPE_HPDR) != 0 ||
+                attacker->mStatus.FindWeaponSP(db::wp::SP_TYPE_P_HPDR) != 0 ||
+                attacker->mStatus.FindWeaponSP(db::wp::SP_TYPE_LIFEDRAIN) != 0) {
                 float distance = (attacker->mPosition - targets[i].mChara->mPosition).GetLength();
                 PlayExplodeEfp(9007, 0, 0, 0, attacker->GetPosition(), attacker->GetRotation(), distance / 30.0f,
                                atn::Color(1.0f, 1.0f, 1.0f, 1.0f));
                 PlayExplodeSe(9007, front, 1.0f);
                 atn::static_vector<const CharaTask*, 16> charas;
                 charas.push_back(attacker);
-                if (attacker->mStatus.FindWeaponSP(8) != 0) {
+                if (attacker->mStatus.FindWeaponSP(db::wp::SP_TYPE_P_HPDR) != 0) {
                     for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0;
                          player = player->GetNext()) {
                         if (player->IsLiving() && !player->IsUntargetable()) {
@@ -1662,7 +1666,7 @@ int BattleTask::Attack(AttackResult* results, int resultMax, CharaTask* attacker
                     PlayExplodeSe(9008, chara->GetPosition(), 1.0f);
                 }
             }
-            const db::wp::SP* sp = attacker->mStatus.FindWeaponSP(62);
+            const db::wp::SP* sp = attacker->mStatus.FindWeaponSP(db::wp::SP_TYPE_BOOST_SWORD);
             if (sp != 0 && db::GetSkill(sp->mValue) != 0) {
                 int id = instance_->GetHitId();
                 Explode(attacker, db::GetSkill(sp->mValue), id, position, attacker->mRotation, 0.0f, 0, 30, -1, -1,
@@ -2357,8 +2361,8 @@ int BattleTask::ApplyBulletHit(CharaTask* attacker, CharaTask* target, int no, c
     mAttackInfo.mIsGuarded = 0;
     int power = skill->mEffect.mKnockBackPower - target->mStatus.mBaseParam.mKnockBackResist;
     power = GetReducedPower(attacker, target, power);
-    if (attacker != 0 && attacker->mStatus.CalcBuffSPTotal(67, -1) > 15) {
-        power /= (attacker->mStatus.CalcBuffSPTotal(67, -1) + 10) / 10;
+    if (attacker != 0 && attacker->mStatus.CalcBuffSPTotal(db::wp::SP_TYPE_SPEEDSHOT, -1) > 15) {
+        power /= (attacker->mStatus.CalcBuffSPTotal(db::wp::SP_TYPE_SPEEDSHOT, -1) + 10) / 10;
     }
     float force = CalcForce(power, &mAttackInfo);
     mAttackInfo.mForce = mAttackInfo.mDirection;
@@ -2431,7 +2435,7 @@ int BattleTask::ApplyHit(AttackInfo& info) {
         info.mResultFlags |= AttackInfo::FLAG_WEAPON_SP;
     }
     if (attacker != 0 && !attacker->IsSameSide(target, 1)) {
-        if (attacker != 0 && target != 0 && attacker->mStatus.FindWeaponSP(60) != 0) {
+        if (attacker != 0 && target != 0 && attacker->mStatus.FindWeaponSP(db::wp::SP_TYPE_SNATCH) != 0) {
             int treasureId = target->mParam != 0 ? target->mParam->mTreasureId : 0;
             if (treasureId > 0) {
                 HateStruct* hate = GetHateStruct(target);
@@ -2452,7 +2456,7 @@ int BattleTask::ApplyHit(AttackInfo& info) {
                             const db::Item* item = db::GetItem(itemId > 0 ? itemId : -1);
                             if (itemId > 0 && num > 0 && item != 0) {
                                 hate->mIsStolen = true;
-                                AddWeaponSPLog(attacker->mStatus.FindWeaponSP(60), attacker);
+                                AddWeaponSPLog(attacker->mStatus.FindWeaponSP(db::wp::SP_TYPE_SNATCH), attacker);
                                 wchar_t text[256];
                                 const db::CharaIdTable* data = attacker->GetCharaIdTable();
                                 atn::swprintf(text, gGameTextList->GetText(ID_LOG_SKL_STEAL), data->mName, item->mName,
@@ -2473,35 +2477,35 @@ int BattleTask::ApplyHit(AttackInfo& info) {
                 }
             }
         }
-        if (attacker->mStatus.FindWeaponSP(49) != 0) {
+        if (attacker->mStatus.FindWeaponSP(db::wp::SP_TYPE_BAT) != 0) {
             info.mForce *= 2.0f;
         }
     }
     if (attacker != 0 &&
         ((skill->mType == db::Skill::TYPE_ATTACK && info.mKind == AttackInfo::KIND_ATTACK) || IsWeaponSkill(skill))) {
         unsigned int flags = attacker->GetBufferedSkillFlags();
-        if ((flags & CharaTask::SKILL_EFFECT_ATTRIBUTE_0) == CharaTask::SKILL_EFFECT_ATTRIBUTE_0) {
-            info.mFlags |= AttackInfo::FLAG_ATTRIBUTE_0;
+        if ((flags & CharaTask::SKILL_EFFECT_ATTRIBUTE_FIRE) == CharaTask::SKILL_EFFECT_ATTRIBUTE_FIRE) {
+            info.mFlags |= AttackInfo::FLAG_ATTRIBUTE_FIRE;
         }
-        if ((flags & CharaTask::SKILL_EFFECT_ATTRIBUTE_1) == CharaTask::SKILL_EFFECT_ATTRIBUTE_1) {
-            info.mFlags |= AttackInfo::FLAG_ATTRIBUTE_1;
+        if ((flags & CharaTask::SKILL_EFFECT_ATTRIBUTE_ICE) == CharaTask::SKILL_EFFECT_ATTRIBUTE_ICE) {
+            info.mFlags |= AttackInfo::FLAG_ATTRIBUTE_ICE;
         }
-        if ((flags & CharaTask::SKILL_EFFECT_ATTRIBUTE_4) == CharaTask::SKILL_EFFECT_ATTRIBUTE_4) {
-            info.mFlags |= AttackInfo::FLAG_ATTRIBUTE_4;
+        if ((flags & CharaTask::SKILL_EFFECT_ATTRIBUTE_HOLY) == CharaTask::SKILL_EFFECT_ATTRIBUTE_HOLY) {
+            info.mFlags |= AttackInfo::FLAG_ATTRIBUTE_HOLY;
         }
-        if ((flags & CharaTask::SKILL_EFFECT_ATTRIBUTE_3) == CharaTask::SKILL_EFFECT_ATTRIBUTE_3) {
-            info.mFlags |= AttackInfo::FLAG_ATTRIBUTE_3;
+        if ((flags & CharaTask::SKILL_EFFECT_ATTRIBUTE_FOREST) == CharaTask::SKILL_EFFECT_ATTRIBUTE_FOREST) {
+            info.mFlags |= AttackInfo::FLAG_ATTRIBUTE_FOREST;
         }
         if ((flags & CharaTask::SKILL_EFFECT_STRONG_ATTRIBUTE) == CharaTask::SKILL_EFFECT_STRONG_ATTRIBUTE) {
             info.mFlags |= AttackInfo::FLAG_STRONG_ATTRIBUTE;
         }
-        info.mResultFlags |= info.mFlags & (AttackInfo::FLAG_STRONG_ATTRIBUTE | AttackInfo::FLAG_ATTRIBUTE_0 |
-                                            AttackInfo::FLAG_ATTRIBUTE_1 | AttackInfo::FLAG_ATTRIBUTE_4 |
-                                            AttackInfo::FLAG_ATTRIBUTE_3);
+        info.mResultFlags |= info.mFlags & (AttackInfo::FLAG_STRONG_ATTRIBUTE | AttackInfo::FLAG_ATTRIBUTE_FIRE |
+                                            AttackInfo::FLAG_ATTRIBUTE_ICE | AttackInfo::FLAG_ATTRIBUTE_HOLY |
+                                            AttackInfo::FLAG_ATTRIBUTE_FOREST);
     }
     if (attacker != 0 && (info.mIgnoreFlags & AttackInfo::FLAG_CRITICAL) != AttackInfo::FLAG_CRITICAL) {
         float rate = 0.0f;
-        rate += attacker->mStatus.CalcBuffSPTotal(4, -1) / 100.0f;
+        rate += attacker->mStatus.CalcBuffSPTotal(db::wp::SP_TYPE_CRITICAL, -1) / 100.0f;
         rate += attacker->mStatus.mBaseParam.mCriticalRate;
         if (RANDOM_RATE() < rate) {
             info.mFlags |= AttackInfo::FLAG_CRITICAL;
@@ -2509,7 +2513,7 @@ int BattleTask::ApplyHit(AttackInfo& info) {
         }
     }
     if (attacker != 0) {
-        if (attacker->mStatus.FindWeaponSP(48) != 0) {
+        if (attacker->mStatus.FindWeaponSP(db::wp::SP_TYPE_STRIKE_WEAPON) != 0) {
             info.mFlags &= ~AttackInfo::FLAG_CRITICAL;
         }
         if (attacker->mCtrlMode == CharaTask::CONTROL_MODE_PROGRAM &&
@@ -2525,11 +2529,11 @@ int BattleTask::ApplyHit(AttackInfo& info) {
     }
     if (attacker != 0) {
         if ((info.mFlags & AttackInfo::FLAG_CRITICAL) != AttackInfo::FLAG_CRITICAL) {
-            attacker->mStatus.RemoveWeaponSP(-1, 19);
+            attacker->mStatus.RemoveWeaponSP(-1, db::wp::SP_COND_CRITICAL);
         } else {
             for (unsigned int i = 0; i < attacker->mStatus.mSPs.size(); i++) {
                 const db::wp::SP& sp = attacker->mStatus.mSPs[i];
-                if (sp.mCondition == 19) {
+                if (sp.mCondition == db::wp::SP_COND_CRITICAL) {
                     AddWeaponSPLog(&sp, attacker);
                 }
             }
@@ -2545,35 +2549,35 @@ int BattleTask::ApplyHit(AttackInfo& info) {
     if ((skill->mFlags & db::Skill::FLAG_USE_TENSION) == db::Skill::FLAG_USE_TENSION) {
         info.mFlags |= AttackInfo::FLAG_POPUP_ON_SCREEN;
     }
-    if (attacker != 0 && attacker->mStatus.FindWeaponSP(64) != 0) {
+    if (attacker != 0 && attacker->mStatus.FindWeaponSP(db::wp::SP_TYPE_PERFECT_GUARD) != 0) {
         info.mFlags |= AttackInfo::FLAG_NO_DAMAGE;
     }
     target->Damaged(info, 1);
     if (attacker != 0) {
-        if (attacker->mStatus.GetWeaponSPNum(-1, 26) > 0) {
+        if (attacker->mStatus.GetWeaponSPNum(-1, db::wp::SP_COND_AT_DEFEAT) > 0) {
             if (!info.mResult.mDefeated) {
-                attacker->mStatus.RemoveWeaponSP(-1, 26);
+                attacker->mStatus.RemoveWeaponSP(-1, db::wp::SP_COND_AT_DEFEAT);
             }
-            if (attacker->mStatus.GetWeaponSPNum(-1, 26) > 0) {
+            if (attacker->mStatus.GetWeaponSPNum(-1, db::wp::SP_COND_AT_DEFEAT) > 0) {
                 info.mFlags |= AttackInfo::FLAG_WEAPON_SP;
                 info.mResultFlags |= AttackInfo::FLAG_WEAPON_SP;
             }
         }
-        if (attacker->mStatus.GetWeaponSPNum(24, -1) > 0) {
+        if (attacker->mStatus.GetWeaponSPNum(db::wp::SP_TYPE_FURAFURA, -1) > 0) {
             if ((info.mResultFlags & AttackInfo::FLAG_GUARDED) == AttackInfo::FLAG_GUARDED ||
                 (info.mResultFlags & AttackInfo::FLAG_DIVING) == AttackInfo::FLAG_DIVING ||
                 (info.mResultFlags & AttackInfo::FLAG_HIDDEN) == AttackInfo::FLAG_HIDDEN ||
                 (info.mResultFlags & AttackInfo::FLAG_AVOIDED) == AttackInfo::FLAG_AVOIDED) {
-                attacker->mStatus.RemoveWeaponSP(24, -1);
+                attacker->mStatus.RemoveWeaponSP(db::wp::SP_TYPE_FURAFURA, -1);
             }
             if (attacker->mStatus.GetWeaponSPNum(-1, -1) <= 0) {
                 info.mFlags &= ~AttackInfo::FLAG_WEAPON_SP;
                 info.mResultFlags &= ~AttackInfo::FLAG_WEAPON_SP;
             }
         }
-        if (attacker->mStatus.GetWeaponSPNum(35, -1) > 0) {
+        if (attacker->mStatus.GetWeaponSPNum(db::wp::SP_TYPE_HP_REC, -1) > 0) {
             if (info.mResult.mDefeated) {
-                attacker->mStatus.RemoveWeaponSP(35, -1);
+                attacker->mStatus.RemoveWeaponSP(db::wp::SP_TYPE_HP_REC, -1);
             }
             if (attacker->mStatus.GetWeaponSPNum(-1, -1) <= 0) {
                 info.mFlags &= ~AttackInfo::FLAG_WEAPON_SP;
@@ -2623,11 +2627,11 @@ int BattleTask::ApplyHit(AttackInfo& info) {
             mHpUpTask->Melt();
         }
     }
-    if (attacker != 0 && attacker->mStatus.FindWeaponSP(35) != 0 &&
+    if (attacker != 0 && attacker->mStatus.FindWeaponSP(db::wp::SP_TYPE_HP_REC) != 0 &&
         (target->mStatus.mCondition & CharaStatus::COND_DEAD) != CharaStatus::COND_DEAD) {
         Battle::ApplyResult result;
         result.mKind = Battle::ApplyResult::KIND_HIT;
-        int value = attacker->mStatus.CalcWeaponSPTotal(35, -1);
+        int value = attacker->mStatus.CalcWeaponSPTotal(db::wp::SP_TYPE_HP_REC, -1);
         float rate = value > 0 ? value / 100.0f : 2.0f;
         result.mAmount -= (int)(info.mResult.mAmount * rate);
         target->mStatus.ApplyDamage(result.mAmount, 0, 0);
@@ -2645,12 +2649,12 @@ int BattleTask::ApplyHit(AttackInfo& info) {
         atn::static_vector<CharaTask*, 16> charas;
         int amount = 0;
         int count = 0;
-        if (status.FindWeaponSP(7) != 0) {
-            int percent = status.CalcWeaponSPTotal(7, -1);
+        if (status.FindWeaponSP(db::wp::SP_TYPE_HPDR) != 0) {
+            int percent = status.CalcWeaponSPTotal(db::wp::SP_TYPE_HPDR, -1);
             amount = (int)(info.mResult.mAmount * (percent / 100.0f));
             charas.push_back(attacker);
-        } else if (status.FindWeaponSP(8) != 0) {
-            int percent = status.CalcWeaponSPTotal(8, -1);
+        } else if (status.FindWeaponSP(db::wp::SP_TYPE_P_HPDR) != 0) {
+            int percent = status.CalcWeaponSPTotal(db::wp::SP_TYPE_P_HPDR, -1);
             amount = (int)(info.mResult.mAmount * (percent / 100.0f));
             for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0;
                  player = player->GetNext()) {
@@ -2658,12 +2662,13 @@ int BattleTask::ApplyHit(AttackInfo& info) {
                     charas.push_back(player);
                 }
             }
-        } else if (status.FindWeaponSP(9) != 0) {
-            status.FindWeaponSP(9);  // the result is not used
+        } else if (status.FindWeaponSP(db::wp::SP_TYPE_LIFEDRAIN) != 0) {
+            status.FindWeaponSP(db::wp::SP_TYPE_LIFEDRAIN);  // the result is not used
             count = 1;
             charas.push_back(attacker);
-        } else if (status.FindWeaponSP(71) != 0) {
-            amount = (int)(status.mBaseParam.mMaxHP * status.CalcWeaponSPTotal(71, -1) / 100.0f);
+        } else if (status.FindWeaponSP(db::wp::SP_TYPE_HP_REC_RATE) != 0) {
+            amount = (int)(status.mBaseParam.mMaxHP *
+                           status.CalcWeaponSPTotal(db::wp::SP_TYPE_HP_REC_RATE, -1) / 100.0f);
             charas.push_back(attacker);
         }
         if (charas.size() != 0) {
@@ -4505,7 +4510,7 @@ void BattleTask::PlayAttackMotionEfp(CharaTask* chara) {
     atn::eff::nbEffGroup(chara, 9);
     atn::EffectManager::instance_->PlayEfp(mAttackMotionEfp[no], model, 1.0f);
     const Arms* arms = chara->mMainArms;
-    if (arms != 0 && arms->HasSp(2, -1, 34, -1)) {
+    if (arms != 0 && arms->HasSp(db::wp::SP_COND_ATTACK, -1, db::wp::SP_TYPE_HANA, -1)) {
         PlayApplyEfp(9004, chara, 9, model, atn::constant::VEC3_ZERO, atn::constant::VEC3_ZERO, 1.0f,
                      atn::Color(1.0f, 1.0f, 1.0f, 1.0f));
         PlayExplodeSe(9004, chara->GetPosition(), 1.0f);
@@ -4890,7 +4895,7 @@ int BattleTask::HateStruct::CalcHate(int index) const {
             db::GetPlayerTypeFromCharaId(target->mCharaId) != db::PLAYER_TYPE_QUARK) {
             hate = MAX(hate - config->mPlayerMinusHate, 0);
         }
-        hate = MAX(hate + target->mStatus.CalcBuffSPTotal(51, -1), 0);
+        hate = MAX(hate + target->mStatus.CalcBuffSPTotal(db::wp::SP_TYPE_HATE, -1), 0);
         result = hate * mHateRate[index] + 0.1f;
         if (BattleTask::instance_ != 0 && gManager2 == 0) {
             float rate = BattleTask::instance_->mHate[index].mHatedRate;
@@ -5132,13 +5137,13 @@ void BattleTask::AddLogEvent(int kind, const CharaTask* chara, int value, int nu
     const LogLine& line = LOG_LINES[kind];
     memset(text, 0, sizeof(text));
     switch (kind) {
-        case 21:
+        case LOG_EVENT_TEXT:
             if (value == 67 || value == 68) {
                 important = 1;
             }
             wcscpy(text, gGameTextList->GetText(value));
             break;
-        case 1: {
+        case LOG_EVENT_GET_ITEM: {
             important = 1;
             const db::Item* item = db::GetItem(value);
             if (item != 0) {
@@ -5148,7 +5153,7 @@ void BattleTask::AddLogEvent(int kind, const CharaTask* chara, int value, int nu
             }
             break;
         }
-        case 2: {
+        case LOG_EVENT_GET_APPRAISE_ITEM: {
             important = 1;
             const ArmsParam* weapon = db::GetWeaponByItemId(value);
             if (weapon != 0) {
@@ -5159,32 +5164,32 @@ void BattleTask::AddLogEvent(int kind, const CharaTask* chara, int value, int nu
             }
             break;
         }
-        case 3:
-        case 4:
+        case LOG_EVENT_GET_MONEY:
+        case LOG_EVENT_LOST_MONEY:
             important = 1;
             atn::swprintf(text, gGameTextList->GetText(line.mTextId), value);
             break;
-        case 5:
+        case LOG_EVENT_SURROUNDED:
             atn::swprintf(text, gGameTextList->GetText(line.mTextId));
             break;
-        case 15:
+        case LOG_EVENT_CHECK_POINT:
             important = 1;
             atn::swprintf(text, gGameTextList->GetText(line.mTextId));
             break;
-        case 6:
-        case 7:
+        case LOG_EVENT_ENEMY_DEAD:
+        case LOG_EVENT_FRIEND_DEAD:
             return;
-        case 8:
-        case 9:
-        case 10:
-        case 11:
-        case 22: {
+        case LOG_EVENT_ENEMY_BAD_CONDITION:
+        case LOG_EVENT_FRIEND_BAD_CONDITION:
+        case LOG_EVENT_ENEMY_BAD_CONDITION_REGIST:
+        case LOG_EVENT_FRIEND_BAD_CONDITION_REGIST:
+        case LOG_EVENT_REVIVE: {
             const db::CharaIdTable* table = chara->mIdTable;
             atn::swprintf(text, gGameTextList->GetText(line.mTextId), table->mName);
             break;
         }
-        case 12:
-        case 13: {
+        case LOG_EVENT_ENEMY_SKILL:
+        case LOG_EVENT_FRIEND_SKILL: {
             const db::Skill* skill = db::GetSkill(value);
             if (skill != 0 && chara != 0 && chara->mIdTable != 0) {
                 atn::swprintf(text, gGameTextList->GetText(line.mTextId), chara->mIdTable->mName, skill->mName);
@@ -5193,7 +5198,7 @@ void BattleTask::AddLogEvent(int kind, const CharaTask* chara, int value, int nu
             }
             break;
         }
-        case 14: {
+        case LOG_EVENT_FRIEND_GROWTH_SKILL: {
             const db::SkillGrowth* growth = db::GetSkillGrowth(value);
             if (growth != 0 && chara != 0 && chara->mIdTable != 0) {
                 const wchar_t* name = growth->mName.c_str();
@@ -5203,30 +5208,30 @@ void BattleTask::AddLogEvent(int kind, const CharaTask* chara, int value, int nu
             }
             break;
         }
-        case 16:
+        case LOG_EVENT_GROWTH_LEVEL:
             if (chara != 0 && chara->mIdTable != 0) {
                 atn::swprintf(text, gGameTextList->GetText(line.mTextId), chara->mIdTable->mName, value);
             }
             break;
-        case 17:
-        case 18:
-        case 19:
+        case LOG_EVENT_GROWTH_HP:
+        case LOG_EVENT_GROWTH_ATK:
+        case LOG_EVENT_GROWTH_DEF:
             atn::swprintf(text, gGameTextList->GetText(line.mTextId), value, num);
             break;
-        case 23:
-        case 24:
-        case 25:
-        case 26:
-        case 27:
-        case 28:
-        case 29:
-        case 30:
-        case 31: {
+        case LOG_EVENT_DOPING_HP:
+        case LOG_EVENT_DOPING_ATK:
+        case LOG_EVENT_DOPING_DEF:
+        case LOG_EVENT_DOPING_MATK:
+        case LOG_EVENT_DOPING_MDEF:
+        case LOG_EVENT_DOPING_AGI:
+        case LOG_EVENT_DOPING_SKILL_HASTE:
+        case LOG_EVENT_DOPING_SKILL_GATHERING:
+        case LOG_EVENT_DOPING_ARROW_DAMAGE: {
             const db::CharaIdTable* table = chara->mIdTable;
             atn::swprintf(text, gGameTextList->GetText(line.mTextId), table->mName, value);
             break;
         }
-        case 20: {
+        case LOG_EVENT_LEARN_SKILL: {
             const db::SkillGrowth* growth = db::GetSkillGrowth(value);
             if (chara != 0 && chara->mIdTable != 0 && growth != 0) {
                 const wchar_t* name = growth->mName.c_str();
@@ -5673,7 +5678,7 @@ bool BattleTask::CanShootArea(const CharaTask* a, const CharaTask* b) {
 float BattleTask::CalcForce(int power, const AttackInfo* info) {
     if (info != 0 && info->mSkill != 0 && info->mAttacker != 0 && info->mTarget != 0 &&
         info->mKind != AttackInfo::KIND_BULLET) {
-        int rate = info->mTarget->mStatus.CalcBuffSPTotal(55, -1);
+        int rate = info->mTarget->mStatus.CalcBuffSPTotal(db::wp::SP_TYPE_DWALL, -1);
         if (rate > 0) {
             int random = rand() % 100;
             if (rate > random) {
@@ -5729,32 +5734,32 @@ bool BattleTask::AddHitSPs(AttackInfo& info) {
     if (TownTask::instance_ != 0) {
         return false;
     }
-    if (status->FindBuffSP(48) != 0) {
-        status->AddSP(*status->FindBuffSP(48)->mSP);
+    if (status->FindBuffSP(db::wp::SP_TYPE_STRIKE_WEAPON) != 0) {
+        status->AddSP(*status->FindBuffSP(db::wp::SP_TYPE_STRIKE_WEAPON)->mSP);
     }
-    if (status->FindBuffSP(62) != 0) {
-        status->AddSP(*status->FindBuffSP(62)->mSP);
+    if (status->FindBuffSP(db::wp::SP_TYPE_BOOST_SWORD) != 0) {
+        status->AddSP(*status->FindBuffSP(db::wp::SP_TYPE_BOOST_SWORD)->mSP);
     }
-    if (status->FindBuffSP(63) != 0 && (kind == 0 || fn_8010D770(skill))) {
-        status->AddSP(*status->FindBuffSP(63)->mSP);
+    if (status->FindBuffSP(db::wp::SP_TYPE_ENCHANT_SWORD) != 0 && (kind == 0 || fn_8010D770(skill))) {
+        status->AddSP(*status->FindBuffSP(db::wp::SP_TYPE_ENCHANT_SWORD)->mSP);
     }
-    if (status->FindBuffSP(66) != 0 && skill != 0 &&
+    if (status->FindBuffSP(db::wp::SP_TYPE_DIFFUSIONX) != 0 && skill != 0 &&
         (skill->mFlags & db::Skill::FLAG_DIFFUSION) == db::Skill::FLAG_DIFFUSION) {
-        status->AddSP(*status->FindBuffSP(66)->mSP);
+        status->AddSP(*status->FindBuffSP(db::wp::SP_TYPE_DIFFUSIONX)->mSP);
     }
-    if (targetStatus->FindBuffSP(64) != 0) {
-        const db::wp::BuffSP* buff = targetStatus->FindBuffSP(64);
-        int rate = targetStatus->CalcBuffSPRateTotal(64, -1);
+    if (targetStatus->FindBuffSP(db::wp::SP_TYPE_PERFECT_GUARD) != 0) {
+        const db::wp::BuffSP* buff = targetStatus->FindBuffSP(db::wp::SP_TYPE_PERFECT_GUARD);
+        int rate = targetStatus->CalcBuffSPRateTotal(db::wp::SP_TYPE_PERFECT_GUARD, -1);
         if (rate > rand() % 100 && skill != 0 &&
             (skill->mFlags & db::Skill::FLAG_IGNORE_GUARD) != db::Skill::FLAG_IGNORE_GUARD) {
             status->AddSP(*buff->mSP);
         }
     }
-    if (targetStatus->FindBuffSP(35) != 0) {
+    if (targetStatus->FindBuffSP(db::wp::SP_TYPE_HP_REC) != 0) {
         for (unsigned int i = 0; i < targetStatus->GetBuffSPs().size(); i++) {
             const db::wp::BuffSP& buff = targetStatus->GetBuffSPs()[i];
-            if (buff.mSP->mType == 35 && buff.mSP->mRate > rand() % 100 &&
-                (buff.mSP->mCondition != 9 ||
+            if (buff.mSP->mType == db::wp::SP_TYPE_HP_REC && buff.mSP->mRate > rand() % 100 &&
+                (buff.mSP->mCondition != db::wp::SP_COND_GUARD ||
                  (skill->mFlags & db::Skill::FLAG_IGNORE_GUARD) != db::Skill::FLAG_IGNORE_GUARD)) {
                 status->AddSP(*buff.mSP);
             }
@@ -5783,9 +5788,9 @@ bool BattleTask::AddHitSPs(AttackInfo& info) {
         int number = arms->mParam->mNumber % 1000;
         if (399 <= number && number <= 405) {
             db::wp::SP sp;
-            sp.mType = 63;
-            sp.mValue = 7;
-            sp.mCondition = 2;
+            sp.mType = db::wp::SP_TYPE_ENCHANT_SWORD;
+            sp.mValue = CharaParam::ATTRIBUTE_STAR;
+            sp.mCondition = db::wp::SP_COND_ATTACK;
             sp.mArgument = 0;
             sp.mRate = 100;
             if (CheckSPHitCondition(sp, kind, position, flags, attacker, target, skill)) {
@@ -5793,84 +5798,91 @@ bool BattleTask::AddHitSPs(AttackInfo& info) {
             }
         }
     }
-    if (status->FindWeaponSP(17) != 0 && (targetStatus->mImmuneCondition & CharaStatus::COND_CHARM) != 0) {
-        status->RemoveWeaponSP(17, -1);
+    if (status->FindWeaponSP(db::wp::SP_TYPE_CHARM) != 0 &&
+        (targetStatus->mImmuneCondition & CharaStatus::COND_CHARM) != 0) {
+        status->RemoveWeaponSP(db::wp::SP_TYPE_CHARM, -1);
     }
-    if (status->FindWeaponSP(18) != 0 &&
+    if (status->FindWeaponSP(db::wp::SP_TYPE_POISON_MILD) != 0 &&
         ((targetStatus->mImmuneCondition & CharaStatus::COND_WEAK_POISON) != 0 ||
          (targetStatus->mImmuneCondition & CharaStatus::COND_POISON) != 0 || target->mBoss == 1)) {
-        status->RemoveWeaponSP(18, -1);
+        status->RemoveWeaponSP(db::wp::SP_TYPE_POISON_MILD, -1);
     }
-    if (status->FindWeaponSP(19) != 0 && (targetStatus->mImmuneCondition & CharaStatus::COND_PARALYSIS) != 0) {
-        status->RemoveWeaponSP(19, -1);
+    if (status->FindWeaponSP(db::wp::SP_TYPE_PARA) != 0 &&
+        (targetStatus->mImmuneCondition & CharaStatus::COND_PARALYSIS) != 0) {
+        status->RemoveWeaponSP(db::wp::SP_TYPE_PARA, -1);
     }
-    if (status->FindWeaponSP(20) != 0 &&
+    if (status->FindWeaponSP(db::wp::SP_TYPE_POISON) != 0 &&
         ((targetStatus->mImmuneCondition & CharaStatus::COND_POISON) != 0 || target->mBoss == 1)) {
-        status->RemoveWeaponSP(20, -1);
+        status->RemoveWeaponSP(db::wp::SP_TYPE_POISON, -1);
     }
-    if (status->FindWeaponSP(21) != 0 && (targetStatus->mImmuneCondition & CharaStatus::COND_STONE) != 0) {
-        status->RemoveWeaponSP(21, -1);
+    if (status->FindWeaponSP(db::wp::SP_TYPE_STONE) != 0 &&
+        (targetStatus->mImmuneCondition & CharaStatus::COND_STONE) != 0) {
+        status->RemoveWeaponSP(db::wp::SP_TYPE_STONE, -1);
     }
-    if (status->FindWeaponSP(22) != 0 && (targetStatus->mImmuneCondition & CharaStatus::COND_SLEEP) != 0) {
-        status->RemoveWeaponSP(22, -1);
+    if (status->FindWeaponSP(db::wp::SP_TYPE_SLEEP) != 0 &&
+        (targetStatus->mImmuneCondition & CharaStatus::COND_SLEEP) != 0) {
+        status->RemoveWeaponSP(db::wp::SP_TYPE_SLEEP, -1);
     }
-    if (status->FindWeaponSP(23) != 0 && (targetStatus->mImmuneCondition & CharaStatus::COND_BETOBETO) != 0) {
-        status->RemoveWeaponSP(23, -1);
+    if (status->FindWeaponSP(db::wp::SP_TYPE_BETOBETO) != 0 &&
+        (targetStatus->mImmuneCondition & CharaStatus::COND_BETOBETO) != 0) {
+        status->RemoveWeaponSP(db::wp::SP_TYPE_BETOBETO, -1);
     }
-    if (status->FindWeaponSP(25) != 0 && (targetStatus->mImmuneCondition & CharaStatus::COND_SILENCE) != 0) {
-        status->RemoveWeaponSP(25, -1);
+    if (status->FindWeaponSP(db::wp::SP_TYPE_SILENCE) != 0 &&
+        (targetStatus->mImmuneCondition & CharaStatus::COND_SILENCE) != 0) {
+        status->RemoveWeaponSP(db::wp::SP_TYPE_SILENCE, -1);
     }
-    if (status->FindWeaponSP(24) != 0 && (targetStatus->mImmuneCondition & CharaStatus::COND_DIZZY) != 0) {
-        status->RemoveWeaponSP(24, -1);
+    if (status->FindWeaponSP(db::wp::SP_TYPE_FURAFURA) != 0 &&
+        (targetStatus->mImmuneCondition & CharaStatus::COND_DIZZY) != 0) {
+        status->RemoveWeaponSP(db::wp::SP_TYPE_FURAFURA, -1);
     }
-    if (status->FindWeaponSP(19) != 0 &&
+    if (status->FindWeaponSP(db::wp::SP_TYPE_PARA) != 0 &&
         ((targetStatus->mCondition & CharaStatus::COND_STONE) == CharaStatus::COND_STONE ||
          (targetStatus->mCondition & CharaStatus::COND_SHADE) == CharaStatus::COND_SHADE ||
          (targetStatus->mCondition & CharaStatus::COND_DIZZY) == CharaStatus::COND_DIZZY ||
          (targetStatus->mCondition & CharaStatus::COND_CHARM) == CharaStatus::COND_CHARM ||
          (targetStatus->mCondition & CharaStatus::COND_SLEEP) == CharaStatus::COND_SLEEP)) {
-        status->RemoveWeaponSP(19, -1);
+        status->RemoveWeaponSP(db::wp::SP_TYPE_PARA, -1);
     }
-    if (status->FindWeaponSP(17) != 0 &&
+    if (status->FindWeaponSP(db::wp::SP_TYPE_CHARM) != 0 &&
         ((targetStatus->mCondition & CharaStatus::COND_STONE) == CharaStatus::COND_STONE ||
          (targetStatus->mCondition & CharaStatus::COND_SHADE) == CharaStatus::COND_SHADE ||
          (targetStatus->mCondition & CharaStatus::COND_DIZZY) == CharaStatus::COND_DIZZY ||
          (targetStatus->mCondition & CharaStatus::COND_PARALYSIS) == CharaStatus::COND_PARALYSIS ||
          (targetStatus->mCondition & CharaStatus::COND_SLEEP) == CharaStatus::COND_SLEEP)) {
-        status->RemoveWeaponSP(17, -1);
+        status->RemoveWeaponSP(db::wp::SP_TYPE_CHARM, -1);
     }
-    if (status->FindWeaponSP(1) != 0 && target->mBoss == 1) {
-        status->RemoveWeaponSP(1, -1);
+    if (status->FindWeaponSP(db::wp::SP_TYPE_IGNORE_DEF) != 0 && target->mBoss == 1) {
+        status->RemoveWeaponSP(db::wp::SP_TYPE_IGNORE_DEF, -1);
     }
     for (unsigned int i = 0; i < status->GetSPs().size(); i++) {
         const db::wp::SP& sp = status->GetSPs()[i];
         bool enable = true;
-        if (sp.mCondition == 19) {
+        if (sp.mCondition == db::wp::SP_COND_CRITICAL) {
             enable = false;
         }
-        if (sp.mType == 34) {
+        if (sp.mType == db::wp::SP_TYPE_HANA) {
             enable = false;
         }
-        if (sp.mType == 63) {
+        if (sp.mType == db::wp::SP_TYPE_ENCHANT_SWORD) {
             enable = false;
         }
-        if (sp.mCondition == 17) {
+        if (sp.mCondition == db::wp::SP_COND_HEADSHOOT) {
             enable = false;
         }
-        if (sp.mType == 60) {
+        if (sp.mType == db::wp::SP_TYPE_SNATCH) {
             enable = false;
         }
-        if (sp.mType == 66 &&
+        if (sp.mType == db::wp::SP_TYPE_DIFFUSIONX &&
             (info.mSkill == 0 || (info.mSkill->mFlags & db::Skill::FLAG_DIFFUSION) != db::Skill::FLAG_DIFFUSION)) {
             enable = false;
         }
-        if (sp.mCondition == 26) {
+        if (sp.mCondition == db::wp::SP_COND_AT_DEFEAT) {
             enable = false;
         }
         if (enable) {
             result = true;
         }
-        if (sp.mType != 60) {
+        if (sp.mType != db::wp::SP_TYPE_SNATCH) {
             AddWeaponSPLog(&sp, attacker);
         }
     }
@@ -5891,7 +5903,8 @@ void BattleTask::CalcWeaponPassiveSp(CharaTask* chara) {
                 if (weapon->CheckSPChara(j, chara)) {
                     const db::wp::SP& sp = weapon->mParam->mSPs[j];
                     db::wp::BuffSP buff(&sp, (unsigned int)weapon, chara, 1, 0);
-                    if (sp.mType == 29 || sp.mType == 31 || sp.mType == 33) {
+                    if (sp.mType == db::wp::SP_TYPE_P_DEF || sp.mType == db::wp::SP_TYPE_P_MDEF ||
+                        sp.mType == db::wp::SP_TYPE_P_POWUP) {
                         for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0;
                              player = player->GetNext()) {
                             if (!player->IsUntargetable() && player->IsSameSide(chara, 1)) {
@@ -5909,7 +5922,7 @@ void BattleTask::CalcWeaponPassiveSp(CharaTask* chara) {
                     for (int j = 0; j < 2; j++) {
                         if (sub->CheckSPChara(j, chara)) {
                             const db::wp::SP& sp = sub->mParam->mSPs[j];
-                            if (sp.mType == 61) {
+                            if (sp.mType == db::wp::SP_TYPE_BOOST_ARROW) {
                                 db::wp::BuffSP buff(&sp, (unsigned int)sub->mParam, chara, 1, 0);
                                 chara->mStatus.AddBuffSP(buff, 1);
                             }
@@ -5922,7 +5935,7 @@ void BattleTask::CalcWeaponPassiveSp(CharaTask* chara) {
                         for (int j = 0; j < 2; j++) {
                             if (third->CheckSPChara(j, chara)) {
                                 const db::wp::SP& sp = third->mParam->mSPs[j];
-                                if (sp.mType == 61) {
+                                if (sp.mType == db::wp::SP_TYPE_BOOST_ARROW) {
                                     db::wp::BuffSP buff(&sp, (unsigned int)third->mParam, chara, 1, 0);
                                     chara->mStatus.AddBuffSP(buff, 1);
                                 }
@@ -5941,7 +5954,8 @@ void BattleTask::CalcWeaponPassiveSp(CharaTask* chara) {
                 const db::wp::SP& sp = equip->GetEquipParam()->mSPs[j];
                 if (CheckSPCharaCondition(sp, chara)) {
                     db::wp::BuffSP buff(&sp, (unsigned int)equip->GetEquipParam(), chara, 1, 0);
-                    if (sp.mType == 29 || sp.mType == 31 || sp.mType == 33) {
+                    if (sp.mType == db::wp::SP_TYPE_P_DEF || sp.mType == db::wp::SP_TYPE_P_MDEF ||
+                        sp.mType == db::wp::SP_TYPE_P_POWUP) {
                         for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0;
                              player = player->GetNext()) {
                             if (!player->IsUntargetable() && player->IsSameSide(chara, 1)) {
@@ -6055,8 +6069,8 @@ float BattleTask::GetSpeedUpMotionRate() {
 
 // 0x8010CA3C
 float BattleTask::CalcMoveSpeed(const CharaTask* chara, float speed) {
-    speed += chara->mStatus.CalcBuffSPTotal(27, -1) / 100.0f;
-    if (chara->mStatus.FindBuffSP(46) != 0) {
+    speed += chara->mStatus.CalcBuffSPTotal(db::wp::SP_TYPE_SPEEDUP, -1) / 100.0f;
+    if (chara->mStatus.FindBuffSP(db::wp::SP_TYPE_OVERWEIGHT) != 0) {
         speed *= 0.7f;
     }
     if ((chara->mStatus.mSkillFlags & db::Skill::FLAG_HASTE) == db::Skill::FLAG_HASTE) {
@@ -6078,7 +6092,7 @@ float BattleTask::CalcChantSpeed(const CharaTask* chara, float speed) {
         speed *= chara->HasBufferedSkill(20415, 0) ? 2.0f : 1.4f;
     }
     speed *= chara->mStatus.GetMotionSpeedRate();
-    speed += speed * chara->mStatus.CalcBuffSPTotal(43, -1) / 100.0f;
+    speed += speed * chara->mStatus.CalcBuffSPTotal(db::wp::SP_TYPE_CASTUP, -1) / 100.0f;
     if ((chara->mStatus.mSkillFlags & db::Skill::FLAG_HASTE) == db::Skill::FLAG_HASTE) {
         speed *= 2.4f;
     }
@@ -6195,7 +6209,7 @@ void BattleTask::StartAutoSkill(int condition, CharaTask* chara, CharaTask* targ
     case 46:
     case 47:
         if (chara != 0 && chara->mType != CharaTask::TYPE_PLAYER) {
-            AddLogEvent(14, chara, condition, 0);
+            AddLogEvent(LOG_EVENT_FRIEND_GROWTH_SKILL, chara, condition, 0);
         }
         break;
     case 5:
@@ -6205,7 +6219,7 @@ void BattleTask::StartAutoSkill(int condition, CharaTask* chara, CharaTask* targ
             PlayApplyEfp(9009, 0, 0, model, atn::constant::VEC3_ZERO, atn::constant::VEC3_ZERO, 1.0f,
                          atn::Color(1.0f, 1.0f, 1.0f, 1.0f));
             PlayExplodeSe(9009, chara->GetPosition(), 1.0f);
-            AddLogEvent(14, chara, condition, 0);
+            AddLogEvent(LOG_EVENT_FRIEND_GROWTH_SKILL, chara, condition, 0);
         }
         break;
     }

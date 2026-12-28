@@ -102,7 +102,7 @@ int ControlCharge::Execute() {
     int result = 0;
     float rate = 1.0f;
     float bonus = 0.0f;
-    bonus += rate * mOwner->mStatus.CalcBuffSPTotal(0x2B, -1) / 100.0f;
+    bonus += rate * mOwner->mStatus.CalcBuffSPTotal(db::wp::SP_TYPE_CASTUP, -1) / 100.0f;
     rate += bonus;
     if ((mOwner->GetStatus()->mSkillFlags & db::Skill::FLAG_HASTE) == db::Skill::FLAG_HASTE) {
         rate *= BattleTask::instance_->GetSpeedUpChargeRate();

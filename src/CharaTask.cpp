@@ -4813,7 +4813,7 @@ void CharaTask::UpdateStatus() {
     if (GetHide() && !IsHidingAtSide()) {
         mHideFrame++;
         if (mHideFrame > 30) {
-            mStatus.mBaseParam.mHPRecovery += mStatus.CalcBuffSPTotal(56, -1) / 100.0f;
+            mStatus.mBaseParam.mHPRecovery += mStatus.CalcBuffSPTotal(db::wp::SP_TYPE_HIDEHEAL, -1) / 100.0f;
             if (MP::IsVersusBattle()) {
                 mStatus.mBaseParam.mHPRecovery += IsMpTeamMode() ? 0.1f : 0.15f;
             }
@@ -5455,10 +5455,12 @@ void CharaTask::SetComboAttacker(CharaTask* attacker, int count) {
     mComboTime = 60;
     if (attacker != 0) {
         CharaStatus& status = attacker->mStatus;
-        if (status.FindWeaponSP(10) != 0) {
-            mComboTime += status.CalcWeaponSPTotal(10, -1) * 30;
-        } else if (previous != 0 && previous->mMainArms != 0 && previous->mMainArms->HasSp(8, 0, 10, -1)) {
-            mComboTime += previous->mMainArms->FindSP(8, 0, 10, -1)->mValue * 30;
+        if (status.FindWeaponSP(db::wp::SP_TYPE_COMBO_CONT) != 0) {
+            mComboTime += status.CalcWeaponSPTotal(db::wp::SP_TYPE_COMBO_CONT, -1) * 30;
+        } else if (previous != 0 && previous->mMainArms != 0 &&
+                   previous->mMainArms->HasSp(db::wp::SP_COND_COMBO, 0, db::wp::SP_TYPE_COMBO_CONT, -1)) {
+            mComboTime +=
+                previous->mMainArms->FindSP(db::wp::SP_COND_COMBO, 0, db::wp::SP_TYPE_COMBO_CONT, -1)->mValue * 30;
         }
         if (attacker->HasBufferedSkill(0, db::Skill::FLAG_COMBO) ||
             (previous != 0 && previous->HasBufferedSkill(0, db::Skill::FLAG_COMBO))) {
@@ -5568,9 +5570,10 @@ void CharaTask::StartHitReaction(int hitId, const atn::Vector3& direction, const
         } else if (info != 0 && info->mSkill->mCondition.Check(CharaStatus::COND_DIZZY) &&
                    mStatus.CheckCondition(CharaStatus::COND_DIZZY)) {
             StartPiyo(direction, 0, (info->mSkill->mFlags >> 9) & 1);
-        } else if (info != 0 && info->mAttacker != 0 && info->mAttacker->GetStatus()->FindWeaponSP(24) != 0 &&
+        } else if (info != 0 && info->mAttacker != 0 &&
+                   info->mAttacker->GetStatus()->FindWeaponSP(db::wp::SP_TYPE_FURAFURA) != 0 &&
                    mStatus.CheckCondition(CharaStatus::COND_DIZZY)) {
-            StartPiyo(direction, info->mAttacker->GetStatus()->CalcWeaponSPTotal(24, -1) * 30, 0);
+            StartPiyo(direction, info->mAttacker->GetStatus()->CalcWeaponSPTotal(db::wp::SP_TYPE_FURAFURA, -1) * 30, 0);
         } else if ((flags & AttackInfo::FLAG_DIVING) != AttackInfo::FLAG_DIVING &&
                    (flags & AttackInfo::FLAG_HIDDEN) != AttackInfo::FLAG_HIDDEN) {
             if ((flags & AttackInfo::FLAG_AVOIDED) == AttackInfo::FLAG_AVOIDED) {
@@ -5813,7 +5816,7 @@ void CharaTask::ApplyDamage(AttackInfo& info) {
     if ((info.mSkill->mFlags & db::Skill::FLAG_IGNORE_GUARD) == db::Skill::FLAG_IGNORE_GUARD) {
         ignore |= AttackInfo::FLAG_GUARDED;
     }
-    if (info.mAttacker != 0 && info.mAttacker->mStatus.FindWeaponSP(0x48) != 0) {
+    if (info.mAttacker != 0 && info.mAttacker->mStatus.FindWeaponSP(db::wp::SP_TYPE_PIERCING) != 0) {
         ignore |= AttackInfo::FLAG_GUARDED;
     }
     if ((ignore & AttackInfo::FLAG_GUARDED) != AttackInfo::FLAG_GUARDED && info.mIsGuarded != 0) {
@@ -5837,7 +5840,7 @@ void CharaTask::ApplyDamage(AttackInfo& info) {
         if ((ignore & AttackInfo::FLAG_BACK) == AttackInfo::FLAG_BACK) {
             flags &= ~AttackInfo::FLAG_BACK;
             if (info.mAttacker != 0) {
-                info.mAttacker->mStatus.RemoveWeaponSP(-1, 0x10);
+                info.mAttacker->mStatus.RemoveWeaponSP(-1, db::wp::SP_COND_BACKATTACK);
                 if (info.mAttacker->mStatus.GetWeaponSPNum(-1, -1) <= 0) {
                     info.mFlags &= ~AttackInfo::FLAG_WEAPON_SP;
                     info.mResultFlags &= ~AttackInfo::FLAG_WEAPON_SP;
@@ -5964,8 +5967,9 @@ void CharaTask::ApplyDamage(AttackInfo& info) {
             info.mSkill->mId == 0x133) {
             option.mExtraDamage = GameTask::instance_->GetGlobalFlag(218);
         }
-        if (info.mAttacker != 0 && info.mAttacker->mStatus.FindBuffSP(0x43) != 0) {
-            option.mDamageRate = 100.0f / (100.0f + info.mAttacker->mStatus.CalcBuffSPTotal(0x43, -1));
+        if (info.mAttacker != 0 && info.mAttacker->mStatus.FindBuffSP(db::wp::SP_TYPE_SPEEDSHOT) != 0) {
+            option.mDamageRate =
+                100.0f / (100.0f + info.mAttacker->mStatus.CalcBuffSPTotal(db::wp::SP_TYPE_SPEEDSHOT, -1));
         }
         Battle::ApplySkillChara(&info.mResult, info.mSkill, info.mAttacker, info.mTarget, flags, option, 0, 0);
         if (info.mResult.mGuardBroken) {
@@ -6605,7 +6609,7 @@ bool CharaTask::CanHitFriend(const CharaTask* other) const {
     if (other != 0 && this == other) {
         return false;
     }
-    return Config::instance_->mFriendlyFire != 0 || mStatus.FindBuffSP(6) != 0 ||
+    return Config::instance_->mFriendlyFire != 0 || mStatus.FindBuffSP(db::wp::SP_TYPE_FRIEND_HIT) != 0 ||
            mStatus.CheckCondition(CharaStatus::COND_FRIENDLY_FIRE);
 }
 
@@ -9291,7 +9295,7 @@ void CharaTask::UpdateSurrounded() {
         if (!mSurrounded) {
             mSurrounded = 1;
             if (mType == TYPE_PLAYER && GameTask::instance_ != 0 && GameTask::instance_->IsBattle()) {
-                BattleTask::instance_->AddLogEvent(5, this, 0, 0);
+                BattleTask::instance_->AddLogEvent(BattleTask::LOG_EVENT_SURROUNDED, this, 0, 0);
             }
             mSurroundWait = mType == TYPE_ENEMY ? 60 : 30;
         }
@@ -9356,10 +9360,10 @@ int CharaTask::AddBufferedSkillOfEffect(const SkillEffect* effect, int isNotTarg
             (flags & SKILL_EFFECT_AURA) == SKILL_EFFECT_AURA) {
             time = 2;
         }
-        if ((flags & SKILL_EFFECT_ATTRIBUTE_0) == SKILL_EFFECT_ATTRIBUTE_0 ||
-            (flags & SKILL_EFFECT_ATTRIBUTE_1) == SKILL_EFFECT_ATTRIBUTE_1 ||
-            (flags & SKILL_EFFECT_ATTRIBUTE_4) == SKILL_EFFECT_ATTRIBUTE_4 ||
-            (flags & SKILL_EFFECT_ATTRIBUTE_3) == SKILL_EFFECT_ATTRIBUTE_3) {
+        if ((flags & SKILL_EFFECT_ATTRIBUTE_FIRE) == SKILL_EFFECT_ATTRIBUTE_FIRE ||
+            (flags & SKILL_EFFECT_ATTRIBUTE_ICE) == SKILL_EFFECT_ATTRIBUTE_ICE ||
+            (flags & SKILL_EFFECT_ATTRIBUTE_HOLY) == SKILL_EFFECT_ATTRIBUTE_HOLY ||
+            (flags & SKILL_EFFECT_ATTRIBUTE_FOREST) == SKILL_EFFECT_ATTRIBUTE_FOREST) {
             time = 60;
         }
         result = AddBufferedSkill(static_cast<const db::Skill*>(skill), 0, time, effect->mOwner, isNotTarget);
@@ -9372,10 +9376,10 @@ int CharaTask::AddBufferedSkillOfEffect(const SkillEffect* effect, int isNotTarg
             (flags & SKILL_EFFECT_AURA) == SKILL_EFFECT_AURA) {
             time = 2;
         }
-        if ((flags & SKILL_EFFECT_ATTRIBUTE_0) == SKILL_EFFECT_ATTRIBUTE_0 ||
-            (flags & SKILL_EFFECT_ATTRIBUTE_1) == SKILL_EFFECT_ATTRIBUTE_1 ||
-            (flags & SKILL_EFFECT_ATTRIBUTE_4) == SKILL_EFFECT_ATTRIBUTE_4 ||
-            (flags & SKILL_EFFECT_ATTRIBUTE_3) == SKILL_EFFECT_ATTRIBUTE_3) {
+        if ((flags & SKILL_EFFECT_ATTRIBUTE_FIRE) == SKILL_EFFECT_ATTRIBUTE_FIRE ||
+            (flags & SKILL_EFFECT_ATTRIBUTE_ICE) == SKILL_EFFECT_ATTRIBUTE_ICE ||
+            (flags & SKILL_EFFECT_ATTRIBUTE_HOLY) == SKILL_EFFECT_ATTRIBUTE_HOLY ||
+            (flags & SKILL_EFFECT_ATTRIBUTE_FOREST) == SKILL_EFFECT_ATTRIBUTE_FOREST) {
             time = 60;
         }
         result |= AddBufferedSkill(next, skill, time, effect->mOwner, isNotTarget);
@@ -9468,16 +9472,16 @@ void CharaTask::ClearBufferedSkills() {
     if ((mSkillEffectFlags & SKILL_EFFECT_HASTE) == SKILL_EFFECT_HASTE) {
         SkillEffectManager::instance_->StopGroup14(this);
     }
-    if ((mSkillEffectFlags & SKILL_EFFECT_ATTRIBUTE_0) == SKILL_EFFECT_ATTRIBUTE_0) {
+    if ((mSkillEffectFlags & SKILL_EFFECT_ATTRIBUTE_FIRE) == SKILL_EFFECT_ATTRIBUTE_FIRE) {
         SkillEffectManager::instance_->StopGroup16(this, 0);
     }
-    if ((mSkillEffectFlags & SKILL_EFFECT_ATTRIBUTE_1) == SKILL_EFFECT_ATTRIBUTE_1) {
+    if ((mSkillEffectFlags & SKILL_EFFECT_ATTRIBUTE_ICE) == SKILL_EFFECT_ATTRIBUTE_ICE) {
         SkillEffectManager::instance_->StopGroup17(this, 0);
     }
-    if ((mSkillEffectFlags & SKILL_EFFECT_ATTRIBUTE_4) == SKILL_EFFECT_ATTRIBUTE_4) {
+    if ((mSkillEffectFlags & SKILL_EFFECT_ATTRIBUTE_HOLY) == SKILL_EFFECT_ATTRIBUTE_HOLY) {
         SkillEffectManager::instance_->StopGroup18(this, 0);
     }
-    if ((mSkillEffectFlags & SKILL_EFFECT_ATTRIBUTE_3) == SKILL_EFFECT_ATTRIBUTE_3) {
+    if ((mSkillEffectFlags & SKILL_EFFECT_ATTRIBUTE_FOREST) == SKILL_EFFECT_ATTRIBUTE_FOREST) {
         SkillEffectManager::instance_->StopGroup19(this, 0);
     }
     if ((mSkillEffectFlags & SKILL_EFFECT_REFLECT_SHOTS) == SKILL_EFFECT_REFLECT_SHOTS) {
@@ -9497,10 +9501,10 @@ void CharaTask::UpdateBufferedSkills() {
     int keep = 0;
     if (mArmsNo != 0 || mCannonball != 0) {
         for (BufferedSkill* skill = mBufferedSkills.begin(); skill != mBufferedSkills.end();) {
-            if ((skill->mFlags & SKILL_EFFECT_ATTRIBUTE_0) == SKILL_EFFECT_ATTRIBUTE_0 ||
-                (skill->mFlags & SKILL_EFFECT_ATTRIBUTE_1) == SKILL_EFFECT_ATTRIBUTE_1 ||
-                (skill->mFlags & SKILL_EFFECT_ATTRIBUTE_4) == SKILL_EFFECT_ATTRIBUTE_4 ||
-                (skill->mFlags & SKILL_EFFECT_ATTRIBUTE_3) == SKILL_EFFECT_ATTRIBUTE_3) {
+            if ((skill->mFlags & SKILL_EFFECT_ATTRIBUTE_FIRE) == SKILL_EFFECT_ATTRIBUTE_FIRE ||
+                (skill->mFlags & SKILL_EFFECT_ATTRIBUTE_ICE) == SKILL_EFFECT_ATTRIBUTE_ICE ||
+                (skill->mFlags & SKILL_EFFECT_ATTRIBUTE_HOLY) == SKILL_EFFECT_ATTRIBUTE_HOLY ||
+                (skill->mFlags & SKILL_EFFECT_ATTRIBUTE_FOREST) == SKILL_EFFECT_ATTRIBUTE_FOREST) {
                 mBufferedSkills.erase(skill);
                 keep = 1;
             } else {
@@ -9570,20 +9574,20 @@ void CharaTask::UpdateBufferedSkills() {
             (groups & SKILL_EFFECT_HASTE) == SKILL_EFFECT_HASTE) {
             SkillEffectManager::instance_->StartGroup14(this);
         }
-        if ((mSkillEffectFlags & SKILL_EFFECT_ATTRIBUTE_0) != SKILL_EFFECT_ATTRIBUTE_0 &&
-            (groups & SKILL_EFFECT_ATTRIBUTE_0) == SKILL_EFFECT_ATTRIBUTE_0) {
+        if ((mSkillEffectFlags & SKILL_EFFECT_ATTRIBUTE_FIRE) != SKILL_EFFECT_ATTRIBUTE_FIRE &&
+            (groups & SKILL_EFFECT_ATTRIBUTE_FIRE) == SKILL_EFFECT_ATTRIBUTE_FIRE) {
             SkillEffectManager::instance_->StartGroup16(this);
         }
-        if ((mSkillEffectFlags & SKILL_EFFECT_ATTRIBUTE_1) != SKILL_EFFECT_ATTRIBUTE_1 &&
-            (groups & SKILL_EFFECT_ATTRIBUTE_1) == SKILL_EFFECT_ATTRIBUTE_1) {
+        if ((mSkillEffectFlags & SKILL_EFFECT_ATTRIBUTE_ICE) != SKILL_EFFECT_ATTRIBUTE_ICE &&
+            (groups & SKILL_EFFECT_ATTRIBUTE_ICE) == SKILL_EFFECT_ATTRIBUTE_ICE) {
             SkillEffectManager::instance_->StartGroup17(this);
         }
-        if ((mSkillEffectFlags & SKILL_EFFECT_ATTRIBUTE_4) != SKILL_EFFECT_ATTRIBUTE_4 &&
-            (groups & SKILL_EFFECT_ATTRIBUTE_4) == SKILL_EFFECT_ATTRIBUTE_4) {
+        if ((mSkillEffectFlags & SKILL_EFFECT_ATTRIBUTE_HOLY) != SKILL_EFFECT_ATTRIBUTE_HOLY &&
+            (groups & SKILL_EFFECT_ATTRIBUTE_HOLY) == SKILL_EFFECT_ATTRIBUTE_HOLY) {
             SkillEffectManager::instance_->StartGroup18(this);
         }
-        if ((mSkillEffectFlags & SKILL_EFFECT_ATTRIBUTE_3) != SKILL_EFFECT_ATTRIBUTE_3 &&
-            (groups & SKILL_EFFECT_ATTRIBUTE_3) == SKILL_EFFECT_ATTRIBUTE_3) {
+        if ((mSkillEffectFlags & SKILL_EFFECT_ATTRIBUTE_FOREST) != SKILL_EFFECT_ATTRIBUTE_FOREST &&
+            (groups & SKILL_EFFECT_ATTRIBUTE_FOREST) == SKILL_EFFECT_ATTRIBUTE_FOREST) {
             SkillEffectManager::instance_->StartGroup19(this);
         }
         if ((mSkillEffectFlags & SKILL_EFFECT_REFLECT_SHOTS) != SKILL_EFFECT_REFLECT_SHOTS &&
@@ -9615,20 +9619,20 @@ void CharaTask::UpdateBufferedSkills() {
         (groups & SKILL_EFFECT_HASTE) != SKILL_EFFECT_HASTE) {
         SkillEffectManager::instance_->StopGroup14(this);
     }
-    if ((mSkillEffectFlags & SKILL_EFFECT_ATTRIBUTE_0) == SKILL_EFFECT_ATTRIBUTE_0 &&
-        (groups & SKILL_EFFECT_ATTRIBUTE_0) != SKILL_EFFECT_ATTRIBUTE_0) {
+    if ((mSkillEffectFlags & SKILL_EFFECT_ATTRIBUTE_FIRE) == SKILL_EFFECT_ATTRIBUTE_FIRE &&
+        (groups & SKILL_EFFECT_ATTRIBUTE_FIRE) != SKILL_EFFECT_ATTRIBUTE_FIRE) {
         SkillEffectManager::instance_->StopGroup16(this, keep);
     }
-    if ((mSkillEffectFlags & SKILL_EFFECT_ATTRIBUTE_1) == SKILL_EFFECT_ATTRIBUTE_1 &&
-        (groups & SKILL_EFFECT_ATTRIBUTE_1) != SKILL_EFFECT_ATTRIBUTE_1) {
+    if ((mSkillEffectFlags & SKILL_EFFECT_ATTRIBUTE_ICE) == SKILL_EFFECT_ATTRIBUTE_ICE &&
+        (groups & SKILL_EFFECT_ATTRIBUTE_ICE) != SKILL_EFFECT_ATTRIBUTE_ICE) {
         SkillEffectManager::instance_->StopGroup17(this, keep);
     }
-    if ((mSkillEffectFlags & SKILL_EFFECT_ATTRIBUTE_4) == SKILL_EFFECT_ATTRIBUTE_4 &&
-        (groups & SKILL_EFFECT_ATTRIBUTE_4) != SKILL_EFFECT_ATTRIBUTE_4) {
+    if ((mSkillEffectFlags & SKILL_EFFECT_ATTRIBUTE_HOLY) == SKILL_EFFECT_ATTRIBUTE_HOLY &&
+        (groups & SKILL_EFFECT_ATTRIBUTE_HOLY) != SKILL_EFFECT_ATTRIBUTE_HOLY) {
         SkillEffectManager::instance_->StopGroup18(this, keep);
     }
-    if ((mSkillEffectFlags & SKILL_EFFECT_ATTRIBUTE_3) == SKILL_EFFECT_ATTRIBUTE_3 &&
-        (groups & SKILL_EFFECT_ATTRIBUTE_3) != SKILL_EFFECT_ATTRIBUTE_3) {
+    if ((mSkillEffectFlags & SKILL_EFFECT_ATTRIBUTE_FOREST) == SKILL_EFFECT_ATTRIBUTE_FOREST &&
+        (groups & SKILL_EFFECT_ATTRIBUTE_FOREST) != SKILL_EFFECT_ATTRIBUTE_FOREST) {
         SkillEffectManager::instance_->StopGroup19(this, keep);
     }
     if ((mSkillEffectFlags & SKILL_EFFECT_REFLECT_SHOTS) == SKILL_EFFECT_REFLECT_SHOTS &&
@@ -9704,16 +9708,16 @@ unsigned int CharaTask::GetSkillBuffFlags(const db::Skill* skill, int isNotTarge
     }
     if (isNotTarget != 0) {
         if (skill->mAttributes[0] > 0.0f) {
-            result |= SKILL_EFFECT_ATTRIBUTE_0;
+            result |= SKILL_EFFECT_ATTRIBUTE_FIRE;
         }
         if (skill->mAttributes[1] > 0.0f) {
-            result |= SKILL_EFFECT_ATTRIBUTE_1;
+            result |= SKILL_EFFECT_ATTRIBUTE_ICE;
         }
         if (skill->mAttributes[4] > 0.0f) {
-            result |= SKILL_EFFECT_ATTRIBUTE_4;
+            result |= SKILL_EFFECT_ATTRIBUTE_HOLY;
         }
         if (skill->mAttributes[3] > 0.0f) {
-            result |= SKILL_EFFECT_ATTRIBUTE_3;
+            result |= SKILL_EFFECT_ATTRIBUTE_FOREST;
         }
         if ((skill->mFlags & db::Skill::FLAG_STRONG_ATTRIBUTE) == db::Skill::FLAG_STRONG_ATTRIBUTE) {
             result |= SKILL_EFFECT_STRONG_ATTRIBUTE;

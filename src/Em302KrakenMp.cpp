@@ -903,7 +903,7 @@ void Em302KrakenMp::StartDeath() {
     atn::EffectManager::instance_->PlayEfp(mBd005Efp, &mModel, 1.0f);
     StopCharge();
     if (GameTask::instance_ != 0 && GameTask::instance_->IsBattle() && mType == TYPE_ENEMY) {
-        BattleTask::instance_->AddLogEvent(6, this, 0, 0);
+        BattleTask::instance_->AddLogEvent(BattleTask::LOG_EVENT_ENEMY_DEAD, this, 0, 0);
     }
     atn::SE::Play("SE_EM302_020", 1.0f, 0, -1);
     AddDefeatExp();

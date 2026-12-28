@@ -618,9 +618,9 @@ int ControlMagic::Execute() {
         }
         if (GameTask::instance_ != 0 && GameTask::instance_->IsBattle()) {
             if (mOwner->mType == CharaTask::TYPE_ENEMY) {
-                BattleTask::instance_->AddLogEvent(12, mOwner, skill->mId, 0);
+                BattleTask::instance_->AddLogEvent(BattleTask::LOG_EVENT_ENEMY_SKILL, mOwner, skill->mId, 0);
             } else {
-                BattleTask::instance_->AddLogEvent(13, mOwner, skill->mId, 0);
+                BattleTask::instance_->AddLogEvent(BattleTask::LOG_EVENT_FRIEND_SKILL, mOwner, skill->mId, 0);
             }
         }
         if (GameVoice::instance_ != 0 && (IsHealMagic(skill) || IsSupportMagic(skill)) &&

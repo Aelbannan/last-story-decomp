@@ -223,7 +223,7 @@ void StartScriptAction(int command, ScriptArg a, ScriptArg b, ScriptArg c, Scrip
             if (status->IsJobMagic() || status->IsJobHeal() || status->IsJobHealSecond()) {
                 time += status->IsHateGathered() ? 60 : 0;
             }
-            if (status->FindBuffSP(26) != 0) {
+            if (status->FindBuffSP(db::wp::SP_TYPE_MORALE_DOWN) != 0) {
                 time = MAX((int)(1.5f * time), 60);
             }
             data->StartWait(self, time);
@@ -249,7 +249,7 @@ void StartScriptAction(int command, ScriptArg a, ScriptArg b, ScriptArg c, Scrip
             } else if (self->mType == CharaTask::TYPE_ENEMY) {
                 time = MAX(time + GetSlowTimeEnemy(self), 30);
             }
-            if (self->mStatus.FindBuffSP(26) != 0) {
+            if (self->mStatus.FindBuffSP(db::wp::SP_TYPE_MORALE_DOWN) != 0) {
                 time = MAX((int)(1.5f * time), 60);
             }
             data->StartBattleMove(self, time);
