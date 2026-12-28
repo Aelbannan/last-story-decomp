@@ -27,10 +27,10 @@ extern int __double_huge[];
 #define M_PI 3.1415927f
 #define M_SQRT3 1.73205f
 
-int __signbitf(float);
-int __fpclassifyf(float);
-int __signbitd(double);
-int __fpclassifyd(double);
+int __signbitf(float) _MSL_CANT_THROW;
+int __fpclassifyf(float) _MSL_CANT_THROW;
+int __signbitd(double) _MSL_CANT_THROW;
+int __fpclassifyd(double) _MSL_CANT_THROW;
 
 #define fpclassify(x) ((sizeof(x) == sizeof(float)) ? __fpclassifyf((float)(x)) : __fpclassifyd((double)(x)))
 #define signbit(x) ((sizeof(x) == sizeof(float)) ? __signbitf((float)(x)) : __signbitd((double)(x)))

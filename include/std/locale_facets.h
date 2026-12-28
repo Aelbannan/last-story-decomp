@@ -117,12 +117,13 @@ private:
 class __locale_imp {
 public:
     explicit __locale_imp(const char* name) : mName(name) {}  // inlined in 0x806926D4
+    __locale_imp(const __locale_imp& other);                  // removed by the linker
     ~__locale_imp() throw();                                  // 0x80691F24
 
-    void insert(locale::facet* f, size_t index);  // 0x806920C0
-    void insert(locale::facet* f, locale::id& id) { insert(f, id.get()); }
+    void replace(const locale::facet& f, size_t index);  // 0x806920C0, the name is in LastWorld_tools.rso
+    void replace(const locale::facet& f, locale::id& id) { replace(f, id.get()); }
     template <class Facet>
-    void insert_new(Facet* f, locale::id& id) { insert(f, id.get()); }
+    void insert_new(Facet* f, locale::id& id) { replace(*f, id.get()); }
 
     vector<locale::facet*> mFacets;  // +0x0
     string mName;                    // +0xC
@@ -189,13 +190,13 @@ public:
 
 protected:
     virtual ~ctype();                                                                            // 0x80692FF4
-    virtual bool do_is(mask m, wchar_t c) const;                                                 // 0x806940A8
+    virtual bool do_is(mask m, wchar_t c) const { return (mClass[c] & m) != 0; }                 // 0x806940A8, weak
     virtual const wchar_t* do_is(const wchar_t* lo, const wchar_t* hi, mask* to) const;          // 0x806930D4
     virtual const wchar_t* do_scan_is(mask m, const wchar_t* lo, const wchar_t* hi) const;       // 0x806931E0
     virtual const wchar_t* do_scan_not(mask m, const wchar_t* lo, const wchar_t* hi) const;      // 0x806932F0
-    virtual wchar_t do_toupper(wchar_t c) const;                                                 // 0x80694188
+    virtual wchar_t do_toupper(wchar_t c) const { return mUpper[c]; }                            // 0x80694188, weak
     virtual const wchar_t* do_toupper(wchar_t* lo, const wchar_t* hi) const;                     // 0x80693400
-    virtual wchar_t do_tolower(wchar_t c) const;                                                 // 0x80694254
+    virtual wchar_t do_tolower(wchar_t c) const { return mLower[c]; }                            // 0x80694254, weak
     virtual const wchar_t* do_tolower(wchar_t* lo, const wchar_t* hi) const;                     // 0x80693508
     virtual wchar_t do_widen(char c) const { return c; }                                         // 0x8068EA68, weak
     virtual const char* do_widen(const char* lo, const char* hi, wchar_t* to) const;             // 0x80693610
@@ -206,6 +207,12 @@ private:
     detail::range_map<wchar_t, mask> mClass;     // +0x08
     detail::range_map<wchar_t, wchar_t> mLower;  // +0x14
     detail::range_map<wchar_t, wchar_t> mUpper;  // +0x20
+};
+
+// Declared here: its RTTI stands between those of the codecvt and the ctype classes (0x8087ECE8).
+class codecvt_base {
+public:
+    enum result { ok, partial, error, noconv };
 };
 
 // sizeof 0x8
@@ -287,7 +294,7 @@ public:
     int max_length() const throw() { return do_max_length(); }
 
 protected:
-    virtual ~codecvt();  // 0x80694008
+    virtual ~codecvt() {}  // 0x80694008, weak
     // 0x806937AC
     virtual result do_out(int& state, const wchar_t* from, const wchar_t* from_end, const wchar_t*& from_next, char* to,
                           char* to_limit, char*& to_next) const;

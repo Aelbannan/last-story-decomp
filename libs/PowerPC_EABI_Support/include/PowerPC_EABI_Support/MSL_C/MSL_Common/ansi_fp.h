@@ -37,7 +37,7 @@ BOOL __equals_dec(const decimal*, const decimal*);
 BOOL __less_dec(const decimal*, const decimal*);
 void __minus_dec(decimal*, const decimal*, const decimal*);
 void __num2dec_internal(decimal*, double);
-void __num2dec(const decform*, double, decimal*);
+void __num2dec(const decform*, double, decimal*) _MSL_CANT_THROW;
 double __dec2num(const decimal*);
 
 #ifdef __cplusplus

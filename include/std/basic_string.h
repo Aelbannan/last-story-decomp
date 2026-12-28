@@ -54,11 +54,7 @@ struct char_traits<wchar_t> {
 
 // The errors of a string are exceptions in the library (0x80766688) and end the program in the game, which is built
 // without exceptions. Descriptive names. Static, because the strings are in the string pool of the file that uses them.
-#ifndef _MSL_NO_EXCEPTIONS
-static inline void __string_reserve_error() { throw length_error("basic_string::reserve length_error"); }
-static inline void __string_range_error() { throw out_of_range("basic_string: out_of_range"); }
-static inline void __string_length_error() { throw length_error("basic_string: length_error"); }
-#else
+#ifdef _MSL_NO_EXCEPTIONS
 static inline void __string_error(const char* message) {
     fprintf(stderr, message);
     abort();
@@ -101,6 +97,14 @@ public:
         do_replace(0, 0, first, last, random_access_iterator_tag());
     }
     ~basic_string();
+
+#ifndef _MSL_NO_EXCEPTIONS
+    // Members, as in the vector: the destructor of length_error (0x8069519C) stands behind the template functions, so no
+    // ordinary function of the headers throws one.
+    static void __string_reserve_error();
+    static void __string_range_error();
+    static void __string_length_error();
+#endif
 
     basic_string& operator=(const basic_string& other);
     basic_string& operator=(const charT* s) { return assign(s); }
@@ -395,6 +399,23 @@ private:
     Metrowerks::compressed_pair<rep_s, Allocator> data_;  // from the type names in LastWorld_tools.rso
 };
 
+#ifndef _MSL_NO_EXCEPTIONS
+template <typename charT, typename traits, typename Allocator>
+void basic_string<charT, traits, Allocator>::__string_reserve_error() {
+    throw length_error("basic_string::reserve length_error");
+}
+
+template <typename charT, typename traits, typename Allocator>
+void basic_string<charT, traits, Allocator>::__string_range_error() {
+    throw out_of_range("basic_string: out_of_range");
+}
+
+template <typename charT, typename traits, typename Allocator>
+void basic_string<charT, traits, Allocator>::__string_length_error() {
+    throw length_error("basic_string: length_error");
+}
+#endif
+
 template <typename charT, typename traits, typename Allocator>
 basic_string<charT, traits, Allocator>::basic_string(const charT* s) {
     clear_rep();
@@ -672,7 +693,7 @@ inline basic_string<charT, traits, Allocator> basic_string<charT, traits, Alloca
 }
 
 template <typename charT, typename traits, typename Allocator>
-inline basic_string<charT, traits, Allocator>::basic_string(const basic_string& other, size_type pos, size_type n) {
+basic_string<charT, traits, Allocator>::basic_string(const basic_string& other, size_type pos, size_type n) {
     clear_rep();
     size_type sz = other.size();
     reserve(pos <= sz ? min(n, sz - pos) : 0);
@@ -680,8 +701,8 @@ inline basic_string<charT, traits, Allocator>::basic_string(const basic_string& 
 }
 
 template <typename charT, typename traits, typename Allocator>
-inline int basic_string<charT, traits, Allocator>::compare(size_type pos, size_type n1, const charT* s,
-                                                           size_type n2) const {
+int basic_string<charT, traits, Allocator>::compare(size_type pos, size_type n1, const charT* s,
+                                                    size_type n2) const {
     const charT* p;
     size_type sz;
     get(p, sz);

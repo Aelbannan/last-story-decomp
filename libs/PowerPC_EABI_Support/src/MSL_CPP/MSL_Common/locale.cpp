@@ -1,4 +1,5 @@
 #include <limits>
+#include <locale.h>
 #include <math.h>
 #include <new>
 #include <stdlib.h>
@@ -45,23 +46,37 @@ static mutex& locale_mutex() {
     return locale_mutex_object();
 }
 
-__locale_imp::~__locale_imp() throw() {
+// Removed by the linker. Reconstructed from the order of the functions: the destructors of the facet vector (0x80691E68) and
+// of the lock (0x80691EE4) stand in front of ~__locale_imp, so a function before it copies the facets under the lock; the
+// name and body are not proven.
+__locale_imp::__locale_imp(const __locale_imp& other) : mFacets(other.mFacets), mName(other.mName) {
     scoped_lock<mutex> lock(locale_mutex());
     size_t n = mFacets.size();
     for (size_t i = 0; i < n; ++i) {
         if (mFacets[i] != 0) {
-            delete mFacets[i]->release_ref();
+            mFacets[i]->add_ref();
         }
     }
 }
 
-void __locale_imp::insert(locale::facet* f, size_t index) {
-    f->add_ref();
+__locale_imp::~__locale_imp() throw() {
+    scoped_lock<mutex> lock(locale_mutex());
+    size_t n = mFacets.size();
+    for (size_t i = 0; i < n; ++i) {
+        locale::facet* f = mFacets[i];  // with the element read at each use the exception table is shorter
+        if (f != 0) {
+            delete f->release_ref();
+        }
+    }
+}
+
+void __locale_imp::replace(const locale::facet& f, size_t index) {
+    f.add_ref();
     if (index >= mFacets.size()) {
         try {
             mFacets.resize(index + 1);
         } catch (...) {
-            delete f->release_ref();
+            delete f.release_ref();
             throw;
         }
     }
@@ -69,18 +84,33 @@ void __locale_imp::insert(locale::facet* f, size_t index) {
     if (slot != 0) {
         delete slot->release_ref();
     }
-    slot = f;
+    slot = const_cast<locale::facet*>(&f);
 }
 
+locale& locale::global() throw() {
+    static locale global(classic());
+    return global;
+}
+
+// Removed by the linker. Reconstructed from the text "*" behind "C" in the string pool (0x80766727), the name of a locale
+// without a name in the C++ standard, which this function has to test, and from its place in the standard between the
+// other functions of the class; the name and body are not proven.
+locale locale::global(const locale& loc) {
+    scoped_lock<mutex> lock(locale_mutex());
+    locale& current = global();
+    locale old = current;
+    current = loc;
+    if (loc.mImp->mName != "*") {
+        setlocale(LC_ALL, loc.mImp->mName.c_str());
+    }
+    return old;
+}
+
+// Behind global(): the guards (0x808803A5, 0x808803B0) and the entries for the destructors have this order.
 const locale& locale::classic() throw() {
     scoped_lock<mutex> lock(locale_mutex());
     static locale c(tr1::shared_ptr<__locale_imp>(new __locale_imp("C")));
     return c;
-}
-
-locale& locale::fn_806926D4() throw() {
-    static locale global(classic());
-    return global;
 }
 
 // ctype<char>
@@ -159,8 +189,6 @@ ctype<wchar_t>::ctype(size_t refs) : locale::facet(refs) {
 
 ctype<wchar_t>::~ctype() {}
 
-bool ctype<wchar_t>::do_is(mask m, wchar_t c) const { return (mClass[c] & m) != 0; }
-
 const wchar_t* ctype<wchar_t>::do_is(const wchar_t* lo, const wchar_t* hi, mask* to) const {
     for (; lo < hi; ++lo, ++to) {
         *to = mClass[*lo];
@@ -186,16 +214,12 @@ const wchar_t* ctype<wchar_t>::do_scan_not(mask m, const wchar_t* lo, const wcha
     return lo;
 }
 
-wchar_t ctype<wchar_t>::do_toupper(wchar_t c) const { return mUpper[c]; }
-
 const wchar_t* ctype<wchar_t>::do_toupper(wchar_t* lo, const wchar_t* hi) const {
     for (; lo < hi; ++lo) {
         *lo = mUpper[*lo];
     }
     return hi;
 }
-
-wchar_t ctype<wchar_t>::do_tolower(wchar_t c) const { return mLower[c]; }
 
 const wchar_t* ctype<wchar_t>::do_tolower(wchar_t* lo, const wchar_t* hi) const {
     for (; lo < hi; ++lo) {
@@ -232,8 +256,6 @@ codecvt<char, char, int>::codecvt(size_t refs) : locale::facet(refs) {}
 codecvt<char, char, int>::~codecvt() {}
 
 codecvt<wchar_t, char, int>::codecvt(size_t refs) : locale::facet(refs) {}
-
-codecvt<wchar_t, char, int>::~codecvt() {}
 
 codecvt_base::result codecvt<wchar_t, char, int>::do_out(int&, const wchar_t* from, const wchar_t* from_end,
                                                          const wchar_t*& from_next, char* to, char* to_limit,

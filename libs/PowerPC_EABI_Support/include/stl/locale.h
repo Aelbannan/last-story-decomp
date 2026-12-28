@@ -111,6 +111,11 @@ struct __locale {
     struct _loc_time_cmpt* time_cmpt_ptr;
 };
 
+// The C standard has setlocale; the linker removed the function, and the value is not proven.
+#define LC_ALL 0
+
+char* setlocale(int category, const char* locale);
+
 extern struct __locale _current_locale;
 extern struct lconv __lconv;
 

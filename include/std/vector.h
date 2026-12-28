@@ -97,10 +97,7 @@ struct __vec_storage<4> {
 template <bool Value>
 struct __vec_bool {};
 
-#ifndef _MSL_NO_EXCEPTIONS
-// The library itself was built with exceptions (0x806920C0, string at 0x80766688).
-static inline void __vector_length_error() { throw length_error("vector length error"); }
-#else
+#ifdef _MSL_NO_EXCEPTIONS
 // Descriptive name. Static, because its string is in the string pool of the file that uses it (0x80745A79), while the
 // strings of the templates are in .data.
 static inline void __vector_error(const char* message) {
@@ -138,6 +135,9 @@ public:
     void allocate(size_type n, size_type capacity);
     void allocate(size_type, size_type capacity, __vec_bool<false>) { allocate_exact(capacity); }
     void allocate_exact(size_type n);  // the name is descriptive
+#ifndef _MSL_NO_EXCEPTIONS
+    static void __vector_length_error();  // the name is descriptive
+#endif
 
     T* end() { return mData + mSize; }  // inlined in 0x8049248C and 0x802A36B8
     // Inlined in 0x805444C4 and 0x80542688.
@@ -227,6 +227,15 @@ void __vec_deleter<T, Allocator>::append(T* first, T* last, __vec_bool<false>) {
         ++this->mSize;
     }
 }
+
+#ifndef _MSL_NO_EXCEPTIONS
+// The library itself was built with exceptions (0x806920C0, string at 0x80766688). A member outside of the class: the
+// destructor of length_error (0x8069519C) stands behind the template functions, so no ordinary function mentions it before.
+template <typename T, typename Allocator>
+void __vec_deleter<T, Allocator>::__vector_length_error() {
+    throw length_error("vector length error");
+}
+#endif
 
 template <typename T, typename Allocator>
 void __vec_deleter<T, Allocator>::allocate_exact(size_type n) {

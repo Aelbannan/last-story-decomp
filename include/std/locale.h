@@ -19,14 +19,15 @@ public:
     class facet;
     class id;
 
-    locale() throw() : mImp(fn_806926D4().mImp) {}
+    locale() throw() : mImp(global().mImp) {}
     explicit locale(const tr1::shared_ptr<__locale_imp>& imp) : mImp(imp) {}  // inlined in 0x806926D4
     // The implicit destructor is at 0x800E0C8C, weak.
 
+    static locale global(const locale& loc);  // removed by the linker
     static const locale& classic() throw();  // inlined in 0x806926D4
 
 private:
-    static locale& fn_806926D4() throw();  // 0x806926D4, the global locale
+    static locale& global() throw();  // 0x806926D4, the name is in LastWorld_tools.rso
 
     template <class Facet>
     friend const Facet& use_facet(const locale& loc);
@@ -39,7 +40,7 @@ class locale::facet {
 public:
     // Descriptive names, always inlined.
     void add_ref() const { ++mRefs; }
-    facet* release_ref() { return --mRefs == 0 ? this : 0; }
+    const facet* release_ref() const { return --mRefs == 0 ? this : 0; }
 
 protected:
     explicit facet(size_t refs = 0) : mRefs(refs) {}
@@ -91,11 +92,6 @@ public:
     };
     friend mask operator|(mask a, mask b) { return (mask)((int)a | (int)b); }
     friend mask operator&(mask a, mask b) { return (mask)((int)a & (int)b); }
-};
-
-class codecvt_base {
-public:
-    enum result { ok, partial, error, noconv };
 };
 
 template <class charT>

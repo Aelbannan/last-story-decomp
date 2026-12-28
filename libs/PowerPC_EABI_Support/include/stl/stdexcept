@@ -39,7 +39,7 @@ private:
 class length_error : public logic_error {
 public:
     explicit length_error(const char* message) : logic_error(message) {}
-    virtual ~length_error() {}  // 0x8069519C
+    // The implicit destructor is at 0x8069519C.
 };
 
 class out_of_range : public logic_error {
