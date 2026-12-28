@@ -121,6 +121,8 @@ public:
 
     size_type size() const { return mSize; }
     bool empty() const { return mSize == 0; }
+    T& operator[](size_type index) { return mData[index]; }
+    const T& operator[](size_type index) const { return mData[index]; }
     T& back() { return mData[mSize - 1]; }
     size_type capacity() const { return mCapacity.first(); }
     static size_type max_size() { return numeric_limits<size_type>::max() / sizeof(T); }
@@ -688,9 +690,10 @@ public:
     using base::size;
     using base::empty;
     size_type capacity() const { return base::capacity(); }
-    // The element is converted, not the pointer to all of them (0x80495788, 0x800DBC1C).
-    T& operator[](size_type index) { return (T&)this->mData[index]; }
-    const T& operator[](size_type index) const { return (const T&)this->mData[index]; }
+    // The element of the base is converted, not the pointer to all of them (0x80495788, 0x800DBC1C). The call of the
+    // base is inferred from the registers in 0x802946BC and 0x80296268, where its result is a value of its own.
+    T& operator[](size_type index) { return (T&)base::operator[](index); }
+    const T& operator[](size_type index) const { return (const T&)base::operator[](index); }
     T& back() { return ((T*)this->mData)[this->mSize - 1]; }  // weak at 0x8031E060
     void push_back(const T& value) { base::push_back(value); }  // 0x8000DE44, 0x8000E18C, 0x800DB3EC, 0x80244CCC
     iterator insert(iterator position, const T& value) {
