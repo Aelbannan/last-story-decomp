@@ -29,7 +29,7 @@ GameLoadTask* GameLoadTask::SetTask(atn::Task* parent, const Option& option) {
 GameLoadTask::GameLoadTask(atn::Task* parent, const Option& option)
     : GameSaveLoadCommon(parent), mState(STATE_INIT), mOption(option), mUseTestHeaders(false), mUnkDB1(false) {
     mBackground = GameLoadBackground::SetTask(this);
-    if (mOption.mSequence.size() != 0) {
+    if (!mOption.mSequence.empty()) {
         ReadSaveDataList();
     } else if (mOption.mMode != 0) {
         StartReadHeaders(-1);

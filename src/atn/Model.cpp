@@ -1918,7 +1918,7 @@ int Model::UpdateMotion(int step) {
                         }
                     }
                     if (mHipsNodeNo >= 0) {
-                        if (strncmp(FileGetLeaf(motion->mHandle.GetName()).c_str(), mHipsMotionName.c_str(), mHipsMotionName.size())) {
+                        if (strncmp(FileGetLeaf(motion->mHandle.GetName()).c_str(), mHipsMotionName.c_str(), mHipsMotionName.length())) {
                             result[mHipsNodeNo].mTranslation.y *= mHipsOffset;
                         }
                     }
@@ -1936,7 +1936,7 @@ int Model::UpdateMotion(int step) {
                         }
                     }
                     if (mHipsNodeNo >= 0) {
-                        if (strncmp(FileGetLeaf(motion->mHandle.GetName()).c_str(), mHipsMotionName.c_str(), mHipsMotionName.size())) {
+                        if (strncmp(FileGetLeaf(motion->mHandle.GetName()).c_str(), mHipsMotionName.c_str(), mHipsMotionName.length())) {
                             buffer[mHipsNodeNo].mTranslation.y *= mHipsOffset;
                         }
                     }

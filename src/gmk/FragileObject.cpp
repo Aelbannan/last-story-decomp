@@ -74,7 +74,7 @@ bool FragileObject::Query() {
         }
         ApplyLightMap(&mModelBefore);
         ApplyLightMap(&mModelAfter);
-        if (mBoundCenterNode.size() != 0 && mModelAfter.mBoundNodeNo < 0) {
+        if (!mBoundCenterNode.empty() && mModelAfter.mBoundNodeNo < 0) {
             mModelAfter.SetBoundNodes(mModelAfter.GetNodeNoByName(mBoundCenterNode.c_str(), 0), -1);
             if (mId == 1010) {
                 mModelAfter.mBoundScale = 10.0f;

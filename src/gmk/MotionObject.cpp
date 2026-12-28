@@ -42,7 +42,7 @@ bool MotionObject::Query() {
         for (int i = 0; i < 8; i++) {
             if (mHasModel[i] != 0) {
                 ApplyLightMap(&mModels[i]);
-                if (mBoundCenterNode.size() != 0 && mModels[i].mBoundNodeNo < 0) {
+                if (!mBoundCenterNode.empty() && mModels[i].mBoundNodeNo < 0) {
                     mModels[i].SetBoundNodes(mModels[i].GetNodeNoByName(mBoundCenterNode.c_str(), 0), -1);
                 }
             }

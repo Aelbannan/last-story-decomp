@@ -50,9 +50,10 @@ public:
 
     C& operator[](unsigned int index) { return mText[index]; }  // inlined in 0x800C6E60
 
-    const C* c_str() const { return mText; }
+    const C* c_str() const { return mText; }  // name from LastWorld_tools.rso
     C operator[](unsigned int index) const { return mText[index]; }  // inlined in 0x80504C04
-    size_t size() const { return strlen(mText); }  // inlined in 0x80097E80; the name follows the standard library
+    size_t length() const { return strlen(mText); }  // name from LastWorld_tools.rso; inlined in 0x80097E80
+    bool empty() const { return length() == 0; }  // name and body from LastWorld_tools.rso
 
 private:
     C mText[N];  // +0x00

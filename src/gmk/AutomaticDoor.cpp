@@ -60,7 +60,7 @@ bool AutomaticDoor::Query() {
         if (mProjectEffect.IsValid()) {
             mModel.CreateTextureProjectEffect();
         }
-        if (mBoundCenterNode.size() != 0 && mModel.mBoundNodeNo < 0) {
+        if (!mBoundCenterNode.empty() && mModel.mBoundNodeNo < 0) {
             mModel.SetBoundNodes(mModel.GetNodeNoByName(mBoundCenterNode.c_str(), 0), -1);
         }
         return true;

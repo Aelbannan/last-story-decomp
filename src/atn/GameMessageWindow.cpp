@@ -381,7 +381,7 @@ static wchar_t sEmptyText[] = L"";  // 0x8087F468, name descriptive: empty text
 
 // Is there a voice for the message.
 inline bool GameTextMessageWindow::HasVoice() const {
-    return mMessage != 0 && mMessage->mVoiceName.size() != 0 && GameVoice::instance_ != 0 &&
+    return mMessage != 0 && !mMessage->mVoiceName.empty() && GameVoice::instance_ != 0 &&
            GameVoice::instance_->HasSound(mMessage->mVoiceName.c_str());
 }
 
@@ -534,7 +534,7 @@ void GameTextMessageWindow::Open(const GameMessage& message, int time, float pri
             mTime = message.mTime;
         }
         if (mTime <= 0) {
-            if (mMessage->mVoiceName.size() != 0) {
+            if (!mMessage->mVoiceName.empty()) {
                 int length = db::GetVoiceLength(mMessage->mVoiceName.c_str());
                 if (length > 0) {
                     mTime = length;
@@ -601,7 +601,7 @@ void GameTextMessageWindow::Reopen(const GameMessage& message, int time, float p
         mTime = message.mTime;
     }
     if (mTime <= 0) {
-        if (mMessage->mVoiceName.size() != 0) {
+        if (!mMessage->mVoiceName.empty()) {
             int length = db::GetVoiceLength(mMessage->mVoiceName.c_str());
             if (length > 0) {
                 mTime = length;

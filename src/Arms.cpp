@@ -26,7 +26,7 @@ Arms::Arms(int category, int number, int c, CharaTask* owner, int unused)
     mMtx.SetIdentity();
     mParam = GetArmsParam(mCategory, mNumber);
     mEffect = GetWeaponEffect(mCategory, mNumber);
-    if (mParam->mFileName.size() != 0) {
+    if (!mParam->mFileName.empty()) {
         std::string name = atn::FileGetNameWithoutExtension(mParam->mFileName.c_str());
         char path[256];
         sprintf(path, "/database/equipment/%s.chr", name.c_str());
