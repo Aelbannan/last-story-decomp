@@ -94,7 +94,7 @@ inline void Em005DoppelGanger::PlayTargetEfp() {
 inline void Em005DoppelGanger::ChangeState(int state) {
     mUnk14BC = state;
     int visible = 1;
-    if (mUnk14BC == 2) {
+    if (mUnk14BC == 0 || mUnk14BC == 2) {
         visible = 0;
     }
     fn_8016E4C4(visible);
