@@ -139,15 +139,14 @@ int PackFile::fn_8046FD7C(FileList* list, const char* path, const char* extensio
         while (dir != 0 && *rest != 0) {
             const char* slash = strstr(rest, "/");
             int length = slash != 0 ? slash - rest : strlen(rest);
-            int first = dir->mFirstDir;
-            int dirCount = dir->mDirCount;
-            dir = 0;
-            for (int i = first; i < first + dirCount; i++) {
+            const Directory* child = 0;
+            for (int i = dir->mFirstDir; i < dir->mFirstDir + dir->mDirCount; i++) {
                 if (strncmp(names + dirNames[i], rest, length) == 0) {
-                    dir = &dirs[i];
+                    child = &dirs[i];
                     break;
                 }
             }
+            dir = child;
             rest += length;
             if (*rest == '/') {
                 rest++;
@@ -165,7 +164,7 @@ int PackFile::fn_8046FD7C(FileList* list, const char* path, const char* extensio
                     count += fn_8046FD7C(list, subPath, extension, flags);
                 }
             }
-            bool all = extension == 0;
+            int all = extension == 0;
             for (int i = dir->mFirstFile; i < dir->mFirstFile + dir->mFileCount; i++) {
                 const char* name = names + fileNames[i];
                 if (all || strcmp(extension, "*") == 0 || FileGetExtension(name) == extension) {

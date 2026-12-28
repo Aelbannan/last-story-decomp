@@ -35,11 +35,11 @@ public:
         return *this == other.c_str();
     }
 
-    // Inlined in 0x800E0F84.
+    // Inlined in 0x800E0F84 and 0x800E114C.
     static_string& operator+=(C c) {
-        size_t length = strlen(mText);
-        mText[length] = c;
-        mText[length + 1] = 0;
+        C* end = mText + strlen(mText);
+        end[0] = c;
+        end[1] = 0;
         return *this;
     }
 

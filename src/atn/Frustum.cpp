@@ -194,7 +194,7 @@ static inline bool IsNear(const AABB& box, const ColliSegment& line) {
 }
 
 // The part of the line behind the plane, false if there is none. Inlined in 0x80050420, the name is descriptive.
-static inline int CutLine(const Plane2& plane, const ColliSegment& line, ColliSegment* result) {
+static inline bool CutLine(const Plane2& plane, const ColliSegment& line, ColliSegment* result) {
     const Vector3* points[2] = {&line.mStart, &line.mEnd};
     float sides[2];
     for (int i = 0; i < 2; i++) {
@@ -202,28 +202,29 @@ static inline int CutLine(const Plane2& plane, const ColliSegment& line, ColliSe
     }
     bool isStartOutside = sides[0] > 0.0f;
     bool isEndOutside = sides[1] > 0.0f;
+    bool isVisible;
     if (isStartOutside && isEndOutside) {
         result->mStart = *points[0];
         result->mEnd = *points[1];
-        return 0;
-    }
-    if (isStartOutside) {
+        isVisible = false;
+    } else if (isStartOutside) {
         float rate = sides[0] / (sides[0] - sides[1]);
         Vector3 point = *points[0] + (*points[1] - *points[0]) * rate;
         result->mStart = point;
         result->mEnd = *points[1];
-        return 1;
-    }
-    if (isEndOutside) {
+        isVisible = true;
+    } else if (isEndOutside) {
         result->mStart = *points[0];
         float rate = sides[0] / (sides[0] - sides[1]);
         Vector3 point = *points[0] + (*points[1] - *points[0]) * rate;
         result->mEnd = point;
-        return 1;
+        isVisible = true;
+    } else {
+        result->mStart = *points[0];
+        result->mEnd = *points[1];
+        isVisible = true;
     }
-    result->mStart = *points[0];
-    result->mEnd = *points[1];
-    return 1;
+    return isVisible;
 }
 
 bool Frustum::fn_80050420(const ColliSegment& line, ColliSegment* result) const {
