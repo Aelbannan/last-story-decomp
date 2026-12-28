@@ -699,24 +699,37 @@ void DrawHelper::DrawWindow(float x, float y, float z, float w, float h, float m
         command->mVertices[i] = vertices;
     }
 
-    // Center and size of the sides; every second one is turned by 90 degrees.
+    // Center and size of the sides; every second one is turned by 90 degrees. The sides are a little longer than the
+    // gap, so that they overlap the corners.
     Vector3 sidePos[4];
     Vector3 sideSize[4];
-    sidePos[0].x = x + cornerWidth + 0.5f * sideWidth;
-    sidePos[0].y = y + 0.5f * cornerHeight;
-    sideSize[0].x = sideWidth + 2.0f * (0.001f * cornerWidth);
+    float overlapX = 0.001f * cornerWidth;
+    float overlapY = 0.001f * cornerHeight;
+    // First the upper left corner of each side, then half of its size is added. The two steps are inferred from the
+    // registers.
+    sidePos[0].x = x + cornerWidth;
+    sidePos[0].y = y;
+    sidePos[1].x = x + (w - cornerWidth);
+    sidePos[1].y = y + cornerHeight;
+    sidePos[2].x = x + cornerWidth;
+    sidePos[2].y = y + (h - cornerHeight);
+    sidePos[3].x = x;
+    sidePos[3].y = y + cornerHeight;
+    sidePos[0].x += 0.5f * sideWidth;
+    sidePos[0].y += 0.5f * cornerHeight;
+    sidePos[1].x += 0.5f * cornerWidth;
+    sidePos[1].y += 0.5f * sideHeight;
+    sidePos[2].x += 0.5f * sideWidth;
+    sidePos[2].y += 0.5f * cornerHeight;
+    sidePos[3].x += 0.5f * cornerWidth;
+    sidePos[3].y += 0.5f * sideHeight;
+    sideSize[0].x = sideWidth + 2.0f * overlapX;
     sideSize[0].y = cornerHeight;
-    sidePos[1].x = x + (w - cornerWidth) + 0.5f * cornerWidth;
-    sidePos[1].y = y + cornerHeight + 0.5f * sideHeight;
-    sideSize[1].x = sideHeight + 2.0f * (0.001f * cornerHeight);
+    sideSize[1].x = sideHeight + 2.0f * overlapY;
     sideSize[1].y = cornerWidth;
-    sidePos[2].x = x + cornerWidth + 0.5f * sideWidth;
-    sidePos[2].y = y + (h - cornerHeight) + 0.5f * cornerHeight;
-    sideSize[2].x = sideWidth + 2.0f * (0.001f * cornerWidth);
+    sideSize[2].x = sideWidth + 2.0f * overlapX;
     sideSize[2].y = cornerHeight;
-    sidePos[3].x = x + 0.5f * cornerWidth;
-    sidePos[3].y = y + cornerHeight + 0.5f * sideHeight;
-    sideSize[3].x = sideHeight + 2.0f * (0.001f * cornerHeight);
+    sideSize[3].x = sideHeight + 2.0f * overlapY;
     sideSize[3].y = cornerWidth;
     for (int i = 0; i < 4; i++) {
         TextureVertex* vertices = mCommands.NewArray<TextureVertex>(4);

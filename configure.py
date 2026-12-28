@@ -694,7 +694,7 @@ config.libs.append({
         Object(NonMatching, "atn/ModelDraw.cpp"),
         Object(Matching, "atn/ModelDrawSetup.cpp"),
         Object(Matching, "atn/ModelInstance.cpp"),
-        Object(NonMatching, "atn/DrawHelper.cpp"),
+        Object(Matching, "atn/DrawHelper.cpp"),
         Object(Matching, "unk/unk_8087EED0.cpp"),
         Object(Matching, "atn/AABB.cpp"),
         Object(NonMatching, "atn/GraphicsDevice.cpp"),
