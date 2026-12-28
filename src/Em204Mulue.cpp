@@ -643,7 +643,8 @@ void Em204Mulue::SelectAction() {
         float angle = atn::NormalizeDegree(
             atn::RadToDeg(atn::GetRotationFromDirection(difference.GetNormalize()).y - GetRotation().y));
         CharaTask* player = PlayerManager::instance_->GetCharaTop();
-        if (mAfterSpinTimer >= 60 && (player->HasBufferedSkill(156, 0) || player->HasBufferedSkill(160, 0))) {
+        if (mAfterSpinTimer >= 60 && (player->HasBufferedSkill(db::SKILL_ID_DIFFUSE_HOLY_WEAK, 0) ||
+                                      player->HasBufferedSkill(db::SKILL_ID_DIFFUSE_SHINING_WEAK, 0))) {
             if (!GameTask::instance_->GetLocalFlag(220)) {
                 GameTask::instance_->SetLocalFlag(220, 1);
             }
@@ -1084,7 +1085,8 @@ void Em204Mulue::UpdateSpinBack() {
             if (mStaggerHitCount != 1 || mActionTimer > 70.0f) {
                 StartSpinEnd();
                 CharaTask* player = PlayerManager::instance_->GetCharaTop();
-                if (player->HasBufferedSkill(156, 0) || player->HasBufferedSkill(160, 0)) {
+                if (player->HasBufferedSkill(db::SKILL_ID_DIFFUSE_HOLY_WEAK, 0) ||
+                    player->HasBufferedSkill(db::SKILL_ID_DIFFUSE_SHINING_WEAK, 0)) {
                     if (!GameTask::instance_->GetLocalFlag(220)) {
                         GameTask::instance_->SetLocalFlag(220, 1);
                     }

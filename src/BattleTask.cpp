@@ -1894,7 +1894,7 @@ void BattleTask::PlayExplosion(CharaTask* attacker, const db::Skill* skill, cons
     param.mPosition = position;
     param.mRotation = rotation;
     param.mUseOwnSkill = useOwnSkill;
-    EventHookList::GetInstance()->Call(15, attacker, &param);
+    EventHookList::GetInstance()->Call(EventHookList::EVENT_EXPLOSION, attacker, &param);
 }
 
 // 0x800FB4B0
@@ -2425,7 +2425,7 @@ int BattleTask::ApplyHit(AttackInfo& info) {
             }
         }
     }
-    if (target->HasBufferedSkill(20320, 0)) {
+    if (target->HasBufferedSkill(db::SKILL_ID_DIFFUSE_HOLY_CIRCLE, 0)) {
         info.mFlags |= AttackInfo::FLAG_PROTECTED;
         info.mResultFlags |= AttackInfo::FLAG_PROTECTED;
     }
@@ -2822,51 +2822,53 @@ int BattleTask::ApplyHit(AttackInfo& info) {
                     float value = 0.0f;
                     int type = db::GetPlayerTypeFromCharaId(player->GetCharaId());
                     switch (type) {
-                    case 0:
-                        if (targetType == 1 || targetType == 9 || targetType == 10) {
+                    case db::PLAYER_TYPE_ELZA:
+                        if (targetType == db::PLAYER_TYPE_KANAN || targetType == db::PLAYER_TYPE_AL ||
+                            targetType == db::PLAYER_TYPE_KANAN_TORN_DRESS) {
                             value = 0.3f;
                         } else if (targetType != type) {
                             value = 0.1f;
                         }
                         break;
-                    case 1:
-                    case 9:
-                    case 10:
-                        if (targetType == 0) {
+                    case db::PLAYER_TYPE_KANAN:
+                    case db::PLAYER_TYPE_AL:
+                    case db::PLAYER_TYPE_KANAN_TORN_DRESS:
+                        if (targetType == db::PLAYER_TYPE_ELZA) {
                             value = 0.3f;
                         } else if (targetType != type) {
                             value = 0.1f;
                         }
                         break;
-                    case 2:
-                        if (targetType == 0) {
+                    case db::PLAYER_TYPE_QUARK:
+                        if (targetType == db::PLAYER_TYPE_ELZA) {
                             value = 0.25f;
                         } else if (targetType != type) {
                             value = 0.1f;
                         }
                         break;
-                    case 4:
+                    case db::PLAYER_TYPE_YURIS:
                         if (targetType != type) {
                             value = 0.1f;
                         }
                         break;
-                    case 6:
-                        if (targetType == 1 || targetType == 9 || targetType == 10 || targetType == 5) {
+                    case db::PLAYER_TYPE_JACKAL:
+                        if (targetType == db::PLAYER_TYPE_KANAN || targetType == db::PLAYER_TYPE_AL ||
+                            targetType == db::PLAYER_TYPE_KANAN_TORN_DRESS || targetType == db::PLAYER_TYPE_MANAMIA) {
                             value = 0.2f;
-                        } else if (targetType == 3) {
+                        } else if (targetType == db::PLAYER_TYPE_SEIREN) {
                             value = 0.3f;
                         } else if (targetType != type) {
                             value = 0.1f;
                         }
                         break;
-                    case 3:
-                        if (targetType == 6) {
+                    case db::PLAYER_TYPE_SEIREN:
+                        if (targetType == db::PLAYER_TYPE_JACKAL) {
                             value = 0.3f;
                         } else if (targetType != type) {
                             value = 0.1f;
                         }
                         break;
-                    case 5:
+                    case db::PLAYER_TYPE_MANAMIA:
                         if (targetType != type) {
                             value = 0.15f;
                         }
@@ -4107,7 +4109,8 @@ void BattleTask::UpdateHate() {
                                 hate.mSkillHate[j] = 0.4f * hate.mSkillHate[j];
                             }
                             int type = db::GetPlayerTypeFromCharaId(target->GetCharaId());
-                            if ((type >= 9 && type <= 10) || type == 1) {
+                            if ((type >= db::PLAYER_TYPE_AL && type <= db::PLAYER_TYPE_KANAN_TORN_DRESS) ||
+                                type == db::PLAYER_TYPE_KANAN) {
                                 hate.mSkillHate[j] = 0.7f * hate.mSkillHate[j];
                             }
                             hate.mSkillHateTime[j] = 600;
@@ -4144,7 +4147,7 @@ void BattleTask::UpdateHate() {
                     const AiTarget* aiTarget2 =
                         AIManager::Instance() != 0 ? AIManager::Instance()->FindTargetByChara(target) : 0;
                     PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetCharaTop() : 0;
-                    if (aiTarget != 0 && aiTarget->mType == 0 && aiTarget->mChara == target) {
+                    if (aiTarget != 0 && aiTarget->mType == AiTarget::TYPE_CHARA && aiTarget->mChara == target) {
                         hate.mBonusHate[j] += 2000;
                     } else if (aiTarget2 != 0) {
                         hate.mBonusHate[j] += (aiTarget2->mUnk2C + 1) * 200;
@@ -6019,18 +6022,20 @@ void BattleTask::UpdateHelpData() {
             if (chara->IsFriend() && other->IsFriend()) {
                 int type = db::GetPlayerTypeFromCharaId(chara->GetCharaId());
                 int otherType = db::GetPlayerTypeFromCharaId(other->GetCharaId());
-                if (type == 1 || type == 9 || type == 10) {
-                    if (otherType == 0) {
+                if (type == db::PLAYER_TYPE_KANAN || type == db::PLAYER_TYPE_AL ||
+                    type == db::PLAYER_TYPE_KANAN_TORN_DRESS) {
+                    if (otherType == db::PLAYER_TYPE_ELZA) {
                         value += 200;
                     }
-                } else if (type == 6) {
-                    if (otherType == 1 || otherType == 9 || otherType == 10 || otherType == 5) {
+                } else if (type == db::PLAYER_TYPE_JACKAL) {
+                    if (otherType == db::PLAYER_TYPE_KANAN || otherType == db::PLAYER_TYPE_AL ||
+                        otherType == db::PLAYER_TYPE_KANAN_TORN_DRESS || otherType == db::PLAYER_TYPE_MANAMIA) {
                         value += 100;
-                    } else if (otherType == 3) {
+                    } else if (otherType == db::PLAYER_TYPE_SEIREN) {
                         value += 200;
                     }
-                } else if (type == 3) {
-                    if (otherType == 6) {
+                } else if (type == db::PLAYER_TYPE_SEIREN) {
+                    if (otherType == db::PLAYER_TYPE_JACKAL) {
                         value += 200;
                     }
                 }
@@ -6098,7 +6103,7 @@ float BattleTask::CalcMoveSpeed(const CharaTask* chara, float speed) {
 float BattleTask::CalcChantSpeed(const CharaTask* chara, float speed) {
     speed *= 1.0f + chara->mStatus.mBaseParam.mAgi / 2000.0f;
     if (chara->mType == CharaTask::TYPE_PLAYER || chara->mType == CharaTask::TYPE_FRIEND) {
-        speed *= chara->HasBufferedSkill(20415, 0) ? 2.0f : 1.4f;
+        speed *= chara->HasBufferedSkill(db::SKILL_ID_CURE_BOOST, 0) ? 2.0f : 1.4f;
     }
     speed *= chara->mStatus.GetMotionSpeedRate();
     speed += speed * chara->mStatus.CalcBuffSPTotal(db::wp::SP_TYPE_CASTUP, -1) / 100.0f;
@@ -6180,7 +6185,7 @@ bool BattleTask::CheckAutoSkill(int skillGrowth, const CharaTask* chara, const C
 // 0x8010CF28
 void BattleTask::StartAutoSkill(int skillGrowth, CharaTask* chara, CharaTask* target) {
     switch (skillGrowth) {
-    case 4:
+    case db::SKILL_GROWTH_STEAL:
         if (chara != 0 && target != 0) {
             int treasureId = target->GetParam() != 0 ? target->GetParam()->mTreasureId : 0;
             if (treasureId > 0) {
@@ -6214,15 +6219,15 @@ void BattleTask::StartAutoSkill(int skillGrowth, CharaTask* chara, CharaTask* ta
             }
         }
         break;
-    case 7:
-    case 8:
-    case 46:
-    case 47:
+    case db::SKILL_GROWTH_MAGIC_GUARD:
+    case db::SKILL_GROWTH_MAGIC_GUARD_2:
+    case db::SKILL_GROWTH_MAGIC_REFLECT:
+    case db::SKILL_GROWTH_MAGIC_REFLECT_2:
         if (chara != 0 && !chara->IsPlayer()) {
             AddLogEvent(LOG_EVENT_FRIEND_GROWTH_SKILL, chara, skillGrowth, 0);
         }
         break;
-    case 5:
+    case db::SKILL_GROWTH_UTSUSEMI:
         if (chara != 0) {
             chara->StartAvoid(-chara->GetDirection() * 0.2f);
             const atn::Model* model = chara->GetModel();

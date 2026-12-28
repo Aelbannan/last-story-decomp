@@ -87,7 +87,7 @@ ShopBase::ShopBase(atn::Task* parent, int shopType, int shopNo, int town)
     folder->AddBool("disableGlobalFlag", &mDisableGlobalFlag, 0, 0);
     folder->AddInt("gameChapter", &mGameChapter, 0, MONEY_MAX, 1, 0, 0);
 
-    if (mShopType == 2 && shopNo == 2) {
+    if (mShopType == SHOP_TYPE_SERVICE && shopNo == 2) {
         mShopFile.LoadRequest("database/shop/color_shop.csv");
     } else {
         char path[256];
@@ -493,7 +493,7 @@ void ShopBase::DrawMarketPrice(int id) {
     int num = Inventory::instance_->GetItemNum(id);
     int average = gMarketTask->GetAveragePrice(id);
     int price = gMarketTask->GetPrice(id);
-    if (mShopType == 4) {
+    if (mShopType == SHOP_TYPE_ONLY_SELL) {
         price = 1.2f * price;
     }
     int profit = 0;
@@ -551,7 +551,7 @@ void ShopBase::DrawEquipDetails(int id) {
     const EquipParam* lower = 0;
     if (armor != 0) {
         if (db::IsArmorDress(armor)) {
-            lower = db::GetEquipParam(1, armor->mNumber);
+            lower = db::GetEquipParam(EquipParam::CATEGORY_LOWER, armor->mNumber);
         }
         param = armor;
         isWeapon = 0;
@@ -866,8 +866,8 @@ struct SellItemLess {
 
 void ShopBase::MakeSellList() {
     OwnedItem entry;
-    float itemRate = mShopType == 4 ? 2.0f : 1.0f;
-    float marketRate = mShopType == 4 ? 1.2f : 1.0f;
+    float itemRate = mShopType == SHOP_TYPE_ONLY_SELL ? 2.0f : 1.0f;
+    float marketRate = mShopType == SHOP_TYPE_ONLY_SELL ? 1.2f : 1.0f;
 
     mSellItems.clear();
     for (int i = 0; i < Inventory::ITEM_MAX; i++) {

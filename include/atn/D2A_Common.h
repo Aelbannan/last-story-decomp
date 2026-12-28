@@ -22,6 +22,16 @@ struct D2AOutTransform {
     Color mColor;   // +0x08
 };
 
+// Kinds of parts, D2A_Common::mType and the first argument of D2A_Data::AddPart. The names are those of the classes.
+enum PartType {
+    PART_TEXTURE = 0,
+    PART_MESSAGE = 1,
+    PART_FRAME = 2,
+    PART_WINDOW = 3,
+    PART_LINE = 4,
+    PART_REFERENCE = 5,
+};
+
 class D2A_Common;
 class D2A_Data;
 

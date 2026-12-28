@@ -93,7 +93,7 @@ int Item::ScriptTrigger(ScriptParam* param) {
         mTimer = mPoint->mIntParams[2];
         break;
     }
-    EventHookList::GetInstance()->Call(11, this, param);
+    EventHookList::GetInstance()->Call(EventHookList::EVENT_GIMMICK_STATE, this, param);
     return param->mState;
 }
 

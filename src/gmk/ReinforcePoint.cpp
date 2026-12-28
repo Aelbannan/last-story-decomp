@@ -174,7 +174,7 @@ void ReinforcePoint::Execute() {
         if (GameUI::instance_ != 0 && mState == 3) {
             GameUI::instance_->StartCenterMessage(1, 30, 0);
         }
-        EventHookList::GetInstance()->Call(10, this, mChara);
+        EventHookList::GetInstance()->Call(EventHookList::EVENT_REINFORCE, this, mChara);
     }
 }
 

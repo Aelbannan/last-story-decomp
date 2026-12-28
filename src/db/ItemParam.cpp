@@ -247,7 +247,7 @@ int CanSell(const db::Item* item) {
         if ((db::GetWeaponByItemId(item->mId)->mFlags & ArmsParam::FLAG_NO_SELL) == ArmsParam::FLAG_NO_SELL) {
             return 0;
         }
-        if (item->mId == 100621 &&  // 「真のなまくら剣」
+        if (item->mId == ITEM_DULL_SWORD_TRUE &&
             GameTask::instance_ != 0 &&
             GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_SECOND_PLAYTHROUGH) == 0) {
             return 0;

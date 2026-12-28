@@ -25,6 +25,7 @@
 #include "boost/function.hpp"
 #include "db/Database.h"
 #include "db/Skill.h"
+#include "gmk/Cannonball.h"
 #include "gmk/ScriptParam.h"
 
 // Points that the tackle can go to.
@@ -150,7 +151,7 @@ bool Em208Queen::Query() {
 inline void Em208Queen::UpdateRoar() {
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
         ClearBufferedSkills();
-        SetAction(6);
+        SetAction(ACTION_MODE_WAIT);
     } else if (mActionTimer == 50) {
         const db::Skill* skill = db::GetSkill(db::SKILL_ID_UNDERGROUND_QUEEN_ROAR);
         atn::Vector3 position(-450.0f, 0.0f, -1100.0f);
@@ -522,7 +523,7 @@ void Em208Queen::UpdateJump() {
             atn::swprintf(text, gGameTextList->GetText(ID_LOG_ENSP_QUEEN_HUNGRY), mIdTable->mName);
             BattleTask::instance_->AddLogMessage(text);
         }
-        SetAction(6);
+        SetAction(ACTION_MODE_WAIT);
         return;
     }
     if (mModel.GetMotionFrame(0) > 36.0f && mModel.GetMotionFrame(0) <= 56.0f) {
@@ -563,7 +564,7 @@ void Em208Queen::UpdateJump() {
 void Em208Queen::UpdateCatch() {
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
         if (mMouthChara == 0 && mMouthGimmick == 0) {
-            SetAction(6);
+            SetAction(ACTION_MODE_WAIT);
         } else {
             mNowHungryRate += 0.3f;
             ResetAction();
@@ -612,7 +613,8 @@ void Em208Queen::UpdateCatch() {
         float gimmickDistance = 1e16f;
         for (GimmickCommon* gimmick = GimmickManager::instance_->GetHead(); gimmick != 0;
              gimmick = gimmick->GetNext()) {
-            if (gimmick->GetKind() == GimmickCommon::KIND_CANNONBALL && gimmick->GetState() == 1) {
+            if (gimmick->GetKind() == GimmickCommon::KIND_CANNONBALL &&
+                gimmick->GetState() == gmk::Cannonball::STATE_SET) {
                 float distance = (gimmick->GetPosition() - center).GetSquareLengthXZ();
                 if (distance < 35.0f * 35.0f && distance < gimmickDistance) {
                     mMouthGimmick = gimmick;
@@ -652,7 +654,7 @@ void Em208Queen::UpdateCatch() {
 
 void Em208Queen::UpdateEating() {
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
-        SetAction(6);
+        SetAction(ACTION_MODE_WAIT);
         return;
     }
     if (mActionTimer == 5 && mMouthChara != 0) {
@@ -678,7 +680,7 @@ void Em208Queen::UpdateEating() {
 
 void Em208Queen::UpdateSpitOut() {
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
-        SetAction(6);
+        SetAction(ACTION_MODE_WAIT);
         return;
     }
     if (mActionTimer == 5) {
@@ -714,7 +716,7 @@ void Em208Queen::UpdateSpitOut() {
 
 void Em208Queen::UpdateBite() {
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
-        SetAction(6);
+        SetAction(ACTION_MODE_WAIT);
         return;
     }
     if (mActionTimer == 5) {
@@ -760,7 +762,7 @@ void Em208Queen::UpdateDown() {
         }
     } else if (mActionState == 2) {
         if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
-            SetAction(6);
+            SetAction(ACTION_MODE_WAIT);
         }
     }
 }
@@ -797,7 +799,7 @@ void Em208Queen::UpdateTackle() {
             }
             switch (mAfterTackleAction) {
             case 6:
-                SetAction(6);
+                SetAction(ACTION_MODE_WAIT);
                 return;
             case 7:
                 StartJump(0, atn::Vector3(0.0f, 0.0f, 0.0f));
@@ -916,7 +918,7 @@ void Em208Queen::StartTackle(int next, CharaTask* target) {
     mUnk1514 = 0;
     const gs::WarpPoint* point = GameTask::instance_->GetCurrentScene()->FindPoint(mTacklePointId);
     if (point == 0) {
-        SetAction(6);
+        SetAction(ACTION_MODE_WAIT);
     } else {
         mTackleGoal = point->mPosition;
     }

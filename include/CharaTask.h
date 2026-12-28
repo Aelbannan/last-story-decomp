@@ -350,6 +350,7 @@ public:
         CTRL_SUB_SWAP_POS = 63,                 // ControlSwapPos
         CTRL_SUB_AVOID = 64,                    // ControlAvoid
         CTRL_SUB_ABSORBED = 65,                 // ControlAbsorbed
+        CTRL_SUB_STICK_SWORD_SP = 67,           // ControlStickSwordSp, from the cast in IsControlEnd
         CTRL_SUB_PUSHED_DOWN = 68,              // ControlPushedDown
         CTRL_SUB_PUSHED_AVOID = 69,             // ControlPushedAvoid
         CTRL_SUB_STOOL = 71,                    // ControlStool

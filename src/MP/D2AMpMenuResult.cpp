@@ -474,8 +474,8 @@ void D2AMpMenuResult::SetOwnResult() {
     atn::static_vector<PlayerInfo, PLAYER_MAX>& players = result->mPlayers;
     for (int i = 0; i < (int)players.size(); i++) {
         if (own->mId == players[i].mId && own->mTeam == players[i].mTeam && players[i].mValid == 1) {
-            int id1 = gManager2->GetHealerChara(1);
-            int id2 = gManager2->GetHealerChara(2);
+            int id1 = gManager2->GetHealerChara(GAME_MODE_TEAM);
+            int id2 = gManager2->GetHealerChara(GAME_MODE_RAID);
             if (id1 != players[i].mSetting.mChara && id2 != players[i].mSetting.mChara) {
                 const atn::net::Manager::Player& console = gManager2->mResultConsoles[players[i].mId];
                 const db::CharaIdTable* chara =

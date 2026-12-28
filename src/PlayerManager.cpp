@@ -59,9 +59,9 @@ void PlayerManager::StartAll() {
     PlayerTask* player = mHead;
     while (player != 0) {
         if (mHead == player) {
-            player->SetType(0);
+            player->SetType(CharaTask::TYPE_PLAYER);
         } else {
-            player->SetType(3);
+            player->SetType(CharaTask::TYPE_FRIEND);
         }
         player->ResetControl(0, 0, 0);
         player->SetTaskPause(0);
@@ -74,8 +74,8 @@ void PlayerManager::SetLeader(PlayerTask* player, int swapScriptId) {
     if (mHead == player) {
         return;
     }
-    mHead->SetType(3);
-    player->SetType(0);
+    mHead->SetType(CharaTask::TYPE_FRIEND);
+    player->SetType(CharaTask::TYPE_PLAYER);
     if (player->IsFreezeTask()) {
         player->Activate();
     }

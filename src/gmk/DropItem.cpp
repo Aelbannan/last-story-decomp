@@ -499,7 +499,7 @@ int DropItem::ScriptTrigger(ScriptParam* param) {
     param->mUnk04 = mItemId;
     param->mUnk08 = mItemNum;
     param->mPosition = mPosition;
-    EventHookList::GetInstance()->Call(11, this, param);
+    EventHookList::GetInstance()->Call(EventHookList::EVENT_GIMMICK_STATE, this, param);
     return mState;
 }
 
@@ -554,7 +554,7 @@ int DropItem::GetEffectNo(int itemId) {
     } else if (db::IsArmorItemId(itemId)) {
         const EquipParam* armor = db::GetArmorByItemId(itemId);
         if (armor != 0) {
-            if (armor->mCategory == 0 || armor->mCategory == 2) {
+            if (armor->mCategory == EquipParam::CATEGORY_UPPER || armor->mCategory == EquipParam::CATEGORY_UPPER_2) {
                 kind = 2;
             } else {
                 kind = 3;

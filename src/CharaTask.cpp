@@ -260,7 +260,7 @@ CharaTask::CharaTask(atn::Task* parent, int type, int charaId)
     if (IsNpc()) {
         mAiNo = 0;
     }
-    if (type != 5 && charaId != -1) {
+    if (type != TYPE_GIMMICK && charaId != -1) {
         mIdTable = db::GetCharaIdTableFromCharaId(mCharaId);
         if (mIdTable == 0) {
             if (atn::ErrorMessage::instance_ != 0) {
@@ -5226,7 +5226,7 @@ void CharaTask::EquipSpecialArms(int kind, int id, int notify) {
     }
     mTempArmsLoading = 1;
     if (notify) {
-        EventHookList::GetInstance()->Call(9, this, &id);
+        EventHookList::GetInstance()->Call(EventHookList::EVENT_SPECIAL_ARMS, this, &id);
     }
 }
 
@@ -5243,7 +5243,7 @@ void CharaTask::RemoveSpecialArms(int notify) {
             ChangeArms(0, 0, 0);
         }
         if (notify) {
-            EventHookList::GetInstance()->Call(9, this, 0);
+            EventHookList::GetInstance()->Call(EventHookList::EVENT_SPECIAL_ARMS, this, 0);
         }
     }
 }
@@ -5508,7 +5508,7 @@ void CharaTask::StartHitReaction(int hitId, const atn::Vector3& direction, const
         event.mDirection = info->mDirection * 5.0f;
         event.mFlags |= 0x10000;
     }
-    EventHookList::GetInstance()->Call(14, this, &event);
+    EventHookList::GetInstance()->Call(EventHookList::EVENT_HIT_FORCE, this, &event);
     if (HasDragTarget()) {
         ReleaseDragged();
     }
@@ -5865,8 +5865,9 @@ void CharaTask::ApplyDamage(AttackInfo& info) {
             !mStatus.IsDefenseDown() && !(atn::Abs(mStatus.mBaseParam.mPhysicalAvoidRate) < FLT_EPSILON)) {
             flags |= AttackInfo::FLAG_GUARDED;
         }
-        if (BattleTask::instance_ != 0 && BattleTask::instance_->CheckAutoSkill(5, this, this)) {
-            BattleTask::instance_->StartAutoSkill(5, this, this);
+        if (BattleTask::instance_ != 0 &&
+            BattleTask::instance_->CheckAutoSkill(db::SKILL_GROWTH_UTSUSEMI, this, this)) {
+            BattleTask::instance_->StartAutoSkill(db::SKILL_GROWTH_UTSUSEMI, this, this);
             flags |= AttackInfo::FLAG_AVOIDED;
         }
         if ((ignore & AttackInfo::FLAG_CRITICAL) != AttackInfo::FLAG_CRITICAL && info.mTarget != 0) {
@@ -6121,7 +6122,7 @@ int CharaTask::GetMagicGuardType(CharaTask* attacker, const db::Skill* skill, co
                 (mStatus.mSkillFlags & db::Skill::FLAG_NO_DAMAGE) == db::Skill::FLAG_NO_DAMAGE) {
                 guard = true;
             }
-            if (BattleTask::instance_->CheckAutoSkill(8, this, attacker)) {
+            if (BattleTask::instance_->CheckAutoSkill(db::SKILL_GROWTH_MAGIC_GUARD_2, this, attacker)) {
                 guard = true;
             }
             if (direction.Dot(-GetDirection()) > -0.70710677f && guard) {
@@ -6759,7 +6760,7 @@ void CharaTask::StartAttackTo(const db::Skill* skill, const atn::Vector3& target
         direction = GetDirection();
     }
     if (mMainArms != 0) {
-        mMainArms->VFunc04(atn::constant::VEC3_ZERO, atn::constant::VEC3_ZERO, 0, 200);
+        mMainArms->VFunc04(atn::constant::VEC3_ZERO, atn::constant::VEC3_ZERO, 0, db::SKILL_ID_MELEE);
     }
     if (forceJump == 0 &&
         (mHide || Config::Order()->GetPlayerConfig().mDashAttack == 0 || rest < mStatus.mBaseParam.mRange)) {
@@ -6820,7 +6821,7 @@ void CharaTask::StartAttackNext(const db::Skill* skill, const atn::Vector3& targ
         SetSkill(db::GetSkill(db::SKILL_ID_MELEE));
     }
     if (mMainArms != 0) {
-        mMainArms->VFunc04(atn::constant::VEC3_ZERO, atn::constant::VEC3_ZERO, 0, 200);
+        mMainArms->VFunc04(atn::constant::VEC3_ZERO, atn::constant::VEC3_ZERO, 0, db::SKILL_ID_MELEE);
     }
     atn::Vector3 direction = target - mPosition;
     direction.y = 0.0f;
@@ -6843,7 +6844,7 @@ void CharaTask::StartMultiAttack(const db::Skill* skill, const atn::Vector3& tar
         SetSkill(db::GetSkill(db::SKILL_ID_MELEE));
     }
     if (mMainArms != 0) {
-        mMainArms->VFunc04(atn::constant::VEC3_ZERO, atn::constant::VEC3_ZERO, 0, 200);
+        mMainArms->VFunc04(atn::constant::VEC3_ZERO, atn::constant::VEC3_ZERO, 0, db::SKILL_ID_MELEE);
     }
     atn::Vector3 direction = target - mPosition;
     direction.y = 0.0f;
@@ -6866,7 +6867,7 @@ void CharaTask::StartSideWallAttack(const db::Skill* skill, const atn::Vector3& 
         SetSkill(db::GetSkill(db::SKILL_ID_MELEE));
     }
     if (mMainArms != 0) {
-        mMainArms->VFunc04(atn::constant::VEC3_ZERO, atn::constant::VEC3_ZERO, 0, 200);
+        mMainArms->VFunc04(atn::constant::VEC3_ZERO, atn::constant::VEC3_ZERO, 0, db::SKILL_ID_MELEE);
     }
     atn::Vector3 direction = target - mPosition;
     direction.y = 0.0f;
@@ -6889,7 +6890,7 @@ void CharaTask::StartSwapAttack(const db::Skill* skill, CharaTask* target) {
         SetSkill(db::GetSkill(db::SKILL_ID_MELEE));
     }
     if (mMainArms != 0) {
-        mMainArms->VFunc04(atn::constant::VEC3_ZERO, atn::constant::VEC3_ZERO, 0, 200);
+        mMainArms->VFunc04(atn::constant::VEC3_ZERO, atn::constant::VEC3_ZERO, 0, db::SKILL_ID_MELEE);
     }
     target->StartSwapped();
     SetProgramControl(new (MEMORY_TAG_0, "", "", 0) chr::ControlSwapAttack(this, target));
@@ -7150,7 +7151,7 @@ int CharaTask::IsControlEnd() const {
     }
     chr::ControlBase* control = mControl.get();
     if (control != 0) {
-        if (mCtrlModeSub == 0x43) {
+        if (mCtrlModeSub == CTRL_SUB_STICK_SWORD_SP) {
             return static_cast<chr::ControlStickSwordSp*>(control)->IsEnd();
         }
         if (mCtrlModeSub == CTRL_SUB_KNOCKDOWN) {
@@ -7217,7 +7218,7 @@ void CharaTask::StartChantControl(const atn::Vector3& position, CharaTask* targe
         return;
     }
     AiTarget* aiTarget = gAIManager != 0 ? gAIManager->FindTarget(this, skill) : 0;
-    if (aiTarget != 0 && aiTarget->mType == 0 && aiTarget->mChara != 0) {
+    if (aiTarget != 0 && aiTarget->mType == AiTarget::TYPE_CHARA && aiTarget->mChara != 0) {
         if (!aiTarget->mChara->IsUntargetable() && aiTarget->mChara->IsLiving() &&
             !mStatus.CheckCondition(CharaStatus::COND_SHADE) && !mStatus.CheckCondition(CharaStatus::COND_CHARM)) {
             target = aiTarget->mChara;
@@ -7456,7 +7457,7 @@ void CharaTask::StartAttractHate(const AttractHateParam& param) {
         for (; player != 0; player = player->GetNext()) {
             if (player->IsLiving() && !player->IsUntargetable()) {
                 int type = db::GetPlayerTypeFromCharaId(player->mCharaId);
-                if (type == 11 || type == 14) {
+                if (type == db::PLAYER_TYPE_LOTTA || type == db::PLAYER_TYPE_LOTTA_DG019) {
                     BattleCharaTask::NextActionCommand command(
                         BattleCharaTask::NextActionCommand::COMMAND_FOLLOW_PLAYER);
                     command.mTime = 90;
@@ -8296,7 +8297,8 @@ void CharaTask::ResetControl(int keepHide, int keepGuard, int keepChant) {
 
 // 0x8016F368
 bool CharaTask::IsSameSideType(int type) const {
-    return mType == type || (mType == TYPE_PLAYER && type == 3) || (mType == TYPE_FRIEND && type == 0);
+    return mType == type || (mType == TYPE_PLAYER && type == TYPE_FRIEND) ||
+           (mType == TYPE_FRIEND && type == TYPE_PLAYER);
 }
 
 // 0x8016F3D0

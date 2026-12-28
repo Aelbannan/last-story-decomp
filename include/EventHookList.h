@@ -10,6 +10,20 @@
 // lies behind the globals of ApplySkill.cpp, so its function was made at the first use, like that of a template.
 class EventHookList : public atn::Singleton<EventHookList> {
 public:
+    // The events, names descriptive from the callers and from MP::Manager2::OnEvent. Nothing calls 13.
+    enum {
+        EVENT_DEFEAT = 5,                 // a character is down for good
+        EVENT_ITEM_APPLIED = 6,           // ApplySkillEvent of ApplySkill.h
+        EVENT_SKILL_APPLIED = 7,          // the same
+        EVENT_SPECIAL_ENEMY_DAMAGED = 8,  // SpecialEnemyBase
+        EVENT_SPECIAL_ARMS = 9,           // a character gets or loses special arms
+        EVENT_REINFORCE = 10,             // a character appears at a gmk::ReinforcePoint
+        EVENT_GIMMICK_STATE = 11,
+        EVENT_SHOT = 12,                  // Bullet and HomingBullet
+        EVENT_HIT_FORCE = 14,             // sent as MESSAGE_HIT_FORCE
+        EVENT_EXPLOSION = 15
+    };
+
     // The event decides what the pointers are: a gimmick and its gmk::ScriptParam for event 11, a character and its
     // AttackInfo for event 8 (0x805A4F84), a character and an int for event 9 (0x8014F698), a Bullet and its
     // BulletEvent for event 12. These classes have no common base.

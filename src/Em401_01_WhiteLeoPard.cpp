@@ -350,7 +350,7 @@ void Em401_01_WhiteLeoPard::UpdateMove() {
         if (GameTask::instance_->GetLocalFlag(61) == 0) {
             rate *= 0.7f;
             if (distance < mAttackDistance && mAttackWaitTimer > mInterval) {
-                AttackAITarget(200);
+                AttackAITarget(db::SKILL_ID_MELEE);
                 mAttackWaitTimer = 0;
                 mAttackTimer++;
                 return;
@@ -372,7 +372,7 @@ void Em401_01_WhiteLeoPard::UpdateMove() {
             }
         } else if (mAttackWaitTimer > mInterval) {
             if (distance < mAttackDistance) {
-                AttackAITarget(200);
+                AttackAITarget(db::SKILL_ID_MELEE);
                 mAttackWaitTimer = 0;
                 mAttackTimer++;
                 return;

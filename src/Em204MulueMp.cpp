@@ -1033,7 +1033,7 @@ void Em204MulueMp::GetSyncState(SyncState* state) {
 void Em204MulueMp::SetSyncState(const SyncState* state) {
     const MulueSyncState* mulueState = static_cast<const MulueSyncState*>(state);
     int color = mColorType;
-    if (mulueState->mActionMode == 17 && mActionMode != ACTION_MODE_DEATH) {
+    if (mulueState->mActionMode == ACTION_MODE_DEATH && mActionMode != ACTION_MODE_DEATH) {
         StartDead();
     }
     if (mSecondHalfMusic == 0 && mulueState->mSecondHalfMusic != 0) {

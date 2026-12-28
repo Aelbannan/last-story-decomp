@@ -28,6 +28,14 @@ struct Item;
 // csv file or debug label behind them.
 class ShopBase : public atn::Task {
 public:
+    // Values of mShopType, names descriptive from GameTask::OpenShop and GameEventScript::ExecComShop. 0 and 1
+    // buy and sell and only differ in the csv file; the script does nothing for 5.
+    enum {
+        SHOP_TYPE_SERVICE = 2,   // the number selects ShopIdentify, ShopUpGrade or ShopColor
+        SHOP_TYPE_LIBRARY = 3,   // OpenLibrary, only in the script
+        SHOP_TYPE_ONLY_SELL = 4  // ShopBuySell without the line to buy, with better prices
+    };
+
     // Values of mState that all shops share, names descriptive from UpdateOpen to UpdateSellCount.
     // 7 and 8 belong to the single shops.
     enum {

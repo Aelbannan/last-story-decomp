@@ -54,6 +54,7 @@ public:
 
     // Armor or weapon that is loading, sizeof 0xC. The type name is descriptive.
     struct LoadingItem {
+        enum { TYPE_ARMOR = 0, TYPE_WEAPON = 1 };  // values of mType, names descriptive
         int mType;          // +0x00, 0: armor, 1: weapon (0x801CD270)
         Protector* mProtector;  // +0x04, 0 for a weapon
         CharaTask* mChara;  // +0x08, the character

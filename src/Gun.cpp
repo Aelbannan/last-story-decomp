@@ -7,9 +7,6 @@
 #include "atn/MatrixUtil.h"
 #include "db/Skill.h"
 
-// Item ids of the bolts. Only the silver bolts need an item to be drawn; the names are descriptive.
-enum { ITEM_BOLT_6F = 0x6F, ITEM_BOLT_70 = 0x70, ITEM_BOLT_71 = 0x71 };
-
 Gun::Gun(int category, int number, int c, CharaTask* owner, int unused) : Arms(category, number, c, owner, unused) {
     if (mOwner->IsPlayer() || mOwner->GetCharaId() == db::CHARA_ID_ELZA) {
         mArrowModel.reset(new (MEMORY_TAG_3, "", "", 0) atn::ModelBase(0x505));
@@ -42,14 +39,14 @@ void Gun::DrawRegister() {
     int boltVisible = 0;
     if (gCrossbowMenuTask != 0) {
         switch (gCrossbowMenuTask->mItemIds[gCrossbowMenuTask->mCursor]) {
-        case ITEM_BOLT_70:
-            boltVisible = Inventory::instance_ != 0 && Inventory::instance_->GetItemNum(ITEM_BOLT_70) > 0;
+        case ITEM_PRANK_BANANA:
+            boltVisible = Inventory::instance_ != 0 && Inventory::instance_->GetItemNum(ITEM_PRANK_BANANA) > 0;
             arrowVisible = 0;
             break;
-        case ITEM_BOLT_71:
+        case ITEM_FIREWORK:
             arrowVisible = 0;
             break;
-        case ITEM_BOLT_6F:
+        case ITEM_CHARM_ARROW:
             arrowVisible = 0;
             break;
         }

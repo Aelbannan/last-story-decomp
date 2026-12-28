@@ -673,7 +673,7 @@ void MenuCommonTask::SetTextCursor(atn::D2A_Task* task, const char* name, int is
         return;
     }
     atn::D2A_Common* part = task->mData.GetPart(atn::crc32(name));
-    if (part == 0 || part->mType != 1) {
+    if (part == 0 || part->mType != atn::PART_MESSAGE) {
         return;
     }
     atn::D2A_Message* message = static_cast<atn::D2A_Message*>(part);

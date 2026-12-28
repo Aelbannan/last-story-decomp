@@ -207,10 +207,10 @@ void SpecialEnemyBase::ReadEventFlag(EventFlag& flag, atn::CsvBase<char, ',', '\
 
 int SpecialEnemyBase::GetEventFlag(const EventFlag& flag) const {
     if (GameTask::instance_ != 0) {
-        if (flag.mType == 0) {
+        if (flag.mType == GameEventScript::FLAG_LOCAL) {
             return GameTask::instance_->GetLocalFlag(flag.mFlagNo);
         }
-        if (flag.mType == 1) {
+        if (flag.mType == GameEventScript::FLAG_GLOBAL) {
             return GameTask::instance_->GetGlobalFlag(flag.mFlagNo);
         }
     }
@@ -219,9 +219,9 @@ int SpecialEnemyBase::GetEventFlag(const EventFlag& flag) const {
 
 void SpecialEnemyBase::SetEventFlag(const EventFlag& flag, int value) {
     if (GameTask::instance_ != 0) {
-        if (flag.mType == 0) {
+        if (flag.mType == GameEventScript::FLAG_LOCAL) {
             GameTask::instance_->SetLocalFlag(flag.mFlagNo, value);
-        } else if (flag.mType == 1) {
+        } else if (flag.mType == GameEventScript::FLAG_GLOBAL) {
             GameTask::instance_->SetGlobalFlag(flag.mFlagNo, value, 0);
         }
     }
@@ -294,7 +294,7 @@ void SpecialEnemyBase::SetSyncState(const SyncState* state) {
 }
 
 void SpecialEnemyBase::DamagedSubRemote(AttackInfo& info) {
-    EventHookList::GetInstance()->Call(8, this, &info);
+    EventHookList::GetInstance()->Call(EventHookList::EVENT_SPECIAL_ENEMY_DAMAGED, this, &info);
     if (mStatus.CheckCondition(CharaStatus::COND_DEAD)) {
         SetDead();
     }

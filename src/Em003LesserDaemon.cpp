@@ -34,7 +34,7 @@ inline void Em003LesserDaemon::SetAction(int mode) {
 }
 
 inline void Em003LesserDaemon::StartWait() {
-    SetAction(0);
+    SetAction(ACTION_MODE_NORMAL);
     mActionTimer = 0;
     mNextTarget = 0;
 }
@@ -48,7 +48,7 @@ inline void Em003LesserDaemon::TurnTo(const atn::Vector3& position) {
 }
 
 inline void Em003LesserDaemon::StartAttack() {
-    SetAction(1);
+    SetAction(ACTION_MODE_ATTACK);
     mHitId = BattleTask::instance_->GetHitId();
     mModel.mActiveSetNum = 1;
     mModel.mMotionSets[0].mWeight = 1.0f;
@@ -60,7 +60,7 @@ inline void Em003LesserDaemon::StartAttack() {
 }
 
 inline void Em003LesserDaemon::StartDash() {
-    SetAction(6);
+    SetAction(ACTION_MODE_DASH);
     mHitId = BattleTask::instance_->GetHitId();
     mModel.mActiveSetNum = 1;
     mModel.mMotionSets[0].mWeight = 1.0f;
@@ -69,7 +69,7 @@ inline void Em003LesserDaemon::StartDash() {
 }
 
 inline void Em003LesserDaemon::StartHomingLaser() {
-    SetAction(7);
+    SetAction(ACTION_MODE_HOMING_LASER);
     CharaTask* target = mAIData.mTarget;
     StartChantControl(target->GetPosition(), target, mHomingLaser);
     atn::eff::nbEffGroup(this, 0);
@@ -77,7 +77,7 @@ inline void Em003LesserDaemon::StartHomingLaser() {
 }
 
 inline void Em003LesserDaemon::StartPenetrateLaser() {
-    SetAction(8);
+    SetAction(ACTION_MODE_PENETRATE_LASER);
     mModel.mActiveSetNum = 1;
     mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
@@ -655,7 +655,7 @@ void Em003LesserDaemon::Damaged(AttackInfo& info, int unused) {
         info.mForce *= 4.9f;
     }
     if (mIsChild != 0) {
-        SetAction(12);
+        SetAction(ACTION_MODE_CHILD_DAMAGED);
         mActionTimer = 0;
         MoveToChara(mTarget, -1.0f, 0);
         mStatus.SetConditionWithTime(CharaStatus::COND_BOMB, 100, 0);
@@ -1152,7 +1152,7 @@ void Em003LesserDaemon::StartDeath() {
         StartChildDeath(1);
         return;
     }
-    SetAction(2);
+    SetAction(ACTION_MODE_DEAD);
     mModel.SetActiveSetNum(1);
     mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
@@ -1174,7 +1174,7 @@ void Em003LesserDaemon::StartDeath() {
 
 void Em003LesserDaemon::StartChildDeath(int explode) {
     mStatus.SetDead();
-    SetAction(2);
+    SetAction(ACTION_MODE_DEAD);
     mModel.SetActiveSetNum(1);
     mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
@@ -1211,7 +1211,7 @@ inline int Em003LesserDaemon::GetNearestPoint() {
 }
 
 void Em003LesserDaemon::StartBarrier() {
-    SetAction(9);
+    SetAction(ACTION_MODE_BARRIER);
     mModel.SetActiveSetNum(1);
     mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);

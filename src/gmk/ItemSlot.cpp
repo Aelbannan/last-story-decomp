@@ -639,10 +639,10 @@ int ItemSlot::GetRandomItemText(wchar_t* text) {
         Inventory::GetItemMessage(text, GetItemIdByWeapon(weapon), 1, mShowName);
     } else if (db::IsArmorItemId(mItem->mId)) {
         const EquipParam* armor = db::GetEquipParamByIndex(rand() % db::GetEquipParamNumber());
-        if (armor->mCategory == 2) {
-            armor = db::GetEquipParam(0, armor->mNumber);
-        } else if (armor->mCategory == 3) {
-            armor = db::GetEquipParam(1, armor->mNumber);
+        if (armor->mCategory == EquipParam::CATEGORY_UPPER_2) {
+            armor = db::GetEquipParam(EquipParam::CATEGORY_UPPER, armor->mNumber);
+        } else if (armor->mCategory == EquipParam::CATEGORY_LOWER_2) {
+            armor = db::GetEquipParam(EquipParam::CATEGORY_LOWER, armor->mNumber);
         }
         Inventory::GetItemMessage(text, db::GetItemIdByArmor(armor), 1, 1);
     } else if (mItem->mId == ITEM_MONEY) {

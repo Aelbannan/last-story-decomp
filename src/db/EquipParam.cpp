@@ -142,13 +142,13 @@ void LoadEquipParam() {
                 armor.mType = 7;
                 break;
             case 'w':
-                armor.mType = 8;
+                armor.mType = EquipParam::TYPE_DRESS_MEN;
                 break;
             case 'x':
-                armor.mType = 9;
+                armor.mType = EquipParam::TYPE_DRESS_WOMEN;
                 break;
             case 'y':
-                armor.mType = 10;
+                armor.mType = EquipParam::TYPE_DRESS_WOMEN_2;
                 break;
             default:
                 armor.mType = -1;
@@ -250,7 +250,8 @@ int IsArmorDress(const EquipParam* armor) {
     if (armor == 0) {
         return 0;
     }
-    return armor->mType == 8 || armor->mType == 9 || armor->mType == 10;
+    return armor->mType == EquipParam::TYPE_DRESS_MEN || armor->mType == EquipParam::TYPE_DRESS_WOMEN ||
+           armor->mType == EquipParam::TYPE_DRESS_WOMEN_2;
 }
 
 int GetItemIdByArmor(const EquipParam* armor) {
@@ -290,14 +291,14 @@ int CanEquipArmor(const EquipParam* armor, int player) {
     case db::PLAYER_TYPE_QUARK:
     case db::PLAYER_TYPE_JACKAL:
     case db::PLAYER_TYPE_YURIS:
-        if (armor->mType != 9 && armor->mType != 10) {
+        if (armor->mType != EquipParam::TYPE_DRESS_WOMEN && armor->mType != EquipParam::TYPE_DRESS_WOMEN_2) {
             result = 1;
         }
         break;
     case db::PLAYER_TYPE_SEIREN:
     case db::PLAYER_TYPE_KANAN:
     case db::PLAYER_TYPE_MANAMIA:
-        if (armor->mType != 8) {
+        if (armor->mType != EquipParam::TYPE_DRESS_MEN) {
             result = 1;
         }
         break;

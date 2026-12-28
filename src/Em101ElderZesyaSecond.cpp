@@ -77,8 +77,8 @@ Em101ElderZesyaSecond::Em101ElderZesyaSecond(atn::Task* parent, const gs::NpcSet
     mUi002bEfp.LoadRequest("ef_ui002b.efp");
     mEfp.reset(new (MEMORY_TAG_1, "", "", 0) atn::EfpFile);
     mEfp->LoadRequest("ef_bu013.efp");
-    mSkillIds[0] = 1510;
-    mSkillIds[1] = 1514;
+    mSkillIds[0] = db::SKILL_ID_ZEFA_THUNDER;
+    mSkillIds[1] = db::SKILL_ID_ZESHA_DAMAGE_CIRCLE;
     mIsHomingTarget = 1;
     mNoSubArmsTurn = 1;
 }

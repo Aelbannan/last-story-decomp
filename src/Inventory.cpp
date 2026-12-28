@@ -97,11 +97,11 @@ Inventory::Inventory()
             }
         }
         if (Config::instance_->mIsDemo != 0) {
-            AddItem(100313, 1, 1, 0, 0, 1, 1);  // 「ローグエッジ+5」
-            AddItem(100320, 1, 1, 0, 0, 1, 1);  // 「キラーカッター+5」
-            AddItem(100665, 1, 1, 0, 0, 1, 1);  // 「ファング」
-            AddItem(200061, 1, 1, 0, 0, 1, 1);  // 「ブレイブARMOR+1」
-            AddItem(201061, 1, 1, 0, 0, 1, 1);  // 「ブレイブLEGS+1」
+            AddItem(ITEM_ROGUE_EDGE_5, 1, 1, 0, 0, 1, 1);
+            AddItem(ITEM_KILLER_CUTTER_5, 1, 1, 0, 0, 1, 1);
+            AddItem(ITEM_FANG, 1, 1, 0, 0, 1, 1);
+            AddItem(ITEM_BRAVE_ARMOR_1, 1, 1, 0, 0, 1, 1);
+            AddItem(ITEM_BRAVE_LEGS_1, 1, 1, 0, 0, 1, 1);
             AddItem(ITEM_INVISIBLE_DYE_UPPER, 1, 1, 0, 0, 1, 1);
             AddItem(ITEM_INVISIBLE_DYE_LOWER, 1, 1, 0, 0, 1, 1);
         }
@@ -242,8 +242,10 @@ int Inventory::AddItem(int id, int num, int force, int upgrade, int* success, in
             GameTask::instance_->SetGlobalFlagOnce(TUTORIAL_CURSED_WEAPON);
         }
         if (db::IsArmorItemId(id)) {
-            if ((db::GetArmorByItemId(id)->mCategory == 0 && db::GetArmorByItemId(id)->mUpgradeLevel >= 6) ||
-                (db::GetArmorByItemId(id)->mCategory == 1 && db::GetArmorByItemId(id)->mUpgradeLevel >= 7)) {
+            if ((db::GetArmorByItemId(id)->mCategory == EquipParam::CATEGORY_UPPER &&
+                 db::GetArmorByItemId(id)->mUpgradeLevel >= 6) ||
+                (db::GetArmorByItemId(id)->mCategory == EquipParam::CATEGORY_LOWER &&
+                 db::GetArmorByItemId(id)->mUpgradeLevel >= 7)) {
                 GameTask::instance_->SetGlobalFlagOnce(TUTORIAL_ARMOR_UPGRADE_SKILL);
             }
         }
@@ -279,7 +281,7 @@ int Inventory::AddTreasureBoxItem(int treasureId, int showMessage, int index, co
         for (int i = 0; i < TREASURE_ITEM_NUM; i++) {
             const db::Item* item = db::GetItem(treasure.mItemId);
             if (item == 0) {
-                AddItem(1, 1, 1, 0, 0, 1, 1);
+                AddItem(ITEM_DEBUG, 1, 1, 0, 0, 1, 1);
             } else {
                 int id = treasure.mItemId;
                 int itemNum = treasure.mNum;
@@ -549,14 +551,14 @@ int Inventory::GetRandomGold(const CharaTask* player) {
     } else if (GameTask::instance_ != 0 && GameTask::instance_->mChapter != 0) {
         level = GameTask::instance_->mChapter->mAddLevel;
     } else if (instance_ != 0 && instance_->mUseMap != 0 && instance_->mMapType == MapTask::MAP_TYPE_DUNGEON) {
-        const db::ChapterTable* table = db::GetChapterTable(2, instance_->mMapNo);
+        const db::ChapterTable* table = db::GetChapterTable(MapTask::MAP_TYPE_DUNGEON, instance_->mMapNo);
         level = table != 0 ? table->mAddLevel : 0;
     }
     float rate = 1.0f;
     if (GameTask::instance_ != 0) {
         chapter = MIN(MAX(GameTask::instance_->GetSceneNo(), 0), 600000);
     } else if (instance_->mUseMap != 0 && instance_->mMapType == MapTask::MAP_TYPE_DUNGEON) {
-        const db::ChapterTable* table = db::GetChapterTable(2, instance_->mMapNo);
+        const db::ChapterTable* table = db::GetChapterTable(MapTask::MAP_TYPE_DUNGEON, instance_->mMapNo);
         if (table != 0) {
             chapter = MIN(MAX(table->mChapter, 0), 600000);
         }
@@ -1013,8 +1015,8 @@ int Inventory::IsMapBetween(const char* from, const char* to) {
             if (GameTask::instance_ != 0 && GameTask::instance_->IsFinishedDungeonByName(from)) {
                 result = 1;
             } else if (mUseMap != 0 && strncmp(from, "dg", 2) == 0 && mMapType == MapTask::MAP_TYPE_DUNGEON) {
-                const db::ChapterTable* fromTable = db::GetChapterTable(2, atoi(from + 2));
-                const db::ChapterTable* table = db::GetChapterTable(2, mMapNo);
+                const db::ChapterTable* fromTable = db::GetChapterTable(MapTask::MAP_TYPE_DUNGEON, atoi(from + 2));
+                const db::ChapterTable* table = db::GetChapterTable(MapTask::MAP_TYPE_DUNGEON, mMapNo);
                 result = fromTable <= table;
             }
         } else if (strncmp(from, "dg", 2) == 0 && strncmp(to, "to_dg", 5) == 0) {
@@ -1031,7 +1033,8 @@ int Inventory::IsMapBetween(const char* from, const char* to) {
             int isInside = 0;
             for (int i = 0; i < db::GetChapterTableSize(); i++) {
                 const db::ChapterTable* table = db::GetChapterTableByIndex(i);
-                if (table->mMapType == 2 && table->mMapNo == fromNo && (fromSubNo <= 0 || table->mSubNo == fromSubNo)) {
+                if (table->mMapType == MapTask::MAP_TYPE_DUNGEON && table->mMapNo == fromNo &&
+                    (fromSubNo <= 0 || table->mSubNo == fromSubNo)) {
                     isInside = 1;
                     continue;
                 }
@@ -1040,7 +1043,8 @@ int Inventory::IsMapBetween(const char* from, const char* to) {
                     result = 1;
                     break;
                 }
-                if (table->mMapType == 2 && table->mMapNo == toNo && (toSubNo <= 0 || table->mSubNo == toSubNo)) {
+                if (table->mMapType == MapTask::MAP_TYPE_DUNGEON && table->mMapNo == toNo &&
+                    (toSubNo <= 0 || table->mSubNo == toSubNo)) {
                     break;
                 }
             }
@@ -1317,19 +1321,19 @@ int Inventory::GetEquipProtector(int slot, int charaId) {
     }
     if (Config::instance_->mUseDefaultProtector != 0) {
         switch (no) {
-            case 0:
+            case db::PLAYER_TYPE_ELZA:
                 return 0;
-            case 2:
+            case db::PLAYER_TYPE_QUARK:
                 return 20;
-            case 3:
+            case db::PLAYER_TYPE_SEIREN:
                 return 40;
-            case 4:
+            case db::PLAYER_TYPE_YURIS:
                 return 60;
-            case 5:
+            case db::PLAYER_TYPE_MANAMIA:
                 return 80;
-            case 6:
+            case db::PLAYER_TYPE_JACKAL:
                 return 100;
-            case 1:
+            case db::PLAYER_TYPE_KANAN:
                 return 120;
         }
     } else if (Config::instance_->mRandomEquip != 0 && slot == 2) {

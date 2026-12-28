@@ -61,7 +61,7 @@ void Bullet::Shoot(const BulletParam& param, const atn::Vector3& position, const
     event.mDirection = direction;
     event.mFlags = flags;
     event.mHoming = 0;
-    EventHookList::GetInstance()->Call(12, this, &event);
+    EventHookList::GetInstance()->Call(EventHookList::EVENT_SHOT, this, &event);
 }
 
 void Bullet::ShootFromEffect(const BulletParam& param, const atn::Vector3& position, const atn::Vector3& direction,

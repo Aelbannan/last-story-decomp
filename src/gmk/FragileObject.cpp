@@ -509,7 +509,7 @@ int FragileObject::ScriptTrigger(ScriptParam* param) {
         mLightMapBlendBefore.mIsActive = 0;
         break;
     }
-    EventHookList::GetInstance()->Call(11, this, param);
+    EventHookList::GetInstance()->Call(EventHookList::EVENT_GIMMICK_STATE, this, param);
     return mState;
 }
 

@@ -410,14 +410,15 @@ void ApplyCharaPacket(const CharaPacket* packet, CharaTask* chara) {
     }
     if (MP::Manager2::Instance()->FindPlayerByChara(chara) != 0) {
         PlayerInfo* player = MP::Manager2::Instance()->FindPlayerByChara(chara);
-        if (player->mChara != 0 && ((BattleCharaTask*)player->mChara)->mTargetMode != 1) {
+        if (player->mChara != 0 &&
+            ((BattleCharaTask*)player->mChara)->mTargetMode != BattleCharaTask::TARGET_MODE_AUTO) {
             player->mChara->GetAIData()->mPrevTarget = player->mChara->GetAIData()->mTarget;
             player->mChara->GetAIData()->mTarget = MP::Manager2::Instance()->GetTarget(packet->mTarget);
         }
     }
     if (MP::Manager2::Instance()->FindEntryByChara(chara) != 0) {
         ListEntry* entry = MP::Manager2::Instance()->FindEntryByChara(chara);
-        if (entry->mChara != 0 && ((BattleCharaTask*)entry->mChara)->mTargetMode != 1) {
+        if (entry->mChara != 0 && ((BattleCharaTask*)entry->mChara)->mTargetMode != BattleCharaTask::TARGET_MODE_AUTO) {
             entry->mChara->GetAIData()->mPrevTarget = entry->mChara->GetAIData()->mTarget;
             entry->mChara->GetAIData()->mTarget = MP::Manager2::Instance()->GetTarget(packet->mTarget);
         }
@@ -3297,7 +3298,7 @@ int Manager2::AreAllAnswered(int* num, unsigned char* found) {
 // Creates the game and the characters of the other players.
 int Manager2::CreateGameTask() {
     mGameTask = static_cast<GameTask*>(GameTask::SetTask(this, sStageOptions[mGameMode][mRule.mPlayStage]));
-    mGameTask->SetBattleState(0);
+    mGameTask->SetBattleState(GameTask::BATTLE_RUNNING);
     mGameTask->SetEnableTension(false);
     mGameTask->SetLocalFlag(252, mRule.mRandom % 10);
     mGameTask->SetLocalFlag(253, mRule.mRandom / 10 % 10);
@@ -3347,14 +3348,14 @@ int Manager2::CreateGameTask() {
                 }
                 if (mGameMode == GAME_MODE_TEAM) {
                     if (player->mTeam == own->mTeam) {
-                        player->mChara->SetType(3);
+                        player->mChara->SetType(CharaTask::TYPE_FRIEND);
                     } else {
-                        player->mChara->SetType(2);
+                        player->mChara->SetType(CharaTask::TYPE_ENEMY);
                     }
                 } else if (mGameMode == GAME_MODE_PLAYER) {
-                    player->mChara->SetType(2);
+                    player->mChara->SetType(CharaTask::TYPE_ENEMY);
                 } else {
-                    player->mChara->SetType(3);
+                    player->mChara->SetType(CharaTask::TYPE_FRIEND);
                 }
                 if (player->mChara == 0) {
                     return 0;
@@ -3581,23 +3582,23 @@ void Manager2::MakeResult() {
         if (mSaveLoad->GetSaveData() != 0 &&
             mSaveLoad->GetSaveData()->GetInventoryInfo()->GetItemNumAll(mResult.mItemId) >= 10) {
             switch (mResult.mItemId) {
-            case 0x1890D:  // 100621, 「真のなまくら剣」
-                mResult.mItemId = 691;
+            case ITEM_DULL_SWORD_TRUE:
+                mResult.mItemId = ITEM_DIAMOND;
                 break;
-            case 0x1890C:  // 100620, 「ダイヤのなまくら剣」
-                mResult.mItemId = 650;
+            case ITEM_DULL_SWORD_DIAMOND:
+                mResult.mItemId = ITEM_FUR;
                 break;
-            case 0x1890B:  // 100619, 「黄金のなまくら剣」
-                mResult.mItemId = 651;
+            case ITEM_DULL_SWORD_GOLD:
+                mResult.mItemId = ITEM_SILK;
                 break;
-            case 0x1890A:  // 100618, 「銀のなまくら剣」
-                mResult.mItemId = 662;
+            case ITEM_DULL_SWORD_SILVER:
+                mResult.mItemId = ITEM_IRON;
                 break;
-            case 0x18909:  // 100617, 「銅のなまくら剣」
-                mResult.mItemId = 661;
+            case ITEM_DULL_SWORD_COPPER:
+                mResult.mItemId = ITEM_COPPER;
                 break;
             default:
-                mResult.mItemId = 661;
+                mResult.mItemId = ITEM_COPPER;
                 break;
             }
         }
@@ -5249,7 +5250,7 @@ void Manager2::OnEvent(int type, void* target, void* param) {
         return;
     }
     switch (type) {
-    case 5: {
+    case EventHookList::EVENT_DEFEAT: {
         PlayerInfo* player = MP::Manager2::Instance()->FindPlayerByChara((const CharaTask*)target);
         if (player == 0) {
             break;
@@ -5274,8 +5275,8 @@ void Manager2::OnEvent(int type, void* target, void* param) {
         }
         break;
     }
-    case 6:
-    case 7: {
+    case EventHookList::EVENT_ITEM_APPLIED:
+    case EventHookList::EVENT_SKILL_APPLIED: {
         const ApplySkillEvent* event = (const ApplySkillEvent*)param;
         if (event->mDefeated != 0) {
             PlayerInfo* own = MP::Manager2::Instance()->GetMyPlayerInfo();
@@ -5326,9 +5327,9 @@ void Manager2::OnEvent(int type, void* target, void* param) {
         MP::Manager2::Instance()->GetMyPlayerInfo();
         atn::net::Packet<HitData> packet;
         int id;
-        if (type == 7) {
+        if (type == EventHookList::EVENT_SKILL_APPLIED) {
             id = MESSAGE_APPLY_SKILL;
-        } else if (type == 6) {
+        } else if (type == EventHookList::EVENT_ITEM_APPLIED) {
             id = MESSAGE_APPLY_ITEM;
         }
         packet.mId = id;
@@ -5346,7 +5347,7 @@ void Manager2::OnEvent(int type, void* target, void* param) {
         ManagerMP::Instance()->GetPacketPack()->AddMessage(-1, id, packet.GetData(), 1);
         break;
     }
-    case 8: {
+    case EventHookList::EVENT_SPECIAL_ENEMY_DAMAGED: {
         const AttackInfo* info = (const AttackInfo*)param;
         TargetId attacker = gManager2->GetTargetId(info->mAttacker);
         TargetId target = gManager2->GetTargetId(info->mTarget);
@@ -5363,7 +5364,7 @@ void Manager2::OnEvent(int type, void* target, void* param) {
         ManagerMP::Instance()->GetPacketPack()->AddMessage(-1, MESSAGE_DAMAGED_ENEMY_SP, data, 1);
         break;
     }
-    case 9: {
+    case EventHookList::EVENT_SPECIAL_ARMS: {
         const SpecialArmsEvent* event = (const SpecialArmsEvent*)param;
         atn::net::Packet<SpecialArmsData> packet(MESSAGE_PLAYER_WEAPON_TEMP);
         SpecialArmsData* data = packet.GetData();
@@ -5372,7 +5373,7 @@ void Manager2::OnEvent(int type, void* target, void* param) {
         ManagerMP::Instance()->GetPacketPack()->AddMessage(-1, MESSAGE_PLAYER_WEAPON_TEMP, data, 1);
         break;
     }
-    case 10: {
+    case EventHookList::EVENT_REINFORCE: {
         atn::net::Packet<NumberData> packet(MESSAGE_ENEMY_REINFORCE);
         NumberData* data = packet.GetData();
         data->mValue = -1;
@@ -5387,7 +5388,7 @@ void Manager2::OnEvent(int type, void* target, void* param) {
         }
         break;
     }
-    case 12: {
+    case EventHookList::EVENT_SHOT: {
         const BulletEvent* event = (const BulletEvent*)param;
         if (event->mHoming == 0) {
             atn::net::Packet<BulletData> packet(MESSAGE_BULLET_REGISTER);
@@ -5418,7 +5419,7 @@ void Manager2::OnEvent(int type, void* target, void* param) {
         }
         break;
     }
-    case 14: {
+    case EventHookList::EVENT_HIT_FORCE: {
         const DamageEvent* event = (const DamageEvent*)param;
         atn::net::Packet<DamageData> packet(MESSAGE_HIT_FORCE);
         DamageData* data = packet.GetData();
@@ -5431,7 +5432,7 @@ void Manager2::OnEvent(int type, void* target, void* param) {
         ManagerMP::Instance()->GetPacketPack()->AddMessage(-1, MESSAGE_HIT_FORCE, data, 0);
         break;
     }
-    case 15: {
+    case EventHookList::EVENT_EXPLOSION: {
         const SkillEffectEvent* event = (const SkillEffectEvent*)param;
         int reliable = 0;
         const db::Skill* skill = db::GetSkill(event->mSkill);
@@ -5456,7 +5457,7 @@ void Manager2::OnEvent(int type, void* target, void* param) {
         ManagerMP::Instance()->GetPacketPack()->AddMessage(-1, messageId, data, reliable);
         break;
     }
-    case 11: {
+    case EventHookList::EVENT_GIMMICK_STATE: {
         GimmickCommon* gimmick = (GimmickCommon*)target;
         const gmk::ScriptParam* scriptParam = (const gmk::ScriptParam*)param;
         atn::net::Packet<GimmickData> packet(MESSAGE_GIMMICK_TRIGGER);

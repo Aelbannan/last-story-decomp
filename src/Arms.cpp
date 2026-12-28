@@ -198,7 +198,7 @@ int Arms::CheckSPHit(int index, int kind, const atn::Vector3& position, unsigned
         return 0;
     }
     if (target != 0 && (target->IsBoss() == 1 || (target->mStatus.mImmuneCondition & CharaStatus::COND_POISON))) {
-        if (mParam->mSPs[index].mType == 0x10) {
+        if (mParam->mSPs[index].mType == db::wp::SP_TYPE_DEATH) {
             return 0;
         }
     }

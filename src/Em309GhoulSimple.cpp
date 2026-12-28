@@ -42,14 +42,14 @@ Em309GhoulSimple::Em309GhoulSimple(atn::Task* parent, const gs::NpcSetPoint* poi
     mSk030bEfp.LoadRequest("/effect/ef_sk030b.efp");
     mSummonEfp = "/effect/ef_sk036e.efp";
 
-    mAttackNormal.mSkillId = 1610;
+    mAttackNormal.mSkillId = db::SKILL_ID_GHOUL_ATTACK;
     mAttackNormal.mCoolTime = 90;
-    mAttack10.mSkillId = 1611;
+    mAttack10.mSkillId = db::SKILL_ID_GHOUL_ALL_AROUND;
     mAttack10.mCoolTime = 150;
-    mAttackLong.mSkillId = 1612;
+    mAttackLong.mSkillId = db::SKILL_ID_GHOUL_SHOCK_WAVE;
     mAttackLong.mCoolTime = 120;
     mAttackLong.mChargeTime = 30;
-    mAttackRolling.mSkillId = 1613;
+    mAttackRolling.mSkillId = db::SKILL_ID_GHOUL_ROLL;
     mAttackRolling.mCoolTime = 0;
     mBoss = 1;
 }

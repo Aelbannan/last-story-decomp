@@ -37,11 +37,11 @@ Em315Coffin::Em315Coffin(atn::Task* parent, const gs::NpcSetPoint* point)
     mBs023bEff.LoadRequest("/effect/ef_bs023b.eff");
     mBs023dEfp.LoadRequest("/effect/ef_bs023d.efp");
     mCm007Efp.LoadRequest("/effect/ef_cm007.efp");
-    mDrainAttack.mSkillId = 1350;
+    mDrainAttack.mSkillId = db::SKILL_ID_MAGIC_COFFIN_DRAIN;
     mDrainAttack.mCoolTime = 180;
-    mWideAttack.mSkillId = 1351;
+    mWideAttack.mSkillId = db::SKILL_ID_MAGIC_COFFIN_RUSH;
     mWideAttack.mCoolTime = 180;
-    mRayAttack.mSkillId = 1352;
+    mRayAttack.mSkillId = db::SKILL_ID_MAGIC_COFFIN_SHADE_BEAM;
     mRayAttack.mCoolTime = 90;
     mUseMotionCallback = 1;
 }

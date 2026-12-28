@@ -191,7 +191,8 @@ struct WeaponNameLess {
 // Is the player wearing a dress, which covers the legs too. Inlined in both places; the name is descriptive. The weak
 // functions of Inventory at 0x801D80A0 show a function at this place that the linker removed.
 static int IsWearingDress(int playerType) {
-    return db::IsArmorDress(db::GetEquipParam(0, Inventory::Order()->GetEquipInfo(playerType).mArmor[0].mNumber));
+    return db::IsArmorDress(db::GetEquipParam(EquipParam::CATEGORY_UPPER,
+                                              Inventory::Order()->GetEquipInfo(playerType).mArmor[0].mNumber));
 }
 
 // 0x801D80BC
@@ -262,7 +263,8 @@ void CosEditProtector::ExecEquipSelect() {
         } else {
             CostumeEditChara* chara = GetEditChara();
             PlayerEquipInfo& equipment = Inventory::Order()->GetEquipInfo(chara->GetPlayerType());
-            if (mSelectCursor == SELECT_LOWER && db::IsArmorDress(db::GetEquipParam(0, equipment.mArmor[0].mNumber))) {
+            if (mSelectCursor == SELECT_LOWER &&
+                db::IsArmorDress(db::GetEquipParam(EquipParam::CATEGORY_UPPER, equipment.mArmor[0].mNumber))) {
                 PlaySystemSe(11);
             } else {
                 mSlot = mSelectCursor == SELECT_UPPER ? 0 : 1;
@@ -314,7 +316,8 @@ void CosEditProtector::ExecArmorSelect() {
                 return;
             }
             PlayerEquipInfo& equipment = Inventory::Order()->GetEquipInfo(playerType);
-            if (mSlot == 1 && db::IsArmorDress(db::GetEquipParam(0, equipment.mArmor[0].mNumber))) {
+            if (mSlot == 1 &&
+                db::IsArmorDress(db::GetEquipParam(EquipParam::CATEGORY_UPPER, equipment.mArmor[0].mNumber))) {
                 MenuCommonTask::GetInstance()->OpenMessage(gGameTextList->GetText(ID_EQUIP_CHANGE_ENABLE));
                 PlaySystemSe(11);
                 return;
@@ -624,9 +627,9 @@ void CosEditProtector::ExecBestEquipAll() {
                     continue;
                 }
                 std::vector<ArmorItem>* list = 0;
-                if (armor->mCategory == 0) {
+                if (armor->mCategory == EquipParam::CATEGORY_UPPER) {
                     if (db::IsArmorDress(armor)) {
-                        if (armor->mType == 8) {
+                        if (armor->mType == EquipParam::TYPE_DRESS_MEN) {
                             list = &mMenDresses;
                         } else {
                             list = &mWomenDresses;
@@ -634,7 +637,7 @@ void CosEditProtector::ExecBestEquipAll() {
                     } else {
                         list = &mUpperArmors;
                     }
-                } else if (armor->mCategory == 1) {
+                } else if (armor->mCategory == EquipParam::CATEGORY_LOWER) {
                     list = &mLowerArmors;
                 }
                 if (list == 0) {
@@ -774,14 +777,16 @@ int CosEditProtector::EquipArmor(int playerType, CharaTask* chara, const ArmorIt
     if (item != 0 && item->mNumber >= 0) {
         PlayerEquipInfo& equipment = Inventory::Order()->GetEquipInfo(playerType);
         int slot = 0;
-        if (item->mArmor->mCategory == 1 || item->mArmor->mCategory == 3) {
+        if (item->mArmor->mCategory == EquipParam::CATEGORY_LOWER ||
+            item->mArmor->mCategory == EquipParam::CATEGORY_LOWER_2) {
             slot = 1;
         }
         if (mBoardKind == BOARD_ARMOR && item->mNumber == equipment.mArmor[slot].mNumber) {
             return 0;
         }
-        int wasDress = slot == 0 && db::IsArmorDress(db::GetEquipParam(0, equipment.mArmor[0].mNumber));
-        int isDress = slot == 0 && db::IsArmorDress(db::GetEquipParam(0, item->mNumber));
+        int wasDress = slot == 0 &&
+        db::IsArmorDress(db::GetEquipParam(EquipParam::CATEGORY_UPPER, equipment.mArmor[0].mNumber));
+        int isDress = slot == 0 && db::IsArmorDress(db::GetEquipParam(EquipParam::CATEGORY_UPPER, item->mNumber));
         SetEquipArmor(playerType, slot, item->mNumber);
         if (slot == 0) {
             SetEquipArmor(playerType, 2, item->mNumber);
@@ -817,13 +822,16 @@ int CosEditProtector::EquipArmor(int playerType, CharaTask* chara, const ArmorIt
         CharaStatus& status = Inventory::instance_->GetPlayerStatusInfo(playerType);
         DressProtector(playerType, chara, slot, item->mNumber, -1, 0, isDress ? 0 : status.IsHiddenArmor(slot), 14);
         if (slot == 0) {
-            DressProtector(playerType, chara, 2, item->mNumber, -1, 0, isDress ? 0 : status.IsHiddenArmor(2), 14);
+            DressProtector(playerType, chara, EquipParam::CATEGORY_UPPER_2, item->mNumber, -1, 0,
+                           isDress ? 0 : status.IsHiddenArmor(EquipParam::CATEGORY_UPPER_2), 14);
         } else if (slot == 1) {
-            DressProtector(playerType, chara, 3, item->mNumber, -1, 0, isDress ? 0 : status.IsHiddenArmor(3), 14);
+            DressProtector(playerType, chara, EquipParam::CATEGORY_LOWER_2, item->mNumber, -1, 0,
+                           isDress ? 0 : status.IsHiddenArmor(EquipParam::CATEGORY_LOWER_2), 14);
         }
         if (isDress) {
-            DressProtector(playerType, chara, 1, item->mNumber, -1, 0, 0, 14);
-            DressProtector(playerType, chara, 3, item->mNumber, -1, 0, isDress ? 0 : status.IsHiddenArmor(3), 14);
+            DressProtector(playerType, chara, EquipParam::CATEGORY_LOWER, item->mNumber, -1, 0, 0, 14);
+            DressProtector(playerType, chara, EquipParam::CATEGORY_LOWER_2, item->mNumber, -1, 0,
+                           isDress ? 0 : status.IsHiddenArmor(EquipParam::CATEGORY_LOWER_2), 14);
         }
         if (wasDress && !isDress) {
             ListArmors(playerType);
@@ -1180,7 +1188,7 @@ void CosEditProtector::ListArmors(int playerType) {
                 if (armor == 0 || armor->mCategory != category) {
                     continue;
                 }
-                if (armor->mCategory == 1 && db::IsArmorDress(armor)) {
+                if (armor->mCategory == EquipParam::CATEGORY_LOWER && db::IsArmorDress(armor)) {
                     continue;
                 }
                 if (!CanEquipArmor(armor, playerType)) {
@@ -1214,7 +1222,7 @@ void CosEditProtector::ListArmors(int playerType) {
                 }
             }
         }
-        if (db::IsArmorDress(db::GetEquipParam(0, equipment.mArmor[0].mNumber))) {
+        if (db::IsArmorDress(db::GetEquipParam(EquipParam::CATEGORY_UPPER, equipment.mArmor[0].mNumber))) {
             // Without a dress the player needs another armor for the legs.
             int found = 0;
             for (unsigned int i = 0; i < mArmorItems[1].size(); i++) {
@@ -1226,7 +1234,7 @@ void CosEditProtector::ListArmors(int playerType) {
             if (!found) {
                 for (unsigned int i = 0; i < mArmorItems[0].size(); i++) {
                     if (mArmorItems[0][i].mCharaId < 0 &&
-                        !db::IsArmorDress(db::GetEquipParam(0, mArmorItems[0][i].mNumber))) {
+                        !db::IsArmorDress(db::GetEquipParam(EquipParam::CATEGORY_UPPER, mArmorItems[0][i].mNumber))) {
                         mArmorItems[0][i].mCanEquip = 0;
                     }
                 }
@@ -1353,7 +1361,8 @@ void CosEditProtector::UpdateArmorList() {
         if (index >= 0 && index < (int)mArmorItems[mSlot].size()) {
             const ArmorItem& line = mArmorItems[mSlot][index];
             int slot = 0;
-            if (line.mArmor->mCategory == 1 || line.mArmor->mCategory == 3) {
+            if (line.mArmor->mCategory == EquipParam::CATEGORY_LOWER ||
+                line.mArmor->mCategory == EquipParam::CATEGORY_LOWER_2) {
                 slot = 1;
             }
             int id = db::GetItemIdByArmor(line.mArmor);
@@ -1573,7 +1582,7 @@ void CosEditProtector::SetEquipNames(int playerType, atn::D2A_Task* task) {
             task->SetVariableUv("subIconUv", uv);
         }
 
-        const EquipParam* armor = db::GetEquipParam(0, equipment.mArmor[0].mNumber);
+        const EquipParam* armor = db::GetEquipParam(EquipParam::CATEGORY_UPPER, equipment.mArmor[0].mNumber);
         int id = db::GetItemIdByArmor(armor);
         const db::Item* upItem = db::GetItem(id);
         if (armor != 0 && upItem != 0) {
@@ -1587,9 +1596,9 @@ void CosEditProtector::SetEquipNames(int playerType, atn::D2A_Task* task) {
             task->SetVariableUv("upIconUv", uv);
         }
 
-        const EquipParam* lower = db::GetEquipParam(1, equipment.mArmor[1].mNumber);
+        const EquipParam* lower = db::GetEquipParam(EquipParam::CATEGORY_LOWER, equipment.mArmor[1].mNumber);
         if (db::IsArmorDress(lower)) {
-            lower = db::GetEquipParam(0, equipment.mArmor[0].mNumber);
+            lower = db::GetEquipParam(EquipParam::CATEGORY_UPPER, equipment.mArmor[0].mNumber);
         }
         id = db::GetItemIdByArmor(lower);
         const db::Item* lowItem = db::GetItem(id);

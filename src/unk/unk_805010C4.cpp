@@ -17,7 +17,7 @@ void ReviveSlotChara(MP::CharaSlot* slot) {
     if (slot->mChara != 0) {
         slot->mChara->GetStatus()->ResetHpMp();
         slot->mChara->SetTaskPause(0);
-        slot->mChara->StoreActionMode(0);
+        slot->mChara->StoreActionMode(CharaTask::ACTION_MODE_NORMAL);
         slot->mChara->StopMove();
         slot->mChara->GetColliCapsule()->SetFlags(1);
         if (slot->mChara->IsFreezeTask()) {

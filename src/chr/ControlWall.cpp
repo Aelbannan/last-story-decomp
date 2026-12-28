@@ -233,7 +233,7 @@ int ControlWallSlash::Execute() {
                 BattleTask* bonusTask = BattleTask::Order();
                 bonusTask->ApplySkillInRange(mOwner, bonusSkill, bonusTask->GetHitId(), mOwner->GetPosition(), 0, 30,
                                              -1, 1);
-                if (mOwner->HasBufferedSkill(5013, 0)) {
+                if (mOwner->HasBufferedSkill(db::SKILL_ID_DIFFUSE_ACCELERATE, 0)) {
                     mOwner->RemoveBufferedSkill(bonusSkill, mOwner);
                 }
             }

@@ -239,7 +239,8 @@ void Em202MothersSpider::Execute() {
         }
     }
     for (unsigned int i = 0; i < mCaughtCharas.size(); i++) {
-        if (!mCaughtCharas[i]->HasBufferedSkill(156, 0) && !mCaughtCharas[i]->HasBufferedSkill(160, 0)) {
+        if (!mCaughtCharas[i]->HasBufferedSkill(db::SKILL_ID_DIFFUSE_HOLY_WEAK, 0) &&
+            !mCaughtCharas[i]->HasBufferedSkill(db::SKILL_ID_DIFFUSE_SHINING_WEAK, 0)) {
             mCaughtCharas[i]->GetStatus()->mBaseParam.mHPRecovery -= mDamageRate;
         }
     }

@@ -11,7 +11,7 @@
 namespace atn {
 
 Light::Light()
-    : mChunk(0), mType(4), mPosition(0.0f, 0.0f, 0.0f), mDirection(0.0f, 1.0f, 0.0f), mDistAttnFn(GX_DA_OFF),
+    : mChunk(0), mType(TYPE_NONE), mPosition(0.0f, 0.0f, 0.0f), mDirection(0.0f, 1.0f, 0.0f), mDistAttnFn(GX_DA_OFF),
       mRadius(0.0f), mColor(0.0f, 0.0f, 0.0f, 0.0f) {}
 
 Light::Light(LightChunk* chunk) : mChunk(chunk), mType(chunk->mType) {
@@ -19,7 +19,7 @@ Light::Light(LightChunk* chunk) : mChunk(chunk), mType(chunk->mType) {
 }
 
 void Light::SetDirectional(const Vector3& direction, const Color& color) {
-    mType = 1;
+    mType = TYPE_DIRECTIONAL;
     mDirection = direction.GetNormalize();
     mPosition = direction * -9999.0f;
     mColor = color;
@@ -27,7 +27,7 @@ void Light::SetDirectional(const Vector3& direction, const Color& color) {
 }
 
 void Light::SetPoint(const Vector3& position, float radius, const Color& color) {
-    mType = 3;
+    mType = TYPE_POINT;
     mPosition = position;
     mRadius = radius;
     mRefBrightness = 0.02f;
@@ -38,7 +38,7 @@ void Light::SetPoint(const Vector3& position, float radius, const Color& color) 
 
 void Light::SetSpot(const Vector3& position, const Vector3& direction, float radius, float angle,
                     const Color& color) {
-    mType = 2;
+    mType = TYPE_SPOT;
     mPosition = position;
     mDirection = direction;
     mRadius = radius;
@@ -77,10 +77,10 @@ void Light::SetFrame(float frame) {
     float b = GetCurveValue(mChunk->mCurves[8], frame) / 255.0f;
     float a = GetCurveValue(mChunk->mCurves[9], frame) / 255.0f;
     mColor = Color(r, g, b, a);
-    if (mType == 2) {
+    if (mType == TYPE_SPOT) {
         mAngle = GetCurveValue(mChunk->mCurves[14], frame);
     }
-    if (mType != 2 && mType != 3) {
+    if (mType != TYPE_SPOT && mType != TYPE_POINT) {
         return;
     }
     mDistAttnFn = GX_DA_MEDIUM;
@@ -135,7 +135,7 @@ void Light::CalcAttenuation(float* a0, float* a1, float* a2) const {
 void Light::CreateLightObj(GXLightObj* object, const Matrix3x4& view) const {
     GXInitLightColor(object, mColor);
     Vector3 position = mPosition;
-    if (mType == 1) {
+    if (mType == TYPE_DIRECTIONAL) {
         position = -mDirection * 1000000.0f;
     }
     position.Transform(view);

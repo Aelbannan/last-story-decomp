@@ -434,7 +434,7 @@ void Em202SpiderBase::SelectAction() {
     if (mTarget != mLastActionTarget) {
         SetControlMode(CONTROL_MODE_ACTION);
         mNeedleTimer = GetNeedleWaitFrame();
-        if (StartTurn(mTarget, 6)) {
+        if (StartTurn(mTarget, ACTION_MODE_WAIT)) {
             return;
         }
     }
@@ -443,7 +443,7 @@ void Em202SpiderBase::SelectAction() {
     if (mNeedleTimer < 0) {
         SetControlMode(CONTROL_MODE_ACTION);
         if (distance <= mNeedleDist) {
-            if (!StartTurn(mTarget, 8)) {
+            if (!StartTurn(mTarget, ACTION_MODE_NEEDLE)) {
                 StartNeedle(mTarget);
             }
         } else {
@@ -454,12 +454,12 @@ void Em202SpiderBase::SelectAction() {
         if (gColliList->FindSphereHitPosition(0, mPosition, move, 3.0f, atn::ColliList::QUERY_NO_CHARA, 0, 0)) {
             if (distance < GetTackleDistance()) {
                 SetControlMode(CONTROL_MODE_ACTION);
-                if (!StartTurn(mTarget, 11)) {
+                if (!StartTurn(mTarget, ACTION_MODE_KEEP_DISTANCE)) {
                     StartKeepDistance();
                 }
             } else if (distance < mAttackDist) {
                 SetControlMode(CONTROL_MODE_ACTION);
-                if (!StartTurn(mTarget, 10)) {
+                if (!StartTurn(mTarget, ACTION_MODE_APPROACH)) {
                     StartApproach();
                 }
             }
@@ -542,12 +542,12 @@ void Em202SpiderBase::UpdateTurn() {
                 StartTackle(mTurnTarget);
                 break;
             case 10:
-                if (!StartTurn(mTurnTarget, 10)) {
+                if (!StartTurn(mTurnTarget, ACTION_MODE_APPROACH)) {
                     StartApproach();
                 }
                 break;
             case 11:
-                if (!StartTurn(mTarget, 11)) {
+                if (!StartTurn(mTarget, ACTION_MODE_KEEP_DISTANCE)) {
                     StartKeepDistance();
                 }
                 break;
@@ -574,12 +574,12 @@ void Em202SpiderBase::UpdateApproach() {
     if (distance < tackleDistance) {
         SetControlMode(CONTROL_MODE_ACTION);
         // The game makes the same call twice.
-        if (!StartTurn(mTarget, 11) && !StartTurn(mTarget, 11)) {
+        if (!StartTurn(mTarget, ACTION_MODE_KEEP_DISTANCE) && !StartTurn(mTarget, ACTION_MODE_KEEP_DISTANCE)) {
             StartKeepDistance();
         }
     } else if (distance > mAttackDist) {
         SetControlMode(CONTROL_MODE_ACTION);
-        if (!StartTurn(mTarget, 8)) {
+        if (!StartTurn(mTarget, ACTION_MODE_NEEDLE)) {
             StartNeedle(mTarget);
         }
     } else {
@@ -604,18 +604,18 @@ void Em202SpiderBase::UpdateKeepDistance() {
     }
     if (distance > mAttackDist) {
         SetControlMode(CONTROL_MODE_ACTION);
-        if (!StartTurn(mTarget, 8)) {
+        if (!StartTurn(mTarget, ACTION_MODE_NEEDLE)) {
             StartNeedle(mTarget);
         }
     } else if (distance > 0.8f * mAttackDist) {
         SetControlMode(CONTROL_MODE_ACTION);
         // The game makes the same call twice.
-        if (!StartTurn(mTarget, 10) && !StartTurn(mTarget, 10)) {
+        if (!StartTurn(mTarget, ACTION_MODE_APPROACH) && !StartTurn(mTarget, ACTION_MODE_APPROACH)) {
             StartApproach();
         }
     } else if (mTimer < 0) {
         SetControlMode(CONTROL_MODE_ACTION);
-        if (!StartTurn(mTarget, 7)) {
+        if (!StartTurn(mTarget, ACTION_MODE_TACKLE)) {
             StartTackle(mTarget);
         }
     } else {
@@ -650,7 +650,7 @@ void Em202SpiderBase::UpdateEscape() {
     if (distance < 20.0f) {
         SetControlMode(CONTROL_MODE_ACTION);
         mDamagedCount = 0;
-        if (!StartTurn(mTarget, 8)) {
+        if (!StartTurn(mTarget, ACTION_MODE_NEEDLE)) {
             StartNeedle(mTarget);
         }
     } else {
@@ -685,10 +685,10 @@ void Em202SpiderBase::ControlDead() {
 
 void Em202SpiderBase::StartTackle(CharaTask* target) {
     if ((mEnableActions & ENABLE_NORMAL_ATTACK) != ENABLE_NORMAL_ATTACK) {
-        if (!StartTurn(target, 8)) {
+        if (!StartTurn(target, ACTION_MODE_NEEDLE)) {
             StartNeedle(mTarget);
         }
-    } else if (!StartTurn(target, 7)) {
+    } else if (!StartTurn(target, ACTION_MODE_TACKLE)) {
         ResetAction();
         mActionMode = ACTION_MODE_TACKLE;
         SetControlMode(CONTROL_MODE_PROGRAM);
@@ -708,10 +708,10 @@ void Em202SpiderBase::StartTackle(CharaTask* target) {
 
 void Em202SpiderBase::StartNeedle(CharaTask* target) {
     if ((mEnableActions & ENABLE_NEEDLE) != ENABLE_NEEDLE) {
-        if (!StartTurn(target, 6)) {
+        if (!StartTurn(target, ACTION_MODE_WAIT)) {
             StartWait();
         }
-    } else if (!StartTurn(target, 8)) {
+    } else if (!StartTurn(target, ACTION_MODE_NEEDLE)) {
         mActionMode = ACTION_MODE_NEEDLE;
         SetControlMode(CONTROL_MODE_ACTION);
         ResetAction();
@@ -772,7 +772,7 @@ void Em202SpiderBase::StartDeath() {
 }
 
 void Em202SpiderBase::StartEscape(CharaTask* target) {
-    if (StartTurn(target, 12)) {
+    if (StartTurn(target, ACTION_MODE_ESCAPE)) {
         return;
     }
     ResetAction();

@@ -1339,7 +1339,7 @@ void Em203GreaterDaemonRedMp::GetSyncState(SyncState* state) {
 
 void Em203GreaterDaemonRedMp::SetSyncState(const SyncState* state) {
     const DaemonSyncState* daemon = static_cast<const DaemonSyncState*>(state);
-    if (daemon->mActionMode == 2 && mDeathStarted == 0) {
+    if (daemon->mActionMode == ACTION_MODE_DEAD && mDeathStarted == 0) {
         StartDeath();
     }
     if (mSecondHalf == 0 && daemon->mSecondHalf != 0 && GameBgm::instance_ != 0) {

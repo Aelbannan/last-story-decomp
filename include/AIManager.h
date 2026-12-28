@@ -25,6 +25,8 @@ struct Skill;
 // The names of the members are descriptive, unless a comment says something else.
 class AiTarget {
 public:
+    // Values of mType, names descriptive from GetPosition. 1 never appears.
+    enum { TYPE_CHARA = 0, TYPE_SKILL_EFFECT = 2, TYPE_POSITION = 3, TYPE_NONE = 4 };
     AiTarget() { Clear(); }        // 0x800147F0
     virtual ~AiTarget() {}         // 0x8001482C
 

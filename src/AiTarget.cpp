@@ -6,7 +6,7 @@
 
 void AiTarget::Clear() {
     mOwner = 0;
-    mType = 4;
+    mType = TYPE_NONE;
     mChara = 0;
     mOffset.Set(0.0f, 0.0f, 0.0f);
     mSkill = 0;
@@ -15,13 +15,13 @@ void AiTarget::Clear() {
 }
 
 atn::Vector3 AiTarget::GetPosition() const {
-    if (mType == 0 && mChara != 0) {
+    if (mType == TYPE_CHARA && mChara != 0) {
         return mChara->GetPosition() + mOffset;
     }
-    if (mType == 3) {
+    if (mType == TYPE_POSITION) {
         return mPosition + mOffset;
     }
-    if (mType == 2 && mSkillEffect != 0) {
+    if (mType == TYPE_SKILL_EFFECT && mSkillEffect != 0) {
         return mSkillEffect->GetPosition() + mOffset;
     }
     return atn::constant::VEC3_ZERO;

@@ -5,7 +5,7 @@
 namespace atn {
 
 D2A_Line::D2A_Line(D2A_Data* data, int index) : D2A_Common(data, index) {
-    mType = 4;
+    mType = PART_LINE;
 }
 
 D2A_Line::~D2A_Line() {

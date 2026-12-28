@@ -15,6 +15,10 @@ class PlayerTask;
 // effect has the name of its file.
 class Em002_01BlackSkelton : public EnemyTask {
 public:
+    // Values of mActionMode besides ACTION_MODE_NORMAL, other ones than those of CharaTask. Names descriptive, from the
+    // functions that start and update them.
+    enum { ACTION_MODE_APPEAR = 1, ACTION_MODE_DRAG = 2, ACTION_MODE_ENTER_COFFIN = 3, ACTION_MODE_VANISH = 4 };
+
     Em002_01BlackSkelton(atn::Task* parent, int charaId);
 
     virtual ~Em002_01BlackSkelton();                // slot 0  0x80247748

@@ -632,7 +632,7 @@ bool GameTask::Query() {
                 for (int i = 0; i < 8; i++) {
                     const GameFlag& flag = stageSelectData_.mFlags[i];
                     if (flag.mType != -1) {
-                        if (flag.mType == 1) {
+                        if (flag.mType == GameEventScript::FLAG_GLOBAL) {
                             SetGlobalFlag(flag.mIndex, flag.mValue, 1);
                         } else {
                             SetLocalFlag(flag.mIndex, flag.mValue);
@@ -832,7 +832,8 @@ void GameTask::SetMemberLevels(int correctLevels) {
     }
     for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
         int type = db::GetPlayerTypeFromCharaId(player->GetCharaId());
-        if ((type < 0 || 7 <= type) && type != 9 && type != 10 && type != 12) {
+        if ((type < 0 || 7 <= type) && type != db::PLAYER_TYPE_AL && type != db::PLAYER_TYPE_KANAN_TORN_DRESS &&
+            type != db::PLAYER_TYPE_KANAN_BALL_DRESS) {
             if (mChapter != 0 && player->GetParam()->mGrowthCurveId >= 0) {
                 if (mGlobalFlag[GLOBAL_FLAG_SECOND_PLAYTHROUGH] > 0) {
                     const Config::DifficultyInfo& difficulty =
@@ -2267,17 +2268,17 @@ void GameTask::UpdateSpecialAttackCamera() {
     }
     int type = db::GetPlayerTypeFromCharaId(chara->GetCharaId());
     switch (type) {
-        case 0:
+        case db::PLAYER_TYPE_ELZA:
             StartActionCamera(chara);
             break;
-        case 2:
-        case 3:
+        case db::PLAYER_TYPE_QUARK:
+        case db::PLAYER_TYPE_SEIREN:
             StartKagenuiCamera(chara);
             break;
-        case 1:
-        case 4:
-        case 5:
-        case 6:
+        case db::PLAYER_TYPE_KANAN:
+        case db::PLAYER_TYPE_YURIS:
+        case db::PLAYER_TYPE_MANAMIA:
+        case db::PLAYER_TYPE_JACKAL:
             if (chara->GetCtrlMode() == CharaTask::CONTROL_MODE_PROGRAM &&
                 chara->GetCtrlModeSub() == CharaTask::CTRL_SUB_MAGIC &&
                 mActionCamera.mIsRunning == 0 &&
@@ -2304,14 +2305,14 @@ void GameTask::UpdateSpecialAttackCamera() {
                                 0.4f * (chara->GetPosition() - chara->GetProgramAction().mTarget).GetLength();
                         }
                     }
-                    if (type == 1 || type == 5) {
+                    if (type == db::PLAYER_TYPE_KANAN || type == db::PLAYER_TYPE_MANAMIA) {
                         mActionCamera.mCheckCollision = 0;
                     } else {
                         mActionCamera.mCheckCollision = 1;
                     }
                     mActionCameraChara = chara;
                     PlayerManager::instance_->SetTaskPause(1);
-                    if (type == 4 || type == 6) {
+                    if (type == db::PLAYER_TYPE_YURIS || type == db::PLAYER_TYPE_JACKAL) {
                         PlayerManager::instance_->FreezeTask();
                     }
                     EnemyManager::instance_->SetTaskPause(1);
@@ -2632,10 +2633,10 @@ void GameTask::OpenShop(int shopType, int shopNo, int town) {
         case 1:
             ShopBuySell::CreateInstance(this, shopType, shopNo, town);
             break;
-        case 4:
-            ShopBuySell::CreateInstance(this, 4, shopNo, town);
+        case ShopBase::SHOP_TYPE_ONLY_SELL:
+            ShopBuySell::CreateInstance(this, ShopBase::SHOP_TYPE_ONLY_SELL, shopNo, town);
             break;
-        case 2:
+        case ShopBase::SHOP_TYPE_SERVICE:
             if (shopNo == 0) {
                 ShopIdentify::CreateInstance(this, shopNo, town);
             } else if (shopNo == 1) {
@@ -2719,7 +2720,7 @@ void GameTask::PauseGame(int state) {
     mPrevState = mState;
     mState = state;
     switch (state) {
-        case 1:
+        case STATE_CAMP_MENU:
             mScene->FreezeTask();
             GetCurrentMap()->FreezeTask();
             BattleTask::instance_->FreezeTask();
@@ -2730,7 +2731,7 @@ void GameTask::PauseGame(int state) {
             gAIManager->FreezeTask();
             GimmickManager::instance_->FreezeTask();
             atn::EffectManager::instance_->FreezeTask();
-            MapManager::instance_->SetMapType(6);
+            MapManager::instance_->SetMapType(MapTask::MAP_TYPE_6);
             GameSoundControl::instance_->FreezeTask();
             GameUI::instance_->FreezeTask();
             if (gTacView != 0) {
@@ -2756,9 +2757,9 @@ void GameTask::PauseGame(int state) {
                 Event::Manager::s_Instance->FreezeTask();
             }
             break;
-        case 3:
-        case 4:
-        case 5:
+        case STATE_SHOP:
+        case STATE_SAVE_LOAD:
+        case STATE_SELECT_MEMBER:
             MapManager::instance_->SetTaskPause(1);
             BattleTask::instance_->SetTaskPause(1);
             PlayerManager::instance_->SetTaskPause(1);
@@ -2808,7 +2809,7 @@ void GameTask::ResumeGame() {
             gAIManager->MeltTask();
             GimmickManager::instance_->MeltTask();
             atn::EffectManager::instance_->MeltTask();
-            MapManager::instance_->SetMapType(0);
+            MapManager::instance_->SetMapType(MapTask::MAP_TYPE_WORLD);
             GameSoundControl::instance_->MeltTask();
             GameUI::instance_->MeltTask();
             if (gTacView != 0) {
@@ -3783,7 +3784,7 @@ void GameTask::StartLevelUpView() {
         Inventory::instance_->ClearMemberExps();
         return;
     }
-    mActionCamera.SetTarget(5, first, atn::Vector3(0.0f, 0.0f, 0.0f));
+    mActionCamera.SetTarget(GameActionCamera::TYPE_RESULT, first, atn::Vector3(0.0f, 0.0f, 0.0f));
     mActionCamera.Start(0);
     mActionCamera.Update();
     mState = STATE_LEARN_RESULT;
@@ -3937,7 +3938,7 @@ void GameTask::StartMpResultCamera(CharaTask* chara) {
     }
 
     mActionCamera.SetAnimations(mBattleCameraFile.GetXsca(), 0);
-    mActionCamera.SetTarget(6, chara, atn::Vector3(0.0f, 0.0f, 0.0f));
+    mActionCamera.SetTarget(GameActionCamera::TYPE_RESULT_GROUP, chara, atn::Vector3(0.0f, 0.0f, 0.0f));
     mActionCamera.Start(0);
     mActionCamera.Update();
     mState = STATE_MP_RESULT;
@@ -3974,7 +3975,8 @@ void GameTask::SetActionCameraHit(CharaTask* chara, const atn::Vector3& position
         if (hit != 0) {
             mActionCamera.mFrame = (int)mActionCamera.mMinFrame - 30;
         }
-    } else if (mReplayReady != 0 && mActionCamera.mType == 0 && mActionCamera.mChara == chara) {
+    } else if (mReplayReady != 0 && mActionCamera.mType == GameActionCamera::TYPE_HIT &&
+               mActionCamera.mChara == chara) {
         mActionCamera.mTargetPosition = position;
         mReplayHitFrame = mReplayFrame;
     }
@@ -4001,7 +4003,8 @@ void GameTask::StartReplay() {
     mRewindFrame = 90;
     mReplayBuffer->RecordCurrent(0);
     if (mReplayReady == 0) {
-        mActionCamera.SetTarget(1, PlayerManager::instance_->GetCharaTop(), atn::Vector3(0.0f, 0.0f, 0.0f));
+        mActionCamera.SetTarget(GameActionCamera::TYPE_CHARA, PlayerManager::instance_->GetCharaTop(),
+                                atn::Vector3(0.0f, 0.0f, 0.0f));
     }
     mActionCamera.mIsBirdView = 1;
     CharaTask* target = mActionCamera.mChara;
@@ -4444,48 +4447,48 @@ void GameTask::AddSkillTutorials() {
                 continue;
             }
             switch (i) {
-                case 9:
+                case db::SKILL_GROWTH_COMMAND_MODE:
                     SetGlobalFlagOnce(TUTORIAL_TAC_VIEW);
                     break;
-                case 15:
+                case db::SKILL_GROWTH_WIND:
                     SetGlobalFlagOnce(TUTORIAL_WIND);
                     break;
-                case 2:
+                case db::SKILL_GROWTH_GUARD_COUNTER:
                     SetGlobalFlagOnce(TUTORIAL_GUARD_COUNTER);
                     break;
-                case 16:
+                case db::SKILL_GROWTH_VERTICAL_SLICE:
                     SetGlobalFlagOnce(TUTORIAL_VERTICAL_SLICE);
                     break;
-                case 14:
+                case db::SKILL_GROWTH_SLASH:
                     SetGlobalFlagOnce(TUTORIAL_SLASH);
                     break;
-                case 7:
+                case db::SKILL_GROWTH_MAGIC_GUARD:
                     SetGlobalFlagOnce(TUTORIAL_MAGIC_GUARD);
                     break;
-                case 46:
+                case db::SKILL_GROWTH_MAGIC_REFLECT:
                     SetGlobalFlagOnce(TUTORIAL_MAGIC_REFLECT);
                     break;
-                case 34:
+                case db::SKILL_GROWTH_FULL_COUNTER:
                     SetGlobalFlagOnce(TUTORIAL_PERFECT_COUNTER);
                     break;
-                case 19:
+                case db::SKILL_GROWTH_PROMINENCE:
                     SetGlobalFlagOnce(TUTORIAL_YURIS_PROMINENCE);
                     break;
-                case 26:
+                case db::SKILL_GROWTH_RECOVER:
                     if (playerType == db::PLAYER_TYPE_MANAMIA) {
                         SetGlobalFlagOnce(TUTORIAL_MANAMIA_RECOVER);
                         break;
                     }
                 default:
-                    if (i == 57) {
+                    if (i == db::SKILL_GROWTH_FOREST) {
                         SetGlobalFlagOnce(TUTORIAL_MANAMIA_FOREST);
-                    } else if (i == 23) {
+                    } else if (i == db::SKILL_GROWTH_BLIZZARD) {
                         SetGlobalFlagOnce(TUTORIAL_JACKAL_BLIZZARD);
-                    } else if (i == 50) {
+                    } else if (i == db::SKILL_GROWTH_SHINING) {
                         SetGlobalFlagOnce(TUTORIAL_KANAN_SHINING);
-                    } else if (i == 26 && playerType == db::PLAYER_TYPE_KANAN) {
+                    } else if (i == db::SKILL_GROWTH_RECOVER && playerType == db::PLAYER_TYPE_KANAN) {
                         SetGlobalFlagOnce(TUTORIAL_KANAN_RECOVER);
-                    } else if (i == 62 || i == 63) {
+                    } else if (i == db::SKILL_GROWTH_GATHERING_BURST_2 || i == db::SKILL_GROWTH_GATHERING_BURST_3) {
                         SetGlobalFlagOnce(TUTORIAL_GATHERING_BURST);
                     }
                     break;
@@ -4556,7 +4559,7 @@ bool GameTask::IsFinishedDungeonByName(const char* name) {
         int mapNo = atoi(name + 2);
         const DungeonFlag* flag = FindDungeonFlag(name);
         if (flag == 0) {
-            const db::ChapterTable* chapter = db::GetChapterTable(2, mapNo);
+            const db::ChapterTable* chapter = db::GetChapterTable(MapTask::MAP_TYPE_DUNGEON, mapNo);
             if (chapter != 0 && chapter->mNext != 0) {
                 return mSceneNo >= chapter->mNext->mChapter;
             }
@@ -4595,10 +4598,10 @@ bool GameTask::IsRevisitedDungeon() {
 inline bool GameTask::IsFinishedDungeon(int mapType, int mapNo, int subNo) {
     bool result = false;
     const db::MapIDTable* table = db::GetMapIdTableFromId(mapType, mapNo, subNo);
-    if (table != 0 && table->mMapType == 2 && IsOpenDungeon(table->mFileName)) {
+    if (table != 0 && table->mMapType == MapTask::MAP_TYPE_DUNGEON && IsOpenDungeon(table->mFileName)) {
         const DungeonFlag* flag = FindDungeonFlag(table->mFileName);
         if (flag == 0) {
-            const db::ChapterTable* chapter = db::GetChapterTable(2, table->mMapNo);
+            const db::ChapterTable* chapter = db::GetChapterTable(MapTask::MAP_TYPE_DUNGEON, table->mMapNo);
             if (chapter != 0 && chapter->mNext != 0) {
                 result = mSceneNo >= chapter->mNext->mChapter;
             }
@@ -4613,7 +4616,7 @@ inline bool GameTask::IsFinishedDungeon(int mapType, int mapNo, int subNo) {
 bool GameTask::CanRevisitDungeon(int mapType, int mapNo, int subNo) {
     bool result = false;
     const db::MapIDTable* table = db::GetMapIdTableFromId(mapType, mapNo, subNo);
-    if (table != 0 && table->mMapType == 2) {
+    if (table != 0 && table->mMapType == MapTask::MAP_TYPE_DUNGEON) {
         result = IsFinishedDungeon(mapType, mapNo, subNo);
         if (result) {
             result = !IsClosedDungeon(table->mFileName);
@@ -4626,7 +4629,7 @@ bool GameTask::CanRevisitDungeon(int mapType, int mapNo, int subNo) {
 int GameTask::GetDungeonLevel(bool addMapLevel) {
     int level = 0;
     const db::MapIDTable* table = db::GetMapIdTableFromId(mOption.mMapType, mOption.mMapId, mOption.mMapSubId);
-    if (table != 0 && table->mMapType == 2) {
+    if (table != 0 && table->mMapType == MapTask::MAP_TYPE_DUNGEON) {
         int flag = FindDungeonLevelFlag(table->mFileName);
         if (flag > 0) {
             level = GetGlobalFlag(flag);
@@ -4655,7 +4658,7 @@ int GameTask::GetAdditionalLevel() {
         level += difficulty.mLevelAdd;
     }
     const db::MapIDTable* table = db::GetMapIdTableFromId(mOption.mMapType, mOption.mMapId, mOption.mMapSubId);
-    if (table != 0 && table->mMapType == 2) {
+    if (table != 0 && table->mMapType == MapTask::MAP_TYPE_DUNGEON) {
         level += table->mLevelAdd;
     }
     return level;

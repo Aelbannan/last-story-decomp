@@ -18,16 +18,6 @@ namespace atn {
 
 namespace {
 
-// Kinds of parts, first argument of D2A_Data::AddPart.
-enum PartType {
-    PART_TEXTURE = 0,
-    PART_MESSAGE = 1,
-    PART_FRAME = 2,
-    PART_WINDOW = 3,
-    PART_LINE = 4,
-    PART_REFERENCE = 5,
-};
-
 // The names of the reader classes and functions are descriptive.
 struct LoadContext {
     LoadContext() : mVersion(0) {}

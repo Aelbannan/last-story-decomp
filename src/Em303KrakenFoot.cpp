@@ -405,7 +405,7 @@ void Em303KrakenFoot::SelectAction() {
         if (mKraken != 0) {
             const KrakenFootOrder* order = mKraken->GetNextFootOrder();
             if (order != 0) {
-                if (order->mActionMode == 15) {
+                if (order->mActionMode == ACTION_MODE_WAIT) {
                     StartWaitTime(order->mTime);
                     mActionState = 0;
                 } else {

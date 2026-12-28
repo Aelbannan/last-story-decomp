@@ -101,7 +101,7 @@ enum {
     COMMON_SKILL_FIGHTER = 4, COMMON_SKILL_ARCHER = 5, COMMON_SKILL_NUM = 6
 };
 
-const int COMMON_SKILL_ID[COMMON_SKILL_NUM] = {20414, 20416, -1, -1, -1, -1};
+const int COMMON_SKILL_ID[COMMON_SKILL_NUM] = {db::SKILL_ID_POWER_HIT, db::SKILL_ID_POWER_CHAIN, -1, -1, -1, -1};
 const int COMMON_SKILL_NAME[COMMON_SKILL_NUM] = {
     ID_BATTLE_POWERHIT, ID_BATTLE_POWERCHAIN, ID_BATTLE_RETURN, ID_BATTLE_ESCAPE, ID_BATTLE_FIGHTER, ID_BATTLE_ARCHER
 };
@@ -217,7 +217,7 @@ inline void TacView::CancelCommand(BattleCharaTask* chara) {
                 chara->ChangeChantSkill(mCommands.back().mLastSkill, mCommands.back().mLastSkillTarget);
             }
             chara->SetAiTargetTable(mCommands.back().mLastAiTargetTableNo);
-            if (mCommands.back().mLastAiTarget.mType != 4) {
+            if (mCommands.back().mLastAiTarget.mType != AiTarget::TYPE_NONE) {
                 AIManager::Instance()->AddTarget(mCommands.back().mLastAiTarget);
             }
             chara->GetStatus()->SetPlayerSkills();
@@ -581,8 +581,8 @@ void TacView::SetCommand(BattleCharaTask* chara, int direction) {
                 break;
             case db::PLAYER_TYPE_KANAN:
             case db::PLAYER_TYPE_MANAMIA:
-            case 9:
-            case 10:
+            case db::PLAYER_TYPE_AL:
+            case db::PLAYER_TYPE_KANAN_TORN_DRESS:
                 if (owner->IsPlayer() && kind == PlayerSkillParam::SKILL_TENSION_MAX) {
                     BattleCharaTask::NextActionCommand command(
                         BattleCharaTask::NextActionCommand::COMMAND_FINISH_MAGIC);
@@ -1226,8 +1226,8 @@ void TacView::FindCommands() {
             mCommand.mIconOn[2] = 8;
             break;
         case db::PLAYER_TYPE_KANAN:
-        case 9:
-        case 10:
+        case db::PLAYER_TYPE_AL:
+        case db::PLAYER_TYPE_KANAN_TORN_DRESS:
             mCommand.mKinds[1] = PlayerSkillParam::SKILL_AI_ATTACK_1;
             mCommand.mKinds[2] = PlayerSkillParam::SKILL_AI_RECOVER;
             if (mCommand.mCanSelect[0]) {
@@ -1286,7 +1286,7 @@ void TacView::FindCommands() {
             mCommand.mIconOn[1] = 6;
             mCommand.mIconOn[2] = 0;
             break;
-        case 11:
+        case db::PLAYER_TYPE_LOTTA:
             mCommand.mKinds[1] = Command::KIND_POWER_CHAIN;
             mCommand.mIconOn[1] = 0;
             mCommand.mCanSelect[2] = false;

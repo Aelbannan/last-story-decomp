@@ -116,7 +116,7 @@ int Banana::ScriptTrigger(ScriptParam* param) {
         mRotVelocity.y = 0.62831855f * RANDOM_RATE();
         mRotVelocity.z = 0.62831855f * RANDOM_RATE();
     }
-    EventHookList::GetInstance()->Call(11, this, param);
+    EventHookList::GetInstance()->Call(EventHookList::EVENT_GIMMICK_STATE, this, param);
     return mState;
 }
 

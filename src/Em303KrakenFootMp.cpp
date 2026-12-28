@@ -504,7 +504,7 @@ void Em303KrakenFootMp::GetSyncState(SyncState* state) {
 void Em303KrakenFootMp::SetSyncState(const SyncState* state) {
     const KrakenFootSyncState* foot = static_cast<const KrakenFootSyncState*>(state);
     mDeathType = foot->mDeathType;
-    if (foot->mActionMode == 2 && !mDeathStarted) {
+    if (foot->mActionMode == ACTION_MODE_DEAD && !mDeathStarted) {
         SetDead();
         StartDeath(mDeathType);
     } else {

@@ -1093,7 +1093,8 @@ void NewTitleTask::Execute() {
                     case 0: {
                         GameTask::StageSelectData data;
                         data.mEnable = 1;
-                        data.mOption = GameTask::Option(2, 4, 1, 101000, -1, 1);
+                        data.mOption = GameTask::Option(MapTask::MAP_TYPE_DUNGEON, db::DUNGEON_LIZARD_CAVE, 1, 101000,
+                                                        -1, 1);
                         data.mOption.mNoStartEquipment = 1;
                         GameTask::stageSelectData_ = data;
                         Sequence::Order()->SetNextSequence("Game");

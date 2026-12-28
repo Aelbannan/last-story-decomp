@@ -250,7 +250,7 @@ void ShopBuySell::ChangeState(int state) {
     case STATE_TOP_MENU:
         mCursor = mMenuCursor;
         mTop = 0;
-        if (mShopType == 4) {
+        if (mShopType == SHOP_TYPE_ONLY_SELL) {
             mItemNum = 2;
             mRowNum = 2;
         } else {
@@ -334,7 +334,7 @@ void ShopBuySell::UpdateTopMenu() {
     atn::Pad* pad = atn::Pad::instance_;
     if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
         int cursor = mMenuCursor;
-        if (mShopType == 4) {
+        if (mShopType == SHOP_TYPE_ONLY_SELL) {
             cursor++;
         }
         switch (cursor) {
@@ -553,8 +553,8 @@ void ShopBuySell::DrawMemberStatus(int itemId, int playerType, int row) {
             const EquipParam* equipParam = db::GetEquipParam(category, number);
             current = equipParam;
             if (db::IsArmorDress(equipParam) && number >= 1000) {
-                const EquipParam* dress = db::GetEquipParam(0, number);
-                const EquipParam* baseArmor = db::GetEquipParam(0, number % 1000);
+                const EquipParam* dress = db::GetEquipParam(EquipParam::CATEGORY_UPPER, number);
+                const EquipParam* baseArmor = db::GetEquipParam(EquipParam::CATEGORY_UPPER, number % 1000);
                 if (dress != 0 && baseArmor != 0) {
                     bonusDef = dress->mDef - baseArmor->mDef;
                     bonusMdef = dress->mMDef - baseArmor->mMDef;

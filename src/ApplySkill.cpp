@@ -25,6 +25,7 @@
 #include "atn/ColliBase.h"
 #include "boost/function.hpp"
 #include "db/CharaParam.h"
+#include "db/Growth.h"
 #include "db/Item.h"
 #include "db/Skill.h"
 
@@ -113,7 +114,7 @@ int Battle::ApplySkillChara(ApplyResult* result, const db::Skill* skill, CharaTa
     event.mTarget = target;
     event.mAttackPowerRate = factor.mAttackPowerRate;
     event.mDefeated = result->mDefeated;
-    EventHookList::GetInstance()->Call(7, attacker, &event);
+    EventHookList::GetInstance()->Call(EventHookList::EVENT_SKILL_APPLIED, attacker, &event);
     return result->mKind;
 }
 
@@ -152,7 +153,7 @@ int ApplyItem(Battle::ApplyResult* result, const db::Item* item, CharaTask* atta
     event.mAttacker = attacker;
     event.mTarget = target;
     event.mDefeated = result->mDefeated;
-    EventHookList::GetInstance()->Call(6, attacker, &event);
+    EventHookList::GetInstance()->Call(EventHookList::EVENT_ITEM_APPLIED, attacker, &event);
     return result->mKind;
 }
 
@@ -818,7 +819,7 @@ int GetPlayerAttackBonus(int kind, const CharaTask* attacker, const CharaTask* t
         if (attacker->mGuardFrame < 12 && Config::instance_->GetKeyInput().mGuardButtonFrame < 12) {
             rate = 1.0f;
         }
-        if (attacker->HasBufferedSkill(0x1789, 0)) {
+        if (attacker->HasBufferedSkill(db::SKILL_ID_FULL_COUNTER, 0)) {
             rate = 1.0f;
         }
         if (attacker->mStatus.FindBuffSP(db::wp::SP_TYPE_GUARD_COUNTER) != 0) {
@@ -894,8 +895,10 @@ int GetEnemyAttackBonus(int kind, const CharaTask* attacker, const CharaTask* ta
         }
     }
     if (kind == 1) {
-        if (BattleTask::instance_ != 0 && BattleTask::instance_->CheckAutoSkill(3, attacker, target)) {
-            BattleTask::instance_->AddLogEvent(BattleTask::LOG_EVENT_FRIEND_GROWTH_SKILL, attacker, 3, 0);
+        if (BattleTask::instance_ != 0 &&
+            BattleTask::instance_->CheckAutoSkill(db::SKILL_GROWTH_GUARD_COUNTER_2, attacker, target)) {
+            BattleTask::instance_->AddLogEvent(BattleTask::LOG_EVENT_FRIEND_GROWTH_SKILL, attacker,
+                                               db::SKILL_GROWTH_GUARD_COUNTER_2, 0);
             rate = 1.0f;
         }
         if (attacker->mStatus.FindBuffSP(db::wp::SP_TYPE_GUARD_COUNTER) != 0) {
@@ -904,7 +907,7 @@ int GetEnemyAttackBonus(int kind, const CharaTask* attacker, const CharaTask* ta
                 rate = 1.0f;
             }
         }
-        if (attacker->HasBufferedSkill(0x1789, 0)) {
+        if (attacker->HasBufferedSkill(db::SKILL_ID_FULL_COUNTER, 0)) {
             rate = 1.0f;
         }
     }

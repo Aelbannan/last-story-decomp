@@ -969,7 +969,7 @@ int AIManager::FindNearestRecoverCircle(const CharaTask* chara, atn::Vector3* po
 
 AiTarget* AIManager::FindTargetByChara(const CharaTask* chara) {
     for (AiTarget* target = mTargets.begin(); target != mTargets.end(); target++) {
-        if (target->mType == 0 && target->mChara == chara) {
+        if (target->mType == AiTarget::TYPE_CHARA && target->mChara == chara) {
             return target;
         }
     }
@@ -978,7 +978,7 @@ AiTarget* AIManager::FindTargetByChara(const CharaTask* chara) {
 
 void AIManager::AddTarget(CharaTask* chara, CharaTask* target, const db::Skill* skill, int time) {
     AiTarget aiTarget;
-    aiTarget.mType = 0;
+    aiTarget.mType = AiTarget::TYPE_CHARA;
     aiTarget.mChara = target;
     aiTarget.mOwner = chara;
     aiTarget.mSkill = skill;
@@ -1030,7 +1030,7 @@ void AIManager::UpdateTargets() {
     AiTarget* target = mTargets.begin();
     while (target != mTargets.end()) {
         bool remove = false;
-        if (target->mType == 0 && target->mChara != 0 && !target->mChara->IsLiving()) {
+        if (target->mType == AiTarget::TYPE_CHARA && target->mChara != 0 && !target->mChara->IsLiving()) {
             remove = true;
         }
         if (target->mTime >= 0 && --target->mTime == 0) {
@@ -1043,10 +1043,10 @@ void AIManager::UpdateTargets() {
         }
     }
 
-    if (mUnk424.mType != 4 && mUnk424.mTime >= 0 && --mUnk424.mTime < 0) {
+    if (mUnk424.mType != AiTarget::TYPE_NONE && mUnk424.mTime >= 0 && --mUnk424.mTime < 0) {
         mUnk424.Clear();
     }
-    if (mMagicCircleTarget.mType != 4) {
+    if (mMagicCircleTarget.mType != AiTarget::TYPE_NONE) {
         SkillEffect* effect = mMagicCircleTarget.mSkillEffect;
         for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
             player->MoveToMagicCircle(effect);

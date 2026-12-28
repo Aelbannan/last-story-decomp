@@ -49,7 +49,7 @@ inline void Em308ParmCrab::StartWait() {
 }
 
 inline void Em308ParmCrab::StartApproach(CharaTask* target) {
-    if (!StartTurn(target, 10)) {
+    if (!StartTurn(target, ACTION_MODE_APPROACH)) {
         ChangeActionMode(ACTION_MODE_APPROACH);
         mModel.ClearMotion(0, 0.0f);
         mModel.SetActiveSetNum(1);
@@ -60,7 +60,7 @@ inline void Em308ParmCrab::StartApproach(CharaTask* target) {
 }
 
 inline void Em308ParmCrab::StartKeepDistance(CharaTask* target) {
-    if (!StartTurn(target, 11)) {
+    if (!StartTurn(target, ACTION_MODE_KEEP_DISTANCE)) {
         ChangeActionMode(ACTION_MODE_KEEP_DISTANCE);
         mModel.ClearMotion(0, 0.0f);
         mModel.SetActiveSetNum(1);
@@ -474,7 +474,7 @@ void Em308ParmCrab::SelectAction() {
     if (mTarget != mAIData.mPrevTarget) {
         SetControlMode(CONTROL_MODE_ACTION);
         mNeedleTimer = GetWaitTime();
-        if (StartTurn(mTarget, 6)) {
+        if (StartTurn(mTarget, ACTION_MODE_WAIT)) {
             return;
         }
     }
@@ -483,7 +483,7 @@ void Em308ParmCrab::SelectAction() {
     if (mNeedleTimer < 0) {
         SetControlMode(CONTROL_MODE_ACTION);
         if (distance <= mNeedleDist) {
-            if (!StartTurn(mTarget, 8)) {
+            if (!StartTurn(mTarget, ACTION_MODE_NEEDLE)) {
                 StartNeedle(mTarget);
             }
         } else {
@@ -615,12 +615,12 @@ void Em308ParmCrab::UpdateApproach() {
     }
     if (distance < range) {
         SetControlMode(CONTROL_MODE_ACTION);
-        if (!StartTurn(mTarget, 11)) {
+        if (!StartTurn(mTarget, ACTION_MODE_KEEP_DISTANCE)) {
             StartKeepDistance(mTarget);
         }
     } else if (distance > mAttackDist) {
         SetControlMode(CONTROL_MODE_ACTION);
-        if (!StartTurn(mTarget, 8)) {
+        if (!StartTurn(mTarget, ACTION_MODE_NEEDLE)) {
             StartNeedle(mTarget);
         }
     } else {
@@ -645,17 +645,17 @@ void Em308ParmCrab::UpdateKeepDistance() {
     }
     if (distance > mAttackDist) {
         SetControlMode(CONTROL_MODE_ACTION);
-        if (!StartTurn(mTarget, 8)) {
+        if (!StartTurn(mTarget, ACTION_MODE_NEEDLE)) {
             StartNeedle(mTarget);
         }
     } else if (distance > 0.8f * mAttackDist) {
         SetControlMode(CONTROL_MODE_ACTION);
-        if (!StartTurn(mTarget, 10)) {
+        if (!StartTurn(mTarget, ACTION_MODE_APPROACH)) {
             StartApproach(mTarget);
         }
     } else if (mTimer < 0) {
         SetControlMode(CONTROL_MODE_ACTION);
-        if (!StartTurn(mTarget, 7)) {
+        if (!StartTurn(mTarget, ACTION_MODE_TACKLE)) {
             StartTackle(mTarget);
         }
     } else {
@@ -698,7 +698,7 @@ void Em308ParmCrab::UpdateEscape() {
     if (distance < 20.0f) {
         SetControlMode(CONTROL_MODE_ACTION);
         mUnk1590 = 0;
-        if (!StartTurn(mTarget, 8)) {
+        if (!StartTurn(mTarget, ACTION_MODE_NEEDLE)) {
             StartNeedle(mTarget);
         }
     } else {
@@ -734,12 +734,12 @@ void Em308ParmCrab::ControlDead() {
 
 void Em308ParmCrab::StartTackle(CharaTask* target) {
     if ((mEnableActions & ENABLE_NORMAL_ATTACK) != ENABLE_NORMAL_ATTACK) {
-        if (!StartTurn(target, 8)) {
+        if (!StartTurn(target, ACTION_MODE_NEEDLE)) {
             StartNeedle(mTarget);
         }
         return;
     }
-    if (!StartTurn(target, 7)) {
+    if (!StartTurn(target, ACTION_MODE_TACKLE)) {
         ChangeActionMode(ACTION_MODE_TACKLE);
         SetControlMode(CONTROL_MODE_PROGRAM);
         mCtrlModeSub = CTRL_SUB_ATTACK;
@@ -758,12 +758,12 @@ void Em308ParmCrab::StartTackle(CharaTask* target) {
 
 void Em308ParmCrab::StartNeedle(CharaTask* target) {
     if ((mEnableActions & ENABLE_NEEDLE) != ENABLE_NEEDLE) {
-        if (!StartTurn(target, 6)) {
+        if (!StartTurn(target, ACTION_MODE_WAIT)) {
             StartWait();
         }
         return;
     }
-    if (!StartTurn(target, 8)) {
+    if (!StartTurn(target, ACTION_MODE_NEEDLE)) {
         mActionMode = ACTION_MODE_NEEDLE;
         SetControlMode(CONTROL_MODE_ACTION);
         ResetAction();
@@ -822,7 +822,7 @@ void Em308ParmCrab::StartDeath() {
 }
 
 void Em308ParmCrab::StartEscape(CharaTask* target) {
-    if (!StartTurn(target, 12)) {
+    if (!StartTurn(target, ACTION_MODE_ESCAPE)) {
         ChangeActionMode(ACTION_MODE_ESCAPE);
         mModel.ClearMotion(0, 0.0f);
         mModel.SetActiveSetNum(1);

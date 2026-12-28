@@ -102,17 +102,17 @@ int MapTask::IsNoDepthMap(int type, int id, int subId) {
 
 int MapTask::GetMapNameFromId(char* name, int type, int id, int subId) {
     switch (type) {
-        case 0:
+        case MAP_TYPE_WORLD:
             sprintf(name, "wd%03d_%02d\0", id, subId);
             break;
-        case 1:
+        case MAP_TYPE_TOWN:
             sprintf(name, "tw%02d_%02d\0", id, subId);
             break;
-        case 2:
+        case MAP_TYPE_DUNGEON:
             sprintf(name, "dg%03d_%02d\0", id, subId);
             break;
-        case 3:
-        case 4:
+        case MAP_TYPE_MP_COOP:
+        case MAP_TYPE_MP_PVP:
             sprintf(name, "mp%03d_%02d\0", id, subId);
             break;
         default:
@@ -123,17 +123,17 @@ int MapTask::GetMapNameFromId(char* name, int type, int id, int subId) {
 
 int MapTask::GetMapGroupName(char* name, int type, int id, int subId) {
     switch (type) {
-        case 0:
+        case MAP_TYPE_WORLD:
             sprintf(name, "wd%03d\0", id);
             break;
-        case 1:
+        case MAP_TYPE_TOWN:
             sprintf(name, "tw%02d\0", id);
             break;
-        case 2:
+        case MAP_TYPE_DUNGEON:
             sprintf(name, "dg%03d\0", id);
             break;
-        case 3:
-        case 4:
+        case MAP_TYPE_MP_COOP:
+        case MAP_TYPE_MP_PVP:
             sprintf(name, "mp%03d\0", id);
             break;
         default:
@@ -151,7 +151,7 @@ MapTask* MapTask::SetTask(atn::Task* parent, const char* fileName) {
 
 MapTask* MapTask::SetTask(atn::Task* parent, int type, int id, int subId) {
     if (parent != 0) {
-        if (type == 1) {
+        if (type == MAP_TYPE_TOWN) {
             return new (MEMORY_TAG_12, "", "", 0) TownTask(parent, type, id, subId);
         }
         return new (MEMORY_TAG_12, "", "", 0) MapTask(parent, type, id, subId);
@@ -176,7 +176,7 @@ MapTask::MapTask(atn::Task* parent, const char* fileName)
 static int GetMapFileName(char* fileName, int type, int id, int subId) {
     char name[256];
     if (MapTask::GetMapNameFromId(name, type, id, subId)) {
-        if (type == 1) {
+        if (type == MapTask::MAP_TYPE_TOWN) {
             sprintf(fileName, "/database/map/%s.twn", name);
         } else {
             sprintf(fileName, "/database/map/%s.map", name);
@@ -217,7 +217,7 @@ MapTask::MapTask(atn::Task* parent, int type, int id, int subId)
             width *= mMapIdTable->mReflectScale;
             height *= mMapIdTable->mReflectScale;
         }
-        if (type == 1) {
+        if (type == MAP_TYPE_TOWN) {
             width = atn::GraphicsDevice::instance_->GetWidth() / 4;
             height = atn::GraphicsDevice::instance_->GetHeight() / 4;
         }
@@ -702,13 +702,13 @@ MapPartsBase* MapTask::FindParts(int type, const char* fileName) {
     std::string title = atn::FileGetNameWithoutExtension(atn::FileGetLeaf(fileName));
     for (MapPartsBase* part = mParts; part != 0; part = part->GetNext()) {
         if (type == part->GetType()) {
-            if (type == 0) {
+            if (type == MapPartsBase::TYPE_MODEL) {
                 const char* modelName = static_cast<MapPartsModel*>(part)->GetModel().GetName();
                 std::string name = atn::FileGetNameWithoutExtension(atn::FileGetLeaf(modelName));
                 if (name == title) {
                     return part;
                 }
-            } else if (type == 4) {
+            } else if (type == MapPartsBase::TYPE_LOCATOR_SET) {
                 std::string name = atn::FileGetNameWithoutExtension(
                     atn::FileGetLeaf(static_cast<MapPartsLocatorSet*>(part)->GetName()));
                 if (name == title) {
@@ -726,13 +726,13 @@ MapPartsBase* MapTask::FindParts(int type, unsigned int nameCrc) {
     }
     for (MapPartsBase* part = mParts; part != 0; part = part->GetNext()) {
         if (type == part->GetType()) {
-            if (type == 0) {
+            if (type == MapPartsBase::TYPE_MODEL) {
                 const char* modelName = static_cast<MapPartsModel*>(part)->GetModel().GetName();
                 std::string name = atn::FileGetNameWithoutExtension(atn::FileGetLeaf(modelName));
                 if (nameCrc == atn::crc32(name.c_str())) {
                     return part;
                 }
-            } else if (type == 4) {
+            } else if (type == MapPartsBase::TYPE_LOCATOR_SET) {
                 std::string name = atn::FileGetNameWithoutExtension(
                     atn::FileGetLeaf(static_cast<MapPartsLocatorSet*>(part)->GetName()));
                 if (nameCrc == atn::crc32(name.c_str())) {

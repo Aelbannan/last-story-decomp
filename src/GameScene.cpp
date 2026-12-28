@@ -66,7 +66,7 @@ inline int gs::PointCondition::Check() const {
     int result = 1;
     if (mEnabled != 0) {
         int value;
-        if (mType == 1) {
+        if (mType == GameEventScript::FLAG_GLOBAL) {
             value = GameTask::instance_->GetGlobalFlag(mFlagNo);
         } else {
             value = GameTask::instance_->GetLocalFlag(mFlagNo);
@@ -132,8 +132,8 @@ GameScene::GameScene(atn::Task* parent, int mapType, int mapId, int mapSubId)
         }
         char path[0x100];
         sprintf(path, "levels/%s.pk", mapName);
-        if (atn::FileExist(path) && (Config::instance_->mLoadDiscFiles == 0 || mapType == 1)) {
-            mMotionSet.Load(path, mapType != 1, 1, 1);
+        if (atn::FileExist(path) && (Config::instance_->mLoadDiscFiles == 0 || mapType == MapTask::MAP_TYPE_TOWN)) {
+            mMotionSet.Load(path, mapType != MapTask::MAP_TYPE_TOWN, 1, 1);
         }
         for (unsigned int i = 0; i < 6; i++) {
             if (i == 0) {
@@ -146,7 +146,7 @@ GameScene::GameScene(atn::Task* parent, int mapType, int mapId, int mapSubId)
             }
             mTmpMotionSets[i].Load(path, 0, 1, 1);
         }
-        if (mapType == 1 && atn::FileExist("levels/town_sp.pk")) {
+        if (mapType == MapTask::MAP_TYPE_TOWN && atn::FileExist("levels/town_sp.pk")) {
             mTmpMotionSets[5].Load("levels/town_sp.pk", 0, 1, 1);
         }
         if (ErrorManager::instance_ != 0) {
@@ -157,7 +157,7 @@ GameScene::GameScene(atn::Task* parent, int mapType, int mapId, int mapSubId)
     char path[0x100];
     if (GetSceneFileName(path, mapType, mapId, mapSubId)) {
         mSceneFiles[0].LoadRequest(path);
-        if (mapType == 1 && Config::instance_->mLoadTownSubScript != 0) {
+        if (mapType == MapTask::MAP_TYPE_TOWN && Config::instance_->mLoadTownSubScript != 0) {
             std::string name("/game_scene/tw_subquest.gs");
             if (atn::FileExist(name.c_str()) && mapId != 3) {
                 mSceneFiles[1].LoadRequest(name.c_str());
@@ -198,7 +198,7 @@ GameScene::GameScene(atn::Task* parent, int mapType, int mapId, int mapSubId)
     if (ColliAttrManager::instance_ != 0) {
         ColliAttrManager::instance_->CreateColliAttrListFromMapID(mapType, mapId, mapSubId);
     }
-    if (IsTownLikeMap(mapType, mapId, mapSubId) && mapType == 1) {
+    if (IsTownLikeMap(mapType, mapId, mapSubId) && mapType == MapTask::MAP_TYPE_TOWN) {
         int scene = GameTask::instance_ != 0 ? GameTask::instance_->GetSceneNo() : 0;
         if (mapId == 3) {
             atn::SE::LoadBank("GROUP_TWBGM004");
@@ -215,7 +215,7 @@ GameScene::GameScene(atn::Task* parent, int mapType, int mapId, int mapSubId)
         atn::SE::LoadBank(mMapIdTable->mSoundBank);
     }
     if (GameVoice::instance_ != 0 && gManager2 == 0) {
-        if (mapType == 1) {
+        if (mapType == MapTask::MAP_TYPE_TOWN) {
             GameVoice::instance_->mVoiceNum = 2;
         } else {
             GameVoice::instance_->mVoiceNum = 1;
@@ -243,7 +243,8 @@ GameScene::~GameScene() {
         const db::MapIDTable* next = db::GetMapIdTableFromId(GameTask::instance_->GetNextSceneInfo().mMapType,
                                                          GameTask::instance_->GetNextSceneInfo().mMapId,
                                                          GameTask::instance_->GetNextSceneInfo().mMapSubId);
-        if (next != 0 && next->mMapType != 1 && strcmp(mMapIdTable->mSoundBank, next->mSoundBank) == 0) {
+        if (next != 0 && next->mMapType != MapTask::MAP_TYPE_TOWN &&
+            strcmp(mMapIdTable->mSoundBank, next->mSoundBank) == 0) {
             release = 0;
         }
     }
@@ -427,7 +428,7 @@ CharaTask* GameScene::CreateNpc(int index) {
         }
         if (mSaveData != 0) {
             const GameSceneSaveData::CharaLoadInfo* info =
-                mSaveData->mMap.FindCharaLoadInfo(1, mNpcSetPointList[index].mId);
+                mSaveData->mMap.FindCharaLoadInfo(CharaTask::TYPE_NPC, mNpcSetPointList[index].mId);
             if (info != 0 && !info->mIsAlive) {
                 chara->mTexturesLoaded = 0;
                 chara->GetModel()->LoadTexturesOrSkip(1);
@@ -466,7 +467,7 @@ CharaTask* GameScene::CreateFriend(int index) {
         chara->mPointFlags |= mFriendSetPointList[index].mFlags;
         if (mSaveData != 0) {
             const GameSceneSaveData::CharaLoadInfo* info =
-                mSaveData->mMap.FindCharaLoadInfo(3, mFriendSetPointList[index].mId);
+                mSaveData->mMap.FindCharaLoadInfo(CharaTask::TYPE_FRIEND, mFriendSetPointList[index].mId);
             if (info != 0 && !info->mIsAlive) {
                 chara->mTexturesLoaded = 0;
                 chara->GetModel()->LoadTexturesOrSkip(1);
@@ -509,7 +510,7 @@ CharaTask* GameScene::CreateEnemy(int index) {
         }
         if (mSaveData != 0) {
             const GameSceneSaveData::CharaLoadInfo* info =
-                mSaveData->mMap.FindCharaLoadInfo(2, mEnemySetPointList[index].mId);
+                mSaveData->mMap.FindCharaLoadInfo(CharaTask::TYPE_ENEMY, mEnemySetPointList[index].mId);
             if (info != 0 && !info->mIsAlive) {
                 chara->mTexturesLoaded = 0;
                 chara->GetModel()->LoadTexturesOrSkip(1);
@@ -1836,7 +1837,7 @@ void GameScene::CreateTeams() {
         if (CheckBits(mode)) {
             const gs::CharaPointGroup<gs::NpcSetPoint>& group = mFriendGroupList[i];
             gs::CharaTeam& team = mFriendTeamList[no];
-            team.mType = 3;
+            team.mType = CharaTask::TYPE_FRIEND;
             team.mId = group.mId;
             memset(team.mMembers, 0, sizeof(team.mMembers));
             unsigned int j = 0;
@@ -1860,7 +1861,7 @@ void GameScene::CreateTeams() {
     }
     if (mFriendTeamList.size() == 0) {
         mFriendTeamList.Create(1, MEMORY_TAG_3, "");
-        mFriendTeamList[0].mType = 3;
+        mFriendTeamList[0].mType = CharaTask::TYPE_FRIEND;
         mFriendTeamList[0].mId = 1;
         memset(mFriendTeamList[0].mMembers, 0, sizeof(mFriendTeamList[0].mMembers));
         PlayerTask* player = PlayerManager::instance_->GetCharaTop();
@@ -1882,7 +1883,7 @@ void GameScene::CreateTeams() {
         if (CheckBits(mode)) {
             const gs::CharaPointGroup<gs::NpcSetPoint>& group = mEnemyGroupList[i];
             gs::CharaTeam& team = mEnemyTeamList[no];
-            team.mType = 2;
+            team.mType = CharaTask::TYPE_ENEMY;
             team.mId = group.mId;
             memset(team.mMembers, 0, sizeof(team.mMembers));
             for (unsigned int j = 0; group.mPoints[j] != 0; j++) {
@@ -2587,16 +2588,16 @@ void GameScene::ApplyFreezeParams() {
     for (unsigned int i = 0; i < mComEvFreezeParams.size(); i++) {
         CharaTask* chara = 0;
         switch (mComEvFreezeParams[i].mType) {
-            case 0:
+            case CharaTask::TYPE_PLAYER:
                 chara = PlayerManager::instance_->FindByScriptId(mComEvFreezeParams[i].mId);
                 break;
-            case 1:
+            case CharaTask::TYPE_NPC:
                 chara = NpcManager::instance_->FindByScriptId(mComEvFreezeParams[i].mId);
                 break;
-            case 2:
+            case CharaTask::TYPE_ENEMY:
                 chara = EnemyManager::instance_->FindByScriptId(mComEvFreezeParams[i].mId);
                 break;
-            case 3:
+            case CharaTask::TYPE_FRIEND:
                 chara = PlayerManager::instance_->FindByScriptId(mComEvFreezeParams[i].mId);
                 break;
         }

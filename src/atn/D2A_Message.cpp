@@ -16,7 +16,7 @@ static std::vector<std::wstring> sLines;  // 0x807C7F74, name descriptive: lines
 D2A_Message::D2A_Message(D2A_Data* data, int index)
     : D2A_Common(data, index), mLang(1), mAlign(0), mLineSpace(2.0f) {
     char name[32];
-    mType = 1;
+    mType = PART_MESSAGE;
 
     sprintf(name, "string%04d\0", index);
     mText.mCrc = crc32(name);

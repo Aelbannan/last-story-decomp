@@ -2716,7 +2716,8 @@ void GameUI::UpdateBattleLayouts() {
         CharaTask* target = 0;
         atn::static_vector<AiTarget, 16>& orders = gAIManager->mTargets;
         for (AiTarget* order = orders.begin(); order != orders.end(); order++) {
-            if (order->mType == 0 && order->mChara != 0 && order->mChara->IsLiving() && gTacView != 0 &&
+            if (order->mType == AiTarget::TYPE_CHARA && order->mChara != 0 && order->mChara->IsLiving() &&
+                gTacView != 0 &&
                 gTacView->mIsOpen != 0) {
                 target = order->mChara;
             }
@@ -4485,7 +4486,7 @@ void GameUI::DrawSkillCount(CharaTask* chara) {
                     if (player != 0 && player->GetAttractHate()) {
                         count = 2;
                     }
-                    if (chara->HasBufferedSkill(20415, 0)) {
+                    if (chara->HasBufferedSkill(db::SKILL_ID_CURE_BOOST, 0)) {
                         count *= 2;
                     }
                     if ((chara->GetStatus()->mSkillFlags & db::Skill::FLAG_HASTE) == db::Skill::FLAG_HASTE) {
@@ -4508,7 +4509,7 @@ void GameUI::DrawSkillCount(CharaTask* chara) {
             if (player != 0 && player->GetAttractHate()) {
                 count = 2;
             }
-            if (chara->HasBufferedSkill(20415, 0)) {
+            if (chara->HasBufferedSkill(db::SKILL_ID_CURE_BOOST, 0)) {
                 count *= 2;
             }
             if ((chara->GetStatus()->mSkillFlags & db::Skill::FLAG_HASTE) == db::Skill::FLAG_HASTE) {

@@ -49,7 +49,7 @@ void Puppeteer<CharaTask>::Execute() {
     Sequence* sequence = mSequence;
     if (sequence != 0 && (sequence->GetState() == Event::Sequence::STATE_PLAYING || sequence->IsState11Or12()) &&
         mObject != 0 &&
-        mObject->GetCtrlMode() == 8 && mObject->IsFreezeTask()) {
+        mObject->GetCtrlMode() == CharaTask::CONTROL_MODE_EVENT && mObject->IsFreezeTask()) {
         if (mParentMatrix != 0) {
             atn::Matrix3x4 matrix(*mParentMatrix);
             if (!mUseTranslation) {
@@ -79,7 +79,7 @@ void Puppeteer<CharaTask>::Draw() {
     Sequence* sequence = mSequence;
     if (sequence != 0 && (sequence->GetState() == Event::Sequence::STATE_PLAYING || sequence->IsState11Or12()) &&
         mObject != 0 &&
-        mObject->GetCtrlMode() == 8 && mObject->IsFreezeTask()) {
+        mObject->GetCtrlMode() == CharaTask::CONTROL_MODE_EVENT && mObject->IsFreezeTask()) {
         mObject->DrawRegister();
     }
 }
@@ -362,13 +362,13 @@ void Actor::load() {
     int subId = atoi(subIdText);
     switch (prefix) {
     case 'em':
-        SetMapChara(owner, 2, id);
+        SetMapChara(owner, CharaTask::TYPE_ENEMY, id);
         break;
     case 'fr':
-        SetMapChara(owner, 3, id);
+        SetMapChara(owner, CharaTask::TYPE_FRIEND, id);
         break;
     case 'np':
-        SetMapChara(owner, 1, id);
+        SetMapChara(owner, CharaTask::TYPE_NPC, id);
         break;
     case 'ev':
         SetEventChara(owner, 4, id);
@@ -560,7 +560,7 @@ void Actor::SaveState() {
         for (int i = 0; i < (int)bones.size(); i++) {
             mSavedState.mBoneEnabled.push_back(bones[i]->IsEnabled());
         }
-        mData.mCharaPuppeteer->GetObject()->SetControlMode(8);
+        mData.mCharaPuppeteer->GetObject()->SetControlMode(CharaTask::CONTROL_MODE_EVENT);
         mData.mCharaPuppeteer->GetObject()->FreezeTask();
         mData.mCharaPuppeteer->GetObject()->SetTaskPause(1);
         mData.mCharaPuppeteer->GetObject()->SetBodyVisible(1);
@@ -578,13 +578,13 @@ void Actor::SaveState() {
         mData.mCharaPuppeteer->GetObject()->SetLookTarget(0);
         if (mData.mCharaPuppeteer->GetObject()->GetHide()) {
             mData.mCharaPuppeteer->GetObject()->EndHide();
-            if (mData.mCharaPuppeteer->GetObject()->mType == 0) {
+            if (mData.mCharaPuppeteer->GetObject()->mType == CharaTask::TYPE_PLAYER) {
                 mSavedState.mArms = mData.mCharaPuppeteer->GetObject()->mArmsNo;
             }
         }
         if (mData.mCharaPuppeteer->GetObject()->GetCrouch()) {
             mData.mCharaPuppeteer->GetObject()->SetCrouch(0);
-            if (mData.mCharaPuppeteer->GetObject()->mType == 0) {
+            if (mData.mCharaPuppeteer->GetObject()->mType == CharaTask::TYPE_PLAYER) {
                 mSavedState.mArms = mData.mCharaPuppeteer->GetObject()->mArmsNo;
             }
         }
@@ -664,7 +664,8 @@ void Actor::RestoreState() {
             }
             model->mMotionSets[i].mBlendSpeed = 0.1f;
         }
-        if ((mData.mCharaPuppeteer->GetObject()->mType == 0 || mData.mCharaPuppeteer->GetObject()->mType == 3) &&
+        if ((mData.mCharaPuppeteer->GetObject()->mType == CharaTask::TYPE_PLAYER ||
+             mData.mCharaPuppeteer->GetObject()->mType == CharaTask::TYPE_FRIEND) &&
             mData.mCharaPuppeteer->GetObject()->IsDead()) {
             model->SetMotion(0, 0x2E, 1.0f, 0, 0, 0.1f, 1);
             model->SetMotionFrame(0, model->GetMotionEndFrame(0));

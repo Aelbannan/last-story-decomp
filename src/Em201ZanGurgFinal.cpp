@@ -149,7 +149,7 @@ bool Em201ZanGurgFinal::Query() {
             mUnk14C8 = 2.0f;
             mStatus.mTension = 0.5f;
             SkillPack skill;
-            skill.mSkillIds[0] = 0x616;
+            skill.mSkillIds[0] = db::SKILL_ID_LAST_ZANGURG_METEOR;
             mStatus.SetSkillPack(3, skill);
         } else if (mSequence == 0) {
             mShieldBroken = 1;
@@ -632,7 +632,7 @@ void Em201ZanGurgFinal::SelectAttack() {
     if (mSequence == 0) {
         if (mTarget->GetCtrlMode() == CONTROL_MODE_PROGRAM &&
             mTarget->GetCtrlModeSub() == CTRL_SUB_CLIFFHANG_ZAN_GURG) {
-            StartWarpAction(5, 14);
+            StartWarpAction(5, ACTION_MODE_CATCH_LEADER);
             return;
         }
         if (mIsDefeated != 0) {
@@ -657,11 +657,11 @@ void Em201ZanGurgFinal::SelectAttack() {
                 StartWarpAction(6, ACTION_MODE_PICK_UP_SWORD);
             } else if (mAttackCount >= count) {
                 if (mSwordOut == 0) {
-                    StartWarpAction(2, 24);
+                    StartWarpAction(2, ACTION_MODE_THROW_SWORD);
                 } else if (rand() % 100 < 50 && mDamagedCount >= 5) {
                     StartWarpAction(0, ACTION_MODE_HOMING_SHOTS);
                 } else {
-                    StartWarpAction(2, 9);
+                    StartWarpAction(2, ACTION_MODE_SHOT);
                 }
                 mAttackCount = 0;
             }
@@ -706,14 +706,14 @@ void Em201ZanGurgFinal::SelectAttack() {
                 break;
             case 2:
                 if (mSwordOut == 0) {
-                    StartWarpAction(0, 13);
+                    StartWarpAction(0, ACTION_MODE_CATCH);
                 } else {
                     StartShot();
                 }
                 break;
             case 3:
                 if (mSwordOut == 0) {
-                    StartWarpAction(4, 15);
+                    StartWarpAction(4, ACTION_MODE_RUSH);
                 } else {
                     StartWarpAction(0, ACTION_MODE_SHIELD_ATTACK);
                 }

@@ -51,27 +51,27 @@ void D2A_Data::ReserveParts(int textureNum, int messageNum, int frameNum, int li
 D2A_Common* D2A_Data::AddPart(int type, int index) {
     D2A_Common* part = 0;
     switch (type) {
-    case 0:
+    case PART_TEXTURE:
         part = new (mPartMemory.GetData() + mUsedPartMemory) D2A_Texture(this, index);
         mUsedPartMemory += sizeof(D2A_Texture);
         break;
-    case 1:
+    case PART_MESSAGE:
         part = new (mPartMemory.GetData() + mUsedPartMemory) D2A_Message(this, index);
         mUsedPartMemory += sizeof(D2A_Message);
         break;
-    case 2:
+    case PART_FRAME:
         part = new (mPartMemory.GetData() + mUsedPartMemory) D2A_Frame(this, index);
         mUsedPartMemory += sizeof(D2A_Frame);
         break;
-    case 3:
+    case PART_WINDOW:
         part = new (mPartMemory.GetData() + mUsedPartMemory) D2A_Window(this, index);
         mUsedPartMemory += sizeof(D2A_Window);
         break;
-    case 4:
+    case PART_LINE:
         part = new (mPartMemory.GetData() + mUsedPartMemory) D2A_Line(this, index);
         mUsedPartMemory += sizeof(D2A_Line);
         break;
-    case 5:
+    case PART_REFERENCE:
         part = new (mPartMemory.GetData() + mUsedPartMemory) D2A_Reference(this, index);
         mUsedPartMemory += sizeof(D2A_Reference);
         break;
@@ -146,7 +146,7 @@ void D2A_Data::CreateAnims(unsigned int animNum) {
 void D2A_Data::CalcLastFrame() {
     float maxFrame = 1.0f;
     for (unsigned int i = 0; i < mChildren.size(); ++i) {
-        if (mChildren[i]->mType != 5) {
+        if (mChildren[i]->mType != PART_REFERENCE) {
             float frame = mChildren[i]->mEndFrame;
             if (maxFrame < frame) {
                 maxFrame = frame;

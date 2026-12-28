@@ -196,13 +196,13 @@ void Em202_01_BSpider::Execute() {
                     if (mCtrlMode != CONTROL_MODE_PROGRAM) {
                         if (mCtrlMode == CONTROL_MODE_POINT_MOVE) {
                             if (mTarget != mPointMove.mTarget) {
-                                if (StartTurn(mTarget, 0)) {
+                                if (StartTurn(mTarget, ACTION_MODE_NORMAL)) {
                                     break;
                                 }
                                 SetControlMode(CONTROL_MODE_ACTION);
                             }
                         } else {
-                            if (StartTurn(mTarget, 0)) {
+                            if (StartTurn(mTarget, ACTION_MODE_NORMAL)) {
                                 break;
                             }
                             mCtrlMode = CONTROL_MODE_ACTION;
@@ -421,7 +421,7 @@ void Em202_01_BSpider::ControlDead() {
 }
 
 void Em202_01_BSpider::StartCrow(CharaTask* target) {
-    if (!StartTurn(target, 6)) {
+    if (!StartTurn(target, ACTION_MODE_CROW)) {
         ResetAction();
         mActionMode = ACTION_MODE_CROW;
         SetControlMode(CONTROL_MODE_PROGRAM);
@@ -440,7 +440,7 @@ void Em202_01_BSpider::StartCrow(CharaTask* target) {
 }
 
 void Em202_01_BSpider::StartTackle(CharaTask* target) {
-    if (!StartTurn(target, 8)) {
+    if (!StartTurn(target, ACTION_MODE_TACKLE)) {
         ResetAction();
         mActionMode = ACTION_MODE_TACKLE;
         SetControlMode(CONTROL_MODE_PROGRAM);
@@ -459,7 +459,7 @@ void Em202_01_BSpider::StartTackle(CharaTask* target) {
 }
 
 void Em202_01_BSpider::StartNeedle(CharaTask* target) {
-    if (!StartTurn(target, 10)) {
+    if (!StartTurn(target, ACTION_MODE_NEEDLE)) {
         ResetAction();
         mActionMode = ACTION_MODE_NEEDLE;
         SetControlMode(CONTROL_MODE_PROGRAM);

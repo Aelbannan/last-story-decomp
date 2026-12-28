@@ -21,6 +21,7 @@ class Em208Queen : public EnemyTask {
 public:
     // Values of mActionMode from 7 on. Names descriptive, from the functions that start and update them.
     enum {
+        ACTION_MODE_WAIT = 6,
         ACTION_MODE_JUMP = 7, ACTION_MODE_ROAR = 8, ACTION_MODE_CATCH = 9, ACTION_MODE_EAT = 10,
         ACTION_MODE_EATING = 11, ACTION_MODE_SPIT_OUT = 12, ACTION_MODE_BITE = 13, ACTION_MODE_DOWN = 14,
         ACTION_MODE_TACKLE = 15

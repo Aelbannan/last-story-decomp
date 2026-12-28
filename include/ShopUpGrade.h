@@ -39,6 +39,7 @@ public:
 
     // Equipment that loads after an upgrade, sizeof 0xC.
     struct Loading {
+        enum { TYPE_ARMOR = 0, TYPE_WEAPON = 1 };  // values of mType, names descriptive
         int mType;                      // +0x00, 0: mProtector, 1: the weapons of mChara
         Protector* mProtector;          // +0x04
         CharaTask* mChara;              // +0x08

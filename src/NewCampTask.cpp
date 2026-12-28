@@ -122,7 +122,7 @@ NewCampTask::NewCampTask(atn::Task* parent)
     mCamera.SetAngleOfView(mCamAng);
 
     mMap = MapTask::SetTask(this, "database/map/ui_campmenu.map");
-    mMap->SetMapType(6);
+    mMap->SetMapType(MapTask::MAP_TYPE_6);
     mMap->SetTaskPause(1);
     mPartsTop = NewCampPartsTop::SetTask(this);
     mPartsTop->SetTaskPause(1);

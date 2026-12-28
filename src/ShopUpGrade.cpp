@@ -104,7 +104,8 @@ ShopUpGrade* ShopUpGrade::CreateInstance(atn::Task* parent, int shopNo, int town
 }
 
 ShopUpGrade::ShopUpGrade(atn::Task* parent, int shopNo, int town, int kind)
-    : ShopBase(parent, 2, shopNo, town), mKind(kind), mIsLoaded(0), mMenuCursor(0), mMenuLine(0), mUnk2607C(0),
+    : ShopBase(parent, SHOP_TYPE_SERVICE, shopNo, town), mKind(kind), mIsLoaded(0), mMenuCursor(0), mMenuLine(0),
+      mUnk2607C(0),
       mUpgradeEffectIndex(-1), mSortType(0), mTab(0), mNewItemId(-1), mNewPlayerType(-1), mOldItemId(-1) {
     if (mKind == 1 && !GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_SHOP_B)) {
         mKind = 0;
@@ -408,7 +409,7 @@ void ShopUpGrade::ChangeProtector(int playerType, const EquipParam* armor, int n
         Protector* protector = new (MEMORY_TAG_6, "", "", 0)
             Protector(armor->mCategory, number, colorNo, player, color, 0, hidden, 1, 1);
         Loading loading;
-        loading.mType = 0;
+        loading.mType = Loading::TYPE_ARMOR;
         loading.mProtector = protector;
         loading.mChara = player;
         mLoadings.push_back(loading);
@@ -428,7 +429,7 @@ void ShopUpGrade::ChangeWeapon(int playerType, int slot, const ArmsParam* weapon
             player->ChangeArms(arms, 0, 1);
         }
         Loading loading;
-        loading.mType = 1;
+        loading.mType = Loading::TYPE_WEAPON;
         loading.mProtector = 0;
         loading.mChara = player;
         mLoadings.push_back(loading);
@@ -452,16 +453,16 @@ void ShopUpGrade::AcceptQuestion(int state) {
                     const EquipParam* armor = db::GetArmorByItemId(newId);
                     int number = armor != 0 ? armor->mNumber : 0;
                     const EquipParam* other = 0;
-                    if (armor->mCategory == 0) {
-                        other = db::GetEquipParam(2, armor->mNumber);
-                    } else if (armor->mCategory == 1) {
-                        other = db::GetEquipParam(3, armor->mNumber);
+                    if (armor->mCategory == EquipParam::CATEGORY_UPPER) {
+                        other = db::GetEquipParam(EquipParam::CATEGORY_UPPER_2, armor->mNumber);
+                    } else if (armor->mCategory == EquipParam::CATEGORY_LOWER) {
+                        other = db::GetEquipParam(EquipParam::CATEGORY_LOWER_2, armor->mNumber);
                     }
                     ChangeProtector(entry->mPlayerType, armor, number);
                     ChangeProtector(entry->mPlayerType, other, number);
-                    if (armor->mCategory == 0 && db::IsArmorDress(armor)) {
-                        const EquipParam* lower = db::GetEquipParam(1, armor->mNumber);
-                        const EquipParam* lowerOther = db::GetEquipParam(3, armor->mNumber);
+                    if (armor->mCategory == EquipParam::CATEGORY_UPPER && db::IsArmorDress(armor)) {
+                        const EquipParam* lower = db::GetEquipParam(EquipParam::CATEGORY_LOWER, armor->mNumber);
+                        const EquipParam* lowerOther = db::GetEquipParam(EquipParam::CATEGORY_LOWER_2, armor->mNumber);
                         ChangeProtector(entry->mPlayerType, lower, number);
                         ChangeProtector(entry->mPlayerType, lowerOther, number);
                     }
@@ -633,12 +634,12 @@ void ShopUpGrade::UpdateLoading() {
         atn::Loader::sInstance->SetNowLoading(0);
         bool isLoading = false;
         for (unsigned int i = 0; i < mLoadings.size(); i++) {
-            if (mLoadings[i].mType == 0) {
+            if (mLoadings[i].mType == Loading::TYPE_ARMOR) {
                 if (mLoadings[i].mProtector->IsLoading()) {
                     isLoading = true;
                     break;
                 }
-            } else if (mLoadings[i].mType == 1) {
+            } else if (mLoadings[i].mType == Loading::TYPE_WEAPON) {
                 if (mLoadings[i].mChara->IsLoadingArms()) {
                     isLoading = true;
                     break;
@@ -647,7 +648,7 @@ void ShopUpGrade::UpdateLoading() {
         }
         if (!isLoading) {
             for (unsigned int i = 0; i < mLoadings.size(); i++) {
-                if (mLoadings[i].mType == 0) {
+                if (mLoadings[i].mType == Loading::TYPE_ARMOR) {
                     mLoadings[i].mProtector->CreateMatrixMap();
                     mLoadings[i].mChara->SetProtector(mLoadings[i].mProtector->mKind, mLoadings[i].mProtector);
                     mLoadings[i].mProtector->RestoreParts();
@@ -996,17 +997,17 @@ static bool IsShopArmor(int shopType, const EquipParam* armor) {
         switch (shopType) {
         case 0:
         case 1:
-            if (!(armor->mType >= 8 && armor->mType <= 10)) {
+            if (!(armor->mType >= EquipParam::TYPE_DRESS_MEN && armor->mType <= EquipParam::TYPE_DRESS_WOMEN_2)) {
                 result = true;
             }
             break;
         case 2:
-            if (armor->mType == 9 || armor->mType == 10) {
+            if (armor->mType == EquipParam::TYPE_DRESS_WOMEN || armor->mType == EquipParam::TYPE_DRESS_WOMEN_2) {
                 result = true;
             }
             break;
         case 3:
-            if (armor->mType == 8) {
+            if (armor->mType == EquipParam::TYPE_DRESS_MEN) {
                 result = true;
             }
             break;
@@ -1300,7 +1301,7 @@ void ShopUpGrade::DrawDetails(Entry* entry) {
             newArmor = db::GetArmorByItemId(next->mId);
             newWeapon = db::GetWeaponByItemId(next->mId);
             if (newArmor != 0 && db::IsArmorDress(newArmor)) {
-                newLower = db::GetEquipParam(1, newArmor->mNumber);
+                newLower = db::GetEquipParam(EquipParam::CATEGORY_LOWER, newArmor->mNumber);
             }
         }
     } else if (entry->mCanUpgrade != 0 && GameTask::instance_ != 0 &&
@@ -1324,7 +1325,7 @@ void ShopUpGrade::DrawDetails(Entry* entry) {
         mNewItem.mId += EXTRA_ITEM_ID;
         mNewItem.mName = MakeUpgradeItemName(mNewItem.mId, -1);
         if (newArmor != 0 && db::IsArmorDress(newArmor)) {
-            newLower = db::GetEquipParam(1, newArmor->mNumber);
+            newLower = db::GetEquipParam(EquipParam::CATEGORY_LOWER, newArmor->mNumber);
         }
         isExtra = 1;
     }
@@ -1402,7 +1403,7 @@ void ShopUpGrade::DrawDetails(Entry* entry) {
         param = armor;
         newParam = newArmor;
         if (db::IsArmorDress(armor)) {
-            lowerParam = db::GetEquipParam(1, armor->mNumber);
+            lowerParam = db::GetEquipParam(EquipParam::CATEGORY_LOWER, armor->mNumber);
             newLowerParam = newLower;
         }
         if (armor != 0) {

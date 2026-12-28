@@ -9,6 +9,7 @@
 // Ids of the items that the code itself uses, not all of item_param.csv. The names translate the titles; the English
 // words of item_param_text_en.u16 where they mean the same.
 enum {
+    ITEM_DEBUG = 1,                  // 「デバッグアイテム」, stands for an item that does not exist
     ITEM_ARROW = 101,                // 「アロー」
     ITEM_BURST_ARROW = 105,          // 「バーストアロー」
     ITEM_DESTRUCT_ARROW = 108,       // 「デストラクトアロー」, "Annihilator Arrow"
@@ -33,10 +34,29 @@ enum {
     ITEM_PUMPKIN = 622,              // 「普通のかぼちゃ」
     ITEM_PUMPKIN_BIG = 623,          // 「大きなかぼちゃ」
     ITEM_PUMPKIN_OVERRIPE = 624,     // 「過熟のかぼちゃ(削除)」
+    ITEM_FUR = 650,                  // 「毛皮」
+    ITEM_SILK = 651,                 // 「絹」
+    ITEM_COPPER = 661,               // 「銅」
+    ITEM_IRON = 662,                 // 「鉄」
+    ITEM_DIAMOND = 691,              // 「ダイヤ」
     ITEM_POINT_1 = 1101,             // 「1ポイント」
     ITEM_POINT_3 = 1102,             // 「3ポイント」
     ITEM_POINT_5 = 1103,             // 「5ポイント」
     ITEM_POINT_10 = 1104             // 「10ポイント」
+};
+
+// The same for weapons (db::IsWeaponItemId, 100000 and more) and armor (db::IsArmorItemId, 200000 and more).
+enum {
+    ITEM_ROGUE_EDGE_5 = 100313,         // 「ローグエッジ+5」
+    ITEM_KILLER_CUTTER_5 = 100320,      // 「キラーカッター+5」
+    ITEM_DULL_SWORD_COPPER = 100617,    // 「銅のなまくら剣」
+    ITEM_DULL_SWORD_SILVER = 100618,    // 「銀のなまくら剣」
+    ITEM_DULL_SWORD_GOLD = 100619,      // 「黄金のなまくら剣」
+    ITEM_DULL_SWORD_DIAMOND = 100620,   // 「ダイヤのなまくら剣」
+    ITEM_DULL_SWORD_TRUE = 100621,      // 「真のなまくら剣」
+    ITEM_FANG = 100665,                 // 「ファング」
+    ITEM_BRAVE_ARMOR_1 = 200061,        // 「ブレイブARMOR+1」
+    ITEM_BRAVE_LEGS_1 = 201061          // 「ブレイブLEGS+1」
 };
 
 // Items of the drop tables that stand for something else (「ドロップテーブル用」 in item_param.csv): a random piece of a kind, or

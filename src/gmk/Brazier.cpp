@@ -305,7 +305,7 @@ int Brazier::ScriptTrigger(ScriptParam* param) {
     }
     }
     mState = param->mState;
-    EventHookList::GetInstance()->Call(11, this, param);
+    EventHookList::GetInstance()->Call(EventHookList::EVENT_GIMMICK_STATE, this, param);
     return mState;
 }
 

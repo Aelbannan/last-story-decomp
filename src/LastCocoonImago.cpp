@@ -1056,7 +1056,8 @@ void LastCocoonImago::UpdateDown() {
                 }
                 if (Config::instance_->GetKeyInput().Press(CharaPadData::ACTION_DECIDE) != 0) {
                     player->SetProgramControl(
-                        new (MEMORY_TAG_3, "", "", 0) chr::ControlThrustForCocoon(player, this, 0x5BC));
+                        new (MEMORY_TAG_3, "", "", 0) chr::ControlThrustForCocoon(player, this,
+                                                                                  db::SKILL_ID_THRUST_LAST_COCOON));
                     StartThrustDamage();
                     if (GameUI::instance_ != 0) {
                         GameUI::instance_->ClearButtonHelp();

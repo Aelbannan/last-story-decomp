@@ -394,7 +394,7 @@ void Coffin::FindChara() {
             case db::PLAYER_TYPE_YURIS:
                 GameTask::instance_->SetLocalFlag(32, 0);
                 break;
-            case 11:
+            case db::PLAYER_TYPE_LOTTA:
                 GameTask::instance_->SetLocalFlag(33, 0);
                 break;
             }

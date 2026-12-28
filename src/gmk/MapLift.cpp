@@ -98,7 +98,7 @@ bool MapLift::Query() {
                 if (IsTargetLocator(modelPart->GetModel().GetName())) {
                     atn::Model* model = &modelPart->GetModel();
                     Unit& unit = mUnits[unitNum];
-                    unit.mType = 0;
+                    unit.mType = Unit::TYPE_MODEL;
                     unit.mModel = model;
                     unit.mBasePos = model->GetMatrix().GetTranslation();
                     unitNum++;
@@ -111,7 +111,7 @@ bool MapLift::Query() {
                     for (int i = 0; i < set->GetBuildingNum(); i++) {
                         MapLocatorInstance* building = set->GetBuilding(i);
                         Unit& unit = mUnits[unitNum];
-                        unit.mType = 1;
+                        unit.mType = Unit::TYPE_BUILDING;
                         unit.mBuilding = building;
                         unit.mBasePos = building->mInstance.mMtx.GetTranslation();
                         unitNum++;
@@ -122,7 +122,7 @@ bool MapLift::Query() {
             case MapPartsBase::TYPE_GIMMICK_LOC:
                 if (IsTargetLocator(static_cast<MapPartsGimmickLoc*>(part)->GetFile().GetName())) {
                     Unit& locUnit = mUnits[unitNum];
-                    locUnit.mType = 3;
+                    locUnit.mType = Unit::TYPE_GIMMICK_LOC;
                     locUnit.mGimmickLoc = static_cast<MapPartsGimmickLoc*>(part);
                     locUnit.mBasePos = atn::constant::VEC3_ZERO;
                     unitNum++;
@@ -130,7 +130,7 @@ bool MapLift::Query() {
                          gimmick = gimmick->GetNext()) {
                         if (gimmick->GetParent() == part) {
                             Unit& unit = mUnits[unitNum];
-                            unit.mType = 2;
+                            unit.mType = Unit::TYPE_GIMMICK;
                             unit.mGimmick = gimmick;
                             unit.mBasePos = gimmick->GetPosition();
                             unitNum++;
@@ -295,17 +295,17 @@ void MapLift::SetGimmickState(int state) {
 
 void MapLift::MoveUnits(atn::Vector3& pos, atn::Vector3& prevPos) {
     for (unsigned int i = 0; i < mUnits.size(); i++) {
-        if (mUnits[i].mType == 0) {
+        if (mUnits[i].mType == Unit::TYPE_MODEL) {
             atn::Matrix3x4 mtx = mUnits[i].mModel->GetMatrix();
             mtx.SetTranslation(mUnits[i].mBasePos + pos);
             mUnits[i].mModel->SetMatrix(mtx);
-        } else if (mUnits[i].mType == 1) {
+        } else if (mUnits[i].mType == Unit::TYPE_BUILDING) {
             atn::Matrix3x4 mtx = mUnits[i].mBuilding->mInstance.mMtx;
             mtx.SetTranslation(mUnits[i].mBasePos + pos);
             mUnits[i].mBuilding->mInstance.SetMatrix(mtx);
-        } else if (mUnits[i].mType == 2) {
+        } else if (mUnits[i].mType == Unit::TYPE_GIMMICK) {
             mUnits[i].mGimmick->SetPosition(mUnits[i].mBasePos + pos);
-        } else if (mUnits[i].mType == 3) {
+        } else if (mUnits[i].mType == Unit::TYPE_GIMMICK_LOC) {
             atn::Vector3 diff = pos - prevPos;
             mUnits[i].mGimmickLoc->MoveEffects(diff, atn::constant::VEC3_ZERO);
         }

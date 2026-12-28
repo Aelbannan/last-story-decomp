@@ -190,7 +190,7 @@ int ControlCharge::Execute() {
             if (mHasGoal == 0) {
                 if (skill->mId == db::SKILL_ID_DEATH_SENTENCE || skill->mId == db::SKILL_ID_SHADOW_STITCH) {
                     AiTarget* aiTarget = gAIManager->FindTarget(mOwner, skill);
-                    if (aiTarget != 0 && aiTarget->mType == 0 && aiTarget->mChara != 0 &&
+                    if (aiTarget != 0 && aiTarget->mType == AiTarget::TYPE_CHARA && aiTarget->mChara != 0 &&
                         aiTarget->mChara->IsLiving()) {
                         target = aiTarget->mChara;
                     }
@@ -434,7 +434,7 @@ int ControlChargeAttack::Execute() {
             const db::Skill* bonusSkill = db::GetSkill(db::SKILL_ID_DIFFUSE_ACCELERATE);
             BattleTask* task = BattleTask::instance_;
             task->ApplySkillInRange(mOwner, bonusSkill, task->GetHitId(), mOwner->GetPosition(), 0, 30, -1, 1);
-            if (mOwner->HasBufferedSkill(5013, 0) != 0) {
+            if (mOwner->HasBufferedSkill(db::SKILL_ID_DIFFUSE_ACCELERATE, 0) != 0) {
                 mOwner->RemoveBufferedSkill(bonusSkill, mOwner);
             }
         }

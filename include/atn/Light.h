@@ -17,6 +17,9 @@ struct LightChunk;
 // Member names without a source in their comment are descriptive.
 class Light {
 public:
+    // Values of mType, names descriptive from the functions that set them.
+    enum { TYPE_DIRECTIONAL = 1, TYPE_SPOT = 2, TYPE_POINT = 3, TYPE_NONE = 4 };
+
     Light();  // 0x80079044: black, direction (0, 1, 0), type 4
     explicit Light(LightChunk* chunk);  // 0x80079090: takes the values at frame 0 (0x80477C94)
 

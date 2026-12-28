@@ -27,7 +27,7 @@ ShopColor* ShopColor::CreateInstance(atn::Task* parent, int shopNo, int town) {
 }
 
 ShopColor::ShopColor(atn::Task* parent, int shopNo, int town)
-    : ShopBase(parent, 2, shopNo, town), mIsLoaded(0), mMenuCursor(0), mListCursor(0), mListTop(0) {
+    : ShopBase(parent, SHOP_TYPE_SERVICE, shopNo, town), mIsLoaded(0), mMenuCursor(0), mListCursor(0), mListTop(0) {
     mTopBase = atn::D2A_Task::SetTask(this, "/data/d2anime/shop_color_top_base.d2a", 0);
     mTopBase->SetTaskPause(1);
     mColorContent = atn::D2A_Task::SetTask(this, "/data/d2anime/shop_color_content.d2a", 0);

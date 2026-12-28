@@ -111,12 +111,12 @@ void CosEditBase::Execute() {
         mLoadWaitFrame = 3;
         int isLoading = 0;
         for (unsigned int i = 0; i < mLoadings.size(); i++) {
-            if (mLoadings[i].mType == 0) {
+            if (mLoadings[i].mType == LoadingItem::TYPE_ARMOR) {
                 if (mLoadings[i].mProtector->IsLoading()) {
                     isLoading = 1;
                     break;
                 }
-            } else if (mLoadings[i].mType == 1) {
+            } else if (mLoadings[i].mType == LoadingItem::TYPE_WEAPON) {
                 if (mLoadings[i].mChara->IsLoadingArms()) {
                     isLoading = 1;
                     break;
@@ -125,7 +125,7 @@ void CosEditBase::Execute() {
         }
         if (!isLoading) {
             for (unsigned int i = 0; i < mLoadings.size(); i++) {
-                if (mLoadings[i].mType == 0) {
+                if (mLoadings[i].mType == LoadingItem::TYPE_ARMOR) {
                     mLoadings[i].mProtector->CreateMatrixMap();
                     mLoadings[i].mChara->SetProtector(mLoadings[i].mProtector->mKind, mLoadings[i].mProtector);
                     mLoadings[i].mProtector->RestoreParts();
@@ -592,7 +592,7 @@ void CosEditBase::DressProtector(int playerType, CharaTask* chara, int category,
         CostumeEditParam* param = Inventory::instance_->GetProtectorEditParam(slot);
         Protector* protector =
             new (MEMORY_TAG_6, "", "", 0) Protector(category, number, slot, chara, param, 0, hide, 1, 0);
-        LoadingItem item = {0, protector, chara};
+        LoadingItem item = {LoadingItem::TYPE_ARMOR, protector, chara};
         mLoadings.push_back(item);
         mUnkA90 = 0;
     }
@@ -630,7 +630,7 @@ void CosEditBase::DressProtector(int playerType, CharaTask* chara, int category,
             CostumeEditParam* param = Inventory::instance_->GetProtectorEditParam(slot);
             Protector* protector =
                 new (MEMORY_TAG_6, "", "", 0) Protector(category, number, slot, task, param, 0, hide, 1, 0);
-            LoadingItem item = {0, protector, task};
+            LoadingItem item = {LoadingItem::TYPE_ARMOR, protector, task};
             mLoadings.push_back(item);
         }
     }
@@ -642,7 +642,7 @@ void CosEditBase::DressProtector(int playerType, CharaTask* chara, int category,
             CostumeEditParam* param = Inventory::instance_->GetProtectorEditParam(slot);
             Protector* protector =
                 new (MEMORY_TAG_6, "", "", 0) Protector(category, number, slot, task, param, 0, hide, 1, 0);
-            LoadingItem item = {0, protector, task};
+            LoadingItem item = {LoadingItem::TYPE_ARMOR, protector, task};
             mLoadings.push_back(item);
         }
     }
@@ -651,7 +651,7 @@ void CosEditBase::DressProtector(int playerType, CharaTask* chara, int category,
             CostumeEditParam* param = Inventory::instance_->GetProtectorEditParam(slot);
             Protector* protector =
                 new (MEMORY_TAG_6, "", "", 0) Protector(category, number, slot, task, param, 0, hide, 1, 0);
-            LoadingItem item = {0, protector, task};
+            LoadingItem item = {LoadingItem::TYPE_ARMOR, protector, task};
             mLoadings.push_back(item);
         }
     }
@@ -702,7 +702,7 @@ int CosEditBase::EquipWeapon(int playerType, CharaTask* chara, WeaponItem* item,
                 chara->SetSecondArms();
             }
             LoadingItem item;
-            item.mType = 1;
+            item.mType = LoadingItem::TYPE_WEAPON;
             item.mProtector = 0;
             item.mChara = chara;
             mLoadings.push_back(item);
@@ -752,7 +752,7 @@ int CosEditBase::EquipWeapon(int playerType, CharaTask* chara, WeaponItem* item,
                 task->ChangeArms(arms, 0, 1);
             }
             LoadingItem item;
-            item.mType = 1;
+            item.mType = LoadingItem::TYPE_WEAPON;
             item.mProtector = 0;
             item.mChara = task;
             mLoadings.push_back(item);
@@ -767,7 +767,7 @@ int CosEditBase::EquipWeapon(int playerType, CharaTask* chara, WeaponItem* item,
                 task->ChangeArms(arms, 0, 1);
             }
             LoadingItem item;
-            item.mType = 1;
+            item.mType = LoadingItem::TYPE_WEAPON;
             item.mProtector = 0;
             item.mChara = task;
             mLoadings.push_back(item);

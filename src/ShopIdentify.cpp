@@ -29,7 +29,7 @@ ShopIdentify* ShopIdentify::CreateInstance(atn::Task* parent, int shopNo, int to
 }
 
 ShopIdentify::ShopIdentify(atn::Task* parent, int shopNo, int town)
-    : ShopBase(parent, 2, shopNo, town), mIsLoaded(0), mMenuCursor(0), mListCursor(0), mListTop(0) {
+    : ShopBase(parent, SHOP_TYPE_SERVICE, shopNo, town), mIsLoaded(0), mMenuCursor(0), mListCursor(0), mListTop(0) {
     mTopBase = atn::D2A_Task::SetTask(this, "/data/d2anime/shop_identify_top_base.d2a", 0);
     mTopBase->SetTaskPause(1);
     mIdentifyContent = atn::D2A_Task::SetTask(this, "/data/d2anime/shop_identify_content.d2a", 0);

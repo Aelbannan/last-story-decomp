@@ -44,7 +44,7 @@ void HomingBullet::Fire(const BulletParam& param, const atn::Vector3& position, 
     event.mDirection = direction;
     event.mFlags = flags;
     event.mHoming = &mHoming;
-    EventHookList::GetInstance()->Call(12, this, &event);
+    EventHookList::GetInstance()->Call(EventHookList::EVENT_SHOT, this, &event);
 }
 
 void HomingBullet::End(int record, int unused) {
@@ -177,9 +177,9 @@ int HomingBullet::HitChara(CharaTask* chara, const atn::Vector3& position) {
             result.mKind = Battle::ApplyResult::KIND_HIT;
             BattleTask::instance_->PopupDamage(result, textPosition, mOwner, chara, flags, 0);
             if (type == 2) {
-                int skillGrowth = 0x2F;
+                int skillGrowth = db::SKILL_GROWTH_MAGIC_REFLECT_2;
                 if (chara->IsPlayer()) {
-                    skillGrowth = 0x2E;
+                    skillGrowth = db::SKILL_GROWTH_MAGIC_REFLECT;
                 }
                 BattleTask::instance_->StartAutoSkill(skillGrowth, chara, mOwner);
                 chara->SetProgramControl(
@@ -219,15 +219,15 @@ int HomingBullet::HitChara(CharaTask* chara, const atn::Vector3& position) {
                         way.Transform(atn::RotMatrixZ(atn::math::DegreeToRadian(angle * i)));
                         way.Transform(atn::EulerMatrix(atn::GetRotationFromDirection(back)));
                         atn::Vector3 start = position + back * 5.0f;
-                        int skillId = 1517;
+                        int skillId = db::SKILL_ID_ZEFA_REFLECT_FIRE;
                         if (mParam.mSkill->mAttributes[0] > 0.5f) {
-                            skillId = 1517;
+                            skillId = db::SKILL_ID_ZEFA_REFLECT_FIRE;
                         } else if (mParam.mSkill->mAttributes[1] > 0.5f) {
-                            skillId = 1518;
+                            skillId = db::SKILL_ID_ZEFA_REFLECT_ICE;
                         } else if (mParam.mSkill->mAttributes[3] > 0.5f) {
-                            skillId = 1519;
+                            skillId = db::SKILL_ID_ZEFA_REFLECT_FOREST;
                         } else if (mParam.mSkill->mAttributes[4] > 0.5f) {
-                            skillId = 1520;
+                            skillId = db::SKILL_ID_ZEFA_REFLECT_HOLY;
                         }
                         BattleTask::Order()->Throw(chara, db::GetSkill(skillId), start, way, &mHoming, 0, 0, 0.0f,
                                                    1.0f);
@@ -240,9 +240,9 @@ int HomingBullet::HitChara(CharaTask* chara, const atn::Vector3& position) {
                     End(1, 0);
                 }
             } else {
-                int skillGrowth = 8;
+                int skillGrowth = db::SKILL_GROWTH_MAGIC_GUARD_2;
                 if (chara->IsPlayer()) {
-                    skillGrowth = 7;
+                    skillGrowth = db::SKILL_GROWTH_MAGIC_GUARD;
                 }
                 BattleTask::instance_->StartAutoSkill(skillGrowth, chara, mOwner);
                 atn::Vector3 back = mVelocity;

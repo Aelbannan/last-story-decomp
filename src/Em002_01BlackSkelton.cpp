@@ -49,7 +49,7 @@ inline void Em002_01BlackSkelton::ChangeAction(int action) {
 }
 
 inline void Em002_01BlackSkelton::StartWait() {
-    ChangeAction(0);
+    ChangeAction(ACTION_MODE_NORMAL);
     mDeadDone = 1;
     mInactive = 1;
     mSearchTimer = 60;
@@ -97,9 +97,9 @@ void Em002_01BlackSkelton::Execute() {
         case ACTION_MODE_NORMAL:
             UpdateSearch();
             break;
-        case ACTION_MODE_ATTACK:
+        case ACTION_MODE_APPEAR:
             if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0) && mDragTargetPlayer != 0) {
-                ChangeAction(2);
+                ChangeAction(ACTION_MODE_DRAG);
                 StartDragging(mDragTargetPlayer);
                 switch (db::GetPlayerTypeFromCharaId(mDragTargetPlayer->GetCharaId())) {
                 case db::PLAYER_TYPE_QUARK:
@@ -118,15 +118,15 @@ void Em002_01BlackSkelton::Execute() {
             }
             visible = 1;
             break;
-        case ACTION_MODE_DEAD:
+        case ACTION_MODE_DRAG:
             UpdateDrag();
             visible = 1;
             break;
-        case ACTION_MODE_STONE:
+        case ACTION_MODE_ENTER_COFFIN:
             UpdateEnterCoffin();
             visible = 1;
             break;
-        case ACTION_MODE_PARALYZED:
+        case ACTION_MODE_VANISH:
             if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
                 mColliCapsule.ClearFlags(atn::ColliBase::FLAG_ACTIVE);
                 if (mDeadTime > 0) {
@@ -168,7 +168,8 @@ void Em002_01BlackSkelton::Draw() {
 }
 
 void Em002_01BlackSkelton::Damaged(AttackInfo& info, int unused) {
-    if (mActionMode == ACTION_MODE_NORMAL || mActionMode == ACTION_MODE_STONE || mActionMode == ACTION_MODE_PARALYZED) {
+    if (mActionMode == ACTION_MODE_NORMAL || mActionMode == ACTION_MODE_ENTER_COFFIN ||
+        mActionMode == ACTION_MODE_VANISH) {
         return;
     }
     info.mIsPopupShown = 0;
@@ -282,7 +283,7 @@ void Em002_01BlackSkelton::UpdateDrag() {
             ControlActionSub(speed, rotation, 1.0f, 0);
         } else {
             mColliCapsule.ClearFlags(atn::ColliBase::FLAG_ACTIVE);
-            ChangeAction(3);
+            ChangeAction(ACTION_MODE_ENTER_COFFIN);
             gmk::ScriptParam param(gmk::Coffin::STATE_OPENING);
             mCoffin->ScriptTrigger(&param);
         }
@@ -328,7 +329,7 @@ void Em002_01BlackSkelton::StartAppearBefore(PlayerTask* chara, GimmickCommon* g
     if (chara == 0) {
         return;
     }
-    ChangeAction(1);
+    ChangeAction(ACTION_MODE_APPEAR);
     mDragTargetPlayer = chara;
     mCoffin = gimmick;
     mColliCapsule.SetFlags(atn::ColliBase::FLAG_ACTIVE);
@@ -351,7 +352,7 @@ void Em002_01BlackSkelton::StartAppearBefore(PlayerTask* chara, GimmickCommon* g
 }
 
 void Em002_01BlackSkelton::StartVanish(int damaged) {
-    ChangeAction(4);
+    ChangeAction(ACTION_MODE_VANISH);
     ClearConditionEffect();
     ClearBufferedSkills();
     ClearAiAction(0, 1, 1, 1);

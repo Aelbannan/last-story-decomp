@@ -4,8 +4,8 @@
 #include "atn/MatrixUtil.h"
 
 Em209BigGolem::Em209BigGolem(atn::Task* parent, const gs::NpcSetPoint* point) : Em209SmallGolem(parent, point) {
-    mAttackSkill = 1033;
-    mNeedleSkill = 1032;
+    mAttackSkill = db::SKILL_ID_BIG_GOLEM_SWEEP;
+    mNeedleSkill = db::SKILL_ID_BIG_GOLEM_SPEAR_THROW;
     mAttackDistance = 40.0f;
     mCanRevive = true;
 }

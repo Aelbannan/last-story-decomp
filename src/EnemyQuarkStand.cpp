@@ -295,7 +295,7 @@ void EnemyQuarkStand::Execute() {
             UpdatePairMotion();
         } else {
             SetControlMode(CONTROL_MODE_ACTION);
-            SetTargetMode(1);
+            SetTargetMode(TARGET_MODE_AUTO);
         }
     } else {
         if (mTarget != 0) {
@@ -1475,7 +1475,7 @@ void EnemyQuarkStand::StartPairMotion(CharaTask* chara, int kind) {
         atn::DirectionToRotation(mPairRotation);
     }
     mPosition.y = 0.0f;
-    const PlayerEquipInfo* equip = &Inventory::instance_->GetEquipInfo(2);
+    const PlayerEquipInfo* equip = &Inventory::instance_->GetEquipInfo(db::PLAYER_TYPE_QUARK);
     for (int i = 0; i < 2; i++) {
         const ArmsParam* weapon = GetArmsParam(0, equip->mWeapon[i].mNumber);
         if (weapon != 0) {

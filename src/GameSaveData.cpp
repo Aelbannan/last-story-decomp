@@ -134,7 +134,7 @@ void GameSceneSaveData::Save() {
         NpcTask* npc = NpcManager::instance_->FindByScriptId(scene->mNpcSetPointList[i].mId);
         if (npc != 0) {
             mCharas[num].mId = scene->mNpcSetPointList[i].mId;
-            mCharas[num].mType = 1;
+            mCharas[num].mType = CharaTask::TYPE_NPC;
             mCharas[num].mIsAlive = npc->mTexturesLoaded;
             num++;
         }
@@ -146,7 +146,7 @@ void GameSceneSaveData::Save() {
         EnemyTask* enemy = EnemyManager::instance_->FindByScriptId(scene->GetEnemySetPointList()[i].mId);
         if (enemy != 0) {
             mCharas[num].mId = scene->GetEnemySetPointList()[i].mId;
-            mCharas[num].mType = 2;
+            mCharas[num].mType = CharaTask::TYPE_ENEMY;
             mCharas[num].mIsAlive = enemy->mTexturesLoaded;
             num++;
         }
@@ -158,7 +158,7 @@ void GameSceneSaveData::Save() {
         PlayerTask* player = PlayerManager::instance_->FindByScriptId(scene->mFriendSetPointList[i].mId);
         if (player != 0) {
             mCharas[num].mId = scene->mFriendSetPointList[i].mId;
-            mCharas[num].mType = 3;
+            mCharas[num].mType = CharaTask::TYPE_FRIEND;
             mCharas[num].mIsAlive = player->mTexturesLoaded;
             num++;
         }
@@ -278,8 +278,8 @@ void GameSceneSaveData::InitNewGame(int type) {
         memset(mLocalFlag, 0, sizeof(mLocalFlag));
         memset(mEvents, 0, sizeof(mEvents));
         mEventNum = 0;
-        mMapInfo.mType = 2;
-        mMapInfo.mId = 4;
+        mMapInfo.mType = MapTask::MAP_TYPE_DUNGEON;
+        mMapInfo.mId = db::DUNGEON_LIZARD_CAVE;
         mMapInfo.mSubId = 1;
         for (int i = 0; i < CHARA_MAX; i++) {
             mCharas[i].mId = 0;
@@ -435,8 +435,8 @@ void PlayerStatusSaveData::Save() {
 // Number of the member; three other characters stand for the second one. The name is descriptive.
 static inline int GetMemberNo(int charaId) {
     int no = db::GetPlayerTypeFromCharaId(charaId);
-    if (no == 9 || no == 10 || no == 12) {
-        no = 1;
+    if (no == db::PLAYER_TYPE_AL || no == db::PLAYER_TYPE_KANAN_TORN_DRESS || no == db::PLAYER_TYPE_KANAN_BALL_DRESS) {
+        no = db::PLAYER_TYPE_KANAN;
     }
     return no;
 }

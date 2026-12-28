@@ -126,7 +126,7 @@ bool EnemyTrista::Query() {
         result = false;
     }
     if (result) {
-        mActionMode = 6;
+        mActionMode = ACTION_MODE_WAIT;
         ReadParameter();
         mStatus.mImmuneCondition |= CharaStatus::COND_STONE | CharaStatus::COND_PARALYSIS | CharaStatus::COND_SHADE;
         mStatus.mImmuneCondition |= CharaStatus::COND_CHARM;
@@ -221,7 +221,7 @@ void EnemyTrista::Execute() {
             mCurrentEventIndex = -1;
           }
         }
-        if (mActionMode != 8) {
+        if (mActionMode != ACTION_MODE_HIGH_JUMP_ATTACK) {
             GameTask* game = GameTask::instance_;
             EndCamera(&game->GetCamera());
         }
@@ -236,46 +236,46 @@ void EnemyTrista::Execute() {
             }
         }
         switch (mActionMode) {
-            case 7:
+            case ACTION_MODE_NORMAL_ATTACK:
                 UpdateNormalAttack();
                 break;
-            case 8:
+            case ACTION_MODE_HIGH_JUMP_ATTACK:
                 UpdateHighJumpAttack();
                 break;
-            case 9:
+            case ACTION_MODE_BACK_STEP:
                 switch (mCtrlMode) {
                     case CONTROL_MODE_PROGRAM:
                         if (mCtrlModeSub != CTRL_SUB_DIVE) {
-                            SetAction(6, mWaitFrame / 2);
+                            SetAction(ACTION_MODE_WAIT, mWaitFrame / 2);
                         }
                         break;
                     case CONTROL_MODE_POINT_MOVE:
                         break;
                     default:
-                        SetAction(6, mWaitFrame / 2);
+                        SetAction(ACTION_MODE_WAIT, mWaitFrame / 2);
                         break;
                 }
                 break;
-            case 10:
+            case ACTION_MODE_SHINGAN:
                 switch (mCtrlMode) {
                     case CONTROL_MODE_PROGRAM:
                         if (mCtrlModeSub != CTRL_SUB_ATTRACT_HATE) {
-                            SetAction(6, 0);
+                            SetAction(ACTION_MODE_WAIT, 0);
                         }
                         break;
                     case CONTROL_MODE_POINT_MOVE:
                         break;
                     default:
-                        SetAction(6, 0);
+                        SetAction(ACTION_MODE_WAIT, 0);
                         break;
                 }
                 break;
-            case 11:
+            case ACTION_MODE_EVENT:
                 if (mAIData.mTarget != 0 && mAIData.mTarget->GetCtrlMode() == CONTROL_MODE_PROGRAM &&
                     mAIData.mTarget->IsAttackingFrame()) {
                     StartEvent();
                     SetControlMode(CONTROL_MODE_ACTION);
-                    SetAction(6, 0);
+                    SetAction(ACTION_MODE_WAIT, 0);
                 }
                 break;
             default:
@@ -315,7 +315,7 @@ void EnemyTrista::UpdateWait() {
     switch (mCtrlMode) {
         case CONTROL_MODE_PROGRAM:
             if (mCtrlModeSub == CTRL_SUB_GUARD_COUNTER) {
-                SetAction(7, 0);
+                SetAction(ACTION_MODE_NORMAL_ATTACK, 0);
                 mHitId = BattleTask::instance_->GetHitId();
                 mHitCount = 0;
                 mIsMultiAttack = 0;
@@ -340,7 +340,7 @@ void EnemyTrista::UpdateWait() {
             mLookTarget = mAIData.mTarget;
             mGuard = 1;
             if (mAIData.mTarget != 0 && mAIData.mTarget->IsDead()) {
-                SetAction(6, 0);
+                SetAction(ACTION_MODE_WAIT, 0);
                 StartOneMotionTarget(322, &mAIData.mTarget->GetModel()->GetMatrix(), 0);
                 mGuard = 0;
             } else if (mDiveNext) {
@@ -368,11 +368,11 @@ void EnemyTrista::UpdateWait() {
                 if (mAIData.mTarget != 0) {
                     if (mUseShingan) {
                         mUseShingan = 0;
-                        SetAction(10, 0);
+                        SetAction(ACTION_MODE_SHINGAN, 0);
                         SetProgramControl(new (MEMORY_TAG_0, "", "", 0) ControlShingan(this, 900000));
                         GameTask::instance_->SetLocalFlag(103, 1);
                     } else if (IsHighJumpAttack()) {
-                        SetAction(8, 0);
+                        SetAction(ACTION_MODE_HIGH_JUMP_ATTACK, 0);
                         mHitId = BattleTask::instance_->GetHitId();
                         mRestHitNum = 1;
                         mHitCount = 0;
@@ -382,7 +382,7 @@ void EnemyTrista::UpdateWait() {
                         StartNormalAttack();
                     }
                 } else {
-                    SetAction(6, 0);
+                    SetAction(ACTION_MODE_WAIT, 0);
                 }
             }
             break;
@@ -390,7 +390,7 @@ void EnemyTrista::UpdateWait() {
 }
 
 void EnemyTrista::StartNormalAttack() {
-    SetAction(7, 0);
+    SetAction(ACTION_MODE_NORMAL_ATTACK, 0);
     mHitId = BattleTask::instance_->GetHitId();
     mRestHitNum = 1;
     mHitCount = 0;
@@ -436,7 +436,7 @@ void EnemyTrista::UpdateNormalAttack() {
                     mCtrlModeSub == CTRL_SUB_GUARD_COUNTER) {
                     SetControlMode(CONTROL_MODE_ACTION);
                 }
-                SetAction(6, 0);
+                SetAction(ACTION_MODE_WAIT, 0);
             }
             break;
         case CONTROL_MODE_POINT_MOVE:
@@ -451,12 +451,12 @@ void EnemyTrista::UpdateNormalAttack() {
                         StartAttackTo(mNormalAttack, mAIData.mTarget->GetPosition(), 0, 3.0f, 0, 0, 0);
                     }
                 } else if (mActionTimer > mChaseCancelFrame) {
-                    SetAction(6, 0);
+                    SetAction(ACTION_MODE_WAIT, 0);
                 }
             }
             break;
         default:
-            SetAction(6, 0);
+            SetAction(ACTION_MODE_WAIT, 0);
             break;
     }
 }
@@ -490,13 +490,13 @@ void EnemyTrista::UpdateHighJumpAttack() {
                 }
             } else {
                 EndCamera(camera);
-                SetAction(6, 0);
+                SetAction(ACTION_MODE_WAIT, 0);
             }
             break;
         case CONTROL_MODE_POINT_MOVE:
             break;
         default:
-            SetAction(6, 0);
+            SetAction(ACTION_MODE_WAIT, 0);
             break;
     }
 }
@@ -582,7 +582,7 @@ void EnemyTrista::Damaged(AttackInfo& info, int unused) {
         if (IsInvalidSkill(info.mSkill)) {
             GameTask::instance_->SetLocalFlag(109, 1);
             if (CalcKnockBackPosition(info)) {
-                SetAction(9, 0);
+                SetAction(ACTION_MODE_BACK_STEP, 0);
                 mGuard = 0;
                 StartBackStep(mBackStepPosition, 0);
                 mDamageInfos.push_back(DamageInfo(info.mHitId, info.mTime));

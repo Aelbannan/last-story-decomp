@@ -38,7 +38,8 @@ Em209SmallGolem::Em209SmallGolem(atn::Task* parent, const gs::NpcSetPoint* point
     : EnemyTask(parent, point->mCharaId),
       mTarget(0), mUnk14BC(0), mActionTimer(0), mUnk14C4(0), mHeadTurned(0),
       mStoneColor(sDeadColor),
-      mAIType(0), mAttackSkill(0x407), mNeedleSkill(0x406), mAttackDistance(10.0f), mNeedleDistance(30.0f),
+      mAIType(0), mAttackSkill(db::SKILL_ID_SMALL_GOLEM_SWEEP), mNeedleSkill(db::SKILL_ID_SMALL_GOLEM_SPEAR_THROW),
+      mAttackDistance(10.0f), mNeedleDistance(30.0f),
       mAttackInterval(60), mNeedleInterval(150),
       mDefaultParam(0), mFriendsParam(0), mCanRevive(false), mEnemyReboot(false), mWakeUpPlayer(0),
       mDebugDisp(0) {

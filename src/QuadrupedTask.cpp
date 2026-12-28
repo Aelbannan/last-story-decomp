@@ -176,7 +176,7 @@ void QuadrupedTask::UpdateAction() {
                 mAIData.mStuckCount = 0;
             }
         } else if (mAIData.mActMode == CharaAIData::ACT_BATTLE_MOVE && mAIData.mActModeSub == 2) {
-            AttackAITarget(200);
+            AttackAITarget(db::SKILL_ID_MELEE);
         } else {
             atn::Vector3 move = mPosition;
             UpdateMove();

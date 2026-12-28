@@ -19,6 +19,16 @@ struct NpcSetPoint;
 // effect has the name of its file.
 class EnemyTrista : public EnemyTask {
 public:
+    // Values of mActionMode from 6 on. Names descriptive, from the functions that start and update them.
+    enum {
+        ACTION_MODE_WAIT = 6,
+        ACTION_MODE_NORMAL_ATTACK = 7,
+        ACTION_MODE_HIGH_JUMP_ATTACK = 8,
+        ACTION_MODE_BACK_STEP = 9,
+        ACTION_MODE_SHINGAN = 10,
+        ACTION_MODE_EVENT = 11  // waits for the attack that starts the event; nothing sets it
+    };
+
     // An event during the battle (the name is descriptive), sizeof 0x0C, filled from a text file at 0x8035C424.
     struct EventParam {
         int mStartFlag;  // +0x00, local flag, set when the event starts

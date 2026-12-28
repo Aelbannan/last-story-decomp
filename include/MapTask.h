@@ -42,7 +42,7 @@ public:
         MAP_TYPE_MP_COOP = 3,  // "mp"
         MAP_TYPE_MP_PVP = 4,
         MAP_TYPE_5 = 5,        // never made, only compared with
-        MAP_TYPE_6 = 6         // as 5
+        MAP_TYPE_6 = 6         // the map of the camp menu (NewCampTask)
     };
     // Allocate and construct; return 0 without a parent. The second one builds the file name from the ids.
     static MapTask* SetTask(atn::Task* parent, const char* fileName);         // 0x8049D68C

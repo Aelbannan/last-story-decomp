@@ -8,7 +8,7 @@ namespace atn {
 
 D2A_Window::D2A_Window(D2A_Data* data, int index)
     : D2A_Common(data, index) {
-    mType = 3;
+    mType = PART_WINDOW;
     mResource = 0;
     mScale = Vector2(1.0f, 1.0f);
     mBorder = Vector2(0.0f, 0.0f);

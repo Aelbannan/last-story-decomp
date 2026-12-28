@@ -304,7 +304,7 @@ void EnemyQuarkSecond::Execute() {
     int isLook = 0;
     if (mAIData.mBattleMode == 0 || mTarget == 0) {
         SetControlMode(CONTROL_MODE_ACTION);
-        SetTargetMode(1);
+        SetTargetMode(TARGET_MODE_AUTO);
     } else {
         if (mTarget != 0) {
             switch (mActionMode) {

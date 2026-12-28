@@ -37,7 +37,7 @@ CrossbowMenuTask* CrossbowMenuTask::SetTask(atn::Task* parent) {
 }
 
 CrossbowMenuTask::CrossbowMenuTask(atn::Task* parent)
-    : atn::Task(parent), mCursor(0), mIsDirty(1), mDefaultItemId(101), mAnimeKind(1), mIsSingle(1) {
+    : atn::Task(parent), mCursor(0), mIsDirty(1), mDefaultItemId(ITEM_ARROW), mAnimeKind(1), mIsSingle(1) {
     mLayout = atn::D2A_Task::SetTask(this, "/data/d2anime/ui_bowgun_select.d2a", 0);
     mLayout->SetTaskPause(1);
 }
@@ -165,7 +165,7 @@ void CrossbowMenuTask::Draw() {
     } else {
         mLayout->GetVars().SetVariableFloat("multiArrow", 1.0f);
     }
-    if (mItemIds[mCursor] == 412) {
+    if (mItemIds[mCursor] == ITEM_LOTTA_RING) {
         GameUI::instance_->mIsRotateRingShown = 1;
     }
 }

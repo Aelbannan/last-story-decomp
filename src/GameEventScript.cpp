@@ -46,6 +46,7 @@
 #include "EquipItemData.h"
 #include "Sequence.h"
 #include "SetConfig.h"
+#include "ShopBase.h"
 #include "SkillEffectManager.h"
 #include "SongManager.h"
 #include "TacView.h"
@@ -1487,7 +1488,7 @@ int GameEventScript::GetPageNo(const T& place) {
         gs::EventScript* page = FindPage(place.mPages[no]);
         for (int i = 0; i < page->mConditionCount; i++) {
             const gs::EventBootCondition& condition = page->mConditions[i];
-            if (condition.mType == 1 && condition.mIndex == 0x1B) {
+            if (condition.mType == FLAG_GLOBAL && condition.mIndex == GLOBAL_FLAG_LEAVE_DUNGEON) {
                 found = true;
                 break;
             }
@@ -1573,7 +1574,7 @@ void GameEventScript::UpdatePages(const atn::SimpleArray<gs::NpcSetPoint>& point
                             if (reset) {
                                 chara->GetStatus()->ResetHpMp();
                                 chara->GetStatus()->mLife = chara->GetStatus()->mBaseParam.mMaxLife;
-                                chara->StoreActionMode(0);
+                                chara->StoreActionMode(CharaTask::ACTION_MODE_NORMAL);
                                 chara->SetTaskPause(0);
                                 if (chara->IsInactive()) {
                                     chara->mInactive = 0;
@@ -1700,7 +1701,7 @@ bool GameEventScript::IsPageTrue(const gs::EventScript* page, int onlyGlobal) {
         result = true;
         for (int i = 0; i < page->mConditionCount; i++) {
             const gs::EventBootCondition& condition = page->mConditions[i];
-            if (onlyGlobal == 0 || condition.mType == 1) {
+            if (onlyGlobal == 0 || condition.mType == FLAG_GLOBAL) {
                 if (!IsTrue(page->mId, &condition)) {
                     result = false;
                     break;
@@ -4188,7 +4189,7 @@ void GameEventScript::ExecComSetBattleState(ExecResult& result, const gs::Comman
     int wait = 0;
     if (GameTask::instance_ != 0) {
         GameTask::instance_->SetBattleState(com->mBattleState);
-        if (com->mBattleState == 3) {
+        if (com->mBattleState == GameTask::BATTLE_END_LEVEL_UP) {
             wait = 1;
         }
     }
@@ -4394,7 +4395,7 @@ void GameEventScript::ExecComControlItem(ExecResult& result, const gs::Command* 
     const Com050* com = static_cast<const Com050*>(command);
     int id = com->mItemId;
     if (db::GetItem(id) == 0) {
-        id = 1;
+        id = ITEM_DEBUG;
     }
     Inventory::instance_->mReplaceItems = 0;
     if ((com->mFlags & Com050::FLAG_REMOVE) == Com050::FLAG_REMOVE) {
@@ -5392,7 +5393,7 @@ void GameEventScript::ExecComShop(ExecResult& result, const gs::Command* command
             GameUI::instance_->CloseTownPictures();
         }
     } else if (GameTask::instance_ != 0) {
-        if (com->mShopType == 3) {
+        if (com->mShopType == ShopBase::SHOP_TYPE_LIBRARY) {
             GameTask::instance_->OpenLibrary();
         } else if (com->mShopType != 5) {
             GameTask::instance_->OpenShop(com->mShopType, com->mShopNo, com->mTown);
@@ -5520,7 +5521,7 @@ void GameEventScript::ExecComSetInventoryInfo(ExecResult& result, const gs::Comm
             } else {
                 BattleTask::instance_->AddLogEvent(BattleTask::LOG_EVENT_LOST_MONEY, 0, -money, 0);
             }
-            GameUI::instance_->StartItemGet(10004, money, 1);
+            GameUI::instance_->StartItemGet(ITEM_MONEY, money, 1);
             atn::SE::Play(sSeNames[4], 1.0f, 0, -1);
         }
         Inventory::instance_->SetMoney(value);
@@ -6933,7 +6934,8 @@ void GameEventScript::StartPages(Manager* manager, const atn::SimpleArray<gs::Np
                     switch (page->mTrigger) {
                 case gs::EventScript::TRIGGER_KEY:
                     if ((infos[i].mFlags & EventPageInfo::FLAG_KEY) == EventPageInfo::FLAG_KEY &&
-                        mKeyPageInfo == &infos[i] && (chara->GetCtrlMode() != 6 || chara->GetCtrlModeSub() != 0x44)) {
+                        mKeyPageInfo == &infos[i] && (chara->GetCtrlMode() != CharaTask::CONTROL_MODE_PROGRAM ||
+                                                      chara->GetCtrlModeSub() != CharaTask::CTRL_SUB_PUSHED_DOWN)) {
                         help.mHasPriority = 1;
                         help.mAction = 6;
                         switch (page->mKeyHelpKind) {

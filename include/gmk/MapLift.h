@@ -25,6 +25,9 @@ public:
 
     // Object of the map moved by the lift, sizeof 0x14, constructor 0x80429ED0. The name is descriptive.
     struct Unit {
+        // Values of mType, names descriptive: the member of the union in use.
+        enum { TYPE_MODEL = 0, TYPE_BUILDING = 1, TYPE_GIMMICK = 2, TYPE_GIMMICK_LOC = 3 };
+
         Unit() : mType(0), mBasePos(0.0f, 0.0f, 0.0f) {}
 
         int mType;  // +0x00, 0: Model, 1: Building, 2: Gimmick, 3: MapPartsGimmickLoc

@@ -35,13 +35,13 @@ Em312DarkServant::Em312DarkServant(atn::Task* parent, const gs::NpcSetPoint* poi
     mBs007aEfp.LoadRequest("/effect/ef_bs007a.efp");
     mBs027aEfp.LoadRequest("/effect/ef_bs027a.efp");
 
-    mAttackParams[0].mSkillId = 1250;
+    mAttackParams[0].mSkillId = db::SKILL_ID_DARK_SERVANT_VERTICAL_SLASH;
     mAttackParams[0].mCoolTime = 240;
-    mAttackParams[1].mSkillId = 1251;
+    mAttackParams[1].mSkillId = db::SKILL_ID_DARK_SERVANT_HORIZONTAL_SLASH;
     mAttackParams[1].mCoolTime = 120;
-    mAttackParams[2].mSkillId = 1252;
+    mAttackParams[2].mSkillId = db::SKILL_ID_DARK_SERVANT_ATTACK_ALL;
     mAttackParams[2].mCoolTime = 0;
-    mAttackParams[3].mSkillId = 1253;
+    mAttackParams[3].mSkillId = db::SKILL_ID_DARK_SERVANT_BREATH;
     mAttackParams[3].mCoolTime = 0;
 
     mAttackMotions[0].mMotionNo = 319;

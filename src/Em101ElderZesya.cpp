@@ -374,7 +374,7 @@ void Em101ElderZesya::Execute() {
     if (mAIData.mBattleMode != 0 && mAIData.mTarget != 0) {
         for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
             AiTarget* target = gAIManager != 0 ? gAIManager->FindTarget(player, 0) : 0;
-            if (target != 0 && target->mType == 0 && target->mChara == this) {
+            if (target != 0 && target->mType == AiTarget::TYPE_CHARA && target->mChara == this) {
                 BattleTask::instance_->SetHate(player, this, 200000);
             } else {
                 BattleTask::instance_->SetHate(player, mLittle, 200000);

@@ -14,7 +14,7 @@ namespace atn {
 
 D2A_Texture::D2A_Texture(D2A_Data* data, int index) : D2A_Common(data, index) {
     char name[32];
-    mType = 0;
+    mType = PART_TEXTURE;
 
     sprintf(name, "uv%04d\0", index);
     mUv.mCrc = crc32(name);

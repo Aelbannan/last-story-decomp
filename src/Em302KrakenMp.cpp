@@ -931,20 +931,21 @@ void Em302KrakenMp::GetSyncState(SyncState* state) {
 
 void Em302KrakenMp::SetSyncState(const SyncState* state) {
     const KrakenSyncState* kraken = static_cast<const KrakenSyncState*>(state);
-    if (kraken->mActionMode == 10 && mActionMode != ACTION_MODE_LASER) {
+    if (kraken->mActionMode == ACTION_MODE_LASER && mActionMode != ACTION_MODE_LASER) {
         atn::eff::nbEffGroup(0, 0);
         atn::EffectManager::instance_->PlayEfp(mBs029aEfp, &mModel, 1.0f);
         GameTask::instance_->SetShake(140, 1.0f, 1.0f);
     }
-    if (kraken->mActionMode == 2 && !mDeathStarted) {
+    if (kraken->mActionMode == ACTION_MODE_DEAD && !mDeathStarted) {
         SetDead();
         StartDeath();
         return;
     }
-    if (kraken->mActionMode == 6 && mActionMode != ACTION_MODE_APPEAR && gManager2 != 0) {
+    if (kraken->mActionMode == ACTION_MODE_APPEAR && mActionMode != ACTION_MODE_APPEAR && gManager2 != 0) {
         gManager2->ShowNotice(0);
     }
-    if (kraken->mActionMode == 7 && mActionMode != ACTION_MODE_DISAPPEAR && mBattleTimer >= 150 && gManager2 != 0) {
+    if (kraken->mActionMode == ACTION_MODE_DISAPPEAR && mActionMode != ACTION_MODE_DISAPPEAR && mBattleTimer >= 150 &&
+        gManager2 != 0) {
         gManager2->ShowNotice(1);
     }
     mActionMode = kraken->mActionMode;

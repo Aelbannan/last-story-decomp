@@ -80,7 +80,7 @@ void CosEditProtector::ExecColorMenu() {
             case 5:
             case 6:
             case 7:
-                if (db::IsArmorDress(db::GetEquipParam(0, equipment.mArmor[0].mNumber))) {
+                if (db::IsArmorDress(db::GetEquipParam(EquipParam::CATEGORY_UPPER, equipment.mArmor[0].mNumber))) {
                     MenuCommonTask::GetInstance()->OpenMessage(GetMenuText(1, ID_CAMP_CANT_CHANGE_OPTION));
                     PlaySystemSe(11);
                     return;
@@ -92,7 +92,7 @@ void CosEditProtector::ExecColorMenu() {
                 ChangeState(STATE_EFFECT);
                 break;
             case 9:
-                if (db::IsArmorDress(db::GetEquipParam(0, equipment.mArmor[0].mNumber))) {
+                if (db::IsArmorDress(db::GetEquipParam(EquipParam::CATEGORY_UPPER, equipment.mArmor[0].mNumber))) {
                     MenuCommonTask::GetInstance()->OpenMessage(GetMenuText(1, ID_CAMP_CANT_CHANGE_OPTION));
                     PlaySystemSe(11);
                     return;
@@ -109,7 +109,7 @@ void CosEditProtector::ExecColorMenu() {
                 }
                 break;
             case 10:
-                if (db::IsArmorDress(db::GetEquipParam(0, equipment.mArmor[0].mNumber))) {
+                if (db::IsArmorDress(db::GetEquipParam(EquipParam::CATEGORY_UPPER, equipment.mArmor[0].mNumber))) {
                     MenuCommonTask::GetInstance()->OpenMessage(GetMenuText(1, ID_CAMP_CANT_CHANGE_OPTION));
                     PlaySystemSe(11);
                     return;
@@ -123,7 +123,7 @@ void CosEditProtector::ExecColorMenu() {
                 ChangeState(STATE_PARTS);
                 break;
             case 11:
-                if (db::IsArmorDress(db::GetEquipParam(0, equipment.mArmor[0].mNumber))) {
+                if (db::IsArmorDress(db::GetEquipParam(EquipParam::CATEGORY_UPPER, equipment.mArmor[0].mNumber))) {
                     MenuCommonTask::GetInstance()->OpenMessage(GetMenuText(1, ID_CAMP_CANT_CHANGE_OPTION));
                     PlaySystemSe(11);
                     return;
@@ -131,7 +131,7 @@ void CosEditProtector::ExecColorMenu() {
                 ChangeState(STATE_COLOR_LOAD);
                 break;
             case 12:
-                if (db::IsArmorDress(db::GetEquipParam(0, equipment.mArmor[0].mNumber))) {
+                if (db::IsArmorDress(db::GetEquipParam(EquipParam::CATEGORY_UPPER, equipment.mArmor[0].mNumber))) {
                     MenuCommonTask::GetInstance()->OpenMessage(GetMenuText(1, ID_CAMP_CANT_CHANGE_OPTION));
                     PlaySystemSe(11);
                     return;
@@ -213,7 +213,7 @@ void CosEditProtector::ExecColorSetLoad() {
     if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
         int playerType = GetEditChara()->mPlayerType;
         PlayerEquipInfo& equipment = Inventory::Order()->GetEquipInfo(playerType);
-        if (db::IsArmorDress(db::GetEquipParam(0, equipment.mArmor[0].mNumber))) {
+        if (db::IsArmorDress(db::GetEquipParam(EquipParam::CATEGORY_UPPER, equipment.mArmor[0].mNumber))) {
             MenuCommonTask::GetInstance()->OpenMessage(GetMenuText(1, ID_CAMP_CANT_CHANGE_OPTION));
             PlaySystemSe(11);
         } else if (mIsOtherSets == 1) {
@@ -291,7 +291,7 @@ void CosEditProtector::ExecColorSetSave() {
     if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
         int playerType = GetEditChara()->mPlayerType;
         PlayerEquipInfo& equipment = Inventory::Order()->GetEquipInfo(playerType);
-        if (db::IsArmorDress(db::GetEquipParam(0, equipment.mArmor[0].mNumber))) {
+        if (db::IsArmorDress(db::GetEquipParam(EquipParam::CATEGORY_UPPER, equipment.mArmor[0].mNumber))) {
             MenuCommonTask::GetInstance()->OpenMessage(GetMenuText(1, ID_CAMP_CANT_CHANGE_OPTION));
             PlaySystemSe(11);
         } else {
@@ -468,13 +468,13 @@ void CosEditProtector::HideArmor(int playerType, CharaTask* chara, int kind) {
         hideLower = 0;
     }
     CharaStatus& status = Inventory::instance_->GetPlayerStatusInfo(playerType);
-    if (hideUpper != status.IsHiddenArmor(0)) {
-        DressProtector(playerType, chara, 0, 0, hideUpper, 16);
-        DressProtector(playerType, chara, 2, 0, hideUpper, 16);
+    if (hideUpper != status.IsHiddenArmor(EquipParam::CATEGORY_UPPER)) {
+        DressProtector(playerType, chara, EquipParam::CATEGORY_UPPER, 0, hideUpper, 16);
+        DressProtector(playerType, chara, EquipParam::CATEGORY_UPPER_2, 0, hideUpper, 16);
     }
-    if (hideLower != status.IsHiddenArmor(1)) {
-        DressProtector(playerType, chara, 1, 0, hideLower, 16);
-        DressProtector(playerType, chara, 3, 0, hideLower, 16);
+    if (hideLower != status.IsHiddenArmor(EquipParam::CATEGORY_LOWER)) {
+        DressProtector(playerType, chara, EquipParam::CATEGORY_LOWER, 0, hideLower, 16);
+        DressProtector(playerType, chara, EquipParam::CATEGORY_LOWER_2, 0, hideLower, 16);
     }
 }
 

@@ -78,17 +78,17 @@ void LastCocoonChrysalis::Execute() {
     }
     if (GameTask::Order()->GetLocalFlag(230) == 1) {
         PlayerTask* player = PlayerManager::Order()->GetCharaTop();
-        player->SetType(0);
+        player->SetType(TYPE_PLAYER);
         player->SetAITable(player->mAiType, 1);
         player->ClearAiAction(0, 1, 1, 1);
         player->GetAIData()->mTarget = 0;
-        player->SetType(3);
+        player->SetType(TYPE_FRIEND);
         GameTask::Order()->SetLocalFlag(230, 0);
     } else if (GameTask::Order()->GetLocalFlag(230) == 2) {
         PlayerTask* player = PlayerManager::Order()->GetCharaTop();
         player->ClearAiAction(0, 1, 1, 1);
         player->GetAIData()->mTarget = 0;
-        player->SetType(0);
+        player->SetType(TYPE_PLAYER);
         GameTask::Order()->SetLocalFlag(230, 0);
     }
     if (GameTask::Order()->GetLocalFlag(231) == 1) {

@@ -5,7 +5,7 @@
 namespace atn {
 
 D2A_Frame::D2A_Frame(D2A_Data* data, int index) : D2A_Common(data, index) {
-    mType = 2;
+    mType = PART_FRAME;
 }
 
 D2A_Frame::~D2A_Frame() {

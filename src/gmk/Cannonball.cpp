@@ -118,7 +118,7 @@ void Cannonball::ParseFileAfterLoad() {
                 mExplodeTime = atoi(csv.GetNextCell());
                 mExplodeSkill = atoi(csv.GetNextCell());
                 if (MP::Manager2::Instance() != 0 && mExplodeSkill == db::SKILL_ID_CANNONBALL) {
-                    mExplodeSkill = 22000;
+                    mExplodeSkill = db::SKILL_ID_ONLINE_CANNONBALL;
                 }
             } else if (strcmp(token, "RESET_PARAM") == 0) {
                 mResetParam = atoi(csv.GetNextCell());
@@ -422,7 +422,7 @@ int Cannonball::ScriptTrigger(ScriptParam* param) {
     if (param->mIsRemote != 1 && mState == STATE_DROPPED) {
         param->mPosition = mPosition;
     }
-    EventHookList::GetInstance()->Call(11, this, param);
+    EventHookList::GetInstance()->Call(EventHookList::EVENT_GIMMICK_STATE, this, param);
     return mState;
 }
 

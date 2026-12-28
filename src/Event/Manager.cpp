@@ -1025,7 +1025,7 @@ void Manager::CreateMap(Sequence* sequence, unsigned int flags) {
         mScene->FreezeTask();
         mScene->LoadScene(file, size, 0);
         atn::FileFreeBuffer(file, false);
-        if (type == 1 && Config::instance_->mLoadTownSubScript != 0) {
+        if (type == MapTask::MAP_TYPE_TOWN && Config::instance_->mLoadTownSubScript != 0) {
             sprintf(fileName, "/game_scene/tw_subquest.gs");
             if (atn::FileExist(fileName)) {
                 char* subFile = atn::FileReadBuffer(fileName, size, false);
@@ -1049,7 +1049,7 @@ void Manager::CreateMap(Sequence* sequence, unsigned int flags) {
         for (int i = 0; i < (int)maps.size(); i++) {
             MapManager::GetInstance()->RemoveMap(maps[i]);
         }
-        if (type == 1) {
+        if (type == MapTask::MAP_TYPE_TOWN) {
             std::string fileName = atn::Format("database\\map\\tw%02d_%02d.twn", id, sub);
             mMaps.push_back(MapTask::SetTask(this, fileName.c_str()));
             mMaps[0]->SetMapType(type);

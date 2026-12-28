@@ -50,7 +50,7 @@ inline void Em101LittleZesya::ResetAction(int mode) {
 }
 
 inline void Em101LittleZesya::EndAction() {
-    ResetAction(0);
+    ResetAction(ACTION_MODE_NORMAL);
     atn::EffectManager::instance_->GroupClear(this, 500, 1);
     atn::EffectManager::instance_->GroupClear(this, 0x66, 1);
 }
@@ -67,7 +67,7 @@ inline void Em101LittleZesya::StartAttack() {
 }
 
 inline void Em101LittleZesya::StartSlash() {
-    ResetAction(9);
+    ResetAction(ACTION_MODE_WARP_SLASH);
     mModel.SetActiveSetNum(1);
     mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
@@ -80,7 +80,7 @@ inline void Em101LittleZesya::StartSlash() {
 }
 
 inline void Em101LittleZesya::StartWarp() {
-    ResetAction(11);
+    ResetAction(ACTION_MODE_WARP);
     mModel.SetActiveSetNum(1);
     mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
@@ -95,7 +95,7 @@ inline void Em101LittleZesya::StartWarpSlash() {
 }
 
 inline void Em101LittleZesya::StartAppear() {
-    ResetAction(12);
+    ResetAction(ACTION_MODE_APPEAR);
     mModel.SetActiveSetNum(1);
     mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
@@ -109,7 +109,7 @@ inline void Em101LittleZesya::StartAppear() {
 }
 
 inline void Em101LittleZesya::StartRecover() {
-    ResetAction(13);
+    ResetAction(ACTION_MODE_RECOVER);
     mModel.SetActiveSetNum(1);
     mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
@@ -119,7 +119,7 @@ inline void Em101LittleZesya::StartRecover() {
 }
 
 inline void Em101LittleZesya::StartShot() {
-    ResetAction(14);
+    ResetAction(ACTION_MODE_LIGHT_SWORD);
     mModel.SetActiveSetNum(1);
     mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotion(0, 0x13F, 0.0f, 0, 0, 0.1f, 1);

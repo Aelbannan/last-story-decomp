@@ -38,7 +38,8 @@ static const char* const LEG_SE_GROUP = "GROUP_DG001";
 Em202ForestSpider::Em202ForestSpider(atn::Task* parent, const gs::NpcSetPoint* point)
     : EnemyTask(parent, point->mCharaId), mReinforceCenter(0), mTarget(0), mActionTimer(0), mThreadWait(0),
       mTackleCount(0), mAfterTurnAction(0), mTurnProgress(0), mTurnStartRotation(0.0f), mTurnEndRotation(0.0f),
-      mIsReinforceMove(0), mReinforceTimer(1), mLegHitTimer(0), mAttackDist(30.0f), mAttackID(1010), mTackleID(1010),
+      mIsReinforceMove(0), mReinforceTimer(1), mLegHitTimer(0), mAttackDist(30.0f),
+      mAttackID(db::SKILL_ID_SPIDER_NEEDLE), mTackleID(db::SKILL_ID_SPIDER_NEEDLE),
       mStopDist(40.0f), mGuardTheta(180.0f), mAttackNum(2), mUnk151C(0), mTackleNum(3), mWaitTime(60),
       mThreadCutStart(5), mReinforceCount(150), mTargetMagicUser(0), mMagicHitCount(0), mThreadTarget(0),
       mCaughtChara(0), mCanCutThreads(0), mTurnStep(0.0f), mCheckThreadCut(1), mBodyColor(1.0f, 1.0f, 1.0f, 1.0f),
@@ -463,14 +464,14 @@ void Em202ForestSpider::UpdateIdle() {
     if (mCtrlMode != CONTROL_MODE_PROGRAM) {
         if (mCtrlMode == CONTROL_MODE_POINT_MOVE) {
             if (mTarget != mPointMove.mTarget) {
-                if (StartTurn(6)) {
+                if (StartTurn(ACTION_MODE_WAIT)) {
                     return;
                 }
                 mActionMode = ACTION_MODE_WAIT;
                 SetControlMode(CONTROL_MODE_ACTION);
             }
         } else {
-            if (StartTurn(6)) {
+            if (StartTurn(ACTION_MODE_WAIT)) {
                 return;
             }
             mActionMode = ACTION_MODE_WAIT;
@@ -697,7 +698,7 @@ void Em202ForestSpider::UpdateMoveThread() {
     difference.y = 0.0f;
     if (difference.GetSquareLength() < 100.0f) {
         mIsReinforceMove = 0;
-        if (!StartTurn(9)) {
+        if (!StartTurn(ACTION_MODE_THREAD)) {
             StartThread();
         }
     } else {
@@ -750,7 +751,7 @@ void Em202ForestSpider::StartDead() {
 }
 
 void Em202ForestSpider::StartTackle() {
-    if (!StartTurn(8)) {
+    if (!StartTurn(ACTION_MODE_TACKLE)) {
         ResetAction();
         mActionMode = ACTION_MODE_TACKLE;
         mTackleCount++;
@@ -763,7 +764,7 @@ void Em202ForestSpider::StartTackle() {
 }
 
 void Em202ForestSpider::StartAttack() {
-    if (!StartTurn(7)) {
+    if (!StartTurn(ACTION_MODE_NORMAL_ATTACK)) {
         ResetAction();
         mActionMode = ACTION_MODE_NORMAL_ATTACK;
         mTackleCount++;
@@ -899,7 +900,7 @@ void Em202ForestSpider::StartMoveThread() {
     mGoalPoint = FindThreadPoint();
     if (mGoalPoint != 0) {
         MoveToWarpPoint(mGoalPoint->mId, CharaPointMove::FLAG_EXACT_POINT);
-    } else if (!StartTurn(9)) {
+    } else if (!StartTurn(ACTION_MODE_THREAD)) {
         StartThread();
     }
 }

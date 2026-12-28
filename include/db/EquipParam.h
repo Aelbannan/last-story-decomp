@@ -84,6 +84,12 @@ struct WeaponEffect {
 // Record of equip_param.csv, sizeof 0x10C. Parser 0x8020DF88, constructor 0x8020E990. The names of the members are
 // descriptive.
 struct EquipParam : public BattleParam {
+    // Values of mCategory, names descriptive: "qu" for the upper and "ql" for the lower half of the body. "qg" is worn
+    // together with "qu" and "qw" together with "ql" (ShopUpGrade). "qs" is 4.
+    enum { CATEGORY_UPPER = 0, CATEGORY_LOWER = 1, CATEGORY_UPPER_2 = 2, CATEGORY_LOWER_2 = 3 };
+    // Values of mType with a use: the dresses, which cover both halves. Names descriptive, from CanEquipArmor.
+    enum { TYPE_DRESS_MEN = 8, TYPE_DRESS_WOMEN = 9, TYPE_DRESS_WOMEN_2 = 10 };
+
     EquipParam() : mCategory(5), mNumber(0), mListPrice(0), mUpgradeLevel(0) {  // 0x8020E990
         memset(mSkillIds, 0, sizeof(mSkillIds));
         mName = 0;
