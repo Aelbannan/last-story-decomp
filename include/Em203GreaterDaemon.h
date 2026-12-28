@@ -67,6 +67,8 @@ public:
     virtual float GetKagenuiTargetRotate(const atn::Vector3& a) const;  // slot 54 0x80293694
     virtual bool vfunc55();                               // slot 55 0x80289F98
 
+    void SetMindows();  // removed by the linker, see the source
+
     // Methods, by address. Real names are not known.
     void fn_8028AA38(const atn::Vector3* points, float rate);  // moves along the curve through four points
     void fn_8028ADF4();                    // chooses the target and the lines to the characters
@@ -182,7 +184,7 @@ public:
     atn::Vector3 mUnk1978;             // +0x1978, position of point 1001
     atn::LH_Binary mUnk1984;           // +0x1984, database/chara/special/db_em203_00_00.csv or another
     atn::MindowsScopePtr mUnk198C;     // +0x198C, destroyed at 0x802883EC
-    int mUnk1990;                      // +0x1990, draws the nearest point
+    int mDebugDisp;                    // +0x1990, debug label "DebugDisp"; draws the nearest point
     float mFlySpeed;                   // +0x1994
     float mHoverSpeed;                 // +0x1998
     float mBulletSpeed;                // +0x199C

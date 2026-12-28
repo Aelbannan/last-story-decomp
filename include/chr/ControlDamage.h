@@ -3,6 +3,7 @@
 #define CHR_CONTROL_DAMAGE_H
 
 #include "chr/ControlBase.h"
+#include "chr/DoubleFunction.h"
 
 namespace chr {
 

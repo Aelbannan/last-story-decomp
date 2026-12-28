@@ -3,6 +3,7 @@
 #define CHR_CONTROL_STICK_BY_QUARK_H
 
 #include "chr/ControlBase.h"
+#include "chr/DoubleFunction.h"
 #include "atn/SoundHandle.h"
 
 class Bullet;
@@ -10,53 +11,6 @@ class Em302Kraken;
 class EnemyQuarkStand;
 
 namespace chr {
-
-// Vtable 0x8077E588.
-class ControlThrownAway : public ControlBase {
-public:
-    ControlThrownAway(CharaTask* owner, const atn::Matrix3x4* a, int b);  // 0x80199348
-    virtual ~ControlThrownAway();  // slot 0, 0x801993EC
-    virtual int VFunc01();  // slot 1, 0x80199450
-    virtual atn::Vector3 VFunc03() const;  // slot 3, 0x80199760
-
-private:
-    const atn::Matrix3x4* mUnk08;  // +0x08, stored in the owner while thrown
-    int mUnk0C;                 // +0x0C
-};
-
-// Vtable 0x8077E330.
-class ControlThreadCatch : public ControlBase {
-public:
-    ControlThreadCatch(CharaTask* owner, CharaTask* catcher, int playSound);  // 0x8019B29C
-    virtual ~ControlThreadCatch();  // slot 0, 0x8019B630
-    virtual int VFunc01();  // slot 1, 0x8019B6A8
-    virtual boost::function<void()> VFunc02() const;  // slot 2, 0x8019BA1C
-    virtual void VFunc05();  // slot 5, 0x8019BA08
-
-private:
-    int mUnk08;               // +0x08, state
-    CharaTask* mUnk0C;        // +0x0C, who has caught the owner
-    atn::Vector3 mUnk10;      // +0x10, direction of the movement
-    int mUnk1C;               // +0x1C, how much is left until the owner gets free
-    atn::SoundHandle mUnk20;  // +0x20
-    int mUnk24;               // +0x24, play a sound
-};
-
-// Vtable 0x8077DE08.
-class ControlReflectLaser : public ControlBase {
-public:
-    virtual ~ControlReflectLaser();  // slot 0, 0x8019FE4C
-    virtual int VFunc01();  // slot 1, 0x8019FEC4
-
-    void fn_80319998() { mUnk4C = 1; }  // 0x80319998
-
-private:
-    atn::Vector3 mUnk08;    // +0x08, direction of the laser
-    atn::Matrix3x4 mUnk14;  // +0x14
-    int mUnk44;             // +0x44, not recovered
-    float mUnk48;           // +0x48, length
-    int mUnk4C;             // +0x4C, end the control
-};
 
 // Vtable 0x8077ED08.
 class ControlStickByQuark : public ControlBase {
@@ -278,6 +232,19 @@ private:
     int mUnk2C;           // +0x2C, the owner recovers
 };
 
+// Vtable 0x8077E588.
+class ControlThrownAway : public ControlBase {
+public:
+    ControlThrownAway(CharaTask* owner, const atn::Matrix3x4* a, int b);  // 0x80199348
+    virtual ~ControlThrownAway();  // slot 0, 0x801993EC
+    virtual int VFunc01();  // slot 1, 0x80199450
+    virtual atn::Vector3 VFunc03() const;  // slot 3, 0x80199760
+
+private:
+    const atn::Matrix3x4* mUnk08;  // +0x08, stored in the owner while thrown
+    int mUnk0C;                 // +0x0C
+};
+
 // Vtable 0x8077E510.
 class ControlThrownAvoid : public ControlBase {
 public:
@@ -325,6 +292,24 @@ public:
 
 private:
     int mUnk08[6];  // +0x08, no access seen; sizeof 0x20 (operator new before 0x802491E0)
+};
+
+// Vtable 0x8077E330.
+class ControlThreadCatch : public ControlBase {
+public:
+    ControlThreadCatch(CharaTask* owner, CharaTask* catcher, int playSound);  // 0x8019B29C
+    virtual ~ControlThreadCatch();  // slot 0, 0x8019B630
+    virtual int VFunc01();  // slot 1, 0x8019B6A8
+    virtual boost::function<void()> VFunc02() const;  // slot 2, 0x8019BA1C
+    virtual void VFunc05();  // slot 5, 0x8019BA08
+
+private:
+    int mUnk08;               // +0x08, state
+    CharaTask* mUnk0C;        // +0x0C, who has caught the owner
+    atn::Vector3 mUnk10;      // +0x10, direction of the movement
+    int mUnk1C;               // +0x1C, how much is left until the owner gets free
+    atn::SoundHandle mUnk20;  // +0x20
+    int mUnk24;               // +0x24, play a sound
 };
 
 // Vtable 0x8077E2B8.
@@ -450,6 +435,23 @@ public:
 private:
     atn::Vector3 mUnk08;  // +0x08
     atn::Vector3 mUnk14;  // +0x14
+};
+
+// Vtable 0x8077DE08.
+class ControlReflectLaser : public ControlBase {
+public:
+    ControlReflectLaser(CharaTask* owner, const atn::Vector3& direction);  // removed by the linker, see the source
+    virtual ~ControlReflectLaser();  // slot 0, 0x8019FE4C
+    virtual int VFunc01();  // slot 1, 0x8019FEC4
+
+    void fn_80319998() { mUnk4C = 1; }  // 0x80319998
+
+private:
+    atn::Vector3 mUnk08;    // +0x08, direction of the laser
+    atn::Matrix3x4 mUnk14;  // +0x14
+    int mUnk44;             // +0x44, not recovered
+    float mUnk48;           // +0x48, length
+    int mUnk4C;             // +0x4C, end the control
 };
 
 }  // namespace chr

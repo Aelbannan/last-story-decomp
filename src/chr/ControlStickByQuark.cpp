@@ -29,7 +29,6 @@
 #include "chr/ControlDamage.h"
 #include "chr/ControlDropDown.h"
 #include "chr/ControlExtern.h"
-#include "chr/DoubleFunction.h"
 #include "db/Database.h"
 
 namespace chr {
@@ -1614,6 +1613,20 @@ atn::Vector3 ControlStickZanGurgCliff::VFunc03() const {
 
 boost::function<void()> ControlStickZanGurgCliff::VFunc02() const {
     return boost::bind(&CharaTask::SetProgramControl, mOwner, new (MEMORY_TAG_0, "", "", 0) ControlGetUp(mOwner));
+}
+
+// Removed by the linker. Reconstructed from the 13.0f in front of the constants of VFunc01 (0x8088210C, the 4.0f follows),
+// from the members and from the way VFunc01 places the laser; Em316LaserSphere tests for 0x8C before it uses this control. The
+// parameters and body are not proven.
+ControlReflectLaser::ControlReflectLaser(CharaTask* owner, const atn::Vector3& direction)
+    : ControlBase(owner), mUnk08(direction), mUnk44(0), mUnk48(0.0f), mUnk4C(0) {
+    mOwner->SetUnk560(0x8C);
+    atn::Vector3 position(mOwner->GetPosition());
+    position.y += 13.0f;
+    position += mOwner->fn_8014052C() * 4.0f;
+    mUnk14 = atn::TransMatrix(position);
+    mUnk14.Rotate(atn::fn_80011034(mUnk08));
+    mUnk14.Scale(1.0f, 1.0f, mUnk48);
 }
 
 ControlReflectLaser::~ControlReflectLaser() {

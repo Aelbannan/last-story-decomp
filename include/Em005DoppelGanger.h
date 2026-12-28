@@ -41,6 +41,7 @@ public:
     int GetUnk14BC() const { return mUnk14BC; }  // inlined in 0x80251344: two compares that are not joined
     void fn_80253884();
     void fn_80253C9C();
+    void SetMindows();  // removed by the linker, see the source
 
     // Inlined at every use; the names are descriptive.
     void ResetAction(int action);
@@ -80,7 +81,7 @@ public:
     int mUnk1548;                   // +0x1548, 0x80250B10
     int mUnk154C;                   // +0x154C, 0x80250B14
     atn::MindowsScopePtr mUnk1550;  // +0x1550, destroyed at 0x80250DFC
-    int mUnk1554;                   // +0x1554, 0x80250B1C, possibly the folder returned by CreateFolder
+    int mDebugDisp;                 // +0x1554, debug label "DebugDisp", only cleared (0x80250B1C)
 };
 
 #endif  // EM005DOPPELGANGER_H

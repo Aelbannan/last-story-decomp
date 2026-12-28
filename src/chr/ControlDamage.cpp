@@ -14,7 +14,6 @@
 #include "atn/RenderConfig.h"
 #include "atn/Scene.h"
 #include "chr/ControlExtern.h"
-#include "chr/DoubleFunction.h"
 #include "gmk/ScriptParam.h"
 #include "revolution/mtx.h"
 

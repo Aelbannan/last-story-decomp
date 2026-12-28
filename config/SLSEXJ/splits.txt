@@ -929,6 +929,7 @@ chr/ControlCliffhang.cpp:
 
 chr/ControlDamage.cpp:
 	.text       start:0x801AC434 end:0x801B0710
+	.rodata     start:0x8073A978 end:0x8073AB58
 	.data       start:0x8077FBD8 end:0x80780240
 	.sdata2     start:0x808822E8 end:0x80882388
 
@@ -1502,7 +1503,9 @@ db/SpText.cpp:
 	.text       start:0x8021B060 end:0x8021CCC4
 	.ctors      start:0x8072D308 end:0x8072D30C
 	.rodata     start:0x80742600 end:0x80742660
+	.data       start:0x80783100 end:0x80783510
 	.bss        start:0x807C7FF8 end:0x807C8088
+	.sdata      start:0x8087DBA0 end:0x8087DBA8
 	.sbss       start:0x8087F2E8 end:0x8087F308
 	.sdata2     start:0x80882F80 end:0x80882F98
 
@@ -1671,6 +1674,7 @@ em005_doppel_ganger.cpp:
 	.text       start:0x80250A24 end:0x8025457C
 	.ctors      start:0x8072D324 end:0x8072D328
 	.rodata     start:0x80743AA8 end:0x80743C70
+	.data       start:0x80784340 end:0x807844E8
 	.bss        start:0x807C8300 end:0x807C8328
 	.sbss       start:0x8087F3D8 end:0x8087F3E0
 	.sdata2     start:0x80883338 end:0x808833B0

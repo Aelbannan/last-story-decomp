@@ -109,7 +109,7 @@ Em203GreaterDaemon::Em203GreaterDaemon(atn::Task* parent, const gs::NpcSetPoint*
     : EnemyTask(parent, point->mCharaId), mUnk14B0(0), mUnk14B4(0), mUnk14B8(0), mUnk14BC(0), mUnk14C0(0), mUnk14C4(0),
       mUnk14C8(0), mSpecialBreathID(0), mCenterPoint(0), mUnk1510(0.0f), mUnk1514(0.0f), mFlyingDist(1695.0f),
       mUnk1544(0), mUnk1548(0), mUnk154C(0), mUnk1558(0.0f), mUnk15D4(0), mUnk15E4(0.0f), mUnk1628(0),
-      mUnk162C(0), mUnk1640(0), mUnk1974(0), mUnk1990(0), mFlySpeed(0.1f), mBulletSpeed(3.0f), mAngryAttachWaitTime(3),
+      mUnk162C(0), mUnk1640(0), mUnk1974(0), mDebugDisp(0), mFlySpeed(0.1f), mBulletSpeed(3.0f), mAngryAttachWaitTime(3),
       mAbsorbTime(1), mAbsorbNum(3), mAbsorbValue(10), mBreathExplodeDelay(20), mGrandTime(5), mGrandAttackTime(35),
       mGrandBreathTime(35) {
     mUnk12A5_40 = 1;
@@ -542,7 +542,10 @@ void Em203GreaterDaemon::fn_8028AA38(const atn::Vector3* points, float rate) {
     float afterAngle = atn::fn_80011034(after).y;
     float start = atn::NormalizeAngle(currentAngle - beforeAngle);
     float end = atn::NormalizeAngle(afterAngle - currentAngle);
-    atn::Lerp(start, end, rate);
+    // Never used, but the game holds the trace of it: 0.8f stands in .sdata2 behind the 0.0001f of this function. Same as
+    // in Em310Gargoyle::fn_8030B74C, where the tilt is given to the rotation.
+    float tilt = -atn::Lerp(start, end, rate);
+    tilt *= 0.8f;
     if (mActionMode == 7) {
         mRotation.y = atn::NormalizeAngle(atn::fn_80011034(mUnk1978 - mPosition).y) - PI / 2.0f;
     } else {
@@ -643,7 +646,7 @@ void Em203GreaterDaemon::fn_8028AFD8(int curve) {
         mUnk1504 = route[2];
         mUnk1510 = 0.0f;
     }
-    if (mUnk1990 != 0) {
+    if (mDebugDisp != 0) {
         int no = GameTask::GetInstance()->GetScene()->fn_803C1560(mUnk14B0->GetPosition(), fn_80179D44(), 0, 1, -1.0f, 1);
         atn::DrawHelper::instance_->DrawLineSphere(GameTask::GetInstance()->GetScene()->mUnk98[no - 1].mPosition,
                                                    10.0f, 10000.0f, 0xFF0000FF);
@@ -700,13 +703,15 @@ void Em203GreaterDaemon::fn_8028B47C() {
             case 2:
                 fn_8028FA60();
                 break;
-            case 3:
-                if (mStatus.mHP / mStatus.mUnkE8.mUnk84 < 0.5f) {
+            case 3: {
+                float hp = mStatus.mHP;
+                if (hp / mStatus.mUnkE8.mUnk84 < 0.5f) {
                     fn_8028F998();
                 } else if (fn_80291390(mFlareID)) {
                     fn_8028F8E4();
                 }
                 break;
+            }
             }
             mUnk1628++;
             if (mUnk1628 >= (int)mStepSkill[mUnk14BC].size()) {
@@ -936,8 +941,8 @@ void Em203GreaterDaemon::fn_8028CFE0() {
         if (mModel.GetMotionFrame(0) <= 50.0f) {
             // Not used afterwards; the game computes it all the same.
             atn::Vector3 move(0.0f, 0.0f, 400.0f / mModel.GetMotionEndFrame(0));
-            float rate = 1.0f / 50.0f;
             float angle = PI / 50.0f;
+            float rate = 1.0f / 50.0f;
             mRotation.y += angle;
             mPosition += mUnk151C * rate;
         } else if (mModel.GetMotionFrame(0) >= 50.0f) {
@@ -1603,6 +1608,14 @@ void Em203GreaterDaemon::GetMeteorShootPositions(atn::Vector3* positions, const 
     positions[1] = mModel.GetNodeMatrix("spine1")->GetTranslation();
     positions[2] = mModel.GetNodeMatrix("leftshoulder")->GetTranslation();
     positions[3] = mModel.GetNodeMatrix("spine")->GetTranslation();
+}
+
+// Removed by the linker. Reconstructed from the texts "em203_GreaterDaemon" and "DebugDisp" behind those of
+// GetMeteorShootPositions, from the members mUnk198C and mDebugDisp and from Em203GreaterDaemonRed::SetMindows; the name and
+// body are not proven.
+void Em203GreaterDaemon::SetMindows() {
+    atn::MindowsFolder* folder = mUnk198C.CreateFolder("em203_GreaterDaemon");
+    folder->AddBool("DebugDisp", &mDebugDisp, 0, 0);
 }
 
 atn::Vector3 Em203GreaterDaemon::GetMeteorCameraTargetOffset(float a) const {
