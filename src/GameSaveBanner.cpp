@@ -23,6 +23,9 @@ enum {
     ICON_SIZE = 0x1200
 };
 
+// Inferred, see MakeBanner. The name is descriptive.
+enum { BANNER_NUM = 1 };
+
 // Two bits for each icon. The name is descriptive.
 #define SET_ICON_SPEED(banner, icon, speed) \
     ((banner)->iconSpeed = ((banner)->iconSpeed & ~(ICON_SPEED_MASK << ((icon) * 2))) | ((speed) << ((icon) * 2)))
@@ -130,7 +133,13 @@ inline void GameSaveBanner::SetIcon(unsigned int index) {
 
 inline void GameSaveBanner::MakeBanner() {
     memset(&mBanner, 0, sizeof(mBanner));
-    NANDInitBanner(&mBanner, 0, mTitle.c_str(), mComment.c_str());
+    // Inferred: a loop of one turn. It leaves no instructions, but only with a loop between them and the call do the two texts
+    // get the registers of 0x803B9670. What it counts is not proven; Inventory and db/ColliAttrTable have such loops too.
+    const wchar_t* comment = mComment.c_str();
+    const wchar_t* title = mTitle.c_str();
+    for (int i = 0; i < BANNER_NUM; i++) {
+        NANDInitBanner(&mBanner + i, 0, title, comment);
+    }
     memcpy(mBanner.bannerTexture, mBannerFile.GetBuffer(), sizeof(mBanner.bannerTexture));
     for (int i = 0; i < mIconNum; i++) {
         SetIcon(i);

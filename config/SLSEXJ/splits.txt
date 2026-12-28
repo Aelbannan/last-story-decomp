@@ -2209,10 +2209,10 @@ GameSaveBackground.cpp:
 GameSaveBanner.cpp:
 	.text       start:0x803B9044 end:0x803B9804
 	.rodata     start:0x80750038 end:0x807500A8
-	.data       start:0x8078B5E8 end:0x8078B6C8
-	.sdata      start:0x8087DD98 end:0x8087DDA0
-	.sbss       start:0x8087F470 end:0x8087F478
-	.sdata2     start:0x80885C98 end:0x80885CA0
+	.data       start:0x8078B5E8 end:0x8078B6C2
+	.sdata      start:0x8087DD98 end:0x8087DD9C
+	.sbss       start:0x8087F470 end:0x8087F474
+	.sdata2     start:0x80885C98 end:0x80885C9C
 
 GameSaveData.cpp:
 	.text       start:0x803B9804 end:0x803BEBAC

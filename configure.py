@@ -608,7 +608,7 @@ config.libs.append({
         Object(Matching, "GameSaveLoadBackgroundCommon.cpp"),
         Object(Matching, "GameSaveLoadCommon.cpp"),
         Object(Matching, "GameSaveBackground.cpp"),
-        Object(NonMatching, "GameSaveBanner.cpp"),
+        Object(Matching, "GameSaveBanner.cpp"),
         Object(Matching, "GameSaveData.cpp"),
         Object(Matching, "gs/ConnectPackList.cpp"),
         Object(Matching, "GameSoundControl.cpp"),
