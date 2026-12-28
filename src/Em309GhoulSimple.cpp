@@ -28,8 +28,8 @@
 
 Em309GhoulSimple::Em309GhoulSimple(atn::Task* parent, const gs::NpcSetPoint* point)
     : SpecialEnemyBase(parent, point), mAttackDirection(0.0f, 0.0f, 0.0f), mAttackDistance(40.0f), mWaitFrame(90),
-      mSometimeAttackLong(10), mSpeed(3.0f), mMoveDirection(0.0f, 0.0f, 0.0f), mMoveRotation(0.0f, 0.0f, 0.0f), mHeadAttackHit(0),
-      mSummonHp(-1.0f), mCanSummon(0), mQueryStep(0), mUnk1654(0) {
+      mSometimeAttackLong(10), mSpeed(3.0f), mMoveDirection(0.0f, 0.0f, 0.0f), mMoveRotation(0.0f, 0.0f, 0.0f),
+      mHeadAttackHit(0), mSummonHp(-1.0f), mCanSummon(0), mQueryStep(0), mUnk1654(0) {
     // Both literals are followed by a second zero in the string pool (0x80748DDB, 0x80748E07).
     char name[0x100];
     char path[0x100];
@@ -446,10 +446,12 @@ void Em309GhoulSimple::UpdateAction() {
                 float frame = mModel.GetMotionFrame(0);
                 if (mAction.mState == 0) {
                     if (mActionMode == ACTION_MODE_ATTACK_NORMAL && frame >= 36.0f) {
-                        BattleTask::instance_->Attack(this, db::GetSkill(mAttackNormal.mSkillId), mAction.mHitId, 0.0f, 30, -1);
+                        BattleTask::instance_->Attack(this, db::GetSkill(mAttackNormal.mSkillId), mAction.mHitId, 0.0f,
+                                                      30, -1);
                         mAction.mState++;
                     } else if (mActionMode == ACTION_MODE_ATTACK_NORMAL_2 && frame >= 40.0f) {
-                        BattleTask::instance_->Attack(this, db::GetSkill(mAttack10.mSkillId), mAction.mHitId, 0.0f, 30, -1);
+                        BattleTask::instance_->Attack(this, db::GetSkill(mAttack10.mSkillId), mAction.mHitId, 0.0f, 30,
+                                                      -1);
                         mAction.mState++;
                     }
                 } else if (frame >= mModel.GetMotionEndFrame(0)) {
@@ -493,22 +495,22 @@ void Em309GhoulSimple::UpdateAction() {
                         for (int i = 0; i < 5; i++) {
                             atn::Vector3 target = position + offset;
                             position.y += 2.0f * (i * skill->mEffect.mRadius);
-                            BattleTask::instance_->Explode(this, skill, mAction.mHitId, target, mRotation, 0.0f, 0, 30, -1,
-                                                           -1, 1.0f);
+                            BattleTask::instance_->Explode(this, skill, mAction.mHitId, target, mRotation, 0.0f, 0, 30,
+                                                           -1, -1, 1.0f);
                         }
                         offset.Transform(atn::RotMatrix('y', -(float)M_PI / 12.0f));
                         for (int i = 0; i < 5; i++) {
                             atn::Vector3 target = position + offset;
                             position.y += 2.0f * (i * skill->mEffect.mRadius);
-                            BattleTask::instance_->Explode(this, skill, mAction.mHitId, target, mRotation, 0.0f, 0, 30, -1,
-                                                           -1, 1.0f);
+                            BattleTask::instance_->Explode(this, skill, mAction.mHitId, target, mRotation, 0.0f, 0, 30,
+                                                           -1, -1, 1.0f);
                         }
                         offset.Transform(atn::RotMatrix('y', (float)M_PI / 6.0f));
                         for (int i = 0; i < 5; i++) {
                             atn::Vector3 target = position + offset;
                             position.y += 2.0f * (i * skill->mEffect.mRadius);
-                            BattleTask::instance_->Explode(this, skill, mAction.mHitId, target, mRotation, 0.0f, 0, 30, -1,
-                                                           -1, 1.0f);
+                            BattleTask::instance_->Explode(this, skill, mAction.mHitId, target, mRotation, 0.0f, 0, 30,
+                                                           -1, -1, 1.0f);
                         }
                     }
                     if (frame >= mModel.GetMotionEndFrame(0)) {
@@ -567,8 +569,8 @@ void Em309GhoulSimple::UpdateAction() {
                 }
                 if (mAction.mState == 1 && mAction.mTimer % 6 == 0) {
                     BattleTask* battle = BattleTask::instance_;
-                    battle->Explode(this, db::GetSkill(mAttackRolling.mSkillId), mAction.mHitId, mPosition, mRotation, 0.0f, 0,
-                                    30, -1, -1, 1.0f);
+                    battle->Explode(this, db::GetSkill(mAttackRolling.mSkillId), mAction.mHitId, mPosition, mRotation,
+                                    0.0f, 0, 30, -1, -1, 1.0f);
                 }
                 return;
             }
@@ -600,7 +602,8 @@ void Em309GhoulSimple::UpdateAction() {
                             const gs::WarpPoint* point = scene != 0 ? scene->FindPoint(summon.mSummonWarpPoint) : 0;
                             if (enemy != 0 && point != 0) {
                                 atn::Vector3 position(point->mPosition);
-                                atn::Vector3 direction = atn::Vector3(0.0f, 0.0f, 1.0f) * atn::RotMatrix('y', point->mRotationY);
+                                atn::Vector3 direction = atn::Vector3(0.0f, 0.0f, 1.0f) *
+                                                         atn::RotMatrix('y', point->mRotationY);
                                 enemy->Activate();
                                 enemy->SetTaskPause(0);
                                 enemy->mActionMode = ACTION_MODE_NORMAL;

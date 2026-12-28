@@ -650,8 +650,8 @@ void GimmickCommon::DrawName() {
             char name[32];
             MakeNameKey(name);
             sprintf(text, "%s state:%d\0", name, mState);
-            atn::DrawHelper::instance_->DrawFont(screen.x, screen.y - 12.0f, 0.0f, 12.0f, 12.0f, text, 0xFFFFFFFF, true, 1,
-                                                 0.0f, false);
+            atn::DrawHelper::instance_->DrawFont(screen.x, screen.y - 12.0f, 0.0f, 12.0f, 12.0f, text, 0xFFFFFFFF, true,
+                                                 1, 0.0f, false);
         }
     }
 }

@@ -95,7 +95,9 @@ struct ColliResult {
     ColliResult() : mAttribute(0), mOwner(0), mFlags(0), mTriangle(0) {}
 
     // Inlined in 0x80140588 and 0x801426A4, the names are descriptive.
-    bool IsAttribute(unsigned int attribute) const { return mAttribute != 0 && mAttribute->GetAttributeId() == attribute; }
+    bool IsAttribute(unsigned int attribute) const {
+        return mAttribute != 0 && mAttribute->GetAttributeId() == attribute;
+    }
     int GetAttribute() const { return mAttribute != 0 ? mAttribute->GetAttributeId() : -1; }
 
     unsigned int mHitType;       // +0x00, 0 to 3, part of the shape that was hit; compared without a sign (0x8004DC2C)
@@ -153,7 +155,8 @@ public:
     virtual void Update(int unused1, int color, int attrColor, int unused2);
     virtual void GetGridPos(const ColliVec* vec);
 
-    bool IsNearGridPos(const ColliGridPos& position) const;  // 0x80056EB0, name descriptive: is this object near the position
+    // 0x80056EB0, name descriptive: is this object near the position
+    bool IsNearGridPos(const ColliGridPos& position) const;
 
     unsigned int GetFlags() const { return mFlags; }
     int IsCharaColli() const { return (mFlags >> 1) & 1; }  // 0x801A03F4, name descriptive
@@ -227,7 +230,8 @@ public:
                           int attribute, const ColliGridPos& position);  // 0x8004CF3C, name descriptive
     void UpdateActives();  // 0x8004D124, name descriptive: collects the active objects again
     // Draws the objects, either all with the flag 0x20 or all without it.
-    void DrawObjects(int unused1, int color, int attrColor, int unused2, int drawBirdView);  // 0x8004D258, name descriptive
+    // 0x8004D258, name descriptive
+    void DrawObjects(int unused1, int color, int attrColor, int unused2, int drawBirdView);
 
     // Moves a sphere from start by move and finds where it stops. The results may be null.
     int FindSphereHitPosition(Vector3* hit, const Vector3& start, const Vector3& move, float radius, unsigned int mask,

@@ -4,8 +4,8 @@
 
 namespace atn {
 
-// USB keyboard for debugging, instance pointer 0x8087EEF0. The names of the class, KeyState, CheckKeyState, On and Press
-// are in LastWorld_tools.rso; that mPress belongs to Press is inferred from the actions that it starts once.
+// USB keyboard for debugging, instance pointer 0x8087EEF0. The names of the class, KeyState, CheckKeyState, On and
+// Press are in LastWorld_tools.rso; that mPress belongs to Press is inferred from the actions that it starts once.
 class Keyboard {
 public:
     enum Port { PORT_0 = 0, PORT_MAX = 4 };
@@ -53,11 +53,12 @@ public:
 
     static Keyboard* instance_;  // 0x8087EEF0
 
-    KeyState mOn[2];                // +0x000, held; only the first is used (0x804D00DC), the number follows from the offset of mPress
+    KeyState mOn[2];                // +0x000, held; only the first is used (0x804D00DC), the number follows from the
+                                    // offset of mPress
     KeyState mPress[PORT_MAX];      // +0x034
     KeyState mUnk09C[PORT_MAX];     // +0x09C, used by the debug menu (0x80088E58)
-    // +0x104, never used. The load of mActive in Press, which is const, shows that the class has a mutable member; that it
-    // is in this part is a guess.
+    // +0x104, never used. The load of mActive in Press, which is const, shows that the class has a mutable member; that
+    // it is in this part is a guess.
     mutable unsigned char mUnk104[0xC8C];  // never used
     int mActive;                    // +0xD90
 };

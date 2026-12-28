@@ -9,9 +9,11 @@
 
 // 0x80440F64, name descriptive: loads the files and starts the library
 void InitHomeButton(HBMDataInfo* info, unsigned char** soundData, unsigned char** soundBuffer);
-void ExitHomeButton(HBMDataInfo* info, unsigned char** soundData, unsigned char** soundBuffer);  // 0x804410C0, name descriptive: ends it
+// 0x804410C0, name descriptive: ends it
+void ExitHomeButton(HBMDataInfo* info, unsigned char** soundData, unsigned char** soundBuffer);
 void OpenHomeButton(HBMControllerData* controllers);  // 0x80441170, name descriptive: opens the menu
-int UpdateHomeButton(HBMControllerData* controllers);  // 0x804411DC, name descriptive: once per frame, number of the chosen button or -1
+// 0x804411DC, name descriptive: once per frame, number of the chosen button or -1
+int UpdateHomeButton(HBMControllerData* controllers);
 void DrawHomeButton();                             // 0x804413D4, name descriptive: draws the menu
 
 #endif  // HOMEBUTTONMENUUTIL_H

@@ -64,9 +64,11 @@ public:
     void UpdateCallEnemies();   // 0x802D5020, name descriptive: action 12: calls other enemies
     void AppearAtPoint(int no);  // 0x802D5674, name descriptive: appears at an element of mAppearPoint
     void StartDeath();          // 0x802D57B8, name descriptive: starts the death
-    void ChangeFriendsToShades(int callKind);  // 0x802D5D18, name descriptive: turns friends into shades; the argument is not used
+    // 0x802D5D18, name descriptive: turns friends into shades; the argument is not used
+    void ChangeFriendsToShades(int callKind);
     int CollectAbsorbTargets();  // 0x802D6004, name descriptive: collects the characters to absorb
-    void ReviveReinforcements(int phase);  // 0x802D67F8, name descriptive: brings back the characters of mReinforceChara
+    // 0x802D67F8, name descriptive: brings back the characters of mReinforceChara
+    void ReviveReinforcements(int phase);
     int IsAllShadesDead();  // 0x802D7058, name descriptive: is no shade left
 
     // Inlined at every use, names descriptive.
@@ -121,7 +123,8 @@ public:
     int mHidden;                             // +0x15C8, 1 = not drawn
     atn::EfpFile mUc020dEfp;                 // +0x15CC, ef_uc020d
     atn::EfpFile mUc020aEfp;                 // +0x15D8, ef_uc020a
-    int mMagicType;                          // +0x15E4, kind of the magic that hit it: 0 red, 1 green; index in mMagicEfps
+    int mMagicType;                          // +0x15E4, kind of the magic that hit it: 0 red, 1 green;
+                                             // index in mMagicEfps
     int mVulnerableTimer;                    // +0x15E8, frames in which it can be hurt after a hit of magic
     int mWeakStateTimer;                     // +0x15EC, never above mVulnerableTimer
     atn::EfpFile mMagicEfps[2];              // +0x15F0, ef_uc063 and ef_uc064
@@ -142,7 +145,8 @@ public:
     EventFlag mAbsorbNotifyFlag;       // +0x1698
     EventFlag mReinforceNotifyFlag;    // +0x16A0
     atn::MindowsScopePtr mMindows;     // +0x16A8
-    int mUnk16AC;                      // +0x16AC, 0x802D0274, possibly the folder returned by CreateFolder; only set by the constructor
+    int mUnk16AC;                      // +0x16AC, 0x802D0274, possibly the folder returned by CreateFolder; only set by
+                                       // the constructor
 };
 
 #endif  // EM301LSHADE_H

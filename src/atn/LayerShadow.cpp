@@ -165,9 +165,10 @@ void LayerShadow::Prepare(RenderCommand* list) {
     if (RenderConfig::instance_->mShadowDebug != 0) {
         mBounds.DrawEdges(0xFFFFFF00);
         DrawHelper::instance_->DrawLine(mShadowCamera.GetPosition(), mShadowCamera.GetTarget(), 0.0f, 0xFFFF0000);
-        DrawHelper::instance_->DrawArrow(mShadowCamera.GetPosition(),
-                                         mShadowCamera.GetPosition() + (mShadowCamera.GetTarget() - mShadowCamera.GetPosition()) * 0.25f,
-                                         0.0f, 2.0f, 0xFFFF0000);
+        DrawHelper::instance_->DrawArrow(
+            mShadowCamera.GetPosition(),
+            mShadowCamera.GetPosition() + (mShadowCamera.GetTarget() - mShadowCamera.GetPosition()) * 0.25f, 0.0f, 2.0f,
+            0xFFFF0000);
 
         // The edges of the volume that the camera sees. farScale is the size of the far plane in relation to the near
         // one, like in Frustum::Set.
@@ -298,8 +299,8 @@ void LayerShadow::End() {
 
     Matrix3x4 light;
     light.SetIdentity();
-    CalcLightOrtho(light, mShadowCamera.GetTop(), mShadowCamera.GetBottom(), mShadowCamera.GetLeft(), mShadowCamera.GetRight(), 0.5f, -0.5f,
-                   0.5f, 0.5f);
+    CalcLightOrtho(light, mShadowCamera.GetTop(), mShadowCamera.GetBottom(), mShadowCamera.GetLeft(),
+                   mShadowCamera.GetRight(), 0.5f, -0.5f, 0.5f, 0.5f);
     Matrix3x4 depth = MakeDepthMatrix(mShadowCamera.mNearClip, mShadowCamera.mFarClip);
     mRampMatrix = depth * (mShadowCamera.mViewMtx * mCamera.mInverseViewMtx);
     mDepthMatrix = light * (mShadowCamera.mViewMtx * mCamera.mInverseViewMtx);

@@ -23,7 +23,8 @@ public:
     // Makes it a directional light (type 1); the position becomes -9999 times the direction. The name is descriptive.
     void SetDirectional(const Vector3& direction, const Color& color);  // 0x800790D0
 
-    void SetPoint(const Vector3& position, float radius, const Color& color);  // 0x800791B4, name descriptive: point light
+    // 0x800791B4, name descriptive: point light
+    void SetPoint(const Vector3& position, float radius, const Color& color);
     void SetSpot(const Vector3& position, const Vector3& direction, float length, float angle,
                  const Color& color);  // 0x80079210, name descriptive: spot light
     void SetFrame(float frame);  // 0x80079280, name descriptive: takes the values at a frame from the scene file
@@ -35,7 +36,8 @@ public:
     void DrawDebug();  // 0x800795DC, name descriptive: draws it for the debug menu
     // 0x800798D8, name descriptive: coefficients for the distance, the same as in GXInitLightDistAttn.
     void CalcAttenuation(float* a0, float* a1, float* a2) const;
-    void CreateLightObj(GXLightObj* object, const Matrix3x4& view) const;  // 0x80079994, name descriptive: makes the light object of GX
+    // 0x80079994, name descriptive: makes the light object of GX
+    void CreateLightObj(GXLightObj* object, const Matrix3x4& view) const;
     float GetRadius() const { return mRadius; }  // inlined in 0x800795DC
     void AddMindows(MindowsFolder* folder);  // 0x80079BC8, name descriptive: adds the values to a debug folder
 

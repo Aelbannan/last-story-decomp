@@ -46,11 +46,14 @@ public:
 
     static TownTask* GetInstance() { return instance_; }  // 0x803830A0
 
-    void StartLoad(atn::Vector3 position);                           // 0x805B7B08, name descriptive: starts to load around the position
+    // 0x805B7B08, name descriptive: starts to load around the position
+    void StartLoad(atn::Vector3 position);
     void ReadTownFile();                                             // 0x805B7B28, name descriptive: reads the map file
-    void GetBlockIndex(const atn::Vector3& position, int* x, int* y);  // 0x805B8114, name descriptive: block at a position
+    // 0x805B8114, name descriptive: block at a position
+    void GetBlockIndex(const atn::Vector3& position, int* x, int* y);
     atn::Vector3 GetBlockCenter(int x, int y) const;                 // 0x805B81F4, name from LastWorld_tools.rso
-    VisibleSet GetVisibleBlocks(int x, int y, int first);  // 0x805B8280, name descriptive: blocks to load around a block
+    // 0x805B8280, name descriptive: blocks to load around a block
+    VisibleSet GetVisibleBlocks(int x, int y, int first);
     void UpdateBlocks(int first);                     // 0x805B8DB8, name descriptive: loads and deletes blocks
     int IsBlockReady(const atn::Vector3& position);   // 0x805B96AC, name descriptive: is the map at the position ready
 
@@ -80,8 +83,8 @@ public:
     MiniMapTask* mMiniMap;                // +0x258, created by 0x804A7EA4
     std::vector<int> mUnk25C;             // +0x25C, never filled here; the type is unknown
 
-    // Not used in the game. That an inline member fills the list shows in GameScene.cpp, where push_back of vector<int> comes
-    // in front of the other templates that LoadScene uses. The name is descriptive.
+    // Not used in the game. That an inline member fills the list shows in GameScene.cpp, where push_back of vector<int>
+    // comes in front of the other templates that LoadScene uses. The name is descriptive.
     void AddUnk25C(int value) { mUnk25C.push_back(value); }
 
     // Inlined functions; the names are descriptive.

@@ -22,13 +22,15 @@ public:
 
     // The return type of the allocators is not known, void* is likely.
     unsigned char* Alloc(unsigned long size, unsigned long align, MemoryTag tag);  // 0x800832AC, name descriptive
-    unsigned char* Alloc(unsigned long size, MemoryTag tag, const char* file, const char* func, int line);  // 0x800838AC, name descriptive: with the alignment +0x04
+    // 0x800838AC, name descriptive: with the alignment +0x04
+    unsigned char* Alloc(unsigned long size, MemoryTag tag, const char* file, const char* func, int line);
     // Allocates from the normal heap and then from the spare one (+0x168). The name is descriptive.
     unsigned char* Alloc(unsigned long size, unsigned long align, MemoryTag tag, const char* file,
                          const char* func, int line);  // 0x800838B8
-    // 0x800839EC. The file, function and line are empty in the game. allowFail: returns 0 if there is no memory; the game does that in any case.
-    unsigned char* AllocFromMem2(unsigned long size, unsigned long align, MemoryTag tag, const char* file, const char* func,
-                                 int line, int allowFail);
+    // 0x800839EC. The file, function and line are empty in the game. allowFail: returns 0 if there is no memory; the
+    // game does that in any case.
+    unsigned char* AllocFromMem2(unsigned long size, unsigned long align, MemoryTag tag, const char* file,
+                                 const char* func, int line, int allowFail);
     void Free(void* block);            // 0x80083AD4
 
     // Inlined in 0x8036BC40, the names are descriptive.

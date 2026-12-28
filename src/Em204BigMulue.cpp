@@ -30,11 +30,10 @@
 
 Em204BigMulue::Em204BigMulue(atn::Task* parent, const gs::NpcSetPoint* point)
     : SpecialEnemyBase(parent, point), mIsHPLow(0), mNextActionState(0), mAfterWalkAction(ACTION_MODE_NORMAL),
-      mExtraWaitFrame(0),
-      mExecuted(false), mAttackDistance(40.0f), mWalkDirection(0), mWaitFrame(30), mAttackChanceFrame(80),
-      mTumbleFrame(180), mStaggerFrame(80), mStingTime(60), mBaseMotionSpeed(0.4f), mBaseMotionBlendSpeed(0.01f),
-      mAttackCount(0), mTumbleDamageRate(0.1f), mStaggerGauge(0.0f), mDownAfterTackle(0), mUnk1A40(true), mCollisionOnOff(1),
-      mBodyPressOffset(45.0f), mDebugFolder(0), mDebugDisp(0), mDebugLog(0) {
+      mExtraWaitFrame(0), mExecuted(false), mAttackDistance(40.0f), mWalkDirection(0), mWaitFrame(30),
+      mAttackChanceFrame(80), mTumbleFrame(180), mStaggerFrame(80), mStingTime(60), mBaseMotionSpeed(0.4f),
+      mBaseMotionBlendSpeed(0.01f), mAttackCount(0), mTumbleDamageRate(0.1f), mStaggerGauge(0.0f), mDownAfterTackle(0),
+      mUnk1A40(true), mCollisionOnOff(1), mBodyPressOffset(45.0f), mDebugFolder(0), mDebugDisp(0), mDebugLog(0) {
     mBoss = 1;
     // Both texts end with two zeros in the pool, like in the other special enemies.
     char name[0x100];
@@ -1020,7 +1019,8 @@ void Em204BigMulue::SetPartsColliEnable(int enable) {
     }
 }
 
-// Returns whether there was a free bullet; the caller does not use it. The result is inferred from the code of 0x802B1B50.
+// Returns whether there was a free bullet; the caller does not use it.
+// The result is inferred from the code of 0x802B1B50.
 bool Em204BigMulue::ShootSting(const atn::Vector3& target) {
     Bullet* bullet = BattleTask::instance_->GetFreeBullet();
     if (bullet != 0) {

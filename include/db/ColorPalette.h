@@ -17,19 +17,22 @@ struct ColorPalette {
 
 }  // namespace db
 
-void LoadColorPalette();                            // 0x8020B2BC, name descriptive: reads the four tables of database/cosedit/palette
-void LoadColorPreset();                             // 0x8020BB0C, name descriptive: reads database/cosedit/preset/edit_preset.csv
+void LoadColorPalette();  // 0x8020B2BC, name descriptive: reads the four tables of database/cosedit/palette
+void LoadColorPreset();   // 0x8020BB0C, name descriptive: reads database/cosedit/preset/edit_preset.csv
 namespace db {
 const ColorPalette* GetColorPalette(int no);  // 0x8020BCEC, name in LastWorld_tools.rso: 0 if there is none
 }  // namespace db
 const db::ColorPalette* GetEffectPalette(int no);   // 0x8020BD14, name descriptive: the same for the effects
-const char* GetColorGroupName(int no);              // 0x8020BD3C, name descriptive: short name of the group of a colour ("sv00")
+// 0x8020BD3C, name descriptive: short name of the group of a colour ("sv00")
+const char* GetColorGroupName(int no);
 const char* GetEffectColorName(int no);             // 0x8020BD78, name descriptive: short name of an effect
-int GetColorNoByPosition(int position);             // 0x8020BDE0, name descriptive: number of the colour at a position of the menu
+// 0x8020BDE0, name descriptive: number of the colour at a position of the menu
+int GetColorNoByPosition(int position);
 int GetEffectNoByPosition(int position);            // 0x8020BE10, name descriptive: the same for the effects
 int GetColorPosition(int no);                       // 0x8020BE40, name descriptive: position of a colour
 int GetEffectPosition(int no);                      // 0x8020BF20, name descriptive: the same for the effects
-const int* GetColorPreset(int no);                  // 0x8020C000, name descriptive: eight colours for a member of the party
+// 0x8020C000, name descriptive: eight colours for a member of the party
+const int* GetColorPreset(int no);
 
 namespace db {
 const char* GetInvisibleName(int no);  // 0x8020BDAC: "inv_up" or "inv_low"

@@ -18,7 +18,8 @@ class CharaManager;
 namespace gmk {
 
 // sizeof 0x818 (allocation in 0x80418EAC). Vtable 0x8078DC88.
-// Names of members and nested types: a word of the csv file or of the debug menu is real, every other one is descriptive.
+// Names of members and nested types: a word of the csv file or of the debug menu is real,
+// every other one is descriptive.
 // The same is true for the functions, apart from those that the RSO names.
 class WaitObject : public GimmickCommon {
 public:
@@ -106,7 +107,8 @@ private:
 
     // Moves the collision to the model. Inlined in Start and Execute; the name is descriptive.
     void UpdateCollision();
-    int FindActiveRow();  // 0x8041AAC0, name descriptive: number of the row whose condition is true, -1 if there is none
+    // 0x8041AAC0, name descriptive: number of the row whose condition is true, -1 if there is none
+    int FindActiveRow();
 
     atn::Model mModel;                             // +0xF4
     boost::scoped_ptr<atn::ColliObject> mColli;    // +0x4C4

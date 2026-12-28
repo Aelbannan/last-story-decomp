@@ -23,7 +23,8 @@ public:
     void AddError(const char* text);      // 0x800697D8
     void AddLoadError(const char* name);  // 0x800698DC, called by LoadCore::SetState(4) with the name of the file
     void AddMessage(const char* text);    // 0x80069D48: the same in cyan
-    void Update(int isDraw);              // 0x80069E50, name descriptive, called every frame: draws the messages and removes the old ones
+    // 0x80069E50, name descriptive, called every frame: draws the messages and removes the old ones
+    void Update(int isDraw);
 
     static ErrorMessage* Order() { return instance_; }  // name in LastWorld_tools.rso, assigned by elimination
     static ErrorMessage* instance_;  // 0x8087EEB8

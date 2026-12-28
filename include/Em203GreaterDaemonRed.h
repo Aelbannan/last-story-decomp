@@ -60,7 +60,8 @@ public:
     virtual atn::Vector3 GetTacViewPosition() const { return mModel.GetNodeMatrix("neck")->GetTranslation(); }
     virtual float GetSpecialAttackLimit() { return 100.0f; }  // slot 26 0x8029CA7C
     virtual float GetConditionEffScale() const { return 4.0f; }  // slot 34 0x8029CA74
-    virtual void GetMeteorShootPositions(atn::Vector3* positions, const atn::Vector3& shootDirection) const;  // slot 49 0x8029C728
+    // slot 49 0x8029C728
+    virtual void GetMeteorShootPositions(atn::Vector3* positions, const atn::Vector3& shootDirection) const;
     virtual atn::Vector3 GetMeteorCameraTargetOffset(float rotationY) const;  // slot 50 0x8029C8CC
     virtual float GetMeteorCameraAddScale() const { return -7.0f; }  // slot 51 0x8029CA6C
     virtual atn::Vector3 GetKagenuiTargetPosition(const CharaTask* attacker) const;  // slot 52 0x8029C94C
@@ -175,7 +176,8 @@ public:
     atn::Vector3 mPoint600Position;    // +0x1654, position of point 600, or 0; never read
     atn::LH_Binary mParamFile;         // +0x1660, database/chara/special/db_em203_00_00.csv or another
     atn::MindowsScopePtr mMindows;     // +0x1668
-    int mDebugDisp;                    // +0x166C, only cleared; the member after the menu folder, as in the sister classes
+    int mDebugDisp;                    // +0x166C, only cleared; the member after the menu folder,
+                                       // as in the sister classes
     float mHoverSpeed;                 // +0x1670
     float mBulletSpeed;                // +0x1674
     float mLimitAngle;                 // +0x1678, degrees

@@ -65,43 +65,45 @@ public:
     int CountNearPlayers(float distance) const;
     bool IsEnableReinforce();
 
-    atn::LH_Binary mParamFile;                   // +0x14B0, constructed at 0x80244260
-    int mNecroType;                              // +0x14B8, "necro_type" (0x80244ADC)
-    int mWarpCount;                              // +0x14BC, "warp_count" (0x80244960)
-    float mWarpCountDist;                        // +0x14C0, "warp_count_dist" (0x80244988)
+    atn::LH_Binary mParamFile;                // +0x14B0, constructed at 0x80244260
+    int mNecroType;                           // +0x14B8, "necro_type" (0x80244ADC)
+    int mWarpCount;                           // +0x14BC, "warp_count" (0x80244960)
+    float mWarpCountDist;                     // +0x14C0, "warp_count_dist" (0x80244988)
     std::vector<const gs::WarpPoint*> mWarpPoint;  // +0x14C4, points from "warp_point" (0x802449A4)
     std::vector<const gs::WarpPoint*> mReinforcePoint;  // +0x14D0, points from "reinforce_point" (0x802449FC)
-    std::vector<CharaTask*> mReinforceChara;     // +0x14DC, from "reinforce_chara" (0x80244A54)
-    atn::static_vector<Em001Necromancer*, 8> mAlter;    // +0x14E8, from "alter" (0x80244B10), used as this class at 0x80246E10
-    Em001Necromancer* mSummoner;                 // +0x150C, 0x80246E10
-    CharaTask* mTarget;                          // +0x1510, 0x802442AC
-    int mUnk1514;                                // +0x1514, 0x802442B0, only cleared
-    int mActionTimer;                            // +0x1518, 0x802442B4
-    int mUnk151C;                                // +0x151C, 0x802442B8, only set by the constructor
-    const db::Skill* mMagicSkill[3];             // +0x1520, "magic_skill" (0x80244B6C)
-    int mMagicSkillIndex;                        // +0x152C, index into mMagicSkill (0x802467C8)
-    int mSkillCount;                             // +0x1530, 0x802442C0: times of the skill 0 since the last skill 2
-    atn::Vector3 mMagicPosition;                 // +0x1534, place of the magic (0x802455E0); no store found
-    atn::Vector3 mRiseStartPosition;             // +0x1540, 0x802467EC
-    int mUnk154C;                                // +0x154C, 0x802442C4, only set by the constructor
-    int mSecondMagicTimer;                       // +0x1550, 0x802442C8: frames until the second magic
-    int mNearPlayerCount;                        // +0x1554, 0x802442CC
-    int mWarpPointIndex;                         // +0x1558, 0x80246E6C
-    atn::Vector3 mWarpPosition;                  // +0x155C, 0x80246FE8
-    float mWarpRotationY;                        // +0x1568, 0x8024703C
-    float mWarpFrame;                            // +0x156C, 0x802457C4
-    int mDamagedSinceWarp;                       // +0x1570, 0x802442D0: the players near it only count after a hit
-    int mReinforceCalled;                        // +0x1574, 0x802456F0, 1 after the reinforcement was called
-    atn::EfpFile mCm00200Efp;                    // +0x1578, constructed at 0x802442D4
-    atn::EfpFile mSk026aEfp;                     // +0x1584, constructed at 0x802442DC
-    atn::EfpFile mBs007aEfp;                     // +0x1590, constructed at 0x802442E4
-    atn::EfpFile mReinforceEfp;                  // +0x159C, named by the csv file
-    int mQueryStep;                              // +0x15A8, 0x80244350
-    int mIsDefeated;                             // +0x15AC, 0x80244354: its last hit point is gone, the action 13 follows
-    atn::Vector3 mUnk15B0;                       // +0x15B0, 0x80246BFC, never read
-    atn::D2A_Task* mUiPointSlash;                // +0x15BC, 0x802445EC
-    atn::MindowsScopePtr mMindows;               // +0x15C0, destroyed at 0x80244738
-    int mUnk15C4;                                // +0x15C4, 0x8024435C, possibly the folder returned by CreateFolder; only set by the constructor
+    std::vector<CharaTask*> mReinforceChara;  // +0x14DC, from "reinforce_chara" (0x80244A54)
+    // +0x14E8, from "alter" (0x80244B10), used as this class at 0x80246E10
+    atn::static_vector<Em001Necromancer*, 8> mAlter;
+    Em001Necromancer* mSummoner;              // +0x150C, 0x80246E10
+    CharaTask* mTarget;                       // +0x1510, 0x802442AC
+    int mUnk1514;                             // +0x1514, 0x802442B0, only cleared
+    int mActionTimer;                         // +0x1518, 0x802442B4
+    int mUnk151C;                             // +0x151C, 0x802442B8, only set by the constructor
+    const db::Skill* mMagicSkill[3];          // +0x1520, "magic_skill" (0x80244B6C)
+    int mMagicSkillIndex;                     // +0x152C, index into mMagicSkill (0x802467C8)
+    int mSkillCount;                          // +0x1530, 0x802442C0: times of the skill 0 since the last skill 2
+    atn::Vector3 mMagicPosition;              // +0x1534, place of the magic (0x802455E0); no store found
+    atn::Vector3 mRiseStartPosition;          // +0x1540, 0x802467EC
+    int mUnk154C;                             // +0x154C, 0x802442C4, only set by the constructor
+    int mSecondMagicTimer;                    // +0x1550, 0x802442C8: frames until the second magic
+    int mNearPlayerCount;                     // +0x1554, 0x802442CC
+    int mWarpPointIndex;                      // +0x1558, 0x80246E6C
+    atn::Vector3 mWarpPosition;               // +0x155C, 0x80246FE8
+    float mWarpRotationY;                     // +0x1568, 0x8024703C
+    float mWarpFrame;                         // +0x156C, 0x802457C4
+    int mDamagedSinceWarp;                    // +0x1570, 0x802442D0: the players near it only count after a hit
+    int mReinforceCalled;                     // +0x1574, 0x802456F0, 1 after the reinforcement was called
+    atn::EfpFile mCm00200Efp;                 // +0x1578, constructed at 0x802442D4
+    atn::EfpFile mSk026aEfp;                  // +0x1584, constructed at 0x802442DC
+    atn::EfpFile mBs007aEfp;                  // +0x1590, constructed at 0x802442E4
+    atn::EfpFile mReinforceEfp;               // +0x159C, named by the csv file
+    int mQueryStep;                           // +0x15A8, 0x80244350
+    int mIsDefeated;                          // +0x15AC, 0x80244354: its last hit point is gone, the action 13 follows
+    atn::Vector3 mUnk15B0;                    // +0x15B0, 0x80246BFC, never read
+    atn::D2A_Task* mUiPointSlash;             // +0x15BC, 0x802445EC
+    atn::MindowsScopePtr mMindows;            // +0x15C0, destroyed at 0x80244738
+    int mUnk15C4;                             // +0x15C4, 0x8024435C, possibly the folder returned by CreateFolder; only
+                                              // set by the constructor
 };
 
 #endif  // EM001NECROMANCER_H

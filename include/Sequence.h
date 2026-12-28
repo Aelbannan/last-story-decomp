@@ -5,13 +5,14 @@
 #include "atn/SequenceHolder.h"
 #include "atn/Task.h"
 
-// Makes the SequenceControl and the lists of sequences for it, sizeof 0x14 (0x805728C0). The names of the class, of instance_
-// and of SetNextSequence are in LastWorld_tools.rso, the others are descriptive.
+// Makes the SequenceControl and the lists of sequences for it, sizeof 0x14 (0x805728C0). The names of the class, of
+// instance_ and of SetNextSequence are in LastWorld_tools.rso, the others are descriptive.
 class Sequence {
 public:
     static void Create(atn::Task* parent);  // 0x805728C0
 
-    static Sequence* Order() { return instance_; }  // inlined at 0x803712F0, name in LastWorld_tools.rso, assigned by elimination
+    // inlined at 0x803712F0, name in LastWorld_tools.rso, assigned by elimination
+    static Sequence* Order() { return instance_; }
     void SetNextSequence(const char* name);  // 0x80572B70: the sequence to start when the current one ends
 
     static Sequence* instance_;  // 0x8087F9AC

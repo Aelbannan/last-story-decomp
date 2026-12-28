@@ -68,7 +68,8 @@ private:
     static Param EffectFromRight(float rate);  // 0x800D9918, name descriptive: from the right
     static Param EffectFromBelow(float rate);  // 0x800D993C, name descriptive: from below
 
-    void DrawText(const Text& text, int count, int index) const;  // 0x800D9960, name descriptive: draws the first characters of a text
+    // 0x800D9960, name descriptive: draws the first characters of a text
+    void DrawText(const Text& text, int count, int index) const;
 
     // The next six have one element for each text.
     std::vector<Text> mTexts;                   // +0x48

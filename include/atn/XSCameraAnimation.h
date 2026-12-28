@@ -35,7 +35,8 @@ public:
     // sizeof 0x18.
     struct KeyAnimData {
         KeyAnimData(float value)
-            : mValue(value), mInTangentX(0.0f), mInTangentY(0.0f), mOutTangentX(0.0f), mOutTangentY(0.0f), mIsCurve(false) {}
+            : mValue(value), mInTangentX(0.0f), mInTangentY(0.0f), mOutTangentX(0.0f), mOutTangentY(0.0f),
+              mIsCurve(false) {}
         KeyAnimData(float value, float a, float b, float c, float d)
             : mValue(value), mInTangentX(a), mInTangentY(b), mOutTangentX(c), mOutTangentY(d), mIsCurve(true) {}
 
@@ -57,8 +58,10 @@ public:
     void GetKeyAnimVectorValue(Vector3& result, AnimElement x, AnimElement y, AnimElement z, float frame) const;
 
     // Add a key with and without tangents; false if there is already one at that frame.
-    bool AddKey(AnimElement element, float frame, float value, float a, float b, float c, float d);       // 0x805BF4B8, name descriptive
-    bool AddKey(AnimElement element, float frame, float value);                                           // 0x805BF594, name descriptive
+    // 0x805BF4B8, name descriptive
+    bool AddKey(AnimElement element, float frame, float value, float a, float b, float c, float d);
+    // 0x805BF594, name descriptive
+    bool AddKey(AnimElement element, float frame, float value);
     void CalcLength();  // 0x805BF664, name descriptive: calculates the length from the keys
 
     // The name is descriptive.

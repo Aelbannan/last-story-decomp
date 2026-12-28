@@ -789,7 +789,8 @@ void Em208Queen::UpdateTackle() {
                 memset(text, 0, sizeof(text));
                 atn::swprintf(text, gGameTextList->GetText(127), mIdTable->mName);
                 BattleTask::instance_->AddLogMessage(text);
-                for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
+                for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0;
+                     player = player->GetNext()) {
                     BattleTask::instance_->RemoveDamageHate(this, player, 1);
                 }
             }

@@ -70,7 +70,8 @@ public:
         SkillEffect* mSkillEffect;  // +0x08
     };
 
-    // Command for a character, sizeof 0x98. The arrays have one element for each of the four directions. The type name is descriptive.
+    // Command for a character, sizeof 0x98. The arrays have one element for each of the four directions.
+    // The type name is descriptive.
     struct Command {
         Command() { Init(); }  // 0x805A7580
 
@@ -95,7 +96,8 @@ public:
         int mCanStart;                // +0x94
     };
 
-    // Target that can be selected and the next one in each of the eight directions, sizeof 0x2C. The type name is descriptive.
+    // Target that can be selected and the next one in each of the eight directions, sizeof 0x2C.
+    // The type name is descriptive.
     struct TargetNode : public Target {
         TargetNode() { memset(this, 0, sizeof(*this)); }  // 0x805A7604
 
@@ -169,16 +171,22 @@ public:
     virtual void Execute();  // slot 2, 0x805A7820
     virtual void Draw();         // slot 3, 0x805A96D4
 
-    void SetCommand(BattleCharaTask* chara, int direction);  // 0x805A96D8, name descriptive: gives the command of a direction
-    void StartCommandMotion(CharaTask* chara, int kind);  // 0x805AA018, name descriptive: starts the motion for a kind of command
-    int GetMotionDirection(const BattleCharaTask* chara) const;  // 0x805AA394, name descriptive: direction of the current motion
-    void EndProvoke(SkillEffect* effect);                    // 0x805AA4CC, name descriptive: callback of a skill effect, bound at 0x80779AD8
+    // 0x805A96D8, name descriptive: gives the command of a direction
+    void SetCommand(BattleCharaTask* chara, int direction);
+    // 0x805AA018, name descriptive: starts the motion for a kind of command
+    void StartCommandMotion(CharaTask* chara, int kind);
+    // 0x805AA394, name descriptive: direction of the current motion
+    int GetMotionDirection(const BattleCharaTask* chara) const;
+    // 0x805AA4CC, name descriptive: callback of a skill effect, bound at 0x80779AD8
+    void EndProvoke(SkillEffect* effect);
     void Open();                                              // 0x805AA4E8, name descriptive: opens the view
     void Close();                                             // 0x805AA738, name descriptive: closes the view
     int fn_805AA828();                                        // always 0
-    void MoveToLastCameraPosition(atn::Vector3& position);    // 0x805AA830, name descriptive: moves the position to mLastCameraPosition
+    // 0x805AA830, name descriptive: moves the position to mLastCameraPosition
+    void MoveToLastCameraPosition(atn::Vector3& position);
     // Selects the target in the direction of move.
-    void SelectTarget(const atn::Vector3& position, const atn::Vector3& move, int isLimited, int isForced);  // 0x805AA950, name descriptive
+    // 0x805AA950, name descriptive
+    void SelectTarget(const atn::Vector3& position, const atn::Vector3& move, int isLimited, int isForced);
     void ListTargets(int mode);  // 0x805AB82C, name descriptive: lists the targets of a mode
     void FindCommands();         // 0x805ABE78, name descriptive: finds the four commands of the selected character
     void UpdateLayouts();        // 0x805AC75C, name descriptive: updates the layouts
@@ -187,11 +195,14 @@ public:
     // where it ends; the names are descriptive.
     void StartBattle();  // 0x805ADC04
     void EndBattle();    // 0x805ADC14
-    void AddCommand(const CharaTask* chara, const db::Skill* skill);  // 0x805ADC24, name descriptive: adds an element to mActiveCommands
+    // 0x805ADC24, name descriptive: adds an element to mActiveCommands
+    void AddCommand(const CharaTask* chara, const db::Skill* skill);
     // Is there an entry of mActiveCommands with this character and skill (0 is any); state 0 looks for new ones only.
     bool HasCommand(const CharaTask* chara, const db::Skill* skill, int state) const;  // 0x805ADCC4, name descriptive
-    const db::Skill* GetCommandSkill(const CharaTask* chara) const;  // 0x805ADD40, name descriptive: skill of the entry of this character
-    void NotifySkillStart(CharaTask* chara, const db::Skill* skill);  // 0x805ADD84, name descriptive: the character has started the skill
+    // 0x805ADD40, name descriptive: skill of the entry of this character
+    const db::Skill* GetCommandSkill(const CharaTask* chara) const;
+    // 0x805ADD84, name descriptive: the character has started the skill
+    void NotifySkillStart(CharaTask* chara, const db::Skill* skill);
     // Both remove the entries of a character, 0 is any.
     void UpdateActiveCommands(const CharaTask* chara);  // 0x805ADDD8, name descriptive
     void RemoveActiveCommands(const CharaTask* chara);  // 0x805ADF54, name descriptive
@@ -260,7 +271,8 @@ public:
     atn::static_vector<Command, 16> mCommands;              // +0xEC
     int mIsOpen;                                            // +0xA70, is the view open
     int mIsReleaseWaited;                                   // +0xA74, wait until the directions are released
-    int mMode;                                              // +0xA78, 0 command, 1 target, 4 area, 5 confirmation, 6 none
+    int mMode;                                              // +0xA78, 0 command, 1 target, 4 area,
+                                                            // 5 confirmation, 6 none
     int mCloseFrame;                                        // +0xA7C, frames until the view is closed
     int mSelectWaitFrame;                                   // +0xA80, frames until the next target can be selected
     int mStepWaitFrame;                                     // +0xA84, frames until the next step
@@ -269,14 +281,18 @@ public:
     int mLineMode;                                          // +0x1590, 0 or 1, changed by a button
     int mUnk1594;                                           // +0x1594, 0x805A724C, never read
     int mIsMoved;                                           // +0x1598, 0x805A7250: the camera has been moved
-    atn::Vector3 mLastCameraPosition;                       // +0x159C, 0x805A7A48: goal of the camera before an area was chosen
-    int mCameraMoveRest;                                    // +0x15A8, 0x805A7254: above 0 while the camera moves to the area
-    BattleCharaTask* mAreaChara;                            // +0x15AC, 0x805A7258: character around which the area was chosen
+    atn::Vector3 mLastCameraPosition;                       // +0x159C, 0x805A7A48: goal of the
+                                                            // camera before an area was chosen
+    int mCameraMoveRest;                                    // +0x15A8, 0x805A7254: above 0
+                                                            // while the camera moves to the area
+    BattleCharaTask* mAreaChara;                            // +0x15AC, 0x805A7258: character
+                                                            // around which the area was chosen
     CommandLayout mLayout;                                  // +0x15B0
     bool mUnk15D4;                                          // +0x15D4, 0x805A7278, never read
     Area mArea;                                             // +0x15D8, area that the command needs
     atn::static_vector<ActiveCommand, 16> mActiveCommands;  // +0x15FC, commands that are running
-    atn::SoundHandle mMoveSe;                               // +0x16C0, constructed at 0x805A73A8: sound while the camera moves
+    atn::SoundHandle mMoveSe;                               // +0x16C0, constructed at 0x805A73A8: sound while the
+                                                            // camera moves
 };
 
 extern TacView* gTacView;      // the running task, null outside of battles

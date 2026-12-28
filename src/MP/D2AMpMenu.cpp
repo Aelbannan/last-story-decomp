@@ -1207,7 +1207,8 @@ void D2AMpMenu::SetRankingRows(int tab, int top, int num) {
             RANKING_ENTRY* entry = mRankings[tab]->getEntry(i);
             mRankingList[row]->SetVInt("string0006(1)", entry->mPlace, 0);
             mRankingList[row]->GetVars().SetVariableString("string0028(1)", entry->mName);
-            mRankingList[row]->GetVars().SetVariableString("string0029(1)", gManager2->GetRankNameByPoint(entry->mScore));
+            mRankingList[row]->GetVars().SetVariableString("string0029(1)",
+                                                           gManager2->GetRankNameByPoint(entry->mScore));
             mRankingList[row]->SetVInt("string0027(1)", entry->mScore, 0);
             atn::D2A_Task::Play(mRankingList[row], 1.0f, 0);
             if (entry->mPlayer == gNetManager->GetProfile()) {

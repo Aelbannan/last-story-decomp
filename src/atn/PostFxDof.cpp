@@ -42,8 +42,10 @@ void PostFxDof::Render(RenderManager* render) {
     GXCopyTex(buffer0, GX_TRUE);
     GXPixModeSync();
 
-    BlurTexture(&mTexture0, buffer1, blurWidth, blurHeight, GX_TF_RGBA8, RenderConfig::instance_->mDof.mBlurWidth, 0.0f);
-    BlurTexture(&mTexture1, buffer0, blurWidth, blurHeight, GX_TF_RGBA8, 0.0f, RenderConfig::instance_->mDof.mBlurHeight);
+    BlurTexture(&mTexture0, buffer1, blurWidth, blurHeight, GX_TF_RGBA8, RenderConfig::instance_->mDof.mBlurWidth,
+                0.0f);
+    BlurTexture(&mTexture1, buffer0, blurWidth, blurHeight, GX_TF_RGBA8, 0.0f,
+                RenderConfig::instance_->mDof.mBlurHeight);
 
     GXSetNumTevStages(3);
     GXSetNumChans(0);

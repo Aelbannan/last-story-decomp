@@ -387,7 +387,9 @@ public:
 // Vtable 0x8077DFE8.
 class ControlCliffhangZanGurg : public ControlBase {
 public:
-    ControlCliffhangZanGurg(CharaTask* owner, const atn::Vector3 start, const atn::Vector3 end, const atn::Vector3 endDirection);  // 0x8019E4F4
+    // 0x8019E4F4
+    ControlCliffhangZanGurg(CharaTask* owner, const atn::Vector3 start, const atn::Vector3 end,
+                            const atn::Vector3 endDirection);
     virtual int Execute();  // slot 1, 0x8019E670
     virtual atn::Vector3 GetPosition() const;  // slot 3, 0x8019EAF0
     virtual int GetHitIndex() { return mPressCount; }  // slot 10, 0x801A0410
@@ -416,7 +418,8 @@ private:
 // Vtable 0x8077DEF8.
 class ControlStickZanGurgStand : public ControlBase {
 public:
-    ControlStickZanGurgStand(CharaTask* owner, const atn::Vector3 position, const atn::Vector3 direction);  // 0x8019F0A8
+    // 0x8019F0A8
+    ControlStickZanGurgStand(CharaTask* owner, const atn::Vector3 position, const atn::Vector3 direction);
     virtual int Execute();  // slot 1, 0x8019F398
     virtual boost::function<void()> GetNextFunc() const;  // slot 2, 0x8019F5BC
     virtual atn::Vector3 GetPosition() const;  // slot 3, 0x8019F530
@@ -429,7 +432,8 @@ private:
 // Vtable 0x8077DE80.
 class ControlStickZanGurgCliff : public ControlBase {
 public:
-    ControlStickZanGurgCliff(CharaTask* owner, const atn::Vector3 position, const atn::Vector3 direction);  // 0x8019F8E8
+    // 0x8019F8E8
+    ControlStickZanGurgCliff(CharaTask* owner, const atn::Vector3 position, const atn::Vector3 direction);
     virtual int Execute();  // slot 1, 0x8019F998
     virtual boost::function<void()> GetNextFunc() const;  // slot 2, 0x8019FC6C
     virtual atn::Vector3 GetPosition() const;  // slot 3, 0x8019FBE0

@@ -47,8 +47,8 @@ int ArenaTask::IsArenaScene(int type, int sceneId, int subId) {
 }
 
 ArenaTask::ArenaTask(atn::Task* parent)
-    : atn::Task(parent), mState(0), mScene(0), mUnk50(0), mUnk54(0), mRule(0), mUnk5C(0), mEnemyDeathNum(0), mAllyDeathNum(0),
-      mFlashTimer(0), mResult(0), mStartLayout(1), mKillSe(1), mEnableMessage(1) {
+    : atn::Task(parent), mState(0), mScene(0), mUnk50(0), mUnk54(0), mRule(0), mUnk5C(0), mEnemyDeathNum(0),
+      mAllyDeathNum(0), mFlashTimer(0), mResult(0), mStartLayout(1), mKillSe(1), mEnableMessage(1) {
     for (int i = 0; i < 4; i++) {
         if (sLayoutNames[i] != 0) {
             mLayouts[i] = atn::D2A_Task::SetTask(this, sLayoutNames[i], 0);

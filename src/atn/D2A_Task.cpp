@@ -238,7 +238,8 @@ void D2A_Task::SetVInt(const char* name, int value, int width) {
     mData.mVars.SetVariableString(name, text);
 }
 
-// Removed by the linker. Reconstructed from the format at the end of the wide texts (0x80782C68); the name and body are not proven.
+// Removed by the linker. Reconstructed from the format at the end of the wide texts (0x80782C68);
+// the name and body are not proven.
 void D2A_Task::SetVariableNumber(const char* name, float value) {
     wchar_t text[256];
     swprintf(text, L"%f\0", value);

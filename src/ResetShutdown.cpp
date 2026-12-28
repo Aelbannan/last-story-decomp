@@ -66,8 +66,8 @@ static void OnPowerButton() {
 }
 
 ResetShutdown::ResetShutdown()
-    : mRestartRequest(0), mShutdownRequest(0), mIsImmediate(0), mMenuRequest(0), mDataManagerRequest(0), mIsBlackOut(0), mFade(0), mIdleFrame(0), mNoFade(0), mIsSaving(0),
-      mRestartPending(0), mShutdownPending(0) {
+    : mRestartRequest(0), mShutdownRequest(0), mIsImmediate(0), mMenuRequest(0), mDataManagerRequest(0), mIsBlackOut(0),
+      mFade(0), mIdleFrame(0), mNoFade(0), mIsSaving(0), mRestartPending(0), mShutdownPending(0) {
     OSSetResetCallback(OnResetButton);
     OSSetPowerCallback(OnPowerButton);
 }

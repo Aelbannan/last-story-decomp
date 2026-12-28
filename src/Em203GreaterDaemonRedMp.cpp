@@ -435,7 +435,8 @@ void Em203GreaterDaemonRedMp::UpdateBodyColli() {
     mColliSphere.mCenter.y += mColliSphere.mRadius;
     atn::Vector3 start;
     atn::Vector3 end;
-    start = (mModel.GetNodeMatrix("leftfoot")->GetTranslation() + mModel.GetNodeMatrix("rightfoot")->GetTranslation()) * 0.5f;
+    start = (mModel.GetNodeMatrix("leftfoot")->GetTranslation() + mModel.GetNodeMatrix("rightfoot")->GetTranslation()) *
+            0.5f;
     end = mModel.GetNodeMatrix("head")->GetTranslation();
     mColliCapsule.Set(start, end, mColliSphere.mRadius);
 }
@@ -782,15 +783,16 @@ void Em203GreaterDaemonRedMp::UpdateThunderbolt() {
     for (unsigned int i = 0; i < mThunderBolts.size(); i++) {
         if (mThunderBoltTimer == mThunderBolts[i].mTime + mThunderChargeTime) {
             BattleTask* battle = BattleTask::instance_;
-            battle->Explode(this, mThunderBoltID, battle->GetHitId(), mThunderBolts[i].mPosition, mRotation, 0.0f, 0, 30, -1, -1,
-                            1.0f);
+            battle->Explode(this, mThunderBoltID, battle->GetHitId(), mThunderBolts[i].mPosition, mRotation, 0.0f, 0,
+                            30, -1, -1, 1.0f);
             if (i % 2 == 0) {
                 GameTask::instance_->mCamera.SetShake(5, 1.0f, 3.0f);
             }
         }
     }
     int num = mThunderBoltMax * mThunderBoltNum;
-    if ((int)mThunderBolts.size() >= num && mThunderBoltTimer >= mThunderBolts[num - 1].mTime + mThunderChargeTime + 30) {
+    if ((int)mThunderBolts.size() >= num &&
+        mThunderBoltTimer >= mThunderBolts[num - 1].mTime + mThunderChargeTime + 30) {
         mThunderBolts.clear();
         StartWait();
         mThunderBoltTimer = 0;
@@ -1182,7 +1184,8 @@ void Em203GreaterDaemonRedMp::AimBreath() {
     atn::Vector3 offset(0.0f, 0.0f, 10.0f);
     offset.Transform(atn::EulerMatrix(mRotation));
     mBreathStart = mPosition + offset;
-    mBreathRotation = atn::GetRotationFromDirection(PlayerManager::Order()->GetCharaTop()->GetPosition() - mBreathStart);
+    mBreathRotation = atn::GetRotationFromDirection(
+        PlayerManager::Order()->GetCharaTop()->GetPosition() - mBreathStart);
 }
 
 int Em203GreaterDaemonRedMp::UpdateBreathBullet() {
@@ -1455,8 +1458,8 @@ bool Em203GreaterDaemonRedMp::IsInAir() {
 }
 
 // Removed by the linker. Reconstructed from the texts from "em203_GreaterDaemon" at 0x80745EFF to "GroundBreathTime",
-// behind those of all other functions, from the members with these names and from Em302KrakenMp::CreateMindows; the name
-// and body are not proven.
+// behind those of all other functions, from the members with these names and from Em302KrakenMp::CreateMindows; the
+// name and body are not proven.
 void Em203GreaterDaemonRedMp::InitMindows() {
     atn::MindowsFolder* folder = mMindows.CreateFolder("em203_GreaterDaemon");
     folder->AddBool("DebugDisp", &mDebugDisp, 0, 0);

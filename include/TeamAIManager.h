@@ -27,7 +27,8 @@ public:
     virtual void Draw();         // slot 3, 0x805B41A8
 
     static void GetScriptName(char* name, int id);  // not in the game; the name is descriptive
-    void CreateTeams();                                     // 0x805B3658, name descriptive: creates teams for the current scene
+    // 0x805B3658, name descriptive: creates teams for the current scene
+    void CreateTeams();
     bool IsRootTeam(const TeamAI* team) const;              // 0x805B38A0, name descriptive: is it in the first list
     void AddMoveCommand(const gs::Command* command);        // 0x805B38B8, name descriptive: command 28, move
     void AddHideCommand(const gs::Command* command);        // 0x805B3A6C, name descriptive: command 29, hide
@@ -35,8 +36,8 @@ public:
     void JoinTeam(const gs::Command* command);  // 0x805B3CE0, name descriptive: command 30, join, at once
     void ResetTeam(const gs::Command* command);             // 0x805B3E68, name descriptive: command 31, reset
     void AddAimGimmickCommand(const gs::Command* command);  // 0x805B3F24, name descriptive: command 33, aim gimmick
-    void AddAimCharaCommand(const gs::Command* command);        // 0x805B3FD4, name descriptive: command 34, aim chara
-    void ExecSetInfoCommand(const gs::Command* command);        // 0x805B40F8, name descriptive: command 36, set info, at once
+    void AddAimCharaCommand(const gs::Command* command);  // 0x805B3FD4, name descriptive: command 34, aim chara
+    void ExecSetInfoCommand(const gs::Command* command);  // 0x805B40F8, name descriptive: command 36, set info, at once
     TeamAI* FindTeam(int side, int id);                     // 0x805B4D94, name descriptive: finds a team by side and id
     const atn::SimpleArray<TeamAI>& GetTeams() const { return mTeams; }  // inlined in 0x805B27A4, descriptive
 
@@ -48,8 +49,8 @@ public:
     const Team& GetTeam(unsigned int index) const { return mTeams[index]; }
 
 private:
-    // Makes a team the first child of a node, or of the list without one. Inlined in 0x805B3658 and 0x805B3CE0, the name
-    // is descriptive.
+    // Makes a team the first child of a node, or of the list without one.
+    // Inlined in 0x805B3658 and 0x805B3CE0, the name is descriptive.
     void AddChild(TeamNode* team, TeamNode* parent) {
         if (parent == 0) {
             parent = &mRoot;

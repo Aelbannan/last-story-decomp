@@ -6,7 +6,8 @@
 #include "std/ostream.h"
 
 // Reader of the files of ColliTree, sizeof 0x34 (0x80472CDC). It corrects the byte order and turns the offsets in the
-// buffer into pointers. The names of the class, its members and the header are descriptive. The files begin with "@HOC".
+// buffer into pointers. The names of the class, its members and the header are descriptive.
+// The files begin with "@HOC".
 class HcColliOctTreeReader {
 public:
     explicit HcColliOctTreeReader(char* buffer);  // 0x8043FA08
@@ -29,11 +30,13 @@ private:
         CHUNK_ATTRIBUTE = 0x204
     };
 
-    void SwapChunks();                                           // 0x8043FEE8, name descriptive: corrects the byte order of all chunks
-    void SwapNode(atn::ColliTreeNode* node);                     // 0x80440184, name descriptive: corrects the byte order
-    void SwapItems(atn::ColliTreeItemData* items, unsigned int num);  // 0x80440280, name descriptive: corrects the byte order
+    void SwapChunks();                        // 0x8043FEE8, name descriptive: corrects the byte order of all chunks
+    void SwapNode(atn::ColliTreeNode* node);  // 0x80440184, name descriptive: corrects the byte order
+    // 0x80440280, name descriptive: corrects the byte order
+    void SwapItems(atn::ColliTreeItemData* items, unsigned int num);
     void RelocateNode(atn::ColliTreeNode* node);  // 0x80440360, name descriptive: offsets of the node and its children
-    void RelocateItemList(atn::ColliTreeItem** items, unsigned int num);  // 0x8044058C, name descriptive: offsets of the list
+    // 0x8044058C, name descriptive: offsets of the list
+    void RelocateItemList(atn::ColliTreeItem** items, unsigned int num);
 
     void SwapTree(HC_COLLI_OCT_TREE_IMAGE* tree);
     void SwapAttributes(atn::ColliAttribute* attributes, unsigned int num);

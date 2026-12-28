@@ -12,8 +12,8 @@ struct Skill;
 }
 
 // Record of chara_param.csv, sizeof 0x13C. Constructor 0x8020A3EC, parser 0x80209960. The class
-// name is inferred from db::GetCharaParam, the names of the members are descriptive. The first 0xC0 bytes are the block that
-// 0x8012C6D4 copies into CharaStatusBase.
+// name is inferred from db::GetCharaParam, the names of the members are descriptive. The first 0xC0 bytes are the block
+// that 0x8012C6D4 copies into CharaStatusBase.
 struct CharaParam : public CharaParamBase {
     // Values of mJob: "cX", "cF", "cM", "cH", "cA". Names from the tests IsJobFighter, IsJobMagic, IsJobHeal and
     // IsJobArcher of CharaStatus.
@@ -210,30 +210,47 @@ int GetPlayerTypeFromCharaId(int id);                      // 0x80219558, -1 if 
 }  // namespace db
 
 // Copies at most 0x100 characters to buffer + position, stores the address and returns the next position.
-int ReadTextCell(const wchar_t** text, const wchar_t* cell, wchar_t* buffer, int position);  // 0x802089C4, name descriptive
-void LoadAITable();                                              // 0x80204958, name descriptive: reads /boot/ai_table.csv
-void LoadCharaMotionParam();                                     // 0x80209300, name descriptive: reads /boot/chara_motion_param.csv
+// 0x802089C4, name descriptive
+int ReadTextCell(const wchar_t** text, const wchar_t* cell, wchar_t* buffer, int position);
+// 0x80204958, name descriptive: reads /boot/ai_table.csv
+void LoadAITable();
+// 0x80209300, name descriptive: reads /boot/chara_motion_param.csv
+void LoadCharaMotionParam();
 const db::MotionAttack* FindMotionAttack(const char* motionName);  // 0x802097C4, name descriptive: 0 if there is none
 const db::MotionSpeed* FindMotionSpeed(const char* motionName);  // 0x802096A8, name descriptive: 0 if there is none
-int GetCharaTypeFromName(const char* name);                      // 0x80208748, name descriptive: kind of an id name: 1 "np", "an", 2 "em", 3 "fr", 0 "pc", 5
-int ConvertToSjis(char* dest, const wchar_t* text, int size);    // 0x802088A4, name descriptive: converts to Shift-JIS, returns the length
-int ReadSjisCell(char** text, const wchar_t* cell, char* buffer, int position);  // 0x80208A3C, name descriptive: like 0x802089C4
-int ReadTextCell(const char** text, const char* cell, char* buffer, int position);  // 0x80208B70, name descriptive: the same without converting
+// 0x80208748, name descriptive: kind of an id name: 1 "np", "an", 2 "em", 3 "fr", 0 "pc", 5
+int GetCharaTypeFromName(const char* name);
+// 0x802088A4, name descriptive: converts to Shift-JIS, returns the length
+int ConvertToSjis(char* dest, const wchar_t* text, int size);
+// 0x80208A3C, name descriptive: like 0x802089C4
+int ReadSjisCell(char** text, const wchar_t* cell, char* buffer, int position);
+// 0x80208B70, name descriptive: the same without converting
+int ReadTextCell(const char** text, const char* cell, char* buffer, int position);
 void LoadCharaIdTable();  // 0x80208BE0, name descriptive: reads /boot/chara_id_table_xx.u16
 void LoadCharaIdTable(const char* fileName);  // 0x80208BE8, name descriptive
 int GetCharaIdFromName(const char* name);  // 0x80209120, name descriptive: id of "xxNNN_NN": NNN * 100 + NN
 int GetCharaIdFromName(const wchar_t* name);  // 0x80209184, name descriptive
-bool GetCharaFilePath(char* path, const char* name);             // 0x802092C0, name descriptive: path of the character file
-const db::CharaIdTable* GetCharaIdTableFromPlayerType(int playerType);  // 0x802091E8, name descriptive: 0 if there is none
-void LoadCharaParam();                                           // 0x80209960, name descriptive: reads /boot/chara_param.csv
+// 0x802092C0, name descriptive: path of the character file
+bool GetCharaFilePath(char* path, const char* name);
+// 0x802091E8, name descriptive: 0 if there is none
+const db::CharaIdTable* GetCharaIdTableFromPlayerType(int playerType);
+// 0x80209960, name descriptive: reads /boot/chara_param.csv
+void LoadCharaParam();
 CharaParam* GetCharaParamFromPlayerType(int playerType);         // 0x8020A888, name descriptive: 0 if there is none
-const HateParam* GetHateParam(int number);                       // 0x80210220, name descriptive: the first record if there is none
+// 0x80210220, name descriptive: the first record if there is none
+const HateParam* GetHateParam(int number);
 const db::AITable* FindAITable(int category, int number);        // 0x80204E04, name descriptive: 0 if there is none
-const PlayerSkillParam* GetPlayerSkillParam(int playerType, int level);  // 0x80219160, name descriptive: 0 if there is none
-const PlayerSkillParam* GetPlayerSkillParam(const CharaTask* chara);  // 0x80219074, name descriptive: the same for the type and level of the character
-int GetPlayerSkillId(const CharaTask* chara, int index);         // 0x8021921C, name descriptive: id of PlayerSkillParam::mSkills at its level, or 0
-void LoadPlayerParam();                                          // 0x80218BD4, name descriptive: reads /boot/player_param.csv
-void LoadHateParam();                                            // 0x8020FDEC, name descriptive: reads /boot/hate_param.csv
-const db::Skill* GetCharaSkill(const CharaTask* chara, int index);  // 0x80219344, name descriptive: of PlayerSkillParam::mSkills at its level, or 0
+// 0x80219160, name descriptive: 0 if there is none
+const PlayerSkillParam* GetPlayerSkillParam(int playerType, int level);
+// 0x80219074, name descriptive: the same for the type and level of the character
+const PlayerSkillParam* GetPlayerSkillParam(const CharaTask* chara);
+// 0x8021921C, name descriptive: id of PlayerSkillParam::mSkills at its level, or 0
+int GetPlayerSkillId(const CharaTask* chara, int index);
+// 0x80218BD4, name descriptive: reads /boot/player_param.csv
+void LoadPlayerParam();
+// 0x8020FDEC, name descriptive: reads /boot/hate_param.csv
+void LoadHateParam();
+// 0x80219344, name descriptive: of PlayerSkillParam::mSkills at its level, or 0
+const db::Skill* GetCharaSkill(const CharaTask* chara, int index);
 
 #endif  // DB_CHARAPARAM_H

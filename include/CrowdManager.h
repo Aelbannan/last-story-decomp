@@ -22,8 +22,8 @@ public:
     static CrowdManager* SetTask(atn::Task* parent, atn::SimpleArray<CrowdType>* types, int npcNum);  // 0x801EA4B0
 
     void SetPosition(const atn::Vector3& position) { mPosition = position; }  // inlined at 0x803C10D8; descriptive name
-    void CreateFirstNpcs();                                                // 0x801EB078, name descriptive: spawns the initial crowd
-    void SetNpcsVisible(int enable);                                       // 0x801EB8C0, name descriptive: shows or hides crowd NPCs
+    void CreateFirstNpcs();           // 0x801EB078, name descriptive: spawns the initial crowd
+    void SetNpcsVisible(int enable);  // 0x801EB8C0, name descriptive: shows or hides crowd NPCs
 
     static CrowdManager* sInstance;  // 0x8087F128
 

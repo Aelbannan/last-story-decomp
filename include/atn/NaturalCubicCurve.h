@@ -50,7 +50,8 @@ public:
     }
 
     // Builds the curve. Inlined twice in 0x80552464.
-    void Create(const std::vector<Vector3>& points) { Create(points.size(), &points[0]); }  // 0x8032AF90, name descriptive
+    // 0x8032AF90, name descriptive
+    void Create(const std::vector<Vector3>& points) { Create(points.size(), &points[0]); }
     void Create(int count, const Vector3* point) {
         mPointNum = count;
         mCurveX.resize(count - 1);
@@ -90,7 +91,8 @@ public:
         for (int i = 1; i < mPointNum - 1; i++) {
             delta[i] = (3.0f * (values[i + 1] - values[i - 1]) - delta[i - 1]) * gamma[i];
         }
-        delta[mPointNum - 1] = (3.0f * (values[mPointNum - 1] - values[mPointNum - 2]) - delta[mPointNum - 2]) * gamma[mPointNum - 1];
+        delta[mPointNum - 1] = (3.0f * (values[mPointNum - 1] - values[mPointNum - 2]) - delta[mPointNum - 2]) *
+                               gamma[mPointNum - 1];
         slope[mPointNum - 1] = delta[mPointNum - 1];
         for (int i = mPointNum - 2; i >= 0; i--) {
             slope[i] = delta[i] - gamma[i] * slope[i + 1];

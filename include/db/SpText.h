@@ -10,7 +10,8 @@ void LoadSpText();   // 0x8021C3F4, name descriptive: reads /boot/sp_text_xx.u16
 
 // These write the text and return 1, or return 0 if there is none.
 int MakeSpTypeText(wchar_t* text, const db::wp::SP* sp);  // 0x8021BE98, name descriptive: effect of a skill of a weapon
-int MakeSpCondText(wchar_t* text, int condition, int argument);  // 0x8021BFA0, name descriptive: condition of the effect
+// 0x8021BFA0, name descriptive: condition of the effect
+int MakeSpCondText(wchar_t* text, int condition, int argument);
 int MakeSpText(wchar_t* text, const db::wp::SP* sp);  // 0x8021C6A4, name descriptive: the whole skill
 
 #endif  // DB_SPTEXT_H

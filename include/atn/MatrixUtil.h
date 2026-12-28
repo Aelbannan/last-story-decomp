@@ -539,7 +539,8 @@ inline float Fabs(float value) {  // 0x80013404, name descriptive: the same body
 
 namespace math {
 
-inline float Abs(float value) {  // 0x80122560, name descriptive: the third one with the body of atn::Abs, but another function
+// 0x80122560, name descriptive: the third one with the body of atn::Abs, but another function
+inline float Abs(float value) {
     return fabsf(value);
 }
 

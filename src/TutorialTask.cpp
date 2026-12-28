@@ -196,7 +196,8 @@ void TutorialTask::Execute() {
             atn::Vector3 position = atn::Lerp(mPosition, mNextPosition, 1.0f < 1.5f * rate ? 1.0f : 1.5f * rate);
             atn::Quaternion oldRotation = atn::RotQuaternionY(mRotation.y);
             atn::Quaternion newRotation = atn::RotQuaternionY(mNextRotation.y);
-            atn::Quaternion rotation = atn::SlerpQuaternion(oldRotation, newRotation, 1.0f < 1.5f * rate ? 1.0f : 1.5f * rate);
+            atn::Quaternion rotation =
+                atn::SlerpQuaternion(oldRotation, newRotation, 1.0f < 1.5f * rate ? 1.0f : 1.5f * rate);
             atn::Matrix3x4 matrix = atn::QuatMatrix(rotation);
             atn::Matrix3x4 newMatrix = atn::QuatMatrix(newRotation);
             cameraPosition.Transform(newMatrix);

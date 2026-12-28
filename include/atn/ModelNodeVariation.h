@@ -16,11 +16,14 @@ public:
     // Bits of mFlags, the parts that are used. Names descriptive.
     enum { FLAG_TRANSLATION = 1, FLAG_ROTATION = 2, FLAG_SCALE = 4 };
     ModelNodeVariation() {}  // 0x8000FAE4
-    ModelNodeVariation(const char* name, const Vector3& translation, const Vector3& rotation, const Vector3& scale, unsigned int flags) {
+    ModelNodeVariation(const char* name, const Vector3& translation, const Vector3& rotation, const Vector3& scale,
+                       unsigned int flags) {
         Set(name, translation, rotation, scale, flags);
     }
 
-    void Set(const char* name, const Vector3& translation, const Vector3& rotation, const Vector3& scale, unsigned int flags);  // 0x80089D70
+    // 0x80089D70
+    void Set(const char* name, const Vector3& translation, const Vector3& rotation, const Vector3& scale,
+             unsigned int flags);
 
     void Parse(CsvTab& csv);  // 0x80089EE4, name descriptive: reads the values of a line
 
@@ -31,8 +34,8 @@ public:
     Vector3 mScale;         // +0x20
 };
 
-// The variations of a text file. The name is descriptive: the destructor inlined in 0x80204230 shows that the vector is the
-// member of another class there.
+// The variations of a text file. The name is descriptive: the destructor inlined in 0x80204230 shows that the vector is
+// the member of another class there.
 class ModelNodeVariationList {
 public:
     void Parse(const char* text, unsigned int size);  // 0x8008A00C, name descriptive: reads the lines NODE_EDIT

@@ -1,5 +1,5 @@
-// Table of the types of actions of the event sequences, with a description of their parameters. The editor that wrote the
-// sequence files used the same table. The name of the file is descriptive.
+// Table of the types of actions of the event sequences, with a description of their parameters. The editor that wrote
+// the sequence files used the same table. The name of the file is descriptive.
 #include "Event/Action.h"
 
 #include "atn/Crc.h"
@@ -1502,8 +1502,8 @@ static const ActionType s_ActionTypes[] = {
 };
 static int s_ActionTypeCount = sizeof(s_ActionTypes) / sizeof(s_ActionTypes[0]);
 
-// Descriptive name. The game has it only inside 0x800081C0; the code there shows that a function of the file that uses the
-// table stood before it.
+// Descriptive name. The game has it only inside 0x800081C0; the code there shows that a function of the file that uses
+// the table stood before it.
 const ActionType* GetActionType(int index) {
     return &s_ActionTypes[index];
 }

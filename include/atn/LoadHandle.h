@@ -19,9 +19,12 @@ public:
 
     int IsLoading() const;
     const char* GetName() const;
-    unsigned int GetFileNameCrc() const;  // 0x80473F34, name descriptive: CRC of the name (LoadCore +0x48), 0 without a file
-    void LoadRequestWait(const char* name);  // 0x80473FCC, name descriptive: requests the file and waits until it is loaded
-    // The operators of the classes with a handle call Copy in LastWorld_tools.rso, so this one is inline; the cast is inferred.
+    // 0x80473F34, name descriptive: CRC of the name (LoadCore +0x48), 0 without a file
+    unsigned int GetFileNameCrc() const;
+    // 0x80473FCC, name descriptive: requests the file and waits until it is loaded
+    void LoadRequestWait(const char* name);
+    // The operators of the classes with a handle call Copy in LastWorld_tools.rso,
+    // so this one is inline; the cast is inferred.
     void operator=(const LoadHandle& other) { Copy(const_cast<LoadHandle*>(&other)); }
     void Copy(LoadHandle* other);  // 0x804741C0: releases the file and shares the other one
     void Release();

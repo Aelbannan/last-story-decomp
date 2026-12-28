@@ -64,9 +64,12 @@ private:
     bool IsAngry() const { return mAngryTimer > 0; }  // 0x80323C18, name descriptive: weak: is it angry
     void InitMindows();  // not in the game; the name is descriptive
     void UpdateMove();  // 0x803241E8, name descriptive: moves in the normal mode
-    void TurnAndMove(float speed, const atn::Vector3& targetRotation, float moveSpeed, int ignoreChara);  // 0x80324A38, name descriptive: turns and moves
-    void MotionCallback(atn::MotionBuffer* buffers, int count);                           // 0x803256F8, name descriptive: motion callback
-    void NodeCallback(atn::Matrix3x4* matrix, const atn::NodeChunk& node);                // 0x803258D4, name descriptive: node callback
+    // 0x80324A38, name descriptive: turns and moves
+    void TurnAndMove(float speed, const atn::Vector3& targetRotation, float moveSpeed, int ignoreChara);
+    // 0x803256F8, name descriptive: motion callback
+    void MotionCallback(atn::MotionBuffer* buffers, int count);
+    // 0x803258D4, name descriptive: node callback
+    void NodeCallback(atn::Matrix3x4* matrix, const atn::NodeChunk& node);
     void SelectAction();  // 0x803267E8, name descriptive: starts the next action
     int FindGround(atn::ColliResult* entry, const atn::Vector3& position);  // inlined in 0x80328270 and 0x8032853C
     void StartNormalAttack(int fast);  // 0x80326E60, name descriptive: starts ACTION_MODE_NORMAL_ATTACK
@@ -96,18 +99,24 @@ private:
     void UpdateDizzy();       // 0x80329D7C, name descriptive: ACTION_MODE_DIZZY
     // Is it attacked; counts the calls. Writes a position and a rotation around y to escape to.
     bool FindEscapePosition(int* count, atn::Vector3* position, float* rotationY);  // 0x80329ED8, name descriptive
-    void FindSidePosition(atn::Vector3* position, float* rotationY, const atn::Vector3& center, float angle, float length);  // 0x8032A3D4, name descriptive
-    atn::Vector3 FindFarPoint(int* id, int isSecondSide, int isFirstSide);  // 0x8032A650, name descriptive: point with the greatest distance to the players
+    // 0x8032A3D4, name descriptive
+    void FindSidePosition(atn::Vector3* position, float* rotationY, const atn::Vector3& center, float angle,
+                          float length);
+    // 0x8032A650, name descriptive: point with the greatest distance to the players
+    atn::Vector3 FindFarPoint(int* id, int isSecondSide, int isFirstSide);
     atn::Vector3 GetNextPoint(int id, int* nextId);   // 0x8032A894, name descriptive: point after a point
-    bool MakePath(atn::NaturalCubicCurve* path, int id, int* lastId);  // 0x8032A9F4, name descriptive: path from a point over the next one
-    bool AdjustJumpCount(int* count, int id);  // 0x8032C3CC, name descriptive: counts up until the jumps end at a point of the other kind
+    // 0x8032A9F4, name descriptive: path from a point over the next one
+    bool MakePath(atn::NaturalCubicCurve* path, int id, int* lastId);
+    // 0x8032C3CC, name descriptive: counts up until the jumps end at a point of the other kind
+    bool AdjustJumpCount(int* count, int id);
 
     atn::Vector3 mBodyTurn;             // +0x14B0, 0x80322C90: y is the turn of a node
     CharaTask* mTarget;                 // +0x14BC, 0x80322CA8
     int mUnk14C0;                       // +0x14C0, 0x80322CAC, only set by the constructor
     int mActionState;                   // +0x14C4, 0x80322CB0
     int mActionTimer;                   // +0x14C8, 0x80322CB4
-    int mMoveState;                     // +0x14CC, 0x80322CB8: 0: usual, 1: jumps between points, 2: jumps end, 3: looks for a victim, 4: catches it
+    int mMoveState;                     // +0x14CC, 0x80322CB8: 0: usual, 1: jumps between points, 2: jumps end,
+                                        // 3: looks for a victim, 4: catches it
     int mEscapeCount;                   // +0x14D0, 0x80322CBC
     int mUnk14D4;                       // +0x14D4, 0x80322CC0, only set by the constructor
     unsigned char mUnk14D8[0x4];        // +0x14D8, never used

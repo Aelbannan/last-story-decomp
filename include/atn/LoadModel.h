@@ -19,7 +19,8 @@ public:
         StreamArrayDesc mArrays[27];
     };
 
-    explicit LoadModel(const char* name) : LoadCore(name), mChunk(0), mOccluderChunk(0), mOccluderTree(0), mHasColors(0) {}
+    explicit LoadModel(const char* name)
+        : LoadCore(name), mChunk(0), mOccluderChunk(0), mOccluderTree(0), mHasColors(0) {}
     virtual ~LoadModel();
     virtual void Setup();
     void SetupMeshes(ModelChunk* chunk);  // 0x80474F0C, name descriptive: prepares the meshes

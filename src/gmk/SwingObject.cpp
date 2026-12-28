@@ -80,13 +80,15 @@ void SwingObject::Work::Update(const Swing& swing) {
     mBaseAngle = atn::math::DegreeToRadian((swing.mDegreeMin + degree) / (100.0f / swing.mMiddleBottom)) *
              sinf(mTime + swing.mNodeTimeLag);
     mSwingAngle = atn::math::DegreeToRadian((swing.mDegreeMin + degree) * sinf(mTime));
-    mTwistAngle = swing.mTwistPower * atn::math::DegreeToRadian((swing.mDegreeMin + degree) * sinf(mTime + mTwistTimeLag));
+    mTwistAngle = swing.mTwistPower *
+                  atn::math::DegreeToRadian((swing.mDegreeMin + degree) * sinf(mTime + mTwistTimeLag));
     mWindAngle = (swing.mWindPower + mWindPowerAdd) * atn::math::DegreeToRadian(swing.mDegreeMax / 20.0f);
     if (mWindAngle >= atn::math::DegreeToRadian(90.0f)) {
         mWindAngle = mWindPowerMax * atn::math::DegreeToRadian(2.0f);
     }
     if (swing.mWindPower > 0.0f) {
-        mWindPowerAdd = 0.5f * swing.mWindPower + swing.mWindPowerRand * (1.0f - cosf(mTime / (6.0f - 0.03f * swing.mWindPower)));
+        mWindPowerAdd = 0.5f * swing.mWindPower +
+                        swing.mWindPowerRand * (1.0f - cosf(mTime / (6.0f - 0.03f * swing.mWindPower)));
     } else {
         mWindPowerAdd = 0.0f;
     }
@@ -349,8 +351,8 @@ int SwingObjectInstance::QuerySwing() {
         if ((mFlags & FLAG_NO_EFFECT) != FLAG_NO_EFFECT) {
             atn::eff::nbEffGroup(this, 1);
             atn::EffectManager::instance_->SetKind(1);
-            atn::EffectManager::instance_->PlayEfp(mEffect, &mInstance, atn::constant::VEC3_ZERO, atn::constant::VEC3_ZERO, 1.0f,
-                                                   atn::Color(1.0f, 1.0f, 1.0f, 1.0f));
+            atn::EffectManager::instance_->PlayEfp(mEffect, &mInstance, atn::constant::VEC3_ZERO,
+                                                   atn::constant::VEC3_ZERO, 1.0f, atn::Color(1.0f, 1.0f, 1.0f, 1.0f));
             atn::EffectManager::instance_->SetKind(0);
         }
         mSwing = &mSwings[0];

@@ -55,19 +55,24 @@ struct NodeMatrixParam {
 };
 
 // Matrices that are made from two or three others with weights (MatrixChunk). The second function moves *palette.
-void CalcBlendPalette(Matrix3x4* palette, const Matrix3x4* matrices, const MatrixWeightT<2>* blends, int count);  // 0x8009A0F8, name descriptive
-void CalcBlendPalette(Matrix3x4** palette, const Matrix3x4* matrices, const MatrixWeightT<3>* blends, int count);  // 0x8009A2C0, name descriptive
+// 0x8009A0F8, name descriptive
+void CalcBlendPalette(Matrix3x4* palette, const Matrix3x4* matrices, const MatrixWeightT<2>* blends, int count);
+// 0x8009A2C0, name descriptive
+void CalcBlendPalette(Matrix3x4** palette, const Matrix3x4* matrices, const MatrixWeightT<3>* blends, int count);
 // view * nodeMtx * inverseBind for every node; with remap the matrix of node i is nodeMtx[remap[i]].
 void CalcPaletteMatrices(Matrix3x4* palette, const Matrix3x4* inverseBind, const Matrix3x4* nodeMtx, int count,
                          const Matrix3x4* view);  // 0x8009A490, name descriptive
-void CalcPaletteMatrices(Matrix3x4* palette, const Matrix3x4* inverseBind, const Matrix3x4* nodeMtx, const int* remap, int count,
-                         const Matrix3x4* view);  // 0x8009A504, name descriptive
+// 0x8009A504, name descriptive
+void CalcPaletteMatrices(Matrix3x4* palette, const Matrix3x4* inverseBind, const Matrix3x4* nodeMtx, const int* remap,
+                         int count, const Matrix3x4* view);
 
 // Both calculate the node matrices from the matrix of the model, the second one with a motion.
 void CalcNodeMatrices(NodeMatrixParam* param, const Matrix3x4* matrix);  // 0x8009A584, name descriptive
-void CalcNodeMatrices(NodeMatrixParam* param, const Matrix3x4* matrix, const MotionBuffer* buffer);  // 0x8009A5A8, name descriptive
+// 0x8009A5A8, name descriptive
+void CalcNodeMatrices(NodeMatrixParam* param, const Matrix3x4* matrix, const MotionBuffer* buffer);
 // The same for a node, the nodes after it and all below them. The scale of the parent is null if it is 1.
-void CalcNodeMatrix(NodeMatrixParam* param, int nodeNo, const Matrix3x4* parent, const Matrix3x4* parentScale);  // 0x8009A5CC, name descriptive
+// 0x8009A5CC, name descriptive
+void CalcNodeMatrix(NodeMatrixParam* param, int nodeNo, const Matrix3x4* parent, const Matrix3x4* parentScale);
 void CalcNodeMatrix(NodeMatrixParam* param, int nodeNo, const MotionBuffer* buffer, const Matrix3x4* parent,
                     const Matrix3x4* parentScale);  // 0x8009ADA4, name descriptive
 

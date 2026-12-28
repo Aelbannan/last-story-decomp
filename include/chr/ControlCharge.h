@@ -44,7 +44,8 @@ public:
     virtual int IsHitDone() { return mHitDone; }  // slot 19, 0x801A7648
 
 protected:
-    void Hit(const db::Skill* skill, const atn::Vector3& position, const atn::Vector3& rotation);  // inlined, the name is descriptive
+    // inlined, the name is descriptive
+    void Hit(const db::Skill* skill, const atn::Vector3& position, const atn::Vector3& rotation);
 
     atn::Vector3 mGoalPosition;   // +0x08, goal
     atn::Vector3 mStartPosition;  // +0x14, start
@@ -74,7 +75,8 @@ private:
 // Vtable 0x8077F388, sizeof 0x30.
 class ControlQuarkSeirenAttack : public ControlChargeAttackBase {
 public:
-    ControlQuarkSeirenAttack(CharaTask* owner, const atn::Vector3& position, int adjustGoal, float height);  // 0x801A6750
+    // 0x801A6750
+    ControlQuarkSeirenAttack(CharaTask* owner, const atn::Vector3& position, int adjustGoal, float height);
     virtual int Execute();  // slot 1, 0x801A6CFC
     virtual boost::function<void()> GetNextFunc() const;  // slot 2, 0x801A6F58
     virtual void Cancel();  // slot 5, 0x801A6F54

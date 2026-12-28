@@ -5,8 +5,8 @@
 #include <boost/random.hpp>
 
 // Random numbers of a range, sizeof 0x13A0. The names of the class and of its constructor's arguments are descriptive;
-// that there is a class around the generator of Boost, with the range as references, is known from the constants 0.0 and
-// 1.0 in .data (0x807789C8, 0x807908C0) and the order of the temporaries in 0x800A2664 and 0x804ADCAC.
+// that there is a class around the generator of Boost, with the range as references, is known from the constants 0.0
+// and 1.0 in .data (0x807789C8, 0x807908C0) and the order of the temporaries in 0x800A2664 and 0x804ADCAC.
 class RandomGenerator {
 public:
     RandomGenerator(unsigned int seed, const double& min, const double& max)

@@ -326,7 +326,8 @@ void SelectMember::SetLayouts() {
             mSelectList[i]->SetVariableRect("base_pos", rect);
 
             const Member& member = mMembers[i];
-            const db::CharaIdTable* table = db::GetCharaIdTableFromCharaId(db::GetCharaIdFromPlayerType(member.mPlayerType));
+            const db::CharaIdTable* table = db::GetCharaIdTableFromCharaId(
+                db::GetCharaIdFromPlayerType(member.mPlayerType));
             mSelectList[i]->MeltTask();
             mSelectList[i]->SetVariableString("name(1)", table->mShortName);
 

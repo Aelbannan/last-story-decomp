@@ -292,8 +292,10 @@ boost::function<void()> ControlChant::GetNextFunc() const {
                        new (MEMORY_TAG_1, "", "", 0) ControlMagicEnd(mOwner));
 }
 
-ControlMagic::ControlMagic(CharaTask* owner, CharaTask* target, const atn::Vector3& position, int atPosition, float explodeScale)
-    : ControlBase(owner), mMagicTime(0.0f), mMagicEndNext(false), mMagicStarted(false), mUsePosition(atPosition), mIsSpecialMotion(false), mExplodeScale(explodeScale) {
+ControlMagic::ControlMagic(CharaTask* owner, CharaTask* target, const atn::Vector3& position, int atPosition,
+                           float explodeScale)
+    : ControlBase(owner), mMagicTime(0.0f), mMagicEndNext(false), mMagicStarted(false), mUsePosition(atPosition),
+      mIsSpecialMotion(false), mExplodeScale(explodeScale) {
     mOwner->SetCtrlModeSub(CharaTask::CTRL_SUB_MAGIC);
     const db::Skill* skill = mOwner->mSkill;
     atn::Model& model = mOwner->mModel;
@@ -320,8 +322,9 @@ ControlMagic::ControlMagic(CharaTask* owner, CharaTask* target, const atn::Vecto
                     BattleTask::instance_->StopChantEfp(mOwner);
                     mIsSpecialMotion = true;
                     if (skill->mEffectId != 0) {
-                        BattleTask::instance_->PlayApplyEfp(skill->mEffectId, 0, 0, &mOwner->mModel, atn::constant::VEC3_ZERO,
-                                                            atn::constant::VEC3_ZERO, 1.0f, atn::Color(1.0f, 1.0f, 1.0f, 1.0f));
+                        BattleTask::instance_->PlayApplyEfp(skill->mEffectId, 0, 0, &mOwner->mModel,
+                                                            atn::constant::VEC3_ZERO, atn::constant::VEC3_ZERO, 1.0f,
+                                                            atn::Color(1.0f, 1.0f, 1.0f, 1.0f));
                     }
                     break;
                 case db::PLAYER_TYPE_KANAN:
@@ -334,8 +337,9 @@ ControlMagic::ControlMagic(CharaTask* owner, CharaTask* target, const atn::Vecto
                     }
                     mIsSpecialMotion = true;
                     if (skill->mEffectId != 0) {
-                        BattleTask::instance_->PlayApplyEfp(skill->mEffectId, 0, 0, &mOwner->mModel, atn::constant::VEC3_ZERO,
-                                                            atn::constant::VEC3_ZERO, 1.0f, atn::Color(1.0f, 1.0f, 1.0f, 1.0f));
+                        BattleTask::instance_->PlayApplyEfp(skill->mEffectId, 0, 0, &mOwner->mModel,
+                                                            atn::constant::VEC3_ZERO, atn::constant::VEC3_ZERO, 1.0f,
+                                                            atn::Color(1.0f, 1.0f, 1.0f, 1.0f));
                     }
                     break;
                 default:
@@ -443,7 +447,8 @@ int ControlMagic::Execute() {
                 case 6042: {
                     atn::Vector3 position(mUsePosition ? mTargetPosition : mTarget->GetPosition());
                     BattleTask* task = BattleTask::instance_;
-                    task->Explode(mOwner, skill, task->GetHitId(), position, atn::constant::VEC3_ZERO, 0.0f, 0, 30, -1, -1, 1.0f);
+                    task->Explode(mOwner, skill, task->GetHitId(), position, atn::constant::VEC3_ZERO, 0.0f, 0, 30, -1,
+                                  -1, 1.0f);
                     break;
                 }
                 case 6043:
@@ -534,8 +539,8 @@ int ControlMagic::Execute() {
                 if (skill->mId == 6042) {
                     atn::Vector3 position(mUsePosition ? mTargetPosition : mTarget->GetPosition());
                     BattleTask* task = BattleTask::instance_;
-                    task->Explode(mOwner, db::GetSkill(6049), task->GetHitId(), position, atn::constant::VEC3_ZERO, 0.0f, 0, 30,
-                                  -1, -1, 1.0f);
+                    task->Explode(mOwner, db::GetSkill(6049), task->GetHitId(), position, atn::constant::VEC3_ZERO,
+                                  0.0f, 0, 30, -1, -1, 1.0f);
                     model.SetMotionSpeed(0, 0.5f);
                 }
             } else {
@@ -553,7 +558,8 @@ int ControlMagic::Execute() {
                 Battle::ApplySkillChara(&result, skill, player, player, 0, Battle::gNullFactor, 0, 0);
                 if (skill->mEffectId != 0) {
                     BattleTask::instance_->PlayExplodeEfp(skill->mEffectId, 0, 0, &player->mModel,
-                                                          atn::constant::VEC3_ZERO, atn::constant::VEC3_ZERO, 1.0f, atn::Color(1.0f, 1.0f, 1.0f, 1.0f));
+                                                          atn::constant::VEC3_ZERO, atn::constant::VEC3_ZERO, 1.0f,
+                                                          atn::Color(1.0f, 1.0f, 1.0f, 1.0f));
                     BattleTask::instance_->PlayExplodeSe(skill->mEffectId, mOwner->GetPosition(), 1.0f);
                 }
                 player->mStatus.mMP = player->mStatus.mBaseParam.mMaxMP;

@@ -215,8 +215,9 @@ bool CanBreakLine(const wchar_t* text, const wchar_t* start) {
         return false;
     }
     // The game computes this twice and does not use the first result.
-    bool canBreak = (IsWhiteSpace(text[0]) || IsEastAsianChar(text[0]) || IsEastAsianChar(text[-1]) || text[-1] == L'-') &&
-                    !IsNotAtStart(text[0]) && !IsNotAtEnd(text[-1]);
+    bool canBreak =
+        (IsWhiteSpace(text[0]) || IsEastAsianChar(text[0]) || IsEastAsianChar(text[-1]) || text[-1] == L'-') &&
+        !IsNotAtStart(text[0]) && !IsNotAtEnd(text[-1]);
     return (IsWhiteSpace(text[0]) || IsEastAsianChar(text[0]) || IsEastAsianChar(text[-1]) || text[-1] == L'-') &&
            !IsNotAtStart(text[0]) && !IsNotAtEnd(text[-1]);
 }

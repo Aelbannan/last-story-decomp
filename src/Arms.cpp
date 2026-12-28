@@ -225,7 +225,8 @@ int CheckSPHitCondition(const db::wp::SP& sp, int kind, const atn::Vector3& posi
     int subMode = attacker->GetCtrlModeSub();
     switch (sp.mCondition) {
     case 2:
-        if ((attacker->HasSwordArms() && (kind == 0 || special)) || (attacker->HasCrossbow() && (kind == 1 || kind == 2))) {
+        if ((attacker->HasSwordArms() && (kind == 0 || special)) ||
+            (attacker->HasCrossbow() && (kind == 1 || kind == 2))) {
             return 1;
         }
         if (mode == CharaTask::CONTROL_MODE_PROGRAM &&

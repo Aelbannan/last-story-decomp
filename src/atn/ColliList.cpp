@@ -52,8 +52,8 @@ int ColliList::FindSphereHits(ColliResult* entry, int count, Sphere* query, unsi
     return FindSphereHitsAt(entry, count, query, mask, ignore, attribute, position);
 }
 
-int ColliList::FindSphereHitsAt(ColliResult* entry, int count, Sphere* query, unsigned int mask, const ColliBase* ignore,
-                                int attribute, const ColliGridPos& position) {
+int ColliList::FindSphereHitsAt(ColliResult* entry, int count, Sphere* query, unsigned int mask,
+                                const ColliBase* ignore, int attribute, const ColliGridPos& position) {
     unsigned int attributes = mask & QUERY_ATTRIBUTE_MASK;
     if ((mask & QUERY_ATTRIBUTE) != QUERY_ATTRIBUTE) {
         attribute = -1;

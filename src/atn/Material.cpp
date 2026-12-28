@@ -683,7 +683,9 @@ const char* Material::ReadText(const char* file, const char* text, int size) {
                         p += length;
                         p = FindToken(p, SEPARATORS, &length);
                         std::string lighting(p, length);
-                        mLighting = lighting == "OFF" ? LIGHTING_OFF : lighting == "ON" ? LIGHTING_ON : LIGHTING_SPECULAR;
+                        mLighting = lighting == "OFF"  ? LIGHTING_OFF
+                                    : lighting == "ON" ? LIGHTING_ON
+                                                       : LIGHTING_SPECULAR;
                         break;
                     }
                     case PARAM_SHADOW:

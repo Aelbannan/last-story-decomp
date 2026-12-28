@@ -31,7 +31,8 @@
 #include "std/vector.h"
 
 // Words of the column that sets MotcmdData::mType.
-static const char* const sTypeNames[] = {"EFF_PLAY", "EFP_PLAY", "EFP_LOOP", "SE_PLAY", "SE_LOOP", "CAM_SHAKE", "EXPLODE", 0};
+static const char* const sTypeNames[] = {
+    "EFF_PLAY", "EFP_PLAY", "EFP_LOOP", "SE_PLAY", "SE_LOOP", "CAM_SHAKE", "EXPLODE", 0};
 
 // The name is descriptive: index of a type, -1 if there is none.
 int FindCommandType(const char* name) {  // 0x803EF590
@@ -70,7 +71,8 @@ void GimmickMotionCommand::ParseFile(const char* data, unsigned int size) {
                 effNum++;
             } else if (command.mType == TYPE_EFP_PLAY || command.mType == TYPE_EFP_LOOP) {
                 efpNum++;
-            } else if (command.mType == TYPE_SE_PLAY || command.mType == TYPE_SE_LOOP || command.mType == TYPE_EXPLODE) {
+            } else if (command.mType == TYPE_SE_PLAY || command.mType == TYPE_SE_LOOP ||
+                       command.mType == TYPE_EXPLODE) {
                 nameNum++;
             }
             command.mIndex = commands.size();
@@ -178,14 +180,15 @@ void GimmickMotionCommand::Update(GimmickCommon* gimmick) {
         // Is the frame reached now, also after the end of a loop.
         if (fabsf(command.mFrame - frame) < FLT_EPSILON ||
             (frame < command.mFrame && frame + step > command.mFrame && (!isLoop || frame + step < endFrame)) ||
-            (frame >= 0.0f && frame - step < 0.0f && (endFrame + (frame - step) < command.mFrame || command.mFrame < frame))) {
+            (frame >= 0.0f && frame - step < 0.0f &&
+             (endFrame + (frame - step) < command.mFrame || command.mFrame < frame))) {
             switch (command.mType) {
             case TYPE_EFF_PLAY: {
                 const atn::Matrix3x4* matrix = model->GetNodeMatrixByCrc(command.mNodeCrc);
                 if (matrix != 0) {
                     atn::eff::nbEffGroup(this, motionNo);
-                    atn::EffectManager::GetInstance()->PlayEx(&mEffs[command.mIndex], -1, 5, matrix, &command.mOffset, 0,
-                                                          command.mScale, 0, 0, -1, 1);
+                    atn::EffectManager::GetInstance()->PlayEx(&mEffs[command.mIndex], -1, 5, matrix, &command.mOffset,
+                                                              0, command.mScale, 0, 0, -1, 1);
                 } else {
                     atn::Vector3 position = gimmick->mPosition + command.mOffset;
                     atn::Vector3 rotation = gimmick->mRotation;
@@ -269,8 +272,8 @@ void GimmickMotionCommand::Update(GimmickCommon* gimmick) {
                 int skillId = atoi(mNames[command.mIndex].c_str());
                 BattleTask* battle = BattleTask::instance_;
                 if (battle != 0 && skillId > 0) {
-                    battle->Explode(0, db::GetSkill(skillId), battle->GetHitId(), position, gimmick->mRotation, command.mScale, 0, 30, -1,
-                                    -1, 1.0f);
+                    battle->Explode(0, db::GetSkill(skillId), battle->GetHitId(), position, gimmick->mRotation,
+                                    command.mScale, 0, 30, -1, -1, 1.0f);
                 }
                 command.mPlayed = 1;
                 break;
@@ -374,7 +377,8 @@ void GimmickStateCommand::Execute() {
             if (CanPlaySound(table->mName.c_str(), 7, 0) != 0) {
                 // The sound of the last state goes on.
                 for (Command* other = mCommands.begin(); other != mCommands.end(); ++other) {
-                    if (command != other && (other->mSeTable->mFlags & gmk::SeTable::FLAG_KEEP) == gmk::SeTable::FLAG_KEEP) {
+                    if (command != other &&
+                        (other->mSeTable->mFlags & gmk::SeTable::FLAG_KEEP) == gmk::SeTable::FLAG_KEEP) {
                         handle = other->mSound;
                         other->mSound.Release();
                         break;

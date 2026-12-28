@@ -18,7 +18,8 @@ namespace MP {
 class D2ACommonDialog : public atn::Task {
 public:
     static D2ACommonDialog* GetInstance() { return gD2ACommonDialog; }  // 0x804D16E0, weak
-    static D2ACommonDialog* CreateInstance(atn::Task* parent);  // 0x804AC430, name descriptive, creates gD2ACommonDialog
+    // 0x804AC430, name descriptive, creates gD2ACommonDialog
+    static D2ACommonDialog* CreateInstance(atn::Task* parent);
 
     explicit D2ACommonDialog(atn::Task* parent);  // 0x804AC488
     virtual ~D2ACommonDialog();                   // 0x804AC588
@@ -36,18 +37,19 @@ public:
         STATE_NO = 5
     };
 
-    bool IsAnswered() const;                                      // 0x804AC734, name descriptive, was the dialog answered
-    bool IsYesAnswered() const;                                   // 0x804AC79C, name descriptive
-    bool IsNoAnswered() const;                                    // 0x804AC7EC, name descriptive
-    void OpenNotice(int loop, float step, int type);              // 0x804AC83C, name descriptive, opens the notice
-    void OpenYesNo(int loop, float step, int cursor, int type);  // 0x804AC96C, name descriptive, opens the yes/no dialog
-    void Close();                                                 // 0x804ACAF8, name descriptive
-    void ShowLayouts();                                           // 0x804ACD10, name descriptive
-    void HideLayouts();                                           // 0x804ACDBC, name descriptive
-    void ClearTexts();                                            // 0x804ACE68, name descriptive, clears the texts
-    void SetTextLine(const wchar_t* text, int line);              // 0x804AD000, name descriptive, sets one line of its text
-    void SetText(const wchar_t* text);                            // 0x804AD1EC, name descriptive
-    void Cancel();                                                // 0x804AD738, name descriptive
+    bool IsAnswered() const;                          // 0x804AC734, name descriptive, was the dialog answered
+    bool IsYesAnswered() const;                       // 0x804AC79C, name descriptive
+    bool IsNoAnswered() const;                        // 0x804AC7EC, name descriptive
+    void OpenNotice(int loop, float step, int type);  // 0x804AC83C, name descriptive, opens the notice
+    // 0x804AC96C, name descriptive, opens the yes/no dialog
+    void OpenYesNo(int loop, float step, int cursor, int type);
+    void Close();                                     // 0x804ACAF8, name descriptive
+    void ShowLayouts();                               // 0x804ACD10, name descriptive
+    void HideLayouts();                               // 0x804ACDBC, name descriptive
+    void ClearTexts();                                // 0x804ACE68, name descriptive, clears the texts
+    void SetTextLine(const wchar_t* text, int line);  // 0x804AD000, name descriptive, sets one line of its text
+    void SetText(const wchar_t* text);                // 0x804AD1EC, name descriptive
+    void Cancel();                                    // 0x804AD738, name descriptive
 
     bool IsClosed() const { return mState == STATE_CLOSED; }  // 0x804D6000
 

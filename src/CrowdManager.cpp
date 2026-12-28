@@ -121,9 +121,12 @@ void CrowdManager::Execute() {
 
 void CrowdManager::Draw() {
     if (mDebug != 0) {
-        atn::DrawHelper::instance_->DrawCylinder(mPosition.x, mPosition.y, mPosition.z, 0.0f, mInner, 100.0f, 16, 0x6600FF00);
-        atn::DrawHelper::instance_->DrawCylinder(mPosition.x, mPosition.y, mPosition.z, 0.0f, mOuter, 100.0f, 16, 0x66FFFF00);
-        atn::DrawHelper::instance_->DrawCylinder(mPosition.x, mPosition.y, mPosition.z, 0.0f, mKill, 100.0f, 16, 0x66FF0000);
+        atn::DrawHelper::instance_->DrawCylinder(mPosition.x, mPosition.y, mPosition.z, 0.0f, mInner, 100.0f, 16,
+                                                 0x6600FF00);
+        atn::DrawHelper::instance_->DrawCylinder(mPosition.x, mPosition.y, mPosition.z, 0.0f, mOuter, 100.0f, 16,
+                                                 0x66FFFF00);
+        atn::DrawHelper::instance_->DrawCylinder(mPosition.x, mPosition.y, mPosition.z, 0.0f, mKill, 100.0f, 16,
+                                                 0x66FF0000);
 
         for (int i = 0; i < CrowdSimulation::sInstance->GetPersonNum(); i++) {
             CrowdSimulation::Person& person = CrowdSimulation::sInstance->GetPersons()[i];
@@ -132,8 +135,8 @@ void CrowdManager::Draw() {
                     person.mPosition.x, person.mPosition.y, person.mPosition.z, 0.0f, 5.0f, 10.0f, 16,
                     person.mPoint == person.mDestPoint ? 0x66FFFF00 : 0x6600FF00);
                 atn::DrawHelper::instance_->DrawLine(person.mPosition, person.mDPos, 0.0f, 0xFFFFFFFF);
-                atn::DrawHelper::instance_->DrawLine(person.mPosition, person.mPosition + person.mDirection * 10.0f, 0.0f,
-                                                     0xFF0000FF);
+                atn::DrawHelper::instance_->DrawLine(person.mPosition, person.mPosition + person.mDirection * 10.0f,
+                                                     0.0f, 0xFF0000FF);
             } else {
                 atn::DrawHelper::instance_->DrawCylinder(
                     person.mPosition.x, person.mPosition.y, person.mPosition.z, 0.0f, 5.0f, 10.0f, 16,

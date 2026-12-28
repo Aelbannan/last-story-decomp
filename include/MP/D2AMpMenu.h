@@ -30,7 +30,8 @@ public:
         MODE_PLAYER = 3  // everyone alone
     };
     static D2AMpMenu* GetInstance() { return gD2AMpMenu; }    // 0x804D16D0, weak
-    static D2AMpMenu* CreateInstance(atn::Task* parent);  // 0x804AE820, name descriptive: creates the instance when needed
+    // 0x804AE820, name descriptive: creates the instance when needed
+    static D2AMpMenu* CreateInstance(atn::Task* parent);
 
     explicit D2AMpMenu(atn::Task* parent);  // 0x804AE888
     virtual ~D2AMpMenu();                   // slot 0, 0x804AF288
@@ -215,10 +216,11 @@ public:
     void DrawMatch();              // 0x804B3494, name descriptive: draws the choice of the match
     void DrawRanking();            // 0x804B3838, name descriptive: draws the ranking
     void DrawGame();               // 0x804B39F8, name descriptive: draws the choice of the game
-    void PlayRankingName(int before, int after, int direction);  // 0x804B3C78, name descriptive: turns the name of the ranking
-    void SetRankingRows(int tab, int top, int num);          // 0x804B3EFC, name descriptive: fills the lines of the ranking
-    void SetModeRule(int mode);                              // 0x804B4150, name descriptive: sets the rules of a mode
-    const wchar_t* GetHelpText(int state, int cursor);       // 0x804B424C, name descriptive: help text
+    // 0x804B3C78, name descriptive: turns the name of the ranking
+    void PlayRankingName(int before, int after, int direction);
+    void SetRankingRows(int tab, int top, int num);     // 0x804B3EFC, name descriptive: fills the lines of the ranking
+    void SetModeRule(int mode);                         // 0x804B4150, name descriptive: sets the rules of a mode
+    const wchar_t* GetHelpText(int state, int cursor);  // 0x804B424C, name descriptive: help text
 
     void StartFadeIn(int length) { mFade.Start(Fade::BLACK_IN, length); }  // 0x804D60F0, name descriptive
     void StartFadeOut(int length) { mFade.Start(Fade::BLACK_OUT, length); }  // inlined at 0x804D2578

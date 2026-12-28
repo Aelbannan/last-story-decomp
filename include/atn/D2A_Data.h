@@ -19,8 +19,10 @@ public:
 
     // 0x801EF15C, name descriptive: reserves the memory of the parts
     void ReserveParts(int textureNum, int messageNum, int frameNum, int lineNum, int referenceNum, int windowNum);
-    D2A_Common* AddPart(int type, int index);      // 0x801EF36C, name descriptive: constructs a part and adds it to mChildren
-    D2A_Common* FindPartByIndex(unsigned int index);  // 0x801EFA38, name descriptive: part with that mIndex, 0 if there is none
+    // 0x801EF36C, name descriptive: constructs a part and adds it to mChildren
+    D2A_Common* AddPart(int type, int index);
+    // 0x801EFA38, name descriptive: part with that mIndex, 0 if there is none
+    D2A_Common* FindPartByIndex(unsigned int index);
     int IsLoading();  // 0x801EF9B4, name descriptive
     void CreateAnims(unsigned int animNum);  // not in the game; the name is descriptive
     void CalcLastFrame();  // 0x801EFB00, name descriptive

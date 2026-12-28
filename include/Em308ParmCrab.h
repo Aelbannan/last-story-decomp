@@ -47,13 +47,15 @@ public:
     void UpdateMove();                                   // 0x802F8EBC, name descriptive: moves
     void SelectAction();                                 // 0x802F93F0, name descriptive: selects the next action
     void UpdateNeedle();                                 // 0x802F97B8, name descriptive: shoots needles
-    void UpdateTurn();                                   // 0x802F9F3C, name descriptive: turns, then starts the action it turned for
+    // 0x802F9F3C, name descriptive: turns, then starts the action it turned for
+    void UpdateTurn();
     void UpdateApproach();                               // 0x802FA2F4, name descriptive: comes near
     void UpdateKeepDistance();                           // 0x802FA764, name descriptive: keeps the distance of a tackle
     void UpdateEscape();                                 // 0x802FB0C4, name descriptive: flees to a base point
     void StartTackle(CharaTask* target);                 // 0x802FB6AC, name descriptive: starts to tackle
     void StartNeedle(CharaTask* target);                 // 0x802FBA30, name descriptive: starts to shoot needles
-    bool StartTurn(CharaTask* target, int nextMode);     // 0x802FBE00, name descriptive: starts to turn; false if it faces the target already
+    // 0x802FBE00, name descriptive: starts to turn; false if it faces the target already
+    bool StartTurn(CharaTask* target, int nextMode);
     void StartDeath();                                   // 0x802FC188, name descriptive: dies
     void StartEscape(CharaTask* target);                 // 0x802FC2E0, name descriptive: starts to flee
 
@@ -108,7 +110,8 @@ public:
     std::vector<const gs::WarpPoint*> mBasePoints;// +0x15AC, "BasePoints"
     // Bits of mEnableActions, names from the words of the csv file (0x8074880E and the following).
     enum { ENABLE_MOVE = 1, ENABLE_NORMAL_ATTACK = 2, ENABLE_NEEDLE = 4, ENABLE_RECOVER = 8, ENABLE_RECOVER_MOVE = 16 };
-    int mEnableActions;              // +0x15B8, 0x802F6F60, bit flags: 1 "Move", 2 "NormalAttack", 4 "Needle", 8 "Recover", 0x10 "RecoverMove"
+    int mEnableActions;              // +0x15B8, 0x802F6F60, bit flags: 1 "Move", 2 "NormalAttack", 4 "Needle",
+                                     // 8 "Recover", 0x10 "RecoverMove"
     CharaTask* mTarget;              // +0x15BC, 0x802F6F64
     unsigned char mUnk15C0[0x4];     // +0x15C0, never used
     CharaTask* mTurnTarget;          // +0x15C4, 0x802FC0B0

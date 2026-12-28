@@ -507,7 +507,8 @@ void Em202SpiderBase::UpdateNeedle() {
             } else {
                 frame = mModel.GetMotionFrame(0);
                 if (frame >= 7.0f && frame < 8.0f) {
-                    atn::Vector3 rotation = atn::GetRotationFromDirection(mTarget->GetDamageSphere(0)->mPosition - mPosition);
+                    atn::Vector3 rotation = atn::GetRotationFromDirection(
+                        mTarget->GetDamageSphere(0)->mPosition - mPosition);
                     if (rotation.y - mRotation.y >= mNeedleTheta / 2.0f) {
                         rotation.y = mNeedleTheta / 2.0f;
                     } else if (rotation.y - mRotation.y <= -mNeedleTheta / 2.0f) {
@@ -555,8 +556,8 @@ void Em202SpiderBase::UpdateTurn() {
         }
     } else if (5.0f <= mModel.GetMotionFrame(0) && mModel.GetMotionFrame(0) <= 16.0f) {
         mTurnProgress += 2;
-        mRotation.y =
-            atn::NormalizeAngle(mTurnStartRotation + mTurnProgress * atn::NormalizeAngle(mTurnEndRotation - mTurnStartRotation) / 12.0f);
+        mRotation.y = atn::NormalizeAngle(
+            mTurnStartRotation + mTurnProgress * atn::NormalizeAngle(mTurnEndRotation - mTurnStartRotation) / 12.0f);
     }
 }
 

@@ -10,8 +10,8 @@
 class CharaTask;
 
 // What a character has got by experience and items, sizeof 0x7C, cleared as one block (0x8012AE50). Inventory uses the
-// same type for the growth of a member, which 0x8013354C fills. The name is in LastWorld_tools.rso, and so are LearnSkill,
-// ForgetSkill and IsLearnedSkill.
+// same type for the growth of a member, which 0x8013354C fills. The name is in LastWorld_tools.rso, and so are
+// LearnSkill, ForgetSkill and IsLearnedSkill.
 struct CharaGrowth {
     CharaGrowth() { memset(this, 0, sizeof(*this)); }
 
@@ -53,7 +53,8 @@ struct CharaGrowth {
     int mAgi;                        // +0x20, added to CharaParamBase::mAgi
     int mUnk24[8];                   // +0x24, never used
     unsigned int mLearned[4];        // +0x44, 128 bits, one for every number of a db::SkillGrowth
-    unsigned int mEffectValues[10];  // +0x54, values of the growth effects from number 8 on; the first one raises the tension
+    unsigned int mEffectValues[10];  // +0x54, values of the growth effects from number 8 on;
+                                     // the first one raises the tension
 };
 
 namespace db {
@@ -176,7 +177,8 @@ public:
     float mUnk20;                      // +0x20, never read
     float mUnk24;                      // +0x24, never read
     CharaParamBase mNakedParam;        // +0x28, result of CalcNakedParam
-    CharaParamBase mBaseParam;         // +0xE8, starts as a copy of mNakedParam, then has modifiers applied, result of CalcBaseParam
+    CharaParamBase mBaseParam;         // +0xE8, starts as a copy of mNakedParam, then has modifiers applied, result of
+                                       // CalcBaseParam
     CharaGrowth mGrowth;               // +0x1A8
     int mLife;                         // +0x224, debug text "Life %d"
     float mTension;                    // +0x228, the word of AddTension
@@ -195,7 +197,8 @@ public:
 
     // Weak functions in the game, the names are descriptive.
     void SetArmorEffect(unsigned char armorEffect) { mArmorEffect = armorEffect; }  // 0x804D6404
-    const atn::static_vector<SkillPack, 4>& GetSkillPacks() const { return mSkillPacks; }  // inlined in 0x800E9110 and 0x800E62AC
+    // inlined in 0x800E9110 and 0x800E62AC
+    const atn::static_vector<SkillPack, 4>& GetSkillPacks() const { return mSkillPacks; }
     void SetSkillPack(unsigned int index, const SkillPack& pack) { mSkillPacks[index] = pack; }  // 0x803396FC
     void SetOwner(CharaTask* owner) { mOwner = owner; }                             // 0x8052C670
     // Inlined in 0x8010B398: the loops there add base and offset at every use, as with GetArmsList of CharaTask.
@@ -210,7 +213,9 @@ public:
     void ClearCondition(unsigned int condition);          // 0x8013322C
     // The names of the next functions are those of LastWorld_tools.rso whose signature and
     // purpose fit; the condition functions follow each other there in this order.
-    int SetConditionChange(unsigned int condition, int time, int clear, int damage, int instant, int permanent, int show);  // 0x8012F440
+    // 0x8012F440
+    int SetConditionChange(unsigned int condition, int time, int clear, int damage, int instant, int permanent,
+                           int show);
     float GetTensionTime() const { return mTensionTime; }
     void SetLevelGuardCount(int count) { mFreeDeathNum = count; }  // inlined, name in LastWorld_tools.rso
     int GetFreeDeathNum() const { return mFreeDeathNum; }  // inlined in 0x805AC75C, the name is descriptive
@@ -237,11 +242,14 @@ public:
     // The names are descriptive.
     int GetRestExp();  // 0x8012B028, name descriptive: experience that is missing for the next level
     // Fills the values that depend on the level: those of the growth curve at the given level, which stays in a range.
-    void CalcLevelParam(CharaParamBase* param, int level, int levelOffset, int curveId);  // 0x8012C6D4, name descriptive
-    void UpdateLevelSkills(int playerType);  // 0x8012CE4C, name descriptive: learns or forgets the db::SkillGrowth of the level
+    // 0x8012C6D4, name descriptive
+    void CalcLevelParam(CharaParamBase* param, int level, int levelOffset, int curveId);
+    // 0x8012CE4C, name descriptive: learns or forgets the db::SkillGrowth of the level
+    void UpdateLevelSkills(int playerType);
     void SetPlayerSkills();  // 0x8012D180, name descriptive: the skills of a player character at its level
     void AddParam(ParamCommon* param, const ParamCommon* add);  // 0x8012D628, name descriptive
-    void AddMeanParam(ParamCommon* param, const ParamCommon* a, const ParamCommon* b);  // 0x8012D714, name descriptive: adds the mean of two
+    // 0x8012D714, name descriptive: adds the mean of two
+    void AddMeanParam(ParamCommon* param, const ParamCommon* a, const ParamCommon* b);
     // Inlined 12 times in 0x8010B398, the name is descriptive.
     void AddSP(const db::wp::SP& sp) {
         if (!mSPs.full()) {
@@ -253,14 +261,17 @@ public:
     void ApplyDamage(int damage, unsigned int condition, const db::SkillBase* skill);  // 0x8012DF7C, name descriptive
     void ApplyBufferedSkill(const db::SkillBase* skill);  // 0x8012E244, name descriptive
     bool IsInvincible() const;       // 0x8012E534, name descriptive: condition 0x1000
-    void Update();                   // 0x8012E540, name descriptive: one frame: HP and MP, timers of the conditions and the buffs
+    // 0x8012E540, name descriptive: one frame: HP and MP, timers of the conditions and the buffs
+    void Update();
     void AddExplosion(float rate);   // 0x8012F188, name descriptive: adds to mExplosion
     float GetExplosion() const { return mExplosion; }  // inlined in 0x80149A30
     int GetExplosionStage() const;  // 0x8012F3D8, name descriptive: stage of mExplosion, 0 to 3
     void SetConditionWithTime(unsigned int condition, int time, int permanent);  // 0x80133130, name descriptive
-    int GetConditionCount(unsigned int condition) const;  // 0x801333A4, name descriptive: mConditionTimes of the condition, -1 if there is none
+    // 0x801333A4, name descriptive: mConditionTimes of the condition, -1 if there is none
+    int GetConditionCount(unsigned int condition) const;
     void ClampHpMp();  // 0x801333E4, name descriptive: keeps HP and MP between 0 and the maximum
-    int AddExp(int exp, CharaGrowth* growth);  // 0x8013354C, name descriptive: adds experience, returns the number of new levels
+    // 0x8013354C, name descriptive: adds experience, returns the number of new levels
+    int AddExp(int exp, CharaGrowth* growth);
     void SetLevelOffset(int levelOffset);  // 0x80133B30, name descriptive
     int CalcLevel(int useTableInMp) const;  // 0x80133BD8, name descriptive: the level that is shown
     // A negative argument stands for any value.
@@ -271,7 +282,8 @@ public:
     db::wp::BuffSP* FindBuff(int id, unsigned int source);
     void AddBuffSP(const db::wp::BuffSP& buff, int merge);  // 0x80133FBC, name descriptive
     void ClearBuffSP();  // 0x8013407C, name descriptive: removes the buffs of the owner
-    const db::wp::BuffSP* FindBuffSP(int id) const;  // 0x80134134, name descriptive: element of mBuffSPs with this id or null
+    // 0x80134134, name descriptive: element of mBuffSPs with this id or null
+    const db::wp::BuffSP* FindBuffSP(int id) const;
     int CalcBuffSPTotal(int id, int condition) const;  // 0x80134168, name descriptive: sum of SP::mValue in mBuffSPs
     int CalcBuffSPRateTotal(int id, int condition) const;  // 0x801341B8, name descriptive: sum of SP::mRate in mBuffSPs
     // Tests of CharaParam::mJob and mJobType of the owner.
@@ -280,7 +292,8 @@ public:
     bool IsJobArcher() const;  // 0x80134250, name descriptive: 4
     bool IsJobMagic() const;   // 0x80134270, name descriptive: 2
     bool IsJobHeal() const;  // 0x80134290, name descriptive: 3
-    bool IsJobHealSecond() const;  // 0x801342B0, a second function with the code of IsJobHeal, tested right behind it; own name unknown
+    // 0x801342B0, a second function with the code of IsJobHeal, tested right behind it; own name unknown
+    bool IsJobHealSecond() const;
     void ApplyDoping(const db::Item* item, int growthKind);  // 0x801342D0, name descriptive
     void SetRandomLevelAdd();  // 0x8013459C, name descriptive
     // Clears the bit. Inlined in 0x8012CE4C, the name is descriptive.
@@ -293,13 +306,15 @@ public:
         }
     }
     void LearnSkill(int no);  // 0x80134674, name descriptive: sets a bit of mGrowth.mLearned
-    bool IsLearnedSkill(int no, int unused) const;  // 0x801346C8, name descriptive: tests a bit of mGrowth.mLearned; all callers pass 0 for a
+    // 0x801346C8, name descriptive: tests a bit of mGrowth.mLearned; all callers pass 0 for a
+    bool IsLearnedSkill(int no, int unused) const;
     void AddHateAttLv(int add);  // 0x80134724, name descriptive
     void SetHiddenArmor(int no, int on);  // 0x80134774, name descriptive: stores a bit of mHiddenArmor
     bool IsHiddenArmor(int no) const;     // 0x801347C8, name descriptive: tests a bit of mHiddenArmor
     // The parameters of a player character with other equipment, for the menus. A kind is 1 for a weapon and 2 for an
     // armor, the slot is its place and the number that of the ArmsParam or EquipParam.
-    CharaParamBase CalcEquipParam(int playerType, int kind0, int slot0, int number0, int kind1, int slot1, int number1);  // 0x80134800, name descriptive
+    // 0x80134800, name descriptive
+    CharaParamBase CalcEquipParam(int playerType, int kind0, int slot0, int number0, int kind1, int slot1, int number1);
 
 private:
     void UpdateWeaponCondition();             // the condition of ArmsParam::mIsCursed; inlined, the name is descriptive

@@ -129,7 +129,8 @@ NewCampPartsItem* NewCampPartsItem::SetTask(NewCampTask* parent) {
 }
 
 NewCampPartsItem::NewCampPartsItem(NewCampTask* parent)
-    : NewCampPartsBase(parent), mCategory(0), mSortType(0), mItemListBase(0), mTextNoItem(0), mScrollBar(0), mPartsOffset(0.0f, 0.0f, 0.0f) {
+    : NewCampPartsBase(parent), mCategory(0), mSortType(0), mItemListBase(0), mTextNoItem(0), mScrollBar(0),
+      mPartsOffset(0.0f, 0.0f, 0.0f) {
     mFolderName = "item_board";
     mListCursor = 0;
     mListTop = 0;

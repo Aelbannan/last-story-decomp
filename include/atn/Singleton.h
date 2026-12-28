@@ -3,8 +3,9 @@
 
 namespace atn {
 
-// Empty base known from RTTI (atn::Singleton<Event::BehaviorFollow>). The object is a local static: 0x8010D98C holds the
-// guard and the registration of the destructor for each of the three classes. The name of the function is descriptive.
+// Empty base known from RTTI (atn::Singleton<Event::BehaviorFollow>). The object is a local static: 0x8010D98C holds
+// the guard and the registration of the destructor for each of the three classes.
+// The name of the function is descriptive.
 template <typename T>
 class Singleton {
 public:

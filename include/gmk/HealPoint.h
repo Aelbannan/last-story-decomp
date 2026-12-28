@@ -16,7 +16,8 @@ struct SkillEffect;
 namespace gmk {
 
 // sizeof 0x568 (allocation in 0x8040EC30). Vtable 0x8078D650.
-// Names of members and nested types: a word of the csv file or of the debug menu is real, every other one is descriptive.
+// Names of members and nested types: a word of the csv file or of the debug menu is real,
+// every other one is descriptive.
 // The same is true for the functions, apart from those that the RSO names.
 class HealPoint : public GimmickCommon {
 public:
@@ -27,7 +28,8 @@ public:
         mState = STATE_INIT;
     }
     HealPoint(atn::Task* parent, const gs::GimmickPoint* point)
-        : GimmickCommon(parent, point->mGimmickId, point->mNo), mModel(8, 0x20), mSkill(0), mSkillEffect(0), mRestartTimer(0) {
+        : GimmickCommon(parent, point->mGimmickId, point->mNo), mModel(8, 0x20), mSkill(0), mSkillEffect(0),
+          mRestartTimer(0) {
         mState = STATE_INIT;
         mPosition = point->mPosition;
         mRotation = atn::Vector3(0.0f, point->mRotationY, 0.0f);

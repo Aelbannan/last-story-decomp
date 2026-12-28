@@ -18,7 +18,8 @@
 // Numbers of the music for the numbers 1 to 6 of ChangeBgm (0x8074DFD0). The name is descriptive.
 static const int sBgmNumbers[7] = {0, 101, 201, 3, 4, 301, 6};
 
-// 0x8037C71C, name descriptive: name of the music. Some numbers are replaced while Config +0x15C is set and in the later chapters.
+// 0x8037C71C, name descriptive: name of the music.
+// Some numbers are replaced while Config +0x15C is set and in the later chapters.
 static const char* GetMusicName(int number) {
     const char* name = GetBgmName(number);
     if (Config::instance_->mIsChristmas) {
@@ -74,7 +75,9 @@ GameBgm* GameBgm::SetTask(atn::Task* parent) {
     return instance_;
 }
 
-GameBgm::GameBgm(atn::Task* parent) : atn::Task(parent), mState(0), mPlayerIndex(1), mIsRequested(0), mHasNext(0), mSwapPlayers(0), mPreviousVolume(0.0f) {
+GameBgm::GameBgm(atn::Task* parent)
+    : atn::Task(parent), mState(0), mPlayerIndex(1), mIsRequested(0), mHasNext(0), mSwapPlayers(0),
+      mPreviousVolume(0.0f) {
     for (unsigned int i = 0; i < 2; i++) {
         mActivePlayers[(i + 1) % 2] = &mPlayers[i];
     }
@@ -132,11 +135,13 @@ void GameBgm::Execute() {
                 mState = STATE_LOADING;
             }
         } else {
-            if (mCurrent.mNumber <= 0 && EnvSeManager::instance_ != 0 && EnvSeManager::instance_->mStreamStopFlags != 0) {
+            if (mCurrent.mNumber <= 0 && EnvSeManager::instance_ != 0 &&
+                EnvSeManager::instance_->mStreamStopFlags != 0) {
                 EnvSeManager::instance_->SetStreamStopFlags(1, 2, mCurrent.mFrame);
             }
             bool changing = false;
-            if (EnvSeManager::instance_ != 0 && EnvSeManager::instance_->mAreaId > 0 && EnvSeManager::instance_->IsMusicChanging()) {
+            if (EnvSeManager::instance_ != 0 && EnvSeManager::instance_->mAreaId > 0 &&
+                EnvSeManager::instance_->IsMusicChanging()) {
                 changing = true;
             }
             if (changing) {
@@ -247,10 +252,12 @@ void GameBgm::LoadBgm(atn::Bgm* player, const char* name) {
 }
 
 bool GameBgm::IsPaused() const {
-    if (mActivePlayers[0] != 0 && mActivePlayers[0]->mHandle.IsAttachedSound() != 0 && mActivePlayers[0]->mHandle.IsPaused() != 0) {
+    if (mActivePlayers[0] != 0 && mActivePlayers[0]->mHandle.IsAttachedSound() != 0 &&
+        mActivePlayers[0]->mHandle.IsPaused() != 0) {
         return true;
     }
-    if (mActivePlayers[1] != 0 && mActivePlayers[1]->mHandle.IsAttachedSound() != 0 && mActivePlayers[1]->mHandle.IsPaused() != 0) {
+    if (mActivePlayers[1] != 0 && mActivePlayers[1]->mHandle.IsAttachedSound() != 0 &&
+        mActivePlayers[1]->mHandle.IsPaused() != 0) {
         return true;
     }
     return false;

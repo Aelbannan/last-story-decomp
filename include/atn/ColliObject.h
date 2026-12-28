@@ -24,7 +24,8 @@ public:
 
     void LoadRequest(const char* name);
     int IsLoading();
-    int DrawEdges(int color, int attrColor, int unused);  // 0x800584B4, name descriptive: draws the edges, returns the vertex count
+    // 0x800584B4, name descriptive: draws the edges, returns the vertex count
+    int DrawEdges(int color, int attrColor, int unused);
     void UpdateBound();  // 0x800588FC, name descriptive: updates the bounding sphere from the matrix
 
     void SetMatrix(const Matrix3x4& mtx) {
@@ -33,7 +34,9 @@ public:
     }
 
 private:
-    int DrawNodeEdges(int unused1, int unused2, int count, ColliNode* node, int unusedColor, int attrColor, int unused3);  // 0x800584D8, name descriptive
+    // 0x800584D8, name descriptive
+    int DrawNodeEdges(int unused1, int unused2, int count, ColliNode* node, int unusedColor, int attrColor,
+                      int unused3);
 
     LH_ColliObject mHandle;   // +0x3C
     HC_COLLI_OBJECT* mColliData; // +0x44

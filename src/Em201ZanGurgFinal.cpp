@@ -493,7 +493,8 @@ void Em201ZanGurgFinal::DamagedSub(AttackInfo& info) {
             if ((info.mFlags & AttackInfo::FLAG_SHIELD) == AttackInfo::FLAG_SHIELD && mShieldHP > 0) {
                 atn::Vector3 move = info.mForce;
                 mGuardHitCount++;
-                if (mShieldHP > 0 && info.mAttacker != 0 && info.mKind == AttackInfo::KIND_ATTACK && mGuardHitCount >= 4) {
+                if (mShieldHP > 0 && info.mAttacker != 0 && info.mKind == AttackInfo::KIND_ATTACK &&
+                    mGuardHitCount >= 4) {
                     info.mAttacker->StartGuarded(1);
                     StartCounter(info.mAttacker);
                     mGuardHitCount = 0;
@@ -755,7 +756,8 @@ void Em201ZanGurgFinal::SetComboParam(CharaTask* attacker) {
     } else if (attacker != 0 && attacker->mCtrlMode == CONTROL_MODE_PROGRAM &&
                attacker->mCtrlModeSub == CTRL_SUB_MULTI_ATTACK) {
         combo = true;
-    } else if (attacker != mComboAttacker && ((attacker != 0 && attacker->IsPlayer()) || (mComboAttacker != 0 && mComboAttacker->IsPlayer()))) {
+    } else if (attacker != mComboAttacker &&
+               ((attacker != 0 && attacker->IsPlayer()) || (mComboAttacker != 0 && mComboAttacker->IsPlayer()))) {
         combo = true;
     }
     mComboAttacker = attacker;
@@ -870,7 +872,8 @@ void Em201ZanGurgFinal::UpdateShot() {
             battle->Throw(this, db::GetSkill(0x617), left, mShotDirection, &homing, 0, 0, 0.0f, 1.0f);
             // The second one follows a magician.
             CharaTask* target = 0;
-            for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
+            for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0;
+                 player = player->GetNext()) {
                 if (player->IsLiving() &&
                     (player->mParam->mJobType == CharaParam::JOB_TYPE_ATTACK_MAGIC ||
                      player->mParam->mJobType == CharaParam::JOB_TYPE_HEAL_MAGIC)) {
@@ -955,7 +958,8 @@ void Em201ZanGurgFinal::UpdateHomingShots() {
         battle->Explode(this, skill, battle->GetHitId(), mPosition, mRotation, 0.0f, 0, 30, -1, -1, 1.0f);
         atn::static_vector<CharaTask*, 32> targets;
         for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
-            if (player->IsLiving() && !player->IsUntargetable() && !IsSameSide(player, 1) && player->mAIData.mBattleMode != 0) {
+            if (player->IsLiving() && !player->IsUntargetable() && !IsSameSide(player, 1) &&
+                player->mAIData.mBattleMode != 0) {
                 targets.push_back(player);
             }
         }
@@ -1627,7 +1631,8 @@ void Em201ZanGurgFinal::UpdateSword() {
                     mSwordEnd.y += 11.0f;
                 } else {
                     float damage = BattleTask::Order()->CalcForce(skill->mEffect.mKnockBackPower, 0);
-                    BattleTask::Order()->ApplyBulletHit(this, chara, 0, skill, mSwordHitId, hitPosition, difference.GetNormalize(), damage, 0);
+                    BattleTask::Order()->ApplyBulletHit(this, chara, 0, skill, mSwordHitId, hitPosition,
+                                                        difference.GetNormalize(), damage, 0);
                     BattleTask::Order()->PlayHitEfp(hitPosition, rotation, 0, 0);
                     atn::SE::Play("SE_BTCOM_006", hitPosition, 1.0f, 0, -1);
                 }
@@ -1665,7 +1670,8 @@ void Em201ZanGurgFinal::UpdateSword() {
     }
     case 2: {
         CharaTask* player = PlayerManager::instance_->GetCharaTop();
-        if ((mSword->GetModelBase()->GetMatrix().GetTranslation() - player->mPosition).GetLengthXZ() < 20.0f && player->IsNormalMode(0)) {
+        if ((mSword->GetModelBase()->GetMatrix().GetTranslation() - player->mPosition).GetLengthXZ() < 20.0f &&
+            player->IsNormalMode(0)) {
             if (GameUI::instance_ != 0) {
                 GameUI::ButtonHelp help(6, 14);
                 help.mReactionIndex = 1;

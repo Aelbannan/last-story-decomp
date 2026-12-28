@@ -70,7 +70,8 @@ public:
     void UpdateDamageRolling();  // 0x80302F94, name descriptive: mActionMode 10, rolls after damage
     void UpdateAttackRolling();  // 0x803041C8, name descriptive: mActionMode 11, rolls as an attack
     void UpdateFit();  // 0x80304718, name descriptive: mActionMode 12, waits for mFitTime, then rolls to attack
-    bool IsWallBeforePlayer();  // 0x80304B40, name descriptive: is one of the two walls between this and the first player
+    // 0x80304B40, name descriptive: is one of the two walls between this and the first player
+    bool IsWallBeforePlayer();
     void UpdateExplosionRows();  // 0x80304FC0, name descriptive: three rows of explosions
     void CreateMindows();  // 0x803057A8, name descriptive: debug menu
 
@@ -80,7 +81,8 @@ public:
     CharaTask* mTarget;             // +0x14EC, 0x802FC880
     int mActionState;               // +0x14F0, 0x802FC890
     int mActionTimer;               // +0x14F4, 0x802FC894
-    int mMoveState;                 // +0x14F8, 0x802FC898: 0: stays at a point, 1: to one of the base points, 2: at the point
+    int mMoveState;                 // +0x14F8, 0x802FC898: 0: stays at a point, 1: to one of the base points,
+                                    // 2: at the point
     float mDamageSum;               // +0x14FC, 0x802FC89C
     int mBase[3];                   // +0x1500, numbers of the points "base1=" to "base3=" (0x802FCBC4)
     const gs::WarpPoint* mBasePoints[3];     // +0x150C, their points (0x802FCC84)

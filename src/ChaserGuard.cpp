@@ -95,8 +95,8 @@ ChaserGuard::~ChaserGuard() {
 }
 
 void ChaserGuard::Execute() {
-    if (ChaseManager::sInstance->GetState() != ChaseManager::STATE_STOPPED && PlayerManager::instance_->GetCharaTop() != 0 &&
-        !PlayerManager::instance_->GetCharaTop()->IsDead()) {
+    if (ChaseManager::sInstance->GetState() != ChaseManager::STATE_STOPPED &&
+        PlayerManager::instance_->GetCharaTop() != 0 && !PlayerManager::instance_->GetCharaTop()->IsDead()) {
         if (mCtrlMode == CONTROL_MODE_PROGRAM) {
             ControlAction();
             Update();
@@ -114,7 +114,8 @@ void ChaserGuard::Draw() {
 void ChaserGuard::UpdateState() {
     mAIData.mTarget = PlayerManager::instance_->GetCharaTop();
     mAIData.mPick.mFirstState = PickData::STATE_NONE;
-    if (ChaseManager::sInstance->GetState() == ChaseManager::STATE_STOPPED && mState != STATE_CAUGHT && mState != STATE_SEARCH) {
+    if (ChaseManager::sInstance->GetState() == ChaseManager::STATE_STOPPED && mState != STATE_CAUGHT &&
+        mState != STATE_SEARCH) {
         SetState(STATE_SEARCH);
         return;
     }
@@ -166,11 +167,13 @@ void ChaserGuard::UpdateState() {
         atn::DrawHelper::instance_->DrawLine(mPosition + atn::Vector3(0.0f, 5.0f, 0.0f),
                                              mLastSeenPosition + atn::Vector3(0.0f, 5.0f, 0.0f), 0.0f,
                                              atn::Color(1.0f, 1.0f, 1.0f, 1.0f).ToArgb());
-        atn::DrawHelper::instance_->DrawCylinder(mPosition.x, mPosition.y, mPosition.z, 0.0f, Config::instance_->mChase.mCatchDistance, 10.0f, 12, color.ToArgb());
+        atn::DrawHelper::instance_->DrawCylinder(mPosition.x, mPosition.y, mPosition.z, 0.0f,
+                                                 Config::instance_->mChase.mCatchDistance, 10.0f, 12, color.ToArgb());
         break;
     case STATE_CAUGHT:
         color = atn::Color(1.0f, 0.0f, 0.0f, 1.0f);
-        atn::DrawHelper::instance_->DrawCylinder(mPosition.x, mPosition.y, mPosition.z, 0.0f, Config::instance_->mChase.mCatchDistance, 10.0f, 12, color.ToArgb());
+        atn::DrawHelper::instance_->DrawCylinder(mPosition.x, mPosition.y, mPosition.z, 0.0f,
+                                                 Config::instance_->mChase.mCatchDistance, 10.0f, 12, color.ToArgb());
         break;
     case STATE_LOST:
         color = atn::Color(0.0f, 0.0f, 1.0f, 1.0f);
@@ -182,18 +185,27 @@ void ChaserGuard::UpdateState() {
             GameTask::instance_->mScene->GetMovePointByNo(mAIData.mPointMove.mDest)->mPosition +
                 atn::Vector3(0.0f, 5.0f, 0.0f),
             0.0f, atn::Color(1.0f, 1.0f, 1.0f, 1.0f).ToArgb());
-        atn::DrawHelper::instance_->DrawCylinder(mPosition.x, mPosition.y, mPosition.z, 0.0f, Config::instance_->mChase.mHearWalk, 10.0f, 12, atn::Color(0.5f, 0.5f, 0.0f, 1.0f).ToArgb());
-        atn::DrawHelper::instance_->DrawCylinder(mPosition.x, mPosition.y, mPosition.z, 0.0f, Config::instance_->mChase.mHearRun, 10.0f, 12, atn::Color(0.1f, 0.1f, 0.0f, 1.0f).ToArgb());
+        atn::DrawHelper::instance_->DrawCylinder(mPosition.x, mPosition.y, mPosition.z, 0.0f,
+                                                 Config::instance_->mChase.mHearWalk, 10.0f, 12,
+                                                 atn::Color(0.5f, 0.5f, 0.0f, 1.0f).ToArgb());
+        atn::DrawHelper::instance_->DrawCylinder(mPosition.x, mPosition.y, mPosition.z, 0.0f,
+                                                 Config::instance_->mChase.mHearRun, 10.0f, 12,
+                                                 atn::Color(0.1f, 0.1f, 0.0f, 1.0f).ToArgb());
         break;
     case STATE_SEARCH:
         color = atn::Color(0.0f, 1.0f, 0.0f, 1.0f);
-        atn::DrawHelper::instance_->DrawCylinder(mPosition.x, mPosition.y, mPosition.z, 0.0f, Config::instance_->mChase.mHearWalk, 10.0f, 12, (IsHearing() ? atn::Color(1.0f, 0.5f, 0.0f, 1.0f) : atn::Color(0.5f, 0.5f, 0.0f, 1.0f)).ToArgb());
-        atn::DrawHelper::instance_->DrawCylinder(mPosition.x, mPosition.y, mPosition.z, 0.0f, Config::instance_->mChase.mHearRun, 10.0f, 12, (IsHearing() ? atn::Color(1.0f, 0.5f, 0.0f, 1.0f) : atn::Color(0.1f, 0.1f, 0.0f, 1.0f)).ToArgb());
+        atn::DrawHelper::instance_->DrawCylinder(
+            mPosition.x, mPosition.y, mPosition.z, 0.0f, Config::instance_->mChase.mHearWalk, 10.0f, 12,
+            (IsHearing() ? atn::Color(1.0f, 0.5f, 0.0f, 1.0f) : atn::Color(0.5f, 0.5f, 0.0f, 1.0f)).ToArgb());
+        atn::DrawHelper::instance_->DrawCylinder(
+            mPosition.x, mPosition.y, mPosition.z, 0.0f, Config::instance_->mChase.mHearRun, 10.0f, 12,
+            (IsHearing() ? atn::Color(1.0f, 0.5f, 0.0f, 1.0f) : atn::Color(0.1f, 0.1f, 0.0f, 1.0f)).ToArgb());
         break;
     }
     float direction = mRotation.y;
     float sight = direction + mSightControl.mRotation.y;
-    atn::DrawHelper::instance_->DrawFan(mPosition.x, 15.0f + mPosition.y, mPosition.z, sight, 0.0f, distance, Config::instance_->mChase.mVisAngle, 12, color.ToArgb());
+    atn::DrawHelper::instance_->DrawFan(mPosition.x, 15.0f + mPosition.y, mPosition.z, sight, 0.0f, distance,
+                                        Config::instance_->mChase.mVisAngle, 12, color.ToArgb());
     atn::Vector3 screen =
         atn::RenderManager::instance_->GetScreenPosition(mPosition + atn::Vector3(0.0f, 25.0f, 0.0f));
     if (screen.z > 0.0f && screen.z < 1.0f) {

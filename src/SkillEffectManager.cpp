@@ -150,8 +150,8 @@ int SkillEffectManager::IsLoading() {
     return loading;
 }
 
-// Number of the magic circles on the side of the character, like CountHealCircles for the other type. Inlined in Execute,
-// the name is descriptive.
+// Number of the magic circles on the side of the character, like CountHealCircles for the other type. Inlined in
+// Execute, the name is descriptive.
 inline int SkillEffectManager::CountMagicCircles(const CharaTask* player) {
     int count = 0;
     for (int j = 0; j < 32; j++) {
@@ -285,8 +285,8 @@ void SkillEffectManager::DiffuseCircles(const db::SkillBase* skill, CharaTask* o
             BattleTask* battle = BattleTask::instance_;
             battle->ApplySkillInRange(list2[i].second, list2[i].first, battle->GetHitId(), position, 1, 30, -1, 0);
             if (list2[i].first != 0 && owner != 0) {
-                BattleTask::instance_->PlayApplyEfp(list2[i].first->mEffectId, 0, 0, 0, owner->mPosition, owner->mRotation,
-                                                    1.0f, atn::Color(1.0f, 1.0f, 1.0f, 1.0f));
+                BattleTask::instance_->PlayApplyEfp(list2[i].first->mEffectId, 0, 0, 0, owner->mPosition,
+                                                    owner->mRotation, 1.0f, atn::Color(1.0f, 1.0f, 1.0f, 1.0f));
                 BattleTask::instance_->PlayExplodeSe(list2[i].first->mEffectId, owner->mPosition, 1.0f);
             }
         }
@@ -510,7 +510,8 @@ void SkillEffectManager::StartArmsGroup(CharaTask* chara, int group, const atn::
         pos.y += -9.0f * scale;
     }
     atn::eff::nbEffGroup(chara, group);
-    atn::EffectManager::GetInstance()->PlayEx(eff, -1, 3, chara->mMainArms->GetModelBase(), &pos, 0, scale, 0, 0, -1, 1);
+    atn::EffectManager::GetInstance()->PlayEx(eff, -1, 3, chara->mMainArms->GetModelBase(), &pos, 0, scale, 0, 0, -1,
+                                              1);
     if (chara->mSubArms != 0) {
         float scale2 = chara->mSubArms->mParam->mKind == 1 ? 0.5f : 1.0f;
         pos = offset * scale2;
@@ -651,9 +652,11 @@ void SkillEffectManager::TakeEnemyCircles(CharaTask* chara) {
                 atn::EffectManager::instance_->PlayEfp(mMs003eEfp, effect->mPosition, effect->mRotation, scale);
                 atn::eff::nbEffGroup(effect, effect->mSkill->mId);
                 if (IsMagicCircle(skill)) {
-                    atn::EffectManager::instance_->PlayEfp(mMw003eEfp, effect->mPosition, effect->mRotation, scale, color);
+                    atn::EffectManager::instance_->PlayEfp(mMw003eEfp, effect->mPosition, effect->mRotation, scale,
+                                                           color);
                 } else {
-                    atn::EffectManager::instance_->PlayEfp(mSp013cEfp, effect->mPosition, effect->mRotation, scale, color);
+                    atn::EffectManager::instance_->PlayEfp(mSp013cEfp, effect->mPosition, effect->mRotation, scale,
+                                                           color);
                 }
             }
         } else if (IsMagicCircle(skill) || IsRecoverCircle(skill)) {

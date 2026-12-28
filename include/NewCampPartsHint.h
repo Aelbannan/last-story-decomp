@@ -19,7 +19,8 @@ struct TutorialInfo;
 
 // sizeof 0x1A0. Creator 0x80514724, constructor 0x80514788, destructor 0x80514AB0, vtable 0x807933C8.
 // A member typed int that is only cleared or tested may be a pointer or a flag; addresses name one access.
-// The names of the members are descriptive, except those with the word of a layout, csv file or debug label behind them.
+// The names of the members are descriptive, except those with the word of a layout,
+// csv file or debug label behind them.
 class NewCampPartsHint : public NewCampPartsBase {
 public:
     enum { PART_NUM = 12, CATEGORY_NUM = 7, ROW_NUM = 10 };

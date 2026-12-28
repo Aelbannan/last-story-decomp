@@ -58,11 +58,11 @@ inline bool EnemyQuarkSecond::IsMotionFrame(float start, float end) const {
 
 EnemyQuarkSecond::EnemyQuarkSecond(atn::Task* parent, const gs::NpcSetPoint* point)
     : EnemyTask(parent, point->mCharaId), mTarget(0), mActionState(0), mActionTimer(0), mBarrierState(0),
-      mAttackWaitTimer(0), mType4Player(0), mType4Chants(false), mSonicSkill(0), mMode(0), mRangeIndex0(0), mRangeIndex1(0),
-      mRangeIndex2(0), mBarrierDone(false), mSonicActive(false), mSonicRadius(0.0f), mExtraActionNext(0), mExtraActionKind(0), mAttackCount(0),
-      mDownCount(150), mStundUpDamageCount(10), mDownHitCount(0), mUnk16B0(false), mGatheringBurstNext(false),
-      mUnk16B2(false),
-      mUnk16B3(true), mIsAppearing(false), mBurstHitCount(0), mGatheringBurstCount(15), mGatheringTime(1200), mThird(0), mDebugDisp(0),
+      mAttackWaitTimer(0), mType4Player(0), mType4Chants(false), mSonicSkill(0), mMode(0), mRangeIndex0(0),
+      mRangeIndex1(0), mRangeIndex2(0), mBarrierDone(false), mSonicActive(false), mSonicRadius(0.0f),
+      mExtraActionNext(0), mExtraActionKind(0), mAttackCount(0), mDownCount(150), mStundUpDamageCount(10),
+      mDownHitCount(0), mUnk16B0(false), mGatheringBurstNext(false), mUnk16B2(false), mUnk16B3(true),
+      mIsAppearing(false), mBurstHitCount(0), mGatheringBurstCount(15), mGatheringTime(1200), mThird(0), mDebugDisp(0),
       mShockExpandSonicWave(8.0f), mSonicRadiusMax(300.0f), mAttakedInStick(10), mSwordDirectionLine(150.0f),
       mSwordThrowTime(30) {
     mBoss = 1;
@@ -701,7 +701,8 @@ void EnemyQuarkSecond::UpdateLaser() {
             mActionState++;
             atn::EffectManager::GetInstance()->GroupClear(this, 1000, 1);
             atn::eff::nbEffGroup(this, 1000);
-            atn::EffectManager::GetInstance()->PlayEfp(mBs054aEfp, &mModel, atn::constant::VEC3_ZERO, atn::constant::VEC3_ZERO, 1.0f);
+            atn::EffectManager::GetInstance()->PlayEfp(mBs054aEfp, &mModel, atn::constant::VEC3_ZERO,
+                                                       atn::constant::VEC3_ZERO, 1.0f);
         }
     } else if (mActionState == 1) {
         if (mModel.GetMotionFrame(0) >= 75.0f) {
@@ -797,7 +798,8 @@ void EnemyQuarkSecond::UpdateBurst() {
             atn::static_vector<CharaTask*, 32> targets;
             for (PlayerTask* player = PlayerManager::Order()->GetCharaTop(); player != 0;
                  player = player->GetNext()) {
-                if (player->IsLiving() && !player->IsUntargetable() && !IsSameSide(player, 1) && player->mAIData.mBattleMode != 0) {
+                if (player->IsLiving() && !player->IsUntargetable() && !IsSameSide(player, 1) &&
+                    player->mAIData.mBattleMode != 0) {
                     targets.push_back(player);
                 }
             }
@@ -812,10 +814,9 @@ void EnemyQuarkSecond::UpdateBurst() {
                     param.mTurnAngleMax = 1.2566371f;
                     param.mStraightTime = 0.0f;
                     param.mHitId = hitId;
-                    BattleTask::Order()->Throw(this, db::GetSkill(mBurstSkill->mEffect.mSubSkillId), GetCapsuleCenter(), direction,
-                                                     &param,
-                                                     Bullet::FLAG_ONLY_CHARAS | Bullet::FLAG_STAY |
-                                                     Bullet::FLAG_ONLY_TARGET, 0, 0.0f, 1.0f);
+                    BattleTask::Order()->Throw(
+                        this, db::GetSkill(mBurstSkill->mEffect.mSubSkillId), GetCapsuleCenter(), direction, &param,
+                        Bullet::FLAG_ONLY_CHARAS | Bullet::FLAG_STAY | Bullet::FLAG_ONLY_TARGET, 0, 0.0f, 1.0f);
                 }
             }
         }
@@ -952,7 +953,8 @@ void EnemyQuarkSecond::UpdateHomingSword() {
                 for (int i = 0; i < 5; i++) {
                     CharaTask* target = targets[i % targets.size()];
                     atn::Vector3 direction(0.0f, 1.0f, 0.0f);
-                    direction.Transform(atn::EulerMatrix(0.0f, mRotation.y, (float)M_PI * ((i + 0.5f) / 5.0f) - (float)M_PI / 2.0f));
+                    direction.Transform(
+                        atn::EulerMatrix(0.0f, mRotation.y, (float)M_PI * ((i + 0.5f) / 5.0f) - (float)M_PI / 2.0f));
                     atn::Vector3 position = mModel.GetNodeMatrix("spine")->GetTranslation();
                     HomingParam param;
                     param.mTarget = target;
@@ -1036,7 +1038,8 @@ void EnemyQuarkSecond::UpdateBulletRain() {
                  player = player->GetNext()) {
                 for (int i = 0; i < 3; i++) {
                     atn::Vector3 target = player->mPosition;
-                    target += atn::Vector3(GetRandomFloat(-20.0f, 20.0f), GetRandomFloat(-20.0f, 20.0f), GetRandomFloat(-20.0f, 20.0f));
+                    target += atn::Vector3(GetRandomFloat(-20.0f, 20.0f), GetRandomFloat(-20.0f, 20.0f),
+                                           GetRandomFloat(-20.0f, 20.0f));
                     atn::Vector3 direction = target - position;
                     direction.Normalize();
                     BattleTask::Order()->Throw(this, mRainSkill[rand() % 2],
@@ -1146,7 +1149,8 @@ void EnemyQuarkSecond::UpdateGatheringBurst() {
             for (unsigned int i = 0; i < mTakenBulletSkills.size(); i++) {
                 const db::Skill* skill = mTakenBulletSkills[i];
                 atn::Vector3 direction = targets[rand() % targets.size()]->mPosition - position;
-                direction += atn::Vector3(GetRandomFloat(-5.0f, 5.0f), GetRandomFloat(-5.0f, 5.0f), GetRandomFloat(-5.0f, 5.0f));
+                direction +=
+                    atn::Vector3(GetRandomFloat(-5.0f, 5.0f), GetRandomFloat(-5.0f, 5.0f), GetRandomFloat(-5.0f, 5.0f));
                 direction.Normalize();
                 BattleTask::Order()->Throw(this, skill, position, direction, 0, 0, 0, 0.0f, 1.0f);
             }
@@ -1318,7 +1322,8 @@ void EnemyQuarkSecond::StartLaser() {
     mActionMode = ACTION_MODE_LASER;
     atn::eff::nbEffGroup(this, 1000);
     StartMotion(327, 0, 2.0f);
-    atn::EffectManager::GetInstance()->PlayEfp(mBs054dEfp, &mModel, atn::constant::VEC3_ZERO, atn::constant::VEC3_ZERO, 1.0f);
+    atn::EffectManager::GetInstance()->PlayEfp(mBs054dEfp, &mModel, atn::constant::VEC3_ZERO, atn::constant::VEC3_ZERO,
+                                               1.0f);
     atn::Vector3 target = mTarget->GetModel()->GetNodeMatrix("spine")->GetTranslation();
     atn::Vector3 position = mModel.GetNodeMatrix("head")->GetTranslation();
     mLaserDirection = target - position;

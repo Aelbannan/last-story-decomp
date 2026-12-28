@@ -93,8 +93,9 @@ public:
     void Shoot(const BulletParam& param, const atn::Vector3& position, const atn::Vector3& direction,
                CharaTask* owner, int hitId, unsigned int flags, float speed);  // 0x8010EE78, name descriptive
     // The same for a skill effect in place of the owner.
+    // 0x8010EFC8, name descriptive
     void ShootFromEffect(const BulletParam& param, const atn::Vector3& position, const atn::Vector3& direction,
-                         SkillEffect* effect, int hitId, unsigned int flags, float speed);  // 0x8010EFC8, name descriptive
+                         SkillEffect* effect, int hitId, unsigned int flags, float speed);
     // The same with only the type of the owner.
     void ShootFromType(const BulletParam& param, const atn::Vector3& position, const atn::Vector3& direction,
                        int ownerType, int hitId, unsigned int flags, float speed);  // 0x8010EFF0, name descriptive

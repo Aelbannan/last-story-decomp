@@ -9,8 +9,8 @@ class Matrix4x4 {
 public:
     Matrix4x4() {}
     // Inline asm like the one of operator=; the game's copies do not go through that function. Both use pointers to
-    // float: with pointers to the class every copy counts one instruction more for the scheduler and the registers of the
-    // copy loops are swapped (0x80513EC8, 0x80090C58).
+    // float: with pointers to the class every copy counts one instruction more for the scheduler and the registers of
+    // the copy loops are swapped (0x80513EC8, 0x80090C58).
     Matrix4x4(const Matrix4x4& other) {
         register const float* src = (const float*)&other;
         register float* dst = (float*)this;

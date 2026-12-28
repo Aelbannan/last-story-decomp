@@ -42,10 +42,11 @@ public:
     virtual ~SaveLoad();         // slot 0, 0x80502368
     virtual void Execute();  // slot 2, 0x80502460
 
-    static SaveLoad* SetTask(atn::Task* parent);        // 0x80502100, the name follows the other tasks
-    void TakeSaveData();                                // 0x8050270C, name descriptive: takes over the save data for the next GameTask
-    void WriteSaveData();                               // 0x80502730, name descriptive: writes the save data back to its slot
-    int IsProcessing() const;                           // 0x8050284C, name descriptive: is something being loaded or saved
+    static SaveLoad* SetTask(atn::Task* parent);  // 0x80502100, the name follows the other tasks
+    // 0x8050270C, name descriptive: takes over the save data for the next GameTask
+    void TakeSaveData();
+    void WriteSaveData();                         // 0x80502730, name descriptive: writes the save data back to its slot
+    int IsProcessing() const;                     // 0x8050284C, name descriptive: is something being loaded or saved
     int AddRequest(RequestType type, void* buffer, int size);  // 0x80502874, name descriptive: adds a request
 
     GameSaveData* GetSaveData() const { return mSaveData; }  // 0x804D610C

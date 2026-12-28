@@ -21,9 +21,9 @@ static wchar_t* sSkillGrowthText;
 
 }  // namespace db
 
-// In the loops over the texts the tests for ';' and '#' are inferred: '\0' alone decides, so they leave no instructions. But
-// the compiler then joins the tests of the first character and does not optimise the loop around them, as in the game. The
-// loops over the numbers above have the same test.
+// In the loops over the texts the tests for ';' and '#' are inferred: '\0' alone decides, so they leave no
+// instructions. But the compiler then joins the tests of the first character and does not optimise the loop around
+// them, as in the game. The loops over the numbers above have the same test.
 void LoadSkillGrowth() {
     atn::Csv csv;
     atn::CsvU textCsv;

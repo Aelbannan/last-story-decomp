@@ -173,7 +173,8 @@ void PickTask::Execute() {
             }
         }
 
-        if (safe == 0 && GameTask::instance_ != 0 && GameTask::instance_->GetGlobalFlag(0xD8) == 1 && activeCount == 1) {
+        if (safe == 0 && GameTask::instance_ != 0 && GameTask::instance_->GetGlobalFlag(0xD8) == 1 &&
+            activeCount == 1) {
             if ((player->mPosition - chara->mPosition).GetSquareLength() < 4900.0f) {
                 safe = 1;
             }
@@ -289,8 +290,8 @@ void PickTask::Execute() {
                 } else if (seesPlayer == 0) {
                     pick.SetState(chara, 2);
                 } else if (seesPlayer != 0) {
-                    // Inferred: this test is always true here and leaves no instructions. But the compiler then joins the
-                    // two tests and does not optimise the loop around them, as in the game.
+                    // Inferred: this test is always true here and leaves no instructions. But the compiler then joins
+                    // the two tests and does not optimise the loop around them, as in the game.
                     pick.mSightFrame++;
                     if (pick.mSightFrame > 150) {
                         spottedPlayer = 1;

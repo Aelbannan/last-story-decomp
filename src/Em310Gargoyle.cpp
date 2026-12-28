@@ -268,7 +268,8 @@ void Em310Gargoyle::Draw() {
                 scene->FindPoint(mBattleParam.mDivePoints[i].mStart)->mPosition + direction, 1000.0f, color.ToArgb());
             char text[32];
             sprintf(text, "rot[%d]%f", i,
-                    atn::RadToDeg((atn::GetRotationFromDirection(mBattleParam.mDiveDirections[i]) - mRotation).GetNormalize().y));
+                    atn::RadToDeg(
+                        (atn::GetRotationFromDirection(mBattleParam.mDiveDirections[i]) - mRotation).GetNormalize().y));
             atn::DrawHelper::GetInstance()->DrawFont(300.0f, 100 + i * 10, 1000.0f, 20.0f, 10.0f, text, color.ToArgb(),
                                                      1, 1, 0.0f, 0);
         }
@@ -386,7 +387,8 @@ void Em310Gargoyle::FlyOnRoute() {
             if (now.GetSquareLength() > 0.001f && after.GetSquareLength() > 0.001f) {
                 now.Normalize();
                 after.Normalize();
-                if (atn::GetRotationFromDirection(after).x - atn::GetRotationFromDirection(now).x < -0.2617994f && atn::GetRotationFromDirection(after).x < -0.17453292f) {
+                if (atn::GetRotationFromDirection(after).x - atn::GetRotationFromDirection(now).x < -0.2617994f &&
+                    atn::GetRotationFromDirection(after).x < -0.17453292f) {
                     mModel.SetMotion(0, 319, 0.0f, 0, 0, 0.1f, 1);
                 }
             }

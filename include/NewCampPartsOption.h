@@ -23,7 +23,8 @@ struct ItemText;
 
 // sizeof 0x14C0. Creator 0x80521E20, constructor 0x80521E84, destructor 0x805227D0, vtable 0x80793610.
 // The settings page of the camp menu.
-// The names of the members are descriptive, except those with the word of a layout, csv file or debug label behind them.
+// The names of the members are descriptive, except those with the word of a layout,
+// csv file or debug label behind them.
 class NewCampPartsOption : public NewCampPartsBase {
 public:
     // The enumerators are descriptive.
@@ -136,17 +137,18 @@ public:
     virtual void ResetFrameOn();                       // slot 16, 0x8052624C
     virtual int IsLoading();                           // slot 17, 0x80522878
 
-    void ReadCommandNames();                    // 0x8052293C, name descriptive: reads the names of the commands
-    void ExchangeCommandNames();                // 0x80522DDC, name descriptive: exchanges the names of exchanged commands
-    void SetCommandNames(int setting);          // inlined in 0x805233FC, the name is descriptive
-    void SaveSettings();                        // 0x805251D0, name descriptive: stores the settings in the SetConfig
-    void LoadSettings();                        // 0x8052549C, name descriptive: reads the settings from the SetConfig
-    void SetState(int state, int isLast);       // 0x805256C8, isLast puts the cursor on the last item
-    void UpdatePage();                          // 0x80525804, name descriptive: STATE_PAGE
-    void UpdateItems(int num, int first);       // 0x80525A0C, name descriptive: moves through the items of a page and changes them
-    void UpdateCommand();                       // 0x80525F0C, name descriptive: STATE_COMMAND
-    void UpdateDefault();                       // STATE_DEFAULT; inlined in 0x80524E84, the name is descriptive
-    void CheckDefault();                        // asks for the defaults; inlined in 0x80524E84, the name is descriptive
+    void ReadCommandNames();               // 0x8052293C, name descriptive: reads the names of the commands
+    void ExchangeCommandNames();           // 0x80522DDC, name descriptive: exchanges the names of exchanged commands
+    void SetCommandNames(int setting);     // inlined in 0x805233FC, the name is descriptive
+    void SaveSettings();                   // 0x805251D0, name descriptive: stores the settings in the SetConfig
+    void LoadSettings();                   // 0x8052549C, name descriptive: reads the settings from the SetConfig
+    void SetState(int state, int isLast);  // 0x805256C8, isLast puts the cursor on the last item
+    void UpdatePage();                     // 0x80525804, name descriptive: STATE_PAGE
+    // 0x80525A0C, name descriptive: moves through the items of a page and changes them
+    void UpdateItems(int num, int first);
+    void UpdateCommand();                  // 0x80525F0C, name descriptive: STATE_COMMAND
+    void UpdateDefault();                  // STATE_DEFAULT; inlined in 0x80524E84, the name is descriptive
+    void CheckDefault();                   // asks for the defaults; inlined in 0x80524E84, the name is descriptive
 
 private:
     // Inlined; the names are descriptive.

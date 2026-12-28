@@ -14,7 +14,8 @@ class CharaTask;
 namespace gmk {
 
 // sizeof 0x138 (allocation in 0x80400728). Vtable 0x8078D130.
-// Names of members and nested types: a word of the csv file or of the debug menu is real, every other one is descriptive.
+// Names of members and nested types: a word of the csv file or of the debug menu is real,
+// every other one is descriptive.
 // The same is true for the functions, apart from those that the RSO names.
 class Leaf : public GimmickCommon {
 public:
@@ -67,8 +68,10 @@ private:
     void UpdateChara();
     void BlowPieces(CharaTask* chara);
     void MovePieces();
-    void UpdateFalling();  // 0x80402764, only calls UpdateWind: the function of type 1, whose pieces fall below the floor; name descriptive
-    unsigned int mLeafState;          // +0xF4, compared unsigned at 0x804009D8, debug label "state", which is also the label of mState
+    // 0x80402764, only calls UpdateWind: the function of type 1, whose pieces fall below the floor; name descriptive
+    void UpdateFalling();
+    unsigned int mLeafState;          // +0xF4, compared unsigned at 0x804009D8, debug label "state", which is also the
+                                      // label of mState
     int mType;                        // +0xF8, debug label "type"
     atn::Vector3 mWindDir;            // +0xFC, debug label "winddir"
     float mWindVel;                   // +0x108, debug label "windvel"

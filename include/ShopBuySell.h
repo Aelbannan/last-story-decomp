@@ -11,7 +11,8 @@ class D2A_TaskInstance;
 
 // sizeof 0x25C98. Creator 0x80584FE8, constructor 0x80585084, destructor 0x8058530C, vtable 0x80796864.
 // A member typed int that is only cleared or tested may be a pointer or a flag; addresses name one access.
-// The names of the members are descriptive, except those with the word of a layout, csv file or debug label behind them.
+// The names of the members are descriptive, except those with the word of a layout,
+// csv file or debug label behind them.
 class ShopBuySell : public ShopBase {
 public:
     // More values of mState, names descriptive from UpdateBuyList and UpdateBuyCount.
@@ -21,7 +22,8 @@ public:
 
     enum { MEMBER_MAX = 7, PARAM_MAX = 3 };
 
-    static ShopBuySell* CreateInstance(atn::Task* parent, int shopType, int shopNo, int town);  // 0x80584FE8, name descriptive, creates gShopBuySell
+    // 0x80584FE8, name descriptive, creates gShopBuySell
+    static ShopBuySell* CreateInstance(atn::Task* parent, int shopType, int shopNo, int town);
 
     ShopBuySell(atn::Task* parent, int shopType, int shopNo, int town);
     virtual ~ShopBuySell();           // slot 0, 0x8058530C
@@ -33,15 +35,17 @@ public:
     virtual int GetShopType();        // slot 13, 0x80586DAC
 
 private:
-    void UpdateTopMenu();                                // 0x80585D0C, name descriptive: state 4, top menu
-    void UpdateBuyList();                                // 0x80585E84, name descriptive: state 7, buy list
-    void UpdateBuyCount();                               // 0x80585FD8, name descriptive: state 8, buy count
-    void DrawLastState();                                // 0x805860F4, name descriptive: states 2 and 3, draws the page of mLastState
-    void DrawBuyList();                                  // 0x80586220, name descriptive: draws the buy list
-    void DrawPartyStatus(int itemId);                    // 0x80586624, name descriptive: draws party status comparison
-    void DrawMemberStatus(int itemId, int playerType, int row);  // 0x805866F8, name descriptive: draws one member's status comparison
+    void UpdateTopMenu();              // 0x80585D0C, name descriptive: state 4, top menu
+    void UpdateBuyList();              // 0x80585E84, name descriptive: state 7, buy list
+    void UpdateBuyCount();             // 0x80585FD8, name descriptive: state 8, buy count
+    void DrawLastState();              // 0x805860F4, name descriptive: states 2 and 3, draws the page of mLastState
+    void DrawBuyList();                // 0x80586220, name descriptive: draws the buy list
+    void DrawPartyStatus(int itemId);  // 0x80586624, name descriptive: draws party status comparison
+    // 0x805866F8, name descriptive: draws one member's status comparison
+    void DrawMemberStatus(int itemId, int playerType, int row);
 
-    atn::D2A_Task* mTopBase;                       // +0x25B68, /data/d2anime/shop_sell_top_base.d2a, /data/d2anime/shop_material_top_base.d2a
+    atn::D2A_Task* mTopBase;                       // +0x25B68, /data/d2anime/shop_sell_top_base.d2a,
+                                                   // /data/d2anime/shop_material_top_base.d2a
     atn::D2A_Task* mStatusBase;                    // +0x25B6C, /data/d2anime/shop_material_status_base.d2a
     atn::D2A_Task* mStatusList[MEMBER_MAX];        // +0x25B70, /data/d2anime/shop_material_status_list.d2a
     Layout* mStatusUp[MEMBER_MAX][PARAM_MAX];      // +0x25B8C, data/d2anime/shop_status_up_loop.d2a

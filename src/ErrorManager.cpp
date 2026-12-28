@@ -512,8 +512,8 @@ void ErrorManager::Update() {
         error = ERROR_DVD_RETRY;
         break;
     }
-    // A message of the drive stays while __DVDGetDriveStatus() is 0, one of the Wii Remote while the home button menu is
-    // open.
+    // A message of the drive stays while __DVDGetDriveStatus() is 0,
+    // one of the Wii Remote while the home button menu is open.
     if (error == ERROR_NONE) {
         if (mError >= ERROR_DVD_FATAL && mError <= ERROR_DVD_RETRY && __DVDGetDriveStatus() == 0) {
             error = mError;

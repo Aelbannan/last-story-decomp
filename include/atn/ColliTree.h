@@ -23,11 +23,14 @@ public:
 
     void LoadRequest(const char* name);
     int IsLoading();
-    int DrawEdges(int color, int attrColor, int unused);  // 0x80059240, name descriptive: draws the edges, returns the vertex count
+    // 0x80059240, name descriptive: draws the edges, returns the vertex count
+    int DrawEdges(int color, int attrColor, int unused);
     void InitGrid(ColliVec* grid);  // 0x80058EE4, name descriptive, called for the active trees by 0x8004D124
 
 private:
-    int DrawNodeEdges(int unused1, int unused2, int count, ColliTreeNode* node, int unusedColor, int attrColor, int unused3);  // 0x80059264, name descriptive
+    // 0x80059264, name descriptive
+    int DrawNodeEdges(int unused1, int unused2, int count, ColliTreeNode* node, int unusedColor, int attrColor,
+                      int unused3);
 
     LH_ColliTree mHandle;   // +0x3C
     // Inlined in 0x80058EE4, the name is descriptive.

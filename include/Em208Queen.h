@@ -41,19 +41,19 @@ public:
     virtual atn::Vector3 GetTargetPosition(int kind) const;  // slot 23 0x802CCAAC
     virtual void ControlDead();                           // slot 57 0x802CC0F4
 
-    void UpdateMove();                                                            // 0x802C9880, name descriptive, moves
-    void SelectAttack();                                                          // 0x802C9BF8, name descriptive, chooses an attack
-    void UpdateJump();                                                            // 0x802CA490, name descriptive, action 7, jump
-    void UpdateCatch();                                                           // 0x802CA8C0, name descriptive, action 9, catches
-    void UpdateEating();                                                          // 0x802CAFB8, name descriptive, action 11, eats
-    void UpdateSpitOut();                                                         // 0x802CB1CC, name descriptive, action 12, spits out
-    void UpdateBite();                                                            // 0x802CB43C, name descriptive, action 13, bites
-    void UpdateDown();                                                            // 0x802CB74C, name descriptive, action 14, down
-    void UpdateTackle();                                                          // 0x802CB8A0, name descriptive, action 15, tackle
-    void StartJump(int fixed, atn::Vector3 position);                             // 0x802CC19C, name descriptive, starts action 7
-    void StartDown();                                                             // 0x802CC39C, name descriptive, starts action 14
-    void StartTackle(int next, CharaTask* target);                                // 0x802CC4C8, name descriptive, starts action 15
-    void StartDeath();                                                            // 0x802CC708, name descriptive, dies
+    void UpdateMove();                                 // 0x802C9880, name descriptive, moves
+    void SelectAttack();                               // 0x802C9BF8, name descriptive, chooses an attack
+    void UpdateJump();                                 // 0x802CA490, name descriptive, action 7, jump
+    void UpdateCatch();                                // 0x802CA8C0, name descriptive, action 9, catches
+    void UpdateEating();                               // 0x802CAFB8, name descriptive, action 11, eats
+    void UpdateSpitOut();                              // 0x802CB1CC, name descriptive, action 12, spits out
+    void UpdateBite();                                 // 0x802CB43C, name descriptive, action 13, bites
+    void UpdateDown();                                 // 0x802CB74C, name descriptive, action 14, down
+    void UpdateTackle();                               // 0x802CB8A0, name descriptive, action 15, tackle
+    void StartJump(int fixed, atn::Vector3 position);  // 0x802CC19C, name descriptive, starts action 7
+    void StartDown();                                  // 0x802CC39C, name descriptive, starts action 14
+    void StartTackle(int next, CharaTask* target);     // 0x802CC4C8, name descriptive, starts action 15
+    void StartDeath();                                 // 0x802CC708, name descriptive, dies
     // 0x802CC834, name descriptive: damages the gimmicks in front
     void DamageGimmicks(atn::Vector3 position, int damage, float distance, float angle);
     bool IsEating() const;  // 0x802CCA0C, name descriptive, is it eating

@@ -24,7 +24,8 @@ inline float GetDistance(const atn::Vector3& a, const atn::Vector3& b) {
     return (b - a).GetLength();
 }
 
-// Limits a value. The instance for float is weak at 0x80552434, behind the other weak functions of 0x80551198: a template.
+// Limits a value. The instance for float is weak at 0x80552434,
+// behind the other weak functions of 0x80551198: a template.
 // The names are descriptive.
 template <typename T>
 inline T Clamp(T value, T min, T max) {
@@ -997,7 +998,8 @@ int ActionActorNode::Notify(Action* action, int mode) {
             int nodeNo = model->GetNodeNoByCrc(action->GetParamInt(0), 0);
             model->GetNodeVariation(chunk->mNodes[nodeNo]->mName);
             atn::Vector3 scale(1.0f, 1.0f, 1.0f);
-            model->SetNodeVariation(chunk->mNodes[nodeNo]->mName, atn::constant::VEC3_ZERO, atn::constant::VEC3_ZERO, scale, 0);
+            model->SetNodeVariation(chunk->mNodes[nodeNo]->mName, atn::constant::VEC3_ZERO, atn::constant::VEC3_ZERO,
+                                    scale, 0);
             actor->mResetNodes = 1;
         }
         break;
@@ -1373,9 +1375,12 @@ int ActionActorMaterial::Update(Action* action) {
             goal.b = action->GetParamFloat(5);
             atn::Color from = actor->GetLastColor(materialNo);
             float frame = action->GetSequence()->GetFrame();
-            atn::Color color = atn::Color(model->GetMaterialVariation(chunk->mMaterialNames[materialNo])->GetMatColor());
-            atn::Color ambColor = atn::Color(model->GetMaterialVariation(chunk->mMaterialNames[materialNo])->GetAmbColor());
-            atn::Color specColor = atn::Color(model->GetMaterialVariation(chunk->mMaterialNames[materialNo])->GetSpecColor());
+            atn::Color color = atn::Color(
+                model->GetMaterialVariation(chunk->mMaterialNames[materialNo])->GetMatColor());
+            atn::Color ambColor = atn::Color(
+                model->GetMaterialVariation(chunk->mMaterialNames[materialNo])->GetAmbColor());
+            atn::Color specColor = atn::Color(
+                model->GetMaterialVariation(chunk->mMaterialNames[materialNo])->GetSpecColor());
             float rate = 1.0f;
             if (frame <= start + fadeIn && fadeIn >= 1) {
                 float rest = GetFadeInRest(action);
@@ -1482,7 +1487,8 @@ int ActionActorMaterial::Notify(Action* action, int mode) {
                 isReset = 1;
             }
             if (!isReset) {
-                atn::Color color = atn::Color(model->GetMaterialVariation(chunk->mMaterialNames[materialNo])->GetMatColor());
+                atn::Color color = atn::Color(
+                    model->GetMaterialVariation(chunk->mMaterialNames[materialNo])->GetMatColor());
                 int visible = model->IsMaterialVisible(atn::crc32(chunk->mMaterialNames[materialNo]));
                 actor->mStartColors[materialNo] = atn::Color(color);
                 actor->mStartVisibles[materialNo] = visible;

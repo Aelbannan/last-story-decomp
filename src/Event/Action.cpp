@@ -288,7 +288,8 @@ float Action::GetForce(float rate) const {
             if (mForcePoints[i].mRate == mForcePoints[i + 1].mRate) {
                 return 0.5f * (mForcePoints[i].mForce + mForcePoints[i + 1].mForce);
             }
-            return (rate - mForcePoints[i].mRate) / (mForcePoints[i + 1].mRate - mForcePoints[i].mRate) * (mForcePoints[i + 1].mForce - mForcePoints[i].mForce) +
+            return (rate - mForcePoints[i].mRate) / (mForcePoints[i + 1].mRate - mForcePoints[i].mRate) *
+                       (mForcePoints[i + 1].mForce - mForcePoints[i].mForce) +
                    mForcePoints[i].mForce;
         }
     }
@@ -299,8 +300,8 @@ void Action::SetParamInt(int index, int value) {
     GetParam(index)->mInt = value;
 }
 
-// Removed by the linker. Reconstructed from the "." and the two errors of basic_string at 0x8075D960, the last texts of this
-// file; Channel, Section, Label and Cut have the same. The name and body are not proven.
+// Removed by the linker. Reconstructed from the "." and the two errors of basic_string at 0x8075D960, the last texts of
+// this file; Channel, Section, Label and Cut have the same. The name and body are not proven.
 std::string GetFullName(const Action* action) {
     std::string name = GetFullName(action->mChannel);
     name += ".";

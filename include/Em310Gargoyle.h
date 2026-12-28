@@ -20,7 +20,8 @@ public:
     // Values of mActionMode from 6 on. Names descriptive, from the functions that start and update them.
     enum { ACTION_MODE_WAIT = 6, ACTION_MODE_FLY_ROUND = 7, ACTION_MODE_DIVE_ATTACK = 8 };
     // Values of one battle against it, sizeof 0x78; one entry of the table at 0x80787F68. The type name is descriptive.
-    // The flags are local flags of GameTask, the points are those of GameScene::mMovePointList (route) and mWarpPointList.
+    // The flags are local flags of GameTask, the points are those of
+    // GameScene::mMovePointList (route) and mWarpPointList.
     struct BattleParam {
         // Two points of GameScene::mWarpPointList, sizeof 0x08.
         struct DivePoints {
@@ -54,12 +55,17 @@ public:
     virtual void InitDamageSphere();                // slot 18 0x8030D5C8
     virtual void UpdateDamageSphere();              // slot 19 0x8030D9F0
 
-    void MoveOnCurve(const atn::Vector3* points, float rate);  // 0x8030B74C, name descriptive: moves along the curve through four points
+    // 0x8030B74C, name descriptive: moves along the curve through four points
+    void MoveOnCurve(const atn::Vector3* points, float rate);
     void FlyOnRoute();                                         // 0x8030B92C, name descriptive: flies along the route
-    void DropRider(CharaTask* rider, const atn::Vector3& direction);  // 0x8030C1A4, name descriptive: lets a rider jump down
-    void UpdateFlyRound();                                     // 0x8030C490, name descriptive: action 7: flies its round
-    void UpdateDiveAttack();                                   // 0x8030CBC0, name descriptive: action 8: dives through one of the point pairs
-    void StartFlyRound(int start);                             // 0x8030CF84, name descriptive: starts action 7, from the first point if start is set
+    // 0x8030C1A4, name descriptive: lets a rider jump down
+    void DropRider(CharaTask* rider, const atn::Vector3& direction);
+    // 0x8030C490, name descriptive: action 7: flies its round
+    void UpdateFlyRound();
+    // 0x8030CBC0, name descriptive: action 8: dives through one of the point pairs
+    void UpdateDiveAttack();
+    // 0x8030CF84, name descriptive: starts action 7, from the first point if start is set
+    void StartFlyRound(int start);
     void StartDiveAttack();                                    // 0x8030D0D8, name descriptive: starts action 8
 
     int mDiveState;                    // +0x14B0, 0x8030A190

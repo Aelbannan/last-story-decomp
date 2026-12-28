@@ -64,14 +64,16 @@ public:
 
     // The names are descriptive.
     void ReadParameter(const char* text, unsigned int size);  // 0x8030DEB0, name descriptive: reads the settings
-    bool IsDamageCountMax() const;                          // 0x8030E490, name descriptive: has it taken mDamageCountMax hits
-    void StartDownMode();                                   // 0x8030E4AC, name descriptive: action mode 13 (down)
-    void RecoverFromDown();                                 // 0x8030E530, name descriptive: gets up again
-    void ClearAttackCounts();                               // 0x8030E5C8, name descriptive: clears the attack count of all servants of the master
-    void UpdateVisible();                                   // 0x8030F380, name descriptive: appears and disappears
-    int CountEnemiesInRange(float radius);                  // 0x8030FEAC, name descriptive: number of enemies of this servant in the radius
-    void StartBreathEffect();                               // 0x8030FFF0, name descriptive: starts the effect of the breath attack
-    void StopBreathEffect();                                // 0x80310084, name descriptive: stops it
+    bool IsDamageCountMax() const;          // 0x8030E490, name descriptive: has it taken mDamageCountMax hits
+    void StartDownMode();                   // 0x8030E4AC, name descriptive: action mode 13 (down)
+    void RecoverFromDown();                 // 0x8030E530, name descriptive: gets up again
+    // 0x8030E5C8, name descriptive: clears the attack count of all servants of the master
+    void ClearAttackCounts();
+    void UpdateVisible();                   // 0x8030F380, name descriptive: appears and disappears
+    // 0x8030FEAC, name descriptive: number of enemies of this servant in the radius
+    int CountEnemiesInRange(float radius);
+    void StartBreathEffect();               // 0x8030FFF0, name descriptive: starts the effect of the breath attack
+    void StopBreathEffect();                // 0x80310084, name descriptive: stops it
 
     Em006DarkMaster* mMaster;   // +0x14D4, master, found by Query
     int mVisible;                    // +0x14D8, is it visible (0x8030F380)
@@ -79,7 +81,8 @@ public:
     int mDamageCount;                // +0x14E0, number of hits taken, up to mDamageCountMax
     float mMoveRadius;               // +0x14E4, debug label "MoveRadius"
     float mAttackLength;             // +0x14E8, debug label "AttackLength"
-    AttackParam mAttackParams[4];    // +0x14EC, by action mode from 9, debug labels "SkillId" (+0x00) and "CoolTime" (+0x08)
+    AttackParam mAttackParams[4];    // +0x14EC, by action mode from 9,
+                                     // debug labels "SkillId" (+0x00) and "CoolTime" (+0x08)
     AttackMotion mAttackMotions[4];  // +0x152C, by action mode from 9
     int mBreathIntervalTimer;        // +0x156C, time until the next breath attack
     int mBreathIntervalInit;         // +0x1570, debug label "BreathIntervalInit"

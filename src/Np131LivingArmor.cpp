@@ -118,8 +118,8 @@ void Np131LivingArmor::Execute() {
                 position.y += 8.0f;
                 atn::EffectManager::instance_->GroupClear(&mStartEff, 0, 1);
                 BattleTask* battle = BattleTask::instance_;
-                battle->Explode(this, db::GetSkill(0x7F1), battle->GetHitId(), mPosition, mRotation, 0.0f, 0, 30, -1, -1,
-                                1.0f);
+                battle->Explode(this, db::GetSkill(0x7F1), battle->GetHitId(), mPosition, mRotation, 0.0f, 0, 30, -1,
+                                -1, 1.0f);
                 SetDead();
                 mExplodeState = 2;
             }
@@ -166,7 +166,8 @@ void Np131LivingArmor::Draw() {
     sGimmickChecked = 0;
     DrawRegister();
     if (Config::instance_->mDrawCharaColli != 0) {
-        atn::DrawHelper::instance_->DrawFan(mPosition.x, 3.0f + mPosition.y, mPosition.z, mRotation.y, 0.0f, 12.0f, (float)M_PI / 2.0f, 20, 0xFFFF0000);
+        atn::DrawHelper::instance_->DrawFan(mPosition.x, 3.0f + mPosition.y, mPosition.z, mRotation.y, 0.0f, 12.0f,
+                                            (float)M_PI / 2.0f, 20, 0xFFFF0000);
     }
 }
 

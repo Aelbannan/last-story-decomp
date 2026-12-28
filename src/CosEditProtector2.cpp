@@ -99,7 +99,8 @@ void CosEditProtector::ExecColorMenu() {
                 if (!GameTask::instance_->GetGlobalFlag(327)) {
                     GameTask::instance_->SetGlobalFlag(327, 1, 0);
                 }
-                if (Inventory::instance_->GetInvisibleItemNum(0) > 0 || Inventory::instance_->GetInvisibleItemNum(1) > 0) {
+                if (Inventory::instance_->GetInvisibleItemNum(0) > 0 ||
+                    Inventory::instance_->GetInvisibleItemNum(1) > 0) {
                     ChangeState(STATE_HIDE_ARMOR);
                 } else {
                     PlaySystemSe(11);

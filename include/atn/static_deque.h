@@ -12,10 +12,11 @@ namespace atn {
 template <typename T, int N>
 class static_deque : public static_container<T, N> {
 public:
-    // Two classes as in the deque of the Microsoft standard library (Dinkumware): the position is in const_iterator, and the
-    // operators of iterator go through a pointer to that base class. The game shows it: the size is read again on each pass
-    // of the loops in BattleTask::Execute (0x800F3EF4), BattleTask::Draw (0x800F5314) and Event::Manager::Play
-    // (0x8047EA34), Draw keeps the copy that `it++` makes, and only `!(a == b)` gives its registers.
+    // Two classes as in the deque of the Microsoft standard library (Dinkumware): the position is in const_iterator,
+    // and the operators of iterator go through a pointer to that base class. The game shows it: the size is read again
+    // on each pass of the loops in BattleTask::Execute (0x800F3EF4), BattleTask::Draw (0x800F5314) and
+    // Event::Manager::Play (0x8047EA34), Draw keeps the copy that `it++` makes,
+    // and only `!(a == b)` gives its registers.
     class const_iterator {
     public:
         const_iterator(const static_deque* deque, unsigned int index) : mDeque(deque), mIndex(index) {}

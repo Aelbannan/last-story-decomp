@@ -40,7 +40,8 @@ public:
 
     void SetState(int state);                // 0x804C8D80, name descriptive: next state
     void EndPrevState();                     // 0x804C9360, name descriptive: ends the previous state
-    int MoveCursor(int columns, int rows);   // 0x804C9C88, name descriptive: moves the cursor, 1 for the A button, 2 for B
+    // 0x804C9C88, name descriptive: moves the cursor, 1 for the A button, 2 for B
+    int MoveCursor(int columns, int rows);
     void UpdateSlots();                      // 0x804C9EF8, name descriptive: input of the slots
     void UpdateMessages();                   // 0x804CA250, name descriptive: input of the messages
     void SetGroupPositions();                // 0x804CAAE8, name descriptive: places the lists of categories and groups

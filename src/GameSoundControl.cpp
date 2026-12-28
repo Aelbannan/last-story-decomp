@@ -89,7 +89,8 @@ void GameSoundControl::Execute() {
             atn::FadeCapture* fadeCapture = game->GetFadeCapture();
             if (fadeCapture->mActive != 0) {
                 if ((fadeCapture->IsFadeIn() && fadeCapture->mTime - fadeCapture->mStart <= 0) ||
-                    (fadeCapture->IsFadeOut() && fadeCapture->mTime - fadeCapture->mDuration - fadeCapture->mStart >= 0)) {
+                    (fadeCapture->IsFadeOut() &&
+                     fadeCapture->mTime - fadeCapture->mDuration - fadeCapture->mStart >= 0)) {
                     mute = 1;
                 }
             }

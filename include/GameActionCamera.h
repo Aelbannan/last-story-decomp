@@ -40,9 +40,11 @@ public:
     GameActionCamera();  // 0x80378474
 
     void SetTarget(int type, CharaTask* chara, const atn::Vector3& position);  // 0x80378610, name descriptive
-    void AddChara(CharaTask* chara, const atn::Vector3& position, const atn::Vector3& rotation, int skillNum);   // 0x8037865C, name descriptive
+    // 0x8037865C, name descriptive
+    void AddChara(CharaTask* chara, const atn::Vector3& position, const atn::Vector3& rotation, int skillNum);
     void ClearCharas();           // 0x803786F0, name descriptive: removes the characters
-    void Start(int frame);        // 0x803786FC, name descriptive: starts; the other camera is left within this number of frames
+    // 0x803786FC, name descriptive: starts; the other camera is left within this number of frames
+    void Start(int frame);
     void SaveCameraMode();        // 0x80378CAC, name descriptive: saves the mode of the GameCamera
     void Stop();                  // 0x80378CCC, name descriptive: stops
     void Update();                // 0x803792F0, name descriptive: moves the camera, every frame

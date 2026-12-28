@@ -137,8 +137,8 @@ void ReadMotionCommands(MotionCommandData* sub, char* buffer, unsigned int size)
 }  // namespace atn
 
 CharaMotionCommand::CharaMotionCommand()
-    : mOwner(0), mUnk0C(0), mEnabled(1), mSeEnabled(1), mHasCommands(1), mData(0), mLoopEfp(0), mLoopSoundMtx(0), mMotionCrc(0) {
-}
+    : mOwner(0), mUnk0C(0), mEnabled(1), mSeEnabled(1), mHasCommands(1), mData(0), mLoopEfp(0), mLoopSoundMtx(0),
+      mMotionCrc(0) {}
 
 CharaMotionCommand::~CharaMotionCommand() {
 }
@@ -279,11 +279,12 @@ int CharaMotionCommand::ExecCommands(const atn::MotionCommandData* data, int* fo
         // Is the frame reached now, also after the end of a loop.
         if (fabsf(frame - command.mFrame) < FLT_EPSILON ||
             (frame < command.mFrame && frame + step > command.mFrame && (!isLoop || frame + step < endFrame)) ||
-            (frame >= 0.0f && frame - step < 0.0f && (endFrame + (frame - step) < command.mFrame || command.mFrame < frame))) {
+            (frame >= 0.0f && frame - step < 0.0f &&
+             (endFrame + (frame - step) < command.mFrame || command.mFrame < frame))) {
             switch (command.mType) {
             case atn::MotionCommandData::TYPE_EFF_ATR:
-                ColliAttrManager::instance_->PlayEffByName(data->mSeNames[command.mIndex].c_str(), mOwner, command.mUseNode,
-                                                           command.mNodeCrc, command.mOffset);
+                ColliAttrManager::instance_->PlayEffByName(data->mSeNames[command.mIndex].c_str(), mOwner,
+                                                           command.mUseNode, command.mNodeCrc, command.mOffset);
                 played = 1;
                 break;
             case atn::MotionCommandData::TYPE_EFF:
@@ -291,14 +292,14 @@ int CharaMotionCommand::ExecCommands(const atn::MotionCommandData* data, int* fo
                 if (command.mUseNode != 0) {
                     const atn::Matrix3x4* matrix = model->GetNodeMatrixByCrc(command.mNodeCrc);
                     if (matrix != 0) {
-                        atn::EffectManager::GetInstance()->PlayEx(&data->mEffs[command.mIndex], -1, 5, matrix, &command.mOffset, 0,
-                                                              command.mScale, 0, 0, -1, 1);
+                        atn::EffectManager::GetInstance()->PlayEx(&data->mEffs[command.mIndex], -1, 5, matrix,
+                                                                  &command.mOffset, 0, command.mScale, 0, 0, -1, 1);
                     }
                 } else {
                     atn::Vector3 position = mOwner->mPosition + command.mOffset;
                     atn::Vector3 rotation = mOwner->mRotation;
-                    atn::EffectManager::GetInstance()->PlayEx(&data->mEffs[command.mIndex], -1, 0, 0, &position, &rotation,
-                                                          command.mScale, 0, 0, -1, 1);
+                    atn::EffectManager::GetInstance()->PlayEx(&data->mEffs[command.mIndex], -1, 0, 0, &position,
+                                                              &rotation, command.mScale, 0, 0, -1, 1);
                 }
                 played = 1;
                 break;
@@ -326,14 +327,15 @@ int CharaMotionCommand::ExecCommands(const atn::MotionCommandData* data, int* fo
                         target = mOwner->GetModel();
                     }
                     if (target != 0) {
-                        atn::EffectManager::instance_->PlayEfp(data->mEfps[command.mIndex], target, command.mOffset, rotation,
-                                                               command.mScale);
+                        atn::EffectManager::instance_->PlayEfp(data->mEfps[command.mIndex], target, command.mOffset,
+                                                               rotation, command.mScale);
                     }
                 } else {
                     atn::Vector3 position =
                         mOwner->mPosition + command.mOffset * atn::RotMatrixY(mOwner->mRotation.y);
                     atn::Vector3 rotation = mOwner->mRotation;
-                    atn::EffectManager::instance_->PlayEfp(data->mEfps[command.mIndex], position, rotation, command.mScale);
+                    atn::EffectManager::instance_->PlayEfp(data->mEfps[command.mIndex], position, rotation,
+                                                           command.mScale);
                 }
                 if ((command.mArgument & 1) == 1) {
                     atn::EffectManager::instance_->fn_8031564C(0);
@@ -364,15 +366,17 @@ int CharaMotionCommand::ExecCommands(const atn::MotionCommandData* data, int* fo
                         if (command.mNodeCrc == sRightFootCrc) {
                             side = 2;
                         }
-                        ColliAttrManager::instance_->PlaySe(data->mSeNames[command.mIndex].c_str(), mOwner, command.mUseNode,
-                                                            command.mNodeCrc, command.mOffset, side, volume);
+                        ColliAttrManager::instance_->PlaySe(data->mSeNames[command.mIndex].c_str(), mOwner,
+                                                            command.mUseNode, command.mNodeCrc, command.mOffset, side,
+                                                            volume);
                     }
                 }
                 played = 1;
                 break;
             case atn::MotionCommandData::TYPE_SE:
             case atn::MotionCommandData::TYPE_SE_LOOP:
-                if (mSeEnabled && (command.mType != atn::MotionCommandData::TYPE_SE_LOOP || mLoopSound.GetCore() == 0)) {
+                if (mSeEnabled &&
+                    (command.mType != atn::MotionCommandData::TYPE_SE_LOOP || mLoopSound.GetCore() == 0)) {
                     const atn::Matrix3x4* matrix = 0;
                     atn::SoundHandle handle;
                     if (step <= 5.0f) {

@@ -94,8 +94,8 @@ inline void Em206CocoonMp::StartDead() {
     mVelocity = atn::constant::VEC3_ZERO;
     GameTask::instance_->SetLocalFlag(0x65, 1);
     BattleTask* battle = BattleTask::Order();
-    battle->Explode(PlayerManager::instance_->GetCharaTop(), db::GetSkill(0x5C3), battle->GetHitId(), mPosition, mRotation,
-                    0.0f, 0, 30, -1, -1, 1.0f);
+    battle->Explode(PlayerManager::instance_->GetCharaTop(), db::GetSkill(0x5C3), battle->GetHitId(), mPosition,
+                    mRotation, 0.0f, 0, 30, -1, -1, 1.0f);
     mDeathStarted = 1;
 }
 
@@ -240,9 +240,10 @@ inline void Em206CocoonMp::StartRollEnd() {
 }
 
 Em206CocoonMp::Em206CocoonMp(atn::Task* parent, const gs::NpcSetPoint* point)
-    : SpecialEnemyBase(parent, point), mActionState(0), mActionTimer(0), mUnk14E4(0), mGlowTimer(0), mIsRolled(0), mRollTimer(0),
-      mCallToggle(0), mPrevCallToggle(0), mAttackCount(5), mTargetSphere1(0), mCallWait(900), mIsRaging(0), mRageColorRate(1.0f), mRageWait(18000),
-      mDeathStarted(0), mHateTimer(0), mDebugDisp(0), mUnk1930(40.0f) {
+    : SpecialEnemyBase(parent, point), mActionState(0), mActionTimer(0), mUnk14E4(0), mGlowTimer(0), mIsRolled(0),
+      mRollTimer(0), mCallToggle(0), mPrevCallToggle(0), mAttackCount(5), mTargetSphere1(0), mCallWait(900),
+      mIsRaging(0), mRageColorRate(1.0f), mRageWait(18000), mDeathStarted(0), mHateTimer(0), mDebugDisp(0),
+      mUnk1930(40.0f) {
     mBoss = 1;
     Event::String path("database/chara/special/");
     Event::String name("db_last_cocoon.csv");
@@ -562,7 +563,8 @@ void Em206CocoonMp::TurnAndMove(float power, const atn::Vector3& rotation, float
     } else {
         move *= 0.0f;
     }
-    if (mActionMode != ACTION_MODE_DAMAGE && mActionMode != ACTION_MODE_JUMP_ATTACK && mActionMode != ACTION_MODE_DAMAGE_2) {
+    if (mActionMode != ACTION_MODE_DAMAGE && mActionMode != ACTION_MODE_JUMP_ATTACK &&
+        mActionMode != ACTION_MODE_DAMAGE_2) {
         ControlMotion();
     }
     move.y += 2.0f * (time * Config::instance_->GetGravity());
@@ -712,7 +714,8 @@ void Em206CocoonMp::UpdateMaterialColor() {
     float body;
     float rightArm;
     float leftArm;
-    leftArm = rightArm = body = 0.6f * MIN(1.0f, 0.5f * sinf(atn::math::DegreeToRadian(4.0f * mGlowTimer)) + 0.5f) + 0.2f;
+    leftArm = rightArm = body = 0.6f * MIN(1.0f, 0.5f * sinf(atn::math::DegreeToRadian(4.0f * mGlowTimer)) + 0.5f) +
+                                0.2f;
     switch (mActionMode) {
     case ACTION_MODE_SWING:
         if (mModel.GetMotionFrame(0) < 20.0f) {
@@ -827,8 +830,8 @@ void Em206CocoonMp::UpdateSwing() {
         CalcBaseMatrix();
         BattleTask::instance_->Attack(0, 0, this, skill, mHitId, 0.0f, 30, -1);
         if (mDebugDisp != 0) {
-            atn::DrawHelper::instance_->DrawLineSphere(mPosition, mStatus.mBaseParam.mRange + skill->mEffect.mRange, 0.0f,
-                                                       0xFFFF0000);
+            atn::DrawHelper::instance_->DrawLineSphere(mPosition, mStatus.mBaseParam.mRange + skill->mEffect.mRange,
+                                                       0.0f, 0xFFFF0000);
         }
     }
 }
@@ -878,7 +881,8 @@ void Em206CocoonMp::UpdateCall() {
             GameTask::instance_->SetLocalFlag(150, 1);
         }
         mCallToggle = !mCallToggle;
-        BattleTask::Order()->Explode(this, db::GetSkill(0x57C), mHitId, mPosition, mRotation, 0.0f, 0, 30, -1, -1, 1.0f);
+        BattleTask::Order()->Explode(this, db::GetSkill(0x57C), mHitId, mPosition, mRotation, 0.0f, 0, 30, -1, -1,
+                                     1.0f);
         mCallWait = 900;
     }
 }

@@ -210,7 +210,8 @@ void EnvSeManager::UpdateArea() {
             }
         }
         if (nearest != 0) {
-            if (mAreaId != nearest->mId || (mCurrentPlayer->mHandle.GetCore() == 0 && mNextPlayer->mHandle.GetCore() == 0)) {
+            if (mAreaId != nearest->mId ||
+                (mCurrentPlayer->mHandle.GetCore() == 0 && mNextPlayer->mHandle.GetCore() == 0)) {
                 SetMusic(nearest->mId, 60, 1);
             }
         } else if (mAreaId != 0) {

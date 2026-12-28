@@ -70,7 +70,8 @@ void LoadEffect::Setup() {
                 eff::InitTextureAnimation(entry);
                 std::string path = directory + "/" + entry->mName;
                 if (entry->mKind == 1) {
-                    ModelBase* model = new (MEMORY_TAG_7, "", "", 0) ModelBase(ModelBase::ATTRIBUTE_2000000 | ModelBase::ATTRIBUTE_1);
+                    ModelBase* model =
+                        new (MEMORY_TAG_7, "", "", 0) ModelBase(ModelBase::ATTRIBUTE_2000000 | ModelBase::ATTRIBUTE_1);
                     if (strcmp(entry->mSubName, "") != 0) {
                         std::string materialPath = directory + "/" + entry->mSubName;
                         model->LoadRequest(path.c_str(), materialPath.c_str());

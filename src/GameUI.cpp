@@ -4,8 +4,8 @@
 #include <string.h>
 #include <wchar.h>
 
-// The atn headers stand before GameUI.h: WordWrap.h must name std::vector<std::wstring> before GameUI has its first vector
-// (order of the texts of allocate at 0x8078C5E0).
+// The atn headers stand before GameUI.h: WordWrap.h must name std::vector<std::wstring> before GameUI has its first
+// vector (order of the texts of allocate at 0x8078C5E0).
 #include "atn/DrawHelper.h"
 #include "atn/EffectManager.h"
 #include "atn/Font.h"
@@ -136,18 +136,16 @@ GameUI* GameUI::SetTask(atn::Task* parent) {
 
 GameUI::GameUI(atn::Task* parent)
     : Task(parent), mDamageEffFrame(0.0f), mDamageEffRate(-1.0f), mIsReactionShineShown(0), mIsNewMapShown(0),
-      mShownNewMapType(NEW_MAP_NONE), mNewMapType(NEW_MAP_NONE), mInfoBarFrame(0),
-      mIsBattleLoaded(0), mResultFrame(0), mWeakpointOpen(0), mWeakpointLoop(0), mWeakpointText(0), mWeakpointTarget(0), mIsWeakpointTextShown(0),
+      mShownNewMapType(NEW_MAP_NONE), mNewMapType(NEW_MAP_NONE), mInfoBarFrame(0), mIsBattleLoaded(0), mResultFrame(0),
+      mWeakpointOpen(0), mWeakpointLoop(0), mWeakpointText(0), mWeakpointTarget(0), mIsWeakpointTextShown(0),
       mWeakpointTextFrame(0), mAreaEffect(0), mTacViewTarget(0), mIsTacViewEffShown(0), mEventIconAction(0),
-      mEventIconState(EVENT_ICON_CLOSED), mMagic3(0), mBattleNoticeType(-1),
-      mBattleNoticeFrame(0.0f), mTownOpen(0), mTownOpen2(0), mTownLoop(0), mTownState(TOWN_CLOSED), mSpeaker(0),
-      mSeekSoundStep(0), mSoundFlags(0), mAccessIconSizeMin(1.0f),
-      mAccessIconSizeMax(0.07f), mAccessIconDistMin(5.0f), mAccessIconDistMax(3000.0f),
+      mEventIconState(EVENT_ICON_CLOSED), mMagic3(0), mBattleNoticeType(-1), mBattleNoticeFrame(0.0f), mTownOpen(0),
+      mTownOpen2(0), mTownLoop(0), mTownState(TOWN_CLOSED), mSpeaker(0), mSeekSoundStep(0), mSoundFlags(0),
+      mAccessIconSizeMin(1.0f), mAccessIconSizeMax(0.07f), mAccessIconDistMin(5.0f), mAccessIconDistMax(3000.0f),
       mCommandF(128.0f / 255.0f, 128.0f / 255.0f, 128.0f / 255.0f, 1.0f),
       mCommandB(10.0f / 255.0f, 10.0f / 255.0f, 128.0f / 255.0f, 1.0f),
       mWindF(128.0f / 255.0f, 128.0f / 255.0f, 128.0f / 255.0f, 1.0f),
-      mWindB(10.0f / 255.0f, 10.0f / 255.0f, 1.0f, 1.0f),
-      mEnHealF(0.0f, 0.0f, 0.0f, 1.0f),
+      mWindB(10.0f / 255.0f, 10.0f / 255.0f, 1.0f, 1.0f), mEnHealF(0.0f, 0.0f, 0.0f, 1.0f),
       mEnHealB(19.0f / 255.0f, 59.0f / 255.0f, 23.0f / 255.0f, 1.0f),
       mFrHealB(220.0f / 255.0f, 220.0f / 255.0f, 200.0f / 255.0f, 1.0f),
       mFrFlameB(250.0f / 255.0f, 150.0f / 255.0f, 90.0f / 255.0f, 1.0f),
@@ -159,8 +157,7 @@ GameUI::GameUI(atn::Task* parent)
       mCountDownColor2(1.0f, 100.0f / 255.0f, 100.0f / 255.0f, 0.0f),
       mCountDownColor3(90.0f / 255.0f, 90.0f / 255.0f, 90.0f / 255.0f, 0.0f),
       mCountDownColor2Alt(50.0f / 255.0f, 20.0f / 255.0f, 90.0f / 255.0f, 0.0f),
-      mCountDownColor4(150.0f / 255.0f, 100.0f / 255.0f, 200.0f / 255.0f, 0.0f),
-      mOnCursor(1.0f, 1.0f, 1.0f, 0.0f),
+      mCountDownColor4(150.0f / 255.0f, 100.0f / 255.0f, 200.0f / 255.0f, 0.0f), mOnCursor(1.0f, 1.0f, 1.0f, 0.0f),
       mOnCursorShadow(85.0f / 255.0f, 112.0f / 255.0f, 206.0f / 255.0f, 1.0f) {
     for (int i = 0; i < 6; i++) {
         for (int j = 0; j < 5; j++) {
@@ -473,7 +470,8 @@ void GameUI::LoadCommonLayouts() {
             if (j == 0) {
                 mIconInfos[i].mAnim[j] = mIconInfos[i].mMagStart;
             } else if (j == 1) {
-                mIconInfos[i].mAnim[j] = atn::D2A_TaskInstance::SetTask(this, "/data/d2anime/ui_friend_icon_mag_broken.d2a");
+                mIconInfos[i].mAnim[j] =
+                    atn::D2A_TaskInstance::SetTask(this, "/data/d2anime/ui_friend_icon_mag_broken.d2a");
                 mIconInfos[i].mAnim[j]->SetTaskPause(1);
             } else {
                 mIconInfos[i].mAnim[j] = mIconInfos[i].mDefault;
@@ -559,17 +557,23 @@ void GameUI::LoadCommonLayouts() {
         mAccessPointAnimes[i].mOpen->SetTaskPause(1);
         mAccessPointAnimes[i].mLoop = atn::D3AnimeInstance::SetTask(this, "/data/d2anime/ui_access_point_loop.d2a", 1);
         mAccessPointAnimes[i].mLoop->SetTaskPause(1);
-        mAccessPointAnimes[i].mHostileOpen = atn::D3AnimeInstance::SetTask(this, "/data/d2anime/ui_event_icon_hostile_opcl.d2a", 1);
+        mAccessPointAnimes[i].mHostileOpen =
+            atn::D3AnimeInstance::SetTask(this, "/data/d2anime/ui_event_icon_hostile_opcl.d2a", 1);
         mAccessPointAnimes[i].mHostileOpen->SetTaskPause(1);
-        mAccessPointAnimes[i].mHostileLoop = atn::D3AnimeInstance::SetTask(this, "/data/d2anime/ui_event_icon_hostile_loop.d2a", 1);
+        mAccessPointAnimes[i].mHostileLoop =
+            atn::D3AnimeInstance::SetTask(this, "/data/d2anime/ui_event_icon_hostile_loop.d2a", 1);
         mAccessPointAnimes[i].mHostileLoop->SetTaskPause(1);
-        mAccessPointAnimes[i].mLargeOpen = atn::D3AnimeInstance::SetTask(this, "/data/d2anime/ui_event_icon_large_opcl.d2a", 1);
+        mAccessPointAnimes[i].mLargeOpen =
+            atn::D3AnimeInstance::SetTask(this, "/data/d2anime/ui_event_icon_large_opcl.d2a", 1);
         mAccessPointAnimes[i].mLargeOpen->SetTaskPause(1);
-        mAccessPointAnimes[i].mLargeLoop = atn::D3AnimeInstance::SetTask(this, "/data/d2anime/ui_event_icon_large_loop.d2a", 1);
+        mAccessPointAnimes[i].mLargeLoop =
+            atn::D3AnimeInstance::SetTask(this, "/data/d2anime/ui_event_icon_large_loop.d2a", 1);
         mAccessPointAnimes[i].mLargeLoop->SetTaskPause(1);
-        mAccessPointAnimes[i].mEventOpen = atn::D3AnimeInstance::SetTask(this, "/data/d2anime/ui_event_icon_ev_opcl_test.d2a", 1);
+        mAccessPointAnimes[i].mEventOpen =
+            atn::D3AnimeInstance::SetTask(this, "/data/d2anime/ui_event_icon_ev_opcl_test.d2a", 1);
         mAccessPointAnimes[i].mEventOpen->SetTaskPause(1);
-        mAccessPointAnimes[i].mEventLoop = atn::D3AnimeInstance::SetTask(this, "/data/d2anime/ui_event_icon_ev_loop_test.d2a", 1);
+        mAccessPointAnimes[i].mEventLoop =
+            atn::D3AnimeInstance::SetTask(this, "/data/d2anime/ui_event_icon_ev_loop_test.d2a", 1);
         mAccessPointAnimes[i].mEventLoop->SetTaskPause(1);
     }
     mMapName = atn::D2A_Task::SetTask(this, "/data/d2anime/ui_bashohyouji.d2a", 0);
@@ -1514,7 +1518,8 @@ void GameUI::UpdateScreen() {
         if (mButtonRHelp.mAction >= 0 && mButtonRHelp.mGimmickAction != 12 && mButtonRHelp.mGimmickAction != 13) {
             SetButtonHelp(mButtonROpen, mButtonArrow, &mButtonRHelp, 0);
         }
-        if (mButtonRCloseHelp.mAction >= 0 && mButtonRCloseHelp.mGimmickAction != 12 && mButtonRCloseHelp.mGimmickAction != 13) {
+        if (mButtonRCloseHelp.mAction >= 0 && mButtonRCloseHelp.mGimmickAction != 12 &&
+            mButtonRCloseHelp.mGimmickAction != 13) {
             SetButtonHelp(mButtonRClose, 0, &mButtonRCloseHelp, 0);
         }
         if (isChanged) {
@@ -2444,7 +2449,8 @@ void GameUI::UpdateScreen() {
                     SetButtonHelp(mReactionOpen[mButtonRHelp.mReactionIndex], 0, &mButtonRHelp, 1);
                 }
                 if (mReactionOpen[mButtonRHelp.mReactionIndex]->GetTimer() >= 6.0f) {
-                    SetButtonHelp(mReactionLoop[mButtonRHelp.mReactionIndex], mReactionArrow[mButtonRHelp.mReactionIndex], &mButtonRHelp, 1);
+                    SetButtonHelp(mReactionLoop[mButtonRHelp.mReactionIndex],
+                                  mReactionArrow[mButtonRHelp.mReactionIndex], &mButtonRHelp, 1);
                 }
             }
             if (mButtonRCloseHelp.mAction == 6) {
@@ -2483,10 +2489,12 @@ void GameUI::UpdateScreen() {
         mReactionLoop[mButtonRHelp.mReactionIndex]->SetVariablePos("basePos", mAccessPointScreenPosition.x, 0);
         mReactionLoop[mButtonRHelp.mReactionIndex]->SetVariablePos("basePos", mAccessPointScreenPosition.y + offset, 1);
         mReactionShine[mButtonRHelp.mReactionIndex]->SetVariablePos("basePos", mAccessPointScreenPosition.x, 0);
-        mReactionShine[mButtonRHelp.mReactionIndex]->SetVariablePos("basePos", mAccessPointScreenPosition.y + offset, 1);
+        mReactionShine[mButtonRHelp.mReactionIndex]->SetVariablePos("basePos", mAccessPointScreenPosition.y + offset,
+                                                                    1);
         if (mReactionArrow[mButtonRHelp.mReactionIndex] != 0) {
             mReactionArrow[mButtonRHelp.mReactionIndex]->SetVariablePos("basePos", mAccessPointScreenPosition.x, 0);
-            mReactionArrow[mButtonRHelp.mReactionIndex]->SetVariablePos("basePos", mAccessPointScreenPosition.y + offset, 1);
+            mReactionArrow[mButtonRHelp.mReactionIndex]->SetVariablePos("basePos",
+                                                                        mAccessPointScreenPosition.y + offset, 1);
         }
 
         // Marks over the player.
@@ -2570,8 +2578,10 @@ void GameUI::DrawTacViewLine(CharaTask* from, CharaTask* to, int index, int targ
         } else if (from->mStatus.IsJobMagic()) {
             type = 1;
         }
-        atn::EffectManager::GetInstance()->PlayEx(&mTacViewStartEffs[type], -1, 5, &effect->mStart, 0, 0, 1.0f, 0, 0, -1, 1);
-        atn::EffectManager::GetInstance()->PlayEx(&mTacViewEndEffs[type], -1, 5, &effect->mEnd, 0, 0, 1.0f, 0, 0, -1, 1);
+        atn::EffectManager::GetInstance()->PlayEx(&mTacViewStartEffs[type], -1, 5, &effect->mStart, 0, 0, 1.0f, 0, 0,
+                                                  -1, 1);
+        atn::EffectManager::GetInstance()->PlayEx(&mTacViewEndEffs[type], -1, 5, &effect->mEnd, 0, 0, 1.0f, 0, 0, -1,
+                                                  1);
     }
 }
 
@@ -2769,8 +2779,10 @@ void GameUI::UpdateBattleLayouts() {
                     mAreaEffParents[index].mEnd = atn::TransMatrix(start + direction);
                     mAreaEffParents[index].mEnd.Rotate(rotation);
                     if (mAreaEffect == 0) {
-                        atn::EffectManager::GetInstance()->PlayEx(&mAreaStartEff, -1, 5, &mAreaEffParents[index].mStart, 0, 0, 1.0f, 0, 0, -1, 1);
-                        atn::EffectManager::GetInstance()->PlayEx(&mAreaEndEff, -1, 5, &mAreaEffParents[index].mEnd, 0, 0, 1.0f, 0, 0, -1, 1);
+                        atn::EffectManager::GetInstance()->PlayEx(&mAreaStartEff, -1, 5, &mAreaEffParents[index].mStart,
+                                                                  0, 0, 1.0f, 0, 0, -1, 1);
+                        atn::EffectManager::GetInstance()->PlayEx(&mAreaEndEff, -1, 5, &mAreaEffParents[index].mEnd, 0,
+                                                                  0, 1.0f, 0, 0, -1, 1);
                     }
                     index++;
                 }
@@ -3156,22 +3168,25 @@ void GameUI::UpdateTacViewCursor(int visible, int hideNames) {
                 if (!isSelected) {
                     color = mCommandF;
                     back = mCommandB;
-                    atn::DrawHelper::instance_->DrawD3RectMask(position, rotation, scale, -12.0f, uvStart, uvEnd, back.ToArgb(), 0, &mIconMark2Shine, 0);
-                    atn::DrawHelper::instance_->DrawD3RectMask(position, rotation, scale, -13.0f, uvStart, uvEnd, color.ToArgb(),
-                                                               0, &mIconMark2, 0);
+                    atn::DrawHelper::instance_->DrawD3RectMask(position, rotation, scale, -12.0f, uvStart, uvEnd,
+                                                               back.ToArgb(), 0, &mIconMark2Shine, 0);
+                    atn::DrawHelper::instance_->DrawD3RectMask(position, rotation, scale, -13.0f, uvStart, uvEnd,
+                                                               color.ToArgb(), 0, &mIconMark2, 0);
                     TacView::GetInstance()->SetAreaTarget(0);
                 } else if (isMarked) {
                     GetSkillAreaColors(effect, &color, &back);
-                    atn::DrawHelper::instance_->DrawD3RectMask(position, rotation, scale, -12.0f, uvStart, uvEnd, back.ToArgb(), 0, &mIconMark2Shine, 0);
-                    atn::DrawHelper::instance_->DrawD3RectMask(position, rotation, scale, -13.0f, uvStart, uvEnd, color.ToArgb(),
-                                                               0, &mIconMark2, 0);
+                    atn::DrawHelper::instance_->DrawD3RectMask(position, rotation, scale, -12.0f, uvStart, uvEnd,
+                                                               back.ToArgb(), 0, &mIconMark2Shine, 0);
+                    atn::DrawHelper::instance_->DrawD3RectMask(position, rotation, scale, -13.0f, uvStart, uvEnd,
+                                                               color.ToArgb(), 0, &mIconMark2, 0);
                     TacView::GetInstance()->SetAreaTarget(effect);
                 } else {
                     color = mWindF;
                     back = mWindB;
-                    atn::DrawHelper::instance_->DrawD3RectMask(position, rotation, scale, -12.0f, uvStart, uvEnd, back.ToArgb(), 0, &mIconMark2Shine, 0);
-                    atn::DrawHelper::instance_->DrawD3RectMask(position, rotation, scale, -13.0f, uvStart, uvEnd, color.ToArgb(),
-                                                               0, &mIconMark2, 0);
+                    atn::DrawHelper::instance_->DrawD3RectMask(position, rotation, scale, -12.0f, uvStart, uvEnd,
+                                                               back.ToArgb(), 0, &mIconMark2Shine, 0);
+                    atn::DrawHelper::instance_->DrawD3RectMask(position, rotation, scale, -13.0f, uvStart, uvEnd,
+                                                               color.ToArgb(), 0, &mIconMark2, 0);
                     TacView::GetInstance()->SetAreaTarget(0);
                 }
             }
@@ -3483,7 +3498,8 @@ void GameUI::DrawEnemyRing(CharaTask* chara, float* scale) {
     position.y += 6.0f;
     int job = chara->mParam->mJob;
     int isCursor = 0;
-    if (TacView::GetInstance() != 0 && TacView::GetInstance()->IsOpen() != 0 && TacView::GetInstance()->GetTarget().IsValid()) {
+    if (TacView::GetInstance() != 0 && TacView::GetInstance()->IsOpen() != 0 &&
+        TacView::GetInstance()->GetTarget().IsValid()) {
         if (TacView::GetInstance()->GetTarget().mType == TacView::Target::TYPE_CHARA &&
             TacView::GetInstance()->GetTarget().mChara == chara &&
             TacView::GetInstance()->GetArea().mKind == TacView::Area::KIND_NONE) {
@@ -3502,7 +3518,8 @@ void GameUI::DrawEnemyRing(CharaTask* chara, float* scale) {
     unsigned int color = 0xFFFFFF;
     int isMarked = 0;
     if (job == 2 || job == 3 || chara->mBoss == 1 ||
-        (chara->mAIData.mTeamAI != 0 && (chara->mAIData.mTeamAI->mCharaTeam != 0 ? chara->mAIData.mTeamAI->mCharaTeam->mLeader : 0) == chara)) {
+        (chara->mAIData.mTeamAI != 0 &&
+         (chara->mAIData.mTeamAI->mCharaTeam != 0 ? chara->mAIData.mTeamAI->mCharaTeam->mLeader : 0) == chara)) {
         isMarked = 1;
     }
     unsigned int teamColor = 0x0A0AFF;
@@ -4097,7 +4114,8 @@ void GameUI::SetPlayerInfo(CharaTask* chara, PlayerInfo* info, int index) {
     } else if (mode != 2) {
         if (ChaseManager::sInstance == 0 || ChaseManager::sInstance->GetState() == ChaseManager::STATE_STOPPED) {
             if (player != 0) {
-                isShown = isShown && (isBattle != 0 || (player->HasMainArms() && !isHidden) || MP::Manager2::Instance() != 0);
+                isShown = isShown &&
+                          (isBattle != 0 || (player->HasMainArms() && !isHidden) || MP::Manager2::Instance() != 0);
             }
         }
     }
@@ -4157,7 +4175,9 @@ void GameUI::SetPlayerInfo(CharaTask* chara, PlayerInfo* info, int index) {
     if (chara->IsMainChara()) {
         skill = GetCharaSkill(chara, 5);
     } else {
-        skill = chara->mStatus.mSkillPacks[3].mSkillIds[0] > 0 ? db::GetSkill(chara->mStatus.mSkillPacks[3].mSkillIds[0]) : 0;
+        skill = chara->mStatus.mSkillPacks[3].mSkillIds[0] > 0
+                    ? db::GetSkill(chara->mStatus.mSkillPacks[3].mSkillIds[0])
+                    : 0;
     }
     float tension = MIN(1.0f, chara->mStatus.mTension);
     if (isShown && (tension >= 1.0f || chara->mStatus.HasTensionTime())) {
@@ -4237,7 +4257,8 @@ void GameUI::SetPlayerInfo(CharaTask* chara, PlayerInfo* info, int index) {
         if (skill != 0 && skill->mId > 0 && MP::Manager2::Instance() == 0) {
             info->mHpmp->SetVariableFloat("tpBarOn", 1.0f);
             if (chara->mStatus.HasTensionTime()) {
-                info->mHpmp->SetVariableFloat("tpRate", chara->mStatus.GetTensionTime() / (chara->mStatus.GetTensionTimeMax() + 0.00001f));
+                info->mHpmp->SetVariableFloat("tpRate", chara->mStatus.GetTensionTime() /
+                                                            (chara->mStatus.GetTensionTimeMax() + 0.00001f));
             } else {
                 info->mHpmp->SetVariableFloat("tpRate", tension);
             }
@@ -4245,7 +4266,8 @@ void GameUI::SetPlayerInfo(CharaTask* chara, PlayerInfo* info, int index) {
             info->mHpmp->SetVariableFloat("tpBarOn", 0.0f);
         }
         if (hasMagic) {
-            float mpRate = chara->mStatus.mBaseParam.mMaxMP > 0 ? chara->mStatus.mMP / chara->mStatus.mBaseParam.mMaxMP : 0.0f;
+            float mpRate =
+                chara->mStatus.mBaseParam.mMaxMP > 0 ? chara->mStatus.mMP / chara->mStatus.mBaseParam.mMaxMP : 0.0f;
             info->mHpmp->SetVariableFloat("mpBarOn", 1.0f);
             info->mHpmp->SetVariableFloat("mpRate", mpRate);
             info->mHpmp->SetVariableFloat("mpMax01", mpRate < 0.25f ? 0.0f : 1.0f);
@@ -4263,8 +4285,8 @@ void GameUI::SetPlayerInfo(CharaTask* chara, PlayerInfo* info, int index) {
             info->mTpShine->SetVariableFloat("faceU", 0.125f * (type % 8));
             info->mTpShine->SetVariableFloat("faceV", 0.25f * (type / 8));
             if (chara->mStatus.HasTensionTime()) {
-                info->mTpShine->SetVariableFloat("tpRate",
-                                                 chara->mStatus.GetTensionTime() / (chara->mStatus.GetTensionTimeMax() + 0.00001f));
+                info->mTpShine->SetVariableFloat("tpRate", chara->mStatus.GetTensionTime() /
+                                                               (chara->mStatus.GetTensionTimeMax() + 0.00001f));
             } else {
                 info->mTpShine->SetVariableFloat("tpRate", 1.0f);
             }
@@ -4347,7 +4369,8 @@ void GameUI::SetPlayerInfo(CharaTask* chara, PlayerInfo* info, int index) {
 
     if (info->mWindShine != 0 && hasMagic) {
         info->mWindShine->SetVariableRect("base_pos", rect);
-        float mpRate = chara->mStatus.mBaseParam.mMaxMP > 0 ? chara->mStatus.mMP / chara->mStatus.mBaseParam.mMaxMP : 0.0f;
+        float mpRate =
+            chara->mStatus.mBaseParam.mMaxMP > 0 ? chara->mStatus.mMP / chara->mStatus.mBaseParam.mMaxMP : 0.0f;
         if (mpRate >= 1.0f) {
             info->mWindShine->MeltTask();
         }
@@ -4370,7 +4393,8 @@ void GameUI::SetPlayerInfo(CharaTask* chara, PlayerInfo* info, int index) {
     }
     if (info->mHeal != 0) {
         info->mHeal->SetVariableRect("base_pos", rect);
-        if ((info->mLastLevel < level && chara->mMainArms != 0 && info->mLastMaxLevel == chara->mStatus.mNakedParam.mLv) ||
+        if ((info->mLastLevel < level && chara->mMainArms != 0 &&
+             info->mLastMaxLevel == chara->mStatus.mNakedParam.mLv) ||
             (info->mHeal->GetTimer() > 0.0f && info->mHeal->GetTimer() < info->mHeal->GetLastFrame())) {
             info->mHeal->SetVariableNumber("nowLv", level, 0);
             info->mHeal->MeltTask();
@@ -5228,7 +5252,8 @@ void GameUI::SortEnemies(atn::static_vector<CharaSortParam, 32>* list, bool (*fi
     }
     list->clear();
     for (EnemyTask* enemy = EnemyManager::instance_->GetCharaTop(); enemy != 0; enemy = enemy->GetNext()) {
-        if (!enemy->IsLiving() || enemy->IsUntargetable() || enemy->mAIData.mBattleMode == 0 || enemy->mShowStatus != 1) {
+        if (!enemy->IsLiving() || enemy->IsUntargetable() || enemy->mAIData.mBattleMode == 0 ||
+            enemy->mShowStatus != 1) {
             continue;
         }
         float distance = (position - enemy->mPosition).GetSquareLength();
@@ -5784,8 +5809,8 @@ bool GameUI::HasEnemyHeal(const CharaTask* chara) const {
     return false;
 }
 
-// The same as GameUI::SetJobAttrIcons for an instance. Templates, because this function and the next one are the last of the
-// file, behind the constructor of std::wstring, which is a member of a class template.
+// The same as GameUI::SetJobAttrIcons for an instance. Templates, because this function and the next one are the last
+// of the file, behind the constructor of std::wstring, which is a member of a class template.
 // Follows the public decompilation of the European version (TheSoraHD/TheLastStoryDecomp, CC0).
 template <class T>
 void SetJobAttrUv(T* task, const CharaParam* param) {

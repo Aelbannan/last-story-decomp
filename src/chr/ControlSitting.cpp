@@ -54,7 +54,8 @@ int ControlSitting::Execute() {
         }
     } else if (model->GetMotionNo(0) == 0x79) {
         if (mOwner->IsPlayer() && mOwner->GetStickLength() > 0.4f) {
-            if (fabsf(atn::NormalizeAngle(mOwner->GetStickRotation().y - mOwner->GetRotation().y)) < (float)M_PI / 2.0f) {
+            if (fabsf(atn::NormalizeAngle(mOwner->GetStickRotation().y - mOwner->GetRotation().y)) <
+                (float)M_PI / 2.0f) {
                 model->SetMotion(0, 0x7A, 0.0f, 0, 0, 0.1f, 1);
             }
         }

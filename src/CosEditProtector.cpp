@@ -687,7 +687,8 @@ void CosEditProtector::DrawContents() {
 
     PlaceAnime(&mParts[3], mEquipStatus, atn::Vector3(0.0f, 0.0f, 0.0f), atn::Vector3(1.0f, 1.0f, 1.0f), "reference");
     PlaceAnime(&mParts[3], mCampStatus, atn::Vector3(0.0f, 0.0f, 0.0f), atn::Vector3(1.0f, 1.0f, 1.0f), "reference");
-    PlaceAnime(&mParts[10], mCampSortAnime, atn::Vector3(0.0f, 0.0f, 0.0f), atn::Vector3(1.0f, 1.0f, 1.0f), "reference");
+    PlaceAnime(&mParts[10], mCampSortAnime, atn::Vector3(0.0f, 0.0f, 0.0f), atn::Vector3(1.0f, 1.0f, 1.0f),
+               "reference");
     DrawCursor();
 
     if (mEquipColorPalette != 0 && mEquipColorPalette->GetModel() != 0) {
@@ -859,8 +860,8 @@ void CosEditProtector::DrawContents() {
     }
     mCampSortAnime->SetVisible(mState == STATE_COLOR_LOAD);
     if (mPalettePart >= 0 && (mState == STATE_COLOR_LOAD || mState == STATE_COLOR_SAVE)) {
-        PlaceAnime(&mParts[mPalettePart], mCampSortAnime, atn::Vector3(0.0f, 0.0f, 0.0f), atn::Vector3(1.0f, 1.0f, 1.0f),
-                   "reference");
+        PlaceAnime(&mParts[mPalettePart], mCampSortAnime, atn::Vector3(0.0f, 0.0f, 0.0f),
+                   atn::Vector3(1.0f, 1.0f, 1.0f), "reference");
         char name[0x20];
         sprintf(name, "sort_null");
         atn::D2ARect rect = mBoards[1].mBase->GetModel()->GetRect(name);
@@ -873,15 +874,15 @@ void CosEditProtector::DrawContents() {
             mCampSortAnime->GetModel()->SetVariableFloat("sortID", 1.0f);
             mCampSortAnime->GetModel()->SetVariableFloat("sortSub", 0.0f);
             for (int i = 0; i < 10; i++) {
-                fn_801D77A0(&Inventory::instance_->GetSavedColors(i), mSetColorIcons[i], &mParts[mPalettePart], mBoards[1].mLines[i],
-                            -1);
+                fn_801D77A0(&Inventory::instance_->GetSavedColors(i), mSetColorIcons[i], &mParts[mPalettePart],
+                            mBoards[1].mLines[i], -1);
             }
         } else {
             mCampSortAnime->GetModel()->SetVariableFloat("sortID", 0.0f);
             mCampSortAnime->GetModel()->SetVariableFloat("sortSub", 1.0f);
             for (unsigned int i = 0; i < mOtherSets.size(); i++) {
-                fn_801D77A0(&Inventory::instance_->mDefaultColors[mOtherSets[i].mIndex], mSetColorIcons[i], &mParts[mPalettePart],
-                            mBoards[1].mLines[i], mOtherSets[i].mPlayerType);
+                fn_801D77A0(&Inventory::instance_->mDefaultColors[mOtherSets[i].mIndex], mSetColorIcons[i],
+                            &mParts[mPalettePart], mBoards[1].mLines[i], mOtherSets[i].mPlayerType);
             }
         }
     }
@@ -908,8 +909,8 @@ void CosEditProtector::DrawContents() {
             mCampCharaSelect->SetTimerStep(1.0f);
             mCampCharaSelect2->SetTimerStep(1.0f);
             if (mMoveDirection == 0) {
-                atn::Vector3 position =
-                    atn::RenderManager::instance_->GetScreenPosition(mCurrentChara->mMoveTarget + mCurrentChara->mOffsetTarget);
+                atn::Vector3 position = atn::RenderManager::instance_->GetScreenPosition(
+                    mCurrentChara->mMoveTarget + mCurrentChara->mOffsetTarget);
                 position.x -= 4.0f;
                 if (mIsColorPage == 0) {
                     position.y = 220.0f;

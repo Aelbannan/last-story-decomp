@@ -11,7 +11,8 @@
 namespace gmk {
 
 // sizeof 0x1A0 (allocation in 0x8043D594). Vtable 0x8078F178.
-// Names of members and nested types: a word of the csv file or of the debug menu is real, every other one is descriptive.
+// Names of members and nested types: a word of the csv file or of the debug menu is real,
+// every other one is descriptive.
 // The same is true for the functions, apart from those that the RSO names.
 class CharaPathMove : public GimmickCommon {
 public:
@@ -20,8 +21,8 @@ public:
     // Character on the path, a line CHARA of the file. sizeof 0x30 (allocation in 0x8043DE34). The name is descriptive.
     struct PathChara {
         PathChara(CharaPathMove* owner)
-            : mOwner(owner), mIsMoving(0), mChara(0), mUnk0C(atn::constant::VEC3_ZERO), mUnk18(atn::constant::VEC3_ZERO), mSpeed(0.2f),
-              mNextPoint(0), mUpperMotionTimer(0) {}
+            : mOwner(owner), mIsMoving(0), mChara(0), mUnk0C(atn::constant::VEC3_ZERO),
+              mUnk18(atn::constant::VEC3_ZERO), mSpeed(0.2f), mNextPoint(0), mUpperMotionTimer(0) {}
 
         // Descriptive name; inlined in Query (0x8043D940).
         bool IsLoading() {

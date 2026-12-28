@@ -31,7 +31,8 @@ public:
     virtual void Draw();                                  // slot 3  0x8031F810
     virtual void UpdateCollision();                       // slot 6  0x80321BCC
     virtual void ControlMotion();                         // slot 7  0x8032130C
-    virtual void ControlActionSub(float speed, const atn::Vector3& direction, float moveSpeed, int ignoreChara);  // slot 11 0x803209D0
+    // slot 11 0x803209D0
+    virtual void ControlActionSub(float speed, const atn::Vector3& direction, float moveSpeed, int ignoreChara);
     virtual void Damaged(AttackInfo& info, int unused);   // slot 13 0x8031FBFC
     virtual void InitDamageSphere();                      // slot 18 0x80321E20
     virtual void UpdateDamageSphere();                    // slot 19 0x8032268C
@@ -40,9 +41,12 @@ public:
     void ReactToDamage(AttackInfo& info);     // 0x8031FD34, name descriptive: called by Damaged
     void UpdateAction();                      // 0x8031FE4C, name descriptive: per-frame part of mActionMode
     void UpdateMove();                        // 0x803202E0, name descriptive: moves the character
-    void TurnAndMove(float speed, const atn::Vector3& targetRotation, float moveSpeed, int ignoreChara);  // 0x803209E0, name descriptive
-    void MotionCallback(atn::MotionBuffer* buffers, int count);                  // 0x80321724, name descriptive: motion callback
-    void NodeCallback(atn::Matrix3x4* matrix, const atn::NodeChunk& node);       // 0x80321900, name descriptive: node callback
+    // 0x803209E0, name descriptive
+    void TurnAndMove(float speed, const atn::Vector3& targetRotation, float moveSpeed, int ignoreChara);
+    // 0x80321724, name descriptive: motion callback
+    void MotionCallback(atn::MotionBuffer* buffers, int count);
+    // 0x80321900, name descriptive: node callback
+    void NodeCallback(atn::Matrix3x4* matrix, const atn::NodeChunk& node);
     void StartDash();                         // 0x803227A0, name descriptive: starts ACTION_MODE_DASH
     void UpdateDash();                        // 0x80322AD4, name descriptive: ACTION_MODE_DASH
 

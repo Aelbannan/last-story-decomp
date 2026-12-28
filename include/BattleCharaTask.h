@@ -81,17 +81,23 @@ public:
     void ExecActionMode();  // 0x800E589C, name descriptive
     void StartDiveByStick();  // 0x800E610C, name descriptive
     void ControlSwordButtons(GameTask* task, int helpAction, int helpHasPriority);  // 0x800E62AC, name descriptive
-    int CheckAttackButton(int checkOnly, int helpAction, int helpHasPriority);  // 0x800E70EC, name descriptive: the second argument is not used
-    int FindLockOnTarget(BattleTask::LockOnPoint& point, int forNextAttack);  // 0x800E7214, name descriptive: looks for a target; returns whether there is one
-    bool ControlAttackButtons(GameTask* task, int helpAction, int helpHasPriority);  // 0x800E73EC, name descriptive: the buttons that attack and aim
-    void ControlNormalButtons(GameTask* task, int helpAction, int helpHasPriority);  // 0x800E7650, name descriptive: the buttons of the player in its normal mode
+    // 0x800E70EC, name descriptive: the second argument is not used
+    int CheckAttackButton(int checkOnly, int helpAction, int helpHasPriority);
+    // 0x800E7214, name descriptive: looks for a target; returns whether there is one
+    int FindLockOnTarget(BattleTask::LockOnPoint& point, int forNextAttack);
+    // 0x800E73EC, name descriptive: the buttons that attack and aim
+    bool ControlAttackButtons(GameTask* task, int helpAction, int helpHasPriority);
+    // 0x800E7650, name descriptive: the buttons of the player in its normal mode
+    void ControlNormalButtons(GameTask* task, int helpAction, int helpHasPriority);
     void CheckAutoTensionSkill();  // 0x800E7BB0, name descriptive
     void CheckAttractHateButton();  // 0x800E7F04, name descriptive
     void ShootCrossbow();  // 0x800E8FB8, name descriptive
     // Starts a skill on a target or at a position.
-    void StartSkill(int skillId, int byButton, CharaTask* target, const atn::Vector3* position, int jumpKind, int kind);  // 0x800E8688, name descriptive
+    // 0x800E8688, name descriptive
+    void StartSkill(int skillId, int byButton, CharaTask* target, const atn::Vector3* position, int jumpKind, int kind);
     void ChantSelectedSkill();  // 0x800E9110, name descriptive
-    void CalcShotPosition(atn::Vector3& position, atn::Vector3& direction, int fromArms);  // 0x800E932C, name descriptive: where a shot starts and its direction
+    // 0x800E932C, name descriptive: where a shot starts and its direction
+    void CalcShotPosition(atn::Vector3& position, atn::Vector3& direction, int fromArms);
     void ExecNextAction();  // 0x800E9ED8, name descriptive: carries out mNextAction
     void UpdateDeadTime();  // 0x800EAECC, name descriptive
     void AttackAITarget(int skillId);                    // 0x800EB270, name descriptive: attacks the target of the AI
@@ -99,13 +105,19 @@ public:
     void ExecAiShoot();  // 0x800EB4AC, name descriptive
     void AddDefeatExp();  // 0x800EB7A0, name descriptive: experience shown and added when an enemy dies, 30 calls
     void ResetState();  // 0x800EBA5C, name descriptive
-    void LoadSceneMotions(int kind, int oldKind);        // 0x800EBD00, name descriptive: loads the motions for a kind of scene, 1 is a town
-    int IsLoadingSceneMotions();                         // 0x800EBE84, name descriptive: not 0 while the motions are loading
+    // 0x800EBD00, name descriptive: loads the motions for a kind of scene, 1 is a town
+    void LoadSceneMotions(int kind, int oldKind);
+    // 0x800EBE84, name descriptive: not 0 while the motions are loading
+    int IsLoadingSceneMotions();
     bool CanDrawHateLine();  // 0x800EE180, name descriptive
-    void UpdateArmsEfp(Arms* arms);                      // 0x800EE5AC, name descriptive: starts or stops the effect of a weapon
-    bool IsActiveFriend(const CharaTask* target) const;  // 0x800EE640, name descriptive: is it able to act, on the same side and in the same AI area
-    int MoveToMagicCircle(SkillEffect* effect);          // 0x800EE794, name descriptive: goes into the area of a magic circle or to a player
-    bool IsLimitAttackers();                             // 0x800EEFDC, name descriptive: may the number of its attackers be limited
+    // 0x800EE5AC, name descriptive: starts or stops the effect of a weapon
+    void UpdateArmsEfp(Arms* arms);
+    // 0x800EE640, name descriptive: is it able to act, on the same side and in the same AI area
+    bool IsActiveFriend(const CharaTask* target) const;
+    // 0x800EE794, name descriptive: goes into the area of a magic circle or to a player
+    int MoveToMagicCircle(SkillEffect* effect);
+    // 0x800EEFDC, name descriptive: may the number of its attackers be limited
+    bool IsLimitAttackers();
     void NotifyDefeat();                                 // 0x800EE360, name descriptive: 28 calls
 
     // Weak functions in the game, the names are descriptive.
@@ -116,10 +128,12 @@ public:
         return mUseHateLinePosition ? mHateLinePosition : mColliCapsule.GetEnd();
     }
     float GetInfoDistanceRate() const { return mInfoDistanceRate; }      // 0x803D717C, weak
-    void SetIsComPlayer(int isComPlayer) { mIsComPlayer = isComPlayer; }  // inlined in 0x804DE888, whose registers need it
+    // inlined in 0x804DE888, whose registers need it
+    void SetIsComPlayer(int isComPlayer) { mIsComPlayer = isComPlayer; }
     int GetIsComPlayer() const { return mIsComPlayer; }  // 0x802A409C
     void SetTargetMode(int targetMode) { mTargetMode = targetMode; }                 // 0x80339F74
-    float GetHateLineRadius() const { return mUseHateLinePosition ? mHateLineRadius : mCollisionRadius; }            // 0x800F7FF8
+    // 0x800F7FF8
+    float GetHateLineRadius() const { return mUseHateLinePosition ? mHateLineRadius : mCollisionRadius; }
     float GetInfoOffsetY() const { return mInfoOffsetY; }  // inlined in 0x803E5200
 
     // Inlined in 0x800E589C and 0x800E9ED8, the names are descriptive. The frame at which the attack motion ends its
@@ -166,7 +180,8 @@ public:
     CharaTask* mLastTarget;                // +0x1440, last target found by 0x800E7214
     atn::Vector3 mNextAttackPosition;      // +0x1444, not set by the constructor (0x800E589C)
     int mReviveTime;                       // +0x1450, counter
-    int mTargetMode;                       // +0x1454, 1: BattleTask chooses mTarget, 3: it comes from the network, 0: not at all
+    int mTargetMode;                       // +0x1454, 1: BattleTask chooses mTarget, 3: it comes from the network,
+                                           // 0: not at all
     float mInfoDistanceRate;               // +0x1458, initially 1.0
     int mSkillPackNo;                      // +0x145C, index in CharaStatus::mSkillPacks
     int mUnk1460;                          // +0x1460, only cleared
@@ -179,7 +194,8 @@ public:
     float mInfoOffsetY;                    // +0x149C
     int mHideEndWait;                      // +0x14A0, frames without an event action after it left the wall
     int mTouchHelpWait;                    // +0x14A4, timer
-    unsigned int mUseHateLinePosition : 1;  // +0x14A8, use mHateLinePosition and mHateLineRadius; set by QuadrupedTask (0x80566458)
+    // +0x14A8, use mHateLinePosition and mHateLineRadius; set by QuadrupedTask (0x80566458)
+    unsigned int mUseHateLinePosition : 1;
     unsigned int mHasNextAttack : 1;
     unsigned int mAttackGuarded : 1;
     unsigned int mUnk14A8_10 : 1;          // never used

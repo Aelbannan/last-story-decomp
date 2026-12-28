@@ -35,9 +35,11 @@ public:
     void SetPitch(float pitch, int frame);    // 0x800CB688
     void SetLpf(float value, int frame);          // 0x800CB69C
     void SetSound3d(float distance, int is3d);    // 0x800CB6B0, name descriptive: makes it a 3D sound (0x802B9234)
-    const Vector3& GetPosition() const;           // 0x800CB6C4, name descriptive: position, the zero vector without a core
+    // 0x800CB6C4, name descriptive: position, the zero vector without a core
+    const Vector3& GetPosition() const;
     void SetPosition(const Vector3& position);    // 0x800CB6E4
-    unsigned int GetSoundId() const;              // 0x800CB6F8, name descriptive: number of the sound (word +0x98 of the core)
+    // 0x800CB6F8, name descriptive: number of the sound (word +0x98 of the core)
+    unsigned int GetSoundId() const;
 
     int IsStreamSound() const;                    // 0x800CB4A4: a flag of the core, 0 without one
 

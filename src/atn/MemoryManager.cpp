@@ -66,7 +66,8 @@ MemoryManager* MemoryManager::Instance() {
     return &instance;
 }
 
-MemoryManager::MemoryManager() : mMem2First(0), mDefaultAlign(0x20), mSma1(sBlockSizes1), mSma2(sBlockSizes2), mUseMutex(0) {
+MemoryManager::MemoryManager()
+    : mMem2First(0), mDefaultAlign(0x20), mSma1(sBlockSizes1), mSma2(sBlockSizes2), mUseMutex(0) {
     Init();
 }
 

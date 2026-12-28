@@ -9,7 +9,8 @@ namespace atn {
 
 class Scene;
 
-// Multiplies the colors of the picture with the matrix of the scene, sizeof 0xFC. The matrix of a new scene is faded in.
+// Multiplies the colors of the picture with the matrix of the scene, sizeof 0xFC.
+// The matrix of a new scene is faded in.
 class PostFxColorMatrix : public IPostFx {
 public:
     PostFxColorMatrix();  // 0x800AA6C4

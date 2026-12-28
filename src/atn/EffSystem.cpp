@@ -107,22 +107,31 @@ inline bool IsGroup(const EfpInstance* efp, const void* key, int group) {
 }
 
 int IsDrawn(const Emitter* emitter, int drawGroup);  // 0x8022D328, name descriptive
-int CalcTextureAnimation(Vector4* rect, const EffectEntry* entry, int time, int life, int* randomFrame, int frame);  // 0x8022D790, name descriptive
+// 0x8022D790, name descriptive
+int CalcTextureAnimation(Vector4* rect, const EffectEntry* entry, int time, int life, int* randomFrame, int frame);
 void DrawParticle(Emitter* emitter, NB_PTCL* particle, const Matrix3x4* view, const Matrix3x4* inverseView,
                   Scene* scene);  // 0x8022DD1C, name descriptive
-int InitParticle(const EffectSub* sub, Emitter* emitter, const EffectParam* param, NB_PTCL* particle, float time);  // 0x80230780, name descriptive
+// 0x80230780, name descriptive
+int InitParticle(const EffectSub* sub, Emitter* emitter, const EffectParam* param, NB_PTCL* particle, float time);
 void ExtendRadius(Emitter* emitter, const NB_PTCL* particle);  // 0x80230F3C, name descriptive
 void ApplyOrbit(NB_PTCL* particle);  // 0x80231508, name descriptive
 void UpdateParticles(Emitter* emitter, NB_PTCL* particle, const Matrix3x4* matrix);  // 0x80231754, name descriptive
 int UpdateParticle(const Emitter* emitter, const EffectParam* param, NB_PTCL* particle, const Vector3* oldPosition,
                    const Matrix3x4* matrix, int isNew);  // 0x8023193C, name descriptive
-float CalcCurve(int kind, int index, const EffectSub* sub, float time, float value, int multiply);  // 0x8023329C, name descriptive
-void CalcCurvePosition(Vector3* position, NB_PTCL* particle, int index, const Emitter* emitter);  // 0x80233348, name descriptive
-void CalcCurveRotation(Vector3* rotation, NB_PTCL* particle, int index, const Emitter* emitter);  // 0x802334E0, name descriptive
-void CalcCurveSize(Vector3* size, NB_PTCL* particle, int index, const Emitter* emitter);  // 0x80233678, name descriptive
-void CalcCurveOrbitRotation(Vector3* value, NB_PTCL* particle, int index, const Emitter* emitter);  // 0x80233810, name descriptive
-void CalcCurveVelocity(Vector3* velocity, NB_PTCL* particle, int index, const Emitter* emitter);  // 0x802339A8, name descriptive
-void CalcCurveColor(Color* color, NB_PTCL* particle, int index, const Emitter* emitter);  // 0x80233B40, name descriptive
+// 0x8023329C, name descriptive
+float CalcCurve(int kind, int index, const EffectSub* sub, float time, float value, int multiply);
+// 0x80233348, name descriptive
+void CalcCurvePosition(Vector3* position, NB_PTCL* particle, int index, const Emitter* emitter);
+// 0x802334E0, name descriptive
+void CalcCurveRotation(Vector3* rotation, NB_PTCL* particle, int index, const Emitter* emitter);
+// 0x80233678, name descriptive
+void CalcCurveSize(Vector3* size, NB_PTCL* particle, int index, const Emitter* emitter);
+// 0x80233810, name descriptive
+void CalcCurveOrbitRotation(Vector3* value, NB_PTCL* particle, int index, const Emitter* emitter);
+// 0x802339A8, name descriptive
+void CalcCurveVelocity(Vector3* velocity, NB_PTCL* particle, int index, const Emitter* emitter);
+// 0x80233B40, name descriptive
+void CalcCurveColor(Color* color, NB_PTCL* particle, int index, const Emitter* emitter);
 void InitRandom(NB_PTCL* particle, const EffectParam* param);  // 0x80233D74, name descriptive
 
 // Inlined in 0x8022B850; the name is descriptive.
@@ -686,7 +695,8 @@ void DrawParticle(Emitter* emitter, NB_PTCL* particle, const Matrix3x4* view, co
             matrix.Scale(maxScale, maxScale, maxScale);
         }
     } else if ((param->mFlags & EffectParam::FLAG_UPRIGHT_LOCAL) != 0) {
-        Matrix3x4 rotation = EulerMatrixYXZ(0.0f, RenderManager::instance_->mCamera.mRotation.y, -particle->mRotation.z);
+        Matrix3x4 rotation =
+            EulerMatrixYXZ(0.0f, RenderManager::instance_->mCamera.mRotation.y, -particle->mRotation.z);
         rect.x += rect.z;
         rect.z = -rect.z;
         matrix = particle->mMatrix * rotation;
@@ -1237,10 +1247,12 @@ void ExtendRadius(Emitter* emitter, const NB_PTCL* particle) {
 void ApplyOrbit(NB_PTCL* particle) {
     if (0.0f != particle->mOrbitRadius) {
         Matrix3x4 matrix;
-        if (0.0f != particle->mOrbitRotation.x || 0.0f != particle->mOrbitRotation.y || 0.0f != particle->mOrbitRotation.z) {
+        if (0.0f != particle->mOrbitRotation.x || 0.0f != particle->mOrbitRotation.y ||
+            0.0f != particle->mOrbitRotation.z) {
             if (0.0f != particle->mOrbitRotation.x || 0.0f != particle->mOrbitRotation.y) {
                 if (0.0f != particle->mOrbitRotation.x) {
-                    matrix = RotMatrix('x', particle->mOrbitRotation.x).GetPreMultiplied(RotMatrix('y', particle->mOrbitRotation.y));
+                    matrix = RotMatrix('x', particle->mOrbitRotation.x)
+                                 .GetPreMultiplied(RotMatrix('y', particle->mOrbitRotation.y));
                 } else {
                     matrix = RotMatrix('y', particle->mOrbitRotation.y);
                 }
@@ -1357,7 +1369,8 @@ int UpdateParticle(const Emitter* emitter, const EffectParam* param, NB_PTCL* pa
         (sub->mFixedFlags[index] & EffectSub::FIXED_ORBIT_ROTATION) != EffectSub::FIXED_ORBIT_ROTATION) {
         if (HasCurve(sub, index, CURVE_FLAG_ORBIT_ROTATION)) {
             int multiply = param->mOrbitMul & 1;
-            particle->mOrbitRotation.x = CalcCurve(CURVE_19, index, sub, rate, particle->mRandomOrbitRotation.x, multiply);
+            particle->mOrbitRotation.x =
+                CalcCurve(CURVE_19, index, sub, rate, particle->mRandomOrbitRotation.x, multiply);
             particle->mOrbitRotation.y = CalcCurve(CURVE_19 + 1, index, sub, rate, particle->mRandomOrbitRotation.y,
             multiply);
             particle->mOrbitRotation.z = CalcCurve(CURVE_19 + 2, index, sub, rate, particle->mRandomOrbitRotation.z,

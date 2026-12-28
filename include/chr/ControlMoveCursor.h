@@ -21,9 +21,12 @@ public:
         float mHeight;           // +0x10
     };
 
-    void MoveCursor(const RaisedArea* raisedArea, float minLength, float maxLength, float sectorAngle);  // 0x801C3458, moves mCursorPosition
-    void MoveCursorByStick(const RaisedArea* raisedArea, float minLength, float maxLength, float sectorAngle);  // 0x801C346C, moves mCursorPosition with the stick
-    void MoveCursorByCamera(const RaisedArea* raisedArea, float minLength, float maxLength, float sectorAngle);  // 0x801C3944, moves mCursorPosition with the camera
+    // 0x801C3458, moves mCursorPosition
+    void MoveCursor(const RaisedArea* raisedArea, float minLength, float maxLength, float sectorAngle);
+    // 0x801C346C, moves mCursorPosition with the stick
+    void MoveCursorByStick(const RaisedArea* raisedArea, float minLength, float maxLength, float sectorAngle);
+    // 0x801C3944, moves mCursorPosition with the camera
+    void MoveCursorByCamera(const RaisedArea* raisedArea, float minLength, float maxLength, float sectorAngle);
     bool IsOverheadClear() const;                            // 0x801C3D1C, nothing is hit above the owner
 
     const atn::Vector3& GetBasePosition() const { return mBasePosition; }  // inlined, the name is descriptive

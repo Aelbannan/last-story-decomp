@@ -110,7 +110,8 @@ inline void Em204MulueMp::StartColorSpin(int mode, int color) {
 // Degrees from the direction the character looks in to the target.
 inline float Em204MulueMp::GetTargetAngle(const atn::Vector3& target) const {
     atn::Vector3 difference = target - mPosition;
-    return atn::NormalizeDegree(atn::RadToDeg(atn::GetRotationFromDirection(difference.GetNormalize()).y - mRotation.y));
+    return atn::NormalizeDegree(
+        atn::RadToDeg(atn::GetRotationFromDirection(difference.GetNormalize()).y - mRotation.y));
 }
 
 inline void Em204MulueMp::ReturnHome() {
@@ -151,10 +152,10 @@ inline void Em204MulueMp::NextTacklePoint() {
 }
 
 Em204MulueMp::Em204MulueMp(atn::Task* parent, const gs::NpcSetPoint* point)
-    : SpecialEnemyBase(parent, point), mActionState(0), mActionTimer(0), mHalfHPState(1), mAttackCount(0), mDamageSum(0),
-      mFirstTacklePointIndex(0), mTacklePointIndex(0), mSpinTackleHpRate(0.5f), mSameSpinCount(0), mSpinTackleMax(0),
-      mSpinCount(0), mSpinTackleInterval(0), mSpinTackleRound(0), mAttackType(0), mColorType(0), mMoveTime(600),
-      mMoveDistMax(1.0e16f), mAfterSpinTimer(0), mTurnFrame(0.0f), mTurnPositive(1), mUnk1604(18000),
+    : SpecialEnemyBase(parent, point), mActionState(0), mActionTimer(0), mHalfHPState(1), mAttackCount(0),
+      mDamageSum(0), mFirstTacklePointIndex(0), mTacklePointIndex(0), mSpinTackleHpRate(0.5f), mSameSpinCount(0),
+      mSpinTackleMax(0), mSpinCount(0), mSpinTackleInterval(0), mSpinTackleRound(0), mAttackType(0), mColorType(0),
+      mMoveTime(600), mMoveDistMax(1.0e16f), mAfterSpinTimer(0), mTurnFrame(0.0f), mTurnPositive(1), mUnk1604(18000),
       mSecondHalfMusic(0), mSpinTackleID(0), mDebugDisp(0) {
     mBoss = 1;
     mStatus.mBaseParam.mFlags |= CharaParamBase::FLAG_NO_GUARD_MOTION;
@@ -725,7 +726,8 @@ void Em204MulueMp::UpdateIceSpin() {
             } else {
                 atn::Vector3 direction(0.0f, -1.0f, 2.0f);
                 direction.Transform(atn::RotMatrix('y', 2.0f * (float)M_PI / 10.0f * mActionTimer));
-                direction.Transform(atn::RotMatrix('x', GetRandomFloat(-1.5f * (float)M_PI / 100.0f, 1.5f * (float)M_PI / 100.0f)));
+                direction.Transform(
+                    atn::RotMatrix('x', GetRandomFloat(-1.5f * (float)M_PI / 100.0f, 1.5f * (float)M_PI / 100.0f)));
                 direction.Normalize();
                 BattleTask::instance_->Throw(this, mSpinIceWeakID, position, direction, 0, 0, 0, 0.0f, 1.0f);
             }
@@ -828,12 +830,13 @@ void Em204MulueMp::UpdateSpinTackleShoot() {
                 atn::Vector3 position = GetModel()->GetNodeMatrix("hips")->GetTranslation();
                 if (mActionTimer == 10) {
                     atn::Vector3 direction(0.0f, -1.0f, 0.000001f);
-                    BattleTask::instance_->Throw(this, mColorType == 1 ? mSpinFrareID : mSpinIceID, position, direction, 0,
-                                                 0, 0, 0.0f, 1.0f);
+                    BattleTask::instance_->Throw(this, mColorType == 1 ? mSpinFrareID : mSpinIceID, position, direction,
+                                                 0, 0, 0, 0.0f, 1.0f);
                 } else {
                     atn::Vector3 direction(0.0f, -1.0f, 2.0f);
                     direction.Transform(atn::RotMatrix('y', 2.0f * (float)M_PI / 10.0f * mActionTimer));
-                    direction.Transform(atn::RotMatrix('x', GetRandomFloat(-1.5f * (float)M_PI / 100.0f, 1.5f * (float)M_PI / 100.0f)));
+                    direction.Transform(
+                        atn::RotMatrix('x', GetRandomFloat(-1.5f * (float)M_PI / 100.0f, 1.5f * (float)M_PI / 100.0f)));
                     direction.Normalize();
                     BattleTask::instance_->Throw(this, mColorType == 1 ? mSpinFrareWeakID : mSpinIceWeakID, position,
                                                  direction, 0, 0, 0, 0.0f, 1.0f);

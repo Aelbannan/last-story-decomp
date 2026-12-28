@@ -32,7 +32,8 @@ public:
 
 private:
     CharaTask* mChaser;      // +0x08, who holds it
-    int mReleaseSwingCount;  // +0x0C, "releaseSwingCount" of the config file: how often the stick has to be moved to get free, 0: no help
+    int mReleaseSwingCount;  // +0x0C, "releaseSwingCount" of the config file: how often the stick has to be moved to
+                             // get free, 0: no help
     int mTimer;              // +0x10, frames until it is let go
     int mSwingCount;         // +0x14, how often the stick was moved
     int mUnk18;              // +0x18, 30, never read

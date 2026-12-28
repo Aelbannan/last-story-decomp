@@ -63,7 +63,8 @@ public:
     float GetPressure(Port port, Key key) const;  // 0x800A5648, name descriptive, how far the key is pressed
     float Analog(Port port, AnalogStick stick, int axis) const;  // 0x800A56A8; the last argument is 0 or 1
     int IsAnalogMoved(Port port, AnalogStick stick, float value) const;  // 0x800A5870, name descriptive
-    // 0x800A58D0, name descriptive: bit 0 of WiiPad +0x3C00; the callers pick the classic controller buttons if it is set.
+    // 0x800A58D0, name descriptive: bit 0 of WiiPad +0x3C00;
+    // the callers pick the classic controller buttons if it is set.
     unsigned int IsClassicController(Port port) const;
     int IsOldVersionClassicController(Port port) const;  // 0x800A58F8, name in LastWorld_tools.rso, likely this one
 
@@ -71,7 +72,8 @@ public:
     int IsAnyStickOn(Port port) const;        // 0x800A59F0, name descriptive
     int IsAnyStickMoved(Port port) const;     // 0x800A5AA4, name descriptive
     void SetAutoSleepTime(int minutes);       // 0x800A5B30, name descriptive: time until the controllers turn off
-    int GetBatteryLevel() const;              // 0x800A5B38, name descriptive: level of the batteries, 0x8046ECDC tests it for 1 or less
+    // 0x800A5B38, name descriptive: level of the batteries, 0x8046ECDC tests it for 1 or less
+    int GetBatteryLevel() const;
 
     static Pad* GetInstance() { return instance_; }  // 0x801156BC
     // A key of the first controller, 0 without a pad. Inlined, the names are descriptive.

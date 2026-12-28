@@ -61,10 +61,10 @@ EnemyQuarkStand::EnemyQuarkStand(atn::Task* parent, const gs::NpcSetPoint* point
     : EnemyTask(parent, point->mCharaId), mTarget(0), mActionState(0), mActionTimer(0), mBarrierState(0),
       mAttackWaitTimer(0), mManamia(0), mSonicSkill(0), mHoneSlashSkill(0), mMode(0), mRangeIndex0(0), mRangeIndex1(0),
       mRangeIndex2(0), mSonicActive(false), mSonicRadius(0.0f), mStickChara(0), mStickAttackedCount(0),
-      mStickDirection(0), mDownCount(150), mStundUpDamageCount(10), mDownHitCount(0), mLeaderWasHigh(false), mIsAppearing(false),
-      mWasJump(false), mHasCamera(false), mUnk1814(0), mGatheringBurstCount(15), mThunderExplodeCount(0), mThunderNo(0),
-      mDebugDisp(0), mShockExpandSonicWave(8.0f), mSonicRadiusMax(300.0f), mAttakedInStick(10),
-      mSwordDirectionLine(150.0f), mSwordThrowTime(30) {
+      mStickDirection(0), mDownCount(150), mStundUpDamageCount(10), mDownHitCount(0), mLeaderWasHigh(false),
+      mIsAppearing(false), mWasJump(false), mHasCamera(false), mUnk1814(0), mGatheringBurstCount(15),
+      mThunderExplodeCount(0), mThunderNo(0), mDebugDisp(0), mShockExpandSonicWave(8.0f), mSonicRadiusMax(300.0f),
+      mAttakedInStick(10), mSwordDirectionLine(150.0f), mSwordThrowTime(30) {
     mBoss = 1;
     Event::String path("database/chara/special/");
     Event::String name("db_enemy_quark_stand.csv");
@@ -618,7 +618,8 @@ void EnemyQuarkStand::UpdateLaser() {
         if (mModel.GetMotionFrame(0) >= 56.0f) {
             atn::EffectManager::GetInstance()->GroupClear(this, 1000, 1);
             atn::EffectManager::GetInstance()->SetGroup(this, 1000);
-            atn::EffectManager::GetInstance()->PlayEfp(mBs070aEfp, &mModel, atn::constant::VEC3_ZERO, atn::constant::VEC3_ZERO, 1.0f, -1, -1, 1);
+            atn::EffectManager::GetInstance()->PlayEfp(mBs070aEfp, &mModel, atn::constant::VEC3_ZERO,
+                                                       atn::constant::VEC3_ZERO, 1.0f, -1, -1, 1);
             mActionState++;
         }
     } else if (mActionState == 1) {
@@ -980,12 +981,13 @@ void EnemyQuarkStand::UpdateBulletRain() {
                  player = player->GetNext()) {
                 for (int i = 0; i < 4; i++) {
                     atn::Vector3 target = player->mPosition;
-                    target += atn::Vector3(GetRandomFloat(-20.0f, 20.0f), GetRandomFloat(-20.0f, 20.0f), GetRandomFloat(-20.0f, 20.0f));
+                    target += atn::Vector3(GetRandomFloat(-20.0f, 20.0f), GetRandomFloat(-20.0f, 20.0f),
+                                           GetRandomFloat(-20.0f, 20.0f));
                     atn::Vector3 direction = target - position;
                     direction.Normalize();
                     BattleTask::Order()->Throw(this, mRainSkill[rand() % 2],
-                                                       position + direction * GetRandomFloat(-10.0f, 20.0f), direction, 0,
-                                                       Bullet::FLAG_NO_HIT_EFFECT, 0, 0.0f, 1.0f);
+                                               position + direction * GetRandomFloat(-10.0f, 20.0f), direction, 0,
+                                               Bullet::FLAG_NO_HIT_EFFECT, 0, 0.0f, 1.0f);
                 }
             }
             if (mModel.GetMotionFrame(0) >= 70.0f) {
@@ -1089,7 +1091,8 @@ void EnemyQuarkStand::UpdateThunderAttack() {
 void EnemyQuarkStand::UpdatePairMotion() {
     int isEnd = 0;
     if (mActionState == 0) {
-        if (mPairChara->mCtrlMode == CONTROL_MODE_PROGRAM && mPairChara->mCtrlModeSub == CTRL_SUB_THRUST_FOR_QUARK_STAND) {
+        if (mPairChara->mCtrlMode == CONTROL_MODE_PROGRAM &&
+            mPairChara->mCtrlModeSub == CTRL_SUB_THRUST_FOR_QUARK_STAND) {
             chr::ControlBase* control = mPairChara->mControl.get();
             if (control != 0 && control->IsHitDone()) {
                 mActionState = 1;
@@ -1107,9 +1110,11 @@ void EnemyQuarkStand::UpdatePairMotion() {
         }
         atn::Vector3 position;
         atn::Vector3 target;
-        anim->GetKeyAnimVectorValue(position, atn::XSCameraAnimation::ANIM_ELEMENT_POSITION_X, atn::XSCameraAnimation::ANIM_ELEMENT_POSITION_Y,
+        anim->GetKeyAnimVectorValue(position, atn::XSCameraAnimation::ANIM_ELEMENT_POSITION_X,
+                                    atn::XSCameraAnimation::ANIM_ELEMENT_POSITION_Y,
                                     atn::XSCameraAnimation::ANIM_ELEMENT_POSITION_Z, mModel.GetMotionFrame(0));
-        anim->GetKeyAnimVectorValue(target, atn::XSCameraAnimation::ANIM_ELEMENT_TARGET_X, atn::XSCameraAnimation::ANIM_ELEMENT_TARGET_Y,
+        anim->GetKeyAnimVectorValue(target, atn::XSCameraAnimation::ANIM_ELEMENT_TARGET_X,
+                                    atn::XSCameraAnimation::ANIM_ELEMENT_TARGET_Y,
                                     atn::XSCameraAnimation::ANIM_ELEMENT_TARGET_Z, mModel.GetMotionFrame(0));
         atn::Matrix3x4 matrix = atn::TransMatrix(mPairKind != 2 ? mPosition : mPairChara->mPosition);
         matrix.RotateYXZ(0.0f, mRotation.y, 0.0f);
@@ -1119,7 +1124,8 @@ void EnemyQuarkStand::UpdatePairMotion() {
         atn::Camera camera = gameCamera->mCamera;
         camera.SetPosition(position);
         camera.SetTarget(target);
-        float angle = atn::math::DegreeToRadian(anim->GetKeyAnim(atn::XSCameraAnimation::ANIM_ELEMENT_ANGLE_OF_VIEW, mModel.GetMotionFrame(0)));
+        float angle = atn::math::DegreeToRadian(
+            anim->GetKeyAnim(atn::XSCameraAnimation::ANIM_ELEMENT_ANGLE_OF_VIEW, mModel.GetMotionFrame(0)));
         float aspectRate = camera.mAspectRate;
         camera.SetAngleOfView(2.0f * (float)atan((float)tan(0.5f * angle) / aspectRate));
         camera.CalcMatrix();
@@ -1289,7 +1295,8 @@ void EnemyQuarkStand::StartLaser() {
     mActionMode = ACTION_MODE_LASER;
     atn::eff::nbEffGroup(this, 1000);
     StartMotion(327, 0, 1.0f);
-    atn::EffectManager::instance_->PlayEfp(mBs070dEfp, &mModel, atn::constant::VEC3_ZERO, atn::constant::VEC3_ZERO, 1.0f);
+    atn::EffectManager::instance_->PlayEfp(mBs070dEfp, &mModel, atn::constant::VEC3_ZERO, atn::constant::VEC3_ZERO,
+                                           1.0f);
     atn::Vector3 target = mTarget->mModel.GetNodeMatrix("spine")->GetTranslation();
     atn::Vector3 position = mModel.GetNodeMatrix("head")->GetTranslation();
     mLaserDirection = target - position;

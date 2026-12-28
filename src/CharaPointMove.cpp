@@ -239,7 +239,8 @@ void CharaPointMove::Update() {
         float radius = mOwner->GetCollisionRadius();
         if (mMoveVector.GetSquareLength() < radius * 2.0f * radius * 2.0f ||
             (fabsf(mMoveVector.y) < 10.0f &&
-             mMoveVector.GetSquareLengthXZ() < mOwner->GetCollisionRadius() * 1.5f * mOwner->GetCollisionRadius() * 1.5f)) {
+             mMoveVector.GetSquareLengthXZ() <
+                 mOwner->GetCollisionRadius() * 1.5f * mOwner->GetCollisionRadius() * 1.5f)) {
             GameScene::HideWall wall;
             if (GameTask::instance_->FindHideWall(&wall, mOwner, 0, mHide)) {
                 mOwner->StartHide(wall, 0);
@@ -308,7 +309,8 @@ void CharaPointMove::Update() {
         break;
     case MOVE_TARGET_DISTANCE:
         mMoveVector = atn::constant::VEC3_ZERO;
-        if ((mOwner->GetPosition() - mTarget->GetPosition()).GetSquareLength() >= mGoalDistance * mGoalDistance * 1.2f * 1.2f) {
+        if ((mOwner->GetPosition() - mTarget->GetPosition()).GetSquareLength() >=
+            mGoalDistance * mGoalDistance * 1.2f * 1.2f) {
             int no = scene->FindMovePoint(mTarget->GetPosition(), mOwner->GetColliMask(), 0, mMovePointType, -1.0f, 1);
             if (no != mDest) {
                 Restart();
@@ -459,7 +461,8 @@ void CharaPointMove::StartHidePoint(int no, const atn::Vector3& position, int fl
         int unk;
         int isFound = AIManager::Instance()->GetHidePosition(&hidePosition, &unk, no, 0);
         if (isFound) {
-            int point = scene->FindMovePoint(scene->mHidePointList[no - 1].mPosition, mOwner->GetColliMask(), 0, mMovePointType, -1.0f, 1);
+            int point = scene->FindMovePoint(scene->mHidePointList[no - 1].mPosition, mOwner->GetColliMask(), 0,
+                                             mMovePointType, -1.0f, 1);
             SetPoint(point, position, flags);
             scene->mHidePointList[no - 1].mIsUsed = 1;
             mHide = no;
@@ -477,8 +480,8 @@ void CharaPointMove::SetWarpPoint(int id, const atn::Vector3& position, int flag
         const gs::WarpPoint* point = scene->FindPoint(id);
         if (point != 0) {
             Reset();
-            SetPoint(scene->FindMovePoint(point->mPosition, mOwner->GetColliMask(), 0, mMovePointType, -1.0f, 1), position,
-                     flags);
+            SetPoint(scene->FindMovePoint(point->mPosition, mOwner->GetColliMask(), 0, mMovePointType, -1.0f, 1),
+                     position, flags);
             mMoveKind = MOVE_WARP_POINT;
             mFlags = flags;
             mWarpPointId = id;
@@ -493,7 +496,8 @@ void CharaPointMove::SetTarget(CharaTask* target, const atn::Vector3& position, 
         return;
     }
     Reset();
-    SetPoint(scene->FindMovePoint(target->mPosition, mOwner->GetColliMask(), 0, mMovePointType, -1.0f, 1), position, flags);
+    SetPoint(scene->FindMovePoint(target->mPosition, mOwner->GetColliMask(), 0, mMovePointType, -1.0f, 1), position,
+             flags);
     mMoveKind = MOVE_TARGET;
     mFlags = flags;
     mTarget = target;
@@ -520,7 +524,8 @@ void CharaPointMove::SetTargetDistance(CharaTask* target, const atn::Vector3& po
         return;
     }
     Reset();
-    SetPoint(scene->FindMovePoint(target->mPosition, mOwner->GetColliMask(), 0, mMovePointType, -1.0f, 1), position, flags);
+    SetPoint(scene->FindMovePoint(target->mPosition, mOwner->GetColliMask(), 0, mMovePointType, -1.0f, 1), position,
+             flags);
     mMoveKind = MOVE_TARGET_DISTANCE;
     mFlags = flags;
     mTarget = target;
@@ -533,7 +538,8 @@ void CharaPointMove::SetTargetAngle(CharaTask* target, const atn::Vector3& posit
         return;
     }
     Reset();
-    SetPoint(scene->FindMovePoint(target->mPosition, mOwner->GetColliMask(), 0, mMovePointType, -1.0f, 1), position, flags);
+    SetPoint(scene->FindMovePoint(target->mPosition, mOwner->GetColliMask(), 0, mMovePointType, -1.0f, 1), position,
+             flags);
     mMoveKind = MOVE_TARGET_ANGLE;
     mFlags = flags;
     mTarget = target;

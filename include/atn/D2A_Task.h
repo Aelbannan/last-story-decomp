@@ -29,14 +29,17 @@ public:
     void DrawLayout(int isInstance);  // 0x801F465C
 
     // Set a variable of the layout.
-    void SetVRect(const char* name, D2ARect& rect);     // 0x801F4728, name descriptive, all five components of a position
-    void SetVariablePosRect(const char* name, D2ARect& rect);  // 0x801F4818, name descriptive, without the scale (components 2 and 3)
+    // 0x801F4728, name descriptive, all five components of a position
+    void SetVRect(const char* name, D2ARect& rect);
+    // 0x801F4818, name descriptive, without the scale (components 2 and 3)
+    void SetVariablePosRect(const char* name, D2ARect& rect);
     void SetVariableUv(const char* name, Vector4 uv);  // 0x801F48C8, name from D2A_TaskInstanceBase (0x801D7AC0)
     void SetVColor(const char* name, unsigned int argb);                 // 0x801F4998
     void SetVColorRGB(const char* name, float r, float g, float b);      // 0x801F4AA0
     void SetVColorRGB(const char* name, Color color);  // 0x801F4B4C, name descriptive, 0.0 to 1.0
     void SetVString(const char* name, const char* text);                 // 0x801F4C14
-    // 0x801F4CB4, name descriptive: a string variable to a number. A positive width pads it with spaces, a negative one with zeros.
+    // 0x801F4CB4, name descriptive: a string variable to a number.
+    // A positive width pads it with spaces, a negative one with zeros.
     void SetVInt(const char* name, int value, int width);
     void SetVariableNumber(const char* name, float value);  // removed by the linker, the name is descriptive
 
@@ -76,7 +79,9 @@ public:
     d2a::VarManager& GetVars() { return mData.mVars; }
     // Inlined in 0x801D19F0, the first one is weak at 0x803D70B4; the names are descriptive.
     void SetVariableString(const char* name, const wchar_t* text) { mData.mVars.SetVariableString(name, text); }
-    void SetVariableColor(const char* name, float value, int index) { mData.mVars.SetVariableColor(name, value, index); }
+    void SetVariableColor(const char* name, float value, int index) {
+        mData.mVars.SetVariableColor(name, value, index);
+    }
     void SetVariableInt(const char* name, int value) { mData.mVars.SetVariableInt(name, value); }
     D2ARect GetRect(const char* name) { return GetRect(atn::crc32(name)); }
     // The same as 0x801F4F84 for a name. Inlined in 0x805363F8, the name is descriptive.
@@ -84,8 +89,8 @@ public:
         GetPlacement(atn::crc32(name), rect, color, param, transform);
     }
     Color GetColor(const char* name) { return GetColor(atn::crc32(name)); }
-    // The same flag as Task::FreezeTask and MeltTask. Not the same functions: the loop of D2A_TaskGroup over these two is
-    // not that of TaskGroup::FreezeTask. The names are descriptive.
+    // The same flag as Task::FreezeTask and MeltTask. Not the same functions: the loop of D2A_TaskGroup over these two
+    // is not that of TaskGroup::FreezeTask. The names are descriptive.
     void Freeze() { mFlags |= 4; }
     void Melt() { mFlags &= ~4; }
     // Weak at 0x803D6EF8 and 0x803D6F78; the names are those of D2A_TaskInstance.

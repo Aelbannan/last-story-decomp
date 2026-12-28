@@ -1029,7 +1029,8 @@ inline void Ranking::Abort() {
 
 int Ranking::Start(const UserData* userData) {
     mState = 1;
-    if (!CheckRankingResult(DWC_RnkInitialize("ObYnBUEJZyZjEVrjqxjJ00005695000079650000004030025acblaststorywii", &userData->mUserData))) {
+    if (!CheckRankingResult(DWC_RnkInitialize("ObYnBUEJZyZjEVrjqxjJ00005695000079650000004030025acblaststorywii",
+                                              &userData->mUserData))) {
         Abort();
         return 0;
     }
@@ -1289,8 +1290,8 @@ int Manager::ThreadMain() {
                 next = true;
                 break;
             case 5: {
-                int result = DWC_ConnectToAnybodyAsync(gNetManager->GetMatchType(), 6, gNetManager->mFilter, OnConnect, 0, OnNewClient,
-                                         0, OnEvalPlayer, 0, OnReservation, 0, 0);
+                int result = DWC_ConnectToAnybodyAsync(gNetManager->GetMatchType(), 6, gNetManager->mFilter, OnConnect,
+                                                       0, OnNewClient, 0, OnEvalPlayer, 0, OnReservation, 0, 0);
                 gNetManager->mJoinStarted = 1;
                 gNetManager->mJoined = 0;
                 gNetManager->mOffline = 0;
@@ -1302,10 +1303,11 @@ int Manager::ThreadMain() {
             case 6: {
                 int result;
                 if (gNetManager->mIsGameServer == 1) {
-                    result = DWC_SetupGameServer(gNetManager->mMatchType, 6, OnConnect, 0, OnNewClient, 0, OnReservation, 0, 0);
+                    result = DWC_SetupGameServer(gNetManager->mMatchType, 6, OnConnect, 0, OnNewClient, 0,
+                                                 OnReservation, 0, 0);
                 } else {
-                    result = DWC_ConnectToGameServerAsync(gNetManager->mMatchType, gNetManager->mServerIndex, OnConnect, 0, OnNewClient, 0,
-                                         0, gNetManager->mSessionMode, 0);
+                    result = DWC_ConnectToGameServerAsync(gNetManager->mMatchType, gNetManager->mServerIndex, OnConnect,
+                                                          0, OnNewClient, 0, 0, gNetManager->mSessionMode, 0);
                 }
                 gNetManager->mJoinStarted = 1;
                 gNetManager->mJoined = 0;

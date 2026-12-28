@@ -15,7 +15,8 @@ public:
     void LoadRequest(const char* name);  // 0x80237654
     int IsLoading();                     // 0x802376D0
     void Destroy();                      // 0x8023772C
-    int GetEndFrame(int frame) const;    // 0x80237784, name descriptive: last frame if particles are made for the given time
+    // 0x80237784, name descriptive: last frame if particles are made for the given time
+    int GetEndFrame(int frame) const;
     int GetEndFrame() const;             // 0x8023779C: 0 if it does not end
 
     EffectSub* mData;     // +0x00, name descriptive, set from the loaded data once loading is done

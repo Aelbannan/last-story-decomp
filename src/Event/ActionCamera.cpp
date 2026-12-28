@@ -69,7 +69,8 @@ int ActionCameraMode::Notify(Action* action, int mode) {
             action->GetParamInt(11);
             int noReset = action->GetParamInt(12);
             int isHead = action->GetParamInt(13);
-            camera->SetFirstPersonMode(Camera::Localisation(actor, node, position, 0), noReset == 0, angleX, angleY, 0.035f);
+            camera->SetFirstPersonMode(Camera::Localisation(actor, node, position, 0), noReset == 0, angleX, angleY,
+                                       0.035f);
             camera->mApHead = isHead;
             if (isHead) {
                 atn::Vector3 direction(0.0f, 0.0f, 1.0f);
@@ -146,8 +147,8 @@ int ActionCameraMode::Notify(Action* action, int mode) {
             float speed = action->GetParamFloat(12) / action->GetLength();
             float start = action->GetParamFloat(13);
             int noReset = action->GetParamInt(14);
-            camera->SetMovableMode(path, Camera::Localisation(actor, node, position, targetPath), curve, noReset == 0, speed,
-                        start, angle);
+            camera->SetMovableMode(path, Camera::Localisation(actor, node, position, targetPath), curve, noReset == 0,
+                                   speed, start, angle);
         }
         break;
     }

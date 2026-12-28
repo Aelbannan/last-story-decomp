@@ -26,7 +26,8 @@ public:
     void Release();  // 0x800D58A4
     GXTexObj* GetTexObj() { return &mTexObj; }  // 0x804ABF40, name descriptive
 
-    // Both are inlined in 0x8007B100, IsValid also in 0x8005E838. IsValid is in LastWorld_tools.rso, the other name is descriptive.
+    // Both are inlined in 0x8007B100, IsValid also in 0x8005E838.
+    // IsValid is in LastWorld_tools.rso, the other name is descriptive.
     int IsValid() {
         return mBuffer != 0 || (IsLoading() == 0 && mHandle.GetState() == 3);
     }

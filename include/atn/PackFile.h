@@ -9,8 +9,8 @@ namespace atn {
 
 class FileList;
 
-// Archive (.pk) with its list of files (.pkh), sizeof 0x7C. The name of the class is in LastWorld_tools.rso, the names of
-// the members are descriptive.
+// Archive (.pk) with its list of files (.pkh), sizeof 0x7C. The name of the class is in LastWorld_tools.rso, the names
+// of the members are descriptive.
 class PackFile {
 public:
     // One file of the archive, sorted by the CRC of the name.
@@ -40,7 +40,8 @@ public:
     void LoadWait();     // 0x80470198, name descriptive: adds a reference, loads the archive and waits for it
     void Load();         // 0x804701F8, name descriptive: the same without waiting
     int IsLoading();     // 0x80470264, name descriptive: is it still loading
-    int UpdateHeader();  // 0x804702BC, name descriptive: takes over the list of files when it is loaded, returns 0 afterwards
+    // 0x804702BC, name descriptive: takes over the list of files when it is loaded, returns 0 afterwards
+    int UpdateHeader();
 
     // Inlined in 0x8046C3FC, 0x8046DD60 and 0x8046E058.
     bool IsLoaded() { return mData.GetState() == 3 && mData.GetBuffer() != 0; }

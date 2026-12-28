@@ -103,7 +103,8 @@ public:
     virtual void PlayModelEfp();                          // slot 36 0x80353F50
     virtual void StopModelEfp(unsigned int stop);         // slot 37 0x803540BC
     virtual bool GetWallSlashTarget(atn::Vector3& target) const;  // slot 42 0x80352EC8
-    virtual boost::function<void(), std::allocator<void> > GetSpecialWallSlashFunc(CharaTask* chara);  // slot 43 0x80352F88
+    // slot 43 0x80352F88
+    virtual boost::function<void(), std::allocator<void> > GetSpecialWallSlashFunc(CharaTask* chara);
     virtual atn::Vector3 GetMeteorCameraTargetOffset(float rotationY) const;  // slot 50 0x80354194
     virtual float GetMeteorCameraAddScale() const;        // slot 51 0x80354390
     virtual atn::Vector3 GetKagenuiTargetPosition(const CharaTask* attacker) const;  // slot 52 0x80354270
@@ -185,9 +186,11 @@ public:
     const db::Skill* mAttackSkill[2];                         // +0x1544, 0x8034621C and 0x80346230
     const db::Skill* mStickSkill;                             // +0x154C, 0x8034625C
     const db::Skill* mHoneSlashSkill;                         // +0x1550, 0x803453F0
-    const db::Skill* mRainSkill[2];                           // +0x1554, indexed at 0x80346318; length up to the next known member
+    const db::Skill* mRainSkill[2];                           // +0x1554, indexed at 0x80346318; length up to the next
+                                                              // known member
     const db::Skill* mThunderSkill;                           // +0x155C, 0x803462E0
-    std::vector<int> mRangeTable[3][3];                       // +0x1560, numbers of the next actions by mode and range (0x80346EC0)
+    std::vector<int> mRangeTable[3][3];                       // +0x1560, numbers of the next actions by mode and range
+                                                              // (0x80346EC0)
     int mMode;                                                // +0x15CC, 0 to 2, by the HP left (0x803465A4)
     int mRangeIndex0;                                         // +0x15D0, 0x80345408
     int mRangeIndex1;                                         // +0x15D4, 0x8034540C
@@ -228,9 +231,11 @@ public:
     int mDownCount;                                           // +0x17FC, debug label "DownCount"
     int mStundUpDamageCount;                                  // +0x1800, debug label "StundUpDamageCount"
     int mDownHitCount;                                        // +0x1804, 0x803454FC
-    bool mLeaderWasHigh;                                      // +0x1808, 0x80345500: the leader was at a height of 25 or more
+    bool mLeaderWasHigh;                                      // +0x1808, 0x80345500: the
+                                                              // leader was at a height of 25 or more
     bool mIsAppearing;                                        // +0x1809, 0x80345504
-    bool mWasJump;                                            // +0x180A, 0x80345508: the last action was the jump to the target
+    bool mWasJump;                                            // +0x180A, 0x80345508: the last
+                                                              // action was the jump to the target
     bool mHasCamera;                                          // +0x180B, 0x8034550C
     atn::LH_Binary mParamFile;                                // +0x180C, constructed at 0x80345510
     int mUnk1814;                                             // +0x1814, 0x80345518, never read

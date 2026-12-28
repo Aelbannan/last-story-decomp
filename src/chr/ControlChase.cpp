@@ -44,7 +44,8 @@ int ControlChaseCaught::Execute() {
 
 boost::function<void()> ControlChaseCaught::GetNextFunc() const {
     return boost::bind(&CharaTask::SetProgramControl, mOwner,
-                       new (MEMORY_TAG_0, "", "", 0) ControlChaseHeld(mOwner, mChaser, mReleaseSwingCount, mCapturedTime));
+                       new (MEMORY_TAG_0, "", "", 0)
+                           ControlChaseHeld(mOwner, mChaser, mReleaseSwingCount, mCapturedTime));
 }
 
 ControlChaseHeld::ControlChaseHeld(CharaTask* owner, CharaTask* chaser, int releaseSwingCount, int time)
@@ -87,7 +88,8 @@ int ControlChaseHeld::Execute() {
 }
 
 boost::function<void()> ControlChaseHeld::GetNextFunc() const {
-    return boost::bind(&CharaTask::SetProgramControl, mOwner, new (MEMORY_TAG_0, "", "", 0) ControlChaseRelease(mOwner));
+    return boost::bind(&CharaTask::SetProgramControl, mOwner,
+                       new (MEMORY_TAG_0, "", "", 0) ControlChaseRelease(mOwner));
 }
 
 int ControlChaseRelease::Execute() {
@@ -150,7 +152,8 @@ int ControlChaseAssist::Execute() {
 }
 
 boost::function<void()> ControlChaseAssist::GetNextFunc() const {
-    return boost::bind(&CharaTask::SetProgramControl, mOwner, new (MEMORY_TAG_0, "", "", 0) ControlChaseRelease(mOwner));
+    return boost::bind(&CharaTask::SetProgramControl, mOwner,
+                       new (MEMORY_TAG_0, "", "", 0) ControlChaseRelease(mOwner));
 }
 
 ControlChaseFollow::ControlChaseFollow(CharaTask* owner) : ControlBase(owner) {
@@ -197,7 +200,8 @@ int ControlChaseFollow::Execute() {
     return 0;
 }
 
-ControlChaseCatch::ControlChaseCatch(CharaTask* owner, CharaTask* caughtChara) : ControlBase(owner), mCaughtChara(caughtChara) {
+ControlChaseCatch::ControlChaseCatch(CharaTask* owner, CharaTask* caughtChara)
+    : ControlBase(owner), mCaughtChara(caughtChara) {
     mOwner->SetCtrlModeSub(CharaTask::CTRL_SUB_CHASE_HOLD);
     atn::Model* model = mOwner->GetModel();
     model->SetActiveSetNum(1);

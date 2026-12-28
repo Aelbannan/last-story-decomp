@@ -63,19 +63,23 @@ public:
     void SetMatrix(const Matrix3x4& matrix);  // 0x8009EE30, name descriptive: sets the matrix and the world bounds
 
     void UpdateLod();                           // 0x8009EB20, name descriptive: selects the level of detail
-    void AddRender(int drawFlag);               // 0x8009E6EC, name descriptive: queues it in the RenderManager; the argument is not read
+    // 0x8009E6EC, name descriptive: queues it in the RenderManager; the argument is not read
+    void AddRender(int drawFlag);
 
     ModelBase* GetModel() const { return &mEntry->mModel; }  // inlined in 0x8009EE30, the name is descriptive
 
-    // Parts of Render, inlined there: BeginRender lends the matrix, the level of detail, the scene and the attributes of the
-    // instance to the shared model, EndRender takes them back. The names are descriptive.
+    // Parts of Render, inlined there: BeginRender lends the matrix, the level of detail, the scene and the attributes
+    // of the instance to the shared model, EndRender takes them back. The names are descriptive.
     void BeginRender(ModelBase* pModel);
     void EndRender(ModelBase* pModel);
     void RenderModel(ModelBase* pModel, RenderManager* render);
     // The callbacks of the SwapParamPack that BeginRender gives to the shared model.
-    static void OnBeginSwap(ModelInstance* pInstance, ModelBase* pModel);  // 0x8009F444, name descriptive: calls 0x8009F4AC
-    static void OnEndSwap(ModelInstance* pInstance, ModelBase* pModel);    // 0x8009F448, name descriptive: restores the node matrices
-    void SwapNodeMatrices(ModelBase* pModel);  // 0x8009F4AC, name descriptive: saves the node matrices, sets those of the instance
+    // 0x8009F444, name descriptive: calls 0x8009F4AC
+    static void OnBeginSwap(ModelInstance* pInstance, ModelBase* pModel);
+    // 0x8009F448, name descriptive: restores the node matrices
+    static void OnEndSwap(ModelInstance* pInstance, ModelBase* pModel);
+    // 0x8009F4AC, name descriptive: saves the node matrices, sets those of the instance
+    void SwapNodeMatrices(ModelBase* pModel);
     // Copies the saved node matrices back to the model; inlined in 0x8009F448. The name is descriptive.
     void RestoreNodeMatrices(ModelBase* pModel);
 

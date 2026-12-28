@@ -58,20 +58,26 @@ struct CharaPadData {
     enum { ACTION_NUM = 0x36 };
 
     CharaPadData();  // 0x801222D4
-    void Update(int isReset);             // 0x80122330, name in LastWorld_tools.rso: counts how long buttons are held, each frame
-    void UpdateLocks();                   // 0x8012256C, name descriptive: frees the locked actions whose button is no longer held
-    int GetKey(int id) const;             // 0x80122C70, name descriptive: button (atn::Pad::Key) of an action, KEY_33 for none
-    int Repeat(int id) const;             // 0x801237F0, name descriptive: button pressed or repeating
-    int Release(int id) const;            // 0x80123C7C, name descriptive: the same with atn::Pad::Release
-    int IsShaken(int id) const;           // 0x8012476C, name descriptive: a stick is moved far, only for the action 0x22
-    int IsPadDisable() const;             // 0x80124B60, name in LastWorld_tools.rso: is a menu of the player open
-    void LockKey(int key, int lock);      // 0x80124BFC, name descriptive: locks the actions of a button
-    // 0x801248DC, name descriptive: how far the stick is moved; the rotation that it points to is stored if the pointer is not null.
+    // 0x80122330, name in LastWorld_tools.rso: counts how long buttons are held, each frame
+    void Update(int isReset);
+    // 0x8012256C, name descriptive: frees the locked actions whose button is no longer held
+    void UpdateLocks();
+    // 0x80122C70, name descriptive: button (atn::Pad::Key) of an action, KEY_33 for none
+    int GetKey(int id) const;
+    int Repeat(int id) const;         // 0x801237F0, name descriptive: button pressed or repeating
+    int Release(int id) const;        // 0x80123C7C, name descriptive: the same with atn::Pad::Release
+    int IsShaken(int id) const;       // 0x8012476C, name descriptive: a stick is moved far, only for the action 0x22
+    int IsPadDisable() const;         // 0x80124B60, name in LastWorld_tools.rso: is a menu of the player open
+    void LockKey(int key, int lock);  // 0x80124BFC, name descriptive: locks the actions of a button
+    // 0x801248DC, name descriptive: how far the stick is moved;
+    // the rotation that it points to is stored if the pointer is not null.
     float GetStick(atn::Vector3* rotation) const;
     int Press(int id) const;        // 0x801231D0, name in LastWorld_tools.rso: button pressed since this frame
     int On(int id) const;           // 0x801240B4, name in LastWorld_tools.rso: button held down
-    void ResetCameraRotation();  // 0x80124BE4, name descriptive: takes over the rotation of the camera and clears mKeepDirectionFrame
-    atn::Vector4 GetButtonUv(int id) const;  // 0x80124C6C, name descriptive: place of a button in the texture, depends on the controller
+    // 0x80124BE4, name descriptive: takes over the rotation of the camera and clears mKeepDirectionFrame
+    void ResetCameraRotation();
+    // 0x80124C6C, name descriptive: place of a button in the texture, depends on the controller
+    atn::Vector4 GetButtonUv(int id) const;
 
     int mGatheringButtonFrame;    // +0x00, frames that the button of the action 0x11 is held
     int mWindButtonFrame;         // +0x04, frames that the button of the action 8 is held
@@ -451,7 +457,8 @@ public:
     int mEnableHoldBack;              // +0x098, partners wait for the player (CharaAIData::mHoldBack)
     int mUnk09C;                      // +0x09C, only set by the constructor
     float mUnk0A0;                    // +0x0A0, only set by the constructor
-    int mFastSlowTime;                // +0x0A4, time of GetSlowTimeFriend and GetSlowTimeEnemy while skill flag 0x2000 works
+    int mFastSlowTime;                // +0x0A4, time of GetSlowTimeFriend and
+                                      // GetSlowTimeEnemy while skill flag 0x2000 works
     float mUnk0A8;                    // +0x0A8, only set by the constructor
     float mUnk0AC;                    // +0x0AC, only set by the constructor
     int mUseLookKey;                  // +0x0B0, the button must be pressed to look at a marked place

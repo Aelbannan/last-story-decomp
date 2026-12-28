@@ -52,7 +52,8 @@ public:
 class Frustum {
 public:
     // Perspective from the full angle in y direction.
-    void SetPerspective(const Matrix3x4& matrix, float angle, float aspect, float near, float far);  // 0x8004F50C, name descriptive
+    // 0x8004F50C, name descriptive
+    void SetPerspective(const Matrix3x4& matrix, float angle, float aspect, float near, float far);
     // The four distances belong to the near plane; farScale is the size of the far plane in relation to it.
     void Set(const Matrix3x4& matrix, int isOrtho, float top, float bottom, float left, float right, float near,
              float far, float farScale);  // 0x8004F5B8, name descriptive

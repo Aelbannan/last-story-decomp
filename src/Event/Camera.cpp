@@ -200,7 +200,8 @@ void Camera::AddPathPoint(atn::Vector3 position, Path path, int keep) {
 }
 
 // 0x80112F5C
-void Camera::SetTargetMode(const Localisation& position, const Localisation& target, int reset, int keep, int curve, float roll) {
+void Camera::SetTargetMode(const Localisation& position, const Localisation& target, int reset, int keep, int curve,
+                           float roll) {
     StartTransition(reset);
     mPathCurve = Manager::GetInstance()->AddMoveCurve(curve);
     mMode = 1;
@@ -291,7 +292,8 @@ void Camera::EndFocus() {
 }
 
 // 0x8011447C
-void Camera::StartFocus(int frames, int clearFar, float farStart, float farEnd, float nearStart, float nearEnd, float blurHeight, float blurWidth) {
+void Camera::StartFocus(int frames, int clearFar, float farStart, float farEnd, float nearStart, float nearEnd,
+                        float blurHeight, float blurWidth) {
     mFocus.mEnabled = 1;
     mFocus.mFarStart = farStart;
     mFocus.mFarEnd = farEnd;
@@ -706,7 +708,8 @@ void Camera::Update(int active) {
         atn::Vector3 direction = target - position;
         float length = direction.GetLength();
         atn::Vector3 rotation = atn::GetRotationFromDirection(direction);
-        rotation.x = MAX(-0.99f * ((float)M_PI / 2.0f), MIN(0.99f * ((float)M_PI / 2.0f), atn::NormalizeAngle(rotation.x + angle.x)));
+        rotation.x = MAX(-0.99f * ((float)M_PI / 2.0f),
+                         MIN(0.99f * ((float)M_PI / 2.0f), atn::NormalizeAngle(rotation.x + angle.x)));
         rotation.y = atn::NormalizeAngle(rotation.y + angle.y);
         target = position + atn::Vector3(0.0f, 0.0f, length).GetTransformed(atn::EulerMatrix(rotation));
         SetTarget(target);

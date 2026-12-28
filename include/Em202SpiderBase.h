@@ -50,7 +50,8 @@ public:
     void UpdateEscape();                            // 0x802868A0, name descriptive: mode 12, escape
     void StartTackle(CharaTask* target);            // 0x80286CB0, name descriptive: starts mode 7
     void StartNeedle(CharaTask* target);            // 0x8028702C, name descriptive: starts mode 8
-    int StartTurn(CharaTask* target, int mode);     // 0x80287400, name descriptive: starts mode 9 unless the target is in front; returns whether
+    // 0x80287400, name descriptive: starts mode 9 unless the target is in front; returns whether
+    int StartTurn(CharaTask* target, int mode);
     void StartDeath();                              // 0x80287788, name descriptive: starts mode 2, dead
     void StartEscape(CharaTask* target);            // 0x802878EC, name descriptive: starts mode 12
 

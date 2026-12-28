@@ -44,8 +44,8 @@ public:
     const T* begin() const { return &mItems[0]; }
     const T* end() const { return &mItems[m_size]; }
     // The one in LastWorld_tools.rso (static_vector<int, 10>). Loops with an unsigned index need it: 0x80445130.
-    // Only with an unsigned index, as named in LastWorld_tools.rso: __vc__Q23atn19static_vector<i,10>FUi. An int index is
-    // converted and added again at every use (0x80520638), an unsigned one becomes a moving pointer (0x80445130).
+    // Only with an unsigned index, as named in LastWorld_tools.rso: __vc__Q23atn19static_vector<i,10>FUi. An int index
+    // is converted and added again at every use (0x80520638), an unsigned one becomes a moving pointer (0x80445130).
     T& operator[](unsigned int index) { return mItems[index]; }
     const T& operator[](unsigned int index) const { return mItems[index]; }
 

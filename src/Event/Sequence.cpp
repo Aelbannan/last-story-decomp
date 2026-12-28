@@ -167,7 +167,8 @@ void Sequence::StartEvent() {
             if ((entry->mFlags & db::Event::Table::Entry::FLAG_ENEMY_OFF) == db::Event::Table::Entry::FLAG_ENEMY_OFF &&
                 EnemyManager::instance_ != 0) {
                 if (scene != 0) {
-                    for (EnemyTask* enemy = EnemyManager::instance_->GetCharaTop(); enemy != 0; enemy = enemy->GetNext()) {
+                    for (EnemyTask* enemy = EnemyManager::instance_->GetCharaTop(); enemy != 0;
+                         enemy = enemy->GetNext()) {
                         if (!enemy->IsFreezeTask()) {
                             GameTask::instance_->GetCurrentScene()->AddFreezeParam(2, enemy->mScriptID);
                             enemy->SetVisible(0);
@@ -681,9 +682,9 @@ Cut* Sequence::AddCut() {
     return mCuts.back().get();
 }
 
-// Removed by the linker. Reconstructed from the texts "Memory allocation failure" at 0x8079449C to 0x80794598, one for each
-// kind of resource, between that of AddCut and that of AddCurve: a member of DataManager that is inlined asked for the
-// memory of all vectors; the name and body are not proven.
+// Removed by the linker. Reconstructed from the texts "Memory allocation failure" at 0x8079449C to 0x80794598, one for
+// each kind of resource, between that of AddCut and that of AddCurve: a member of DataManager that is inlined asked for
+// the memory of all vectors; the name and body are not proven.
 void Sequence::ReserveData(DataKind kind, int count) {
     switch (kind) {
     case DATA_MOTION:
@@ -804,8 +805,8 @@ void Sequence::SkipToFrame(int cut, int frame) {
     mTransition.mFrame = frame;
 }
 
-void Sequence::SetText(int index, const GameMessage* message, int layout, int align, unsigned int color, unsigned int flags,
-                       float start, float length, float x, float y) {
+void Sequence::SetText(int index, const GameMessage* message, int layout, int align, unsigned int color,
+                       unsigned int flags, float start, float length, float x, float y) {
     mTexts[index].mMessage = message;
     mTexts[index].mStart = start;
     mTexts[index].mLength = length;
@@ -996,9 +997,9 @@ int Sequence::GetContinueEffect(unsigned int index, int effectId) {
 }
 
 // Removed by the linker. Reconstructed from the functions of vector<Path> that this file still emits (0x8054474C,
-// 0x80545294, 0x805455D0 and 0x80545B94) while push_back_slow, construct and append are only in the file of the parser: the
-// vector was made longer here without a push_back. The copy constructors 0x80543730, 0x805437E8 and 0x80543C04 stand in the
-// order that a member of DataManager outside of the class gives; the name and body are not proven.
+// 0x80545294, 0x805455D0 and 0x80545B94) while push_back_slow, construct and append are only in the file of the parser:
+// the vector was made longer here without a push_back. The copy constructors 0x80543730, 0x805437E8 and 0x80543C04
+// stand in the order that a member of DataManager outside of the class gives; the name and body are not proven.
 void Sequence::ResizePaths(int count) {
     mPaths.Resize(count);
 }

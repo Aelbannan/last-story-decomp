@@ -105,7 +105,8 @@ static inline int GetItemNum(const GameSaveData* save, int id, int levels) {
 }
 
 // Items of a group in random order.
-static int ShuffleItems(atn::static_vector<int, 16>& order, const ItemTable::Group* group);  // 0x80506C14, name descriptive
+// 0x80506C14, name descriptive
+static int ShuffleItems(atn::static_vector<int, 16>& order, const ItemTable::Group* group);
 
 // Number of items of a group that have never been won. Inlined in 0x80506560, the name is descriptive.
 static inline int CountMissing(const GameSaveData* save, const ItemTable::Group* other) {
@@ -241,8 +242,8 @@ static int ShuffleItems(atn::static_vector<int, 16>& order, const ItemTable::Gro
     return 1;
 }
 
-// The test for ';' is inferred: '\0' alone decides, so it leaves no instructions. But the compiler then joins the two tests
-// and does not optimise the loop around them, as in the game. The other tables here have the same test.
+// The test for ';' is inferred: '\0' alone decides, so it leaves no instructions. But the compiler then joins the two
+// tests and does not optimise the loop around them, as in the game. The other tables here have the same test.
 void PlayMessageTable::Parse(const char* data, unsigned int size) {
     atn::CsvU csv((const wchar_t*)data, size / sizeof(wchar_t));
 

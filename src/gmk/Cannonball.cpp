@@ -466,8 +466,8 @@ void Cannonball::Explode(const atn::Vector3& pos, CharaTask* attacker, int ignor
             } else {
                 BattleTask::instance_->mDisableSP = 1;
                 BattleTask* battle = BattleTask::instance_;
-                battle->Explode(attacker, skill, battle->GetHitId(), pos, atn::Vector3(0.0f, 0.0f, 0.0f), 0.0f, ignoreTargetType,
-                                30, -1, -1, 1.0f);
+                battle->Explode(attacker, skill, battle->GetHitId(), pos, atn::Vector3(0.0f, 0.0f, 0.0f), 0.0f,
+                                ignoreTargetType, 30, -1, -1, 1.0f);
                 BattleTask::instance_->mDisableSP = 0;
             }
         }

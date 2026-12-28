@@ -238,7 +238,8 @@ void EnemyTasha::Execute() {
                 if (mEventDamageSkill != 0) {
                     atn::Vector3 position = mAIData.mTarget->mPosition + atn::GetFront(mAIData.mTarget->mRotation);
                     BattleTask* battle = BattleTask::instance_;
-                    battle->Explode(this, mEventDamageSkill, battle->GetHitId(), position, mRotation, 0.0f, 0, 30, -1, -1, 1.0f);
+                    battle->Explode(this, mEventDamageSkill, battle->GetHitId(), position, mRotation, 0.0f, 0, 30, -1,
+                                    -1, 1.0f);
                 }
             }
             mCurrentEventIndex = -1;
@@ -803,7 +804,8 @@ void EnemyTasha::UpdateAction() {
             }
             if (mAction.mState == 0 && mModel.GetMotionFrame(0) >= 22.0f) {
                 mAction.mState++;
-                BattleTask::instance_->Explode(this, mJumpAttack, mHitId, mPosition, mRotation, 0.0f, 0, 30, -1, -1, 1.0f);
+                BattleTask::instance_->Explode(this, mJumpAttack, mHitId, mPosition, mRotation, 0.0f, 0, 30, -1, -1,
+                                               1.0f);
             }
             break;
         case ACTION_MODE_SWORD_DANCE:
@@ -815,7 +817,8 @@ void EnemyTasha::UpdateAction() {
                     mModel.mMotionSets[0].mWeight = 1.0f;
                     mModel.SetMotionSpeed(0, 1.0f);
                     mModel.SetMotion(0, 342, 0.0f, 0, 0, 0.1f, 1);
-                } else if (mAction.mState == 0 && mModel.GetMotionFrame(0) >= 9.0f && mModel.GetMotionFrame(0) <= 10.0f) {
+                } else if (mAction.mState == 0 && mModel.GetMotionFrame(0) >= 9.0f &&
+                           mModel.GetMotionFrame(0) <= 10.0f) {
                     mHitCount += BattleTask::instance_->Attack(0, 0, this, mSwordDanceAttackBegin, mHitId, 0.0f, 5, -1);
                 }
                 break;
@@ -826,7 +829,8 @@ void EnemyTasha::UpdateAction() {
                     mModel.mMotionSets[0].mWeight = 1.0f;
                     mModel.SetMotionSpeed(0, 1.0f);
                     mModel.SetMotion(0, 346, 0.0f, 0, 0, 0.1f, 1);
-                } else if (mAction.mState == 1 && mModel.GetMotionFrame(0) >= 9.0f && mModel.GetMotionFrame(0) <= 10.0f) {
+                } else if (mAction.mState == 1 && mModel.GetMotionFrame(0) >= 9.0f &&
+                           mModel.GetMotionFrame(0) <= 10.0f) {
                     mHitCount += BattleTask::instance_->Attack(0, 0, this, mSwordDanceAttackBegin, mHitId, 0.0f, 5, -1);
                 }
                 break;
@@ -834,8 +838,10 @@ void EnemyTasha::UpdateAction() {
                 if ((mHitCount != 0 && mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0) - 5.0f) ||
                     mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
                     mAction.mIsEnd = 1;
-                } else if (mAction.mState == 2 && mModel.GetMotionFrame(0) >= 15.0f && mModel.GetMotionFrame(0) <= 16.0f) {
-                    mHitCount += BattleTask::instance_->Attack(0, 0, this, mSwordDanceAttackMiddle, mHitId, 0.0f, 5, -1);
+                } else if (mAction.mState == 2 && mModel.GetMotionFrame(0) >= 15.0f &&
+                           mModel.GetMotionFrame(0) <= 16.0f) {
+                    mHitCount +=
+                        BattleTask::instance_->Attack(0, 0, this, mSwordDanceAttackMiddle, mHitId, 0.0f, 5, -1);
                 }
                 break;
             }
@@ -867,7 +873,8 @@ void EnemyTasha::UpdateAction() {
                     mPosition += move;
                 }
                 if (mModel.GetMotionFrame(0) >= 24.0f && mModel.GetMotionFrame(0) <= 25.0f) {
-                    mHitCount += BattleTask::instance_->Attack(0, 0, this, mSwordDanceAttackFinish, mHitId, 0.0f, 30, -1);
+                    mHitCount +=
+                        BattleTask::instance_->Attack(0, 0, this, mSwordDanceAttackFinish, mHitId, 0.0f, 30, -1);
                 }
             }
             if (mAction.mState == 1) {

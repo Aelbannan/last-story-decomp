@@ -20,7 +20,8 @@ namespace Battle {
 // Factors for what a skill does, sizeof 0x18. The type name and that of gNullFactor are in LastWorld_tools.rso, the
 // member names are descriptive.
 struct ApplyFactor {
-    ApplyFactor() : mComboCount(1), mAttackPowerRate(1.0f), mUnk08(1.0f), mExtraDamage(0), mDamageRate(1.0f), mIsBoss(0) {}
+    ApplyFactor()
+        : mComboCount(1), mAttackPowerRate(1.0f), mUnk08(1.0f), mExtraDamage(0), mDamageRate(1.0f), mIsBoss(0) {}
 
     int mComboCount;         // +0x00, number of hits: each one after the first makes the skill stronger
     float mAttackPowerRate;  // +0x04, 80 % of the damage depend on it
@@ -63,7 +64,8 @@ int ApplySkillGround(ApplyResult* result, const db::Skill* skill, CharaTask* att
 // The same for an item.
 int ApplyItem(Battle::ApplyResult* result, const db::Item* item, CharaTask* attacker, CharaTask* target,
               unsigned int flags);  // 0x8003F1E4, name descriptive
-bool HasEnoughMp(const CharaTask* chara, const SkillPack* pack);  // 0x8003F440, name descriptive: has the character enough MP for the skills
+// 0x8003F440, name descriptive: has the character enough MP for the skills
+bool HasEnoughMp(const CharaTask* chara, const SkillPack* pack);
 // Damage without the change of the target.
 int CalcDamage(const db::SkillBase* skill, CharaStatus* attacker, CharaStatus* target, unsigned int flags,
                const Battle::ApplyFactor* option);  // 0x8003F538, name descriptive
@@ -71,12 +73,17 @@ int CalcDamage(const db::SkillBase* skill, CharaStatus* attacker, CharaStatus* t
 // Seven values, one for every attribute: what the weapon adds to those of a skill.
 void AddWeaponAttributes(float* values, CharaStatus* attacker, unsigned int flags);  // 0x80040434, name descriptive
 // Product with the resistance of the target that is the furthest from 0. With damageOnly 0 for a resistance.
-float GetStrongestResistance(const float* values, const CharaStatus* target, int damageOnly);  // 0x80040588, name descriptive
+// 0x80040588, name descriptive
+float GetStrongestResistance(const float* values, const CharaStatus* target, int damageOnly);
 // Index of the attribute that the target is the weakest against, or -1.
-int FindWeakAttribute(const db::SkillBase* skill, CharaStatus* attacker, const CharaStatus* target, unsigned int flags);  // 0x80040664, name descriptive
-int FindAbsorbAttribute(const db::SkillBase* skill, CharaStatus* attacker, const CharaStatus* target, unsigned int flags);  // 0x800407F4, name descriptive
+// 0x80040664, name descriptive
+int FindWeakAttribute(const db::SkillBase* skill, CharaStatus* attacker, const CharaStatus* target, unsigned int flags);
+// 0x800407F4, name descriptive
+int FindAbsorbAttribute(const db::SkillBase* skill, CharaStatus* attacker, const CharaStatus* target,
+                        unsigned int flags);
 // Does the target absorb the skill?
-bool IsAbsorbed(const db::SkillBase* skill, CharaStatus* attacker, const CharaStatus* target, unsigned int flags);  // 0x80040994, name descriptive
+// 0x80040994, name descriptive
+bool IsAbsorbed(const db::SkillBase* skill, CharaStatus* attacker, const CharaStatus* target, unsigned int flags);
 
 int ApplySkill(Battle::ApplyResult* result, const db::SkillBase* skill, CharaStatus* attacker, CharaStatus* target,
                unsigned int flags, const Battle::ApplyFactor* option);  // 0x80040B40, name descriptive
@@ -84,8 +91,10 @@ int ApplySkillMain(Battle::ApplyResult* result, const db::SkillBase* skill, Char
                    unsigned int flags, const Battle::ApplyFactor* option);  // 0x80040B44, name descriptive
 
 // Bonus of an attack, 0 for none. kind 0 is an attack and 1 a counter-attack.
-int GetPlayerAttackBonus(int kind, const CharaTask* attacker, const CharaTask* target);  // 0x800413EC, name descriptive: of a player character
-int GetEnemyAttackBonus(int kind, const CharaTask* attacker, const CharaTask* target);  // 0x800417E8, name descriptive: of the others
+// 0x800413EC, name descriptive: of a player character
+int GetPlayerAttackBonus(int kind, const CharaTask* attacker, const CharaTask* target);
+// 0x800417E8, name descriptive: of the others
+int GetEnemyAttackBonus(int kind, const CharaTask* attacker, const CharaTask* target);
 int GetAttackBonus(int kind, const CharaTask* attacker, const CharaTask* target);  // 0x80041A28, name descriptive
 
 #endif  // APPLYSKILL_H

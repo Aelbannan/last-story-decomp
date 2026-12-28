@@ -40,7 +40,8 @@ public:
     virtual void Execute();  // slot 2, 0x803B2A68
     virtual void Draw();         // slot 3, 0x803B30D8
 
-    void MakeSaveData(int slot);  // 0x803B2FBC, name descriptive: makes the GameSaveData from the file that has been read
+    // 0x803B2FBC, name descriptive: makes the GameSaveData from the file that has been read
+    void MakeSaveData(int slot);
     void StartLoad(int slot);    // 0x803B3270, name descriptive: reads the file of a slot
     void DeleteSlot(int slot);   // 0x803B3310, name descriptive: deletes a slot
 
@@ -53,7 +54,8 @@ public:
     unsigned char mUnkDB2[0x2];           // +0xDB2, never used
     GameSaveDataHeader mTestHeaders[17];  // +0xDB4, constructed at 0x803B293C
     unsigned char mUnk19EC[0x14];         // +0x19EC, never used
-    signed char mBuffer[0x13560];         // +0x1A00, save file: a GameSaveDataHeader and 0x134A8 bytes of GameSaveData (0x803B2DFC)
+    signed char mBuffer[0x13560];         // +0x1A00, save file: a GameSaveDataHeader and 0x134A8 bytes of GameSaveData
+                                          // (0x803B2DFC)
     GameLoadBackground* mBackground;      // +0x14F60, 0x803B2958
     unsigned char mUnk14F64[0x1C];        // +0x14F64, never used
 };

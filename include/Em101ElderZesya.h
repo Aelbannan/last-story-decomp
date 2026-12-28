@@ -77,20 +77,21 @@ public:
     virtual bool Query();                                 // slot 1  0x802561C4
     virtual void Execute();                               // slot 2  0x80256C04
     virtual void Damaged(AttackInfo& info, int unused);   // slot 13 0x80259604
+    // slot 17 0x80257A94
     virtual int GetMagicGuardType(CharaTask* attacker, const db::Skill* skill,
-                                  const atn::Vector3& position, const atn::Vector3& direction) const;  // slot 17 0x80257A94
+                                  const atn::Vector3& position, const atn::Vector3& direction) const;
     virtual void InitDamageSphere();                      // slot 18 0x80257B50
     virtual void UpdateDamageSphere();                    // slot 19 0x80258368
     virtual atn::Vector3 GetTargetPosition(int kind) const;  // slot 23 0x80257A14
 
     // Methods, by address. The names are descriptive.
-    void ReadParameter();                    // 0x80256384, name descriptive: reads the parameter file
-    void SelectAction();                     // 0x80258574, name descriptive: selects the next action
-    void UpdateLightSword();                 // 0x80258A50, name descriptive: action modes 7, 8 and 15: light swords
-    void UpdateThunder();                    // 0x80258F1C, name descriptive: action mode 11: thunder
-    void UpdateHighJumpAttack();             // 0x8025922C, name descriptive: action mode 9: high jump attack
-    void AppearAtNextPoint();                // 0x8025941C, name descriptive: starts action mode 13: appears at the next point
-    void FindHighJumpPosition();             // 0x802598DC, name descriptive: looks for the destination of the high jump attack
+    void ReadParameter();         // 0x80256384, name descriptive: reads the parameter file
+    void SelectAction();          // 0x80258574, name descriptive: selects the next action
+    void UpdateLightSword();      // 0x80258A50, name descriptive: action modes 7, 8 and 15: light swords
+    void UpdateThunder();         // 0x80258F1C, name descriptive: action mode 11: thunder
+    void UpdateHighJumpAttack();  // 0x8025922C, name descriptive: action mode 9: high jump attack
+    void AppearAtNextPoint();     // 0x8025941C, name descriptive: starts action mode 13: appears at the next point
+    void FindHighJumpPosition();  // 0x802598DC, name descriptive: looks for the destination of the high jump attack
     void SetBarrierState(int index, int state);  // 0x80259AB4, name descriptive: changes the state of a barrier
 
     // Inlined at 0x8025DA0C; the name is unknown.
@@ -117,7 +118,8 @@ public:
     const db::Skill* mHeal;                                // +0x1514, "HealID"
     const db::Skill* mThunder;                             // +0x1518, "ThunderID"
     ChantPoint mChantPoint[4];                             // +0x151C, "ChantPoint"
-    int mBarrierTimer;                                     // +0x15EC, frames since the start of mBarrierAppearing or mBarrierBreaking
+    int mBarrierTimer;                                     // +0x15EC, frames since the start of mBarrierAppearing or
+                                                           // mBarrierBreaking
     int mBarrierAppearing;                                 // +0x15F0, 1 while a barrier appears
     int mBarrierBreaking;                                  // +0x15F4, 1 while a barrier breaks
     atn::EfpFile mBs007aEfp;                               // +0x15F8, ef_bs007a

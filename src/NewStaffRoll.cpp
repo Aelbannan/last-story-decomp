@@ -15,8 +15,8 @@
 #include "atn/StringUtil.h"
 
 NewStaffRoll::NewStaffRoll(atn::Task* parent)
-    : atn::Task(parent), mScrollPos(0.0f), mSpeed(1.3812156f), mBrakePos(0.0f), mStartWaitTime(0.0f), mStopPos(0.0f), mStopTime(0.0f),
-      mEndTime(0.0f), mDrawOff(0), mFade(0) {
+    : atn::Task(parent), mScrollPos(0.0f), mSpeed(1.3812156f), mBrakePos(0.0f), mStartWaitTime(0.0f), mStopPos(0.0f),
+      mStopTime(0.0f), mEndTime(0.0f), mDrawOff(0), mFade(0) {
     mFile.LoadRequest("database/staffroll/staffroll_type1_xx.u16");
     atn::MindowsFolder* folder = mMindows.CreateFolder("StaffRoll");
     folder->AddBool("DrawOff", &mDrawOff, 0, 0);

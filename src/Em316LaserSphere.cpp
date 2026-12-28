@@ -43,10 +43,10 @@ static const char* const sSoundName[4] = {
 Em316LaserSphere::Em316LaserSphere(atn::Task* parent, const gs::NpcSetPoint* point)
     : EnemyTask(parent, point->mCharaId), mTargetChara(0), mUnk14BC(0), mActionTimer(0), mUnk14C4(0), mUnk14C8(0),
       mUnk14CC(1), mTarget(-1), mTargetPlayer(0), mUnk14D8(0.0f, 0.0f, 0.0f), mAppearPosition(0.0f, 0.0f, 0.0f),
-      mAppearMoveRate(0.25f), mUnk14F4(0.0f, 0.0f, 0.0f), mMoveLengthBase(25.0f), mMoveTimer(0), mTurnTarget(0), mUnk153C(0),
-      mFallMove(0.0f, 0.0f, 0.0f), mLaserDirection(0.0f, 0.0f, 0.0f), mUnk1568(0.0f, 0.0f, 0.0f), mAttackWaitTimer(60),
-      mUnk1578(0), mLaserTarget(0), mLaserWait(60), mMoveWait(15), mDebugDisp(0), mDebugLog(0), mUnk1C98(4),
-      mUnk1C9C(8) {
+      mAppearMoveRate(0.25f), mUnk14F4(0.0f, 0.0f, 0.0f), mMoveLengthBase(25.0f), mMoveTimer(0), mTurnTarget(0),
+      mUnk153C(0), mFallMove(0.0f, 0.0f, 0.0f), mLaserDirection(0.0f, 0.0f, 0.0f), mUnk1568(0.0f, 0.0f, 0.0f),
+      mAttackWaitTimer(60), mUnk1578(0), mLaserTarget(0), mLaserWait(60), mMoveWait(15), mDebugDisp(0), mDebugLog(0),
+      mUnk1C98(4), mUnk1C9C(8) {
     Event::String path("database/chara/special/");
     Event::String name("db_em601_00_00.csv");
     typedef boost::tokenizer<boost::char_separator<char> > Tokenizer;
@@ -209,8 +209,8 @@ void Em316LaserSphere::Draw() {
     mIsCountUpdated = 0;
     DrawRegister();
     for (int i = 0; i < 3; i++) {
-        if ((mModel.GetMatrix().GetTranslation() - mAfterimageModels[i].GetMatrix().GetTranslation()).GetSquareLength() >
-            25.0f) {
+        if ((mModel.GetMatrix().GetTranslation() - mAfterimageModels[i].GetMatrix().GetTranslation())
+                .GetSquareLength() > 25.0f) {
             mAfterimageModels[i].DrawRegister();
         }
     }
@@ -417,7 +417,8 @@ inline atn::Vector3 Em316LaserSphere::GetMovePosition(CharaTask* chara) {
     }
     atn::Vector3 position = GetSpinePosition(chara);
     atn::Vector3 offset(0.0f, 0.0f, mMoveLengthBase * GetRandomFloat(1.0f, 1.2f));
-    offset.Transform(atn::EulerMatrixYXZ(GetRandomFloat(0.0f, -(float)M_PI / 4.0f), GetRandomFloat(0.0f, 2.0f * (float)M_PI), 0.0f));
+    offset.Transform(
+        atn::EulerMatrixYXZ(GetRandomFloat(0.0f, -(float)M_PI / 4.0f), GetRandomFloat(0.0f, 2.0f * (float)M_PI), 0.0f));
     return position + offset;
 }
 
@@ -464,7 +465,8 @@ bool Em316LaserSphere::IsAttackedByPlayer(PlayerTask* player) {
                 if (BattleTask::instance_->FindAttackHitSphere(player, this, player->GetSkill(), -1, 0.0f) >= 0) {
                     return true;
                 }
-                float angle = atn::NormalizeAngle(atn::GetRotationFromDirection(player->GetControlDirection()).y - player->mRotation.y);
+                float angle = atn::NormalizeAngle(
+                    atn::GetRotationFromDirection(player->GetControlDirection()).y - player->mRotation.y);
                 if (BattleTask::instance_->FindAttackHitSphere(player, this, player->mSkill, -1, angle) >= 0) {
                     return true;
                 }

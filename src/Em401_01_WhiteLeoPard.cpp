@@ -155,7 +155,8 @@ void Em401_01_WhiteLeoPard::Draw() {
     a.a = 0.5f * (1.0f + sinf(2 * (float)M_PI * rate));
     mModel.SetMaterialColor("em405_efc", a, atn::Color(material->GetSpecColor()), atn::Color(material->GetAmbColor()));
     if (Config::instance_->mDrawCharaColli) {
-        atn::DrawHelper::instance_->DrawFan(mPosition.x, 3.0f + mPosition.y, mPosition.z, mRotation.y, 0.0f, 12.0f, (float)M_PI / 2, 20, 0xFFFF0000);
+        atn::DrawHelper::instance_->DrawFan(mPosition.x, 3.0f + mPosition.y, mPosition.z, mRotation.y, 0.0f, 12.0f,
+                                            (float)M_PI / 2, 20, 0xFFFF0000);
     }
 }
 
@@ -393,12 +394,14 @@ void Em401_01_WhiteLeoPard::UpdateMove() {
     ControlActionSub(speed, rotation, rate, 0);
 }
 
-void Em401_01_WhiteLeoPard::ControlActionSub(float speed, const atn::Vector3& direction, float moveSpeed, int ignoreChara) {
+void Em401_01_WhiteLeoPard::ControlActionSub(float speed, const atn::Vector3& direction, float moveSpeed,
+                                             int ignoreChara) {
     TurnAndMove(speed, direction, mMoveSpeed * moveSpeed, 0);
 }
 
 // CharaTask::fn_8013CB68 for this enemy.
-void Em401_01_WhiteLeoPard::TurnAndMove(float speed, const atn::Vector3& targetRotation, float moveSpeed, int ignoreChara) {
+void Em401_01_WhiteLeoPard::TurnAndMove(float speed, const atn::Vector3& targetRotation, float moveSpeed,
+                                        int ignoreChara) {
     atn::Vector3 position = mPosition;
     atn::Vector3 rotation = mRotation;
     float difference = atn::NormalizeAngle(targetRotation.y - rotation.y);
@@ -653,7 +656,8 @@ void Em401_01_WhiteLeoPard::UpdateCollision() {
                 mColliSphere.mRadius += 2.0f;
             }
         } else if (mInertia > 2.0f * mMotionSpeeds.x && mMotionSpeeds.z > 2.005f * mMotionSpeeds.x) {
-            mColliSphere.mRadius += 2.0f * ((mInertia - 2.0f * mMotionSpeeds.x) / (mMotionSpeeds.z - 2.0f * mMotionSpeeds.x));
+            mColliSphere.mRadius += 2.0f *
+                                    ((mInertia - 2.0f * mMotionSpeeds.x) / (mMotionSpeeds.z - 2.0f * mMotionSpeeds.x));
         }
     }
     mColliSphere.mRadius *= 1.5f;
@@ -743,9 +747,9 @@ void Em401_01_WhiteLeoPard::UpdateDash() {
     }
 }
 
-// Removed by the linker. Reconstructed from the texts from "em401_01_WhiteLeoPard" at 0x80749A99 to "AttackTime", behind
-// those of all other functions, from the six members after mMindows and from Em204BigMulue::SetMindows; the name and body
-// are not proven.
+// Removed by the linker. Reconstructed from the texts from "em401_01_WhiteLeoPard" at 0x80749A99 to "AttackTime",
+// behind those of all other functions, from the six members after mMindows and from Em204BigMulue::SetMindows; the name
+// and body are not proven.
 void Em401_01_WhiteLeoPard::InitMindows() {
     atn::MindowsFolder* folder = mMindows.CreateFolder("em401_01_WhiteLeoPard");
     folder->AddBool("DebugDisp", &mDebugDisp, 0, 0);

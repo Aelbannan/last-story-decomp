@@ -62,15 +62,15 @@
 
 // Covers 0x800E2AF8-0x800EF3EC.
 
-static const char* const SE_NAMES[] = {"SE_BTCOM_009", "SE_BTCOM_009", "SE_BTCOM_023", "SE_BTCOM_078", "SE_BTCOM_101", 0};
+static const char* const SE_NAMES[] = {
+    "SE_BTCOM_009", "SE_BTCOM_009", "SE_BTCOM_023", "SE_BTCOM_078", "SE_BTCOM_101", 0};
 
 // 0x800E2AF8
 BattleCharaTask::BattleCharaTask(atn::Task* parent, int type, int charaId)
-    : CharaTask(parent, type, charaId), mNextAttackTime(0), mAttractChara(0), mUnk142C(0), mAttractHateWait(0), mDeadTime(0),
-      mGimmick(0), mHideSideWait(0), mLastTarget(0), mReviveTime(0), mTargetMode(TARGET_MODE_AUTO),
-      mInfoDistanceRate(1.0f), mSkillPackNo(0), mUnk1460(0),
-      mMagicPoint(0), mSpecialType(SpecialEnemyBase::TYPE_NONE), mInfoOffsetY(0.0f), mHideEndWait(0), mTouchHelpWait(0),
-      mUseHateLinePosition(0), mHasNextAttack(0),
+    : CharaTask(parent, type, charaId), mNextAttackTime(0), mAttractChara(0), mUnk142C(0), mAttractHateWait(0),
+      mDeadTime(0), mGimmick(0), mHideSideWait(0), mLastTarget(0), mReviveTime(0), mTargetMode(TARGET_MODE_AUTO),
+      mInfoDistanceRate(1.0f), mSkillPackNo(0), mUnk1460(0), mMagicPoint(0), mSpecialType(SpecialEnemyBase::TYPE_NONE),
+      mInfoOffsetY(0.0f), mHideEndWait(0), mTouchHelpWait(0), mUseHateLinePosition(0), mHasNextAttack(0),
       mAttackGuarded(0), mUnk14A8_08(0), mShowHateLine(1), mIsComPlayer(0), mUseAttackedSpecial(0) {
     if (mParam != 0) {
         for (int i = 0; i < 4; i++) {
@@ -203,14 +203,16 @@ void BattleCharaTask::ExecuteChara() {
                 const db::Skill* skill = GetCharaSkill(this, 1);
                 mPrevSkill = mSkill;
                 mSkill = skill;
-                SetProgramControl(new (MEMORY_TAG_0, "", "", 0) chr::ControlChargeAttack(this, mNextAction.mPosition, 1));
+                SetProgramControl(
+                    new (MEMORY_TAG_0, "", "", 0) chr::ControlChargeAttack(this, mNextAction.mPosition, 1));
                 mNextAction.mCommand = BattleCharaTask::NextActionCommand::COMMAND_NONE;
                 break;
             }
             case BattleCharaTask::NextActionCommand::COMMAND_SKILL_EFFECT:
                 if (SkillEffectManager::instance_ != 0) {
                     const db::Skill* skill = db::GetSkill(mNextAction.mArgument);
-                    SkillEffectManager::instance_->Play(skill, this, this, atn::constant::VEC3_ZERO, mRotation, 1.0f, 0);
+                    SkillEffectManager::instance_->Play(skill, this, this, atn::constant::VEC3_ZERO, mRotation, 1.0f,
+                                                        0);
                 }
                 mNextAction.mCommand = BattleCharaTask::NextActionCommand::COMMAND_NONE;
                 break;
@@ -238,8 +240,8 @@ void BattleCharaTask::ExecuteChara() {
                     const db::Skill* skill = GetCharaSkill(this, 5);
                     mPrevSkill = mSkill;
                     mSkill = skill;
-                    SetProgramControl(
-                        new (MEMORY_TAG_0, "", "", 0) chr::ControlQuarkSeirenAttack(this, mNextAction.mPosition, 1, 150.0f));
+                    SetProgramControl(new (MEMORY_TAG_0, "", "", 0)
+                                          chr::ControlQuarkSeirenAttack(this, mNextAction.mPosition, 1, 150.0f));
                     mNextAction.mCommand = BattleCharaTask::NextActionCommand::COMMAND_NONE;
                 }
                 break;
@@ -483,7 +485,8 @@ void BattleCharaTask::ControlButtons(GameTask* task) {
                         atn::Vector3 rotation = GetStickRotation();
                         float angle = atn::NormalizeAngle(rotation.y - mRotation.y);
                         if (length > 0.4f) {
-                            if (side != 0 && (side != 3 || mHideEdgeKind == 1) && CanGuard() != 0 && mCarriedChara == 0) {
+                            if (side != 0 && (side != 3 || mHideEdgeKind == 1) && CanGuard() != 0 &&
+                                mCarriedChara == 0) {
                                 BattleTask::LockOnPoint point;
                                 bool hit = BattleTask::instance_->FindSlashLockOnPoint(point, this, rotation, 80.0f,
                                                                                        M_PI / 2);
@@ -1157,8 +1160,8 @@ void BattleCharaTask::ControlSwordButtons(GameTask* task, int helpAction, int he
                     break;
                 case db::PLAYER_TYPE_QUARK:
                 case db::PLAYER_TYPE_SEIREN:
-                    if (gManager2 != 0 && mStatus.GetSkillPacks()[mSkillPackNo].mSkillIds[0] > 0 && mStatus.GetMPRate() >= 0.25f &&
-                        !mStatus.CheckCondition(CharaStatus::COND_SILENCE)) {
+                    if (gManager2 != 0 && mStatus.GetSkillPacks()[mSkillPackNo].mSkillIds[0] > 0 &&
+                        mStatus.GetMPRate() >= 0.25f && !mStatus.CheckCondition(CharaStatus::COND_SILENCE)) {
                         StartCharge(db::GetSkill(mStatus.GetSkillPacks()[mSkillPackNo].mSkillIds[0]), 0, 0);
                     }
                     break;
@@ -1257,13 +1260,14 @@ int BattleCharaTask::FindLockOnTarget(BattleTask::LockOnPoint& point, int forNex
     }
     if (front) {
         if (BattleTask::instance_->FindLockOnPoint(point, this, rotation, length, config->mPlayer.mLockOnSearchAngle)) {
-            if (forNextAttack == 0 || mLastTarget != point.mChara || SetConfig::instance_->mController.mAttackType != 0) {
+            if (forNextAttack == 0 || mLastTarget != point.mChara ||
+                SetConfig::instance_->mController.mAttackType != 0) {
                 mLastTarget = point.mChara;
                 return 1;
             }
         }
-        if (BattleTask::instance_->fn_80100BB8(point, this, rotation, config->mPlayer.mLockOnSearchLength, config->mPlayer.mLockOnSearchAngle) !=
-            0) {
+        if (BattleTask::instance_->fn_80100BB8(point, this, rotation, config->mPlayer.mLockOnSearchLength,
+                                               config->mPlayer.mLockOnSearchAngle) != 0) {
             return 1;
         }
     }
@@ -1379,8 +1383,8 @@ void BattleCharaTask::ControlNormalButtons(GameTask* task, int, int) {
                 GameTask::instance_->SetGlobalFlag(239, 1, 0);
             }
             if (mLookTarget == 0) {
-                mLookTarget = BattleTask::Order()->FindTargetInDirection(this, GetStickRotation(), 0, 1, config->mPlayer.mLockOnLen,
-                                                                 config->mPlayer.mLockOnTheta);
+                mLookTarget = BattleTask::Order()->FindTargetInDirection(
+                    this, GetStickRotation(), 0, 1, config->mPlayer.mLockOnLen, config->mPlayer.mLockOnTheta);
             }
             mGuardStance = 1;
             camera->StartRollBack(0, 1, -1.0f);
@@ -1509,13 +1513,15 @@ void BattleCharaTask::CheckAttractHateButton() {
             if (skill != 0) {
                 BattleTask* battle = BattleTask::instance_;
                 battle->Explode(this, skill, battle->GetHitId(), mPosition, mRotation, 0.0f, 0, 30, -1, -1, 1.0f);
-                BattleTask::instance_->PlayExplodeEfp(skill->mId, 0, 0, mAttractChara->GetModel(), atn::constant::VEC3_ZERO, atn::constant::VEC3_ZERO, 1.0f,
+                BattleTask::instance_->PlayExplodeEfp(skill->mId, 0, 0, mAttractChara->GetModel(),
+                                                      atn::constant::VEC3_ZERO, atn::constant::VEC3_ZERO, 1.0f,
                                                       atn::Color(1.0f, 1.0f, 1.0f, 1.0f));
                 BattleTask::instance_->PlayExplodeSe(skill->mId, mAttractChara->GetPosition(), 1.0f);
                 const db::Skill* bullet = skill->mEffect.mSubSkillId > 0 ? db::GetSkill(skill->mEffect.mSubSkillId) : 0;
                 if (bullet != 0) {
                     atn::static_vector<CharaTask*, 32> targets;
-                    for (EnemyTask* enemy = EnemyManager::instance_->GetCharaTop(); enemy != 0; enemy = enemy->GetNext()) {
+                    for (EnemyTask* enemy = EnemyManager::instance_->GetCharaTop(); enemy != 0;
+                         enemy = enemy->GetNext()) {
                         if (enemy->IsLiving() && !enemy->IsUntargetable() && IsSameSide(enemy, 1) == 0 &&
                             (enemy->mStatus.mCondition & CharaStatus::COND_HATE) == CharaStatus::COND_HATE) {
                             targets.push_back(enemy);
@@ -1599,7 +1605,8 @@ void BattleCharaTask::SetDead() {
 }
 
 // 0x800E8688
-void BattleCharaTask::StartSkill(int skillId, int byButton, CharaTask* target, const atn::Vector3* position, int jumpKind, int kind) {
+void BattleCharaTask::StartSkill(int skillId, int byButton, CharaTask* target, const atn::Vector3* position,
+                                 int jumpKind, int kind) {
     if (mCrouch) {
         return;
     }
@@ -1883,7 +1890,8 @@ void BattleCharaTask::CalcShotPosition(atn::Vector3& position, atn::Vector3& dir
                         direction = entry.mContact - shot;
                     } else {
                         const atn::Matrix3x4* matrix = mModel.GetNodeMatrix("spine1");
-                        direction = entry.mContact - (matrix != 0 ? matrix->GetTranslation() : mMainArms->GetShotPosition());
+                        direction = entry.mContact -
+                                    (matrix != 0 ? matrix->GetTranslation() : mMainArms->GetShotPosition());
                     }
                     if (direction.GetSquareLength() < 0.0001f) {
                         direction = camera.GetDirection();
@@ -1909,10 +1917,12 @@ void BattleCharaTask::CalcShotPosition(atn::Vector3& position, atn::Vector3& dir
                     direction = entry.mContact - shot;
                 } else if (mAimFromLeftShoulder) {
                     const atn::Matrix3x4* matrix = mModel.GetNodeMatrix("leftshoulder");
-                    direction = entry.mContact - (matrix != 0 ? matrix->GetTranslation() : mMainArms->GetShotPosition());
+                    direction = entry.mContact -
+                                (matrix != 0 ? matrix->GetTranslation() : mMainArms->GetShotPosition());
                 } else {
                     const atn::Matrix3x4* matrix = mModel.GetNodeMatrix("spine1");
-                    direction = entry.mContact - (matrix != 0 ? matrix->GetTranslation() : mMainArms->GetShotPosition());
+                    direction = entry.mContact -
+                                (matrix != 0 ? matrix->GetTranslation() : mMainArms->GetShotPosition());
                 }
                 if (direction.GetSquareLength() < 0.0001f) {
                     direction = camera.GetDirection();
@@ -2042,7 +2052,8 @@ void BattleCharaTask::ExecNextAction() {
                             }
                             mRestHitNum = -1;
                             CharaTask* target = mAIData.mTarget;
-                            StartAttackTo(db::GetSkill(200), target->mPosition, 1, target->GetCollisionRadius(), 1, 0, guard);
+                            StartAttackTo(db::GetSkill(200), target->mPosition, 1, target->GetCollisionRadius(), 1, 0,
+                                          guard);
                         }
                         mAIData.mStuckCount = 0;
                     }
@@ -2614,8 +2625,8 @@ bool BattleCharaTask::IsActiveFriend(const CharaTask* target) const {
     if (target == 0) {
         return false;
     }
-    if (target->IsFreezeTask() || target->IsUntargetable() || (target->mStatus.mBaseParam.mMaxLife > 0 && target->mStatus.mLife <= 0) ||
-        target->mParam == 0) {
+    if (target->IsFreezeTask() || target->IsUntargetable() ||
+        (target->mStatus.mBaseParam.mMaxLife > 0 && target->mStatus.mLife <= 0) || target->mParam == 0) {
         return false;
     }
     if (target->mCtrlMode == CONTROL_MODE_PROGRAM) {
@@ -2695,10 +2706,12 @@ int BattleCharaTask::MoveToMagicCircle(SkillEffect* effect) {
         PlayerTask* target = 0;
         if (PlayerManager::instance_ != 0) {
             float min = 1e16f;
-            for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
+            for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0;
+                 player = player->GetNext()) {
                 if (IsActiveFriend(player)) {
-                    const db::Skill* skill =
-                        player->mStatus.mSkillPacks[0].mSkillIds[0] > 0 ? db::GetSkill(player->mStatus.mSkillPacks[0].mSkillIds[0]) : 0;
+                    const db::Skill* skill = player->mStatus.mSkillPacks[0].mSkillIds[0] > 0
+                                                 ? db::GetSkill(player->mStatus.mSkillPacks[0].mSkillIds[0])
+                                                 : 0;
                     if (skill != 0 && IsRecoverCircle(skill)) {
                         float length = (mPosition - player->mPosition).GetSquareLength();
                         if (length < min) {

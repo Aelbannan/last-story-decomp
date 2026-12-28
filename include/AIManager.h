@@ -75,37 +75,53 @@ public:
 
     int ExecuteScript(CharaTask* chara);  // 0x80017064, name descriptive: runs the script of a character
     int RunBattleScript(CharaTask* chara);  // 0x80017128, name descriptive: runs it once
-    int RunTownScript(CharaTask* chara);  // 0x8001794C, name descriptive: the same for the people of a town, every fourth frame
+    // 0x8001794C, name descriptive: the same for the people of a town, every fourth frame
+    int RunTownScript(CharaTask* chara);
     int GetUpdateGroup() const { return mUpdateGroup; }  // inlined in 0x80171F3C, descriptive name
-    void AddMaxHate(const CharaTask* chara, const CharaTask* target);   // 0x80017E90, name descriptive: adds a lot of hate
-    void SetAimGimmick(CharaTask* chara, int gimmickId, int no);        // 0x80017EB0, name descriptive: sets the gimmick of a character
-    int FindBaseArea(const CharaTask* chara, atn::Vector3* position);  // 0x80017F18, name descriptive: looks for a position, 0 without one
-    int IsOutOfAiArea(const CharaTask* chara);                        // 0x80018078, name descriptive: is it outside of its AiArea
+    // 0x80017E90, name descriptive: adds a lot of hate
+    void AddMaxHate(const CharaTask* chara, const CharaTask* target);
+    // 0x80017EB0, name descriptive: sets the gimmick of a character
+    void SetAimGimmick(CharaTask* chara, int gimmickId, int no);
+    // 0x80017F18, name descriptive: looks for a position, 0 without one
+    int FindBaseArea(const CharaTask* chara, atn::Vector3* position);
+    // 0x80018078, name descriptive: is it outside of its AiArea
+    int IsOutOfAiArea(const CharaTask* chara);
     // Nearest SkillEffect that acts on the character: its position and its radius. 0 without one.
-    int FindNearestSkillEffect(const CharaTask* chara, atn::Vector3* position, float* radius);  // 0x80018240, name descriptive
+    // 0x80018240, name descriptive
+    int FindNearestSkillEffect(const CharaTask* chara, atn::Vector3* position, float* radius);
 
-    AiTarget* FindTargetByChara(const CharaTask* chara);  // 0x80018394, name descriptive: entry of mTargets that aims at the character
-    void AddTarget(CharaTask* chara, CharaTask* target, const db::Skill* skill, int time);  // 0x800183E0, name descriptive
+    // 0x80018394, name descriptive: entry of mTargets that aims at the character
+    AiTarget* FindTargetByChara(const CharaTask* chara);
+    // 0x800183E0, name descriptive
+    void AddTarget(CharaTask* chara, CharaTask* target, const db::Skill* skill, int time);
     void AddTarget(const AiTarget& target);  // 0x800184F4, name descriptive
     // Target of a character for a skill, 0 without one (0x800185B4, name descriptive).
     AiTarget* FindTarget(const CharaTask* chara, const db::Skill* skill);
-    void RemoveTarget(CharaTask* chara, const db::Skill* skill);  // 0x80018608, name descriptive: drops it, all of them without a skill
+    // 0x80018608, name descriptive: drops it, all of them without a skill
+    void RemoveTarget(CharaTask* chara, const db::Skill* skill);
     void UpdateTargets();  // 0x80018834, name descriptive: each frame
     // Is there no SkillEffect that acts on the character (0x80018BAC, name descriptive)?
     int HasNoSkillEffect(const CharaTask* chara);
 
     // Each looks for a MovePoint in a direction and returns its number, 0 or less if there is none.
-    int FindMovePointInDirection(const CharaTask* chara, float angle, float minLength, float maxLength, int minWeight, int d);  // 0x80018C80, name descriptive
-    int FindMovePointInDirection(const atn::Vector3& position, float rotationY, int areaId, float angle, float minLength,
-                                 float maxLength, int baseAreaId, int minWeight, int d, unsigned int colliMask, int checkWay);  // 0x80018D5C, name descriptive
+    // 0x80018C80, name descriptive
+    int FindMovePointInDirection(const CharaTask* chara, float angle, float minLength, float maxLength, int minWeight,
+                                 int d);
+    // 0x80018D5C, name descriptive
+    int FindMovePointInDirection(const atn::Vector3& position, float rotationY, int areaId, float angle,
+                                 float minLength, float maxLength, int baseAreaId, int minWeight, int d,
+                                 unsigned int colliMask, int checkWay);
+    // 0x80019254, name descriptive
     int FindMovePointInDirection(int start, const atn::Vector3& position, float rotationY, int areaId, float angle,
-                                 float minLength, float maxLength, int baseAreaId, int minWeight);  // 0x80019254, name descriptive
-    // Looks for a HidePoint for the character; returns its number, 0 without one. position and edgeSide as in 0x80019E88.
+                                 float minLength, float maxLength, int baseAreaId, int minWeight);
+    // Looks for a HidePoint for the character; returns its number, 0 without one.
+    // position and edgeSide as in 0x80019E88.
     int FindHidePoint(atn::Vector3* position, int* edgeSide, const CharaTask* chara, const atn::Vector3& direction,
                       float angle, int ignoreTarget);  // 0x800197A4, name descriptive
     // Position in front of the point no of GameScene::mHidePointList (0x80128744); connect is the edge of the point,
     // or 0 to look for the first one. position and edgeSide may be 0.
-    int GetHidePosition(atn::Vector3* position, int* edgeSide, int no, const gs::HidePointConnectCenter* connect);  // 0x80019E88, name descriptive
+    // 0x80019E88, name descriptive
+    int GetHidePosition(atn::Vector3* position, int* edgeSide, int no, const gs::HidePointConnectCenter* connect);
 
     // Inlined in 0x800F3EF4; the names are descriptive.
     int IsOffensiveWithTarget() const { return mOffensiveWithTarget; }
@@ -118,9 +134,11 @@ public:
     int mDrawGlobalVar;                     // +0x58, shows mGlobalVar
     atn::LH_Binary mUnk5C;                  // +0x5C, never used
     atn::LH_Binary mUnk64;                  // +0x64, never used
-    std::vector<Unk6C> mUnk6C;              // +0x6C, a struct: numbers and pointers have one more base (std/vector.h); never used
+    std::vector<Unk6C> mUnk6C;              // +0x6C, a struct: numbers and pointers have one more base (std/vector.h);
+                                            // never used
     // The character that the debug window shows, for each kind the present one (0x80015000).
-    int mDebugKind;                         // +0x78, kind: 0 "[TPC]", 1 "[Enemy]", 2 "[Friend]", 3 "[Player]", 4 "[NPC]"
+    int mDebugKind;                         // +0x78, kind: 0 "[TPC]", 1 "[Enemy]", 2 "[Friend]",
+                                            // 3 "[Player]", 4 "[NPC]"
     PlayerTask* mDebugPlayer;               // +0x7C, the player
     PlayerTask* mDebugFriend;               // +0x80, a friend
     NpcTask* mDebugNpc;                     // +0x84, with NpcTask::mIsTpc 0

@@ -385,8 +385,8 @@ int FindHidePointAway(const CharaTask* chara) {
     return gAIManager->FindHidePoint(&position, &a, chara, -direction, 60.0f, 0);
 }
 
-int FindMovePointForScript(const CharaTask* chara, int point, float angle, float minLength, int minWeight, float maxLength,
-                           int d) {
+int FindMovePointForScript(const CharaTask* chara, int point, float angle, float minLength, int minWeight,
+                           float maxLength, int d) {
     if (angle < 0.0f) {
         angle = 360.0f;
     }
@@ -570,8 +570,8 @@ void InitScriptState() {
     output->mSkillId = input->mSkillId;
     output->mArmsNo = input->mArmsNo;
     output->mBattleMode = input->mBattleMode;
-    // The limits are unsigned, which keeps the loops from being unrolled completely; that they are the sizes of the arrays
-    // is inferred.
+    // The limits are unsigned, which keeps the loops from being unrolled completely;
+    // that they are the sizes of the arrays is inferred.
     for (int i = 0; i < sizeof(output->mVar) / sizeof(output->mVar[0]); i++) {
         output->mVar[i] = input->mVar[i];
     }

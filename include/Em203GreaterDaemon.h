@@ -71,7 +71,8 @@ public:
     virtual float GetConditionEffScale() const { return 5.0f; }  // slot 34 0x80293730
     // slot 48 0x802936B4
     virtual atn::Vector3 GetTacViewPosition() const { return mModel.GetNodeMatrix("neck")->GetTranslation(); }
-    virtual void GetMeteorShootPositions(atn::Vector3* positions, const atn::Vector3& shootDirection) const;  // slot 49 0x80293368
+    // slot 49 0x80293368
+    virtual void GetMeteorShootPositions(atn::Vector3* positions, const atn::Vector3& shootDirection) const;
     virtual atn::Vector3 GetMeteorCameraTargetOffset(float rotationY) const;  // slot 50 0x8029350C
     virtual float GetMeteorCameraAddScale() const { return -6.0f; }  // slot 51 0x802936AC
     virtual atn::Vector3 GetKagenuiTargetPosition(const CharaTask* attacker) const;  // slot 52 0x8029358C
@@ -82,8 +83,10 @@ public:
     void SetMindows();  // removed by the linker, see the source
 
     // Methods, by address. The names are descriptive.
-    void MoveOnCurve(const atn::Vector3* points, float rate);  // 0x8028AA38, name descriptive: moves along the curve through four points
-    void UpdateTarget();                   // 0x8028ADF4, name descriptive: chooses the target and the lines to the characters
+    // 0x8028AA38, name descriptive: moves along the curve through four points
+    void MoveOnCurve(const atn::Vector3* points, float rate);
+    // 0x8028ADF4, name descriptive: chooses the target and the lines to the characters
+    void UpdateTarget();
     void FlyToNextPoint(int curve);        // 0x8028AFD8, name descriptive: flies to the next point of the route
     void SetMoveDistance(const atn::Vector3& moveDistance) { mMoveDistance = moveDistance; }  // inlined in 0x80289978
     void SelectAirAction();                // 0x8028B47C, name descriptive: chooses the next action in the air
@@ -113,11 +116,13 @@ public:
     void StartSpecialBreath();             // 0x8029055C, name descriptive: starts the special breath
     void fn_80290674();                    // calculates the rotation from a point before the enemy to the target
     void ShootLasers();                    // 0x80290AB4, name descriptive: shoots one laser at every player
-    void ShootSpecialBreath(CharaTask* target, float angle);  // 0x8029101C, name descriptive: shoots one bullet of the special breath
+    // 0x8029101C, name descriptive: shoots one bullet of the special breath
+    void ShootSpecialBreath(CharaTask* target, float angle);
     bool SetChargeSkill(const db::Skill* skill);  // 0x80291390, name descriptive: sets the skill that is charged
     bool UpdateCharge();                   // 0x802913B0, name descriptive: moves the charge on, true at the end
     void ClearTargetLines();               // 0x802914F8, name descriptive: clears mTargetLines
-    void StartTargetLine(CharaTask* chara, int no, bool attack);  // 0x802915F4, name descriptive: starts the line to one character
+    // 0x802915F4, name descriptive: starts the line to one character
+    void StartTargetLine(CharaTask* chara, int no, bool attack);
     void StartTargetLines();               // 0x8029207C, name descriptive: starts the lines for mTargetLineType
     void UpdateTargetLines();              // 0x802921F8, name descriptive: moves the lines
     bool FindNearFlyPoint();               // 0x80292C9C, name descriptive: finds the nearest point of mFlyPoint

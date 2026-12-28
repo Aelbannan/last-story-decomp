@@ -112,7 +112,8 @@ void Fireworks::Execute() {
                 idx = mState - 3;
             }
             if (idx >= 0) {
-                atn::Vector3 pos(mPosition.x + mExplodeOffsetX, mPosition.y + mExplodeOffsetY, mPosition.z + mExplodeOffsetZ);
+                atn::Vector3 pos(mPosition.x + mExplodeOffsetX, mPosition.y + mExplodeOffsetY,
+                                 mPosition.z + mExplodeOffsetZ);
                 pos.x += mExplodeRangeX * ((float)(rand() % 1001) / 1000.0f) - mExplodeRangeX / 2.0f;
                 pos.y += mExplodeRangeY * ((float)(rand() % 1001) / 1000.0f) - mExplodeRangeY / 2.0f;
                 pos.z += mExplodeRangeZ * ((float)(rand() % 1001) / 1000.0f) - mExplodeRangeZ / 2.0f;

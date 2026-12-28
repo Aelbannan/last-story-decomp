@@ -29,8 +29,8 @@
 
 Em205Ogre::Em205Ogre(atn::Task* parent, const gs::NpcSetPoint* point)
     : SpecialEnemyBase(parent, point), mAttackDirection(0.0f, 0.0f, 0.0f), mAttackDistance(40.0f), mSkillId(1040),
-      mSwingSkillId(1041), mSpitSkillId(1042), mWaitFrame(90), mHealCircle(0), mGoToHealCircle(0), mHealCircleMoveHpMin(0),
-      mHealCircleMoveHpMax(100), mUnk150C(0) {
+      mSwingSkillId(1041), mSpitSkillId(1042), mWaitFrame(90), mHealCircle(0), mGoToHealCircle(0),
+      mHealCircleMoveHpMin(0), mHealCircleMoveHpMax(100), mUnk150C(0) {
     mStatus.mImmuneCondition &= ~CharaStatus::COND_STONE;
     // Both literals are followed by a second zero in the string pool (0x80746837, 0x80746863).
     char name[0x100];
@@ -404,8 +404,8 @@ void Em205Ogre::UpdateAction() {
                                 position.y = gimmick->mPosition.y;
                                 atn::EffectManager::instance_->GroupClear(this, 0, 1);
                                 atn::eff::nbEffGroup(this, 0);
-                                atn::EffectManager::instance_->PlayEx(mGm001000a02Eff.get(), -1, 0, 0, &position, 0, 1.0f, 0,
-                                                                      0, -1, 1);
+                                atn::EffectManager::instance_->PlayEx(mGm001000a02Eff.get(), -1, 0, 0, &position, 0,
+                                                                      1.0f, 0, 0, -1, 1);
                                 atn::SoundHandle sound =
                                     atn::SE::Play("SE_DG010_014", gimmick->GetCenterPosition(), 1.5f, 0, -1);
                                 sound.SetSound3d(500.0f, 1);
@@ -433,7 +433,8 @@ void Em205Ogre::UpdateAction() {
                     const db::Skill* skill = db::GetSkill(mSwingSkillId);
                     float rate = MIN(MAX((mModel.GetMotionFrame(0) - 20.0f) / 7.0f, 0.0f), 1.0f);
                     float range = (float)M_PI;  // the swing covers half a turn
-                    BattleTask::instance_->Attack(0, 0, this, skill, mAction.mHitId, (float)M_PI / 2 - rate * range, 30, -1);
+                    BattleTask::instance_->Attack(0, 0, this, skill, mAction.mHitId, (float)M_PI / 2 - rate * range, 30,
+                                                  -1);
                     if (mModel.GetMotionFrame(0) >= 27.0f) {
                         mAction.mState++;
                     }

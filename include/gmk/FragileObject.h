@@ -13,7 +13,8 @@
 namespace gmk {
 
 // sizeof 0xAC8 (allocation in 0x803F1BB4). Vtable 0x8078CB98.
-// Names of members and nested types: a word of the csv file or of the debug menu is real, every other one is descriptive.
+// Names of members and nested types: a word of the csv file or of the debug menu is real,
+// every other one is descriptive.
 // The same is true for the functions, apart from those that the RSO names.
 class FragileObject : public GimmickCommon {
 public:
@@ -96,8 +97,10 @@ private:
 
     atn::ColliObject mCollisionBefore;              // +0xF4
     atn::ColliObject mCollisionAfter;               // +0x17C
-    float mCollisionBeforeFrame;                    // +0x204, frame from which mCollisionBefore is off, csv COLLISION_BEFORE
-    float mCollisionAfterFrame;                     // +0x208, frame from which mCollisionAfter is on, csv COLLISION_AFTER
+    float mCollisionBeforeFrame;                    // +0x204, frame from which mCollisionBefore is off, csv
+                                                    // COLLISION_BEFORE
+    float mCollisionAfterFrame;                     // +0x208, frame from which mCollisionAfter is on, csv
+                                                    // COLLISION_AFTER
     int mHasCollisionBefore;                        // +0x20C, does the CSV file have mCollisionBefore
     int mHasCollisionAfter;                         // +0x210, does the CSV file have mCollisionAfter
     atn::ColliSphere mTargetCollision;              // +0x214, what the characters aim at, csv TARGET_COLLISION
@@ -108,7 +111,8 @@ private:
     atn::EfpFile mEfp;                              // +0xA2C, "EFP"
     atn::EfpFile mEfpBefore;                        // +0xA38, "EFP_BEFORE"
     atn::EfpFile mEfpWait;                          // +0xA44, "EFP_WAIT"
-    int mExplodeSkill;                              // +0xA50, skill number of the explosion, "EXPLODE_PARAM", csv EXPLODE_PARAM
+    int mExplodeSkill;                              // +0xA50, skill number of the explosion, "EXPLODE_PARAM", csv
+                                                    // EXPLODE_PARAM
     float mExplodeRadius;                           // +0xA54, 0.01, its radius, csv EXPLODE_PARAM
     int mExplodeByElza;                             // +0xA58, "ELZA": the first player causes it, csv ELZA
     int mCrushParam;                                // +0xA5C, frames of state 3, "CRUSH_PARAM"

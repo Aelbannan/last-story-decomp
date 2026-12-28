@@ -41,8 +41,8 @@ bool atn::CoverageMap::IsLoading() {
 namespace atn {
 
 Scene::Scene()
-    : mAmbientLoaded(0), mCloudsEnabled(0), mCloudMapOverride(0), mCloudTargets(-1), mHasCoverageMap(0), mReflect(0), mHasGodRay(0), mHasRain(0), mHasHaze(0),
-      mHasShadow(0), mHasColorMatrix(0) {
+    : mAmbientLoaded(0), mCloudsEnabled(0), mCloudMapOverride(0), mCloudTargets(-1), mHasCoverageMap(0), mReflect(0),
+      mHasGodRay(0), mHasRain(0), mHasHaze(0), mHasShadow(0), mHasColorMatrix(0) {
     mAmbient = Color(0.0f, 0.0f, 0.0f, 1.0f);
     mEffectColor = Color(1.0f, 1.0f, 1.0f, 1.0f);
     mLightSurround = Color(0.3f, 0.3f, 0.3f, 1.0f);

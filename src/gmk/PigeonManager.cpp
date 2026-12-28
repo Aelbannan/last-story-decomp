@@ -366,7 +366,8 @@ void PigeonManager::Execute() {
             }
         }
         if (PlayerManager::instance_ != 0) {
-            float distance = (PlayerManager::instance_->GetCharaTop()->mPosition - mPosition).GetLength() - mArea.mRadius;
+            float distance = (PlayerManager::instance_->GetCharaTop()->mPosition - mPosition).GetLength() -
+                             mArea.mRadius;
             if (activeNum >= 2) {
                 if (distance < 50.0f) {
                     if (mSound.GetCore() == 0) {

@@ -69,14 +69,16 @@ private:
     // One for each kind of section that has more than a few pointers.
     void FixAnimationNode(const ChunkHeader* header, AnimationNodeChunk* node);  // 0x804707D4, name descriptive: 'anmn'
     void FixScene(const ChunkHeader* header, SceneChunk* scene);         // 0x804708AC, name descriptive: 'scen'
-    void FixLocatorFile(const ChunkHeader* header, LocatorFile* file);   // 0x80470A54, name descriptive: 'loct' and 'locs'
+    // 0x80470A54, name descriptive: 'loct' and 'locs'
+    void FixLocatorFile(const ChunkHeader* header, LocatorFile* file);
     void FixOccluderTree(const ChunkHeader* header, OccluderTree* tree);  // 0x80470C20, name descriptive: 'occt'
     void FixModel(const ChunkHeader* header, ModelChunk* model);         // 0x80470CC0, name descriptive: 'modl'
     void FixMatrices(const ChunkHeader* header, MatrixChunk* matrices);  // 0x80470FA4, name descriptive: 'mtrx'
     void FixMesh(const ChunkHeader* header, MeshChunk* mesh);            // 0x80471078, name descriptive: 'mesh'
     void FixUserData(const ChunkHeader* header, UserDataChunk* data);    // 0x804711B0, name descriptive: 'data'
     void FixMaterial(const ChunkHeader* header, MaterialChunk* material);  // 0x8047123C, name descriptive: 'matr'
-    char* FixSection(const ChunkHeader* header, char* data);  // 0x804716B8, name descriptive: any section, returns the next one
+    // 0x804716B8, name descriptive: any section, returns the next one
+    char* FixSection(const ChunkHeader* header, char* data);
 
     void FixLocator(LocatorNode* locator) const;  // inlined in 0x80470A54, the name is descriptive
     // Inlined in 0x804716B8. The names are descriptive.

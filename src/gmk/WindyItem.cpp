@@ -217,7 +217,8 @@ void WindyItem::Execute() {
             if (mWindTimer <= 0) {
                 continue;
             }
-            if (mCatchState == 2 && atn::IsOverlap(line, sphere) && IsVisible(line.mStart, sphere.mCenter, sphere.mRadius)) {
+            if (mCatchState == 2 && atn::IsOverlap(line, sphere) &&
+                IsVisible(line.mStart, sphere.mCenter, sphere.mRadius)) {
                 mCatchState = 0;
                 mCatchIndex = i;
                 player->mModel.SetMotion(3, 100, 0.0f, 0, 0, 0.1f, 1);

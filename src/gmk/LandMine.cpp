@@ -155,8 +155,8 @@ int LandMine::Damaged(GimmickDamageParam* param) {
     if (mState == STATE_READY) {
         const db::Skill* skill = db::GetSkill(mSkillId);
         if (skill != 0) {
-            BattleTask::instance_->Explode(0, skill, BattleTask::instance_->GetHitId(), mPosition, mRotation, 6.0f, 0, 30, -1, 2,
-                                  1.0f);
+            BattleTask::instance_->Explode(0, skill, BattleTask::instance_->GetHitId(), mPosition, mRotation, 6.0f, 0,
+                                           30, -1, 2, 1.0f);
             atn::SE::Play("SE_DG011_004_2", mPosition, 1.0f, 0, -1);
             mTimer = 0;
             if (atn::EffectManager::instance_ != 0) {

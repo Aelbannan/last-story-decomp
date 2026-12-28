@@ -48,17 +48,18 @@ public:
     virtual void StartBombDead();                   // slot 32 0x8024BE90
     virtual void ControlDead();                     // slot 57 0x8024E690
 
-    void UpdateGlowColor();          // 0x8024BE94, name descriptive: colors of the materials that glow
-    void SelectAction();             // 0x8024D120, name descriptive: decides what to do next
-    void StartSelectedAction();      // 0x8024E1C0, name descriptive: carries out mNextActionMode
-    void UpdateDash();               // 0x8024E7E4, name descriptive: dash
-    void UpdateHomingLaser();        // 0x8024ED68, name descriptive: homing laser
-    void UpdatePenetrateLaser();     // 0x8024F1DC, name descriptive: penetrate laser
-    bool FindDashPosition();         // 0x8024F9B8, name descriptive: looks for a free place in front of the target for the dash
-    void StartDeath();               // 0x8024FCDC, name descriptive: starts to die
+    void UpdateGlowColor();       // 0x8024BE94, name descriptive: colors of the materials that glow
+    void SelectAction();          // 0x8024D120, name descriptive: decides what to do next
+    void StartSelectedAction();   // 0x8024E1C0, name descriptive: carries out mNextActionMode
+    void UpdateDash();            // 0x8024E7E4, name descriptive: dash
+    void UpdateHomingLaser();     // 0x8024ED68, name descriptive: homing laser
+    void UpdatePenetrateLaser();  // 0x8024F1DC, name descriptive: penetrate laser
+    // 0x8024F9B8, name descriptive: looks for a free place in front of the target for the dash
+    bool FindDashPosition();
+    void StartDeath();            // 0x8024FCDC, name descriptive: starts to die
     void StartChildDeath(int explode);  // 0x8024FE18, name descriptive: a child disappears
-    void StartBarrier();             // 0x8024FFE8, name descriptive: sets up the barrier and lets the children appear
-    void StartFarWarp();             // 0x802506AC, name descriptive: warps to the point that is farthest from the target
+    void StartBarrier();          // 0x8024FFE8, name descriptive: sets up the barrier and lets the children appear
+    void StartFarWarp();          // 0x802506AC, name descriptive: warps to the point that is farthest from the target
     int CountEnemiesInRange(float distance);  // 0x80250884, name descriptive: number of enemies within a distance
 
     void InitMindows();  // removed by the linker, see the source
@@ -118,14 +119,17 @@ public:
     atn::Vector3 mFirstDashGoal;                            // +0x1610, goal of the first dash after the appearance
     int mAttackCount;                                       // +0x161C, 0x8024B0F8
     int mEnableBarrier;                                     // +0x1620, 0x8024B04C
-    int mBarrierHitsLeft;                                   // +0x1624, hits that the barrier still takes, 0 without a barrier
-    int mBarrierHitCount[6];                                // +0x1628, for each phase; the file has one value for two phases
+    int mBarrierHitsLeft;                                   // +0x1624, hits that the barrier still takes,
+                                                            // 0 without a barrier
+    int mBarrierHitCount[6];                                // +0x1628, for each phase;
+                                                            // the file has one value for two phases
     int mBarrierBreakCount;                                 // +0x1640, barriers that were broken
     float mGlowAngle;                                       // +0x1644, angle of the pulsing glow in degrees
     float mSkinGlow;                                        // +0x1648, glow of the skin, 0.1 to 1
     int mLaserShotsLeft;                                    // +0x164C, shots of the penetrate laser that are left
     int mWarpPointIndex;                                    // +0x1650, index in mWarpPoint or -1
-    int mNextActionMode;                                    // +0x1654, next action or -1: 1, 6, 7 and 8 as in mActionMode, 11 and 13 dash to a point
+    int mNextActionMode;                                    // +0x1654, next action or -1: 1, 6, 7 and 8 as in
+                                                            // mActionMode, 11 and 13 dash to a point
     int mAfterNextActionMode;                               // +0x1658, action after mNextActionMode
     unsigned char mUnk165C[0x4];                            // +0x165C, never used
     float mAttackRange;                                     // +0x1660, 0x8024B0D0

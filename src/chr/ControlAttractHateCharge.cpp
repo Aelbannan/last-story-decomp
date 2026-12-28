@@ -108,8 +108,8 @@ ControlOverdrive::ControlOverdrive(CharaTask* owner, int skillId)
         mEfpPlayed = true;
         const db::Skill* skill = db::GetSkill(mSkillId);
         if (BattleTask::instance_ != 0) {
-            BattleTask::instance_->PlayApplyEfp(skill->mEffectId, 0, 0, &mOwner->mModel, atn::constant::VEC3_ZERO, atn::constant::VEC3_ZERO, 1.0f,
-                                                atn::Color(1.0f, 1.0f, 1.0f, 1.0f));
+            BattleTask::instance_->PlayApplyEfp(skill->mEffectId, 0, 0, &mOwner->mModel, atn::constant::VEC3_ZERO,
+                                                atn::constant::VEC3_ZERO, 1.0f, atn::Color(1.0f, 1.0f, 1.0f, 1.0f));
         }
     }
     if (mOwner->mVoiceTable != 0 && mOwner->mVoiceTable->GetVoiceName(0x24) != 0) {

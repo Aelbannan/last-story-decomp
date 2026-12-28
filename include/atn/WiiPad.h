@@ -37,26 +37,32 @@ public:
     // Both inlined in atn::Pad, names descriptive. The table of Pad has the channels as enumerators: with an int the
     // registers of 0x800A58D0 and 0x800A58F8 differ.
     bool IsClassic(Channel channel) const { return (mFlags[channel] & FLAG_CLASSIC) == FLAG_CLASSIC; }
-    bool IsOldVersionClassic(Channel channel) const { return (mFlags[channel] & FLAG_UNK2) == FLAG_UNK2; }  // name descriptive
+    // name descriptive
+    bool IsOldVersionClassic(Channel channel) const { return (mFlags[channel] & FLAG_UNK2) == FLAG_UNK2; }
     static WiiPad* GetInstance() { return instance_; }
     static WiiPad* instance_;  // 0x8087F018
 
     static void CreateInstance();  // 0x800DDA70, name descriptive: creates the instance
 
     WiiPad();
-    void Update();                                                              // 0x800DDD18, name descriptive: reads the controllers
-    void UpdateAxisKeys(int channel, int axis, int negativeKey, int positiveKey);  // 0x800DEB04, name descriptive: makes buttons of an axis
-    int IsPress(Channel channel, int key) const;                                    // 0x800DEEDC, name descriptive: is it down since this frame
-    int IsRelease(Channel channel, int key) const;                                  // 0x800DEF04, name descriptive: is it up since this frame
-    int Repeat(Channel channel, int key) const;                                     // 0x800DEF2C, name descriptive: the first one, or repeating
-    int On(Channel channel, int key) const;                                         // 0x800DEF54, name descriptive: is it down
-    float GetPressure(Channel channel, int key) const;                              // 0x800DEF7C, name descriptive: how far it is down, 0 to 1
+    // 0x800DDD18, name descriptive: reads the controllers
+    void Update();
+    // 0x800DEB04, name descriptive: makes buttons of an axis
+    void UpdateAxisKeys(int channel, int axis, int negativeKey, int positiveKey);
+    int IsPress(Channel channel, int key) const;        // 0x800DEEDC, name descriptive: is it down since this frame
+    int IsRelease(Channel channel, int key) const;      // 0x800DEF04, name descriptive: is it up since this frame
+    int Repeat(Channel channel, int key) const;         // 0x800DEF2C, name descriptive: the first one, or repeating
+    int On(Channel channel, int key) const;             // 0x800DEF54, name descriptive: is it down
+    float GetPressure(Channel channel, int key) const;  // 0x800DEF7C, name descriptive: how far it is down, 0 to 1
     float Analog(Channel channel, int axis) const;  // 0x800DEF94, name descriptive
-    int IsAnalogMoved(Channel channel, int axis, float limit) const;  // 0x800DEFAC, name descriptive: did the axis move by more than the limit
-    void SetPointerEnabled(int enable);                         // 0x800DF0F0, name descriptive: turns the pointer on or off
-    Vector2 GetPointer(int channel) const;                      // 0x800DF154, name descriptive: position of the pointer
-    void SetAutoSleepTime(int minutes);                         // 0x800DF16C, name descriptive: sets the time until the controllers turn off
-    int GetBatteryLevel() const;                                // 0x800DF1D0, name descriptive: charge of the battery of the first one, 0 to 4
+    // 0x800DEFAC, name descriptive: did the axis move by more than the limit
+    int IsAnalogMoved(Channel channel, int axis, float limit) const;
+    void SetPointerEnabled(int enable);     // 0x800DF0F0, name descriptive: turns the pointer on or off
+    Vector2 GetPointer(int channel) const;  // 0x800DF154, name descriptive: position of the pointer
+    // 0x800DF16C, name descriptive: sets the time until the controllers turn off
+    void SetAutoSleepTime(int minutes);
+    // 0x800DF1D0, name descriptive: charge of the battery of the first one, 0 to 4
+    int GetBatteryLevel() const;
 
     KPADStatus mStatus[CHANNEL_MAX][SAMPLE_MAX];   // +0x0000: the first one is the newest
     unsigned int mFlags[CHANNEL_MAX];              // +0x3C00

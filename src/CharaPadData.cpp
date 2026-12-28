@@ -1,5 +1,5 @@
-// CharaPadData, the input of the player (declared in Config.h). The file name follows the class: the game links these files in
-// alphabetical order and this one stands between CharaMotionCommand and CharaPointMove.
+// CharaPadData, the input of the player (declared in Config.h). The file name follows the class: the game links these
+// files in alphabetical order and this one stands between CharaMotionCommand and CharaPointMove.
 #include "Config.h"
 
 #include <string.h>
@@ -86,7 +86,9 @@ bool IsGatheringEnabled() {
 }
 
 // 0x801222D4
-CharaPadData::CharaPadData() : mGatheringButtonFrame(0), mWindButtonFrame(0), mAction3Frame(0), mCameraRotationY(0.0f), mKeepDirectionFrame(0), mGuardButtonFrame(0) {
+CharaPadData::CharaPadData()
+    : mGatheringButtonFrame(0), mWindButtonFrame(0), mAction3Frame(0), mCameraRotationY(0.0f), mKeepDirectionFrame(0),
+      mGuardButtonFrame(0) {
     memset(mLocked, 0, sizeof(mLocked));
 }
 
@@ -131,7 +133,8 @@ void CharaPadData::Update(int isReset) {
     } else {
         // The direction is kept for a while after the camera turned.
         float direction = offset + atn::RenderManager::Order()->GetCamera().GetRotation().y;
-        if (mKeepDirectionFrame > 0 && atn::math::Abs(atn::NormalizeAngle(direction - mCameraRotationY)) > (float)M_PI / 4) {
+        if (mKeepDirectionFrame > 0 &&
+            atn::math::Abs(atn::NormalizeAngle(direction - mCameraRotationY)) > (float)M_PI / 4) {
             direction = mCameraRotationY;
         } else {
             mCameraRotationY = direction;

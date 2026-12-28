@@ -1481,8 +1481,8 @@ void CosEditProtector::SetCursorToEquipArmor(int playerType, int category, int& 
     }
 }
 
-// The armor version of SetCursorToWeapon, inlined in both places. The name is descriptive. The order of the weak functions
-// after 0x801D8560 shows that it is defined later in the file.
+// The armor version of SetCursorToWeapon, inlined in both places. The name is descriptive. The order of the weak
+// functions after 0x801D8560 shows that it is defined later in the file.
 void CosEditProtector::SelectArmor(const ArmorItem& item, int category, int& cursor, int& top) {
     int row = cursor - top;
     for (int i = 0; i < (int)mArmorItems[category].size(); i++) {

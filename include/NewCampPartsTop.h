@@ -14,7 +14,8 @@ class D3AnimeInstance;
 
 // sizeof 0x1D8. Creator 0x8052911C, constructor 0x80529180, destructor 0x80529374, vtable 0x80793740.
 // A member typed int that is only cleared or tested may be a pointer or a flag; addresses name one access.
-// The names of the members are descriptive, except those with the word of a layout, csv file or debug label behind them.
+// The names of the members are descriptive, except those with the word of a layout,
+// csv file or debug label behind them.
 class NewCampPartsTop : public NewCampPartsBase {
 public:
     // Values of MenuItem::mNo. Names descriptive, after the page that the entry opens.
@@ -57,7 +58,8 @@ public:
     bool IsDialogOpen();  // 0x805294E8, name descriptive, is a dialog open
 
     MenuItem mMenuItems[8];                 // +0xD4, elements of 0x18 bytes: the lines of the menu
-    atn::static_vector<MenuItem*, 8> mShownItems;  // +0x194, count and items, 0x805291AC; capacity up to the next known member
+    // +0x194, count and items, 0x805291AC; capacity up to the next known member
+    atn::static_vector<MenuItem*, 8> mShownItems;
     atn::D2A_Task* mCampInfo3;               // +0x1B8, /data/d2anime/camp_info3.d2b
     int mInfoCursor;                         // +0x1BC, 0x8052922C: cursor of mCampInfo3
     int mWaitFrame;                          // +0x1C0, 0x805291C4: frames until the cursor can be moved

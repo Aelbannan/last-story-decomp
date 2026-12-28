@@ -13,8 +13,9 @@ namespace atn {
 
 int fn_80051684(Segment& nearest, const Segment& a, const Line& lineA, const Segment& b,
                 const Line& lineB, float radius);
+// 0x80052760, name descriptive
 bool HitSphereVertices(ColliResult* entry, const Vector3& center, const Vector3& vertex0, const Vector3& vertex1,
-                       const Vector3& vertex2, const Vector3& normal, float radius, float distance);  // 0x80052760, name descriptive
+                       const Vector3& vertex2, const Vector3& normal, float radius, float distance);
 int HitCapsuleVertices(ColliResult* entry, const Vector3& start, const Vector3& end, const Vector3& move,
                        const Vector3& direction, const Vector3& vertex0, const Vector3& vertex1, const Vector3& vertex2,
                        const Vector3& normal, const Vector3& center, float radius);  // 0x80055C40, name descriptive
@@ -183,8 +184,8 @@ float GetSquareDistance(const Segment& a, const Segment& b, Segment* nearest,
     return distance;
 }
 
-// Inlined in 0x80054038 and 0x80055C40, the function itself was removed by the linker. It stands here and not in the class
-// because FLT_EPSILON (0x80880950) comes behind the constants of 0x80050E18 and before the 1e-5f of 0x80051684.
+// Inlined in 0x80054038 and 0x80055C40, the function itself was removed by the linker. It stands here and not in the
+// class because FLT_EPSILON (0x80880950) comes behind the constants of 0x80050E18 and before the 1e-5f of 0x80051684.
 Vector3 Plane2::GetIntersection(const Vector3& start, const Vector3& end) const {
     Vector3 normal(mNormal.x, mNormal.y, mNormal.z);
     float startSide = normal.Dot(start);
@@ -616,8 +617,8 @@ bool HitSphereTriangle(ColliResult* entry, const Sphere& sphere, const Triangle&
         entry->mHitType = 0;
     }
     float sphereRadius = sphere.mRadius;
-    // Not used, but the game aligns the stack frame to 64 here. Only a local with this alignment and with Vector3 members
-    // does that, so it is the transformed triangle; its name and type are not proven.
+    // Not used, but the game aligns the stack frame to 64 here. Only a local with this alignment and with Vector3
+    // members does that, so it is the transformed triangle; its name and type are not proven.
     Triangle world __attribute__((aligned(64)));
     Vector3 center = matrix * triangle.mCenter;
     float triangleRadius = triangle.mRadius * scale;

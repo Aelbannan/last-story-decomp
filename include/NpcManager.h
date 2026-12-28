@@ -20,7 +20,8 @@ public:
     void CreateNpcs();   // 0x80547984, name descriptive: creates the characters of mTpcs, except the fourth
     void DeleteNpcs();   // 0x80547A24, name descriptive: deletes the characters of mTpcs
     void DeleteOtherNpcs();  // 0x80547A88, name descriptive: deletes the other characters
-    int IsNpcsLoading();  // 0x80547B58, name descriptive: not 0 while a character of mTpcs is loading, freezes the loaded ones
+    // 0x80547B58, name descriptive: not 0 while a character of mTpcs is loading, freezes the loaded ones
+    int IsNpcsLoading();
 
     atn::MindowsFolder* GetFolder() { return mMindowsFolder; }  // inlined at 0x803C0820; the name is descriptive
 

@@ -61,8 +61,8 @@ inline void Em403WarLion::SetMotion(int motionNo, float frame, int loop, int for
 
 inline void Em403WarLion::PlayDiveEffect() {
     atn::eff::nbEffGroup(this, 101);
-    atn::EffectManager::instance_->PlayEfp(mBs001aEfp, &mModel, atn::Vector3(0.0f, 0.0f, 0.0f), atn::Vector3(0.0f, 0.0f, 0.0f),
-                                           1.0f);
+    atn::EffectManager::instance_->PlayEfp(mBs001aEfp, &mModel, atn::Vector3(0.0f, 0.0f, 0.0f),
+                                           atn::Vector3(0.0f, 0.0f, 0.0f), 1.0f);
 }
 
 inline void Em403WarLion::StartHold() {
@@ -83,8 +83,9 @@ inline void Em403WarLion::StartHoldEnd(float speed) {
 Em403WarLion::Em403WarLion(atn::Task* parent, int charaId)
     : EnemyTask(parent, charaId), mBodyTurn(0.0f, 0.0f, 0.0f), mTarget(0), mUnk14C0(0), mActionState(0),
       mActionTimer(0), mMoveState(0), mEscapeCount(0), mUnk14D4(0), mEscapePosition(0.0f, 0.0f, 0.0f),
-      mEscapeRotation(0.0f, 0.0f, 0.0f), mUnk14F4(0), mHoldChara(0), mHoldHitCount(0), mUnk15D0(0), mStartAngerEnd(0), mStartRoomLight(0),
-      mStartExplosion(0), mEscapeNotified(0), mJumpNotified(0), mHoldNotified(0), mAngryTimer(0), mAngryHitCount(0), mDizzyHitCount(0), mDebugDisp(0) {
+      mEscapeRotation(0.0f, 0.0f, 0.0f), mUnk14F4(0), mHoldChara(0), mHoldHitCount(0), mUnk15D0(0), mStartAngerEnd(0),
+      mStartRoomLight(0), mStartExplosion(0), mEscapeNotified(0), mJumpNotified(0), mHoldNotified(0), mAngryTimer(0),
+      mAngryHitCount(0), mDizzyHitCount(0), mDebugDisp(0) {
     mBoss = 1;
     mStatus.mBaseParam.mFlags |= CharaParamBase::FLAG_NO_GUARD_MOTION;
     mJumpCurve.Clear();
@@ -130,8 +131,8 @@ bool Em403WarLion::Query() {
 }
 
 // Removed by the linker. Reconstructed from the texts "em403_war_lion" and "DebugDisp" at 0x80749D31, between those of
-// Query and those of 0x803256F8, from the members mMindows and mDebugDisp and from Em203GreaterDaemonRed::SetMindows; the
-// name and body are not proven.
+// Query and those of 0x803256F8, from the members mMindows and mDebugDisp and from Em203GreaterDaemonRed::SetMindows;
+// the name and body are not proven.
 void Em403WarLion::InitMindows() {
     atn::MindowsFolder* folder = mMindows.CreateFolder("em403_war_lion");
     folder->AddBool("DebugDisp", &mDebugDisp, 0, 0);
@@ -290,7 +291,8 @@ void Em403WarLion::Execute() {
 void Em403WarLion::Draw() {
     DrawRegister();
     if (Config::instance_->mDrawCharaColli) {
-        atn::DrawHelper::instance_->DrawFan(mPosition.x, 3.0f + mPosition.y, mPosition.z, mRotation.y, 0.0f, 12.0f, (float)M_PI / 2, 20, 0xFFFF0000);
+        atn::DrawHelper::instance_->DrawFan(mPosition.x, 3.0f + mPosition.y, mPosition.z, mRotation.y, 0.0f, 12.0f,
+                                            (float)M_PI / 2, 20, 0xFFFF0000);
     }
 }
 
@@ -832,8 +834,8 @@ void Em403WarLion::SelectAction() {
             mGoalRotation = atn::GetRotationFromDirection(mMoveGoal - mPosition);
             StartJumpEnd();
         } else if (mMoveState == 3) {
-            float angle =
-                atn::NormalizeDegree(atn::RadToDeg(atn::GetRotationFromDirection(difference.GetNormalize()).y - GetRotation().y));
+            float angle = atn::NormalizeDegree(
+                atn::RadToDeg(atn::GetRotationFromDirection(difference.GetNormalize()).y - GetRotation().y));
             if (atn::Abs(angle) <= 60.0f && distance < 200.0f) {
                 atn::Vector3 start = mPosition;
                 start.y += 10.0f;

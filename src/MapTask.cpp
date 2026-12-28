@@ -161,9 +161,9 @@ MapTask* MapTask::SetTask(atn::Task* parent, int type, int id, int subId) {
 
 MapTask::MapTask(atn::Task* parent, const char* fileName)
     : atn::Task(parent), mType(MAP_TYPE_WORLD), mId(0), mSubId(0), mMapIdTable(0), mParts(0), mIsLoaded(0),
-      mClearColor(0.0f, 0.0f, 0.0f, 1.0f), mCurrentArea(0), mFolder(0), mCameraLevel(0), mCameraFadeFrame(0), mDefaultCameraLevel(0),
-      mHasCeiling(0), mNearEnd(0.0f), mIsRenderLocked(0), mIsTown(0), mUnk100(0), mBrightness(0), mAreaIndex(0), mLastAreaIndex(0),
-      mAreaBlend(0.0f), mAreaBlendSpeed(0.01f), mEnabled(1) {
+      mClearColor(0.0f, 0.0f, 0.0f, 1.0f), mCurrentArea(0), mFolder(0), mCameraLevel(0), mCameraFadeFrame(0),
+      mDefaultCameraLevel(0), mHasCeiling(0), mNearEnd(0.0f), mIsRenderLocked(0), mIsTown(0), mUnk100(0),
+      mBrightness(0), mAreaIndex(0), mLastAreaIndex(0), mAreaBlend(0.0f), mAreaBlendSpeed(0.01f), mEnabled(1) {
     mBox.mMin = atn::Vector3(1e16f, 1e16f, 1e16f);
     mBox.mMax = atn::Vector3(-1e16f, -1e16f, -1e16f);
     if (MapManager::instance_ != 0) {
@@ -188,9 +188,9 @@ static int GetMapFileName(char* fileName, int type, int id, int subId) {
 
 MapTask::MapTask(atn::Task* parent, int type, int id, int subId)
     : atn::Task(parent), mType(type), mId(id), mSubId(subId), mMapIdTable(0), mParts(0), mIsLoaded(0),
-      mClearColor(0.0f, 0.0f, 0.0f, 1.0f), mCurrentArea(0), mFolder(0), mCameraLevel(0), mCameraFadeFrame(0), mDefaultCameraLevel(0),
-      mHasCeiling(0), mNearEnd(0.0f), mIsRenderLocked(0), mIsTown(0), mUnk100(0), mBrightness(0), mAreaIndex(0), mLastAreaIndex(0),
-      mAreaBlend(0.0f), mAreaBlendSpeed(0.01f), mEnabled(1) {
+      mClearColor(0.0f, 0.0f, 0.0f, 1.0f), mCurrentArea(0), mFolder(0), mCameraLevel(0), mCameraFadeFrame(0),
+      mDefaultCameraLevel(0), mHasCeiling(0), mNearEnd(0.0f), mIsRenderLocked(0), mIsTown(0), mUnk100(0),
+      mBrightness(0), mAreaIndex(0), mLastAreaIndex(0), mAreaBlend(0.0f), mAreaBlendSpeed(0.01f), mEnabled(1) {
     mBox.mMin = atn::Vector3(1e16f, 1e16f, 1e16f);
     mBox.mMax = atn::Vector3(-1e16f, -1e16f, -1e16f);
     if (MapManager::instance_ != 0) {
@@ -680,9 +680,9 @@ MapLocatorInstance* MapTask::FindLocator(const std::string& name) {
     return 0;
 }
 
-// Removed by the linker. Reconstructed from the text "vector length error" at 0x80757053, which stands between the texts
-// of CreateParts and 0x804A06B4 and which no other function explains: a function here filled a vector. The model is
-// 0x804A0614; the name and body are not proven.
+// Removed by the linker. Reconstructed from the text "vector length error" at 0x80757053, which stands between the
+// texts of CreateParts and 0x804A06B4 and which no other function explains: a function here filled a vector. The model
+// is 0x804A0614; the name and body are not proven.
 void MapTask::GetBuildings(std::vector<MapLocatorInstance*>& result) {
     for (MapPartsBase* part = mParts; part != 0; part = part->GetNext()) {
         if (part->GetType() == MapPartsBase::TYPE_LOCATOR_SET) {

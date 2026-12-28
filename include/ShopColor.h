@@ -12,7 +12,8 @@ class D2A_TaskInstance;
 
 // sizeof 0x25BC8. Creator 0x80586DB4, constructor 0x80586E40, destructor 0x80586FD0, vtable 0x807968E8.
 // A member typed int that is only cleared or tested may be a pointer or a flag; addresses name one access.
-// The names of the members are descriptive, except those with the word of a layout, csv file or debug label behind them.
+// The names of the members are descriptive, except those with the word of a layout,
+// csv file or debug label behind them.
 class ShopColor : public ShopBase {
 public:
     // More values of mState, names descriptive from UpdateColorList and mColorInfo.
@@ -31,7 +32,8 @@ public:
         int mUnk20;               // +0x20, 1 if mIsOwned or any required material is owned; never read
     };
 
-    static ShopColor* CreateInstance(atn::Task* parent, int shopNo, int town);  // 0x80586DB4, name descriptive, creates gShopColor
+    // 0x80586DB4, name descriptive, creates gShopColor
+    static ShopColor* CreateInstance(atn::Task* parent, int shopNo, int town);
 
     ShopColor(atn::Task* parent, int shopNo, int town);
     virtual ~ShopColor();                                     // slot 0, 0x80586FD0
@@ -46,7 +48,8 @@ public:
 private:
     void UpdateTopMenu();                // 0x80587D14, name descriptive: state 4, top menu choice
     void UpdateColorList();              // 0x80587E40, name descriptive: state 7, color list choice
-    int MakeColor(DyeEntry* entry);      // 0x80588008, name descriptive: checks requirements and crafts color, returns error message or 0
+    // 0x80588008, name descriptive: checks requirements and crafts color, returns error message or 0
+    int MakeColor(DyeEntry* entry);
     void DrawColorList();                // 0x805880F4, name descriptive: draws the color list
     void DrawMaterials(DyeEntry* entry);  // 0x805883DC, name descriptive: draws required materials and help
 

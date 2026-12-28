@@ -60,8 +60,9 @@ int CharaStatus::GetRestExp() {
 
 // 0x8012B0B0
 CharaStatus::CharaStatus()
-    : mSkillImmuneCondition(0), mUnk248(0), mOwner(0), mTensionTime(0.0f), mTensionTimeMax(0.0f), mTensionRate(1.0f), mFreeDeathNum(0), mDefenseDownRate(0.0f),
-      mExplosion(0.0f), mHateAttLv(0), mHateAttTime(0.0f), mHateAttRest(0.0f) {
+    : mSkillImmuneCondition(0), mUnk248(0), mOwner(0), mTensionTime(0.0f), mTensionTimeMax(0.0f), mTensionRate(1.0f),
+      mFreeDeathNum(0), mDefenseDownRate(0.0f), mExplosion(0.0f), mHateAttLv(0), mHateAttTime(0.0f),
+      mHateAttRest(0.0f) {
     memset(mConditionTimes, 0, sizeof(mConditionTimes));
 }
 
@@ -81,7 +82,8 @@ void CharaStatus::CalcNakedParam() {
     if (Config::instance_->mPlayer.mLevelCorrection != 0 && mOwner->mType == CharaTask::TYPE_ENEMY && chapter != 0 &&
         db::GetGrowthCurve(mOwner->GetParam()->mGrowthCurveId) != 0) {
         if (mOwner->mBoss == 1 || mOwner->GetParam()->CheckParamFlag(CharaParamBase::FLAG_BOSS_LEVEL)) {
-            addLevel = chapter->mAddLevel * Config::instance_->mDifficulty[Config::instance_->mCurrentLevel].mLevelMulBoss +
+            addLevel = chapter->mAddLevel *
+                           Config::instance_->mDifficulty[Config::instance_->mCurrentLevel].mLevelMulBoss +
                        0.2f;
             addLevel += Config::instance_->mDifficulty[Config::instance_->mCurrentLevel].mLevelAddBoss;
             addAttack = MAX(0, (addLevel - 70) * 20 + 1000);
@@ -661,7 +663,8 @@ void CharaStatus::Update() {
             CharaTask* attacker = 0;
             const atn::static_vector<CharaTask::BufferedSkill, 8>& skills = mOwner->mBufferedSkills;
             for (const CharaTask::BufferedSkill* p = skills.begin(); p != skills.end(); p++) {
-                if (IsMagicCircle(p->mSkill) && p->mSkill->mParamRates[2] < 0.0f && (p->mSkill->mFlags & 0x20) == 0x20) {
+                if (IsMagicCircle(p->mSkill) && p->mSkill->mParamRates[2] < 0.0f &&
+                    (p->mSkill->mFlags & 0x20) == 0x20) {
                     attacker = p->mChara;
                     break;
                 }

@@ -297,8 +297,8 @@ void RandomItem::UpdateItem() {
             if (atn::IsOverlap(line, sphere) && IsVisible(line.mStart, sphere.mCenter, sphere.mRadius)) {
                 isFound = true;
                 GameUI::instance_->StartAspectEvent(target.mCenter + corner0, target.mCenter + corner1);
-                GameUI::Order()->OpenMessage(GameTask::instance_->GetCurrentScene()->GetMessage(mMessageNo + rand() % 4), 0,
-                                             0.0f);
+                GameUI::Order()->OpenMessage(
+                    GameTask::instance_->GetCurrentScene()->GetMessage(mMessageNo + rand() % 4), 0, 0.0f);
                 atn::SE::Play(SE_NAMES[0], 1.0f, 0, -1);
                 camera.TurnOnlyTo(mItemPosition);
                 SetState(3);
@@ -482,7 +482,8 @@ int RandomItem::ChoosePoint() {
         float squareDistance = (point->mPosition - player->mPosition).GetSquareLength();
         float range = mArea->mAppearDistance;
         if ((0.5f * range) * (0.5f * range) < squareDistance && squareDistance < range * range) {
-            if (IsVisible(player->mPosition + atn::Vector3(0.0f, 3.0f, 0.0f), point->mPosition, 0.5f * point->mRadius)) {
+            if (IsVisible(player->mPosition + atn::Vector3(0.0f, 3.0f, 0.0f), point->mPosition,
+                          0.5f * point->mRadius)) {
                 points.push_back(point);
             }
         }

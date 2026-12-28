@@ -84,8 +84,8 @@ inline void Em206EggMonster::StartWeakPoint() {
 
 Em206EggMonster::Em206EggMonster(atn::Task* parent, int charaId)
     : EnemyTask(parent, charaId), mWebActive(0), mWebStuck(0), mWebTimer(0), mWebTarget(0), mTarget(0), mPrevTarget(0),
-      mUnk158C(0), mActionTimer(0), mPhase(0), mEnemyGroupIndex(0), mCameraTurnTime(-1), mQueryStep(0), mFastGlow(0), mWeakPointHitCount(0),
-      mGlowTimer(0), mIsPoweredUp(0), mDebugDisp(0) {
+      mUnk158C(0), mActionTimer(0), mPhase(0), mEnemyGroupIndex(0), mCameraTurnTime(-1), mQueryStep(0), mFastGlow(0),
+      mWeakPointHitCount(0), mGlowTimer(0), mIsPoweredUp(0), mDebugDisp(0) {
     mBoss = 1;
     mStatus.mBaseParam.mFlags |= CharaParamBase::FLAG_NO_GUARD_MOTION;
     atn::Color ambient(0.0f, 0.0f, 0.0f, 1.0f);
@@ -299,13 +299,15 @@ void Em206EggMonster::UpdateMaterialColor() {
     float rightArm;
     float leftArm;
     if (mIsPoweredUp != 0) {
-        leftArm = rightArm = body = 0.2f * MIN(1.0f, 0.2f * sinf(atn::math::DegreeToRadian(4.0f * mGlowTimer)) + 0.8f) + 0.8f;
+        leftArm = rightArm = body = 0.2f * MIN(1.0f, 0.2f * sinf(atn::math::DegreeToRadian(4.0f * mGlowTimer)) + 0.8f) +
+                                    0.8f;
     } else {
         if (mFastGlow != 0) {
-            leftArm = rightArm = body = 0.6f * MIN(1.0f,
-                                                   0.5f * sinf(atn::math::DegreeToRadian(16.0f * mGlowTimer)) + 0.5f) + 0.2f;
+            leftArm = rightArm = body =
+                0.6f * MIN(1.0f, 0.5f * sinf(atn::math::DegreeToRadian(16.0f * mGlowTimer)) + 0.5f) + 0.2f;
         } else {
-            leftArm = rightArm = body = 0.6f * MIN(1.0f, 0.5f * sinf(atn::math::DegreeToRadian(4.0f * mGlowTimer)) + 0.5f) + 0.2f;
+            leftArm = rightArm = body =
+                0.6f * MIN(1.0f, 0.5f * sinf(atn::math::DegreeToRadian(4.0f * mGlowTimer)) + 0.5f) + 0.2f;
         }
         switch (mActionMode) {
         case ACTION_MODE_SWING:
@@ -465,7 +467,8 @@ void Em206EggMonster::DamagedSub(AttackInfo& info) {
 }
 
 bool Em206EggMonster::HasWeakPoint(wchar_t* name) const {
-    if (GameTask::instance_->mIsDungeonFinished == 0 && mParam != 0 && mParam->mWeakPointMessageId > 0 && GameTask::instance_ != 0) {
+    if (GameTask::instance_->mIsDungeonFinished == 0 && mParam != 0 && mParam->mWeakPointMessageId > 0 &&
+        GameTask::instance_ != 0) {
         const GameMessage* entry = GameTask::instance_->mSystemMessages.GetMessage(mParam->mWeakPointMessageId);
         if (entry != 0) {
             wcscpy(name, entry->mText);
@@ -499,7 +502,8 @@ void Em206EggMonster::UpdateMove() {
             atn::Vector2 position(mPosition.x, mPosition.z);
             atn::Vector2 diff = position - mAreaCenter;
             atn::Vector2 direction(velocity.x, velocity.z);
-            if ((float)sqrt(diff.x * diff.x + diff.y * diff.y) > 90.0f && diff.x * direction.x + diff.y * direction.y > 0.0f) {
+            if ((float)sqrt(diff.x * diff.x + diff.y * diff.y) > 90.0f &&
+                diff.x * direction.x + diff.y * direction.y > 0.0f) {
                 speed = 0.0f;
                 MoveToChara(mTarget, -1.0f, 0);
             }
@@ -1121,7 +1125,8 @@ void Em206EggMonster::UpdateThrownObject() {
             position += front;
         }
         const db::Skill* skill = mIsPoweredUp != 0 ? db::GetSkill(0x583) : db::GetSkill(0x579);
-        BattleTask::instance_->Explode(this, skill, 2000, position, atn::constant::VEC3_ZERO, 0.0f, 0, 30, -1, -1, 1.0f);
+        BattleTask::instance_->Explode(this, skill, 2000, position, atn::constant::VEC3_ZERO, 0.0f, 0, 30, -1, -1,
+                                       1.0f);
         atn::SE::Play("SE_EM206_035", 1.0f, 0, -1);
         GameTask::instance_->SetShake(10, 1.5f, 1.5f);
         mWebActive = 0;

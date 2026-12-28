@@ -36,10 +36,12 @@ public:
     virtual void Execute();  // slot 2 0x8046DD60
     virtual void Draw();         // slot 3 0x8046E058
 
-    void ReplaceLanguage(char* dest, const char* name);     // 0x8046DBF8, name descriptive: copies the name with "_jp" for "_xx"
+    // 0x8046DBF8, name descriptive: copies the name with "_jp" for "_xx"
+    void ReplaceLanguage(char* dest, const char* name);
     char* ReadFile(const char* name, int* size, int align);  // 0x8046DC5C
     void FreeFile(void* buffer);                            // 0x8046DD20
-    bool ExistsInFileSystem(const char* name);              // 0x8046F4D4, name descriptive: is the file in one of the loaded archives
+    // 0x8046F4D4, name descriptive: is the file in one of the loaded archives
+    bool ExistsInFileSystem(const char* name);
 
     // Predicate for the search in mRequests. The name is descriptive.
     class NameCrcEqual {
@@ -60,9 +62,11 @@ public:
     };
 
     void OutputLog(const char* path);  // not in the game; the name is in LastWorld_tools.rso
-    LoadCore* FindCore(const CoreList& list, unsigned int nameCrc);     // 0x8046F834, name descriptive: null if there is none
-    bool LoadFromDVD(LoadCore* core);                                   // 0x8046C3FC, name descriptive: starts reading the file
-    void AddCore(LoadCore* core);                                       // 0x8046F5CC, name descriptive: adds it to mCores
+    // 0x8046F834, name descriptive: null if there is none
+    LoadCore* FindCore(const CoreList& list, unsigned int nameCrc);
+    // 0x8046C3FC, name descriptive: starts reading the file
+    bool LoadFromDVD(LoadCore* core);
+    void AddCore(LoadCore* core);                                    // 0x8046F5CC, name descriptive: adds it to mCores
 
     // File that has to wait until the archive with it is loaded. The name is in LastWorld_tools.rso.
     struct PreloadWaitFile {
@@ -89,9 +93,10 @@ public:
 
     // The part for the disc drive, in LoaderDVD.cpp.
     void UpdateDVD();  // 0x8046C1C8, name descriptive: ends the reads
-    void LoadFromPack(PackFile* pack, LoadCore* core, const char* name, int index);  // 0x8046C2D4, name descriptive: from a loaded archive
-    void InitDVD();                                                                   // 0x8046CBB0, name descriptive: for the constructor
-    void ShutdownDVD();                                                               // 0x8046CBBC, name descriptive: for the destructor
+    // 0x8046C2D4, name descriptive: from a loaded archive
+    void LoadFromPack(PackFile* pack, LoadCore* core, const char* name, int index);
+    void InitDVD();      // 0x8046CBB0, name descriptive: for the constructor
+    void ShutdownDVD();  // 0x8046CBBC, name descriptive: for the destructor
     static bool ExistsOnDVD(const char* name);  // 0x8046CBC0, name descriptive: is the file on the disc
 
     // Out of line once for each type of file (0x80470604, 0x80472A9C, 0x80478518 and others). With share, a file
@@ -110,16 +115,18 @@ public:
     void SetNowLoading(int showBattery);
 
     // Archives.
-    PackFile* LoadPreloadPack(const char* name, const char* headerName, int wait);  // 0x8046EF08, name descriptive: adds one to mPreloadPacks
+    // 0x8046EF08, name descriptive: adds one to mPreloadPacks
+    PackFile* LoadPreloadPack(const char* name, const char* headerName, int wait);
     void AddFileSystemPack(const char* name, const char* headerName);  // inlined in 0x8046F014, name descriptive
     void LoadFileSystem();                         // 0x8046F014; the name is in LastWorld_tools.rso
-    void LoadPreloadPacks();                       // 0x8046F2C4, name descriptive: adds the ones of the directory "preload"
+    // 0x8046F2C4, name descriptive: adds the ones of the directory "preload"
+    void LoadPreloadPacks();
     PackFile* FindPreloadPack(const char* name);   // 0x8046F460, name descriptive: searches mPreloadPacks
     // 0x8046F544, name descriptive: adds the names in a directory of the archives to the list and returns their number.
     int ListFileSystem(FileList* list, const char* path, const char* extension, unsigned int flags);
 
-    // Both take sorted CRCs of names. The first adds a reference to each file and sets the CRC to 0 if it is not loaded,
-    // the second one releases them.
+    // Both take sorted CRCs of names. The first adds a reference to each file and sets the CRC to 0 if it is not
+    // loaded, the second one releases them.
     void AddRefs(unsigned int* nameCrcs, unsigned int count);      // 0x8046F8B8, name descriptive
     void ReleaseRefs(unsigned int* nameCrcs, unsigned int count);  // 0x8046F96C, name descriptive
 

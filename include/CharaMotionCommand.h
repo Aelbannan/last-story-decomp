@@ -8,7 +8,8 @@
 
 class CharaTask;
 
-// Effects and sounds that a character plays at given motion frames. sizeof 0x34, constructor 0x80120F5C, destructor 0x80121048, LoadRequest 0x801210B4.
+// Effects and sounds that a character plays at given motion frames. sizeof 0x34, constructor 0x80120F5C, destructor
+// 0x80121048, LoadRequest 0x801210B4.
 // The names of the members are descriptive, unless a comment says something else.
 class CharaMotionCommand {
 public:
@@ -24,7 +25,8 @@ public:
     void StopLoop(int atOnce);           // 0x80121E14, name descriptive, stops the looped effect and the sound
 
 private:
-    // 0x8012133C, name descriptive: result 1 if something was played; found is set if the file has commands for the motion.
+    // 0x8012133C, name descriptive: result 1 if something was played;
+    // found is set if the file has commands for the motion.
     int ExecCommands(const atn::MotionCommandData* data, int* found);
 
 public:

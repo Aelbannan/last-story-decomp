@@ -69,11 +69,13 @@ public:
         return atn::Vector3(0.0f, 50.0f, 0.0f);
     }
     virtual bool GetWallSlashTarget(atn::Vector3& target) const;  // slot 42 0x802D9938
-    virtual boost::function<void(), std::allocator<void> > GetSpecialWallSlashFunc(CharaTask* chara);  // slot 43 0x802D99D8
+    // slot 43 0x802D99D8
+    virtual boost::function<void(), std::allocator<void> > GetSpecialWallSlashFunc(CharaTask* chara);
     virtual atn::Vector3 GetTacViewPosition() const {           // slot 48 0x802DDC3C
         return mModel.GetNodeMatrix("head")->GetTranslation() + mColliOffset;
     }
-    virtual void GetMeteorShootPositions(atn::Vector3* positions, const atn::Vector3& shootDirection) const;  // slot 49 0x802D9D5C
+    // slot 49 0x802D9D5C
+    virtual void GetMeteorShootPositions(atn::Vector3* positions, const atn::Vector3& shootDirection) const;
     virtual atn::Vector3 GetMeteorCameraTargetOffset(float rotationY) const;  // slot 50 0x802DA01C
     virtual float GetMeteorCameraAddScale() const { return 1.0f; }  // slot 51 0x802DDC34
     virtual atn::Vector3 GetKagenuiTargetPosition(const CharaTask* attacker) const;  // slot 52 0x802DA0C8
@@ -94,7 +96,8 @@ public:
     void StartLaser();           // 0x802DC3D0, name descriptive: starts action 12
     void StartThrustDamage(Em303KrakenFoot* foot);  // 0x802DC5B4, name descriptive: starts action 15
     void StartDeath();  // 0x802DC618, name descriptive: starts the death
-    const KrakenFootOrder* GetNextFootOrder();  // 0x802DC8B0, name descriptive: next order for a foot, 0 if there is none
+    // 0x802DC8B0, name descriptive: next order for a foot, 0 if there is none
+    const KrakenFootOrder* GetNextFootOrder();
     void GivePlayersCondition(int type, int count);  // 0x802DCA34, name descriptive: gives a condition to some players
     void ReviveReinforcements(int phase);  // 0x802DD1B4, name descriptive: brings back characters of mReinforceChara
     void ReviveFeet();           // 0x802DDA90, name descriptive: brings back the feet
@@ -121,7 +124,8 @@ public:
 
     int mQueryStep;                          // +0x14B0, step of Query
     int mUnk14B4;                            // +0x14B4, 0x802D74CC, only set by the constructor
-    int mBattleState;                        // +0x14B8, state: 0 = appears, 1 = fights, 2 = calls enemies, 3 = hidden, 4 = laser or thunder
+    int mBattleState;                        // +0x14B8, state: 0 = appears, 1 = fights, 2 = calls enemies, 3 = hidden,
+                                             // 4 = laser or thunder
     int mPrevBattleState;                    // +0x14BC, previous state
     int mBattleStateTimer;                   // +0x14C0, frames in this state
     int mActionTimer;                        // +0x14C4, frames in this action

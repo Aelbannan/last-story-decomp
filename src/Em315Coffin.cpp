@@ -266,7 +266,8 @@ void Em315Coffin::UpdateActionMode() {
         break;
     case ACTION_MODE_APPROACH:
         if (mAction.mIsEnd) {
-            if ((mAIData.mTarget->mPosition - mPosition).GetSquareLength() < 1.2f * (1.2f * (mAITable->mBattleMoveRange * mAITable->mBattleMoveRange))) {
+            if ((mAIData.mTarget->mPosition - mPosition).GetSquareLength() <
+                1.2f * (1.2f * (mAITable->mBattleMoveRange * mAITable->mBattleMoveRange))) {
                 SetActionMode(ACTION_MODE_BATTLE_MOVE);
             } else {
                 SetActionMode(ACTION_MODE_APPROACH);
@@ -275,7 +276,8 @@ void Em315Coffin::UpdateActionMode() {
         UpdateAction();
         break;
     case ACTION_MODE_BATTLE_MOVE:
-        if ((mAIData.mTarget->mPosition - mPosition).GetSquareLength() > 2.0f * (2.0f * (mAITable->mBattleMoveRange * mAITable->mBattleMoveRange))) {
+        if ((mAIData.mTarget->mPosition - mPosition).GetSquareLength() >
+            2.0f * (2.0f * (mAITable->mBattleMoveRange * mAITable->mBattleMoveRange))) {
             SetActionMode(ACTION_MODE_APPROACH);
         } else if (mWideAttack.mTimer <= 0 && mSurroundCharas.size() >= 2) {
             SetActionMode(ACTION_MODE_WIDE_ATTACK);
@@ -439,7 +441,8 @@ void Em315Coffin::UpdateAction() {
                 }
                 if (frame >= 39.0f) {
                     BattleTask::Order()->Explode(this, db::GetSkill(mWideAttack.mSkillId), mAction.mHitId,
-                                                       mColliCapsule.GetShape().mStart, atn::constant::VEC3_ZERO, 0.0f, 0, 30, -1, -1, 1.0f);
+                                                 mColliCapsule.GetShape().mStart, atn::constant::VEC3_ZERO, 0.0f, 0, 30,
+                                                 -1, -1, 1.0f);
                     mAction.mState++;
                 }
                 if (mModel.GetMotionNo(0) != 322) {

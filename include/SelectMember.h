@@ -13,7 +13,8 @@ class D2A_TaskInstanceBase;
 
 // sizeof 0xD0. Creator 0x80571630, constructor 0x805716B4, destructor 0x80571804, vtable 0x80795850.
 // A member typed int that is only cleared or tested may be a pointer or a flag; addresses name one access.
-// The names of the members are descriptive, except those with the word of a layout, csv file or debug label behind them.
+// The names of the members are descriptive, except those with the word of a layout,
+// csv file or debug label behind them.
 class SelectMember : public atn::Task {
 public:
     // Values of mState. Names descriptive, from what each value does.
@@ -28,7 +29,8 @@ public:
     // sizeof 0x8. The type name is descriptive.
     struct Member {
         Member() : mPlayerType(0), mIsSelected(0), mIsFixed(0) {}
-        Member(int playerType, unsigned char isSelected, unsigned char isFixed) : mPlayerType(playerType), mIsSelected(isSelected), mIsFixed(isFixed) {}
+        Member(int playerType, unsigned char isSelected, unsigned char isFixed)
+            : mPlayerType(playerType), mIsSelected(isSelected), mIsFixed(isFixed) {}
 
         int mPlayerType;       // +0x00, 0x80571724: type of the player
         unsigned char mIsSelected;  // +0x04, 0x80571704: the member is chosen

@@ -25,7 +25,8 @@ public:
     bool HasText() const;                           // 0x800E0D54, name descriptive: is there text left
     void Next();                                    // 0x800E0D70, name descriptive: goes to the next part
     const std::string& GetName();                   // 0x800E0F84, name descriptive: name of the element
-    const std::string& GetAttribute(int no);        // 0x800E114C, name descriptive: value of an attribute, empty if it is no start tag
+    // 0x800E114C, name descriptive: value of an attribute, empty if it is no start tag
+    const std::string& GetAttribute(int no);
     Type GetType() const { return mType; }          // 0x80243EF0, weak
 
 private:

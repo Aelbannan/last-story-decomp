@@ -33,7 +33,8 @@ public:
     void PlayMark(int index, float step, int loop);  // 0x804B4678, name descriptive: plays a mark, -1 for all
     void ShowMark(int index);                          // 0x804B4700, name descriptive: shows a mark, -1 for all
     void HideMark(int index);                          // 0x804B4770, name descriptive: hides a mark, -1 for all
-    void SetMarkRank(int exp, int index);              // 0x804B47E0, name descriptive: the mark of a rank; -1 for the own one
+    // 0x804B47E0, name descriptive: the mark of a rank; -1 for the own one
+    void SetMarkRank(int exp, int index);
     void SetMarkRect(atn::D2ARect rect, int index);    // 0x804B49C0, name descriptive: moves a mark
     void SetRankColor(int exp, int index);             // 0x804B49E0, name descriptive: colors of a rank
 

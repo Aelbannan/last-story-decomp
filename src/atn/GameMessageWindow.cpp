@@ -23,7 +23,8 @@ static const char* const sFriendLayout = "/data/d2anime/ui_friend_mes.d2a";
 static const char* const sMenuSe[] = {"SE_UICOM_003", "SE_UICOM_027"};  // 0x8074FCE8, name descriptive
 
 // Plays a sound of the menus.
-atn::SoundHandle PlayMenuSe(const char* name, float volume) {  // 0x803B42E8, name descriptive; the same code as PlayEventSe (0x803935AC)
+// 0x803B42E8, name descriptive; the same code as PlayEventSe (0x803935AC)
+atn::SoundHandle PlayMenuSe(const char* name, float volume) {
     if (atn::SoundManager::instance_ != 0) {
         atn::SoundManager::instance_->mNextCategory = 5;
     }
@@ -176,8 +177,8 @@ bool GameChoiceWindow::IsAnswered() const {
     return mState == STATE_ANSWERED;
 }
 
-// Size of the text of a choice. Set from an integer, as in chr/ControlCdn.cpp: the compiler then keeps it as a variable in
-// front of the constants of the next function, as the game does (0x80885C38). The name is descriptive.
+// Size of the text of a choice. Set from an integer, as in chr/ControlCdn.cpp: the compiler then keeps it as a variable
+// in front of the constants of the next function, as the game does (0x80885C38). The name is descriptive.
 static const float CHOICE_TEXT_SIZE = 13;
 
 // Divides the text into the four choices. A choice without a text is left out; the first one stays if all are empty.

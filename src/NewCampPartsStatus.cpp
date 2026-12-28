@@ -277,8 +277,8 @@ void NewCampPartsStatus::ExecutePage() {
     switch (mState) {
         case STATE_MEMBER:
             UpdateMember();
-            if (IsActivePage() && mCampTask->IsCameraMove() != 1 && mMemberIndex >= 0 && mMemberIndex < mMembers.size() &&
-                !mMembers[mMemberIndex].mSkills.empty()) {
+            if (IsActivePage() && mCampTask->IsCameraMove() != 1 && mMemberIndex >= 0 &&
+                mMemberIndex < mMembers.size() && !mMembers[mMemberIndex].mSkills.empty()) {
                 gMenuCommonTask->AddButtonHint(15, atn::constant::VEC3_ZERO, 0);
             }
             break;

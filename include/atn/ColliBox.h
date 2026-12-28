@@ -32,7 +32,8 @@ public:
     virtual void Update(int unused1, int color, int attrColor, int unused2);
     virtual void GetGridPos(const ColliVec* vec);
 
-    void SetBox(const Vector3& position, const Vector3& rotation, const Vector3& halfSize);  // 0x800575BC, name descriptive
+    // 0x800575BC, name descriptive
+    void SetBox(const Vector3& position, const Vector3& rotation, const Vector3& halfSize);
     void CreateTriangles();  // 0x800577D8, name descriptive: makes the triangles from the box
     void SetTriangle(Triangle* triangle, const Vector3& vertex0, const Vector3& vertex1,
                      const Vector3& vertex2);  // 0x80057A78, name descriptive

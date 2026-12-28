@@ -31,8 +31,9 @@ public:
     virtual bool Query();                                 // slot 1  0x802CD3BC
     virtual void Execute();                               // slot 2  0x802CD73C
     virtual void Draw();                                  // slot 3  0x802CE42C
+    // slot 5 0x802CFE78
     virtual int CalcMatrixStackCallbackSub(atn::Matrix3x4* matrix,
-                                           const atn::NodeChunk& node, const atn::ModelNodeCallbackContext& context);  // slot 5  0x802CFE78
+                                           const atn::NodeChunk& node, const atn::ModelNodeCallbackContext& context);
     virtual void UpdateCollision();                       // slot 6  0x802CEF60
     virtual void Damaged(AttackInfo& info, int unused);   // slot 13 0x802CE430
     virtual void DamagedSub(AttackInfo& info);            // slot 14 0x802CE504
@@ -47,7 +48,8 @@ public:
     void UpdateMove();   // 0x802CF054, name descriptive: moves
     void SelectAttack();  // 0x802CF3AC, name descriptive: chooses the next attack
     void UpdateGetUp();  // 0x802CF728, name descriptive: action 7: gets up again
-    void ResetCounter();  // 0x802CFAE4, name descriptive: clears the counters and takes a new hit id; every action starts with it
+    // 0x802CFAE4, name descriptive: clears the counters and takes a new hit id; every action starts with it
+    void ResetCounter();
     void StartNeedle();  // 0x802CFB24, name descriptive: starts action 6: needle
 
     // Inlined everywhere; the names are descriptive.

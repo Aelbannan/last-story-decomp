@@ -14,7 +14,8 @@
 #include "db/TreasureBoxParam.h"
 #include "db/VoiceTable.h"
 
-void LoadChaseParam();  // 0x8020A90C, name descriptive: reads the parameters of the chases, defined in db/ChaseParam.cpp
+// 0x8020A90C, name descriptive: reads the parameters of the chases, defined in db/ChaseParam.cpp
+void LoadChaseParam();
 
 namespace db {
 void Create();  // reads all tables

@@ -63,14 +63,14 @@ void BlurTextureRotate(const GXTexObj* source, unsigned char* destination, int w
     atn::CalcTextureMatrix(matrix1, 1.0f + scaleX, 1.0f + scaleY, sinf(angle), cosf(angle), 0.5f * scaleX,
                 0.5f * scaleY);
     atn::Matrix3x4 matrix2;
-    atn::CalcTextureMatrix(matrix2, 1.0f + 2.0f * scaleX, 1.0f + 2.0f * scaleY, sinf(2.0f * angle), cosf(2.0f * angle), 0.5f * (2.0f * scaleX),
-                0.5f * (2.0f * scaleY));
+    atn::CalcTextureMatrix(matrix2, 1.0f + 2.0f * scaleX, 1.0f + 2.0f * scaleY, sinf(2.0f * angle), cosf(2.0f * angle),
+                           0.5f * (2.0f * scaleX), 0.5f * (2.0f * scaleY));
     atn::Matrix3x4 matrix3;
-    atn::CalcTextureMatrix(matrix3, 1.0f + 3.0f * scaleX, 1.0f + 3.0f * scaleY, sinf(-1.0f * angle), cosf(-1.0f * angle), 0.5f * (3.0f * scaleX),
-                0.5f * (3.0f * scaleY));
+    atn::CalcTextureMatrix(matrix3, 1.0f + 3.0f * scaleX, 1.0f + 3.0f * scaleY, sinf(-1.0f * angle),
+                           cosf(-1.0f * angle), 0.5f * (3.0f * scaleX), 0.5f * (3.0f * scaleY));
     atn::Matrix3x4 matrix4;
-    atn::CalcTextureMatrix(matrix4, 1.0f + 4.0f * scaleX, 1.0f + 4.0f * scaleY, sinf(-2.0f * angle), cosf(-2.0f * angle), 0.5f * (4.0f * scaleX),
-                0.5f * (4.0f * scaleY));
+    atn::CalcTextureMatrix(matrix4, 1.0f + 4.0f * scaleX, 1.0f + 4.0f * scaleY, sinf(-2.0f * angle),
+                           cosf(-2.0f * angle), 0.5f * (4.0f * scaleX), 0.5f * (4.0f * scaleY));
     GXLoadTexMtxImm(matrix0.m, GX_TEXMTX0, GX_MTX_2x4);
     GXLoadTexMtxImm(matrix1.m, GX_TEXMTX1, GX_MTX_2x4);
     GXLoadTexMtxImm(matrix2.m, GX_TEXMTX2, GX_MTX_2x4);

@@ -17,8 +17,10 @@ public:
     void ReleaseTextures();   // 0x80089AD4, name descriptive: frees the textures
     int HasValidTexture() const;  // 0x80089B5C, name descriptive: is a texture still loading
 
-    // Both inlined in ModelBase::IsLoading, the functions themselves were removed by the linker. They stand in Model.cpp:
-    // 0x804ABF84 would otherwise not be the first to mention SimpleArray<Material*>::operator[]. The names are descriptive.
+    // Both inlined in ModelBase::IsLoading, the functions themselves were removed by the linker.
+    // They stand in Model.cpp:
+    // 0x804ABF84 would otherwise not be the first to mention SimpleArray<Material*>::operator[].
+    // The names are descriptive.
     int IsTextureLoading() const;
     void InitMaterials();
 

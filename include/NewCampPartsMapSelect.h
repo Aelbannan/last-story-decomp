@@ -23,7 +23,8 @@ class D3AnimeInstance;
 
 // sizeof 0x48C0. Creator 0x8051B924, constructor 0x8051B988, destructor 0x8051C2AC, vtable 0x80793508.
 // A member typed int that is only cleared or tested may be a pointer or a flag; addresses name one access.
-// The names of the members are descriptive, except those with the word of a layout, csv file or debug label behind them.
+// The names of the members are descriptive, except those with the word of a layout,
+// csv file or debug label behind them.
 class NewCampPartsMapSelect : public NewCampPartsBase {
 public:
     // Values of mPlaceStep. Names descriptive.
@@ -149,10 +150,12 @@ public:
     void MakePlaceList();         // 0x80520B08, name descriptive: fills mPlaces
     // Adds the way to another board to mPlaces; inlined in 0x80520B08, the name is descriptive.
     void AddWay(int no, int sceneNo);
-    int IsWaiting();              // 0x80521014, name descriptive: true while the places are not ready, makes their list in step 1
+    // 0x80521014, name descriptive: true while the places are not ready, makes their list in step 1
+    int IsWaiting();
     void UpdateCursor();          // 0x805212C0, name descriptive: moves the cursor
     void ResetBack(int reset);    // 0x8052190C, name descriptive: sets the backgrounds back
-    void StartWayEffects(int board);  // 0x80521A04, name descriptive: starts the effects at the ways to the other boards
+    // 0x80521A04, name descriptive: starts the effects at the ways to the other boards
+    void StartWayEffects(int board);
     void UpdateClose();           // STATE_CLOSE; inlined in 0x8051F7D4, the name is descriptive
     void UpdateConfirm();         // STATE_CONFIRM; inlined in 0x8051F7D4, the name is descriptive
 
@@ -184,7 +187,8 @@ public:
     Place* FindPlace(int x, int y) {
         for (unsigned int i = 0; i < mPlaces.size(); i++) {
             for (int j = 0; j < 5; j++) {
-                if (mPlaces[i].mParam == 0 || mPlaces[i].mParam->mCells[j].mX < 0 || mPlaces[i].mParam->mCells[j].mY < 0) {
+                if (mPlaces[i].mParam == 0 || mPlaces[i].mParam->mCells[j].mX < 0 ||
+                    mPlaces[i].mParam->mCells[j].mY < 0) {
                     break;
                 }
                 if (x == mPlaces[i].mParam->mCells[j].mX && y == mPlaces[i].mParam->mCells[j].mY) {

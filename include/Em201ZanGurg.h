@@ -36,13 +36,13 @@ public:
     virtual void DamagedSub(AttackInfo& info);      // slot 14 0x802639C8
 
     void ReadParameter(const char* data, unsigned int size);  // 0x80262E6C, name descriptive: reads the parameter file
-    void UpdateMove();                                      // 0x80263CF0, name descriptive: moves
-    void UpdateDefaultAction();                             // 0x80264024, name descriptive: default action: waits for the next attack
-    void UpdateWait();                                      // 0x802640FC, name descriptive: action 7: waits between the attacks
-    void UpdateAttack();                                    // 0x8026442C, name descriptive: action 8: attack
-    void UpdateChant();                                     // 0x8026474C, name descriptive: action 9: chant
-    void UpdateMagicShot();                                 // 0x802648CC, name descriptive: action 10: magic shot
-    void UpdateCounter();                                   // 0x80264C88, name descriptive: action 12: counter
+    void UpdateMove();           // 0x80263CF0, name descriptive: moves
+    void UpdateDefaultAction();  // 0x80264024, name descriptive: default action: waits for the next attack
+    void UpdateWait();           // 0x802640FC, name descriptive: action 7: waits between the attacks
+    void UpdateAttack();         // 0x8026442C, name descriptive: action 8: attack
+    void UpdateChant();          // 0x8026474C, name descriptive: action 9: chant
+    void UpdateMagicShot();      // 0x802648CC, name descriptive: action 10: magic shot
+    void UpdateCounter();        // 0x80264C88, name descriptive: action 12: counter
 
     void InitMindows();  // removed by the linker, see the source
 
@@ -72,7 +72,8 @@ public:
     atn::Vector3 mMagicTargetPosition;  // +0x16EC, position of the target when the chant ends (0x80264880)
     atn::EfpFile mSk026aEfp;            // +0x16F8, constructed at 0x802629B0
     atn::MindowsScopePtr mMindows;      // +0x1704, destroyed at 0x80262C88
-    int mDebugDisp;                     // +0x1708, 0x802629C4; the member after the menu folder, as in the sister classes
+    int mDebugDisp;                     // +0x1708, 0x802629C4; the member after the menu folder,
+                                        // as in the sister classes
     // +0x170C: tail padding or an unused member
 };
 

@@ -57,14 +57,17 @@ struct BattleEffSeFiles {
 
 // id is db::BattleEffSe::mId, for example SkillBase::mEffectId. All of them return 0 without a record; those for files
 // also while the file is loading or if there is none.
-void CreateBattleEffSe(int mapType, int mapId);  // 0x800EF588, name descriptive: creates the table and requests the files for the map
-void DeleteBattleEffSe();                     // 0x800EF8DC, name descriptive: deletes the table
-int IsLoadingBattleEffSe();                   // 0x800EF91C, name descriptive: are files of the table loading
-void ChangeBattleEffSeMap(int mapType, int mapId);  // 0x800EFA18, name descriptive: releases and requests files for another map
+// 0x800EF588, name descriptive: creates the table and requests the files for the map
+void CreateBattleEffSe(int mapType, int mapId);
+void DeleteBattleEffSe();        // 0x800EF8DC, name descriptive: deletes the table
+int IsLoadingBattleEffSe();      // 0x800EF91C, name descriptive: are files of the table loading
+// 0x800EFA18, name descriptive: releases and requests files for another map
+void ChangeBattleEffSeMap(int mapType, int mapId);
 BattleEffSeFiles* FindBattleEffSe(int id);  // 0x800EFB78, name descriptive
-const char* GetApplySe(int id);               // 0x800EFE3C, name descriptive: db::BattleEffSe::mApplySe, name of a sound
-const char* GetLoopSe(int id);                // 0x800EFEA0, name descriptive: db::BattleEffSe::mLoopSe
-const char* GetShotSe(int id);                // 0x800EFF04, name descriptive: db::BattleEffSe::mBulletSe, name of the sound of a shot
+const char* GetApplySe(int id);  // 0x800EFE3C, name descriptive: db::BattleEffSe::mApplySe, name of a sound
+const char* GetLoopSe(int id);   // 0x800EFEA0, name descriptive: db::BattleEffSe::mLoopSe
+// 0x800EFF04, name descriptive: db::BattleEffSe::mBulletSe, name of the sound of a shot
+const char* GetShotSe(int id);
 
 // The names are in LastWorld_tools.rso.
 class BattleEffSe {

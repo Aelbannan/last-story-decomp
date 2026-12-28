@@ -115,9 +115,9 @@ int GetCutNumber(int id) {
     return -1;
 }
 
-// Removed by the linker. Reconstructed from the empty string at 0x80742908 in front of the texts of DrawFrame, modelled on
-// the function above and on the lines of DrawCuts; the name and body are not proven. It does not use Node::GetName, which
-// would otherwise stand in front of the constructor instead of behind DrawFrame (0x80222A24).
+// Removed by the linker. Reconstructed from the empty string at 0x80742908 in front of the texts of DrawFrame, modelled
+// on the function above and on the lines of DrawCuts; the name and body are not proven. It does not use Node::GetName,
+// which would otherwise stand in front of the constructor instead of behind DrawFrame (0x80222A24).
 const char* GetCutSkipName(int id) {
     const Sequence* sequence = Manager::GetInstance()->GetCurrentSequence();
     Cut* cut = sequence->FindCut(id);
@@ -315,8 +315,8 @@ void DebugInfo::DrawSequence(DebugInfo* info) {
     int isPlaying1 = sequence->mEnvSounds[1].GetCore() != 0;
     int isPlaying2 = sequence->mEnvSounds[2].GetCore() != 0;
     int isPlaying3 = sequence->mEnvSounds[3].GetCore() != 0;
-    sprintf(text, " sndChannel=[%s][%s][%s][%s]", isPlaying0 ? " " : "X", isPlaying1 ? " " : "X", isPlaying2 ? " " : "X",
-            isPlaying3 ? " " : "X");
+    sprintf(text, " sndChannel=[%s][%s][%s][%s]", isPlaying0 ? " " : "X", isPlaying1 ? " " : "X",
+            isPlaying2 ? " " : "X", isPlaying3 ? " " : "X");
     atn::DrawHelper::GetInstance()->DrawFont(info->mX, info->mY + info->mSize * row++, -1000000.0f, info->mSize,
                                              info->mSize, text, 0xFFFFFFFF, true);
 }

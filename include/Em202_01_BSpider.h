@@ -41,7 +41,8 @@ public:
     void StartTackle(CharaTask* target);           // 0x80271AA4, name descriptive: starts mode 8
     void StartNeedle(CharaTask* target);           // 0x80271DAC, name descriptive: starts mode 10
     void StartMoveToPoint();                       // 0x802721A0, name descriptive: starts mode 12, moves to a point
-    int StartTurn(CharaTask* target, int mode);    // 0x8027232C, name descriptive: starts mode 11 unless the target is in front; returns whether
+    // 0x8027232C, name descriptive: starts mode 11 unless the target is in front; returns whether
+    int StartTurn(CharaTask* target, int mode);
     void StartDeath();                             // 0x80272660, name descriptive: starts mode 2, dead
 
     // Always inlined; the names are descriptive.

@@ -29,28 +29,35 @@ public:
         CLOUD_TARGET_CHARA = 1,  // models with ATTRIBUTE_COVERAGE_RECEIVER
         CLOUD_TARGET_MAP = 2     // models with ATTRIBUTE_SHADOW_RECEIVER
     };
-    Scene();                                         // 0x800C1A1C
-    ~Scene();                                        // 0x800C1FB4
-    Light* GetLight(int index);                      // 0x800C2448: first the lights of the file, then mLights
-    const Light* GetLight(int index) const;          // 0x800C24B4: the same
-    void SetCloudTexture(const char* texture);       // 0x800C289C, name descriptive: loads the texture of mCloudMap, null removes it
-    void SetReflectPlane(const Plane2& plane);       // 0x800C2C20, name descriptive: sets the plane of the reflection
-    int IsLoading();                                 // 0x800C2108, name descriptive: is a file of the scene loading
-    void InitFromFile();                             // 0x800C2274, name descriptive: takes the ambient light from the file
-    int GetLightNum() const;                         // 0x800C23E8, name descriptive: number of lights, those of the file included
-    int GetCameraNum() const;                        // 0x800C2418, name descriptive: the same for the cameras
-    Camera* GetCamera(int index);                    // 0x800C2520, name descriptive: first the cameras of the file, then mCameras
-    CoverageMap* GetCoverageMap(const Sphere& sphere);  // 0x800C258C, name descriptive: mCoverageMap if the center is over it, else 0
-    void CreateCloudTextures(int count);  // 0x800C2634, name descriptive: makes room for the textures of an animated mCloudMap
+    Scene();                                    // 0x800C1A1C
+    ~Scene();                                   // 0x800C1FB4
+    Light* GetLight(int index);                 // 0x800C2448: first the lights of the file, then mLights
+    const Light* GetLight(int index) const;     // 0x800C24B4: the same
+    // 0x800C289C, name descriptive: loads the texture of mCloudMap, null removes it
+    void SetCloudTexture(const char* texture);
+    void SetReflectPlane(const Plane2& plane);  // 0x800C2C20, name descriptive: sets the plane of the reflection
+    int IsLoading();                            // 0x800C2108, name descriptive: is a file of the scene loading
+    void InitFromFile();                        // 0x800C2274, name descriptive: takes the ambient light from the file
+    // 0x800C23E8, name descriptive: number of lights, those of the file included
+    int GetLightNum() const;
+    int GetCameraNum() const;                   // 0x800C2418, name descriptive: the same for the cameras
+    // 0x800C2520, name descriptive: first the cameras of the file, then mCameras
+    Camera* GetCamera(int index);
+    // 0x800C258C, name descriptive: mCoverageMap if the center is over it, else 0
+    CoverageMap* GetCoverageMap(const Sphere& sphere);
+    // 0x800C2634, name descriptive: makes room for the textures of an animated mCloudMap
+    void CreateCloudTextures(int count);
     // 0x800C2B24, name descriptive: loads the texture of mCoverageMap, which covers the size around the center.
     void SetCoverageTexture(const Vector2& center, const Vector2& size, const char* texture);
-    const Matrix3x4& GetReflectMatrix() const { return mReflectMatrix; }  // inlined in 0x8008E304, the name is descriptive
+    // inlined in 0x8008E304, the name is descriptive
+    const Matrix3x4& GetReflectMatrix() const { return mReflectMatrix; }
     void DrawLights();  // 0x800C2D88, name descriptive: draws the lights for the debug menu
     // 0x80185188, inlined at 0x800BCC4C; the name is descriptive.
     void AddLight(Light light) { mLights.push_back(light); }
 
     void AddReflectMindows(MindowsFolder* folder);  // 0x800C2E30, name descriptive: adds the "Reflection" debug folder
-    static void OnChangeReflectPlane(void* listener, void* value);  // 0x800C2EE0, name descriptive: the plane has been changed
+    // 0x800C2EE0, name descriptive: the plane has been changed
+    static void OnChangeReflectPlane(void* listener, void* value);
 
     // Replaces mCloudMap; null puts it back. Inlined in 0x8041CF94, 0x803665D4 and 0x8049ED90.
     void SetCloudMap(CoverageMap* data) {
@@ -122,7 +129,8 @@ public:
         mColorMatrix = matrix;
     }
 
-    LH_Scene mHandle;              // +0x000: the scene file; the constructor (0x800C1A1C) only sets the vtable of LH_Scene
+    LH_Scene mHandle;              // +0x000: the scene file; the constructor
+                                   // (0x800C1A1C) only sets the vtable of LH_Scene
     int mAmbientLoaded;            // +0x008: 0, set once the ambient light has been read from the file
     Color mAmbient;                // +0x00C: "Ambient" in the debug menu (0x801856A4)
     Color mLightSurround;          // +0x01C: "LS" in the debug menu
@@ -137,8 +145,10 @@ public:
     int mHasCoverageMap;           // +0x0CC: 0, set while mCoverageMap is used (0x800C2B24)
     CoverageMap mCoverageMap;      // +0x0D0: "Coverage" in the debug menu, word COVERAGEMAP of the map file
     int mReflect;                  // +0x120: word REFLECT of the map file
-    Matrix3x4 mReflectMatrix;      // +0x124: matrix of the reflection (0x8008E304); mirrors the effects at the plane of the reflection (0x8022D5D4), copied as a matrix in 0x80532ABC
-    Plane2 mReflectPlane;          // +0x154: plane of the reflection; -distance * y is the height of water effects (0x80184188)
+    Matrix3x4 mReflectMatrix;      // +0x124: matrix of the reflection (0x8008E304); mirrors the effects at the plane of
+                                   // the reflection (0x8022D5D4), copied as a matrix in 0x80532ABC
+    Plane2 mReflectPlane;          // +0x154: plane of the reflection; -distance * y is the height of water effects
+                                   // (0x80184188)
     Texture mWhiteTexture;         // +0x164
     int mHasGodRay;                       // +0x194: set when mGodRay is copied
     RenderConfig::GodRay mGodRay;         // +0x198

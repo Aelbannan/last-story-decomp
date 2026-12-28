@@ -58,7 +58,8 @@ void CharaFaceControl::UpdateMotionBuffers(atn::MotionBuffer* buffers, int count
         atn::ModelNodeVariation variation = mNodeVariationList[mActiveSet == 0][i];
         variation.mTranslation *= mMotionSets[mActiveSet == 0].mBlendRate;
         variation.mRotation *= mMotionSets[mActiveSet == 0].mBlendRate;
-        variation.mScale = Lerp(atn::Vector3(1.0f, 1.0f, 1.0f), variation.mScale, mMotionSets[mActiveSet == 0].mBlendRate);
+        variation.mScale =
+            Lerp(atn::Vector3(1.0f, 1.0f, 1.0f), variation.mScale, mMotionSets[mActiveSet == 0].mBlendRate);
         variations.push_back(variation);
     }
     for (unsigned int i = 0; i < mNodeVariationList[mActiveSet].size(); i++) {
@@ -66,8 +67,10 @@ void CharaFaceControl::UpdateMotionBuffers(atn::MotionBuffer* buffers, int count
         bool found = false;
         for (unsigned int j = 0; j < variations.size(); j++) {
             if (variations[j].mNameCrc == mNodeVariationList[mActiveSet][i].mNameCrc) {
-                variation.mTranslation = Lerp(variations[j].mTranslation, variation.mTranslation, mMotionSets[mActiveSet].mBlendRate);
-                variation.mRotation = Lerp(variations[j].mRotation, variation.mRotation, mMotionSets[mActiveSet].mBlendRate);
+                variation.mTranslation =
+                    Lerp(variations[j].mTranslation, variation.mTranslation, mMotionSets[mActiveSet].mBlendRate);
+                variation.mRotation =
+                    Lerp(variations[j].mRotation, variation.mRotation, mMotionSets[mActiveSet].mBlendRate);
                 variation.mScale = Lerp(variations[j].mScale, variation.mScale, mMotionSets[mActiveSet].mBlendRate);
                 variations[j] = variation;
                 found = true;
@@ -77,7 +80,8 @@ void CharaFaceControl::UpdateMotionBuffers(atn::MotionBuffer* buffers, int count
         if (!found) {
             variation.mTranslation *= mMotionSets[mActiveSet].mBlendRate;
             variation.mRotation *= mMotionSets[mActiveSet].mBlendRate;
-            variation.mScale = Lerp(atn::Vector3(1.0f, 1.0f, 1.0f), variation.mScale, mMotionSets[mActiveSet].mBlendRate);
+            variation.mScale =
+                Lerp(atn::Vector3(1.0f, 1.0f, 1.0f), variation.mScale, mMotionSets[mActiveSet].mBlendRate);
             variations.push_back(variation);
         }
     }
@@ -232,7 +236,8 @@ void CharaFaceControl::SetMotion(int motionNo, bool eyes, bool neck, bool hair, 
     mNodeVariationList[mActiveSet].clear();
 }
 
-void CharaFaceControl::SetMotionParts(const atn::SimpleArray<MotionPart>& parts, bool eyes, bool neck, float maxBlend, float blend) {
+void CharaFaceControl::SetMotionParts(const atn::SimpleArray<MotionPart>& parts, bool eyes, bool neck, float maxBlend,
+                                      float blend) {
     if (mMotionSets[mActiveSet].IsPlaying()) {
         if (mMotionSets[mActiveSet].mParts[0].mMotionId == parts[0].mMotionId) {
             return;

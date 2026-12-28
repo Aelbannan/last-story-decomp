@@ -61,7 +61,8 @@ int CanGetAngry(const CharaTask* chara) {
     return 1;
 }
 
-ControlPushedDown::ControlPushedDown(CharaTask* owner, const atn::Vector3& direction, int endFallEarly, int heavy, int playVoice)
+ControlPushedDown::ControlPushedDown(CharaTask* owner, const atn::Vector3& direction, int endFallEarly, int heavy,
+                                     int playVoice)
     : ControlBase(owner), mReturnToStart(heavy), mEndFallEarly(endFallEarly), mPlayVoice(playVoice) {
     mOwner->mCtrlModeSub = CharaTask::CTRL_SUB_PUSHED_DOWN;
     mOwner->SetCrouch(0);

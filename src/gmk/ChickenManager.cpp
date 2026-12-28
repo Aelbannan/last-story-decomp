@@ -317,7 +317,8 @@ ChickenManager* ChickenManager::SetTask(atn::Task* parent, const gs::GimmickPoin
 }
 
 ChickenManager::ChickenManager(atn::Task* parent, const gs::GimmickPoint* point)
-    : GimmickCommon(parent, point->mGimmickId, point->mNo), mPoint(point), mState2(STATE_ACTIVE), mSoundDistance(0.0f), mRunSoundOn(0), mRunSoundTimer(0) {
+    : GimmickCommon(parent, point->mGimmickId, point->mNo), mPoint(point), mState2(STATE_ACTIVE), mSoundDistance(0.0f),
+      mRunSoundOn(0), mRunSoundTimer(0) {
     mUnitNum = mPoint->mIntParams[0];
     mUnits.Create(mUnitNum);
     mRotation = atn::Vector3(0.0f, mPoint->mRotationY, 0.0f);

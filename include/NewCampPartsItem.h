@@ -14,7 +14,8 @@ class D3AnimeInstance;
 
 // sizeof 0x138. Creator 0x805169FC, constructor 0x80516A60, destructor 0x80516CA8, vtable 0x80793450.
 // A member typed int that is only cleared or tested may be a pointer or a flag; addresses name one access.
-// The names of the members are descriptive, except those with the word of a layout, csv file or debug label behind them.
+// The names of the members are descriptive, except those with the word of a layout,
+// csv file or debug label behind them.
 class NewCampPartsItem : public NewCampPartsBase {
 public:
     enum {
@@ -56,7 +57,8 @@ public:
 
     void MakeItemList();  // 0x80517B40, name descriptive: fills the list with the items of the category and sorts it
     void SetListTexts();  // 0x8051B168, name descriptive: shows the visible lines of the list
-    void MoveCursorToEntry(const Entry& entry, int* cursor, int* top);  // 0x8051B368, name descriptive: moves the cursor to an entry
+    // 0x8051B368, name descriptive: moves the cursor to an entry
+    void MoveCursorToEntry(const Entry& entry, int* cursor, int* top);
     void UpdateCategory();  // 0x8051B440, name descriptive: selects the category
     void UpdateList();   // 0x8051B548, name descriptive: selects an item
 

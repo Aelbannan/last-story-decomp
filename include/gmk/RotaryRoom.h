@@ -13,7 +13,8 @@ namespace gmk {
 
 // Map that turns around its centre, sizeof 0x2B0 (allocation in 0x80423F64). Vtable 0x8078E3D8. The states 1 to 24 are
 // the 24 ways to put down a cube.
-// Names of members and nested types: a word of the csv file or of the debug menu is real, every other one is descriptive.
+// Names of members and nested types: a word of the csv file or of the debug menu is real,
+// every other one is descriptive.
 // The same is true for the functions, apart from those that the RSO names.
 class RotaryRoom : public GimmickCommon {
 public:

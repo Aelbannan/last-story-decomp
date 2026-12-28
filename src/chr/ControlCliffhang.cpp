@@ -76,7 +76,8 @@ int ControlCliffhang::Execute() {
                     float step = mMoveLength / (mFromPosition - mToPosition).GetLength();
                     float endFrame = model->GetMotionEndFrame(0) - 1.0f;
                     if (endFrame > 0.0f) {
-                        float delta = (model->GetMotionSpeed(0) * atn::RenderConfig::instance_->GetFrameStep()) / endFrame;
+                        float delta = (model->GetMotionSpeed(0) * atn::RenderConfig::instance_->GetFrameStep()) /
+                                      endFrame;
                         if (mMoveForward != 0) {
                             mRate += step * delta;
                         } else {

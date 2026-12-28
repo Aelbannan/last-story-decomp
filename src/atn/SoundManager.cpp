@@ -234,18 +234,20 @@ static void DrawPlayBuffer(SoundCore* core, float x, float y, float z, float wid
     DrawHelper::GetInstance()->DrawD2Rect(x, y, z, width, height, 0x66888888);
     DrawHelper::GetInstance()->DrawD2Rect(x, y, z, width * core->GetPlayBufferRate(), height, color);
     sprintf(text, "%.2f%%", 100.0f * core->GetPlayBufferRate());
-    DrawHelper::GetInstance()->DrawFont(x + 2.0f + 1.0f, y + 1.0f, z, height, height, text, 0xCC000000, true, 0, 0.0f, false);
+    DrawHelper::GetInstance()->DrawFont(x + 2.0f + 1.0f, y + 1.0f, z, height, height, text, 0xCC000000, true, 0, 0.0f,
+                                        false);
     DrawHelper::GetInstance()->DrawFont(x + 2.0f, y, z, height, height, text, 0xCCFFFFFF, true, 0, 0.0f, false);
     if (core->IsPreparing()) {
-        DrawHelper::GetInstance()->DrawFont(x + width + 5.0f + 1.0f, y + 1.0f, z, height, height, "Loading...", 0xCC000000,
-                                        true, 0, 0.0f, false);
-        DrawHelper::GetInstance()->DrawFont(x + width + 5.0f, y, z, height, height, "Loading...", 0xCCFFFFFF, true, 0, 0.0f,
-                                        false);
+        DrawHelper::GetInstance()->DrawFont(x + width + 5.0f + 1.0f, y + 1.0f, z, height, height, "Loading...",
+                                            0xCC000000, true, 0, 0.0f, false);
+        DrawHelper::GetInstance()->DrawFont(x + width + 5.0f, y, z, height, height, "Loading...", 0xCCFFFFFF, true, 0,
+                                            0.0f, false);
     } else {
         sprintf(text, "%6d / %6d\0", core->GetPlayBufferPositionMsec(), core->GetPlayBufferEndPositionMsec());
-        DrawHelper::GetInstance()->DrawFont(x + width + 5.0f + 1.0f, y + 1.0f, z, height, height, text, 0xCC000000, true, 0,
-                                        0.0f, false);
-        DrawHelper::GetInstance()->DrawFont(x + width + 5.0f, y, z, height, height, text, 0xCCFFFFFF, true, 0, 0.0f, false);
+        DrawHelper::GetInstance()->DrawFont(x + width + 5.0f + 1.0f, y + 1.0f, z, height, height, text, 0xCC000000,
+                                            true, 0, 0.0f, false);
+        DrawHelper::GetInstance()->DrawFont(x + width + 5.0f, y, z, height, height, text, 0xCCFFFFFF, true, 0, 0.0f,
+                                            false);
     }
 }
 
@@ -305,8 +307,8 @@ void SoundManager::DrawDebug() {
                 color = 0xFFFF0000;
             }
             DrawHelper::GetInstance()->DrawLineSphere(core.mActor.GetPosition(), 2.0f, 0.0f, color);
-            DrawHelper::GetInstance()->DrawFont(screen.x, screen.y, 0.0f, fontSize, fontSize, core.GetName(), 0xFFFFFFFF, true,
-                                            1, 0.0f, false);
+            DrawHelper::GetInstance()->DrawFont(screen.x, screen.y, 0.0f, fontSize, fontSize, core.GetName(),
+                                                0xFFFFFFFF, true, 1, 0.0f, false);
         }
     }
     if (mDebugLevel == 4 || mDebugLevel == 8) {
@@ -682,7 +684,8 @@ void SoundManager::ForEachSound(Function function, int player, int category, int
     for (int i = 0; i < SOUND_MAX; i++) {
         SoundCore& core = mSounds[i];
         if (core.mHandle.IsAttachedSound() && (playerParam == 0 || core.mPlayerParam == playerParam) &&
-            (categoryParam == 0 || core.mCategoryParam == categoryParam) && (scopeParam == 0 || core.mScopeParam == scopeParam)) {
+            (categoryParam == 0 || core.mCategoryParam == categoryParam) &&
+            (scopeParam == 0 || core.mScopeParam == scopeParam)) {
             function(core);
         }
     }
@@ -714,10 +717,13 @@ void SoundManager::AddMindows() {
         sprintf(name, "Category %d\0", i);
         MindowsFolder* folder = categories->AddFolder(name);
         folder->AddBool("Mute", &mCategoryParam[i].mMute, OnChangeCategoryParam, &mCategoryParam[i]);
-        folder->AddFloat("Volume", &mCategoryParam[i].mVolume, 0.0f, 2.0f, 0.1f, OnChangeCategoryParam, &mCategoryParam[i]);
-        folder->AddFloat("Pitch", &mCategoryParam[i].mPitch, 0.1f, 10.0f, 0.1f, OnChangeCategoryParam, &mCategoryParam[i]);
+        folder->AddFloat("Volume", &mCategoryParam[i].mVolume, 0.0f, 2.0f, 0.1f, OnChangeCategoryParam,
+                         &mCategoryParam[i]);
+        folder->AddFloat("Pitch", &mCategoryParam[i].mPitch, 0.1f, 10.0f, 0.1f, OnChangeCategoryParam,
+                         &mCategoryParam[i]);
         folder->AddFloat("LPF", &mCategoryParam[i].mLpf, 0.0f, 1.0f, 0.1f, OnChangeCategoryParam, &mCategoryParam[i]);
-        folder->AddFloat("FxSendA", &mCategoryParam[i].mFxSend, 0.0f, 1.0f, 0.1f, OnChangeCategoryParam, &mCategoryParam[i]);
+        folder->AddFloat("FxSendA", &mCategoryParam[i].mFxSend, 0.0f, 1.0f, 0.1f, OnChangeCategoryParam,
+                         &mCategoryParam[i]);
     }
 
     MindowsFolder* scopes = sound->AddFolder("ScopeParam");

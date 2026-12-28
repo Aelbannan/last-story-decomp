@@ -65,7 +65,8 @@ public:
     int Open(const char* path);         // 0x80046EE0, name descriptive: opens the archive
     void Close();                       // 0x80047628, name descriptive: closes it
     void SetSoundHeap(unsigned int size);  // 0x80047B54
-    void StartEffects();                // 0x80047C74, name descriptive: starts the reverb and the speaker of the remote control
+    // 0x80047C74, name descriptive: starts the reverb and the speaker of the remote control
+    void StartEffects();
     void StopEffects();                 // 0x80047D20, name descriptive: stops them
     void Update();                      // 0x80047DCC, name descriptive: update
 
@@ -106,7 +107,8 @@ public:
     int fn_80049E3C(unsigned int sound);            // 0x80049E3C: always 1
     float CalcVolume(SoundCore* core);              // 0x80049E44, name descriptive
 
-    void AddReverbPreset(const db::ReverbPresetParam* info);  // 0x80049E54, name descriptive: adds settings of the reverb
+    // 0x80049E54, name descriptive: adds settings of the reverb
+    void AddReverbPreset(const db::ReverbPresetParam* info);
     void ClearReverbPresets();                      // 0x8004A03C, name descriptive: removes them
     void SetReverbPreset(int id);                   // 0x8004A1D4: uses the settings with this number, 0 for none
     // 0x8004A2CC: switches the reverb off and on, frame in 1/60 s

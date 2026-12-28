@@ -18,8 +18,9 @@
 
 TownTask* TownTask::instance_;
 
-// Removed by the linker. Reconstructed from the empty text at 0x80763DFC, which stands in front of that of the constructor,
-// and from the name in LastWorld_tools.rso; 0x8049D704 creates the task itself. The parameters and body are not proven.
+// Removed by the linker. Reconstructed from the empty text at 0x80763DFC, which stands in front of that of the
+// constructor, and from the name in LastWorld_tools.rso; 0x8049D704 creates the task itself.
+// The parameters and body are not proven.
 TownTask* TownTask::SetTask(atn::Task* parent, int type, int id, int subId) {
     if (parent != 0) {
         return new (MEMORY_TAG_12, "", "", 0) TownTask(parent, type, id, subId);
@@ -29,9 +30,9 @@ TownTask* TownTask::SetTask(atn::Task* parent, int type, int id, int subId) {
 
 // 0x805B6C60
 TownTask::TownTask(atn::Task* parent, int type, int id, int subId)
-    : MapTask(parent, type, id, subId), mIsMapRead(0), mIsFirst(1), mIsWaiting(0), mWaitFrame(2), mPositionKind(0), mBlockSize(50.0f),
-      mWidth(0), mHeight(0), mOrigin(0.0f, 0.0f, 0.0f), mBlockScale(1.1f), mPosition(0.0f, 0.0f, 0.0f), mBlockX(0),
-      mBlockY(0), mLoadWidth(3), mLoadHeight(3) {
+    : MapTask(parent, type, id, subId), mIsMapRead(0), mIsFirst(1), mIsWaiting(0), mWaitFrame(2), mPositionKind(0),
+      mBlockSize(50.0f), mWidth(0), mHeight(0), mOrigin(0.0f, 0.0f, 0.0f), mBlockScale(1.1f),
+      mPosition(0.0f, 0.0f, 0.0f), mBlockX(0), mBlockY(0), mLoadWidth(3), mLoadHeight(3) {
     instance_ = this;
     mIsTown = 1;
     mMiniMap = MiniMapTask::SetTask(this, "boot/minimap_town.csv");

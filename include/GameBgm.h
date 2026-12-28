@@ -39,9 +39,12 @@ public:
     bool IsPaused() const;                                          // 0x8037D34C, name descriptive
     void SetPause(int pause, unsigned int flags, int fadeFrames);   // 0x8037D3E8, name descriptive, pauses both players
     void SetVolume(float volume, int frame);                        // 0x8037D49C, name descriptive, sets the volume
-    void StopTownBgm(int mapType, int mapId, int mapSubId);         // 0x8037D684, name descriptive, stops the town music on other maps
-    void LoadFromFlags();                                           // 0x8037D758, name descriptive, plays the music of the global flags
-    void SaveToFlags();                                             // 0x8037D808, name descriptive, saves the music in the global flags
+    // 0x8037D684, name descriptive, stops the town music on other maps
+    void StopTownBgm(int mapType, int mapId, int mapSubId);
+    // 0x8037D758, name descriptive, plays the music of the global flags
+    void LoadFromFlags();
+    // 0x8037D808, name descriptive, saves the music in the global flags
+    void SaveToFlags();
 
     // Inlined in 0x80368864, name descriptive.
     bool IsChanging() const {
@@ -63,7 +66,8 @@ private:
     // Fades a player out and keeps its position. Inlined twice in Execute; the name is descriptive.
     void StopPlayer(atn::Bgm* player, int frame);
 
-    int mState;            // +0x48, 1: start a change, 2: preparing, 3: old music stops, 4: starts, 5: both, 6: plays, 7: silent
+    // +0x48, 1: start a change, 2: preparing, 3: old music stops, 4: starts, 5: both, 6: plays, 7: silent
+    int mState;
     atn::Bgm mPlayers[2];  // +0x4C
 
 public:

@@ -13,7 +13,8 @@ class CharaTask;
 namespace gmk {
 
 // sizeof 0x648 (allocation in 0x8040D1D0). Vtable 0x8078D500.
-// Names of members and nested types: a word of the csv file or of the debug menu is real, every other one is descriptive.
+// Names of members and nested types: a word of the csv file or of the debug menu is real,
+// every other one is descriptive.
 // The same is true for the functions, apart from those that the RSO names.
 class ChickenManager : public GimmickCommon {
 public:

@@ -159,7 +159,8 @@ public:
     atn::Matrix3x4 mMatrix;  // +0x464
 };
 
-// What happens to a bullet, sizeof 0x44. Argument of ReplayBuffer::AddBulletCommand (0x8010EE78, 0x8010F30C, 0x80441610).
+// What happens to a bullet, sizeof 0x44. Argument of
+// ReplayBuffer::AddBulletCommand (0x8010EE78, 0x8010F30C, 0x80441610).
 // The names of the members are descriptive, unless a comment says something else.
 struct ReplayBulletCommand {
     enum Type { TYPE_FIRE, TYPE_END, TYPE_FIRE_HOMING, TYPE_END_HOMING };
@@ -199,30 +200,32 @@ public:
     ReplayBuffer();   // 0x8056BF90
     ~ReplayBuffer();  // 0x8056C39C
 
-    void RecordFrame();                                     // 0x8056C3DC, name descriptive: records a frame
-    void ShowFrame(int frame, int chara, int effect);       // 0x8056D8CC, name descriptive: shows a frame, counted back in half frames
-    void DrawFrame(int frame);                              // 0x8056F2FC, name descriptive: draws the models of a frame
+    void RecordFrame();                                // 0x8056C3DC, name descriptive: records a frame
+    // 0x8056D8CC, name descriptive: shows a frame, counted back in half frames
+    void ShowFrame(int frame, int chara, int effect);
+    void DrawFrame(int frame);                         // 0x8056F2FC, name descriptive: draws the models of a frame
     virtual void OnEffect(const atn::EffectManagerCallback::Param& param);  // slot 0, 0x8056F404
-    void RecordCurrent(int charaOnly);                      // 0x8056F5B8, name descriptive: records mCurrent
-    void StartReplay(int frame);                            // 0x80570258, name descriptive: starts the replay
-    void EndReplay();                                       // 0x805704B0, name descriptive: goes back to mCurrent
+    void RecordCurrent(int charaOnly);                 // 0x8056F5B8, name descriptive: records mCurrent
+    void StartReplay(int frame);                       // 0x80570258, name descriptive: starts the replay
+    void EndReplay();                                  // 0x805704B0, name descriptive: goes back to mCurrent
     void AddBulletCommand(const ReplayBulletCommand& command);  // 0x805706C4, name descriptive
-    void SetPause(int pause);                               // 0x80570A18, name descriptive
-    void SetDisable(int disable);                           // 0x80570A44, name descriptive
-    int IsFull();                                           // 0x80570A50, name descriptive: are all frames used
-    void ClearFrames();                                     // 0x80570A68, name descriptive: forgets the frames
-    void RemoveEffects(const atn::EfpFile& efp);            // 0x80570A78, name descriptive: forgets the effects of a file
+    void SetPause(int pause);                          // 0x80570A18, name descriptive
+    void SetDisable(int disable);                      // 0x80570A44, name descriptive
+    int IsFull();                                      // 0x80570A50, name descriptive: are all frames used
+    void ClearFrames();                                // 0x80570A68, name descriptive: forgets the frames
+    void RemoveEffects(const atn::EfpFile& efp);       // 0x80570A78, name descriptive: forgets the effects of a file
 
 private:
-    void FreeEffectEntries();                                             // 0x8056D070, name descriptive: frees effect entries
-    void RecordGimmicks(ReplayFrame* frame, const atn::Matrix3x4& inverse);  // 0x8056D440, name descriptive: adds the gimmicks
-    void SetFrameModels(int frame);                                       // 0x8056DAD0, name descriptive: sets the models
+    void FreeEffectEntries();            // 0x8056D070, name descriptive: frees effect entries
+    // 0x8056D440, name descriptive: adds the gimmicks
+    void RecordGimmicks(ReplayFrame* frame, const atn::Matrix3x4& inverse);
+    void SetFrameModels(int frame);      // 0x8056DAD0, name descriptive: sets the models
     void PlayEffects(int frame);  // inlined in 0x8056D8CC like the next one, the names are descriptive
     void PlayBullets(int frame);
     void EraseEffect(const atn::EffFile* file);  // inlined in 0x80570A78, the name is descriptive
-    void PlayHomingBullets(int frame);                                    // 0x8056E91C, name descriptive: sets the homing bullets
-    void RestoreCurrent(int charaOnly);                                   // 0x8056FC28, name descriptive: sets mCurrent
-    void FreeBulletEntries();                                             // 0x80570810, name descriptive: frees bullet entries
+    void PlayHomingBullets(int frame);   // 0x8056E91C, name descriptive: sets the homing bullets
+    void RestoreCurrent(int charaOnly);  // 0x8056FC28, name descriptive: sets mCurrent
+    void FreeBulletEntries();            // 0x80570810, name descriptive: frees bullet entries
 
     int mFrame;                                                // +0x00004, counts up
     ReplayFrame mFrames[FRAME_MAX];                            // +0x00008, one in two frames

@@ -176,7 +176,8 @@ void GameVoice::Execute() {
     for (Command* command = mCommands.begin(); command != mCommands.end();) {
         switch (command->mState) {
             case Command::STATE_LOAD:
-                if (command->mVoice == 0 || (!command->mVoice->mHandle.IsLoading() && !command->mVoice->mBinary.IsLoading())) {
+                if (command->mVoice == 0 ||
+                    (!command->mVoice->mHandle.IsLoading() && !command->mVoice->mBinary.IsLoading())) {
                     if (command->mVoice != 0) {
                         if (command->mChara != 0) {
                             for (unsigned int i = 0; i < VOICE_MAX; i++) {
@@ -618,7 +619,8 @@ GameVoice::Voice* GameVoice::GetFreeVoice(unsigned int id, int replace) {
             if (atn::ErrorMessage::instance_ != 0) {
                 const char* name = atn::AudioDevice::Order()->GetSoundName(voice.mHandle.GetSoundId());
                 char text[256];
-                sprintf(text, "SoundWarning: stopped invalid prepared voice [%d:%s]\0", voice.mHandle.GetSoundId(), name);
+                sprintf(text, "SoundWarning: stopped invalid prepared voice [%d:%s]\0", voice.mHandle.GetSoundId(),
+                        name);
                 atn::ErrorMessage::instance_->AddError(text);
             }
             voice.Reset();

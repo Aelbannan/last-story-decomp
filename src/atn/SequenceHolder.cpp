@@ -12,9 +12,9 @@ SequenceHolder::SequenceHolder() : mLastId(0) {
     mUnits.reserve(0x80);
 }
 
-// Removed by the linker. Reconstructed from the string "vector length error" at 0x8073385C, which stands before the empty
-// string of AddUnit, and from the weak destructor of SequenceUnitBase between the constructor and AddUnit (0x800C3950);
-// the name and body are not proven.
+// Removed by the linker. Reconstructed from the string "vector length error" at 0x8073385C, which stands before the
+// empty string of AddUnit, and from the weak destructor of SequenceUnitBase between the constructor and AddUnit
+// (0x800C3950); the name and body are not proven.
 void SequenceHolder::Reset(int num) {
     for (std::vector<SequenceUnitBase*>::iterator it = mUnits.begin(); it != mUnits.end(); ++it) {
         delete *it;

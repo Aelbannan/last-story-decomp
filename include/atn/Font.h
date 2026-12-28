@@ -102,10 +102,13 @@ public:
     static void DeleteInstance();  // 0x8006C858, name descriptive: deletes it
 
     int LoadFiles(const std::string& path);  // 0x8006CABC, name descriptive: loads all files of a directory
-    void LoadNormalFiles(int town);  // 0x8006D0C8, name descriptive: requests the normal files again after the ones of the town, town is not used
+    // 0x8006D0C8, name descriptive: requests the normal files again after the ones of the town, town is not used
+    void LoadNormalFiles(int town);
     int IsLoading();             // 0x8006D3F8, name descriptive: is LoadNormalFiles still loading
-    int ReadGlyphs(int lang, int size, int page, const char* data, unsigned int dataSize);  // 0x8006D54C, name descriptive: reads a .gly
-    int FindGlyph(float size, wchar_t code, int lang, GlyphIndex* result);  // 0x8006D680, name descriptive: searches a character
+    // 0x8006D54C, name descriptive: reads a .gly
+    int ReadGlyphs(int lang, int size, int page, const char* data, unsigned int dataSize);
+    // 0x8006D680, name descriptive: searches a character
+    int FindGlyph(float size, wchar_t code, int lang, GlyphIndex* result);
 
     // 0x8006D7B0, name descriptive: draws a text. The offset belongs to the shadow and the outline.
     void DrawText(RenderManager* manager, float x, float y, float width, float height, const wchar_t* text,
@@ -113,23 +116,28 @@ public:
                   float offsetX, float offsetY);
 
     // Width of a text in pixels.
-    float GetFontSizeUnicode(float size, const wchar_t* text, bool proportional, int lang, float spacing);  // 0x8006EF48
+    // 0x8006EF48
+    float GetFontSizeUnicode(float size, const wchar_t* text, bool proportional, int lang, float spacing);
     // 0x8006F17C: width of a character
     float GetFontSizeUnicode(float size, wchar_t code, bool proportional, int lang);
 
     // Converts Shift-JIS text; the size is the number of characters that fit. Returns the length with the
     // terminator, 0 without text or buffer.
     unsigned int ConvertUnicode(wchar_t* dest, const char* text, unsigned long size);  // 0x8006F2F0
-    unsigned int ConvertSjis(std::string& dest, const wchar_t* text);  // 0x8006F5E8, name descriptive: converts to Shift-JIS
+    // 0x8006F5E8, name descriptive: converts to Shift-JIS
+    unsigned int ConvertSjis(std::string& dest, const wchar_t* text);
     // Converts to Shift-JIS, returns the length.
     unsigned int ConvertSjis(char* dest, const wchar_t* text, unsigned long size);  // 0x8006F420
-    unsigned int ConvertUnicode(std::wstring& dest, const char* text);  // 0x8006F548, name descriptive: converts Shift-JIS text
-    int ReadCodeTable(const char* data, unsigned int size);  // 0x8006F684, name descriptive: reads the table of the codes
+    // 0x8006F548, name descriptive: converts Shift-JIS text
+    unsigned int ConvertUnicode(std::wstring& dest, const char* text);
+    // 0x8006F684, name descriptive: reads the table of the codes
+    int ReadCodeTable(const char* data, unsigned int size);
 
-    static Font* Order() { return instance_; }  // 0x803D716C, weak, name in LastWorld_tools.rso, assigned by elimination
+    // 0x803D716C, weak, name in LastWorld_tools.rso, assigned by elimination
+    static Font* Order() { return instance_; }
 
-    // Space that is taken off on both sides of a character, always 0. Inlined in 0x8006D7B0, 0x8006EF48 and 0x8006F17C, the
-    // name is descriptive.
+    // Space that is taken off on both sides of a character, always 0. Inlined in 0x8006D7B0, 0x8006EF48 and 0x8006F17C,
+    // the name is descriptive.
     static float GetSpace() {
         float space = 0.0f;
         return space;

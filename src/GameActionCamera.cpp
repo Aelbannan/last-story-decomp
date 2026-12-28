@@ -23,8 +23,8 @@
 
 // 0x80378474
 GameActionCamera::GameActionCamera()
-    : mIsRunning(0), mCharaPosition(0.0f, 0.0f, 0.0f), mCharaRotation(0.0f, 0.0f, 0.0f), mXsca(0), mNextXsca(0), mGameCamera(0), mIsBirdView(0),
-      mMotionChara(0), mDistanceOffset(0.0f), mMinFrame(0.0f), mCheckCollision(0) {
+    : mIsRunning(0), mCharaPosition(0.0f, 0.0f, 0.0f), mCharaRotation(0.0f, 0.0f, 0.0f), mXsca(0), mNextXsca(0),
+      mGameCamera(0), mIsBirdView(0), mMotionChara(0), mDistanceOffset(0.0f), mMinFrame(0.0f), mCheckCollision(0) {
     mCharaInfoIndex = 0;
     mIsMessageStarted = 0;
     mCamera.SetAspectRate(atn::GraphicsDevice::instance_->GetAspect());
@@ -50,7 +50,8 @@ void GameActionCamera::SetTarget(int type, CharaTask* chara, const atn::Vector3&
 }
 
 // 0x8037865C
-void GameActionCamera::AddChara(CharaTask* chara, const atn::Vector3& position, const atn::Vector3& rotation, int skillNum) {
+void GameActionCamera::AddChara(CharaTask* chara, const atn::Vector3& position, const atn::Vector3& rotation,
+                                int skillNum) {
     CharaInfo info;
     info.mChara = chara;
     info.mPosition = position;
@@ -163,7 +164,8 @@ void GameActionCamera::Stop() {
 }
 
 // 0x80378D34, name descriptive: moves the position so that nothing is between it and the target.
-static void AvoidWall(atn::Vector3& position, const atn::Vector3& target, const atn::Vector3& lastPosition, int smooth) {
+static void AvoidWall(atn::Vector3& position, const atn::Vector3& target, const atn::Vector3& lastPosition,
+                      int smooth) {
     atn::ColliResult entry;
     atn::Vector3 start = target;
     atn::Vector3 end = position;
@@ -199,8 +201,10 @@ static void AvoidWall(atn::Vector3& position, const atn::Vector3& target, const 
     }
 }
 
-// 0x80379104, name descriptive: turns the animation in steps of 45 degrees until the camera sees the position; returns the angle.
-static float FindVisibleAngle(const atn::XSCameraAnimation* anim, const atn::Vector3& position, float frame, float rotationY) {
+// 0x80379104, name descriptive: turns the animation in steps of 45 degrees until the
+// camera sees the position; returns the angle.
+static float FindVisibleAngle(const atn::XSCameraAnimation* anim, const atn::Vector3& position, float frame,
+                              float rotationY) {
     atn::ColliResult entry;
     float angle;
     for (unsigned int i = 0; i < 8; i++) {
@@ -245,7 +249,8 @@ void GameActionCamera::Update() {
             atn::Vector3 direction = mStartPosition - mStartTarget;
             atn::DirectionToRotation(direction);
             mMovePosition.Set(0.0f, 0.0f, mLength);
-            mMovePosition.Transform(atn::RotMatrixY(0.1f * (float)M_PI + (0.2f * (float)M_PI * RANDOM_RATE() + direction.y)));
+            mMovePosition.Transform(
+                atn::RotMatrixY(0.1f * (float)M_PI + (0.2f * (float)M_PI * RANDOM_RATE() + direction.y)));
             mMovePosition += mMoveTarget;
             if (!mIsBirdViewRotationSet) {
                 direction.Set(0.0f, 0.0f, 1.0f);
@@ -266,10 +271,13 @@ void GameActionCamera::Update() {
         }
         target = mChara->mModel.GetMatrix().GetTranslation();
         target.y += mOffsetY;
-        float rate = 0.5f * sinf(0.5f * ((float)M_PI * (2.0f * ((float)(mMoveFrame - mMoveRestFrame) / mMoveFrame) - 1.0f))) + 0.5f;
+        float rate =
+            0.5f * sinf(0.5f * ((float)M_PI * (2.0f * ((float)(mMoveFrame - mMoveRestFrame) / mMoveFrame) - 1.0f))) +
+            0.5f;
         position = atn::Lerp(mMovePosition, mStartPosition, rate);
         target = atn::Lerp(mMoveTarget, target, rate);
-        mGameCamera->SetBirdViewTarget(mGameCamera->mBirdViewTarget, mBirdViewRotation + 0.2f * (float)M_PI * (1.0f - mRewindRate), 1);
+        mGameCamera->SetBirdViewTarget(mGameCamera->mBirdViewTarget,
+                                       mBirdViewRotation + 0.2f * (float)M_PI * (1.0f - mRewindRate), 1);
         mMoveRestFrame--;
     } else {
         switch (mType) {
@@ -334,7 +342,8 @@ void GameActionCamera::Update() {
                 atn::Vector3 lastPosition = mCamera.GetPosition();
                 const atn::XSCameraAnimation* anim = mXsca->GetInstance(0);
                 float frame = mFrame > anim->GetEndFrame() ? anim->GetEndFrame() : mFrame;
-                float rotationY = mCheckCollision ? FindVisibleAngle(anim, mCharaPosition, 5.0f, mCharaRotation.y) : 0.0f;
+                float rotationY = mCheckCollision ? FindVisibleAngle(anim, mCharaPosition, 5.0f, mCharaRotation.y)
+                                                  : 0.0f;
                 target = mCharaPosition;
                 position = mCharaPosition;
                 target += anim->GetTarget(frame) * atn::RotMatrixY(mCharaRotation.y + rotationY);
@@ -354,7 +363,8 @@ void GameActionCamera::Update() {
                 }
                 AvoidWall(position, mCharaPosition + atn::Vector3(0.0f, 5.0f, 0.0f), lastPosition, mFrame > 0);
                 up.Transform(atn::RotMatrixZ(atn::math::DegreeToRadian(anim->GetRotation(frame).z)));
-                if ((mNextXsca && mFrame > anim->GetEndFrame() - 30.0f) || (!mNextXsca && mFrame > anim->GetEndFrame())) {
+                if ((mNextXsca && mFrame > anim->GetEndFrame() - 30.0f) ||
+                    (!mNextXsca && mFrame > anim->GetEndFrame())) {
                     if (mChara->mSkill && mChara->mSkill->mId == 6042) {
                         atn::RenderConfig::instance_->mFrameSpeed = 1.0f;
                     }
@@ -369,8 +379,8 @@ void GameActionCamera::Update() {
                 atn::Vector3 lastPosition = mCamera.GetPosition();
                 const atn::XSCameraAnimation* anim = mNextXsca->GetInstance(0);
                 float frame = mFrame > anim->GetEndFrame() ? anim->GetEndFrame() : mFrame;
-                float rotationY =
-                    FindVisibleAngle(anim, mTargetPosition + atn::Vector3(0.0f, 5.0f, 0.0f), 5.0f, (float)M_PI + mCharaRotation.y);
+                float rotationY = FindVisibleAngle(anim, mTargetPosition + atn::Vector3(0.0f, 5.0f, 0.0f), 5.0f,
+                                                   (float)M_PI + mCharaRotation.y);
                 float scale = 1.5f * sinf(0.5f * rotationY);
                 if (mChara->mSkill && mChara->mSkill->mId == 6042) {
                     frame = MIN(anim->GetEndFrame(), 0.6f * mFrame);

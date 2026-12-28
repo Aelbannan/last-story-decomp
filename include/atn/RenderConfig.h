@@ -33,8 +33,8 @@ public:
     // folder (0x800B9618).
     struct Bloom {
         Bloom()
-            : mEnabled(1), mDebug(0), mSize(3), mDarkSteps(3), mStrength(1), mStrengthScale(1.0f), mBlurWidth(1.25f), mBlurHeight(1.25f),
-              mBlurAngle(0.0f) {
+            : mEnabled(1), mDebug(0), mSize(3), mDarkSteps(3), mStrength(1), mStrengthScale(1.0f), mBlurWidth(1.25f),
+              mBlurHeight(1.25f), mBlurAngle(0.0f) {
             mKernel[0] = 2.0f;
             mKernel[1] = 1.0f;
             mKernel[3] = 1.0f;
@@ -119,7 +119,8 @@ public:
               mRadius(100.0f) {
         }
 
-        void AddParams(MindowsFolder* folder);  // 0x800BB4FC: adds the values to a debug folder, the name is descriptive
+        // 0x800BB4FC: adds the values to a debug folder, the name is descriptive
+        void AddParams(MindowsFolder* folder);
         void ReadCsv(CsvTab& csv);  // 0x800BB6C0, name descriptive: reads the values from the map file
 
         int mEnabled;    // +0x00
@@ -160,7 +161,8 @@ public:
     struct GammaSettings {
         GammaSettings();  // 0x800BC2E0
 
-        void AddParams(MindowsFolder* folder);  // only inlined, in the constructor of RenderConfig; the name is descriptive
+        // only inlined, in the constructor of RenderConfig; the name is descriptive
+        void AddParams(MindowsFolder* folder);
 
         void ReadCsv(CsvTab& csv);  // 0x800BC328, name descriptive: reads the values from the map file
 
@@ -172,10 +174,13 @@ public:
         float mGammaScale;  // +0x30
     };
 
-    // Debug folder "Damage"; the type name is in LastWorld_tools.rso. Effect that database/camp/camp_config.csv describes (0x805303D4), sizeof 0x24, copy constructor 0x80366E08. The last members have the names of
-    // the words of that file.
+    // Debug folder "Damage"; the type name is in LastWorld_tools.rso. Effect that database/camp/camp_config.csv
+    // describes (0x805303D4), sizeof 0x24, copy constructor 0x80366E08.
+    // The last members have the names of the words of that file.
     struct DamageEffect {
-        DamageEffect() : mEnabled(0), mDebug(0), mColor(1.0f, 1.0f, 1.0f, 1.0f), mAngle(0.0f), mScale(0.0f), mZoom(0.0f) {}  // 0x803D6E3C
+        // 0x803D6E3C
+        DamageEffect()
+            : mEnabled(0), mDebug(0), mColor(1.0f, 1.0f, 1.0f, 1.0f), mAngle(0.0f), mScale(0.0f), mZoom(0.0f) {}
 
         int mEnabled;  // +0x00
         int mDebug;    // +0x04
@@ -235,8 +240,8 @@ public:
         float mEndBlendSpeed;  // +0x20
     };
 
-    // Switches of the debug folder "Debug". The name of the type is in LastWorld_tools.rso; its extent follows from the folder
-    // and from the constructor, whose instruction order needs a constructor of its own here.
+    // Switches of the debug folder "Debug". The name of the type is in LastWorld_tools.rso; its extent follows from the
+    // folder and from the constructor, whose instruction order needs a constructor of its own here.
     struct DebugParam {
         DebugParam()
             : mDrawLight(0), mUnuseModelFrustum(0), mDrawModelBone(0), mDrawModelBounding(0), mModelDrawOff(0),
@@ -250,7 +255,8 @@ public:
         int mDrawModelBounding;        // +0x010 "DrawModelBounding", draws the bounding spheres of the models
         int mModelDrawOff;             // +0x014 "ModelDrawOff", draws only occluders
         int mDrawSafeArea;             // +0x018 "DrawSafeArea", draws the safe areas of a television (0x800BE120)
-        int mDraw43Area;               // +0x01C "Draw4:3Area", draws the borders of a 4:3 picture on a wide screen (0x800BE090)
+        int mDraw43Area;               // +0x01C "Draw4:3Area", draws the borders of a 4:3 picture on a wide screen
+                                       // (0x800BE090)
         int mWireframe;                // +0x020
         int mUnk024;                   // +0x024, only set by the constructor
         int mDisableLightMap;          // +0x028
@@ -390,8 +396,10 @@ public:
     int mForceLightingOff;         // +0x208
     float mLodDistance[3];         // +0x20C: from this distance the levels of detail 1 to 3 are used (0x80092A4C)
     float mNoMotion;               // +0x218 "No Motion", distance from which CharaTask::Update leaves the motion out
-    float mHalfMotion;             // +0x21C "Half Motion", distance from which CharaTask::ControlMotion plays only one motion
-    int mHalfRate;                 // +0x220 "Half Rate", beyond mHalfMotion only one of so many frames is calculated (0x80145334)
+    float mHalfMotion;             // +0x21C "Half Motion", distance from which
+                                   // CharaTask::ControlMotion plays only one motion
+    int mHalfRate;                 // +0x220 "Half Rate", beyond mHalfMotion only one of so many frames is calculated
+                                   // (0x80145334)
     int mTexAnisotropy;            // +0x224, for textures with mipmaps (0x8007B100); the names are descriptive
     int mTexEdgeFilter;            // +0x228
     float mTexMipBias;             // +0x22C
@@ -422,7 +430,8 @@ public:
     int mMaterialDelta;            // +0x3A0
     float mFrameSpeed;             // +0x3A4 "FrameSpeed", 1 at normal speed
     int mCacheMode;                // +0x3A8
-    int mFilter;                   // +0x3AC "Filter", 0 for a progressive picture (0x800BC798), saved and restored around a movie (0x8048E9E0)
+    int mFilter;                   // +0x3AC "Filter", 0 for a progressive picture (0x800BC798), saved and restored
+                                   // around a movie (0x8048E9E0)
     int mVerticalFilter[7];        // +0x3B0, the name is descriptive
     int mVerticalFilterSum;        // +0x3CC
     int mUnk3D0;                   // +0x3D0, only set by the constructor

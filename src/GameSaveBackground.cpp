@@ -74,7 +74,8 @@ void GameSaveBackground::Start(const GameSaveWriteBuffer& buffer, int slot, int 
     Start(name, (const signed char*)&buffer, sizeof(buffer), offset, hideLoading);
 }
 
-void GameSaveBackground::Start(const char* name, const signed char* buffer, unsigned int size, int offset, int hideLoading) {
+void GameSaveBackground::Start(const char* name, const signed char* buffer, unsigned int size, int offset,
+                               int hideLoading) {
     int error;
 
     if (hideLoading != 0 && atn::Loader::sInstance->mLoadingScreenEnabled != 0) {

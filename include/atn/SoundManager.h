@@ -45,8 +45,10 @@ public:
     SoundManager();           // 0x800CCBF8
     virtual ~SoundManager();  // 0x800CDD8C
 
-    void Start();        // 0x800CDF84, name in LastWorld_tools.rso, likely this one: stops all sounds and keeps the parameters
-    void End();          // 0x800CE368, name in LastWorld_tools.rso, likely this one: stops all sounds and restores the parameters
+    // 0x800CDF84, name in LastWorld_tools.rso, likely this one: stops all sounds and keeps the parameters
+    void Start();
+    // 0x800CE368, name in LastWorld_tools.rso, likely this one: stops all sounds and restores the parameters
+    void End();
     void Update();       // 0x800CE6E0, name descriptive: each frame
     void DrawDebug();    // 0x800CECF0, name descriptive: draws the debug output
 
@@ -59,7 +61,8 @@ public:
 
     const ParamBase* GetPlayerParam(int player) const;  // 0x800CFDA0
     const ParamBase* GetCategoryParam(int category) const;  // 0x800CFDC8, name descriptive: like GetPlayerParam
-    void SetCategoryParam(const ParamBase& param);    // 0x800CFDF0, name descriptive: sets the parameters of the category param.mId
+    // 0x800CFDF0, name descriptive: sets the parameters of the category param.mId
+    void SetCategoryParam(const ParamBase& param);
     void SetScopeParam(const ParamBase& param);       // 0x800CFFB8, name descriptive: the same for a scope
     void SetPlayerVolume(int player, float volume, int fadeFrames);  // 0x800D0240, name descriptive
     void SetCategoryVolume(int category, float volume, int fadeFrames);  // 0x800D03AC, name descriptive
@@ -69,14 +72,16 @@ public:
     int GetStreamSoundNum(int category, int active) const;     // 0x800D089C, name descriptive: number of stream sounds
     void StopSoundStream(int category, int fadeFrames);        // 0x800D0974
     SoundCore* GetEmptySoundBuffer(unsigned int sound);        // 0x800D0AB0: new core for AudioDevice::GetSoundId
-    int CanStart(SoundCore* core, float volume);               // 0x800D0C1C, name descriptive: 0 if the sound shall not start
+    // 0x800D0C1C, name descriptive: 0 if the sound shall not start
+    int CanStart(SoundCore* core, float volume);
     void AddLog(SoundCore* core, float volume);                // 0x800D19FC, name descriptive: adds it to the log
 
     // Inlined in 0x80184548; the name is descriptive.
     float GetRandomPitch() const { return 1.0f + (mRandomPitch * ((rand() % 1001) / 1000.0f) - 0.5f * mRandomPitch); }
 
     const Sound3dListener& GetListener() const { return mListener; }  // inlined in 0x8036103C; the name is descriptive
-    static SoundManager* Order() { return instance_; }  // weak at 0x80116E64, name in LastWorld_tools.rso, assigned by elimination
+    // weak at 0x80116E64, name in LastWorld_tools.rso, assigned by elimination
+    static SoundManager* Order() { return instance_; }
     // Weak at 0x80116E74, name descriptive.
     void UpdateListener(const Vector3& position, const Vector3& rotation) { mListener.Update(position, rotation); }
 
@@ -170,7 +175,8 @@ public:
     int mRefuseSilent;                             // +0x34C8: refuse sounds that are too quiet
     float mRandomPitch;                            // +0x34CC: "RandomPitch", width of the random spread (0x80184548)
     int mNextCategory;                             // +0x34D0: category of the next sound
-    int mNextScope;                                // +0x34D4: scope of the next sound, 1 while GameBgm loads music (0x8037D274)
+    int mNextScope;                                // +0x34D4: scope of the next sound, 1 while GameBgm loads music
+                                                   // (0x8037D274)
     const void* mNextOwner;                        // +0x34D8: owner of the next sound (0x803A47A4)
     int mDebugLevel;                               // +0x34DC: "DebugLevel"
     static_vector<SoundLog, 32> mSoundLogs;        // +0x34E0

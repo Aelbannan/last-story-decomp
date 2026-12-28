@@ -20,7 +20,8 @@ extern PopupTask* gPopupTask;
 
 // sizeof 0x17D8. Creator 0x8054A6EC, constructor 0x8054A754, destructor 0x8054A924, vtable 0x80794A84.
 // A member typed int that is only cleared or tested may be a pointer or a flag; addresses name one access.
-// The names of the members are descriptive, except those with the word of a layout, csv file or debug label behind them.
+// The names of the members are descriptive, except those with the word of a layout,
+// csv file or debug label behind them.
 class PopupTask : public atn::Task {
 public:
     static PopupTask* GetInstance() { return gPopupTask; }    // 0x8036635C, weak
@@ -36,10 +37,10 @@ public:
     // sizeof 0xB4, constructor 0x8054A858, destructor 0x8054A8E4. The type name is descriptive.
     struct PopupText {
         PopupText()
-            : mFrame(0), mEndFrame(0.0f), mDelayFrame(0.0f), mIsShortened(0), mType(0), mFlags(0), mUnk18(0), mSizeType(1),
-              mPosition(0.0f, 0.0f, 0.0f), mScreenOfs(0.0f, 0.0f, 0.0f), mValue(0), mElement(-1), mElementColor(-1), mComboNum(0),
-              mAttacker(0), mTarget(0), mCritical(0), mCombo(0), mSkill(0), mDamage(0), mExp(0), mBoost(0), mElementHit(0),
-              mHeadshot(0), mNode(0) {}
+            : mFrame(0), mEndFrame(0.0f), mDelayFrame(0.0f), mIsShortened(0), mType(0), mFlags(0), mUnk18(0),
+              mSizeType(1), mPosition(0.0f, 0.0f, 0.0f), mScreenOfs(0.0f, 0.0f, 0.0f), mValue(0), mElement(-1),
+              mElementColor(-1), mComboNum(0), mAttacker(0), mTarget(0), mCritical(0), mCombo(0), mSkill(0), mDamage(0),
+              mExp(0), mBoost(0), mElementHit(0), mHeadshot(0), mNode(0) {}
 
         int mFrame;           // +0x00, 0x8054B0F4: frames since the text was added
         float mEndFrame;      // +0x04, 0x8054B1E0: mFrame at which the text is removed
@@ -79,11 +80,14 @@ public:
     void LoadLayouts();  // 0x8054A9AC, name descriptive, loads the layouts
     void DeleteLayouts();  // 0x8054AF0C, name descriptive, deletes them
     // Adds a text of a type. flags select the layouts, combo is the number of hits, element 0 to 6 or -1.
-    void AddPopup(int type, const wchar_t* text, const atn::Vector3& position, int value, unsigned int flags,
-                  int combo, bool isLevelChanged, CharaTask* attacker, CharaTask* target, int sizeType, int element, int elementColor);  // 0x8054D798, name descriptive
+    // 0x8054D798, name descriptive
+    void AddPopup(int type, const wchar_t* text, const atn::Vector3& position, int value, unsigned int flags, int combo,
+                  bool isLevelChanged, CharaTask* attacker, CharaTask* target, int sizeType, int element,
+                  int elementColor);
     void PushPopup(PopupText& param);    // 0x8054E100, name descriptive, adds a popup of any kind
     void ClearTexts();               // 0x8054E520, name descriptive, removes all texts
-    Layout* TakeComboLayout(const CharaTask* target, int combo);  // 0x8054E52C, name descriptive, takes the layout of the combo from the texts of a target
+    // 0x8054E52C, name descriptive, takes the layout of the combo from the texts of a target
+    Layout* TakeComboLayout(const CharaTask* target, int combo);
 
 private:
     // Inlined in 0x8054D798, the names are descriptive. Null if the layout is not loaded.

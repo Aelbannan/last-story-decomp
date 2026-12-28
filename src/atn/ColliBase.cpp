@@ -350,7 +350,8 @@ int ColliObject::DrawEdges(int color, int attrColor, int unused) {
     return DrawNodeEdges(0, 0, 0, mColliData->mNodes, color, attrColor, unused);
 }
 
-int ColliObject::DrawNodeEdges(int unused1, int unused2, int count, ColliNode* node, int unusedColor, int attrColor, int unused3) {
+int ColliObject::DrawNodeEdges(int unused1, int unused2, int count, ColliNode* node, int unusedColor, int attrColor,
+                               int unused3) {
     if (node->mMesh != 0 && node->mMesh->mTriangles != 0) {
         for (unsigned int i = 0; i < node->mMesh->mTriangleNum; i++) {
             const Triangle& triangle = node->mMesh->mTriangles[i];
@@ -490,7 +491,8 @@ int ColliTree::DrawEdges(int color, int attrColor, int unused) {
     return DrawNodeEdges(0, 0x30, 0, mColliData->mRoot, color, attrColor, unused);
 }
 
-int ColliTree::DrawNodeEdges(int unused1, int unused2, int count, ColliTreeNode* node, int unusedColor, int attrColor, int unused3) {
+int ColliTree::DrawNodeEdges(int unused1, int unused2, int count, ColliTreeNode* node, int unusedColor, int attrColor,
+                             int unused3) {
     if (RenderManager::instance_->mCamera.mFrustum.IsVisible(node->mBox) == 0) {
         return count;
     }

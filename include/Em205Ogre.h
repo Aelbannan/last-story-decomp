@@ -42,14 +42,16 @@ public:
     virtual void UpdateDamageSphere();                    // slot 19 0x802BA5E0
     virtual void StartGuarded(int noPush);                // slot 29 0x802B7F04
     virtual bool GetWallSlashTarget(atn::Vector3& target) const;  // slot 42 0x802BA64C
-    virtual boost::function<void(), std::allocator<void> > GetSpecialWallSlashFunc(CharaTask* chara);  // slot 43 0x802BA67C
+    // slot 43 0x802BA67C
+    virtual boost::function<void(), std::allocator<void> > GetSpecialWallSlashFunc(CharaTask* chara);
     virtual void StartIdle();                             // slot 61 0x802B7F4C
     virtual void SetActionMode(int mode);                 // slot 62 0x802B7F94
     virtual void UpdateActionMode();                      // slot 63 0x802B8398
     virtual void UpdateAction();                          // slot 64 0x802B8AA4
     virtual int PreDamaged(AttackInfo& info);            // slot 65 0x802B7DEC
 
-    void ReadSpecialParameter(const char* text, unsigned int size);  // 0x802B7AF8, name descriptive: reads the special parameter file
+    // 0x802B7AF8, name descriptive: reads the special parameter file
+    void ReadSpecialParameter(const char* text, unsigned int size);
     // The next three are always inlined; their names are descriptive.
     void SetAttackDirection();
     int GetHpPercent() const;
@@ -71,7 +73,8 @@ public:
     int mHealCircleMoveHpMin;       // +0x1500, label "HealCircleMoveHpMin", percent
     int mHealCircleMoveHpMax;       // +0x1504, label "HealCircleMoveHpMax", percent
     atn::MindowsScopePtr mMindows;  // +0x1508, destroyed at 0x802BA8F0
-    int mUnk150C;                   // +0x150C, 0x802B7840, possibly the folder returned by CreateFolder; only set by the constructor
+    int mUnk150C;                   // +0x150C, 0x802B7840, possibly the folder returned by CreateFolder; only set by
+                                    // the constructor
     int mIsSphere1Hit;              // +0x1510, AttackInfo::mDamageSphereNo of the last hit was 1
     boost::scoped_ptr<atn::EffFile> mGm001000a02Eff;  // +0x1514, only in map dg010_02
 };

@@ -100,11 +100,11 @@ inline void Em308ParmCrab::StartFreeze() {
 
 Em308ParmCrab::Em308ParmCrab(atn::Task* parent, const gs::NpcSetPoint* point)
     : EnemyTask(parent, point->mCharaId), mActionTimer(0), mUnk14B4(0), mNeedleChargeTime(60), mNeedleChargeTime2(15),
-      mNeedleDist(70.0f), mNeedleTheta(180.0f), mAttackDist(30.0f), mGuardTheta(179.0f), mIsGuardReversed(0), mTurnProgress(0),
-      mTurnStartRotation(0.0f), mTurnEndRotation(0.0f), mBuildUpTime(300), mRecoverInterval(45), mUnk1580(45),
-      mRecoverRate(25.0f), mRecoverStartRate(50.0f), mRecoverEndRate(90.0f), mUnk1590(0), mEscapeHpRate(0.5f),
-      mEnableActions(0), mTarget(0), mUnk15C8(0), mActionState(0), mTimer(90), mNeedleTimer(90), mAppearJumpTime(0),
-      mEffectCharaScale(1.0f), mBodyColor(1.0f, 1.0f, 1.0f, 1.0f), mDebugDisp(0) {
+      mNeedleDist(70.0f), mNeedleTheta(180.0f), mAttackDist(30.0f), mGuardTheta(179.0f), mIsGuardReversed(0),
+      mTurnProgress(0), mTurnStartRotation(0.0f), mTurnEndRotation(0.0f), mBuildUpTime(300), mRecoverInterval(45),
+      mUnk1580(45), mRecoverRate(25.0f), mRecoverStartRate(50.0f), mRecoverEndRate(90.0f), mUnk1590(0),
+      mEscapeHpRate(0.5f), mEnableActions(0), mTarget(0), mUnk15C8(0), mActionState(0), mTimer(90), mNeedleTimer(90),
+      mAppearJumpTime(0), mEffectCharaScale(1.0f), mBodyColor(1.0f, 1.0f, 1.0f, 1.0f), mDebugDisp(0) {
     Event::String path("database/chara/special/");
     Event::String name("db_em308_00_00.csv");
     atn::Csv csv(point->mUserData, strlen(point->mUserData));

@@ -108,7 +108,8 @@ void ReinforcePoint::Execute() {
         if (Config::instance_->mCurrentLevel == 3 && mChara->fn_8017CB2C()) {
             if (!mChara->CheckFlag(CharaTask::CHARA_FLAG_BOSS_LEVEL)) {
                 mChara->mCharaFlags |= CharaTask::CHARA_FLAG_BOSS_LEVEL;
-                mChara->mStatus.mGrowth.mLv += Config::instance_->mDifficulty[Config::instance_->mCurrentLevel].mLevelAddBoss;
+                mChara->mStatus.mGrowth.mLv +=
+                    Config::instance_->mDifficulty[Config::instance_->mCurrentLevel].mLevelAddBoss;
                 mChara->mStatus.mGrowth.mAtk += 1000.0f;
                 mChara->mStatus.mGrowth.mMAtk += 1000.0f;
                 changed = true;
@@ -116,7 +117,8 @@ void ReinforcePoint::Execute() {
         } else {
             if (mChara->CheckFlag(CharaTask::CHARA_FLAG_BOSS_LEVEL)) {
                 mChara->mCharaFlags &= ~CharaTask::CHARA_FLAG_BOSS_LEVEL;
-                mChara->mStatus.mGrowth.mLv -= Config::instance_->mDifficulty[Config::instance_->mCurrentLevel].mLevelAddBoss;
+                mChara->mStatus.mGrowth.mLv -=
+                    Config::instance_->mDifficulty[Config::instance_->mCurrentLevel].mLevelAddBoss;
                 mChara->mStatus.mGrowth.mAtk -= 1000.0f;
                 mChara->mStatus.mGrowth.mMAtk -= 1000.0f;
                 changed = true;

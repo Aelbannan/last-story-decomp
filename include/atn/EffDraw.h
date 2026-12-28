@@ -88,7 +88,8 @@ void UpdateEffects(NB_EFF_DIRECTOR* director, float step);  // 0x8023686C, name 
 // Draws the effects.
 void DrawEffects(NB_EFF_DIRECTOR* director, int drawGroup);  // 0x802368B0, name descriptive
 // Sends a strip to GX. A normal, if wanted, lies between the direction to the camera and the one away from the center.
-void SendStrip(int num, const Vertex* vertices, const Color* color, const Vector3* center, int hasNormal);  // 0x80236938, name descriptive
+// 0x80236938, name descriptive
+void SendStrip(int num, const Vertex* vertices, const Color* color, const Vector3* center, int hasNormal);
 // Adds a strip of vertices.
 void AddStrip(int num, const Vertex* vertices, const Texture* texture, const Texture* texture2,
               const Color* color, unsigned int flags, float arg6, int billboard, const Matrix3x4* view,

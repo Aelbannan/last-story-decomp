@@ -63,7 +63,8 @@ public:
     void ShootStings(int fire, int unused);  // 0x802B55B0, name descriptive: stings at every player
     void UpdateIceSpin();                    // 0x802B596C, name descriptive: action mode 12, spin with ice
     void UpdateSpinTackle();                 // 0x802B5DA4, name descriptive: action mode 13, spin tackle
-    void UpdateSpinTackleShoot();            // 0x802B6104, name descriptive: action mode 14, spin tackle and then ice or fire
+    // 0x802B6104, name descriptive: action mode 14, spin tackle and then ice or fire
+    void UpdateSpinTackleShoot();
     void StartBite();                        // 0x802B6928, name descriptive: starts action mode 7, bite
     void StartPress();                       // 0x802B69C0, name descriptive: starts action mode 8
     void StartBeforeSpin(int next);          // 0x802B6A5C, name descriptive: starts action mode 9, before a spin

@@ -123,15 +123,18 @@ int HitSphereNodes(ColliResult* entry, int count, const Sphere& query, const Col
                    const Vector3& scale, unsigned int mask, int attribute);  // 0x80059BAC, name descriptive
 int HitSegmentObject(ColliResult* entry, int count, const Segment& query, HC_COLLI_OBJECT* data,
                      const Matrix3x4& matrix, unsigned int mask, int attribute);  // 0x8005A084, name descriptive
+// 0x8005A0D4, name descriptive
 int HitSegmentNodes(ColliResult* entry, int count, const Segment& query, const ColliNode* node,
-                    const Matrix3x4& matrix, const Vector3& scale, unsigned int mask, int attribute);  // 0x8005A0D4, name descriptive
+                    const Matrix3x4& matrix, const Vector3& scale, unsigned int mask, int attribute);
 int HitCapsuleObject(ColliResult* entry, int count, const Capsule& query, HC_COLLI_OBJECT* data,
                      const Matrix3x4& matrix, unsigned int mask, int attribute);  // 0x8005A5AC, name descriptive
+// 0x8005A5FC, name descriptive
 int HitCapsuleNodes(ColliResult* entry, int count, const Capsule& query, const ColliNode* node,
-                    const Matrix3x4& matrix, const Vector3& scale, unsigned int mask, int attribute);  // 0x8005A5FC, name descriptive
+                    const Matrix3x4& matrix, const Vector3& scale, unsigned int mask, int attribute);
 
-int HitSphereTree(ColliResult* entry, int count, const Sphere& query, const HC_COLLI_OCT_TREE_IMAGE* data, unsigned int mask,
-                  int attribute);  // 0x8005AAD4, name descriptive
+// 0x8005AAD4, name descriptive
+int HitSphereTree(ColliResult* entry, int count, const Sphere& query, const HC_COLLI_OCT_TREE_IMAGE* data,
+                  unsigned int mask, int attribute);
 int HitSphereTreeNode(ColliResult* entry, int count, const Sphere& query, const ColliTreeNode* node, unsigned int mask,
                       int attribute);  // 0x8005AADC, name descriptive
 int HitSegmentTree(ColliResult* entry, int count, const Segment& query, const HC_COLLI_OCT_TREE_IMAGE* data,

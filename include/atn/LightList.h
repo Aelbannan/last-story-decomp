@@ -14,7 +14,8 @@ class Scene;
 struct NearLights {
     NearLights();  // 0x80079ECC
 
-    void Add(const Light* light, float distance);  // 0x80079EFC, name descriptive: adds one if there is room or it is nearer
+    // 0x80079EFC, name descriptive: adds one if there is room or it is nearer
+    void Add(const Light* light, float distance);
 
     int mCount;               // +0x00
     const Light* mLights[4];  // +0x04

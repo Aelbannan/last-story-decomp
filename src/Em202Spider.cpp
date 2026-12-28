@@ -154,12 +154,11 @@ inline void Em202Spider::RunAway() {
 }
 
 Em202Spider::Em202Spider(atn::Task* parent, const gs::NpcSetPoint* point)
-    : EnemyTask(parent, point->mCharaId), mActionTimer(0), mStopDistance(55.0f), mStartState(0), mMustJump(0), mTarget(0),
-      mRunPointIndex(0), mDamageSum(0), mMustRunAway(0), mRunPointId(0), mCrowSkill(0), mJumpAttackSkill(0), mTackleSkill(0),
-      mDashSkill(0),
-      mNeedleSkill(0), mIsRunning(0), mStepTimer(0), mAttackCount(0), mActionAfterJump(0), mNeedleCount(0), mNeedleChargeTime(60),
-      mAfterTurnAction(0),
-      mTurnAngle(0.0f), mTackleCount(0), mWallEffectTimer(0), mPlayUc019Efp(1), mBodyColor(1.0f, 1.0f, 1.0f, 1.0f) {
+    : EnemyTask(parent, point->mCharaId), mActionTimer(0), mStopDistance(55.0f), mStartState(0), mMustJump(0),
+      mTarget(0), mRunPointIndex(0), mDamageSum(0), mMustRunAway(0), mRunPointId(0), mCrowSkill(0), mJumpAttackSkill(0),
+      mTackleSkill(0), mDashSkill(0), mNeedleSkill(0), mIsRunning(0), mStepTimer(0), mAttackCount(0),
+      mActionAfterJump(0), mNeedleCount(0), mNeedleChargeTime(60), mAfterTurnAction(0), mTurnAngle(0.0f),
+      mTackleCount(0), mWallEffectTimer(0), mPlayUc019Efp(1), mBodyColor(1.0f, 1.0f, 1.0f, 1.0f) {
     mBoss = 1;
     mStatus.mBaseParam.mFlags |= CharaParamBase::FLAG_NO_GUARD_MOTION;
     mCtrlMode = CONTROL_MODE_ACTION;

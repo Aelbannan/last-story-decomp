@@ -419,8 +419,8 @@ void NewCampPartsOption::Draw() {
                 item->Update(IsCurrentItem(i, j), mPages[i].mAnime);
             }
             if (i == PAGE_COMMAND) {
-                PlaceAnime(&mParts[part], mControllerCursor, atn::Vector3(0.0f, 0.0f, 0.0f), atn::Vector3(1.0f, 1.0f, 1.0f),
-                           "reference");
+                PlaceAnime(&mParts[part], mControllerCursor, atn::Vector3(0.0f, 0.0f, 0.0f),
+                           atn::Vector3(1.0f, 1.0f, 1.0f), "reference");
             }
         }
     }
@@ -775,7 +775,8 @@ inline void NewCampPartsOption::UpdateDefault() {
 }
 
 inline void NewCampPartsOption::CheckDefault() {
-    if (mOptionState == STATE_PAGE && mPageTimer > 0.0f && atn::Pad::GetInstance()->Press(atn::Pad::PORT_0, atn::Pad::KEY_6)) {
+    if (mOptionState == STATE_PAGE && mPageTimer > 0.0f &&
+        atn::Pad::GetInstance()->Press(atn::Pad::PORT_0, atn::Pad::KEY_6)) {
         SetState(STATE_DEFAULT, 0);
         PlaySystemSe(1);
     }

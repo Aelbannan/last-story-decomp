@@ -15,8 +15,9 @@ class Csv;
 class Model;
 }  // namespace atn
 
-// Lists of a scene, read by GameScene::LoadScene (0x803C3894). The names of the types are from LastWorld_tools.rso; which
-// record has which name follows from the section of the file that fills it. The names of the members are descriptive.
+// Lists of a scene, read by GameScene::LoadScene (0x803C3894). The names of the types are from LastWorld_tools.rso;
+// which record has which name follows from the section of the file that fills it.
+// The names of the members are descriptive.
 namespace gs {
 
 // Place where characters can start, section "WarpPoint". sizeof 0x28.
@@ -55,11 +56,14 @@ public:
     ConnectPackList() : mPointNum(0), mCount(0), mPacks(0) {}
     ~ConnectPackList() { Clear(); }
 
-    void SetRow(const unsigned short* next, unsigned int count);       // 0x803CCF64, name descriptive, only calls the next one
-    void PackRow(const unsigned short* next, unsigned int count);      // 0x803CCF68, name descriptive, packs one row of the matrix
-    void ReadRow(atn::Csv& csv, int count);                            // 0x803CD598, name descriptive, reads one packed row
-    void Clear();                                                      // 0x803CD918, name descriptive, frees the packs
-    unsigned short GetNextNo(unsigned int no) const;                   // 0x803CD958, name descriptive, next point on the way to the point no
+    // 0x803CCF64, name descriptive, only calls the next one
+    void SetRow(const unsigned short* next, unsigned int count);
+    // 0x803CCF68, name descriptive, packs one row of the matrix
+    void PackRow(const unsigned short* next, unsigned int count);
+    void ReadRow(atn::Csv& csv, int count);                        // 0x803CD598, name descriptive, reads one packed row
+    void Clear();                                                  // 0x803CD918, name descriptive, frees the packs
+    // 0x803CD958, name descriptive, next point on the way to the point no
+    unsigned short GetNextNo(unsigned int no) const;
 
     unsigned short mPointNum;  // +0x00, number of points
     unsigned short mCount;     // +0x02
@@ -137,7 +141,8 @@ struct EventBox : public BaseLocation {
     int mAttribute;                 // +0x38, attribute of the collision box
     int mAttributeId;               // +0x3C, attribute id of the collision box
     int mIsFrontOnly;               // +0x40, the front of the box is a door (0x803CA604); the player must look at it
-    // +0x44, 0 or the cases in which the pages count: bit 1 while GameTask::mIsDungeonFinished is not 0, bit 0 else (0x80396298)
+    // +0x44, 0 or the cases in which the pages count:
+    // bit 1 while GameTask::mIsDungeonFinished is not 0, bit 0 else (0x80396298)
     int mPageMode;
 };
 

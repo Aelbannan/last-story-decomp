@@ -39,17 +39,22 @@ public:
     int GetCategory() const { return mCategory; }  // 0x8013C43C, weak function in the game
     int GetNumber() const { return mNumber; }      // inlined in 0x80266254, name descriptive
     void ReadChrFile();                    // 0x8004439C, name descriptive: reads the .chr file
-    atn::Vector3 GetShotPosition() const;  // 0x80044BD4, name descriptive: position of the node "shot", else of the weapon
-    const db::Skill* GetSkill(int index) const;     // 0x80044C30, name descriptive: one of mSkills, 0 for a negative index
-    int IsEffectActive(const CharaTask* chara) const;  // 0x80044C50, name descriptive: does the character meet the condition of mEffect
+    // 0x80044BD4, name descriptive: position of the node "shot", else of the weapon
+    atn::Vector3 GetShotPosition() const;
+    // 0x80044C30, name descriptive: one of mSkills, 0 for a negative index
+    const db::Skill* GetSkill(int index) const;
+    // 0x80044C50, name descriptive: does the character meet the condition of mEffect
+    int IsEffectActive(const CharaTask* chara) const;
     void PlayEfp();                        // 0x80044CCC, name descriptive: starts the effect of the weapon
     void StopEfp(unsigned int stop);       // 0x80044E0C, name descriptive: stops it; the argument goes to GroupClear
     // Is the condition of the special ability met when attacker hits target.
     int CheckSPHit(int index, int kind, const atn::Vector3& position, unsigned int flags, const CharaTask* attacker,
                    const CharaTask* target, const db::Skill* skill) const;   // 0x80044E98, name descriptive
-    int CheckSPChara(int index, const CharaTask* chara) const;               // 0x80044F54, name descriptive: the same for one character
+    // 0x80044F54, name descriptive: the same for one character
+    int CheckSPChara(int index, const CharaTask* chara) const;
     // Special ability with this condition (mCondition, mArgument) or this kind (mType, mValue); -1 means any.
-    const db::wp::SP* FindSP(int condition, int conditionArg, int kind, int kindArg) const;  // 0x80045694, name descriptive
+    // 0x80045694, name descriptive
+    const db::wp::SP* FindSP(int condition, int conditionArg, int kind, int kindArg) const;
     bool HasSp(int condition, int conditionArg, int kind, int kindArg) const {  // inlined, name descriptive
         return FindSP(condition, conditionArg, kind, kindArg) != 0;
     }
@@ -86,8 +91,9 @@ public:
 };
 
 // Conditions of the special abilities; the parameters are those of the methods of Arms.
+// 0x80044FBC, name descriptive
 int CheckSPHitCondition(const db::wp::SP& sp, int kind, const atn::Vector3& position, unsigned int flags,
-                           const CharaTask* attacker, const CharaTask* target, const db::Skill* skill);  // 0x80044FBC, name descriptive
+                           const CharaTask* attacker, const CharaTask* target, const db::Skill* skill);
 int CheckSPCharaCondition(const db::wp::SP& sp, const CharaTask* chara);  // 0x80045510, name descriptive
 
 // Creates the Sword or Gun of a category, 0 if there is no such weapon.

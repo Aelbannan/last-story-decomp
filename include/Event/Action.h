@@ -90,8 +90,8 @@ public:
         };
     };
 
-    // The order of the two allocation texts at 0x80793AF0 shows that the class names this vector before mForcePoints. The
-    // typedef is descriptive.
+    // The order of the two allocation texts at 0x80793AF0 shows that the class names this vector before mForcePoints.
+    // The typedef is descriptive.
     typedef std::vector<Param> ParamVector;
 
     // Nested type name from the RSO. One key of the curve that 0x8053A2EC evaluates.
@@ -140,7 +140,8 @@ public:
     void ParamToWorldDirection(int index);  // 0x80538FD8, name descriptive
     int GetParamIndex(unsigned int id) const;  // 0x805391E8, name descriptive
     const Param* FindParam(unsigned int id) const;  // 0x805392C0, name descriptive
-    const Param* FindParam(const char* name) const { return FindParam(CalcCrc32(name, 0)); }  // weak at 0x802245C0, name descriptive
+    // weak at 0x802245C0, name descriptive
+    const Param* FindParam(const char* name) const { return FindParam(CalcCrc32(name, 0)); }
     Param* FindParam(unsigned int id);  // 0x80539334
     float GetRate(int frame) const;  // 0x805393A8, name descriptive
     int AddForcePoint(const ForcePoint& point);  // 0x805393FC, name descriptive
@@ -250,8 +251,8 @@ struct ActionType {
     const Param** mVariants;  // +0x24: descriptions of the parameters from mSelector on
 };
 
-// Default value of a parameter as it is kept in ActionType::Param, for the tables. The start-up code of the tables copies the
-// bits of a float through the stack (0x800084D8). The name is descriptive.
+// Default value of a parameter as it is kept in ActionType::Param, for the tables. The start-up code of the tables
+// copies the bits of a float through the stack (0x800084D8). The name is descriptive.
 template <class T>
 inline int ToParamDefault(T value) {
     union {

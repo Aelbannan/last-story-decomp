@@ -354,8 +354,8 @@ int WaitObject::Damaged(GimmickDamageParam* param) {
         int skillId = row.mValues[1];
         if (battle != 0 && skillId > 0 && param->mSkill->mId != skillId) {
             atn::Vector3 position = mStateParam[mState].mColli->GetCenter();
-            battle->Explode(0, db::GetSkill(skillId), battle->GetHitId(), position, atn::Vector3(0.0f, 0.0f, 0.0f), 0.0f, 0,
-                            30, -1, -1, 1.0f);
+            battle->Explode(0, db::GetSkill(skillId), battle->GetHitId(), position, atn::Vector3(0.0f, 0.0f, 0.0f),
+                            0.0f, 0, 30, -1, -1, 1.0f);
         }
         ScriptParam next(row.mNextState);
         ScriptTrigger(&next);

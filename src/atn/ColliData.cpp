@@ -114,8 +114,8 @@ int HitCapsuleMesh(ColliResult* entry, int count, const Capsule& query, ColliMes
 }
 
 // Moves the sphere of the mesh into the world. Inlined below, the name is descriptive.
-static inline int CollideMesh(ColliResult* entry, int count, const Sphere& query, ColliMesh* mesh, const Matrix3x4& matrix,
-                              float scale, unsigned int mask, int attribute) {
+static inline int CollideMesh(ColliResult* entry, int count, const Sphere& query, ColliMesh* mesh,
+                              const Matrix3x4& matrix, float scale, unsigned int mask, int attribute) {
     Sphere bound;
     Vector3 center;
     center.x = mesh->mCenter[0];
@@ -178,8 +178,8 @@ int HitSphereNodes(ColliResult* entry, int count, const Sphere& query, const Col
     return hits;
 }
 
-static inline int CollideMesh(ColliResult* entry, int count, const Segment& query, ColliMesh* mesh, const Matrix3x4& matrix,
-                              float scale, unsigned int mask, int attribute) {
+static inline int CollideMesh(ColliResult* entry, int count, const Segment& query, ColliMesh* mesh,
+                              const Matrix3x4& matrix, float scale, unsigned int mask, int attribute) {
     Sphere bound;
     Vector3 center;
     center.x = mesh->mCenter[0];
@@ -242,8 +242,8 @@ int HitSegmentNodes(ColliResult* entry, int count, const Segment& query, const C
     return hits;
 }
 
-static inline int CollideMesh(ColliResult* entry, int count, const Capsule& query, ColliMesh* mesh, const Matrix3x4& matrix,
-                              float scale, unsigned int mask, int attribute) {
+static inline int CollideMesh(ColliResult* entry, int count, const Capsule& query, ColliMesh* mesh,
+                              const Matrix3x4& matrix, float scale, unsigned int mask, int attribute) {
     Sphere bound;
     Vector3 center;
     center.x = mesh->mCenter[0];
@@ -519,8 +519,8 @@ int HitCapsuleTree(ColliResult* entry, int count, const Capsule& query, const HC
     return HitCapsuleTreeNode(entry, count, query, data->mRoot, mask, attribute);
 }
 
-int HitCapsuleTreeNode(ColliResult* entry, int count, const Capsule& query, const ColliTreeNode* node, unsigned int mask,
-                       int attribute) {
+int HitCapsuleTreeNode(ColliResult* entry, int count, const Capsule& query, const ColliTreeNode* node,
+                       unsigned int mask, int attribute) {
     int hits = 0;
     if (IsInBox(node, query)) {
         ColliTreeItem** items = node->mItems;

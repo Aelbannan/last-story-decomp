@@ -128,7 +128,8 @@ struct DamageEvent {
 };
 
 // Unused table, the compiler dropped it. Known only from the ten texts at 0x80737390 in front of all others: they are
-// the ones that sConditionNames uses again. Entries with other texts would leave no trace, so the list may be incomplete.
+// the ones that sConditionNames uses again.
+// Entries with other texts would leave no trace, so the list may be incomplete.
 static const char* const sBadConditionNames[] = {
     "混乱", "スロウ", "死亡", "石化", "マヒ", "擬似無敵", "暗闇", "ベトベト", "チャーム", "精神異常",
 };
@@ -217,39 +218,41 @@ static int GetMotionNum(atn::Task* parent, int charaId) {
 }
 
 CharaTask::CharaTask(atn::Task* parent, int type, int charaId)
-    : atn::Task(parent), mType(type), mUnk4C(type), mCharaId(charaId), mScriptID(0), mParam(0), mIdTable(0), mAITable(0),
-      mVoiceTable(0), mUnique(0), mMotionSet(db::GetMotionIdFromMotionName), mMotionSetEx(db::GetMotionIdFromMotionName),
-      mLoadState(0),
-      mModel(0x800504, GetMotionNum(parent, charaId)), mUnk480(0), mWaitMotionNo(2), mPresetMotionSpeedRatio(1.0f),
-      mPrevMotion(0),
-      mPrevMotionFrame(-1.0f), mNeckNodeNo(-1), mPosition(0.0f, 0.0f, 0.0f), mRotation(0.0f, 0.0f, 0.0f), mScale(1.0f, 1.0f, 1.0f),
+    : atn::Task(parent), mType(type), mUnk4C(type), mCharaId(charaId), mScriptID(0), mParam(0), mIdTable(0),
+      mAITable(0), mVoiceTable(0), mUnique(0), mMotionSet(db::GetMotionIdFromMotionName),
+      mMotionSetEx(db::GetMotionIdFromMotionName), mLoadState(0), mModel(0x800504, GetMotionNum(parent, charaId)),
+      mUnk480(0), mWaitMotionNo(2), mPresetMotionSpeedRatio(1.0f), mPrevMotion(0), mPrevMotionFrame(-1.0f),
+      mNeckNodeNo(-1), mPosition(0.0f, 0.0f, 0.0f), mRotation(0.0f, 0.0f, 0.0f), mScale(1.0f, 1.0f, 1.0f),
       mCharaFlags(0), mSavedPosition(0.0f, 0.0f, 0.0f), mCtrlMode(CONTROL_MODE_NONE), mCtrlModeSub(CTRL_SUB_SWAT_TURN),
-      mPrevCtrlMode(CONTROL_MODE_NONE),
-      mMoveSpeed(1.0f),
-      mTurnRate(1.0f / 6.0f), mInertia(0.0f), mVelocity(0.0f, 0.0f, 0.0f), mTurnTwist(0.0f), mLeanTwist(0.0f), mWallPushBack(0.0f),
+      mPrevCtrlMode(CONTROL_MODE_NONE), mMoveSpeed(1.0f), mTurnRate(1.0f / 6.0f), mInertia(0.0f),
+      mVelocity(0.0f, 0.0f, 0.0f), mTurnTwist(0.0f), mLeanTwist(0.0f), mWallPushBack(0.0f),
       mActionMode(ACTION_MODE_NORMAL), mHitId(0), mRestHitNum(0), mHitCount(0), mIsAttackNext(0), mIsMultiAttack(0),
-      mIsStrongAttack(0), mUnk59F(0), mAttackPowerRate(1.0f),
-      mNoCollisionCount(0), mFallCount(0), mFloorAttribute(-1), mSkill(0), mPrevSkill(0), mShootWait(0), mShootWaitMax(1), mMainArms(0), mSubArms(0),
-      mArmsNo(-1), mTempArms(0), mTempSubArms(0), mVisibleParts(-1), mPushVelocity(0.0f, 0.0f, 0.0f), mMissingMotionFlags(0),
-      mHideDirection(0.0f, 0.0f, 0.0f), mHideStartNo(0), mHideEndNo(0), mHideEdgeKind(4), mHideSide(0), mHideFrame(0), mAiType(type), mAiNo(1),
-      mTeam(-1), mPrevTeam(-1), mAttachMatrix(0), mDragger(0), mDragTarget(0), mGuardFrame(0), mNoGuardFrame(10000), mSkillPlace(), mSkillTarget(0), mBetrayTime(0), mStoneOffset(0.0f, 0.0f, 0.0f), mStoneTime(-1),
-      mStoneTimeMax(300), mDissolveTime(0), mDissolveTimeMax(0), mAimDirection(0.0f, 0.0f, 0.0f), mReloadTime(0), mShootCount(0), mChantFrame(0.0f),
-      mChantTime(0.0f), mLookTarget(0), mLockOnTarget(0), mComboAttacker(0), mComboTime(0), mComboCount(0), mAttackedMax(1), mTargetedNum(0),
-      mCannonball(0), mMotionMoveFlags(0), mSkillEffectScale(1.0f), mSurroundWait(0), mHide(0), mHideLow(0), mHideForward(1),
+      mIsStrongAttack(0), mUnk59F(0), mAttackPowerRate(1.0f), mNoCollisionCount(0), mFallCount(0), mFloorAttribute(-1),
+      mSkill(0), mPrevSkill(0), mShootWait(0), mShootWaitMax(1), mMainArms(0), mSubArms(0), mArmsNo(-1), mTempArms(0),
+      mTempSubArms(0), mVisibleParts(-1), mPushVelocity(0.0f, 0.0f, 0.0f), mMissingMotionFlags(0),
+      mHideDirection(0.0f, 0.0f, 0.0f), mHideStartNo(0), mHideEndNo(0), mHideEdgeKind(4), mHideSide(0), mHideFrame(0),
+      mAiType(type), mAiNo(1), mTeam(-1), mPrevTeam(-1), mAttachMatrix(0), mDragger(0), mDragTarget(0), mGuardFrame(0),
+      mNoGuardFrame(10000), mSkillPlace(), mSkillTarget(0), mBetrayTime(0), mStoneOffset(0.0f, 0.0f, 0.0f),
+      mStoneTime(-1), mStoneTimeMax(300), mDissolveTime(0), mDissolveTimeMax(0), mAimDirection(0.0f, 0.0f, 0.0f),
+      mReloadTime(0), mShootCount(0), mChantFrame(0.0f), mChantTime(0.0f), mLookTarget(0), mLockOnTarget(0),
+      mComboAttacker(0), mComboTime(0), mComboCount(0), mAttackedMax(1), mTargetedNum(0), mCannonball(0),
+      mMotionMoveFlags(0), mSkillEffectScale(1.0f), mSurroundWait(0), mHide(0), mHideLow(0), mHideForward(1),
       mAttractHate(0), mUnk12A4_08(0), mInactive(0), mSightEnabled(1), mEventStone(0), mBoss(0), mNoMagicCircle(0),
-      mScreenColored(0), mSavedColorMatrixEnabled(0), mModelEfpPlaying(0), mPlayerEfpPlaying(1), mIsRevivable(1), mDeadDone(0), mMovedAfterHideSide(1),
-      mVaryCollisionRadius(1), mNoCollision(0), mCarried(0), mSurrounded(0), mUnk12A6_02(0), mTimedDissolve(0), mSkipBlend(0),
-      mCrouch(0), mGuard(0), mGuardStance(0), mInWater(0), mRemote(0), mNetMoved(0), mAutoClimb(0),
-      mCircleCombo(0), mCircleDamageUp(0), mHasBodyDamageSphere(0), mWaterEffectPlaying(0), mHairBackControl(0), mNoBackHairControl(0),
-      mUseMapBrightness(0),
-      mAiming(0), mUnk12A9_80(0), mReleaseTextures(0), mTempArmsLoading(0), mTexturesLoaded(1), mCurseEffectPlaying(0), mHasCrossbow(0),
-      mProvoking(0), mAllowMagicCircle(0), mPathEnabled(1), mDrawCountDown(0), mUseMotionCallback(0), mUnk12AA_08(0), mIsFirstMagic(1),
-      mSwallowed(0), mHasChanted(0), mMapEfpEnabled(1), mNoDirectionTarget(0), mNoSubArmsTurn(0), mNoDetect(0), mNoCull(0),
-      mForceCrouch(0), mTransparent(0), mIgnoreCharaColli(0), mRandomMotionType(2), mRandomMotionCount(0), mRandomMotionInterval(100), mUpperRandomMotionInterval(100),
-      mUpperRandomMotion(-1), mWaitOffset(0), mUnk12C4(0), mNoticeMarkTime(0), mSpreadReduction(0.0f), mSkillEffectFlags(0), mPointFlags(0), mVoiceWait(0),
-      mLastVoice(0), mAttractAiTime(0), mAttractReactWait(0), mProvokeStartTime(0), mUpdateCount(rand() % 4), mMapEfpWait(0), mCarriedChara(0), mWallRunCount(0),
-      mLastAttacker(0), mUnk13B4(1.0f), mNetMove(0.0f, 0.0f, 0.0f), mNetTurn(0.0f),
-      mNetReferenceTranslation(0.0f, 0.0f, 0.0f), mBrightness(4), mPushCount(0), mSeatChara(0), mFreezeFrame(0), mCharaHitTime(0.0f), mDissolveHeight(20.0f) {
+      mScreenColored(0), mSavedColorMatrixEnabled(0), mModelEfpPlaying(0), mPlayerEfpPlaying(1), mIsRevivable(1),
+      mDeadDone(0), mMovedAfterHideSide(1), mVaryCollisionRadius(1), mNoCollision(0), mCarried(0), mSurrounded(0),
+      mUnk12A6_02(0), mTimedDissolve(0), mSkipBlend(0), mCrouch(0), mGuard(0), mGuardStance(0), mInWater(0), mRemote(0),
+      mNetMoved(0), mAutoClimb(0), mCircleCombo(0), mCircleDamageUp(0), mHasBodyDamageSphere(0), mWaterEffectPlaying(0),
+      mHairBackControl(0), mNoBackHairControl(0), mUseMapBrightness(0), mAiming(0), mUnk12A9_80(0), mReleaseTextures(0),
+      mTempArmsLoading(0), mTexturesLoaded(1), mCurseEffectPlaying(0), mHasCrossbow(0), mProvoking(0),
+      mAllowMagicCircle(0), mPathEnabled(1), mDrawCountDown(0), mUseMotionCallback(0), mUnk12AA_08(0), mIsFirstMagic(1),
+      mSwallowed(0), mHasChanted(0), mMapEfpEnabled(1), mNoDirectionTarget(0), mNoSubArmsTurn(0), mNoDetect(0),
+      mNoCull(0), mForceCrouch(0), mTransparent(0), mIgnoreCharaColli(0), mRandomMotionType(2), mRandomMotionCount(0),
+      mRandomMotionInterval(100), mUpperRandomMotionInterval(100), mUpperRandomMotion(-1), mWaitOffset(0), mUnk12C4(0),
+      mNoticeMarkTime(0), mSpreadReduction(0.0f), mSkillEffectFlags(0), mPointFlags(0), mVoiceWait(0), mLastVoice(0),
+      mAttractAiTime(0), mAttractReactWait(0), mProvokeStartTime(0), mUpdateCount(rand() % 4), mMapEfpWait(0),
+      mCarriedChara(0), mWallRunCount(0), mLastAttacker(0), mUnk13B4(1.0f), mNetMove(0.0f, 0.0f, 0.0f), mNetTurn(0.0f),
+      mNetReferenceTranslation(0.0f, 0.0f, 0.0f), mBrightness(4), mPushCount(0), mSeatChara(0), mFreezeFrame(0),
+      mCharaHitTime(0.0f), mDissolveHeight(20.0f) {
     if (IsNpc()) {
         mAiNo = 0;
     }
@@ -609,7 +612,8 @@ void CharaTask::ParseModelFile() {
             if (Inventory::instance_ != 0 && keep == 0) {
                 int flag = 0;
                 if (Inventory::instance_ != 0 && IsMainChara()) {
-                    const CharaStatus& status = Inventory::instance_->GetPlayerStatusInfo(db::GetPlayerTypeFromCharaId(mCharaId));
+                    const CharaStatus& status = Inventory::instance_->GetPlayerStatusInfo(
+                        db::GetPlayerTypeFromCharaId(mCharaId));
                     flag = (status.mHiddenArmor & (1 << kind)) == (1 << kind);
                 }
                 EquipProtector(kind, Inventory::instance_->GetEquipProtector(kind, mCharaId), flag);
@@ -732,7 +736,8 @@ void CharaTask::ParseOptionParts() {
         }
     } while (csv.NextLine());
     if (mCharaId == 700017 || mCharaId == 700018) {
-        atn::ModelNodeVariation variation("hair_r", atn::constant::VEC3_ZERO, atn::constant::VEC3_ZERO, atn::Vector3(1.0f, 1.0f, 1.0f), 8);
+        atn::ModelNodeVariation variation("hair_r", atn::constant::VEC3_ZERO, atn::constant::VEC3_ZERO,
+                                          atn::Vector3(1.0f, 1.0f, 1.0f), 8);
         mModel.AddNodeVariation(variation);
     }
 }
@@ -988,8 +993,8 @@ void CharaTask::ControlAction() {
             const db::Skill* skill = db::GetSkill(2014);
             mExplosionPosition.y += 6.0f;
             BattleTask::Order()->SetDisableSP(1);
-            BattleTask::Order()->Explode(this, skill, BattleTask::Order()->GetHitId(), mExplosionPosition, mRotation, 0.0f,
-                                               0, 30, -1, -1, 1.0f);
+            BattleTask::Order()->Explode(this, skill, BattleTask::Order()->GetHitId(), mExplosionPosition, mRotation,
+                                         0.0f, 0, 30, -1, -1, 1.0f);
             BattleTask::Order()->SetDisableSP(0);
         }
         mCharaFlags &= ~(CHARA_FLAG_EXPLOSION_A | CHARA_FLAG_EXPLOSION_B);
@@ -997,8 +1002,8 @@ void CharaTask::ControlAction() {
     if ((mCharaFlags & CHARA_FLAG_EXPLOSION_C) == CHARA_FLAG_EXPLOSION_C) {
         if (BattleTask::Order() != 0) {
             const db::Skill* skill = db::GetSkill(2024);
-            BattleTask::Order()->Explode(0, skill, BattleTask::Order()->GetHitId(), mExplosionPosition, mRotation, 0.0f, 0,
-                                               30, -1, -1, 1.0f);
+            BattleTask::Order()->Explode(0, skill, BattleTask::Order()->GetHitId(), mExplosionPosition, mRotation, 0.0f,
+                                         0, 30, -1, -1, 1.0f);
         }
         mCharaFlags &= ~CHARA_FLAG_EXPLOSION_C;
     }
@@ -1344,7 +1349,8 @@ int CharaTask::CalcAIMovement(float* length, atn::Vector3* rotation, float* spee
                     move.Normalize();
                     *rotation = atn::GetRotationFromDirection(move);
                 }
-                if (pointMove.IsStopped() || (mPosition - mAIData.mDestPosition).GetSquareLength() < farLength * farLength) {
+                if (pointMove.IsStopped() ||
+                    (mPosition - mAIData.mDestPosition).GetSquareLength() < farLength * farLength) {
                     mAIData.mActModeSub = 0;
                 }
             }
@@ -1422,7 +1428,8 @@ int CharaTask::CalcAIMovement(float* length, atn::Vector3* rotation, float* spee
                     if (move.GetSquareLength() > 0.01f) {
                         *length = MIN(move.GetLength(), 1.0f);
                         if (1.2f * mAIData.mDistance < distance) {
-                            float rate = 1.0f + 0.5f * ((distance - 1.2f * mAIData.mDistance) / (0.8f * mAIData.mDistance));
+                            float rate = 1.0f +
+                                         0.5f * ((distance - 1.2f * mAIData.mDistance) / (0.8f * mAIData.mDistance));
                             *speed *= rate < 2.0f ? rate : 2.0f;
                         } else if (mAIData.mDistance < distance) {
                             *speed *= 0.5f + 0.5f * ((distance - mAIData.mDistance) / (0.2f * mAIData.mDistance));
@@ -1526,7 +1533,8 @@ int CharaTask::CalcAIMovement(float* length, atn::Vector3* rotation, float* spee
                     move.Normalize();
                     *rotation = atn::GetRotationFromDirection(move);
                 }
-                if (pointMove.IsStopped() || (mAIData.mStateTimer % 15 == 0 && !AIManager::Instance()->IsOutOfAiArea(this))) {
+                if (pointMove.IsStopped() ||
+                    (mAIData.mStateTimer % 15 == 0 && !AIManager::Instance()->IsOutOfAiArea(this))) {
                     mAIData.mActModeSub = 2;
                     mAIData.mActEndFlg = 1;
                 }
@@ -1632,7 +1640,8 @@ int CharaTask::CalcAIMovement(float* length, atn::Vector3* rotation, float* spee
                     mModel.SetActiveSetNum(1);
                     mModel.SetMotionSpeed(0, 1.0f);
                     mModel.SetMotionWeight(0, 1.0f);
-                    mModel.SetMotion(0, mAIData.mMotionIds[0], 0.0f, mAIData.mLoopMotion && mAIData.mActCount <= 0, 0, 0.1f, 1);
+                    mModel.SetMotion(0, mAIData.mMotionIds[0], 0.0f, mAIData.mLoopMotion && mAIData.mActCount <= 0, 0,
+                                     0.1f, 1);
                     mAIData.mActModeSub++;
                 } else {
                     mAIData.mActModeSub = -1;
@@ -1886,7 +1895,8 @@ void CharaTask::fn_8013CB68(float speed, const atn::Vector3& direction, float mo
         if (HitsPlayerWall(this)) {
             mask |= atn::ColliList::QUERY_RETRY_STEPS;
         }
-        int hit = atn::ColliList::GetInstance()->FindSphereHit(&entry, sphere.mCenter, velocity, sphere.mRadius, mask, &mColliCapsule, 0);
+        int hit = atn::ColliList::GetInstance()->FindSphereHit(&entry, sphere.mCenter, velocity, sphere.mRadius, mask,
+                                                               &mColliCapsule, 0);
         if (CheckFlag(CHARA_FLAG_PASS_WALLS)) {
             velocity.y = 0.0f;
             position += velocity;
@@ -1986,7 +1996,8 @@ void CharaTask::fn_8013CB68(float speed, const atn::Vector3& direction, float mo
                 if (other->IsSlipping()) {
                     push = false;
                 }
-                if (ChaseManager::sInstance != 0 && ChaseManager::sInstance->GetState() != ChaseManager::STATE_STOPPED) {
+                if (ChaseManager::sInstance != 0 &&
+                    ChaseManager::sInstance->GetState() != ChaseManager::STATE_STOPPED) {
                     if (other->GetType() == TYPE_PLAYER || other->IsFriend()) {
                         push = false;
                     }
@@ -2217,7 +2228,8 @@ void CharaTask::MoveLockOn(float speed, const atn::Vector3& direction, float mov
         if (HitsPlayerWall(this)) {
             mask |= atn::ColliList::QUERY_RETRY_STEPS;
         }
-        int hit = atn::ColliList::GetInstance()->FindSphereHit(&entry, sphere.mCenter, velocity, sphere.mRadius, mask, &mColliCapsule, 0);
+        int hit = atn::ColliList::GetInstance()->FindSphereHit(&entry, sphere.mCenter, velocity, sphere.mRadius, mask,
+                                                               &mColliCapsule, 0);
         if (CheckFlag(CHARA_FLAG_PASS_WALLS)) {
             velocity.y = 0.0f;
             position += velocity;
@@ -2449,7 +2461,8 @@ void CharaTask::MoveAlongHideWall(float speed, const atn::Vector3& direction, fl
     sphere.mCenter -= front * 2.5f;
     sphere.mRadius = 3.0f;
     unsigned int mask = GetColliMask() | atn::ColliList::QUERY_NO_CHARA;
-    int hit = atn::ColliList::GetInstance()->FindSphereHit(&entry, sphere.mCenter, velocity, sphere.mRadius, mask, &mColliCapsule, 0);
+    int hit = atn::ColliList::GetInstance()->FindSphereHit(&entry, sphere.mCenter, velocity, sphere.mRadius, mask,
+                                                           &mColliCapsule, 0);
     position = entry.mPosition;
     position -= sphere.mCenter - start;
     position.y = start.y;
@@ -2459,8 +2472,8 @@ void CharaTask::MoveAlongHideWall(float speed, const atn::Vector3& direction, fl
     sphere = GetColliSphere(position);
     sphere.mRadius = mColliCapsule.GetRadius();
     sphere.mCenter += front * 2.0f;
-    if (atn::ColliList::GetInstance()->FindSphereHit(&wall, sphere.mCenter, atn::Vector3(0.0f, 0.0f, 0.0f), sphere.mRadius, mask,
-                                   &mColliCapsule, 0)) {
+    if (atn::ColliList::GetInstance()->FindSphereHit(&wall, sphere.mCenter, atn::Vector3(0.0f, 0.0f, 0.0f),
+                                                     sphere.mRadius, mask, &mColliCapsule, 0)) {
         position = wall.mPosition - front * 2.0f;
         position.y = start.y;
     }
@@ -2587,7 +2600,8 @@ void CharaTask::fn_801426A4(float speed, const atn::Vector3& direction, float mo
         if (HitsPlayerWall(this)) {
             mask |= atn::ColliList::QUERY_RETRY_STEPS;
         }
-        int hit = atn::ColliList::GetInstance()->FindSphereHit(&entry, sphere.mCenter, velocity, sphere.mRadius, mask, &mColliCapsule, 0);
+        int hit = atn::ColliList::GetInstance()->FindSphereHit(&entry, sphere.mCenter, velocity, sphere.mRadius, mask,
+                                                               &mColliCapsule, 0);
         if (CheckFlag(CHARA_FLAG_PASS_WALLS)) {
             velocity.y = 0.0f;
             position += velocity;
@@ -2991,7 +3005,9 @@ void CharaTask::ControlMotion() {
 static inline bool IsHoldBackFriend(const CharaTask* chara) {
     return chara->GetType() == CharaTask::TYPE_FRIEND && Config::instance_->GetEnableHoldBack();
 }
-static inline bool IsHoldBackFriendInGame(const CharaTask* chara) { return IsHoldBackFriend(chara) && GameTask::Order() != 0; }
+static inline bool IsHoldBackFriendInGame(const CharaTask* chara) {
+    return IsHoldBackFriend(chara) && GameTask::Order() != 0;
+}
 static inline bool IsFriendSteered(const CharaTask* chara) {
     return IsHoldBackFriendInGame(chara) && GameTask::instance_->fn_803761BC();
 }
@@ -3070,8 +3086,8 @@ float CharaTask::GetDissolveHeight() {
     return height;
 }
 
-// This and the two helpers next to it are inlined in 0x80145334, the names are descriptive. 50.0f and 60.0f stand in front
-// of the constants of 0x80144F4C, so it was a normal function above it, short enough to be inlined.
+// This and the two helpers next to it are inlined in 0x80145334, the names are descriptive. 50.0f and 60.0f stand in
+// front of the constants of 0x80144F4C, so it was a normal function above it, short enough to be inlined.
 // Draws only the part of the models above or below a height that moves with a timer.
 void CharaTask::UpdateDissolve() {
     if (mStatus.CheckCondition(CharaStatus::COND_STONE) || mEventStone) {
@@ -3082,7 +3098,8 @@ void CharaTask::UpdateDissolve() {
         SetDissolveEffect(mPosition.y, mPosition.y + height, 3, 0);
     } else if (mTransparent) {
         float height = 60.0f;
-        SetDissolveEffect(20.0f + mPosition.y, 20.0f + mPosition.y + height, 1, &atn::DrawHelper::instance_->mFadeTexture);
+        SetDissolveEffect(20.0f + mPosition.y, 20.0f + mPosition.y + height, 1,
+                          &atn::DrawHelper::instance_->mFadeTexture);
     } else {
         EndDissolve();
     }
@@ -3209,7 +3226,8 @@ void CharaTask::Update() {
                 atn::Sphere sphere = GetColliSphere(mPosition);
                 sphere.mRadius = mCrouch ? 4.0f : 3.0f;
                 sphere.mRadius += addRadius;
-                if (atn::ColliList::GetInstance()->FindSphereHit(&entry, sphere.mCenter, move, sphere.mRadius, mask, &mColliCapsule, 0)) {
+                if (atn::ColliList::GetInstance()->FindSphereHit(&entry, sphere.mCenter, move, sphere.mRadius, mask,
+                                                                 &mColliCapsule, 0)) {
                     atn::Vector3 back = entry.mPosition - (sphere.mCenter + move);
                     back.y = 0.0f;
                     if (back.GetSquareLength() > 0.01f) {
@@ -3427,10 +3445,14 @@ void CharaTask::Update() {
         mSightControl.Update();
         if (mProtectorParts[0] != 0 && mProtectorParts[0]->GetKind() == 46) {
             if (mMainArms != 0 || mCtrlMode == CONTROL_MODE_EVENT) {
-                mModel.SetNodeVariation("leftcoat1", atn::constant::VEC3_ZERO, atn::constant::VEC3_ZERO, atn::Vector3(1.0f, 1.0f, 1.0f), 8);
-                mModel.SetNodeVariation("leftcoat2", atn::constant::VEC3_ZERO, atn::constant::VEC3_ZERO, atn::Vector3(1.0f, 1.0f, 1.0f), 8);
-                mModel.SetNodeVariation("rightcoat1", atn::constant::VEC3_ZERO, atn::constant::VEC3_ZERO, atn::Vector3(1.0f, 1.0f, 1.0f), 8);
-                mModel.SetNodeVariation("rightcoat2", atn::constant::VEC3_ZERO, atn::constant::VEC3_ZERO, atn::Vector3(1.0f, 1.0f, 1.0f), 8);
+                mModel.SetNodeVariation("leftcoat1", atn::constant::VEC3_ZERO, atn::constant::VEC3_ZERO,
+                                        atn::Vector3(1.0f, 1.0f, 1.0f), 8);
+                mModel.SetNodeVariation("leftcoat2", atn::constant::VEC3_ZERO, atn::constant::VEC3_ZERO,
+                                        atn::Vector3(1.0f, 1.0f, 1.0f), 8);
+                mModel.SetNodeVariation("rightcoat1", atn::constant::VEC3_ZERO, atn::constant::VEC3_ZERO,
+                                        atn::Vector3(1.0f, 1.0f, 1.0f), 8);
+                mModel.SetNodeVariation("rightcoat2", atn::constant::VEC3_ZERO, atn::constant::VEC3_ZERO,
+                                        atn::Vector3(1.0f, 1.0f, 1.0f), 8);
             } else {
                 mModel.ClearNodeVariation("leftcoat1");
                 mModel.ClearNodeVariation("leftcoat2");
@@ -3536,7 +3558,8 @@ void CharaTask::Update() {
                 case CTRL_SUB_CHANT:
                     if (mControl && !mControl->IsCameraCursor()) {
                         BattleTask::instance_->mAimEffColor = atn::Color(1.0f, 1.0f, 1.0f, 1.0f);
-                        BattleTask::instance_->PlayAimEff(&mSkillPlace.mTarget, mSkill != mPrevSkill, mSkillPlace.mRadius);
+                        BattleTask::instance_->PlayAimEff(&mSkillPlace.mTarget, mSkill != mPrevSkill,
+                                                          mSkillPlace.mRadius);
                         aiming = 1;
                     }
                     break;
@@ -3688,7 +3711,8 @@ void CharaTask::UpdateCollision() {
                 mColliSphere.mRadius += 2.0f;
             }
         } else if (mInertia > 2.0f * mMotionSpeeds.x && mMotionSpeeds.z > 2.005f * mMotionSpeeds.x) {
-            mColliSphere.mRadius += MIN(2.0f, 2.0f * ((mInertia - 2.0f * mMotionSpeeds.x) / (mMotionSpeeds.z - 2.0f * mMotionSpeeds.x)));
+            mColliSphere.mRadius +=
+                MIN(2.0f, 2.0f * ((mInertia - 2.0f * mMotionSpeeds.x) / (mMotionSpeeds.z - 2.0f * mMotionSpeeds.x)));
         }
         mColliSphere.mRadius = MAX(0.001f, mColliSphere.mRadius);
     }
@@ -4105,9 +4129,9 @@ void CharaTask::DrawRegister() {
                 position = mPosition;
             }
             atn::Vector3 screen = atn::RenderManager::instance_->GetScreenPosition(position);
-            float distance = screen.z < 0.0f
-                                 ? 0.0f
-                                 : (atn::RenderManager::instance_->mCamera.GetPosition() - position).GetSquareLengthXZ();
+            float distance =
+                screen.z < 0.0f ? 0.0f
+                                : (atn::RenderManager::instance_->mCamera.GetPosition() - position).GetSquareLengthXZ();
             if (mType == TYPE_PLAYER) {
                 int check = 1;
                 if (GameTask::instance_->mCamera.mMode == GameCamera::MODE_SHOOT) {
@@ -4329,25 +4353,25 @@ void CharaTask::DrawRegister() {
             wchar_t text[256];
             atn::Font::instance_->ConvertUnicode(text, GetCharaIdName(), 256);
             float width = atn::Font::instance_->GetFontSizeUnicode(12.0f, text, true, 1, 0.0f);
-            atn::DrawHelper::instance_->DrawFontU(screen.x - width * 0.5f, y, 0.0f, 12.0f, 12.0f, text, 0xFFFFFFFF, true, 1,
-                                                  0.0f, false, 0, 0.0f, 0.0f, 0xFF000000);
+            atn::DrawHelper::instance_->DrawFontU(screen.x - width * 0.5f, y, 0.0f, 12.0f, 12.0f, text, 0xFFFFFFFF,
+                                                  true, 1, 0.0f, false, 0, 0.0f, 0.0f, 0xFF000000);
             y += 12.0f;
             swprintf(text, 256, L"ControlMode %d, %d", mCtrlMode, mCtrlModeSub);
             width = atn::Font::instance_->GetFontSizeUnicode(12.0f, text, true, 1, 0.0f);
-            atn::DrawHelper::instance_->DrawFontU(screen.x - width * 0.5f, y, 0.0f, 12.0f, 12.0f, text, 0xFFFFFFFF, true, 1,
-                                                  0.0f, false, 0, 0.0f, 0.0f, 0xFF000000);
+            atn::DrawHelper::instance_->DrawFontU(screen.x - width * 0.5f, y, 0.0f, 12.0f, 12.0f, text, 0xFFFFFFFF,
+                                                  true, 1, 0.0f, false, 0, 0.0f, 0.0f, 0xFF000000);
             y += 12.0f;
-            swprintf(text, 256, L"Motion(blend, speed) wt(%.2f, %.2f) wk(%.2f, %.2f) rn(%.2f, %.2f)", mModel.GetMotionWeight(0),
-                     mModel.GetMotionSpeed(0), mModel.GetMotionWeight(1), mModel.GetMotionSpeed(1), mModel.GetMotionWeight(2),
-                     mModel.GetMotionSpeed(2));
+            swprintf(text, 256, L"Motion(blend, speed) wt(%.2f, %.2f) wk(%.2f, %.2f) rn(%.2f, %.2f)",
+                     mModel.GetMotionWeight(0), mModel.GetMotionSpeed(0), mModel.GetMotionWeight(1),
+                     mModel.GetMotionSpeed(1), mModel.GetMotionWeight(2), mModel.GetMotionSpeed(2));
             width = atn::Font::instance_->GetFontSizeUnicode(12.0f, text, true, 1, 0.0f);
-            atn::DrawHelper::instance_->DrawFontU(screen.x - width * 0.5f, y, 0.0f, 12.0f, 12.0f, text, 0xFFFFFFFF, true, 1,
-                                                  0.0f, false, 0, 0.0f, 0.0f, 0xFF000000);
+            atn::DrawHelper::instance_->DrawFontU(screen.x - width * 0.5f, y, 0.0f, 12.0f, 12.0f, text, 0xFFFFFFFF,
+                                                  true, 1, 0.0f, false, 0, 0.0f, 0.0f, 0xFF000000);
             y += 12.0f;
             swprintf(text, 256, L"inertia %.2f", mInertia);
             width = atn::Font::instance_->GetFontSizeUnicode(12.0f, text, true, 1, 0.0f);
-            atn::DrawHelper::instance_->DrawFontU(screen.x - width * 0.5f, y, 0.0f, 12.0f, 12.0f, text, 0xFFFFFFFF, true, 1,
-                                                  0.0f, false, 0, 0.0f, 0.0f, 0xFF000000);
+            atn::DrawHelper::instance_->DrawFontU(screen.x - width * 0.5f, y, 0.0f, 12.0f, 12.0f, text, 0xFFFFFFFF,
+                                                  true, 1, 0.0f, false, 0, 0.0f, 0.0f, 0xFF000000);
             y += 12.0f;
         }
     }
@@ -4362,8 +4386,8 @@ void CharaTask::DrawRegister() {
         }
         wchar_t wide[256];
         atn::Font::instance_->ConvertUnicode(wide, text, 256);
-        atn::DrawHelper::instance_->DrawFontU(screen.x, y, 0.0f, 12.0f, 12.0f, wide, 0xAFFFFFFF, true, 1, 0.0f, false, 0,
-                                              0.0f, 0.0f, 0xFF000000);
+        atn::DrawHelper::instance_->DrawFontU(screen.x, y, 0.0f, 12.0f, 12.0f, wide, 0xAFFFFFFF, true, 1, 0.0f, false,
+                                              0, 0.0f, 0.0f, 0xFF000000);
         y += 12.0f;
     }
     if (Config::instance_->mDrawCharaStatus && mType != TYPE_GIMMICK && cameraDistance < 62500.0f && screen.z > 0.0f &&
@@ -4372,8 +4396,8 @@ void CharaTask::DrawRegister() {
         char text[256];
         sprintf(text, "%d: %s (%s)\0", mScriptID, mIdTable->mDebugName, GetCharaIdName());
         atn::Font::instance_->ConvertUnicode(wide, text, 256);
-        atn::DrawHelper::instance_->DrawFontU(screen.x, y, 0.0f, 12.0f, 12.0f, wide, 0xAFFFFFFF, true, 1, 0.0f, false, 0,
-                                              0.0f, 0.0f, 0xFF000000);
+        atn::DrawHelper::instance_->DrawFontU(screen.x, y, 0.0f, 12.0f, 12.0f, wide, 0xAFFFFFFF, true, 1, 0.0f, false,
+                                              0, 0.0f, 0.0f, 0xFF000000);
         y += 12.0f;
         if (mType == TYPE_PLAYER) {
             swprintf(wide, 256, L"Lv %d   Life %d   Ten %.3f   Explosion %.3f", mStatus.mBaseParam.mLv, mStatus.mLife,
@@ -4383,20 +4407,20 @@ void CharaTask::DrawRegister() {
         } else {
             swprintf(wide, 256, L"Lv %d   Ten %.3f", mStatus.mBaseParam.mLv, mStatus.mTension);
         }
-        atn::DrawHelper::instance_->DrawFontU(screen.x, y, 0.0f, 12.0f, 12.0f, wide, 0xAFFFFFFF, true, 1, 0.0f, false, 0,
-                                              0.0f, 0.0f, 0xFF000000);
+        atn::DrawHelper::instance_->DrawFontU(screen.x, y, 0.0f, 12.0f, 12.0f, wide, 0xAFFFFFFF, true, 1, 0.0f, false,
+                                              0, 0.0f, 0.0f, 0xFF000000);
         y += 12.0f;
         swprintf(wide, 256, L"HP %.2f   MP %.2f   %c", mStatus.mHP, mStatus.mMP, IsDead() ? 'D' : ' ');
-        atn::DrawHelper::instance_->DrawFontU(screen.x, y, 0.0f, 12.0f, 12.0f, wide, 0xAFFFFFFF, true, 1, 0.0f, false, 0,
-                                              0.0f, 0.0f, 0xFF000000);
+        atn::DrawHelper::instance_->DrawFontU(screen.x, y, 0.0f, 12.0f, 12.0f, wide, 0xAFFFFFFF, true, 1, 0.0f, false,
+                                              0, 0.0f, 0.0f, 0xFF000000);
         y += 12.0f;
         swprintf(wide, 256, L"Atk %.2f   MAtk %.2f", mStatus.mBaseParam.mAtk, mStatus.mBaseParam.mMAtk);
-        atn::DrawHelper::instance_->DrawFontU(screen.x, y, 0.0f, 12.0f, 12.0f, wide, 0xAFFFFFFF, true, 1, 0.0f, false, 0,
-                                              0.0f, 0.0f, 0xFF000000);
+        atn::DrawHelper::instance_->DrawFontU(screen.x, y, 0.0f, 12.0f, 12.0f, wide, 0xAFFFFFFF, true, 1, 0.0f, false,
+                                              0, 0.0f, 0.0f, 0xFF000000);
         y += 12.0f;
         swprintf(wide, 256, L"Def %.2f   MDef %.2f", mStatus.mBaseParam.mDef, mStatus.mBaseParam.mMDef);
-        atn::DrawHelper::instance_->DrawFontU(screen.x, y, 0.0f, 12.0f, 12.0f, wide, 0xAFFFFFFF, true, 1, 0.0f, false, 0,
-                                              0.0f, 0.0f, 0xFF000000);
+        atn::DrawHelper::instance_->DrawFontU(screen.x, y, 0.0f, 12.0f, 12.0f, wide, 0xAFFFFFFF, true, 1, 0.0f, false,
+                                              0, 0.0f, 0.0f, 0xFF000000);
         y += 12.0f;
         for (unsigned int i = 0; i < mBufferedSkills.size(); i++) {
             const BufferedSkill& buffered = mBufferedSkills[i];
@@ -4464,8 +4488,8 @@ void CharaTask::DrawRegister() {
             float width = atn::Font::instance_->GetFontSizeUnicode(size, text, true, 1, 0.0f);
             atn::Vector3 screen = atn::RenderManager::instance_->GetScreenPosition(position);
             if (screen.z > 0.0f && screen.z < 1.0f) {
-                atn::DrawHelper::instance_->DrawFontU(screen.x - width * 0.5f, screen.y, 0.0f, size, size, text, 0xA000FFFF,
-                                                      true, 1, 0.0f, false, 0, 0.0f, 0.0f, 0xFF000000);
+                atn::DrawHelper::instance_->DrawFontU(screen.x - width * 0.5f, screen.y, 0.0f, size, size, text,
+                                                      0xA000FFFF, true, 1, 0.0f, false, 0, 0.0f, 0.0f, 0xFF000000);
             }
         } else if (mStatus.CheckCondition(CharaStatus::COND_POISON)) {
             atn::Vector3 position = mColliCapsule.GetEnd() + atn::Vector3(0.0f, 1.5f * mCollisionRadius, 0.0f);
@@ -4474,8 +4498,8 @@ void CharaTask::DrawRegister() {
             float width = atn::Font::instance_->GetFontSizeUnicode(size, text, true, 1, 0.0f);
             atn::Vector3 screen = atn::RenderManager::instance_->GetScreenPosition(position);
             if (screen.z > 0.0f && screen.z < 1.0f) {
-                atn::DrawHelper::instance_->DrawFontU(screen.x - width * 0.5f, screen.y, 0.0f, size, size, text, 0xD0AA88AA,
-                                                      true, 1, 0.0f, false, 0, 0.0f, 0.0f, 0xFF000000);
+                atn::DrawHelper::instance_->DrawFontU(screen.x - width * 0.5f, screen.y, 0.0f, size, size, text,
+                                                      0xD0AA88AA, true, 1, 0.0f, false, 0, 0.0f, 0.0f, 0xFF000000);
             }
         } else if (mStatus.CheckCondition(CharaStatus::COND_WEAK_POISON)) {
             atn::Vector3 position = mColliCapsule.GetEnd() + atn::Vector3(0.0f, 1.5f * mCollisionRadius, 0.0f);
@@ -4484,8 +4508,8 @@ void CharaTask::DrawRegister() {
             float width = atn::Font::instance_->GetFontSizeUnicode(size, text, true, 1, 0.0f);
             atn::Vector3 screen = atn::RenderManager::instance_->GetScreenPosition(position);
             if (screen.z > 0.0f && screen.z < 1.0f) {
-                atn::DrawHelper::instance_->DrawFontU(screen.x - width * 0.5f, screen.y, 0.0f, size, size, text, 0xC0AA88FF,
-                                                      true, 1, 0.0f, false, 0, 0.0f, 0.0f, 0xFF000000);
+                atn::DrawHelper::instance_->DrawFontU(screen.x - width * 0.5f, screen.y, 0.0f, size, size, text,
+                                                      0xC0AA88FF, true, 1, 0.0f, false, 0, 0.0f, 0.0f, 0xFF000000);
             }
         }
     }
@@ -4528,8 +4552,9 @@ void CharaTask::DrawRegister() {
                 screen.y = MIN(MAX(screen.y, 0.1f * atn::GraphicsDevice::instance_->mHeight),
                                0.9f * atn::GraphicsDevice::instance_->mHeight - size);
             }
-            atn::DrawHelper::instance_->DrawFontU(screen.x - width * 0.5f, screen.y - 12.0f - mNoticeMarkTime, 0.0f, size, size,
-                                                  text, color, true, 1, 0.0f, false, 0, 0.0f, 0.0f, 0xFF000000);
+            atn::DrawHelper::instance_->DrawFontU(screen.x - width * 0.5f, screen.y - 12.0f - mNoticeMarkTime, 0.0f,
+                                                  size, size, text, color, true, 1, 0.0f, false, 0, 0.0f, 0.0f,
+                                                  0xFF000000);
         }
     } else if (ChaseManager::sInstance != 0 && ChaseManager::sInstance->GetState() != 0) {
         if (mAIData.mPick.mFirstState != PickData::STATE_NONE) {
@@ -4542,8 +4567,9 @@ void CharaTask::DrawRegister() {
             float width = atn::Font::instance_->GetFontSizeUnicode(size, text, true, 1, 0.0f);
             atn::Vector3 screen = atn::RenderManager::instance_->GetScreenPosition(position);
             if (screen.z > 0.0f && screen.z < 1.0f) {
-                atn::DrawHelper::instance_->DrawFontU(screen.x - width * 0.5f, screen.y - 12.0f - mNoticeMarkTime, 0.0f, size,
-                                                      size, text, color, true, 1, 0.0f, false, 0, 0.0f, 0.0f, 0xFF000000);
+                atn::DrawHelper::instance_->DrawFontU(screen.x - width * 0.5f, screen.y - 12.0f - mNoticeMarkTime, 0.0f,
+                                                      size, size, text, color, true, 1, 0.0f, false, 0, 0.0f, 0.0f,
+                                                      0xFF000000);
             }
         }
     } else if (mCtrlMode == CONTROL_MODE_PROGRAM && mCtrlModeSub == CTRL_SUB_LOOK_AROUND && !mStatus.IsJobHeal()) {
@@ -4553,8 +4579,9 @@ void CharaTask::DrawRegister() {
         float width = atn::Font::instance_->GetFontSizeUnicode(size, text, true, 1, 0.0f);
         atn::Vector3 screen = atn::RenderManager::instance_->GetScreenPosition(position);
         if (screen.z > 0.0f && screen.z < 1.0f) {
-            atn::DrawHelper::instance_->DrawFontU(screen.x - width * 0.5f, screen.y - 12.0f - mNoticeMarkTime, 0.0f, size, size,
-                                                  text, 0xA0FFC040, true, 1, 0.0f, false, 0, 0.0f, 0.0f, 0xFF000000);
+            atn::DrawHelper::instance_->DrawFontU(screen.x - width * 0.5f, screen.y - 12.0f - mNoticeMarkTime, 0.0f,
+                                                  size, size, text, 0xA0FFC040, true, 1, 0.0f, false, 0, 0.0f, 0.0f,
+                                                  0xFF000000);
         }
     }
 }
@@ -4836,8 +4863,8 @@ void CharaTask::UpdateStatus() {
             sphere.mRadius = skill->mEffect.mRadius;
             int id = skill->mEffect.mLinkSkillId + 100000;
             const db::Skill* attack = db::GetSkill(skill->mEffect.mLinkSkillId);
-            for (PlayerTask* chara = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetCharaTop() : 0; chara != 0;
-                 chara = chara->GetNext()) {
+            for (PlayerTask* chara = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetCharaTop() : 0;
+                 chara != 0; chara = chara->GetNext()) {
                 if (chara->IsLiving() && chara->IsControlEnd() && !chara->IsReviving() &&
                     chara->mBoss != 1 && !chara->IsSameSide(this, 1) && !chara->IsIgnoreHit(id, attack)) {
                     if (atn::IsOverlap(sphere, chara->mColliSphere)) {
@@ -4845,8 +4872,8 @@ void CharaTask::UpdateStatus() {
                     }
                 }
             }
-            for (EnemyTask* chara = EnemyManager::instance_ != 0 ? EnemyManager::instance_->GetCharaTop() : 0; chara != 0;
-                 chara = chara->GetNext()) {
+            for (EnemyTask* chara = EnemyManager::instance_ != 0 ? EnemyManager::instance_->GetCharaTop() : 0;
+                 chara != 0; chara = chara->GetNext()) {
                 if (chara->IsLiving() && chara->IsControlEnd() && !chara->IsReviving() &&
                     chara->mBoss != 1 && !chara->IsSameSide(this, 1) && !chara->IsIgnoreHit(id, attack)) {
                     if (atn::IsOverlap(sphere, chara->mColliSphere)) {
@@ -5138,7 +5165,8 @@ void CharaTask::EquipArms(int kind, int id, int slot) {
             int number = gManager2->GetPlayerWeapon(this, slot);
             if (number >= 0) {
                 if (number >= 1000 && GetArmsParam(0, number) == 0) {
-                    db::CreateUpgradeItem(db::GetItem(GetItemIdByWeapon(GetArmsParam(0, number % 1000))), number / 1000);
+                    db::CreateUpgradeItem(db::GetItem(GetItemIdByWeapon(GetArmsParam(0, number % 1000))),
+                                          number / 1000);
                 }
                 id = number;
             }
@@ -5301,10 +5329,14 @@ void CharaTask::UpdateCoat() {
         return;
     }
     if (mProtectorParts[0] != 0 && mProtectorParts[0]->GetKind() == 46) {
-        mModel.SetNodeVariation("leftcoat1", atn::constant::VEC3_ZERO, atn::constant::VEC3_ZERO, atn::Vector3(1.0f, 1.0f, 1.0f), 8);
-        mModel.SetNodeVariation("leftcoat2", atn::constant::VEC3_ZERO, atn::constant::VEC3_ZERO, atn::Vector3(1.0f, 1.0f, 1.0f), 8);
-        mModel.SetNodeVariation("rightcoat1", atn::constant::VEC3_ZERO, atn::constant::VEC3_ZERO, atn::Vector3(1.0f, 1.0f, 1.0f), 8);
-        mModel.SetNodeVariation("rightcoat2", atn::constant::VEC3_ZERO, atn::constant::VEC3_ZERO, atn::Vector3(1.0f, 1.0f, 1.0f), 8);
+        mModel.SetNodeVariation("leftcoat1", atn::constant::VEC3_ZERO, atn::constant::VEC3_ZERO,
+                                atn::Vector3(1.0f, 1.0f, 1.0f), 8);
+        mModel.SetNodeVariation("leftcoat2", atn::constant::VEC3_ZERO, atn::constant::VEC3_ZERO,
+                                atn::Vector3(1.0f, 1.0f, 1.0f), 8);
+        mModel.SetNodeVariation("rightcoat1", atn::constant::VEC3_ZERO, atn::constant::VEC3_ZERO,
+                                atn::Vector3(1.0f, 1.0f, 1.0f), 8);
+        mModel.SetNodeVariation("rightcoat2", atn::constant::VEC3_ZERO, atn::constant::VEC3_ZERO,
+                                atn::Vector3(1.0f, 1.0f, 1.0f), 8);
         if (mBaseMotions[0] == 2) {
             SetBaseMotion(0, 6);
         }
@@ -5354,7 +5386,8 @@ void CharaTask::EquipProtector(int kind, int number, int hide) {
                 MP::Equip* info = gManager2->GetPlayerProtector(this, kind);
                 number = info->mNumber;
                 if (number >= 1000 && db::GetEquipParam(kind, number) == 0) {
-                    db::CreateUpgradeItem(db::GetItem(db::GetItemIdByArmor(db::GetEquipParam(kind, number % 1000))), number / 1000);
+                    db::CreateUpgradeItem(db::GetItem(db::GetItemIdByArmor(db::GetEquipParam(kind, number % 1000))),
+                                          number / 1000);
                 }
                 colorNo = 0;
                 if (info->mHasColors) {
@@ -5456,8 +5489,8 @@ int CharaTask::IsComboFromTeam(const CharaTask* chara) const {
 }
 
 // 0x8015076C
-void CharaTask::StartHitReaction(int hitId, const atn::Vector3& direction, const atn::Vector3& position, int time, unsigned int flags,
-                                 AttackInfo* info) {
+void CharaTask::StartHitReaction(int hitId, const atn::Vector3& direction, const atn::Vector3& position, int time,
+                                 unsigned int flags, AttackInfo* info) {
     DamageEvent event;
     event.mHitId = hitId;
     event.mDirection = direction;
@@ -6016,7 +6049,8 @@ void CharaTask::ApplyDamage(AttackInfo& info) {
             }
         }
     } else if (info.mKind == AttackInfo::KIND_EFFECT) {
-        Battle::ApplySkillChara(&info.mResult, info.mSkill, info.mAttacker, info.mTarget, flags, Battle::gNullFactor, 0, 0);
+        Battle::ApplySkillChara(&info.mResult, info.mSkill, info.mAttacker, info.mTarget, flags, Battle::gNullFactor, 0,
+                                0);
         if (info.mResult.mGuardBroken) {
             flags &= ~AttackInfo::FLAG_GUARDED;
             flags |= AttackInfo::FLAG_GUARD_BREAK;
@@ -6500,7 +6534,8 @@ int CharaTask::GetAiKind() const {
         case CharaParam::JOB_MAGIC:
             kind = 2;
             if (mStatus.mSkillPacks.size() != 0) {
-                if (mStatus.mSkillPacks[0].mSkillIds[0] > 0 && IsHealMagic(db::GetSkill(mStatus.mSkillPacks[0].mSkillIds[0]))) {
+                if (mStatus.mSkillPacks[0].mSkillIds[0] > 0 &&
+                    IsHealMagic(db::GetSkill(mStatus.mSkillPacks[0].mSkillIds[0]))) {
                     kind = 5;
                 } else if (mStatus.mSkillPacks.size() >= 2 && mStatus.mSkillPacks[1].mSkillIds[0] > 0 &&
                            IsHealMagic(db::GetSkill(mStatus.mSkillPacks[1].mSkillIds[0]))) {
@@ -6694,8 +6729,8 @@ void CharaTask::StartAttackFront(const db::Skill* skill) {
 }
 
 // 0x801562A0
-void CharaTask::StartAttackTo(const db::Skill* skill, const atn::Vector3& target, int jumpKind, float radius, int forceJump, int byButton,
-                              const CharaTask* chara) {
+void CharaTask::StartAttackTo(const db::Skill* skill, const atn::Vector3& target, int jumpKind, float radius,
+                              int forceJump, int byButton, const CharaTask* chara) {
     mIsMultiAttack = 0;
     mIsAttackNext = 0;
     mUnk59F = 0;
@@ -6939,7 +6974,8 @@ void CharaTask::StartWallUp(const atn::Vector3& position, const atn::Vector3& di
 
 // 0x801595BC
 void CharaTask::StartCaught(atn::Matrix3x4* node, int releaseSwingCount, int motionNo, int releaseMotionNo) {
-    SetProgramControl(new (MEMORY_TAG_0, "", "", 0) chr::ControlCaught(this, node, releaseSwingCount, motionNo, releaseMotionNo));
+    SetProgramControl(
+        new (MEMORY_TAG_0, "", "", 0) chr::ControlCaught(this, node, releaseSwingCount, motionNo, releaseMotionNo));
 }
 
 // 0x801598B4
@@ -7029,7 +7065,8 @@ void CharaTask::StartAbsorbedHP(CharaTask* enemy, const db::Skill* skill) {
 }
 
 // 0x8015CC70
-void CharaTask::StartCliffhangZanGurg(const atn::Vector3 start, const atn::Vector3 end, const atn::Vector3 endDirection) {
+void CharaTask::StartCliffhangZanGurg(const atn::Vector3 start, const atn::Vector3 end,
+                                      const atn::Vector3 endDirection) {
     SetProgramControl(new (MEMORY_TAG_0, "", "", 0) chr::ControlCliffhangZanGurg(this, start, end, endDirection));
 }
 
@@ -7207,8 +7244,9 @@ void CharaTask::StartChantControl(const atn::Vector3& position, CharaTask* targe
         mPrevSkill = mSkill;
         StartMagic(0, 1.0f);
     } else {
-        SetProgramControl(new (MEMORY_TAG_0, "", "", 0)
-                              chr::ControlChant(this, mSkillTarget, mSkillPlace.mTarget, mSkillPlace.mRadius, (int)mChantTime));
+        SetProgramControl(
+            new (MEMORY_TAG_0, "", "", 0)
+                chr::ControlChant(this, mSkillTarget, mSkillPlace.mTarget, mSkillPlace.mRadius, (int)mChantTime));
     }
 }
 
@@ -7255,7 +7293,8 @@ void CharaTask::ResetToDropDown() {
 
 // 0x801603CC
 void CharaTask::StartMagic(int atPosition, float explodeScale) {
-    SetProgramControl(new (MEMORY_TAG_0, "", "", 0) chr::ControlMagic(this, mSkillTarget, mSkillPlace.mTarget, atPosition, explodeScale));
+    SetProgramControl(new (MEMORY_TAG_0, "", "", 0)
+                          chr::ControlMagic(this, mSkillTarget, mSkillPlace.mTarget, atPosition, explodeScale));
 }
 
 // 0x801606DC
@@ -7283,7 +7322,8 @@ void CharaTask::StartUseSkill(const SkillPack* pack, CharaTask* target, int moti
 
 // 0x80161570
 void CharaTask::StartOneMotion(int motion, int loop, int time, float startFrame, float endFrame) {
-    SetProgramControl(new (MEMORY_TAG_0, "", "", 0) chr::ControlOneMotion(this, motion, loop, time, startFrame, endFrame));
+    SetProgramControl(
+        new (MEMORY_TAG_0, "", "", 0) chr::ControlOneMotion(this, motion, loop, time, startFrame, endFrame));
 }
 
 // 0x80161880
@@ -7915,7 +7955,8 @@ void CharaTask::StartSwapped() {
 
 // 0x8016B8D4
 void CharaTask::StartPushedDown(const atn::Vector3& direction, int endFallEarly, int heavy, int playVoice) {
-    SetProgramControl(new (MEMORY_TAG_0, "", "", 0) chr::ControlPushedDown(this, direction, endFallEarly, heavy, playVoice));
+    SetProgramControl(
+        new (MEMORY_TAG_0, "", "", 0) chr::ControlPushedDown(this, direction, endFallEarly, heavy, playVoice));
 }
 
 // Inlined in 0x8013CB68, descriptive name.
@@ -7946,8 +7987,8 @@ void CharaTask::StartThrustControl(CharaTask* enemy, atn::Vector3 offset) {
 }
 
 // Removed by the linker. Reconstructed from the three member pointers at 0x8077BF74 (the tests of mControl of one more
-// SetProgramControl between 0x8016BEDC and 0x8016C1E0) and from the last parameter of ControlThrust, which the only other
-// caller always sets; the name and body are not proven.
+// SetProgramControl between 0x8016BEDC and 0x8016C1E0) and from the last parameter of ControlThrust, which the only
+// other caller always sets; the name and body are not proven.
 void CharaTask::StartSingleThrust(CharaTask* enemy, atn::Vector3 offset) {
     SetProgramControl(new (MEMORY_TAG_0, "", "", 0) chr::ControlThrust(this, enemy, offset, 0));
 }
@@ -7964,7 +8005,8 @@ void CharaTask::StartThrustForKraken(Em302Kraken* kraken, const atn::Vector3 pos
 
 // 0x8016C7D8
 void CharaTask::StartStickByQuark(CharaTask* enemy) {
-    SetProgramControl(new (MEMORY_TAG_0, "", "", 0) chr::ControlStickByQuark(this, static_cast<EnemyQuarkStand*>(enemy)));
+    SetProgramControl(
+        new (MEMORY_TAG_0, "", "", 0) chr::ControlStickByQuark(this, static_cast<EnemyQuarkStand*>(enemy)));
 }
 
 // 0x8016CAD0
@@ -8826,7 +8868,8 @@ void CharaTask::ReleaseCannonball() {
 
 // 0x8017518C
 void CharaTask::StartCannonThrow() {
-    SetProgramControl(new (MEMORY_TAG_0, "", "", 0) chr::ControlCannonThrow(this, mSkillPlace.mTarget, mSkillPlace.mRadius));
+    SetProgramControl(
+        new (MEMORY_TAG_0, "", "", 0) chr::ControlCannonThrow(this, mSkillPlace.mTarget, mSkillPlace.mRadius));
 }
 
 // 0x8017547C
@@ -9367,7 +9410,8 @@ const db::Skill* CharaTask::FindBufferedSkill(int id, unsigned int flags) const 
 }
 
 // 0x80178668
-bool CharaTask::AddBufferedSkill(const db::Skill* skill, const db::SkillBase* sourceSkill, int count, CharaTask* chara, int isNotTarget) {
+bool CharaTask::AddBufferedSkill(const db::Skill* skill, const db::SkillBase* sourceSkill, int count, CharaTask* chara,
+                                 int isNotTarget) {
     for (BufferedSkill* buffered = mBufferedSkills.begin(); buffered != mBufferedSkills.end(); buffered++) {
         if (buffered->mSkill == skill &&
             (buffered->mChara == 0 || chara == 0 || buffered->mChara->IsSameSide(chara, 1))) {
@@ -9378,7 +9422,8 @@ bool CharaTask::AddBufferedSkill(const db::Skill* skill, const db::SkillBase* so
         }
     }
     if (!mBufferedSkills.full()) {
-        mBufferedSkills.push_back(BufferedSkill(skill, sourceSkill, count, GetSkillBuffFlags(skill, isNotTarget), isNotTarget, chara));
+        mBufferedSkills.push_back(
+            BufferedSkill(skill, sourceSkill, count, GetSkillBuffFlags(skill, isNotTarget), isNotTarget, chara));
         return true;
     }
     return false;
@@ -9715,7 +9760,8 @@ int CharaTask::GetBufferedSkillFlags() {
 // 0x80179A34
 int CharaTask::GetIdNameNumber() const {
     if (mIdTable != 0) {
-        return atoi(mIdTable->mFileName + 2) * 10000 + atoi(mIdTable->mFileName + 8) * 100 + atoi(mIdTable->mFileName + 11);
+        return atoi(mIdTable->mFileName + 2) * 10000 + atoi(mIdTable->mFileName + 8) * 100 +
+               atoi(mIdTable->mFileName + 11);
     }
     return 0;
 }

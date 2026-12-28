@@ -68,10 +68,14 @@ public:
         short mCallToggle;     // +0x0E, mCallToggle
     };
 
-    void TurnAndMove(float power, const atn::Vector3& rotation, float speed);  // 0x802BC4EC, name descriptive: turns and moves
-    void MoveToTarget();                                                       // 0x802BD118, name descriptive: moves to the target
-    void SelectAction();                                                       // 0x802BD480, name descriptive: starts the next action
-    void UpdateMaterialColor();                                                // 0x802BDA04, name descriptive: colours of the materials
+    // 0x802BC4EC, name descriptive: turns and moves
+    void TurnAndMove(float power, const atn::Vector3& rotation, float speed);
+    // 0x802BD118, name descriptive: moves to the target
+    void MoveToTarget();
+    // 0x802BD480, name descriptive: starts the next action
+    void SelectAction();
+    // 0x802BDA04, name descriptive: colours of the materials
+    void UpdateMaterialColor();
     void UpdateApproach();  // 0x802BDFA0, name descriptive
     // One function for each value of mActionMode.
     void UpdateDamage();   // 0x802BE0FC, name descriptive: ACTION_MODE_DAMAGE
@@ -123,7 +127,8 @@ public:
     int mAttackCount;                 // +0x1528, 0x802BA9AC
     atn::Vector3 mAttackDirection;    // +0x152C, constructed at 0x802BA9B0
     atn::ColliCapsule mCapsules[11];  // +0x1538, array built at 0x802BA9D0
-    int mTargetSphere1;               // +0x1900, 0x802BA9E0: GetTargetPosition gives the damage sphere 1; only comes from the network
+    int mTargetSphere1;               // +0x1900, 0x802BA9E0: GetTargetPosition gives the damage sphere 1; only comes
+                                      // from the network
     int mCallWait;                    // +0x1904, 0x802BA9E8
     int mIsRaging;                    // +0x1908, 0x802BA9EC
     float mRageColorRate;             // +0x190C, 0x802BA9F0

@@ -67,8 +67,8 @@ Font::Font() : mIsTown(0), mIsLoading(0) {
     memset(mUnicodeToSjis, 0, sizeof(mUnicodeToSjis));
 }
 
-// Inlined in 0x8006C858, the linker removed the copy of its own. The weak ~TableInfo behind the constructor shows that it
-// stood here.
+// Inlined in 0x8006C858, the linker removed the copy of its own.
+// The weak ~TableInfo behind the constructor shows that it stood here.
 Font::~Font() {}
 
 static inline void LoadCodeTable(Font& font, const std::string& path) {
@@ -283,8 +283,8 @@ void Font::DrawText(RenderManager* manager, float x, float y, float width, float
                 float left = 2.0f * glyph.GetLeft();
                 float charaWidth = 2.0f * glyph.GetWidth();
                 float right = 2.0f * glyph.GetRight();
-                // Not used. The game converts the width a second time here (stack slots at 0x8006DC48 and 0x8006DC70); only the
-                // width fits. It is the width without the dashes that are added below.
+                // Not used. The game converts the width a second time here (stack slots at 0x8006DC48 and 0x8006DC70);
+                // only the width fits. It is the width without the dashes that are added below.
                 float glyphWidth = 2.0f * glyph.GetWidth();
                 float u0 = glyph.GetU();
                 float v0 = glyph.GetV();

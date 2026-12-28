@@ -19,7 +19,8 @@ public:
     virtual void Draw();
     int Start(int loop);  // the argument is not used; 0x80521E84 passes 1
     D2A_TaskInstanceBase<32, 8>* GetModel();
-    void SetMatrix(const Matrix3x4& matrix);    // 0x8020303C, name descriptive: takes scale, rotation and position from a matrix
+    // 0x8020303C, name descriptive: takes scale, rotation and position from a matrix
+    void SetMatrix(const Matrix3x4& matrix);
     void CalcMatrix();                          // 0x80203260, name descriptive
     void DrawLayout();                          // 0x80203328, name descriptive
     // Inlined in 0x8051D868; the names are descriptive.

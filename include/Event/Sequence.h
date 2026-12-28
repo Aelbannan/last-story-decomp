@@ -164,7 +164,8 @@ const T* DataManager<T>::Find(int id) const {
 }
 
 // These are outside of the class: SetSequence and Add are at the end of Sequence.cpp in reversed order (0x8054310C to
-// 0x805436FC), Find is the last function of ActionActor.cpp (0x8055A404) and the const one of DebugInfo.cpp (0x802249EC).
+// 0x805436FC), Find is the last function of ActionActor.cpp (0x8055A404) and
+// the const one of DebugInfo.cpp (0x802249EC).
 template <typename T>
 T* DataManager<T>::Add(const char* name, int id) {
     mData.push_back(T(mSequence, name, id));
@@ -439,7 +440,8 @@ public:
                  float start, float length, float x, float y);  // 0x8054154C
     void DrawText(const wchar_t* text, float x, float y, float alpha, int layout, int align, unsigned int color,
                   unsigned int flags);                      // 0x8054158C
-    atn::Vector3 ToWorldPosition(const atn::Vector3& position) const;  // 0x80541BDC, name descriptive: position in the world
+    // 0x80541BDC, name descriptive: position in the world
+    atn::Vector3 ToWorldPosition(const atn::Vector3& position) const;
     // 0x80541C98, name descriptive: direction in the world
     atn::Vector3 ToWorldDirection(const atn::Vector3& direction) const;
     float ToWorldAngle(float angle) const;  // 0x80541CF4, name descriptive: angle in the world
@@ -510,7 +512,8 @@ public:
     std::string GetXmlName(const char* name) const;             // removed by the linker
     void SetLightCommandInfos();  // 0x8057625C, name descriptive: sets the LightCommandInfo of all cuts
     void CreateFromBinary(const char* name, unsigned long direct);  // reads the file of the sequence
-    bool CreateFromFileData();                                 // name descriptive: makes the sequence from the loaded file
+    // name descriptive: makes the sequence from the loaded file
+    bool CreateFromFileData();
     // The texts of the state and the kind, names descriptive.
     const char* GetTypeName() const {
         switch (mType) {

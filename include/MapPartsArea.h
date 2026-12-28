@@ -41,7 +41,8 @@ public:
 
     atn::LH_Binary mFile;       // +0x50
     const std::vector<MapArea*>& GetAreas() const { return mAreas; }  // inlined in 0x805B739C, name descriptive
-    MapArea* GetArea(unsigned int index) const { return mAreas[index]; }           // inlined there too, name descriptive
+    // inlined there too, name descriptive
+    MapArea* GetArea(unsigned int index) const { return mAreas[index]; }
     std::vector<MapArea*> mAreas;  // +0x58
     int mIsRead;                // +0x64: set once mFile is read
     unsigned int mNameCrc;      // +0x68: crc32 of the file name

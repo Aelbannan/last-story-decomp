@@ -23,7 +23,8 @@ struct PlayerPriority;
 
 // sizeof 0x1CA8. Creator 0x801CFD68, constructor 0x801CFDCC, destructor 0x801D09C0, vtable 0x807827A8.
 // A member typed int that is only cleared or tested may be a pointer or a flag; addresses name one access.
-// The names of the members are descriptive, except those with the word of a layout, csv file or debug label behind them.
+// The names of the members are descriptive, except those with the word of a layout,
+// csv file or debug label behind them.
 class CosEditProtector : public CosEditBase {
 public:
     // Values of mArmorSort and mWeaponSort. Names descriptive.
@@ -109,8 +110,10 @@ public:
 
     int IsWaiting();  // 0x801D0BAC, name descriptive: is it waiting for data
     void DrawCursor();  // 0x801D3DF4, name descriptive: draws the cursor
-    void SetBoardLayout(LayoutPart* part, ListLayout* boards, int kind, int no, int motion);  // 0x801D463C, name descriptive: layout of a board
-    // 0x801D4E74, name descriptive: name and icon of an equipped item. slot: 0 and 1 weapons, 2 and 3 armor, less than 0 nothing.
+    // 0x801D463C, name descriptive: layout of a board
+    void SetBoardLayout(LayoutPart* part, ListLayout* boards, int kind, int no, int motion);
+    // 0x801D4E74, name descriptive: name and icon of an equipped item.
+    // slot: 0 and 1 weapons, 2 and 3 armor, less than 0 nothing.
     void SetEquipItem(int playerType, atn::D2A_Task* task, int slot);
     int CanChangeWeapon(int playerType, int slot);  // 0x801D5420, name descriptive: can the weapon be changed
 
@@ -123,7 +126,8 @@ public:
     void ExecEffectSelect();  // 0x801D6390, name descriptive
     void ExecPartsSelect();  // 0x801D6560, name descriptive
     void ExecArmorHide();  // 0x801D6754, name descriptive
-    void HideArmor(int playerType, CharaTask* chara, int kind);  // 0x801D694C, name descriptive: hides or shows the armor, kind: mNakedCursor
+    // 0x801D694C, name descriptive: hides or shows the armor, kind: mNakedCursor
+    void HideArmor(int playerType, CharaTask* chara, int kind);
     void ExecEquipSelect();  // 0x801D80BC, name descriptive
     void ExecArmorSelect();  // 0x801D8560, name descriptive
     void ExecWeaponSelect();  // 0x801D8CC4, name descriptive
@@ -144,7 +148,8 @@ public:
     void ApplyColor(int color, CharaTask* chara, int playerType);  // the chosen color, if it is a new one
     void SetEffect(int playerType, CharaTask* chara, unsigned char effect);
     // Icons of the chosen colors.
-    void SetChosenColors(int playerType, CharaStatus* status, LayoutPart* part, atn::D3Anime* anime);  // 0x801D7560, name descriptive
+    // 0x801D7560, name descriptive
+    void SetChosenColors(int playerType, CharaStatus* status, LayoutPart* part, atn::D3Anime* anime);
     void fn_801D77A0(Inventory::ColorSet* colors, atn::D3AnimeInstance** icons, LayoutPart* part,
                      atn::D3AnimeInstance* anime, int playerType);  // 0x801D77A0
     void fn_801D77A0(Inventory::ColorSet* colors, atn::D3AnimeInstance** icons, LayoutPart* part, atn::D3Anime* anime,
@@ -159,11 +164,14 @@ public:
     ColorIcon* GetCursorEffect();  // 0x801D8060, name descriptive: effect under the cursor
 
     void ListArmors(int playerType);             // 0x801DD26C, name descriptive: fills mArmorItems
-    void ListWeapons(int playerType, int slot);  // 0x801E07A4, name descriptive: fills mWeaponItems and mEquippedWeaponItems
+    // 0x801E07A4, name descriptive: fills mWeaponItems and mEquippedWeaponItems
+    void ListWeapons(int playerType, int slot);
     void UpdateArmorList();                      // 0x801E6714, name descriptive
     void UpdateWeaponList();                     // 0x801E6B10, name descriptive
-    void SetEquipNames(int playerType, atn::D2A_Task* task);  // 0x801E714C, name descriptive: names and icons of the equipment
-    void SetStatusParams(int playerType, CharaStatus* status, int unused, LayoutPart* part);  // 0x801E75F8, name descriptive: shows the values
+    // 0x801E714C, name descriptive: names and icons of the equipment
+    void SetEquipNames(int playerType, atn::D2A_Task* task);
+    // 0x801E75F8, name descriptive: shows the values
+    void SetStatusParams(int playerType, CharaStatus* status, int unused, LayoutPart* part);
 
 
     // CosEditProtector3.cpp
@@ -171,22 +179,30 @@ public:
     int EquipArmor(int playerType, CharaTask* chara, const ArmorItem* item, int giveBack, int take);
     void SetEquipArmor(int playerType, int category, int number);  // 0x801DC8C8, name descriptive
     // Return the better one of two.
-    const EquipParam* GetBetterArmor(const PlayerPriority* priority, const EquipParam* a, const EquipParam* b);  // 0x801DC9A4, name descriptive
-    const ArmsParam* GetBetterWeapon(const PlayerPriority* priority, const ArmsParam* a, const ArmsParam* b);  // 0x801DCBA8, name descriptive
+    // 0x801DC9A4, name descriptive
+    const EquipParam* GetBetterArmor(const PlayerPriority* priority, const EquipParam* a, const EquipParam* b);
+    // 0x801DCBA8, name descriptive
+    const ArmsParam* GetBetterWeapon(const PlayerPriority* priority, const ArmsParam* a, const ArmsParam* b);
     // Return the best line that nobody has equipped, 0 if there is none (or nothing better than the current one).
     WeaponItem* FindBestWeapon(int playerType, int slot, int useCurrent);  // 0x801DCDAC, name descriptive
     ArmorItem* FindBestArmor(int playerType, int category, int useCurrent);  // 0x801DCE88, name descriptive
-    void EquipBestWeapon(int playerType, CharaTask* chara, int slot, int useCurrent);  // 0x801DCF60, name descriptive: best weapon
-    WeaponItem* SwapWeapon(const NewCampTask::MemberParam* member, int slot);  // 0x801DD12C, name descriptive: swaps with another member
+    // 0x801DCF60, name descriptive: best weapon
+    void EquipBestWeapon(int playerType, CharaTask* chara, int slot, int useCurrent);
+    // 0x801DD12C, name descriptive: swaps with another member
+    WeaponItem* SwapWeapon(const NewCampTask::MemberParam* member, int slot);
     // Move the cursor to the line of an equipped item, the second to a given line.
-    void SetCursorToEquipArmor(int playerType, int category, int& cursor, int& top, int reset);  // 0x801E6EF0, name descriptive
+    // 0x801E6EF0, name descriptive
+    void SetCursorToEquipArmor(int playerType, int category, int& cursor, int& top, int reset);
     // The armor version of SetCursorToWeapon, always inlined; the name is descriptive.
     void SelectArmor(const ArmorItem& item, int category, int& cursor, int& top);
-    void SetCursorToEquipWeapon(int playerType, int slot, int& cursor, int& top, int reset);  // 0x801E6FC8, name descriptive
+    // 0x801E6FC8, name descriptive
+    void SetCursorToEquipWeapon(int playerType, int slot, int& cursor, int& top, int reset);
     void SetCursorToWeapon(const WeaponItem& item, int slot, int& cursor, int& top);  // 0x801E7098, name descriptive
     // Show the skills of a weapon or an armor.
-    static void SetWeaponSkills(atn::D3Anime* anime, const ArmsParam* weapon, int known);  // 0x801E7D78, name descriptive
-    static void SetArmorSkills(atn::D3Anime* anime, const EquipParam* armor, int known);  // 0x801E7EA8, name descriptive
+    // 0x801E7D78, name descriptive
+    static void SetWeaponSkills(atn::D3Anime* anime, const ArmsParam* weapon, int known);
+    // 0x801E7EA8, name descriptive
+    static void SetArmorSkills(atn::D3Anime* anime, const EquipParam* armor, int known);
 
     atn::D3Anime* mEquipSelect;                    // +0xACC, data/d2anime/equip_select.d2a
     atn::D3Anime* mProtectorListParts;             // +0xAD0, data/d2anime/protector_list_parts.d2a
@@ -239,11 +255,16 @@ public:
     int mNakedCursor;                               // +0x1BC0, 0x801D0158: cursor of mEquipNaked
     unsigned char mUnk1BC4[0x4];                    // +0x1BC4, never used
     int mBestPlayerType;                            // +0x1BC8, 0x801D015C: player that gets the best equipment
-    int mHasEnoughArmor;                            // +0x1BCC, 0x801D0160: there is armor for everybody, no dress is given away
+    int mHasEnoughArmor;                            // +0x1BCC, 0x801D0160: there is armor for everybody,
+                                                    // no dress is given away
     atn::static_vector<PlayerColor, 7> mOtherSets;  // +0x1BD0, count and elements of 0x8 bytes: the sets of the others
-    atn::static_vector<const NewCampTask::MemberParam*, 8> mRestMembers;  // +0x1C0C, count and items, 0x801D0168; capacity up to the next known member
-    atn::static_vector<const NewCampTask::MemberParam*, 8> mDressMembers;  // +0x1C30, members that got a dress, they get their weapon at the end; the capacity is inferred from the space up to +0x1C54
-    atn::static_vector<const NewCampTask::MemberParam*, 8> mDoneMembers;  // +0x1C54, count and items, 0x801D0170; capacity up to the next known member
+    // +0x1C0C, count and items, 0x801D0168; capacity up to the next known member
+    atn::static_vector<const NewCampTask::MemberParam*, 8> mRestMembers;
+    // +0x1C30, members that got a dress, they get their weapon at the end;
+    // the capacity is inferred from the space up to +0x1C54
+    atn::static_vector<const NewCampTask::MemberParam*, 8> mDressMembers;
+    // +0x1C54, count and items, 0x801D0170; capacity up to the next known member
+    atn::static_vector<const NewCampTask::MemberParam*, 8> mDoneMembers;
     std::vector<ArmorItem> mUpperArmors;            // +0x1C78, armor "qu" (0x801D94D0), destroyed at 0x801D0A90
     std::vector<ArmorItem> mLowerArmors;            // +0x1C84, armor "ql" (0x801D94D0), destroyed at 0x801D0A64
     std::vector<ArmorItem> mWomenDresses;           // +0x1C90, armor (0x801D94D0)

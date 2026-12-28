@@ -11,8 +11,8 @@
 namespace atn {
 
 Light::Light()
-    : mChunk(0), mType(4), mPosition(0.0f, 0.0f, 0.0f), mDirection(0.0f, 1.0f, 0.0f), mDistAttnFn(GX_DA_OFF), mRadius(0.0f),
-      mColor(0.0f, 0.0f, 0.0f, 0.0f) {}
+    : mChunk(0), mType(4), mPosition(0.0f, 0.0f, 0.0f), mDirection(0.0f, 1.0f, 0.0f), mDistAttnFn(GX_DA_OFF),
+      mRadius(0.0f), mColor(0.0f, 0.0f, 0.0f, 0.0f) {}
 
 Light::Light(LightChunk* chunk) : mChunk(chunk), mType(chunk->mType) {
     SetFrame(0.0f);

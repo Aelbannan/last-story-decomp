@@ -52,7 +52,8 @@ public:
     virtual void SetGimmickState(int state);                    // slot 26, 0x8042AADC
 
     void MoveUnits(atn::Vector3& pos, atn::Vector3& prevPos);  // 0x8042AB58, name descriptive
-    void SetMotionPosition(int state);  // 0x8042AE60, name descriptive: moves mUnits to the end of the motion of the state
+    // 0x8042AE60, name descriptive: moves mUnits to the end of the motion of the state
+    void SetMotionPosition(int state);
 
 private:
     bool IsTargetLocator(const char* name) const;  // inlined in Query, descriptive name

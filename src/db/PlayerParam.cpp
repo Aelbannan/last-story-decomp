@@ -20,7 +20,8 @@ static PlayerSkillParam* sPlayerParams;
 
 void LoadPlayerParam() {
     int size;
-    char* data = atn::Loader::sInstance->ReadFile(Config::instance_->mIsDemo != 0 ? sDemoFileName : sFileName, &size, 0x20);
+    char* data =
+        atn::Loader::sInstance->ReadFile(Config::instance_->mIsDemo != 0 ? sDemoFileName : sFileName, &size, 0x20);
     sPlayerParams = new (MEMORY_TAG_3, "", "", 0) PlayerSkillParam[NUM_PLAYER_TYPES * NUM_LEVELS];
     atn::Csv csv(data, size);
     while (csv.NextLine()) {
@@ -36,7 +37,8 @@ void LoadPlayerParam() {
                 break;
             }
             // The tests for ';' and '#' are inferred, the other tables have them: '\0' alone decides, so they leave no
-            // instructions. But the compiler then joins the tests and does not optimise the loop around them, as in the game.
+            // instructions. But the compiler then joins the tests and does not
+            // optimise the loop around them, as in the game.
             if (cell[0] == ';' || cell[0] == '#' || cell[0] != '\0') {
                 continue;
             }

@@ -508,8 +508,8 @@ void Protector::StartEffect() {
     atn::EffectManager::instance_->GroupClear(this, 0, 1);
     atn::eff::nbEffGroup(this, 0);
     if (BattleTask::instance_ != 0) {
-        atn::EffectManager::instance_->PlayEfp(BattleTask::instance_->mProtectorEfp[no], &mOwner->mModel, atn::constant::VEC3_ZERO,
-                                               atn::constant::VEC3_ZERO, 1.0f);
+        atn::EffectManager::instance_->PlayEfp(BattleTask::instance_->mProtectorEfp[no], &mOwner->mModel,
+                                               atn::constant::VEC3_ZERO, atn::constant::VEC3_ZERO, 1.0f);
     }
     if (GameTask::instance_ != 0 && GameTask::instance_->IsOpenCampMenu()) {
         atn::EffectManager::instance_->mDirector.mKind = 0;

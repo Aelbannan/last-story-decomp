@@ -283,14 +283,16 @@ public:
     void WritePageLog(const atn::SimpleArray<EventScriptState>& states);
     // 0x803AB96C, name descriptive: writes a flag set from outside to the log
     void WriteFlagLog(int isGlobal, int index, int oldValue, int newValue);
-    bool CancelPointMove(const CharaTask* chara);  // 0x803ABFD4, name descriptive: removes it from mPointMoves, false if it is not there
+    // 0x803ABFD4, name descriptive: removes it from mPointMoves, false if it is not there
+    bool CancelPointMove(const CharaTask* chara);
     // Numbers of places and characters near the player that the camera can look at.
     int CountLookTargets();  // 0x803AC088, name descriptive
     int CountSeekTargets();  // 0x803AC230, name descriptive: sister of CountLookTargets for the button Seek
     // Does the camera point at the character. The line it looks along is stored if the pointer is not null.
     // 0x803AC3D8, name descriptive
     bool IsLookedAt(const CharaTask* chara, atn::Segment* line, int checkTime, float length);
-    bool IsCameraOnHiddenSphere();  // 0x803AC708, name descriptive: does the camera point at a sphere with a hidden page
+    // 0x803AC708, name descriptive: does the camera point at a sphere with a hidden page
+    bool IsCameraOnHiddenSphere();
     // 0x803AC978, name descriptive: has the character a page that the camera can start
     bool HasLookPage(const CharaTask* chara);
     void EndStoppedEvent();              // 0x803ACD08, name descriptive: ends the event that is stopped
@@ -341,7 +343,8 @@ public:
     int IsKeyPressed() const;
     CharaTask* FindCharaOfType(int type, int id) const;
     PlayerTask* GetLeader() const {
-        return mIsScriptIdSwapped != 0 ? PlayerManager::instance_->GetCharaTop() : PlayerManager::instance_->FindByCharaId(1);
+        return mIsScriptIdSwapped != 0 ? PlayerManager::instance_->GetCharaTop()
+                                       : PlayerManager::instance_->FindByCharaId(1);
     }
     int GetFlag(int type, int index) const {
         if (GameTask::instance_ == 0) {
@@ -469,7 +472,8 @@ public:
     int mUnkEC;                                        // +0xEC, only cleared
     int mFlagChanged;                                  // +0xF0, a flag was changed
     EventPageInfo* mKeyPageInfo;                       // +0xF4
-    int mLookedPageId;                                 // +0xF8, the page of the character or sphere that the camera points at
+    int mLookedPageId;                                 // +0xF8, the page of the character
+                                                       // or sphere that the camera points at
     atn::SimpleArray<EventPageInfo> mBoxes;            // +0xFC
     atn::SimpleArray<atn::ColliBox> mColliBoxes;       // +0x104
     atn::SimpleArray<EventPageInfo> mSpheres;          // +0x10C
@@ -494,6 +498,7 @@ public:
 };
 
 // 0x803ABE54: is there no wall between the point and the surface of the sphere.
-extern "C" bool IsSightClear(const atn::Vector3& start, const atn::Vector3& end, float radius);  // 0x803ABE54, name descriptive
+// 0x803ABE54, name descriptive
+extern "C" bool IsSightClear(const atn::Vector3& start, const atn::Vector3& end, float radius);
 
 #endif  // GAMEEVENTSCRIPT_H

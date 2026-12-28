@@ -20,7 +20,8 @@ namespace MP {
 class D2AMpMenuFriend : public atn::Task {
 public:
     static D2AMpMenuFriend* GetInstance() { return gD2AMpMenuFriend; }  // 0x804D5FB4, weak
-    static D2AMpMenuFriend* CreateInstance(atn::Task* parent);  // 0x804B6988, name descriptive: creates the instance when needed
+    // 0x804B6988, name descriptive: creates the instance when needed
+    static D2AMpMenuFriend* CreateInstance(atn::Task* parent);
 
     explicit D2AMpMenuFriend(atn::Task* parent);  // 0x804B69F0
     virtual ~D2AMpMenuFriend();                   // slot 0, 0x804B6D4C

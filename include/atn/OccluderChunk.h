@@ -7,8 +7,8 @@
 namespace atn {
 
 // Vertices of a model file and the parts that LayerOcclusionCPU reads. The names of the types with Stream are in
-// LastWorld_tools.rso, assigned by the four letters of the sections ('strm' and 'sdsc') and by elimination; the other names
-// are descriptive. Only the members used so far are listed.
+// LastWorld_tools.rso, assigned by the four letters of the sections ('strm' and 'sdsc') and by elimination; the other
+// names are descriptive. Only the members used so far are listed.
 
 // What a list of vertex data is.
 enum StreamType {

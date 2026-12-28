@@ -63,8 +63,8 @@ void Inventory::Destroy() {
 }
 
 Inventory::Inventory()
-    : mIsLoaded(1), mReplaceItems(1), mDropDoping(1), mUseMap(0), mMapType(-1), mMapNo(-1), mSubNo(-1), mIsMapFinished(0),
-      mMapFlag283(0), mLearnedSkill(0) {
+    : mIsLoaded(1), mReplaceItems(1), mDropDoping(1), mUseMap(0), mMapType(-1), mMapNo(-1), mSubNo(-1),
+      mIsMapFinished(0), mMapFlag283(0), mLearnedSkill(0) {
     mMoney = 1000;
     memset(mUnk6004, 0, sizeof(mUnk6004));
     memset(mGivenExp, 0, sizeof(mGivenExp));
@@ -1078,7 +1078,8 @@ int Inventory::GetWeaponRate(int id) const {
 
 unsigned int Inventory::GetTreasureBoxItemPatternFlag() const {
     unsigned int flags = 0;
-    if ((GameTask::instance_ != 0 && GameTask::instance_->mIsDungeonFinished != 0) || (mUseMap != 0 && mIsMapFinished != 0)) {
+    if ((GameTask::instance_ != 0 && GameTask::instance_->mIsDungeonFinished != 0) ||
+        (mUseMap != 0 && mIsMapFinished != 0)) {
         flags |= (db::TreasureBoxParam::FLAG_MORE_MATERIAL | db::TreasureBoxParam::FLAG_MORE_MONEY);
     }
     return flags;

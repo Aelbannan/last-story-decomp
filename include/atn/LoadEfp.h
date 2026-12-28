@@ -16,8 +16,8 @@ public:
     struct Entry {
         // 0x8024405C, weak
         Entry()
-            : mEnabled(1), mStart(0), mEnd(2000), mPosition(0.0f, 0.0f, 0.0f), mRotation(0.0f, 0.0f, 0.0f), mScale(1.0f),
-              mColor(1.0f, 1.0f, 1.0f, 1.0f), mType(0), mNodeId(0), mLocatorFlags(0), mLife(-1) {}
+            : mEnabled(1), mStart(0), mEnd(2000), mPosition(0.0f, 0.0f, 0.0f), mRotation(0.0f, 0.0f, 0.0f),
+              mScale(1.0f), mColor(1.0f, 1.0f, 1.0f, 1.0f), mType(0), mNodeId(0), mLocatorFlags(0), mLife(-1) {}
 
         int mEnabled;           // +0x00: 0 if it is not used (0x8023AE34)
         int mStart;             // +0x04: frame in which the effect begins
@@ -36,7 +36,8 @@ public:
     EfpData();  // 0x8024373C
     ~EfpData() { Release(); }
 
-    void StartLoad(const char* name);                  // 0x802437B4, name descriptive: sets mState to 1; the name is not used
+    // 0x802437B4, name descriptive: sets mState to 1; the name is not used
+    void StartLoad(const char* name);
     void Release();                                    // 0x802437C0, name descriptive: frees the entries
     int UpdateLoad(char* buffer, unsigned int size);   // 0x80243814, name descriptive: 0 once everything is loaded
     Entry& GetEntry(unsigned int no);                  // 0x802438C4, name descriptive

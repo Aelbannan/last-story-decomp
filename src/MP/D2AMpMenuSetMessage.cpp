@@ -685,9 +685,9 @@ void D2AMpMenuSetMessage::DrawSlots() {
         rect.mY += 4.0f;
         if (text != 0) {
             float offset = i == mCursor ? scroll : 0.0f;
-            atn::DrawHelper::instance_->DrawFontSideFade(rect.mX - offset, rect.mY, -5.0f, 17.0f, 17.0f,
-                                                         text, 0xFFFFFFFF, true, 1, 0.0f, false, 1, 0.0f, 0.0f, 0xFF000000,
-                                                         rect.mX - width * fade, width, fade);
+            atn::DrawHelper::instance_->DrawFontSideFade(
+                rect.mX - offset, rect.mY, -5.0f, 17.0f, 17.0f, text, 0xFFFFFFFF, true, 1, 0.0f, false, 1, 0.0f, 0.0f,
+                0xFF000000, rect.mX - width * fade, width, fade);
             if (i == mCursor && scroll > atn::Font::instance_->GetFontSizeUnicode(17.0f, text, true, 1, 0.0f)) {
                 mScrollTimer = 0.0f;
             }
@@ -794,9 +794,9 @@ void D2AMpMenuSetMessage::DrawMessageTexts() {
             const wchar_t* text = message->GetText();
             if (text != 0) {
                 float offset = i == mCursor ? scroll : 0.0f;
-                atn::DrawHelper::instance_->DrawFontSideFade(rect.mX - offset, rect.mY, -10.0f, 17.0f,
-                                                             17.0f, text, 0xFFFFFFFF, true, 1, 0.0f, false, 1, 0.0f, 0.0f,
-                                                             0xFF000000, rect.mX - textWidth * fade, textWidth, fade);
+                atn::DrawHelper::instance_->DrawFontSideFade(
+                    rect.mX - offset, rect.mY, -10.0f, 17.0f, 17.0f, text, 0xFFFFFFFF, true, 1, 0.0f, false, 1, 0.0f,
+                    0.0f, 0xFF000000, rect.mX - textWidth * fade, textWidth, fade);
                 if (i == mCursor && scroll > atn::Font::instance_->GetFontSizeUnicode(17.0f, text, true, 1, 0.0f)) {
                     mScrollTimer = 0.0f;
                 }

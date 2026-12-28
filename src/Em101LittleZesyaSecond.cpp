@@ -438,7 +438,8 @@ void Em101LittleZesyaSecond::UpdateLightSword() {
         if (mModel.GetMotionFrame(0) > 60.0f) {
             mSpreadReduction = 1.0f;
             atn::Vector3 position = mModel.GetNodeMatrix("hips")->GetTranslation();
-            for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
+            for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0;
+                 player = player->GetNext()) {
                 if (player->IsLiving()) {
                     atn::Vector3 target = player->GetModel()->GetNodeMatrix("hips")->GetTranslation();
                     atn::Vector3 direction = (target - position).GetNormalize();
@@ -533,7 +534,8 @@ void Em101LittleZesyaSecond::GetAppearPosition(atn::Vector3& position, float& an
     atn::Vector3 direction = mTarget->mPosition - mWarpCenterPoint;
     direction.Normalize();
     if (mWarpBehindTarget == 1) {
-        position = mTarget->mPosition + -direction * (mNormalAttack->mEffect.mRange + mStatus.mBaseParam.mRange) * 0.75f;
+        position = mTarget->mPosition +
+                   -direction * (mNormalAttack->mEffect.mRange + mStatus.mBaseParam.mRange) * 0.75f;
         position.y += 100.0f;
     } else {
         direction = mPosition - mWarpCenterPoint;

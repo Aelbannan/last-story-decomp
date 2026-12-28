@@ -39,8 +39,10 @@ public:
     virtual int PreDamaged(AttackInfo& info);  // slot 65 0x80254B98
 
     // The names are descriptive.
-    void ReadTextFile(const char* str, unsigned int len);  // 0x80254808, name descriptive: goes through the cells of the text file, keeps nothing
-    void CountServants();                                 // 0x802549C8, name descriptive: counts the active servants; action mode 9 without any
+    // 0x80254808, name descriptive: goes through the cells of the text file, keeps nothing
+    void ReadTextFile(const char* str, unsigned int len);
+    // 0x802549C8, name descriptive: counts the active servants; action mode 9 without any
+    void CountServants();
 
     // Inlined in Em312DarkServant (0x8030E5C8); the name is descriptive.
     atn::static_vector<Em312DarkServant*, 8>& GetServants() { return mServants; }

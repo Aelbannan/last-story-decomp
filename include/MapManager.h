@@ -43,8 +43,10 @@ public:
     void ForEachArea(const AreaCallback& callback, void*);  // 0x80491528, name descriptive
 
     MapArea* FindArea(atn::Sphere sphere);  // 0x804918A4
-    atn::Color GetMagicColor(const atn::Sphere& sphere);      // 0x80491D50, name descriptive: value 2 of the area, or ones
-    atn::Color GetMagicCircleColor(const atn::Sphere& sphere);  // 0x80491DF8, name descriptive: value 3 of the area, or ones
+    // 0x80491D50, name descriptive: value 2 of the area, or ones
+    atn::Color GetMagicColor(const atn::Sphere& sphere);
+    // 0x80491DF8, name descriptive: value 3 of the area, or ones
+    atn::Color GetMagicCircleColor(const atn::Sphere& sphere);
 
     // Inlined in 0x80145334, the name is descriptive.
     const atn::static_vector<MapTask*, 64>& GetMaps() const { return mMapTasks; }

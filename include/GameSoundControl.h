@@ -32,7 +32,8 @@ public:
     void UpdateSituationBgm();                            // 0x803CDF84, name descriptive
     void fn_803CE070();                                   // 0x803CE070, empty
     int GetBgmPosition(unsigned int sound) const;         // 0x803CE074, name descriptive, saved position in ms, or -1
-    int SaveBgmPosition(unsigned int sound, int position);  // 0x803CE0B4, name descriptive, saves position of up to 4 pieces of music
+    // 0x803CE0B4, name descriptive, saves position of up to 4 pieces of music
+    int SaveBgmPosition(unsigned int sound, int position);
 
     // 0x803CE148, name in LastWorld_tools.rso; GameTask takes this one of the two if the map is not like a town.
     static unsigned int GetSoundHeapSizeDungeon();

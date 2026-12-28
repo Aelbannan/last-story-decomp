@@ -17,7 +17,8 @@ typedef float (*WordWrapWidthCallback)(wchar_t c, const wchar_t** text, float si
 std::wstring WrapText(const wchar_t* text, float width, float size, bool proportional, int font, float spacing,
                       atn::WordWrapWidthCallback callback, bool oneCharacter);  // 0x800DFB40, name descriptive
 // The same with one string for each line.
+// 0x800E0000, name descriptive
 void WrapTextLines(std::vector<std::wstring>& lines, const wchar_t* text, float width, float size,
-                            bool proportional, int font, float spacing, atn::WordWrapWidthCallback callback);  // 0x800E0000, name descriptive
+                            bool proportional, int font, float spacing, atn::WordWrapWidthCallback callback);
 
 #endif  // ATN_WORDWRAP_H

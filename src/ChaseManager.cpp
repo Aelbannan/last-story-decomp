@@ -81,9 +81,9 @@ ChaseManager* ChaseManager::SetTask(atn::Task* parent) {
 }
 
 ChaseManager::ChaseManager(atn::Task* parent)
-    : atn::Task(parent), mState(STATE_STOPPED), mLostGuardNum(0), mChaseGuardNum(0), mCaughtGuardNum(0), mFrame(0), mTargetPointId(0),
-      mTargetPosition(0.0f, 0.0f, 0.0f), mFoundGuard(0), mFoundPlayer(0), mUnk1A4(1.0f, 1.0f, 1.0f, 1.0f),
-      mEffFrame(-1.0f), mDirectionDraw(0), mDirectionType(0), mMiniMapIconNo(-1) {
+    : atn::Task(parent), mState(STATE_STOPPED), mLostGuardNum(0), mChaseGuardNum(0), mCaughtGuardNum(0), mFrame(0),
+      mTargetPointId(0), mTargetPosition(0.0f, 0.0f, 0.0f), mFoundGuard(0), mFoundPlayer(0),
+      mUnk1A4(1.0f, 1.0f, 1.0f, 1.0f), mEffFrame(-1.0f), mDirectionDraw(0), mDirectionType(0), mMiniMapIconNo(-1) {
     mMarkEffs[0].LoadRequest("ef_ui009a.eff");
     mArrowEffs[0].LoadRequest("ef_ui010b.eff");
     mNearEffs[0].LoadRequest("ef_ui010c.eff");
@@ -122,7 +122,8 @@ void ChaseManager::FoundPlayer(ChaserGuard* guard, PlayerTask* player) {
         mFoundFrame = 0;
         mState = STATE_FOUND;
         mFoundPlayer = player;
-        player->StartChaseCaught(guard, Config::instance_->mChase.mReleaseSwingCount, Config::instance_->mChase.mCapturedTime);
+        player->StartChaseCaught(guard, Config::instance_->mChase.mReleaseSwingCount,
+                                 Config::instance_->mChase.mCapturedTime);
         GameTask::instance_->mIsChased = 1;
         for (unsigned int i = 0; i < mPlayers.size(); i++) {
             if (mPlayers[i] != mFoundPlayer) {
@@ -233,7 +234,8 @@ void ChaseManager::Execute() {
         PSVECCrossProduct((const Vec*)&view, (const Vec*)&up, (Vec*)&axis);
         PSMTXRotAxisRad(axisMatrix.m, (const Vec*)&axis, Config::instance_->mChase.mDirectionAngle);
         mMarkMatrix = axisMatrix.GetPreMultiplied(atn::TransMatrix(position));
-        mArrowMatrix = atn::EulerMatrix(rotation).GetPreMultiplied(axisMatrix).GetPreMultiplied(atn::TransMatrix(position));
+        mArrowMatrix =
+            atn::EulerMatrix(rotation).GetPreMultiplied(axisMatrix).GetPreMultiplied(atn::TransMatrix(position));
 
         atn::EffectManager::instance_->GroupClrFlag(this, 0, atn::eff::Emitter::FLAG_STOPPED);
         if (distance < 15.0f) {

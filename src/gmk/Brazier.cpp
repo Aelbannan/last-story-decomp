@@ -296,8 +296,8 @@ int Brazier::ScriptTrigger(ScriptParam* param) {
         if (BattleTask::instance_ != 0) {
             BattleTask::instance_->SetDisableSP(1);
             BattleTask* battle = BattleTask::instance_;
-            battle->Explode(attacker, db::GetSkill(mExplodeSkill), battle->GetHitId(), mPosition, mRotation, 4.0f, 0, 30,
-                            -1, -1, 1.0f);
+            battle->Explode(attacker, db::GetSkill(mExplodeSkill), battle->GetHitId(), mPosition, mRotation, 4.0f, 0,
+                            30, -1, -1, 1.0f);
             BattleTask::instance_->SetDisableSP(0);
         }
         mResetTimer = mResetTime;

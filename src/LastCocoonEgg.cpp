@@ -346,16 +346,16 @@ void LastCocoonEgg::Execute() {
 
 inline void LastCocoonEgg::UpdateFilter() {
     mCurrentScreenEffect.mBloom.mEnabled = 1;
-    mCurrentScreenEffect.mBloom.mColor[0] =
-        Lerp(mCurrentScreenEffect.mBloom.mColor[0], mScreenEffects[mScreenEffectIndex].mBloom.mColor[0], mScreenEffectRate);
+    mCurrentScreenEffect.mBloom.mColor[0] = Lerp(
+        mCurrentScreenEffect.mBloom.mColor[0], mScreenEffects[mScreenEffectIndex].mBloom.mColor[0], mScreenEffectRate);
     atn::RenderConfig::instance_->mBloom = mCurrentScreenEffect.mBloom;
     mCurrentScreenEffect.mColor.mEnabled = 1;
-    mCurrentScreenEffect.mColor.mRow[0] = atn::Lerp(mCurrentScreenEffect.mColor.mRow[0],
-                                                    mScreenEffects[mScreenEffectIndex].mColor.mRow[0], mScreenEffectRate);
-    mCurrentScreenEffect.mColor.mRow[1] = atn::Lerp(mCurrentScreenEffect.mColor.mRow[1],
-                                                    mScreenEffects[mScreenEffectIndex].mColor.mRow[1], mScreenEffectRate);
-    mCurrentScreenEffect.mColor.mRow[2] = atn::Lerp(mCurrentScreenEffect.mColor.mRow[2],
-                                                    mScreenEffects[mScreenEffectIndex].mColor.mRow[2], mScreenEffectRate);
+    mCurrentScreenEffect.mColor.mRow[0] = atn::Lerp(
+        mCurrentScreenEffect.mColor.mRow[0], mScreenEffects[mScreenEffectIndex].mColor.mRow[0], mScreenEffectRate);
+    mCurrentScreenEffect.mColor.mRow[1] = atn::Lerp(
+        mCurrentScreenEffect.mColor.mRow[1], mScreenEffects[mScreenEffectIndex].mColor.mRow[1], mScreenEffectRate);
+    mCurrentScreenEffect.mColor.mRow[2] = atn::Lerp(
+        mCurrentScreenEffect.mColor.mRow[2], mScreenEffects[mScreenEffectIndex].mColor.mRow[2], mScreenEffectRate);
     atn::RenderConfig::instance_->SetColorMatrix(mCurrentScreenEffect.mColor);
 }
 
@@ -464,7 +464,8 @@ void LastCocoonEgg::UpdateLightColor() {
             }
             color.a = 1.0f;
         }
-        mModel.SetMaterialColor("light", color, atn::Color(material->GetSpecColor()), atn::Color(material->GetAmbColor()));
+        mModel.SetMaterialColor("light", color, atn::Color(material->GetSpecColor()),
+                                atn::Color(material->GetAmbColor()));
     }
 }
 
@@ -505,7 +506,8 @@ void LastCocoonEgg::UpdateDrain() {
                     effect->mMatrix.SetTranslation(effect->mPosition);
                     effect->mUsed = 1;
                     atn::eff::nbEffGroup(effect, 0);
-                    atn::EffectManager::instance_->PlayEx(&mBs034b01Eff, -1, 5, &effect->mMatrix, 0, 0, 1.0f, 0, 0, -1, 1);
+                    atn::EffectManager::instance_->PlayEx(&mBs034b01Eff, -1, 5, &effect->mMatrix, 0, 0, 1.0f, 0, 0, -1,
+                                                          1);
                     atn::SE::Play("SE_EM206_024", mPosition, 1.0f, 0, -1);
                 }
             }
@@ -609,8 +611,8 @@ void LastCocoonEgg::UpdateExplosion() {
             atn::EffectManager::instance_->PlayEfp(mBs040cEfp, mExplodePosition, mExplodeRotation, 1.0f);
         }
     } else if (mActionTimer > 15) {
-        BattleTask::Order()->Explode(this, db::GetSkill(0x5AA), mHitId, mExplodePosition, mExplodeRotation, 0.0f, 0, 30, -1, -1,
-                                       1.0f);
+        BattleTask::Order()->Explode(this, db::GetSkill(0x5AA), mHitId, mExplodePosition, mExplodeRotation, 0.0f, 0, 30,
+                                     -1, -1, 1.0f);
         EndAction();
     }
 }

@@ -34,9 +34,12 @@ public:
 
     void Clear();
     void Update();
-    void Start(const atn::Vector3& position, const atn::Vector3& normal);        // 0x8031D6DC, name descriptive: starts a trail
-    void AddLine(const atn::Vector3& position);                                  // 0x8031E078, name descriptive: adds a line
-    void MoveEnd(const atn::Vector3& position, const atn::Vector3& normal);      // 0x8031E8BC, name descriptive: moves the end of the trail
+    // 0x8031D6DC, name descriptive: starts a trail
+    void Start(const atn::Vector3& position, const atn::Vector3& normal);
+    // 0x8031E078, name descriptive: adds a line
+    void AddLine(const atn::Vector3& position);
+    // 0x8031E8BC, name descriptive: moves the end of the trail
+    void MoveEnd(const atn::Vector3& position, const atn::Vector3& normal);
 
     int mActive;                      // +0x04, 0x8031D520
     const atn::EffFile* mLineEffect;  // +0x08, 0x8031B97C

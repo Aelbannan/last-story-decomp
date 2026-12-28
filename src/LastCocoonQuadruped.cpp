@@ -148,10 +148,10 @@ inline void LastCocoonQuadruped::StartFall() {
 }
 
 LastCocoonQuadruped::LastCocoonQuadruped(atn::Task* parent, const gs::NpcSetPoint* point)
-    : EnemyTask(parent, point->mCharaId), mTarget(0), mActionState(0), mActionTimer(0), mMoveState(0), mEscapeCount(0), mUnk14CC(0),
-      mEscapePosition(0.0f, 0.0f, 0.0f), mEscapeRotation(0.0f, 0.0f, 0.0f), mRoarDone(0), mVictim(0), mCatchCount(1), mHoldChara(0),
-      mHoldHitCount(0), mGimmickPosition(0.0f, 0.0f, 0.0f), mFrameMove(0.0f, 0.0f, 0.0f), mDiveTarget(0), mBodyTurn(0.0f, 0.0f, 0.0f),
-      mBattleEffectOn(0), mCameraActive(0), mDebugDisp(0) {
+    : EnemyTask(parent, point->mCharaId), mTarget(0), mActionState(0), mActionTimer(0), mMoveState(0), mEscapeCount(0),
+      mUnk14CC(0), mEscapePosition(0.0f, 0.0f, 0.0f), mEscapeRotation(0.0f, 0.0f, 0.0f), mRoarDone(0), mVictim(0),
+      mCatchCount(1), mHoldChara(0), mHoldHitCount(0), mGimmickPosition(0.0f, 0.0f, 0.0f), mFrameMove(0.0f, 0.0f, 0.0f),
+      mDiveTarget(0), mBodyTurn(0.0f, 0.0f, 0.0f), mBattleEffectOn(0), mCameraActive(0), mDebugDisp(0) {
     mBoss = 1;
     Event::String path("database/chara/special/");
     Event::String name("db_last_cocoon.csv");
@@ -175,7 +175,8 @@ LastCocoonQuadruped::LastCocoonQuadruped(atn::Task* parent, const gs::NpcSetPoin
 
 bool LastCocoonQuadruped::Query() {
     if (!IsLoading() && !mParamFile.IsLoading() && !mBs042aEfp.IsLoading() && !mBs043aEfp.IsLoading() &&
-        !mSk043c01Eff.IsLoading() && !mSk043aEfp.IsLoading() && !mSk043g01Eff.IsLoading() && !mSk043g02Eff.IsLoading()) {
+        !mSk043c01Eff.IsLoading() && !mSk043aEfp.IsLoading() && !mSk043g01Eff.IsLoading() &&
+        !mSk043g02Eff.IsLoading()) {
         mStatus.mImmuneCondition |= CharaStatus::COND_STONE | CharaStatus::COND_PARALYSIS | CharaStatus::COND_SHADE;
         mStatus.mImmuneCondition |= CharaStatus::COND_CHARM;
         mStatus.mImmuneCondition |= CharaStatus::COND_POISON | CharaStatus::COND_SLOW | CharaStatus::COND_SLEEP |
@@ -811,7 +812,8 @@ void LastCocoonQuadruped::SelectAction() {
                             no = gimmick->GetNo();
                             atn::Vector3 direction = position - mPosition;
                             float length = direction.GetLength();
-                            float angle = atn::NormalizeDegree(atn::RadToDeg(atn::GetRotationFromDirection(direction.GetNormalize()).y - GetRotation().y));
+                            float angle = atn::NormalizeDegree(atn::RadToDeg(
+                                atn::GetRotationFromDirection(direction.GetNormalize()).y - GetRotation().y));
                             if (atn::Abs(angle) <= 360.0f && length < 100.0f) {  // the angle is always smaller
                                 isFound = true;
                                 break;
@@ -847,7 +849,8 @@ void LastCocoonQuadruped::SelectAction() {
         // BUG: goes on after StartNormal, also when mVictim is 0.
         atn::Vector3 direction = mVictim->GetPosition() - mPosition;
         float length = difference.GetLength();  // to mTarget, not to mVictim
-        float angle = atn::NormalizeDegree(atn::RadToDeg(atn::GetRotationFromDirection(direction.GetNormalize()).y - GetRotation().y));
+        float angle = atn::NormalizeDegree(
+            atn::RadToDeg(atn::GetRotationFromDirection(direction.GetNormalize()).y - GetRotation().y));
         if (atn::Abs(angle) <= 45.0f && length < 100.0f) {
             atn::Vector3 start = mPosition;
             start.y += 10.0f;
@@ -911,7 +914,8 @@ void LastCocoonQuadruped::UpdateDeath() {
     }
 }
 
-// Removed by the linker. Reconstructed from the texts "ef_eye" and "" at 0x8075526B, after LastCocoonImago::UpdateDown; the name and body are not proven.
+// Removed by the linker. Reconstructed from the texts "ef_eye" and "" at 0x8075526B, after LastCocoonImago::UpdateDown;
+// the name and body are not proven.
 void LastCocoonQuadruped::ControlThrust() {
     PlayerTask* player = PlayerManager::instance_->GetCharaTop();
     atn::Vector3 difference = mModel.GetNodeMatrix("ef_eye")->GetTranslation() - player->mPosition;
@@ -979,7 +983,8 @@ void LastCocoonQuadruped::UpdateJump() {
     const db::Skill* skill = db::GetSkill(0x5B4);
     BattleTask::instance_->Attack(0, 0, this, skill, mHitId, 0.0f, 30, -1);
     if (mDebugDisp != 0) {
-        atn::DrawHelper::instance_->DrawLineSphere(mPosition, mStatus.mBaseParam.mRange + skill->mEffect.mRange, 0.0f, 0xFFFF0000);
+        atn::DrawHelper::instance_->DrawLineSphere(mPosition, mStatus.mBaseParam.mRange + skill->mEffect.mRange, 0.0f,
+                                                   0xFFFF0000);
     }
 }
 
@@ -995,7 +1000,8 @@ void LastCocoonQuadruped::UpdateJumpBeforeCatch() {
     const db::Skill* skill = db::GetSkill(0x5B4);
     BattleTask::instance_->Attack(0, 0, this, skill, mHitId, 0.0f, 30, -1);
     if (mDebugDisp != 0) {
-        atn::DrawHelper::instance_->DrawLineSphere(mPosition, mStatus.mBaseParam.mRange + skill->mEffect.mRange, 0.0f, 0xFFFF0000);
+        atn::DrawHelper::instance_->DrawLineSphere(mPosition, mStatus.mBaseParam.mRange + skill->mEffect.mRange, 0.0f,
+                                                   0xFFFF0000);
     }
 }
 

@@ -75,8 +75,8 @@ inline void Dialog::SetPlaces() {
 }
 
 Dialog::Dialog(atn::Task* parent)
-    : atn::Task(parent), mTextState(0), mTextWait(-1), mSavedFlag(0), mLastPlace(-1), mFilterFrame(-1), mIsTextComplete(0),
-      mIsStarted(0) {
+    : atn::Task(parent), mTextState(0), mTextWait(-1), mSavedFlag(0), mLastPlace(-1), mFilterFrame(-1),
+      mIsTextComplete(0), mIsStarted(0) {
     for (int i = 0; i < 4; i++) {
         mPlaces[i].mRate = &sPlaceInfos[i];
         mPlaces[i].mHead = 0;
@@ -359,7 +359,8 @@ void Dialog::UpdateInput() {
             }
         }
     }
-    if (mTextState == 1 && atn::TextAnimation::instance_->GetFade() <= -1 && atn::TextAnimation::instance_->IsShownAll()) {
+    if (mTextState == 1 && atn::TextAnimation::instance_->GetFade() <= -1 &&
+        atn::TextAnimation::instance_->IsShownAll()) {
         Manager::s_Instance->SkipDialogCut();
         atn::TextAnimation::instance_->ShowAll();
         mTextState = 2;

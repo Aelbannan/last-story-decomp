@@ -9,7 +9,8 @@ namespace MP {
 class CryptMP : public atn::net::Crypt {
 public:
     CryptMP() : mProcessedFlag(0), mSourceBuffer(0), mDestBuffer(0) {
-        mSourceBuffer = (char*)atn::MemoryManager::Instance()->Alloc(getBlockSize() * 2 + 1, 4, MEMORY_TAG_5, "", "", 0);
+        mSourceBuffer =
+            (char*)atn::MemoryManager::Instance()->Alloc(getBlockSize() * 2 + 1, 4, MEMORY_TAG_5, "", "", 0);
         mDestBuffer = (char*)atn::MemoryManager::Instance()->Alloc(getBlockSize() + 1, 4, MEMORY_TAG_5, "", "", 0);
     }
     virtual ~CryptMP();

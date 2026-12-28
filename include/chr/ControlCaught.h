@@ -11,7 +11,8 @@ namespace chr {
 // Vtable 0x8077F210.
 class ControlCaught : public ControlBase {
 public:
-    ControlCaught(CharaTask* owner, atn::Matrix3x4* node, int releaseSwingCount, int motionNo, int releaseMotionNo);  // 0x801A2290
+    // 0x801A2290
+    ControlCaught(CharaTask* owner, atn::Matrix3x4* node, int releaseSwingCount, int motionNo, int releaseMotionNo);
     virtual int Execute();  // slot 1, 0x801A2414
     virtual boost::function<void()> GetNextFunc() const;  // slot 2, 0x801A24E4
     virtual void Cancel();  // slot 5, 0x801A24E0

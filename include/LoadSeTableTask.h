@@ -43,8 +43,8 @@ public:
         return IsChildTaskAllQueried();
     }
 
-    // Inlined in Query, the name is descriptive. The calls that stay in 0x803EEEDC and those that do not show the two levels,
-    // and the size is read before the buffer because the arguments are evaluated from the right.
+    // Inlined in Query, the name is descriptive. The calls that stay in 0x803EEEDC and those that do not show the two
+    // levels, and the size is read before the buffer because the arguments are evaluated from the right.
     void Load(const char* buf, unsigned int size) {
         atn::Csv csv(buf, size);
         csv.SetData(buf, size);

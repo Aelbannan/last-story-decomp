@@ -768,8 +768,8 @@ struct Com109 : gs::Command {  // セーブ画面開く
 };
 }  // namespace
 
-// Unused table, the compiler dropped it. Known only from the two texts at 0x8074E440 in front of all others: they are the
-// ones that later tables use again. Entries with other texts would leave no trace, so the list may be incomplete.
+// Unused table, the compiler dropped it. Known only from the two texts at 0x8074E440 in front of all others: they are
+// the ones that later tables use again. Entries with other texts would leave no trace, so the list may be incomplete.
 static const char* const sUnusedNames[] = {"NONE", "ショップ"};
 
 // Names of the commands.
@@ -1433,7 +1433,8 @@ void GameEventScript::CreateLists() {
 }
 
 // Always inlined, in the destructor (0x80394320). It stands behind 0x80394C68: the strings of the Create
-// functions come out in reverse order, and those for EventScriptState are the first (0x8087DD40). The name is descriptive.
+// functions come out in reverse order, and those for EventScriptState are the first (0x8087DD40).
+// The name is descriptive.
 void GameEventScript::CreateLogStates() {
     if (mNpcStates.size() == 0) {
         mNpcStates.Create(mScene->mNpcSetPointList.size(), MEMORY_TAG_1);
@@ -1467,7 +1468,8 @@ void GameEventScript::fn_803957F0(int id) {
 template <typename T>
 int GameEventScript::GetPageNo(const T& place) {
     if (place.mPageMode != 0 && GameTask::instance_ != 0) {
-        bool isOn = GameTask::instance_->mIsDungeonFinished != 0 ? (place.mPageMode & 2) != 0 : (place.mPageMode & 1) != 0;
+        bool isOn =
+            GameTask::instance_->mIsDungeonFinished != 0 ? (place.mPageMode & 2) != 0 : (place.mPageMode & 1) != 0;
         if (!isOn) {
             return -1;
         }
@@ -1533,7 +1535,8 @@ void GameEventScript::UpdatePages(const atn::SimpleArray<gs::NpcSetPoint>& point
                 }
             } else if (no != infos[i].mPage && (chara != 0 || player == 0 || point.mId != player->mScriptID)) {
                 if (no >= 0) {
-                    if ((chara->mAiType != chara->GetType() || point.mPageAiNo != chara->mAiNo) && point.mPageAiNo != 0) {
+                    if ((chara->mAiType != chara->GetType() || point.mPageAiNo != chara->mAiNo) &&
+                        point.mPageAiNo != 0) {
                         chara->SetAITable(chara->GetType(), point.mPageAiNo);
                     }
                     if (chara->IsFreezeTask()) {
@@ -2108,7 +2111,8 @@ void GameEventScript::StartSpherePages() {
                             PlayEventSe(5, 1.0f);
                         }
                         if (!isLockOn && distance < 1200.0f) {
-                            if (IsSightClear(line.mStart, sphere.mCenter, sphere.mRadius) || (GameTask::instance_ != 0 && GameTask::instance_->GetGlobalFlag(0xCE) != 0)) {
+                            if (IsSightClear(line.mStart, sphere.mCenter, sphere.mRadius) ||
+                                (GameTask::instance_ != 0 && GameTask::instance_->GetGlobalFlag(0xCE) != 0)) {
                                 atn::Vector3 screen(center.x, center.y, screen0.z);
                                 GameUI::instance_->AddTargetLock(target.mCenter, screen, size, distance);
                             }
@@ -2305,17 +2309,20 @@ void GameEventScript::Draw() {
         if (mIsRunning != 0) {
             char text[0x100];
             sprintf(text, "%s  ID:%d  PAGE:%d", sTriggerNames[mTriggerType], mId, mPage + 1);
-            atn::DrawHelper::instance_->DrawFont(330.0f, 240.0f, 0.0f, 14.0f, 14.0f, text, 0xFFFFFFFF, false, 0, 0.0f, false);
+            atn::DrawHelper::instance_->DrawFont(330.0f, 240.0f, 0.0f, 14.0f, 14.0f, text, 0xFFFFFFFF, false, 0, 0.0f,
+                                                 false);
             if (mCurrentPage != 0 && mCommand != 0) {
                 sprintf(text, "COM:%s", sCommandNames[mCommand->mId]);
-                atn::DrawHelper::instance_->DrawFont(330.0f, 254.0f, 0.0f, 14.0f, 14.0f, text, 0xFFFFFFFF, true, 1, 0.0f, false);
+                atn::DrawHelper::instance_->DrawFont(330.0f, 254.0f, 0.0f, 14.0f, 14.0f, text, 0xFFFFFFFF, true, 1,
+                                                     0.0f, false);
             }
         }
     }
 }
 
-// 0x8039BDB4. Reads the head of the file step by step. That is an inference: Query keeps the call of this function, so it
-// has more than the 14 statements up to which the compiler inlines, and a read through the members of ScriptFile has less.
+// 0x8039BDB4. Reads the head of the file step by step. That is an inference: Query keeps the call of this function, so
+// it has more than the 14 statements up to which the compiler inlines,
+// and a read through the members of ScriptFile has less.
 void GameEventScript::AddAddresses(int index, const ScriptFile* file, unsigned int size) {
     const char* data = (const char*)file;
     data += sizeof(int);  // mUnk00
@@ -2428,8 +2435,8 @@ bool GameEventScript::IsMessage(const gs::Command* command) {
     return false;
 }
 
-// Always inlined in Execute. It stands here because its table (0x8078A80C) lies between the jump tables of 0x80399734 and
-// 0x8039CF8C. The name is descriptive.
+// Always inlined in Execute. It stands here because its table (0x8078A80C) lies between the jump tables of 0x80399734
+// and 0x8039CF8C. The name is descriptive.
 bool GameEventScript::ContinueCommand() {
     static const ExecFunc waitFuncs[] = {
         0,
@@ -3563,7 +3570,8 @@ static inline void StartBlend(Event::Camera* camera, const atn::Camera& from, fl
     camera->mGameBlendTime = 0.0f;
 }
 
-bool StartEventAtPoint(int id, int notifyFlag, int pointId, const db::Event::Table::Entry* info) {  // 0x803A11D8, name descriptive
+// 0x803A11D8, name descriptive
+bool StartEventAtPoint(int id, int notifyFlag, int pointId, const db::Event::Table::Entry* info) {
     bool started = false;
     GameScene* scene = GameTask::Order() != 0 ? GameTask::Order()->mScene : 0;
     if (Event::Manager::s_Instance->IsMain(id)) {
@@ -3617,7 +3625,8 @@ bool StartEventAtPoint(int id, int notifyFlag, int pointId, const db::Event::Tab
     Event::Manager::s_Instance->SetAutoLightFix(info->mAutoLightFixType, info->mAutoLightFixRatio);
     Event::Manager::s_Instance->SetAutoLightFixIntensity(info->mKeyIntensity, info->mAmbientIntensity);
     if (info->mStartType == 2) {
-        StartBlend(&Event::Manager::s_Instance->mCameras[Event::Manager::s_Instance->mActiveCamera], GameTask::Order()->mCamera.mCamera, 30.0f);
+        StartBlend(&Event::Manager::s_Instance->mCameras[Event::Manager::s_Instance->mActiveCamera],
+                   GameTask::Order()->mCamera.mCamera, 30.0f);
     }
     if (GameTask::Order()->mFadeState == GameTask::FADE_COLOR) {
         float depth = -9.0f;
@@ -3652,8 +3661,8 @@ bool StopEventById(int id, int unlockPlayer, int skip) {
             atn::RenderManager::instance_->mLayers[4]->SetEnabled(1);
         }
         if (id == 1316) {
-            for (PlayerTask* task = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetCharaTop() : 0; task != 0;
-                 task = task->GetNext()) {
+            for (PlayerTask* task = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetCharaTop() : 0;
+                 task != 0; task = task->GetNext()) {
                 task->ClearAttackers();
             }
         }
@@ -3771,8 +3780,8 @@ void GameEventScript::WaitComStartStopEvent(ExecResult& result, const gs::Comman
                 break;
             case 2:
                 GameTask::instance_->StartFadeCapture(-1, 0xFFFFFF, 5, 0, 10);
-                GameTask::instance_->mCamera.StartInterpolation(Event::Manager::s_Instance->mCameras[Event::Manager::s_Instance->mActiveCamera],
-                                                              0.05f);
+                GameTask::instance_->mCamera.StartInterpolation(
+                    Event::Manager::s_Instance->mCameras[Event::Manager::s_Instance->mActiveCamera], 0.05f);
                 GameTask::instance_->mCamera.StartRollBack(1, 1, -1.0f);
                 break;
             default:
@@ -4061,7 +4070,8 @@ void GameEventScript::WaitComControlChara(ExecResult& result, const gs::Command*
         case Com041::CONTROL_MOVE_TO_WARP_POINT:
         case Com041::CONTROL_FACE_WARP_POINT:
         case Com041::CONTROL_FACE_ATTENTION_POINT:
-            if (chara->mInertia > 0.1f && (chara->mPrevPositions[1] - chara->mPrevPositions[0]).GetSquareLength() < 1.0f) {
+            if (chara->mInertia > 0.1f &&
+                (chara->mPrevPositions[1] - chara->mPrevPositions[0]).GetSquareLength() < 1.0f) {
                 mComFrame++;
                 if (mComFrame > 45 && !chara->CheckFlag(CharaTask::CHARA_FLAG_PASS_WALLS)) {
                     mUnkB8 = chara->CheckFlag(CharaTask::CHARA_FLAG_PASS_WALLS);
@@ -4071,7 +4081,8 @@ void GameEventScript::WaitComControlChara(ExecResult& result, const gs::Command*
                     switch (com->mType) {
                     case Com041::CONTROL_MOVE_TO_CHARA: {
                         CharaTask* target = GetChara(com->mTargetType, com->mTargetId);
-                        float distance = MAX(com->mDistance, 5.0f + (chara->GetCollisionRadius() + target->GetCollisionRadius()));
+                        float distance = MAX(com->mDistance,
+                                             5.0f + (chara->GetCollisionRadius() + target->GetCollisionRadius()));
                         atn::Vector3 direction = chara->GetPosition() - target->GetPosition();
                         if (!(atn::Abs(direction.GetSquareLength()) < FLT_EPSILON)) {
                             direction.Normalize();
@@ -4216,7 +4227,8 @@ void GameEventScript::ExecComTerrainInteraction(ExecResult& result, const gs::Co
                         mScene->FindInteractionConnect(gs::InteractionPoint::KIND_DIVE_INTO_WATER, place->mId);
                     if (pair != 0) {
                         const gs::InteractionPoint* other = &mScene->mInteractionPointList[pair->mTo];
-                        player->StartDiveIntoWater(player->mPosition, player->GetPosition() + (other->mPosition - place->mPosition));
+                        player->StartDiveIntoWater(player->mPosition,
+                                                   player->GetPosition() + (other->mPosition - place->mPosition));
                     }
                 }
                 break;
@@ -6220,8 +6232,10 @@ void GameEventScript::ExecComExp(ExecResult& result, const gs::Command* command)
         if (param != 0) {
             const db::ChapterTable* chapter = GameTask::instance_ != 0 ? GameTask::instance_->mChapter : 0;
             int bonus = 0;
-            if (Config::instance_->mPlayer.mLevelCorrection != 0 && db::GetGrowthCurve(param->mGrowthCurveId) != 0 && chapter != 0) {
-                const Config::DifficultyInfo& difficulty = Config::instance_->mDifficulty[Config::instance_->mCurrentLevel];
+            if (Config::instance_->mPlayer.mLevelCorrection != 0 && db::GetGrowthCurve(param->mGrowthCurveId) != 0 &&
+                chapter != 0) {
+                const Config::DifficultyInfo& difficulty =
+                    Config::instance_->mDifficulty[Config::instance_->mCurrentLevel];
                 bonus = (int)(chapter->mAddLevel * difficulty.mLevelMul + 0.2f);
                 bonus += difficulty.mLevelAdd;
             }
@@ -6741,11 +6755,9 @@ int GameEventScript::CountPlaces(const atn::SimpleArray<T>& places, atn::SimpleA
                     if (player != 0 && !player->mHide) {
                         offset = 2.0f;
                     }
-                    if (atn::ColliList::GetInstance()->FindSegmentHitPosition(0, position + direction * offset,
-                                                                              place.mPosition - direction * place.mRadius * 1.2f,
-                                                                              atn::ColliAttribute::FLAG_PASS_SIGHT |
-                                                                              atn::ColliList::QUERY_NO_CHARA, 0,
-                                                                              0) == 0 ||
+                    if (atn::ColliList::GetInstance()->FindSegmentHitPosition(
+                            0, position + direction * offset, place.mPosition - direction * place.mRadius * 1.2f,
+                            atn::ColliAttribute::FLAG_PASS_SIGHT | atn::ColliList::QUERY_NO_CHARA, 0, 0) == 0 ||
                         (GameTask::instance_ != 0 && GameTask::instance_->GetGlobalFlag(0xCE) != 0)) {
                         count++;
                     }
@@ -6804,7 +6816,10 @@ void GameEventScript::FindKeyPage(Manager* manager, const atn::SimpleArray<gs::N
                 gs::EventScript* page = FindPage(point.mPages[infos[i].mPage]);
                 if (page != 0 && page->mTrigger == gs::EventScript::TRIGGER_KEY) {
                     atn::Vector3 direction = chara->mPosition - player->mPosition;
-                    float distance = direction.GetSquareLength(); if (!(atn::Abs(distance) < FLT_EPSILON)) { direction.Normalize(); }
+                    float distance = direction.GetSquareLength();
+                    if (!(atn::Abs(distance) < FLT_EPSILON)) {
+                        direction.Normalize();
+                    }
                     bool canStart = false;
                     if (distance < 400.0f && direction.Dot(playerDirection) > 0.1f) {
                         canStart = true;
@@ -7035,7 +7050,8 @@ void GameEventScript::StartPages(Manager* manager, const atn::SimpleArray<gs::Np
                                 PlayEventSe(5, 1.0f);
                             }
                             if (!isLockOn && distance < 1200.0f) {
-                                if (IsSightClear(line.mStart, shape.mEnd, shape.mRadius) || (GameTask::instance_ != 0 && GameTask::instance_->GetGlobalFlag(0xCE) != 0)) {
+                                if (IsSightClear(line.mStart, shape.mEnd, shape.mRadius) ||
+                                    (GameTask::instance_ != 0 && GameTask::instance_->GetGlobalFlag(0xCE) != 0)) {
                                     atn::Vector3 screen(center.x, center.y, screen0.z);
                                     GameUI::instance_->AddTargetLock((shape.mStart + shape.mEnd) * 0.5f, screen, size,
                                                 distance);

@@ -4,8 +4,8 @@
 
 #include "atn/MathUtil.h"
 
-// Evaluation of Maya animation curves. The functions below AnimSegment are those of animEngine.c in the developer kit of
-// Autodesk Maya, with float instead of double; the names of functions, types and variables are taken from there.
+// Evaluation of Maya animation curves. The functions below AnimSegment are those of animEngine.c in the developer kit
+// of Autodesk Maya, with float instead of double; the names of functions, types and variables are taken from there.
 
 typedef float EtFloat;
 typedef float EtTime;
@@ -398,7 +398,8 @@ static EtBoolean engineBezierCreate(EtCurve* animCurve, EtValue* x, EtValue* y) 
     oldX1 = nX1;
     oldX2 = nX2;
 
-    // The inside control values have to give a monotonic function. Most of the time they do, so some simple checks first.
+    // The inside control values have to give a monotonic function.
+    // Most of the time they do, so some simple checks first.
     if (nX1 < 0.0) {
         nX1 = 0.0f;
     }

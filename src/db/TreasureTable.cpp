@@ -13,8 +13,9 @@ static const char* const sFileName = "/boot/treasure_list.csv";
 static db::TreasureTable* sTable;
 static int sTableNum;
 
-// The tests for ';' and '#' are inferred: '\0' alone decides, so they leave no instructions. But the compiler then joins the
-// tests of the first character and does not optimise the loop around them, as in the game. The other tables have the same test.
+// The tests for ';' and '#' are inferred: '\0' alone decides, so they leave no instructions. But the compiler then
+// joins the tests of the first character and does not optimise the loop around them, as in the game.
+// The other tables have the same test.
 void LoadTreasureTable() {
     atn::Csv csv;
     if (sTable != 0) {

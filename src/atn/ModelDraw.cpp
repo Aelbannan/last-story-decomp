@@ -26,7 +26,8 @@ static unsigned char sShadowAlphaTest;  // 0x8087EF28: the shadow of the materia
 static unsigned char sDepthPass;        // 0x8087EF29: only the depth is drawn, before the model itself
 static const Material* sMaterial;       // 0x8087EF2C: the last one that was set
 
-// Texture of the material for a slot of the shader; both lists are sorted by type. The index goes on from the last call.
+// Texture of the material for a slot of the shader; both lists are sorted by type.
+// The index goes on from the last call.
 static inline const MaterialTexture* FindTexture(const Material* material, const Shader::Slot& slot, int& index) {
     int type = slot.GetType();
     int num = material->GetNumTextures();
@@ -99,8 +100,8 @@ void ModelDraw::Draw() {
     DrawNodes(mChunk->mNodes[0]);
 }
 
-// Loads a matrix for positions and its inverse transpose for normals, which the caller loads once more. Inlined twice in
-// 0x8009B9E8, the name is descriptive.
+// Loads a matrix for positions and its inverse transpose for normals, which the caller loads once more. Inlined twice
+// in 0x8009B9E8, the name is descriptive.
 static inline void LoadMatrix(const Matrix3x4* matrices, int no, Matrix3x4& normal, unsigned int id) {
     const Matrix3x4& matrix = matrices[no];
     GXLoadPosMtxImm(matrix.m, id);
@@ -145,7 +146,8 @@ void LoadMeshMatrices(const Material* material, const MeshChunk* mesh, const Sub
 }
 
 // Loads the texture matrices.
-void LoadTextureMatrices(const Material* material, const MeshChunk* mesh, const Matrix3x4* matrices) {  // 0x8009BB9C, name descriptive
+// 0x8009BB9C, name descriptive
+void LoadTextureMatrices(const Material* material, const MeshChunk* mesh, const Matrix3x4* matrices) {
     const MaterialChunk* chunk = material->GetShader()->mChunk;
     int postMtx = GX_PTTEXMTX0;
     for (int i = 0; i < chunk->mTexCoordNum; i++) {
@@ -202,9 +204,9 @@ void SetTextures(const Material* material);  // 0x8009C688, name descriptive
 void SetIndirectMatrices(const Material* material);  // 0x8009C84C, name descriptive
 void SetLightMap(const Material* material);  // 0x8009DCE0, name descriptive
 
-// Colors that depend on the scene and on the model: the color of the material times that of the model, the ambient light of
-// the scene times that of the material. Inline asm: the original reads and writes the bytes of the colors through GQR6, the
-// same in both copies (0x8009C05C, 0x8009C2F8).
+// Colors that depend on the scene and on the model: the color of the material times that of the model, the ambient
+// light of the scene times that of the material. Inline asm: the original reads and writes the bytes of the colors
+// through GQR6, the same in both copies (0x8009C05C, 0x8009C2F8).
 static inline void SetSceneColors(const Material* material, const Scene* scene, const Color& color) {
     GXColor matColor = material->GetMatColor();
     GXColor ambColor;
@@ -659,9 +661,9 @@ void ModelDraw::DrawMesh(const NodeChunk* node, const NodeDisplayList* displayLi
 
     const StreamArrayDesc* arrays = mesh->mType >= 2 ? mesh->mArrays : mModel->GetStreamArrays(displayList->mMeshNo);
     int priority = !gIsDepthOnly ? material->mSortPriority : 0;
-    DeferredMeshCommand command(flags, material, mesh, mDrawMtx, mScene, mModel->GetVertexDescriptor(displayList->mMeshNo),
-                          arrays, 0, *mColor, mProjection,
-                          mSwapParamPack);
+    DeferredMeshCommand command(flags, material, mesh, mDrawMtx, mScene,
+                                mModel->GetVertexDescriptor(displayList->mMeshNo), arrays, 0, *mColor, mProjection,
+                                mSwapParamPack);
     command.mName = mChunk->mMaterialNames[displayList->mMaterialNo];
     float distance = 0.0f;
     if (gIsDepthOnly) {

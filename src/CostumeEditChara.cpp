@@ -84,7 +84,8 @@ void CostumeEditChara::Execute() {
         mChara->mModel.UpdateMotion(1);
         mChara->mModel.CalcMatrixStack(0);
         mChara->UpdateEquipModels(
-            (atn::RenderManager::instance_->GetCamera().GetPosition() - atn::GetTranslation(mMatrix)).GetSquareLength());
+            (atn::RenderManager::instance_->GetCamera().GetPosition() - atn::GetTranslation(mMatrix))
+                .GetSquareLength());
         if (!mShadowModel.IsLoading()) {
             mShadowModel.SetMatrix(mMatrix);
             mShadowModel.CalcMatrixStack(0);

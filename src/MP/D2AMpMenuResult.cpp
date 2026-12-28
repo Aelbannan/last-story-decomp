@@ -391,11 +391,11 @@ void D2AMpMenuResult::Draw() {
         y = 42.0f;
         size = 24.0f;
         float width = atn::Font::instance_->GetFontSizeUnicode(size, text, true, 5, 0.0f);
-        atn::DrawHelper::instance_->DrawFontU(x + 1.0f - width * 0.5f, y, -10.0f, 24.0f, 24.0f, text, 0xFF000000, true, 5,
-                                              0.0f, false, 0, 0.0f, 0.0f, 0xFF000000);
+        atn::DrawHelper::instance_->DrawFontU(x + 1.0f - width * 0.5f, y, -10.0f, 24.0f, 24.0f, text, 0xFF000000, true,
+                                              5, 0.0f, false, 0, 0.0f, 0.0f, 0xFF000000);
         width = atn::Font::instance_->GetFontSizeUnicode(size, text, true, 4, 0.0f);
-        atn::DrawHelper::instance_->DrawFontU(x - width * 0.5f, y, -10.0f, 24.0f, 24.0f, text, 0xFFFFFFFF, true, 4, 0.0f,
-                                              false, 0, 0.0f, 0.0f, 0xFF000000);
+        atn::DrawHelper::instance_->DrawFontU(x - width * 0.5f, y, -10.0f, 24.0f, 24.0f, text, 0xFFFFFFFF, true, 4,
+                                              0.0f, false, 0, 0.0f, 0.0f, 0xFF000000);
         break;
     }
     case STATE_RANK_PLAYER:

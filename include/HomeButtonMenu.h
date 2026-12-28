@@ -11,8 +11,8 @@ namespace atn {
 class Task;
 }
 
-// The home button menu of the SDK library, sizeof 0xD4 (0x804405F8). The class name is in the RTTI at 0x8078F288, the other
-// names are descriptive. The functions that call the library are free functions in the next file (0x80440B24).
+// The home button menu of the SDK library, sizeof 0xD4 (0x804405F8). The class name is in the RTTI at 0x8078F288, the
+// other names are descriptive. The functions that call the library are free functions in the next file (0x80440B24).
 class HomeButtonMenu : public atn::IRender {
 public:
     enum State {

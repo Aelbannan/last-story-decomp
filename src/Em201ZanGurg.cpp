@@ -417,7 +417,8 @@ void Em201ZanGurg::UpdateCounter() {
 }
 
 // Removed by the linker. Reconstructed from the texts "em305", "DebugDisp", "WaitTime" and "AttackFrequicy" at
-// 0x8074444C, behind those of all other functions, and from Em302Kraken::CreateMindows; the name and body are not proven.
+// 0x8074444C, behind those of all other functions, and from Em302Kraken::CreateMindows;
+// the name and body are not proven.
 void Em201ZanGurg::InitMindows() {
     atn::MindowsFolder* folder = mMindows.CreateFolder("em305");
     folder->AddBool("DebugDisp", &mDebugDisp, 0, 0);

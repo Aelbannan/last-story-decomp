@@ -41,8 +41,8 @@ public:
     class BattleVoice {
     public:
         BattleVoice()
-            : mChara(0), mUnk04(0), mVoice(-1), mName(0), mVolume(1.0f), mPriority(0.0f), mIs3D(1), mReplace(0), mDelay(0),
-              mFrame(0) {}
+            : mChara(0), mUnk04(0), mVoice(-1), mName(0), mVolume(1.0f), mPriority(0.0f), mIs3D(1), mReplace(0),
+              mDelay(0), mFrame(0) {}
 
         CharaTask* mChara;  // +0x00
         int mUnk04;         // +0x04, only set by the constructor
@@ -121,18 +121,24 @@ public:
     // 0x803E907C, name descriptive: sound at a position
     atn::SoundHandle Play(const char* name, const atn::Vector3& position, float volume, int startOffset,
                           int replace);
-    atn::SoundHandle Play(const char* name, float volume, int startOffset, int replace);         // 0x803E9608, name descriptive
-    atn::SoundHandle Play(int id, float volume, int startOffset, int replace);                   // 0x803E9B7C, name descriptive
+    // 0x803E9608, name descriptive
+    atn::SoundHandle Play(const char* name, float volume, int startOffset, int replace);
+    // 0x803E9B7C, name descriptive
+    atn::SoundHandle Play(int id, float volume, int startOffset, int replace);
     // 0x803EA09C, name descriptive: voice of a character with moving lips
-    atn::SoundHandle PlayCharaVoice(CharaTask* chara, const char* name, int is3D, int replace, int startOffset, float volume);
+    atn::SoundHandle PlayCharaVoice(CharaTask* chara, const char* name, int is3D, int replace, int startOffset,
+                                    float volume);
 
     // Plays a voice of a character. The name is descriptive.
     void PlayBattleVoice(CharaTask* chara, int voice, int delay, float volume, float priority);  // 0x803EA77C
-    void OpenVoiceMessage(CharaTask* chara, int voice, float priority);  // 0x803EAA7C, name descriptive: another table of voices
+    // 0x803EAA7C, name descriptive: another table of voices
+    void OpenVoiceMessage(CharaTask* chara, int voice, float priority);
     CharaTask* GetSpeaker();  // 0x803EAC20, name descriptive: the character that speaks a voice of OpenVoiceMessage
 
-    void RemoveChara(CharaTask* chara);  // 0x803EAC3C, name descriptive, called when a TownTpcLoader deletes the character
-    void RemoveBattleVoices(CharaTask* chara);  // 0x803EAF60, name descriptive: removes the waiting voices of the character, 0 for all
+    // 0x803EAC3C, name descriptive, called when a TownTpcLoader deletes the character
+    void RemoveChara(CharaTask* chara);
+    // 0x803EAF60, name descriptive: removes the waiting voices of the character, 0 for all
+    void RemoveBattleVoices(CharaTask* chara);
 
     int PrepareVoice(const char* name, int startOffset);  // 0x803EB038, name descriptive: prepares a voice
     int IsLoading();                                     // 0x803EB234, name descriptive: is a voice loading
@@ -143,11 +149,13 @@ public:
     void CancelVoices(int keepOwner, int keepCommands);  // 0x803EB4A8, name descriptive: stops the voices
 
     Voice* GetCharaVoice(CharaTask* chara, const char* name, int replace);  // 0x803EB668, name descriptive
-    Voice* GetFreeVoice(unsigned int id, int replace);  // 0x803EB7E4, name descriptive: a voice that is free or has this sound
+    // 0x803EB7E4, name descriptive: a voice that is free or has this sound
+    Voice* GetFreeVoice(unsigned int id, int replace);
 
     bool HasFreeVoice();  // 0x803EBA54, name descriptive: can a voice be played
 
-    void StopAll(int fadeFrames, int keepPrepared);  // 0x803EBAC8, name in LastWorld_tools.rso, likely this one: stops a voice
+    // 0x803EBAC8, name in LastWorld_tools.rso, likely this one: stops a voice
+    void StopAll(int fadeFrames, int keepPrepared);
 
     bool HasSound(const char* name);     // 0x803EBC04, name descriptive, does the sound exist
     void ClearCommandChara(CharaTask* chara);  // 0x803EBBCC, name descriptive, called when the character is destroyed

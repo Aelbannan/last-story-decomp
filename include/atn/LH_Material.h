@@ -14,7 +14,8 @@ public:
 
     // Members of LoadMaterial. The names are descriptive.
     const std::vector<Material*>& GetMaterials() const;  // 0x80474860, name descriptive: the materials
-    int GetMaterialNum() const;                         // 0x8047486C, name descriptive: their number, 0 if there is no file
+    // 0x8047486C, name descriptive: their number, 0 if there is no file
+    int GetMaterialNum() const;
 };
 
 } // namespace atn

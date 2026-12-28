@@ -113,7 +113,8 @@ void MindowsInt::Draw(const MindowsDrawParam* param, int indent, int* rowCounter
                 unsigned int color = param->mEditFlag != 0 ? 0xFF808000 : 0xFF8080FF;
                 atn::DrawHelper::instance_->DrawD2Rect(param->mX, y, -1000000.0f, param->mWidth, 16.0f, color);
             }
-            atn::DrawHelper::instance_->DrawFont(param->mX + 16.0f * (float)indent, y, -1000000.0f, 16.0f, 16.0f, GetName(), -1, 0, 0, 0.0f, 0);
+            atn::DrawHelper::instance_->DrawFont(param->mX + 16.0f * (float)indent, y, -1000000.0f, 16.0f, 16.0f,
+                                                 GetName(), -1, 0, 0, 0.0f, 0);
             if (param->mSelected == *rowCounter && param->mEditFlag != 0) {
                 size_t length = strlen(mText);
                 float x = param->mX + param->mWidth - 8.0f * length;
@@ -182,7 +183,8 @@ void MindowsUInt::Draw(const MindowsDrawParam* param, int indent, int* rowCounte
                 unsigned int color = param->mEditFlag != 0 ? 0xFF808000 : 0xFF8080FF;
                 atn::DrawHelper::instance_->DrawD2Rect(param->mX, y, -1000000.0f, param->mWidth, 16.0f, color);
             }
-            atn::DrawHelper::instance_->DrawFont(param->mX + 16.0f * (float)indent, y, -1000000.0f, 16.0f, 16.0f, GetName(), -1, 0, 0, 0.0f, 0);
+            atn::DrawHelper::instance_->DrawFont(param->mX + 16.0f * (float)indent, y, -1000000.0f, 16.0f, 16.0f,
+                                                 GetName(), -1, 0, 0, 0.0f, 0);
             if (param->mSelected == *rowCounter && param->mEditFlag != 0) {
                 size_t length = strlen(mText);
                 float x = param->mX + param->mWidth - 8.0f * length;
@@ -232,7 +234,8 @@ void MindowsFloat::Draw(const MindowsDrawParam* param, int indent, int* rowCount
                 unsigned int color = param->mEditFlag != 0 ? 0xFF808000 : 0xFF8080FF;
                 atn::DrawHelper::instance_->DrawD2Rect(param->mX, y, -1000000.0f, param->mWidth, 16.0f, color);
             }
-            atn::DrawHelper::instance_->DrawFont(param->mX + 16.0f * (float)indent, y, -1000000.0f, 16.0f, 16.0f, GetName(), -1, 0, 0, 0.0f, 0);
+            atn::DrawHelper::instance_->DrawFont(param->mX + 16.0f * (float)indent, y, -1000000.0f, 16.0f, 16.0f,
+                                                 GetName(), -1, 0, 0, 0.0f, 0);
             if (param->mSelected == *rowCounter && param->mEditFlag != 0) {
                 size_t length = strlen(mText);
                 float x = param->mX + param->mWidth - 8.0f * length;
@@ -282,7 +285,8 @@ void MindowsRadian::Draw(const MindowsDrawParam* param, int indent, int* rowCoun
                 unsigned int color = param->mEditFlag != 0 ? 0xFF808000 : 0xFF8080FF;
                 atn::DrawHelper::instance_->DrawD2Rect(param->mX, y, -1000000.0f, param->mWidth, 16.0f, color);
             }
-            atn::DrawHelper::instance_->DrawFont(param->mX + 16.0f * (float)indent, y, -1000000.0f, 16.0f, 16.0f, GetName(), -1, 0, 0, 0.0f, 0);
+            atn::DrawHelper::instance_->DrawFont(param->mX + 16.0f * (float)indent, y, -1000000.0f, 16.0f, 16.0f,
+                                                 GetName(), -1, 0, 0, 0.0f, 0);
             if (param->mSelected == *rowCounter && param->mEditFlag != 0) {
                 size_t length = strlen(mText);
                 float x = param->mX + param->mWidth - 8.0f * length;
@@ -314,7 +318,8 @@ void MindowsBool::Draw(const MindowsDrawParam* param, int indent, int* rowCounte
                 unsigned int color = 0xFF8080FF;
                 atn::DrawHelper::instance_->DrawD2Rect(param->mX, y, -1000000.0f, param->mWidth, 16.0f, color);
             }
-            atn::DrawHelper::instance_->DrawFont(param->mX + 16.0f * (float)indent, y, -1000000.0f, 16.0f, 16.0f, GetName(), -1, 0, 0, 0.0f, 0);
+            atn::DrawHelper::instance_->DrawFont(param->mX + 16.0f * (float)indent, y, -1000000.0f, 16.0f, 16.0f,
+                                                 GetName(), -1, 0, 0, 0.0f, 0);
             char buf[32];
             sprintf(buf, "%s", *mValue != 0 ? "TRUE" : "FALSE");
             size_t length = strlen(buf);
@@ -344,7 +349,8 @@ void MindowsFlag::Draw(const MindowsDrawParam* param, int indent, int* rowCounte
                 unsigned int color = 0xFF8080FF;
                 atn::DrawHelper::instance_->DrawD2Rect(param->mX, y, -1000000.0f, param->mWidth, 16.0f, color);
             }
-            atn::DrawHelper::instance_->DrawFont(param->mX + 16.0f * (float)indent, y, -1000000.0f, 16.0f, 16.0f, GetName(), -1, 0, 0, 0.0f, 0);
+            atn::DrawHelper::instance_->DrawFont(param->mX + 16.0f * (float)indent, y, -1000000.0f, 16.0f, 16.0f,
+                                                 GetName(), -1, 0, 0, 0.0f, 0);
             char buf[32];
             sprintf(buf, "%s", (*mValue & mMask) == mMask ? "TRUE" : "FALSE");
             size_t length = strlen(buf);
@@ -378,7 +384,8 @@ void MindowsFolder::Draw(const MindowsDrawParam* param, int indent, int* rowCoun
             }
             char buf[32];
             sprintf(buf, "%c%s", mOpen != 0 ? '-' : '+', GetName());
-            atn::DrawHelper::instance_->DrawFont(param->mX + 16.0f * (float)indent, y, -1000000.0f, 16.0f, 16.0f, buf, -1, 0, 0, 0.0f, 0);
+            atn::DrawHelper::instance_->DrawFont(param->mX + 16.0f * (float)indent, y, -1000000.0f, 16.0f, 16.0f, buf,
+                                                 -1, 0, 0, 0.0f, 0);
         }
         (*rowCounter)++;
         if (mOpen != 0) {
@@ -677,7 +684,8 @@ void Mindows::Create(Task* task) {
     instance_ = obj;
 }
 
-// Removed by the linker. Reconstructed from the text "DebugMenu" at 0x8073223E, the name of a sequence; the name and body are not proven.
+// Removed by the linker. Reconstructed from the text "DebugMenu" at 0x8073223E, the name of a sequence;
+// the name and body are not proven.
 void Mindows::SetDebugMenu() {
     SequenceControl* control = SequenceControl::m_pSequenceControl;
     control->SetNextId(control->GetSequenceId("DebugMenu"));

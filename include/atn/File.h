@@ -22,8 +22,10 @@ void ReplaceBackslashes(char* path);  // 0x8006A950, name descriptive: turns \ i
 void ConvertPathChar(std::string& path);  // 0x8006A9A4: turns \ into /
 
 bool FileExist(const char* name);                                  // 0x8006AA20
-std::string GetFilePath(const char* name);                         // 0x8006AB54, name descriptive: path in the file system
-std::string FindFilePath(const std::string& name);                 // 0x8046CC90, name descriptive: adds the directory of the file type
+// 0x8006AB54, name descriptive: path in the file system
+std::string GetFilePath(const char* name);
+// 0x8046CC90, name descriptive: adds the directory of the file type
+std::string FindFilePath(const std::string& name);
 std::string FileGetExtension(const std::string& path);             // 0x8006AC08: "a/b.csv" -> "csv"
 std::string& FileChangeExtension(std::string& path, const std::string& extension);  // 0x8006AD24
 std::string FileGetBranchPath(const std::string& path);            // 0x8006B0C8: "a/b.csv" -> "a"
@@ -34,7 +36,8 @@ std::string FileGetNameWithoutExtension(const std::string& path);  // 0x8006B2D8
 const char* ReplaceLanguageName(char* path);        // 0x8006B404, name descriptive: in place
 std::string GetLanguagePath(const std::string& path);  // 0x8006B46C, name descriptive
 std::string GetSubLanguagePath(const std::string& path);  // 0x8006B53C, name descriptive: with the second language
-std::string RemoveLanguageDirectory(const std::string& path);  // 0x8006B594, name descriptive: removes the language directory
+// 0x8006B594, name descriptive: removes the language directory
+std::string RemoveLanguageDirectory(const std::string& path);
 
 char* FileReadBuffer(const char* name, unsigned int& size, bool direct);  // 0x8006BA8C: direct bypasses the Loader
 void FileFreeBuffer(char* buffer, bool direct);                           // 0x8006BB6C
@@ -61,10 +64,12 @@ public:
         mStrings.clear();
     }
     int Add(const char* format, ...);  // 0x8006BD78, name descriptive: adds a name, returns the count
-    int Find(const char* name, int ignoreCase);  // 0x8006C300, name descriptive: index of the first name that contains it, or -1
+    // 0x8006C300, name descriptive: index of the first name that contains it, or -1
+    int Find(const char* name, int ignoreCase);
 
     int GetCount() const { return mCount; }  // inlined, name in LastWorld_tools.rso
-    const char* GetStrings(int index) const { return mStrings[index].mName.c_str(); }  // 0x8046D19C, name in LastWorld_tools.rso
+    // 0x8046D19C, name in LastWorld_tools.rso
+    const char* GetStrings(int index) const { return mStrings[index].mName.c_str(); }
 
     int mCount;                       // +0x04
     std::vector<WorkStr> mStrings;    // +0x08

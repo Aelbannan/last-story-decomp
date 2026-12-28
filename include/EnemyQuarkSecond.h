@@ -54,8 +54,9 @@ public:
     virtual void ControlMotion();                         // slot 7  0x8033C364
     virtual void Damaged(AttackInfo& info, int unused);   // slot 13 0x80339F8C
     virtual void DamagedSub(AttackInfo& info);            // slot 14 0x8033A154
+    // slot 17 0x80344BD8
     virtual int GetMagicGuardType(CharaTask* attacker, const db::Skill* skill,
-                                  const atn::Vector3& position, const atn::Vector3& direction) const;  // slot 17 0x80344BD8
+                                  const atn::Vector3& position, const atn::Vector3& direction) const;
     virtual void InitDamageSphere();                      // slot 18 0x8033ACB0
     virtual void UpdateDamageSphere();                    // slot 19 0x8033BD74
     virtual atn::Vector3 GetTargetPosition(int kind) const;  // slot 23 0x8033BFE8
@@ -65,9 +66,11 @@ public:
     virtual atn::Vector3 GetKagenuiTargetPosition(const CharaTask* attacker) const;  // slot 52 0x80344E88
     virtual float GetKagenuiCameraAddScale() const;       // slot 53 0x80345154
 
-    static void ReadNumbers(std::vector<int>& table, atn::Csv& csv);  // 0x80338D14, name descriptive: reads numbers up to the first 0
+    // 0x80338D14, name descriptive: reads numbers up to the first 0
+    static void ReadNumbers(std::vector<int>& table, atn::Csv& csv);
     void SelectAction();                           // 0x8033A7A0, name descriptive: chooses the next action
-    void UpdateColliCapsule();                     // 0x8033AB88, name descriptive: moves the collision capsule in front of the character
+    // 0x8033AB88, name descriptive: moves the collision capsule in front of the character
+    void UpdateColliCapsule();
     void UpdateMove();                             // 0x8033C000, name descriptive: walks
     void UpdateFollow();                           // 0x8033C3D8, name descriptive: follows the target
     void UpdateLaser();                            // 0x8033C490, name descriptive: laser
@@ -75,7 +78,8 @@ public:
     void UpdateSwordAttack();                      // 0x8033D750, name descriptive: attack with the sword
     void UpdateBurst();                            // 0x8033DB8C, name descriptive: burst
     void UpdatePierce();                           // 0x8033E058, name descriptive: pierce
-    void UpdateJump(int isHorizontal, const atn::Vector3& target, float height);  // 0x8033E8D4, name descriptive: a frame of the jump to mAttackWay.mTarget
+    // 0x8033E8D4, name descriptive: a frame of the jump to mAttackWay.mTarget
+    void UpdateJump(int isHorizontal, const atn::Vector3& target, float height);
     void UpdateHomingSword();                      // 0x8033EF90, name descriptive: homing swords
     void UpdateBulletRain();                       // 0x8033F7FC, name descriptive: rain of bullets
     void DrawInBullet(Bullet* bullet, const atn::Vector3& position);  // 0x803402C0, name descriptive: draws a bullet in
@@ -97,8 +101,10 @@ public:
     void StartBarrier();  // 0x80344060, name descriptive: starts action 11
     void UpdateShockWaveHit();  // 0x803441AC, name descriptive: the shock wave grows
     void StartMotion(int motionNo, int loop, float speed);  // 0x8034441C, name descriptive
-    void DamageGimmicks(int damage, float range, float angle, int isBreak);  // 0x80344454, name descriptive: damages the gimmicks near this character
-    bool IsFarFromRoomCenter(const atn::Vector3& position) const;  // 0x803446BC, name descriptive: is the position far from the middle of the room
+    // 0x80344454, name descriptive: damages the gimmicks near this character
+    void DamageGimmicks(int damage, float range, float angle, int isBreak);
+    // 0x803446BC, name descriptive: is the position far from the middle of the room
+    bool IsFarFromRoomCenter(const atn::Vector3& position) const;
     void SetLocalFlagOnce(int flag, int value);    // 0x8034472C, name descriptive: sets a local flag that is not set
     void CreateMindows();                          // 0x80344780, name descriptive: debug menu
     void UpdateHate();                             // 0x803449AC, name descriptive: hate of the players
@@ -173,7 +179,8 @@ public:
     int mBurstHitCount;                    // +0x16C8, 0x80338A10: hits since the last burst
     int mGatheringBurstCount;              // +0x16CC, debug label "GatheringBurstCount"
     int mGatheringTime;                    // +0x16D0, 0x80338A1C
-    atn::static_vector<const db::Skill*, 32> mTakenBulletSkills;  // +0x16D4, skills of the bullets that were taken, 0x803403AC
+    // +0x16D4, skills of the bullets that were taken, 0x803403AC
+    atn::static_vector<const db::Skill*, 32> mTakenBulletSkills;
     EnemyQuarkStand* mThird;               // +0x1758, 0x80338A24, enemy with the script id "ThirdScriptId"
     atn::MindowsScopePtr mMindows;         // +0x175C, constructed at 0x80338A2C
     int mDebugDisp;                        // +0x1760, debug label "DebugDisp"

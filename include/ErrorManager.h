@@ -10,8 +10,8 @@ class D2A_Task;
 class FadeColor;
 }  // namespace atn
 
-// Shows the messages for errors of the disc drive, of the Wii Remote and of the save data, and pauses the game while one
-// is visible. sizeof 0x4C (0x80363CE4). The class name is in the boost::bind types at 0x807561AC (0x8047A4C8 binds
+// Shows the messages for errors of the disc drive, of the Wii Remote and of the save data, and pauses the game while
+// one is visible. sizeof 0x4C (0x80363CE4). The class name is in the boost::bind types at 0x807561AC (0x8047A4C8 binds
 // 0x80363DBC and 0x803646C4 to the instance), the names of the methods are
 // descriptive.
 // The names of the members are descriptive, unless a comment says something else.
@@ -45,8 +45,9 @@ public:
     void UpdateCursor();          // 0x8036503C, name descriptive: moves the cursor of a message with a choice
     void CloseMessage();          // 0x80365320, name descriptive: closes the message
 
-    // The game has both only inlined in 0x803646C4, the names are descriptive. They set up GX for a texture of the font of
-    // the console and draw a line of text with it. The type of the texture is that of OSGetFontTexture and GXInitTexObj.
+    // The game has both only inlined in 0x803646C4, the names are descriptive. They set up GX for a texture of the font
+    // of the console and draw a line of text with it.
+    // The type of the texture is that of OSGetFontTexture and GXInitTexObj.
     void LoadFontTexture(void* texture);
     void DrawString(int x, int y, const char* message);
 

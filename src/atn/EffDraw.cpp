@@ -178,7 +178,8 @@ void DrawModelsAndStrips() {
     if (sModelNum != 0) {
         SortByDepth(sBuckets, sModels, sModelNum, BUCKET_NUM, sModelMaxDepth, sModelMinDepth);
         GraphicsDevice::instance_->SetDefaultState();
-        int oldValue = RenderManager::instance_->GetQueueEnabled() != 0 && !RenderManager::instance_->mMeshCommands.full();
+        int oldValue = RenderManager::instance_->GetQueueEnabled() != 0 &&
+                       !RenderManager::instance_->mMeshCommands.full();
         RenderManager::instance_->SetQueueEnabled(0);
         ModelBase* model;
         for (int i = BUCKET_NUM - 1; i >= 0; i--) {

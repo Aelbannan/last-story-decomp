@@ -283,8 +283,10 @@ void Leaf::BlowPieces(CharaTask* chara) {
                 mPieces[i].mBlowDirZ = (mPosition.z + mPieces[i].mOffset.z) - chara->mPosition.z;
                 float inv = 1.0f / (float)sqrt(mPieces[i].mBlowDirX * mPieces[i].mBlowDirX +
                                                mPieces[i].mBlowDirZ * mPieces[i].mBlowDirZ);
-                mPieces[i].mBlowDirX = (inv * mPieces[i].mBlowDirX) * (2.5f * ((float)(rand() % 1001) / 1000.0f) - 1.0f);
-                mPieces[i].mBlowDirZ = (inv * mPieces[i].mBlowDirZ) * (2.5f * ((float)(rand() % 1001) / 1000.0f) - 1.0f);
+                mPieces[i].mBlowDirX = (inv * mPieces[i].mBlowDirX) *
+                                       (2.5f * ((float)(rand() % 1001) / 1000.0f) - 1.0f);
+                mPieces[i].mBlowDirZ = (inv * mPieces[i].mBlowDirZ) *
+                                       (2.5f * ((float)(rand() % 1001) / 1000.0f) - 1.0f);
                 mPieces[i].mBlowSpeed = (1.0f - dist / 15.0f) * (2.5f * ((float)(rand() % 1001) / 1000.0f));
             }
         }

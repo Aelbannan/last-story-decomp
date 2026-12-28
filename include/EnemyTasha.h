@@ -62,13 +62,17 @@ public:
     virtual int PreDamaged(AttackInfo& info);            // slot 65 0x80356A98
 
     void ReadParameter(const char* buffer, unsigned int size);  // 0x80355DD8, name descriptive: reads the text file
-    void TargetPlayer();                                      // 0x80357330, name descriptive: takes the player as the target
-    bool TurnToTarget(float rate, float limit);  // 0x8035738C, name descriptive: turns to the target, true if the step was at least limit degrees
-    void SelectMovePosition(float radius);      // 0x803576F8, name descriptive: chooses mWarpPosition, a point around the target
+    // 0x80357330, name descriptive: takes the player as the target
+    void TargetPlayer();
+    // 0x8035738C, name descriptive: turns to the target, true if the step was at least limit degrees
+    bool TurnToTarget(float rate, float limit);
+    // 0x803576F8, name descriptive: chooses mWarpPosition, a point around the target
+    void SelectMovePosition(float radius);
     bool PrepareWarpAttack();                   // 0x8035A9F4, name descriptive: prepares the attack after a warp
     bool IsNextEventHP();                       // 0x8035AB78, name descriptive: is the HP low enough for the next event
     void StartMotion(int motionNo, int loop, float speed);  // 0x8035ACB8, name descriptive: starts a motion
-    void PlayActionEffect(int actionMode);                  // 0x8035ACF0, name descriptive: starts the effect of an action
+    // 0x8035ACF0, name descriptive: starts the effect of an action
+    void PlayActionEffect(int actionMode);
 
     // Inlined wherever an action ends; the name is descriptive.
     void ClearEffect(int actionMode) {

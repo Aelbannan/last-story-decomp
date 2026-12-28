@@ -63,7 +63,8 @@ public:
     virtual atn::Vector3 GetTargetPosition(int kind) const;  // slot 23 0x80309704
     virtual float GetConditionEffScale() const { return 3.0f; }  // slot 34 0x8030A074
     virtual bool GetWallSlashTarget(atn::Vector3& target) const;  // slot 42 0x803097AC
-    virtual boost::function<void(), std::allocator<void> > GetSpecialWallSlashFunc(CharaTask* chara);  // slot 43 0x803098D0
+    // slot 43 0x803098D0
+    virtual boost::function<void(), std::allocator<void> > GetSpecialWallSlashFunc(CharaTask* chara);
     virtual void StartIdle();                             // slot 61 0x80306AF8
     virtual void SetActionMode(int mode);                 // slot 62 0x80306B40
     virtual void UpdateActionMode();                      // slot 63 0x80306EB0
@@ -98,7 +99,8 @@ public:
     int mCanSummon;                           // +0x1648, 1 until the enemies are summoned
     int mQueryStep;                           // +0x164C, load state of Query
     atn::MindowsScopePtr mMindows;            // +0x1650, destroyed at 0x8030A0C4
-    int mUnk1654;                             // +0x1654, 0x80305DCC, possibly the folder returned by CreateFolder; only set by the constructor
+    int mUnk1654;                             // +0x1654, 0x80305DCC, possibly the folder returned by CreateFolder; only
+                                              // set by the constructor
 };
 
 #endif  // EM309GHOULSIMPLE_H

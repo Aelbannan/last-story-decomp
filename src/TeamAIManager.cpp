@@ -72,8 +72,8 @@ struct Com036 : gs::Command {
     int mValue;      // +0x18
 };
 
-// Unused table, the compiler dropped it. Known only from the text at 0x80763C98 in front of all others: it is the one that
-// a later table uses again. Entries with other texts would leave no trace, so the list may be incomplete.
+// Unused table, the compiler dropped it. Known only from the text at 0x80763C98 in front of all others: it is the one
+// that a later table uses again. Entries with other texts would leave no trace, so the list may be incomplete.
 static const char* const sUnusedNames[] = {"待機"};
 
 // 0x80763CD8, name descriptive: names of mState for the debug text
@@ -86,7 +86,8 @@ static const char* const sStateNames[] = {
     0,
 };
 
-// Inlined in 0x805B38B8 and 0x805B3A6C, the name is descriptive. Like FindPointById of GameScene.h, but with a signed index:
+// Inlined in 0x805B38B8 and 0x805B3A6C, the name is descriptive.
+// Like FindPointById of GameScene.h, but with a signed index:
 // the code of the loop differs.
 template <typename T>
 inline const T* FindGroupById(const atn::SimpleArray<T>& list, int id) {
@@ -124,8 +125,8 @@ TeamAIManager* TeamAIManager::SetTask(atn::Task* parent) {
     return instance_;
 }
 
-// Removed by the linker. Reconstructed from the strings "team_default" and "ai_team%03d" at 0x80763D12; the name and body
-// are not proven. Both end with a second 0.
+// Removed by the linker. Reconstructed from the strings "team_default" and "ai_team%03d" at 0x80763D12; the name and
+// body are not proven. Both end with a second 0.
 void TeamAIManager::GetScriptName(char* name, int id) {
     if (id == 0) {
         sprintf(name, "team_default\0");
@@ -156,9 +157,8 @@ void TeamAIManager::CreateTeams() {
 }
 
 TeamAI::TeamAI()
-    : mCharaTeam(0), mPointMemberSum(0), mSide(0xFF), mWaitFlags(0), mAIType(0), mBattleMode(0), mAreaID(0), mTargetMode(0),
-      mTargetType(0),
-      mAttackerMax(2), mState(0), mMemberNum(0) {}
+    : mCharaTeam(0), mPointMemberSum(0), mSide(0xFF), mWaitFlags(0), mAIType(0), mBattleMode(0), mAreaID(0),
+      mTargetMode(0), mTargetType(0), mAttackerMax(2), mState(0), mMemberNum(0) {}
 
 void TeamAIManager::Execute() {
     for (TeamNode* team = mRoot.mFirstChild; team != 0; team = team->mNext) {

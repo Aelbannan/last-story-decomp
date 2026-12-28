@@ -86,8 +86,8 @@ bool QuadrupedTask::Query() {
     return false;
 }
 
-// Removed by the linker. Reconstructed from the texts "Quadruped" and "DebugDisp" at 0x8075FE44, from the members mFolder
-// and mDebugDisp and from Em203GreaterDaemonRed::SetMindows; the name and body are not proven.
+// Removed by the linker. Reconstructed from the texts "Quadruped" and "DebugDisp" at 0x8075FE44, from the members
+// mFolder and mDebugDisp and from Em203GreaterDaemonRed::SetMindows; the name and body are not proven.
 void QuadrupedTask::InitMindows() {
     atn::MindowsFolder* folder = mFolder.CreateFolder("Quadruped");
     folder->AddBool("DebugDisp", &mDebugDisp, 0, 0);
@@ -127,7 +127,8 @@ void QuadrupedTask::Execute() {
 void QuadrupedTask::Draw() {
     DrawRegister();
     if (Config::instance_->mDrawCharaColli) {
-        atn::DrawHelper::instance_->DrawFan(mPosition.x, 3.0f + mPosition.y, mPosition.z, mRotation.y, 0.0f, 12.0f, (float)M_PI / 2, 20, 0xFFFF0000);
+        atn::DrawHelper::instance_->DrawFan(mPosition.x, 3.0f + mPosition.y, mPosition.z, mRotation.y, 0.0f, 12.0f,
+                                            (float)M_PI / 2, 20, 0xFFFF0000);
     }
 }
 
@@ -611,7 +612,8 @@ void QuadrupedTask::UpdateCollision() {
             }
         } else {
             if (mInertia > 2.0f * mMotionSpeeds.x && mMotionSpeeds.z > 2.005f * mMotionSpeeds.x) {
-                mColliSphere.mRadius += 2.0f * ((mInertia - 2.0f * mMotionSpeeds.x) / (mMotionSpeeds.z - 2.0f * mMotionSpeeds.x));
+                mColliSphere.mRadius +=
+                    2.0f * ((mInertia - 2.0f * mMotionSpeeds.x) / (mMotionSpeeds.z - 2.0f * mMotionSpeeds.x));
             }
         }
     }

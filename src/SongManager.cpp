@@ -20,7 +20,8 @@ struct Song {
     int mIsDirectional;  // the volume of the tracks depends on the direction of the player
 };
 
-// The songs, chosen with mSongNo: which of the two tracks are heard, and whether the direction of the player mixes them.
+// The songs, chosen with mSongNo: which of the two tracks are heard,
+// and whether the direction of the player mixes them.
 const Song sSongs[3] = {
     { "SE_DG063_100", 1, 1, 1 },
     { "SE_DG063_101", 1, 1, 1 },

@@ -171,7 +171,8 @@ ControlCdnRestoreParalyzed::ControlCdnRestoreParalyzed(CharaTask* owner) : Contr
 
 int ControlCdnRestoreParalyzed::Execute() { return 1; }
 
-ControlCdnBetray::ControlCdnBetray(CharaTask* owner, int team, int betrayKind) : ControlBase(owner), mTeam(team), mBetrayKind(betrayKind) {
+ControlCdnBetray::ControlCdnBetray(CharaTask* owner, int team, int betrayKind)
+    : ControlBase(owner), mTeam(team), mBetrayKind(betrayKind) {
     mOwner->mActionMode = CharaTask::ACTION_MODE_NORMAL;
     if (mBetrayKind != 0) {
         mOwner->mCtrlModeSub = CharaTask::CTRL_SUB_BETRAY_CHARM;

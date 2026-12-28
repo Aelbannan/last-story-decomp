@@ -151,10 +151,10 @@ void MiniMapTask::Draw() {
     atn::Vector3 rotation(front.x, 0.0f, -front.z);
     atn::DirectionToRotation(rotation);
 
-    atn::DrawHelper::instance_->DrawD2UVRotateMaskCenter(mParam.mX + 0.5f * mParam.mWidth,
-                                                         mParam.mY + 0.5f * mParam.mHeight, 10.0f, 12.0f, 12.0f, -(PlayerManager::instance_->GetCharaTop()->mRotation.y - M_PI),
-                                                         0.0f, 0.0f, 1.0f, 1.0f, 0.0f, 0.0f, 1.0f, 1.0f, 0xFF395A83,
-                                                         &atn::DrawHelper::instance_->mWhite, &mPlayerTexture, 0);
+    atn::DrawHelper::instance_->DrawD2UVRotateMaskCenter(
+        mParam.mX + 0.5f * mParam.mWidth, mParam.mY + 0.5f * mParam.mHeight, 10.0f, 12.0f, 12.0f,
+        -(PlayerManager::instance_->GetCharaTop()->mRotation.y - M_PI), 0.0f, 0.0f, 1.0f, 1.0f, 0.0f, 0.0f, 1.0f, 1.0f,
+        0xFF395A83, &atn::DrawHelper::instance_->mWhite, &mPlayerTexture, 0);
 
     for (unsigned int i = 0; i < ICON_MAX; i++) {
         const Icon& icon = mIcons[i];
@@ -189,10 +189,10 @@ void MiniMapTask::Draw() {
                                                            arrowShineSize * icon.mScale,
                                                            arrowShineSize * icon.mScale, arrowAngle, 0.0f, 0.0f,
                                                            1.0f, 1.0f, mParam.mArrowColor.ToArgb(), &mArrowShine, 1, 1);
-                atn::DrawHelper::instance_->DrawD2UVRotateMaskCenter(center.x + point.x, center.y + point.z, 10.0f,
-                                                                     arrowSize * icon.mScale, arrowSize * icon.mScale,
-                                                                     arrowAngle, 0.0f, 0.0f, 1.0f, 1.0f, 0.0f, 0.0f, 1.0f, 1.0f,
-                                                                     icon.mColor.ToArgb(), &mArrowTexture, &mArrowMask, 0);
+                atn::DrawHelper::instance_->DrawD2UVRotateMaskCenter(
+                    center.x + point.x, center.y + point.z, 10.0f, arrowSize * icon.mScale, arrowSize * icon.mScale,
+                    arrowAngle, 0.0f, 0.0f, 1.0f, 1.0f, 0.0f, 0.0f, 1.0f, 1.0f, icon.mColor.ToArgb(), &mArrowTexture,
+                    &mArrowMask, 0);
             } else {
                 atn::DrawHelper::instance_->DrawD2UV(center.x + point.x - 0.5f * pointShineSize * icon.mScale,
                                                      center.y + point.z - 0.5f * pointShineSize * icon.mScale,
@@ -272,11 +272,10 @@ void MiniMapTask::DrawWholeMap() {
                                                  mParam.mPointShineSize * icon.mScale,
                                                  mParam.mPointShineSize * icon.mScale, 0.0f, 0.0f, 1.0f, 1.0f,
                                                  mParam.mPointColor.ToArgb(), &mPointShine, 1, 1);
-            atn::DrawHelper::instance_->DrawD2UVWholeMask(point.x - 0.5f * mParam.mPointSize * icon.mScale,
-                                                          point.z - 0.5f * mParam.mPointSize * icon.mScale, 10.0f,
-                                                          mParam.mPointSize * icon.mScale, mParam.mPointSize * icon.mScale,
-                                                          0.0f, 0.0f, 1.0f, 1.0f, icon.mColor.ToArgb(), &mPointTexture,
-                                                          &mPointMask);
+            atn::DrawHelper::instance_->DrawD2UVWholeMask(
+                point.x - 0.5f * mParam.mPointSize * icon.mScale, point.z - 0.5f * mParam.mPointSize * icon.mScale,
+                10.0f, mParam.mPointSize * icon.mScale, mParam.mPointSize * icon.mScale, 0.0f, 0.0f, 1.0f, 1.0f,
+                icon.mColor.ToArgb(), &mPointTexture, &mPointMask);
         }
     }
 

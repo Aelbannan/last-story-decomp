@@ -35,7 +35,8 @@ class XSCAObject;
 
 // sizeof 0x1380. Creator 0x8052A88C, constructor 0x8052A8F0, destructor 0x8052B014, vtable 0x80793830.
 // A member typed int that is only cleared or tested may be a pointer or a flag; addresses name one access.
-// The names of the members are descriptive, except those with the word of a layout, csv file or debug label behind them.
+// The names of the members are descriptive, except those with the word of a layout,
+// csv file or debug label behind them.
 class NewCampTask : public atn::Task {
 public:
     // Values of mPage and OpenOption::mPage. Names descriptive, after the part that ChangePage opens.
@@ -105,14 +106,16 @@ public:
     void UpdateCamera();  // 0x8052D46C, name descriptive: moves the camera
     void ChangePage(int page);  // 0x8052DEF0, name descriptive: changes the current page
     void ResetPage();  // 0x80530178, name descriptive: back to the first page
-    void SetCameraOfs(atn::Vector3 posOfs, atn::Vector3 targetOfs);  // 0x80530330, name descriptive: sets mNextCameraPosOfs and mNextCameraTargetOfs at once
+    // 0x80530330, name descriptive: sets mNextCameraPosOfs and mNextCameraTargetOfs at once
+    void SetCameraOfs(atn::Vector3 posOfs, atn::Vector3 targetOfs);
     const MemberParam& GetMemberByType(int playerType) const;  // 0x80530388, name descriptive
     void ParseCampConfig();  // 0x805303D4, name descriptive: reads mCampConfigFile
     void ParseCampFontConf();  // 0x805305D4, name descriptive: reads mCampFontConfFile
     void StartFadeOut(int frame);  // 0x80530CD4, name descriptive: starts the fade mFadeColor
     void StartFadeIn(int frame);  // 0x80530D34, name descriptive: the other way
     void ResetModelMaterialSet(int no, atn::ModelBase* model);  // 0x80530D8C, name descriptive
-    void RefreshPages();  // 0x80530DB8, name descriptive: starts back 0 again, resets the materials and the frames of all pages and the fog
+    // 0x80530DB8, name descriptive: starts back 0 again, resets the materials and the frames of all pages and the fog
+    void RefreshPages();
 
     static NewCampTask* SetTask(atn::Task* parent);  // 0x8052A88C
 

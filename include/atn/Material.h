@@ -19,8 +19,8 @@ namespace atn {
 class Material;
 class Shader;
 
-// Color that a TEV stage gets from the rasteriser. The name is in LastWorld_tools.rso, assigned by its use; the names of
-// the constants are descriptive.
+// Color that a TEV stage gets from the rasteriser. The name is in LastWorld_tools.rso, assigned by its use; the names
+// of the constants are descriptive.
 enum TEVRasterOrder {
     TEV_RASTER_ORDER_NONE,
     TEV_RASTER_ORDER_COLOR0,  // the first color channel
@@ -28,7 +28,8 @@ enum TEVRasterOrder {
     TEV_RASTER_ORDER_ZERO
 };
 
-// TEVStage, TEVStageColor, TEVStageAlpha and TEVStageIndirect are in LastWorld_tools.rso, their members are descriptive.
+// TEVStage, TEVStageColor, TEVStageAlpha and TEVStageIndirect are in LastWorld_tools.rso,
+// their members are descriptive.
 struct TEVStageColor {
     int mIn[4];     // +0x00
     int mKonstSel;  // +0x10
@@ -73,8 +74,8 @@ struct TEVStage {
 };
 
 // The parts of a MaterialChunk. The names of these six types, of TEVRasterOrder and of TexMatrixMappingType are in
-// LastWorld_tools.rso, assigned by elimination: it has one MaterialXxx for each kind of record. The names of the members
-// and of the constants are descriptive.
+// LastWorld_tools.rso, assigned by elimination: it has one MaterialXxx for each kind of record. The names of the
+// members and of the constants are descriptive.
 //
 // Arguments of GXSetChanCtrl.
 struct MaterialChannelCtrl {
@@ -179,7 +180,8 @@ public:
     GXColor mSpecColor;                      // +0x01C: Material::mSpecColor
     GXColor mAmbColor;                       // +0x020: of the second channel (0x8009BF3C)
     RegColor mRegColors[3];                  // +0x024 (0x800C4B94)
-    GXColor mKonstColor0;                    // +0x054: first constant color, r and g come from the material (0x8009BF3C)
+    GXColor mKonstColor0;                    // +0x054: first constant color, r and g come from the material
+                                             // (0x8009BF3C)
     unsigned char mUnk058[8];                // +0x058, never used
     GXColor mKonstColor;                     // +0x060
     int mCullMode;                           // +0x064: 2 if the back is not drawn (0x800C4C44)
@@ -285,10 +287,14 @@ public:
     // For the sort in 0x8007C46C, the textures of a material are in the order of their types.
     bool operator<(const MaterialTexture& other) const { return mType < other.mType; }
 
-    void InitFromChunk(const MaterialChunk* chunk, int index);  // 0x8007AB38, name descriptive: takes everything but the texture
-    static TextureType FindType(const char* name);            // 0x8007B078, name descriptive: number of a texture type, -1 for none
-    void UpdateTexObj();                                      // 0x8007B100, name descriptive: gives wrap mode and filter to the texture
-    const char* ReadText(const char* file, Material* material, const char* text);  // 0x8007B260, name descriptive: reads a text file
+    // 0x8007AB38, name descriptive: takes everything but the texture
+    void InitFromChunk(const MaterialChunk* chunk, int index);
+    // 0x8007B078, name descriptive: number of a texture type, -1 for none
+    static TextureType FindType(const char* name);
+    // 0x8007B100, name descriptive: gives wrap mode and filter to the texture
+    void UpdateTexObj();
+    // 0x8007B260, name descriptive: reads a text file
+    const char* ReadText(const char* file, Material* material, const char* text);
     void LoadTexture(const char* name, int wait);  // 0x8007C018, name descriptive: loads a texture
     static void OnChange(void* listener, void* value);  // 0x8007C0D4, name descriptive: callback of the debug menu
 
@@ -499,23 +505,27 @@ public:
     ColorSwapParams GetColorSwap() const { return mColorSwap; }
     void SetColorSwap(ColorSwapParams colorSwap) { mColorSwap = colorSwap; }
 
-    const char* ReadText(const char* file, const char* text, int size);  // 0x8007C46C, name descriptive: reads a text file
-    void SetPixelMode(int mode);                                           // 0x8007FAF0, name descriptive: sets the pixel engine mode
-    void InitFromChunk(const MaterialChunk* chunk);                        // 0x8007FE5C, name descriptive: the same from a model file
-    void UpdateAnimations(float time);                                     // 0x80080048, name descriptive: plays the animations
-    int GetTextureNo(int type) const;               // 0x800804D0, name descriptive: number of the texture with this type, or -1
+    // 0x8007C46C, name descriptive: reads a text file
+    const char* ReadText(const char* file, const char* text, int size);
+    void SetPixelMode(int mode);                     // 0x8007FAF0, name descriptive: sets the pixel engine mode
+    void InitFromChunk(const MaterialChunk* chunk);  // 0x8007FE5C, name descriptive: the same from a model file
+    void UpdateAnimations(float time);               // 0x80080048, name descriptive: plays the animations
+    // 0x800804D0, name descriptive: number of the texture with this type, or -1
+    int GetTextureNo(int type) const;
     MaterialTexture* GetTextureByType(int type) const;  // 0x80080528, name descriptive: the texture itself, or 0
     void CopyParams(const Material* other);         // 0x80080584, name descriptive: copies everything but the textures
     void SetTextureNames(const MaterialChunk* chunk);  // 0x80080B34, name descriptive: takes the names of the textures
     // 0x80080C20, name descriptive: loads the textures, unless the function has them already.
     void LoadTextures(const std::string& path, const boost::function<Texture*(const std::string&)>& find);
-    void AddShaderSuffix(char* shader);             // 0x80081080, name descriptive: adds the kinds of textures to the shader name
+    // 0x80081080, name descriptive: adds the kinds of textures to the shader name
+    void AddShaderSuffix(char* shader);
     void SetTextureTrans(float x, float y);         // 0x80081514, name descriptive: moves all textures
     unsigned int IsTransparent() const;             // 0x800816A8, name descriptive: is it transparent
     void AddMindows(MindowsFolder* parent, const char* name);  // 0x800816B4, name descriptive: adds the debug menu
     static void OnChangeParam(void* listener, void* value);  // 0x80081BCC, name descriptive: does nothing
     void UpdateTextures();  // 0x80081BD0, name descriptive: updates all textures
-    static const char* GetSystemTextureFile(int type);  // 0x80081C34, name descriptive: file with the texture of this type, 0 for none
+    // 0x80081C34, name descriptive: file with the texture of this type, 0 for none
+    static const char* GetSystemTextureFile(int type);
     void UpdatePass();                         // 0x80081D00, name descriptive: updates mPass
 
 private:

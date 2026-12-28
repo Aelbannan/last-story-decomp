@@ -14,7 +14,8 @@ struct TreasureTable;
 namespace gmk {
 
 // sizeof 0x658 (allocation in 0x8040DC30). Vtable 0x8078D598.
-// Names of members and nested types: a word of the csv file or of the debug menu is real, every other one is descriptive.
+// Names of members and nested types: a word of the csv file or of the debug menu is real,
+// every other one is descriptive.
 // The same is true for the functions, apart from those that the RSO names.
 class TreasureBox : public GimmickCommon {
 public:

@@ -23,10 +23,11 @@ class Scene;
 // Member names without a source in their comment are descriptive.
 class ModelDraw {
 public:
+    // 0x8009E1E4
     ModelDraw(const LH_Model* model, const Matrix3x4* matrix, const Matrix3x4* drawMtx, const Matrix3x4* nodeMtx,
-              const Color* color, const ModelMaterialSet* materialSet, const SimpleArray<int>* materialNo, Sphere sphere,
-              const int* remap, unsigned int attributes, Scene* scene, const TextureProjectEffect* projection,
-              ModelBase::SwapParamPack swapParamPack);  // 0x8009E1E4
+              const Color* color, const ModelMaterialSet* materialSet, const SimpleArray<int>* materialNo,
+              Sphere sphere, const int* remap, unsigned int attributes, Scene* scene,
+              const TextureProjectEffect* projection, ModelBase::SwapParamPack swapParamPack);
     void Draw();  // 0x8009B93C, name descriptive: draws it
     // 0x8009D58C, name descriptive: draws one mesh or puts it into the queue of the RenderManager
     void DrawMesh(const NodeChunk* node, const NodeDisplayList* displayList, int hasShadow);
@@ -70,7 +71,8 @@ public:
     const TextureProjectEffect* mProjection;  // +0x98
 };
 
-// 0x8009BF3C, name descriptive: sets the colors, the textures and the pixel engine. Without a material it only forgets the last one.
+// 0x8009BF3C, name descriptive: sets the colors, the textures and the pixel engine.
+// Without a material it only forgets the last one.
 void SetMaterial(const MeshChunk* mesh, const Material* material, const Scene* scene, const Color& color);
 // 0x8009DE60, name descriptive: draws a command; the distance to the camera is needed for the shadow.
 void DrawMeshCommand(const DeferredMeshCommand* command, float distance);

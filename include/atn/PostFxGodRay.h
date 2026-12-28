@@ -22,7 +22,8 @@ public:
 
     const RenderConfig::GodRay* mSettings;  // +0x04: of the scene or of RenderConfig
     GXTexObj mBrightTexObj;                 // +0x08: bright parts of the picture
-    Color mColor;                           // +0x28: approaches the color of the settings, cleared for each map (0x8049ED90)
+    Color mColor;                           // +0x28: approaches the color of the settings, cleared for each map
+                                            // (0x8049ED90)
     Texture mDofDepthRamp;                  // +0x38: name from its string
     float mUnk68;                           // +0x68
     Vector2 mPosition;                      // +0x6C: of the light, 0 to 1 on the screen, or its direction

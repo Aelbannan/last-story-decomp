@@ -6,13 +6,14 @@ namespace atn {
 class FadeColor;
 }
 
-// Restarts the game, returns to the Wii Menu or turns the console off, sizeof 0x30 (0x80570C54). The class name is in the
-// boost::bind type at 0x807561F4 (0x8047A4C8 binds 0x80570CFC to the instance), the names of the methods are
-// descriptive.
+// Restarts the game, returns to the Wii Menu or turns the console off, sizeof 0x30 (0x80570C54). The class name is in
+// the boost::bind type at 0x807561F4 (0x8047A4C8 binds 0x80570CFC to the instance),
+// the names of the methods are descriptive.
 // The names of the members are descriptive, unless a comment says something else.
 class ResetShutdown {
 public:
-    static void CreateInstance();  // 0x80570C54, name descriptive: creates instance_, sets the callbacks of the reset and the power button
+    // 0x80570C54, name descriptive: creates instance_, sets the callbacks of the reset and the power button
+    static void CreateInstance();
     ResetShutdown();            // inlined in 0x80570C54
     void Update();              // 0x80570CFC, name descriptive: once per frame and while the game waits
     // The three ask for one of the ends; with an argument it comes at once, without the fade.
@@ -29,7 +30,8 @@ public:
     int mIsImmediate;         // +0x08, argument of the three functions
     int mMenuRequest;         // +0x0C, 1: OSReturnToMenu
     int mDataManagerRequest;  // +0x10, 1: OSReturnToDataManager
-    int mIsBlackOut;          // +0x14, 1: the home button menu fades out (HBMStartBlackOut) and is still needed for the end
+    int mIsBlackOut;          // +0x14, 1: the home button menu fades out
+                              // (HBMStartBlackOut) and is still needed for the end
     atn::FadeColor* mFade;    // +0x18, fade before the end
     int mIdleFrame;           // +0x1C, frames without input
     int mNoFade;              // +0x20, 1: end without a fade

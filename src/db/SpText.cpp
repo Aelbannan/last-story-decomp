@@ -136,8 +136,8 @@ static inline ArgumentFormat GetArgumentFormat(int type) {
     }
 }
 
-// The tests for ';' and '#' here and in LoadSpText are inferred, see db/TreasureTable.cpp: '\0' alone decides, so they leave
-// no instructions, but without them the compiler optimises the second loop, which the game does not show.
+// The tests for ';' and '#' here and in LoadSpText are inferred, see db/TreasureTable.cpp: '\0' alone decides, so they
+// leave no instructions, but without them the compiler optimises the second loop, which the game does not show.
 void LoadSpTypesText() {
     const wchar_t* text;
     int position;
@@ -499,7 +499,8 @@ int MakeSpCondText(wchar_t* text, int condition, int argument) {
                 // BUG: when no id fits, table is the last one and not 0.
                 table = db::GetCharaIdTableFromIndex(i);
                 if (strlen(table->mFileName) >= 13) {
-                    int id = atoi(table->mFileName + 2) * 10000 + atoi(table->mFileName + 8) * 100 + atoi(table->mFileName + 11);
+                    int id = atoi(table->mFileName + 2) * 10000 + atoi(table->mFileName + 8) * 100 +
+                             atoi(table->mFileName + 11);
                     if (id == argument) {
                         break;
                     }

@@ -19,7 +19,8 @@ public:
 
     atn::MindowsFolder* GetFolder() { return mDebugFolder; }  // inlined at 0x803C0E44; the name is descriptive
 
-    static EnemyManager* Order() { return instance_; }  // 0x801A03E0 where it is not inlined, name in LastWorld_tools.rso, assigned by elimination
+    // 0x801A03E0 where it is not inlined, name in LastWorld_tools.rso, assigned by elimination
+    static EnemyManager* Order() { return instance_; }
     static EnemyManager* instance_;  // 0x8087F408
 
 private:

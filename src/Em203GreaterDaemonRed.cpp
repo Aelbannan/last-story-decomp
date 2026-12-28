@@ -584,7 +584,8 @@ void Em203GreaterDaemonRed::UpdateBodyColli() {
     mColliSphere.mCenter.y += mColliSphere.mRadius;
     atn::Vector3 start;
     atn::Vector3 end;
-    start = (mModel.GetNodeMatrix("leftfoot")->GetTranslation() + mModel.GetNodeMatrix("rightfoot")->GetTranslation()) * 0.5f;
+    start = (mModel.GetNodeMatrix("leftfoot")->GetTranslation() + mModel.GetNodeMatrix("rightfoot")->GetTranslation()) *
+            0.5f;
     end = mModel.GetNodeMatrix("head")->GetTranslation();
     mColliCapsule.Set(start, end, mColliSphere.mRadius);
 }
@@ -652,9 +653,9 @@ atn::Vector3 Em203GreaterDaemonRed::GetTargetPosition(int kind) const {
     return position;
 }
 
-// Removed by the linker. Reconstructed from the 4.0f and 2.0f of atn::CatmullRom at 0x80883C50, between the constants of
-// UpdateDamageSphere and SelectAirAction (its other constants have no user left in this file and were removed too), and
-// from Em203GreaterDaemon::MoveOnCurve, which stands at the same place; the name and body are not proven.
+// Removed by the linker. Reconstructed from the 4.0f and 2.0f of atn::CatmullRom at 0x80883C50, between the constants
+// of UpdateDamageSphere and SelectAirAction (its other constants have no user left in this file and were removed too),
+// and from Em203GreaterDaemon::MoveOnCurve, which stands at the same place; the name and body are not proven.
 void Em203GreaterDaemonRed::MoveOnCurve(const atn::Vector3* points, float rate) {
     mPosition = atn::CatmullRom(points[0], points[1], points[2], points[3], rate < 1.0f ? rate : 1.0f);
     mRotation.y = atn::NormalizeAngle(atn::GetRotationFromDirection(mCenterPoint - mPosition).y);
@@ -869,7 +870,8 @@ void Em203GreaterDaemonRed::UpdateLaser() {
             }
         } else if (mModel.GetMotionFrame(0) >= 32.0f && mModel.GetMotionFrame(0) < 33.0f) {
             atn::eff::nbEffGroup(this, 1002);
-            atn::EffectManager::instance_->PlayEfp(mLaserChargeEfp, &mModel, atn::Vector3(0.0f, 0.0f, 30.0f), atn::constant::VEC3_ZERO, 2.0f);
+            atn::EffectManager::instance_->PlayEfp(mLaserChargeEfp, &mModel, atn::Vector3(0.0f, 0.0f, 30.0f),
+                                                   atn::constant::VEC3_ZERO, 2.0f);
         } else if (mModel.GetMotionFrame(0) >= 47.0f && mModel.GetMotionFrame(0) < 48.0f) {
             wchar_t text[256];
             memset(text, 0, sizeof(text));
@@ -942,13 +944,14 @@ void Em203GreaterDaemonRed::UpdateThunderbolt() {
                     bolt.mPosition = pos;
                     bolt.mTime = mThunderBoltTimer;
                     atn::eff::nbEffGroup(this, 1000 + mThunderBolts.size() - 1);
-                    atn::EffectManager::instance_->PlayEfp(mBs049eEfp, mThunderBolts[mThunderBolts.size() - 1].mPosition,
-                                                           mRotation, 1.0f);
+                    atn::EffectManager::instance_->PlayEfp(
+                        mBs049eEfp, mThunderBolts[mThunderBolts.size() - 1].mPosition, mRotation, 1.0f);
                     atn::SE::Play("SE_SP016_001", 1.0f, 0, -1);
                 }
                 mThunderBolts.push_back(bolt);
             }
-            if (!mThunderBolts.empty() && mThunderBoltMax % mThunderBolts.size() == 0 && mActionTimer > mThunderTimeLag) {
+            if (!mThunderBolts.empty() && mThunderBoltMax % mThunderBolts.size() == 0 &&
+                mActionTimer > mThunderTimeLag) {
                 mActionTimer = 0;
                 mActionState = 2;
             }
@@ -972,8 +975,8 @@ void Em203GreaterDaemonRed::UpdateThunderbolt() {
         if (mThunderBoltTimer == mThunderBolts[i].mTime + mThunderChargeTime) {
             atn::EffectManager::instance_->GroupClear(this, 1000 + i, 1);
             BattleTask* battle = BattleTask::instance_;
-            battle->Explode(this, mThunderBoltID[mLvDown], battle->GetHitId(), mThunderBolts[i].mPosition, mRotation, 0.0f, 0,
-                            30, -1, -1, 1.0f);
+            battle->Explode(this, mThunderBoltID[mLvDown], battle->GetHitId(), mThunderBolts[i].mPosition, mRotation,
+                            0.0f, 0, 30, -1, -1, 1.0f);
             if (i % 3 == 0) {
                 GameTask::instance_->SetShake(5, 1.0f, 3.0f);
                 atn::SE::Play("SE_EM203_004", 1.0f, 0, -1);
@@ -983,7 +986,8 @@ void Em203GreaterDaemonRed::UpdateThunderbolt() {
         }
     }
     int num = mThunderBoltMax * mThunderBoltNum;
-    if ((int)mThunderBolts.size() >= num && mThunderBoltTimer >= mThunderBolts[num - 1].mTime + mThunderChargeTime + 30) {
+    if ((int)mThunderBolts.size() >= num &&
+        mThunderBoltTimer >= mThunderBolts[num - 1].mTime + mThunderChargeTime + 30) {
         for (unsigned int i = 0; i < mThunderBolts.size(); i++) {
             atn::EffectManager::instance_->GroupClear(this, 2000 + i, 1);
             atn::EffectManager::instance_->GroupClear(this, 1000 + i, 0);
@@ -1018,8 +1022,8 @@ void Em203GreaterDaemonRed::UpdateTackle() {
                 GameTask::instance_->SetShake(10, 1.0f, 2.0f);
             } else if (mModel.GetMotionFrame(0) < 44.0f) {
                 atn::Vector3 position(mModel.GetNodeMatrix("neck")->GetTranslation());
-                BattleTask::instance_->Explode(this, mTackleID[mLvDown], mHitId, position, mRotation, 0.0f, 0, 30, -1, -1,
-                                               1.0f);
+                BattleTask::instance_->Explode(this, mTackleID[mLvDown], mHitId, position, mRotation, 0.0f, 0, 30, -1,
+                                               -1, 1.0f);
             }
         }
         break;
@@ -1533,9 +1537,10 @@ atn::Vector3 Em203GreaterDaemonRed::GetKagenuiTargetPosition(const CharaTask* at
     return position;
 }
 
-// Removed by the linker. Reconstructed from the texts from "em203_GreaterDaemon" at 0x80745B4E to "PlayerHateRatioGround",
-// behind those of GetMeteorShootPositions, from the 100.0f (0x80883D14) before the constant of GetKagenuiTargetRotate, from
-// the members with these names and from Em203GreaterDaemonRedMp::InitMindows; the name and body are not proven.
+// Removed by the linker. Reconstructed from the texts from "em203_GreaterDaemon" at 0x80745B4E to
+// "PlayerHateRatioGround", behind those of GetMeteorShootPositions, from the 100.0f (0x80883D14) before the constant of
+// GetKagenuiTargetRotate, from the members with these names and from Em203GreaterDaemonRedMp::InitMindows;
+// the name and body are not proven.
 void Em203GreaterDaemonRed::SetMindows() {
     atn::MindowsFolder* folder = mMindows.CreateFolder("em203_GreaterDaemon");
     folder->AddBool("DebugDisp", &mDebugDisp, 0, 0);

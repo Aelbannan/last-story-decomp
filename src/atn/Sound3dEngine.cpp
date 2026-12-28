@@ -16,8 +16,8 @@ Sound3dEngine::Sound3dEngine() : mManager(0), mListener(0) {}
 
 Sound3dEngine::~Sound3dEngine() {}
 
-void Sound3dEngine::UpdateAmbientParam(const nw4r::snd::Sound3DManager* pManager, const nw4r::snd::Sound3DParam* pParam, u32 id,
-                                       u32 updateFlag, nw4r::snd::SoundAmbientParam* pAmbientParam) {
+void Sound3dEngine::UpdateAmbientParam(const nw4r::snd::Sound3DManager* pManager, const nw4r::snd::Sound3DParam* pParam,
+                                       u32 id, u32 updateFlag, nw4r::snd::SoundAmbientParam* pAmbientParam) {
     if (updateFlag & UPDATE_VOLUME) {
         pAmbientParam->volume = 0.0f;
     }

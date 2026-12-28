@@ -72,7 +72,8 @@ public:
     virtual int IsHitDone();  // slot 19, 0x801CBFE4
 
 private:
-    void Hit(const db::Skill* skill, const atn::Vector3& position, const atn::Vector3& rotation);  // inlined, the name is descriptive
+    // inlined, the name is descriptive
+    void Hit(const db::Skill* skill, const atn::Vector3& position, const atn::Vector3& rotation);
 
     atn::Vector3 mPosition;        // +0x08, not set by the constructor
     atn::Vector3 mTargetPosition;  // +0x14, target

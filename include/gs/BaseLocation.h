@@ -4,8 +4,8 @@
 
 #include "atn/Vector3.h"
 
-// Types of the scene files (/game_scene/*.gs), read by GameScene. The type names are from LastWorld_tools.rso, the names of
-// the members are descriptive.
+// Types of the scene files (/game_scene/*.gs), read by GameScene. The type names are from LastWorld_tools.rso, the
+// names of the members are descriptive.
 namespace gs {
 
 // Head of every point, box and group of a scene, sizeof 0x10; 0x803C3724 reads it from the file.

@@ -150,36 +150,38 @@ public:
     SoundCore();           // 0x800C8078
     virtual ~SoundCore();  // 0x800C81CC
 
-    bool IsFree() const;                             // 0x800C8278, name descriptive: is it free
-    void Destroy(bool release);                      // 0x800C82A0, name descriptive
-    void Update();                                   // 0x800C82FC, name descriptive: each frame
-    void StartSound(const char* name);               // 0x800C8780, name descriptive: starts the sound with this name
-    void StartSound(const char* name, const Vector3& position);  // 0x800C8BA4, name descriptive: starts it as a 3D sound
-    void StartSound(unsigned int sound);             // 0x800C9010, name descriptive: starts the sound with this number
-    void PrepareSound(const char* name);             // 0x800C93D4
-    void PrepareSound(const char* name, const Vector3& position);  // 0x800C97F8, name descriptive: prepares it as a 3D sound
-    void PrepareSound(unsigned int sound);           // 0x800C9C64, name descriptive: prepares the sound with this number
-    int IsPreparing();                               // 0x800CA028, name descriptive: 1 while the sound is being prepared
-    void StartPrepared();                            // 0x800CA098, name descriptive: starts the prepared sound
-    void SetVolume(float volume, int frame);         // 0x800CA0AC
-    void UpdateVolume(int frame);                    // 0x800CA144, name descriptive: applies the volume again
+    bool IsFree() const;                        // 0x800C8278, name descriptive: is it free
+    void Destroy(bool release);                 // 0x800C82A0, name descriptive
+    void Update();                              // 0x800C82FC, name descriptive: each frame
+    void StartSound(const char* name);          // 0x800C8780, name descriptive: starts the sound with this name
+    // 0x800C8BA4, name descriptive: starts it as a 3D sound
+    void StartSound(const char* name, const Vector3& position);
+    void StartSound(unsigned int sound);        // 0x800C9010, name descriptive: starts the sound with this number
+    void PrepareSound(const char* name);        // 0x800C93D4
+    // 0x800C97F8, name descriptive: prepares it as a 3D sound
+    void PrepareSound(const char* name, const Vector3& position);
+    void PrepareSound(unsigned int sound);      // 0x800C9C64, name descriptive: prepares the sound with this number
+    int IsPreparing();                          // 0x800CA028, name descriptive: 1 while the sound is being prepared
+    void StartPrepared();                       // 0x800CA098, name descriptive: starts the prepared sound
+    void SetVolume(float volume, int frame);    // 0x800CA0AC
+    void UpdateVolume(int frame);               // 0x800CA144, name descriptive: applies the volume again
     void SetPause(int pause, unsigned int flags, int fadeFrames);  // 0x800CA1D4, name descriptive
     void SetFxSend(float sendA, float sendB, float sendC);     // 0x800CA2FC
-    void UpdateFxSend();                             // 0x800CA3D4, name descriptive: applies the FX send again
-    void SetPitch(float pitch, int frame);           // 0x800CA42C, name descriptive
-    void UpdatePitch(int frame);                     // 0x800CA514, name descriptive: applies the pitch again
-    void SetLpf(float value, int frame);             // 0x800CA5E8, name descriptive
-    void UpdateLpf(int frame);                       // 0x800CA6C4, name descriptive: applies the LPF again
-    void SetSound3d(float distance, int is3d);       // 0x800CA798, name descriptive
+    void UpdateFxSend();                        // 0x800CA3D4, name descriptive: applies the FX send again
+    void SetPitch(float pitch, int frame);      // 0x800CA42C, name descriptive
+    void UpdatePitch(int frame);                // 0x800CA514, name descriptive: applies the pitch again
+    void SetLpf(float value, int frame);        // 0x800CA5E8, name descriptive
+    void UpdateLpf(int frame);                  // 0x800CA6C4, name descriptive: applies the LPF again
+    void SetSound3d(float distance, int is3d);  // 0x800CA798, name descriptive
     int GetStartOffset() const { return mStartOffset; }  // inlined in 0x800C8780, the name is descriptive
-    void SetStartOffset(int offset);                 // 0x800CA7D4, in ms
-    void SetPosition(const Vector3& position);       // 0x800CA7E8, name descriptive
-    const char* GetName() const;                     // 0x800CA834: name
-    float CalcVolume() const;                        // 0x800CA844, name descriptive: volume
-    float GetPan() const;                            // 0x800CA8B0, name descriptive: pan
-    float GetSurroundPan() const;                    // 0x800CA8E0, name descriptive: surround pan
-    int GetPlayBufferEndPositionMsec() const;        // 0x800CA910
-    int GetPlayBufferPositionMsec() const;           // 0x800CAA88
+    void SetStartOffset(int offset);            // 0x800CA7D4, in ms
+    void SetPosition(const Vector3& position);  // 0x800CA7E8, name descriptive
+    const char* GetName() const;                // 0x800CA834: name
+    float CalcVolume() const;                   // 0x800CA844, name descriptive: volume
+    float GetPan() const;                       // 0x800CA8B0, name descriptive: pan
+    float GetSurroundPan() const;               // 0x800CA8E0, name descriptive: surround pan
+    int GetPlayBufferEndPositionMsec() const;   // 0x800CA910
+    int GetPlayBufferPositionMsec() const;      // 0x800CAA88
 
     void SetStreamTrackVolume(int track, float volume, int frame);  // 0x800CAC48: volume of a track of a stream
     float GetPlayBufferRate() const;  // 0x800CACEC, name descriptive: fill level of the play buffer, 0 to 1

@@ -141,8 +141,8 @@ public:
 
     // Point of +0x98 by its number, which starts at 1. Weak at 0x8030C190, name descriptive.
     const gs::MovePoint* GetMovePointByNo(int no) const { return &mMovePointList[no - 1]; }
-    // Points by their index. The names are descriptive; the place of the operator[] instances after Draw shows that Draw
-    // uses inline functions for these two lists.
+    // Points by their index. The names are descriptive; the place of the operator[] instances after Draw shows that
+    // Draw uses inline functions for these two lists.
     gs::MovePoint& GetMovePoint(int index) { return mMovePointList[index]; }
     gs::HidePoint& GetHidePoint(int index) { return mHidePointList[index]; }
 
@@ -151,25 +151,37 @@ public:
     int GetNextPoint(int from, int to) const;
 
     // The names of the methods below are descriptive.
-    CharaTask* CreateNpc(int index);    // 0x803C0634, name descriptive: makes the npc of mNpcSetPointList, 0 if it is not there now
-    CharaTask* CreateFriend(int index);  // 0x803C0938, name descriptive: makes the friend of mFriendSetPointList; always returns 0
-    CharaTask* CreateEnemy(int index);  // 0x803C0C2C, name descriptive: makes the enemy of mEnemySetPointList, 0 if it is not there now
-    void Start(int pointId);            // 0x803C0F48, name descriptive: moves the player to a WarpPoint and starts the scene
+    // 0x803C0634, name descriptive: makes the npc of mNpcSetPointList, 0 if it is not there now
+    CharaTask* CreateNpc(int index);
+    // 0x803C0938, name descriptive: makes the friend of mFriendSetPointList; always returns 0
+    CharaTask* CreateFriend(int index);
+    // 0x803C0C2C, name descriptive: makes the enemy of mEnemySetPointList, 0 if it is not there now
+    CharaTask* CreateEnemy(int index);
+    // 0x803C0F48, name descriptive: moves the player to a WarpPoint and starts the scene
+    void Start(int pointId);
 
-    atn::Vector3 GetRandomMovePosition(int no) const;  // 0x803C11A4, name descriptive: random position in a MovePoint, 0 for the number 0
+    // 0x803C11A4, name descriptive: random position in a MovePoint, 0 for the number 0
+    atn::Vector3 GetRandomMovePosition(int no) const;
     // 0x803C1338, name descriptive: the same, but on the side of the direction
     atn::Vector3 GetRandomMovePosition(int no, const atn::Vector3& direction) const;
-    // 0x803C1560, name descriptive: number of the nearest MovePoint; areaId and type are its +0x20 and +0x28, checkWay tests the way to it
-    int FindMovePoint(const atn::Vector3& position, int colliMask, int areaId, int type, float minRadius, int checkWay) const;
-    int GetMovePointNo(int id) const;  // 0x803C17FC, name descriptive: number of the MovePoint with this id, 0 if there is none
-    int GetHidePointNo(int id) const;  // 0x803C1840, name descriptive: number of the HidePoint with this id, 0 if there is none
+    // 0x803C1560, name descriptive: number of the nearest MovePoint;
+    // areaId and type are its +0x20 and +0x28, checkWay tests the way to it
+    int FindMovePoint(const atn::Vector3& position, int colliMask, int areaId, int type, float minRadius,
+                      int checkWay) const;
+    // 0x803C17FC, name descriptive: number of the MovePoint with this id, 0 if there is none
+    int GetMovePointNo(int id) const;
+    // 0x803C1840, name descriptive: number of the HidePoint with this id, 0 if there is none
+    int GetHidePointNo(int id) const;
     const gs::AiArea* FindAiArea(int id) const;  // 0x803C1884, name descriptive: 0 if there is none
-    // 0x803C18DC, name descriptive: connection of two points of the kind that starts at the point with the id, 0 if there is none
+    // 0x803C18DC, name descriptive: connection of two points of the kind that starts
+    // at the point with the id, 0 if there is none
     const gs::InteractionPointConnect* FindInteractionConnect(int kind, int id) const;
 
-    void UpdateCameraBox();  // 0x803C1CAC, name descriptive: changes the area of the map with the CameraBox around the player
+    // 0x803C1CAC, name descriptive: changes the area of the map with the CameraBox around the player
+    void UpdateCameraBox();
     void UpdateBgmBox();  // 0x803C1E3C, name descriptive: changes the music with the BgmBox around the player
-    const gs::CameraBox* FindCameraBox(const CharaTask* chara);  // 0x803C2048, name descriptive: box with +0x2C 1 or 2, or 0
+    // 0x803C2048, name descriptive: box with +0x2C 1 or 2, or 0
+    const gs::CameraBox* FindCameraBox(const CharaTask* chara);
     // 0x803C2090, name descriptive: smallest box around the character, 0 if there is none
     const gs::CameraBox* FindCameraBox(const atn::SimpleArray<gs::CameraBox>& list, const CharaTask* chara);
 
@@ -196,28 +208,36 @@ public:
     void CheckPointConditions();  // 0x803CAABC, name descriptive: tests the conditions of all points
 
     void SetHideWall(HideWall* wall, const gs::HidePointConnectCenter& connect) const;  // 0x803CAED0, name descriptive
-    // 0x803CB044, name descriptive: nearest wall that the character can use; with onlyFront only one that it looks at, with pointNo only at that point
+    // 0x803CB044, name descriptive: nearest wall that the character can use; with onlyFront only one that it looks at,
+    // with pointNo only at that point
     int FindHideWall(HideWall* wall, const CharaTask* chara, int onlyFront, int pointNo) const;
     // 0x803CB474, name descriptive: wall in front of the character from the point pointNo, not to the point excludedNo
     int FindNextHideWall(HideWall* wall, const CharaTask* chara, int pointNo, int excludedNo) const;
-    int FindHideWay(HideWall* wall, CharaTask* chara);  // 0x803CB618, name descriptive: way from the point of the character
-    // 0x803CB820, name descriptive: starts the action of the InteractionPoint in front of the character, 0 if there is none
+    // 0x803CB618, name descriptive: way from the point of the character
+    int FindHideWay(HideWall* wall, CharaTask* chara);
+    // 0x803CB820, name descriptive: starts the action of the InteractionPoint
+    // in front of the character, 0 if there is none
     int StartInteraction(const atn::Vector3& position, const atn::Vector3& direction, CharaTask* chara);
-    int IsNearLowWall(const atn::Vector3& position, const atn::Vector3& direction, const CharaTask* chara) const;  // 0x803CC198, name descriptive
+    // 0x803CC198, name descriptive
+    int IsNearLowWall(const atn::Vector3& position, const atn::Vector3& direction, const CharaTask* chara) const;
     // 0x803CC1A4, name descriptive: is the position near a low wall that faces the direction
     int IsNearLowWall(const atn::Vector3& position, const atn::Vector3& direction, float radius, float dot) const;
     // 0x803CC3BC, name descriptive: the same for a high wall
     int IsNearHighWall(const atn::Vector3& position, const atn::Vector3& direction, const CharaTask* chara) const;
 
-    int GetNpcCharaId(int type, int id) const;  // 0x803CC5E4, name descriptive: number of the character model of a NpcSetPoint, or -1
-    const GameMessage* GetMessage(int id);  // 0x803CC6B4, name descriptive: text of the scene, from the number 10000 of the game
+    // 0x803CC5E4, name descriptive: number of the character model of a NpcSetPoint, or -1
+    int GetNpcCharaId(int type, int id) const;
+    // 0x803CC6B4, name descriptive: text of the scene, from the number 10000 of the game
+    const GameMessage* GetMessage(int id);
     gs::ConstrainModel* FindConstrainModel(int id);  // 0x803CC6D0, name descriptive: 0 if there is none
-    void SetConstrainModelVisible(const atn::Task* chara, int visible);  // 0x803CC718, name descriptive: stores a in the entry of mConstrainModelList with that character
-    atn::Vector3 GetNpcPosition(int index) const;  // 0x803CC754, name descriptive: position of a NpcSetPoint of mNpcSetPointList
+    // 0x803CC718, name descriptive: stores a in the entry of mConstrainModelList with that character
+    void SetConstrainModelVisible(const atn::Task* chara, int visible);
+    // 0x803CC754, name descriptive: position of a NpcSetPoint of mNpcSetPointList
+    atn::Vector3 GetNpcPosition(int index) const;
 
     // Calls of the GameEventScript.
     void CancelPointMove(const CharaTask* chara);  // 0x803CC774, name descriptive
-    int CountLookTargets() const;     // 0x803CC77C, name descriptive, adds the values of the living enemies
+    int CountLookTargets() const;  // 0x803CC77C, name descriptive, adds the values of the living enemies
     int CountSeekTargets() const;          // 0x803CC900, name descriptive
     bool IsCameraOnHiddenSphere(const CharaTask* chara);  // 0x803CCA34, name descriptive
     bool HasCameraPage(const CharaTask* chara);  // 0x803CCA4C, name descriptive
@@ -227,8 +247,8 @@ public:
     bool IsEventRunning() const;  // 0x803CCC4C, name descriptive
     void SetEventWaitFrames(int waitFrames);  // 0x803CCC70, name descriptive
     void AddFreezeParam(int type, int id);  // 0x803CCC84, name descriptive: adds a ComEvFreezeParam
-    void ApplyFreezeParams();         // 0x803CCCC0, name descriptive: makes the characters of the list visible, clears it
-    void EndStoppedEvent();           // 0x803CCD98, name descriptive: ends the event that is stopped
+    void ApplyFreezeParams();      // 0x803CCCC0, name descriptive: makes the characters of the list visible, clears it
+    void EndStoppedEvent();        // 0x803CCD98, name descriptive: ends the event that is stopped
     // 0x803CCDAC, name descriptive: smallest box around the character, 0 if there is none
     const gs::BgmBox* FindBgmBox(const atn::SimpleArray<gs::BgmBox>& list, const CharaTask* chara);
 
@@ -247,7 +267,8 @@ public:
     atn::SimpleArray<gs::NpcSetPoint> mEnemySetPointList;  // +0x88, the enemies
     atn::SimpleArray<gs::NpcSetPoint> mFriendSetPointList;  // +0x90, the friends
     atn::SimpleArray<gs::MovePoint> mMovePointList;           // +0x98
-    atn::SimpleArray<gs::ConnectPackList> mPointConnectList;  // +0xA0, one for every MovePoint, memory name "ScenePointConnect"
+    atn::SimpleArray<gs::ConnectPackList> mPointConnectList;  // +0xA0, one for every MovePoint, memory name
+                                                              // "ScenePointConnect"
     int mHidePointNum;                                        // +0xA8, number of HidePoints
     atn::SimpleArray<gs::HidePoint> mHidePointList;           // +0xAC
     atn::SimpleArray<gs::HidePointConnectCenter> mHideWallList;  // +0xB4, walls
@@ -279,8 +300,10 @@ public:
     atn::SimpleArray<int> mEventIdList;                            // +0x180, numbers for the Event::Manager
     atn::SimpleArray<GimmickCommon*> mEventBoxGimmicks;            // +0x188, the doors made by 0x803CA604
     atn::static_vector<ComEvFreezeParam, 256> mComEvFreezeParams;  // +0x190
-    atn::MotionSetRefHolder mMotionSet;                            // +0x994, /levels/%s.pk; the class is used for all .pk files
-    atn::MotionSetRefHolder mTmpMotionSets[6];                     // +0x998, /levels/%s_tmp.pk to _tmp5.pk or town_sp.pk
+    atn::MotionSetRefHolder mMotionSet;                            // +0x994, /levels/%s.pk;
+                                                                   // the class is used for all .pk files
+    atn::MotionSetRefHolder mTmpMotionSets[6];                     // +0x998, /levels/%s_tmp.pk
+                                                                   // to _tmp5.pk or town_sp.pk
     GameSaveData* mSaveData;                                       // +0x9B0, set by GameTask::Query (0x80367464)
     unsigned char mUnk9B4[0x4];                                    // +0x9B4, never used
 };

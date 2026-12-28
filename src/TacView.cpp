@@ -333,7 +333,8 @@ void TacView::Execute() {
         }
     } else if (mMode == 1) {
         camera.ControlBirdView();
-        if (mIsMoved == 0 && (mLastCameraPosition - camera.mBirdViewTarget).GetLengthXZ() > 2.0f && !IsAreaCameraMoving()) {
+        if (mIsMoved == 0 && (mLastCameraPosition - camera.mBirdViewTarget).GetLengthXZ() > 2.0f &&
+            !IsAreaCameraMoving()) {
             mIsMoved = 1;
         }
         GameCamera::Param param = camera.mBirdViewParam;
@@ -468,7 +469,8 @@ void TacView::Execute() {
                 Command& command = mCommands[i];
                 if (command.mChara != 0 && command.mDirection >= 0) {
                     hasCommand = 1;
-                    if (command.mKinds[command.mDirection] == 8 && command.mChara->MoveToMagicCircle(0) && command.mChara->IsChanting()) {
+                    if (command.mKinds[command.mDirection] == 8 && command.mChara->MoveToMagicCircle(0) &&
+                        command.mChara->IsChanting()) {
                         command.mChara->ResetToDropDown();
                     }
                     if (command.mChara->IsChanting() &&
@@ -483,7 +485,8 @@ void TacView::Execute() {
                         }
                         for (int j = 0; j < COMMON_SKILL_NUM; j++) {
                             if (COMMON_SKILL_ID[j] > 0) {
-                                SkillEffectManager::GetInstance()->Stop(command.mChara, db::GetSkill(COMMON_SKILL_ID[j]));
+                                SkillEffectManager::GetInstance()->Stop(command.mChara,
+                                                                        db::GetSkill(COMMON_SKILL_ID[j]));
                             }
                         }
                     }
@@ -692,8 +695,8 @@ void TacView::SetCommand(BattleCharaTask* chara, int direction) {
     } else if (IsAttackMagic(skill) || skill->mId == 6024 || skill->mId == 6033) {
         if (chara->mType != CharaTask::TYPE_ENEMY) {
             int enemyNum = 0;
-            for (EnemyTask* enemy = EnemyManager::instance_ != 0 ? EnemyManager::instance_->GetCharaTop() : 0; enemy != 0;
-                 enemy = enemy->GetNext()) {
+            for (EnemyTask* enemy = EnemyManager::instance_ != 0 ? EnemyManager::instance_->GetCharaTop() : 0;
+                 enemy != 0; enemy = enemy->GetNext()) {
                 if (enemy->IsLiving() && !enemy->IsUntargetable() && enemy->mAIData.mBattleMode != 0 &&
                     enemy->mSpecialType != SpecialEnemyBase::TYPE_EM310) {
                     enemyNum++;
@@ -927,7 +930,8 @@ void TacView::SelectTarget(const atn::Vector3& position, const atn::Vector3& mov
             PlayerTask* player = PlayerManager::instance_->GetCharaTop();
             for (unsigned int i = 0; SkillEffectManager::instance_->GetEffect(i) != 0; i++) {
                 SkillEffect* effect = SkillEffectManager::instance_->GetEffect(i);
-                if (effect->mOwner != 0 && effect->mOwner->GetAIData()->mAreaID > 0 && player->GetAIData()->mAreaID > 0 &&
+                if (effect->mOwner != 0 && effect->mOwner->GetAIData()->mAreaID > 0 &&
+                    player->GetAIData()->mAreaID > 0 &&
                     effect->mOwner->GetAIData()->mAreaID != player->GetAIData()->mAreaID) {
                     continue;
                 }
@@ -1074,7 +1078,8 @@ void TacView::SelectTarget(const atn::Vector3& position, const atn::Vector3& mov
 }
 
 // Adds a player that exists and is not the leader.
-static void AddMember(atn::SimpleVector<BattleCharaTask*>& list, BattleCharaTask* chara) {  // 0x805AB1DC, name descriptive
+// 0x805AB1DC, name descriptive
+static void AddMember(atn::SimpleVector<BattleCharaTask*>& list, BattleCharaTask* chara) {
     if (chara != 0 && chara->mType != CharaTask::TYPE_PLAYER) {
         list.push_back(chara);
     }
@@ -1312,8 +1317,8 @@ void TacView::FindCommands() {
         if (SkillEffectManager::instance_ != 0 && SkillEffectManager::instance_->CountHealCircles(chara) > 0) {
             canSelect = true;
         }
-        for (PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetCharaTop() : 0; player != 0;
-             player = player->GetNext()) {
+        for (PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetCharaTop() : 0;
+             player != 0; player = player->GetNext()) {
             if (!player->IsFreezeTask() && !player->IsUntargetable() && player->mParam != 0 &&
                 (player->mParam->mJob == CharaParam::JOB_MAGIC || player->mParam->mJob == CharaParam::JOB_HEAL)) {
                 canSelect = true;
@@ -1337,7 +1342,8 @@ void TacView::FindCommands() {
                 }
             } else {
                 if (mCommand.mSkillPackNos[i] >= 0) {
-                    mCommand.mSkills[i] = db::GetSkill(chara->mStatus.mSkillPacks[mCommand.mSkillPackNos[i]].mSkillIds[0]);
+                    mCommand.mSkills[i] = db::GetSkill(
+                        chara->mStatus.mSkillPacks[mCommand.mSkillPackNos[i]].mSkillIds[0]);
                 } else {
                     mCommand.mSkills[i] = db::GetSkill(chara->mStatus.mSkillPacks[i].mSkillIds[0]);
                 }

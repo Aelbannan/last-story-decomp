@@ -29,7 +29,8 @@ public:
     virtual void DamagedSub(AttackInfo& info);      // slot 14 0x80547468
     virtual void DrawCountDownUI(GameUI* ui);       // slot 46 0x80546A4C
 
-    void PlayGimmickEffect(const GimmickCommon* gimmick);  // 0x8054770C, name descriptive: plays the effect of the gimmick; no caller seen in this file
+    // 0x8054770C, name descriptive: plays the effect of the gimmick; no caller seen in this file
+    void PlayGimmickEffect(const GimmickCommon* gimmick);
 
 private:
     void ControlGimmickAction();  // inlined, the name is descriptive

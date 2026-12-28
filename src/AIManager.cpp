@@ -35,8 +35,8 @@
 #include <stdlib.h>
 #include <string.h>
 
-// Unused table, the compiler dropped it. Known only from the three texts at 0x8072FA00 in front of all others: they are the
-// ones that later tables use again. Entries with other texts would leave no trace, so the list may be incomplete.
+// Unused table, the compiler dropped it. Known only from the three texts at 0x8072FA00 in front of all others: they are
+// the ones that later tables use again. Entries with other texts would leave no trace, so the list may be incomplete.
 static const char* const sUnusedNames[] = {"ワープ", "ポイント移動", "隠れる"};
 
 // Texts of the debug window: CharaAIData::mState, CharaAIData::mActMode and AIManager::mDebugKind.
@@ -284,7 +284,8 @@ void AIManager::Draw() {
             chara = mDebugNpc;
             break;
         }
-        helper->DrawFont(nameX, textY, z - 1.0f, fontSize, fontSize, sKindName[mDebugKind], 0xFFFFFFFF, true, 1, 0.0f, false);
+        helper->DrawFont(nameX, textY, z - 1.0f, fontSize, fontSize, sKindName[mDebugKind], 0xFFFFFFFF, true, 1, 0.0f,
+                         false);
         textY += lineHeight;
 
         if (chara != 0) {
@@ -327,7 +328,8 @@ void AIManager::Draw() {
             textY += lineHeight;
             helper->DrawFont(nameX, textY, z - 1.0f, fontSize, fontSize, "ActMode", nameColor, true, 1, 0.0f, false);
             if (0 <= data->mActMode && data->mActMode < 23 && 0 <= data->mOldActMode && data->mOldActMode < 23) {
-                sprintf(text, "Now:%s Old:%s Sub:%d\0", sActionName[data->mActMode], sActionName[data->mOldActMode], data->mActModeSub);
+                sprintf(text, "Now:%s Old:%s Sub:%d\0", sActionName[data->mActMode], sActionName[data->mOldActMode],
+                        data->mActModeSub);
             } else {
                 sprintf(text, "Now:%d Old:%d Sub:%d\0", data->mActMode, data->mOldActMode, data->mActModeSub);
             }
@@ -381,7 +383,8 @@ void AIManager::Draw() {
             helper->DrawFont(nameX, textY, z - 1.0f, fontSize, fontSize, "AreaID", nameColor, true, 1, 0.0f, false);
             sprintf(text, "%d / %d\0", data->mAreaID, data->mBaseAreaID);
             helper->DrawFont(valueX, textY, z - 1.0f, fontSize, fontSize, text, 0xD0FFFFFF, true, 1, 0.0f, false);
-            helper->DrawFont(nameX2, textY, z - 1.0f, fontSize, fontSize, "ShootAreaID", nameColor, true, 1, 0.0f, false);
+            helper->DrawFont(nameX2, textY, z - 1.0f, fontSize, fontSize, "ShootAreaID", nameColor, true, 1, 0.0f,
+                             false);
             if (scene->FindAiArea(data->mAreaID) != 0) {
                 sprintf(text, "%d\0", scene->FindAiArea(data->mAreaID)->mShootAreaID);
             } else {
@@ -401,7 +404,8 @@ void AIManager::Draw() {
             helper->DrawFont(nameX, textY, z - 1.0f, fontSize, fontSize, "BattleMode", nameColor, true, 1, 0.0f, false);
             sprintf(text, "%d\0", data->mBattleMode);
             helper->DrawFont(valueX, textY, z - 1.0f, fontSize, fontSize, text, 0xD0FFFFFF, true, 1, 0.0f, false);
-            helper->DrawFont(nameX2, textY, z - 1.0f, fontSize, fontSize, "ActionFlag", nameColor, true, 1, 0.0f, false);
+            helper->DrawFont(nameX2, textY, z - 1.0f, fontSize, fontSize, "ActionFlag", nameColor, true, 1, 0.0f,
+                             false);
             sprintf(text, "%d\0", data->mActionFlag);
             helper->DrawFont(valueX2, textY, z - 1.0f, fontSize, fontSize, text, 0xD0FFFFFF, true, 1, 0.0f, false);
             textY += lineHeight;
@@ -411,9 +415,11 @@ void AIManager::Draw() {
                 sprintf(text, "L%02d=%.1f\0", i + 1, data->mVar[i]);
                 helper->DrawFont(nameX, textY, z - 1.0f, fontSize, fontSize, text, 0xD0FFFFFF, true, 1, 0.0f, false);
                 sprintf(text, "L%02d=%.1f\0", i + 9, data->mVar[i + 8]);
-                helper->DrawFont(75.0f + nameX, textY, z - 1.0f, fontSize, fontSize, text, 0xD0FFFFFF, true, 1, 0.0f, false);
+                helper->DrawFont(75.0f + nameX, textY, z - 1.0f, fontSize, fontSize, text, 0xD0FFFFFF, true, 1, 0.0f,
+                                 false);
                 sprintf(text, "L%02d=%.1f\0", i + 17, data->mVar[i + 16]);
-                helper->DrawFont(150.0f + nameX, textY, z - 1.0f, fontSize, fontSize, text, 0xD0FFFFFF, true, 1, 0.0f, false);
+                helper->DrawFont(150.0f + nameX, textY, z - 1.0f, fontSize, fontSize, text, 0xD0FFFFFF, true, 1, 0.0f,
+                                 false);
                 textY += lineHeight;
             }
             textY += 5.0f;
@@ -424,7 +430,8 @@ void AIManager::Draw() {
             helper->DrawFont(valueX, textY, z - 1.0f, fontSize, fontSize, text, 0xD0FFFFFF, true, 1, 0.0f, false);
             textY += lineHeight;
             helper->DrawFont(nameX, textY, z - 1.0f, fontSize, fontSize, "CtrlMode", nameColor, true, 1, 0.0f, false);
-            sprintf(text, "Now:%d Old:%d Sub:%d\0", chara->GetCtrlMode(), chara->GetPrevCtrlMode(), chara->GetCtrlModeSub());
+            sprintf(text, "Now:%d Old:%d Sub:%d\0", chara->GetCtrlMode(), chara->GetPrevCtrlMode(),
+                    chara->GetCtrlModeSub());
             helper->DrawFont(valueX, textY, z - 1.0f, fontSize, fontSize, text, 0xD0FFFFFF, true, 1, 0.0f, false);
             textY += lineHeight;
             helper->DrawFont(nameX, textY, z - 1.0f, fontSize, fontSize, "Action", nameColor, true, 1, 0.0f, false);
@@ -452,8 +459,8 @@ void AIManager::Draw() {
             }
             if (data->mPointMove.mHide > 0 && data->mPointMove.mHide <= scene->mHidePointNum) {
                 const gs::HidePoint& point = scene->mHidePointList[data->mPointMove.mHide - 1];
-                helper->DrawCylinder(point.mPosition.x, 2.0f + point.mPosition.y, point.mPosition.z, 0.0f, 3.0f, 1.0f, 12,
-                                     0xFFFFFF99);
+                helper->DrawCylinder(point.mPosition.x, 2.0f + point.mPosition.y, point.mPosition.z, 0.0f, 3.0f, 1.0f,
+                                     12, 0xFFFFFF99);
             }
 
             atn::Vector3 head = chara->mPosition;
@@ -482,8 +489,8 @@ void AIManager::Draw() {
                 int index = BattleTask::instance_->GetCharaIndex(chara);
                 if (index >= 0) {
                     for (int i = 0; i < BattleTask::instance_->mCharaNum; i++) {
-                        sprintf(text, "%s: %d, %.2f, %.2f\0", hates[i].mChara->GetCharaIdName(), hates[index].CalcHate(i),
-                                hates[index].mHateRate[i], hates[i].mHatedRate);
+                        sprintf(text, "%s: %d, %.2f, %.2f\0", hates[i].mChara->GetCharaIdName(),
+                                hates[index].CalcHate(i), hates[index].mHateRate[i], hates[i].mHatedRate);
                         const CharaTask* other = hates[i].mChara;
                         if (other->IsLiving() &&
                             (other->mType == CharaTask::TYPE_PLAYER || other->mAIData.mBattleMode != 0)) {
@@ -740,8 +747,8 @@ int AIManager::RunBattleScript(CharaTask* chara) {
     input->mSkillId = data->mPointMove.mHide;
     input->mArmsNo = chara->mArmsNo;
     input->mBattleMode = data->mBattleMode;
-    // The limits of these two loops are unsigned, as the way they are unrolled shows; that they are the sizes of the arrays
-    // is inferred.
+    // The limits of these two loops are unsigned, as the way they are unrolled shows;
+    // that they are the sizes of the arrays is inferred.
     for (int i = 0; i < sizeof(data->mVar) / sizeof(data->mVar[0]); i++) {
         input->mVar[i + 1] = data->mVar[i];
     }
@@ -870,7 +877,8 @@ static inline GimmickCommon* FindGimmick(int gimmickId, int no) {
         if (gimmickId < 1000) {
             gimmickId *= 1000;
         }
-        for (GimmickCommon* gimmick = GimmickManager::instance_->GetHead(); gimmick != 0; gimmick = gimmick->GetNext()) {
+        for (GimmickCommon* gimmick = GimmickManager::instance_->GetHead(); gimmick != 0;
+             gimmick = gimmick->GetNext()) {
             if (gimmickId == gimmick->mId && no == gimmick->mNo) {
                 return gimmick;
             }
@@ -1076,21 +1084,22 @@ int AIManager::HasNoSkillEffect(const CharaTask* chara) {
     return 1;
 }
 
-int AIManager::FindMovePointInDirection(const CharaTask* chara, float angle, float minLength, float maxLength, int minWeight,
-                                        int d) {
+int AIManager::FindMovePointInDirection(const CharaTask* chara, float angle, float minLength, float maxLength,
+                                        int minWeight, int d) {
     if (chara != 0) {
         int baseAreaId = 0;
         if ((chara->mAIData.mActionFlag & CharaAIData::ACTION_FLAG_BASE_AREA) == CharaAIData::ACTION_FLAG_BASE_AREA) {
             baseAreaId = chara->mAIData.mBaseAreaID;
         }
-        return FindMovePointInDirection(chara->mPosition, chara->mRotation.y, chara->mAIData.mAreaID, angle, minLength, maxLength, baseAreaId, minWeight,
-                                        d, chara->GetColliMask(), 1);
+        return FindMovePointInDirection(chara->mPosition, chara->mRotation.y, chara->mAIData.mAreaID, angle, minLength,
+                                        maxLength, baseAreaId, minWeight, d, chara->GetColliMask(), 1);
     }
     return 0;
 }
 
 int AIManager::FindMovePointInDirection(const atn::Vector3& position, float rotationY, int areaId, float angle,
-                                        float minLength, float maxLength, int baseAreaId, int minWeight, int d, unsigned int colliMask, int checkWay) {
+                                        float minLength, float maxLength, int baseAreaId, int minWeight, int d,
+                                        unsigned int colliMask, int checkWay) {
     GameScene* scene = GameTask::instance_->GetCurrentScene();
     int result = 0;
     if (scene != 0) {
@@ -1180,8 +1189,8 @@ int AIManager::FindMovePointInDirection(const atn::Vector3& position, float rota
     return result;
 }
 
-int AIManager::FindMovePointInDirection(int start, const atn::Vector3& position, float rotationY, int areaId, float angle, float minLength,
-                                        float maxLength, int baseAreaId, int minWeight) {
+int AIManager::FindMovePointInDirection(int start, const atn::Vector3& position, float rotationY, int areaId,
+                                        float angle, float minLength, float maxLength, int baseAreaId, int minWeight) {
     GameScene* scene = GameTask::instance_->GetCurrentScene();
     int result = 0;
     if (scene != 0) {
@@ -1279,8 +1288,8 @@ int AIManager::FindMovePointInDirection(int start, const atn::Vector3& position,
     return result;
 }
 
-int AIManager::FindHidePoint(atn::Vector3* position, int* edgeSide, const CharaTask* chara, const atn::Vector3& direction,
-                             float angle, int ignoreTarget) {
+int AIManager::FindHidePoint(atn::Vector3* position, int* edgeSide, const CharaTask* chara,
+                             const atn::Vector3& direction, float angle, int ignoreTarget) {
     atn::Vector3 start = chara->mPosition;
     atn::Vector3 target = chara->mPosition;
     if (ignoreTarget == 0) {

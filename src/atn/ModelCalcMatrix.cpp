@@ -220,8 +220,8 @@ void CalcPaletteMatrices(Matrix3x4* palette, const Matrix3x4* inverseBind, const
 }
 
 // 0x8009A504
-void CalcPaletteMatrices(Matrix3x4* palette, const Matrix3x4* inverseBind, const Matrix3x4* nodeMtx, const int* remap, int count,
-                         const Matrix3x4* view) {
+void CalcPaletteMatrices(Matrix3x4* palette, const Matrix3x4* inverseBind, const Matrix3x4* nodeMtx, const int* remap,
+                         int count, const Matrix3x4* view) {
     const int* nodeNo = remap;
     const Matrix3x4* bind = inverseBind;
     while (count != 0) {

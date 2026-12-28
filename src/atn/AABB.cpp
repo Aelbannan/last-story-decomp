@@ -160,7 +160,8 @@ AABB AABB::GetUnion(const AABB& box) const {
 }
 
 bool Cylinder::IsTouching(const Sphere& sphere) const {
-    if (sphere.mCenter.y + sphere.mRadius >= mPosition.y && sphere.mCenter.y - sphere.mRadius <= mPosition.y + mHeight) {
+    if (sphere.mCenter.y + sphere.mRadius >= mPosition.y &&
+        sphere.mCenter.y - sphere.mRadius <= mPosition.y + mHeight) {
         Segment segment;
         segment.mStart = mPosition;
         segment.mEnd = mPosition + Vector3(0.0f, 1.0f, 0.0f) * mHeight;

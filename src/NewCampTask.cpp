@@ -45,8 +45,8 @@
 #include "db/CharaParam.h"
 #include "db/MemberTable.h"
 
-// Colors of one text of the menu, sizeof 0x64. Line of database/camp/camp_font_conf.csv; the names are those of the debug
-// menu.
+// Colors of one text of the menu, sizeof 0x64.
+// Line of database/camp/camp_font_conf.csv; the names are those of the debug menu.
 struct CampFontConf {
     struct Color {
         Color() : mA(0), mR(0), mG(0), mB(0) {}
@@ -237,7 +237,8 @@ void NewCampTask::Execute() {
         return;
     }
 
-    if (fabsf(atn::Pad::instance_->Analog(atn::Pad::PORT_0, atn::Pad::ANALOG_STICK_4, 0)) > 2.0f && mStickWaitFrame == 0) {
+    if (fabsf(atn::Pad::instance_->Analog(atn::Pad::PORT_0, atn::Pad::ANALOG_STICK_4, 0)) > 2.0f &&
+        mStickWaitFrame == 0) {
         SetConfig::instance_->mCampVariation = 1;
         mStickWaitFrame = 15;
     }
@@ -251,8 +252,8 @@ void NewCampTask::Execute() {
     UpdateCamera();
 
     int isActive = 1;
-    if (gMenuCommonTask != 0 &&
-        (gMenuCommonTask->mIsInfoOpen != 0 || gMenuCommonTask->mIsInfo6Open != 0 || gMenuCommonTask->mIsQuestionOpen != 0)) {
+    if (gMenuCommonTask != 0 && (gMenuCommonTask->mIsInfoOpen != 0 || gMenuCommonTask->mIsInfo6Open != 0 ||
+                                 gMenuCommonTask->mIsQuestionOpen != 0)) {
         isActive = 0;
     }
     if (isActive && mIsCameraMove == 0) {
@@ -290,8 +291,8 @@ void NewCampTask::Execute() {
     }
 
     if (Config::instance_->mKeyInput.Press(CharaPadData::ACTION_CAMP_MENU) && mCurrentParts->CanClose() &&
-        !mCosEditProtector->IsWaiting() &&
-        !mPartsTop->IsDialogOpen() && mPartsMapSelect->mMapSelectState != NewCampPartsMapSelect::STATE_LEAVE && mPartsStatus->mTutorialTask == 0 &&
+        !mCosEditProtector->IsWaiting() && !mPartsTop->IsDialogOpen() &&
+        mPartsMapSelect->mMapSelectState != NewCampPartsMapSelect::STATE_LEAVE && mPartsStatus->mTutorialTask == 0 &&
         mPartsHint->mTutorialTask == 0) {
         ResetPage();
         StartClose();
@@ -503,8 +504,10 @@ void NewCampTask::UpdateCamera() {
             mCameraTargetOfs = atn::Lerp(mCameraTargetOfs, mNextCameraTargetOfs, 0.3f);
         }
         if (mIsCameraMove == 0) {
-            atn::Vector3 pageOffset = mIsAspect43 != 0 && mCurrentParts != 0 ? mCurrentParts->GetCameraOfs43() : atn::constant::VEC3_ZERO;
-            pageOffset += mIsAspect43 == 0 && mCurrentParts != 0 ? mCurrentParts->GetCameraOfs169() : atn::constant::VEC3_ZERO;
+            atn::Vector3 pageOffset =
+                mIsAspect43 != 0 && mCurrentParts != 0 ? mCurrentParts->GetCameraOfs43() : atn::constant::VEC3_ZERO;
+            pageOffset +=
+                mIsAspect43 == 0 && mCurrentParts != 0 ? mCurrentParts->GetCameraOfs169() : atn::constant::VEC3_ZERO;
             mCamera.SetPosition(mCameraPos + mCameraPosOfs + offset + pageOffset);
             mCamera.SetTarget(mCameraTarget + mCameraTargetOfs + offset + pageOffset);
         } else if (mIsCameraMove == 1 && mCameraAnime != 0) {
@@ -512,10 +515,14 @@ void NewCampTask::UpdateCamera() {
             atn::XSCameraAnimation* anim = mCameraAnime->GetInstance(0);
             mCameraPos = anim->GetPosition(mCameraFrame);
             mCameraTarget = anim->GetTarget(mCameraFrame);
-            atn::Vector3 pageOffset = mIsAspect43 != 0 && mCurrentParts != 0 ? mCurrentParts->GetCameraOfs43() : atn::constant::VEC3_ZERO;
-            atn::Vector3 lastOffset = mIsAspect43 != 0 && mLastParts != 0 ? mLastParts->GetCameraOfs43() : atn::constant::VEC3_ZERO;
-            pageOffset += mIsAspect43 == 0 && mCurrentParts != 0 ? mCurrentParts->GetCameraOfs169() : atn::constant::VEC3_ZERO;
-            lastOffset += mIsAspect43 == 0 && mLastParts != 0 ? mLastParts->GetCameraOfs169() : atn::constant::VEC3_ZERO;
+            atn::Vector3 pageOffset =
+                mIsAspect43 != 0 && mCurrentParts != 0 ? mCurrentParts->GetCameraOfs43() : atn::constant::VEC3_ZERO;
+            atn::Vector3 lastOffset =
+                mIsAspect43 != 0 && mLastParts != 0 ? mLastParts->GetCameraOfs43() : atn::constant::VEC3_ZERO;
+            pageOffset +=
+                mIsAspect43 == 0 && mCurrentParts != 0 ? mCurrentParts->GetCameraOfs169() : atn::constant::VEC3_ZERO;
+            lastOffset +=
+                mIsAspect43 == 0 && mLastParts != 0 ? mLastParts->GetCameraOfs169() : atn::constant::VEC3_ZERO;
             atn::Vector3 moveOffset = atn::Lerp(lastOffset, pageOffset, mCameraFrame / anim->GetEndFrame());
             mCamera.SetPosition(mCameraPos + mCameraPosOfs + offset + moveOffset);
             mCamera.SetTarget(mCameraTarget + mCameraTargetOfs + offset + moveOffset);

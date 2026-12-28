@@ -59,8 +59,8 @@ private:
     void Setup();  // 0x805BEB58, name descriptive: checks the magic number and corrects the byte order
 };
 
-// Turns the byte order of a number. The compiler makes stwbrx and sthbrx out of it when the result is stored. The name is
-// descriptive.
+// Turns the byte order of a number. The compiler makes stwbrx and sthbrx out of it when the result is stored.
+// The name is descriptive.
 template <class T>
 inline T SwapEndian(T number) {
     unsigned int value = *(unsigned int*)&number;

@@ -204,10 +204,11 @@ Em003LesserDaemon::Em003LesserDaemon(atn::Task* parent, const gs::NpcSetPoint* p
 Em003LesserDaemon::~Em003LesserDaemon() {}
 
 bool Em003LesserDaemon::Query() {
-    if (!(IsLoading() || (mGimmick != 0 && !mGimmick->IsQueriedTask()) || mParamFile.IsLoading() || mCm007Efp.IsLoading() || mSk047aEfp.IsLoading() || mSk047bEfp.IsLoading() ||
-        mSk047dEfp.IsLoading() || mSk047eEfp.IsLoading() || mSk047fEfp.IsLoading() || mSk045aEfp.IsLoading() ||
-        mSk046aEfp.IsLoading() || mSk040Efp.IsLoading() || mSk021aEfp.IsLoading() || mBu040g01Eff.IsLoading() ||
-        mBu040h01Eff.IsLoading() || mBs007aEfp.IsLoading())) {
+    if (!(IsLoading() || (mGimmick != 0 && !mGimmick->IsQueriedTask()) || mParamFile.IsLoading() ||
+          mCm007Efp.IsLoading() || mSk047aEfp.IsLoading() || mSk047bEfp.IsLoading() || mSk047dEfp.IsLoading() ||
+          mSk047eEfp.IsLoading() || mSk047fEfp.IsLoading() || mSk045aEfp.IsLoading() || mSk046aEfp.IsLoading() ||
+          mSk040Efp.IsLoading() || mSk021aEfp.IsLoading() || mBu040g01Eff.IsLoading() || mBu040h01Eff.IsLoading() ||
+          mBs007aEfp.IsLoading())) {
         mStatus.mImmuneCondition |= CharaStatus::COND_STONE;
         mStatus.mImmuneCondition |= CharaStatus::COND_PARALYSIS;
         mStatus.mImmuneCondition |= CharaStatus::COND_SHADE;
@@ -300,8 +301,8 @@ bool Em003LesserDaemon::Query() {
                     mBarrierBreakFlag = atoi(csv.GetNextCell());
                 } else if (strcmp(cell, "Children") == 0) {
                     for (unsigned int i = 0; i < 2; i++) {
-                        Em003LesserDaemon* child =
-                            static_cast<Em003LesserDaemon*>(EnemyManager::instance_->FindByScriptId(atoi(csv.GetNextCell())));
+                        Em003LesserDaemon* child = static_cast<Em003LesserDaemon*>(
+                            EnemyManager::instance_->FindByScriptId(atoi(csv.GetNextCell())));
                         if (child != 0) {
                             child->mIsChild = 1;
                             mChildren.push_back(child);
@@ -408,7 +409,8 @@ void Em003LesserDaemon::Execute() {
         mTargetChanged = 1;
     }
 
-    if (mEventEndSeen == 0 && mEventEndGlobalFlag >= 0 && GameTask::instance_->GetGlobalFlag(mEventEndGlobalFlag) == 1) {
+    if (mEventEndSeen == 0 && mEventEndGlobalFlag >= 0 &&
+        GameTask::instance_->GetGlobalFlag(mEventEndGlobalFlag) == 1) {
         mEventEndSeen = 1;
         if (IsDead()) {
             StartDeath();
@@ -533,7 +535,8 @@ void Em003LesserDaemon::UpdateGlowColor() {
     }
     const atn::Material* material = mModel.GetMaterialVariation(lightName);
     atn::Color color(light, light, light, 1.0f);
-    mModel.SetMaterialColor(lightName, color, atn::Color(material->GetSpecColor()), atn::Color(material->GetAmbColor()));
+    mModel.SetMaterialColor(lightName, color, atn::Color(material->GetSpecColor()),
+                            atn::Color(material->GetAmbColor()));
 
     if (mActionMode == ACTION_MODE_ATTACK || mActionMode == ACTION_MODE_CHILD_DAMAGED) {
         mWeaponGlow += 0.02f;
@@ -543,7 +546,8 @@ void Em003LesserDaemon::UpdateGlowColor() {
     mWeaponGlow = MAX(0.0f, MIN(1.0f, mWeaponGlow));
     material = mModel.GetMaterialVariation(weaponLightName);
     atn::Color weaponColor(mWeaponGlow, mWeaponGlow, mWeaponGlow, 1.0f);
-    mModel.SetMaterialColor(weaponLightName, weaponColor, atn::Color(material->GetSpecColor()), atn::Color(material->GetAmbColor()));
+    mModel.SetMaterialColor(weaponLightName, weaponColor, atn::Color(material->GetSpecColor()),
+                            atn::Color(material->GetAmbColor()));
 }
 
 void Em003LesserDaemon::Draw() {

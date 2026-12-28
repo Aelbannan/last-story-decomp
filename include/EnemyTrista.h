@@ -40,9 +40,11 @@ public:
     void StartNormalAttack();                 // 0x8035CE58, name descriptive: starts the normal attack
     void UpdateNormalAttack();                // 0x8035CF78, name descriptive: action 7, attack
     void UpdateHighJumpAttack();              // 0x8035D294, name descriptive: action 8, high jump attack
-    bool CalcKnockBackPosition(const AttackInfo& info);  // 0x8035D4E0, name descriptive: calculates mBackStepPosition, the position after a knock back
+    // 0x8035D4E0, name descriptive: calculates mBackStepPosition, the position after a knock back
+    bool CalcKnockBackPosition(const AttackInfo& info);
     bool IsEventAttack();  // 0x8035DA94, name descriptive: does the attack of the target start an event
-    void SetShinganActive(int enable, float time);  // 0x8035DC58, name descriptive: changes mShinganActive with its effects
+    // 0x8035DC58, name descriptive: changes mShinganActive with its effects
+    void SetShinganActive(int enable, float time);
 
     // Inlined; the names are descriptive.
     void SetAction(int mode, int timer);
@@ -72,7 +74,8 @@ public:
     atn::EfpFile mShinganEfp;                 // +0x14F8, constructed at 0x8035BF34
     atn::EfpFile mShinganLoopEfp;             // +0x1504, constructed at 0x8035BF3C
     atn::EfpFile mShinganEndEfp;              // +0x1510, constructed at 0x8035BF44
-    atn::static_vector<const db::Skill*, 8> mAvoidSkills;  // +0x151C, skills that cannot hit while mShinganActive is set
+    // +0x151C, skills that cannot hit while mShinganActive is set
+    atn::static_vector<const db::Skill*, 8> mAvoidSkills;
     atn::static_vector<EventParam, 8> mEvent;  // +0x1540, count and items, 0x8035BF6C
     int mWaitFrame;                            // +0x15A4, debug label "WaitFrame"
     int mDamageSubtractWait;                   // +0x15A8, debug label "DamageSubtractWait"

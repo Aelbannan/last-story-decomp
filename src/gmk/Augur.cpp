@@ -108,7 +108,8 @@ void Augur::Execute() {
     if (mState == 1) {
         return;
     }
-    if ((atn::RenderManager::instance_->mCamera.mPosition - GetPosition()).GetSquareLength() > 250000.0f && mActionState == STATE_WAIT) {
+    if ((atn::RenderManager::instance_->mCamera.mPosition - GetPosition()).GetSquareLength() > 250000.0f &&
+        mActionState == STATE_WAIT) {
         return;
     }
     switch (mActionState) {

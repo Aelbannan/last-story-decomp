@@ -21,7 +21,8 @@ struct LocatorNode;
 namespace gmk {
 
 // sizeof 0x3A8 (allocation in 0x803FE390). Vtable 0x8078D098.
-// Names of members and nested types: a word of the csv file or of the debug menu is real, every other one is descriptive.
+// Names of members and nested types: a word of the csv file or of the debug menu is real,
+// every other one is descriptive.
 // The same is true for the functions, apart from those that the RSO names.
 class SwingObject : public GimmickCommon {
 public:
@@ -84,8 +85,8 @@ public:
     static SwingObject* SetTask(atn::Task* parent, int id, int no);  // 0x803FE390
     static SwingObject* SetTask(atn::Task* parent, const gs::GimmickPoint* point);  // 0x803FE570
 
-    void TurnNode(atn::Matrix3x4* matrix, const atn::NodeChunk& node);     // 0x803FEF78, name descriptive: turns the node
-    void SelectSwing();                                                    // 0x803FFC50, name descriptive: selects mSwing
+    void TurnNode(atn::Matrix3x4* matrix, const atn::NodeChunk& node);  // 0x803FEF78, name descriptive: turns the node
+    void SelectSwing();                                                 // 0x803FFC50, name descriptive: selects mSwing
 
 private:
     atn::ModelBase mModel;     // +0xF4
@@ -100,7 +101,8 @@ private:
 
 // Swinging object of a map that shares its model, sizeof 0x138 (allocation in 0x804985E4). The name is in the RSO,
 // as the element of the atn::SimpleArray of MapPartsGimmickLoc. The members repeat those of SwingObject.
-// Names of members and nested types: a word of the csv file or of the debug menu is real, every other one is descriptive.
+// Names of members and nested types: a word of the csv file or of the debug menu is real,
+// every other one is descriptive.
 // The same is true for the functions, apart from those that the RSO names.
 class SwingObjectInstance {
 public:

@@ -190,7 +190,8 @@ int ControlCharge::Execute() {
             if (mHasGoal == 0) {
                 if (skill->mId == 6024 || skill->mId == 6033) {
                     AiTarget* aiTarget = gAIManager->FindTarget(mOwner, skill);
-                    if (aiTarget != 0 && aiTarget->mType == 0 && aiTarget->mChara != 0 && aiTarget->mChara->IsLiving()) {
+                    if (aiTarget != 0 && aiTarget->mType == 0 && aiTarget->mChara != 0 &&
+                        aiTarget->mChara->IsLiving()) {
                         target = aiTarget->mChara;
                     }
                     mCursorPosition = target->GetKagenuiTargetPosition(mOwner);
@@ -223,7 +224,8 @@ boost::function<void()> ControlCharge::GetNextFunc() const {
         const db::Skill* skill = mOwner->mSkill;
         if (skill->mType == db::Skill::TYPE_MAGIC) {
             return boost::bind(&CharaTask::SetProgramControl, mOwner,
-                               new (MEMORY_TAG_0, "", "", 0) ControlChargeAttack(mOwner, mCursorPosition, mHasGoal == 0));
+                               new (MEMORY_TAG_0, "", "", 0)
+                                   ControlChargeAttack(mOwner, mCursorPosition, mHasGoal == 0));
         }
         if ((skill->mId == 6024 || skill->mId == 6033) &&
             (skill->mFlags & db::Skill::FLAG_USE_TENSION) == db::Skill::FLAG_USE_TENSION) {
@@ -244,7 +246,8 @@ boost::function<void()> ControlCharge::GetNextFunc() const {
     return ControlBase::GetNextFunc();
 }
 
-ControlChargeAttackBase::ControlChargeAttackBase(CharaTask* owner, const atn::Vector3& position, float time, int adjustGoal)
+ControlChargeAttackBase::ControlChargeAttackBase(CharaTask* owner, const atn::Vector3& position, float time,
+                                                 int adjustGoal)
     : ControlBase(owner), mTimer(time), mTime(time), mHitDone(0) {
     if (mOwner->GetHide() != 0) {
         mOwner->EndHide();
@@ -326,7 +329,8 @@ void AdjustGoalPosition(CharaTask* owner, const atn::Vector3& start, atn::Vector
     }
     from = goal;
     from.y += owner->mColliSphere.mRadius;
-    if (atn::ColliList::GetInstance()->FindSphereHit(&entry, from, atn::constant::VEC3_ZERO, owner->mColliSphere.mRadius, mask, 0, 0) != 0) {
+    if (atn::ColliList::GetInstance()->FindSphereHit(&entry, from, atn::constant::VEC3_ZERO,
+                                                     owner->mColliSphere.mRadius, mask, 0, 0) != 0) {
         goal.x = entry.mPosition.x;
         goal.z = entry.mPosition.z;
         goal.y = MAX(goal.y, entry.mPosition.y - owner->mColliSphere.mRadius);
@@ -446,7 +450,8 @@ int ControlChargeAttack::Execute() {
     return 0;
 }
 
-ControlHighJumpAttack::ControlHighJumpAttack(CharaTask* owner, const atn::Vector3& position, int adjustGoal, float height)
+ControlHighJumpAttack::ControlHighJumpAttack(CharaTask* owner, const atn::Vector3& position, int adjustGoal,
+                                             float height)
     : ControlChargeAttackBase(owner, position, height > 20.0f ? 50.0f : 20.0f, 0), mJumpHeight(height) {
     mOwner->SetCtrlModeSub(CharaTask::CTRL_SUB_CHARGE_ATTACK);
     atn::Model& model = *mOwner->GetModel();
@@ -678,7 +683,8 @@ int ControlZanTackle::Execute() {
         move = 1.0f;
         if (mOwner->mType == CharaTask::TYPE_PLAYER) {
             float speed = mOwner->mCharaId == 700023 ? 0.05f : 0.03f;
-            rotation.y += speed * ((float)M_PI * -atn::Pad::instance_->Analog(atn::Pad::PORT_0, atn::Pad::ANALOG_STICK_0, 0));
+            rotation.y += speed *
+                          ((float)M_PI * -atn::Pad::instance_->Analog(atn::Pad::PORT_0, atn::Pad::ANALOG_STICK_0, 0));
             if (Config::instance_->GetKeyInput().On(CharaPadData::ACTION_CHARGE) == 0) {
                 model.SetMotion(0, 0x14C, 0.0f, 0, 0, 0.1f, 1);
             }

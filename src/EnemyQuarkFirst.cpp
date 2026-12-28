@@ -326,7 +326,8 @@ void EnemyQuarkFirst::StartIdle() {
     SetActionMode(ACTION_MODE_NORMAL);
 }
 
-// Angle between two angles, the short way round. The order of the constants shows a normal function that is always inlined.
+// Angle between two angles, the short way round.
+// The order of the constants shows a normal function that is always inlined.
 float LerpAngle(float from, float to, float rate) {
     float difference = to - from;
     if (difference > (float)M_PI) {

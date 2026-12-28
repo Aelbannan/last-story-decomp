@@ -872,9 +872,11 @@ void Em301LShade::UpdateAbsorb() {
         mAbsorbHeadPosition = GetModel()->GetNodeMatrix("head")->GetTranslation();
         atn::eff::nbEffGroup(this, 12);
         for (unsigned int i = 0; i < mAbsorbCharas.size(); i++) {
-            mAbsorbCharas[i].mStartPosition = mAbsorbCharas[i].mChara->GetModel()->GetNodeMatrix("hips")->GetTranslation();
+            mAbsorbCharas[i].mStartPosition =
+                mAbsorbCharas[i].mChara->GetModel()->GetNodeMatrix("hips")->GetTranslation();
             mAbsorbCharas[i].mPosition = mAbsorbCharas[i].mStartPosition;
-            atn::EffectManager::instance_->PlayEx(&mMb001bEff, -1, 6, &mAbsorbCharas[i].mPosition, 0, 0, 1.0f, 0, 0, -1, 1);
+            atn::EffectManager::instance_->PlayEx(&mMb001bEff, -1, 6, &mAbsorbCharas[i].mPosition, 0, 0, 1.0f, 0, 0, -1,
+                                                  1);
             atn::EffectManager::instance_->PlayEfp(mSk013cEfp, &mAbsorbCharas[i].mChara->mModel, 1.0f);
         }
     }
@@ -885,8 +887,10 @@ void Em301LShade::UpdateAbsorb() {
     if (GetActionTimer() > 20 && GetActionTimer() <= 90) {
         float rate = (GetActionTimer() - 20) / 70.0f;
             for (unsigned int i = 0; i < mAbsorbCharas.size(); i++) {
-                mAbsorbCharas[i].mPosition = mAbsorbHeadPosition * (rate * rate) + mAbsorbCharas[i].mStartPosition * (1.0f - rate * rate);
-                mAbsorbCharas[i].mPosition.y = mAbsorbHeadPosition.y * rate + (1.0f - rate) * mAbsorbCharas[i].mStartPosition.y;
+                mAbsorbCharas[i].mPosition = mAbsorbHeadPosition * (rate * rate) +
+                                             mAbsorbCharas[i].mStartPosition * (1.0f - rate * rate);
+                mAbsorbCharas[i].mPosition.y = mAbsorbHeadPosition.y * rate +
+                                               (1.0f - rate) * mAbsorbCharas[i].mStartPosition.y;
             }
     }
     if (mActionTimer > 100) {

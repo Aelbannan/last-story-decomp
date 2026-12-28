@@ -22,7 +22,8 @@ struct ItemSlotAnime;
 // next to gmk::ItemSlotAnime); it is this class by its contents. Used by gmk::DropItem (0x80409438), gmk::TreasureBox,
 // gmk::RandomItem and gmk::WindyItem. The constructor and the destructor give the animation back to the
 // ItemSlotAnimeBuffer.
-// Names of members and nested types: a word of the csv file or of the debug menu is real, every other one is descriptive.
+// Names of members and nested types: a word of the csv file or of the debug menu is real,
+// every other one is descriptive.
 // The same is true for the functions, apart from those that the RSO names.
 class ItemSlot {
 public:
@@ -55,14 +56,16 @@ public:
     };
 
     void Update();       // 0x8044F434, name descriptive: called every frame
-    void SetLayouts();   // 0x8044F96C, name descriptive: passes the position, the texts and the colours on to the layouts
+    // 0x8044F96C, name descriptive: passes the position, the texts and the colours on to the layouts
+    void SetLayouts();
     void MakeTexts();    // 0x80450590, name descriptive: makes the texts
     void GiveItem();     // 0x80450778, name descriptive: gives the item to the player
     int GetItemId() const;    // 0x80450A5C, name descriptive: id of the item, 0 without one
     int IsRareDrop() const;   // 0x80450A78, name descriptive: is the item rare
     static void FreezeLayouts();  // 0x80450B28, name descriptive: freezes all layouts
     static void MeltLayouts();  // 0x80450B44, name descriptive: melts them again
-    static int IsRandomItemId(int id);  // 0x80450B60, name descriptive: is it one of the numbers that stand for a random item
+    // 0x80450B60, name descriptive: is it one of the numbers that stand for a random item
+    static int IsRandomItemId(int id);
     // Is there more than one item in the treasure table that can be drawn?
     static int HasSeveralItems(int tableId, int itemId, int fromTreasureBox);  // 0x80450B84, name descriptive
     int GetRandomItemText(wchar_t* text);  // 0x804515A8, name descriptive: text of a random item for the slot

@@ -49,7 +49,8 @@ public:
     void UpdateColliCapsule();  // 0x80318594, name descriptive: updates the collision capsule
     atn::Vector3 GetSpinePosition(CharaTask* chara);  // 0x80318648, name descriptive: position of the node "spine1"
     void TurnToTarget();                         // 0x80318720, name descriptive: turns to the target
-    PlayerTask* FindAttackingPlayer();           // 0x80318A30, name descriptive: first player that attacks the sphere; it moves away from him
+    // 0x80318A30, name descriptive: first player that attacks the sphere; it moves away from him
+    PlayerTask* FindAttackingPlayer();
     bool IsAttackedByPlayer(PlayerTask* player);  // 0x80318AA4, name descriptive: does this player attack the sphere
     void fn_80318F98();
     void UpdateStaggerEnd();  // 0x80318F9C, name descriptive: ACTION_MODE_STAGGER_END
@@ -61,7 +62,8 @@ public:
     void StartDefaultMode();  // 0x80319C10, name descriptive: back to mode 0
     void StartLaser();   // 0x80319C90, name descriptive: starts mode 9
     void StartDeath();   // 0x8031A484, name descriptive: mode 2, after the death
-    void StartMoveAside(PlayerTask* player);  // 0x8031A670, name descriptive: starts mode 7 to a place beside the target, away from player
+    // 0x8031A670, name descriptive: starts mode 7 to a place beside the target, away from player
+    void StartMoveAside(PlayerTask* player);
     void ClearCounter();
     void Appear(const atn::Vector3& position, const atn::Vector3& offset);  // mode 6
     void StartMove();                                           // mode 7

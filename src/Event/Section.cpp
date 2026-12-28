@@ -56,8 +56,9 @@ Channel* Section::AddChannel() {
     return mChannels.back().get();
 }
 
-// Removed by the linker. Reconstructed from the "." and the two errors of basic_string at 0x8075DEA5, behind the texts of
-// the function above and in front of __sinit; Channel, Label, Action and Cut have the same; the name and body are not proven.
+// Removed by the linker. Reconstructed from the "." and the two errors of basic_string at 0x8075DEA5, behind the texts
+// of the function above and in front of __sinit; Channel, Label, Action and Cut have the same;
+// the name and body are not proven.
 std::string GetFullName(const Section* section) {
     std::string name = GetFullName(section->mCut);
     name += ".";

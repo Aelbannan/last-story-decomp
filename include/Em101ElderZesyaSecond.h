@@ -34,8 +34,9 @@ public:
     virtual void Draw();                                  // slot 3  0x8025B5D4
     virtual void Damaged(AttackInfo& info, int unused);   // slot 13 0x8025B5D8
     virtual void DamagedSub(AttackInfo& info);            // slot 14 0x8025B7DC
+    // slot 17 0x8025C92C
     virtual int GetMagicGuardType(CharaTask* attacker, const db::Skill* skill,
-                                  const atn::Vector3& position, const atn::Vector3& direction) const;  // slot 17 0x8025C92C
+                                  const atn::Vector3& position, const atn::Vector3& direction) const;
 
     // Methods, by address. The names are descriptive.
     void UpdateMove();  // 0x8025B9EC, name descriptive: moves the character
@@ -49,7 +50,8 @@ public:
     void StartSkillCharge(int index);  // 0x8025C29C, name descriptive: starts action mode 7
     void AppearAtOtherPoint();    // 0x8025C460, name descriptive: appears at another point
     void StartBarrierBreak();     // 0x8025C624, name descriptive: the barrier breaks
-    int SelectFarPoint(atn::Vector3& position, float& angle);  // 0x8025C7A8, name descriptive: one of the three points farthest away
+    // 0x8025C7A8, name descriptive: one of the three points farthest away
+    int SelectFarPoint(atn::Vector3& position, float& angle);
 
     atn::LH_Binary mParamFile;                       // +0x14B0, constructed at 0x8025A098
     int mWarpCount;                                  // +0x14B8, "warp_count"

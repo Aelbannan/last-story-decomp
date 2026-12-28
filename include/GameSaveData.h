@@ -49,9 +49,9 @@ struct GameSceneSaveData {
         memset(mLocalFlag, 0, sizeof(mLocalFlag));
     }
 
-    void Save();                  // 0x803B9804, name descriptive: saves the flags, the map and the characters in it
-    void LoadFlags();             // 0x803B9C98, name descriptive: loads the chapter and the global flags
-    void LoadMap();               // 0x803B9D78, name descriptive: loads the local flags, the events and the parts of the map
+    void Save();       // 0x803B9804, name descriptive: saves the flags, the map and the characters in it
+    void LoadFlags();  // 0x803B9C98, name descriptive: loads the chapter and the global flags
+    void LoadMap();    // 0x803B9D78, name descriptive: loads the local flags, the events and the parts of the map
     const CharaLoadInfo* FindCharaLoadInfo(int type, int id) const;  // 0x803BA0CC, name descriptive: 0 if there is none
     void InitNewGame(int type);  // 0x803BA120, name descriptive: type 2: only keeps what a new game takes over
 
@@ -237,8 +237,10 @@ struct InventorySaveData {
     bool GetEquipData(MP::EquipData& data, int charaId, int slot) const;
     bool GetWeaponData(MP::WeaponData& data, int charaId, int slot) const;  // 0x803BD22C, name descriptive
     int AddItem(int itemId, int num);      // 0x803BD2B0, name descriptive: adds an item, 0 if there is no room
-    int GetItemNumAll(int itemId) const;   // 0x803BD49C, name descriptive: number of an item with all its upgrades and the equipped ones
-    void InitNewGame(int type);            // 0x803BD6C0, name descriptive: type 2: takes the items away that a new game does not have
+    // 0x803BD49C, name descriptive: number of an item with all its upgrades and the equipped ones
+    int GetItemNumAll(int itemId) const;
+    // 0x803BD6C0, name descriptive: type 2: takes the items away that a new game does not have
+    void InitNewGame(int type);
 
     enum { UNK94B4_NUM = 19 };
 

@@ -758,8 +758,8 @@ void Em302Kraken::UpdateShadesAttack() {
     }
     if (mActionTimer == 65) {
         for (int i = 0; i < EFFECT_OFFSET_COUNT; i++) {
-            BattleTask::instance_->Explode(this, skill, mHitId, mAttackPosition + sEffectOffsets[i], mRotation, 0.0f, 0, 30, -1,
-                                           -1, 1.0f);
+            BattleTask::instance_->Explode(this, skill, mHitId, mAttackPosition + sEffectOffsets[i], mRotation, 0.0f, 0,
+                                           30, -1, -1, 1.0f);
         }
         atn::SE::Play("SE_EM301_002", mAttackPosition, 1.0f, 0, -1);
     }
@@ -770,9 +770,11 @@ void Em302Kraken::UpdateAbsorb() {
         mAbsorbHeadPosition = GetModel()->GetNodeMatrix("head")->GetTranslation();
         atn::eff::nbEffGroup(this, 12);
         for (unsigned int i = 0; i < mAbsorbCharas.size(); i++) {
-            mAbsorbCharas[i].mStartPosition = mAbsorbCharas[i].mChara->GetModel()->GetNodeMatrix("hips")->GetTranslation();
+            mAbsorbCharas[i].mStartPosition =
+                mAbsorbCharas[i].mChara->GetModel()->GetNodeMatrix("hips")->GetTranslation();
             mAbsorbCharas[i].mPosition = mAbsorbCharas[i].mStartPosition;
-            atn::EffectManager::instance_->PlayEx(&mBs034b01Eff, -1, 6, &mAbsorbCharas[i].mPosition, 0, 0, 1.0f, 0, 0, -1, 1);
+            atn::EffectManager::instance_->PlayEx(&mBs034b01Eff, -1, 6, &mAbsorbCharas[i].mPosition, 0, 0, 1.0f, 0, 0,
+                                                  -1, 1);
             atn::EffectManager::instance_->PlayEfp(mBs034cEfp, &mAbsorbCharas[i].mChara->mModel, 1.0f);
         }
         wchar_t text[256];
@@ -784,8 +786,10 @@ void Em302Kraken::UpdateAbsorb() {
     if (20 < mActionTimer && mActionTimer <= 90) {
         float rate = (mActionTimer - 20) / 70.0f;
         for (unsigned int i = 0; i < mAbsorbCharas.size(); i++) {
-            mAbsorbCharas[i].mPosition = mAbsorbHeadPosition * (rate * rate) + mAbsorbCharas[i].mStartPosition * (1.0f - rate * rate);
-            mAbsorbCharas[i].mPosition.y = mAbsorbHeadPosition.y * rate + (1.0f - rate) * mAbsorbCharas[i].mStartPosition.y;
+            mAbsorbCharas[i].mPosition = mAbsorbHeadPosition * (rate * rate) +
+                                         mAbsorbCharas[i].mStartPosition * (1.0f - rate * rate);
+            mAbsorbCharas[i].mPosition.y = mAbsorbHeadPosition.y * rate +
+                                           (1.0f - rate) * mAbsorbCharas[i].mStartPosition.y;
         }
     }
     if (mActionTimer > 100) {
@@ -803,8 +807,8 @@ void Em302Kraken::UpdateAbsorb() {
             int damage = (int)chara->mStatus.mHP + 1;
             result.mAmount = damage;
             chara->mStatus.ApplyDamage(damage, 0, 0);
-            BattleTask::instance_->PopupDamage(result, chara->mPosition + atn::Vector3(0.0f, 15.0f, 0.0f), this, chara, 0,
-                                               0);
+            BattleTask::instance_->PopupDamage(result, chara->mPosition + atn::Vector3(0.0f, 15.0f, 0.0f), this, chara,
+                                               0, 0);
             BattleTask::instance_->StopBetrayEfp(&chara->mModel);
             atn::Vector3 direction;
             direction = atn::GetRotationFromDirection(chara->mRotation) * -1.0f;
@@ -831,7 +835,8 @@ void Em302Kraken::UpdateAbsorb() {
 
 void Em302Kraken::UpdateCallEnemies() {
     if (mActionTimer == 3) {
-        atn::EffectManager::instance_->PlayEfp(mBs033aEfp, &mModel, atn::Vector3(0.0f, 10.0f, 0.0f), atn::constant::VEC3_ZERO, 3.0f);
+        atn::EffectManager::instance_->PlayEfp(mBs033aEfp, &mModel, atn::Vector3(0.0f, 10.0f, 0.0f),
+                                               atn::constant::VEC3_ZERO, 3.0f);
     }
     if (mActionTimer == 50) {
         for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {

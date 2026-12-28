@@ -4,8 +4,8 @@
 
 static const float PI = 3.1415927f;
 
-// Absolute value by a comparison, unlike fabsf. Its argument is computed three times in the "equal" of AnimEngine.cpp, so a
-// macro; the name and the place are descriptive.
+// Absolute value by a comparison, unlike fabsf. Its argument is computed three times in the "equal" of AnimEngine.cpp,
+// so a macro; the name and the place are descriptive.
 #define ABS(x) ((x) < 0 ? -(x) : (x))
 
 namespace atn {
@@ -28,16 +28,16 @@ inline T Clamp(const T& value, const T& min, const T& max) {
     return value < min ? min : value > max ? max : value;
 }
 
-// The value between two floats. Inferred: 0x801144A8 and 0x80237DA8 read the first value once and use the copy twice, which
-// Lerp does not do. The name is descriptive.
+// The value between two floats. Inferred: 0x801144A8 and 0x80237DA8 read the first value once and use the copy twice,
+// which Lerp does not do. The name is descriptive.
 inline float Interpolate(const float& from, const float& to, float rate) {
     float start = from;
     return rate * (to - start) + start;
 }
 
-// The value between a and b. One template without `inline` for all types: the game emits its instances (0x800F7260 Vector3,
-// 0x800F84D8 Vector2, 0x800F8524 float) behind the inline functions that the same code mentions later, and the float one
-// has references as well.
+// The value between a and b. One template without `inline` for all types: the game emits its instances (0x800F7260
+// Vector3, 0x800F84D8 Vector2, 0x800F8524 float) behind the inline functions that the same code mentions later, and the
+// float one has references as well.
 template <typename T>
 T Lerp(const T& a, const T& b, float rate) {
     return (b - a) * rate + a;

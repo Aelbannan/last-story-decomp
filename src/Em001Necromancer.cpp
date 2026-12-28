@@ -94,9 +94,9 @@ inline bool Em001Necromancer::IsEnableReinforce() {
 }
 
 Em001Necromancer::Em001Necromancer(atn::Task* parent, const gs::NpcSetPoint* point)
-    : EnemyTask(parent, point->mCharaId), mNecroType(0), mSummoner(0), mTarget(0), mUnk1514(0), mActionTimer(0), mUnk151C(0),
-      mMagicSkillIndex(1), mSkillCount(0), mUnk154C(0), mSecondMagicTimer(0), mNearPlayerCount(0), mDamagedSinceWarp(0), mQueryStep(0), mIsDefeated(0),
-      mUnk15C4(0) {
+    : EnemyTask(parent, point->mCharaId), mNecroType(0), mSummoner(0), mTarget(0), mUnk1514(0), mActionTimer(0),
+      mUnk151C(0), mMagicSkillIndex(1), mSkillCount(0), mUnk154C(0), mSecondMagicTimer(0), mNearPlayerCount(0),
+      mDamagedSinceWarp(0), mQueryStep(0), mIsDefeated(0), mUnk15C4(0) {
     mStatus.mImmuneCondition |= CharaStatus::COND_STONE;
     mStatus.mImmuneCondition |= CharaStatus::COND_SHADE;
     mStatus.mImmuneCondition |= CharaStatus::COND_CHARM;

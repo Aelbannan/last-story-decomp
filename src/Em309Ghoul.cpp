@@ -47,14 +47,14 @@ static inline void SetEulerYXZ(atn::Matrix3x4& result, const atn::Vector3& rotat
 
 Em309Ghoul::Em309Ghoul(atn::Task* parent, const gs::NpcSetPoint* point)
     : EnemyTask(parent, point->mCharaId), mTarget(0), mActionState(0), mActionTimer(0), mMoveState(0), mDamageSum(0.0f),
-      mUnk151C(0), mStayTimer(0), mDeadEfpWait(0), mEffectGroup(1000), mExplosionRowsActive(false), mExplosionRowsTimer(0), mUnk15C4(false),
-      mRollHitCount(0), mUnk15EC(0), mAttackTimer(1), mRollGoal(0), mBaseIndex(1), mNoMove(false), mUnk1669(false),
-      mHideDebugCircle(false), mDebugDisp(0), mBaseRadius(80.0f), mWaitTime(15), mStayTime(30), mChargeTime(60),
-      mShakeRot(30.0f), mShakeLength(300.0f), mAllDirCharaNum(3), mUnk16B4(30.0f), mAttackLenge(40.0f),
-      mDamageRollingSpeed(10.0f), mDamageRollingRot(20.0f), mAttackRollingSpeed(7.0f), mAttackRollingRot(18.0f),
-      mAttackKey(0), mRollTime(1800), mAttackTime(3), mRollWait(50), mFitTime(10), mColliRadius(18.0f),
-      mNoHitFrame(30), mHitLag(10), mHeadSpeareRadius(25.0f), mHeadSpeareOfs(15.0f), mJumpTgtOfsetY(12.0f),
-      mWallCountMax(15) {
+      mUnk151C(0), mStayTimer(0), mDeadEfpWait(0), mEffectGroup(1000), mExplosionRowsActive(false),
+      mExplosionRowsTimer(0), mUnk15C4(false), mRollHitCount(0), mUnk15EC(0), mAttackTimer(1), mRollGoal(0),
+      mBaseIndex(1), mNoMove(false), mUnk1669(false), mHideDebugCircle(false), mDebugDisp(0), mBaseRadius(80.0f),
+      mWaitTime(15), mStayTime(30), mChargeTime(60), mShakeRot(30.0f), mShakeLength(300.0f), mAllDirCharaNum(3),
+      mUnk16B4(30.0f), mAttackLenge(40.0f), mDamageRollingSpeed(10.0f), mDamageRollingRot(20.0f),
+      mAttackRollingSpeed(7.0f), mAttackRollingRot(18.0f), mAttackKey(0), mRollTime(1800), mAttackTime(3),
+      mRollWait(50), mFitTime(10), mColliRadius(18.0f), mNoHitFrame(30), mHitLag(10), mHeadSpeareRadius(25.0f),
+      mHeadSpeareOfs(15.0f), mJumpTgtOfsetY(12.0f), mWallCountMax(15) {
     mUc027aEfp.LoadRequest("/effect/ef_uc027a.efp");
     mUc027cEfp.LoadRequest("/effect/ef_uc027c.efp");
     mMb001cEff.LoadRequest("/effect/ef_mb001c.eff");
@@ -161,7 +161,8 @@ bool Em309Ghoul::Query() {
         mPointMove.mMovePointType = 1;
         mActionMode = ACTION_MODE_NORMAL;
         SetControlMode(CONTROL_MODE_ACTION);
-        for (mGimmick2058 = GimmickManager::instance_->GetHead(); mGimmick2058 != 0; mGimmick2058 = mGimmick2058->mNext) {
+        for (mGimmick2058 = GimmickManager::instance_->GetHead(); mGimmick2058 != 0;
+             mGimmick2058 = mGimmick2058->mNext) {
             if (mGimmick2058->mId == 2058) {
                 break;
             }
@@ -209,8 +210,8 @@ void Em309Ghoul::Execute() {
                 }
                 if (mDebugDisp != 0) {
                     const db::Skill* skill = db::GetSkill(1610);
-                    atn::DrawHelper::instance_->DrawLineSphere(mPosition, mStatus.mBaseParam.mRange + skill->mEffect.mRange, 0.0f,
-                                                               0xFFFF0000);
+                    atn::DrawHelper::instance_->DrawLineSphere(
+                        mPosition, mStatus.mBaseParam.mRange + skill->mEffect.mRange, 0.0f, 0xFFFF0000);
                 }
                 break;
             case ACTION_MODE_ATTACK_NORMAL_2:
@@ -230,8 +231,8 @@ void Em309Ghoul::Execute() {
                 }
                 if (mDebugDisp != 0) {
                     const db::Skill* skill = db::GetSkill(1611);
-                    atn::DrawHelper::instance_->DrawLineSphere(mPosition, mStatus.mBaseParam.mRange + skill->mEffect.mRange, 0.0f,
-                                                               0xFFFF0000);
+                    atn::DrawHelper::instance_->DrawLineSphere(
+                        mPosition, mStatus.mBaseParam.mRange + skill->mEffect.mRange, 0.0f, 0xFFFF0000);
                 }
                 break;
             case ACTION_MODE_DEAD:
@@ -335,8 +336,8 @@ void Em309Ghoul::Execute() {
             mAttackTimer++;
         }
         if (!mHideDebugCircle) {
-            atn::DrawHelper::instance_->DrawCircle(mCenterPosition.x, mCenterPosition.y, mCenterPosition.z, 1000.0f, 10.0f,
-                                                   1, 0xFF0000FF);
+            atn::DrawHelper::instance_->DrawCircle(mCenterPosition.x, mCenterPosition.y, mCenterPosition.z, 1000.0f,
+                                                   10.0f, 1, 0xFF0000FF);
         }
         char text[0x20];
         sprintf(text, "%3f %3f %3f", mRotation.x, mRotation.y, mRotation.z);
@@ -420,7 +421,8 @@ void Em309Ghoul::Damaged(AttackInfo& info, int unused) {
 void Em309Ghoul::DamagedSub(AttackInfo& info) {
     mDamageSum += info.mResult.mAmount;
     if (mCtrlMode == CONTROL_MODE_PROGRAM && mCtrlModeSub == CTRL_SUB_DAMAGE &&
-        (mActionMode == ACTION_MODE_ATTACK || mActionMode == ACTION_MODE_SHAKE || mActionMode == ACTION_MODE_ATTACK_LONG)) {
+        (mActionMode == ACTION_MODE_ATTACK || mActionMode == ACTION_MODE_SHAKE ||
+         mActionMode == ACTION_MODE_ATTACK_LONG)) {
         mActionMode = ACTION_MODE_NORMAL;
         mActionState = 0;
         mActionTimer = 0;
@@ -963,9 +965,11 @@ void Em309Ghoul::ControlDead() {
     atn::Matrix3x4 matrix;
     atn::Vector3 position;
     atn::Vector3 target;
-    anim->GetKeyAnimVectorValue(position, atn::XSCameraAnimation::ANIM_ELEMENT_POSITION_X, atn::XSCameraAnimation::ANIM_ELEMENT_POSITION_Y,
+    anim->GetKeyAnimVectorValue(position, atn::XSCameraAnimation::ANIM_ELEMENT_POSITION_X,
+                                atn::XSCameraAnimation::ANIM_ELEMENT_POSITION_Y,
                                 atn::XSCameraAnimation::ANIM_ELEMENT_POSITION_Z, mCameraFrame);
-    anim->GetKeyAnimVectorValue(target, atn::XSCameraAnimation::ANIM_ELEMENT_TARGET_X, atn::XSCameraAnimation::ANIM_ELEMENT_TARGET_Y,
+    anim->GetKeyAnimVectorValue(target, atn::XSCameraAnimation::ANIM_ELEMENT_TARGET_X,
+                                atn::XSCameraAnimation::ANIM_ELEMENT_TARGET_Y,
                                 atn::XSCameraAnimation::ANIM_ELEMENT_TARGET_Z, mCameraFrame);
     matrix = mModel.mPose.mMtx;
     if (mDeadKind) {
@@ -986,12 +990,14 @@ void Em309Ghoul::ControlDead() {
     }
     camera.SetPosition(position);
     camera.SetTarget(target);
-    float angle = atn::math::DegreeToRadian(anim->GetKeyAnim(atn::XSCameraAnimation::ANIM_ELEMENT_ANGLE_OF_VIEW, mCameraFrame));
+    float angle = atn::math::DegreeToRadian(
+        anim->GetKeyAnim(atn::XSCameraAnimation::ANIM_ELEMENT_ANGLE_OF_VIEW, mCameraFrame));
     float aspectRate = camera.mAspectRate;
     camera.SetAngleOfView(2.0f * (float)atan((float)tan(0.5f * angle) / aspectRate));
     atn::Vector3 up(0.0f, 1.0f, 0.0f);
     atn::Vector3 rotation;
-    anim->GetKeyAnimVectorValue(rotation, atn::XSCameraAnimation::ANIM_ELEMENT_ROTATION_X, atn::XSCameraAnimation::ANIM_ELEMENT_ROTATION_Y,
+    anim->GetKeyAnimVectorValue(rotation, atn::XSCameraAnimation::ANIM_ELEMENT_ROTATION_X,
+                                atn::XSCameraAnimation::ANIM_ELEMENT_ROTATION_Y,
                                 atn::XSCameraAnimation::ANIM_ELEMENT_ROTATION_Z, mCameraFrame);
     up.Transform(atn::RotMatrix('z', atn::math::DegreeToRadian(rotation.z)));
     camera.SetUpVector(up);
@@ -1084,8 +1090,8 @@ void Em309Ghoul::UpdateAttackLong() {
             mAttackTimer++;
         } else {
             BattleTask* battle = BattleTask::instance_;
-            battle->Explode(this, db::GetSkill(1612), battle->GetHitId(), mPosition + direction * mActionTimer, mRotation,
-                            0.0f, 0, 30, -1, -1, 1.0f);
+            battle->Explode(this, db::GetSkill(1612), battle->GetHitId(), mPosition + direction * mActionTimer,
+                            mRotation, 0.0f, 0, 30, -1, -1, 1.0f);
             atn::EffectManager::instance_->GroupClear(this, mEffectGroup, 0);
             atn::eff::nbEffGroup(this, ++mEffectGroup);
             atn::EffectManager::instance_->PlayEfp(mSk030bEfp, mPosition + direction * mActionTimer, mRotation, 1.0f);

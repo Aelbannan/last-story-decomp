@@ -11,7 +11,8 @@ namespace chr {
 // Vtable 0x80781CE8.
 class ControlOneMotion : public ControlBase {
 public:
-    ControlOneMotion(CharaTask* owner, int motionNo, int loop, int time, float startFrame, float endFrame);  // 0x801C3DCC
+    // 0x801C3DCC
+    ControlOneMotion(CharaTask* owner, int motionNo, int loop, int time, float startFrame, float endFrame);
     virtual int Execute();  // slot 1, 0x801C3F54
 
 private:

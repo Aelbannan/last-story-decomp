@@ -64,9 +64,9 @@ void AudioDevice::Create() {
 // 0x800463FC
 AudioDevice::AudioDevice()
     : mIsOpen(0), mHeader(0), mLabelData(0), mPlayerBuffer(0), mStreamBuffer(0), mCommonHeapBuffer(0),
-      mCommonHeapSize(0), mHeapBuffer(0), mExtraHeapBuffer(0), mExtraHeapSize(0x1E000), m3dManagerBuffer(0), mIsLoadingExtra(0), mReverbEnabled(0),
-      mReverbOffMask(0), mReverbId(0), mLastReverbId(0), mReverbBuffer(0), mReverbBufferSize(0), mIsCompressorOn(1),
-      mHasSoundInfos(0), mUnk8E4(0) {
+      mCommonHeapSize(0), mHeapBuffer(0), mExtraHeapBuffer(0), mExtraHeapSize(0x1E000), m3dManagerBuffer(0),
+      mIsLoadingExtra(0), mReverbEnabled(0), mReverbOffMask(0), mReverbId(0), mLastReverbId(0), mReverbBuffer(0),
+      mReverbBufferSize(0), mIsCompressorOn(1), mHasSoundInfos(0), mUnk8E4(0) {
     gStreamDirFlags = new (MEMORY_TAG_10, "", "", 0) unsigned int[0x200];
     memset(gStreamDirFlags, 0, 0x800);
     gStreamDirectory = new (MEMORY_TAG_10, "", "", 0) char[0x100];

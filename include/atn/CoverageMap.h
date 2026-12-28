@@ -20,7 +20,8 @@ public:
     CoverageMap(const char* texture);  // 0x800C1720
 
     void LoadTexture(const char* texture);  // 0x800C1814, name descriptive: loads one texture
-    void Update();                          // 0x800C18BC, name descriptive: adds the two speeds and goes to the next texture
+    // 0x800C18BC, name descriptive: adds the two speeds and goes to the next texture
+    void Update();
     bool IsLoading();                       // 0x800C1990, name descriptive: is one of the textures loading
 
     int mBlendMode;               // +0x00, 1

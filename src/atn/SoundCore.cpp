@@ -103,9 +103,9 @@ inline nw4r::snd::SoundStartable::StartResult Sound3dActor::PrepareSound(nw4r::s
 }
 
 SoundCore::SoundCore()
-    : mStartResult(-1), mSoundId(0), mFlags(0), mPaused(0), mRefCount(0), mPlayerParam(0), mCategoryParam(0), mScopeParam(0), mOwner(0),
-      mVolume(1.0f), mPitch(1.0f), mLpf(0.0f), mFilterType(0), mFilterValue(0.0f), mAllowSilent(0), mPitchFader(1.0f),
-      mLpfFader(0.0f), mFilterFader(0.0f) {}
+    : mStartResult(-1), mSoundId(0), mFlags(0), mPaused(0), mRefCount(0), mPlayerParam(0), mCategoryParam(0),
+      mScopeParam(0), mOwner(0), mVolume(1.0f), mPitch(1.0f), mLpf(0.0f), mFilterType(0), mFilterValue(0.0f),
+      mAllowSilent(0), mPitchFader(1.0f), mLpfFader(0.0f), mFilterFader(0.0f) {}
 
 SoundCore::~SoundCore() {
     Destroy(true);

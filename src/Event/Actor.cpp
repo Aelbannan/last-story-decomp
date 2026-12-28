@@ -908,8 +908,8 @@ static int GetMotionSet(atn::Model* model, int part, int motionNo, int set) {
     return set;
 }
 
-void Actor::SetMotion(int part, int motionNo, int loop, int blend, Sequence* sequence, int set, int movesEyes, float speed,
-                      float frame) {
+void Actor::SetMotion(int part, int motionNo, int loop, int blend, Sequence* sequence, int set, int movesEyes,
+                      float speed, float frame) {
     switch (mState) {
     case STATE_PLAYER:
     case STATE_CHARA: {
@@ -1168,9 +1168,9 @@ void Actor::Equip(int category, int number) {
     }
 }
 
-// Removed by the linker. Reconstructed from the strings "", "pc101_", "up_", "lo_", "wa_", "ga_" and ".chr" at 0x8072F983
-// and from mLoadingProtectors, which 0x8000EE8C empties but nothing fills; the name and body are not proven. Modelled
-// on the armor of the constructor of CharaTask.
+// Removed by the linker. Reconstructed from the strings "", "pc101_", "up_", "lo_", "wa_", "ga_" and ".chr" at
+// 0x8072F983 and from mLoadingProtectors, which 0x8000EE8C empties but nothing fills; the name and body are not proven.
+// Modelled on the armor of the constructor of CharaTask.
 void Actor::ChangeProtector(int kind, const char* name) {
     CharaTask* chara = GetChara();
     if (chara == 0) {

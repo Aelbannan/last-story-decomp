@@ -27,7 +27,8 @@
 #include "atn/static_vector.h"
 #include "db/Database.h"
 
-static const char* const SE_NAMES[] = {"SE_BTCOM_006", "SE_BTCOM_007", "SE_BTCOM_016", "SE_SP015_001", "SE_BTCOM_102", 0};
+static const char* const SE_NAMES[] = {
+    "SE_BTCOM_006", "SE_BTCOM_007", "SE_BTCOM_016", "SE_SP015_001", "SE_BTCOM_102", 0};
 
 Bullet::Bullet()
     : mFlags(0),
@@ -220,7 +221,8 @@ void Bullet::Execute() {
         mWaitFrame--;
         return;
     }
-    if (mDistance >= mParam.mSkill->mEffect.mDistance || (mParam.mDistanceMax > 1.0f && mDistance >= mParam.mDistanceMax)) {
+    if (mDistance >= mParam.mSkill->mEffect.mDistance ||
+        (mParam.mDistanceMax > 1.0f && mDistance >= mParam.mDistanceMax)) {
         if ((mParam.mSkill->mFlags & db::Skill::FLAG_HIT_AT_END) == db::Skill::FLAG_HIT_AT_END ||
             (mParam.mDistanceMax > 1.0f && mDistance >= mParam.mDistanceMax)) {
             atn::ColliResult entry;
@@ -244,7 +246,8 @@ void Bullet::Execute() {
         if (mVelocity.y < 0.0f) {
             mVelocity.y *= 0.8f;
         }
-        mVelocity.y += 5.0f * (step * -(-98.1f / (float)(Config::instance_->mFrameRate * Config::instance_->mFrameRate)));
+        mVelocity.y += 5.0f *
+                       (step * -(-98.1f / (float)(Config::instance_->mFrameRate * Config::instance_->mFrameRate)));
     }
     UpdateMatrix();
     if ((mFlags & FLAG_BOUNCED) != FLAG_BOUNCED) {
@@ -337,7 +340,8 @@ void Bullet::CheckHits() {
     }
     int hit;
     if ((mFlags & FLAG_SPHERE) == FLAG_SPHERE) {
-        hit = gColliList->FindSphereHit(&entry, mLastPosition, mPosition - mLastPosition, mParam.mSkill->mEffect.mRadius, mask, ignore, 0);
+        hit = gColliList->FindSphereHit(&entry, mLastPosition, mPosition - mLastPosition,
+                                        mParam.mSkill->mEffect.mRadius, mask, ignore, 0);
     } else {
         hit = gColliList->FindSegmentHit(&entry, mLastPosition, mPosition, mask, ignore, 0);
     }
@@ -510,7 +514,8 @@ void Bullet::HitEntry(const atn::ColliResult& entry) {
         }
     } else {
         if (mHitChara != 0 && (mFlags & FLAG_NO_DAMAGE) != FLAG_NO_DAMAGE) {
-            int no = BattleTask::Order()->FindBulletHitSphere(mOwner, mHitChara, mParam.mSkill, mHitId, position, 0, mOwnerType);
+            int no = BattleTask::Order()->FindBulletHitSphere(mOwner, mHitChara, mParam.mSkill, mHitId, position, 0,
+                                                              mOwnerType);
             if (no >= 0) {
                 atn::Vector3 way = mPosition - mLastPosition;
                 if (way.IsZero()) {

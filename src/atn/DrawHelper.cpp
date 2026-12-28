@@ -193,8 +193,9 @@ void DrawHelper::DrawD2UVRotate(float x, float y, float z, float w, float h, flo
 }
 
 void DrawHelper::DrawD2UVRotateMaskCenter(float x, float y, float z, float w, float h, float angle, float left,
-                                          float top, float right, float bottom, float maskLeft, float maskTop, float maskRight,
-                                          float maskBottom, unsigned int color, Texture* texture, Texture* mask, int blendMode) {
+                                          float top, float right, float bottom, float maskLeft, float maskTop,
+                                          float maskRight, float maskBottom, unsigned int color, Texture* texture,
+                                          Texture* mask, int blendMode) {
     DrawD2UVRotateMask(x, y, z, w, h, 0.0f, 0.0f, angle, left, top, right, bottom, maskLeft, maskTop, maskRight,
                        maskBottom, color, texture, mask, blendMode);
 }
@@ -207,8 +208,8 @@ void DrawHelper::DrawD2UVRotate(float x, float y, float z, float w, float h, flo
 }
 
 void DrawHelper::DrawTextureRotate(float x, float y, float z, float w, float h, float centerX, float centerY,
-                                   float angle, float left, float top, float right, float bottom, unsigned int color, GXTexObj* texture,
-                                   int blendMode, bool blend) {
+                                   float angle, float left, float top, float right, float bottom, unsigned int color,
+                                   GXTexObj* texture, int blendMode, bool blend) {
     ComDrawTextureAdd* command = mCommands.New<ComDrawTextureAdd>();
     if (command == 0) {
         return;
@@ -249,9 +250,9 @@ void DrawHelper::DrawTextureRotate(float x, float y, float z, float w, float h, 
 }
 
 void DrawHelper::DrawD2UVRotateMask(float x, float y, float z, float w, float h, float centerX, float centerY,
-                                    float angle, float left, float top, float right, float bottom, float maskLeft, float maskTop,
-                                    float maskRight, float maskBottom, unsigned int color, Texture* texture, Texture* mask,
-                                    int blendMode) {
+                                    float angle, float left, float top, float right, float bottom, float maskLeft,
+                                    float maskTop, float maskRight, float maskBottom, unsigned int color,
+                                    Texture* texture, Texture* mask, int blendMode) {
     ComDrawTextureMask* command = mCommands.New<ComDrawTextureMask>();
     if (command == 0) {
         return;
@@ -364,7 +365,8 @@ void DrawHelper::DrawD2MonoUVMask(float x, float y, float z, float w, float h, f
 }
 
 void DrawHelper::DrawD2MonoUVRotate(float x, float y, float z, float w, float h, float centerX, float centerY,
-                                    float angle, float left, float top, float right, float bottom, unsigned int color, Texture* texture) {
+                                    float angle, float left, float top, float right, float bottom, unsigned int color,
+                                    Texture* texture) {
     ComDrawTextureMono* command = mCommands.New<ComDrawTextureMono>();
     if (command == 0) {
         return;
@@ -403,8 +405,9 @@ void DrawHelper::DrawD2MonoUVRotate(float x, float y, float z, float w, float h,
 }
 
 void DrawHelper::DrawD2MonoUVRotateMask(float x, float y, float z, float w, float h, float centerX, float centerY,
-                                        float angle, float left, float top, float right, float bottom, float maskLeft, float maskTop,
-                                        float maskRight, float maskBottom, unsigned int color, Texture* texture, Texture* mask) {
+                                        float angle, float left, float top, float right, float bottom, float maskLeft,
+                                        float maskTop, float maskRight, float maskBottom, unsigned int color,
+                                        Texture* texture, Texture* mask) {
     ComDrawTextureMaskMono* command = mCommands.New<ComDrawTextureMaskMono>();
     if (command == 0) {
         return;
@@ -548,8 +551,8 @@ void DrawHelper::DrawD2Line(float startX, float startY, float endX, float endY, 
     RenderManager::instance_->AddRender(command, mLayer, z);
 }
 
-void DrawHelper::DrawFont(float x, float y, float z, float w, float h, const char* text, unsigned int color, bool proportional,
-                          int lang, float spacing, bool add) {
+void DrawHelper::DrawFont(float x, float y, float z, float w, float h, const char* text, unsigned int color,
+                          bool proportional, int lang, float spacing, bool add) {
     wchar_t* buffer = mTextBuffer;
     unsigned int length = strlen(text) + 1;
     boost::scoped_array<wchar_t> longBuffer;
@@ -562,8 +565,8 @@ void DrawHelper::DrawFont(float x, float y, float z, float w, float h, const cha
 }
 
 void DrawHelper::DrawFontU(float x, float y, float z, float w, float h, const wchar_t* text, unsigned int color,
-                           bool proportional, int lang, float spacing, bool add, int shadowKind, float shadowOffsetX, float shadowOffsetY,
-                           unsigned int shadowColor) {
+                           bool proportional, int lang, float spacing, bool add, int shadowKind, float shadowOffsetX,
+                           float shadowOffsetY, unsigned int shadowColor) {
     ComDrawFont* command = mCommands.New<ComDrawFont>();
     if (command == 0) {
         return;
@@ -607,8 +610,9 @@ void DrawHelper::DrawFontU(float x, float y, float z, float w, float h, const wc
 }
 
 void DrawHelper::DrawFontSideFade(float x, float y, float z, float w, float h, const wchar_t* text, unsigned int color,
-                                  bool proportional, int lang, float spacing, bool add, int shadowKind, float shadowOffsetX, float shadowOffsetY,
-                                  unsigned int shadowColor, float left, float width, float fade) {
+                                  bool proportional, int lang, float spacing, bool add, int shadowKind,
+                                  float shadowOffsetX, float shadowOffsetY, unsigned int shadowColor, float left,
+                                  float width, float fade) {
     ComDrawFontSideFade* command = mCommands.New<ComDrawFontSideFade>();
     if (command == 0) {
         return;

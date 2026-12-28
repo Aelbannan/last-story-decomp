@@ -61,7 +61,8 @@ public:
 
     int IsSwapped() const;                                             // 0x80442EA4, name descriptive: gives mIsSwapped
     unsigned int GetChunkNum() const;                                  // 0x80442EAC, name descriptive: number of chunks
-    const ChunkEntry* FindChunk(int id, unsigned int index) const;  // 0x80442ECC, name descriptive: null if there is none
+    // 0x80442ECC, name descriptive: null if there is none
+    const ChunkEntry* FindChunk(int id, unsigned int index) const;
 
     void RelocateSwapped();  // inlined in 0x80442B50, the name is descriptive
 

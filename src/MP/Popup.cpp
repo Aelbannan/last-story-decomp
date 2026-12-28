@@ -111,7 +111,8 @@ void Popup::Execute() {
         }
         atn::D2A_Task* task = mLayouts[i];
         atn::Vector3 screenPos = atn::RenderManager::instance_->GetScreenPosition(entry.mItem->mItemSlot.mPosition);
-        if (0.0f <= screenPos.z && screenPos.z <= 1.0f && entry.mSquareDistance < 3600.0f && entry.mDirectionDot >= 0.5f) {
+        if (0.0f <= screenPos.z && screenPos.z <= 1.0f && entry.mSquareDistance < 3600.0f &&
+            entry.mDirectionDot >= 0.5f) {
             float add = 30.0f;
             task->GetVars().SetVariablePos("pos0001(1)", screenPos.x, 0);
             task->GetVars().SetVariablePos("pos0001(1)", screenPos.y, 1);

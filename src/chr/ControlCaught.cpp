@@ -10,8 +10,10 @@
 
 namespace chr {
 
-ControlCaught::ControlCaught(CharaTask* owner, atn::Matrix3x4* node, int releaseSwingCount, int motionNo, int releaseMotionNo)
-    : ControlBase(owner), mRestSwingCount(releaseSwingCount), mMotionNo(motionNo), mReleaseMotionNo(releaseMotionNo), mLeverEnabled(true), mReleaseEnabled(true), mShowLever(true) {
+ControlCaught::ControlCaught(CharaTask* owner, atn::Matrix3x4* node, int releaseSwingCount, int motionNo,
+                             int releaseMotionNo)
+    : ControlBase(owner), mRestSwingCount(releaseSwingCount), mMotionNo(motionNo), mReleaseMotionNo(releaseMotionNo),
+      mLeverEnabled(true), mReleaseEnabled(true), mShowLever(true) {
     if (mMotionNo < 0) {
         mMotionNo = 0x20C;
     }

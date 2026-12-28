@@ -28,10 +28,12 @@ class FadeColor;
 
 // sizeof 0xBC0. Creator 0x80531ED4, constructor 0x80531F48, destructor 0x805327B4, vtable 0x80793A20.
 // A member typed int that is only cleared or tested may be a pointer or a flag; addresses name one access.
-// The names of the members are descriptive, except those with the word of a layout, csv file or debug label behind them.
+// The names of the members are descriptive, except those with the word of a layout,
+// csv file or debug label behind them.
 class NewTitleTask : public atn::Task {
 public:
-    // State of a gimmick that the title changes, sizeof 0x10; line "Gimmick" of title_param%02d.csv (0x80536CAC). The type name is descriptive.
+    // State of a gimmick that the title changes, sizeof 0x10; line "Gimmick" of title_param%02d.csv (0x80536CAC). The
+    // type name is descriptive.
     struct GimmickState {
         int mId;     // +0x00, id, 1000 * the first number of the name + the second
         int mNo;     // +0x04, third number of the name
@@ -56,7 +58,8 @@ public:
         float mLerpRate;    // +0x1C
     };
 
-    // Render settings of a map, sizeof 0x4C0. NewCampTask::MapBackup has the same members after its camera. The type name is descriptive.
+    // Render settings of a map, sizeof 0x4C0. NewCampTask::MapBackup has the same members after its camera.
+    // The type name is descriptive.
     struct MapSettings {
         MapSettings() {}
 
@@ -114,7 +117,8 @@ public:
     virtual void Execute();  // slot 2, 0x80534074
     virtual void Draw();         // slot 3, 0x805363F8
 
-    int MoveCursor(int num, int direction);   // 0x80533A2C, name descriptive: moves the cursor, up and down or (1) left and right
+    // 0x80533A2C, name descriptive: moves the cursor, up and down or (1) left and right
+    int MoveCursor(int num, int direction);
     void SetState(int state);                 // 0x80533BE0, name descriptive: changes the state
     void SetButtonUv();                       // inlined in 0x80534074, the name is descriptive
     void ParseTitleParam();                   // 0x80536CAC, name descriptive: reads title_param%02d.csv
@@ -170,7 +174,8 @@ public:
     CameraParam mDecidedCamera;      // +0x3C8, after the choice
     CameraParam* mCurrentCamera;     // +0x3E8, one of the five
     atn::RenderConfig::DamageEffect mLogoDamageEff;  // +0x3EC, effect for the logos
-    atn::RenderConfig::DamageEffect mDamageEff;  // +0x410, effect for the title; mZoom is "Damage Zoom" in the debug menu
+    // +0x410, effect for the title; mZoom is "Damage Zoom" in the debug menu
+    atn::RenderConfig::DamageEffect mDamageEff;
     atn::RenderConfig::DamageEffect* mCurrentDamageEff;  // +0x434, one of the two
     atn::LH_Binary mTitleParamFile;  // +0x438, constructed at 0x8053216C: file title_param%02d.csv
     CameraParam mStart;              // +0x440, "Start" in title_param%02d.csv
@@ -181,7 +186,8 @@ public:
     atn::MotionSetRefHolder mPreload;  // +0x6A0, preload/title%02d.pk; the class is used for all .pk files
     int mStopTime;                   // +0x6A4, debug label "StopTime"
     unsigned char mUnk6A8[0x18];     // +0x6A8, never used
-    signed char mSystemSaveData[0x20];  // +0x6C0, start of a save file, read by 0x803CE448 (see GameSaveBackground +0x180)
+    // +0x6C0, start of a save file, read by 0x803CE448 (see GameSaveBackground +0x180)
+    signed char mSystemSaveData[0x20];
     GameLoadBackground* mLoadBackground;  // +0x6E0, 0x805321F8: GameLoadBackground of the title
     GameLoadTask* mLoadTask;         // +0x6E4, 0x80532B4C: GameLoadTask of the title
     GameSaveBackground* mSaveBackground;  // +0x6E8, 0x805321FC: GameSaveBackground of the title

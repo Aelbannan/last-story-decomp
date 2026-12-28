@@ -63,7 +63,8 @@ public:
     virtual atn::Vector3 GetTargetPosition(int kind) const;  // slot 23 0x802AEAC4
     virtual float GetConditionEffScale() const;           // slot 34 0x802B21F4
     virtual bool GetWallSlashTarget(atn::Vector3& target) const;  // slot 42 0x802B12C4
-    virtual boost::function<void(), std::allocator<void> > GetSpecialWallSlashFunc(CharaTask* chara);  // slot 43 0x802B12CC
+    // slot 43 0x802B12CC
+    virtual boost::function<void(), std::allocator<void> > GetSpecialWallSlashFunc(CharaTask* chara);
     virtual void StartIdle();                             // slot 61 0x802AE070
     virtual void SetActionMode(int mode);                 // slot 62 0x802AEB08
     virtual void UpdateActionMode();                      // slot 63 0x802AF264
@@ -72,17 +73,26 @@ public:
 
     // Methods, by address. The names are descriptive.
     void ReadParameter(const char* text, unsigned int size);  // 0x802AC8E8, name descriptive: reads the text file
-    void BreakTouchedGimmicks();                          // 0x802AE954, name descriptive: triggers the gimmicks of kind 1 that the enemy touches
-    int CheckAttackDistance(int mode, float* distance);   // 0x802B0430, name descriptive: 1: too far for the attack, -1: a wall is too near, 0: right
-    bool MoveToPoint(int radius);                         // 0x802B07F0, name descriptive: walks to mWalkGoal; is it reached
-    int GetWallCenter(atn::Vector3* center);              // 0x802B0D90, name descriptive: the centre between the walls; 0 if a wall is missing
+    // 0x802AE954, name descriptive: triggers the gimmicks of kind 1 that the enemy touches
+    void BreakTouchedGimmicks();
+    // 0x802B0430, name descriptive: 1: too far for the attack, -1: a wall is too near, 0: right
+    int CheckAttackDistance(int mode, float* distance);
+    // 0x802B07F0, name descriptive: walks to mWalkGoal; is it reached
+    bool MoveToPoint(int radius);
+    // 0x802B0D90, name descriptive: the centre between the walls; 0 if a wall is missing
+    int GetWallCenter(atn::Vector3* center);
     // Turns to a position, or to the target if there is none; is the angle left above the limit (degrees).
-    bool TurnToPosition(const atn::Vector3* target, float rate, float limit, float maxStep);  // 0x802B12D8, name descriptive
-    void StartMotion(int motionNo, int loop, float speed, float blendSpeed);  // 0x802B1744, name descriptive: starts a motion, 0: usual speed
-    void MoveForward(float distance, float frame, float speed);  // 0x802B17AC, name descriptive: moves the part of one frame straight ahead
+    // 0x802B12D8, name descriptive
+    bool TurnToPosition(const atn::Vector3* target, float rate, float limit, float maxStep);
+    // 0x802B1744, name descriptive: starts a motion, 0: usual speed
+    void StartMotion(int motionNo, int loop, float speed, float blendSpeed);
+    // 0x802B17AC, name descriptive: moves the part of one frame straight ahead
+    void MoveForward(float distance, float frame, float speed);
     void PlayActionEffect(int mode);                      // 0x802B19EC, name descriptive: plays the effect of an action
-    void SetPartsColliEnable(int enable);                 // 0x802B1B08, name descriptive: switches the capsules of the parts
-    void ShootStings(int fire);                           // 0x802B1B50, name descriptive: shoots a sting at every player
+    // 0x802B1B08, name descriptive: switches the capsules of the parts
+    void SetPartsColliEnable(int enable);
+    // 0x802B1B50, name descriptive: shoots a sting at every player
+    void ShootStings(int fire);
 
     void UpdateDamageColliPosition();  // inlined, the name is descriptive
     bool ShootSting(const atn::Vector3& target);  // inlined, the name is descriptive

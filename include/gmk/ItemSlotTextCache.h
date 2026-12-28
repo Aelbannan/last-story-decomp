@@ -35,7 +35,8 @@ public:
 
     enum { ENTRY_MAX = 12 };
 
-    explicit ItemSlotTextCache(atn::Task* parent) : atn::Task(parent), mNext(0), mMapType(-1), mMapId(0), mMapSubId(0) {}
+    explicit ItemSlotTextCache(atn::Task* parent)
+        : atn::Task(parent), mNext(0), mMapType(-1), mMapId(0), mMapSubId(0) {}
     virtual ~ItemSlotTextCache() {
         gItemSlotTextCache = 0;
     }

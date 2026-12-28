@@ -71,17 +71,28 @@ public:
         int mUnk04;  // +0x04, 15 after a counter attack (0x80459E18); never read
     };
 
-    void TurnAndMove(const atn::Vector3& rotation, float power, float speed);  // 0x8045ABB4, name descriptive: turns and moves
-    void MoveToTarget();                                                       // 0x8045B82C, name descriptive: moves to the target
-    void SelectAction();                                                       // 0x8045BFFC, name descriptive: starts the next action
-    void UpdateMaterialColor();                                                // 0x8045CB24, name descriptive: colours of the materials
-    void UpdateThrustDamage();                                                 // 0x8045D3A4, name descriptive: ACTION_MODE_THRUST_DAMAGE
-    void UpdateDown();                                                         // 0x8045DF34, name descriptive: ACTION_MODE_DOWN
-    void UpdateStun();                                                         // 0x8045E548, name descriptive: ACTION_MODE_STUN
-    void UpdateJumpAttack();                                                   // 0x8045E780, name descriptive: ACTION_MODE_JUMP_ATTACK
-    void StartEnd();                                                           // 0x8045EB60, name descriptive: starts action 2, the end
-    void StartThrustDamage();                                                  // 0x8045ECC4, name descriptive: starts ACTION_MODE_THRUST_DAMAGE
-    void ShowTargetMark(int index);  // 0x8045EDEC, name descriptive: shows the mark of a damage sphere while the player aims
+    // 0x8045ABB4, name descriptive: turns and moves
+    void TurnAndMove(const atn::Vector3& rotation, float power, float speed);
+    // 0x8045B82C, name descriptive: moves to the target
+    void MoveToTarget();
+    // 0x8045BFFC, name descriptive: starts the next action
+    void SelectAction();
+    // 0x8045CB24, name descriptive: colours of the materials
+    void UpdateMaterialColor();
+    // 0x8045D3A4, name descriptive: ACTION_MODE_THRUST_DAMAGE
+    void UpdateThrustDamage();
+    // 0x8045DF34, name descriptive: ACTION_MODE_DOWN
+    void UpdateDown();
+    // 0x8045E548, name descriptive: ACTION_MODE_STUN
+    void UpdateStun();
+    // 0x8045E780, name descriptive: ACTION_MODE_JUMP_ATTACK
+    void UpdateJumpAttack();
+    // 0x8045EB60, name descriptive: starts action 2, the end
+    void StartEnd();
+    // 0x8045ECC4, name descriptive: starts ACTION_MODE_THRUST_DAMAGE
+    void StartThrustDamage();
+    // 0x8045EDEC, name descriptive: shows the mark of a damage sphere while the player aims
+    void ShowTargetMark(int index);
     void BreakTouchedGimmicks();  // 0x8045F4CC, name descriptive: breaks the gimmicks that the body touches
 
     // Inlined at every use; the names are descriptive.

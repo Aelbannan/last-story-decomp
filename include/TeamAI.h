@@ -202,16 +202,19 @@ public:
     void AddCommand(Command& command);  // 0x805AEA74, name descriptive: adds a command
     void ClearCommands();                       // 0x805AEAC4, name descriptive: removes the commands
     int IsMoveFinished(int wait) const;         // 0x805AEB38, name descriptive: is the movement over
-    int ListMembers(CharaTask** list, int count) const;  // 0x805AEC50, name descriptive: adds the members to a list, returns their number
+    // 0x805AEC50, name descriptive: adds the members to a list, returns their number
+    int ListMembers(CharaTask** list, int count) const;
     void ExecMoveCommand(MoveCommand& command);  // 0x805AED78, name descriptive
     void ExecHideCommand(MoveCommand& command);  // 0x805B191C, name descriptive
     void ExecFlagCommand(FlagCommand& command);  // 0x805B1AA0, name descriptive
     void ExecuteAimGimmick(AimGimmickCommand& command);
     void ExecAimCharaCommand(AimCharaCommand& command);  // 0x805B1E60, name descriptive
     void ExecSetInfoCommand(InfoCommand& command);  // 0x805B202C, name descriptive
-    void ExecGetInfoCommand(InfoCommand& command);  // 0x805B2290, name descriptive: stores a value of the team in a flag
+    // 0x805B2290, name descriptive: stores a value of the team in a flag
+    void ExecGetInfoCommand(InfoCommand& command);
     void ExecCommands();                        // 0x805B2564, name descriptive: every frame
-    void UpdateHate();                          // 0x805B27A4, name descriptive: what the members think of the characters of the other teams
+    // 0x805B27A4, name descriptive: what the members think of the characters of the other teams
+    void UpdateHate();
 
     // The next functions are always inlined.
     CharaTask* GetLeader() const { return mCharaTeam != 0 ? mCharaTeam->mLeader : 0; }
@@ -232,7 +235,8 @@ public:
     unsigned char mAIType;               // +0x23F: 0, up to 2
     unsigned char mBattleMode;           // +0x240: 0, CharaAIData::mBattleMode of the members
     unsigned char mAreaID;               // +0x241: 0, CharaAIData::mAreaID of the members
-    unsigned char mBaseAreaID;           // +0x242: CharaAIData::mBaseAreaID of the members, second number of the label "AreaID %d / %d"
+    unsigned char mBaseAreaID;           // +0x242: CharaAIData::mBaseAreaID of the members, second number of the label
+                                         // "AreaID %d / %d"
     unsigned char mTargetMode;           // +0x243: 0, selects mAttackerMax
     unsigned char mTargetType;           // +0x244: 0, characters that are attacked first (0x805B27A4)
     unsigned char mAttackerMax;          // +0x245: 2

@@ -32,8 +32,10 @@ private:
     XSCameraAnimation* ReadAnimation(Instance& instance, const std::string& name);  // 0x805BDE4C, name descriptive
     // 0x805BE380, name descriptive: the same for a file with the other byte order
     XSCameraAnimation* ReadAnimationSwapped(Instance& instance, const std::string& name);
-    void ReadCurveSwapped(const char* data, XSCameraAnimation* animation, int element);  // 0x805BE900, name descriptive: with byte order
-    void ReadCurve(const char* data, XSCameraAnimation* animation, int element);    // 0x805BEA38, name descriptive: reads one curve
+    // 0x805BE900, name descriptive: with byte order
+    void ReadCurveSwapped(const char* data, XSCameraAnimation* animation, int element);
+    // 0x805BEA38, name descriptive: reads one curve
+    void ReadCurve(const char* data, XSCameraAnimation* animation, int element);
 
     // Inlined in 0x805BDE4C and 0x805BE380.
     void ReadVector(const XSFNode& node, XSCameraAnimation* animation, int x, int y, int z);

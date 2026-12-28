@@ -45,8 +45,8 @@ struct PickData {
     void SetState(BattleCharaTask* chara, int state);  // 0x8011CD84, name descriptive: starts a state
     unsigned int GetFlags() const { return mFlags; }  // inlined in 0x8011CD84; the name is descriptive
     int IsSlowWalk() const { return mFlags & FLAG_SLOW_WALK; }  // weak function in the game, name descriptive
-    // Counts the frames in which the player was seen. Inlined in PickTask::Execute, the name is descriptive. The result is
-    // inferred: its caller does not read it, but the game keeps the branch that "return false" leaves.
+    // Counts the frames in which the player was seen. Inlined in PickTask::Execute, the name is descriptive. The result
+    // is inferred: its caller does not read it, but the game keeps the branch that "return false" leaves.
     bool CountUp(BattleCharaTask* chara, bool isNear) {
         mFoundFrame++;
         if (mFoundFrame < 45 && !isNear) {
@@ -139,36 +139,54 @@ public:
         return result;
     }
     void ClearScriptData();  // 0x8011BE54, name descriptive: clears the tables from +0x140
-    void ClearAction(int clearGimmick);  // 0x8011BEB8, name descriptive: no action and no destination; clearGimmick also drops the gimmick
-    atn::Vector3 GetTargetPosition(int kind) const;  // 0x8011BF3C, name descriptive: position of the gimmick or the target, (0, 0, 0) without one
+    // 0x8011BEB8, name descriptive: no action and no destination; clearGimmick also drops the gimmick
+    void ClearAction(int clearGimmick);
+    // 0x8011BF3C, name descriptive: position of the gimmick or the target, (0, 0, 0) without one
+    atn::Vector3 GetTargetPosition(int kind) const;
     void Clear();  // 0x8011BF94, name descriptive: drops everything
     void SetAction(int action);  // 0x8011C044, name descriptive
 
     // Starts an action: the first one is common to all, the others are the commands of the AI script (0x8001AEDC).
     void StartAction(CharaTask* chara, int action);  // 0x8011C074, name descriptive
     void StartWait(CharaTask* chara, int time);                    // 0x8011C2D4, name descriptive: action 0
-    void StartMoveToMovePoint(CharaTask* chara, int no);           // 0x8011C314, name descriptive: action 1, goes to a point of GameScene::mMovePointList
-    void StartMoveToHidePoint(CharaTask* chara, int no);           // 0x8011C378, name descriptive: action 2, goes to a point of GameScene::mHidePointList
-    void StartMoveToChara(CharaTask* chara, CharaTask* target, float distance);  // 0x8011C3F4, name descriptive: action 3, goes to a character
+    // 0x8011C314, name descriptive: action 1, goes to a point of GameScene::mMovePointList
+    void StartMoveToMovePoint(CharaTask* chara, int no);
+    // 0x8011C378, name descriptive: action 2, goes to a point of GameScene::mHidePointList
+    void StartMoveToHidePoint(CharaTask* chara, int no);
+    // 0x8011C3F4, name descriptive: action 3, goes to a character
+    void StartMoveToChara(CharaTask* chara, CharaTask* target, float distance);
     void StartBattleMove(CharaTask* chara, int time);              // 0x8011C46C, name descriptive: action 4
-    void StartMeleeAttack(CharaTask* chara);                       // 0x8011C4AC, name descriptive: action 5, or 7 with skill pack 3
+    // 0x8011C4AC, name descriptive: action 5, or 7 with skill pack 3
+    void StartMeleeAttack(CharaTask* chara);
     void StartRangedAttack(CharaTask* chara, int count);           // 0x8011C610, name descriptive: action 6
-    void StartUseSkillPack(CharaTask* chara, unsigned int no, CharaTask* target);  // 0x8011C650, name descriptive: action 7, uses a skill pack
-    void StartGuardPoint(CharaTask* chara, int pointId, float distance);  // 0x8011C6C4, name descriptive: action 8, a point of GameScene::mWarpPointList
-    void StartGuardChara(CharaTask* chara, CharaTask* target, float distance);  // 0x8011C7C0, name descriptive: action 9
-    void StartGuardHealCircle(CharaTask* chara);                   // 0x8011C850, name descriptive: action 15, about the nearest SkillEffect
+    // 0x8011C650, name descriptive: action 7, uses a skill pack
+    void StartUseSkillPack(CharaTask* chara, unsigned int no, CharaTask* target);
+    // 0x8011C6C4, name descriptive: action 8, a point of GameScene::mWarpPointList
+    void StartGuardPoint(CharaTask* chara, int pointId, float distance);
+    // 0x8011C7C0, name descriptive: action 9
+    void StartGuardChara(CharaTask* chara, CharaTask* target, float distance);
+    // 0x8011C850, name descriptive: action 15, about the nearest SkillEffect
+    void StartGuardHealCircle(CharaTask* chara);
     void StartDive(CharaTask* chara);                              // 0x8011C8E4, name descriptive: action 10
     void StartWarp(CharaTask* chara, int warpPointId);             // 0x8011C8EC, name descriptive: action 11
-    void StartMoveToWarpPoint(CharaTask* chara, int warpPointId, float distance);  // 0x8011C92C, name descriptive: action 12
-    void StartTrackChara(CharaTask* chara, CharaTask* target, float distance);  // 0x8011C97C, name descriptive: action 13, goes to a character
+    // 0x8011C92C, name descriptive: action 12
+    void StartMoveToWarpPoint(CharaTask* chara, int warpPointId, float distance);
+    // 0x8011C97C, name descriptive: action 13, goes to a character
+    void StartTrackChara(CharaTask* chara, CharaTask* target, float distance);
     void StartMoveToHealCircle(CharaTask* chara);                  // 0x8011C9F8, name descriptive: action 14
     void StartMoveToBaseArea(CharaTask* chara);                    // 0x8011CA00, name descriptive: action 16
-    void StartGuardStance(CharaTask* chara, CharaTask* target, float distance);  // 0x8011CA08, name descriptive: action 17
-    void StartMoveToCharaRot(CharaTask* chara, CharaTask* target, float distance, float rotationY);  // 0x8011CA5C, name descriptive: action 18
-    void StartReturnToSetPoint(CharaTask* chara, float distance);  // 0x8011CAE4, name descriptive: action 19, back to the start point
-    void StartMotion(CharaTask* chara, int motion, int loop);      // 0x8011CC30, name descriptive: action 20, one motion
-    void StartMotion(CharaTask* chara, int motion0, int motion1, int loop);            // 0x8011CCA0, name descriptive: action 21, two motions
-    void StartMotion(CharaTask* chara, int motion0, int motion1, int motion2, int loop);  // 0x8011CD1C, name descriptive: action 22, three motions
+    // 0x8011CA08, name descriptive: action 17
+    void StartGuardStance(CharaTask* chara, CharaTask* target, float distance);
+    // 0x8011CA5C, name descriptive: action 18
+    void StartMoveToCharaRot(CharaTask* chara, CharaTask* target, float distance, float rotationY);
+    // 0x8011CAE4, name descriptive: action 19, back to the start point
+    void StartReturnToSetPoint(CharaTask* chara, float distance);
+    // 0x8011CC30, name descriptive: action 20, one motion
+    void StartMotion(CharaTask* chara, int motion, int loop);
+    // 0x8011CCA0, name descriptive: action 21, two motions
+    void StartMotion(CharaTask* chara, int motion0, int motion1, int loop);
+    // 0x8011CD1C, name descriptive: action 22, three motions
+    void StartMotion(CharaTask* chara, int motion0, int motion1, int motion2, int loop);
 
     // Inlined in 0x80103600 and 0x801083D8, the name is descriptive.
     CharaTask* GetLeader() const {
@@ -200,7 +218,8 @@ public:
     unsigned short mIsAssigned : 1;  // +0xE0, placed by the scene or taken by a spot; the crowd uses the others
     unsigned short mActEndFlg : 1;   // the action has failed or is over
     unsigned short mLoopMotion : 1;  // last argument of the actions 20 to 22
-    unsigned short mHoldBack : 1;  // a partner that waits until the player attracts the hate, has a target or the morale is high
+    // a partner that waits until the player attracts the hate, has a target or the morale is high
+    unsigned short mHoldBack : 1;
     unsigned short mDiveFromAttack : 1;  // dives aside when the target attacks
     unsigned short mDiveSide : 1;  // side of the next of these dives
     unsigned short mUnkE0_Rest : 10;  // not touched by the constructor, never used

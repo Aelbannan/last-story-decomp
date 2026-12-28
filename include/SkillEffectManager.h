@@ -37,8 +37,8 @@ public:
     void DiffuseCircles(const db::SkillBase* skill, CharaTask* owner, const atn::Vector3& position,
                         const atn::Vector3& rotation);  // 0x8059B8AC, name descriptive
 
-    // Each stops one group of the effects of a character: the bits 1 to 0x800 of CharaTask::mSkillEffectFlags. With keep the
-    // particles that are there stay.
+    // Each stops one group of the effects of a character: the bits 1 to 0x800 of CharaTask::mSkillEffectFlags. With
+    // keep the particles that are there stay.
     void StopGroup10(const CharaTask* chara);                  // 0x8059C8DC, name descriptive: group 10
     void StopGroup11(const CharaTask* chara);                  // 0x8059C990, name descriptive: group 11
     void StopGroup12(const CharaTask* chara);                  // 0x8059CA78, name descriptive: group 12
@@ -51,7 +51,8 @@ public:
     void StopGroup19(const CharaTask* chara, int keep);        // 0x8059D0B0, name descriptive: group 19
     void StopGroup20(const CharaTask* chara);                  // 0x8059D16C, name descriptive: group 20
 
-    void BufferSkills(CharaTask* chara);  // 0x8059C088, name descriptive: buffers the skills of the effects that apply to the character
+    // 0x8059C088, name descriptive: buffers the skills of the effects that apply to the character
+    void BufferSkills(CharaTask* chara);
 
     // Each starts one of these groups.
     void StartGroup10(CharaTask* chara);  // 0x8059C804, name descriptive: group 10
@@ -60,11 +61,14 @@ public:
     void StartGroup13(CharaTask* chara);  // 0x8059CA88, name descriptive: group 13
     void StartGroup14(CharaTask* chara);  // 0x8059CB40, name descriptive: group 14
     void StartGroup15(CharaTask* chara);  // 0x8059CBF8, name descriptive: group 15
-    void Stop(const CharaTask* chara, const db::Skill* skill);  // 0x8059C2AC, name descriptive: ends the effect of a skill
+    // 0x8059C2AC, name descriptive: ends the effect of a skill
+    void Stop(const CharaTask* chara, const db::Skill* skill);
     void FinishAll(int clearCallback);  // 0x8059C330, name descriptive
     bool HasEffect(const db::Skill* skill, const CharaTask* owner);  // 0x8059C6E0, name descriptive
-    void StartArmsGroup(CharaTask* chara, int group, const atn::EffFile* eff, const atn::Vector3& offset);  // 0x8059CCB0, name descriptive
-    int CountHealCircles(const CharaTask* chara) const;  // 0x8059D310, name descriptive: number of effects of the skill type 5 on its side
+    // 0x8059CCB0, name descriptive
+    void StartArmsGroup(CharaTask* chara, int group, const atn::EffFile* eff, const atn::Vector3& offset);
+    // 0x8059D310, name descriptive: number of effects of the skill type 5 on its side
+    int CountHealCircles(const CharaTask* chara) const;
     void StartGroup16(CharaTask* chara);  // 0x8059CF74, name descriptive: group 16
     void StartGroup17(CharaTask* chara);  // 0x8059CFC8, name descriptive: group 17
     void StartGroup18(CharaTask* chara);  // 0x8059D01C, name descriptive: group 18
@@ -75,7 +79,8 @@ public:
     void ClearAllEff(int atOnce);  // 0x8059D26C, name descriptive
     void TakeEnemyCircles(CharaTask* chara);  // 0x8059D3B4, name descriptive: area magic of the other side
 
-    // 0x8059C5E0, name descriptive: the first active effect of this owner and this skill whose Skill::mFlags has all these flags; 0 is any.
+    // 0x8059C5E0, name descriptive: the first active effect of this owner and this skill whose
+    // Skill::mFlags has all these flags; 0 is any.
     SkillEffect* FindEffect(const CharaTask* owner, int skillId, int flags);
 
     // Inlined in Em205Ogre; the name is descriptive.

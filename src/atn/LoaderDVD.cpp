@@ -21,8 +21,8 @@ public:
     // A file to read. sizeof 0x50.
     struct Queue {
         explicit Queue(LoadCore* core)
-            : mCore(core), mSize(0), mBuffer(0), mDiscPosition(0), mOffset(0), mReadSize(0), mCompressedSize(0), mUnk3C(0),
-              mUnk40(0), mIsPack(0) {}
+            : mCore(core), mSize(0), mBuffer(0), mDiscPosition(0), mOffset(0), mReadSize(0), mCompressedSize(0),
+              mUnk3C(0), mUnk40(0), mIsPack(0) {}
 
         LoadCore* mCore;                   // +0x00
         unsigned int mSize;                // +0x04
@@ -74,14 +74,15 @@ public:
         char* mAlignedWork;                 // +0x400B4
     };
 
-    // Both are inlined everywhere. Their empty strings are in the string pool of the file, so they are not defined in the
-    // class.
+    // Both are inlined everywhere. Their empty strings are in the string pool of the file,
+    // so they are not defined in the class.
     static LoaderDVD* GetInstance();
     LoaderDVD();
 
     static void ReadCallback(s32 result, DVDFileInfo* info);  // 0x8046BBE0
 
-    void OnReadDone(LoadState* state);            // 0x8046BBF0, name descriptive: gives the data to its files, starts the next read
+    // 0x8046BBF0, name descriptive: gives the data to its files, starts the next read
+    void OnReadDone(LoadState* state);
     std::list<Queue*>::iterator FindNextQueue();  // 0x8046BEE4: the file to read next
     void ReadNext();                              // 0x8046BF88, name descriptive: starts to read it
 

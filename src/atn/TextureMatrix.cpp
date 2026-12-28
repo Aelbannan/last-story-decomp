@@ -200,8 +200,8 @@ Matrix3x4 CalcProjectionMatrix(int kind, int cameraNo, int unused, const Sphere*
             CalcLightOrtho(projection, camera->GetTop(), camera->GetBottom(), camera->GetLeft(), camera->GetRight(),
                            0.5f, -0.5f, 0.5f, 0.5f);
         } else {
-            CalcLightPerspective(projection, 180.0f * camera->GetAngleOfView() / (float)M_PI, camera->mAspectRate, 0.5f, -0.5f, 0.5f,
-                                 0.5f);
+            CalcLightPerspective(projection, 180.0f * camera->GetAngleOfView() / (float)M_PI, camera->mAspectRate, 0.5f,
+                                 -0.5f, 0.5f, 0.5f);
         }
         result = projection * (view * inverseView);
         break;

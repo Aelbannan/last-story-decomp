@@ -26,7 +26,8 @@ static const char* const sShinganEndEfp = "/effect/ef_sp007e.efp";
 
 namespace {
 
-// Prepares for a time in which nothing hits the owner. The name is in the RTTI at 0x80789B80, those of the members are descriptive.
+// Prepares for a time in which nothing hits the owner.
+// The name is in the RTTI at 0x80789B80, those of the members are descriptive.
 class ControlShingan : public chr::ControlBase {
 public:
     ControlShingan(CharaTask* owner, int time);

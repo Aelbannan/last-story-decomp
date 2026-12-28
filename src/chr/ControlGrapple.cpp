@@ -75,7 +75,8 @@ boost::function<void()> ControlGrapple::GetNextFunc() const {
     return boost::bind(&CharaTask::StartKnockdown, mOwner, direction, -1, false);
 }
 
-ControlGrappled::ControlGrappled(CharaTask* owner, CharaTask* holder) : ControlBase(owner), mHolder(holder), mRestSwingCount(60) {
+ControlGrappled::ControlGrappled(CharaTask* owner, CharaTask* holder)
+    : ControlBase(owner), mHolder(holder), mRestSwingCount(60) {
     mOwner->SetCtrlModeSub(CharaTask::CTRL_SUB_GRAPPLED);
     mOwner->ClearChant();
     if (mOwner->GetCrouch() != 0) {

@@ -6,7 +6,8 @@ namespace atn {
 
 class PackFile;
 
-// Counted reference to an archive that is loaded as a whole. The class name is descriptive; it is used for all .pk files.
+// Counted reference to an archive that is loaded as a whole.
+// The class name is descriptive; it is used for all .pk files.
 struct MotionSetRefHolder {
     PackFile* mPtr;  // +0x00
 

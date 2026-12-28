@@ -10,8 +10,8 @@ class D2A_Task;
 class D2A_TaskInstance;
 }  // namespace atn
 
-// Identifies items for money, sizeof 0x25C38. Vtable 0x80796994. The method names are descriptive; the names of the members
-// and helpers are descriptive.
+// Identifies items for money, sizeof 0x25C38. Vtable 0x80796994. The method names are descriptive; the names of the
+// members and helpers are descriptive.
 class ShopIdentify : public ShopBase {
 public:
     // More values of mState, names descriptive from UpdateItemList and UpdateResult.
@@ -29,7 +29,8 @@ public:
         int mIsIdentified;  // +0x0C, 1 after the player has paid
     };
 
-    static ShopIdentify* CreateInstance(atn::Task* parent, int shopNo, int town);  // 0x80588688, name descriptive, creates gShopIdentify
+    // 0x80588688, name descriptive, creates gShopIdentify
+    static ShopIdentify* CreateInstance(atn::Task* parent, int shopNo, int town);
 
     ShopIdentify(atn::Task* parent, int shopNo, int town);
     virtual ~ShopIdentify();          // slot 0, 0x80588868
@@ -43,17 +44,18 @@ public:
     virtual void RefreshList();       // slot 14, 0x8058A394: makes the list again
 
 private:
-    void MakeList();                                 // inlined in 0x80588908 and 0x80588E28
+    void MakeList();        // inlined in 0x80588908 and 0x80588E28
     int GetMessage(Entry* entry);              // inlined in 0x805895B8: message why it is not possible, or 0
-    int SellIdentifiedItem(int& index, int takeItem);  // 0x805892D0, name descriptive: sells an identified item, returns the next state
-    void UpdateTopMenu();                            // 0x80589450, name descriptive: state 4, top menu: identify, sell or leave
-    void UpdateItemList();                           // 0x805895B8, name descriptive: state 7, choice of the item
+    // 0x805892D0, name descriptive: sells an identified item, returns the next state
+    int SellIdentifiedItem(int& index, int takeItem);
+    void UpdateTopMenu();   // 0x80589450, name descriptive: state 4, top menu: identify, sell or leave
+    void UpdateItemList();  // 0x805895B8, name descriptive: state 7, choice of the item
     // Removes the item from the inventory and closes the gap in the indices of the list; inlined in 0x805897D8, the
     // name is descriptive.
     void RemoveUnidentified(const Entry& entry);
-    void UpdateResult();                             // 0x805897D8, name descriptive: state 8, shows the identified item
-    void DrawLastState();                            // 0x8058995C, name descriptive: states 2 and 3, draws the page of mLastState
-    void DrawItemList();                             // 0x80589AF8, name descriptive: draws the list
+    void UpdateResult();    // 0x805897D8, name descriptive: state 8, shows the identified item
+    void DrawLastState();   // 0x8058995C, name descriptive: states 2 and 3, draws the page of mLastState
+    void DrawItemList();    // 0x80589AF8, name descriptive: draws the list
     void DrawDetails(Entry* entry, int showHelp);  // 0x80589DE4, name descriptive: draws the details
     void DrawResult(Entry* entry);  // 0x8058A0F4, name descriptive: draws the names before and after
 

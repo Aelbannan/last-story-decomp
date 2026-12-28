@@ -1,5 +1,6 @@
 // The name of the file is descriptive. The callback of ChunkFile and CalcCurveValue are in one file: the weak function
-// of the callback (0x80472340) follows CalcCurveValue, and its constant (0x8078FBE0) stands before the one of HermitePS.
+// of the callback (0x80472340) follows CalcCurveValue,
+// and its constant (0x8078FBE0) stands before the one of HermitePS.
 #include "atn/ChunkFile.h"
 
 #include "atn/ModelChunk.h"
@@ -235,8 +236,8 @@ static inline float ReadFrame(const short* frame) {
     return __OSs16tof32((short*)frame);
 }
 
-// Hermite interpolation between two keys. basis is sHermiteBasis; start and end point to a value and its tangent, both in
-// the format of GQR6. An asm function: C++ cannot use GQR6 or these paired singles.
+// Hermite interpolation between two keys. basis is sHermiteBasis; start and end point to a value and its tangent, both
+// in the format of GQR6. An asm function: C++ cannot use GQR6 or these paired singles.
 asm float HermitePS(register const short* start, register const short* end, register const float* basis,
                   register float frame, register float length) {
     nofralloc

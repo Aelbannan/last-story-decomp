@@ -142,8 +142,9 @@ Em203GreaterDaemon::~Em203GreaterDaemon() {}
 
 bool Em203GreaterDaemon::Query() {
     if (!IsLoading() && !mParamFile.IsLoading() && !mBs014aEfp.IsLoading() && !mBs012aEfp.IsLoading() &&
-        !mBs012b01Eff.IsLoading() && !mEv093Efp.IsLoading() && !mReadyLineEffect.IsLoading() && !mIdleLineEffect.IsLoading() &&
-        !mAttackLineEffect.IsLoading() && !mMb005cEfp.IsLoading() && !mBs034cEfp.IsLoading()) {
+        !mBs012b01Eff.IsLoading() && !mEv093Efp.IsLoading() && !mReadyLineEffect.IsLoading() &&
+        !mIdleLineEffect.IsLoading() && !mAttackLineEffect.IsLoading() && !mMb005cEfp.IsLoading() &&
+        !mBs034cEfp.IsLoading()) {
         mPointMove.SetMovePointType(2);
         SetTurnRate(1.0f);
         mStatus.mImmuneCondition |= CharaStatus::COND_STONE | CharaStatus::COND_PARALYSIS | CharaStatus::COND_SHADE;
@@ -536,8 +537,8 @@ void Em203GreaterDaemon::MoveOnCurve(const atn::Vector3* points, float rate) {
     float afterAngle = atn::GetRotationFromDirection(after).y;
     float start = atn::NormalizeAngle(currentAngle - beforeAngle);
     float end = atn::NormalizeAngle(afterAngle - currentAngle);
-    // Never used, but the game holds the trace of it: 0.8f stands in .sdata2 behind the 0.0001f of this function. Same as
-    // in Em310Gargoyle::MoveOnCurve, where the tilt is given to the rotation.
+    // Never used, but the game holds the trace of it: 0.8f stands in .sdata2 behind the 0.0001f of this function. Same
+    // as in Em310Gargoyle::MoveOnCurve, where the tilt is given to the rotation.
     float tilt = -atn::Lerp(start, end, rate);
     tilt *= 0.8f;
     if (mActionMode == ACTION_MODE_FLY) {
@@ -589,8 +590,8 @@ void Em203GreaterDaemon::FlyToNextPoint(int curve) {
     }
     int route[4];  // numbers of the points: the last one, the start, the end, the next one
     if (mActionMode == ACTION_MODE_FLY) {
-        int start = GameTask::Order()->GetCurrentScene()->FindMovePoint(mFlightStartPoint->mPosition, GetColliMask(), 0, 2,
-                                                                        -1.0f, 1);
+        int start = GameTask::Order()->GetCurrentScene()->FindMovePoint(
+            mFlightStartPoint->mPosition, GetColliMask(), 0, 2, -1.0f, 1);
         int end = GameTask::Order()->GetCurrentScene()->FindMovePoint(mFlightEndPoint->mPosition, GetColliMask(), 0, 2,
                                                                       -1.0f, 1);
         route[1] = mRoutePoint;
@@ -605,8 +606,8 @@ void Em203GreaterDaemon::FlyToNextPoint(int curve) {
             route[3] = GameTask::Order()->GetCurrentScene()->GetNextPoint(route[1], start);
         }
     } else if (mActionMode == ACTION_MODE_FLY_2) {
-        int start = GameTask::Order()->GetCurrentScene()->FindMovePoint(mFlightStartPoint->mPosition, GetColliMask(), 0, 1,
-                                                                        -1.0f, 1);
+        int start = GameTask::Order()->GetCurrentScene()->FindMovePoint(
+            mFlightStartPoint->mPosition, GetColliMask(), 0, 1, -1.0f, 1);
         int end = GameTask::Order()->GetCurrentScene()->FindMovePoint(mFlightEndPoint->mPosition, GetColliMask(), 0, 1,
                                                                       -1.0f, 1);
         route[1] = mRoutePoint;
@@ -798,7 +799,8 @@ void Em203GreaterDaemon::UpdateFly() {
                 GameScene* scene = GameTask::Order()->GetCurrentScene();
                 int end = scene->FindMovePoint(mFlightEndPoint->mPosition, GetColliMask(), 0, 1, -1.0f, 1);
                 mMoveDistance = scene->mMovePointList[end - 1].mPosition - mPosition;
-                mTurnAngle = atn::NormalizeAngle(atn::GetRotationFromDirection(mCenterPosition - mFlightEndPoint->mPosition).y - mRotation.y);
+                mTurnAngle = atn::NormalizeAngle(
+                    atn::GetRotationFromDirection(mCenterPosition - mFlightEndPoint->mPosition).y - mRotation.y);
                 return;
             }
         }
@@ -879,7 +881,8 @@ void Em203GreaterDaemon::UpdateBreath() {
                 mBreathTimer = 0;
                 atn::EffectManager::GetInstance()->GroupClear(this, 1000, 1);
                 atn::EffectManager::GetInstance()->SetGroup(this, 1000);
-                atn::EffectManager::GetInstance()->PlayEx(&mBs012b01Eff, -1, 5, &mBreathMatrix, 0, 0, 1.0f, 0, 0, -1, 1);
+                atn::EffectManager::GetInstance()->PlayEx(&mBs012b01Eff, -1, 5, &mBreathMatrix, 0, 0, 1.0f, 0, 0, -1,
+                                                          1);
             }
         } else if (mBreathActive != 0) {
             mBreathActive = 0;
@@ -906,7 +909,8 @@ void Em203GreaterDaemon::UpdateBreath() {
                 if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, start, end, atn::ColliList::QUERY_NO_CHARA, 0,
                                                                   0)) {
                     atn::Vector3 hit(entry.mContact);
-                    BattleTask::Order()->Explode(this, mBreathID, mBreathHitId, hit, mRotation, 0.0f, 0, 30, -1, -1, 1.0f);
+                    BattleTask::Order()->Explode(this, mBreathID, mBreathHitId, hit, mRotation, 0.0f, 0, 30, -1, -1,
+                                                 1.0f);
                 }
             }
             GameTask::Order()->GetCamera().SetShake(1, 0.1f, 0.1f);
@@ -979,7 +983,8 @@ void Em203GreaterDaemon::UpdateAbsorb() {
             CharaStatusBase status(mArganan->mStatus);
             status.mHP = status.mHP - mAbsorbValue;
             memcpy(&mArganan->mStatus, &status, sizeof(status));
-            BattleTask::instance_->PopupDamage(result, mArganan->mPosition + atn::Vector3(0.0f, 15.0f, 0.0f), this, mArganan, 0, 0);
+            BattleTask::instance_->PopupDamage(result, mArganan->mPosition + atn::Vector3(0.0f, 15.0f, 0.0f), this,
+                                               mArganan, 0, 0);
             atn::Vector3 position(mArganan->GetModel()->GetNodeMatrix("spine")->GetTranslation());
             atn::Vector3 target(GetModel()->GetNodeMatrix("spine")->GetTranslation());
             atn::Vector3 direction(target - position);
@@ -1241,10 +1246,10 @@ void Em203GreaterDaemon::StartFly() {
     mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 0x142, 0.0f, 0, 0, 0.1f, 1);
-    mRoutePoint = GameTask::Order()->GetCurrentScene()->FindMovePoint(mFlightStartPoint->mPosition, GetColliMask(), 0, 2,
-                                                                      -1.0f, 1);
-    mPrevRoutePoint = GameTask::Order()->GetCurrentScene()->FindMovePoint(mFlightStartPoint->mPosition, GetColliMask(), 0, 2,
-                                                                          -1.0f, 1);
+    mRoutePoint = GameTask::Order()->GetCurrentScene()->FindMovePoint(
+        mFlightStartPoint->mPosition, GetColliMask(), 0, 2, -1.0f, 1);
+    mPrevRoutePoint = GameTask::Order()->GetCurrentScene()->FindMovePoint(
+        mFlightStartPoint->mPosition, GetColliMask(), 0, 2, -1.0f, 1);
     mMoveDistance = mFlightStartPoint->mPosition - mPosition;
     mRotation.y = atn::GetRotationFromDirection((mCenterPosition - mPosition).GetNormalize()).y;
     mTurnAngle = -PI / 2.0f;
@@ -1393,8 +1398,8 @@ void Em203GreaterDaemon::ShootLasers() {
     if (mLaserID == 0) {
         return;
     }
-    // Never used. The same attack as Em101LittleZesya::ShootLightSwords, where the 0.5f is still in the constants; here only
-    // one more int to float conversion that the compiler counts shows the line. The name is a guess.
+    // Never used. The same attack as Em101LittleZesya::ShootLightSwords, where the 0.5f is still in the constants; here
+    // only one more int to float conversion that the compiler counts shows the line. The name is a guess.
     float half = 0.5f * PlayerManager::Order()->GetCount();
     int no = 0;
     for (PlayerTask* player = PlayerManager::Order()->GetCharaTop(); player != 0; player = player->GetNext()) {
@@ -1499,14 +1504,14 @@ void Em203GreaterDaemon::StartTargetLine(CharaTask* chara, int no, bool attack) 
     // The key is not a task here, any address is taken.
     atn::eff::nbEffGroup(mTargetLines, 0);
     if (attack) {
-        atn::EffectManager::GetInstance()->PlayEx(&mReadyLineEffect.mTargetEff, -1, 5, &mTargetLines[no].mTargetMatrix, 0, 0,
-                                                  1.0f, 0, 0, -1, 1);
+        atn::EffectManager::GetInstance()->PlayEx(&mReadyLineEffect.mTargetEff, -1, 5, &mTargetLines[no].mTargetMatrix,
+                                                  0, 0, 1.0f, 0, 0, -1, 1);
     } else {
-        atn::EffectManager::GetInstance()->PlayEx(&mIdleLineEffect.mTargetEff, -1, 5, &mTargetLines[no].mTargetMatrix, 0, 0,
-                                                  1.0f, 0, 0, -1, 1);
+        atn::EffectManager::GetInstance()->PlayEx(&mIdleLineEffect.mTargetEff, -1, 5, &mTargetLines[no].mTargetMatrix,
+                                                  0, 0, 1.0f, 0, 0, -1, 1);
     }
-    atn::EffectManager::GetInstance()->PlayEx(&mIdleLineEffect.mLineEff, -1, 5, &mTargetLines[no].mLineMatrix, 0, 0, 1.0f, 0,
-                                              0, -1, 1);
+    atn::EffectManager::GetInstance()->PlayEx(&mIdleLineEffect.mLineEff, -1, 5, &mTargetLines[no].mLineMatrix, 0, 0,
+                                              1.0f, 0, 0, -1, 1);
 }
 
 void Em203GreaterDaemon::StartTargetLines() {
@@ -1519,7 +1524,8 @@ void Em203GreaterDaemon::StartTargetLines() {
         mShowHateLine = 0;
         int no = 0;
         for (PlayerTask* player = PlayerManager::Order()->GetCharaTop(); player != 0; player = player->GetNext()) {
-            if (player->IsLiving() && (player->mStatus.mCondition & CharaStatus::COND_SHADE) != CharaStatus::COND_SHADE &&
+            if (player->IsLiving() &&
+                (player->mStatus.mCondition & CharaStatus::COND_SHADE) != CharaStatus::COND_SHADE &&
                 player != mArganan) {
                 StartTargetLine(player, no, true);
                 no++;
@@ -1550,12 +1556,12 @@ void Em203GreaterDaemon::UpdateTargetLines() {
             if (mTargetLines[i].mIsAttackLine == 0) {
                 atn::EffectManager::GetInstance()->mDisableCallback = 1;
                 atn::eff::nbEffGroup(&mTargetLines[i], 0);
-                atn::EffectManager::GetInstance()->PlayEx(&mAttackLineEffect.mLineEff, -1, 5, &mTargetLines[i].mLineMatrix, 0,
-                                                          0, 1.0f, 0, 0, -1, 1);
+                atn::EffectManager::GetInstance()->PlayEx(&mAttackLineEffect.mLineEff, -1, 5,
+                                                          &mTargetLines[i].mLineMatrix, 0, 0, 1.0f, 0, 0, -1, 1);
                 atn::EffectManager::GetInstance()->PlayEx(&mAttackLineEffect.mTargetEff, -1, 5,
                                                           &mTargetLines[i].mTargetMatrix, 0, 0, 2.0f, 0, 0, -1, 1);
-                atn::EffectManager::GetInstance()->PlayEx(&mAttackLineEffect.mLineEff, -1, 5, &mTargetLines[i].mLineMatrix, 0,
-                                                          0, 1.0f, 0, 0, -1, 1);
+                atn::EffectManager::GetInstance()->PlayEx(&mAttackLineEffect.mLineEff, -1, 5,
+                                                          &mTargetLines[i].mLineMatrix, 0, 0, 1.0f, 0, 0, -1, 1);
                 atn::EffectManager::GetInstance()->mDisableCallback = 0;
             }
             mTargetLines[i].mIsAttackLine = 1;
@@ -1618,9 +1624,9 @@ void Em203GreaterDaemon::GetMeteorShootPositions(atn::Vector3* positions, const 
     positions[3] = mModel.GetNodeMatrix("spine")->GetTranslation();
 }
 
-// Removed by the linker. Reconstructed from the texts "em203_GreaterDaemon" and "DebugDisp" at 0x80745678, behind those of
-// GetMeteorShootPositions, from the members mMindows and mDebugDisp and from Em203GreaterDaemonRed::SetMindows; the name and
-// body are not proven.
+// Removed by the linker. Reconstructed from the texts "em203_GreaterDaemon" and "DebugDisp" at 0x80745678, behind those
+// of GetMeteorShootPositions, from the members mMindows and mDebugDisp and from Em203GreaterDaemonRed::SetMindows; the
+// name and body are not proven.
 void Em203GreaterDaemon::SetMindows() {
     atn::MindowsFolder* folder = mMindows.CreateFolder("em203_GreaterDaemon");
     folder->AddBool("DebugDisp", &mDebugDisp, 0, 0);

@@ -27,17 +27,20 @@ public:
 
 protected:
     // 0x800CAE64
-    virtual void UpdateAmbientParam(const nw4r::snd::Sound3DManager* pManager, const nw4r::snd::Sound3DParam* pParam, u32 id,
-                                    u32 updateFlag, nw4r::snd::SoundAmbientParam* pAmbientParam);
+    virtual void UpdateAmbientParam(const nw4r::snd::Sound3DManager* pManager, const nw4r::snd::Sound3DParam* pParam,
+                                    u32 id, u32 updateFlag, nw4r::snd::SoundAmbientParam* pAmbientParam);
 
 private:
     // Changes the volume of a sound that has its own range.
     typedef void (Sound3dEngine::*VolumeFunction)(const Calc3dParam& param, const Vector3& position, float* volume);
     static const VolumeFunction sVolumeFunctions[];  // 0x80734188, the name is descriptive
 
-    void CalcVolumeNone(const Calc3dParam& param, const Vector3& position, float* volume);  // 0x800CB09C, name descriptive: no change
-    void CalcVolumeDistance(const Calc3dParam& param, const Vector3& position, float* volume);  // 0x800CB0A0, name descriptive: by the distance
-    void CalcVolumeBoth(const Calc3dParam& param, const Vector3& position, float* volume);  // 0x800CB14C, name descriptive: both
+    // 0x800CB09C, name descriptive: no change
+    void CalcVolumeNone(const Calc3dParam& param, const Vector3& position, float* volume);
+    // 0x800CB0A0, name descriptive: by the distance
+    void CalcVolumeDistance(const Calc3dParam& param, const Vector3& position, float* volume);
+    // 0x800CB14C, name descriptive: both
+    void CalcVolumeBoth(const Calc3dParam& param, const Vector3& position, float* volume);
 
     const nw4r::snd::Sound3DManager* mManager;    // +0x14
     const nw4r::snd::Sound3DListener* mListener;  // +0x18: used by the last update

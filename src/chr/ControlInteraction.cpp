@@ -155,7 +155,8 @@ ControlDiveIntoWater::ControlDiveIntoWater(CharaTask* owner, const atn::Vector3&
     if (!(atn::Abs(mDirection.GetSquareLength()) < FLT_EPSILON)) {
         mDirection.Normalize();
     }
-    mOwner->mRotation = atn::Vector3(mOwner->mRotation.x, atn::GetRotationFromDirection(mDirection).y, mOwner->mRotation.z);
+    mOwner->mRotation =
+        atn::Vector3(mOwner->mRotation.x, atn::GetRotationFromDirection(mDirection).y, mOwner->mRotation.z);
     mPrevPosition = GetBodyPos();
 }
 

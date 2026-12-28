@@ -35,7 +35,8 @@ public:
         STATE_END = 12
     };
 
-    static D2AMpMenuResult* CreateInstance(atn::Task* parent);  // 0x804C566C, name descriptive: creates the instance when needed
+    // 0x804C566C, name descriptive: creates the instance when needed
+    static D2AMpMenuResult* CreateInstance(atn::Task* parent);
 
     explicit D2AMpMenuResult(atn::Task* parent);
     virtual ~D2AMpMenuResult();  // slot 0, 0x804C5CE8

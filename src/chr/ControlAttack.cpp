@@ -292,7 +292,8 @@ int ControlAttack::Execute() {
     return 0;
 }
 
-ControlAttackNext::ControlAttackNext(CharaTask* owner, const atn::Vector3& direction) : ControlAttackBase(owner, direction) {
+ControlAttackNext::ControlAttackNext(CharaTask* owner, const atn::Vector3& direction)
+    : ControlAttackBase(owner, direction) {
     mOwner->mCtrlModeSub = CharaTask::CTRL_SUB_ATTACK_NEXT;
     atn::Model& model = mOwner->mModel;
     model.mActiveSetNum = 1;

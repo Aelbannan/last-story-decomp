@@ -28,7 +28,8 @@ public:
         int mUnk18;    // +0x18, never used
     };
 
-    // The bound functions are in the type information of the functors (0x8075AAA8). Rows, columns and keys before and after the cursor has moved.
+    // The bound functions are in the type information of the functors (0x8075AAA8). Rows, columns and keys before and
+    // after the cursor has moved.
     typedef boost::function<void(int, int, const Key&, int, int, const Key&)> MoveCallback;
     typedef boost::function<void(int, int, const Key&)> KeyCallback;
     typedef boost::function<void()> Callback;
@@ -104,7 +105,8 @@ public:
     bool IsDelete() const;     // 0x800C72C0, name descriptive: delete
     bool IsCancel() const;     // 0x800C7338, name descriptive: cancel
 
-    void Start();                                            // 0x800C73B0, name descriptive: starts it and puts the cursor on the first key
+    // 0x800C73B0, name descriptive: starts it and puts the cursor on the first key
+    void Start();
     void End();                                              // 0x800C755C, name descriptive: ends it
     void SetCursor(int row, int column);                     // 0x800C7568, name descriptive: moves the cursor
 

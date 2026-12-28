@@ -29,7 +29,8 @@ protected:
 // Vtable 0x80781A80. sizeof 0x30 (0x80568E24).
 class ControlMountleQuadruped : public ControlMountle {
 public:
-    // 0x801C0C70, moveSpeed is 2.5f at its only call. Replaces mRiseEndFrame, mMoveStartFrame and mMoveEndFrame with 5.0f, -1.0f and 26.0f.
+    // 0x801C0C70, moveSpeed is 2.5f at its only call.
+    // Replaces mRiseEndFrame, mMoveStartFrame and mMoveEndFrame with 5.0f, -1.0f and 26.0f.
     ControlMountleQuadruped(CharaTask* owner, const atn::Vector3& direction, float moveSpeed);
     virtual void UpdateAttack();  // slot 22, 0x801C0D04
 };

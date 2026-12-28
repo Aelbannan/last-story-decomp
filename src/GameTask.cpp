@@ -215,7 +215,8 @@ inline int FindDungeonLevelFlag(const char* name) {
     return -1;
 }
 
-// 0x8036555C, name descriptive. Areas without the user interface of the battles: the towns and some parts of the dungeons.
+// 0x8036555C, name descriptive. Areas without the user interface of the battles:
+// the towns and some parts of the dungeons.
 static bool HasNoBattleUI(int mapType, int mapId, int mapSubId) {
     if (mapType == MapTask::MAP_TYPE_TOWN) {
         return true;
@@ -347,17 +348,17 @@ atn::Task* GameTask::SetTask(atn::Task* parent, const Option& option) {
 GameTask::GameTask(atn::Task* parent, const Option& option)
     : atn::Task(parent), mOption(option), mSceneNo(0), mChapter(0), mScene(0), mQueryStep(0), mGamePauseTask(0),
       mState(STATE_PLAY), mLastState(15), mStateFrame(0), mFadeState(FADE_NONE), mUnk555C(0), mUnk5560(0), mUnk5564(0),
-      mUnk5568(0),
-      mPlayersFrameBuffer(new (MEMORY_TAG_1, "", "", 0) PlayersFrameBuffer), mReplayBuffer(0), mReplayReady(0), mReplayFrame(0), mUnk55B0(0),
-      mReplaySkill(0), mBattleViewButtonTime(0), mUnk55BC(0), mHateArrowMode(2), mBirdViewHateArrowMode(2), mFadeColor(0), mFadeCapture(0),
+      mUnk5568(0), mPlayersFrameBuffer(new (MEMORY_TAG_1, "", "", 0) PlayersFrameBuffer), mReplayBuffer(0),
+      mReplayReady(0), mReplayFrame(0), mUnk55B0(0), mReplaySkill(0), mBattleViewButtonTime(0), mUnk55BC(0),
+      mHateArrowMode(2), mBirdViewHateArrowMode(2), mFadeColor(0), mFadeCapture(0),
       mPlayerStatusSave(new (MEMORY_TAG_1, "", "", 0) PlayerStatusSaveData), mBattleState(BATTLE_END),
-      mFadeCaptureType(-1), mStrategyAiNo(0), mStrategyAiId(0),
-      mUnk5648(0), mPlayerUnlockTime(0), mEventFrame(0), mEventSkipTime(0), mEventDelay(0.0f), mEventSkipRequest(0), mIsChased(0), mUpdateCamera(1),
-      mIsArenaReturn(0), mGameOverRequest(0), mUnk5670(0), mChargeEnabled(1), mCampTask(0), mPrevState(STATE_PLAY),
-      mOpenMenuRequest(0), mMenuPage(-1),
-      mMenuPageParam(-1), mIsDungeonFinished(0), mUnk5698(0), mMotionBlurDelay(0), mUnk56A0(0), mMotionBlurTime(0), mSpecialAttackCameraWait(0), mActionCameraChara(0),
-      mActionCameraRequest(0), mWarpFrame(0), mWarpPointId(-1), mTutorialTask(0), mTutorialPopup(0), mPlayTime(0), mSaveWait(0),
-      mRetryCount(0), mSelectMember(0), mSelectFlagType(0), mSelectFlagIndex(0), mTrialFade(0), mControlLockTime(0), mPreloadCount(0) {
+      mFadeCaptureType(-1), mStrategyAiNo(0), mStrategyAiId(0), mUnk5648(0), mPlayerUnlockTime(0), mEventFrame(0),
+      mEventSkipTime(0), mEventDelay(0.0f), mEventSkipRequest(0), mIsChased(0), mUpdateCamera(1), mIsArenaReturn(0),
+      mGameOverRequest(0), mUnk5670(0), mChargeEnabled(1), mCampTask(0), mPrevState(STATE_PLAY), mOpenMenuRequest(0),
+      mMenuPage(-1), mMenuPageParam(-1), mIsDungeonFinished(0), mUnk5698(0), mMotionBlurDelay(0), mUnk56A0(0),
+      mMotionBlurTime(0), mSpecialAttackCameraWait(0), mActionCameraChara(0), mActionCameraRequest(0), mWarpFrame(0),
+      mWarpPointId(-1), mTutorialTask(0), mTutorialPopup(0), mPlayTime(0), mSaveWait(0), mRetryCount(0),
+      mSelectMember(0), mSelectFlagType(0), mSelectFlagIndex(0), mTrialFade(0), mControlLockTime(0), mPreloadCount(0) {
     if (ErrorManager::instance_ != 0) {
         ErrorManager::instance_->SetLoading(1);
     }
@@ -970,7 +971,8 @@ void GameTask::Execute() {
                         std::unique(mNextSceneInfo.mSharedTextures.begin(), mNextSceneInfo.mSharedTextures.end()),
                         mNextSceneInfo.mSharedTextures.end());
                     if (!mNextSceneInfo.mSharedFiles.empty()) {
-                        atn::Loader::sInstance->AddRefs(&mNextSceneInfo.mSharedFiles[0], mNextSceneInfo.mSharedFiles.size());
+                        atn::Loader::sInstance->AddRefs(&mNextSceneInfo.mSharedFiles[0],
+                                                        mNextSceneInfo.mSharedFiles.size());
                     }
                     for (unsigned int i = 0; i < mNextSceneInfo.mSharedTextures.size(); i++) {
                         mNextSceneInfo.mSharedTextures[i]->AddReference();
@@ -1095,7 +1097,8 @@ void GameTask::Execute() {
         }
         case 4: {
             if (atn::AudioDevice::Order() != 0) {
-                int oldHeap = IsTownLikeMap(mNextSceneInfo.mPrevMapType, mNextSceneInfo.mPrevMapId, mNextSceneInfo.mPrevMapSubId);
+                int oldHeap =
+                    IsTownLikeMap(mNextSceneInfo.mPrevMapType, mNextSceneInfo.mPrevMapId, mNextSceneInfo.mPrevMapSubId);
                 int newHeap = IsTownLikeMap(mNextSceneInfo.mMapType, mNextSceneInfo.mMapId, mNextSceneInfo.mMapSubId);
                 if (oldHeap != newHeap) {
                     if (newHeap != 0) {
@@ -1112,13 +1115,15 @@ void GameTask::Execute() {
                                                         ? 0x80 : 0x120);
             if (UsesNpcManager(mNextSceneInfo.mMapType, mNextSceneInfo.mMapId, mNextSceneInfo.mMapSubId, mSceneNo) &&
                 (mNextSceneInfo.mSaveData != 0 ||
-                 !UsesNpcManager(mNextSceneInfo.mPrevMapType, mNextSceneInfo.mPrevMapId, mNextSceneInfo.mPrevMapSubId, mSceneNo))) {
+                 !UsesNpcManager(mNextSceneInfo.mPrevMapType, mNextSceneInfo.mPrevMapId, mNextSceneInfo.mPrevMapSubId,
+                                 mSceneNo))) {
                 mPreload.Load("preload/change_dg_cache.pk", 0, 0, 1);
             } else if (mNextSceneInfo.mMapType != MapTask::MAP_TYPE_TOWN &&
                        mNextSceneInfo.mPrevMapType == MapTask::MAP_TYPE_TOWN) {
                 mPreload.Load("preload/change_dg.pk", 0, 0, 1);
             } else if (!HasNoBattleUI(mNextSceneInfo.mMapType, mNextSceneInfo.mMapId, mNextSceneInfo.mMapSubId) &&
-                       HasNoBattleUI(mNextSceneInfo.mPrevMapType, mNextSceneInfo.mPrevMapId, mNextSceneInfo.mPrevMapSubId)) {
+                       HasNoBattleUI(mNextSceneInfo.mPrevMapType, mNextSceneInfo.mPrevMapId,
+                                     mNextSceneInfo.mPrevMapSubId)) {
                 mPreload.Load("preload/change_dg.pk", 0, 0, 1);
             }
             PlayerTask* player = PlayerManager::instance_->GetCharaTop();
@@ -1145,7 +1150,8 @@ void GameTask::Execute() {
             if (IsFadeEnd(mFadeCapture) || (mFadeState == FADE_COLOR && IsFadeEnd(mFadeColor))) {
                 if ((EnvSeManager::instance_ == 0 || !EnvSeManager::instance_->StartLoadingSe()) &&
                     PlayerManager::instance_->GetCharaTop()->IsQueriedTask() &&
-                    !PlayerManager::instance_->GetCharaTop()->IsLoadingSceneMotions() && !NpcManager::instance_->IsNpcsLoading()) {
+                    !PlayerManager::instance_->GetCharaTop()->IsLoadingSceneMotions() &&
+                    !NpcManager::instance_->IsNpcsLoading()) {
                     if (IsFinishedDungeon(mNextSceneInfo.mMapType, mNextSceneInfo.mMapId, mNextSceneInfo.mMapSubId)) {
                         PlayerTask* player = PlayerManager::instance_->GetCharaTop();
                         if (player != 0) {
@@ -1260,7 +1266,8 @@ void GameTask::Execute() {
                         db::GetMapIdTableFromId(mNextSceneInfo.mMapType, mNextSceneInfo.mMapId,
                                                 mNextSceneInfo.mMapSubId);
                     int level = player->mStatus.mBaseParam.mLv;
-                    const db::ChapterTable* chapter = db::GetChapterTable(mNextSceneInfo.mMapType, mNextSceneInfo.mMapId);
+                    const db::ChapterTable* chapter =
+                        db::GetChapterTable(mNextSceneInfo.mMapType, mNextSceneInfo.mMapId);
                     if (chapter != 0 && table != 0) {
                         mGlobalFlag[281] =
                             table->mRevisitLevelAdd + (int)(level * table->mRevisitLevelRate) - chapter->mLevel;
@@ -1309,7 +1316,8 @@ void GameTask::Execute() {
             }
             mStateFrame = 0;
             if (!mNextSceneInfo.mSharedFiles.empty()) {
-                atn::Loader::sInstance->ReleaseRefs(&mNextSceneInfo.mSharedFiles[0], mNextSceneInfo.mSharedFiles.size());
+                atn::Loader::sInstance->ReleaseRefs(&mNextSceneInfo.mSharedFiles[0],
+                                                    mNextSceneInfo.mSharedFiles.size());
             }
             for (unsigned int i = 0; i < mNextSceneInfo.mSharedTextures.size(); i++) {
                 mNextSceneInfo.mSharedTextures[i]->Release();
@@ -2276,7 +2284,8 @@ void GameTask::UpdateSpecialAttackCamera() {
                     mActionCamera.Start(0);
                     mActionCamera.mFrame = (int)chara->mModel.GetMotionFrame(0);
                     if (chara->mAIData.mTarget != 0 && chara->mType != CharaTask::TYPE_PLAYER) {
-                        mActionCamera.SetTargetPosition(chara->mAIData.mTarget->GetMeteorCameraTargetOffset(chara->mRotation.y));
+                        mActionCamera.SetTargetPosition(
+                            chara->mAIData.mTarget->GetMeteorCameraTargetOffset(chara->mRotation.y));
                         if (data->mHitCamera.GetXsca() != 0) {
                             mActionCamera.mDistanceOffset = chara->mAIData.mTarget->GetMeteorCameraAddScale();
                             mActionCamera.mMinFrame =
@@ -2285,7 +2294,8 @@ void GameTask::UpdateSpecialAttackCamera() {
                     } else {
                         mActionCamera.SetTargetPosition(chara->mSkillPlace.mTarget);
                         if (data->mHitCamera.GetXsca() != 0) {
-                            mActionCamera.mMinFrame = 0.4f * (chara->mPosition - chara->mSkillPlace.mTarget).GetLength();
+                            mActionCamera.mMinFrame = 0.4f *
+                                                      (chara->mPosition - chara->mSkillPlace.mTarget).GetLength();
                         }
                     }
                     if (type == 1 || type == 5) {
@@ -2347,7 +2357,8 @@ int GameTask::FindHideWall(GameScene::HideWall* wall, const CharaTask* chara, in
 }
 
 // 0x8036DB24
-int GameTask::FindNextHideWall(GameScene::HideWall* wall, const CharaTask* chara, int from, int to, const atn::Vector3* move) {
+int GameTask::FindNextHideWall(GameScene::HideWall* wall, const CharaTask* chara, int from, int to,
+                               const atn::Vector3* move) {
     if (mScene != 0) {
         return mScene->FindNextHideWall(wall, chara, from, to);
     }
@@ -2418,7 +2429,8 @@ PlayerTask* GameTask::FindFrontFriend() {
         if (friendTask->IsDead() && !friendTask->IsControlEnd()) {
             continue;
         }
-        if (friendTask->mStatus.mCondition == 0 && !(friendTask->mStatus.mHP / friendTask->mStatus.mBaseParam.mMaxHP < 1.0f) &&
+        if (friendTask->mStatus.mCondition == 0 &&
+            !(friendTask->mStatus.mHP / friendTask->mStatus.mBaseParam.mMaxHP < 1.0f) &&
             friendTask->mStatus.mLevelOffset >= 0) {
             if (friendTask->IsLookTarget() == 0) {
                 continue;

@@ -91,21 +91,23 @@ public:
     void SetPartsScenes();  // 0x8049E480, name descriptive: gives the parts the scenes of the current area
     void ReadMapFile();  // 0x8049ED90, name descriptive: sets the render settings back and reads the map file
     // Loads the camera settings of a level; a negative second argument keeps the last one.
-    void SetCameraLevel(int level, int frames, int cameraKind, const gs::CameraBox* box);  // 0x804A04AC, name descriptive
+    // 0x804A04AC, name descriptive
+    void SetCameraLevel(int level, int frames, int cameraKind, const gs::CameraBox* box);
     // Freezes the parts that hide the view from the position, or melts all of them.
     void SetHidingPartsVisible(int show, const atn::Vector3& position);  // 0x804A0580, name descriptive
     MapLocatorInstance* FindLocator(const std::string& name);  // 0x804A0614, name descriptive, 0 if there is none
     void GetBuildings(std::vector<MapLocatorInstance*>& result);  // removed by the linker, see the source
-    MapPartsBase* FindParts(int type, const char* fileName);                          // 0x804A06B4, name descriptive
-    MapPartsBase* FindParts(int type, unsigned int nameCrc);                          // 0x804A0BCC, name descriptive
-    void SetPartsVisible(const char* name, int visible);                              // 0x804A0E18, name descriptive
-    void SetPartsVisible(unsigned int nameCrc, int visible);                          // 0x804A0E90, name descriptive: the same by the CRC of the name
-    void ChangeArea(MapPartsArea* area);                                              // 0x804A0EFC, name descriptive
-    void ChangeArea(int index, float blend, float speed);                             // 0x804A0F58, name descriptive
+    MapPartsBase* FindParts(int type, const char* fileName);  // 0x804A06B4, name descriptive
+    MapPartsBase* FindParts(int type, unsigned int nameCrc);  // 0x804A0BCC, name descriptive
+    void SetPartsVisible(const char* name, int visible);      // 0x804A0E18, name descriptive
+    // 0x804A0E90, name descriptive: the same by the CRC of the name
+    void SetPartsVisible(unsigned int nameCrc, int visible);
+    void ChangeArea(MapPartsArea* area);                      // 0x804A0EFC, name descriptive
+    void ChangeArea(int index, float blend, float speed);     // 0x804A0F58, name descriptive
     bool IsAreaBlendEnd() const { return mAreaBlend >= 1.0f; }  // inlined in 0x805363F8, the name is descriptive
-    void UpdateArea();                                                                // 0x804A0F80, name descriptive: mixes two areas
-    void LoadAreaFromFlags();                                                         // 0x804A1C4C, name descriptive: from the flags
-    void SaveAreaToFlags();                                                           // 0x804A1D2C, name descriptive: to the flags
+    void UpdateArea();                                        // 0x804A0F80, name descriptive: mixes two areas
+    void LoadAreaFromFlags();                                 // 0x804A1C4C, name descriptive: from the flags
+    void SaveAreaToFlags();                                   // 0x804A1D2C, name descriptive: to the flags
 
     // Listener of the debug menu entry "Enable".
     static void OnChangeEnable(void* listener, void* value);  // 0x8049D264, name descriptive
@@ -115,7 +117,8 @@ public:
     void DeleteParts(MapPartsBase* part);
 
     // Weak functions in the game, the names are descriptive.
-    bool IsCameraLevelChanged() const { return mCameraLevel != mDefaultCameraLevel; }  // inlined in 0x803C1CAC; the name is descriptive
+    // inlined in 0x803C1CAC; the name is descriptive
+    bool IsCameraLevelChanged() const { return mCameraLevel != mDefaultCameraLevel; }
     int GetCameraLevel() const { return mCameraLevel; }             // 0x80339F7C
     void SetDefaultCameraLevel(int level) { mDefaultCameraLevel = level; }  // 0x80339F84
     int IsRenderLocked() const { return mIsRenderLocked; }          // inlined in 0x8049DEE4; the name is descriptive

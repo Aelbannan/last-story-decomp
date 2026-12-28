@@ -4,13 +4,13 @@
 
 #include "atn/MindowsScopePtr.h"
 
-// Settings of the "SetConfig" debug folder, sizeof 0xAC. The class name is in the RTTI at 0x807967A0. The names in quotes
-// at the members are the labels in the debug menu (0x8057EAF4).
+// Settings of the "SetConfig" debug folder, sizeof 0xAC. The class name is in the RTTI at 0x807967A0. The names in
+// quotes at the members are the labels in the debug menu (0x8057EAF4).
 // The names of the members are descriptive, unless a comment says something else.
 class SetConfig {
 public:
-    // The names of the five types are in LastWorld_tools.rso (.dwarf_type.SetConfig::CameraConfig and so on); the folders of
-    // the debug menu tell which is which. The members have the names of the labels.
+    // The names of the five types are in LastWorld_tools.rso (.dwarf_type.SetConfig::CameraConfig and so on); the
+    // folders of the debug menu tell which is which. The members have the names of the labels.
     // Settings of the GameCamera, folder "Camera".
     struct CameraConfig {
         // Inlined in 0x8037F9AC; the name is descriptive.
@@ -23,11 +23,13 @@ public:
         bool IsReverseX() const {
             return (mFlags & FLAG_REVERSE_X) == FLAG_REVERSE_X;
         }
-        float GetRotSpeedRate() const { return 1.0f + 0.3f * (mCameraRotSpeed - 1.0f); }  // 0x801156E0, name descriptive, weak
+        // 0x801156E0, name descriptive, weak
+        float GetRotSpeedRate() const { return 1.0f + 0.3f * (mCameraRotSpeed - 1.0f); }
 
         void SetDefault();  // inlined in 0x8057E8C8 and 0x8057EF44 like those of the next structs, name descriptive
 
-        float mAttackTurnSpeed;  // +0x00, "AttackTurnSpeed": the camera turns behind the player in some actions (0x8038F52C)
+        // +0x00, "AttackTurnSpeed": the camera turns behind the player in some actions (0x8038F52C)
+        float mAttackTurnSpeed;
         float mTurnSpeed;  // +0x04, "TurnSpeed": the same in general (0x8037EF48)
         float mRollbackSpeed;  // +0x08, "RollbackSpeed": the camera follows a turn of the player (0x8037F9AC)
         float mCameraRotSpeed;  // +0x0C, "CameraRotSpeed": speed of the camera while the player aims (0x80384188)
@@ -42,24 +44,27 @@ public:
         void SetDefault();
 
         int mUnk00;  // +0x00, only cleared
-        int mAttackType;  // +0x04, "AttackType": no protection from damage in mode 6, 5 (0x801533C8); 1 for the pointer in the tutorials
+        // +0x04, "AttackType": no protection from damage in mode 6, 5 (0x801533C8); 1 for the pointer in the tutorials
+        int mAttackType;
         int mDiveType;  // +0x08, "DiveType": first setting of the page "option_controller_b" (0x80521E84)
-        // +0x0C, "InTacviewType": swaps the commands 8 and 9 of the controller page (0x80522DDC), selects the texture of a button
-        // (0x804CB2F0, 0x803E3468)
+        // +0x0C, "InTacviewType": swaps the commands 8 and 9 of the controller page (0x80522DDC), selects the texture
+        // of a button (0x804CB2F0, 0x803E3468)
         int mInTacviewType;
         int mGatheringType;       // +0x10, "GatheringType": swaps the commands 6 and 7, or L and ZL (0x803E3468)
         unsigned char mUnk14[8];  // +0x14, cleared (0x8057EF44), never read
     };
 
-    // Settings of the first half of the screen page, folder "BattleUI", copied as a whole in 0x803BD79C like the next one,
-    // folder "EventUI".
+    // Settings of the first half of the screen page, folder "BattleUI",
+    // copied as a whole in 0x803BD79C like the next one, folder "EventUI".
     struct BattleUIConfig {
         void SetDefault();
 
         int mDrawHateLine;           // +0x00, "DrawHateLine", 1 to 3: which lines are shown (0x801055A8)
         int mDrawEnemyHP;            // +0x04, "DrawEnemyHP": shows the HP of the characters (0x803D2A6C)
-        int mDrawEnemyPopup;         // +0x08, "DrawEnemyPopup": shows the numbers of the damage of the own side (0x80108C10)
-        int mDrawFriendPopup;        // +0x0C, "DrawFriendPopup": shows the numbers of the damage of the enemies (0x80108C10)
+        int mDrawEnemyPopup;         // +0x08, "DrawEnemyPopup": shows the numbers of the damage of the own side
+                                     // (0x80108C10)
+        int mDrawFriendPopup;        // +0x0C, "DrawFriendPopup": shows the numbers of the damage of the enemies
+                                     // (0x80108C10)
         unsigned char mUnk10[0x10];  // +0x10, cleared (0x8057EF44), never read
     };
     struct EventUIConfig {
@@ -84,7 +89,13 @@ public:
     const CameraConfig& GetCamera() const { return mCamera; }  // 0x801156D8, name descriptive
 
     // Bits of CameraConfig::mFlags. The names are descriptive.
-    enum { FLAG_STICK_REVERSE_Y = 0x1, FLAG_STICK_REVERSE_X = 0x2, FLAG_REVERSE_Y = 0x4, FLAG_REVERSE_X = 0x8, FLAG_AMBIENT_CAMERA = 0x10 };
+    enum {
+        FLAG_STICK_REVERSE_Y = 0x1,
+        FLAG_STICK_REVERSE_X = 0x2,
+        FLAG_REVERSE_Y = 0x4,
+        FLAG_REVERSE_X = 0x8,
+        FLAG_AMBIENT_CAMERA = 0x10
+    };
 
     // Settings of the sound, folder "Sound", copied as a whole in 0x80524F3C.
     struct SoundConfig {
@@ -101,7 +112,8 @@ public:
     SetConfig();                           // inlined in 0x8057E8C8
     void InitMindows();                    // 0x8057EAF4, name descriptive: builds the debug menu
     void SetDefault();                     // 0x8057EF44, name descriptive: sets the default values
-    void LoadSoundMode();                  // 0x8057F0FC, name descriptive: takes the sound mode from the settings of the console
+    // 0x8057F0FC, name descriptive: takes the sound mode from the settings of the console
+    void LoadSoundMode();
     void SetSoundMode(int mode);           // 0x8057F158
     void SetBrightness(int brightness);    // 0x8057F19C
     void SetSound(const SoundConfig& sound);  // 0x8057F1B8
@@ -116,7 +128,8 @@ public:
         }
     }
 
-    int GetUnk() const { return 0; }  // 0x8052C0EC, always 0 in this version; NewCampTask reads its texts again after a change
+    // 0x8052C0EC, always 0 in this version; NewCampTask reads its texts again after a change
+    int GetUnk() const { return 0; }
 
     atn::MindowsScopePtr mFolder;  // +0x00
     int mShakeType;  // +0x04, "shakeType", 0 or 1: the picture of the lever (0x803D2A6C)

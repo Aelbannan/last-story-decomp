@@ -16,8 +16,8 @@ class D2A_Task;
 class D2A_TaskInstance;
 }  // namespace atn
 
-// Upgrades weapons and armor, sizeof 0x26118. Vtable 0x80796A44. The method names are descriptive; the names of the members
-// and helpers are descriptive.
+// Upgrades weapons and armor, sizeof 0x26118. Vtable 0x80796A44. The method names are descriptive; the names of the
+// members and helpers are descriptive.
 class ShopUpGrade : public ShopBase {
 public:
     // More values of mState, names descriptive from UpdateItemList and UpdateLoading.
@@ -44,7 +44,8 @@ public:
         CharaTask* mChara;              // +0x08
     };
 
-    static ShopUpGrade* CreateInstance(atn::Task* parent, int shopNo, int town, int kind);  // 0x8058ABF8, name descriptive, creates gShopUpGrade
+    // 0x8058ABF8, name descriptive, creates gShopUpGrade
+    static ShopUpGrade* CreateInstance(atn::Task* parent, int shopNo, int town, int kind);
 
     ShopUpGrade(atn::Task* parent, int shopNo, int town, int kind);
     virtual ~ShopUpGrade();           // slot 0, 0x8058B408
@@ -57,12 +58,12 @@ public:
     virtual void RefreshList();       // slot 14, 0x805987C8: makes the list again
 
 private:
-    void UpdateTopMenu();                                     // 0x8058C750, name descriptive: state 4, choice of the category
-    void UpdateItemList();                                    // 0x8058CA48, name descriptive: state 7, choice of the item
-    void UpdateLoading();                                     // 0x8058CF64, name descriptive: state 8, loads the new equipment
-    void DrawItemPage();                                      // 0x8058D170, name descriptive: draws state 7
-    void DrawUpgradePage();                                   // 0x8058D45C, name descriptive: draws state 8, the effect of the upgrade
-    void DrawLastState();                                     // 0x8058D6DC, name descriptive: states 2 and 3, draws the page of mLastState
+    void UpdateTopMenu();    // 0x8058C750, name descriptive: state 4, choice of the category
+    void UpdateItemList();   // 0x8058CA48, name descriptive: state 7, choice of the item
+    void UpdateLoading();    // 0x8058CF64, name descriptive: state 8, loads the new equipment
+    void DrawItemPage();     // 0x8058D170, name descriptive: draws state 7
+    void DrawUpgradePage();  // 0x8058D45C, name descriptive: draws state 8, the effect of the upgrade
+    void DrawLastState();    // 0x8058D6DC, name descriptive: states 2 and 3, draws the page of mLastState
     int CheckUpGrade(Entry* entry);  // 0x8058D7FC, name descriptive: message why it is not possible, or 0
     // Makes an extra item of the item and adds it; inlined in 0x8058D998, the name is descriptive.
     void AddExtraItem(const db::Item* item, int& newId);
@@ -70,11 +71,14 @@ private:
     void MakeList();  // 0x8058DB14, name descriptive: makes the list
     void AddArmor(const int& playerType, const PlayerEquipInfo* equipment, unsigned int slot);  // inlined
     void AddEntry(int id, int playerType, int slot, int isKnown);  // 0x805969D8, name descriptive: adds an entry
-    void SetCursorToItem(int id, int playerType, int category);  // 0x8059709C, name descriptive: moves the cursor to an entry
-    void SetCursorToEntry(const Entry& entry, int& cursor, int& scroll);  // 0x80597168, name descriptive: finds it after sorting
+    // 0x8059709C, name descriptive: moves the cursor to an entry
+    void SetCursorToItem(int id, int playerType, int category);
+    // 0x80597168, name descriptive: finds it after sorting
+    void SetCursorToEntry(const Entry& entry, int& cursor, int& scroll);
     void DrawItemList(int showItems);  // 0x8059726C, name descriptive: draws the list
     void DrawDetails(Entry* entry);  // 0x80597558, name descriptive: draws the details
-    void SetItemTexts(Layout* layout, const db::Item* item, int price, int needNum, int num, int isKnown);  // 0x80598534, name descriptive
+    // 0x80598534, name descriptive
+    void SetItemTexts(Layout* layout, const db::Item* item, int price, int needNum, int num, int isKnown);
 
     // Inlined in 0x8058BE7C.
     void ChangeProtector(int playerType, const EquipParam* armor, int number);

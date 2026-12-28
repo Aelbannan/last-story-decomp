@@ -11,7 +11,8 @@ namespace db {
 struct VoiceTable {
     enum { VOICE_NUM = 43, UNK_NUM = 8 };
 
-    const char* GetVoiceName(int voice) const;  // 0x8021FD7C, name descriptive: file of a voice, 0 if none; chooses at random among variants
+    // 0x8021FD7C, name descriptive: file of a voice, 0 if none; chooses at random among variants
+    const char* GetVoiceName(int voice) const;
     int GetMessageId(int index) const;  // 0x8021FFB0, name descriptive
 
     int mId;                                           // +0x000, number in the name of the character
@@ -22,6 +23,7 @@ struct VoiceTable {
 }  // namespace db
 
 void LoadVoiceTable();  // 0x8021F47C, name descriptive: reads /boot/voice_table.csv
-const db::VoiceTable* GetVoiceTable(const char* name);  // 0x8021FC00, name descriptive: by the number in the name, 0 if there is none
+// 0x8021FC00, name descriptive: by the number in the name, 0 if there is none
+const db::VoiceTable* GetVoiceTable(const char* name);
 
 #endif  // DB_VOICETABLE_H

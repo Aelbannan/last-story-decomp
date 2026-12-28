@@ -34,8 +34,8 @@ static const atn::Vector3 sPreviousPosition = sCharaPosition + atn::Vector3(-700
 static const atn::Vector3 sCurrentPosition = sCharaPosition;
 static const atn::Vector3 sNextPosition = sCharaPosition + atn::Vector3(700.0f, 0.0f, 100.0f);
 
-// Removed by the linker. Reconstructed from the empty text at 0x8073BCF0, which stands in front of those of the constructor,
-// and from the other pages, which have this function at the same place; the name and body are not proven.
+// Removed by the linker. Reconstructed from the empty text at 0x8073BCF0, which stands in front of those of the
+// constructor, and from the other pages, which have this function at the same place; the name and body are not proven.
 CosEditBase* CosEditBase::SetTask(NewCampTask* parent) {
     if (parent == 0) {
         return 0;
@@ -45,13 +45,13 @@ CosEditBase* CosEditBase::SetTask(NewCampTask* parent) {
 
 // 0x801CCE50
 CosEditBase::CosEditBase(NewCampTask* parent)
-    : NewCampPartsBase(parent), mCurrentChara(0), mNextChara(0), mPreviousChara(0), mRotationGoal(0.0f), mRotation(0.0f), mCloseMotion(0), mOpenMotion(0),
-      mIsShowWait(0), mMoveDirection(0), mArrow(0.0f), mIsClosing(0), mMemberIndex(0), mMember(0), mIsColorPage(0), mSlot(0), mBoardKind(0),
-      mLastBoardKind(0), mIsBoardMove(0), mUnk1F4(0), mUnk414(atn::GraphicsDevice::instance_->GetAspect()),
-      mUnk418(0.69813168f), mUnk41C(1), mUnk424(0.23f), mUnk430(-90.0f, 210.0f, 450.0f),
-      mUnk43C(-90.0f, 210.0f, 400.0f), mUnk448(-110.0f, 190.0f, 450.0f), mUnk454(-110.0f, 190.0f, 350.0f),
-      mUnk46C(0.0f, 0.0f, 0.0f), mLoadSound(-1), mShowState(SHOW_ON), mShowWaitFrame(0.0f), mUnkAA4(0.4f),
-      mCharaUpperOfs(sCharaUpperOfs),
+    : NewCampPartsBase(parent), mCurrentChara(0), mNextChara(0), mPreviousChara(0), mRotationGoal(0.0f),
+      mRotation(0.0f), mCloseMotion(0), mOpenMotion(0), mIsShowWait(0), mMoveDirection(0), mArrow(0.0f), mIsClosing(0),
+      mMemberIndex(0), mMember(0), mIsColorPage(0), mSlot(0), mBoardKind(0), mLastBoardKind(0), mIsBoardMove(0),
+      mUnk1F4(0), mUnk414(atn::GraphicsDevice::instance_->GetAspect()), mUnk418(0.69813168f), mUnk41C(1),
+      mUnk424(0.23f), mUnk430(-90.0f, 210.0f, 450.0f), mUnk43C(-90.0f, 210.0f, 400.0f),
+      mUnk448(-110.0f, 190.0f, 450.0f), mUnk454(-110.0f, 190.0f, 350.0f), mUnk46C(0.0f, 0.0f, 0.0f), mLoadSound(-1),
+      mShowState(SHOW_ON), mShowWaitFrame(0.0f), mUnkAA4(0.4f), mCharaUpperOfs(sCharaUpperOfs),
       mCharaLowerOfs(sCharaLowerOfs), mCharaZoomOfs(sCharaZoomOfs) {
     mLoadings.clear();
     mLoadWaitFrame = 0;
@@ -88,8 +88,8 @@ CosEditBase::~CosEditBase() {}
 
 // Inlined in 0x801CD210; the name is descriptive.
 inline void CosEditBase::ShowCharas() {
-    if (mIsShowWait != 0 && (mCurrentChara == 0 || mCurrentChara->IsQueriedTask()) && (mNextChara == 0 || mNextChara->IsQueriedTask()) &&
-        (mPreviousChara == 0 || mPreviousChara->IsQueriedTask())) {
+    if (mIsShowWait != 0 && (mCurrentChara == 0 || mCurrentChara->IsQueriedTask()) &&
+        (mNextChara == 0 || mNextChara->IsQueriedTask()) && (mPreviousChara == 0 || mPreviousChara->IsQueriedTask())) {
         if (mCurrentChara != 0) {
             mCurrentChara->Show(atn::Vector3(0.0f, mRotationGoal, 0.0f), sCharaScale);
         }
@@ -135,7 +135,8 @@ void CosEditBase::Execute() {
                     }
                     mLoadings[i].mChara->GetStatus()->CalcBaseParam();
                     if (mLoadings[i].mChara->mArmsNo < 0 &&
-                        (ChaseManager::sInstance == 0 || ChaseManager::sInstance->GetState() == ChaseManager::STATE_STOPPED)) {
+                        (ChaseManager::sInstance == 0 ||
+                         ChaseManager::sInstance->GetState() == ChaseManager::STATE_STOPPED)) {
                         mLoadings[i].mChara->GetStatus()->ResetHpMp();
                     }
                 }
@@ -296,7 +297,8 @@ void CosEditBase::SetListPositions(ListLayout* anime) {
             PlaceAnime(part, base, atn::Vector3(0.0f, 0.0f, 0.0f), atn::Vector3(1.0f, 1.0f, 1.0f), "reference");
             if (scrollBar != 0) {
                 scrollBar->SetVisible(1);
-                PlaceAnime(part, scrollBar, atn::Vector3(0.0f, 0.0f, 0.0f), atn::Vector3(1.0f, 1.0f, 1.0f), "reference");
+                PlaceAnime(part, scrollBar, atn::Vector3(0.0f, 0.0f, 0.0f), atn::Vector3(1.0f, 1.0f, 1.0f),
+                           "reference");
                 if (scrollBar->GetModel() != 0) {
                     sprintf(name, "scroll_point");
                     rect = base->GetModel()->GetRect(name);
@@ -553,7 +555,8 @@ CostumeEditParam* CosEditBase::GetEditParam(int category) {
 }
 
 // 0x801CEA50
-void CosEditBase::DressProtector(int playerType, CharaTask* chara, int category, int isColorChange, int hide, int loadSound) {
+void CosEditBase::DressProtector(int playerType, CharaTask* chara, int category, int isColorChange, int hide,
+                                 int loadSound) {
     if (chara == 0) {
         return;
     }
@@ -562,8 +565,8 @@ void CosEditBase::DressProtector(int playerType, CharaTask* chara, int category,
 }
 
 // 0x801CEA98
-void CosEditBase::DressProtector(int playerType, CharaTask* chara, int category, int number, int slot, int isColorChange,
-                                 int hide, int loadSound) {
+void CosEditBase::DressProtector(int playerType, CharaTask* chara, int category, int number, int slot,
+                                 int isColorChange, int hide, int loadSound) {
     slot = category + playerType * 4;  // the caller's number is not used
     if (isColorChange != 0) {
         if (mColorIndex < 0 && mColorSet >= 0) {

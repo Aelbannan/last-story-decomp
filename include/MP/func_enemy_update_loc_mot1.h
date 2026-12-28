@@ -17,7 +17,8 @@ public:
     virtual bool GetFlag() const { return true; }
     virtual bool IsSameKey(const atn::net::FuncMessageRecord* record,
                            const atn::net::FuncMessagePayload* payload) const {
-        const EnemyUpdateLocMot1Payload& a = static_cast<const atn::net::FuncMessageRecordOf<EnemyUpdateLocMot1Payload>*>(record)->mPayload;
+        const EnemyUpdateLocMot1Payload& a =
+            static_cast<const atn::net::FuncMessageRecordOf<EnemyUpdateLocMot1Payload>*>(record)->mPayload;
         const EnemyUpdateLocMot1Payload& b = *static_cast<const EnemyUpdateLocMot1Payload*>(payload);
         if (a.mField30 != b.mField30) {
             return false;

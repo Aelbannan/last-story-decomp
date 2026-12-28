@@ -62,7 +62,8 @@ public:
 
     void ReadParameter();              // 0x8032E3DC, name descriptive: reads mParamFile
     void SelectAction();               // 0x8032EF38, name descriptive: chooses the next action
-    bool StartAttackByDistance();      // 0x8032F0EC, name descriptive: starts an attack that fits the distance; true if the action is not 6
+    // 0x8032F0EC, name descriptive: starts an attack that fits the distance; true if the action is not 6
+    bool StartAttackByDistance();
     bool IsTargetFar();                // 0x8032F204, name descriptive: is the target far away, with nothing between
     bool FindMovePosition();           // 0x8032F314, name descriptive: looks for a place to go to (mBackStepPosition)
     bool IsTargetDefeated();           // 0x8032F608, name descriptive: has the target been defeated

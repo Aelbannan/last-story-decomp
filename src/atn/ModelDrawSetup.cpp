@@ -1,5 +1,5 @@
-// The rest of the class ModelDraw. It is a file of its own: its constants begin at 0x80880C70, 8-byte aligned behind four
-// bytes of padding, and 15.0f there follows no constant of ModelDraw.cpp. The name of the file is descriptive.
+// The rest of the class ModelDraw. It is a file of its own: its constants begin at 0x80880C70, 8-byte aligned behind
+// four bytes of padding, and 15.0f there follows no constant of ModelDraw.cpp. The name of the file is descriptive.
 #include "atn/ModelDraw.h"
 
 #include "atn/LightList.h"
@@ -13,14 +13,14 @@
 
 namespace atn {
 
-ModelDraw::ModelDraw(const LH_Model* model, const Matrix3x4* matrix, const Matrix3x4* drawMtx,
-                     const Matrix3x4* nodeMtx, const Color* color, const ModelMaterialSet* materialSet,
-                     const SimpleArray<int>* materialNo, Sphere sphere, const int* remap, unsigned int attributes,
-                     Scene* scene, const TextureProjectEffect* projection, ModelBase::SwapParamPack swapParamPack)
+ModelDraw::ModelDraw(const LH_Model* model, const Matrix3x4* matrix, const Matrix3x4* drawMtx, const Matrix3x4* nodeMtx,
+                     const Color* color, const ModelMaterialSet* materialSet, const SimpleArray<int>* materialNo,
+                     Sphere sphere, const int* remap, unsigned int attributes, Scene* scene,
+                     const TextureProjectEffect* projection, ModelBase::SwapParamPack swapParamPack)
     : mMode(-1), mAttributes(attributes), mModel(model), mMtx(matrix), mDrawMtx(drawMtx), mNodeMtx(nodeMtx),
       mColor(color), mMaterialSet(materialSet), mMaterialNo(materialNo), mUnk28(0), mSphere(sphere), mRemap(remap),
-      mNodeVisible(0), mOnlyOpNodes(0), mMaterialVisible(0), mMeshNodes(0), mMeshNodeNum(0), mIsShadowLod(0), mLightCoverage(0), mScene(scene),
-      mSwapParamPack(swapParamPack), mProjection(projection) {
+      mNodeVisible(0), mOnlyOpNodes(0), mMaterialVisible(0), mMeshNodes(0), mMeshNodeNum(0), mIsShadowLod(0),
+      mLightCoverage(0), mScene(scene), mSwapParamPack(swapParamPack), mProjection(projection) {
     mChunk = mModel->GetChunk();
     Vector3 scale = GetScale(*mMtx);
     mMaxScale = MAX(scale.x, MAX(scale.y, scale.z));
@@ -35,7 +35,8 @@ void ModelDraw::DrawNodes(const NodeChunk* node) {
     if ((TestAttribute(ModelBase::ATTRIBUTE_SHADOW_RECEIVER) && RenderConfig::instance_->GetShadowParams().mEnabled) ||
         RenderConfig::instance_->mSelfShadow) {
         // Outside of the frustum of the shadow.
-        if (RenderConfig::instance_->mCullShadowShaders && !RenderManager::instance_->mShadowCamera.mFrustum.IsInside(mSphere)) {
+        if (RenderConfig::instance_->mCullShadowShaders &&
+            !RenderManager::instance_->mShadowCamera.mFrustum.IsInside(mSphere)) {
             hasShadow = 0;
         }
     }

@@ -66,12 +66,16 @@ public:
     void CopyMotion(int motionNo, Motion& motion);    // 0x80097A9C: shares a motion that is already loaded
     int GetMotionMax() const { return mMotions.size(); }  // size of mMotions, signed at 0x80097B34; name descriptive
     int GetMotionNum() const;                         // 0x80097B34: number of loaded motions
-    void CopyMotionBuffers(const Model* model);       // 0x80097D9C, name descriptive: copies the motion buffers of equal nodes
+    // 0x80097D9C, name descriptive: copies the motion buffers of equal nodes
+    void CopyMotionBuffers(const Model* model);
     void AdvanceMotion();                             // 0x80098698, name descriptive: only moves the motions on
     // 0x80098C90, name descriptive: calculates a node and what hangs from it
-    void UpdateMotionNode(int nodeNo, int siblings, int overwrite, const ModelChunk* chunk, MotionSet* set, const int* remap);
-    void UpdateUpperBodyMotion(int step);             // 0x80098DD8, name descriptive: motion of the upper body, mMotionSets[3]
-    void UpdateNodeMotions(int step);                 // 0x800991D0, name descriptive: motions of single nodes, the last two sets
+    void UpdateMotionNode(int nodeNo, int siblings, int overwrite, const ModelChunk* chunk, MotionSet* set,
+                          const int* remap);
+    // 0x80098DD8, name descriptive: motion of the upper body, mMotionSets[3]
+    void UpdateUpperBodyMotion(int step);
+    // 0x800991D0, name descriptive: motions of single nodes, the last two sets
+    void UpdateNodeMotions(int step);
     void SetHipsOffset(const char* nodeName, float offset, const char* motionName);  // 0x80099E9C
 
     void AddPBone(CsvTab& csv);                       // 0x800973C0, name descriptive: adds a bone
@@ -79,7 +83,8 @@ public:
     void UpdatePBones();                              // 0x8009757C, name descriptive: moves the bones
     void SetPBoneForce(Vector3& direction, float max, float min, int time);  // 0x80097750
     // Starts a motion in one of the sets.
-    void SetMotion(int set, int motionNo, float frame, int loop, int force, float blendSpeed, int movesEyes);  // 0x80097C08
+    // 0x80097C08
+    void SetMotion(int set, int motionNo, float frame, int loop, int force, float blendSpeed, int movesEyes);
     void ClearMotion(int set, float blendSpeed);      // 0x80097CCC
     const Motion* GetMotion(int motionNo) const;      // 0x80097D40, 0 if the motion is not loaded
     // These two are inlined, the names are descriptive.
@@ -95,8 +100,10 @@ public:
     }
     float GetMotionEndFrame(int set) const;           // 0x80097D7C
 
-    void SetMotionCallback(MotionCallback callback) { mMotionCallback = callback; }  // weak at 0x8031F2A4, name descriptive
-    void SetMotionBufferCallback(const MotionCallback& callback) { mMotionBufferCallback = callback; }  // inlined in 0x8011D424
+    // weak at 0x8031F2A4, name descriptive
+    void SetMotionCallback(MotionCallback callback) { mMotionCallback = callback; }
+    // inlined in 0x8011D424
+    void SetMotionBufferCallback(const MotionCallback& callback) { mMotionBufferCallback = callback; }
 
     int GetMotionNo(int set) const { return mMotionSets[set].mMotionNo; }  // 0x80139F2C
     MotionBuffer* GetMotionBuffers() { return &mMotionBuffers[0]; }  // 0x80147A00, the name is descriptive
@@ -104,7 +111,8 @@ public:
     bool IsMotionLoop(int set) const { return mMotionSets[set].mLoop; }    // inlined in 0x803F0764, descriptive name
     float GetMotionFrame(int set) const { return mMotionSets[set].mFrame; }
     void SetMotionFrame(int set, float frame) { mMotionSets[set].mFrame = frame; }
-    // Has the motion reached its end; a loop never gets to the last frame. Inlined in 0x8015EB2C, the name is descriptive.
+    // Has the motion reached its end; a loop never gets to the last frame.
+    // Inlined in 0x8015EB2C, the name is descriptive.
     bool IsMotionEnd(int set) const {
         if (!mMotionSets[set].mLoop) {
             return GetMotionFrame(set) >= GetMotionEndFrame(set);
@@ -142,7 +150,8 @@ public:
 };
 
 // Blends two poses, the second one with the given weight.
-void BlendMotionBuffer(MotionBuffer* out, unsigned int count, const MotionBuffer* a, const MotionBuffer* b, float rate);  // 0x80098948, name descriptive
+// 0x80098948, name descriptive
+void BlendMotionBuffer(MotionBuffer* out, unsigned int count, const MotionBuffer* a, const MotionBuffer* b, float rate);
 // Fills what the motion has not set from the node of the model file.
 void CompleteMotionBuffer(MotionBuffer* buffer, const NodeChunk* node);  // 0x80099010, name descriptive
 

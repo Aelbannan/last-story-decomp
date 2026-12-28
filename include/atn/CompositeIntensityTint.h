@@ -9,8 +9,8 @@
 
 namespace atn {
 
-// Tints the brightness of a texture with one color, without mask textures. Removed by the linker; reconstructed from the
-// traces in atn/CompositeIntensityTintMulti.cpp and from the name of that class. Nothing of the class is proven.
+// Tints the brightness of a texture with one color, without mask textures. Removed by the linker; reconstructed from
+// the traces in atn/CompositeIntensityTintMulti.cpp and from the name of that class. Nothing of the class is proven.
 class CompositeIntensityTint : public ITextureCompositor {
 public:
     CompositeIntensityTint(const char* name, const Color& color);

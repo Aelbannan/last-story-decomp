@@ -90,10 +90,13 @@ public:
             mNeedReset = false;
             Reset();
         }
-        int GetCharaIndex(const CharaTask* chara);  // 0x80108378, name descriptive: number of the character in the BattleTask, -1 if there is none
+        // 0x80108378, name descriptive: number of the character in the BattleTask, -1 if there is none
+        int GetCharaIndex(const CharaTask* chara);
         void AddDamageHate(int index, int hate);  // 0x801088B8, name descriptive
-        void RemoveDamageHate(int index, int all);  // 0x8010895C, name descriptive: removes the entry of the character, or all of them
-        int CalcHate(int index) const;  // 0x801083D8, name descriptive: hate of that character with the modifiers applied
+        // 0x8010895C, name descriptive: removes the entry of the character, or all of them
+        void RemoveDamageHate(int index, int all);
+        // 0x801083D8, name descriptive: hate of that character with the modifiers applied
+        int CalcHate(int index) const;
 
         BattleCharaTask* mChara;       // +0x000
         CharaTask* mNearest;           // +0x004, the nearest character of the other side (0x800F3EF4)
@@ -114,7 +117,8 @@ public:
         int mKyoroTime;                // +0x804
         int mNoTargetTime;             // +0x808
         int mBonusHate[CHARA_MAX];     // +0x80C
-        unsigned char mKyoroDone;      // +0x92C, set once the look around was tried, cleared while bit 0x80 of the player is 0
+        unsigned char mKyoroDone;      // +0x92C, set once the look around was tried,
+                                       // cleared while bit 0x80 of the player is 0
         bool mUnk92D;                  // +0x92D, only cleared
         bool mIsStolen;                // +0x92E
         bool mNeedReset;               // +0x92F
@@ -253,14 +257,21 @@ public:
     int GetReticleOnEnemy() const { return mReticleOnEnemy; }
     atn::Task* GetReticleChara() const { return mReticleChara; }
     atn::ColliBase* GetReticleColli() { return mReticleColli; }
-    static BattleTask* Order() { return instance_; }  // 0x8013A194, name in LastWorld_tools.rso, assigned by elimination
+    // 0x8013A194, name in LastWorld_tools.rso, assigned by elimination
+    static BattleTask* Order() { return instance_; }
 
-    void SetDisableSP(int disableSP) { mDisableSP = disableSP; }  // 0x8013A19C, name descriptive: weak function in the game
+    // 0x8013A19C, name descriptive: weak function in the game
+    void SetDisableSP(int disableSP) { mDisableSP = disableSP; }
     int GetHitId();  // 0x800F8548
     // Fires SkillBase::Effect::mBulletNum bullets, homing ones if homing is set. Returns 0 only without a skill.
-    int Throw(CharaTask* owner, const db::Skill* skill, const atn::Vector3& position, const atn::Vector3& direction, const HomingParam* homing, unsigned int flags, int delay, float distance, float explodeScale);  // 0x800F8574
-    int Attack(AttackResult* results, int resultMax, CharaTask* attacker, const db::Skill* skill, int hitId, float angle, int time, int hitMax);  // 0x800F8C6C
-    int Attack(CharaTask* attacker, const db::Skill* skill, int hitId, float angle, int time, int hitMax) {  // 0x802F0964
+    // 0x800F8574
+    int Throw(CharaTask* owner, const db::Skill* skill, const atn::Vector3& position, const atn::Vector3& direction,
+              const HomingParam* homing, unsigned int flags, int delay, float distance, float explodeScale);
+    // 0x800F8C6C
+    int Attack(AttackResult* results, int resultMax, CharaTask* attacker, const db::Skill* skill, int hitId,
+               float angle, int time, int hitMax);
+    // 0x802F0964
+    int Attack(CharaTask* attacker, const db::Skill* skill, int hitId, float angle, int time, int hitMax) {
         return Attack(0, 0, attacker, skill, hitId, angle, time, hitMax);
     }
 
@@ -272,25 +283,30 @@ public:
     static float GetWeakenedHate(float hate);
     void UpdateHate();  // 0x80103FD4, name descriptive
     // Returns 0.
-    int fn_80100BB8(LockOnPoint& point, const CharaTask* chara, const atn::Vector3& rotation, float length, float theta);
+    int fn_80100BB8(LockOnPoint& point, const CharaTask* chara, const atn::Vector3& rotation, float length,
+                    float theta);
     Bullet* GetFreeBullet();                       // 0x801010A0, name descriptive: first unused bullet or null
     HomingBullet* GetFreeHomingBullet();           // 0x801010E8, name descriptive: first unused homing bullet or null
     void MoveBullets();                            // 0x80101138, name descriptive: moves the bullets that are in use
     void ClearBullets();                           // 0x801011B8, name descriptive: ends all bullets
     void FreeBullets();                            // 0x8010129C, name descriptive: slot 4 of every bullet
     // Effect of a hit; type counts from 1.
-    void PlayHitEfp(const atn::Vector3& position, const atn::Vector3& rotation, int type, int size);  // 0x80101434, name descriptive
+    // 0x80101434, name descriptive
+    void PlayHitEfp(const atn::Vector3& position, const atn::Vector3& rotation, int type, int size);
     // Effects and sounds for the condition flags that have started or ended.
     void PlayConditionEffect(const atn::Vector3& position, const atn::Vector3& rotation, unsigned int condition,
                              unsigned int oldCondition, const CharaTask* chara);  // 0x80101524, name descriptive
-    void SetAimTarget(atn::ColliBase* colli, int enemy, int gimmick);  // 0x801021B4, name descriptive: what the camera aims at
+    // 0x801021B4, name descriptive: what the camera aims at
+    void SetAimTarget(atn::ColliBase* colli, int enemy, int gimmick);
     void AddChara(BattleCharaTask* chara);  // 0x801027A4, name descriptive: adds the character to mHate
-    void ReplaceChara(const CharaTask* chara, BattleCharaTask* newChara);  // 0x80102824, name descriptive: replaces a character
+    // 0x80102824, name descriptive: replaces a character
+    void ReplaceChara(const CharaTask* chara, BattleCharaTask* newChara);
     int GetCharaIndex(const CharaTask* chara);     // 0x80102890, descriptive name; -1 if there is none
     // Hate of one character towards another, or of all of them towards it if chara is null.
     void SetHate(const CharaTask* chara, const CharaTask* target, int hate);  // 0x801028E4, name descriptive
     void ClearIgnoreLongRate(const CharaTask* chara, const CharaTask* target);  // 0x8010337C, name descriptive
-    int GetHateValue(const CharaTask* chara, const CharaTask* target);  // 0x80103484, name descriptive: HateStruct::CalcHate, or the mean of all
+    // 0x80103484, name descriptive: HateStruct::CalcHate, or the mean of all
+    int GetHateValue(const CharaTask* chara, const CharaTask* target);
     HateStruct* GetHateStruct(const CharaTask* chara);  // 0x80103F60, descriptive name; null if there is none
     void SetHateAttRange(int range);               // 0x80105510, name inferred from LastWorld_tools.rso
     void PlayAimEff(const atn::Vector3* position, int restart, float scale);  // 0x8010743C, name descriptive
@@ -304,9 +320,12 @@ public:
     // number of an item, a weapon, a skill or a text, or plain numbers.
     void AddLogEvent(int kind, const CharaTask* chara, int value, int num);  // 0x801092C8, name descriptive
     void AddLogMessage(const wchar_t* text);  // 0x80109828, name descriptive: adds a line to the LogMessageTask
-    void AddWeaponSPLog(const db::wp::SP* sp, const CharaTask* chara);  // 0x80109864, name descriptive: line about a special effect of a weapon
-    void PopupCondition(const atn::Vector3& position, unsigned int condition);  // 0x80108F38, name descriptive: pops up the text of a condition flag
-    CharaTask* GetHelpTarget(const CharaTask* chara);  // 0x8010C948, name descriptive: the character with the highest value in its row of mHelpData
+    // 0x80109864, name descriptive: line about a special effect of a weapon
+    void AddWeaponSPLog(const db::wp::SP* sp, const CharaTask* chara);
+    // 0x80108F38, name descriptive: pops up the text of a condition flag
+    void PopupCondition(const atn::Vector3& position, unsigned int condition);
+    // 0x8010C948, name descriptive: the character with the highest value in its row of mHelpData
+    CharaTask* GetHelpTarget(const CharaTask* chara);
     float GetMagicTension(const CharaTask* chara);  // 0x8010CCD8, name descriptive
     void AddReplayMorale();  // 0x8010AB34, name descriptive
     void AddAttractHateMorale();  // 0x8010AB94, name descriptive
@@ -340,23 +359,31 @@ public:
     // Start one effect on the model; the key and the number of the group are for the GroupClear function that ends it.
     void PlayChargeEfp(const CharaTask* chara, const atn::ModelBase* model);  // 0x80105950, name descriptive
     void PlayChargeFullEfp(const CharaTask* chara, const atn::ModelBase* model);  // 0x80105A08, name descriptive
-    void PlayChantEfp(const CharaTask* chara, const atn::ModelBase* model, const atn::Color& color);  // 0x80105AB0, name descriptive
-    void PlayChantLoopEfp(const CharaTask* chara, const atn::ModelBase* model, const atn::Color& color);  // 0x80105B4C, name descriptive
+    // 0x80105AB0, name descriptive
+    void PlayChantEfp(const CharaTask* chara, const atn::ModelBase* model, const atn::Color& color);
+    // 0x80105B4C, name descriptive
+    void PlayChantLoopEfp(const CharaTask* chara, const atn::ModelBase* model, const atn::Color& color);
     void PlayVanishEfp(const atn::ModelBase* model);  // 0x80105BD8, name descriptive
     void PlayAttractHateChargeEfp(const CharaTask* chara, const atn::ModelBase* model);  // 0x80105C9C, name descriptive
     void PlayAttractHateEfp(const CharaTask* chara, const atn::ModelBase* model);  // 0x80105F4C, name descriptive
     void PlayAttractHateEndEfp(const CharaTask* chara, const atn::ModelBase* model);  // 0x8010608C, name descriptive
-    void PlayAttractHateStartEfp(const CharaTask* chara, const atn::ModelBase* model, int no);  // 0x80105DCC, name descriptive
-    void PlayExplosionLevelEfp(const CharaTask* chara, const atn::ModelBase* model, int level);  // 0x801061BC, name descriptive
+    // 0x80105DCC, name descriptive
+    void PlayAttractHateStartEfp(const CharaTask* chara, const atn::ModelBase* model, int no);
+    // 0x801061BC, name descriptive
+    void PlayExplosionLevelEfp(const CharaTask* chara, const atn::ModelBase* model, int level);
     void StopWarpEfp(const CharaTask* chara);  // 0x801065E4, name descriptive
-    void PlayHateEfp(const CharaTask* chara, const atn::ModelBase* model, const atn::Color& color);  // 0x801065F4, name descriptive
+    // 0x801065F4, name descriptive
+    void PlayHateEfp(const CharaTask* chara, const atn::ModelBase* model, const atn::Color& color);
     void PlayTensionMaxEfp(const CharaTask* chara, const atn::ModelBase* model);  // 0x80106680, name descriptive
     void PlayArmsUsedUpEfp(const atn::ModelBase* key, const atn::ModelBase* model);  // 0x80106728, name descriptive
     void PlayDefenseDownStartEfp(const CharaTask* chara, const atn::ModelBase* model);  // 0x801067D0, name descriptive
+    // 0x801070C8, name descriptive
     void PlayApplyEfp(int id, const CharaTask* key, int group, const atn::ModelBase* model,
-                      const atn::Vector3& position, const atn::Vector3& rotation, float scale, const atn::Color& color);  // 0x801070C8, name descriptive
+                      const atn::Vector3& position, const atn::Vector3& rotation, float scale, const atn::Color& color);
+    // 0x80107168, name descriptive
     void PlayExplodeEfp(int id, const CharaTask* key, int group, const atn::ModelBase* model,
-                        const atn::Vector3& position, const atn::Vector3& rotation, float scale, const atn::Color& color);  // 0x80107168, name descriptive
+                        const atn::Vector3& position, const atn::Vector3& rotation, float scale,
+                        const atn::Color& color);
     void PlayExplodeSe(int id, const atn::Vector3& position, float volume);  // 0x80107208, name descriptive
     bool AddBetoModel(CharaTask* chara);  // 0x80107274, name descriptive
     void RemoveBetoModel(const CharaTask* chara);  // 0x80107380, name descriptive
@@ -370,10 +397,14 @@ public:
     void PlayBetrayEfp2(const atn::ModelBase* key, const atn::ModelBase* model);  // 0x80107A78, name descriptive
     void PlayBetoEfp(const atn::ModelBase* key, const atn::ModelBase* model);  // 0x80107B30, name descriptive
     void PlayCurseEffect(const CharaTask* chara, const atn::ModelBase* model);  // 0x80107BE8, name descriptive
-    void PlaySilenceEfp(const atn::ModelBase* key, const atn::ModelBase* model, float scale);  // 0x80107CEC, name descriptive
-    void PlayGuardBreakEfp(const atn::ModelBase* key, const atn::ModelBase* model, const atn::Vector3& position, float scale);   // 0x80107DA4, name descriptive
+    // 0x80107CEC, name descriptive
+    void PlaySilenceEfp(const atn::ModelBase* key, const atn::ModelBase* model, float scale);
+    // 0x80107DA4, name descriptive
+    void PlayGuardBreakEfp(const atn::ModelBase* key, const atn::ModelBase* model, const atn::Vector3& position,
+                           float scale);
     void PlayWeakPoisonEfp(const atn::ModelBase* key, const atn::ModelBase* model);  // 0x80107E68, name descriptive
-    void PlaySlipEfp(const atn::ModelBase* key, const atn::ModelBase* model, float scale);  // 0x80107F20, name descriptive
+    // 0x80107F20, name descriptive
+    void PlaySlipEfp(const atn::ModelBase* key, const atn::ModelBase* model, float scale);
     void PlaySleepEfp(const atn::ModelBase* key, const atn::ModelBase* model);  // 0x80107FD8, name descriptive
     void StopSleepEfp(const atn::ModelBase* key);  // 0x80108080, name descriptive
     void UpdateAttackerNum(CharaTask* target);  // 0x80103E60, name descriptive
@@ -391,45 +422,77 @@ public:
         }
     }
     void ClearBattle();  // 0x800F3D28, name descriptive
-    void DrawHateLine(BattleCharaTask* chara, int a);  // 0x800F72F4, name descriptive: draws the hate line of a character
-    void PlayExplosion(CharaTask* attacker, const db::Skill* skill, const atn::Vector3& position, const atn::Vector3& rotation, unsigned int flags, int useOwnSkill, float scale);  // 0x800FB1BC, name descriptive
-    bool ApplySkillInRange(CharaTask* attacker, const db::Skill* skill, int hitId, const atn::Vector3& position, int damageHitId, int time, int unused, int effect);  // 0x800FB4B0, name descriptive
-    int ExplodeWithSPAttacker(CharaTask* attacker, CharaTask* owner, const db::Skill* skill, int hitId, const atn::Vector3& position, const atn::Vector3& rotation);  // 0x800FBA30, name descriptive
-    int FindAttackHitSphere(CharaTask* attacker, CharaTask* target, const db::Skill* skill, int hitId, float angle);  // 0x800FBA9C, name descriptive
-    int FindExplodeHitSphere(CharaTask* attacker, CharaTask* target, const db::Skill* skill, int hitId, const atn::Vector3& position, int ignoreTargetType, int type);  // 0x800FBE70, name descriptive
-    int FindBulletHitSphere(CharaTask* attacker, CharaTask* target, const db::Skill* skill, int hitId, const atn::Vector3& position, int ignoreTargetType, int type);  // 0x800FC1D0, name descriptive
-    int ApplyAttackHit(CharaTask* attacker, CharaTask* target, int no, const db::Skill* skill, int hitId, int time);  // 0x800FC410, name descriptive
-    void ApplyExplodeHit(CharaTask* attacker, CharaTask* target, int no, const db::Skill* skill, int hitId, const atn::Vector3& position, int time, float radius, float attackPowerRate, AttackInfo* result);  // 0x800FCD24, name descriptive
-    int ApplySkillHit(CharaTask* attacker, CharaTask* target, const db::Skill* skill, int hitId, int flag, int time);  // 0x800FD658, name descriptive
+    // 0x800F72F4, name descriptive: draws the hate line of a character
+    void DrawHateLine(BattleCharaTask* chara, int a);
+    // 0x800FB1BC, name descriptive
+    void PlayExplosion(CharaTask* attacker, const db::Skill* skill, const atn::Vector3& position,
+                       const atn::Vector3& rotation, unsigned int flags, int useOwnSkill, float scale);
+    // 0x800FB4B0, name descriptive
+    bool ApplySkillInRange(CharaTask* attacker, const db::Skill* skill, int hitId, const atn::Vector3& position,
+                           int damageHitId, int time, int unused, int effect);
+    // 0x800FBA30, name descriptive
+    int ExplodeWithSPAttacker(CharaTask* attacker, CharaTask* owner, const db::Skill* skill, int hitId,
+                              const atn::Vector3& position, const atn::Vector3& rotation);
+    // 0x800FBA9C, name descriptive
+    int FindAttackHitSphere(CharaTask* attacker, CharaTask* target, const db::Skill* skill, int hitId, float angle);
+    // 0x800FBE70, name descriptive
+    int FindExplodeHitSphere(CharaTask* attacker, CharaTask* target, const db::Skill* skill, int hitId,
+                             const atn::Vector3& position, int ignoreTargetType, int type);
+    // 0x800FC1D0, name descriptive
+    int FindBulletHitSphere(CharaTask* attacker, CharaTask* target, const db::Skill* skill, int hitId,
+                            const atn::Vector3& position, int ignoreTargetType, int type);
+    // 0x800FC410, name descriptive
+    int ApplyAttackHit(CharaTask* attacker, CharaTask* target, int no, const db::Skill* skill, int hitId, int time);
+    // 0x800FCD24, name descriptive
+    void ApplyExplodeHit(CharaTask* attacker, CharaTask* target, int no, const db::Skill* skill, int hitId,
+                         const atn::Vector3& position, int time, float radius, float attackPowerRate,
+                         AttackInfo* result);
+    // 0x800FD658, name descriptive
+    int ApplySkillHit(CharaTask* attacker, CharaTask* target, const db::Skill* skill, int hitId, int flag, int time);
     int Explode(CharaTask* attacker, const db::Skill* skill, int hitId, const atn::Vector3& position,
                 const atn::Vector3& rotation, float radius, int ignoreTargetType, int time, int unused, int type,
                 float attackPowerRate);  // 0x800FAB80
-    int ApplyBulletHit(CharaTask* attacker, CharaTask* target, int no, const db::Skill* skill, int hitId, const atn::Vector3& position, const atn::Vector3& direction, float unused, int time);  // 0x800FDB20, name descriptive
-    CharaTask* FindTargetInDirection(const CharaTask* chara, const atn::Vector3& rotation, int includeNpc, int preferAttackers, float length, float theta);  // 0x800FFE68, name descriptive
-    CharaTask* FindAimTarget(const CharaTask* chara, const atn::Vector3& position, const atn::Vector3& direction, int includeNpc, float length, float theta);  // 0x801002DC, name descriptive
-    bool FindLockOnPoint(LockOnPoint& point, const CharaTask* chara, const atn::Vector3& rotation, float length, float theta);  // 0x801004FC, name descriptive
-    bool FindSlashLockOnPoint(LockOnPoint& point, const CharaTask* chara, const atn::Vector3& rotation, float length, float theta);  // 0x8010089C, name descriptive
+    // 0x800FDB20, name descriptive
+    int ApplyBulletHit(CharaTask* attacker, CharaTask* target, int no, const db::Skill* skill, int hitId,
+                       const atn::Vector3& position, const atn::Vector3& direction, float unused, int time);
+    // 0x800FFE68, name descriptive
+    CharaTask* FindTargetInDirection(const CharaTask* chara, const atn::Vector3& rotation, int includeNpc,
+                                     int preferAttackers, float length, float theta);
+    // 0x801002DC, name descriptive
+    CharaTask* FindAimTarget(const CharaTask* chara, const atn::Vector3& position, const atn::Vector3& direction,
+                             int includeNpc, float length, float theta);
+    // 0x801004FC, name descriptive
+    bool FindLockOnPoint(LockOnPoint& point, const CharaTask* chara, const atn::Vector3& rotation, float length,
+                         float theta);
+    // 0x8010089C, name descriptive
+    bool FindSlashLockOnPoint(LockOnPoint& point, const CharaTask* chara, const atn::Vector3& rotation, float length,
+                              float theta);
     void InitMindows();  // 0x80100BF0, name descriptive
     static void OnChangeDrawHateArrow(void* listener, void* value);  // 0x80100BC0, name descriptive
     int CountHitBullets(const CharaTask* chara);  // 0x80101340, name descriptive
     void PlayAttackHitEff(const AttackInfo& info);  // 0x801018E4, name descriptive
     void PlayAttackHitSe(const AttackInfo& info);  // 0x80101CDC, name descriptive
     void DrawReticle(int unused);  // 0x8010220C, name descriptive
-    void AddAttractHate(const CharaTask* chara, const CharaTask* target, int hate, int minHate);  // 0x80102A40, name descriptive
-    void AddHate(const CharaTask* chara, const CharaTask* target, int hate, int unused);  // 0x80102EAC, name descriptive
+    // 0x80102A40, name descriptive
+    void AddAttractHate(const CharaTask* chara, const CharaTask* target, int hate, int minHate);
+    // 0x80102EAC, name descriptive
+    void AddHate(const CharaTask* chara, const CharaTask* target, int hate, int unused);
     void RemoveDamageHate(const CharaTask* chara, const CharaTask* target, int hate);  // 0x801031D0, name descriptive
-    bool IsEnableTarget(const CharaTask* chara, const CharaTask* target, bool checkRate);  // 0x80103B58, name descriptive
+    // 0x80103B58, name descriptive
+    bool IsEnableTarget(const CharaTask* chara, const CharaTask* target, bool checkRate);
     void UpdateHateLines(int a);  // 0x801055A8, name descriptive
     void PlayAttackMotionEfp(CharaTask* chara);  // 0x80106878, name descriptive
     void UpdateAimEff();  // 0x80107584, name descriptive
     void UpdateLookTarget(CharaTask* chara);  // 0x80108A54, name descriptive
     void UpdateLookTarget(CharaTask* chara, const atn::Vector3& rotation);  // 0x80108A5C, name descriptive
-    atn::Vector3 CalcBattlePosition(CharaTask* chara);  // 0x80109950, name descriptive: where it goes in the fight around its target
+    // 0x80109950, name descriptive: where it goes in the fight around its target
+    atn::Vector3 CalcBattlePosition(CharaTask* chara);
     void UpdateEnemyNotice();  // 0x80109F7C, name descriptive
     void UpdateBullets();
     void UpdateUnkCBAC();
     void PlaySplash(const atn::Vector3& start, const atn::Vector3& end, float radius);  // 0x8010A308, name descriptive
-    void SetSurroundEffect(CharaTask* chara);  // 0x8010A4A8, name descriptive: the character is surrounded in this frame
+    // 0x8010A4A8, name descriptive: the character is surrounded in this frame
+    void SetSurroundEffect(CharaTask* chara);
     void UpdateSurroundEffects();  // 0x8010A868, name descriptive: updates mSurroundMarks
     float GetSurroundEffectScale(const CharaTask* chara) const;
     bool CanShootArea(const CharaTask* a, const CharaTask* b);  // 0x8010B180, name descriptive
@@ -439,7 +502,8 @@ public:
     void UpdateHelpData();  // 0x8010C3E4, name descriptive
     float CalcMoveSpeed(const CharaTask* chara, float speed);  // 0x8010CA3C, name descriptive
     float CalcChantSpeed(const CharaTask* chara, float speed);  // 0x8010CB2C, name descriptive
-    bool CheckAutoSkill(int condition, const CharaTask* chara, const CharaTask* target);  // 0x8010CD3C, name descriptive
+    // 0x8010CD3C, name descriptive
+    bool CheckAutoSkill(int condition, const CharaTask* chara, const CharaTask* target);
     void StartAutoSkill(int condition, CharaTask* chara, CharaTask* target);  // 0x8010CF28, name descriptive
     void ShowArrow(atn::Vector3 position);  // 0x8010D320, name descriptive
 
@@ -466,140 +530,141 @@ public:
 
     // Public: 0x803748E0 (GameTask), 0x80108424 (HateStruct) and other classes use the members directly.
     atn::static_vector<CharaTask*, 64> mTargets;            // +0x00048, the characters that can be aimed at
-    int mHitId;                                            // +0x0014C, last number given out by GetHitId
-    Bullet mBullet[BULLET_MAX];                            // +0x00150
-    HomingBullet mHomingBullet[HOMING_BULLET_MAX];         // +0x0A150
-    BetoModel mBetoModel[8];                               // +0x0BA50
-    atn::D2A_Task* mReticleTask;                           // +0x0CB30
-    int mReticleShown;                                     // +0x0CB34
-    atn::Vector2 mReticleStick;                            // +0x0CB38, stick of the frame before
-    atn::Vector2 mReticlePrevStick;                        // +0x0CB40, the one before that
-    atn::Vector2 mReticleCenter;                           // +0x0CB48, follows mReticleCenterGoal
-    atn::Vector2 mReticleCenterGoal;                       // +0x0CB50
-    int mArrowShown;                                       // +0x0CB58
-    float mArrowAlpha;                                     // +0x0CB5C
-    atn::D2A_Task* mReticleArrowTask;                      // +0x0CB60
-    atn::Vector3 mArrowDirection;                          // +0x0CB64, 0, 0, 1
-    atn::Vector3 mArrowGoalDirection;                      // +0x0CB70, 0, 0, 1
+    int mHitId;                                          // +0x0014C, last number given out by GetHitId
+    Bullet mBullet[BULLET_MAX];                          // +0x00150
+    HomingBullet mHomingBullet[HOMING_BULLET_MAX];       // +0x0A150
+    BetoModel mBetoModel[8];                             // +0x0BA50
+    atn::D2A_Task* mReticleTask;                         // +0x0CB30
+    int mReticleShown;                                   // +0x0CB34
+    atn::Vector2 mReticleStick;                          // +0x0CB38, stick of the frame before
+    atn::Vector2 mReticlePrevStick;                      // +0x0CB40, the one before that
+    atn::Vector2 mReticleCenter;                         // +0x0CB48, follows mReticleCenterGoal
+    atn::Vector2 mReticleCenterGoal;                     // +0x0CB50
+    int mArrowShown;                                     // +0x0CB58
+    float mArrowAlpha;                                   // +0x0CB5C
+    atn::D2A_Task* mReticleArrowTask;                    // +0x0CB60
+    atn::Vector3 mArrowDirection;                        // +0x0CB64, 0, 0, 1
+    atn::Vector3 mArrowGoalDirection;                    // +0x0CB70, 0, 0, 1
     atn::Texture mIconDamage;                    // +0x0CB7C, icon_damage.texture
     // std::pair is inferred: LastWorld_tools.rso has static_vector<std::pair<float, int>, 8> and nothing else fits it.
     atn::static_vector<std::pair<float, int>, 8> mUnkCBAC;  // +0x0CBAC
-    HateStruct mHate[CHARA_MAX];                           // +0x0CBF0
-    int mUnk36290[CHARA_MAX];                              // +0x36290
-    int mCharaNum;                                         // +0x363B0, used elements of mHate
-    int mUnk363B4;                                         // +0x363B4
-    int mUnk363B8;                                         // +0x363B8, only set by the constructor
-    int mHateAttRange;                                     // +0x363BC, 40; 20 to 300 or 9999
-    atn::EfpFile mChargeEfp;                               // +0x363C0, ef_sp004a2
-    atn::EfpFile mChargeFullEfp;                           // +0x363CC, ef_sp004d2
-    atn::EfpFile mChantStartEfp;                           // +0x363D8, ef_sp019a
-    atn::EfpFile mChantEfp;                                // +0x363E4, ef_sp019b
-    atn::EffFile mHitEff[3][7];                            // +0x363F0, by type and size of the hit (0x80101434)
-    atn::EfpFile mVanishEfp;                               // +0x364EC, ef_cm007
-    atn::EfpFile mSplashEfp[3];                            // +0x364F8
-    atn::EffFile mWeaponHitEff[5];                         // +0x3651C
-    atn::EffFile mCriticalHitEff[5];                       // +0x36558
-    atn::EffFile mConditionEndEff[3];                      // +0x36594
-    atn::EfpFile mConditionEndEfp;                         // +0x365B8, ef_sp017h
-    atn::EfpFile mGuardBreakEndEfp;                        // +0x365C4, ef_bs072h, when the guard break ends
-    atn::EfpFile mArmsUsedUpEfp;                           // +0x365D0
-    atn::EfpFile mDefenseDownStartEfp;                     // +0x365DC, ef_cm008
-    atn::EfpFile mAttackMotionEfp[7];                      // +0x365E8
-    atn::EfpFile mProtectorEfp[31];                        // +0x3663C
-    int mDrawHateArrow;                                    // +0x367B0, 2; GameTask +0x5618 or +0x561C (0x803748E0)
-    int mDrawHateNumber;                                   // +0x367B4
+    HateStruct mHate[CHARA_MAX];                         // +0x0CBF0
+    int mUnk36290[CHARA_MAX];                            // +0x36290
+    int mCharaNum;                                       // +0x363B0, used elements of mHate
+    int mUnk363B4;                                       // +0x363B4
+    int mUnk363B8;                                       // +0x363B8, only set by the constructor
+    int mHateAttRange;                                   // +0x363BC, 40; 20 to 300 or 9999
+    atn::EfpFile mChargeEfp;                             // +0x363C0, ef_sp004a2
+    atn::EfpFile mChargeFullEfp;                         // +0x363CC, ef_sp004d2
+    atn::EfpFile mChantStartEfp;                         // +0x363D8, ef_sp019a
+    atn::EfpFile mChantEfp;                              // +0x363E4, ef_sp019b
+    atn::EffFile mHitEff[3][7];                          // +0x363F0, by type and size of the hit (0x80101434)
+    atn::EfpFile mVanishEfp;                             // +0x364EC, ef_cm007
+    atn::EfpFile mSplashEfp[3];                          // +0x364F8
+    atn::EffFile mWeaponHitEff[5];                       // +0x3651C
+    atn::EffFile mCriticalHitEff[5];                     // +0x36558
+    atn::EffFile mConditionEndEff[3];                    // +0x36594
+    atn::EfpFile mConditionEndEfp;                       // +0x365B8, ef_sp017h
+    atn::EfpFile mGuardBreakEndEfp;                      // +0x365C4, ef_bs072h, when the guard break ends
+    atn::EfpFile mArmsUsedUpEfp;                         // +0x365D0
+    atn::EfpFile mDefenseDownStartEfp;                   // +0x365DC, ef_cm008
+    atn::EfpFile mAttackMotionEfp[7];                    // +0x365E8
+    atn::EfpFile mProtectorEfp[31];                      // +0x3663C
+    int mDrawHateArrow;                                  // +0x367B0, 2; GameTask +0x5618 or +0x561C (0x803748E0)
+    int mDrawHateNumber;                                 // +0x367B4
     boost::array<HateLine, CHARA_MAX> mHateLine;          // +0x367B8
-    HateLineEff mHateLineEff;                              // +0x38978, 01a and 01b
-    HateLineEff mHateLineAttackEff;                        // +0x38990, 03a and 03b
-    HateLineEff mAttractHateLineEff;                       // +0x389A8, 07a and 07b
-    int mUnk389C0;                                         // +0x389C0, 1
+    HateLineEff mHateLineEff;                            // +0x38978, 01a and 01b
+    HateLineEff mHateLineAttackEff;                      // +0x38990, 03a and 03b
+    HateLineEff mAttractHateLineEff;                     // +0x389A8, 07a and 07b
+    int mUnk389C0;                                       // +0x389C0, 1
     atn::Texture mHateMove;                      // +0x389C4, hatemove.texture
-    atn::EffFile mAimEff;                                  // +0x389F4, ef_ui001; also the key of its effect (0x8010743C)
-    int mDrawAllFriendHateLines;                           // +0x38A00, also the lines to the friends that are not selected
-    float mMorale;                                         // +0x38A04, 0 to mMoraleMax
-    int mMoraleDebugMode;                                  // +0x38A08
-    float mMoraleMax;                                      // +0x38A0C, 120
-    float mMoraleDownSpeed;                                // +0x38A10, 0.333
-    float mMoraleSwordAttack;                              // +0x38A14, 80
-    float mMoraleCrossbowAttack;                           // +0x38A18
-    float mMoraleMagicAttack;                              // +0x38A1C, 80
-    float mMoraleDefeat;                                   // +0x38A20, 20
-    float mMoraleDamage;                                   // +0x38A24, 10
-    float mMoraleReplay;                                   // +0x38A28, added to mMorale by 0x8010AB34
-    float mMoraleAttractHate;                              // +0x38A2C, added to mMorale by 0x8010AB94
-    float mMoraleWaitMin;                                  // +0x38A30, "WaitMin"
-    float mMoraleWaitMax;                                  // +0x38A34, "WaitMax"
-    float mMoraleHateUpBoost;                              // +0x38A38, 1.5
-    float mMoraleHateDownBoost;                            // +0x38A3C, 1
-    float mMoraleEnemyRatio;                               // +0x38A40, 1
-    float mTensionAttack;                                  // +0x38A44, 0.006
-    float mTensionMagicAttack;                             // +0x38A48, 0.01
-    float mTensionDefeat;                                  // +0x38A4C, 0.05
-    float mTensionDamage;                                  // +0x38A50, 0.012
-    float mTensionBoss;                                    // +0x38A54, 0.005
-    atn::MindowsScopePtr mMindows;                         // +0x38A58, folder "Battle"
-    AttackInfo mAttackInfo;                                // +0x38A5C
-    atn::EfpFile mAttractHateChargeEfp;                    // +0x38AF4, ef_sp002a
-    atn::EfpFile mAttractHateChargeEfp2;                   // +0x38B00, ef_bu044a
-    atn::EfpFile mAttractHateStartEfp[3];                  // +0x38B0C, ef_sp010a, ef_sp011a, ef_sp012a
-    atn::EfpFile mAttractHateStartEfp2;                    // +0x38B30, ef_bu044d
-    atn::EfpFile mAttractHateEfp;                          // +0x38B3C, ef_sp002d
-    atn::EfpFile mAttractHateEfp2;                         // +0x38B48, ef_bu044b
-    atn::EfpFile mAttractHateEndEfp;                       // +0x38B54, ef_sp002e
-    atn::EfpFile mAttractHateEndEfp2;                      // +0x38B60, ef_bu044e
-    atn::EfpFile mExplosionLevelEfp[3];                    // +0x38B6C, ef_sp017a, b, c
-    atn::EfpFile mExplosionLevelEfp2[3];                   // +0x38B90, ef_sp017a, b, c
-    atn::EfpFile mParalyzedEfp;                            // +0x38BB4, ef_sc003_01a
-    atn::EfpFile mBetrayEfp;                               // +0x38BC0, ef_sc004a
-    atn::EfpFile mBetrayEfp2;                              // +0x38BCC, ef_sc004a
-    atn::EfpFile mStoneEfp;                                // +0x38BD8, ef_sc005a
-    atn::EfpFile mPoisonEfp;                               // +0x38BE4, ef_sc035a
-    atn::EfpFile mWeakPoisonEfp;                           // +0x38BF0, ef_sc010a
-    atn::EfpFile mPiyoEfp;                                 // +0x38BFC, ef_sc012
-    atn::EfpFile mBetoEfp;                                 // +0x38C08, ef_sc015
-    atn::EfpFile mCurseEfp;                                // +0x38C14, ef_sc024
-    atn::EfpFile mSilenceEfp;                              // +0x38C20, ef_sc030
-    atn::EfpFile mGuardBreakEfp;                           // +0x38C2C, ef_sc031
-    atn::EfpFile mSlipEfp;                                 // +0x38C38, ef_sc038a
-    atn::EfpFile mSleepEfp;                                // +0x38C44, ef_sc039
-    atn::EfpFile mWarpEfp;                                 // +0x38C50, ef_bs007a
-    atn::EfpFile mHateEfp;                                 // +0x38C5C, ef_uc067
-    atn::EfpFile mTensionMaxEfp;                           // +0x38C68, ef_sc017
-    int mUnk38C74;                                         // +0x38C74, only set by the constructor
-    float mUnk38C78;                                       // +0x38C78, only set by the constructor
-    float mUnk38C7C;                                       // +0x38C7C, only set by the constructor
-    float mUnk38C80;                                       // +0x38C80, only set by the constructor
-    float mUnk38C84;                                       // +0x38C84, only set by the constructor
-    float mUnk38C88;                                       // +0x38C88, only set by the constructor
-    float mUnk38C8C;                                       // +0x38C8C, 1, only set by the constructor
-    BattlePower mBattlePower;                              // +0x38C90
-    BattlePower mPrevBattlePower;                          // +0x38CA4, at the previous measurement
-    BattlePower mBaseBattlePower;                          // +0x38CB8, at the last change of the situation
-    SITUATION_TYPE mSituation;                             // +0x38CCC
-    SITUATION_TYPE mPrevSituation;                         // +0x38CD0
-    atn::static_deque<AttackLog, 32> mAttackLog;           // +0x38CD4
-    int mDrawAttackLog;                                    // +0x391DC
-    HelpData mHelpData[CHARA_MAX];                         // +0x391E0
-    atn::Task* mReticleChara;                              // +0x3E2E0, owner of mReticleColli, if it is a character
-    atn::Task* mReticleGimmick;                            // +0x3E2E4, owner of mReticleColli, if it is a gimmick
-    atn::ColliBase* mReticleColli;                         // +0x3E2E8, compared with a ColliSphere in 0x80459F24
-    int mReticleOnGimmick;                                 // +0x3E2EC
-    int mReticleOnEnemy;                                   // +0x3E2F0
-    atn::D2A_Task* mHpUpTask;                              // +0x3E2F4
-    int mHpUpAmount;                                       // +0x3E2F8
-    float mAimEffAlpha;                                    // +0x3E2FC, 0.1
-    int mAimEffState;                                      // +0x3E300, 1 = the effect of 0x8010743C is shown, 2 = ended
-    atn::Color mAimEffColor;                               // +0x3E304, 1, 1, 1, 0
-    atn::static_vector<SurroundInfo, 4> mSurroundMarks;    // +0x3E314
-    atn::EfpFile mSurroundEfp[2][3];                       // +0x3E348, ef_ui018a, b, c, ef_ui008a, b, c
-    int mDrawPick;                                         // +0x3E390, "DrawPick"
-    int mFilesRequested;                                   // +0x3E394, the files of 0x800F2C9C are requested
-    CharaTask* mSPAttacker;                                // +0x3E398
-    int mDisableSP;                                        // +0x3E39C
-    float mReticleBlur;                                    // +0x3E3A0, 4
-    float mReticleCenterLerp;                              // +0x3E3A4, 0.1
-    float mReticleCenterOfs;                               // +0x3E3A8, 6
-    unsigned char mUnk3E3AC[4];                            // +0x3E3AC, never used
+    atn::EffFile mAimEff;                                // +0x389F4, ef_ui001; also the key of its effect (0x8010743C)
+    int mDrawAllFriendHateLines;                         // +0x38A00, also the lines to
+                                                         // the friends that are not selected
+    float mMorale;                                       // +0x38A04, 0 to mMoraleMax
+    int mMoraleDebugMode;                                // +0x38A08
+    float mMoraleMax;                                    // +0x38A0C, 120
+    float mMoraleDownSpeed;                              // +0x38A10, 0.333
+    float mMoraleSwordAttack;                            // +0x38A14, 80
+    float mMoraleCrossbowAttack;                         // +0x38A18
+    float mMoraleMagicAttack;                            // +0x38A1C, 80
+    float mMoraleDefeat;                                 // +0x38A20, 20
+    float mMoraleDamage;                                 // +0x38A24, 10
+    float mMoraleReplay;                                 // +0x38A28, added to mMorale by 0x8010AB34
+    float mMoraleAttractHate;                            // +0x38A2C, added to mMorale by 0x8010AB94
+    float mMoraleWaitMin;                                // +0x38A30, "WaitMin"
+    float mMoraleWaitMax;                                // +0x38A34, "WaitMax"
+    float mMoraleHateUpBoost;                            // +0x38A38, 1.5
+    float mMoraleHateDownBoost;                          // +0x38A3C, 1
+    float mMoraleEnemyRatio;                             // +0x38A40, 1
+    float mTensionAttack;                                // +0x38A44, 0.006
+    float mTensionMagicAttack;                           // +0x38A48, 0.01
+    float mTensionDefeat;                                // +0x38A4C, 0.05
+    float mTensionDamage;                                // +0x38A50, 0.012
+    float mTensionBoss;                                  // +0x38A54, 0.005
+    atn::MindowsScopePtr mMindows;                       // +0x38A58, folder "Battle"
+    AttackInfo mAttackInfo;                              // +0x38A5C
+    atn::EfpFile mAttractHateChargeEfp;                  // +0x38AF4, ef_sp002a
+    atn::EfpFile mAttractHateChargeEfp2;                 // +0x38B00, ef_bu044a
+    atn::EfpFile mAttractHateStartEfp[3];                // +0x38B0C, ef_sp010a, ef_sp011a, ef_sp012a
+    atn::EfpFile mAttractHateStartEfp2;                  // +0x38B30, ef_bu044d
+    atn::EfpFile mAttractHateEfp;                        // +0x38B3C, ef_sp002d
+    atn::EfpFile mAttractHateEfp2;                       // +0x38B48, ef_bu044b
+    atn::EfpFile mAttractHateEndEfp;                     // +0x38B54, ef_sp002e
+    atn::EfpFile mAttractHateEndEfp2;                    // +0x38B60, ef_bu044e
+    atn::EfpFile mExplosionLevelEfp[3];                  // +0x38B6C, ef_sp017a, b, c
+    atn::EfpFile mExplosionLevelEfp2[3];                 // +0x38B90, ef_sp017a, b, c
+    atn::EfpFile mParalyzedEfp;                          // +0x38BB4, ef_sc003_01a
+    atn::EfpFile mBetrayEfp;                             // +0x38BC0, ef_sc004a
+    atn::EfpFile mBetrayEfp2;                            // +0x38BCC, ef_sc004a
+    atn::EfpFile mStoneEfp;                              // +0x38BD8, ef_sc005a
+    atn::EfpFile mPoisonEfp;                             // +0x38BE4, ef_sc035a
+    atn::EfpFile mWeakPoisonEfp;                         // +0x38BF0, ef_sc010a
+    atn::EfpFile mPiyoEfp;                               // +0x38BFC, ef_sc012
+    atn::EfpFile mBetoEfp;                               // +0x38C08, ef_sc015
+    atn::EfpFile mCurseEfp;                              // +0x38C14, ef_sc024
+    atn::EfpFile mSilenceEfp;                            // +0x38C20, ef_sc030
+    atn::EfpFile mGuardBreakEfp;                         // +0x38C2C, ef_sc031
+    atn::EfpFile mSlipEfp;                               // +0x38C38, ef_sc038a
+    atn::EfpFile mSleepEfp;                              // +0x38C44, ef_sc039
+    atn::EfpFile mWarpEfp;                               // +0x38C50, ef_bs007a
+    atn::EfpFile mHateEfp;                               // +0x38C5C, ef_uc067
+    atn::EfpFile mTensionMaxEfp;                         // +0x38C68, ef_sc017
+    int mUnk38C74;                                       // +0x38C74, only set by the constructor
+    float mUnk38C78;                                     // +0x38C78, only set by the constructor
+    float mUnk38C7C;                                     // +0x38C7C, only set by the constructor
+    float mUnk38C80;                                     // +0x38C80, only set by the constructor
+    float mUnk38C84;                                     // +0x38C84, only set by the constructor
+    float mUnk38C88;                                     // +0x38C88, only set by the constructor
+    float mUnk38C8C;                                     // +0x38C8C, 1, only set by the constructor
+    BattlePower mBattlePower;                            // +0x38C90
+    BattlePower mPrevBattlePower;                        // +0x38CA4, at the previous measurement
+    BattlePower mBaseBattlePower;                        // +0x38CB8, at the last change of the situation
+    SITUATION_TYPE mSituation;                           // +0x38CCC
+    SITUATION_TYPE mPrevSituation;                       // +0x38CD0
+    atn::static_deque<AttackLog, 32> mAttackLog;         // +0x38CD4
+    int mDrawAttackLog;                                  // +0x391DC
+    HelpData mHelpData[CHARA_MAX];                       // +0x391E0
+    atn::Task* mReticleChara;                            // +0x3E2E0, owner of mReticleColli, if it is a character
+    atn::Task* mReticleGimmick;                          // +0x3E2E4, owner of mReticleColli, if it is a gimmick
+    atn::ColliBase* mReticleColli;                       // +0x3E2E8, compared with a ColliSphere in 0x80459F24
+    int mReticleOnGimmick;                               // +0x3E2EC
+    int mReticleOnEnemy;                                 // +0x3E2F0
+    atn::D2A_Task* mHpUpTask;                            // +0x3E2F4
+    int mHpUpAmount;                                     // +0x3E2F8
+    float mAimEffAlpha;                                  // +0x3E2FC, 0.1
+    int mAimEffState;                                    // +0x3E300, 1 = the effect of 0x8010743C is shown, 2 = ended
+    atn::Color mAimEffColor;                             // +0x3E304, 1, 1, 1, 0
+    atn::static_vector<SurroundInfo, 4> mSurroundMarks;  // +0x3E314
+    atn::EfpFile mSurroundEfp[2][3];                     // +0x3E348, ef_ui018a, b, c, ef_ui008a, b, c
+    int mDrawPick;                                       // +0x3E390, "DrawPick"
+    int mFilesRequested;                                 // +0x3E394, the files of 0x800F2C9C are requested
+    CharaTask* mSPAttacker;                              // +0x3E398
+    int mDisableSP;                                      // +0x3E39C
+    float mReticleBlur;                                  // +0x3E3A0, 4
+    float mReticleCenterLerp;                            // +0x3E3A4, 0.1
+    float mReticleCenterOfs;                             // +0x3E3A8, 6
+    unsigned char mUnk3E3AC[4];                          // +0x3E3AC, never used
 };
 
 #endif  // BATTLETASK_H

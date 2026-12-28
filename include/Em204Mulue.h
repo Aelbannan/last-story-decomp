@@ -59,7 +59,8 @@ public:
     void UpdateDrain();                    // 0x802A91D0, name descriptive: action mode 12, drains the caught player
     void UpdateThrow();                    // 0x802A94C8, name descriptive: action mode 13, throws the caught player
     void UpdatePress();                    // 0x802A97C8, name descriptive: action mode 14, press
-    void ShootStings(int aimed, int skipFriends);  // 0x802A9ADC, name descriptive: stings, aimed at the players or in all directions
+    // 0x802A9ADC, name descriptive: stings, aimed at the players or in all directions
+    void ShootStings(int aimed, int skipFriends);
     void UpdateSpinTackle();               // 0x802AA1B8, name descriptive: action mode 18, spin tackle
     void UpdateSpinBack();                 // 0x802AA534, name descriptive: action mode 16, spins back to mHomePosition
     void StartTackle();                    // 0x802AABD8, name descriptive: starts action mode 7

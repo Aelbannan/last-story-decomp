@@ -5,8 +5,8 @@
 namespace atn {
 namespace net {
 
-// Object of 4 bytes that is set to 0 by the constructor of every packet (0x8087F5FC). Nothing reads it in the code seen so
-// far. The names in this file are descriptive.
+// Object of 4 bytes that is set to 0 by the constructor of every packet (0x8087F5FC). Nothing reads it in the code seen
+// so far. The names in this file are descriptive.
 struct PacketShared {
     ~PacketShared() {}  // 0x804D818C
 

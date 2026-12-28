@@ -104,8 +104,8 @@ void NB_EFF_DIRECTOR::UpdateEfps(float step) {
 
 // 0x80238148
 EfpInstance::EfpInstance()
-    : mSub(0), mEmitterSub(0), mId(0), mIndex(0), mTime(0.0f), mIsStopping(0), mFadeType(0), mFadeSpeed(0.0f), mFade(0.0f),
-      mKey(0), mGroup(0), mInfoId(0), mFlags(0), mDirector(0), mUnk8C(0) {
+    : mSub(0), mEmitterSub(0), mId(0), mIndex(0), mTime(0.0f), mIsStopping(0), mFadeType(0), mFadeSpeed(0.0f),
+      mFade(0.0f), mKey(0), mGroup(0), mInfoId(0), mFlags(0), mDirector(0), mUnk8C(0) {
     mMatrix.SetIdentity();
 }
 

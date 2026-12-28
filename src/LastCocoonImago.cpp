@@ -261,8 +261,8 @@ inline void LastCocoonImago::ControlLockOn() {
 
 LastCocoonImago::LastCocoonImago(atn::Task* parent, const gs::NpcSetPoint* point)
     : EnemyTask(parent, point->mCharaId), mTarget(0), mActionState(0), mActionTimer(0), mUnk14C4(0), mAttackCount(5),
-      mTargetSphereIndex(1), mMarkType(1), mMarkAimed(0), mIsSecondPhase(0), mUnk18F0(0), mGimmick28120(0), mGlowTimer(0),
-      mFallenIntoHole(false), mDebugDisp(0), mUnk1988(40.0f) {
+      mTargetSphereIndex(1), mMarkType(1), mMarkAimed(0), mIsSecondPhase(0), mUnk18F0(0), mGimmick28120(0),
+      mGlowTimer(0), mFallenIntoHole(false), mDebugDisp(0), mUnk1988(40.0f) {
     mBoss = 1;
     Event::String path("database/chara/special/");
     Event::String name("db_last_cocoon.csv");
@@ -929,10 +929,12 @@ void LastCocoonImago::UpdateThrustDamage() {
     atn::XSCameraAnimation* anim = mCamera.GetXsca()->GetInstance(0);
     atn::Vector3 position;
     atn::Vector3 target;
-    anim->GetKeyAnimVectorValue(position, atn::XSCameraAnimation::ANIM_ELEMENT_POSITION_X, atn::XSCameraAnimation::ANIM_ELEMENT_POSITION_Y,
-                                    atn::XSCameraAnimation::ANIM_ELEMENT_POSITION_Z, mModel.GetMotionFrame(0));
-    anim->GetKeyAnimVectorValue(target, atn::XSCameraAnimation::ANIM_ELEMENT_TARGET_X, atn::XSCameraAnimation::ANIM_ELEMENT_TARGET_Y,
-                                    atn::XSCameraAnimation::ANIM_ELEMENT_TARGET_Z, mModel.GetMotionFrame(0));
+    anim->GetKeyAnimVectorValue(position, atn::XSCameraAnimation::ANIM_ELEMENT_POSITION_X,
+                                atn::XSCameraAnimation::ANIM_ELEMENT_POSITION_Y,
+                                atn::XSCameraAnimation::ANIM_ELEMENT_POSITION_Z, mModel.GetMotionFrame(0));
+    anim->GetKeyAnimVectorValue(target, atn::XSCameraAnimation::ANIM_ELEMENT_TARGET_X,
+                                atn::XSCameraAnimation::ANIM_ELEMENT_TARGET_Y,
+                                atn::XSCameraAnimation::ANIM_ELEMENT_TARGET_Z, mModel.GetMotionFrame(0));
     atn::Matrix3x4 matrix = atn::TransMatrix(mPosition);
     matrix.RotateYXZ(0.0f, mRotation.y, 0.0f);
     position.Transform(matrix);
@@ -940,7 +942,8 @@ void LastCocoonImago::UpdateThrustDamage() {
     atn::Camera camera(GameTask::instance_->GetCamera().mCamera);
     camera.SetPosition(position);
     camera.SetTarget(target);
-    float angle = atn::math::DegreeToRadian(anim->GetKeyAnim(atn::XSCameraAnimation::ANIM_ELEMENT_ANGLE_OF_VIEW, mModel.GetMotionFrame(0)));
+    float angle = atn::math::DegreeToRadian(
+        anim->GetKeyAnim(atn::XSCameraAnimation::ANIM_ELEMENT_ANGLE_OF_VIEW, mModel.GetMotionFrame(0)));
     float aspectRate = camera.mAspectRate;
     camera.SetAngleOfView(2.0f * (float)atan((float)tan(0.5f * angle) / aspectRate));
     camera.CalcMatrix();
@@ -954,9 +957,12 @@ void LastCocoonImago::UpdateThrustDamage() {
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0) - 30.0f) {
         SetFlagOnce(205);
     }
-    if ((mActionState == 0 && mModel.GetMotionFrame(0) > 139.0f) || (mActionState == 1 && mModel.GetMotionFrame(0) > 144.0f) ||
-        (mActionState == 2 && mModel.GetMotionFrame(0) > 150.0f) || (mActionState == 3 && mModel.GetMotionFrame(0) > 155.0f) ||
-        (mActionState == 4 && mModel.GetMotionFrame(0) > 170.0f) || (mActionState == 5 && mModel.GetMotionFrame(0) > 190.0f) ||
+    if ((mActionState == 0 && mModel.GetMotionFrame(0) > 139.0f) ||
+        (mActionState == 1 && mModel.GetMotionFrame(0) > 144.0f) ||
+        (mActionState == 2 && mModel.GetMotionFrame(0) > 150.0f) ||
+        (mActionState == 3 && mModel.GetMotionFrame(0) > 155.0f) ||
+        (mActionState == 4 && mModel.GetMotionFrame(0) > 170.0f) ||
+        (mActionState == 5 && mModel.GetMotionFrame(0) > 190.0f) ||
         (mActionState == 6 && mModel.GetMotionFrame(0) > 220.0f)) {
         mActionState++;
         atn::eff::nbEffGroup(0, 0);
@@ -1008,8 +1014,8 @@ void LastCocoonImago::UpdateDown() {
                 const db::Skill* skill = db::GetSkill(0x5BD);
                 atn::Vector3 hitPosition = mPosition + atn::GetFront(mRotation);
                 BattleTask* battle = BattleTask::Order();
-                battle->Explode(PlayerManager::instance_->GetCharaTop(), skill, battle->GetHitId(), hitPosition, mRotation,
-                                0.0f, 0, 30, -1, -1, 1.0f);
+                battle->Explode(PlayerManager::instance_->GetCharaTop(), skill, battle->GetHitId(), hitPosition,
+                                mRotation, 0.0f, 0, 30, -1, -1, 1.0f);
             }
         }
     } else if (mActionState == 1) {
@@ -1046,7 +1052,8 @@ void LastCocoonImago::UpdateDown() {
                     GameUI::instance_->mButtonRHelp = help;
                 }
                 if (Config::instance_->mKeyInput.Press(CharaPadData::ACTION_DECIDE) != 0) {
-                    player->SetProgramControl(new (MEMORY_TAG_3, "", "", 0) chr::ControlThrustForCocoon(player, this, 0x5BC));
+                    player->SetProgramControl(
+                        new (MEMORY_TAG_3, "", "", 0) chr::ControlThrustForCocoon(player, this, 0x5BC));
                     StartThrustDamage();
                     if (GameUI::instance_ != 0) {
                         GameUI::instance_->ClearButtonHelp();

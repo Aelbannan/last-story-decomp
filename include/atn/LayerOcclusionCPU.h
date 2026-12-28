@@ -33,17 +33,21 @@ private:
         int mEnd;    // +0x04
     };
 
-    void DrawTree(const OccluderTree* tree, const Frustum* frustum, int nodeNo);     // 0x800B448C, name descriptive: draws the visible parts
-    void DrawChunk(const ModelBase* model, const OccluderChunk* chunk);              // 0x800B4694, name descriptive: draws all parts
-    // 0x800B47AC, name descriptive: draws triangles into the depth map. The arguments: indices and their number, type and fraction bits
-    // of the vertices, whether the triangles have to be clipped, matrix to the world (null for none).
+    // 0x800B448C, name descriptive: draws the visible parts
+    void DrawTree(const OccluderTree* tree, const Frustum* frustum, int nodeNo);
+    // 0x800B4694, name descriptive: draws all parts
+    void DrawChunk(const ModelBase* model, const OccluderChunk* chunk);
+    // 0x800B47AC, name descriptive: draws triangles into the depth map. The arguments: indices and their number, type
+    // and fraction bits of the vertices, whether the triangles have to be clipped, matrix to the world (null for none).
     void DrawTriangles(const unsigned short* indices, int count, int type, int fraction, const unsigned char* vertices,
                        int isClipped, const Matrix3x4* matrix);
     // 0x800B543C, name descriptive: enters an edge into mSpans, offset is 1 to leave the first line out.
     void AddEdge(int x0, int y0, int x1, int y1, int isStart, int offset);
     void DrawPolygon(const Vector3* points, int count);  // 0x800B5528, name descriptive: draws a convex polygon
-    int IsRectHidden(int x0, int y0, int x1, int y1, int level, float depth);  // 0x800B64DC, name descriptive: is all of it hidden
-    float GetRectHiddenRate(int x0, int y0, int x1, int y1, float depth);  // 0x800B65B4, name descriptive: which part of it is hidden
+    // 0x800B64DC, name descriptive: is all of it hidden
+    int IsRectHidden(int x0, int y0, int x1, int y1, int level, float depth);
+    // 0x800B65B4, name descriptive: which part of it is hidden
+    float GetRectHiddenRate(int x0, int y0, int x1, int y1, float depth);
 
     float* GetDepth(int level) { return mDepth[level]; }
 

@@ -44,24 +44,30 @@ public:
     virtual void ControlDead();                           // slot 57 0x802C46BC
     virtual int IsLookTarget();                           // slot 59 0x802C64DC
 
-    void UpdateMaterialColor();                                 // 0x802C1FEC, name descriptive: colours of the materials
-    void UpdateMove();                                          // 0x802C2BCC, name descriptive: moves and turns
-    void StartNextAction();                                     // 0x802C3154, name descriptive: starts the next action
-    int SelectAction();                                         // 0x802C38E4, name descriptive: chooses the next action, -1 for none
+    void UpdateMaterialColor();                               // 0x802C1FEC, name descriptive: colours of the materials
+    void UpdateMove();                                        // 0x802C2BCC, name descriptive: moves and turns
+    void StartNextAction();                                   // 0x802C3154, name descriptive: starts the next action
+    // 0x802C38E4, name descriptive: chooses the next action, -1 for none
+    int SelectAction();
     void UpdateWalk();  // 0x802C3EDC, name descriptive
     void UpdateSwing();  // 0x802C42D4, name descriptive: updates ACTION_MODE_SWING
     void UpdateJump();  // 0x802C4480, name descriptive: updates ACTION_MODE_JUMP
-    void ControlEndNearTarget();                                // inlined in Execute, descriptive name
-    void ControlWeb();                                          // inlined in Execute, descriptive name
-    void StartWeb(CharaTask* target, atn::Vector3 position);    // inlined in Execute, descriptive name
-    void StartThrow();                                          // 0x802C4858, name descriptive: starts to throw at mTarget
-    void StartDeath();                                          // 0x802C4B70, name descriptive: starts to die
-    void DamageGimmicks(int damage, float distance, float angle);  // 0x802C4E80, name descriptive: damages gimmicks in front of it
-    void UpdateWeakPointLockOn();                               // 0x802C5F5C, name descriptive: lock-on of the weak point
-    void CallEnemies();                                         // 0x802C653C, name descriptive: sends the next group of enemies
-    void ReviveEnemy(CharaTask* chara, atn::Vector3& position);  // 0x802C6878, name descriptive: brings an enemy back at a position
-    bool IsBetweenLines();                                      // 0x802C69BC, name descriptive: is it between the two lines
-    void UpdateThrownObject();                                  // 0x802C6DF4, name descriptive: moves the thrown object
+    void ControlEndNearTarget();                              // inlined in Execute, descriptive name
+    void ControlWeb();                                        // inlined in Execute, descriptive name
+    void StartWeb(CharaTask* target, atn::Vector3 position);  // inlined in Execute, descriptive name
+    // 0x802C4858, name descriptive: starts to throw at mTarget
+    void StartThrow();
+    void StartDeath();                                        // 0x802C4B70, name descriptive: starts to die
+    // 0x802C4E80, name descriptive: damages gimmicks in front of it
+    void DamageGimmicks(int damage, float distance, float angle);
+    void UpdateWeakPointLockOn();                             // 0x802C5F5C, name descriptive: lock-on of the weak point
+    // 0x802C653C, name descriptive: sends the next group of enemies
+    void CallEnemies();
+    // 0x802C6878, name descriptive: brings an enemy back at a position
+    void ReviveEnemy(CharaTask* chara, atn::Vector3& position);
+    // 0x802C69BC, name descriptive: is it between the two lines
+    bool IsBetweenLines();
+    void UpdateThrownObject();                                // 0x802C6DF4, name descriptive: moves the thrown object
 
     // Inlined at every call; the names of the next functions are descriptive.
     void UpdateParts();
@@ -121,7 +127,8 @@ public:
     float mUnk16C0;                   // +0x16C0, 0x802C0E28, never read
     atn::Matrix3x4 mEffectMatrix;     // +0x16C4, identity, matrix of the effect mUi010bEff (0x802C27D0)
     atn::EffFile mUi010bEff;          // +0x16F4, constructed at 0x802C0D08
-    int mIsPoweredUp;                 // +0x1700, 0x802C0D20: stronger skills, after 10 attacks until the weak point is hit
+    int mIsPoweredUp;                 // +0x1700, 0x802C0D20: stronger skills,
+                                      // after 10 attacks until the weak point is hit
     CharaParam* mNormalParam;         // +0x1704, copy of mParam (0x802C0EEC)
     CharaParam* mWeakParam;           // +0x1708, "em_dg004Boss_B", used while the weak point is hit (0x802C2660)
     atn::MindowsScopePtr mMindows;    // +0x170C, destroyed at 0x802C7AF0

@@ -59,8 +59,9 @@ public:
     virtual void Draw();                                  // slot 3  0x8026618C
     virtual void Damaged(AttackInfo& info, int unused);   // slot 13 0x80266254
     virtual void DamagedSub(AttackInfo& info);            // slot 14 0x80266A24
+    // slot 17 0x8026FBB8
     virtual int GetMagicGuardType(CharaTask* attacker, const db::Skill* skill,
-                                  const atn::Vector3& position, const atn::Vector3& direction) const;  // slot 17 0x8026FBB8
+                                  const atn::Vector3& position, const atn::Vector3& direction) const;
     virtual void SetComboParam(CharaTask* attacker);      // slot 21 0x80267C0C
     virtual int GetAttackedSpecialType(CharaTask* attacker);  // slot 24 0x80267B60
     virtual void StartAttackedSpecialType(int type, CharaTask* attacker);  // slot 25 0x80267B88
@@ -113,8 +114,10 @@ public:
     void StartWarpAttack();                 // 0x8026D058, name descriptive: starts ACTION_MODE_WARP_ATTACK
     void ReleaseSword(int state);           // 0x8026D0F8, name descriptive: the sword leaves the hand
     void UpdateSword();                     // 0x8026DB8C, name descriptive: moves the sword
-    void GetWarpPosition(int place, atn::Vector3& position, float& rotationY);  // 0x8026F38C, name descriptive: place where a warp ends
-    void StartExplosion(const char* nodeName);  // 0x8026F9BC, name descriptive: explosion in front of him; the argument is not used
+    // 0x8026F38C, name descriptive: place where a warp ends
+    void GetWarpPosition(int place, atn::Vector3& position, float& rotationY);
+    // 0x8026F9BC, name descriptive: explosion in front of him; the argument is not used
+    void StartExplosion(const char* nodeName);
 
     void ExchangeSword(PlayerTask* player);  // inlined in 0x8026DB8C, the name is descriptive
     // Inlined everywhere, the name is descriptive. UpdateGuard is short enough to be inlined in Execute with it.
@@ -134,7 +137,8 @@ public:
     int mAttackCount;               // +0x14CC, 0x80264E28: attacks since the last special one
     int mUnk14D0;                   // +0x14D0, 0x80264E2C, only set by the constructor
     int mComboOK[6];                // +0x14D4, "ComboOK" of the parameter file (0x80265A54)
-    int mExplosionTime;             // +0x14EC, frames that the sword still makes explosions; set by ACTION_MODE_ENCHANT_SWORD
+    int mExplosionTime;             // +0x14EC, frames that the sword still makes explosions; set by
+                                    // ACTION_MODE_ENCHANT_SWORD
     int mExplosionEfpTime;          // +0x14F0, 0x80264E34: frames until the effect of an explosion is cleared
     atn::Vector3 mCenterPoint;      // +0x14F4, "CenterPoint" of the parameter file (0x80265894)
     int mAtkInterval;               // +0x1500, "AtkInterval" of the parameter file (0x80264E44)
@@ -148,7 +152,8 @@ public:
     atn::Vector3 mMoveDirection;    // +0x1530, 0x8026C218
     float mUnk153C;                 // +0x153C, 0x80264E6C, only cleared
     float mMoveDistance;            // +0x1540, 0x80264E70
-    int mIsDefeated;                // +0x1544, 0x80264E74: defeated in the first sequence, the ACTION_MODE_DEFEATED follows
+    int mIsDefeated;                // +0x1544, 0x80264E74: defeated in the first sequence,
+                                    // the ACTION_MODE_DEFEATED follows
     unsigned char mUnk1548[0x10];   // +0x1548, never used
     atn::Vector3 mUnk1558;          // +0x1558, 0x8026CB1C, never read
     atn::EfpFile mBs007aEfp;        // +0x1564, constructed at 0x80264E84
@@ -176,13 +181,15 @@ public:
     int mIsFinalDefeated;           // +0x163C, 0x80264F20: defeated in the second sequence
     int mSwordAttention;            // +0x1640, 0x80264F24: the camera follows the sword
     int mWatchSword;                // +0x1644, 0x80264F28: thrown by ACTION_MODE_DROP_SWORD; the camera may follow it
-    int mThrowAtType3;              // +0x1648, 0x80264F2C: every second throw of the sword is for the character of type 3
+    int mThrowAtType3;              // +0x1648, 0x80264F2C: every second throw
+                                    // of the sword is for the character of type 3
     int mGuardTime;                 // +0x164C, 0x80264F30
     int mBu040aEfpPlayed;           // +0x1650, 0x80264F34
     int mBu040aEfpWait;             // +0x1654, 0x80264F38
     int mShieldHP;                  // +0x1658, strength of the shield (0x80265780)
     int mMaxShieldHP;               // +0x165C, "ShieldHP" of the parameter file (0x80265778)
-    int mSwordState;                // +0x1660, state of the sword: 0 thrown, 1 falls, 2 on the ground, 3 with the leader
+    int mSwordState;                // +0x1660, state of the sword: 0 thrown, 1 falls, 2 on the ground,
+                                    // 3 with the leader
     float mSwordAngle;              // +0x1664, angle of the falling sword (0x8026D8FC)
     float mSwordRate;               // +0x1668, how far the sword has come, 0 to 1 (0x8026D2CC)
     atn::Vector3 mSwordStart;       // +0x166C, where the sword starts (0x8026D2FC)

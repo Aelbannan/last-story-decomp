@@ -18,7 +18,8 @@ namespace chr {
 class ControlChant : public ControlMoveCursor {
 public:
     // The order of the float and the integer arguments is not proven.
-    ControlChant(CharaTask* owner, CharaTask* target, const atn::Vector3& position, float range, int time);  // 0x801BC5B8
+    // 0x801BC5B8
+    ControlChant(CharaTask* owner, CharaTask* target, const atn::Vector3& position, float range, int time);
     virtual ~ControlChant();  // slot 0, 0x801BC904
     virtual int Execute();  // slot 1, 0x801BC97C
     virtual boost::function<void()> GetNextFunc() const;  // slot 2, 0x801BDA9C
@@ -56,7 +57,8 @@ private:
 class ControlMagic : public ControlBase {
 public:
     float GetMagicHitFrame() const;  // frame of the motion at which the magic starts, inlined, descriptive
-    ControlMagic(CharaTask* owner, CharaTask* target, const atn::Vector3& position, int atPosition, float explodeScale);  // 0x801BE10C
+    // 0x801BE10C
+    ControlMagic(CharaTask* owner, CharaTask* target, const atn::Vector3& position, int atPosition, float explodeScale);
     virtual int Execute();  // slot 1, 0x801BE630
     virtual boost::function<void()> GetNextFunc() const;  // slot 2, 0x801BFF28
     virtual atn::Vector3 GetDirection() const;  // slot 4, 0x801C0280

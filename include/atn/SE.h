@@ -8,8 +8,8 @@
 namespace atn {
 namespace SE {
 
-// Sound effects by name. The names are in LastWorld_tools.rso. The last two arguments are the start in the sound and the player; most
-// callers pass 0 and -1.
+// Sound effects by name. The names are in LastWorld_tools.rso. The last two arguments are the start in the sound and
+// the player; most callers pass 0 and -1.
 SoundHandle Play(const char* name, float volume, int startOffset, int player);                  // 0x800C31F4
 SoundHandle Play(unsigned int number, float volume, int startOffset, int player);               // 0x800C32E0
 SoundHandle Play(const char* name, const Vector3& position, float volume, int startOffset, int player);  // 0x800C344C

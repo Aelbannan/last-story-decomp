@@ -65,8 +65,8 @@ struct TextureInfo {
     int mMaskNum;                        // +0x248
 };
 
-// Reads a line "hide" or "base_hide": the material and the names of the parts that hide it, up to the first that is not a
-// part. Inlined twice in 0x8020C5D4; the name is descriptive.
+// Reads a line "hide" or "base_hide": the material and the names of the parts that hide it, up to the first that is not
+// a part. Inlined twice in 0x8020C5D4; the name is descriptive.
 static inline void ReadHideInfo(db::CostumeEditInfo::HideInfo& hide, const db::CostumeEditInfo& info, atn::Csv& csv) {
     hide.mMaterial = csv.GetNextCell();
     hide.mOptionNum = 0;
@@ -259,8 +259,8 @@ void ApplyCostumeColors(atn::ModelBase* model, const db::CostumeEditInfo& info, 
             memcpy(masks[j].mEnabled, texture.mMasks[j].mEnabled, sizeof(masks[j].mEnabled));
             memcpy(masks[j].mColors, texture.mMasks[j].mColors, sizeof(masks[j].mColors));
         }
-        atn::CompositeIntensityTintMulti* compositor =
-            new (MEMORY_TAG_6, "", "", 0) atn::CompositeIntensityTintMulti(textureName.c_str(), masks, texture.mMaskNum);
+        atn::CompositeIntensityTintMulti* compositor = new (MEMORY_TAG_6, "", "", 0)
+            atn::CompositeIntensityTintMulti(textureName.c_str(), masks, texture.mMaskNum);
         model->AddTextureOverride(name.c_str(), compositor);
     }
 }
@@ -282,7 +282,8 @@ void LoadOptionParts() {
     int size;
     char* data = atn::Loader::sInstance->ReadFile("database/cosedit/option/option_parts.csv", &size, 0x20);
     int nameSize;
-    char* nameData = atn::Loader::sInstance->ReadFile("database/cosedit/option/option_parts_name_xx.u16", &nameSize, 0x20);
+    char* nameData =
+        atn::Loader::sInstance->ReadFile("database/cosedit/option/option_parts_name_xx.u16", &nameSize, 0x20);
     atn::Csv csv(data, size);
     atn::CsvU nameCsv((wchar_t*)nameData, nameSize / 2);
     while (csv.NextLine()) {

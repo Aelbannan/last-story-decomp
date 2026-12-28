@@ -71,8 +71,8 @@ void Sequence::Import(const char* name, unsigned long direct) {
     mPackName = (atn::FileGetNameWithoutExtension(atn::FileGetLeaf(path)) + ".pk").c_str();
 }
 
-// Removed by the linker. Reconstructed from the string ".xml" at 0x80760D83, which stands behind the ".pk" of 0x80576034;
-// the name and body are not proven. It follows the name of the ".pk" file above.
+// Removed by the linker. Reconstructed from the string ".xml" at 0x80760D83, which stands behind the ".pk" of
+// 0x80576034; the name and body are not proven. It follows the name of the ".pk" file above.
 std::string Sequence::GetXmlName(const char* name) const {
     std::string path(name);
     return atn::FileGetNameWithoutExtension(atn::FileGetLeaf(path)) + ".xml";

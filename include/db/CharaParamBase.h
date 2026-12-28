@@ -4,9 +4,9 @@
 
 #include <string.h>
 
-// The part of a character parameter that CharaStatus copies. It is in a header of its own because db/CharaParam.cpp does not
-// see CharaStatus::SetSkillPack: SkillPack::operator= (0x8020A808) comes after the tokenizer functions there. The file name is
-// descriptive.
+// The part of a character parameter that CharaStatus copies. It is in a header of its own because db/CharaParam.cpp
+// does not see CharaStatus::SetSkillPack: SkillPack::operator= (0x8020A808) comes after the tokenizer functions there.
+// The file name is descriptive.
 
 struct ParamCommon {
     ParamCommon()

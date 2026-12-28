@@ -164,7 +164,8 @@ int ControlGuardMountle::Execute() {
             }
             return 0;
         }
-        atn::Vector3 move(mDirection * mSpeed * atn::RenderConfig::instance_->GetFrameStep() * model->GetMotionSpeed(0));
+        atn::Vector3 move(
+            mDirection * mSpeed * atn::RenderConfig::instance_->GetFrameStep() * model->GetMotionSpeed(0));
         mFallSpeed += Config::instance_->GetGravity() * atn::RenderConfig::instance_->GetFrameStep();
         move.y = mFallSpeed - 1.0f;
         atn::Vector3 before(mOwner->GetPosition());
@@ -270,8 +271,10 @@ int ControlWallMountle::Execute() {
         position.y = atn::Lerp(position.y, mGoalPosition.y, mTime / 8.0f * rate);
     } else {
         position.y = atn::Lerp(mWallPosition.y, mGoalPosition.y, rate);
-        position.x = atn::Lerp(mWallPosition.x, mGoalPosition.x, MIN(1.0f, MAX(0.0f, (model->GetMotionFrame(0) - 30.0f) / 10.0f)));
-        position.z = atn::Lerp(mWallPosition.z, mGoalPosition.z, MIN(1.0f, MAX(0.0f, (model->GetMotionFrame(0) - 30.0f) / 10.0f)));
+        position.x = atn::Lerp(mWallPosition.x, mGoalPosition.x,
+                               MIN(1.0f, MAX(0.0f, (model->GetMotionFrame(0) - 30.0f) / 10.0f)));
+        position.z = atn::Lerp(mWallPosition.z, mGoalPosition.z,
+                               MIN(1.0f, MAX(0.0f, (model->GetMotionFrame(0) - 30.0f) / 10.0f)));
     }
     mOwner->SetPosition(position);
     return model->GetMotionFrame(0) >= model->GetMotionEndFrame(0) - 3.0f;

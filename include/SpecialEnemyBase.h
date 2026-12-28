@@ -26,8 +26,8 @@ public:
         int mFlagNo;  // +0x04, flag number
     };
 
-    // State of the current action, sizeof 0x18. The constructor of SpecialEnemyBase and every SetActionMode clear all of
-    // it; EnemyTasha has Clear out of line at 0x80357ED8. The names are descriptive.
+    // State of the current action, sizeof 0x18. The constructor of SpecialEnemyBase and every SetActionMode clear all
+    // of it; EnemyTasha has Clear out of line at 0x80357ED8. The names are descriptive.
     struct Action {
         Action() { Clear(); }
 
@@ -192,7 +192,8 @@ public:
     // Starts a motion. The order of the float among the int arguments cannot be seen in the code.
     void PlayMotion(int motionNo, float speed, float frame, int loop, int force);  // 0x805A4F20, name descriptive
     // Damages the gimmicks with id 1000 to 1999 in front of a position. The angle is in radians.
-    static void DamageGimmicks(atn::Vector3 position, atn::Vector3 direction, int damage, float distance, float angle);  // 0x805A507C, name descriptive
+    // 0x805A507C, name descriptive
+    static void DamageGimmicks(atn::Vector3 position, atn::Vector3 direction, int damage, float distance, float angle);
     // Number of the type with this name, 0 if there is none.
     static int FindTypeByName(const char* name);  // 0x805A52F8, name descriptive
     // Adds the position, rotation, scale and speed to a debug folder.

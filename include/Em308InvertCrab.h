@@ -47,21 +47,24 @@ public:
     virtual void ControlDead();                           // slot 57 0x802F59D8
 
     // The names are descriptive.
-    bool IsOverWater();                                  // 0x802F2C50, name descriptive: is it over water (attributes of the ground below)
-    void UpdateMove();                                   // 0x802F33A0, name descriptive: moves
-    void SelectAction();                                 // 0x802F389C, name descriptive: selects the next action
-    void UpdateNeedle();                                 // 0x802F3BE8, name descriptive: shoots needles
-    void UpdateTurn();                                   // 0x802F42CC, name descriptive: turns, then starts the action it turned for
-    void UpdateApproach();                               // 0x802F469C, name descriptive: comes near
-    void UpdateKeepDistance();                           // 0x802F4A98, name descriptive: keeps the distance of a tackle
-    void UpdateEscape();                                 // 0x802F5370, name descriptive: flees to a base point
-    void UpdateFall();                                   // 0x802F566C, name descriptive: falls
-    void UpdateFinished();                               // 0x802F58A0, name descriptive: is gone after the finishing blow
-    void StartTackle(CharaTask* target);                 // 0x802F5BCC, name descriptive: starts to tackle
-    void StartNeedle(CharaTask* target);                 // 0x802F5F20, name descriptive: starts to shoot needles
-    bool StartTurn(CharaTask* target, int nextMode);     // 0x802F62A0, name descriptive: starts to turn; false if it faces the target already
-    void StartDeath();                                   // 0x802F66CC, name descriptive: dies
-    void StartEscape(CharaTask* target);                 // 0x802F693C, name descriptive: starts to flee
+    // 0x802F2C50, name descriptive: is it over water (attributes of the ground below)
+    bool IsOverWater();
+    void UpdateMove();                                // 0x802F33A0, name descriptive: moves
+    void SelectAction();                              // 0x802F389C, name descriptive: selects the next action
+    void UpdateNeedle();                              // 0x802F3BE8, name descriptive: shoots needles
+    // 0x802F42CC, name descriptive: turns, then starts the action it turned for
+    void UpdateTurn();
+    void UpdateApproach();                            // 0x802F469C, name descriptive: comes near
+    void UpdateKeepDistance();                        // 0x802F4A98, name descriptive: keeps the distance of a tackle
+    void UpdateEscape();                              // 0x802F5370, name descriptive: flees to a base point
+    void UpdateFall();                                // 0x802F566C, name descriptive: falls
+    void UpdateFinished();                            // 0x802F58A0, name descriptive: is gone after the finishing blow
+    void StartTackle(CharaTask* target);              // 0x802F5BCC, name descriptive: starts to tackle
+    void StartNeedle(CharaTask* target);              // 0x802F5F20, name descriptive: starts to shoot needles
+    // 0x802F62A0, name descriptive: starts to turn; false if it faces the target already
+    bool StartTurn(CharaTask* target, int nextMode);
+    void StartDeath();                                // 0x802F66CC, name descriptive: dies
+    void StartEscape(CharaTask* target);              // 0x802F693C, name descriptive: starts to flee
 
     // Inlined in the game; the names are descriptive.
     int GetWaitTime() const;

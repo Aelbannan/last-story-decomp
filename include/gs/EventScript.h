@@ -59,8 +59,8 @@ struct EventBootCondition {
     int mOperator;   // +0x10, index in the table at 0x8074ECF4
 };
 
-// Page of an event script, sizeof 0xD0; its commands follow behind it. The class name is in LastWorld_tools.rso, that it
-// belongs to this record is inferred.
+// Page of an event script, sizeof 0xD0; its commands follow behind it. The class name is in LastWorld_tools.rso, that
+// it belongs to this record is inferred.
 // The names of the members are descriptive, unless a comment says something else.
 struct EventScript {
     // Bits of mFlags. Names descriptive.

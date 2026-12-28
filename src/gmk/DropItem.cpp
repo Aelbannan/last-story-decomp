@@ -228,7 +228,8 @@ void DropItem::Execute() {
             if (!atn::EffectManager::instance_->GroupCheck(this, 0)) {
                 atn::EffectManager::instance_->SetKind(1);
                 atn::eff::nbEffGroup(this, 0);
-                atn::EffectManager::instance_->PlayEfp(mEfp[mKindNo], mPosition, atn::constant::VEC3_ZERO, 1.0f, mColor);
+                atn::EffectManager::instance_->PlayEfp(mEfp[mKindNo], mPosition, atn::constant::VEC3_ZERO, 1.0f,
+                                                       mColor);
                 atn::EffectManager::instance_->SetKind(0);
             }
         } else if (atn::EffectManager::instance_->GroupCheck(this, 0)) {
@@ -298,7 +299,8 @@ void DropItem::Draw() {
     if (!IsActive() || mItem == 0 || GameTask::instance_ == 0) {
         return;
     }
-    if (GimmickManager::instance_ != 0 && GimmickManager::instance_->IsDeletedTask() && mItemSlot.GetShowRareWaiting()) {
+    if (GimmickManager::instance_ != 0 && GimmickManager::instance_->IsDeletedTask() &&
+        mItemSlot.GetShowRareWaiting()) {
         mItemSlot.mShowRareWaiting = 0;
         mItemSlot.SetLayouts();
     }
@@ -390,8 +392,9 @@ int DropItem::ScriptTrigger(ScriptParam* param) {
         mColor.Set(1.0f, 1.0f, 1.0f, 1.0f);
         mItem = 0;
         if (param->mIsRemote == 0) {
-            if (!GetTreasureBoxItem(&mItemId, &mItemNum, mTreasureTable,
-                                    Inventory::instance_ != 0 ? Inventory::instance_->GetTreasureBoxItemPatternFlag() : 0)) {
+            if (!GetTreasureBoxItem(
+                    &mItemId, &mItemNum, mTreasureTable,
+                    Inventory::instance_ != 0 ? Inventory::instance_->GetTreasureBoxItemPatternFlag() : 0)) {
                 mItemId = 0;
                 mItemNum = 0;
             }
@@ -463,7 +466,8 @@ int DropItem::ScriptTrigger(ScriptParam* param) {
             if (!atn::EffectManager::instance_->GroupCheck(this, 0)) {
                 atn::EffectManager::instance_->SetKind(1);
                 atn::eff::nbEffGroup(this, 0);
-                atn::EffectManager::instance_->PlayEfp(mEfp[mKindNo], mPosition, atn::constant::VEC3_ZERO, 1.0f, mColor);
+                atn::EffectManager::instance_->PlayEfp(mEfp[mKindNo], mPosition, atn::constant::VEC3_ZERO, 1.0f,
+                                                       mColor);
                 atn::EffectManager::instance_->SetKind(0);
             }
         } else {

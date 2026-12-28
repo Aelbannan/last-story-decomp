@@ -10,7 +10,8 @@ namespace atn {
 // Member names without a source in their comment are descriptive.
 class FadeCapture : public FadeCommon {
 public:
-    // With isOwnBuffer the texture gets a buffer of its own in the size of the screen, else the one for all screen copies.
+    // With isOwnBuffer the texture gets a buffer of its own in the size of the screen,
+    // else the one for all screen copies.
     FadeCapture(Task* parent, int duration, unsigned int colorStart, unsigned int colorEnd, int isOwnBuffer);
     virtual ~FadeCapture();
     virtual bool Query();

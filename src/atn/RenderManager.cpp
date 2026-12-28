@@ -55,8 +55,9 @@ void DeferredMeshCommand::CalcKey() {
 
 void RenderManager::CreateRampTexture(GXTexObj* texture) {
     u32 size = GXGetTexBufferSize(256, 1, GX_TF_I8, GX_FALSE, 0);
-    unsigned char* buffer = mRampBuffer == 0 ? MemoryManager::Instance()->AllocFromMem2(size, 0x20, MEMORY_TAG_6, "", "", 0, 0)
-                                         : mRampBuffer;
+    unsigned char* buffer = mRampBuffer == 0
+                                ? MemoryManager::Instance()->AllocFromMem2(size, 0x20, MEMORY_TAG_6, "", "", 0, 0)
+                                : mRampBuffer;
     for (int i = 0; i < 256; i++) {
         int block = (i >> 3) * 32;
         int x = i & 7;
@@ -226,8 +227,9 @@ struct CompareDepth {
     }
 };
 
-// Rectangle that is smaller than the screen by the given part on every side. Inlined twice in 0x800BDBC8; its own copy is
-// removed by the linker. It is not static, because its 640 and 448 come before the 514 of that function (0x808810B0).
+// Rectangle that is smaller than the screen by the given part on every side. Inlined twice in 0x800BDBC8; its own copy
+// is removed by the linker. It is not static,
+// because its 640 and 448 come before the 514 of that function (0x808810B0).
 void DrawSafeArea(float sizeX, float sizeY, unsigned int color) {
     float rateX = (1.0f - sizeX) * 0.5f;
     float rateY = (1.0f - sizeY) * 0.5f;
@@ -287,8 +289,8 @@ void RadixSortPass(int shift, const T* source, T* destination, unsigned int coun
 
 template <typename T>
 void RadixSort(T* keys, unsigned int count) {
-    // Raw memory, so that the template doesn't construct 4096 elements. The code of the game addresses it as bytes; an array
-    // of T, a boost::array and a static_vector all give other code.
+    // Raw memory, so that the template doesn't construct 4096 elements. The code of the game addresses it as bytes; an
+    // array of T, a boost::array and a static_vector all give other code.
     unsigned char memory[4096 * sizeof(T)];
     T* buffer = (T*)memory;
     RadixSortPass(0, keys, buffer, count);
@@ -588,8 +590,9 @@ Texture& RenderManager::GetReflectTexture2() {
 }
 
 // Changes one texture from lines to blocks. The sizes of the blocks are given as shifts, the widths in bytes.
+// 0x800C0AA4, name descriptive
 static void LinesToBlocks(unsigned char* data, unsigned int width, unsigned int height, int blockWidth, int blockHeight,
-                          unsigned int blockSize, unsigned int lineSize, unsigned char* buffer) {  // 0x800C0AA4, name descriptive
+                          unsigned int blockSize, unsigned int lineSize, unsigned char* buffer) {
     unsigned int columns = width >> blockWidth;
     unsigned int rows = height >> blockHeight;
     unsigned int size = lineSize << blockHeight;
@@ -611,8 +614,9 @@ static void LinesToBlocks(unsigned char* data, unsigned int width, unsigned int 
 }
 
 // The opposite of 0x800C0AA4.
+// 0x800C0BF8, name descriptive
 static void BlocksToLines(unsigned char* data, unsigned int width, unsigned int height, int blockWidth, int blockHeight,
-                          unsigned int blockSize, unsigned int lineSize, unsigned char* buffer) {  // 0x800C0BF8, name descriptive
+                          unsigned int blockSize, unsigned int lineSize, unsigned char* buffer) {
     unsigned int columns = width >> blockWidth;
     unsigned int rows = height >> blockHeight;
     unsigned int size = lineSize << blockHeight;

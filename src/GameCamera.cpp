@@ -33,7 +33,8 @@
 
 // The next two are inlined where the camera collides; the names are descriptive.
 static inline bool HasCeiling() {
-    return GameTask::instance_ && GameTask::instance_->GetCurrentMap() && GameTask::instance_->GetCurrentMap()->mHasCeiling;
+    return GameTask::instance_ && GameTask::instance_->GetCurrentMap() &&
+           GameTask::instance_->GetCurrentMap()->mHasCeiling;
 }
 
 static inline float GetBirdViewHeight() {
@@ -60,7 +61,8 @@ static inline atn::Vector3 GetBirdViewCenter(const atn::Vector3& position) {
     return center;
 }
 
-// The stick has left the direction that it had in the last three frames. Inlined in 0x8037F9AC, the name is descriptive.
+// The stick has left the direction that it had in the last three frames.
+// Inlined in 0x8037F9AC, the name is descriptive.
 static inline bool HasTurned(const atn::Vector2& stick, const atn::Vector2* history) {
     bool turned = false;
     for (int i = 0; i < 3; i++) {
@@ -138,16 +140,18 @@ static inline int GetFloor(const atn::Vector3& position) {
 GameCamera::GameCamera()
     : mCamera(atn::Camera::CAM_TYPE_0, atn::Camera::CAM_PROJECTION_0),
       mDrawCamera(atn::Camera::CAM_TYPE_0, atn::Camera::CAM_PROJECTION_0), mDrawDebugInfo(0), mIsRollBack(0),
-      mMode(MODE_DEFAULT),
-      mMapMode(0), mModeFrame(0), mTarget(0), mIsTurning(0), mTurnFrame(0), mTurnTarget(0.0f, 0.0f, 0.0f),
-      mTurnStartTarget(0.0f, 0.0f, 0.0f), mTurnOnly(0), mInterpCount(0), mSavedPosition(0.0f, 0.0f, 0.0f), mSavedTarget(0.0f, 0.0f, 0.0f),
-      mCollisionFrame(0), mBirdViewRotationY(3.1415927f), mBirdViewTarget(0.0f, 0.0f, 0.0f), mUnk8B0(0.0f, 0.0f, 0.0f),
-      mBirdViewStart(0.0f, 0.0f, 0.0f), mBirdViewHeight(0.0f), mBirdViewLeaveWall(0), mUnk8D0(-1), mForceBirdViewTarget(0),
-      mBirdViewLockOnSpeed(0.03f), mBirdViewLockOnLength(16.0f), mBirdViewMovable(1), mBirdViewCheckCollision(0), mBirdViewWideRange(0), mChaseModeChanged(0),
-      mSkipCollision(0), mAmbientCamera(0), mAmbientFrame(0.0f), mAmbientRate(1.0f), mThrustRate(0.0f), mThrustLengthRate(1.0f), mRollVelocity(0.0f), mRollAcceleration(0.0f),
-      mRollTurn(0.0f), mStickFrame(0), mPlayerSpeed(0.0f), mInterpSpeed(0.25f), mInterpFrame(10), mCollisionMode(1),
-      mPadDisableAngle(atn::math::DegreeToRadian(40.0f)), mPadDisableFrame(15), mStickPitch(0.0f), mStickPitchSpeed(0.0f), mStickRollSpeed(0.0f), mAimSpeedX(0.0f),
-      mAimSpeedY(0.0f), mMoveCamera(atn::Camera::CAM_TYPE_0, atn::Camera::CAM_PROJECTION_0), mMoveRate(-1.0f), mAimOffsetZAdd(0.0f),
+      mMode(MODE_DEFAULT), mMapMode(0), mModeFrame(0), mTarget(0), mIsTurning(0), mTurnFrame(0),
+      mTurnTarget(0.0f, 0.0f, 0.0f), mTurnStartTarget(0.0f, 0.0f, 0.0f), mTurnOnly(0), mInterpCount(0),
+      mSavedPosition(0.0f, 0.0f, 0.0f), mSavedTarget(0.0f, 0.0f, 0.0f), mCollisionFrame(0),
+      mBirdViewRotationY(3.1415927f), mBirdViewTarget(0.0f, 0.0f, 0.0f), mUnk8B0(0.0f, 0.0f, 0.0f),
+      mBirdViewStart(0.0f, 0.0f, 0.0f), mBirdViewHeight(0.0f), mBirdViewLeaveWall(0), mUnk8D0(-1),
+      mForceBirdViewTarget(0), mBirdViewLockOnSpeed(0.03f), mBirdViewLockOnLength(16.0f), mBirdViewMovable(1),
+      mBirdViewCheckCollision(0), mBirdViewWideRange(0), mChaseModeChanged(0), mSkipCollision(0), mAmbientCamera(0),
+      mAmbientFrame(0.0f), mAmbientRate(1.0f), mThrustRate(0.0f), mThrustLengthRate(1.0f), mRollVelocity(0.0f),
+      mRollAcceleration(0.0f), mRollTurn(0.0f), mStickFrame(0), mPlayerSpeed(0.0f), mInterpSpeed(0.25f),
+      mInterpFrame(10), mCollisionMode(1), mPadDisableAngle(atn::math::DegreeToRadian(40.0f)), mPadDisableFrame(15),
+      mStickPitch(0.0f), mStickPitchSpeed(0.0f), mStickRollSpeed(0.0f), mAimSpeedX(0.0f), mAimSpeedY(0.0f),
+      mMoveCamera(atn::Camera::CAM_TYPE_0, atn::Camera::CAM_PROJECTION_0), mMoveRate(-1.0f), mAimOffsetZAdd(0.0f),
       mCameraBox(0), mIsBoxDof(0), mRollDelayRate(0.0f), mRollTurnLimit(0.0f), mRollBackSpeed(1.0f) {
     mCamera.SetAspectRate(atn::GraphicsDevice::instance_->GetAspect());
     mPrevMode = mMode;
@@ -554,22 +558,22 @@ void GameCamera::ChangeTurnTarget(const atn::Vector3& position) {
 void GameCamera::Update() {
     typedef void (GameCamera::*Function)(const CharaTask*);
     static const Function start[MODE_MAX] = {
-        &GameCamera::StartDefault, &GameCamera::StartControl, &GameCamera::StartHide, &GameCamera::StartShoot,
-        &GameCamera::StartCrouch, &GameCamera::StartChant, &GameCamera::StartBirdView, &GameCamera::StartWallUp,
-        &GameCamera::StartChase, &GameCamera::StartChaseRear, &GameCamera::StartFix, &GameCamera::StartFixRotY,
-        &GameCamera::StartMode12, &GameCamera::StartThrown, &GameCamera::StartThrustForCrab,
-        &GameCamera::StartThrustForKraken,
-        &GameCamera::StartDefault, &GameCamera::StartDefault, &GameCamera::StartFixProgram, &GameCamera::StartFixProgram,
-        &GameCamera::StartThrustForGhoul,
+        &GameCamera::StartDefault,         &GameCamera::StartControl,    &GameCamera::StartHide,
+        &GameCamera::StartShoot,           &GameCamera::StartCrouch,     &GameCamera::StartChant,
+        &GameCamera::StartBirdView,        &GameCamera::StartWallUp,     &GameCamera::StartChase,
+        &GameCamera::StartChaseRear,       &GameCamera::StartFix,        &GameCamera::StartFixRotY,
+        &GameCamera::StartMode12,          &GameCamera::StartThrown,     &GameCamera::StartThrustForCrab,
+        &GameCamera::StartThrustForKraken, &GameCamera::StartDefault,    &GameCamera::StartDefault,
+        &GameCamera::StartFixProgram,      &GameCamera::StartFixProgram, &GameCamera::StartThrustForGhoul,
     };
     static const Function update[MODE_MAX] = {
-        &GameCamera::UpdateDefault, &GameCamera::UpdateControl, &GameCamera::UpdateHide, &GameCamera::UpdateShoot,
-        &GameCamera::UpdateCrouch, &GameCamera::UpdateChant, &GameCamera::UpdateBirdView, &GameCamera::UpdateWallUp,
-        &GameCamera::UpdateDefault, &GameCamera::UpdateChaseRear, &GameCamera::UpdateFix, &GameCamera::UpdateFixRotY,
-        &GameCamera::UpdateMode12, &GameCamera::UpdateThrown, &GameCamera::UpdateThrustForCrab,
-        &GameCamera::UpdateThrustForKraken,
-        &GameCamera::UpdateDefault, &GameCamera::UpdateDefault, &GameCamera::UpdateFixProgram, &GameCamera::UpdateFixProgram,
-        &GameCamera::UpdateThrustForGhoul,
+        &GameCamera::UpdateDefault,         &GameCamera::UpdateControl,    &GameCamera::UpdateHide,
+        &GameCamera::UpdateShoot,           &GameCamera::UpdateCrouch,     &GameCamera::UpdateChant,
+        &GameCamera::UpdateBirdView,        &GameCamera::UpdateWallUp,     &GameCamera::UpdateDefault,
+        &GameCamera::UpdateChaseRear,       &GameCamera::UpdateFix,        &GameCamera::UpdateFixRotY,
+        &GameCamera::UpdateMode12,          &GameCamera::UpdateThrown,     &GameCamera::UpdateThrustForCrab,
+        &GameCamera::UpdateThrustForKraken, &GameCamera::UpdateDefault,    &GameCamera::UpdateDefault,
+        &GameCamera::UpdateFixProgram,      &GameCamera::UpdateFixProgram, &GameCamera::UpdateThrustForGhoul,
     };
 
     const CharaTask* player = PlayerManager::instance_->GetCharaTop();
@@ -959,7 +963,8 @@ void GameCamera::UpdateDefault(const CharaTask* player) {
         float sign = y > 0.0f ? 1.0f : -1.0f;
         float value = sign * ((strength - 0.2f) / 0.8f);
         mStickPitchSpeed += -value * atn::math::DegreeToRadian(0.8f);
-        mStickPitchSpeed = MAX(-atn::math::DegreeToRadian(4.0f), MIN(atn::math::DegreeToRadian(4.0f), mStickPitchSpeed));
+        mStickPitchSpeed = MAX(-atn::math::DegreeToRadian(4.0f),
+                               MIN(atn::math::DegreeToRadian(4.0f), mStickPitchSpeed));
         mStickPitchSpeed *= atn::Abs(value);
     } else {
         mStickPitchSpeed *= 0.6f;
@@ -1497,7 +1502,8 @@ void GameCamera::UpdateShoot(const CharaTask* player) {
     if (gColliList->FindSegmentHit(&entry, start, end,
                                    atn::ColliAttribute::FLAG_PASS_CAMERA | atn::ColliList::QUERY_NO_CHARA, 0, 0)) {
         float length = MAX(0.01f, (entry.mContact - start).GetLength() - 3.0f);
-        offset.Set(offsetX > 0.0f ? length : -length, offsetY, (mShootParam.mOffsetZ + mAimOffsetZAdd) * atn::Abs(length / offsetX));
+        offset.Set(offsetX > 0.0f ? length : -length, offsetY,
+                   (mShootParam.mOffsetZ + mAimOffsetZAdd) * atn::Abs(length / offsetX));
         offset.Transform(atn::EulerMatrix(rotation));
         position = center + offset;
         target = direction * mShootParam.mLength + position;
@@ -1718,7 +1724,8 @@ void GameCamera::UpdateCrouch(const CharaTask* player) {
     if (gColliList->FindSegmentHit(&entry, start, end,
                                    atn::ColliAttribute::FLAG_PASS_CAMERA | atn::ColliList::QUERY_NO_CHARA, 0, 0)) {
         float length = MAX(0.01f, (entry.mContact - start).GetLength() - 3.0f);
-        offset.Set(offsetX > 0.0f ? length : -length, offsetY, (mAimOffsetZ + mAimOffsetZAdd) * atn::Abs(length / offsetX));
+        offset.Set(offsetX > 0.0f ? length : -length, offsetY,
+                   (mAimOffsetZ + mAimOffsetZAdd) * atn::Abs(length / offsetX));
         offset.Transform(atn::EulerMatrix(0.5f * rotation.x, player->mRotation.y, 0.0f));
         position = center + offset;
         target = direction * mCrouchParam.mLength + position;
@@ -1948,7 +1955,8 @@ void GameCamera::UpdateAlwaysBirdView(const CharaTask* player) {
             float sign = stick > 0.0f ? 1.0f : -1.0f;
             float value = sign * ((strength - 0.2f) / 0.8f);
             mStickRollSpeed += -value * atn::math::DegreeToRadian(1.0f);
-            mStickRollSpeed = MAX(-atn::math::DegreeToRadian(5.0f), MIN(atn::math::DegreeToRadian(5.0f), mStickRollSpeed));
+            mStickRollSpeed = MAX(-atn::math::DegreeToRadian(5.0f),
+                                  MIN(atn::math::DegreeToRadian(5.0f), mStickRollSpeed));
             mStickRollSpeed *= atn::Abs(value);
         } else {
             mStickRollSpeed *= 0.7f;
@@ -2016,7 +2024,8 @@ void GameCamera::UpdateWallUp(const CharaTask* player) {
         case CharaTask::CTRL_SUB_WALL_SLASH: {
             offsetX *= 1.0f - MIN(0.9f, 2.5f * player->mModel.GetMotionFrame(0) / player->mModel.GetMotionEndFrame(0));
             float height = atn::Lerp(offsetY, 50.0f, MIN(1.0f, player->mModel.GetMotionFrame(0) / 10.0f));
-            offsetY = height * (1.0f + MIN(0.5f, 2.0f * MAX(0.0f, player->mModel.GetMotionFrame(0) - 10.0f) / (player->mModel.GetMotionEndFrame(0) - 10.0f)));
+            offsetY = height * (1.0f + MIN(0.5f, 2.0f * MAX(0.0f, player->mModel.GetMotionFrame(0) - 10.0f) /
+                                                     (player->mModel.GetMotionEndFrame(0) - 10.0f)));
             offsetZ *= 1.0f - MIN(0.9f, 2.5f * player->mModel.GetMotionFrame(0) / player->mModel.GetMotionEndFrame(0));
             speed = 1.0f;
             break;
@@ -2211,8 +2220,8 @@ void GameCamera::StartDefault(const CharaTask* player) {
         mAttention.mTime = mAttention.mDuration;
         ApplyEffects();
     } else if (mPrevMode != MODE_FIX || !mMapParamChange.IsActive()) {
-        if (!(mPrevMode >= MODE_THROWN && mPrevMode <= MODE_THRUST_FOR_KRAKEN) && !(mPrevMode >= MODE_FIX && mPrevMode <= MODE_FIX_ROT_Y) &&
-            mPrevMode != MODE_HIDE) {
+        if (!(mPrevMode >= MODE_THROWN && mPrevMode <= MODE_THRUST_FOR_KRAKEN) &&
+            !(mPrevMode >= MODE_FIX && mPrevMode <= MODE_FIX_ROT_Y) && mPrevMode != MODE_HIDE) {
             StartRollBack(player, 1, 1, -1.0f);
             mPrevMode = mMode;
         } else {
@@ -2395,8 +2404,8 @@ void GameCamera::StartHide(const CharaTask* player) {
 }
 
 // 0x8038AEF0
-void GameCamera::MoveFromBackup(const atn::Vector3& newPosition, const atn::Vector3& newTarget, const CharaTask* player, int checkColli,
-                              float newAngle, float rate) {
+void GameCamera::MoveFromBackup(const atn::Vector3& newPosition, const atn::Vector3& newTarget, const CharaTask* player,
+                                int checkColli, float newAngle, float rate) {
     atn::Vector3 position = atn::Lerp(mBackupParam.mPosition, newPosition, rate);
     atn::Vector3 target = atn::Lerp(mBackupParam.mTarget, newTarget, rate);
     float angle = atn::Lerp(mBackupParam.mAngleOfView, newAngle, rate);
@@ -2702,7 +2711,8 @@ void GameCamera::StartWallUp(const CharaTask* player) {
     target.y += 12.0f;
     target = atn::Lerp(mBackupParam.mTarget, target, MIN(1.0f, mModeFrame / 10.0f));
     mCamera.SetTarget(target);
-    mCamera.SetAngleOfView(atn::Lerp(mBackupParam.mAngleOfView, mWallUpParam.mAngleOfView, MIN(1.0f, mModeFrame / 10.0f)));
+    mCamera.SetAngleOfView(
+        atn::Lerp(mBackupParam.mAngleOfView, mWallUpParam.mAngleOfView, MIN(1.0f, mModeFrame / 10.0f)));
     mCamera.CalcMatrix();
     ApplyEffects(0, 1, 0, 0);
     if (++mModeFrame > 10) {
@@ -3384,8 +3394,10 @@ void GameCamera::CheckModeChange(const CharaTask* player) {
             case 139: {
                     Param param = mDefaultParam;
                     if (player->GetModel()->GetMotionFrame(0) > player->GetModel()->GetMotionEndFrame(0) - 8.0f) {
-                        param.mLength *= atn::Lerp(
-                            0.6f, 1.0f, MIN(1.0f, (player->GetModel()->GetMotionFrame(0) - (player->GetModel()->GetMotionEndFrame(0) - 8.0f)) / 8.0f));
+                        param.mLength *= atn::Lerp(0.6f, 1.0f,
+                                                   MIN(1.0f, (player->GetModel()->GetMotionFrame(0) -
+                                                              (player->GetModel()->GetMotionEndFrame(0) - 8.0f)) /
+                                                                 8.0f));
                     } else {
                         param.mLength *= 0.6f;
                     }

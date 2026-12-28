@@ -552,7 +552,8 @@ int D2AMpMenuLobby::GetInput(int count) {
         PlaySystemSe(2);
         result = 2;
     }
-    if (result == 0 && gD2AMpMenuMessageList != 0 && (gManager2->GetLobbyTimer() == -1 || gManager2->GetLobbyTimer() > 90) &&
+    if (result == 0 && gD2AMpMenuMessageList != 0 &&
+        (gManager2->GetLobbyTimer() == -1 || gManager2->GetLobbyTimer() > 90) &&
         (gD2ACommonDialog->mState == D2ACommonDialog::STATE_CLOSED || gD2ACommonDialog->IsAnswered()) &&
         Config::instance_->mKeyInput.Press(CharaPadData::ACTION_MESSAGE_LIST) &&
         (mState == STATE_SELECT || mState == STATE_READY)) {
@@ -626,14 +627,16 @@ void D2AMpMenuLobby::UpdateSelect() {
     PlayerInfo* player = gManager2->GetMyPlayerInfo();
 
     if (!gManager2->IsHost()) {
-        if (gManager2->GetLobbyTimer() > mLastTime && gManager2->GetLobbyTimer() <= 900 && !gManager2->AreTeamsFilled()) {
+        if (gManager2->GetLobbyTimer() > mLastTime && gManager2->GetLobbyTimer() <= 900 &&
+            !gManager2->AreTeamsFilled()) {
             ShowStartNotice();
         }
         mLastTime = gManager2->GetLobbyTimer();
     }
     if (!gManager2->IsHost()) {
         FollowHostMode();
-    } else if (gManager2->GetLobbyTimer() == -1 || gManager2->GetLobbyTimer() > 900 || gNetManager->GetMemberNum() == 1) {
+    } else if (gManager2->GetLobbyTimer() == -1 || gManager2->GetLobbyTimer() > 900 ||
+               gNetManager->GetMemberNum() == 1) {
         if (Config::instance_->mKeyInput.Press(CharaPadData::ACTION_CHANGE_MODE)) {
             if (gManager2->GetMode() != GAME_MODE_RAID) {
                 SetState(STATE_CHANGE_MODE);
@@ -726,7 +729,8 @@ static inline const PlayerInfo* GetMember(int i) {
     return gManager2->FindMember(gNetManager->GetMemberId(i));
 }
 
-// The same test as HasPlayerLeft with the lookup that only reads. Inferred: only the registers of 0x804BEDB8 ask for it.
+// The same test as HasPlayerLeft with the lookup that only reads.
+// Inferred: only the registers of 0x804BEDB8 ask for it.
 static inline bool HasMemberLeft() {
     if (gManager2->IsHost()) {
         return false;
@@ -773,7 +777,8 @@ void D2AMpMenuLobby::UpdateReady() {
         input = 0;
     }
     if (!gManager2->IsHost()) {
-        if (gManager2->GetLobbyTimer() > mLastTime && gManager2->GetLobbyTimer() <= 900 && !gManager2->AreTeamsFilled()) {
+        if (gManager2->GetLobbyTimer() > mLastTime && gManager2->GetLobbyTimer() <= 900 &&
+            !gManager2->AreTeamsFilled()) {
             ShowStartNotice();
         }
         mLastTime = gManager2->GetLobbyTimer();

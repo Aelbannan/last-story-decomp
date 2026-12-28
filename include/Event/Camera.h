@@ -23,7 +23,8 @@ public:
     // The name is in LastWorld_tools.rso, assigned by elimination.
     struct Localisation {
         // The caller 0x8055A4A8 passes no path in most modes; the copies of the offset show the parameter by value.
-        Localisation(const Actor* actor = 0, int nodeId = 0, atn::Vector3 offset = atn::constant::VEC3_ZERO, Path* path = 0)
+        Localisation(const Actor* actor = 0, int nodeId = 0, atn::Vector3 offset = atn::constant::VEC3_ZERO,
+                     Path* path = 0)
             : mActor(actor), mNodeId(nodeId), mOffset(offset), mPath(path) {}
 
         atn::Vector3 GetPosition(float rate) const;  // 0x80112A00, the name is descriptive
@@ -77,7 +78,8 @@ public:
     void SetTransition(int type, int frames, int curve);
     // Inlined three times in 0x801157DC and then removed by the linker; the name is descriptive.
     void FollowTarget(const atn::Vector3& target);
-    void SetInertia(float rate, float decel, int enable);  // 0x80112974, name descriptive: follows the target only partly
+    // 0x80112974, name descriptive: follows the target only partly
+    void SetInertia(float rate, float decel, int enable);
     void SetGameplayMode();        // 0x801129B4, name descriptive: stands still
     void SetPathRate(float rate);  // 0x801129C0, name descriptive: place on the way, 0 to 1
     // 0x80112B64, name descriptive: adds a point to a copy of a path
@@ -97,7 +99,8 @@ public:
                         float roll);
     void EndFocus();               // 0x80114468, name descriptive: turns the depth of field off
     // 0x8011447C, name descriptive: on
-    void StartFocus(int frames, int clearFar, float farStart, float farEnd, float nearStart, float nearEnd, float blurHeight, float blurWidth);
+    void StartFocus(int frames, int clearFar, float farStart, float farEnd, float nearStart, float nearEnd,
+                    float blurHeight, float blurWidth);
     void UpdateFocus();            // 0x801144A8, name descriptive: updates it
     // 0x8011462C, name descriptive: starts or stops the shaking
     void SetShake(int enable, const atn::Vector3& width, const atn::Vector3& speed, float widthRandom,

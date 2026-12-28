@@ -6,7 +6,8 @@
 
 namespace atn {
 
-// Parts of a scene file with values over the time. LightChunk is in LastWorld_tools.rso, the other names are descriptive.
+// Parts of a scene file with values over the time.
+// LightChunk is in LastWorld_tools.rso, the other names are descriptive.
 struct CameraChunk {
     ChunkHeader mHeader;      // +0x00
     const char* mName;        // +0x10

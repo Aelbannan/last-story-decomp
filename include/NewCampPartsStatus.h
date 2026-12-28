@@ -15,7 +15,8 @@ class D3AnimeInstance;
 
 // sizeof 0x600. Creator 0x805268CC, constructor 0x80526930, destructor 0x80526BC0, vtable 0x80793698.
 // A member typed int that is only cleared or tested may be a pointer or a flag; addresses name one access.
-// The names of the members are descriptive, except those with the word of a layout, csv file or debug label behind them.
+// The names of the members are descriptive, except those with the word of a layout,
+// csv file or debug label behind them.
 class NewCampPartsStatus : public NewCampPartsBase {
 public:
     enum { PART_NUM = 8, MEMBER_NUM = 7, SKILL_NUM = 10 };
@@ -72,7 +73,8 @@ public:
 
     void SetMemberTexts();  // 0x8052793C, name descriptive: sets the texts and the skills of all members
     // Adds a skill to the list of a member if the character has learned it.
-    void AddSkill(atn::D2A_Task* task, CharaStatus* status, int skill, int* num, Member* member, int tutorial);  // 0x80528314, name descriptive
+    // 0x80528314, name descriptive
+    void AddSkill(atn::D2A_Task* task, CharaStatus* status, int skill, int* num, Member* member, int tutorial);
     // Add the lines that the skill 9 of the leader gives to two of the members.
     void fn_80528458(atn::D2A_Task* task, int* num, Member* member);
     void fn_80528578(atn::D2A_Task* task, int* num, Member* member);

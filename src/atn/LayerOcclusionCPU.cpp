@@ -28,8 +28,8 @@ static Vector3 sCachedPoints[16];
 static unsigned short sCachedIndices[16];
 
 // Draws the edges of a triangle; inlined twice in 0x800B47AC and its own copy is removed by the linker. It is the
-// first function of the file: its constants (0.5, 255 and 0 at 0x80880F40) come before those of the constructor, and the
-// scheduling of 0x800B3978 shows that a function was compiled before it. The name is descriptive.
+// first function of the file: its constants (0.5, 255 and 0 at 0x80880F40) come before those of the constructor, and
+// the scheduling of 0x800B3978 shows that a function was compiled before it. The name is descriptive.
 void DrawTriangle(const Vector3& point0, const Vector3& point1, const Vector3& point2, const Color& color) {
     DrawHelper::instance_->DrawLine(point0, point1, 0.0f, color.ToArgb());
     DrawHelper::instance_->DrawLine(point1, point2, 0.0f, color.ToArgb());
@@ -408,8 +408,8 @@ void LayerOcclusionCPU::AddEdge(int x0, int y0, int x1, int y1, int isStart, int
     }
 }
 
-// The larger one of two numbers. fsel is not made from C++; the difference and the result are in one register (0x800B55C4,
-// 0x800B55CC) and the result is copied to its variable (0x800B55E0). The name is descriptive.
+// The larger one of two numbers. fsel is not made from C++; the difference and the result are in one register
+// (0x800B55C4, 0x800B55CC) and the result is copied to its variable (0x800B55E0). The name is descriptive.
 static inline float FastMax(register float a, register float b) {
     register float result;
     asm {

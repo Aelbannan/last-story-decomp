@@ -320,8 +320,8 @@ void PostFxGodRay::Render(RenderManager* render) {
     BlurTexture(&texture1, buffer0, width, height, copyFormat, 0.0f, 1.0f);
     if (settings->mMode == 0 || settings->mMode == 2) {
         for (int i = 0; i < settings->mIterations; i++) {
-            StretchTexture(&mBrightTexObj, buffer0, width, height, copyFormat, mPosition.x, mPosition.y, settings->mBlurWidth,
-                           settings->mBlurHeight, settings->mRadialScale);
+            StretchTexture(&mBrightTexObj, buffer0, width, height, copyFormat, mPosition.x, mPosition.y,
+                           settings->mBlurWidth, settings->mBlurHeight, settings->mRadialScale);
         }
     } else if (settings->mMode == 1) {
         for (int i = 0; i < settings->mIterations; i++) {

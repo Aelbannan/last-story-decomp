@@ -108,8 +108,8 @@ inline void Em005DoppelGanger::ControlMove() {
 Em005DoppelGanger::Em005DoppelGanger(atn::Task* parent, const gs::NpcSetPoint* point)
     : EnemyTask(parent, point->mCharaId), mUnk14B0(0), mUnk14B4(0), mUnk14B8(0), mMirrorState(0), mNextActionTimer(240),
       mActionChosen(0), mDstCopyRobotId(0), mCopyRobot(0), mSrcCopyCharaId(0), mCopySource(0), mUnk1510(0), mUnk1514(0),
-      mUnk1518(0), mIsFirstFrame(1), mSwapHitCount(0), mSwapHitMax(4), mJumpPoint(0), mWarpPoint(0), mMirrorAreaTimer(0),
-      mCopyRobotInAreaTimer(0), mIsRobotInMirror(0), mCopyRobotInArea(0), mDebugDisp(0) {
+      mUnk1518(0), mIsFirstFrame(1), mSwapHitCount(0), mSwapHitMax(4), mJumpPoint(0), mWarpPoint(0),
+      mMirrorAreaTimer(0), mCopyRobotInAreaTimer(0), mIsRobotInMirror(0), mCopyRobotInArea(0), mDebugDisp(0) {
     mBoss = 1;
     mAllowMagicCircle = 1;
     Event::String path("database/chara/special/");
@@ -315,7 +315,8 @@ void Em005DoppelGanger::Execute() {
                     if (mMirrorAreaCenter.z + mMirrorAreaRadius > sMirrorCenter.z) {
                         mMirrorAreaCenter.z = sMirrorCenter.z - mMirrorAreaRadius;
                     }
-                    if (mCopyRobot != 0 && (mMirrorAreaCenter - mCopyRobot->mPosition).GetLength() <= mMirrorAreaRadius) {
+                    if (mCopyRobot != 0 &&
+                        (mMirrorAreaCenter - mCopyRobot->mPosition).GetLength() <= mMirrorAreaRadius) {
                         if (sMirrorLeftEnd.x > mPosition.x) {
                             mMirrorAreaCenter.x += mMirrorAreaRadius;
                         } else {
@@ -909,8 +910,8 @@ int ControlCall::Execute() {
 }
 
 // Removed by the linker. Reconstructed from the texts "em005_DoppelGanger" (0x80743BF4) and "DebugDisp" behind those of
-// Execute, from the members mMindows and mDebugDisp and from Em203GreaterDaemonRed::SetMindows; the name and body are not
-// proven.
+// Execute, from the members mMindows and mDebugDisp and from Em203GreaterDaemonRed::SetMindows;
+// the name and body are not proven.
 void Em005DoppelGanger::SetMindows() {
     atn::MindowsFolder* folder = mMindows.CreateFolder("em005_DoppelGanger");
     folder->AddBool("DebugDisp", &mDebugDisp, 0, 0);

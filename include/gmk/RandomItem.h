@@ -14,7 +14,8 @@
 namespace gmk {
 
 // sizeof 0x268 (allocation in 0x80432CF0). Vtable 0x8078EE40.
-// Names of members and nested types: a word of the csv file or of the debug menu is real, every other one is descriptive.
+// Names of members and nested types: a word of the csv file or of the debug menu is real,
+// every other one is descriptive.
 // The same is true for the functions, apart from those that the RSO names.
 class RandomItem : public GimmickCommon {
 public:
@@ -31,16 +32,16 @@ public:
     // Area in which items appear, a line ITEM of the file, sizeof 0x830. Constructor 0x804345C8, destructor 0x80432E50.
     // The name is descriptive.
     struct ItemArea {
-        int mNo;                                                // +0x00, number that the lines LOC name, csv ITEM
-        int mTableType;                                         // +0x04, type of the RandomItemTable, csv ITEM
-        atn::SimpleVector<LocBox> mBoxes;                       // +0x08, its boxes
+        int mNo;                           // +0x00, number that the lines LOC name, csv ITEM
+        int mTableType;                    // +0x04, type of the RandomItemTable, csv ITEM
+        atn::SimpleVector<LocBox> mBoxes;  // +0x08, its boxes
         atn::static_vector<const gs::MovePoint*, 512> mMovePoints;  // +0x14, the points of the scene that are in it
-        float mAppearDistance;                                  // +0x818, greatest distance of the item from the player, csv ITEM
-        int mAppearTime;                                        // +0x81C, frames until the item appears, csv ITEM
-        int mAppearTimeRand;                                    // +0x820, greatest number of frames added by chance, csv ITEM
-        int mVisibleTime;                                       // +0x824, frames in which it can be seen, csv ITEM
-        int mTakeTime;                                          // +0x828, frames in which it can be taken, csv ITEM
-        int mTakeTimeSub;                                       // +0x82C, less frames for each item that was taken, csv ITEM
+        float mAppearDistance;             // +0x818, greatest distance of the item from the player, csv ITEM
+        int mAppearTime;                   // +0x81C, frames until the item appears, csv ITEM
+        int mAppearTimeRand;               // +0x820, greatest number of frames added by chance, csv ITEM
+        int mVisibleTime;                  // +0x824, frames in which it can be seen, csv ITEM
+        int mTakeTime;                     // +0x828, frames in which it can be taken, csv ITEM
+        int mTakeTimeSub;                  // +0x82C, less frames for each item that was taken, csv ITEM
     };
 
     RandomItem(atn::Task* parent, int id, int no);  // 0x80432D74

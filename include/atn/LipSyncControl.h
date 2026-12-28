@@ -15,7 +15,8 @@ public:
     struct Param {
         Param() : mVowel(5), mWeight(0.0f) {}  // 0x8007A748
 
-        int mVowel;    // +0x00, number of the vowel, index into LipSyncControl::mBlendSpeeds; also passed to its callback
+        // +0x00, number of the vowel, index into LipSyncControl::mBlendSpeeds; also passed to its callback
+        int mVowel;
         float mWeight;  // +0x04
     };
 

@@ -12,7 +12,8 @@ namespace atn {
 class D2A_Task;
 
 // Save data access, sizeof 0x82E0. Primary vtable 0x80778AA4. The names of the methods without an address in their name
-// are from LastWorld_tools.rso, matched by their parameters; those of the members and of the enumerators are descriptive.
+// are from LastWorld_tools.rso, matched by their parameters;
+// those of the members and of the enumerators are descriptive.
 class NandManager : public Task {
 public:
     // Every running operation is an even number, the callback sets the number after it.
@@ -90,13 +91,15 @@ public:
     // Both start a request and return 1. The last argument is not used by the first one.
     int SaveRequest(const char* name, const char* buffer, int size, int offset, int& error);  // 0x800A48B8
     int LoadRequest(const char* name, char* buffer, int size, int offset, int& error);        // 0x800A49C4
-    int CheckRequest(int size, int fileNum, int& error);                      // 0x800A4AD4, name descriptive: looks for free space
-    int OpenRequest(const char* name, int& error);                            // 0x800A4BE4, name descriptive: opens a file
-    int ReadRequest(char* buffer, int size, int offset, int& error);  // 0x800A4D00, name descriptive: reads the open file
-    int CloseRequest(int& error);                                             // 0x800A4E08, name descriptive: closes it
-    int DeleteRequest(const char* name, int& error);                          // 0x800A4F0C
+    int CheckRequest(int size, int fileNum, int& error);  // 0x800A4AD4, name descriptive: looks for free space
+    int OpenRequest(const char* name, int& error);        // 0x800A4BE4, name descriptive: opens a file
+    // 0x800A4D00, name descriptive: reads the open file
+    int ReadRequest(char* buffer, int size, int offset, int& error);
+    int CloseRequest(int& error);                         // 0x800A4E08, name descriptive: closes it
+    int DeleteRequest(const char* name, int& error);      // 0x800A4F0C
 
-    void FinishOperation(int result, int state);  // 0x800A500C, name descriptive: end of an operation, called by the callbacks
+    // 0x800A500C, name descriptive: end of an operation, called by the callbacks
+    void FinishOperation(int result, int state);
 
     // 0x800A5218, name descriptive: writes a part of a file and waits for it. Creates the directory and the file.
     static int WriteFile(const char* name, int offset, const char* buffer, int size);

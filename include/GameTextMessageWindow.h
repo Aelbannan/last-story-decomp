@@ -62,7 +62,8 @@ public:
     int mUnk64;                                               // +0x64, 0x803B61E4, only set by the constructor
     float mUnk68;                                             // +0x68, 0x803B61E8, only set by the constructor
     atn::SoundHandle mVoice;                                  // +0x6C
-    bool mUsesMessageWindow;                                  // +0x70, the GameMessageWindow is open with mWindowMessage
+    bool mUsesMessageWindow;                                  // +0x70, the GameMessageWindow is open with
+                                                              // mWindowMessage
     bool mHasEndFlag;                                         // +0x71, a flag is set at the end
     int mIsEndFlagGlobal;                                     // +0x74, 0 local flag, 1 global flag
     int mEndFlagNo;                                           // +0x78, number of the flag

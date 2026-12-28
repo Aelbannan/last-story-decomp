@@ -20,8 +20,8 @@ struct KeyBase {
     T mValue;    // +0x04
 };
 
-// Interpolate gives the value between two keys. It is inlined in the three versions of KeyList::GetKeyValue; the name is
-// descriptive. Texts are not mixed.
+// Interpolate gives the value between two keys. It is inlined in the three versions of KeyList::GetKeyValue; the name
+// is descriptive. Texts are not mixed.
 struct KeyFloat : public KeyBase<float> {
     KeyFloat() {  // 0x80201DD4
         mFrame = 0;

@@ -51,8 +51,8 @@ void GameSaveLoadCommon::GetSaveFilename(char* name, int& offset, int slot) {
     }
 }
 
-// Removed by the linker. Reconstructed from the texts 0x8074FFBF and 0x8074FFD0 and the name in LastWorld_tools.rso: each
-// slot was once a file of its own. The body is not proven.
+// Removed by the linker. Reconstructed from the texts 0x8074FFBF and 0x8074FFD0 and the name in LastWorld_tools.rso:
+// each slot was once a file of its own. The body is not proven.
 void GameSaveLoadCommon::GetSaveFilenameOld(char* name, int slot) {
     if (Config::instance_->mNoSave != 0) {
         name[0] = 0;

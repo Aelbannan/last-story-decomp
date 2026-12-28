@@ -37,12 +37,12 @@ static const int sWeaponParams[3] = {0, 4, 2};
 static const int sArmorParams[3] = {1, 3, 2};
 
 ShopBase::ShopBase(atn::Task* parent, int shopType, int shopNo, int town)
-    : atn::Task(parent), mParentTask(parent), mShopType(shopType), mShopNo(shopNo), mTown(town), mShopTitle(0), mShopName(0),
-      mIsScrollBarShown(0), mIsMessageOpen(0), mMessage(-1), mIsQuestionOpen(0), mQuestionCursor(0), mSellCursor(0),
-      mSellTop(0), mState(STATE_OPEN), mOpenStep(0), mUnkF0(0),
-      mCursor(0), mItemNum(0), mTop(0), mRowNum(0), mIsCountShown(0), mCountRow(0), mCountFrame(0),
-      mCountDirection(0), mCount(0), mCountMax(0), mIsTownOpened(0), mIsActive(1), mGameChapter(0), mDisableAppraise(0),
-      mDisableChapter(0), mDisableGlobalFlag(0), mUnk25B5C(0), mUnk25B60(0), mUnk25B64(0) {
+    : atn::Task(parent), mParentTask(parent), mShopType(shopType), mShopNo(shopNo), mTown(town), mShopTitle(0),
+      mShopName(0), mIsScrollBarShown(0), mIsMessageOpen(0), mMessage(-1), mIsQuestionOpen(0), mQuestionCursor(0),
+      mSellCursor(0), mSellTop(0), mState(STATE_OPEN), mOpenStep(0), mUnkF0(0), mCursor(0), mItemNum(0), mTop(0),
+      mRowNum(0), mIsCountShown(0), mCountRow(0), mCountFrame(0), mCountDirection(0), mCount(0), mCountMax(0),
+      mIsTownOpened(0), mIsActive(1), mGameChapter(0), mDisableAppraise(0), mDisableChapter(0), mDisableGlobalFlag(0),
+      mUnk25B5C(0), mUnk25B60(0), mUnk25B64(0) {
     mPreload.Load("/preload/shop.pk", 0, 0, 1);
     mCategory = 6;
     mShopItems.clear();
@@ -401,7 +401,8 @@ void ShopBase::DrawSellItems() {
             } else {
                 const ArmsParam* weapon = db::GetWeaponByItemId(entry->mItemId);
                 if (weapon != 0) {
-                    mMaterialList[i]->SetVariableString("itemName", gGameTextList->GetText(weapon->mKind + MENU_TEXT_WEAPON));
+                    mMaterialList[i]->SetVariableString("itemName",
+                                                        gGameTextList->GetText(weapon->mKind + MENU_TEXT_WEAPON));
                 } else {
                     mMaterialList[i]->SetVariableString("itemName", L"WEAPON");
                 }

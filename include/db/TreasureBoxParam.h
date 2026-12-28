@@ -33,7 +33,8 @@ struct TreasureBoxParam {
     // Inventory::GetTreasureBoxItemPatternFlag.
     int CalcPatternIndex(unsigned int flags) const;  // 0x8021E5A4
 
-    const TBItem& GetItem(int index) const { return mItems[index]; }  // inlined in CalcPatternIndex, the name is descriptive
+    // inlined in CalcPatternIndex, the name is descriptive
+    const TBItem& GetItem(int index) const { return mItems[index]; }
 
     int mId;               // +0x00
     TBItem* mItems;        // +0x04, up to 16
@@ -45,8 +46,11 @@ const TreasureBoxParam* GetTreasureBoxParam(int id);  // 0x8021E444
 }  // namespace db
 
 // The next two do CalcPatternIndex for the record with the number.
-int CalcTreasureBoxPatternIndex(int id, unsigned int flags);         // 0x8021E48C, name descriptive: -1 if there is no such record
-int GetTreasureBoxItem(int* itemId, int* num, int id, unsigned int flags);  // 0x8021E4E4, name descriptive: stores what was drawn; 0 if nothing
-void LoadTreasureBoxParam();                                         // 0x8021E0B0, name descriptive: reads /boot/treasure_box_table.csv
+// 0x8021E48C, name descriptive: -1 if there is no such record
+int CalcTreasureBoxPatternIndex(int id, unsigned int flags);
+// 0x8021E4E4, name descriptive: stores what was drawn; 0 if nothing
+int GetTreasureBoxItem(int* itemId, int* num, int id, unsigned int flags);
+// 0x8021E0B0, name descriptive: reads /boot/treasure_box_table.csv
+void LoadTreasureBoxParam();
 
 #endif  // DB_TREASUREBOXPARAM_H

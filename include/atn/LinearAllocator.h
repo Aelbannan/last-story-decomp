@@ -12,7 +12,8 @@ public:
     LinearAllocator(unsigned char* base, unsigned long capacity) : mBase(base), mCapacity(capacity), mOffset(0) {}
 
     virtual ~LinearAllocator() {}  // 0x800A9154
-    virtual unsigned char* Alloc(unsigned long size, unsigned long align, MemoryTag tag, const char* name) {  // 0x800A9738
+    // 0x800A9738
+    virtual unsigned char* Alloc(unsigned long size, unsigned long align, MemoryTag tag, const char* name) {
         unsigned long remainder = mOffset % align;
         if (remainder != 0) {
             remainder = align - remainder;

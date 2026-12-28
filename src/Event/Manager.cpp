@@ -349,15 +349,15 @@ void Manager::SceneBackup::SetLerp(atn::Scene* scene, float rate) {
 }
 
 Manager::Manager(atn::Task* parent)
-    : atn::Task(parent), mSequence(0), mFrameStep(1.0f), mSkip(0), mActiveCamera(0), mPreCamIndex(0),
-      mDebugCamera(0), mDebugInfoDisplay(0), mLastDebugInfoDisplay(0), mUnk1A4C(1), mUnk1A50(62), mUnk1A54(0),
-      mFastForwardSpeed(8.0f), mScene(0), mFlashEndFrame(0.0f), mFlashEndState(0), mBlackMaskDelay(5),
-      mBlackMaskEnds(0), mOverrideCamera(0), mOverrideCameraIndex(0), mFadeCapture(0), mDebugInfoPage(0), mHasMultiAudio(0), mEventTime(0.0f),
+    : atn::Task(parent), mSequence(0), mFrameStep(1.0f), mSkip(0), mActiveCamera(0), mPreCamIndex(0), mDebugCamera(0),
+      mDebugInfoDisplay(0), mLastDebugInfoDisplay(0), mUnk1A4C(1), mUnk1A50(62), mUnk1A54(0), mFastForwardSpeed(8.0f),
+      mScene(0), mFlashEndFrame(0.0f), mFlashEndState(0), mBlackMaskDelay(5), mBlackMaskEnds(0), mOverrideCamera(0),
+      mOverrideCameraIndex(0), mFadeCapture(0), mDebugInfoPage(0), mHasMultiAudio(0), mEventTime(0.0f),
       mMultiAudioTime(0.0f), mDrawViewEventSphere(0), mShowSeek(0), mIsTargetSeen(0), mSeekFrames(0), mSeekEndFrames(0),
       mFps(30.0f), mPausedSounds(0), mMultiAudioPrepared(0), mMultiAudioFrame(0), mMultiAudioResumeDelayed(0),
       mMultiAudioStartOffset(0), mMultiAudioStartDelay(2), mMultiAudioDelay(0.0f), mMovieDelay(0.0f), mMovie(0),
-      mPreloadsVoice(0), mStoppedId(0), mSimulateWave(0), mFixEventDelay(1), mDraw2DMode(0), mDialogCutSkipped(0), mStaffRoll(0),
-      mForceInput(0) {
+      mPreloadsVoice(0), mStoppedId(0), mSimulateWave(0), mFixEventDelay(1), mDraw2DMode(0), mDialogCutSkipped(0),
+      mStaffRoll(0), mForceInput(0) {
     CreateProcessors();
     CreateBehaviors();
     for (int i = 0; i < 16; i++) {
@@ -1106,39 +1106,45 @@ void Manager::CreateMap(Sequence* sequence, unsigned int flags) {
             if (flags & 0x2000) {
                 for (int i = 0; i < (int)scene->mNpcSetPointList.size(); i++) {
                     if (sequence->HasCharaActor(1, scene->mNpcSetPointList[i].mId)) {
-                        CharaTask* chara = CreateChara(1, scene->mNpcSetPointList[i].mCharaId, scene->mNpcSetPointList[i].mPosition,
-                                                       scene->mNpcSetPointList[i].mRotationY);
+                        CharaTask* chara =
+                            CreateChara(1, scene->mNpcSetPointList[i].mCharaId, scene->mNpcSetPointList[i].mPosition,
+                                        scene->mNpcSetPointList[i].mRotationY);
                         chara->mScriptID = scene->mNpcSetPointList[i].mId;
                     }
                 }
                 for (int i = 0; i < (int)scene->mEnemySetPointList.size(); i++) {
                     if (sequence->HasCharaActor(2, scene->mEnemySetPointList[i].mId)) {
-                        CharaTask* chara = CreateChara(2, scene->mEnemySetPointList[i].mCharaId, scene->mEnemySetPointList[i].mPosition,
+                        CharaTask* chara = CreateChara(2, scene->mEnemySetPointList[i].mCharaId,
+                                                       scene->mEnemySetPointList[i].mPosition,
                                                        scene->mEnemySetPointList[i].mRotationY);
                         chara->mScriptID = scene->mEnemySetPointList[i].mId;
                     }
                 }
                 for (int i = 0; i < (int)scene->mFriendSetPointList.size(); i++) {
                     if (sequence->HasCharaActor(3, scene->mFriendSetPointList[i].mId)) {
-                        CharaTask* chara = CreateChara(3, scene->mFriendSetPointList[i].mCharaId, scene->mFriendSetPointList[i].mPosition,
+                        CharaTask* chara = CreateChara(3, scene->mFriendSetPointList[i].mCharaId,
+                                                       scene->mFriendSetPointList[i].mPosition,
                                                        scene->mFriendSetPointList[i].mRotationY);
                         chara->mScriptID = scene->mFriendSetPointList[i].mId;
                     }
                 }
             } else {
                 for (int i = 0; i < (int)scene->mNpcSetPointList.size(); i++) {
-                    CharaTask* chara = CreateChara(1, scene->mNpcSetPointList[i].mCharaId, scene->mNpcSetPointList[i].mPosition,
-                                                   scene->mNpcSetPointList[i].mRotationY);
+                    CharaTask* chara =
+                        CreateChara(1, scene->mNpcSetPointList[i].mCharaId, scene->mNpcSetPointList[i].mPosition,
+                                    scene->mNpcSetPointList[i].mRotationY);
                     chara->mScriptID = scene->mNpcSetPointList[i].mId;
                 }
                 for (int i = 0; i < (int)scene->mEnemySetPointList.size(); i++) {
-                    CharaTask* chara = CreateChara(2, scene->mEnemySetPointList[i].mCharaId, scene->mEnemySetPointList[i].mPosition,
-                                                   scene->mEnemySetPointList[i].mRotationY);
+                    CharaTask* chara =
+                        CreateChara(2, scene->mEnemySetPointList[i].mCharaId, scene->mEnemySetPointList[i].mPosition,
+                                    scene->mEnemySetPointList[i].mRotationY);
                     chara->mScriptID = scene->mEnemySetPointList[i].mId;
                 }
                 for (int i = 0; i < (int)scene->mFriendSetPointList.size(); i++) {
-                    CharaTask* chara = CreateChara(3, scene->mFriendSetPointList[i].mCharaId, scene->mFriendSetPointList[i].mPosition,
-                                                   scene->mFriendSetPointList[i].mRotationY);
+                    CharaTask* chara =
+                        CreateChara(3, scene->mFriendSetPointList[i].mCharaId, scene->mFriendSetPointList[i].mPosition,
+                                    scene->mFriendSetPointList[i].mRotationY);
                     chara->mScriptID = scene->mFriendSetPointList[i].mId;
                 }
             }
@@ -1433,7 +1439,8 @@ void Manager::RestoreBackup(int changeBgm, int keep) {
         config->mDof = mBackup.mDof;
         config->SetDamage(mBackup.mDamage);
         config->mRain = mBackup.mRain;
-        // Inferred: the order of the registers shows that a variable of the function held this 0. The name is descriptive.
+        // Inferred: the order of the registers shows that a variable of the function held this 0.
+        // The name is descriptive.
         bool isBlending = false;
         mBackup.mIsBlending = isBlending;
         mBackup.mMainScene.Set(manager->GetMainScene());
@@ -1858,7 +1865,8 @@ void Manager::Execute() {
 
 void PostSequence::Execute() {
     if (Manager::s_Instance->mOverrideCamera != 0) {
-        Manager::s_Instance->mCameras[Manager::s_Instance->mOverrideCameraIndex].SetCamera(*Manager::s_Instance->mOverrideCamera);
+        Manager::s_Instance->mCameras[Manager::s_Instance->mOverrideCameraIndex].SetCamera(
+            *Manager::s_Instance->mOverrideCamera);
         Manager::s_Instance->mCameras[Manager::s_Instance->mOverrideCameraIndex].Update(1);
     }
     Sequence* sequence = Manager::s_Instance->GetCurrentSequence();
@@ -2515,13 +2523,15 @@ void Manager::StartMovie() {
         case 1421:
         case 1510:
         case 9901: {
-            atn::RenderConfig::instance_->SetGammaValue(MAX(atn::RenderConfig::instance_->GetGammaValue(),
-                                                            MIN(atn::RenderConfig::instance_->GetGammaValue() + 1, 11)));
+            atn::RenderConfig::instance_->SetGammaValue(
+                MAX(atn::RenderConfig::instance_->GetGammaValue(),
+                    MIN(atn::RenderConfig::instance_->GetGammaValue() + 1, 11)));
             break;
         }
         case 2004: {
-            atn::RenderConfig::instance_->SetGammaValue(MAX(atn::RenderConfig::instance_->GetGammaValue(),
-                                                            MIN(atn::RenderConfig::instance_->GetGammaValue() + 2, 12)));
+            atn::RenderConfig::instance_->SetGammaValue(
+                MAX(atn::RenderConfig::instance_->GetGammaValue(),
+                    MIN(atn::RenderConfig::instance_->GetGammaValue() + 2, 12)));
             break;
         }
         }

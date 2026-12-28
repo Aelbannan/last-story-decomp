@@ -44,7 +44,8 @@ public:
 
     void UpdateMove();                     // 0x8027EB14, name descriptive: moves
     void SelectAction();                   // 0x8027F504, name descriptive: chooses the next action
-    void UpdateWallEffect();               // 0x8027F69C, name descriptive: sound and smoke where a leg goes through a wall
+    // 0x8027F69C, name descriptive: sound and smoke where a leg goes through a wall
+    void UpdateWallEffect();
     void UpdateJump();                     // 0x8027F8A8, name descriptive: action 4: jumps up
     void UpdateNeedle();                   // 0x8027FA7C, name descriptive: action 5: needle attack
     void UpdateRun();                      // 0x80280184, name descriptive: action 6: runs
@@ -53,9 +54,12 @@ public:
     void StartTackle(CharaTask* target);   // 0x80281344, name descriptive: starts action 3
     void StartJump(CharaTask* target, int next);  // 0x80281634, name descriptive: starts action 4
     void StartNeedle(CharaTask* target);   // 0x80281924, name descriptive: starts action 5
-    void StartRunToNeedlePoint();          // 0x80281ED8, name descriptive: starts action 7: runs to the first needle point
-    void StartRunAway();                   // 0x80281F88, name descriptive: starts action 8: runs away along the outer points
-    int StartTurn(CharaTask* target, int next);  // 0x802826A0, name descriptive: starts action 9 if the target is not in front
+    // 0x80281ED8, name descriptive: starts action 7: runs to the first needle point
+    void StartRunToNeedlePoint();
+    // 0x80281F88, name descriptive: starts action 8: runs away along the outer points
+    void StartRunAway();
+    // 0x802826A0, name descriptive: starts action 9 if the target is not in front
+    int StartTurn(CharaTask* target, int next);
     void StartDeath();  // 0x802829DC, name descriptive: starts action 10: dies
 
     atn::LH_Binary mParamFile;       // +0x14B0, constructed at 0x8027C9C8
@@ -80,7 +84,8 @@ public:
     const db::Skill* mDashSkill;          // +0x1514, 0x8027CA38, "DashSkillID"
     const db::Skill* mNeedleSkill;        // +0x1518, 0x8027CA3C, "NeedleSkillID"
     int mIsRunning;                       // +0x151C, 0x8027CA40
-    int mStepTimer;                       // +0x1520, 0x8027CA44: frames of the current step of the jump or the needle; -1 before the jump
+    int mStepTimer;                       // +0x1520, 0x8027CA44: frames of the current step of the jump or the needle;
+                                          // -1 before the jump
     int mAttackCount;                     // +0x1524, 0x8027CA48
     int mActionAfterJump;                 // +0x1528, 0x8027CA4C
     int mNeedleCount;                     // +0x152C, 0x8027CA50

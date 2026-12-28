@@ -67,7 +67,8 @@ public:
     // Methods, by address. The names are descriptive.
     void fn_8029DB54();                      // empty
     void MoveToHoverHeight();                // 0x8029DB58, name descriptive: moves to the hover height
-    void TurnToTarget(float speed);          // 0x8029DBE0, name descriptive: turns to the target, 3 degrees per frame for speed 1
+    // 0x8029DBE0, name descriptive: turns to the target, 3 degrees per frame for speed 1
+    void TurnToTarget(float speed);
     void SelectAirAction();                  // 0x8029E950, name descriptive: chooses the next action in the air
     void SelectGroundAction(int force);      // 0x8029F148, name descriptive: chooses the next action on the ground
     bool fn_8029F3F4();                      // always true
@@ -80,7 +81,8 @@ public:
     void UpdateClaw();                       // 0x802A0818, name descriptive: mode 15: claw
     void UpdateGroundTurn();                 // 0x802A0B00, name descriptive: mode 16: turn on the ground
     void UpdateBreath();                     // 0x802A118C, name descriptive: mode 17: breath
-    void UpdateRoar();                       // 0x802A16A4, name descriptive: mode 18: roar, starts the second half of the battle
+    // 0x802A16A4, name descriptive: mode 18: roar, starts the second half of the battle
+    void UpdateRoar();
     void UpdateArrival();                    // 0x802A17CC, name descriptive: mode 19: arrival
     void UpdateGroundWait();                 // 0x802A19B0, name descriptive: mode 13: waits on the ground
     void UpdateTakeOff();                    // 0x802A1BFC, name descriptive: mode 14: takes off
@@ -91,7 +93,8 @@ public:
     void StartTackle();                      // 0x802A2600, name descriptive: starts the tackle
     void StartClaw();                        // 0x802A2790, name descriptive: starts the claw
     void StartGroundTurn();                  // 0x802A2A68, name descriptive: starts the turn to the target
-    void StartOutsideTurn();                 // 0x802A2F48, name descriptive: starts the turn to the outside, with a breath at the end
+    // 0x802A2F48, name descriptive: starts the turn to the outside, with a breath at the end
+    void StartOutsideTurn();
     void StartBreath();                      // 0x802A325C, name descriptive: starts the breath
     void StartRoar();                        // 0x802A3520, name descriptive: starts the roar
     void StartTakeOff(int next);             // 0x802A35B0, name descriptive: starts to take off
@@ -101,7 +104,8 @@ public:
     bool SetChargeSkill(const db::Skill* skill);  // 0x802A3D6C, name descriptive: selects the skill that is charged
     void ShootLasers(int leaderOnly);        // 0x802A3D80, name descriptive: shoots one laser at every target
     int FindNearHoverPoint(int unused);      // 0x802A4194, name descriptive: finds the hover point nearest to the enemy
-    int FindFarHoverPoint();                 // 0x802A42CC, name descriptive: finds the one farthest from the target; is it another one
+    // 0x802A42CC, name descriptive: finds the one farthest from the target; is it another one
+    int FindFarHoverPoint();
     bool IsInAir();                          // 0x802A49C8, name descriptive: is it in the air
 
     void InitMindows();                      // removed by the linker, see the source

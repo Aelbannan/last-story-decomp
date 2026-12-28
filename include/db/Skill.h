@@ -58,8 +58,8 @@ struct SkillBase {
 
     SkillBase();  // 0x8021A4E0
 
-    // 0x80219F84, name descriptive: reads the common columns. buffer and text are the memory for the texts of all records, the
-    // last two parameters count what is used of them.
+    // 0x80219F84, name descriptive: reads the common columns. buffer and text are the memory for the texts of all
+    // records, the last two parameters count what is used of them.
     void ReadParam(atn::Csv& csv, int version, char* buffer, wchar_t* text, int& bufferSize, int& textSize);
     // 0x80219F1C, name descriptive: adds the space for the two texts of one record.
     static void CountTextSize(atn::CsvU& csv, int& bufferSize, int& textSize);

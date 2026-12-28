@@ -244,8 +244,8 @@ void FindFixedValues(EffectFile* file, EffectSub* sub) {
             }
             if ((sub->mCurveFlags[i] & CURVE_FLAG_ORBIT_ROTATION) != CURVE_FLAG_ORBIT_ROTATION &&
                 0.0f == param->mOrbitRotationAdd.x && 0.0f == param->mOrbitRotationAdd.y &&
-                0.0f == param->mOrbitRotationAdd.z && 1.0f == param->mOrbitRotationScale.x && 1.0f == param->mOrbitRotationScale.y &&
-                1.0f == param->mOrbitRotationScale.z) {
+                0.0f == param->mOrbitRotationAdd.z && 1.0f == param->mOrbitRotationScale.x &&
+                1.0f == param->mOrbitRotationScale.y && 1.0f == param->mOrbitRotationScale.z) {
                 sub->mFixedFlags[i] |= EffectSub::FIXED_ORBIT_ROTATION;
             }
         }

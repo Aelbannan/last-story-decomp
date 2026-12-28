@@ -29,7 +29,8 @@ struct GimmickPoint;
 
 // Argument of Damaged, cleared and given a damage value by gmk::LandMine (0x80421048). sizeof 0x30.
 // The name is descriptive.
-// Names of members and nested types: a word of the csv file or of the debug menu is real, every other one is descriptive.
+// Names of members and nested types: a word of the csv file or of the debug menu is real,
+// every other one is descriptive.
 // The same is true for the functions, apart from those that the RSO names.
 // The names of the members are descriptive, unless a comment says something else.
 struct GimmickDamageParam {
@@ -50,7 +51,8 @@ struct GimmickDamageParam {
 // For Start in slot 8:
 // Follows the public decompilation of the European version (TheSoraHD/TheLastStoryDecomp, CC0).
 // The members are public because Item, GimmickManager and the game scenes access them directly.
-// Names of members and nested types: a word of the csv file or of the debug menu is real, every other one is descriptive.
+// Names of members and nested types: a word of the csv file or of the debug menu is real,
+// every other one is descriptive.
 // The same is true for the functions, apart from those that the RSO names.
 // The names of the members are descriptive, unless a comment says something else.
 class GimmickCommon : public atn::Task {
@@ -139,8 +141,10 @@ public:
     void MakeNameKey(char* buf);                          // 0x803EC758
     void Update(atn::Model& model, int calcMatrix);       // 0x803ED0D4, writes the gimmick transform to the model
     void UpdateModelBase(atn::ModelBase& model, int calcMatrix);  // the same for a model without motions
-    void ReadModelAttributes(atn::ModelBase* model, atn::CsvTab* csv);  // 0x803EC7A0, name descriptive: reads the model attribute columns
-    void UpdateMotion(atn::Model* model);                 // 0x803ED5D0, name descriptive: advances the motion and its motion commands
+    // 0x803EC7A0, name descriptive: reads the model attribute columns
+    void ReadModelAttributes(atn::ModelBase* model, atn::CsvTab* csv);
+    // 0x803ED5D0, name descriptive: advances the motion and its motion commands
+    void UpdateMotion(atn::Model* model);
     void DrawModelBase(atn::ModelBase* model);            // the same for a model without motions
     void DrawModel(atn::Model* model);                    // 0x803ED774, name descriptive: draws the model if visible
     void AppendToList(GimmickCommon* gimmick);            // appends gimmick to the list that starts here

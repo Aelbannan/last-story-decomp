@@ -100,7 +100,8 @@ static void LoadLayouts(HBMDataInfo* info) {
     info->messageFlag = FALSE;
 }
 
-// 0x80440DC0, name descriptive: moves the pointer with the control pad of the classic controller, returns whether it is pressed
+// 0x80440DC0, name descriptive: moves the pointer with the control pad of the classic controller,
+// returns whether it is pressed
 static BOOL MovePointerByKeys(u32 hold, Vec2* pos) {
     const float speed = 0.0703125f;
     const float diagonalSpeed = speed * 0.7071f;

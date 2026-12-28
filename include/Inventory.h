@@ -104,16 +104,19 @@ public:
     static void Initialize();   // 0x80442F10: creates instance_
     static void Destroy();      // 0x80442F68: deletes it
     // Weak functions, the names are descriptive.
-    atn::static_vector<CharaExpData, 8>& GetMemberExps() { return mMemberExps; }  // inlined in 0x800F0D14 and 0x803D83A8; the name is descriptive
+    // inlined in 0x800F0D14 and 0x803D83A8; the name is descriptive
+    atn::static_vector<CharaExpData, 8>& GetMemberExps() { return mMemberExps; }
     int GetPlayerOrder(int index) const { return mPlayerTypes[index]; }  // inlined, name in LastWorld_tools.rso
-    static Inventory* Order() { return instance_; }                          // 0x801D80B4, name in LastWorld_tools.rso, assigned by elimination
+    // 0x801D80B4, name in LastWorld_tools.rso, assigned by elimination
+    static Inventory* Order() { return instance_; }
     const CharaExpData& GetLearnResult() const { return mLearnResult; }
     PlayerEquipInfo& GetEquipInfo(int no) { return mEquipInfos[no]; }  // 0x801D80A0
 
     int IsLoading();             // 0x8044386C: is mFile still loading
     void SetNewestItem(int id);  // 0x804438E0, name descriptive: makes the item the newest one
     // 0x804439FC: adds num items and returns the number added. force: a weapon always succeeds; upgrade: the chance of
-    // a weapon comes from its upgrade; limit: never more than ten of a weapon or armor. The names of the parameters are descriptive.
+    // a weapon comes from its upgrade; limit: never more than ten of a weapon or armor.
+    // The names of the parameters are descriptive.
     int AddItem(int id, int num, int force, int upgrade, int* success, int limit, int newest);
     int SubItem(int id, int num);                  // 0x8044441C: takes up to num items away, returns the number
     int GetItemNum(int id) const;                  // 0x804444E8, -1 if there is no such item
@@ -128,12 +131,14 @@ public:
     // 0x80448B80: is the current map between two maps ("dg001_02", "to_dg003" or "any"). The names are descriptive.
     int IsMapBetween(const char* from, const char* to);
     int GetWeaponRate(int id) const;  // 0x80448F9C, name descriptive: chance in percent to get a weapon
-    // 0x80444020, name descriptive: gives the contents of a treasure box; index -1 draws one. player: who opens it. The other pointers
-    // return the item, its number and if it could be added.
+    // 0x80444020, name descriptive: gives the contents of a treasure box; index -1 draws one. player: who opens it. The
+    // other pointers return the item, its number and if it could be added.
     int AddTreasureBoxItem(int treasureId, int showMessage, int index, const PlayerTask* player, int force, int* itemId,
                            int* num, int* success);
-    int FindItemIdBySkill(int kind, int value) const;  // 0x804446BC, name descriptive: id of the item with these mMenuCategory and mSkillId, or 0
-    int GetColorItemId(int no) const;              // 0x80444828, name descriptive: id of the item with the name db 0x8020BD3C gives
+    // 0x804446BC, name descriptive: id of the item with these mMenuCategory and mSkillId, or 0
+    int FindItemIdBySkill(int kind, int value) const;
+    // 0x80444828, name descriptive: id of the item with the name db 0x8020BD3C gives
+    int GetColorItemId(int no) const;
     int GetEffectColorItemId(int no) const;        // 0x8044493C, name descriptive: the same with 0x8020BD78
     int GetInvisibleItemId(int no) const;          // 0x80444A50, name descriptive: the same with 0x8020BDAC
     // Inlined in 0x801D19F0; the name is descriptive.
@@ -150,7 +155,8 @@ public:
         }
         return mItems[index].mFlags;
     }
-    // Inlined in 0x804439FC. AddLostWeapon (0x8044D404) does the same, but takes the id by reference and gives other code there.
+    // Inlined in 0x804439FC. AddLostWeapon (0x8044D404) does the same,
+    // but takes the id by reference and gives other code there.
     void AddLostItem(int id) {
         const db::Item* item = db::GetItem(id);
         if (item != 0 && item->mMenuCategory == db::Item::CATEGORY_WEAPON && !mOverflowItems.full()) {
@@ -158,7 +164,8 @@ public:
         }
     }
 
-    static int GetItemMessage(wchar_t* text, int id, int num, int showName);  // 0x80444CF8, name descriptive: message for a found item
+    // 0x80444CF8, name descriptive: message for a found item
+    static int GetItemMessage(wchar_t* text, int id, int num, int showName);
     static int GetRandomGold(const CharaTask* player);                     // 0x80444EFC: money in a treasure box
     unsigned int GetTreasureBoxItemPatternFlag() const;  // 0x8044909C: flags for db::TreasureBoxParam::CalcPatternIndex
     void UseDoping(const db::Item* item, int no);  // 0x804490E0, name descriptive: uses a doping item on member no
@@ -178,7 +185,8 @@ public:
     void EquipProtectorByPlayerType(int slot, int number, int colorNo, int no);  // 0x8044D0DC: the same
     void EquipWeapon(int slot, int number, int color, int charaId);  // 0x8044D104: sets a weapon
     void EquipWeaponByPlayerType(int slot, int number, int color, int no);  // 0x8044D184: the same
-    int GetEquipProtectorColor(int slot, int charaId) const;  // 0x8044D1A4, name descriptive: PlayerEquipInfo::Param::mColorNo of an armor, -1 for another character
+    // 0x8044D1A4, name descriptive: PlayerEquipInfo::Param::mColorNo of an armor, -1 for another character
+    int GetEquipProtectorColor(int slot, int charaId) const;
     int GetEquipProtector(int slot, int charaId);  // 0x8044D208, name descriptive: number of an armor
     int GetEquipWeapon(int slot, int charaId) const;  // 0x8044D3A0, name descriptive: number of a weapon
     // The items that could not be added.
@@ -201,7 +209,8 @@ public:
     CostumeEditParamSet& GetCostumeEditParams(int index) { return mCostumeEditParams[index]; }
     ColorSet& GetSavedColors(int index) { return mSavedColors[index]; }
 
-    CharaStatus& GetPlayerStatusInfo(int playerType) { return mStatus[playerType]; }  // 0x805282AC, name in LastWorld_tools.rso
+    // 0x805282AC, name in LastWorld_tools.rso
+    CharaStatus& GetPlayerStatusInfo(int playerType) { return mStatus[playerType]; }
 
     // Map that the chances of an item are taken from in place of the current one. Inlined at 0x8043845C; the name is
     // descriptive.

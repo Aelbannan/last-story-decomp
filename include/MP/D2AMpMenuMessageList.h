@@ -19,7 +19,8 @@ namespace MP {
 class D2AMpMenuMessageList : public atn::Task {
 public:
     static D2AMpMenuMessageList* GetInstance() { return gD2AMpMenuMessageList; }  // 0x804D5FCC, weak
-    static D2AMpMenuMessageList* CreateInstance(atn::Task* parent);  // 0x804C2FF8, name descriptive: creates the instance when needed
+    // 0x804C2FF8, name descriptive: creates the instance when needed
+    static D2AMpMenuMessageList* CreateInstance(atn::Task* parent);
 
     explicit D2AMpMenuMessageList(atn::Task* parent);  // 0x804C3060
     virtual ~D2AMpMenuMessageList();                   // slot 0, 0x804C319C

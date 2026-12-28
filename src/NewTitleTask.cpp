@@ -77,11 +77,12 @@ NewTitleTask* NewTitleTask::SetTask(atn::Task* parent, int titleNo) {
 }
 
 NewTitleTask::NewTitleTask(atn::Task* parent, int titleNo)
-    : Task(parent), mUi(0), mCamera(atn::Camera::CAM_TYPE_0, atn::Camera::CAM_PROJECTION_0), mMap(0),
-      mTitleNo(titleNo), mIsLogoBgmStarted(0), mQueryStep(0), mState(0), mLastState(0), mCursorIndex(0), mMenuIndex(0), mNoSaveData(1), mFadeColor(0),
-      mFreeCamera(0), mCameraPos(13.7977f, 19.7862f, 33.8753f), mCameraTarget(-73.4619f, 21.8608f, -115.7171f),
-      mUnk334(-17.5f, -3.0f, -47.0f), mCameraAngle(atn::math::DegreeToRadian(60.0f)), mAspectOfs(0.22f), mLoadBackground(0), mSaveBackground(0), mButtonHoldFrame(0),
-      mShowTitleText(0) {
+    : Task(parent), mUi(0), mCamera(atn::Camera::CAM_TYPE_0, atn::Camera::CAM_PROJECTION_0), mMap(0), mTitleNo(titleNo),
+      mIsLogoBgmStarted(0), mQueryStep(0), mState(0), mLastState(0), mCursorIndex(0), mMenuIndex(0), mNoSaveData(1),
+      mFadeColor(0), mFreeCamera(0), mCameraPos(13.7977f, 19.7862f, 33.8753f),
+      mCameraTarget(-73.4619f, 21.8608f, -115.7171f), mUnk334(-17.5f, -3.0f, -47.0f),
+      mCameraAngle(atn::math::DegreeToRadian(60.0f)), mAspectOfs(0.22f), mLoadBackground(0), mSaveBackground(0),
+      mButtonHoldFrame(0), mShowTitleText(0) {
     mGimmicks.clear();
     mIsAreaChange = 0;
     mAreaIndex = 0;
@@ -234,8 +235,8 @@ bool NewTitleTask::Query() {
             mTitleParamFile.LoadRequest(param);
         }
     } else if (mQueryStep == 1) {
-        if (IsChildTaskAllQueried() && !atn::SE::IsLoadingBank(0) && !mTitleParamFile.IsLoading() && !mLogoEfp.IsLoading() &&
-            !mTitleEfp.IsLoading()) {
+        if (IsChildTaskAllQueried() && !atn::SE::IsLoadingBank(0) && !mTitleParamFile.IsLoading() &&
+            !mLogoEfp.IsLoading() && !mTitleEfp.IsLoading()) {
             mQueryStep++;
             ParseTitleParam();
             mLogoBgm.Load("BGM_SYST001", 0);
@@ -1162,16 +1163,21 @@ void NewTitleTask::Draw() {
     atn::DrawHelper* helper = atn::DrawHelper::instance_;
     if (helper != 0) {
         if (mShowTitleText != 0 && mState == STATE_LOGO) {
-            atn::DrawHelper::instance_->DrawFont(439.0f, 60.0f, -1000.0f, 16.0f, 16.0f, Config::instance_->mTitleText.c_str(),
-                                                 0xFF000000, true, 1, 0.0f, false);
-            atn::DrawHelper::instance_->DrawFont(440.0f, 59.0f, -1000.0f, 16.0f, 16.0f, Config::instance_->mTitleText.c_str(),
-                                                 0xFF000000, true, 1, 0.0f, false);
-            atn::DrawHelper::instance_->DrawFont(441.0f, 60.0f, -1000.0f, 16.0f, 16.0f, Config::instance_->mTitleText.c_str(),
-                                                 0xFF000000, true, 1, 0.0f, false);
-            atn::DrawHelper::instance_->DrawFont(440.0f, 61.0f, -1000.0f, 16.0f, 16.0f, Config::instance_->mTitleText.c_str(),
-                                                 0xFF000000, true, 1, 0.0f, false);
-            atn::DrawHelper::instance_->DrawFont(440.0f, 60.0f, -1000.0f, 16.0f, 16.0f, Config::instance_->mTitleText.c_str(),
-                                                 0xFFFFFFFF, true, 1, 0.0f, false);
+            atn::DrawHelper::instance_->DrawFont(439.0f, 60.0f, -1000.0f, 16.0f, 16.0f,
+                                                 Config::instance_->mTitleText.c_str(), 0xFF000000, true, 1, 0.0f,
+                                                 false);
+            atn::DrawHelper::instance_->DrawFont(440.0f, 59.0f, -1000.0f, 16.0f, 16.0f,
+                                                 Config::instance_->mTitleText.c_str(), 0xFF000000, true, 1, 0.0f,
+                                                 false);
+            atn::DrawHelper::instance_->DrawFont(441.0f, 60.0f, -1000.0f, 16.0f, 16.0f,
+                                                 Config::instance_->mTitleText.c_str(), 0xFF000000, true, 1, 0.0f,
+                                                 false);
+            atn::DrawHelper::instance_->DrawFont(440.0f, 61.0f, -1000.0f, 16.0f, 16.0f,
+                                                 Config::instance_->mTitleText.c_str(), 0xFF000000, true, 1, 0.0f,
+                                                 false);
+            atn::DrawHelper::instance_->DrawFont(440.0f, 60.0f, -1000.0f, 16.0f, 16.0f,
+                                                 Config::instance_->mTitleText.c_str(), 0xFFFFFFFF, true, 1, 0.0f,
+                                                 false);
         }
 
         if (mCurrentDamageEff != 0) {

@@ -65,8 +65,10 @@ const WindyItemTable* GetWindyItemTable(int chapter);       // 0x8021D990, name 
 const MerchantItemTable* GetMerchantItemTable(int chapter);  // 0x8021DE88, name descriptive: 0 if there is none
 
 // These choose an item by chance and return 0 if there is none.
-int DrawRandomItem(const RandomItemTable* table, int* itemId, char* name, int level);  // 0x8021D770, name descriptive: name may be 0
+// 0x8021D770, name descriptive: name may be 0
+int DrawRandomItem(const RandomItemTable* table, int* itemId, char* name, int level);
 int DrawRandomItem(const WindyItemTable* table, int* itemId, char* name, int level);  // 0x8021D9D4, name descriptive
-int DrawMerchantItem(const MerchantItemTable* table, int* itemId, int* num, int* price);        // 0x8021DECC, name descriptive
+// 0x8021DECC, name descriptive
+int DrawMerchantItem(const MerchantItemTable* table, int* itemId, int* num, int* price);
 
 #endif  // DB_RANDOMITEMTABLE_H

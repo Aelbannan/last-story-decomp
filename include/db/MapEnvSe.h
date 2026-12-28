@@ -38,9 +38,13 @@ struct LoadingEnvSe {
 
 void LoadMapEnvSe();  // 0x802144A8, name descriptive: reads both files
 const db::LoadingEnvSe* GetLoadingEnvSe(int mapType, int mapNo, int subNo, int no);  // 0x80214ED4, name descriptive
-const db::LoadingEnvSe* GetLoadingEnvSeBySoundId(unsigned int soundId);   // 0x80214F38, name descriptive: 0 if there is none
-unsigned int GetMapEnvSeSoundId(int mapType, int mapNo, int subNo, int no);  // 0x80214F80, name descriptive: sound of the map, the first one by default
-int GetLoadingEnvSeGroupName(const db::LoadingEnvSe* se, char* dest);     // 0x80215018, name descriptive: name of the group; 0 without a name
-int GetLoadingEnvSeName(const db::LoadingEnvSe* se, char* dest);          // 0x80215084, name descriptive: name of the sound; 0 without a name
+// 0x80214F38, name descriptive: 0 if there is none
+const db::LoadingEnvSe* GetLoadingEnvSeBySoundId(unsigned int soundId);
+// 0x80214F80, name descriptive: sound of the map, the first one by default
+unsigned int GetMapEnvSeSoundId(int mapType, int mapNo, int subNo, int no);
+// 0x80215018, name descriptive: name of the group; 0 without a name
+int GetLoadingEnvSeGroupName(const db::LoadingEnvSe* se, char* dest);
+// 0x80215084, name descriptive: name of the sound; 0 without a name
+int GetLoadingEnvSeName(const db::LoadingEnvSe* se, char* dest);
 
 #endif  // DB_MAPENVSE_H

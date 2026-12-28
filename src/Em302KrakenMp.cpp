@@ -723,8 +723,8 @@ void Em302KrakenMp::UpdateShadesAttack() {
         mAttackPosition.x += 0.3f;
         mAttackPosition.z += 0.3f;
         for (int i = 0; i < EFFECT_OFFSET_COUNT; i++) {
-            BattleTask::Order()->Explode(this, db::GetSkill(1814), 0, mAttackPosition + sEffectOffsets[i], mRotation, 0.0f, 0,
-                                           30, -1, -1, 1.0f);
+            BattleTask::Order()->Explode(this, db::GetSkill(1814), 0, mAttackPosition + sEffectOffsets[i], mRotation,
+                                         0.0f, 0, 30, -1, -1, 1.0f);
             atn::eff::nbEffGroup(this, 500);
             atn::EffectManager::instance_->PlayEfp(mBu023Efp, mAttackPosition, atn::constant::VEC3_ZERO, 1.0f);
         }
@@ -734,8 +734,8 @@ void Em302KrakenMp::UpdateShadesAttack() {
     }
     if (mActionTimer == 65) {
         for (int i = 0; i < EFFECT_OFFSET_COUNT; i++) {
-            BattleTask::instance_->Explode(this, skill, mHitId, mAttackPosition + sEffectOffsets[i], mRotation, 0.0f, 0, 30, -1,
-                                           -1, 1.0f);
+            BattleTask::instance_->Explode(this, skill, mHitId, mAttackPosition + sEffectOffsets[i], mRotation, 0.0f, 0,
+                                           30, -1, -1, 1.0f);
         }
         atn::SE::Play("SE_EM301_002", mAttackPosition, 1.0f, 0, -1);
     }

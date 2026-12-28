@@ -15,7 +15,8 @@ namespace gs {
 struct NpcSetPoint;
 }
 
-// One foot of the kraken. sizeof 0x1510 (operator new before 0x805A5AB8). Constructor 0x802E211C, destructor 0x802E2270, vtable 0x80787160.
+// One foot of the kraken. sizeof 0x1510 (operator new before 0x805A5AB8). Constructor 0x802E211C, destructor
+// 0x802E2270, vtable 0x80787160.
 // A member typed int that is only ever cleared or tested may be a pointer or a flag; addresses name one access.
 // Member names: a word of the csv file, the debug menu or the user data is real, every other name is descriptive. An
 // effect has the name of its file.
@@ -42,8 +43,10 @@ public:
     virtual void ControlDead();                     // slot 57 0x802E58C8
 
     // The names are descriptive.
-    bool IsNotAttacking() const;               // 0x802E2328, name descriptive: is it dead or not taking part in an attack of the kraken
-    float GetCameraShake();                 // 0x802E2360, name descriptive: shake of the camera, by the distance to the player
+    // 0x802E2328, name descriptive: is it dead or not taking part in an attack of the kraken
+    bool IsNotAttacking() const;
+    // 0x802E2360, name descriptive: shake of the camera, by the distance to the player
+    float GetCameraShake();
     void SetKraken(Em302Kraken* kraken);    // 0x802E2468, name descriptive: stores mKraken
     void ReadParameter(const char* str, unsigned int len);  // 0x802E2640, name descriptive: reads the csv file
     void SelectTarget();                    // 0x802E3604, name descriptive: selects the target

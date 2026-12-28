@@ -78,7 +78,8 @@ const char* Cut::GetSkipTypeName(int type) const {
 }
 
 // Removed by the linker. Reconstructed from the three errors of basic_string at 0x8075DC3B, behind the texts of the
-// function above and in front of __sinit; Channel, Section, Label and Action have the same with a "."; the name and body are not proven.
+// function above and in front of __sinit; Channel, Section, Label and Action have the same with a ".";
+// the name and body are not proven.
 std::string GetFullName(const Cut* cut) {
     return cut->GetName();
 }

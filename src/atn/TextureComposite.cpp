@@ -33,7 +33,8 @@ inline void SwizzleBlock(unsigned char* dst, const unsigned char* src) {
     dst[7] = SwizzleIndices(src[7]);
 }
 
-// Index of the block at a position. Inferred: the code of the second loop below asks for an unsigned width; name descriptive.
+// Index of the block at a position. Inferred: the code of the second loop below
+// asks for an unsigned width; name descriptive.
 inline int GetBlockIndex(int x, int y, unsigned int width) {
     int line = y * width;
     return x + line;

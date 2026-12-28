@@ -13,8 +13,8 @@ class Matrix3x4 {
 public:
     Matrix3x4() {}
     // Inline asm like the one of operator=; the game's copies do not go through that function. Both use pointers to
-    // float: with pointers to the class every copy counts one instruction more for the scheduler and the registers of the
-    // copy loops are swapped (0x80513EC8, 0x80090C58).
+    // float: with pointers to the class every copy counts one instruction more for the scheduler and the registers of
+    // the copy loops are swapped (0x80513EC8, 0x80090C58).
     Matrix3x4(const Matrix3x4& other) {
         register const float* src = (const float*)&other;
         register float* dst = (float*)this;
@@ -119,13 +119,14 @@ public:
     void Translate(const Vector3& translation);  // 0x8010F67C, name descriptive: translation from the right
     void Scale(const Vector3& scale);  // 0x80372754, name descriptive: scaling from the right
     void Scale(float x, float y, float z);
-    // Inlined in CharaTask::Update (0x80146508); the offset is copied, so it is passed by value. The name is descriptive.
+    // Inlined in CharaTask::Update (0x80146508); the offset is copied, so it is passed by value.
+    // The name is descriptive.
     void AddTranslation(Vector3 offset) { SetTranslation(GetTranslation() + offset); }
     void Translate(float x, float y, float z);
     // Inlined in 0x8004B378; the name is descriptive.
     void SetLookAt(const Vector3& position, const Vector3& target, const Vector3& up);
-    // Weak at 0x8008CD50: first this matrix and then the other one. Probably the real operator* of the game, because the
-    // vectors are written in front of the matrix too.
+    // Weak at 0x8008CD50: first this matrix and then the other one. Probably the real operator* of the game, because
+    // the vectors are written in front of the matrix too.
     Matrix3x4 GetPreMultiplied(const Matrix3x4& other) const;  // 0x8008CD50, name descriptive
     Matrix3x4& operator*=(const Matrix3x4& other);
     void RotateY(float angle);      // 0x80149624, name descriptive: turns it around the y axis

@@ -47,24 +47,32 @@ public:
 
     CharaPointMove();
 
-    void Reset();                       // 0x8012539C, name descriptive: back to no destination
-    bool IsValid() const;               // 0x80125474, name descriptive: is the destination usable
-    int Start();                        // 0x801255C8, name descriptive: starts the way to the destination that was set
-    void Update();                      // 0x80126214, name descriptive: per-frame update
-    void Stop(int keepHide, int keepGuard, int keepChant);  // 0x80127D8C, name descriptive: stops; the arguments go to CharaTask::ResetControl
-    float GetDistance() const;          // 0x801279E8, name descriptive: distance to the destination
-    bool StopUnlessKept();              // 0x80127EF4, name descriptive: stops unless bit 0 of mFlags is set
-    void Restart();                     // 0x80128090, name descriptive: sets the same destination again
+    void Reset();                // 0x8012539C, name descriptive: back to no destination
+    bool IsValid() const;        // 0x80125474, name descriptive: is the destination usable
+    int Start();                 // 0x801255C8, name descriptive: starts the way to the destination that was set
+    void Update();               // 0x80126214, name descriptive: per-frame update
+    // 0x80127D8C, name descriptive: stops; the arguments go to CharaTask::ResetControl
+    void Stop(int keepHide, int keepGuard, int keepChant);
+    float GetDistance() const;   // 0x801279E8, name descriptive: distance to the destination
+    bool StopUnlessKept();       // 0x80127EF4, name descriptive: stops unless bit 0 of mFlags is set
+    void Restart();              // 0x80128090, name descriptive: sets the same destination again
     // Each sets a destination. position is the present position, flags goes to mFlags.
-    void SetPoint(int no, const atn::Vector3& position, int flags);              // 0x80128508, name descriptive: point of GameScene::mMovePointList, from 1
-    void StartHidePoint(int no, const atn::Vector3& position, int flags);        // 0x801286F0, name descriptive: point of GameScene::mHidePointList, from 1
-    void SetWarpPoint(int id, const atn::Vector3& position, int flags);          // 0x80128818, name descriptive: gs::WarpPoint by id
+    // 0x80128508, name descriptive: point of GameScene::mMovePointList, from 1
+    void SetPoint(int no, const atn::Vector3& position, int flags);
+    // 0x801286F0, name descriptive: point of GameScene::mHidePointList, from 1
+    void StartHidePoint(int no, const atn::Vector3& position, int flags);
+    // 0x80128818, name descriptive: gs::WarpPoint by id
+    void SetWarpPoint(int id, const atn::Vector3& position, int flags);
     void SetTarget(CharaTask* target, const atn::Vector3& position, int flags);  // 0x80128930, name descriptive
-    void SetPosition(const atn::Vector3& target, const atn::Vector3& position, float rotationY, int flags);  // 0x80128A30, name descriptive
-    void SetTargetDistance(CharaTask* target, const atn::Vector3& position, float distance, int flags);  // 0x80128B20, name descriptive
-    void SetTargetAngle(CharaTask* target, const atn::Vector3& position, float rotationY, int flags);  // 0x80128C08, name descriptive
-    bool CanGoStraight() const;         // 0x80128CF8, name descriptive: can the owner walk to the destination in a straight line
-    void GoToDestination();             // 0x80129144, name descriptive: leaves the points and goes to the destination itself
+    // 0x80128A30, name descriptive
+    void SetPosition(const atn::Vector3& target, const atn::Vector3& position, float rotationY, int flags);
+    // 0x80128B20, name descriptive
+    void SetTargetDistance(CharaTask* target, const atn::Vector3& position, float distance, int flags);
+    // 0x80128C08, name descriptive
+    void SetTargetAngle(CharaTask* target, const atn::Vector3& position, float rotationY, int flags);
+    // 0x80128CF8, name descriptive: can the owner walk to the destination in a straight line
+    bool CanGoStraight() const;
+    void GoToDestination();      // 0x80129144, name descriptive: leaves the points and goes to the destination itself
     Section FindSection(int start, int end);  // 0x80129670, name descriptive: between two points, from 1
 
     // Position of the point no for the owner. Inlined at every use; the name is descriptive.

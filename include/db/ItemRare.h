@@ -50,8 +50,9 @@ int IsRareItem(const Item* item, int mapType, int mapNo, int subNo);
 
 // Splits a name like "ws001"; 0 without a name.
 int ParseItemName(const char* name, int& type, int& kind, int& no);  // 0x80212F68, name descriptive
-void LoadItemRare();                                                    // 0x802130BC, name descriptive: reads the file
-const db::ItemRare* GetItemRare(int mapType, int mapNo, int subNo);     // 0x80213B08, name descriptive: 0 if there is none
-int IsRareItemById(int id, int mapType, int mapNo, int subNo);          // 0x80213B78, name descriptive: the same as db::IsRareItem for an item id
+void LoadItemRare();                                                 // 0x802130BC, name descriptive: reads the file
+const db::ItemRare* GetItemRare(int mapType, int mapNo, int subNo);  // 0x80213B08, name descriptive: 0 if there is none
+// 0x80213B78, name descriptive: the same as db::IsRareItem for an item id
+int IsRareItemById(int id, int mapType, int mapNo, int subNo);
 
 #endif  // DB_ITEMRARE_H

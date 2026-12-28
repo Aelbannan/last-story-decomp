@@ -13,8 +13,8 @@ namespace atn {
 
 namespace {
 
-// Head of the directory tree. The directories, the offsets of the directory names, those of the file names and the names
-// follow. The names are descriptive.
+// Head of the directory tree. The directories, the offsets of the directory names, those of the file names and the
+// names follow. The names are descriptive.
 struct DirectoryHeader {
     int mUnk00;     // +0x00, never used
     int mUnk04;     // +0x04, never used
@@ -111,7 +111,8 @@ const char* PackFile::GetData(int index) const {
 }
 
 // Removed by the linker. Reconstructed from the string "pfs" at 0x80755B88, which stands in front of the strings of
-// 0x8046FD7C, and from mHasDirectory and mDirectory, which no function left in the game fills. The name and body are not proven.
+// 0x8046FD7C, and from mHasDirectory and mDirectory, which no function left in the game fills.
+// The name and body are not proven.
 void PackFile::LoadDirectory() {
     std::string path = mName.c_str();
     FileChangeExtension(path, "pfs");

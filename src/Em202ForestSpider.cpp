@@ -36,12 +36,13 @@ static const char* const LEG_SE = "SE_DG001_014";
 static const char* const LEG_SE_GROUP = "GROUP_DG001";
 
 Em202ForestSpider::Em202ForestSpider(atn::Task* parent, const gs::NpcSetPoint* point)
-    : EnemyTask(parent, point->mCharaId), mReinforceCenter(0), mTarget(0), mActionTimer(0), mThreadWait(0), mTackleCount(0),
-      mAfterTurnAction(0), mTurnProgress(0), mTurnStartRotation(0.0f), mTurnEndRotation(0.0f), mIsReinforceMove(0),
-      mReinforceTimer(1), mLegHitTimer(0), mAttackDist(30.0f), mAttackID(1010), mTackleID(1010), mStopDist(40.0f),
-      mGuardTheta(180.0f), mAttackNum(2), mUnk151C(0), mTackleNum(3), mWaitTime(60), mThreadCutStart(5), mReinforceCount(150),
-      mTargetMagicUser(0), mMagicHitCount(0), mThreadTarget(0), mCaughtChara(0), mCanCutThreads(0), mTurnStep(0.0f), mCheckThreadCut(1),
-      mBodyColor(1.0f, 1.0f, 1.0f, 1.0f), mModelColor(1.0f, 1.0f, 1.0f, 1.0f), mDebugDisp(0) {
+    : EnemyTask(parent, point->mCharaId), mReinforceCenter(0), mTarget(0), mActionTimer(0), mThreadWait(0),
+      mTackleCount(0), mAfterTurnAction(0), mTurnProgress(0), mTurnStartRotation(0.0f), mTurnEndRotation(0.0f),
+      mIsReinforceMove(0), mReinforceTimer(1), mLegHitTimer(0), mAttackDist(30.0f), mAttackID(1010), mTackleID(1010),
+      mStopDist(40.0f), mGuardTheta(180.0f), mAttackNum(2), mUnk151C(0), mTackleNum(3), mWaitTime(60),
+      mThreadCutStart(5), mReinforceCount(150), mTargetMagicUser(0), mMagicHitCount(0), mThreadTarget(0),
+      mCaughtChara(0), mCanCutThreads(0), mTurnStep(0.0f), mCheckThreadCut(1), mBodyColor(1.0f, 1.0f, 1.0f, 1.0f),
+      mModelColor(1.0f, 1.0f, 1.0f, 1.0f), mDebugDisp(0) {
     mBoss = 1;
     mStatus.mBaseParam.mFlags |= CharaParamBase::FLAG_NO_GUARD_MOTION;
     mPullSpeedMax = 0.8f;
@@ -83,8 +84,9 @@ Em202ForestSpider::~Em202ForestSpider() {}
 bool Em202ForestSpider::Query() {
     bool loading = false;
     for (int i = 0; i < 4; i++) {
-        if (mThreads[i].mBs006aEfp.IsLoading() || mThreads[i].mBs006b01Eff.IsLoading() || mThreads[i].mBs006cEfp.IsLoading() ||
-            mThreads[i].mBs00901Eff.IsLoading() || mThreads[i].mBs01001Eff.IsLoading() || mThreads[i].mBs011Efp.IsLoading() ||
+        if (mThreads[i].mBs006aEfp.IsLoading() || mThreads[i].mBs006b01Eff.IsLoading() ||
+            mThreads[i].mBs006cEfp.IsLoading() || mThreads[i].mBs00901Eff.IsLoading() ||
+            mThreads[i].mBs01001Eff.IsLoading() || mThreads[i].mBs011Efp.IsLoading() ||
             mThreads[i].mUc045Efp.IsLoading() || mThreads[i].mBs011dEfp.IsLoading()) {
             loading = true;
             break;
@@ -174,7 +176,8 @@ void Em202ForestSpider::Execute() {
                         if (mThreads[i].mActive != 0) {
                             float radius = 0.7f * player->mSkill->mEffect.mRadius;
                             atn::Segment segment;
-                            atn::Vector3 start = mThreads[i].mChara->GetModel()->GetNodeMatrix("spine")->GetTranslation();
+                            atn::Vector3 start =
+                                mThreads[i].mChara->GetModel()->GetNodeMatrix("spine")->GetTranslation();
                             atn::Vector3 end = mModel.GetNodeMatrix("head")->GetTranslation();
                             atn::Vector3 position(player->mPosition);
                             start.y = 0.0f;
@@ -566,8 +569,8 @@ void Em202ForestSpider::UpdateThread() {
                 } else {
                     CreateThread(player, index, isTarget);
                     atn::eff::nbEffGroup(&mThreads[index], 100);
-                    atn::EffectManager::instance_->PlayEx(&mThreads[index].mBs006b01Eff, -1, 5, &mThreads[index].mHeadMatrix,
-                                                          0, 0, 1.0f, 0, 0, -1, 1);
+                    atn::EffectManager::instance_->PlayEx(&mThreads[index].mBs006b01Eff, -1, 5,
+                                                          &mThreads[index].mHeadMatrix, 0, 0, 1.0f, 0, 0, -1, 1);
                 }
                 if (player != mThreadTarget) {
                     next++;
@@ -1128,7 +1131,8 @@ void Em202ForestSpider::EndThread(int index) {
             atn::eff::nbEffGroup(0, 0);
             atn::EffectManager::instance_->PlayEfp(thread->mBs011dEfp, &thread->mChara->mModel, 1.0f);
             atn::eff::nbEffGroup(0, 0);
-            atn::EffectManager::instance_->PlayEx(&thread->mBs01001Eff, -1, 5, &thread->mLineMatrix, 0, 0, 1.0f, 0, 0, -1, 1);
+            atn::EffectManager::instance_->PlayEx(&thread->mBs01001Eff, -1, 5, &thread->mLineMatrix, 0, 0, 1.0f, 0, 0,
+                                                  -1, 1);
         }
     }
     thread->mHit = 0;
@@ -1198,13 +1202,15 @@ void Em202ForestSpider::UpdateThreads() {
                             thread->mChara->StartThreadCatch(this, thread->mIsTarget);
                             atn::SE::Play("SE_EM202_012", thread->mHeadMatrix.GetTranslation(), 1.0f, 0, -1);
                             atn::EffectManager::GetInstance()->SetGroup(0, 0);
-                            atn::EffectManager::GetInstance()->PlayEfp(thread->mBs006cEfp, 0,
-                                                                       thread->mHeadMatrix.GetTranslation(),
-                                                                       atn::GetRotationFromDirection(thread->mMove), 1.0f);
+                            atn::EffectManager::GetInstance()->PlayEfp(
+                                thread->mBs006cEfp, 0, thread->mHeadMatrix.GetTranslation(),
+                                atn::GetRotationFromDirection(thread->mMove), 1.0f);
                             atn::EffectManager::GetInstance()->SetGroup(thread, 102);
-                            atn::EffectManager::GetInstance()->PlayEfp(thread->mBs011Efp, thread->mChara->GetModel(), 1);
+                            atn::EffectManager::GetInstance()->PlayEfp(thread->mBs011Efp, thread->mChara->GetModel(),
+                                                                       1);
                             atn::EffectManager::GetInstance()->SetGroup(thread, 103);
-                            atn::EffectManager::GetInstance()->PlayEfp(thread->mUc045Efp, thread->mChara->GetModel(), 1);
+                            atn::EffectManager::GetInstance()->PlayEfp(thread->mUc045Efp, thread->mChara->GetModel(),
+                                                                       1);
                         } else {
                             thread->mHeadMatrix.SetTranslation(end);
                         }

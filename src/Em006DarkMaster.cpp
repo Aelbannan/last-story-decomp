@@ -175,8 +175,8 @@ void Em006DarkMaster::SetActionMode(int mode) {
             BattleTask::instance_->PlayWarpEfp(this, &mModel);
         }
         const GameScene* scene = GameTask::instance_ != 0 ? GameTask::instance_->mScene : 0;
-        int no = AIManager::Instance()->FindMovePointInDirection(mPosition, (float)M_PI + mRotation.y, mAIData.mAreaID, 240.0f, 100.0f,
-                                                                 200.0f, 0, -1, 0, GetColliMask(), 1);
+        int no = AIManager::Instance()->FindMovePointInDirection(mPosition, (float)M_PI + mRotation.y, mAIData.mAreaID,
+                                                                 240.0f, 100.0f, 200.0f, 0, -1, 0, GetColliMask(), 1);
         if (no <= 0) {
             no = AIManager::Instance()->FindMovePointInDirection(mPosition, (float)M_PI + mRotation.y, mAIData.mAreaID,
                                                                  240.0f, 30.0f, 200.0f, 0, -1, 0, GetColliMask(), 1);

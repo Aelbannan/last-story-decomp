@@ -7,10 +7,11 @@
 namespace atn {
 
 // Removed by the linker: the classes and functions from here to the constructor of XmlReader. Reconstructed from the
-// strings at 0x80735164 ("&lt;" "&gt;" "=\"" "\"" "\t" "<!--" "-->" "" "/>" "</" and that of a vector that grows) and the
-// weak functions 0x800E0A64-0x800E0C8C and 0x800E19AC (setstate, size() and empty() of a vector of pointers, the parts of
-// a string stream, a string copy); the names and bodies are not proven. XmlNode, XmlElement, XmlAttribute, AddChildNode,
-// GetType, GetName, GetValue and GetChildNodes are names of LastWorld_tools.rso, the others are descriptive.
+// strings at 0x80735164 ("&lt;" "&gt;" "=\"" "\"" "\t" "<!--" "-->" "" "/>" "</" and that of a vector that grows) and
+// the weak functions 0x800E0A64-0x800E0C8C and 0x800E19AC (setstate, size() and empty() of a vector of pointers, the
+// parts of a string stream, a string copy); the names and bodies are not proven. XmlNode, XmlElement, XmlAttribute,
+// AddChildNode, GetType, GetName, GetValue and GetChildNodes are names of LastWorld_tools.rso,
+// the others are descriptive.
 class XmlNode {
 public:
     enum Type { TYPE_ELEMENT, TYPE_COMMENT };

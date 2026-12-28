@@ -34,8 +34,8 @@ int ParseInt(const T* str) {  // 0x800DC130, name descriptive
         sign = -1;
         i++;
     }
-    // The test for the end of the text is inferred: the test for a digit covers it, so it leaves no instructions. But the
-    // compiler then joins the tests and does not optimise the loop, as in the game.
+    // The test for the end of the text is inferred: the test for a digit covers it, so it leaves no instructions. But
+    // the compiler then joins the tests and does not optimise the loop, as in the game.
     while (str[i] != (T)'\0') {
         if (str[i] < (T)'0' || str[i] > (T)'9') {
             break;

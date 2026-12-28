@@ -62,20 +62,24 @@ public:
     virtual void Execute();
     virtual void Draw();
 
-    static GimmickManager* SetTask(atn::Task* parent);     // 0x803EDFBC, creates and returns instance_
-    void Start(const atn::Task* parent);                   // 0x803EE374
-    void AddGimmick(GimmickCommon* gimmick);               // 0x803EE3F0, name descriptive, adds it to the list
-    void RemoveGimmick(GimmickCommon* gimmick);            // 0x803EE41C, name descriptive, removes it from the list
-    bool fn_803EE45C(const CharaTask* chara);              // 0x803EE45C
-    void PauseAll();                                       // 0x803EE514, name descriptive, calls Pause on every gimmick
-    void ResumeAll();                                      // 0x803EE560, name descriptive, calls Resume on every gimmick
+    static GimmickManager* SetTask(atn::Task* parent);  // 0x803EDFBC, creates and returns instance_
+    void Start(const atn::Task* parent);                // 0x803EE374
+    void AddGimmick(GimmickCommon* gimmick);            // 0x803EE3F0, name descriptive, adds it to the list
+    void RemoveGimmick(GimmickCommon* gimmick);         // 0x803EE41C, name descriptive, removes it from the list
+    bool fn_803EE45C(const CharaTask* chara);           // 0x803EE45C
+    void PauseAll();                                    // 0x803EE514, name descriptive, calls Pause on every gimmick
+    void ResumeAll();                                   // 0x803EE560, name descriptive, calls Resume on every gimmick
     void LoadSeTable(int mapType, int mapId, int mapSubId);  // 0x803EE5AC
-    void AddSeTable(const gmk::SeTable& data) { mSeTable.push_back(data); }  // 0x803EE7FC, name descriptive, callback of LoadSeTable
-    GimmickCommon* FindGimmick(int id, int no);            // 0x803EEE10, name descriptive, finds a gimmick
-    atn::MindowsFolder* GetMindowsFolder(int kind);        // 0x803EEE44, name descriptive, debug-menu folder of a gimmick kind
+    // 0x803EE7FC, name descriptive, callback of LoadSeTable
+    void AddSeTable(const gmk::SeTable& data) { mSeTable.push_back(data); }
+    GimmickCommon* FindGimmick(int id, int no);         // 0x803EEE10, name descriptive, finds a gimmick
+    // 0x803EEE44, name descriptive, debug-menu folder of a gimmick kind
+    atn::MindowsFolder* GetMindowsFolder(int kind);
 
-    static GimmickManager* Order() { return instance_; }  // 0x80279790, name in LastWorld_tools.rso, assigned by elimination
-    const atn::SimpleVector<gmk::SeTable>& GetSeTable() const { return mSeTable; }  // inlined in 0x803F1508, descriptive
+    // 0x80279790, name in LastWorld_tools.rso, assigned by elimination
+    static GimmickManager* Order() { return instance_; }
+    // inlined in 0x803F1508, descriptive
+    const atn::SimpleVector<gmk::SeTable>& GetSeTable() const { return mSeTable; }
     GimmickCommon* GetHead() const { return mHead; }  // 0x80279788, inlined in 0x802EB1F4, name descriptive
 
     static GimmickManager* instance_;  // 0x8087F4A0

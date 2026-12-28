@@ -235,7 +235,8 @@ void EnemyLizerdBlade::UpdatePress() {
                 mActionState++;
                 BattleTask* battle = BattleTask::instance_;
                 int hitId = battle->GetHitId();
-                battle->Explode(this, db::GetSkill(mPressSkillId), hitId, mPosition, mRotation, 0.0f, 0, 30, -1, -1, 1.0f);
+                battle->Explode(this, db::GetSkill(mPressSkillId), hitId, mPosition, mRotation, 0.0f, 0, 30, -1, -1,
+                                1.0f);
             }
         }
     }

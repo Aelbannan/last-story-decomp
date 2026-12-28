@@ -32,7 +32,8 @@ public:
         ACTION_MODE_STOP = 18, ACTION_MODE_MOVE_SPIT_OUT = 19, ACTION_MODE_SPIT_OUT = 20
     };
 
-    // A thread of the spider (the name is descriptive), sizeof 0xEC, constructor 0x80272C6C, destructor 0x80272CF0 (both inline).
+    // A thread of the spider (the name is descriptive), sizeof 0xEC, constructor 0x80272C6C,
+    // destructor 0x80272CF0 (both inline).
     struct Thread {
         Thread() : mActive(0), mHit(0), mFlightTimer(0), mIsTarget(0), mChara(0) {}
 
@@ -104,9 +105,12 @@ public:
     void ResetAction();  // 0x8027688C, name descriptive: starts an action: clears two counters, takes a hit id
     int IsCaught(const CharaTask* chara) const;  // 0x80277B84, name descriptive
     void PlayLegHits();  // 0x80277BC0, name descriptive
-    void GetPlayersCenter(atn::Vector3& result);      // 0x80278218, name descriptive: middle of the player and the friends that are alive
-    void ReviveCharas();                              // 0x80277DC4, name descriptive: lets the characters of mReinforceChara appear again
-    bool IsReinforceFew() const;                      // 0x8027819C, name descriptive: is at most one character of mReinforceChara alive
+    // 0x80278218, name descriptive: middle of the player and the friends that are alive
+    void GetPlayersCenter(atn::Vector3& result);
+    // 0x80277DC4, name descriptive: lets the characters of mReinforceChara appear again
+    void ReviveCharas();
+    // 0x8027819C, name descriptive: is at most one character of mReinforceChara alive
+    bool IsReinforceFew() const;
     int CanSeeChara(CharaTask* chara);  // 0x8027851C, name descriptive
     void HitThread(CharaTask* player, int index, int isTarget);  // inlined in UpdateThread, the name is descriptive
     void CreateThread(CharaTask* chara, int index, int isTarget);  // 0x80278634, name descriptive

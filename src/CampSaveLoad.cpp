@@ -42,7 +42,9 @@ static inline int IsPressDelete() {
     if (atn::Pad::instance_ == 0) {
         return 0;
     }
-    return atn::Pad::instance_->IsClassicController(atn::Pad::PORT_0) ? atn::Pad::IsPress(atn::Pad::KEY_14) : atn::Pad::IsPress(atn::Pad::KEY_15);
+    return atn::Pad::instance_->IsClassicController(atn::Pad::PORT_0)
+               ? atn::Pad::IsPress(atn::Pad::KEY_14)
+               : atn::Pad::IsPress(atn::Pad::KEY_15);
 }
 
 static inline bool IsRepeatUp() {
@@ -216,7 +218,8 @@ bool CampSaveLoad::Query() {
             for (int i = 0; i < SLOT_NUM; i++) {
                 const GameSaveDataHeader& header = GetHeader(i);
                 if (header.IsEnable()) {
-                    const db::MapIDTable* map = db::GetMapIdTableFromId(header.mMapInfo.mType, header.mMapInfo.mId, header.mMapInfo.mSubId);
+                    const db::MapIDTable* map =
+                        db::GetMapIdTableFromId(header.mMapInfo.mType, header.mMapInfo.mId, header.mMapInfo.mSubId);
                     if (map != 0 && strcmp(map->mTextureName, "\0") != 0) {
                         std::string name = "data/texture/";
                         name += map->mTextureName;
@@ -716,7 +719,8 @@ void CampSaveLoad::DrawSlotInfo() {
     if (header.IsEnable()) {
         if (!header.IsBroken()) {
             mSaveInfoBar->SetTimerStep(2.0f);
-            const db::MapIDTable* map = db::GetMapIdTableFromId(header.mMapInfo.mType, header.mMapInfo.mId, header.mMapInfo.mSubId);
+            const db::MapIDTable* map =
+                db::GetMapIdTableFromId(header.mMapInfo.mType, header.mMapInfo.mId, header.mMapInfo.mSubId);
             if (map != 0) {
                 mSaveInfoBar->GetVars().SetVariableString("mapName", map->mName);
                 mSaveInfoBar->SetVInt("act", header.mSceneNo / 100000, 0);
@@ -927,7 +931,8 @@ void CampSaveLoad::SetSlot(int slot, const GameSaveDataHeader& header) {
         int minutes = seconds / 60;
         atn::swprintf(text, L"%d:%02d:%02d", minutes / 60, minutes % 60, seconds % 60);
         task->SetVariableString("dayStr", text);
-        const db::MapIDTable* map = db::GetMapIdTableFromId(header.mMapInfo.mType, header.mMapInfo.mId, header.mMapInfo.mSubId);
+        const db::MapIDTable* map =
+            db::GetMapIdTableFromId(header.mMapInfo.mType, header.mMapInfo.mId, header.mMapInfo.mSubId);
         if (map != 0 && strcmp(map->mTextureName, "\0") != 0) {
             std::string name = "data/texture/";
             name += map->mTextureName;

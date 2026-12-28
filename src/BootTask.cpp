@@ -44,5 +44,6 @@ bool BootTask::Query() {
 
 void BootTask::Execute() {
     DeleteTask();
-    atn::SequenceControl::m_pSequenceControl->SetNextId(atn::SequenceControl::m_pSequenceControl->GetSequenceId(Config::instance_->mStartSequence.c_str()));
+    atn::SequenceControl::m_pSequenceControl->SetNextId(
+        atn::SequenceControl::m_pSequenceControl->GetSequenceId(Config::instance_->mStartSequence.c_str()));
 }

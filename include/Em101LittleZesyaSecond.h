@@ -30,8 +30,9 @@ public:
     virtual void Execute();                               // slot 2  0x802604E0
     virtual void Damaged(AttackInfo& info, int unused);   // slot 13 0x80260EBC
     virtual void DamagedSub(AttackInfo& info);            // slot 14 0x80260F88
+    // slot 17 0x802626E4
     virtual int GetMagicGuardType(CharaTask* attacker, const db::Skill* skill,
-                                  const atn::Vector3& position, const atn::Vector3& direction) const;  // slot 17 0x802626E4
+                                  const atn::Vector3& position, const atn::Vector3& direction) const;
     virtual int GetOverrideAttackBonus(int kind, const CharaTask* target) const;  // slot 40 0x802627E8
 
     // Methods, by address. The names are descriptive.
@@ -41,7 +42,8 @@ public:
     void UpdateLightSword();  // 0x80261A50, name descriptive: action mode 6: light swords
     void UpdateChargeSlash();  // 0x80261DC0, name descriptive: action mode 11: charged slash with its own camera
     void StartDefeat();  // 0x802620A8, name descriptive: defeated: starts action mode 2
-    void GetAppearPosition(atn::Vector3& position, float& angle);  // 0x802621D4, name descriptive: position and direction to appear at
+    // 0x802621D4, name descriptive: position and direction to appear at
+    void GetAppearPosition(atn::Vector3& position, float& angle);
 
     atn::LH_Binary mParamFile;      // +0x14B0, constructed at 0x8025FE98
     CharaTask* mTarget;             // +0x14B8, target, copied from mAIData every frame

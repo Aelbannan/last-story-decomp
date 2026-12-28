@@ -14,7 +14,8 @@ class GameSaveDataHeader {
 public:
     enum { VERSION = 15, MEMBER_MAX = 7 };
 
-    // The members of the party. The names of the types and of the functions with a real name are from LastWorld_tools.rso.
+    // The members of the party. The names of the types and of the functions
+    // with a real name are from LastWorld_tools.rso.
     struct Member {
         int mCharaId;  // +0x00
         int mLevel;    // +0x04
@@ -30,7 +31,8 @@ public:
     void Create(const GameSaveData& data, const OSCalendarTime& time);  // 0x803BE8C0
     void SetMembers(GameSaveDataHeader& other);                         // 0x803BEA08
     void SetVersion(int version) { mVersion = version; }  // inlined, name in LastWorld_tools.rso
-    void SetCrc();                                                      // 0x803BEA7C, name descriptive: sets the checksum
+    // 0x803BEA7C, name descriptive: sets the checksum
+    void SetCrc();
     int IsEnable() const;                                               // 0x803BEAB4
     int IsBroken() const;  // 0x803BEB54, name descriptive: is the checksum wrong; 0 before version 13
 
@@ -63,14 +65,18 @@ public:
 
     // 0x803B83A4: path of the save file and the offset of a slot in it. The name is from LastWorld_tools.rso.
     static void GetSaveFilename(char* name, int& offset, int slot);
-    static void GetSaveFilenameOld(char* name, int slot);  // removed by the linker, the name is from LastWorld_tools.rso
-    static void GetSystemFileName(char* name, int& offset);  // 0x803B8454, name descriptive: the same for the data of the system
+    // removed by the linker, the name is from LastWorld_tools.rso
+    static void GetSaveFilenameOld(char* name, int slot);
+    // 0x803B8454, name descriptive: the same for the data of the system
+    static void GetSystemFileName(char* name, int& offset);
     // The next two names are from LastWorld_tools.rso.
     static void GetSaveBannerFilename(char* name);             // 0x803B84DC
     static void GetWholeSaveFilename(char* name, int& size);  // 0x803B854C: path (may be 0) and size of the save file
     static int ExistsFile(const char* name);  // 0x803B8AC4, name descriptive: is there a file with the path
-    void ReadSaveDataList();     // 0x803B85EC, name in LastWorld_tools.rso, likely this one: reads all slot headers synchronously
-    void StartReadHeaders(int slot);  // 0x803B8758, name descriptive: starts to read the header of a slot, or of all with -1
+    // 0x803B85EC, name in LastWorld_tools.rso, likely this one: reads all slot headers synchronously
+    void ReadSaveDataList();
+    // 0x803B8758, name descriptive: starts to read the header of a slot, or of all with -1
+    void StartReadHeaders(int slot);
     int UpdateReadHeaders();     // 0x803B87A8, name descriptive: reads the headers, 0 when it is finished
     void DrawSlotList(const GameSaveDataHeader* headers);  // 0x803B8B08, name descriptive: draws the slot list
 

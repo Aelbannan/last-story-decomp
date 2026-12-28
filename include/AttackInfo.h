@@ -122,7 +122,8 @@ struct AttackInfo {
 
     AttackInfo() { Clear(); }  // inlined in 0x804F2998
 
-    void Clear();  // 0x800E2A24, name descriptive: sets the initial values; also used on an object that exists already (0x800FABE0)
+    // 0x800E2A24, name descriptive: sets the initial values; also used on an object that exists already (0x800FABE0)
+    void Clear();
 
     CharaTask* mAttacker;       // +0x00, 0 if nobody attacked
     CharaTask* mTarget;         // +0x04, the character that is hit (0x800FDF14)

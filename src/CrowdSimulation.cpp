@@ -111,7 +111,8 @@ void CrowdSimulation::Execute() {
 
 void CrowdSimulation::Draw() {}
 
-// Removed by the linker. Reconstructed from the text at 0x8073CD39 and the unused members at +0x48 and +0x4C; the name and body are not proven.
+// Removed by the linker. Reconstructed from the text at 0x8073CD39 and the unused members at +0x48 and +0x4C; the name
+// and body are not proven.
 bool CrowdSimulation::LoadFile(const char* name) {
     unsigned int size = 0;
     char* data = atn::FileReadBuffer(name, size, false);

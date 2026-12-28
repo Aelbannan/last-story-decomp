@@ -16,8 +16,8 @@ namespace gs {
 struct NpcSetPoint;
 }
 
-// Four-legged form of the last cocoon. sizeof 0x18F8 (operator new in 0x805A5378), constructor 0x8045FAB0, primary vtable
-// 0x8078F980. Numbers behind the offsets are the values set by the constructor.
+// Four-legged form of the last cocoon. sizeof 0x18F8 (operator new in 0x805A5378), constructor 0x8045FAB0, primary
+// vtable 0x8078F980. Numbers behind the offsets are the values set by the constructor.
 // Member names: a word of the csv file, the debug menu or the user data is real, every other name is descriptive. An
 // effect has the name of its file.
 class LastCocoonQuadruped : public EnemyTask {
@@ -68,42 +68,49 @@ private:
     void StartFall();
 
     // The names are descriptive. Functions of an action are called while mActionMode has that number.
-    void SelectTarget();                            // 0x804617A4, name descriptive: chooses the target
-    void UpdateMove();                              // 0x80461838, name descriptive: moves in the normal mode
-    void TurnAndMove(float speed, const atn::Vector3& rotation, float moveSpeed, int ignoreChara);  // 0x80462038, name descriptive: turns and moves
-    void NodeCallback(atn::Matrix3x4* matrix, const atn::NodeChunk& node);  // 0x80462CCC, name descriptive: callback for the nodes of the model
-    void SelectAction();                            // 0x80463174, name descriptive: starts the next action
-    void UpdateNormal();                            // 0x804635B4, name descriptive: action 0
-    void UpdateDeath();                             // 0x80463610, name descriptive: action 6, dies
-    void ControlThrust();                           // removed by the linker, the name is descriptive
-    void UpdateNormalAttack();                      // 0x804638A4, name descriptive: ACTION_MODE_NORMAL_ATTACK
-    void UpdateEscape();                            // 0x80463C58, name descriptive: ACTION_MODE_ESCAPE
-    void UpdateEscapeEnd();                         // 0x80463DCC, name descriptive: ACTION_MODE_ESCAPE_END
-    void UpdateJump();                              // 0x80463F20, name descriptive: ACTION_MODE_JUMP
-    void UpdateJumpBeforeCatch();                   // 0x80464608, name descriptive: ACTION_MODE_JUMP_BEFORE_CATCH
-    void UpdateCatch();                             // 0x80464CF0, name descriptive: ACTION_MODE_CATCH
-    void UpdateHold();                              // 0x80465294, name descriptive: ACTION_MODE_HOLD
-    void UpdateHoldEnd();                           // 0x804654F0, name descriptive: ACTION_MODE_HOLD_END
-    void UpdateJumpOnGimmick();                     // 0x804655AC, name descriptive: ACTION_MODE_JUMP_ON_GIMMICK
-    void UpdateShootFromGimmick();                  // 0x80465B88, name descriptive: ACTION_MODE_SHOOT_FROM_GIMMICK
-    void UpdateDiveAttack();                        // 0x80466370, name descriptive: ACTION_MODE_DIVE_ATTACK
-    void UpdateFall();                              // 0x804666D8, name descriptive: ACTION_MODE_FALL
-    void UpdateRoar();                              // 0x80466868, name descriptive: ACTION_MODE_ROAR
-    void StartNormal();                             // 0x80466974, name descriptive: starts action 0
-    void StartDeath();                              // 0x80466A04, name descriptive: starts action 6
-    void StartNormalAttack();                       // 0x80466AE4, name descriptive: starts ACTION_MODE_NORMAL_ATTACK
-    void StartEscape();                             // 0x80466B8C, name descriptive: starts ACTION_MODE_ESCAPE
-    void StartJump();                               // 0x80466CA4, name descriptive: starts ACTION_MODE_JUMP
-    void StartJumpBeforeCatch();                    // 0x804672CC, name descriptive: starts ACTION_MODE_JUMP_BEFORE_CATCH
-    void StartCatch();                              // 0x804678F4, name descriptive: starts ACTION_MODE_CATCH
-    void StartJumpOnGimmick(int no, atn::Vector3 position);  // 0x80467C18, name descriptive: starts ACTION_MODE_JUMP_ON_GIMMICK
+    void SelectTarget();            // 0x804617A4, name descriptive: chooses the target
+    void UpdateMove();              // 0x80461838, name descriptive: moves in the normal mode
+    // 0x80462038, name descriptive: turns and moves
+    void TurnAndMove(float speed, const atn::Vector3& rotation, float moveSpeed, int ignoreChara);
+    // 0x80462CCC, name descriptive: callback for the nodes of the model
+    void NodeCallback(atn::Matrix3x4* matrix, const atn::NodeChunk& node);
+    void SelectAction();            // 0x80463174, name descriptive: starts the next action
+    void UpdateNormal();            // 0x804635B4, name descriptive: action 0
+    void UpdateDeath();             // 0x80463610, name descriptive: action 6, dies
+    void ControlThrust();           // removed by the linker, the name is descriptive
+    void UpdateNormalAttack();      // 0x804638A4, name descriptive: ACTION_MODE_NORMAL_ATTACK
+    void UpdateEscape();            // 0x80463C58, name descriptive: ACTION_MODE_ESCAPE
+    void UpdateEscapeEnd();         // 0x80463DCC, name descriptive: ACTION_MODE_ESCAPE_END
+    void UpdateJump();              // 0x80463F20, name descriptive: ACTION_MODE_JUMP
+    void UpdateJumpBeforeCatch();   // 0x80464608, name descriptive: ACTION_MODE_JUMP_BEFORE_CATCH
+    void UpdateCatch();             // 0x80464CF0, name descriptive: ACTION_MODE_CATCH
+    void UpdateHold();              // 0x80465294, name descriptive: ACTION_MODE_HOLD
+    void UpdateHoldEnd();           // 0x804654F0, name descriptive: ACTION_MODE_HOLD_END
+    void UpdateJumpOnGimmick();     // 0x804655AC, name descriptive: ACTION_MODE_JUMP_ON_GIMMICK
+    void UpdateShootFromGimmick();  // 0x80465B88, name descriptive: ACTION_MODE_SHOOT_FROM_GIMMICK
+    void UpdateDiveAttack();        // 0x80466370, name descriptive: ACTION_MODE_DIVE_ATTACK
+    void UpdateFall();              // 0x804666D8, name descriptive: ACTION_MODE_FALL
+    void UpdateRoar();              // 0x80466868, name descriptive: ACTION_MODE_ROAR
+    void StartNormal();             // 0x80466974, name descriptive: starts action 0
+    void StartDeath();              // 0x80466A04, name descriptive: starts action 6
+    void StartNormalAttack();       // 0x80466AE4, name descriptive: starts ACTION_MODE_NORMAL_ATTACK
+    void StartEscape();             // 0x80466B8C, name descriptive: starts ACTION_MODE_ESCAPE
+    void StartJump();               // 0x80466CA4, name descriptive: starts ACTION_MODE_JUMP
+    void StartJumpBeforeCatch();    // 0x804672CC, name descriptive: starts ACTION_MODE_JUMP_BEFORE_CATCH
+    void StartCatch();              // 0x804678F4, name descriptive: starts ACTION_MODE_CATCH
+    // 0x80467C18, name descriptive: starts ACTION_MODE_JUMP_ON_GIMMICK
+    void StartJumpOnGimmick(int no, atn::Vector3 position);
     void StartRoar();      // 0x80467F50, name descriptive: starts ACTION_MODE_ROAR
     // Is it attacked; counts the calls. Writes a position and a rotation around y to escape to.
     bool FindEscapePosition(int* count, atn::Vector3* position, float* rotationY);  // 0x80468038, name descriptive
-    void FindSidePosition(atn::Vector3* position, float* rotationY, const atn::Vector3& center, float angle, float length);  // 0x80468534, name descriptive
-    atn::Vector3 FindFarPoint(int* id, int isSecondSide, int isFirstSide);  // 0x804687B0, name descriptive: point with the greatest distance to the players
+    // 0x80468534, name descriptive
+    void FindSidePosition(atn::Vector3* position, float* rotationY, const atn::Vector3& center, float angle,
+                          float length);
+    // 0x804687B0, name descriptive: point with the greatest distance to the players
+    atn::Vector3 FindFarPoint(int* id, int isSecondSide, int isFirstSide);
     atn::Vector3 GetNextPoint(int id, int* nextId);   // 0x80468A08, name descriptive: point after a point
-    bool MakePath(atn::NaturalCubicCurve* path, int id, int* lastId, int toFirstPoint);  // 0x80468B68, name descriptive: path from a point over the next one
+    // 0x80468B68, name descriptive: path from a point over the next one
+    bool MakePath(atn::NaturalCubicCurve* path, int id, int* lastId, int toFirstPoint);
 
     atn::LH_Binary mParamFile;          // +0x14B0: a file of database/chara/special/
     CharaTask* mTarget;                 // +0x14B8: 0, target

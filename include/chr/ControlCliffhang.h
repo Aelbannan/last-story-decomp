@@ -25,7 +25,8 @@ public:
 
 private:
     void StartPoint(int pointId, int useAngle, float angle);  // 0x801AB6B8, starts to move along the point
-    int LoadPoint(int pointId);                               // 0x801AB9E4, reads the way of the point, 0 if there is none
+    // 0x801AB9E4, reads the way of the point, 0 if there is none
+    int LoadPoint(int pointId);
     int GetInputDirection();                                  // 0x801AC14C, 1 to 4 as in mDirection, -1 without input
 
     int mMoving;                  // +0x08

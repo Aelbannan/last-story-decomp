@@ -194,7 +194,8 @@ void ItemSlot::StartSlot() {
         atn::SE::Play("SE_UICOM_019", mPosition, 1.0f, 0, -1);
         atn::SoundManager::instance_->mNextOwner = 0;
     }
-    if (GameTask::instance_ != 0 && GameTask::instance_->mSceneNo >= 105000 && GameTask::instance_->GetCurrentMap() != 0 &&
+    if (GameTask::instance_ != 0 && GameTask::instance_->mSceneNo >= 105000 &&
+        GameTask::instance_->GetCurrentMap() != 0 &&
         GameTask::instance_->GetCurrentMap()->GetMapType() == MapTask::MAP_TYPE_DUNGEON) {
         GameTask::instance_->SetGlobalFlagOnce(186);
     }

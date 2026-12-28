@@ -86,20 +86,25 @@ public:
     Vector3 GetCenter() const { return (mMax - mMin) * 0.5f + mMin; }  // inlined in 0x80070B60, the name is descriptive
 
     void SetPoints(const Vector3* points, int num);  // 0x8004F45C, name descriptive: box around the points
-    // 0x8006FAB0, name descriptive: does the line cross the box, which may be behind the origin of the line. distance is measured in
-    // lengths of the direction.
+    // 0x8006FAB0, name descriptive: does the line cross the box, which may be behind the origin of the line. distance
+    // is measured in lengths of the direction.
     bool HitRay(float* distance, const Vector3& origin, const Vector3& direction) const;
     float GetVolume() const;                       // 0x8006FDD8, name descriptive: volume
     void DrawEdges(unsigned int color) const;      // 0x8006FE08, name descriptive: draws the edges
-    AABB ProjectWorldToScreen() const;             // 0x8006FEBC, name descriptive: box in world space to box on the screen
+    // 0x8006FEBC, name descriptive: box in world space to box on the screen
+    AABB ProjectWorldToScreen() const;
     AABB ProjectViewToScreen() const;              // 0x800704DC, name descriptive: the same from view space
-    bool IsCenterInside(const Sphere& sphere) const;  // 0x800709F4, name descriptive: whether the center of the sphere is in the box
-    bool IsCornerInside(const AABB& box) const;    // 0x80070A70, name descriptive: whether a corner of the other box is in this one
+    // 0x800709F4, name descriptive: whether the center of the sphere is in the box
+    bool IsCenterInside(const Sphere& sphere) const;
+    // 0x80070A70, name descriptive: whether a corner of the other box is in this one
+    bool IsCornerInside(const AABB& box) const;
     AABB GetScaled(float scale) const;             // 0x80070B60, name descriptive: scaled around its center
     AABB GetUnion(const AABB& box) const;          // 0x80070C98, name descriptive: box around both
-    AABB GetTransformed(const Matrix3x4& matrix) const;  // weak at 0x8008F5F8, name descriptive: box around the transformed box
+    // weak at 0x8008F5F8, name descriptive: box around the transformed box
+    AABB GetTransformed(const Matrix3x4& matrix) const;
 
-    // Inlined eight times in 0x8008F5F8; the numbers of the corners give the order of its table. The name is descriptive.
+    // Inlined eight times in 0x8008F5F8; the numbers of the corners give the order of its table.
+    // The name is descriptive.
     Vector3 GetCorner(int no) const {
         return Vector3(no & 1 ? mMin.x : mMax.x, no & 2 ? mMin.y : mMax.y, no & 4 ? mMin.z : mMax.z);
     }

@@ -139,7 +139,8 @@ public:
         float mAngleOfView;      // +0x24
     };
 
-    // Mode and place of the camera, kept over the camera after a battle (0x80378C44), sizeof 0x28. The name is descriptive.
+    // Mode and place of the camera, kept over the camera after a battle (0x80378C44), sizeof 0x28.
+    // The name is descriptive.
     struct BackupMode {
         int mMode;               // +0x00
         int mPrevMode;           // +0x04
@@ -203,7 +204,8 @@ public:
             return 0.5f * (1.0f - cosf((float)M_PI * MIN(MAX((float)mTime / mDuration, 0.0f), 1.0f)));
         }
 
-        // Both are inlined at 0x80392510, the names are descriptive: the values of the camera, moved towards this point.
+        // Both are inlined at 0x80392510, the names are descriptive:
+        // the values of the camera, moved towards this point.
         atn::Vector3 UpdateTarget(const atn::Vector3& target) {
             float rate = GetRate();
             if (mEnable && mPrevEnable) {
@@ -286,7 +288,8 @@ public:
         }
     }
     ParamChangeSet* GetActionParamChange() { return &mActionParamChange; }  // 0x8032ECA0, name descriptive
-    void StartAttention(const atn::Vector3& position, bool immediate, float angleOfView) {  // 0x8026610C, name descriptive: starts the attention
+    // 0x8026610C, name descriptive: starts the attention
+    void StartAttention(const atn::Vector3& position, bool immediate, float angleOfView) {
         mAttention.Start(position, immediate, angleOfView);
     }
     Attention& GetAttention() { return mAttention; }  // 0x80266164, name descriptive
@@ -306,17 +309,21 @@ public:
     void StartRollBack(int immediate, int reset, float speed);                           // 0x8037EF30
     void StartRollBack(const CharaTask* player, int immediate, int reset, float speed);  // 0x8037EF48
 
-    void TurnTo(const atn::Vector3& position);       // 0x8037F690, name descriptive: turns the target of the camera to a position
+    // 0x8037F690, name descriptive: turns the target of the camera to a position
+    void TurnTo(const atn::Vector3& position);
     void TurnOnlyTo(const atn::Vector3& position);   // 0x8037F6D8, name descriptive: the same with mTurnOnly
-    void ChangeTurnTarget(const atn::Vector3& position);  // 0x8037F724, name descriptive: changes mTurnTarget during the turn
+    // 0x8037F724, name descriptive: changes mTurnTarget during the turn
+    void ChangeTurnTarget(const atn::Vector3& position);
     void Update();                                   // 0x8037F744
     void UpdateDefault(const CharaTask* player);     // 0x8037F9AC, name descriptive: default, chase, 16, 17
 
     // Turns the target around an axis with a stick. The speed is kept from frame to frame.
     static void TurnTarget(float& speed, atn::Vector3& target, const atn::Vector3& center, const atn::Vector3& axis,
                            const Param& param, int slow, float stick, float rate);  // 0x80383F7C, name descriptive
-    void ControlBirdView();                          // 0x80390A88, name descriptive: moves the bird view with the sticks
-    void UpdateAlwaysBirdView(const CharaTask* player);  // 0x80387DE4, name descriptive: bird view that follows the player (Config: AlwaysBirdview)
+    // 0x80390A88, name descriptive: moves the bird view with the sticks
+    void ControlBirdView();
+    // 0x80387DE4, name descriptive: bird view that follows the player (Config: AlwaysBirdview)
+    void UpdateAlwaysBirdView(const CharaTask* player);
 
     // Every frame, one for each mode (table at 0x8074E114).
     void UpdateChaseRear(const CharaTask* player);  // 0x80382A1C, name descriptive: CHASE_REAR
@@ -356,17 +363,22 @@ public:
     void StartThrustForGhoul(const CharaTask* player);  // 0x8038DF5C, name descriptive: 20
 
     // Moves the camera from the values at the start of the mode to the ones given.
-    void MoveFromBackup(const atn::Vector3& position, const atn::Vector3& target, const CharaTask* player, int checkColli,
-                        float angle, float rate);  // 0x8038AEF0, name descriptive
+    // 0x8038AEF0, name descriptive
+    void MoveFromBackup(const atn::Vector3& position, const atn::Vector3& target, const CharaTask* player,
+                        int checkColli, float angle, float rate);
     // Collisions of the camera. The base is the point that the camera must be able to see.
-    void CheckCollision(const CharaTask* player, const Param& param, atn::Vector3& position, const atn::Vector3& target);  // 0x8038E23C, name descriptive
+    // 0x8038E23C, name descriptive
+    void CheckCollision(const CharaTask* player, const Param& param, atn::Vector3& position,
+                        const atn::Vector3& target);
     void CheckChantCollision(const CharaTask* player, const Param& param, atn::Vector3& position,
                              const atn::Vector3& target, const atn::Vector3& base);  // 0x8038E540, name descriptive
     void CheckBirdViewCollision(const CharaTask* player, const Param& param, atn::Vector3& position,
                                 atn::Vector3& target, const atn::Vector3& base);  // 0x8038E9B0, name descriptive
-    void SetBirdViewTarget(const atn::Vector3& target, float rotationY, int leaveWall);  // 0x803903E0, name descriptive: moves the target of the bird view
+    // 0x803903E0, name descriptive: moves the target of the bird view
+    void SetBirdViewTarget(const atn::Vector3& target, float rotationY, int leaveWall);
     void SetMode(int mode);      // 0x80389838, the name is descriptive
-    void SetRestoreMode(int mode);  // 0x80389884, name descriptive: sets mMapMode and swaps the values of the RenderConfig
+    // 0x80389884, name descriptive: sets mMapMode and swaps the values of the RenderConfig
+    void SetRestoreMode(int mode);
     void RestoreMode() { SetMode(mMapMode); }  // 0x80390374, name descriptive, weak
     void CheckModeChange(const CharaTask* player);  // chooses the mode by the action of the player
     void SetModeParam(const Param& param, int mode);  // 0x8038EF94, name descriptive: replaces the parameters of a mode
@@ -380,7 +392,8 @@ public:
     void ApplyProgramOffset();                // 0x803928C0, name descriptive: mProgramOffset
     void SaveMode(BackupMode& backup) const;     // 0x80392C94, name descriptive
     void LoadMode(const BackupMode& backup);     // 0x80392CE0, name descriptive
-    void StartInterpolation(const atn::Camera& camera, float speed);  // 0x80392D2C, name descriptive: starts a movement from another camera
+    // 0x80392D2C, name descriptive: starts a movement from another camera
+    void StartInterpolation(const atn::Camera& camera, float speed);
     void DrawDebugInfo();                     // 0x8039328C, name descriptive: draws the debug info
     void StopEffects();                       // 0x803933A4, name descriptive: stops the effects
 

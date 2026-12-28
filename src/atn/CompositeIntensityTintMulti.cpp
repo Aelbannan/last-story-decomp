@@ -28,11 +28,11 @@ Texture* CompositedTextureHandle::GetResult() const {
     return &mTexture->mTexture;
 }
 
-// The class CompositeIntensityTint was removed by the linker. Reconstructed from the weak functions 0x800D8814-0x800D8C14,
-// which stand here although CompositeIntensityTintMulti is the first class that uses them, from the constant 0.0f
-// (0x80881220) before 1.0f and from the name of that class; the name and bodies are not proven. The model is
-// CompositeIntensityTintMulti. The weak constructor of TextureCompositeMaskIntensitySingle stands behind that class, so
-// this one had no masks.
+// The class CompositeIntensityTint was removed by the linker. Reconstructed from the weak functions
+// 0x800D8814-0x800D8C14, which stand here although CompositeIntensityTintMulti is the first class that uses them, from
+// the constant 0.0f (0x80881220) before 1.0f and from the name of that class; the name and bodies are not proven. The
+// model is CompositeIntensityTintMulti. The weak constructor of TextureCompositeMaskIntensitySingle stands behind that
+// class, so this one had no masks.
 CompositeIntensityTint::CompositeIntensityTint(const char* name, const Color& color) : mComposited(0) {
     mColor = color;
     // The texture stands for the mask in the list of the results.

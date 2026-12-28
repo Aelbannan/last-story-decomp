@@ -147,9 +147,9 @@ public:
     virtual int PreDamaged(AttackInfo& info);             // slot 65 0x80313FC8
 
     void ReadParameter(const char* data, unsigned int size);  // 0x80313AAC, name descriptive: reads the parameters
-    void UpdateColliCapsule();                              // 0x80315654, name descriptive: moves the collision capsule
-    void StartRayEffect();                                  // 0x80315964, name descriptive: starts the effects of the ray
-    void StopRayEffect();                                   // 0x80315FE0, name descriptive: stops them
+    void UpdateColliCapsule();  // 0x80315654, name descriptive: moves the collision capsule
+    void StartRayEffect();      // 0x80315964, name descriptive: starts the effects of the ray
+    void StopRayEffect();       // 0x80315FE0, name descriptive: stops them
 
     db::AITable mCoffinAITable;     // +0x14D4, copy of the parameters of its type (0x80313690)
     atn::EfpFile mBs023aEfp;        // +0x1564, constructed at 0x80313578

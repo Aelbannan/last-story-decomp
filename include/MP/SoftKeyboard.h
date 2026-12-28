@@ -35,7 +35,8 @@ public:
     virtual void Draw();         // slot 3, 0x80505084
 
     static SoftKeyboard* SetTask(atn::Task* parent);  // 0x80502978, the name follows the other tasks
-    void ShowText();                                  // 0x80504C04, name descriptive: shows the text of the keyboard in the layout
+    // 0x80504C04, name descriptive: shows the text of the keyboard in the layout
+    void ShowText();
     void Open();                                      // 0x805053FC, name descriptive: opens the keyboard
     void Close();                                     // 0x8050541C, name descriptive: closes it
 
@@ -56,12 +57,13 @@ public:
 
 private:
     // Called by the keyboard, the constructor binds them. The names are descriptive.
-    void OnMove(int oldRow, int oldColumn, const Key& oldKey, int row, int column, const Key& key);  // 0x805058EC, name descriptive
-    void OnPress(int row, int column, const Key& key);                  // 0x80505514, name descriptive: a key was pressed
-    void OnRelease(int row, int column, const Key& key);                // 0x805058E8, name descriptive: does nothing
-    void OnFinish();                                                    // 0x80505974, name descriptive: end of the input
-    void OnDelete();                                                    // 0x80505AB8, name descriptive: removes a character
-    void OnCancel();                                                    // 0x80505BBC, name descriptive: cancels
+    // 0x805058EC, name descriptive
+    void OnMove(int oldRow, int oldColumn, const Key& oldKey, int row, int column, const Key& key);
+    void OnPress(int row, int column, const Key& key);    // 0x80505514, name descriptive: a key was pressed
+    void OnRelease(int row, int column, const Key& key);  // 0x805058E8, name descriptive: does nothing
+    void OnFinish();                                      // 0x80505974, name descriptive: end of the input
+    void OnDelete();                                      // 0x80505AB8, name descriptive: removes a character
+    void OnCancel();                                      // 0x80505BBC, name descriptive: cancels
     void OnDraw(int row, int column, const Key& key, int isCursor);  // 0x80505C20, name descriptive: draws a key
 };
 

@@ -19,7 +19,8 @@ namespace MP {
 class D2AMpMenuCockpit : public atn::Task {
 public:
     static D2AMpMenuCockpit* GetInstance() { return gD2AMpMenuCockpit; }  // 0x804D16D8, weak
-    static D2AMpMenuCockpit* CreateInstance(atn::Task* parent);  // 0x804B4C50, name descriptive: creates the instance when needed
+    // 0x804B4C50, name descriptive: creates the instance when needed
+    static D2AMpMenuCockpit* CreateInstance(atn::Task* parent);
 
     explicit D2AMpMenuCockpit(atn::Task* parent);  // 0x804B4CB8
     virtual ~D2AMpMenuCockpit();                   // slot 0, 0x804B4F70
@@ -38,14 +39,15 @@ public:
         STATE_END = 4
     };
 
-    void SetState(int state);               // 0x804B50C0, name descriptive: next state
-    void UpdateStart();                     // 0x804B5360, name descriptive: waits for the end of the start signal and plays its voices
-    void UpdateNames();                     // 0x804B5B10, name descriptive: places the crowns and the names over the characters
-    void SetTime(int time);                 // 0x804B6204, name descriptive: shows the time in seconds, a negative one hides it
+    void SetState(int state);  // 0x804B50C0, name descriptive: next state
+    // 0x804B5360, name descriptive: waits for the end of the start signal and plays its voices
+    void UpdateStart();
+    void UpdateNames();        // 0x804B5B10, name descriptive: places the crowns and the names over the characters
+    void SetTime(int time);    // 0x804B6204, name descriptive: shows the time in seconds, a negative one hides it
     void SetTeamScore(int score, int side);  // 0x804B671C, name descriptive: shows the points of a team
-    void ShowNotice(int no);                // 0x804B67E4, name descriptive: shows a notice, 0 to 6
-    void SkipNotices();                     // 0x804B691C, name descriptive: skips the notices to their end
-    void End();                             // 0x804B6944, name descriptive: hides everything
+    void ShowNotice(int no);   // 0x804B67E4, name descriptive: shows a notice, 0 to 6
+    void SkipNotices();        // 0x804B691C, name descriptive: skips the notices to their end
+    void End();                // 0x804B6944, name descriptive: hides everything
 
 private:
     enum {

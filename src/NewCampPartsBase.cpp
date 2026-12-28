@@ -433,8 +433,10 @@ void fn_80511668(int type);
 
 // Called before the parts of a layout are drawn; they color the texts that the cursor marks.
 void TextColorCallback(atn::D2A_Common* part, atn::Color* color, atn::Color* optColor);  // 0x8051166C, name descriptive
-void WindowColorCallback(atn::D2A_Common* part, atn::Color* color, atn::Color* optColor);  // 0x80511708, name descriptive
-void TextureColorCallback(atn::D2A_Common* part, atn::Color* color, atn::Color* optColor);  // 0x80511710, name descriptive
+// 0x80511708, name descriptive
+void WindowColorCallback(atn::D2A_Common* part, atn::Color* color, atn::Color* optColor);
+// 0x80511710, name descriptive
+void TextureColorCallback(atn::D2A_Common* part, atn::Color* color, atn::Color* optColor);
 
 void StartLayoutAnime(atn::D3Anime* anime, int visible, float timer, int loop, float step) {
     if (anime != 0) {

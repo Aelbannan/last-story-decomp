@@ -51,7 +51,8 @@ public:
     virtual void Cancel();  // slot 5, 0x801AE6D4
     
     int IsEnd() const;  // 0x801AE41C, not virtual, called by 0x8015EB2C
-    void SetNextFunction(const boost::function<void()>& function) { mNextFunction = function; }  // inlined at 0x80353908
+    // inlined at 0x80353908
+    void SetNextFunction(const boost::function<void()>& function) { mNextFunction = function; }
 
 private:
     atn::Vector3 mRotation;                 // +0x08, rotation

@@ -45,7 +45,8 @@ private:
     void StartLocalFlag(int flag);
 
     atn::ColliObject mFieldColli[2];   // +0x14B0, shapes of the whole and of the weak field; flag 1: in use
-    atn::EfpFile mFieldEfps[4];        // +0x15C0, the field: start, weak, break, whole again; also the key of the effects
+    atn::EfpFile mFieldEfps[4];        // +0x15C0, the field: start, weak, break, whole again;
+                                       // also the key of the effects
     atn::EfpFile mBs007aEfp;           // +0x15F0, effect of a warp
     atn::EffFile mBu040g01Eff;         // +0x15FC, effect of an attack that hits the field
     int mFieldActive;                  // +0x1608, 1 while there is a field

@@ -675,8 +675,8 @@ void PopupTask::Draw() {
     }
 }
 
-// The sound of a combo gets higher by two semitones with every hit, up to one octave. Inlined in 0x8054D798, the name is
-// descriptive.
+// The sound of a combo gets higher by two semitones with every hit, up to one octave.
+// Inlined in 0x8054D798, the name is descriptive.
 static inline float GetComboPitch(int combo) {
     float pitch = 1.0f;
     for (int i = combo - 1; i > 0; i--) {
@@ -687,8 +687,8 @@ static inline float GetComboPitch(int combo) {
 
 // 0x8054D798
 void PopupTask::AddPopup(int type, const wchar_t* text, const atn::Vector3& position, int value, unsigned int flags,
-                         int combo, bool isLevelChanged, CharaTask* attacker, CharaTask* target, int sizeType, int element,
-                         int elementColor) {
+                         int combo, bool isLevelChanged, CharaTask* attacker, CharaTask* target, int sizeType,
+                         int element, int elementColor) {
     if (mPopups.full()) {
         return;
     }
@@ -819,7 +819,8 @@ void PopupTask::AddPopup(int type, const wchar_t* text, const atn::Vector3& posi
         if ((flags & AttackInfo::FLAG_CRITICAL) == AttackInfo::FLAG_CRITICAL) {
             param.mCritical = GetCriticalLayout(attacker, target);
         }
-        if (target != 0 && target->mType == CharaTask::TYPE_ENEMY && Config::instance_->mIsDemo == 0 && elementColor >= 0) {
+        if (target != 0 && target->mType == CharaTask::TYPE_ENEMY && Config::instance_->mIsDemo == 0 &&
+            elementColor >= 0) {
             param.mElementHit = GetLayout(mElement);
         }
     }

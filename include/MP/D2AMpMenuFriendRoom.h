@@ -19,7 +19,8 @@ namespace MP {
 class D2AMpMenuFriendRoom : public atn::Task {
 public:
     static D2AMpMenuFriendRoom* GetInstance() { return gD2AMpMenuFriendRoom; }  // 0x804D5FBC, weak
-    static D2AMpMenuFriendRoom* CreateInstance(atn::Task* parent);  // 0x804B9D44, name descriptive: creates the instance when needed
+    // 0x804B9D44, name descriptive: creates the instance when needed
+    static D2AMpMenuFriendRoom* CreateInstance(atn::Task* parent);
 
     explicit D2AMpMenuFriendRoom(atn::Task* parent);  // 0x804B9DAC
     virtual ~D2AMpMenuFriendRoom();                   // slot 0, 0x804BA088
@@ -47,7 +48,8 @@ public:
     void SetState(int state);        // 0x804BA350, name descriptive: next state
     void UpdateList();               // 0x804BA970, name descriptive: input of the list
     void DrawList();                 // 0x804BB10C, name descriptive: draws the list
-    void SetRows(int isUpdate);      // 0x804BB2CC, name descriptive: fills the lines of the list, after it has read the friends again
+    // 0x804BB2CC, name descriptive: fills the lines of the list, after it has read the friends again
+    void SetRows(int isUpdate);
     void End();                      // 0x804BBB60, name descriptive: hides everything
 
     // The names are descriptive.

@@ -366,9 +366,11 @@ void Em306GurgBeast::UpdateActionMode() {
                 mRushTarget = mAIData.mTarget;
                 if (mRider != 0 && mRushTarget != 0) {
                     if (mRushTarget->GetModel()->GetNodeMatrix("neck") != 0) {
-                        mRider->mSightControl.SetTargetNode(mRushTarget->GetModel(), "neck", atn::constant::VEC3_ZERO, 0.3f);
+                        mRider->mSightControl.SetTargetNode(mRushTarget->GetModel(), "neck", atn::constant::VEC3_ZERO,
+                                                            0.3f);
                     } else if (mRushTarget->GetModel()->GetNodeMatrix("head") != 0) {
-                        mRider->mSightControl.SetTargetNode(mRushTarget->GetModel(), "head", atn::constant::VEC3_ZERO, 0.3f);
+                        mRider->mSightControl.SetTargetNode(mRushTarget->GetModel(), "head", atn::constant::VEC3_ZERO,
+                                                            0.3f);
                     } else {
                         mRider->mSightControl.SetTargetNode(mRushTarget->GetModel(), 0, atn::constant::VEC3_ZERO, 0.3f);
                     }
@@ -596,7 +598,8 @@ void Em306GurgBeast::UpdateAction() {
                     direction.Normalize();
                 }
                 float turn = 0.003f * PI;
-                atn::Vector3 difference = atn::GetRotationFromDirection(direction) - atn::GetRotationFromDirection(mRushDirection);
+                atn::Vector3 difference = atn::GetRotationFromDirection(direction) -
+                                          atn::GetRotationFromDirection(mRushDirection);
                 difference.y = atn::NormalizeAngle(difference.y);
                 mRushDirection.Transform(atn::RotMatrixY(difference.y > 0.0f ? turn : -turn));
                 speed = 1.0f;
@@ -835,7 +838,8 @@ void Em306GurgBeast::GetOn(CharaTask* player) {
 
 void Em306GurgBeast::GetOff(int release) {
     if (mRidingPlayer != 0) {
-        if (BattleTask::instance_ != 0 && PlayerManager::instance_ != 0 && PlayerManager::instance_->GetCharaTop() != 0) {
+        if (BattleTask::instance_ != 0 && PlayerManager::instance_ != 0 &&
+            PlayerManager::instance_->GetCharaTop() != 0) {
             BattleTask::instance_->ReplaceChara(this, PlayerManager::instance_->GetCharaTop());
         }
         if (!mRidingPlayer->IsDead()) {

@@ -168,7 +168,8 @@ void PlayersFrameBuffer::AddChara(CharaTask* chara, const atn::Matrix3x4& invers
         const atn::MotionBuffer& reference = buffer[model.GetNodeNoByName("reference", 0)];
         entry.mReference = reference.mTranslation;
         entry.mFlags = reference.mFlags;
-        entry.mAngle = FloatToHalf(atn::NormalizeAngle(atn::GetRotationFromDirection(chara->mAimDirection).y - chara->mRotation.y));
+        entry.mAngle = FloatToHalf(
+            atn::NormalizeAngle(atn::GetRotationFromDirection(chara->mAimDirection).y - chara->mRotation.y));
         entry.mIsTwist = chara->IsHidingAtSide();
         mCharaNum++;
     }
@@ -278,7 +279,8 @@ void ReplayFrame::AddChara(CharaTask* chara, const atn::Matrix3x4& inverse) {
         const atn::MotionBuffer& reference = buffer[model.GetNodeNoByName("reference", 0)];
         entry.mReference = reference.mTranslation;
         entry.mFlags = reference.mFlags;
-        entry.mAngle = FloatToHalf(atn::NormalizeAngle(atn::GetRotationFromDirection(chara->mAimDirection).y - chara->mRotation.y));
+        entry.mAngle = FloatToHalf(
+            atn::NormalizeAngle(atn::GetRotationFromDirection(chara->mAimDirection).y - chara->mRotation.y));
         entry.mIsTwist = chara->IsHidingAtSide();
         mCharaNum++;
     }

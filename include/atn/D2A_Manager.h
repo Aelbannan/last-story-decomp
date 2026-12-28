@@ -30,8 +30,10 @@ public:
         ~TextTable();
         void LoadRequest(const char* name, int wait);  // 0x801F35B4, name descriptive
         int IsLoading();                               // 0x801F362C, name descriptive
-        void Parse(const wchar_t* text, unsigned int length);  // 0x801F36C8, name descriptive: splits the lines of the file
-        int FindText(std::wstring& text, unsigned int id);  // 0x801F3E20, name descriptive: sets the text with that number
+        // 0x801F36C8, name descriptive: splits the lines of the file
+        void Parse(const wchar_t* text, unsigned int length);
+        // 0x801F3E20, name descriptive: sets the text with that number
+        int FindText(std::wstring& text, unsigned int id);
 
         // Inlined in the destructor and in 0x801F36C8; the name is descriptive.
         void Clear() {
@@ -64,7 +66,8 @@ public:
     Texture* GetWindowTexture(int resource, int part);  // 0x801F1098, name descriptive
     void DrawIcon(int iconId, const D2ARect* rect, float alpha);  // 0x801F10E0, name descriptive
     static float GetInlineIconWidth(wchar_t c, const wchar_t** text, float size);  // 0x801F1418, name descriptive
-    static float GetTextWidth(const wchar_t* text, float size, bool proportional, int lang, float spacing);  // 0x801F14FC, name descriptive
+    // 0x801F14FC, name descriptive
+    static float GetTextWidth(const wchar_t* text, float size, bool proportional, int lang, float spacing);
     static void SplitText(std::vector<TextPart>& out, const std::wstring& text);  // 0x801F1658, name descriptive
     static float GetIconWidth(int iconId, float size);  // 0x801F1E7C, name descriptive
 

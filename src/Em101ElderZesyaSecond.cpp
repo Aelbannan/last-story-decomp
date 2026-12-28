@@ -48,8 +48,8 @@ inline int Em101ElderZesyaSecond::CountNearPlayers(const atn::Vector3& position,
 
 Em101ElderZesyaSecond::Em101ElderZesyaSecond(atn::Task* parent, const gs::NpcSetPoint* point)
     : EnemyTask(parent, point->mCharaId), mCenterWarpPoint(0), mTarget(0), mUnk14D4(0), mActionTimer(0),
-      mBarrierReady(0), mSkillIndex(0), mNearPlayerCount(0), mBarrierActive(0), mFirstBarrierHit(1), mFirstBarrierBreak(1),
-      mBarrierType(0), mDamagedCount(0), mBarrierBreakCount(0), mUnk15E4(0) {
+      mBarrierReady(0), mSkillIndex(0), mNearPlayerCount(0), mBarrierActive(0), mFirstBarrierHit(1),
+      mFirstBarrierBreak(1), mBarrierType(0), mDamagedCount(0), mBarrierBreakCount(0), mUnk15E4(0) {
     mBoss = 1;
     mWarpCount = 0;
     mWarpCountDist = 1e16f;
@@ -139,8 +139,8 @@ inline atn::Color Em101ElderZesyaSecond::GetBarrierColor() const {
 }
 
 inline void Em101ElderZesyaSecond::PlayBarrierEfp() {
-    atn::EffectManager::GetInstance()->PlayEfp(mBs067aEfp, &mModel, 0, atn::constant::VEC3_ZERO, atn::constant::VEC3_ZERO, 1.0f,
-                                               GetBarrierColor(), -1, -1, 1);
+    atn::EffectManager::GetInstance()->PlayEfp(mBs067aEfp, &mModel, 0, atn::constant::VEC3_ZERO,
+                                               atn::constant::VEC3_ZERO, 1.0f, GetBarrierColor(), -1, -1, 1);
 }
 
 inline void Em101ElderZesyaSecond::ControlBarrier() {

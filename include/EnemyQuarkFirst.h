@@ -37,8 +37,9 @@ public:
     virtual void Execute();                               // slot 2  0x80335374
     virtual void SetMindows(atn::MindowsFolder* folder);  // slot 10 0x80338568
     virtual void DamagedSub(AttackInfo& info);            // slot 14 0x80335788
+    // slot 17 0x803386FC
     virtual int GetMagicGuardType(CharaTask* attacker, const db::Skill* skill,
-                                  const atn::Vector3& position, const atn::Vector3& direction) const;  // slot 17 0x803386FC
+                                  const atn::Vector3& position, const atn::Vector3& direction) const;
     virtual int GetOverrideAttackBonus(int kind, const CharaTask* target) const;  // slot 40 0x80338770
     virtual void StartIdle();                             // slot 61 0x80335940
     virtual void SetActionMode(int mode);                 // slot 62 0x80335988
@@ -47,7 +48,8 @@ public:
     virtual int PreDamaged(AttackInfo& info);            // slot 65 0x80335600
 
     void ReadParameter(const char* text, unsigned int size);  // 0x80334FDC, name descriptive: reads the parameters
-    bool SetDashPositions();                                // 0x803383E4, name descriptive: sets the start and the end of the dash attack
+    // 0x803383E4, name descriptive: sets the start and the end of the dash attack
+    bool SetDashPositions();
 
 private:
     // Inlined, the names are descriptive.

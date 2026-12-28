@@ -17,10 +17,12 @@ namespace atn {
 class D2A_Task;
 }  // namespace atn
 
-// Menu of the save slots: seventeen slots on up to three pages. sizeof 0x4D0. Constructor 0x80117B54, destructor 0x80117EF4, vtable 0x8077A030.
+// Menu of the save slots: seventeen slots on up to three pages. sizeof 0x4D0. Constructor 0x80117B54, destructor
+// 0x80117EF4, vtable 0x8077A030.
 // Base of MenuSaveTask and MenuLoadTask.
 // A member typed int that is only cleared or tested may be a pointer or a flag; addresses name one access.
-// The names of the members are descriptive, except those with the word of a layout, csv file or debug label behind them.
+// The names of the members are descriptive, except those with the word of a layout,
+// csv file or debug label behind them.
 class CampSaveLoad : public atn::Task {
 public:
     // Values of mAccessType. Names descriptive, from UpdateSelect.
@@ -78,8 +80,10 @@ public:
     void DrawMessage();                    // 0x8011A4D0, name descriptive: question and warning
     void UpdateSlotPositions();            // 0x8011AD38, name descriptive: moves the slots
     void SetSlot(int slot, const GameSaveDataHeader& header);      // 0x8011B018, name descriptive: fills a slot
-    void MoveConfirmCursor(int loop);                              // 0x8011B3D8, name descriptive: moves the cursor of a question
-    void MoveSlotCursor();                                         // 0x8011B570, name descriptive: moves the cursor of the slots
+    // 0x8011B3D8, name descriptive: moves the cursor of a question
+    void MoveConfirmCursor(int loop);
+    // 0x8011B570, name descriptive: moves the cursor of the slots
+    void MoveSlotCursor();
     void ReadStoryLogs(const wchar_t* text, unsigned int length);  // 0x8011B8D4, name descriptive: reads the story logs
     int IsAutoSaveNewer(int slot);  // 0x8011BBD0, name descriptive: slot 0 (the automatic save) is newer than this one
 
@@ -97,53 +101,57 @@ public:
     int GetPageNum() const { return (mIsLoad == 1) + 2; }  // page 2 only to load
     bool IsLastPage() const;
 
-    int mIsLoad;                                  // +0x48, 0 save, 1 load
+    int mIsLoad;                            // +0x48, 0 save, 1 load
     GameSaveTask* mSaveTask;                             // +0x4C, 0x80117B98
     GameLoadTask* mLoadTask;                             // +0x50, 0x80117BA4
-    int mQueryStep;                               // +0x54, 0x80117BA8: step of Query
-    atn::D2A_Task* mNewMapLoop;                   // +0x58, /data/d2anime/ui_event_icon_new_map_loop.d2a
-    atn::D2A_Task* mSaveInfoBar;                  // +0x5C, /data/d2anime/save_info_bar.d2a
-    atn::D2A_Task* mCampInfo;                     // +0x60, /data/d2anime/camp_info.d2a
-    atn::D2A_Task* mCampInfo2;                    // +0x64, /data/d2anime/camp_info2.d2a
-    atn::D2A_Task* mCampInfo5;                    // +0x68, /data/d2anime/camp_info5.d2a
-    atn::D2A_Task* mCampCursor;                   // +0x6C, /data/d2anime/camp_cursor.d2a
-    atn::D2A_Task* mSelect;                       // +0x70, 0x80118244: file save_select.d2a
-    atn::D2A_Task* mSlotLayouts[8];               // +0x74, loop to 9 at 0x80119650: the layouts of the slots
-    atn::D2A_Task* mSelectIcon[8];                // +0x94, /data/d2anime/save_select_icon.d2a
-    atn::D2A_Task* mSelectNodata[8];              // +0xB4, /data/d2anime/save_select_nodata.d2a
-    int mIsClear[8];                              // +0xD4, loop to 8 at 0x80117DC4: the save data is from after the end of the game
-    Layout* mSelectClear[8];                      // +0xF4, loop to 8 at 0x80117DB4: file save_select_clear.d2a
-    atn::D2A_Task* mSelectIcon2;                  // +0x114, /data/d2anime/save_select_icon2.d2a
-    ArrowAnime mArrows[2];                        // +0x118, elements of 0x8 bytes: the arrows of the pages
-    int mSlot;                                    // +0x128, selected slot
-    int mColumn;                                  // +0x12C, column of the cursor
-    int mRow;                                     // +0x130, row of the cursor
-    int mPage;                                    // +0x134, page; page 2 is slot 0 alone
-    int mIsLoaded;                                // +0x138, 0x80117BB0: 1 when everything is loaded
-    int mState;                                   // +0x13C, State
-    int mLastState;                               // +0x140, the State before
-    int mStateArg;                                // +0x144, 0x80119054: argument of SetState
-    int mAnswer;                                  // +0x148, 0x80117BB8: answer of the question
-    int mAccessFrame;                             // +0x14C, 0x80119140: frames of the access to the save data
-    int mIsSaved;                                 // +0x150, 0x80117BBC: the game has been saved
-    int mCursor;                                  // +0x154, 0x80117BC0: cursor of the question
-    int mCursorNum;                               // +0x158, 0x80117BC4: number of answers
-    int mUnk15C;                                  // +0x15C, 0x80117BC8, only set by the constructor
-    int mUnk160;                                  // +0x160, 0x80117BCC, only set by the constructor
-    int mWarningFrame;                            // +0x164, 0x80117BD0: variable "dispWarning"
-    int mUnk168;                                  // +0x168, 0x80117BD4, only set by the constructor
-    int mAccessType;                              // +0x16C, 0x80117BD8: 0 save or load, 2 delete
-    int mWarning;                                 // +0x170, 0x80117BDC: number of the warning
-    int mIsTutorialShown;                         // +0x174, 0x80117BE0: mTutorialPopup was shown
-    TutorialPopup* mTutorialPopup;                // +0x178, 0x80117C70: class TutorialPopup (RTTI)
+    int mQueryStep;                         // +0x54, 0x80117BA8: step of Query
+    atn::D2A_Task* mNewMapLoop;             // +0x58, /data/d2anime/ui_event_icon_new_map_loop.d2a
+    atn::D2A_Task* mSaveInfoBar;            // +0x5C, /data/d2anime/save_info_bar.d2a
+    atn::D2A_Task* mCampInfo;               // +0x60, /data/d2anime/camp_info.d2a
+    atn::D2A_Task* mCampInfo2;              // +0x64, /data/d2anime/camp_info2.d2a
+    atn::D2A_Task* mCampInfo5;              // +0x68, /data/d2anime/camp_info5.d2a
+    atn::D2A_Task* mCampCursor;             // +0x6C, /data/d2anime/camp_cursor.d2a
+    atn::D2A_Task* mSelect;                 // +0x70, 0x80118244: file save_select.d2a
+    atn::D2A_Task* mSlotLayouts[8];         // +0x74, loop to 9 at 0x80119650: the layouts of the slots
+    atn::D2A_Task* mSelectIcon[8];          // +0x94, /data/d2anime/save_select_icon.d2a
+    atn::D2A_Task* mSelectNodata[8];        // +0xB4, /data/d2anime/save_select_nodata.d2a
+    int mIsClear[8];                        // +0xD4, loop to 8 at 0x80117DC4: the
+                                            // save data is from after the end of the game
+    Layout* mSelectClear[8];                // +0xF4, loop to 8 at 0x80117DB4: file save_select_clear.d2a
+    atn::D2A_Task* mSelectIcon2;            // +0x114, /data/d2anime/save_select_icon2.d2a
+    ArrowAnime mArrows[2];                  // +0x118, elements of 0x8 bytes: the arrows of the pages
+    int mSlot;                              // +0x128, selected slot
+    int mColumn;                            // +0x12C, column of the cursor
+    int mRow;                               // +0x130, row of the cursor
+    int mPage;                              // +0x134, page; page 2 is slot 0 alone
+    int mIsLoaded;                          // +0x138, 0x80117BB0: 1 when everything is loaded
+    int mState;                             // +0x13C, State
+    int mLastState;                         // +0x140, the State before
+    int mStateArg;                          // +0x144, 0x80119054: argument of SetState
+    int mAnswer;                            // +0x148, 0x80117BB8: answer of the question
+    int mAccessFrame;                       // +0x14C, 0x80119140: frames of the access to the save data
+    int mIsSaved;                           // +0x150, 0x80117BBC: the game has been saved
+    int mCursor;                            // +0x154, 0x80117BC0: cursor of the question
+    int mCursorNum;                         // +0x158, 0x80117BC4: number of answers
+    int mUnk15C;                            // +0x15C, 0x80117BC8, only set by the constructor
+    int mUnk160;                            // +0x160, 0x80117BCC, only set by the constructor
+    int mWarningFrame;                      // +0x164, 0x80117BD0: variable "dispWarning"
+    int mUnk168;                            // +0x168, 0x80117BD4, only set by the constructor
+    int mAccessType;                        // +0x16C, 0x80117BD8: 0 save or load, 2 delete
+    int mWarning;                           // +0x170, 0x80117BDC: number of the warning
+    int mIsTutorialShown;                   // +0x174, 0x80117BE0: mTutorialPopup was shown
+    TutorialPopup* mTutorialPopup;          // +0x178, 0x80117C70: class TutorialPopup (RTTI)
     atn::Texture mMapTextures[17];      // +0x17C, array built at 0x80117BE4, 0x30-byte elements
-    atn::MotionSetRefHolder mPreload;             // +0x4AC, counted reference to /preload/saveload.pk (0x80117C30, released by 0x80470528)
-    int mFromSelectMember;                        // +0x4B0, 0x80117BF4: opened by SelectMember: GameTask keeps its menu when it closes
-    int mIgnoreNewerAutoSave;                     // +0x4B4, 0x80117BF8: the player loads although the auto save is newer
-    atn::LH_Binary mStoryLogFile;                 // +0x4B8, constructed at 0x80117BFC: name of the csv file of the story log
-    atn::SimpleArray<StoryLog> mStoryLogs;        // +0x4C0, destroyed at 0x80117F3C; the element name is from LastWorld_tools.rso (inferred)
-    float mLogScroll;                             // +0x4C8, 0x80117E18: scroll position of the story log
-    unsigned char mUnk4CC[0x4];                   // +0x4CC, never used
+    atn::MotionSetRefHolder mPreload;       // +0x4AC, counted reference to /preload/saveload.pk (0x80117C30, released
+                                            // by 0x80470528)
+    int mFromSelectMember;                  // +0x4B0, 0x80117BF4: opened by SelectMember:
+                                            // GameTask keeps its menu when it closes
+    int mIgnoreNewerAutoSave;               // +0x4B4, 0x80117BF8: the player loads although the auto save is newer
+    atn::LH_Binary mStoryLogFile;           // +0x4B8, constructed at 0x80117BFC: name of the csv file of the story log
+    atn::SimpleArray<StoryLog> mStoryLogs;  // +0x4C0, destroyed at 0x80117F3C; the element name is from
+                                            // LastWorld_tools.rso (inferred)
+    float mLogScroll;                       // +0x4C8, 0x80117E18: scroll position of the story log
+    unsigned char mUnk4CC[0x4];             // +0x4CC, never used
 };
 
 #endif  // CAMPSAVELOAD_H

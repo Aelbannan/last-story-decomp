@@ -22,7 +22,8 @@
 namespace chr {
 
 ControlWallUp::ControlWallUp(CharaTask* owner, const atn::Vector3& position, const atn::Vector3& direction)
-    : ControlMoveCursor(owner), mMoveTimer(15.0f), mTimer(300.0f), mSlashNext(false), mUnk4D(false), mCanceled(false), mSlashTarget(0) {
+    : ControlMoveCursor(owner), mMoveTimer(15.0f), mTimer(300.0f), mSlashNext(false), mUnk4D(false), mCanceled(false),
+      mSlashTarget(0) {
     mOwner->SetCtrlModeSub(CharaTask::CTRL_SUB_WALL_UP);
     atn::Model* model = mOwner->GetModel();
     mDirection = direction;

@@ -48,13 +48,14 @@ public:
     virtual int PreDamaged(AttackInfo& info);            // slot 65 0x80311130
 
     void ReadParameter(const char* data, unsigned int size);  // 0x80310C64, name descriptive: reads the parameter file
-    void FindTargetWhileHidden();                           // 0x80312EF8, name descriptive: finds the nearest player while it hides
-    void CatchChara(CharaTask* chara);                      // 0x8031319C, name descriptive: catches a character
-    void StoreDamageSpheres();                              // inlined in two functions, the name is descriptive
-    void RestoreDamageSpheres();                            // inlined in 0x80311BB8, the name is descriptive
-    void UpdateColliCapsule(const char* nodeName);          // inlined in 0x80310EF8, the name is descriptive
-    int GetReleaseMode() const;                             // inlined in three functions, the name is descriptive
-    void ThrowCaughtChara();                                // 0x803132D0, name descriptive: throws the caught character away
+    // 0x80312EF8, name descriptive: finds the nearest player while it hides
+    void FindTargetWhileHidden();
+    void CatchChara(CharaTask* chara);              // 0x8031319C, name descriptive: catches a character
+    void StoreDamageSpheres();                      // inlined in two functions, the name is descriptive
+    void RestoreDamageSpheres();                    // inlined in 0x80311BB8, the name is descriptive
+    void UpdateColliCapsule(const char* nodeName);  // inlined in 0x80310EF8, the name is descriptive
+    int GetReleaseMode() const;                     // inlined in three functions, the name is descriptive
+    void ThrowCaughtChara();                        // 0x803132D0, name descriptive: throws the caught character away
 
     atn::Vector3 mSetPointRotation;  // +0x14D4, rotation of the set point (0x80310378)
     float mTargetSquareDistance;     // +0x14E0, square of the distance to the target (0x80312734)
@@ -69,7 +70,8 @@ public:
     float mHideDistance;           // +0x1504, "HideDistance"
     float mCatchDistance;          // +0x1508, "CatchDistance"
     int mActionWaitFrame;          // +0x150C, frames to wait before it appears or catches (0x80312558)
-    atn::SimpleVector<DamageSphere> mHiddenDamageSpheres;  // +0x1510, damage spheres put aside while it hides (0x80311570)
+    // +0x1510, damage spheres put aside while it hides (0x80311570)
+    atn::SimpleVector<DamageSphere> mHiddenDamageSpheres;
     atn::static_vector<const gs::MovePoint*, 32> mAppearPoints;  // +0x151C, points where it can appear (0x80310634)
     int mRandomPosition;           // +0x15A0, "RandomPosition"
     int mIsHit;                    // +0x15A4, it was hit (0x80311214)

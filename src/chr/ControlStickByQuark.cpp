@@ -469,7 +469,8 @@ int ControlThrustForGhoul::Execute() {
             const db::Skill* skill = mOwner->GetSkill();
             atn::Vector3 position(model.GetNodeMatrix("rightwepoint")->GetTranslation());
             BattleTask* battle = BattleTask::instance_;
-            battle->Explode(mOwner, skill, battle->GetHitId(), position, mOwner->GetRotation(), 0.0f, 0, 30, -1, -1, 1.0f);
+            battle->Explode(mOwner, skill, battle->GetHitId(), position, mOwner->GetRotation(), 0.0f, 0, 30, -1, -1,
+                            1.0f);
             GameTask::instance_->mCamera.SetShake(6, 0.0f, 2.0f);
         }
         mPosition = mOwner->GetPosition();
@@ -1040,7 +1041,8 @@ atn::Vector3 ControlThrownAvoid::GetPosition() const {
 }
 
 boost::function<void()> ControlThrownAvoid::GetNextFunc() const {
-    return boost::bind(&CharaTask::SetProgramControl, mOwner, new (MEMORY_TAG_0, "", "", 0) ControlDropDown(mOwner, mVelocity));
+    return boost::bind(&CharaTask::SetProgramControl, mOwner,
+                       new (MEMORY_TAG_0, "", "", 0) ControlDropDown(mOwner, mVelocity));
 }
 
 ControlCaughtSkelton::ControlCaughtSkelton(CharaTask* owner, CharaTask* holder) : ControlBase(owner), mHolder(holder) {
@@ -1094,7 +1096,8 @@ int ControlThrownSkelton::Execute() {
     atn::ColliResult entry;
     atn::Vector3 start(mOwner->GetPosition() + mDirection * 5.0f);
     atn::Vector3 end(mOwner->GetPosition() + mDirection * 30.0f);
-    if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, start, end, mOwner->GetColliMask(), mOwner->GetColliCapsule(), 0)) {
+    if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, start, end, mOwner->GetColliMask(),
+                                                      mOwner->GetColliCapsule(), 0)) {
         mOwner->SetPosition(entry.mContact);
         mDirection.y = 0.0f;
         mOwner->SetRotation(atn::GetRotationFromDirection(mDirection));
@@ -1197,7 +1200,8 @@ int ControlThreadCatch::Execute() {
 void ControlThreadCatch::Cancel() { mOwner->mColliCapsule.SetFlags(atn::ColliBase::FLAG_ACTIVE); }
 
 boost::function<void()> ControlThreadCatch::GetNextFunc() const {
-    return boost::bind(&CharaTask::SetProgramControl, mOwner, new (MEMORY_TAG_0, "", "", 0) ControlThreadRelease(mOwner));
+    return boost::bind(&CharaTask::SetProgramControl, mOwner,
+                       new (MEMORY_TAG_0, "", "", 0) ControlThreadRelease(mOwner));
 }
 
 ControlThreadDead::ControlThreadDead(CharaTask* owner, CharaTask* enemy) : ControlBase(owner), mUnk08(enemy) {
@@ -1409,8 +1413,10 @@ int ControlAbsorbedHPReleased::Execute() {
     return model.GetMotionFrame(0) >= model.GetMotionEndFrame(0);
 }
 
-ControlCliffhangZanGurg::ControlCliffhangZanGurg(CharaTask* owner, const atn::Vector3 start, const atn::Vector3 end, const atn::Vector3 endDirection)
-    : ControlBase(owner), mStep(0), mPressCount(0), mStartPosition(start), mGoalPosition(end), mGoalDirection(endDirection) {
+ControlCliffhangZanGurg::ControlCliffhangZanGurg(CharaTask* owner, const atn::Vector3 start, const atn::Vector3 end,
+                                                 const atn::Vector3 endDirection)
+    : ControlBase(owner), mStep(0), mPressCount(0), mStartPosition(start), mGoalPosition(end),
+      mGoalDirection(endDirection) {
     mOwner->SetCtrlModeSub(CharaTask::CTRL_SUB_CLIFFHANG_ZAN_GURG);
     mOwner->ClearChant();
     if (mOwner->GetCrouch()) {
@@ -1493,7 +1499,8 @@ int ControlEndCliffhangZanGurg::Execute() {
     atn::Model& model = *mOwner->GetModel();
     float frame = model.GetMotionFrame(0);
     float end = model.GetMotionEndFrame(0);
-    atn::Vector3 position(mCenter + atn::RotMatrixY(atn::Lerp(0.0f, atn::math::DegreeToRadian(120.0f), frame / end)) * mStartOffset);
+    atn::Vector3 position(
+        mCenter + atn::RotMatrixY(atn::Lerp(0.0f, atn::math::DegreeToRadian(120.0f), frame / end)) * mStartOffset);
     atn::Vector3 rotation(atn::GetRotationFromDirection(mCenter - position));
     mOwner->SetPosition(position);
     mOwner->SetRotation(rotation);
@@ -1513,7 +1520,8 @@ atn::Vector3 ControlEndCliffhangZanGurg::GetPosition() const {
     return position;
 }
 
-ControlStickZanGurgStand::ControlStickZanGurgStand(CharaTask* owner, const atn::Vector3 position, const atn::Vector3 direction)
+ControlStickZanGurgStand::ControlStickZanGurgStand(CharaTask* owner, const atn::Vector3 position,
+                                                   const atn::Vector3 direction)
     : ControlBase(owner), mPosition(position), mDirection(direction) {
     mOwner->SetCtrlModeSub(CharaTask::CTRL_SUB_STICK_ZAN_GURG_STAND);
     mOwner->ClearChant();
@@ -1567,7 +1575,8 @@ boost::function<void()> ControlStickZanGurgStand::GetNextFunc() const {
     return boost::bind(&CharaTask::SetProgramControl, mOwner, new (MEMORY_TAG_0, "", "", 0) ControlGetUp(mOwner));
 }
 
-ControlStickZanGurgCliff::ControlStickZanGurgCliff(CharaTask* owner, const atn::Vector3 position, const atn::Vector3 direction)
+ControlStickZanGurgCliff::ControlStickZanGurgCliff(CharaTask* owner, const atn::Vector3 position,
+                                                   const atn::Vector3 direction)
     : ControlBase(owner), mUnk08(position), mDirection(direction) {
     mOwner->SetCtrlModeSub(CharaTask::CTRL_SUB_STICK_ZAN_GURG_CLIFF);
     atn::Model& model = *mOwner->GetModel();

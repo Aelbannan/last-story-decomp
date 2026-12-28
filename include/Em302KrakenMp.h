@@ -63,7 +63,8 @@ public:
     virtual void InitDamageSphere();                      // slot 18 0x802DFA9C
     virtual void UpdateDamageSphere();                    // slot 19 0x802DFF3C
     virtual bool GetWallSlashTarget(atn::Vector3& target) const;  // slot 42 0x802E0100
-    virtual boost::function<void(), std::allocator<void> > GetSpecialWallSlashFunc(CharaTask* chara);  // slot 43 0x802E01A0
+    // slot 43 0x802E01A0
+    virtual boost::function<void(), std::allocator<void> > GetSpecialWallSlashFunc(CharaTask* chara);
     virtual atn::Vector3 GetTacViewPosition() const {           // slot 48 0x802E1D50
         return mModel.GetNodeMatrix("head")->GetTranslation() + mColliOffset;
     }

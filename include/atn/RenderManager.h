@@ -39,13 +39,14 @@ struct StreamArrayDesc;
 // RenderManager (0x8009D648) and 0x8009DE60 draws them. The class name is in LastWorld_tools.rso
 // (static_vector<, 4096>).
 struct DeferredMeshCommand {
-    DeferredMeshCommand(int flags = 0, const Material* material = 0, const MeshChunk* mesh = 0, const Matrix3x4* matrices = 0,
-                  Scene* scene = 0, const VertexDescriptor* descriptor = 0,
-                  const StreamArrayDesc* arrays = 0, CoverageMap* light = 0,
-                  Color color = Color(1.0f, 1.0f, 1.0f, 1.0f), const TextureProjectEffect* projection = 0,
-                  ModelBase::SwapParamPack swapParamPack = ModelBase::SwapParamPack())
-        : mFlags(flags), mMaterial(material), mMesh(mesh), mScene(scene), mMatrices(matrices),
-          mDescriptor(descriptor), mArrays(arrays), mLight(light), mColor(color), mProjection(projection), mName(""), mSwapParamPack(swapParamPack) {
+    DeferredMeshCommand(int flags = 0, const Material* material = 0, const MeshChunk* mesh = 0,
+                        const Matrix3x4* matrices = 0, Scene* scene = 0, const VertexDescriptor* descriptor = 0,
+                        const StreamArrayDesc* arrays = 0, CoverageMap* light = 0,
+                        Color color = Color(1.0f, 1.0f, 1.0f, 1.0f), const TextureProjectEffect* projection = 0,
+                        ModelBase::SwapParamPack swapParamPack = ModelBase::SwapParamPack())
+        : mFlags(flags), mMaterial(material), mMesh(mesh), mScene(scene), mMatrices(matrices), mDescriptor(descriptor),
+          mArrays(arrays), mLight(light), mColor(color), mProjection(projection), mName(""),
+          mSwapParamPack(swapParamPack) {
         CalcKey();
     }
 
@@ -108,12 +109,18 @@ public:
 
     static void CreateInstance();  // 0x800BC798, name descriptive: creates the RenderConfig and this class
     RenderManager();               // 0x800BC874
-    // 0x800BD9C0, name descriptive: allocates the memory for the commands of the lists and the textures of the screen size. The second
-    // argument is not used; main (0x8047AB98) gives an empty string.
+    // 0x800BD9C0, name descriptive: allocates the memory for the commands of the lists and the textures of the screen
+    // size. The second argument is not used; main (0x8047AB98) gives an empty string.
     void Create(int commandSize, const std::string& unused);
 
-    void SetFrameBeginCallback(FrameCallbackEntry::Function function, void* arg) { mFrameBeginCallback = FrameCallbackEntry(function, arg); }  // 0x80479EA0, name descriptive
-    void SetLayersEndCallback(FrameCallbackEntry::Function function, void* arg) { mLayersEndCallback = FrameCallbackEntry(function, arg); }  // 0x8047A158, name descriptive
+    // 0x80479EA0, name descriptive
+    void SetFrameBeginCallback(FrameCallbackEntry::Function function, void* arg) {
+        mFrameBeginCallback = FrameCallbackEntry(function, arg);
+    }
+    // 0x8047A158, name descriptive
+    void SetLayersEndCallback(FrameCallbackEntry::Function function, void* arg) {
+        mLayersEndCallback = FrameCallbackEntry(function, arg);
+    }
 
     void SetScene(Scene* scene);  // 0x800BDB40, name descriptive: sets mScene, null for the main scene
     // Queues an object for the given layer; the float is its sort depth.
@@ -136,31 +143,35 @@ public:
     void CopyFrameBuffer(int clear);          // 0x800C0508, name descriptive: copies the frame buffer to mFrameBuffer
     void CopyDepth(int clear, int format);    // 0x800C0590, name descriptive: copies the depth buffer to mDepthTexture
 
-    void SetFog(const FogSettings& fog);             // 0x800C06B0, name descriptive: sets the fog unless it is set already
-    void ClearFog();                                 // 0x800C08B0, name descriptive: turns it off
-    // 0x800C0900, name descriptive: texture matrix for one kind of coordinates (atn/TextureMatrix.h); the last three belong to kind 4.
+    void SetFog(const FogSettings& fog);  // 0x800C06B0, name descriptive: sets the fog unless it is set already
+    void ClearFog();                      // 0x800C08B0, name descriptive: turns it off
+    // 0x800C0900, name descriptive: texture matrix for one kind of coordinates (atn/TextureMatrix.h);
+    // the last three belong to kind 4.
     Matrix3x4 GetTextureMatrix(int kind, int cameraNo, int unused, const Sphere* sphere) const;
 
-    int IsBoxVisible(const AABB& box) const;          // 0x800C0A50, name descriptive: 0 if the box is hidden by an occluder
-    Texture& GetReflectTexture();                     // 0x800C0A8C, name descriptive: picture of the first LayerReflect
-    Texture& GetReflectTexture2();                    // 0x800C0A98, name descriptive: the same of layer 5
-    Scene* FindScene(Sphere sphere) const;            // 0x800C122C, name descriptive: scene of an object
-    Scene* FindCameraScene() const;                   // 0x800C1424, name descriptive: scene of the camera
+    int IsBoxVisible(const AABB& box) const;     // 0x800C0A50, name descriptive: 0 if the box is hidden by an occluder
+    Texture& GetReflectTexture();                // 0x800C0A8C, name descriptive: picture of the first LayerReflect
+    Texture& GetReflectTexture2();               // 0x800C0A98, name descriptive: the same of layer 5
+    Scene* FindScene(Sphere sphere) const;       // 0x800C122C, name descriptive: scene of an object
+    Scene* FindCameraScene() const;              // 0x800C1424, name descriptive: scene of the camera
     void AddResolveTexture(Texture* texture, int layer);  // 0x800C1660
-    float GetHiddenRate(const AABB& box) const;       // 0x800C169C, name descriptive: which part of the box is hidden
-    Scene* GetMainScene() const;                      // 0x800C16B4, name descriptive: returns the main scene
+    float GetHiddenRate(const AABB& box) const;  // 0x800C169C, name descriptive: which part of the box is hidden
+    Scene* GetMainScene() const;                 // 0x800C16B4, name descriptive: returns the main scene
 
     // Also out of line at 0x80116BD4, inlined at 0x80301B58; the name is descriptive.
     void SetCamera(const Camera& camera) { mCamera = camera; }
-    void SetShadowCamera(const Camera& camera) { mShadowCamera = camera; }  // inlined in 0x800B79E4; the name is descriptive
+    // inlined in 0x800B79E4; the name is descriptive
+    void SetShadowCamera(const Camera& camera) { mShadowCamera = camera; }
     const Camera& GetCamera() const { return mCamera; }                 // 0x800F7258, name descriptive
     IRenderLayer* GetLayer(int index) const { return mLayers[index]; }  // 0x804ABEEC, name descriptive
     Texture& GetFrameBuffer() { return mFrameBuffer; }  // 0x804ABF44, name descriptive
     void EnableReflectionCamera() { mUseReflectionCamera = 1; }  // 0x8052C6C4, name descriptive
-    void SetReflectionCamera(const Camera& camera) { mReflectionCamera = camera; }  // 0x8052C6D0; the name is descriptive
+    // 0x8052C6D0; the name is descriptive
+    void SetReflectionCamera(const Camera& camera) { mReflectionCamera = camera; }
 
     // Out of line at 0x8008B964, for large functions. The name is descriptive.
-    Light* GetKeyLight();  // 0x804848C4, name in LastWorld_tools.rso: first light of mScene; the body is in Event/Manager.cpp
+    // 0x804848C4, name in LastWorld_tools.rso: first light of mScene; the body is in Event/Manager.cpp
+    Light* GetKeyLight();
 
     // Inlined in 0x80234CD8, where both read instance_; the names are descriptive.
     int GetQueueEnabled() const { return mQueueEnabled; }
@@ -220,8 +231,8 @@ public:
     Texture mFrameBuffer;          // +0x74C: name from its string, "FrameBuffer"
     GXTexObj mDepthTexture;        // +0x77C
     unsigned char* mDepthBuffer;   // +0x79C
-    // +0x7A0: texture matrices, kinds 2, 3, 1, 4 and others of 0x800C0900. An array: its loop of empty constructors makes
-    // the optimiser go over the next loop of the constructor (0x800BC874) once more.
+    // +0x7A0: texture matrices, kinds 2, 3, 1, 4 and others of 0x800C0900. An array: its loop of empty constructors
+    // makes the optimiser go over the next loop of the constructor (0x800BC874) once more.
     // Follows the public decompilation of the European version (TheSoraHD/TheLastStoryDecomp, CC0).
     Matrix3x4 mTextureMatrices[5];
     int mIsFogSet;                 // +0x890
@@ -235,13 +246,16 @@ public:
     static_vector<DeferredMeshIndex, 4096> mMeshIndices;  // +0x00958
     static_vector<DeferredMeshCommand, 4096> mMeshCommands;  // +0x0895C
     int mReflectionEnabled;                        // +0x54960: enables layer 4, the reflection
-    int mUseCameraPosition;                        // +0x54964: selects the point of the camera for 0x800C1424, set while the player hides (0x8036A158)
+    // +0x54964: selects the point of the camera for 0x800C1424, set while the player hides (0x8036A158)
+    int mUseCameraPosition;
 };
 
 // Textures of the Wii are stored in blocks. These change the order of the pixels in place: from lines to blocks and
 // from blocks to lines. Both return 1.
-int EncodeTexture(unsigned char* data, int format, unsigned int width, unsigned int height);  // 0x800C0D4C, name descriptive
-int DecodeTexture(unsigned char* data, int format, unsigned int width, unsigned int height);  // 0x800C0FBC, name descriptive
+// 0x800C0D4C, name descriptive
+int EncodeTexture(unsigned char* data, int format, unsigned int width, unsigned int height);
+// 0x800C0FBC, name descriptive
+int DecodeTexture(unsigned char* data, int format, unsigned int width, unsigned int height);
 
 // Declared in ModelBase, whose header comes first: DeferredMeshCommand needs the complete ModelBase::SwapParamPack.
 inline Scene* ModelBase::GetScene() const {

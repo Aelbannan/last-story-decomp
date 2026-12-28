@@ -305,9 +305,9 @@ void D2AMpMenuMessageList::DrawList() {
         const PlayMessage* message = gManager2->GetMessages().Get(slot.mCategory, slot.mIndex);
         if (message != 0 && message->GetText() != 0) {
             float offset = i == mCursor ? scroll : 0.0f;
-            atn::DrawHelper::instance_->DrawFontSideFade(place.mX - offset, place.mY, -100.0f, 17.0f, 17.0f,
-                                                         message->GetText(), 0xFFFFFFFF, true, 1, 0.0f, false, 1, 0.0f, 0.0f,
-                                                         0xFF000000, place.mX - width * fade, width, fade);
+            atn::DrawHelper::instance_->DrawFontSideFade(
+                place.mX - offset, place.mY, -100.0f, 17.0f, 17.0f, message->GetText(), 0xFFFFFFFF, true, 1, 0.0f,
+                false, 1, 0.0f, 0.0f, 0xFF000000, place.mX - width * fade, width, fade);
             if (i == mCursor &&
                 scroll > atn::Font::instance_->GetFontSizeUnicode(17.0f, message->GetText(), true, 1, 0.0f)) {
                 mScrollTimer = 0.0f;

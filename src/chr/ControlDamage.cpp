@@ -147,7 +147,8 @@ int ControlAvoid::Execute() {
 }
 
 ControlKnockdown::ControlKnockdown(CharaTask* owner, const atn::Vector3& direction, int motionNo, int hitGimmick)
-    : ControlBase(owner), mStepFrame(0), mStep(0), mPushEndFrame(999999.0f), mHitGimmick(hitGimmick), mCheckWall(1), mCheckWater(1) {
+    : ControlBase(owner), mStepFrame(0), mStep(0), mPushEndFrame(999999.0f), mHitGimmick(hitGimmick), mCheckWall(1),
+      mCheckWater(1) {
     int wasThrownAway = 0;
     if (owner->mCtrlModeSub == CharaTask::CTRL_SUB_THROWN_AWAY) {
         wasThrownAway = 1;

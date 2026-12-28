@@ -288,8 +288,8 @@ int TeamAI::ListMembers(CharaTask** list, int count) const {
 }
 
 // The member that is nearest to a character.
-// Removed by the linker. Reconstructed from the place of FLT_MAX before the 32767.0f of SelectPoint in the constants of the
-// game (0x80888374) and from the code inlined in 0x805B1E60; the name and body are not proven.
+// Removed by the linker. Reconstructed from the place of FLT_MAX before the 32767.0f of SelectPoint in the constants of
+// the game (0x80888374) and from the code inlined in 0x805B1E60; the name and body are not proven.
 CharaTask* TeamAI::GetNearestChara(const CharaTask* target) const {
     CharaTask* nearestChara = mMembers[0];
     float nearest = FLT_MAX;

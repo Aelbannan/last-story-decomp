@@ -21,7 +21,8 @@ inline void EnemySeaLizerd::FinishAction() {
 
 EnemySeaLizerd::EnemySeaLizerd(atn::Task* parent, const gs::NpcSetPoint* point)
     : EnemyTask(parent, point->mCharaId), mThrowTimer(0), mThrowWaitTime(120), mThrowTarget(0), mDamageCount(0),
-      mSwimDamageCount(2), mActionWaitTimer(0), mThrown(0), mThrowSkillId(0), mJumpEnd(0.0f, 0.0f, 0.0f), mAppearSkillId(0) {
+      mSwimDamageCount(2), mActionWaitTimer(0), mThrown(0), mThrowSkillId(0), mJumpEnd(0.0f, 0.0f, 0.0f),
+      mAppearSkillId(0) {
     Event::String path("/database/chara/special/db_em_sea_lizerd.csv");
     const char* name = strstr(point->mUserData, "db_name=");
     if (name != 0) {

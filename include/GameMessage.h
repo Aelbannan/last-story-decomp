@@ -33,7 +33,8 @@ public:
     void LoadRequest(const char* name);                        // requests the file
     bool IsLoading();                                          // is it loading; reads the messages at the end
 
-    atn::SimpleArray<wchar_t> mTexts;         // +0x00, freed with delete[] without destructors; the element type is inferred
+    atn::SimpleArray<wchar_t> mTexts;         // +0x00, freed with delete[] without destructors;
+                                              // the element type is inferred
     atn::SimpleArray<GameMessage> mMessages;  // +0x08
     atn::LH_Binary mFile;                     // +0x10
 };

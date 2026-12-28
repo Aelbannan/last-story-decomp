@@ -92,7 +92,8 @@ struct EquipParam : public ParamCommon {
 
     int GetNumber() const { return mNumber; }  // inlined in 0x80213E60, name descriptive
 
-    int mCategory;            // +0x78, first two letters of column 1: 0 "qu", 1 "ql", 2 "qg", 3 "qw", 4 "qs"; 5 if there is none
+    int mCategory;            // +0x78, first two letters of column 1: 0 "qu", 1 "ql", 2 "qg", 3 "qw", 4 "qs"; 5 if
+                              // there is none
     int mNumber;              // +0x7C, digits of column 1; -1: free entry (0x80212714)
     const wchar_t* mName;     // +0x80, first column of the text file
     const wchar_t* mHelp;     // +0x84, second column of the text file
@@ -126,11 +127,14 @@ EquipParam* GetArmorByItemId(int id);                 // 0x8020EFEC, 0 if there 
 // Counterparts for weapons that have no name in LastWorld_tools.rso.
 void LoadArmsParam();                              // 0x80204E54, name descriptive: reads weapon_param.csv and its texts
 void LoadArmsParamText();                          // 0x8020689C, name descriptive: reads the texts alone
-int CanEquipWeapon(const ArmsParam* weapon, int player, int slot);  // 0x80206D18, name descriptive: can this player type use it
+// 0x80206D18, name descriptive: can this player type use it
+int CanEquipWeapon(const ArmsParam* weapon, int player, int slot);
 void LoadEquipParam();                             // 0x8020DF88, name descriptive: reads equip_param.csv and its texts
 void LoadEquipParamText();                         // 0x8020EB0C, name descriptive: reads the texts alone
-int GetArmorSlotFromName(const char* name);        // 0x8020EE8C, name descriptive: number of a slot "up", "lo", "ga", "wa" or "qs", -1 if there is none
-int GetArmorTypeFromName(const char* name);        // 0x8020F064, name descriptive: index of its first letter in "ABDFGJLMWXY", -1 if there is none
+// 0x8020EE8C, name descriptive: number of a slot "up", "lo", "ga", "wa" or "qs", -1 if there is none
+int GetArmorSlotFromName(const char* name);
+// 0x8020F064, name descriptive: index of its first letter in "ABDFGJLMWXY", -1 if there is none
+int GetArmorTypeFromName(const char* name);
 int CanEquipArmor(const EquipParam* armor, int player);  // 0x8020F0AC, name descriptive: can this player type wear it
 ArmsParam* GetArmsParam(int category, int number);  // 0x80206B14, name descriptive: 0 if there is none
 int GetItemIdByWeapon(const ArmsParam* weapon);    // 0x80206BE4, name descriptive: id of its item, 0 without a weapon

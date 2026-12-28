@@ -50,9 +50,11 @@ public:
     GimmickMotionCommand();
     ~GimmickMotionCommand();
 
-    void ParseFile(const char* data, unsigned int size);    // 0x803EF780, name descriptive, reads the CSV file of the gimmick
+    // 0x803EF780, name descriptive, reads the CSV file of the gimmick
+    void ParseFile(const char* data, unsigned int size);
     int IsLoading();                                        // 0x803F06B0, name descriptive, are the resources loading
-    void Update(GimmickCommon* gimmick);                    // 0x803F0764, name descriptive, runs the commands of the current frame
+    // 0x803F0764, name descriptive, runs the commands of the current frame
+    void Update(GimmickCommon* gimmick);
     void Stop(int atOnce);                                  // 0x803F10AC, name descriptive
     void SetMindows(atn::MindowsFolder* folder);            // 0x803F11F8, name descriptive, adds debug-menu entries
 

@@ -10,7 +10,8 @@ class CharaTask;
 namespace gmk {
 
 // sizeof 0x150 (allocation in 0x8041EB80). Vtable 0x8078DFB0.
-// Names of members and nested types: a word of the csv file or of the debug menu is real, every other one is descriptive.
+// Names of members and nested types: a word of the csv file or of the debug menu is real,
+// every other one is descriptive.
 // The same is true for the functions, apart from those that the RSO names.
 class Augur : public GimmickCommon {
 public:
@@ -25,7 +26,8 @@ public:
     static Augur* SetTask(atn::Task* parent, const gs::GimmickPoint* point);  // 0x8041EB80
 
 private:
-    // Values of mActionState, an enum in the game (the choice between 6 and 7 at 0x8041F2AC). The names are descriptive.
+    // Values of mActionState, an enum in the game (the choice between 6 and 7 at 0x8041F2AC).
+    // The names are descriptive.
     enum State {
         STATE_WAIT = 2,
         STATE_CALL = 3,

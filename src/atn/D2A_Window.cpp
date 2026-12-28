@@ -93,7 +93,8 @@ void D2A_Window::Draw() {
     }
 }
 
-void D2A_Window::DrawFrame(int resource, unsigned int color, float x, float y, float z, float w, float h, int blendMode) {
+void D2A_Window::DrawFrame(int resource, unsigned int color, float x, float y, float z, float w, float h,
+                           int blendMode) {
     Texture* corner = D2A_Manager::instance_->GetWindowTexture(resource, 0);
     Texture* side = D2A_Manager::instance_->GetWindowTexture(resource, 1);
     DrawHelper* helper = DrawHelper::instance_;

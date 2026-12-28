@@ -27,15 +27,15 @@ public:
     virtual ~Task();
     virtual bool Query();
     virtual void Execute() {}  // 0x8004312C
-    virtual void Draw() {}         // 0x80043128
+    virtual void Draw() {}      // 0x80043128
     virtual void DeleteCallBack(Task* task) {}  // 0x80013CAC
 
     void DeleteTask();
     void FreezeTask() { mFlags |= 4; }  // out of line at 0x80244CAC
     void MeltTask() { mFlags &= ~4; }
     bool IsFreezeTask() const { return (mFlags & 4) == 4; }
-    // The name is descriptive. CharaTask::IsRunning only gets the registers of 0x80311364, 0x80311BB8 and 0x803123D0 when
-    // it tests both flags through functions.
+    // The name is descriptive. CharaTask::IsRunning only gets the registers of 0x80311364, 0x80311BB8 and 0x803123D0
+    // when it tests both flags through functions.
     bool IsDeletedTask() const { return (mFlags & 1) == 1; }
     bool IsQueriedTask() const { return (mFlags & 2) == 2; }
     // The two bits that Draw() needs. Inlined in 0x80570CFC; the name is descriptive.
@@ -47,11 +47,12 @@ public:
 
     // 0x800D2494, name in LastWorld_tools.rso: runs Query() and Execute() of all tasks below the root
     void LoopExecute();
-    void DrawRoot();               // 0x800D2AD8, name descriptive: runs Draw() of all tasks below the root
-    void DestroyDeletedRoot();     // 0x800D2D7C, name descriptive: destroys the tasks that got DeleteTask() below the root
-    void SetDeleteCallBack(Task* task);  // 0x800D3F28, name descriptive: this gets DeleteCallBack(task); with 0 this forgets its own receiver
-    void FreezeChildTasks();       // 0x800D4558, name descriptive: FreezeTask() for all tasks below this one
-    void MeltChildTasks();         // 0x800D4DB8, name descriptive: MeltTask() for all tasks below this one
+    void DrawRoot();            // 0x800D2AD8, name descriptive: runs Draw() of all tasks below the root
+    void DestroyDeletedRoot();  // 0x800D2D7C, name descriptive: destroys the tasks that got DeleteTask() below the root
+    // 0x800D3F28, name descriptive: this gets DeleteCallBack(task); with 0 this forgets its own receiver
+    void SetDeleteCallBack(Task* task);
+    void FreezeChildTasks();    // 0x800D4558, name descriptive: FreezeTask() for all tasks below this one
+    void MeltChildTasks();      // 0x800D4DB8, name descriptive: MeltTask() for all tasks below this one
     unsigned int GetFlags() const { return mFlags; }
     Task* GetRoot() const { return mRoot; }  // inlined in 0x801F64D0, name descriptive
     Task* GetFirstChild() const { return mFirstChild; }
@@ -98,8 +99,10 @@ protected:
     void DrawChildren();             // 0x800D2C50, name descriptive: Draw() for the tasks below
     void DestroyDeletedChildren();   // 0x800D32B8, name descriptive: destroys the tasks below that got DeleteTask()
     void DestroyChildren();          // 0x800D37B8, name descriptive: destroys all tasks below
-    void DestroySiblings();          // 0x800D3B74, name descriptive: destroys this task, the next ones and all below them
-    bool IsQueriedAll();             // 0x800D4280, name descriptive: are this task, the next ones and all below them queried
+    // 0x800D3B74, name descriptive: destroys this task, the next ones and all below them
+    void DestroySiblings();
+    // 0x800D4280, name descriptive: are this task, the next ones and all below them queried
+    bool IsQueriedAll();
     void FreezeSiblingTasks();       // 0x800D498C, name descriptive: FreezeTask() for the same tasks
     void MeltSiblingTasks();         // 0x800D51EC, name descriptive: MeltTask() for the same tasks
 

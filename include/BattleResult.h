@@ -38,7 +38,8 @@ public:
 
     static BattleResult* SetTask(atn::Task* parent);  // 0x800EFF68
 
-    void Open(int type);         // 0x800F0D14, name descriptive: starts to show the result of Inventory::mMemberExps and mTreasures
+    // 0x800F0D14, name descriptive: starts to show the result of Inventory::mMemberExps and mTreasures
+    void Open(int type);
     void Hide();                 // 0x800F1378, name descriptive: hides it
     void ClearTreasures();       // 0x800F13B0, name descriptive: clears mTreasures
 
@@ -71,7 +72,8 @@ private:
     int mItemSuccess;                                 // +0x16C
 
 public:
-    atn::static_vector<int, 2> mTreasures;            // +0x170, treasures that the script adds to the result (0x803A6C50)
+    atn::static_vector<int, 2> mTreasures;            // +0x170, treasures that the script adds to the result
+                                                      // (0x803A6C50)
 
 private:
     atn::D2A_TaskInstance* mItem;                     // +0x17C, ui_result_item_op.d2a

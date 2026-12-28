@@ -5,8 +5,8 @@
 #include "atn/Task.h"
 #include "atn/Texture.h"
 
-// Shows the two pictures about the wrist strap before the title, sizeof 0xB8 (0x805A620C). The class name is in the RTTI
-// at 0x807975E0, the names of the members are descriptive.
+// Shows the two pictures about the wrist strap before the title, sizeof 0xB8 (0x805A620C). The class name is in the
+// RTTI at 0x807975E0, the names of the members are descriptive.
 class StrapTask : public atn::Task {
 public:
     static StrapTask* SetTask(atn::Task* parent);  // 0x805A620C

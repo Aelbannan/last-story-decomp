@@ -31,11 +31,14 @@ public:
     virtual void Prerender(atn::RenderManager* render);  // 0x804AB060
     virtual void Render(atn::RenderManager* render);   // 0x804ABA2C
 
-    static MiniMapTask* SetTask(atn::Task* parent, const char* name);  // 0x804A7EA4, name descriptive: creates the task, 0 without a parent
+    // 0x804A7EA4, name descriptive: creates the task, 0 without a parent
+    static MiniMapTask* SetTask(atn::Task* parent, const char* name);
 
-    int AddIcon(atn::Vector3 position, atn::Color color, float scale);      // 0x804AABA8, name descriptive: adds an icon, returns its number or -1
-    void RemoveIcon(int iconNo);                                            // 0x804AAD54, name descriptive: removes an icon
-    void AddCharaIcon(CharaTask* chara, const atn::Color& color);  // 0x804AAD68, name descriptive: adds an icon that follows a character
+    // 0x804AABA8, name descriptive: adds an icon, returns its number or -1
+    int AddIcon(atn::Vector3 position, atn::Color color, float scale);
+    void RemoveIcon(int iconNo);                                        // 0x804AAD54, name descriptive: removes an icon
+    // 0x804AAD68, name descriptive: adds an icon that follows a character
+    void AddCharaIcon(CharaTask* chara, const atn::Color& color);
     void RemoveCharaIcon(CharaTask* chara);  // 0x804AAFCC, name descriptive: removes it
 
     // Inlined in 0x8036A8C0 and by the event scripts; the names are descriptive.
@@ -52,7 +55,8 @@ private:
     struct Icon {
         Icon() : mVisible(-1), mGlobalFlag(-1), mShowOutside(1) {}
         Icon(atn::Vector3 position, atn::Color color, float scale, int showOutside = 1)
-            : mVisible(1), mGlobalFlag(-1), mColor(color), mPosition(position), mShowOutside(showOutside), mScale(scale) {}
+            : mVisible(1), mGlobalFlag(-1), mColor(color), mPosition(position), mShowOutside(showOutside),
+              mScale(scale) {}
 
         int mVisible;            // +0x00, -1 if the entry is free
         int mGlobalFlag;         // +0x04, the icon needs this flag; -1 if none

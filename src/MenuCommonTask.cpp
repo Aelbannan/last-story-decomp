@@ -211,8 +211,10 @@ void MenuCommonTask::Execute() {
             } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_5)) {
                 mQuestionCursor = 1;
                 mIsDecided = 1;
-            } else if (pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_26) || pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_0) ||
-                       pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_25) || pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_1)) {
+            } else if (pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_26) ||
+                       pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_0) ||
+                       pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_25) ||
+                       pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_1)) {
                 mQuestionCursor = !mQuestionCursor;
                 PlaySystemSe(3);
             }
@@ -903,7 +905,7 @@ void MenuCommonTask::DrawItemName(int itemId) {
         float y = 120.0f;
         atn::swprintf(text, gGameTextList->GetText(439), item->mName);
         float width = atn::Font::instance_->GetFontSizeUnicode(14.0f, text, true, 1, 0.0f);
-        atn::DrawHelper::instance_->DrawFontU(590.0f - width, y, 0.0f, 14.0f, 14.0f, text, 0xFFFFFFFF, true, 1, 0.0f, false,
-                                              0, 0.0f, 0.0f, 0xFF000000);
+        atn::DrawHelper::instance_->DrawFontU(590.0f - width, y, 0.0f, 14.0f, 14.0f, text, 0xFFFFFFFF, true, 1, 0.0f,
+                                              false, 0, 0.0f, 0.0f, 0xFF000000);
     }
 }

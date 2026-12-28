@@ -85,7 +85,8 @@ void HomingBullet::Execute() {
             mVelocity = mVelocity.GetNormalize() * mSpeed;
             mHoming.mStraightTime -= step;
         } else {
-            atn::Vector3 goal = (mHoming.mTarget->mColliCapsule.GetStart() + mHoming.mTarget->mColliCapsule.GetEnd()) * 0.5f;
+            atn::Vector3 goal = (mHoming.mTarget->mColliCapsule.GetStart() + mHoming.mTarget->mColliCapsule.GetEnd()) *
+                                0.5f;
             if (mHoming.mTargetNode != 0) {
                 const atn::Matrix3x4* matrix = mHoming.mTarget->mModel.GetNodeMatrixByCrc(mHoming.mTargetNode);
                 if (matrix != 0) {
@@ -181,7 +182,8 @@ int HomingBullet::HitChara(CharaTask* chara, const atn::Vector3& position) {
                     condition = 0x2E;
                 }
                 BattleTask::instance_->StartAutoSkill(condition, chara, mOwner);
-                chara->SetProgramControl(new (MEMORY_TAG_3, "", "", 0) chr::ControlHitBackBullet(chara, -mVelocity, this));
+                chara->SetProgramControl(
+                    new (MEMORY_TAG_3, "", "", 0) chr::ControlHitBackBullet(chara, -mVelocity, this));
                 mVelocity.Set(0.0f, 0.55f, 0.0f);
                 mPosition = chara->mPosition + chara->GetDirection() * 8.0f;
                 mPosition.y += 13.0f;
@@ -227,7 +229,8 @@ int HomingBullet::HitChara(CharaTask* chara, const atn::Vector3& position) {
                         } else if (mParam.mSkill->mAttributes[4] > 0.5f) {
                             skillId = 1520;
                         }
-                        BattleTask::Order()->Throw(chara, db::GetSkill(skillId), start, way, &mHoming, 0, 0, 0.0f, 1.0f);
+                        BattleTask::Order()->Throw(chara, db::GetSkill(skillId), start, way, &mHoming, 0, 0, 0.0f,
+                                                   1.0f);
                     }
                     if (chara->mBoss == 1 && GameTask::instance_ != 0 && GameTask::instance_->GetLocalFlag(204) == 0) {
                         GameTask::instance_->SetLocalFlag(204, 1);

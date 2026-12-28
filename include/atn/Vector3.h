@@ -109,12 +109,13 @@ public:
     static bool IsInfinite(float value) { return (*(unsigned int*)&value & 0x7F800000) == 0x7F800000; }
     float GetSquareLengthXZ() const { return x * x + z * z; }  // inlined in 0x80149A30, the name is descriptive
     float GetSquareLength() const { return PSVECSquareMag((const Vec*)this); }
-    float GetSquareDistance(const Vector3& other) const { return (*this - other).GetSquareLength(); }  // inlined in 0x80416268, descriptive
+    // inlined in 0x80416268, descriptive
+    float GetSquareDistance(const Vector3& other) const { return (*this - other).GetSquareLength(); }
 
     // Weak functions in the game: small functions inline them, large ones call them. The names are descriptive.
-    float GetLength() const { return PSVECMag((const Vec*)this); }                            // 0x8000D3A4, name descriptive: length
-    void Normalize() { PSVECNormalize((const Vec*)this, (Vec*)this); }                        // 0x800F7FF0, name descriptive: normalizes
-    float Dot(const Vector3& other) const {                                                   // 0x801A03E8, name descriptive: dot product
+    float GetLength() const { return PSVECMag((const Vec*)this); }      // 0x8000D3A4, name descriptive: length
+    void Normalize() { PSVECNormalize((const Vec*)this, (Vec*)this); }  // 0x800F7FF0, name descriptive: normalizes
+    float Dot(const Vector3& other) const {                             // 0x801A03E8, name descriptive: dot product
         return PSVECDotProduct((const Vec*)this, (const Vec*)&other);
     }
 
@@ -136,8 +137,8 @@ public:
     const float& operator[](int index) const { return (&x)[index]; }
 
     float GetLengthXZ() const;  // 0x801C3910: length without y; the body is in atn/MatrixUtil.h
-    // 0x8010F6FC: transformed as a point. The game writes it behind the other weak functions of its first user (0x8010F4BC),
-    // like the instance of a template; that the parameter is the type of the matrix is an inference.
+    // 0x8010F6FC: transformed as a point. The game writes it behind the other weak functions of its first user
+    // (0x8010F4BC), like the instance of a template; that the parameter is the type of the matrix is an inference.
     template <typename Matrix>
     Vector3 GetTransformed(const Matrix& matrix) const;
     void Transform(const Matrix3x4& matrix);  // 0x80011410: transforms in place as a point (PSMTXMultVec)

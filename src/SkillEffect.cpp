@@ -163,8 +163,8 @@ void SkillEffect::Update(int isPaused) {
                     atn::Sphere sphere(mTarget->mPosition, 10.0f);
                     atn::Color color = MapManager::instance_->GetMagicColor(sphere);
                     atn::eff::nbEffGroup(this, mSkill->mId);
-                    atn::EffectManager::instance_->PlayEfp(*effect, &mTarget->mModel, atn::constant::VEC3_ZERO, atn::constant::VEC3_ZERO,
-                                                           scale, color);
+                    atn::EffectManager::instance_->PlayEfp(*effect, &mTarget->mModel, atn::constant::VEC3_ZERO,
+                                                           atn::constant::VEC3_ZERO, scale, color);
                 }
                 break;
             case 4:  // the same as above, although Start and state 1 take the owner
@@ -172,8 +172,8 @@ void SkillEffect::Update(int isPaused) {
                     atn::Sphere sphere(mTarget->mPosition, 10.0f);
                     atn::Color color = MapManager::instance_->GetMagicColor(sphere);
                     atn::eff::nbEffGroup(this, mSkill->mId);
-                    atn::EffectManager::instance_->PlayEfp(*effect, &mTarget->mModel, atn::constant::VEC3_ZERO, atn::constant::VEC3_ZERO,
-                                                           scale, color);
+                    atn::EffectManager::instance_->PlayEfp(*effect, &mTarget->mModel, atn::constant::VEC3_ZERO,
+                                                           atn::constant::VEC3_ZERO, scale, color);
                 }
                 break;
             case 3:

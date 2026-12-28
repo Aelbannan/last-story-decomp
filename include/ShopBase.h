@@ -24,11 +24,12 @@ struct Item;
 // Own members end at 0x25B68. Constructor 0x8057F284, destructor 0x8057F7AC, vtable 0x807967A8.
 // Shared part of the four shop menus. The method names are descriptive or numbered by slot.
 // A member typed int that is only cleared or tested may be a pointer or a flag; addresses name one access.
-// The names of the members are descriptive, except those with the word of a layout, csv file or debug label behind them.
+// The names of the members are descriptive, except those with the word of a layout,
+// csv file or debug label behind them.
 class ShopBase : public atn::Task {
 public:
-    // Values of mState that all shops share, names descriptive from UpdateOpen to UpdateSellCount. 7 and 8 belong to the
-    // single shops.
+    // Values of mState that all shops share, names descriptive from UpdateOpen to UpdateSellCount.
+    // 7 and 8 belong to the single shops.
     enum {
         STATE_OPEN = 0,
         STATE_CLOSE = 1,
@@ -108,7 +109,8 @@ public:
     void DrawSellSelect();                           // 0x80580584, name descriptive
     void DrawSellCount();                            // 0x80580694, name descriptive
     void DrawSellItems();                            // 0x805807A8, name descriptive
-    void ChangeCount();                              // 0x80580B54, name descriptive: changes the number with the cross and the stick
+    // 0x80580B54, name descriptive: changes the number with the cross and the stick
+    void ChangeCount();
     void HideLayouts();                              // 0x80580DE4, name descriptive
     void DrawMarketPrice(int id);                    // 0x8058100C, name descriptive
     void DrawEquipDetails(int id);                   // 0x805811E0, name descriptive
@@ -119,16 +121,19 @@ public:
     void ShowMessage(int show, int no, const wchar_t* name);  // 0x80581820, name descriptive
     void ShowQuestion(int show, int no, int cancel);  // 0x80581968, name descriptive
     void MakeSellList();  // 0x80581FDC, name descriptive
-    void SetListCursor(atn::D2A_Task* base, atn::D2A_TaskInstanceBase<32, 8>* list, int cursor, int scroll, int isDecided);  // 0x805846C4, name descriptive
-    void MoveScrollBar(atn::D2A_Task* base, int scroll, int num, int rowNum);  // 0x80584754, name descriptive: scroll bar
+    // 0x805846C4, name descriptive
+    void SetListCursor(atn::D2A_Task* base, atn::D2A_TaskInstanceBase<32, 8>* list, int cursor, int scroll,
+                       int isDecided);
+    // 0x80584754, name descriptive: scroll bar
+    void MoveScrollBar(atn::D2A_Task* base, int scroll, int num, int rowNum);
     void MoveCursor(int loop);                       // 0x805847F0, name descriptive: moves mCursor
     void MoveListCursorScroll(int loop);             // 0x8058480C, name descriptive: the same with scrolling
     int CheckBuy(ShopItem* item);              // 0x80584830, name descriptive: message why it cannot be bought, or 0
     int GetBuyNumMax(ShopItem* item);          // 0x805848E4, name descriptive: how many can be bought, at least 1
     void BuyItem(ShopItem* item, int num);     // 0x805849EC, name descriptive: buys
     void SellItem(OwnedItem* item, int num);   // 0x80584D7C, name descriptive: sells
-    // 0x80584DDC, name descriptive: price at which the shop buys an item. The factors are for all, for normal items and for items of the
-    // market; isOwned: 0 for a lost weapon.
+    // 0x80584DDC, name descriptive: price at which the shop buys an item. The factors are for all, for normal items and
+    // for items of the market; isOwned: 0 for a lost weapon.
     int GetSellPrice(const db::Item* item, int isOwned, float rate, float itemRate, float marketRate);
     int GetLostWeaponPrice(const db::Item* item, float rate);  // 0x80584F48, name descriptive: price of a lost weapon
 
@@ -151,10 +156,12 @@ public:
     int mQuestionCursor;                           // +0x8C, 0x8057F320: cursor of the question
     atn::D2A_Task* mMaterialContent2;              // +0x90, /data/d2anime/shop_material_content2.d2a
     atn::D2A_Task* mMaterialContent3;              // +0x94, /data/d2anime/shop_material_content3.d2a
-    atn::D2A_TaskInstanceBase<32, 8>* mSkillList[2];  // +0x98, loop to 2 at 0x8057F558: file shop_upgrade_skill_list.d2a
+    // +0x98, loop to 2 at 0x8057F558: file shop_upgrade_skill_list.d2a
+    atn::D2A_TaskInstanceBase<32, 8>* mSkillList[2];
     unsigned char mUnkA0[0x8];                     // +0xA0, never used
     atn::D2A_Task* mMaterialListBase;              // +0xA8, /data/d2anime/shop_material_list_base.d2a
-    atn::D2A_TaskInstanceBase<32, 8>* mMaterialList[10];  // +0xAC, loop to 10 at 0x8057F5B4: file shop_material_list.d2a
+    // +0xAC, loop to 10 at 0x8057F5B4: file shop_material_list.d2a
+    atn::D2A_TaskInstanceBase<32, 8>* mMaterialList[10];
     atn::D2A_Task* mMaterialContent;                 // +0xD4, /data/d2anime/shop_material_content.d2a
     atn::D2A_Task* mMaterialNoitem;                  // +0xD8, /data/d2anime/shop_material_noitem.d2a
     int mSellCursor;                                 // +0xDC, 0x8057F324: cursor in mSellItems
@@ -164,8 +171,10 @@ public:
     int mOpenStep;                                   // +0xEC, 0x8057F330: step of UpdateOpen
     int mUnkF0;                                      // +0xF0, 0x8057F334, only cleared
     int mCloseStep;                                  // +0xF4, step of UpdateClose
-    atn::static_vector<ShopItem, 128> mShopItems;    // +0xF8, count and elements of 0x64 bytes: the items that the shop sells
-    atn::static_vector<OwnedItem, 1536> mSellItems;  // +0x32FC, count and elements of 0x5C bytes: the items that the player can sell
+    atn::static_vector<ShopItem, 128> mShopItems;    // +0xF8, count and elements of 0x64 bytes:
+                                                     // the items that the shop sells
+    atn::static_vector<OwnedItem, 1536> mSellItems;  // +0x32FC, count and elements of 0x5C bytes: the items that the
+                                                     // player can sell
     int mCategory;                                   // +0x25B00, 0x8057F44C: category of the list
     int mCursor;                                     // +0x25B04, 0x8057F3C0: cursor of the list
     int mItemNum;                                    // +0x25B08, 0x8057F3D0: number of lines of the list
@@ -179,7 +188,8 @@ public:
     int mCountMax;                                   // +0x25B28, 0x8057F3F4: largest number
     atn::D2A_Task* mMaterialCount;                   // +0x25B2C, /data/d2anime/shop_material_count.d2a
     std::vector<BoughtItem> mBoughtItems;            // +0x25B30, destroyed at 0x8057F838: what the player has bought
-    int mIsTownOpened;                               // +0x25B3C, 0x8057F404: the shop has opened the pictures of the town
+    int mIsTownOpened;                               // +0x25B3C, 0x8057F404: the shop
+                                                     // has opened the pictures of the town
     int mIsActive;                                   // +0x25B40, 0x8057F408: 0 once the player leaves the shop
     atn::MotionSetRefHolder mPreload;                // +0x25B44, set by 0x80470364, released by 0x80470528
     atn::MindowsScopePtr mMindowsFolder;             // +0x25B48, destroyed at 0x8057F7F4: folder of the debug menu

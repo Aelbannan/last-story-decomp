@@ -202,7 +202,8 @@ void Em314Ivy::Draw() {
     if (mDebugDisp) {
         for (unsigned int i = 0; i < mAppearPoints.size(); i++) {
             const gs::MovePoint* point = mAppearPoints[i];
-            atn::DrawHelper::instance_->DrawCylinder(point->mPosition.x, point->mPosition.y, point->mPosition.z, 0.0f, point->mRadius, 5.0f, 16, i == 0 ? 0xFFFFAA00 : 0xFFFFFF00);
+            atn::DrawHelper::instance_->DrawCylinder(point->mPosition.x, point->mPosition.y, point->mPosition.z, 0.0f,
+                                                     point->mRadius, 5.0f, 16, i == 0 ? 0xFFFFAA00 : 0xFFFFFF00);
         }
     }
 }
@@ -516,7 +517,9 @@ void Em314Ivy::UpdateAction() {
                     if (mCaughtChara != 0 && mCaughtChara->mType == TYPE_PLAYER && mStrong &&
                         Inventory::instance_ != 0) {
                         Inventory::instance_->SubMoney(10);
-                        BattleTask::Order()->PlayExplodeEfp(9005, 0, 0, 0, mCaughtChara->GetCapsuleCenter(), atn::constant::VEC3_ZERO, 1.0f, atn::Color(1.0f, 1.0f, 1.0f, 1.0f));
+                        BattleTask::Order()->PlayExplodeEfp(9005, 0, 0, 0, mCaughtChara->GetCapsuleCenter(),
+                                                            atn::constant::VEC3_ZERO, 1.0f,
+                                                            atn::Color(1.0f, 1.0f, 1.0f, 1.0f));
                         BattleTask::instance_->AddLogEvent(4, 0, 10, 0);
                     }
                 }
@@ -649,7 +652,8 @@ void Em314Ivy::ThrowCaughtChara() {
         int amount = Inventory::instance_->mMoney / 3;
         Inventory::instance_->SubMoney(amount);
         for (int i = 0; i < 5; i++) {
-            BattleTask::Order()->PlayExplodeEfp(9005, 0, 0, 0, mCaughtChara->GetCapsuleCenter(), atn::constant::VEC3_ZERO, 1.0f, atn::Color(1.0f, 1.0f, 1.0f, 1.0f));
+            BattleTask::Order()->PlayExplodeEfp(9005, 0, 0, 0, mCaughtChara->GetCapsuleCenter(),
+                                                atn::constant::VEC3_ZERO, 1.0f, atn::Color(1.0f, 1.0f, 1.0f, 1.0f));
         }
         BattleTask::instance_->AddLogEvent(4, 0, amount, 0);
     }

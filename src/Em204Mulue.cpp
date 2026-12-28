@@ -170,7 +170,8 @@ inline void Em204Mulue::Turn() {
 // Degrees from the direction the character looks in to the target.
 inline float Em204Mulue::GetTargetAngle(const atn::Vector3& target) const {
     atn::Vector3 difference = target - mPosition;
-    return atn::NormalizeDegree(atn::RadToDeg(atn::GetRotationFromDirection(difference.GetNormalize()).y - mRotation.y));
+    return atn::NormalizeDegree(
+        atn::RadToDeg(atn::GetRotationFromDirection(difference.GetNormalize()).y - mRotation.y));
 }
 
 inline void Em204Mulue::SelectTacklePoint() {
@@ -1295,7 +1296,8 @@ void Em204Mulue::StartStagger() {
     atn::EffectManager::instance_->GroupClear(this, 101, 0);
     atn::EffectManager::instance_->GroupClear(this, 102, 0);
     atn::eff::nbEffGroup(this, 103);
-    atn::EffectManager::instance_->PlayEfp(mSc012Efp, &mModel, atn::Vector3(0.0f, -8.0f, 0.0f), atn::constant::VEC3_ZERO, 10.0f);
+    atn::EffectManager::instance_->PlayEfp(mSc012Efp, &mModel, atn::Vector3(0.0f, -8.0f, 0.0f),
+                                           atn::constant::VEC3_ZERO, 10.0f);
     mModel.mActiveSetNum = 1;
     mModel.mMotionSets[0].mWeight = 1.0f;
     mModel.SetMotionSpeed(0, 1.0f);

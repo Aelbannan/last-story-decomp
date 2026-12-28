@@ -75,7 +75,8 @@ struct EnvSeParam {
 // "EnvSeArea" entry of the csv file: a box with its own music, sizeof 0xA8 (constructor 0x8035FDE4, destructor
 // 0x8035E2A0, loaded by 0x80362FA4). It has no RTTI; the name is the tag in the file.
 struct EnvSeArea {
-    EnvSeArea() : mId(0), mSoundId(0), mParam(EnvSeParam::ENV_SE_TYPE_AREA), mActive(0), mReverbParamId(0), mReverbArg(1.0f) {}
+    EnvSeArea()
+        : mId(0), mSoundId(0), mParam(EnvSeParam::ENV_SE_TYPE_AREA), mActive(0), mReverbParamId(0), mReverbArg(1.0f) {}
 
     void Load(atn::Csv* csv);                       // 0x80362FA4, name descriptive
     void CreateMindows(atn::MindowsFolder* parent);  // 0x80363108, name descriptive: folder in the debug menu
@@ -103,7 +104,8 @@ struct EnvSeConnection {
 // State of the area music, three copies (0x8035FF94 fills the last one). sizeof 0x40.
 struct EnvSeMusic {
     EnvSeMusic()
-        : mSoundId(0), mVolume(1.0f), mLpf(0.0f), mUnk2C(0), mReverbParamId(0), mReverbArg(1.0f), mFrame(0), mCrossFade(1) {
+        : mSoundId(0), mVolume(1.0f), mLpf(0.0f), mUnk2C(0), mReverbParamId(0), mReverbArg(1.0f), mFrame(0),
+          mCrossFade(1) {
         memset(mName, 0, sizeof(mName));
     }
 
@@ -150,24 +152,31 @@ public:
     static EnvSeManager* SetTask(atn::Task* parent);  // 0x8035DF48, creates instance_ when needed
     bool IsLoading();                                 // 0x8035E730, also parses the file
     void Start();                                     // 0x8035E7CC
-    void FadeOutAll();                                // 0x8035E858, name descriptive: fades all sounds and the music out
+    // 0x8035E858, name descriptive: fades all sounds and the music out
+    void FadeOutAll();
     void LoadRequest(const char* name);               // 0x8035F33C, deletes the old sounds
     EnvSePoint* FindPoint(int number);                  // 0x8035FF44, name descriptive: counts only the points
     void SetMusic(int areaId, int frame, int crossFade);  // 0x8035FF94, name descriptive
-    void ChangeReverb(int reverbParamId, float reverbArg);  // 0x803601E4, name descriptive: changes the reverb, the second argument is not used
+    // 0x803601E4, name descriptive: changes the reverb, the second argument is not used
+    void ChangeReverb(int reverbParamId, float reverbArg);
     int Play(int index);                              // 0x80360230, name descriptive
     void Stop(int index, int fadeFrames);             // 0x80360504, name descriptive
     void UpdatePosition(int index);                   // 0x8036055C, name descriptive
     void UpdateSound(int index);                      // 0x80360574, name descriptive
     void ChangeVolume(float volume, int frame);       // 0x803605EC, name descriptive, sets mNormalVolume and mVolume
-    void SetSoundStopFlags(int clear, unsigned int bits, int frame);  // 0x803606CC, name descriptive, changes mSoundStopFlags and stops the sounds
-    void SetMusicStopFlags(int clear, unsigned int bits, int frame);  // 0x80360780, name descriptive, changes mMusicStopFlags and stops or starts the music
-    void SetStreamStopFlags(int clear, unsigned int bits, int frame);  // 0x80360848, name descriptive, changes mStreamStopFlags and stops or starts the music
+    // 0x803606CC, name descriptive, changes mSoundStopFlags and stops the sounds
+    void SetSoundStopFlags(int clear, unsigned int bits, int frame);
+    // 0x80360780, name descriptive, changes mMusicStopFlags and stops or starts the music
+    void SetMusicStopFlags(int clear, unsigned int bits, int frame);
+    // 0x80360848, name descriptive, changes mStreamStopFlags and stops or starts the music
+    void SetStreamStopFlags(int clear, unsigned int bits, int frame);
     void fn_803608A4();                               // 0x803608A4, empty; called after a game is loaded
-    void SaveToFlags();                               // 0x803608A8, name descriptive: saves the number of the sound in the global flags
+    // 0x803608A8, name descriptive: saves the number of the sound in the global flags
+    void SaveToFlags();
     // 0x8036097C, name descriptive: chooses the sound of the loading screen and loads its group
     void LoadLoadingSe(int mapType, int mapId, int mapSubId, int pointId, GameSaveData* data);
-    int StartLoadingSe();                             // 0x80360A2C, name descriptive: starts that sound; 1 while its group is loading
+    // 0x80360A2C, name descriptive: starts that sound; 1 while its group is loading
+    int StartLoadingSe();
     void StopLoadingSe();                             // 0x80360B00, name descriptive: stops that sound
 
     // Inlined in 0x8036E494 and 0x8036E624; the name is descriptive.

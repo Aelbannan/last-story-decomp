@@ -15,7 +15,8 @@
 namespace gmk {
 
 // sizeof 0xF28 (allocation in 0x80436E34). Vtable 0x8078EF70.
-// Names of members and nested types: a word of the csv file or of the debug menu is real, every other one is descriptive.
+// Names of members and nested types: a word of the csv file or of the debug menu is real,
+// every other one is descriptive.
 // The same is true for the functions, apart from those that the RSO names.
 class WindyItem : public GimmickCommon {
 public:
@@ -43,7 +44,8 @@ public:
     // Item that flies in the wind, sizeof 0x188. Constructor 0x80437054, destructor 0x8043711C (both weak).
     // The name is descriptive.
     struct FlyingItem {
-        FlyingItem() : mState(0), mMatrix(MTX34_IDENTITY), mPathRate(0.0f), mPathRateStep(0.0f), mWaitTimer(0), mWindBox(0) {}
+        FlyingItem()
+            : mState(0), mMatrix(MTX34_IDENTITY), mPathRate(0.0f), mPathRateStep(0.0f), mWaitTimer(0), mWindBox(0) {}
 
         int mState;                    // +0x00, 0: free, 1: waits, 2: flies, 3: shows the item, 4: ends
         atn::Matrix3x4 mMatrix;        // +0x04

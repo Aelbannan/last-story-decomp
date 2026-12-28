@@ -31,8 +31,8 @@ struct Rgb {
 
 }  // namespace
 
-// The next three are inlined below and their own copies are removed by the linker. The scheduling of 0x80068DB0 shows that
-// another function was compiled before it. Their names are descriptive.
+// The next three are inlined below and their own copies are removed by the linker. The scheduling of 0x80068DB0 shows
+// that another function was compiled before it. Their names are descriptive.
 int GetSquareDistance(const Rgb& color, const Rgba& pixel) {
     return (pixel.r - color.r) * (pixel.r - color.r) + (pixel.g - color.g) * (pixel.g - color.g) +
            (pixel.b - color.b) * (pixel.b - color.b);
@@ -84,7 +84,8 @@ void EncodeDxt1Block4(unsigned short min565, unsigned short max565, const Rgb& m
 }
 
 // 0x80069060, name descriptive: block with three colors and transparent pixels. The smaller color comes first.
-// The colors that are not const follow the public decompilation of the European version (TheSoraHD/TheLastStoryDecomp, CC0).
+// The colors that are not const follow the public decompilation of the European
+// version (TheSoraHD/TheLastStoryDecomp, CC0).
 void EncodeDxt1Block3(unsigned short min565, unsigned short max565, Rgb& min, Rgb& max, const Rgba* pixels,
                         unsigned char* block) {
     Rgb palette[4];

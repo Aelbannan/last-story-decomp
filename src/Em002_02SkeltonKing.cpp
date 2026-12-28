@@ -136,7 +136,8 @@ void Em002_02SkeltonKing::UpdateThrowEnemy() {
         } else if (mThrowEnemy->mCtrlMode != CONTROL_MODE_PROGRAM || mThrowEnemy->mCtrlModeSub != CTRL_SUB_THROWN) {
             if (mModel.GetMotionFrame(0) >= 15.0f) {
                 if (mThrowEnemy->IsLiving()) {
-                    mThrowEnemy->SetProgramControl(new (MEMORY_TAG_3, "", "", 0) chr::ControlCaughtSkelton(mThrowEnemy, this));
+                    mThrowEnemy->SetProgramControl(
+                        new (MEMORY_TAG_3, "", "", 0) chr::ControlCaughtSkelton(mThrowEnemy, this));
                 } else {
                     mThrowEnemy = 0;
                     mActionMode = ACTION_MODE_NORMAL;

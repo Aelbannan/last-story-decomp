@@ -108,8 +108,8 @@ public:
     T* end() { return mData + size_; }
     const T* begin() const { return mData; }
     const T* end() const { return mData + size_; }
-    // Returns the element behind the erased ones, as the function below. The result is not used in 0x80368280, but the index
-    // has a register of its own there, next to that of the loop.
+    // Returns the element behind the erased ones, as the function below. The result is not used in 0x80368280, but the
+    // index has a register of its own there, next to that of the loop.
     T* erase(T* first, T* last) {
         if (first == last) {
             return last;

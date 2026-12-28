@@ -442,7 +442,8 @@ void RenderConfig::GammaSettings::AddParams(MindowsFolder* folder) {
     }
 }
 
-RenderConfig::GammaSettings::GammaSettings() : mDebug(0), mEnabled(0), mPriority(0.0f), mLutScale(0.08f), mGammaScale(1.0f) {
+RenderConfig::GammaSettings::GammaSettings()
+    : mDebug(0), mEnabled(0), mPriority(0.0f), mLutScale(0.08f), mGammaScale(1.0f) {
     for (int i = 0; i < 8; i++) {
         mGamma[i] = 1.0f;
     }

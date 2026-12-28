@@ -39,8 +39,9 @@ Em202MothersSpider::~Em202MothersSpider() {}
 bool Em202MothersSpider::Query() {
     bool loading = false;
     for (int i = 0; i < 4; i++) {
-        if (mThreads[i].mBs006aEfp.IsLoading() || mThreads[i].mBs006b01Eff.IsLoading() || mThreads[i].mBs006cEfp.IsLoading() ||
-            mThreads[i].mBs00901Eff.IsLoading() || mThreads[i].mBs01001Eff.IsLoading() || mThreads[i].mBs011Efp.IsLoading() ||
+        if (mThreads[i].mBs006aEfp.IsLoading() || mThreads[i].mBs006b01Eff.IsLoading() ||
+            mThreads[i].mBs006cEfp.IsLoading() || mThreads[i].mBs00901Eff.IsLoading() ||
+            mThreads[i].mBs01001Eff.IsLoading() || mThreads[i].mBs011Efp.IsLoading() ||
             mThreads[i].mUc045Efp.IsLoading() || mThreads[i].mBs011dEfp.IsLoading()) {
             loading = true;
             break;
@@ -140,7 +141,8 @@ void Em202MothersSpider::Execute() {
                         if (mThreads[i].mActive != 0) {
                             float radius = 0.7f * player->mSkill->mEffect.mRadius;
                             atn::Segment segment;
-                            atn::Vector3 start = mThreads[i].mChara->GetModel()->GetNodeMatrix("spine")->GetTranslation();
+                            atn::Vector3 start =
+                                mThreads[i].mChara->GetModel()->GetNodeMatrix("spine")->GetTranslation();
                             atn::Vector3 end = mModel.GetNodeMatrix("head")->GetTranslation();
                             atn::Vector3 position(player->mPosition);
                             start.y = 0.0f;
@@ -512,8 +514,8 @@ void Em202MothersSpider::StartSpitOut() {
     mModel.SetMotion(0, 322, 0.0f, 0, 0, 0.1f, 1);
 }
 
-// Tells the scripts that the player (232) or a friend (233) was spat out; returns whether it is the first time. The caller
-// does not use the result: it is inferred from the code of 0x8027C38C.
+// Tells the scripts that the player (232) or a friend (233) was spat out; returns whether it is the first time. The
+// caller does not use the result: it is inferred from the code of 0x8027C38C.
 inline bool Em202MothersSpider::SetSpitOutFlag(const CharaTask* chara) {
     if (chara->mType == TYPE_PLAYER) {
         if (!GameTask::instance_->GetLocalFlag(232)) {

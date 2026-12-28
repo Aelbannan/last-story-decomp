@@ -50,8 +50,9 @@ void PostFxMotionBlur::Render(RenderManager* render) {
         }
     } else {
         if (mFade > 0.0f) {
-            mFade -= RenderConfig::Order()->GetMotionBlur().mEnabled != 0 ? RenderConfig::Order()->GetMotionBlur().mStartBlendSpeed
-                                                                      : RenderConfig::Order()->GetMotionBlur().mEndBlendSpeed;
+            mFade -= RenderConfig::Order()->GetMotionBlur().mEnabled != 0
+                         ? RenderConfig::Order()->GetMotionBlur().mStartBlendSpeed
+                         : RenderConfig::Order()->GetMotionBlur().mEndBlendSpeed;
         }
         if (RenderConfig::Order()->GetMotionBlur().mEnabled == 0 && mFade <= 0.0f) {
             mFrameNo = -1;

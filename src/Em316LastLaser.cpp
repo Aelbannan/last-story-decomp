@@ -304,8 +304,8 @@ void Em316LastLaser::UpdateLaser() {
                 CharaTask* chara = (CharaTask*)entry.mOwner->GetOwner();
                 if (!chara->IsIgnoreHit(mHitId, skill)) {
                     atn::Vector3 rotation = atn::GetRotationFromDirection(-direction);
-                    BattleTask::instance_->ApplyBulletHit(this, chara, 0, skill, mHitId, entry.mPosition, mLaserDirection, 0.1f,
-                                                          15);
+                    BattleTask::instance_->ApplyBulletHit(this, chara, 0, skill, mHitId, entry.mPosition,
+                                                          mLaserDirection, 0.1f, 15);
                     BattleTask::instance_->PlayHitEfp(entry.mPosition, rotation, skill->mHitEffectType, 0);
                     atn::SE::Play("SE_BTCOM_006", entry.mPosition, 1.0f, 0, -1);
                 }
