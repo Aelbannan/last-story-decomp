@@ -25,6 +25,8 @@ struct __vec_trivial {
     };
 };
 
+template <typename T, typename Allocator, bool IsPod>
+class __vec_constructor;
 template <typename T, typename Allocator = allocator<T> >
 class vector;
 
@@ -390,24 +392,14 @@ public:
     // Asks for more memory behind the elements (0x8049003C). The tag says whether the allocator can do that, which it
     // never can; it is inferred from the order of the loads in 0x8000E18C. The unused capacity leaves its comparisons in
     // 0x80484088 and 0x80542050.
-    bool extend(size_type n) { return extend(n, __vec_bool<false>()); }
+    bool extend(size_type n);
     bool extend(size_type n, __vec_bool<false>) {
         size_type c = this->grow_by(n);
         return false;
     }
 
     // Appends n copies in a new buffer (0x80490098).
-    void append_realloc(size_type n, const T& value) {
-        __vec_deleter_helper<T, Allocator&> buffer(this->alloc());
-        buffer.allocate(this->mSize + n, this->grow_by(this->mSize + n - this->cap()));
-        buffer.mBegin = this->mSize;
-        buffer.append(n, value);
-        buffer.push_front(this->mData, this->mData + this->mSize);
-        this->forget();
-        swap(this->cap(), buffer.cap());
-        swap(this->mData, buffer.mData);
-        swap(this->mSize, buffer.mSize);
-    }
+    void append_realloc(size_type n, const T& value);
 
     // Puts a copy of value before position, for elements that can be copied as plain data (0x8031ACC0, 0x800C507C).
     T* insert(T* position, const T& value) { return insert(position, value, __vec_bool<__vec_trivial<T>::copy>()); }
@@ -449,17 +441,7 @@ public:
     size_type missing(size_type n) const { return this->mSize + n - this->capacity(); }
 
     // Appends n default elements in a new buffer.
-    void append_realloc(size_type n) {
-        __vec_deleter_helper<T, Allocator&> buffer(this->alloc());
-        buffer.allocate(this->mSize + n, this->grow_by(this->mSize + n - this->cap()));
-        buffer.mBegin = this->mSize;
-        buffer.append_default(n);
-        buffer.push_front(this->mData, this->mData + this->mSize);
-        this->forget();
-        swap(this->cap(), buffer.cap());
-        swap(this->mData, buffer.mData);
-        swap(this->mSize, buffer.mSize);
-    }
+    void append_realloc(size_type n);
 
     // Inlined in 0x8052E984 and 0x8052EEC0.
     void assign(const T* first, const T* last) { assign(first, last, __vec_bool<false>()); }
@@ -486,17 +468,7 @@ public:
 
     // Inlined in 0x800C3834.
     void reserve(size_type n) { reserve(n, __vec_bool<false>()); }
-    void reserve(size_type n, __vec_bool<false>) {
-        if (n > this->capacity()) {
-            __vec_deleter<T, Allocator> buffer;
-            buffer.allocate(n);
-            buffer.append(this->mData, this->mData + this->mSize);
-            this->forget();
-            swap(this->cap(), buffer.cap());
-            swap(this->mData, buffer.mData);
-            swap(this->mSize, buffer.mSize);
-        }
-    }
+    void reserve(size_type n, __vec_bool<false>);
 
 private:
     void copy(const T* first, const T* last) {
@@ -531,6 +503,50 @@ private:
         }
     }
 };
+
+// Not in the class: the game has the functions of these members at the end of Event/Manager, and the string of the
+// allocator that they use first in the data of Event/DebugInfo.
+template <typename T, typename Allocator, bool IsPod>
+bool __vec_constructor<T, Allocator, IsPod>::extend(size_type n) { return extend(n, __vec_bool<false>()); }
+
+template <typename T, typename Allocator, bool IsPod>
+void __vec_constructor<T, Allocator, IsPod>::append_realloc(size_type n, const T& value) {
+    __vec_deleter_helper<T, Allocator&> buffer(this->alloc());
+    buffer.allocate(this->mSize + n, this->grow_by(this->mSize + n - this->cap()));
+    buffer.mBegin = this->mSize;
+    buffer.append(n, value);
+    buffer.push_front(this->mData, this->mData + this->mSize);
+    this->forget();
+    swap(this->cap(), buffer.cap());
+    swap(this->mData, buffer.mData);
+    swap(this->mSize, buffer.mSize);
+}
+
+template <typename T, typename Allocator, bool IsPod>
+void __vec_constructor<T, Allocator, IsPod>::append_realloc(size_type n) {
+    __vec_deleter_helper<T, Allocator&> buffer(this->alloc());
+    buffer.allocate(this->mSize + n, this->grow_by(this->mSize + n - this->cap()));
+    buffer.mBegin = this->mSize;
+    buffer.append_default(n);
+    buffer.push_front(this->mData, this->mData + this->mSize);
+    this->forget();
+    swap(this->cap(), buffer.cap());
+    swap(this->mData, buffer.mData);
+    swap(this->mSize, buffer.mSize);
+}
+
+template <typename T, typename Allocator, bool IsPod>
+void __vec_constructor<T, Allocator, IsPod>::reserve(size_type n, __vec_bool<false>) {
+    if (n > this->capacity()) {
+        __vec_deleter<T, Allocator> buffer;
+        buffer.allocate(n);
+        buffer.append(this->mData, this->mData + this->mSize);
+        this->forget();
+        swap(this->cap(), buffer.cap());
+        swap(this->mData, buffer.mData);
+        swap(this->mSize, buffer.mSize);
+    }
+}
 
 // Defined outside of the class: a call of it is not inlined, unlike those of the others.
 template <typename T, typename Allocator, bool IsPod>
