@@ -30,8 +30,9 @@ public:
 private:
     Task* mCurrent;                           // +0x48: task of the running sequence
     SequenceHolder* mHolder;                  // +0x4C
-    int mNextId;                              // +0x50: started when the current task has ended
-    SequenceHolder::SequenceUnitBase* mNext;  // +0x54: the same, before mNextId
+    // +0x50: started when the current task has ended, the first one of the holder if there is none
+    int mNextId;
+    SequenceHolder::SequenceUnitBase* mNext;  // +0x54: the same, before mNextId; nothing sets it
     const char* mCurrentName;                 // +0x58
 };
 

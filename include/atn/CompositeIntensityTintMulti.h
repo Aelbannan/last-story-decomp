@@ -28,19 +28,20 @@ public:
     virtual int IsLoading();                                                        // slot 1, 0x800D8F5C
     virtual int IsComposited();                                                     // slot 2, 0x800D93D4
     virtual void Composite();                                                       // slot 3, 0x800D8FEC
-    virtual Color* GetColor(int index);                                             // slot 4, 0x800D9400
+    // slot 4, 0x800D9400: of the first mask
+    virtual Color* GetColor(int index);
 
 private:
     int mComposited;                           // +0x00C: also set if the result already existed
     TextureComposite mComposite;               // +0x010
     Color mColors[6][3];                       // +0x030
     int mEnabled[6][3];                        // +0x150
-    Texture mTexture;                // +0x198
-    Texture mMasks[6];               // +0x1C8
-    Texture mIntensityTexture;       // +0x2E8: "BaseTextureIntensity"
+    Texture mTexture;                          // +0x198
+    Texture mMasks[6];                         // +0x1C8
+    Texture mIntensityTexture;                 // +0x2E8: "BaseTextureIntensity"
     TextureComposite mIntensityComposite;      // +0x318
-    Texture mSecondTexture;          // +0x338: also "BaseTextureIntensity"
-    TextureComposite mSecondComposite;         // +0x368
+    Texture mAlphaTexture;                     // +0x338: the alpha of mTexture, also "BaseTextureIntensity"
+    TextureComposite mAlphaComposite;          // +0x368
     int mMaskNum;                              // +0x388
 };
 

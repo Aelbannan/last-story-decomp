@@ -178,6 +178,7 @@ int PacketPack::AddMessage(int id, int messageId, const FuncMessagePayload* payl
             }
             char* dest = data->GetBuffer() + size;
             memset(dest, message->GetRecordId(), 1);
+            // BUG: memset writes the low byte twice, so the number starts at 0 again after 256 messages.
             memset(dest + 2, sequence, 2);
             message->Serialize((FuncMessagePayload*)(dest + 4), payload);
             if (place == -1) {

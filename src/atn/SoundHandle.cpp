@@ -115,9 +115,9 @@ void SoundHandle::SetLpf(float value, int frame) {
     }
 }
 
-void SoundHandle::SetSound3d(float distance, int is3d) {
+void SoundHandle::SetSoundRange(float distance, int rangeMode) {
     if (mCore != 0) {
-        mCore->SetSound3d(distance, is3d);
+        mCore->SetSoundRange(distance, rangeMode);
     }
 }
 

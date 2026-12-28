@@ -5,11 +5,12 @@
 namespace atn {
 namespace net {
 
-// Encrypts (mode 0) or decrypts the buffer. The size becomes that of the result.
+// Encrypts (mode 0) or decrypts the buffer. The size becomes that of the encrypted data with the initialization vector
+// behind it, also when it decrypts.
 int Crypt::Process(unsigned int mode, char* buffer, int* size) {
     int result = 1;
     if (mode == 0) {
-        if (!addChecksum(buffer, mBufferSize, buffer, *size)) {
+        if (!AddChecksum(buffer, mBufferSize, buffer, *size)) {
             return 0;
         }
         *size += 2;
@@ -18,7 +19,7 @@ int Crypt::Process(unsigned int mode, char* buffer, int* size) {
 
     const char* iv;
     if (mode == 0) {
-        iv = GetInitVector(mode, mBufferA, *size);
+        iv = GetInitVector(mode, mEncrypted, *size);
     } else {
         iv = GetInitVector(mode, buffer, *size);
     }
@@ -26,11 +27,11 @@ int Crypt::Process(unsigned int mode, char* buffer, int* size) {
     AESContext context;
     NETAESCreate(&context, GetKey(), GetKeySize(), iv);
     if (mode == 0) {
-        NETAESEncrypt(&context, (u32*)mBufferA, (const u32*)buffer, *size);
+        NETAESEncrypt(&context, (u32*)mEncrypted, (const u32*)buffer, *size);
         *size += 16;
     } else {
-        NETAESDecrypt(&context, (u32*)mBufferB, (const u32*)buffer, *size - 16);
-        result = verifyChecksum(mBufferB, *size - 16);
+        NETAESDecrypt(&context, (u32*)mDecrypted, (const u32*)buffer, *size - 16);
+        result = VerifyChecksum(mDecrypted, *size - 16);
     }
     NETAESDelete(&context);
     return result;

@@ -563,7 +563,7 @@ int EnvSeManager::Play(int index) {
         }
     }
     sound.SetLpf(slot.mParam.mLpf, 0);
-    sound.SetSound3d(slot.mParam.mDistance, 1);
+    sound.SetSoundRange(slot.mParam.mDistance, 1);
     if (task != 0) {
         task->SetPlaying(sound.GetCore() != 0);
     }
@@ -588,7 +588,7 @@ void EnvSeManager::UpdateSound(int index) {
     EnvSe& slot = mSounds[index];
     atn::SoundHandle& sound = slot.mSound;
     sound.SetPosition(slot.mParam.mPosition);
-    sound.SetSound3d(slot.mParam.mDistance, 1);
+    sound.SetSoundRange(slot.mParam.mDistance, 1);
     sound.SetVolume(slot.mParam.mVolume, 0);
     sound.SetLpf(slot.mParam.mLpf, 0);
 }

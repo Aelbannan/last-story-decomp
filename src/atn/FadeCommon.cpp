@@ -28,7 +28,7 @@ void FadeCommon::UpdateFade() {
     if (mPauseAtEnd != 0) {
         SetTaskPause(1);
     }
-    if (mFlagAtEnd != 0) {
+    if (mFreezeAtEnd != 0) {
         FreezeTask();
     }
     if (mDeleteAtEnd != 0) {

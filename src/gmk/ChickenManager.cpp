@@ -380,7 +380,7 @@ bool ChickenManager::Query() {
 inline void ChickenManager::PlaySE(const char* name) {
     mSound = atn::SE::Play(name, mPosition, 1.0f, 0, -1);
     mSound.FadeIn(15);
-    mSound.SetSound3d(mSoundDistance, 1);
+    mSound.SetSoundRange(mSoundDistance, 1);
 }
 
 void ChickenManager::Execute() {

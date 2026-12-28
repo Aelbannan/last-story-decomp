@@ -44,7 +44,7 @@ struct SeTable {
     float mVolume;                        // +0x3C
     unsigned int mNodeCrc;                // +0x40, CRC of the node name
     unsigned int mFlags;                  // +0x44, Flag
-    unsigned int mDistance;               // +0x48, argument of SoundHandle::SetSound3d
+    unsigned int mDistance;               // +0x48, argument of SoundHandle::SetSoundRange
 };
 
 }  // namespace gmk

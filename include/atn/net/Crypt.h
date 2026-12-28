@@ -7,43 +7,43 @@
 namespace atn {
 namespace net {
 
+// AES for the packets. The names of the methods and members are descriptive.
 class Crypt {
 public:
     // Inlined in 0x804D0328, like the constructors of the derived classes.
     Crypt() : mBufferSize(0x1000) {
-        mBufferA = (char*)MemoryManager::Instance()->Alloc(0x1000, 32, MEMORY_TAG_5, "", "", 0);
-        mBufferB = (char*)MemoryManager::Instance()->Alloc(0x1000, 32, MEMORY_TAG_5, "", "", 0);
+        mEncrypted = (char*)MemoryManager::Instance()->Alloc(0x1000, 32, MEMORY_TAG_5, "", "", 0);
+        mDecrypted = (char*)MemoryManager::Instance()->Alloc(0x1000, 32, MEMORY_TAG_5, "", "", 0);
     }
     virtual ~Crypt() {
-        char* bufferA = mBufferA;
-        if (bufferA != 0) {
-            atn::MemoryManager::Instance()->Free(bufferA);
-            mBufferA = 0;
+        char* encrypted = mEncrypted;
+        if (encrypted != 0) {
+            atn::MemoryManager::Instance()->Free(encrypted);
+            mEncrypted = 0;
         }
-        char* bufferB = mBufferB;
-        if (bufferB != 0) {
-            atn::MemoryManager::Instance()->Free(bufferB);
-            mBufferB = 0;
+        char* decrypted = mDecrypted;
+        if (decrypted != 0) {
+            atn::MemoryManager::Instance()->Free(decrypted);
+            mDecrypted = 0;
         }
     }
-    // The names of the virtual functions are descriptive.
     virtual const char* GetKey() = 0;
     virtual unsigned int GetKeySize() = 0;  // in bytes
-    virtual int addChecksum(char* dest, unsigned int destSize, const char* data, unsigned int dataSize) = 0;
-    virtual int verifyChecksum(char* buffer, int size) = 0;
+    virtual int AddChecksum(char* dest, unsigned int destSize, const char* data, unsigned int dataSize) = 0;
+    virtual int VerifyChecksum(char* buffer, int size) = 0;
     // The 16 bytes behind the data: mode 0 makes them behind size bytes, else they are the last ones of size bytes.
     virtual char* GetInitVector(unsigned int mode, char* buffer, int size) = 0;
 
     int Process(unsigned int mode, char* buffer, int* size);  // 0x805089E4, name descriptive: encrypts or decrypts
 
     // The results of both modes, inlined in 0x8050DC5C and 0x8050E534. The names are descriptive.
-    char* GetEncrypted() { return mBufferA; }
-    char* GetDecrypted() { return mBufferB; }
+    char* GetEncrypted() { return mEncrypted; }
+    char* GetDecrypted() { return mDecrypted; }
 
 protected:
     int mBufferSize;
-    char* mBufferA;
-    char* mBufferB;
+    char* mEncrypted;
+    char* mDecrypted;
 };
 
 }  // namespace net

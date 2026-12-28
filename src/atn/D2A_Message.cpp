@@ -106,10 +106,10 @@ void D2A_Message::Draw() {
             if (part.mIconId < 0) {
                 const wchar_t* text = part.mText.c_str();
                 unsigned int shadowArgb = shadowColor.ToArgb();
-                bool flag = mFlags & 4 ? true : false;
+                bool add = mFlags & 4 ? true : false;
                 unsigned int argb = color.ToArgb();
                 DrawHelper::instance_->DrawFontU(x, rect.mY, rect.mZ, rect.mWidth, rect.mHeight, text,
-                                                 argb, true, mLang, 0.0f, flag, mShadowKind,
+                                                 argb, true, mLang, 0.0f, add, mShadowKind,
                                                  transform.mShadowOffsetX, transform.mShadowOffsetY, shadowArgb);
                 x += Font::instance_->GetFontSizeUnicode(rect.mWidth, text, true, mLang, 0.0f);
             } else {

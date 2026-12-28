@@ -405,7 +405,7 @@ void GimmickStateCommand::Execute() {
                         }
                         handle = atn::SE::Play(table->mName.c_str(), position, table->mVolume, 0, -1);
                         if (table->mDistance != 0) {
-                            handle.SetSound3d(table->mDistance, 1);
+                            handle.SetSoundRange(table->mDistance, 1);
                         }
                     } else {
                         handle = atn::SE::Play(table->mName.c_str(), table->mVolume, 0, -1);

@@ -6,9 +6,9 @@
 
 namespace atn {
 
-// Loader and player of a music stream, sizeof 0x14 (array element in GameBgm). Vtable 0x80777570.
 class Vector3;
 
+// Loader and player of a music stream, sizeof 0x14 (array element in GameBgm). Vtable 0x80777570.
 // Member names without a source in their comment are descriptive.
 class Bgm {
 public:
@@ -19,8 +19,8 @@ public:
 
     // The names below are descriptive. Both load functions return whether the stream is being prepared.
     bool Load(const char* name, int startTime);  // 0x8004AE84, startTime in ms
-    bool Prepare(const char* name, const Vector3& position, int startTime);  // 0x8004AFAC, name descriptive
-    bool IsPreparing();  // 0x8004B0E4, name descriptive: 1 while the stream is being prepared
+    bool Prepare(const char* name, const Vector3& position, int startTime);  // 0x8004AFAC, name descriptive: 3D
+    bool IsPreparing();  // 0x8004B0E4, name descriptive: is the stream being prepared
     bool Start(float volume, int frame);         // 0x8004B158: fades the prepared stream in
     void Stop(int frame);                       // 0x8004B1EC
 
@@ -38,7 +38,7 @@ public:
 
     int mPrepareState;   // +0x04: PREPARE_ (0x8004B0E4)
     SoundHandle mHandle;  // +0x08
-    int mPlayer;         // +0x0C: second argument of 0x800CFDA0
+    int mPlayer;         // +0x0C: for SoundManager::GetPlayerParam
     unsigned int mFlags;  // +0x10: bit 0: GameBgm keeps the position when this music stops
 };
 

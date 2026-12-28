@@ -342,10 +342,13 @@ void DrawModelsAndStrips() {
                         GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0, GX_TEX_ST, GX_F32, 0);
                         isLit = 1;
                     }
+                    // BUG: the number of the stages stays that of the last strip without light, with or without a
+                    // second texture.
                     SetDepthState(strip->mFlags);
                     SetStripBlend(strip);
                     DrawLitStrip(strip, 0, 1);
                 }
+                // BUG: the strip has been sent already, so its fog is that of the strip before it.
                 if ((strip->mFlags & DRAW_FOG) == DRAW_FOG) {
                     RenderManager::instance_->SetFog(strip->mScene->GetFog());
                 } else {

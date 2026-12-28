@@ -8,6 +8,7 @@
 namespace atn {
 
 Texture::Texture() : mBuffer(0), mIsCreated(0), mWrapS(GX_CLAMP), mWrapT(GX_CLAMP), mNumMipLevels(0) {
+    // BUG: memset only takes the lowest byte, 0x0D.
     memset(&mTexObj, 0xBAD0F00D, sizeof(mTexObj));
 }
 

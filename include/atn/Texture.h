@@ -46,7 +46,7 @@ public:
     LH_Texture mHandle;             // +0x20
     unsigned char* mBuffer;         // +0x28: owned buffer of a render target
     unsigned char mIsCreated;       // +0x2C: mTexObj is ready; the member name is descriptive
-    signed char mWrapS;             // +0x2D: passed to 0x80478158, the wrap modes
+    signed char mWrapS;             // +0x2D: GXTexWrapMode, for a loaded file only
     signed char mWrapT;             // +0x2E
     signed char mNumMipLevels;      // +0x2F: number of mipmaps of mBuffer, cleared by the constructor
 };

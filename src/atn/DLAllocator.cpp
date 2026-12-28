@@ -39,6 +39,7 @@ unsigned char* DLAllocator::GetBegin() const {
 
 unsigned int DLAllocator::GetUsedSize() {
     if (mBegin != 0) {
+        // BUG: always 0, nothing counts mUsedSize.
         return mUsedSize;
     }
     return 0;

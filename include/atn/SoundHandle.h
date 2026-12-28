@@ -21,8 +21,8 @@ public:
     void Set(SoundCore* core);                // 0x800CB404
     void Copy(SoundHandle& other);            // 0x800CB440, name in LastWorld_tools.rso
     void Release();                           // 0x800CB480, name descriptive: drops the core
-    bool IsPaused() const;                    // 0x800CB4C4: is the word at +0xA0 of the core set
-    int IsLoading();                          // 0x800CB4EC
+    bool IsPaused() const;                    // 0x800CB4C4
+    int IsLoading();                          // 0x800CB4EC: is the sound being prepared
     void StartPrepared();                     // 0x800CB504: starts the prepared sound
     void FadeIn(int frame);                   // 0x800CB518
     bool IsFading() const;                    // 0x800CB538, name descriptive: is the sound fading
@@ -34,14 +34,15 @@ public:
     void SetOutputLine(int line);             // 0x800CB668
     void SetPitch(float pitch, int frame);    // 0x800CB688
     void SetLpf(float value, int frame);          // 0x800CB69C
-    void SetSound3d(float distance, int is3d);    // 0x800CB6B0, name descriptive: makes it a 3D sound (0x802B9234)
+    // 0x800CB6B0, name descriptive: gives a 3D sound a range of its own, see Calc3dParam (0x802B9234)
+    void SetSoundRange(float distance, int rangeMode);
     // 0x800CB6C4, name descriptive: position, the zero vector without a core
     const Vector3& GetPosition() const;
     void SetPosition(const Vector3& position);    // 0x800CB6E4
     // 0x800CB6F8, name descriptive: number of the sound (word +0x98 of the core)
     unsigned int GetSoundId() const;
 
-    int IsStreamSound() const;                    // 0x800CB4A4: a flag of the core, 0 without one
+    int IsStreamSound() const;                    // 0x800CB4A4: SoundCore::FLAG_STREAM, 0 without a core
 
     // Inlined where a handle is tested; the name is descriptive.
     SoundCore* GetCore() const { return mCore; }

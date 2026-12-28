@@ -69,6 +69,8 @@ wchar_t* PadDecimal(wchar_t* spec, wchar_t* text) {
                 spec[i] = L' ';
             }
         }
+        // BUG: count is negative if the number is wider than the width, also with "%0.2f", and this writes ahead of
+        // spec.
         spec[count] = 0;
         wcscat(spec, text);
         spec[wcslen(text) - (valueLength - precision)] = 0;
@@ -171,6 +173,7 @@ int atn::swprintf(wchar_t* buffer, const wchar_t* format, ...) {
                     wholeText = itow(whole, number, 10);
                     int length = wcslen(wholeText);
                     wholeText[length] = GetDecimalPoint();
+                    // BUG: the zeros behind the point are lost (1.05 gives 1.5), and so is the sign of -0.5.
                     itow(value, &wholeText[length + 1], 10);
                     digits = number;
                     text = digits;

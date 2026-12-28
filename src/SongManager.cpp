@@ -107,7 +107,7 @@ void SongManager::Execute() {
 
     if (mBgm->mHandle.HasCore()) {
         mBgm->mHandle.SetPosition(mPosition.mValue);
-        mBgm->GetHandle().GetCore()->SetSound3d(mDistance.mValue, 1);
+        mBgm->GetHandle().GetCore()->SetSoundRange(mDistance.mValue, 1);
 
         PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetCharaTop() : 0;
         if (player == 0) {

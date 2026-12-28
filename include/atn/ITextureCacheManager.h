@@ -15,9 +15,10 @@ public:
 
 protected:
     // Region for a texture; one that is already in the cache keeps its place (0x800D6898).
+    // Null for textures with a palette.
     GXTexRegion* FindRegion(const GXTexObj* texture, GXTexMapID map);
 
-    int mNext;                 // +0x004
+    int mNext;                 // +0x004: only set to 0
     int mNum;                  // +0x008
     GXTexRegion mRegions[8];   // +0x00C: textures with mipmaps, and those with 32 bits and without mipmaps
     GXTexRegion mRegions1[8];  // +0x08C: textures without mipmaps

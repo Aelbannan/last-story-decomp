@@ -17,7 +17,7 @@ public:
         TYPE_ELEMENT = 1,      // after the '<' of a start tag
         TYPE_END_ELEMENT = 2,  // after the "</" of an end tag, or an element that ends with "/>"
         TYPE_TEXT = 3,         // after a start tag
-        TYPE_COMMENT = 4       // after "<!--"
+        TYPE_COMMENT = 4       // after "<--", see Next()
     };
 
     XmlReader(const char* text, unsigned int size);    // 0x800E0CF0

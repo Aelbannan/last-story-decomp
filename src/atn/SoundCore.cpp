@@ -127,7 +127,7 @@ void SoundCore::Update() {
     mHandle.SetPitch(mPitchFader.GetValue());
     mHandle.SetLpfFreq(mLpfFader.GetValue());
     mHandle.SetBiquadFilter(mFilterType, mFilterFader.GetValue());
-    if (m3dParam.mIs3d) {
+    if (m3dParam.mRangeMode) {
         m3dParam.mPosition = mActor.GetPosition();
     }
 }
@@ -155,7 +155,7 @@ void SoundCore::StartSound(const char* name) {
         if (mHandle.IsAttachedSound()) {
             mHandle.detail_GetAttachedSound()->ResetOutputLine();
         }
-        SetSound3d(0.0f, 0);
+        SetSoundRange(0.0f, 0);
         SetStartOffset(0);
         mSoundId = sound;
         if (AudioDevice::Order()->IsStreamSound(sound)) {
@@ -183,7 +183,7 @@ void SoundCore::StartSound(const char* name, const Vector3& position) {
         if (mHandle.IsAttachedSound()) {
             mHandle.detail_GetAttachedSound()->ResetOutputLine();
         }
-        SetSound3d(0.0f, 0);
+        SetSoundRange(0.0f, 0);
         SetStartOffset(0);
         mSoundId = sound;
         mFlags |= FLAG_3D;
@@ -216,7 +216,7 @@ void SoundCore::StartSound(unsigned int sound) {
     if (mHandle.IsAttachedSound()) {
         mHandle.detail_GetAttachedSound()->ResetOutputLine();
     }
-    SetSound3d(0.0f, 0);
+    SetSoundRange(0.0f, 0);
     SetStartOffset(0);
     mSoundId = sound;
     if (AudioDevice::Order()->IsStreamSound(sound)) {
@@ -247,7 +247,7 @@ void SoundCore::PrepareSound(const char* name) {
         if (mHandle.IsAttachedSound()) {
             mHandle.detail_GetAttachedSound()->ResetOutputLine();
         }
-        SetSound3d(0.0f, 0);
+        SetSoundRange(0.0f, 0);
         SetStartOffset(0);
         mSoundId = sound;
         if (AudioDevice::Order()->IsStreamSound(sound)) {
@@ -275,7 +275,7 @@ void SoundCore::PrepareSound(const char* name, const Vector3& position) {
         if (mHandle.IsAttachedSound()) {
             mHandle.detail_GetAttachedSound()->ResetOutputLine();
         }
-        SetSound3d(0.0f, 0);
+        SetSoundRange(0.0f, 0);
         SetStartOffset(0);
         mSoundId = sound;
         mFlags |= FLAG_3D;
@@ -308,7 +308,7 @@ void SoundCore::PrepareSound(unsigned int sound) {
     if (mHandle.IsAttachedSound()) {
         mHandle.detail_GetAttachedSound()->ResetOutputLine();
     }
-    SetSound3d(0.0f, 0);
+    SetSoundRange(0.0f, 0);
     SetStartOffset(0);
     mSoundId = sound;
     if (AudioDevice::Order()->IsStreamSound(sound)) {
@@ -422,11 +422,11 @@ void SoundCore::UpdateLpf(int frame) {
     mLpfFader.Start(lpf, frame);
 }
 
-void SoundCore::SetSound3d(float distance, int is3d) {
-    m3dParam.mIs3d = is3d;
+void SoundCore::SetSoundRange(float distance, int rangeMode) {
+    m3dParam.mRangeMode = rangeMode;
     m3dParam.mPosition = mActor.GetPosition();
     m3dParam.mDistance = distance;
-    if (is3d) {
+    if (rangeMode) {
         mActor.mActor.SetUserParam((u32)&m3dParam);
     } else {
         mActor.mActor.SetUserParam(0);
@@ -442,7 +442,7 @@ void SoundCore::SetStartOffset(int offset) {
 
 void SoundCore::SetPosition(const Vector3& position) {
     mActor.mActor.SetPosition((const nw4r::math::VEC3&)position);
-    if (m3dParam.mIs3d) {
+    if (m3dParam.mRangeMode) {
         m3dParam.mPosition = mActor.GetPosition();
     }
 }

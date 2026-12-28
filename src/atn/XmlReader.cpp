@@ -152,6 +152,7 @@ void XmlReader::Next() {
             mPos += 2;
             return;
         }
+        // BUG: a comment starts with "<!--". It is read as an element like this.
         if (mText[mPos + 1] == '-' && mText[mPos + 2] == '-') {
             mType = TYPE_COMMENT;
             mPos += 3;
@@ -174,6 +175,7 @@ const std::string& XmlReader::GetName() {
     }
     mBuffer.clear();
     for (unsigned int pos = mPos; pos < mSize; pos++) {
+        // BUG: in "<name/>" the '/' becomes a part of the name.
         if (IsSpace(mText[pos]) || mText[pos] == '>') {
             break;
         }
@@ -252,6 +254,7 @@ void XmlReader::SkipDeclarations() {
         }
         mPos += 3;
         while (mPos < mSize) {
+            // BUG: a declaration with "<!" ends with ">" and not with "!>", so the text behind it is skipped as well.
             if ((mText[mPos - 1] == '?' || mText[mPos - 1] == '!') && mText[mPos] == '>') {
                 mPos++;
                 break;

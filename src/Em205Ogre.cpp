@@ -410,7 +410,7 @@ void Em205Ogre::UpdateAction() {
                                                                       1.0f, 0, 0, -1, 1);
                                 atn::SoundHandle sound =
                                     atn::SE::Play("SE_DG010_014", gimmick->GetCenterPosition(), 1.5f, 0, -1);
-                                sound.SetSound3d(500.0f, 1);
+                                sound.SetSoundRange(500.0f, 1);
                             }
                         }
                     }

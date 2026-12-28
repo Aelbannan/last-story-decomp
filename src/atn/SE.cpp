@@ -54,6 +54,7 @@ SoundHandle Play(const char* name, float volume, int startOffset, int player) {
     if (!AudioDevice::instance_->IsOpen() || SoundManager::instance_ == 0 || !IsNotEmpty(name)) {
         return handle;
     }
+    // BUG: player is not used. The voices of GameVoice give 2 and get the parameters of the effects.
     return Play(AudioDevice::instance_->GetSoundId(name), volume, startOffset, -1);
 }
 

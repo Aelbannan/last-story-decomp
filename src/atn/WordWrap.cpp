@@ -3,7 +3,7 @@
 #include "atn/Font.h"
 #include "atn/LineBreak.h"
 
-std::wstring WrapText(const wchar_t* text, float width, float size, bool proportional, int font, float spacing,
+std::wstring WrapText(const wchar_t* text, float width, float size, bool proportional, int lang, float spacing,
                       atn::WordWrapWidthCallback callback, bool oneCharacter) {
     std::wstring result;
     const wchar_t* line = text;
@@ -40,11 +40,11 @@ std::wstring WrapText(const wchar_t* text, float width, float size, bool proport
             if (callback != 0) {
                 float charWidth = callback(c, &next, size);
                 if (charWidth < 0.0f) {
-                    charWidth = atn::Font::instance_->GetFontSizeUnicode(size, c, proportional, font);
+                    charWidth = atn::Font::instance_->GetFontSizeUnicode(size, c, proportional, lang);
                 }
                 x += charWidth;
             } else {
-                x += atn::Font::instance_->GetFontSizeUnicode(size, c, proportional, font);
+                x += atn::Font::instance_->GetFontSizeUnicode(size, c, proportional, lang);
             }
             x += spacing;
             if (x > width) {
@@ -60,6 +60,8 @@ std::wstring WrapText(const wchar_t* text, float width, float size, bool proport
                     }
                     if (next <= line) {
                         if (current > line) {
+                            // BUG: one character too early. If only one stands in front of it, the line is empty and
+                            // this never ends.
                             next = current - 1;
                         } else {
                             next = current;
@@ -89,8 +91,8 @@ std::wstring WrapText(const wchar_t* text, float width, float size, bool proport
 }
 
 void WrapTextLines(std::vector<std::wstring>& lines, const wchar_t* text, float width, float size, bool proportional,
-                   int font, float spacing, atn::WordWrapWidthCallback callback) {
-    std::wstring wrapped = WrapText(text, width, size, proportional, font, spacing, callback, false);
+                   int lang, float spacing, atn::WordWrapWidthCallback callback) {
+    std::wstring wrapped = WrapText(text, width, size, proportional, lang, spacing, callback, false);
     std::wstring::size_type start = 0;
     for (;;) {
         std::wstring::size_type end = wrapped.find(L'\n', start);

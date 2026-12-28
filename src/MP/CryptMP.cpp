@@ -58,7 +58,7 @@ char* CryptMP::GetInitVector(unsigned int mode, char* buffer, int size) {
     return result;
 }
 
-int CryptMP::addChecksum(char* dest, unsigned int destSize, const char* data, unsigned int dataSize) {
+int CryptMP::AddChecksum(char* dest, unsigned int destSize, const char* data, unsigned int dataSize) {
     unsigned short checksum = OSCalcCRC16((const u8*)data, dataSize);
     if (dataSize + 2 > destSize) {
         return 0;
@@ -67,7 +67,7 @@ int CryptMP::addChecksum(char* dest, unsigned int destSize, const char* data, un
     return 1;
 }
 
-int CryptMP::verifyChecksum(char* buffer, int size) {
+int CryptMP::VerifyChecksum(char* buffer, int size) {
     if (ManagerMP::Instance() == 0) {
         return 0;
     }

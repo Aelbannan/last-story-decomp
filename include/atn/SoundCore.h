@@ -72,11 +72,11 @@ public:
 // Position and range of a sound for Sound3dEngine, which gets it as the user parameter of the actor. The name is in
 // LastWorld_tools.rso, assigned by elimination. sizeof 0x14.
 struct Calc3dParam {
-    Calc3dParam() : mIs3d(0), mPosition(0.0f, 0.0f, 0.0f), mDistance(0.0f) {}
+    Calc3dParam() : mRangeMode(0), mPosition(0.0f, 0.0f, 0.0f), mDistance(0.0f) {}
 
-    int mIs3d;          // +0x00
+    int mRangeMode;     // +0x00: 0: the volume of the library, 1: that of mDistance, 2: both multiplied
     Vector3 mPosition;  // +0x04
-    float mDistance;    // +0x10
+    float mDistance;    // +0x10: from here on it is silent, 0 for no limit
 };
 
 // Value that moves to another one within some frames, sizeof 0x20. The name is in LastWorld_tools.rso, whose debug
@@ -195,7 +195,7 @@ public:
     void UpdatePitch(int frame);                // 0x800CA514, name descriptive: applies the pitch again
     void SetLpf(float value, int frame);        // 0x800CA5E8, name descriptive
     void UpdateLpf(int frame);                  // 0x800CA6C4, name descriptive: applies the LPF again
-    void SetSound3d(float distance, int is3d);  // 0x800CA798, name descriptive
+    void SetSoundRange(float distance, int rangeMode);  // 0x800CA798, name descriptive: see Calc3dParam
     int GetStartOffset() const { return mStartOffset; }  // inlined in 0x800C8780, the name is descriptive
     void SetStartOffset(int offset);            // 0x800CA7D4, in ms
     void SetPosition(const Vector3& position);  // 0x800CA7E8, name descriptive

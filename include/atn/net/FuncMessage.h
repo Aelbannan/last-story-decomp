@@ -32,6 +32,7 @@ public:
             memcpy(dst, src, GetPayloadSize());
         }
     }
+    // Goes behind the contents; the mode 1 also copies them.
     virtual int Deserialize(FuncMessagePayload* dst, unsigned int size, char** cursor, unsigned int mode) {
         if (mode == 1 && *cursor != 0) {
             memcpy(dst, *cursor, GetPayloadSize());

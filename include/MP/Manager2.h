@@ -227,7 +227,7 @@ struct PlayerSetting {
     int mUnk18;     // +0x18, never used
 };
 
-// A number that only changes during a match.
+// Score of a player. It stays as it is while the end of a match is prepared (play steps 3 and 4).
 struct PlayerScore {
     void SetScore(int value);  // 0x8050128C, name descriptive
     void Add(int value) {

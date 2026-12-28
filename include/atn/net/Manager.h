@@ -195,14 +195,14 @@ struct UserData {
     bool IsFriendListFull() { return FindFreeFriend() == -1; }  // inlined in 0x804B79F4, the name is descriptive
     std::wstring GetFriendKeyText() const;          // 0x8050F468, name descriptive: own friend key as text
     static std::wstring MakeFriendKeyText(u64 key);  // 0x8050F474, name descriptive: friend key as text
-    // Only those that have accepted for the kind 1.
+    // All friends for the kind 0, only those that have accepted for the kind 1.
     int GetFirstFriend(unsigned int kind);          // 0x8050F5AC, name descriptive: first friend, -1 if there is none
     int GetNextFriend(unsigned int kind);           // 0x8050F668, name descriptive: next friend
     const wchar_t* GetFriendName(int no) const;     // 0x8050F728, name descriptive: name of a friend
     void SetFriendName(int no, const wchar_t* name);  // 0x8050F738, name descriptive
     int GetFriendProfileId(int no) const;           // 0x8050F758, name descriptive: profile of a friend on the server
     u64 GetFriendKey(int no) const;                 // 0x8050F768, name descriptive: friend key
-    // 0x8050F7DC, name descriptive: state of a friend, 0 when it is offline
+    // 0x8050F7DC, name descriptive: state of a friend: 0 offline, 1 online, 2 plays or searches, 3 has a room open
     int GetFriendState(int no) const;
     // 0x8050F85C, name descriptive: see 0x8050F2F4
     const wchar_t* GetFriendStatus(int no, char* status, int* state) const;
@@ -210,7 +210,8 @@ struct UserData {
     // 0x8050F8A4, name descriptive: the friend had accepted, but does not have this console now
     int IsRemovedByFriend(int no) const;
     const char* GetKeyName(int no) const;           // 0x8050F8B4, name descriptive: name of a key for the search
-    void UpdatePenalty(unsigned int start);           // 0x8050F8C8, name descriptive
+    // 0x8050F8C8, name descriptive: more when a match starts (1), less when it has been played to the end (0)
+    void UpdatePenalty(unsigned int start);
 
     // Inlined in the functions above.
     unsigned int CalcCheckSum() const;
@@ -236,8 +237,8 @@ struct UserData {
     wchar_t mName[16];             // +0x1C0
     int mVersion;                  // +0x1E0: 1
     int mUnk1E4;                   // +0x1E4, only set by the constructor
-    int mPenalty;                  // +0x1E8
-    unsigned int mEndCount;        // +0x1EC
+    int mPenalty;                  // +0x1E8: 0 to 128, grows with every match that is not played to the end
+    unsigned int mEndCount;        // +0x1EC: matches played to the end
     wchar_t mFriendNames[32][16];  // +0x1F0
     Key mKeys[32];                 // +0x5F0
     UserSetting mSetting;          // +0x7F0
@@ -253,16 +254,16 @@ struct UserData {
 // Member names without a source in their comment are descriptive.
 class Manager {
 public:
-    // The names come from the strings of 0x8050B96C.
+    // The names come from the strings of 0x8050B96C, only LOAD_DATA and SAVE_DATA are descriptive.
     enum State {
         STATE_INVALID = 0,
-        STATE_UNK_1 = 1,
+        STATE_LOAD_DATA = 1,  // waits for UserData
         STATE_INITIALIZE = 2,
         STATE_ERROR = 3,
         STATE_REGISTER = 4,
         STATE_REGISTER2 = 5,
         STATE_REGISTERING = 6,
-        STATE_UNK_7 = 7,
+        STATE_SAVE_DATA = 7,  // the same after the login, before STATE_REGISTERED
         STATE_REGISTERED = 8,
         STATE_JOIN = 9,
         STATE_JOINING = 10,
@@ -365,7 +366,7 @@ public:
 
     Manager();
     virtual ~Manager();     // slot 0, 0x80508CF0
-    virtual int Shutdown();  // slot 1, 0x80508F0C: starts the thread again, returns 1, name descriptive
+    virtual int Shutdown();  // slot 1, 0x80508F0C: disconnects and ends the SDK, returns 1, name descriptive
 
     // Two slots with the same code, 0 if the index is too large. The names are descriptive. 0x8050B1E0 writes to the
     // result of slot 3, so that is the one that is not const.
@@ -424,7 +425,7 @@ public:
     int UpdatePlayers();                        // 0x8050BAC8, name descriptive: 0 if a player has changed
     int SendPlayerInfo();                       // 0x8050BDC8, name descriptive: tells the others who this is
     int GetErrorKind() const;  // 0x8050C0B8, name descriptive: kind of the last error
-    int PopError(int* value);  // 0x8050C12C, name descriptive: takes the last error
+    int PopError(int* value);  // 0x8050C12C, name descriptive: takes the last error, forgets the others
 
     // Handlers of messages.
     static void OnPlayerInfo(unsigned int index, const Player* player);  // 0x8050A730, name descriptive
@@ -478,7 +479,7 @@ public:
     int GetLastErrorCode() const { return mLastErrorCode; }      // the last error
     int GetErrorNum() const { return mErrors.size(); }           // number of errors
     int GetLastErrorType() const { return mLastErrorType; }      // 0x804D5FE4
-    // Rates in bytes for the debug text, inlined in 0x804F8468.
+    // Bytes in a second for the debug text, inlined in 0x804F8468.
     float GetUpRate() const { return mProfiler.GetRate(mProfiler.mSent.mLast, 3); }
     float GetUpRateMax() const { return mProfiler.GetRate(mProfiler.mSent.mMax, 3); }
     float GetDownRate() const { return mProfiler.GetRate(mProfiler.mReceived.mLast, 3); }
@@ -573,16 +574,16 @@ protected:
         mErrors.push_back(Error(kind, value));
     }
     int IsConnected(unsigned char id) const { return mIsLan == 0 ? DWC_IsValidAID(id) : 1; }
-    // Looks for a console that does not answer any more.
-    void CheckTimeout(unsigned char id) const {
+    // Measures the latency, see OnPing.
+    void SendPing(unsigned char id) const {
         if (id != GetMyId() && mIsLan == 0) {
             DWC_Ping(id);
         }
     }
-    void SetTimeout(int off) {
+    void SetTimeoutDisabled(int disabled) {
         if (mState >= STATE_REGISTERED) {
-            mTimeoutDisabled = off;
-            if (off) {
+            mTimeoutDisabled = disabled;
+            if (disabled) {
                 DWC_SetConnectionKeepAliveTime(0x19999999);
             } else {
                 DWC_SetConnectionKeepAliveTime(15000);
@@ -605,7 +606,7 @@ protected:
     bool mIsGameServer;                // +0x0090
     unsigned char mUnk0091[7];         // +0x0091, never used
     Callbacks mCallbacks;              // +0x0098
-    unsigned char mIsProcessing;       // +0x00C0: 1 during a call in the thread
+    unsigned char mIsProcessing;       // +0x00C0: 1 during DWC_ProcessFriendsMatch in the thread
     unsigned char mSessionMode[7];     // +0x00C1
     int mState;                        // +0x00C8: State
     int mFrame;                        // +0x00CC: number of calls of 0x80509300
@@ -622,9 +623,9 @@ protected:
             unsigned int mUpdateServersDone : 1;
             unsigned int mJoinStarted : 1;  // searches a session or has one
             unsigned int mJoined : 1;      // has one
-            unsigned int mSuspendMatch : 1;  // it is closed for others
-            unsigned int mSuspendMatchReady : 1;  // that can be changed now
-            unsigned int mMatchSuspended : 1;  // the change is done
+            unsigned int mSuspendMatch : 1;  // it shall be closed for others
+            unsigned int mSuspendMatchReady : 1;  // no such request is on the way
+            unsigned int mMatchSuspended : 1;  // the server has closed it
             unsigned int mUnk01F8_11 : 1;  // copied to Player::mUnk0C_4; nothing sets it
             unsigned int mOffline : 1;     // all numbers of consoles are 0; the name is descriptive
             unsigned int mTimeoutDisabled : 1;
@@ -635,12 +636,12 @@ protected:
     };
     int mUnk01FC;                      // +0x01FC, never used
     Profiler mProfiler;                // +0x0200
-    int mProfilerTimer;                // +0x0250: 1000, "Profiler timer"
+    int mProfilerTimer;                // +0x0250: 1000 ms, "Profiler timer"
     unsigned int mHostUpdateTimer;     // +0x0254: 30 frames, "Host update timer"
     unsigned int mHostPingTimer;       // +0x0258: 300 frames, "Host ping timer"
-    int mConnectType;                  // +0x025C: how to search
+    int mConnectType;                  // +0x025C: 0: anybody, else the room of a friend
     int mMatchType;                    // +0x0260: 2
-    unsigned int mPlayerMax;           // +0x0264: 8, number of players
+    unsigned int mPlayerMax;           // +0x0264: 8, largest number of players
     int mUnk0268;                      // +0x0268, only cleared
     int mMatchingType;                 // +0x026C
     static_vector<Player, 8> mPlayers;  // +0x0270
@@ -727,7 +728,7 @@ public:
 
     static_vector<Entry, 65>& GetEntries() { return mEntries; }  // inlined in 0x804AF520
 
-    // 0x8050C1DC, name descriptive: starts, the argument is not used
+    // 0x8050C1DC, name descriptive: starts with the account of the player
     int Start(const UserData* data);
     // 0x8050C2F8, name descriptive: update, 0 after an error
     int Update();
@@ -738,8 +739,9 @@ public:
     int RequestNear(int category, int num, int since, Callback callback);   // 0x8050C9D8, name descriptive
     // 0x8050CB28, name descriptive: with the friends
     int RequestFriends(int category, int num, int since, Callback callback);
-    // Inlined in 0x8050CCD4, the name is descriptive: keeps the score until the player is known.
-    int Authenticate(int category, int score, const wchar_t* name, int size);
+    // Inlined in 0x8050CCD4, the name is descriptive: keeps the score until the name of the player has been checked for
+    // forbidden words.
+    int CheckName(int category, int score, const wchar_t* name, int size);
     // 0x8050CCD4, name descriptive: sends a score
     int SendScore(int category, int score, const wchar_t* name, int size);
     int Cancel();                                                      // 0x8050CDAC, name descriptive

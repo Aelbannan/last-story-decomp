@@ -1734,7 +1734,7 @@ bool Manager::Query() {
     if (mFadeCapture != 0) {
         mFadeCapture->SetTaskPause(0);
         mFadeCapture->FreezeTask();
-        mFadeCapture->mFlagAtEnd = 1;
+        mFadeCapture->mFreezeAtEnd = 1;
     }
     mSeek->SetTaskPause(0);
     mSeek->SetLoop(0);

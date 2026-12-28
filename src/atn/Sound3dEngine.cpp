@@ -41,7 +41,8 @@ void Sound3dEngine::UpdateAmbientParam(const nw4r::snd::Sound3DManager* pManager
             if (updateFlag & UPDATE_VOLUME) {
                 const Calc3dParam* param = (const Calc3dParam*)pParam->actorUserParam;
                 if (param != 0) {
-                    (this->*sVolumeFunctions[param->mIs3d])(*param, (const Vector3&)mListener->GetPosition(), &volume);
+                    (this->*sVolumeFunctions[param->mRangeMode])(*param, (const Vector3&)mListener->GetPosition(),
+                                                                 &volume);
                 }
                 pAmbientParam->volume = volume > pAmbientParam->volume ? volume : pAmbientParam->volume;
             }

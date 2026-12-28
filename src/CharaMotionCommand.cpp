@@ -399,7 +399,7 @@ int CharaMotionCommand::ExecCommands(const atn::MotionCommandData* data, int* fo
                         }
                     }
                     if (command.mArgument != 0) {
-                        handle.SetSound3d(command.mArgument, 1);
+                        handle.SetSoundRange(command.mArgument, 1);
                     }
                     if (command.mType == atn::MotionCommandData::TYPE_SE_LOOP) {
                         mLoopSound = handle;

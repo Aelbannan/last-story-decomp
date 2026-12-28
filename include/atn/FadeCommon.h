@@ -11,7 +11,7 @@ class FadeCommon : public Task {
 public:
     FadeCommon(Task* parent, int duration, unsigned int colorStart, unsigned int colorEnd)
         : Task(parent), mActive(0), mTime(0), mStep(1), mDuration(duration), mStart(0), mHold(0), mPauseAtEnd(0),
-          mFlagAtEnd(0), mDeleteAtEnd(0), mColorStart(colorStart), mColorEnd(colorEnd), mDepth(-100.0f) {}
+          mFreezeAtEnd(0), mDeleteAtEnd(0), mColorStart(colorStart), mColorEnd(colorEnd), mDepth(-100.0f) {}
     virtual ~FadeCommon();                         // slot 0, 0x8006A09C
     virtual bool Query() { return true; }          // slot 1, 0x8006A944
     virtual void Execute() { UpdateFade(); }       // slot 2, 0x8006A940
@@ -60,10 +60,10 @@ public:
     int mStart;                // +0x58, frames before the fade starts
     int mHold;                 // +0x5C, frames to stay after the end
     int mPauseAtEnd;           // +0x60, pauses the task at the end
-    int mFlagAtEnd;            // +0x64, sets bit 0x4 of the task flags at the end
+    int mFreezeAtEnd;          // +0x64, freezes the task at the end
     int mDeleteAtEnd;          // +0x68, deletes the task at the end
-    unsigned int mColorStart;  // +0x6C, RGBA
-    unsigned int mColorEnd;    // +0x70, RGBA
+    unsigned int mColorStart;  // +0x6C, ARGB
+    unsigned int mColorEnd;    // +0x70, ARGB
     float mDepth;              // +0x74, z of the rectangle
 };
 

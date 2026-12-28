@@ -7,7 +7,7 @@
 
 namespace atn {
 
-// Messages drawn on the screen in debug builds, sizeof 0x2204.
+// Messages drawn on the screen if Config::mDrawErrorMessage is set, sizeof 0x2204.
 class ErrorMessage {
 public:
     // sizeof 0x88. The type name is in LastWorld_tools.rso.

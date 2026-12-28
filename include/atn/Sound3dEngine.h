@@ -23,7 +23,9 @@ public:
     Sound3dEngine();  // 0x800CAD9C
     virtual ~Sound3dEngine();
 
-    float CalcVolume(AudioDevice* device, SoundCore* core);  // 0x800CB1F4, name descriptive: volume by the distance
+    // 0x800CB1F4, name descriptive: volume of the library for the distance, times that of the core. The own range of
+    // the sound is left out.
+    float CalcVolume(AudioDevice* device, SoundCore* core);
 
 protected:
     // 0x800CAE64
@@ -33,13 +35,13 @@ protected:
 private:
     // Changes the volume of a sound that has its own range.
     typedef void (Sound3dEngine::*VolumeFunction)(const Calc3dParam& param, const Vector3& position, float* volume);
-    static const VolumeFunction sVolumeFunctions[];  // 0x80734188, the name is descriptive
+    static const VolumeFunction sVolumeFunctions[];  // 0x80734188, by Calc3dParam::mRangeMode, the name is descriptive
 
     // 0x800CB09C, name descriptive: no change
     void CalcVolumeNone(const Calc3dParam& param, const Vector3& position, float* volume);
-    // 0x800CB0A0, name descriptive: by the distance
+    // 0x800CB0A0, name descriptive: by the own range alone
     void CalcVolumeDistance(const Calc3dParam& param, const Vector3& position, float* volume);
-    // 0x800CB14C, name descriptive: both
+    // 0x800CB14C, name descriptive: the volume of the library times that of the own range
     void CalcVolumeBoth(const Calc3dParam& param, const Vector3& position, float* volume);
 
     const nw4r::snd::Sound3DManager* mManager;    // +0x14

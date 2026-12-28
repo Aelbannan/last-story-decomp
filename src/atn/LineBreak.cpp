@@ -60,6 +60,7 @@ const BreakChar s_BreakChars[] = {
     {0x266F, false, true},
     {0x3001, true, false},
     {0x3002, true, false},
+    // BUG: the next two are in the wrong order, so that the binary search does not find 0x3003.
     {0x3005, true, false},
     {0x3003, true, false},
     {0x3008, false, true},

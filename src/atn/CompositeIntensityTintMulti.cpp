@@ -152,14 +152,14 @@ void CompositeIntensityTintMulti::Composite() {
         mIntensityComposite.AddCommand(new (MEMORY_TAG_6, "", "", 0)
                                            TextureCompositeCopy(&mTexture, Color(1.0f, 1.0f, 1.0f, 1.0f)));
 
-        mSecondTexture.Create(mTexture.GetWidth(), mTexture.GetHeight(), GX_TF_I4, mTexture.GetNumMipLevels(),
-                              "BaseTextureIntensity");
-        mSecondComposite.Setup(&mSecondTexture, GX_CTF_R4);
-        mSecondComposite.AddCommand(new (MEMORY_TAG_6, "", "", 0)
-                                        TextureCompositeCopyAlpha(&mTexture, Color(1.0f, 1.0f, 1.0f, 1.0f)));
+        mAlphaTexture.Create(mTexture.GetWidth(), mTexture.GetHeight(), GX_TF_I4, mTexture.GetNumMipLevels(),
+                             "BaseTextureIntensity");
+        mAlphaComposite.Setup(&mAlphaTexture, GX_CTF_R4);
+        mAlphaComposite.AddCommand(new (MEMORY_TAG_6, "", "", 0)
+                                       TextureCompositeCopyAlpha(&mTexture, Color(1.0f, 1.0f, 1.0f, 1.0f)));
 
         mComposite.Setup(result, -1);
-        mComposite.SetAlphaTexture(&mSecondTexture);
+        mComposite.SetAlphaTexture(&mAlphaTexture);
         mComposite.AddCommand(new (MEMORY_TAG_6, "", "", 0)
                                   TextureCompositeCopy(&mTexture, Color(1.0f, 1.0f, 1.0f, 1.0f)));
 

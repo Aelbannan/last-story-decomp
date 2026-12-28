@@ -16,8 +16,8 @@ public:
     virtual ~CryptMP();
     virtual const char* GetKey();
     virtual unsigned int GetKeySize();
-    virtual int addChecksum(char* dest, unsigned int destSize, const char* data, unsigned int dataSize);
-    virtual int verifyChecksum(char* buffer, int size);
+    virtual int AddChecksum(char* dest, unsigned int destSize, const char* data, unsigned int dataSize);
+    virtual int VerifyChecksum(char* buffer, int size);
     virtual char* GetInitVector(unsigned int mode, char* buffer, int size);
 
 private:

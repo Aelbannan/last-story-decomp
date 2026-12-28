@@ -55,7 +55,7 @@ int Manager::StartSDK(const Callbacks* callbacks) {
         mCallbacks.mIsSaveBusy = callbacks->mIsSaveBusy;
         mCallbacks.mGetSaveError = callbacks->mGetSaveError;
     }
-    mState = STATE_UNK_1;
+    mState = STATE_LOAD_DATA;
     OSInitMutex(&mMutex);
     DWC_Init(DWC_SVR_RELEASE, "laststorywii", 'SLSE', AllocDwc, FreeDwc);
     if (mIsLan == 1 && mLanPlayerNum != 1) {
@@ -140,7 +140,7 @@ int Manager::Update() {
         case STATE_INVALID:
         case STATE_ERROR:
             return 0;
-        case STATE_UNK_1:
+        case STATE_LOAD_DATA:
             if (idle == 1 && mCallbacks.mIsSaveBusy() == 0) {
                 if (mCallbacks.mGetSaveError() != 0 || mCallbacks.mWithoutFriends != 0 ||
                     (mCallbacks.mSetting != 0 && mCallbacks.mSetting(mUserData.GetSetting(), 0) == 0)) {
@@ -172,7 +172,7 @@ int Manager::Update() {
                 }
             }
             break;
-        case STATE_UNK_7:
+        case STATE_SAVE_DATA:
             if (idle == 1 && mCallbacks.mIsSaveBusy() == 0) {
                 if (mCallbacks.mGetSaveError() != 0) {
                     AddError(19, 0);
@@ -678,11 +678,11 @@ void Manager::OnUpdateServers(int error, BOOL changed, void* param) {
                     DWC_ClearDirtyFlag(&gNetManager->mUserData.mUserData);
                 }
                 SaveFriends();
-                gNetManager->mState = STATE_UNK_7;
+                gNetManager->mState = STATE_SAVE_DATA;
             } else {
                 gNetManager->mState = STATE_REGISTERED;
             }
-            gNetManager->SetTimeout(gNetManager->mTimeoutDisabled);
+            gNetManager->SetTimeoutDisabled(gNetManager->mTimeoutDisabled);
         }
     } else {
         gNetManager->AddError(12, 0);
@@ -732,6 +732,7 @@ void Manager::OnConnect(int error, BOOL cancel, BOOL self, BOOL isServer, int in
                 memset(player.mName, 0, sizeof(player.mName));
                 player.mExp = 0;
             }
+            // BUG: the number that is equal to the size is too large as well.
             if (gNetManager->GetMyId() > gNetManager->mPlayers.size()) {
                 gNetManager->AddError(13, 0);
                 gNetManager->mState = STATE_ERROR;
@@ -910,7 +911,7 @@ int Manager::UpdatePlayers() {
     if (mFrame % mHostPingTimer == 0) {
         for (int i = 0; i < (int)mPlayers.size(); i++) {
             if (mPlayers[i].mConnected) {
-                CheckTimeout(i);
+                SendPing(i);
             }
         }
     }
@@ -1194,7 +1195,7 @@ int Ranking::RequestFriends(int category, int num, int since, Callback callback)
     return result;
 }
 
-inline int Ranking::Authenticate(int category, int score, const wchar_t* name, int size) {
+inline int Ranking::CheckName(int category, int score, const wchar_t* name, int size) {
     mBadWordNum = 0;
     memset(mProfanityResult, 0, sizeof(mProfanityResult));
     mCategory = category;
@@ -1206,7 +1207,7 @@ inline int Ranking::Authenticate(int category, int score, const wchar_t* name, i
 
 int Ranking::SendScore(int category, int score, const wchar_t* name, int size) {
     mKind = KIND_SEND;
-    int result = Authenticate(category, score, name, size);
+    int result = CheckName(category, score, name, size);
     if (result) {
         mState = STATE_CHECK_NAME;
         mTimes[KIND_SEND] = gNetManager->GetFrame();

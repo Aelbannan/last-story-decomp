@@ -65,24 +65,25 @@ class PacketPack {
 public:
     PacketPack() : mCrypt(0) {}
     int AddUser(unsigned int id);           // 0x8050D7F0, name descriptive: adds a console, returns 1
-    // 0x8050DC5C, name descriptive: sends what is due, 0 if there was nothing, 1 if it is sent
+    // 0x8050DC5C, name descriptive: sends what is due, 0 if there was nothing, 1 if it is sent, 2 if it waits
     int SendMessage(int reliable, int id);
     // 0x8050DDE0, name descriptive: sends everything now, id -1 for all consoles
     void Flush(int id, int reliable);
     void ClearMessages();                   // 0x8050DE38, name descriptive: drops everything that waits
     void Update();                          // 0x8050DE60, name descriptive: update of every frame
     void UpdateUsers();                     // 0x8050DEAC, name descriptive: adds and removes consoles as in the session
-    // 0x8050E098, name descriptive: adds a message for one console or, with the id -1, for all. An unreliable one of
-    // the same kind is replaced if the message allows it. Returns 0 if there is no such message.
+    // 0x8050E098, name descriptive: adds a message for one console or, with the id -1, for all. One of the same kind
+    // that still waits is replaced if the message allows it. Returns 0 if there is no such message.
     int AddMessage(int id, int messageId, const FuncMessagePayload* payload, int reliable);
-    // 0x8050E414, name descriptive: reads a message, returns its number
+    // 0x8050E414, name descriptive: goes behind a message, returns its number. The mode 1 also copies its contents to
+    // GetBuffer().
     unsigned char ReadMessage(char** cursor, unsigned int mode);
     int SetCrypt(Crypt* crypt);                                   // 0x8050E514, name descriptive
     // 0x8050E534, name descriptive: decrypts, 0 if it is damaged
     char* Decrypt(const unsigned char* data, int size);
     // 0x8050E59C, name descriptive: whether the message is out of date
     bool IsOldMessage(unsigned int id, const char* data);
-    // 0x8050E61C, name descriptive: sets gPPDATAUType, not for -1
+    // 0x8050E61C, name descriptive: sets gPPDATAUType, not for -1, and returns it
     static int SetDataUType(int type);
     // 0x8050E630, name descriptive: text for the debugger, empty
     void DebugPrint(int condition, const char* format, ...);
