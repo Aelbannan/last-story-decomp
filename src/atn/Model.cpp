@@ -759,7 +759,7 @@ void ModelBase::Render(RenderManager* pParam) {
 }
 
 void ModelBase::fn_8008E818(RenderManager* pParam) {
-    Unk008& pose = fn_8008D784();
+    Pose& pose = fn_8008D784();
     Lod* lod = &mLod[pose.mLodNo];
     if (mHasShadowLod && mUseShadowLod && RenderManager::instance_->mKind == 3) {
         lod = &mShadowLod;
@@ -884,7 +884,7 @@ int ModelBase::VFunc03(const Matrix3x4* matrix, const Vector3* position, const F
 void ModelBase::VFunc05() {}
 
 void ModelBase::CalcMatrixStack(const MotionBuffer* buffer, NodeCallback callback) {
-    Unk008& pose = fn_8008D784();
+    Pose& pose = fn_8008D784();
     const ModelChunk* chunk = mLod[pose.mLodNo].mChunk;
     const int* remap = mLod[pose.mLodNo].mNodeRemap.GetData();
     if (chunk == 0) {
@@ -914,7 +914,7 @@ void NodeMatrixParam::fn_80090584(ModelBase::NodeCallback callback) {
 }
 
 void ModelBase::fn_8009076C(const Matrix3x4& matrix) {
-    Unk008& pose = fn_8008D784();
+    Pose& pose = fn_8008D784();
     const ModelChunk* chunk = mLod[pose.mLodNo].mChunk;
     const int* remap = mLod[pose.mLodNo].mNodeRemap.GetData();
     Matrix3x4 move = pose.mMtx * matrix;
@@ -977,7 +977,7 @@ void fn_800910D4(Matrix3x4*& out, const Matrix3x4* matrices, const MatrixBlend<4
 }
 
 void ModelBase::fn_80091684(const Matrix3x4& view, const int* remap) {
-    Unk008& pose = fn_8008D784();
+    Pose& pose = fn_8008D784();
     mCacheView = view;
     mCacheLodNo = pose.mLodNo;
     const Lod* lod = &mLod[pose.mLodNo];
@@ -1539,7 +1539,7 @@ AABB ModelBase::GetBoundBox() const {
     AABB box;
     box.mMin = GetChunk()->GetMin();
     box.mMax = GetChunk()->GetMax();
-    const Unk008& pose = fn_800952F8();
+    const Pose& pose = fn_800952F8();
     Matrix3x4 matrix(pose.mMtx);
     if (mBoundNodeNo >= 0) {
         const Matrix3x4* inverseBind = mLod[0].mHandle.fn_80476130();
@@ -1624,7 +1624,7 @@ void ModelBase::fn_80095D44(int nodeNo0, int nodeNo1) {
     }
 }
 
-void ModelBase::fn_80095F10(Unk208& data) {
+void ModelBase::fn_80095F10(TextureProjectEffect& data) {
     if (mUnk208) {
         *mUnk208 = data;
         SetAttribute(ATTRIBUTE_80000);

@@ -12,9 +12,9 @@ namespace gmk {
 // sizeof 0x5E0 (allocation in 0x8040FAC0). Vtable 0x8078D6E8.
 class FallingTower : public GimmickCommon {
 public:
-    // sizeof 0x0C.
-    struct Unk594 {
-        Unk594() : mUnk00(0.0f), mUnk04(1.0f), mUnk08(0.0f) {}
+    // A sine wave of the swaying. sizeof 0x0C. The name is descriptive.
+    struct Wave {
+        Wave() : mUnk00(0.0f), mUnk04(1.0f), mUnk08(0.0f) {}
 
         float Calc(float time) const;
 
@@ -51,13 +51,13 @@ private:
     atn::static_string<32, char> mUnk568;  // +0x568
     float mUnk588;                         // +0x588, 1
     float mWaveBlend[2];                   // +0x58C
-    Unk594 mWave[2][2];                    // +0x594
+    Wave mWave[2][2];                      // +0x594
     unsigned char mUnk5C4[8];              // +0x5C4, unknown
     float mUnk5CC;                         // +0x5CC
     float mUnk5D0;                         // +0x5D0
     float mUnk5D4;                         // +0x5D4
-    Unk594* mUnk5D8;                       // +0x5D8, points to an element of mWave
-    Unk594* mUnk5DC;                       // +0x5DC, points to an element of mWave
+    Wave* mUnk5D8;                         // +0x5D8, points to an element of mWave
+    Wave* mUnk5DC;                         // +0x5DC, points to an element of mWave
 };
 
 }  // namespace gmk

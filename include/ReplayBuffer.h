@@ -142,11 +142,12 @@ struct ReplayFrame {
     atn::Matrix3x4 mMatrix;      // +0x17D8, position of the player; the other matrices are relative to it
 };
 
-// Poses of the player and the npcs, kept by GameTask. sizeof 0x494. The class name is unknown.
-class Unk558C {
+// Poses of the player and the npcs, kept by GameTask. sizeof 0x494. The name is in LastWorld_tools.rso, assigned by
+// elimination.
+class PlayersFrameBuffer {
 public:
-    Unk558C();   // 0x8056B38C
-    ~Unk558C();  // 0x8056B398
+    PlayersFrameBuffer();  // 0x8056B38C
+    ~PlayersFrameBuffer();  // 0x8056B398
 
     void fn_8056B3D8();  // 0x8056B3D8: takes over the poses
     void fn_8056BD38();  // 0x8056BD38: sets them

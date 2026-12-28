@@ -40,10 +40,11 @@ class Scene;
 class Vector2;
 struct ModelNodeCallbackContext;
 
-// Texture that is projected onto a model. Copied by 0x80095F10, sizeof 0x1FC (0x801368A8). The name is descriptive.
-class ModelProjection {
+// Texture that is projected onto a model. Copied by 0x80095F10, sizeof 0x1FC (0x801368A8). The name is in
+// LastWorld_tools.rso, only as the argument of the same boost::scoped_ptr that ModelBase has.
+class TextureProjectEffect {
 public:
-    ModelProjection() : mUnk00(0) {}
+    TextureProjectEffect() : mUnk00(0) {}
 
     int mUnk00;      // +0x00
     const Texture* mUnk04;  // +0x04, not set by the constructor
@@ -116,10 +117,11 @@ public:
 
     typedef atn::SwapParamPack SwapParamPack;
 
-    // Built by its own inline constructor, which sets the matrix to identity. The name is unknown. 0x80091684 reads the
-    // number of the level of detail through a pointer to it.
-    struct Unk008 {
-        Unk008() {
+    // What the model is drawn with: its matrix, those of the nodes, the color and the level of detail. Built by its own
+    // inline constructor, which sets the matrix to identity. 0x80091684 reads the number of the level of detail through
+    // a pointer to it. The name is descriptive.
+    struct Pose {
+        Pose() {
             mMtx.SetIdentity();
             mLodNo = 0;
             mColor.Set(1.0f, 1.0f, 1.0f, 1.0f);
@@ -136,8 +138,6 @@ public:
         Color mColor;                    // +0x38
         int mLodNo;                      // +0x48
     };
-
-    typedef ModelProjection Unk208;
 
     ModelBase(unsigned int attributes = 9);  // the default argument is seen at 0x803165E4, which constructs an array
     virtual ~ModelBase();                          // slot 0, 0x8008A76C
@@ -247,8 +247,8 @@ public:
     void AddAttributesToMindows(MindowsFolder* parent);  // name from LastWorld_tools.rso
     void GetTextureNames(std::vector<std::string>& names) const;
     Sphere GetBoundSphere() const;                             // 0x80094F98, name descriptive: bounding sphere
-    const Unk008& fn_800952F8() const { return mPose; }        // 0x800952F8
-    Unk008& fn_8008D784() { return mPose; }                    // 0x8008D784
+    const Pose& fn_800952F8() const { return mPose; }          // 0x800952F8
+    Pose& fn_8008D784() { return mPose; }                      // 0x8008D784
     AABB GetBoundBox() const;                                  // 0x80095300, name descriptive: bounding box
     // 0x800954DC: texture that is projected onto the materials
     void fn_800954DC(Texture* texture, Vector2 position, float scale);
@@ -256,7 +256,7 @@ public:
     Texture* fn_80095B08(const std::string& name);             // 0x80095B08: texture from mTextureOverrides
     void fn_80095CD0();                                        // 0x80095CD0: animates the materials
     void fn_80095D44(int nodeNo0, int nodeNo1);                // 0x80095D44: nodes that the bounding sphere belongs to
-    void fn_80095F10(Unk208& data);                            // 0x80095F10: sets mUnk208
+    void fn_80095F10(TextureProjectEffect& data);              // 0x80095F10: sets mUnk208
 
     bool TestAttribute(ATTRIBUTE_FLAG flag) const { return (mAttributes & flag) == flag; }
     void SetAttribute(unsigned int flags) { mAttributes |= flags; }
@@ -297,7 +297,7 @@ public:
     }
     // 0x80096218: adds the CRC of every file of the model
     void fn_80096218(SimpleVector<unsigned int>& files, SimpleVector<CompositeIntensityTintMulti::Result*>& textures) const;
-    void fn_801368A8() { mUnk208.reset(new (MEMORY_TAG_6, "", "", 0) Unk208); }  // inlined there, name unknown
+    void fn_801368A8() { mUnk208.reset(new (MEMORY_TAG_6, "", "", 0) TextureProjectEffect); }  // inlined there, name unknown
     void DrawRegister();                                    // 0x8008CD60: queues the model in the RenderManager
 
     // Weak at 0x803FAE38; the name is descriptive. Null if the model has no such node.
@@ -363,7 +363,7 @@ public:
     }
 
     unsigned int mAttributes;             // +0x004: ATTRIBUTE_FLAG bits
-    Unk008 mPose;                         // +0x008
+    Pose mPose;                           // +0x008
     float mScale;                         // +0x054: 1
     Matrix3x4* mDrawMtx;                  // +0x058: 0x20-aligned buffer (0x8008C950)
     int mCacheLodNo;                      // +0x05C: LOD number the cached data belongs to
@@ -398,7 +398,7 @@ public:
     SimpleVector<TextureOverride*> mTextureOverrides; // +0x1E4
     SwapParamPack mSwapParamPack;         // +0x1F0
     AABBTree::Handle mTreeHandle;         // +0x200: node in the tree of the map, tells whether the model is visible
-    boost::scoped_ptr<Unk208> mUnk208;    // +0x208
+    boost::scoped_ptr<TextureProjectEffect> mUnk208;  // +0x208
     signed int mLoadStep : 8;             // +0x20C: 8 once loaded; LoadStep in the RSO
     signed int mLodNum : 8;               // +0x20D: 1
     signed int mSavedLodNo : 8;           // +0x20E: 0, keeps mLodNo (0x80454F08)

@@ -328,7 +328,7 @@ atn::Task* GameTask::SetTask(atn::Task* parent, const Option& option) {
         if (stageSelectData_.mEnable != 0) {
             instance_ = new (MEMORY_TAG_1, "", "", 0) GameTask(parent, stageSelectData_.mOption);
         } else if (GameLoadTask::saveData_ != 0) {
-            const GameSaveData::MapNo& no = GameLoadTask::saveData_->mMap.mMapNo;
+            const GameSceneSaveData::MapInfo& no = GameLoadTask::saveData_->mMap.mMapNo;
             Option saveOption(no.mType, no.mId, no.mSubId);
             saveOption.mSaveData = GameLoadTask::saveData_;
             instance_ = new (MEMORY_TAG_1, "", "", 0) GameTask(parent, saveOption);
@@ -347,9 +347,9 @@ atn::Task* GameTask::SetTask(atn::Task* parent, const Option& option) {
 GameTask::GameTask(atn::Task* parent, const Option& option)
     : atn::Task(parent), mOption(option), mSceneNo(0), mChapter(0), mScene(0), mQueryStep(0), mGamePauseTask(0),
       mState(0), mLastState(15), mStateFrame(0), mFadeState(0), mUnk555C(0), mUnk5560(0), mUnk5564(0), mUnk5568(0),
-      mUnk558C(new (MEMORY_TAG_1, "", "", 0) Unk558C), mReplayBuffer(0), mReplayReady(0), mReplayFrame(0), mUnk55B0(0),
+      mUnk558C(new (MEMORY_TAG_1, "", "", 0) PlayersFrameBuffer), mReplayBuffer(0), mReplayReady(0), mReplayFrame(0), mUnk55B0(0),
       mReplaySkill(0), mBattleViewButtonTime(0), mUnk55BC(0), mHateArrowMode(2), mBirdViewHateArrowMode(2), mFadeColor(0), mFadeCapture(0),
-      mUnk5628(new (MEMORY_TAG_1, "", "", 0) Unk5628), mBattleState(1), mFadeCaptureType(-1), mStrategyAiNo(0), mStrategyAiId(0),
+      mUnk5628(new (MEMORY_TAG_1, "", "", 0) PlayerStatusSaveData), mBattleState(1), mFadeCaptureType(-1), mStrategyAiNo(0), mStrategyAiId(0),
       mUnk5648(0), mUnk564C(0), mEventFrame(0), mEventSkipTime(0), mEventDelay(0.0f), mEventSkipRequest(0), mIsChased(0), mUpdateCamera(1),
       mUnk5668(0), mGameOverRequest(0), mUnk5670(0), mChargeEnabled(1), mCampTask(0), mPrevState(0), mOpenMenuRequest(0), mMenuPage(-1),
       mMenuPageParam(-1), mIsDungeonFinished(0), mUnk5698(0), mMotionBlurDelay(0), mUnk56A0(0), mMotionBlurTime(0), mUnk56D0(0), mFinishCameraChara(0),
@@ -624,7 +624,7 @@ bool GameTask::Query() {
             if (stageSelectData_.mEnable != 0) {
                 mUnk5698 = mIsDungeonFinished = stageSelectData_.mIsDungeonFinished;
                 for (int i = 0; i < 8; i++) {
-                    const StageSelectData::Unk38& flag = stageSelectData_.mFlags[i];
+                    const GameFlag& flag = stageSelectData_.mFlags[i];
                     if (flag.mType != -1) {
                         if (flag.mType == 1) {
                             SetGlobalFlag(flag.mIndex, flag.mValue, 1);
@@ -2845,7 +2845,7 @@ void GameTask::fn_8036EE0C() {
 }
 
 inline void GameTask::ShowLearnedSkill(PlayerTask* player, int no) {
-    Inventory::Unk6020& info = Inventory::instance_->mLearnResult;
+    Inventory::CharaExpData& info = Inventory::instance_->mLearnResult;
     info.mPlayer = player;
     info.mGrowth = player->mStatus.mGrowth;
     info.mGrowth.mLv = 0.0f;
@@ -3597,12 +3597,12 @@ void GameTask::fn_8037177C() {
 
 // 0x80371790
 void GameTask::fn_80371790() {
-    const atn::static_vector<Inventory::Unk6020, 8>& levelUps = Inventory::instance_->mMemberExps;
+    const atn::static_vector<Inventory::CharaExpData, 8>& levelUps = Inventory::instance_->mMemberExps;
     int count = 0;
     CharaTask* first = 0;
     mFinishCamera.fn_803786F0();
 
-    atn::static_vector<Inventory::Unk6020, 8> members;
+    atn::static_vector<Inventory::CharaExpData, 8> members;
     for (unsigned int i = 0; i < levelUps.size(); i++) {
         members.push_back(levelUps[i]);
     }
@@ -3620,7 +3620,7 @@ void GameTask::fn_80371790() {
     }
 
     for (unsigned int i = 0; i < members.size(); i++) {
-        const Inventory::Unk6020& member = members[i];
+        const Inventory::CharaExpData& member = members[i];
         if (member.mLevelUpNum > 0 || member.mPlayer == Inventory::instance_->GetLearnResult().mPlayer) {
             CharaTask* chara = member.mPlayer;
             if (chara->IsUnkA()) {

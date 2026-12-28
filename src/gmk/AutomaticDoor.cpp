@@ -246,7 +246,7 @@ void AutomaticDoor::fn_803F53E0() {
         camera.SetLeft(left);
         camera.SetRight(right);
         camera.CalcMatrix();
-        atn::ModelBase::Unk208 proj;
+        atn::TextureProjectEffect proj;
         proj.mCamera = camera;
         proj.mUnk04 = &mProjectEffect;
         proj.mUnk00 = 3;
@@ -417,7 +417,7 @@ int AutomaticDoor::ScriptTrigger(ScriptParam* param) {
 }
 
 void AutomaticDoor::fn_803F6448(int from, int to, int loop, float speed, float frame) {
-    Unk610& param = mUnk610[from];
+    Param& param = mUnk610[from];
     if (param.mUnk00[to] != -1) {
         mModel.SetMotion(0, param.mUnk00[to], 0.0f, loop, 0, 0.1f, 1);
         mModel.SetMotionFrame(0, frame);

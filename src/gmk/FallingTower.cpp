@@ -157,7 +157,7 @@ void FallingTower::ChangeWave(int from, int to) {
     mUnk5D0 = mUnk5CC;
 }
 
-inline float FallingTower::Unk594::Calc(float time) const {
+inline float FallingTower::Wave::Calc(float time) const {
     float angle = atn::NormalizeAngle(mUnk04 * time + mUnk08);
     return mUnk00 * sinf(angle);
 }

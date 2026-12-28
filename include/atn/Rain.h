@@ -15,9 +15,9 @@ class MindowsFolder;
 // Constructor 0x800B1B28.
 class Rain : public IRender {
 public:
-    // Element of mUnk08, sizeof 0x18, constructor 0x800B23C4 (empty).
-    struct Unk08 {
-        Unk08() {}
+    // One drop, sizeof 0x18, constructor 0x800B23C4 (empty). The name is descriptive.
+    struct Drop {
+        Drop() {}
 
         Vector3 mPosition;  // +0x00
         float mSpeed;       // +0x0C
@@ -35,7 +35,7 @@ public:
     void fn_800B1C44(RenderManager* render);      // 0x800B1C44
     void fn_800B2180();                           // 0x800B2180: creates the drops
     void fn_800B23C8(MindowsFolder* folder);      // 0x800B23C8
-    void fn_800B257C(Unk08* drop, bool init);     // 0x800B257C
+    void fn_800B257C(Drop* drop, bool init);      // 0x800B257C
     void fn_800B28F8(const Rain* from, const Rain* to, float rate);  // 0x800B28F8
     void fn_800B2D2C();                           // 0x800B2D2C
     // Inlined in 0x8049CDBC and 0x8049DEE4; the name is descriptive.
@@ -43,7 +43,7 @@ public:
 
 public:
     int mUnk04;                  // +0x04, not set by the constructor
-    SimpleVector<Unk08> mUnk08;  // +0x08
+    SimpleVector<Drop> mUnk08;   // +0x08
     Vector3 mDirection;          // +0x14
     Color mColor;                // +0x20
     AABB mBox;                   // +0x30, tested against the frustum

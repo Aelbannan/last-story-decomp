@@ -13,8 +13,9 @@ namespace gmk {
 
 class RandomMerchant : public GimmickCommon {
 public:
-    struct Unk4F8 {
-        Unk4F8()
+    // A merchant, a line CHARA_SET of the file. sizeof 0x29C. The name is descriptive.
+    struct CharaSet {
+        CharaSet()
             : mUnk280(-1), mUnk284(0), mUnk288(0), mUnk28C(0), mUnk290(0), mUnk294(-1), mUnk298(-1) {}
 
         atn::static_string<128, char> mUnk00;      // +0x000
@@ -29,7 +30,8 @@ public:
         int mUnk298;                               // +0x298
     };
 
-    struct Unk2EC4 {
+    // A line APPEAR_POS of the file. sizeof 0x18. The name is descriptive.
+    struct AppearPos {
         atn::Vector3 mPos;  // +0x00
         atn::Vector3 mRot;  // +0x0C
     };
@@ -63,11 +65,11 @@ protected:
     int mUnk4EC;               // +0x04EC
     int mUnk4F0;               // +0x04F0
     int mUnk4F4;               // +0x04F4
-    Unk4F8 mCharaSet[16];      // +0x04F8
+    CharaSet mCharaSet[16];    // +0x04F8
     int mItem;                 // +0x2EB8
     int mUnk2EBC;              // +0x2EBC
     int mUnk2EC0;              // +0x2EC0
-    Unk2EC4 mAppearPos[16];    // +0x2EC4
+    AppearPos mAppearPos[16];  // +0x2EC4
     int mUnk3044;              // +0x3044
     int mUnk3048;              // +0x3048
     int mAppearBrank;          // +0x304C

@@ -13,9 +13,9 @@ namespace gmk {
 // sizeof 0x330 (allocation in 0x8041CD54). Vtable 0x8078DE58.
 class Fireworks : public GimmickCommon {
 public:
-    // sizeof 0x0C.
-    struct Unk230 {
-        Unk230() : mUnk00(0), mUnk04(30), mUnk08(2500.0f) {}
+    // Light of an effect, a line EFPLIGHT of the file. sizeof 0x0C. The name is descriptive.
+    struct EfpLight {
+        EfpLight() : mUnk00(0), mUnk04(30), mUnk08(2500.0f) {}
 
         int mUnk00;    // +0x00, 0
         int mUnk04;    // +0x04, 30
@@ -50,8 +50,8 @@ private:
     int mUnk224;                              // +0x224, 300
     int mUnk228;                              // +0x228
     int mUnk22C;                              // +0x22C
-    Unk230 mEfpLight[6];                      // +0x230
-    atn::static_vector<Unk230, 8> mUnk278;    // +0x278
+    EfpLight mEfpLight[6];                    // +0x230
+    atn::static_vector<EfpLight, 8> mUnk278;  // +0x278
     atn::CoverageMap mLight;                  // +0x2DC
     unsigned char mUnk32C[4];                 // +0x32C, unknown
 };

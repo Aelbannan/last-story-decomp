@@ -116,16 +116,16 @@ void WaitObject::LoopExecute() {
     if (mState == 0) {
         return;
     }
-    if ((mUnk51C[mState].mFlags & Unk51C::FLAG_TRANS) == Unk51C::FLAG_TRANS) {
+    if ((mUnk51C[mState].mFlags & State::FLAG_TRANS) == State::FLAG_TRANS) {
         float rate = MIN(MAX(mUnk7F8 / mUnk51C[mState].mMoveTime, 0.0f), 1.0f);
         mPosition = mUnk7FC + mUnk51C[mState].mMove * rate;
-    } else if ((mUnk51C[mState].mFlags & Unk51C::FLAG_TRANSINV) == Unk51C::FLAG_TRANSINV) {
+    } else if ((mUnk51C[mState].mFlags & State::FLAG_TRANSINV) == State::FLAG_TRANSINV) {
         float rate = MIN(MAX(1.0f - mUnk7F8 / mUnk51C[mState].mMoveTime, 0.0f), 1.0f);
         mPosition = mUnk7FC + mUnk51C[mState].mMove * rate;
     } else {
         mPosition = mUnk7FC;
     }
-    if ((mUnk51C[mState].mFlags & Unk51C::FLAG_TRANSINV) == Unk51C::FLAG_TRANSINV) {
+    if ((mUnk51C[mState].mFlags & State::FLAG_TRANSINV) == State::FLAG_TRANSINV) {
         mRotation = mUnk808 + atn::Vector3(0.0f, M_PI, 0.0f);
     } else {
         mRotation = mUnk808;
@@ -149,7 +149,7 @@ void WaitObject::Draw() {
     if ((mPoint != 0 && mPoint->mUnk7C == 0) || mState == 0) {
         return;
     }
-    if (Config::instance_->mDrawMap != 0 && (mUnk51C[mState].mFlags & Unk51C::FLAG_DRAWOFF) != Unk51C::FLAG_DRAWOFF) {
+    if (Config::instance_->mDrawMap != 0 && (mUnk51C[mState].mFlags & State::FLAG_DRAWOFF) != State::FLAG_DRAWOFF) {
         if (GetCurrentModel() != 0) {
             DrawModel(GetCurrentModel());
         }
@@ -196,7 +196,7 @@ void WaitObject::Slot6() {
             int state = atoi(csv.GetNextCell());
             mUnk4C8[state].LoadRequest(name);
         } else if (strcmp(token, "STATE") == 0) {
-            Unk51C row;
+            State row;
             int state = atoi(csv.GetNextCell());
             row.mMotionNo = db::GetMotionIdFromMotionName(csv.GetNextCell());
             row.mFrame = atn::atof(csv.GetNextCell());
@@ -221,35 +221,35 @@ void WaitObject::Slot6() {
                     if (sphere.mRadius > 0.0f) {
                         row.mColli = new (MEMORY_TAG_12, "", "", 0) atn::ColliSphere;
                         row.mColli->SetShape(sphere);
-                        row.mFlags |= Unk51C::FLAG_COLLI;
+                        row.mFlags |= State::FLAG_COLLI;
                     }
                 } else if (strcmp(option, "DRAWOFF") == 0) {
-                    row.mFlags |= Unk51C::FLAG_DRAWOFF;
+                    row.mFlags |= State::FLAG_DRAWOFF;
                 } else if (strcmp(option, "NOMOTION") == 0) {
-                    row.mFlags |= Unk51C::FLAG_NOMOTION;
+                    row.mFlags |= State::FLAG_NOMOTION;
                 } else if (strcmp(option, "TRANS") == 0) {
                     row.mMove.x = atn::atof(csv.GetNextCell());
                     row.mMove.y = atn::atof(csv.GetNextCell());
                     row.mMove.z = atn::atof(csv.GetNextCell());
                     row.mMoveTime = atn::atof(csv.GetNextCell());
                     row.mMove.Transform(atn::RotMatrixY(mRotation.y));
-                    row.mFlags |= Unk51C::FLAG_TRANS;
+                    row.mFlags |= State::FLAG_TRANS;
                 } else if (strcmp(option, "TRANSINV") == 0) {
                     row.mMove.x = atn::atof(csv.GetNextCell());
                     row.mMove.y = atn::atof(csv.GetNextCell());
                     row.mMove.z = atn::atof(csv.GetNextCell());
                     row.mMoveTime = atn::atof(csv.GetNextCell());
                     row.mMove.Transform(atn::RotMatrixY(mRotation.y));
-                    row.mFlags |= Unk51C::FLAG_TRANSINV;
+                    row.mFlags |= State::FLAG_TRANSINV;
                 } else if (strcmp(option, "PLAYERONLY") == 0) {
-                    row.mFlags |= Unk51C::FLAG_PLAYERONLY;
+                    row.mFlags |= State::FLAG_PLAYERONLY;
                 } else if (strcmp(option, "ATTENTION") == 0) {
-                    row.mFlags |= Unk51C::FLAG_ATTENTION;
+                    row.mFlags |= State::FLAG_ATTENTION;
                 }
             }
             mUnk51C[state] = row;
         } else if (strcmp(token, "TRIGGER") == 0) {
-            Unk638 row;
+            Trigger row;
             row.mState = atoi(csv.GetNextCell());
             row.mNextState = atoi(csv.GetNextCell());
             row.mType = atoi(csv.GetNextCell());
@@ -291,10 +291,10 @@ int WaitObject::ScriptTrigger(ScriptParam* param) {
         if (mColli) {
             mColli->SetFlags(1);
         }
-        const Unk51C& state = mUnk51C[mState];
+        const State& state = mUnk51C[mState];
         mModel.SetMotion(0, state.mMotionNo, state.mFrame, state.mLoop, state.mForce, 0.1f, 1);
         mModel.SetMotionFrame(0, state.mSpeedFrame);
-        if ((state.mFlags & Unk51C::FLAG_NOMOTION) == Unk51C::FLAG_NOMOTION) {
+        if ((state.mFlags & State::FLAG_NOMOTION) == State::FLAG_NOMOTION) {
             mModel.SetMotionSpeed(0, 0.0f);
         } else {
             mModel.SetMotionSpeed(0, 1.0f);
@@ -308,8 +308,8 @@ int WaitObject::ScriptTrigger(ScriptParam* param) {
             state.mColli->SetFlags(1);
         }
         for (unsigned int i = 0; i < mTrigger.size(); i++) {
-            Unk638& row = mTrigger[i];
-            if (row.mState == mState && row.mType == Unk638::TYPE_TIME) {
+            Trigger& row = mTrigger[i];
+            if (row.mState == mState && row.mType == Trigger::TYPE_TIME) {
                 row.mValues[2] = row.mValues[0];
                 if (row.mValues[1] > 0.0f) {
                     row.mValues[2] += rand() % static_cast<int>(row.mValues[1]);
@@ -335,11 +335,11 @@ int WaitObject::Slot15(GimmickDamageParam* param) {
         return 0;
     }
     for (unsigned int i = 0; i < mTrigger.size(); i++) {
-        const Unk638& row = mTrigger[i];
-        if (row.mState != mState || row.mType != Unk638::TYPE_DAMAGE) {
+        const Trigger& row = mTrigger[i];
+        if (row.mState != mState || row.mType != Trigger::TYPE_DAMAGE) {
             continue;
         }
-        const Unk51C& state = mUnk51C[mState];
+        const State& state = mUnk51C[mState];
         if (state.mColli == 0 || param->mUnk2C == 0 || param->mUnk2C->mEffect.mPower < row.mValues[0]) {
             continue;
         }
@@ -360,32 +360,32 @@ int WaitObject::Slot15(GimmickDamageParam* param) {
 int WaitObject::fn_8041AAC0() {
     int result = -1;
     for (unsigned int i = 0; i < mTrigger.size(); i++) {
-        const Unk638& row = mTrigger[i];
+        const Trigger& row = mTrigger[i];
         if (row.mState != mState) {
             continue;
         }
         switch (row.mType) {
-        case Unk638::TYPE_TIME:
+        case Trigger::TYPE_TIME:
             if (mUnk7F8 > row.mValues[2]) {
                 result = i;
             }
             break;
-        case Unk638::TYPE_NEAR:
-        case Unk638::TYPE_NEAR_2:
-        case Unk638::TYPE_FAR: {
+        case Trigger::TYPE_NEAR:
+        case Trigger::TYPE_NEAR_2:
+        case Trigger::TYPE_FAR: {
             bool isNear = false;
             if (PlayerManager::instance_ != 0) {
                 isNear = fn_8041B28C(PlayerManager::instance_, row);
             }
             if (!isNear && EnemyManager::instance_ != 0 &&
-                (mUnk51C[mState].mFlags & Unk51C::FLAG_PLAYERONLY) != Unk51C::FLAG_PLAYERONLY) {
+                (mUnk51C[mState].mFlags & State::FLAG_PLAYERONLY) != State::FLAG_PLAYERONLY) {
                 isNear = fn_8041B28C(EnemyManager::instance_, row);
             }
             if (!isNear && NpcManager::instance_ != 0 &&
-                (mUnk51C[mState].mFlags & Unk51C::FLAG_PLAYERONLY) != Unk51C::FLAG_PLAYERONLY) {
+                (mUnk51C[mState].mFlags & State::FLAG_PLAYERONLY) != State::FLAG_PLAYERONLY) {
                 isNear = fn_8041B28C(NpcManager::instance_, row);
             }
-            if ((isNear && row.mType != Unk638::TYPE_FAR) || (!isNear && row.mType == Unk638::TYPE_FAR)) {
+            if ((isNear && row.mType != Trigger::TYPE_FAR) || (!isNear && row.mType == Trigger::TYPE_FAR)) {
                 result = i;
             }
             break;
@@ -396,7 +396,7 @@ int WaitObject::fn_8041AAC0() {
 }
 
 template <typename T>
-bool WaitObject::fn_8041B28C(CharaManager<T>* manager, const Unk638& row) const {
+bool WaitObject::fn_8041B28C(CharaManager<T>* manager, const Trigger& row) const {
     if (manager == 0) {
         return false;
     }
@@ -417,7 +417,7 @@ bool WaitObject::fn_8041B28C(CharaManager<T>* manager, const Unk638& row) const 
             if (squareDistance < distance * distance) {
                 float limit = cos(angle);
                 if (front.Dot(direction) >= limit &&
-                    (row.mType != Unk638::TYPE_NEAR_2 || chara->mInertia > speed)) {
+                    (row.mType != Trigger::TYPE_NEAR_2 || chara->mInertia > speed)) {
                     return true;
                 }
             }
@@ -439,8 +439,8 @@ bool WaitObject::Slot22() {
         return false;
     }
     for (unsigned int i = 0; i < mTrigger.size(); i++) {
-        const Unk638& row = mTrigger[i];
-        if (row.mState == mState && row.mType == Unk638::TYPE_TOUCH) {
+        const Trigger& row = mTrigger[i];
+        if (row.mState == mState && row.mType == Trigger::TYPE_TOUCH) {
             return true;
         }
     }
@@ -455,8 +455,8 @@ bool WaitObject::Slot16(const atn::Vector3& position, const atn::Vector3& direct
             difference.Normalize();
         }
         for (unsigned int i = 0; i < mTrigger.size(); i++) {
-            const Unk638& row = mTrigger[i];
-            if (row.mState == mState && row.mType == Unk638::TYPE_TOUCH &&
+            const Trigger& row = mTrigger[i];
+            if (row.mState == mState && row.mType == Trigger::TYPE_TOUCH &&
                 squareDistance < row.mValues[0] * row.mValues[0]) {
                 return difference.Dot(direction) > 0.5f;
             }
@@ -467,8 +467,8 @@ bool WaitObject::Slot16(const atn::Vector3& position, const atn::Vector3& direct
 
 void WaitObject::Slot17(CharaTask* chara) {
     for (unsigned int i = 0; i < mTrigger.size(); i++) {
-        const Unk638& row = mTrigger[i];
-        if (row.mState == mState && row.mType == Unk638::TYPE_TOUCH) {
+        const Trigger& row = mTrigger[i];
+        if (row.mState == mState && row.mType == Trigger::TYPE_TOUCH) {
             ScriptParam param(row.mNextState);
             ScriptTrigger(&param);
         }
@@ -477,9 +477,9 @@ void WaitObject::Slot17(CharaTask* chara) {
 
 const atn::ColliBase* WaitObject::Slot18() const {
     for (unsigned int i = 0; i < mTrigger.size(); i++) {
-        const Unk638& row = mTrigger[i];
-        if (row.mState == mState && row.mType == Unk638::TYPE_DAMAGE) {
-            const Unk51C& state = mUnk51C[mState];
+        const Trigger& row = mTrigger[i];
+        if (row.mState == mState && row.mType == Trigger::TYPE_DAMAGE) {
+            const State& state = mUnk51C[mState];
             if (state.mColli != 0) {
                 return state.mColli;
             }

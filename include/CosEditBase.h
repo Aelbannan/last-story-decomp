@@ -134,7 +134,7 @@ public:
     unsigned char mUnk208[0x4];               // +0x208, unknown
     int mUnk20C;                              // +0x20C, always -1
     // The color that fn_801CEA98 sets: one number or a whole set of the Inventory.
-    int mColorIndex;                          // +0x210, index in Inventory::UnkD380, -1: a whole set
+    int mColorIndex;                          // +0x210, index in Inventory::ColorSet, -1: a whole set
     int mColorSet;                            // +0x214, number of the set, -1: one color
     int mIsOtherSet;                              // +0x218, 1: the set is from Inventory::mDefaultColors, 0: from mSavedColors
     short mColor;                             // +0x21C, number of the color

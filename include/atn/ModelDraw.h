@@ -25,7 +25,7 @@ class ModelDraw {
 public:
     ModelDraw(const LH_Model* model, const Matrix3x4* matrix, const Matrix3x4* drawMtx, const Matrix3x4* nodeMtx,
               const Color* color, const ModelMaterialSet* materialSet, const SimpleArray<int>* materialNo, Sphere sphere,
-              const int* remap, unsigned int attributes, Scene* scene, const ModelProjection* projection,
+              const int* remap, unsigned int attributes, Scene* scene, const TextureProjectEffect* projection,
               SwapParamPack swapParamPack);  // 0x8009E1E4
     void fn_8009B93C();                                 // 0x8009B93C: draws it
     // 0x8009D58C: draws one mesh or puts it into the queue of the RenderManager
@@ -67,7 +67,7 @@ public:
     NearLights mLights;                    // +0x60
     Scene* mScene;                         // +0x84
     SwapParamPack mSwapParamPack;          // +0x88
-    const ModelProjection* mProjection;    // +0x98
+    const TextureProjectEffect* mProjection;  // +0x98
 };
 
 // 0x8009BF3C: sets the colors, the textures and the pixel engine. Without a material it only forgets the last one.

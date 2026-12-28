@@ -24,7 +24,7 @@ public:
 
 private:
     // 0x8012133C: result 1 if something was played; found is set if the file has commands for the motion.
-    int fn_8012133C(const atn::MotionCommandSub* data, int* found);
+    int fn_8012133C(const atn::MotionCommandData* data, int* found);
 
 public:
     CharaTask* mUnk00;                  // +0x00
@@ -35,7 +35,7 @@ public:
     bool mUnk11;                        // +0x11, initially 1; 0 switches the sounds off
     unsigned char mUnk12;               // +0x12, initially 1; has the present motion commands
     atn::LH_MotionCommandData mUnk14;   // +0x14
-    const atn::MotionCommandSub* mUnk20;  // +0x20, 0 until the file has been loaded
+    const atn::MotionCommandData* mUnk20;  // +0x20, 0 until the file has been loaded
     const atn::EfpFile* mUnk24;         // +0x24, looped effect
     atn::SoundHandle mUnk28;            // +0x28, looped sound
     const atn::Matrix3x4* mUnk2C;       // +0x2C, node that mUnk28 follows, or 0

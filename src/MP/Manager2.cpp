@@ -5497,7 +5497,7 @@ int fn_804EDB10(int server, void* param) {
         goto error;
     }
     for (int i = 0; i < 8; i++) {
-        const atn::net::Manager::UnkD8& key = lbl_8087F628->GetKey(i);
+        const atn::net::Manager::SessionKey& key = lbl_8087F628->GetKey(i);
         if (key.mType == 1) {
             if ((key.mFlags & 1) != 1) {
                 const char* none = "notexiststring";

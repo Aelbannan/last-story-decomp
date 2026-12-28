@@ -12,8 +12,8 @@ namespace gmk {
 class RoomLight : public GimmickCommon {
 public:
     // sizeof 0x54. Argument of 0x8041FED8, which gives it to every area of the maps. The two null checks in
-    // 0x8042000C show that it is an object of its own.
-    struct UnkFC {
+    // 0x8042000C show that it is an object of its own. The name is descriptive.
+    struct LightParam {
         atn::CoverageMap mLight;  // +0x00
         int mUnk50;               // +0x50, -1
     };
@@ -34,7 +34,7 @@ public:
 private:
     float mUnkF4;           // +0xF4
     int mUnkF8;             // +0xF8
-    UnkFC mUnkFC;           // +0xFC
+    LightParam mUnkFC;      // +0xFC
     atn::Vector2 mMaxSize;  // +0x150, debug label "MaxSize"
     atn::Vector2 mDefSize;  // +0x158
 };

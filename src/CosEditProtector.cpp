@@ -1330,7 +1330,7 @@ void CosEditProtector::VFunc11(int value) {
         case 8: {
             fn_801CE5B0(7, 1);
             int playerType = GetEditChara()->mUnk4C;
-            Inventory::UnkD380* colors = &Inventory::instance_->mColors[playerType];
+            Inventory::ColorSet* colors = &Inventory::instance_->mColors[playerType];
             int index = fn_8020BE40(colors->mColorNos[fn_80117214(mPaletteCursor)]);
             mColorColumn = index % 8;
             mColorRow = index / 8;

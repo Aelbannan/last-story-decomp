@@ -220,7 +220,7 @@ int ControlCannonTarget::VFunc01() {
     int result = 0;
     if (mOwner->IsPlayer()) {
         bool hasQueen = false;
-        ControlMoveCursor::UnkParam param;
+        ControlMoveCursor::RaisedArea param;
         if (GameTask::Order() != 0 && GameTask::Order()->GetCurrentMap() != 0 &&
             GameTask::Order()->GetCurrentMap()->GetMapId() == 11 &&
             GameTask::Order()->GetCurrentMap()->GetMapSubId() == 3) {

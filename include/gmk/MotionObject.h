@@ -15,9 +15,9 @@ namespace gmk {
 // sizeof 0x2348 (allocation in 0x80412AFC). Vtable 0x8078D8B0.
 class MotionObject : public GimmickCommon {
 public:
-    // sizeof 0x14.
-    struct Unk1F9C {
-        Unk1F9C() : mUnk00(-1), mUnk04(0.0f), mUnk08(0), mUnk09(0), mUnk0C(0.0f), mUnk10(1.0f) {}
+    // Motion of one state, a line MOTION of the file. sizeof 0x14. The name is descriptive.
+    struct MotionParam {
+        MotionParam() : mUnk00(-1), mUnk04(0.0f), mUnk08(0), mUnk09(0), mUnk0C(0.0f), mUnk10(1.0f) {}
 
         int mUnk00;    // +0x00, -1
         float mUnk04;  // +0x04
@@ -27,16 +27,17 @@ public:
         float mUnk10;  // +0x10, 1
     };
 
-    // sizeof 0x0C. Constructor 0x80412D94, destructor 0x80412DA8.
-    struct Unk203C {
-        // sizeof 0x5C.
-        struct Unk08 {
+    // Collision of one state, the lines COLLI_OBJECT and TARGET_COLLI of the file. sizeof 0x0C. Constructor 0x80412D94,
+    // destructor 0x80412DA8. The name is descriptive.
+    struct ColliParam {
+        // A line TARGET_COLLI, sizeof 0x5C. The name is descriptive.
+        struct TargetColli {
             atn::ColliSphere mColli;  // +0x00
             atn::Sphere mBase;        // +0x4C
         };
 
-        Unk203C() : mUnk00(0), mUnk04(0), mColli(0) {}
-        ~Unk203C() {
+        ColliParam() : mUnk00(0), mUnk04(0), mColli(0) {}
+        ~ColliParam() {
             if (mUnk00 != 0) {
                 delete mUnk00;
                 mUnk00 = 0;
@@ -49,28 +50,29 @@ public:
 
         atn::ColliObject* mUnk00;      // +0x00, owned
         const atn::Matrix3x4* mUnk04;  // +0x04, node matrix
-        Unk08* mColli;                 // +0x08, owned
+        TargetColli* mColli;           // +0x08, owned
     };
 
-    // sizeof 0x10. Constructor 0x80412E5C, destructor 0x80412EA0.
-    struct Unk209C {
-        Unk209C() : mUnk0C(0) {}
+    // Effect of one state, a line EFP of the file. sizeof 0x10. Constructor 0x80412E5C, destructor 0x80412EA0.
+    // The name is descriptive.
+    struct EfpParam {
+        EfpParam() : mUnk0C(0) {}
 
         atn::EfpFile mUnk00;  // +0x00
         unsigned int mUnk0C;  // +0x0C
     };
 
-    // sizeof 0x08.
-    struct Unk211C {
-        Unk211C() : mUnk00(-1), mUnk04(0) {}
+    // A line STATE_SETTING of the file. sizeof 0x08. The name is descriptive.
+    struct StateSetting {
+        StateSetting() : mUnk00(-1), mUnk04(0) {}
 
         int mUnk00;  // +0x00, -1
         int mUnk04;  // +0x04
     };
 
-    // sizeof 0x24.
-    struct Unk2160 {
-        Unk2160() : mUnk00(0) {}
+    // A line PLAYER_ACTION of the file. sizeof 0x24. The name is descriptive.
+    struct PlayerAction {
+        PlayerAction() : mUnk00(0) {}
 
         int mUnk00;           // +0x00
         float mUnk04;         // +0x04
@@ -111,12 +113,12 @@ private:
     int mUnkF8;                                       // +0xF8
     atn::Model mModels[8];                            // +0xFC
     int mUnk1F7C[8];                                  // +0x1F7C
-    Unk1F9C mMotion[8];                               // +0x1F9C
-    Unk203C mUnk203C[8];                              // +0x203C
-    Unk209C mEfp[8];                                  // +0x209C
-    Unk211C mStateSetting[8];                         // +0x211C
+    MotionParam mMotion[8];                           // +0x1F9C
+    ColliParam mUnk203C[8];                           // +0x203C
+    EfpParam mEfp[8];                                 // +0x209C
+    StateSetting mStateSetting[8];                    // +0x211C
     int mUnk215C;                                     // +0x215C
-    Unk2160 mPlayerAction[8];                         // +0x2160
+    PlayerAction mPlayerAction[8];                    // +0x2160
     int mInitState;                                   // +0x2280, -1
     atn::static_string<32, char> mBoundCenterNode;    // +0x2284
     int mUnk22A4[8];                                  // +0x22A4

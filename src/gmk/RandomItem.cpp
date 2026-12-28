@@ -83,14 +83,14 @@ void RandomItem::Slot8() {
     }
     int num = scene->mMovePointNum;
     for (unsigned int i = 0; i < mUnk138.size(); i++) {
-        Unk138& area = mUnk138[i];
+        ItemArea& area = mUnk138[i];
         for (int no = 1; no <= num; no++) {
             const gs::MovePoint& point = scene->mMovePointList[no - 1];
             atn::Sphere sphere;
             sphere.mCenter = point.mPosition;
             sphere.mRadius = 0.5f * point.mRadius;
             for (unsigned int j = 0; j < area.mUnk08.size(); j++) {
-                const Unk08& box = area.mUnk08[j];
+                const LocBox& box = area.mUnk08[j];
                 atn::ColliBoxBound bound;
                 bound.mMatrix.SetIdentity();
                 bound.mMatrix.RotateY(box.mRotation);
@@ -125,13 +125,13 @@ void RandomItem::Draw() {
         atn::DrawHelper::instance_->DrawLineSphere(mUnk154, 3.0f, 0.0f, 0xFFFFFF00);
     }
     for (unsigned int i = 0; i < mUnk138.size(); i++) {
-        Unk138& area = mUnk138[i];
+        ItemArea& area = mUnk138[i];
         unsigned int color = 0xFFFFAA00;
         if (&area != mUnk144) {
             color = 0x66FFAA00;
         }
         for (unsigned int j = 0; j < area.mUnk08.size(); j++) {
-            Unk08& box = area.mUnk08[j];
+            LocBox& box = area.mUnk08[j];
             atn::Matrix3x4 matrix;
             matrix.SetIdentity();
             matrix.RotateY(box.mRotation);
@@ -165,7 +165,7 @@ void RandomItem::Slot6() {
             mUnk120 = atn::atof(csv.GetNextCell());
             mUnk124 = atoi(csv.GetNextCell());
         } else if (strcmp(token, "ITEM") == 0) {
-            Unk138 area;
+            ItemArea area;
             area.mUnk00 = atoi(csv.GetNextCell());
             area.mUnk04 = atoi(csv.GetNextCell());
             area.mUnk818 = atn::atof(csv.GetNextCell());
@@ -178,9 +178,9 @@ void RandomItem::Slot6() {
         } else if (strcmp(token, "LOC") == 0) {
             int no = atoi(csv.GetNextCell());
             for (unsigned int i = 0; i < mUnk138.size(); i++) {
-                Unk138& area = mUnk138[i];
+                ItemArea& area = mUnk138[i];
                 if (no == area.mUnk00) {
-                    Unk08 box;
+                    LocBox box;
                     box.mPosition.x = atn::atof(csv.GetNextCell());
                     box.mPosition.y = atn::atof(csv.GetNextCell());
                     box.mPosition.z = atn::atof(csv.GetNextCell());
@@ -219,12 +219,12 @@ void RandomItem::fn_8043465C() {
     PlayerTask* player = PlayerManager::instance_->GetCharaTop();
     atn::Sphere sphere;
     sphere = player->mColliSphere;
-    Unk138* prevArea = mUnk144;
+    ItemArea* prevArea = mUnk144;
     mUnk144 = 0;
     for (unsigned int i = 0; i < mUnk138.size(); i++) {
-        Unk138& area = mUnk138[i];
+        ItemArea& area = mUnk138[i];
         for (unsigned int j = 0; j < area.mUnk08.size(); j++) {
-            const Unk08& box = area.mUnk08[j];
+            const LocBox& box = area.mUnk08[j];
             atn::ColliBoxBound bound;
             bound.mMatrix.SetIdentity();
             bound.mMatrix.RotateY(box.mRotation);

@@ -2913,8 +2913,8 @@ void GameUI::fn_803D83A8() {
 
     // A character has got a new level.
     mResultLvUp->MeltTask();
-    const Inventory::Unk6020* result = 0;
-    const atn::static_vector<Inventory::Unk6020, 8>& results = Inventory::Order()->GetMemberExps();
+    const Inventory::CharaExpData* result = 0;
+    const atn::static_vector<Inventory::CharaExpData, 8>& results = Inventory::Order()->GetMemberExps();
     for (unsigned int i = 0; i < results.size(); i++) {
         if (results[i].mPlayer == mResultChara) {
             result = &results[i];

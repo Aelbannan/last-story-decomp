@@ -28,7 +28,7 @@ class Light;
 class Material;
 class ModelBase;
 class ModelInstance;
-class ModelProjection;
+class TextureProjectEffect;
 class Scene;
 class VertexDescriptor;
 struct MeshChunk;
@@ -57,7 +57,7 @@ struct RenderElement {
     RenderElement(int flags = 0, const Material* material = 0, const MeshChunk* mesh = 0, const Matrix3x4* matrices = 0,
                   Scene* scene = 0, const VertexDescriptor* descriptor = 0,
                   const VertexArray* arrays = 0, CoverageMap* light = 0,
-                  Color color = Color(1.0f, 1.0f, 1.0f, 1.0f), const ModelProjection* projection = 0,
+                  Color color = Color(1.0f, 1.0f, 1.0f, 1.0f), const TextureProjectEffect* projection = 0,
                   SwapParamPack swapParamPack = SwapParamPack())
         : mFlags(flags), mMaterial(material), mMesh(mesh), mScene(scene), mMatrices(matrices),
           mDescriptor(descriptor), mArrays(arrays), mLight(light), mColor(color), mProjection(projection), mName(""), mSwapParamPack(swapParamPack) {
@@ -76,7 +76,7 @@ struct RenderElement {
     const VertexArray* mArrays; // +0x1C
     CoverageMap* mLight;                 // +0x20: texture of a light, for the flag 4
     Color mColor;                        // +0x24
-    const ModelProjection* mProjection;  // +0x34: for the flag 0x20
+    const TextureProjectEffect* mProjection;  // +0x34: for the flag 0x20
     const char* mName;                   // +0x38
     SwapParamPack mSwapParamPack;        // +0x3C
 };

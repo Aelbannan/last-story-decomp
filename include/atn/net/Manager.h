@@ -283,10 +283,10 @@ public:
         int mExp;           // +0x30
     };
 
-    // Condition for the search of a session, sizeof 0x24.
-    struct UnkD8 {
-        UnkD8() : mType(0), mFlags(0) {}  // 0x80508CC8, destructor 0x804DBC84
-        UnkD8(const char* key, int number, int a)  // inlined in 0x804DB478
+    // Condition for the search of a session, sizeof 0x24. The name is descriptive.
+    struct SessionKey {
+        SessionKey() : mType(0), mFlags(0) {}  // 0x80508CC8, destructor 0x804DBC84
+        SessionKey(const char* key, int number, int a)  // inlined in 0x804DB478
             : mKey(key), mType(2), mNumber(number), mFlags(a) {}
 
         std::basic_string<char> mKey;     // +0x00
@@ -476,12 +476,12 @@ public:
             mSearchKeys[i].mType = 0;
         }
     }
-    void SetKey(int index, const char* name, int value, int a) { mSearchKeys[index] = UnkD8(name, value, a); }
+    void SetKey(int index, const char* name, int value, int a) { mSearchKeys[index] = SessionKey(name, value, a); }
     void SetUnk25C(int value) { mConnectType = value; }
     void SetUnk264(int value) { mPlayerMax = value; }
     void SetInternet(int internet) { mIsLan = internet == 0; }
     void SetUnkC218(int value) { mLanPlayerNum = value; }
-    const UnkD8& GetKey(int index) const { return mSearchKeys[index]; }  // inlined in 0x804EDB10
+    const SessionKey& GetKey(int index) const { return mSearchKeys[index]; }  // inlined in 0x804EDB10
     void SetUnk4(int a) {  // inlined in 0x804EDCD0
         mJoiningNum++;
         mJoiningTimeout = a;
@@ -575,7 +575,7 @@ protected:
     int mState;                        // +0x00C8: State
     int mFrame;                        // +0x00CC: number of calls of 0x80509300
     s64 mUnk00D0;                      // +0x00D0
-    UnkD8 mSearchKeys[8];              // +0x00D8
+    SessionKey mSearchKeys[8];         // +0x00D8
     union {
         unsigned int mFlags;  // +0x01F8
         struct {

@@ -40,7 +40,7 @@ class ReplayBuffer;
 class SelectMember;
 class TutorialPopup;
 class TutorialTask;
-class Unk558C;
+class PlayersFrameBuffer;
 
 namespace db {
 struct ChapterTable;
@@ -72,7 +72,6 @@ struct GameSaveWriteBuffer {
 // Member names without a source in their comment are descriptive.
 class GameTask : public atn::Task {
 public:
-    typedef GameSaveData::Unk539C Unk5628;
 
     // Second argument of SetTask, copied to mOption. Named in LastWorld_tools.rso; the member names are descriptive.
     struct Option {
@@ -95,18 +94,19 @@ public:
         void (*mCallBack)(GameTask*);   // +0x20, called at the end of the constructor
     };
 
+    // A game flag that the debug menu sets at the start, sizeof 0xC. The name is in LastWorld_tools.rso, assigned by
+    // elimination: StageSelect has eight entries of its own type GameFlag, StageSelectData has eight of these.
+    struct GameFlag {
+        GameFlag() : mType(-1), mIndex(0), mValue(0) {}
+
+        int mType;  // +0x00
+        int mIndex;  // +0x04
+        int mValue;  // +0x08
+    };
+
     // Start values chosen in the debug menu of the title, sizeof 0x98 (0x80376AD4). Named in LastWorld_tools.rso;
     // the member names are descriptive.
     struct StageSelectData {
-        // sizeof 0xC. The type name is unknown.
-        struct Unk38 {
-            Unk38() : mType(-1), mIndex(0), mValue(0) {}
-
-            int mType;  // +0x00
-            int mIndex;  // +0x04
-            int mValue;  // +0x08
-        };
-
         StageSelectData() : mEnable(0), mLevelOffset(0), mEnemyLevelOffset(0), mIsDungeonFinished(0), mUnk34(0) {}
 
         int mEnable;      // +0x00, SetTask uses mOption instead of its argument (0x80365740)
@@ -115,7 +115,7 @@ public:
         int mEnemyLevelOffset;  // +0x2C
         int mIsDungeonFinished;  // +0x30
         int mUnk34;       // +0x34
-        Unk38 mFlags[8];  // +0x38
+        GameFlag mFlags[8];  // +0x38
     };
 
     // The next scene while it is loading, sizeof 0x50. Named in LastWorld_tools.rso; the member names are descriptive.
@@ -135,7 +135,7 @@ public:
         GameScene* mScene;                 // +0x28, the new scene
         volatile int mStep;              // +0x2C, volatile shows in 0x80368280 and 0x8036B7F4
         GameSaveData* mSaveData;             // +0x30
-        Unk5628* mUnk34;                 // +0x34
+        PlayerStatusSaveData* mUnk34;                 // +0x34
         atn::SimpleVector<unsigned int> mSharedFiles;  // +0x38, CRCs of the names of the files that both scenes use
         atn::SimpleVector<atn::CompositeIntensityTintMulti::Result*> mSharedTextures;  // +0x44, counted textures of both scenes
     };
@@ -321,7 +321,7 @@ public:
     int mUnk5564;                           // +0x5564
     int mUnk5568;                           // +0x5568
     atn::static_string<32, char> mUnk556C;  // +0x556C
-    boost::scoped_ptr<Unk558C> mUnk558C;    // +0x558C
+    boost::scoped_ptr<PlayersFrameBuffer> mUnk558C;  // +0x558C
     ReplayBuffer* mReplayBuffer;            // +0x5590, owned
     int mReplayReady;                       // +0x5594
     int mReplayFrame;                       // +0x5598
@@ -341,7 +341,7 @@ public:
     int mBirdViewHateArrowMode;             // +0x561C, 2; written to +0x367B0 of BattleTask (0x80374710)
     atn::FadeColor* mFadeColor;             // +0x5620, created by 0x8006A250
     atn::FadeCapture* mFadeCapture;         // +0x5624, created by 0x8006A5A8
-    Unk5628* mUnk5628;                      // +0x5628, owned
+    PlayerStatusSaveData* mUnk5628;         // +0x5628, owned
     boost::scoped_ptr<GameSaveWriteBuffer> mSaveBuffer;  // +0x562C
     int mUnk5630;                           // +0x5630, 0 after a save was loaded, else 1
     GameSaveBackground* mGameSaveBackground;  // +0x5634

@@ -14,9 +14,9 @@ namespace atn {
 // Constructor 0x80077160.
 class LensFlare : public IRender {
 public:
-    // Element of mUnk18, sizeof 0x1C, constructor 0x80077418.
-    struct Unk18 {
-        Unk18() {}
+    // One light spot of the flare, sizeof 0x1C, constructor 0x80077418. The name is descriptive.
+    struct Element {
+        Element() {}
 
         int mType;        // +0x00, "Type"
         float mSize;      // +0x04, "Size"
@@ -41,7 +41,7 @@ public:
     int mUnk04;                 // +0x04
     Vector3 mPosition;          // +0x08
     float mRadius;              // +0x14
-    SimpleArray<Unk18> mUnk18;  // +0x18
+    SimpleArray<Element> mUnk18;  // +0x18
     Texture mChild20[6];        // +0x20
     MindowsScopePtr mMindows;   // +0x140
 };

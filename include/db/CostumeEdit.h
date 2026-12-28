@@ -31,7 +31,7 @@ struct OptionList {
 }  // namespace db
 
 // Colours of the parts from eight palette numbers, one per category.
-void fn_8020C4C8(const Inventory::UnkD380* colors, const db::CostumeEditInfo& info, CostumeEditParam* param);
+void fn_8020C4C8(const Inventory::ColorSet* colors, const db::CostumeEditInfo& info, CostumeEditParam* param);
 void fn_8020C5D4(db::CostumeEditInfo& info, const char* data, unsigned int size);  // reads the text file
 // Replaces the textures of the model by coloured ones; without param the colours of the file are used.
 void fn_8020CC64(atn::ModelBase* model, const db::CostumeEditInfo& info, const CostumeEditParam* param);

@@ -23,7 +23,7 @@ class Inventory {
 public:
     enum { ITEM_MAX = 0x600, PARTY_MAX = 7 };
 
-    // One owned item, sizeof 0x10; the type name is unknown.
+    // One owned item, sizeof 0x10. The names of the types with a comment "RSO" are in LastWorld_tools.rso.
     struct ItemStruct {
         ItemStruct() : mId(0), mNum(0), mOrder(0), mFlags(0) {}
 
@@ -33,9 +33,25 @@ public:
         unsigned int mFlags;    // +0x0C, 1: another table of upgrade rates (0x804439FC)
     };
 
-    // What one member has got, sizeof 0x90. Filled by 0x80449ABC.
-    struct Unk6020 {
-        Unk6020() : mPlayer(0), mBaseExp(0), mBonusExp(0), mExp(0), mLevelUpNum(0) {}
+    // The same in the save data, sizeof 8. RSO.
+    struct ItemStruct16 {
+        int mId;                 // +0x00
+        unsigned char mNum;      // +0x04
+        unsigned char mFlags;    // +0x05
+        unsigned short mOrder;   // +0x06
+    };
+
+    // The same in the save data before version 10, sizeof 0xC. RSO.
+    struct ItemStruct16_old {
+        int mId;                 // +0x00
+        unsigned short mNum;     // +0x04
+        unsigned short mOrder;   // +0x06
+        int mFlags;              // +0x08
+    };
+
+    // What one member has got, sizeof 0x90. Filled by 0x80449ABC. RSO: the element of its only static_vector<, 8>.
+    struct CharaExpData {
+        CharaExpData() : mPlayer(0), mBaseExp(0), mBonusExp(0), mExp(0), mLevelUpNum(0) {}
 
         PlayerTask* mPlayer;  // +0x00
         CharaGrowth mGrowth;  // +0x04, filled by 0x8013354C
@@ -68,9 +84,10 @@ public:
         Slot mWeapon[4];  // +0x20, 0x80444564 reads the first two
     };
 
-    // sizeof 0x40, eight numbers and eight more. db 0x8020C000 has the first values.
-    struct UnkD380 {
-        UnkD380() {
+    // The colours of the clothes of one member, or a saved set of them: eight numbers of the palette and eight more
+    // numbers. sizeof 0x40; db 0x8020C000 has the first values. The name is descriptive.
+    struct ColorSet {
+        ColorSet() {
             for (int i = 0; i < 8; i++) {
                 mColorNos[i] = -1;
             }
@@ -86,9 +103,9 @@ public:
     static void Initialize();   // 0x80442F10: creates instance_
     static void Destroy();      // 0x80442F68: deletes it
     // Weak functions, the names are descriptive.
-    atn::static_vector<Unk6020, 8>& GetMemberExps() { return mMemberExps; }  // inlined in 0x800F0D14 and 0x803D83A8; the name is descriptive
+    atn::static_vector<CharaExpData, 8>& GetMemberExps() { return mMemberExps; }  // inlined in 0x800F0D14 and 0x803D83A8; the name is descriptive
     static Inventory* Order() { return instance_; }                          // 0x801D80B4, name in LastWorld_tools.rso, assigned by elimination
-    const Unk6020& GetLearnResult() const { return mLearnResult; }
+    const CharaExpData& GetLearnResult() const { return mLearnResult; }
     Equipment& GetEquipment(int no) { return mEquipment[no]; }         // 0x801D80A0
 
     int IsLoading();             // 0x8044386C: is mFile still loading
@@ -177,10 +194,10 @@ public:
 
 
     // Inlined in 0x801D6188, the name is descriptive.
-    UnkD380& GetColors(int index) { return mColors[index]; }
+    ColorSet& GetColors(int index) { return mColors[index]; }
     // The next two are inlined in 0x803BB584 and 0x803BC2D4, the names are descriptive.
     CostumeEditParamSet& GetCostumeEditParams(int index) { return mCostumeEditParams[index]; }
-    UnkD380& GetSavedColors(int index) { return mSavedColors[index]; }
+    ColorSet& GetSavedColors(int index) { return mSavedColors[index]; }
 
     CharaStatus& GetStatus(int playerType) { return mStatus[playerType]; }  // 0x805282AC, name descriptive
 
@@ -203,14 +220,14 @@ public:
     int mGivenExp[2];                             // +0x600C, sum of the experience that was given
     int mBaseExp;                                 // +0x6014, experience that is not given yet
     int mBonusExp;                                // +0x6018, the same for the part that depends on the enemy
-    atn::static_vector<Unk6020, 8> mMemberExps;   // +0x601C
+    atn::static_vector<CharaExpData, 8> mMemberExps;  // +0x601C
     int mPlayerTypes[19];                         // +0x64A0, 0 to 18 at the start
     CharaStatus mStatus[PARTY_MAX];               // +0x64EC
     Equipment mEquipment[PARTY_MAX];              // +0x8290
     CostumeEditParamSet mCostumeEditParams[28];   // +0x8450
-    UnkD380 mColors[PARTY_MAX];                   // +0xD380
-    UnkD380 mSavedColors[16];                     // +0xD540
-    UnkD380 mDefaultColors[PARTY_MAX];            // +0xD940
+    ColorSet mColors[PARTY_MAX];                  // +0xD380
+    ColorSet mSavedColors[16];                    // +0xD540
+    ColorSet mDefaultColors[PARTY_MAX];           // +0xD940
     atn::LH_Binary mFile;                         // +0xDB00
     int mUnkDB08;                                 // +0xDB08, 1 when mFile is not needed any more
     int mUnkDB0C;                                 // +0xDB0C
@@ -222,7 +239,7 @@ public:
     int mUnkDB24;                                 // +0xDB24
     int mUnkDB28;                                 // +0xDB28
     atn::static_vector<int, 256> mOverflowItems;  // +0xDB2C, items that could not be added
-    Unk6020 mLearnResult;                         // +0xDF30
+    CharaExpData mLearnResult;                    // +0xDF30
     int mLearnedSkill;                            // +0xDFC0, for db::GetSkillGrowth
 };
 

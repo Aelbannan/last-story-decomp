@@ -26,7 +26,7 @@ LensFlare::LensFlare(int type, int count, const Vector3& position, float radius)
 
     MindowsFolder* folder = mMindows.CreateFolder(RenderConfig::instance_->mFolder, "LensFlare");
     for (unsigned int i = 0; i < mUnk18.size(); i++) {
-        Unk18& flare = mUnk18[i];
+        Element& flare = mUnk18[i];
         flare.mPosition = 0.0f;
         flare.mSize = 0.0f;
         flare.mType = 0;
@@ -168,7 +168,7 @@ void LensFlare::fn_80078938(float rate) {
     GraphicsDevice::instance_->ApplyRenderStates();
 
     for (unsigned int i = 0; i < mUnk18.size(); i++) {
-        Unk18& flare = mUnk18[i];
+        Element& flare = mUnk18[i];
         if (flare.mType != 0) {
             GraphicsDevice::instance_->SetTexture(0, &mChild20[flare.mType - 1]);
             Vector3 v = up * flare.mSize;

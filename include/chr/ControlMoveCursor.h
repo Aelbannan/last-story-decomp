@@ -12,15 +12,16 @@ public:
     explicit ControlMoveCursor(CharaTask* owner);  // 0x801C3414
     virtual bool VFunc20() { return mUnk24; }  // slot 20, 0x801A21A4
 
-    struct UnkParam {
+    // Place where the cursor is raised, in ControlCannon the queen. The name is descriptive.
+    struct RaisedArea {
         atn::Vector3 mUnk00;  // +0x00
         float mUnk0C;         // +0x0C
         float mUnk10;         // +0x10
     };
 
-    void fn_801C3458(const UnkParam* a, float b, float c, float d);  // 0x801C3458, moves mUnk08
-    void fn_801C346C(const UnkParam* a, float b, float c, float d);  // 0x801C346C, moves mUnk08 with the stick
-    void fn_801C3944(const UnkParam* a, float b, float c, float d);  // 0x801C3944, moves mUnk08 with the camera
+    void fn_801C3458(const RaisedArea* a, float b, float c, float d);  // 0x801C3458, moves mUnk08
+    void fn_801C346C(const RaisedArea* a, float b, float c, float d);  // 0x801C346C, moves mUnk08 with the stick
+    void fn_801C3944(const RaisedArea* a, float b, float c, float d);  // 0x801C3944, moves mUnk08 with the camera
     bool fn_801C3D1C() const;                            // 0x801C3D1C, nothing is hit above the owner
 
     const atn::Vector3& GetUnk14() const { return mUnk14; }  // inlined, name unknown

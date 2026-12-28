@@ -3065,7 +3065,7 @@ void CharaTask::fn_80144F4C(float top, float bottom, int a, const atn::Texture* 
     camera.mLeft = -10.0f;
     camera.mRight = 10.0f;
     camera.CalcMatrix();
-    atn::ModelBase::Unk208 param;
+    atn::TextureProjectEffect param;
     param.mCamera = camera;
     param.mUnk04 = b;
     param.mUnk00 = a;

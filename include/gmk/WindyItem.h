@@ -39,8 +39,9 @@ public:
     };
 
     // Item that flies in the wind, sizeof 0x188. Constructor 0x80437054, destructor 0x8043711C (both weak).
-    struct Unk288 {
-        Unk288() : mUnk00(0), mUnk04(lbl_807C7060), mUnk84(0.0f), mUnk88(0.0f), mUnk8C(0), mUnk184(0) {}
+    // The name is descriptive.
+    struct FlyingItem {
+        FlyingItem() : mUnk00(0), mUnk04(lbl_807C7060), mUnk84(0.0f), mUnk88(0.0f), mUnk8C(0), mUnk184(0) {}
 
         int mUnk00;                    // +0x00, 0: free, 1: waits, 2: flies, 3: shows the item, 4: ends
         atn::Matrix3x4 mUnk04;         // +0x04
@@ -68,16 +69,16 @@ public:
 
 private:
     void ResetTimer();             // inlined; time until the next wind
-    void ClearUnit(Unk288& unit);  // inlined
+    void ClearUnit(FlyingItem& unit);  // inlined
     // Both are inlined in LoopExecute, the names are descriptive.
     void ClearUnits();
     void UpdateUnits();
     void fn_804392C0();               // 0x804392C0: starts one gust and its items
-    void fn_80439574(Unk288* unit);   // 0x80439574: starts one item
-    void fn_8043A08C(Unk288* unit);   // 0x8043A08C: one frame of an item
+    void fn_80439574(FlyingItem* unit);  // 0x80439574: starts one item
+    void fn_8043A08C(FlyingItem* unit);  // 0x8043A08C: one frame of an item
 
     atn::static_vector<WindBox, 4> mLoc;    // +0xF4
-    Unk288 mUnk288[8];         // +0x288
+    FlyingItem mUnk288[8];     // +0x288
     int mUnkEC8;               // +0xEC8, items in use
     int mUnkECC;               // +0xECC, 5
     int mUnkED0;               // +0xED0, 2, state of the catch: 0: motion before the hand closes, 1: after it, 2: none

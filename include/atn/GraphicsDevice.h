@@ -93,7 +93,7 @@ public:
     // and 0x10), the texture of a light (4 and 8) and a projected texture (0x20); 1 keeps the numbers of the
     // coordinates fixed.
     void fn_80074EC8(const MaterialChunk* material, int flags, CoverageMap* light0, CoverageMap* light1,
-                     const ModelBase::Unk208* projection);
+                     const TextureProjectEffect* projection);
 
     // Sets the viewport and the scissor box to the whole screen. The name is descriptive.
     void ResetViewport();                                       // 0x80075DEC
@@ -183,7 +183,7 @@ public:
     const Light* mLights[8];             // +0xA0: loaded lights
     const MaterialChunk* mMaterial;      // +0xC0: arguments of the last call of 0x80074EC8
     int mMaterialFlags;                  // +0xC4
-    const ModelBase::Unk208* mProjection;  // +0xC8
+    const TextureProjectEffect* mProjection;  // +0xC8
     int mUnkCC;                          // +0xCC: a picture stays for two retraces
     RenderState mState;                  // +0xD0
     RenderState mOldState;               // +0xD4: states that GX has

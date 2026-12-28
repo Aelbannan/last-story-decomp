@@ -13,8 +13,9 @@ namespace gmk {
 // sizeof 0x6F8 (allocation in 0x803F471C). Vtable 0x8078CC30.
 class AutomaticDoor : public GimmickCommon {
 public:
-    // sizeof 0x30. Constructor 0x803F4894, destructor 0x803F48E0.
-    struct Unk610 {
+    // Motions and effects of one kind of movement, the lines PARAM_CLOSE, PARAM_OPEN and PARAM_OPENHALF of the file.
+    // sizeof 0x30. Constructor 0x803F4894, destructor 0x803F48E0. The name is descriptive.
+    struct Param {
         int mUnk00[3];           // +0x00, -1
         atn::EfpFile mUnk0C[3];  // +0x0C
     };
@@ -56,7 +57,7 @@ private:
     float mUnk604;                         // +0x604
     int mColliImediate;                    // +0x608
     int mUnk60C;                           // +0x60C
-    Unk610 mUnk610[3];                     // +0x610
+    Param mUnk610[3];                      // +0x610
     atn::Texture mProjectEffect;  // +0x6A0, a texture
     int mUnk6D0;                           // +0x6D0
     atn::static_string<32, char> mBoundCenterNode;  // +0x6D4

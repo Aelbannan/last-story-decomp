@@ -110,7 +110,7 @@ static inline const bool* GetLevelParts(int level, int type, int place) {
     return sLevels->mVisible[level][type][place];
 }
 
-void fn_8020C4C8(const Inventory::UnkD380* colors, const db::CostumeEditInfo& info, CostumeEditParam* param) {
+void fn_8020C4C8(const Inventory::ColorSet* colors, const db::CostumeEditInfo& info, CostumeEditParam* param) {
     if (param == 0) {
         return;
     }

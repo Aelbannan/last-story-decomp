@@ -14,7 +14,7 @@ namespace chr {
 ControlMoveCursor::ControlMoveCursor(CharaTask* owner)
     : ControlBase(owner), mUnk08(owner->mPosition), mUnk14(owner->mPosition), mUnk20(0.0f), mUnk24(false) {}
 
-void ControlMoveCursor::fn_801C3458(const UnkParam* a, float b, float c, float d) {
+void ControlMoveCursor::fn_801C3458(const RaisedArea* a, float b, float c, float d) {
     if (mUnk24) {
         fn_801C3944(a, b, c, d);
     } else {
@@ -22,7 +22,7 @@ void ControlMoveCursor::fn_801C3458(const UnkParam* a, float b, float c, float d
     }
 }
 
-void ControlMoveCursor::fn_801C346C(const UnkParam* a, float b, float c, float d) {
+void ControlMoveCursor::fn_801C346C(const RaisedArea* a, float b, float c, float d) {
     atn::Vector3 stick;
     stick.x = -atn::Pad::GetInstance()->Analog(atn::Pad::PORT_0, atn::Pad::ANALOG_STICK_0, 0);
     stick.y = 0.0f;
@@ -96,7 +96,7 @@ void ControlMoveCursor::fn_801C346C(const UnkParam* a, float b, float c, float d
     }
 }
 
-void ControlMoveCursor::fn_801C3944(const UnkParam* a, float b, float c, float d) {
+void ControlMoveCursor::fn_801C3944(const RaisedArea* a, float b, float c, float d) {
     GameCamera& camera = GameTask::instance_->GetCamera();
     if (camera.GetMode() != 4 || camera.GetMode() != camera.GetPrevMode()) {
         return;

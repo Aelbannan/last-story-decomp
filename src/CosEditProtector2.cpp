@@ -50,7 +50,7 @@ inline void CosEditProtector::SetColor(int playerType, CharaTask* chara, int ind
 
 inline void CosEditProtector::ApplyColor(int color, CharaTask* chara, int playerType) {
     int index = fn_80117214(mPaletteCursor);
-    const Inventory::UnkD380& colors = Inventory::instance_->GetColors(playerType);
+    const Inventory::ColorSet& colors = Inventory::instance_->GetColors(playerType);
     if (index < 0 || color != colors.mColorNos[index]) {
         SetColor(playerType, chara, index, color, -1, 0);
     }
@@ -270,8 +270,8 @@ void CosEditProtector::fn_801D5F04() {
         mUnk1B90 = 0;
         if (lbl_8087F580->mQuestionCursor == 0) {
             int playerType = db::GetPlayerTypeFromCharaId(GetEditChara()->mUnk48->mCharaId);
-            const Inventory::UnkD380& colors = Inventory::instance_->mColors[playerType];
-            Inventory::UnkD380& set = Inventory::instance_->mSavedColors[mSaveSetCursor];
+            const Inventory::ColorSet& colors = Inventory::instance_->mColors[playerType];
+            Inventory::ColorSet& set = Inventory::instance_->mSavedColors[mSaveSetCursor];
             for (int i = 0; i < 8; i++) {
                 set.mColorNos[i] = colors.mColorNos[i];
             }
@@ -741,7 +741,7 @@ void CosEditProtector::fn_801D7560(int playerType, CharaStatus* status, LayoutPa
 }
 
 template <class T>
-void CosEditProtector::SetColorIcons(Inventory::UnkD380* colors, atn::D3AnimeInstance** icons, LayoutPart* part,
+void CosEditProtector::SetColorIcons(Inventory::ColorSet* colors, atn::D3AnimeInstance** icons, LayoutPart* part,
                                      T* anime, int playerType) {
     if (icons == 0) {
         return;
@@ -779,14 +779,14 @@ void CosEditProtector::SetColorIcons(Inventory::UnkD380* colors, atn::D3AnimeIns
 }
 
 // 0x801D77A0
-void CosEditProtector::fn_801D77A0(Inventory::UnkD380* colors, atn::D3AnimeInstance** icons, LayoutPart* part,
+void CosEditProtector::fn_801D77A0(Inventory::ColorSet* colors, atn::D3AnimeInstance** icons, LayoutPart* part,
                                    atn::D3AnimeInstance* anime, int playerType) {
     SetColorIcons(colors, icons, part, anime, playerType);
 }
 
 // The same for the other kind of layout. Inlined in 0x801D7560 and removed by the linker; the place of the two template
 // functions after 0x801D77A0 shows that it is here.
-void CosEditProtector::fn_801D77A0(Inventory::UnkD380* colors, atn::D3AnimeInstance** icons, LayoutPart* part,
+void CosEditProtector::fn_801D77A0(Inventory::ColorSet* colors, atn::D3AnimeInstance** icons, LayoutPart* part,
                                    atn::D3Anime* anime, int playerType) {
     SetColorIcons(colors, icons, part, anime, playerType);
 }

@@ -31,7 +31,7 @@ void LH_MotionCommandData::VFunc01(const char* name) {
     core->mCallback = mLoadParam;
 }
 
-MotionCommandSub* LH_MotionCommandData::fn_80476CE4() const {
+MotionCommandData* LH_MotionCommandData::fn_80476CE4() const {
     return mCore != 0 ? &((LoadMotionCommandData*)mCore)->mSub : 0;
 }
 

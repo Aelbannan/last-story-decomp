@@ -112,8 +112,8 @@ void fn_8056A9E8(atn::Model* model, const ReplayMotion* motions, int num, const 
     model->fn_8031F2A4(motionCallback);
 }
 
-// Sets the pose of a character of an Unk558C or a ReplayFrame. Inlined at 0x8056BD38 and 0x8056FC28, the name is
-// descriptive. 0x8056DAD0 has the same code, but its temporaries are placed as if it was written there.
+// Sets the pose of a character of a PlayersFrameBuffer or a ReplayFrame. Inlined at 0x8056BD38 and 0x8056FC28, the
+// name is descriptive. 0x8056DAD0 has the same code, but its temporaries are placed as if it was written there.
 inline void SetCharaPose(ReplayChara& entry, const atn::Matrix3x4& base) {
     atn::Model& model = *entry.mChara->GetModel();
     model.SetLodNo(entry.mLodNo);
@@ -130,11 +130,11 @@ inline void SetCharaPose(ReplayChara& entry, const atn::Matrix3x4& base) {
     entry.mChara->fn_80148B38(distance);
 }
 
-Unk558C::Unk558C() : mCharaNum(0) {}
+PlayersFrameBuffer::PlayersFrameBuffer() : mCharaNum(0) {}
 
-Unk558C::~Unk558C() {}
+PlayersFrameBuffer::~PlayersFrameBuffer() {}
 
-void Unk558C::fn_8056B3D8() {
+void PlayersFrameBuffer::fn_8056B3D8() {
     mMatrix = atn::TransMatrix(PlayerManager::instance_->GetCharaTop()->mPosition);
     mCharaNum = 0;
     atn::Matrix3x4 inverse = atn::GetInverse(mMatrix);
@@ -154,7 +154,7 @@ void Unk558C::fn_8056B3D8() {
     }
 }
 
-void Unk558C::fn_8056B55C(CharaTask* chara, const atn::Matrix3x4& inverse) {
+void PlayersFrameBuffer::fn_8056B55C(CharaTask* chara, const atn::Matrix3x4& inverse) {
     if (mCharaNum < 8 && chara->IsQueriedTask()) {
         atn::Model& model = chara->mModel;
         ReplayChara& entry = mCharas[mCharaNum];
@@ -192,7 +192,7 @@ void ReplayChara::fn_8056BAA8(const atn::Model& model) {
     }
 }
 
-void Unk558C::fn_8056BD38() {
+void PlayersFrameBuffer::fn_8056BD38() {
     for (int i = 0; i < mCharaNum; i++) {
         ReplayChara& entry = mCharas[i];
         SetCharaPose(entry, mMatrix);

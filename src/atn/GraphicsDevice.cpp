@@ -718,7 +718,7 @@ void fn_80073194(TevState& state, int flags, CoverageMap* light);
 void fn_80073A6C(TevState& state, int flags);
 void fn_800742C8(TevState& state, int flags);
 void fn_800748D8(TevState& state, int flags);
-void fn_80074B24(TevState& state, const ModelBase::Unk208* projection, int flags);
+void fn_80074B24(TevState& state, const TextureProjectEffect* projection, int flags);
 
 TevState::TevState(const MaterialChunk* material, int fixedCoords)
     : mFixedCoords(fixedCoords), mTexMapNum(0), mModelCoordNum(0), mCalcCoordNum(0),
@@ -1164,7 +1164,7 @@ void fn_800748D8(TevState& state, int flags) {
 }
 
 // 0x80074B24: mixes the result with a projected texture, the one of petrified characters if there is no other.
-void fn_80074B24(TevState& state, const ModelBase::Unk208* projection, int flags) {
+void fn_80074B24(TevState& state, const TextureProjectEffect* projection, int flags) {
     GXTevStageID stage0 = (GXTevStageID)state.AddStage();
     GXTevStageID stage1 = (GXTevStageID)state.AddStage();
     GXTexMapID map = (GXTexMapID)state.AddTexMap();
@@ -1215,7 +1215,7 @@ void fn_80074B24(TevState& state, const ModelBase::Unk208* projection, int flags
 }
 
 void GraphicsDevice::fn_80074EC8(const MaterialChunk* material, int flags, CoverageMap* light0, CoverageMap* light1,
-                                 const ModelBase::Unk208* projection) {
+                                 const TextureProjectEffect* projection) {
     // Local statics and the sum in CanAdd as in the public decompilation of the European version (TheSoraHD/TheLastStoryDecomp, CC0).
     static CoverageMap* sLight0;  // 0x8087EEE8: arguments of the last call
     static CoverageMap* sLight1;  // 0x8087EEEC

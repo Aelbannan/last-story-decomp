@@ -425,7 +425,7 @@ CharaTask* GameScene::fn_803C0634(int index) {
             chara->fn_80176DFC(1, 1, 1);
         }
         if (mSaveData != 0) {
-            const GameSaveData::CharaLoadInfo* info = mSaveData->mMap.fn_803BA0CC(1, mNpcSetPointList[index].mId);
+            const GameSceneSaveData::CharaLoadInfo* info = mSaveData->mMap.fn_803BA0CC(1, mNpcSetPointList[index].mId);
             if (info != 0 && !info->mIsAlive) {
                 chara->mUnk12A9_10 = 0;
                 chara->mModel.fn_8008B978(1);
@@ -463,7 +463,7 @@ CharaTask* GameScene::fn_803C0938(int index) {
         }
         chara->mPointFlags |= mFriendSetPointList[index].mFlags;
         if (mSaveData != 0) {
-            const GameSaveData::CharaLoadInfo* info = mSaveData->mMap.fn_803BA0CC(3, mFriendSetPointList[index].mId);
+            const GameSceneSaveData::CharaLoadInfo* info = mSaveData->mMap.fn_803BA0CC(3, mFriendSetPointList[index].mId);
             if (info != 0 && !info->mIsAlive) {
                 chara->mUnk12A9_10 = 0;
                 chara->mModel.fn_8008B978(1);
@@ -505,7 +505,7 @@ CharaTask* GameScene::fn_803C0C2C(int index) {
             chara->mUnk12A5_01 = 1;
         }
         if (mSaveData != 0) {
-            const GameSaveData::CharaLoadInfo* info = mSaveData->mMap.fn_803BA0CC(2, mEnemySetPointList[index].mId);
+            const GameSceneSaveData::CharaLoadInfo* info = mSaveData->mMap.fn_803BA0CC(2, mEnemySetPointList[index].mId);
             if (info != 0 && !info->mIsAlive) {
                 chara->mUnk12A9_10 = 0;
                 chara->mModel.fn_8008B978(1);

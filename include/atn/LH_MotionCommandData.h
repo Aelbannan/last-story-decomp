@@ -2,12 +2,12 @@
 #define ATN_LH_MOTIONCOMMANDDATA_H
 
 #include "atn/LoadHandle.h"
-#include "atn/MotionCommandSub.h"
+#include "atn/MotionCommandData.h"
 
 namespace atn {
 
 // Default reader of a motion command file. The name is unknown.
-void fn_8011FFF8(MotionCommandSub* sub, char* buffer, unsigned int size);  // 0x8011FFF8
+void fn_8011FFF8(MotionCommandData* sub, char* buffer, unsigned int size);  // 0x8011FFF8
 
 class LH_MotionCommandData : public LoadHandle {
 public:
@@ -16,7 +16,7 @@ public:
     virtual void VFunc01(const char* name);
 
     void SetHoldBuffer(int holdBuffer);
-    MotionCommandSub* fn_80476CE4() const;  // 0x80476CE4: the data of the file, null without a file
+    MotionCommandData* fn_80476CE4() const;  // 0x80476CE4: the data of the file, null without a file
 
 protected:
     MotionCommandCallback mLoadParam; // +0x08, copied into the core at +0x60

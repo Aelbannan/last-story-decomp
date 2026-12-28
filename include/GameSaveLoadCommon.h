@@ -35,7 +35,7 @@ public:
     int mIsValid;                // +0x00, cleared by the constructor
     int mVersion;                // +0x04
     OSCalendarTime mTime;        // +0x08
-    GameSaveData::MapNo mMapNo;  // +0x30
+    GameSceneSaveData::MapInfo mMapNo;  // +0x30
     MemberList mMembers;         // +0x38
     int mUnk70;                  // +0x70, GameTask::mPlayTime: time played in frames, 30 a second (0x8011A29C)
     int mSceneNo;                // +0x74, the act is this / 100000 (0x80119FD4)

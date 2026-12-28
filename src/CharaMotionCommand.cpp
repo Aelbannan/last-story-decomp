@@ -43,7 +43,7 @@ int fn_8011FF78(const char* name, const char* const* names, int num) {
 
 namespace atn {
 
-void fn_8011FFF8(MotionCommandSub* sub, char* buffer, unsigned int size) {
+void fn_8011FFF8(MotionCommandData* sub, char* buffer, unsigned int size) {
     Csv csv(buffer, size);
     int no;
     const char* name;
@@ -74,7 +74,7 @@ void fn_8011FFF8(MotionCommandSub* sub, char* buffer, unsigned int size) {
         if (name[0] == '\0') {
             continue;
         }
-        MotionCommandSub::Unk00& command = sub->mUnk00[no++];
+        MotionCommandData::Command& command = sub->mUnk00[no++];
         command.mByMotion = byMotion;
         command.mNameCrc = crc32(name);
         command.mFrame = ::atoi(csv.GetNextCell());
@@ -82,23 +82,23 @@ void fn_8011FFF8(MotionCommandSub* sub, char* buffer, unsigned int size) {
         command.mPlace = fn_8011FF78(csv.GetNextCell(), sPlaceNames, 3);
         const char* fileName = csv.GetNextCell();
         switch (command.mType) {
-        case MotionCommandSub::TYPE_EFF:
+        case MotionCommandData::TYPE_EFF:
             command.mIndex = effNames.size();
             effNames.push_back(std::string(fileName));
             break;
-        case MotionCommandSub::TYPE_EFP:
-        case MotionCommandSub::TYPE_EFP_LOOP:
+        case MotionCommandData::TYPE_EFP:
+        case MotionCommandData::TYPE_EFP_LOOP:
             command.mIndex = efpNames.size();
             efpNames.push_back(std::string(fileName));
             break;
-        case MotionCommandSub::TYPE_EFF_ATR:
-        case MotionCommandSub::TYPE_SE_ATR:
-        case MotionCommandSub::TYPE_SE:
-        case MotionCommandSub::TYPE_SE_LOOP:
+        case MotionCommandData::TYPE_EFF_ATR:
+        case MotionCommandData::TYPE_SE_ATR:
+        case MotionCommandData::TYPE_SE:
+        case MotionCommandData::TYPE_SE_LOOP:
             command.mIndex = seNames.size();
             seNames.push_back(std::string(fileName));
             break;
-        case MotionCommandSub::TYPE_SHAKE:
+        case MotionCommandData::TYPE_SHAKE:
             command.mIndex = 0;
             break;
         default:
@@ -214,7 +214,7 @@ static inline int GetWeaponNo(unsigned int nodeCrc) {
     return -1;
 }
 
-int CharaMotionCommand::fn_8012133C(const atn::MotionCommandSub* data, int* found) {
+int CharaMotionCommand::fn_8012133C(const atn::MotionCommandData* data, int* found) {
     if (data == 0 || data->mUnk00.empty()) {
         return 0;
     }
@@ -242,18 +242,18 @@ int CharaMotionCommand::fn_8012133C(const atn::MotionCommandSub* data, int* foun
         return 0;
     }
 
-    int place = atn::MotionCommandSub::PLACE_ALL;
+    int place = atn::MotionCommandData::PLACE_ALL;
     int isMap18 = 0;
     if (GameTask::instance_ != 0 && GameTask::instance_->GetCurrentMap() != 0) {
         MapTask* map = GameTask::instance_->GetCurrentMap();
         switch (map->GetMapType()) {
         case 1:
-            place = atn::MotionCommandSub::PLACE_TOWN;
+            place = atn::MotionCommandData::PLACE_TOWN;
             break;
         case 2:
         case 3:
         case 4:
-            place = atn::MotionCommandSub::PLACE_DUNGEON;
+            place = atn::MotionCommandData::PLACE_DUNGEON;
             if (map->GetMapId() == 18) {
                 isMap18 = 1;
             }
@@ -263,7 +263,7 @@ int CharaMotionCommand::fn_8012133C(const atn::MotionCommandSub* data, int* foun
 
     int played = 0;
     for (unsigned int i = 0; i < data->mUnk00.size(); i++) {
-        const atn::MotionCommandSub::Unk00& command = data->mUnk00[i];
+        const atn::MotionCommandData::Command& command = data->mUnk00[i];
         if (command.mByMotion == 0) {
             if (fileCrc != command.mNameCrc) {
                 continue;
@@ -272,7 +272,7 @@ int CharaMotionCommand::fn_8012133C(const atn::MotionCommandSub* data, int* foun
             continue;
         }
         *found = 1;
-        if (command.mPlace != atn::MotionCommandSub::PLACE_ALL && place != atn::MotionCommandSub::PLACE_ALL &&
+        if (command.mPlace != atn::MotionCommandData::PLACE_ALL && place != atn::MotionCommandData::PLACE_ALL &&
             command.mPlace != place) {
             continue;
         }
@@ -281,12 +281,12 @@ int CharaMotionCommand::fn_8012133C(const atn::MotionCommandSub* data, int* foun
             (frame < command.mFrame && frame + step > command.mFrame && (!isLoop || frame + step < endFrame)) ||
             (frame >= 0.0f && frame - step < 0.0f && (endFrame + (frame - step) < command.mFrame || command.mFrame < frame))) {
             switch (command.mType) {
-            case atn::MotionCommandSub::TYPE_EFF_ATR:
+            case atn::MotionCommandData::TYPE_EFF_ATR:
                 ColliAttrManager::instance_->PlayEffByName(data->mSeNames[command.mIndex].c_str(), mUnk00, command.mUseNode,
                                                            command.mNodeCrc, command.mOffset);
                 played = 1;
                 break;
-            case atn::MotionCommandSub::TYPE_EFF:
+            case atn::MotionCommandData::TYPE_EFF:
                 atn::eff::nbEffGroup(this, mUnk04);
                 if (command.mUseNode != 0) {
                     const atn::Matrix3x4* matrix = model->GetNodeMatrixByCrc(command.mNodeCrc);
@@ -302,12 +302,12 @@ int CharaMotionCommand::fn_8012133C(const atn::MotionCommandSub* data, int* foun
                 }
                 played = 1;
                 break;
-            case atn::MotionCommandSub::TYPE_EFP:
-            case atn::MotionCommandSub::TYPE_EFP_LOOP:
-                if (command.mType == atn::MotionCommandSub::TYPE_EFP_LOOP && mUnk24 != 0) {
+            case atn::MotionCommandData::TYPE_EFP:
+            case atn::MotionCommandData::TYPE_EFP_LOOP:
+                if (command.mType == atn::MotionCommandData::TYPE_EFP_LOOP && mUnk24 != 0) {
                     break;
                 }
-                if (command.mType == atn::MotionCommandSub::TYPE_EFP_LOOP) {
+                if (command.mType == atn::MotionCommandData::TYPE_EFP_LOOP) {
                     atn::EffectManager::instance_->SetUnkB8(2);
                 }
                 if ((command.mUnk30 & 1) == 1) {
@@ -341,13 +341,13 @@ int CharaMotionCommand::fn_8012133C(const atn::MotionCommandSub* data, int* foun
                     atn::EffectManager::instance_->fn_8031564C(0);
                     atn::EffectManager::instance_->mDirector.mUnk7C = 0;
                 }
-                if (command.mType == atn::MotionCommandSub::TYPE_EFP_LOOP) {
+                if (command.mType == atn::MotionCommandData::TYPE_EFP_LOOP) {
                     atn::EffectManager::instance_->SetUnkB8(0);
                     mUnk24 = &data->mEfps[command.mIndex];
                 }
                 played = 1;
                 break;
-            case atn::MotionCommandSub::TYPE_SE_ATR:
+            case atn::MotionCommandData::TYPE_SE_ATR:
                 if (mUnk11) {
                     float volume = 1.0f;
                     if (mUnk00->mCtrlMode != 8) {
@@ -369,9 +369,9 @@ int CharaMotionCommand::fn_8012133C(const atn::MotionCommandSub* data, int* foun
                 }
                 played = 1;
                 break;
-            case atn::MotionCommandSub::TYPE_SE:
-            case atn::MotionCommandSub::TYPE_SE_LOOP:
-                if (mUnk11 && (command.mType != atn::MotionCommandSub::TYPE_SE_LOOP || mUnk28.GetCore() == 0)) {
+            case atn::MotionCommandData::TYPE_SE:
+            case atn::MotionCommandData::TYPE_SE_LOOP:
+                if (mUnk11 && (command.mType != atn::MotionCommandData::TYPE_SE_LOOP || mUnk28.GetCore() == 0)) {
                     const atn::Matrix3x4* matrix = 0;
                     atn::SoundHandle handle;
                     if (step <= 5.0f) {
@@ -396,14 +396,14 @@ int CharaMotionCommand::fn_8012133C(const atn::MotionCommandSub* data, int* foun
                     if (command.mUnk30 != 0) {
                         handle.fn_800CB6B0(command.mUnk30, 1);
                     }
-                    if (command.mType == atn::MotionCommandSub::TYPE_SE_LOOP) {
+                    if (command.mType == atn::MotionCommandData::TYPE_SE_LOOP) {
                         mUnk28 = handle;
                         mUnk2C = matrix;
                     }
                     played = 1;
                 }
                 break;
-            case atn::MotionCommandSub::TYPE_SHAKE:
+            case atn::MotionCommandData::TYPE_SHAKE:
                 if (GameTask::instance_ != 0) {
                     GameTask::instance_->SetShake(command.mOffset.z, command.mOffset.x, command.mOffset.y);
                 }

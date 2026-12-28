@@ -14,9 +14,9 @@ namespace gmk {
 // sizeof 0x1A0 (allocation in 0x80422610). Vtable 0x8078E2A8.
 class CharaLight : public GimmickCommon {
 public:
-    // sizeof 0x0C.
-    struct Unk154 {
-        Unk154() : mUnk00(0.0f), mSize(0.0f, 0.0f) {}
+    // Light of one state, debug label "StateParam:%d". sizeof 0x0C. The name is descriptive.
+    struct StateParam {
+        StateParam() : mUnk00(0.0f), mSize(0.0f, 0.0f) {}
 
         float mUnk00;        // +0x00
         atn::Vector2 mSize;  // +0x04, debug labels "SizeX" and "SizeZ"
@@ -43,7 +43,7 @@ private:
     CharaTask* mUnk148;              // +0x148
     int mUnk14C;                     // +0x14C
     float mUnk150;                   // +0x150
-    Unk154 mStateParam[5];           // +0x154
+    StateParam mStateParam[5];       // +0x154
     atn::Vector2 mUnk190;            // +0x190, previous size
     atn::Vector2 mSize;              // +0x198, debug labels "SizeX" and "SizeZ"
 };

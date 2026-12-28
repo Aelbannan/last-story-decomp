@@ -58,7 +58,7 @@ void DialogHead::SetFadeCamera(float top, float bottom) {
     camera.SetLeft(-10.0f);
     camera.SetRight(10.0f);
     camera.CalcMatrix();
-    atn::ModelProjection& param = mFadeParam;
+    atn::TextureProjectEffect& param = mFadeParam;
     param.mCamera = camera;
     mModel.fn_80095F10(mFadeParam);
     for (unsigned int i = 0; i < 8; i++) {

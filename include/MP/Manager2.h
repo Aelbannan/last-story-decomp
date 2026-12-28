@@ -151,7 +151,7 @@ struct EquipBase {
     unsigned short mUnk04_3FC0 : 8;
     unsigned short mUnk04_003F : 6;
     unsigned int mOptions;            // +0x08, for CostumeEditParam::mOptions (0x80564FA8)
-    Inventory::UnkD380 mUnk0C;        // +0x0C
+    Inventory::ColorSet mUnk0C;        // +0x0C
 };
 
 // Message 0x1009 (0x804D8914): one piece of the equipment.

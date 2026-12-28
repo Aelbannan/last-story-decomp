@@ -19,18 +19,19 @@ public:
     // Reached only through a pointer or stored in a list; the real type is unknown.
     struct Unk12C;
 
-    // Box on the ground, a line LOC of the file, sizeof 0x1C. Constructor 0x804345E0.
-    struct Unk08 {
+    // Box on the ground, a line LOC of the file, sizeof 0x1C. Constructor 0x804345E0. The name is descriptive.
+    struct LocBox {
         atn::Vector3 mPosition;  // +0x00, middle of the bottom
         float mRotation;         // +0x0C, radians
         atn::Vector3 mHalfSize;  // +0x10
     };
 
     // Area in which items appear, a line ITEM of the file, sizeof 0x830. Constructor 0x804345C8, destructor 0x80432E50.
-    struct Unk138 {
+    // The name is descriptive.
+    struct ItemArea {
         int mUnk00;                                             // +0x00, number that the lines LOC name
         int mUnk04;                                             // +0x04, type of the RandomItemTable
-        atn::SimpleVector<Unk08> mUnk08;                        // +0x08, its boxes
+        atn::SimpleVector<LocBox> mUnk08;                       // +0x08, its boxes
         atn::static_vector<const gs::MovePoint*, 512> mUnk14;  // +0x14, the points of the scene that are in it
         float mUnk818;                                          // +0x818, greatest distance of the item from the player
         int mUnk81C;                                            // +0x81C, frames until the item appears
@@ -70,8 +71,8 @@ private:
     int mUnk124;                        // +0x124, number of the first of four texts of the scene
     int mUnk128;                        // +0x128, draws the areas and the item
     atn::SimpleVector<Unk12C> mUnk12C;  // +0x12C
-    atn::SimpleVector<Unk138> mUnk138;  // +0x138
-    Unk138* mUnk144;                    // +0x144, the area that the player is in
+    atn::SimpleVector<ItemArea> mUnk138;  // +0x138
+    ItemArea* mUnk144;                  // +0x144, the area that the player is in
     int mUnk148;                        // +0x148, frames left of mUnk81C
     int mUnk14C;                        // +0x14C, frames left of mUnk824
     int mUnk150;                        // +0x150, frames left of mUnk828

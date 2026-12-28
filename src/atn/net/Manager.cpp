@@ -471,7 +471,7 @@ int Manager::fn_8050A104() {
     DWC_AddMatchKeyInt(0, MP::ManagerMP::GetVersionKey(), &lbl_8087E160);
     ResetFilter();
     for (int i = 0; i < 8; i++) {
-        UnkD8& condition = mSearchKeys[i];
+        SessionKey& condition = mSearchKeys[i];
         char text[0x80];
         text[0] = '\0';
         if (condition.mType == 1) {

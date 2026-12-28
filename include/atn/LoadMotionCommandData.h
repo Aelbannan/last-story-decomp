@@ -2,7 +2,7 @@
 #define ATN_LOADMOTIONCOMMANDDATA_H
 
 #include "atn/LoadCore.h"
-#include "atn/MotionCommandSub.h"
+#include "atn/MotionCommandData.h"
 
 namespace atn {
 
@@ -15,7 +15,7 @@ public:
     unsigned int mCount;              // +0x5C
     MotionCommandCallback mCallback;  // +0x60
     char* mField64;                   // +0x64
-    MotionCommandSub mSub;            // +0x68
+    MotionCommandData mSub;           // +0x68
 };
 
 } // namespace atn

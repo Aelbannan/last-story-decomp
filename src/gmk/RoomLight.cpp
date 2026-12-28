@@ -14,7 +14,7 @@
 namespace gmk {
 
 static void fn_8041FED8(MapArea* area, void* data) {
-    RoomLight::UnkFC* param = static_cast<RoomLight::UnkFC*>(data);
+    RoomLight::LightParam* param = static_cast<RoomLight::LightParam*>(data);
     area->mScene.SetUnk074(&param->mLight);
     area->mScene.mCloudTargets = param->mUnk50;
 }

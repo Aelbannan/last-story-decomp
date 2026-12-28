@@ -239,7 +239,7 @@ static inline bool IsGimmickSkill(const db::Skill* skill) {
     return result;
 }
 
-inline bool BattleTask::Unk3E314::IsEnemy() const {
+inline bool BattleTask::SurroundInfo::IsEnemy() const {
     bool result;
     if (PlayerManager::instance_ != 0 && PlayerManager::instance_->GetCharaTop() != 0) {
         result = !mChara->IsSameSide(PlayerManager::instance_->GetCharaTop(), 1);
@@ -783,9 +783,9 @@ inline void BattleTask::UpdateBullets() {
 }
 
 inline void BattleTask::UpdateUnkCBAC() {
-    for (UnkCBB0* it = mUnkCBAC.begin(); it != mUnkCBAC.end();) {
-        it->mTimer--;
-        if (it->mTimer <= 0) {
+    for (std::pair<float, int>* it = mUnkCBAC.begin(); it != mUnkCBAC.end();) {
+        it->second--;
+        if (it->second <= 0) {
             mUnkCBAC.erase(it);
         } else {
             ++it;
@@ -1155,7 +1155,7 @@ void BattleTask::Draw() {
             wchar_t text[256];
             char buffer[256];
             for (int i = 0; i < mCharaNum; i++) {
-                const Unk391E0& hates = mUnk391E0[i];
+                const HelpData& hates = mUnk391E0[i];
                 // Follows the public decompilation of the European version (TheSoraHD/TheLastStoryDecomp, CC0).
                 BattleCharaTask* enemy;
                 if (i < 0 || mCharaNum <= i) {
@@ -5397,7 +5397,7 @@ void BattleTask::fn_8010A4A8(CharaTask* chara) {
     if (mSurroundMarks.full()) {
         return;
     }
-    Unk3E314 entry;
+    SurroundInfo entry;
     entry.mChara = chara;
     entry.mTimer = 1;
     entry.mLoopStarted = 0;
@@ -5437,7 +5437,7 @@ void BattleTask::fn_8010A4A8(CharaTask* chara) {
 
 // 0x8010A868
 void BattleTask::fn_8010A868() {
-    for (Unk3E314* entry = mSurroundMarks.begin(); entry != mSurroundMarks.end();) {
+    for (SurroundInfo* entry = mSurroundMarks.begin(); entry != mSurroundMarks.end();) {
         bool enemy = entry->IsEnemy();
         if (entry->mTimer <= 0) {
             int no = enemy ? 0 : 1;
@@ -5843,7 +5843,7 @@ void BattleTask::fn_8010C00C(CharaTask* chara) {
 // 0x8010C3E4
 void BattleTask::fn_8010C3E4() {
     for (int i = 0; i < mCharaNum; i++) {
-        Unk391E0& values = mUnk391E0[i];
+        HelpData& values = mUnk391E0[i];
         CharaTask* chara = GetChara(i);
         if (!chara->IsUnkD()) {
             memset(&values, 0, sizeof(values));
@@ -5907,7 +5907,7 @@ CharaTask* BattleTask::fn_8010C948(const CharaTask* chara) {
     if (index < 0) {
         return 0;
     }
-    const Unk391E0& hates = mUnk391E0[index];
+    const HelpData& hates = mUnk391E0[index];
     int highest = 0;
     int highestIndex = -1;
     for (int i = 0; i < mCharaNum; i++) {

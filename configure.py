@@ -719,7 +719,7 @@ config.libs.append({
         Object(Matching, "atn/LineBreak.cpp"),
         Object(Matching, "atn/ModelInstanceEntry.cpp"),
         Object(Matching, "atn/Motion.cpp"),
-        Object(Matching, "atn/MotionCommandSub.cpp"),
+        Object(Matching, "atn/MotionCommandData.cpp"),
         Object(Matching, "atn/MotionDBHandle.cpp"),
         Object(Matching, "RandomGenerator.cpp"),
         Object(Matching, "atn/WidePrintf.cpp"),

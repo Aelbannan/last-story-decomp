@@ -118,7 +118,7 @@ void CharaPathMove::Slot6() {
             char name[256];
             strcpy(name, csv.GetNextCell());
             if (atn::FileExist(name)) {
-                Unk124* entry = new (MEMORY_TAG_12, "", "", 0) Unk124(this);
+                PathChara* entry = new (MEMORY_TAG_12, "", "", 0) PathChara(this);
                 entry->mChara = GmkChara::SetTask(this, name);
                 entry->mChara->SetTaskPause(1);
                 mChara.push_back(entry);
@@ -180,7 +180,7 @@ void CharaPathMove::Slot25(atn::MindowsFolder* parent) {
     folder->AddBool("ShowPath", &mShowPath, 0, 0);
 }
 
-void CharaPathMove::Unk124::fn_8043E6B0(const char* motionName, const std::vector<Event::String>& upperMotions,
+void CharaPathMove::PathChara::fn_8043E6B0(const char* motionName, const std::vector<Event::String>& upperMotions,
                                         float speed) {
     if (mChara != 0) {
         mChara->mModel.LoadMotion(0x13F, motionName);
@@ -191,7 +191,7 @@ void CharaPathMove::Unk124::fn_8043E6B0(const char* motionName, const std::vecto
     mSpeed = speed;
 }
 
-void CharaPathMove::Unk124::fn_8043E770() {
+void CharaPathMove::PathChara::fn_8043E770() {
     CharaPathMove* owner = mOwner;
     if (owner == 0) {
         return;
@@ -215,7 +215,7 @@ void CharaPathMove::Unk124::fn_8043E770() {
     mUnk04 = 1;
 }
 
-void CharaPathMove::Unk124::fn_8043EA64(int arg) {
+void CharaPathMove::PathChara::fn_8043EA64(int arg) {
     CharaPathMove* owner = mOwner;
     if (owner == 0) {
         return;

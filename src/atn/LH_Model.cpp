@@ -179,7 +179,7 @@ void LoadModel::fn_80474F0C(ModelChunk* chunk) {
             arrays[idx] = endArr;
         }
 
-        MeshChunk::Unk18* desc = mesh->mUnk18;
+        MeshChunk::VertexLayoutInfo* desc = mesh->mUnk18;
         for (int j = 0; j < desc->mCount; j++) {
             GXAttrType attrType = desc->mElems[j].mUnk0C == 2 ? GX_INDEX8 : GX_INDEX16;
             switch (desc->mElems[j].mUnk04) {

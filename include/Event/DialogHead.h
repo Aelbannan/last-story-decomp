@@ -55,7 +55,7 @@ private:
     const CharaTask* mChara;                      // +0x1428: the character that speaks
     atn::Camera mCamera;                          // +0x142C
     const Config::DialogHeadConfig* mSettings;    // +0x1620
-    atn::ModelBase::Unk208 mFadeParam;            // +0x1624: with the texture of DrawHelper +0x70
+    atn::TextureProjectEffect mFadeParam;         // +0x1624: with the texture of DrawHelper +0x70
     float mFadeRate;                              // +0x1820: from 0 up
     int mHeadNodeNo;                              // +0x1824: node "head"
     atn::Vector3 mHeadPosition;                   // +0x1828: set by Query

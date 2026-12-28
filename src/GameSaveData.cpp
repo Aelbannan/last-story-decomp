@@ -58,7 +58,7 @@ static inline bool IsNewGameFlag(int no) {
 }
 
 // 0x803B9804
-void GameSaveData::MapInfo::fn_803B9804() {
+void GameSceneSaveData::fn_803B9804() {
     GameTask* task = GameTask::instance_;
     mSceneNo = task->mSceneNo;
     for (int i = 0; i < GLOBAL_FLAG_NUM; i++) {
@@ -171,7 +171,7 @@ void GameSaveData::MapInfo::fn_803B9804() {
 }
 
 // 0x803B9C98
-void GameSaveData::MapInfo::fn_803B9C98() {
+void GameSceneSaveData::fn_803B9C98() {
     GameTask* task = GameTask::instance_;
     if (task != 0) {
         task->fn_80370094(mSceneNo);
@@ -192,7 +192,7 @@ void GameSaveData::MapInfo::fn_803B9C98() {
 }
 
 // 0x803B9D78
-void GameSaveData::MapInfo::fn_803B9D78() {
+void GameSceneSaveData::fn_803B9D78() {
     GameTask* task = GameTask::instance_;
     for (int i = 0; i < LOCAL_FLAG_NUM; i++) {
         task->SetLocalFlag(i, mLocalFlag[i]);
@@ -244,7 +244,7 @@ void GameSaveData::MapInfo::fn_803B9D78() {
 }
 
 // 0x803BA0CC
-const GameSaveData::CharaLoadInfo* GameSaveData::MapInfo::fn_803BA0CC(int type, int id) const {
+const GameSceneSaveData::CharaLoadInfo* GameSceneSaveData::fn_803BA0CC(int type, int id) const {
     for (unsigned int i = 0; i < mCharaNum; i++) {
         if (type == mCharas[i].mType && id == mCharas[i].mId) {
             return &mCharas[i];
@@ -254,7 +254,7 @@ const GameSaveData::CharaLoadInfo* GameSaveData::MapInfo::fn_803BA0CC(int type, 
 }
 
 // 0x803BA120
-void GameSaveData::MapInfo::fn_803BA120(int type) {
+void GameSceneSaveData::fn_803BA120(int type) {
     if (type == 2) {
         int count = mGlobalFlag[283];
         mSceneNo = 101000;
@@ -294,7 +294,7 @@ void GameSaveData::MapInfo::fn_803BA120(int type) {
 }
 
 // 0x803BA408
-void GameSaveData::Unk4F5C::fn_803BA408() {
+void PlayerSaveData::fn_803BA408() {
     Clear();
     int i = 0;
     for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
@@ -346,7 +346,7 @@ void GameSaveData::Unk4F5C::fn_803BA408() {
 }
 
 // 0x803BA620
-void GameSaveData::Unk4F5C::fn_803BA620() {
+void PlayerSaveData::fn_803BA620() {
     if (PlayerManager::instance_ == 0) {
         return;
     }
@@ -414,10 +414,10 @@ void GameSaveData::Unk4F5C::fn_803BA620() {
     }
 }
 
-GameSaveData::Unk539C::Unk539C() : mSavedMembers(0) {}
+PlayerStatusSaveData::PlayerStatusSaveData() : mSavedMembers(0) {}
 
 // 0x803BAAE0
-void GameSaveData::Unk539C::fn_803BAAE0() {
+void PlayerStatusSaveData::fn_803BAAE0() {
     for (unsigned int i = 0; i < Inventory::PARTY_MAX; i++) {
         PlayerTask* player = PlayerManager::instance_->GetPlayerByType(i);
         if (player != 0) {
@@ -440,7 +440,7 @@ static inline int GetMemberNo(int charaId) {
 }
 
 // 0x803BAD6C
-void GameSaveData::Unk539C::fn_803BAD6C() {
+void PlayerStatusSaveData::fn_803BAD6C() {
     if (PlayerManager::instance_ == 0) {
         return;
     }
@@ -459,7 +459,7 @@ void GameSaveData::Unk539C::fn_803BAD6C() {
 }
 
 // 0x803BAE54
-bool GameSaveData::Unk539C::fn_803BAE54(MP::EquipData& data, int charaId, int slot) const {
+bool PlayerStatusSaveData::fn_803BAE54(MP::EquipData& data, int charaId, int slot) const {
     if (data.mBase.mUnk04_8000) {
         int no = db::GetPlayerTypeFromCharaId(charaId);
         if (0 <= no && no < Inventory::PARTY_MAX) {
@@ -473,9 +473,9 @@ bool GameSaveData::Unk539C::fn_803BAE54(MP::EquipData& data, int charaId, int sl
 }
 
 // 0x803BAEF8
-void GameSaveData::Unk6360::fn_803BAEF8() {
+void EnemySaveData::fn_803BAEF8() {
     Clear();
-    Enemy* data = mEnemies;
+    Info* data = mEnemies;
     for (EnemyTask* enemy = EnemyManager::instance_->GetCharaTop(); enemy != 0; enemy = enemy->GetNext()) {
         data->mFlags |= FLAG_VALID;
         if (enemy->mStatus.CheckCondition(0x20)) {
@@ -505,8 +505,8 @@ void GameSaveData::Unk6360::fn_803BAEF8() {
 }
 
 // 0x803BB0E0
-void GameSaveData::Unk6360::fn_803BB0E0() {
-    Enemy* data = mEnemies;
+void EnemySaveData::fn_803BB0E0() {
+    Info* data = mEnemies;
     for (EnemyTask* enemy = EnemyManager::instance_->GetCharaTop(); enemy != 0; enemy = enemy->GetNext()) {
         if ((data->mFlags & FLAG_VALID) == FLAG_VALID) {
             enemy->mAIData.mUnkC0 = data->mBattleMode;
@@ -543,7 +543,7 @@ void GameSaveData::Unk6360::fn_803BB0E0() {
 }
 
 // 0x803BB248
-void GameSaveData::Unk6E60::fn_803BB248() {
+void GimmickSaveData::fn_803BB248() {
     Clear();
     int num = 0;
     for (GimmickCommon* gimmick = GimmickManager::instance_->GetHead(); gimmick != 0 && num < GIMMICK_MAX;
@@ -589,7 +589,7 @@ void GameSaveData::Unk6E60::fn_803BB248() {
 CostumeEditParamSet::CostumeEditParamSet() : mUnk000(-1), mUnk004(-1), mUnk008(-1) {}
 
 // 0x803BB584
-void GameSaveData::Unk9E60::fn_803BB584() {
+void InventorySaveData::fn_803BB584() {
     Inventory* inventory = Inventory::instance_;
     mMoney = inventory->mMoney;
     for (int i = 0; i < ITEM_MAX; i++) {
@@ -625,7 +625,7 @@ void GameSaveData::Unk9E60::fn_803BB584() {
 }
 
 // 0x803BC2D4
-void GameSaveData::Unk9E60::fn_803BC2D4() {
+void InventorySaveData::fn_803BC2D4() {
     Inventory* inventory = Inventory::instance_;
     if (inventory == 0) {
         return;
@@ -646,7 +646,7 @@ void GameSaveData::Unk9E60::fn_803BC2D4() {
     if (GameLoadTask::saveDataVersion_ < 10) {
         for (int i = 0; i < OLD_ITEM_MAX + OLD_ITEM2_MAX; i++) {
             if (i < OLD_ITEM_MAX) {
-                const OldItem* items = mOldItems;
+                const Inventory::ItemStruct16_old* items = mOldItems;
                 Inventory::ItemStruct* item = inventory->fn_80444744(items[i].mId);
                 if (item != 0) {
                     item->mNum = items[i].mNum;
@@ -654,7 +654,7 @@ void GameSaveData::Unk9E60::fn_803BC2D4() {
                     item->mFlags = items[i].mFlags;
                 }
             } else {
-                const OldItem& data = mOldItems2[i - OLD_ITEM_MAX];
+                const Inventory::ItemStruct16_old& data = mOldItems2[i - OLD_ITEM_MAX];
                 Inventory::ItemStruct* item = inventory->fn_80444744(data.mId);
                 if (item != 0) {
                     item->mNum = data.mNum;
@@ -735,7 +735,7 @@ void GameSaveData::Unk9E60::fn_803BC2D4() {
 }
 
 // 0x803BD0FC
-bool GameSaveData::Unk9E60::fn_803BD0FC(MP::EquipData& data, int charaId, int slot) const {
+bool InventorySaveData::fn_803BD0FC(MP::EquipData& data, int charaId, int slot) const {
     int no = db::GetPlayerTypeFromCharaId(charaId);
     if (0 <= no && no < Inventory::PARTY_MAX) {
         const Inventory::Equipment& equipment = mEquipment[no];
@@ -753,7 +753,7 @@ bool GameSaveData::Unk9E60::fn_803BD0FC(MP::EquipData& data, int charaId, int sl
 }
 
 // 0x803BD22C
-bool GameSaveData::Unk9E60::fn_803BD22C(MP::WeaponData& data, int charaId, int slot) const {
+bool InventorySaveData::fn_803BD22C(MP::WeaponData& data, int charaId, int slot) const {
     int no = db::GetPlayerTypeFromCharaId(charaId);
     if (0 <= no && no < Inventory::PARTY_MAX) {
         data.mSlot = slot;
@@ -764,7 +764,7 @@ bool GameSaveData::Unk9E60::fn_803BD22C(MP::WeaponData& data, int charaId, int s
 }
 
 // 0x803BD2B0
-int GameSaveData::Unk9E60::fn_803BD2B0(int itemId, int num) {
+int InventorySaveData::fn_803BD2B0(int itemId, int num) {
     int index = GetItemIndex(itemId);
     if (index < 0) {
         return 0;
@@ -786,14 +786,14 @@ int GameSaveData::Unk9E60::fn_803BD2B0(int itemId, int num) {
         }
         mItems[index].mOrder = 0;
     } else {
-        OldItem& item = mOldItems2[index - (OLD_ITEM_MAX + OLD_ITEM2_MAX)];
+        Inventory::ItemStruct16_old& item = mOldItems2[index - (OLD_ITEM_MAX + OLD_ITEM2_MAX)];
         item.mNum = MIN(num + item.mNum, 99);
     }
     return 1;
 }
 
 // 0x803BD49C
-int GameSaveData::Unk9E60::fn_803BD49C(int itemId) const {
+int InventorySaveData::fn_803BD49C(int itemId) const {
     int num = 0;
     for (int i = 0; i < ITEM_MAX; i++) {
         if (itemId == mItems[i].mId % UNIT) {
@@ -829,7 +829,7 @@ int GameSaveData::Unk9E60::fn_803BD49C(int itemId) const {
 }
 
 // 0x803BD6C0
-void GameSaveData::Unk9E60::fn_803BD6C0(int type) {
+void InventorySaveData::fn_803BD6C0(int type) {
     if (type == 2) {
         for (int i = 0; i < 4; i++) {
             mEquipment[2].mArmor[i].mNumber = 29;
@@ -850,7 +850,7 @@ void GameSaveData::Unk9E60::fn_803BD6C0(int type) {
 }
 
 // 0x803BD79C
-void GameSaveData::Unk133A8::fn_803BD79C() {
+void ConfigSaveData::fn_803BD79C() {
     if (GameLoadTask::saveDataVersion_ >= 7) {
         Config::PlayerConfig player = Config::instance_->GetPlayerConfig();
         player.mAlwaysBirdview = (mFlags & FLAG_ALWAYS_BIRDVIEW) == FLAG_ALWAYS_BIRDVIEW;
@@ -884,7 +884,7 @@ void GameSaveData::Unk133A8::fn_803BD79C() {
 GameSaveData::GameSaveData() : mIsSaved(0) {}
 
 // Inlined in the next function, the name is descriptive.
-inline void GameSaveData::Unk133A8::Save() {
+inline void ConfigSaveData::Save() {
     mMagic = MAGIC;
     mFlags = 0;
     mFlags |= Config::instance_->mPlayer.mAlwaysBirdview != 0;
@@ -955,7 +955,7 @@ void GameSaveData::fn_803BE670() {
 }
 
 // Inlined in the next function, the name is descriptive.
-inline void GameSaveData::Unk6E60::Load() {
+inline void GimmickSaveData::Load() {
     for (GimmickCommon* gimmick = GimmickManager::instance_->GetHead(); gimmick != 0; gimmick = gimmick->GetNext()) {
         int i;
         for (i = 0; i < GIMMICK_MAX; i++) {

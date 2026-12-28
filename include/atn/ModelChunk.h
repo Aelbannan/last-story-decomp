@@ -66,7 +66,8 @@ struct SubMeshChunk {
 
 // One mesh of a model file. The names are descriptive; only the members used so far are listed.
 struct MeshChunk {
-    struct Unk18Elem {
+    // One entry of the vertex description that GX gets for the mesh (LH_Model.cpp). The name is descriptive.
+    struct VertexAttribute {
         unsigned char mUnk00[4];   // +0x00
         int mUnk04;                // +0x04
         int mUnk08;                // +0x08
@@ -74,10 +75,11 @@ struct MeshChunk {
         unsigned char mUnk10[0xC]; // +0x10
     };
 
-    struct Unk18 {
+    // Which attributes the vertices of the mesh have. The name is descriptive.
+    struct VertexLayoutInfo {
         unsigned char mUnk00[0x18]; // +0x00
         int mCount;                 // +0x18
-        Unk18Elem* mElems;          // +0x1C
+        VertexAttribute* mElems;          // +0x1C
     };
 
     unsigned char mUnk00[4];        // +0x00
@@ -85,7 +87,7 @@ struct MeshChunk {
     unsigned char mUnk08[8];        // +0x08
     const char* mName;              // +0x10
     int mMatrixNo;                  // +0x14: -1 if the parts have their own matrices (0x8009B9E8)
-    Unk18* mUnk18;                  // +0x18
+    VertexLayoutInfo* mUnk18;                  // +0x18
     int mUnk1C;                     // +0x1C: -1 for none (0x80474F0C)
     int mUnk20;                     // +0x20: -1 selects the simple kind of shadow (0x8009DE60)
     int mUnk24[2];                  // +0x24: -1 for none (0x804749C8, 0x80474F0C)

@@ -1166,7 +1166,7 @@ void Inventory::AddExp(CharaTask* attacker, int level, int num, int base, float 
 
 // Orders the members by the number of the player character, all others at the end. The name is descriptive.
 struct CompareMember {
-    bool operator()(const Inventory::Unk6020& a, const Inventory::Unk6020& b) const {
+    bool operator()(const Inventory::CharaExpData& a, const Inventory::CharaExpData& b) const {
         int typeA = db::GetPlayerTypeFromCharaId(a.mPlayer->mCharaId);
         int typeB = db::GetPlayerTypeFromCharaId(b.mPlayer->mCharaId);
         if (typeA < 0 && typeB >= 0) {
@@ -1183,9 +1183,9 @@ struct CompareMember {
 };
 
 void Inventory::fn_80449ABC(const CharaTask* attacker, int level) {
-    atn::static_vector<Unk6020, 8> members;
+    atn::static_vector<CharaExpData, 8> members;
     members.clear();
-    Unk6020 member;
+    CharaExpData member;
     for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
         if (player->IsUnkA() && !player->IsUnkJ() && player->mAiNo != 0 && player->IsMainChara() &&
             !members.full()) {
@@ -1220,7 +1220,7 @@ void Inventory::fn_80449ABC(const CharaTask* attacker, int level) {
 
     unsigned int memberNum = mMemberExps.size();
     for (unsigned int i = 0; i < members.size(); i++) {
-        Unk6020* total = 0;
+        CharaExpData* total = 0;
         for (unsigned int j = 0; j < mMemberExps.size(); j++) {
             if (mMemberExps[j].mPlayer == members[i].mPlayer) {
                 total = &mMemberExps[j];
@@ -1228,7 +1228,7 @@ void Inventory::fn_80449ABC(const CharaTask* attacker, int level) {
             }
         }
         if (total == 0 && !mMemberExps.full()) {
-            Unk6020 newMember;
+            CharaExpData newMember;
             newMember.mPlayer = members[i].mPlayer;
             mMemberExps.push_back(newMember);
             total = &mMemberExps[mMemberExps.size() - 1];

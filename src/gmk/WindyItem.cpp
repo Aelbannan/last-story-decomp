@@ -104,7 +104,7 @@ inline void WindyItem::ResetTimer() {
     }
 }
 
-inline void WindyItem::ClearUnit(Unk288& unit) {
+inline void WindyItem::ClearUnit(FlyingItem& unit) {
     if (unit.mUnk00 != 0) {
         unit.mUnk00 = 0;
         if (atn::EffectManager::instance_ != 0 && atn::EffectManager::instance_->GroupCheck(&unit, 0)) {
@@ -129,7 +129,7 @@ void WindyItem::Slot8() {
 
 inline void WindyItem::ClearUnits() {
     for (int i = 0; i < 8; i++) {
-        Unk288& unit = mUnk288[i];
+        FlyingItem& unit = mUnk288[i];
         ClearUnit(unit);
     }
 }
@@ -191,7 +191,7 @@ void WindyItem::LoopExecute() {
             range = 200.0f;
         }
         for (int i = 0; i < 8; i++) {
-            Unk288& unit = mUnk288[i];
+            FlyingItem& unit = mUnk288[i];
             if (unit.mUnk00 != 2) {
                 continue;
             }
@@ -243,7 +243,7 @@ void WindyItem::LoopExecute() {
         if (model.GetMotionFrame(3) >= 12.0f || model.GetMotionNo(3) != 100) {
             mUnkED0 = 1;
             mUnkEE4++;
-            Unk288& unit = mUnk288[mUnkED4];
+            FlyingItem& unit = mUnk288[mUnkED4];
             if (lbl_8087F8A8 != 0) {
                 PopupTask::Unk50 param;
                 param.mType = 9;
@@ -314,7 +314,7 @@ void WindyItem::Draw() {
         mLoc[i].Update();
     }
     for (unsigned int i = 0; i < 8; i++) {
-        Unk288& unit = mUnk288[i];
+        FlyingItem& unit = mUnk288[i];
         if (unit.mUnk00 == 2) {
             atn::DrawHelper::instance_->DrawLineSphere(unit.mUnk04.GetTranslation(), 1.0f, 0.0f, 0xFFFF8800);
             for (float rate = 0.0f; rate < 1.0f; rate += 0.01f) {
@@ -335,7 +335,7 @@ bool WindyItem::Slot5() {
         return true;
     }
     for (int i = 0; i < 8; i++) {
-        Unk288& unit = mUnk288[i];
+        FlyingItem& unit = mUnk288[i];
         if (unit.mUnk90.fn_8044E1BC()) {
             return true;
         }
@@ -415,7 +415,7 @@ void WindyItem::fn_804392C0() {
     sound.FadeIn(30);
     int num = MAX(mUnkECC - mUnkEC8 - mUnkEE4, 1);
     for (int i = 0; i < 8; i++) {
-        Unk288& unit = mUnk288[i];
+        FlyingItem& unit = mUnk288[i];
         if (unit.mUnk00 == 0) {
             fn_80439574(&unit);
             num--;
@@ -426,7 +426,7 @@ void WindyItem::fn_804392C0() {
     }
 }
 
-void WindyItem::fn_80439574(Unk288* unit) {
+void WindyItem::fn_80439574(FlyingItem* unit) {
     if (unit->mUnk00 != 0) {
         return;
     }
@@ -469,7 +469,7 @@ void WindyItem::fn_80439574(Unk288* unit) {
     mUnkEC8++;
 }
 
-void WindyItem::fn_8043A08C(Unk288* unit) {
+void WindyItem::fn_8043A08C(FlyingItem* unit) {
     switch (unit->mUnk00) {
     case 1:
         if (unit->mUnk8C > 0) {
@@ -526,7 +526,7 @@ int WindyItem::fn_8043A530() const {
     atn::Vector3 position = player->GetCapsuleCenter();
     int num = 0;
     for (int i = 0; i < 8; i++) {
-        const Unk288& unit = mUnk288[i];
+        const FlyingItem& unit = mUnk288[i];
         if ((unit.mUnk00 == 1 && unit.mUnk8C < 90) || unit.mUnk00 == 2) {
             if (IsVisible(position, unit.mUnk04.GetTranslation(), mUnkEF4)) {
                 num++;

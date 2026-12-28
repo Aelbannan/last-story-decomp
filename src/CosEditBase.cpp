@@ -567,7 +567,7 @@ void CosEditBase::fn_801CEA98(int playerType, CharaTask* chara, int category, in
     if (arg6 != 0) {
         if (mColorIndex < 0 && mColorSet >= 0) {
             Inventory* inventory = Inventory::instance_;
-            Inventory::UnkD380& colors = inventory->mColors[playerType];
+            Inventory::ColorSet& colors = inventory->mColors[playerType];
             if (mIsOtherSet != 0) {
                 colors = inventory->mDefaultColors[mColorSet];
             } else {

@@ -114,13 +114,13 @@ public:
     void SetEffect(int playerType, CharaTask* chara, unsigned char effect);
     // Icons of the chosen colors.
     void fn_801D7560(int playerType, CharaStatus* status, LayoutPart* part, atn::D3Anime* anime);  // 0x801D7560
-    void fn_801D77A0(Inventory::UnkD380* colors, atn::D3AnimeInstance** icons, LayoutPart* part,
+    void fn_801D77A0(Inventory::ColorSet* colors, atn::D3AnimeInstance** icons, LayoutPart* part,
                      atn::D3AnimeInstance* anime, int playerType);  // 0x801D77A0
-    void fn_801D77A0(Inventory::UnkD380* colors, atn::D3AnimeInstance** icons, LayoutPart* part, atn::D3Anime* anime,
+    void fn_801D77A0(Inventory::ColorSet* colors, atn::D3AnimeInstance** icons, LayoutPart* part, atn::D3Anime* anime,
                      int playerType);
     // The same for both kinds of layout, 0x801D77A4 and 0x801D7AC0. The name is descriptive.
     template <class T>
-    void SetColorIcons(Inventory::UnkD380* colors, atn::D3AnimeInstance** icons, LayoutPart* part, T* anime,
+    void SetColorIcons(Inventory::ColorSet* colors, atn::D3AnimeInstance** icons, LayoutPart* part, T* anime,
                        int playerType);
     // 0x801D7DE8: moves a cursor in a table of columns and rows with num places.
     void fn_801D7DE8(int* column, int* row, int columnNum, int rowNum, int num);

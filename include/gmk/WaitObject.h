@@ -20,8 +20,8 @@ namespace gmk {
 // sizeof 0x818 (allocation in 0x80418EAC). Vtable 0x8078DC88.
 class WaitObject : public GimmickCommon {
 public:
-    // What the object does in one state, "STATE" of the CSV file. sizeof 0x28.
-    struct Unk51C {
+    // What the object does in one state, "STATE" of the CSV file. sizeof 0x28. The name is descriptive.
+    struct State {
         // Bits of mFlags, from the column names.
         enum {
             FLAG_COLLI = 0x1,
@@ -33,7 +33,7 @@ public:
             FLAG_ATTENTION = 0x40
         };
 
-        Unk51C()
+        State()
             : mMotionNo(0),
               mFrame(0.0f),
               mLoop(1),
@@ -55,12 +55,12 @@ public:
         float mMoveTime;           // +0x24, frames
     };
 
-    // Condition for the change to another state, "TRIGGER" of the CSV file. sizeof 0x1C.
-    struct Unk638 {
+    // Condition for the change to another state, "TRIGGER" of the CSV file. sizeof 0x1C. The name is descriptive.
+    struct Trigger {
         // Values of mType, the names are descriptive.
         enum { TYPE_TIME = 1, TYPE_NEAR = 2, TYPE_NEAR_2 = 3, TYPE_TOUCH = 4, TYPE_DAMAGE = 5, TYPE_FAR = 6 };
 
-        Unk638() : mState(0), mNextState(0), mType(0) { memset(mValues, 0, sizeof(mValues)); }
+        Trigger() : mState(0), mNextState(0), mType(0) { memset(mValues, 0, sizeof(mValues)); }
 
         char mState;       // +0x00, state the row belongs to
         char mNextState;   // +0x01, state that it starts
@@ -100,7 +100,7 @@ private:
     // Weak, one instance for each of the three managers: 0x8041B28C, 0x8041B4D8 and 0x8041B724. Is a character in front
     // of the object and near it?
     template <typename T>
-    bool fn_8041B28C(CharaManager<T>* manager, const Unk638& row) const;
+    bool fn_8041B28C(CharaManager<T>* manager, const Trigger& row) const;
 
     // Moves the collision to the model. Inlined in Slot8 and LoopExecute; the name is descriptive.
     void UpdateCollision();
@@ -109,8 +109,8 @@ private:
     atn::Model mModel;                             // +0xF4
     boost::scoped_ptr<atn::ColliObject> mColli;    // +0x4C4
     atn::EfpFile mUnk4C8[7];                       // +0x4C8, one per state
-    Unk51C mUnk51C[7];                             // +0x51C, one per state
-    atn::static_vector<Unk638, 16> mTrigger;       // +0x634
+    State mUnk51C[7];                              // +0x51C, one per state
+    atn::static_vector<Trigger, 16> mTrigger;      // +0x634
     int mUnk7F8;                                   // +0x7F8, frames since the start of the state
     atn::Vector3 mUnk7FC;                          // +0x7FC, position at the start
     atn::Vector3 mUnk808;                          // +0x808, rotation at the start

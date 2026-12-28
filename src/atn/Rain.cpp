@@ -115,7 +115,7 @@ void Rain::fn_800B23C8(MindowsFolder* folder) {
     sub->AddVector3("Area Max", &mBox.mMax, -10000.0f, 10000.0f, 0.1f, 0, 0);
 }
 
-void Rain::fn_800B257C(Unk08* drop, bool init) {
+void Rain::fn_800B257C(Drop* drop, bool init) {
     float x = GetRandom(mBox.mMin.x, mBox.mMax.x);
     float y = mBox.mMax.y;
     float z = GetRandom(mBox.mMin.z, mBox.mMax.z);
@@ -156,7 +156,7 @@ void Rain::fn_800B28F8(const Rain* from, const Rain* to, float rate) {
 
 void Rain::fn_800B2D2C() {
     for (int i = 0; i < mCount; i++) {
-        Unk08& drop = mUnk08[i];
+        Drop& drop = mUnk08[i];
         drop.mPosition += mDirection * drop.mSpeed;
         float dist = drop.mPosition.y - drop.mUnk10;
         if (dist < drop.mLength) {

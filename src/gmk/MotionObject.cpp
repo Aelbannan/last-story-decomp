@@ -74,13 +74,13 @@ void MotionObject::LoopExecute() {
         ScriptTrigger(&param);
     }
     atn::Model* model = GetCurrentModel();
-    Unk1F9C& motion = mMotion[mState];
-    Unk203C& colli = mUnk203C[mState];
-    Unk209C& efp = mEfp[mState];
-    Unk211C& setting = mStateSetting[mState];
+    MotionParam& motion = mMotion[mState];
+    ColliParam& colli = mUnk203C[mState];
+    EfpParam& efp = mEfp[mState];
+    StateSetting& setting = mStateSetting[mState];
     if (mState != mUnkF4) {
-        Unk209C& prevEfp = mEfp[mUnkF4];
-        Unk203C& prevColli = mUnk203C[mUnkF4];
+        EfpParam& prevEfp = mEfp[mUnkF4];
+        ColliParam& prevColli = mUnk203C[mUnkF4];
         if (mUnk1F7C[mState] != 0) {
             mModels[mState].SetMotion(0, motion.mUnk00, motion.mUnk04, motion.mUnk08, motion.mUnk09, 0.1f, 1);
             mModels[mState].SetMotionFrame(0, motion.mUnk0C);
@@ -172,7 +172,7 @@ atn::Model* MotionObject::GetCurrentModel() {
 
 void MotionObject::fn_804137F4() {
     atn::Model* model = GetCurrentModel();
-    Unk203C& colli = mUnk203C[mState];
+    ColliParam& colli = mUnk203C[mState];
     if (model != 0 && colli.mUnk00 != 0) {
         if (colli.mUnk04 != 0) {
             colli.mUnk00->SetMatrix(*colli.mUnk04);
@@ -180,7 +180,7 @@ void MotionObject::fn_804137F4() {
             colli.mUnk00->SetMatrix(model->mPose.mMtx);
         }
     }
-    Unk203C::Unk08* target = colli.mColli;
+    ColliParam::TargetColli* target = colli.mColli;
     if (target != 0) {
         atn::Vector3 pos = model != 0 ? model->mPose.mMtx.GetTranslation() : lbl_807C7060.GetTranslation();
         atn::Sphere sphere;
@@ -264,12 +264,12 @@ void MotionObject::Slot6() {
             mMotion[state].mUnk09 = atoi(csv.GetNextCell()) == 1;
             mMotion[state].mUnk0C = atn::atof(csv.GetNextCell());
         } else if (strcmp(token, "COLLI_OBJECT") == 0) {
-            Unk203C& colli = mUnk203C[state];
+            ColliParam& colli = mUnk203C[state];
             colli.mUnk00 = new (MEMORY_TAG_12, "", "", 0) atn::ColliObject;
             colli.mUnk00->LoadRequest(csv.GetNextCell());
         } else if (strcmp(token, "TARGET_COLLI") == 0) {
-            Unk203C& row = mUnk203C[state];
-            Unk203C::Unk08* colli = new (MEMORY_TAG_12, "", "", 0) Unk203C::Unk08;
+            ColliParam& row = mUnk203C[state];
+            ColliParam::TargetColli* colli = new (MEMORY_TAG_12, "", "", 0) ColliParam::TargetColli;
             row.mColli = colli;
             colli->mBase.mCenter.x = atn::atof(csv.GetNextCell());
             colli->mBase.mCenter.y = atn::atof(csv.GetNextCell());
@@ -284,7 +284,7 @@ void MotionObject::Slot6() {
             colli->mColli.SetFlags(8);
             colli->mColli.SetOwner(this);
         } else if (strcmp(token, "EFP") == 0) {
-            Unk209C& efp = mEfp[state];
+            EfpParam& efp = mEfp[state];
             efp.mUnk00.LoadRequest(csv.GetNextCell());
             for (const char* opt = csv.GetNextCell(); opt[0] != 0; opt = csv.GetNextCell()) {
                 if (strcmp(opt, "EFF_CLEAR_IMMEDIATE") == 0) {

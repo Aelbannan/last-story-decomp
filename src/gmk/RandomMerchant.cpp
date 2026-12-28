@@ -52,7 +52,7 @@ bool RandomMerchant::Query() {
     if (CheckCommonState() == 0 && IsChildTaskAllQueried()) {
         if (mUnk4EC == 0) {
             for (int i = 0; i < mUnk4F4; i++) {
-                Unk4F8& data = mCharaSet[i];
+                CharaSet& data = mCharaSet[i];
                 data.mUnk288 = RandomMerchantChara::SetTask(this, data.mUnk00.c_str());
                 data.mUnk280 = 239;
                 for (int j = 0; j < 3; j++) {
@@ -67,7 +67,7 @@ bool RandomMerchant::Query() {
         } else {
             bool ready = true;
             for (int i = 0; i < mUnk4F4; i++) {
-                Unk4F8& data = mCharaSet[i];
+                CharaSet& data = mCharaSet[i];
                 if (data.mUnk288->mModel.IsLoading()) {
                     ready = false;
                     break;
@@ -80,7 +80,7 @@ bool RandomMerchant::Query() {
             if (ready) {
                 mUnk4DC = 1;
                 for (int i = 0; i < mUnk4F4; i++) {
-                    Unk4F8& data = mCharaSet[i];
+                    CharaSet& data = mCharaSet[i];
                     atn::Vector3 scale(1.0f, 1.0f, 1.0f);
                     data.mUnk288->mScale = scale;
                     data.mUnk288->SetTaskPause(0);
@@ -181,7 +181,7 @@ void RandomMerchant::LoopExecute() {
             mUnk4E0.Set(0.0f, 0.0f, 1.0f);
             mUnk4E0.Transform(atn::RotMatrixY(mRotation.y));
 
-            Unk4F8& data = mCharaSet[mUnk4F0];
+            CharaSet& data = mCharaSet[mUnk4F0];
             RandomMerchantChara* chara = data.mUnk288;
             chara->mPosition = mPosition;
             chara->mRotation = mRotation;
@@ -292,7 +292,7 @@ void RandomMerchant::Slot6() {
             if (charaCount >= 16) {
                 continue;
             }
-            Unk4F8& data = mCharaSet[charaCount];
+            CharaSet& data = mCharaSet[charaCount];
             data.mUnk00 = csv.GetNextCell();
             data.mUnk284 = atoi(csv.GetNextCell());
             for (int i = 0; i < 3; i++) {

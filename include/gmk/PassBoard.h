@@ -14,9 +14,9 @@ namespace gmk {
 // sizeof 0x928 (allocation in 0x8042D628). Vtable 0x8078EA40.
 class PassBoard : public GimmickCommon {
 public:
-    // sizeof 0x08.
-    struct Unk864 {
-        Unk864() : mUnk00(0), mUnk04(0) {}
+    // A blade of the trap, found by its name in the map. sizeof 0x08. The name is descriptive.
+    struct Blade {
+        Blade() : mUnk00(0), mUnk04(0) {}
 
         atn::ModelInstance* mUnk00;  // +0x00
         atn::ModelInstance* mUnk04;  // +0x04
@@ -52,7 +52,7 @@ private:
     float mUnk850;             // +0x850
     atn::Vector3 mUnk854;      // +0x854
     int mUnk860;               // +0x860
-    Unk864 mUnk864[5];         // +0x864
+    Blade mUnk864[5];          // +0x864
     char mMaterialName[2][64];  // +0x88C, material names
     float mDistance[5];        // +0x90C
     float mUnk920;             // +0x920

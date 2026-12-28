@@ -16,6 +16,7 @@
 #include "atn/Vector3.h"
 #include "atn/static_deque.h"
 #include "atn/static_vector.h"
+#include "std/pair.h"
 
 #include <string.h>
 #include "boost/array.h"
@@ -208,17 +209,10 @@ public:
         int mFrame;               // +0x24
     };
 
-    // sizeof 8.
-    struct UnkCBB0 {
-        UnkCBB0() : mUnk00(0.0f), mTimer(0) {}
-
-        float mUnk00;  // +0x00
-        int mTimer;    // +0x04
-    };
-
-    // Values of one character towards all others, sizeof 0x120.
-    struct Unk391E0 {
-        Unk391E0() { memset(this, 0, sizeof(*this)); }
+    // How much a character should help each of the others of its side (0x8010C3E4), sizeof 0x120. The name is in
+    // LastWorld_tools.rso, assigned by its use.
+    struct HelpData {
+        HelpData() { memset(this, 0, sizeof(*this)); }
 
         int mUnk00[CHARA_MAX];
     };
@@ -233,8 +227,9 @@ public:
         atn::Vector3 mPosition;  // +0x0C
     };
 
-    // Character with a sign over its head (0x8010A4A8), sizeof 0xC.
-    struct Unk3E314 {
+    // Character with the sign of an encirclement over its head (0x8010A4A8), sizeof 0xC. The name is in
+    // LastWorld_tools.rso: the element of its only static_vector<, 4>.
+    struct SurroundInfo {
         // Is it on the other side, or confused on the own side? Inlined in 0x8010A4A8 and 0x8010A868; descriptive name.
         bool IsEnemy() const;
 
@@ -486,7 +481,8 @@ public:
     atn::Vector3 mArrowDirection;                          // +0x0CB64, 0, 0, 1
     atn::Vector3 mArrowGoalDirection;                      // +0x0CB70, 0, 0, 1
     atn::Texture mIconDamage;                    // +0x0CB7C, icon_damage.texture
-    atn::static_vector<UnkCBB0, 8> mUnkCBAC;               // +0x0CBAC
+    // std::pair is inferred: LastWorld_tools.rso has static_vector<std::pair<float, int>, 8> and nothing else fits it.
+    atn::static_vector<std::pair<float, int>, 8> mUnkCBAC;  // +0x0CBAC
     HateStruct mHate[CHARA_MAX];                           // +0x0CBF0
     int mUnk36290[CHARA_MAX];                              // +0x36290
     int mCharaNum;                                         // +0x363B0, used elements of mHate
@@ -582,7 +578,7 @@ public:
     SITUATION_TYPE mPrevSituation;                         // +0x38CD0
     atn::static_deque<AttackLog, 32> mAttackLog;           // +0x38CD4
     int mDrawAttackLog;                                    // +0x391DC
-    Unk391E0 mUnk391E0[CHARA_MAX];                         // +0x391E0
+    HelpData mUnk391E0[CHARA_MAX];                         // +0x391E0
     atn::Task* mReticleChara;                              // +0x3E2E0, owner of mReticleColli, if it is a character
     atn::Task* mReticleGimmick;                            // +0x3E2E4, owner of mReticleColli, if it is a gimmick
     atn::ColliBase* mReticleColli;                         // +0x3E2E8, compared with a ColliSphere in 0x80459F24
@@ -593,7 +589,7 @@ public:
     float mAimEffAlpha;                                    // +0x3E2FC, 0.1
     int mAimEffState;                                      // +0x3E300, 1 = the effect of 0x8010743C is shown, 2 = ended
     atn::Color mAimEffColor;                               // +0x3E304, 1, 1, 1, 0
-    atn::static_vector<Unk3E314, 4> mSurroundMarks;        // +0x3E314
+    atn::static_vector<SurroundInfo, 4> mSurroundMarks;    // +0x3E314
     atn::EfpFile mSurroundEfp[2][3];                       // +0x3E348, ef_ui018a, b, c, ef_ui008a, b, c
     int mDrawPick;                                         // +0x3E390, "DrawPick"
     int mFilesRequested;                                   // +0x3E394, the files of 0x800F2C9C are requested

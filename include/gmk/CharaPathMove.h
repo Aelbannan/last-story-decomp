@@ -13,9 +13,9 @@ namespace gmk {
 // sizeof 0x1A0 (allocation in 0x8043D594). Vtable 0x8078F178.
 class CharaPathMove : public GimmickCommon {
 public:
-    // sizeof 0x30 (allocation in 0x8043DE34). Name unknown.
-    struct Unk124 {
-        Unk124(CharaPathMove* owner)
+    // Character on the path, a line CHARA of the file. sizeof 0x30 (allocation in 0x8043DE34). The name is descriptive.
+    struct PathChara {
+        PathChara(CharaPathMove* owner)
             : mOwner(owner), mUnk04(0), mChara(0), mUnk0C(atn::constant::VEC3_ZERO), mUnk18(atn::constant::VEC3_ZERO), mSpeed(0.2f),
               mUnk28(0), mUnk2C(0) {}
 
@@ -68,7 +68,7 @@ private:
     Event::String mMotion;                    // +0x108
     std::vector<Event::String> mUpperMotion;  // +0x114
     int mUnk120;                              // +0x120
-    std::vector<Unk124*> mChara;              // +0x124, the objects are deleted by the destructor
+    std::vector<PathChara*> mChara;           // +0x124, the objects are deleted by the destructor
     unsigned char mUnk130[4];                 // +0x130, unknown
     std::vector<atn::Vector3> mPathPoint;     // +0x134
     atn::NaturalCubicCurve mPath;             // +0x140
