@@ -65,6 +65,9 @@ class Action : public Node {
 public:
     // Type of a parameter: the constructor of an empty one sets 40.
     struct Param {
+        // The names are descriptive. ActionSoundPlay reads the value like an enum, not like an int.
+        enum Flag { FLAG_OFF, FLAG_ON };
+
         Param() : mType(40), mInt(0) {}
 
         // Weak functions with the same code, one for each kind of value. The names are unknown.
@@ -72,7 +75,7 @@ public:
         int fn_80551D70() const { return mInt; }           // number of an actor
         unsigned int fn_80551D8C() const { return mInt; }  // CRC of the name of a node
         int fn_80552028() const { return mInt; }           // number of a path
-        int fn_80224610() const { return mInt; }           // a flag
+        Flag fn_80224610() const { return mFlag; }         // a flag
         float fn_80224600() const { return mFloat; }
         int fn_80224608() const { return mInt; }           // a frame
         int fn_802245B8() const { return mInt; }           // number of a motion
@@ -80,6 +83,7 @@ public:
         int mType;  // +0x00
         union {
             int mInt;      // +0x04
+            Flag mFlag;    // +0x04
             float mFloat;  // +0x04
             short mShort[2];  // +0x04
         };

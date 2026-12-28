@@ -621,6 +621,7 @@ public:
 
     const DataManager<Actor>* fn_80224620() const { return &mActors; }  // weak at 0x80224620
     DataManager<Path>& GetPaths() { return mPaths; }           // inlined in 0x8055A4A0, descriptive
+    const DataManager<StringData>& GetSounds() const { return mSounds; }  // inlined in 0x80488E00, descriptive
     DataManager<StringData>& GetSounds() { return mSounds; }  // inlined in 0x8055F690, descriptive
     DataManager<Actor>& fn_80551D24() { return mActors; }  // weak at 0x80551D24
 };

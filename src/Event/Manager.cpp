@@ -2141,10 +2141,10 @@ void Manager::CreateVoiceList(const Sequence* sequence) {
             if (section->mUnk14 != 0 && section->mUnk0C == 1) {
                 for (int j = 0; j < section->GetChannelCount(); j++) {
                     Channel* channel = section->GetChannel(j);
-                    if (channel->mUnk10 != 0 && channel->mUnk0C == 5 && channel->GetActionCount() > 0) {
+                    if (channel->mUnk10 != 0 && channel->mUnk0C == 5) {
                         for (int k = 0; k < channel->GetActionCount(); k++) {
                             Action* action = channel->GetAction(k);
-                            const StringData* name = sequence->mSounds.Find(action->GetParamInt(0));
+                            const StringData* name = sequence->GetSounds().Find(action->GetParamInt(0));
                             if (name == 0 || name->GetName().empty()) {
                                 continue;
                             }
@@ -2153,7 +2153,7 @@ void Manager::CreateVoiceList(const Sequence* sequence) {
                                 continue;
                             }
                             if (!mVoiceActions.empty() && sequence->mUnk190 == 3609) {
-                                const StringData* last = sequence->mSounds.Find(
+                                const StringData* last = sequence->GetSounds().Find(
                                     mVoiceActions.back().mAction->GetParamInt(0));
                                 if (name->GetName() == last->GetName()) {
                                     continue;

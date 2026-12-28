@@ -81,7 +81,7 @@ inline SimpleArray<d2a::KeyWstr>& GetKeys(D2A_Data* data, const d2a::KeyWstrList
 
 template <typename T, typename Key, typename List, int N, int LIST>
 inline void ReadVar(LoadReader& reader, d2a::VarBase<T, Key, List, N, LIST>& variable) {
-    D2A_Data* data = reader.GetContext()->mData;
+    SimpleArray<Key>& keys = GetKeys(reader.GetContext()->mData, variable.mKeys[0]);
     unsigned int crc = 0;
     reader.Read(crc);
     variable.mCrc = crc;
@@ -90,8 +90,8 @@ inline void ReadVar(LoadReader& reader, d2a::VarBase<T, Key, List, N, LIST>& var
         int index = 0;
         reader.Read(size);
         reader.Read(index);
-        if (index >= 0 && GetKeys(data, variable.mKeys[i]).size() != 0) {
-            variable.mKeys[i].SetKeys(&GetKeys(data, variable.mKeys[i])[index], size);
+        if (index >= 0 && keys.size() != 0) {
+            variable.mKeys[i].SetKeys(&keys[index], size);
         }
     }
 }

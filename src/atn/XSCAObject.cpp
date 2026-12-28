@@ -11,30 +11,28 @@ namespace atn {
 // Text of a block: its length and the characters without a terminator. The names are descriptive.
 static inline void ReadString(const XSFBlock* block, std::string& result) {
     XSFNode node(block);
-    char* buffer;
     unsigned int length = *(const unsigned int*)node.GetData();
     const char* text = node.GetData() + 4;
-    buffer = new (MEMORY_TAG_6, "", "", 0) char[length + 1];
-    buffer[length] = 0;
+    boost::scoped_array<char> buffer(new (MEMORY_TAG_6, "", "", 0) char[length + 1]);
+    char* chars = buffer.get();
+    chars[length] = 0;
     for (unsigned int i = 0; i < length; i++) {
-        buffer[i] = *text++;
+        chars[i] = *text++;
     }
-    result = buffer;
-    delete[] buffer;
+    result = buffer.get();
 }
 
 static inline void ReadStringSwapped(const XSFBlock* block, std::string& result) {
     XSFNode node(block);
-    char* buffer;
     unsigned int length = SwapEndian(*(const unsigned int*)node.GetData());
     const char* text = node.GetData() + 4;
-    buffer = new (MEMORY_TAG_6, "", "", 0) char[length + 1];
-    buffer[length] = 0;
+    boost::scoped_array<char> buffer(new (MEMORY_TAG_6, "", "", 0) char[length + 1]);
+    char* chars = buffer.get();
+    chars[length] = 0;
     for (int i = 0; i < length; i++) {
-        buffer[i] = *text++;
+        chars[i] = *text++;
     }
-    result = buffer;
-    delete[] buffer;
+    result = buffer.get();
 }
 
 // Write a float with the other byte order. The name is descriptive.
@@ -209,9 +207,12 @@ XSCameraAnimation* XSCAObject::fn_805BE380(Instance& instance, const std::string
 
 // 0x805BE900
 void XSCAObject::fn_805BE900(const char* data, XSCameraAnimation* animation, int element) {
-    unsigned int num = SwapEndian(((const unsigned int*)data)[0]);
-    unsigned int size = SwapEndian(((const unsigned int*)data)[1]);
-    const char* position = data + 8;
+    unsigned int num;
+    unsigned int size;
+    const char* position;
+    num = SwapEndian(((const unsigned int*)data)[0]);
+    size = SwapEndian(((const unsigned int*)data)[1]);
+    position = data + 8;
     for (unsigned int i = 0; i < num; i++) {
         const float* key = (const float*)position;
         float data0 = key[0];
@@ -243,11 +244,16 @@ void XSCAObject::fn_805BE900(const char* data, XSCameraAnimation* animation, int
 
 // 0x805BEA38
 void XSCAObject::fn_805BEA38(const char* data, XSCameraAnimation* animation, int element) {
-    unsigned int size = ((const unsigned int*)data)[1];
-    unsigned int num = ((const unsigned int*)data)[0];
-    const float* key = (const float*)(data + 8);
-    unsigned int step = size / 4;
+    unsigned int num;
+    unsigned int size;
+    unsigned int step;
+    const char* position;
+    num = ((const unsigned int*)data)[0];
+    size = ((const unsigned int*)data)[1];
+    position = data + 8;
+    step = AlignDown(size);
     for (unsigned int i = 0; i < num; i++) {
+        const float* key = (const float*)position;
         float frame = key[0];
         float value = key[1];
         if (size > 8) {
@@ -255,7 +261,7 @@ void XSCAObject::fn_805BEA38(const char* data, XSCameraAnimation* animation, int
         } else {
             animation->fn_805BF594((XSCameraAnimation::AnimElement)element, frame, value);
         }
-        key += step;
+        position += step;
     }
 }
 

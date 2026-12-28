@@ -552,13 +552,15 @@ int ActionMessagePrint::vfunc1(Action* action, int mode) {
 
 // A sound that fades out at the end of the action.
 static inline bool HasFadeOut(Action* action) {
-    return action->GetParamInt(10) == 0 && action->mWork.mSound != 0;
+    int keep = action->GetParam(10)->fn_80224610();
+    return keep == 0 && action->mWork.mSound != 0;
 }
 
 int ActionSoundPlay::vfunc1(Action* action, int mode) {
     switch (mode) {
     case MODE_START: {
-        atn::SoundCore* core = 0;
+        Action::Work work;
+        work.mSound = 0;
         if (Manager::s_Instance->mSkip == 0) {
             action->fn_805381A4();
             Sequence* sequence = action->fn_805381CC();
@@ -577,14 +579,14 @@ int ActionSoundPlay::vfunc1(Action* action, int mode) {
                         SongManager::instance_->fn_805A2FD8(1);
                         SongManager::instance_->mFadeFrame = 0;
                     }
-                    core = 0;
+                    work.mSound = 0;
                 } else if (name->GetName() == "SONG_STOP") {
                     if (SongManager::instance_ != 0) {
                         SongManager::instance_->mFadeFrame = action->mFadeOut;
                         SongManager::instance_->fn_805A2FD8(0);
                         SongManager::instance_->mFadeFrame = 0;
                     }
-                    core = 0;
+                    work.mSound = 0;
                 } else {
                     atn::AudioDevice* device = atn::AudioDevice::GetInstance();
                     unsigned int number = device != 0 ? device->fn_80049B74(name->GetName().c_str()) : 0;
@@ -612,19 +614,19 @@ int ActionSoundPlay::vfunc1(Action* action, int mode) {
                     }
                     sound.SetPitch(pitch, 0);
                     if (keep != 0) {
-                        core = 0;
+                        work.mSound = 0;
                     } else {
-                        core = sound.GetCore();
-                        if (core != 0) {
-                            core->mRefCount++;
+                        work.mSound = sound.GetCore();
+                        if (work.mSound != 0) {
+                            work.mSound->mRefCount++;
                         } else {
-                            core = 0;
+                            work.mSound = 0;
                         }
                     }
                 }
             }
         }
-        action->mWork.mSound = core;
+        action->mWork = work;
         break;
     }
     case MODE_FADE_OUT:
@@ -771,7 +773,8 @@ int ActionVoicePlay::vfunc1(Action* action, int mode) {
             volume = 0.0f;
         }
         atn::SoundHandle sound;
-        Actor* actor = sequence->fn_80551D24().Find(action->GetParamInt(2));
+        int actorId = action->GetParamInt(2);
+        Actor* actor = sequence->mActors.Find(actorId);
         CharaTask* chara = actor != 0 ? actor->GetChara() : 0;
         if (sequence->mUnk98Bit23 == 1) {
             chara = sequence->mDialog->fn_8022960C(actor);

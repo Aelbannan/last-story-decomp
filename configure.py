@@ -526,7 +526,7 @@ config.libs.append({
         Object(Matching, "TownTask.cpp"),
         Object(Matching, "TownTpcLoader.cpp"),
         Object(Matching, "TutorialTask.cpp"),
-        Object(NonMatching, "atn/XSCAObject.cpp"),
+        Object(Matching, "atn/XSCAObject.cpp"),
         Object(Matching, "atn/AudioDevice.cpp"),
         Object(NonMatching, "atn/XSFFile.cpp"),
         Object(Matching, "atn/XSCameraAnimation.cpp"),
