@@ -213,7 +213,7 @@ void ChaserNpc::SetState(int state) {
         break;
     }
     switch (state) {
-    case 3:
+    case STATE_RUN:
         atn::SE::Play("SE_UI001_020", 1.0f, 0, -1);
         PlayerManager::instance_->GetCharaTop()->SetBaseMotion(3, 31);
         PlayerManager::instance_->GetCharaTop()->SetBaseMotion(2, 25);
@@ -223,10 +223,10 @@ void ChaserNpc::SetState(int state) {
             ChooseNextPoint();
         }
         break;
-    case 1:
+    case STATE_WAIT:
         mModel.PlayMotion(0x8B, 1, 1.0f);
         break;
-    case 4: {
+    case STATE_CAUGHT: {
         PlayerManager::instance_->GetCharaTop()->SetCommonMotions();
         SetCommonMotions();
         PlayerTask* player = PlayerManager::instance_->GetCharaTop();

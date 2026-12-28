@@ -67,8 +67,8 @@ ActionCheck* ActionCheck::instance_;
 ActionAnimationPlay* ActionAnimationPlay::instance_;
 ActionEffectPlay* ActionEffectPlay::instance_;
 
-// The same objects by the type of the action. Type 31 is ActionActorBehavior, whose first parameter selects the object.
-enum { ACTION_BEHAVIOR = 31, ACTION_TYPE_NUM = 55 };
+// The same objects by the type of the action. The first parameter of ActionActorBehavior selects the object.
+enum { ACTION_TYPE_NUM = 55 };
 static ActionProcessor* sProcessors[ACTION_TYPE_NUM];
 
 // Inlined in the next two functions, the name is descriptive.
@@ -79,7 +79,7 @@ static inline void ClearProcessors() {
 }
 
 static inline ActionProcessor* GetProcessor(Action* action) {
-    if (action->GetType() == ACTION_BEHAVIOR) {
+    if (action->GetType() == ActionType::TYPE_ACTOR_BEHAVIOR) {
         return GetBehavior(action->GetParamInt(0));
     }
     return sProcessors[action->GetType()];
@@ -136,55 +136,55 @@ void CreateProcessors() {
     ActionDialogText::Create();
     ActionCutAdjust::Create();
     ClearProcessors();
-    sProcessors[7] = ActionEffectPlay::instance_;
-    sProcessors[15] = ActionAnimationPlay::instance_;
-    sProcessors[10] = ActionMessageChoice::instance_;
-    sProcessors[11] = ActionMessageWindow::instance_;
-    sProcessors[12] = ActionMessagePrint::instance_;
-    sProcessors[1] = ActionSoundPlay::instance_;
-    sProcessors[2] = ActionEnvSound::instance_;
-    sProcessors[4] = ActionMusicPlay::instance_;
-    sProcessors[3] = ActionAudioEffect::instance_;
-    sProcessors[5] = ActionVoicePlay::instance_;
-    sProcessors[43] = ActionMultiAudio::instance_;
-    sProcessors[6] = ActionMoviePlay::instance_;
-    sProcessors[8] = ActionCheck::instance_;
-    sProcessors[9] = ActionNotify::instance_;
-    sProcessors[48] = ActionGodRay::instance_;
-    sProcessors[16] = ActionSunLight::instance_;
-    sProcessors[18] = ActionAmbientLight::instance_;
-    sProcessors[17] = ActionCloudMap::instance_;
-    sProcessors[47] = ActionPointLight::instance_;
-    sProcessors[49] = ActionSpotLight::instance_;
-    sProcessors[50] = ActionLightSurround::instance_;
-    sProcessors[51] = ActionBrightness::instance_;
-    sProcessors[19] = ActionColorMatrix::instance_;
-    sProcessors[52] = ActionColorGradation::instance_;
-    sProcessors[20] = ActionLocatorHide::instance_;
-    sProcessors[29] = ActionCameraChange::instance_;
-    sProcessors[46] = ActionMapReflect::instance_;
-    sProcessors[21] = ActionGameSetting::instance_;
-    sProcessors[22] = ActionCameraMode::instance_;
-    sProcessors[26] = ActionCameraEffect::instance_;
-    sProcessors[25] = ActionCameraShake::instance_;
-    sProcessors[27] = ActionCameraSetting::instance_;
-    sProcessors[24] = ActionCameraFocus::instance_;
-    sProcessors[28] = ActionCameraMotion::instance_;
-    sProcessors[30] = ActionCameraInertia::instance_;
-    sProcessors[31] = ActionActorBehavior::instance_;
-    sProcessors[37] = ActionActorPosition::instance_;
-    sProcessors[33] = ActionActorMotion::instance_;
-    sProcessors[32] = ActionActorFacial::instance_;
-    sProcessors[44] = ActionActorEyes::instance_;
-    sProcessors[34] = ActionActorPose::instance_;
-    sProcessors[35] = ActionActorHeading::instance_;
-    sProcessors[45] = ActionActorNode::instance_;
-    sProcessors[38] = ActionActorSetting::instance_;
-    sProcessors[39] = ActionActorWind::instance_;
-    sProcessors[54] = ActionActorMaterial::instance_;
-    sProcessors[41] = ActionDialogSpeaker::instance_;
-    sProcessors[42] = ActionDialogText::instance_;
-    sProcessors[53] = ActionCutAdjust::instance_;
+    sProcessors[ActionType::TYPE_EFFECT_PLAY] = ActionEffectPlay::instance_;
+    sProcessors[ActionType::TYPE_ANIM_PLAY] = ActionAnimationPlay::instance_;
+    sProcessors[ActionType::TYPE_MESSAGE_CHOICE] = ActionMessageChoice::instance_;
+    sProcessors[ActionType::TYPE_MESSAGE_WINDOW] = ActionMessageWindow::instance_;
+    sProcessors[ActionType::TYPE_MESSAGE_PRINT] = ActionMessagePrint::instance_;
+    sProcessors[ActionType::TYPE_AUDIO_SOUND] = ActionSoundPlay::instance_;
+    sProcessors[ActionType::TYPE_AUDIO_ENV] = ActionEnvSound::instance_;
+    sProcessors[ActionType::TYPE_AUDIO_MUSIC] = ActionMusicPlay::instance_;
+    sProcessors[ActionType::TYPE_AUDIO_EFFECT] = ActionAudioEffect::instance_;
+    sProcessors[ActionType::TYPE_AUDIO_VOICE] = ActionVoicePlay::instance_;
+    sProcessors[ActionType::TYPE_AUDIO_MULTI] = ActionMultiAudio::instance_;
+    sProcessors[ActionType::TYPE_MOVIE_PLAY] = ActionMoviePlay::instance_;
+    sProcessors[ActionType::TYPE_CHECK] = ActionCheck::instance_;
+    sProcessors[ActionType::TYPE_NOTIFY] = ActionNotify::instance_;
+    sProcessors[ActionType::TYPE_GOD_RAY] = ActionGodRay::instance_;
+    sProcessors[ActionType::TYPE_LIGHT_SUN] = ActionSunLight::instance_;
+    sProcessors[ActionType::TYPE_LIGHT_AMBIENT] = ActionAmbientLight::instance_;
+    sProcessors[ActionType::TYPE_LIGHT_SPOT] = ActionCloudMap::instance_;
+    sProcessors[ActionType::TYPE_LIGHT_POINT] = ActionPointLight::instance_;
+    sProcessors[ActionType::TYPE_LIGHT_SPOT2] = ActionSpotLight::instance_;
+    sProcessors[ActionType::TYPE_LIGHT_SURROUND] = ActionLightSurround::instance_;
+    sProcessors[ActionType::TYPE_BRIGHTNESS] = ActionBrightness::instance_;
+    sProcessors[ActionType::TYPE_COLOR_MATRIX] = ActionColorMatrix::instance_;
+    sProcessors[ActionType::TYPE_COLOR_GRADATION] = ActionColorGradation::instance_;
+    sProcessors[ActionType::TYPE_LOCATOR_HIDE] = ActionLocatorHide::instance_;
+    sProcessors[ActionType::TYPE_CAMERA_CHANGE] = ActionCameraChange::instance_;
+    sProcessors[ActionType::TYPE_MAP_REFLECT] = ActionMapReflect::instance_;
+    sProcessors[ActionType::TYPE_SETTING] = ActionGameSetting::instance_;
+    sProcessors[ActionType::TYPE_CAMERA_MODE] = ActionCameraMode::instance_;
+    sProcessors[ActionType::TYPE_CAMERA_EFFECT] = ActionCameraEffect::instance_;
+    sProcessors[ActionType::TYPE_CAMERA_SHAKE] = ActionCameraShake::instance_;
+    sProcessors[ActionType::TYPE_CAMERA_SETTING] = ActionCameraSetting::instance_;
+    sProcessors[ActionType::TYPE_CAMERA_FOCUS] = ActionCameraFocus::instance_;
+    sProcessors[ActionType::TYPE_CAMERA_MOTION] = ActionCameraMotion::instance_;
+    sProcessors[ActionType::TYPE_CAMERA_INERTIA] = ActionCameraInertia::instance_;
+    sProcessors[ActionType::TYPE_ACTOR_BEHAVIOR] = ActionActorBehavior::instance_;
+    sProcessors[ActionType::TYPE_ACTOR_POSITION] = ActionActorPosition::instance_;
+    sProcessors[ActionType::TYPE_ACTOR_MOTION] = ActionActorMotion::instance_;
+    sProcessors[ActionType::TYPE_ACTOR_FACIAL] = ActionActorFacial::instance_;
+    sProcessors[ActionType::TYPE_ACTOR_EYES] = ActionActorEyes::instance_;
+    sProcessors[ActionType::TYPE_ACTOR_POSE] = ActionActorPose::instance_;
+    sProcessors[ActionType::TYPE_ACTOR_HEADING] = ActionActorHeading::instance_;
+    sProcessors[ActionType::TYPE_ACTOR_NODE] = ActionActorNode::instance_;
+    sProcessors[ActionType::TYPE_ACTOR_SETTING] = ActionActorSetting::instance_;
+    sProcessors[ActionType::TYPE_ACTOR_WIND] = ActionActorWind::instance_;
+    sProcessors[ActionType::TYPE_ACTOR_MATERIAL] = ActionActorMaterial::instance_;
+    sProcessors[ActionType::TYPE_DIALOG_SPEAKER] = ActionDialogSpeaker::instance_;
+    sProcessors[ActionType::TYPE_DIALOG_TEXT] = ActionDialogText::instance_;
+    sProcessors[ActionType::TYPE_ADJUST] = ActionCutAdjust::instance_;
 }
 
 void DeleteProcessors() {
@@ -307,7 +307,7 @@ void Sequence::ExecTransition(int stopActions) {
                 if (GetCut(mCurrentCutIndex)->mSkip != Event::Cut::SKIP_FAST ||
                     GetCut(mTransition.mCut)->mSkip != Event::Cut::SKIP_FAST) {
                     Manager::GetInstance()->ClearCommands();
-                    Manager::GetInstance()->AddCommand(1, 1);
+                    Manager::GetInstance()->AddCommand(Manager::COMMAND_END_SKIP, 1);
                 }
                 mCurrentCutIndex = mTransition.mCut;
                 if (strlen(Manager::GetInstance()->mMultiAudioName.c_str()) != 0) {
@@ -339,7 +339,7 @@ void Sequence::ExecTransition(int stopActions) {
                 if (GetCut(mCurrentCutIndex)->mSkip != Event::Cut::SKIP_FAST ||
                     GetCut(mTransition.mCut)->mSkip != Event::Cut::SKIP_FAST) {
                     Manager::GetInstance()->ClearCommands();
-                    Manager::GetInstance()->AddCommand(1, 1);
+                    Manager::GetInstance()->AddCommand(Manager::COMMAND_END_SKIP, 1);
                 }
                 mCurrentCutIndex = mTransition.mCut;
                 mLastFrame = 0.0f;
@@ -356,16 +356,16 @@ void Sequence::UpdateFade() {
         int fadeIn = cut->mInDuration;
         if (mLastCutIndex != mCurrentCutIndex) {
             switch (cut->mInEffect) {
-            case 0:
+            case Event::Cut::EFFECT_NONE:
                 Manager::GetInstance()->EndFadeColor();
                 break;
-            case 1:
+            case Event::Cut::EFFECT_BLACK:
                 Manager::GetInstance()->StartFadeColor(fadeIn, 0xFF000000, 0);
                 break;
-            case 2:
+            case Event::Cut::EFFECT_WHITE:
                 Manager::GetInstance()->StartFadeColor(fadeIn, 0xFFFFFFFF, 0x00FFFFFF);
                 break;
-            case 3:
+            case Event::Cut::EFFECT_CAPTURE:
                 Manager::GetInstance()->ScheduleCapture(fadeIn);
                 break;
             }
@@ -373,17 +373,17 @@ void Sequence::UpdateFade() {
         int fadeOut = cut->mOutDuration;
         if (mFrame >= (float)(cut->mLength - fadeOut) && mLastFrame < (float)(cut->mLength - fadeOut)) {
             switch (cut->mOutEffect) {
-            case 1:
+            case Event::Cut::EFFECT_BLACK:
                 Manager::GetInstance()->StartFadeColor(fadeOut, 0, 0xFF000000);
                 break;
-            case 2:
+            case Event::Cut::EFFECT_WHITE:
                 Manager::GetInstance()->StartFadeColor(fadeOut, 0x00FFFFFF, 0xFFFFFFFF);
                 break;
             }
         }
         if (fadeOut != 0 && mFrame >= (float)(cut->mLength - fadeOut / 2) &&
             mLastFrame < (float)(cut->mLength - fadeOut / 2)) {
-            if (cut->mOutEffect == 3) {
+            if (cut->mOutEffect == Event::Cut::EFFECT_CAPTURE) {
                 Manager::GetInstance()->ScheduleCapture(fadeOut);
             }
         }
@@ -408,7 +408,7 @@ inline int Sequence::RunWaitingAction() {
         if (processor == 0) {
             return 0;
         }
-        if (processor->Update(mWaitingAction) == 3) {
+        if (processor->Update(mWaitingAction) == ActionProcessor::RESULT_WAIT) {
             return 1;
         }
         SetWaitingAction(0);
@@ -465,7 +465,7 @@ void Sequence::UpdateActions() {
                                 int result = 0;
                                 if (isStart && isEnd) {
                                     processor->Notify(action, ActionProcessor::MODE_START);
-                                    processor->Notify(action, 1);
+                                    processor->Notify(action, ActionProcessor::MODE_FADE_IN_END);
                                     result = processor->Update(action);
                                     processor->Notify(action, ActionProcessor::MODE_FADE_OUT);
                                     processor->Notify(action, ActionProcessor::MODE_END);
@@ -474,7 +474,7 @@ void Sequence::UpdateActions() {
                                         processor->Notify(action, ActionProcessor::MODE_START);
                                     }
                                     if (isFadeInEnd) {
-                                        processor->Notify(action, 1);
+                                        processor->Notify(action, ActionProcessor::MODE_FADE_IN_END);
                                     }
                                     if (mLastFrame >= start && mFrame <= end) {
                                         result = processor->Update(action);
@@ -486,7 +486,7 @@ void Sequence::UpdateActions() {
                                         processor->Notify(action, ActionProcessor::MODE_END);
                                     }
                                 }
-                                if (result == 3) {
+                                if (result == ActionProcessor::RESULT_WAIT) {
                                     SetWaitingAction(action);
                                 }
                             }

@@ -74,7 +74,7 @@ public:
     int mUnk14DC;                     // +0x14DC, only cleared
     int mActionTimer;                 // +0x14E0, frames in this mode
     int mActionState;                 // +0x14E4, step of an attack, 0 to 3 (0x802E7740)
-    int mNextAttackMode;              // +0x14E8, mode of the next attack, 8 or 9
+    int mNextAttackMode;              // +0x14E8, ACTION_MODE_SWING or ACTION_MODE_POUND, the next attack
     float mYOffset;                   // +0x14EC, "YOffset" in the csv file
     Em302KrakenMp* mKraken;           // +0x14F0, stored by 0x802E5B30
     CharaTask* mTarget;               // +0x14F4, target

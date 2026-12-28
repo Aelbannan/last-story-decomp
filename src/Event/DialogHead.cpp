@@ -96,16 +96,16 @@ bool DialogHead::Query() {
         for (unsigned int i = 0; i < mProtectors.size(); i++) {
             mProtectors[i]->SetVisible(mChara->GetProtectorItem(i)->IsVisible());
         }
-        mModel.SetPixelMode(4);
+        mModel.SetPixelMode(atn::Material::MODE_SEMI_Z_PRE_PASS);
         for (unsigned int i = 0; i < 8; i++) {
             Protector*& part = mProtectorParts[i];
             if (part != 0 && part->mKind < EquipParam::CATEGORY_SHIELD) {
-                part->GetModel()->SetPixelMode(4);
+                part->GetModel()->SetPixelMode(atn::Material::MODE_SEMI_Z_PRE_PASS);
             }
         }
         for (unsigned int i = 0; i < mProtectors.size(); i++) {
             if (mProtectors[i]->IsVisible()) {
-                mProtectors[i]->GetModel()->SetPixelMode(4);
+                mProtectors[i]->GetModel()->SetPixelMode(atn::Material::MODE_SEMI_Z_PRE_PASS);
             }
         }
         mHeadNodeNo = mModel.GetNodeNoByName("head", 0);
@@ -169,7 +169,7 @@ void DialogHead::Execute() {
     float bottom = GetSettings().mPos.y;
     SetFadeCamera(bottom + height, bottom);
     mFadeRate += 1.0f / sFadeFrame;
-    int pixelMode = mFadeRate >= 0.9f ? 1 : 4;
+    int pixelMode = mFadeRate >= 0.9f ? atn::Material::MODE_OPACITY : atn::Material::MODE_SEMI_Z_PRE_PASS;
     mModel.SetPixelMode(pixelMode);
     for (unsigned int i = 0; i < 8; i++) {
         Protector*& part = mProtectorParts[i];

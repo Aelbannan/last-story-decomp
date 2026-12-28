@@ -25,7 +25,7 @@ public:
     void DrawLayout();                          // 0x80203328, name descriptive
     // Inlined in 0x8051D868; the names are descriptive.
     void SetVisible(int visible) { mAnimeFlags.bits.mVisible = visible; }
-    bool IsLoading() const { return mAnimeFlags.bits.mState == 1; }  // inlined in 0x80517660
+    bool IsLoading() const { return mAnimeFlags.bits.mState == D3AnimeFlags::STATE_LOADING; }  // inlined in 0x80517660
     const Matrix3x4& GetMatrix() const { return mMtx; }
     const Matrix3x4& GetRotation() const { return mRotMtx; }
     // Inlined in 0x803E5200; the names are descriptive.

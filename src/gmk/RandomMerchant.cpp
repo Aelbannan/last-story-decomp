@@ -375,7 +375,7 @@ void RandomMerchant::SetGimmickState(int state) {
 
 bool RandomMerchant::IsActive() {
     bool result = false;
-    if (2 <= mMerchantState && mMerchantState <= MERCHANT_TIME_OVER) {
+    if (MERCHANT_WAIT <= mMerchantState && mMerchantState <= MERCHANT_TIME_OVER) {
         result = true;
     }
     return result;

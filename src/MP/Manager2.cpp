@@ -1217,7 +1217,7 @@ void Manager2::Execute() {
                 mState = STATE_LOBBY;
                 MP::Manager2::Instance()->mLobbyHostId = PLAYER_ID_NONE;
                 mPlayedMode = 0;
-                if (ManagerMP::Instance()->GetConnectType() == 1) {
+                if (ManagerMP::Instance()->GetConnectType() == atn::net::Manager::CONNECT_TYPE_FRIEND) {
                     SendRoomStatus();
                     if (ManagerMP::Instance()->IsGameServer() == 1) {
                         ManagerMP::Instance()->SendPlayerInfo();
@@ -1234,11 +1234,11 @@ void Manager2::Execute() {
                  ManagerMP::Instance()->GetNetThread()->GetIdle() == 1) &&
                 atn::Pad::GetInstance()->Press(atn::Pad::PORT_0, atn::Pad::KEY_B) &&
                 !ManagerMP::Instance()->GetIsProcessing()) {
-                if (ManagerMP::Instance()->GetConnectType() == 1) {
+                if (ManagerMP::Instance()->GetConnectType() == atn::net::Manager::CONNECT_TYPE_FRIEND) {
                     MP::Manager2::Instance()->SendStatus(0);
                 }
                 ManagerMP::Instance()->GetNetThread()->CancelCommand();
-                if (MP::Manager2::Instance()->GetConnectType() == 1) {
+                if (MP::Manager2::Instance()->GetConnectType() == atn::net::Manager::CONNECT_TYPE_FRIEND) {
                     canceled = true;
                 } else {
                     D2AMpMenu::GetInstance()->SetState(D2AMpMenu::STATE_GAME);
@@ -1250,7 +1250,7 @@ void Manager2::Execute() {
                 waitEnded = true;
             }
         }
-        if (waitEnded && ManagerMP::Instance()->GetConnectType() == 1) {
+        if (waitEnded && ManagerMP::Instance()->GetConnectType() == atn::net::Manager::CONNECT_TYPE_FRIEND) {
             if (canceled) {
                 D2AMpMenuFriendRoom::GetInstance()->SetState(D2AMpMenuFriendRoom::STATE_START);
             } else {
@@ -1265,7 +1265,7 @@ void Manager2::Execute() {
             if (mPrevMode != mGameMode) {
                 SendRoomStatus();
             }
-            if (ManagerMP::Instance()->GetConnectType() == 1) {
+            if (ManagerMP::Instance()->GetConnectType() == atn::net::Manager::CONNECT_TYPE_FRIEND) {
                 unsigned char hostId = ManagerMP::Instance()->GetHostId();
                 if (MP::Manager2::Instance()->mLobbyHostId != PLAYER_ID_NONE &&
                     !ManagerMP::Instance()->IsGameServer()) {
@@ -1336,7 +1336,8 @@ void Manager2::Execute() {
             } else {
                 mLobbyLocked = 0;
             }
-            if (ManagerMP::Instance()->IsHost(player->mId) == 1 && ManagerMP::Instance()->GetConnectType() == 1) {
+            if (ManagerMP::Instance()->IsHost(player->mId) == 1 &&
+                ManagerMP::Instance()->GetConnectType() == atn::net::Manager::CONNECT_TYPE_FRIEND) {
                 int screen = D2AMpMenuLobby::GetInstance() != 0 ? D2AMpMenuLobby::GetInstance()->GetState() : 0;
                 if (screen != 8 && screen != 9 && ManagerMP::Instance()->IsGameServer() == 1) {
                     UpdateServerStatus(mLobbyLocked == 1 ? 5 : 1);
@@ -1669,8 +1670,8 @@ void Manager2::Execute() {
                         const atn::SimpleArray<gs::AiArea>& entries = scene->GetAiAreaList();
                         for (unsigned int j = 0; j < entries.size(); j++) {
                             const gs::AiArea& entry = entries[j];
-                            if (entry.mIsBaseArea != 0 && ((player->mTeam == 1 && entry.mAreaID > 50) ||
-                                                      (player->mTeam == 2 && entry.mAreaID < 50))) {
+                            if (entry.mIsBaseArea != 0 && ((player->mTeam == TEAM_RED && entry.mAreaID > 50) ||
+                                                      (player->mTeam == TEAM_BLUE && entry.mAreaID < 50))) {
                                 player->mChara->GetAIData()->mBaseAreaID = entry.mAreaID;
                                 break;
                             }
@@ -2585,7 +2586,7 @@ inline const char* Manager2::GetModeText() {
     case GAME_MODE_RAID:
         break;
     }
-    if (gNetManager->GetConnectType() != 1) {
+    if (gNetManager->GetConnectType() != atn::net::Manager::CONNECT_TYPE_FRIEND) {
         mode = -1;
     }
     return GetMatchModeText(mode);
@@ -2929,7 +2930,7 @@ int Manager2::GetSlotTeam(int id) {
             }
         } else {
             int number = 1;
-            if (player->mTeam == 1) {
+            if (player->mTeam == TEAM_RED) {
                 number = 2;
             }
             return number;
@@ -3084,7 +3085,7 @@ int Manager2::ChooseComChara(int id, int healer) {
         return -1;
     }
     int team = player->mTeam;
-    if (team != 1 && team != 2) {
+    if (team != TEAM_RED && team != TEAM_BLUE) {
         return -1;
     }
     int computer = id & 0xF0;
@@ -3097,20 +3098,20 @@ int Manager2::ChooseComChara(int id, int healer) {
         const int* table;
         if (computer != 0) {
             if (mGameMode == GAME_MODE_RAID) {
-                if (mRule.mCharaRule & 4) {
+                if (mRule.mCharaRule & MatchRule::CHARA_RULE_WARRIORS) {
                     table = sRaidWarriors;
                     num = 3;
-                } else if (mRule.mCharaRule & 8) {
+                } else if (mRule.mCharaRule & MatchRule::CHARA_RULE_WIZARDS) {
                     table = sRaidWizards;
                     num = sizeof(sRaidWizards) / sizeof(sRaidWizards[0]);
                 } else {
                     table = sRaidCharas;
                     num = 7;
                 }
-            } else if (mRule.mCharaRule & 4) {
+            } else if (mRule.mCharaRule & MatchRule::CHARA_RULE_WARRIORS) {
                 table = sVersusWarriors;
                 num = 15;
-            } else if (mRule.mCharaRule & 8) {
+            } else if (mRule.mCharaRule & MatchRule::CHARA_RULE_WIZARDS) {
                 table = sVersusWizards;
                 num = sizeof(sVersusWizards) / sizeof(sVersusWizards[0]);
             } else {
@@ -3176,14 +3177,14 @@ void Manager2::ShuffleTeams() {
                     }
                     if (first == true) {
                         teamNum[1]++;
-                        player->mTeam = 1;
+                        player->mTeam = TEAM_RED;
                     } else {
                         teamNum[2]++;
-                        player->mTeam = 2;
+                        player->mTeam = TEAM_BLUE;
                     }
                 }
             } else {
-                player->mTeam = 2;
+                player->mTeam = TEAM_BLUE;
             }
         }
     }
@@ -3705,21 +3706,21 @@ int Manager2::GetWinnerTeam() const {
                 scores[i] = GetTeamScore(i);
             }
             int best = -1;
-            int team = 3;
+            int team = TEAM_NONE;
             for (int i = 1; i < 3; i++) {
                 if (scores[i] > best) {
                     team = i;
                     best = scores[i];
                 }
             }
-            if (team != 3 && scores[1] != scores[2]) {
+            if (team != TEAM_NONE && scores[TEAM_RED] != scores[TEAM_BLUE]) {
                 return team;
             }
         } else {
             return mResult.mResult == MatchResult::RESULT_RAID_WON ? 2 : 1;
         }
     }
-    return 3;
+    return TEAM_NONE;
 }
 
 // Experience that a player gets.
@@ -4004,9 +4005,9 @@ void Manager2::UpdatePlay() {
             for (int i = 0; i < (int)mPlayers.size(); i++) {
                 PlayerInfo* player = GetPlayer(i);
                 if (player->mValid == 1) {
-                    if (player->mTeam == 2) {
+                    if (player->mTeam == TEAM_BLUE) {
                         score2 += player->mScore.GetScore();
-                    } else if (player->mTeam == 1) {
+                    } else if (player->mTeam == TEAM_RED) {
                         score1 += player->mScore.GetScore();
                     }
                 }
@@ -4148,7 +4149,7 @@ void Manager2::DecidePlayRule() {
     int slot = 0;
     for (unsigned int i = 0; i < mPlayers.size(); i++) {
         if (mPlayers[i].mValid == 1) {
-            if (mPlayers[i].mTeam == 2) {
+            if (mPlayers[i].mTeam == TEAM_BLUE) {
                 mRule.mStartPoints[i] = TakeNumber(places2);
             } else {
                 mRule.mStartPoints[i] = TakeNumber(places1);
@@ -4597,7 +4598,8 @@ void Manager2::RemoveLeftPlayers() {
         mHostId = host;
     }
     if (left) {
-        if (mState.GetState() == STATE_LOBBY && mGameMode == GAME_MODE_TEAM && gNetManager->GetConnectType() == 0 &&
+        if (mState.GetState() == STATE_LOBBY && mGameMode == GAME_MODE_TEAM &&
+            gNetManager->GetConnectType() == atn::net::Manager::CONNECT_TYPE_ANYBODY &&
             gD2AMpMenuLobby != 0 && gD2AMpMenuLobby->GetState() < D2AMpMenuLobby::STATE_CHOOSE_MAP) {
             for (int i = 0; i < (int)mPlayers.size(); i++) {
                 PlayerInfo* player = &mPlayers[i];
@@ -4804,10 +4806,10 @@ int StartPointCollector<Points>::Collect(Manager2* manager, Points& points, int 
                 continue;
             }
             if (manager->GetMode() == GAME_MODE_TEAM) {
-                if (team == 2 && point->mId >= 50) {
+                if (team == TEAM_BLUE && point->mId >= 50) {
                     continue;
                 }
-                if (team == 1 && point->mId < 50) {
+                if (team == TEAM_RED && point->mId < 50) {
                     continue;
                 }
             }
@@ -5569,7 +5571,7 @@ int EvaluateMatch(int server, void* param) {
             break;
         }
     }
-    if (gNetManager->GetConnectType() != 1) {
+    if (gNetManager->GetConnectType() != atn::net::Manager::CONNECT_TYPE_FRIEND) {
         int value = DWC_GetMatchIntValue(server, list->GetKeyName(3), 66666);
         if (value == 66666) {
             goto error;
@@ -5585,14 +5587,15 @@ error:
 // 0x804EDCD0, name descriptive.
 int AcceptMember(const unsigned char* data, void* param) {
     if (gNetManager->IsHost(gNetManager->GetMyId()) == 1) {
-        if (gNetManager->GetConnectType() == 1 && gManager2->mState.GetState() != STATE_LOBBY) {
+        if (gNetManager->GetConnectType() == atn::net::Manager::CONNECT_TYPE_FRIEND &&
+            gManager2->mState.GetState() != STATE_LOBBY) {
             return 0;
         }
         if (data != 0) {
             if (data[0] != gNetManager->GetConnectType()) {
                 return 0;
             }
-            if (gNetManager->GetConnectType() == 1) {
+            if (gNetManager->GetConnectType() == atn::net::Manager::CONNECT_TYPE_FRIEND) {
                 unsigned char mode = data[1];
                 if (mode != gManager2->GetMode() &&
                     (mode == GAME_MODE_RAID || gManager2->GetMode() == GAME_MODE_RAID)) {
@@ -7659,9 +7662,9 @@ inline const wchar_t* GetGameModeName(int mode) {
 
 inline const wchar_t* GetConnectTypeName(int type) {
     switch (type) {
-    case 0:
+    case atn::net::Manager::CONNECT_TYPE_ANYBODY:
         return L"ANYBODY";
-    case 1:
+    case atn::net::Manager::CONNECT_TYPE_FRIEND:
         return L"FRIEND";
     default:
         return L"UNSUPPORTED";
@@ -8076,8 +8079,8 @@ void StateMachine::SetState(int state) {
         MP::Manager2::Instance()->mLobbyDataSent = 0;
         gNetManager->ResetSuspendMatch();
     }
-    if (state == 11) {
-        MP::Manager2::Instance()->mJoinWait = mPrevState != 11 ? 60 : 0;
+    if (state == STATE_WAIT_JOIN) {
+        MP::Manager2::Instance()->mJoinWait = mPrevState != STATE_WAIT_JOIN ? 60 : 0;
     }
     if (mPrevState != state) {
         mPrevState = state;
@@ -8087,7 +8090,7 @@ void StateMachine::SetState(int state) {
 
 // Shows an error and goes to another state afterwards.
 void Manager2::SetError(int message, int nextState) {
-    if (gNetManager->GetConnectType() == 1 && gD2AMpMenuFriendRoom != 0 &&
+    if (gNetManager->GetConnectType() == atn::net::Manager::CONNECT_TYPE_FRIEND && gD2AMpMenuFriendRoom != 0 &&
         gD2AMpMenuFriendRoom->GetState() == D2AMpMenuFriendRoom::STATE_CONNECT) {
         gD2AMpMenuFriendRoom->SetState(D2AMpMenuFriendRoom::STATE_CONNECT_END);
     }

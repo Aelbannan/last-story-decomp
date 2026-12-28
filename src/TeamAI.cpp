@@ -126,7 +126,7 @@ float TeamAI::GetHpRate() {
 // 0x805AE5EC
 float TeamAI::GetMemberRate() {
     int count = 0;
-    if (mSide == 2) {
+    if (mSide == CharaTask::TYPE_ENEMY) {
         for (int i = 0; i < mMemberNum; i++) {
             if (mMembers[i]->IsRunning()) {
                 count++;

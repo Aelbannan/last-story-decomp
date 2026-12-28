@@ -236,7 +236,7 @@ public:
     }
     // The scene it is drawn in. Inlined in 0x80565F38 and 0x80147240, for example; the name is descriptive.
     Scene* GetScene() const;  // the body is in atn/RenderManager.h
-    void SetPixelMode(int pixelMode);  // 0x80094BD8, name descriptive: changes the materials, 4 or 1
+    void SetPixelMode(int pixelMode);  // 0x80094BD8, name descriptive: changes the materials, Material::MODE_
 
     // One node, a part of the tree or all nodes with the same parent: 0x8009385C, 0x80093A1C. Names
     // descriptive.

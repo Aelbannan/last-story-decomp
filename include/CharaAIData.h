@@ -52,7 +52,7 @@ struct PickData {
         if (mFoundFrame < 45 && !isNear) {
             return false;
         }
-        SetState(chara, 1);
+        SetState(chara, STATE_FOUND);
         return true;
     }
     bool IsSafe() const { return (mFlags & FLAG_SAFE) == FLAG_SAFE; }  // inline in 0x80548E74, name descriptive

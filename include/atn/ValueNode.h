@@ -10,7 +10,7 @@ public:
     ValueNode() : mValue(0.0f) {}
     virtual ~ValueNode() {}
     virtual float Eval() { return mValue; }
-    virtual int GetType() const { return 1; }
+    virtual int GetType() const { return TYPE_VALUE; }
 
     const float& GetValue() const { return mValue; }
     void SetValue(float value) { mValue = value; }

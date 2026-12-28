@@ -30,7 +30,8 @@ D2AMpMenuSetRule* D2AMpMenuSetRule::CreateInstance(atn::Task* parent) {
 }
 
 D2AMpMenuSetRule::D2AMpMenuSetRule(atn::Task* parent)
-    : atn::Task(parent), mState(STATE_NONE), mPrevState(0), mSkipExecute(0), mCursor(0), mMode(GAME_MODE_PLAYER) {
+    : atn::Task(parent), mState(STATE_NONE), mPrevState(STATE_NONE), mSkipExecute(0), mCursor(0),
+      mMode(GAME_MODE_PLAYER) {
     mRuleBase = atn::D2A_Task::SetTask(this, "/data/d2anime/online_rule_base.d2a", 0);
     mLayouts.push_back(mRuleBase);
     mInfoBack = atn::D2A_Task::SetTask(this, "/data/d2anime/online_info_back.d2a", 0);
@@ -74,7 +75,7 @@ bool D2AMpMenuSetRule::Query() {
             mInfoBack->GetVars().SetVariablePos("pos0017", 590.0f - width, 0);
         }
         mState = STATE_END;
-        mPrevState = 5;
+        mPrevState = STATE_END;
         return true;
     }
     return false;
@@ -86,7 +87,7 @@ void D2AMpMenuSetRule::SetState(int state) {
         mPrevState = mState;
         mCursor = 0;
         mState = state;
-        if (mPrevState == 3) {
+        if (mPrevState == STATE_RESET) {
             gD2ACommonDialog->Close();
             gD2ACommonDialog->HideLayouts();
         }

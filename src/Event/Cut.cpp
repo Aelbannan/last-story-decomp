@@ -34,7 +34,8 @@ static const ActionType::Param s_CutParams[] = {
 };
 
 Cut::Cut(Sequence* sequence, int id)
-    : mSequence(sequence), mSkip(SKIP_NONE), mCinematic(1), mInEffect(0), mInDuration(0), mOutEffect(0),
+    : mSequence(sequence), mSkip(SKIP_NONE), mCinematic(1), mInEffect(EFFECT_NONE), mInDuration(0),
+      mOutEffect(EFFECT_NONE),
       mOutDuration(0),
       mNextCut(-1), mLength(0), mLightCommandInfo(0, 0, 0, 0) {
     mId = id;

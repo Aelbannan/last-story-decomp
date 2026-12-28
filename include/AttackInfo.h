@@ -84,7 +84,7 @@ struct AttackInfo {
         FLAG_NO_DEFENSE = 0x800,            // the defense does not count
         FLAG_UNAWARE = 0x1000,              // the target has not noticed the attacker
         FLAG_GUARD_COUNTER = 0x2000,        // guarded at the right moment: no damage and a counter
-        FLAG_COUNTER_HIT = 0x4000,          // CharaTask::mIsGuardCounter of the attacker; never tested
+        FLAG_COUNTER_HIT = 0x4000,          // CharaTask::mIsGuardCounter of the attacker; for the popup
         FLAG_NO_DAMAGE = 0x8000,
         FLAG_FORCE = 0x10000,               // CharaParamBase::FLAG_NO_..._DAMAGE do not count
         FLAG_DAMAGE_UP = 0x20000,           // 1.5 times the damage, CharaTask::mCircleDamageUp

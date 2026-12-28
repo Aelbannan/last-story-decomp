@@ -646,7 +646,7 @@ void PopupTask::Draw() {
                                                   false, 0, 0.0f, 0.0f, 0xFF000000);
         }
 
-        if ((text->mFlags & 0x4000) == 0x4000) {
+        if ((text->mFlags & AttackInfo::FLAG_COUNTER_HIT) == AttackInfo::FLAG_COUNTER_HIT) {
             wcscpy(buffer, gGameTextList->GetText(ID_POPUP_GUARD_COUNTER));
             float height = 0.6f * size;
             float width = atn::Font::instance_->GetFontSizeUnicode(height, buffer, true, 1, 0.0f);

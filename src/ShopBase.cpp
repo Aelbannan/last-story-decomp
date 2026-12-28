@@ -265,7 +265,7 @@ void ShopBase::UpdateSellCount() {
         OwnedItem* item = &mSellItems[mSellCursor];
         int price = item->mPrice * mCount;
         if (price + Inventory::instance_->mMoney >= MONEY_MAX) {
-            ShowQuestion(1, 5, 0);
+            ShowQuestion(1, QUESTION_TOO_MUCH_MONEY, 0);
             ChangeState(STATE_QUESTION);
         } else {
             SellItem(item, mCount);

@@ -129,7 +129,7 @@ NewCampPartsItem* NewCampPartsItem::SetTask(NewCampTask* parent) {
 }
 
 NewCampPartsItem::NewCampPartsItem(NewCampTask* parent)
-    : NewCampPartsBase(parent), mCategory(0), mSortType(0), mItemListBase(0), mTextNoItem(0), mScrollBar(0),
+    : NewCampPartsBase(parent), mCategory(0), mSortType(SORT_TYPE), mItemListBase(0), mTextNoItem(0), mScrollBar(0),
       mPartsOffset(0.0f, 0.0f, 0.0f) {
     mFolderName = "item_board";
     mListCursor = 0;
@@ -269,10 +269,10 @@ void NewCampPartsItem::Draw() {
             mCampSort->SetVRect("basePos", rect);
             mCampSort->GetVars().SetVariableString("sortMainName", GetMenuText(0, 406));
             mCampSort->GetVars().SetVariableString("sortSubName", GetMenuText(0, 407));
-            if (mSortType == 0) {
+            if (mSortType == SORT_TYPE) {
                 mCampSort->GetVars().SetVariableFloat("sortID", 1.0f);
                 mCampSort->GetVars().SetVariableFloat("sortSub", 0.0f);
-            } else if (mSortType == 1) {
+            } else if (mSortType == SORT_ORDER) {
                 mCampSort->GetVars().SetVariableFloat("sortID", 0.0f);
                 mCampSort->GetVars().SetVariableFloat("sortSub", 1.0f);
             }
@@ -335,7 +335,7 @@ void NewCampPartsItem::SetupLayouts() {
 
 void NewCampPartsItem::Open() {
     mNeedsSetup = true;
-    mSortType = 0;
+    mSortType = SORT_TYPE;
     mCursor = 0;
     mCategory = 0;
     mListCursor = 0;
@@ -348,7 +348,7 @@ void NewCampPartsItem::Close() {
     mPageTimer = -1.0f;
     mItems.clear();
     SetState(STATE_CATEGORY);
-    mSortType = 0;
+    mSortType = SORT_TYPE;
     mPartsOffset = atn::constant::VEC3_ZERO;
     mNeedsSetup = false;
 }
@@ -424,10 +424,10 @@ void NewCampPartsItem::MakeItemList() {
         }
     }
     switch (mSortType) {
-        case 0:
+        case SORT_TYPE:
             std::sort(mItems.begin(), mItems.end(), ItemTypeLess());
             break;
-        case 1:
+        case SORT_ORDER:
             std::sort(mItems.begin(), mItems.end(), ItemOrderLess());
             break;
     }
@@ -532,14 +532,14 @@ void NewCampPartsItem::UpdateList() {
         PlaySystemSe(2);
     } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_ONE)) {
         PlaySystemSe(18);
-        mSortType = 0;
+        mSortType = SORT_TYPE;
         Entry entry = mItems[mListCursor];
         MakeItemList();
         MoveCursorToEntry(entry, &mListCursor, &mListTop);
         SetListTexts();
     } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_TWO)) {
         PlaySystemSe(18);
-        mSortType = 1;
+        mSortType = SORT_ORDER;
         Entry entry = mItems[mListCursor];
         MakeItemList();
         MoveCursorToEntry(entry, &mListCursor, &mListTop);

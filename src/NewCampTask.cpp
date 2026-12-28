@@ -297,8 +297,10 @@ void NewCampTask::Execute() {
         ResetPage();
         StartClose();
         if (atn::SoundManager::instance_ != 0) {
-            atn::SoundManager::instance_->SetPauseCategory(1, 0, 0x20, 30);
-            atn::SoundManager::instance_->SetPauseCategory(2, 0, 0x20, 15);
+            atn::SoundManager::instance_->SetPauseCategory(atn::SoundManager::CATEGORY_BGM, 0,
+                                                           atn::SoundManager::PAUSE_CAMP_MENU, 30);
+            atn::SoundManager::instance_->SetPauseCategory(atn::SoundManager::CATEGORY_ENV, 0,
+                                                           atn::SoundManager::PAUSE_CAMP_MENU, 15);
         }
     }
 

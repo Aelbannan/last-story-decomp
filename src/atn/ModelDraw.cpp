@@ -362,13 +362,13 @@ void SetTextures(const Material* material) {
         const Texture* texture = 0;
         int type = slot.GetType();
         switch (type) {
-        case 0x14:
+        case TEXTURE_TYPE_REFLECT1:
             texture = &RenderManager::instance_->GetReflectTexture();
             break;
-        case 0x16:
+        case TEXTURE_TYPE_OUTLINE_MASK1:
             texture = &RenderManager::instance_->GetReflectTexture2();
             break;
-        case 0x15:
+        case TEXTURE_TYPE_FRAME_BUFFER1:
             texture = &RenderManager::instance_->mFrameBuffer;
             break;
         default: {
@@ -383,7 +383,7 @@ void SetTextures(const Material* material) {
             break;
         }
         }
-        if (type == 0xB && RenderConfig::instance_->mDebugParam.mDisableLightMap) {
+        if (type == TEXTURE_TYPE_LIGHT_MAP1 && RenderConfig::instance_->mDebugParam.mDisableLightMap) {
             texture = &DrawHelper::instance_->mGray;
         }
         if (texture == 0) {
@@ -694,7 +694,7 @@ void SetLightMap(const Material* material) {
     for (int i = 0; i < shader->mSlots.size(); i++) {
         int map = shader->mSlots[i].GetMap();
         int type = shader->mSlots[i].GetType();
-        if (type == 0xB) {
+        if (type == TEXTURE_TYPE_LIGHT_MAP1) {
             const MaterialTexture* materialTexture = FindTexture(material, shader->mSlots[i], index);
             const Texture* texture = 0;
             if (materialTexture != 0) {
@@ -704,7 +704,7 @@ void SetLightMap(const Material* material) {
                     texture = shader->mSlots[i].mDefault->mTexture;
                 }
             }
-            if (type == 0xB && RenderConfig::instance_->mDebugParam.mDisableLightMap) {
+            if (type == TEXTURE_TYPE_LIGHT_MAP1 && RenderConfig::instance_->mDebugParam.mDisableLightMap) {
                 texture = &DrawHelper::instance_->mGray;
             }
             if (texture == 0) {

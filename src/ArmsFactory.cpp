@@ -11,13 +11,13 @@ Arms* CreateArms(int category, int number, int c, CharaTask* owner, int unused) 
     }
     Arms* arms = 0;
     switch (category) {
-    case 0:
+    case ArmsParam::CATEGORY_SWORD:
         arms = new (MEMORY_TAG_3, "", "", 0) Sword(category, number, c, owner, unused);
         break;
-    case 1:
+    case ArmsParam::CATEGORY_CROSSBOW:
         arms = new (MEMORY_TAG_3, "", "", 0) Gun(category, number, c, owner, unused);
         break;
-    case 2:
+    case ArmsParam::CATEGORY_MAGIC:
         arms = new (MEMORY_TAG_3, "", "", 0) Gun(category, number, c, owner, unused);
         break;
     }

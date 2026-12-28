@@ -5553,7 +5553,7 @@ void CharaTask::StartHitReaction(int hitId, const atn::Vector3& direction, const
         mArmsNo >= 0) {
         ChangeArms(0, 0, 0);
     }
-    if (GameTask::Order()->GetGlobalFlag(103) && IsPlayer() && !mStatus.IsDead()) {
+    if (GameTask::Order()->GetGlobalFlag(GLOBAL_FLAG_ZANGURG_CLIFFHANG) && IsPlayer() && !mStatus.IsDead()) {
         atn::ColliResult entry;
         atn::Vector3 start = mPosition + atn::Vector3(0.0f, 5.0f, 0.0f);
         atn::Vector3 end = mPosition + atn::Vector3(0.0f, 5.0f, 0.0f) + direction * 8.0f;
@@ -10342,7 +10342,7 @@ void CharaTask::SetTransparent(int transparent) {
         return;
     }
     mTransparent = transparent;
-    int kind = mTransparent ? 4 : 1;
+    int kind = mTransparent ? atn::Material::MODE_SEMI_Z_PRE_PASS : atn::Material::MODE_OPACITY;
     mModel.SetPixelMode(kind);
     for (unsigned int i = 0; i < mArms.size(); i++) {
         if (mArms[i] != 0) {

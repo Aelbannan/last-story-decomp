@@ -386,7 +386,7 @@ inline bool GameTextMessageWindow::HasVoice() const {
            GameVoice::instance_->HasSound(mMessage->mVoiceName.c_str());
 }
 
-// Can the player close the window with a key. The commands 0x5C and 0x61 of an event script prevent it.
+// Can the player close the window with a key. The actions with doors and treasures in an event script prevent it.
 inline bool GameTextMessageWindow::IsKeyActive() {
     bool active = false;
     if (Config::instance_->GetKeyInput().IsPadDisable()) {
@@ -394,7 +394,9 @@ inline bool GameTextMessageWindow::IsKeyActive() {
         if (GameTask::instance_ != 0 && GameTask::instance_->GetCurrentScene() != 0 &&
             GameTask::instance_->GetCurrentScene()->mEventScript != 0) {
             const gs::Command* command = GameTask::instance_->GetCurrentScene()->mEventScript->GetCurrentCommand();
-            if (command != 0 && (command->mId == 0x5C || command->mId == 0x61)) {
+            if (command != 0 &&
+                (command->mId == gs::Command::COMMAND_DOOR_ACTION ||
+                 command->mId == gs::Command::COMMAND_TREASURE_ACTION)) {
                 active = false;
             }
         }

@@ -281,14 +281,14 @@ void PickTask::Execute() {
         switch (pick.mState) {
             case PickData::STATE_WATCH:
                 if (seesPlayer != 0 || spottedByAlly != 0) {
-                    pick.SetState(chara, 3);
+                    pick.SetState(chara, PickData::STATE_NOTICE);
                 }
                 break;
             case PickData::STATE_NOTICE:
                 if (spottedByAlly != 0) {
-                    pick.SetState(chara, 4);
+                    pick.SetState(chara, PickData::STATE_APPROACH);
                 } else if (seesPlayer == 0) {
-                    pick.SetState(chara, 2);
+                    pick.SetState(chara, PickData::STATE_WATCH);
                 } else if (seesPlayer != 0) {
                     // Inferred: this test is always true here and leaves no instructions. But the compiler then joins
                     // the two tests and does not optimise the loop around them, as in the game.
@@ -302,7 +302,7 @@ void PickTask::Execute() {
                 if (seesPlayer != 0) {
                     spottedPlayer = 1;
                 } else if (chara->mPointMove.IsStopped() != 0) {
-                    pick.SetState(chara, 5);
+                    pick.SetState(chara, PickData::STATE_LOOK_AROUND);
                 } else {
                     if (seesPlayer != 0) {
                         pick.mSightFrame++;
@@ -319,16 +319,16 @@ void PickTask::Execute() {
                 if (seesPlayer != 0) {
                     spottedPlayer = 1;
                 } else if (chara->GetCtrlMode() != CharaTask::CONTROL_MODE_PROGRAM) {
-                    pick.SetState(chara, 6);
+                    pick.SetState(chara, PickData::STATE_RETURN);
                 }
                 break;
             case PickData::STATE_RETURN:
                 if (spottedByAlly != 0) {
-                    pick.SetState(chara, 4);
+                    pick.SetState(chara, PickData::STATE_APPROACH);
                 } else if (seesPlayer != 0) {
                     spottedPlayer = 1;
                 } else if (chara->mPointMove.IsStopped() != 0) {
-                    pick.SetState(chara, 2);
+                    pick.SetState(chara, PickData::STATE_WATCH);
                 }
                 break;
             case PickData::STATE_FOUND:

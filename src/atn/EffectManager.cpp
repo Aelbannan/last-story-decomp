@@ -62,10 +62,12 @@ void EffectManager::RemoveEndedAndCount() {
 void EffectManager::Draw() {
     eff::RemoveEndedAndCount(&mDirector);
     RenderManager::instance_->AddRender(this, RenderManager::LAYER_EFFECT, 0.0f);
-    if ((mDirector.mUsedLayers & 1) == 1) {
+    if ((mDirector.mUsedLayers & eff::NB_EFF_DIRECTOR::USED_LAYER_3D_OBJECT) ==
+        eff::NB_EFF_DIRECTOR::USED_LAYER_3D_OBJECT) {
         RenderManager::instance_->AddRender(this, RenderManager::LAYER_3D_OBJECT, 0.0f);
     }
-    if ((mDirector.mUsedLayers & 8) == 8) {
+    if ((mDirector.mUsedLayers & eff::NB_EFF_DIRECTOR::USED_LAYER_REFLECT) ==
+        eff::NB_EFF_DIRECTOR::USED_LAYER_REFLECT) {
         RenderManager::instance_->AddRender(this, RenderManager::LAYER_REFLECT, -10000000.0f);
     }
 }
@@ -289,7 +291,7 @@ unsigned int EffectManager::PlayEx(const EffFile* eff, int index, int type, cons
     if (mInGame != 0) {
         unsigned int flags = 0;
         if (strstr(eff->mHandle.GetName(), "ef_mr") != 0) {
-            flags |= 0x18;
+            flags |= eff::NB_EMIT::FLAG_REFLECT | eff::NB_EMIT::FLAG_REFLECT_ONLY;
         }
         if (flags != 0) {
             mDirector.SetFlagsByNumber(number, flags);
@@ -512,7 +514,7 @@ void EffectManager::WriteEffCounts(std::basic_ostream<char, std::char_traits<cha
         for (const eff::NB_PTCL* particle = static_cast<const eff::NB_PTCL*>(emitter->mParticles); particle != 0;
              particle = static_cast<const eff::NB_PTCL*>(particle->mNext)) {
             count.mParticleNum++;
-            if ((param->mFlags & 0x20000) != 0) {
+            if ((param->mFlags & EffectParam::FLAG_TRAIL) != 0) {
                 int division = param->mSize.z > 1.0f ? (int)param->mSize.z : 1;
                 count.mTrailNum++;
                 count.mVertexNum += division * particle->mTrail.mCount * 2;

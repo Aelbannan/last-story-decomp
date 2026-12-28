@@ -824,9 +824,9 @@ void ModelBase::DrawMeshes(RenderManager* render) {
         draw.mMode = 4;
     } else if (layerNo == RenderManager::LAYER_OCCLUSION_CPU) {
         if (TestAttribute(ATTRIBUTE_INVERTED)) {
-            GraphicsDevice::instance_->SetRenderState((StateType)6, 2);
+            GraphicsDevice::instance_->SetRenderState(STATE_TYPE_CULL_BACK, 2);
         } else {
-            GraphicsDevice::instance_->SetRenderState((StateType)6, 1);
+            GraphicsDevice::instance_->SetRenderState(STATE_TYPE_CULL_BACK, 1);
         }
     }
     draw.Draw();
@@ -1425,7 +1425,7 @@ Material* ModelBase::GetMaterialVariation(const char* name) const {
 }
 
 void ModelBase::SetPixelMode(int pixelMode) {
-    if (pixelMode == 4) {
+    if (pixelMode == Material::MODE_SEMI_Z_PRE_PASS) {
         unsigned int count = mMaterialSet.mMaterials.size();
         for (unsigned int i = 0; i < count; i++) {
             Material* material = mMaterialSet.mMaterials[i];
@@ -1439,7 +1439,7 @@ void ModelBase::SetPixelMode(int pixelMode) {
                 material->SetFlags(Material::FLAG_Z_PRE_PASS);
             }
         }
-    } else if (pixelMode == 3) {
+    } else if (pixelMode == Material::MODE_SEMI) {
         unsigned int count = mMaterialSet.mMaterials.size();
         for (unsigned int i = 0; i < count; i++) {
             Material* material = mMaterialSet.mMaterials[i];
@@ -1448,7 +1448,7 @@ void ModelBase::SetPixelMode(int pixelMode) {
                 material->ClearFlags(Material::FLAG_Z_PRE_PASS);
             }
         }
-    } else if (pixelMode == 1) {
+    } else if (pixelMode == Material::MODE_OPACITY) {
         unsigned int count = mMaterialSet.mMaterials.size();
         for (unsigned int i = 0; i < count; i++) {
             Material* material = mMaterialSet.mMaterials[i];
@@ -1471,9 +1471,9 @@ void ModelBase::SetMaterialState(int mode, int noLight, int noFog, int noDepthTe
     for (unsigned int i = 0; i < count; i++) {
         Material* material = mMaterialSet.mMaterials[i];
         material->SetPixelMode(mode);
-        unsigned char value = 3;
+        unsigned char value = Material::LIGHTING_ON;
         if (noLight) {
-            value = 0;
+            value = Material::LIGHTING_OFF;
         }
         material->mLighting = value;
         material->mState.mFog = noFog == 0;

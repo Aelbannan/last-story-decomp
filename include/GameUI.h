@@ -45,7 +45,10 @@ public:
     // Values of mEventIconAction. Names from the texts "RETURN?", "TARGET?" and "ORDER?".
     enum { ICON_ACTION_NONE = 0, ICON_ACTION_RETURN = 1, ICON_ACTION_TARGET = 2, ICON_ACTION_ORDER = 3 };
     // Bits of mSoundFlags, the indexes of sSoundNames. Names descriptive, from the places that set them.
-    enum { SOUND_SEEK = 0x10, SOUND_BUTTON_R = 0x20, SOUND_CIRCLE_BREAK = 0x400, SOUND_TARGET = 0x2000 };
+    enum {
+        SOUND_SEEK = 0x10, SOUND_BUTTON_R = 0x20, SOUND_SPELL_BREAK = 0x40, SOUND_CIRCLE_BREAK = 0x400,
+        SOUND_TARGET = 0x2000
+    };
     // Values of mNewMapType and mShownNewMapType: the signs for a new tutorial and for Gathering. Names descriptive.
     enum { NEW_MAP_NONE = 0, NEW_MAP_TUTORIAL = 1, NEW_MAP_GATHERING = 2 };
     // Values of mEventIconState. Names descriptive, from what each value does.

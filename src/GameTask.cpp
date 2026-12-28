@@ -426,7 +426,7 @@ GameTask::GameTask(atn::Task* parent, const Option& option)
     MarketTask::SetTask(this);
     db::MotionCommandCommon::SetTask(this);
     atn::SoundManager::instance_->Start();
-    atn::SoundManager::instance_->mNextScope = 1;
+    atn::SoundManager::instance_->mNextScope = atn::SoundManager::SCOPE_GAME;
     memset(mGlobalFlag, 0, sizeof(mGlobalFlag));
     memset(mLocalFlag, 0, sizeof(mLocalFlag));
     mSystemMessages.LoadRequest("/game_message/system_xx.u16");
@@ -533,7 +533,7 @@ GameTask::~GameTask() {
         atn::AudioDevice::Order()->ReleaseOneFile();
     }
     atn::SoundManager::instance_->End();
-    atn::SoundManager::instance_->mNextScope = 0;
+    atn::SoundManager::instance_->mNextScope = atn::SoundManager::SCOPE_NONE;
     atn::SoundManager::instance_->mOutputMode = nw4r::snd::OUTPUT_MODE_STEREO;
     if (atn::EffectManager::instance_ != 0) {
         atn::EffectManager::instance_->DeleteTask();
@@ -1339,7 +1339,7 @@ void GameTask::Execute() {
             }
             if (GameBgm::instance_ != 0 && GameBgm::instance_->GetNumber() > 0 &&
                 GameBgm::instance_->IsPaused()) {
-                GameBgm::instance_->SetPause(0, 16, 45);
+                GameBgm::instance_->SetPause(0, atn::SoundManager::PAUSE_SCENE_CHANGE, 45);
             }
             HomeButtonMenu::instance_->mIsEnabled = 1;
             gSystemProfiler->EndLoad();
@@ -1584,7 +1584,7 @@ void GameTask::Execute() {
                     mEventSkipTime--;
                     gMenuCommonTask->AddButtonHint(7, atn::Vector3(atn::constant::VEC3_ZERO), 0);
                     if (Config::instance_->GetKeyInput().Press(CharaPadData::ACTION_EVENT_SKIP_DECIDE) != 0) {
-                        Event::Manager::s_Instance->AddCommand(0, 0);
+                        Event::Manager::s_Instance->AddCommand(Event::Manager::COMMAND_SKIP, 0);
                     }
                 } else if (Config::instance_->GetKeyInput().Press(CharaPadData::ACTION_EVENT_SKIP) != 0) {
                     mEventSkipTime = 120;
@@ -1594,10 +1594,10 @@ void GameTask::Execute() {
                 atn::Keyboard* keyboard = atn::Keyboard::instance_;
                 if (mEventSkipRequest != 0 ||
                     Config::instance_->GetKeyInput().Press(CharaPadData::ACTION_EVENT_SKIP) != 0) {
-                    Event::Manager::s_Instance->AddCommand(0, 0);
+                    Event::Manager::s_Instance->AddCommand(Event::Manager::COMMAND_SKIP, 0);
                     mEventSkipRequest = 0;
                 } else if (Config::instance_->GetKeyInput().Release(CharaPadData::ACTION_EVENT_SKIP) != 0) {
-                    Event::Manager::s_Instance->AddCommand(1, 0);
+                    Event::Manager::s_Instance->AddCommand(Event::Manager::COMMAND_END_SKIP, 0);
                 } else if (keyboard != 0 && keyboard->Press(atn::Keyboard::PORT_0, 0xF1B1)) {
                     Event::Manager::s_Instance->SkipSequence();
                 }
@@ -2790,12 +2790,15 @@ void GameTask::PauseGame(int state) {
     GameUI::instance_->GetTextMessageWindow()->FreezeTask();
     gMarketTask->FreezeTask();
     GameTimer::instance_->FreezeTask();
-    atn::SoundManager::instance_->SetScopeVolume(1, 0.2f, 30);
-    atn::SoundManager::instance_->mNextScope = 2;
-    atn::SoundManager::instance_->SetPauseCategory(8, 1, 4, 15);
-    if (atn::SoundManager::instance_->GetStreamSoundNum(1, 1) > 0 && GameBgm::instance_ != 0 &&
+    atn::SoundManager::instance_->SetScopeVolume(atn::SoundManager::SCOPE_GAME, 0.2f, 30);
+    atn::SoundManager::instance_->mNextScope = atn::SoundManager::SCOPE_MENU;
+    atn::SoundManager::instance_->SetPauseCategory(atn::SoundManager::CATEGORY_VOICE, 1, atn::SoundManager::PAUSE_EVENT,
+                                                   15);
+    if (atn::SoundManager::instance_->GetStreamSoundNum(atn::SoundManager::CATEGORY_BGM, 1) > 0 &&
+        GameBgm::instance_ != 0 &&
         GameBgm::instance_->GetNumber() != 0x67) {
-        atn::SoundManager::instance_->SetPauseCategory(2, 1, 4, 15);
+        atn::SoundManager::instance_->SetPauseCategory(atn::SoundManager::CATEGORY_ENV, 1,
+                                                       atn::SoundManager::PAUSE_EVENT, 15);
     }
 }
 
@@ -2877,12 +2880,14 @@ void GameTask::ResumeGame() {
     }
     gMenuCommonTask->HideWithoutCursor();
     if (!(1 <= mPrevState && mPrevState <= STATE_SELECT_MEMBER)) {
-        atn::SoundManager::instance_->SetScopeVolume(1, 1.0f, 30);
-        atn::SoundManager::instance_->mNextScope = 1;
-        atn::SoundManager::instance_->SetPauseCategory(8, 0, 4, 15);
-        atn::SoundManager::instance_->SetPauseCategory(2, 0, 4, 15);
-        Config::instance_->GetKeyInput().mLocked[36] = true;
-        Config::instance_->GetKeyInput().mLocked[7] = true;
+        atn::SoundManager::instance_->SetScopeVolume(atn::SoundManager::SCOPE_GAME, 1.0f, 30);
+        atn::SoundManager::instance_->mNextScope = atn::SoundManager::SCOPE_GAME;
+        atn::SoundManager::instance_->SetPauseCategory(atn::SoundManager::CATEGORY_VOICE, 0,
+                                                       atn::SoundManager::PAUSE_EVENT, 15);
+        atn::SoundManager::instance_->SetPauseCategory(atn::SoundManager::CATEGORY_ENV, 0,
+                                                       atn::SoundManager::PAUSE_EVENT, 15);
+        Config::instance_->GetKeyInput().mLocked[CharaPadData::ACTION_LOOK] = true;
+        Config::instance_->GetKeyInput().mLocked[CharaPadData::ACTION_GUARD] = true;
     }
     if (mState == STATE_CAMP_MENU &&
         (mPrevState == STATE_SHOP || mPrevState == STATE_SAVE_LOAD || mPrevState == STATE_SELECT_MEMBER)) {
@@ -3085,7 +3090,7 @@ void GameTask::ChangeMap(int mapType, int mapId, int mapSubId, int pointId, int 
     }
     if (stop && GameBgm::instance_ != 0 && GameBgm::instance_->GetNumber() > 0 &&
         !GameBgm::instance_->IsPaused()) {
-        GameBgm::instance_->SetPause(1, 16, 45);
+        GameBgm::instance_->SetPause(1, atn::SoundManager::PAUSE_SCENE_CHANGE, 45);
     }
 }
 
@@ -4048,7 +4053,7 @@ void GameTask::StartReplay() {
     mReplayBuffer->ShowFrame(mRewindFrame - mReplayFrame, 1, 0);
     mActionCamera.Update();
 
-    atn::SoundManager::instance_->SetPausePlayer(1, 1, 2, 10);
+    atn::SoundManager::instance_->SetPausePlayer(atn::SoundManager::PLAYER_SE, 1, atn::SoundManager::PAUSE_VIEW, 10);
     if (GameBgm::instance_ != 0) {
         GameBgm::instance_->SetVolume(GameBgm::instance_->GetVolume() * 0.2f, 10);
     }
@@ -4095,7 +4100,7 @@ void GameTask::EndReplay() {
     EndBattleView(GameUI::instance_);
     GameUI::instance_->HideInfo();
     atn::EffectManager::instance_->SetTaskPause(0);
-    atn::SoundManager::instance_->SetPausePlayer(1, 0, 2, 30);
+    atn::SoundManager::instance_->SetPausePlayer(atn::SoundManager::PLAYER_SE, 0, atn::SoundManager::PAUSE_VIEW, 30);
     if (GameBgm::instance_ != 0) {
         GameBgm::instance_->SetVolume(GameBgm::instance_->mPreviousVolume, 30);
     }
@@ -4234,7 +4239,7 @@ void GameTask::OpenBattleView() {
     atn::EffectManager::instance_->SetTaskPause(1);
     atn::EffectManager::instance_->KillKind(atn::eff::NB_EMIT::KIND_SKILL);
     gMenuCommonTask->Show();
-    atn::SoundManager::instance_->SetPausePlayer(1, 1, 2, 10);
+    atn::SoundManager::instance_->SetPausePlayer(atn::SoundManager::PLAYER_SE, 1, atn::SoundManager::PAUSE_VIEW, 10);
     if (GameBgm::instance_ != 0) {
         GameBgm::instance_->SetVolume(GameBgm::instance_->GetVolume() * 0.5f, 10);
     }
@@ -4262,7 +4267,8 @@ void GameTask::OpenBattleView() {
     atn::SE::Play("SE_UICOM_022", 1.0f, 0, -1);
     GameUI::instance_->GetMessageWindow()->FreezeTask();
     GameUI::instance_->GetTextMessageWindow()->FreezeTask();
-    atn::SoundManager::instance_->SetPauseCategory(8, 1, 2, 15);
+    atn::SoundManager::instance_->SetPauseCategory(atn::SoundManager::CATEGORY_VOICE, 1, atn::SoundManager::PAUSE_VIEW,
+                                                   15);
 }
 
 // 0x803743AC
@@ -4285,7 +4291,7 @@ void GameTask::CloseBattleView() {
     EndBattleView(GameUI::instance_);
     GameUI::instance_->HideInfo();
     atn::EffectManager::instance_->SetTaskPause(0);
-    atn::SoundManager::instance_->SetPausePlayer(1, 0, 2, 30);
+    atn::SoundManager::instance_->SetPausePlayer(atn::SoundManager::PLAYER_SE, 0, atn::SoundManager::PAUSE_VIEW, 30);
     if (GameBgm::instance_ != 0) {
         GameBgm::instance_->SetVolume(GameBgm::instance_->mPreviousVolume, 30);
     }
@@ -4298,9 +4304,10 @@ void GameTask::CloseBattleView() {
     atn::RenderConfig::instance_->SetFrameStep(mSavedFrameStep);
     GameUI::instance_->GetMessageWindow()->MeltTask();
     GameUI::instance_->GetTextMessageWindow()->MeltTask();
-    atn::SoundManager::instance_->SetPauseCategory(8, 0, 2, 15);
+    atn::SoundManager::instance_->SetPauseCategory(atn::SoundManager::CATEGORY_VOICE, 0, atn::SoundManager::PAUSE_VIEW,
+                                                   15);
     Config::instance_->GetKeyInput().ResetCameraRotation();
-    Config::instance_->GetKeyInput().mLocked[7] = 1;
+    Config::instance_->GetKeyInput().mLocked[CharaPadData::ACTION_GUARD] = 1;
 }
 
 // 0x80374710
@@ -4799,7 +4806,8 @@ void GameTask::StartTutorial(int no) {
         GameUI::instance_->GetMessageWindow()->FreezeTask();
         GameUI::instance_->GetTextMessageWindow()->FreezeTask();
         if (atn::SoundManager::instance_ != 0) {
-            atn::SoundManager::instance_->SetPauseCategory(8, 1, 2, 15);
+            atn::SoundManager::instance_->SetPauseCategory(atn::SoundManager::CATEGORY_VOICE, 1,
+                                                           atn::SoundManager::PAUSE_VIEW, 15);
         }
         mState = STATE_TUTORIAL;
         mTutorialTask = TutorialTask::SetTask(this, no, PlayerManager::instance_->GetCharaTop());
@@ -4824,7 +4832,8 @@ void GameTask::EndTutorial() {
     GameUI::instance_->GetMessageWindow()->MeltTask();
     GameUI::instance_->GetTextMessageWindow()->MeltTask();
     if (atn::SoundManager::instance_ != 0) {
-        atn::SoundManager::instance_->SetPauseCategory(8, 0, 2, 15);
+        atn::SoundManager::instance_->SetPauseCategory(atn::SoundManager::CATEGORY_VOICE, 0,
+                                                       atn::SoundManager::PAUSE_VIEW, 15);
     }
     mState = STATE_PLAY;
     mTutorialTask->DeleteTask();

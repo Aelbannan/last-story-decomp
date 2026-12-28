@@ -127,37 +127,37 @@ void WiiPad::Update() {
             for (int key = 0; key < PRESSURE_MAX; key++) {
                 unsigned int button;
                 switch (key) {
-                    case 0:
+                    case KEY_LEFT:
                         button = WPAD_BUTTON_CL_LEFT;
                         break;
-                    case 1:
+                    case KEY_RIGHT:
                         button = WPAD_BUTTON_CL_RIGHT;
                         break;
-                    case 2:
+                    case KEY_DOWN:
                         button = WPAD_BUTTON_CL_DOWN;
                         break;
-                    case 3:
+                    case KEY_UP:
                         button = WPAD_BUTTON_CL_UP;
                         break;
-                    case 4:
+                    case KEY_PLUS:
                         button = WPAD_BUTTON_CL_X;
                         break;
-                    case 8:
+                    case KEY_TWO:
                         button = WPAD_BUTTON_CL_PLUS;
                         break;
-                    case 9:
+                    case KEY_ONE:
                         button = WPAD_BUTTON_CL_MINUS;
                         break;
-                    case 10:
+                    case KEY_B:
                         button = WPAD_BUTTON_CL_B;
                         break;
-                    case 11:
+                    case KEY_A:
                         button = WPAD_BUTTON_CL_A;
                         break;
-                    case 12:
+                    case KEY_MINUS:
                         button = WPAD_BUTTON_CL_Y;
                         break;
-                    case 13:
+                    case KEY_FS_Z:
                         button = WPAD_BUTTON_CL_ZL;
                         break;
                     case KEY_HOME:
@@ -248,8 +248,8 @@ void WiiPad::Update() {
                     Release(i, KEY_HOME);
                 }
             }
-            mPressure[i][9] = On((Channel)i, 9) ? 1.0f : 0.0f;
-            mPressure[i][8] = On((Channel)i, 8) ? 1.0f : 0.0f;
+            mPressure[i][KEY_ONE] = On((Channel)i, KEY_ONE) ? 1.0f : 0.0f;
+            mPressure[i][KEY_TWO] = On((Channel)i, KEY_TWO) ? 1.0f : 0.0f;
         }
 
         // The sticks have a dead zone.

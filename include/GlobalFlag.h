@@ -30,7 +30,10 @@ enum {
     GLOBAL_FLAG_MAP_LINK_OFF = 98,                 // 「MAP LINK選択不可能」
     GLOBAL_FLAG_MAP_LINK_STATE = 99,  // 「MAP LINK切り替え」, column 「フラグ値」 of maplink_jump.csv and maplink_disp.csv
     GLOBAL_FLAG_ARROW_SET = 100,                   // number for GetArrowSet
+    GLOBAL_FLAG_WALL_SLASH_LOW = 101,              // against Quark: a wall slash goes no higher than 55, own camera
     GLOBAL_FLAG_NO_GAME_OVER = 102,                // the death of the player does not end the game
+    GLOBAL_FLAG_ZANGURG_CLIFFHANG = 103,           // a hit against a steep wall: StartCliffhangZanGurg
+    GLOBAL_FLAG_WALL_SLASH_FAR = 104,              // a wall slash reaches three times as far
     GLOBAL_FLAG_PLAYER_INFO_MODE = 105,            // which characters the user interface shows
     GLOBAL_FLAG_ROTATE_RING_SHOWN = 106,
     GLOBAL_FLAG_DEFAULT_ARROW = 109,               // item id
@@ -39,6 +42,7 @@ enum {
     GLOBAL_FLAG_APPRAISAL = 138,                   // 1: the drops are never appraised, 2: always
     GLOBAL_FLAG_PUSHED_NUM = 171,                  // how often a character was pushed, for the scripts
     GLOBAL_FLAG_SHOW_GATHERING = 172,              // shows the sign to use Gathering until its button is pressed
+    GLOBAL_FLAG_MAGIC_CIRCLE_NUM = 199,            // magic circles of the party, for the scripts
     GLOBAL_FLAG_ARENA_CLEAR_NUM = 200,
     GLOBAL_FLAG_SEEK_COLLISION_OFF = 206,          // 「ZSEEKのコリジョンチェックOFF」
     GLOBAL_FLAG_CROUCH_OFF = 208,                  // no hiding, no aiming
@@ -82,6 +86,7 @@ enum {
     GLOBAL_FLAG_SAVED_AREA_INDEX = 903,
     GLOBAL_FLAG_SAVED_AREA_BLEND = 904,
     GLOBAL_FLAG_FRIENDS_HOLD_BACK = 905,
+    GLOBAL_FLAG_DOPPEL_GANGER_OUTSIDE = 906,       // the double (Em005) has left the mirror
     GLOBAL_FLAG_SAVED_LAYER_4 = 907,
     GLOBAL_FLAG_YURIS_BIG_BANG = 908,              // tension skill SKILL_ID_BIG_BANG
     GLOBAL_FLAG_KANAN_SUMMON = 909,                // tension skill SKILL_ID_ANCIENT_SUMMON

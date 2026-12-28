@@ -597,7 +597,7 @@ void D2AMpMenu::Execute() {
             if (gD2AMpMenuLobby != 0) {
                 gD2AMpMenuLobby->DeleteTask();
             }
-            if (gManager2->GetConnectType() == 1) {
+            if (gManager2->GetConnectType() == atn::net::Manager::CONNECT_TYPE_FRIEND) {
                 SetState(STATE_FRIEND_ROOM);
             } else {
                 SetState(STATE_GAME);
@@ -709,10 +709,10 @@ void D2AMpMenu::UpdateMatch() {
     if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_A)) {
         PlaySystemSe(1);
         if (mCursor == 0) {
-            gManager2->SetConnectType(0);
+            gManager2->SetConnectType(atn::net::Manager::CONNECT_TYPE_ANYBODY);
             SetState(STATE_GAME);
         } else if (mCursor == 1) {
-            gManager2->SetConnectType(1);
+            gManager2->SetConnectType(atn::net::Manager::CONNECT_TYPE_FRIEND);
             SetState(STATE_GAME);
         } else if (mCursor == 2) {
             SetState(STATE_RANKING_LOAD);
@@ -886,7 +886,7 @@ void D2AMpMenu::UpdateGame() {
     int input = GetInput(3);
     if (input == 1) {
         int state = STATE_MATCHING;
-        if (gManager2->GetConnectType() == 1) {
+        if (gManager2->GetConnectType() == atn::net::Manager::CONNECT_TYPE_FRIEND) {
             state = STATE_FRIEND_ROOM;
         }
         if (mCursor == 0) {
@@ -1149,7 +1149,7 @@ void D2AMpMenu::DrawGame() {
     mGameBase->Melt();
     mGameLogo->Melt();
     DrawCursor(mGameBase);
-    if (gManager2->GetConnectType() == 1) {
+    if (gManager2->GetConnectType() == atn::net::Manager::CONNECT_TYPE_FRIEND) {
         if (gNetManager->IsConnected()) {
             for (int i = gNetManager->GetUserData()->GetFirstFriend(0); i != -1;
                  i = gNetManager->GetUserData()->GetNextFriend(0)) {

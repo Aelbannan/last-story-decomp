@@ -47,6 +47,8 @@ class Cut : public Node {
 public:
     // Values of mSkip. Names from GetSkipTypeName.
     enum { SKIP_NONE = 0, SKIP_NEXT = 1, SKIP_ALL = 2, SKIP_FAST = 3 };
+    // Values of mInEffect and mOutEffect. Names descriptive, from Sequence::UpdateFade.
+    enum { EFFECT_NONE = 0, EFFECT_BLACK = 1, EFFECT_WHITE = 2, EFFECT_CAPTURE = 3 };
     Cut(Sequence* sequence, int id);  // 0x8053AFBC
     int GetNextCutId() const;              // 0x8053B02C, name descriptive: number of the next cut, -1 if there is none
     Label* AddLabel(int id);               // 0x8053B034: adds a label, -1 takes the next free number
@@ -187,6 +189,8 @@ void DataManager<T>::SetSequence(Sequence* sequence) {
 // quoted word is one of the parameter tables or of the debug texts; the other names are descriptive.
 class Sequence : public atn::Task, public Node {
 public:
+    // Bit of the ids that Jump gets: the number of a cut and not that of a label. The name is descriptive.
+    enum { ID_CUT = 0x8000 };
     // Values of mType. Names from GetTypeName.
     enum { TYPE_MAIN = 1, TYPE_BACKGROUND = 2, TYPE_IN_GAME = 3 };
     // Element of mCurves, sizeof 0x24. The name is in LastWorld_tools.rso; the size of its record in the debug symbols
@@ -348,7 +352,7 @@ public:
     Cut* GetCurrentCut();                   // 0x80541214
     void SetCurrentCutIndex(int cut);       // 0x80541248
     Label* FindLabel(int id) const;         // 0x805412AC
-    void Jump(int id);                      // 0x80541370, name descriptive: jumps to a label, or to a cut with bit 15
+    void Jump(int id);                      // 0x80541370, name descriptive: jumps to a label, or to a cut with ID_CUT
     void JumpToLabel(const Label* label);    // inlined in 0x80541370, the name is descriptive
     void JumpToCut(int cut, int frame);     // 0x80541524, name descriptive
     void SkipToFrame(int cut, int frame);   // 0x80541538, name descriptive: runs the actions in between

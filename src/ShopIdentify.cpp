@@ -296,9 +296,9 @@ int ShopIdentify::SellIdentifiedItem(int& index, int takeItem) {
                 index = mEntries.size() - 1;
             }
         }
-        return 7;
+        return STATE_ITEM_LIST;
     }
-    return 4;
+    return STATE_TOP_MENU;
 }
 
 void ShopIdentify::UpdateTopMenu() {
@@ -350,11 +350,11 @@ void ShopIdentify::UpdateItemList() {
         int message = GetMessage(&mEntries[mListCursor]);
         if (message == 0) {
             PlaySystemSe(1);
-            ShowQuestion(1, 3, 0);
+            ShowQuestion(1, QUESTION_IDENTIFY, 0);
             ChangeState(STATE_QUESTION);
         } else if (message == 6) {
             PlaySystemSe(1);
-            ShowQuestion(1, 4, 0);
+            ShowQuestion(1, QUESTION_SELL, 0);
             ChangeState(STATE_QUESTION);
         } else {
             PlaySystemSe(11);

@@ -160,108 +160,110 @@ void CharaPadData::UpdateLocks() {
 }
 
 // 0x80122C70
-// The results are values of atn::Pad::Key.
+// The results are values of atn::Pad::Key. The numbers left are keys too: 4 A, 5 B, 13 TWO, 14 PLUS_2, 15 MINUS_2;
+// "? :" with two enumerators that follow each other gives other code.
 int CharaPadData::GetKey(int id) const {
     if (mLocked[id]) {
-        return 33;
+        return atn::Pad::KEY_NONE;
     }
     const Config::PlayerConfig& player = Config::Order()->GetPlayer();
     switch (id) {
         case ACTION_DECIDE:
-            return 4;
+            return atn::Pad::KEY_A;
         case ACTION_CANCEL:
-            return 5;
+            return atn::Pad::KEY_B;
         case ACTION_INTERACT:
             if (SetConfig::GetInstance()->IsAutoAttack()) {
-                return 4;
+                return atn::Pad::KEY_A;
             }
             return GetActionKey();
         case 3:
-            return 4;
+            return atn::Pad::KEY_A;
         case ACTION_ATTACK:
-            return SetConfig::GetInstance()->IsAutoAttack() ? 33 : 4;
+            return SetConfig::GetInstance()->IsAutoAttack() ? atn::Pad::KEY_NONE : atn::Pad::KEY_A;
         case 5:
-            return 4;
+            return atn::Pad::KEY_A;
         case ACTION_SHOOT:
-            return 4;
+            return atn::Pad::KEY_A;
         case ACTION_GUARD:
-            return atn::Pad::GetInstance()->IsClassicController(atn::Pad::PORT_0) ? 32 : 5;
+            return atn::Pad::GetInstance()->IsClassicController(atn::Pad::PORT_0)
+                       ? atn::Pad::KEY_CL_ZR : atn::Pad::KEY_B;
         case ACTION_ATTRACT_HATE:
-            return SetConfig::GetInstance()->GetController().mGatheringType == 0 ? 6 : 9;
+            return SetConfig::GetInstance()->GetController().mGatheringType == 0 ? atn::Pad::KEY_C : atn::Pad::KEY_Z;
         case ACTION_CHARGE:
             switch (SetConfig::GetInstance()->GetWindKey()) {
                 case 0:
-                    return 4;
+                    return atn::Pad::KEY_A;
                 case 1:
-                    return 4;
+                    return atn::Pad::KEY_A;
                 case 2:
                     return 6;
             }
             break;
         case 10:
-            return player.mArcherChangesArmsInHide ? 33 : 14;
+            return player.mArcherChangesArmsInHide ? atn::Pad::KEY_NONE : atn::Pad::KEY_PLUS_2;
         case ACTION_REPLAY:
-            return 15;
+            return atn::Pad::KEY_MINUS_2;
         case 12:
-            return 15;
+            return atn::Pad::KEY_MINUS_2;
         case 14:
-            return 0;
+            return atn::Pad::KEY_UP;
         case 15:
-            return 1;
+            return atn::Pad::KEY_DOWN;
         case ACTION_CAMP_MENU:
             return atn::Pad::GetInstance()->IsClassicController(atn::Pad::PORT_0) ? 14 : 15;
         case ACTION_ROLL_BACK:
-            return SetConfig::GetInstance()->GetController().mGatheringType == 0 ? 9 : 6;
+            return SetConfig::GetInstance()->GetController().mGatheringType == 0 ? atn::Pad::KEY_Z : atn::Pad::KEY_C;
         case ACTION_CROUCH:
-            return SetConfig::GetInstance()->GetController().mGatheringType == 0 ? 9 : 6;
+            return SetConfig::GetInstance()->GetController().mGatheringType == 0 ? atn::Pad::KEY_Z : atn::Pad::KEY_C;
         case ACTION_HIDE:
             if (SetConfig::GetInstance()->IsAutoAttack()) {
-                return 4;
+                return atn::Pad::KEY_A;
             }
             return GetActionKey();
         case 20:
             return GetKey(ACTION_INTERACT);
         case ACTION_HIDE_SIDE:
             if (SetConfig::GetInstance()->GetController().mGatheringType == 0) {
-                return IsCrouchEnabled() ? 9 : 33;
+                return IsCrouchEnabled() ? atn::Pad::KEY_Z : atn::Pad::KEY_NONE;
             }
-            return IsCrouchEnabled() ? 6 : 33;
+            return IsCrouchEnabled() ? atn::Pad::KEY_C : atn::Pad::KEY_NONE;
         case ACTION_DIVE:
             if (SetConfig::GetInstance()->IsAutoAttack()) {
-                return 4;
+                return atn::Pad::KEY_A;
             }
             return GetActionKey();
         case ACTION_BOLT_PREVIOUS:
-            return 0;
+            return atn::Pad::KEY_UP;
         case ACTION_BOLT_NEXT:
-            return 1;
+            return atn::Pad::KEY_DOWN;
         case 25:
-            return 1;
+            return atn::Pad::KEY_DOWN;
         case ACTION_BOLT_RESET:
-            return 2;
+            return atn::Pad::KEY_LEFT;
         case 27:
-            return 3;
+            return atn::Pad::KEY_RIGHT;
         case 28:
             return SetConfig::GetInstance()->GetController().mAttackType ? atn::Pad::KEY_RIGHT : atn::Pad::KEY_UP;
         case 29:
             return SetConfig::GetInstance()->GetController().mAttackType ? atn::Pad::KEY_LEFT : atn::Pad::KEY_DOWN;
         case ACTION_CHANGE_TARGET:
-            return SetConfig::GetInstance()->GetController().mGatheringType == 0 ? 9 : 6;
+            return SetConfig::GetInstance()->GetController().mGatheringType == 0 ? atn::Pad::KEY_Z : atn::Pad::KEY_C;
         case ACTION_CANNONBALL_AIM:
-            return player.mCannonballByButton ? 4 : 33;
+            return player.mCannonballByButton ? atn::Pad::KEY_A : atn::Pad::KEY_NONE;
         case ACTION_CANNONBALL_RELEASE:
             return player.mCannonballByButton ? 5 : 4;
         case 35:
-            return 4;
+            return atn::Pad::KEY_A;
         case ACTION_LOOK:
             return GetKey(ACTION_GUARD);
         case ACTION_TUTORIAL_AUTO:
-            return 12;
+            return atn::Pad::KEY_ONE;
         case ACTION_TUTORIAL_MANUAL:
-            return 13;
+            return atn::Pad::KEY_TWO;
         case ACTION_EVENT_SKIP:
         case ACTION_TUTORIAL_HELP:
-            return 4;
+            return atn::Pad::KEY_A;
         case ACTION_EVENT_SKIP_DECIDE:
         case ACTION_TUTORIAL_CLOSE:
             return atn::Pad::GetInstance()->IsClassicController(atn::Pad::PORT_0) ? 15 : 14;
@@ -277,19 +279,23 @@ int CharaPadData::GetKey(int id) const {
             return atn::Pad::GetInstance()->IsClassicController(atn::Pad::PORT_0) ? 15 : 14;
         case ACTION_BATTLE_VIEW:
             if (atn::Pad::GetInstance()->IsClassicController(atn::Pad::PORT_0)) {
-                return 0;
+                return atn::Pad::KEY_UP;
             }
             return SetConfig::GetInstance()->GetController().mInTacviewType != 0;
         case 50:
-            return atn::Pad::GetInstance()->IsClassicController(atn::Pad::PORT_0) ? 6 : 10;
+            return atn::Pad::GetInstance()->IsClassicController(atn::Pad::PORT_0)
+                       ? atn::Pad::KEY_C : atn::Pad::KEY_CL_L;
         case 51:
-            return atn::Pad::GetInstance()->IsClassicController(atn::Pad::PORT_0) ? 9 : 31;
+            return atn::Pad::GetInstance()->IsClassicController(atn::Pad::PORT_0)
+                       ? atn::Pad::KEY_Z : atn::Pad::KEY_CL_ZL;
         case ACTION_MESSAGE_LIST:
-            return atn::Pad::GetInstance()->IsClassicController(atn::Pad::PORT_0) ? 7 : 15;
+            return atn::Pad::GetInstance()->IsClassicController(atn::Pad::PORT_0)
+                       ? atn::Pad::KEY_PLUS : atn::Pad::KEY_MINUS_2;
         case ACTION_CHANGE_MODE:
-            return atn::Pad::GetInstance()->IsClassicController(atn::Pad::PORT_0) ? 8 : 14;
+            return atn::Pad::GetInstance()->IsClassicController(atn::Pad::PORT_0)
+                       ? atn::Pad::KEY_MINUS : atn::Pad::KEY_PLUS_2;
     }
-    return 33;
+    return atn::Pad::KEY_NONE;
 }
 
 // 0x801231D0
@@ -349,7 +355,7 @@ int CharaPadData::Press(int id) const {
             break;
         case ACTION_CANNONBALL_AIM:
             if (player.mCannonballByButton) {
-                if (!SetConfig::GetInstance()->IsAutoAttack() && !mLocked[0x16] && OnKey(GetActionKey(), 1)) {
+                if (!SetConfig::GetInstance()->IsAutoAttack() && !mLocked[ACTION_DIVE] && OnKey(GetActionKey(), 1)) {
                     return 1;
                 }
                 return PressKey(GetKey(ACTION_CANNONBALL_AIM), 1);

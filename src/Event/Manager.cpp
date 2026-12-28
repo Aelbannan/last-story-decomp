@@ -98,8 +98,8 @@ static Cut* GetNextCut(const Sequence* sequence, const Cut* cut) {
                         int type = action->GetParamInt(0);
                         if (type == ActionCheck::TYPE_JUMP) {
                             int id = action->GetParamInt(1);
-                            if (id & 0x8000) {
-                                int cutId = id & ~0x8000;
+                            if (id & Sequence::ID_CUT) {
+                                int cutId = id & ~Sequence::ID_CUT;
                                 if (sequence->FindCut(cutId) != cut) {
                                     next = sequence->FindCut(cutId);
                                 }
@@ -113,8 +113,8 @@ static Cut* GetNextCut(const Sequence* sequence, const Cut* cut) {
                             }
                         } else if (type == ActionCheck::TYPE_TARGET) {
                             int id = action->GetParamInt(1);
-                            if (id & 0x8000) {
-                                int cutId = id & ~0x8000;
+                            if (id & Sequence::ID_CUT) {
+                                int cutId = id & ~Sequence::ID_CUT;
                                 if (sequence->FindCut(cutId) != cut) {
                                     next = sequence->FindCut(cutId);
                                 }
@@ -128,8 +128,8 @@ static Cut* GetNextCut(const Sequence* sequence, const Cut* cut) {
                             }
                         } else if (type == ActionCheck::TYPE_KEY_PRESS || type == ActionCheck::TYPE_PAD_MOTION) {
                             int id = action->GetParamInt(5);
-                            if (id & 0x8000) {
-                                int cutId = id & ~0x8000;
+                            if (id & Sequence::ID_CUT) {
+                                int cutId = id & ~Sequence::ID_CUT;
                                 if (sequence->FindCut(cutId) != cut) {
                                     next = sequence->FindCut(cutId);
                                 }
@@ -190,8 +190,8 @@ static int GetCutLength(const Sequence* sequence, const Cut* cut) {
                             int type = action->GetParamInt(0);
                             if (type == ActionCheck::TYPE_JUMP) {
                                 int id = action->GetParamInt(1);
-                                if (id & 0x8000) {
-                                    int cutId = id & ~0x8000;
+                                if (id & Sequence::ID_CUT) {
+                                    int cutId = id & ~Sequence::ID_CUT;
                                     if (sequence->FindCut(cutId) != cut) {
                                         end = action->GetStartFrame();
                                         isEnd = 1;
@@ -209,8 +209,8 @@ static int GetCutLength(const Sequence* sequence, const Cut* cut) {
                                 }
                             } else if (type == ActionCheck::TYPE_TARGET) {
                                 int id = action->GetParamInt(1);
-                                if (id & 0x8000) {
-                                    int cutId = id & ~0x8000;
+                                if (id & Sequence::ID_CUT) {
+                                    int cutId = id & ~Sequence::ID_CUT;
                                     if (sequence->FindCut(cutId) != cut) {
                                         end = action->GetStartFrame();
                                         isEnd = 1;
@@ -228,8 +228,8 @@ static int GetCutLength(const Sequence* sequence, const Cut* cut) {
                                 }
                             } else if (type == ActionCheck::TYPE_KEY_PRESS || type == ActionCheck::TYPE_PAD_MOTION) {
                                 int id = action->GetParamInt(5);
-                                if (id & 0x8000) {
-                                    int cutId = id & ~0x8000;
+                                if (id & Sequence::ID_CUT) {
+                                    int cutId = id & ~Sequence::ID_CUT;
                                     if (sequence->FindCut(cutId) != cut) {
                                         end = action->GetStartFrame();
                                         isEnd = 1;
@@ -565,7 +565,7 @@ int Manager::Play(int id, atn::Vector3 position, float rotation, int notifyFlag)
             return 0;
         }
         mCommands.clear();
-        AddCommand(1, 0);
+        AddCommand(COMMAND_END_SKIP, 0);
         mSequence = sequence;
         mActiveCamera = 0;
         mPreCamIndex = 0;
@@ -834,7 +834,7 @@ void Manager::SetSpeed(float speed) {
 }
 
 void Manager::AddCommand(int command, int now) {
-    if (command == 0 && Config::instance_->mIsDemo != 0 && mSequence != 0 &&
+    if (command == COMMAND_SKIP && Config::instance_->mIsDemo != 0 && mSequence != 0 &&
         mSequence->mId == db::EVENT_RETURN_TO_ABYSS) {
         GameTask::instance_->StartFadeColor(-1, 0, 0, 0.0f);
         mSequence->SetState(Sequence::STATE_PAUSE);
@@ -866,7 +866,8 @@ void Manager::StartSkip() {
         mMultiAudio.mHandle.Release();
         mMultiAudioPrepared = 0;
     }
-    atn::SoundManager::instance_->ForEachPlayerSound(boost::bind(StopSoundHandle, _1, 10), 2);
+    atn::SoundManager::instance_->ForEachPlayerSound(boost::bind(StopSoundHandle, _1, 10),
+                                                     atn::SoundManager::PLAYER_VOICE);
     if (GameVoice::instance_ != 0) {
         GameVoice::instance_->CancelVoices(1, 0);
     }
@@ -876,9 +877,9 @@ void Manager::ExecCommands() {
     while (!mCommands.empty()) {
         int command = mCommands.front();
         mCommands.pop_front();
-        if (command == 2) {
+        if (command == COMMAND_SKIP_SEQUENCE) {
             SkipSequence();
-        } else if (command == 0) {
+        } else if (command == COMMAND_SKIP) {
             Sequence* sequence = GetCurrentSequence();
             if (sequence != 0 && sequence->mType == Event::Sequence::TYPE_MAIN &&
                 sequence->GetState() == Event::Sequence::STATE_PLAYING) {
@@ -898,9 +899,10 @@ void Manager::ExecCommands() {
                     break;
                 }
                 Cut* cut = sequence->GetCurrentCut();
-                atn::SoundManager::instance_->StopCategory(3, 10, cut->mSkip == Event::Cut::SKIP_FAST);
+                atn::SoundManager::instance_->StopCategory(atn::SoundManager::CATEGORY_EVENT, 10,
+                                                           cut->mSkip == Event::Cut::SKIP_FAST);
             }
-        } else if (command == 1) {
+        } else if (command == COMMAND_END_SKIP) {
             if (mSkip != 0) {
                 atn::RenderConfig::instance_->SetMotionBlur(mBackup.mMotionBlur);
                 SetSpeed(1.0f);
@@ -922,7 +924,7 @@ CharaTask* Manager::CreateChara(int kind, int charaId, const atn::Vector3& posit
         charaId = db::GetCharaIdFromPlayerType(Inventory::instance_->GetPlayerOrder(charaId % 100));
     }
     CharaTask* chara;
-    if (kind == 0) {
+    if (kind == CharaTask::TYPE_PLAYER) {
         chara = PlayerManager::instance_->GetFirstPlayer();
         if (mMaps.size() != 0) {
             chara->SetTaskPause(0);
@@ -976,8 +978,8 @@ void Manager::RequestMap(Sequence* sequence, unsigned int flags) {
     if (mSceneRequest.mMapNo[0] == sequence->GetMapInfo().mType &&
         mSceneRequest.mMapNo[1] == sequence->GetMapInfo().mId &&
         mSceneRequest.mMapNo[2] == sequence->GetMapInfo().mSub) {
-        if (mSceneRequest.mMapNo[0] != 1) {
-            flags |= 0x10000000;
+        if (mSceneRequest.mMapNo[0] != MapTask::MAP_TYPE_TOWN) {
+            flags |= CREATE_KEEP_MAP;
         }
     }
     if (flags != 0) {
@@ -985,7 +987,7 @@ void Manager::RequestMap(Sequence* sequence, unsigned int flags) {
             mCharas[i]->DeleteTask();
         }
         mCharas.clear();
-        if (!(flags & 0x10000000)) {
+        if (!(flags & CREATE_KEEP_MAP)) {
             if (mScene != 0) {
                 mScene->DeleteTask();
                 mScene = 0;
@@ -1016,7 +1018,7 @@ void Manager::CreateMap(Sequence* sequence, unsigned int flags) {
     int id = sequence->GetMapInfo().mId;
     int sub = sequence->GetMapInfo().mSub;
     const db::MapIDTable* table = db::GetMapIdTableFromId(type, id, sub);
-    if ((flags & 0x10) && (flags & 0x10000000) == 0 && table != 0) {
+    if ((flags & CREATE_SCENE) && (flags & CREATE_KEEP_MAP) == 0 && table != 0) {
         char fileName[0x100];
         char name[0x100];
         unsigned int size;
@@ -1046,7 +1048,7 @@ void Manager::CreateMap(Sequence* sequence, unsigned int flags) {
         }
         mScene->CreateGimmicks();
     }
-    if ((flags & 0x100) && (flags & 0x10000000) == 0 && table != 0 && (flags & 0x200) == 0) {
+    if ((flags & CREATE_MAP) && (flags & CREATE_KEEP_MAP) == 0 && table != 0 && (flags & CREATE_NO_MAP) == 0) {
         const atn::static_vector<MapTask*, 64>& maps = MapManager::GetInstance()->GetMaps();
         for (int i = 0; i < (int)maps.size(); i++) {
             MapManager::GetInstance()->RemoveMap(maps[i]);
@@ -1084,7 +1086,7 @@ void Manager::CreateMap(Sequence* sequence, unsigned int flags) {
             GameVoice::SetTask(this);
         }
     }
-    if (flags & 0x4000) {
+    if (flags & CREATE_PLAYER) {
         if (PlayerManager::instance_ == 0) {
             PlayerManager::SetTask(this);
         }
@@ -1092,9 +1094,9 @@ void Manager::CreateMap(Sequence* sequence, unsigned int flags) {
             Inventory::Initialize();
         }
         PlayerManager::instance_->CreatePlayer(type);
-        CreateChara(0, 1, atn::constant::VEC3_ZERO, 0.0f);
+        CreateChara(CharaTask::TYPE_PLAYER, db::CHARA_ID_ELZA, atn::constant::VEC3_ZERO, 0.0f);
     }
-    if (flags & 0x1000) {
+    if (flags & CREATE_CHARAS) {
         if (NpcManager::instance_ == 0) {
             NpcManager::SetTask(this);
         }
@@ -1109,26 +1111,27 @@ void Manager::CreateMap(Sequence* sequence, unsigned int flags) {
         }
         GameScene* scene = mScene;
         if (scene != 0) {
-            if (flags & 0x2000) {
+            if (flags & CREATE_ONLY_ACTORS) {
                 for (int i = 0; i < (int)scene->mNpcSetPointList.size(); i++) {
-                    if (sequence->HasCharaActor(1, scene->mNpcSetPointList[i].mId)) {
+                    if (sequence->HasCharaActor(CharaTask::TYPE_NPC, scene->mNpcSetPointList[i].mId)) {
                         CharaTask* chara =
-                            CreateChara(1, scene->mNpcSetPointList[i].mCharaId, scene->mNpcSetPointList[i].mPosition,
+                            CreateChara(CharaTask::TYPE_NPC, scene->mNpcSetPointList[i].mCharaId,
+                                        scene->mNpcSetPointList[i].mPosition,
                                         scene->mNpcSetPointList[i].mRotationY);
                         chara->SetScriptId(scene->mNpcSetPointList[i].mId);
                     }
                 }
                 for (int i = 0; i < (int)scene->GetEnemySetPointList().size(); i++) {
-                    if (sequence->HasCharaActor(2, scene->GetEnemySetPointList()[i].mId)) {
-                        CharaTask* chara = CreateChara(2, scene->GetEnemySetPointList()[i].mCharaId,
+                    if (sequence->HasCharaActor(CharaTask::TYPE_ENEMY, scene->GetEnemySetPointList()[i].mId)) {
+                        CharaTask* chara = CreateChara(CharaTask::TYPE_ENEMY, scene->GetEnemySetPointList()[i].mCharaId,
                                                        scene->GetEnemySetPointList()[i].mPosition,
                                                        scene->GetEnemySetPointList()[i].mRotationY);
                         chara->SetScriptId(scene->GetEnemySetPointList()[i].mId);
                     }
                 }
                 for (int i = 0; i < (int)scene->mFriendSetPointList.size(); i++) {
-                    if (sequence->HasCharaActor(3, scene->mFriendSetPointList[i].mId)) {
-                        CharaTask* chara = CreateChara(3, scene->mFriendSetPointList[i].mCharaId,
+                    if (sequence->HasCharaActor(CharaTask::TYPE_FRIEND, scene->mFriendSetPointList[i].mId)) {
+                        CharaTask* chara = CreateChara(CharaTask::TYPE_FRIEND, scene->mFriendSetPointList[i].mCharaId,
                                                        scene->mFriendSetPointList[i].mPosition,
                                                        scene->mFriendSetPointList[i].mRotationY);
                         chara->SetScriptId(scene->mFriendSetPointList[i].mId);
@@ -1137,19 +1140,21 @@ void Manager::CreateMap(Sequence* sequence, unsigned int flags) {
             } else {
                 for (int i = 0; i < (int)scene->mNpcSetPointList.size(); i++) {
                     CharaTask* chara =
-                        CreateChara(1, scene->mNpcSetPointList[i].mCharaId, scene->mNpcSetPointList[i].mPosition,
+                        CreateChara(CharaTask::TYPE_NPC, scene->mNpcSetPointList[i].mCharaId,
+                                    scene->mNpcSetPointList[i].mPosition,
                                     scene->mNpcSetPointList[i].mRotationY);
                     chara->SetScriptId(scene->mNpcSetPointList[i].mId);
                 }
                 for (int i = 0; i < (int)scene->GetEnemySetPointList().size(); i++) {
-                    CharaTask* chara = CreateChara(2, scene->GetEnemySetPointList()[i].mCharaId,
+                    CharaTask* chara = CreateChara(CharaTask::TYPE_ENEMY, scene->GetEnemySetPointList()[i].mCharaId,
                                                    scene->GetEnemySetPointList()[i].mPosition,
                                                    scene->GetEnemySetPointList()[i].mRotationY);
                     chara->SetScriptId(scene->GetEnemySetPointList()[i].mId);
                 }
                 for (int i = 0; i < (int)scene->mFriendSetPointList.size(); i++) {
                     CharaTask* chara =
-                        CreateChara(3, scene->mFriendSetPointList[i].mCharaId, scene->mFriendSetPointList[i].mPosition,
+                        CreateChara(CharaTask::TYPE_FRIEND, scene->mFriendSetPointList[i].mCharaId,
+                                    scene->mFriendSetPointList[i].mPosition,
                                     scene->mFriendSetPointList[i].mRotationY);
                     chara->SetScriptId(scene->mFriendSetPointList[i].mId);
                 }
@@ -1477,7 +1482,7 @@ void Manager::RestoreSounds(int changeBgm) {
         GameBgm::instance_->ChangeBgm(mBackup.mBgmNumber, mBackup.mBgmVolume, 60, 1, 0);
     }
     if (atn::SoundManager::instance_ != 0) {
-        atn::SoundManager::instance_->StopCategory(3, 60, 0);
+        atn::SoundManager::instance_->StopCategory(atn::SoundManager::CATEGORY_EVENT, 60, 0);
     }
     if (EnvSeManager::instance_ != 0) {
         EnvSeManager::instance_->SetMusicStopFlags(1, 4, 60);
@@ -1847,7 +1852,8 @@ void Manager::Execute() {
     }
     if (!mPrepareRequests.empty()) {
         PrepareData& request = mPrepareRequests.front();
-        if (atn::SoundManager::Order() == 0 || atn::SoundManager::Order()->GetStreamSoundNum(8, 0) <= 0) {
+        if (atn::SoundManager::Order() == 0 ||
+            atn::SoundManager::Order()->GetStreamSoundNum(atn::SoundManager::CATEGORY_VOICE, 0) <= 0) {
             request.mFrames++;
         } else {
             request.mFrames = 0;
@@ -1866,7 +1872,7 @@ void Manager::Execute() {
     if (GetCurrentSequence() != 0 && !GetCurrentSequence()->IsFinished() &&
         GetCurrentSequence()->GetId() == db::EVENT_ELZA_DEPRESSED &&
         GameBgm::GetInstance() != 0 && !GameBgm::GetInstance()->IsPaused()) {
-        GameBgm::GetInstance()->SetPause(1, 4, 0);
+        GameBgm::GetInstance()->SetPause(1, atn::SoundManager::PAUSE_EVENT, 0);
     }
 }
 
@@ -1951,7 +1957,7 @@ void Manager::PauseSounds(Sequence* sequence, const char* name, float volume, in
     }
     if ((flags & PAUSED_BGM) == 0 && stopBgm != 0) {
         if (GameBgm::instance_ != 0) {
-            GameBgm::instance_->SetPause(1, 4, frame);
+            GameBgm::instance_->SetPause(1, atn::SoundManager::PAUSE_EVENT, frame);
         }
         flags |= PAUSED_BGM;
     }
@@ -2019,7 +2025,7 @@ void Manager::ResumeSounds(Sequence* sequence, int frame) {
     }
     unsigned int flags = mPausedSounds;
     if ((flags & PAUSED_BGM) != 0 && GameBgm::instance_ != 0) {
-        GameBgm::instance_->SetPause(0, 4, frame);
+        GameBgm::instance_->SetPause(0, atn::SoundManager::PAUSE_EVENT, frame);
     }
     if ((flags & PAUSED_ENV_MUSIC) != 0 && EnvSeManager::instance_ != 0) {
         EnvSeManager::instance_->SetMusicStopFlags(1, 4, frame);
@@ -2108,7 +2114,7 @@ void Manager::StartMultiAudio(const char* name, int frame, float volume) {
     }
     mMultiAudio.Start(1.0f, 0);
     if (mMultiAudioStartDelay > 0) {
-        mMultiAudio.mHandle.SetPause(1, 4, 0);
+        mMultiAudio.mHandle.SetPause(1, atn::SoundManager::PAUSE_EVENT, 0);
         mMultiAudioDelay = mMultiAudioStartDelay;
     }
     mMultiAudioResumeDelayed = 0;
@@ -2133,13 +2139,13 @@ void Manager::PrepareResumeMultiAudio(int frame) {
         PrepareMultiAudio(mSequence, mMultiAudioName.c_str(), frame, mMultiAudioStartOffset + MAX(time, 0));
         if (time >= 0) {
             mMultiAudio.Start(1.0f, frame);
-            mMultiAudio.mHandle.SetPause(1, 4, 0);
+            mMultiAudio.mHandle.SetPause(1, atn::SoundManager::PAUSE_EVENT, 0);
         }
     }
 }
 
 void Manager::ResumeMultiAudio() {
-    mMultiAudio.mHandle.SetPause(0, 4, 0);
+    mMultiAudio.mHandle.SetPause(0, atn::SoundManager::PAUSE_EVENT, 0);
 }
 
 void Manager::StopMultiAudio(int frame) {
@@ -2152,7 +2158,7 @@ void Manager::UpdateMultiAudio() {
         mMultiAudioDelay -= atn::RenderConfig::Order()->GetFrameStep();
         if (mMultiAudioDelay <= 0.0f) {
             mMultiAudioDelay = 0.0f;
-            mMultiAudio.mHandle.SetPause(0, 4, 0);
+            mMultiAudio.mHandle.SetPause(0, atn::SoundManager::PAUSE_EVENT, 0);
         }
     }
 }
@@ -2654,7 +2660,7 @@ struct AreaLightTurn {
 static void TurnAreaLight(MapArea* area, void* data) {
     AreaLightTurn* turn = (AreaLightTurn*)data;
     switch (turn->mType) {
-    case 1:
+    case AutoLightFix::TYPE_CAMERA:
         for (unsigned int i = 0; i < turn->mBackups->mAreas.size(); i++) {
             if (area->mNameCrc == turn->mBackups->mAreas[i].mArea) {
                 atn::Vector3 direction = TurnDirection(turn->mCamera->GetDirection(),

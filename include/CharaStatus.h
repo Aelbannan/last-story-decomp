@@ -405,11 +405,11 @@ public:
     // 0x801341B8, name descriptive: sum of SP::mRate in mBuffSPs
     int CalcBuffSPRateTotal(int type, int condition) const;
     // Tests of CharaParam::mJob and mJobType of the owner.
-    bool IsJobFighter() const;  // 0x80134208, name descriptive: 0 or 1
+    bool IsJobFighter() const;  // 0x80134208, name descriptive: JOB_NONE or JOB_FIGHTER
     bool IsJobDoubleSword() const;  // 0x80134234, name descriptive: mJobType is JOB_TYPE_DOUBLE_SWORD
-    bool IsJobArcher() const;  // 0x80134250, name descriptive: 4
-    bool IsJobMagic() const;   // 0x80134270, name descriptive: 2
-    bool IsJobHeal() const;  // 0x80134290, name descriptive: 3
+    bool IsJobArcher() const;  // 0x80134250, name descriptive: JOB_ARCHER
+    bool IsJobMagic() const;   // 0x80134270, name descriptive: JOB_MAGIC
+    bool IsJobHeal() const;  // 0x80134290, name descriptive: JOB_HEAL
     // 0x801342B0, a second function with the code of IsJobHeal, tested right behind it; own name unknown
     bool IsJobHealSecond() const;
     // 0x801342D0, name descriptive. growthKind is the number of the db::SkillGrowth for the kinds 8 to 10 of the item,

@@ -93,6 +93,16 @@ struct Item : public SkillBase {
         CATEGORY_TRADE = 9
     };
 
+    // Values of mUseType, the texts of its column.
+    enum {
+        USE_TYPE_MENU = 0,
+        USE_TYPE_BATTLE = 1,   // "batt"
+        USE_TYPE_BOWGUN = 2,   // "bowg"
+        USE_TYPE_INSTANT = 3,  // "inst"
+        USE_TYPE_SCRIPT = 4,   // "scri"
+        USE_TYPE_TRAP = 5
+    };
+
     Item();  // 0x8021154C
 
     short mMenuCategory;  // +0xBC, column 「メニューカテゴリー」, CATEGORY_HEAL by default

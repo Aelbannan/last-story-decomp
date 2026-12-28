@@ -9,7 +9,11 @@ namespace Event {
 
 class AnimationData : public CommonData {
 public:
-    AnimationData(Sequence* owner, const char* name, int id) : CommonData(owner, name, id), mType(0) { mObject = 0; }
+    // Values of mType, named after the end of the file names.
+    enum { TYPE_NONE = 0, TYPE_D2A = 1 };
+    AnimationData(Sequence* owner, const char* name, int id) : CommonData(owner, name, id), mType(TYPE_NONE) {
+        mObject = 0;
+    }
 
     virtual void load();
     virtual void release();

@@ -117,7 +117,7 @@ bool Em316LaserSphere::Query() {
         }
         mCharaFlags |= CHARA_FLAG_PASS_WALLS;
         for (int i = 0; i < 3; i++) {
-            mAfterimageModels[i].SetMaterialState(3, 0, 0, 0, 0);
+            mAfterimageModels[i].SetMaterialState(atn::Material::MODE_SEMI, 0, 0, 0, 0);
             atn::ModelBase& model = mAfterimageModels[i];
             model.SetColor(atn::Color(1.0f, 1.0f, 1.0f, atn::Lerp(1.0f, 0.0f, (i + 1) / 4.0f)));
             mAfterimageModels[i].SetAttribute(atn::ModelBase::ATTRIBUTE_TRANSPARENT);

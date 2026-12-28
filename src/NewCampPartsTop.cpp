@@ -429,33 +429,37 @@ void NewCampPartsTop::ExecutePage() {
         if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_A)) {
             switch (mShownItems[mCursor]->mNo) {
                 case ITEM_ITEM:
-                    mCampTask->ChangePage(4);
+                    mCampTask->ChangePage(NewCampTask::PAGE_ITEM);
                     break;
                 case ITEM_EQUIP:
-                    mCampTask->ChangePage(5);
+                    mCampTask->ChangePage(NewCampTask::PAGE_EQUIP);
                     if (atn::SoundManager::instance_ != 0) {
-                        atn::SoundManager::instance_->SetPauseCategory(1, 1, 0x20, 30);
-                        atn::SoundManager::instance_->SetPauseCategory(2, 1, 0x20, 15);
+                        atn::SoundManager::instance_->SetPauseCategory(atn::SoundManager::CATEGORY_BGM, 1,
+                                                                       atn::SoundManager::PAUSE_CAMP_MENU, 30);
+                        atn::SoundManager::instance_->SetPauseCategory(atn::SoundManager::CATEGORY_ENV, 1,
+                                                                       atn::SoundManager::PAUSE_CAMP_MENU, 15);
                     }
                     break;
                 case ITEM_COLOR:
-                    mCampTask->ChangePage(7);
+                    mCampTask->ChangePage(NewCampTask::PAGE_COLOR);
                     if (atn::SoundManager::instance_ != 0) {
-                        atn::SoundManager::instance_->SetPauseCategory(1, 1, 0x20, 30);
-                        atn::SoundManager::instance_->SetPauseCategory(2, 1, 0x20, 15);
+                        atn::SoundManager::instance_->SetPauseCategory(atn::SoundManager::CATEGORY_BGM, 1,
+                                                                       atn::SoundManager::PAUSE_CAMP_MENU, 30);
+                        atn::SoundManager::instance_->SetPauseCategory(atn::SoundManager::CATEGORY_ENV, 1,
+                                                                       atn::SoundManager::PAUSE_CAMP_MENU, 15);
                     }
                     break;
                 case ITEM_MAP_SELECT:
-                    mCampTask->ChangePage(2);
+                    mCampTask->ChangePage(NewCampTask::PAGE_MAP_SELECT);
                     break;
                 case ITEM_STATUS:
-                    mCampTask->ChangePage(1);
+                    mCampTask->ChangePage(NewCampTask::PAGE_STATUS);
                     break;
                 case ITEM_OPTION:
-                    mCampTask->ChangePage(6);
+                    mCampTask->ChangePage(NewCampTask::PAGE_OPTION);
                     break;
                 case ITEM_HINT:
-                    mCampTask->ChangePage(8);
+                    mCampTask->ChangePage(NewCampTask::PAGE_HINT);
                     break;
                 case ITEM_INFO:
                     mState = STATE_INFO;

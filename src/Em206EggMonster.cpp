@@ -614,26 +614,26 @@ void Em206EggMonster::StartNextAction() {
         return;
     }
     switch (SelectAction()) {
-    case 1:
+    case ACTION_MODE_WALK:
         StartWalk();
         break;
-    case 2:
+    case ACTION_MODE_SWING:
         StartSwing();
         mAttackCount++;
         break;
-    case 3:
+    case ACTION_MODE_THROW:
         StartThrow();
         mAttackCount++;
         break;
-    case 4:
+    case ACTION_MODE_JUMP:
         StartJump();
         mAttackCount++;
         break;
-    case 10:
+    case ACTION_MODE_RUN:
         StartRun();
         SetGoal();
         break;
-    case 5:
+    case ACTION_MODE_CALL:
         StartCall();
         break;
     }
@@ -645,7 +645,7 @@ void Em206EggMonster::StartNextAction() {
 int Em206EggMonster::SelectAction() {
     int action = -1;
     if (mMustCall != 0 && mCallWait < 0 && mPhase != PHASE_GO_AWAY && mCallCount < 2) {
-        action = 5;
+        action = ACTION_MODE_CALL;
     } else if (mTarget != 0) {
         atn::Vector3 target = mTarget->GetPosition();
         atn::Vector3 direction = target - mPosition;
@@ -661,43 +661,43 @@ int Em206EggMonster::SelectAction() {
         case PHASE_WALK:
             if (distance < 60.0f && mCanAttack != 0) {
                 if (mIsPoweredUp != 0) {
-                    action = rand() % 2 == 0 ? 2 : 4;
+                    action = rand() % 2 == 0 ? ACTION_MODE_SWING : ACTION_MODE_JUMP;
                 } else {
-                    action = 2;
+                    action = ACTION_MODE_SWING;
                 }
             } else if (mIsPoweredUp != 0 && distance < 60.0f && mCanAttack != 0) {
-                action = 4;
+                action = ACTION_MODE_JUMP;
             } else if (mCanAttack != 0) {
                 if (isVisible) {
-                    action = 3;
+                    action = ACTION_MODE_THROW;
                 } else {
-                    action = 2;
+                    action = ACTION_MODE_SWING;
                 }
             } else {
-                action = 1;
+                action = ACTION_MODE_WALK;
             }
             break;
         case PHASE_RUN:
             if (distance < 60.0f && mCanAttack != 0) {
-                action = 4;
+                action = ACTION_MODE_JUMP;
             } else if (distance < 120.0f && isVisible && mCanAttack != 0) {
-                action = 3;
+                action = ACTION_MODE_THROW;
             } else {
-                action = 10;
+                action = ACTION_MODE_RUN;
             }
             break;
         case PHASE_GO_AWAY:
-            action = 10;
+            action = ACTION_MODE_RUN;
             break;
         }
     }
-    if (action == 4) {
+    if (action == ACTION_MODE_JUMP) {
         GameScene* scene = GameTask::instance_->GetCurrentScene();
         int point = scene->GetMovePointNo(19);
         if (point != 0) {
             atn::Vector3 diff = scene->mMovePointList[point - 1].mPosition - mPosition;
             if (diff.GetLength() < 150.0f) {
-                action = 3;
+                action = ACTION_MODE_THROW;
             }
         }
     }

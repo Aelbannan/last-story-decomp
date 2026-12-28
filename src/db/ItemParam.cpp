@@ -224,7 +224,7 @@ int GetItemIndex(int id) {
 namespace db {
 
 Item::Item()
-    : mMenuCategory(1), mIconNo(0), mUseType(0), mUser(0), mRare(0), mSetNum(1), mSkillId(0), mPrice(0) {
+    : mMenuCategory(1), mIconNo(0), mUseType(USE_TYPE_MENU), mUser(0), mRare(0), mSetNum(1), mSkillId(0), mPrice(0) {
     mUpgradePrice = 0;
     mUpgradeId = 0;
     mKind = KIND_ITEM;

@@ -498,7 +498,7 @@ void ItemSlot::GiveItem() {
         if (BattleTask::instance_ != 0) {
             BattleTask::instance_->AddLogEvent(BattleTask::LOG_EVENT_GET_MONEY, 0, mNum, 0);
         }
-    } else if ((mItem != 0 && mItem->mUseType == 3) ||
+    } else if ((mItem != 0 && mItem->mUseType == db::Item::USE_TYPE_INSTANT) ||
                (mItem->mFlags & db::Skill::FLAG_INSTANT_CONDITION) == db::Skill::FLAG_INSTANT_CONDITION) {
         PlayerTask* player = PlayerManager::instance_->GetCharaTop();
         const db::Skill* skill = mItem->mSkillId > 0 ? db::GetSkill(mItem->mSkillId) : 0;

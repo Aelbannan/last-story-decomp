@@ -412,18 +412,18 @@ void Em204MulueMp::UpdateActionMode() {
                             StartSpin(2);
                             break;
                         case 2:
-                            StartColorSpin(13, 1);
+                            StartColorSpin(ACTION_MODE_SPIN_TACKLE, 1);
                             ReturnHome();
                             break;
                         case 3:
-                            StartColorSpin(12, 2);
+                            StartColorSpin(ACTION_MODE_ICE_SPIN, 2);
                             break;
                         case 4:
-                            StartColorSpin(14, 1);
+                            StartColorSpin(ACTION_MODE_SPIN_TACKLE_SHOOT, 1);
                             ReturnHome();
                             break;
                         case 5:
-                            StartColorSpin(14, 2);
+                            StartColorSpin(ACTION_MODE_SPIN_TACKLE_SHOOT, 2);
                             ReturnHome();
                             break;
                         default:

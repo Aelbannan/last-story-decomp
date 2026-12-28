@@ -180,7 +180,7 @@ void InitSystem() {
 
     atn::AudioDevice::Create();
     atn::SoundManager::Create();
-    atn::SoundManager::instance_->SetPlayerFxSend(2, 0.6f);
+    atn::SoundManager::instance_->SetPlayerFxSend(atn::SoundManager::PLAYER_VOICE, 0.6f);
     atn::SoundManager::instance_->SetCategoryParam(atn::CategoryParam(1));
     atn::SoundManager::instance_->SetCategoryParam(atn::CategoryParam(2));
     atn::SoundManager::instance_->SetCategoryParam(atn::CategoryParam(3));
@@ -189,8 +189,8 @@ void InitSystem() {
     atn::SoundManager::instance_->SetCategoryParam(atn::CategoryParam(6));
     atn::SoundManager::instance_->SetCategoryParam(atn::CategoryParam(7));
     atn::SoundManager::instance_->SetCategoryParam(atn::CategoryParam(8));
-    atn::SoundManager::instance_->SetScopeParam(atn::ScopeParam(1));
-    atn::SoundManager::instance_->SetScopeParam(atn::ScopeParam(2));
+    atn::SoundManager::instance_->SetScopeParam(atn::ScopeParam(atn::SoundManager::SCOPE_GAME));
+    atn::SoundManager::instance_->SetScopeParam(atn::ScopeParam(atn::SoundManager::SCOPE_MENU));
 
     atn::D2A_Manager::SetTask(gRootTask);
     atn::NandManager::SetTask(gRootTask);

@@ -218,7 +218,7 @@ public:
     unsigned int mLastInfoNo;        // +0xE4, number of the last EfpInfo
     int mStopInfoUpdate;             // +0xE8, stops UpdateEfpInfo
     int mInfoFlags;                  // +0xEC
-    int mInGame;                     // +0xF0, set by the GameTask: the effects "ef_mr" get the flags 0x18
+    int mInGame;                     // +0xF0, set by the GameTask: the effects "ef_mr" are only reflected
     int mDrawGroup;                  // +0xF4, argument for drawing
 };
 

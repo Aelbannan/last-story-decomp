@@ -178,7 +178,7 @@ Em302KrakenMp::Em302KrakenMp(atn::Task* parent, const gs::NpcSetPoint* point)
     : SpecialEnemyBase(parent, point),
       mQueryStep(0),
       mBattleState(BATTLE_STATE_DISAPPEAR),
-      mPrevBattleState(2),
+      mPrevBattleState(BATTLE_STATE_DISAPPEAR),
       mBattleStateTimer(0),
       mActionTimer(0),
       mUnk14EC(0),
@@ -663,7 +663,7 @@ void Em302KrakenMp::UpdatePhase() {
         }
         break;
     case BATTLE_STATE_LASER:
-        if (mBattleStateTimer == 0 && mPrevBattleState == 3) {
+        if (mBattleStateTimer == 0 && mPrevBattleState == BATTLE_STATE_HIDDEN) {
             StartAppearAction(1);
         }
         if (mBattleStateTimer == 1) {

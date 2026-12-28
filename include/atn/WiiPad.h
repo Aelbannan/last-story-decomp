@@ -21,6 +21,16 @@ public:
     // Numbers of the bits of mHold and the others. Those up to 15 are the ones of WPAD_BUTTON_ in the SDK. The update
     // adds the triggers of the classic controller and the sticks, so that they can be used like buttons.
     enum {
+        KEY_LEFT = 0,  // on the classic controller this one to KEY_MINUS are the cross, X, plus, minus, B, A and Y
+        KEY_RIGHT = 1,
+        KEY_DOWN = 2,
+        KEY_UP = 3,
+        KEY_PLUS = 4,
+        KEY_TWO = 8,
+        KEY_ONE = 9,
+        KEY_B = 10,
+        KEY_A = 11,
+        KEY_MINUS = 12,
         KEY_FS_Z = 13,
         KEY_FS_C = 14,
         KEY_HOME = 15,

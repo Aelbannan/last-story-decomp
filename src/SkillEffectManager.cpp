@@ -184,7 +184,7 @@ void SkillEffectManager::Execute() {
         ClearAllEff(0);
     }
     if (GameTask::instance_ != 0 && player != 0) {
-        GameTask::instance_->SetGlobalFlag(199, CountMagicCircles(player), 0);
+        GameTask::instance_->SetGlobalFlag(GLOBAL_FLAG_MAGIC_CIRCLE_NUM, CountMagicCircles(player), 0);
     }
 }
 

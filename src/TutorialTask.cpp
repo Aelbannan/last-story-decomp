@@ -173,7 +173,8 @@ void TutorialTask::StartPage() {
         mPages[mPage].mMovieLayout->GetVars().SetVariablePos("basePoint", rect.mX, 0);
         mPages[mPage].mMovieLayout->GetVars().SetVariablePos("basePoint", rect.mY, 1);
         mPages[mPage].mMovieLayout->GetVars().SetVariablePos("basePoint", rect.mZ, 4);
-        if (atn::SoundManager::instance_ != 0 && atn::SoundManager::instance_->GetStreamSoundNum(1, 0) > 0 &&
+        if (atn::SoundManager::instance_ != 0 &&
+            atn::SoundManager::instance_->GetStreamSoundNum(atn::SoundManager::CATEGORY_BGM, 0) > 0 &&
             EnvSeManager::instance_ != 0) {
             EnvSeManager::instance_->SetSoundStopFlags(0, 8, 15);
             EnvSeManager::instance_->SetMusicStopFlags(0, 8, 15);
@@ -320,9 +321,9 @@ void TutorialTask::Execute() {
                 if (close != 0) {
                     atn::RenderConfig::Order()->SetMotionBlurEnabled(0);
                     if (mFadeCaptureReceiver != 0) {
-                        mFadeCaptureReceiver->SetFadeCaptureLayer(0x12);
+                        mFadeCaptureReceiver->SetFadeCaptureLayer(atn::RenderManager::LAYER_2D_OBJECT);
                     } else {
-                        GameTask::Order()->SetFadeCaptureLayer(0x12);
+                        GameTask::Order()->SetFadeCaptureLayer(atn::RenderManager::LAYER_2D_OBJECT);
                     }
                     if (page.mVideo != 0 && page.mMovieLayout != 0) {
                         page.mMovieLayout->FreezeTask();

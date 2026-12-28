@@ -382,7 +382,7 @@ void D2AMpMenuResult::Draw() {
             result = gMpText->GetText(308);
         }
         int team = 302;
-        if (player->mTeam == 2) {
+        if (player->mTeam == TEAM_BLUE) {
             team = 301;
         }
         wchar_t text[256];

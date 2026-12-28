@@ -61,8 +61,43 @@ public:
 };
 
 // Parameter of an action. The names Param and Value are in LastWorld_tools.rso, whose debug symbols have them directly
-// behind Action and Action::ForcePoint. The type of an empty one is 40.
+// behind Action and Action::ForcePoint.
 struct Param {
+    // Values of mType. Names descriptive, from the parameters of s_ActionTypes that have the type ("offset_x", "actor",
+    // "trans_curve" and so on) and the values that go with it.
+    enum {
+        TYPE_INT = 0,
+        TYPE_FLOAT = 1,
+        TYPE_FLAG = 2,
+        TYPE_ANGLE = 3,  // in degrees
+        TYPE_OFFSET_X = 4,
+        TYPE_OFFSET_Y = 5,
+        TYPE_OFFSET_Z = 6,
+        TYPE_ACTOR = 7,
+        TYPE_LABEL = 8,
+        TYPE_MOTION = 9,
+        TYPE_POSE = 10,
+        TYPE_MOVIE = 11,
+        TYPE_PATH = 12,
+        TYPE_SOUND = 13,
+        TYPE_MUSIC = 14,
+        TYPE_REVERB = 15,
+        TYPE_EFFECT = 16,
+        TYPE_MESSAGE = 17,
+        TYPE_KEY = 18,
+        TYPE_NODE = 19,
+        TYPE_COLOR = 20,
+        TYPE_ANIMATION = 21,
+        TYPE_CAMERA = 22,
+        TYPE_EQUIPMENT = 23,
+        TYPE_AREA = 24,
+        TYPE_LOCATOR = 25,
+        TYPE_CURVE = 27,
+        TYPE_NAME = 28,
+        TYPE_MATERIAL = 30,
+        TYPE_SELECTION = 31,  // one of ActionType::Param::mSelection
+        TYPE_NONE = 40
+    };
     // The names are descriptive. ActionSoundPlay reads the value like an enum, not like an int.
     enum Flag { FLAG_OFF, FLAG_ON };
 
@@ -73,7 +108,7 @@ struct Param {
         short mShort[2];  // +0x00
     };
 
-    Param() : mType(40) { mValue.mInt = 0; }
+    Param() : mType(TYPE_NONE) { mValue.mInt = 0; }
 
     // Weak functions with the same code, one for each kind of value.
     int GetInt() const { return mValue.mInt; }                // 0x80551D2C, name descriptive: a selection
@@ -236,7 +271,7 @@ struct ActionType {
     struct Param {
         const char* mName;            // +0x00
         unsigned int mId;             // +0x04: CRC of the name
-        int mType;                    // +0x08: as in Event::Param
+        int mType;                    // +0x08: TYPE_ of Event::Param
         int mDefault;                 // +0x0C: bits of the value
         int mSelectionCount;          // +0x10
         const Selection* mSelection;  // +0x14

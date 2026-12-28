@@ -398,16 +398,16 @@ void PlayerSaveData::Load() {
         }
         if ((mPlayers[index].mFlags & FLAG_POINT_MOVE) == FLAG_POINT_MOVE) {
             switch (mPlayers[index].mMoveType) {
-            case 0:
+            case CharaPointMove::MOVE_POINT:
                 player->MoveToMovePoint(mPlayers[index].mMoveId, mPlayers[index].mMoveFlags);
                 break;
-            case 1:
+            case CharaPointMove::MOVE_HIDE_POINT:
                 player->MoveToHidePoint(mPlayers[index].mMoveId, mPlayers[index].mMoveFlags);
                 break;
-            case 3:
+            case CharaPointMove::MOVE_WARP_POINT:
                 player->MoveToWarpPoint(mPlayers[index].mMoveId, mPlayers[index].mMoveFlags);
                 break;
-            case 6:
+            case CharaPointMove::MOVE_TARGET_DISTANCE:
                 player->MoveToCharaDistance(PlayerManager::instance_->FindByScriptId(mPlayers[index].mMoveId),
                                             mPlayers[index].mMoveFlags, mPlayers[index].mMoveDistance);
                 break;

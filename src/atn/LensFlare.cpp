@@ -149,7 +149,7 @@ void LensFlare::DrawFlares(float rate) {
     GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0, GX_TEX_ST, GX_F32, 0);
 
     GraphicsDevice::instance_->SetZMode(0, 7, false);
-    GraphicsDevice::instance_->SetBlendMode(1);
+    GraphicsDevice::instance_->SetBlendMode(GraphicsDevice::BLEND_ADD);
 
     Matrix3x4 mtx;
     mtx.SetIdentity();

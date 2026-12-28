@@ -80,6 +80,11 @@ struct EffectParam {
         FLAG_BLUR = 0x80000000,          // DRAW_BLUR
         FLAG_SCREEN_MASK = 0xC0000000
     };
+    // Values of mBlendType. Names descriptive, from the bits DRAW_BLEND_ that they give.
+    enum {
+        BLEND_TYPE_ADD = 1, BLEND_TYPE_SUBTRACT = 2, BLEND_TYPE_MULTIPLY = 3, BLEND_TYPE_SCREEN = 4,
+        BLEND_TYPE_SUBTRACT2 = 5
+    };
     unsigned char mUnk00[0x40];   // +0x000, never used
     int mEntry;                   // +0x040: index into eff::NB_EFF::mEntries
     unsigned char mUnk44[4];      // +0x044, never used
@@ -140,7 +145,7 @@ struct EffectParam {
     Vector3 mOrbitRotationAdd;    // +0x210
     Vector3 mOrbitRotationScale;  // +0x21C
     Vector3 mOrbitRotationRandom;  // +0x228
-    unsigned int mBlendType;      // +0x234: 1 to 5
+    unsigned int mBlendType;      // +0x234: BLEND_TYPE_
     int mFollowTime;              // +0x238: frames in which the particle follows the locator, negative for no end
     float mAnimeSpeed;            // +0x23C: of the texture animation
     int mGround;                  // +0x240: the particle falls to a ground

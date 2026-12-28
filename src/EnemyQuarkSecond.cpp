@@ -90,8 +90,8 @@ EnemyQuarkSecond::EnemyQuarkSecond(atn::Task* parent, const gs::NpcSetPoint* poi
     mBu047bEfp.LoadRequest("ef_bu047b.efp");
     mBu047cEfp.LoadRequest("ef_bu047c.efp");
     mBs079bEfp.LoadRequest("ef_bs079b.efp");
-    GameTask::Order()->SetGlobalFlag(101, 1, 0);
-    GameTask::Order()->SetGlobalFlag(104, 1, 0);
+    GameTask::Order()->SetGlobalFlag(GLOBAL_FLAG_WALL_SLASH_LOW, 1, 0);
+    GameTask::Order()->SetGlobalFlag(GLOBAL_FLAG_WALL_SLASH_FAR, 1, 0);
     mColliCapsule.SetUpright(false);
     mCenterPosition.Set(0.0f, 0.0f, 0.0f);
     mIsHomingTarget = 1;

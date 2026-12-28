@@ -40,7 +40,7 @@ void HomeButtonMenu::Update() {
             atn::Pad::instance_->Press(atn::Pad::PORT_3, atn::Pad::KEY_HOME)) {
             if (mIsEnabled && !atn::NandManager::instance_->IsBusy()) {
                 mState = STATE_OPEN;
-                atn::SoundManager::instance_->SetPauseAll(1, 1, 9);
+                atn::SoundManager::instance_->SetPauseAll(1, atn::SoundManager::PAUSE_HOME_MENU, 9);
                 atn::AudioDevice::Order()->SetPauseSoundFx(1, 1, 8);
                 OpenHomeButton(&mControllers);
                 atn::WiiPad::instance_->SetPointerEnabled(1);
@@ -70,7 +70,7 @@ void HomeButtonMenu::Update() {
                 mState = STATE_END;
                 break;
             default:
-                atn::SoundManager::instance_->SetPauseAll(0, 1, 9);
+                atn::SoundManager::instance_->SetPauseAll(0, atn::SoundManager::PAUSE_HOME_MENU, 9);
                 atn::AudioDevice::Order()->SetPauseSoundFx(0, 1, 0);
                 atn::WiiPad::instance_->SetPointerEnabled(0);
                 atn::WiiPad::instance_->mRequireFreestyle[0] = 1;

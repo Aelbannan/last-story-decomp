@@ -2159,8 +2159,8 @@ int GameScene::FindHideWay(HideWall* wall, CharaTask* chara) {
             wall->mEnd = mHidePointList[to].mPosition;
             wall->mKind = mHidePointList[to].mCrouch;
             wall->mFlags = 0;
-            wall->mFlags |= mHidePointList[to].mPeekAt != 0 ? 1 : 0;
-            wall->mFlags |= mHidePointList[to].mPeekAt != 0 ? 2 : 0;
+            wall->mFlags |= mHidePointList[to].mPeekAt != 0 ? HideWall::FLAG_START_EDGE : 0;
+            wall->mFlags |= mHidePointList[to].mPeekAt != 0 ? HideWall::FLAG_END_EDGE : 0;
             wall->mStartNo = to + 1;
             return 1;
         }

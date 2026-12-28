@@ -249,7 +249,7 @@ static inline bool HasThirdArms(const CharaTask* chara) {
     return chara->mTempArms == 0 && chara->mArms.size() >= 3;
 }
 
-// Force of a hit on a character with the effect 0x400000. Inlined in 0x800FC410, 0x800FCD24 and 0x800FDB20;
+// Force of a hit on a character with the effect FLAG_REFLECT_SHOTS. Inlined in 0x800FC410, 0x800FCD24 and 0x800FDB20;
 // descriptive name.
 static inline int GetReducedPower(const CharaTask* attacker, const CharaTask* target, int power) {
     if (attacker != 0 && target != 0 && target->HasBufferedSkill(0, db::Skill::FLAG_REFLECT_SHOTS)) {

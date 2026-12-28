@@ -1726,10 +1726,10 @@ void DrawHelper::ComDrawFont::Render(RenderManager* render) {
         GXSetCurrentMtx(GX_PNMTX0);
     }
     if (mAdd) {
-        device->SetBlendMode(1);
+        device->SetBlendMode(GraphicsDevice::BLEND_ADD);
         GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_ONE, GX_LO_CLEAR);
     } else {
-        device->SetBlendMode(0);
+        device->SetBlendMode(GraphicsDevice::BLEND_ALPHA);
         GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
     }
     GXClearVtxDesc();
@@ -1758,7 +1758,7 @@ void DrawHelper::ComDrawFont::Render(RenderManager* render) {
     Font::instance_->mMatrix.SetIdentity();
     GXSetTevSwapMode(GX_TEVSTAGE0, GX_TEV_SWAP0, GX_TEV_SWAP0);
     if (mAdd) {
-        device->SetBlendMode(0);
+        device->SetBlendMode(GraphicsDevice::BLEND_ALPHA);
         GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
     }
 }
@@ -1815,10 +1815,10 @@ void DrawHelper::ComDrawFontSideFade::Render(RenderManager* render) {
         GXSetCurrentMtx(GX_PNMTX0);
     }
     if (mAdd) {
-        device->SetBlendMode(1);
+        device->SetBlendMode(GraphicsDevice::BLEND_ADD);
         GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_ONE, GX_LO_CLEAR);
     } else {
-        device->SetBlendMode(0);
+        device->SetBlendMode(GraphicsDevice::BLEND_ALPHA);
         GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
     }
     GXClearVtxDesc();
@@ -1851,7 +1851,7 @@ void DrawHelper::ComDrawFontSideFade::Render(RenderManager* render) {
     Font::instance_->mMatrix.SetIdentity();
     GXSetTevSwapMode(GX_TEVSTAGE0, GX_TEV_SWAP0, GX_TEV_SWAP0);
     if (mAdd) {
-        device->SetBlendMode(0);
+        device->SetBlendMode(GraphicsDevice::BLEND_ALPHA);
         GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
     }
 }
@@ -1896,7 +1896,7 @@ void DrawHelper::ComDrawColliTree::Render(RenderManager* render) {
 
 void DrawHelper::ComDrawD3TextureMask::Render(RenderManager* render) {
     GraphicsDevice* device = GraphicsDevice::instance_;
-    device->SetBlendMode(0);
+    device->SetBlendMode(GraphicsDevice::BLEND_ALPHA);
     device->SetRenderState(STATE_TYPE_CULL_BACK, 0);
     device->SetZMode(mZTest, 2, false);
     GXLoadPosMtxImm(render->GetCamera().mViewMtx.m, GX_PNMTX0);

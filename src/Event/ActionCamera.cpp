@@ -415,7 +415,7 @@ int ActionCameraEffect::Notify(Action* action, int mode) {
             Manager::s_Instance->StartFadeColor(action->mFadeIn, color & 0x00FFFFFF, color | 0xFF000000);
             if (action->GetSequence()->mId == db::EVENT_STAFF_ROLL && action->mFadeIn > 0 &&
                 atn::SoundManager::instance_ != 0) {
-                atn::SoundManager::instance_->SetPauseAll(1, 4, action->mFadeIn - 30);
+                atn::SoundManager::instance_->SetPauseAll(1, atn::SoundManager::PAUSE_EVENT, action->mFadeIn - 30);
             }
             break;
         }

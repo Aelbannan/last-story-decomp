@@ -43,14 +43,14 @@ void AnimationData::load() {
     String name = mName;
     atn::FileChangeExtension(name, "d2a");
     mObject = atn::D2A_Task::SetTask(owner, name.c_str(), 0);
-    mType = 1;
+    mType = TYPE_D2A;
     mObject->SetTaskPause(1);
 }
 
 void AnimationData::release() {
     bool deleteTasks = mOwner->mFlag.mDeleteTasks;
     if (mObject != 0) {
-        if (deleteTasks && mType == 1) {
+        if (deleteTasks && mType == TYPE_D2A) {
             mObject->DeleteTask();
             mObject = 0;
         }
@@ -59,7 +59,7 @@ void AnimationData::release() {
 }
 
 int AnimationData::check() const {
-    if (mType == 1 && mObject->IsQueriedTask()) {
+    if (mType == TYPE_D2A && mObject->IsQueriedTask()) {
         mObject->SetTaskPause(0);
         mObject->FreezeTask();
         return 1;

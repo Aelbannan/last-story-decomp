@@ -247,17 +247,17 @@ void D2AMpMenuSetMessage::OnClose() {
 
 void D2AMpMenuSetMessage::EndPrevState() {
     switch (mPrevState) {
-    case 2:
+    case STATE_SLOT:
         if (mState != STATE_CLOSE && mState != STATE_RESET) {
             atn::D2A_Task::Stop(mBase);
         }
         mSlot = mCursor;
         break;
-    case 3:
+    case STATE_RESET:
         gD2ACommonDialog->Close();
         gD2ACommonDialog->HideLayouts();
         break;
-    case 4:
+    case STATE_CATEGORY:
         if (mState != STATE_GROUP) {
             atn::D2A_Task::Stop(mSelectBase);
             for (int i = 0; i < COLUMN_COUNT; i++) {
@@ -278,7 +278,7 @@ void D2AMpMenuSetMessage::EndPrevState() {
         }
         mCategory = mCursor;
         break;
-    case 5:
+    case STATE_GROUP:
         // BUG: never true, STATE_GROUP is the state that ends here.
         if (mState == STATE_GROUP) {
             for (int i = 0; i < COLUMN_COUNT; i++) {
@@ -291,7 +291,7 @@ void D2AMpMenuSetMessage::EndPrevState() {
         }
         mGroup = mCursor;
         break;
-    case 6:
+    case STATE_MESSAGE:
         mMessageCursor = mCursor;
         atn::D2A_Task::Stop(mMessageWindow);
         atn::D2A_Task::Stop(mScrollBar);

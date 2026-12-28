@@ -538,7 +538,7 @@ void Actor::SaveState() {
             break;
         }
         mFlag.mSavedCtrlMode = mData.mCharaPuppeteer->GetObject()->GetCtrlMode();
-        if (mFlag.mSavedCtrlMode == 6) {
+        if (mFlag.mSavedCtrlMode == CharaTask::CONTROL_MODE_PROGRAM) {
             mData.mCharaPuppeteer->GetObject()->SetProgramControl(0);
         }
         mFlag.mSavedFreeze = mData.mCharaPuppeteer->GetObject()->IsFreezeTask();
@@ -565,7 +565,7 @@ void Actor::SaveState() {
         mData.mCharaPuppeteer->GetObject()->SetTaskPause(1);
         mData.mCharaPuppeteer->GetObject()->SetBodyVisible(1);
         mData.mCharaPuppeteer->GetObject()->GetColliCapsule()->SetFlags(atn::ColliBase::FLAG_ACTIVE);
-        mData.mCharaPuppeteer->GetObject()->GetStatus()->mBaseParam.ClearFlag(1);
+        mData.mCharaPuppeteer->GetObject()->GetStatus()->mBaseParam.ClearFlag(CharaParamBase::FLAG_NO_GRAVITY);
         mData.mCharaPuppeteer->GetObject()->StopMove();
         mData.mCharaPuppeteer->GetObject()->GetSightControl().ClearTarget(0.3f);
         mData.mCharaPuppeteer->GetObject()->GetFaceControl().ClearMotion(false);
@@ -642,7 +642,7 @@ void Actor::RestoreState() {
         if (mFlag.mSavedNoGravity == 1) {
             mData.mCharaPuppeteer->GetObject()->GetStatus()->mBaseParam.SetParamFlag(CharaParamBase::FLAG_NO_GRAVITY);
         } else {
-            mData.mCharaPuppeteer->GetObject()->GetStatus()->mBaseParam.ClearFlag(1);
+            mData.mCharaPuppeteer->GetObject()->GetStatus()->mBaseParam.ClearFlag(CharaParamBase::FLAG_NO_GRAVITY);
         }
         if (mFlag.mSavedModelEffect == 1) {
             mData.mCharaPuppeteer->GetObject()->PlayModelEfp();
@@ -650,7 +650,7 @@ void Actor::RestoreState() {
             mData.mCharaPuppeteer->GetObject()->StopModelEfp(0);
         }
         mData.mCharaPuppeteer->GetObject()->mMotionCommand.mEnabled = GetSavedMotionEffect() == 1;
-        if (mFlag.mSavedCtrlMode == 6) {
+        if (mFlag.mSavedCtrlMode == CharaTask::CONTROL_MODE_PROGRAM) {
             mData.mCharaPuppeteer->GetObject()->SetControlMode(mFlag.mSavedCtrlMode);
             mData.mCharaPuppeteer->GetObject()->ResetControl(1, 1, 1);
         } else {
@@ -1186,16 +1186,16 @@ void Actor::ChangeProtector(int kind, const char* name) {
     Protector* parts = new (MEMORY_TAG_0, "", "", 0) Protector(kind, -1, 0, chara, 0, 0, 0, 1, 1);
     std::string file("pc101_");
     switch (kind) {
-    case 0:
+    case EquipParam::CATEGORY_UPPER:
         file += "up_";
         break;
-    case 1:
+    case EquipParam::CATEGORY_LOWER:
         file += "lo_";
         break;
-    case 2:
+    case EquipParam::CATEGORY_UPPER_2:
         file += "wa_";
         break;
-    case 3:
+    case EquipParam::CATEGORY_LOWER_2:
         file += "ga_";
         break;
     }

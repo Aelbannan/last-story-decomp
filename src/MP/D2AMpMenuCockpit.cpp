@@ -239,7 +239,7 @@ void D2AMpMenuCockpit::UpdateNames() {
                         "name", gManager2->IsComPlayer(player) ? gMpText->GetText(304) : member->mName);
                     mName[i]->GetVars().SetVariableString(
                         "nameSub", gManager2->IsComPlayer(player) ? gMpText->GetText(304) : member->mName);
-                    if (team == 1) {
+                    if (team == TEAM_RED) {
                         mName[i]->SetVColorRGB("nameColor", 255.0f, 120.0f, 120.0f);
                     } else {
                         mName[i]->SetVColorRGB("nameColor", 120.0f, 140.0f, 255.0f);

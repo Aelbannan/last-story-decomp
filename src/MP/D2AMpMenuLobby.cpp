@@ -568,7 +568,7 @@ void D2AMpMenuLobby::UpdateModeQuestion() {
             if (gManager2->GetMode() == GAME_MODE_PLAYER) {
                 gManager2->mGameMode = GAME_MODE_TEAM;
                 gD2AMpMenu->mMode = D2AMpMenu::MODE_TEAM;
-                if (gNetManager->GetConnectType() == 1) {
+                if (gNetManager->GetConnectType() == atn::net::Manager::CONNECT_TYPE_FRIEND) {
                     gManager2->ShuffleTeams();
                 }
             } else if (gManager2->GetMode() == GAME_MODE_TEAM) {
@@ -862,7 +862,8 @@ void D2AMpMenuLobby::UpdateButtonColors() {
     }
     mInfoStart->GetVars().SetVariableColor("col0004", 255.0f, 0);
     mInfoStart->GetVars().SetVariableFloat("index", mMySlot);
-    if (mState == STATE_SELECT && gD2AMpMenu->GetMode() == D2AMpMenu::MODE_TEAM && gNetManager->GetConnectType() == 1) {
+    if (mState == STATE_SELECT && gD2AMpMenu->GetMode() == D2AMpMenu::MODE_TEAM &&
+        gNetManager->GetConnectType() == atn::net::Manager::CONNECT_TYPE_FRIEND) {
         mInfoStart->GetVars().SetVariableColor("col0005", 255.0f, 0);
     } else {
         mInfoStart->GetVars().SetVariableColor("col0005", 0.0f, 0);
@@ -951,7 +952,7 @@ void D2AMpMenuLobby::FollowHostMode() {
             }
             gD2ACommonDialog->OpenNotice(0, 1.0f, 1);
             gD2ACommonDialog->ShowLayouts();
-            int number = gNetManager->GetConnectType() == 1 ? TEXT_243 : TEXT_244;
+            int number = gNetManager->GetConnectType() == atn::net::Manager::CONNECT_TYPE_FRIEND ? TEXT_243 : TEXT_244;
             gD2ACommonDialog->SetText(gMpText->GetText(number));
             SetState(STATE_SELECT);
             atn::D2A_Task::Play(mInfoStart, -1.0f, 0);
@@ -989,7 +990,8 @@ void D2AMpMenuLobby::UpdateTeamSelect() {
     int team = player->mTeam;
 
     if (mTeamRequest == -1) {
-        if (gNetManager->GetConnectType() == 1 && pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_C)) {
+        if (gNetManager->GetConnectType() == atn::net::Manager::CONNECT_TYPE_FRIEND &&
+            pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_C)) {
             team--;
             if (team < 0) {
                 team += 3;
@@ -1076,13 +1078,13 @@ void D2AMpMenuLobby::Draw() {
         break;
     }
 
-    if (gManager2->mRule.mCharaRule & 4) {
+    if (gManager2->mRule.mCharaRule & MatchRule::CHARA_RULE_WARRIORS) {
         float size = 16.0f;
         atn::DrawHelper::GetInstance()->DrawFontU(181.0f, 81.0f, 0.0f, size, size, L"全員戦士", 0xFF000000, true, 1, 0.0f,
                                               false, 0, 0.0f, 0.0f, 0xFF000000);
         atn::DrawHelper::GetInstance()->DrawFontU(180.0f, 80.0f, 0.0f, size, size, L"全員戦士", 0xFFFFFF00, true, 1, 0.0f,
                                               false, 0, 0.0f, 0.0f, 0xFF000000);
-    } else if (gManager2->mRule.mCharaRule & 8) {
+    } else if (gManager2->mRule.mCharaRule & MatchRule::CHARA_RULE_WIZARDS) {
         float size = 16.0f;
         atn::DrawHelper::GetInstance()->DrawFontU(181.0f, 81.0f, 0.0f, size, size, L"全員魔法使い", 0xFF000000, true, 1,
                                               0.0f, false, 0, 0.0f, 0.0f, 0xFF000000);
@@ -1315,7 +1317,7 @@ void D2AMpMenuLobby::UpdateSlots() {
             continue;
         }
         if (mode == D2AMpMenu::MODE_RAID || mode == D2AMpMenu::MODE_PLAYER) {
-            mSlots[i].mTeam = 2;
+            mSlots[i].mTeam = TEAM_BLUE;
         } else {
             mSlots[i].mTeam = player->mTeam;
         }
@@ -1375,9 +1377,9 @@ void D2AMpMenuLobby::UpdateSlots() {
         mSlots[i].mFace->GetVars().SetVariableFloat("drawFlg1", mode == D2AMpMenu::MODE_TEAM ? 1 : 0);
         if (mode == D2AMpMenu::MODE_TEAM) {
             unsigned int color = 0xFFFFFFFF;
-            if (mSlots[i].mTeam == 2) {
+            if (mSlots[i].mTeam == TEAM_BLUE) {
                 color = 0xFF0096FF;
-            } else if (mSlots[i].mTeam == 1) {
+            } else if (mSlots[i].mTeam == TEAM_RED) {
                 color = 0xFFFF0000;
             }
             mSlots[i].mFace->SetVColor("col0002(1)", color);

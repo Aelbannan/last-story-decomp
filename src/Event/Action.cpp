@@ -156,9 +156,9 @@ atn::Vector3 Action::GetParamRotation(int index) {
 }
 
 void Action::SetParamRotation(int index, const atn::Vector3& value) {
-    SetParam(index, 3, value.x);
-    SetParam(index + 1, 3, value.y);
-    SetParam(index + 2, 3, value.z);
+    SetParam(index, Param::TYPE_ANGLE, value.x);
+    SetParam(index + 1, Param::TYPE_ANGLE, value.y);
+    SetParam(index + 2, Param::TYPE_ANGLE, value.z);
 }
 
 // Turns a position given in the space of the sequence into a world position.
@@ -168,9 +168,9 @@ void Action::ParamToWorld(int index) {
     position.y = GetParamFloat(index + 1);
     position.z = GetParamFloat(index + 2);
     position = GetSequence()->ToWorldPosition(position);
-    SetParam(index, 4, position.x);
-    SetParam(index + 1, 5, position.y);
-    SetParam(index + 2, 6, position.z);
+    SetParam(index, Param::TYPE_OFFSET_X, position.x);
+    SetParam(index + 1, Param::TYPE_OFFSET_Y, position.y);
+    SetParam(index + 2, Param::TYPE_OFFSET_Z, position.z);
 }
 
 // The same for a direction.
@@ -180,9 +180,9 @@ void Action::ParamToWorldDirection(int index) {
     direction.y = GetParamFloat(index + 1);
     direction.z = GetParamFloat(index + 2);
     direction = GetSequence()->ToWorldDirection(direction);
-    SetParam(index, 1, direction.x);
-    SetParam(index + 1, 1, direction.y);
-    SetParam(index + 2, 1, direction.z);
+    SetParam(index, Param::TYPE_FLOAT, direction.x);
+    SetParam(index + 1, Param::TYPE_FLOAT, direction.y);
+    SetParam(index + 2, Param::TYPE_FLOAT, direction.z);
 }
 
 // Index of the parameter with this ID in the description of the action, -1 if there is none.

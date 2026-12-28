@@ -2287,7 +2287,7 @@ void BattleCharaTask::DamageReaction(AttackInfo& info) {
         if (before > 0.3f && after < 0.3f) {
             GameUI::instance_->PlayOneshotIcon(GameUI::OneshotParam::TYPE_HELP, this);
         }
-        if (GameTask::instance_->GetGlobalFlag(906) == 1 && info.mAttacker != 0 &&
+        if (GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_DOPPEL_GANGER_OUTSIDE) == 1 && info.mAttacker != 0 &&
             info.mAttacker->IsPlayer() &&
             GameTask::instance_->GetLocalFlag(250) == 0) {
             GameTask::Order()->SetLocalFlag(250, db::GetPlayerTypeFromCharaId(mCharaId));

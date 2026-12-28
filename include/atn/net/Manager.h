@@ -254,6 +254,9 @@ struct UserData {
 // Member names without a source in their comment are descriptive.
 class Manager {
 public:
+    // Values of mConnectType. Names from the debug text of MP::Manager2 ("ANYBODY", "FRIEND").
+    enum { CONNECT_TYPE_ANYBODY = 0, CONNECT_TYPE_FRIEND = 1 };
+
     // The names come from the strings of 0x8050B96C, only LOAD_DATA and SAVE_DATA are descriptive.
     enum State {
         STATE_INVALID = 0,

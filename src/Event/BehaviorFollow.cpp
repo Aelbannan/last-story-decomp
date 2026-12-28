@@ -72,7 +72,7 @@ int BehaviorFollow::Update(Action* action) {
         if (scale > 1.0f) {
             scale = 1.0f;
         }
-        if (scale > 0.10000000149011612f) {
+        if (scale > 0.1f) {
             rotation = atn::GetRotationFromDirection(move.GetNormalize());
         }
     } else {

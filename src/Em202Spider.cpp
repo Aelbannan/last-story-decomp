@@ -566,7 +566,7 @@ void Em202Spider::SelectAction() {
                     mAttackCount = 0;
                 }
             } else {
-                StartJump(mTarget, 6);
+                StartJump(mTarget, ACTION_MODE_RUN);
                 mStartState = START_STATE_2ND;
                 mMustJump = 0;
                 mDamageSum = 0;
@@ -691,7 +691,7 @@ void Em202Spider::UpdateNeedle() {
             } else if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
                 mNeedleCount++;
                 if (mStartState == START_STATE_1ST && mNeedleCount >= 2) {
-                    StartJump(mTarget, 6);
+                    StartJump(mTarget, ACTION_MODE_RUN);
                     mStartState = START_STATE_2ND;
                 } else if (mStartState == START_STATE_2ND) {
                     StartRun(mTarget);
@@ -728,19 +728,19 @@ void Em202Spider::UpdateRun() {
 void Em202Spider::UpdateTurn() {
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
         switch (mAfterTurnAction) {
-            case 0:
+            case ACTION_MODE_NORMAL:
                 StartWait();
                 break;
-            case 1:
+            case ACTION_MODE_CROW:
                 StartCrow(mTurnTarget);
                 break;
-            case 2:
+            case ACTION_MODE_JUMP_ATTACK:
                 StartTackle(mTurnTarget);
                 break;
-            case 3:
+            case ACTION_MODE_TACKLE:
                 StartTackle(mTurnTarget);
                 break;
-            case 5:
+            case ACTION_MODE_NEEDLE:
                 StartNeedle(mTurnTarget);
                 break;
         }

@@ -290,8 +290,8 @@ void CharaStatus::UpdateLevelSkills(int playerType) {
         bool enable = true;
         if (GameTask::Order() != 0) {
             switch (i) {
-                case 10:
-                case 13:
+                case db::SKILL_GROWTH_GATHERING:
+                case db::SKILL_GROWTH_CURE:
                     if (playerType == db::PLAYER_TYPE_QUARK) {
                         if (GameTask::Order()->GetGlobalFlag(GLOBAL_FLAG_SECOND_PLAYTHROUGH) == 0) {
                             enable = false;
@@ -300,12 +300,12 @@ void CharaStatus::UpdateLevelSkills(int playerType) {
                         enable = false;
                     }
                     break;
-                case 9:
+                case db::SKILL_GROWTH_COMMAND_MODE:
                     if (GameTask::Order()->GetGlobalFlag(GLOBAL_FLAG_COMMAND_MODE_OFF) > 0) {
                         enable = false;
                     }
                     break;
-                case 61:
+                case db::SKILL_GROWTH_GATHERING_BURST_1:
                     if (playerType == db::PLAYER_TYPE_QUARK) {
                         if (GameTask::Order()->GetGlobalFlag(GLOBAL_FLAG_SECOND_PLAYTHROUGH) == 0) {
                             enable = false;
@@ -314,8 +314,8 @@ void CharaStatus::UpdateLevelSkills(int playerType) {
                         enable = false;
                     }
                     break;
-                case 62:
-                case 63:
+                case db::SKILL_GROWTH_GATHERING_BURST_2:
+                case db::SKILL_GROWTH_GATHERING_BURST_3:
                     if (playerType == db::PLAYER_TYPE_QUARK &&
                         GameTask::Order()->GetGlobalFlag(GLOBAL_FLAG_SECOND_PLAYTHROUGH) == 0) {
                         enable = false;

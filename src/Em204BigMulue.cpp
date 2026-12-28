@@ -166,7 +166,7 @@ void Em204BigMulue::Execute() {
     if (!mExecuted) {
         mExecuted = true;
         SetPartsColliEnable(1);
-        GameTask::instance_->SetGlobalFlag(104, 1, 0);
+        GameTask::instance_->SetGlobalFlag(GLOBAL_FLAG_WALL_SLASH_FAR, 1, 0);
     }
     if (!GetRemote() || !IsLiving()) {
         if (IsLiving() && mActionMode != ACTION_MODE_IDLE && !CanFight()) {
@@ -399,7 +399,7 @@ void Em204BigMulue::SetActionMode(int mode) {
             StartMotion(455, 1, 2.0f * mBaseMotionSpeed, 0.0f);
             break;
         case ACTION_MODE_BITE: {
-            int direction = CheckAttackDistance(11, 0);
+            int direction = CheckAttackDistance(ACTION_MODE_BITE, 0);
             if (direction == 0) {
                 StartMotion(342, 0, mBaseMotionSpeed, 0.0f);
             } else {
@@ -410,8 +410,8 @@ void Em204BigMulue::SetActionMode(int mode) {
             break;
         }
         case ACTION_MODE_BODY_PRESS: {
-            // BUG: 11 is the distance of the bite, that of the body press is 12.
-            int direction = CheckAttackDistance(11, 0);
+            // BUG: this is the distance of the bite, that of the body press is another one.
+            int direction = CheckAttackDistance(ACTION_MODE_BITE, 0);
             if (direction == 0) {
                 StartMotion(325, 0, mBaseMotionSpeed, 0.0f);
             } else {

@@ -49,7 +49,8 @@ int ArenaTask::IsArenaMap(int mapType, int mapId, int mapSubId) {
 }
 
 ArenaTask::ArenaTask(atn::Task* parent)
-    : atn::Task(parent), mState(STATE_WAIT), mScene(0), mUnk50(0), mUnk54(0), mRule(0), mUnk5C(0), mEnemyDeathNum(0),
+    : atn::Task(parent), mState(STATE_WAIT), mScene(0), mUnk50(0), mUnk54(0), mRule(RULE_POINTS), mUnk5C(0),
+      mEnemyDeathNum(0),
       mAllyDeathNum(0), mFlashTimer(0), mResult(0), mStartLayout(1), mKillSe(1), mEnableMessage(1) {
     for (int i = 0; i < 4; i++) {
         if (sLayoutNames[i] != 0) {
@@ -87,7 +88,7 @@ void ArenaTask::Execute() {
         mFlashTimer--;
     }
 
-    if (mRule == 0) {
+    if (mRule == RULE_POINTS) {
         for (unsigned int i = 0; i < mMembers.size(); i++) {
             Member& member = mMembers[i];
             if ((member.mFlag & Member::FLAG_NEEDS_START_POINT) == Member::FLAG_NEEDS_START_POINT) {
@@ -115,7 +116,7 @@ void ArenaTask::Execute() {
 }
 
 void ArenaTask::Draw() {
-    if (mState == STATE_MATCH && mRule == 0) {
+    if (mState == STATE_MATCH && mRule == RULE_POINTS) {
         float rate = MIN((float)mFlashTimer / 5.0f, 1.0f);
         float fontSize = 36.0f * (1.0f + rate);
         wchar_t text[256];
@@ -194,14 +195,14 @@ void ArenaTask::Start() {
         return;
     }
     mState = STATE_MATCH;
-    if (mRule == 0) {
+    if (mRule == RULE_POINTS) {
         for (unsigned int i = 0; i < mMembers.size(); i++) {
             Member& member = mMembers[i];
             if (member.mTask->GetType() == CharaTask::TYPE_ENEMY) {
                 member.mTask->mIsRevivable = 1;
             }
         }
-    } else if (mRule == 1) {
+    } else if (mRule == RULE_NO_REVIVAL) {
         for (unsigned int i = 0; i < mMembers.size(); i++) {
             Member& member = mMembers[i];
             if (member.mTask->GetType() == CharaTask::TYPE_ENEMY) {
@@ -230,7 +231,7 @@ void ArenaTask::NotifyDefeat(int type, CharaTask* attacker, CharaTask* target) {
         }
         if (targetMember != 0) {
             targetMember->mDeathNum++;
-            if (mRule == 0) {
+            if (mRule == RULE_POINTS) {
                 targetMember->mFlag |= Member::FLAG_NEEDS_START_POINT;
             }
         }

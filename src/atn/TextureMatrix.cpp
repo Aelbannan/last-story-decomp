@@ -87,7 +87,7 @@ Matrix3x4 CalcProjectionMatrix(int kind, int cameraNo, int unused, const Sphere*
         result = texture;
         break;
     }
-    case 2: {
+    case TEX_MATRIX_MAPPING_LIGHT: {
         Matrix3x4 texture;
         texture.SetIdentity();
         texture.m[0][0] = 0.5f;
@@ -125,7 +125,7 @@ Matrix3x4 CalcProjectionMatrix(int kind, int cameraNo, int unused, const Sphere*
         result = texture * (light * inverseView);
         break;
     }
-    case 3: {
+    case TEX_MATRIX_MAPPING_HALF_VECTOR: {
         Matrix3x4 texture;
         memset(&texture, 0, sizeof(texture));
         texture.m[0][0] = 0.5f;
@@ -171,7 +171,7 @@ Matrix3x4 CalcProjectionMatrix(int kind, int cameraNo, int unused, const Sphere*
         result = texture * (light * inverseView);
         break;
     }
-    case 4: {
+    case TEX_MATRIX_MAPPING_CAMERA: {
         const Camera* camera = &viewCamera;
         if (cameraNo > 0) {
             if (sphere != 0) {

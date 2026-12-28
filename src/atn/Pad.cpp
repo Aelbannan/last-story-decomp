@@ -14,11 +14,16 @@ static const WiiPad::Channel sChannels[] = {
     WiiPad::CHANNEL_3,
 };
 
-// WiiPad numbers of the keys.
+// WiiPad numbers of the keys; nothing sets 24.
 // 0x807328A8, name descriptive: key of WiiPad by Key
 static const int sKeys[] = {
-    3,  2,  0,  1,  11, 10, 14, 4,  12, 13, 16, 17, 9,  8,  4,  12, 15,
-    15, 24, 24, 24, 24, 24, 20, 21, 22, 23, 24, 24, 24, 24, 18, 19, 0,
+    WiiPad::KEY_UP,          WiiPad::KEY_DOWN,       WiiPad::KEY_LEFT,     WiiPad::KEY_RIGHT,  WiiPad::KEY_A,
+    WiiPad::KEY_B,           WiiPad::KEY_FS_C,       WiiPad::KEY_PLUS,     WiiPad::KEY_MINUS,  WiiPad::KEY_FS_Z,
+    WiiPad::KEY_CL_L,        WiiPad::KEY_CL_R,       WiiPad::KEY_ONE,      WiiPad::KEY_TWO,    WiiPad::KEY_PLUS,
+    WiiPad::KEY_MINUS,       WiiPad::KEY_HOME,       WiiPad::KEY_HOME,     24,                 24,
+    24,                      24,                     24,                   WiiPad::KEY_STICK_LEFT,
+    WiiPad::KEY_STICK_RIGHT, WiiPad::KEY_STICK_DOWN, WiiPad::KEY_STICK_UP, 24,                 24,
+    24,                      24,                     WiiPad::KEY_CL_ZL,    WiiPad::KEY_CL_ZR,  WiiPad::KEY_LEFT,
 };
 
 // WiiPad axes of the sticks: with the nunchuk, then with the classic controller.

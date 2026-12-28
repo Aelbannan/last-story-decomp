@@ -10,6 +10,9 @@ namespace atn {
 
 // State of D3Anime and of D3AnimeInstance.
 struct D3AnimeFlags {
+    // Values of mState. Names descriptive.
+    enum { STATE_NONE = 0, STATE_LOADING = 1, STATE_READY = 2 };
+
     int mState : 8;
     int mVisible : 1;  // tested in Draw (0x80202460, 0x80203328), set by the camp menu (0x8051D868)
     int mIsCentered : 1;  // draws the picture around the position and not from it on; never set
@@ -32,7 +35,7 @@ public:
     D2A_Task* GetModel();
     // Inlined in 0x8051D868; the names are descriptive.
     void SetVisible(int visible) { mAnimeFlags.bits.mVisible = visible; }
-    bool IsLoading() const { return mAnimeFlags.bits.mState == 1; }  // inlined in 0x80517660
+    bool IsLoading() const { return mAnimeFlags.bits.mState == D3AnimeFlags::STATE_LOADING; }  // inlined in 0x80517660
     const Matrix3x4& GetMatrix() const { return mMtx; }
     // Inlined in 0x80510724 and 0x80512478; the names are those of D3AnimeInstance.
     void SetPosition(const Vector3& position) { mTrans = position; }

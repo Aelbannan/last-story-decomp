@@ -368,7 +368,7 @@ int ActionActorPosition::Notify(Action* action, int mode) {
             if (target->GetState() == Actor::STATE_WORLD) {
                 action->ParamToWorld(3);
                 float angle = sequence->ToWorldAngle(atn::math::DegreeToRadian(action->GetParamFloat(8)));
-                action->SetParam(8, 3, atn::RadToDeg(angle));
+                action->SetParam(8, Param::TYPE_ANGLE, atn::RadToDeg(angle));
             }
         }
         break;
@@ -1012,6 +1012,7 @@ int ActionActorNode::Notify(Action* action, int mode) {
 }
 
 // Does this moving part belong to the hair of the player with this number. The name is descriptive.
+// The numbers are those of the models pc101 (0) to pc107 (6) and not db::PLAYER_TYPE_.
 // BUG: the breaks are missing, so a player also gets the names of the cases below.
 int ActionActorSetting::IsHair(int player, const char* name) {
     switch (player) {

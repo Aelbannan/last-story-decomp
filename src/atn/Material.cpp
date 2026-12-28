@@ -70,6 +70,14 @@ static const char* const TEXTURE_PARAM_NAMES[] = {
     "\t\tchannel",
 };
 
+// Numbers in TEXTURE_PARAM_NAMES, named after its texts ("intTrans" is a slip for "indTrans", both do the same).
+enum {
+    TEXTURE_PARAM_NAME = 0, TEXTURE_PARAM_SCALE = 1, TEXTURE_PARAM_ROT = 2, TEXTURE_PARAM_TRANS = 3,
+    TEXTURE_PARAM_WRAP_U = 4, TEXTURE_PARAM_WRAP_V = 5, TEXTURE_PARAM_MIRROR_U = 6, TEXTURE_PARAM_MIRROR_V = 7,
+    TEXTURE_PARAM_IND_SCALE = 8, TEXTURE_PARAM_IND_ROT = 9, TEXTURE_PARAM_INT_TRANS = 10, TEXTURE_PARAM_IND_TRANS = 11,
+    TEXTURE_PARAM_UVSET = 12, TEXTURE_PARAM_REFLECTIVITY = 13, TEXTURE_PARAM_CHANNEL = 14
+};
+
 static const char* TEXTURE_NAMES[] = {
     "TexColor1",       "TexColor2",       "TexColor3",         "TexAlpha1",         "TexAlpha2",     "TexSpec1",
     "TexSpecProj1",    "TexDiffuseProj1", "TexEmboss1",        "TexEmboss2",        "TexAmbientMap1", "TexLightMap1",
@@ -219,7 +227,7 @@ const char* MaterialTexture::ReadText(const char* file, Material* material, cons
             text = FindToken(text, SEPARATORS, &length);
         } else {
             switch (FindName(TEXTURE_PARAM_NAMES, text, length)) {
-                case 0:
+                case TEXTURE_PARAM_NAME:
                     if (text[length + 1] == '\n' || text[length + 1] == '\r') {
                         mName.Set("");
                     } else {
@@ -232,7 +240,7 @@ const char* MaterialTexture::ReadText(const char* file, Material* material, cons
                         }
                     }
                     break;
-                case 1:
+                case TEXTURE_PARAM_SCALE:
                     text += length;
                     text = FindToken(text, SEPARATORS, &length);
                     SetScaleX(atof(text));
@@ -240,12 +248,12 @@ const char* MaterialTexture::ReadText(const char* file, Material* material, cons
                     text = FindToken(text, SEPARATORS, &length);
                     SetScaleY(atof(text));
                     break;
-                case 2:
+                case TEXTURE_PARAM_ROT:
                     text += length;
                     text = FindToken(text, SEPARATORS, &length);
                     SetRotate(atof(text));
                     break;
-                case 3:
+                case TEXTURE_PARAM_TRANS:
                     text += length;
                     text = FindToken(text, SEPARATORS, &length);
                     SetTransX(atof(text));
@@ -253,27 +261,27 @@ const char* MaterialTexture::ReadText(const char* file, Material* material, cons
                     text = FindToken(text, SEPARATORS, &length);
                     SetTransY(atof(text));
                     break;
-                case 4:
+                case TEXTURE_PARAM_WRAP_U:
                     text += length;
                     text = FindToken(text, SEPARATORS, &length);
                     wrapU = atoi(text) == 1;
                     break;
-                case 5:
+                case TEXTURE_PARAM_WRAP_V:
                     text += length;
                     text = FindToken(text, SEPARATORS, &length);
                     wrapV = atoi(text) == 1;
                     break;
-                case 6:
+                case TEXTURE_PARAM_MIRROR_U:
                     text += length;
                     text = FindToken(text, SEPARATORS, &length);
                     mirrorU = atoi(text) == 1;
                     break;
-                case 7:
+                case TEXTURE_PARAM_MIRROR_V:
                     text += length;
                     text = FindToken(text, SEPARATORS, &length);
                     mirrorV = atoi(text) == 1;
                     break;
-                case 8:
+                case TEXTURE_PARAM_IND_SCALE:
                     text += length;
                     text = FindToken(text, SEPARATORS, &length);
                     SetIndScaleX(atof(text));
@@ -281,13 +289,13 @@ const char* MaterialTexture::ReadText(const char* file, Material* material, cons
                     text = FindToken(text, SEPARATORS, &length);
                     SetIndScaleY(atof(text));
                     break;
-                case 9:
+                case TEXTURE_PARAM_IND_ROT:
                     text += length;
                     text = FindToken(text, SEPARATORS, &length);
                     SetIndRotate(atof(text));
                     break;
-                case 10:
-                case 11:
+                case TEXTURE_PARAM_INT_TRANS:
+                case TEXTURE_PARAM_IND_TRANS:
                     text += length;
                     text = FindToken(text, SEPARATORS, &length);
                     SetIndTransX(atof(text));
@@ -295,23 +303,23 @@ const char* MaterialTexture::ReadText(const char* file, Material* material, cons
                     text = FindToken(text, SEPARATORS, &length);
                     SetIndTransY(atof(text));
                     break;
-                case 12:
+                case TEXTURE_PARAM_UVSET:
                     text += length;
                     text = FindToken(text, SEPARATORS, &length);
                     break;
-                case 13:
+                case TEXTURE_PARAM_REFLECTIVITY:
                     text += length;
                     text = FindToken(text, SEPARATORS, &length);
                     material->mReflectivity = 255.0f * atof(text);
                     break;
-                case 14: {
+                case TEXTURE_PARAM_CHANNEL: {
                     text += length;
                     text = FindToken(text, SEPARATORS, &length);
                     Material::ColorSwapParams colorSwap;
                     colorSwap = material->GetColorSwap();
                     if (length == 1) {
                         int no = GetChannelNo(text[0]);
-                        if (mType == 3) {
+                        if (mType == TEXTURE_TYPE_ALPHA1) {
                             colorSwap.a = no;
                         } else {
                             colorSwap.r = colorSwap.g = colorSwap.b = no;

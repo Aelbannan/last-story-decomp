@@ -36,21 +36,24 @@ static inline bool IsFunction(const char* text) {
     return false;
 }
 
+// Functions with two arguments, from their words in the formula.
+enum { FUNCTION_NONE = -1, FUNCTION_MAX = 0, FUNCTION_MIN = 1, FUNCTION_POW = 2, FUNCTION_MOD = 3 };
+
 static inline int GetIntType(const char* text) {
     return strncmp(text, "INT", 3) ? -1 : 0;
 }
 
 static inline int GetFunctionType(const char* text) {
     if (strncmp(text, "MAX", 3) == 0) {
-        return 0;
+        return FUNCTION_MAX;
     }
     if (strncmp(text, "MIN", 3) == 0) {
-        return 1;
+        return FUNCTION_MIN;
     }
     if (strncmp(text, "POW", 3) == 0) {
-        return 2;
+        return FUNCTION_POW;
     }
-    return strncmp(text, "MOD", 3) ? -1 : 3;
+    return strncmp(text, "MOD", 3) ? FUNCTION_NONE : FUNCTION_MOD;
 }
 
 static inline bool IsOperator(char c) {
@@ -251,7 +254,7 @@ BaseNode* ParseTree::Build(const char* text, int function) {
             }
         } else if (*p == '(') {
             p = GetBracket(token, p);
-            BaseNode* node = Build(token, -1);
+            BaseNode* node = Build(token, FUNCTION_NONE);
             if (last != 0 && last->GetRight() == 0) {
                 last->SetRight(node);
             } else if (root == 0) {
@@ -261,16 +264,16 @@ BaseNode* ParseTree::Build(const char* text, int function) {
             p = GetToken(token, p);
             last = CreateOperator();
             switch (function) {
-            case 0:
+            case FUNCTION_MAX:
                 last->SetOperator('x');
                 break;
-            case 1:
+            case FUNCTION_MIN:
                 last->SetOperator('n');
                 break;
-            case 2:
+            case FUNCTION_POW:
                 last->SetOperator('p');
                 break;
-            case 3:
+            case FUNCTION_MOD:
                 last->SetOperator('m');
                 break;
             }
@@ -360,11 +363,11 @@ void ParseByteCode::Write(unsigned char* code, const BaseNode* node, int* positi
     }
 
     int type = node->GetType();
-    if (type == 1) {
+    if (type == BaseNode::TYPE_VALUE) {
         code[(*position)++] = CODE_VALUE;
         memcpy(&code[*position], &static_cast<const ValueNode*>(node)->GetValue(), sizeof(float));
         *position += 4;
-    } else if (type == 2) {
+    } else if (type == BaseNode::TYPE_VARIABLE) {
         code[(*position)++] = CODE_VARIABLE;
         float* variable = static_cast<const VariableNode*>(node)->GetVariable();
         if ((unsigned int)variable == 0xFFFFFFFF) {
@@ -373,7 +376,7 @@ void ParseByteCode::Write(unsigned char* code, const BaseNode* node, int* positi
             *(float**)&code[*position] = variable;
         }
         *position += 4;
-    } else if (type == 3) {
+    } else if (type == BaseNode::TYPE_OPERATOR) {
         const OperatorNode* op = static_cast<const OperatorNode*>(node);
         if (op->GetLeft() == 0) {
             code[(*position)++] = CODE_VALUE;

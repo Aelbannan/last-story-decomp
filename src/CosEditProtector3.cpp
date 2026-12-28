@@ -279,8 +279,10 @@ void CosEditProtector::ExecEquipSelect() {
         PlaySystemSe(2);
         ChangeState(STATE_CLOSE);
         if (atn::SoundManager::instance_ != 0) {
-            atn::SoundManager::instance_->SetPauseCategory(1, 0, 32, 30);
-            atn::SoundManager::instance_->SetPauseCategory(2, 0, 32, 15);
+            atn::SoundManager::instance_->SetPauseCategory(atn::SoundManager::CATEGORY_BGM, 0,
+                                                           atn::SoundManager::PAUSE_CAMP_MENU, 30);
+            atn::SoundManager::instance_->SetPauseCategory(atn::SoundManager::CATEGORY_ENV, 0,
+                                                           atn::SoundManager::PAUSE_CAMP_MENU, 15);
         }
     } else {
         int old = mCursor;

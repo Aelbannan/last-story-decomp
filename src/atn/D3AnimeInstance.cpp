@@ -22,7 +22,7 @@ D3AnimeInstance* D3AnimeInstance::SetTask(Task* parent, const char* name, int st
 
 D3AnimeInstance::D3AnimeInstance(Task* parent, const char* name, int start)
     : Task(parent), mModel(0), mTrans(0.0f, -10000.0f, 0.0f), mScale(1.0f, 1.0f, 1.0f) {
-    mAnimeFlags.bits.mState = 0;
+    mAnimeFlags.bits.mState = D3AnimeFlags::STATE_NONE;
     mAnimeFlags.bits.mVisible = 1;
     mAnimeFlags.bits.mIsCentered = 0;
     mAnimeFlags.bits.mFlag10 = 1;
@@ -39,11 +39,11 @@ D3AnimeInstance::~D3AnimeInstance() {
 }
 
 int D3AnimeInstance::CheckState() {
-    if (mAnimeFlags.bits.mState == 1 && mModel != 0) {
+    if (mAnimeFlags.bits.mState == D3AnimeFlags::STATE_LOADING && mModel != 0) {
         if (mModel->IsQueriedTask()) {
             mModel->SetTaskPause(0);
             mModel->FreezeTask();
-            mAnimeFlags.bits.mState = 2;
+            mAnimeFlags.bits.mState = D3AnimeFlags::STATE_READY;
             return 0;
         }
         return 1;
@@ -52,7 +52,7 @@ int D3AnimeInstance::CheckState() {
 }
 
 int D3AnimeInstance::Start(int) {
-    mAnimeFlags.bits.mState = 1;
+    mAnimeFlags.bits.mState = D3AnimeFlags::STATE_LOADING;
     mModel = D2A_TaskInstanceBase<32, 8>::SetTask(this, mName);
     mModel->mVisible = 0;
     mModel->SetTaskPause(1);
@@ -60,7 +60,7 @@ int D3AnimeInstance::Start(int) {
 }
 
 D2A_TaskInstanceBase<32, 8>* D3AnimeInstance::GetModel() {
-    if (mAnimeFlags.bits.mState == 1) {
+    if (mAnimeFlags.bits.mState == D3AnimeFlags::STATE_LOADING) {
         return 0;
     }
     return mModel;

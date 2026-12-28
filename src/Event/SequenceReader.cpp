@@ -203,13 +203,13 @@ static void ConvertOldAction(Event::Action* action) {
                 }
             }
             Event::Param* param = action->FindParam(CalcCrc32("layout", 0));
-            param->mType = 0x1F;
+            param->mType = Event::Param::TYPE_SELECTION;
             param->mValue.mInt = layout;
             param = action->FindParam(CalcCrc32("pos_x", 0));
-            param->mType = 1;
+            param->mType = Event::Param::TYPE_FLOAT;
             param->mValue.mFloat = 0.0f;
             param = action->FindParam(CalcCrc32("offset", 0));
-            param->mType = 1;
+            param->mType = Event::Param::TYPE_FLOAT;
             param->mValue.mFloat = 0.0f;
         }
     } else if (action->GetType() == ActionType::TYPE_ACTOR_MOTION) {
@@ -217,7 +217,7 @@ static void ConvertOldAction(Event::Action* action) {
             if (action->FindParam(CalcCrc32("transition", 0))->mValue.mInt == 0) {
                 int fadeIn = action->GetFadeIn();
                 Event::Param* param = action->FindParam(CalcCrc32("transition", 0));
-                param->mType = 0;
+                param->mType = Event::Param::TYPE_INT;
                 param->mValue.mInt = fadeIn;
             }
             action->mFadeIn = 0;

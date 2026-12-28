@@ -29,7 +29,12 @@ enum DrawFlag {
     DRAW_NO_DEPTH_WRITE = 0x8,
     DRAW_FOG = 0x10,
     DRAW_NO_DEPTH_TEST = 0x80,
-    DRAW_BLEND_MASK = 0x1F00,  // 0x100, 0x200, 0x400, 0x800 or 0x1000
+    DRAW_BLEND_ADD = 0x100,  // named after the modes of Material and of GraphicsDevice::SetBlendMode that they give
+    DRAW_BLEND_MULTIPLY = 0x200,
+    DRAW_BLEND_SUBTRACT = 0x400,
+    DRAW_BLEND_SCREEN = 0x800,
+    DRAW_BLEND_SUBTRACT2 = 0x1000,
+    DRAW_BLEND_MASK = 0x1F00,
     DRAW_FIRST = 0x10000,      // drawn before all the others
     DRAW_LAST = 0x20000,       // drawn after all the others
     DRAW_WARP = 0x40000,       // moves the picture behind it

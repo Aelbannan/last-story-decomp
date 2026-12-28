@@ -263,7 +263,7 @@ void Sequence::EndEvent() {
         for (int i = 0; i < 4; i++) {
             Manager::s_Instance->mCameras[i].Reset();
         }
-        Manager::s_Instance->AddCommand(1, 0);
+        Manager::s_Instance->AddCommand(Manager::COMMAND_END_SKIP, 0);
         Manager::s_Instance->EndFlash();
         Manager::s_Instance->EndFadeColor();
         mMessageWindow->CloseChoice();
@@ -786,8 +786,8 @@ void Sequence::Jump(int id) {
     if (id == -1) {
         return;
     }
-    if (id & 0x8000) {
-        JumpToCut(GetCutIndex(FindCut(id & ~0x8000)), 0);
+    if (id & ID_CUT) {
+        JumpToCut(GetCutIndex(FindCut(id & ~ID_CUT)), 0);
     } else {
         Label* label = FindLabel(id);
         if (label != 0) {
@@ -917,13 +917,13 @@ int Sequence::HasCharaActor(int kind, int id) {
         unsigned short prefix = (actor->GetName()[0] << 8) | actor->GetName()[1];
         switch (prefix) {
         case 'em':
-            found = kind == 2;
+            found = kind == CharaTask::TYPE_ENEMY;
             break;
         case 'fr':
-            found = kind == 3;
+            found = kind == CharaTask::TYPE_FRIEND;
             break;
         case 'np':
-            found = kind == 1;
+            found = kind == CharaTask::TYPE_NPC;
             break;
         }
         if (found) {

@@ -285,7 +285,7 @@ void Bullet::Move(const atn::Matrix3x4* matrix) {
 
 void Bullet::CheckHits() {
     if (SkillEffectManager::instance_ != 0 && IsHealMagic(mParam.mSkill) == 0) {
-        SkillEffect* effect = SkillEffectManager::GetInstance()->FindEffect(0, 0, 0x400000);
+        SkillEffect* effect = SkillEffectManager::GetInstance()->FindEffect(0, 0, db::SkillBase::FLAG_REFLECT_SHOTS);
         if (effect != 0 && effect->mOwner != 0 && mOwner != 0 && effect->mOwner->IsSameSide(mOwner, 1) == 0) {
             atn::Segment segment;
             segment.mStart = mLastPosition;

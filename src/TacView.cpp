@@ -661,7 +661,7 @@ void TacView::SetCommand(BattleCharaTask* chara, int direction) {
     }
     owner->GetStatus()->SetPlayerSkills();
     if (skill->mEffect.mLinkSkillId > 0) {
-        if (db::GetSkill(skill->mEffect.mLinkSkillId)->mLaunchKind == 7) {
+        if (db::GetSkill(skill->mEffect.mLinkSkillId)->mLaunchKind == db::SkillBase::LAUNCH_DIFFUSE_CIRCLES) {
             Area area;
             area.mKind = TacView::Area::KIND_AREA;
             area.mPosition = chara->GetPosition();

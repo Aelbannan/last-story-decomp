@@ -260,8 +260,9 @@ void Em312DarkServant::SetActionMode(int mode) {
         case ACTION_MODE_ATTACK_HORZ:
         case ACTION_MODE_ATTACK_ALL:
         case ACTION_MODE_BREATH:
-            PlayMotion(mAttackMotions[mode - 9].mMotionNo, 1.0f, 0.0f, 0, 1);
-            mAttackParams[mActionMode - 9].mCoolTimer = mAttackParams[mActionMode - 9].mCoolTime;
+            PlayMotion(mAttackMotions[mode - ACTION_MODE_ATTACK_VERT].mMotionNo, 1.0f, 0.0f, 0, 1);
+            mAttackParams[mActionMode - ACTION_MODE_ATTACK_VERT].mCoolTimer =
+                mAttackParams[mActionMode - ACTION_MODE_ATTACK_VERT].mCoolTime;
             if (mActionMode == ACTION_MODE_ATTACK_ALL) {
                 ClearAttackCounts();
             } else {
@@ -545,8 +546,8 @@ void Em312DarkServant::UpdateAction() {
             case ACTION_MODE_BREATH:
                 if (mAIData.mTarget != 0) {
                     float frame = mModel.GetMotionFrame(0);
-                    const AttackParam& attack = mAttackParams[mActionMode - 9];
-                    const AttackMotion& motion = mAttackMotions[mActionMode - 9];
+                    const AttackParam& attack = mAttackParams[mActionMode - ACTION_MODE_ATTACK_VERT];
+                    const AttackMotion& motion = mAttackMotions[mActionMode - ACTION_MODE_ATTACK_VERT];
                     atn::Vector3 direction = mAIData.mTarget->GetPosition() - mPosition;
                     if (!(atn::Abs(direction.GetSquareLength()) < FLT_EPSILON)) {
                         direction.Normalize();
@@ -574,8 +575,8 @@ void Em312DarkServant::UpdateAction() {
                 break;
             case ACTION_MODE_ATTACK_ALL: {
                 float frame = mModel.GetMotionFrame(0);
-                const AttackParam& attack = mAttackParams[mActionMode - 9];
-                const AttackMotion& motion = mAttackMotions[mActionMode - 9];
+                const AttackParam& attack = mAttackParams[mActionMode - ACTION_MODE_ATTACK_VERT];
+                const AttackMotion& motion = mAttackMotions[mActionMode - ACTION_MODE_ATTACK_VERT];
                 atn::Vector3 direction;
                 if (mAIData.mTarget != 0) {
                     // BUG: the difference is dropped, the vector stays unset (0x8030FAEC).

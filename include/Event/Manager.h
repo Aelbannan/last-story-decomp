@@ -65,6 +65,22 @@ struct AutoLightFix {
 // tables of the actions, of a file name or of the debug texts; the other member names are descriptive.
 class Manager : public atn::Task {
 public:
+    // Commands of AddCommand. Names descriptive, from ExecCommands.
+    enum {
+        COMMAND_SKIP = 0,         // what Cut::mSkip says
+        COMMAND_END_SKIP = 1,     // ends StartSkip
+        COMMAND_SKIP_SEQUENCE = 2  // nothing sends it
+    };
+    // Flags of RequestMap and CreateMap. Names descriptive, from what each of them does. The game only asks for 0.
+    enum {
+        CREATE_SCENE = 0x10,
+        CREATE_MAP = 0x100,
+        CREATE_NO_MAP = 0x200,           // wins over CREATE_MAP
+        CREATE_CHARAS = 0x1000,          // those of the scene
+        CREATE_ONLY_ACTORS = 0x2000,     // with CREATE_CHARAS: only those that the sequence uses
+        CREATE_PLAYER = 0x4000,
+        CREATE_KEEP_MAP = 0x10000000     // the map is the same as before; set by RequestMap
+    };
     // Values of mFlashEndState. Names descriptive.
     enum { FLASH_END_NONE = 0, FLASH_END_WAIT = 1, FLASH_END_RUN = 2 };
     // Bits of mPausedSounds. Names descriptive, from PauseSounds.
@@ -115,7 +131,7 @@ public:
         int mFrames;          // +0x00: -1, frames until the map is made
         Sequence* mSequence;  // +0x04: 0, sequence that asked for the map
         int mMapNo[3];        // +0x08: 0, type, id and sub number of the map that was made last
-        unsigned int mFlags;  // +0x14: 0
+        unsigned int mFlags;  // +0x14: 0, CREATE_
     };
 
     // Values of a scene, sizeof 0x194. The name is in LastWorld_tools.rso, also as the element of the vector below.
@@ -208,7 +224,7 @@ public:
     void AddCommand(int command, int now);    // 0x8047F994, name descriptive: adds a command to mCommands
     void StartSkip();                         // 0x8047FAD0, name descriptive: starts to skip
     void ExecCommands();                      // 0x8047FCC0: runs the commands in mCommands
-    // 0x8047FF70, name descriptive: kind 0 is the player; 1 to 3 are the character lists of the scene
+    // 0x8047FF70, name descriptive: kind is CharaTask::TYPE_PLAYER, _NPC, _ENEMY or _FRIEND
     CharaTask* CreateChara(int kind, int charaId, const atn::Vector3& position, float rotation);
     int IsSceneReady();  // 0x804803A4, likely the name in LastWorld_tools.rso: is the map of the event ready
     MapTask* GetMap();                        // 0x80480438, name descriptive: map of the event, or the current one
@@ -366,7 +382,7 @@ public:
     Sequence* mSequence;                  // +0x0070: current sequence
     Sequence* mRunningSequences[16];      // +0x0074: running sequences of the other types
     float mFrameStep;                     // +0x00B4: frames that pass in one update
-    std::list<int> mCommands;             // +0x00B8: commands, 0 to 2 (0x8047FCC0)
+    std::list<int> mCommands;             // +0x00B8: COMMAND_ (0x8047FCC0)
     int mSkip;                            // +0x00C4: set while the event is skipped
     Camera mCameras[4];                   // +0x00C8
     int mActiveCamera;                    // +0x1A38

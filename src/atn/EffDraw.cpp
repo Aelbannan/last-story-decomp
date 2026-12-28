@@ -122,23 +122,23 @@ static inline void SetDepthState(unsigned int flags) {
 static inline void SetStripBlend(const DrawStrip* strip) {
     int blend;
     switch (strip->mFlags & DRAW_BLEND_MASK) {
-    case 0x100:
-        blend = 1;
+    case DRAW_BLEND_ADD:
+        blend = GraphicsDevice::BLEND_ADD;
         break;
-    case 0x200:
-        blend = 2;
+    case DRAW_BLEND_MULTIPLY:
+        blend = GraphicsDevice::BLEND_MULTIPLY;
         break;
-    case 0x800:
-        blend = 3;
+    case DRAW_BLEND_SCREEN:
+        blend = GraphicsDevice::BLEND_SCREEN;
         break;
-    case 0x400:
-        blend = 4;
+    case DRAW_BLEND_SUBTRACT:
+        blend = GraphicsDevice::BLEND_SUBTRACT;
         break;
-    case 0x1000:
-        blend = 5;
+    case DRAW_BLEND_SUBTRACT2:
+        blend = GraphicsDevice::BLEND_SUBTRACT2;
         break;
     default:
-        blend = 0;
+        blend = GraphicsDevice::BLEND_ALPHA;
         break;
     }
     GraphicsDevice::instance_->SetBlendMode(blend);
@@ -195,23 +195,23 @@ void DrawModelsAndStrips() {
                 model->SetColor(item->mColor);
                 int mode;
                 switch (item->mFlags & DRAW_BLEND_MASK) {
-                case 0x100:
-                    mode = 13;
+                case DRAW_BLEND_ADD:
+                    mode = Material::MODE_ADD;
                     break;
-                case 0x200:
-                    mode = 9;
+                case DRAW_BLEND_MULTIPLY:
+                    mode = Material::MODE_MULTIPLY;
                     break;
-                case 0x800:
-                    mode = 10;
+                case DRAW_BLEND_SCREEN:
+                    mode = Material::MODE_SCREEN;
                     break;
-                case 0x400:
-                    mode = 11;
+                case DRAW_BLEND_SUBTRACT:
+                    mode = Material::MODE_SUBTRACT;
                     break;
-                case 0x1000:
-                    mode = 12;
+                case DRAW_BLEND_SUBTRACT2:
+                    mode = Material::MODE_SUBTRACT2;
                     break;
                 default:
-                    mode = 3;
+                    mode = Material::MODE_SEMI;
                     break;
                 }
                 model->SetMaterialState(mode, (item->mFlags & DRAW_NO_LIGHT) == DRAW_NO_LIGHT,
@@ -364,7 +364,7 @@ void DrawScreenStrips() {
     if (sScreenNum == 0) {
         return;
     }
-    GraphicsDevice::instance_->SetBlendMode(0);
+    GraphicsDevice::instance_->SetBlendMode(GraphicsDevice::BLEND_ALPHA);
     RenderManager::instance_->CopyFrameBuffer(0);
     GXSetNumChans(1);
     GXSetNumTexGens(2);
@@ -511,12 +511,12 @@ void UpdateEffects(NB_EFF_DIRECTOR* director, float step) {
 }
 
 void DrawEffects(NB_EFF_DIRECTOR* director, int drawGroup) {
-    GraphicsDevice::instance_->SetBlendMode(0);
+    GraphicsDevice::instance_->SetBlendMode(GraphicsDevice::BLEND_ALPHA);
     ClearDrawLists();
     director->DrawParticles(drawGroup);
     DrawModelsAndStrips();
     DrawScreenStrips();
-    GraphicsDevice::instance_->SetBlendMode(0);
+    GraphicsDevice::instance_->SetBlendMode(GraphicsDevice::BLEND_ALPHA);
 }
 
 void SendStrip(int num, const Vertex* vertices, const Color* color, const Vector3* center, int hasNormal) {

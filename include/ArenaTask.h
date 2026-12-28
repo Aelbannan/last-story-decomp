@@ -21,6 +21,8 @@ public:
         RESULT_LOSE = 3,
         RESULT_DRAW = 4
     };
+    // Values of mRule. Names descriptive.
+    enum { RULE_POINTS = 0, RULE_NO_REVIVAL = 1 };  // enemies come back and the defeats are counted, or not
     // Values of mState. Names descriptive.
     enum { STATE_WAIT = 0, STATE_MATCH = 1, STATE_END = 2 };
     // Element of mMembers, sizeof 0x14. The names of this and the next type are descriptive.
@@ -78,7 +80,7 @@ public:
     GameScene* mScene;  // +0x04C: copied from GameTask +0x10D8 by 0x80043A24
     int mUnk50;                // +0x050, only set by the constructor
     int mUnk54;                // +0x054, only set by the constructor
-    int mRule;                 // +0x058: compared with 0 and 1 by 0x80043B34; characters start again with 0
+    int mRule;                 // +0x058: RULE_, set by an event script
     int mUnk5C;                // +0x05C: value 2 of the script commands that get and set the arena values
     atn::static_vector<Member, 16> mMembers;                             // +0x060
     atn::static_vector<const gs::WarpPoint*, 64> mStartPoints;  // +0x1A4: ids from 50000 on

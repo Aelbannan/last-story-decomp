@@ -167,7 +167,7 @@ Em302Kraken::Em302Kraken(atn::Task* parent, const gs::NpcSetPoint* point)
       mQueryStep(0),
       mUnk14B4(0),
       mBattleState(BATTLE_STATE_CALL_ENEMIES),
-      mPrevBattleState(2),
+      mPrevBattleState(BATTLE_STATE_CALL_ENEMIES),
       mBattleStateTimer(0),
       mActionTimer(0),
       mUnk14C8(0),
@@ -706,7 +706,7 @@ void Em302Kraken::UpdatePhase() {
         }
         break;
     case BATTLE_STATE_LASER:
-        if (mBattleStateTimer == 0 && mPrevBattleState == 3) {
+        if (mBattleStateTimer == 0 && mPrevBattleState == BATTLE_STATE_HIDDEN) {
             StartAppearAction(1);
         }
         if (mBattleStateTimer == 1) {

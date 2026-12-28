@@ -24,6 +24,14 @@ public:
         MENU_KIND_CHECK_POINT = 0, MENU_KIND_RETRY = 1, MENU_KIND_NO_CHECK_POINT = 2, MENU_KIND_NO_LOAD = 3,
         MENU_KIND_TITLE_ONLY = 4, MENU_KIND_REVISIT = 5
     };
+    // Values of mItems. Names descriptive, from what the line does.
+    enum {
+        ITEM_CHECK_POINT = 0,
+        ITEM_LOAD = 1,  // opens MenuLoadTask
+        ITEM_TITLE = 2,
+        ITEM_RETRY = 3,  // the check point with GLOBAL_FLAG_RETRY
+        ITEM_LEAVE_DUNGEON = 4
+    };
     // Values of mState. Names descriptive, from what each value does.
     enum {
         STATE_LOGO = 0,

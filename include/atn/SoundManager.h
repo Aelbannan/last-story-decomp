@@ -33,6 +33,22 @@ public:
         CATEGORY_GIMMICK = 7,      // from the motions
         CATEGORY_VOICE = 8
     };
+    // Flags of SetPauseAll and the functions like it (SoundCore::mPaused): who pauses; a sound goes on when nobody
+    // does any more. Names descriptive, from the callers.
+    enum {
+        PAUSE_HOME_MENU = 1,
+        PAUSE_VIEW = 2,          // TacView, the battle view and the tutorials
+        PAUSE_EVENT = 4,         // events, and the shops, the save menu and the choice of the members
+        PAUSE_ERROR = 8,         // ErrorManager
+        PAUSE_SCENE_CHANGE = 0x10,
+        PAUSE_CAMP_MENU = 0x20
+    };
+    // Values of mNextScope. Names descriptive, from GameTask, which makes the first one quiet during the second.
+    enum {
+        SCOPE_NONE = 0,
+        SCOPE_GAME = 1,
+        SCOPE_MENU = 2  // the shops, the save menu and the choice of the members
+    };
     typedef boost::function<void(SoundCore&)> Function;
 
     enum {
@@ -188,7 +204,7 @@ public:
     int mRefuseSilent;                             // +0x34C8: refuse sounds that are too quiet
     float mRandomPitch;                            // +0x34CC: "RandomPitch", width of the random spread (0x80184548)
     int mNextCategory;                             // +0x34D0: category of the next sound
-    int mNextScope;                                // +0x34D4: scope of the next sound, 1 while GameBgm loads music
+    int mNextScope;                                // +0x34D4: SCOPE_, scope of the next sound
                                                    // (0x8037D274)
     const void* mNextOwner;                        // +0x34D8: owner of the next sound (0x803A47A4)
     int mDebugLevel;                               // +0x34DC: "DebugLevel"

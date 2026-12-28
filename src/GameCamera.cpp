@@ -2048,7 +2048,7 @@ void GameCamera::UpdateWallUp(const CharaTask* player) {
     CheckCollision(player, mChantParam, position, target);
     mCamera.SetPosition(position);
     mCamera.SetTarget(target);
-    if (GameTask::instance_->GetGlobalFlag(0x65) && player->GetPosition().y > 90.0f) {
+    if (GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_WALL_SLASH_LOW) && player->GetPosition().y > 90.0f) {
         mCamera.SetAngleOfView(atn::Lerp(mCamera.GetAngleOfView(), atn::math::DegreeToRadian(50.0f), 0.4f));
     } else {
         mCamera.SetAngleOfView(mWallUpParam.mAngleOfView);

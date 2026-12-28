@@ -1139,27 +1139,27 @@ void NewCampPartsMapSelect::MakePlaceList() {
         if ((place.mState == Place::STATE_SHOWN || place.mState == Place::STATE_OPEN) && GameTask::instance_ != 0) {
             if (isArielTavern) {
                 place.mState = Place::STATE_SHOWN;
-                if (param == 0 || param->mPlaceType == 2) {
+                if (param == 0 || param->mPlaceType == MapParam::PLACE_TYPE_CASTLE) {
                     place.mState = Place::STATE_HIDDEN;
                 }
             }
             if (current != 0) {
                 switch (current->mPlaceType) {
-                    case 0:
-                    case 3:
+                    case MapParam::PLACE_TYPE_DUNGEON:
+                    case MapParam::PLACE_TYPE_REVISIT_NO_BATTLE:
                         place.mState = Place::STATE_SHOWN;
-                        if (param == 0 || param->mPlaceType == 2) {
+                        if (param == 0 || param->mPlaceType == MapParam::PLACE_TYPE_CASTLE) {
                             place.mState = Place::STATE_HIDDEN;
                         }
                         break;
-                    case 1:
-                    case 4:
-                        if (param == 0 || param->mPlaceType == 2) {
+                    case MapParam::PLACE_TYPE_TOWN:
+                    case MapParam::PLACE_TYPE_GURG_SHIP:
+                        if (param == 0 || param->mPlaceType == MapParam::PLACE_TYPE_CASTLE) {
                             place.mState = Place::STATE_HIDDEN;
                         }
                         break;
-                    case 2:
-                        if (param == 0 || param->mPlaceType != 2) {
+                    case MapParam::PLACE_TYPE_CASTLE:
+                        if (param == 0 || param->mPlaceType != MapParam::PLACE_TYPE_CASTLE) {
                             place.mState = Place::STATE_HIDDEN;
                         }
                         break;

@@ -242,7 +242,7 @@ void EnemyTasha::Execute() {
     if (mLastCtrlMode != mCtrlMode) {
         mLastCtrlMode = mCtrlMode;
         if (mCtrlMode == CONTROL_MODE_PROGRAM && mPrevCtrlMode == CONTROL_MODE_AI) {
-            if (mLastSetMode == 14) {
+            if (mLastSetMode == ACTION_MODE_CHANGE_STANCE) {
                 atn::EffectManager::instance_->GroupClear(this, 5, 1);
             }
             if (mModel.GetMotionNo(0) == 70) {
@@ -376,7 +376,7 @@ void EnemyTasha::DamagedSub(AttackInfo& info) {
                 mStanceHitCount = 0;
                 mIsCountering = true;
             }
-            SetActionMode(mIsCountering ? 15 : 6);
+            SetActionMode(mIsCountering ? ACTION_MODE_COUNTER_ATTACK : ACTION_MODE_IDLE);
             mIsCountering = false;
             break;
         default:

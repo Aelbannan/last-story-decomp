@@ -356,7 +356,7 @@ void Em005DoppelGanger::Execute() {
             ChangeState(MIRROR_STATE_OUTSIDE);
         }
     } else if (mMirrorState == MIRROR_STATE_OUTSIDE) {
-        GameTask::Order()->SetGlobalFlag(906, 1, 0);
+        GameTask::Order()->SetGlobalFlag(GLOBAL_FLAG_DOPPEL_GANGER_OUTSIDE, 1, 0);
         if (mCopyRobot != 0) {
             if (mSwapHitCount < mSwapHitMax) {
                 if (!mCopyRobot->IsVisible()) {

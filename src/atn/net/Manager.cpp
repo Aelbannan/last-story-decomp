@@ -68,7 +68,7 @@ int Manager::StartSDK(const Callbacks* callbacks) {
     mJoiningNum = 0;
     mJoiningTimeout = 0;
     mFrame = 0;
-    mConnectType = 0;
+    mConnectType = CONNECT_TYPE_ANYBODY;
     mIsProcessing = 0;
     mPlayerMax = 8;
     mFlags = 0;
@@ -495,7 +495,7 @@ int Manager::SearchSession() {
 
     gNetManager->mConnectStarted = 1;
     int started = 0;
-    if (mConnectType == 0) {
+    if (mConnectType == CONNECT_TYPE_ANYBODY) {
         if (gNetManager->mIsLan == 0) {
             gNetManager->mJoined = 0;
             started = gNetManager->mThread.StartCommand(SessionThread::COMMAND_CONNECT_ANYBODY, 0);
@@ -986,33 +986,33 @@ bool Manager::HasServiceError() const {
 // Results of the ranking functions of the SDK: false for an error that is known. The name is descriptive.
 static bool CheckRankingResult(unsigned int result) {
     switch (result) {
-        case 1:
+        case DWC_RNK_IN_ERROR:
             return false;
-        case 3:
+        case DWC_RNK_ERROR_INIT_ALREADYINITIALIZED:
             return false;
-        case 4:
+        case DWC_RNK_ERROR_INIT_INVALID_INITDATASIZE:
             return false;
-        case 5:
+        case DWC_RNK_ERROR_INIT_INVALID_INITDATA:
             return false;
-        case 6:
+        case DWC_RNK_ERROR_INIT_INVALID_USERDATA:
             return false;
-        case 7:
-        case 10:
+        case DWC_RNK_ERROR_PUT_NOTREADY:
+        case DWC_RNK_ERROR_GET_NOTREADY:
             return false;
-        case 16:
+        case DWC_RNK_ERROR_INVALID_MODE:
             return false;
-        case 2:
+        case DWC_RNK_ERROR_INVALID_PARAMETER:
             return false;
-        case 8:
+        case DWC_RNK_ERROR_PUT_INVALID_KEY:
             return false;
-        case 17:
+        case DWC_RNK_ERROR_NOTCOMPLETED:
             return false;
-        case 9:
-        case 12:
+        case DWC_RNK_ERROR_PUT_NOMEMORY:
+        case DWC_RNK_ERROR_GET_NOMEMORY:
             return false;
-        case 18:
+        case DWC_RNK_ERROR_EMPTY_RESPONSE:
             return false;
-        case 15:
+        case DWC_RNK_PROCESS_TIMEOUT:
             return false;
         default:
             return true;
@@ -1050,7 +1050,7 @@ int Ranking::Update() {
             return 1;
         case STATE_CHECK_NAME: {
             switch (DWC_CheckProfanityProcess()) {
-                case 2:
+                case DWC_PROF_STATE_SUCCESS:
                     if (mBadWordNum != 0) {
                         Abort();
                         return 0;
@@ -1062,8 +1062,8 @@ int Ranking::Update() {
                     }
                     mState = STATE_SEND;
                     break;
-                case 0:
-                case 3:
+                case DWC_PROF_STATE_IDLE:
+                case DWC_PROF_STATE_ERROR:
                     Abort();
                     return 0;
             }

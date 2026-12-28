@@ -63,7 +63,9 @@ enum GameMode {
 enum {
     PLAYER_MAX = 8,
     PLAYER_ID_NONE = 0xFF,
-    TEAM_NONE = 3,         // GetMyTeam without a player
+    TEAM_RED = 1,          // names descriptive, from the colors of the names; 0: not decided
+    TEAM_BLUE = 2,         // also everybody in the other modes
+    TEAM_NONE = 3,         // GetMyTeam without a player, GetWinnerTeam without a winner
     PENDING_MAX = 32
 };
 
@@ -118,6 +120,9 @@ struct MatchRule {
         mComPlayerMax = 0;
     }
 
+    // Bits of mCharaRule. Names from the texts that the lobby shows for them (0x804C08DC).
+    enum { CHARA_RULE_WARRIORS = 4, CHARA_RULE_WIZARDS = 8 };
+
     // The numbers in the names are the offsets in Manager2.
     int mStage;                // +0x00
     int mPlayStage;            // +0x04
@@ -133,7 +138,7 @@ struct MatchRule {
                                // (0x803D022C)
     int mIsDecided;            // +0x50
     int mUseHealer;            // +0x54
-    unsigned char mCharaRule;  // +0x58, flags (0x804C08DC): 4 only warriors, 8 only wizards
+    unsigned char mCharaRule;  // +0x58, flags CHARA_RULE_ (0x804C08DC)
 };
 
 typedef atn::net::Ranking Ranking;

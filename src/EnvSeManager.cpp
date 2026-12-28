@@ -594,7 +594,7 @@ void EnvSeManager::UpdateSound(int index) {
 }
 
 void EnvSeManager::ChangeVolume(float volume, int frame) {
-    const atn::CategoryParam* param = atn::SoundManager::instance_->GetCategoryParam(2);
+    const atn::CategoryParam* param = atn::SoundManager::instance_->GetCategoryParam(atn::SoundManager::CATEGORY_ENV);
     mNormalVolume = param != 0 ? param->mVolume : 0.0f;
     if (GameTask::instance_ != 0 && GameTask::instance_->GetCurrentMap() != 0) {
         MapTask* map = GameTask::instance_->GetCurrentMap();

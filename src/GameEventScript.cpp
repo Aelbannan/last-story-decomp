@@ -2703,12 +2703,12 @@ void GameEventScript::WaitComWait(ExecResult& result, const gs::Command* command
     } else if (com->mType == Com001::WAIT_TOWN_QUERY) {
         if (TownTask::instance_ != 0 && GameBgm::instance_ != 0 &&
             GameBgm::instance_->GetState() == GameBgm::STATE_LOADING) {
-            GameBgm::instance_->SetPause(1, 4, 15);
+            GameBgm::instance_->SetPause(1, atn::SoundManager::PAUSE_EVENT, 15);
         }
         if (TownTask::instance_ == 0 || TownTask::instance_->IsChildTaskAllQueried()) {
             result.mWait = 0;
             if (TownTask::instance_ != 0 && GameBgm::instance_ != 0) {
-                GameBgm::instance_->SetPause(0, 4, 30);
+                GameBgm::instance_->SetPause(0, atn::SoundManager::PAUSE_EVENT, 30);
             }
         } else {
             atn::Loader::sInstance->SetNowLoading(0);
@@ -4529,7 +4529,7 @@ void GameEventScript::ExecComPlayStopSe(ExecResult& result, const gs::Command* c
 void GameEventScript::ExecComCallTeam(ExecResult& result, const gs::Command* command) {
     const Com056* com = static_cast<const Com056*>(command);
     int wait = 0;
-    if (com->mSide == 2) {
+    if (com->mSide == CHARA_ENEMY) {
         PlayerTask* player = PlayerManager::instance_->GetCharaTop();
         TeamAI* team = TeamAIManager::instance_->FindTeam(com->mSide, com->mTeamId);
         if (team != 0) {
@@ -4638,7 +4638,7 @@ void GameEventScript::ExecComInvokeSkill(ExecResult& result, const gs::Command* 
             break;
         }
         }
-    } else if (com->mType == Com057::SKILL_EFFECT && com->mSide == 1) {
+    } else if (com->mType == Com057::SKILL_EFFECT && com->mSide == CHARA_NPC) {
         CharaTask* chara = GetChara(com->mSide, com->mTeamId);
         if (chara != 0) {
             const atn::EfpFile* efp = BattleEffSe::GetApplyEfp(com->mSkillId);

@@ -566,23 +566,23 @@ inline void GraphicsDevice::SetBlendFactors(int src, int dst) {
 
 void GraphicsDevice::SetBlendMode(int blend) {
     switch (blend) {
-    case 0:
+    case BLEND_ALPHA:
         SetBlendFactors(4, 5);
         break;
-    case 1:
+    case BLEND_ADD:
         SetBlendFactors(4, 1);
         break;
-    case 2:
+    case BLEND_MULTIPLY:
         SetBlendFactors(0, 2);
         break;
-    case 3:
+    case BLEND_SCREEN:
         // BUG: mBlendSrc has three bits, 9 (GX_BL_INVDSTCLR) becomes 1 (GX_BL_ONE).
         SetBlendFactors(9, 1);
         break;
-    case 4:
+    case BLEND_SUBTRACT:
         SetBlendFactors(0, 5);
         break;
-    case 5:
+    case BLEND_SUBTRACT2:
         SetBlendFactors(0, 3);
         break;
     }

@@ -72,11 +72,16 @@ public:
             mScale = 0.0f;
         }
 
+        // Values of mPlaceType, translated from the title of the column "type".
+        enum {
+            PLACE_TYPE_DUNGEON = 0, PLACE_TYPE_TOWN = 1, PLACE_TYPE_CASTLE = 2, PLACE_TYPE_REVISIT_NO_BATTLE = 3,
+            PLACE_TYPE_GURG_SHIP = 4
+        };
+
         int mId;                 // +0x00, number of the place
         int mOpenFlag;           // +0x04, global flag that opens the place
         int mIsBattle;           // +0x08, not 0 for a battle map
-        int mPlaceType;          // +0x0C, column "type" (translated): 0 dungeon, 1 town, 2 castle,
-                                 // 3 revisit without battle, 4 ship of the Gurg (0x80520DEC)
+        int mPlaceType;          // +0x0C, PLACE_TYPE_ (0x80520DEC)
         int mBoard;              // +0x10, board: 0 "MAIN", 1 "VOLNO", 2 "GURG"
         int mPartNo;             // +0x14, number in the name of the part
         LayoutPart* mPart;       // +0x18, in mParts

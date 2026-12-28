@@ -552,43 +552,43 @@ bool NandManager::IsActive() const {
 int NandManager::GetError(int result) const {
     switch (result) {
         case NAND_RESULT_OK:
-            return 0;
+            return ERROR_NONE;
         case NAND_RESULT_ACCESS:
-            return 1;
+            return ERROR_ACCESS;
         case NAND_RESULT_ALLOC_FAILED:
-            return 2;
+            return ERROR_ALLOC_FAILED;
         case NAND_RESULT_BUSY:
-            return 3;
+            return ERROR_BUSY;
         case NAND_RESULT_CORRUPT:
-            return 4;
+            return ERROR_CORRUPT;
         case NAND_RESULT_ECC_CRIT:
-            return 5;
+            return ERROR_ECC_CRIT;
         case NAND_RESULT_EXISTS:
-            return 6;
+            return ERROR_EXISTS;
         case NAND_RESULT_INVALID:
-            return 7;
+            return ERROR_INVALID;
         case NAND_RESULT_MAXBLOCKS:
-            return 8;
+            return ERROR_MAXBLOCKS;
         case NAND_RESULT_MAXFD:
-            return 9;
+            return ERROR_MAXFD;
         case NAND_RESULT_MAXFILES:
-            return 10;
+            return ERROR_MAXFILES;
         case NAND_RESULT_NOEXISTS:
-            return 11;
+            return ERROR_NOEXISTS;
         case NAND_RESULT_NOTEMPTY:
-            return 12;
+            return ERROR_NOTEMPTY;
         case NAND_RESULT_OPENFD:
-            return 13;
+            return ERROR_OPENFD;
         case NAND_RESULT_AUTHENTICATION:
-            return 14;
+            return ERROR_AUTHENTICATION;
         case NAND_RESULT_MAXDEPTH:
-            return 15;
+            return ERROR_MAXDEPTH;
         case NAND_RESULT_UNKNOWN:
-            return 16;
+            return ERROR_UNKNOWN;
         case NAND_RESULT_FATAL_ERROR:
-            return 17;
+            return ERROR_FATAL_ERROR;
         default:
-            return 16;
+            return ERROR_UNKNOWN;
     }
 }
 
@@ -762,13 +762,13 @@ void NandManager::FinishOperation(int result, int state) {
         case STATE_CHECK_END:
             if (result == NAND_RESULT_OK) {
                 if ((mCheckAnswer & NAND_CHECK_TOO_MANY_APP_BLOCKS) == NAND_CHECK_TOO_MANY_APP_BLOCKS) {
-                    mError = 18;
+                    mError = ERROR_TOO_MANY_APP_BLOCKS;
                 } else if ((mCheckAnswer & NAND_CHECK_TOO_MANY_APP_FILES) == NAND_CHECK_TOO_MANY_APP_FILES) {
-                    mError = 19;
+                    mError = ERROR_TOO_MANY_APP_FILES;
                 } else if ((mCheckAnswer & NAND_CHECK_TOO_MANY_USER_BLOCKS) == NAND_CHECK_TOO_MANY_USER_BLOCKS) {
-                    mError = 20;
+                    mError = ERROR_TOO_MANY_USER_BLOCKS;
                 } else if ((mCheckAnswer & NAND_CHECK_TOO_MANY_USER_FILES) == NAND_CHECK_TOO_MANY_USER_FILES) {
-                    mError = 21;
+                    mError = ERROR_TOO_MANY_USER_FILES;
                 } else {
                     mError = 0;
                 }
@@ -805,21 +805,21 @@ void NandManager::FinishOperation(int result, int state) {
             if (result < 0) {
                 mError = GetError(result);
             } else if (result != mOffset) {
-                mError = 5;
+                mError = ERROR_ECC_CRIT;
             }
             break;
         case STATE_READ_END:
             if (result < 0) {
                 mError = GetError(result);
             } else if (result != mSize) {
-                mError = 5;
+                mError = ERROR_ECC_CRIT;
             }
             break;
         case STATE_WRITE_END:
             if (result < 0) {
                 mError = GetError(result);
             } else if (result != mSize) {
-                mError = 5;
+                mError = ERROR_ECC_CRIT;
             }
             break;
         case STATE_SAFE_CANCEL_END:

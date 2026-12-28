@@ -97,8 +97,8 @@ EnemyQuarkStand::EnemyQuarkStand(atn::Task* parent, const gs::NpcSetPoint* point
     mUiDirectionL->SetTaskPause(1);
     mUiDirectionR = atn::D2A_Task::SetTask(this, "/data/d2anime/ui_direction_r.d2a", 0);
     mUiDirectionR->SetTaskPause(1);
-    GameTask::Order()->SetGlobalFlag(101, 1, 0);
-    GameTask::Order()->SetGlobalFlag(104, 1, 0);
+    GameTask::Order()->SetGlobalFlag(GLOBAL_FLAG_WALL_SLASH_LOW, 1, 0);
+    GameTask::Order()->SetGlobalFlag(GLOBAL_FLAG_WALL_SLASH_FAR, 1, 0);
     mColliCapsule.SetUpright(false);
     mCenterPosition.Set(0.0f, 0.0f, 0.0f);
     mIsHomingTarget = 1;

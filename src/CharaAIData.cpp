@@ -398,7 +398,7 @@ void PickData::SetState(BattleCharaTask* chara, int state) {
             mShownState = mState;
             break;
         case STATE_WATCH:
-            if (oldState != 3) {
+            if (oldState != STATE_NOTICE) {
                 chara->StartLookAround(60);
             }
             mApproachCount = 0;

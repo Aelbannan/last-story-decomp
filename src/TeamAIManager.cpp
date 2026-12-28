@@ -148,11 +148,11 @@ void TeamAIManager::CreateTeams() {
         AddChild(&mTeams[i], 0);
     }
     for (int i = 0; i < (int)scene->mFriendTeamList.size(); i++) {
-        mTeams[i].SetTeam(3, &scene->mFriendTeamList[i]);
+        mTeams[i].SetTeam(CharaTask::TYPE_FRIEND, &scene->mFriendTeamList[i]);
     }
     int offset = scene->mFriendTeamList.size();
     for (int i = 0; i < (int)scene->mEnemyTeamList.size(); i++) {
-        mTeams[offset + i].SetTeam(2, &scene->mEnemyTeamList[i]);
+        mTeams[offset + i].SetTeam(CharaTask::TYPE_ENEMY, &scene->mEnemyTeamList[i]);
     }
 }
 
@@ -304,16 +304,16 @@ void TeamAIManager::AddAimCharaCommand(const gs::Command* command) {
     TeamAI::Command cmd;
     cmd.mType = TeamAI::COMMAND_AIM_CHARA;
     switch (com->mTargetType) {
-    case 0:
+    case CharaTask::TYPE_PLAYER:
         cmd.mData.mAimChara.mTarget = PlayerManager::instance_->GetCharaTop();
         break;
-    case 1:
+    case CharaTask::TYPE_NPC:
         cmd.mData.mAimChara.mTarget = NpcManager::instance_->FindByScriptId(com->mTargetId);
         break;
-    case 2:
+    case CharaTask::TYPE_ENEMY:
         cmd.mData.mAimChara.mTarget = EnemyManager::instance_->FindByScriptId(com->mTargetId);
         break;
-    case 3:
+    case CharaTask::TYPE_FRIEND:
         cmd.mData.mAimChara.mTarget = PlayerManager::instance_->FindByScriptId(com->mTargetId);
         break;
     }
@@ -383,11 +383,11 @@ void TeamAIManager::Draw() {
 
     curY += lineH;
     draw->DrawFont(col1, curY, z, fontSize, fontSize, "Type", 0xD0FFFFAA, true, 1, 0.0f, false);
-    if (team->GetSide() == 1) {
+    if (team->GetSide() == CharaTask::TYPE_NPC) {
         draw->DrawFont(val1, curY, z, fontSize, fontSize, "NPC", 0xD0FFFFFF, true, 1, 0.0f, false);
-    } else if (team->GetSide() == 2) {
+    } else if (team->GetSide() == CharaTask::TYPE_ENEMY) {
         draw->DrawFont(val1, curY, z, fontSize, fontSize, "Enemy", 0xD0FFFFFF, true, 1, 0.0f, false);
-    } else if (team->GetSide() == 3) {
+    } else if (team->GetSide() == CharaTask::TYPE_FRIEND) {
         draw->DrawFont(val1, curY, z, fontSize, fontSize, "Friend", 0xD0FFFFFF, true, 1, 0.0f, false);
     }
     draw->DrawFont(col2, curY, z, fontSize, fontSize, "ID", 0xD0FFFFAA, true, 1, 0.0f, false);

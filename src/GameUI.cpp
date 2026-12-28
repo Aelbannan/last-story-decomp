@@ -1805,7 +1805,7 @@ void GameUI::UpdateScreen() {
                             mOneshotDatas[index].mAnim[type]->SetVariableString(
                                 "voiceMsg", GameTextList::GetInstance()->GetText(type + ID_ONESHOT_MAGICSTART));
                             if (type == OneshotParam::TYPE_SPELLBREAK) {
-                                mSoundFlags |= 0x40;
+                                mSoundFlags |= SOUND_SPELL_BREAK;
                             }
                         }
                     }

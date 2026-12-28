@@ -16,6 +16,32 @@ class D2A_Task;
 // of the enumerators are descriptive.
 class NandManager : public Task {
 public:
+    // Values of mError and mLastError. Those up to 17 are named after the NAND_RESULT_ of the SDK that give them, the
+    // others after the NAND_CHECK_ ones.
+    enum {
+        ERROR_NONE = 0,
+        ERROR_ACCESS = 1,
+        ERROR_ALLOC_FAILED = 2,
+        ERROR_BUSY = 3,
+        ERROR_CORRUPT = 4,
+        ERROR_ECC_CRIT = 5,  // also for a wrong number of bytes
+        ERROR_EXISTS = 6,
+        ERROR_INVALID = 7,
+        ERROR_MAXBLOCKS = 8,
+        ERROR_MAXFD = 9,
+        ERROR_MAXFILES = 10,
+        ERROR_NOEXISTS = 11,
+        ERROR_NOTEMPTY = 12,
+        ERROR_OPENFD = 13,
+        ERROR_AUTHENTICATION = 14,
+        ERROR_MAXDEPTH = 15,
+        ERROR_UNKNOWN = 16,
+        ERROR_FATAL_ERROR = 17,
+        ERROR_TOO_MANY_APP_BLOCKS = 18,
+        ERROR_TOO_MANY_APP_FILES = 19,
+        ERROR_TOO_MANY_USER_BLOCKS = 20,
+        ERROR_TOO_MANY_USER_FILES = 21
+    };
     // Every running operation is an even number, the callback sets the number after it.
     enum State {
         STATE_IDLE = 0,

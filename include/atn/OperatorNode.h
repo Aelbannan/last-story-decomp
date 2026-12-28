@@ -37,7 +37,7 @@ public:
             return 0.0f;
         }
     }
-    virtual int GetType() const { return 3; }
+    virtual int GetType() const { return TYPE_OPERATOR; }
 
     char GetOperator() const { return mOp; }
     BaseNode* GetLeft() const { return mLeft; }

@@ -102,6 +102,16 @@ public:
     void CopyFrameBuffer(Texture* texture);
     void SetDefaultState();  // 0x80071E04: the name is in LastWorld_tools.rso
 
+    // Values for SetBlendMode. Names descriptive, those of the modes of Material that have the same factors
+    // (BLEND_ALPHA is that of the modes "Semi").
+    enum {
+        BLEND_ALPHA = 0,
+        BLEND_ADD = 1,
+        BLEND_MULTIPLY = 2,
+        BLEND_SCREEN = 3,
+        BLEND_SUBTRACT = 4,
+        BLEND_SUBTRACT2 = 5
+    };
     void SetBlendMode(int blend);  // 0x80072914, the names are descriptive
     // 0x80074EC8, name descriptive: sets the texture coordinates and the TEV stages of a material. The flags add stages
     // for shadows (2 and 0x10), the texture of a light (4 and 8) and a projected texture (0x20);

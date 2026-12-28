@@ -138,7 +138,7 @@ int ActionAnimationPlay::Update(Action* action) {
     Sequence* sequence = action->GetSequence();
     int id = action->GetParamInt(0);
     AnimationData* data = sequence->mAnimations.Find(id);
-    if (data->GetType() == 1) {
+    if (data->GetType() == AnimationData::TYPE_D2A) {
         atn::D2A_Task* object = data->GetObject();
         if (atn::Pad::instance_ != 0) {
             int classic = atn::Pad::instance_->IsClassicController(atn::Pad::PORT_0);
@@ -160,7 +160,7 @@ int ActionAnimationPlay::Notify(Action* action, int mode) {
         float speed = action->GetParamFloat(1);
         int loop = action->GetParamInt(2);
         AnimationData* data = sequence->mAnimations.Find(id);
-        if (data->GetType() == 1) {
+        if (data->GetType() == AnimationData::TYPE_D2A) {
             atn::D2A_Task* object = data->GetObject();
             if (object->IsFreezeTask()) {
                 object->MeltTask();
@@ -180,7 +180,7 @@ int ActionAnimationPlay::Notify(Action* action, int mode) {
         action->GetSection();
         Sequence* sequence = action->GetSequence();
         AnimationData* data = sequence->mAnimations.Find(action->GetParamInt(0));
-        if (data->GetType() == 1) {
+        if (data->GetType() == AnimationData::TYPE_D2A) {
             atn::D2A_Task* object = data->GetObject();
             if (!object->IsFreezeTask()) {
                 object->FreezeTask();
@@ -860,7 +860,7 @@ int ActionMultiAudio::Notify(Action* action, int mode) {
 int ActionMultiAudio::Update(Action* action) {
     if (action->GetParamInt(0) == TYPE_PLAY) {
         if (Manager::s_Instance->IsMultiAudioLoading()) {
-            return 3;
+            return RESULT_WAIT;
         }
     }
     return 0;
@@ -951,7 +951,7 @@ int ActionMoviePlay::Update(Action* action) {
         if (!Manager::s_Instance->IsMovieWaiting()) {
             Manager::s_Instance->StartMovie();
         } else {
-            return 3;
+            return RESULT_WAIT;
         }
     } else if (data != 0) {
         atn::VideoTHP* player = data->GetPlayer();

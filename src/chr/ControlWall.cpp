@@ -35,7 +35,7 @@ ControlWallUp::ControlWallUp(CharaTask* owner, const atn::Vector3& position, con
     }
     mWallPosition = position - mDirection * 5.0f;
     mCursorPosition = mOwner->GetPosition() - mDirection * 30.0f;
-    if (GameTask::Order()->GetGlobalFlag(0x65) && mCursorPosition.y > 55.0f) {
+    if (GameTask::Order()->GetGlobalFlag(GLOBAL_FLAG_WALL_SLASH_LOW) && mCursorPosition.y > 55.0f) {
         mCursorPosition.y = 55.0f;
     }
     model->SetActiveSetNum(1);
@@ -68,12 +68,12 @@ int ControlWallUp::Execute() {
     if (mOwner->IsPlayer()) {
         float length = 90.0f;
         float angle = -(float)M_PI * 0.8f;
-        if (GameTask::Order()->GetGlobalFlag(0x68)) {
+        if (GameTask::Order()->GetGlobalFlag(GLOBAL_FLAG_WALL_SLASH_FAR)) {
             length *= 3.0f;
             angle = -(float)M_PI * 0.9f;
         }
         if (mMoveTimer <= 0.0f) {
-            if (GameTask::Order()->GetGlobalFlag(0x65) && mBasePosition.y > 55.0f) {
+            if (GameTask::Order()->GetGlobalFlag(GLOBAL_FLAG_WALL_SLASH_LOW) && mBasePosition.y > 55.0f) {
                 mBasePosition.y = 55.0f;
             }
             MoveCursor(0, 5.0f, length, angle);
@@ -140,7 +140,7 @@ int ControlWallUp::Execute() {
         mSlashNext = false;
         result = 1;
     }
-    if (result != 0 && !mSlashNext && GameTask::Order()->GetGlobalFlag(0x65)) {
+    if (result != 0 && !mSlashNext && GameTask::Order()->GetGlobalFlag(GLOBAL_FLAG_WALL_SLASH_LOW)) {
         mBasePosition.y = mCursorPosition.y = mStartHeight;
     }
     return result;

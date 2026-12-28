@@ -21,6 +21,7 @@
 #include "atn/StringUtil.h"
 #include "db/CharaParam.h"
 #include "db/ColorPalette.h"
+#include "db/Growth.h"
 #include "db/InitSetting.h"
 #include "db/ItemRare.h"
 #include "db/MapTable.h"
@@ -285,9 +286,9 @@ int Inventory::AddTreasureBoxItem(int treasureId, int showMessage, int index, co
             } else {
                 int id = treasure.mItemId;
                 int itemNum = treasure.mNum;
-                if (item->mUseType == 3 ||
+                if (item->mUseType == db::Item::USE_TYPE_INSTANT ||
                     (item->mFlags & db::Skill::FLAG_INSTANT_CONDITION) == db::Skill::FLAG_INSTANT_CONDITION) {
-                    // A trap: its skill hits the first player.
+                    // It takes effect at once: its skill hits the first player.
                     PlayerTask* target = PlayerManager::instance_->GetCharaTop();
                     const db::Skill* skill = item->mSkillId > 0 ? db::GetSkill(item->mSkillId) : 0;
                     if (target != 0 && skill != 0) {
@@ -1110,10 +1111,10 @@ void Inventory::UseDoping(const db::Item* item, int no) {
     } else {
         switch (type) {
             case db::itm::DOPING_TYPE_SKILL_GATHERING:
-                kind = 10;
+                kind = db::SKILL_GROWTH_GATHERING;
                 break;
             case db::itm::DOPING_TYPE_SKILL_HASTE:
-                kind = 28;
+                kind = db::SKILL_GROWTH_ACCELERATE;
                 break;
         }
     }

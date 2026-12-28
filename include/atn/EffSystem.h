@@ -337,6 +337,9 @@ public:
           mUsedParticleNum(0), mUnk54(0), mTrailNum(0), mVertexNum(0), mModelNum(0), mUsedLayers(0), mStepCount(0),
           mKind(eff::NB_EMIT::KIND_NONE), mDrawGroup(0), mBusy(0), mFadeNear(0), mFadeFar(0) {}
 
+    // Bits of mUsedLayers. Names from the layers of RenderManager in which the elements are drawn (see 0x8022D478).
+    enum { USED_LAYER_3D_OBJECT = 1, USED_LAYER_2D_OBJECT = 2, USED_LAYER_DEBUG = 4, USED_LAYER_REFLECT = 8 };
+
     void Create(int emitterNum, int particleNum, int lightNum);     // 0x8022B850, name descriptive: creates the lists
     void CreateTrails(unsigned int num);                            // 0x8022BEAC, name descriptive: number of trails
     void Destroy();                                                 // 0x8022C2A0, name descriptive: frees everything

@@ -252,17 +252,17 @@ void RemoveEndedAndCount(NB_EFF_DIRECTOR* director) {
             emitter->mFlags &= ~NB_EMIT::FLAG_SEEN;
             switch (emitter->mParam->mFlags & EffectParam::FLAG_LAYER_MASK) {
                 case EffectParam::FLAG_LAYER_1:
-                    director->mUsedLayers |= 1;
+                    director->mUsedLayers |= NB_EFF_DIRECTOR::USED_LAYER_3D_OBJECT;
                     break;
                 case EffectParam::FLAG_LAYER_2:
-                    director->mUsedLayers |= 2;
+                    director->mUsedLayers |= NB_EFF_DIRECTOR::USED_LAYER_2D_OBJECT;
                     break;
                 case EffectParam::FLAG_LAYER_MASK:
-                    director->mUsedLayers |= 4;
+                    director->mUsedLayers |= NB_EFF_DIRECTOR::USED_LAYER_DEBUG;
                     break;
             }
             if ((emitter->mFlags & NB_EMIT::FLAG_REFLECT) == NB_EMIT::FLAG_REFLECT) {
-                director->mUsedLayers |= 8;
+                director->mUsedLayers |= NB_EFF_DIRECTOR::USED_LAYER_REFLECT;
             }
             director->mUsedEmitterNum++;
         }
@@ -1141,7 +1141,7 @@ int InitParticle(const NB_EFF* sub, NB_EMIT* emitter, const EffectParam* param, 
     if ((param->mFlags & EffectParam::FLAG_LIGHT) != 0) {
         particle->mDrawFlags = 2;
     } else {
-        particle->mDrawFlags = 6;
+        particle->mDrawFlags = DRAW_NO_LIGHT | 2;
     }
     if ((param->mFlags & EffectParam::FLAG_FOG) != 0) {
         particle->mDrawFlags |= DRAW_FOG;
@@ -1167,20 +1167,20 @@ int InitParticle(const NB_EFF* sub, NB_EMIT* emitter, const EffectParam* param, 
             break;
     }
     switch (param->mBlendType) {
-        case 1:
-            particle->mDrawFlags |= 0x100;
+        case EffectParam::BLEND_TYPE_ADD:
+            particle->mDrawFlags |= DRAW_BLEND_ADD;
             break;
-        case 2:
-            particle->mDrawFlags |= 0x400;
+        case EffectParam::BLEND_TYPE_SUBTRACT:
+            particle->mDrawFlags |= DRAW_BLEND_SUBTRACT;
             break;
-        case 3:
-            particle->mDrawFlags |= 0x200;
+        case EffectParam::BLEND_TYPE_MULTIPLY:
+            particle->mDrawFlags |= DRAW_BLEND_MULTIPLY;
             break;
-        case 4:
-            particle->mDrawFlags |= 0x800;
+        case EffectParam::BLEND_TYPE_SCREEN:
+            particle->mDrawFlags |= DRAW_BLEND_SCREEN;
             break;
-        case 5:
-            particle->mDrawFlags |= 0x1000;
+        case EffectParam::BLEND_TYPE_SUBTRACT2:
+            particle->mDrawFlags |= DRAW_BLEND_SUBTRACT2;
             break;
     }
     if (sub->mEntries[param->mEntry].mKind == EffectEntry::KIND_TEXTURE_PAIR) {

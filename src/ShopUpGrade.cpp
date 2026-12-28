@@ -550,7 +550,7 @@ void ShopUpGrade::UpdateTopMenu() {
         case 4:
             if (GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_UPGRADE_TUTORIAL)) {
                 PlaySystemSe(2);
-                ShowQuestion(1, 2, 0);
+                ShowQuestion(1, QUESTION_FREE_UPGRADE, 0);
                 ChangeState(STATE_QUESTION);
             } else {
                 PlaySystemSe(2);
@@ -561,7 +561,7 @@ void ShopUpGrade::UpdateTopMenu() {
     } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_B)) {
         if (GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_UPGRADE_TUTORIAL)) {
             PlaySystemSe(2);
-            ShowQuestion(1, 2, 1);
+            ShowQuestion(1, QUESTION_FREE_UPGRADE, 1);
             ChangeState(STATE_QUESTION);
         } else {
             PlaySystemSe(2);
@@ -593,9 +593,9 @@ void ShopUpGrade::UpdateItemList() {
         if (message == 0) {
             PlaySystemSe(1);
             if (mTab == CATEGORY_CURSED_WEAPON) {
-                ShowQuestion(1, 1, 0);
+                ShowQuestion(1, QUESTION_UPGRADE_CURSE, 0);
             } else {
-                ShowQuestion(1, 0, 0);
+                ShowQuestion(1, QUESTION_UPGRADE, 0);
             }
             ChangeState(STATE_QUESTION);
         } else {

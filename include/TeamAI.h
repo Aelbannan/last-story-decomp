@@ -250,7 +250,7 @@ public:
     const gs::CharaTeam* mCharaTeam;     // +0x218: 0
     unsigned char mPointMemberNums[32];  // +0x21C: number of members at every point of a group
     unsigned char mPointMemberSum;       // +0x23C: sum of mPointMemberNums
-    unsigned char mSide;                 // +0x23D: 0xFF, 2 or 3 after 0x805AE270
+    unsigned char mSide;                 // +0x23D: 0xFF, CharaTask::TYPE_ENEMY or TYPE_FRIEND after 0x805AE270
     unsigned char mWaitFlags;            // +0x23E: 0; bit 0: waits until a movement is over
     unsigned char mAIType;               // +0x23F: 0, up to 2
     unsigned char mBattleMode;           // +0x240: 0, CharaAIData::mBattleMode of the members

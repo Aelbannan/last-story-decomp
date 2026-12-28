@@ -50,21 +50,21 @@ public:
     void SelectAction();                   // 0x8027F504, name descriptive: chooses the next action
     // 0x8027F69C, name descriptive: sound and smoke where a leg goes through a wall
     void UpdateWallEffect();
-    void UpdateJump();                     // 0x8027F8A8, name descriptive: action 4: jumps up
-    void UpdateNeedle();                   // 0x8027FA7C, name descriptive: action 5: needle attack
-    void UpdateRun();                      // 0x80280184, name descriptive: action 6: runs
-    void UpdateTurn();                     // 0x802805C8, name descriptive: action 9: turns
-    void StartCrow(CharaTask* target);     // 0x80281054, name descriptive: starts action 1
-    void StartTackle(CharaTask* target);   // 0x80281344, name descriptive: starts action 3
-    void StartJump(CharaTask* target, int next);  // 0x80281634, name descriptive: starts action 4
-    void StartNeedle(CharaTask* target);   // 0x80281924, name descriptive: starts action 5
-    // 0x80281ED8, name descriptive: starts action 7: runs to the first needle point
+    void UpdateJump();                     // 0x8027F8A8, name descriptive: ACTION_MODE_JUMP: jumps up
+    void UpdateNeedle();                   // 0x8027FA7C, name descriptive: ACTION_MODE_NEEDLE: needle attack
+    void UpdateRun();                      // 0x80280184, name descriptive: ACTION_MODE_RUN: runs
+    void UpdateTurn();                     // 0x802805C8, name descriptive: ACTION_MODE_TURN: turns
+    void StartCrow(CharaTask* target);     // 0x80281054, name descriptive: starts ACTION_MODE_CROW
+    void StartTackle(CharaTask* target);   // 0x80281344, name descriptive: starts ACTION_MODE_TACKLE
+    void StartJump(CharaTask* target, int next);  // 0x80281634, name descriptive: starts ACTION_MODE_JUMP
+    void StartNeedle(CharaTask* target);   // 0x80281924, name descriptive: starts ACTION_MODE_NEEDLE
+    // 0x80281ED8, name descriptive: starts ACTION_MODE_RUN_TO_NEEDLE_POINT: runs to the first needle point
     void StartRunToNeedlePoint();
-    // 0x80281F88, name descriptive: starts action 8: runs away along the outer points
+    // 0x80281F88, name descriptive: starts ACTION_MODE_RUN_AWAY: runs away along the outer points
     void StartRunAway();
-    // 0x802826A0, name descriptive: starts action 9 if the target is not in front
+    // 0x802826A0, name descriptive: starts ACTION_MODE_TURN if the target is not in front
     int StartTurn(CharaTask* target, int next);
-    void StartDeath();  // 0x802829DC, name descriptive: starts action 10: dies
+    void StartDeath();  // 0x802829DC, name descriptive: starts ACTION_MODE_DEATH: dies
 
     atn::LH_Binary mParamFile;       // +0x14B0, constructed at 0x8027C9C8
     int m1stNeedlePoint;             // +0x14B8, 0x8027CB08, id of the "1st_needle_point"

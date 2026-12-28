@@ -26,17 +26,22 @@ GameOverTask* gGameOverTask;
 namespace {
 
 const int sNoCheckPointTexts[4] = { 0x2762, 0x2766, 0x2765, 0x2762 };  // 0x8074DDF8, name descriptive
-const int sNoCheckPointItems[2] = { 1, 2 };  // 0x8074DE08, name descriptive: entries of menu kind 2
+// 0x8074DE08, name descriptive: entries of menu kind 2
+const int sNoCheckPointItems[2] = { GameOverTask::ITEM_LOAD, GameOverTask::ITEM_TITLE };
 const int sCheckPointTexts[4] = { 0x2764, 0x2766, 0x2765, 0x2762 };  // 0x8074DE10, name descriptive
-const int sCheckPointItems[3] = { 0, 1, 2 };  // 0x8074DE20, name descriptive: entries of menu kind 0
+// 0x8074DE20, name descriptive: entries of menu kind 0
+const int sCheckPointItems[3] = { GameOverTask::ITEM_CHECK_POINT, GameOverTask::ITEM_LOAD, GameOverTask::ITEM_TITLE };
 const int sRetryTexts[4] = { 0x2764, 0x2766, 0x2765, 0x2763 };  // 0x8074DE30, name descriptive: texts of menu kind 1
-const int sRetryItems[4] = { 0, 1, 2, 3 };  // 0x8074DE40, name descriptive: entries of menu kind 1
+const int sRetryItems[4] = { GameOverTask::ITEM_CHECK_POINT, GameOverTask::ITEM_LOAD, GameOverTask::ITEM_TITLE,
+                           GameOverTask::ITEM_RETRY };  // 0x8074DE40, name descriptive: entries of menu kind 1
 const int sNoLoadTexts[4] = { 0x2764, 0x2762, 0x2765, 0x2762 };  // 0x8074DE50, name descriptive: texts of menu kind 3
-const int sNoLoadItems[2] = { 0, 2 };  // 0x8074DE60, name descriptive: entries of menu kind 3
+// 0x8074DE60, name descriptive: entries of menu kind 3
+const int sNoLoadItems[2] = { GameOverTask::ITEM_CHECK_POINT, GameOverTask::ITEM_TITLE };
 const int sTitleOnlyTexts[4] = { 0x2762, 0x2762, 0x2765, 0x2762 };  // 0x8074DE68, name descriptive
-const int sTitleOnlyItems[1] = { 2 };  // 0x808857F8, name descriptive: entries of menu kind 4
+const int sTitleOnlyItems[1] = { GameOverTask::ITEM_TITLE };  // 0x808857F8, name descriptive: entries of menu kind 4
 const int sRevisitTexts[4] = { 0x2767, 0x2766, 0x2765, 0x2762 };  // 0x8074DE78, name descriptive: texts of menu kind 5
-const int sRevisitItems[3] = { 4, 1, 2 };  // 0x8074DE88, name descriptive: entries of menu kind 5
+// 0x8074DE88, name descriptive: entries of menu kind 5
+const int sRevisitItems[3] = { GameOverTask::ITEM_LEAVE_DUNGEON, GameOverTask::ITEM_LOAD, GameOverTask::ITEM_TITLE };
 
 }  // namespace
 
@@ -172,22 +177,22 @@ void GameOverTask::Execute() {
             return;
         }
         switch (mItems[mCursor]) {
-        case 0:
-        case 1:
+        case ITEM_CHECK_POINT:
+        case ITEM_LOAD:
             if (GameTask::instance_ != 0) {
                 GameTask::instance_->ContinueGame(0, GameLoadTask::GetSaveData(), 0);
             }
             break;
-        case 2:
+        case ITEM_TITLE:
             GameTask::instance_->DeleteTask();
             Sequence::instance_->SetNextSequence("Title");
             break;
-        case 3:
+        case ITEM_RETRY:
             if (GameTask::instance_ != 0) {
                 GameTask::instance_->ContinueGame(1, GameLoadTask::GetSaveData(), 0);
             }
             break;
-        case 4:
+        case ITEM_LEAVE_DUNGEON:
             if (GameTask::instance_ != 0) {
                 GameTask::instance_->SetGlobalFlag(GLOBAL_FLAG_LEAVE_DUNGEON, 1, 0);
                 GameTask::instance_->ContinueGame(0, 0, 1);
@@ -247,7 +252,7 @@ void GameOverTask::Execute() {
             }
             PlaySystemSe(3);
         } else if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_A)) {
-            if (mItems[mCursor] == 0 || mItems[mCursor] == 3) {
+            if (mItems[mCursor] == ITEM_CHECK_POINT || mItems[mCursor] == ITEM_RETRY) {
                 if (mLoadTask != 0) {
                     if (mLoadTask->mHasHeaders == 0) {
                         mLoadTask->StartReadHeaders(0);
@@ -259,7 +264,7 @@ void GameOverTask::Execute() {
                 }
                 PlaySystemSe(1);
                 return;
-            } else if (mItems[mCursor] == 1) {
+            } else if (mItems[mCursor] == ITEM_LOAD) {
                 SetState(STATE_LOAD_MENU);
                 PlaySystemSe(1);
                 return;
@@ -361,19 +366,19 @@ void GameOverTask::Execute() {
 
     int cursorIndex = 0;
     switch (mItems[mCursor]) {
-    case 0:
+    case ITEM_CHECK_POINT:
         cursorIndex = 0;
         break;
-    case 1:
+    case ITEM_LOAD:
         cursorIndex = 1;
         break;
-    case 2:
+    case ITEM_TITLE:
         cursorIndex = 2;
         break;
-    case 3:
+    case ITEM_RETRY:
         cursorIndex = 3;
         break;
-    case 4:
+    case ITEM_LEAVE_DUNGEON:
         cursorIndex = 0;
         break;
     }

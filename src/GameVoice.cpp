@@ -40,7 +40,7 @@ static atn::SoundCore* PrepareCore(const char* name, int startOffset) {
         return 0;
     }
     core->mPlayerParam = atn::SoundManager::instance_->GetPlayerParam(2);
-    core->mCategoryParam = atn::SoundManager::instance_->GetCategoryParam(8);
+    core->mCategoryParam = atn::SoundManager::instance_->GetCategoryParam(atn::SoundManager::CATEGORY_VOICE);
     core->SetStartOffset(startOffset);
     core->PrepareSound(name);
     return core;
@@ -55,7 +55,7 @@ static atn::SoundCore* PrepareCore(const char* name, const atn::Vector3& positio
         return 0;
     }
     core->mPlayerParam = atn::SoundManager::instance_->GetPlayerParam(2);
-    core->mCategoryParam = atn::SoundManager::instance_->GetCategoryParam(8);
+    core->mCategoryParam = atn::SoundManager::instance_->GetCategoryParam(atn::SoundManager::CATEGORY_VOICE);
     core->SetStartOffset(startOffset);
     core->PrepareSound(name, position);
     return core;
@@ -69,7 +69,7 @@ static atn::SoundCore* PrepareCore(unsigned int id, int startOffset) {
         return 0;
     }
     core->mPlayerParam = atn::SoundManager::instance_->GetPlayerParam(2);
-    core->mCategoryParam = atn::SoundManager::instance_->GetCategoryParam(8);
+    core->mCategoryParam = atn::SoundManager::instance_->GetCategoryParam(atn::SoundManager::CATEGORY_VOICE);
     core->SetStartOffset(startOffset);
     core->PrepareSound(id);
     return core;

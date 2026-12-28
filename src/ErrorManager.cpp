@@ -596,7 +596,7 @@ void ErrorManager::Update() {
                 atn::SequenceControl::m_pSequenceControl->SetTaskPause(0);
             }
             if (atn::SoundManager::instance_ != 0 && (mPauseFlags & PAUSE_SOUNDS) == PAUSE_SOUNDS) {
-                atn::SoundManager::instance_->SetPauseAll(0, 8, 9);
+                atn::SoundManager::instance_->SetPauseAll(0, atn::SoundManager::PAUSE_ERROR, 9);
             }
             if (atn::AudioDevice::instance_ != 0 && (mPauseFlags & PAUSE_REVERB) == PAUSE_REVERB) {
                 atn::AudioDevice::instance_->SetPauseSoundFx(0, 8, 0);
@@ -625,7 +625,7 @@ void ErrorManager::Update() {
                 mPauseFlags |= PAUSE_GAME;
             }
             if (atn::SoundManager::instance_ != 0) {
-                atn::SoundManager::instance_->SetPauseAll(1, 8, 0);
+                atn::SoundManager::instance_->SetPauseAll(1, atn::SoundManager::PAUSE_ERROR, 0);
                 mPauseFlags |= PAUSE_SOUNDS;
             }
             if (atn::AudioDevice::instance_ != 0) {

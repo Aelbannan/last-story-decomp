@@ -242,7 +242,7 @@ void GameBgm::LoadBgm(atn::Bgm* player, const char* name) {
         }
         previous = atn::SoundManager::instance_->mNextScope;
         atn::SoundManager::instance_->mNextCategory = atn::SoundManager::CATEGORY_BGM;
-        atn::SoundManager::instance_->mNextScope = 1;
+        atn::SoundManager::instance_->mNextScope = atn::SoundManager::SCOPE_GAME;
         atn::SoundManager::instance_->mRefuseSilent = 0;
         player->Load(name, startTime);
         atn::SoundManager::instance_->mNextCategory = atn::SoundManager::CATEGORY_NORMAL;
