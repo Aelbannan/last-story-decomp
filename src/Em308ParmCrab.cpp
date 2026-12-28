@@ -31,10 +31,6 @@ static inline void PlaySkill(SkillEffectManager* manager, const db::Skill* skill
     manager->fn_8059B670(skill, owner, target, position, rotation, scale, 0);
 }
 
-static inline bool IsHelpless(const CharaStatus& status) {
-    return (status.mUnk0C & 0x80000) == 0x80000 || (status.mUnk0C & 0x1000000) == 0x1000000;
-}
-
 inline int Em308ParmCrab::GetWaitTime() const {
     return mNeedleSkill != 0 ? mNeedleSkill->mEffect.mUnk54 : 90;
 }
@@ -342,7 +338,7 @@ void Em308ParmCrab::LoopExecute() {
 void Em308ParmCrab::Draw() {
     if (mModel.fn_80092954("em202_body") != 0 && mModel.fn_80092954("em202_tail") != 0) {
         atn::Color color(1.0f, 1.0f, 1.0f, 1.0f);
-        if (IsHelpless(mStatus)) {
+        if (mStatus.fn_80267B30()) {
             color = lbl_807C8398;
         }
         mUnk15E4 = Lerp(mUnk15E4, color, 0.15f);
@@ -369,7 +365,7 @@ void Em308ParmCrab::UpdateCollision() {
 }
 
 void Em308ParmCrab::Damaged(AttackInfo& info, int a) {
-    bool isHelpless = IsHelpless(mStatus);
+    bool isHelpless = mStatus.fn_80267B30();
     if (!isHelpless) {
         if (mActionMode == 8) {
             info.mUnk10 = lbl_807C7030;
@@ -566,7 +562,7 @@ void Em308ParmCrab::fn_802F97B8() {
             atn::Matrix3x4 matrix = atn::EulerMatrix(rotation);
             atn::Vector3 position = GetModel()->GetNodeMatrix("hips")->GetTranslation();
             atn::Vector3 direction(0.0f, 0.0f, 3.0f);
-            PSMTXMultVec(matrix.m, (const Vec*)&direction, (Vec*)&direction);
+            direction.fn_80011410(matrix);
             if (mNeedleSkill != 0) {
                 BattleTask::instance_->Throw(this, mNeedleSkill, position, direction, 0, 0, 0, 0.0f, 1.0f);
             }

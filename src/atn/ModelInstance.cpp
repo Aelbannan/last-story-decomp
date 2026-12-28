@@ -36,7 +36,6 @@ ModelInstance::~ModelInstance() {
 }
 
 void ModelInstance::fn_8009E6EC(int arg) {
-    (void)arg;
     const Sphere& sphere = mSphere;
     PushScene(mEntry->mModel);
     mEntry->mModel.mAttributes &= 0x42030;

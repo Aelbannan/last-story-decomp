@@ -238,9 +238,8 @@ int ControlKnockdown::VFunc01() {
             atn::Vector3 start(mOwner->mPosition);
             start.y += mOwner->mUnk614.mRadius;
             atn::Vector3 end(0.0f, 0.0f, 2.0f + mOwner->mUnk614.mRadius);
-            atn::Matrix3x4 matrix;
-            PSMTXRotRad(matrix.m, 'y', 3.1415927f + mUnk08.y);
-            PSMTXMultVec(matrix.m, (const Vec*)&end, (Vec*)&end);
+            atn::Matrix3x4 matrix = atn::RotMatrix('y', 3.1415927f + mUnk08.y);
+            end.fn_80011410(matrix);
             end += start;
             atn::ColliEntry entry;
             if (atn::ColliList::GetInstance()->fn_8004ED34(&entry, start, end,

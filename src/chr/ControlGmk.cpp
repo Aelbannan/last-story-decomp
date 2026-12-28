@@ -107,10 +107,9 @@ int ControlGmkCoffinGetUp::VFunc01() {
             model2.mMotionSets[0].mUnk20 = 1.0f;
             model2.SetMotion(0, 2, 1.0f, 0, 0, 0.1f, 1);
             model2.SetMotionSpeed(0, 1.0f);
-            atn::Matrix3x4 matrix;
             atn::Vector3 offset(-16.0f, 0.0f, -18.0f);
-            PSMTXRotRad(matrix.m, 'y', mOwner->mRotation.y);
-            PSMTXMultVec(matrix.m, (const Vec*)&offset, (Vec*)&offset);
+            atn::Matrix3x4 matrix = atn::RotMatrix('y', mOwner->mRotation.y);
+            offset.fn_80011410(matrix);
             atn::Vector3 position = mOwner->GetPosition() + offset;
             mOwner->SetPosition(position);
             mOwner->Update();
@@ -147,9 +146,8 @@ int ControlGmkTrapBat::VFunc01() {
 boost::function<void()> ControlGmkTrapBat::VFunc02() const {
     if ((mOwner->mStatus.mUnk0C & 0x20) == 0x20) {
         atn::Vector3 direction(0.0f, 0.0f, -0.01f);
-        atn::Matrix3x4 matrix;
-        PSMTXRotRad(matrix.m, 'y', mOwner->mRotation.y);
-        PSMTXMultVec(matrix.m, (const Vec*)&direction, (Vec*)&direction);
+        atn::Matrix3x4 matrix = atn::RotMatrix('y', mOwner->mRotation.y);
+        direction.fn_80011410(matrix);
         return boost::bind(&CharaTask::fn_8015E7A0, mOwner, direction, -1, false);
     }
     return ControlBase::VFunc02();

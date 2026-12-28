@@ -420,7 +420,7 @@ void Em203GreaterDaemon::DamagedSub(AttackInfo& info) {
             fn_80168E60();
         }
     }
-    if ((unsigned int)(mActionMode - 6) <= 6 && info.mSkill != 0 && info.mUnk44 == 2) {
+    if (mActionMode >= 6 && mActionMode <= 12 && info.mSkill != 0 && info.mUnk44 == 2) {
         const db::Skill* skill = db::GetSkill(info.mSkill->mEffect.mUnk58);
         if (info.mAttacker != 0 && skill != 0 && skill->mId != 0 && skill->mUnk02 != 7) {
             info.mUnk94 |= 0x20000000;

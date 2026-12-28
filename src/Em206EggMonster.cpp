@@ -569,8 +569,7 @@ void Em206EggMonster::StartJump() {
     mModel.mMotionSets[0].mUnk20 = 1.0f;
     mModel.SetMotionSpeed(0, 1.5f);
     mModel.SetMotion(0, 0x14D, 0.0f, 0, 0, 0.025f, 1);
-    CharaTask* target = mUnk1584;
-    atn::Vector3 direction = target->mPosition - mPosition;
+    atn::Vector3 direction = mUnk1584->GetPosition() - mPosition;
     mRotation.y = atn::fn_80011034(direction).y;
     mUnk15B4 = 0;
 }
@@ -741,8 +740,7 @@ void Em206EggMonster::fn_802C3EDC() {
     }
     fn_802C2BCC();
     if (mUnk1594 != 2) {
-        CharaTask* target = mUnk1584;
-        atn::Vector3 direction = target->mPosition - mPosition;
+        atn::Vector3 direction = mUnk1584->GetPosition() - mPosition;
         atn::Vector3 rotation = atn::fn_80011034(direction.GetNormalize());
         float angle = atn::NormalizeAngle(rotation.y - mRotation.y);
         float distance = direction.GetNormalize().fn_8000D3A4();

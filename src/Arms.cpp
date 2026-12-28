@@ -117,10 +117,6 @@ void Arms::fn_8004439C() {
     }
 }
 
-static inline const atn::Matrix3x4* GetNodeMatrix(const atn::ModelBase& model, int nodeNo) {
-    return nodeNo < 0 ? 0 : &model.mUnk008.mNodeMtx[nodeNo];
-}
-
 void Arms::VFunc02() {
     if (mState != 3) {
         VFunc01();
@@ -144,7 +140,7 @@ void Arms::VFunc03() {
 
 atn::Vector3 Arms::fn_80044BD4() const {
     if (mShotNodeNo >= 0) {
-        return GetNodeMatrix(mModel, mShotNodeNo)->GetTranslation();
+        return mModel.GetNodeMatrix(mShotNodeNo)->GetTranslation();
     }
     return mModel.mUnk008.mMtx.GetTranslation();
 }

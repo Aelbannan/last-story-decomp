@@ -176,6 +176,6 @@ private:
 
 }  // namespace MP
 
-extern int lbl_8087F5C8;  // counts the frames of the map choice
+extern unsigned int lbl_8087F5C8;  // counts the frames of the map choice
 
 #endif  // MP_D2AMPMENULOBBY_H

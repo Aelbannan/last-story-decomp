@@ -62,9 +62,9 @@ bool QuadrupedTask::Query() {
         }
         int node = mModel.GetNodeNoByName("lefthand", 0);
         if (node >= 0) {
-            const atn::Matrix3x4* foot = mUnk524 < 0 ? 0 : &mModel.mUnk008.mNodeMtx[mUnk524];
+            const atn::Matrix3x4* foot = mModel.GetNodeMatrix(mUnk524);
             atn::Vector3 base = foot->GetTranslation();
-            const atn::Matrix3x4* hand = node < 0 ? 0 : &mModel.mUnk008.mNodeMtx[node];
+            const atn::Matrix3x4* hand = mModel.GetNodeMatrix(node);
             atn::Vector3 position = hand->GetTranslation();
             mUnk14CC = position.y - base.y;
         }

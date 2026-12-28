@@ -83,7 +83,7 @@ bool GimmickManager::Query() {
 
 void GimmickManager::LoopExecute() {
     if (mSeTableLoading != 0) {
-        if ((mLoadSeTableTask->GetFlags() & 2) == 2) {
+        if (mLoadSeTableTask->IsQueriedTask()) {
             mLoadSeTableTask->DeleteTask();
             mLoadSeTableTask = 0;
             mSeTableLoading = 0;
@@ -96,7 +96,7 @@ void GimmickManager::Draw() {
 
 void GimmickManager::Start(const atn::Task* parent) {
     for (GimmickCommon* p = mHead; p != 0; p = p->mNext) {
-        if ((p->GetFlags() & 2) == 2) {
+        if (p->IsQueriedTask()) {
             if (parent == 0 || p->GetParent() == parent) {
                 p->Slot8();
             }

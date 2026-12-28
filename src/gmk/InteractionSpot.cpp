@@ -208,7 +208,7 @@ int InteractionSpot::ScriptTrigger(ScriptParam* param) {
         return 0;
     }
     value = param->mState;
-    if ((unsigned int)(value - 1) <= 1) {
+    if (value == 1 || value == 2) {
         mState = value;
     }
     return mState;

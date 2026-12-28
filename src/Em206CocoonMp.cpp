@@ -860,8 +860,7 @@ void Em206CocoonMp::fn_802BE2A0() {
         if (mModel.GetMotionFrame(0) >= 35.0f && mModel.GetMotionFrame(0) <= 46.0f) {
             const db::Skill* skill = db::GetSkill(0x5BE);
             fn_80144710();
-            int hitId = mUnk590;
-            BattleTask::instance_->Attack(0, 0, this, skill, hitId, 0.0f, 30, -1);
+            BattleTask::instance_->Attack(this, skill, mUnk590, 0.0f, 30, -1);
         }
         fn_802BC4EC(1.0f, atn::fn_80011034(front), 1.5f * (3.75f * time));
     }

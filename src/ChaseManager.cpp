@@ -28,10 +28,6 @@ static inline atn::Vector3 GetViewDirection(const atn::RenderManager* render) {
     return (render->mCamera.GetTarget() - render->mCamera.GetPosition()).GetNormalize();
 }
 
-static inline float LengthSquare(const atn::Vector3& v) {
-    return PSVECSquareMag((const Vec*)&v);
-}
-
 static inline void SetRotation(atn::Vector3& rotation, const atn::Vector3& direction) {
     rotation = direction;
     atn::DirectionToRotation(rotation);
@@ -309,7 +305,7 @@ PlayerTask* ChaseManager::GetTargetPlayer(const atn::Vector3& position) {
     float minDistance = 10000000000.0f;
     for (unsigned int i = 0; i < mPlayers.size(); i++) {
         PlayerTask* player = mPlayers[i];
-        float distance = LengthSquare(position - player->mPosition);
+        float distance = (position - player->mPosition).GetSquareLength();
         if (distance < minDistance) {
             nearest = player;
             minDistance = distance;

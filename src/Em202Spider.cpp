@@ -47,7 +47,7 @@ static inline void GetPartyCenter(atn::Vector3& position) {
 
 // Is condition 19 or 24 set.
 inline bool Em202Spider::IsGuardDisabled() const {
-    return (mStatus.mUnk0C & 0x80000) == 0x80000 || (mStatus.mUnk0C & 0x1000000) == 0x1000000;
+    return mStatus.fn_80267B30();
 }
 
 inline void Em202Spider::ResetAction() {
@@ -295,27 +295,21 @@ void Em202Spider::LoopExecute() {
                 if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
                     StartWait();
                 } else if (mModel.GetMotionFrame(0) >= 17.0f && mModel.GetMotionFrame(0) <= 22.0f) {
-                    int hitId = mUnk590;
-                    const db::Skill* skill = mUnk1508;
-                    BattleTask::instance_->Attack(0, 0, this, skill, hitId, 0.0f, 30, -1);
+                    BattleTask::instance_->Attack(this, mUnk1508, mUnk590, 0.0f, 30, -1);
                 }
                 break;
             case 2:
                 if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
                     StartWait();
                 } else if (mModel.GetMotionFrame(0) >= 18.0f && mModel.GetMotionFrame(0) <= 20.0f) {
-                    int hitId = mUnk590;
-                    const db::Skill* skill = mUnk150C;
-                    BattleTask::instance_->Attack(0, 0, this, skill, hitId, 0.0f, 30, -1);
+                    BattleTask::instance_->Attack(this, mUnk150C, mUnk590, 0.0f, 30, -1);
                 }
                 break;
             case 3:
                 if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
                     StartWait();
                 } else if (mModel.GetMotionFrame(0) >= 12.0f && mModel.GetMotionFrame(0) <= 17.0f) {
-                    int hitId = mUnk590;
-                    const db::Skill* skill = mUnk1510;
-                    BattleTask::instance_->Attack(0, 0, this, skill, hitId, 0.0f, 30, -1);
+                    BattleTask::instance_->Attack(this, mUnk1510, mUnk590, 0.0f, 30, -1);
                 }
                 break;
             case 4:
@@ -518,8 +512,7 @@ void Em202Spider::fn_8027EB14() {
         if (distance > 0.0001f) {
             rotation = atn::fn_80011034(move.GetNormalize());
         }
-        const CharaTask* target = mUnk14EC;
-        move = target->mPosition - mPosition;
+        move = mUnk14EC->GetPosition() - mPosition;
         move.y = 0.0f;
         float targetDistance = move.fn_8000D3A4();
         if (mActionMode == 7) {

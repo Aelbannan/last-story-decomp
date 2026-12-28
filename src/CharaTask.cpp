@@ -2952,16 +2952,6 @@ static inline bool IsSwordType(const CharaTask* chara) {
     return chara->mParam->mUnk11C == 0 || chara->mParam->mUnk11C == 1;
 }
 static inline bool IsPlayerType(int type) { return 0 <= type && type < 7; }
-// 0xAARRGGBB, the reverse of atn::Color::ToArgb.
-static inline atn::Color ToColor(unsigned int argb) {
-    return atn::Color((argb >> 16 & 0xFF) * (1.0f / 255.0f), (argb >> 8 & 0xFF) * (1.0f / 255.0f),
-                      (argb & 0xFF) * (1.0f / 255.0f), (argb >> 24) * (1.0f / 255.0f));
-}
-
-static inline const atn::Matrix3x4* GetNodeMatrix(const atn::ModelBase& model, int nodeNo) {
-    return nodeNo < 0 ? 0 : &model.mUnk008.mNodeMtx[nodeNo];
-}
-
 // Leaves the zero vector alone.
 static inline void SafeNormalize(atn::Vector3& v) {
     if (!(atn::fn_80011220(v.GetSquareLength()) < FLT_EPSILON)) {
@@ -5674,7 +5664,7 @@ static int fn_80151270(const CharaTask* chara) {
 
 // 0x801513D0
 void CharaTask::Damaged(AttackInfo& info, int a) {
-    if ((mFlags & 1) != 1 || fn_8021AA48(info.mSkill)) {
+    if (!IsDeletedTask() || fn_8021AA48(info.mSkill)) {
         fn_80151448(info);
         DamagedSub(info);
     }
@@ -8863,8 +8853,8 @@ void CharaTask::fn_80175B18(float distance) {
                         mSightControl.fn_80129978(&player->mModel, "neck", lbl_807C7030, 0.3f);
                         priority = 1;
                     } else {
-                        atn::Vector3 head = GetNodeMatrix(mModel, mUnk520)->GetTranslation();
-                        atn::Vector3 playerHead = GetNodeMatrix(player->mModel, player->mUnk520)->GetTranslation();
+                        atn::Vector3 head = mModel.GetNodeMatrix(mUnk520)->GetTranslation();
+                        atn::Vector3 playerHead = player->mModel.GetNodeMatrix(player->mUnk520)->GetTranslation();
                         atn::Vector3 side = head - playerHead;
                         side.y = 0.0f;
                         side.fn_800F7FF0();
@@ -9648,7 +9638,7 @@ unsigned int CharaTask::fn_80179D44() const {
 // 0x80179EBC
 bool CharaTask::fn_80179EBC(int voice) const {
     const Config* config = Config::instance_;
-    if ((mType == 0 && config->mPlayer.mPlayableVoice == 0) || (mFlags & 4) == 4 || fn_8013C404(0x2000) ||
+    if ((mType == 0 && config->mPlayer.mPlayableVoice == 0) || IsFreezeTask() || fn_8013C404(0x2000) ||
         mUnkC54 == 0) {
         return false;
     }
@@ -9743,7 +9733,7 @@ int CharaTask::fn_8017A450() {
 void CharaTask::fn_8017A504() {
     mUnk54C |= 0x200000;
     if (gmk::Ocean::GetInstance() != 0) {
-        const atn::Matrix3x4* matrix = GetNodeMatrix(mModel, mUnk520);
+        const atn::Matrix3x4* matrix = mModel.GetNodeMatrix(mUnk520);
         gmk::Ocean* ocean = gmk::Ocean::GetInstance();
         float height = matrix->GetTranslation().y - mPosition.y;
         atn::Vector3 position = ocean->fn_804188A0(mPosition);
@@ -9769,11 +9759,11 @@ void CharaTask::fn_8017A5D8(int enable) {
         if (BattleTask::instance_ != 0) {
             atn::Color color;
             if (mStatus.fn_80134270()) {
-                color = ToColor(Config::instance_->mHate.mLineColorMagic);
+                color = atn::Color(Config::instance_->mHate.mLineColorMagic);
             } else if (mStatus.fn_80134250()) {
-                color = ToColor(Config::instance_->mHate.mLineColorArcher);
+                color = atn::Color(Config::instance_->mHate.mLineColorArcher);
             } else {
-                color = ToColor(Config::instance_->mHate.mLineColorSword);
+                color = atn::Color(Config::instance_->mHate.mLineColorSword);
             }
             BattleTask::instance_->fn_801065F4(this, &mModel, color);
         }
@@ -9891,9 +9881,8 @@ void CharaTask::fn_8017AC44(int clear) {
         mUnk584 = 0.0f;
         mUnkF1C = 0;
         atn::Vector3 direction = fn_8014052C();
-        atn::Matrix3x4 matrix;
-        PSMTXRotRad(matrix.m, 'y', -1.5707964f);
-        PSMTXMultVec(matrix.m, (const Vec*)&direction, (Vec*)&direction);
+        atn::Matrix3x4 matrix = atn::RotMatrix('y', -1.5707964f);
+        direction.fn_80011410(matrix);
         direction *= 5.0f;
         mUnk574 = direction;
         if (clear != 0) {
@@ -10055,8 +10044,7 @@ void CharaTask::GetMeteorShootPositions(atn::Vector3* positions, const atn::Vect
 // 0x8017C4C4
 atn::Vector3 CharaTask::GetMeteorCameraTargetOffset(float a) const {
     atn::Vector3 target = mPosition + atn::Vector3(0.0f, GetUnk5B4() * 0.6f, 0.0f);
-    atn::Matrix3x4 matrix;
-    PSMTXRotRad(matrix.m, 'y', a);
+    atn::Matrix3x4 matrix = atn::RotMatrix('y', a);
     return target;
 }
 

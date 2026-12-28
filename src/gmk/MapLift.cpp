@@ -280,7 +280,7 @@ int MapLift::ScriptTrigger(ScriptParam* param) {
         return 0;
     }
     mState = param->mState;
-    if ((unsigned int)mState > 12) {
+    if (mState < 0 || mState > 12) {
         mState = 0;
     }
     fn_8042AE60(mState);

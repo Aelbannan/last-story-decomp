@@ -52,6 +52,7 @@ public:
 
     // Inlined in 0x8014EF48, the names are descriptive.
     void SetParentMtx(const atn::Matrix3x4* mtx) { mParentMtx = mtx; }
+    atn::ModelBase* GetModel() { return &mModel; }
     void SetMtx(const atn::Matrix3x4& mtx) { mMtx = mtx; }
 
     // Weak functions in the game, names unknown.

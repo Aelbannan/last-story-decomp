@@ -74,7 +74,7 @@ void Em006DarkMaster::LoopExecute() {
         fn_802549C8();
     }
     fn_8014C540();
-    if ((mFlags & 1) != 1 && !mUnk12A4_02) {
+    if (!IsDeletedTask() && !mUnk12A4_02) {
         Update();
     }
 }
@@ -262,7 +262,7 @@ void Em006DarkMaster::vfunc64() {
                     if (mAIData.mTarget != 0) {
                         atn::Vector3 toTarget = mAIData.mTarget->mPosition - mPosition;
                         if (!(fabsf(toTarget.GetSquareLength()) < FLT_EPSILON)) {
-                            PSVECNormalize((const Vec*)&toTarget, (Vec*)&toTarget);
+                            toTarget.fn_800F7FF0();
                         }
                         mRotation = atn::fn_80011034(toTarget);
                     }

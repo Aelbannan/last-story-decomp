@@ -408,8 +408,7 @@ void Em202ForestSpider::vfunc61() {
         if (distance > 0.0001f) {
             rotation = atn::fn_80011034(move.GetNormalize());
         }
-        const CharaTask* target = mUnk14D4;
-        move = target->mPosition - mPosition;
+        move = mUnk14D4->GetPosition() - mPosition;
         move.y = 0.0f;
         float targetDistance = move.fn_8000D3A4();
         move.fn_800F7FF0();

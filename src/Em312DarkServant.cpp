@@ -142,7 +142,7 @@ void Em312DarkServant::LoopExecute() {
         vfunc63();
     }
     fn_8014C540();
-    if ((mFlags & 1) != 1 && !mUnk12A4_02) {
+    if (!IsDeletedTask() && !mUnk12A4_02) {
         Update();
     }
 }

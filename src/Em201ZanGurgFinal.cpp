@@ -836,8 +836,7 @@ void Em201ZanGurgFinal::fn_802684C0() {
         }
         const db::Skill* skill = db::GetSkill(0x60E);
         fn_80144710();
-        int hitId = mUnk590;
-        BattleTask::GetInstance()->Attack(0, 0, this, skill, hitId, 0.0f, 30, -1);
+        BattleTask::GetInstance()->Attack(this, skill, mUnk590, 0.0f, 30, -1);
     }
 }
 
@@ -893,24 +892,21 @@ void Em201ZanGurgFinal::fn_80268CB4() {
         }
         const db::Skill* skill = db::GetSkill(0x610);
         fn_80144710();
-        int hitId = mUnk590;
-        BattleTask::GetInstance()->Attack(0, 0, this, skill, hitId, 0.0f, 30, -1);
+        BattleTask::GetInstance()->Attack(this, skill, mUnk590, 0.0f, 30, -1);
     } else if (mModel.GetMotionFrame(0) >= 44.0f && mModel.GetMotionFrame(0) <= 46.0f) {
         if (mUnk14EC > 0 && mUnk14BC == 45) {
             fn_8026F9BC("rightwepoint");
         }
         const db::Skill* skill = db::GetSkill(0x611);
         fn_80144710();
-        int hitId = mUnk590;
-        BattleTask::GetInstance()->Attack(0, 0, this, skill, hitId, 0.0f, 30, -1);
+        BattleTask::GetInstance()->Attack(this, skill, mUnk590, 0.0f, 30, -1);
     } else if (mModel.GetMotionFrame(0) >= 70.0f && mModel.GetMotionFrame(0) <= 73.0f) {
         if (mUnk14EC > 0 && mUnk14BC == 72) {
             fn_8026F9BC("rightwepoint");
         }
         const db::Skill* skill = db::GetSkill(0x612);
         fn_80144710();
-        int hitId = mUnk590;
-        BattleTask::GetInstance()->Attack(0, 0, this, skill, hitId, 0.0f, 30, -1);
+        BattleTask::GetInstance()->Attack(this, skill, mUnk590, 0.0f, 30, -1);
     }
     int fps = Config::instance_->mUnk030;
     float gravity = -98.1f / (fps * fps);
@@ -935,8 +931,7 @@ void Em201ZanGurgFinal::fn_80269168() {
         }
         const db::Skill* skill = db::GetSkill(0x613);
         fn_80144710();
-        int hitId = mUnk590;
-        BattleTask::GetInstance()->Attack(0, 0, this, skill, hitId, 0.0f, 30, -1);
+        BattleTask::GetInstance()->Attack(this, skill, mUnk590, 0.0f, 30, -1);
     }
 }
 
@@ -1071,8 +1066,7 @@ void Em201ZanGurgFinal::fn_8026A010() {
         }
         const db::Skill* skill = db::GetSkill(0x615);
         fn_80144710();
-        int hitId = mUnk590;
-        BattleTask::GetInstance()->Attack(0, 0, this, skill, hitId, 0.0f, 30, -1);
+        BattleTask::GetInstance()->Attack(this, skill, mUnk590, 0.0f, 30, -1);
     } else if (mUnk14C4 == 2) {
         speed = 0.966666639f;
         if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
@@ -1080,8 +1074,7 @@ void Em201ZanGurgFinal::fn_8026A010() {
         } else if (mModel.GetMotionFrame(0) <= 15.0f) {
             const db::Skill* skill = db::GetSkill(0x615);
             fn_80144710();
-            int hitId = mUnk590;
-            BattleTask::GetInstance()->Attack(0, 0, this, skill, hitId, 0.0f, 30, -1);
+            BattleTask::GetInstance()->Attack(this, skill, mUnk590, 0.0f, 30, -1);
         }
     }
     atn::Vector3 move = mUnk1530 * speed;
@@ -1176,8 +1169,7 @@ void Em201ZanGurgFinal::fn_8026A628() {
         }
         const db::Skill* skill = db::GetSkill(0x61C);
         fn_80144710();
-        int hitId = mUnk590;
-        BattleTask::GetInstance()->Attack(0, 0, this, skill, hitId, 0.0f, 30, -1);
+        BattleTask::GetInstance()->Attack(this, skill, mUnk590, 0.0f, 30, -1);
     }
 }
 
@@ -1451,8 +1443,7 @@ void Em201ZanGurgFinal::fn_8026D0F8(int state) {
     case 0: {
         mUnk1624->SetParentMtx(0);
         const atn::Matrix3x4* hand = mModel.GetNodeMatrix("rightwepoint");
-        Arms* arms = mUnk1624;
-        arms->mModel.fn_80316E38(*hand);
+        mUnk1624->GetModel()->fn_80316E38(*hand);
         mUnk1668 = 0.0f;
         mUnk166C = mUnk1624->fn_8026615C()->fn_80266154().GetTranslation();
         atn::Vector3 direction = mUnk14B8->GetPosition() - mUnk166C;
@@ -1478,12 +1469,10 @@ void Em201ZanGurgFinal::fn_8026D0F8(int state) {
         mUnk1624->SetParentMtx(0);
         if (prevState == 3) {
             const atn::Matrix3x4* hand = player->GetModel()->GetNodeMatrix("rightwepoint");
-            Arms* arms = mUnk1624;
-            arms->mModel.fn_80316E38(*hand);
+            mUnk1624->GetModel()->fn_80316E38(*hand);
         } else {
             const atn::Matrix3x4* hand = mModel.GetNodeMatrix("rightwepoint");
-            Arms* arms = mUnk1624;
-            arms->mModel.fn_80316E38(*hand);
+            mUnk1624->GetModel()->fn_80316E38(*hand);
         }
         mUnk1668 = 0.0f;
         mUnk166C = mUnk1624->fn_8026615C()->fn_80266154().GetTranslation();
@@ -1577,8 +1566,7 @@ void Em201ZanGurgFinal::fn_8026DB8C() {
         atn::Matrix3x4 matrix;
         PSMTXTrans(matrix.m, swordPosition.x, swordPosition.y, swordPosition.z);
         matrix.RotateYXZ(rotation);
-        Arms* arms = mUnk1624;
-        arms->mModel.fn_80316E38(matrix);
+        mUnk1624->GetModel()->fn_80316E38(matrix);
         if (check) {
             atn::ColliEntry entry;
             if (lbl_8087EE98->fn_8004ED34(&entry, prevPosition, position, 2, &mColliCapsule, 0) &&
@@ -1659,8 +1647,7 @@ void Em201ZanGurgFinal::fn_8026DB8C() {
         atn::Matrix3x4 matrix;
         PSMTXTrans(matrix.m, position.x, position.y, position.z);
         matrix.RotateX(2.98451304f + mUnk1664);
-        Arms* arms = mUnk1624;
-        arms->mModel.fn_80316E38(matrix);
+        mUnk1624->GetModel()->fn_80316E38(matrix);
         break;
     }
     case 2: {

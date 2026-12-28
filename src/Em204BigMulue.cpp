@@ -187,7 +187,7 @@ void Em204BigMulue::LoopExecute() {
         UpdateDamageColliPosition();
     }
     fn_8014C540();
-    if ((mFlags & 1) != 1 && !GetUnk12A4_02()) {
+    if (!IsDeletedTask() && !GetUnk12A4_02()) {
         Update();
     }
     if (mActionMode == 14 && mAction.mState == 4) {
@@ -239,7 +239,7 @@ int Em204BigMulue::vfunc65(AttackInfo& info) {
     } else {
         info.mUnk48 = 1;
     }
-    bool isGuard = (mStatus.mUnk0C & 0x80000) == 0x80000 || (mStatus.mUnk0C & 0x1000000) == 0x1000000;
+    bool isGuard = mStatus.fn_80267B30();
     if (isGuard) {
         info.mUnk48 = 0;
     }
@@ -805,7 +805,7 @@ int Em204BigMulue::fn_802B0430(int mode, float* distance) {
     atn::Vector3 start = mPosition;
     atn::Vector3 end(0.0f, 0.0f, 300.0f);
     atn::Matrix3x4 matrix = atn::EulerMatrix(mRotation);
-    PSMTXMultVec(matrix.m, (const Vec*)&end, (Vec*)&end);
+    end.fn_80011410(matrix);
     end += mPosition;
     start.y += 15.0f;
     end.y += 15.0f;
@@ -877,9 +877,8 @@ int Em204BigMulue::fn_802B0D90(atn::Vector3* offset) {
         atn::Vector3 direction(0.0f, 0.0f, 300.0f);
         start = mPosition;
         start.y += 20.0f;
-        atn::Matrix3x4 matrix;
-        PSMTXRotRad(matrix.m, 'y', angle);
-        PSMTXMultVec(matrix.m, (const Vec*)&direction, (Vec*)&direction);
+        atn::Matrix3x4 matrix = atn::RotMatrix('y', angle);
+        direction.fn_80011410(matrix);
         if (!lbl_8087EE98->fn_8004D314(&hit, start, direction, shape.mRadius, 0x80000000, 0, 0)) {
             break;
         }
@@ -946,7 +945,7 @@ bool Em204BigMulue::fn_802B12D8(const atn::Vector3* target, float rate, float li
         direction = mAIData.mTarget->GetPosition() - mPosition;
     }
     if (!(fabsf(direction.GetSquareLength()) < FLT_EPSILON)) {
-        PSVECNormalize((const Vec*)&direction, (Vec*)&direction);
+        direction.fn_800F7FF0();
     }
     float targetAngle = atn::fn_80011034(direction).y;
     float current = mRotation.y;
@@ -992,7 +991,7 @@ void Em204BigMulue::fn_802B17AC(float distance, float frame, float speed) {
     }
     atn::Vector3 move(0.0f, 0.0f, speed * (distance / frame));
     atn::Matrix3x4 matrix = atn::EulerMatrix(mRotation);
-    PSMTXMultVec(matrix.m, (const Vec*)&move, (Vec*)&move);
+    move.fn_80011410(matrix);
     mPosition += move;
 }
 

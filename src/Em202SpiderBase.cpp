@@ -44,7 +44,7 @@ inline float Em202SpiderBase::GetTackleDistance() const {
 
 // Is condition 19 or 24 set.
 inline bool Em202SpiderBase::IsGuardDisabled() const {
-    return (mStatus.mUnk0C & 0x80000) == 0x80000 || (mStatus.mUnk0C & 0x1000000) == 0x1000000;
+    return mStatus.fn_80267B30();
 }
 
 inline void Em202SpiderBase::ResetAction() {
@@ -413,8 +413,7 @@ void Em202SpiderBase::fn_802847CC() {
         if (distance > 0.0001f) {
             rotation = atn::fn_80011034(move.GetNormalize());
         }
-        const CharaTask* target = mUnk1580;
-        move = target->mPosition - mPosition;
+        move = mUnk1580->GetPosition() - mPosition;
         move.y = 0.0f;
         move.fn_800F7FF0();
         atn::DirectionToRotation(move);
@@ -522,7 +521,7 @@ void Em202SpiderBase::fn_80285064() {
                     atn::Matrix3x4 matrix = atn::EulerMatrix(rotation);
                     atn::Vector3 position = GetModel()->GetNodeMatrix("hips")->GetTranslation();
                     atn::Vector3 direction(0.0f, 0.0f, 3.0f);
-                    PSMTXMultVec(matrix.m, (const Vec*)&direction, (Vec*)&direction);
+                    direction.fn_80011410(matrix);
                     if (mNeedle != 0) {
                         BattleTask::instance_->Throw(this, mNeedle, position, direction, 0, 0, 0, 0.0f, 1.0f);
                     }
@@ -638,8 +637,7 @@ void Em202SpiderBase::fn_80285FA0() {
         } else if (mUnk158C == 2) {
             distance *= distance / tackleDistance;
         }
-        const CharaTask* target = mUnk1580;
-        mRotation.y = atn::fn_80011034(target->mPosition - mPosition).y;
+        mRotation.y = atn::fn_80011034(mUnk1580->GetPosition() - mPosition).y;
         fn_801426A4(distance, rotation, mMoveSpeed * rate);
         mUnk1590--;
     }

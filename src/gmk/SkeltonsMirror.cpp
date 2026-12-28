@@ -66,8 +66,7 @@ void SkeltonsMirror::Slot8() {
         Update(*GetCurrentModel(), 1);
     }
     mState = 1;
-    atn::ColliObject* colli = &mColli;
-    colli->SetMatrix(mModel.mUnk008.mMtx);
+    mColli.SetMatrix(mModel.mUnk008.mMtx);
     mColli.ClearFlags(1);
 }
 
@@ -75,7 +74,7 @@ void SkeltonsMirror::LoopExecute() {
     if (mState == 0) {
         Slot8();
     }
-    if ((unsigned int)mState > 2) {
+    if (mState < 0 || mState > 2) {
         if (GetCurrentModel() != 0) {
             Update(*GetCurrentModel(), 1);
         }
@@ -83,7 +82,7 @@ void SkeltonsMirror::LoopExecute() {
 }
 
 void SkeltonsMirror::Draw() {
-    if ((unsigned int)mState > 2) {
+    if (mState < 0 || mState > 2) {
         mModel.DrawRegister();
     }
 }

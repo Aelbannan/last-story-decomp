@@ -30,11 +30,9 @@ ControlShoot::ControlShoot(CharaTask* owner, int skillId, const atn::Vector3& po
         model.SetMotion(0, mUnk24 == 0x25 ? MOTION_SHOOT_FROM_25 : MOTION_SHOOT_FROM_26, 1.0f, 0, 1, 0.1f, 1);
         if (pushBack) {
             atn::Vector3 push(0.0f, 0.0f, -2.0f);
-            atn::Matrix3x4 matrix;
-            PSMTXRotRad(matrix.m, 'y', mOwner->mRotation.y);
-            PSMTXMultVec(matrix.m, (const Vec*)&push, (Vec*)&push);
-            CharaTask* chara = mOwner;
-            chara->mUnk6B8 = push;
+            atn::Matrix3x4 matrix = atn::RotMatrix('y', mOwner->mRotation.y);
+            push.fn_80011410(matrix);
+            mOwner->SetUnk6B8(push);
         }
         break;
     case 0x1A9:
@@ -85,17 +83,15 @@ ControlShoot::ControlShoot(CharaTask* owner, int skillId, const atn::Vector3& po
     } else if (mOwner->mCharaId == 700023) {
         BattleTask::instance_->Throw(mOwner, mSkill, mUnk0C, mUnk18, 0, 0, 0, 0.0f, 1.0f);
         {
-            atn::Matrix3x4 matrix;
-            PSMTXRotRad(matrix.m, 'y', 0.15f * M_PI);
+            atn::Matrix3x4 matrix = atn::RotMatrix('y', 0.15f * M_PI);
             atn::Vector3 direction(mUnk18);
-            PSMTXMultVec(matrix.m, (const Vec*)&direction, (Vec*)&direction);
+            direction.fn_80011410(matrix);
             BattleTask::instance_->Throw(mOwner, mSkill, mUnk0C, direction, 0, 0, 0, 0.0f, 1.0f);
         }
         {
-            atn::Matrix3x4 matrix;
-            PSMTXRotRad(matrix.m, 'y', -0.15f * M_PI);
+            atn::Matrix3x4 matrix = atn::RotMatrix('y', -0.15f * M_PI);
             atn::Vector3 direction(mUnk18);
-            PSMTXMultVec(matrix.m, (const Vec*)&direction, (Vec*)&direction);
+            direction.fn_80011410(matrix);
             BattleTask::instance_->Throw(mOwner, mSkill, mUnk0C, direction, 0, 0, 0, 0.0f, 1.0f);
         }
     } else {

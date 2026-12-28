@@ -3165,7 +3165,7 @@ void GameTask::fn_80370094(int no) {
 
 // 0x80370174
 int GameTask::GetGlobalFlag(int index) const {
-    if ((unsigned int)index > GLOBAL_FLAG_LAST) {
+    if (index < 0 || index > GLOBAL_FLAG_LAST) {
         if (atn::ErrorMessage::instance_ != 0) {
             char text[0x100];
             sprintf(text, "GetGlobalFlag:Index Out Of Bounds! %d", index);
@@ -3205,7 +3205,7 @@ static void fn_803701E0(PlayerTask* player, int no, int enable) {
 
 // 0x80370320
 void GameTask::SetGlobalFlag(int index, int value, int arg2) {
-    if ((unsigned int)index > GLOBAL_FLAG_LAST) {
+    if (index < 0 || index > GLOBAL_FLAG_LAST) {
         if (atn::ErrorMessage::instance_ != 0) {
             char text[0x100];
             sprintf(text, "SetGlobalFlag:Index Out Of Bounds! %d", index);
@@ -3295,7 +3295,7 @@ void GameTask::SetGlobalFlag(int index, int value, int arg2) {
 
 // 0x80370A78
 int GameTask::GetLocalFlag(int index) const {
-    if ((unsigned int)index > LOCAL_FLAG_LAST) {
+    if (index < 0 || index > LOCAL_FLAG_LAST) {
         if (atn::ErrorMessage::instance_ != 0) {
             char text[0x100];
             sprintf(text, "GetLocalFlag:Index Out Of Bounds! %d", index);
@@ -3308,7 +3308,7 @@ int GameTask::GetLocalFlag(int index) const {
 
 // 0x80370AE4
 void GameTask::SetLocalFlag(int index, int value) {
-    if ((unsigned int)index > LOCAL_FLAG_LAST) {
+    if (index < 0 || index > LOCAL_FLAG_LAST) {
         if (atn::ErrorMessage::instance_ != 0) {
             char text[0x100];
             sprintf(text, "SetLocalFlag:Index Out Of Bounds! %d", index);

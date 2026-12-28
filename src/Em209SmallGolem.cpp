@@ -195,8 +195,7 @@ void Em209SmallGolem::LoopExecute() {
             if (mModel.GetMotionFrame(0) >= 17.0f && mModel.GetMotionFrame(0) <= 19.0f) {
                 fn_80144710();
                 const db::Skill* skill = db::GetSkill(mUnk1510);
-                int hitId = mUnk590;
-                BattleTask::instance_->Attack(0, 0, this, skill, hitId, 0.0f, 30, -1);
+                BattleTask::instance_->Attack(this, skill, mUnk590, 0.0f, 30, -1);
             }
             if (mDebugDisp) {
                 const db::Skill* skill = db::GetSkill(mUnk1510);

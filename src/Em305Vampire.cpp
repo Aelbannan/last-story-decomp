@@ -21,12 +21,6 @@
 #include "gmk/ScriptParam.h"
 #include "gs/NpcSetPoint.h"
 
-static inline atn::Vector3 Rotate(const atn::Matrix3x4& matrix, const atn::Vector3& v) {
-    atn::Vector3 result(v);
-    PSMTXMultVec(matrix.m, (const Vec*)&result, (Vec*)&result);
-    return result;
-}
-
 static inline void ChangeMusic(int no, int a) {
     if (lbl_8087F610 != 0) {
         lbl_8087F610->fn_804DA490(no);
@@ -472,9 +466,7 @@ void Em305Vampire::fn_802EAC70() {
     }
     float frame = mModel.GetMotionFrame(0);
     if (31.0f <= frame && frame <= 33.0f) {
-        int hitId = mUnk590;
-        const db::Skill* skill = mUnk1510;
-        BattleTask::instance_->Attack(0, 0, this, skill, hitId, 0.0f, 60, 5);
+        BattleTask::instance_->Attack(this, mUnk1510, mUnk590, 0.0f, 60, 5);
     }
     if (mUnk14F4 != 0) {
         atn::Vector3 direction = mUnk14F4->mPosition - mPosition;
@@ -674,7 +666,7 @@ void Em305Vampire::fn_802EBBA8() {
         mUnk1518.y = 0.0f;
         if (mUnk1518.IsZero()) {
             atn::Matrix3x4 matrix(atn::RotMatrix('y', mRotation.y));
-            mUnk1518 = Rotate(matrix, atn::Vector3(0.0f, 0.0f, 1.0f));
+            mUnk1518 = atn::Vector3(0.0f, 0.0f, 1.0f) * matrix;
         }
         mUnk1518.fn_800F7FF0();
         mRotation = atn::fn_80011034(mUnk1518);

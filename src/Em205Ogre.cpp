@@ -109,7 +109,7 @@ void Em205Ogre::LoopExecute() {
         fn_802B9C5C();
     }
     fn_8014C540();
-    if ((mFlags & 1) != 1 && !mUnk12A4_02) {
+    if (!IsDeletedTask() && !mUnk12A4_02) {
         Update();
     }
     fn_802B98B0();
@@ -156,12 +156,12 @@ inline void Em205Ogre::SetAttackDirection() {
         mUnk14D8 = mUnk14D4->mPosition - mPosition;
         mUnk14D8.y = 0.0f;
         if (!(fabsf(mUnk14D8.GetSquareLength()) < FLT_EPSILON)) {
-            PSVECNormalize((const Vec*)&mUnk14D8, (Vec*)&mUnk14D8);
+            mUnk14D8.fn_800F7FF0();
         }
     } else {
         mUnk14D8.Set(0.0f, 0.0f, 1.0f);
         atn::Matrix3x4 matrix = atn::RotMatrix('y', mRotation.y);
-        PSMTXMultVec(matrix.m, (const Vec*)&mUnk14D8, (Vec*)&mUnk14D8);
+        mUnk14D8.fn_80011410(matrix);
     }
 }
 
@@ -380,9 +380,8 @@ void Em205Ogre::vfunc64() {
                 if (mAction.mState >= 2) {
                     float moveSpeed = mMoveSpeed;
                     atn::Vector3 move(0.0f, 0.0f, 0.30769232f * moveSpeed);
-                    atn::Matrix3x4 matrix;
-                    PSMTXRotRad(matrix.m, 'y', mRotation.y);
-                    PSMTXMultVec(matrix.m, (const Vec*)&move, (Vec*)&move);
+                    atn::Matrix3x4 matrix = atn::RotMatrix('y', mRotation.y);
+                    move.fn_80011410(matrix);
                     float motionRate = mModel.mUnk350;
                     float step = atn::RenderConfig::instance_->mFrameStep * motionRate;
                     step *= speed;
@@ -461,7 +460,7 @@ void Em205Ogre::vfunc64() {
                         if (mUnk14D4 != 0) {
                             throwDirection = mUnk14D4->mColliCapsule.GetEnd() - position;
                             if (!(fabsf(throwDirection.GetSquareLength()) < FLT_EPSILON)) {
-                                PSVECNormalize((const Vec*)&throwDirection, (Vec*)&throwDirection);
+                                throwDirection.fn_800F7FF0();
                             }
                         }
                         BattleTask::instance_->Throw(this, skill, position, throwDirection, 0, 0, 0, 0.0f, 1.0f);

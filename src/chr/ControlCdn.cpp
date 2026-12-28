@@ -44,11 +44,10 @@ ControlCdnStone::ControlCdnStone(CharaTask* owner, int a)
         mOwner->fn_80155DAC(0);
     }
     mOwner->fn_80164DCC(1);
-    atn::Matrix3x4 matrix;
-    PSMTXRotRad(matrix.m, 'y', mOwner->mRotation.y - 1.5707964f);
+    atn::Matrix3x4 matrix = atn::RotMatrix('y', mOwner->mRotation.y - 1.5707964f);
     atn::Vector3 direction;
     direction = atn::Vector3(0.0f, 0.0f, 0.25f);
-    PSMTXMultVec(matrix.m, (const Vec*)&direction, (Vec*)&direction);
+    direction.fn_80011410(matrix);
     mUnk14 = direction;
     mUnk14.y = 0.0f;
     mOwner->mModel.SetMotionSpeed(0, 0.0f);
@@ -64,9 +63,8 @@ int ControlCdnStone::VFunc01() {
         if (Config::instance_->mUnk48C.fn_8012476C(0x22)) {
             mUnk20 -= 14;
             if (mUnk14.y <= 0.0f) {
-                atn::Matrix3x4 matrix;
-                PSMTXRotRad(matrix.m, 'y', (float)M_PI);
-                PSMTXMultVec(matrix.m, (const Vec*)&mUnk14, (Vec*)&mUnk14);
+                atn::Matrix3x4 matrix = atn::RotMatrix('y', (float)M_PI);
+                mUnk14.fn_80011410(matrix);
                 mUnk14.y = 6.0f;
                 BattleTask::instance_->fn_80107860(&model, &model);
             }
@@ -106,9 +104,8 @@ boost::function<void()> ControlCdnStone::VFunc02() const {
     if (mOwner != 0 && (mOwner->mStatus.mUnk0C & 0x20) == 0x20) {
         mOwner->SetDead();
         atn::Vector3 direction(0.0f, 0.0f, -0.01f);
-        atn::Matrix3x4 matrix;
-        PSMTXRotRad(matrix.m, 'y', mOwner->mRotation.y);
-        PSMTXMultVec(matrix.m, (const Vec*)&direction, (Vec*)&direction);
+        atn::Matrix3x4 matrix = atn::RotMatrix('y', mOwner->mRotation.y);
+        direction.fn_80011410(matrix);
         return boost::bind(&CharaTask::SetProgramControl, mOwner,
                            new (MEMORY_TAG_0, "", "", 0) ControlKnockdown(mOwner, direction, -1, 0));
     }

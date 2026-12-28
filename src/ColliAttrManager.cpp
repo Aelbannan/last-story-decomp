@@ -25,11 +25,6 @@ static inline const atn::Scene* GetModelScene(const atn::ModelBase& model) {
     return model.mScene == 0 ? atn::RenderManager::instance_->mScene : model.mScene;
 }
 
-static inline atn::Color FromArgb(unsigned int argb) {
-    return atn::Color((argb >> 16 & 0xFF) * (1.0f / 255.0f), (argb >> 8 & 0xFF) * (1.0f / 255.0f),
-                      (argb & 0xFF) * (1.0f / 255.0f), (argb >> 24) * (1.0f / 255.0f));
-}
-
 static inline void PlayEffFile(const atn::Task* owner, const atn::EffFile& eff, const atn::Vector3& position,
                                const atn::Vector3& rotation, float scale, const atn::Color& color) {
     atn::eff::nbEffGroup(owner, 0);
@@ -39,7 +34,7 @@ static inline void PlayEffFile(const atn::Task* owner, const atn::EffFile& eff, 
 // Position of a model node, found by the CRC of its name.
 static inline const atn::Matrix3x4* GetNodeMatrix(const atn::ModelBase& model, unsigned int nodeCrc) {
     int nodeNo = model.fn_800928B0(nodeCrc, 0);
-    return nodeNo < 0 ? 0 : &model.mUnk008.mNodeMtx[nodeNo];
+    return model.GetNodeMatrix(nodeNo);
 }
 
 static inline atn::Vector3 GetNodePosition(const atn::ModelBase& model, unsigned int nodeCrc) {
@@ -168,7 +163,7 @@ void ColliAttrManager::PlayEff(int effNo, const CharaTask* chara, int useNode, u
     if (mLoading == 0) {
         const atn::EffFile* eff = GetEff(attrId, effNo);
         if (eff != 0) {
-            PlayEffFile(this, *eff, position, rotation, 1.0f, FromArgb(argb));
+            PlayEffFile(this, *eff, position, rotation, 1.0f, atn::Color(argb));
         }
     }
 }

@@ -1236,9 +1236,7 @@ void EnemyQuarkStand::fn_8034ECE8() {
                     GameUI::instance_->mUnk764 = help;
                 }
                 if (Config::instance_->mUnk48C.fn_801231D0(0)) {
-                    const db::Skill* skill = mHoneSlashSkill;
-                    player->mPrevSkill = player->mSkill;
-                    player->mSkill = skill;
+                    player->SetSkill(mHoneSlashSkill);
                     player->SetProgramControl(new (MEMORY_TAG_3, "", "", 0)
                                                   chr::ControlThrustForQuarkStand(player, this, 2));
                     GameTask::GetInstance()->SetLocalFlag(111, 1);
@@ -1642,9 +1640,7 @@ boost::function<void()> EnemyQuarkStand::GetSpecialWallSlashFunc(CharaTask* char
     if (mUnk14BC == 1) {
         GameTask::GetInstance()->SetLocalFlag(111, 1);
         fn_80351AB8(chara, 2);
-        const db::Skill* skill = mHoneSlashSkill;
-        chara->mPrevSkill = chara->mSkill;
-        chara->mSkill = skill;
+        chara->SetSkill(mHoneSlashSkill);
         if (atn::SoundManager::instance_ != 0) {
             atn::SoundManager::instance_->StopAll(90, 0);
         }

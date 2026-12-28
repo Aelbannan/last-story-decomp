@@ -30,7 +30,7 @@ static const char* const NEEDLE_SE[3] = {"SE_EM202_008", "SE_EM202_002", "SE_DG0
 
 // Is condition 19 or 24 set.
 inline bool Em202_01_BSpider::IsGuardDisabled() const {
-    return (mStatus.mUnk0C & 0x80000) == 0x80000 || (mStatus.mUnk0C & 0x1000000) == 0x1000000;
+    return mStatus.fn_80267B30();
 }
 
 inline void Em202_01_BSpider::ResetAction() {
@@ -291,8 +291,7 @@ void Em202_01_BSpider::fn_80270B8C() {
         if (distance > 0.0001f) {
             rotation = atn::fn_80011034(move.GetNormalize());
         }
-        const CharaTask* target = mUnk14B0;
-        move = target->mPosition - mPosition;
+        move = mUnk14B0->GetPosition() - mPosition;
         move.y = 0.0f;
         move.fn_800F7FF0();
         atn::DirectionToRotation(move);

@@ -88,12 +88,12 @@ void Rain::fn_800B1C44(RenderManager* render) {
 
     if (sUnk8087D878 == 0) {
         GXBegin(GX_POINTS, GX_VTXFMT0, mCount);
-        for (unsigned int i = 0; i < (unsigned int)mCount; i++) {
+        for (unsigned int i = 0; i < mCount; i++) {
             GXPosition3f32(mUnk08[i].mPosition.x, mUnk08[i].mPosition.y, mUnk08[i].mPosition.z);
         }
     } else {
         GXBegin(GX_LINES, GX_VTXFMT0, mCount * 2);
-        for (unsigned int i = 0; i < (unsigned int)mCount; i++) {
+        for (unsigned int i = 0; i < mCount; i++) {
             Vector3 p0 = mUnk08[i].mPosition;
             Vector3 p1 = p0 + mDirection * mLength;
             GXPosition3f32(p0.x, p0.y, p0.z);

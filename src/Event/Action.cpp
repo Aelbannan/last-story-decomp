@@ -88,9 +88,8 @@ atn::Vector3 Action::fn_805382C0(int index) const {
         return sequence->fn_80541BDC(offset);
     }
     float rotation = actor->fn_80011964();
-    atn::Matrix3x4 matrix;
-    PSMTXRotRad(matrix.m, 'y', rotation);
-    PSMTXMultVec(matrix.m, (const Vec*)&offset, (Vec*)&offset);
+    atn::Matrix3x4 matrix = atn::RotMatrix('y', rotation);
+    offset.fn_80011410(matrix);
     offset += actor->fn_80010374();
     return offset;
 }
@@ -112,16 +111,14 @@ atn::Vector3 Action::fn_805384D0(int index) {
         if (mtx != 0) {
             atn::Vector3 rotation = atn::fn_80011034(atn::GetRow(*mtx, 2));
             float angle = rotation.y;
-            atn::Matrix3x4 matrix;
-            PSMTXRotRad(matrix.m, 'y', angle);
-            PSMTXMultVec(matrix.m, (const Vec*)&offset, (Vec*)&offset);
+            atn::Matrix3x4 matrix = atn::RotMatrix('y', angle);
+            offset.fn_80011410(matrix);
             offset += atn::GetTranslation(*mtx);
         }
     } else {
         float rotation = actor->fn_80011964();
-        atn::Matrix3x4 matrix;
-        PSMTXRotRad(matrix.m, 'y', rotation);
-        PSMTXMultVec(matrix.m, (const Vec*)&offset, (Vec*)&offset);
+        atn::Matrix3x4 matrix = atn::RotMatrix('y', rotation);
+        offset.fn_80011410(matrix);
         offset += actor->fn_80010374();
     }
     return offset;

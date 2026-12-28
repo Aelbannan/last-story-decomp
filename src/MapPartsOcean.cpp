@@ -69,7 +69,7 @@ void MapPartsOcean::LoopExecute() {
         height[i] = mWaves[i].mAmplitude * sinf(mTime * mWaves[i].mPeriod + mWaves[i].mPhase);
     }
     for (int i = 0; i < 2; i++) {
-        atn::Matrix3x4* matrix = mNodeNo[i] < 0 ? 0 : &mModel.mUnk008.mNodeMtx[mNodeNo[i]];
+        atn::Matrix3x4* matrix = mModel.GetNodeMatrix(mNodeNo[i]);
         *matrix = atn::TransMatrix(0.0f, height[i], 0.0f);
         matrix->fn_801495E8(mModel.mUnk008.mMtx);
     }

@@ -137,8 +137,8 @@ bool Em401_01_WhiteLeoPard::Query() {
         }
         int nodeNo = mModel.GetNodeNoByName("lefthand", 0);
         if (nodeNo >= 0) {
-            atn::Vector3 a = atn::GetTranslation(*(mUnk524 < 0 ? 0 : &mModel.mUnk008.mNodeMtx[mUnk524]));
-            atn::Vector3 b = atn::GetTranslation(*(nodeNo < 0 ? 0 : &mModel.mUnk008.mNodeMtx[nodeNo]));
+            atn::Vector3 a = atn::GetTranslation(*mModel.GetNodeMatrix(mUnk524));
+            atn::Vector3 b = atn::GetTranslation(*mModel.GetNodeMatrix(nodeNo));
         }
         mUnk56C = 0.1f;
         mUnk500.x = 0.4f;

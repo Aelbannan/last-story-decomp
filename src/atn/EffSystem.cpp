@@ -502,7 +502,7 @@ void NB_EFF_DIRECTOR::fn_8022D478(int arg1) {
                 scene = RenderManager::instance_->mScene;
             }
             sceneSphere = sphere;
-            PSMTXMultVec(scene->mUnk124.m, (const Vec*)&sphere.mCenter, (Vec*)&sphere.mCenter);
+            sphere.mCenter.fn_80011410(scene->mUnk124);
         }
         if (!camera.mFrustum.fn_8004FF58(sphere)) {
             continue;

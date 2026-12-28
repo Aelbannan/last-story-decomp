@@ -106,15 +106,11 @@ void EquipItemData::fn_80363960(const atn::Model* parent) {
     mNodeNo = parent->fn_800928B0(mNodeNo, 0);
 }
 
-static inline const atn::Matrix3x4* GetNodeMatrix(const atn::ModelBase& model, int nodeNo) {
-    return nodeNo < 0 ? 0 : &model.mUnk008.mNodeMtx[nodeNo];
-}
-
 void EquipItemData::applyMatrix() {
     if (mNodeNo < 0) {
         return;
     }
-    atn::Matrix3x4 matrix = *GetNodeMatrix(*mParent, mNodeNo);
+    atn::Matrix3x4 matrix = *mParent->GetNodeMatrix(mNodeNo);
     atn::Matrix3x4 scaleMatrix = atn::ScaleMatrix(mScale);
     matrix = matrix * scaleMatrix;
     mModel.fn_80316E38(matrix);

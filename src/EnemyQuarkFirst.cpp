@@ -251,7 +251,7 @@ void EnemyQuarkFirst::LoopExecute() {
         EndCamera(&GameTask::instance_->mCamera);
     }
     fn_8014C540();
-    if ((mFlags & 1) != 1 && !mUnk12A4_02) {
+    if (!IsDeletedTask() && !mUnk12A4_02) {
         Update();
     }
 }
@@ -338,7 +338,7 @@ bool EnemyQuarkFirst::TurnToTarget(float rate, float limit) {
     if (mUnk14E4 != 0) {
         atn::Vector3 direction = mUnk14E4->mPosition - mPosition;
         if (!(fabsf(direction.GetSquareLength()) < FLT_EPSILON)) {
-            PSVECNormalize((const Vec*)&direction, (Vec*)&direction);
+            direction.fn_800F7FF0();
         }
         float angle = LerpAngle(mRotation.y, atn::fn_80011034(direction).y, rate);
         float step = atn::NormalizeAngle(angle - mRotation.y);
@@ -388,7 +388,7 @@ void EnemyQuarkFirst::SetActionMode(int mode) {
         if (!mUnk14E4->mUnk12A7_20 && mUnk14E4->IsEnableKyoro()) {
             atn::Vector3 direction = mUnk14E4->mPosition - mPosition;
             direction.y = 0.0f;
-            PSVECNormalize((const Vec*)&direction, (Vec*)&direction);
+            direction.fn_800F7FF0();
             SetProgramControl(new (MEMORY_TAG_3, "", "", 0)
                                   chr::ControlAttackLastOne(this, direction, mUnk14E4, 9, mCounterAttack));
         } else {
@@ -817,9 +817,9 @@ void EnemyQuarkFirst::vfunc64() {
 bool EnemyQuarkFirst::fn_803383E4() {
     atn::Vector3 direction = mAIData.mTarget->mPosition - mPosition;
     direction.y = 0.0f;
-    float length = PSVECMag((const Vec*)&direction);
+    float length = direction.fn_8000D3A4();
     if (length > 12.0f) {
-        PSVECNormalize((const Vec*)&direction, (Vec*)&direction);
+        direction.fn_800F7FF0();
         atn::ColliEntry entry;
         atn::Vector3 start = mPosition;
         start.y += 5.0f;

@@ -592,7 +592,7 @@ void Actor::fn_8000F1EC() {
     }
     case 2:
         mSavedFreeze = mGimmick->IsFreezeTask();
-        mSavedPause = (mGimmick->GetFlags() & 1) == 1;
+        mSavedPause = mGimmick->IsDeletedTask();
         mSavedVisible = mGimmick->mVisible != 0;
         break;
     }

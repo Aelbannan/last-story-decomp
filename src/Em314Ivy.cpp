@@ -189,7 +189,7 @@ void Em314Ivy::LoopExecute() {
     fn_80312EF8();
     vfunc63();
     fn_8014C540();
-    if ((mFlags & 1) != 1 && !mUnk12A4_02) {
+    if (!IsDeletedTask() && !mUnk12A4_02) {
         Update();
     }
     UpdateColliCapsule("reference");
@@ -487,7 +487,7 @@ void Em314Ivy::vfunc64() {
             if (mUnk14E4 == 0 && mAIData.mTarget != 0) {
                 atn::Vector3 direction = mAIData.mTarget->mPosition - mPosition;
                 if (!(fabsf(direction.GetSquareLength()) < FLT_EPSILON)) {
-                    PSVECNormalize((const Vec*)&direction, (Vec*)&direction);
+                    direction.fn_800F7FF0();
                 }
                 rotation = atn::fn_80011034(direction);
             } else {

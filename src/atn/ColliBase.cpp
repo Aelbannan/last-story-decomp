@@ -201,8 +201,7 @@ void ColliBox::fn_80057A78(ColliTriangle* triangle, const Vector3& vertex0, cons
     triangle->mVertex2 = vertex2;
     Vector3 edge1 = vertex1 - vertex0;
     Vector3 edge2 = vertex2 - vertex0;
-    Vector3 cross;
-    PSVECCrossProduct((const Vec*)&edge1, (const Vec*)&edge2, (Vec*)&cross);
+    Vector3 cross = edge1.fn_8013C394(edge2);
     triangle->mNormal = cross;
     triangle->mNormal.fn_800F7FF0();
     triangle->mCenter.Set(0.5f * (vertex1.x + vertex2.x), 0.5f * (vertex1.y + vertex2.y),
@@ -404,7 +403,7 @@ void ColliObject::fn_800588FC() {
     if (bound != 0) {
         mBound.mCenter = bound->mCenter;
         mBound.mRadius = bound->mRadius;
-        PSMTXMultVec(mMatrix.m, (const Vec*)&mBound.mCenter, (Vec*)&mBound.mCenter);
+        mBound.mCenter.fn_80011410(mMatrix);
         mBound.mRadius *= GetScale(mMatrix).fn_8000D3A4();
     } else {
         mBound.mCenter.x = 0.0f;

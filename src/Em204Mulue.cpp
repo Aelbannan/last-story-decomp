@@ -44,7 +44,7 @@ static inline void Rotate(atn::Vector3& v, char axis, float angle) {
 }
 
 static inline bool IsHelpless(const CharaStatus& status) {
-    return (status.mUnk0C & 0x80000) == 0x80000 || (status.mUnk0C & 0x1000000) == 0x1000000;
+    return status.fn_80267B30();
 }
 
 // 0 to max in 1000 steps.
@@ -1031,14 +1031,11 @@ void Em204Mulue::fn_802A9ADC(int aimed, int arg) {
             }
             float angle = (float)M_PI / 6.0f * (mModel.GetMotionFrame(0) - 17.0f);
             atn::Vector3 direction(0.0f, 0.0f, 1.0f);
-            atn::Matrix3x4 matrixY;
-            PSMTXRotRad(matrixY.m, 'y', Random((float)M_PI / 6.0f));
+            atn::Matrix3x4 matrixY = atn::RotMatrix('y', Random((float)M_PI / 6.0f));
             direction.fn_80011410(matrixY);
-            atn::Matrix3x4 matrixZ;
-            PSMTXRotRad(matrixZ.m, 'z', Random(2.0f * (float)M_PI));
+            atn::Matrix3x4 matrixZ = atn::RotMatrix('z', Random(2.0f * (float)M_PI));
             direction.fn_80011410(matrixZ);
-            atn::Matrix3x4 matrixAngle;
-            PSMTXRotRad(matrixAngle.m, 'y', angle);
+            atn::Matrix3x4 matrixAngle = atn::RotMatrix('y', angle);
             direction.fn_80011410(matrixAngle);
             direction.fn_80011410(matrix);
             if (target != 0) {

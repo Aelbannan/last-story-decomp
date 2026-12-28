@@ -108,7 +108,7 @@ int CharaObj::ScriptTrigger(ScriptParam* param) {
         return 0;
     }
     mState = param->mState;
-    if ((unsigned int)mState > 1) {
+    if (mState < 0 || mState > 1) {
         mState = 0;
     }
     return mState;

@@ -672,7 +672,7 @@ int ControlMatHoldGuard::VFunc01() {
     matrix.m[2][3] = 0.0f;
     const atn::Vector3 forward(0.0f, 0.0f, 1.0f);
     direction = forward;
-    PSMTXMultVec(matrix.m, (const Vec*)&direction, (Vec*)&direction);
+    direction.fn_80011410(matrix);
     atn::Vector3 rotation(atn::fn_80011034(direction));
     mOwner->SetRotation(rotation);
     if (mUnk0C <= 0) {
@@ -1016,7 +1016,7 @@ int ControlThrownAvoid::VFunc01() {
         matrix.m[2][3] = 0.0f;
         atn::Vector3 rotation;
         rotation = atn::Vector3(0.0f, 0.0f, 1.0f);
-        PSMTXMultVec(matrix.m, (const Vec*)&rotation, (Vec*)&rotation);
+        rotation.fn_80011410(matrix);
         atn::DirectionToRotation(rotation);
         rotation.x = rotation.z = 0.0f;
         mOwner->SetRotation(rotation);
@@ -1323,9 +1323,8 @@ ControlAbsorbedHP::ControlAbsorbedHP(CharaTask* owner, CharaTask* attacker, cons
     mUnk1C = attacker;
     mUnk20 = skill;
     atn::Vector3 offset(0.0f, 0.0f, 15.0f);
-    atn::Matrix3x4 matrix;
-    PSMTXRotRad(matrix.m, 'y', mUnk1C->mRotation.y);
-    PSMTXMultVec(matrix.m, (const Vec*)&offset, (Vec*)&offset);
+    atn::Matrix3x4 matrix = atn::RotMatrix('y', mUnk1C->mRotation.y);
+    offset.fn_80011410(matrix);
     mUnk08 = mUnk1C->GetPosition() + offset;
     atn::Vector3 rotation(atn::Vector3(0.0f, PI + mUnk1C->mRotation.y, 0.0f));
     mOwner->SetRotation(rotation);
@@ -1466,7 +1465,7 @@ int ControlCliffhangZanGurg::VFunc01() {
 atn::Vector3 ControlCliffhangZanGurg::VFunc03() const {
     atn::Model& model = *mOwner->GetModel();
     int node = model.GetNodeNoByName("hips", 0);
-    const atn::Matrix3x4* matrix = node < 0 ? 0 : &model.mUnk008.mNodeMtx[node];
+    const atn::Matrix3x4* matrix = model.GetNodeMatrix(node);
     atn::Vector3 position(matrix->GetTranslation());
     position.y -= 15.0f;
     return position;
@@ -1552,7 +1551,7 @@ int ControlStickZanGurgStand::VFunc01() {
 atn::Vector3 ControlStickZanGurgStand::VFunc03() const {
     atn::Model& model = *mOwner->GetModel();
     int node = model.GetNodeNoByName("hips", 0);
-    const atn::Matrix3x4* matrix = node < 0 ? 0 : &model.mUnk008.mNodeMtx[node];
+    const atn::Matrix3x4* matrix = model.GetNodeMatrix(node);
     atn::Vector3 position(matrix->GetTranslation());
     position.y -= 15.0f;
     return position;
@@ -1606,7 +1605,7 @@ int ControlStickZanGurgCliff::VFunc01() {
 atn::Vector3 ControlStickZanGurgCliff::VFunc03() const {
     atn::Model& model = *mOwner->GetModel();
     int node = model.GetNodeNoByName("hips", 0);
-    const atn::Matrix3x4* matrix = node < 0 ? 0 : &model.mUnk008.mNodeMtx[node];
+    const atn::Matrix3x4* matrix = model.GetNodeMatrix(node);
     atn::Vector3 position(matrix->GetTranslation());
     position.y -= 15.0f;
     return position;

@@ -873,12 +873,11 @@ void Sequence::DrawText(const wchar_t* text, float x, float y, float alpha, int 
 }
 
 atn::Vector3 Sequence::fn_80541BDC(const atn::Vector3& position) const {
-    atn::Matrix3x4 matrix;
     atn::Vector3 result = position;
     float angle = mUnkB4;
     result -= mUnk9C;
-    PSMTXRotRad(matrix.m, 'y', angle);
-    PSMTXMultVec(matrix.m, (Vec*)&result, (Vec*)&result);
+    atn::Matrix3x4 matrix = atn::RotMatrix('y', angle);
+    result.fn_80011410(matrix);
     result += mUnkA8;
     return result;
 }
@@ -886,9 +885,8 @@ atn::Vector3 Sequence::fn_80541BDC(const atn::Vector3& position) const {
 atn::Vector3 Sequence::fn_80541C98(const atn::Vector3& direction) const {
     float angle = mUnkB4;
     atn::Vector3 result = direction;
-    atn::Matrix3x4 matrix;
-    PSMTXRotRad(matrix.m, 'y', angle);
-    PSMTXMultVec(matrix.m, (Vec*)&result, (Vec*)&result);
+    atn::Matrix3x4 matrix = atn::RotMatrix('y', angle);
+    result.fn_80011410(matrix);
     return result;
 }
 

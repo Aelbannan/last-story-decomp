@@ -29,22 +29,6 @@
 
 static const char* sStateNames[] = {"START", "CHASE", "DETECT", "CAUGHT", "LOST", "SEARCH", "CLEAR"};
 
-static inline bool IsRunning(const CharaTask* chara) {
-    return (chara->GetFlags() & 4) != 4 && (chara->GetFlags() & 1) != 1;
-}
-
-static inline bool IsAlive(const CharaTask* chara) {
-    return IsRunning(chara) && (chara->mStatus.mUnk0C & 0x20) != 0x20;
-}
-
-static inline bool IsCtrlMode(const CharaTask* chara, int mode, int subMode) {
-    return chara->mCtrlMode == mode && chara->mUnk560 == subMode;
-}
-
-static inline bool IsActive(const CharaTask* chara) {
-    return IsAlive(chara) && !IsCtrlMode(chara, 6, 0x1C);
-}
-
 static inline bool IsCaught(const CharaTask* chara) {
     return chara->mUnk560 == 0x64 || chara->mUnk560 == 0x65;
 }
@@ -261,7 +245,7 @@ void ChaserGuard::fn_8017E650() {
             return;
         }
         for (EnemyTask* enemy = EnemyManager::instance_->GetHead(); enemy != 0; enemy = enemy->GetNext()) {
-            if (enemy != this && IsActive(enemy) && enemy->mUnk60->mUnk24 == 0x35) {
+            if (enemy != this && enemy->IsActiveChara() && enemy->mUnk60->mUnk24 == 0x35) {
                 ChaserGuard* guard = static_cast<ChaserGuard*>(enemy);
                 if (guard->mUnk1504 != 0 && (guard->mPosition - mPosition).GetSquareLength() < 1600.0f) {
                     mUnk14D4 = 0;

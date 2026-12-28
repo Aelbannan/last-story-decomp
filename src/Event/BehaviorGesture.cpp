@@ -37,7 +37,6 @@ int BehaviorGesture::vfunc0(Action* action) {
 }
 
 int BehaviorGesture::vfunc1(Action* action, int mode) {
-    (void)mode;
     return 0;
 }
 

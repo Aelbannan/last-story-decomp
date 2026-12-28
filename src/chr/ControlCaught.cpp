@@ -72,9 +72,8 @@ boost::function<void()> ControlCaught::VFunc02() const {
     if (mOwner != 0 && (mOwner->mStatus.mUnk0C & 0x20) == 0x20) {
         mOwner->SetDead();
         atn::Vector3 direction(0.0f, 0.0f, -0.01f);
-        atn::Matrix3x4 matrix;
-        PSMTXRotRad(matrix.m, 'y', mOwner->mRotation.y);
-        PSMTXMultVec(matrix.m, (const Vec*)&direction, (Vec*)&direction);
+        atn::Matrix3x4 matrix = atn::RotMatrix('y', mOwner->mRotation.y);
+        direction.fn_80011410(matrix);
         return boost::bind(&CharaTask::SetProgramControl, mOwner,
                            new (MEMORY_TAG_0, "", "", 0) ControlKnockdown(mOwner, direction, -1, 0));
     }

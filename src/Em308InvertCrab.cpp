@@ -401,7 +401,7 @@ void Em308InvertCrab::Damaged(AttackInfo& info, int a) {
         info.mUnk90 = 0;
         return;
     }
-    bool isHelpless = (mStatus.mUnk0C & 0x80000) == 0x80000 || (mStatus.mUnk0C & 0x1000000) == 0x1000000;
+    bool isHelpless = mStatus.fn_80267B30();
     if (!isHelpless) {
         if (mActionMode == 8) {
             info.mUnk10 = lbl_807C7030;
@@ -587,7 +587,7 @@ void Em308InvertCrab::fn_802F3BE8() {
             }
             atn::Matrix3x4 matrix = atn::EulerMatrix(rotation);
             atn::Vector3 direction(0.0f, 0.0f, 1.0f);
-            PSMTXMultVec(matrix.m, (const Vec*)&direction, (Vec*)&direction);
+            direction.fn_80011410(matrix);
             if (mNeedleSkill != 0) {
                 BattleTask::instance_->Throw(this, mNeedleSkill, position, direction, 0, 0, 0, 0.0f, 1.0f);
             }

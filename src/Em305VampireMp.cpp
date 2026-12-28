@@ -249,7 +249,7 @@ void Em305VampireMp::SetActionMode(int mode) {
     if (mAIData.mTarget != 0) {
         atn::Vector3 target = mAIData.mTarget->mPosition;
         atn::Vector3 direction = target - mPosition;
-        PSVECNormalize((const Vec*)&direction, (Vec*)&direction);
+        direction.fn_800F7FF0();
         switch (mActionMode) {
             case 6:
                 fn_802EBB14();

@@ -530,7 +530,7 @@ int ActionMessagePrint::vfunc1(Action* action, int mode) {
         int param7 = action->GetParamInt(7);
         float x = 0.5f;
         float y = 0.5f;
-        if ((unsigned int)place <= 2) {
+        if (place >= 0 && place <= 2) {
             x = lbl_807C8AB0[place].x;
             y = lbl_807C8AB0[place].y;
         }

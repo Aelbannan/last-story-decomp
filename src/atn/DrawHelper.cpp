@@ -233,8 +233,7 @@ void DrawHelper::fn_8005EEE0(float x, float y, float z, float w, float h, float 
     if (vertices == 0) {
         return;
     }
-    Matrix3x4 rotation;
-    PSMTXRotRad(rotation.m, 'z', angle);
+    Matrix3x4 rotation = RotMatrix('z', angle);
     Vector3 center(x + centerX, y + centerY, 0.0f);
     w *= 0.5f;
     h *= 0.5f;
@@ -277,8 +276,7 @@ void DrawHelper::fn_8005F36C(float x, float y, float z, float w, float h, float 
     if (vertices == 0) {
         return;
     }
-    Matrix3x4 rotation;
-    PSMTXRotRad(rotation.m, 'z', angle);
+    Matrix3x4 rotation = RotMatrix('z', angle);
     Vector3 center(x + centerX, y + centerY, 0.0f);
     w *= 0.5f;
     h *= 0.5f;
@@ -391,8 +389,7 @@ void DrawHelper::fn_800602E8(float x, float y, float z, float w, float h, float 
     if (vertices == 0) {
         return;
     }
-    Matrix3x4 rotation;
-    PSMTXRotRad(rotation.m, 'z', angle);
+    Matrix3x4 rotation = RotMatrix('z', angle);
     Vector3 center(x + centerX, y + centerY, 0.0f);
     w *= 0.5f;
     h *= 0.5f;
@@ -432,8 +429,7 @@ void DrawHelper::fn_800607C0(float x, float y, float z, float w, float h, float 
     if (vertices == 0) {
         return;
     }
-    Matrix3x4 rotation;
-    PSMTXRotRad(rotation.m, 'z', angle);
+    Matrix3x4 rotation = RotMatrix('z', angle);
     Vector3 center(x + centerX, y + centerY, 0.0f);
     w *= 0.5f;
     h *= 0.5f;
@@ -745,8 +741,7 @@ void DrawHelper::fn_80061E2C(float x, float y, float z, float w, float h, float 
         }
         sideSize[i].x *= 0.5f;
         sideSize[i].y *= 0.5f;
-        Matrix3x4 rotation;
-        PSMTXRotRad(rotation.m, 'z', 0.5f * (float)M_PI * i);
+        Matrix3x4 rotation = RotMatrix('z', 0.5f * (float)M_PI * i);
         Vector3 center(sidePos[i].x, sidePos[i].y, 0.0f);
         Vector3 positions[4];
         for (int j = 0; j < 4; j++) {

@@ -156,7 +156,7 @@ int SpecialEnemyBase::fn_805A45FC(float distance, float angle, float rotation) {
     int count = 0;
     atn::Vector3 direction = fn_8014052C();
     atn::Matrix3x4 matrix = atn::RotMatrix('y', rotation);
-    PSMTXMultVec(matrix.m, (const Vec*)&direction, (Vec*)&direction);
+    direction.fn_80011410(matrix);
     float limit = cos(0.017453292f * angle);
     if (PlayerManager::instance_ != 0) {
         for (PlayerTask* player = PlayerManager::instance_->GetHead(); player != 0; player = player->GetNext()) {
@@ -248,8 +248,8 @@ bool SpecialEnemyBase::fn_805A4A58(const TargetPoint& point) {
         matrix.m[0][3] = 0.0f;
         matrix.m[1][3] = 0.0f;
         matrix.m[2][3] = 0.0f;
-        PSMTXMultVec(matrix.m, (const Vec*)&corner0, (Vec*)&corner0);
-        PSMTXMultVec(matrix.m, (const Vec*)&corner1, (Vec*)&corner1);
+        corner0.fn_80011410(matrix);
+        corner1.fn_80011410(matrix);
         atn::Vector3 screen0 = target.mCenter + corner0;
         screen0 = atn::RenderManager::instance_->GetScreenPosition(screen0);
         atn::Vector3 screen1 = target.mCenter + corner1;

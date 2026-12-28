@@ -640,9 +640,9 @@ bool fn_8005339C(ColliEntry* entry, const Sphere& sphere, const ColliTriangle& t
     Vector3 vertex0 = triangle.mVertex0;
     Vector3 vertex1 = triangle.mVertex1;
     Vector3 vertex2 = triangle.mVertex2;
-    PSMTXMultVec(matrix.m, (const Vec*)&vertex0, (Vec*)&vertex0);
-    PSMTXMultVec(matrix.m, (const Vec*)&vertex1, (Vec*)&vertex1);
-    PSMTXMultVec(matrix.m, (const Vec*)&vertex2, (Vec*)&vertex2);
+    vertex0.fn_80011410(matrix);
+    vertex1.fn_80011410(matrix);
+    vertex2.fn_80011410(matrix);
     if (fn_80052760(entry, sphere.mCenter, vertex0, vertex1, vertex2, normal, sphereRadius, distance)) {
         if (entry != 0) {
             entry->mUnk28 = normal;

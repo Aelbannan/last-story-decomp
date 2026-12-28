@@ -26,7 +26,7 @@ static const float PI = 3.1415927f;
 
 // Is condition 19 or 24 set.
 inline bool Em202MothersSpider::IsGuardDisabled() const {
-    return (mStatus.mUnk0C & 0x80000) == 0x80000 || (mStatus.mUnk0C & 0x1000000) == 0x1000000;
+    return mStatus.fn_80267B30();
 }
 
 Em202MothersSpider::Em202MothersSpider(atn::Task* parent, const gs::NpcSetPoint* point)
@@ -267,7 +267,7 @@ void Em202MothersSpider::LoopExecute() {
     mUnk196C = atn::RotMatrix('y', mRotation.y);
     atn::Vector3 translation(mPosition);
     atn::Vector3 offset(0.0f, 24.0f, -2.0f);
-    PSMTXMultVec(mUnk196C.m, (const Vec*)&offset, (Vec*)&offset);
+    offset.fn_80011410(mUnk196C);
     translation += offset;
     mUnk196C.SetTranslation(translation);
 }
@@ -328,14 +328,14 @@ void Em202MothersSpider::DamagedSub(AttackInfo& info) {
             mUnk19A4++;
             if (mUnk199C == 0 && mUnk19A4 > mUnk19AC) {
                 atn::Vector3 direction = fn_8014052C();
-                PSMTXMultVec(atn::RotMatrix('y', PI).m, (const Vec*)&direction, (Vec*)&direction);
+                direction.fn_80011410(atn::RotMatrix('y', PI));
                 fn_8015E4B0(direction, -1);
                 mUnk199C = 1;
             }
         }
         if (info.mSkill->mType == 1) {
             atn::Vector3 direction = fn_8014052C();
-            PSMTXMultVec(atn::RotMatrix('y', PI).m, (const Vec*)&direction, (Vec*)&direction);
+            direction.fn_80011410(atn::RotMatrix('y', PI));
             fn_8015E4B0(direction, -1);
             mUnk199C = 1;
         }
@@ -387,8 +387,7 @@ void Em202MothersSpider::vfunc61() {
         if (distance > 0.0001f) {
             rotation = atn::fn_80011034(move.GetNormalize());
         }
-        const CharaTask* target = mUnk14D4;
-        move = target->mPosition - mPosition;
+        move = mUnk14D4->GetPosition() - mPosition;
         move.y = 0.0f;
         // The initial value is not used, but its constant stands at this place in .sdata2 (0x8088391C).
         float targetDistance = 1.0e16f;

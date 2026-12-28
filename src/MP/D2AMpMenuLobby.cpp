@@ -512,7 +512,7 @@ void D2AMpMenuLobby::LoopExecute() {
     }
     case 7:
         lbl_8087F5C8++;
-        if ((unsigned int)lbl_8087F5C8 % 5 == 0 && lbl_8087F5D4 != 0 && lbl_8087F5D4->GetState() != 4) {
+        if (lbl_8087F5C8 % 5 == 0 && lbl_8087F5D4 != 0 && lbl_8087F5D4->GetState() != 4) {
             lbl_8087F5D4->fn_804C35F0(8);
         }
         break;
@@ -1535,4 +1535,4 @@ int D2AMpMenuLobby::fn_804C2F9C() {
 }  // namespace MP
 
 MP::D2AMpMenuLobby* lbl_8087F5C4;
-int lbl_8087F5C8;
+unsigned int lbl_8087F5C8;

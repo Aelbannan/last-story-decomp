@@ -183,7 +183,7 @@ void Em309GhoulSimple::LoopExecute() {
             mRotation.x = mUnk154C.x;
         }
     }
-    if ((mFlags & 1) != 1 && !mUnk12A4_02) {
+    if (!IsDeletedTask() && !mUnk12A4_02) {
         Update();
     }
     if (mActionMode == 12) {

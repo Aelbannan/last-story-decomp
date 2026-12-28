@@ -338,8 +338,7 @@ void Em201ZanGurg::fn_8026442C() {
     if (mModel.GetMotionFrame(0) >= 15.0f && mModel.GetMotionFrame(0) <= 18.0f) {
         const db::Skill* skill = db::GetSkill(mUnk16D4);
         fn_80144710();
-        int hitId = mUnk590;
-        BattleTask::instance_->Attack(0, 0, this, skill, hitId, 0.0f, 30, -1);
+        BattleTask::instance_->Attack(this, skill, mUnk590, 0.0f, 30, -1);
     }
     if (mModel.GetMotionFrame(0) >= 1.0f && mModel.GetMotionFrame(0) <= 14.0f) {
         atn::Vector3 rotation = mUnk14B8->mPosition - mPosition;

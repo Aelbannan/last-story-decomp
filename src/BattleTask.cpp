@@ -3689,7 +3689,7 @@ int BattleTask::fn_80103484(const CharaTask* chara, const CharaTask* target) {
     }
     if (index >= 0) {
         HateStruct* hate = &mHate[index];
-        if ((hate->mChara->GetFlags() & 1) == 1) {
+        if (hate->mChara->IsDeletedTask()) {
             return -1;
         }
         return hate->fn_801083D8(targetIndex);
@@ -3698,7 +3698,7 @@ int BattleTask::fn_80103484(const CharaTask* chara, const CharaTask* target) {
     int num = 0;
     for (int i = 0; i < mCharaNum; i++) {
         HateStruct* hate = &mHate[i];
-        if ((hate->mChara->GetFlags() & 1) != 1) {
+        if (!hate->mChara->IsDeletedTask()) {
             sum += hate->fn_801083D8(targetIndex);
             num++;
         }
