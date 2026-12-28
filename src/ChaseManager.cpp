@@ -174,9 +174,7 @@ void ChaseManager::LoopExecute() {
             PlayerManager::instance_->GetHead()->fn_8014C0B4(3, 31);
             PlayerManager::instance_->GetHead()->fn_8014C0B4(2, 25);
         }
-        mUnk54 = 0;
-        mUnk50 = 0;
-        mUnk4C = 0;
+        mUnk4C = mUnk50 = mUnk54 = 0;
         for (EnemyTask* enemy = EnemyManager::instance_->GetHead(); enemy != 0; enemy = enemy->GetNext()) {
             if (enemy->IsUnkD() && enemy->mUnk60->mUnk24 == 0x35) {
                 switch (((ChaserGuard*)enemy)->GetState()) {

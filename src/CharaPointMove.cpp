@@ -61,10 +61,7 @@ void CharaPointMove::fn_8012539C() {
     mUnk64 = lbl_807C7030;
     mUnk98 = 0;
     mUnk94 = 1;
-    mUnk0C = 0;
-    mUnk08 = 0;
-    mUnk04 = 0;
-    mUnk00 = 0;
+    mUnk00 = mUnk04 = mUnk08 = mUnk0C = 0;
     mUnk10 = lbl_807C7030;
     mUnk1C = 0;
     mUnk20 = 0;
