@@ -570,7 +570,7 @@ config.libs.append({
         Object(Matching, "MapPartsRain.cpp"),
         Object(Matching, "MapLocatorInstance.cpp"),
         Object(Matching, "MapManager.cpp"),
-        Object(NonMatching, "GameScene.cpp"),
+        Object(Matching, "GameScene.cpp"),
         Object(Matching, "MapTask.cpp"),
         Object(Matching, "ApplySkill.cpp"),
         Object(Matching, "AreaEffConfig.cpp"),

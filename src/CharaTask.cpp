@@ -132,7 +132,7 @@ static const char* const sSoundNames[10] = {
     "SE_BTCOM_015", "SE_MB004_002", "SE_BTCOM_095", "SE_UI001_111", "SE_UI001_112",
 };
 
-static const int sAiParamIds[] = {9101, 9101, 9101, 9101, 9101, 9101, -1};  // 0x807374B8, by fn_8015487C
+static const int sAiParamIds[] = {9101, 9101, 9101, 9101, 9101, 9101, -1};  // by fn_8015487C
 
 // 0x807375C0
 static const char* const sConditionNames[34] = {
@@ -140,6 +140,16 @@ static const char* const sConditionNames[34] = {
     "シェード", "弱スロウ", "レベルダウン", "HATE集中影響", "擬似無敵", "暗闇", "フラフラ", "ベトベト",
     "チャーム", "精神異常", "盾破壊", "ガードブレイク", "呪い", "味方に当たる", "弱いポイズン", "ギャザリングスロウ",
     "ストップ", "スリップ", "スキルゲージ溜まらない", "", "", "", "", "", "",
+};
+
+// Models that have the same skeleton: the second file is used instead of the first one.
+static const char* const sModelNames[][2] = {
+    {"np011_a00.model", "np011_a01.model"}, {"np031_a00.model", "np031_a01.model"},
+    {"np036_b00.model", "np036_b01.model"}, {"np042_a00.model", "np042_a01.model"},
+    {"np037_b00.model", "np037_b01.model"}, {"np010_b00.model", "np010_b01.model"},
+    {"np034_a00.model", "np034_a01.model"}, {"np038_f00.model", "np038_f01.model"},
+    {"np035_k00.model", "np035_k01.model"}, {"np002_c00.model", "np002_c01.model"},
+    {"em102_00_bs00.model", "em102_00_bs01.model"},
 };
 
 // 0x80151168, weak in the game: are all bits of mask set? The type of the parameters is inferred.
@@ -520,17 +530,6 @@ int CharaTask::IsLoading() {
     return loading;
 }
 
-// 0x801371AC
-// Models that have the same skeleton: the second file is used instead of the first one.
-static const char* const sModelNames[][2] = {
-    {"np011_a00.model", "np011_a01.model"}, {"np031_a00.model", "np031_a01.model"},
-    {"np036_b00.model", "np036_b01.model"}, {"np042_a00.model", "np042_a01.model"},
-    {"np037_b00.model", "np037_b01.model"}, {"np010_b00.model", "np010_b01.model"},
-    {"np034_a00.model", "np034_a01.model"}, {"np038_f00.model", "np038_f01.model"},
-    {"np035_k00.model", "np035_k01.model"}, {"np002_c00.model", "np002_c01.model"},
-    {"em102_00_bs00.model", "em102_00_bs01.model"},
-};
-
 // The rest of a line with a level of detail: the file and the distance.
 static void ReadModelLod(atn::Model& model, atn::CsvTab& csv, const char* material) {
     char name[256];
@@ -542,6 +541,7 @@ static void ReadModelLod(atn::Model& model, atn::CsvTab& csv, const char* materi
     }
 }
 
+// 0x801371AC
 void CharaTask::fn_801371AC() {
     atn::CsvTab csv(mUnk84.GetBuffer(), mUnk84.GetSize());
     char material[256] = {0};
@@ -6345,11 +6345,10 @@ void CharaTask::fn_80154488() {
 
 // 0x80154654
 void CharaTask::fn_80154654(int a, int b) {
-    static const int sNumbers[7] = {9101, 9101, 9101, 9101, 9101, 9101, -1};
     mUnkC50 = a;
     mUnkC54 = b;
     mUnk68[0] = fn_80204E04(a, b);
-    int number = sNumbers[fn_8015487C()];
+    int number = sAiParamIds[fn_8015487C()];
     if (number > 0) {
         mUnk68[2] = fn_80204E04(a, number);
     }

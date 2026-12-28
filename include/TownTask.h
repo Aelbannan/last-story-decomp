@@ -79,6 +79,10 @@ public:
     MiniMapTask* mMiniMap;                // +0x258, created by 0x804A7EA4
     std::vector<int> mUnk25C;             // +0x25C, never filled here; the type is unknown
 
+    // Not used in the game. That an inline member fills the list shows in GameScene.cpp, where push_back of vector<int> comes
+    // in front of the other templates that LoadScene uses. The name is descriptive.
+    void AddUnk25C(int value) { mUnk25C.push_back(value); }
+
     // Inlined functions; the names are descriptive.
     // Is the position in the block, made larger by the scale.
     bool IsInBlock(int x, int y, float scale) const {

@@ -2182,6 +2182,7 @@ GameScene.cpp:
 	.data       start:0x8078BBE0 end:0x8078BCB8
 	.bss        start:0x807C8600 end:0x807C8628
 	.sdata      start:0x8087DDA8 end:0x8087DEE8
+	.sbss       start:0x8087F478 end:0x8087F480
 	.sdata2     start:0x80885CB8 end:0x80885D48
 
 gs/ConnectPackList.cpp:

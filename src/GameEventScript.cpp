@@ -6588,7 +6588,8 @@ void GameEventScript::StartPages(Manager* manager, const atn::SimpleArray<gs::Np
             if (infos[i].mPage >= 0) {
                 typename CharaOf<Manager>::Type* chara;
                 for (chara = GetTop(manager); chara != 0; chara = chara->GetNext()) {
-                    if (chara->mUnk58 == point.mId) {
+                    int id = chara->GetUnk58();
+                    if (point.mId == id) {
                         break;
                     }
                 }
@@ -6630,6 +6631,7 @@ void GameEventScript::StartPages(Manager* manager, const atn::SimpleArray<gs::Np
         mUnkA0 = point.mId;
         if (infos[i].mPage >= 0) {
             mUnkA4 = infos[i].mPage;
+            gs::EventScript* page;
             typename CharaOf<Manager>::Type* chara;
             for (chara = GetTop(manager); chara != 0; chara = chara->GetNext()) {
                 if (point.mId == chara->mUnk58) {
@@ -6641,7 +6643,7 @@ void GameEventScript::StartPages(Manager* manager, const atn::SimpleArray<gs::Np
                 continue;
             }
             if (!chara->IsLoading() && !chara->IsFreezeTask()) {
-                gs::EventScript* page = fn_8039CC24(point.mPages[infos[i].mPage]);
+                page = fn_8039CC24(point.mPages[infos[i].mPage]);
                 if (page != 0) {
                     atn::Vector3 direction = chara->mPosition - player->mPosition;
                     float distance = NormalizeSafe(direction);
