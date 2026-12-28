@@ -64,7 +64,7 @@ public:
     virtual bool GetWallSlashTarget(atn::Vector3& target) const;  // slot 42 0x802D9938
     virtual boost::function<void(), std::allocator<void> > GetSpecialWallSlashFunc(CharaTask* chara);  // slot 43 0x802D99D8
     virtual atn::Vector3 vfunc48() {                      // slot 48 0x802DDC3C
-        return mModel.GetNodeMatrix("head")->GetTranslation() + mUnk5A4;
+        return mModel.GetNodeMatrix("head")->GetTranslation() + mColliOffset;
     }
     virtual void GetMeteorShootPositions(atn::Vector3* positions, const atn::Vector3& a) const;  // slot 49 0x802D9D5C
     virtual atn::Vector3 GetMeteorCameraTargetOffset(float a) const;  // slot 50 0x802DA01C

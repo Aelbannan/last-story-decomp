@@ -272,9 +272,9 @@ void BattleResult::fn_800F0D14(int type) {
         }
         mExpCounts.push_back(count);
 
-        mExp[i]->SetVariableString("name", player->mUnk60->mShortName);
-        mExpLoop[i]->SetVariableString("name", player->mUnk60->mShortName);
-        mExpLoop[i]->SetVariableString("name_sdw", player->mUnk60->mShortName);
+        mExp[i]->SetVariableString("name", player->mIdTable->mShortName);
+        mExpLoop[i]->SetVariableString("name", player->mIdTable->mShortName);
+        mExpLoop[i]->SetVariableString("name_sdw", player->mIdTable->mShortName);
     }
 
     float line = members.size();

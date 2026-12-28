@@ -416,7 +416,7 @@ void GameVoice::PlayBattleVoice(CharaTask* chara, int voice, int arg2, float arg
             PlayerTask* first = PlayerManager::instance_->GetIndexChara(rand() % friendNum + 1);
             speaker = first;
             do {
-                if (speaker->fn_80179EBC(voice) && speaker->mUnk7C->fn_8021FD7C(voice) != 0) {
+                if (speaker->fn_80179EBC(voice) && speaker->mVoiceTable->fn_8021FD7C(voice) != 0) {
                     chara = speaker;
                     break;
                 }
@@ -430,7 +430,7 @@ void GameVoice::PlayBattleVoice(CharaTask* chara, int voice, int arg2, float arg
     if (chara == 0 || !chara->fn_80179EBC(voice)) {
         return;
     }
-    const char* name = chara->mUnk7C->fn_8021FD7C(voice);
+    const char* name = chara->mVoiceTable->fn_8021FD7C(voice);
     if (name == 0) {
         return;
     }
@@ -462,7 +462,7 @@ void GameVoice::fn_803EAA7C(CharaTask* chara, int voice, float arg2) {
     if (chara == 0) {
         return;
     }
-    const db::VoiceTable* table = chara->mUnk7C;
+    const db::VoiceTable* table = chara->mVoiceTable;
     if (table == 0 || table->fn_8021FFB0(voice) <= 0) {
         return;
     }

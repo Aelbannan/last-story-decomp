@@ -258,10 +258,10 @@ void Dialog::fn_80228FD8() {
             if (actor->GetChara()->mCtrlMode == 6) {
                 actor->GetChara()->fn_8016EB48(0, 0, 0);
             }
-            if (actor->GetChara()->GetUnk12A7_40()) {
+            if (actor->GetChara()->GetCrouch()) {
                 actor->GetChara()->SetCrouch(0);
             }
-            if (actor->GetChara()->mUnk1208 != 0) {
+            if (actor->GetChara()->mCannonball != 0) {
                 actor->GetChara()->fn_801750FC();
             }
             actor->fn_80012054(0, 1, 20, 1.0f, 0.0f);

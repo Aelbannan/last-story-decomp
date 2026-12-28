@@ -46,7 +46,7 @@ inline void Em202SpiderBase::ResetAction() {
     mActionTimer = 0;
     mActionState = 0;
     mNeedleTimer = GetNeedleWaitFrame();
-    mUnk590 = BattleTask::instance_->GetHitId();
+    mHitId = BattleTask::instance_->GetHitId();
     mNeedleChargeSound.Stop(15, 0);
     atn::EffectManager::instance_->GroupClear(this, 200, 0);
 }
@@ -154,7 +154,7 @@ Em202SpiderBase::Em202SpiderBase(atn::Task* parent, const gs::NpcSetPoint* point
 Em202SpiderBase::~Em202SpiderBase() {}
 
 bool Em202SpiderBase::Query() {
-    if (!IsLoading() && (mUnk1438 == 0 || mUnk1438->IsQueriedTask()) && !mUc001Efp.IsLoading() &&
+    if (!IsLoading() && (mGimmick == 0 || mGimmick->IsQueriedTask()) && !mUc001Efp.IsLoading() &&
         !mSk002dEfp.IsLoading() && !mUc007Efp.IsLoading() && !mParamFile.IsLoading()) {
         if (mParamFile.GetBuffer() != 0 && GameTask::instance_ != 0 && GameTask::instance_->mUnk10D8 != 0) {
             atn::Csv csv(mParamFile.GetBuffer(), mParamFile.GetSize());
@@ -217,9 +217,9 @@ bool Em202SpiderBase::Query() {
         mStatus.mImmuneCondition |= 0x4218;
         mStatus.mImmuneCondition |= 0x3800000;
         mMindows.CreateFolder("em308_ParmCrab")->AddBool("DebugDisp", &mDebugDisp, 0, 0);
-        if (mUnk1438 != 0) {
-            mUnk1438->SetTaskPause(0);
-            mUnk1438->FreezeTask();
+        if (mGimmick != 0) {
+            mGimmick->SetTaskPause(0);
+            mGimmick->FreezeTask();
         }
         return true;
     }
@@ -248,14 +248,14 @@ void Em202SpiderBase::LoopExecute() {
             case 7: {
                 if (fn_80158BB4()) {
                     mActionMode = 6;
-                    if (mCtrlMode == 6 && mUnk560 == 4) {
+                    if (mCtrlMode == 6 && mCtrlModeSub == 4) {
                         SetControlMode(3);
                     }
                 }
                 float frame = mModel.GetMotionFrame(0);
                 if (frame >= 17.0f && frame <= 22.0f) {
                     CalcBaseMatrix();
-                    int hitId = mUnk590;
+                    int hitId = mHitId;
                     BattleTask::instance_->Attack(0, 0, this, db::GetSkill(1011), hitId, 0.0f, 30, -1);
                 }
                 break;
@@ -310,14 +310,14 @@ void Em202SpiderBase::LoopExecute() {
     if (mActionMode == 8) {
         atn::Vector3 offset = GetFront() * 10.0f;
         start += offset;
-        mUnk614.mRadius = mUnk5B0;
-        mUnk614.mCenter = start;
-        mUnk614.mCenter.y += mUnk614.mRadius;
+        mColliSphere.mRadius = mCollisionRadius;
+        mColliSphere.mCenter = start;
+        mColliSphere.mCenter.y += mColliSphere.mRadius;
     }
     atn::Vector3 end;
     end = start;
-    end.y = mPosition.y + mUnk5B0;
-    mColliCapsule.Set(start, end, mUnk5B0);
+    end.y = mPosition.y + mCollisionRadius;
+    mColliCapsule.Set(start, end, mCollisionRadius);
 }
 
 void Em202SpiderBase::Draw() {
@@ -370,7 +370,7 @@ void Em202SpiderBase::Damaged(AttackInfo& info, int a) {
 
 void Em202SpiderBase::DamagedSub(AttackInfo& info) {
     mDamagedCount++;
-    if (mCtrlMode == 6 && (mUnk560 == 0x16 || mUnk560 == 0x17)) {
+    if (mCtrlMode == 6 && (mCtrlModeSub == 0x16 || mCtrlModeSub == 0x17)) {
         mActionMode = 6;
         ResetAction();
         mNeedleChargeSound.Stop(15, 0);
@@ -391,7 +391,7 @@ void Em202SpiderBase::StartGuarded(int a) {
     ResetAction();
     mActionMode = 14;
     SetControlMode(6);
-    mUnk560 = 0x16;
+    mCtrlModeSub = 0x16;
     mModel.mUnk34C = 1;
     mModel.mMotionSets[0].mUnk20 = 1.0f;
     mModel.SetMotionSpeed(0, 1.0f);
@@ -487,7 +487,7 @@ void Em202SpiderBase::fn_80285064() {
                 mActionState = 2;
                 mNeedleChargeFrame = 0;
                 SetControlMode(6);
-                mUnk560 = 4;
+                mCtrlModeSub = 4;
                 atn::EffectManager::instance_->GroupClear(this, 0, 1);
                 mNeedleChargeSound.Stop(15, 0);
                 mModel.mUnk34C = 1;
@@ -663,20 +663,20 @@ void Em202SpiderBase::vfunc57() {
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
         mUnk12A4_02 = 1;
         mColliCapsule.ClearFlags(1);
-        if (mUnk1434 > 0) {
-            mUnk1434--;
-            if (mUnk1434 == 29) {
+        if (mDeadTime > 0) {
+            mDeadTime--;
+            if (mDeadTime == 29) {
                 atn::eff::nbEffGroup(0, 0);
                 atn::EffectManager::instance_->PlayEfp(mUc001Efp, &mModel, 1.0f);
                 StopModelEfp(1);
             }
         } else {
-            mUnk12A6_80 = 1;
+            mDeadDone = 1;
             Deactivate();
             fn_800EE360();
         }
     } else {
-        mUnk1434 = 30;
+        mDeadTime = 30;
     }
 }
 
@@ -689,8 +689,8 @@ void Em202SpiderBase::fn_80286CB0(CharaTask* target) {
         ResetAction();
         mActionMode = 7;
         SetControlMode(6);
-        mUnk560 = 4;
-        mUnk590 = BattleTask::instance_->GetHitId();
+        mCtrlModeSub = 4;
+        mHitId = BattleTask::instance_->GetHitId();
         atn::Vector3 position(target->mPosition);
         mRotation = atn::GetRotationFromDirection((position - mPosition).GetNormalize());
         mRotation.x = 0.0f;
@@ -764,7 +764,7 @@ void Em202SpiderBase::fn_80287788() {
     mModel.mMotionSets[0].mUnk20 = 1.0f;
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 46, 0.0f, 0, 0, 0.1f, 1);
-    mUnk6B8 = atn::constant::VEC3_ZERO;
+    mPushVelocity = atn::constant::VEC3_ZERO;
     AddDefeatExp();
 }
 

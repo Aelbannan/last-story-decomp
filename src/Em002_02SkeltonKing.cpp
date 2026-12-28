@@ -131,7 +131,7 @@ void Em002_02SkeltonKing::fn_80249588() {
             mActionMode = 0;
             fn_8016EB48(0, 0, 0);
             ReleaseSkelton(mThrowEnemy);
-        } else if (mThrowEnemy->mCtrlMode != 6 || mThrowEnemy->mUnk560 != 0x71) {
+        } else if (mThrowEnemy->mCtrlMode != 6 || mThrowEnemy->mCtrlModeSub != 0x71) {
             if (mModel.GetMotionFrame(0) >= 15.0f) {
                 if (mThrowEnemy->IsUnkD()) {
                     mThrowEnemy->SetProgramControl(new (MEMORY_TAG_3, "", "", 0) chr::ControlCaughtSkelton(mThrowEnemy, this));
@@ -185,7 +185,7 @@ void Em002_02SkeltonKing::Damaged(AttackInfo& info, int a) {
     fn_80151448(info);
     DamagedSub(info);
     if ((mStatus.mCondition & 0x20) == 0x20) {
-        if (mCtrlMode != 6 || mUnk560 != 0x17) {
+        if (mCtrlMode != 6 || mCtrlModeSub != 0x17) {
             StartKnockdown(knockBack, -1, 0);
         }
         SetDead();
@@ -194,9 +194,9 @@ void Em002_02SkeltonKing::Damaged(AttackInfo& info, int a) {
 }
 
 void Em002_02SkeltonKing::UpdateCollision() {
-    mUnk614.mRadius = mUnk5B0;
-    mUnk614.mCenter = mPosition + mUnk5A4;
-    mUnk614.mCenter.y += mUnk614.mRadius;
+    mColliSphere.mRadius = mCollisionRadius;
+    mColliSphere.mCenter = mPosition + mColliOffset;
+    mColliSphere.mCenter.y += mColliSphere.mRadius;
     const atn::Matrix3x4* leftLeg = mModel.GetNodeMatrix("leftleg");
     const atn::Matrix3x4* rightLeg = mModel.GetNodeMatrix("rightleg");
     atn::Vector3 start;
@@ -205,7 +205,7 @@ void Em002_02SkeltonKing::UpdateCollision() {
     const atn::Matrix3x4* neck = mModel.GetNodeMatrix("neck");
     end = neck->GetTranslation();
     end.y -= 10.0f;
-    mColliCapsule.Set(start, end, mUnk614.mRadius);
+    mColliCapsule.Set(start, end, mColliSphere.mRadius);
     mColliCapsule.ClearFlags(0x80000000);
     atn::Vector3 position = neck != 0 ? neck->GetTranslation() : end;
     mKingColliSphere.Set(position, 4.8f);

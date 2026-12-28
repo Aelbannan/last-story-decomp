@@ -44,7 +44,7 @@ namespace {
 class ControlCall : public chr::ControlBase {
 public:
     ControlCall(CharaTask* owner) : chr::ControlBase(owner) {
-        owner->mUnk560 = 0x25;
+        owner->mCtrlModeSub = 0x25;
         atn::Model& model = mOwner->mModel;
         model.mUnk34C = 1;
         model.mMotionSets[0].mUnk20 = 1.0f;
@@ -59,7 +59,7 @@ public:
 inline void Em005DoppelGanger::ResetAction(int action) {
     mUnk14B4 = 0;
     mUnk14B8 = 0;
-    mUnk590 = BattleTask::instance_->GetHitId();
+    mHitId = BattleTask::instance_->GetHitId();
     mActionMode = action;
 }
 
@@ -115,7 +115,7 @@ Em005DoppelGanger::Em005DoppelGanger(atn::Task* parent, const gs::NpcSetPoint* p
       mUnk14C4(0), mDstCopyRobotId(0), mCopyRobot(0), mSrcCopyCharaId(0), mCopySource(0), mUnk1510(0), mUnk1514(0),
       mUnk1518(0), mUnk151C(1), mUnk1520(0), mUnk1524(4), mJumpPoint(0), mWarpPoint(0), mMirrorAreaTimer(0),
       mCopyRobotInAreaTimer(0), mUnk1548(0), mCopyRobotInArea(0), mDebugDisp(0) {
-    mUnk12A5_40 = 1;
+    mBoss = 1;
     mUnk12AA_80 = 1;
     Event::String path("database/chara/special/");
     Event::String name("db_em005_00_00.csv");
@@ -144,7 +144,7 @@ Em005DoppelGanger::~Em005DoppelGanger() {
 }
 
 bool Em005DoppelGanger::Query() {
-    if (!IsLoading() && (mUnk1438 == 0 || mUnk1438->IsQueriedTask()) && !mParamFile.IsLoading() &&
+    if (!IsLoading() && (mGimmick == 0 || mGimmick->IsQueriedTask()) && !mParamFile.IsLoading() &&
         !mCm007Efp.IsLoading() && !mBs024aEfp.IsLoading() && !mBs038aEfp.IsLoading() && !mCm007Efp2.IsLoading()) {
         mStatus.mImmuneCondition |= 0x40;
         mStatus.mImmuneCondition |= 0x80;
@@ -183,9 +183,9 @@ bool Em005DoppelGanger::Query() {
             } while (csv.NextLine());
         }
         mCopyRobot->mUnk14B4 = mCopySource;
-        if (mUnk1438 != 0) {
-            mUnk1438->SetTaskPause(0);
-            mUnk1438->FreezeTask();
+        if (mGimmick != 0) {
+            mGimmick->SetTaskPause(0);
+            mGimmick->FreezeTask();
         }
         switch (db::GetPlayerTypeFromCharaId(mCopySource->mCharaId)) {
         case 1:
@@ -226,17 +226,17 @@ void Em005DoppelGanger::LoopExecute() {
         case 0:
         case 2:
         case 3:
-            fn_80154654(mUnkC50, 9101);
+            fn_80154654(mAiType, 9101);
             mUnk1524 = 4;
             break;
         case 1:
         case 5:
-            fn_80154654(mUnkC50, 9104);
+            fn_80154654(mAiType, 9104);
             mUnk1524 = 2;
             break;
         case 4:
         case 6:
-            fn_80154654(mUnkC50, 9103);
+            fn_80154654(mAiType, 9103);
             mUnk1524 = 3;
             break;
         }
@@ -344,7 +344,7 @@ void Em005DoppelGanger::LoopExecute() {
         if (mCopyRobot != 0 && mCopyRobot->IsVisible()) {
             mCopyRobot->SetVisible(0);
         }
-        if (mCtrlMode != 6 || (mUnk560 != 0x7C && mUnk560 != 0x7E && mUnk560 != 0x7B)) {
+        if (mCtrlMode != 6 || (mCtrlModeSub != 0x7C && mCtrlModeSub != 0x7E && mCtrlModeSub != 0x7B)) {
             atn::EffectManager::GetInstance()->PlayEfp(mCm007Efp, &mModel, 1.0f);
             atn::SE::Play("SE_EM005_010_1", mPosition, 1.0f, 0, -1);
             if (mWarpPoint != 0) {
@@ -380,31 +380,31 @@ void Em005DoppelGanger::LoopExecute() {
                 status->SetConditionWithTime(0x200000, 999999999, 1);
             }
         }
-        if (mNextAction.mUnk00 != 0 && --mNextAction.mUnk04 < 0) {
+        if (mNextAction.mCommand != 0 && --mNextAction.mDelay < 0) {
             if (mCtrlMode == 2) {
-                switch (mNextAction.mUnk00) {
+                switch (mNextAction.mCommand) {
                 case 13:
                     SetProgramControl(new (MEMORY_TAG_3, "", "", 0) ControlCall(this));
-                    mNextAction.mUnk00 = 0;
+                    mNextAction.mCommand = 0;
                     break;
                 case 1:
-                    StartBackStep(mNextAction.mUnk0C, 0);
-                    mNextAction.mUnk00 = 2;
-                    mNextAction.mUnk08 = 60;
+                    StartBackStep(mNextAction.mPosition, 0);
+                    mNextAction.mCommand = 2;
+                    mNextAction.mTime = 60;
                     break;
                 case 2:
                     StartOneMotion(320, 0, 0, -1.0f, -1.0f);
-                    mNextAction.mUnk00 = 0;
+                    mNextAction.mCommand = 0;
                     break;
                 case 14:
                     ChangeAction(8);
                     StartMotion(490, 1, 1.0f);
                     PlayTargetOutEfp();
-                    mNextAction.mUnk00 = 0;
+                    mNextAction.mCommand = 0;
                     break;
                 }
-            } else if (--mNextAction.mUnk08 < 0) {
-                mNextAction.mUnk00 = 0;
+            } else if (--mNextAction.mTime < 0) {
+                mNextAction.mCommand = 0;
             }
         }
     } else if (mMirrorState == 3) {
@@ -550,11 +550,11 @@ void Em005DoppelGanger::Damaged(AttackInfo& info, int a) {
 }
 
 void Em005DoppelGanger::DamagedSub(AttackInfo& info) {
-    if (mMirrorState == 0 && mCtrlMode == 6 && mUnk560 >= 0x14 && mUnk560 <= 0x17) {
+    if (mMirrorState == 0 && mCtrlMode == 6 && mCtrlModeSub >= 0x14 && mCtrlModeSub <= 0x17) {
         mActionMode = 10;
         mUnk14B4 = 0;
         mUnk14B8 = 0;
-        mUnk590 = BattleTask::instance_->GetHitId();
+        mHitId = BattleTask::instance_->GetHitId();
     }
     if ((mStatus.mCondition & 0x20) == 0x20) {
         if (mMirrorState == 0) {
@@ -566,16 +566,16 @@ void Em005DoppelGanger::DamagedSub(AttackInfo& info) {
             StartMotion(330, 0, 1.0f);
             AddDefeatExp();
         }
-    } else if (mMirrorState == 2 && mUnk560 >= 0x14 && mUnk560 <= 0x17) {
+    } else if (mMirrorState == 2 && mCtrlModeSub >= 0x14 && mCtrlModeSub <= 0x17) {
         mUnk1520++;
-        if (mUnk1520 >= mUnk1524 && mNextAction.mUnk00 != 14) {
+        if (mUnk1520 >= mUnk1524 && mNextAction.mCommand != 14) {
             NextActionCommand command(14);
             SetNextAction(command);
-            if (mUnk560 != 0x17 && mUnk6B8.GetLength() > 0.01f) {
-                mUnk6B8.Normalize();
-                mUnk6B8 *= 5.0f;
-                mUnk12A7_20 = 0;
-                StartDamageReaction(mUnk6B8, -1);
+            if (mCtrlModeSub != 0x17 && mPushVelocity.GetLength() > 0.01f) {
+                mPushVelocity.Normalize();
+                mPushVelocity *= 5.0f;
+                mGuard = 0;
+                StartDamageReaction(mPushVelocity, -1);
             }
         }
     }
@@ -597,7 +597,7 @@ void Em005DoppelGanger::ControlAttackSetup() {
         }
     } else {
         ControlMove();
-        if (mCtrlMode == 6 && mUnk560 == 0xC) {
+        if (mCtrlMode == 6 && mCtrlModeSub == 0xC) {
             if (static_cast<chr::ControlAttackSetup*>(mControl.get())->IsEnd()) {
                 ResetAction(1);
                 fn_801561E4(db::GetSkill(200));
@@ -698,7 +698,7 @@ void Em005DoppelGanger::fn_80252E6C() {
 void Em005DoppelGanger::fn_802531F4() {
     if (mCtrlMode == 6) {
         ControlMove();
-        if (mUnk560 == 0x7E) {
+        if (mCtrlModeSub == 0x7E) {
             if (fabsf(mModel.GetMotionFrame(0) - 43.0f) < FLT_EPSILON) {
                 atn::EffectManager::instance_->PlayEfp(mCm007Efp, &mModel, 1.0f);
                 atn::SE::Play("SE_EM005_010_1", mPosition, 1.0f, 0, -1);
@@ -729,18 +729,18 @@ void Em005DoppelGanger::vfunc58() {
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
         mUnk12A4_02 = 1;
         mColliCapsule.ClearFlags(1);
-        if (mUnk1434 > 0) {
-            mUnk1434--;
-            if (mUnk1434 == 29) {
+        if (mDeadTime > 0) {
+            mDeadTime--;
+            if (mDeadTime == 29) {
                 atn::eff::nbEffGroup(0, 0);
                 atn::EffectManager::instance_->PlayEfp(mCm007Efp2, &mModel, 1.0f);
             }
         } else {
-            mUnk12A6_80 = 1;
+            mDeadDone = 1;
             Deactivate();
         }
     } else {
-        mUnk1434 = 30;
+        mDeadTime = 30;
         if (fabsf(mModel.GetMotionFrame(0) - 40.0f) < FLT_EPSILON) {
             atn::EffectManager::instance_->PlayEfp(mCm007Efp, &mModel, 1.0f);
             atn::SE::Play("SE_EM005_010_1", mPosition, 1.0f, 0, -1);
@@ -754,13 +754,13 @@ void Em005DoppelGanger::vfunc58() {
 void Em005DoppelGanger::fn_80253884() {
     atn::Vector3 rotation = mRotation;
     if (fn_80158BB4()) {
-        if (mUnk560 == 10) {
+        if (mCtrlModeSub == 10) {
             ChangeAction(6);
             mModel.mUnk34C = 1;
             mModel.mMotionSets[0].mUnk20 = 1.0f;
             mModel.SetMotion(0, 320, 0.0f, 0, 1, 0.1f, 1);
             mModel.SetMotionSpeed(0, 1.3f);
-        } else if (mUnk560 == 0x15 || mUnk560 == 0x16) {
+        } else if (mCtrlModeSub == 0x15 || mCtrlModeSub == 0x16) {
             mActionMode = 10;
         } else {
             ChangeAction(0);
@@ -770,12 +770,12 @@ void Em005DoppelGanger::fn_80253884() {
         if (BattleTask::instance_ != 0 && fn_80158CA4()) {
             CalcBaseMatrix();
             const db::Skill* skill;
-            if (mUnk560 == 10) {
+            if (mCtrlModeSub == 10) {
                 skill = db::GetSkill(229);
             } else {
                 skill = db::GetSkill(200);
             }
-            BattleTask::instance_->Attack(0, 0, this, skill, mUnk590, 0.0f, 30, -1);
+            BattleTask::instance_->Attack(0, 0, this, skill, mHitId, 0.0f, 30, -1);
         }
     }
 }
@@ -788,7 +788,7 @@ void Em005DoppelGanger::fn_80253C9C() {
             if (chara->mType != 0 && chara->IsUnkD()) {
                 if (chara->mCtrlMode == 6) {
                     bool isBusy = false;
-                    switch (chara->mUnk560) {
+                    switch (chara->mCtrlModeSub) {
                     case 4:
                     case 0x1D:
                     case 2:
@@ -855,38 +855,38 @@ int ControlCall::VFunc01() {
                 if (direction.GetLength() > effect->GetRadius()) {
                     direction.Normalize();
                     BattleCharaTask::NextActionCommand command(1);
-                    command.mUnk04 = rand() % 10;
-                    command.mUnk0C = effect->mPosition + direction * effect->GetRadius() * 0.7f;
+                    command.mDelay = rand() % 10;
+                    command.mPosition = effect->mPosition + direction * effect->GetRadius() * 0.7f;
                     atn::Vector3 start = effect->mPosition;
-                    atn::Vector3 end = command.mUnk0C;
+                    atn::Vector3 end = command.mPosition;
                     start.y += 10.0f;
                     end.y += 10.0f;
                     atn::ColliEntry entry;
                     if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, start, end,
                                                                   enemy->GetColliMask() | 0x80000000, 0, 0)) {
-                        command.mUnk0C = entry.mUnk04;
+                        command.mPosition = entry.mUnk04;
                     }
-                    start = command.mUnk0C;
-                    end = command.mUnk0C;
+                    start = command.mPosition;
+                    end = command.mPosition;
                     start.y += 10.0f;
                     end.y -= 10.0f;
                     if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, start, end,
                                                                   enemy->GetColliMask() | 0x80000000, 0, 0)) {
-                        command.mUnk0C = entry.mUnk04;
+                        command.mPosition = entry.mUnk04;
                     }
-                    start = command.mUnk0C;
+                    start = command.mPosition;
                     start.y += 5.0f;
                     if (atn::ColliList::GetInstance()->FindSphereHit(&entry, start, atn::Vector3(0.0f, 0.0f, 0.0f),
                                                                      5.0f,
                                                                   enemy->GetColliMask() | 0x80000000, 0, 0)) {
-                        command.mUnk0C = entry.mPosition;
-                        command.mUnk0C.y -= 5.0f;
+                        command.mPosition = entry.mPosition;
+                        command.mPosition.y -= 5.0f;
                     }
                     enemy->SetNextAction(command);
                 } else {
                     BattleCharaTask::NextActionCommand command(1);
-                    command.mUnk04 = rand() % 10;
-                    command.mUnk0C = mOwner->mPosition;
+                    command.mDelay = rand() % 10;
+                    command.mPosition = mOwner->mPosition;
                     enemy->SetNextAction(command);
                 }
             }

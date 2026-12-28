@@ -585,7 +585,7 @@ bool TutorialPopup::Query() {
 
 inline bool TutorialPopup::IsWaiting() const {
     if (mPages[mPage].mType == 1) {
-        return mChara == 0 || mChara->GetUnk12A7_40() || mChara->IsUnkM();
+        return mChara == 0 || mChara->GetCrouch() || mChara->IsUnkM();
     }
     return false;
 }

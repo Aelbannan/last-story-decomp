@@ -47,8 +47,8 @@ public:
     void StartRush(CharaTask* target) {
         mActionMode = 6;
         SetControlMode(6);
-        mUnk560 = 4;
-        mUnk590 = BattleTask::instance_->GetHitId();
+        mCtrlModeSub = 4;
+        mHitId = BattleTask::instance_->GetHitId();
         mModel.mUnk34C = 1;
         mModel.mMotionSets[0].mUnk20 = 1.0f;
         mModel.SetMotionSpeed(0, 1.0f);

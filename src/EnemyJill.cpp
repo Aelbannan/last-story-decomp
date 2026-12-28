@@ -56,7 +56,7 @@ EnemyJill::EnemyJill(atn::Task* parent, const gs::NpcSetPoint* point)
       mDamagedCount(0),
       mUnk17C0(0),
       mStartWithHighJump(1) {
-    mUnk12A5_40 = 1;
+    mBoss = 1;
     mParamFile.VFunc01("database/chara/special/db_enemy_jill.csv");
     atn::MindowsFolder* folder = mMindows.CreateFolder("EnemyJill");
     folder->AddBool("DebugDisp", &mDebugDisp, 0, 0);
@@ -290,9 +290,9 @@ int EnemyJill::GetOverrideAttackBonus(int a, const CharaTask* b) const {
 inline void EnemyJill::SetAction(int mode) {
     mUnk14B8 = 0;
     mActionTimer = 0;
-    mUnk590 = BattleTask::instance_->GetHitId();
-    mUnk594 = 1;
-    mUnk598 = 0;
+    mHitId = BattleTask::instance_->GetHitId();
+    mRestHitNum = 1;
+    mHitCount = 0;
     if (mActionMode != 6 && mActionMode != 7 && mActionMode != 14) {
         mLastAttackMode = mActionMode;
     }
@@ -315,7 +315,7 @@ void EnemyJill::Damaged(AttackInfo& info, int a) {
     EnemyTask::Damaged(info, a);
     mAttackHit = 0;
     mDamagedCount++;
-    if (mCtrlMode == 6 && (mUnk560 == 0x16 || mUnk560 == 0x17 || mUnk560 == 0x14)) {
+    if (mCtrlMode == 6 && (mCtrlModeSub == 0x16 || mCtrlModeSub == 0x17 || mCtrlModeSub == 0x14)) {
         fn_80332628();
     }
 }
@@ -566,14 +566,14 @@ void EnemyJill::fn_8032FD30() {
 void EnemyJill::fn_8032FDE8() {
     switch (mCtrlMode) {
         case 6:
-            if (mUnk560 == 10) {
+            if (mCtrlModeSub == 10) {
                 SetAction(8);
-                mUnk59D = 0;
-                mUnk59C = 0;
+                mIsMultiAttack = 0;
+                mIsAttackNext = 0;
                 mUnk59F = 1;
                 SetSkill(mGuardCounter);
                 static_cast<chr::ControlGuardCounter*>(mControl.get())->SetUnk1C(1);
-            } else if (mUnk560 == 0x27) {
+            } else if (mCtrlModeSub == 0x27) {
                 mActionTimer = 0;
             }
             break;
@@ -582,15 +582,15 @@ void EnemyJill::fn_8032FDE8() {
             break;
         default:
             if (mAttackHit == 0) {
-                mUnk12A7_20 = 1;
+                mGuard = 1;
             }
-            mUnkFC0 = mAIData.mTarget;
+            mLookTarget = mAIData.mTarget;
             SetControlMode(3);
             if (mDamagedCount > 5 && (mStatus.mCondition & 0x1000000) != 0x1000000) {
                 if (rand() % 3 < 2 && fn_8032F314()) {
                     mAttackWaitTimer = 0;
                     SetAction(11);
-                    mUnk12A7_20 = 0;
+                    mGuard = 0;
                     StartBackStep(mBackStepPosition, 0);
                 } else {
                     mAttackWaitTimer = mAttackWaitTimer > mWaitFrame + 1 ? mAttackWaitTimer : mWaitFrame + 1;
@@ -622,7 +622,7 @@ void EnemyJill::fn_8032FFF8() {
 // The player avoids an attack that has hit for a while.
 inline void EnemyJill::SetAttackHit() {
     PlayerTask* player = PlayerManager::instance_->GetCharaTop();
-    if (player != 0 && player->mUnk12A7_20) {
+    if (player != 0 && player->mGuard) {
         mAttackHit = 1;
         mAttackHitTimer = 30;
     } else {
@@ -650,29 +650,29 @@ void EnemyJill::fn_80330218() {
     switch (mCtrlMode) {
         case 6:
             if (!fn_80158BB4()) {
-                if ((mUnk560 == 4 || mUnk560 == 9) &&
+                if ((mCtrlModeSub == 4 || mCtrlModeSub == 9) &&
                     mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0) - 6.0001f) {
                     mModel.SetMotionSpeed(0, 6.0f / (6.0f + mAttackChanceFrame));
                 }
                 if (BattleTask::instance_ != 0 && fn_80158CA4()) {
-                    if (mControl && mControl->VFunc10() > mUnk598) {
-                        mUnk598 = mControl->VFunc10();
-                        mUnk594 = 1;
-                        mUnk590 = BattleTask::instance_->GetHitId();
+                    if (mControl && mControl->VFunc10() > mHitCount) {
+                        mHitCount = mControl->VFunc10();
+                        mRestHitNum = 1;
+                        mHitId = BattleTask::instance_->GetHitId();
                     }
-                    if (mUnk594 != 0) {
+                    if (mRestHitNum != 0) {
                         CalcBaseMatrix();
-                        int hit = BattleTask::instance_->Attack(0, 0, this, mSkill, mUnk590, 0.0f, 30, mUnk594);
+                        int hit = BattleTask::instance_->Attack(0, 0, this, mSkill, mHitId, 0.0f, 30, mRestHitNum);
                         if (hit != 0) {
                             SetAttackHit();
                         }
-                        if (mUnk594 > 0) {
-                            mUnk594 -= hit;
+                        if (mRestHitNum > 0) {
+                            mRestHitNum -= hit;
                         }
                     }
                 }
             } else {
-                if (mUnk560 == 4 || mUnk560 == 9 || mUnk560 == 10) {
+                if (mCtrlModeSub == 4 || mCtrlModeSub == 9 || mCtrlModeSub == 10) {
                     SetControlMode(3);
                 }
                 fn_80332628();
@@ -704,10 +704,10 @@ void EnemyJill::fn_80330D74() {
     GameCamera* camera = &game->mCamera;
     switch (mCtrlMode) {
         case 6:
-            if (mUnk560 == 13) {
+            if (mCtrlModeSub == 13) {
                 break;
             }
-            if (mUnk560 == 14) {
+            if (mCtrlModeSub == 14) {
                 atn::Vector3 position = mPosition;
                 position.y += 15.0f;
                 if (!mCameraActive) {
@@ -742,7 +742,7 @@ void EnemyJill::fn_80330D74() {
 void EnemyJill::fn_80331094() {
     switch (mCtrlMode) {
         case 6:
-            if (mUnk560 != 2) {
+            if (mCtrlModeSub != 2) {
                 fn_80332628();
                 mActionTimer = mWaitFrame / 2;
             }
@@ -765,16 +765,16 @@ void EnemyJill::fn_8033135C() {
     move.Transform(atn::EulerMatrix(mRotation));
     mPosition += move;
     if (mCtrlMode == 6) {
-        if (mUnk560 == 0x16) {
+        if (mCtrlModeSub == 0x16) {
             fn_80332628();
             return;
         }
         if (mModel.GetMotionFrame(0) >= 15.0f && mModel.GetMotionFrame(0) <= 20.0f) {
-            BattleTask::instance_->Attack(0, 0, this, mChaosAttackSkill, mUnk590, 0.0f, 10, mUnk594);
+            BattleTask::instance_->Attack(0, 0, this, mChaosAttackSkill, mHitId, 0.0f, 10, mRestHitNum);
         } else if (mModel.GetMotionFrame(0) >= 27.0f && mModel.GetMotionFrame(0) <= 32.0f) {
-            BattleTask::instance_->Attack(0, 0, this, mChaosAttackSkill, mUnk590, 0.0f, 10, mUnk594);
+            BattleTask::instance_->Attack(0, 0, this, mChaosAttackSkill, mHitId, 0.0f, 10, mRestHitNum);
         } else if (mModel.GetMotionFrame(0) >= 46.0f && mModel.GetMotionFrame(0) <= 51.0f) {
-            if (BattleTask::instance_->Attack(0, 0, this, mNormalAttack, mUnk590, 0.0f, 10, mUnk594)) {
+            if (BattleTask::instance_->Attack(0, 0, this, mNormalAttack, mHitId, 0.0f, 10, mRestHitNum)) {
                 SetAttackHit();
             }
         }
@@ -810,7 +810,7 @@ void EnemyJill::fn_80331898() {
 
 inline void EnemyJill::StartAbsorb() {
     SetAction(16);
-    mUnk12A7_20 = 0;
+    mGuard = 0;
     StartOneMotion(0x143, 1, 0, -1.0f, -1.0f);
     atn::eff::nbEffGroup(this, 1000);
     atn::EffectManager::instance_->PlayEfp(mEv114Efp, &mModel, 1.0f);
@@ -818,15 +818,15 @@ inline void EnemyJill::StartAbsorb() {
 
 inline void EnemyJill::EndAbsorb() {
     SetAction(17);
-    mUnk12A7_20 = 0;
+    mGuard = 0;
     StartOneMotion(0x144, 0, 0, -1.0f, -1.0f);
     atn::EffectManager::instance_->GroupClear(this, 1000, 1);
 }
 
 void EnemyJill::fn_80331DAC() {
     if (mCtrlMode == 6) {
-        if (mUnk560 != 0x27) {
-            if (mAIData.mTarget->mCtrlMode != 6 || mAIData.mTarget->mUnk560 != 0x82) {
+        if (mCtrlModeSub != 0x27) {
+            if (mAIData.mTarget->mCtrlMode != 6 || mAIData.mTarget->mCtrlModeSub != 0x82) {
                 fn_80332628();
             } else {
                 StartAbsorb();
@@ -840,7 +840,7 @@ void EnemyJill::fn_80331DAC() {
                 mAIData.mTarget->fn_8015C988(this, mAbsorbHPSkill);
             }
         }
-    } else if (mAIData.mTarget->mCtrlMode != 6 || mAIData.mTarget->mUnk560 != 0x82) {
+    } else if (mAIData.mTarget->mCtrlMode != 6 || mAIData.mTarget->mCtrlModeSub != 0x82) {
         fn_80332628();
     } else {
         StartAbsorb();
@@ -849,7 +849,7 @@ void EnemyJill::fn_80331DAC() {
 
 void EnemyJill::fn_803323A0() {
     if (mCtrlMode == 6) {
-        if (mAIData.mTarget->mCtrlMode != 6 || mAIData.mTarget->mUnk560 != 0x82) {
+        if (mAIData.mTarget->mCtrlMode != 6 || mAIData.mTarget->mCtrlModeSub != 0x82) {
             EndAbsorb();
         }
     } else {
@@ -859,7 +859,7 @@ void EnemyJill::fn_803323A0() {
 
 void EnemyJill::fn_8033250C() {
     if (mCtrlMode == 6) {
-        if (mUnk560 != 0x27) {
+        if (mCtrlModeSub != 0x27) {
             fn_80332628();
         }
     } else {
@@ -877,7 +877,7 @@ void EnemyJill::fn_80332628() {
 void EnemyJill::fn_803326C0() {
     SetAction(8);
     if ((mAIData.mTarget->mPosition - mPosition).GetLength() < 25.0f) {
-        mUnk12A7_20 = 0;
+        mGuard = 0;
         StartNormalAttack();
     } else {
         MoveToChara(mAIData.mTarget, 30.0f, 0);
@@ -886,20 +886,20 @@ void EnemyJill::fn_803326C0() {
 
 void EnemyJill::fn_80332B44() {
     SetAction(9);
-    mUnk12A7_20 = 0;
+    mGuard = 0;
     StartCharge(mHighJumpAttack, 0, 0);
 }
 
 void EnemyJill::fn_80332BE0() {
     TurnToTarget(1.0f);
     SetAction(12);
-    mUnk12A7_20 = 0;
+    mGuard = 0;
     StartOneMotion(0x145, 0, 0, -1.0f, -1.0f);
 }
 
 void EnemyJill::fn_80332F78() {
     SetAction(14);
-    mUnk12A7_20 = 0;
+    mGuard = 0;
     StartOneMotion(0x140, 0, 0, -1.0f, -1.0f);
     mModel.SetMotionSpeed(0, 0.9f);
 }
@@ -907,13 +907,13 @@ void EnemyJill::fn_80332F78() {
 void EnemyJill::fn_80333024() {
     TurnToTarget(1.0f);
     SetAction(15);
-    mUnk12A7_20 = 0;
+    mGuard = 0;
     StartOneMotion(0x142, 0, 0, -1.0f, -1.0f);
 }
 
 void EnemyJill::fn_803333BC() {
     SetAction(18);
-    mUnk12A7_20 = 0;
+    mGuard = 0;
     StartOneMotion(0x140, 0, 0, -1.0f, -1.0f);
     atn::eff::nbEffGroup(this, 1000);
     atn::EffectManager::instance_->PlayEfp(mEv114Efp, &mModel, 1.0f);

@@ -659,7 +659,7 @@ void ShopUpGrade::fn_8058CF64() {
                         BattleTask::instance_->fn_8010C00C(mUnk260B0[i].mChara);
                     }
                     mUnk260B0[i].mChara->mStatus.CalcBaseParam();
-                    if (mUnk260B0[i].mChara->mUnk674 < 0) {
+                    if (mUnk260B0[i].mChara->mArmsNo < 0) {
                         mUnk260B0[i].mChara->mStatus.ResetHpMp();
                     }
                 }

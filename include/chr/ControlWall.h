@@ -38,7 +38,7 @@ class ControlWallDown : public ControlBase {
 public:
     // Only inlined in the game.
     ControlWallDown(CharaTask* owner, const atn::Vector3& goal) : ControlBase(owner), mUnk14(goal) {
-        mOwner->SetUnk560(0x10);
+        mOwner->SetCtrlModeSub(0x10);
         mUnk08 = mOwner->GetPosition();
         atn::Model* model = mOwner->GetModel();
         atn::Vector3 rotation(mOwner->GetDirection());

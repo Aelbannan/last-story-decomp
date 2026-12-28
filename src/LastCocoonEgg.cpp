@@ -44,7 +44,7 @@ static inline void RotateYXZ(atn::Matrix3x4& matrix, const atn::Vector3& rotatio
 inline void LastCocoonEgg::ResetAction(int action) {
     mActionState = 0;
     mActionTimer = 0;
-    mUnk590 = BattleTask::instance_->GetHitId();
+    mHitId = BattleTask::instance_->GetHitId();
     mActionMode = action;
     SetControlMode(3);
 }
@@ -69,10 +69,10 @@ inline void LastCocoonEgg::ReleaseChara() {
             direction.y = 0.0f;
             direction.Normalize();
             direction *= 8.0f;
-            mCaughtChara->mUnk6B8 = direction;
+            mCaughtChara->mPushVelocity = direction;
             mCaughtChara->StartRelease(-1);
         } else {
-            mCaughtChara->SetUnkF1C(0);
+            mCaughtChara->SetAttachMatrix(0);
         }
         mCaughtChara = 0;
     }
@@ -121,7 +121,7 @@ LastCocoonEgg::LastCocoonEgg(atn::Task* parent, const gs::NpcSetPoint* point)
       mCatchState(0), mIvyModel(0, 0x23A), mLastCaughtChara(0), mLastCaughtTimer(0), mIvyGoalPosition(0.0f, 0.0f, 0.0f),
       mUnk194C(2), mShieldBroken(0), mUnk1984(0), mScreenEffectIndex(0), mScreenEffectRate(0.1f), mDebugDisp(0),
       mThrowPower(40.0f), mGrowScaling(1) {
-    mUnk12A5_40 = 1;
+    mBoss = 1;
     GetStatus()->mBaseParam.SetParamFlag(0x10);
     GetStatus()->mBaseParam.SetParamFlag(2);
     GetStatus()->mBaseParam.SetParamFlag(8);
@@ -589,12 +589,12 @@ void LastCocoonEgg::fn_80455F2C() {
 }
 
 void LastCocoonEgg::fn_804560A4() {
-    mUnk614.mRadius = mUnk5B0 * mModelScale;
-    mUnk614.mCenter = mPosition + mUnk5A4;
-    float radius = mUnk614.mRadius;
-    atn::Vector3 start = mUnk614.mCenter;
+    mColliSphere.mRadius = mCollisionRadius * mModelScale;
+    mColliSphere.mCenter = mPosition + mColliOffset;
+    float radius = mColliSphere.mRadius;
+    atn::Vector3 start = mColliSphere.mCenter;
     atn::Vector3 end = start;
-    end.y += MAX(mModelScale * mUnk5B4 - 2.0f * radius, 1.0f);
+    end.y += MAX(mModelScale * mCollisionHeight - 2.0f * radius, 1.0f);
     mColliCapsule.Set(start, end, radius);
 }
 
@@ -615,7 +615,7 @@ void LastCocoonEgg::fn_80456194() {
             atn::EffectManager::instance_->PlayEfp(mBs040cEfp, mExplodePosition, mExplodeRotation, 1.0f);
         }
     } else if (mActionTimer > 15) {
-        BattleTask::Order()->Explode(this, db::GetSkill(0x5AA), mUnk590, mExplodePosition, mExplodeRotation, 0.0f, 0, 30, -1, -1,
+        BattleTask::Order()->Explode(this, db::GetSkill(0x5AA), mHitId, mExplodePosition, mExplodeRotation, 0.0f, 0, 30, -1, -1,
                                        1.0f);
         EndAction();
     }
@@ -737,7 +737,7 @@ void LastCocoonEgg::fn_804570F4(CharaTask* chara) {
 }
 
 void LastCocoonEgg::fn_804576D4() {
-    if (mCaughtChara == 0 || !mCaughtChara->IsUnkD() || mCaughtChara->mCtrlMode != 6 || mCaughtChara->GetUnk560() != 0x11) {
+    if (mCaughtChara == 0 || !mCaughtChara->IsUnkD() || mCaughtChara->mCtrlMode != 6 || mCaughtChara->GetCtrlModeSub() != 0x11) {
         ReleaseChara();
     } else if (mIvyModel.GetMotionFrame(0) >= mIvyModel.GetMotionEndFrame(0)) {
         mCatchTimer = 0;
@@ -755,7 +755,7 @@ void LastCocoonEgg::fn_804576D4() {
 }
 
 void LastCocoonEgg::fn_80457C48() {
-    if (mCaughtChara == 0 || !mCaughtChara->IsUnkD() || mCaughtChara->mCtrlMode != 6 || mCaughtChara->GetUnk560() != 0x11) {
+    if (mCaughtChara == 0 || !mCaughtChara->IsUnkD() || mCaughtChara->mCtrlMode != 6 || mCaughtChara->GetCtrlModeSub() != 0x11) {
         ReleaseChara();
     } else if (mCatchTimer > 90) {
         mCatchTimer = 0;
@@ -765,7 +765,7 @@ void LastCocoonEgg::fn_80457C48() {
 }
 
 void LastCocoonEgg::fn_80457E98() {
-    if (mCaughtChara == 0 || !mCaughtChara->IsUnkD() || mCaughtChara->mCtrlMode != 6 || mCaughtChara->GetUnk560() != 0x11) {
+    if (mCaughtChara == 0 || !mCaughtChara->IsUnkD() || mCaughtChara->mCtrlMode != 6 || mCaughtChara->GetCtrlModeSub() != 0x11) {
         ReleaseChara();
     } else {
         if (mIvyModel.GetMotionFrame(0) >= mIvyModel.GetMotionEndFrame(0)) {

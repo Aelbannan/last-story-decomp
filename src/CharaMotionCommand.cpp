@@ -321,7 +321,7 @@ int CharaMotionCommand::fn_8012133C(const atn::MotionCommandSub* data, int* foun
                     atn::Vector3 rotation(0.0f, 0.0f, 0.0f);
                     const atn::ModelBase* target;
                     if (GetWeaponNo(command.mNodeCrc) == 0) {
-                        target = mUnk00->mUnk648 != 0 ? &mUnk00->mUnk648->mModel : 0;
+                        target = mUnk00->mMainArms != 0 ? &mUnk00->mMainArms->mModel : 0;
                     } else {
                         target = mUnk00->GetModel();
                     }
@@ -353,7 +353,7 @@ int CharaMotionCommand::fn_8012133C(const atn::MotionCommandSub* data, int* foun
                     if (mUnk00->mCtrlMode != 8) {
                         if (mUnk00->IsUnkF()) {
                             volume = 0.0f;
-                        } else if (mUnk00->mType == 3 || (mUnk00->mType == 2 && mUnk00->mUnk12A5_40 != 1)) {
+                        } else if (mUnk00->mType == 3 || (mUnk00->mType == 2 && mUnk00->mBoss != 1)) {
                             volume = 0.7f;
                         }
                     }

@@ -37,7 +37,7 @@ Em204BigMulue::Em204BigMulue(atn::Task* parent, const gs::NpcSetPoint* point)
       mTumbleFrame(180), mStaggerFrame(80), mUnk1520(60), mBaseMotionSpeed(0.4f), mBaseMotionBlendSpeed(0.01f),
       mUnk1548(0), mTumbleDamageRate(0.1f), mUnk1550(0.0f), mUnk1554(0), mUnk1A40(true), mCollisionOnOff(1),
       mBodyPressOffset(45.0f), mDebugFolder(0), mDebugDisp(0), mDebugLog(0) {
-    mUnk12A5_40 = 1;
+    mBoss = 1;
     // Both texts end with two zeros in the pool, like in the other special enemies.
     char name[0x100];
     char path[0x100];
@@ -56,7 +56,7 @@ bool Em204BigMulue::Query() {
     if (IsLoading()) {
         return false;
     }
-    if (mUnk1438 != 0 && !mUnk1438->IsQueriedTask()) {
+    if (mGimmick != 0 && !mGimmick->IsQueriedTask()) {
         return false;
     }
     if (mDbFile.IsLoading()) {
@@ -96,9 +96,9 @@ bool Em204BigMulue::Query() {
     }
     mUnk54C |= 0x200;
     InitDamageSphere();
-    if (mUnk1438 != 0) {
-        mUnk1438->SetTaskPause(0);
-        mUnk1438->FreezeTask();
+    if (mGimmick != 0) {
+        mGimmick->SetTaskPause(0);
+        mGimmick->FreezeTask();
     }
     vfunc61();
     mExtraWaitFrame = 100;
@@ -170,7 +170,7 @@ void Em204BigMulue::LoopExecute() {
         fn_802B1B08(1);
         GameTask::instance_->SetGlobalFlag(104, 1, 0);
     }
-    if (!GetUnk12A7_04() || !IsUnkD()) {
+    if (!GetRemote() || !IsUnkD()) {
         if (IsUnkD() && mActionMode != 6 && !vfunc60()) {
             SetActionMode(6);
         }
@@ -181,7 +181,7 @@ void Em204BigMulue::LoopExecute() {
     } else {
         mUnk14D4 = 0;
     }
-    if (!GetUnk12A7_04() && mUnk1A40 && mAIData.mUnkC0 > 0) {
+    if (!GetRemote() && mUnk1A40 && mAIData.mUnkC0 > 0) {
         fn_802AE954();
         UpdateDamageColliPosition();
     }
@@ -191,9 +191,9 @@ void Em204BigMulue::LoopExecute() {
     }
     if (mActionMode == 14 && mAction.mState == 4) {
         PlayerTask* player = PlayerManager::instance_->GetCharaTop();
-        if ((mPosition - player->mPosition).GetLength() < 80.0f && !player->GetUnk12A7_40() &&
-            !player->GetUnk12A4_80() &&
-            (player->mCtrlMode != 6 || player->mUnk560 == 4)) {
+        if ((mPosition - player->mPosition).GetLength() < 80.0f && !player->GetCrouch() &&
+            !player->GetHide() &&
+            (player->mCtrlMode != 6 || player->mCtrlModeSub == 4)) {
             if (GameUI::instance_ != 0) {
                 GameUI::Unk764 help(6, 17);
                 help.mUnk18 = 1;
@@ -205,9 +205,9 @@ void Em204BigMulue::LoopExecute() {
                 position.y += 18.0f;
                 mUnk1A48 = player->mPosition;
                 BattleCharaTask::NextActionCommand command(1);
-                command.mUnk0C = mUnk1A48;
-                command.mUnk08 = 90;
-                command.mUnk04 = 5;
+                command.mPosition = mUnk1A48;
+                command.mTime = 90;
+                command.mDelay = 5;
                 player->SetNextAction(command);
                 player->fn_801588A0(mWallSlashID, position);
                 atn::SE::Play("SE_UICOM_011", 1.0f, 0, -1);
@@ -280,7 +280,7 @@ void Em204BigMulue::InitDamageSphere() {
     DamageSphere sphere;
     for (int i = 0; i < mDamageColli.size(); i++) {
         sphere.mPosition = mModel.GetNodeMatrix(mDamageColli[i].mNode.c_str())->GetTranslation();
-        sphere.mRadius = mUnk5B0 * mDamageColli[i].mRadius;
+        sphere.mRadius = mCollisionRadius * mDamageColli[i].mRadius;
         mDamageSpheres.push_back(sphere);
     }
 }
@@ -290,7 +290,7 @@ void Em204BigMulue::UpdateDamageSphere() {
         return;
     }
     for (int i = 0; i < mDamageColli.size(); i++) {
-        mDamageSpheres[i].mRadius = mUnk5B0 * mDamageColli[i].mRadius;
+        mDamageSpheres[i].mRadius = mCollisionRadius * mDamageColli[i].mRadius;
         mDamageSpheres[i].mPosition = mModel.GetNodeMatrix(mDamageColli[i].mNode.c_str())->GetTranslation();
     }
     if (mActionMode == 11) {
@@ -299,10 +299,10 @@ void Em204BigMulue::UpdateDamageSphere() {
 }
 
 void Em204BigMulue::UpdateCollision() {
-    mUnk614.mRadius = mUnk5B0;
-    mUnk614.mCenter = mPosition + mUnk5A4;
-    mUnk614.mCenter.y += mUnk614.mRadius;
-    float radius = 0.1f * mUnk614.mRadius;
+    mColliSphere.mRadius = mCollisionRadius;
+    mColliSphere.mCenter = mPosition + mColliOffset;
+    mColliSphere.mCenter.y += mColliSphere.mRadius;
+    float radius = 0.1f * mColliSphere.mRadius;
     atn::Vector3 start;
     atn::Vector3 end;
     start = mModel.GetNodeMatrix("spine1")->GetTranslation();
@@ -310,7 +310,7 @@ void Em204BigMulue::UpdateCollision() {
     end.y -= 1.0f;
     mColliCapsule.Set(start, end, radius);
     for (int i = 0; i < mPartsColli.size(); i++) {
-        radius = mUnk5B0 * mPartsColli[i].mRadius;
+        radius = mCollisionRadius * mPartsColli[i].mRadius;
         start = mModel.GetNodeMatrix(mPartsColli[i].mStartNode.c_str())->GetTranslation();
         end = mModel.GetNodeMatrix(mPartsColli[i].mEndNode.c_str())->GetTranslation();
         mPartsCapsules[i].Set(start, end, radius);
@@ -357,7 +357,7 @@ atn::Vector3 Em204BigMulue::GetTargetPosition(int a) const {
 }
 
 void Em204BigMulue::SetActionMode(int mode) {
-    if (mUnk12A7_04) {
+    if (mRemote) {
         return;
     }
     int timer = mAction.mTimer;
@@ -624,7 +624,7 @@ void Em204BigMulue::vfunc64() {
                 }
                 if (mModel.GetMotionFrame(0) >= 22.0f && mModel.GetMotionFrame(0) <= 23.5f) {
                     atn::Vector3 position = mModel.GetNodeMatrix("chin")->GetTranslation();
-                    BattleTask::Order()->Explode(this, mBiteID, mUnk590, position, mRotation, 0.0f, 0, 30, -1, -1,
+                    BattleTask::Order()->Explode(this, mBiteID, mHitId, position, mRotation, 0.0f, 0, 30, -1, -1,
                                                        1.0f);
                 }
                 if (mModel.GetMotionFrame(0) >= 23.0f && mModel.GetMotionFrame(0) <= 27.0f) {
@@ -646,18 +646,18 @@ void Em204BigMulue::vfunc64() {
                 if (mModel.GetMotionFrame(0) >= 17.0f && mModel.GetMotionFrame(0) <= 19.0f) {
                     mCollisionOnOff = 0;
                     atn::Vector3 position = mModel.GetNodeMatrix("head")->GetTranslation();
-                    BattleTask::Order()->Explode(this, mPressID, mUnk590, position, mRotation, 0.0f, 0, 30, -1,
+                    BattleTask::Order()->Explode(this, mPressID, mHitId, position, mRotation, 0.0f, 0, 30, -1,
                                                        -1, 1.0f);
                     position = mModel.GetNodeMatrix("spine1")->GetTranslation();
-                    BattleTask::Order()->Explode(this, mPressID, mUnk590, position, mRotation, 0.0f, 0, 30, -1,
+                    BattleTask::Order()->Explode(this, mPressID, mHitId, position, mRotation, 0.0f, 0, 30, -1,
                                                        -1, 1.0f);
                     position = mModel.GetNodeMatrix("joint1")->GetTranslation();
-                    BattleTask::Order()->Explode(this, mPressID, mUnk590, position, mRotation, 0.0f, 0, 30, -1,
+                    BattleTask::Order()->Explode(this, mPressID, mHitId, position, mRotation, 0.0f, 0, 30, -1,
                                                        -1, 1.0f);
                 }
                 if (mModel.GetMotionFrame(0) >= 20.0f && mModel.GetMotionFrame(0) <= 22.0f) {
                     atn::Vector3 position = mModel.GetNodeMatrix("hips")->GetTranslation();
-                    BattleTask::Order()->Explode(this, mWaveID, mUnk590, position, mRotation, 0.0f, 0, 30, -1, -1,
+                    BattleTask::Order()->Explode(this, mWaveID, mHitId, position, mRotation, 0.0f, 0, 30, -1, -1,
                                                        1.0f);
                 }
                 if (mModel.GetMotionFrame(0) >= 24.0f) {
@@ -695,7 +695,7 @@ void Em204BigMulue::vfunc64() {
                             fn_802B1B50(mAction.mTimer % 10 == 0);
                         }
                         atn::Vector3 position = mModel.GetNodeMatrix("hips")->GetTranslation();
-                        BattleTask::Order()->Explode(this, mTackleID, mUnk590, position, mRotation, 0.0f, 0, 30,
+                        BattleTask::Order()->Explode(this, mTackleID, mHitId, position, mRotation, 0.0f, 0, 30,
                                                            -1, -1, 1.0f);
                         break;
                     }

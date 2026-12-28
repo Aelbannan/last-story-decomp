@@ -38,13 +38,13 @@ inline void Em314Ivy::UpdateColliCapsule(const char* nodeName) {
     if (reference != 0) {
         position = reference->GetTranslation();
     }
-    mUnk614.mRadius = mUnk5B0;
-    mUnk614.mCenter = position + mUnk5A4;
-    mUnk614.mCenter.y += mUnk614.mRadius;
-    atn::Vector3 start = mUnk614.mCenter;
+    mColliSphere.mRadius = mCollisionRadius;
+    mColliSphere.mCenter = position + mColliOffset;
+    mColliSphere.mCenter.y += mColliSphere.mRadius;
+    atn::Vector3 start = mColliSphere.mCenter;
     atn::Vector3 end = start;
-    end.y += mUnk5B4 - 2.0f * mUnk614.mRadius;
-    mColliCapsule.Set(start, end, mUnk614.mRadius);
+    end.y += mCollisionHeight - 2.0f * mColliSphere.mRadius;
+    mColliCapsule.Set(start, end, mColliSphere.mRadius);
 }
 
 atn::SoundHandle fn_80310314(int no, const atn::Vector3& position) {
@@ -88,16 +88,16 @@ bool Em314Ivy::Query() {
     if (IsLoading()) {
         return false;
     }
-    if (mUnk1438 != 0 && !mUnk1438->IsQueriedTask()) {
+    if (mGimmick != 0 && !mGimmick->IsQueriedTask()) {
         return false;
     }
     if (mDbFile.IsLoading()) {
         return false;
     }
     fn_80310C64(mDbFile.GetBuffer(), mDbFile.GetSize());
-    if (mUnk1438 != 0) {
-        mUnk1438->SetTaskPause(0);
-        mUnk1438->FreezeTask();
+    if (mGimmick != 0) {
+        mGimmick->SetTaskPause(0);
+        mGimmick->FreezeTask();
     }
     fn_80310C64(mDbFile.GetBuffer(), mDbFile.GetSize());
     vfunc61();
@@ -293,7 +293,7 @@ void Em314Ivy::SetActionMode(int mode) {
         break;
     case 9:
         mAction.mEnableControlMotion = 1;
-        mModel.SetMotion(0, mUnk484[0], 0.0f, 1, 0, 0.1f, 1);
+        mModel.SetMotion(0, mBaseMotions[0], 0.0f, 1, 0, 0.1f, 1);
         mModel.SetMotionFrame(0, mModel.GetMotionEndFrame(0) * (rand() % 1001 / 1000.0f));
         mModel.UpdateMotion(1);
         break;
@@ -334,10 +334,10 @@ void Em314Ivy::SetActionMode(int mode) {
 void Em314Ivy::vfunc63() {
     mAction.mTimer++;
     if (GameTask::instance_ != 0 && !GameTask::instance_->IsBattle() && (mActionMode == 8 || mActionMode == 10) &&
-        (mUnk137C & 0x400) == 0x400) {
+        (mPointFlags & 0x400) == 0x400) {
         mUnk15A8 = 1;
     }
-    if ((mUnk1374 & 2) == 2 && !IsUnkJ()) {
+    if ((mSkillEffectFlags & 2) == 2 && !IsUnkJ()) {
         mUnk54C |= 0x2000;
         if (mActionMode == 11 || mActionMode == 13) {
             mIsHit = 1;
@@ -448,7 +448,7 @@ void Em314Ivy::vfunc64() {
         case 10:
             SetVisible(0);
             mColliCapsule.ClearFlags(1);
-            if (mUnk12A5_04) {
+            if (mModelEfpPlaying) {
                 StopModelEfp(1);
             }
             if (vfunc60() && mAction.mTimer > mActionWaitFrame && mTargetSquareDistance < mAppearDistance * mAppearDistance) {
@@ -523,7 +523,7 @@ void Em314Ivy::vfunc64() {
                 }
             }
             if (mCaughtChara == 0 || !mCaughtChara->IsUnkD() || mCaughtChara->IsUnkJ() ||
-                mCaughtChara->mCtrlMode != 6 || mCaughtChara->mUnk560 != 0x11 || !vfunc60() || mIsHit || rest <= 0) {
+                mCaughtChara->mCtrlMode != 6 || mCaughtChara->mCtrlModeSub != 0x11 || !vfunc60() || mIsHit || rest <= 0) {
                 mAction.mUnk10_80 = 1;
                 mAction.mUnk08 = GetReleaseMode();
             }
@@ -545,14 +545,14 @@ void Em314Ivy::vfunc64() {
         fn_805A4258();
         return;
     }
-    if (enable && mUnkFC0 != 0) {
+    if (enable && mLookTarget != 0) {
         fn_80140588(distance, rotation, mMoveSpeed * speed);
     } else {
         fn_8013CB68(distance, rotation, mMoveSpeed * speed, 0);
     }
     if (GameTask::instance_ != 0 && GameTask::instance_->mUnk54E4 == 8 && mCaughtChara != 0) {
-        if (mCaughtChara->mUnkF1C == mCatchPointMatrix) {
-            mCaughtChara->mUnkF1C = 0;
+        if (mCaughtChara->mAttachMatrix == mCatchPointMatrix) {
+            mCaughtChara->mAttachMatrix = 0;
         }
         mCaughtChara = 0;
         if (mActionMode == 11 && mModel.GetMotionFrame(0) <= 30.0f) {
@@ -572,7 +572,7 @@ void Em314Ivy::fn_80312EF8() {
             continue;
         }
         if (player->mCtrlMode == 6) {
-            switch (player->mUnk560) {
+            switch (player->mCtrlModeSub) {
             case 0x11:
             case 0x12:
             case 0x13:
@@ -652,7 +652,7 @@ void Em314Ivy::fn_803132D0() {
         motionNo = 58;
     }
     mCaughtChara->StartKnockdown(force, motionNo, 0);
-    mCaughtChara->mUnkF1C = 0;
+    mCaughtChara->mAttachMatrix = 0;
     mCaughtChara = 0;
 }
 

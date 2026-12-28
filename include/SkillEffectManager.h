@@ -36,7 +36,7 @@ public:
     void fn_8059B8AC(const db::SkillBase* skill, CharaTask* owner, const atn::Vector3& position,
                      const atn::Vector3& rotation);
 
-    // Each stops one group of the effects of a character: the bits 1 to 0x800 of CharaTask::mUnk1374. With keep the
+    // Each stops one group of the effects of a character: the bits 1 to 0x800 of CharaTask::mSkillEffectFlags. With keep the
     // particles that are there stay.
     void fn_8059C8DC(const CharaTask* chara);                  // group 10
     void fn_8059C990(const CharaTask* chara);                  // group 11

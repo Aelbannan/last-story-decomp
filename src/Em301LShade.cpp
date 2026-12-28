@@ -32,7 +32,7 @@
 
 inline void Em301LShade::SetAction(int mode) {
     mActionTimer = 0;
-    mUnk590 = BattleTask::instance_->GetHitId();
+    mHitId = BattleTask::instance_->GetHitId();
     mActionMode = mode;
     SetControlMode(3);
 }
@@ -100,7 +100,7 @@ inline void Em301LShade::UpdateSwing() {
         CalcBaseMatrix();
         atn::Vector3 position = mPosition;
         position.y += 13.0f * mScale.x;
-        BattleTask::Order()->Explode(this, skill, mUnk590, position, mRotation, 0.0f, 0, 30, -1, -1, 1.0f);
+        BattleTask::Order()->Explode(this, skill, mHitId, position, mRotation, 0.0f, 0, 30, -1, -1, 1.0f);
     }
 }
 
@@ -156,7 +156,7 @@ Em301LShade::Em301LShade(atn::Task* parent, const gs::NpcSetPoint* point)
       mFirstReinforce(1),
       mFirstAppearNumber(0),
       mUnk16AC(0) {
-    mUnk12A5_40 = 1;
+    mBoss = 1;
     mStatus.mBaseParam.mFlags |= 0x10;
     Event::String path("database/chara/special/");
     Event::String name("db_em301_00_00.csv");
@@ -547,33 +547,33 @@ void Em301LShade::DamagedSub(AttackInfo& info) {
 
 void Em301LShade::InitDamageSphere() {
     DamageSphere sphere;
-    sphere.mRadius = mUnk5B0;
-    sphere.mPosition = mPosition + mUnk5A4;
+    sphere.mRadius = mCollisionRadius;
+    sphere.mPosition = mPosition + mColliOffset;
     sphere.mPosition.y += 13.0f * mScale.x + sphere.mRadius;
     mDamageSpheres.push_back(sphere);
-    sphere.mPosition = mModel.GetNodeMatrix("head")->GetTranslation() + mUnk5A4;
+    sphere.mPosition = mModel.GetNodeMatrix("head")->GetTranslation() + mColliOffset;
     sphere.mPosition.y += 3.0f;
     mDamageSpheres.push_back(sphere);
-    mUnk12A8_20 = 0;
+    mHasBodyDamageSphere = 0;
 }
 
 void Em301LShade::UpdateDamageSphere() {
     if (!mDamageSpheres.empty()) {
-        mDamageSpheres[0].mPosition = mPosition + mUnk5A4;
+        mDamageSpheres[0].mPosition = mPosition + mColliOffset;
         mDamageSpheres[0].mPosition.y += 13.0f * mScale.x + mDamageSpheres[0].mRadius;
-        mDamageSpheres[1].mPosition = mModel.GetNodeMatrix("head")->GetTranslation() + mUnk5A4;
+        mDamageSpheres[1].mPosition = mModel.GetNodeMatrix("head")->GetTranslation() + mColliOffset;
         mDamageSpheres[1].mPosition.y += 3.0f;
     }
 }
 
 void Em301LShade::UpdateCollision() {
-    mUnk614.mRadius = mUnk5B0;
-    mUnk614.mCenter = mPosition + mUnk5A4;
-    mUnk614.mCenter.y += mUnk614.mRadius;
-    atn::Vector3 start = mUnk614.mCenter;
+    mColliSphere.mRadius = mCollisionRadius;
+    mColliSphere.mCenter = mPosition + mColliOffset;
+    mColliSphere.mCenter.y += mColliSphere.mRadius;
+    atn::Vector3 start = mColliSphere.mCenter;
     atn::Vector3 end = start;
-    end.y += mUnk5B4 - 2.0f * mUnk614.mRadius;
-    mColliCapsule.Set(start, end, mUnk614.mRadius);
+    end.y += mCollisionHeight - 2.0f * mColliSphere.mRadius;
+    mColliCapsule.Set(start, end, mColliSphere.mRadius);
 }
 
 atn::Vector3 Em301LShade::GetTargetPosition(int a) const {
@@ -766,7 +766,7 @@ int Em301LShade::fn_802D3C74() {
                 wchar_t text[256];
                 memset(text, 0, sizeof(text));
                 const wchar_t* format = lbl_8087F1E4->GetText(145);
-                atn::swprintf(text, format, mUnk60->mName);
+                atn::swprintf(text, format, mIdTable->mName);
                 BattleTask::instance_->AddLogMessage(text);
             } else {
                 StartShades();
@@ -796,7 +796,7 @@ int Em301LShade::fn_802D404C() {
         wchar_t text[256];
         memset(text, 0, sizeof(text));
         const wchar_t* format = lbl_8087F1E4->GetText(144);
-        atn::swprintf(text, format, mUnk60->mName);
+        atn::swprintf(text, format, mIdTable->mName);
         BattleTask::instance_->AddLogMessage(text);
     }
     if (mBattleStateTimer < 390 && fn_802D7058()) {
@@ -854,9 +854,9 @@ void Em301LShade::fn_802D4378() {
         atn::EffectManager::instance_->PlayEfp(mSk012cEfp, mAttackPosition, atn::constant::VEC3_ZERO, 1.0f);
     }
     if (mActionTimer == 65) {
-        BattleTask::instance_->Explode(this, skill, mUnk590, mAttackPosition, mRotation, 0.0f, 0, 30, -1, -1, 1.0f);
+        BattleTask::instance_->Explode(this, skill, mHitId, mAttackPosition, mRotation, 0.0f, 0, 30, -1, -1, 1.0f);
         const wchar_t* format = lbl_8087F1E4->GetText(138);
-        atn::swprintf(text, format, mUnk60->mName);
+        atn::swprintf(text, format, mIdTable->mName);
         BattleTask::instance_->AddLogMessage(text);
         atn::SE::Play("SE_EM301_002", mAttackPosition, 1.0f, 0, -1);
     }
@@ -904,7 +904,7 @@ void Em301LShade::fn_802D4628() {
             direction.Normalize();
             direction *= 0.01f;
             chara->StartKnockdown(direction, -1, 0);
-            chara->mUnk13B0 = this;
+            chara->mLastAttacker = this;
         }
         if (total < 0) {
             result.mAmount = total;
@@ -943,7 +943,7 @@ void Em301LShade::fn_802D4E9C() {
         wchar_t text[256];
         memset(text, 0, sizeof(text));
         const wchar_t* format = lbl_8087F1E4->GetText(141);
-        atn::swprintf(text, format, mUnk60->mName);
+        atn::swprintf(text, format, mIdTable->mName);
         BattleTask::instance_->AddLogMessage(text);
     }
 }
@@ -956,7 +956,7 @@ void Em301LShade::fn_802D5020() {
         wchar_t text[256];
         memset(text, 0, sizeof(text));
         const wchar_t* format = lbl_8087F1E4->GetText(142);
-        atn::swprintf(text, format, mUnk60->mName);
+        atn::swprintf(text, format, mIdTable->mName);
         BattleTask::instance_->AddLogMessage(text);
     }
     if (mActionTimer == 80) {
@@ -993,7 +993,7 @@ void Em301LShade::vfunc57() {
         mColliCapsule.ClearFlags(1);
         GameTask::instance_->SetGlobalFlag(208, 0, 0);
         fn_800EE360();
-        mUnk12A6_80 = 1;
+        mDeadDone = 1;
         Deactivate();
         GameCamera& camera = GameTask::instance_->mCamera;
         camera.SetMode(camera.mUnk804);
@@ -1017,7 +1017,7 @@ void Em301LShade::fn_802D5674(int no) {
     wchar_t text[256];
     memset(text, 0, sizeof(text));
     const wchar_t* format = lbl_8087F1E4->GetText(143);
-    atn::swprintf(text, format, mUnk60->mName);
+    atn::swprintf(text, format, mIdTable->mName);
     BattleTask::instance_->AddLogMessage(text);
     mUnk1504 = 0;
     mEndBattleState = 0;
@@ -1028,7 +1028,7 @@ void Em301LShade::fn_802D5674(int no) {
 
 void Em301LShade::fn_802D57B8() {
     mActionTimer = 0;
-    mUnk590 = BattleTask::instance_->GetHitId();
+    mHitId = BattleTask::instance_->GetHitId();
     ClearConditionEffect();
     fn_80178A6C();
     fn_8015495C(0, 1, 1, 1);
@@ -1173,7 +1173,7 @@ void Em301LShade::fn_802D67F8(int phase) {
         BattleTask::instance_->fn_801077A8(&chara->mModel, &chara->mModel);
         atn::eff::nbEffGroup(chara, 1000);
         atn::EffectManager::instance_->PlayEfp(mSk006cEfp, &chara->mModel, 1.0f);
-        chara->mUnk12A6_80 = 0;
+        chara->mDeadDone = 0;
         chara->Activate();
         chara->ResumeTask();
         chara->mStatus.ResetHpMp();
@@ -1187,7 +1187,7 @@ void Em301LShade::fn_802D67F8(int phase) {
     wchar_t text[256];
     memset(text, 0, sizeof(text));
     const wchar_t* format = lbl_8087F1E4->GetText(147);
-    atn::swprintf(text, format, mUnk60->mName);
+    atn::swprintf(text, format, mIdTable->mName);
     BattleTask::instance_->AddLogMessage(text);
 }
 

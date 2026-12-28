@@ -37,7 +37,7 @@ static atn::Vector3 sBarrierSize(35.0f, 80.0f, 1.0f);
 
 inline void Em101ElderZesya::ResetAction() {
     mActionTimer = 0;
-    mUnk590 = BattleTask::instance_->GetHitId();
+    mHitId = BattleTask::instance_->GetHitId();
     mUnk14D0 = 0;
     mUnk1660 = 0;
 }
@@ -75,14 +75,14 @@ inline void Em101ElderZesya::StartChant() {
     ResetAction();
     mActionMode = 10;
     SetControlMode(6);
-    mUnk560 = 29;
+    mCtrlModeSub = 29;
     mSkill = mThunder;
     mRiseStartPosition = mPosition;
     mModel.mUnk34C = 1;
     mModel.mMotionSets[0].mUnk20 = 1.0f;
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 0x66, 0.0f, 1, 0, 0.1f, 1);
-    mUnkFB8 = 0.0f;
+    mChantFrame = 0.0f;
 }
 
 inline const gs::WarpPoint* Em101ElderZesya::GetChantPoint() const {
@@ -114,7 +114,7 @@ Em101ElderZesya::Em101ElderZesya(atn::Task* parent, const gs::NpcSetPoint* point
     mBarrierColor[2] = atn::Color(1.0f, 1.0f, 1.0f, 1.0f);
     mBarrierColor[3] = atn::Color(0.235294119f, 0.392156869f, 0.274509817f, 1.0f);
     mBarrierColor[4] = atn::Color(0.90196079f, 0.823529422f, 0.196078435f, 1.0f);
-    mUnk12A5_40 = 1;
+    mBoss = 1;
     mUnk12AA_08 = 1;
 
     Event::String path("database/chara/special/");
@@ -155,7 +155,7 @@ Em101ElderZesya::~Em101ElderZesya() {}
 
 bool Em101ElderZesya::Query() {
     if (mQueryStep == 0) {
-        if (!IsLoading() && (mUnk1438 == 0 || mUnk1438->IsQueriedTask()) && !mParamFile.IsLoading() &&
+        if (!IsLoading() && (mGimmick == 0 || mGimmick->IsQueriedTask()) && !mParamFile.IsLoading() &&
             !mBs007aEfp.IsLoading() && !mBs066eEfp.IsLoading() && !mBs066cEfp.IsLoading() && !mSk053aEfp.IsLoading() &&
             !mSk053bEfp.IsLoading() && !mSk053cEfp.IsLoading()) {
             mStatus.mImmuneCondition |= 0x1C0;
@@ -166,9 +166,9 @@ bool Em101ElderZesya::Query() {
             SetControlMode(2);
             fn_80256384();
             mActionTimer = 100000;
-            if (mUnk1438 != 0) {
-                mUnk1438->SetTaskPause(0);
-                mUnk1438->FreezeTask();
+            if (mGimmick != 0) {
+                mGimmick->SetTaskPause(0);
+                mGimmick->FreezeTask();
             }
             mQueryStep = 1;
         }
@@ -413,16 +413,16 @@ void Em101ElderZesya::LoopExecute() {
                 break;
             case 10: {
                 mSkill = mThunder;
-                mUnkFBC = mSkill->mCastTime;
-                mUnkFB8 += 1.0f;
+                mChantTime = mSkill->mCastTime;
+                mChantFrame += 1.0f;
                 float maxHeight = 12.0f;
                 if (mPosition.y - mRiseStartPosition.y < maxHeight) {
                     mPosition.y += 0.08f;
                 }
-                if (mUnkFB8 >= mSkill->mCastTime) {
-                    mUnkFB8 = 0.0f;
-                    mUnkF7C = mAIData.mTarget;
-                    mUnkF60.mUnk0C = mAIData.mTarget->mPosition;
+                if (mChantFrame >= mSkill->mCastTime) {
+                    mChantFrame = 0.0f;
+                    mSkillTarget = mAIData.mTarget;
+                    mSkillPlace.mTarget = mAIData.mTarget->mPosition;
                     ResetAction();
                     mActionMode = 11;
                     SetControlMode(3);
@@ -533,14 +533,14 @@ int Em101ElderZesya::GetMagicGuardType(CharaTask* attacker, const db::Skill* ski
 
 void Em101ElderZesya::InitDamageSphere() {
     DamageSphere sphere;
-    sphere.mRadius = mUnk5B0;
-    sphere.mPosition = mPosition + mUnk5A4;
+    sphere.mRadius = mCollisionRadius;
+    sphere.mPosition = mPosition + mColliOffset;
     sphere.mPosition.y += sphere.mRadius;
     mDamageSpheres.push_back(sphere);
     sphere.mRadius = 10.0f;
     sphere.mPosition = mPosition;
     mDamageSpheres.push_back(sphere);
-    mUnk12A8_20 = 1;
+    mHasBodyDamageSphere = 1;
 }
 
 void Em101ElderZesya::UpdateDamageSphere() {
@@ -548,8 +548,8 @@ void Em101ElderZesya::UpdateDamageSphere() {
         return;
     }
     const Barrier& barrier = mChantPoint[mChantPointIndex].mBarrier;
-    mDamageSpheres[0].mRadius = mUnk5B0;
-    mDamageSpheres[0].mPosition = mPosition + mUnk5A4;
+    mDamageSpheres[0].mRadius = mCollisionRadius;
+    mDamageSpheres[0].mPosition = mPosition + mColliOffset;
     if ((mStatus.mBaseParam.mFlags & 0x40) == 0x40) {
         mDamageSpheres[0].mPosition.y -= mDamageSpheres[0].mRadius;
     } else {
@@ -557,9 +557,9 @@ void Em101ElderZesya::UpdateDamageSphere() {
     }
     if (barrier.mState != 2) {
         mDamageSpheres[0].mPosition.y -= 10000.0f;
-        mUnk12A8_20 = 0;
+        mHasBodyDamageSphere = 0;
     } else {
-        mUnk12A8_20 = 1;
+        mHasBodyDamageSphere = 1;
     }
     if (barrier.mPoint != 0) {
         mDamageSpheres[1].mRadius = 30.0f;
@@ -569,10 +569,10 @@ void Em101ElderZesya::UpdateDamageSphere() {
         atn::Vector3 offset(0.0f, 0.0f, -1.0f);
         offset.Transform(atn::RotMatrix('y', barrier.mPoint->mRotationY));
         mDamageSpheres[1].mPosition += offset;
-        mDamageSpheres[1].mUnk00 = 0;
+        mDamageSpheres[1].mFlags = 0;
         if (barrier.mState == 2) {
             mDamageSpheres[1].mPosition.y += 10000.0f;
-            mDamageSpheres[1].mUnk00 |= 8;
+            mDamageSpheres[1].mFlags |= 8;
         }
     }
 }
@@ -583,7 +583,7 @@ inline void Em101ElderZesya::StartHighJump() {
     wchar_t text[256];
     memset(text, 0, sizeof(text));
     const wchar_t* format = lbl_8087F1E4->GetText(79);
-    atn::swprintf(text, format, mUnk60->mName);
+    atn::swprintf(text, format, mIdTable->mName);
     BattleTask::instance_->AddLogMessage(text);
     fn_802598DC();
     StartCharge(mHighJumpAttack, 0, &mHighJumpAttackGoal);
@@ -636,7 +636,7 @@ void Em101ElderZesya::fn_80258574() {
 void Em101ElderZesya::fn_80258A50() {
     switch (mCtrlMode) {
     case 6:
-        if (mUnk560 == 30 && mSkill == mLightSword) {
+        if (mCtrlModeSub == 30 && mSkill == mLightSword) {
             const db::Skill* skill = mSkill;
             chr::ControlMagic* control = static_cast<chr::ControlMagic*>(mControl.get());
             bool isThrow = false;
@@ -695,7 +695,7 @@ void Em101ElderZesya::fn_80258F1C() {
     mSkill = mThunder;
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
         atn::EffectManager::instance_->GroupClear(this, 1000, 1);
-        mUnkFB8 = 0.0f;
+        mChantFrame = 0.0f;
         mActionMode = 6;
         mActionTimer = 0;
         SetProgramControl(new (MEMORY_TAG_0, "", "", 0) chr::ControlMagicEnd(this));
@@ -714,7 +714,7 @@ void Em101ElderZesya::fn_80258F1C() {
     } else if (fabsf(mModel.GetMotionFrame(0) - 62.0f) < FLT_EPSILON) {
         atn::eff::nbEffGroup(this, 1000);
         atn::EffectManager::instance_->PlayEfp(mBs066cEfp, mThunderPosition, mRotation, 1.0f);
-        BattleTask::instance_->Explode(this, mSkill, mUnk590, mThunderPosition, mRotation, 0.0f, 0, 30, -1, -1, 1.0f);
+        BattleTask::instance_->Explode(this, mSkill, mHitId, mThunderPosition, mRotation, 0.0f, 0, 30, -1, -1, 1.0f);
     }
 }
 
@@ -722,7 +722,7 @@ void Em101ElderZesya::fn_8025922C() {
     GameTask* game = GameTask::instance_;
     GameCamera* camera = &game->mCamera;
     if (mCtrlMode == 6) {
-        if (mUnk560 == 14) {
+        if (mCtrlModeSub == 14) {
             atn::Vector3 position(mPosition);
             position.y += 15.0f;
             if (mCameraActive == 0) {
@@ -815,9 +815,9 @@ void Em101ElderZesya::Damaged(AttackInfo& info, int a) {
         BattleTask::instance_->fn_80102EAC(mLittle, info.mAttacker, 100, -1);
     }
     if (mCtrlMode == 6) {
-        if (mUnk560 == 22 || mUnk560 == 23 || mUnk560 == 20) {
-            if (mUnk560 == 23) {
-                StartDamageReaction(mUnk6B8, -1);
+        if (mCtrlModeSub == 22 || mCtrlModeSub == 23 || mCtrlModeSub == 20) {
+            if (mCtrlModeSub == 23) {
+                StartDamageReaction(mPushVelocity, -1);
             }
             mActionMode = 0;
             ResetAction();

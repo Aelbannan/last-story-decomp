@@ -23,7 +23,7 @@ void fn_805011D0(MP::CharaSlot* slot) {
         if (slot->mChara->IsFreezeTask()) {
             slot->mChara->Activate();
             slot->mChara->SetTaskPause(0);
-            slot->mChara->mUnk12A6_80 = 0;
+            slot->mChara->mDeadDone = 0;
             slot->mChara->mUnk12A4_02 = 0;
             slot->mChara->SetVisible(1);
         }

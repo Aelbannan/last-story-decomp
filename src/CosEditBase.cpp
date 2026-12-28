@@ -133,7 +133,7 @@ void CosEditBase::LoopExecute() {
                         BattleTask::instance_->fn_8010C00C(mUnk484[i].mUnk08);
                     }
                     mUnk484[i].mUnk08->GetStatus()->CalcBaseParam();
-                    if (mUnk484[i].mUnk08->mUnk674 < 0 &&
+                    if (mUnk484[i].mUnk08->mArmsNo < 0 &&
                         (ChaseManager::sInstance == 0 || ChaseManager::sInstance->GetState() == ChaseManager::STATE_0)) {
                         mUnk484[i].mUnk08->GetStatus()->ResetHpMp();
                     }
@@ -534,12 +534,12 @@ Protector* CosEditBase::fn_801CE648(int category) {
     if (GetEditChara() == 0 || GetEditChara()->mUnk48 == 0) {
         return 0;
     }
-    return GetEditChara()->mUnk48->GetUnk680(category);
+    return GetEditChara()->mUnk48->GetProtectorParts(category);
 }
 
 // 0x801CE7E8
 db::CostumeEditInfo* CosEditBase::fn_801CE7E8(int category) {
-    return GetEditChara()->mUnk48->GetUnk680(category)->mEditInfo.get();
+    return GetEditChara()->mUnk48->GetProtectorParts(category)->mEditInfo.get();
 }
 
 // 0x801CE87C
@@ -556,7 +556,7 @@ void CosEditBase::fn_801CEA50(int playerType, CharaTask* chara, int category, in
     if (chara == 0) {
         return;
     }
-    Protector* protector = chara->GetUnk680(category);
+    Protector* protector = chara->GetProtectorParts(category);
     fn_801CEA98(playerType, chara, category, protector->mNumber, protector->mSlot, arg6, hide, arg8);
 }
 

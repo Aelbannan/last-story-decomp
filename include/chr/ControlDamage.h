@@ -55,7 +55,7 @@ private:
     atn::Vector3 mUnk08;             // +0x08, direction
     int mUnk14;                      // +0x14, frames in this step
     int mUnk18;                      // +0x18, step: 0 thrown, 1 hit a wall, 2 falling, 3 landed
-    float mUnk1C;                    // +0x1C, the owner's mUnk6B8 is cleared after this motion frame
+    float mUnk1C;                    // +0x1C, the owner's mPushVelocity is cleared after this motion frame
     int mUnk20;                      // +0x20, triggers the gimmick that is hit
     boost::function<void()> mUnk24;  // +0x24, what the owner does next if set
     int mUnk38;                      // +0x38, looks for a wall behind the owner

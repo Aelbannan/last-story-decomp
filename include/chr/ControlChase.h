@@ -42,8 +42,8 @@ class ControlChaseRelease : public ControlBase {
 public:
     // Only inlined in the game.
     ControlChaseRelease(CharaTask* owner) : ControlBase(owner) {
-        mOwner->SetUnk560(0x66);
-        mOwner->SetUnkF1C(0);
+        mOwner->SetCtrlModeSub(0x66);
+        mOwner->SetAttachMatrix(0);
         atn::Model* model = mOwner->GetModel();
         model->SetUnk34C(1);
         model->SetUnk20(0, 1.0f);
@@ -70,7 +70,7 @@ class ControlChaseHold : public ControlBase {
 public:
     // Only inlined in the game.
     ControlChaseHold(CharaTask* owner, CharaTask* a) : ControlBase(owner), mUnk08(a) {
-        mOwner->SetUnk560(0x69);
+        mOwner->SetCtrlModeSub(0x69);
         atn::Model* model = mOwner->GetModel();
         model->SetUnk34C(1);
         model->SetUnk20(0, 1.0f);
@@ -89,7 +89,7 @@ class ControlChaseReleased : public ControlBase {
 public:
     // Only inlined in the game.
     ControlChaseReleased(CharaTask* owner, CharaTask* a) : ControlBase(owner), mUnk08(a) {
-        mOwner->SetUnk560(0x69);
+        mOwner->SetCtrlModeSub(0x69);
         atn::Model* model = mOwner->GetModel();
         model->SetUnk34C(1);
         model->SetUnk20(0, 1.0f);

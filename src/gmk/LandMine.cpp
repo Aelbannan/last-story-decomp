@@ -85,7 +85,7 @@ void LandMine::LoopExecute() {
     case 2:
         mColli.SetFlags(1);
         for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
-            if (player->mCtrlMode == 6 && player->mUnk560 == 14) {
+            if (player->mCtrlMode == 6 && player->mCtrlModeSub == 14) {
                 continue;
             }
             atn::Vector3 diff = player->mPosition - mPosition;

@@ -33,7 +33,7 @@ inline void Em308ParmCrab::ResetAction() {
     mActionTimer = 0;
     mActionState = 0;
     mNeedleTimer = GetWaitTime();
-    mUnk590 = BattleTask::instance_->GetHitId();
+    mHitId = BattleTask::instance_->GetHitId();
     mNeedleChargeSound.Stop(15, 0);
     atn::EffectManager::instance_->GroupClear(this, 200, 0);
 }
@@ -132,7 +132,7 @@ Em308ParmCrab::Em308ParmCrab(atn::Task* parent, const gs::NpcSetPoint* point)
 Em308ParmCrab::~Em308ParmCrab() {}
 
 bool Em308ParmCrab::Query() {
-    if (!IsLoading() && (mUnk1438 == 0 || mUnk1438->IsQueriedTask()) && !mUc001Efp.IsLoading() &&
+    if (!IsLoading() && (mGimmick == 0 || mGimmick->IsQueriedTask()) && !mUc001Efp.IsLoading() &&
         !mSk002dEfp.IsLoading() && !mUc007Efp.IsLoading() && !mSc00301bEfp.IsLoading() && !mParamFile.IsLoading()) {
         if (mParamFile.GetBuffer() != 0 && GameTask::instance_ != 0 && GameTask::instance_->mUnk10D8 != 0) {
             atn::Csv csv(mParamFile.GetBuffer(), mParamFile.GetSize());
@@ -220,12 +220,12 @@ bool Em308ParmCrab::Query() {
         mStatus.mImmuneCondition |= 0x4010;
         mStatus.mImmuneCondition |= 0x3000000;
         mTimer += rand() % 60;
-        mUnk1258 = mEffectCharaScale;
+        mSkillEffectScale = mEffectCharaScale;
         atn::MindowsFolder* folder = mMindows.CreateFolder("em308_ParmCrab");
         folder->AddBool("DebugDisp", &mDebugDisp, 0, 0);
-        if (mUnk1438 != 0) {
-            mUnk1438->SetTaskPause(0);
-            mUnk1438->FreezeTask();
+        if (mGimmick != 0) {
+            mGimmick->SetTaskPause(0);
+            mGimmick->FreezeTask();
         }
         return true;
     }
@@ -259,7 +259,7 @@ void Em308ParmCrab::LoopExecute() {
             if (fn_80158BB4()) {
                 StartWait();
             } else if (mModel.GetMotionFrame(0) >= 12.0f && mModel.GetMotionFrame(0) <= 17.0f) {
-                BattleTask::instance_->Attack(this, mTackleSkill, mUnk590, 0.0f, 30, -1);
+                BattleTask::instance_->Attack(this, mTackleSkill, mHitId, 0.0f, 30, -1);
             }
             break;
         case 8:
@@ -350,12 +350,12 @@ void Em308ParmCrab::UpdateCollision() {
         offset = GetFront() * 10.0f;
     }
     position += offset;
-    mUnk614.mCenter = position;
-    mUnk614.mRadius = 0.7f * mUnk5B0;
-    mUnk614.mCenter.y += 0.7f * mUnk5B0;
+    mColliSphere.mCenter = position;
+    mColliSphere.mRadius = 0.7f * mCollisionRadius;
+    mColliSphere.mCenter.y += 0.7f * mCollisionRadius;
     atn::Vector3 end = position;
-    end.y = mPosition.y + 0.7f * mUnk5B0;
-    mColliCapsule.Set(position, end, mUnk614.mRadius);
+    end.y = mPosition.y + 0.7f * mCollisionRadius;
+    mColliCapsule.Set(position, end, mColliSphere.mRadius);
 }
 
 void Em308ParmCrab::Damaged(AttackInfo& info, int a) {
@@ -391,7 +391,7 @@ void Em308ParmCrab::Damaged(AttackInfo& info, int a) {
 
 void Em308ParmCrab::DamagedSub(AttackInfo& info) {
     mUnk1590++;
-    if (mCtrlMode == 6 && (mUnk560 == 22 || mUnk560 == 23)) {
+    if (mCtrlMode == 6 && (mCtrlModeSub == 22 || mCtrlModeSub == 23)) {
         mActionMode = 6;
         ResetAction();
         mNeedleChargeSound.Stop(15, 0);
@@ -465,7 +465,7 @@ void Em308ParmCrab::fn_802F8EBC() {
 void Em308ParmCrab::fn_802F93F0() {
     mNeedleTimer--;
     if (mBasePoints.size() != 0 && mStatus.mHP / mStatus.mBaseParam.mMaxHP < mEscapeHpRate && mTarget != 0 &&
-        !mTarget->GetUnk12A4_10()) {
+        !mTarget->GetAttractHate()) {
         fn_802FC2E0(mTarget);
     }
     if (mTarget != mAIData.mPrevTarget) {
@@ -528,7 +528,7 @@ void Em308ParmCrab::fn_802F97B8() {
             mActionState = 2;
             mNeedleChargeFrame = 0;
             SetControlMode(6);
-            mUnk560 = 4;
+            mCtrlModeSub = 4;
             atn::EffectManager::instance_->GroupClear(this, 0, 1);
             mNeedleChargeSound.Stop(15, 0);
             mModel.mUnk34C = 1;
@@ -607,7 +607,7 @@ void Em308ParmCrab::fn_802FA2F4() {
         range = mTackleSkill->mEffect.mRange;
     }
     if (mBasePoints.size() != 0 && mStatus.mHP / mStatus.mBaseParam.mMaxHP < mEscapeHpRate && mTarget != 0 &&
-        !mTarget->GetUnk12A4_10()) {
+        !mTarget->GetAttractHate()) {
         fn_802FC2E0(mTarget);
     }
     if (distance < range) {
@@ -637,7 +637,7 @@ void Em308ParmCrab::fn_802FA764() {
     distance = diff.GetLengthXZ();
     rotation = atn::GetRotationFromDirection(diff);
     if (mBasePoints.size() != 0 && mStatus.mHP / mStatus.mBaseParam.mMaxHP < mEscapeHpRate && mTarget != 0 &&
-        !mTarget->GetUnk12A4_10()) {
+        !mTarget->GetAttractHate()) {
         fn_802FC2E0(mTarget);
     }
     if (distance > mAttackDist) {
@@ -710,21 +710,21 @@ void Em308ParmCrab::vfunc57() {
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
         mUnk12A4_02 = 1;
         mColliCapsule.ClearFlags(1);
-        if (mUnk1434 > 0) {
-            mUnk1434--;
-            if (mUnk1434 == 29) {
+        if (mDeadTime > 0) {
+            mDeadTime--;
+            if (mDeadTime == 29) {
                 atn::eff::nbEffGroup(0, 0);
                 atn::EffectManager::instance_->PlayEfp(mUc001Efp, &mModel, 1.0f);
                 StopModelEfp(1);
             }
         } else {
-            mUnk12A6_80 = 1;
+            mDeadDone = 1;
             Deactivate();
             fn_800EE360();
         }
     } else {
-        fn_8013CB68(0.0f, atn::GetRotationFromDirection(mUnk6B8), 1.0f, 0);
-        mUnk1434 = 30;
+        fn_8013CB68(0.0f, atn::GetRotationFromDirection(mPushVelocity), 1.0f, 0);
+        mDeadTime = 30;
     }
 }
 
@@ -738,8 +738,8 @@ void Em308ParmCrab::fn_802FB6AC(CharaTask* target) {
     if (!StartTurn(target, 7)) {
         ChangeActionMode(7);
         SetControlMode(6);
-        mUnk560 = 4;
-        mUnk590 = BattleTask::instance_->GetHitId();
+        mCtrlModeSub = 4;
+        mHitId = BattleTask::instance_->GetHitId();
         atn::Vector3 position = target->mPosition;
         mRotation = atn::GetRotationFromDirection((position - mPosition).GetNormalize());
         mRotation.x = 0.0f;

@@ -234,19 +234,19 @@ int fn_804CF424(const atn::Model* model) {
 }
 
 void fn_804CF468(CharaPacket* packet, const CharaTask* chara) {
-    packet->mArms = chara->mUnk674;
+    packet->mArms = chara->mArmsNo;
     packet->mCtrlMode = chara->mCtrlMode;
-    packet->mUnk06 = chara->mUnk560;
-    packet->mUnk08 = chara->IsUnkE() ? (unsigned short)chara->GetUnkFB8() : 0;
-    packet->mUnk0A = chara->IsUnkE() ? (unsigned short)chara->GetUnkFBC() : 0;
+    packet->mUnk06 = chara->mCtrlModeSub;
+    packet->mUnk08 = chara->IsUnkE() ? (unsigned short)chara->GetChantFrame() : 0;
+    packet->mUnk0A = chara->IsUnkE() ? (unsigned short)chara->GetChantTime() : 0;
     packet->mSkill = chara->mSkill != 0 ? chara->mSkill->mId : 0;
-    packet->mUnk12_80 = chara->mUnk12A7_20;
-    packet->mUnk12_40 = chara->mUnk12A7_40;
-    packet->mUnk12_20 = chara->mUnk12A4_80;
-    packet->mUnk12_10 = chara->mUnk12A6_04;
+    packet->mUnk12_80 = chara->mGuard;
+    packet->mUnk12_40 = chara->mCrouch;
+    packet->mUnk12_20 = chara->mHide;
+    packet->mUnk12_10 = chara->mSurrounded;
     packet->mUnk12_08 = chara->mUnk12AA_01;
     packet->mUnk12_04 = chara->mUnk12AB_02;
-    packet->mUnk12_01 = chara->mUnk12A4_80 && chara->mUnkC48 != 0;
+    packet->mUnk12_01 = chara->mHide && chara->mHideSide != 0;
     packet->mUnk12_02 = 0;
     packet->mTarget = lbl_8087F610->GetTargetId(chara->mAIData.mTarget);
     packet->mCondition80000 = chara->mStatus.CheckCondition(0x80000);
@@ -267,7 +267,7 @@ void fn_804CF640(const CharaPacket* packet, CharaTask* chara) {
     if (GameTask::instance_ != 0 && GameTask::instance_->mUnk54E4 == 10) {
         return;
     }
-    if (packet->mArms != chara->mUnk674) {
+    if (packet->mArms != chara->mArmsNo) {
         if (packet->mArms == -1) {
             chara->RemoveArms(0);
         } else {
@@ -275,17 +275,17 @@ void fn_804CF640(const CharaPacket* packet, CharaTask* chara) {
         }
     }
     chara->SetControlMode(packet->mCtrlMode);
-    chara->mUnk560 = packet->mUnk06;
-    chara->SetUnkFB8(packet->mUnk08);
-    chara->SetUnkFBC(packet->mUnk0A);
+    chara->mCtrlModeSub = packet->mUnk06;
+    chara->SetChantFrame(packet->mUnk08);
+    chara->SetChantTime(packet->mUnk0A);
     const db::Skill* skill = packet->mSkill > 0 ? db::GetSkill(packet->mSkill) : 0;
     chara->mPrevSkill = chara->mSkill;
     chara->mSkill = skill;
     if (!chara->mStatus.CheckCondition(0x20)) {
-        chara->mUnk12A7_20 = packet->mUnk12_80 == 1;
+        chara->mGuard = packet->mUnk12_80 == 1;
         chara->SetCrouch(packet->mUnk12_40 == 1);
-        chara->mUnk12A4_80 = packet->mUnk12_20 == 1;
-        chara->mUnk12A6_04 = packet->mUnk12_10 == 1;
+        chara->mHide = packet->mUnk12_20 == 1;
+        chara->mSurrounded = packet->mUnk12_10 == 1;
         chara->mUnk12AA_01 = packet->mUnk12_08 == 1;
         if (packet->mUnk12_04 != 1) {
             chara->mColliCapsule.SetFlags(1);
@@ -296,7 +296,7 @@ void fn_804CF640(const CharaPacket* packet, CharaTask* chara) {
         if (packet->mUnk12_01 == 1) {
             hide = 3;
         }
-        chara->mUnkC48 = hide;
+        chara->mHideSide = hide;
 
         if (packet->mCondition80000 && !chara->mStatus.CheckCondition(0x80000)) {
             chara->mStatus.SetConditionWithTime(0x80000, 100000, 0);
@@ -398,7 +398,7 @@ void fn_804CF640(const CharaPacket* packet, CharaTask* chara) {
     }
     chara->mAIData.mUnkC0 = packet->mUnk12_04 != 1;
     if (packet->mUnk12_02 && packet->mCondition20 && !chara->mStatus.CheckCondition(0x20)) {
-        if (chara->mUnk12A5_40 == 1) {
+        if (chara->mBoss == 1) {
             chara->mStatus.SetCondition(0x20, 0);
         } else {
             chara->SetDead();
@@ -863,7 +863,7 @@ void Manager2::LoopExecute() {
                 }
                 if (player->mChara->IsFreezeTask() == 1) {
                     player->mChara->Activate();
-                    player->mChara->SetUnk12A6_80(0);
+                    player->mChara->SetDeadDone(0);
                     player->mChara->SetTaskPause(0);
                 }
             }
@@ -1479,8 +1479,8 @@ void Manager2::LoopExecute() {
                                 }
                             }
                             for (int j = 0; j < 5; j++) {
-                                if (player->mChara->GetParam()->mProtectorNumbers[j] >= 0 && player->mChara->GetUnk680(j) != 0) {
-                                    player->mChara->GetUnk680(j)->SetParam(
+                                if (player->mChara->GetParam()->mProtectorNumbers[j] >= 0 && player->mChara->GetProtectorParts(j) != 0) {
+                                    player->mChara->GetProtectorParts(j)->SetParam(
                                         db::GetEquipParam(j, player->mChara->GetParam()->mProtectorNumbers[j]));
                                 }
                             }
@@ -1637,7 +1637,7 @@ void Manager2::LoopExecute() {
                 player->mChara->GetAIData()->mUnkC0 = 1;
                 player->mChara->GetAIData()->mUnkB4 = 0;
                 ((BattleCharaTask*)player->mChara)->SetUnk14A8_04(0);
-                player->mChara->SetUnkF14(player->mTeam);
+                player->mChara->SetTeam(player->mTeam);
                 if (player->mSetting.mChara == 12 || player->mSetting.mChara == 21) {
                     GameScene* scene = mGameTask->GetScene();
                     if (scene != 0) {
@@ -3336,7 +3336,7 @@ int Manager2::fn_804DE888() {
                         player->mChara->mActionMode = 0;
                         player->mChara->fn_801546F4(0, atn::constant::VEC3_ZERO, 0.0f);
                         player->mChara->fn_8015495C(0, 1, 1, 1);
-                        player->mChara->mUnk12A7_04 = 0;
+                        player->mChara->mRemote = 0;
                     }
                 }
             }
@@ -3934,7 +3934,7 @@ void Manager2::fn_804E5BC8() {
             if (phase == 2) {
                 for (int i = 0; i < (int)mEntries.size(); i++) {
                     CharaTask* chara = mEntries[i].mChara;
-                    if (chara != 0 && !chara->IsFreezeTask() && chara->GetUnk12A5_40() == 1) {
+                    if (chara != 0 && !chara->IsFreezeTask() && chara->GetBoss() == 1) {
                         if (!chara->mStatus.CheckCondition(0x20) ||
                             (!chara->fn_804E6510() && (!chara->GetUnk12A5_01() || chara->mStatus.mLife > 0))) {
                             won = 0;
@@ -4010,7 +4010,7 @@ void Manager2::fn_804E651C() {
     }
     if (lbl_8087F5D4 != 0 && lbl_8087F5D4->GetState() == 4) {
         CharaTask* chara = player->mChara;
-        if (chara != 0 && !chara->GetUnk12A7_40() && (!chara->GetUnk12A4_80() || !chara->IsUnkM())) {
+        if (chara != 0 && !chara->GetCrouch() && (!chara->GetHide() || !chara->IsUnkM())) {
             int key = -1;
             if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_0)) {
                 if (SetConfig::instance_->mController.mInTacviewType == 0) {
@@ -4215,7 +4215,7 @@ void Manager2::fn_804E762C() {
         if (chara->IsFreezeTask() && !chara->fn_804E6510()) {
             continue;
         }
-        switch (chara->mUnk146C) {
+        switch (chara->mSpecialType) {
         case SpecialEnemyBase::TYPE_EM203_RED_MP:
         case SpecialEnemyBase::TYPE_EM204_BIG:
         case SpecialEnemyBase::TYPE_EM204_MP:
@@ -4257,16 +4257,16 @@ void Manager2::fn_804E7AC4() {
         atn::net::Packet<PlayerMoveData> packet(0x1017);
         PlayerMoveData* data = packet.GetData();
         data->mPosition = chara->GetPosition();
-        data->mMove = chara->GetUnk13B8(0) - chara->GetUnk13B8(1);
-        if (chara->GetUnk12A4_80() && chara->GetUnkC4C() < 3) {
+        data->mMove = chara->GetPrevPositions(0) - chara->GetPrevPositions(1);
+        if (chara->GetHide() && chara->GetHideFrame() < 3) {
             data->mMove *= 0.1f;
         }
         data->mAngle = chara->GetDirection().y;
-        data->mTurn = atn::NormalizeAngle(chara->GetUnk13D0(0) - chara->GetUnk13D0(1));
-        atn::Vector3 position = chara->GetModel()->GetMotionBuffers()[chara->GetUnk524()].mTranslation;
-        position.z -= chara->GetUnk588();
+        data->mTurn = atn::NormalizeAngle(chara->GetPrevRotationsY(0) - chara->GetPrevRotationsY(1));
+        atn::Vector3 position = chara->GetModel()->GetMotionBuffers()[chara->GetReferenceNodeNo()].mTranslation;
+        position.z -= chara->GetWallPushBack();
         data->mUnk18 = position;
-        data->mUnk1E = chara->GetUnkFA4();
+        data->mUnk1E = chara->GetAimDirection();
         fn_804CF374(&data->mMotion, chara->GetModel(), set);
         ManagerMP::Instance()->GetPacketPack()->AddMessage(-1, 0x1017, data, 0);
     }
@@ -4286,17 +4286,17 @@ void Manager2::fn_804E7AC4() {
         atn::net::Packet<CharaMoveData> packet(0x101E);
         CharaMoveData* data = packet.GetData();
         data->mPosition = player->mChara->GetPosition();
-        data->mMove = player->mChara->GetUnk13B8(0) - player->mChara->GetUnk13B8(1);
-        if (player->mChara->GetUnk12A4_80() && player->mChara->GetUnkC4C() < 3) {
+        data->mMove = player->mChara->GetPrevPositions(0) - player->mChara->GetPrevPositions(1);
+        if (player->mChara->GetHide() && player->mChara->GetHideFrame() < 3) {
             data->mMove *= 0.1f;
         }
         data->mAngle = player->mChara->GetDirection().y;
-        data->mTurn = atn::NormalizeAngle(player->mChara->GetUnk13D0(0) - player->mChara->GetUnk13D0(1));
+        data->mTurn = atn::NormalizeAngle(player->mChara->GetPrevRotationsY(0) - player->mChara->GetPrevRotationsY(1));
         atn::Vector3 position =
-            player->mChara->GetModel()->GetMotionBuffers()[player->mChara->GetUnk524()].mTranslation;
-        position.z -= player->mChara->GetUnk588();
+            player->mChara->GetModel()->GetMotionBuffers()[player->mChara->GetReferenceNodeNo()].mTranslation;
+        position.z -= player->mChara->GetWallPushBack();
         data->mUnk18 = position;
-        data->mUnk1E = player->mChara->GetUnkFA4();
+        data->mUnk1E = player->mChara->GetAimDirection();
         fn_804CF374(&data->mMotion, player->mChara->GetModel(), set);
         data->mId = player->mId;
         data->mIsEntry = 0;
@@ -4317,16 +4317,16 @@ void Manager2::fn_804E7AC4() {
         atn::net::Packet<CharaMoveData> packet(0x101E);
         CharaMoveData* data = packet.GetData();
         data->mPosition = entry.mChara->GetPosition();
-        data->mMove = entry.mChara->GetUnk13B8(0) - entry.mChara->GetUnk13B8(1);
-        if (entry.mChara->GetUnk12A4_80() && entry.mChara->GetUnkC4C() < 3) {
+        data->mMove = entry.mChara->GetPrevPositions(0) - entry.mChara->GetPrevPositions(1);
+        if (entry.mChara->GetHide() && entry.mChara->GetHideFrame() < 3) {
             data->mMove *= 0.1f;
         }
         data->mAngle = entry.mChara->GetDirection().y;
-        data->mTurn = atn::NormalizeAngle(entry.mChara->GetUnk13D0(0) - entry.mChara->GetUnk13D0(1));
-        atn::Vector3 position = entry.mChara->GetModel()->GetMotionBuffers()[entry.mChara->GetUnk524()].mTranslation;
-        position.z -= entry.mChara->GetUnk588();
+        data->mTurn = atn::NormalizeAngle(entry.mChara->GetPrevRotationsY(0) - entry.mChara->GetPrevRotationsY(1));
+        atn::Vector3 position = entry.mChara->GetModel()->GetMotionBuffers()[entry.mChara->GetReferenceNodeNo()].mTranslation;
+        position.z -= entry.mChara->GetWallPushBack();
         data->mUnk18 = position;
-        data->mUnk1E = entry.mChara->GetUnkFA4();
+        data->mUnk1E = entry.mChara->GetAimDirection();
         fn_804CF374(&data->mMotion, entry.mChara->GetModel(), set);
         data->mId = i;
         data->mIsEntry = 1;
@@ -4584,25 +4584,25 @@ void Manager2::fn_804E9C68() {
         entry.mChara = enemy;
         entry.mValid = mine != 0;
         mEntries.push_back(entry);
-        if (enemy->IsUnkI() && enemy->mUnk12A5_40 == 1) {
+        if (enemy->IsUnkI() && enemy->mBoss == 1) {
             continue;
         }
-        if (mine && enemy->GetUnk12A7_04()) {
-            enemy->mUnk12A7_04 = 0;
+        if (mine && enemy->GetRemote()) {
+            enemy->mRemote = 0;
             enemy->mUnk1454 = 1;
             if (enemy->IsUnkD()) {
                 enemy->SetControlMode(2);
                 enemy->fn_8015495C(0, 1, 1, 1);
-                if (enemy->GetUnk12A4_80()) {
+                if (enemy->GetHide()) {
                     enemy->fn_801539E0();
                 }
-                if (enemy->GetUnk12A7_20()) {
-                    enemy->SetUnk12A7_20(0);
+                if (enemy->GetGuard()) {
+                    enemy->SetGuard(0);
                 }
-                if (enemy->GetUnk12A7_40()) {
+                if (enemy->GetCrouch()) {
                     enemy->SetCrouch(0);
                 }
-                switch (enemy->mUnk146C) {
+                switch (enemy->mSpecialType) {
                 case SpecialEnemyBase::TYPE_NONE:
                 case SpecialEnemyBase::TYPE_EM002:
                     enemy->mActionMode = 0;
@@ -4622,7 +4622,7 @@ void Manager2::fn_804E9C68() {
                 }
             }
         } else if (!mine) {
-            enemy->mUnk12A7_04 = 1;
+            enemy->mRemote = 1;
             enemy->mUnk1454 = 3;
         }
     }
@@ -5170,7 +5170,7 @@ struct HitData : atn::net::FuncMessagePayload {
     int mSkill;              // +0x00
     unsigned int mFlags;     // +0x04
     float mUnk08;            // +0x08
-    int mUnk0C;              // +0x0C, CharaTask::mUnkFE4 of the target
+    int mUnk0C;              // +0x0C, CharaTask::mComboCount of the target
     db::wp::SP mSPs[6];  // +0x10
     TargetId mAttacker;      // +0x88
     TargetId mTarget;        // +0x8A
@@ -5297,7 +5297,7 @@ void Manager2::fn_804EB938(int type, void* target, void* param) {
         packet.mData.mSkill = event->mSkill;
         packet.mData.mFlags = event->mFlags | 0x10000000;
         packet.mData.mUnk08 = event->mUnk14;
-        packet.mData.mUnk0C = event->mTarget != 0 ? event->mTarget->mUnkFE4 : 1;
+        packet.mData.mUnk0C = event->mTarget != 0 ? event->mTarget->mComboCount : 1;
         if (event->mAttacker != 0) {
             for (unsigned int i = 0; i < event->mAttacker->GetStatus()->mSPs.size(); i++) {
                 packet.mData.mSPs[i] = event->mAttacker->GetStatus()->mSPs[i];
@@ -5898,25 +5898,25 @@ bool fn_804EE4F4(CharaSlot* slot, const MoveData* data) {
     if (chara->IsLoadingArms()) {
         return false;
     }
-    if (!chara->mUnk12A7_04) {
+    if (!chara->mRemote) {
         return false;
     }
     chara->SetPosition(data->mPosition);
     atn::Vector3 move = data->mMove;
     if (move.GetSquareLength() > 900.0f) {
-        chara->SetUnk13D8(atn::constant::VEC3_ZERO);
+        chara->SetNetMove(atn::constant::VEC3_ZERO);
     } else {
-        chara->SetUnk13D8(move);
+        chara->SetNetMove(move);
     }
     chara->SetRotation(atn::Vector3(0.0f, data->mAngle, 0.0f));
-    chara->mUnk13E4 = data->mTurn;
-    chara->SetUnk13E8(data->mUnk18);
+    chara->mNetTurn = data->mTurn;
+    chara->SetNetReferenceTranslation(data->mUnk18);
     atn::Vector3 direction = data->mUnk1E;
-    if (direction.Dot(chara->GetUnkFA4()) > 0.70710677f) {
-        direction = atn::Lerp(chara->GetUnkFA4(), direction, 0.5f);
+    if (direction.Dot(chara->GetAimDirection()) > 0.70710677f) {
+        direction = atn::Lerp(chara->GetAimDirection(), direction, 0.5f);
     }
-    chara->SetUnkFA4(direction);
-    chara->mUnk12A7_02 = 1;
+    chara->SetAimDirection(direction);
+    chara->mNetMoved = 1;
     return true;
 }
 
@@ -6052,8 +6052,8 @@ void fn_804EF0F4(unsigned int id) {
                         start = 0;
                         if (lbl_8087F628->IsHost(lbl_8087F628->GetMyId())) {
                             CharaTask* chara = param.mUnk10;
-                            if (chara != 0 && chara->mUnk1208 != 0) {
-                                chara->mUnk1208 = 0;
+                            if (chara != 0 && chara->mCannonball != 0) {
+                                chara->mCannonball = 0;
                             }
                             if (ball != 0 && id == ball->GetUnk520()) {
                                 ball->SetUnk520(0xFF);
@@ -6067,7 +6067,7 @@ void fn_804EF0F4(unsigned int id) {
                     } else {
                         CharaTask* chara = param.mUnk10;
                         if (chara != 0) {
-                            chara->mUnk1208 = 0;
+                            chara->mCannonball = 0;
                         }
                         if (ball != 0) {
                             ball->SetUnk520(0xFF);
@@ -6076,7 +6076,7 @@ void fn_804EF0F4(unsigned int id) {
                 } else if (data->mState == 5) {
                     CharaTask* chara = param.mUnk10;
                     if (chara != 0) {
-                        chara->mUnk1208 = 0;
+                        chara->mCannonball = 0;
                     }
                     if (ball != 0) {
                         ball->SetUnk520(0xFF);
@@ -6150,21 +6150,21 @@ void fn_804EF9B8() {
         return;
     }
     flags = data->mFlags;
-    ball = chara->mUnk1208;
+    ball = chara->mCannonball;
     if (chara != 0 && chara->mType == 0) {
-        if ((flags & 8) != 8 && chara->mUnk12A7_20) {
+        if ((flags & 8) != 8 && chara->mGuard) {
             if (!chara->mStatus.fn_80267B30() && (flags & 0x400000) != 0x400000) {
                 flags |= 8;
             }
         }
-        if ((flags & 0x400) != 0x400 && chara->mCtrlMode == 6 && (chara->mUnk560 == 1 || chara->mUnk560 == 2)) {
+        if ((flags & 0x400) != 0x400 && chara->mCtrlMode == 6 && (chara->mCtrlModeSub == 1 || chara->mCtrlModeSub == 2)) {
             flags |= 0x400;
         }
     }
     EventHookList::GetInstance()->SetEnabled(0);
     chara->fn_8015076C(data->mUnk1C, data->mUnk00, data->mUnk0C, data->mUnk20, flags, 0);
     EventHookList::GetInstance()->SetEnabled(1);
-    if (ball != 0 && chara->mUnk1208 == 0) {
+    if (ball != 0 && chara->mCannonball == 0) {
         gmk::ScriptParam param;
         param.mState = 3;
         param.mUnk10 = chara;
@@ -6203,7 +6203,7 @@ void fn_804EFE9C(PlayerInfo* player) {
 // The middle of a character as the hits see it. Inlined twice in 0x804EFF78, the name is descriptive.
 inline atn::Vector3 GetHitCenter(CharaTask* chara) {
     atn::Vector3 center;
-    if (chara->mUnk12A8_20) {
+    if (chara->mHasBodyDamageSphere) {
         atn::Vector3 start = chara->mColliCapsule.GetStart();
         atn::Vector3 end = chara->mColliCapsule.GetEnd();
         float height = 0.5f * (end.y - start.y);
@@ -6238,7 +6238,7 @@ void fn_804EFF78(PlayerInfo* player, unsigned char type) {
         attacker->mStatus.mSPs.clear();
         for (int i = 0; i < MP::Manager2::Instance()->fn_804F1064(); i++) {
             if (data->mSPs[i].mType != 0) {
-                attacker->GetStatus()->AddUnk304(data->mSPs[i]);
+                attacker->GetStatus()->AddWeaponSP(data->mSPs[i]);
                 BattleTask::instance_->fn_80109864(&data->mSPs[i], attacker);
             }
         }
@@ -6249,18 +6249,18 @@ void fn_804EFF78(PlayerInfo* player, unsigned char type) {
         if (skill != 0) {
             unsigned int flags = data->mFlags;
             if (target != 0 && target->mType == 0) {
-                if ((flags & 8) != 8 && target->mUnk12A7_20) {
+                if ((flags & 8) != 8 && target->mGuard) {
                     if (!target->mStatus.fn_80267B30() && (flags & 0x400000) != 0x400000) {
                         flags |= 8;
                     }
                 }
                 if ((flags & 0x400) != 0x400 && target->mCtrlMode == 6 &&
-                    (target->GetUnk560() == 2 || target->GetUnk560() == 1)) {
+                    (target->GetCtrlModeSub() == 2 || target->GetCtrlModeSub() == 1)) {
                     flags |= 0x400;
                 }
             }
             if ((skill->mFlags & 0x8000) == 0x8000 && (target->mUnk54C & 0x1000000) != 0x1000000) {
-                if (target->mUnk1208 != 0) {
+                if (target->mCannonball != 0) {
                     EventHookList::GetInstance()->SetEnabled(1);
                     target->fn_801750FC();
                     EventHookList::GetInstance()->SetEnabled(0);
@@ -6272,9 +6272,9 @@ void fn_804EFF78(PlayerInfo* player, unsigned char type) {
                 if (attacker != 0) {
                     target->fn_80150460(attacker, data->mUnk0C);
                 }
-                result.mUnk10 = target->mUnkFE4;
+                result.mUnk10 = target->mComboCount;
                 Battle::ApplyFactor option;
-                option.mUnk00 = target->mUnkFE4;
+                option.mUnk00 = target->mComboCount;
                 option.mUnk04 = data->mUnk08;
                 if (target->mStatus.CheckCondition(0x20) && skill->mId != 10001) {
                     damage = 0;
@@ -6303,9 +6303,9 @@ void fn_804EFF78(PlayerInfo* player, unsigned char type) {
                     atn::Vector3 direction = attacker->mPosition - GetHitCenter(target);
                     if (!(atn::Abs(direction.GetSquareLength()) < FLT_EPSILON)) {
                         direction.Normalize();
-                        direction *= target->mUnk5B0;
+                        direction *= target->mCollisionRadius;
                     } else {
-                        direction.Set(0.0f, 0.0f, target->mUnk5B0);
+                        direction.Set(0.0f, 0.0f, target->mCollisionRadius);
                         direction.Transform(atn::EulerMatrix(target->mRotation));
                     }
                     info.mUnk1C = direction + GetHitCenter(target);
@@ -6326,7 +6326,7 @@ void fn_804EFF78(PlayerInfo* player, unsigned char type) {
                         BattleTask::instance_->fn_80101CDC(info);
                     }
                     if (result.mAmount > 0) {
-                        target->mUnkC4C = 0;
+                        target->mHideFrame = 0;
                     }
                 }
             }
@@ -6349,7 +6349,7 @@ void fn_804EFF78(PlayerInfo* player, unsigned char type) {
     }
     EventHookList::GetInstance()->SetEnabled(1);
     if (target->mStatus.CheckCondition(0x20)) {
-        if (!(target->mCtrlMode == 6 && (target->mUnk560 == 23 || target->mUnk560 == 59))) {
+        if (!(target->mCtrlMode == 6 && (target->mCtrlModeSub == 23 || target->mCtrlModeSub == 59))) {
             target->StartKnockdown(atn::Vector3(0.0f, 0.1f, 0.0f), -1, 0);
         }
         target->SetDead();
@@ -6572,7 +6572,7 @@ void fn_804F2044(unsigned char type) {
         if (chara != 0) {
             fn_804CF640(&data->mChara, chara);
             if (type == 26) {
-                switch (chara->mUnk146C) {
+                switch (chara->mSpecialType) {
                 case SpecialEnemyBase::TYPE_EM203_RED_MP:
                 case SpecialEnemyBase::TYPE_EM204_BIG:
                 case SpecialEnemyBase::TYPE_EM204_MP:
@@ -6648,19 +6648,19 @@ void fn_804F2454(unsigned char type) {
             chara->SetPosition(data->mPosition);
             atn::Vector3 move = data->mMove;
             if (move.GetSquareLength() > 900.0f) {
-                chara->SetUnk13D8(atn::constant::VEC3_ZERO);
+                chara->SetNetMove(atn::constant::VEC3_ZERO);
             } else {
-                chara->SetUnk13D8(move);
+                chara->SetNetMove(move);
             }
             chara->SetRotation(atn::Vector3(0.0f, data->mAngle, 0.0f));
-            chara->mUnk13E4 = data->mTurn;
-            chara->SetUnk13E8(data->mUnk18);
+            chara->mNetTurn = data->mTurn;
+            chara->SetNetReferenceTranslation(data->mUnk18);
             atn::Vector3 direction = data->mUnk1E;
-            if (direction.Dot(chara->GetUnkFA4()) > 0.70710677f) {
-                direction = atn::Lerp(chara->GetUnkFA4(), direction, 0.5f);
+            if (direction.Dot(chara->GetAimDirection()) > 0.70710677f) {
+                direction = atn::Lerp(chara->GetAimDirection(), direction, 0.5f);
             }
-            chara->SetUnkFA4(direction);
-            chara->mUnk12A7_02 = 1;
+            chara->SetAimDirection(direction);
+            chara->mNetMoved = 1;
             if (type == 29) {
                 const CharaMoveData* move = (const CharaMoveData*)ManagerMP::Instance()->GetPacketPack()->GetBuffer();
                 fn_804CF198(&move->mMotion, chara->GetModel(), 0);
@@ -6689,8 +6689,8 @@ void fn_804F2998() {
     const EnemyHitData* data = (const EnemyHitData*)ManagerMP::Instance()->GetPacketPack()->GetBuffer();
     CharaTask* attacker = MP::Manager2::Instance()->GetTarget(data->mAttacker);
     BattleCharaTask* target = (BattleCharaTask*)MP::Manager2::Instance()->GetTarget(data->mTarget);
-    if (target != 0 && !target->mUnk12A7_04) {
-        switch (target->mUnk146C) {
+    if (target != 0 && !target->mRemote) {
+        switch (target->mSpecialType) {
         case SpecialEnemyBase::TYPE_EM203_RED_MP:
         case SpecialEnemyBase::TYPE_EM204_BIG:
         case SpecialEnemyBase::TYPE_EM204_MP:
@@ -7370,8 +7370,8 @@ void Manager2::Draw() {
                     sprintf(text, "HostID:%d Score:%d\0", player->mId, player->mScore.GetScore());
                     DrawDebugText(position, text, 0xFFFFAA00);
                     position.y += 16.0f;
-                    sprintf(text, "Team:%d Ctrl:%c%c0", player->mChara->mUnkF14,
-                            player->mChara->mUnk12A7_04 ? 'N' : 'L', IsComPlayer(player) ? 'B' : ' ');
+                    sprintf(text, "Team:%d Ctrl:%c%c0", player->mChara->mTeam,
+                            player->mChara->mRemote ? 'N' : 'L', IsComPlayer(player) ? 'B' : ' ');
                     DrawDebugText(position, text, 0xFFFFAA00);
                     position.y += 16.0f;
                 }
@@ -7385,7 +7385,7 @@ void Manager2::Draw() {
                 if (0.0f <= position.z && position.z <= 1.0f) {
                     char text[256];
                     // An argument is missing here in the game, too.
-                    sprintf(text, "Local:%d Ctrl:%c%c0", entry->mValid, entry->mChara->mUnk12A7_04 ? 'N' : 'L');
+                    sprintf(text, "Local:%d Ctrl:%c%c0", entry->mValid, entry->mChara->mRemote ? 'N' : 'L');
                     DrawDebugText(position, text, 0xFFAA00FF);
                     position.y += 16.0f;
                 }
@@ -7673,7 +7673,7 @@ void Manager2::fn_804F8468() {
                 } else {
                     text += L" ";
                 }
-                if (player.mChara->mUnk12A7_04) {
+                if (player.mChara->mRemote) {
                     text += L"Net";
                 }
                 if (player.mChara->mCtrlMode == 6) {

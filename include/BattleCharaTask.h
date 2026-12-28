@@ -20,15 +20,15 @@ public:
     // Name from LastWorld_tools.rso (the undefined symbols of its battle_chara_task functions). sizeof 0x1C.
     struct NextActionCommand {
         NextActionCommand(int command = 0)  // with a command at 0x80252D6C and 0x802541A4
-            : mUnk00(command), mUnk02(0), mUnk04(0), mUnk08(150), mUnk0C(0.0f, 0.0f, 0.0f), mUnk18(0) {}
+            : mCommand(command), mNextCommand(0), mDelay(0), mTime(150), mPosition(0.0f, 0.0f, 0.0f), mUnk18(0) {}
         NextActionCommand(int command, int a)  // inlined in 0x8011CD84
-            : mUnk00(command), mUnk02(0), mUnk04(0), mUnk08(150), mUnk0C(0.0f, 0.0f, 0.0f), mUnk18(a) {}
+            : mCommand(command), mNextCommand(0), mDelay(0), mTime(150), mPosition(0.0f, 0.0f, 0.0f), mUnk18(a) {}
 
-        short mUnk00;         // +0x00, command, 0 to 14
-        short mUnk02;         // +0x02, command that follows
-        int mUnk04;           // +0x04, delay
-        int mUnk08;           // +0x08, initially 150
-        atn::Vector3 mUnk0C;  // +0x0C
+        short mCommand;       // +0x00, command, 0 to 14
+        short mNextCommand;   // +0x02, command that follows
+        int mDelay;           // +0x04, delay
+        int mTime;            // +0x08, initially 150
+        atn::Vector3 mPosition;  // +0x0C
         int mUnk18;           // +0x18, skill id
     };
 
@@ -85,20 +85,20 @@ public:
     // Weak functions in the game, names unknown.
     void SetNextAction(const NextActionCommand& command) { mNextAction = command; }  // 0x801511C4
     void SetUnk14A8_04(int a) { mUnk14A8_04 = a; }                                   // 0x800EC1F4
-    int GetUnk146C() const { return mUnk146C; }                                      // 0x800F7FB4
-    const atn::Vector3& GetUnk148C() const {                                         // 0x800F7FBC
-        return mUnk14A8_80 ? mUnk148C : mColliCapsule.GetEnd();
+    int GetSpecialType() const { return mSpecialType; }                                      // 0x800F7FB4
+    const atn::Vector3& GetHateLinePosition() const {                                         // 0x800F7FBC
+        return mUseHateLinePosition ? mHateLinePosition : mColliCapsule.GetEnd();
     }
-    float GetUnk1458() const { return mUnk1458; }      // 0x803D717C, weak
+    float GetInfoDistanceRate() const { return mInfoDistanceRate; }      // 0x803D717C, weak
     void SetUnk14A8_02(int a) { mUnk14A8_02 = a; }     // inlined in 0x804DE888, whose registers need it
     int GetUnk14A8_02() const { return mUnk14A8_02; }  // 0x802A409C
     void SetUnk1454(int a) { mUnk1454 = a; }                                         // 0x80339F74
-    float GetUnk1498() const { return mUnk14A8_80 ? mUnk1498 : mUnk5B0; }            // 0x800F7FF8
-    float GetUnk149C() const { return mUnk149C; }  // inlined in 0x803E5200
+    float GetHateLineRadius() const { return mUseHateLinePosition ? mHateLineRadius : mCollisionRadius; }            // 0x800F7FF8
+    float GetInfoOffsetY() const { return mInfoOffsetY; }  // inlined in 0x803E5200
 
-    bool IsAttackAction() const { return mCtrlMode == 6 && mUnk560 >= 4 && mUnk560 < 12; }  // inlined in 0x800E589C, name descriptive
+    bool IsAttackAction() const { return mCtrlMode == 6 && mCtrlModeSub >= 4 && mCtrlModeSub < 12; }  // inlined in 0x800E589C, name descriptive
     // Inlined in 0x800E4278 and 0x800E62AC, the name is descriptive: does it look out of the place where it hides.
-    bool IsHideShoot() const { return mUnk12A4_80 && mUnkC48 != 0; }
+    bool IsHideShoot() const { return mHide && mHideSide != 0; }
     // Inlined in 0x800E589C and 0x800E9ED8, the names are descriptive. The frame at which the attack motion ends its
     // hit, and the slower motion after a guarded attack.
     float GetAttackEndFrame() const {
@@ -122,7 +122,7 @@ public:
     void UpdateAttackSpeed() {
         const Config::PlayerConfig& player = Config::instance_->mPlayer;
         float frame = GetAttackEndFrame();
-        if (mUnk14A8_20 && player.mAttackGuardWait > 0.0f && mModel.GetMotionFrame(0) >= frame) {
+        if (mAttackGuarded && player.mAttackGuardWait > 0.0f && mModel.GetMotionFrame(0) >= frame) {
             float rest = mModel.GetMotionEndFrame(0) - frame;
             float speed = rest / (rest + player.mAttackGuardWait);
             if ((mStatus.mSkillFlags & 0x2000) == 0x2000) {
@@ -132,37 +132,38 @@ public:
         }
     }
 
-    int mUnk1424;                          // +0x1424, timer
-    CharaTask* mUnk1428;                   // +0x1428, stored by 0x800E2FE0, read by 0x800E7F04
+    // The names of the members are descriptive, except where the comment gives a text of the game.
+    int mNextAttackTime;                   // +0x1424, timer
+    CharaTask* mAttractChara;              // +0x1428, stored by 0x800E2FE0, read by 0x800E7F04
     int mUnk142C;                          // +0x142C, set to 0 by the constructor, no other access seen
-    int mUnk1430;                          // +0x1430, timer
-    int mUnk1434;                          // +0x1434, frames until the end after SetDead (30)
-    GimmickCommon* mUnk1438;               // +0x1438, from GimmickCommon::SetTask, deleted by the destructor
+    int mAttractHateWait;                  // +0x1430, timer, starts at Config mCoolDownFrame
+    int mDeadTime;                         // +0x1434, frames until the end after SetDead (30)
+    GimmickCommon* mGimmick;               // +0x1438, from GimmickCommon::SetTask, deleted by the destructor
     int mUnk143C;                          // +0x143C, counter
-    CharaTask* mUnk1440;                   // +0x1440, last target found by 0x800E7214
-    atn::Vector3 mUnk1444;                 // +0x1444, not set by the constructor (0x800E589C)
-    int mUnk1450;                          // +0x1450, counter
+    CharaTask* mLastTarget;                // +0x1440, last target found by 0x800E7214
+    atn::Vector3 mNextAttackPosition;      // +0x1444, not set by the constructor (0x800E589C)
+    int mReviveTime;                       // +0x1450, counter
     int mUnk1454;                          // +0x1454, initially 1
-    float mUnk1458;                        // +0x1458, initially 1.0
-    int mUnk145C;                          // +0x145C, index in CharaStatus::mSkillPacks
+    float mInfoDistanceRate;               // +0x1458, initially 1.0
+    int mSkillPackNo;                      // +0x145C, index in CharaStatus::mSkillPacks
     int mUnk1460;                          // +0x1460
-    const gs::WarpPoint* mUnk1464;  // +0x1464, result of the inlined search 0x800EC204
+    const gs::WarpPoint* mMagicPoint;  // +0x1464, option "magicPointId=" of the scene point (0x800EC204)
     int mUnk1468;                          // +0x1468, not set by the constructor and no access seen; type unknown
-    int mUnk146C;                          // +0x146C, id
+    int mSpecialType;                      // +0x146C, id
     NextActionCommand mNextAction;         // +0x1470
-    atn::Vector3 mUnk148C;                 // +0x148C, starts as the start of mColliCapsule
-    float mUnk1498;                        // +0x1498, starts as the radius of mColliCapsule
-    float mUnk149C;                        // +0x149C
+    atn::Vector3 mHateLinePosition;        // +0x148C, starts as the start of mColliCapsule
+    float mHateLineRadius;                 // +0x1498, starts as the radius of mColliCapsule
+    float mInfoOffsetY;                    // +0x149C
     int mUnk14A0;                          // +0x14A0, counted down every frame
-    int mUnk14A4;                          // +0x14A4, timer
-    unsigned int mUnk14A8_80 : 1;          // +0x14A8, use mUnk148C and mUnk1498; set by QuadrupedTask (0x80566458)
-    unsigned int mUnk14A8_40 : 1;
-    unsigned int mUnk14A8_20 : 1;
+    int mTouchHelpWait;                    // +0x14A4, timer
+    unsigned int mUseHateLinePosition : 1;  // +0x14A8, use mHateLinePosition and mHateLineRadius; set by QuadrupedTask (0x80566458)
+    unsigned int mHasNextAttack : 1;
+    unsigned int mAttackGuarded : 1;
     unsigned int mUnk14A8_10 : 1;          // the constructor leaves this bit alone; no access seen
     unsigned int mUnk14A8_08 : 1;
     unsigned int mUnk14A8_04 : 1;          // initially 1
     unsigned int mUnk14A8_02 : 1;
-    unsigned int mUnk14A8_01 : 1;          // set by Query: type 2 and mUnk146C is 0
+    unsigned int mUnk14A8_01 : 1;          // set by Query: type 2 and mSpecialType is 0
     unsigned int mUnk14A9_FF : 24;         // no access seen
 };
 

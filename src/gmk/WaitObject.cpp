@@ -417,7 +417,7 @@ bool WaitObject::fn_8041B28C(CharaManager<T>* manager, const Unk638& row) const 
             if (squareDistance < distance * distance) {
                 float limit = cos(angle);
                 if (front.Dot(direction) >= limit &&
-                    (row.mType != Unk638::TYPE_NEAR_2 || chara->mUnk570 > speed)) {
+                    (row.mType != Unk638::TYPE_NEAR_2 || chara->mInertia > speed)) {
                     return true;
                 }
             }

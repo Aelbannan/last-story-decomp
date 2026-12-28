@@ -43,7 +43,7 @@ Em315Coffin::Em315Coffin(atn::Task* parent, const gs::NpcSetPoint* point)
     mWideAttack.mCoolTime = 180;
     mRayAttack.mSkillId = 1352;
     mRayAttack.mCoolTime = 90;
-    mUnk12AA_10 = 1;
+    mUseMotionCallback = 1;
 }
 
 Em315Coffin::~Em315Coffin() {}
@@ -52,7 +52,7 @@ bool Em315Coffin::Query() {
     if (IsLoading()) {
         return false;
     }
-    if (mUnk1438 != 0 && !mUnk1438->IsQueriedTask()) {
+    if (mGimmick != 0 && !mGimmick->IsQueriedTask()) {
         return false;
     }
     if (mDbFile.IsLoading()) {
@@ -64,15 +64,15 @@ bool Em315Coffin::Query() {
     if (mCm007Efp.IsLoading()) {
         return false;
     }
-    mCoffinAiParam.mBattleMoveRange = 5.0f * mUnk5B0;
+    mCoffinAiParam.mBattleMoveRange = 5.0f * mCollisionRadius;
     mModel.SetHipsOffset("hips", 0.5f, "em305");
     fn_80313AAC(mDbFile.GetBuffer(), mDbFile.GetSize());
     mStatus.mImmuneCondition |= 0xC010;
     mStatus.mImmuneCondition |= 0x2000000;
     mStatus.mImmuneCondition |= 4;
-    if (mUnk1438 != 0) {
-        mUnk1438->SetTaskPause(0);
-        mUnk1438->FreezeTask();
+    if (mGimmick != 0) {
+        mGimmick->SetTaskPause(0);
+        mGimmick->FreezeTask();
     }
     vfunc61();
     return true;
@@ -115,8 +115,8 @@ void Em315Coffin::fn_80313AAC(const char* data, unsigned int size) {
 }
 
 void Em315Coffin::LoopExecute() {
-    mUnk64 = &mCoffinAiParam;
-    if (!(mUnk12A7_04 && IsUnkD())) {
+    mAiParam = &mCoffinAiParam;
+    if (!(mRemote && IsUnkD())) {
         vfunc63();
         mDrainAttack.Update();
         mWideAttack.Update();
@@ -169,7 +169,7 @@ void Em315Coffin::vfunc61() {
 }
 
 void Em315Coffin::SetActionMode(int mode) {
-    if (mUnk12A7_04) {
+    if (mRemote) {
         return;
     }
     int previousMode = mActionMode;
@@ -182,7 +182,7 @@ void Em315Coffin::SetActionMode(int mode) {
         break;
     case 7:
         mAIData.mPointMove.SetTarget(mAIData.mTarget, mPosition, 0);
-        mAIData.mPointMove.mUnk28 = mUnk64->mBattleMoveRange;
+        mAIData.mPointMove.mUnk28 = mAiParam->mBattleMoveRange;
         mAIData.mPointMove.Start();
         mAction.mEnableControlMotion = 1;
         break;
@@ -225,9 +225,9 @@ void Em315Coffin::SetActionMode(int mode) {
         break;
     }
     if (mActionMode == 7 || mActionMode == 8) {
-        mUnkFC0 = mAIData.mTarget;
+        mLookTarget = mAIData.mTarget;
     } else {
-        mUnkFC0 = 0;
+        mLookTarget = 0;
     }
 }
 
@@ -265,7 +265,7 @@ void Em315Coffin::vfunc63() {
         break;
     case 7:
         if (mAction.mUnk10_80) {
-            if ((mAIData.mTarget->mPosition - mPosition).GetSquareLength() < 1.2f * (1.2f * (mUnk64->mBattleMoveRange * mUnk64->mBattleMoveRange))) {
+            if ((mAIData.mTarget->mPosition - mPosition).GetSquareLength() < 1.2f * (1.2f * (mAiParam->mBattleMoveRange * mAiParam->mBattleMoveRange))) {
                 SetActionMode(8);
             } else {
                 SetActionMode(7);
@@ -274,12 +274,12 @@ void Em315Coffin::vfunc63() {
         vfunc64();
         break;
     case 8:
-        if ((mAIData.mTarget->mPosition - mPosition).GetSquareLength() > 2.0f * (2.0f * (mUnk64->mBattleMoveRange * mUnk64->mBattleMoveRange))) {
+        if ((mAIData.mTarget->mPosition - mPosition).GetSquareLength() > 2.0f * (2.0f * (mAiParam->mBattleMoveRange * mAiParam->mBattleMoveRange))) {
             SetActionMode(7);
         } else if (mWideAttack.mTimer <= 0 && mSurroundCharas.size() >= 2) {
             SetActionMode(9);
-        } else if (mRayAttack.mTimer <= 0 && mAIData.mTarget->mUnk12A6_04 && mAIData.mTarget->mStatus.mCondition == 0) {
-            if (mAIData.mTarget->mCtrlMode != 6 || mAIData.mTarget->mUnk560 != 0x7A) {
+        } else if (mRayAttack.mTimer <= 0 && mAIData.mTarget->mSurrounded && mAIData.mTarget->mStatus.mCondition == 0) {
+            if (mAIData.mTarget->mCtrlMode != 6 || mAIData.mTarget->mCtrlModeSub != 0x7A) {
                 mAIData.mTarget->fn_80164168(mFrame, mRayAttack.mSkillId);
                 SetEventFlag(mCatchNotifyFlag, mAIData.mTarget->mType == 0 ? -1 : mAIData.mTarget->mScriptID);
             }
@@ -362,10 +362,10 @@ void Em315Coffin::vfunc64() {
                     rotation = mRotation;
                 } else {
                     difference.Normalize();
-                    if (speed < 0.8f * mUnk64->mBattleMoveRange) {
+                    if (speed < 0.8f * mAiParam->mBattleMoveRange) {
                         speed = speed < 20.0f ? 1.0f : 0.5f;
                         rotation = atn::GetRotationFromDirection(-difference);
-                    } else if (speed > 1.2f * mUnk64->mBattleMoveRange) {
+                    } else if (speed > 1.2f * mAiParam->mBattleMoveRange) {
                         speed = 1.0f;
                         rotation = atn::GetRotationFromDirection(difference);
                     } else if (Config::Order()->GetSurround().mEnabled) {
@@ -471,7 +471,7 @@ void Em315Coffin::vfunc64() {
                     }
                 } else if (mAction.mState == 1) {
                     int ctrlMode = mAIData.mTarget->GetCtrlMode();
-                    int action = mAIData.mTarget->GetUnk560();
+                    int action = mAIData.mTarget->GetCtrlModeSub();
                     if (mAction.mTimer >= mFrame || ctrlMode != 6 || action != 0x7A) {
                         mAction.mState++;
                         mAction.mTimer = 0;
@@ -525,7 +525,7 @@ void Em315Coffin::vfunc64() {
         fn_805A4258();
         return;
     }
-    if (isLookAtTarget && GetUnkFC0() != 0) {
+    if (isLookAtTarget && GetLookTarget() != 0) {
         fn_80140588(speed, rotation, mMoveSpeed * speedRate);
     } else {
         fn_8013CB68(speed, rotation, mMoveSpeed * speedRate, 0);
@@ -533,21 +533,21 @@ void Em315Coffin::vfunc64() {
 }
 
 void Em315Coffin::fn_80315654() {
-    mUnk614.mRadius = mUnk5B0;
-    mUnk614.mCenter = mPosition + mUnk5A4;
-    mUnk614.mCenter.y += mUnk614.mRadius;
-    atn::Vector3 start(mPosition.x, mPosition.y + mUnk614.mRadius, mPosition.z);
+    mColliSphere.mRadius = mCollisionRadius;
+    mColliSphere.mCenter = mPosition + mColliOffset;
+    mColliSphere.mCenter.y += mColliSphere.mRadius;
+    atn::Vector3 start(mPosition.x, mPosition.y + mColliSphere.mRadius, mPosition.z);
     const atn::Matrix3x4* hips = mModel.GetNodeMatrix("hips");
     if (hips != 0) {
         start = hips->GetTranslation();
     }
     atn::Vector3 end;
     end = start;
-    atn::Vector3 offset(0.0f, mUnk5B4 - 2.0f * mUnk614.mRadius, 0.0f);
+    atn::Vector3 offset(0.0f, mCollisionHeight - 2.0f * mColliSphere.mRadius, 0.0f);
     atn::Matrix3x4 matrix = atn::EulerMatrix(mRotation);
     offset.Transform(matrix);
     end += offset;
-    mColliCapsule.Set(start, end, mUnk614.mRadius);
+    mColliCapsule.Set(start, end, mColliSphere.mRadius);
     mColliCapsule.SetAttribute(0x80);
 }
 

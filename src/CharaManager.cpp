@@ -16,9 +16,9 @@ void CharaManager<PlayerTask>::LoopExecute() {
             task->mModel.IsLoading();
         }
         if (task->IsFreezeTask()) {
-            task->mUnk1418++;
+            task->mFreezeFrame++;
         } else {
-            task->mUnk1418 = 0;
+            task->mFreezeFrame = 0;
         }
         task = task->GetNext();
     }
@@ -154,9 +154,9 @@ void CharaManager<EnemyTask>::LoopExecute() {
             task->mModel.IsLoading();
         }
         if (task->IsFreezeTask()) {
-            task->mUnk1418++;
+            task->mFreezeFrame++;
         } else {
-            task->mUnk1418 = 0;
+            task->mFreezeFrame = 0;
         }
         task = task->GetNext();
     }
@@ -253,9 +253,9 @@ void CharaManager<NpcTask>::LoopExecute() {
             task->mModel.IsLoading();
         }
         if (task->IsFreezeTask()) {
-            task->mUnk1418++;
+            task->mFreezeFrame++;
         } else {
-            task->mUnk1418 = 0;
+            task->mFreezeFrame = 0;
         }
         task = task->GetNext();
     }

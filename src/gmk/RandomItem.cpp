@@ -218,7 +218,7 @@ void RandomItem::fn_8043465C() {
     }
     PlayerTask* player = PlayerManager::instance_->GetCharaTop();
     atn::Sphere sphere;
-    sphere = player->mUnk614;
+    sphere = player->mColliSphere;
     Unk138* prevArea = mUnk144;
     mUnk144 = 0;
     for (unsigned int i = 0; i < mUnk138.size(); i++) {

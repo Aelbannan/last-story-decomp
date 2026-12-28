@@ -54,8 +54,8 @@ bool CostumeEditChara::Query() {
                     .GetSquareLength());
             mUnk48->mModel.CalcMatrixStack(0);
             mUnk48->fn_80147A18(0);
-            mUnk48->ClearUnk12BC();
-            mUnk48->ClearUnk580();
+            mUnk48->ClearUpperRandomMotion();
+            mUnk48->ClearTwist();
             mUnk48->mSightControl.ClearTarget(1.0f);
             mUnk48->mSightControl.fn_80129A6C();
         }
@@ -123,13 +123,13 @@ void CostumeEditChara::Draw() {
         if (mUnk48 != 0) {
             mUnk48->mModel.ClearAttribute(atn::ModelBase::ATTRIBUTE_80000);
             for (unsigned int i = 0; i < Event::Actor::fn_800119B8(); i++) {
-                if (mUnk48->mUnk680.begin()[i] != 0) {
-                    mUnk48->mUnk680.begin()[i]->mModel.ClearAttribute(atn::ModelBase::ATTRIBUTE_80000);
+                if (mUnk48->mProtectorParts.begin()[i] != 0) {
+                    mUnk48->mProtectorParts.begin()[i]->mModel.ClearAttribute(atn::ModelBase::ATTRIBUTE_80000);
                 }
             }
             mUnk48->mModel.fn_80417F1C(atn::Color(1.0f, 1.0f, 1.0f, 1.0f));
             mUnk48->mModel.DrawRegister();
-            boost::array<Protector*, 8>& parts = mUnk48->mUnk680;
+            boost::array<Protector*, 8>& parts = mUnk48->mProtectorParts;
             for (unsigned int i = 0; i < 8; i++) {
                 Protector* part = parts[i];
                 if (part != 0 && mUnk48->IsPartVisible(i)) {

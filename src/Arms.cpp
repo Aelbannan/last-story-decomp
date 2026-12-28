@@ -195,7 +195,7 @@ int Arms::fn_80044E98(int index, int a, const atn::Vector3& b, unsigned int flag
     if (index < 0 || 2 <= index) {
         return 0;
     }
-    if (target != 0 && (target->mUnk12A5_40 == 1 || (target->mStatus.mImmuneCondition & 1))) {
+    if (target != 0 && (target->mBoss == 1 || (target->mStatus.mImmuneCondition & 1))) {
         if (mParam->mSPs[index].mType == 0x10) {
             return 0;
         }
@@ -220,7 +220,7 @@ int fn_80044FBC(const db::wp::SP& sp, int a, const atn::Vector3& b, unsigned int
     }
     bool special = BattleTask::Order() != 0 ? BattleTask::Order()->fn_8010D770(skill) : false;
     int mode = attacker->GetCtrlMode();
-    int subMode = attacker->GetUnk560();
+    int subMode = attacker->GetCtrlModeSub();
     switch (sp.mCondition) {
     case 2:
         if ((attacker->fn_8014FCC4() && (a == 0 || special)) || (attacker->fn_8014FCE8() && (a == 1 || a == 2))) {
@@ -289,26 +289,26 @@ int fn_80044FBC(const db::wp::SP& sp, int a, const atn::Vector3& b, unsigned int
     case 7:
         switch (sp.mArgument) {
         case 1:
-            if (target->GetCtrlMode() == 6 && target->GetUnk560() == 29) {
+            if (target->GetCtrlMode() == 6 && target->GetCtrlModeSub() == 29) {
                 return 1;
             }
             break;
         case 2:
-            if (target->mUnk12A7_20) {
+            if (target->mGuard) {
                 return 1;
             }
             break;
         }
         break;
     case 8:
-        if (target->mUnkFE4 > 0) {
-            const CharaTask* previous = target->mUnkFDC;
+        if (target->mComboCount > 0) {
+            const CharaTask* previous = target->mComboAttacker;
             if (previous != attacker) {
                 if (sp.mArgument == 0) {
                     return 1;
                 }
                 if (previous != 0 && previous->fn_8014FCC4() &&
-                    sp.mArgument == previous->mUnk648->mParam->mNumber - 300) {
+                    sp.mArgument == previous->mMainArms->mParam->mNumber - 300) {
                     return 1;
                 }
             }
@@ -389,7 +389,7 @@ int fn_80045510(const db::wp::SP& sp, const CharaTask* chara) {
     case 1:
         return 1;
     case 9:
-        if (chara->mUnk12A7_20) {
+        if (chara->mGuard) {
             return 1;
         }
         break;
@@ -399,22 +399,22 @@ int fn_80045510(const db::wp::SP& sp, const CharaTask* chara) {
         }
         break;
     case 11:
-        if (chara->mCtrlMode == 6 && chara->mUnk560 == 6) {
+        if (chara->mCtrlMode == 6 && chara->mCtrlModeSub == 6) {
             return 1;
         }
         break;
     case 12:
-        if (chara->mCtrlMode == 6 && chara->mUnk560 == 10) {
+        if (chara->mCtrlMode == 6 && chara->mCtrlModeSub == 10) {
             return 1;
         }
         break;
     case 18:
-        if (chara->mUnk12A4_10) {
+        if (chara->mAttractHate) {
             return 1;
         }
         break;
     case 21:
-        if (chara->mCtrlMode == 6 && chara->mUnk560 == 11) {
+        if (chara->mCtrlMode == 6 && chara->mCtrlModeSub == 11) {
             return 1;
         }
         break;
@@ -427,8 +427,8 @@ int fn_80045510(const db::wp::SP& sp, const CharaTask* chara) {
         for (unsigned int i = 0; i < chara->mBufferedSkills.size(); i++) {
             const CharaTask::BufferedSkill& buffered = chara->mBufferedSkills[i];
             const db::SkillBase* skill = buffered.mSkill;
-            if (buffered.mUnk04 != 0) {
-                skill = buffered.mUnk04;
+            if (buffered.mSourceSkill != 0) {
+                skill = buffered.mSourceSkill;
             }
             if (skill != 0 && skill->mParamRates[1] >= 50) {
                 return 1;

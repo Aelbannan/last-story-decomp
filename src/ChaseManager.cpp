@@ -144,7 +144,7 @@ void ChaseManager::ResetFound() {
 
 void ChaseManager::End() {
     if (mFoundPlayer != 0) {
-        mFoundPlayer->mUnkF1C = 0;
+        mFoundPlayer->mAttachMatrix = 0;
     }
     mFoundGuard = 0;
     mFoundPlayer = 0;
@@ -170,13 +170,13 @@ void ChaseManager::LoopExecute() {
     if (mState != STATE_0 && PlayerManager::instance_ != 0 && PlayerManager::instance_->GetCharaTop() != 0) {
         mFrame++;
         GameTask::instance_->SetUnk8A0(0);
-        if (PlayerManager::instance_->GetCharaTop()->mUnk484[3] != 31) {
+        if (PlayerManager::instance_->GetCharaTop()->mBaseMotions[3] != 31) {
             PlayerManager::instance_->GetCharaTop()->SetBaseMotion(3, 31);
             PlayerManager::instance_->GetCharaTop()->SetBaseMotion(2, 25);
         }
         mUnk4C = mUnk50 = mUnk54 = 0;
         for (EnemyTask* enemy = EnemyManager::instance_->GetCharaTop(); enemy != 0; enemy = enemy->GetNext()) {
-            if (enemy->IsUnkD() && enemy->mUnk60->mSpecialType == 0x35) {
+            if (enemy->IsUnkD() && enemy->mIdTable->mSpecialType == 0x35) {
                 switch (((ChaserGuard*)enemy)->GetState()) {
                 case ChaserGuard::STATE_CAUGHT:
                     mUnk54++;
@@ -200,7 +200,7 @@ void ChaseManager::LoopExecute() {
 
     PlayerTask* player = PlayerManager::instance_->GetCharaTop();
     if (mDirectionDraw != 0 && GameTask::instance_ != 0 && GameTask::instance_->GetUnk54E4() == 0 && GetTargetPointId() > 0 &&
-        !player->GetUnk12A7_40() && !player->IsUnkM()) {
+        !player->GetCrouch() && !player->IsUnkM()) {
         atn::Vector3 position = player->mPosition;
         atn::Vector3 direction = mTargetPosition - position;
         float distance = direction.GetLength();
@@ -222,7 +222,7 @@ void ChaseManager::LoopExecute() {
         if (mDirectionType == 0) {
             position.y += (float)sin(atn::math::DegreeToRadian(3.0f * mEffFrame)) * 0.5f;
             position.y += 5.0f * -(float)sin(rotation.x);
-            if (player->mUnk12A7_08) {
+            if (player->mInWater) {
                 position.y += 5.0f;
             }
         }

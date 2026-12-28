@@ -17,7 +17,7 @@ static inline int HasPushBack(const db::Skill* skill) { return skill != 0 ? (ski
 
 ControlShoot::ControlShoot(CharaTask* owner, int skillId, const atn::Vector3& position, const atn::Vector3& direction)
     : ControlBase(owner), mSkill(db::GetSkill(skillId)), mUnk0C(position), mUnk18(direction), mUnk28(1) {
-    mOwner->mUnk560 = 0x62;
+    mOwner->mCtrlModeSub = 0x62;
     atn::Model& model = mOwner->mModel;
     int pushBack = HasPushBack(mSkill);
     model.mUnk34C = 1;
@@ -32,7 +32,7 @@ ControlShoot::ControlShoot(CharaTask* owner, int skillId, const atn::Vector3& po
             atn::Vector3 push(0.0f, 0.0f, -2.0f);
             atn::Matrix3x4 matrix = atn::RotMatrix('y', mOwner->mRotation.y);
             push.Transform(matrix);
-            mOwner->SetUnk6B8(push);
+            mOwner->SetPushVelocity(push);
         }
         break;
     case 0x1A9:
@@ -58,7 +58,7 @@ ControlShoot::ControlShoot(CharaTask* owner, int skillId, const atn::Vector3& po
         break;
     }
     int scaleSpeed = 1;
-    if (mOwner->mUnk12A7_40 != 0) {
+    if (mOwner->mCrouch != 0) {
         switch (mOwner->mCharaId) {
         case 700022:
             model.SetMotion(0, 0x25, 1.0f, 0, 1, 0.1f, 1);
@@ -123,16 +123,16 @@ ControlShoot::ControlShoot(CharaTask* owner, int skillId, const atn::Vector3& po
         wait = wait / (mOwner->mStatus.CalcBuffSPTotal(0x43, -1) / 10.0f);
     }
     CharaTask* chara = mOwner;
-    chara->mUnk640 = chara->mUnk644 = wait;
+    chara->mShootWait = chara->mShootWaitMax = wait;
     mOwner->mUnk12AA_01 = 0;
     if (mOwner->mType == 0) {
         lbl_8087F120->fn_801EA0B4();
     }
-    mOwner->mUnkFB0 = 0;
-    mOwner->mUnkFB4 = mSkill->mEffect.mBulletNum + mOwner->GetUnkFB4();
-    if (mOwner->mUnkFB4 >= mOwner->mStatus.mBaseParam.mShotMax) {
-        mOwner->mUnkFB0 = rate * mOwner->mStatus.mBaseParam.mReloadTime;
-        mOwner->mUnkFB4 = 0;
+    mOwner->mReloadTime = 0;
+    mOwner->mShootCount = mSkill->mEffect.mBulletNum + mOwner->GetShootCount();
+    if (mOwner->mShootCount >= mOwner->mStatus.mBaseParam.mShotMax) {
+        mOwner->mReloadTime = rate * mOwner->mStatus.mBaseParam.mReloadTime;
+        mOwner->mShootCount = 0;
     }
     if (pushBack && mOwner->mType == 0 && GameTask::instance_ != 0) {
         GameTask::instance_->SetShake(2, 0.0f, 1.0f);
@@ -146,12 +146,12 @@ int ControlShoot::VFunc01() {
         mOwner->ControlActionSub(0.0f, mOwner->mRotation, 1.0f, 0);
     }
     int finished = model.GetMotionFrame(0) >= model.GetMotionEndFrame(0);
-    if (mOwner->mCharaId == 700022 && mOwner->mUnk12A7_40 != 0) {
+    if (mOwner->mCharaId == 700022 && mOwner->mCrouch != 0) {
         finished = model.GetMotionFrame(0) >= 60.0f;
     }
     if (finished) {
         model.SetMotion(0, mUnk24, 0.0f, 0, 0, 0.1f, 1);
-        if (mOwner->mUnk12A7_40 != 0) {
+        if (mOwner->mCrouch != 0) {
             switch (mOwner->mCharaId) {
             case 700022:
                 model.SetMotionFrame(0, 50.0f);

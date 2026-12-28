@@ -7,7 +7,7 @@
 namespace chr {
 
 ControlDetect::ControlDetect(CharaTask* owner, int time) : ControlBase(owner), mUnk08(time) {
-    mOwner->mUnk560 = 0x2F;
+    mOwner->mCtrlModeSub = 0x2F;
     if (mOwner->mAIData.mTarget != 0 && mOwner->mAIData.mTarget->mModel.GetNodeMatrix("neck") != 0) {
         mOwner->mSightControl.SetTargetNode(&mOwner->mAIData.mTarget->mModel, "neck", atn::constant::VEC3_ZERO, 0.3f);
     }
@@ -26,17 +26,17 @@ int ControlDetect::VFunc01() {
 }
 
 ControlDetectHateAtt::ControlDetectHateAtt(CharaTask* owner) : ControlBase(owner) {
-    mOwner->mUnk560 = 0x2F;
+    mOwner->mCtrlModeSub = 0x2F;
     atn::Model& model = mOwner->mModel;
     model.mUnk34C = 1;
     model.mMotionSets[0].mUnk20 = 1.0f;
     model.SetMotion(0, 0x1ED, 0.0f, 0, 0, 0.1f, 1);
     model.SetMotionSpeed(0, 1.0f);
     mOwner->fn_8016DA4C();
-    if (mOwner->GetUnk12A4_80()) {
-        mOwner->mUnk12A4_80 = 0;
+    if (mOwner->GetHide()) {
+        mOwner->mHide = 0;
     }
-    if (mOwner->mUnk12A7_40) {
+    if (mOwner->mCrouch) {
         mOwner->SetCrouch(0);
     }
 }

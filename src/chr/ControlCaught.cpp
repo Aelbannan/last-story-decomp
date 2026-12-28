@@ -20,19 +20,19 @@ ControlCaught::ControlCaught(CharaTask* owner, atn::Matrix3x4* node, int a, int 
         mUnk14 = 0x68;
     }
     mOwner->mActionMode = 0;
-    mOwner->mUnk560 = 0x11;
+    mOwner->mCtrlModeSub = 0x11;
     mOwner->fn_8016DA4C();
     mOwner->fn_80164DCC(1);
-    if (mOwner->GetUnk12A4_80()) {
-        mOwner->mUnk12A4_80 = 0;
+    if (mOwner->GetHide()) {
+        mOwner->mHide = 0;
     }
-    if (mOwner->HasUnk1208()) {
+    if (mOwner->HasCannonball()) {
         mOwner->fn_801750FC();
     }
     if (mOwner->IsUnkM()) {
         mOwner->fn_80154344();
     }
-    if (mOwner->mUnk12A7_40) {
+    if (mOwner->mCrouch) {
         mOwner->SetCrouch(0);
     }
     atn::Model& model = mOwner->mModel;
@@ -41,7 +41,7 @@ ControlCaught::ControlCaught(CharaTask* owner, atn::Matrix3x4* node, int a, int 
     model.SetMotion(0, mUnk10, 0.0f, 1, 0, 0.1f, 1);
     model.SetMotionSpeed(0, 1.0f);
     mUnk08 = node;
-    mOwner->mUnkF1C = node;
+    mOwner->mAttachMatrix = node;
 }
 
 int ControlCaught::VFunc01() {
@@ -101,20 +101,20 @@ ControlRelease::ControlRelease(CharaTask* owner, int motionNo) : ControlBase(own
         model.SetMotion(0, motionNo, 0.0f, 0, 0, 0.1f, 1);
         model.SetMotionSpeed(0, 1.0f);
     }
-    mOwner->mUnk560 = 0x13;
-    mOwner->mUnkF1C = 0;
+    mOwner->mCtrlModeSub = 0x13;
+    mOwner->mAttachMatrix = 0;
 }
 
 int ControlRelease::VFunc01() {
     atn::Model& model = mOwner->mModel;
     int result = 0;
     if (mUnk08 != 0) {
-        if (model.mMotionSets[0].mMotionNo == 0x2E && mOwner->mUnk574.y > -0.01f) {
+        if (model.mMotionSets[0].mMotionNo == 0x2E && mOwner->mVelocity.y > -0.01f) {
             model.SetMotion(0, 0x31, 0.0f, 1, 0, 0.1f, 1);
             result = 1;
         }
     } else if (model.mMotionSets[0].mMotionNo == 0x68) {
-        if (mOwner->mUnk574.y > -0.01f) {
+        if (mOwner->mVelocity.y > -0.01f) {
             model.SetMotion(0, 0x69, 0.0f, 0, 0, 0.1f, 1);
         }
     } else if (model.GetMotionFrame(0) >= model.GetMotionEndFrame(0)) {

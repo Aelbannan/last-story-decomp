@@ -83,8 +83,8 @@ void CopyRobotTask::LoopExecute() {
     switch (mUnk14B0) {
     case 0:
         if (mUnk14B4 != 0) {
-            if (mUnk14B4->mUnk674 != mUnk674) {
-                ChangeArms(mUnk14B4->mUnk674, 0, 0);
+            if (mUnk14B4->mArmsNo != mArmsNo) {
+                ChangeArms(mUnk14B4->mArmsNo, 0, 0);
             }
             mUnk54C |= 0x2000;
             mModel.SetMatrix(mUnk14B4->mModel.GetMatrix());
@@ -102,7 +102,7 @@ void CopyRobotTask::LoopExecute() {
         break;
     case 1:
         if (mUnk14B8 != 0) {
-            if (mUnk674 == 1) {
+            if (mArmsNo == 1) {
                 ChangeArms(0, 0, 0);
             }
             mUnk54C |= 0x2000;
@@ -133,7 +133,7 @@ void CopyRobotTask::LoopExecute() {
     case 2:
     case 3:
         if (mUnk14B8 != 0) {
-            if (mUnk674 == 1) {
+            if (mArmsNo == 1) {
                 ChangeArms(0, 0, 0);
             }
             mUnk54C |= 0x2000;

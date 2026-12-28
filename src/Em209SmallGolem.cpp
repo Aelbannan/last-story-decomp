@@ -67,7 +67,7 @@ Em209SmallGolem::Em209SmallGolem(atn::Task* parent, const gs::NpcSetPoint* point
 Em209SmallGolem::~Em209SmallGolem() {}
 
 bool Em209SmallGolem::Query() {
-    if (!IsLoading() && (mUnk1438 == 0 || mUnk1438->IsQueriedTask()) && !mParamFile.IsLoading() &&
+    if (!IsLoading() && (mGimmick == 0 || mGimmick->IsQueriedTask()) && !mParamFile.IsLoading() &&
         !mUc058Efp.IsLoading() && !mUc051aEfp.IsLoading()) {
         atn::MindowsFolder* folder = mMindows.CreateFolder("Em209SmallGolem");
         folder->AddBool("DebugDisp", &mDebugDisp, 0, 0);
@@ -100,9 +100,9 @@ bool Em209SmallGolem::Query() {
                 }
             } while (csv.NextLine());
         }
-        if (mUnk1438 != 0) {
-            mUnk1438->SetTaskPause(0);
-            mUnk1438->FreezeTask();
+        if (mGimmick != 0) {
+            mGimmick->SetTaskPause(0);
+            mGimmick->FreezeTask();
         }
         return true;
     }
@@ -184,7 +184,7 @@ void Em209SmallGolem::LoopExecute() {
             if (mModel.GetMotionFrame(0) >= 17.0f && mModel.GetMotionFrame(0) <= 19.0f) {
                 CalcBaseMatrix();
                 const db::Skill* skill = db::GetSkill(mAttackSkill);
-                BattleTask::instance_->Attack(this, skill, mUnk590, 0.0f, 30, -1);
+                BattleTask::instance_->Attack(this, skill, mHitId, 0.0f, 30, -1);
             }
             if (mDebugDisp) {
                 const db::Skill* skill = db::GetSkill(mAttackSkill);
@@ -271,7 +271,7 @@ void Em209SmallGolem::Damaged(AttackInfo& info, int a) {
 }
 
 void Em209SmallGolem::DamagedSub(AttackInfo& info) {
-    if (mCtrlMode == 6 && (mUnk560 == 0x16 || mUnk560 == 0x17)) {
+    if (mCtrlMode == 6 && (mCtrlModeSub == 0x16 || mCtrlModeSub == 0x17)) {
         mActionMode = 0;
     }
     if (IsUnkI()) {
@@ -280,47 +280,47 @@ void Em209SmallGolem::DamagedSub(AttackInfo& info) {
 }
 
 void Em209SmallGolem::PlayModelEfp() {
-    if (!mUnk12A5_04) {
+    if (!mModelEfpPlaying) {
         if (mEfp) {
             atn::eff::nbEffGroup(mEfp.get(), 0);
             atn::EffectManager::instance_->mDirector.mUnk6C = 2;
             atn::EffectManager::instance_->PlayEfp(*mEfp, &mModel, 1.0f);
             atn::EffectManager::instance_->mDirector.mUnk6C = 0;
         }
-        if (mUnk648 != 0) {
+        if (mMainArms != 0) {
             atn::eff::nbEffGroup(&mUc051aEfp, 0);
             atn::EffectManager::instance_->mDirector.mUnk6C = 2;
-            atn::EffectManager::instance_->PlayEfp(mUc051aEfp, &mUnk648->mModel, 1.0f);
+            atn::EffectManager::instance_->PlayEfp(mUc051aEfp, &mMainArms->mModel, 1.0f);
             atn::EffectManager::instance_->mDirector.mUnk6C = 0;
         }
-        mUnk12A5_04 = 1;
+        mModelEfpPlaying = 1;
     }
 }
 
 void Em209SmallGolem::StopModelEfp(unsigned int a) {
-    if (mUnk12A5_04) {
+    if (mModelEfpPlaying) {
         if (mEfp) {
             atn::EffectManager::instance_->GroupClear(mEfp.get(), 0, a);
         }
         atn::EffectManager::instance_->GroupClear(&mUc051aEfp, 0, a);
-        mUnk12A5_04 = 0;
+        mModelEfpPlaying = 0;
     }
 }
 
 void Em209SmallGolem::InitDamageSphere() {
     mDamageSpheres.clear();
     DamageSphere sphere;
-    sphere.mRadius = mUnk5B0;
-    sphere.mPosition = mPosition + mUnk5A4;
+    sphere.mRadius = mCollisionRadius;
+    sphere.mPosition = mPosition + mColliOffset;
     sphere.mPosition.y += sphere.mRadius;
     mDamageSpheres.push_back(sphere);
-    mUnk12A8_20 = 1;
+    mHasBodyDamageSphere = 1;
 }
 
 void Em209SmallGolem::UpdateDamageSphere() {
     if (mDamageSpheres.size() != 0) {
-        mDamageSpheres[0].mRadius = mUnk5B0;
-        mDamageSpheres[0].mPosition = mPosition + mUnk5A4;
+        mDamageSpheres[0].mRadius = mCollisionRadius;
+        mDamageSpheres[0].mPosition = mPosition + mColliOffset;
         mDamageSpheres[0].mPosition.y += mDamageSpheres[0].mRadius;
     }
 }
@@ -346,14 +346,14 @@ void Em209SmallGolem::StartAppearEnd(int a, float b) {
 }
 
 void Em209SmallGolem::UpdateCollision() {
-    mUnk614.mRadius = mUnk5B0 / 2.0f;
-    mUnk614.mCenter = mPosition + mUnk5A4;
-    mUnk614.mCenter.y += mUnk614.mRadius;
-    float radius = mUnk5B0;
+    mColliSphere.mRadius = mCollisionRadius / 2.0f;
+    mColliSphere.mCenter = mPosition + mColliOffset;
+    mColliSphere.mCenter.y += mColliSphere.mRadius;
+    float radius = mCollisionRadius;
     atn::Vector3 start;
     atn::Vector3 end;
-    end = start = mPosition + mUnk5A4;
-    float height = mUnk5B4 - 2.0f * radius;
+    end = start = mPosition + mColliOffset;
+    float height = mCollisionHeight - 2.0f * radius;
     end.y += height > 1.0f ? height : 1.0f;
     mColliCapsule.Set(start, end, radius);
 }
@@ -441,11 +441,11 @@ void Em209SmallGolem::fn_802CF728() {
         fn_8015495C(0, 1, 1, 1);
         mAIData.mTarget = 0;
         if (enemy) {
-            mUnkF18 = mUnkF14;
-            mUnkF14 = 1;
+            mPrevTeam = mTeam;
+            mTeam = 1;
         } else {
-            mUnkF18 = mUnkF14;
-            mUnkF14 = 0;
+            mPrevTeam = mTeam;
+            mTeam = 0;
             if (mFriendsParam != 0) {
                 fn_8017A300(mFriendsParam);
             }
@@ -458,18 +458,18 @@ void Em209SmallGolem::fn_802CF728() {
 
 void Em209SmallGolem::vfunc57() {
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
-        if (mUnk1434 > 0) {
-            if (mUnk1434 == 30) {
+        if (mDeadTime > 0) {
+            if (mDeadTime == 30) {
                 AddDefeatExp();
-            } else if (mUnk1434 == 15) {
+            } else if (mDeadTime == 15) {
                 atn::EffectManager::instance_->mDirector.mUnk78 = 1;
                 atn::EffectManager::instance_->PlayEfp(mUc058Efp, &mModel, 1.0f);
                 atn::EffectManager::instance_->mDirector.mUnk78 = 0;
                 StopModelEfp(1);
             }
-            mUnk1434--;
+            mDeadTime--;
         } else {
-            mUnk12A6_80 = 1;
+            mDeadDone = 1;
             Deactivate();
             fn_800EE360();
         }
@@ -479,7 +479,7 @@ void Em209SmallGolem::vfunc57() {
 void Em209SmallGolem::fn_802CFAE4() {
     mUnk14BC = 0;
     mActionTimer = 0;
-    mUnk590 = BattleTask::instance_->GetHitId();
+    mHitId = BattleTask::instance_->GetHitId();
 }
 
 void Em209SmallGolem::fn_802CFB24() {

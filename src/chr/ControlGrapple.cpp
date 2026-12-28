@@ -17,7 +17,7 @@ namespace chr {
 
 ControlJumpAt::ControlJumpAt(CharaTask* owner, const atn::Vector3& position, CharaTask* target)
     : ControlBase(owner), mUnk08(position), mUnk14(target) {
-    mOwner->SetUnk560(0x7B);
+    mOwner->SetCtrlModeSub(0x7B);
     mOwner->mColliCapsule.ClearFlags(1);
     atn::Model* model = mOwner->GetModel();
     model->SetUnk34C(1);
@@ -63,7 +63,7 @@ int ControlGrapple::VFunc01() {
         mUnk08->StartDamageReaction(direction, -1);
         return 1;
     }
-    if (mUnk08->mCtrlMode != 6 || mUnk08->mUnk560 != 0x7D) {
+    if (mUnk08->mCtrlMode != 6 || mUnk08->mCtrlModeSub != 0x7D) {
         return 1;
     }
     return 0;
@@ -76,16 +76,16 @@ boost::function<void()> ControlGrapple::VFunc02() const {
 }
 
 ControlGrappled::ControlGrappled(CharaTask* owner, CharaTask* a) : ControlBase(owner), mUnk08(a), mUnk0C(60) {
-    mOwner->SetUnk560(0x7D);
+    mOwner->SetCtrlModeSub(0x7D);
     mOwner->fn_8016DA4C();
-    if (mOwner->GetUnk12A7_40() != 0) {
+    if (mOwner->GetCrouch() != 0) {
         mOwner->SetCrouch(0);
     }
-    if (mOwner->GetUnk12A4_80() != 0) {
+    if (mOwner->GetHide() != 0) {
         mOwner->fn_801539E0();
     }
-    if (mOwner->GetUnk12A7_20() != 0) {
-        mOwner->SetUnk12A7_20(0);
+    if (mOwner->GetGuard() != 0) {
+        mOwner->SetGuard(0);
     }
     atn::Model* model = mOwner->GetModel();
     model->SetUnk34C(1);
@@ -115,7 +115,7 @@ int ControlGrappled::VFunc01() {
         mUnk08->StartDamageReaction(direction, -1);
         return 1;
     }
-    if (mUnk08->mCtrlMode != 6 || mUnk08->mUnk560 != 0x7C) {
+    if (mUnk08->mCtrlMode != 6 || mUnk08->mCtrlModeSub != 0x7C) {
         return 1;
     }
     return 0;
@@ -151,7 +151,7 @@ int ControlGrappleThrown::VFunc01() {
                                    mOwner->GetColliCapsule(), 0);
         atn::Vector3 position;
         position = entry.mPosition;
-        position -= mOwner->GetUnk5A4();
+        position -= mOwner->GetColliOffset();
         position.y -= sphere.mRadius;
         mOwner->SetPosition(position);
     }
@@ -162,7 +162,7 @@ int ControlGrappleThrown::VFunc01() {
 }
 
 ControlGrappledThrow::ControlGrappledThrow(CharaTask* owner, CharaTask* a) : ControlBase(owner), mUnk08(a) {
-    mOwner->SetUnk560(0x7F);
+    mOwner->SetCtrlModeSub(0x7F);
     atn::Model* model = mOwner->GetModel();
     model->SetUnk34C(1);
     model->SetUnk20(0, 1.0f);

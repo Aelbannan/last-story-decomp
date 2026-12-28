@@ -119,28 +119,28 @@ void CharaAIData::SetAction(int action) {
 void CharaAIData::StartAction(CharaTask* chara, int action) {
     SetAction(action);
     if (mActMode == 4 || (mActMode == 0 && !lbl_8087EE68->fn_80018BAC(chara))) {
-        chara->mUnk12A7_20 = 1;
-        chara->mUnkFC0 = mTarget;
+        chara->mGuard = 1;
+        chara->mLookTarget = mTarget;
     } else {
-        chara->mUnkFC0 = 0;
-        chara->mUnk12A7_20 = 0;
+        chara->mLookTarget = 0;
+        chara->mGuard = 0;
     }
-    if (chara->mUnk12A4_80) {
+    if (chara->mHide) {
         if (mActMode != 0 && mActMode != 6 && mActMode != 7) {
             int side = chara->fn_80153B44();
             if ((side == 1 || side == 2) && chara->fn_8014FCC4() && rand() % 100 < 50) {
-                chara->StartDive(chara->fn_80153B44() == 1 ? -chara->mUnkC14 : chara->mUnkC14);
+                chara->StartDive(chara->fn_80153B44() == 1 ? -chara->mHideDirection : chara->mHideDirection);
             }
             chara->fn_801539E0();
         }
-        if (!chara->HasUnkC48() && mActMode == 6) {
+        if (!chara->HasHideSide() && mActMode == 6) {
             chara->fn_80153FA0();
-        } else if (chara->HasUnkC48() && mOldActMode == 6 && mActMode != 6) {
+        } else if (chara->HasHideSide() && mOldActMode == 6 && mActMode != 6) {
             chara->fn_80154344();
         }
-    } else if (!chara->mUnk12A7_40 && mActMode == 6) {
+    } else if (!chara->mCrouch && mActMode == 6) {
         chara->SetCrouch(1);
-    } else if (chara->mUnk12A7_40 && mOldActMode == 6 && mActMode != 6 && mActMode != 0) {
+    } else if (chara->mCrouch && mOldActMode == 6 && mActMode != 6 && mActMode != 0) {
         chara->SetCrouch(0);
     }
 }
@@ -331,7 +331,7 @@ void CharaAIData::fn_8011CAE4(CharaTask* chara, float distance) {
     }
     const gs::NpcSetPoint* point = 0;
     for (unsigned int i = 0; i < points->size(); i++) {
-        if ((*points)[i].mId == chara->GetUnk58()) {
+        if ((*points)[i].mId == chara->GetScriptID()) {
             point = &(*points)[i];
             break;
         }
@@ -412,7 +412,7 @@ void CharaPickData::SetState(BattleCharaTask* chara, int state) {
                     chara->MoveToWarpPoint(mWarpPointId, 0);
                 } else {
                     float length = (player->mPosition - chara->mPosition).GetLength();
-                    float nearest = 3.0f + (player->GetUnk5B0() + chara->GetUnk5B0());
+                    float nearest = 3.0f + (player->GetCollisionRadius() + chara->GetCollisionRadius());
                     float distance;
                     if (chara->mAIData.mPick.mSightRadius > 0.0f) {
                         if (mUnk06 < 1) {

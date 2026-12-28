@@ -28,13 +28,13 @@ static const CharaFlag lbl_807433F0[3][6] = {
 inline void Em002_01BlackSkelton::ChangeAction(int action) {
     mActionState = 0;
     mUnk14B4 = 0;
-    mUnk590 = BattleTask::instance_->GetHitId();
+    mHitId = BattleTask::instance_->GetHitId();
     mActionMode = action;
 }
 
 inline void Em002_01BlackSkelton::StartWait() {
     ChangeAction(0);
-    mUnk12A6_80 = 1;
+    mDeadDone = 1;
     mUnk12A4_02 = 1;
     mSearchTimer = 60;
 }
@@ -113,9 +113,9 @@ void Em002_01BlackSkelton::LoopExecute() {
         case 4:
             if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
                 mColliCapsule.ClearFlags(1);
-                if (mUnk1434 > 0) {
-                    mUnk1434--;
-                    if (mUnk1434 == 15) {
+                if (mDeadTime > 0) {
+                    mDeadTime--;
+                    if (mDeadTime == 15) {
                         BattleTask::instance_->fn_80105BD8(&mModel);
                         StopModelEfp(1);
                     }
@@ -214,7 +214,7 @@ void Em002_01BlackSkelton::fn_80247DA4() {
                 dragged = true;
             }
         }
-        if (!dragged && chara->IsUnkA() && (chara->mUnk54C & 0x2000) != 0x2000 && chara->mUnkC54 != 0 &&
+        if (!dragged && chara->IsUnkA() && (chara->mUnk54C & 0x2000) != 0x2000 && chara->mAiNo != 0 &&
             (chara->mStatus.mCondition & 0x20) == 0x20 && chara->fn_8015EB2C()) {
             target = chara;
             break;
@@ -244,7 +244,7 @@ void Em002_01BlackSkelton::fn_80247FB0() {
             mControl.reset();
         }
         if (mControl.get() == 0) {
-            if (mCoffin != 0 && mUnkF54 != 0) {
+            if (mCoffin != 0 && mDragTarget != 0) {
                 mActionState = 1;
                 atn::Vector3 position(0.0f, 0.0f, 5.0f);
                 position.Transform(atn::RotMatrix('y', mCoffin->mRotation.y));
@@ -286,8 +286,8 @@ void Em002_01BlackSkelton::fn_8024845C() {
         mRotation = atn::GetRotationFromDirection(move.GetNormalize());
         mRotation.y += M_PI;
     } else {
-        mUnkF54->mStatus.ResetHpMp();
-        switch (db::GetPlayerTypeFromCharaId(mUnkF54->mCharaId)) {
+        mDragTarget->mStatus.ResetHpMp();
+        switch (db::GetPlayerTypeFromCharaId(mDragTarget->mCharaId)) {
         case 2:
             GameTask::instance_->SetLocalFlag(30, 1);
             break;
@@ -301,7 +301,7 @@ void Em002_01BlackSkelton::fn_8024845C() {
             GameTask::instance_->SetLocalFlag(33, 1);
             break;
         }
-        fn_80247C68(mUnkF54);
+        fn_80247C68(mDragTarget);
         fn_80248A4C(0);
     }
 }
@@ -314,7 +314,7 @@ void Em002_01BlackSkelton::fn_80248854(PlayerTask* chara, GimmickCommon* gimmick
     mDragTargetPlayer = chara;
     mCoffin = gimmick;
     mColliCapsule.SetFlags(1);
-    mUnk12A6_80 = 0;
+    mDeadDone = 0;
     mUnk12A4_02 = 0;
     mStatus.ResetHpMp();
     atn::Vector3 offset(0.0f, 0.0f, 12.0f);
@@ -338,12 +338,12 @@ void Em002_01BlackSkelton::fn_80248A4C(int damaged) {
     fn_80178A6C();
     fn_8015495C(0, 1, 1, 1);
     fn_8016DA4C();
-    mUnkFC0 = 0;
-    mUnk1434 = 30;
+    mLookTarget = 0;
+    mDeadTime = 30;
     if (damaged && GameTask::instance_ != 0 && GameTask::instance_->IsBattle()) {
         BattleTask::instance_->AddLogEvent(6, this, 0, 0);
     }
-    if (mUnkF54 != 0) {
+    if (mDragTarget != 0) {
         fn_80175A38();
         if (mDragTargetPlayer != 0) {
             mDraggedPlayers.push_back(mDragTargetPlayer);

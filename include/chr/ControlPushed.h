@@ -50,7 +50,7 @@ private:
     int mUnk2C;           // +0x2C, step: 0 steps aside, 1 waits, 2 goes back
     float mUnk30;         // +0x30, time
     CharaTask* mUnk34;    // +0x34, the character that comes past
-    int mUnk38;           // +0x38, was the owner following somebody (mUnk560 0x68)
+    int mUnk38;           // +0x38, was the owner following somebody (mCtrlModeSub 0x68)
 };
 
 }  // namespace chr

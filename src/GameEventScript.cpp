@@ -909,10 +909,10 @@ static inline float NormalizeIfNotZero(atn::Vector3& v) {
 // The sphere that starts the pages of the areas. On a ladder it is on the ground below.
 static inline atn::Sphere GetEventSphere(const PlayerTask* player) {
     atn::Sphere sphere;
-    sphere = player->mUnk614;
+    sphere = player->mColliSphere;
     switch (player->GetCtrlMode()) {
     case 6:
-        if (player->GetUnk560() == 0xB) {
+        if (player->GetCtrlModeSub() == 0xB) {
             atn::ColliEntry entry;
             if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, sphere.mCenter,
                                                               sphere.mCenter + atn::Vector3(0.0f, -100.0f, 0.0f),
@@ -932,12 +932,12 @@ static inline bool CanAct(const PlayerTask* player) {
     case 1:
     case 9:
     case 10:
-        if (!player->GetUnk12A4_80() && !player->GetUnk12A7_40() && player->mUnk14A0 <= 0 && !player->HasUnk1208()) {
+        if (!player->GetHide() && !player->GetCrouch() && player->mUnk14A0 <= 0 && !player->HasCannonball()) {
             return true;
         }
         break;
     case 6:
-        switch (player->GetUnk560()) {
+        switch (player->GetCtrlModeSub()) {
         case 0x3C:
         case 0x3D:
             return true;
@@ -1005,10 +1005,10 @@ static inline PlayerTask* FindCharaById(FriendManager* manager, int id) {
 
 // The names of the inline functions are descriptive.
 static inline void Warp(CharaTask* chara, const gs::WarpPoint* point) {
-    if (chara->GetUnk12A4_80()) {
+    if (chara->GetHide()) {
         chara->fn_801539E0();
     }
-    if (chara->GetUnk12A5_04()) {
+    if (chara->GetModelEfpPlaying()) {
         chara->StopModelEfp(0);
         chara->PlayModelEfp();
     }
@@ -1027,10 +1027,10 @@ static inline void SetArmsVisible(CharaTask* chara, int visible) {
     if (visible != 0) {
         chara->ChangeArms(0, 0, 0);
     } else {
-        if (chara->GetUnk12A7_20()) {
-            chara->mUnk12A7_20 = 0;
+        if (chara->GetGuard()) {
+            chara->mGuard = 0;
         }
-        if (chara->mUnk12A4_80) {
+        if (chara->mHide) {
             chara->fn_801539E0();
         }
         chara->RemoveArms(0);
@@ -1374,7 +1374,7 @@ void GameEventScript::UpdatePages(const atn::SimpleArray<gs::NpcSetPoint>& point
                             chara->SetPosition(start->mPosition);
                             chara->SetRotation(atn::Vector3(0.0f, start->mRotationY, 0.0f));
                         }
-                        chara->fn_80154654(chara->mUnkC50, point.mUnk24);
+                        chara->fn_80154654(chara->mAiType, point.mUnk24);
                         chara->Activate();
                         infos[i].mFlags |= EventPageInfo::FLAG_UNK2;
                     }
@@ -1383,7 +1383,7 @@ void GameEventScript::UpdatePages(const atn::SimpleArray<gs::NpcSetPoint>& point
                 }
             } else if (no != infos[i].mPage && (chara != 0 || player == 0 || point.mId != player->mScriptID)) {
                 if (no >= 0) {
-                    if ((chara->mUnkC50 != chara->GetType() || point.mUnk24 != chara->mUnkC54) && point.mUnk24 != 0) {
+                    if ((chara->mAiType != chara->GetType() || point.mUnk24 != chara->mAiNo) && point.mUnk24 != 0) {
                         chara->fn_80154654(chara->GetType(), point.mUnk24);
                     }
                     if (chara->IsFreezeTask()) {
@@ -1420,7 +1420,7 @@ void GameEventScript::UpdatePages(const atn::SimpleArray<gs::NpcSetPoint>& point
                                 if (chara->GetUnk12A4_02()) {
                                     chara->mUnk12A4_02 = 0;
                                 }
-                                chara->mUnk12A6_80 = 0;
+                                chara->mDeadDone = 0;
                                 chara->Update();
                             }
                         }
@@ -2043,11 +2043,11 @@ void GameEventScript::fn_8039AF50() {
 void GameEventScript::fn_8039B2BC() {
     PlayerTask* player = PlayerManager::instance_->GetCharaTop();
     atn::Sphere playerSphere;
-    playerSphere = player->mUnk614;
+    playerSphere = player->mColliSphere;
     atn::Sphere nearSphere = playerSphere;
     nearSphere.mRadius = 150.0f;
     atn::Sphere actionSphere;
-    actionSphere.mCenter = player->mUnk614.mCenter;
+    actionSphere.mCenter = player->mColliSphere.mCenter;
     actionSphere.mRadius = 30.0f;
     atn::Sphere farSphere = actionSphere;
     farSphere.mRadius = 170.0f;
@@ -2090,11 +2090,11 @@ void GameEventScript::fn_8039B2BC() {
 void GameEventScript::fn_8039B7B0() {
     PlayerTask* player = PlayerManager::instance_->GetCharaTop();
     atn::Sphere playerSphere;
-    playerSphere = player->mUnk614;
+    playerSphere = player->mColliSphere;
     atn::Sphere nearSphere = playerSphere;
     nearSphere.mRadius = 150.0f;
     atn::Sphere actionSphere;
-    actionSphere.mCenter = player->mUnk614.mCenter;
+    actionSphere.mCenter = player->mColliSphere.mCenter;
     actionSphere.mRadius = 30.0f;
     atn::Sphere farSphere = actionSphere;
     farSphere.mRadius = 170.0f;
@@ -2764,7 +2764,7 @@ void GameEventScript::fn_8039E9C4(ExecResult& result, const gs::ScriptCommand* c
 
 // 0x8039E9D4: command 13, 視点操作開始
 void GameEventScript::fn_8039E9D4(ExecResult& result, const gs::ScriptCommand* command) {
-    PlayerManager::instance_->GetCharaTop()->mUnk12AB_04 = 1;
+    PlayerManager::instance_->GetCharaTop()->mForceCrouch = 1;
     PlayerManager::instance_->GetCharaTop()->SetCrouch(1);
     result.mNext = GetNextCommand(command);
     result.mWait = 0;
@@ -2772,7 +2772,7 @@ void GameEventScript::fn_8039E9D4(ExecResult& result, const gs::ScriptCommand* c
 
 // 0x8039EA50: command 14, 視点操作終了
 void GameEventScript::fn_8039EA50(ExecResult& result, const gs::ScriptCommand* command) {
-    PlayerManager::instance_->GetCharaTop()->mUnk12AB_04 = 0;
+    PlayerManager::instance_->GetCharaTop()->mForceCrouch = 0;
     PlayerManager::instance_->GetCharaTop()->SetCrouch(0);
     result.mNext = GetNextCommand(command);
     result.mWait = 0;
@@ -2871,7 +2871,7 @@ void GameEventScript::fn_8039F600(ExecResult& result, const gs::ScriptCommand* c
             mUnkD0 = 1;
         }
         fn_803AB37C(chara);
-        chara->fn_80154654(chara->mUnkC50, com->mUnk14);
+        chara->fn_80154654(chara->mAiType, com->mUnk14);
     }
     result.mNext = GetNextCommand(com);
     result.mWait = 0;
@@ -2926,7 +2926,7 @@ void GameEventScript::fn_8039F9A4(CharaTask* chara, const gs::ScriptCommand* com
         value = chara->mAIData.mActionFlag & 1;
         break;
     case 6:
-        value = chara->mUnk674 >= 0;
+        value = chara->mArmsNo >= 0;
         break;
     case 7:
         if (chara->mAIData.mPick.mState == 0 || chara->mAIData.mPick.mState == 2) {
@@ -2966,7 +2966,7 @@ void GameEventScript::fn_8039F9A4(CharaTask* chara, const gs::ScriptCommand* com
         }
         break;
     case 14:
-        value = chara->mUnkF14;
+        value = chara->mTeam;
         break;
     case 15:
         value = chara->mParam->mJob;
@@ -2981,10 +2981,10 @@ void GameEventScript::fn_8039F9A4(CharaTask* chara, const gs::ScriptCommand* com
         }
         break;
     case 17:
-        value = chara->mUnk12AA_40;
+        value = chara->mPathEnabled;
         break;
     case 18:
-        value = chara->mUnk12A4_10;
+        value = chara->mAttractHate;
         break;
     }
     ChangeFlag(com->mFlagType, com->mFlagIndex, OPERATOR_SET, 0, value);
@@ -3086,11 +3086,11 @@ void GameEventScript::fn_8039FBFC(CharaTask* chara, const gs::ScriptCommand* com
         }
         break;
     case 14:
-        chara->mUnkF18 = chara->mUnkF14;
-        chara->mUnkF14 = value;
+        chara->mPrevTeam = chara->mTeam;
+        chara->mTeam = value;
         break;
     case 17:
-        chara->mUnk12AA_40 = value != 0;
+        chara->mPathEnabled = value != 0;
         break;
     }
 }
@@ -3678,7 +3678,7 @@ void GameEventScript::fn_803A2378(ExecResult& result, const gs::ScriptCommand* c
     const Com039* com = static_cast<const Com039*>(command);
     CharaTask* chara = GetChara(com->mCharaType, com->mCharaId);
     int wait = 0;
-    if (chara != 0 && chara->mCtrlMode == 6 && chara->mUnk560 == 0x27) {
+    if (chara != 0 && chara->mCtrlMode == 6 && chara->mCtrlModeSub == 0x27) {
         wait = 1;
     }
     result.mNext = GetNextCommand(com);
@@ -3768,9 +3768,9 @@ void GameEventScript::fn_803A26F4(ExecResult& result, const gs::ScriptCommand* c
             break;
         case 2: {
             CharaTask* target = GetChara(com->mTargetType, com->mTargetId);
-            float distance = com->mDistance > 5.0f + (chara->GetUnk5B0() + target->GetUnk5B0())
+            float distance = com->mDistance > 5.0f + (chara->GetCollisionRadius() + target->GetCollisionRadius())
                                  ? com->mDistance
-                                 : 5.0f + (chara->GetUnk5B0() + target->GetUnk5B0());
+                                 : 5.0f + (chara->GetCollisionRadius() + target->GetCollisionRadius());
             if (!warp) {
                 chara->MoveToChara(target, distance, 0);
             } else {
@@ -3818,7 +3818,7 @@ void GameEventScript::fn_803A26F4(ExecResult& result, const gs::ScriptCommand* c
         }
         case 5: {
             float distance =
-                com->mDistance > 5.0f + chara->GetUnk5B0() ? com->mDistance : 5.0f + chara->GetUnk5B0();
+                com->mDistance > 5.0f + chara->GetCollisionRadius() ? com->mDistance : 5.0f + chara->GetCollisionRadius();
             if (!warp) {
                 chara->MoveToWarpPoint(com->mPointId, 0);
             } else {
@@ -3896,7 +3896,7 @@ void GameEventScript::fn_803A2E20(ExecResult& result, const gs::ScriptCommand* c
         case 5:
         case 6:
         case 7:
-            if (chara->mUnk570 > 0.1f && (chara->mUnk13B8[1] - chara->mUnk13B8[0]).GetSquareLength() < 1.0f) {
+            if (chara->mInertia > 0.1f && (chara->mPrevPositions[1] - chara->mPrevPositions[0]).GetSquareLength() < 1.0f) {
                 mUnkBC++;
                 if (mUnkBC > 45 && !chara->CheckFlag(0x200)) {
                     mUnkB8 = chara->CheckFlag(0x200);
@@ -3906,9 +3906,9 @@ void GameEventScript::fn_803A2E20(ExecResult& result, const gs::ScriptCommand* c
                     switch (com->mType) {
                     case 2: {
                         CharaTask* target = GetChara(com->mTargetType, com->mTargetId);
-                        float distance = com->mDistance > 5.0f + (chara->GetUnk5B0() + target->GetUnk5B0())
+                        float distance = com->mDistance > 5.0f + (chara->GetCollisionRadius() + target->GetCollisionRadius())
                                              ? com->mDistance
-                                             : 5.0f + (chara->GetUnk5B0() + target->GetUnk5B0());
+                                             : 5.0f + (chara->GetCollisionRadius() + target->GetCollisionRadius());
                         atn::Vector3 direction = chara->GetPosition() - target->GetPosition();
                         if (!(atn::Abs(direction.GetSquareLength()) < FLT_EPSILON)) {
                             direction.Normalize();
@@ -4143,13 +4143,13 @@ void GameEventScript::fn_803A3D20(ExecResult& result, const gs::ScriptCommand* c
     if (chara != 0) {
         int value = 0;
         int mode = chara->mCtrlMode;
-        int subMode = chara->mUnk560;
+        int subMode = chara->mCtrlModeSub;
         switch (com->mInfo) {
         case 0:
-            value = chara->mUnk12A4_80;
+            value = chara->mHide;
             break;
         case 1:
-            value = chara->HasUnkC48();
+            value = chara->HasHideSide();
             break;
         case 2:
             value = mode == 6 && subMode == 0x17;
@@ -4173,7 +4173,7 @@ void GameEventScript::fn_803A3D20(ExecResult& result, const gs::ScriptCommand* c
             }
             break;
         case 7:
-            value = chara->mUnk12A7_40;
+            value = chara->mCrouch;
             break;
         case 8:
             value = mode == 6 && subMode == 0x62;
@@ -4472,24 +4472,24 @@ void GameEventScript::fn_803A5384(ExecResult& result, const gs::ScriptCommand* c
     if (team != 0) {
         for (int i = 0; i < team->mMemberNum; i++) {
             CharaTask* chara = team->mUnk250[i];
-            chara->mUnkF18 = chara->mUnkF14;
-            chara->mUnkF14 = 0;
+            chara->mPrevTeam = chara->mTeam;
+            chara->mTeam = 0;
         }
     }
     team = TeamAIManager::instance_->FindTeam(com->mUnk10, com->mTeamId1);
     if (team != 0) {
         for (int i = 0; i < team->mMemberNum; i++) {
             CharaTask* chara = team->mUnk250[i];
-            chara->mUnkF18 = chara->mUnkF14;
-            chara->mUnkF14 = 1;
+            chara->mPrevTeam = chara->mTeam;
+            chara->mTeam = 1;
         }
     }
     team = TeamAIManager::instance_->FindTeam(com->mUnk18, com->mTeamId2);
     if (team != 0) {
         for (int i = 0; i < team->mMemberNum; i++) {
             CharaTask* chara = team->mUnk250[i];
-            chara->mUnkF18 = chara->mUnkF14;
-            chara->mUnkF14 = 2;
+            chara->mPrevTeam = chara->mTeam;
+            chara->mTeam = 2;
         }
     }
     result.mNext = GetNextCommand(com);
@@ -5418,7 +5418,7 @@ void GameEventScript::fn_803A8470(ExecResult& result, const gs::ScriptCommand* c
             atn::Vector3 move = chara->mPointMove.mUnk30 - chara->mPosition;
             if (0.0f < move.GetSquareLength() && move.GetSquareLength() < 25.0f) {
                 chara->mPosition =
-                    chara->mPosition + move.GetNormalize() * (chara->mUnk570 < 0.5f ? chara->mUnk570 : 0.5f);
+                    chara->mPosition + move.GetNormalize() * (chara->mInertia < 0.5f ? chara->mInertia : 0.5f);
             }
             if (mUnkBC < 90) {
                 break;
@@ -5431,21 +5431,21 @@ void GameEventScript::fn_803A8470(ExecResult& result, const gs::ScriptCommand* c
         if (chara != 0) {
             switch (com->mType) {
             case 1:
-                if (chara->mUnk648 != 0) {
+                if (chara->mMainArms != 0) {
                     chara->StartOneMotion(9, 0, 0, -1.0f, -1.0f);
                 } else {
                     chara->StartOneMotion(10, 0, 0, -1.0f, -1.0f);
                 }
                 break;
             case 2:
-                if (chara->mUnk648 != 0) {
+                if (chara->mMainArms != 0) {
                     chara->fn_80161B70(13, chara->GetFront() * -13.0f);
                 } else {
                     chara->fn_80161B70(14, chara->GetFront() * -13.0f);
                 }
                 break;
             case 3:
-                if (chara->mUnk648 != 0) {
+                if (chara->mMainArms != 0) {
                     chara->StartOneMotion(11, 0, 0, -1.0f, -1.0f);
                 } else {
                     chara->StartOneMotion(12, 0, 0, -1.0f, -1.0f);
@@ -5465,7 +5465,7 @@ void GameEventScript::fn_803A8470(ExecResult& result, const gs::ScriptCommand* c
         // fall through
     case 3: {
         int trigger = 0;
-        if (chara != 0 && chara->mCtrlMode == 6 && chara->mUnk560 == 0x27) {
+        if (chara != 0 && chara->mCtrlMode == 6 && chara->mCtrlModeSub == 0x27) {
             switch (com->mType) {
             case 0:
                 trigger = 1;
@@ -5519,7 +5519,7 @@ void GameEventScript::fn_803A8470(ExecResult& result, const gs::ScriptCommand* c
         // fall through
     }
     case 4:
-        if (chara != 0 && chara->mCtrlMode == 6 && chara->mUnk560 == 0x27 &&
+        if (chara != 0 && chara->mCtrlMode == 6 && chara->mCtrlModeSub == 0x27 &&
             chara->mModel.GetMotionFrame(0) < chara->mModel.GetMotionEndFrame(0)) {
             break;
         }
@@ -5734,7 +5734,7 @@ void GameEventScript::fn_803A98EC(ExecResult& result, const gs::ScriptCommand* c
         if ((com->mFlags & 8) != 8 && GameTask::instance_ != 0) {
             GameTask::instance_->mUnk5664 = 0;
         }
-        if (player != 0 && player->mCtrlMode == 6 && (player->mUnk560 == 0x54 || player->mUnk560 == 0x28)) {
+        if (player != 0 && player->mCtrlMode == 6 && (player->mCtrlModeSub == 0x54 || player->mCtrlModeSub == 0x28)) {
             player->mUnk12A7_01 = 1;
         }
         mUnkBC = 0;
@@ -5885,7 +5885,7 @@ void GameEventScript::fn_803A9DBC(ExecResult& result, const gs::ScriptCommand* c
         mUnkB8++;
         // fall through
     case 3:
-        if (chara != 0 && chara->mCtrlMode == 6 && chara->mUnk560 == 0x27 &&
+        if (chara != 0 && chara->mCtrlMode == 6 && chara->mCtrlModeSub == 0x27 &&
             chara->mModel.GetMotionFrame(0) < chara->mModel.GetMotionEndFrame(0)) {
             break;
         }
@@ -6253,7 +6253,7 @@ int GameEventScript::fn_803AC088() {
     // While he crouches, as high as his head is when he stands.
     atn::Vector3 position = player->mColliCapsule.GetEnd();
     if (player->mCtrlMode == 1 && GameTask::instance_->mCamera.mMode == 0) {
-        position = player->mColliCapsule.GetStart() + atn::Vector3(0.0f, player->mUnk5B4, 0.0f);
+        position = player->mColliCapsule.GetStart() + atn::Vector3(0.0f, player->mCollisionHeight, 0.0f);
     }
     float length = 500.0f;
     int count = CountCharas(mScene->mNpcSetPointList, mNpcs, TRIGGER_NPC, player, position, 0x10, length);
@@ -6273,7 +6273,7 @@ int GameEventScript::fn_803AC230() {
     // While he crouches, as high as his head is when he stands.
     atn::Vector3 position = player->mColliCapsule.GetEnd();
     if (player->mCtrlMode == 1 && GameTask::instance_->mCamera.mMode == 0) {
-        position = player->mColliCapsule.GetStart() + atn::Vector3(0.0f, player->mUnk5B4, 0.0f);
+        position = player->mColliCapsule.GetStart() + atn::Vector3(0.0f, player->mCollisionHeight, 0.0f);
     }
     float length = 500.0f;
     int count = CountCharas(mScene->mNpcSetPointList, mNpcs, TRIGGER_NPC, player, position, 0x30, length);
@@ -6535,7 +6535,7 @@ int GameEventScript::CountPlaces(const atn::SimpleArray<T>& places, atn::SimpleA
                 atn::Vector3 direction = place.mPosition - position;
                 if (NormalizeIfNotZero(direction) < length * length) {
                     float offset = 5.0f;
-                    if (player != 0 && !player->mUnk12A4_80) {
+                    if (player != 0 && !player->mHide) {
                         offset = 2.0f;
                     }
                     if (atn::ColliList::GetInstance()->FindSegmentHitPosition(0, position + direction * offset,
@@ -6632,7 +6632,7 @@ void GameEventScript::StartPages(Manager* manager, const atn::SimpleArray<gs::Np
             if (infos[i].mPage >= 0) {
                 typename CharaOf<Manager>::Type* chara;
                 for (chara = GetTop(manager); chara != 0; chara = chara->GetNext()) {
-                    int id = chara->GetUnk58();
+                    int id = chara->GetScriptID();
                     if (point.mId == id) {
                         break;
                     }
@@ -6696,7 +6696,7 @@ void GameEventScript::StartPages(Manager* manager, const atn::SimpleArray<gs::Np
                     switch (page->mTrigger) {
                 case gs::EventScript::TRIGGER_KEY:
                     if ((infos[i].mFlags & EventPageInfo::FLAG_KEY) == EventPageInfo::FLAG_KEY && mUnkF4 == &infos[i] &&
-                        (chara->mCtrlMode != 6 || chara->mUnk560 != 0x44)) {
+                        (chara->mCtrlMode != 6 || chara->mCtrlModeSub != 0x44)) {
                         help.mUnk14 = 1;
                         help.mUnk00 = 6;
                         switch (page->mUnkC4) {

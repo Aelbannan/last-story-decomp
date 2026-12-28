@@ -70,7 +70,7 @@ Em309Ghoul::Em309Ghoul(atn::Task* parent, const gs::NpcSetPoint* point)
     mCameraFiles[0].VFunc01("camera/battle/cm000_em309_00.xsca");
     mCameraFiles[1].VFunc01("camera/battle/cm000_em309_01.xsca");
     if (point->mCharaId == 301001) {
-        mUnk12A5_40 = 1;
+        mBoss = 1;
         mStatus.mBaseParam.mFlags |= 0x10;
     }
 
@@ -147,14 +147,14 @@ bool Em309Ghoul::Query() {
     if (mCameraFiles[0].IsLoading() || mCameraFiles[1].IsLoading()) {
         result = false;
     }
-    if (mUnk1438 != 0 && !mUnk1438->IsQueriedTask()) {
+    if (mGimmick != 0 && !mGimmick->IsQueriedTask()) {
         result = false;
     }
     if (result) {
         fn_803057A8();
-        if (mUnk1438 != 0) {
-            mUnk1438->SetTaskPause(0);
-            mUnk1438->FreezeTask();
+        if (mGimmick != 0) {
+            mGimmick->SetTaskPause(0);
+            mGimmick->FreezeTask();
         }
         if (GameTask::instance_ != 0 && GameTask::instance_->GetScene() != 0) {
             mCurrentBasePoint = mBasePoints[0];
@@ -167,7 +167,7 @@ bool Em309Ghoul::Query() {
                 break;
             }
         }
-        mUnk56C = 0.08f;
+        mTurnRate = 0.08f;
         mStatus.mImmuneCondition |= 0x40;
         mStatus.mImmuneCondition |= 0x80;
         mStatus.mImmuneCondition |= 0x100;
@@ -197,7 +197,7 @@ void Em309Ghoul::LoopExecute() {
                 if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
                     mActionState = 0;
                     mActionTimer = 0;
-                    mUnk590 = BattleTask::instance_->GetHitId();
+                    mHitId = BattleTask::instance_->GetHitId();
                     mModel.ClearMotion(2, 0.0f);
                     mActionMode = 0;
                     SetControlMode(3);
@@ -206,7 +206,7 @@ void Em309Ghoul::LoopExecute() {
                 if (mModel.GetMotionFrame(0) >= 35.0f && mModel.GetMotionFrame(0) <= 38.0f) {
                     CalcBaseMatrix();
                     const db::Skill* skill = db::GetSkill(1610);
-                    BattleTask::instance_->Attack(this, skill, mUnk590, 0.0f, 30, -1);
+                    BattleTask::instance_->Attack(this, skill, mHitId, 0.0f, 30, -1);
                 }
                 if (mDebugDisp != 0) {
                     const db::Skill* skill = db::GetSkill(1610);
@@ -218,7 +218,7 @@ void Em309Ghoul::LoopExecute() {
                 if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
                     mActionState = 0;
                     mActionTimer = 0;
-                    mUnk590 = BattleTask::instance_->GetHitId();
+                    mHitId = BattleTask::instance_->GetHitId();
                     mModel.ClearMotion(2, 0.0f);
                     mActionMode = 0;
                     SetControlMode(3);
@@ -227,7 +227,7 @@ void Em309Ghoul::LoopExecute() {
                 if (mModel.GetMotionFrame(0) >= 35.0f && mModel.GetMotionFrame(0) <= 38.0f) {
                     CalcBaseMatrix();
                     const db::Skill* skill = db::GetSkill(1611);
-                    BattleTask::instance_->Attack(this, skill, mUnk590, 0.0f, 30, -1);
+                    BattleTask::instance_->Attack(this, skill, mHitId, 0.0f, 30, -1);
                 }
                 if (mDebugDisp != 0) {
                     const db::Skill* skill = db::GetSkill(1611);
@@ -261,7 +261,7 @@ void Em309Ghoul::LoopExecute() {
                     mUnk15EC = 0;
                     mActionState = 0;
                     mActionTimer = 0;
-                    mUnk590 = BattleTask::instance_->GetHitId();
+                    mHitId = BattleTask::instance_->GetHitId();
                     mModel.ClearMotion(2, 0.0f);
                     mActionMode = 0;
                     SetControlMode(3);
@@ -290,7 +290,7 @@ void Em309Ghoul::LoopExecute() {
         if (atn::Keyboard::Order()->Press(atn::Keyboard::PORT_0, 'L')) {
             mActionState = 0;
             mActionTimer = 0;
-            mUnk590 = BattleTask::instance_->GetHitId();
+            mHitId = BattleTask::instance_->GetHitId();
             mModel.ClearMotion(2, 0.0f);
             mActionMode = 7;
             SetControlMode(3);
@@ -301,13 +301,13 @@ void Em309Ghoul::LoopExecute() {
             wchar_t text[0x100];
             memset(text, 0, sizeof(text));
             const wchar_t* format = lbl_8087F1E4->GetText(161);
-            atn::swprintf(text, format, mUnk60->mName);
+            atn::swprintf(text, format, mIdTable->mName);
             BattleTask::instance_->AddLogMessage(text);
         }
         if (atn::Keyboard::Order()->Press(atn::Keyboard::PORT_0, 'J')) {
             mActionState = 0;
             mActionTimer = 0;
-            mUnk590 = BattleTask::instance_->GetHitId();
+            mHitId = BattleTask::instance_->GetHitId();
             mModel.ClearMotion(2, 0.0f);
             mActionMode = 9;
             SetControlMode(3);
@@ -318,7 +318,7 @@ void Em309Ghoul::LoopExecute() {
             wchar_t text[0x100];
             memset(text, 0, sizeof(text));
             const wchar_t* format = lbl_8087F1E4->GetText(162);
-            atn::swprintf(text, format, mUnk60->mName);
+            atn::swprintf(text, format, mIdTable->mName);
             BattleTask::instance_->AddLogMessage(text);
         }
         if (atn::Keyboard::Order()->Press(atn::Keyboard::PORT_0, 'H')) {
@@ -329,7 +329,7 @@ void Em309Ghoul::LoopExecute() {
             mRotation.x = 0.0f;
             mActionState = 0;
             mActionTimer = 0;
-            mUnk590 = BattleTask::instance_->GetHitId();
+            mHitId = BattleTask::instance_->GetHitId();
             mModel.ClearMotion(2, 0.0f);
             mActionMode = 0;
             SetControlMode(3);
@@ -417,7 +417,7 @@ void Em309Ghoul::Damaged(AttackInfo& info, int a) {
 
 void Em309Ghoul::DamagedSub(AttackInfo& info) {
     mDamageSum += info.mUnk64.mAmount;
-    if (mCtrlMode == 6 && mUnk560 == 22 && (mActionMode == 1 || mActionMode == 6 || mActionMode == 8)) {
+    if (mCtrlMode == 6 && mCtrlModeSub == 22 && (mActionMode == 1 || mActionMode == 6 || mActionMode == 8)) {
         mActionMode = 0;
         mActionState = 0;
         mActionTimer = 0;
@@ -427,7 +427,7 @@ void Em309Ghoul::DamagedSub(AttackInfo& info) {
             SetDead();
             mActionState = 0;
             mActionTimer = 0;
-            mUnk590 = BattleTask::instance_->GetHitId();
+            mHitId = BattleTask::instance_->GetHitId();
             mModel.ClearMotion(2, 0.0f);
             mActionMode = 2;
             SetControlMode(3);
@@ -445,7 +445,7 @@ void Em309Ghoul::DamagedSub(AttackInfo& info) {
             SetDead();
             mActionState = 0;
             mActionTimer = 0;
-            mUnk590 = BattleTask::instance_->GetHitId();
+            mHitId = BattleTask::instance_->GetHitId();
             mModel.ClearMotion(2, 0.0f);
             mActionMode = 2;
             SetControlMode(3);
@@ -464,31 +464,31 @@ void Em309Ghoul::DamagedSub(AttackInfo& info) {
 void Em309Ghoul::InitDamageSphere() {
     DamageSphere sphere;
     sphere.mRadius = 10.0f;
-    sphere.mPosition = mPosition + mUnk5A4;
+    sphere.mPosition = mPosition + mColliOffset;
     sphere.mPosition.y += sphere.mRadius;
-    sphere.mUnk00 = 4;
+    sphere.mFlags = 4;
     mDamageSpheres.push_back(sphere);
 
     sphere.mRadius = mHeadSpeareRadius;
     sphere.mPosition = mModel.GetNodeMatrix("spine1")->GetTranslation();
     sphere.mPosition.y += mHeadSpeareOfs;
-    sphere.mUnk00 = 2;
-    sphere.mUnk00 |= 9;
+    sphere.mFlags = 2;
+    sphere.mFlags |= 9;
     mDamageSpheres.push_back(sphere);
 
     sphere.mRadius = 0.7f * mHeadSpeareRadius;
     sphere.mPosition = mModel.GetNodeMatrix("spine1")->GetTranslation();
     sphere.mPosition.y += 0.7f * mHeadSpeareOfs;
-    sphere.mUnk00 = 1;
-    sphere.mUnk00 |= 12;
+    sphere.mFlags = 1;
+    sphere.mFlags |= 12;
     mDamageSpheres.push_back(sphere);
-    mUnk12A8_20 = 0;
+    mHasBodyDamageSphere = 0;
 }
 
 void Em309Ghoul::UpdateDamageSphere() {
     if (mDamageSpheres.size() != 0) {
         mDamageSpheres[0].mRadius = 10.0f;
-        mDamageSpheres[0].mPosition = mPosition + mUnk5A4;
+        mDamageSpheres[0].mPosition = mPosition + mColliOffset;
         mDamageSpheres[0].mPosition.y += mDamageSpheres[0].mRadius;
         mDamageSpheres[1].mRadius = mHeadSpeareRadius;
         mDamageSpheres[1].mPosition = mModel.GetNodeMatrix("spine1")->GetTranslation();
@@ -519,8 +519,8 @@ void Em309Ghoul::SetDead() {
     mStatus.fn_8012DD70();
     fn_8015495C(0, 1, 1, 1);
     fn_8016DA4C();
-    mUnkFC0 = 0;
-    mUnk1434 = 80;
+    mLookTarget = 0;
+    mDeadTime = 80;
     mUnk15B0 = 30;
     if (GameTask::instance_ != 0 && GameTask::instance_->IsBattle() && mType == 2) {
         BattleTask::instance_->AddLogEvent(6, this, 0, 0);
@@ -528,14 +528,14 @@ void Em309Ghoul::SetDead() {
 }
 
 void Em309Ghoul::UpdateCollision() {
-    mUnk614.mRadius = mUnk5B0;
-    mUnk614.mCenter = mPosition + mUnk5A4;
-    mUnk614.mCenter.y += mUnk614.mRadius;
+    mColliSphere.mRadius = mCollisionRadius;
+    mColliSphere.mCenter = mPosition + mColliOffset;
+    mColliSphere.mCenter.y += mColliSphere.mRadius;
     atn::Vector3 start(mPosition.x, mPosition.y, mPosition.z);
     atn::Vector3 end;
     end = start;
-    end.y += 1.5f * mUnk5B0;
-    mColliCapsule.Set(start, end, mUnk5B0);
+    end.y += 1.5f * mCollisionRadius;
+    mColliCapsule.Set(start, end, mCollisionRadius);
 }
 
 void Em309Ghoul::fn_802FF6C4() {
@@ -619,7 +619,7 @@ void Em309Ghoul::fn_802FF800() {
 }
 
 void Em309Ghoul::fn_802FFFF8() {
-    if (mCtrlMode == 6 && mUnk560 == 22) {
+    if (mCtrlMode == 6 && mCtrlModeSub == 22) {
         return;
     }
     GameTask::Order()->GetScene();  // the result is not used
@@ -762,7 +762,7 @@ void Em309Ghoul::fn_802FFFF8() {
 void Em309Ghoul::fn_80300654() {
     mActionState = 0;
     mActionTimer = 0;
-    mUnk590 = BattleTask::instance_->GetHitId();
+    mHitId = BattleTask::instance_->GetHitId();
     mModel.ClearMotion(2, 0.0f);
     mActionMode = 1;
     SetControlMode(3);
@@ -772,14 +772,14 @@ void Em309Ghoul::fn_80300654() {
     mModel.SetMotion(0, 342, 0.0f, 0, 0, 0.1f, 1);
     wchar_t text[0x100];
     memset(text, 0, sizeof(text));
-    atn::swprintf(text, lbl_8087F1E4->GetText(160), mUnk60->mName);
+    atn::swprintf(text, lbl_8087F1E4->GetText(160), mIdTable->mName);
     BattleTask::instance_->AddLogMessage(text);
 }
 
 void Em309Ghoul::fn_8030073C() {
     mActionState = 0;
     mActionTimer = 0;
-    mUnk590 = BattleTask::instance_->GetHitId();
+    mHitId = BattleTask::instance_->GetHitId();
     mModel.ClearMotion(2, 0.0f);
     mActionMode = 6;
     SetControlMode(3);
@@ -795,7 +795,7 @@ void Em309Ghoul::fn_8030073C() {
 void Em309Ghoul::fn_803009F4() {
     mActionState = 0;
     mActionTimer = 0;
-    mUnk590 = BattleTask::instance_->GetHitId();
+    mHitId = BattleTask::instance_->GetHitId();
     mModel.ClearMotion(2, 0.0f);
     mActionMode = 9;
     SetControlMode(3);
@@ -805,14 +805,14 @@ void Em309Ghoul::fn_803009F4() {
     mModel.SetMotion(0, 323, 0.0f, 0, 0, 0.1f, 1);
     wchar_t text[0x100];
     memset(text, 0, sizeof(text));
-    atn::swprintf(text, lbl_8087F1E4->GetText(162), mUnk60->mName);
+    atn::swprintf(text, lbl_8087F1E4->GetText(162), mIdTable->mName);
     BattleTask::instance_->AddLogMessage(text);
 }
 
 void Em309Ghoul::fn_80300AD8() {
     mActionState = 0;
     mActionTimer = 0;
-    mUnk590 = BattleTask::instance_->GetHitId();
+    mHitId = BattleTask::instance_->GetHitId();
     mModel.ClearMotion(2, 0.0f);
     mActionMode = 10;
     SetControlMode(3);
@@ -828,9 +828,9 @@ void Em309Ghoul::fn_80300AD8() {
     GameTask::instance_->SetLocalFlag(0xA4, 1);
     wchar_t text[0x100];
     memset(text, 0, sizeof(text));
-    atn::swprintf(text, lbl_8087F1E4->GetText(163), mUnk60->mName);
+    atn::swprintf(text, lbl_8087F1E4->GetText(163), mIdTable->mName);
     BattleTask::instance_->AddLogMessage(text);
-    if (mUnk12A5_40) {
+    if (mBoss) {
         GameTask::instance_->SetLocalFlag(0xA7, 1);
     }
     atn::eff::nbEffGroup(this, 0x190);
@@ -840,7 +840,7 @@ void Em309Ghoul::fn_80300AD8() {
 void Em309Ghoul::fn_80300DF4() {
     mActionState = 0;
     mActionTimer = 0;
-    mUnk590 = BattleTask::instance_->GetHitId();
+    mHitId = BattleTask::instance_->GetHitId();
     mModel.ClearMotion(2, 0.0f);
     mActionMode = 11;
     SetControlMode(3);
@@ -863,7 +863,7 @@ void Em309Ghoul::fn_80300DF4() {
 void Em309Ghoul::fn_803010BC() {
     mActionState = 0;
     mActionTimer = 0;
-    mUnk590 = BattleTask::instance_->GetHitId();
+    mHitId = BattleTask::instance_->GetHitId();
     mModel.ClearMotion(2, 0.0f);
     mActionMode = 12;
     SetControlMode(3);
@@ -874,11 +874,11 @@ void Em309Ghoul::fn_803010BC() {
     fn_8017A300(mWeakParam);
     wchar_t text[0x100];
     memset(text, 0, sizeof(text));
-    atn::swprintf(text, lbl_8087F1E4->GetText(164), mUnk60->mName);
+    atn::swprintf(text, lbl_8087F1E4->GetText(164), mIdTable->mName);
     BattleTask::instance_->AddLogMessage(text);
-    atn::swprintf(text, lbl_8087F1E4->GetText(165), mUnk60->mName);
+    atn::swprintf(text, lbl_8087F1E4->GetText(165), mIdTable->mName);
     BattleTask::instance_->AddLogMessage(text);
-    if (mUnk12A5_40) {
+    if (mBoss) {
         GameTask::instance_->SetLocalFlag(0xA8, 1);
     }
 }
@@ -886,7 +886,7 @@ void Em309Ghoul::fn_803010BC() {
 void Em309Ghoul::fn_80301200() {
     mActionState = 0;
     mActionTimer = 0;
-    mUnk590 = BattleTask::instance_->GetHitId();
+    mHitId = BattleTask::instance_->GetHitId();
     mModel.ClearMotion(2, 0.0f);
     mActionMode = 13;
     SetControlMode(3);
@@ -901,9 +901,9 @@ void Em309Ghoul::vfunc57() {
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
         mColliCapsule.ClearFlags(1);
         mUnk12A4_02 = 1;
-        if (mUnk1434 > 0) {
-            mUnk1434--;
-            if (mUnk1434 == 60) {
+        if (mDeadTime > 0) {
+            mDeadTime--;
+            if (mDeadTime == 60) {
                 atn::EffectManager::instance_->GroupClear(this, 0x12C, 1);
                 if (db::GetSkill(4002) != 0) {
                     atn::eff::nbEffGroup(0, 0);
@@ -911,13 +911,13 @@ void Em309Ghoul::vfunc57() {
                     atn::SE::Play("SE_EM309_001", mPosition, 1.0f, 0, -1);
                     BattleTask::instance_->GetHitId();
                 }
-            } else if (mUnk1434 == 50) {
+            } else if (mDeadTime == 50) {
                 SetVisible(0);
             }
         } else {
             GameTask::instance_->SetGlobalFlag(0xD0, 0, 0);
             atn::RenderConfig::instance_->mFrameSpeed = 1.0f;
-            mUnk12A6_80 = 1;
+            mDeadDone = 1;
             Deactivate();
             fn_800EE360();
         }
@@ -1010,7 +1010,7 @@ void Em309Ghoul::fn_80301DDC() {
             atn::EffectManager::instance_->PlayEfp(mSk030bEfp, &mModel, 1.0f);
             wchar_t text[0x100];
             memset(text, 0, sizeof(text));
-            atn::swprintf(text, lbl_8087F1E4->GetText(166), mUnk60->mName);
+            atn::swprintf(text, lbl_8087F1E4->GetText(166), mIdTable->mName);
             BattleTask::instance_->AddLogMessage(text);
         }
         if (mModel.mMotionSets[0].mMotionNo == 325 && mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
@@ -1023,7 +1023,7 @@ void Em309Ghoul::fn_80301DDC() {
         if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
             mActionState = 0;
             mActionTimer = 0;
-            mUnk590 = BattleTask::instance_->GetHitId();
+            mHitId = BattleTask::instance_->GetHitId();
             mModel.ClearMotion(2, 0.0f);
             mActionMode = 0;
             SetControlMode(3);
@@ -1073,7 +1073,7 @@ void Em309Ghoul::fn_803026F0() {
             mEffectGroup = 1000;
             mActionState = 0;
             mActionTimer = 0;
-            mUnk590 = BattleTask::instance_->GetHitId();
+            mHitId = BattleTask::instance_->GetHitId();
             mModel.ClearMotion(2, 0.0f);
             mActionMode = 0;
             SetControlMode(3);
@@ -1093,7 +1093,7 @@ void Em309Ghoul::fn_80302B84() {
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
         mActionState = 0;
         mActionTimer = 0;
-        mUnk590 = BattleTask::instance_->GetHitId();
+        mHitId = BattleTask::instance_->GetHitId();
         mModel.ClearMotion(2, 0.0f);
         mActionMode = 0;
         SetControlMode(3);

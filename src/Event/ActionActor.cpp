@@ -1196,9 +1196,9 @@ int ActionActorSetting::vfunc1(Action* action, int mode) {
             CharaTask* chara = actor->GetChara();
             if (chara != 0) {
                 if (action->GetParamInt(1) != 0) {
-                    chara->mUnk6A0 |= 0x10;
+                    chara->mVisibleParts |= 0x10;
                 } else {
-                    chara->mUnk6A0 &= ~0x10;
+                    chara->mVisibleParts &= ~0x10;
                 }
             }
             break;
@@ -1207,9 +1207,9 @@ int ActionActorSetting::vfunc1(Action* action, int mode) {
             CharaTask* chara = actor->GetChara();
             if (chara != 0) {
                 if (action->GetParamInt(1) != 0) {
-                    chara->mUnkF94 = chara->mUnkF98 - 1;
+                    chara->mStoneTime = chara->mStoneTimeMax - 1;
                 } else {
-                    chara->mUnkF94 = 0;
+                    chara->mStoneTime = 0;
                 }
                 chara->mUnk12A5_80 = 1;
             }
@@ -1260,9 +1260,9 @@ int ActionActorSetting::vfunc1(Action* action, int mode) {
             CharaTask* chara = actor->GetChara();
             if (chara != 0) {
                 if (action->GetParamInt(1) != 0) {
-                    chara->mUnkF94 = 0;
+                    chara->mStoneTime = 0;
                 } else {
-                    chara->mUnkF94 = chara->mUnkF98 - 1;
+                    chara->mStoneTime = chara->mStoneTimeMax - 1;
                     chara->mUnk12A5_80 = 0;
                 }
             }
@@ -1308,15 +1308,15 @@ int ActionActorSetting::vfunc0(Action* action) {
         int isFadeOut = action->GetParamInt(1);
         CharaTask* chara = actor != 0 ? actor->GetChara() : 0;
         if (chara != 0) {
-            float max = chara->mUnkF98;
-            float value = Clamp<float>(chara->mUnkF94, 0.0f, max);
+            float max = chara->mStoneTimeMax;
+            float value = Clamp<float>(chara->mStoneTime, 0.0f, max);
             float rest = action->GetEndFrame() - sequence->GetUnk198();
             if (isFadeOut) {
                 value = value - value / rest;
             } else {
                 value = value + (max - value) / rest;
             }
-            chara->mUnkF94 = (int)Clamp(value, 0.0f, max - 1.0f);
+            chara->mStoneTime = (int)Clamp(value, 0.0f, max - 1.0f);
         }
         break;
     }

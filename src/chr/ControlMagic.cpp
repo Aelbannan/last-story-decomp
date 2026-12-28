@@ -70,9 +70,9 @@ ControlChant::ControlChant(CharaTask* owner, CharaTask* target, const atn::Vecto
       mUnk47(false),
       mUnk48(1.0f) {
     mUnk24 = true;
-    mOwner->SetUnk560(0x1D);
+    mOwner->SetCtrlModeSub(0x1D);
     atn::Model& model = mOwner->mModel;
-    if (mOwner->GetUnk12A7_40() != 0) {
+    if (mOwner->GetCrouch() != 0) {
         mOwner->SetCrouch(0);
     }
     model.mUnk34C = 1;
@@ -183,7 +183,7 @@ int ControlChant::VFunc01() {
             int isClear = 1;
             if (mOwner->mAIData.mUnkD0 == 0 && mOwner->mAIData.mTarget != 0) {
                 CharaTask* target = mOwner->mAIData.mTarget;
-                if (target->mCtrlMode == 6 && target->mUnk560 == 0x1D) {
+                if (target->mCtrlMode == 6 && target->mCtrlModeSub == 0x1D) {
                     mUnk08.y += 5.0f;
                 }
                 if (skill == 0 || skill->mUnk02 != 8) {
@@ -262,10 +262,10 @@ int ControlChant::VFunc01() {
         mOwner->IsSameSide(mUnk34, 1) == 0) {
         mUnk34 = mOwner->mAIData.mTarget;
     }
-    mOwner->mUnkF60.mUnk0C = mUnk08;
-    mOwner->mUnkF60.mUnk18 = mUnk28;
-    mOwner->mUnkF7C = mUnk34;
-    mOwner->mUnkFB8 = mUnk2C;
+    mOwner->mSkillPlace.mTarget = mUnk08;
+    mOwner->mSkillPlace.mRadius = mUnk28;
+    mOwner->mSkillTarget = mUnk34;
+    mOwner->mChantFrame = mUnk2C;
     mOwner->mUnk12AA_01 = mUnk45;
     if ((mOwner->mStatus.mCondition & 4) == 4) {
         mUnk44 = false;
@@ -288,7 +288,7 @@ boost::function<void()> ControlChant::VFunc02() const {
 
 ControlMagic::ControlMagic(CharaTask* owner, CharaTask* target, const atn::Vector3& position, int a, float b)
     : ControlBase(owner), mUnk18(0.0f), mUnk1C(false), mUnk1D(false), mUnk1E(a), mUnk1F(false), mUnk20(b) {
-    mOwner->SetUnk560(0x1E);
+    mOwner->SetCtrlModeSub(0x1E);
     const db::Skill* skill = mOwner->mSkill;
     atn::Model& model = mOwner->mModel;
     mUnk14 = target;
@@ -356,9 +356,9 @@ ControlMagic::ControlMagic(CharaTask* owner, CharaTask* target, const atn::Vecto
         if (skill != 0 && (skill->mId == 6042 || skill->mId == 1730)) {
             voice = 0x25;
         }
-        if (mOwner->mUnk7C != 0 && mOwner->mUnk7C->fn_8021FD7C(voice) != 0) {
+        if (mOwner->mVoiceTable != 0 && mOwner->mVoiceTable->fn_8021FD7C(voice) != 0) {
             char name[256];
-            sprintf(name, "%s", mOwner->mUnk7C->fn_8021FD7C(voice));
+            sprintf(name, "%s", mOwner->mVoiceTable->fn_8021FD7C(voice));
             name[strlen(name) - 1] = 0;
             atn::SE::Play(name, 1.0f, 0, -1);
         }
@@ -677,7 +677,7 @@ atn::Vector3 ControlMagic::VFunc04() const {
 }
 
 ControlMagicEnd::ControlMagicEnd(CharaTask* owner) : ControlDropDown(owner, atn::constant::VEC3_ZERO) {
-    mOwner->SetUnk560(0x1F);
+    mOwner->SetCtrlModeSub(0x1F);
 }
 
 }  // namespace chr

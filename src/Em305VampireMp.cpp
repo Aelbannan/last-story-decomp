@@ -22,7 +22,7 @@
 
 Em305VampireMp::Em305VampireMp(atn::Task* parent, const gs::NpcSetPoint* point)
     : Em305Vampire(parent, point), mSlowTimer(0) {
-    mUnk12A5_40 = 1;
+    mBoss = 1;
     mUnk12A5_20 = 1;
     mStatus.mBaseParam.mFlags |= 0x10;
     mDoorRoutes.clear();
@@ -50,7 +50,7 @@ Em305VampireMp::Em305VampireMp(atn::Task* parent, const gs::NpcSetPoint* point)
 Em305VampireMp::~Em305VampireMp() {}
 
 bool Em305VampireMp::Query() {
-    if (!mUc031Efp.IsLoading() && (mUnk1438 == 0 || mUnk1438->IsQueriedTask()) && !mUc007Efp.IsLoading() &&
+    if (!mUc031Efp.IsLoading() && (mGimmick == 0 || mGimmick->IsQueriedTask()) && !mUc007Efp.IsLoading() &&
         !mSk021aEfp.IsLoading() && !mSk025Efp.IsLoading() && !mParamFile.IsLoading() && !IsLoading()) {
         fn_802EC38C();
         if (mParamFile.GetBuffer() != 0 && GameTask::instance_ != 0 && GameTask::instance_->mUnk10D8 != 0) {
@@ -118,9 +118,9 @@ bool Em305VampireMp::Query() {
         mStatus.mImmuneCondition |= 0x1C0;
         mStatus.mImmuneCondition |= 0x1C011;
         mStatus.mImmuneCondition |= 0x3000000;
-        if (mUnk1438 != 0) {
-            mUnk1438->SetTaskPause(0);
-            mUnk1438->FreezeTask();
+        if (mGimmick != 0) {
+            mGimmick->SetTaskPause(0);
+            mGimmick->FreezeTask();
         }
         mNormalSpeedRate = 2.0f;
         return true;
@@ -130,7 +130,7 @@ bool Em305VampireMp::Query() {
 
 void Em305VampireMp::LoopExecute() {
     mTarget = mAIData.mTarget;
-    if (!mUnk12A7_04 || !IsUnkD()) {
+    if (!mRemote || !IsUnkD()) {
         if (IsUnkD() && mActionMode != 0 && !vfunc60()) {
             SetActionMode(0);
         }
@@ -304,7 +304,7 @@ void Em305VampireMp::Damaged(AttackInfo& info, int a) {
         info.mUnk88 = info.mSkill->mHitEffectType;
         info.mUnk84 = 1;
         info.mUnk90 = 1;
-        if (!mUnk12A7_04) {
+        if (!mRemote) {
             DamagedSub(info);
         } else {
             vfunc68(info);
@@ -315,7 +315,7 @@ void Em305VampireMp::Damaged(AttackInfo& info, int a) {
             info.mUnk0C |= 0x800;
         }
         fn_80151448(info);
-        if (!mUnk12A7_04) {
+        if (!mRemote) {
             DamagedSub(info);
         } else {
             vfunc68(info);

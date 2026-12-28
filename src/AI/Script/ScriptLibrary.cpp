@@ -244,7 +244,7 @@ void fn_8001AEDC(int command, ScriptArg a, ScriptArg b, ScriptArg c, ScriptArg d
         case 4: {
             CharaTask* target = a.GetChara();
             int time = b.GetInt();
-            if (target != 0 && target->mUnk12A6_04) {
+            if (target != 0 && target->mSurrounded) {
                 time = time * Config::instance_->mSurround.mBattleWaitRatio;
             }
             if (self->mType == 3) {
@@ -462,10 +462,10 @@ int fn_8001BCB4(const CharaTask* chara, int slot) {
 
 float fn_8001BD14(const CharaTask* chara) {
     float result = 0.0f;
-    if (chara != 0 && chara->mUnk648 != 0) {
-        const AiParam* aiParam = chara->mUnk64;
+    if (chara != 0 && chara->mMainArms != 0) {
+        const AiParam* aiParam = chara->mAiParam;
         if (aiParam != 0) {
-            switch (chara->mUnk648->mParam->mCategory) {
+            switch (chara->mMainArms->mParam->mCategory) {
                 case 0:
                     result = aiParam->mBattleMoveRange;
                     break;
@@ -505,7 +505,7 @@ int fn_8001BE90(const CharaTask* chara) {
 int fn_8001BEB0(const CharaTask* chara) {
     int result = 0;
     if (chara != 0) {
-        result = chara->mUnk12A4_80;
+        result = chara->mHide;
     }
     if (chara->mCharaId == 100105) {
         result = 1;
@@ -550,7 +550,7 @@ int fn_8001C038(const CharaTask* chara) {
     int result = 0;
     PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetCharaTop() : 0;
     if (player != 0) {
-        result = player->mUnk12A4_10;
+        result = player->mAttractHate;
     }
     return result;
 }

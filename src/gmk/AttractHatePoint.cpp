@@ -89,7 +89,7 @@ void AttractHatePoint::LoopExecute() {
     PlayerTask* player = PlayerManager::instance_->GetCharaTop();
     if (mState == 2) {
         if ((player->mPosition - mPosition).GetSquareLength() < mCheckRadius * mCheckRadius) {
-            if (!player->GetUnk12A7_40() && !player->IsUnkM() && !player->GetUnk12A4_80()) {
+            if (!player->GetCrouch() && !player->IsUnkM() && !player->GetHide()) {
                 GameUI* ui = GameUI::instance_;
                 GameUI::Unk764 help;
                 help.mUnk00 = 0xF;

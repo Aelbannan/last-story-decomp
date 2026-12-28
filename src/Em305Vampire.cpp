@@ -44,10 +44,10 @@ inline const Em305Vampire::DoorRoute* Em305Vampire::FindDoorRoute(int pointA, in
 inline void Em305Vampire::StartDoor(const atn::Vector3& position, const DoorRoute* route) {
     mActionState = 0;
     mActionTimer = 0;
-    mUnk590 = BattleTask::instance_->GetHitId();
+    mHitId = BattleTask::instance_->GetHitId();
     mActionMode = 8;
     SetControlMode(6);
-    mUnk560 = 4;
+    mCtrlModeSub = 4;
     mModel.mUnk34C = 1;
     mModel.mMotionSets[0].mUnk20 = 1.0f;
     mModel.SetMotionSpeed(0, 1.0f);
@@ -95,7 +95,7 @@ Em305Vampire::Em305Vampire(atn::Task* parent, const gs::NpcSetPoint* point)
       mSpdUpTime(0),
       mSpdUpWait(0),
       mSilverArrowCount(1) {
-    mUnk12A5_40 = 1;
+    mBoss = 1;
     mUnk12A5_20 = 1;
     mStatus.mBaseParam.mFlags |= 0x10;
     mDoorRoutes.clear();
@@ -128,7 +128,7 @@ Em305Vampire::~Em305Vampire() {
 }
 
 bool Em305Vampire::Query() {
-    if (!mUc031Efp.IsLoading() && (mUnk1438 == 0 || mUnk1438->IsQueriedTask()) && !mUc007Efp.IsLoading() &&
+    if (!mUc031Efp.IsLoading() && (mGimmick == 0 || mGimmick->IsQueriedTask()) && !mUc007Efp.IsLoading() &&
         !mSk021aEfp.IsLoading() && !mSk025Efp.IsLoading() && !mSc00301cEfp.IsLoading() &&
         !mParamFile.IsLoading() && !IsLoading()) {
         fn_802EC38C();
@@ -191,9 +191,9 @@ bool Em305Vampire::Query() {
         mStatus.mImmuneCondition |= 0x1C0;
         mStatus.mImmuneCondition |= 0x1C015;
         mStatus.mImmuneCondition |= 0x3000000;
-        if (mUnk1438 != 0) {
-            mUnk1438->SetTaskPause(0);
-            mUnk1438->FreezeTask();
+        if (mGimmick != 0) {
+            mGimmick->SetTaskPause(0);
+            mGimmick->FreezeTask();
         }
         return true;
     }
@@ -347,15 +347,15 @@ void Em305Vampire::DamagedSub(AttackInfo& info) {
 }
 
 void Em305Vampire::UpdateCollision() {
-    mUnk5A4.y = 3.0f;
-    mUnk5B0 = 10.0f;
-    mUnk614.mRadius = mUnk5B0 * 0.5f;
-    mUnk614.mCenter = mPosition + mUnk5A4;
-    mUnk614.mCenter.y += mUnk614.mRadius;
+    mColliOffset.y = 3.0f;
+    mCollisionRadius = 10.0f;
+    mColliSphere.mRadius = mCollisionRadius * 0.5f;
+    mColliSphere.mCenter = mPosition + mColliOffset;
+    mColliSphere.mCenter.y += mColliSphere.mRadius;
     atn::Matrix3x4 center(*mModel.GetNodeMatrix("center_chara"));
     atn::Matrix3x4* matrix = &center;
     if (matrix != 0) {  // the game tests the address of the copy
-        mUnk5B0 = 10.0f;
+        mCollisionRadius = 10.0f;
         atn::Vector3 startOffset(0.0f, -5.0f, 0.0f);
         atn::Vector3 start(matrix->GetTranslation());
         atn::Vector3 endOffset(0.0f, 5.0f, 0.0f);
@@ -365,7 +365,7 @@ void Em305Vampire::UpdateCollision() {
         endOffset.Transform(*matrix);
         start += startOffset;
         end += endOffset;
-        mColliCapsule.Set(start, end, mUnk5B0);
+        mColliCapsule.Set(start, end, mCollisionRadius);
     }
     mColliCapsule.SetAttribute(0x80);
 }
@@ -464,7 +464,7 @@ void Em305Vampire::fn_802EAC70() {
     }
     float frame = mModel.GetMotionFrame(0);
     if (31.0f <= frame && frame <= 33.0f) {
-        BattleTask::instance_->Attack(this, mShineSkill, mUnk590, 0.0f, 60, 5);
+        BattleTask::instance_->Attack(this, mShineSkill, mHitId, 0.0f, 60, 5);
     }
     if (mTarget != 0) {
         atn::Vector3 direction = mTarget->mPosition - mPosition;
@@ -487,11 +487,11 @@ void Em305Vampire::fn_802EAF68() {
     } else if (mActionState == 1) {
         bool isHit = false;
         atn::ColliEntry entry;
-        if (lbl_8087EE98->FindSphereHit(&entry, mUnk614.mCenter, mTackleMove, mUnk614.mRadius, 0x80000000, &mColliCapsule, 0)) {
+        if (lbl_8087EE98->FindSphereHit(&entry, mColliSphere.mCenter, mTackleMove, mColliSphere.mRadius, 0x80000000, &mColliCapsule, 0)) {
             isHit = true;
         }
         CalcBaseMatrix();
-        if (BattleTask::instance_->Attack(0, 0, this, mTackleSkill, mUnk590, 0.0f, 10, 5)) {
+        if (BattleTask::instance_->Attack(0, 0, this, mTackleSkill, mHitId, 0.0f, 10, 5)) {
             isHit = true;
         }
         if (isHit) {
@@ -589,7 +589,7 @@ void Em305Vampire::fn_802EB814() {
         mWeakened = 0;
         fn_802EBABC();
     } else if (45.0f <= mModel.GetMotionFrame(0)) {
-        BattleTask::instance_->Explode(this, mRollingSkill, mUnk590, mPosition, mRotation, 0.0f, 0, 30, -1, -1, 1.0f);
+        BattleTask::instance_->Explode(this, mRollingSkill, mHitId, mPosition, mRotation, 0.0f, 0, 30, -1, -1, 1.0f);
     }
     if (mWeakenType != 0) {
         float frame = mModel.GetMotionFrame(0);
@@ -615,22 +615,22 @@ void Em305Vampire::vfunc57() {
         mUnk12A4_02 = 1;
         mColliCapsule.ClearFlags(1);
         StopModelEfp(1);
-        if (mUnk1434 > 0) {
-            mUnk1434--;
+        if (mDeadTime > 0) {
+            mDeadTime--;
         } else {
-            mUnk12A6_80 = 1;
+            mDeadDone = 1;
             Deactivate();
             fn_800EE360();
         }
     } else {
-        mUnk1434 = 0;
+        mDeadTime = 0;
     }
 }
 
 void Em305Vampire::fn_802EBABC() {
     mActionState = 0;
     mActionTimer = 0;
-    mUnk590 = BattleTask::instance_->GetHitId();
+    mHitId = BattleTask::instance_->GetHitId();
     mActionMode = 0;
     SetControlMode(3);
 }
@@ -638,10 +638,10 @@ void Em305Vampire::fn_802EBABC() {
 void Em305Vampire::fn_802EBB14() {
     mActionState = 0;
     mActionTimer = 0;
-    mUnk590 = BattleTask::instance_->GetHitId();
+    mHitId = BattleTask::instance_->GetHitId();
     mActionMode = 6;
     SetControlMode(6);
-    mUnk560 = 4;
+    mCtrlModeSub = 4;
     mModel.mUnk34C = 1;
     mModel.mMotionSets[0].mUnk20 = 1.0f;
     mModel.SetMotionSpeed(0, 1.0f);
@@ -652,10 +652,10 @@ void Em305Vampire::fn_802EBBA8() {
     if (mTarget != 0) {
         mActionState = 0;
         mActionTimer = 0;
-        mUnk590 = BattleTask::instance_->GetHitId();
+        mHitId = BattleTask::instance_->GetHitId();
         mActionMode = 7;
         SetControlMode(6);
-        mUnk560 = 4;
+        mCtrlModeSub = 4;
         mModel.mUnk34C = 1;
         mModel.mMotionSets[0].mUnk20 = 1.0f;
         mModel.SetMotionSpeed(0, 1.0f);
@@ -675,7 +675,7 @@ void Em305Vampire::fn_802EBBA8() {
 void Em305Vampire::fn_802EBF40() {
     mActionState = 0;
     mActionTimer = 0;
-    mUnk590 = BattleTask::instance_->GetHitId();
+    mHitId = BattleTask::instance_->GetHitId();
     mActionMode = 13;
     mModel.mUnk34C = 1;
     mModel.mMotionSets[0].mUnk20 = 1.0f;
@@ -692,7 +692,7 @@ void Em305Vampire::fn_802EBF40() {
 void Em305Vampire::fn_802EC098() {
     mActionState = 0;
     mActionTimer = 0;
-    mUnk590 = BattleTask::instance_->GetHitId();
+    mHitId = BattleTask::instance_->GetHitId();
     mActionMode = 14;
     mXxxSpeed = 0.0f;
     mXxxState = 0;
@@ -708,7 +708,7 @@ void Em305Vampire::fn_802EC098() {
 void Em305Vampire::fn_802EC160() {
     mActionState = 0;
     mActionTimer = 0;
-    mUnk590 = BattleTask::instance_->GetHitId();
+    mHitId = BattleTask::instance_->GetHitId();
     mActionMode = 15;
     SetControlMode(3);
     mModel.mUnk34C = 1;
@@ -723,7 +723,7 @@ void Em305Vampire::fn_802EC160() {
 void Em305Vampire::fn_802EC280() {
     mActionState = 0;
     mActionTimer = 0;
-    mUnk590 = BattleTask::instance_->GetHitId();
+    mHitId = BattleTask::instance_->GetHitId();
     ClearConditionEffect();
     fn_80178A6C();
     fn_8015495C(0, 1, 1, 1);

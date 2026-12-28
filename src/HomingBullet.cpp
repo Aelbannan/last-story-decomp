@@ -157,7 +157,7 @@ void HomingBullet::fn_80441E8C(const atn::Vector3& direction, CharaTask* owner, 
 }
 
 int HomingBullet::vfunc5(CharaTask* chara, const atn::Vector3& position) {
-    if ((mFlags & 0x100) == 0x100 && chara->IsUnkD() && (chara->mUnk12A7_20 || chara->mType != 0)) {
+    if ((mFlags & 0x100) == 0x100 && chara->IsUnkD() && (chara->mGuard || chara->mType != 0)) {
         atn::Vector3 direction = mVelocity;
         direction.y = 0.0f;
         direction.Normalize();
@@ -228,7 +228,7 @@ int HomingBullet::vfunc5(CharaTask* chara, const atn::Vector3& position) {
                         }
                         BattleTask::Order()->Throw(chara, db::GetSkill(skillId), start, way, &mHoming, 0, 0, 0.0f, 1.0f);
                     }
-                    if (chara->mUnk12A5_40 == 1 && GameTask::instance_ != 0 && GameTask::instance_->GetLocalFlag(204) == 0) {
+                    if (chara->mBoss == 1 && GameTask::instance_ != 0 && GameTask::instance_->GetLocalFlag(204) == 0) {
                         GameTask::instance_->SetLocalFlag(204, 1);
                     }
                     atn::SE::Play("SE_DG036_015", 1.0f, 0, -1);

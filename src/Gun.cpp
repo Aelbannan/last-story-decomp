@@ -54,7 +54,7 @@ void Gun::VFunc03() {
             break;
         }
     }
-    if (mOwner->mCtrlMode == 6 && mOwner->mUnk560 == 0x62) {
+    if (mOwner->mCtrlMode == 6 && mOwner->mCtrlModeSub == 0x62) {
         boltVisible = 0;
         arrowVisible = 0;
     }

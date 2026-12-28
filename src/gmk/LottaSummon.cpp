@@ -82,7 +82,7 @@ void LottaSummon::LoopExecute() {
     case 2:
         if (mUnk134 != 0) {
             int ctrlMode = mUnk134->mCtrlMode;
-            int subMode = mUnk134->mUnk560;
+            int subMode = mUnk134->mCtrlModeSub;
             if (!(ctrlMode == 6 && subMode == 2)) {
                 GameScene* scene = GameTask::instance_ != 0 ? GameTask::instance_->GetScene() : 0;
                 if (scene != 0) {
@@ -104,7 +104,7 @@ void LottaSummon::LoopExecute() {
                     if (GameTask::instance_ != 0) {
                         GameTask::instance_->SetGlobalFlagOnce(0x1BD);
                     }
-                    if (!player->GetUnk12A7_40() && !player->IsUnkM() && !player->GetUnk12A4_80()) {
+                    if (!player->GetCrouch() && !player->IsUnkM() && !player->GetHide()) {
                         GameUI* ui = GameUI::instance_;
                         GameUI::Unk764 help;
                         help.mUnk00 = 0xF;
@@ -119,7 +119,7 @@ void LottaSummon::LoopExecute() {
     case 3:
         if (mUnk134 != 0) {
             int ctrlMode = mUnk134->mCtrlMode;
-            int subMode = mUnk134->mUnk560;
+            int subMode = mUnk134->mCtrlModeSub;
             if (!(ctrlMode == 6 && subMode == 2)) {
                 mState = 4;
             }

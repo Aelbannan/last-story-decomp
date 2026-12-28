@@ -82,8 +82,8 @@ void PlayerManager::SetLeader(PlayerTask* player, int arg1) {
         GameTask::instance_->fn_80371320(player);
     }
     if (arg1 != 0) {
-        int temp = mHead->GetUnk58();
-        mHead->fn_8000DCFC(player->GetUnk58());
+        int temp = mHead->GetScriptID();
+        mHead->fn_8000DCFC(player->GetScriptID());
         player->fn_8000DCFC(temp);
 
         GameScene* scene = GameTask::instance_->GetScene();

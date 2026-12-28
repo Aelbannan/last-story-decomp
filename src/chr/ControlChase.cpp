@@ -18,8 +18,8 @@ namespace chr {
 
 ControlChaseCaught::ControlChaseCaught(CharaTask* owner, CharaTask* chaser, int a, int b)
     : ControlBase(owner), mUnk08(chaser), mUnk0C(a), mUnk10(b) {
-    mOwner->SetUnk560(0x64);
-    if (mOwner->GetUnk12A7_40() != 0) {
+    mOwner->SetCtrlModeSub(0x64);
+    if (mOwner->GetCrouch() != 0) {
         mOwner->SetCrouch(0);
     }
     atn::Model* model = mOwner->GetModel();
@@ -50,7 +50,7 @@ boost::function<void()> ControlChaseCaught::VFunc02() const {
 ControlChaseHeld::ControlChaseHeld(CharaTask* owner, CharaTask* chaser, int a, int b)
     : ControlBase(owner), mUnk08(chaser), mUnk0C(a), mUnk10(b), mUnk14(0) {
     mOwner->mActionMode = 0;
-    mOwner->SetUnk560(0x65);
+    mOwner->SetCtrlModeSub(0x65);
     mOwner->fn_8016DA4C();
     atn::Model* model = mOwner->GetModel();
     model->SetUnk34C(1);
@@ -109,11 +109,11 @@ boost::function<void()> ControlChaseRelease::VFunc02() const {
 }
 
 ControlChaseAssist::ControlChaseAssist(CharaTask* owner) : ControlBase(owner), mUnk08(false), mUnk0C(0) {
-    mOwner->SetUnk560(0x67);
-    if (mOwner->GetUnk12A7_40() != 0) {
+    mOwner->SetCtrlModeSub(0x67);
+    if (mOwner->GetCrouch() != 0) {
         mOwner->SetCrouch(0);
     }
-    mOwner->SetUnkF1C(0);
+    mOwner->SetAttachMatrix(0);
 }
 
 int ControlChaseAssist::VFunc01() {
@@ -141,7 +141,7 @@ int ControlChaseAssist::VFunc01() {
             atn::Vector3 rotation(atn::GetRotationFromDirection(direction));
             model->SetUnk34C(1);
             model->SetUnk20(0, 1.0f);
-            model->SetMotion(0, mOwner->GetUnk484(3), 0.0f, 1, 0, 0.1f, 1);
+            model->SetMotion(0, mOwner->GetBaseMotions(3), 0.0f, 1, 0, 0.1f, 1);
             model->SetMotionSpeed(0, 1.0f);
             mOwner->ControlActionSub(1.0f, rotation, 1.5f, 1);
         }
@@ -154,8 +154,8 @@ boost::function<void()> ControlChaseAssist::VFunc02() const {
 }
 
 ControlChaseFollow::ControlChaseFollow(CharaTask* owner) : ControlBase(owner) {
-    mOwner->SetUnk560(0x68);
-    mOwner->SetUnkF1C(0);
+    mOwner->SetCtrlModeSub(0x68);
+    mOwner->SetAttachMatrix(0);
 }
 
 int ControlChaseFollow::VFunc01() {
@@ -179,7 +179,7 @@ int ControlChaseFollow::VFunc01() {
         atn::Vector3 rotation(atn::GetRotationFromDirection(direction));
         mOwner->ControlActionSub(0.0f, rotation, 0.0f, 0);
     } else if (squareLength <= walkLength) {
-        owner->SetUnk570(player->GetUnk570());
+        owner->SetInertia(player->GetInertia());
         atn::Vector3 rotation(atn::GetRotationFromDirection(direction));
         mOwner->ControlActionSub(0.0f, rotation, 0.0f, 0);
     } else if (squareLength >= runLength) {
@@ -190,7 +190,7 @@ int ControlChaseFollow::VFunc01() {
     } else {
         runLength = sqrt(runLength);
         float rate = (float)sqrt(squareLength) / runLength;
-        mOwner->SetUnk570(MAX(rate, player->GetUnk570()));
+        mOwner->SetInertia(MAX(rate, player->GetInertia()));
         atn::Vector3 rotation(atn::GetRotationFromDirection(direction));
         mOwner->ControlActionSub(0.0f, rotation, 1.0f, 0);
     }
@@ -198,7 +198,7 @@ int ControlChaseFollow::VFunc01() {
 }
 
 ControlChaseCatch::ControlChaseCatch(CharaTask* owner, CharaTask* a) : ControlBase(owner), mUnk08(a) {
-    mOwner->SetUnk560(0x69);
+    mOwner->SetCtrlModeSub(0x69);
     atn::Model* model = mOwner->GetModel();
     model->SetUnk34C(1);
     model->SetUnk20(0, 1.0f);
@@ -215,9 +215,9 @@ int ControlChaseCatch::VFunc01() {
     atn::Matrix3x4 matrix(atn::ScaleMatrix(mUnk08->fn_803727D4()));
     matrix.PreMultiply(atn::EulerMatrix(mOwner->GetDirection()));
     matrix.SetTranslation(mOwner->GetPosition() + direction * 5.0f + atn::Vector3(0.0f, 0.5f, 0.0f));
-    if (mUnk08->GetUnkF1C() != 0) {
+    if (mUnk08->GetAttachMatrix() != 0) {
         // The matrix that carries the caught character is moved here, although the owner of it is not known.
-        *mUnk08->GetUnkF1C() = matrix;
+        *mUnk08->GetAttachMatrix() = matrix;
     }
     if (model->GetMotionFrame(0) >= model->GetMotionEndFrame(0)) {
         result = 1;
@@ -232,7 +232,7 @@ boost::function<void()> ControlChaseCatch::VFunc02() const {
 
 int ControlChaseHold::VFunc01() {
     int result = 0;
-    if (mUnk08->mUnk560 != 0x65 && mUnk08->mUnk560 != 0x64) {
+    if (mUnk08->mCtrlModeSub != 0x65 && mUnk08->mCtrlModeSub != 0x64) {
         result = 1;
     } else {
         atn::Vector3 direction(0.0f, 0.0f, 1.0f);
@@ -240,9 +240,9 @@ int ControlChaseHold::VFunc01() {
         atn::Matrix3x4 matrix(atn::ScaleMatrix(mUnk08->fn_803727D4()));
         matrix.PreMultiply(atn::EulerMatrix(mOwner->GetDirection()));
         matrix.SetTranslation(mOwner->GetPosition() + direction * 5.0f + atn::Vector3(0.0f, 0.5f, 0.0f));
-        if (mUnk08->GetUnkF1C() != 0) {
+        if (mUnk08->GetAttachMatrix() != 0) {
             // The matrix that carries the caught character is moved here, although the owner of it is not known.
-            *mUnk08->GetUnkF1C() = matrix;
+            *mUnk08->GetAttachMatrix() = matrix;
         }
     }
     return result;
@@ -263,7 +263,7 @@ int ControlChaseReleased::VFunc01() {
 }
 
 boost::function<void()> ControlChaseReleased::VFunc02() const {
-    mOwner->SetUnk560(0);
+    mOwner->SetCtrlModeSub(0);
     return ControlBase::VFunc02();
 }
 

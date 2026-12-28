@@ -613,7 +613,7 @@ void MaterialGlowRow::fn_803F42C8(atn::Model* model) {
     float rate = 0.0f;
     if (nearest != 0) {
         float length = sqrt(minDistance);
-        float radius = nearest->mUnk5B0;
+        float radius = nearest->mCollisionRadius;
         float distance = length - radius;
         if (mUnk0C > 0.0f) {
             rate = MIN(MAX(1.0f - distance / mUnk0C, 0.0f), 1.0f);

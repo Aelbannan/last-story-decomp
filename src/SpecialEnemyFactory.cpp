@@ -379,7 +379,7 @@ EnemyTask* SpecialEnemyBase::fn_805A5378(atn::Task* parent, const gs::NpcSetPoin
             break;
         }
         if (enemy != 0) {
-            enemy->mUnk146C = type;
+            enemy->mSpecialType = type;
             return enemy;
         }
     }

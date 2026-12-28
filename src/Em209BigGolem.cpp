@@ -18,7 +18,7 @@ void Em209BigGolem::Damaged(AttackInfo& info, int a) {
 }
 
 void Em209BigGolem::DamagedSub(AttackInfo& info) {
-    if (mCtrlMode == 6 && (mUnk560 == 0x16 || mUnk560 == 0x17)) {
+    if (mCtrlMode == 6 && (mCtrlModeSub == 0x16 || mCtrlModeSub == 0x17)) {
         mActionMode = 0;
     }
     if (IsUnkI()) {
@@ -27,13 +27,13 @@ void Em209BigGolem::DamagedSub(AttackInfo& info) {
 }
 
 void Em209BigGolem::UpdateCollision() {
-    float radius = mUnk5B0;
-    mUnk614.mRadius = radius / 2.0f;
-    mUnk614.mCenter = mPosition + mUnk5A4;
-    mUnk614.mCenter.y += mUnk614.mRadius;
+    float radius = mCollisionRadius;
+    mColliSphere.mRadius = radius / 2.0f;
+    mColliSphere.mCenter = mPosition + mColliOffset;
+    mColliSphere.mCenter.y += mColliSphere.mRadius;
     atn::Vector3 start;
     atn::Vector3 end;
-    start = mPosition + mUnk5A4;
+    start = mPosition + mColliOffset;
     start.y += 0.8f * radius;
     end = mModel.GetNodeMatrix("spine1")->GetTranslation();
     mColliCapsule.Set(start, end, radius);
@@ -42,22 +42,22 @@ void Em209BigGolem::UpdateCollision() {
 void Em209BigGolem::vfunc57() {
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
         if (!mCanRevive) {
-            if (mUnk1434 > 0) {
-                if (mUnk1434 == 30) {
+            if (mDeadTime > 0) {
+                if (mDeadTime == 30) {
                     AddDefeatExp();
-                } else if (mUnk1434 == 15) {
+                } else if (mDeadTime == 15) {
                     atn::EffectManager::instance_->PlayEfp(mUc058Efp, &mModel, 1.0f);
                     StopModelEfp(1);
                 }
-                mUnk1434--;
+                mDeadTime--;
             } else {
-                mUnk12A6_80 = 1;
+                mDeadDone = 1;
                 Deactivate();
                 fn_800EE360();
             }
         }
     } else {
-        mUnk1450 = 60;
+        mReviveTime = 60;
     }
 }
 

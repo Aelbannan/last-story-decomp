@@ -418,10 +418,10 @@ CharaTask* GameScene::fn_803C0634(int index) {
             chara->SetMindows(NpcManager::instance_->GetFolder());
         }
         if (mNpcSetPointList[index].mUnk28 > 0) {
-            chara->mUnk510 = mNpcSetPointList[index].mUnk28 + 213;
+            chara->mWaitMotionNo = mNpcSetPointList[index].mUnk28 + 213;
         }
-        chara->mUnk137C |= mNpcSetPointList[index].mFlags;
-        if ((chara->mUnk137C & 0x100) == 0x100) {
+        chara->mPointFlags |= mNpcSetPointList[index].mFlags;
+        if ((chara->mPointFlags & 0x100) == 0x100) {
             chara->fn_80176DFC(1, 1, 1);
         }
         if (mSaveData != 0) {
@@ -430,7 +430,7 @@ CharaTask* GameScene::fn_803C0634(int index) {
                 chara->mUnk12A9_10 = 0;
                 chara->mModel.fn_8008B978(1);
             }
-        } else if ((chara->mUnk137C & 0x80) == 0x80) {
+        } else if ((chara->mPointFlags & 0x80) == 0x80) {
             chara->mUnk12A9_10 = 0;
             chara->mModel.fn_8008B978(1);
         }
@@ -459,16 +459,16 @@ CharaTask* GameScene::fn_803C0938(int index) {
         }
         chara->SetMindows(PlayerManager::instance_->GetFolder());
         if (mFriendSetPointList[index].mUnk28 > 0) {
-            chara->mUnk510 = mFriendSetPointList[index].mUnk28 + 213;
+            chara->mWaitMotionNo = mFriendSetPointList[index].mUnk28 + 213;
         }
-        chara->mUnk137C |= mFriendSetPointList[index].mFlags;
+        chara->mPointFlags |= mFriendSetPointList[index].mFlags;
         if (mSaveData != 0) {
             const GameSaveData::CharaLoadInfo* info = mSaveData->mMap.fn_803BA0CC(3, mFriendSetPointList[index].mId);
             if (info != 0 && !info->mIsAlive) {
                 chara->mUnk12A9_10 = 0;
                 chara->mModel.fn_8008B978(1);
             }
-        } else if ((chara->mUnk137C & 0x80) == 0x80) {
+        } else if ((chara->mPointFlags & 0x80) == 0x80) {
             chara->mUnk12A9_10 = 0;
             chara->mModel.fn_8008B978(1);
         }
@@ -488,7 +488,7 @@ CharaTask* GameScene::fn_803C0C2C(int index) {
         chara->mRotation = atn::Vector3(0.0f, mEnemySetPointList[index].mRotationY, 0.0f);
         chara->mScriptID = mEnemySetPointList[index].mId;
         if (mEnemySetPointList[index].mPages.size() == 0) {
-            chara->fn_80154654(chara->mUnkC50, mEnemySetPointList[index].mUnk1C);
+            chara->fn_80154654(chara->mAiType, mEnemySetPointList[index].mUnk1C);
         }
         chara->mAIData.mUnkE0_8000 = 1;
         if (BattleTask::instance_ != 0) {
@@ -498,10 +498,10 @@ CharaTask* GameScene::fn_803C0C2C(int index) {
             chara->SetMindows(EnemyManager::instance_->GetFolder());
         }
         if (mEnemySetPointList[index].mUnk28 > 0) {
-            chara->mUnk510 = mEnemySetPointList[index].mUnk28 + 213;
+            chara->mWaitMotionNo = mEnemySetPointList[index].mUnk28 + 213;
         }
-        chara->mUnk137C |= mEnemySetPointList[index].mFlags;
-        if ((chara->mUnk137C & 0x20) == 0x20) {
+        chara->mPointFlags |= mEnemySetPointList[index].mFlags;
+        if ((chara->mPointFlags & 0x20) == 0x20) {
             chara->mUnk12A5_01 = 1;
         }
         if (mSaveData != 0) {
@@ -510,7 +510,7 @@ CharaTask* GameScene::fn_803C0C2C(int index) {
                 chara->mUnk12A9_10 = 0;
                 chara->mModel.fn_8008B978(1);
             }
-        } else if ((chara->mUnk137C & 0x80) == 0x80) {
+        } else if ((chara->mPointFlags & 0x80) == 0x80) {
             chara->mUnk12A9_10 = 0;
             chara->mModel.fn_8008B978(1);
         }
@@ -755,7 +755,7 @@ const gs::CameraBox* GameScene::fn_803C2090(const atn::SimpleArray<gs::CameraBox
             bound.mHalfSize = box.mSize;
             atn::Sphere sphere;
             sphere.mCenter = chara->mPosition;
-            sphere.mCenter.y += chara->GetUnk5B0();
+            sphere.mCenter.y += chara->GetCollisionRadius();
             sphere.mRadius = 0.0f;
             if (atn::IsOverlap(sphere, bound)) {
                 float size = box.mSize.GetSquareLength();
@@ -2033,7 +2033,7 @@ int GameScene::fn_803CB044(HideWall* wall, const CharaTask* chara, int c, int d)
     atn::Vector3 front(0.0f, 0.0f, 1.0f);
     front.Transform(atn::RotMatrix('y', chara->mRotation.y));
     const gs::HidePointConnectCenter* result = 0;
-    float reach = 4.0f * chara->GetUnk570();
+    float reach = 4.0f * chara->GetInertia();
     float min = 1e16f;
     d--;
     for (unsigned int i = 0; i < mUnkB4.size(); i++) {
@@ -2046,14 +2046,14 @@ int GameScene::fn_803CB044(HideWall* wall, const CharaTask* chara, int c, int d)
         if (d >= 0 && connect.mFrom != d && connect.mTo != d) {
             continue;
         }
-        if ((connect.mCenter - chara->mUnk614.mCenter).GetSquareLength() > 10000.0f) {
+        if ((connect.mCenter - chara->mColliSphere.mCenter).GetSquareLength() > 10000.0f) {
             continue;
         }
         atn::ColliSegment segment;
         segment.mStart = from.mPosition;
         segment.mEnd = to.mPosition;
-        segment.mStart.y += chara->mUnk5A4.y + chara->mUnk614.mRadius;
-        segment.mEnd.y += chara->mUnk5A4.y + chara->mUnk614.mRadius;
+        segment.mStart.y += chara->mColliOffset.y + chara->mColliSphere.mRadius;
+        segment.mEnd.y += chara->mColliOffset.y + chara->mColliSphere.mRadius;
         atn::Vector3 direction = segment.mEnd - segment.mStart;
         direction.Normalize();
         atn::Vector3 normal = direction.CrossProduct(atn::Vector3(0.0f, 1.0f, 0.0f));
@@ -2062,13 +2062,13 @@ int GameScene::fn_803CB044(HideWall* wall, const CharaTask* chara, int c, int d)
             continue;
         }
         atn::Sphere sphere;
-        sphere = chara->mUnk614;
+        sphere = chara->mColliSphere;
         sphere.mRadius = MAX(sphere.mRadius, 16.0f);
         sphere.mRadius += dot * reach;
         atn::Vector3 nearest;
         float length = atn::GetSquareDistance(sphere.mCenter, segment, &nearest);
         if (length < sphere.mRadius * sphere.mRadius && length < min) {
-            atn::Vector3 difference = nearest - chara->mUnk614.mCenter;
+            atn::Vector3 difference = nearest - chara->mColliSphere.mCenter;
             difference.y = 0.0f;
             if (!(difference.GetSquareLength() < 4.0f) && !(difference.GetNormalize().Dot(front) > 0.5f)) {
                 continue;
@@ -2118,9 +2118,9 @@ int GameScene::fn_803CB474(HideWall* wall, const CharaTask* chara, int a, int b)
 }
 
 int GameScene::fn_803CB618(HideWall* wall, CharaTask* chara) {
-    int no = chara->mUnkC38 - 1;
+    int no = chara->mHideStartNo - 1;
     if (chara->fn_80153B44() == 2) {
-        no = chara->mUnkC3C - 1;
+        no = chara->mHideEndNo - 1;
     }
     for (unsigned int i = 0; i < mUnkBC.size(); i++) {
         if (mUnkBC[i].mUnk08 != 0) {
@@ -2157,7 +2157,7 @@ int GameScene::fn_803CB820(const atn::Vector3& position, const atn::Vector3& dir
             continue;
         }
         if (chara->mCtrlMode == 6) {
-            if (chara->mUnk560 == 104) {
+            if (chara->mCtrlModeSub == 104) {
                 if (from.mKind != 4) {
                     continue;
                 }
@@ -2222,8 +2222,8 @@ int GameScene::fn_803CB820(const atn::Vector3& position, const atn::Vector3& dir
         atn::ColliSegment segment;
         segment.mStart = from.mPosition;
         segment.mEnd = to.mPosition;
-        segment.mStart.y += chara->mUnk5A4.y + sphere.mRadius;
-        segment.mEnd.y += chara->mUnk5A4.y + sphere.mRadius;
+        segment.mStart.y += chara->mColliOffset.y + sphere.mRadius;
+        segment.mEnd.y += chara->mColliOffset.y + sphere.mRadius;
         atn::Sphere range;
         range.mCenter = sphere.mCenter;
         range.mRadius = sphere.mRadius;
@@ -2316,7 +2316,7 @@ int GameScene::fn_803CB820(const atn::Vector3& position, const atn::Vector3& dir
 }
 
 int GameScene::fn_803CC198(const atn::Vector3& position, const atn::Vector3& direction, const CharaTask* chara) const {
-    return fn_803CC1A4(position, direction, chara->mUnk614.mRadius, 0.5f);
+    return fn_803CC1A4(position, direction, chara->mColliSphere.mRadius, 0.5f);
 }
 
 int GameScene::fn_803CC1A4(const atn::Vector3& position, const atn::Vector3& direction, float radius, float dot) const {
@@ -2345,7 +2345,7 @@ int GameScene::fn_803CC1A4(const atn::Vector3& position, const atn::Vector3& dir
 
 int GameScene::fn_803CC3BC(const atn::Vector3& position, const atn::Vector3& direction, const CharaTask* chara) const {
     float dot = cosf((float)M_PI / 3.0f);
-    float radius = chara->mUnk614.mRadius;
+    float radius = chara->mColliSphere.mRadius;
     for (unsigned int i = 0; i < mUnkB4.size(); i++) {
         const gs::HidePointConnectCenter& connect = mUnkB4[i];
         if (connect.mUnk08 == 0 || mHidePointList[connect.mFrom].mUnk14 != 0 ||
@@ -2607,7 +2607,7 @@ const gs::BgmBox* GameScene::fn_803CCDAC(const atn::SimpleArray<gs::BgmBox>& lis
             bound.mHalfSize = box.mSize;
             atn::Sphere sphere;
             sphere.mCenter = chara->mPosition;
-            sphere.mCenter.y += chara->GetUnk5B0();
+            sphere.mCenter.y += chara->GetCollisionRadius();
             sphere.mRadius = 0.0f;
             if (atn::IsOverlap(sphere, bound)) {
                 float size = box.mSize.GetSquareLength();

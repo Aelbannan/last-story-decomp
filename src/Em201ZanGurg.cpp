@@ -29,18 +29,18 @@ inline void Em201ZanGurg::StartMotion(int motionNo, int loop) {
 inline void Em201ZanGurg::StartAttack() {
     mActionMode = 8;
     SetControlMode(6);
-    mUnk560 = 4;
-    mUnk590 = BattleTask::instance_->GetHitId();
+    mCtrlModeSub = 4;
+    mHitId = BattleTask::instance_->GetHitId();
     StartMotion(321, 0);
 }
 
 inline void Em201ZanGurg::StartChant() {
     mActionMode = 9;
     SetControlMode(6);
-    mUnk560 = 0x1D;
-    mUnk590 = BattleTask::instance_->GetHitId();
+    mCtrlModeSub = 0x1D;
+    mHitId = BattleTask::instance_->GetHitId();
     StartMotion(325, 1);
-    mUnkFB8 = 0.0f;
+    mChantFrame = 0.0f;
     atn::eff::nbEffGroup(this, 0);
     atn::EffectManager::instance_->PlayEfp(mSk026aEfp, &mModel, 1.0f);
 }
@@ -53,10 +53,10 @@ inline void Em201ZanGurg::StartDamage(const atn::Vector3& direction) {
 }
 
 inline void Em201ZanGurg::StartGuard(const CharaTask* attacker) {
-    mUnk590 = BattleTask::instance_->GetHitId();
+    mHitId = BattleTask::instance_->GetHitId();
     mActionMode = 12;
     SetControlMode(6);
-    mUnk560 = 10;
+    mCtrlModeSub = 10;
     mRotation.y = atn::GetRotationFromDirection(attacker->mPosition - mPosition).y;
     StartMotion(466, 0);
     if (GameVoice::instance_ != 0) {
@@ -110,7 +110,7 @@ Em201ZanGurg::Em201ZanGurg(atn::Task* parent, const gs::NpcSetPoint* point)
     } while (csv.NextLine());
     Event::String fileName(path + name);
     mParamFile.VFunc01(fileName.c_str());
-    mUnk12A5_40 = 1;
+    mBoss = 1;
     mStatus.mBaseParam.mFlags |= 0x10;
     mAttackTimer = 0;
     mAttackFrequicy = 10;
@@ -120,15 +120,15 @@ Em201ZanGurg::Em201ZanGurg(atn::Task* parent, const gs::NpcSetPoint* point)
 Em201ZanGurg::~Em201ZanGurg() {}
 
 bool Em201ZanGurg::Query() {
-    if (!IsLoading() && (mUnk1438 == 0 || mUnk1438->IsQueriedTask()) && !mSk026aEfp.IsLoading() &&
+    if (!IsLoading() && (mGimmick == 0 || mGimmick->IsQueriedTask()) && !mSk026aEfp.IsLoading() &&
         !mParamFile.IsLoading()) {
         fn_80262E6C(mParamFile.GetBuffer(), mParamFile.GetSize());
         mStatus.mImmuneCondition |= 0x1C0;
         mStatus.mImmuneCondition |= 0x10000;
         mStatus.mImmuneCondition |= 0xC21D;
         mStatus.mImmuneCondition |= 0x3800000;
-        mUnk56C = 0.1f;
-        mUnk12A4_01 = 0;
+        mTurnRate = 0.1f;
+        mSightEnabled = 0;
         mModel.SetMaterialColor("em201_arm_l", atn::Color(0.49803925f, 0.49803925f, 0.49803925f, 0.0f),
                     atn::Color(1.0f, 1.0f, 1.0f, 0.0f), atn::Color(1.0f, 1.0f, 1.0f, 0.0f));
         if (mAIType == 1) {
@@ -136,9 +136,9 @@ bool Em201ZanGurg::Query() {
         } else {
             mWaitTime = 150;
         }
-        if (mUnk1438 != 0) {
-            mUnk1438->SetTaskPause(0);
-            mUnk1438->FreezeTask();
+        if (mGimmick != 0) {
+            mGimmick->SetTaskPause(0);
+            mGimmick->FreezeTask();
         }
         return true;
     }
@@ -179,7 +179,7 @@ void Em201ZanGurg::LoopExecute() {
             if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
                 mColliCapsule.ClearFlags(1);
                 mUnk12A4_02 = 1;
-                mUnk12A6_80 = 1;
+                mDeadDone = 1;
                 Deactivate();
                 fn_800EE360();
             }
@@ -205,7 +205,7 @@ void Em201ZanGurg::LoopExecute() {
             break;
         }
     }
-    mUnk5B0 = 8.0f;
+    mCollisionRadius = 8.0f;
     fn_8014C540();
     Update();
 }
@@ -234,8 +234,8 @@ void Em201ZanGurg::Damaged(AttackInfo& info, int a) {
         info.mUnk64.mAmount = 0;
         info.mUnk94 |= 0x8008;
         DamageInfo damage;
-        damage.mUnk00 = info.mUnk34;
-        damage.mUnk04 = info.mUnk38;
+        damage.mHitId = info.mUnk34;
+        damage.mTime = info.mUnk38;
         mDamageInfos.push_back(damage);
         return;
     }
@@ -277,9 +277,9 @@ void Em201ZanGurg::fn_80263CF0() {
             rotation = atn::GetRotationFromDirection(move.GetNormalize());
         }
     } else if (mCtrlMode == 6) {
-        if (mUnk560 == 4) {
-            mUnk580 = 0.0f;
-            mUnk584 = 0.0f;
+        if (mCtrlModeSub == 4) {
+            mTurnTwist = 0.0f;
+            mLeanTwist = 0.0f;
         } else {
             fn_8013A258();
             return;
@@ -338,7 +338,7 @@ void Em201ZanGurg::fn_8026442C() {
     if (mModel.GetMotionFrame(0) >= 15.0f && mModel.GetMotionFrame(0) <= 18.0f) {
         const db::Skill* skill = db::GetSkill(mAttackSkillId);
         CalcBaseMatrix();
-        BattleTask::instance_->Attack(this, skill, mUnk590, 0.0f, 30, -1);
+        BattleTask::instance_->Attack(this, skill, mHitId, 0.0f, 30, -1);
     }
     if (mModel.GetMotionFrame(0) >= 1.0f && mModel.GetMotionFrame(0) <= 14.0f) {
         atn::Vector3 rotation = mTarget->mPosition - mPosition;
@@ -350,15 +350,15 @@ void Em201ZanGurg::fn_8026442C() {
 
 void Em201ZanGurg::fn_8026474C() {
     mSkill = db::GetSkill(mMagicSkillId);
-    mUnkFBC = mSkill->mCastTime;
-    if (mUnkFB8 < mSkill->mCastTime) {
-        mUnkFB8 += 1.0f;
+    mChantTime = mSkill->mCastTime;
+    if (mChantFrame < mSkill->mCastTime) {
+        mChantFrame += 1.0f;
         if (mModel.GetMotionFrame(0) >= 20.0f) {
             mModel.SetMotionSpeed(0, 0.1f);
         }
-        if (mUnkFB8 == mSkill->mCastTime) {
+        if (mChantFrame == mSkill->mCastTime) {
             mActionMode = 10;
-            mUnk560 = 0x1E;
+            mCtrlModeSub = 0x1E;
             float frame = mModel.GetMotionFrame(0);
             mModel.SetMotion(0, 326, 0.0f, 0, 0, 0.1f, 1);
             mModel.SetMotionFrame(0, frame);
@@ -381,18 +381,18 @@ void Em201ZanGurg::fn_802648CC() {
         atn::DirectionToRotation(rotation);
         mRotation.y = atn::NormalizeAngle(mRotation.y + (rotation.y - mRotation.y) * 0.3f);
     }
-    if (mUnkFB8 > 0.0f && mModel.GetMotionFrame(0) >= 32.0f) {
+    if (mChantFrame > 0.0f && mModel.GetMotionFrame(0) >= 32.0f) {
         atn::Vector3 position = mModel.GetNodeMatrix("rightwepoint")->GetTranslation();
         atn::Vector3 direction = mMagicTargetPosition - position;
         direction.Normalize();
         BattleTask::instance_->Throw(this, mSkill, position, direction, 0, 0, 0, 0.0f, 1.0f);
-        mUnkFB8 = 0.0f;
+        mChantFrame = 0.0f;
     }
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
         mActionMode = 0;
         SetControlMode(3);
         mWaitEnd = 0;
-        mUnkFB8 = 0.0f;
+        mChantFrame = 0.0f;
     }
 }
 
@@ -404,7 +404,7 @@ void Em201ZanGurg::fn_80264C88() {
         const db::Skill* skill = db::GetSkill(mAttackSkillId);
         CalcBaseMatrix();
         mUnk59F = 1;
-        BattleTask::instance_->Attack(0, 0, this, skill, mUnk590, 0.0f, 30, -1);
+        BattleTask::instance_->Attack(0, 0, this, skill, mHitId, 0.0f, 30, -1);
         mUnk59F = 0;
     } else if (fabsf(mModel.GetMotionFrame(0) - 10.0f) < FLT_EPSILON) {
         mCounterCount++;

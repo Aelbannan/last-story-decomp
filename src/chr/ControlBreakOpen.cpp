@@ -11,7 +11,7 @@ namespace chr {
 
 ControlBreakOpen::ControlBreakOpen(CharaTask* owner, GimmickCommon* gimmick)
     : ControlBase(owner), mUnk08(0), mGimmick(gimmick), mUnk10(20) {
-    owner->mUnk560 = 0x81;
+    owner->mCtrlModeSub = 0x81;
     atn::Model& model = mOwner->mModel;
     model.mUnk34C = 1;
     model.SetUnk20(0, 1.0f);

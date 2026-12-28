@@ -62,7 +62,7 @@ void DialogHead::fn_802254B0(float top, float bottom) {
     param.mCamera = camera;
     mModel.fn_80095F10(mFadeParam);
     for (unsigned int i = 0; i < 8; i++) {
-        Protector*& part = mUnk680[i];
+        Protector*& part = mProtectorParts[i];
         if (part != 0 && part->mKind < 4) {
             part->mModel.fn_80095F10(mFadeParam);
         }
@@ -97,7 +97,7 @@ bool DialogHead::Query() {
         }
         mModel.fn_80094BD8(4);
         for (unsigned int i = 0; i < 8; i++) {
-            Protector*& part = mUnk680[i];
+            Protector*& part = mProtectorParts[i];
             if (part != 0 && part->mKind < 4) {
                 part->mModel.fn_80094BD8(4);
             }
@@ -157,7 +157,7 @@ void DialogHead::LoopExecute() {
     mModel.UpdateMotion(1);
     mModel.CalcMatrixStack(0);
     fn_80148B38(1.0f);
-    mModel.GetNodeMatrix(mUnk524);
+    mModel.GetNodeMatrix(mReferenceNodeNo);
     mCamera.SetAspectRate(atn::GraphicsDevice::instance_->GetAspect());
     mCamera.SetAngleOfView(GetSettings().mCamAngleOfView);
     mCamera.SetTarget(mHeadPosition + mCameraOffset + GetSettings().mCamTarget);
@@ -171,7 +171,7 @@ void DialogHead::LoopExecute() {
     int kind = mFadeRate >= 0.9f ? 1 : 4;
     mModel.fn_80094BD8(kind);
     for (unsigned int i = 0; i < 8; i++) {
-        Protector*& part = mUnk680[i];
+        Protector*& part = mProtectorParts[i];
         if (part != 0 && part->mKind < 4) {
             part->mModel.fn_80094BD8(kind);
         }
@@ -195,7 +195,7 @@ void DialogHead::VFunc04(atn::RenderManager* pParam) {
     pParam->SetCamera(mCamera);
     GetModel()->VFunc04(pParam);
     for (unsigned int i = 0; i < 8; i++) {
-        Protector*& part = mUnk680[i];
+        Protector*& part = mProtectorParts[i];
         if (part != 0 && IsPartVisible(i) && part->mKind < 4) {
             part->GetModel()->VFunc04(pParam);
         }
@@ -224,7 +224,7 @@ void DialogHead::Render(atn::RenderManager* pParam) {
                                                 GetSettings().mViewSize.x, GetSettings().mViewSize.y);
     GetModel()->Render(pParam);
     for (unsigned int i = 0; i < 8; i++) {
-        Protector*& part = mUnk680[i];
+        Protector*& part = mProtectorParts[i];
         if (part != 0 && IsPartVisible(i) && part->mKind < 4) {
             part->GetModel()->Render(pParam);
         }

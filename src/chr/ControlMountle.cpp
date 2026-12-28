@@ -18,13 +18,13 @@ namespace chr {
 
 ControlMountle::ControlMountle(CharaTask* owner, const atn::Vector3& a, float b)
     : ControlBase(owner) {
-    mOwner->SetUnk560(3);
+    mOwner->SetCtrlModeSub(3);
     atn::Model* model = mOwner->GetModel();
     mUnk08 = a;
     mUnk20 = b;
     mOwner->SetRotation(atn::GetRotationFromDirection(a));
     mUnk14 = mOwner->GetPosition();
-    if (mOwner->GetUnk12A4_80() != 0) {
+    if (mOwner->GetHide() != 0) {
         mOwner->fn_801539E0();
     }
     model->SetUnk34C(1);
@@ -48,7 +48,7 @@ int ControlMountle::VFunc01() {
     }
     if (model->GetMotionFrame(0) <= mUnk24) {
         atn::ColliEntry entry;
-        float radius = mOwner->mUnk614.mRadius;
+        float radius = mOwner->mColliSphere.mRadius;
         atn::Vector3 start(mOwner->GetPosition());
         atn::Vector3 position(mOwner->GetPosition());
         position += mUnk08 * 1.0f * atn::RenderConfig::instance_->GetFrameStep();
@@ -106,9 +106,9 @@ void ControlMountleQuadruped::VFunc22() {
 }
 
 ControlGuardMountle::ControlGuardMountle(CharaTask* owner, const atn::Vector3& position) : ControlBase(owner) {
-    mOwner->SetUnk560(0x2D);
+    mOwner->SetCtrlModeSub(0x2D);
     atn::Model* model = mOwner->GetModel();
-    mOwner->SetUnk12A7_20(0);
+    mOwner->SetGuard(0);
     mOwner->SetUnk12A7_10(0);
     mOwner->fn_801446F0();
     mUnk08 = position;
@@ -145,7 +145,7 @@ int ControlGuardMountle::VFunc01() {
     if (model->GetMotionFrame(0) < model->GetMotionEndFrame(0)) {
         atn::ColliEntry entry;
         if (model->GetMotionFrame(0) < 19.0f) {
-            float radius = mOwner->mUnk614.mRadius;
+            float radius = mOwner->mColliSphere.mRadius;
             atn::Vector3 start(mOwner->GetPosition());
             atn::Vector3 position(mOwner->GetPosition());
             position += mUnk08 * mUnk20 * atn::RenderConfig::instance_->GetFrameStep() * model->GetMotionSpeed(0);
@@ -172,14 +172,14 @@ int ControlGuardMountle::VFunc01() {
                                                mOwner->GetColliCapsule(), 0);
         atn::Vector3 position;
         position = entry.mPosition;
-        position -= mOwner->GetUnk5A4();
+        position -= mOwner->GetColliOffset();
         position.y -= sphere.mRadius;
         mOwner->SetPosition(position);
         if (isHit != 0 && before.y - position.y < 0.95f * -move.y) {
             move.y = 0.0f;
             mUnk24 = 0.0f;
         }
-        mOwner->SetUnk574(move);
+        mOwner->SetVelocity(move);
         return 0;
     }
     if (mOwner->mPrevCtrlMode == 2) {
@@ -203,9 +203,9 @@ atn::Vector3 ControlGuardMountle::VFunc03() const {
 ControlWallMountle::ControlWallMountle(CharaTask* owner, const atn::Vector3& direction, const atn::Vector3& position,
                                        int a)
     : ControlBase(owner) {
-    mOwner->SetUnk560(0x2D);
+    mOwner->SetCtrlModeSub(0x2D);
     atn::Model* model = mOwner->GetModel();
-    mOwner->SetUnk12A7_20(0);
+    mOwner->SetGuard(0);
     mOwner->SetUnk12A7_10(0);
     mOwner->fn_801446F0();
     model->SetMotion(0, 0x213, 0.0f, 0, 0, 0.1f, 1);
@@ -277,9 +277,9 @@ atn::Vector3 ControlWallMountle::VFunc03() const { return mOwner->GetPosition();
 
 ControlJump::ControlJump(CharaTask* owner, const atn::Vector3& a, const atn::Vector3& b)
     : ControlBase(owner), mUnk34(0.0f) {
-    mOwner->SetUnk560(0x2D);
+    mOwner->SetCtrlModeSub(0x2D);
     atn::Model* model = mOwner->GetModel();
-    mOwner->SetUnk12A7_20(0);
+    mOwner->SetGuard(0);
     mOwner->SetUnk12A7_10(0);
     mOwner->fn_801446F0();
     model->SetMotion(0, 0x214, 0.0f, 0, 1, 0.1f, 1);
@@ -300,10 +300,10 @@ ControlJump::ControlJump(CharaTask* owner, const atn::Vector3& a, const atn::Vec
     }
     mUnk30 = isWall;
     if (!mUnk30) {
-        mOwner->SetUnk570(mUnk2C);
-        mOwner->SetUnk6B8(move);
+        mOwner->SetInertia(mUnk2C);
+        mOwner->SetPushVelocity(move);
     } else {
-        mOwner->mUnk570 = 1.0f;
+        mOwner->mInertia = 1.0f;
     }
     mOwner->SetRotation(atn::GetRotationFromDirection(mUnk08));
 }
@@ -378,7 +378,7 @@ int ControlJump::VFunc01() {
     if (model->GetMotionFrame(0) > 25.0f) {
         model->SetMotionSpeed(0, 1.5f);
     } else if (model->GetMotionFrame(0) > 11.0f) {
-        if (mOwner->mUnk574.y < -0.01f) {
+        if (mOwner->mVelocity.y < -0.01f) {
             model->SetMotionSpeed(0, MAX(0.1f, model->GetMotionSpeed(0) - 0.1f));
         } else {
             model->SetMotionSpeed(0, 1.0f);

@@ -160,7 +160,7 @@ void Unk558C::fn_8056B55C(CharaTask* chara, const atn::Matrix3x4& inverse) {
         ReplayChara& entry = mCharas[mCharaNum];
         entry.mChara = chara;
         entry.mLodNo = model.GetLodNo();
-        entry.mArmsNo = chara->mUnk674;
+        entry.mArmsNo = chara->mArmsNo;
         entry.mMotionNum = model.mUnk34C;
         entry.mMatrix = inverse * model.mUnk008.mMtx;
         entry.fn_8056BAA8(model);
@@ -168,7 +168,7 @@ void Unk558C::fn_8056B55C(CharaTask* chara, const atn::Matrix3x4& inverse) {
         const atn::MotionBuffer& reference = buffer[model.GetNodeNoByName("reference", 0)];
         entry.mReference = reference.mTranslation;
         entry.mUnk86 = reference.mUnk00;
-        entry.mAngle = FloatToHalf(atn::NormalizeAngle(atn::GetRotationFromDirection(chara->mUnkFA4).y - chara->mRotation.y));
+        entry.mAngle = FloatToHalf(atn::NormalizeAngle(atn::GetRotationFromDirection(chara->mAimDirection).y - chara->mRotation.y));
         entry.mIsTwist = chara->IsUnkM();
         mCharaNum++;
     }
@@ -270,7 +270,7 @@ void ReplayFrame::fn_8056CB24(CharaTask* chara, const atn::Matrix3x4& inverse) {
         ReplayChara& entry = mCharas[mCharaNum];
         entry.mChara = chara;
         entry.mLodNo = model.GetLodNo();
-        entry.mArmsNo = chara->mUnk674;
+        entry.mArmsNo = chara->mArmsNo;
         entry.mMotionNum = model.mUnk34C;
         entry.mMatrix = inverse * model.mUnk008.mMtx;
         entry.fn_8056BAA8(model);
@@ -278,7 +278,7 @@ void ReplayFrame::fn_8056CB24(CharaTask* chara, const atn::Matrix3x4& inverse) {
         const atn::MotionBuffer& reference = buffer[model.GetNodeNoByName("reference", 0)];
         entry.mReference = reference.mTranslation;
         entry.mUnk86 = reference.mUnk00;
-        entry.mAngle = FloatToHalf(atn::NormalizeAngle(atn::GetRotationFromDirection(chara->mUnkFA4).y - chara->mRotation.y));
+        entry.mAngle = FloatToHalf(atn::NormalizeAngle(atn::GetRotationFromDirection(chara->mAimDirection).y - chara->mRotation.y));
         entry.mIsTwist = chara->IsUnkM();
         mCharaNum++;
     }

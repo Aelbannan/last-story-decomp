@@ -51,7 +51,7 @@ Em309GhoulSimple::Em309GhoulSimple(atn::Task* parent, const gs::NpcSetPoint* poi
     mAttackLong.mChargeTime = 30;
     mAttackRolling.mSkillId = 1613;
     mAttackRolling.mCoolTime = 0;
-    mUnk12A5_40 = 1;
+    mBoss = 1;
 }
 
 bool Em309GhoulSimple::Query() {
@@ -69,7 +69,7 @@ bool Em309GhoulSimple::Query() {
         if (IsLoading()) {
             return false;
         }
-        if (mUnk1438 != 0 && !mUnk1438->IsQueriedTask()) {
+        if (mGimmick != 0 && !mGimmick->IsQueriedTask()) {
             return false;
         }
         if (mSk030bEfp.IsLoading()) {
@@ -78,9 +78,9 @@ bool Em309GhoulSimple::Query() {
         if (mUnk163C.IsLoading()) {
             return false;
         }
-        if (mUnk1438 != 0) {
-            mUnk1438->SetTaskPause(0);
-            mUnk1438->FreezeTask();
+        if (mGimmick != 0) {
+            mGimmick->SetTaskPause(0);
+            mGimmick->FreezeTask();
         }
         if (mSummonHp > 0.0f && mSummonEnemy.size() != 0) {
             mCanSummon = 1;
@@ -156,7 +156,7 @@ void Em309GhoulSimple::fn_80306078(const char* text, unsigned int size) {
 }
 
 void Em309GhoulSimple::LoopExecute() {
-    if (!mUnk12A7_04 || !IsUnkD()) {
+    if (!mRemote || !IsUnkD()) {
         vfunc63();
     }
     if (mAttackNormal.mCoolTimer > 0) {
@@ -176,9 +176,9 @@ void Em309GhoulSimple::LoopExecute() {
     atn::Vector3 rotation(mRotation);
     if (mActionMode == 12) {
         if (mAction.mState == 0) {
-            mPosition.y += mUnk5B0 * (mModel.GetMotionFrame(0) / mModel.GetMotionEndFrame(0));
+            mPosition.y += mCollisionRadius * (mModel.GetMotionFrame(0) / mModel.GetMotionEndFrame(0));
         } else {
-            mPosition.y += mUnk5B0;
+            mPosition.y += mCollisionRadius;
             mMoveRotation.x += -(float)M_PI / 6.0f;
             mRotation.x = mMoveRotation.x;
         }
@@ -264,7 +264,7 @@ inline void Em309GhoulSimple::SetAttackDirection() {
 }
 
 void Em309GhoulSimple::SetActionMode(int mode) {
-    if (mUnk12A7_04) {
+    if (mRemote) {
         return;
     }
     int prevMode = mActionMode;
@@ -359,7 +359,7 @@ void Em309GhoulSimple::vfunc63() {
                 }
             } else {
                 int ctrlMode = mTarget->mCtrlMode;
-                int programMode = mTarget->mUnk560;
+                int programMode = mTarget->mCtrlModeSub;
                 fn_805A45FC(50.0f, 360.0f, 0.0f);  // the result is not used
                 if (mAction.mTimer % 10 == 0 && mAttackLong.mCoolTimer <= 0 && ctrlMode == 6 &&
                     (programMode == 29 || programMode == 13)) {
@@ -630,30 +630,30 @@ void Em309GhoulSimple::vfunc64() {
 }
 
 void Em309GhoulSimple::UpdateCollision() {
-    mUnk614.mRadius = mUnk5B0;
-    mUnk614.mCenter = mPosition + mUnk5A4;
-    mUnk614.mCenter.y += mUnk614.mRadius;
-    atn::Vector3 start(mUnk614.mCenter);
+    mColliSphere.mRadius = mCollisionRadius;
+    mColliSphere.mCenter = mPosition + mColliOffset;
+    mColliSphere.mCenter.y += mColliSphere.mRadius;
+    atn::Vector3 start(mColliSphere.mCenter);
     atn::Vector3 end;
     int spine = mModel.GetNodeNoByName("spine1", 0);
     if (spine > -1) {
         end = mModel.mUnk008.mNodeMtx[spine].GetTranslation();
     } else {
         end = start;
-        end.y += mUnk5B4 - 2.0f * mUnk614.mRadius;
+        end.y += mCollisionHeight - 2.0f * mColliSphere.mRadius;
     }
-    mColliCapsule.Set(start, end, mUnk614.mRadius);
+    mColliCapsule.Set(start, end, mColliSphere.mRadius);
 }
 
 void Em309GhoulSimple::InitDamageSphere() {
     DamageSphere sphere;
     mDamageSpheres.clear();
-    sphere.mRadius = mUnk5B0;
-    sphere.mPosition = mPosition + mUnk5A4;
+    sphere.mRadius = mCollisionRadius;
+    sphere.mPosition = mPosition + mColliOffset;
     sphere.mPosition.y += sphere.mRadius;
     mDamageSpheres.push_back(sphere);
     mDamageSpheres.push_back(sphere);
-    mUnk12A8_20 = 0;
+    mHasBodyDamageSphere = 0;
 }
 
 void Em309GhoulSimple::UpdateDamageSphere() {

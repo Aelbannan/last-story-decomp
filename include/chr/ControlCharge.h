@@ -90,7 +90,7 @@ public:
 
 private:
     int mUnk08;    // +0x08, hit id
-    float mUnk0C;  // +0x0C, mUnk56C of the owner
+    float mUnk0C;  // +0x0C, mTurnRate of the owner
 };
 
 // Moves the goal of an attack to a place that the owner can reach from the start (0x801A4E08).

@@ -32,7 +32,7 @@ static inline float Abs(float value) {
 inline void Em203GreaterDaemonRedMp::ResetAction() {
     mActionState = 0;
     mActionTimer = 0;
-    mUnk590 = BattleTask::instance_->GetHitId();
+    mHitId = BattleTask::instance_->GetHitId();
     mHoverRate = 0.0f;
     mChargeTimer = 0;
 }
@@ -52,8 +52,8 @@ inline void Em203GreaterDaemonRedMp::StartGroundWait() {
     mActionMode = 13;
     ResetAction();
     SetControlMode(6);
-    mUnk560 = 4;
-    mUnk590 = BattleTask::instance_->GetHitId();
+    mCtrlModeSub = 4;
+    mHitId = BattleTask::instance_->GetHitId();
     mModel.mUnk34C = 1;
     mModel.mMotionSets[0].mUnk20 = 1.0f;
     mModel.SetMotionSpeed(0, 1.0f);
@@ -75,8 +75,8 @@ inline void Em203GreaterDaemonRedMp::StartLaser() {
     mActionMode = 10;
     ResetAction();
     SetControlMode(6);
-    mUnk560 = 4;
-    mUnk590 = BattleTask::instance_->GetHitId();
+    mCtrlModeSub = 4;
+    mHitId = BattleTask::instance_->GetHitId();
     mModel.mUnk34C = 1;
     mModel.mMotionSets[0].mUnk20 = 1.0f;
     mModel.SetMotionSpeed(0, 1.5f);
@@ -94,7 +94,7 @@ inline void Em203GreaterDaemonRedMp::StartDeath() {
     mActionMode = 2;
     ResetAction();
     SetControlMode(6);
-    mUnk560 = 0x17;
+    mCtrlModeSub = 0x17;
     mModel.mUnk34C = 1;
     mModel.mMotionSets[0].mUnk20 = 1.0f;
     mModel.SetMotionSpeed(0, 1.0f);
@@ -110,8 +110,8 @@ inline bool Em203GreaterDaemonRedMp::IsChargeEnd() {
         return true;
     }
     mChargeTimer++;
-    mUnkFB8 = mChargeTimer;
-    mUnkFBC = mChargeSkill->mCastTime;
+    mChantFrame = mChargeTimer;
+    mChantTime = mChargeSkill->mCastTime;
     return false;
 }
 
@@ -128,7 +128,7 @@ Em203GreaterDaemonRedMp::Em203GreaterDaemonRedMp(atn::Task* parent, const gs::Np
       mSubDaemon(0), mSecondHalf(0), mSubDaemonCameraTimer(90), mSubDaemonCameraDone(0), mArrivalDone(0),
       mLaserCount(0), mHandledLaserCount(0), mDeathStarted(0), mDeathCameraTimer(0), mDebugDisp(0), mBulletSpeed(3.0f),
       mGrandTime(10), mGrandAttackTime(35), mGrandBreathTime(35) {
-    mUnk12A5_40 = 1;
+    mBoss = 1;
     Event::String path("database/chara/special/");
     Event::String name("db_em203_02_00.csv");
     atn::Csv csv(point->mUserData, strlen(point->mUserData));
@@ -315,7 +315,7 @@ bool Em203GreaterDaemonRedMp::Query() {
 }
 
 void Em203GreaterDaemonRedMp::LoopExecute() {
-    if (!mUnk12A7_04) {
+    if (!mRemote) {
         vfunc63();
     } else {
         if (mActionMode == 2) {
@@ -422,7 +422,7 @@ int Em203GreaterDaemonRedMp::vfunc65(AttackInfo& info) {
 }
 
 void Em203GreaterDaemonRedMp::DamagedSub(AttackInfo& info) {
-    if (!mUnk12A7_04) {
+    if (!mRemote) {
         if ((mStatus.mCondition & 0x20) == 0x20) {
             if (mDeathStarted == 0) {
                 StartDeath();
@@ -434,14 +434,14 @@ void Em203GreaterDaemonRedMp::DamagedSub(AttackInfo& info) {
 }
 
 void Em203GreaterDaemonRedMp::vfunc69() {
-    mUnk614.mRadius = mUnk5B0;
-    mUnk614.mCenter = mPosition + mUnk5A4;
-    mUnk614.mCenter.y += mUnk614.mRadius;
+    mColliSphere.mRadius = mCollisionRadius;
+    mColliSphere.mCenter = mPosition + mColliOffset;
+    mColliSphere.mCenter.y += mColliSphere.mRadius;
     atn::Vector3 start;
     atn::Vector3 end;
     start = (mModel.GetNodeMatrix("leftfoot")->GetTranslation() + mModel.GetNodeMatrix("rightfoot")->GetTranslation()) * 0.5f;
     end = mModel.GetNodeMatrix("head")->GetTranslation();
-    mColliCapsule.Set(start, end, mUnk614.mRadius);
+    mColliCapsule.Set(start, end, mColliSphere.mRadius);
 }
 
 void Em203GreaterDaemonRedMp::InitDamageSphere() {
@@ -467,7 +467,7 @@ void Em203GreaterDaemonRedMp::InitDamageSphere() {
     sphere.mRadius = 10.0f;
     sphere.mPosition = mModel.GetNodeMatrix("rightfoot")->GetTranslation();
     mDamageSpheres.push_back(sphere);
-    mUnk12A8_20 = 1;
+    mHasBodyDamageSphere = 1;
 }
 
 void Em203GreaterDaemonRedMp::UpdateDamageSphere() {
@@ -676,7 +676,7 @@ void Em203GreaterDaemonRedMp::fn_8029F3FC() {
 void Em203GreaterDaemonRedMp::fn_8029F738() {
     if (mActionState == 0) {
         SetControlMode(6);
-        mUnk560 = 0x1D;
+        mCtrlModeSub = 0x1D;
         if (IsChargeEnd() && mModel.GetMotionFrame(0) >= 28.0f) {
             SetControlMode(3);
             mActionState = 1;
@@ -712,7 +712,7 @@ void Em203GreaterDaemonRedMp::fn_8029F738() {
 void Em203GreaterDaemonRedMp::fn_8029FAC0() {
     if (mActionState == 0) {
         SetControlMode(6);
-        mUnk560 = 0x1D;
+        mCtrlModeSub = 0x1D;
         if (IsChargeEnd() && mModel.GetMotionFrame(0) >= 28.0f) {
             SetControlMode(3);
             mModel.mUnk34C = 1;
@@ -823,7 +823,7 @@ void Em203GreaterDaemonRedMp::fn_802A057C() {
         }
         if (mTackleID != 0 && mModel.GetMotionFrame(0) < 44.0f) {
             atn::Vector3 position(mModel.GetNodeMatrix("neck")->GetTranslation());
-            BattleTask::instance_->Explode(this, mTackleID, mUnk590, position, mRotation, 0.0f, 0, 30, -1, -1, 1.0f);
+            BattleTask::instance_->Explode(this, mTackleID, mHitId, position, mRotation, 0.0f, 0, 30, -1, -1, 1.0f);
         }
         break;
     }
@@ -845,9 +845,9 @@ void Em203GreaterDaemonRedMp::fn_802A0818() {
         (mModel.GetMotionFrame(0) > 56.0f && mModel.GetMotionFrame(0) < 60.0f)) {
         atn::Vector3 position(mModel.GetNodeMatrix("spine")->GetTranslation());
         position += GetFront() * 35.0f;
-        BattleTask::instance_->Attack(0, 0, this, mClawID, mUnk590, 0.0f, 30, -1);
+        BattleTask::instance_->Attack(0, 0, this, mClawID, mHitId, 0.0f, 30, -1);
     } else {
-        mUnk590 = BattleTask::instance_->GetHitId();
+        mHitId = BattleTask::instance_->GetHitId();
     }
 }
 
@@ -1006,7 +1006,7 @@ void Em203GreaterDaemonRedMp::fn_802A2070() {
         if (mActionTimer >= 120) {
             mColliCapsule.ClearFlags(1);
             mUnk12A4_02 = 1;
-            mUnk12A6_80 = 1;
+            mDeadDone = 1;
             SetTaskPause(1);
             Deactivate();
             GameTask* game = GameTask::instance_;
@@ -1028,8 +1028,8 @@ void Em203GreaterDaemonRedMp::fn_802A239C(int type) {
     }
     ResetAction();
     SetControlMode(6);
-    mUnk560 = 4;
-    mUnk590 = BattleTask::instance_->GetHitId();
+    mCtrlModeSub = 4;
+    mHitId = BattleTask::instance_->GetHitId();
     mModel.mUnk34C = 1;
     mModel.mMotionSets[0].mUnk20 = 1.0f;
     mModel.SetMotionSpeed(0, 1.5f);
@@ -1041,8 +1041,8 @@ void Em203GreaterDaemonRedMp::fn_802A2494() {
     mActionMode = 9;
     ResetAction();
     SetControlMode(6);
-    mUnk560 = 4;
-    mUnk590 = BattleTask::instance_->GetHitId();
+    mCtrlModeSub = 4;
+    mHitId = BattleTask::instance_->GetHitId();
     mModel.mUnk34C = 1;
     mModel.mMotionSets[0].mUnk20 = 1.0f;
     mModel.SetMotionSpeed(0, 1.5f);
@@ -1053,8 +1053,8 @@ void Em203GreaterDaemonRedMp::fn_802A254C() {
     mActionMode = 11;
     ResetAction();
     SetControlMode(6);
-    mUnk560 = 4;
-    mUnk590 = BattleTask::instance_->GetHitId();
+    mCtrlModeSub = 4;
+    mHitId = BattleTask::instance_->GetHitId();
     mModel.mUnk34C = 1;
     mModel.mMotionSets[0].mUnk20 = 1.0f;
     mModel.SetMotionSpeed(0, 1.0f);
@@ -1069,8 +1069,8 @@ void Em203GreaterDaemonRedMp::fn_802A2600() {
     mClawCount = 0;
     mTurnCount = 0;
     SetControlMode(6);
-    mUnk560 = 4;
-    mUnk590 = BattleTask::instance_->GetHitId();
+    mCtrlModeSub = 4;
+    mHitId = BattleTask::instance_->GetHitId();
     mModel.mUnk34C = 1;
     mModel.mMotionSets[0].mUnk20 = 1.0f;
     mModel.SetMotionSpeed(0, 1.0f);
@@ -1087,8 +1087,8 @@ void Em203GreaterDaemonRedMp::fn_802A2790() {
     mActionMode = 15;
     ResetAction();
     SetControlMode(6);
-    mUnk560 = 4;
-    mUnk590 = BattleTask::instance_->GetHitId();
+    mCtrlModeSub = 4;
+    mHitId = BattleTask::instance_->GetHitId();
     mModel.mUnk34C = 1;
     mModel.mMotionSets[0].mUnk20 = 1.0f;
     mModel.SetMotionSpeed(0, 1.0f);
@@ -1142,7 +1142,7 @@ void Em203GreaterDaemonRedMp::fn_802A2F48() {
 void Em203GreaterDaemonRedMp::fn_802A325C() {
     mActionMode = 17;
     ResetAction();
-    mUnk590 = BattleTask::instance_->GetHitId();
+    mHitId = BattleTask::instance_->GetHitId();
     mModel.mUnk34C = 1;
     mModel.mMotionSets[0].mUnk20 = 1.0f;
     mModel.SetMotionSpeed(0, 1.0f);
@@ -1172,7 +1172,7 @@ void Em203GreaterDaemonRedMp::fn_802A35B0(int next) {
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 10, 0.0f, 0, 0, 0.1f, 1);
     SetControlMode(6);
-    mUnk560 = 4;
+    mCtrlModeSub = 4;
     fn_802A42CC();
     mMoveDistance = mNextHoverPoint->mPosition - mPosition;
     mGroundTimer = 0;

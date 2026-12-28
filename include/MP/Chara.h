@@ -15,7 +15,7 @@ class Chara : public T {
 public:
     // Inlined in 0x804DE888.
     Chara(atn::Task* parent, int charaId) : T(parent, charaId), mUnk14B0(0), mUnk14B4(0) {
-        mUnk12A7_04 = 1;
+        mRemote = 1;
         if (BattleTask::instance_ != 0) {
             BattleTask::instance_->fn_801027A4(this);
         }
@@ -37,27 +37,27 @@ public:
             mActionMode = 2;
         }
         if (!mUnk14A8_02 || mActionMode == 2) {
-            if (mUnk14A8_02 && !GetUnk12A7_04() && mCtrlMode != 6) {
-                mUnk12A7_04 = 1;
+            if (mUnk14A8_02 && !GetRemote() && mCtrlMode != 6) {
+                mRemote = 1;
             }
             if (mActionMode == 2) {
                 if (!fn_8015EB2C() && mUnk14B4 == 0) {
                     ControlAction();
-                    mUnk1450 = 0;
-                } else if (mUnk1450 == 0) {
+                    mReviveTime = 0;
+                } else if (mReviveTime == 0) {
                     EventHookList::GetInstance()->Call(5, this, 0);
                     mColliCapsule.ClearFlags(1);
                     SetTaskPause(1);
                     mUnk14B4 = 1;
-                    mUnk1450 = 1;
+                    mReviveTime = 1;
                 }
             } else {
                 mUnk14B4 = 0;
             }
             fn_8014C540();
-            fn_800EE5AC(mUnk648);
-            if (mUnk64C != 0) {
-                fn_800EE5AC(mUnk64C);
+            fn_800EE5AC(mMainArms);
+            if (mSubArms != 0) {
+                fn_800EE5AC(mSubArms);
             }
             Update();
         } else {

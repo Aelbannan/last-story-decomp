@@ -138,7 +138,7 @@ void FloatingBox::LoopExecute() {
                 mUnk84C = mUnk848;
                 mUnk854.push_back(player);
             }
-            if (player->GetUnk570() > 0.5f) {
+            if (player->GetInertia() > 0.5f) {
                 mUnk84C = mUnk848;
             }
         }

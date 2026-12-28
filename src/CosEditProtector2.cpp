@@ -370,7 +370,7 @@ void CosEditProtector::fn_801D6560() {
             int no = mUnk137C[0][mUnk80].mUnk04;
             db::CostumeEditInfo* info = fn_801CE7E8(category);
             CostumeEditParam* param = fn_801CE87C(category);
-            Protector* protector = GetEditChara()->mUnk48->GetUnk680(category);
+            Protector* protector = GetEditChara()->mUnk48->GetProtectorParts(category);
             db::OptionList* list = fn_8020DB18(protector->mParam->mType, category);
             if (param != 0 && list != 0) {
                 db::OptionName& option = list->mOptions[no];

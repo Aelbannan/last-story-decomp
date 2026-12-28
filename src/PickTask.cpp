@@ -60,7 +60,7 @@ void PickTask::LoopExecute() {
         return;
     }
 
-    bool playerFlag = player->GetUnk12A4_80() == 1;
+    bool playerFlag = player->GetHide() == 1;
     memset(mFlags, 0, sizeof(mFlags));
 
     int charaNum = MIN(BattleTask::instance_->GetCharaNum(), CHARA_MAX);
@@ -88,7 +88,7 @@ void PickTask::LoopExecute() {
 
                     if (distSq < sightRadius * sightRadius) {
                         if (diff.Dot(chara->GetFront()) >= 0.5f &&
-                            (!other->mUnk12A4_80 || diff.Dot(other->GetFront()) > 0.0f)) {
+                            (!other->mHide || diff.Dot(other->GetFront()) > 0.0f)) {
                             if (lbl_8087EE98->FindSegmentHitPosition(0, chara->mColliCapsule.mShape.mEnd,
                                                                      other->mColliCapsule.mShape.mEnd, 0x80000000, 0, 0) == 0) {
                                 mFlags[i][j] |= 1;
@@ -143,7 +143,7 @@ void PickTask::LoopExecute() {
                 for (unsigned int j = 0; j < scene->mAiAreaList.size(); j++) {
                     const gs::AiArea& area = scene->mAiAreaList[j];
                     if (area.mUnk24 == pick.mSafeAreaId || area.mUnk24 == pick.mUnsafeAreaId) {
-                        const atn::Sphere& sphere = chara->mUnk614;
+                        const atn::Sphere& sphere = chara->mColliSphere;
                         atn::ColliBoxBound box;
                         box.mMatrix.SetIdentity();
                         box.mMatrix.RotateY(area.mRotationY);
@@ -207,7 +207,7 @@ void PickTask::LoopExecute() {
             toPlayer.Normalize();
         }
 
-        float nearRadius = 5.0f + (chara->GetUnk5B0() + player->GetUnk5B0());
+        float nearRadius = 5.0f + (chara->GetCollisionRadius() + player->GetCollisionRadius());
         int isInactive = pick.fn_8011D21C() == 1;
         bool isAlertState = 4 <= pick.mState && pick.mState <= 6;
         bool isState4Or5 = 4 <= pick.mState && pick.mState <= 5;
@@ -217,7 +217,7 @@ void PickTask::LoopExecute() {
         int spottedByAlly = 0;
         int spottedPlayer = 0;
 
-        if (player->mCtrlMode == 6 && (player->GetUnk560() == 6 || player->GetUnk560() == 7)) {
+        if (player->mCtrlMode == 6 && (player->GetCtrlModeSub() == 6 || player->GetCtrlModeSub() == 7)) {
             playerFlag = true;
             seesPlayer = 0;
             inNear = false;
@@ -226,7 +226,7 @@ void PickTask::LoopExecute() {
 
         if (isInactive == 0) {
             chara->mUnk14A8_04 = 0;
-            if (player->mUnk12A4_10 && seesPlayer != 0) {
+            if (player->mAttractHate && seesPlayer != 0) {
                 spottedPlayer = 1;
             } else if (!isState4Or5) {
                 for (int j = 0; j < charaNum; j++) {

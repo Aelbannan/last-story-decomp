@@ -64,7 +64,7 @@ static inline float GetSide(const atn::Vector2& a, const atn::Vector2& b, const 
 
 void Em206EggMonster::EndAction() {
     mActionTimer = 0;
-    mUnk590 = BattleTask::instance_->GetHitId();
+    mHitId = BattleTask::instance_->GetHitId();
     mActionMode = 0;
     SetControlMode(3);
     atn::EffectManager::instance_->GroupClear(this, 1000, 0);
@@ -87,7 +87,7 @@ Em206EggMonster::Em206EggMonster(atn::Task* parent, int charaId)
     : EnemyTask(parent, charaId), mWebActive(0), mUnk14D4(0), mWebTimer(0), mWebTarget(0), mTarget(0), mPrevTarget(0),
       mUnk158C(0), mActionTimer(0), mUnk1594(0), mEnemyGroupIndex(0), mUnk15CC(-1), mQueryStep(0), mUnk15F4(0), mUnk15F8(0),
       mGlowTimer(0), mUnk1700(0), mDebugDisp(0) {
-    mUnk12A5_40 = 1;
+    mBoss = 1;
     mStatus.mBaseParam.mFlags |= 0x10;
     atn::Color ambient(0.0f, 0.0f, 0.0f, 1.0f);
     atn::Color diffuse(1.0f, 1.0f, 1.0f, 1.0f);
@@ -125,7 +125,7 @@ Em206EggMonster::Em206EggMonster(atn::Task* parent, int charaId)
     mMoveSpeed = 0.15f;
     mNormalParam = mParam;
     mWeakParam = db::GetCharaParam("em_dg004Boss_B");
-    mUnk14A8_80 = 1;
+    mUseHateLinePosition = 1;
 }
 
 bool Em206EggMonster::Query() {
@@ -146,7 +146,7 @@ bool Em206EggMonster::Query() {
         mTailCapsule.ClearFlags(0x80000000);
         UpdateParts();
         mPointMove.mMovePointType = 1;
-        mUnk56C = 0.03f;
+        mTurnRate = 0.03f;
         return true;
     }
     return false;
@@ -158,12 +158,12 @@ void Em206EggMonster::UpdateParts() {
     atn::Vector3 tail1 = mModel.GetNodeMatrix("tail1")->GetTranslation();
     atn::Vector3 tail3 = mModel.GetNodeMatrix("tail3")->GetTranslation();
     mTailCapsule.Set(tail1, tail3, 15.0f);
-    mUnk148C = mModel.GetNodeMatrix("ef_eye")->GetTranslation();
-    mUnk1498 = 0.01f;
+    mHateLinePosition = mModel.GetNodeMatrix("ef_eye")->GetTranslation();
+    mHateLineRadius = 0.01f;
 }
 
 void Em206EggMonster::LoopExecute() {
-    mUnk500.x = 0.03f;
+    mMotionSpeeds.x = 0.03f;
     if (mQueryStep == 0) {
         for (int i = 0; i < 3; i++) {
             for (int j = 0; j < 3; j++) {
@@ -210,7 +210,7 @@ void Em206EggMonster::LoopExecute() {
                 if (GameTask::instance_->GetLocalFlag(0xF8) == 0) {
                     GameTask::instance_->SetLocalFlag(0xF8, 1);
                 }
-                BattleTask::Order()->Explode(this, db::GetSkill(0x57C), mUnk590, mPosition, mRotation, 0.0f, 0, 30,
+                BattleTask::Order()->Explode(this, db::GetSkill(0x57C), mHitId, mPosition, mRotation, 0.0f, 0, 30,
                                                -1, -1, 1.0f);
             }
             if (mModel.GetMotionFrame(0) >= 50.1f && mModel.GetMotionFrame(0) <= 51.0f &&
@@ -261,7 +261,7 @@ void Em206EggMonster::LoopExecute() {
             break;
         }
     }
-    if (PlayerManager::instance_->GetCharaTop()->mUnk12A4_10) {
+    if (PlayerManager::instance_->GetCharaTop()->mAttractHate) {
         if (GameTask::instance_->GetLocalFlag(0xFD) == 0) {
             GameTask::instance_->SetLocalFlag(0xFD, 1);
         }
@@ -400,7 +400,7 @@ void Em206EggMonster::Damaged(AttackInfo& info, int a) {
             if (((float)mStatus.mHP / mStatus.mBaseParam.mMaxHP < 0.85f || mUnk15F8 >= 3) &&
                 GameTask::instance_->mUnk5694 == 0) {
                 mActionTimer = 0;
-                mUnk590 = BattleTask::instance_->GetHitId();
+                mHitId = BattleTask::instance_->GetHitId();
                 mActionMode = 7;
                 mModel.mUnk34C = 1;
                 mModel.mMotionSets[0].mUnk20 = 1.0f;
@@ -412,7 +412,7 @@ void Em206EggMonster::Damaged(AttackInfo& info, int a) {
                 StartWeakPoint();
             } else {
                 mActionTimer = 0;
-                mUnk590 = BattleTask::instance_->GetHitId();
+                mHitId = BattleTask::instance_->GetHitId();
                 mActionMode = 6;
                 mModel.mUnk34C = 1;
                 mModel.mMotionSets[0].mUnk20 = 1.0f;
@@ -450,7 +450,7 @@ void Em206EggMonster::DamagedSub(AttackInfo& info) {
         float rate = (float)mStatus.mHP / mStatus.mBaseParam.mMaxHP;
         if (rate < 0.5f && GameTask::instance_->mUnk5694 == 0) {
             mActionTimer = 0;
-            mUnk590 = BattleTask::instance_->GetHitId();
+            mHitId = BattleTask::instance_->GetHitId();
             mActionMode = 8;
             mModel.mUnk34C = 1;
             mModel.mMotionSets[0].mUnk20 = 1.0f;
@@ -512,9 +512,9 @@ void Em206EggMonster::fn_802C2BCC() {
             }
         }
     } else if (mCtrlMode == 6) {
-        if (mUnk560 == 4) {
-            mUnk580 = 0.0f;
-            mUnk584 = 0.0f;
+        if (mCtrlModeSub == 4) {
+            mTurnTwist = 0.0f;
+            mLeanTwist = 0.0f;
         } else {
             fn_8013A258();
             return;
@@ -525,7 +525,7 @@ void Em206EggMonster::fn_802C2BCC() {
 
 void Em206EggMonster::StartWalk() {
     mActionTimer = 0;
-    mUnk590 = BattleTask::instance_->GetHitId();
+    mHitId = BattleTask::instance_->GetHitId();
     mActionMode = 1;
     SetControlMode(3);
     mUnk158C = -1;
@@ -542,10 +542,10 @@ void Em206EggMonster::StartWalk() {
 
 void Em206EggMonster::StartSwing() {
     mActionTimer = 0;
-    mUnk590 = BattleTask::instance_->GetHitId();
+    mHitId = BattleTask::instance_->GetHitId();
     mActionMode = 2;
     SetControlMode(6);
-    mUnk560 = 4;
+    mCtrlModeSub = 4;
     mModel.mUnk34C = 1;
     mModel.mMotionSets[0].mUnk20 = 1.0f;
     mModel.SetMotionSpeed(0, 1.0f);
@@ -555,7 +555,7 @@ void Em206EggMonster::StartSwing() {
 
 void Em206EggMonster::StartJump() {
     mActionTimer = 0;
-    mUnk590 = BattleTask::instance_->GetHitId();
+    mHitId = BattleTask::instance_->GetHitId();
     mActionMode = 4;
     mModel.mUnk34C = 1;
     mModel.mMotionSets[0].mUnk20 = 1.0f;
@@ -580,7 +580,7 @@ void Em206EggMonster::SetGoal() {
 
 void Em206EggMonster::StartRun() {
     mActionTimer = 0;
-    mUnk590 = BattleTask::instance_->GetHitId();
+    mHitId = BattleTask::instance_->GetHitId();
     mActionMode = 10;
     mModel.mUnk34C = 1;
     mModel.mMotionSets[0].mUnk20 = 1.0f;
@@ -590,7 +590,7 @@ void Em206EggMonster::StartRun() {
 
 void Em206EggMonster::StartCall() {
     mActionTimer = 0;
-    mUnk590 = BattleTask::instance_->GetHitId();
+    mHitId = BattleTask::instance_->GetHitId();
     mActionMode = 5;
     mModel.mUnk34C = 1;
     mModel.mMotionSets[0].mUnk20 = 1.0f;
@@ -756,7 +756,7 @@ void Em206EggMonster::fn_802C42D4() {
     if (mModel.GetMotionFrame(0) >= 57.0f && mModel.GetMotionFrame(0) <= 63.0f) {
         const db::Skill* skill = mUnk1700 != 0 ? db::GetSkill(0x582) : db::GetSkill(0x578);
         CalcBaseMatrix();
-        BattleTask::instance_->Attack(0, 0, this, skill, mUnk590, 0.0f, 30, -1);
+        BattleTask::instance_->Attack(0, 0, this, skill, mHitId, 0.0f, 30, -1);
     } else if (mModel.GetMotionFrame(0) >= 71.0f && mModel.GetMotionFrame(0) <= 76.0f) {
         mModel.SetMotionSpeed(0, 0.3f);
     } else if (fabsf(mModel.GetMotionFrame(0) - 1.0f) < FLT_EPSILON) {
@@ -797,7 +797,7 @@ void Em206EggMonster::ControlEndNearTarget() {
     if ((mTarget->mPosition - mPosition).GetNormalize().GetLength() < 70.0f ||
         mTarget == PlayerManager::instance_->GetCharaTop()) {
         mActionMode = 0;
-        if (mCtrlMode == 6 && mUnk560 == 4) {
+        if (mCtrlMode == 6 && mCtrlModeSub == 4) {
             SetControlMode(3);
         }
     }
@@ -814,14 +814,14 @@ void Em206EggMonster::fn_802C4480() {
         lbl_8087EE98->FindSphereHit(&entry, shape.mCenter, move, shape.mRadius, 0x80000000, &mColliCapsule, 0);
         atn::Vector3 position;
         position = entry.mPosition;
-        position -= mUnk5A4;
+        position -= mColliOffset;
         position.y -= shape.mRadius;
         mPosition = position;
     }
     if (mModel.GetMotionFrame(0) >= 36.0f && mModel.GetMotionFrame(0) <= 60.0f) {
         const db::Skill* skill = mUnk1700 != 0 ? db::GetSkill(0x584) : db::GetSkill(0x57A);
         CalcBaseMatrix();
-        BattleTask::instance_->Attack(0, 0, this, skill, mUnk590, 0.0f, 30, -1);
+        BattleTask::instance_->Attack(0, 0, this, skill, mHitId, 0.0f, 30, -1);
     }
 }
 
@@ -840,7 +840,7 @@ void Em206EggMonster::vfunc57() {
             mNeckSphere.ClearFlags(1);
             mTailCapsule.ClearFlags(1);
             mUnk12A4_02 = 1;
-            mUnk12A6_80 = 1;
+            mDeadDone = 1;
             Deactivate();
             GameTask::instance_->SetLocalFlag(0xF9, 1);
             game->mCamera.mTarget = 0;
@@ -859,10 +859,10 @@ void Em206EggMonster::vfunc57() {
 
 void Em206EggMonster::fn_802C4858() {
     mActionTimer = 0;
-    mUnk590 = BattleTask::instance_->GetHitId();
+    mHitId = BattleTask::instance_->GetHitId();
     mActionMode = 3;
     SetControlMode(6);
-    mUnk560 = 4;
+    mCtrlModeSub = 4;
     mModel.mUnk34C = 1;
     mModel.mMotionSets[0].mUnk20 = 1.0f;
     mModel.SetMotionSpeed(0, 1.0f);
@@ -877,7 +877,7 @@ void Em206EggMonster::fn_802C4858() {
 
 void Em206EggMonster::fn_802C4B70() {
     mActionTimer = 0;
-    mUnk590 = BattleTask::instance_->GetHitId();
+    mHitId = BattleTask::instance_->GetHitId();
     ClearConditionEffect();
     fn_80178A6C();
     fn_8015495C(0, 1, 1, 1);
@@ -932,35 +932,35 @@ void Em206EggMonster::fn_802C4E80(int damage, float distance, float angle) {
 
 void Em206EggMonster::InitDamageSphere() {
     DamageSphere sphere;
-    sphere.mPosition = mPosition + mUnk5A4;
+    sphere.mPosition = mPosition + mColliOffset;
     sphere.mPosition.y += 5.0f;
-    sphere.mRadius = mUnk5B0;
+    sphere.mRadius = mCollisionRadius;
     mDamageSpheres.push_back(sphere);
-    sphere.mPosition = mModel.GetNodeMatrix("head")->GetTranslation() + mUnk5A4;
+    sphere.mPosition = mModel.GetNodeMatrix("head")->GetTranslation() + mColliOffset;
     sphere.mPosition.y += 3.0f;
-    sphere.mRadius = mUnk5B0;
-    sphere.mUnk00 = 4;
-    sphere.mUnk00 |= 8;
+    sphere.mRadius = mCollisionRadius;
+    sphere.mFlags = 4;
+    sphere.mFlags |= 8;
     mDamageSpheres.push_back(sphere);
-    sphere.mPosition = mModel.GetNodeMatrix("spine1")->GetTranslation() + mUnk5A4;
-    sphere.mRadius = mUnk5B0;
-    sphere.mUnk00 = 4;
-    sphere.mUnk00 |= 10;
+    sphere.mPosition = mModel.GetNodeMatrix("spine1")->GetTranslation() + mColliOffset;
+    sphere.mRadius = mCollisionRadius;
+    sphere.mFlags = 4;
+    sphere.mFlags |= 10;
     mDamageSpheres.push_back(sphere);
-    mUnk12A8_20 = 0;
+    mHasBodyDamageSphere = 0;
 }
 
 void Em206EggMonster::UpdateDamageSphere() {
     if (mDamageSpheres.empty()) {
         return;
     }
-    mDamageSpheres[0].mPosition = mPosition + mUnk5A4;
+    mDamageSpheres[0].mPosition = mPosition + mColliOffset;
     mDamageSpheres[0].mPosition.y += mDamageSpheres[0].mRadius;
-    mDamageSpheres[1].mPosition = mModel.GetNodeMatrix("head")->GetTranslation() + mUnk5A4;
+    mDamageSpheres[1].mPosition = mModel.GetNodeMatrix("head")->GetTranslation() + mColliOffset;
     mDamageSpheres[1].mPosition.y -= 3.0f;
     atn::Vector3 offset(0.0f, 0.0f, 7.0f);
     offset.Transform(atn::RotMatrix('y', mRotation.y));
-    mDamageSpheres[2].mPosition = mModel.GetNodeMatrix("spine1")->GetTranslation() + mUnk5A4;
+    mDamageSpheres[2].mPosition = mModel.GetNodeMatrix("spine1")->GetTranslation() + mColliOffset;
     mDamageSpheres[2].mPosition += offset;
 }
 
@@ -1067,7 +1067,7 @@ void Em206EggMonster::fn_802C653C() {
 
 void Em206EggMonster::fn_802C6878(CharaTask* chara, atn::Vector3& position) {
     if (chara != 0 && ((chara->mStatus.mCondition & 0x20) == 0x20 || chara->mAIData.mUnkC0 == 0)) {
-        chara->mUnk12A6_80 = 0;
+        chara->mDeadDone = 0;
         chara->MeltTask();
         chara->Activate();
         chara->ResumeTask();
@@ -1076,7 +1076,7 @@ void Em206EggMonster::fn_802C6878(CharaTask* chara, atn::Vector3& position) {
         chara->fn_8015495C(0, 1, 1, 1);
         chara->SetPosition(position);
         chara->SetRotation(atn::Vector3(0.0f, 0.0f, 0.0f));
-        chara->mUnk574 = atn::Vector3(0.0f, -0.1f, 0.0f);
+        chara->mVelocity = atn::Vector3(0.0f, -0.1f, 0.0f);
         chara->Update();
         chara->mAIData.mUnkC0 = 1;
         chara->StartDropDown(atn::constant::VEC3_ZERO);

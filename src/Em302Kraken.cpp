@@ -58,7 +58,7 @@ static int GetFootActionMode(const char* name) {
 inline void Em302Kraken::ResetAction() {
     mUnk14C8 = 0;
     mActionTimer = 0;
-    mUnk590 = BattleTask::instance_->GetHitId();
+    mHitId = BattleTask::instance_->GetHitId();
 }
 
 inline void Em302Kraken::SetAction(int mode) {
@@ -197,7 +197,7 @@ Em302Kraken::Em302Kraken(atn::Task* parent, const gs::NpcSetPoint* point)
       mCameraActive(0),
       mCatchWaitTimer(0),
       mDebugDisp(0) {
-    mUnk12A5_40 = 1;
+    mBoss = 1;
     mStatus.mBaseParam.mFlags |= 0x210;
     Event::String path("database/chara/special/");
     Event::String name("db_em302_00_00.csv");
@@ -377,7 +377,7 @@ void Em302Kraken::LoopExecute() {
     if (mActionMode != 8) {
         mAIData.mPrevTarget = mAIData.mTarget;
         PlayerTask* player = PlayerManager::instance_->GetCharaTop();
-        if (player->mUnk12A4_10 && !(player->mCtrlMode == 6 && player->mUnk560 == 17)) {
+        if (player->mAttractHate && !(player->mCtrlMode == 6 && player->mCtrlModeSub == 17)) {
             mUnk1454 = 0;
             mTarget = player;
         } else {
@@ -505,7 +505,7 @@ void Em302Kraken::LoopExecute() {
         effect.mEnabled = 1;
         effect.mRate = mUnk16A0;
         effect.mWarp = 5.0f;
-        if (player->GetUnk570() > 1.0f) {
+        if (player->GetInertia() > 1.0f) {
             effect.mRate += 0.1f;
         }
         atn::RenderConfig::instance_->mRain = effect;
@@ -533,25 +533,25 @@ void Em302Kraken::DamagedSub(AttackInfo& info) {
 
 void Em302Kraken::InitDamageSphere() {
     DamageSphere sphere;
-    sphere.mRadius = mUnk5B0;
-    sphere.mPosition = mModel.GetNodeMatrix("head")->GetTranslation() + mUnk5A4;
+    sphere.mRadius = mCollisionRadius;
+    sphere.mPosition = mModel.GetNodeMatrix("head")->GetTranslation() + mColliOffset;
     mDamageSpheres.push_back(sphere);
-    mUnk12A8_20 = 0;
+    mHasBodyDamageSphere = 0;
 }
 
 void Em302Kraken::UpdateDamageSphere() {
     if (!mDamageSpheres.empty()) {
-        mDamageSpheres[0].mPosition = mModel.GetNodeMatrix("head")->GetTranslation() + mUnk5A4;
+        mDamageSpheres[0].mPosition = mModel.GetNodeMatrix("head")->GetTranslation() + mColliOffset;
     }
 }
 
 void Em302Kraken::UpdateCollision() {
-    mUnk614.mRadius = mUnk5B0;
-    mUnk614.mCenter = mModel.GetNodeMatrix("head")->GetTranslation() + mUnk5A4;
-    atn::Vector3 start = mUnk614.mCenter;
+    mColliSphere.mRadius = mCollisionRadius;
+    mColliSphere.mCenter = mModel.GetNodeMatrix("head")->GetTranslation() + mColliOffset;
+    atn::Vector3 start = mColliSphere.mCenter;
     atn::Vector3 end = start;
-    end.y += mUnk5B4;
-    mColliCapsule.Set(start, end, mUnk614.mRadius);
+    end.y += mCollisionHeight;
+    mColliCapsule.Set(start, end, mColliSphere.mRadius);
 }
 
 bool Em302Kraken::GetWallSlashTarget(atn::Vector3& target) const {
@@ -569,7 +569,7 @@ boost::function<void()> Em302Kraken::GetSpecialWallSlashFunc(CharaTask* chara) {
 }
 
 void Em302Kraken::GetMeteorShootPositions(atn::Vector3* positions, const atn::Vector3& a) const {
-    atn::Vector3 position = mModel.GetNodeMatrix("head")->GetTranslation() + mUnk5A4;
+    atn::Vector3 position = mModel.GetNodeMatrix("head")->GetTranslation() + mColliOffset;
     positions[0] = position + atn::Vector3(16.0f, 15.0f, 16.0f) * atn::RotMatrix('y', mRotation.y);
     positions[1] = position + atn::Vector3(-12.0f, 15.0f, 12.0f) * atn::RotMatrix('y', mRotation.y);
     positions[2] = position + atn::Vector3(20.0f, 15.0f, 12.0f) * atn::RotMatrix('y', mRotation.y);
@@ -577,13 +577,13 @@ void Em302Kraken::GetMeteorShootPositions(atn::Vector3* positions, const atn::Ve
 }
 
 atn::Vector3 Em302Kraken::GetMeteorCameraTargetOffset(float a) const {
-    atn::Vector3 position = mModel.GetNodeMatrix("head")->GetTranslation() + mUnk5A4;
+    atn::Vector3 position = mModel.GetNodeMatrix("head")->GetTranslation() + mColliOffset;
     position.y += 25.0f;
     return position;
 }
 
 atn::Vector3 Em302Kraken::GetKagenuiTargetPosition(const CharaTask* a) const {
-    atn::Vector3 position = mModel.GetNodeMatrix("head")->GetTranslation() + mUnk5A4;
+    atn::Vector3 position = mModel.GetNodeMatrix("head")->GetTranslation() + mColliOffset;
     position.y += 18.0f;
     return position;
 }
@@ -597,7 +597,7 @@ int Em302Kraken::UpdateFight() {
     }
     if (mSinceAttackTimer > 0) {
         SetAction(8);
-        atn::SE::Play("SE_EM302_013", mUnk614.mCenter, 1.0f, 0, -1);
+        atn::SE::Play("SE_EM302_013", mColliSphere.mCenter, 1.0f, 0, -1);
         mSinceAttackTimer = 0;
         mAttackCount++;
     }
@@ -753,7 +753,7 @@ void Em302Kraken::fn_802DA718() {
     }
     if (mActionTimer == 65) {
         for (int i = 0; i < EFFECT_OFFSET_COUNT; i++) {
-            BattleTask::instance_->Explode(this, skill, mUnk590, mAttackPosition + sEffectOffsets[i], mRotation, 0.0f, 0, 30, -1,
+            BattleTask::instance_->Explode(this, skill, mHitId, mAttackPosition + sEffectOffsets[i], mRotation, 0.0f, 0, 30, -1,
                                            -1, 1.0f);
         }
         atn::SE::Play("SE_EM301_002", mAttackPosition, 1.0f, 0, -1);
@@ -773,7 +773,7 @@ void Em302Kraken::fn_802DAA38() {
         wchar_t text[256];
         memset(text, 0, sizeof(text));
         const wchar_t* format = lbl_8087F1E4->GetText(150);
-        atn::swprintf(text, format, mUnk60->mName);
+        atn::swprintf(text, format, mIdTable->mName);
         BattleTask::instance_->AddLogMessage(text);
     }
     if (20 < mActionTimer && mActionTimer <= 90) {
@@ -816,7 +816,7 @@ void Em302Kraken::fn_802DAA38() {
             wchar_t text[256];
             memset(text, 0, sizeof(text));
             const wchar_t* format = lbl_8087F1E4->GetText(151);
-            atn::swprintf(text, format, mUnk60->mName);
+            atn::swprintf(text, format, mIdTable->mName);
             BattleTask::instance_->AddLogMessage(text);
         }
         EndAction();
@@ -872,7 +872,7 @@ void Em302Kraken::fn_802DB534() {
         }
     }
     if (mActionTimer >= 100 && mActionTimer < 115) {
-        BattleTask::instance_->Explode(this, db::GetSkill(mLaserSkillId), mUnk590, mExplodeCenter, mRotation, 0.0f, 0,
+        BattleTask::instance_->Explode(this, db::GetSkill(mLaserSkillId), mHitId, mExplodeCenter, mRotation, 0.0f, 0,
                                        30, -1, -1, 1.0f);
         RepairPillars(mAppearPointIndex);
     }
@@ -924,7 +924,7 @@ void Em302Kraken::fn_802DBA3C() {
         }
         const db::Skill* skill = db::GetSkill(mThunderSkillId);
         atn::Vector3 position = mModel.GetNodeMatrix("head")->GetTranslation();
-        BattleTask::instance_->Explode(this, skill, mUnk590, position, mRotation, 0.0f, 0, 30, -1, -1, 1.0f);
+        BattleTask::instance_->Explode(this, skill, mHitId, position, mRotation, 0.0f, 0, 30, -1, -1, 1.0f);
     } else if (mActionTimer >= 180) {
         atn::EffectManager::instance_->GroupClear(this, 101, 1);
     }
@@ -933,7 +933,7 @@ void Em302Kraken::fn_802DBA3C() {
 void Em302Kraken::fn_802DBC68() {
     if (mActionTimer == 50) {
         GameTask::instance_->SetLocalFlag(92, 1);
-        atn::SE::Play("SE_EM302_019", mUnk614.mCenter, 1.0f, 0, -1);
+        atn::SE::Play("SE_EM302_019", mColliSphere.mCenter, 1.0f, 0, -1);
     }
     if (mModel.GetMotionNo(0) == 0x14D) {
         if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
@@ -954,7 +954,7 @@ void Em302Kraken::vfunc57() {
         mUnk12A4_02 = 1;
         mColliCapsule.ClearFlags(1);
         fn_800EE360();
-        mUnk12A6_80 = 1;
+        mDeadDone = 1;
         Deactivate();
     }
 }
@@ -992,14 +992,14 @@ void Em302Kraken::fn_802DC014() {
     mModel.SetMotionSpeed(0, -1.0f);
     mModel.SetMotion(0, 0x2D, 0.0f, 0, 0, 0.1f, 1);
     mModel.SetMotionFrame(0, mModel.GetMotionEndFrame(0));
-    atn::SE::Play("SE_EM302_014", mUnk614.mCenter, 1.0f, 0, -1);
+    atn::SE::Play("SE_EM302_014", mColliSphere.mCenter, 1.0f, 0, -1);
     atn::Vector3 position = mPosition + atn::Vector3(0.0f, 70.0f, 0.0f);
     atn::eff::nbEffGroup(this, 21);
     atn::EffectManager::instance_->PlayEfp(mBu023Efp, position, atn::constant::VEC3_ZERO, 1.0f);
     wchar_t text[256];
     memset(text, 0, sizeof(text));
     const wchar_t* format = lbl_8087F1E4->GetText(154);
-    atn::swprintf(text, format, mUnk60->mName);
+    atn::swprintf(text, format, mIdTable->mName);
     BattleTask::instance_->AddLogMessage(text);
 }
 
@@ -1011,7 +1011,7 @@ void Em302Kraken::fn_802DC1C0() {
     mModel.mMotionSets[0].mUnk20 = 1.0f;
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 0x145, 0.0f, 0, 0, 0.1f, 1);
-    mChargeSound = atn::SE::Play("SE_EM302_011", mUnk614.mCenter, 1.0f, 0, -1);
+    mChargeSound = atn::SE::Play("SE_EM302_011", mColliSphere.mCenter, 1.0f, 0, -1);
     atn::eff::nbEffGroup(this, 100);
     atn::EffectManager::instance_->PlayEfp(mBs028Efp, &mModel, 1.0f);
     atn::eff::nbEffGroup(this, 101);
@@ -1020,7 +1020,7 @@ void Em302Kraken::fn_802DC1C0() {
     wchar_t text[256];
     memset(text, 0, sizeof(text));
     const wchar_t* format = lbl_8087F1E4->GetText(155);
-    atn::swprintf(text, format, mUnk60->mName);
+    atn::swprintf(text, format, mIdTable->mName);
     BattleTask::instance_->AddLogMessage(text);
 }
 
@@ -1032,7 +1032,7 @@ void Em302Kraken::fn_802DC3D0() {
     mModel.mMotionSets[0].mUnk20 = 1.0f;
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 0x147, 0.0f, 0, 0, 0.1f, 1);
-    atn::SE::Play("SE_EM302_012", mUnk614.mCenter, 1.0f, 0, -1);
+    atn::SE::Play("SE_EM302_012", mColliSphere.mCenter, 1.0f, 0, -1);
     mChargeSound.Stop(0, 0);
     atn::EffectManager::instance_->GroupClear(this, 100, 1);
     atn::eff::nbEffGroup(0, 0);
@@ -1158,7 +1158,7 @@ void Em302Kraken::fn_802DCA34(int type, int count) {
             targets[i]->fn_80166760();
         }
         const wchar_t* format = lbl_8087F1E4->GetText(156);
-        atn::swprintf(text, format, mUnk60->mName);
+        atn::swprintf(text, format, mIdTable->mName);
         BattleTask::instance_->AddLogMessage(text);
         break;
     }
@@ -1168,7 +1168,7 @@ void Em302Kraken::fn_802DCA34(int type, int count) {
             targets[i]->fn_80167F1C();
         }
         const wchar_t* format = lbl_8087F1E4->GetText(157);
-        atn::swprintf(text, format, mUnk60->mName);
+        atn::swprintf(text, format, mIdTable->mName);
         BattleTask::instance_->AddLogMessage(text);
         break;
     }
@@ -1220,7 +1220,7 @@ void Em302Kraken::fn_802DD1B4(int phase) {
         BattleTask::instance_->fn_801077A8(&chara->mModel, &chara->mModel);
         atn::eff::nbEffGroup(chara, 1000);
         atn::EffectManager::instance_->PlayEfp(mBs033cEfp, &chara->mModel, 1.0f);
-        chara->mUnk12A6_80 = 0;
+        chara->mDeadDone = 0;
         chara->MeltTask();
         chara->ResumeTask();
         chara->mStatus.ResetHpMp();
@@ -1234,7 +1234,7 @@ void Em302Kraken::fn_802DD1B4(int phase) {
     wchar_t text[256];
     memset(text, 0, sizeof(text));
     const wchar_t* format = lbl_8087F1E4->GetText(158);
-    atn::swprintf(text, format, mUnk60->mName);
+    atn::swprintf(text, format, mIdTable->mName);
     BattleTask::instance_->AddLogMessage(text);
 }
 
@@ -1242,7 +1242,7 @@ void Em302Kraken::fn_802DDA90() {
     for (unsigned int i = 0; i < mFootChara.size(); i++) {
         Em303KrakenFoot* foot = mFootChara[i];
         if (foot->IsUnkI() || foot->mAIData.mUnkC0 != 1) {
-            foot->mUnk12A6_80 = 0;
+            foot->mDeadDone = 0;
             foot->MeltTask();
             foot->ResumeTask();
             foot->mStatus.ResetHpMp();
@@ -1254,7 +1254,7 @@ void Em302Kraken::fn_802DDA90() {
     wchar_t text[256];
     memset(text, 0, sizeof(text));
     const wchar_t* format = lbl_8087F1E4->GetText(159);
-    atn::swprintf(text, format, mUnk60->mName);
+    atn::swprintf(text, format, mIdTable->mName);
     BattleTask::instance_->AddLogMessage(text);
 }
 

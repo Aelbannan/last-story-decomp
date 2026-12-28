@@ -42,7 +42,7 @@ ChaserNpc::ChaserNpc(atn::Task* parent, const gs::NpcSetPoint* point)
     for (const char* cell = csv.GetNextCell(); cell != 0 && strcmp("", cell) != 0; cell = csv.GetNextCell()) {
         mPoints.push_back(atn::atoi(cell));
     }
-    mUnk12A4_01 = 0;
+    mSightEnabled = 0;
     sInstance = this;
 }
 
@@ -53,7 +53,7 @@ ChaserNpc::~ChaserNpc() {
 void ChaserNpc::LoopExecute() {
     mMoveSpeed = 1.0f;
     if (mCtrlMode == 6) {
-        if (mState != 0 && mState != 4 && mUnk14D0 == 0 && PlayerManager::instance_->GetCharaTop()->mUnk560 != 0x69 &&
+        if (mState != 0 && mState != 4 && mUnk14D0 == 0 && PlayerManager::instance_->GetCharaTop()->mCtrlModeSub != 0x69 &&
             GetPlayerDistance() < Config::instance_->mChaseNpc.mCatchDistance) {
             SetState(4);
         } else {
@@ -80,7 +80,7 @@ void ChaserNpc::fn_80180AE0() {
         break;
     case 1:
         if (GetPlayerDistance() < Config::instance_->mChaseNpc.mCatchDistance && mUnk14D0 == 0 &&
-            PlayerManager::instance_->GetCharaTop()->mUnk560 != 0x69) {
+            PlayerManager::instance_->GetCharaTop()->mCtrlModeSub != 0x69) {
             SetState(4);
         } else {
             mUnk14C4 = 1.0f;
@@ -143,7 +143,7 @@ void ChaserNpc::fn_8018128C() {
     float distance = GetPlayerDistance();
     const Config* config = Config::instance_;
     if (distance < config->mChaseNpc.mCatchDistance && mUnk14D0 == 0 &&
-        PlayerManager::instance_->GetCharaTop()->mUnk560 != 0x69) {
+        PlayerManager::instance_->GetCharaTop()->mCtrlModeSub != 0x69) {
         SetState(4);
         return;
     }
@@ -184,7 +184,7 @@ void ChaserNpc::fn_801814F0() {
     mUnk14C4 = 1.32f * config->mChaseNpc.mWalkSpeed;
     float distance = GetPlayerDistance();
     if (distance < config->mChaseNpc.mCatchDistance && mUnk14D0 == 0 &&
-        PlayerManager::instance_->GetCharaTop()->mUnk560 != 0x69) {
+        PlayerManager::instance_->GetCharaTop()->mCtrlModeSub != 0x69) {
         SetState(4);
         return;
     }

@@ -47,7 +47,7 @@ static inline void GetPartyCenter(atn::Vector3& position) {
 
 inline void Em202Spider::ResetAction() {
     mActionTimer = 0;
-    mUnk590 = BattleTask::instance_->GetHitId();
+    mHitId = BattleTask::instance_->GetHitId();
 }
 
 inline void Em202Spider::StopEffects() {
@@ -80,7 +80,7 @@ inline void Em202Spider::StartRun(int pointId) {
         ResetAction();
         mActionMode = 6;
         SetControlMode(6);
-        mUnk560 = 4;
+        mCtrlModeSub = 4;
         mRunPointId = pointId;
         MoveToWarpPoint(pointId, 2);
         mUnk151C = 1;
@@ -96,7 +96,7 @@ inline void Em202Spider::StartRun(CharaTask* target) {
         ResetAction();
         mActionMode = 6;
         SetControlMode(6);
-        mUnk560 = 4;
+        mCtrlModeSub = 4;
         mRunPointId = 0;
         MoveToChara(target, 0.0f, 2);
         mUnk151C = 1;
@@ -162,7 +162,7 @@ Em202Spider::Em202Spider(atn::Task* parent, const gs::NpcSetPoint* point)
       mNeedleSkill(0), mUnk151C(0), mUnk1520(0), mUnk1524(0), mUnk1528(0), mUnk152C(0), mNeedleChargeTime(60),
       mAfterTurnAction(0),
       mTurnAngle(0.0f), mUnk1544(0), mUnk1548(0), mUnk154C(1), mBodyColor(1.0f, 1.0f, 1.0f, 1.0f) {
-    mUnk12A5_40 = 1;
+    mBoss = 1;
     mStatus.mBaseParam.mFlags |= 0x10;
     mCtrlMode = 3;
     mNeedlePoint.clear();
@@ -197,7 +197,7 @@ Em202Spider::Em202Spider(atn::Task* parent, const gs::NpcSetPoint* point)
 Em202Spider::~Em202Spider() {}
 
 bool Em202Spider::Query() {
-    if (!IsLoading() && (mUnk1438 == 0 || mUnk1438->IsQueriedTask()) && !mUc019Efp.IsLoading() &&
+    if (!IsLoading() && (mGimmick == 0 || mGimmick->IsQueriedTask()) && !mUc019Efp.IsLoading() &&
         !mSk002bEff.IsLoading() && !mUc001Efp.IsLoading() && !mSk002dEfp.IsLoading() && !mUc007Efp.IsLoading() &&
         !mSc00301bEfp.IsLoading() && !mParamFile.IsLoading()) {
         if (mParamFile.GetBuffer() != 0 && GameTask::instance_ != 0 && GameTask::instance_->mUnk10D8 != 0) {
@@ -252,11 +252,11 @@ bool Em202Spider::Query() {
         mStatus.mImmuneCondition |= 0x10000;
         mStatus.mImmuneCondition |= 0xC219;
         mStatus.mImmuneCondition |= 0x3800000;
-        mUnk14E0 = mUnk5B0;
-        mUnk5B0 = 25.0f;
-        if (mUnk1438 != 0) {
-            mUnk1438->SetTaskPause(0);
-            mUnk1438->FreezeTask();
+        mUnk14E0 = mCollisionRadius;
+        mCollisionRadius = 25.0f;
+        if (mGimmick != 0) {
+            mGimmick->SetTaskPause(0);
+            mGimmick->FreezeTask();
         }
         return true;
     }
@@ -292,21 +292,21 @@ void Em202Spider::LoopExecute() {
                 if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
                     StartWait();
                 } else if (mModel.GetMotionFrame(0) >= 17.0f && mModel.GetMotionFrame(0) <= 22.0f) {
-                    BattleTask::instance_->Attack(this, mCrowSkill, mUnk590, 0.0f, 30, -1);
+                    BattleTask::instance_->Attack(this, mCrowSkill, mHitId, 0.0f, 30, -1);
                 }
                 break;
             case 2:
                 if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
                     StartWait();
                 } else if (mModel.GetMotionFrame(0) >= 18.0f && mModel.GetMotionFrame(0) <= 20.0f) {
-                    BattleTask::instance_->Attack(this, mJumpAttackSkill, mUnk590, 0.0f, 30, -1);
+                    BattleTask::instance_->Attack(this, mJumpAttackSkill, mHitId, 0.0f, 30, -1);
                 }
                 break;
             case 3:
                 if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
                     StartWait();
                 } else if (mModel.GetMotionFrame(0) >= 12.0f && mModel.GetMotionFrame(0) <= 17.0f) {
-                    BattleTask::instance_->Attack(this, mTackleSkill, mUnk590, 0.0f, 30, -1);
+                    BattleTask::instance_->Attack(this, mTackleSkill, mHitId, 0.0f, 30, -1);
                 }
                 break;
             case 4:
@@ -366,7 +366,7 @@ void Em202Spider::LoopExecute() {
                 break;
         }
     }
-    mUnk5B0 = mUnk14E0;
+    mCollisionRadius = mUnk14E0;
     fn_8014C540();
     Update();
     atn::Vector3 start(mPosition);
@@ -374,14 +374,14 @@ void Em202Spider::LoopExecute() {
     if (mActionMode == 5) {
         atn::Vector3 offset = GetFront() * 20.0f;
         start += offset;
-        mUnk614.mRadius = mUnk5B0;
-        mUnk614.mCenter = start;
-        mUnk614.mCenter.y += mUnk614.mRadius;
+        mColliSphere.mRadius = mCollisionRadius;
+        mColliSphere.mCenter = start;
+        mColliSphere.mCenter.y += mColliSphere.mRadius;
     }
     atn::Vector3 end;
     end = start;
-    end.y = mPosition.y + mUnk5B0;
-    mColliCapsule.Set(start, end, mUnk5B0);
+    end.y = mPosition.y + mCollisionRadius;
+    mColliCapsule.Set(start, end, mCollisionRadius);
     mUnk1548++;
     if (mActionMode == 6) {
         mUnk1548++;
@@ -439,7 +439,7 @@ void Em202Spider::Damaged(AttackInfo& info, int a) {
 
 void Em202Spider::DamagedSub(AttackInfo& info) {
     mDamageSum += info.mUnk64.mAmount;
-    if (mCtrlMode == 6 && (mUnk560 == 0x16 || mUnk560 == 0x17)) {
+    if (mCtrlMode == 6 && (mCtrlModeSub == 0x16 || mCtrlModeSub == 0x17)) {
         mActionMode = 0;
         ResetAction();
         StopEffects();
@@ -475,12 +475,12 @@ void Em202Spider::UpdateDamageSphere() {
     if (mDamageSpheres.size() != 0) {
         if (mActionMode == 5) {
             atn::Vector3 offset = GetFront() * 20.0f;
-            mDamageSpheres[0].mRadius = 1.5f * mUnk5B0;
-            mDamageSpheres[0].mPosition = mPosition + mUnk5A4 + offset;
+            mDamageSpheres[0].mRadius = 1.5f * mCollisionRadius;
+            mDamageSpheres[0].mPosition = mPosition + mColliOffset + offset;
             mDamageSpheres[0].mPosition.y += 0.5f * mDamageSpheres[0].mRadius;
         } else {
-            mDamageSpheres[0].mRadius = 1.5f * mUnk5B0;
-            mDamageSpheres[0].mPosition = mPosition + mUnk5A4;
+            mDamageSpheres[0].mRadius = 1.5f * mCollisionRadius;
+            mDamageSpheres[0].mPosition = mPosition + mColliOffset;
             mDamageSpheres[0].mPosition.y += 0.5f * mDamageSpheres[0].mRadius;
         }
     }
@@ -490,7 +490,7 @@ void Em202Spider::StartGuarded(int a) {
     ResetAction();
     mActionMode = 11;
     SetControlMode(6);
-    mUnk560 = 0x16;
+    mCtrlModeSub = 0x16;
     mModel.mUnk34C = 1;
     mModel.mMotionSets[0].mUnk20 = 1.0f;
     mModel.SetMotionSpeed(0, 1.0f);
@@ -533,7 +533,7 @@ void Em202Spider::fn_8027EB14() {
             if (mDashSkill != 0) {
                 SpecialEnemyBase::fn_805A507C(mPosition, GetFront(), 20, mDashSkill->mEffect.mRadius,
                                               mDashSkill->mEffect.mAngle);
-                BattleTask::instance_->Attack(0, 0, this, mDashSkill, mUnk590, rotation.y - mRotation.y, 30, -1);
+                BattleTask::instance_->Attack(0, 0, this, mDashSkill, mHitId, rotation.y - mRotation.y, 30, -1);
             }
         }
     } else if (mCtrlMode == 6) {
@@ -756,21 +756,21 @@ void Em202Spider::vfunc57() {
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
         mUnk12A4_02 = 1;
         mColliCapsule.ClearFlags(1);
-        if (mUnk1434 > 0) {
-            mUnk1434--;
-            if (mUnk1434 == 29) {
+        if (mDeadTime > 0) {
+            mDeadTime--;
+            if (mDeadTime == 29) {
                 atn::EffectManager::instance_->GroupClear(this, 1000, 1);
                 atn::eff::nbEffGroup(0, 0);
                 atn::EffectManager::instance_->PlayEfp(mUc001Efp, &mModel, 1.0f);
                 StopModelEfp(1);
             }
         } else {
-            mUnk12A6_80 = 1;
+            mDeadDone = 1;
             Deactivate();
             fn_800EE360();
         }
     } else {
-        mUnk1434 = 30;
+        mDeadTime = 30;
     }
 }
 
@@ -779,7 +779,7 @@ void Em202Spider::fn_80281054(CharaTask* target) {
         ResetAction();
         mActionMode = 1;
         SetControlMode(6);
-        mUnk560 = 4;
+        mCtrlModeSub = 4;
         atn::Vector3 position(target->mPosition);
         mRotation = atn::GetRotationFromDirection((position - mPosition).GetNormalize());
         mModel.mUnk34C = 1;
@@ -794,7 +794,7 @@ void Em202Spider::fn_80281344(CharaTask* target) {
         ResetAction();
         mActionMode = 3;
         SetControlMode(6);
-        mUnk560 = 4;
+        mCtrlModeSub = 4;
         atn::Vector3 position(target->mPosition);
         mRotation = atn::GetRotationFromDirection((position - mPosition).GetNormalize());
         mModel.mUnk34C = 1;
@@ -829,7 +829,7 @@ void Em202Spider::fn_80281924(CharaTask* target) {
             // Middle of the player and the friends that are alive.
             atn::Vector3 position;
             PlayerTask* player = PlayerManager::instance_->GetCharaTop();
-            if (player->mUnk12A4_10) {
+            if (player->mAttractHate) {
                 position = player->mPosition;
             } else {
                 GetPartyCenter(position);

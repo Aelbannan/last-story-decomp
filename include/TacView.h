@@ -75,7 +75,7 @@ public:
         BattleCharaTask* mUnk00;     // +0x00, character that acts
         CharaTask* mUnk04;           // +0x04, target
         int mUnk08;                  // +0x08, direction of the current command of the character (0x805AA394)
-        CharaTask* mUnk0C;           // +0x0C, CharaTask::mUnkF7C before the command
+        CharaTask* mUnk0C;           // +0x0C, CharaTask::mSkillTarget before the command
         const db::Skill* mUnk10;     // +0x10, CharaTask::mSkill before the command
         int mUnk14;                  // +0x14, number of the motion before the command
         AiTarget mUnk18;             // +0x18, target of the AI before the command

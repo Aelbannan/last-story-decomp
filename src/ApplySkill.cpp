@@ -80,22 +80,22 @@ int Battle::ApplySkillChara(ApplyResult* result, const db::Skill* skill, CharaTa
             CharaStatus& targetStatus = target->mStatus;
             if (status.FindWeaponSP(0x1A) != 0) {
                 const db::wp::SP* sp = status.FindWeaponSP(0x1A);
-                db::wp::BuffSP buff(sp, (unsigned int)attacker->mUnk648, attacker, 900, 0);
+                db::wp::BuffSP buff(sp, (unsigned int)attacker->mMainArms, attacker, 900, 0);
                 targetStatus.AddBuffSP(buff, 1);
             }
             if (status.FindWeaponSP(0x1C) != 0) {
                 const db::wp::SP* sp = status.FindWeaponSP(0x1C);
-                db::wp::BuffSP buff(sp, (unsigned int)attacker->mUnk648, attacker, 900, 0);
+                db::wp::BuffSP buff(sp, (unsigned int)attacker->mMainArms, attacker, 900, 0);
                 targetStatus.AddBuffSP(buff, 1);
             }
             if (status.FindWeaponSP(0x1E) != 0) {
                 const db::wp::SP* sp = status.FindWeaponSP(0x1E);
-                db::wp::BuffSP buff(sp, (unsigned int)attacker->mUnk648, attacker, 900, 0);
+                db::wp::BuffSP buff(sp, (unsigned int)attacker->mMainArms, attacker, 900, 0);
                 targetStatus.AddBuffSP(buff, 1);
             }
             if (status.FindWeaponSP(0x20) != 0) {
                 const db::wp::SP* sp = status.FindWeaponSP(0x20);
-                db::wp::BuffSP buff(sp, (unsigned int)attacker->mUnk648, attacker, 300, 0);
+                db::wp::BuffSP buff(sp, (unsigned int)attacker->mMainArms, attacker, 300, 0);
                 targetStatus.AddBuffSP(buff, 0);
             }
             if (status.FindWeaponSP(0x34) != 0) {
@@ -681,7 +681,7 @@ int fn_80040B44(Battle::ApplyResult* result, const db::SkillBase* skill, CharaSt
         int amount = skill->mEffect.mMagicDamage;
         amount += rand() % (skill->mEffect.mMagicDamageRand + 1) - skill->mEffect.mMagicDamageRand / 2;
         amount += (int)(attacker->mBaseParam.mMAtk * skill->mEffect.mMAtkRate);
-        if (target->mOwner != 0 && !target->mOwner->mUnk12A7_04) {
+        if (target->mOwner != 0 && !target->mOwner->mRemote) {
             target->ApplyDamage(-amount, condition, skill);
         }
         result->mAmount = -amount;
@@ -788,7 +788,7 @@ int fn_800413EC(int kind, const CharaTask* attacker, const CharaTask* target) {
         rate = 0.0f;
     }
     if (kind == 1) {
-        if (attacker->mUnkF58 < 12 && Config::instance_->mUnk48C.mUnk4C < 12) {
+        if (attacker->mGuardFrame < 12 && Config::instance_->mUnk48C.mUnk4C < 12) {
             rate = 1.0f;
         }
         if (attacker->HasBufferedSkill(0x1789, 0)) {
@@ -809,10 +809,10 @@ int fn_800413EC(int kind, const CharaTask* attacker, const CharaTask* target) {
         atn::Vector3 start = target->GetPosition();
         start.y += 10.0f;
         atn::ColliList* list = lbl_8087EE98;
-        if (list->FindSegmentHit(0, start, start + direction * (target->GetUnk5B0() + 8.0f),
+        if (list->FindSegmentHit(0, start, start + direction * (target->GetCollisionRadius() + 8.0f),
                                  target->GetColliMask() | 0x80000000, 0, 0)) {
             front = attacker->fn_80156120(target);
-            rate += target->mUnk12A5_40 == 1 || lbl_8087F610 != 0 ? 0.05f : 0.3f;
+            rate += target->mBoss == 1 || lbl_8087F610 != 0 ? 0.05f : 0.3f;
         }
     }
     if (rand() % 1001 / 1000.0f < rate) {

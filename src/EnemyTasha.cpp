@@ -72,7 +72,7 @@ EnemyTasha::EnemyTasha(atn::Task* parent, const gs::NpcSetPoint* point)
       mDebugLog(0),
       mBackstepDisRate(1.2f),
       mAttackTest(-1) {
-    mUnk12A5_40 = 1;
+    mBoss = 1;
     char name[0x100];
     char path[0x100];
     if (GetDbName(name, point->mUserData)) {
@@ -91,7 +91,7 @@ bool EnemyTasha::Query() {
     if (IsLoading()) {
         return false;
     }
-    if (mUnk1438 != 0 && !mUnk1438->IsQueriedTask()) {
+    if (mGimmick != 0 && !mGimmick->IsQueriedTask()) {
         return false;
     }
     if (mDbFile.IsLoading()) {
@@ -106,9 +106,9 @@ bool EnemyTasha::Query() {
     mStatus.mImmuneCondition |= 0x1000000;
     unsigned int size = mDbFile.GetSize();
     fn_80355DD8(mDbFile.GetBuffer(), size);
-    if (mUnk1438 != 0) {
-        mUnk1438->SetTaskPause(0);
-        mUnk1438->FreezeTask();
+    if (mGimmick != 0) {
+        mGimmick->SetTaskPause(0);
+        mGimmick->FreezeTask();
     }
     vfunc61();
     return true;
@@ -335,7 +335,7 @@ int EnemyTasha::vfunc65(AttackInfo& info) {
         break;
     }
     }
-    if ((IsSkillAction() && !(mActionMode == 13 && mAction.mState == 1) && info.mAttacker->mUnk560 != 10 && mActionMode != 14) ||
+    if ((IsSkillAction() && !(mActionMode == 13 && mAction.mState == 1) && info.mAttacker->mCtrlModeSub != 10 && mActionMode != 14) ||
         mUnk1545) {
         info.mUnk10 *= 0.0f;
     }
@@ -389,8 +389,8 @@ void EnemyTasha::DamagedSub(AttackInfo& info) {
             SetActionMode(6);
             break;
         }
-        if (mCtrlMode == 6 && mUnk560 == 0x17) {
-            StartDamageReaction(mUnk6B8 * 0.5f, -1);
+        if (mCtrlMode == 6 && mCtrlModeSub == 0x17) {
+            StartDamageReaction(mPushVelocity * 0.5f, -1);
         }
     }
     int next = mLastEventIndex + 1;
@@ -462,11 +462,11 @@ void EnemyTasha::SetActionMode(int mode) {
         mAction.mEnableControlMotion = 1;
         break;
     case 7:
-        SetUnk12A7_20(1);
+        SetGuard(1);
         StartMotion(455, 1, 0.0f);
         break;
     case 8:
-        SetUnk12A7_20(0);
+        SetGuard(0);
         fn_80357330();
         mAIData.mPointMove.SetTarget(mTarget, mPosition, 0);
         mAIData.mPointMove.mUnk28 = 30.0f;
@@ -474,24 +474,24 @@ void EnemyTasha::SetActionMode(int mode) {
         mAction.mEnableControlMotion = 1;
         break;
     case 9:
-        SetUnk12A7_20(0);
+        SetGuard(0);
         TurnToTarget(1.0f, 0.0f);
         StartMotion(342, 0, 1.0f);
         break;
     case 10:
-        SetUnk12A7_20(0);
+        SetGuard(0);
         TurnToTarget(1.0f, 0.0f);
         StartMotion(319, 0, 1.0f);
         break;
     case 11:
-        SetUnk12A7_20(0);
+        SetGuard(0);
         TurnToTarget(1.0f, 0.0f);
         StartMotion(320, 0, 0.8f);
         break;
     case 12:
-        SetUnk12A7_20(0);
+        SetGuard(0);
         TurnToTarget(1.0f, 0.0f);
-        mUnk598 = 0;
+        mHitCount = 0;
         StartMotion(343, 0, 1.0f);
         break;
     case 14: {
@@ -516,21 +516,21 @@ void EnemyTasha::SetActionMode(int mode) {
                 SetEventFlag(mHasteActNotifyFlag, 1);
             }
         }
-        SetUnk12A7_20(0);
+        SetGuard(0);
         StartMotion(371, 0, 1.0f);
         break;
     }
     case 15:
         SetControlMode(2);
-        SetUnk12A7_20(0);
+        SetGuard(0);
         TurnToTarget(1.0f, 0.0f);
-        mUnk590 = BattleTask::Order()->GetHitId();
+        mHitId = BattleTask::Order()->GetHitId();
         StartMotion(466, 0, 1.0f);
         break;
     case 13:
-        SetUnk12A7_20(0);
+        SetGuard(0);
         TurnToTarget(0.3f, 0.0f);
-        mUnk598 = 0;
+        mHitCount = 0;
         StartMotion(348, 0, 1.0f);
         break;
     case 16:
@@ -554,7 +554,7 @@ void EnemyTasha::SetActionMode(int mode) {
         fn_803576F8(mWarpRadius);
         break;
     case 18:
-        SetUnk12A7_20(0);
+        SetGuard(0);
         TurnToTarget(1.0f, 0.0f);
         StartMotion(330, 0, 1.0f);
         mModel.SetMotionFrame(0, 10.0f);
@@ -654,7 +654,7 @@ void EnemyTasha::vfunc63() {
         break;
     case 12:
         if (mAction.mUnk10_80) {
-            if (mUnk598 != 0) {
+            if (mHitCount != 0) {
                 SetActionMode(13);
             } else {
                 SetActionMode(7);
@@ -760,7 +760,7 @@ void EnemyTasha::vfunc64() {
             }
             if (mModel.GetMotionFrame(0) >= 9.0f && mModel.GetMotionFrame(0) <= 10.0f) {
                 CalcBaseMatrix();
-                if (BattleTask::instance_->Attack(0, 0, this, mNormalAttack, mUnk590, 0.0f, 30, -1) > 0 && mStance == 0 &&
+                if (BattleTask::instance_->Attack(0, 0, this, mNormalAttack, mHitId, 0.0f, 30, -1) > 0 && mStance == 0 &&
                     GetEventFlag(mPowerHitHitNotifyFlag) == 0) {
                     SetEventFlag(mPowerHitHitNotifyFlag, 1);
                 }
@@ -772,10 +772,10 @@ void EnemyTasha::vfunc64() {
                 mAction.mUnk10_80 = 1;
             }
             if (mModel.GetMotionFrame(0) >= 9.0f && mModel.GetMotionFrame(0) <= 10.0f) {
-                count += BattleTask::instance_->Attack(0, 0, this, mCrossAttack, mUnk590, 0.0f, 3, -1);
+                count += BattleTask::instance_->Attack(0, 0, this, mCrossAttack, mHitId, 0.0f, 3, -1);
             }
             if (mModel.GetMotionFrame(0) >= 14.0f && mModel.GetMotionFrame(0) <= 15.0f) {
-                count += BattleTask::instance_->Attack(0, 0, this, mNormalAttack, mUnk590, 0.0f, 30, -1);
+                count += BattleTask::instance_->Attack(0, 0, this, mNormalAttack, mHitId, 0.0f, 30, -1);
             }
             if (count > 0 && mStance == 0 && GetEventFlag(mPowerHitHitNotifyFlag) == 0) {
                 SetEventFlag(mPowerHitHitNotifyFlag, 1);
@@ -796,7 +796,7 @@ void EnemyTasha::vfunc64() {
             }
             if (mAction.mState == 0 && mModel.GetMotionFrame(0) >= 22.0f) {
                 mAction.mState++;
-                BattleTask::instance_->Explode(this, mJumpAttack, mUnk590, mPosition, mRotation, 0.0f, 0, 30, -1, -1, 1.0f);
+                BattleTask::instance_->Explode(this, mJumpAttack, mHitId, mPosition, mRotation, 0.0f, 0, 30, -1, -1, 1.0f);
             }
             break;
         case 12:
@@ -809,7 +809,7 @@ void EnemyTasha::vfunc64() {
                     mModel.SetMotionSpeed(0, 1.0f);
                     mModel.SetMotion(0, 342, 0.0f, 0, 0, 0.1f, 1);
                 } else if (mAction.mState == 0 && mModel.GetMotionFrame(0) >= 9.0f && mModel.GetMotionFrame(0) <= 10.0f) {
-                    mUnk598 += BattleTask::instance_->Attack(0, 0, this, mSwordDanceAttackBegin, mUnk590, 0.0f, 5, -1);
+                    mHitCount += BattleTask::instance_->Attack(0, 0, this, mSwordDanceAttackBegin, mHitId, 0.0f, 5, -1);
                 }
                 break;
             case 1:
@@ -820,22 +820,22 @@ void EnemyTasha::vfunc64() {
                     mModel.SetMotionSpeed(0, 1.0f);
                     mModel.SetMotion(0, 346, 0.0f, 0, 0, 0.1f, 1);
                 } else if (mAction.mState == 1 && mModel.GetMotionFrame(0) >= 9.0f && mModel.GetMotionFrame(0) <= 10.0f) {
-                    mUnk598 += BattleTask::instance_->Attack(0, 0, this, mSwordDanceAttackBegin, mUnk590, 0.0f, 5, -1);
+                    mHitCount += BattleTask::instance_->Attack(0, 0, this, mSwordDanceAttackBegin, mHitId, 0.0f, 5, -1);
                 }
                 break;
             case 2:
-                if ((mUnk598 != 0 && mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0) - 5.0f) ||
+                if ((mHitCount != 0 && mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0) - 5.0f) ||
                     mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
                     mAction.mUnk10_80 = 1;
                 } else if (mAction.mState == 2 && mModel.GetMotionFrame(0) >= 15.0f && mModel.GetMotionFrame(0) <= 16.0f) {
-                    mUnk598 += BattleTask::instance_->Attack(0, 0, this, mSwordDanceAttackMiddle, mUnk590, 0.0f, 5, -1);
+                    mHitCount += BattleTask::instance_->Attack(0, 0, this, mSwordDanceAttackMiddle, mHitId, 0.0f, 5, -1);
                 }
                 break;
             }
             break;
         case 13:
             if (mAction.mState == 0) {
-                if (mUnk598 == 0 && mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0) - 6.0f) {
+                if (mHitCount == 0 && mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0) - 6.0f) {
                     float frame = mModel.GetMotionFrame(0);
                     mUnk154C = mAttackChanceFrame / 2;
                     mModel.SetMotionSpeed(0, 6.0f / (6.0f + mUnk154C));
@@ -846,7 +846,7 @@ void EnemyTasha::vfunc64() {
                 }
                 if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
                     mAction.mState = 1;
-                    if (mUnk598 != 0) {
+                    if (mHitCount != 0) {
                         SetEventFlag(mProvokeNotifyFlag, 1);
                         mUnk154C = mAttackChanceFrame;
                         mModel.mUnk34C = 1;
@@ -860,7 +860,7 @@ void EnemyTasha::vfunc64() {
                     mPosition += move;
                 }
                 if (mModel.GetMotionFrame(0) >= 24.0f && mModel.GetMotionFrame(0) <= 25.0f) {
-                    mUnk598 += BattleTask::instance_->Attack(0, 0, this, mSwordDanceAttackFinish, mUnk590, 0.0f, 30, -1);
+                    mHitCount += BattleTask::instance_->Attack(0, 0, this, mSwordDanceAttackFinish, mHitId, 0.0f, 30, -1);
                 }
             }
             if (mAction.mState == 1) {
@@ -894,7 +894,7 @@ void EnemyTasha::vfunc64() {
                 mAction.mUnk10_80 = 1;
             }
             if (mModel.GetMotionFrame(0) >= 25.0f && mModel.GetMotionFrame(0) <= 27.0f) {
-                BattleTask::instance_->Attack(0, 0, this, mCounterAttack, mUnk590, 0.0f, 30, -1);
+                BattleTask::instance_->Attack(0, 0, this, mCounterAttack, mHitId, 0.0f, 30, -1);
             }
             if (mModel.GetMotionFrame(0) >= 10.0f && mModel.GetMotionFrame(0) < 24.0f) {
                 speed = 1.0f;
@@ -947,7 +947,7 @@ void EnemyTasha::vfunc64() {
                     mPosition = mMoveStart;
                 }
                 if (mModel.GetMotionFrame(0) >= 21.0f && mModel.GetMotionFrame(0) <= 25.0f) {
-                    BattleTask::instance_->Attack(0, 0, this, mNormalAttack, mUnk590, 0.0f, 30, -1);
+                    BattleTask::instance_->Attack(0, 0, this, mNormalAttack, mHitId, 0.0f, 30, -1);
                 }
             } else if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
                 mAction.mUnk10_80 = 1;
@@ -1053,7 +1053,7 @@ void EnemyTasha::SetMindows(atn::MindowsFolder* parent) {
 int EnemyTasha::GetAttackedSpecialType(CharaTask* attacker) {
     bool enable = true;
     if (mCtrlMode == 6) {
-        switch (mUnk560) {
+        switch (mCtrlModeSub) {
         case 0x17:
         case 0x1B:
         case 0x1C:

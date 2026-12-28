@@ -117,8 +117,8 @@ void Popup::LoopExecute() {
             task->GetVars().SetVariablePos("pos0001(1)", screenPos.y, 1);
 
             const ArmsParam* curWeapon = chara->mArms.size() != 0 ? chara->mArms[0]->mParam : 0;
-            if (chara->mUnk678 != 0) {
-                curWeapon = chara->mUnk678->mParam;
+            if (chara->mTempArms != 0) {
+                curWeapon = chara->mTempArms->mParam;
             }
 
             const ArmsParam* dropWeapon = db::GetWeaponByItemId(entry.mUnk00->mUnk19C.fn_80450A5C());

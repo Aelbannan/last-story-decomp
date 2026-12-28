@@ -21,14 +21,14 @@ bool Em002Skelton::Query() {
     if (IsLoading()) {
         result = false;
     }
-    if (mUnk1438 != 0 && !mUnk1438->IsQueriedTask()) {
+    if (mGimmick != 0 && !mGimmick->IsQueriedTask()) {
         result = false;
     }
     if (result) {
         mUnk14B0 = mParam->mMaxLife;
-        if (mUnk1438 != 0) {
-            mUnk1438->SetTaskPause(0);
-            mUnk1438->FreezeTask();
+        if (mGimmick != 0) {
+            mGimmick->SetTaskPause(0);
+            mGimmick->FreezeTask();
         }
         mUnk14A8_01 = 1;
     }
@@ -42,7 +42,7 @@ void Em002Skelton::vfunc56(AttackInfo& info) {
         SetDead();
         mUnk12A4_02 = 1;
         mColliCapsule.ClearFlags(1);
-        mUnk12A6_80 = 1;
+        mDeadDone = 1;
         mUnk14B0 = mParam->mMaxLife;
         Deactivate();
         return;
@@ -51,13 +51,13 @@ void Em002Skelton::vfunc56(AttackInfo& info) {
         fn_8015495C(0, 1, 1, 1);
     }
     if (IsUnkI()) {
-        if (mCtrlMode != 6 || mUnk560 != 0x3B) {
+        if (mCtrlMode != 6 || mCtrlModeSub != 0x3B) {
             StartKnockdown(info.mUnk28 * 5.0f, 46, 0);
         }
         fn_800EB49C();
     }
     if (IsUnkD() && (mStatus.mCondition & 0x40) != 0x40 && mAIData.mPick.mState >= 2) {
-        if (info.mAttacker != 0 && info.mAttacker->mUnk12A4_10) {
+        if (info.mAttacker != 0 && info.mAttacker->mAttractHate) {
             mAIData.mPick.SetState(this, 1);
         } else if (mAIData.mPick.mWarpPointId >= 0 && mAIData.mPick.mState >= 2) {
             if (info.mUnk44 == 1) {
@@ -72,7 +72,7 @@ void Em002Skelton::vfunc56(AttackInfo& info) {
 void Em002Skelton::vfunc58() {
     if (!fn_8015EB2C()) {
         ControlAction();
-        if (mUnk560 == 0x3B) {
+        if (mCtrlModeSub == 0x3B) {
             mUnk14B0 = 0;
         }
         return;
@@ -89,11 +89,11 @@ void Em002Skelton::vfunc58() {
     } else {
         mUnk12A4_02 = 1;
         mColliCapsule.ClearFlags(1);
-        if (mUnk1434 > 0) {
+        if (mDeadTime > 0) {
             mUnk12A4_02 = 1;
             fn_800EAECC();
         } else {
-            mUnk12A6_80 = 1;
+            mDeadDone = 1;
             mUnk14B0 = mParam->mMaxLife;
             Deactivate();
             fn_800EE360();
@@ -105,7 +105,7 @@ void Em002Skelton::vfunc58() {
 void Em002Skelton::SetDead() {
     CharaTask::SetDead();
     if (mType == 2) {
-        mUnk1434 = 30;
+        mDeadTime = 30;
     }
-    mNextAction.mUnk00 = 0;
+    mNextAction.mCommand = 0;
 }

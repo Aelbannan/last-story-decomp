@@ -17,7 +17,7 @@ namespace chr {
 ControlGmkCoffinOpening::ControlGmkCoffinOpening(CharaTask* owner, const atn::Vector3& position, float angle)
     : ControlBase(owner), mUnk08(0) {
     mOwner->mActionMode = 0;
-    mOwner->SetUnk560(0x5B);
+    mOwner->SetCtrlModeSub(0x5B);
     mOwner->SetPosition(position);
     mOwner->SetRotation(atn::Vector3(0.0f, angle, 0.0f));
     atn::Model& model = mOwner->mModel;
@@ -44,7 +44,7 @@ int ControlGmkCoffinOpening::VFunc01() {
 ControlGmkCoffinOpen::ControlGmkCoffinOpen(CharaTask* owner, const atn::Vector3& position, float angle, int a)
     : ControlBase(owner) {
     mOwner->mActionMode = 0;
-    mOwner->SetUnk560(0x5C);
+    mOwner->SetCtrlModeSub(0x5C);
     mOwner->SetPosition(position);
     mOwner->SetRotation(atn::Vector3(0.0f, angle, 0.0f));
     atn::Model& model = mOwner->mModel;
@@ -67,7 +67,7 @@ ControlGmkCoffinGetUp::ControlGmkCoffinGetUp(CharaTask* owner, const atn::Vector
                                              const atn::Vector3& rotation)
     : ControlBase(owner), mUnk08(60), mUnk0C(0) {
     mOwner->mActionMode = 0;
-    mOwner->SetUnk560(0x5D);
+    mOwner->SetCtrlModeSub(0x5D);
     mOwner->mColliCapsule.ClearFlags(1);
     atn::Model& model = mOwner->mModel;
     model.mUnk34C = 1;
@@ -126,7 +126,7 @@ int ControlGmkCoffinGetUp::VFunc01() {
 
 ControlGmkTrapBat::ControlGmkTrapBat(CharaTask* owner, float damage) : ControlBase(owner), mUnk08(damage) {
     mOwner->mActionMode = 0;
-    mOwner->mUnk560 = 0x5E;
+    mOwner->mCtrlModeSub = 0x5E;
     atn::Model& model = mOwner->mModel;
     model.mUnk34C = 1;
     model.mMotionSets[0].mUnk20 = 1.0f;
@@ -156,7 +156,7 @@ boost::function<void()> ControlGmkTrapBat::VFunc02() const {
 ControlGmkBreakArmor::ControlGmkBreakArmor(CharaTask* owner, GimmickCommon* gimmick, Np131LivingArmor* armor)
     : ControlBase(owner), mGimmick(gimmick), mUnk0C(armor) {
     mOwner->mActionMode = 0;
-    mOwner->SetUnk560(0x5F);
+    mOwner->SetCtrlModeSub(0x5F);
     if (mGimmick != 0) {
         atn::Vector3 direction = mGimmick->GetPosition() - mOwner->GetPosition();
         atn::Vector3 rotation;
@@ -164,13 +164,13 @@ ControlGmkBreakArmor::ControlGmkBreakArmor(CharaTask* owner, GimmickCommon* gimm
         rotation.y = atn::GetRotationFromDirection(direction).y;
         mOwner->SetRotation(rotation);
     }
-    if (mOwner->mUnk12A4_80) {
+    if (mOwner->mHide) {
         mOwner->fn_801539E0();
     }
     if (mOwner->IsUnkM()) {
         mOwner->fn_80154344();
     }
-    if (mOwner->mUnk12A7_40) {
+    if (mOwner->mCrouch) {
         mOwner->SetCrouch(0);
     }
     atn::Model& model = mOwner->mModel;

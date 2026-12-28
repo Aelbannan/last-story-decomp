@@ -138,7 +138,7 @@ int Lemon::ScriptTrigger(ScriptParam* param) {
         break;
     case 3:
         mState = 2;
-        mUnk17C = param->mUnk10->GetUnk574();
+        mUnk17C = param->mUnk10->GetVelocity();
         mUnk17C.y = 2.0f;
         mUnk17C *= 1.0f + 0.2f * RANDOM_RATE() - 0.1f;
         break;

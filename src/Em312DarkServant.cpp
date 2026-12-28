@@ -67,7 +67,7 @@ bool Em312DarkServant::Query() {
     if (IsLoading()) {
         return false;
     }
-    if (mUnk1438 != 0 && !mUnk1438->IsQueriedTask()) {
+    if (mGimmick != 0 && !mGimmick->IsQueriedTask()) {
         return false;
     }
     if (mDbFile.IsLoading()) {
@@ -87,16 +87,16 @@ bool Em312DarkServant::Query() {
     mStatus.mImmuneCondition |= 0x8000;
     mStatus.mImmuneCondition |= 0x800000;
     mStatus.mImmuneCondition |= 0x2000000;
-    if (mUnk1438 != 0) {
-        mUnk1438->SetTaskPause(0);
-        mUnk1438->FreezeTask();
+    if (mGimmick != 0) {
+        mGimmick->SetTaskPause(0);
+        mGimmick->FreezeTask();
     }
     const char* master = strstr(mSetPoint->mUserData, "master=");
     if (master != 0) {
         EnemyManager* manager = EnemyManager::instance_;
         if (manager != 0) {
             EnemyTask* enemy = manager->FindByField58(atoi(master + 7));
-            if (enemy->mUnk146C == 6) {
+            if (enemy->mSpecialType == 6) {
                 mMaster = static_cast<Em006DarkMaster*>(enemy);
             }
         }
@@ -138,7 +138,7 @@ void Em312DarkServant::fn_8030DEB0(const char* text, unsigned int size) {
 }
 
 void Em312DarkServant::LoopExecute() {
-    if (!mUnk12A7_04 || !IsUnkD()) {
+    if (!mRemote || !IsUnkD()) {
         vfunc63();
     }
     fn_8014C540();
@@ -237,7 +237,7 @@ void Em312DarkServant::vfunc61() {
 }
 
 void Em312DarkServant::SetActionMode(int mode) {
-    if (mUnk12A7_04) {
+    if (mRemote) {
         return;
     }
     int prevMode = mActionMode;
@@ -290,9 +290,9 @@ void Em312DarkServant::SetActionMode(int mode) {
             break;
     }
     if (prevMode != 7 && mActionMode == 7) {
-        mUnkFC0 = mAIData.mTarget;
+        mLookTarget = mAIData.mTarget;
     } else if (prevMode == 7 && mActionMode != 7) {
-        mUnkFC0 = 0;
+        mLookTarget = 0;
     }
 }
 
@@ -313,7 +313,7 @@ void Em312DarkServant::vfunc63() {
             float scale = 0.75f + (float)(rand() % 1001) / 1000.0f;
             atn::EffectManager::instance_->PlayEfp(
                 mBs007aEfp, &mModel,
-                atn::Vector3(0.0f, -(0.5f * mUnk5B4 * ((float)(rand() % 1001) / 1000.0f)), 0.0f), atn::constant::VEC3_ZERO, scale);
+                atn::Vector3(0.0f, -(0.5f * mCollisionHeight * ((float)(rand() % 1001) / 1000.0f)), 0.0f), atn::constant::VEC3_ZERO, scale);
         }
         if (mActionMode != 9 && mVisible == 0 && mMaster != 0) {
             mAIData.mPrevTarget = mAIData.mTarget = mMaster->mAIData.mTarget;
@@ -424,7 +424,7 @@ void Em312DarkServant::fn_8030F380() {
     int visible = 0;
     PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetCharaTop() : 0;
     if (player != 0) {
-        visible = player->GetUnk12A4_10();
+        visible = player->GetAttractHate();
     }
     if (!visible && mAttackMotions[2].mMotionNo == mModel.mMotionSets[0].mMotionNo && mModel.GetMotionFrame(0) >= 36.0f) {
         visible = 1;
@@ -641,7 +641,7 @@ void Em312DarkServant::vfunc64() {
         fn_805A4258();
         return;
     }
-    if (isLockMove && GetUnkFC0() != 0) {
+    if (isLockMove && GetLookTarget() != 0) {
         fn_80140588(distance, rotation, mMoveSpeed * moveRate);
     } else {
         fn_8013CB68(distance, rotation, mMoveSpeed * moveRate, 0);

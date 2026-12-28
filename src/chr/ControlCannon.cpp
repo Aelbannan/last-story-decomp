@@ -22,7 +22,7 @@ namespace chr {
 
 ControlCannonLift::ControlCannonLift(CharaTask* owner, gmk::Cannonball* ball)
     : ControlBase(owner), mUnk08(ball), mUnk0C(true), mUnk0D(false), mUnk0E(false) {
-    mOwner->SetUnk560(0x20);
+    mOwner->SetCtrlModeSub(0x20);
     atn::Model* model = mOwner->GetModel();
     model->SetUnk34C(1);
     model->SetUnk20(0, 1.0f);
@@ -33,7 +33,7 @@ ControlCannonLift::ControlCannonLift(CharaTask* owner, gmk::Cannonball* ball)
 
 int ControlCannonLift::VFunc01() {
     atn::Model* model = mOwner->GetModel();
-    if (mOwner->mUnk1208 == 0) {
+    if (mOwner->mCannonball == 0) {
         if (lbl_8087F610 != 0) {
             bool ok = false;
             bool fail = false;
@@ -81,18 +81,18 @@ int ControlCannonLift::VFunc01() {
             }
             if (fail == true) {
                 mUnk0C = false;
-                mOwner->mUnk1208 = 0;
+                mOwner->mCannonball = 0;
                 return 1;
             }
             if (ok == true) {
-                mOwner->mUnk1208 = mUnk08;
+                mOwner->mCannonball = mUnk08;
                 gmk::ScriptParam param;
                 param.mState = 2;
                 param.mUnk10 = mOwner;
                 mUnk08->ScriptTrigger(&param);
             }
-        } else if (model->GetMotionFrame(0) >= 15.0f && mOwner->mUnk1208 == 0) {
-            mOwner->mUnk1208 = mUnk08;
+        } else if (model->GetMotionFrame(0) >= 15.0f && mOwner->mCannonball == 0) {
+            mOwner->mCannonball = mUnk08;
             gmk::ScriptParam param;
             param.mState = 2;
             param.mUnk10 = mOwner;
@@ -107,7 +107,7 @@ int ControlCannonLift::VFunc01() {
     }
     if (model->GetMotionFrame(0) >= model->GetMotionEndFrame(0) - 8.0f) {
         if (lbl_8087F610 != 0) {
-            if (mOwner->mUnk1208 != 0) {
+            if (mOwner->mCannonball != 0) {
                 return 1;
             }
         } else {
@@ -126,7 +126,7 @@ boost::function<void()> ControlCannonLift::VFunc02() const {
 }
 
 void ControlCannonLift::VFunc05() {
-    if (lbl_8087F610 != 0 && mOwner->mUnk1208 == 0) {
+    if (lbl_8087F610 != 0 && mOwner->mCannonball == 0) {
         if (mUnk0E == true) {
             lbl_8087F610->ReleasePending(mUnk08->mUnk524);
             mUnk0E = false;
@@ -146,7 +146,7 @@ void ControlCannonLift::VFunc05() {
 
 ControlCannonThrow::ControlCannonThrow(CharaTask* owner, const atn::Vector3& a, float b)
     : ControlBase(owner), mUnk08(a), mUnk14(b) {
-    mOwner->SetUnk560(0x22);
+    mOwner->SetCtrlModeSub(0x22);
     atn::Model* model = mOwner->GetModel();
     model->SetUnk34C(1);
     model->SetUnk20(0, 1.0f);
@@ -157,7 +157,7 @@ ControlCannonThrow::ControlCannonThrow(CharaTask* owner, const atn::Vector3& a, 
 
 int ControlCannonThrow::VFunc01() {
     atn::Model* model = mOwner->GetModel();
-    if (model->GetMotionFrame(0) >= 10.0f && mOwner->mUnk1208 != 0) {
+    if (model->GetMotionFrame(0) >= 10.0f && mOwner->mCannonball != 0) {
         if (GameTask::Order() != 0 && GameTask::Order()->GetCurrentMap() != 0 &&
             GameTask::Order()->GetCurrentMap()->GetMapId() == 11 &&
             GameTask::Order()->GetCurrentMap()->GetMapSubId() == 3) {
@@ -171,8 +171,8 @@ int ControlCannonThrow::VFunc01() {
                     param.mUnk14 = pos;
                     param.mUnk10 = mOwner;
                     param.mUnk04 = 50;
-                    mOwner->GetUnk1208()->ScriptTrigger(&param);
-                    mOwner->mUnk1208 = 0;
+                    mOwner->GetCannonball()->ScriptTrigger(&param);
+                    mOwner->mCannonball = 0;
                     return 0;
                 }
             }
@@ -181,9 +181,9 @@ int ControlCannonThrow::VFunc01() {
         param.mState = 5;
         param.mUnk10 = mOwner;
         param.mUnk14 = mUnk08;
-        mOwner->GetUnk1208()->SetUnk520(0xFF);
-        mOwner->GetUnk1208()->ScriptTrigger(&param);
-        mOwner->mUnk1208 = 0;
+        mOwner->GetCannonball()->SetUnk520(0xFF);
+        mOwner->GetCannonball()->ScriptTrigger(&param);
+        mOwner->mCannonball = 0;
     } else if (model->GetMotionFrame(0) >= model->GetMotionEndFrame(0)) {
         return 1;
     }
@@ -203,17 +203,17 @@ int ControlCannonThrow::VFunc01() {
 }
 
 ControlCannonTarget::ControlCannonTarget(CharaTask* owner) : ControlMoveCursor(owner), mUnk2C(0) {
-    mOwner->SetUnk560(0x21);
+    mOwner->SetCtrlModeSub(0x21);
     atn::Model* model = mOwner->GetModel();
     model->SetUnk34C(1);
     model->SetUnk20(0, 1.0f);
     model->SetMotion(0, 0x6F, 0.0f, 0, 0, 0.1f, 1);
     model->SetMotionSpeed(0, 1.0f);
     mUnk08 = mOwner->GetPosition() + mOwner->GetFront() * 30.0f;
-    mUnk28 = mOwner->GetUnk1208()->fn_803FB830();
+    mUnk28 = mOwner->GetCannonball()->fn_803FB830();
     mOwner->SetSkill(0);
-    mOwner->mUnkF60.mUnk0C = mUnk08;
-    mOwner->mUnkF60.mUnk18 = mUnk28;
+    mOwner->mSkillPlace.mTarget = mUnk08;
+    mOwner->mSkillPlace.mRadius = mUnk28;
 }
 
 int ControlCannonTarget::VFunc01() {
@@ -258,8 +258,8 @@ int ControlCannonTarget::VFunc01() {
         }
     }
     mOwner->SetSkill(0);
-    mOwner->mUnkF60.mUnk0C = mUnk08;
-    mOwner->mUnkF60.mUnk18 = mUnk28;
+    mOwner->mSkillPlace.mTarget = mUnk08;
+    mOwner->mSkillPlace.mRadius = mUnk28;
     return result;
 }
 

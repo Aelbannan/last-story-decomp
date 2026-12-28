@@ -45,7 +45,7 @@ private:
     float mBodyTurn;                 // +0x14B4, turn of the waist about y, limited per frame (0x80566CF8, 0x805688D0)
     float mUnk14B8;                  // +0x14B8
     int mUnk14BC[4];                 // +0x14BC, never written by the constructor and no access seen
-    float mHandHeight;               // +0x14CC, height of a hand node above node mUnk524 (0x80566560)
+    float mHandHeight;               // +0x14CC, height of a hand node above node mReferenceNodeNo (0x80566560)
     int mUnk14D0[10];                // +0x14D0, never written by the constructor and no access seen
     float mUnk14F8;                  // +0x14F8
     float mUnk14FC;                  // +0x14FC

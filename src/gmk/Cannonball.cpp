@@ -181,7 +181,7 @@ void Cannonball::LoopExecute() {
             GameTask::Order()->GetCurrentMap()->GetMapSubId() == 3 && mState == 2 && mUnk4D0 <= 180) {
             mUnk4D0 = 180;
         }
-        if (mUnk4C8 != 0 && mUnk4C8->GetUnk12A7_04() != 0) {
+        if (mUnk4C8 != 0 && mUnk4C8->GetRemote() != 0) {
             mUnk4D0 = mUnk4D0 > 2 ? mUnk4D0 : 2;
         }
         if (mUnk4D0 <= 0) {
@@ -431,7 +431,7 @@ void Cannonball::Slot17(CharaTask* chara) {
     if (chara == 0) {
         return;
     }
-    if (chara->mUnk1208 != 0) {
+    if (chara->mCannonball != 0) {
         chara->fn_801750FC();
     } else {
         chara->fn_80174E04(this);

@@ -102,7 +102,7 @@ bool Em310Gargoyle::Query() {
         folder->AddFloat("BulletRotX", &mBulletRotX, -3.14f, 3.14f, 0.01f, 0, 0);
         folder->AddFloat("BulletRotY", &mBulletRotY, -3.14f, 3.14f, 0.01f, 0, 0);
         mPointMove.mMovePointType = 2;
-        mUnk56C = 1.0f;
+        mTurnRate = 1.0f;
         mUnk14A8_04 = 0;
         mActionMode = 6;
         SetControlMode(3);
@@ -118,19 +118,19 @@ void Em310Gargoyle::LoopExecute() {
     }
     switch (mDamageCalcMode) {
     case 0:
-        mUnk1458 = 1.0f;
-        mUnk12A5_40 = 0;
+        mInfoDistanceRate = 1.0f;
+        mBoss = 0;
         break;
     case 1:
     case 2:
-        mUnk1458 = 0.003f;
-        mUnk12A5_40 = 1;
+        mInfoDistanceRate = 0.003f;
+        mBoss = 1;
         mStatus.mBaseParam.mFlags |= 0x10;
         break;
     }
-    mUnk500.x = 1.0f;
-    mUnk500.y = 1.0f;
-    mUnk500.z = 1.0f;
+    mMotionSpeeds.x = 1.0f;
+    mMotionSpeeds.y = 1.0f;
+    mMotionSpeeds.z = 1.0f;
     mUnk14B4++;
     mStatus.ClearCondition(0x20);
     if (mUnk150D) {
@@ -172,14 +172,14 @@ void Em310Gargoyle::LoopExecute() {
             mRiders[1]->Deactivate();
             mRiders[2]->mAIData.mUnkC0 = 0;
             mRiders[2]->Deactivate();
-            mRiders[1]->mUnkF1C = mModel.GetNodeMatrix("seatpoint_LF");
-            mRiders[2]->mUnkF1C = mModel.GetNodeMatrix("seatpoint_RF");
+            mRiders[1]->mAttachMatrix = mModel.GetNodeMatrix("seatpoint_LF");
+            mRiders[2]->mAttachMatrix = mModel.GetNodeMatrix("seatpoint_RF");
             for (int i = 1; i <= 2; i++) {
                 mRiders[i]->mModel.SetMotion(0, 40, 0.0f, 1, 0, 0.1f, 1);
                 mRiders[i]->mModel.SetMotionSpeed(0, 0.0f);
                 mRiders[i]->mModel.mUnk34C = 1;
                 mRiders[i]->mModel.mMotionSets[0].mUnk20 = 1.0f;
-                mRiders[i]->mUnk12A7_08 = 1;
+                mRiders[i]->mInWater = 1;
                 mRiders[i]->Update();
             }
         }
@@ -187,7 +187,7 @@ void Em310Gargoyle::LoopExecute() {
         if (!mRidersDropped && mRiders[0] != 0) {
             mRiders[0]->mAIData.mUnkC0 = 0;
             mRiders[0]->Deactivate();
-            mRiders[0]->mUnkF1C = mModel.GetNodeMatrix("seatpoint_RF");
+            mRiders[0]->mAttachMatrix = mModel.GetNodeMatrix("seatpoint_RF");
             mRiders[0]->mModel.SetMotion(0, 2, 0.0f, 1, 0, 0.1f, 1);
             mRiders[0]->mModel.SetMotionSpeed(0, 0.0f);
             mRiders[0]->mModel.mUnk34C = 1;
@@ -395,18 +395,18 @@ void Em310Gargoyle::fn_8030B92C() {
 }
 
 void Em310Gargoyle::fn_8030C1A4(CharaTask* rider, const atn::Vector3& direction) {
-    rider->mUnkF1C = 0;
-    rider->mUnk12A6_80 = 0;
+    rider->mAttachMatrix = 0;
+    rider->mDeadDone = 0;
     rider->Activate();
     rider->ResumeTask();
-    rider->mUnk570 = 2.0f;
+    rider->mInertia = 2.0f;
     rider->mStatus.ResetHpMp();
     rider->mActionMode = 0;
     rider->fn_8015495C(0, 1, 1, 1);
     rider->mRotation = atn::Vector3(0.0f, atn::GetRotationFromDirection(direction.GetNormalize()).y, 0.0f);
     rider->Update();
     rider->mAIData.mUnkC0 = 1;
-    rider->mUnk12A7_08 = 0;
+    rider->mInWater = 0;
     rider->StartDropDown(atn::constant::VEC3_ZERO);
 }
 
@@ -571,7 +571,7 @@ void Em310Gargoyle::fn_8030CBC0() {
         }
     }
     atn::Vector3 position = mModel.GetNodeMatrix("neck")->GetTranslation();
-    BattleTask::instance_->fn_8010A308(mPrevNeckPosition, position, mUnk5B0);
+    BattleTask::instance_->fn_8010A308(mPrevNeckPosition, position, mCollisionRadius);
     mPrevNeckPosition = position;
 }
 
@@ -619,28 +619,28 @@ void Em310Gargoyle::fn_8030D0D8() {
 }
 
 void Em310Gargoyle::UpdateCollision() {
-    mUnk614.mRadius = mUnk5B0;
-    mUnk614.mCenter = mModel.GetNodeMatrix("hips")->GetTranslation();
-    atn::Vector3 start = mUnk614.mCenter;
+    mColliSphere.mRadius = mCollisionRadius;
+    mColliSphere.mCenter = mModel.GetNodeMatrix("hips")->GetTranslation();
+    atn::Vector3 start = mColliSphere.mCenter;
     atn::Vector3 end(0.0f, 0.0f, 1.0f);
     atn::Matrix3x4 matrix = atn::EulerMatrixYXZ(mRotation);
     end.Transform(matrix);
     end += start;
-    mColliCapsule.Set(start, end, mUnk614.mRadius);
+    mColliCapsule.Set(start, end, mColliSphere.mRadius);
 }
 
 void Em310Gargoyle::InitDamageSphere() {
     DamageSphere sphere;
-    sphere.mPosition = mUnk614.mCenter;
-    sphere.mRadius = mUnk614.mRadius;
+    sphere.mPosition = mColliSphere.mCenter;
+    sphere.mRadius = mColliSphere.mRadius;
     mDamageSpheres.push_back(sphere);
-    mUnk12A8_20 = 0;
+    mHasBodyDamageSphere = 0;
 }
 
 void Em310Gargoyle::UpdateDamageSphere() {
     if (mDamageSpheres.size() != 0) {
         DamageSphere& sphere = mDamageSpheres[0];
-        sphere.mPosition = mUnk614.mCenter;
-        sphere.mRadius = mUnk614.mRadius;
+        sphere.mPosition = mColliSphere.mCenter;
+        sphere.mRadius = mColliSphere.mRadius;
     }
 }

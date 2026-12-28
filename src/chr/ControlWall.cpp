@@ -24,7 +24,7 @@ namespace chr {
 
 ControlWallUp::ControlWallUp(CharaTask* owner, const atn::Vector3& a, const atn::Vector3& b)
     : ControlMoveCursor(owner), mUnk40(15.0f), mUnk44(300.0f), mUnk4C(false), mUnk4D(false), mUnk4E(false), mUnk50(0) {
-    mOwner->SetUnk560(0xF);
+    mOwner->SetCtrlModeSub(0xF);
     atn::Model* model = mOwner->GetModel();
     mUnk34 = b;
     mUnk34.y = 0.0f;
@@ -43,8 +43,8 @@ ControlWallUp::ControlWallUp(CharaTask* owner, const atn::Vector3& a, const atn:
     model->SetMotion(0, 0x16B, 0.0f, 0, 0, 0.1f, 1);
     model->SetMotionSpeed(0, 1.3f);
     mOwner->SetSkill(db::GetSkill(205));
-    mOwner->mUnkF60.mUnk0C = mUnk08;
-    mOwner->mUnkF60.mUnk18 = mOwner->mSkill->mEffect.mRadius;
+    mOwner->mSkillPlace.mTarget = mUnk08;
+    mOwner->mSkillPlace.mRadius = mOwner->mSkill->mEffect.mRadius;
     mUnk48 = mUnk14.y;
 }
 
@@ -88,8 +88,8 @@ int ControlWallUp::VFunc01() {
                 result = 1;
             }
         }
-        mOwner->mUnkF60.mUnk0C = mUnk08;
-        mOwner->mUnkF60.mUnk18 = mOwner->mSkill->mEffect.mRadius;
+        mOwner->mSkillPlace.mTarget = mUnk08;
+        mOwner->mSkillPlace.mRadius = mOwner->mSkill->mEffect.mRadius;
         atn::Vector3 start(mOwner->GetPosition());
         start.y = 10.0f + mUnk14.y;
         atn::Vector3 end(mUnk08);
@@ -102,7 +102,7 @@ int ControlWallUp::VFunc01() {
         }
     } else {
         const CharaAIData& data = mOwner->mAIData;
-        mUnk08 = data.GetTargetPosition(mOwner->mUnk648->mCategory);
+        mUnk08 = data.GetTargetPosition(mOwner->mMainArms->mCategory);
         if (model->GetMotionFrame(0) >= model->GetMotionEndFrame(0) - 4.0f) {
             mUnk4C = true;
             result = 1;
@@ -159,7 +159,7 @@ boost::function<void()> ControlWallUp::VFunc02() const {
 void ControlWallUp::VFunc14() {
     float rate = 1.0f - mUnk40 / 15.0f;
     atn::Vector3 offset(0.0f, 0.0f, 5.0f * rate);
-    mOwner->GetModel()->mMotionBuffers[mOwner->mUnk524].mTranslation += offset;
+    mOwner->GetModel()->mMotionBuffers[mOwner->mReferenceNodeNo].mTranslation += offset;
 }
 
 void ControlWallUp::VFunc05() {
@@ -186,7 +186,7 @@ void ControlWallDown::VFunc05() {
 
 ControlWallSlash::ControlWallSlash(CharaTask* owner, const atn::Vector3& target, const atn::Vector3* a)
     : ControlBase(owner), mUnk2C(26.0f), mUnk30(0), mUnk34(a != 0) {
-    mOwner->SetUnk560(0xB);
+    mOwner->SetCtrlModeSub(0xB);
     atn::Model* model = mOwner->GetModel();
     mUnk20 = mOwner->GetPosition();
     mUnk14 = target;
@@ -234,8 +234,8 @@ int ControlWallSlash::VFunc01() {
                     mOwner->RemoveBufferedSkill(bonusSkill, mOwner);
                 }
             }
-            if (mOwner->mUnk648 != 0 && mOwner->mUnk648->mUnk28C != 0) {
-                mOwner->mUnk648->mUnk288 = MAX(mOwner->mUnk648->mUnk288 - 1, 0);
+            if (mOwner->mMainArms != 0 && mOwner->mMainArms->mUnk28C != 0) {
+                mOwner->mMainArms->mUnk288 = MAX(mOwner->mMainArms->mUnk288 - 1, 0);
             }
         }
         if (lbl_8087F610 == 0) {

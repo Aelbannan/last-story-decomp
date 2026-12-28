@@ -64,7 +64,7 @@ EnemyQuarkSecond::EnemyQuarkSecond(atn::Task* parent, const gs::NpcSetPoint* poi
       mUnk16B3(true), mUnk16B4(false), mUnk16C8(0), mGatheringBurstCount(15), mUnk16D0(1200), mThird(0), mDebugDisp(0),
       mShockExpandSonicWave(8.0f), mSonicRadiusMax(300.0f), mAttakedInStick(10), mSwordDirectionLine(150.0f),
       mSwordThrowTime(30) {
-    mUnk12A5_40 = 1;
+    mBoss = 1;
     Event::String path("database/chara/special/");
     Event::String name("db_enemy_quark_second.csv");
     Event::String userData(point->mUserData);
@@ -94,7 +94,7 @@ EnemyQuarkSecond::EnemyQuarkSecond(atn::Task* parent, const gs::NpcSetPoint* poi
     mColliCapsule.SetEnable(false);
     mCenterPosition.Set(0.0f, 0.0f, 0.0f);
     mUnk12AA_08 = 1;
-    mUnk12A4_01 = 0;
+    mSightEnabled = 0;
 }
 
 void EnemyQuarkSecond::fn_80338D14(std::vector<int>& table, atn::Csv& csv) {
@@ -251,7 +251,7 @@ void EnemyQuarkSecond::LoopExecute() {
             fn_80344BB4();
             for (PlayerTask* player = PlayerManager::Order()->GetCharaTop(); player != 0;
                  player = player->GetNext()) {
-                if (player->GetUnk560() == 0x53 && player->IsUnkD()) {
+                if (player->GetCtrlModeSub() == 0x53 && player->IsUnkD()) {
                     player->StartGetUp();
                 }
             }
@@ -284,14 +284,14 @@ void EnemyQuarkSecond::LoopExecute() {
     }
     if (mBarrierState == 1 && mUnk14C4->GetStatus()->mTension >= 1.0f) {
         if (mUnk14C8) {
-            if (mUnk14C4->GetUnk560() == 0x1E) {
+            if (mUnk14C4->GetCtrlModeSub() == 0x1E) {
                 fn_8034472C(119, 1);
                 mUnk14C8 = false;
-            } else if (mUnk14C4->GetUnk560() != 0x1D) {
+            } else if (mUnk14C4->GetCtrlModeSub() != 0x1D) {
                 fn_8034472C(117, 1);
                 mUnk14C8 = false;
             }
-        } else if (mUnk14C4->GetUnk560() == 0x1D && mUnk14C4->GetSkill()->mId == 6042) {
+        } else if (mUnk14C4->GetCtrlModeSub() == 0x1D && mUnk14C4->GetSkill()->mId == 6042) {
             mUnk14C8 = true;
         }
     }
@@ -403,7 +403,7 @@ void EnemyQuarkSecond::Damaged(AttackInfo& info, int a) {
             info.mUnk0C |= 0x8008;
             fn_8034472C(145, 1);
             if (info.mAttacker != 0 && info.mUnk44 == 0 && info.mAttacker->mCtrlMode == 6 &&
-                (info.mAttacker->mUnk560 == 4 || info.mAttacker->mUnk560 == 5)) {
+                (info.mAttacker->mCtrlModeSub == 4 || info.mAttacker->mCtrlModeSub == 5)) {
                 info.mAttacker->StartGuarded(0);
             }
         }
@@ -425,7 +425,7 @@ inline void EnemyQuarkSecond::StartDown() {
     mActionMode = 13;
     StartMotion(61, 0, 1.0f);
     fn_80344BB4();
-    mUnk574.y = 0.0f;
+    mVelocity.y = 0.0f;
     if (mBarrierState == 2) {
         mUnk14A8_04 = 0;
     }
@@ -565,15 +565,15 @@ void EnemyQuarkSecond::fn_8033A7A0() {
 
 void EnemyQuarkSecond::fn_8033AB88() {
     atn::ColliCapsuleShape shape = mColliCapsule.mShape;
-    shape.mStart = mUnk614.mCenter + GetFront() * 10.0f;
+    shape.mStart = mColliSphere.mCenter + GetFront() * 10.0f;
     shape.mStart.y -= 10.0f;
     mColliCapsule.mShape = shape;
 }
 
 void EnemyQuarkSecond::InitDamageSphere() {
     DamageSphere sphere;
-    sphere.mPosition = mUnk614.mCenter + GetFront() * 10.0f;
-    sphere.mRadius = mUnk614.mRadius;
+    sphere.mPosition = mColliSphere.mCenter + GetFront() * 10.0f;
+    sphere.mRadius = mColliSphere.mRadius;
     sphere.mPosition.y -= 10.0f;
     mDamageSpheres.push_back(sphere);
     sphere.mRadius = 10.0f;
@@ -585,7 +585,7 @@ void EnemyQuarkSecond::InitDamageSphere() {
     sphere.mRadius = 18.0f;
     sphere.mPosition = mModel.GetNodeMatrix("spine1")->GetTranslation();
     mDamageSpheres.push_back(sphere);
-    mUnk12A8_20 = 1;
+    mHasBodyDamageSphere = 1;
 }
 
 void EnemyQuarkSecond::UpdateDamageSphere() {
@@ -593,8 +593,8 @@ void EnemyQuarkSecond::UpdateDamageSphere() {
         return;
     }
     int i = 0;
-    mDamageSpheres[i].mRadius = mUnk614.mRadius;
-    mDamageSpheres[i].mPosition = mUnk614.mCenter + GetFront() * 10.0f;
+    mDamageSpheres[i].mRadius = mColliSphere.mRadius;
+    mDamageSpheres[i].mPosition = mColliSphere.mCenter + GetFront() * 10.0f;
     mDamageSpheres[i].mPosition.y -= 10.0f;
     i++;
     mDamageSpheres[i].mRadius = 10.0f;
@@ -641,7 +641,7 @@ void EnemyQuarkSecond::ControlMotion() {
     if (mCtrlMode == 6) {
         return;
     }
-    if (mUnk570 <= 0.0f) {
+    if (mInertia <= 0.0f) {
         mModel.SetMotionSpeed(0, 2.0f);
         mModel.SetMotion(0, 2, 0.0f, 1, 0, 0.1f, 1);
     } else {
@@ -662,8 +662,8 @@ void EnemyQuarkSecond::fn_8033C3D8() {
             MoveToChara(mTarget, -1.0f, 0);
         }
     }
-    mUnk6B8 = atn::constant::VEC3_ZERO;
-    mUnk574 = atn::constant::VEC3_ZERO;
+    mPushVelocity = atn::constant::VEC3_ZERO;
+    mVelocity = atn::constant::VEC3_ZERO;
     fn_8033C000();
 }
 
@@ -778,7 +778,7 @@ void EnemyQuarkSecond::fn_8033D750() {
         Turn(mTarget);
     }
     if (mModel.GetMotionFrame(0) >= 47.0f && mModel.GetMotionFrame(0) < 49.0f) {
-        BattleTask::Order()->Attack(this, mAttackSkill, mUnk590, 0.0f, 30, -1);
+        BattleTask::Order()->Attack(this, mAttackSkill, mHitId, 0.0f, 30, -1);
     }
 }
 
@@ -825,7 +825,7 @@ inline void EnemyQuarkSecond::SetWay(atn::Vector3 target) {
     mAttackWay.mDirection.y = 0.0f;
     mAttackWay.mDirection.Normalize();
     mAttackWay.mStart = mPosition;
-    mUnk570 = 0.0f;
+    mInertia = 0.0f;
 }
 
 void EnemyQuarkSecond::fn_8033E058() {
@@ -850,7 +850,7 @@ void EnemyQuarkSecond::fn_8033E058() {
         mAttackWay.mTarget -= offset;
     }
     if (mModel.GetMotionFrame(0) >= 61.0f && mModel.GetMotionFrame(0) < 65.0f) {
-        BattleTask::Order()->Attack(this, mPierceSkill, mUnk590, 0.0f, 30, -1);
+        BattleTask::Order()->Attack(this, mPierceSkill, mHitId, 0.0f, 30, -1);
     }
 }
 
@@ -868,32 +868,32 @@ void EnemyQuarkSecond::fn_8033E8D4(int isHorizontal, const atn::Vector3& target,
             mModel.SetMotion(0, 320, 0.0f, 0, 0, 0.1f, 1);
         }
         if (IsMotionFrame(15.0f)) {
-            mUnk570 = MIN(limit, 0.5f + mUnk570);
+            mInertia = MIN(limit, 0.5f + mInertia);
         }
     } else if (mModel.GetMotionNo(0) == 320) {
         mModel.SetMotionSpeed(0, 1.0f);
         if (distance < 20.0f) {
             mModel.SetMotion(0, 321, 0.0f, 0, 0, 0.1f, 1);
         }
-        mUnk570 = MIN(limit, 0.5f + mUnk570);
+        mInertia = MIN(limit, 0.5f + mInertia);
     } else if (mModel.GetMotionNo(0) == 321) {
         mModel.SetMotionSpeed(0, 2.0f);
         atn::Vector3 difference = mAttackWay.mTarget - mPosition;
         difference.y = 0.0f;
-        mUnk570 = MIN(limit, 0.2f * distance);
+        mInertia = MIN(limit, 0.2f * distance);
         difference.Normalize();
         if (difference.Dot(mAttackWay.mDirection) < 0.0f) {
-            mUnk570 = 0.0f;
+            mInertia = 0.0f;
         }
         if (IsMotionFrame(mModel.GetMotionEndFrame(0) - 8.0f)) {
             StartWait();
             return;
         }
     }
-    if (mUnk570 > 0.5f) {
+    if (mInertia > 0.5f) {
         Turn(target);
     }
-    atn::Vector3 move = mAttackWay.mDirection * mUnk570;
+    atn::Vector3 move = mAttackWay.mDirection * mInertia;
     mPosition += move;
     mPosition.y += height / mModel.GetMotionEndFrame(0);
 }
@@ -907,19 +907,19 @@ void EnemyQuarkSecond::fn_8033EF90() {
             mActionTimer = 0;
             mActionState++;
             SetControlMode(6);
-            mUnk560 = 0x1D;
+            mCtrlModeSub = 0x1D;
             SetSkill(mSwordSkill);
-            mUnkFB8 = mActionTimer;
-            mUnkFBC = mSwordSkill->mCastTime;
+            mChantFrame = mActionTimer;
+            mChantTime = mSwordSkill->mCastTime;
         }
     } else if (mActionState == 1) {
-        mUnkFB8 = mActionTimer;
+        mChantFrame = mActionTimer;
         if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
             mModel.SetMotion(0, 364, 0.0f, 0, 0, 0.1f, 1);
             mActionState++;
         }
     } else if (mActionState == 2) {
-        mUnkFB8 = mActionTimer;
+        mChantFrame = mActionTimer;
         if (mActionTimer >= mSwordSkill->mCastTime) {
             SetControlMode(3);
             mModel.SetMotion(0, 333, 0.0f, 0, 0, 0.05f, 1);
@@ -930,7 +930,7 @@ void EnemyQuarkSecond::fn_8033EF90() {
         if (mModel.GetMotionFrame(0) >= 35.0f) {
             atn::Color color(1.0f, 1.0f, 1.0f, 1.0f);  // not used
             atn::static_vector<CharaTask*, 4> targets;
-            if (mTarget->mUnk12A4_10) {
+            if (mTarget->mAttractHate) {
                 targets.push_back(mTarget);
             } else {
                 for (PlayerTask* player = PlayerManager::Order()->GetCharaTop(); player != 0;
@@ -991,20 +991,20 @@ void EnemyQuarkSecond::fn_8033F7FC() {
             atn::eff::nbEffGroup(this, 1007);
             atn::EffectManager::GetInstance()->PlayEx(&mBs051bEff, -1, 5, &mLaserMatrix, 0, 0, 1.0f, 0, 0, -1, 1);
             SetControlMode(6);
-            mUnk560 = 0x1D;
+            mCtrlModeSub = 0x1D;
             mPrevSkill = mSkill;
             mSkill = mSwordSkill;
-            mUnkFB8 = mActionTimer;
-            mUnkFBC = mRainSkill[0]->mCastTime;
+            mChantFrame = mActionTimer;
+            mChantTime = mRainSkill[0]->mCastTime;
         }
     } else if (mActionState == 1) {
-        mUnkFB8 = mActionTimer;
+        mChantFrame = mActionTimer;
         if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
             mModel.SetMotion(0, 364, 0.0f, 0, 0, 0.1f, 1);
             mActionState++;
         }
     } else if (mActionState == 2) {
-        mUnkFB8 = mActionTimer;
+        mChantFrame = mActionTimer;
         if (mActionTimer >= mRainSkill[0]->mCastTime) {
             mActionState++;
             atn::EffectManager::GetInstance()->GroupClear(this, 1002, 1);
@@ -1156,11 +1156,11 @@ void EnemyQuarkSecond::fn_803405C0() {
 
 // Falls until the ground.
 inline void EnemyQuarkSecond::Fall() {
-    mUnk574.y += -98.1f / (Config::instance_->mUnk030 * Config::instance_->mUnk030);
-    mPosition.y += mUnk574.y;
+    mVelocity.y += -98.1f / (Config::instance_->mUnk030 * Config::instance_->mUnk030);
+    mPosition.y += mVelocity.y;
     if (mPosition.y < 0.0f) {
         mPosition.y = 0.0f;
-        mUnk574.y = 0.0f;
+        mVelocity.y = 0.0f;
     }
 }
 
@@ -1286,7 +1286,7 @@ void EnemyQuarkSecond::ResetAction() {
     mActionState = 0;
     mActionTimer = 0;
     mAttackWaitTimer = 0;
-    mUnk590 = BattleTask::Order()->GetHitId();
+    mHitId = BattleTask::Order()->GetHitId();
     atn::EffectManager::GetInstance()->GroupClear(this, 1000, 1);
     atn::EffectManager::GetInstance()->GroupClear(this, 1001, 0);
     atn::EffectManager::GetInstance()->GroupClear(this, 1002, 1);
@@ -1344,7 +1344,7 @@ void EnemyQuarkSecond::fn_80342674() {
     ResetAction();
     SetControlMode(3);
     mActionMode = 8;
-    mUnk590 = BattleTask::Order()->GetHitId();
+    mHitId = BattleTask::Order()->GetHitId();
     StartMotion(319, 0, 1.0f);
     atn::Vector3 target = GetFarPoint();
     SetWay(target);
@@ -1354,7 +1354,7 @@ void EnemyQuarkSecond::fn_80342BC8() {
     ResetAction();
     SetControlMode(3);
     mActionMode = 9;
-    mUnk590 = BattleTask::Order()->GetHitId();
+    mHitId = BattleTask::Order()->GetHitId();
     StartMotion(342, 0, 1.0f);
     atn::Vector3 target = mTarget->GetPosition();
     SetWay(target);
@@ -1364,7 +1364,7 @@ void EnemyQuarkSecond::fn_80342FB4() {
     ResetAction();
     SetControlMode(3);
     mActionMode = 14;
-    mUnk590 = BattleTask::Order()->GetHitId();
+    mHitId = BattleTask::Order()->GetHitId();
     StartMotion(348, 0, 1.0f);
     mUnk16C8 = 0;
     atn::eff::nbEffGroup(this, 1008);
@@ -1375,7 +1375,7 @@ void EnemyQuarkSecond::fn_8034315C() {
     ResetAction();
     SetControlMode(3);
     mActionMode = 10;
-    mUnk590 = BattleTask::Order()->GetHitId();
+    mHitId = BattleTask::Order()->GetHitId();
     StartMotion(322, 0, 1.0f);
     atn::Vector3 target = mTarget->GetPosition();
     SetWay(target);
@@ -1397,7 +1397,7 @@ void EnemyQuarkSecond::fn_80343B0C() {
     ResetAction();
     SetControlMode(3);
     mActionMode = 16;
-    mUnk590 = BattleTask::Order()->GetHitId();
+    mHitId = BattleTask::Order()->GetHitId();
     StartMotion(319, 0, 1.0f);
     atn::Vector3 target = GetFarPoint();
     SetWay(target);
@@ -1502,7 +1502,7 @@ void EnemyQuarkSecond::fn_80344780() {
 
 void EnemyQuarkSecond::fn_803449AC() {
     BattleTask::HateStruct* hate = BattleTask::Order()->GetHateStruct(this);
-    if (mUnk14C8 && !PlayerManager::Order()->GetCharaTop()->mUnk12A4_10) {
+    if (mUnk14C8 && !PlayerManager::Order()->GetCharaTop()->mAttractHate) {
         for (PlayerTask* player = PlayerManager::Order()->GetCharaTop(); player != 0; player = player->GetNext()) {
             int index = hate->GetCharaIndex(player);
             if (player == mUnk14C4) {

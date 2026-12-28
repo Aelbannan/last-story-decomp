@@ -18,12 +18,12 @@ namespace chr {
 
 ControlCliffhang::ControlCliffhang(CharaTask* owner, int a, int flags, float b)
     : ControlBase(owner), mUnk08(0), mUnk0C(0), mUnk7C(1), mUnk80(flags), mUnk94(0), mUnk98(0) {
-    owner->SetUnk560(0x3A);
+    owner->SetCtrlModeSub(0x3A);
     mOwner->fn_8016DA4C();
-    if (mOwner->GetUnk12A7_40() != 0) {
+    if (mOwner->GetCrouch() != 0) {
         mOwner->SetCrouch(0);
     }
-    if (mOwner->GetUnk12A4_80() != 0) {
+    if (mOwner->GetHide() != 0) {
         mOwner->fn_801539E0();
     }
     if ((mUnk80 & 2) == 2) {

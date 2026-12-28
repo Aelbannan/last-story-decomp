@@ -74,13 +74,13 @@ struct SP {
 };
 
 struct BuffSP {
-    BuffSP() : mSP(0), mUnk04(0), mOwner(0), mCount(-1), mUnk10(0) {}
+    BuffSP() : mSP(0), mSource(0), mOwner(0), mCount(-1), mUnk10(0) {}
     // Inlined in 0x8010C00C.
     BuffSP(const SP* sp, unsigned int a, const CharaTask* owner, int b, int c)
-        : mSP(sp), mUnk04(a), mOwner(owner), mCount(b), mUnk10(c) {}
+        : mSP(sp), mSource(a), mOwner(owner), mCount(b), mUnk10(c) {}
 
     const SP* mSP;             // +0x00
-    unsigned int mUnk04;       // +0x04
+    unsigned int mSource;       // +0x04
     const CharaTask* mOwner;   // +0x08, 0x8013407C removes the entries of the owner itself
     int mCount;                // +0x0C, initially -1, debug text "SP [%s] count=%d"
     int mUnk10;  // +0x10
@@ -122,6 +122,7 @@ public:
         return fn_80316F74() || (mCondition & 0x800000) == 0x800000 || (mCondition & 0x1000000) == 0x1000000;
     }
 
+    // Names of members without a debug text in the comment are descriptive.
     // Some enemies divide (float)mHP by the maximum, others plain mHP. The cast changes no value; it is inferred from the
     // registers of those functions (0x8025E930).
     float mHP;                         // +0x04, debug label "HP"
@@ -222,7 +223,7 @@ public:
     int fn_80133BD8(int a) const;    // the level that is shown
     // A negative argument stands for any value.
     // Inlined in 0x804EFF78, the name is descriptive.
-    void AddUnk304(const db::wp::SP& sp) {
+    void AddWeaponSP(const db::wp::SP& sp) {
         if (!mSPs.full()) {
             mSPs.push_back(sp);
         }
@@ -283,7 +284,7 @@ public:
     atn::static_vector<db::wp::SP, 6> mSPs;          // +0x304
     atn::static_vector<db::wp::BuffSP, 8> mBuffSPs;  // +0x380
     int mLevelAdd;                                   // +0x424
-    float mUnk428;                                   // +0x428
+    float mDefenseDownRate;                                   // +0x428
     float mExplosion;                                // +0x42C, debug text "Explosion %.3f"
     int mHateAttLv;                                  // +0x430, debug text "HateAtt: Lv%d"
     float mHateAttTime;                              // +0x434

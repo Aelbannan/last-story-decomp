@@ -1187,7 +1187,7 @@ void Inventory::fn_80449ABC(const CharaTask* attacker, int level) {
     members.clear();
     Unk6020 member;
     for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
-        if (player->IsUnkA() && !player->IsUnkJ() && player->mUnkC54 != 0 && player->IsMainChara() &&
+        if (player->IsUnkA() && !player->IsUnkJ() && player->mAiNo != 0 && player->IsMainChara() &&
             !members.full()) {
             member.mPlayer = player;
             members.push_back(member);

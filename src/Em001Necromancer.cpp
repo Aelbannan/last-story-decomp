@@ -33,7 +33,7 @@
 inline void Em001Necromancer::ChangeAction(int action) {
     mUnk1514 = 0;
     mActionTimer = 0;
-    mUnk590 = BattleTask::instance_->GetHitId();
+    mHitId = BattleTask::instance_->GetHitId();
     mActionMode = action;
     SetControlMode(3);
 }
@@ -102,7 +102,7 @@ Em001Necromancer::Em001Necromancer(atn::Task* parent, const gs::NpcSetPoint* poi
     mStatus.mImmuneCondition |= 0x1;
     mStatus.mImmuneCondition |= 0x4;
     mStatus.mImmuneCondition |= 0x4000;
-    mUnk12A5_40 = 1;
+    mBoss = 1;
     mStatus.mBaseParam.mFlags |= 0x10;
     mStatus.mImmuneCondition |= 0x8000;
     mStatus.mImmuneCondition |= 0x1000000;
@@ -182,7 +182,7 @@ bool Em001Necromancer::Query() {
                     } else if (strcmp(cell, "necro_type") == 0) {
                         mNecroType = ::atoi(csv.GetNextCell());
                         if (mNecroType == 2) {
-                            mUnk12A5_40 = 0;
+                            mBoss = 0;
                         }
                     } else if (strcmp(cell, "alter") == 0) {
                         int id;
@@ -205,14 +205,14 @@ bool Em001Necromancer::Query() {
             mUnk159C.LoadRequest(effectName.c_str());
         }
     } else if (mQueryStep == 1) {
-        if (!IsLoading() && (mUnk1438 == 0 || mUnk1438->IsQueriedTask()) && !mCm00200Efp.IsLoading() &&
+        if (!IsLoading() && (mGimmick == 0 || mGimmick->IsQueriedTask()) && !mCm00200Efp.IsLoading() &&
             !mBs007aEfp.IsLoading() && !mUnk159C.IsLoading() && mUiPointSlash->IsQueriedTask()) {
             mUiPointSlash->SetTaskPause(0);
             mUiPointSlash->FreezeTask();
             mUiPointSlash->SetLoop(0);
-            if (mUnk1438 != 0) {
-                mUnk1438->SetTaskPause(0);
-                mUnk1438->FreezeTask();
+            if (mGimmick != 0) {
+                mGimmick->SetTaskPause(0);
+                mGimmick->FreezeTask();
             }
             return true;
         }
@@ -242,14 +242,14 @@ void Em001Necromancer::LoopExecute() {
             if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
                 mUnk12A4_02 = 1;
                 mColliCapsule.ClearFlags(1);
-                if (mUnk1434 > 0) {
-                    mUnk1434--;
-                    if (mUnk1434 == 40) {
+                if (mDeadTime > 0) {
+                    mDeadTime--;
+                    if (mDeadTime == 40) {
                         BattleTask::instance_->fn_80105BD8(&mModel);
                     }
                 } else {
                     SetDead();
-                    mUnk12A6_80 = 1;
+                    mDeadDone = 1;
                     Deactivate();
                     if (mNecroType != 2) {
                         fn_800EE360();
@@ -269,7 +269,7 @@ void Em001Necromancer::LoopExecute() {
                     mUnk1550 = 900;
                 }
             } else if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
-                mUnkFB8 = 0.0f;
+                mChantFrame = 0.0f;
                 ChangeAction(0);
                 SetProgramControl(new (MEMORY_TAG_0, "", "", 0) chr::ControlMagicEnd(this));
             }
@@ -351,7 +351,7 @@ void Em001Necromancer::Damaged(AttackInfo& info, int a) {
         info.mUnk8C = 0;
         return;
     }
-    if (mActionMode == 0 && mCtrlMode == 6 && (mUnk560 == 0x17 || mUnk560 == 0x1B)) {
+    if (mActionMode == 0 && mCtrlMode == 6 && (mCtrlModeSub == 0x17 || mCtrlModeSub == 0x1B)) {
         info.mUnk10 *= 0.0f;
     }
     fn_80151448(info);
@@ -359,7 +359,7 @@ void Em001Necromancer::Damaged(AttackInfo& info, int a) {
 }
 
 void Em001Necromancer::DamagedSub(AttackInfo& info) {
-    if (mActionMode != 14 && mCtrlMode == 6 && (mUnk560 == 0x16 || mUnk560 == 0x17)) {
+    if (mActionMode != 14 && mCtrlMode == 6 && (mCtrlModeSub == 0x16 || mCtrlModeSub == 0x17)) {
         mActionMode = 0;
         mUnk1514 = 0;
         mActionTimer = 0;
@@ -453,7 +453,7 @@ void Em001Necromancer::vfunc57() {
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
         mUnk12A4_02 = 1;
         mColliCapsule.ClearFlags(1);
-        mUnk12A6_80 = 1;
+        mDeadDone = 1;
         Deactivate();
         if (mNecroType != 2) {
             fn_800EE360();
@@ -464,11 +464,11 @@ void Em001Necromancer::vfunc57() {
 void Em001Necromancer::fn_80246594() {
     int finished = 0;
     mSkill = mMagicSkill[mMagicSkillIndex];
-    mUnkFBC = mSkill->mCastTime;
-    if (mUnkFB8 < (float)mSkill->mCastTime) {
+    mChantTime = mSkill->mCastTime;
+    if (mChantFrame < (float)mSkill->mCastTime) {
         float rate = BattleTask::instance_->fn_8010CB2C(this, 1.0f);
-        mUnkFB8 += rate * rate * atn::RenderConfig::instance_->GetFrameStep();
-        if (mUnkFB8 >= (float)mSkill->mCastTime) {
+        mChantFrame += rate * rate * atn::RenderConfig::instance_->GetFrameStep();
+        if (mChantFrame >= (float)mSkill->mCastTime) {
             finished = 1;
         }
     } else {
@@ -480,10 +480,10 @@ void Em001Necromancer::fn_80246594() {
     }
     if (finished) {
         ChangeAction(0);
-        mUnkFB8 = 0.0f;
+        mChantFrame = 0.0f;
         mSkill = mMagicSkill[mMagicSkillIndex];
-        mUnkF7C = mTarget;
-        mUnkF60.mUnk0C = mTarget->mPosition;
+        mSkillTarget = mTarget;
+        mSkillPlace.mTarget = mTarget->mPosition;
         StartMagic(0, 1.0f);
         if (mMagicSkillIndex == 1) {
             mUnk1550 = 900;
@@ -495,11 +495,11 @@ void Em001Necromancer::fn_80246594() {
 void Em001Necromancer::fn_8024675C(int skillNo) {
     mUnk1514 = 0;
     mActionTimer = 0;
-    mUnk590 = BattleTask::instance_->GetHitId();
+    mHitId = BattleTask::instance_->GetHitId();
     mActionMode = 7;
     SetControlMode(6);
-    mUnk560 = 0x1D;
-    mUnk590 = BattleTask::instance_->GetHitId();
+    mCtrlModeSub = 0x1D;
+    mHitId = BattleTask::instance_->GetHitId();
     mMagicSkillIndex = skillNo;
     mSkill = mMagicSkill[mMagicSkillIndex];
     mRiseStartPosition = mPosition;
@@ -507,7 +507,7 @@ void Em001Necromancer::fn_8024675C(int skillNo) {
     mModel.mMotionSets[0].mUnk20 = 1.0f;
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 102, 0.0f, 1, 0, 0.1f, 1);
-    mUnkFB8 = 0.0f;
+    mChantFrame = 0.0f;
     atn::eff::nbEffGroup(this, 0);
     if (mMagicSkillIndex == 2) {
         atn::EffectManager::instance_->PlayEfp(mSk026aEfp, &mModel, 1.0f);
@@ -523,13 +523,13 @@ void Em001Necromancer::fn_80246914(atn::Vector3 direction) {
     fn_8016DA4C();
     mActionMode = 14;
     SetControlMode(6);
-    mUnk560 = 0x8E;
-    mUnk1434 = 65;
+    mCtrlModeSub = 0x8E;
+    mDeadTime = 65;
     StartMotion(369, 0, 0.05f);
     atn::Vector3 normal = direction.GetNormalize();
     atn::Vector3 speed = direction;
     speed.y *= 0.3f;
-    mUnk6B8 = speed;
+    mPushVelocity = speed;
     mUnk15B0 = atn::GetRotationFromDirection(atn::Vector3(-normal.x, -normal.y, -normal.z));
     AddDefeatExp();
 }
@@ -542,7 +542,7 @@ void Em001Necromancer::fn_80246C30(int a) {
     if (mStatus.GetHPRate() < 0.5f) {
         for (unsigned int i = 0; i < mAlter.size(); i++) {
             Em001Necromancer* chara = mAlter[i];
-            chara->mUnk12A6_80 = 0;
+            chara->mDeadDone = 0;
             chara->Activate();
             chara->SetTaskPause(0);
             if (chara->GetUnk12A4_02()) {
@@ -640,7 +640,7 @@ void Em001Necromancer::fn_80247258() {
             if (lbl_8087EE98->FindSegmentHit(&entry, start, end, 0x80000000, 0, 0)) {
                 position = entry.mUnk04;
             }
-            chara->mUnk12A6_80 = 0;
+            chara->mDeadDone = 0;
             chara->Activate();
             chara->SetTaskPause(0);
             if (chara->GetUnk12A4_02()) {
@@ -665,8 +665,8 @@ void Em001Necromancer::fn_80247258() {
     }
     if (nameCount > 1) {
         wchar_t text[32];
-        const db::CharaIdTable* firstTable = first->mUnk60;
-        atn::swprintf(text, lbl_8087F1E4->GetText(73), mUnk60->mName, firstTable->mName);
+        const db::CharaIdTable* firstTable = first->mIdTable;
+        atn::swprintf(text, lbl_8087F1E4->GetText(73), mIdTable->mName, firstTable->mName);
         BattleTask::instance_->AddLogMessage(text);
     }
 }

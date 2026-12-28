@@ -239,7 +239,7 @@ void PopupTask::LoopExecute() {
 void PopupTask::Draw() {
     float z = 150.0f;
     PlayerTask* player = PlayerManager::Order()->GetCharaTop();
-    if (player != 0 && (player->GetUnk12A7_40() || (player->GetUnk12A4_80() && player->IsUnkM()))) {
+    if (player != 0 && (player->GetCrouch() || (player->GetHide() && player->IsUnkM()))) {
         z = -5.0f;
     }
     for (Unk50* text = mUnk4C.begin(); text != mUnk4C.end(); text++) {

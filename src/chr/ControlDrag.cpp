@@ -8,14 +8,14 @@
 namespace chr {
 
 ControlDraggingStart::ControlDraggingStart(CharaTask* owner, CharaTask* target) : ControlBase(owner) {
-    mOwner->mUnk560 = 0x57;
+    mOwner->mCtrlModeSub = 0x57;
     atn::Model& model = *mOwner->GetModel();
     model.mUnk34C = 1;
     model.mMotionSets[0].mUnk20 = 1.0f;
     model.SetMotion(0, 0x218, 0.0f, 0, 0, 0.1f, 1);
     model.SetMotionSpeed(0, 1.0f);
     mOwner->fn_801446F0();
-    mOwner->mUnkF54 = target;
+    mOwner->mDragTarget = target;
 }
 
 int ControlDraggingStart::VFunc01() {
@@ -24,14 +24,14 @@ int ControlDraggingStart::VFunc01() {
 }
 
 ControlDraggedStart::ControlDraggedStart(CharaTask* owner, CharaTask* target) : ControlBase(owner) {
-    mOwner->mUnk560 = 0x58;
+    mOwner->mCtrlModeSub = 0x58;
     atn::Model& model = *mOwner->GetModel();
     model.mUnk34C = 1;
     model.mMotionSets[0].mUnk20 = 1.0f;
     model.SetMotion(0, 0x21A, 0.0f, 0, 0, 0.1f, 1);
     model.SetMotionSpeed(0, 1.0f);
     mOwner->fn_801446F0();
-    mOwner->mUnkF50 = target;
+    mOwner->mDragger = target;
 }
 
 int ControlDraggedStart::VFunc01() {
@@ -44,7 +44,7 @@ boost::function<void()> ControlDraggedStart::VFunc02() const {
 }
 
 ControlDragged::ControlDragged(CharaTask* owner) : ControlBase(owner) {
-    mOwner->mUnk560 = 0x59;
+    mOwner->mCtrlModeSub = 0x59;
     atn::Model& model = *mOwner->GetModel();
     model.mUnk34C = 1;
     model.mMotionSets[0].mUnk20 = 1.0f;

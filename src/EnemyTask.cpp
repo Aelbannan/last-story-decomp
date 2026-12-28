@@ -32,12 +32,12 @@ EnemyTask::EnemyTask(atn::Task* parent, int charaId) : BattleCharaTask(parent, 2
     mUnique = EnemyManager::instance_->GetNewId();
     EnemyManager::instance_->AddChara(this);
     mUnk12A5_01 = 0;
-    mUnkF18 = mUnkF14;
-    mUnkF14 = 1;
+    mPrevTeam = mTeam;
+    mTeam = 1;
     if (mParam->mTreasureId > 0) {
-        mUnk1438 = GimmickCommon::SetTask(GimmickManager::instance_, 0x4650, mUnique);
-        mUnk1438->Slot24(mParam->mTreasureId, 1);
-        mUnk1438->SetTaskPause(1);
+        mGimmick = GimmickCommon::SetTask(GimmickManager::instance_, 0x4650, mUnique);
+        mGimmick->Slot24(mParam->mTreasureId, 1);
+        mGimmick->SetTaskPause(1);
     }
 }
 
@@ -104,7 +104,7 @@ int EnemyTask::GetAttackedSpecialType(CharaTask* attacker) {
         if (count == 1 && last == this) {
             enable = true;
             if (mCtrlMode == 6) {
-                switch (mUnk560) {
+                switch (mCtrlModeSub) {
                 case 0x17:
                 case 0x1B:
                 case 0x1C:

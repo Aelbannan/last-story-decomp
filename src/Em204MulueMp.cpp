@@ -98,7 +98,7 @@ inline void Em204MulueMp::StartColorSpin(int mode, int color) {
     mActionState = 0;
     mActionMode = mode;
     SetControlMode(6);
-    mUnk560 = 4;
+    mCtrlModeSub = 4;
     StartMotion(320, 1, 1.0f);
     mCapsuleActive = 0;
     if (mColorType != color && lbl_8087F610 != 0) {
@@ -124,8 +124,8 @@ inline void Em204MulueMp::StartSpinEnd() {
     mActionTimer = 0;
     mActionMode = 15;
     SetControlMode(6);
-    mUnk560 = 4;
-    mUnk590 = BattleTask::instance_->GetHitId();
+    mCtrlModeSub = 4;
+    mHitId = BattleTask::instance_->GetHitId();
     StartMotion(321, 0, 1.0f);
 }
 
@@ -156,7 +156,7 @@ Em204MulueMp::Em204MulueMp(atn::Task* parent, const gs::NpcSetPoint* point)
       mSpinCount(0), mSpinTackleInterval(0), mSpinTackleRound(0), mAttackType(0), mColorType(0), mMoveTime(600),
       mMoveDistMax(1.0e16f), mAfterSpinTimer(0), mTurnFrame(0.0f), mTurnPositive(1), mUnk1604(18000),
       mSecondHalfMusic(0), mSpinTackleID(0), mDebugDisp(0) {
-    mUnk12A5_40 = 1;
+    mBoss = 1;
     mStatus.mBaseParam.mFlags |= 0x10;
     mSk002bEff.LoadRequest("ef_sk002b.eff");
     mSk008dEfp.LoadRequest("ef_sk008d.efp");
@@ -190,7 +190,7 @@ Em204MulueMp::Em204MulueMp(atn::Task* parent, const gs::NpcSetPoint* point)
 }
 
 bool Em204MulueMp::Query() {
-    if (!IsLoading() && (mUnk1438 == 0 || mUnk1438->IsQueriedTask()) && !mSk002bEff.IsLoading() &&
+    if (!IsLoading() && (mGimmick == 0 || mGimmick->IsQueriedTask()) && !mSk002bEff.IsLoading() &&
         !mSk008dEfp.IsLoading() && !mUc011Efp.IsLoading() && !mParamFile.IsLoading()) {
         mColliCapsule.ClearFlags(0x80000000);
         mLeftArmCapsule.SetFlags(3);
@@ -273,9 +273,9 @@ bool Em204MulueMp::Query() {
             mHomePosition = mSpinPoint[0]->mPosition;
         }
         mMindows.CreateFolder("em204")->AddBool("DebugDisp", &mDebugDisp, 0, 0);
-        if (mUnk1438 != 0) {
-            mUnk1438->SetTaskPause(0);
-            mUnk1438->FreezeTask();
+        if (mGimmick != 0) {
+            mGimmick->SetTaskPause(0);
+            mGimmick->FreezeTask();
         }
         return true;
     }
@@ -284,7 +284,7 @@ bool Em204MulueMp::Query() {
 
 void Em204MulueMp::LoopExecute() {
     SetCapsuleEnable(mCapsuleActive);
-    if (!mUnk12A7_04) {
+    if (!mRemote) {
         if (IsUnkD() && mActionMode != 6 && !vfunc60()) {
             SetActionMode(6);
         }
@@ -336,7 +336,7 @@ void Em204MulueMp::Damaged(AttackInfo& info, int a) {
     info.mUnk10 = atn::constant::VEC3_ZERO;
     info.mUnk50 |= 0x10;
     fn_80151448(info);
-    if (!mUnk12A7_04) {
+    if (!mRemote) {
         DamagedSub(info);
     } else {
         vfunc68(info);
@@ -395,7 +395,7 @@ void Em204MulueMp::vfunc63() {
                     ResetAction();
                 }
                 if (mModel.GetMotionFrame(0) >= 23.0f && mModel.GetMotionFrame(0) <= 27.0f) {
-                    BattleTask::instance_->Attack(0, 0, this, mBiteID, mUnk590, 0.0f, 30, -1);
+                    BattleTask::instance_->Attack(0, 0, this, mBiteID, mHitId, 0.0f, 30, -1);
                 }
                 break;
             case 8:
@@ -426,7 +426,7 @@ void Em204MulueMp::vfunc63() {
                             mActionTimer = 0;
                             mActionMode = 11;
                             SetControlMode(6);
-                            mUnk560 = 4;
+                            mCtrlModeSub = 4;
                             StartMotion(320, 1, 1.0f);
                             atn::EffectManager::instance_->mDirector.mUnk78 = 1;
                             atn::EffectManager::instance_->mDirector.mUnk7C = 1;
@@ -517,7 +517,7 @@ void Em204MulueMp::Move() {
     }
     fn_802B43C8();
     atn::Vector3 center = GetCapsuleCenter();
-    fn_805A507C(center, GetFront(), 100, 1.2f * mUnk5B0, (float)M_PI);
+    fn_805A507C(center, GetFront(), 100, 1.2f * mCollisionRadius, (float)M_PI);
     fn_802B475C();
 }
 
@@ -586,16 +586,16 @@ void Em204MulueMp::fn_802B475C() {
 }
 
 void Em204MulueMp::fn_802B4B08() {
-    mUnk614.mRadius = mUnk5B0;
-    mUnk614.mCenter = mPosition + mUnk5A4;
-    mUnk614.mCenter.y += mUnk614.mRadius;
+    mColliSphere.mRadius = mCollisionRadius;
+    mColliSphere.mCenter = mPosition + mColliOffset;
+    mColliSphere.mCenter.y += mColliSphere.mRadius;
     float radius;
     atn::Vector3 start;
     atn::Vector3 end;
-    start = mUnk614.mCenter;
+    start = mColliSphere.mCenter;
     end = mModel.GetNodeMatrix("head")->GetTranslation();
     end.y -= 1.0f;
-    mColliCapsule.Set(start, end, mUnk614.mRadius);
+    mColliCapsule.Set(start, end, mColliSphere.mRadius);
     radius = 7.0f;
     start = mModel.GetNodeMatrix("leftforearm")->GetTranslation();
     end = mModel.GetNodeMatrix("leftmiddle1")->GetTranslation();
@@ -623,8 +623,8 @@ void Em204MulueMp::UpdateDamageSphere() {
         return;
     }
     atn::Vector3 position = mModel.GetNodeMatrix("spine1")->GetTranslation();
-    mDamageSpheres[0].mRadius = 1.5f * mUnk5B0;
-    mDamageSpheres[0].mPosition = position + mUnk5A4;
+    mDamageSpheres[0].mRadius = 1.5f * mCollisionRadius;
+    mDamageSpheres[0].mPosition = position + mColliOffset;
     mDamageSpheres[0].mPosition.y = mPosition.y + mDamageSpheres[0].mRadius;
 }
 
@@ -658,10 +658,10 @@ void Em204MulueMp::fn_802B52D8() {
             ResetAction();
         }
         if (mModel.GetMotionFrame(0) >= 17.0f && mModel.GetMotionFrame(0) <= 19.0f) {
-            BattleTask::Order()->Explode(this, mPressID, mUnk590, position, mRotation, 0.0f, 0, 30, -1, -1, 1.0f);
+            BattleTask::Order()->Explode(this, mPressID, mHitId, position, mRotation, 0.0f, 0, 30, -1, -1, 1.0f);
         }
         if (mModel.GetMotionFrame(0) >= 20.0f && mModel.GetMotionFrame(0) <= 22.0f) {
-            BattleTask::Order()->Explode(this, mWaveID, mUnk590, position, mRotation, 0.0f, 0, 30, -1, -1, 1.0f);
+            BattleTask::Order()->Explode(this, mWaveID, mHitId, position, mRotation, 0.0f, 0, 30, -1, -1, 1.0f);
         }
     }
 }
@@ -851,20 +851,20 @@ void Em204MulueMp::vfunc57() {
         mUnk12A4_02 = 1;
         mColliCapsule.ClearFlags(1);
         mCapsuleActive = 0;
-        if (mUnk1434 > 0) {
-            mUnk1434--;
-            if (mUnk1434 == 30) {
+        if (mDeadTime > 0) {
+            mDeadTime--;
+            if (mDeadTime == 30) {
                 atn::eff::nbEffGroup(0, 0);
                 atn::EffectManager::instance_->PlayEfp(mUc011Efp, &mModel, 1.0f);
                 StopModelEfp(1);
             }
         } else {
-            mUnk12A6_80 = 1;
+            mDeadDone = 1;
             Deactivate();
             fn_800EE360();
         }
     } else {
-        mUnk1434 = 55;
+        mDeadTime = 55;
         if (mModel.GetMotionNo(0) == 46 && mModel.GetMotionFrame(0) < 70.0f) {
             atn::Vector3 move(0.0f, 0.0f, -35.0f / mModel.GetMotionEndFrame(0));
             move.Transform(atn::RotMatrix('y', mRotation.y));
@@ -877,8 +877,8 @@ void Em204MulueMp::fn_802B6928() {
     mActionTimer = 0;
     mActionMode = 7;
     SetControlMode(6);
-    mUnk560 = 4;
-    mUnk590 = BattleTask::instance_->GetHitId();
+    mCtrlModeSub = 4;
+    mHitId = BattleTask::instance_->GetHitId();
     StartMotion(342, 0, 0.75f);
     atn::ColliList::GetInstance()->UpdateActives();
 }
@@ -887,8 +887,8 @@ void Em204MulueMp::fn_802B69C0() {
     mActionTimer = 0;
     mActionMode = 8;
     SetControlMode(6);
-    mUnk560 = 4;
-    mUnk590 = BattleTask::instance_->GetHitId();
+    mCtrlModeSub = 4;
+    mHitId = BattleTask::instance_->GetHitId();
     StartMotion(455, 1, 0.5f);
     mActionState = 0;
 }
@@ -897,8 +897,8 @@ void Em204MulueMp::fn_802B6A5C(int next) {
     mActionTimer = 0;
     mActionMode = 9;
     SetControlMode(6);
-    mUnk560 = 4;
-    mUnk590 = BattleTask::instance_->GetHitId();
+    mCtrlModeSub = 4;
+    mHitId = BattleTask::instance_->GetHitId();
     StartMotion(319, 0, 1.0f);
     mAfterSpinAction = next;
 }
@@ -907,7 +907,7 @@ void Em204MulueMp::fn_802B6AF8(int arg) {
     mActionTimer = 0;
     mActionMode = 10;
     SetControlMode(6);
-    mUnk560 = 4;
+    mCtrlModeSub = 4;
     StartMotion(320, 1, 1.0f);
     atn::EffectManager::instance_->mDirector.mUnk78 = 1;
     atn::EffectManager::instance_->mDirector.mUnk7C = 1;
@@ -926,8 +926,8 @@ void Em204MulueMp::fn_802B6C64() {
     mActionTimer = 0;
     mActionMode = 16;
     SetControlMode(6);
-    mUnk560 = 4;
-    mUnk590 = BattleTask::instance_->GetHitId();
+    mCtrlModeSub = 4;
+    mHitId = BattleTask::instance_->GetHitId();
     atn::Vector3 target(mTarget->GetPosition());
     float angle = GetTargetAngle(target);
     if (angle < 0.0f) {

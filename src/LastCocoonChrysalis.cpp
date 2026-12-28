@@ -23,7 +23,7 @@ typedef boost::tokenizer<boost::char_separator<char> > Tokenizer;
 
 LastCocoonChrysalis::LastCocoonChrysalis(atn::Task* parent, const gs::NpcSetPoint* point)
     : EnemyTask(parent, point->mCharaId), mUnk14B8(0), mUnk14BC(0), mUnk14C0(0), mUnk14C4(0), mDebugDisp(0) {
-    mUnk12A5_40 = 1;
+    mBoss = 1;
     mStatus.mImmuneCondition |= 0x40;
     mStatus.mImmuneCondition |= 0x1000000;
     Event::String path("database/chara/special/");
@@ -79,7 +79,7 @@ void LastCocoonChrysalis::LoopExecute() {
     if (GameTask::Order()->GetLocalFlag(230) == 1) {
         PlayerTask* player = PlayerManager::Order()->GetCharaTop();
         player->SetType(0);
-        player->fn_80154654(player->mUnkC50, 1);
+        player->fn_80154654(player->mAiType, 1);
         player->fn_8015495C(0, 1, 1, 1);
         player->mAIData.mTarget = 0;
         player->SetType(3);
@@ -110,10 +110,10 @@ void LastCocoonChrysalis::LoopExecute() {
                 text, 0xA000FFFF, true, 1, 0.0f, false, 0, 0.0f, 0.0f, 0xFF000000);
         }
         PlayerTask* player = PlayerManager::Order()->GetCharaTop();
-        if (player->mCtrlMode == 6 && player->mUnk560 == 10) {
+        if (player->mCtrlMode == 6 && player->mCtrlModeSub == 10) {
             GameTask::Order()->SetLocalFlag(231, 3);
         }
-        if (mEnemy->mCtrlMode == 6 && mEnemy->mUnk560 == 10 && GameTask::Order()->GetLocalFlag(75) == 0) {
+        if (mEnemy->mCtrlMode == 6 && mEnemy->mCtrlModeSub == 10 && GameTask::Order()->GetLocalFlag(75) == 0) {
             GameTask::Order()->SetLocalFlag(75, 1);
         }
     } else if (GameTask::Order()->GetLocalFlag(231) == 3) {

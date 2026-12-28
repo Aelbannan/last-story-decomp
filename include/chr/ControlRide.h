@@ -10,7 +10,7 @@ namespace chr {
 class ControlRide : public ControlBase {
 public:
     ControlRide(CharaTask* owner, CharaTask* target) : ControlBase(owner), mUnk08(target), mUnk0C(0) {
-        mOwner->mUnk560 = 0x79;
+        mOwner->mCtrlModeSub = 0x79;
     }
     virtual int VFunc01();  // slot 1, 0x801C6F90
     virtual void VFunc05();  // slot 5, 0x801C702C

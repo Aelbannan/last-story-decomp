@@ -302,7 +302,7 @@ void GameSaveData::Unk4F5C::fn_803BA408() {
         if (player->mStatus.CheckCondition(0x20)) {
             mPlayers[i].mFlags |= FLAG_DEAD;
         }
-        if (player->mUnk12A4_80) {
+        if (player->mHide) {
             mPlayers[i].mFlags |= FLAG_HIDE;
         }
         if ((player->mUnk54C & 0x2000) == 0x2000) {
@@ -313,7 +313,7 @@ void GameSaveData::Unk4F5C::fn_803BA408() {
         mPlayers[i].mRotation = player->mRotation;
         mPlayers[i].mBattleMode = player->mAIData.mUnkC0;
         mPlayers[i].mAreaID = player->mAIData.mUnkB4;
-        mPlayers[i].mArms = player->mUnk674;
+        mPlayers[i].mArms = player->mArmsNo;
         if (player->mCtrlMode == 7 || (player->mCtrlMode == 6 && player->mPrevCtrlMode == 7)) {
             mPlayers[i].mFlags |= FLAG_POINT_MOVE;
             GameScene* scene = GameTask::instance_ != 0 ? GameTask::instance_->mUnk10D8 : 0;
@@ -481,25 +481,25 @@ void GameSaveData::Unk6360::fn_803BAEF8() {
         if (enemy->mStatus.CheckCondition(0x20)) {
             data->mFlags |= FLAG_DEAD;
         }
-        if (enemy->mUnk12A4_80) {
+        if (enemy->mHide) {
             data->mFlags |= FLAG_HIDE;
         }
         if ((enemy->mUnk54C & 0x2000) == 0x2000) {
             data->mFlags |= FLAG_UNK8;
         }
-        if ((enemy->mUnk137C & 0x80) == 0x80 && (enemy->mUnk12A9_10 || enemy->mModel.mMaterialSet.fn_80089B5C())) {
+        if ((enemy->mPointFlags & 0x80) == 0x80 && (enemy->mUnk12A9_10 || enemy->mModel.mMaterialSet.fn_80089B5C())) {
             data->mFlags |= FLAG_UNK10;
         }
-        if ((enemy->mUnk137C & 0x80) != 0x80 && (enemy->mUnk12A9_40 || !enemy->mModel.mMaterialSet.fn_80089B5C())) {
+        if ((enemy->mPointFlags & 0x80) != 0x80 && (enemy->mUnk12A9_40 || !enemy->mModel.mMaterialSet.fn_80089B5C())) {
             data->mFlags |= FLAG_UNK20;
         }
-        if (enemy->mUnk12A6_80) {
+        if (enemy->mDeadDone) {
             data->mFlags |= FLAG_UNK40;
         }
         data->mId = enemy->mScriptID;
         data->mBattleMode = enemy->mAIData.mUnkC0;
         data->mAreaID = enemy->mAIData.mUnkB4;
-        data->mArms = enemy->mUnk674;
+        data->mArms = enemy->mArmsNo;
         data++;
     }
 }
@@ -535,7 +535,7 @@ void GameSaveData::Unk6360::fn_803BB0E0() {
                 enemy->mUnk12A9_10 = 0;
             }
             if ((data->mFlags & FLAG_UNK40) == FLAG_UNK40) {
-                enemy->mUnk12A6_80 = 1;
+                enemy->mDeadDone = 1;
             }
             data++;
         }

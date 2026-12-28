@@ -46,7 +46,7 @@ inline void EnemyTrista::PlayEfpOnModel(const atn::EfpFile& efp) {
 namespace {
 
 ControlShingan::ControlShingan(CharaTask* owner, int time) : chr::ControlBase(owner), mUnk0C(time) {
-    owner->mUnk560 = 0x2E;
+    owner->mCtrlModeSub = 0x2E;
     atn::Model& model = mOwner->mModel;
     mOwner->fn_8015495C(0, 1, 1, 1);
     model.mUnk34C = 1;
@@ -93,7 +93,7 @@ EnemyTrista::EnemyTrista(atn::Task* parent, const gs::NpcSetPoint* point)
       mDamageSubtractWait(30),
       mAttackChanceFrame(9.0f),
       mChaseCancelFrame(300) {
-    mUnk12A5_40 = 1;
+    mBoss = 1;
     mParamFile.VFunc01("database/chara/special/db_enemy_trista.csv");
     atn::MindowsFolder* folder = mMindows.CreateFolder("EnemyTrista");
     folder->AddInt("WaitFrame", &mWaitFrame, 0, 1000000, 1, 0, 0);
@@ -223,7 +223,7 @@ void EnemyTrista::LoopExecute() {
             GameTask* game = GameTask::instance_;
             EndCamera(&game->mCamera);
         }
-        if (mUnk14DC && !(mCtrlMode == 6 && 0x14 <= mUnk560 && mUnk560 <= 0x17)) {
+        if (mUnk14DC && !(mCtrlMode == 6 && 0x14 <= mCtrlModeSub && mCtrlModeSub <= 0x17)) {
             mUnk14DC = 0;
         }
         if (mShinganActive) {
@@ -242,7 +242,7 @@ void EnemyTrista::LoopExecute() {
             case 9:
                 switch (mCtrlMode) {
                     case 6:
-                        if (mUnk560 != 2) {
+                        if (mCtrlModeSub != 2) {
                             SetAction(6, mWaitFrame / 2);
                         }
                         break;
@@ -256,7 +256,7 @@ void EnemyTrista::LoopExecute() {
             case 10:
                 switch (mCtrlMode) {
                     case 6:
-                        if (mUnk560 != 0x2E) {
+                        if (mCtrlModeSub != 0x2E) {
                             SetAction(6, 0);
                         }
                         break;
@@ -309,17 +309,17 @@ inline bool EnemyTrista::IsHighJumpAttack() const {
 void EnemyTrista::fn_8035C8CC() {
     switch (mCtrlMode) {
         case 6:
-            if (mUnk560 == 10) {
+            if (mCtrlModeSub == 10) {
                 SetAction(7, 0);
-                mUnk590 = BattleTask::instance_->GetHitId();
-                mUnk598 = 0;
-                mUnk59D = 0;
-                mUnk59C = 0;
-                mUnk594 = 1;
+                mHitId = BattleTask::instance_->GetHitId();
+                mHitCount = 0;
+                mIsMultiAttack = 0;
+                mIsAttackNext = 0;
+                mRestHitNum = 1;
                 mUnk59F = 1;
                 SetSkill(mGuardCounter);
                 static_cast<chr::ControlGuardCounter*>(mControl.get())->SetUnk1C(1);
-            } else if (mUnk560 == 0x27) {
+            } else if (mCtrlModeSub == 0x27) {
                 mActionTimer = 0;
             }
             break;
@@ -332,12 +332,12 @@ void EnemyTrista::fn_8035C8CC() {
             }
             break;
         default:
-            mUnkFC0 = mAIData.mTarget;
-            mUnk12A7_20 = 1;
+            mLookTarget = mAIData.mTarget;
+            mGuard = 1;
             if (mAIData.mTarget != 0 && mAIData.mTarget->IsUnkI()) {
                 SetAction(6, 0);
                 StartOneMotionTarget(322, &mAIData.mTarget->mModel.mUnk008.mMtx, 0);
-                mUnk12A7_20 = 0;
+                mGuard = 0;
             } else if (mUnk14BC) {
                 atn::Vector3 side = GetFront().Cross(atn::Vector3(0.0f, 1.0f, 0.0f));
                 atn::Vector3 start = mPosition;
@@ -364,10 +364,10 @@ void EnemyTrista::fn_8035C8CC() {
                         GameTask::instance_->SetLocalFlag(103, 1);
                     } else if (IsHighJumpAttack()) {
                         SetAction(8, 0);
-                        mUnk590 = BattleTask::instance_->GetHitId();
-                        mUnk594 = 1;
-                        mUnk598 = 0;
-                        mUnk12A7_20 = 0;
+                        mHitId = BattleTask::instance_->GetHitId();
+                        mRestHitNum = 1;
+                        mHitCount = 0;
+                        mGuard = 0;
                         StartCharge(mHighJumpAttack, 0, 0);
                     } else {
                         fn_8035CE58();
@@ -382,13 +382,13 @@ void EnemyTrista::fn_8035C8CC() {
 
 void EnemyTrista::fn_8035CE58() {
     SetAction(7, 0);
-    mUnk590 = BattleTask::instance_->GetHitId();
-    mUnk594 = 1;
-    mUnk598 = 0;
+    mHitId = BattleTask::instance_->GetHitId();
+    mRestHitNum = 1;
+    mHitCount = 0;
     atn::Vector3 difference = mAIData.mTarget->mPosition - mPosition;
     float distance = difference.GetLength();
     if (distance < 25.0f) {
-        mUnk12A7_20 = 0;
+        mGuard = 0;
         int side = fn_80041A28(0, this, mAIData.mTarget);
         if (side == 2) {
             fn_8015783C(mNormalAttack, mAIData.mTarget->mPosition, 3.0f);
@@ -404,26 +404,26 @@ void EnemyTrista::fn_8035CF78() {
     switch (mCtrlMode) {
         case 6:
             if (!fn_80158BB4()) {
-                if ((mUnk560 == 4 || mUnk560 == 9) &&
+                if ((mCtrlModeSub == 4 || mCtrlModeSub == 9) &&
                     mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0) - 6.0001f) {
                     mModel.SetMotionSpeed(0, 6.0f / (6.0f + mAttackChanceFrame));
                 }
                 if (BattleTask::instance_ != 0 && fn_80158CA4()) {
-                    if (mControl && mControl->VFunc10() > mUnk598) {
-                        mUnk598 = mControl->VFunc10();
-                        mUnk594 = 1;
-                        mUnk590 = BattleTask::instance_->GetHitId();
+                    if (mControl && mControl->VFunc10() > mHitCount) {
+                        mHitCount = mControl->VFunc10();
+                        mRestHitNum = 1;
+                        mHitId = BattleTask::instance_->GetHitId();
                     }
-                    if (mUnk594 != 0) {
+                    if (mRestHitNum != 0) {
                         CalcBaseMatrix();
-                        int hit = BattleTask::instance_->Attack(0, 0, this, mSkill, mUnk590, 0.0f, 30, mUnk594);
-                        if (mUnk594 > 0) {
-                            mUnk594 -= hit;
+                        int hit = BattleTask::instance_->Attack(0, 0, this, mSkill, mHitId, 0.0f, 30, mRestHitNum);
+                        if (mRestHitNum > 0) {
+                            mRestHitNum -= hit;
                         }
                     }
                 }
             } else {
-                if (mUnk560 == 4 || mUnk560 == 9 || mUnk560 == 10) {
+                if (mCtrlModeSub == 4 || mCtrlModeSub == 9 || mCtrlModeSub == 10) {
                     SetControlMode(3);
                 }
                 SetAction(6, 0);
@@ -456,10 +456,10 @@ void EnemyTrista::fn_8035D294() {
     GameCamera* camera = &game->mCamera;
     switch (mCtrlMode) {
         case 6:
-            if (mUnk560 == 13) {
+            if (mCtrlModeSub == 13) {
                 break;
             }
-            if (mUnk560 == 14) {
+            if (mCtrlModeSub == 14) {
                 atn::Vector3 position = mPosition;
                 position.y += 15.0f;
                 if (!mCameraActive) {
@@ -565,7 +565,7 @@ inline void EnemyTrista::KeepEventHp() {
 void EnemyTrista::Damaged(AttackInfo& info, int a) {
     if (info.mUnk44 == 1) {
         info.mUnk0C |= 0x8008;
-        if (mCtrlMode == 6 && mUnk560 == 14) {
+        if (mCtrlMode == 6 && mCtrlModeSub == 14) {
             return;
         }
     } else if (mShinganActive) {
@@ -573,7 +573,7 @@ void EnemyTrista::Damaged(AttackInfo& info, int a) {
             GameTask::instance_->SetLocalFlag(109, 1);
             if (fn_8035D4E0(info)) {
                 SetAction(9, 0);
-                mUnk12A7_20 = 0;
+                mGuard = 0;
                 StartBackStep(mBackStepPosition, 0);
                 mDamageInfos.push_back(DamageInfo(info.mUnk34, info.mUnk38));
                 info.mUnk88 = -1;
@@ -617,7 +617,7 @@ bool EnemyTrista::fn_8035DA94() {
     }
     float distance = (mAIData.mTarget->mPosition - mPosition).GetLength();
     float range =
-        mAIData.mTarget->mUnk560 == 14 ? skill->mEffect.mRadius : skill->mEffect.mRange + mAIData.mTarget->mStatus.mBaseParam.mRange;
+        mAIData.mTarget->mCtrlModeSub == 14 ? skill->mEffect.mRadius : skill->mEffect.mRange + mAIData.mTarget->mStatus.mBaseParam.mRange;
     if (distance > 8.0f + range) {
         return false;
     }

@@ -52,7 +52,7 @@ void ReinforcePoint::Slot8() {
 }
 
 void ReinforcePoint::LoopExecute() {
-    if (mUnkF8 == 0 || mUnkF8->mUnk12A7_04 || !Slot22()) {
+    if (mUnkF8 == 0 || mUnkF8->mRemote || !Slot22()) {
         if (mUnkF8 != 0 && mUnkF8->CheckFlag(0x80000)) {
             mUnkF8->mUnk54C &= ~0x80000;
         }
@@ -71,12 +71,12 @@ void ReinforcePoint::LoopExecute() {
         ScriptTrigger(&param);
         return;
     }
-    if (mUnkF8->mUnk12A6_80) {
+    if (mUnkF8->mDeadDone) {
         mUnk100 = 0;
         if (mUnkFC > 0 || mPoint->mIntParams[3] <= 0) {
             mUnkFC--;
             if (mUnkFC <= 0) {
-                if (mUnkF8->mUnk1418 >= 30 || !mUnkF8->IsFreezeTask()) {
+                if (mUnkF8->mFreezeFrame >= 30 || !mUnkF8->IsFreezeTask()) {
                     mUnk100 = 1;
                 } else {
                     mUnkFC = 1;
@@ -90,7 +90,7 @@ void ReinforcePoint::LoopExecute() {
         mUnk100 = 0;
         mUnk108 = 0;
         bool changed = false;
-        mUnkF8->mUnk12A6_80 = 0;
+        mUnkF8->mDeadDone = 0;
         mUnkF8->GetModel()->fn_80417F1C(atn::Color(1.0f, 1.0f, 1.0f, 1.0f));
         if (mState == 3) {
             if (!mUnkF8->CheckFlag(0x10000000)) {

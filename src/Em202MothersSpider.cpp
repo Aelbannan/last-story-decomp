@@ -47,7 +47,7 @@ bool Em202MothersSpider::Query() {
             break;
         }
     }
-    if (!IsLoading() && (mUnk1438 == 0 || mUnk1438->IsQueriedTask()) && !mBd003Efp.IsLoading() &&
+    if (!IsLoading() && (mGimmick == 0 || mGimmick->IsQueriedTask()) && !mBd003Efp.IsLoading() &&
         !mUc007Efp.IsLoading() && !mSk002dEfp.IsLoading() && !mParamFile.IsLoading() && !loading) {
         if (mParamFile.GetBuffer() != 0 && GameTask::instance_ != 0 && GameTask::instance_->mUnk10D8 != 0) {
             atn::Csv csv(mParamFile.GetBuffer(), mParamFile.GetSize());
@@ -111,9 +111,9 @@ bool Em202MothersSpider::Query() {
         mStatus.mImmuneCondition |= 0x3800000;
         mUnk12AA_08 = 1;
         fn_802797DC();
-        if (mUnk1438 != 0) {
-            mUnk1438->SetTaskPause(0);
-            mUnk1438->FreezeTask();
+        if (mGimmick != 0) {
+            mGimmick->SetTaskPause(0);
+            mGimmick->FreezeTask();
         }
         return true;
     }
@@ -131,7 +131,7 @@ void Em202MothersSpider::LoopExecute() {
     if (mUnk18F0 > 0) {
         PlayerTask* player = PlayerManager::instance_->GetCharaTop();
         if (player != 0 && player->mSkill != 0) {
-            if (player->mCtrlMode == 6 && player->mUnk560 == 14) {
+            if (player->mCtrlMode == 6 && player->mCtrlModeSub == 14) {
                 chr::ControlBase* control = player->mControl.get();
                 if (control != 0 && control->VFunc19() != 0 && mUnk1904 != 0) {
                     mUnk1904 = 0;
@@ -251,14 +251,14 @@ void Em202MothersSpider::LoopExecute() {
     atn::Vector3 start(mPosition);
     atn::Vector3 end;
     end = start;
-    end.y = mPosition.y + mUnk5B0;
-    mColliCapsule.Set(start, end, mUnk5B0);
+    end.y = mPosition.y + mCollisionRadius;
+    mColliCapsule.Set(start, end, mCollisionRadius);
     mUnk1500++;
     if (mUnk1500 > 10 && (mActionMode == 6 || mActionMode == 16)) {
         fn_80277BC0();
         mUnk1500 = 0;
     }
-    SpecialEnemyBase::fn_805A507C(mPosition, GetFront(), 1000, 1.2f * mUnk5B0, PI);
+    SpecialEnemyBase::fn_805A507C(mPosition, GetFront(), 1000, 1.2f * mCollisionRadius, PI);
     mUnk196C = atn::RotMatrix('y', mRotation.y);
     atn::Vector3 translation(mPosition);
     atn::Vector3 offset(0.0f, 24.0f, -2.0f);
@@ -467,7 +467,7 @@ void Em202MothersSpider::vfunc68() {
         mCaughtCharas.push_back(mCaughtChara);
         mCaughtChara->fn_8016EB48(0, 0, 0);
         mCaughtChara->mUnk12AA_02 = 1;
-        mCaughtChara->SetUnkF1C(&mUnk196C);
+        mCaughtChara->SetAttachMatrix(&mUnk196C);
         mCaughtChara->fn_8015495C(0, 1, 1, 1);
         mCaughtChara = 0;
         fn_80279054();
@@ -568,7 +568,7 @@ void Em202MothersSpider::vfunc95() {
                 if (!mCaughtCharas.empty()) {
                     for (unsigned int i = 0; i < mCaughtCharas.size(); i++) {
                         mCaughtCharas[i]->mUnk12AA_02 = 0;
-                        mCaughtCharas[i]->SetUnkF1C(0);
+                        mCaughtCharas[i]->SetAttachMatrix(0);
                         mCaughtCharas[i]->SetPosition(position);
                         mCaughtCharas[i]->mStatus.SetConditionChange(0x8000, 300, 0, 0, 0, 0, 1);
                         mCaughtCharas[i]->fn_8016EB48(0, 0, 0);

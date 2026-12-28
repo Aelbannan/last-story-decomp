@@ -69,7 +69,7 @@ void Augur::fn_8041EE28() {
     }
     if (mUnk11C != 0) {
         mUnk11C->SetControlMode(10);
-        mUnk11C->mUnk137C |= 1;
+        mUnk11C->mPointFlags |= 1;
         mUnk11C->mUnk54C |= 0x1000000;
         mUnk11C->mPosition = mPosition;
         mUnk11C->mRotation = mRotation;
@@ -90,7 +90,7 @@ void Augur::LoopExecute() {
             mUnk120->fn_8016EB48(0, 0, 0);
             if (mUnk120->IsUnkF()) {
                 mUnk120->mAIData.mUnkE0_8000 = 0;
-                mUnk120->mUnk137C &= ~1;
+                mUnk120->mPointFlags &= ~1;
                 mUnk120->mUnk54C &= ~0x1000000;
             }
             mUnk120 = 0;
@@ -231,7 +231,7 @@ void Augur::fn_8041F6A4(int state) {
             mUnk120->fn_8016EB48(0, 0, 0);
             if (mUnk120->IsUnkF()) {
                 mUnk120->mAIData.mUnkE0_8000 = 0;
-                mUnk120->mUnk137C &= ~1;
+                mUnk120->mPointFlags &= ~1;
                 mUnk120->mUnk54C &= ~0x1000000;
             }
             mUnk120 = 0;
@@ -262,9 +262,9 @@ void Augur::fn_8041F6A4(int state) {
         mUnk138.z = atn::NormalizeAngle(mUnk138.z);
         mUnk138 *= 1.0f / mUnk120->GetModel()->GetMotionEndFrame(0);
         mUnk120->SetControlMode(10);
-        mUnk120->ClearUnk580();
+        mUnk120->ClearTwist();
         if (mUnk120->IsUnkF()) {
-            mUnk120->mUnk137C |= 1;
+            mUnk120->mPointFlags |= 1;
             mUnk120->mUnk54C |= 0x1000000;
         }
         break;
@@ -307,7 +307,7 @@ void Augur::fn_8041F6A4(int state) {
         mUnk120->fn_8016EB48(0, 0, 0);
         if (mUnk120->IsUnkF()) {
             mUnk120->mAIData.mUnkE0_8000 = 0;
-            mUnk120->mUnk137C &= ~1;
+            mUnk120->mPointFlags &= ~1;
             mUnk120->mUnk54C &= ~0x1000000;
         }
         mUnk120 = 0;

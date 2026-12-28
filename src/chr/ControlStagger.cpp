@@ -13,17 +13,17 @@ namespace chr {
 ControlStagger::ControlStagger(CharaTask* owner, int time, int a)
     : ControlBase(owner), mUnk0C(0.0f, 0.0f, 0.0f), mUnk18(0.0f) {
     owner->mActionMode = 0;
-    mOwner->mUnk560 = 0x55;
+    mOwner->mCtrlModeSub = 0x55;
     mUnk08 = time;
-    mOwner->SetUnk12A7_20(0);
+    mOwner->SetGuard(0);
     mOwner->fn_8016DA4C();
-    if (mOwner->mUnk12A4_80) {
+    if (mOwner->mHide) {
         mOwner->fn_801539E0();
     }
     if (mOwner->IsUnkM()) {
         mOwner->fn_80154344();
     }
-    if (mOwner->mUnk12A7_40) {
+    if (mOwner->mCrouch) {
         mOwner->SetCrouch(0);
     }
 
@@ -42,10 +42,10 @@ ControlStagger::ControlStagger(CharaTask* owner, int time, int a)
     }
 
     if (a == 0) {
-        float x = mOwner->mUnk500.x;
-        float y = mOwner->mUnk500.y;
-        float z = mOwner->mUnk500.z;
-        float v = mOwner->mUnk570;
+        float x = mOwner->mMotionSpeeds.x;
+        float y = mOwner->mMotionSpeeds.y;
+        float z = mOwner->mMotionSpeeds.z;
+        float v = mOwner->mInertia;
         if (v > z) {
             motionNo = 0x48;
             loop = 0;
@@ -126,16 +126,16 @@ int ControlStagger::VFunc01() {
 }
 
 ControlSlip::ControlSlip(CharaTask* owner, int a) : ControlBase(owner), mUnk14(a) {
-    owner->mUnk560 = 0x63;
+    owner->mCtrlModeSub = 0x63;
     atn::Model& model = mOwner->mModel;
-    if (mOwner->mUnk12A4_80) {
+    if (mOwner->mHide) {
         mOwner->fn_801539E0();
     }
-    if (mOwner->mUnk12A7_40) {
+    if (mOwner->mCrouch) {
         mOwner->SetCrouch(0);
     }
     mOwner->fn_8016DA4C();
-    mOwner->SetUnk12A7_20(0);
+    mOwner->SetGuard(0);
     model.mUnk34C = 1;
     model.SetUnk20(0, 1.0f);
     model.SetMotion(0, 0x8E, 0.0f, 0, 1, 0.1f, 1);
@@ -152,10 +152,10 @@ ControlSlip::ControlSlip(CharaTask* owner, int a) : ControlBase(owner), mUnk14(a
             0xF9, MIN(GameTask::instance_->GetGlobalFlag(0xF9) + 1, 999), 0);
     }
     if (mUnk14 != 0) {
-        mOwner->SetUnk580(0.0f, 0.0f);
-        mOwner->ClearUnk12BC();
-        mOwner->SetUnk570(0.0f);
-        mOwner->SetUnk574(atn::constant::VEC3_ZERO);
+        mOwner->SetTwist(0.0f, 0.0f);
+        mOwner->ClearUpperRandomMotion();
+        mOwner->SetInertia(0.0f);
+        mOwner->SetVelocity(atn::constant::VEC3_ZERO);
     }
 }
 

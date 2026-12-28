@@ -30,7 +30,7 @@ static const char* const NEEDLE_SE[3] = {"SE_EM202_008", "SE_EM202_002", "SE_DG0
 
 inline void Em202_01_BSpider::ResetAction() {
     mActionTimer = 0;
-    mUnk590 = BattleTask::instance_->GetHitId();
+    mHitId = BattleTask::instance_->GetHitId();
 }
 
 inline void Em202_01_BSpider::StopEffects() {
@@ -86,7 +86,7 @@ Em202_01_BSpider::Em202_01_BSpider(atn::Task* parent, int charaId)
 Em202_01_BSpider::~Em202_01_BSpider() {}
 
 bool Em202_01_BSpider::Query() {
-    if (!IsLoading() && (mUnk1438 == 0 || mUnk1438->IsQueriedTask()) && !mSk002bEff.IsLoading() &&
+    if (!IsLoading() && (mGimmick == 0 || mGimmick->IsQueriedTask()) && !mSk002bEff.IsLoading() &&
         !mUc001Efp.IsLoading() && !mSk002dEfp.IsLoading() && !mUc007Efp.IsLoading() && !mSc00301bEfp.IsLoading()) {
         mStatus.mImmuneCondition |= 0x40;
         mStatus.mImmuneCondition |= 0x80;
@@ -100,11 +100,11 @@ bool Em202_01_BSpider::Query() {
         mStatus.mImmuneCondition |= 0x800000;
         mStatus.mImmuneCondition |= 0x1000000;
         mStatus.mImmuneCondition |= 0x2000000;
-        mUnk500 *= 4.0f;
+        mMotionSpeeds *= 4.0f;
         mAttackCount = 2;
-        if (mUnk1438 != 0) {
-            mUnk1438->SetTaskPause(0);
-            mUnk1438->FreezeTask();
+        if (mGimmick != 0) {
+            mGimmick->SetTaskPause(0);
+            mGimmick->FreezeTask();
         }
         return true;
     }
@@ -135,7 +135,7 @@ void Em202_01_BSpider::LoopExecute() {
                     StartWait();
                 } else if (mModel.GetMotionFrame(0) >= 17.0f && mModel.GetMotionFrame(0) <= 22.0f) {
                     CalcBaseMatrix();
-                    int hitId = mUnk590;
+                    int hitId = mHitId;
                     const db::Skill* skill = db::GetSkill(1011);
                     BattleTask::instance_->Attack(0, 0, this, skill, hitId, 0.0f, 30, -1);
                 }
@@ -144,7 +144,7 @@ void Em202_01_BSpider::LoopExecute() {
                 if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
                     StartWait();
                 } else if (mModel.GetMotionFrame(0) >= 12.0f && mModel.GetMotionFrame(0) <= 17.0f) {
-                    int hitId = mUnk590;
+                    int hitId = mHitId;
                     const db::Skill* skill = db::GetSkill(1013);
                     BattleTask::instance_->Attack(0, 0, this, skill, hitId, 0.0f, 30, -1);
                 }
@@ -264,7 +264,7 @@ void Em202_01_BSpider::Damaged(AttackInfo& info, int a) {
 }
 
 void Em202_01_BSpider::DamagedSub(AttackInfo& info) {
-    if (mCtrlMode == 6 && (mUnk560 == 0x16 || mUnk560 == 0x17)) {
+    if (mCtrlMode == 6 && (mCtrlModeSub == 0x16 || mCtrlModeSub == 0x17)) {
         mActionMode = 0;
         ResetAction();
         StopEffects();
@@ -304,7 +304,7 @@ void Em202_01_BSpider::StartGuarded(int a) {
     ResetAction();
     mActionMode = 13;
     SetControlMode(6);
-    mUnk560 = 0x16;
+    mCtrlModeSub = 0x16;
     mModel.mUnk34C = 1;
     mModel.mMotionSets[0].mUnk20 = 1.0f;
     mModel.SetMotionSpeed(0, 1.0f);
@@ -404,20 +404,20 @@ void Em202_01_BSpider::vfunc57() {
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
         mUnk12A4_02 = 1;
         mColliCapsule.ClearFlags(1);
-        if (mUnk1434 > 0) {
-            mUnk1434--;
-            if (mUnk1434 == 29) {
+        if (mDeadTime > 0) {
+            mDeadTime--;
+            if (mDeadTime == 29) {
                 atn::eff::nbEffGroup(0, 0);
                 atn::EffectManager::instance_->PlayEfp(mUc001Efp, &mModel, 1.0f);
                 StopModelEfp(1);
             }
         } else {
-            mUnk12A6_80 = 1;
+            mDeadDone = 1;
             Deactivate();
             fn_800EE360();
         }
     } else {
-        mUnk1434 = 30;
+        mDeadTime = 30;
     }
 }
 
@@ -426,7 +426,7 @@ void Em202_01_BSpider::fn_8027179C(CharaTask* target) {
         ResetAction();
         mActionMode = 6;
         SetControlMode(6);
-        mUnk560 = 4;
+        mCtrlModeSub = 4;
         mAttackCount++;
         atn::Vector3 position(target->mPosition);
         mRotation = atn::GetRotationFromDirection((position - mPosition).GetNormalize());
@@ -445,8 +445,8 @@ void Em202_01_BSpider::fn_80271AA4(CharaTask* target) {
         ResetAction();
         mActionMode = 8;
         SetControlMode(6);
-        mUnk560 = 4;
-        mUnk590 = BattleTask::instance_->GetHitId();
+        mCtrlModeSub = 4;
+        mHitId = BattleTask::instance_->GetHitId();
         atn::Vector3 position(target->mPosition);
         mRotation = atn::GetRotationFromDirection((position - mPosition).GetNormalize());
         mRotation.x = 0.0f;
@@ -464,11 +464,11 @@ void Em202_01_BSpider::fn_80271DAC(CharaTask* target) {
         ResetAction();
         mActionMode = 10;
         SetControlMode(6);
-        mUnk560 = 4;
+        mCtrlModeSub = 4;
         // Middle of the player and the friends that are alive.
         atn::Vector3 position;
         PlayerTask* player = PlayerManager::instance_->GetCharaTop();
-        if (player->mUnk12A4_10) {
+        if (player->mAttractHate) {
             position = player->mPosition;
         } else {
             GetPartyCenter(position);

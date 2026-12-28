@@ -8,7 +8,7 @@ namespace chr {
 
 ControlAppear::ControlAppear(CharaTask* owner, const atn::Vector3& a, const atn::Vector3& b)
     : ControlBase(owner), mUnk14(a), mUnk20(b) {
-    mOwner->mUnk560 = 0x23;
+    mOwner->mCtrlModeSub = 0x23;
     mOwner->mColliCapsule.ClearFlags(1);
     atn::Model& model = mOwner->mModel;
     model.mUnk34C = 1;
@@ -31,7 +31,7 @@ int ControlAppear::VFunc01() {
     atn::Vector3 start(mUnk08);
     atn::Vector3 end(mOwner->mColliCapsule.GetEnd());
     if (BattleTask::instance_ != 0) {
-        BattleTask::instance_->fn_8010A308(start, end, mOwner->mUnk5B0);
+        BattleTask::instance_->fn_8010A308(start, end, mOwner->mCollisionRadius);
     }
     mUnk08 = end;
     mOwner->ControlActionSub(a, rotation, b, 0);
@@ -41,7 +41,7 @@ int ControlAppear::VFunc01() {
 void ControlAppear::VFunc14() {
     atn::Model& model = mOwner->mModel;
     float rate = model.GetMotionFrame(0) / model.GetMotionEndFrame(0);
-    atn::MotionBuffer& buffer = model.GetMotionBuffers()[mOwner->GetUnk524()];
+    atn::MotionBuffer& buffer = model.GetMotionBuffers()[mOwner->GetReferenceNodeNo()];
     mOwner->mPosition = buffer.mTranslation + mUnk14 + mUnk20 * rate;
     buffer.mTranslation.Set(0.0f, 0.0f, 0.0f);
 }
@@ -61,7 +61,7 @@ boost::function<void()> ControlAppear::VFunc02() const {
 void ControlAppear::VFunc05() { mOwner->mColliCapsule.SetFlags(1); }
 
 ControlAppearEnd::ControlAppearEnd(CharaTask* owner, int motionNo, float frame) : ControlBase(owner) {
-    mOwner->mUnk560 = 0x24;
+    mOwner->mCtrlModeSub = 0x24;
     mOwner->mColliCapsule.SetFlags(1);
     atn::Model& model = mOwner->mModel;
     model.mUnk34C = 1;
@@ -88,11 +88,11 @@ boost::function<void()> ControlAppearEnd::VFunc02() const {
 
 ControlAppearSkelton::ControlAppearSkelton(CharaTask* owner, const atn::Vector3& position)
     : ControlBase(owner), mUnk08(0), mUnk0C(0x37) {
-    mOwner->mUnk560 = 0x23;
+    mOwner->mCtrlModeSub = 0x23;
     mOwner->mColliCapsule.ClearFlags(1);
     mOwner->SetVisible(0);
     mOwner->mPosition = position;
-    mOwner->mUnkF60.mUnk00 = position;
+    mOwner->mSkillPlace.mStart = position;
 }
 
 int ControlAppearSkelton::VFunc01() {
@@ -133,11 +133,11 @@ void ControlAppearSkelton::VFunc05() {
 
 ControlAppearCoffin::ControlAppearCoffin(CharaTask* owner, const atn::Vector3& position)
     : ControlBase(owner), mUnk08(0x3C) {
-    mOwner->mUnk560 = 0x23;
+    mOwner->mCtrlModeSub = 0x23;
     mOwner->mColliCapsule.ClearFlags(1);
     mOwner->SetVisible(0);
     mOwner->mPosition = position;
-    mOwner->mUnkF60.mUnk00 = position;
+    mOwner->mSkillPlace.mStart = position;
 }
 
 int ControlAppearCoffin::VFunc01() {

@@ -100,10 +100,10 @@ int CharaPointMove::Start() {
         mUnk48 |= 0x10;
     }
     if (fn_80125474()) {
-        if (mOwner->mUnk12A4_80) {
+        if (mOwner->mHide) {
             mOwner->fn_801539E0();
         }
-        if (mOwner->mUnk12A7_40) {
+        if (mOwner->mCrouch) {
             mOwner->SetCrouch(0);
         }
         GameScene* scene = GetCurrentScene();
@@ -235,10 +235,10 @@ void CharaPointMove::Update() {
         }
         break;
     case 1: {
-        float radius = mOwner->GetUnk5B0();
+        float radius = mOwner->GetCollisionRadius();
         if (mUnk58.GetSquareLength() < radius * 2.0f * radius * 2.0f ||
             (fabsf(mUnk58.y) < 10.0f &&
-             mUnk58.GetSquareLengthXZ() < mOwner->GetUnk5B0() * 1.5f * mOwner->GetUnk5B0() * 1.5f)) {
+             mUnk58.GetSquareLengthXZ() < mOwner->GetCollisionRadius() * 1.5f * mOwner->GetCollisionRadius() * 1.5f)) {
             GameScene::HideWall wall;
             if (GameTask::instance_->fn_8036DAF4(&wall, mOwner, 0, mHide)) {
                 mOwner->fn_80153698(wall, 0);
@@ -246,9 +246,9 @@ void CharaPointMove::Update() {
                     Stop(1, 0, 0);
                 } else {
                     if (mUnk1C == 1) {
-                        mOwner->mUnk12A4_20 = 1;
+                        mOwner->mHideForward = 1;
                     } else {
-                        mOwner->mUnk12A4_20 = 0;
+                        mOwner->mHideForward = 0;
                     }
                     mUnk4C = scene->mHidePointList[mHide - 1].mPosition;
                     mUnk58 = mUnk1C == 1 ? wall.mDirection : -wall.mDirection;
@@ -328,7 +328,7 @@ void CharaPointMove::Update() {
     }
     mUnk70 = fn_80129670(mNow, mNext);
     if (!HasFlag(0x20)) {
-        if ((mUnk64 - mOwner->GetPosition()).GetSquareLength() < mOwner->mUnk574.GetSquareLength() * 0.25f) {
+        if ((mUnk64 - mOwner->GetPosition()).GetSquareLength() < mOwner->mVelocity.GetSquareLength() * 0.25f) {
             if (++mUnk98 > 30) {
                 fn_80128090();
             }
@@ -374,7 +374,7 @@ void CharaPointMove::Stop(int a, int b, int c) {
         mOwner->fn_8016EB48(a, b, c);
     }
     mUnk2C = 1;
-    if (!mOwner->mUnk12A4_80 && mUnk44 == 1) {
+    if (!mOwner->mHide && mUnk44 == 1) {
         int no = mHide;
         if (no > 0) {
             GameScene* scene = GetCurrentScene();
@@ -496,7 +496,7 @@ void CharaPointMove::SetTarget(CharaTask* target, const atn::Vector3& position, 
     mUnk40 = 4;
     mUnk48 = flags;
     mTarget = target;
-    float distance = 5.0f + (mOwner->GetUnk5B0() + target->GetUnk5B0());
+    float distance = 5.0f + (mOwner->GetCollisionRadius() + target->GetCollisionRadius());
     mUnk28 = 30.0f > distance ? 30.0f : distance;
 }
 
@@ -548,7 +548,7 @@ bool CharaPointMove::fn_80128CF8() const {
         return false;
     }
     GameScene* scene = GetCurrentScene();
-    atn::Vector3 offset(0.0f, mOwner->GetUnk5B0(), 0.0f);
+    atn::Vector3 offset(0.0f, mOwner->GetCollisionRadius(), 0.0f);
     atn::Vector3 from = mOwner->GetPosition() + offset;
     atn::Vector3 to;
     switch (mUnk44) {
@@ -583,7 +583,7 @@ bool CharaPointMove::fn_80128CF8() const {
         }
     }
     side.Normalize();
-    side *= mOwner->GetUnk5B0();
+    side *= mOwner->GetCollisionRadius();
     if (lbl_8087EE98->FindSegmentHitPosition(0, from + side, to + side, 0x80000000, 0, 0) ||
         lbl_8087EE98->FindSegmentHitPosition(0, from - side, to - side, 0x80000000, 0, 0)) {
         return false;

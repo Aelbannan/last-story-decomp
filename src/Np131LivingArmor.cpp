@@ -47,7 +47,7 @@ Np131LivingArmor::Np131LivingArmor(atn::Task* parent, const gs::NpcSetPoint* poi
     mUnk14B8.LoadRequest("ef_uc069.eff");
     mUnk14C4.LoadRequest("gm005_009a_01.eff");
     mUnk14D0.LoadRequest("ef_uc068.efp");
-    mUnk12AA_20 = 1;
+    mDrawCountDown = 1;
 }
 
 Np131LivingArmor::~Np131LivingArmor() {}
@@ -76,7 +76,7 @@ void Np131LivingArmor::ControlGimmickAction() {
     if (mCtrlMode != 6) {
         mActionMode = 0;
         if (mPosition.y > 90.0f) {
-            mUnk6B8 = GetFront() * 3.0f;
+            mPushVelocity = GetFront() * 3.0f;
         }
         fn_8016EB48(0, 0, 0);
         fn_8015495C(0, 1, 1, 1);
@@ -280,10 +280,10 @@ void Np131LivingArmor::fn_8054746C() {
     direction.y = 0.0f;
     if (nearestDistance < 30.0f && direction.Dot(player->GetFront()) > cosf((float)M_PI / 4.0f)) {
         if (player->mCtrlMode == 6) {
-            if (player->mUnk560 == 4) {
+            if (player->mCtrlModeSub == 4) {
                 usable = 1;
             }
-        } else if (player->fn_8016DDB0(0) && mUnk14F8 == 0 && !player->mUnk12A7_40 && !player->mUnk12A4_80) {
+        } else if (player->fn_8016DDB0(0) && mUnk14F8 == 0 && !player->mCrouch && !player->mHide) {
             usable = 1;
         }
     }
@@ -307,7 +307,7 @@ void Np131LivingArmor::fn_8054746C() {
             }
         }
     }
-    mUnk14F8 = player->mUnk12A4_80;
+    mUnk14F8 = player->mHide;
     mUnk14FC = usable;
 }
 

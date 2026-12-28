@@ -102,7 +102,7 @@ static inline bool IsPointVisible(const atn::Vector3& start, const atn::Vector3&
 inline void LastCocoonImago::ResetAction(int action) {
     mActionState = 0;
     mActionTimer = 0;
-    mUnk590 = BattleTask::instance_->GetHitId();
+    mHitId = BattleTask::instance_->GetHitId();
     mActionMode = action;
 }
 
@@ -138,7 +138,7 @@ inline void LastCocoonImago::StartAction7(atn::Vector3 direction) {
     atn::Vector3 back = direction.GetNormalize();
     atn::Vector3 push = direction;
     push.y *= 0.3f;
-    mUnk6B8 = push;
+    mPushVelocity = push;
     mMoveRotation = atn::GetRotationFromDirection(-back);
 }
 
@@ -149,7 +149,7 @@ inline void LastCocoonImago::StartAction8(atn::Vector3 direction) {
     atn::Vector3 back = direction.GetNormalize();
     atn::Vector3 push = direction;
     push.y *= 0.3f;
-    mUnk6B8 = push;
+    mPushVelocity = push;
     mMoveRotation = atn::GetRotationFromDirection(-back);
 }
 
@@ -181,7 +181,7 @@ inline void LastCocoonImago::StartAction14() {
     ResetAction(14);
     SetControlMode(3);
     SetMotion(0x2F, 0, 0, 0.1f);
-    mUnk574 = atn::constant::VEC3_ZERO;
+    mVelocity = atn::constant::VEC3_ZERO;
 }
 
 inline void LastCocoonImago::StartAction15() {
@@ -189,7 +189,7 @@ inline void LastCocoonImago::StartAction15() {
     SetControlMode(3);
     SetMotion(0x38, 0, 1, 0.025f);
     mFallenIntoHole = true;
-    mUnk574.y = 0.0f;
+    mVelocity.y = 0.0f;
 }
 
 inline void LastCocoonImago::ControlAppear() {
@@ -214,7 +214,7 @@ inline void LastCocoonImago::ControlAction9() {
     } else if (mModel.GetMotionFrame(0) >= 57.0f && mModel.GetMotionFrame(0) <= 65.0f) {
         const db::Skill* skill = db::GetSkill(0x5B8);
         CalcBaseMatrix();
-        BattleTask::instance_->Attack(0, 0, this, skill, mUnk590, 0.0f, 30, -1);
+        BattleTask::instance_->Attack(0, 0, this, skill, mHitId, 0.0f, 30, -1);
         if (mDebugDisp != 0) {
             atn::DrawHelper::instance_->DrawLineSphere(
                 mPosition, mStatus.mBaseParam.mRange + skill->mEffect.mRange, 0.0f, 0xFFFF0000);
@@ -227,11 +227,11 @@ inline void LastCocoonImago::ControlAction15() {
     atn::Vector3 target = mGimmick28120->GetPosition();
     mPosition = atn::Lerp(mPosition, target, 0.1f);
     mPosition.y = y;
-    mUnk574.y += -98.1f / (Config::instance_->mUnk030 * Config::instance_->mUnk030);
-    mPosition.y += mUnk574.y;
+    mVelocity.y += -98.1f / (Config::instance_->mUnk030 * Config::instance_->mUnk030);
+    mPosition.y += mVelocity.y;
     if (mPosition.y < -20.0f) {
         mPosition.y = -20.0f;
-        mUnk574.y = 0.0f;
+        mVelocity.y = 0.0f;
     }
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
         EndAction();
@@ -263,7 +263,7 @@ LastCocoonImago::LastCocoonImago(atn::Task* parent, const gs::NpcSetPoint* point
     : EnemyTask(parent, point->mCharaId), mTarget(0), mActionState(0), mActionTimer(0), mUnk14C4(0), mAttackCount(5),
       mTargetSphereIndex(1), mMarkType(1), mMarkAimed(0), mUnk18EC(0), mUnk18F0(0), mGimmick28120(0), mGlowTimer(0),
       mFallenIntoHole(false), mDebugDisp(0), mUnk1988(40.0f) {
-    mUnk12A5_40 = 1;
+    mBoss = 1;
     Event::String path("database/chara/special/");
     Event::String name("db_last_cocoon.csv");
     Event::String text(point->mUserData);
@@ -283,7 +283,7 @@ LastCocoonImago::LastCocoonImago(atn::Task* parent, const gs::NpcSetPoint* point
     mGimmickFallTimer = 0;
     mCamera.VFunc01("camera/battle/cm000_em206_00.xsca");
     mUc030Efp.LoadRequest("ef_uc030.efp");
-    mUnk14A8_80 = 1;
+    mUseHateLinePosition = 1;
 }
 
 bool LastCocoonImago::Query() {
@@ -300,9 +300,9 @@ bool LastCocoonImago::Query() {
                 mPoint2 = GameTask::instance_->GetScene()->FindPoint(2);
             }
         }
-        mUnk56C = 0.02f;
-        mUnk5B0 = 25.0f;
-        mUnk5B4 = 120.0f;
+        mTurnRate = 0.02f;
+        mCollisionRadius = 25.0f;
+        mCollisionHeight = 120.0f;
         for (int i = 0; i < 11; i++) {
             mCapsules[i].SetFlags(3);
             mCapsules[i].SetOwner(this);
@@ -558,7 +558,7 @@ void LastCocoonImago::InitDamageSphere() {
     sphere.mPosition = mGimmickPosition;
     sphere.mRadius = mGimmickRadius;
     mDamageSpheres.push_back(sphere);
-    mUnk12A8_20 = 0;
+    mHasBodyDamageSphere = 0;
 }
 
 void LastCocoonImago::UpdateDamageSphere() {
@@ -594,7 +594,7 @@ void LastCocoonImago::fn_8045ABB4(const atn::Vector3& rotation, float power, flo
     float turn = atn::NormalizeAngle(rotation.y - newRotation.y);
     float time = atn::RenderConfig::instance_->GetFrameStep();
     float y = newRotation.y;
-    float turnSpeed = mUnk56C;
+    float turnSpeed = mTurnRate;
     float rate = atn::Abs(turn / (float)M_PI);
     rate *= 0.75f;
     turnSpeed *= 1.0f + rate;
@@ -616,13 +616,13 @@ void LastCocoonImago::fn_8045ABB4(const atn::Vector3& rotation, float power, flo
         ControlMotion();
     }
     move.y += 2.0f * (time * (-98.1f / (Config::instance_->mUnk030 * Config::instance_->mUnk030)));
-    move.x += mUnk6B8.x * MIN(1.0f, time);
-    move.z += mUnk6B8.z * MIN(1.0f, time);
-    move.y += mUnk6B8.y;
-    mUnk6B8 -= GetBrake(mUnk6B8, time);
-    mUnk6B8.y = 0.0f;
-    if (mUnk6B8.GetLength() < 0.1f) {
-        mUnk6B8.Set(0.0f, 0.0f, 0.0f);
+    move.x += mPushVelocity.x * MIN(1.0f, time);
+    move.z += mPushVelocity.z * MIN(1.0f, time);
+    move.y += mPushVelocity.y;
+    mPushVelocity -= GetBrake(mPushVelocity, time);
+    mPushVelocity.y = 0.0f;
+    if (mPushVelocity.GetLength() < 0.1f) {
+        mPushVelocity.Set(0.0f, 0.0f, 0.0f);
     }
     if (move.y < -12.0f) {
         move.y = -12.0f;
@@ -630,30 +630,30 @@ void LastCocoonImago::fn_8045ABB4(const atn::Vector3& rotation, float power, flo
     atn::ColliEntry entry;
     atn::Vector3 oldPosition = position;
     atn::Sphere shape;
-    shape = mUnk614;
+    shape = mColliSphere;
     unsigned int mask = 0x80000000;
     mask |= GetColliMask();
     lbl_8087EE98->FindSphereHit(&entry, shape.mCenter, move, shape.mRadius, mask, &mColliCapsule, 0);
     position = entry.mPosition;
-    position -= mUnk5A4;
+    position -= mColliOffset;
     position.y -= shape.mRadius;
-    mUnk634 = entry.mTransform != 0 ? entry.mTransform->mField00 : -1;
+    mFloorAttribute = entry.mTransform != 0 ? entry.mTransform->mField00 : -1;
     atn::Vector3 moved = move + (position - oldPosition);
     float angle = 0.0f;
     if (moved.GetSquareLength() > 0.001f && power > 0.001f) {
         angle = atn::NormalizeAngle(atn::GetRotationFromDirection(moved.GetNormalize()).y - mRotation.y);
     }
     angle *= 2.0f;
-    mUnk584 = MAX(MIN(mUnk584 - 0.5f * angle, (float)M_PI / 3.0f), -(float)M_PI / 3.0f);
+    mLeanTwist = MAX(MIN(mLeanTwist - 0.5f * angle, (float)M_PI / 3.0f), -(float)M_PI / 3.0f);
     mPosition = position;
     mRotation = newRotation;
-    mUnk584 *= 0.9f;
+    mLeanTwist *= 0.9f;
     mRotation.x = atn::NormalizeAngle(mRotation.x);
     mRotation.y = atn::NormalizeAngle(mRotation.y);
     mRotation.z = atn::NormalizeAngle(mRotation.z);
-    mUnk574 = atn::Vector3(0.0f, 0.0f, 0.0f);
-    mUnk630 = 0;
-    mUnk610 = 0;
+    mVelocity = atn::Vector3(0.0f, 0.0f, 0.0f);
+    mFallCount = 0;
+    mNoCollisionCount = 0;
 }
 
 void LastCocoonImago::ControlMotion() {
@@ -670,13 +670,13 @@ void LastCocoonImago::ControlMotion() {
 }
 
 void LastCocoonImago::UpdateCollision() {
-    mUnk614.mRadius = mUnk5B0;
-    float radius = mUnk5B0;
-    mUnk614.mCenter = mPosition + mUnk5A4;
-    mUnk614.mCenter.y += radius;
-    atn::Vector3 start = mUnk614.mCenter;
+    mColliSphere.mRadius = mCollisionRadius;
+    float radius = mCollisionRadius;
+    mColliSphere.mCenter = mPosition + mColliOffset;
+    mColliSphere.mCenter.y += radius;
+    atn::Vector3 start = mColliSphere.mCenter;
     atn::Vector3 end = start;
-    end.y += mUnk5B4 - 2.0f * radius;
+    end.y += mCollisionHeight - 2.0f * radius;
     mColliCapsule.Set(start, end, radius);
     for (int i = 0; i < 11; i++) {
         float capsuleRadius = sCapsuleNodes[i].mRadius;
@@ -688,8 +688,8 @@ void LastCocoonImago::UpdateCollision() {
     sphere.mCenter = mGimmickPosition;
     sphere.mRadius = mGimmickRadius;
     mGimmickSphere.SetShape(sphere);
-    mUnk148C = mModel.GetNodeMatrix("head")->GetTranslation();
-    mUnk1498 = 13.0f;
+    mHateLinePosition = mModel.GetNodeMatrix("head")->GetTranslation();
+    mHateLineRadius = 13.0f;
 }
 
 void LastCocoonImago::fn_8045B82C() {
@@ -1030,7 +1030,7 @@ void LastCocoonImago::fn_8045DF34() {
         atn::Vector3 difference(player->mPosition.x - mPosition.x, 0.0f, player->mPosition.z - mPosition.z);
         if (difference.GetLength() < 80.0f) {
             int enable = player->fn_8016DDB0(0);
-            if (player->mCtrlMode == 6 && player->mUnk560 == 4) {
+            if (player->mCtrlMode == 6 && player->mCtrlModeSub == 4) {
                 enable = 1;
             }
             difference.Normalize();
@@ -1094,7 +1094,7 @@ void LastCocoonImago::fn_8045E780() {
         if (mModel.GetMotionFrame(0) >= 35.0f && mModel.GetMotionFrame(0) <= 46.0f) {
             const db::Skill* skill = db::GetSkill(0x5B6);
             CalcBaseMatrix();
-            BattleTask::instance_->Attack(0, 0, this, skill, mUnk590, 0.0f, 30, -1);
+            BattleTask::instance_->Attack(0, 0, this, skill, mHitId, 0.0f, 30, -1);
         }
     }
 }
@@ -1119,7 +1119,7 @@ void LastCocoonImago::fn_8045EB60() {
     bool isDown = mActionMode == 14;
     mActionState = 0;
     mActionTimer = 0;
-    mUnk590 = BattleTask::instance_->GetHitId();
+    mHitId = BattleTask::instance_->GetHitId();
     ClearConditionEffect();
     fn_80178A6C();
     fn_8015495C(0, 1, 1, 1);
@@ -1137,13 +1137,13 @@ void LastCocoonImago::fn_8045EB60() {
         param.mState = 5;
         mGimmick28060->ScriptTrigger(&param);
     }
-    mUnk574 = atn::constant::VEC3_ZERO;
+    mVelocity = atn::constant::VEC3_ZERO;
 }
 
 void LastCocoonImago::fn_8045ECC4() {
     mActionState = 0;
     mActionTimer = 0;
-    mUnk590 = BattleTask::instance_->GetHitId();
+    mHitId = BattleTask::instance_->GetHitId();
     ClearConditionEffect();
     fn_80178A6C();
     fn_8015495C(0, 1, 1, 1);
@@ -1154,7 +1154,7 @@ void LastCocoonImago::fn_8045ECC4() {
     mModel.mMotionSets[0].mUnk20 = 1.0f;
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 0x31, 0.0f, 0, 0, 0.1f, 1);
-    mUnk574 = atn::constant::VEC3_ZERO;
+    mVelocity = atn::constant::VEC3_ZERO;
     gmk::ScriptParam param;
         param.mState = 5;
     mGimmick28060->ScriptTrigger(&param);

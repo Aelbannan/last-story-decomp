@@ -22,7 +22,7 @@ inline void EnemyLizerdBlade::FinishAction() {
 EnemyLizerdBlade::EnemyLizerdBlade(atn::Task* parent, const gs::NpcSetPoint* point)
     : EnemyTask(parent, point->mCharaId), mActionState(0), mPressTimer(0), mPressWaitTime(120), mPressSkillId(205),
       mTackleTimer(0), mTackleWaitTime(120), mTackleSkillId(0), mTarget(0) {
-    mUnk1420 = 45.0f;
+    mDissolveHeight = 45.0f;
     Event::String path("/database/chara/special/db_em_lizerd_blade.csv");
     const char* name = strstr(point->mUserData, "db_name=");
     if (name != 0) {
@@ -34,7 +34,7 @@ EnemyLizerdBlade::EnemyLizerdBlade(atn::Task* parent, const gs::NpcSetPoint* poi
     mModel.LoadMotion(322, "na000_skd02a_01.motion");
     mModel.LoadMotion(323, "na000_skd02b_01.motion");
     mModel.LoadMotion(324, "na000_skd02c_01.motion");
-    mUnk12AB_10 = 1;
+    mNoDetect = 1;
 }
 
 bool EnemyLizerdBlade::Query() {
@@ -133,7 +133,7 @@ void EnemyLizerdBlade::fn_80333D68() {
         mActionMode = 0;
         return;
     }
-    mUnk12A7_20 = 0;
+    mGuard = 0;
     if (mActionState == 0) {
         atn::Vector3 direction = mTarget->GetPosition() - mPosition;
         direction.y = 0.0f;
@@ -146,7 +146,7 @@ void EnemyLizerdBlade::fn_80333D68() {
             mModel.SetMotionSpeed(0, 1.5f);
             mTackleFrame = 0.0f;
             mActionState++;
-            mUnk590 = BattleTask::instance_->GetHitId();
+            mHitId = BattleTask::instance_->GetHitId();
             mAIData.mUnk2B0 = 0;
         }
     } else if (mActionState == 1) {
@@ -155,10 +155,10 @@ void EnemyLizerdBlade::fn_80333D68() {
         fn_8013CB68(1.0f, mRotation, 1.8f, 1);
         atn::Vector3 position = mPosition + GetFront() * 14.0f;
         BattleTask* battle = BattleTask::instance_;
-        battle->Explode(this, db::GetSkill(mTackleSkillId), mUnk590, position, mRotation, 0.0f, 0, 30, -1, -1, 1.0f);
+        battle->Explode(this, db::GetSkill(mTackleSkillId), mHitId, position, mRotation, 0.0f, 0, 30, -1, -1, 1.0f);
         moved -= mPosition;
         moved.y = 0.0f;
-        if (mUnk570 > 1.0f && moved.GetSquareLength() < 0.2f) {
+        if (mInertia > 1.0f && moved.GetSquareLength() < 0.2f) {
             mAIData.mUnk2B0++;
         } else {
             mAIData.mUnk2B0 = 0;
@@ -206,7 +206,7 @@ void EnemyLizerdBlade::fn_80334460() {
         mActionMode = 0;
         return;
     }
-    mUnk12A7_20 = 0;
+    mGuard = 0;
     if (mActionState == 0) {
         if (mModel.GetMotionFrame(0) < 25.0f) {
             atn::Vector3 direction = mTarget->GetPosition() - mPosition;

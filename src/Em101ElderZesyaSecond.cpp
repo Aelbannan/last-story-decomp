@@ -30,7 +30,7 @@ static const char* const sBarrierSounds[] = {"SE_SP007_001", "SE_SP007_003"};
 inline void Em101ElderZesyaSecond::ResetAction() {
     mUnk14D4 = 0;
     mActionTimer = 0;
-    mUnk590 = BattleTask::instance_->GetHitId();
+    mHitId = BattleTask::instance_->GetHitId();
     atn::EffectManager::instance_->GroupClear(this, 1000, 1);
 }
 
@@ -51,7 +51,7 @@ Em101ElderZesyaSecond::Em101ElderZesyaSecond(atn::Task* parent, const gs::NpcSet
     : EnemyTask(parent, point->mCharaId), mCenterWarpPoint(0), mTarget(0), mUnk14D4(0), mActionTimer(0),
       mBarrierReady(0), mSkillIndex(0), mNearPlayerCount(0), mBarrierActive(0), mUnk15CC(1), mUnk15D0(1),
       mBarrierType(0), mDamagedCount(0), mBarrierBreakCount(0), mUnk15E4(0) {
-    mUnk12A5_40 = 1;
+    mBoss = 1;
     mWarpCount = 0;
     mWarpCountDist = 1e16f;
     mWarpPoint.clear();
@@ -87,7 +87,7 @@ Em101ElderZesyaSecond::Em101ElderZesyaSecond(atn::Task* parent, const gs::NpcSet
 Em101ElderZesyaSecond::~Em101ElderZesyaSecond() {}
 
 bool Em101ElderZesyaSecond::Query() {
-    if (!IsLoading() && (mUnk1438 == 0 || mUnk1438->IsQueriedTask()) && !mParamFile.IsLoading() &&
+    if (!IsLoading() && (mGimmick == 0 || mGimmick->IsQueriedTask()) && !mParamFile.IsLoading() &&
         !mCm00200Efp.IsLoading() && !mBs066eEfp.IsLoading() && !mBs067aEfp.IsLoading() && !mBs067bEfp.IsLoading() &&
         !mUi002bEfp.IsLoading() && !mBs007aEfp.IsLoading()) {
         if (mParamFile.GetBuffer() != 0 && GameTask::instance_ != 0 && GameTask::instance_->mUnk10D8 != 0) {
@@ -124,9 +124,9 @@ bool Em101ElderZesyaSecond::Query() {
         mBarrierSphere.SetFlags(3);
         mBarrierSphere.SetOwner(this);
         mBarrierSphere.SetAttribute(0x80);
-        if (mUnk1438 != 0) {
-            mUnk1438->SetTaskPause(0);
-            mUnk1438->FreezeTask();
+        if (mGimmick != 0) {
+            mGimmick->SetTaskPause(0);
+            mGimmick->FreezeTask();
         }
         return true;
     }
@@ -159,10 +159,10 @@ inline void Em101ElderZesyaSecond::ControlBarrier() {
         wchar_t text[256];
         memset(text, 0, sizeof(text));
         const wchar_t* format = lbl_8087F1E4->GetText(82);
-        atn::swprintf(text, format, mUnk60->mName);
+        atn::swprintf(text, format, mIdTable->mName);
         BattleTask::instance_->AddLogMessage(text);
     } else if (frame >= mModel.GetMotionEndFrame(0)) {
-        mUnkFB8 = 0.0f;
+        mChantFrame = 0.0f;
         ResetAction();
         mActionMode = 0;
         SetControlMode(3);
@@ -170,7 +170,7 @@ inline void Em101ElderZesyaSecond::ControlBarrier() {
 }
 
 inline void Em101ElderZesyaSecond::UpdateMagicFlag() {
-    if (mUnk560 == 30 && mControl && static_cast<chr::ControlMagic*>(mControl.get())->IsUnk1D() &&
+    if (mCtrlModeSub == 30 && mControl && static_cast<chr::ControlMagic*>(mControl.get())->IsUnk1D() &&
         GameTask::instance_->GetLocalFlag(236) == 0) {
         GameTask::instance_->SetLocalFlag(236, 1);
     }
@@ -196,7 +196,7 @@ void Em101ElderZesyaSecond::LoopExecute() {
                 if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
                     mUnk12A4_02 = 1;
                     mColliCapsule.ClearFlags(1);
-                    mUnk12A6_80 = 1;
+                    mDeadDone = 1;
                     Deactivate();
                     fn_800EE360();
                 }
@@ -326,7 +326,7 @@ void Em101ElderZesyaSecond::Damaged(AttackInfo& info, int a) {
         info.mUnk64.mAmount = 0;
         info.mUnk8C = 0;
         if (info.mAttacker != 0 && info.mUnk44 == 0 && info.mAttacker->mCtrlMode == 6 &&
-            (info.mAttacker->mUnk560 == 4 || info.mAttacker->mUnk560 == 5)) {
+            (info.mAttacker->mCtrlModeSub == 4 || info.mAttacker->mCtrlModeSub == 5)) {
             info.mAttacker->StartGuarded(0);
         }
     } else {
@@ -341,15 +341,15 @@ void Em101ElderZesyaSecond::Damaged(AttackInfo& info, int a) {
 void Em101ElderZesyaSecond::DamagedSub(AttackInfo& info) {
     mDamagedCount++;
     if (mCtrlMode == 6) {
-        if (mUnk560 == 22 || mUnk560 == 23) {
-            if (mUnk560 == 23) {
-                StartDamageReaction(mUnk6B8, -1);
+        if (mCtrlModeSub == 22 || mCtrlModeSub == 23) {
+            if (mCtrlModeSub == 23) {
+                StartDamageReaction(mPushVelocity, -1);
             }
             mActionMode = 0;
             ResetAction();
             mNearPlayerCount = mWarpCount;
         }
-        if (mUnk560 == 30 && info.mAttacker != 0 && info.mAttacker->mType == 0) {
+        if (mCtrlModeSub == 30 && info.mAttacker != 0 && info.mAttacker->mType == 0) {
             StartDamageReaction(info.mUnk28 * 2.0f, -1);
         }
     }
@@ -397,10 +397,10 @@ void Em101ElderZesyaSecond::fn_8025B9EC() {
 void Em101ElderZesyaSecond::fn_8025BD1C() {
     bool isEnd = false;
     mSkill = db::GetSkill(mSkillIds[mSkillIndex]);
-    mUnkFBC = mSkill->mCastTime;
-    if (mUnkFB8 < mSkill->mCastTime) {
-        mUnkFB8 += 1.0f;
-        if (mUnkFB8 == mSkill->mCastTime) {
+    mChantTime = mSkill->mCastTime;
+    if (mChantFrame < mSkill->mCastTime) {
+        mChantFrame += 1.0f;
+        if (mChantFrame == mSkill->mCastTime) {
             isEnd = true;
         }
     } else {
@@ -411,9 +411,9 @@ void Em101ElderZesyaSecond::fn_8025BD1C() {
         mPosition.y += 0.08f;
     }
     if (isEnd) {
-        mUnkFB8 = 0.0f;
-        mUnkF7C = mTarget;
-        mUnkF60.mUnk0C = mTarget->mPosition;
+        mChantFrame = 0.0f;
+        mSkillTarget = mTarget;
+        mSkillPlace.mTarget = mTarget->mPosition;
         if (mSkillIndex == 0) {
             ResetAction();
             mActionMode = 8;
@@ -427,7 +427,7 @@ void Em101ElderZesyaSecond::fn_8025BD1C() {
             mActionMode = 0;
             SetControlMode(3);
             if (mCenterWarpPoint != 0) {
-                mUnkF60.mUnk0C = mCenterWarpPoint->mPosition;
+                mSkillPlace.mTarget = mCenterWarpPoint->mPosition;
                 StartMagic(1, 1.0f);
             } else {
                 StartMagic(0, 1.0f);
@@ -441,7 +441,7 @@ void Em101ElderZesyaSecond::fn_8025BF58() {
     mSkill = db::GetSkill(mSkillIds[mSkillIndex]);
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
         atn::EffectManager::instance_->GroupClear(this, 1000, 1);
-        mUnkFB8 = 0.0f;
+        mChantFrame = 0.0f;
         ResetAction();
         mActionMode = 0;
         SetControlMode(3);
@@ -461,9 +461,9 @@ void Em101ElderZesyaSecond::fn_8025BF58() {
     } else if (fabsf(mModel.GetMotionFrame(0) - 62.0f) < FLT_EPSILON) {
         wchar_t text[256];
                     memset(text, 0, sizeof(text));
-        atn::swprintf(text, lbl_8087F1E4->GetText(81), mUnk60->mName);
+        atn::swprintf(text, lbl_8087F1E4->GetText(81), mIdTable->mName);
         BattleTask::instance_->AddLogMessage(text);
-        BattleTask::instance_->Explode(this, mSkill, mUnk590, mExplodePosition, mRotation, 0.0f, 0, 30, -1, -1, 1.0f);
+        BattleTask::instance_->Explode(this, mSkill, mHitId, mExplodePosition, mRotation, 0.0f, 0, 30, -1, -1, 1.0f);
     }
 }
 
@@ -471,7 +471,7 @@ void Em101ElderZesyaSecond::fn_8025C29C(int index) {
     ResetAction();
     mActionMode = 7;
     SetControlMode(6);
-    mUnk560 = 29;
+    mCtrlModeSub = 29;
     mSkillIndex = index;
     mSkill = db::GetSkill(mSkillIds[index]);
     mRiseStartPosition = mPosition;
@@ -479,7 +479,7 @@ void Em101ElderZesyaSecond::fn_8025C29C(int index) {
     mModel.mMotionSets[0].mUnk20 = 1.0f;
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 0x66, 0.0f, 1, 0, 0.1f, 1);
-    mUnkFB8 = 0.0f;
+    mChantFrame = 0.0f;
     atn::eff::nbEffGroup(this, 0);
     if (mSkillIndex == 0) {
         atn::EffectManager::instance_->PlayEfp(mSk026aEfp, &mModel, 1.0f);

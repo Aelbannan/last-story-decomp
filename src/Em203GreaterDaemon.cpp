@@ -44,7 +44,7 @@ inline void Em203GreaterDaemon::TargetLine::Clear() {
 inline void Em203GreaterDaemon::ResetAction() {
     mActionState = 0;
     mActionTimer = 0;
-    mUnk590 = BattleTask::Order()->GetHitId();
+    mHitId = BattleTask::Order()->GetHitId();
     mRouteRate = 0.0f;
     mChargeTimer = 0;
 }
@@ -53,8 +53,8 @@ inline void Em203GreaterDaemon::StartGroundWait() {
     mActionMode = 14;
     ResetAction();
     SetControlMode(6);
-    SetUnk560(4);
-    mUnk590 = BattleTask::Order()->GetHitId();
+    SetCtrlModeSub(4);
+    mHitId = BattleTask::Order()->GetHitId();
     mModel.SetUnk34C(1);
     mModel.SetUnk20(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
@@ -69,7 +69,7 @@ inline void Em203GreaterDaemon::StartTakeOff() {
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 10, 0.0f, 0, 0, 0.1f, 1);
     SetControlMode(6);
-    SetUnk560(4);
+    SetCtrlModeSub(4);
     GameScene* scene = GameTask::Order()->GetScene();
     int no = scene->FindMovePoint(mPosition, GetColliMask(), 0, 1, -1.0f, 1);
     const gs::MovePoint* point = &scene->mMovePointList[no - 1];
@@ -112,7 +112,7 @@ Em203GreaterDaemon::Em203GreaterDaemon(atn::Task* parent, const gs::NpcSetPoint*
       mUnk15E4(0.0f), mStepSkillIndex(0), mAbsorbCount(0), mTargetLineType(0), mUnk1974(0), mDebugDisp(0),
       mFlySpeed(0.1f), mBulletSpeed(3.0f), mAngryAttachWaitTime(3), mAbsorbTime(1), mAbsorbNum(3), mAbsorbValue(10),
       mBreathExplodeDelay(20), mGrandTime(5), mGrandAttackTime(35), mGrandBreathTime(35) {
-    mUnk12A5_40 = 1;
+    mBoss = 1;
     Event::String path("database/chara/special/");
     Event::String name("db_em203_00_00.csv");
     atn::Csv csv(point->mUserData, strlen(point->mUserData));
@@ -382,8 +382,8 @@ void Em203GreaterDaemon::Damaged(AttackInfo& info, int a) {
                 mActionMode = 20;
                 ResetAction();
                 SetControlMode(6);
-                SetUnk560(4);
-                mUnk590 = BattleTask::Order()->GetHitId();
+                SetCtrlModeSub(4);
+                mHitId = BattleTask::Order()->GetHitId();
                 mModel.SetUnk34C(1);
                 mModel.SetUnk20(0, 1.0f);
                 mModel.SetMotionSpeed(0, 0.5f);
@@ -476,7 +476,7 @@ void Em203GreaterDaemon::InitDamageSphere() {
     sphere.mRadius = 10.0f;
     sphere.mPosition = mModel.GetNodeMatrix("rightfoot")->GetTranslation();
     mDamageSpheres.push_back(sphere);
-    mUnk12A8_20 = 1;
+    mHasBodyDamageSphere = 1;
 }
 
 void Em203GreaterDaemon::UpdateDamageSphere() {
@@ -557,7 +557,7 @@ void Em203GreaterDaemon::fn_8028ADF4() {
     CharaTask* target = mTarget;
     int kind = mTargetLineType;
     if (mActionMode == 11) {
-        if (PlayerManager::Order()->GetCharaTop()->GetUnk12A4_10()) {
+        if (PlayerManager::Order()->GetCharaTop()->GetAttractHate()) {
             mTargetLineType = 3;
         } else {
             mTargetLineType = 2;
@@ -568,7 +568,7 @@ void Em203GreaterDaemon::fn_8028ADF4() {
         mTarget = mArganan;
     } else {
         mTargetLineType = 0;
-        if (PlayerManager::Order()->GetCharaTop()->GetUnk12A4_10()) {
+        if (PlayerManager::Order()->GetCharaTop()->GetAttractHate()) {
             mTarget = PlayerManager::Order()->GetCharaTop();
         } else {
             mTarget = mAIData.mTarget;
@@ -822,7 +822,7 @@ void Em203GreaterDaemon::fn_8028C834() {
     if (mActionState == 0) {
         if (fn_802913B0() && mModel.GetMotionFrame(0) >= 28.0f) {
             SetControlMode(6);
-            SetUnk560(0x1E);
+            SetCtrlModeSub(0x1E);
             mActionState = 1;
             mModel.SetUnk34C(1);
             mModel.SetUnk20(0, 1.0f);
@@ -833,7 +833,7 @@ void Em203GreaterDaemon::fn_8028C834() {
         if (mModel.GetMotionFrame(0) >= 31.0f) {
             const wchar_t* format = lbl_8087F1E4->GetText(94);
             wchar_t text[256];
-            atn::swprintf(text, format, mUnk60->mName);
+            atn::swprintf(text, format, mIdTable->mName);
             BattleTask::Order()->AddLogMessage(text);
             atn::Vector3 position(mModel.GetNodeMatrix("chin")->GetTranslation());
             atn::Vector3 direction(mTarget->GetPosition() - position);
@@ -850,7 +850,7 @@ void Em203GreaterDaemon::fn_8028CB38() {
     if (mActionState == 0) {
         if (fn_802913B0() && mModel.GetMotionFrame(0) >= 28.0f) {
             SetControlMode(6);
-            SetUnk560(0x1E);
+            SetCtrlModeSub(0x1E);
             mActionState = 1;
             mModel.SetUnk34C(1);
             mModel.SetUnk20(0, 1.0f);
@@ -932,7 +932,7 @@ void Em203GreaterDaemon::fn_8028CFE0() {
         }
         if (mModel.GetMotionFrame(0) >= 212.0f && mModel.GetMotionFrame(0) < 213.0f) {
             SetControlMode(6);
-            SetUnk560(0x1E);
+            SetCtrlModeSub(0x1E);
             atn::EffectManager::GetInstance()->GroupClear(this, 0, 1);
             fn_80290AB4();
         }
@@ -1032,7 +1032,7 @@ void Em203GreaterDaemon::fn_8028DF34() {
     }
     if (mTackleID != 0 && mModel.GetMotionFrame(0) < 44.0f) {
         atn::Vector3 position(mModel.GetNodeMatrix("neck")->GetTranslation());
-        BattleTask::Order()->Explode(this, mTackleID, mUnk590, position, mRotation, 0.0f, 0, 30, -1, -1, 1.0f);
+        BattleTask::Order()->Explode(this, mTackleID, mHitId, position, mRotation, 0.0f, 0, 30, -1, -1, 1.0f);
     }
 }
 
@@ -1052,9 +1052,9 @@ void Em203GreaterDaemon::fn_8028E1A0() {
         (mModel.GetMotionFrame(0) > 56.0f && mModel.GetMotionFrame(0) < 60.0f)) {
         atn::Vector3 position(mModel.GetNodeMatrix("spine")->GetTranslation());
         position += GetFront() * 20.0f;
-        BattleTask::Order()->Attack(0, 0, this, mClawID, mUnk590, 0.0f, 30, -1);
+        BattleTask::Order()->Attack(0, 0, this, mClawID, mHitId, 0.0f, 30, -1);
     } else {
-        mUnk590 = BattleTask::Order()->GetHitId();
+        mHitId = BattleTask::Order()->GetHitId();
     }
 }
 
@@ -1249,8 +1249,8 @@ void Em203GreaterDaemon::fn_8028F8E4() {
     mActionMode = 9;
     ResetAction();
     SetControlMode(6);
-    SetUnk560(0x1D);
-    mUnk590 = BattleTask::Order()->GetHitId();
+    SetCtrlModeSub(0x1D);
+    mHitId = BattleTask::Order()->GetHitId();
     mModel.SetUnk34C(1);
     mModel.SetUnk20(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
@@ -1261,8 +1261,8 @@ void Em203GreaterDaemon::fn_8028F998() {
     mActionMode = 10;
     ResetAction();
     SetControlMode(6);
-    SetUnk560(0x1D);
-    mUnk590 = BattleTask::Order()->GetHitId();
+    SetCtrlModeSub(0x1D);
+    mHitId = BattleTask::Order()->GetHitId();
     mModel.SetUnk34C(1);
     mModel.SetUnk20(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
@@ -1274,8 +1274,8 @@ void Em203GreaterDaemon::fn_8028FA60() {
     mActionMode = 11;
     ResetAction();
     SetControlMode(6);
-    SetUnk560(0x1D);
-    mUnk590 = BattleTask::Order()->GetHitId();
+    SetCtrlModeSub(0x1D);
+    mHitId = BattleTask::Order()->GetHitId();
     mActionState = 0;
     mModel.SetUnk34C(1);
     mModel.SetUnk20(0, 1.0f);
@@ -1290,14 +1290,14 @@ void Em203GreaterDaemon::fn_8028FB30() {
         mActionMode = 12;
         ResetAction();
         SetControlMode(6);
-        SetUnk560(4);
-        mUnk590 = BattleTask::Order()->GetHitId();
+        SetCtrlModeSub(4);
+        mHitId = BattleTask::Order()->GetHitId();
         mModel.SetUnk34C(1);
         mModel.SetUnk20(0, 1.0f);
         mModel.SetMotionSpeed(0, 1.0f);
         mModel.SetMotion(0, 0x13F, 0.0f, 0, 0, 0.1f, 1);
         wchar_t text[256];
-        atn::swprintf(text, lbl_8087F1E4->GetText(102), mUnk60->mName);
+        atn::swprintf(text, lbl_8087F1E4->GetText(102), mIdTable->mName);
         BattleTask::Order()->AddLogMessage(text);
     }
 }
@@ -1307,8 +1307,8 @@ void Em203GreaterDaemon::fn_8028FC28() {
     ResetAction();
     mGroundTimer = 0;
     SetControlMode(6);
-    SetUnk560(4);
-    mUnk590 = BattleTask::Order()->GetHitId();
+    SetCtrlModeSub(4);
+    mHitId = BattleTask::Order()->GetHitId();
     mModel.SetUnk34C(1);
     mModel.SetUnk20(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
@@ -1325,8 +1325,8 @@ void Em203GreaterDaemon::fn_8028FDB0() {
     mActionMode = 15;
     ResetAction();
     SetControlMode(6);
-    SetUnk560(4);
-    mUnk590 = BattleTask::Order()->GetHitId();
+    SetCtrlModeSub(4);
+    mHitId = BattleTask::Order()->GetHitId();
     mModel.SetUnk34C(1);
     mModel.SetUnk20(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
@@ -1363,8 +1363,8 @@ void Em203GreaterDaemon::fn_8029055C() {
     mActionMode = 21;
     ResetAction();
     SetControlMode(6);
-    SetUnk560(4);
-    mUnk590 = BattleTask::Order()->GetHitId();
+    SetCtrlModeSub(4);
+    mHitId = BattleTask::Order()->GetHitId();
     mActionTimer = 0;
     mActionState = 0;
     mModel.SetUnk34C(1);
@@ -1402,7 +1402,7 @@ void Em203GreaterDaemon::fn_80290AB4() {
         direction.Transform(atn::RotMatrixZ(atn::math::DegreeToRadian(step * no)));
         direction.Transform(atn::EulerMatrix(mRotation));
         HomingParam param;
-        if (PlayerManager::Order()->GetCharaTop()->GetUnk12A4_10()) {
+        if (PlayerManager::Order()->GetCharaTop()->GetAttractHate()) {
             if (player != PlayerManager::Order()->GetCharaTop()) {
                 continue;
             }
@@ -1449,8 +1449,8 @@ bool Em203GreaterDaemon::fn_80291390(const db::Skill* skill) {
 }
 
 bool Em203GreaterDaemon::fn_802913B0() {
-    mUnkFB8 = 0.0f;
-    mUnkFBC = 0.0f;
+    mChantFrame = 0.0f;
+    mChantTime = 0.0f;
     if (mChargeSkill == 0) {
         return true;
     }
@@ -1458,8 +1458,8 @@ bool Em203GreaterDaemon::fn_802913B0() {
         return true;
     }
     mChargeTimer++;
-    mUnkFB8 = mChargeTimer;
-    mUnkFBC = mChargeSkill->mCastTime;
+    mChantFrame = mChargeTimer;
+    mChantTime = mChargeSkill->mCastTime;
     return false;
 }
 

@@ -11,7 +11,7 @@
 namespace chr {
 
 ControlInteractionBase::ControlInteractionBase(CharaTask* owner, int action, int motionNo) : ControlBase(owner) {
-    owner->mUnk560 = action;
+    owner->mCtrlModeSub = action;
     atn::Model& model = mOwner->mModel;
     model.mUnk34C = 1;
     model.mMotionSets[0].mUnk20 = 1.0f;
@@ -161,20 +161,20 @@ ControlDiveIntoWater::ControlDiveIntoWater(CharaTask* owner, const atn::Vector3&
 int ControlDiveIntoWater::VFunc01() {
     int result = 0;
     if (mOwner->mModel.GetMotionFrame(0) >= mOwner->mModel.GetMotionEndFrame(0)) {
-        mOwner->SetPosition(mOwner->mModel.GetNodeMatrix(mOwner->GetUnk524())->GetTranslation());
+        mOwner->SetPosition(mOwner->mModel.GetNodeMatrix(mOwner->GetReferenceNodeNo())->GetTranslation());
         mOwner->mModel.SetMotion(0, 0x5D, 1.0f, 1, 0, 0.1f, 1);
         result = 1;
     }
     atn::Vector3 pos = GetBodyPos();
     if (mOwner->mModel.GetMotionFrame(0) < 30.0f && BattleTask::instance_ != 0) {
-        BattleTask::instance_->fn_8010A308(mUnk18, pos, mOwner->mUnk5B0);
+        BattleTask::instance_->fn_8010A308(mUnk18, pos, mOwner->mCollisionRadius);
     }
     mUnk18 = pos;
     return result;
 }
 
 atn::Vector3 ControlDiveIntoWater::VFunc03() const {
-    return mOwner->mModel.GetNodeMatrix(mOwner->mUnk524)->GetTranslation();
+    return mOwner->mModel.GetNodeMatrix(mOwner->mReferenceNodeNo)->GetTranslation();
 }
 
 }  // namespace chr

@@ -44,7 +44,7 @@ Em202ForestSpider::Em202ForestSpider(atn::Task* parent, const gs::NpcSetPoint* p
       mGuardTheta(180.0f), mAttackNum(2), mUnk151C(0), mTackleNum(3), mWaitTime(60), mUnk1528(5), mReinforceCount(150),
       mUnk1530(0), mUnk1534(0), mThreadTarget(0), mCaughtChara(0), mUnk18F0(0), mTurnStep(0.0f), mUnk1904(1),
       mBodyColor(1.0f, 1.0f, 1.0f, 1.0f), mUnk1950(1.0f, 1.0f, 1.0f, 1.0f), mDebugDisp(0) {
-    mUnk12A5_40 = 1;
+    mBoss = 1;
     mStatus.mBaseParam.mFlags |= 0x10;
     mUnk18FC = 0.8f;
     mColliMask = 0x40000000;
@@ -92,7 +92,7 @@ bool Em202ForestSpider::Query() {
             break;
         }
     }
-    if (!IsLoading() && (mUnk1438 == 0 || mUnk1438->IsQueriedTask()) && !mBd003Efp.IsLoading() &&
+    if (!IsLoading() && (mGimmick == 0 || mGimmick->IsQueriedTask()) && !mBd003Efp.IsLoading() &&
         !mUc007Efp.IsLoading() && !mSc00301bEfp.IsLoading() && !mParamFile.IsLoading() && !loading) {
         if (mParamFile.GetBuffer() != 0 && GameTask::instance_ != 0 && GameTask::instance_->mUnk10D8 != 0) {
             atn::Csv csv(mParamFile.GetBuffer(), mParamFile.GetSize());
@@ -146,9 +146,9 @@ bool Em202ForestSpider::Query() {
         mStatus.mImmuneCondition |= 0x10000;
         mStatus.mImmuneCondition |= 0xC219;
         mStatus.mImmuneCondition |= 0x3800000;
-        if (mUnk1438 != 0) {
-            mUnk1438->SetTaskPause(0);
-            mUnk1438->FreezeTask();
+        if (mGimmick != 0) {
+            mGimmick->SetTaskPause(0);
+            mGimmick->FreezeTask();
         }
         return true;
     }
@@ -166,7 +166,7 @@ void Em202ForestSpider::LoopExecute() {
     if (mUnk18F0 > 0) {
         PlayerTask* player = PlayerManager::instance_->GetCharaTop();
         if (player != 0 && player->mSkill != 0) {
-            if (player->mCtrlMode == 6 && player->mUnk560 == 14) {
+            if (player->mCtrlMode == 6 && player->mCtrlModeSub == 14) {
                 chr::ControlBase* control = player->mControl.get();
                 if (control != 0 && control->VFunc19() != 0 && mUnk1904 != 0) {
                     mUnk1904 = 0;
@@ -275,14 +275,14 @@ void Em202ForestSpider::LoopExecute() {
     atn::Vector3 start(mPosition);
     atn::Vector3 end;
     end = start;
-    end.y = mPosition.y + mUnk5B0;
-    mColliCapsule.Set(start, end, mUnk5B0);
+    end.y = mPosition.y + mCollisionRadius;
+    mColliCapsule.Set(start, end, mCollisionRadius);
     mUnk1500++;
     if (mUnk1500 > 10 && (mActionMode == 6 || mActionMode == 16)) {
         fn_80277BC0();
         mUnk1500 = 0;
     }
-    SpecialEnemyBase::fn_805A507C(mPosition, GetFront(), 1000, 1.2f * mUnk5B0, PI);
+    SpecialEnemyBase::fn_805A507C(mPosition, GetFront(), 1000, 1.2f * mCollisionRadius, PI);
 }
 
 void Em202ForestSpider::Draw() {
@@ -344,8 +344,8 @@ void Em202ForestSpider::StartGuarded(int a) {
 
 void Em202ForestSpider::UpdateDamageSphere() {
     if (mDamageSpheres.size() != 0) {
-        mDamageSpheres[0].mRadius = 1.5f * mUnk5B0;
-        mDamageSpheres[0].mPosition = mPosition + mUnk5A4;
+        mDamageSpheres[0].mRadius = 1.5f * mCollisionRadius;
+        mDamageSpheres[0].mPosition = mPosition + mColliOffset;
         mDamageSpheres[0].mPosition.y += 0.5f * mDamageSpheres[0].mRadius;
     }
 }
@@ -365,7 +365,7 @@ void Em202ForestSpider::vfunc60() {
             break;
         default: {
             PlayerTask* player = PlayerManager::instance_->GetCharaTop();
-            if (player->mUnk12A4_10) {
+            if (player->mAttractHate) {
                 mUnk1454 = 0;
                 mTarget = player;
             } else {
@@ -483,25 +483,25 @@ void Em202ForestSpider::vfunc57() {
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
         mUnk12A4_02 = 1;
         mColliCapsule.ClearFlags(1);
-        if (mUnk1434 > 0) {
-            mUnk1434--;
+        if (mDeadTime > 0) {
+            mDeadTime--;
         } else {
             for (unsigned int i = 0; i < mCaughtCharas.size(); i++) {
                 CharaTask* chara = mCaughtCharas[i];
                 chara->Activate();
                 chara->SetPosition(mPosition);
-                chara->SetUnkF1C(0);
+                chara->SetAttachMatrix(0);
                 chara->mUnk12AA_02 = 0;
                 chara->mModel.SetMotion(0, 50, 1.0f, 1, 0, 0.1f, 1);
                 chara->StartRevival(10);
             }
-            mUnk12A6_80 = 1;
+            mDeadDone = 1;
             Deactivate();
             fn_800EE360();
             AddDefeatExp();
         }
     } else {
-        mUnk1434 = 5;
+        mDeadTime = 5;
     }
 }
 
@@ -509,7 +509,7 @@ void Em202ForestSpider::vfunc64() {
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
         vfunc76();
     } else if (mModel.GetMotionFrame(0) >= 17.0f && mModel.GetMotionFrame(0) <= 22.0f) {
-        BattleTask::instance_->Attack(this, db::GetSkill(mAttackID), mUnk590, 0.0f, 30, -1);
+        BattleTask::instance_->Attack(this, db::GetSkill(mAttackID), mHitId, 0.0f, 30, -1);
     }
 }
 
@@ -518,7 +518,7 @@ void Em202ForestSpider::vfunc65() {
         vfunc76();
     }
     if (mModel.GetMotionFrame(0) >= 12.0f && mModel.GetMotionFrame(0) <= 17.0f) {
-        BattleTask::instance_->Attack(this, db::GetSkill(mTackleID), mUnk590, 0.0f, 30, -1);
+        BattleTask::instance_->Attack(this, db::GetSkill(mTackleID), mHitId, 0.0f, 30, -1);
     }
 }
 
@@ -541,7 +541,7 @@ void Em202ForestSpider::vfunc66() {
             mCaughtChara = mThreads[0].mChara;
             wchar_t text[256];
             memset(text, 0, sizeof(text));
-            const db::CharaIdTable* table = mCaughtChara->mUnk60;
+            const db::CharaIdTable* table = mCaughtChara->mIdTable;
             atn::swprintf(text, lbl_8087F1E4->GetText(90), table->mName);
             BattleTask::instance_->AddLogMessage(text);
             GameTask::instance_->SetLocalFlag(110, mCaughtChara->mType == 0 ? 10 : mCaughtChara->mScriptID);
@@ -581,14 +581,14 @@ void Em202ForestSpider::vfunc66() {
 void Em202ForestSpider::vfunc67() {
     bool caught = false;
     if (mCaughtChara->mCtrlMode == 6) {
-        if (mCaughtChara->mUnk560 == 0x74) {
+        if (mCaughtChara->mCtrlModeSub == 0x74) {
             mActionTimer = 0;
             atn::Vector3 direction = mCaughtChara->mPosition - mPosition;
             direction.y = 0.0f;
             float angle = PI / 2.0f + mCaughtChara->mRotation.y;
             mTurnStep = atn::NormalizeAngle(atn::GetRotationFromDirection(direction).y - angle) / 10.0f;
             caught = true;
-        } else if (mCaughtChara->mUnk560 == 0x75) {
+        } else if (mCaughtChara->mCtrlModeSub == 0x75) {
             atn::Vector3 direction = mCaughtChara->mPosition - mPosition;
             direction.y = 0.0f;
             float distance = direction.GetLength();
@@ -628,7 +628,7 @@ void Em202ForestSpider::vfunc68() {
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
         wchar_t text[256];
         memset(text, 0, sizeof(text));
-        const db::CharaIdTable* table = mCaughtChara->mUnk60;
+        const db::CharaIdTable* table = mCaughtChara->mIdTable;
         atn::swprintf(text, lbl_8087F1E4->GetText(91), table->mName);
         BattleTask::instance_->AddLogMessage(text);
         mUnk14E0 = 600;
@@ -712,7 +712,7 @@ void Em202ForestSpider::vfunc75() {
 void Em202ForestSpider::ResetAction() {
     mActionState = 0;
     mActionTimer = 0;
-    mUnk590 = BattleTask::instance_->GetHitId();
+    mHitId = BattleTask::instance_->GetHitId();
 }
 
 void Em202ForestSpider::vfunc76() {
@@ -925,7 +925,7 @@ void Em202ForestSpider::vfunc88() {
     ResetAction();
     mActionMode = 17;
     SetControlMode(6);
-    mUnk560 = 0x16;
+    mCtrlModeSub = 0x16;
     mModel.mUnk34C = 1;
     mModel.mMotionSets[0].mUnk20 = 1.0f;
     mModel.SetMotionSpeed(0, 1.0f);
@@ -974,7 +974,7 @@ void Em202ForestSpider::fn_80277DC4() {
             offset.Transform(atn::RotMatrix('y', PI / 2.0f));
             atn::Vector3 position = mPosition + offset;
             atn::Vector3 rotation(0.0f, atn::GetRotationFromDirection(offset).y, 0.0f);
-            chara->mUnk12A6_80 = 0;
+            chara->mDeadDone = 0;
             chara->MeltTask();
             chara->Activate();
             chara->ResumeTask();
@@ -992,7 +992,7 @@ void Em202ForestSpider::fn_80277DC4() {
     if (count > 0) {
         wchar_t text[256];
         memset(text, 0, sizeof(text));
-        atn::swprintf(text, lbl_8087F1E4->GetText(92), mUnk60->mName);
+        atn::swprintf(text, lbl_8087F1E4->GetText(92), mIdTable->mName);
         BattleTask::instance_->AddLogMessage(text);
     }
 }
@@ -1120,7 +1120,7 @@ void Em202ForestSpider::fn_802790A0(int index) {
                 GameTask::instance_->SetLocalFlag(115, 1);
             }
         }
-        if (thread->mChara->mCtrlMode == 6 && (thread->mChara->mUnk560 == 0x74 || thread->mChara->mUnk560 == 0x75)) {
+        if (thread->mChara->mCtrlMode == 6 && (thread->mChara->mCtrlModeSub == 0x74 || thread->mChara->mCtrlModeSub == 0x75)) {
             thread->mChara->fn_8015C6A0();
         }
         if (!thread->mChara->mUnk12AA_02) {
@@ -1145,7 +1145,7 @@ void Em202ForestSpider::fn_80279280() {
                     bool caught = false;
                     if (thread->mIsTarget == 0) {
                         if (thread->mChara->GetCtrlMode() == 6 &&
-                            (thread->mChara->GetUnk560() == 0x74 || thread->mChara->GetUnk560() == 0x75)) {
+                            (thread->mChara->GetCtrlModeSub() == 0x74 || thread->mChara->GetCtrlModeSub() == 0x75)) {
                             caught = true;
                         }
                         if (!caught) {

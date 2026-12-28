@@ -23,7 +23,7 @@
 inline void Em303KrakenFoot::ResetAction() {
     mUnk14B8 = 0;
     mActionTimer = 0;
-    mUnk590 = BattleTask::instance_->GetHitId();
+    mHitId = BattleTask::instance_->GetHitId();
 }
 
 inline void Em303KrakenFoot::ChangeActionMode(int mode) {
@@ -42,7 +42,7 @@ inline void Em303KrakenFoot::StartMotion(int motionNo, float frame, int loop, in
 // Lets go of the caught character and moves it out of the wall between it and the foot.
 inline void Em303KrakenFoot::ReleaseTarget() {
     if (mCaughtChara != 0) {
-        mCaughtChara->SetUnkF1C(0);
+        mCaughtChara->SetAttachMatrix(0);
         atn::Vector3 end = mCaughtChara->mPosition;
         atn::Vector3 start = mPosition;
         start.y = end.y;
@@ -120,7 +120,7 @@ bool Em303KrakenFoot::Query() {
     if (IsLoading()) {
         return false;
     }
-    if (mUnk1438 != 0 && !mUnk1438->IsQueriedTask()) {
+    if (mGimmick != 0 && !mGimmick->IsQueriedTask()) {
         return false;
     }
     if (mParamFile.IsLoading()) {
@@ -131,9 +131,9 @@ bool Em303KrakenFoot::Query() {
     }
     atn::MindowsFolder* folder = mMindows.CreateFolder("Em303KrakenFoot");
     folder->AddBool("DebugDisp", &mDebugDisp, 0, 0);
-    if (mUnk1438 != 0) {
-        mUnk1438->SetTaskPause(0);
-        mUnk1438->FreezeTask();
+    if (mGimmick != 0) {
+        mGimmick->SetTaskPause(0);
+        mGimmick->FreezeTask();
     }
     mStatus.mImmuneCondition |= 0x1C0;
     mStatus.mImmuneCondition |= 0x10000;
@@ -210,21 +210,21 @@ void Em303KrakenFoot::LoopExecute() {
                     ChangeActionMode(0);
                 }
             } else if (mModel.GetMotionFrame(0) >= 19.0f && mModel.GetMotionFrame(0) <= 23.0f) {
-                BattleTask::Order()->Attack(this, mSwingSkill, mUnk590, 0.0f, 30, -1);
+                BattleTask::Order()->Attack(this, mSwingSkill, mHitId, 0.0f, 30, -1);
             }
             break;
         case 13:
             if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
                 ChangeActionMode(0);
             } else if (mModel.GetMotionFrame(0) >= 24.0f && mModel.GetMotionFrame(0) <= 28.0f) {
-                BattleTask::Order()->Attack(this, mPoundSkill, mUnk590, 0.0f, 30, -1);
+                BattleTask::Order()->Attack(this, mPoundSkill, mHitId, 0.0f, 30, -1);
             }
             break;
         case 14:
             if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
                 ChangeActionMode(0);
             } else if (mModel.GetMotionFrame(0) >= 19.0f && mModel.GetMotionFrame(0) <= 22.0f) {
-                BattleTask::Order()->Attack(this, mPoundSkill, mUnk590, 0.0f, 30, -1);
+                BattleTask::Order()->Attack(this, mPoundSkill, mHitId, 0.0f, 30, -1);
             }
             break;
         case 15:
@@ -275,13 +275,13 @@ void Em303KrakenFoot::MoveCollision() {
     if (reference != 0) {
         position = reference->GetTranslation();
     }
-    mUnk614.mRadius = mUnk5B0;
-    mUnk614.mCenter = position + mUnk5A4;
-    mUnk614.mCenter.y += mUnk614.mRadius;
-    atn::Vector3 start = mUnk614.mCenter;
+    mColliSphere.mRadius = mCollisionRadius;
+    mColliSphere.mCenter = position + mColliOffset;
+    mColliSphere.mCenter.y += mColliSphere.mRadius;
+    atn::Vector3 start = mColliSphere.mCenter;
     atn::Vector3 end = start;
-    end.y += mUnk5B4 - 2.0f * mUnk614.mRadius;
-    mColliCapsule.Set(start, end, mUnk614.mRadius);
+    end.y += mCollisionHeight - 2.0f * mColliSphere.mRadius;
+    mColliCapsule.Set(start, end, mColliSphere.mRadius);
 }
 
 void Em303KrakenFoot::Draw() {
@@ -318,8 +318,8 @@ void Em303KrakenFoot::DamagedSub(AttackInfo& info) {
 void Em303KrakenFoot::UpdateDamageSphere() {
     mDamageSpheres.clear();
     DamageSphere sphere;
-    sphere.mRadius = mUnk5B0;
-    sphere.mPosition = mPosition + mUnk5A4;
+    sphere.mRadius = mCollisionRadius;
+    sphere.mPosition = mPosition + mColliOffset;
     if (mStatus.mBaseParam.CheckParamFlag(0x40)) {
         sphere.mPosition.y -= sphere.mRadius;
     } else {
@@ -349,7 +349,7 @@ void Em303KrakenFoot::fn_802E3604() {
         mUnk1454 = 0;
     } else {
         PlayerTask* player = PlayerManager::instance_->GetCharaTop();
-        if (player->mUnk12A4_10 && !(player->mCtrlMode == 6 && player->mUnk560 == 17)) {
+        if (player->mAttractHate && !(player->mCtrlMode == 6 && player->mCtrlModeSub == 17)) {
             mUnk1454 = 0;
             mTarget = player;
         } else if (mActionState == 0) {
@@ -497,7 +497,7 @@ bool Em303KrakenFoot::CanCatch(CharaTask* target) {
         if (target->IsUnkI()) {
             result = false;
         }
-        if (target->mCtrlMode == 6 && (target->mUnk560 == 17 || target->mUnk560 == 48 || target->mUnk560 == 77)) {
+        if (target->mCtrlMode == 6 && (target->mCtrlModeSub == 17 || target->mCtrlModeSub == 48 || target->mCtrlModeSub == 77)) {
             result = false;
         }
     } else {
@@ -539,7 +539,7 @@ void Em303KrakenFoot::fn_802E3EE8() {
             mCaughtChara->mModel.SetMotion(0, 472, 0.0f, 1, 0, 0.1f, 1);
         }
     }
-    if (mCaughtChara != 0 && !(mCaughtChara->mCtrlMode == 6 && mCaughtChara->mUnk560 == 17)) {
+    if (mCaughtChara != 0 && !(mCaughtChara->mCtrlMode == 6 && mCaughtChara->mCtrlModeSub == 17)) {
         if (!mCaughtChara->IsUnkI()) {
             StartStagger();
         } else {
@@ -554,7 +554,7 @@ void Em303KrakenFoot::fn_802E470C() {
         mActionTimer = 0;
     }
     CharaTask* target = mCaughtChara;
-    if (target == 0 || !target->IsUnkD() || target->mCtrlMode != 6 || target->mUnk560 != 17) {
+    if (target == 0 || !target->IsUnkD() || target->mCtrlMode != 6 || target->mCtrlModeSub != 17) {
         if (target->IsPlayer() && !target->IsUnkI()) {
             atn::Vector3 diff = mKraken->mPosition - mPosition;
             diff.y = 0.0f;
@@ -667,15 +667,15 @@ void Em303KrakenFoot::vfunc57() {
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
         mUnk12A4_02 = 1;
         mColliCapsule.ClearFlags(1);
-        if (mUnk1434 > 0) {
-            mUnk1434--;
+        if (mDeadTime > 0) {
+            mDeadTime--;
         } else {
-            mUnk12A6_80 = 1;
+            mDeadDone = 1;
             Deactivate();
             fn_800EE360();
         }
     } else {
-        mUnk1434 = 30;
+        mDeadTime = 30;
     }
 }
 

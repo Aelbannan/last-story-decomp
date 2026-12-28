@@ -557,7 +557,7 @@ void Bullet::fn_80110858(const atn::ColliEntry& entry) {
         mPosition = entry.mPosition;
     }
     if ((mFlags & 0x20) == 0x20) {
-        if (mUnk9C != 0 && mUnk9C->IsUnkD() && mUnk9C->GetUnk12A5_40() != 1) {
+        if (mUnk9C != 0 && mUnk9C->IsUnkD() && mUnk9C->GetBoss() != 1) {
             atn::Vector3 way = mPosition - mUnk14;
             if (atn::Abs(way.GetSquareLength()) < FLT_EPSILON) {
                 way.Set(0.0f, 0.0f, 0.1f);
@@ -579,7 +579,7 @@ void Bullet::fn_80110858(const atn::ColliEntry& entry) {
             if (charas.full()) {
                 break;
             }
-            if (player != mOwner && player->IsLoading() == 0 && !player->IsFreezeTask() && player->mUnk7C != 0 &&
+            if (player != mOwner && player->IsLoading() == 0 && !player->IsFreezeTask() && player->mVoiceTable != 0 &&
                 (player->mPosition - mOwner->mPosition).GetSquareLength() < 10000.0f) {
                 charas.push_back(player);
             }
@@ -588,7 +588,7 @@ void Bullet::fn_80110858(const atn::ColliEntry& entry) {
             if (charas.full()) {
                 break;
             }
-            if (npc != mOwner && npc->IsLoading() == 0 && !npc->IsFreezeTask() && npc->mUnk7C != 0 &&
+            if (npc != mOwner && npc->IsLoading() == 0 && !npc->IsFreezeTask() && npc->mVoiceTable != 0 &&
                 (npc->mPosition - mOwner->mPosition).GetSquareLength() < 10000.0f) {
                 charas.push_back(npc);
             }

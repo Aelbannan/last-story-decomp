@@ -19,7 +19,7 @@ int ControlRide::VFunc01() {
     }
     if (mUnk08 != 0 && mUnk08->mType == 0 && mUnk08->mAIData.mUnkC0 == 0) {
         mOwner->fn_8017AC3C(0);
-        mOwner->mUnkF1C = 0;
+        mOwner->mAttachMatrix = 0;
         return 1;
     }
     return result;
@@ -27,12 +27,12 @@ int ControlRide::VFunc01() {
 
 void ControlRide::VFunc05() {
     mOwner->fn_8017AC3C(0);
-    mOwner->mUnkF1C = 0;
+    mOwner->mAttachMatrix = 0;
 }
 
 ControlRideBeast::ControlRideBeast(CharaTask* owner, CharaTask* beast)
     : ControlBase(owner), mUnk08(owner), mUnk0C(beast) {
-    mOwner->mUnk560 = 0x8A;
+    mOwner->mCtrlModeSub = 0x8A;
     mUnk08->mModel.mUnk34C = 1;
     mUnk08->mModel.mMotionSets[0].mUnk20 = 1.0f;
     mUnk08->mModel.SetMotionSpeed(0, 1.0f);
@@ -67,7 +67,7 @@ int ControlRideBeast::VFunc01() {
 
 void ControlRideBeast::VFunc05() {
     mOwner->fn_8017AC3C(0);
-    mOwner->mUnkF1C = 0;
+    mOwner->mAttachMatrix = 0;
 }
 
 boost::function<void()> ControlRideBeast::VFunc02() const {

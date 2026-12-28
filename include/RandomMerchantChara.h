@@ -21,7 +21,7 @@ public:
     RandomMerchantChara(atn::Task* parent, const std::string& name) : CharaTask(parent, 1, 0) {
         LoadRequest(name.c_str());
         mFaceControl.Initialize(&mModel);
-        mUnk137C |= 1;
+        mPointFlags |= 1;
     }
     virtual ~RandomMerchantChara() {}                  // slot 0, 0x80432C90
     virtual bool Query() { return IsLoading() == 0; }  // slot 1, 0x80432C68

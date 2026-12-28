@@ -74,7 +74,7 @@ static const CapsuleNode sCapsuleNodes[11] = {
 inline void Em206CocoonMp::ResetAction(int action) {
     mActionState = 0;
     mActionTimer = 0;
-    mUnk590 = BattleTask::instance_->GetHitId();
+    mHitId = BattleTask::instance_->GetHitId();
     mActionMode = action;
 }
 
@@ -86,14 +86,14 @@ inline void Em206CocoonMp::EndAction() {
 inline void Em206CocoonMp::StartDead() {
     ResetAction(2);
     SetControlMode(6);
-    mUnk560 = 0x17;
+    mCtrlModeSub = 0x17;
     mModel.mUnk34C = 1;
     mModel.mMotionSets[0].mUnk20 = 1.0f;
     mModel.SetMotionSpeed(0, 0.5f);
     mModel.SetMotion(0, 0x2E, 0.0f, 0, 0, 0.025f, 1);
     atn::eff::nbEffGroup(0, 0);
     atn::EffectManager::instance_->PlayEfp(mUc015Efp, &mModel, 1.0f);
-    mUnk574 = atn::constant::VEC3_ZERO;
+    mVelocity = atn::constant::VEC3_ZERO;
     GameTask::instance_->SetLocalFlag(0x65, 1);
     BattleTask* battle = BattleTask::Order();
     battle->Explode(PlayerManager::instance_->GetCharaTop(), db::GetSkill(0x5C3), battle->GetHitId(), mPosition, mRotation,
@@ -245,7 +245,7 @@ Em206CocoonMp::Em206CocoonMp(atn::Task* parent, const gs::NpcSetPoint* point)
     : SpecialEnemyBase(parent, point), mActionState(0), mActionTimer(0), mUnk14E4(0), mGlowTimer(0), mUnk14F0(0), mUnk14F4(0),
       mUnk1520(0), mUnk1524(0), mUnk1528(5), mUnk1900(0), mUnk1904(900), mUnk1908(0), mUnk190C(1.0f), mUnk1910(18000),
       mDeathStarted(0), mUnk1918(0), mDebugDisp(0), mUnk1930(40.0f) {
-    mUnk12A5_40 = 1;
+    mBoss = 1;
     Event::String path("database/chara/special/");
     Event::String name("db_last_cocoon.csv");
     Event::String text(point->mUserData);
@@ -258,7 +258,7 @@ Em206CocoonMp::Em206CocoonMp(atn::Task* parent, const gs::NpcSetPoint* point)
     Event::String fileName(path + name);
     mUc015Efp.LoadRequest("/effect/ef_uc015.efp");
     mParamFile.VFunc01(fileName.c_str());
-    mUnk14A8_80 = 1;
+    mUseHateLinePosition = 1;
 }
 
 bool Em206CocoonMp::Query() {
@@ -270,9 +270,9 @@ bool Em206CocoonMp::Query() {
         mStatus.mImmuneCondition |= 0x4;
         atn::MindowsFolder* folder = mMindows.CreateFolder("Em206CocoonMp");
         folder->AddBool("DebugDisp", &mDebugDisp, 0, 0);
-        mUnk56C = 0.05f;
-        mUnk5B0 = 17.5f;
-        mUnk5B4 = 84.0f;
+        mTurnRate = 0.05f;
+        mCollisionRadius = 17.5f;
+        mCollisionHeight = 84.0f;
         for (int i = 0; i < 11; i++) {
             mCapsules[i].SetFlags(3);
             mCapsules[i].SetOwner(this);
@@ -289,7 +289,7 @@ void Em206CocoonMp::LoopExecute() {
         GameTask::instance_->SetLocalFlag(10, 1);
         mUnk1524 = mUnk1520;
     }
-    if (!mUnk12A7_04 || !IsUnkD()) {
+    if (!mRemote || !IsUnkD()) {
         if (mUnk1904 > 0) {
             mUnk1904--;
         }
@@ -322,7 +322,7 @@ void Em206CocoonMp::Damaged(AttackInfo& info, int a) {
         info.mUnk0C &= ~8;
     }
     fn_80151448(info);
-    if (!mUnk12A7_04) {
+    if (!mRemote) {
         DamagedSub(info);
     } else {
         vfunc68(info);
@@ -512,7 +512,7 @@ void Em206CocoonMp::InitDamageSphere() {
             mDamageSpheres.push_back(sphere);
         }
     }
-    mUnk12A8_20 = 0;
+    mHasBodyDamageSphere = 0;
 }
 
 void Em206CocoonMp::UpdateDamageSphere() {
@@ -543,7 +543,7 @@ void Em206CocoonMp::fn_802BC4EC(float power, const atn::Vector3& rotation, float
     float turn = atn::NormalizeAngle(rotation.y - newRotation.y);
     float time = atn::RenderConfig::instance_->GetFrameStep();
     float y = newRotation.y;
-    float turnSpeed = mUnk56C;
+    float turnSpeed = mTurnRate;
     float rate = fabsf(turn / (float)M_PI);
     rate *= 0.75f;
     turnSpeed *= 1.0f + rate;
@@ -565,13 +565,13 @@ void Em206CocoonMp::fn_802BC4EC(float power, const atn::Vector3& rotation, float
         ControlMotion();
     }
     move.y += 2.0f * (time * Config::instance_->GetGravity());
-    move.x += mUnk6B8.x * MIN(1.0f, time);
-    move.z += mUnk6B8.z * MIN(1.0f, time);
-    move.y += mUnk6B8.y;
-    mUnk6B8 -= GetBrake(mUnk6B8, time);
-    mUnk6B8.y = 0.0f;
-    if (mUnk6B8.GetLength() < 0.1f) {
-        mUnk6B8.Set(0.0f, 0.0f, 0.0f);
+    move.x += mPushVelocity.x * MIN(1.0f, time);
+    move.z += mPushVelocity.z * MIN(1.0f, time);
+    move.y += mPushVelocity.y;
+    mPushVelocity -= GetBrake(mPushVelocity, time);
+    mPushVelocity.y = 0.0f;
+    if (mPushVelocity.GetLength() < 0.1f) {
+        mPushVelocity.Set(0.0f, 0.0f, 0.0f);
     }
     if (move.y < -12.0f) {
         move.y = -12.0f;
@@ -579,30 +579,30 @@ void Em206CocoonMp::fn_802BC4EC(float power, const atn::Vector3& rotation, float
     atn::ColliEntry entry;
     atn::Vector3 oldPosition = position;
     atn::Sphere shape;
-    shape = mUnk614;
+    shape = mColliSphere;
     unsigned int mask = 0x80000000;
     mask |= GetColliMask();
     lbl_8087EE98->FindSphereHit(&entry, shape.mCenter, move, shape.mRadius, mask, &mColliCapsule, 0);
     position = entry.mPosition;
-    position -= mUnk5A4;
+    position -= mColliOffset;
     position.y -= shape.mRadius;
-    mUnk634 = entry.mTransform != 0 ? entry.mTransform->mField00 : -1;
+    mFloorAttribute = entry.mTransform != 0 ? entry.mTransform->mField00 : -1;
     atn::Vector3 moved = move + (position - oldPosition);
     float angle = 0.0f;
     if (moved.GetSquareLength() > 0.001f && power > 0.001f) {
         angle = atn::NormalizeAngle(atn::GetRotationFromDirection(moved.GetNormalize()).y - mRotation.y);
     }
     angle *= 2.0f;
-    mUnk584 = MAX(MIN(mUnk584 - 0.5f * angle, (float)M_PI / 3.0f), -(float)M_PI / 3.0f);
+    mLeanTwist = MAX(MIN(mLeanTwist - 0.5f * angle, (float)M_PI / 3.0f), -(float)M_PI / 3.0f);
     mPosition = position;
     mRotation = newRotation;
-    mUnk584 *= 0.9f;
+    mLeanTwist *= 0.9f;
     mRotation.x = atn::NormalizeAngle(mRotation.x);
     mRotation.y = atn::NormalizeAngle(mRotation.y);
     mRotation.z = atn::NormalizeAngle(mRotation.z);
-    mUnk574 = atn::Vector3(0.0f, 0.0f, 0.0f);
-    mUnk630 = 0;
-    mUnk610 = 0;
+    mVelocity = atn::Vector3(0.0f, 0.0f, 0.0f);
+    mFallCount = 0;
+    mNoCollisionCount = 0;
 }
 
 void Em206CocoonMp::ControlMotion() {
@@ -624,11 +624,11 @@ void Em206CocoonMp::ControlMotion() {
 
 void Em206CocoonMp::UpdateCollision() {
     int attribute = mUnk14F0 != 0 ? 0xE0 : 0;
-    float radius = mUnk5B0;
-    mUnk614.mCenter = mPosition + mUnk5A4;
-    mUnk614.mCenter.y += radius;
-    mUnk614.mRadius = radius;
-    atn::Vector3 start = mUnk614.mCenter;
+    float radius = mCollisionRadius;
+    mColliSphere.mCenter = mPosition + mColliOffset;
+    mColliSphere.mCenter.y += radius;
+    mColliSphere.mRadius = radius;
+    atn::Vector3 start = mColliSphere.mCenter;
     atn::Vector3 end = start;
     end.y += 15.0f;
     mColliCapsule.Set(start, end, radius);
@@ -643,8 +643,8 @@ void Em206CocoonMp::UpdateCollision() {
         mCapsules[i].Set(start, end, capsuleRadius);
         mCapsules[i].SetAttribute(attribute);
     }
-    mUnk148C = mModel.GetNodeMatrix("head")->GetTranslation();
-    mUnk1498 = 13.0f;
+    mHateLinePosition = mModel.GetNodeMatrix("head")->GetTranslation();
+    mHateLineRadius = 13.0f;
 }
 
 void Em206CocoonMp::fn_802BD118() {
@@ -806,7 +806,7 @@ void Em206CocoonMp::vfunc57() {
         for (int i = 0; i < 11; i++) {
             mCapsules[i].ClearFlags(1);
         }
-        mUnk12A6_80 = 1;
+        mDeadDone = 1;
         Deactivate();
     }
 }
@@ -824,7 +824,7 @@ void Em206CocoonMp::fn_802BE180() {
     } else if (mModel.GetMotionFrame(0) >= 57.0f && mModel.GetMotionFrame(0) <= 65.0f) {
         const db::Skill* skill = db::GetSkill(0x5BF);
         CalcBaseMatrix();
-        BattleTask::instance_->Attack(0, 0, this, skill, mUnk590, 0.0f, 30, -1);
+        BattleTask::instance_->Attack(0, 0, this, skill, mHitId, 0.0f, 30, -1);
         if (mDebugDisp != 0) {
             atn::DrawHelper::instance_->DrawLineSphere(mPosition, mStatus.mBaseParam.mRange + skill->mEffect.mRange, 0.0f,
                                                        0xFFFF0000);
@@ -847,7 +847,7 @@ void Em206CocoonMp::fn_802BE2A0() {
         if (mModel.GetMotionFrame(0) >= 35.0f && mModel.GetMotionFrame(0) <= 46.0f) {
             const db::Skill* skill = db::GetSkill(0x5BE);
             CalcBaseMatrix();
-            BattleTask::instance_->Attack(this, skill, mUnk590, 0.0f, 30, -1);
+            BattleTask::instance_->Attack(this, skill, mHitId, 0.0f, 30, -1);
         }
         fn_802BC4EC(1.0f, atn::GetRotationFromDirection(front), 1.5f * (3.75f * time));
     }
@@ -877,7 +877,7 @@ void Em206CocoonMp::fn_802BE9C8() {
             GameTask::instance_->SetLocalFlag(150, 1);
         }
         mUnk1520 = !mUnk1520;
-        BattleTask::Order()->Explode(this, db::GetSkill(0x57C), mUnk590, mPosition, mRotation, 0.0f, 0, 30, -1, -1, 1.0f);
+        BattleTask::Order()->Explode(this, db::GetSkill(0x57C), mHitId, mPosition, mRotation, 0.0f, 0, 30, -1, -1, 1.0f);
         mUnk1904 = 900;
     }
 }
@@ -901,9 +901,9 @@ void Em206CocoonMp::fn_802BEE44() {
     float speed = 2.0f;
     float time = atn::RenderConfig::instance_->GetFrameStep() * mModel.GetUnk350();
     speed *= time;
-    mUnk570 *= 0.85f;
-    if (mUnk570 < 0.001f) {
-        mUnk570 = 0.0f;
+    mInertia *= 0.85f;
+    if (mInertia < 0.001f) {
+        mInertia = 0.0f;
     }
     if (rate > 1.0f) {
         rate = 1.0f;
@@ -917,22 +917,22 @@ void Em206CocoonMp::fn_802BEE44() {
     } else {
         rate = 0.0f;
     }
-    mUnk570 += 0.26f * rate - 0.125f * mUnk570;
-    mUnk574.GetSquareLength();
-    mUnk574.x -= mUnk574.x * MIN(1.0f, 0.7f * time);
-    mUnk574.z -= mUnk574.z * MIN(1.0f, 0.7f * time);
+    mInertia += 0.26f * rate - 0.125f * mInertia;
+    mVelocity.GetSquareLength();
+    mVelocity.x -= mVelocity.x * MIN(1.0f, 0.7f * time);
+    mVelocity.z -= mVelocity.z * MIN(1.0f, 0.7f * time);
     atn::Vector3 move;
-    move.x = mUnk570 * sinf(rotation.y);
+    move.x = mInertia * sinf(rotation.y);
     move.y = 0.0f;
-    move.z = mUnk570 * cosf(rotation.y);
+    move.z = mInertia * cosf(rotation.y);
     move.x *= MIN(1.0f, time);
     move.y *= MIN(1.0f, time);
     move.z *= MIN(1.0f, time);
-    mUnk574.y += time * (-98.1f / (Config::instance_->mUnk030 * Config::instance_->mUnk030));
-    if (mUnk574.y < 0.0f) {
-        mUnk574.y = MIN(mUnk574.y, -0.4f);
+    mVelocity.y += time * (-98.1f / (Config::instance_->mUnk030 * Config::instance_->mUnk030));
+    if (mVelocity.y < 0.0f) {
+        mVelocity.y = MIN(mVelocity.y, -0.4f);
     }
-    move += mUnk574 * time;
+    move += mVelocity * time;
     if (move.y < -6.0f) {
         move.y = -6.0f;
     }
@@ -942,15 +942,15 @@ void Em206CocoonMp::fn_802BEE44() {
     mask |= GetColliMask();
     lbl_8087EE98->FindSphereHit(&entry, shape.mCenter, move, shape.mRadius, mask, &mColliCapsule, 0);
     position = entry.mPosition;
-    position -= mUnk5A4;
+    position -= mColliOffset;
     position.y -= shape.mRadius;
-    mUnk634 = entry.mTransform != 0 ? entry.mTransform->mField00 : -1;
+    mFloorAttribute = entry.mTransform != 0 ? entry.mTransform->mField00 : -1;
     mPosition = position;
     mRotation = rotation;
-    mUnk574 = move;
+    mVelocity = move;
     atn::Vector3 oldPosition = mPosition;
     mPosition -= atn::GetFront(mRotation) * 5.0f;
-    int hitId = mUnk590;
+    int hitId = mHitId;
     BattleTask::instance_->Attack(0, 0, this, db::GetSkill(0x5C0), hitId, 0.0f, 60, -1);
     mPosition = oldPosition;
     mUnk1504++;
@@ -992,16 +992,16 @@ void Em206CocoonMp::fn_802BF5C0() {
     float rotationSpeed = angle * turnSpeed;
     y += rotationSpeed;
     rotation.y = y;
-    mUnk570 *= 0.0085f;
-    if (mUnk570 < 0.001f) {
-        mUnk570 = 0.0f;
+    mInertia *= 0.0085f;
+    if (mInertia < 0.001f) {
+        mInertia = 0.0f;
     }
     if (rate > 1.0f) {
         rate = 1.0f;
     }
     rate *= speed;
     float limit = 0.25f;
-    if (mUnk570 < 0.5f) {
+    if (mInertia < 0.5f) {
         limit = 0.0f;
     }
     float over = fabsf(angle / (float)M_PI) - limit;
@@ -1013,22 +1013,22 @@ void Em206CocoonMp::fn_802BF5C0() {
     if (rate < 0.0f) {
         rate = 0.0f;
     }
-    mUnk570 += 0.26f * rate - 0.125f * mUnk570;
-    mUnk574.GetSquareLength();
-    mUnk574.x -= mUnk574.x * MIN(1.0f, 0.04f * time);
-    mUnk574.z -= mUnk574.z * MIN(1.0f, 0.04f * time);
+    mInertia += 0.26f * rate - 0.125f * mInertia;
+    mVelocity.GetSquareLength();
+    mVelocity.x -= mVelocity.x * MIN(1.0f, 0.04f * time);
+    mVelocity.z -= mVelocity.z * MIN(1.0f, 0.04f * time);
     atn::Vector3 move;
-    move.x = mUnk570 * sinf(rotation.y);
+    move.x = mInertia * sinf(rotation.y);
     move.y = 0.0f;
-    move.z = mUnk570 * cosf(rotation.y);
+    move.z = mInertia * cosf(rotation.y);
     move.x *= MIN(1.0f, time);
     move.y *= MIN(1.0f, time);
     move.z *= MIN(1.0f, time);
-    mUnk574.y += time * (-98.1f / (Config::instance_->mUnk030 * Config::instance_->mUnk030));
-    if (mUnk574.y < 0.0f) {
-        mUnk574.y = MIN(mUnk574.y, -0.4f);
+    mVelocity.y += time * (-98.1f / (Config::instance_->mUnk030 * Config::instance_->mUnk030));
+    if (mVelocity.y < 0.0f) {
+        mVelocity.y = MIN(mVelocity.y, -0.4f);
     }
-    move += mUnk574 * time;
+    move += mVelocity * time;
     if (move.y < -6.0f) {
         move.y = -6.0f;
     }
@@ -1039,12 +1039,12 @@ void Em206CocoonMp::fn_802BF5C0() {
     mask |= GetColliMask();
     lbl_8087EE98->FindSphereHit(&entry, shape.mCenter, move, shape.mRadius, mask, &mColliCapsule, 0);
     position = entry.mPosition;
-    position -= mUnk5A4;
+    position -= mColliOffset;
     position.y -= shape.mRadius;
-    mUnk634 = entry.mTransform != 0 ? entry.mTransform->mField00 : -1;
+    mFloorAttribute = entry.mTransform != 0 ? entry.mTransform->mField00 : -1;
     mPosition = position;
     mRotation = rotation;
-    mUnk574 = move;
+    mVelocity = move;
     mUnk1504++;
     if (mUnk1504 > 30 && (direction.Dot(atn::GetFront(mRotation)) > 0.9659258f || mUnk1504 > 90)) {
         if (mUnk14F4 > 1200) {

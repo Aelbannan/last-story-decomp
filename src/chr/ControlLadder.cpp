@@ -18,12 +18,12 @@ namespace chr {
 
 ControlLadder::ControlLadder(CharaTask* owner, const atn::Vector3& a, const atn::Vector3& b)
     : ControlBase(owner), mUnk08(a), mUnk14(b), mUnk4C(0.0f) {
-    mOwner->SetUnk560(0x54);
+    mOwner->SetCtrlModeSub(0x54);
     atn::Model* model = mOwner->GetModel();
-    if (mOwner->GetUnk12A4_80() != 0) {
+    if (mOwner->GetHide() != 0) {
         mOwner->fn_801539E0();
     }
-    if (mOwner->GetUnk12A7_40() != 0) {
+    if (mOwner->GetCrouch() != 0) {
         mOwner->SetCrouch(0);
     }
     model->SetUnk34C(1);
@@ -172,7 +172,7 @@ int ControlLadder::VFunc01() {
                 if (player == mOwner) {
                     continue;
                 }
-                if (player->IsUnkD() && player->IsQueriedTask() && player->mCtrlMode == 6 && player->mUnk560 == 0x54) {
+                if (player->IsUnkD() && player->IsQueriedTask() && player->mCtrlMode == 6 && player->mCtrlModeSub == 0x54) {
                     other.mCenter = player->GetModel()->GetNodeMatrix("spine") != 0
                                         ? atn::GetTranslation(*player->GetModel()->GetNodeMatrix("spine"))
                                         : player->GetPosition();
@@ -243,8 +243,8 @@ void ControlLadder::VFunc14() {
 
 ControlAlleyWay::ControlAlleyWay(CharaTask* owner, const atn::Vector3& a, const atn::Vector3& b)
     : ControlBase(owner), mUnk08(a), mUnk14(b) {
-    mOwner->SetUnk560(0x28);
-    if (mOwner->GetUnk12A7_40() != 0) {
+    mOwner->SetCtrlModeSub(0x28);
+    if (mOwner->GetCrouch() != 0) {
         mOwner->SetCrouch(0);
     }
     atn::Model* model = mOwner->GetModel();
@@ -314,7 +314,7 @@ int ControlAlleyWay::VFunc01() {
 }
 
 ControlClimbDeck::ControlClimbDeck(CharaTask* owner, const atn::Vector3& a) : ControlBase(owner), mUnk08(0) {
-    mOwner->SetUnk560(0x6C);
+    mOwner->SetCtrlModeSub(0x6C);
     atn::Model* model = mOwner->GetModel();
     model->SetUnk34C(1);
     model->SetUnk20(0, 1.0f);
@@ -357,7 +357,7 @@ int ControlClimbDeck::VFunc01() {
 
 ControlCrawling::ControlCrawling(CharaTask* owner, const atn::Vector3& a, const atn::Vector3& b)
     : ControlBase(owner), mUnk08(a), mUnk14(b), mUnk30(0) {
-    mOwner->SetUnk560(0x78);
+    mOwner->SetCtrlModeSub(0x78);
     atn::Model* model = mOwner->GetModel();
     model->SetUnk34C(1);
     model->SetUnk20(0, 1.0f);

@@ -7,7 +7,7 @@ namespace chr {
 ControlSitting::ControlSitting(CharaTask* owner, const atn::Vector3& position, const atn::Vector3& a,
                                const atn::Vector3& b)
     : ControlBase(owner) {
-    mOwner->mUnk560 = 0x3D;
+    mOwner->mCtrlModeSub = 0x3D;
     atn::Model& model = mOwner->mModel;
     model.mUnk34C = 1;
     model.mMotionSets[0].mUnk20 = 1.0f;
@@ -22,9 +22,9 @@ ControlSitting::ControlSitting(CharaTask* owner, const atn::Vector3& position, c
     mUnk38 = 8;
 
     mOwner->mPosition = position;
-    mOwner->mUnk574 = atn::Vector3(0.0f, 0.0f, 0.0f);
-    mOwner->SetUnk570(0.0f);
-    mOwner->ClearUnk580();
+    mOwner->mVelocity = atn::Vector3(0.0f, 0.0f, 0.0f);
+    mOwner->SetInertia(0.0f);
+    mOwner->ClearTwist();
 }
 
 // Removed by the linker. Reconstructed from the order of the constants from 0x80882904 on, after the test in VFunc01; the name and body are not proven.

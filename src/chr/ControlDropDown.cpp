@@ -25,20 +25,20 @@ ControlDropDown::ControlDropDown(CharaTask* owner, const atn::Vector3& a)
       mUnk2C(false),
       mUnk2D(false),
       mUnk30(0) {
-    owner->mUnk560 = 90;
+    owner->mCtrlModeSub = 90;
     atn::Model& model = mOwner->mModel;
     model.SetUnk34C(1);
     model.SetUnk20(0, 1.0f);
     model.SetMotionSpeed(0, 1.0f);
     model.SetMotion(0, 104, 0.0f, 0, 0, 0.1f, 1);
 
-    mUnk08 = mOwner->GetUnk570();
+    mUnk08 = mOwner->GetInertia();
     mUnk0C.y = 0.0f;
-    mUnk1C = owner->mPosition - a * 5.0f - mOwner->mUnk574 * 3.0f;
+    mUnk1C = owner->mPosition - a * 5.0f - mOwner->mVelocity * 3.0f;
 
-    atn::Vector3 v(mOwner->mUnk574);
+    atn::Vector3 v(mOwner->mVelocity);
     v.y += -0.015f;
-    mOwner->SetUnk574(v);
+    mOwner->SetVelocity(v);
 }
 
 int ControlDropDown::VFunc01() {
@@ -47,17 +47,17 @@ int ControlDropDown::VFunc01() {
     atn::Model& model = mOwner->mModel;
     if (mOwner->mModel.GetMotionNo(0) == 104) {
         mUnk18++;
-        if (mOwner->mUnk574.y > -0.01f) {
+        if (mOwner->mVelocity.y > -0.01f) {
             model.SetMotion(0, 105, 0.0f, 0, 0, 0.1f, 1);
-            if (!mOwner->mUnk12A7_08 && GameVoice::instance_ != 0 && (rand() % 2) == 0) {
+            if (!mOwner->mInWater && GameVoice::instance_ != 0 && (rand() % 2) == 0) {
                 GameVoice::instance_->PlayBattleVoice(mOwner, 14, 0, 1.0f, 10.0f);
             }
         } else {
-            atn::Vector3 v(mOwner->mUnk574);
+            atn::Vector3 v(mOwner->mVelocity);
             v.x += mUnk0C.x;
             v.y += mUnk0C.y;
             v.z += mUnk0C.z;
-            mOwner->mUnk574 = v;
+            mOwner->mVelocity = v;
         }
 
         if (!mOwner->IsUnkG() && GameTask::Order() != 0 && GameTask::Order()->IsQueriedTask()) {
@@ -66,7 +66,7 @@ int ControlDropDown::VFunc01() {
             if (mUnk30 > (MP::Manager2::Instance() != 0 ? 25 : 45)) {
                 if (MP::Manager2::Instance() != 0) {
                     model.SetMotion(0, 105, 0.0f, 0, 0, 0.1f, 1);
-                    if (!mOwner->mUnk12A7_08 && GameVoice::instance_ != 0 && (rand() % 2) == 0) {
+                    if (!mOwner->mInWater && GameVoice::instance_ != 0 && (rand() % 2) == 0) {
                         GameVoice::instance_->PlayBattleVoice(mOwner, 14, 0, 1.0f, 10.0f);
                     }
                     mUnk2D = true;
@@ -98,7 +98,7 @@ int ControlDropDown::VFunc01() {
 
             if (fell && !GameTask::instance_->GetGlobalFlag(299)) {
                 mOwner->SetPosition(mUnk1C);
-                mOwner->SetUnk574(atn::constant::VEC3_ZERO);
+                mOwner->SetVelocity(atn::constant::VEC3_ZERO);
                 mUnk0C = atn::constant::VEC3_ZERO;
                 if (mOwner->mType != 0) {
                     PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetCharaTop() : 0;
@@ -195,7 +195,7 @@ int ControlDropDown::VFunc01() {
         atn::Vector3 start(prevPos);
         atn::Vector3 end(mOwner->mPosition);
         if (BattleTask::instance_ != 0) {
-            BattleTask::instance_->fn_8010A308(start, end, mOwner->mUnk5B0);
+            BattleTask::instance_->fn_8010A308(start, end, mOwner->mCollisionRadius);
         }
     }
 
@@ -220,11 +220,11 @@ int ControlDropDownQuadruped::VFunc01() {
     }
     if (model.GetMotionFrame(0) <= 14.0f) {
         CharaTask* owner = mOwner;
-        atn::Vector3 v(owner->mUnk574);
+        atn::Vector3 v(owner->mVelocity);
         v.x += mUnk0C.x;
         v.y += mUnk0C.y;
         v.z += mUnk0C.z;
-        owner->mUnk574 = v;
+        owner->mVelocity = v;
         a = 1.0f;
     }
     atn::Vector3 position(mOwner->mPosition);  // the original makes this copy and does not use it

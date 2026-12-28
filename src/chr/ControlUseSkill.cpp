@@ -11,7 +11,7 @@ namespace chr {
 ControlUseSkill::ControlUseSkill(CharaTask* owner, const db::Skill* skill, CharaTask* target, int motionNo,
                                  const char* node, float frame)
     : ControlBase(owner), mUnk08(skill), mUnk10(motionNo), mUnk14(frame), mUnk18(0) {
-    owner->mUnk560 = 0x25;
+    owner->mCtrlModeSub = 0x25;
     atn::Model& model = mOwner->mModel;
     if (mUnk10 < 0) {
         mUnk10 = 0x6A;
@@ -31,7 +31,7 @@ ControlUseSkill::ControlUseSkill(CharaTask* owner, const db::Skill* skill, Chara
     } else {
         mUnk0C = target;
     }
-    if (mOwner->mUnk12A4_80) {
+    if (mOwner->mHide) {
         mOwner->fn_801539E0();
     }
 }

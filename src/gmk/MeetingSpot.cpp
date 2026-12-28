@@ -63,7 +63,7 @@ void MeetingSpot::LoopExecute() {
     }
     if (!cancel && mPoint->mIntParams[3] == 1 && mUnk108 < 7) {
         PlayerTask* player = PlayerManager::instance_->GetCharaTop();
-        if (player->mCtrlMode == 6 && player->mUnk560 == 0x3D) {
+        if (player->mCtrlMode == 6 && player->mCtrlModeSub == 0x3D) {
             atn::Vector3 pos = player->mPosition;
             if ((pos - mPosition).GetSquareLengthXZ() < 49.0f) {
                 cancel = true;
@@ -79,7 +79,7 @@ void MeetingSpot::LoopExecute() {
 
     for (int i = 0; i < 2; i++) {
         if (mUnkF8[i] != 0) {
-            if ((mUnkF8[i]->mCtrlMode == 6 && mUnkF8[i]->mUnk560 == 0x44) || mUnkF8[i]->fn_8016D3F8()) {
+            if ((mUnkF8[i]->mCtrlMode == 6 && mUnkF8[i]->mCtrlModeSub == 0x44) || mUnkF8[i]->fn_8016D3F8()) {
                 switch (mUnk108) {
                 case 3:
                 case 4:
@@ -421,7 +421,7 @@ void MeetingSpot::SetState(int state) {
         for (int i = 0; i < 2; i++) {
             if (mUnkF8[i] != 0) {
                 mUnkF8[i]->fn_8015495C(0, 1, 1, 1);
-                if ((mUnkF8[i]->mCtrlMode == 6 && mUnkF8[i]->mUnk560 == 0x44) || mUnkF8[i]->fn_8016D3F8()) {
+                if ((mUnkF8[i]->mCtrlMode == 6 && mUnkF8[i]->mCtrlModeSub == 0x44) || mUnkF8[i]->fn_8016D3F8()) {
                     if (mUnkF8[i]->mType == 0) {
                         mUnkF8[i]->mPrevCtrlMode = 1;
                     } else {

@@ -134,7 +134,7 @@ bool GimmickManager::fn_803EE45C(const CharaTask* chara) {
     }
     for (GimmickCommon* p = mHead; p != 0; p = p->mNext) {
         if (p->mKind == 6 && p->mState != 1) {
-            if (chara->GetUnk58() == p->Slot23(9)) {
+            if (chara->GetScriptID() == p->Slot23(9)) {
                 return true;
             }
         }

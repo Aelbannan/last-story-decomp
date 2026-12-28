@@ -12,21 +12,21 @@
 namespace chr {
 
 ControlDive::ControlDive(CharaTask* owner, const atn::Vector3& direction) : ControlBase(owner) {
-    mOwner->mUnk560 = 2;
+    mOwner->mCtrlModeSub = 2;
     mOwner->mStatus.mImmuneCondition |= 0x20000;
     mUnk08 = direction;
     atn::Model& model = mOwner->mModel;
-    if (mOwner->mUnk12A4_80) {
+    if (mOwner->mHide) {
         mOwner->fn_801539E0();
     }
-    mOwner->mUnk12A7_20 = 0;
+    mOwner->mGuard = 0;
     model.mUnk34C = 1;
     model.mMotionSets[0].mUnk20 = 1.0f;
     model.SetMotion(0, 0x61, 0.0f, 0, 0, 0.1f, 1);
     model.SetMotionSpeed(0, 1.0f);
     mUnk14 = mOwner->mRotation;
-    if (mOwner->mType == 0 && mOwner->mUnk570 < 1.2f) {
-        mOwner->mUnk570 = 1.2f;
+    if (mOwner->mType == 0 && mOwner->mInertia < 1.2f) {
+        mOwner->mInertia = 1.2f;
     }
     if (GameVoice::instance_ != 0 && rand() % 2 == 0) {
         GameVoice::instance_->PlayBattleVoice(mOwner, 0, 0, 1.0f, 10.0f);
@@ -58,10 +58,10 @@ void ControlDive::VFunc05() { mOwner->mStatus.mImmuneCondition &= ~0x20000; }
 
 ControlSwatTurn::ControlSwatTurn(CharaTask* owner, const atn::Vector3& a, int b)
     : ControlBase(owner), mUnk14(b) {
-    mOwner->mUnk560 = 0;
+    mOwner->mCtrlModeSub = 0;
     mUnk08 = a;
     mUnk18 = 0;
-    if (mOwner->mUnk12A4_80) {
+    if (mOwner->mHide) {
         mOwner->fn_801539E0();
     }
 }
@@ -89,15 +89,15 @@ int ControlSwatTurn::VFunc01() {
 }
 
 ControlCoverSlip::ControlCoverSlip(CharaTask* owner) : ControlBase(owner) {
-    mOwner->mUnk560 = 1;
+    mOwner->mCtrlModeSub = 1;
     atn::Model& model = mOwner->mModel;
     int side = mOwner->fn_80153B44();
-    mUnk08 = mOwner->mUnkC14;
+    mUnk08 = mOwner->mHideDirection;
     if (side == 1) {
         mUnk08 = -mUnk08;
     }
     mUnk14 = 0;
-    if (mOwner->mUnk12A4_80) {
+    if (mOwner->mHide) {
         mOwner->fn_801539E0();
     }
     model.mUnk34C = 1;
@@ -129,13 +129,13 @@ int ControlCoverSlip::VFunc01() {
 }
 
 ControlStool::ControlStool(CharaTask* owner) : ControlBase(owner) {
-    mOwner->mUnk560 = 0x47;
+    mOwner->mCtrlModeSub = 0x47;
     CharaTask* chara = mOwner;
     mUnk08 = 0x1E;
     atn::Model& model = chara->mModel;
     chara->mModel.mUnk34C = 1;
     model.mMotionSets[0].mUnk20 = 1.0f;
-    model.SetMotion(0, mOwner->mUnk484[4], 0.0f, 0, 0, 0.1f, 1);
+    model.SetMotion(0, mOwner->mBaseMotions[4], 0.0f, 0, 0, 0.1f, 1);
     model.SetMotionSpeed(0, 1.0f);
 }
 
@@ -143,7 +143,7 @@ int ControlStool::VFunc01() { return --mUnk08 <= 0; }
 
 ControlSwapPos::ControlSwapPos(CharaTask* owner, const atn::Vector3& position)
     : ControlBase(owner), mUnk08(position), mUnk14(0) {
-    mOwner->mUnk560 = 0x3F;
+    mOwner->mCtrlModeSub = 0x3F;
     CharaTask* chara = mOwner;
     atn::Model& model = chara->mModel;
     chara->mModel.mUnk34C = 1;
@@ -173,7 +173,7 @@ int ControlSwapPos::VFunc01() {
         atn::Vector3 savedRot;
         pos = mOwner->mPosition;
         rot = mOwner->mRotation;
-        vel = mOwner->mUnk574;
+        vel = mOwner->mVelocity;
         savedRot = rot;
         if (model.GetMotionFrame(0) <= 19.0f) {
             pos.y += 9.0f / 19.0f;
@@ -189,7 +189,7 @@ int ControlSwapPos::VFunc01() {
         }
         mOwner->SetPosition(pos);
         mOwner->SetRotation(rot);
-        mOwner->SetUnk574(vel);
+        mOwner->SetVelocity(vel);
         mOwner->fn_8013CB68(rate, rotation, rate * mOwner->mMoveSpeed, 1);
         if (mUnk14 == 1) {
             rot = savedRot;
@@ -204,9 +204,9 @@ int ControlSwapPos::VFunc01() {
 
 ControlBackStep::ControlBackStep(CharaTask* owner, const atn::Vector3& a, int b)
     : ControlBase(owner), mUnk08(a), mUnk20(15.0f) {
-    mOwner->mUnk560 = 2;
+    mOwner->mCtrlModeSub = 2;
     atn::Model& model = mOwner->mModel;
-    if (mOwner->mUnk12A4_80) {
+    if (mOwner->mHide) {
         mOwner->fn_801539E0();
     }
     model.mUnk34C = 1;
@@ -257,9 +257,9 @@ void ControlBackStep::VFunc05() {
 
 ControlWarp::ControlWarp(CharaTask* owner, const atn::Vector3& position, const atn::Vector3& rotation)
     : ControlBase(owner), mUnk08(position), mUnk14(rotation), mUnk20(0) {
-    mOwner->mUnk560 = 2;
+    mOwner->mCtrlModeSub = 2;
     atn::Model& model = mOwner->mModel;
-    if (mOwner->mUnk12A4_80) {
+    if (mOwner->mHide) {
         mOwner->fn_801539E0();
     }
     model.mUnk34C = 1;

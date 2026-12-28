@@ -468,10 +468,10 @@ void GameCamera::StartRollBack(const CharaTask* player, int immediate, int reset
         }
 
         mUnk7F8 = player->mRotation.y;
-        if (player->mUnk12A4_80 || player->mModel.GetMotionNo(0) == 85) {
+        if (player->mHide || player->mModel.GetMotionNo(0) == 85) {
             mUnk7F8 += (float)M_PI;
         }
-        CharaTask* target = player->mUnkFC4 ? player->mUnkFC4 : player->mUnkFC0;
+        CharaTask* target = player->mLockOnTarget ? player->mLockOnTarget : player->mLookTarget;
         if (target) {
             atn::Vector3 direction = target->mPosition - player->mPosition;
             if (direction.GetSquareLength() > 0.00001f) {
@@ -664,7 +664,7 @@ void GameCamera::fn_8037F9AC(const CharaTask* player) {
     target.y += param->mOffsetY;
     center = target;
     mUnk868 = target;
-    if (player->mUnk12A4_80 || player->mModel.GetMotionNo(0) == 85) {
+    if (player->mHide || player->mModel.GetMotionNo(0) == 85) {
         playerRotation.y += (float)M_PI;
     }
     if (mUnk8EC) {
@@ -692,7 +692,7 @@ void GameCamera::fn_8037F9AC(const CharaTask* player) {
     }
 
     // Turns behind the player.
-    const CharaTask* lockTarget = player->mUnkFC4 ? player->mUnkFC4 : player->mUnkFC0;
+    const CharaTask* lockTarget = player->mLockOnTarget ? player->mLockOnTarget : player->mLookTarget;
     if (lockTarget || mTarget) {
         const CharaTask* lookAt = mTarget ? mTarget : lockTarget;
         atn::Vector3 lockDirection = lookAt->mPosition - player->mPosition;
@@ -757,7 +757,7 @@ void GameCamera::fn_8037F9AC(const CharaTask* player) {
             mUnk7F4 = 0;
             mUnkCA4 = 0.0f;
         }
-    } else if (player->GetUnk12A7_20() || player->GetUnk12A7_10()) {
+    } else if (player->GetGuard() || player->GetUnk12A7_10()) {
         float turn = -atn::NormalizeAngle(newRotation.y - atn::NormalizeAngle((float)M_PI + playerRotation.y));
         atn::Vector3 newOffset = newPosition - target;
         newOffset.Transform(atn::RotMatrix('y', -newRotation.y));
@@ -783,7 +783,7 @@ void GameCamera::fn_8037F9AC(const CharaTask* player) {
         float maxSpeed = 0.0375f;
         float unit = atn::math::DegreeToRadian(1.0f);
         float step = 0.1f;
-        float playerSpeed = player->GetUnk570();
+        float playerSpeed = player->GetInertia();
         mUnk988 += 0.2f * (playerSpeed - mUnk988);
         float speedRate = mUnk988 - 0.5f;
         speedRate *= 1.0f / 0.6f;
@@ -963,7 +963,7 @@ void GameCamera::fn_8037F9AC(const CharaTask* player) {
     mUnkA0C += mUnkA10;
     float pitch = param->mPitch + mUnkA0C;
     pitch = MAX(-atn::math::DegreeToRadian(25.0f), MIN(atn::math::DegreeToRadian(45.0f), pitch));
-    if (player->mUnk12A7_08 || (player->mUnk54C & 0x200000) == 0x200000) {
+    if (player->mInWater || (player->mUnk54C & 0x200000) == 0x200000) {
         if (pitch < atn::math::DegreeToRadian(5.0f)) {
             pitch = MIN(atn::math::DegreeToRadian(5.0f), pitch + atn::math::DegreeToRadian(5.0f));
         }
@@ -979,7 +979,7 @@ void GameCamera::fn_8037F9AC(const CharaTask* player) {
         offset.Set(0.0f, 0.0f, -1.0f);
     }
     atn::ColliEntry entry;
-    if (mCollisionMode >= 1 && !player->mUnk12A7_20) {
+    if (mCollisionMode >= 1 && !player->mGuard) {
         atn::ColliEntry wallEntry;
         if (lbl_8087EE98->FindSegmentHit(&entry, target, newPosition, 0x80000008, 0, 0) && !mUnk8F0) {
             if (!lbl_8087EE98->FindSegmentHit(&wallEntry, position, entry.mPosition, 0x80000008, 0, 0)) {
@@ -1014,7 +1014,7 @@ void GameCamera::fn_8037F9AC(const CharaTask* player) {
     position = direction + target;
 
     // The camera moves with a special attack.
-    if (player->mCtrlMode == 6 && player->mUnk560 == 0x4B) {
+    if (player->mCtrlMode == 6 && player->mCtrlModeSub == 0x4B) {
         atn::Vector3 move = mUnk960;
         move.Transform(atn::RotMatrix('y', mUnk958 * atn::math::DegreeToRadian(150.0f)));
         move += move * (0.5f * mUnk958);
@@ -1023,7 +1023,7 @@ void GameCamera::fn_8037F9AC(const CharaTask* player) {
     }
     mUnk978 = position;
 
-    if (mCollisionMode >= 1 && !player->mUnk12A7_20) {
+    if (mCollisionMode >= 1 && !player->mGuard) {
         // Moves a sphere from the target to the camera in eight steps.
         float stepLength = (center - position).GetLength() / 8.0f;
         atn::Vector3 spherePosition = center;
@@ -1278,17 +1278,17 @@ void GameCamera::fn_8038378C(const CharaTask* player) {
         return;
     }
 
-    atn::Vector3 normal = player->mUnkC14.CrossProduct(atn::Vector3(0.0f, 1.0f, 0.0f));
+    atn::Vector3 normal = player->mHideDirection.CrossProduct(atn::Vector3(0.0f, 1.0f, 0.0f));
     normal.Normalize();
     atn::Vector3 rotation = atn::GetRotationFromDirection(normal);
     rotation.x += mHideParam.mPitch;
 
     // The side offset depends on the place between the two ends of the cover.
     float side = 0.0f;
-    unsigned int flags = player->mUnkC44;
-    float length = (player->mUnkC20 - player->mUnkC2C).GetLength();
-    float length0 = (player->mPosition - player->mUnkC20).GetLength();
-    float length1 = (player->mPosition - player->mUnkC2C).GetLength();
+    unsigned int flags = player->mHideFlags;
+    float length = (player->mHideStart - player->mHideEnd).GetLength();
+    float length0 = (player->mPosition - player->mHideStart).GetLength();
+    float length1 = (player->mPosition - player->mHideEnd).GetLength();
     float sideRate = MIN(1.0f, length0 / length);
     if ((flags & 1) == 1) {
         if ((flags & 2) == 2) {
@@ -1301,7 +1301,7 @@ void GameCamera::fn_8038378C(const CharaTask* player) {
     }
 
     float height = mHideParam.mOffsetY;
-    if (player->mUnk12A4_40) {
+    if (player->mHideLow) {
         height -= mHideParam.mCrouchOffset;
     }
     atn::Vector3 target = player->mPosition;
@@ -1381,7 +1381,7 @@ void GameCamera::fn_80384188(const CharaTask* player) {
     atn::Vector3 direction = mCamera.GetDirection();
     atn::Vector3 side = direction.CrossProduct(up);
     atn::Vector3 backupDirection = mBackupParam.mTarget - mBackupParam.mPosition;
-    atn::Vector3 aimRotation = atn::GetRotationFromDirection(player->mUnkFA4);
+    atn::Vector3 aimRotation = atn::GetRotationFromDirection(player->mAimDirection);
     backupDirection.Normalize();
     if (side.GetSquareLength() < 0.01f) {
         side.Set(0.0f, 0.0f, 1.0f);
@@ -1416,7 +1416,7 @@ void GameCamera::fn_80384188(const CharaTask* player) {
     fn_80383F7C(mUnkA1C, target, position, side, mCrouchParam, zoom, y, rate);
 
     // Turns to the target that the player aims at.
-    if (player->mCtrlMode == 6 && player->mUnk560 == 29 && BattleTask::instance_ &&
+    if (player->mCtrlMode == 6 && player->mCtrlModeSub == 29 && BattleTask::instance_ &&
         Config::instance_->mUnk48C.Press(0x24)) {
         mUnk860 = BattleTask::instance_->fn_801002DC(player, position, direction, 1, 1000000.0f, 0.3f * (float)M_PI);
         if (mUnk860) {
@@ -1508,14 +1508,14 @@ void GameCamera::fn_80384188(const CharaTask* player) {
     }
 
     // Keeps the head of the character out of the line of sight.
-    if (player->mUnk520 >= 0) {
+    if (player->mNeckNodeNo >= 0) {
         atn::Vector3 oldPosition;
         atn::ColliSegment segment;
         oldPosition = position;
         segment.mStart = position;
         segment.mEnd = target;
         atn::Sphere head;
-        head.mCenter = player->mModel.GetNodeMatrix(player->mUnk520)->GetTranslation();
+        head.mCenter = player->mModel.GetNodeMatrix(player->mNeckNodeNo)->GetTranslation();
         head.mRadius = 2.1f;
         if (atn::IsOverlap(segment, head)) {
             atn::Vector3 front = head.mCenter + player->GetFront() * head.mRadius;
@@ -1604,7 +1604,7 @@ void GameCamera::fn_80385B48(const CharaTask* player) {
 
     int disabled = 0;
     if (player->mCtrlMode == 6) {
-        switch (player->mUnk560) {
+        switch (player->mCtrlModeSub) {
             case 30:
                 if (player->GetControl() && static_cast<chr::ControlMagic*>(player->GetControl())->IsUnk1D()) {
                     disabled = 1;
@@ -1624,7 +1624,7 @@ void GameCamera::fn_80385B48(const CharaTask* player) {
     fn_80383F7C(mUnkA1C, target, position, side, mCrouchParam, zoom, y, rate);
 
     // Turns to the target that the player aims at.
-    if (player->mCtrlMode == 6 && player->mUnk560 == 29 && BattleTask::instance_ &&
+    if (player->mCtrlMode == 6 && player->mCtrlModeSub == 29 && BattleTask::instance_ &&
         Config::instance_->mUnk48C.Press(0x24)) {
         mUnk860 = BattleTask::instance_->fn_801002DC(player, position, direction, 1, 1000000.0f, 0.3f * (float)M_PI);
         if (mUnk860) {
@@ -1654,7 +1654,7 @@ void GameCamera::fn_80385B48(const CharaTask* player) {
     const atn::Vector3& center = player->mPosition;
     float offsetX = mUnk874;
     float offsetY = mUnk878;
-    if (player->mUnk12A7_40 && player->mUnk674 >= 0) {
+    if (player->mCrouch && player->mArmsNo >= 0) {
         offsetY -= mCrouchParam.mCrouchOffset;
     }
     atn::Vector3 offset(offsetX, offsetY, mUnk87C);
@@ -1724,12 +1724,12 @@ void GameCamera::fn_80385B48(const CharaTask* player) {
     }
 
     // Keeps the head of the character out of the line of sight.
-    if (player->mUnk520 >= 0) {
+    if (player->mNeckNodeNo >= 0) {
         atn::ColliSegment segment;
         segment.mStart = position;
         segment.mEnd = target;
         atn::Sphere head;
-        head.mCenter = player->mModel.GetNodeMatrix(player->mUnk520)->GetTranslation();
+        head.mCenter = player->mModel.GetNodeMatrix(player->mNeckNodeNo)->GetTranslation();
         head.mRadius = 2.1f;
         if (atn::IsOverlap(segment, head)) {
             atn::Vector3 front = head.mCenter + player->GetFront() * head.mRadius;
@@ -1739,7 +1739,7 @@ void GameCamera::fn_80385B48(const CharaTask* player) {
                 move.Normalize();
                 start = position;
                 end = start + direction * (3.0f + length) * direction.Dot(move);
-                if (player->mUnk674 >= 0 || !lbl_8087EE98->FindSegmentHit(&entry, start, end, 0x80000008, 0, 0)) {
+                if (player->mArmsNo >= 0 || !lbl_8087EE98->FindSegmentHit(&entry, start, end, 0x80000008, 0, 0)) {
                     position += direction * length * direction.Dot(move);
                     target = direction * mCrouchParam.mLength + position;
                 }
@@ -1750,7 +1750,7 @@ void GameCamera::fn_80385B48(const CharaTask* player) {
     mCamera.SetTarget(target);
 
     float angle = mCamera.GetAngleOfView();
-    float maxAngle = !player->mUnk12A7_40 ? atn::math::DegreeToRadian(60.0f) : mCrouchParam.mAngleOfView;
+    float maxAngle = !player->mCrouch ? atn::math::DegreeToRadian(60.0f) : mCrouchParam.mAngleOfView;
     if (zoom) {
         angle -= 0.1f * maxAngle;
         if (angle < 0.6f * maxAngle) {
@@ -1777,11 +1777,11 @@ void GameCamera::fn_80387548(const CharaTask* player) {
     atn::Vector3 position = mCamera.GetPosition();
     atn::Vector3 target = mCamera.GetTarget();
     atn::Vector3 up = mCamera.GetUpVector();
-    atn::Vector3 aim = player->GetUnkF6C();
+    atn::Vector3 aim = player->GetSkillTargetPosition();
     if (!Config::Order()->mUnk040) {
-        aim = (player->GetUnkF6C() + player->mPosition) * 0.5f;
+        aim = (player->GetSkillTargetPosition() + player->mPosition) * 0.5f;
     }
-    if (player->mCtrlMode == 6 && player->mUnk560 == 14) {
+    if (player->mCtrlMode == 6 && player->mCtrlModeSub == 14) {
         aim += player->GetFront() * 10.0f;
     }
     target += (aim - target) * mChantParam.mMoveSpeed;
@@ -1958,10 +1958,10 @@ void GameCamera::fn_803884B8(const CharaTask* player) {
     float offsetY = mWallUpParam.mOffsetY;
     float offsetZ = mWallUpParam.mOffsetZ;
     float speed = mChantParam.mMoveSpeed;
-    switch (player->mUnk560) {
+    switch (player->mCtrlModeSub) {
         case 15:
             front = -front;
-            offset = (player->mUnkF60.mUnk0C - mUnk890) * 0.3f;
+            offset = (player->mSkillPlace.mTarget - mUnk890) * 0.3f;
             break;
         case 11: {
             offsetX *= 1.0f - MIN(0.9f, 2.5f * player->mModel.GetMotionFrame(0) / player->mModel.GetMotionEndFrame(0));
@@ -2152,7 +2152,7 @@ void GameCamera::fn_80389884(int mode) {
 
 // 0x80389A00
 void GameCamera::fn_80389A00(const CharaTask* player) {
-    if (mPrevMode == MODE_CROUCH && !player->mUnk648 && mAttention.mEnable) {
+    if (mPrevMode == MODE_CROUCH && !player->mMainArms && mAttention.mEnable) {
         fn_80392D2C(mCamera, 0.1f);
         mPrevMode = mMode;
         StartRollBack(player, 1, 1, -1.0f);
@@ -2288,17 +2288,17 @@ void GameCamera::fn_8038A5F0(const CharaTask* player) {
         return;
     }
 
-    atn::Vector3 direction = player->mUnkC14.CrossProduct(atn::Vector3(0.0f, 1.0f, 0.0f));
+    atn::Vector3 direction = player->mHideDirection.CrossProduct(atn::Vector3(0.0f, 1.0f, 0.0f));
     direction.Normalize();
     atn::Vector3 rotation = atn::GetRotationFromDirection(direction);
     rotation.x += mHideParam.mPitch;
 
     // The side offset depends on the place between the two ends of the cover.
     float side = 0.0f;
-    unsigned int flags = player->mUnkC44;
-    float length = (player->mUnkC20 - player->mUnkC2C).GetLength();
-    float length0 = (player->mPosition - player->mUnkC20).GetLength();
-    float length1 = (player->mPosition - player->mUnkC2C).GetLength();
+    unsigned int flags = player->mHideFlags;
+    float length = (player->mHideStart - player->mHideEnd).GetLength();
+    float length0 = (player->mPosition - player->mHideStart).GetLength();
+    float length1 = (player->mPosition - player->mHideEnd).GetLength();
     float sideRate = MIN(1.0f, length0 / length);
     if ((flags & 1) == 1) {
         if ((flags & 2) == 2) {
@@ -2311,7 +2311,7 @@ void GameCamera::fn_8038A5F0(const CharaTask* player) {
     }
 
     float height = mHideParam.mOffsetY;
-    if (player->mUnk12A4_40) {
+    if (player->mHideLow) {
         height -= mHideParam.mCrouchOffset;
     }
     atn::Vector3 target = player->mPosition;
@@ -2379,7 +2379,7 @@ void GameCamera::fn_8038B148(const CharaTask* player) {
 
         float x = -mShootParam.mOffsetX;
         float y = mShootParam.mOffsetY;
-        if (player->GetUnkC48() == 2 || (player->GetUnkC48() == 3 && player->mUnk12A4_20)) {
+        if (player->GetHideSide() == 2 || (player->GetHideSide() == 3 && player->mHideForward)) {
             x = -x - 0.5f;
         }
         mUnk874 = x;
@@ -2399,7 +2399,7 @@ void GameCamera::fn_8038B148(const CharaTask* player) {
                 mUnk874 = mUnk874 > 0.0f ? 6.5f : -6.5f;
                 break;
             default:
-                if (player->mUnk680[0] && player->mUnk680[0]->GetKind() == 8) {
+                if (player->mProtectorParts[0] && player->mProtectorParts[0]->GetKind() == 8) {
                     mUnk874 = mUnk874 > 0.0f ? 6.5f : -6.5f;
                 }
                 break;
@@ -2473,7 +2473,7 @@ void GameCamera::fn_8038B650(const CharaTask* player) {
             mUnk878 = mCrouchParam.mOffsetY;
         }
         mUnk87C = mCrouchParam.mOffsetZ;
-        if (!player->mUnk12A7_40) {
+        if (!player->mCrouch) {
             mUnk874 = mUnk874 > 0.0f ? 10.0f : -10.0f;
             mUnk878 = 18.0f;
             mUnk87C -= 20.0f;
@@ -2498,7 +2498,7 @@ void GameCamera::fn_8038B650(const CharaTask* player) {
                     mUnk878 += 12.0f;
                     break;
                 default:
-                    if (player->mUnk680[0] && player->mUnk680[0]->GetKind() == 8) {
+                    if (player->mProtectorParts[0] && player->mProtectorParts[0]->GetKind() == 8) {
                         mUnk874 = mUnk874 > 0.0f ? 6.5f : -6.5f;
                     }
                     break;
@@ -2511,7 +2511,7 @@ void GameCamera::fn_8038B650(const CharaTask* player) {
 
     float x = mUnk874;
     float y = mUnk878;
-    if (player->mUnk12A7_40 && player->mUnk674 >= 0) {
+    if (player->mCrouch && player->mArmsNo >= 0) {
         y -= mCrouchParam.mCrouchOffset;
     }
     atn::Vector3 offset(x, y, mUnk87C);
@@ -2529,7 +2529,7 @@ void GameCamera::fn_8038B650(const CharaTask* player) {
     offset.Set(x, y, mCrouchParam.mLength);
     offset.Transform(matrix);
     atn::Vector3 target = offset + player->mPosition;
-    float angle = !player->mUnk12A7_40 ? atn::math::DegreeToRadian(60.0f) : mCrouchParam.mAngleOfView;
+    float angle = !player->mCrouch ? atn::math::DegreeToRadian(60.0f) : mCrouchParam.mAngleOfView;
     if (mPrevMode == MODE_SHOOT) {
         float length = (target - position).GetLength();
         atn::Vector3 direction = (mUnk890 - position).GetNormalize();
@@ -2558,9 +2558,9 @@ void GameCamera::fn_8038BD78(const CharaTask* player) {
     }
 
     const atn::Vector3& up = mCamera.GetUpVector();
-    atn::Vector3 center = player->GetUnkF6C();
+    atn::Vector3 center = player->GetSkillTargetPosition();
     if (!Config::Order()->mUnk040) {
-        center = (player->GetUnkF6C() + player->mPosition) * 0.5f;
+        center = (player->GetSkillTargetPosition() + player->mPosition) * 0.5f;
     }
     atn::Vector3 target = center;
     atn::Vector3 direction = target - player->mPosition;
@@ -2632,7 +2632,7 @@ void GameCamera::fn_8038C5B0(const CharaTask* player) {
         mBackupParam.mPosition = mCamera.GetPosition();
         mBackupParam.mTarget = mCamera.GetTarget();
         mBackupParam.mUnk24 = mCamera.GetAngleOfView();
-        mUnk890 = player->mUnkF60.mUnk0C;
+        mUnk890 = player->mSkillPlace.mTarget;
     }
 
     atn::Vector3 position = mCamera.mPosition;
@@ -2914,7 +2914,7 @@ void GameCamera::fn_8038E23C(const CharaTask* player, const Param& param, atn::V
         atn::Vector3 end = position;
         atn::Vector3 start = player->mPosition;
         start.y += param.mOffsetY;
-        if (mMode == MODE_HIDE && player->mUnk12A4_40) {
+        if (mMode == MODE_HIDE && player->mHideLow) {
             start.y -= param.mCrouchOffset;
         }
 
@@ -3114,16 +3114,16 @@ void GameCamera::fn_8038EF94(const Param& param, int mode) {
 void GameCamera::CheckModeChange(const CharaTask* player) {
     int changed = 0;
     if (mMode != MODE_BIRD_VIEW && mMode != MODE_19) {
-        if (player->GetUnk12A4_80()) {
-            if (player->GetUnkC48()) {
+        if (player->GetHide()) {
+            if (player->GetHideSide()) {
                 SetMode(MODE_SHOOT);
             } else {
                 SetMode(MODE_HIDE);
             }
-        } else if (player->GetUnk12A7_40()) {
+        } else if (player->GetCrouch()) {
             SetMode(MODE_CROUCH);
         } else if (player->GetCtrlMode() == 6) {
-            switch (player->GetUnk560()) {
+            switch (player->GetCtrlModeSub()) {
                 case 13:
             case 33:
             case 34:

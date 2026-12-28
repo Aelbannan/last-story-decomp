@@ -63,8 +63,8 @@ public:
         mActionMode = 2;
         SetControlMode(3);
         StartMotion(46, 0);
-        mUnk574 = atn::constant::VEC3_ZERO;
-        mUnk1434 = 30;
+        mVelocity = atn::constant::VEC3_ZERO;
+        mDeadTime = 30;
         StopModelEfp(1);
     }
     void StartAttack();                  // action 8

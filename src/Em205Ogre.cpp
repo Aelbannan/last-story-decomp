@@ -48,15 +48,15 @@ Em205Ogre::Em205Ogre(atn::Task* parent, const gs::NpcSetPoint* point)
             mGm001000a02Eff->LoadRequest("/data/eff/gm001_000a02.eff");
         }
     }
-    mUnk12AB_10 = 1;
-    mUnk149C = 4.0f;
+    mNoDetect = 1;
+    mInfoOffsetY = 4.0f;
 }
 
 bool Em205Ogre::Query() {
     if (IsLoading()) {
         return false;
     }
-    if (mUnk1438 != 0 && !mUnk1438->IsQueriedTask()) {
+    if (mGimmick != 0 && !mGimmick->IsQueriedTask()) {
         return false;
     }
     if (mDbFile.IsLoading()) {
@@ -66,10 +66,10 @@ bool Em205Ogre::Query() {
         return false;
     }
     fn_802B7AF8(mDbFile.GetBuffer(), mDbFile.GetSize());
-    mUnk149C = 2.5f * mScale.y;
-    if (mUnk1438 != 0) {
-        mUnk1438->SetTaskPause(0);
-        mUnk1438->FreezeTask();
+    mInfoOffsetY = 2.5f * mScale.y;
+    if (mGimmick != 0) {
+        mGimmick->SetTaskPause(0);
+        mGimmick->FreezeTask();
     }
     vfunc61();
     mStatus.mImmuneCondition |= 0x8;
@@ -104,7 +104,7 @@ void Em205Ogre::fn_802B7AF8(const char* text, unsigned int size) {
 }
 
 void Em205Ogre::LoopExecute() {
-    if (!mUnk12A7_04 || !IsUnkD()) {
+    if (!mRemote || !IsUnkD()) {
         vfunc63();
         fn_802B9C5C();
     }
@@ -166,7 +166,7 @@ inline void Em205Ogre::SetAttackDirection() {
 }
 
 void Em205Ogre::SetActionMode(int mode) {
-    if (mUnk12A7_04) {
+    if (mRemote) {
         return;
     }
     int prevMode = mActionMode;
@@ -183,7 +183,7 @@ void Em205Ogre::SetActionMode(int mode) {
         case 8: {
             mTarget = mAIData.mTarget;
             mAIData.mPointMove.SetTarget(mTarget, mPosition, 0);
-            float distance = MAX(3.0f * mUnk5B0, mAttackDistance);
+            float distance = MAX(3.0f * mCollisionRadius, mAttackDistance);
             mAIData.mPointMove.mUnk28 = 0.8f * distance;
             mAIData.mPointMove.Start();
             mAction.mEnableControlMotion = 1;
@@ -195,14 +195,14 @@ void Em205Ogre::SetActionMode(int mode) {
             PlayMotion(348, 1.0f, 0.0f, 0, 1);
             mAction.mEnableControlMotion = 0;
             SetControlMode(6);
-            mUnk560 = 4;
+            mCtrlModeSub = 4;
             break;
         case 10:
             SetAttackDirection();
             PlayMotion(319, 1.0f, 0.0f, 0, 1);
             mAction.mEnableControlMotion = 0;
             SetControlMode(6);
-            mUnk560 = 4;
+            mCtrlModeSub = 4;
             break;
         case 11:
             if (mHealCircle != 0) {
@@ -245,7 +245,7 @@ inline bool Em205Ogre::IsHealCircleMove() const {
             return false;
         }
     } else {
-        if ((mUnk1374 & 1) == 1) {
+        if ((mSkillEffectFlags & 1) == 1) {
             return false;
         }
         if (percent >= mHealCircleMoveHpMin) {
@@ -298,7 +298,7 @@ void Em205Ogre::vfunc63() {
                 SetActionMode(8);
             } else {
                 atn::Vector3 difference = mTarget->mPosition - mPosition;
-                float distance = MAX(3.0f * mUnk5B0, mAttackDistance);
+                float distance = MAX(3.0f * mCollisionRadius, mAttackDistance);
                 if (difference.GetSquareLength() < distance * distance) {
                     SetActionMode(9);
                 } else {
@@ -373,7 +373,7 @@ void Em205Ogre::vfunc64() {
                 break;
             }
         }
-    } else if (mUnk560 == 4) {
+    } else if (mCtrlModeSub == 4) {
         switch (mActionMode) {
             case 9: {
                 rotation = atn::GetRotationFromDirection(mAttackDirection);
@@ -488,16 +488,16 @@ void Em205Ogre::fn_802B98B0() {
     if (reference != 0) {
         position = reference->GetTranslation();
     }
-    mUnk614.mRadius = mUnk5B0;
-    mUnk614.mCenter = position + mUnk5A4;
-    mUnk614.mCenter.y += mUnk614.mRadius;
-    atn::Vector3 start = mUnk614.mCenter;
+    mColliSphere.mRadius = mCollisionRadius;
+    mColliSphere.mCenter = position + mColliOffset;
+    mColliSphere.mCenter.y += mColliSphere.mRadius;
+    atn::Vector3 start = mColliSphere.mCenter;
     if (mActionMode == 9 && mAction.mState >= 2) {
         const atn::Matrix3x4* left = mModel.GetNodeMatrix("leftfoot");
         const atn::Matrix3x4* right = mModel.GetNodeMatrix("rightfoot");
         if (left != 0 && right != 0) {
             start = (left->GetTranslation() + right->GetTranslation()) / 2.0f;
-            start.y = mUnk614.mCenter.y;
+            start.y = mColliSphere.mCenter.y;
         }
     }
     atn::Vector3 end;
@@ -507,10 +507,10 @@ void Em205Ogre::fn_802B98B0() {
         end.y -= 1.0f;
     } else {
         end = start;
-        end.y += mUnk5B4 - 2.0f * mUnk614.mRadius;
+        end.y += mCollisionHeight - 2.0f * mColliSphere.mRadius;
     }
-    mColliCapsule.Set(start, end, mUnk614.mRadius);
-    mUnk1420 = 1.2f * (end.y - start.y + 2.0f * mUnk614.mRadius);
+    mColliCapsule.Set(start, end, mColliSphere.mRadius);
+    mDissolveHeight = 1.2f * (end.y - start.y + 2.0f * mColliSphere.mRadius);
 }
 
 void Em205Ogre::SetMindows(atn::MindowsFolder* folder) {
@@ -540,12 +540,12 @@ void Em205Ogre::fn_802B9C5C() {
 void Em205Ogre::InitDamageSphere() {
     DamageSphere sphere;
     mDamageSpheres.clear();
-    sphere.mRadius = mUnk5B0;
-    sphere.mPosition = mPosition + mUnk5A4;
+    sphere.mRadius = mCollisionRadius;
+    sphere.mPosition = mPosition + mColliOffset;
     sphere.mPosition.y += sphere.mRadius;
     mDamageSpheres.push_back(sphere);
     mDamageSpheres.push_back(sphere);
-    mUnk12A8_20 = 0;
+    mHasBodyDamageSphere = 0;
 }
 
 void Em205Ogre::UpdateDamageSphere() {

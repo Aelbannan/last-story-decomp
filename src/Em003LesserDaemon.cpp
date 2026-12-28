@@ -52,7 +52,7 @@ inline void Em003LesserDaemon::TurnTo(const atn::Vector3& position) {
 
 inline void Em003LesserDaemon::StartAttack() {
     SetAction(1);
-    mUnk590 = BattleTask::instance_->GetHitId();
+    mHitId = BattleTask::instance_->GetHitId();
     mModel.mUnk34C = 1;
     mModel.mMotionSets[0].mUnk20 = 1.0f;
     mModel.SetMotionSpeed(0, 1.0f);
@@ -64,7 +64,7 @@ inline void Em003LesserDaemon::StartAttack() {
 
 inline void Em003LesserDaemon::StartDash() {
     SetAction(6);
-    mUnk590 = BattleTask::instance_->GetHitId();
+    mHitId = BattleTask::instance_->GetHitId();
     mModel.mUnk34C = 1;
     mModel.mMotionSets[0].mUnk20 = 1.0f;
     mModel.SetMotionSpeed(0, 1.0f);
@@ -208,7 +208,7 @@ Em003LesserDaemon::Em003LesserDaemon(atn::Task* parent, const gs::NpcSetPoint* p
 Em003LesserDaemon::~Em003LesserDaemon() {}
 
 bool Em003LesserDaemon::Query() {
-    if (!(IsLoading() || (mUnk1438 != 0 && !mUnk1438->IsQueriedTask()) || mParamFile.IsLoading() || mCm007Efp.IsLoading() || mSk047aEfp.IsLoading() || mSk047bEfp.IsLoading() ||
+    if (!(IsLoading() || (mGimmick != 0 && !mGimmick->IsQueriedTask()) || mParamFile.IsLoading() || mCm007Efp.IsLoading() || mSk047aEfp.IsLoading() || mSk047bEfp.IsLoading() ||
         mSk047dEfp.IsLoading() || mSk047eEfp.IsLoading() || mSk047fEfp.IsLoading() || mSk045aEfp.IsLoading() ||
         mSk046aEfp.IsLoading() || mSk040Efp.IsLoading() || mSk021aEfp.IsLoading() || mBu040g01Eff.IsLoading() ||
         mBu040h01Eff.IsLoading() || mBs007aEfp.IsLoading())) {
@@ -265,7 +265,7 @@ bool Em003LesserDaemon::Query() {
                 } else if (strcmp(cell, "MoveSpeed") == 0) {
                     mMoveSpeed = atn::atof(csv.GetNextCell());
                 } else if (strcmp(cell, "Boss") == 0) {
-                    mUnk12A5_40 = atoi(csv.GetNextCell());
+                    mBoss = atoi(csv.GetNextCell());
                 } else if (strcmp(cell, "WaitCount") == 0) {
                     int phase = atoi(csv.GetNextCell()) * 2 - 1;
                     int count = atoi(csv.GetNextCell());
@@ -314,9 +314,9 @@ bool Em003LesserDaemon::Query() {
                 }
             } while (csv.NextLine());
         }
-        if (mUnk1438 != 0) {
-            mUnk1438->SetTaskPause(0);
-            mUnk1438->FreezeTask();
+        if (mGimmick != 0) {
+            mGimmick->SetTaskPause(0);
+            mGimmick->FreezeTask();
         }
         return true;
     }
@@ -339,7 +339,7 @@ void Em003LesserDaemon::UpdateAttack() {
     if (mModel.GetMotionFrame(0) >= 58.0f && mModel.GetMotionFrame(0) <= 68.0f) {
         float angle = atn::NormalizeAngle(2.0f * (float)M_PI * ((mModel.GetMotionFrame(0) - 58.0f) / 10.0f) -
                                           0.15f * (float)M_PI);
-        BattleTask::instance_->Attack(0, 0, this, mNormalAttack, mUnk590, angle, 30, -1);
+        BattleTask::instance_->Attack(0, 0, this, mNormalAttack, mHitId, angle, 30, -1);
     }
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
         StartWait();
@@ -351,7 +351,7 @@ void Em003LesserDaemon::UpdateBarrier() {
         atn::eff::nbEffGroup(&mSk047bEfp, 0);
         atn::EffectManager::instance_->PlayEfp(mSk047bEfp, &mModel, 1.0f);
         StartWait();
-        if (mUnk12A5_40 == 1 && mBarrierBreakCount >= 2 && mBarrierLocalFlag >= 0 &&
+        if (mBoss == 1 && mBarrierBreakCount >= 2 && mBarrierLocalFlag >= 0 &&
             GameTask::instance_->GetLocalFlag(mBarrierLocalFlag) == 0) {
             GameTask::instance_->SetLocalFlag(mBarrierLocalFlag, 1);
         }
@@ -597,8 +597,8 @@ void Em003LesserDaemon::Damaged(AttackInfo& info, int a) {
         if (mBarrierHitsLeft <= 0) {
             mBarrierHitsLeft = 0;
             DamageInfo damageInfo;
-            damageInfo.mUnk00 = info.mUnk34;
-            damageInfo.mUnk04 = info.mUnk38;
+            damageInfo.mHitId = info.mUnk34;
+            damageInfo.mTime = info.mUnk38;
             mDamageInfos.push_back(damageInfo);
             atn::EffectManager::instance_->GroupClear(&mSk047bEfp, 0, 0);
             atn::eff::nbEffGroup(0, 0);
@@ -619,8 +619,8 @@ void Em003LesserDaemon::Damaged(AttackInfo& info, int a) {
             }
         } else {
             DamageInfo damageInfo;
-            damageInfo.mUnk00 = info.mUnk34;
-            damageInfo.mUnk04 = info.mUnk38;
+            damageInfo.mHitId = info.mUnk34;
+            damageInfo.mTime = info.mUnk38;
             mDamageInfos.push_back(damageInfo);
             switch (info.mUnk44) {
             case 0:
@@ -668,9 +668,9 @@ void Em003LesserDaemon::DamagedSub(AttackInfo& info) {
         fn_8024FCDC();
         return;
     }
-    if (mCtrlMode == 6 && (mUnk560 == 0x16 || mUnk560 == 0x17 || mUnk560 == 0x36)) {
-        if (mUnk560 == 0x17) {
-            StartDamageReaction(mUnk6B8, -1);
+    if (mCtrlMode == 6 && (mCtrlModeSub == 0x16 || mCtrlModeSub == 0x17 || mCtrlModeSub == 0x36)) {
+        if (mCtrlModeSub == 0x17) {
+            StartDamageReaction(mPushVelocity, -1);
         }
         mActionTimer += 30;
         StartWait();
@@ -683,14 +683,14 @@ void Em003LesserDaemon::ControlMotion() {
     }
     mModel.mUnk34C = 1;
     mModel.mMotionSets[0].mUnk20 = 1.0f;
-    float speed = mUnk574.GetLength();
-    if (mUnk570 <= 0.01f || speed <= 0.01f) {
+    float speed = mVelocity.GetLength();
+    if (mInertia <= 0.01f || speed <= 0.01f) {
         mModel.SetMotion(0, 2, 0.0f, 1, 0, 0.1f, 1);
         mModel.SetMotionSpeed(0, 1.0f);
         return;
     }
     atn::Vector3 forward = GetFront();
-    atn::Vector3 direction = mUnk574;
+    atn::Vector3 direction = mVelocity;
     direction.Normalize();
     float dot = forward.Dot(direction);
     if (dot > (float)cos((float)M_PI / 4.0f)) {
@@ -903,19 +903,19 @@ void Em003LesserDaemon::vfunc57() {
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
         mUnk12A4_02 = 1;
         mColliCapsule.ClearFlags(1);
-        if (mUnk1434 > 0) {
-            mUnk1434--;
-            if (mUnk1434 == 29) {
+        if (mDeadTime > 0) {
+            mDeadTime--;
+            if (mDeadTime == 29) {
                 atn::eff::nbEffGroup(0, 0);
                 atn::EffectManager::instance_->PlayEfp(mCm007Efp, &mModel, 1.0f);
             }
         } else {
-            mUnk12A6_80 = 1;
+            mDeadDone = 1;
             Deactivate();
             fn_800EE360();
         }
     } else {
-        mUnk1434 = 30;
+        mDeadTime = 30;
     }
 }
 
@@ -957,10 +957,10 @@ void Em003LesserDaemon::fn_8024E7E4() {
         atn::ColliList::GetInstance()->FindSphereHit(&entry, sphere.mCenter, move, sphere.mRadius, 0x80000000, &mColliCapsule, 0);
         atn::Vector3 position;
         position = entry.mPosition;
-        position -= mUnk5A4;
+        position -= mColliOffset;
         position.y -= sphere.mRadius;
         mPosition = position;
-        BattleTask::instance_->Attack(0, 0, this, mDashAttack, mUnk590, 0.0f, 30, -1);
+        BattleTask::instance_->Attack(0, 0, this, mDashAttack, mHitId, 0.0f, 30, -1);
         break;
     }
     case 2:
@@ -974,7 +974,7 @@ void Em003LesserDaemon::fn_8024E7E4() {
 void Em003LesserDaemon::fn_8024ED68() {
     bool isEnd = true;
     if (mActionState == 0 && mCtrlMode == 6) {
-        switch (mUnk560) {
+        switch (mCtrlModeSub) {
         case 29:
             isEnd = false;
             mUnk12A7_10 = 1;
@@ -1115,10 +1115,10 @@ bool Em003LesserDaemon::fn_8024F9B8() {
         if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, start, end, GetColliMask() | 0x80000000, 0, 0) &&
             fabsf(entry.mUnk04.y - mPosition.y) < 5.0f) {
             start = entry.mUnk04;
-            start.y += 0.5f + mUnk614.mRadius;
-            int isHit = atn::ColliList::GetInstance()->FindSphereHit(&entry, start, atn::Vector3(0.0f, 0.0f, 0.0f), mUnk614.mRadius, GetColliMask() | 0x80000000, 0, 0);
+            start.y += 0.5f + mColliSphere.mRadius;
+            int isHit = atn::ColliList::GetInstance()->FindSphereHit(&entry, start, atn::Vector3(0.0f, 0.0f, 0.0f), mColliSphere.mRadius, GetColliMask() | 0x80000000, 0, 0);
             atn::Vector3 position = entry.mPosition;
-            position.y -= 0.5f + mUnk614.mRadius;
+            position.y -= 0.5f + mColliSphere.mRadius;
             if (!isHit) {
                 mMoveGoal = position;
                 return true;
@@ -1174,10 +1174,10 @@ void Em003LesserDaemon::fn_8024FE18(int explode) {
     fn_8016DA4C();
     atn::EffectManager::instance_->GroupClear(&mSk047bEfp, 0, 0);
     if (explode) {
-        mUnk590 = BattleTask::instance_->GetHitId();
+        mHitId = BattleTask::instance_->GetHitId();
         atn::Vector3 position = mPosition;
         position.y += 10.0f;
-        BattleTask::instance_->Explode(this, mDeadExplodeSkill, mUnk590, position, mRotation, 0.0f, 0, 30, -1, -1, 1.0f);
+        BattleTask::instance_->Explode(this, mDeadExplodeSkill, mHitId, position, mRotation, 0.0f, 0, 30, -1, -1, 1.0f);
     } else {
         atn::eff::nbEffGroup(0, 0);
         atn::EffectManager::instance_->PlayEfp(mCm007Efp, &mModel, 1.0f);

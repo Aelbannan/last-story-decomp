@@ -25,7 +25,7 @@ static const char* const sUnk8073B1B0[] = {
 };
 
 ControlAttractHateCharge::ControlAttractHateCharge(CharaTask* owner) : ControlBase(owner) {
-    mOwner->mUnk560 = 0x2E;
+    mOwner->mCtrlModeSub = 0x2E;
     atn::Model& model = mOwner->mModel;
     mOwner->fn_8015495C(0, 1, 1, 1);
     model.mUnk34C = 1;
@@ -53,7 +53,7 @@ int ControlAttractHateCharge::VFunc01() {
                 hateParam.mUnk00 = 1.0f;
                 hateParam.mUnk04 = (float)param->mUnk48;
                 hateParam.mUnk08 = (float)param->mAttractTime;
-                hateParam.mUnk0C = (float)config->mPlayer.mHateAttackedDelayFrame;
+                hateParam.mAttackedDelay = (float)config->mPlayer.mHateAttackedDelayFrame;
                 mOwner->fn_80164B00(hateParam);
             }
             BattleTask::instance_->fn_80102A40(0, mOwner, param->mHate, param->mMinHate);
@@ -93,7 +93,7 @@ void ControlAttractHateCharge::VFunc05() {
 
 ControlOverdrive::ControlOverdrive(CharaTask* owner, int skillId)
     : ControlBase(owner), mSkillId(skillId), mUnk0C(false), mUnk0D(false) {
-    mOwner->mUnk560 = 0x84;
+    mOwner->mCtrlModeSub = 0x84;
     atn::Model& model = mOwner->mModel;
     model.mUnk34C = 1;
     model.mMotionSets[0].mUnk20 = 1.0f;
@@ -101,8 +101,8 @@ ControlOverdrive::ControlOverdrive(CharaTask* owner, int skillId)
     model.SetMotion(0, 0x17C, 0.0f, 0, 0, 0.1f, 1);
     mOwner->fn_801446F0();
     mOwner->fn_8015495C(0, 1, 1, 1);
-    mOwner->mUnk12A7_20 = 0;
-    mOwner->mUnkFC0 = 0;
+    mOwner->mGuard = 0;
+    mOwner->mLookTarget = 0;
     if (!mUnk0D) {
         mUnk0D = true;
         const db::Skill* skill = db::GetSkill(mSkillId);
@@ -111,9 +111,9 @@ ControlOverdrive::ControlOverdrive(CharaTask* owner, int skillId)
                                                 atn::Color(1.0f, 1.0f, 1.0f, 1.0f));
         }
     }
-    if (mOwner->mUnk7C != 0 && mOwner->mUnk7C->fn_8021FD7C(0x24) != 0) {
+    if (mOwner->mVoiceTable != 0 && mOwner->mVoiceTable->fn_8021FD7C(0x24) != 0) {
         char buf[0x100];
-        sprintf(buf, "%s", mOwner->mUnk7C->fn_8021FD7C(0x24));
+        sprintf(buf, "%s", mOwner->mVoiceTable->fn_8021FD7C(0x24));
         buf[strlen(buf) - 1] = '\0';
         atn::SE::Play(buf, 1.0f, 0, -1);
     }

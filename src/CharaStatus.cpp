@@ -64,7 +64,7 @@ int CharaStatus::fn_8012B028() {
 
 // 0x8012B0B0
 CharaStatus::CharaStatus()
-    : mSkillImmuneCondition(0), mUnk248(0), mOwner(0), mTensionTime(0.0f), mTensionTimeMax(0.0f), mTensionRate(1.0f), mUnk300(0), mUnk428(0.0f),
+    : mSkillImmuneCondition(0), mUnk248(0), mOwner(0), mTensionTime(0.0f), mTensionTimeMax(0.0f), mTensionRate(1.0f), mUnk300(0), mDefenseDownRate(0.0f),
       mExplosion(0.0f), mHateAttLv(0), mHateAttTime(0.0f), mHateAttRest(0.0f) {
     memset(mConditionTimes, 0, sizeof(mConditionTimes));
 }
@@ -84,7 +84,7 @@ void CharaStatus::CalcNakedParam() {
     int addAttack = 0;
     if (Config::instance_->mPlayer.mUnk40 != 0 && mOwner->mType == 2 && chapter != 0 &&
         db::GetGrowthCurve(mOwner->GetParam()->mGrowthCurveId) != 0) {
-        if (mOwner->mUnk12A5_40 == 1 || mOwner->GetParam()->CheckParamFlag(0x20000)) {
+        if (mOwner->mBoss == 1 || mOwner->GetParam()->CheckParamFlag(0x20000)) {
             addLevel = chapter->mAddLevel * Config::instance_->mDifficulty[Config::instance_->mCurrentLevel].mLevelMulBoss +
                        0.2f;
             addLevel += Config::instance_->mDifficulty[Config::instance_->mCurrentLevel].mLevelAddBoss;
@@ -169,9 +169,9 @@ void CharaStatus::CalcBaseParam() {
         mBaseParam.mLevelAdd += mLevelAdd;
     }
     int type = db::GetPlayerTypeFromCharaId(mOwner->mCharaId);
-    const Arms* arms = mOwner->mUnk648;
+    const Arms* arms = mOwner->mMainArms;
     if (type == 3) {
-        const Arms* subArms = mOwner->mUnk64C;
+        const Arms* subArms = mOwner->mSubArms;
         if (arms != 0 && subArms != 0) {
             fn_8012D714(&mBaseParam, arms->mParam, subArms->mParam);
         }
@@ -180,7 +180,7 @@ void CharaStatus::CalcBaseParam() {
     }
     if (!IsMode0Or1()) {
         for (int i = 0; i < 5; i++) {
-            const Protector* equipment = mOwner->mUnk680[i];
+            const Protector* equipment = mOwner->mProtectorParts[i];
             if (equipment != 0) {
                 fn_8012D628(&mBaseParam, equipment->mParam);
             }
@@ -224,8 +224,8 @@ void CharaStatus::CalcBaseParam() {
         mLife = MIN(mLife, mBaseParam.mMaxLife);
     }
     if (fn_80267B30()) {
-        mBaseParam.mDef -= mBaseParam.mDef * mUnk428;
-        mBaseParam.mMDef -= mBaseParam.mMDef * mUnk428;
+        mBaseParam.mDef -= mBaseParam.mDef * mDefenseDownRate;
+        mBaseParam.mMDef -= mBaseParam.mMDef * mDefenseDownRate;
     }
     mHP = MIN(mHP, mBaseParam.mMaxHP);
     mSkillFlags = 0;
@@ -483,7 +483,7 @@ void CharaStatus::ResetHpMp() {
         mOwner->ClearConditionEffect();
     }
     mUnk300 = CalcBuffSPTotal(57, -1);
-    mUnk428 = 0.0f;
+    mDefenseDownRate = 0.0f;
     mShownHP = mHP;
     mSkillFlags = 0;
 }
@@ -542,7 +542,7 @@ void CharaStatus::fn_8012DD70() {
     if (mUnk300 <= 0 && mLife > 0) {
         mLife--;
     }
-    mUnk428 = 0.0f;
+    mDefenseDownRate = 0.0f;
     mHateAttLv = 0;
     mHateAttTime = 0.0f;
     mHateAttRest = 0.0f;
@@ -613,7 +613,7 @@ inline void CharaStatus::AddSkillParam(const db::SkillBase* skill) {
 
 // 0x8012E244
 void CharaStatus::fn_8012E244(const db::SkillBase* skill) {
-    if (mOwner != 0 && mOwner->mUnk12A7_04) {
+    if (mOwner != 0 && mOwner->mRemote) {
         AddSkillParam(skill);
         return;
     }
@@ -645,7 +645,7 @@ bool CharaStatus::fn_8012E534() const {
 static inline bool IsFree(const CharaTask* chara) {
     bool free = true;
     if (chara->mCtrlMode == 6) {
-        switch (chara->mUnk560) {
+        switch (chara->mCtrlModeSub) {
             case 13:
             case 14:
                 free = false;
@@ -657,7 +657,7 @@ static inline bool IsFree(const CharaTask* chara) {
 
 // 0x8012E540
 void CharaStatus::fn_8012E540() {
-    if (!CheckCondition(0x1000) && (mCondition & 0x20) != 0x20 && mOwner != 0 && !mOwner->mUnk12A7_04) {
+    if (!CheckCondition(0x1000) && (mCondition & 0x20) != 0x20 && mOwner != 0 && !mOwner->mRemote) {
         mHP += mBaseParam.mMaxHP * mBaseParam.mHPRecovery / 30.0f;
         if (mHP < 1.0f) {
             CharaTask* attacker = 0;
@@ -739,7 +739,7 @@ void CharaStatus::fn_8012E540() {
                     mOwner->fn_80167640();
                 } else if ((bit & 0x80000) == bit) {
                     mOwner->fn_80168F3C();
-                    mUnk428 = 0.0f;
+                    mDefenseDownRate = 0.0f;
                 } else if ((bit & 0x400) == bit) {
                     mOwner->fn_80168F94();
                 } else if ((bit & 0x2000000) == bit) {
@@ -759,7 +759,7 @@ void CharaStatus::fn_8012E540() {
                     if (BattleTask::Order() != 0) {
                         BattleTask::Order()->PopupDamage(result, mOwner->GetChantCountPos(), 0, mOwner, 0, 0);
                     }
-                    if (mOwner == 0 || !mOwner->mUnk12A7_04) {
+                    if (mOwner == 0 || !mOwner->mRemote) {
                         ApplyDamage(result.mAmount, 0, 0);
                     }
                 }
@@ -768,7 +768,7 @@ void CharaStatus::fn_8012E540() {
     }
     if (SkillEffectManager::GetInstance() != 0 && !SkillEffectManager::GetInstance()->IsDeletedTask() &&
         !SkillEffectManager::GetInstance()->IsFreezeTask() && HasTensionTime() &&
-        !(mOwner->mCtrlMode == 6 && mOwner->mUnk560 == 0x84)) {
+        !(mOwner->mCtrlMode == 6 && mOwner->mCtrlModeSub == 0x84)) {
         mTensionTime -= atn::RenderConfig::instance_->GetFrameStep();
     }
     db::wp::BuffSP* buff = mBuffSPs.begin();
@@ -820,7 +820,7 @@ void CharaStatus::fn_8012F188(float rate) {
     if (GameTask::Order() != 0 && !GameTask::Order()->IsBattle()) {
         return;
     }
-    if (mOwner == 0 || !mOwner->mUnk12A4_10) {
+    if (mOwner == 0 || !mOwner->mAttractHate) {
         return;
     }
     if (!IsLearnedSkill(61, 0)) {
@@ -848,7 +848,7 @@ void CharaStatus::fn_8012F188(float rate) {
 
 // 0x8012F3D8
 int CharaStatus::fn_8012F3D8() const {
-    if (mOwner == 0 || !mOwner->mUnk12A4_10) {
+    if (mOwner == 0 || !mOwner->mAttractHate) {
         return 0;
     }
     if (mExplosion < 0.0f) {
@@ -905,7 +905,7 @@ int CharaStatus::SetConditionChange(unsigned int condition, int time, int clear,
     if ((before & 1) == 1 && (mCondition & 1) != 1) {
         mOwner->fn_80168048();
     } else if ((before & 1) != 1 && (mCondition & 1) == 1) {
-        if ((immune & 1) == 0 && mOwner->GetUnk12A5_40() != 1) {
+        if ((immune & 1) == 0 && mOwner->GetBoss() != 1) {
             if (a != 0) {
                 SetConditionWithTime(1, 1, permanent);
             } else {
@@ -1029,7 +1029,7 @@ int CharaStatus::SetConditionChange(unsigned int condition, int time, int clear,
         }
     }
     if ((before & 0x10) == 0x10 && (mCondition & 0x10) != 0x10) {
-        if (mOwner->mCtrlMode == 6 && mOwner->mUnk560 == 0x6A) {
+        if (mOwner->mCtrlMode == 6 && mOwner->mCtrlModeSub == 0x6A) {
             mOwner->fn_80167C34();
         }
     } else if ((before & 0x10) != 0x10 && (mCondition & 0x10) == 0x10) {
@@ -1131,13 +1131,13 @@ int CharaStatus::SetConditionChange(unsigned int condition, int time, int clear,
             SetConditionWithTime(0x80000, time > 0 ? time : 600, permanent);
             mOwner->fn_80168EC0();
             if (permanent != 0) {
-                mUnk428 = 0.2f;
+                mDefenseDownRate = 0.2f;
             } else {
-                mUnk428 = 0.1f;
+                mDefenseDownRate = 0.1f;
             }
         } else {
             ClearCondition(0x80000);
-            mUnk428 = 0.0f;
+            mDefenseDownRate = 0.0f;
         }
     }
     if ((before & 0x40000) == 0x40000 && (mCondition & 0x40000) != 0x40000) {
@@ -1344,7 +1344,7 @@ int CharaStatus::fn_80133BD8(int a) const {
         level += GameTask::Order()->fn_80375B78(true);
     }
     if (db::GetGrowthCurve(mOwner->GetParam()->mGrowthCurveId) != 0) {
-        if (mOwner->mUnk12A5_40 == 1 || mOwner->GetParam()->CheckParamFlag(0x20000)) {
+        if (mOwner->mBoss == 1 || mOwner->GetParam()->CheckParamFlag(0x20000)) {
             level += Config::instance_->mDifficulty[Config::instance_->mCurrentLevel].mLevelAddBoss;
         } else {
             level += Config::instance_->mDifficulty[Config::instance_->mCurrentLevel].mLevelAdd;
@@ -1418,11 +1418,11 @@ int CharaStatus::GetWeaponSPNum(int id, int a) const {
     return count;
 }
 
-// Element of mBuffSPs with this id and mUnk04 or null (inlined, the name is descriptive).
+// Element of mBuffSPs with this id and mSource or null (inlined, the name is descriptive).
 inline db::wp::BuffSP* CharaStatus::FindBuff(int id, unsigned int a) {
     for (unsigned int i = 0; i < mBuffSPs.size(); i++) {
         db::wp::BuffSP& buff = mBuffSPs[i];
-        if (buff.mSP->mType == id && buff.mUnk04 == a) {
+        if (buff.mSP->mType == id && buff.mSource == a) {
             return &buff;
         }
     }
@@ -1432,7 +1432,7 @@ inline db::wp::BuffSP* CharaStatus::FindBuff(int id, unsigned int a) {
 // 0x80133FBC
 void CharaStatus::AddBuffSP(const db::wp::BuffSP& buff, int merge) {
     if (merge != 0) {
-        db::wp::BuffSP* found = FindBuff(buff.mSP->mType, buff.mUnk04);
+        db::wp::BuffSP* found = FindBuff(buff.mSP->mType, buff.mSource);
         if (found != 0) {
             found->mCount = buff.mCount;
             return;

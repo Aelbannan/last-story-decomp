@@ -493,7 +493,7 @@ void FinishCamera::Update() {
             atn::Model& model = mUnk3A8->mModel;
             if (model.GetMotionFrame(0) >= model.GetMotionEndFrame(0)) {
                 if (lbl_8087F610) {
-                    mUnk3A8->mModel.SetMotion(0, mUnk3A8->mUnk484[0], 0.0f, 1, 0, 0.1f, 1);
+                    mUnk3A8->mModel.SetMotion(0, mUnk3A8->mBaseMotions[0], 0.0f, 1, 0, 0.1f, 1);
                 } else if (mUnk3A8->mParam->mArmsType == 2) {
                     mUnk3A8->mModel.SetMotion(0, 4, 1.0f, 1, 0, 0.1f, 1);
                 } else if (mUnk3A8->mCharaId == 1) {
@@ -586,7 +586,7 @@ void FinishCamera::Update() {
             for (unsigned int i = 0; i < mUnk214.size(); i++) {
                 CharaTask* chara = mUnk214[i].mChara;
                 if (chara->mModel.GetMotionFrame(0) >= chara->mModel.GetMotionEndFrame(0)) {
-                    chara->mModel.SetMotion(0, chara->mUnk484[0], 0.0f, 1, 0, 0.05f, 1);
+                    chara->mModel.SetMotion(0, chara->mBaseMotions[0], 0.0f, 1, 0, 0.05f, 1);
                 }
                 chara->mMotionCommand.fn_8012111C();
                 chara->mModel.SetMotionSpeed(0, 1.0f);

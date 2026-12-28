@@ -44,7 +44,7 @@ struct ApplyResult {
     int mAmount;                  // +0x04, negative for a recovery
     int mUnk08;                   // +0x08
     int mUnk0C;                   // +0x0C
-    int mUnk10;                   // +0x10, a copy of CharaTask::mUnkFE4 in one place
+    int mUnk10;                   // +0x10, a copy of CharaTask::mComboCount in one place
     int mUnk14;                   // +0x14, initially -1
     int mUnk18;                   // +0x18, initially -1
     unsigned int mUnk1C_80 : 1;   // +0x1C, tested by 0x80151448, 0x8015076C and 0x803111AC

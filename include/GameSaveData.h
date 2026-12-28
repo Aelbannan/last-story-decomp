@@ -161,7 +161,7 @@ struct GameSaveData {
             FLAG_UNK8 = 8,
             FLAG_UNK10 = 0x10,  // sets CharaTask::mUnk12A9_10
             FLAG_UNK20 = 0x20,  // sets CharaTask::mUnk12A9_40
-            FLAG_UNK40 = 0x40   // sets CharaTask::mUnk12A6_80
+            FLAG_UNK40 = 0x40   // sets CharaTask::mDeadDone
         };
         // sizeof 0x2C.
         struct Enemy {

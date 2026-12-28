@@ -311,7 +311,7 @@ void EnemyFieldMagician::Damaged(AttackInfo& info, int a) {
             if (mFieldColli[0].Collide2(entries, 0x100, &segment, 0, 0)) {
                 CharaTask* attacker = info.mAttacker;
                 if (attacker->mCtrlMode == 6) {
-                    switch (attacker->mUnk560) {
+                    switch (attacker->mCtrlModeSub) {
                         case 4:
                         case 5:
                         case 9:
@@ -364,7 +364,7 @@ void EnemyFieldMagician::DamagedSub(AttackInfo& info) {
     BattleCharaTask::DamagedSub(info);
     if (mFieldActive || mActionMode == 6) {
         if (mActionMode >= 6) {
-            if (mActionMode == 7 && mCtrlMode == 6 && mUnk560 == 22) {
+            if (mActionMode == 7 && mCtrlMode == 6 && mCtrlModeSub == 22) {
                 if (info.mUnk10.GetSquareLength() < 16.0f) {
                     if (info.mUnk10.GetSquareLength() < 0.00001f) {
                         info.mUnk10 = -GetFront();

@@ -37,7 +37,7 @@ bool Em006DarkMaster::Query() {
     if (IsLoading()) {
         return false;
     }
-    if (mUnk1438 != 0 && !mUnk1438->IsQueriedTask()) {
+    if (mGimmick != 0 && !mGimmick->IsQueriedTask()) {
         return false;
     }
     if (mDbFile.IsLoading()) {
@@ -45,14 +45,14 @@ bool Em006DarkMaster::Query() {
     }
     unsigned int size = mDbFile.GetSize();
     fn_80254808(mDbFile.GetBuffer(), size);
-    if (mUnk1438 != 0) {
-        mUnk1438->SetTaskPause(0);
-        mUnk1438->FreezeTask();
+    if (mGimmick != 0) {
+        mGimmick->SetTaskPause(0);
+        mGimmick->FreezeTask();
     }
     mUnk14A8_04 = 0;
     mServants.clear();
     for (EnemyTask* enemy = EnemyManager::instance_->GetCharaTop(); enemy != 0; enemy = enemy->GetNext()) {
-        if (enemy->mUnk146C == 42) {
+        if (enemy->mSpecialType == 42) {
             Em312DarkServant* servant = static_cast<Em312DarkServant*>(enemy);
             mServants.push_back(servant);
         }
@@ -69,7 +69,7 @@ void Em006DarkMaster::fn_80254808(const char* str, unsigned int len) {
 }
 
 void Em006DarkMaster::LoopExecute() {
-    if (!mUnk12A7_04 || !IsUnkD()) {
+    if (!mRemote || !IsUnkD()) {
         vfunc63();
         fn_802549C8();
     }
@@ -154,7 +154,7 @@ void Em006DarkMaster::vfunc61() {
 }
 
 void Em006DarkMaster::SetActionMode(int mode) {
-    if (mUnk12A7_04) {
+    if (mRemote) {
         return;
     }
     int prevMode = mActionMode;

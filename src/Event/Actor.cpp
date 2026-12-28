@@ -64,11 +64,11 @@ void Puppeteer<CharaTask>::LoopExecute() {
                 mLocalMatrix.SetTranslation(translation);
             }
             mMatrix = matrix * mLocalMatrix;
-            mObject->SetUnkF1C(&mMatrix);
+            mObject->SetAttachMatrix(&mMatrix);
         }
         mObject->Update();
         if (mParentMatrix != 0) {
-            mObject->SetUnkF1C(0);
+            mObject->SetAttachMatrix(0);
         }
     }
 }
@@ -541,10 +541,10 @@ void Actor::fn_8000F1EC() {
         mSavedColli = !mCharaPuppeteer->GetObject()->IsFreezeTask() &&
                       (mCharaPuppeteer->GetObject()->mColliCapsule.GetFlags() & 1);
         mUnk18Bit11 = mCharaPuppeteer->GetObject()->mStatus.mBaseParam.CheckParamFlag(1);
-        mUnk18Bit10 = mCharaPuppeteer->GetObject()->GetUnk12A5_04() != 0;
+        mUnk18Bit10 = mCharaPuppeteer->GetObject()->GetModelEfpPlaying() != 0;
         mUnk18Bit9 = mCharaPuppeteer->GetObject()->mMotionCommand.GetUnk10() != 0;
         mUnk24.mNodeVars = mCharaPuppeteer->GetObject()->mModel.mNodeVariations;
-        mUnk24.mUnk0C = mCharaPuppeteer->GetObject()->mUnk674;
+        mUnk24.mUnk0C = mCharaPuppeteer->GetObject()->mArmsNo;
         mUnk24.mUnk10 = mCharaPuppeteer->GetObject()->mPosition;
         mUnk24.mUnk1C = mCharaPuppeteer->GetObject()->mRotation;
         atn::static_vector<atn::PBoneInterface*, 8>& bones = mCharaPuppeteer->GetObject()->mModel.mPBones;
@@ -561,36 +561,36 @@ void Actor::fn_8000F1EC() {
         mCharaPuppeteer->GetObject()->fn_801446F0();
         mCharaPuppeteer->GetObject()->mSightControl.ClearTarget(0.3f);
         mCharaPuppeteer->GetObject()->mFaceControl.fn_8011EDE0(0);
-        if (mCharaPuppeteer->GetObject()->GetUnk12A7_08()) {
-            mCharaPuppeteer->GetObject()->mUnk12A7_08 = 0;
+        if (mCharaPuppeteer->GetObject()->GetInWater()) {
+            mCharaPuppeteer->GetObject()->mInWater = 0;
         }
-        if (mCharaPuppeteer->GetObject()->GetUnk12A7_20()) {
-            mCharaPuppeteer->GetObject()->SetUnk12A7_20(0);
+        if (mCharaPuppeteer->GetObject()->GetGuard()) {
+            mCharaPuppeteer->GetObject()->SetGuard(0);
         }
-        mCharaPuppeteer->GetObject()->SetUnkFC0(0);
-        if (mCharaPuppeteer->GetObject()->mUnk12A4_80) {
+        mCharaPuppeteer->GetObject()->SetLookTarget(0);
+        if (mCharaPuppeteer->GetObject()->mHide) {
             mCharaPuppeteer->GetObject()->fn_801539E0();
             if (mCharaPuppeteer->GetObject()->mType == 0) {
-                mUnk24.mUnk0C = mCharaPuppeteer->GetObject()->mUnk674;
+                mUnk24.mUnk0C = mCharaPuppeteer->GetObject()->mArmsNo;
             }
         }
-        if (mCharaPuppeteer->GetObject()->mUnk12A7_40) {
+        if (mCharaPuppeteer->GetObject()->mCrouch) {
             mCharaPuppeteer->GetObject()->SetCrouch(0);
             if (mCharaPuppeteer->GetObject()->mType == 0) {
-                mUnk24.mUnk0C = mCharaPuppeteer->GetObject()->mUnk674;
+                mUnk24.mUnk0C = mCharaPuppeteer->GetObject()->mArmsNo;
             }
         }
-        if (mCharaPuppeteer->GetObject()->mUnk139C != 0) {
+        if (mCharaPuppeteer->GetObject()->mCarriedChara != 0) {
             mCharaPuppeteer->GetObject()->fn_8017A33C(0, 1);
         }
         mCharaPuppeteer->GetObject()->fn_80164DCC(0);
-        if (mCharaPuppeteer->GetObject()->mUnk1208 != 0) {
+        if (mCharaPuppeteer->GetObject()->mCannonball != 0) {
             mCharaPuppeteer->GetObject()->fn_801750FC();
         }
         CharaTask* chara = mCharaPuppeteer->GetObject();
-        if (chara->mUnk13FC != 0) {
+        if (chara->mSeatChara != 0) {
             chara->fn_8017AC44(0);
-            chara->mUnk13FC->Deactivate();
+            chara->mSeatChara->Deactivate();
         }
         mUnk58 = -1;
         break;
@@ -651,7 +651,7 @@ void Actor::fn_8000FAE8() {
         atn::Model* model = mCharaPuppeteer->GetObject()->GetModel();
         for (int i = 0; i < 6; i++) {
             if (model->GetMotionNo(i) >= MOTION_EVENT_FIRST && model->GetMotionNo(i) <= MOTION_EVENT_LAST) {
-                model->SetMotion(i, mCharaPuppeteer->GetObject()->mUnk484[0], 1.0f, 1, 0, 0.1f, 1);
+                model->SetMotion(i, mCharaPuppeteer->GetObject()->mBaseMotions[0], 1.0f, 1, 0, 0.1f, 1);
             }
             model->mMotionSets[i].mBlendSpeed = 0.1f;
         }
@@ -687,20 +687,20 @@ void Actor::fn_8000FAE8() {
             mCharaPuppeteer->GetObject()->GetModel()->CalcMatrixStack(0);
             mCharaPuppeteer->GetObject()->fn_80148B38(0.0f);
         }
-        mCharaPuppeteer->GetObject()->mUnk12A7_80 = 1;
+        mCharaPuppeteer->GetObject()->mSkipBlend = 1;
         int i;
         atn::static_vector<atn::PBoneInterface*, 8>& bones = mCharaPuppeteer->GetObject()->mModel.mPBones;
         for (i = 0; i < (int)bones.size(); i++) {
             bones[i]->SetEnabled(mUnk24.mUnk28[i]);
         }
         CharaTask* chara = mCharaPuppeteer->GetObject();
-        if (chara->HasUnk13FC()) {
-            chara->mUnk13FC->Activate();
+        if (chara->HasSeatChara()) {
+            chara->mSeatChara->Activate();
             // By number: GetNodeMatrix("seatpoint") would put 0x800132EC behind this function. The form is inferred.
-            atn::Model* seatModel = chara->mUnk13FC->GetModel();
+            atn::Model* seatModel = chara->mSeatChara->GetModel();
             atn::Matrix3x4* seat = seatModel->GetNodeMatrix(seatModel->GetNodeNoByName("seatpoint", 0));
             if (seat != 0) {
-                chara->SetUnkF1C(seat);
+                chara->SetAttachMatrix(seat);
             }
             SetCameraHeight(10.0f);
         }
@@ -986,7 +986,7 @@ void Actor::fn_80012054(int index, int loop, int blend, float speed, float frame
     if (mState != 7 && mState != 1) {
         return;
     }
-    int motionNo = mCharaPuppeteer->GetObject()->GetUnk484(index);
+    int motionNo = mCharaPuppeteer->GetObject()->GetBaseMotions(index);
     atn::Model* model = GetModel();
     mUnk58 = model->GetMotionNo(0);
     model->SetUnk34C(1);
@@ -1147,7 +1147,7 @@ void Actor::Equip(int category, int number) {
         return;
     }
     if (category == -1) {
-        if (mCharaPuppeteer->GetObject()->mUnk648 != 0) {
+        if (mCharaPuppeteer->GetObject()->mMainArms != 0) {
             mCharaPuppeteer->GetObject()->RemoveArms(0);
         }
     } else {

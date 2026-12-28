@@ -59,7 +59,7 @@ public:
     virtual bool GetWallSlashTarget(atn::Vector3& target) const;  // slot 42 0x802E0100
     virtual boost::function<void(), std::allocator<void> > GetSpecialWallSlashFunc(CharaTask* chara);  // slot 43 0x802E01A0
     virtual atn::Vector3 vfunc48() {                      // slot 48 0x802E1D50
-        return mModel.GetNodeMatrix("head")->GetTranslation() + mUnk5A4;
+        return mModel.GetNodeMatrix("head")->GetTranslation() + mColliOffset;
     }
     virtual void vfunc57();                               // slot 57 0x802E1054
     virtual float GetConditionEffScale() const { return 1.3f; }  // slot 34 0x802E1D48

@@ -8,7 +8,7 @@
 namespace chr {
 
 ControlTurnQuadruped::ControlTurnQuadruped(CharaTask* owner, float a) : ControlBase(owner) {
-    mOwner->mUnk560 = 0x56;
+    mOwner->mCtrlModeSub = 0x56;
     mUnk08 = a;
     if (mUnk08 < 0.0f) {
         mUnk0C = 1;
@@ -62,7 +62,7 @@ int ControlTurnQuadruped::VFunc01() {
     atn::Sphere sphere = mOwner->fn_80176548(mOwner->mPosition);
     lbl_8087EE98->FindSphereHit(&entry, sphere.mCenter, move, sphere.mRadius, 0x80000080, mOwner->GetColliCapsule(), 0);
     CharaTask* owner = mOwner;
-    entry.mPosition -= owner->mUnk5A4;
+    entry.mPosition -= owner->mColliOffset;
     entry.mPosition.y -= sphere.mRadius;
     owner->SetPosition(entry.mPosition);
     return 0;

@@ -51,12 +51,12 @@ inline bool ControlCharge::IsTacViewWind() const {
 
 ControlCharge::ControlCharge(CharaTask* owner, int a, const atn::Vector3* b, int c)
     : ControlMoveCursor(owner), mUnk2C(0.0f), mUnk30(0), mUnk34(0), mUnk3C(c) {
-    mOwner->SetUnk560(0xD);
+    mOwner->SetCtrlModeSub(0xD);
     atn::Model& model = *mOwner->GetModel();
-    if (mOwner->GetUnk12A4_80() != 0) {
+    if (mOwner->GetHide() != 0) {
         mOwner->fn_801539E0();
     }
-    if (BattleTask::instance_ != 0 && mOwner->mUnk648 != 0) {
+    if (BattleTask::instance_ != 0 && mOwner->mMainArms != 0) {
         BattleTask::instance_->fn_80105950(mOwner, &mOwner->mModel);
     }
     mUnk40 = mOwner->mSkill;
@@ -188,9 +188,9 @@ int ControlCharge::VFunc01() {
             GameTask::instance_->fn_80373FC4();
             result = 1;
         }
-        mOwner->mUnkF60.mUnk0C = mUnk08;
-        mOwner->mUnkF60.mUnk18 = mUnk28;
-        mOwner->mUnkFB8 = mUnk2C;
+        mOwner->mSkillPlace.mTarget = mUnk08;
+        mOwner->mSkillPlace.mRadius = mUnk28;
+        mOwner->mChantFrame = mUnk2C;
     } else {
         CharaTask* target = mOwner->mAIData.mTarget;
         const db::Skill* skill = mOwner->mSkill;
@@ -218,7 +218,7 @@ int ControlCharge::VFunc01() {
                 result = 1;
             }
         }
-        mOwner->mUnkFB8 = mUnk2C;
+        mOwner->mChantFrame = mUnk2C;
     }
     if (result != 0 && mUnk30 != 0) {
         const db::Skill* skill = mOwner->mSkill;
@@ -257,7 +257,7 @@ boost::function<void()> ControlCharge::VFunc02() const {
 
 ControlChargeAttackBase::ControlChargeAttackBase(CharaTask* owner, const atn::Vector3& position, float time, int a)
     : ControlBase(owner), mUnk20(time), mUnk24(time), mUnk28(0) {
-    if (mOwner->GetUnk12A4_80() != 0) {
+    if (mOwner->GetHide() != 0) {
         mOwner->fn_801539E0();
     }
     mUnk14 = mOwner->GetPosition();
@@ -304,7 +304,7 @@ void fn_801A4E08(CharaTask* owner, const atn::Vector3& start, atn::Vector3& goal
                 count++;
             } else {
                 atn::Vector3 way(entry.mUnk04 - from);
-                goal = start + direction * (way.GetLength() - owner->mUnk614.mRadius);
+                goal = start + direction * (way.GetLength() - owner->mColliSphere.mRadius);
                 break;
             }
         }
@@ -328,7 +328,7 @@ void fn_801A4E08(CharaTask* owner, const atn::Vector3& start, atn::Vector3& goal
             atn::Vector3 way(entry.mUnk04 - from);
             float distance = way.GetLength();
             if (distance < length) {
-                length = distance - owner->mUnk614.mRadius;
+                length = distance - owner->mColliSphere.mRadius;
             }
         }
     }
@@ -336,11 +336,11 @@ void fn_801A4E08(CharaTask* owner, const atn::Vector3& start, atn::Vector3& goal
         goal = start + direction * length;
     }
     from = goal;
-    from.y += owner->mUnk614.mRadius;
-    if (atn::ColliList::GetInstance()->FindSphereHit(&entry, from, atn::constant::VEC3_ZERO, owner->mUnk614.mRadius, mask, 0, 0) != 0) {
+    from.y += owner->mColliSphere.mRadius;
+    if (atn::ColliList::GetInstance()->FindSphereHit(&entry, from, atn::constant::VEC3_ZERO, owner->mColliSphere.mRadius, mask, 0, 0) != 0) {
         goal.x = entry.mPosition.x;
         goal.z = entry.mPosition.z;
-        goal.y = MAX(goal.y, entry.mPosition.y - owner->mUnk614.mRadius);
+        goal.y = MAX(goal.y, entry.mPosition.y - owner->mColliSphere.mRadius);
     }
     float ground;
     float height = goal.y;
@@ -411,7 +411,7 @@ inline void ControlChargeAttackBase::Hit(const db::Skill* skill, const atn::Vect
 
 ControlChargeAttack::ControlChargeAttack(CharaTask* owner, const atn::Vector3& position, int a)
     : ControlChargeAttackBase(owner, position, 20.0f, a) {
-    mOwner->SetUnk560(0xE);
+    mOwner->SetCtrlModeSub(0xE);
     atn::Model& model = *mOwner->GetModel();
     model.mUnk34C = 1;
     model.mMotionSets[0].mUnk20 = 1.0f;
@@ -459,7 +459,7 @@ int ControlChargeAttack::VFunc01() {
 
 ControlHighJumpAttack::ControlHighJumpAttack(CharaTask* owner, const atn::Vector3& position, int a, float height)
     : ControlChargeAttackBase(owner, position, height > 20.0f ? 50.0f : 20.0f, 0), mUnk2C(height) {
-    mOwner->SetUnk560(0xE);
+    mOwner->SetCtrlModeSub(0xE);
     atn::Model& model = *mOwner->GetModel();
     model.mUnk34C = 1;
     model.mMotionSets[0].mUnk20 = 1.0f;
@@ -563,7 +563,7 @@ void ControlHighJumpAttack::VFunc05() {
 ControlQuarkSeirenAttack::ControlQuarkSeirenAttack(CharaTask* owner, const atn::Vector3& position, int a,
                                                    float height)
     : ControlChargeAttackBase(owner, position, 77.0f, 0), mUnk2C(height) {
-    mOwner->SetUnk560(0xE);
+    mOwner->SetCtrlModeSub(0xE);
     atn::Model& model = *mOwner->GetModel();
     model.mUnk34C = 1;
     model.mMotionSets[0].mUnk20 = 1.0f;
@@ -601,10 +601,10 @@ ControlQuarkSeirenAttack::ControlQuarkSeirenAttack(CharaTask* owner, const atn::
         }
     }
     mOwner->SetRotation(rotation);
-    if (mOwner->mUnk7C != 0 && mOwner->mUnk7C->fn_8021FD7C(0x24) != 0) {
+    if (mOwner->mVoiceTable != 0 && mOwner->mVoiceTable->fn_8021FD7C(0x24) != 0) {
         char name[256];
         // the game has a second zero behind the string in .rodata
-        sprintf(name, "%s\0", mOwner->mUnk7C->fn_8021FD7C(0x24));
+        sprintf(name, "%s\0", mOwner->mVoiceTable->fn_8021FD7C(0x24));
         name[strlen(name) - 1] = 0;
         atn::SE::Play(name, 1.0f, 0, -1);
     }
@@ -663,16 +663,16 @@ boost::function<void()> ControlQuarkSeirenAttack::VFunc02() const {
 }
 
 ControlZanTackle::ControlZanTackle(CharaTask* owner) : ControlBase(owner) {
-    mOwner->SetUnk560(0xE);
+    mOwner->SetCtrlModeSub(0xE);
     atn::Model& model = *mOwner->GetModel();
-    if (mOwner->GetUnk12A4_80() != 0) {
+    if (mOwner->GetHide() != 0) {
         mOwner->fn_801539E0();
     }
     model.mUnk34C = 1;
     model.mMotionSets[0].mUnk20 = 1.0f;
     model.SetMotion(0, 0x14A, 0.0f, 0, 0, 0.1f, 1);
     model.SetMotionSpeed(0, 1.0f);
-    mUnk0C = mOwner->mUnk56C;
+    mUnk0C = mOwner->mTurnRate;
     mUnk08 = BattleTask::instance_->GetHitId();
 }
 

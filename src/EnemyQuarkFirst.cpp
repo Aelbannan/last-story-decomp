@@ -102,7 +102,7 @@ EnemyQuarkFirst::EnemyQuarkFirst(atn::Task* parent, const gs::NpcSetPoint* point
       mAfterWarpAction(0),
       mCameraActive(0),
       mManamia(0) {
-    mUnk12A5_40 = 1;
+    mBoss = 1;
     char name[0x100];
     char path[0x100];
     if (GetDbName(name, point->mUserData)) {
@@ -114,14 +114,14 @@ EnemyQuarkFirst::EnemyQuarkFirst(atn::Task* parent, const gs::NpcSetPoint* point
     mBs007aEfp.LoadRequest("ef_bs007a.efp");
     mBu047aEfp.LoadRequest("ef_bu047a.efp");
     mUnk12AA_08 = 1;
-    mUnk12A4_01 = 0;
+    mSightEnabled = 0;
 }
 
 bool EnemyQuarkFirst::Query() {
     if (IsLoading()) {
         return false;
     }
-    if (mUnk1438 != 0 && !mUnk1438->IsQueriedTask()) {
+    if (mGimmick != 0 && !mGimmick->IsQueriedTask()) {
         return false;
     }
     if (mDbFile.IsLoading()) {
@@ -135,9 +135,9 @@ bool EnemyQuarkFirst::Query() {
     mStatus.mImmuneCondition |= 0x10000;
     mStatus.mImmuneCondition |= 0x209;
     mStatus.mImmuneCondition |= 0x3800000;
-    if (mUnk1438 != 0) {
-        mUnk1438->SetTaskPause(0);
-        mUnk1438->FreezeTask();
+    if (mGimmick != 0) {
+        mGimmick->SetTaskPause(0);
+        mGimmick->FreezeTask();
     }
     vfunc61();
     mStatus.LearnSkill(2);
@@ -211,14 +211,14 @@ void EnemyQuarkFirst::LoopExecute() {
         mAIData.mTarget = PlayerManager::instance_->GetCharaTop();
     }
     if (mCtrlMode == 6) {
-        switch (mUnk560) {
+        switch (mCtrlModeSub) {
         case 10:
             if (mActionMode != 1) {
-                mUnk598 = 0;
-                mUnk59D = 0;
-                mUnk59C = 0;
+                mHitCount = 0;
+                mIsMultiAttack = 0;
+                mIsAttackNext = 0;
                 mUnk59F = 1;
-                mUnk590 = BattleTask::instance_->GetHitId();
+                mHitId = BattleTask::instance_->GetHitId();
                 const db::Skill* skill = db::GetSkill(229);
                 mPrevSkill = mSkill;
                 mSkill = skill;
@@ -290,28 +290,28 @@ void EnemyQuarkFirst::DamagedSub(AttackInfo& info) {
         SetActionMode(2);
         atn::Vector3 force = info.mUnk28 * 5.0f;
         force.y = 0.0f;
-        mUnk6B8 = force;
+        mPushVelocity = force;
         return;
     }
     if (mCtrlMode == 6) {
-        if (mUnk560 == 23) {
-            StartDamageReaction(mUnk6B8, -1);
+        if (mCtrlModeSub == 23) {
+            StartDamageReaction(mPushVelocity, -1);
         }
-        if (mUnk560 == 10 && mActionMode != 1) {
-            mUnk590 = BattleTask::instance_->GetHitId();
-            mUnk594 = 8;
-            mUnk59C = 0;
-            mUnk59D = 0;
+        if (mCtrlModeSub == 10 && mActionMode != 1) {
+            mHitId = BattleTask::instance_->GetHitId();
+            mRestHitNum = 8;
+            mIsAttackNext = 0;
+            mIsMultiAttack = 0;
             mUnk59F = 1;
             mUnk59E = 0;
-            mUnk5A0 = 1.0f;
+            mAttackPowerRate = 1.0f;
             mTarget = mAIData.mTarget;
-            mUnk598 = 0;
+            mHitCount = 0;
             SetProgramControl(new (MEMORY_TAG_3, "", "", 0)
                                   chr::ControlAttackLastOne(this, -info.mUnk28, mTarget, 10, mCounterAttack));
             mModel.SetMotionFrame(0, 12.0f);
         }
-        if ((mUnk560 >= 22 && mUnk560 <= 23) || mUnk560 == 10) {
+        if ((mCtrlModeSub >= 22 && mCtrlModeSub <= 23) || mCtrlModeSub == 10) {
             SetActionMode(0);
         }
     }
@@ -360,14 +360,14 @@ void EnemyQuarkFirst::SetActionMode(int mode) {
         mAction.mEnableControlMotion = 1;
         break;
     case 6:
-        mUnk12A7_20 = mStance == 1;
+        mGuard = mStance == 1;
         mModel.mUnk34C = 1;
         mModel.mMotionSets[0].mUnk20 = 1.0f;
         mModel.mMotionSets[0].mSpeed = 1.0f;
         mModel.SetMotion(0, 326, 0.0f, 1, 0, 0.1f, 1);
         break;
     case 7:
-        mUnk12A7_20 = 0;
+        mGuard = 0;
         mTarget = mAIData.mTarget;
         mAIData.mPointMove.SetTarget(mTarget, mPosition, 0);
         mAIData.mPointMove.mUnk28 = 30.0f;
@@ -375,17 +375,17 @@ void EnemyQuarkFirst::SetActionMode(int mode) {
         mAction.mEnableControlMotion = 1;
         break;
     case 1:
-        mUnk12A7_20 = 0;
-        mUnk590 = BattleTask::instance_->GetHitId();
-        mUnk594 = 8;
-        mUnk598 = 0;
-        mUnk59C = 0;
-        mUnk59D = 0;
+        mGuard = 0;
+        mHitId = BattleTask::instance_->GetHitId();
+        mRestHitNum = 8;
+        mHitCount = 0;
+        mIsAttackNext = 0;
+        mIsMultiAttack = 0;
         mUnk59F = 0;
-        mUnk5A0 = 1.0f;
+        mAttackPowerRate = 1.0f;
         mUnk59E = 0;
         mTarget = mAIData.mTarget;
-        if (!mTarget->mUnk12A7_20 && mTarget->IsEnableKyoro()) {
+        if (!mTarget->mGuard && mTarget->IsEnableKyoro()) {
             atn::Vector3 direction = mTarget->mPosition - mPosition;
             direction.y = 0.0f;
             direction.Normalize();
@@ -394,10 +394,10 @@ void EnemyQuarkFirst::SetActionMode(int mode) {
         } else {
             fn_8015783C(mNormalAttack, mTarget->mPosition, 0.0f);
         }
-        mUnk598 = 0;
+        mHitCount = 0;
         break;
     case 8: {
-        mUnk12A7_20 = 0;
+        mGuard = 0;
         mTarget = mAIData.mTarget;
         TurnToTarget(1.0f, 0.0f);
         atn::Vector3 position = mTarget->mPosition;
@@ -422,7 +422,7 @@ void EnemyQuarkFirst::SetActionMode(int mode) {
             fn_80168F3C();
             NotifyEvent(mFullGuardActNotifyFlag);
         }
-        mUnk12A7_20 = 0;
+        mGuard = 0;
         mModel.mUnk34C = 1;
         mModel.mMotionSets[0].mUnk20 = 1.0f;
         mModel.mMotionSets[0].mSpeed = 1.0f;
@@ -438,15 +438,15 @@ void EnemyQuarkFirst::SetActionMode(int mode) {
         StartWarpEffect();
         break;
     case 11:
-        mUnk590 = BattleTask::instance_->GetHitId();
-        mUnk594 = 8;
-        mUnk598 = 0;
-        mUnk59C = 0;
-        mUnk59D = 0;
+        mHitId = BattleTask::instance_->GetHitId();
+        mRestHitNum = 8;
+        mHitCount = 0;
+        mIsAttackNext = 0;
+        mIsMultiAttack = 0;
         mUnk59F = 0;
         mUnk59E = 0;
-        mUnk5A0 = 1.0f;
-        mUnk12A7_20 = 0;
+        mAttackPowerRate = 1.0f;
+        mGuard = 0;
         mTarget = mAIData.mTarget;
         TurnToTarget(1.0f, 0.0f);
         mModel.mUnk34C = 1;
@@ -666,7 +666,7 @@ void EnemyQuarkFirst::vfunc64() {
                     TurnToTarget(0.2f, 0.0f);
                 }
                 if (mModel.GetMotionFrame(0) >= 21.0f && mModel.GetMotionFrame(0) <= 25.0f) {
-                    BattleTask::instance_->Attack(this, mPikeSkill, mUnk590, 0.0f, 30, -1);
+                    BattleTask::instance_->Attack(this, mPikeSkill, mHitId, 0.0f, 30, -1);
                 }
             } else if (mAction.mState == 1) {
                 if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
@@ -752,22 +752,22 @@ void EnemyQuarkFirst::vfunc64() {
                 mAction.mUnk10_80 = 1;
             }
             if (fn_80158CA4()) {
-                if (mControl && mControl->VFunc10() > mUnk598) {
-                    mUnk598 = mControl->VFunc10();
-                    mUnk594 = 8;
-                    mUnk590 = BattleTask::instance_->GetHitId();
+                if (mControl && mControl->VFunc10() > mHitCount) {
+                    mHitCount = mControl->VFunc10();
+                    mRestHitNum = 8;
+                    mHitId = BattleTask::instance_->GetHitId();
                 }
                 CalcBaseMatrix();
-                if (mUnk560 == 141 && mModel.GetMotionNo(0) == 366 && mControl->VFunc10() == 0 &&
-                    !mTarget->mUnk12A7_20) {
+                if (mCtrlModeSub == 141 && mModel.GetMotionNo(0) == 366 && mControl->VFunc10() == 0 &&
+                    !mTarget->mGuard) {
                     if (IsHit(mTarget, db::GetSkill(227)) &&
-                        !(mTarget->mCtrlMode == 6 && mTarget->mUnk560 == 142)) {
+                        !(mTarget->mCtrlMode == 6 && mTarget->mCtrlModeSub == 142)) {
                         mTarget->SetProgramControl(new (MEMORY_TAG_3, "", "", 0) chr::ControlDamageLastOne(
                             mTarget, GetFront(), 9));
                         mTarget->mModel.SetMotionFrame(0, mModel.GetMotionFrame(0));
                     }
                 }
-                if (BattleTask::instance_->Attack(this, mSkill, mUnk590, 0.0f, 30, -1) > 0 && mStance == 0) {
+                if (BattleTask::instance_->Attack(this, mSkill, mHitId, 0.0f, 30, -1) > 0 && mStance == 0) {
                     NotifyEvent(mPowerHitHitNotifyFlag);
                 }
             }
@@ -776,8 +776,8 @@ void EnemyQuarkFirst::vfunc64() {
         case 8: {
             GameCamera* camera = &GameTask::Order()->mCamera;
             if (mCtrlMode == 6) {
-                if (mUnk560 == 13) {
-                } else if (mUnk560 == 14) {
+                if (mCtrlModeSub == 13) {
+                } else if (mCtrlModeSub == 14) {
                     atn::Vector3 position = mPosition;
                     position.y += 15.0f;
                     if (mCameraActive == 0) {
@@ -854,7 +854,7 @@ int EnemyQuarkFirst::GetMagicGuardType(CharaTask* attacker, const db::Skill* ski
         if (mCtrlMode != 6) {
             return 2;
         }
-        return mUnk560 == 10 ? 3 : 1;
+        return mCtrlModeSub == 10 ? 3 : 1;
     }
     return 0;
 }

@@ -60,7 +60,7 @@ private:
     void UpdateParts();   // shows the parts of mOptions
 
 public:
-    int mKind;                                          // +0x000, EquipParam::mCategory, index in CharaTask::mUnk680
+    int mKind;                                          // +0x000, EquipParam::mCategory, index in CharaTask::mProtectorParts
     int mNumber;                                        // +0x004, EquipParam::mNumber, or -1
     int mSlot;                                          // +0x008, for Inventory::GetProtectorEditParam
     int mHidden;                                        // +0x00C

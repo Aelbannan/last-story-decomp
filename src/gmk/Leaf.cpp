@@ -250,7 +250,7 @@ void Leaf::fn_80401BF0() {
 }
 
 void Leaf::fn_80401E50(CharaTask* chara) {
-    bool isAttack = (chara->mCtrlMode == 6 && chara->mUnk560 >= 4 && chara->mUnk560 < 12);
+    bool isAttack = (chara->mCtrlMode == 6 && chara->mCtrlModeSub >= 4 && chara->mCtrlModeSub < 12);
     isAttack &= (chara->mActionMode == 1);
     isAttack &= chara->fn_80158CA4();
 

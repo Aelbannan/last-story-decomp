@@ -101,14 +101,14 @@ inline float Em316LastLaser::GetDistance(CharaTask* chara, const char* nodeName)
 }
 
 inline void Em316LastLaser::UpdateColliCapsule() {
-    mUnk614.mRadius = mUnk5B0;
-    mUnk614.mCenter = mPosition + mUnk5A4;
-    mUnk614.mCenter.y += mUnk614.mRadius;
+    mColliSphere.mRadius = mCollisionRadius;
+    mColliSphere.mCenter = mPosition + mColliOffset;
+    mColliSphere.mCenter.y += mColliSphere.mRadius;
     atn::Vector3 start;
     atn::Vector3 end;
     start = end = mPosition;
     end.y += 0.1f;
-    mColliCapsule.Set(start, end, mUnk5B0);
+    mColliCapsule.Set(start, end, mCollisionRadius);
 }
 
 // The names of the next three are descriptive.
@@ -226,7 +226,7 @@ inline void Em316LastLaser::StartFall() {
     mActionMode = 2;
     SetControlMode(3);
     atn::EffectManager::instance_->GroupClear(this, 1000, 0);
-    mFallMove = mUnk6B8.GetNormalize() * 2.0f;
+    mFallMove = mPushVelocity.GetNormalize() * 2.0f;
     mFallMove.y *= 0.5f;
     if (mFallMove.y > 0.0f) {
         mFallMove.y = 0.0f;
@@ -296,9 +296,9 @@ void Em316LastLaser::fn_8031CA30() {
             if (entry.mOwner != 0 && (entry.mOwner->GetFlags() & 2) == 2) {
                 const db::Skill* skill = db::GetSkill(1902);
                 CharaTask* chara = (CharaTask*)entry.mOwner->GetOwner();
-                if (!chara->IsIgnoreHit(mUnk590, skill)) {
+                if (!chara->IsIgnoreHit(mHitId, skill)) {
                     atn::Vector3 rotation = atn::GetRotationFromDirection(-direction);
-                    BattleTask::instance_->fn_800FDB20(this, chara, 0, skill, mUnk590, entry.mPosition, mLaserDirection, 0.1f,
+                    BattleTask::instance_->fn_800FDB20(this, chara, 0, skill, mHitId, entry.mPosition, mLaserDirection, 0.1f,
                                                        15);
                     BattleTask::instance_->fn_80101434(entry.mPosition, rotation, skill->mHitEffectType, 0);
                     atn::SE::Play("SE_BTCOM_006", entry.mPosition, 1.0f, 0, -1);
@@ -311,7 +311,7 @@ void Em316LastLaser::fn_8031CA30() {
 void Em316LastLaser::fn_8031D27C() {
     mUnk14BC = 0;
     mActionTimer = 0;
-    mUnk590 = BattleTask::instance_->GetHitId();
+    mHitId = BattleTask::instance_->GetHitId();
 }
 
 void Em316LastLaser::fn_8031D2BC() {

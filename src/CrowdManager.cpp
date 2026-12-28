@@ -211,7 +211,7 @@ void CrowdManager::fn_801EB188() {
         int typeNo = person->mTypeNo;
         NpcTask* npc = NpcTask::SetTask(this, (*mTypes)[typeNo].mId);
         npc->SetTaskPause(1);
-        npc->fn_80154654(npc->mUnkC50, (*mTypes)[typeNo].mUnk04);
+        npc->fn_80154654(npc->mAiType, (*mTypes)[typeNo].mUnk04);
         npc->mMoveSpeed = (*mTypes)[typeNo].mUnk10;
         npc->mAIData.mUnkB4 = (*mTypes)[typeNo].mCharaId;
         npc->mUnk142C = typeNo;
@@ -241,7 +241,7 @@ void CrowdManager::fn_801EB188() {
         npc->mAIData.mUnk08 = npc->mAIData.mPointMove.mNow;
         npc->SetControlMode(2);
         npc->mUnk54C |= 0x20;
-        npc->mUnk56C = 0.06f;
+        npc->mTurnRate = 0.06f;
         npc->SetTaskPause(0);
         person->mUnk30 = npc;
     }

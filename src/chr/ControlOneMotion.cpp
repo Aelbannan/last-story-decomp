@@ -8,7 +8,7 @@ namespace chr {
 
 ControlOneMotion::ControlOneMotion(CharaTask* owner, int motionNo, int a, int b, float c, float d)
     : ControlBase(owner), mUnk0C(a), mUnk10(0), mUnk14(0) {
-    mOwner->mUnk560 = 0x27;
+    mOwner->mCtrlModeSub = 0x27;
     atn::Model& model = mOwner->mModel;
     model.mUnk34C = 1;
     model.mMotionSets[0].mUnk20 = 1.0f;
@@ -22,10 +22,10 @@ ControlOneMotion::ControlOneMotion(CharaTask* owner, int motionNo, int a, int b,
     if (a != 0 && b > 0) {
         mUnk10 = b;
     }
-    mOwner->ClearUnk580();
-    mOwner->ClearUnk12BC();
-    mOwner->SetUnk570(0.0f);
-    mOwner->SetUnk574(atn::constant::VEC3_ZERO);
+    mOwner->ClearTwist();
+    mOwner->ClearUpperRandomMotion();
+    mOwner->SetInertia(0.0f);
+    mOwner->SetVelocity(atn::constant::VEC3_ZERO);
 }
 
 int ControlOneMotion::VFunc01() {
@@ -44,17 +44,17 @@ int ControlOneMotion::VFunc01() {
 
 ControlOneMotionTarget::ControlOneMotionTarget(CharaTask* owner, int motionNo, const atn::Matrix3x4* target, int a)
     : ControlBase(owner), mUnk08(target) {
-    mOwner->mUnk560 = 0x27;
+    mOwner->mCtrlModeSub = 0x27;
     atn::Model& model = mOwner->mModel;
     model.mUnk34C = 1;
     model.mMotionSets[0].mUnk20 = 1.0f;
     model.SetMotion(0, motionNo, 0.0f, a, 0, 0.1f, 1);
     model.SetMotionSpeed(0, 1.0f);
     model.ClearMotion(3, 0.0f);
-    mOwner->ClearUnk580();
-    mOwner->ClearUnk12BC();
-    mOwner->SetUnk570(0.0f);
-    mOwner->SetUnk574(atn::constant::VEC3_ZERO);
+    mOwner->ClearTwist();
+    mOwner->ClearUpperRandomMotion();
+    mOwner->SetInertia(0.0f);
+    mOwner->SetVelocity(atn::constant::VEC3_ZERO);
 }
 
 int ControlOneMotionTarget::VFunc01() {
@@ -80,17 +80,17 @@ int ControlOneMotionTarget::VFunc01() {
 
 ControlOneMotionTransition::ControlOneMotionTransition(CharaTask* owner, int motionNo, const atn::Vector3& a)
     : ControlBase(owner), mUnk14(a) {
-    mOwner->mUnk560 = 0x27;
+    mOwner->mCtrlModeSub = 0x27;
     atn::Model& model = mOwner->mModel;
     model.mUnk34C = 1;
     model.mMotionSets[0].mUnk20 = 1.0f;
     model.SetMotion(0, motionNo, 0.0f, 0, 0, 0.1f, 1);
     model.SetMotionSpeed(0, 1.0f);
     model.ClearMotion(3, 0.0f);
-    mOwner->ClearUnk580();
-    mOwner->ClearUnk12BC();
-    mOwner->SetUnk570(0.0f);
-    mOwner->SetUnk574(atn::constant::VEC3_ZERO);
+    mOwner->ClearTwist();
+    mOwner->ClearUpperRandomMotion();
+    mOwner->SetInertia(0.0f);
+    mOwner->SetVelocity(atn::constant::VEC3_ZERO);
     mUnk08 = mOwner->mPosition;
 }
 
