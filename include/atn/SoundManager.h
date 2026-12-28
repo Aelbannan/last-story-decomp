@@ -57,10 +57,10 @@ public:
     void SetPauseCategory(int category, int pause, unsigned int flags, int fadeFrames);  // 0x800CFBA0, name descriptive
     void StopOwner(const void* owner, int fadeFrames);  // 0x800CFD18, name descriptive: stops the sounds of one owner
 
-    const SoundParam* GetPlayerParam(int player) const;  // 0x800CFDA0
-    const SoundParam* fn_800CFDC8(int category) const;  // 0x800CFDC8
-    void SetCategoryParam(const SoundParam& param);   // 0x800CFDF0, name descriptive: sets the parameters of the category param.mId
-    void SetScopeParam(const SoundParam& param);      // 0x800CFFB8, name descriptive: the same for a scope
+    const ParamBase* GetPlayerParam(int player) const;  // 0x800CFDA0
+    const ParamBase* fn_800CFDC8(int category) const;  // 0x800CFDC8
+    void SetCategoryParam(const ParamBase& param);    // 0x800CFDF0, name descriptive: sets the parameters of the category param.mId
+    void SetScopeParam(const ParamBase& param);       // 0x800CFFB8, name descriptive: the same for a scope
     void SetPlayerVolume(int player, float volume, int fadeFrames);  // 0x800D0240, name descriptive
     void SetCategoryVolume(int category, float volume, int fadeFrames);  // 0x800D03AC, name descriptive
     void SetScopeVolume(int scope, float volume, int fadeFrames);  // 0x800D0518, name descriptive
@@ -88,31 +88,31 @@ private:
     static void OnChangeScopeParam(void* listener, void* value);     // 0x800CC518, name descriptive
 
     // The names of the next two are descriptive.
-    SoundParam* FindPlayerParam(int player) {
+    ParamBase* FindPlayerParam(int player) {
         if (player < 0 || PLAYER_MAX <= player) {
             return 0;
         }
         return &mPlayerParam[player];
     }
-    const SoundParam* FindPlayerParam(int player) const {
+    const ParamBase* FindPlayerParam(int player) const {
         if (player < 0 || PLAYER_MAX <= player) {
             return 0;
         }
         return &mPlayerParam[player];
     }
-    SoundParam* GetCategoryParam(int category) {
+    ParamBase* GetCategoryParam(int category) {
         if (category < 0 || CATEGORY_MAX <= category) {
             return 0;
         }
         return &mCategoryParam[category];
     }
-    const SoundParam* GetCategoryParam(int category) const {
+    const ParamBase* GetCategoryParam(int category) const {
         if (category < 0 || CATEGORY_MAX <= category) {
             return 0;
         }
         return &mCategoryParam[category];
     }
-    SoundParam* GetScopeParam(int scope) {
+    ParamBase* GetScopeParam(int scope) {
         if (scope < 0 || SCOPE_MAX <= scope) {
             return 0;
         }
@@ -120,7 +120,7 @@ private:
     }
 
     void StopCore(const SoundCore* core);  // inlined in 0x800D0C1C, name descriptive
-    void SetPlayerParam(const SoundParam& param);
+    void SetPlayerParam(const ParamBase& param);
     void SetPlayerMute(int player, int mute);
     void SetPlayerPitch(int player, float pitch);
     void SetPlayerLpf(int player, float lpf);
@@ -149,12 +149,12 @@ public:
     int mLastCoreNo;                               // +0x2A0C: index of the core used last
     int mOutputMode;                               // +0x2A10: "OutputMode", also set by BootTask
     float mMasterVolume;                           // +0x2A14: "MasterVolume"
-    SoundParam mPlayerParam[PLAYER_MAX];           // +0x2A18
-    SoundParam mPlayerParamSave[PLAYER_MAX];       // +0x2AD8
-    SoundParam mCategoryParam[CATEGORY_MAX];       // +0x2B98
-    SoundParam mCategoryParamSave[CATEGORY_MAX];   // +0x2E98
-    SoundParam mScopeParam[SCOPE_MAX];             // +0x3198
-    SoundParam mScopeParamSave[SCOPE_MAX];         // +0x3318
+    ParamBase mPlayerParam[PLAYER_MAX];            // +0x2A18
+    ParamBase mPlayerParamSave[PLAYER_MAX];        // +0x2AD8
+    ParamBase mCategoryParam[CATEGORY_MAX];        // +0x2B98
+    ParamBase mCategoryParamSave[CATEGORY_MAX];    // +0x2E98
+    ParamBase mScopeParam[SCOPE_MAX];              // +0x3198
+    ParamBase mScopeParamSave[SCOPE_MAX];          // +0x3318
     int mEnabled;                                  // +0x3498: "Enabled"
     int mStreamEnabled;                            // +0x349C: "StreamEnabled"
     int m3DSoundEnabled;                           // +0x34A0: "Enabled" of "3DSound", selects 0x800C97F8 in 0x8004AFAC

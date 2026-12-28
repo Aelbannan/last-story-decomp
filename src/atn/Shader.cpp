@@ -16,8 +16,8 @@ Shader::Shader(LH_Model* model, const MaterialChunk* chunk) : mChunk(chunk) {
     mSlotNo.Create(mChunk->mTextureNameNum, MEMORY_TAG_6, "");
     for (unsigned int i = 0; i < mSlots.size(); i++) {
         const char* name = mChunk->mTextureNames[i];
-        MaterialTexture::Type type = MaterialTexture::FindType(name);
-        if (type == MaterialTexture::TYPE_NONE) {
+        TextureType type = MaterialTexture::FindType(name);
+        if (type == TEXTURE_TYPE_NONE) {
             char text[256];
             sprintf(text, "Shader '%s' has invalid texture '%s'\n", mChunk->mName, name);
             text[255] = 0;

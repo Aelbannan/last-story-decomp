@@ -275,7 +275,7 @@ _APPROVED_LINES = {
     # Sums of weighted matrices: whole functions with whole matrices loaded by psq_lux and psq_lu and scaled by ps_muls0
     # (0x80099F74, 0x8009A018), which no C++ makes.
     "src/atn/ModelCalcMatrix.cpp": re.compile(
-        r"^(?:asm void BlendMatricesPS\(register const MatrixBlend<[23]>\* blend, "
+        r"^(?:asm void BlendMatricesPS\(register const MatrixWeightT<[23]>\* blend, "
         r"register const Matrix3x4\* matrices,"
         r"|\s+register Matrix3x4\* out, register int count\) \{)\s*$"
     ),
@@ -427,12 +427,12 @@ _RECORD_VOID_POINTERS = {
     # mSceneCallback is atn::Scene *(*)(atn::Sphere, void *) (0x807901D8); SetSceneCallback stores the void* for it (+0x314).
     "include/atn/RenderManager.h": re.compile(
         r"^\s*(?:typedef boost::function<void\(void\*\)> Function;"
-        r"|FrameCallback\(Function function = Function\(\), void\* arg = 0\);|void\* mArg;"
-        r"|void (?:SetFrameBeginCallback|SetLayersEndCallback)\(FrameCallback::Function function, void\* arg\) \{"
+        r"|FrameCallbackEntry\(Function function = Function\(\), void\* arg = 0\);|void\* mArg;"
+        r"|void (?:SetFrameBeginCallback|SetLayersEndCallback)\(FrameCallbackEntry::Function function, void\* arg\) \{"
         r"|void SetSceneCallback\(SceneCallback callback, void\* arg\) \{|void\* mSceneCallbackParam;)"
     ),
     "src/atn/RenderManager.cpp": re.compile(
-        r"^RenderManager::FrameCallback::FrameCallback\(Function function, void\* arg\) :"
+        r"^RenderManager::FrameCallbackEntry::FrameCallbackEntry\(Function function, void\* arg\) :"
     ),
     "src/main.cpp": re.compile(r"^static void (?:OnFrameStart|OnFrameEnd)\(void\*\) \{"),
     # Texture of a character of the console's font, whose type the library gives: OSGetFontTexture(const char*, void**, ...)
@@ -459,13 +459,13 @@ _RECORD_VOID_POINTERS = {
 # with the table of 0x8074ED24, and the commands follow each other in the script file without padding.
 _BYTE_STEP_LINES = {
     "src/GameEventScript.cpp": re.compile(
-        r"^\s*return \(const gs::ScriptCommand\*\)\(\(const char\*\)command \+ sCommandSizes\[command->mId\]\);\s*$"
+        r"^\s*return \(const gs::Command\*\)\(\(const char\*\)command \+ sCommandSizes\[command->mId\]\);\s*$"
     ),
     # The commands follow behind the EventScript in the file. 0x8039CCD0, 0x8039DB2C, 0x8039E328 and 0x8039EBB8 match with
     # the offset in bytes; "this + 1", "&this[1]" and an array of length 0 at the end all give other code.
     "include/gs/EventScript.h": re.compile(
-        r"^\s*const ScriptCommand\* GetCommands\(\) const \{ "
-        r"return \(const ScriptCommand\*\)\(\(const char\*\)this \+ sizeof\(EventScript\)\); \}\s*$"
+        r"^\s*const Command\* GetCommands\(\) const \{ "
+        r"return \(const Command\*\)\(\(const char\*\)this \+ sizeof\(EventScript\)\); \}\s*$"
     ),
 }
 

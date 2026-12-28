@@ -6,29 +6,30 @@
 #include "atn/LocatorFile.h"
 #include "atn/Material.h"
 #include "atn/ModelChunk.h"
-#include "atn/MotionChunk.h"
+#include "atn/AnimationChunk.h"
 #include "atn/OccluderChunk.h"
 #include "atn/SceneChunk.h"
 
 namespace atn {
 
-// Values that the user gave to a node. The class name is in LastWorld_tools.rso, the names of the members are descriptive.
-struct UserDataChunk {
-    struct Entry {
-        int mUnk00;     // +0x00, never used
-        char* mUnk04;   // +0x04
-        int mUnk08[2];  // +0x08, never used
-        char* mUnk10;   // +0x10
-    };
-
-    ChunkHeader mHeader;  // +0x00
-    int mCount;           // +0x10
-    Entry mEntries[1];    // +0x14: mCount entries
+// Value that the user gave to a node. The name is in LastWorld_tools.rso, assigned by elimination.
+struct UserDataEntry {
+    int mUnk00;     // +0x00, never used
+    char* mUnk04;   // +0x04
+    int mUnk08[2];  // +0x08, never used
+    char* mUnk10;   // +0x10
 };
 
-void ChunkFile::FixMotionNode(const ChunkHeader* header, MotionNode* node) {
+// All values of a node. The class name is in LastWorld_tools.rso, the names of the members are descriptive.
+struct UserDataChunk {
+    ChunkHeader mHeader;        // +0x00
+    int mCount;                 // +0x10
+    UserDataEntry mEntries[1];  // +0x14: mCount entries
+};
+
+void ChunkFile::FixAnimationNode(const ChunkHeader* header, AnimationNodeChunk* node) {
     node->mName = FixPointer(node->mName);
-    node->mCurves = (MotionCurve*)(node + 1);
+    node->mCurves = (AnimationCurve*)(node + 1);
     int count = 0;
     for (int i = 0; i < 3; i++) {
         if (node->mFlags & (1 << i)) {
@@ -55,7 +56,7 @@ void ChunkFile::FixScene(const ChunkHeader* header, SceneChunk* scene) {
     }
 }
 
-inline void ChunkFile::FixLocator(Locator* locator) const {
+inline void ChunkFile::FixLocator(LocatorNode* locator) const {
     locator->mName = FixUnaligned(locator->mName);
     locator->mParam = FixUnaligned(locator->mParam);
     for (int j = 0; j < locator->mParamNum; j++) {
@@ -65,7 +66,7 @@ inline void ChunkFile::FixLocator(Locator* locator) const {
 
 void ChunkFile::FixLocatorFile(const ChunkHeader* header, LocatorFile* file) {
     bool isLocs = header->mType == LocatorFile::KIND_LOCS;
-    file->mLocators = (Locator*)(file + 1);
+    file->mLocators = (LocatorNode*)(file + 1);
     file->mTextureName = FixUnaligned(file->mTextureName);
     if (isLocs) {
         for (int i = 0; i < file->mCount; i++) {
@@ -110,7 +111,7 @@ void ChunkFile::FixModel(const ChunkHeader* header, ModelChunk* model) {
     }
 }
 
-void ChunkFile::FixMatrixPalette(const ChunkHeader* header, MatrixPalette* palette) {
+void ChunkFile::FixMatrices(const ChunkHeader* header, MatrixChunk* palette) {
     palette->mRigids = FixPointer(palette->mRigids);
     palette->mBlend2s = FixPointer(palette->mBlend2s);
     palette->mBlend3s = FixPointer(palette->mBlend3s);
@@ -130,7 +131,7 @@ void ChunkFile::FixMesh(const ChunkHeader* header, MeshChunk* mesh) {
 }
 
 void ChunkFile::FixUserData(const ChunkHeader* header, UserDataChunk* data) {
-    UserDataChunk::Entry* entries = data->mEntries;
+    UserDataEntry* entries = data->mEntries;
     for (int i = 0; i < data->mCount; i++) {
         entries[i].mUnk04 = FixPointer(entries[i].mUnk04);
         entries[i].mUnk10 = FixPointer(entries[i].mUnk10);
@@ -139,13 +140,13 @@ void ChunkFile::FixUserData(const ChunkHeader* header, UserDataChunk* data) {
 
 void ChunkFile::FixMaterial(const ChunkHeader* header, MaterialChunk* material) {
     material->mName = FixPointer(material->mName);
-    material->mSamplers = FixPointer(material->mSamplers);
+    material->mTexMaps = FixPointer(material->mTexMaps);
     for (int i = 0; i < material->mTexMapNum; i++) {
-        material->mSamplers[i] = FixPointer(material->mSamplers[i]);
+        material->mTexMaps[i] = FixPointer(material->mTexMaps[i]);
     }
-    material->mTexCoordGens = FixPointer(material->mTexCoordGens);
+    material->mTexCoords = FixPointer(material->mTexCoords);
     for (int i = 0; i < material->mTexCoordNum; i++) {
-        material->mTexCoordGens[i] = FixPointer(material->mTexCoordGens[i]);
+        material->mTexCoords[i] = FixPointer(material->mTexCoords[i]);
     }
     material->mTexMatrices = FixPointer(material->mTexMatrices);
     for (int i = 0; i < material->mTexMatrixNum; i++) {

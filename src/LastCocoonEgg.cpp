@@ -647,8 +647,8 @@ void LastCocoonEgg::UpdateAction7() {
                 atn::Vector3 target = player->GetModel()->GetNodeMatrix("hips")->GetTranslation();
                 atn::Vector3 direction = (target - GetCenter()).GetNormalize();
                 atn::Vector3 position = GetCenter();
-                atn::ColliEntry entry;
-                atn::ColliSegment segment;
+                atn::ColliResult entry;
+                atn::Segment segment;
                 segment.mStart = position + atn::Vector3(direction) * 30.0f;
                 segment.mEnd = position;
                 if (atn::HitSegmentCapsule(&entry, segment, mColliCapsule.mShape)) {
@@ -671,8 +671,8 @@ void LastCocoonEgg::UpdateAction7() {
                 direction.Transform(atn::RotMatrixZ(2.0f * (float)M_PI * RANDOM_RATE()));
                 direction.Transform(matrix);
                 atn::Vector3 position = GetCenter();
-                atn::ColliEntry entry;
-                atn::ColliSegment segment;
+                atn::ColliResult entry;
+                atn::Segment segment;
                 segment.mStart = position + atn::Vector3(direction) * 50.0f;
                 segment.mEnd = position;
                 if (atn::HitSegmentCapsule(&entry, segment, mColliCapsule.mShape)) {

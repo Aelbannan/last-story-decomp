@@ -194,7 +194,7 @@ void WindyItem::LoopExecute() {
             if (unit.mState != 2) {
                 continue;
             }
-            atn::ColliSegment line;
+            atn::Segment line;
             line.mStart = game->mCamera.mCamera.GetPosition();
             line.mEnd = game->mCamera.mCamera.GetTarget();
             line.mEnd -= line.mStart;
@@ -443,7 +443,7 @@ void WindyItem::StartUnit(FlyingItem* unit) {
     } else {
         playerPosition = atn::RenderManager::Order()->GetCamera().GetPosition();
     }
-    atn::ColliSegment line;
+    atn::Segment line;
     line.mStart = mWindBox->mPosition;
     line.mEnd = line.mStart + mWindBox->mDirection * depth;
     atn::Vector3 nearest = atn::GetNearestPoint(line.mStart, line.mEnd, playerPosition);

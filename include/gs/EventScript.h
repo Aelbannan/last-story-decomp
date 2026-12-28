@@ -6,7 +6,8 @@ namespace gs {
 
 // One command of an event script. Every command starts with these two words, its own arguments follow. The size of a
 // command depends only on its number (table at 0x8074ED24). The names of the commands are in the table at 0x8074EB18.
-struct ScriptCommand {
+// The name of the type is in LastWorld_tools.rso (std::vector<gs::Command*>), assigned by its use.
+struct Command {
     enum { FLAG_SKIP = 1 };  // the command is not executed (0x8039D0B4)
 
     bool IsSkipped() const { return (mFlags & FLAG_SKIP) == FLAG_SKIP; }
@@ -15,8 +16,9 @@ struct ScriptCommand {
     unsigned int mFlags;  // +0x04
 };
 
-// Test of a flag, sizeof 0x14 (0x80398648).
-struct ScriptCondition {
+// Test of a flag that starts a page, sizeof 0x14 (0x80398648). The name is in LastWorld_tools.rso, assigned by
+// elimination.
+struct EventBootCondition {
     int mType;       // +0x00, 0 local flag, 1 global flag, below 0: the page was not run yet
     int mIndex;      // +0x04
     int mValueType;  // +0x08, 1 local flag, 2 global flag, 3 random number, else mValue itself
@@ -47,13 +49,13 @@ struct EventScript {
 
     // The number of the commands; the name is descriptive.
     unsigned int GetCommandCount() const { return mCommandCount; }
-    const ScriptCommand* GetCommands() const { return (const ScriptCommand*)((const char*)this + sizeof(EventScript)); }
+    const Command* GetCommands() const { return (const Command*)((const char*)this + sizeof(EventScript)); }
 
     int mId;                         // +0x00
     int mSceneMin;                   // +0x04, first and last number of the chapter the page is for, 0 and 0 for all
     int mSceneMax;                   // +0x08
     int mTrigger;                    // +0x0C
-    ScriptCondition mConditions[8];  // +0x10
+    EventBootCondition mConditions[8];  // +0x10
     int mConditionCount;             // +0xB0
     int mUnkB4;                      // +0xB4, never used
     int mFlags;                      // +0xB8

@@ -311,7 +311,7 @@ void SwingObject::SelectSwing() {
     }
 }
 
-SwingObjectInstance::SwingObjectInstance(int id, int no, const atn::Locator* locator, int flags)
+SwingObjectInstance::SwingObjectInstance(int id, int no, const atn::LocatorNode* locator, int flags)
     : mInstance(atn::ModelInstanceEntry::GetEntry(GetFileName(id))),
       mLoadStep(0),
       mLocator(locator),
@@ -363,7 +363,7 @@ int SwingObjectInstance::QuerySwing() {
 }
 
 void SwingObjectInstance::UpdateSwing() {
-    const atn::Locator* locator = mLocator;
+    const atn::LocatorNode* locator = mLocator;
     if ((atn::RenderManager::instance_->mCamera.GetPosition() - locator->mPosition).GetSquareLength() >
         300.0f * 300.0f) {
         return;

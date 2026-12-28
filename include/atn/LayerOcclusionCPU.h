@@ -18,8 +18,8 @@ class LayerOcclusionCPU : public IRenderLayer {
 public:
     LayerOcclusionCPU();                    // 0x800B3A94
     virtual ~LayerOcclusionCPU();           // slot 0 0x800B3C3C
-    virtual void Prepare(RenderNode* list);  // slot 2 0x800B3F40, resets every level when the list is empty
-    virtual void Render(RenderNode* list);  // slot 3 0x800B3CC8
+    virtual void Prepare(RenderCommand* list);  // slot 2 0x800B3F40, resets every level when the list is empty
+    virtual void Render(RenderCommand* list);  // slot 3 0x800B3CC8
     virtual void Begin();                   // slot 5 0x800B4054
     virtual void End();                     // slot 6 0x800B4134
 

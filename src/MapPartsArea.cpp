@@ -355,7 +355,7 @@ void MapPartsArea::ParseFile() {
         } else if (strcmp(word, "MODEL") == 0) {
         } else if (strcmp(word, "MODEL_MAT_COLOR") == 0) {
             if (area != 0) {
-                ModelColor color;
+                MapArea::MatColorInfo color;
                 color.mNameCrc =
                     atn::crc32(atn::FileGetNameWithoutExtension(atn::FileGetLeaf(csv.GetNextCell())).c_str());
                 ReadColor(color.mColor, csv);

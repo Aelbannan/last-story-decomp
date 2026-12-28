@@ -214,7 +214,7 @@ void MapPartsLocatorSet::CreateBuildings() {
 
     mBuildings.Create(file->mCount, MEMORY_TAG_6);
     for (int i = 0; i < file->mCount; i++) {
-        const atn::Locator* locator = file->GetLocator(i);
+        const atn::LocatorNode* locator = file->GetLocator(i);
         char path[0x100];
         sprintf(path, "data/building/%s.building", locator->mParam->mText);
         if (file->mKind == atn::LocatorFile::KIND_LOCS) {

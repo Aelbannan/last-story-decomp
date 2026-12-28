@@ -89,7 +89,7 @@ ControlChant::ControlChant(CharaTask* owner, CharaTask* target, const atn::Vecto
     mBasePosition = mOwner->GetPosition();
     mTarget = target;
     mChantTime = time;
-    atn::ColliEntry entry;
+    atn::ColliResult entry;
     atn::Vector3 start(mOwner->GetPosition());
     atn::Vector3 end(mOwner->GetPosition());
     start.y += 5.0f;

@@ -138,7 +138,7 @@ void Em202MothersSpider::LoopExecute() {
                     for (int i = 0; i < 4; i++) {
                         if (mThreads[i].mActive != 0) {
                             float radius = 0.7f * player->mSkill->mEffect.mRadius;
-                            atn::ColliSegment segment;
+                            atn::Segment segment;
                             atn::Vector3 start = mThreads[i].mChara->GetModel()->GetNodeMatrix("spine")->GetTranslation();
                             atn::Vector3 end = mModel.GetNodeMatrix("head")->GetTranslation();
                             atn::Vector3 position(player->mPosition);

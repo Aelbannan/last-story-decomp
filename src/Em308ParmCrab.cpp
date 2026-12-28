@@ -305,14 +305,14 @@ void Em308ParmCrab::LoopExecute() {
     }
     bool isOverWater = false;
     if ((mEnableActions & ENABLE_RECOVER) == ENABLE_RECOVER && !IsDead()) {
-        atn::ColliSegment line;
+        atn::Segment line;
         line.mStart = mPosition;
         line.mStart.y += 5.0f;
         line.mEnd = mPosition;
         line.mEnd.y -= 5.0f;
-        atn::ColliEntry entry;
-        if (gColliList->FindSegmentHit(&entry, line.mStart, line.mEnd, 0x80000000, 0, 0) && entry.mTransform != 0) {
-            unsigned int attribute = entry.mTransform->mField00;
+        atn::ColliResult entry;
+        if (gColliList->FindSegmentHit(&entry, line.mStart, line.mEnd, 0x80000000, 0, 0) && entry.mAttribute != 0) {
+            unsigned int attribute = entry.mAttribute->mField00;
             if (attribute == 20 || attribute == 21 || (attribute >= 26 && attribute <= 29)) {
                 isOverWater = true;
             }

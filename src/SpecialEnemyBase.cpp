@@ -232,7 +232,7 @@ bool SpecialEnemyBase::ShowTargetPoint(const TargetPoint& point) {
     GameTask* game = GameTask::instance_;
     if (game->mCamera.mMode == GameCamera::MODE_SHOOT || game->mCamera.mMode == GameCamera::MODE_CONTROL ||
         game->mCamera.mMode == GameCamera::MODE_CROUCH) {
-        atn::ColliSegment line;
+        atn::Segment line;
         line.mStart = game->mCamera.mCamera.GetPosition();
         line.mEnd = game->mCamera.mCamera.GetTarget();
         line.mEnd -= line.mStart;

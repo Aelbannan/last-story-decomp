@@ -271,7 +271,7 @@ int Inventory::AddTreasureBoxItem(int treasureId, int showMessage, int index, co
         no = index;
     }
     if (no >= 0) {
-        const TreasureItem& treasure = boxParam->mItems[no];
+        const db::TBItem& treasure = boxParam->mItems[no];
         for (int i = 0; i < TREASURE_ITEM_NUM; i++) {
             const db::Item* item = db::GetItem(treasure.mItemId);
             if (item == 0) {
@@ -389,7 +389,7 @@ int Inventory::GetTotalItemNum(int id) const {
     int num = GetItemNum(id);
     if (db::IsWeaponItemId(id)) {
         for (unsigned int i = 0; i < PARTY_MAX; i++) {
-            const Equipment& equipment = instance_->GetEquipment(i);
+            const PlayerEquipInfo& equipment = instance_->GetEquipment(i);
             for (int j = 0; j < 2; j++) {
                 const ArmsParam* weapon = GetArmsParam(0, equipment.mWeapon[j].mNumber);
                 if (i == 0 && j == 1) {
@@ -403,7 +403,7 @@ int Inventory::GetTotalItemNum(int id) const {
     }
     if (db::IsArmorItemId(id)) {
         for (unsigned int i = 0; i < PARTY_MAX; i++) {
-            const Equipment& equipment = instance_->GetEquipment(i);
+            const PlayerEquipInfo& equipment = instance_->GetEquipment(i);
             for (int j = 0; j < 2; j++) {
                 const EquipParam* armor = db::GetEquipParam(j, equipment.mArmor[j].mNumber);
                 if (armor != 0 && id == db::GetItemIdByArmor(armor)) {

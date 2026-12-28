@@ -335,7 +335,7 @@ bool ChaserNpc::CheckPlayer() {
         atn::Vector3 front(0.0f, 0.0f, 1.0f);
         front.Transform(atn::RotMatrixY(mRotation.y + mSightControl.mRotation.y));
         if ((float)acos(front.GetNormalize().Dot(direction)) < 0.5f * viewAngle) {
-            atn::ColliEntry entry;
+            atn::ColliResult entry;
             result = !gColliList->FindSegmentHit(&entry, start, end, 0x80000000, 0, 0);
             if (Config::instance_->mChaseNpc.mDrawDebugInfo != 0) {
                 if (!result) {

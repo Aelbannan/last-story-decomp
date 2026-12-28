@@ -2127,7 +2127,7 @@ GameOverTask.cpp:
 	.sbss       start:0x8087F440 end:0x8087F444
 	.sdata2     start:0x808857F8 end:0x80885830
 
-FinishCamera.cpp:
+GameActionCamera.cpp:
 	.text       start:0x80378474 end:0x8037C71C
 	.rodata     start:0x8074DF88 end:0x8074DFCC
 	.sdata      start:0x8087DCE0 end:0x8087DCF0

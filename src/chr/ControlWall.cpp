@@ -93,7 +93,7 @@ int ControlWallUp::Execute() {
         start.y = 10.0f + mBasePosition.y;
         atn::Vector3 end(mCursorPosition);
         end.y += 10.0f;
-        atn::ColliEntry entry;
+        atn::ColliResult entry;
         if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, start, end, 0x80000020, 0, 0) != 0) {
             BattleTask::Order()->mAimEffColor = atn::Color(0.6f, 0.6f, 0.6f, 1.0f);
         } else {
@@ -122,7 +122,7 @@ int ControlWallUp::Execute() {
         AdjustGoalPosition(mOwner, start, mCursorPosition);
         if (gManager2 == 0 && GameTask::Order()->GetCurrentMap()->GetMapId() == 40 &&
             GameTask::Order()->GetCurrentMap()->GetMapSubId() == 8) {
-            atn::ColliEntry entry;
+            atn::ColliResult entry;
             atn::Vector3 top(mCursorPosition);
             atn::Vector3 bottom(mCursorPosition);
             top.y += 3.0f;

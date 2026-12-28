@@ -29,7 +29,7 @@ public:
               SwapParamPack swapParamPack);  // 0x8009E1E4
     void Draw();  // 0x8009B93C, name descriptive: draws it
     // 0x8009D58C, name descriptive: draws one mesh or puts it into the queue of the RenderManager
-    void DrawMesh(const NodeChunk* node, const NodeChunk::Mesh* mesh, int hasShadow);
+    void DrawMesh(const NodeChunk* node, const NodeDisplayList* mesh, int hasShadow);
     void DrawNodes(const NodeChunk* node);  // 0x8009E448, name descriptive: draws the visible nodes
 
     // Inlined in 0x8008E818, which evaluates the arguments from the last to the first; the names are descriptive.
@@ -73,7 +73,7 @@ public:
 // 0x8009BF3C, name descriptive: sets the colors, the textures and the pixel engine. Without a material it only forgets the last one.
 void SetMaterial(const MeshChunk* mesh, const Material* material, const Scene* scene, const Color& color);
 // 0x8009DE60, name descriptive: draws an element; the distance to the camera is needed for the shadow.
-void DrawElement(const RenderElement* element, float distance);
+void DrawElement(const DeferredMeshCommand* element, float distance);
 
 }  // namespace atn
 

@@ -330,7 +330,7 @@ void CosEditBase::Draw() {
 void CosEditBase::DrawContents() {}
 
 // 0x801CDD9C
-NewCampTask::Member* CosEditBase::GetNextMember(int move) {
+NewCampTask::MemberParam* CosEditBase::GetNextMember(int move) {
     if (mCurrentChara == 0) {
         return 0;
     }
@@ -347,7 +347,7 @@ NewCampTask::Member* CosEditBase::GetNextMember(int move) {
     if (index >= num) {
         index = 0;
     }
-    NewCampTask::Member* member;
+    NewCampTask::MemberParam* member;
     if (mIsColorPage == 0) {
         member = &mCampTask->mMembers[index];
     } else {
@@ -357,7 +357,7 @@ NewCampTask::Member* CosEditBase::GetNextMember(int move) {
 }
 
 // 0x801CDE14
-void CosEditBase::ChangeMember(NewCampTask::Member* chara, int move) {
+void CosEditBase::ChangeMember(NewCampTask::MemberParam* chara, int move) {
     if (mCurrentChara == 0) {
         return;
     }
@@ -406,7 +406,7 @@ void CosEditBase::ChangeMember(NewCampTask::Member* chara, int move) {
 void CosEditBase::RefreshPage() {}
 
 // 0x801CE148
-void CosEditBase::CreateCharas(NewCampTask::Member* chara) {
+void CosEditBase::CreateCharas(NewCampTask::MemberParam* chara) {
     if (mLoadings.size() != 0) {
         for (unsigned int i = 0; i < mLoadings.size(); i++) {
             if (mLoadings[i].mProtector != 0) {
@@ -422,8 +422,8 @@ void CosEditBase::CreateCharas(NewCampTask::Member* chara) {
         GetCurrentChara()->SetTaskPause(1);
         GetCurrentChara()->SetPosition(sCurrentPosition);
         GetCurrentChara()->mVisible = 0;
-        NewCampTask::Member* next = GetNextMember(1);
-        NewCampTask::Member* previous = GetNextMember(-1);
+        NewCampTask::MemberParam* next = GetNextMember(1);
+        NewCampTask::MemberParam* previous = GetNextMember(-1);
         if (previous != chara) {
             mPreviousChara = CostumeEditChara::SetTask(this, previous->mChara, previous->mPlayerType);
             mPreviousChara->SetTaskPause(1);
@@ -444,7 +444,7 @@ void CosEditBase::CreateCharas(NewCampTask::Member* chara) {
         }
         mPreviousChara = GetCurrentChara();
         mCurrentChara = mNextChara;
-        NewCampTask::Member* next = GetNextMember(1);
+        NewCampTask::MemberParam* next = GetNextMember(1);
         if (next == 0) {
             next = &mCampTask->mActiveMembers[0];
         }
@@ -465,7 +465,7 @@ void CosEditBase::CreateCharas(NewCampTask::Member* chara) {
         }
         mNextChara = GetCurrentChara();
         mCurrentChara = mPreviousChara;
-        NewCampTask::Member* previous = GetNextMember(-1);
+        NewCampTask::MemberParam* previous = GetNextMember(-1);
         if (previous->mPlayerType == mNextChara->GetPlayerType()) {
             mPreviousChara = 0;
         } else {
@@ -774,7 +774,7 @@ int CosEditBase::EquipWeapon(int playerType, CharaTask* chara, WeaponItem* item,
 
 // 0x801CFA5C
 const ArmsParam* CosEditBase::GetEquippedWeapon(int playerType, int slot) {
-    const Inventory::Equipment& equipment = Inventory::instance_->mEquipment[playerType];
+    const PlayerEquipInfo& equipment = Inventory::instance_->mEquipment[playerType];
     if (playerType == 0 && slot == 1) {
         return GetArmsParam(1, equipment.mWeapon[slot].mNumber);
     }

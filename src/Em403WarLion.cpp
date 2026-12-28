@@ -521,7 +521,7 @@ void Em403WarLion::TurnAndMove(float speed, const atn::Vector3& targetRotation, 
     }
     bool isRotate = true;
     atn::Vector3 prevPosition = position;
-    atn::ColliEntry entry;
+    atn::ColliResult entry;
     atn::Sphere shape = GetColliSphere(position);
     unsigned int mask = a ? 0x80000000 : 0;
     if (mType == TYPE_PLAYER) {
@@ -538,7 +538,7 @@ void Em403WarLion::TurnAndMove(float speed, const atn::Vector3& targetRotation, 
     if (hit && prevPosition.y - position.y < 0.95f * -move.y) {
         move.y = 0.0f;
     }
-    mInWater = entry.mTransform != 0 && entry.mTransform->mField00 == 0x1A;
+    mInWater = entry.mAttribute != 0 && entry.mAttribute->mField00 == 0x1A;
     atn::Vector3 actual = move + (position - prevPosition);
     float angle = 0.0f;
     if (actual.GetSquareLength() > 0.001f && speed > 0.001f) {
@@ -757,7 +757,7 @@ void Em403WarLion::SelectAction() {
                     }
                     bool isJump = false;
                     if (rand() % 50 < 10) {
-                        atn::ColliEntry entry;
+                        atn::ColliResult entry;
                         atn::Vector3 start = mPosition;
                         start.y += 10.0f;
                         atn::Vector3 end = start + difference.GetNormalize() * 500.0f;
@@ -777,7 +777,7 @@ void Em403WarLion::SelectAction() {
                     }
                 } else if (IsAngry()) {
                     if (rand() % 3 != 0) {
-                        atn::ColliEntry entry;
+                        atn::ColliResult entry;
                         atn::Vector3 start = mPosition;
                         start.y += 10.0f;
                         atn::Vector3 end = start + difference.GetNormalize() * 500.0f;
@@ -847,7 +847,7 @@ void Em403WarLion::SelectAction() {
 }
 
 // Finds the ground below the position. Inlined in 0x80328270 and 0x8032853C, the name is descriptive.
-int Em403WarLion::FindGround(atn::ColliEntry* entry, const atn::Vector3& position) {
+int Em403WarLion::FindGround(atn::ColliResult* entry, const atn::Vector3& position) {
     atn::Vector3 down(0.0f, -100.0f, 0.0f);
     return gColliList->FindSegmentHit(entry, position, down + position, 0x80000000, &mColliCapsule, 0);
 }
@@ -970,7 +970,7 @@ void Em403WarLion::UpdateAction9() {
         if (mModel.GetMotionFrame(0) >= 6.0f) {
             mActionState = 1;
             SetMotion(0x140, 1.0f, 0, 0);
-            atn::ColliEntry entry;
+            atn::ColliResult entry;
             atn::Vector3 position(-18.0f, 30.0f, 600.0f);
             const gs::WarpPoint* point = GameTask::instance_->GetScene()->FindPoint(610);
             if (point != 0) {
@@ -1003,7 +1003,7 @@ void Em403WarLion::UpdateAction10() {
         if (mModel.GetMotionFrame(0) >= 6.0f) {
             mActionState = 1;
             SetMotion(0x140, 1.0f, 0, 0);
-            atn::ColliEntry entry;
+            atn::ColliResult entry;
             atn::Vector3 position(-18.0f, 30.0f, 600.0f);
             const gs::WarpPoint* point = GameTask::instance_->GetScene()->FindPoint(610);
             if (point != 0) {
@@ -1068,7 +1068,7 @@ void Em403WarLion::UpdateAction11() {
         mModel.mMotionSets[0].mWeight = 1.0f;
         mModel.SetMotion(0, 0x140, 1.0f, 0, 0, 0.1f, 1);
         mModel.SetMotionSpeed(0, 2.0f);
-        atn::ColliEntry entry;
+        atn::ColliResult entry;
         mPosition = mEscapePosition;
         atn::Vector3 down(0.0f, -100.0f, 0.0f);
         if (gColliList->FindSegmentHit(&entry, mEscapePosition, down + mEscapePosition, 0x80000000, &mColliCapsule, 0)) {
@@ -1269,7 +1269,7 @@ bool Em403WarLion::FindEscapePosition(int* count, atn::Vector3* position, float*
                 atn::Vector3 start = player->mPosition;
                 start.y += 20.0f;
                 atn::Vector3 end = start + direction * 1000.0f;
-                atn::ColliEntry entry;
+                atn::ColliResult entry;
                 if (gColliList->FindSegmentHit(&entry, start, end, 0, &player->mColliCapsule, 0) &&
                     (entry.mOwner->GetFlags() & 2) == 2 && entry.mOwner->GetOwner() == this) {
                     attackPosition = mPosition;
@@ -1303,7 +1303,7 @@ bool Em403WarLion::FindEscapePosition(int* count, atn::Vector3* position, float*
 
 void Em403WarLion::FindSidePosition(atn::Vector3* position, float* rotationY, const atn::Vector3& center,
                                       float angle, float length) {
-    atn::ColliEntry entry;
+    atn::ColliResult entry;
     atn::Vector3 move(0.0f, 0.0f, length);
     atn::Vector3 start = center;
     start.y += mColliSphere.mRadius;

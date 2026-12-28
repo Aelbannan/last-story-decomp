@@ -75,7 +75,7 @@ ControlDuckUnderB::ControlDuckUnderB(CharaTask* owner, const atn::Vector3& start
     mSpeed = 0.5f;
     mBlendTimer = 3;
     mPrevPosition = mOwner->mPosition;
-    atn::ColliSegment segment;
+    atn::Segment segment;
     segment.mStart = start;
     segment.mEnd = end;
     atn::GetSquareDistance(mPrevPosition, segment, &mStartPosition);

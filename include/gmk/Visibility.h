@@ -10,9 +10,9 @@
 namespace gmk {
 
 // Is there nothing between a point and a sphere. Inlined in RandomItem and WindyItem, the name is descriptive. Not part of
-// atn/ColliUtil.h: the local ColliSegment changes the order of the weak functions of BattleTask, which includes that.
+// atn/ColliUtil.h: the local Segment changes the order of the weak functions of BattleTask, which includes that.
 inline bool IsVisible(const atn::Vector3& start, const atn::Vector3& end, float radius) {
-    atn::ColliSegment line;
+    atn::Segment line;
     line.mStart = start;
     line.mEnd = end;
     float length = line.mEnd.GetDistance(line.mStart);

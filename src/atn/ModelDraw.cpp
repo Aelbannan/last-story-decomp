@@ -151,19 +151,19 @@ void LoadTextureMatrices(const Material* material, const MeshChunk* mesh, const 
     const MaterialChunk* chunk = material->GetShader()->mChunk;
     int postMtx = GX_PTTEXMTX0;
     for (int i = 0; i < chunk->mTexCoordNum; i++) {
-        const MaterialChunk::TexMatrix* texMatrix = chunk->mTexMatrices[i];
-        const MaterialChunk::TexCoordGen* gen = chunk->mTexCoordGens[i];
+        const MaterialTextureMatrix* texMatrix = chunk->mTexMatrices[i];
+        const MaterialTextureCoord* gen = chunk->mTexCoords[i];
         const Shader* shader = material->GetShader();
         const Shader::Slot& slot = shader->mSlots[shader->mSlotNo[i]];
         int index = 0;
         const MaterialTexture* texture = FindTexture(material, slot, index);
         Matrix3x4 matrix;
         GetTextureMatrix(matrix, texture);
-        int kind = texMatrix->mKind;
+        int kind = texMatrix->mMappingType;
         bool hasMatrices = mesh->mMatrixNo == -1;
         int matrixNo = mesh->mMatrixNo;
-        switch (texMatrix->mKind) {
-        case 0:
+        switch (texMatrix->mMappingType) {
+        case TEX_MATRIX_MAPPING_MODEL:
             if (!hasMatrices) {
                 GXLoadTexMtxImm(matrix.m, gen->mMatrix, GX_MTX_2x4);
             } else {
@@ -171,12 +171,12 @@ void LoadTextureMatrices(const Material* material, const MeshChunk* mesh, const 
                 postMtx += 3;
             }
             break;
-        case 1:
-        case 2:
-        case 3:
-        case 4: {
+        case TEX_MATRIX_MAPPING_ENVIRONMENT:
+        case TEX_MATRIX_MAPPING_LIGHT:
+        case TEX_MATRIX_MAPPING_HALF_VECTOR:
+        case TEX_MATRIX_MAPPING_CAMERA: {
             if (!hasMatrices) {
-                if (kind != 4) {
+                if (kind != TEX_MATRIX_MAPPING_CAMERA) {
                     Matrix3x4 normal = matrices[matrixNo];
                     normal.ClearTranslation();
                     GXLoadTexMtxImm(normal.m, gen->mMatrix, GX_MTX_3x4);
@@ -184,7 +184,7 @@ void LoadTextureMatrices(const Material* material, const MeshChunk* mesh, const 
                     GXLoadTexMtxImm(matrices[matrixNo].m, gen->mMatrix, GX_MTX_3x4);
                 }
             }
-            Matrix3x4 view = RenderManager::instance_->GetTextureMatrix(texMatrix->mKind, texMatrix->mUnk14[0],
+            Matrix3x4 view = RenderManager::instance_->GetTextureMatrix(texMatrix->mMappingType, texMatrix->mUnk14[0],
                                                                   texMatrix->mUnk14[1], 0);
             // The calculated coordinates have the translation in the third column.
             std::swap(matrix.m[0][2], matrix.m[0][3]);
@@ -313,7 +313,7 @@ void SetMaterial(const MeshChunk* mesh, const Material* material, const Scene* s
 void SetChannels(const Material* material) {
     const MaterialChunk* chunk = material->mShader->mChunk;
     for (int i = 0; i < chunk->mChannelNum; i++) {
-        const MaterialChunk::Channel& channel = chunk->mChannels[i];
+        const MaterialChannelCtrl& channel = chunk->mChannels[i];
         GXAttnFn attenuation = GX_AF_SPOT;
         if (channel.mAttenuation == 0) {
             attenuation = GX_AF_SPEC;
@@ -399,7 +399,7 @@ void SetIndirectMatrices(const Material* material) {
     const Shader* shader = material->GetShader();
     const MaterialChunk* chunk = shader->mChunk;
     for (int i = 0; i < chunk->mIndMatrixNum; i++) {
-        MaterialChunk::IndStage stage = chunk->mIndStages[i];
+        MaterialIndirectStage stage = chunk->mIndStages[i];
         const Shader::Slot& slot = material->GetShader()->mSlots.GetData()[shader->mSlotNo[stage.mTexture]];
         int index = 0;
         const MaterialTexture* texture = FindTexture(material, slot, index);
@@ -584,7 +584,7 @@ void SetMipmapMaterial(const Material* material) {  // 0x8009D1A4, name descript
     GraphicsDevice::instance_->SetTexture(0, texture);
 }
 
-void ModelDraw::DrawMesh(const NodeChunk* node, const NodeChunk::Mesh* nodeMesh, int hasShadow) {
+void ModelDraw::DrawMesh(const NodeChunk* node, const NodeDisplayList* nodeMesh, int hasShadow) {
     int materialNo = mMaterialNo->size() != 0 ? (*mMaterialNo)[nodeMesh->mMaterialNo] : nodeMesh->mMaterialNo;
     const MeshChunk* mesh = mChunk->mMeshes[nodeMesh->mMeshNo];
     const Material* material;
@@ -658,9 +658,9 @@ void ModelDraw::DrawMesh(const NodeChunk* node, const NodeChunk::Mesh* nodeMesh,
         flags |= 0x40;
     }
 
-    const VertexArray* arrays = mesh->mType >= 2 ? mesh->mArrays : mModel->GetVertexArrays(nodeMesh->mMeshNo);
+    const StreamArrayDesc* arrays = mesh->mType >= 2 ? mesh->mArrays : mModel->GetVertexArrays(nodeMesh->mMeshNo);
     int priority = !gIsDepthOnly ? material->mSortPriority : 0;
-    RenderElement element(flags, material, mesh, mDrawMtx, mScene, mModel->GetVertexDescriptor(nodeMesh->mMeshNo),
+    DeferredMeshCommand element(flags, material, mesh, mDrawMtx, mScene, mModel->GetVertexDescriptor(nodeMesh->mMeshNo),
                           arrays, 0, *mColor, mProjection,
                           mSwapParamPack);
     element.mName = mChunk->mMaterialNames[nodeMesh->mMaterialNo];
@@ -710,12 +710,12 @@ void SetLightMap(const Material* material) {
     }
 }
 
-void DrawElement(const RenderElement* element, float distance) {
+void DrawElement(const DeferredMeshCommand* element, float distance) {
     int flags = element->mFlags;
     const Material* material = element->mMaterial;
     const MeshChunk* mesh = element->mMesh;
     const VertexDescriptor* descriptor = element->mDescriptor;
-    const VertexArray* arrays = element->mArrays;
+    const StreamArrayDesc* arrays = element->mArrays;
     Scene* scene = element->mScene;
     const Matrix3x4* matrices = element->mMatrices;
     const Shader* shader = material->GetShader();

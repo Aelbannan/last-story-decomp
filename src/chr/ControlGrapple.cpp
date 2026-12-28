@@ -145,7 +145,7 @@ int ControlGrappleThrown::Execute() {
         atn::Vector3 move(0.0f, -98.1f / (float)(Config::Order()->mFrameRate * Config::Order()->mFrameRate),
                           0.125f);
         move.Transform(atn::EulerMatrix(mOwner->GetDirection()));
-        atn::ColliEntry entry;
+        atn::ColliResult entry;
         atn::Sphere sphere = mOwner->GetColliSphere(mOwner->GetPosition());
         atn::ColliList::GetInstance()->FindSphereHit(&entry, sphere.mCenter, move, sphere.mRadius, 0x80000000,
                                    mOwner->GetColliCapsule(), 0);

@@ -6,35 +6,61 @@
 
 namespace atn {
 
-// Parts of a model file that LayerOcclusionCPU reads. All names are descriptive; only the members used so far are
-// listed.
+// Vertices of a model file and the parts that LayerOcclusionCPU reads. The names of the types with Stream are in
+// LastWorld_tools.rso, assigned by the four letters of the sections ('strm' and 'sdsc') and by elimination; the other names
+// are descriptive. Only the members used so far are listed.
 
-// How the positions of a mesh are stored.
-struct VertexFormat {
-    enum Type {
-        TYPE_S16 = 1,  // three shorts, fixed point
-        TYPE_F32 = 4   // a Vector3
-    };
+// What a list of vertex data is.
+enum StreamType {
+    STREAM_TYPE_POSITION,
+    STREAM_TYPE_NORMAL,
+    STREAM_TYPE_TEXCOORD,
+    STREAM_TYPE_COLOR,
+    STREAM_TYPE_MATRIX_INDEX,          // of the positions and normals
+    STREAM_TYPE_TEXCOORD_MATRIX_INDEX
+};
 
-    unsigned char mUnk00[0xC];  // +0x00, never used
-    int mType;                  // +0x0C
+// Type of the numbers; the size and the GXCompType of each one are in LH_Model.cpp.
+enum StreamFormat {
+    STREAM_FORMAT_S8,
+    STREAM_FORMAT_S16,
+    STREAM_FORMAT_U8,
+    STREAM_FORMAT_U16,
+    STREAM_FORMAT_F32,
+    STREAM_FORMAT_RGB8,
+    STREAM_FORMAT_RGBA8,
+    STREAM_FORMAT_RGB565,
+    STREAM_FORMAT_RGBA4,
+    STREAM_FORMAT_RGBA6,
+    STREAM_FORMAT_RGBX8
+};
+
+// How one attribute is stored, sizeof 0x1C.
+struct StreamAttribute {
+    unsigned char mUnk00[4];  // +0x00, never used
+    StreamType mType;         // +0x04
+    int mIndex;               // +0x08: number of the color or of the texture coordinates
+    StreamFormat mFormat;     // +0x0C: of the data, or of the numbers in a display list
     unsigned char mUnk10[4];    // +0x10, never used
     int mFraction;              // +0x14: bits behind the point
-};
-
-struct VertexLayout {
-    unsigned char mUnk00[0x1C];     // +0x00, never used
-    const VertexFormat* mPosition;  // +0x1C
-};
-
-// Vertices of a mesh, element of ModelChunk::mVertices.
-class VertexChunk {
-public:
-    unsigned char mUnk00[0x10];       // +0x00, never used
-    const char* mName;                // +0x10
-    const VertexLayout* mLayout;      // +0x14
     unsigned char mUnk18[4];          // +0x18, never used
-    const unsigned char* mPositions;  // +0x1C
+};
+
+// The attributes of the vertices of a mesh (MeshChunk) or of one list of vertex data (StreamChunk).
+struct StreamDescriptorChunk {
+    unsigned char mUnk00[0x18];    // +0x00, never used
+    int mAttributeNum;             // +0x18
+    StreamAttribute* mAttributes;  // +0x1C
+};
+
+// One list of vertex data, element of ModelChunk::mVertices.
+class StreamChunk {
+public:
+    unsigned char mUnk00[0x10];            // +0x00, never used
+    const char* mName;                     // +0x10
+    const StreamDescriptorChunk* mLayout;  // +0x14
+    unsigned char mUnk18[4];               // +0x18, never used
+    const unsigned char* mPositions;       // +0x1C
 };
 
 // Triangles that hide what is behind them, LoadModel +0x60 (0x800B4694).

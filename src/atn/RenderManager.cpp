@@ -46,7 +46,7 @@ namespace atn {
 RenderManager* RenderManager::instance_;
 Scene* RenderManager::sMainScene;
 
-void RenderElement::CalcKey() {
+void DeferredMeshCommand::CalcKey() {
     mKey = (((unsigned int)mMaterial << 2) & 0x1FFFFFC0) | (mFlags & 0x3F);
     if (mMaterial != 0) {
         mKey |= mMaterial->mSortPriority << 28;
@@ -179,7 +179,7 @@ RenderManager::RenderManager()
     }
 }
 
-RenderManager::FrameCallback::FrameCallback(Function function, void* arg) : mFunction(function), mArg(arg) {}
+RenderManager::FrameCallbackEntry::FrameCallbackEntry(Function function, void* arg) : mFunction(function), mArg(arg) {}
 
 void RenderManager::Create(int nodeSize, const std::string&) {
     mNodes.Create(nodeSize);
@@ -208,7 +208,7 @@ void RenderManager::AddRender(IRender* render, int layer, float depth) {
     if (mLayers[layer] == 0) {
         return;
     }
-    RenderNode* node = (RenderNode*)mNodes.Alloc(sizeof(RenderNode));
+    RenderCommand* node = (RenderCommand*)mNodes.Alloc(sizeof(RenderCommand));
     if (node != 0) {
         node->mRender = render;
         node->mDepth = depth;
@@ -221,7 +221,7 @@ void RenderManager::AddRender(IRender* render, int layer, float depth) {
 
 // Order of the objects of a layer: the depth first, the address for equal depths.
 struct CompareDepth {
-    bool operator()(const RenderNode* a, const RenderNode* b) const {
+    bool operator()(const RenderCommand* a, const RenderCommand* b) const {
         return a->mDepth > b->mDepth || (a->mDepth == b->mDepth && a < b);
     }
 };
@@ -246,7 +246,7 @@ void DrawSafeArea(float sizeX, float sizeY, unsigned int color) {
 }
 
 inline void RenderManager::CalcTextureMatrices() {
-    mTextureMatrices[2] = CalcProjectionMatrix(1, -1, -1, 0);
+    mTextureMatrices[2] = CalcProjectionMatrix(TEX_MATRIX_MAPPING_ENVIRONMENT, -1, -1, 0);
     if (mUseReflectionCamera != 0) {
         Matrix3x4 inverse = mCamera.mInverseViewMtx;
         inverse.ClearTranslation();
@@ -254,9 +254,9 @@ inline void RenderManager::CalcTextureMatrices() {
         view.ClearTranslation();
         mTextureMatrices[2] = mTextureMatrices[2] * (view * inverse);
     }
-    mTextureMatrices[0] = CalcProjectionMatrix(2, -1, -1, 0);
-    mTextureMatrices[1] = CalcProjectionMatrix(3, -1, -1, 0);
-    mTextureMatrices[3] = CalcProjectionMatrix(4, -1, -1, 0);
+    mTextureMatrices[0] = CalcProjectionMatrix(TEX_MATRIX_MAPPING_LIGHT, -1, -1, 0);
+    mTextureMatrices[1] = CalcProjectionMatrix(TEX_MATRIX_MAPPING_HALF_VECTOR, -1, -1, 0);
+    mTextureMatrices[3] = CalcProjectionMatrix(TEX_MATRIX_MAPPING_CAMERA, -1, -1, 0);
     mTextureMatrices[4].SetIdentity();
 }
 
@@ -301,12 +301,12 @@ void RenderManager::Render() {
     GraphicsDevice* device = GraphicsDevice::Order();
 
     {
-        SimpleVector<RenderNode*> nodes;
+        SimpleVector<RenderCommand*> nodes;
         for (int i = 0; i < 20; i++) {
             nodes.reserve(mListSizes[i]);
             if (mLists[i] != 0) {
                 nodes.erase_all();
-                for (RenderNode* node = mLists[i]; node != 0; node = node->mNext) {
+                for (RenderCommand* node = mLists[i]; node != 0; node = node->mNext) {
                     nodes.push_back(node);
                 }
                 std::sort(nodes.begin(), nodes.end(), CompareDepth());
@@ -444,7 +444,7 @@ void RenderManager::DrawQuad(float x, float y, Color topLeft, Color topRight, Co
     static float farClip = -16777215.0f;
     static float z = 1.0f;
     GraphicsDevice* device = GraphicsDevice::instance_;
-    RenderState state = device->mState;
+    StateBlock state = device->mState;
     device->SetRenderState((StateType)8, 1);
     device->SetRenderState((StateType)9, GX_ALWAYS);
     device->SetRenderState((StateType)10, 0);
@@ -557,17 +557,17 @@ void RenderManager::ClearFog() {
 
 Matrix3x4 RenderManager::GetTextureMatrix(int kind, int cameraNo, int arg2, const Sphere* sphere) const {
     switch (kind) {
-    case 1:
+    case TEX_MATRIX_MAPPING_ENVIRONMENT:
         return mTextureMatrices[2];
-    case 2:
+    case TEX_MATRIX_MAPPING_LIGHT:
         return mTextureMatrices[0];
-    case 3:
+    case TEX_MATRIX_MAPPING_HALF_VECTOR:
         return mTextureMatrices[1];
-    case 4:
+    case TEX_MATRIX_MAPPING_CAMERA:
         if (cameraNo <= 0) {
             return mTextureMatrices[3];
         }
-        return CalcProjectionMatrix(4, cameraNo, arg2, sphere);
+        return CalcProjectionMatrix(TEX_MATRIX_MAPPING_CAMERA, cameraNo, arg2, sphere);
     }
     return mTextureMatrices[4];
 }
@@ -759,7 +759,7 @@ Scene* RenderManager::FindCameraScene() const {
 }
 
 void RenderManager::AddResolveTexture(Texture* texture, int layer) {
-    ResolveTexture resolve = {texture, layer};
+    ResolveCommand resolve = {texture, layer};
     mResolveTextures.push_back(resolve);
 }
 

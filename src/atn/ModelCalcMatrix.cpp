@@ -13,7 +13,7 @@ namespace atn {
 // Sums of two or three weighted matrices. Inline asm: the original loads whole matrices as pairs with the update forms
 // and scales them with ps_muls0, which the compiler does not make from C++.
 // 0x80099F74
-asm void BlendMatricesPS(register const MatrixBlend<2>* blend, register const Matrix3x4* matrices,
+asm void BlendMatricesPS(register const MatrixWeightT<2>* blend, register const Matrix3x4* matrices,
                          register Matrix3x4* out, register int count) {
     nofralloc
     mtctr count
@@ -61,7 +61,7 @@ loop:
 }
 
 // 0x8009A018
-asm void BlendMatricesPS(register const MatrixBlend<3>* blend, register const Matrix3x4* matrices,
+asm void BlendMatricesPS(register const MatrixWeightT<3>* blend, register const Matrix3x4* matrices,
                          register Matrix3x4* out, register int count) {
     nofralloc
     mtctr count
@@ -127,11 +127,11 @@ loop:
 template <int Num>
 class BlendReader {
 public:
-    enum { BATCH = 32, BUFFER_SIZE = BATCH * sizeof(MatrixBlend<Num>) + 32 };
+    enum { BATCH = 32, BUFFER_SIZE = BATCH * sizeof(MatrixWeightT<Num>) + 32 };
 
-    BlendReader(const MatrixBlend<Num>* blends, int count) : mSource(blends), mCount(count), mIndex(0) {
-        mBuffers[0] = (MatrixBlend<Num>*)(OS_CACHE_BASE + 0x1800);
-        mBuffers[1] = (MatrixBlend<Num>*)(OS_CACHE_BASE + 0x1800 + BUFFER_SIZE);
+    BlendReader(const MatrixWeightT<Num>* blends, int count) : mSource(blends), mCount(count), mIndex(0) {
+        mBuffers[0] = (MatrixWeightT<Num>*)(OS_CACHE_BASE + 0x1800);
+        mBuffers[1] = (MatrixWeightT<Num>*)(OS_CACHE_BASE + 0x1800 + BUFFER_SIZE);
     }
 
     // Starts the next transfer and returns the number of its blocks.
@@ -141,7 +141,7 @@ public:
             mOffsets[mIndex] = (unsigned int)mSource & 31;
             const char* source = (const char*)mSource;
             unsigned int blocks =
-                LCLoadData(mBuffers[mIndex], source - mOffsets[mIndex], count * sizeof(MatrixBlend<Num>));
+                LCLoadData(mBuffers[mIndex], source - mOffsets[mIndex], count * sizeof(MatrixWeightT<Num>));
             mSource += count;
             mCount -= count;
             return blocks;
@@ -150,22 +150,22 @@ public:
     }
     // The buffer that was filled last; the other one is the next to be filled.
     // The offset is in bytes but counts as elements here (mulli at 0x8009A1F8), so it is only right if it is 0.
-    const MatrixBlend<Num>* Swap() {
-        MatrixBlend<Num>* blends = mBuffers[mIndex] + mOffsets[mIndex];
+    const MatrixWeightT<Num>* Swap() {
+        MatrixWeightT<Num>* blends = mBuffers[mIndex] + mOffsets[mIndex];
         mIndex = (mIndex + 1) % 2;
         return blends;
     }
 
 private:
-    const MatrixBlend<Num>* mSource;
+    const MatrixWeightT<Num>* mSource;
     int mCount;
     int mIndex;
-    MatrixBlend<Num>* mBuffers[2];
+    MatrixWeightT<Num>* mBuffers[2];
     int mOffsets[2];
 };
 
 // 0x8009A0F8
-void CalcBlendPalette(Matrix3x4* palette, const Matrix3x4* matrices, const MatrixBlend<2>* blends, int count) {
+void CalcBlendPalette(Matrix3x4* palette, const Matrix3x4* matrices, const MatrixWeightT<2>* blends, int count) {
     if (count == 0) {
         return;
     }
@@ -174,7 +174,7 @@ void CalcBlendPalette(Matrix3x4* palette, const Matrix3x4* matrices, const Matri
     unsigned int blocks = 0;
     do {
         int num = count > BlendReader<2>::BATCH ? BlendReader<2>::BATCH : count;
-        const MatrixBlend<2>* batch = reader.Swap();
+        const MatrixWeightT<2>* batch = reader.Swap();
         blocks += reader.Load();
         LCQueueWait(blocks);
         blocks = 0;
@@ -185,7 +185,7 @@ void CalcBlendPalette(Matrix3x4* palette, const Matrix3x4* matrices, const Matri
 }
 
 // 0x8009A2C0
-void CalcBlendPalette(Matrix3x4** palette, const Matrix3x4* matrices, const MatrixBlend<3>* blends, int count) {
+void CalcBlendPalette(Matrix3x4** palette, const Matrix3x4* matrices, const MatrixWeightT<3>* blends, int count) {
     if (count == 0) {
         return;
     }
@@ -194,7 +194,7 @@ void CalcBlendPalette(Matrix3x4** palette, const Matrix3x4* matrices, const Matr
     unsigned int blocks = 0;
     do {
         int num = count > BlendReader<3>::BATCH ? BlendReader<3>::BATCH : count;
-        const MatrixBlend<3>* batch = reader.Swap();
+        const MatrixWeightT<3>* batch = reader.Swap();
         blocks += reader.Load();
         LCQueueWait(blocks);
         blocks = 0;

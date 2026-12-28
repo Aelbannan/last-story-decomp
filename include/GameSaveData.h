@@ -38,7 +38,7 @@ struct GameSceneSaveData {
 
     enum { GLOBAL_FLAG_NUM = 0x1000, LOCAL_FLAG_NUM = 0x100, EVENT_MAX = 0x80, CHARA_MAX = 0x100, PARTS_NUM = 0x40 };
 
-    // Part of the map that a script has changed, copy of GameEventScript::MapPartsState. sizeof 8.
+    // Part of the map that a script has changed, copy of GameEventScript::MapPartsInfo. sizeof 8.
     struct MapPartsInfo {
         unsigned int mName;   // +0x00, checksum of the name, 0 if the entry is free
         unsigned int mFlags;  // +0x04
@@ -251,7 +251,7 @@ struct InventorySaveData {
         Inventory::ItemStruct16 mItems[ITEM_MAX];  // +0x60F4
         Inventory::ItemStruct16_old mOldItems[OLD_ITEM_MAX];  // before version 10
     };
-    Inventory::Equipment mEquipment[7];     // +0x90F4
+    PlayerEquipInfo mEquipment[7];          // +0x90F4
     unsigned short mOverflowItems[0x100];   // +0x92B4, ids of the items that could not be added, minus 100000
     signed char mPlayerTypes[UNK94B4_NUM];  // +0x94B4, Inventory::mPlayerTypes
     int mPlayTime;                          // +0x94C8, GameTask::mPlayTime

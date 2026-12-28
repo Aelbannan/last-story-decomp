@@ -73,8 +73,8 @@ LayerOcclusionCPU::~LayerOcclusionCPU() {
     }
 }
 
-void LayerOcclusionCPU::Render(RenderNode* list) {
-    for (RenderNode* node = list; node != 0; node = node->mNext) {
+void LayerOcclusionCPU::Render(RenderCommand* list) {
+    for (RenderCommand* node = list; node != 0; node = node->mNext) {
         if (node->mRender->GetRenderType() == 0) {
             const OccluderChunk* chunk;
             const OccluderTree* tree;
@@ -91,7 +91,7 @@ void LayerOcclusionCPU::Render(RenderNode* list) {
     }
 }
 
-void LayerOcclusionCPU::Prepare(RenderNode* list) {
+void LayerOcclusionCPU::Prepare(RenderCommand* list) {
     if (list == 0) {
         for (int i = 0; i < 5; i++) {
             int count = 32 >> i;
@@ -233,11 +233,11 @@ void LayerOcclusionCPU::DrawTree(const OccluderTree* tree, const Frustum* frustu
     int visible = frustum->TestBox(node->mBox);
     if (visible == 2) {
         DrawTriangles(&tree->mIndices[node->mStart * 3], node->mCount * 3,
-                      tree->mFraction == -1 ? VertexFormat::TYPE_F32 : VertexFormat::TYPE_S16, tree->mFraction,
+                      tree->mFraction == -1 ? STREAM_FORMAT_F32 : STREAM_FORMAT_S16, tree->mFraction,
                       tree->mPositions, 0, 0);
     } else if (visible == 1) {
         DrawTriangles(&tree->mIndices[node->mOwnStart * 3], node->mOwnCount * 3,
-                      tree->mFraction == -1 ? VertexFormat::TYPE_F32 : VertexFormat::TYPE_S16, tree->mFraction,
+                      tree->mFraction == -1 ? STREAM_FORMAT_F32 : STREAM_FORMAT_S16, tree->mFraction,
                       tree->mPositions, 1, 0);
         for (int i = 0; i < 4; i++) {
             if (node->mChildren[i] != -1) {
@@ -254,10 +254,10 @@ void LayerOcclusionCPU::DrawChunk(const ModelBase* model, const OccluderChunk* c
         bool isIdentity = matrix == MTX34_IDENTITY;
         int count = part->mIndexCount;
         const unsigned short* indices = part->mIndices;
-        const VertexChunk* mesh = model->mLod[0].mChunk->mVertices[part->mMeshNo];
-        const VertexFormat* format = mesh->mLayout->mPosition;
+        const StreamChunk* mesh = model->mLod[0].mChunk->mVertices[part->mMeshNo];
+        const StreamAttribute* format = mesh->mLayout->mAttributes;
         const unsigned char* positions = mesh->mPositions;
-        int type = format->mType;
+        int type = format->mFormat;
         int fraction = format->mFraction;
         DrawTriangles(indices, count, type, fraction, positions, 1, isIdentity ? 0 : &matrix);
     }
@@ -309,12 +309,12 @@ void LayerOcclusionCPU::DrawTriangles(const unsigned short* indices, int count, 
         Vector3 vertex0;
         Vector3 vertex1;
         Vector3 vertex2;
-        if (type == VertexFormat::TYPE_F32) {
+        if (type == STREAM_FORMAT_F32) {
             const Vector3* source = (const Vector3*)vertices;
             vertex0 = source[index0];
             vertex1 = source[index1];
             vertex2 = source[index2];
-        } else if (type == VertexFormat::TYPE_S16) {
+        } else if (type == STREAM_FORMAT_S16) {
             OSSetGQR6(OS_GQR_TYPE_S16, fraction);
             const short* source = (const short*)vertices;
             LoadPoint(vertex0, &source[index0 * 3]);

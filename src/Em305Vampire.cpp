@@ -486,7 +486,7 @@ void Em305Vampire::UpdateTackle() {
         }
     } else if (mActionState == 1) {
         bool isHit = false;
-        atn::ColliEntry entry;
+        atn::ColliResult entry;
         if (gColliList->FindSphereHit(&entry, mColliSphere.mCenter, mTackleMove, mColliSphere.mRadius, 0x80000000, &mColliCapsule, 0)) {
             isHit = true;
         }

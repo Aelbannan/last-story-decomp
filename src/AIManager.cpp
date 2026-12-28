@@ -291,7 +291,7 @@ void AIManager::Draw() {
             char text[0x100];
             const CharaAIData* data = chara->GetAIData();
             const CharaParam* param = chara->GetParam();
-            const AiParam* aiParam = chara->GetAiParam();
+            const db::AITable* aiParam = chara->GetAiParam();
 
             helper->DrawFont(nameX, textY, z - 1.0f, fontSize, fontSize, "CharaID", nameColor, true, 1, 0.0f, false);
             // The formats end with a second zero in the original data (0x8072FDF5 and following).
@@ -673,7 +673,7 @@ int AIManager::ExecuteScript(CharaTask* chara) {
 }
 
 int AIManager::RunBattleScript(CharaTask* chara) {
-    const AiParam* aiParam = chara->GetAiParam();
+    const db::AITable* aiParam = chara->GetAiParam();
     CharaAIData* data = chara->GetAIData();
     GameScene* scene = GameTask::instance_->GetScene();
     if (scene == 0 || aiParam == 0) {
@@ -799,7 +799,7 @@ int AIManager::RunTownScript(CharaTask* chara) {
         return 0;
     }
 
-    const AiParam* aiParam = chara->GetAiParam();
+    const db::AITable* aiParam = chara->GetAiParam();
     CharaAIData* data = chara->GetAIData();
     GameScene* scene = GameTask::instance_->GetScene();
     if (scene == 0 || aiParam == 0) {
@@ -911,13 +911,13 @@ int AIManager::IsOutOfAiArea(const CharaTask* chara) {
     GameScene* scene = GameTask::instance_->GetScene();
     int result = 0;
     if (scene != 0 && chara->mAIData.mBaseAreaID > 0) {
-        atn::ColliSegment segment;
+        atn::Segment segment;
         segment.mStart = chara->mPosition + atn::Vector3(0.0f, 20.0f, 0.0f);
         segment.mEnd = chara->mPosition + atn::Vector3(0.0f, -20.0f, 0.0f);
         for (unsigned int i = 0; i < scene->mAiAreaList.size(); i++) {
             const gs::AiArea& area = scene->mAiAreaList[i];
             if (area.mIsBaseArea != 0 && area.mAreaID == chara->mAIData.mBaseAreaID) {
-                atn::ColliBoxBound box;
+                atn::Box box;
                 box.mHalfSize = area.mSize;
                 box.mMatrix = atn::RotMatrixY(area.mRotationY);
                 result = 1;

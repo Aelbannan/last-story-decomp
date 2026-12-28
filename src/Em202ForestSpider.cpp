@@ -173,7 +173,7 @@ void Em202ForestSpider::LoopExecute() {
                     for (int i = 0; i < 4; i++) {
                         if (mThreads[i].mActive != 0) {
                             float radius = 0.7f * player->mSkill->mEffect.mRadius;
-                            atn::ColliSegment segment;
+                            atn::Segment segment;
                             atn::Vector3 start = mThreads[i].mChara->GetModel()->GetNodeMatrix("spine")->GetTranslation();
                             atn::Vector3 end = mModel.GetNodeMatrix("head")->GetTranslation();
                             atn::Vector3 position(player->mPosition);
@@ -952,7 +952,7 @@ void Em202ForestSpider::PlayLegHits() {
         end.z *= 1.3f;
         end += GetPosition();
         end.y = mPosition.y;
-        atn::ColliEntry entry;
+        atn::ColliResult entry;
         if (gColliList->FindSegmentHit(&entry, GetPosition(), end, 0x80000000, 0, 0)) {
             if (!played && atn::SE::IsLoadedBank(LEG_SE_GROUP)) {
                 atn::SE::Play(LEG_SE, entry.mPosition, 1.0f, 0, -1);
@@ -1047,7 +1047,7 @@ const gs::WarpPoint* Em202ForestSpider::FindThreadPoint() {
 int Em202ForestSpider::CanSeeChara(CharaTask* chara) {
     atn::Vector3 start = mModel.GetNodeMatrix("head")->GetTranslation();
     atn::Vector3 end = chara->GetModel()->GetNodeMatrix("waist")->GetTranslation();
-    atn::ColliEntry entry;
+    atn::ColliResult entry;
     if (gColliList->FindSegmentHit(&entry, start, end, 0x80000000, &mColliCapsule, 0)) {
         return 0;
     }
@@ -1188,7 +1188,7 @@ void Em202ForestSpider::UpdateThreads() {
                         }
                     }
                 }
-                atn::ColliEntry entry;
+                atn::ColliResult entry;
                 if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, start, end, mColliMask, &mColliCapsule, 0)) {
                     if (entry.mOwner != 0 && entry.mOwner->IsCharaColli()) {
                         if (entry.mOwner->GetOwner() == thread->mChara) {

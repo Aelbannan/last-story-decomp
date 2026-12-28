@@ -39,7 +39,7 @@ void Sound3dEngine::UpdateAmbientParam(const nw4r::snd::Sound3DManager* pManager
             int priority;
             nw4r::snd::Sound3DCalculator::CalcVolumeAndPriority(*pManager, listener, *pParam, &volume, &priority);
             if (updateFlag & UPDATE_VOLUME) {
-                const Sound3dParam* param = (const Sound3dParam*)pParam->actorUserParam;
+                const Calc3dParam* param = (const Calc3dParam*)pParam->actorUserParam;
                 if (param != 0) {
                     (this->*sVolumeFunctions[param->mIs3d])(*param, (const Vector3&)mListener->GetPosition(), &volume);
                 }
@@ -68,9 +68,9 @@ void Sound3dEngine::UpdateAmbientParam(const nw4r::snd::Sound3DManager* pManager
     }
 }
 
-void Sound3dEngine::CalcVolumeNone(const Sound3dParam& param, const Vector3& position, float* volume) {}
+void Sound3dEngine::CalcVolumeNone(const Calc3dParam& param, const Vector3& position, float* volume) {}
 
-void Sound3dEngine::CalcVolumeDistance(const Sound3dParam& param, const Vector3& position, float* volume) {
+void Sound3dEngine::CalcVolumeDistance(const Calc3dParam& param, const Vector3& position, float* volume) {
     float distance = position.GetDistance(param.mPosition);
     if (param.mDistance > 0.0f) {
         *volume = 1.0f - MIN(distance / param.mDistance, 1.0f);
@@ -79,7 +79,7 @@ void Sound3dEngine::CalcVolumeDistance(const Sound3dParam& param, const Vector3&
     }
 }
 
-void Sound3dEngine::CalcVolumeBoth(const Sound3dParam& param, const Vector3& position, float* volume) {
+void Sound3dEngine::CalcVolumeBoth(const Calc3dParam& param, const Vector3& position, float* volume) {
     float distance = position.GetDistance(param.mPosition);
     if (param.mDistance > 0.0f) {
         *volume *= 1.0f - MIN(distance / param.mDistance, 1.0f);

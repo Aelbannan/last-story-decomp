@@ -115,7 +115,7 @@ int ControlDropDown::Execute() {
                         if (!(fabsf(side.GetSquareLength()) < FLT_EPSILON)) {
                             side.Normalize();
                         }
-                        atn::ColliEntry entry;
+                        atn::ColliResult entry;
                         for (int i = 0; i < 4; i++) {
                             float dist = 30.0f * (i + 1);
                             if (gColliList->FindSegmentHit(&entry, mReturnPosition + up * dist,

@@ -567,7 +567,7 @@ int ItemSlot::HasSeveralItems(int tableId, int itemId, int a) {
             gItemSlotTextCache->GetList(list, tableId, itemId, a);
         } else {
             for (unsigned int i = 0; i < boxParam->mItemNum; i++) {
-                const TreasureItem& item = boxParam->mItems[i];
+                const db::TBItem& item = boxParam->mItems[i];
                 if (item.mRate > 0.0f && item.mItemId > 0) {
                     Inventory::CandidateList items;
                     if (Inventory::instance_->GetRandomDropItemList(items, item.mItemId, item.mNum, a)) {
@@ -597,7 +597,7 @@ int ItemSlot::GetRandomItemText(wchar_t* text) {
                 gItemSlotTextCache->GetList(list, mTableId, mSameKindOnly ? mItem->mId : 0, !mSameKindOnly);
             } else {
                 for (unsigned int i = 0; i < boxParam->mItemNum; i++) {
-                    const TreasureItem& item = boxParam->mItems[i];
+                    const db::TBItem& item = boxParam->mItems[i];
                     if (item.mRate > 0.0f && item.mItemId > 0) {
                         Inventory::CandidateList items;
                         if (Inventory::instance_->GetRandomDropItemList(items, item.mItemId, item.mNum, 0)) {

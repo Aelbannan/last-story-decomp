@@ -104,7 +104,7 @@ void ControlMoveCursor::MoveCursorByCamera(const RaisedArea* a, float minLength,
     const atn::Camera& view = camera.mDrawCamera;
     atn::Vector3 direction = view.GetDirection();
     atn::Vector3 position = mOwner->GetNearestViewRayPoint();
-    atn::ColliEntry entry;
+    atn::ColliResult entry;
     if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, position, position + direction * maxLength, 4, mOwner->GetColliCapsule(), 0)) {
         mCursorPosition = entry.mContact;
     } else {

@@ -20,9 +20,9 @@ void CalcLightPerspective(Matrix3x4& matrix, float angle, float aspect, float sc
 void CalcLightOrtho(Matrix3x4& matrix, float top, float bottom, float left, float right, float scaleS, float scaleT,
                     float transS, float transT);
 
-// 0x800D5F68, name descriptive: for one kind of coordinates, applied to positions or directions in view space. Kind 1 is the environment
-// on the screen, 2 and 3 are along the first light of the scene (3 halfway to the view), 4 is the projection of a camera.
-// Kind 4 takes a camera of the scene if its number is above 0; with a sphere it looks down on the sphere instead.
+// 0x800D5F68, name descriptive: for one kind of coordinates (TexMatrixMappingType), applied to positions or directions in
+// view space. TEX_MATRIX_MAPPING_CAMERA takes a camera of the scene if its number is above 0; with a sphere it looks down
+// on the sphere instead.
 Matrix3x4 CalcProjectionMatrix(int kind, int cameraNo, int arg2, const Sphere* sphere);
 
 }  // namespace atn

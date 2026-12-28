@@ -116,10 +116,10 @@ MaterialTexture::~MaterialTexture() {
 void MaterialTexture::CopyMatrices(const MaterialTexture& other) {
     DeleteMatrices();
     if (other.mMatrix != 0) {
-        mMatrix = new (MEMORY_TAG_6, "", "", 0) Matrix(*other.mMatrix);
+        mMatrix = new (MEMORY_TAG_6, "", "", 0) TextureParam(*other.mMatrix);
     }
     if (other.mIndMatrix != 0) {
-        mIndMatrix = new (MEMORY_TAG_6, "", "", 0) Matrix(*other.mIndMatrix);
+        mIndMatrix = new (MEMORY_TAG_6, "", "", 0) TextureParam(*other.mIndMatrix);
     }
 }
 
@@ -152,14 +152,14 @@ void MaterialTexture::InitFromChunk(const MaterialChunk* chunk, int index) {
             SetIndTransY(chunk->mIndMatrices[i].mTransY);
         }
     }
-    mWrapS = chunk->mSamplers[index]->mWrapS;
-    mWrapT = chunk->mSamplers[index]->mWrapT;
-    mMinFilter = chunk->mSamplers[index]->mMinFilter;
-    mMagFilter = chunk->mSamplers[index]->mMagFilter;
+    mWrapS = chunk->mTexMaps[index]->mWrapS;
+    mWrapT = chunk->mTexMaps[index]->mWrapT;
+    mMinFilter = chunk->mTexMaps[index]->mMinFilter;
+    mMagFilter = chunk->mTexMaps[index]->mMagFilter;
 }
 
-MaterialTexture::Type MaterialTexture::FindType(const char* name) {
-    return (Type)FindName(TEXTURE_NAMES, name, strlen(name));
+TextureType MaterialTexture::FindType(const char* name) {
+    return (TextureType)FindName(TEXTURE_NAMES, name, strlen(name));
 }
 
 void MaterialTexture::UpdateTexObj() {
@@ -295,7 +295,7 @@ const char* MaterialTexture::ReadText(const char* file, Material* material, cons
                 case 14: {
                     text += length;
                     text = FindToken(text, SEPARATORS, &length);
-                    MaterialChannel channel;
+                    Material::ColorSwapParams channel;
                     channel = material->GetChannel();
                     if (length == 1) {
                         int no = GetChannelNo(text[0]);
@@ -372,7 +372,7 @@ void MaterialTexture::AddMindows(MindowsFolder* parent) {
     folder->AddInt("WrapV", (int*)&mWrapT, 0, 2, 1, OnChange, this);
 }
 
-MaterialAnimation::MaterialAnimation()
+Material::MaterialAnimation::MaterialAnimation()
     : mType(-1), mTexture(0), mScaleX(0.0f), mScaleY(0.0f), mRotate(0.0f), mTransX(0.0f), mTransY(0.0f),
       mIndScaleX(0.0f), mIndScaleY(0.0f), mIndRotate(0.0f), mIndTransX(0.0f), mIndTransY(0.0f),
       mWaveX(0.0f, 0.0f, 0.0f), mWaveY(0.0f, 0.0f, 0.0f), mTimeX(0.0f), mTimeY(0.0f), mHasInd(0), mHasWave(0) {}

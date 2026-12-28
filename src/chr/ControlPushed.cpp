@@ -383,7 +383,7 @@ int ControlPushedAvoid::Execute() {
     case 1: {
         atn::Vector3 direction = mStartPosition - mPassingChara->mPosition;
         if (direction.GetLength() > 5.0f) {
-            atn::ColliSegment segment;
+            atn::Segment segment;
             segment.mStart = mOwner->mPosition;
             segment.mEnd = mStartPosition;
             segment.mStart.y += 5.0f;

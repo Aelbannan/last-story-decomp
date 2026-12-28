@@ -51,8 +51,8 @@ int ActionCameraMode::Notify(Action* action, int mode) {
             int noReset = action->GetParamInt(14);
             int curve = action->GetParamInt(15);
             bool isFading = action->GetFadeIn() > 0;
-            camera->SetTargetMode(Camera::Place(actor, node, position, 0),
-                        Camera::Place(targetActor, targetNode, target, 0), noReset == 0, isFading, curve, angle);
+            camera->SetTargetMode(Camera::Localisation(actor, node, position, 0),
+                        Camera::Localisation(targetActor, targetNode, target, 0), noReset == 0, isFading, curve, angle);
         } else if (type == 1) {
             Actor* actor = sequence->GetActors().Find(action->GetParamInt(3));
             int node = action->GetParamInt(4);
@@ -69,7 +69,7 @@ int ActionCameraMode::Notify(Action* action, int mode) {
             action->GetParamInt(11);
             int noReset = action->GetParamInt(12);
             int isHead = action->GetParamInt(13);
-            camera->SetFirstPersonMode(Camera::Place(actor, node, position, 0), noReset == 0, angleX, angleY, 0.035f);
+            camera->SetFirstPersonMode(Camera::Localisation(actor, node, position, 0), noReset == 0, angleX, angleY, 0.035f);
             camera->mApHead = isHead;
             if (isHead) {
                 atn::Vector3 direction(0.0f, 0.0f, 1.0f);
@@ -97,7 +97,7 @@ int ActionCameraMode::Notify(Action* action, int mode) {
                 distance = 0.01f;
             }
             int noReset = action->GetParamInt(10);
-            camera->SetZoomMode(Camera::Place(actor, node, position, 0), noReset == 0, distance, angle);
+            camera->SetZoomMode(Camera::Localisation(actor, node, position, 0), noReset == 0, distance, angle);
         } else if (type == 3) {
             camera->SetGameplayMode();
         } else if (type == 4) {
@@ -121,8 +121,8 @@ int ActionCameraMode::Notify(Action* action, int mode) {
             float angle = atn::math::DegreeToRadian(action->GetParamFloat(10));
             int curve = action->GetParamInt(11);
             int noReset = action->GetParamInt(12);
-            camera->SetPathMode(Camera::Place(0, 0, atn::constant::VEC3_ZERO, path),
-                        Camera::Place(actor, node, position, targetPath), curve, noReset == 0, angle);
+            camera->SetPathMode(Camera::Localisation(0, 0, atn::constant::VEC3_ZERO, path),
+                        Camera::Localisation(actor, node, position, targetPath), curve, noReset == 0, angle);
         } else if (type == 5) {
             Path* path = sequence->GetPaths().Find(action->GetParamInt(3));
             if (path == 0) {
@@ -146,7 +146,7 @@ int ActionCameraMode::Notify(Action* action, int mode) {
             float speed = action->GetParamFloat(12) / action->GetLength();
             float start = action->GetParamFloat(13);
             int noReset = action->GetParamInt(14);
-            camera->SetMovableMode(path, Camera::Place(actor, node, position, targetPath), curve, noReset == 0, speed,
+            camera->SetMovableMode(path, Camera::Localisation(actor, node, position, targetPath), curve, noReset == 0, speed,
                         start, angle);
         }
         break;

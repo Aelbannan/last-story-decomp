@@ -17,7 +17,7 @@ class LayerShadow : public Layer3D {
 public:
     LayerShadow();                          // 0x800B6BEC
     virtual ~LayerShadow();                 // slot 0 0x800B955C
-    virtual void Prepare(RenderNode* list);  // slot 2 0x800B79E4
+    virtual void Prepare(RenderCommand* list);  // slot 2 0x800B79E4
     virtual void Begin();                   // slot 5 0x800B8964
     virtual void End();                     // slot 6 0x800B8F40
 

@@ -12,10 +12,10 @@
 // Reads /boot/ai_table.csv (0x80204958). The file name is descriptive.
 static const char* const sFileName = "/boot/ai_table.csv";
 
-static AiParam* sAiParams;
+static db::AITable* sAiParams;
 static unsigned int sAiParamNum;
 
-// Value of AiParam::mCategory, inlined in 0x80204958. The name is descriptive.
+// Value of db::AITable::mCategory, inlined in 0x80204958. The name is descriptive.
 int GetCategory(const char* name) {
     if (strncmp(name, "np", 2) == 0) {
         return 1;
@@ -32,7 +32,7 @@ int GetCategory(const char* name) {
     return strncmp(name, "gn", 2) != 0 ? -1 : 5;
 }
 
-// Value of AiParam::mNumber: all digits without the "_". Inlined in 0x80204958. The name is descriptive.
+// Value of db::AITable::mNumber: all digits without the "_". Inlined in 0x80204958. The name is descriptive.
 int GetNumber(const char* name) {
     std::string text(name + 2);
     while (true) {
@@ -55,7 +55,7 @@ void LoadAiParam() {
             num++;
         }
     }
-    sAiParams = new (MEMORY_TAG_3, "", "", 0) AiParam[num];
+    sAiParams = new (MEMORY_TAG_3, "", "", 0) db::AITable[num];
     sAiParamNum = num;
 
     csv.SetData(data, size);
@@ -68,7 +68,7 @@ void LoadAiParam() {
         if (strlen(name) < 3) {
             continue;
         }
-        AiParam& param = sAiParams[index];
+        db::AITable& param = sAiParams[index];
         param.mCategory = GetCategory(name);
         if (param.mCategory >= 0) {
             param.mNumber = GetNumber(name);
@@ -102,12 +102,12 @@ void LoadAiParam() {
     atn::Loader::sInstance->FreeFile(data);
 }
 
-const AiParam* FindAiParam(int category, int number) {
+const db::AITable* FindAiParam(int category, int number) {
     if (category == 0) {
         category = 3;
     }
     for (unsigned int i = 0; i < sAiParamNum; i++) {
-        const AiParam* param = &sAiParams[i];
+        const db::AITable* param = &sAiParams[i];
         if (param->mCategory == category && param->mNumber == number) {
             return param;
         }

@@ -7,7 +7,7 @@
 #include "gs/GimmickPoint.h"
 
 namespace atn {
-struct ColliEntry;
+struct ColliResult;
 }  // namespace atn
 
 namespace gmk {
@@ -36,7 +36,7 @@ public:
 
 private:
     void Move();
-    int CheckHit(atn::ColliEntry* result, const atn::Vector3& start, const atn::Vector3& move, float radius);
+    int CheckHit(atn::ColliResult* result, const atn::Vector3& start, const atn::Vector3& move, float radius);
 
     atn::ModelInstance mModel;  // +0xF4
     atn::Vector3 mVelocity;     // +0x17C, set by gmk::LemonBucket

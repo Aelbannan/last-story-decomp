@@ -107,7 +107,7 @@ static inline void NextPicture() {
 }
 
 // Has this state another value. The name is descriptive.
-static inline unsigned int GetChange(const RenderState& a, const RenderState& b, StateType type) {
+static inline unsigned int GetChange(const StateBlock& a, const StateBlock& b, StateType type) {
     switch (type) {
     case STATE_TYPE_0:
         return (a.mAlphaTest != b.mAlphaTest) << STATE_TYPE_0;
@@ -759,16 +759,16 @@ TevState::TevState(const MaterialChunk* material, int fixedCoords)
       mProjectedCoordNum(0), mStageNum(0), mIndNum(0), mSwapTables(0), mKonsts(0) {
     mTexMapNum = material->mTexMapNum;
     for (int i = 0; i < material->mTexCoordNum; i++) {
-        switch (material->mTexMatrices[i]->mKind) {
-        case 0:
+        switch (material->mTexMatrices[i]->mMappingType) {
+        case TEX_MATRIX_MAPPING_MODEL:
             mModelCoordNum++;
             break;
-        case 1:
-        case 2:
-        case 3:
+        case TEX_MATRIX_MAPPING_ENVIRONMENT:
+        case TEX_MATRIX_MAPPING_LIGHT:
+        case TEX_MATRIX_MAPPING_HALF_VECTOR:
             mCalcCoordNum++;
             break;
-        case 4:
+        case TEX_MATRIX_MAPPING_CAMERA:
             mProjectedCoordNum++;
             break;
         }
@@ -1284,18 +1284,18 @@ void GraphicsDevice::SetMaterialStages(const MaterialChunk* material, int flags,
         int calcCoord = 4;
         int projectedCoord = 6;
         for (int i = 0; i < material->mTexCoordNum; i++) {
-            switch (material->mTexMatrices[i]->mKind) {
-            case 0:
+            switch (material->mTexMatrices[i]->mMappingType) {
+            case TEX_MATRIX_MAPPING_MODEL:
                 isUsed[modelCoord] = true;
                 coords[i] = (GXTexCoordID)modelCoord++;
                 break;
-            case 1:
-            case 2:
-            case 3:
+            case TEX_MATRIX_MAPPING_ENVIRONMENT:
+            case TEX_MATRIX_MAPPING_LIGHT:
+            case TEX_MATRIX_MAPPING_HALF_VECTOR:
                 isUsed[calcCoord] = true;
                 coords[i] = (GXTexCoordID)calcCoord++;
                 break;
-            case 4:
+            case TEX_MATRIX_MAPPING_CAMERA:
                 isUsed[projectedCoord] = true;
                 coords[i] = (GXTexCoordID)projectedCoord++;
                 break;
@@ -1315,10 +1315,10 @@ void GraphicsDevice::SetMaterialStages(const MaterialChunk* material, int flags,
 
     int matrixId = GX_PTTEXMTX0;
     for (int i = 0; i < material->mTexCoordNum; i++) {
-        MaterialChunk::TexMatrix matrix = *material->mTexMatrices[i];
-        MaterialChunk::TexCoordGen gen = *material->mTexCoordGens[i];
-        switch (matrix.mKind) {
-        case 0:
+        MaterialTextureMatrix matrix = *material->mTexMatrices[i];
+        MaterialTextureCoord gen = *material->mTexCoords[i];
+        switch (matrix.mMappingType) {
+        case TEX_MATRIX_MAPPING_MODEL:
             if (fixedCoords == 0) {
                 GXSetTexCoordGen2(coords[i], (GXTexGenType)gen.mType, (GXTexGenSrc)gen.mSource, gen.mMatrix, GX_FALSE,
                                   GX_PTIDENTITY);
@@ -1328,12 +1328,12 @@ void GraphicsDevice::SetMaterialStages(const MaterialChunk* material, int flags,
                 matrixId += 3;
             }
             break;
-        case 1:
-        case 2:
-        case 3:
-        case 4:
+        case TEX_MATRIX_MAPPING_ENVIRONMENT:
+        case TEX_MATRIX_MAPPING_LIGHT:
+        case TEX_MATRIX_MAPPING_HALF_VECTOR:
+        case TEX_MATRIX_MAPPING_CAMERA:
             GXSetTexCoordGen2(coords[i], (GXTexGenType)gen.mType, (GXTexGenSrc)gen.mSource, gen.mMatrix,
-                              matrix.mKind != 4, matrixId);
+                              matrix.mMappingType != TEX_MATRIX_MAPPING_CAMERA, matrixId);
             matrixId += 3;
             break;
         }
@@ -1343,7 +1343,7 @@ void GraphicsDevice::SetMaterialStages(const MaterialChunk* material, int flags,
     GXSetNumIndStages(material->mIndCount);
     if (material->mIndCount > 0) {
         for (int i = 0; i < material->mIndCount; i++) {
-            MaterialChunk::IndStage ind = material->mIndStages[i];
+            MaterialIndirectStage ind = material->mIndStages[i];
             GXSetIndTexOrder((GXIndTexStageID)i, coords[ind.mTexCoord], (GXTexMapID)ind.mTexture);
             GXSetIndTexCoordScale((GXIndTexStageID)i, (GXIndTexScale)ind.mScaleS, (GXIndTexScale)ind.mScaleT);
         }
@@ -1358,17 +1358,17 @@ void GraphicsDevice::SetMaterialStages(const MaterialChunk* material, int flags,
         TEVStage stage = material->mStages[i];
         GXTevStageID stageId = (GXTevStageID)i;
         GXChannelID channel = GX_COLOR_NULL;
-        switch (stage.mChannel) {
-        case 0:
+        switch (stage.mRasterOrder) {
+        case TEV_RASTER_ORDER_NONE:
             channel = GX_COLOR_NULL;
             break;
-        case 1:
+        case TEV_RASTER_ORDER_COLOR0:
             channel = GX_COLOR0A0;
             break;
-        case 2:
+        case TEV_RASTER_ORDER_COLOR1:
             channel = GX_COLOR1A1;
             break;
-        case 3:
+        case TEV_RASTER_ORDER_ZERO:
             channel = GX_COLOR_ZERO;
             break;
         }
@@ -1659,9 +1659,9 @@ void GraphicsDevice::SetRenderState(StateType type, int value) {
     mChanged.mBits |= GetChange(mOldState, mState, type);
 }
 
-void GraphicsDevice::SetRenderStates(const RenderState& state) {
+void GraphicsDevice::SetRenderStates(const StateBlock& state) {
     mState = state;
-    ChangedStates changed;
+    StateDirtyFlags changed;
     changed.mBits |= GetChange(mOldState, mState, STATE_TYPE_0);
     changed.mBits |= GetChange(mOldState, mState, STATE_TYPE_1);
     changed.mBits |= GetChange(mOldState, mState, STATE_TYPE_2);

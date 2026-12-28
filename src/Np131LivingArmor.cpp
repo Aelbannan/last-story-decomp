@@ -231,7 +231,7 @@ void Np131LivingArmor::UpdateFlyToGimmick() {
         mRotation = atn::GetRotationFromDirection(direction);
         CalcBaseMatrix();
         Update();
-        atn::ColliCapsuleShape shape;
+        atn::Capsule shape;
         shape.mStart = mPosition;
         shape.mEnd = mPosition;
         shape.mEnd.y += 0.1f;

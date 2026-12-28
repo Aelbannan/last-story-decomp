@@ -802,7 +802,7 @@ int Em204BigMulue::CheckAttackDistance(int mode, float* distance) {
             *distance = length - maxDistance;
         }
     }
-    atn::ColliEntry entry;
+    atn::ColliResult entry;
     atn::Vector3 start = mPosition;
     atn::Vector3 end(0.0f, 0.0f, 300.0f);
     atn::Matrix3x4 matrix = atn::EulerMatrix(mRotation);

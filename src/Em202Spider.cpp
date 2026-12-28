@@ -610,7 +610,7 @@ void Em202Spider::UpdateWallEffect() {
         end.z *= 1.3f;
         end += GetPosition();
         end.y = mPosition.y;
-        atn::ColliEntry entry;
+        atn::ColliResult entry;
         if (gColliList->FindSegmentHit(&entry, GetPosition(), end, 0x80000000, 0, 0)) {
             if (!played && atn::SE::IsLoadedBank(LEG_SE_GROUP)) {
                 atn::SE::Play(SPIDER_SE[2], entry.mPosition, 1.0f, 0, -1);
@@ -863,8 +863,8 @@ void Em202Spider::StartRunToNeedlePoint() {
 void Em202Spider::StartRunAway() {
     int outer = 0;
     // Looks for a wall beside and in front of the spider.
-    atn::ColliEntry sideEntry;
-    atn::ColliEntry frontEntry;
+    atn::ColliResult sideEntry;
+    atn::ColliResult frontEntry;
     atn::Vector3 end;
     end = atn::Vector3(1000.0f * -GetFront().x, 0.0f, 0.0f);
     end += GetPosition();

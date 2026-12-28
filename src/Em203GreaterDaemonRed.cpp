@@ -1398,7 +1398,7 @@ void Em203GreaterDaemonRed::StartDeath() {
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 0x1E1, 0.0f, 0, 0, 0.1f, 1);
     mDeathEndPosition = mDeathStartPosition = mPosition;
-    atn::ColliEntry entry;
+    atn::ColliResult entry;
     atn::Vector3 start(mPosition);
     atn::Vector3 end(mPosition);
     start.y += 5.0f;

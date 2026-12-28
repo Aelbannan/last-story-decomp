@@ -380,9 +380,9 @@ bool Em308InvertCrab::IsOverWater() {
     start.y += 5.0f;
     end = mPosition;
     end.y -= 100.0f;
-    atn::ColliEntry entry;
-    if (gColliList->FindSegmentHit(&entry, start, end, 0x20000000, 0, 0) && entry.mTransform != 0) {
-        unsigned int attribute = entry.mTransform->mField00;
+    atn::ColliResult entry;
+    if (gColliList->FindSegmentHit(&entry, start, end, 0x20000000, 0, 0) && entry.mAttribute != 0) {
+        unsigned int attribute = entry.mAttribute->mField00;
         if (attribute == 20 || attribute == 21 || (attribute >= 26 && attribute <= 29)) {
             result = true;
         }
@@ -736,7 +736,7 @@ void Em308InvertCrab::UpdateEscape() {
 void Em308InvertCrab::UpdateFall() {
     bool isHit = false;
     atn::Vector3 velocity = mVelocity;
-    atn::ColliEntry entry;
+    atn::ColliResult entry;
     velocity.y += -98.1f / (float)(Config::instance_->mFrameRate * Config::instance_->mFrameRate);
     atn::Sphere shape = GetColliSphere(mPosition);
     atn::Vector3 next = mPosition + velocity;

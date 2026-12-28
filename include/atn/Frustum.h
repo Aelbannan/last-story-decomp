@@ -11,7 +11,7 @@
 
 namespace atn {
 
-struct ColliSegment;
+struct Segment;
 
 // Names from LastWorld_tools.rso: atn::Plane2, atn::Frustum. The member names are descriptive.
 
@@ -61,7 +61,7 @@ public:
     int TestBox(const AABB& box) const;           // 0x800500FC, name descriptive
     int IsVisible(const AABB& box) const;         // 0x800502A8, name descriptive
     // 0x80050420, name descriptive: cuts the line at the planes, false if nothing is left of it.
-    bool ClipSegment(const ColliSegment& line, ColliSegment* result) const;
+    bool ClipSegment(const Segment& line, Segment* result) const;
 
     Matrix3x4 mMtx;          // +0x00, view matrix
     int mOrtho;              // +0x30, 0 = perspective

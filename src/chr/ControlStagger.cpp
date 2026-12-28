@@ -27,7 +27,7 @@ ControlStagger::ControlStagger(CharaTask* owner, int time, int kind)
         mOwner->SetCrouch(0);
     }
 
-    atn::ColliEntry entry;
+    atn::ColliResult entry;
     int motionNo = 0x11;
     int loop = 1;
     atn::Vector3 start;

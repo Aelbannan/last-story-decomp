@@ -4,7 +4,7 @@
 #include "atn/Crc.h"
 #include "atn/LoadMotion.h"
 #include "atn/Loader.h"
-#include "atn/MotionChunk.h"
+#include "atn/AnimationChunk.h"
 #include "std/basic_string.h"
 
 #include <string.h>
@@ -61,9 +61,9 @@ void LH_Motion::LoadRequest(const char* name) {
     mCore = Loader::sInstance->Request<LoadMotion>(name, 1);
 }
 
-MotionChunk* LH_Motion::GetChunk() const {
+AnimationChunk* LH_Motion::GetChunk() const {
     if (mCore != 0) {
-        return mCore->mBuffer != 0 ? GetFirstChunk<MotionChunk>(mCore->mBuffer) : 0;
+        return mCore->mBuffer != 0 ? GetFirstChunk<AnimationChunk>(mCore->mBuffer) : 0;
     }
     return 0;
 }

@@ -16,7 +16,7 @@
 namespace {
 
 // Arguments of the commands of the event scripts. The names of the members are descriptive.
-struct Com028 : gs::ScriptCommand {
+struct Com028 : gs::Command {
     int mSide;            // +0x08
     int mTeamId;          // +0x0C
     int mPointType;       // +0x10
@@ -26,19 +26,19 @@ struct Com028 : gs::ScriptCommand {
     unsigned int mFlags;  // +0x20
 };
 
-struct Com030 : gs::ScriptCommand {
+struct Com030 : gs::Command {
     int mSide;        // +0x08
     int mTeamId;      // +0x0C
     int mTargetSide;  // +0x10
     int mTargetId;    // +0x14
 };
 
-struct Com031 : gs::ScriptCommand {
+struct Com031 : gs::Command {
     int mSide;    // +0x08
     int mTeamId;  // +0x0C
 };
 
-struct Com032 : gs::ScriptCommand {
+struct Com032 : gs::Command {
     int mSide;       // +0x08
     int mTeamId;     // +0x0C
     int mFlagType;   // +0x10
@@ -48,7 +48,7 @@ struct Com032 : gs::ScriptCommand {
     int mOperator;   // +0x20
 };
 
-struct Com033 : gs::ScriptCommand {
+struct Com033 : gs::Command {
     int mSide;       // +0x08
     int mTeamId;     // +0x0C
     int mGimmickId;  // +0x10
@@ -56,7 +56,7 @@ struct Com033 : gs::ScriptCommand {
     int mType;       // +0x18
 };
 
-struct Com034 : gs::ScriptCommand {
+struct Com034 : gs::Command {
     int mSide;        // +0x08
     int mTeamId;      // +0x0C
     int mTargetType;  // +0x10
@@ -64,7 +64,7 @@ struct Com034 : gs::ScriptCommand {
     int mType;        // +0x18
 };
 
-struct Com036 : gs::ScriptCommand {
+struct Com036 : gs::Command {
     int mSide;       // +0x08
     int mTeamId;     // +0x0C
     int mInfo;       // +0x10
@@ -169,7 +169,7 @@ bool TeamAIManager::IsRootTeam(const TeamAI* team) const {
     return team->mParent == &mRoot;
 }
 
-void TeamAIManager::AddMoveCommand(const gs::ScriptCommand* command) {
+void TeamAIManager::AddMoveCommand(const gs::Command* command) {
     const Com028* com = static_cast<const Com028*>(command);
     TeamAI* team = FindTeam(com->mSide, com->mTeamId);
     if (team == 0) {
@@ -195,7 +195,7 @@ void TeamAIManager::AddMoveCommand(const gs::ScriptCommand* command) {
     team->AddCommand(cmd);
 }
 
-void TeamAIManager::AddHideCommand(const gs::ScriptCommand* command) {
+void TeamAIManager::AddHideCommand(const gs::Command* command) {
     const Com028* com = static_cast<const Com028*>(command);
     TeamAI* team = FindTeam(com->mSide, com->mTeamId);
     if (team == 0) {
@@ -221,7 +221,7 @@ void TeamAIManager::AddHideCommand(const gs::ScriptCommand* command) {
     team->AddCommand(cmd);
 }
 
-void TeamAIManager::AddFlagCommand(const gs::ScriptCommand* command) {
+void TeamAIManager::AddFlagCommand(const gs::Command* command) {
     const Com032* com = static_cast<const Com032*>(command);
     TeamAI* team = FindTeam(com->mSide, com->mTeamId);
     if (team == 0) {
@@ -237,7 +237,7 @@ void TeamAIManager::AddFlagCommand(const gs::ScriptCommand* command) {
     team->AddCommand(cmd);
 }
 
-void TeamAIManager::JoinTeam(const gs::ScriptCommand* command) {
+void TeamAIManager::JoinTeam(const gs::Command* command) {
     const Com030* com = static_cast<const Com030*>(command);
     TeamAI* team = FindTeam(com->mSide, com->mTeamId);
     if (team == 0) {
@@ -262,7 +262,7 @@ void TeamAIManager::JoinTeam(const gs::ScriptCommand* command) {
     target->FindMembers();
 }
 
-void TeamAIManager::ResetTeam(const gs::ScriptCommand* command) {
+void TeamAIManager::ResetTeam(const gs::Command* command) {
     const Com031* com = static_cast<const Com031*>(command);
     TeamAI* team = FindTeam(com->mSide, com->mTeamId);
     if (team == 0) {
@@ -274,7 +274,7 @@ void TeamAIManager::ResetTeam(const gs::ScriptCommand* command) {
     }
 }
 
-void TeamAIManager::AddAimGimmickCommand(const gs::ScriptCommand* command) {
+void TeamAIManager::AddAimGimmickCommand(const gs::Command* command) {
     const Com033* com = static_cast<const Com033*>(command);
     TeamAI* team = FindTeam(com->mSide, com->mTeamId);
     if (team == 0) {
@@ -288,7 +288,7 @@ void TeamAIManager::AddAimGimmickCommand(const gs::ScriptCommand* command) {
     team->AddCommand(cmd);
 }
 
-void TeamAIManager::AddAimCharaCommand(const gs::ScriptCommand* command) {
+void TeamAIManager::AddAimCharaCommand(const gs::Command* command) {
     const Com034* com = static_cast<const Com034*>(command);
     TeamAI* team = FindTeam(com->mSide, com->mTeamId);
     if (team == 0) {
@@ -314,7 +314,7 @@ void TeamAIManager::AddAimCharaCommand(const gs::ScriptCommand* command) {
     team->AddCommand(cmd);
 }
 
-void TeamAIManager::ExecSetInfoCommand(const gs::ScriptCommand* command) {
+void TeamAIManager::ExecSetInfoCommand(const gs::Command* command) {
     const Com036* com = static_cast<const Com036*>(command);
     TeamAI* team = FindTeam(com->mSide, com->mTeamId);
     if (team == 0) {

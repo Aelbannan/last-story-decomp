@@ -392,7 +392,7 @@ inline bool GameTextMessageWindow::IsKeyActive() {
         active = true;
         if (GameTask::instance_ != 0 && GameTask::instance_->GetScene() != 0 &&
             GameTask::instance_->GetScene()->mEventScript != 0) {
-            const gs::ScriptCommand* command = GameTask::instance_->GetScene()->mEventScript->GetCurrentCommand();
+            const gs::Command* command = GameTask::instance_->GetScene()->mEventScript->GetCurrentCommand();
             if (command != 0 && (command->mId == 0x5C || command->mId == 0x61)) {
                 active = false;
             }

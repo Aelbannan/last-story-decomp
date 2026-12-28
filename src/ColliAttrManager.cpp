@@ -140,7 +140,7 @@ void ColliAttrManager::PlayEff(int effNo, const CharaTask* chara, int useNode, u
     const atn::Scene* scene = render->FindScene(chara->mModel.GetBoundSphere());
     unsigned int argb = scene->mEffectColor.ToArgb();
 
-    atn::ColliEntry result;
+    atn::ColliResult result;
     int attrId = CheckAttr(&result, chara, useNode, nodeCrc);
     if (attrId < 0) {
         return;
@@ -173,7 +173,7 @@ void ColliAttrManager::PlaySe(int seNo, const CharaTask* chara, int useNode, uns
     if (mEnableSe == 0) {
         return;
     }
-    atn::ColliEntry result;
+    atn::ColliResult result;
     int attrId = CheckAttr(&result, chara, useNode, nodeCrc);
     if (attrId < 0) {
         return;
@@ -218,7 +218,7 @@ void ColliAttrManager::PlayMapEfp(const CharaTask* chara) {
     }
 }
 
-int ColliAttrManager::CheckAttr(atn::ColliEntry* result, const CharaTask* chara, int useNode,
+int ColliAttrManager::CheckAttr(atn::ColliResult* result, const CharaTask* chara, int useNode,
                                 unsigned int nodeCrc) {
     atn::Vector3 start;
     atn::Vector3 end;
@@ -236,8 +236,8 @@ int ColliAttrManager::CheckAttr(atn::ColliEntry* result, const CharaTask* chara,
     }
     atn::ColliList* colliList = gColliList;
     if (colliList->FindSegmentHit(result, start, end, chara->GetColliMask(), &chara->mColliCapsule, 0)) {
-        if (result->mTransform != 0) {
-            return result->mTransform->mField00;
+        if (result->mAttribute != 0) {
+            return result->mAttribute->mField00;
         }
         return -1;
     }

@@ -646,7 +646,7 @@ void Em306GurgBeast::UpdateAction() {
                 float step = atn::RenderConfig::Order()->GetFrameStep();
                 atn::Vector3 move = mRushDirection * distance;
                 move *= step;
-                atn::ColliEntry entry;
+                atn::ColliResult entry;
                 atn::ColliList::GetInstance()->FindSphereHit(&entry, mColliSphere.mCenter, move, mColliSphere.mRadius, 0x80, &mColliCapsule, 0);
                 mPosition = entry.mPosition;
                 mPosition -= mColliOffset;
@@ -732,7 +732,7 @@ void Em306GurgBeast::MoveRidden(const atn::Vector3& targetRotation, float power)
         mRidingPlayer->mColliCapsule.ClearFlags(1);
     }
     atn::Vector3 prevPosition(position);
-    atn::ColliEntry entry;
+    atn::ColliResult entry;
     atn::Sphere sphere = GetColliSphere(position);
     int hit = gColliList->FindSphereHit(&entry, sphere.mCenter, move, sphere.mRadius, GetColliMask(), &mColliCapsule,
                                           0);
@@ -742,7 +742,7 @@ void Em306GurgBeast::MoveRidden(const atn::Vector3& targetRotation, float power)
     if (hit != 0 && (entry.mFlags & 1) == 1) {
         move.y = 0.0f;
     }
-    mFloorAttribute = entry.mTransform != 0 ? entry.mTransform->mField00 : -1;
+    mFloorAttribute = entry.mAttribute != 0 ? entry.mAttribute->mField00 : -1;
     if (mRidingPlayer != 0) {
         mRidingPlayer->mColliCapsule.SetFlags(1);
     }

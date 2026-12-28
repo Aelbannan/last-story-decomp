@@ -75,7 +75,7 @@ static void DeleteUnusedUpgradeItems() {  // 0x8058AAC0, name descriptive
         if (item != 0 && item->mId >= EXTRA_ITEM_ID && item->mNum <= 0) {
             int found = 0;
             for (unsigned int j = 0; j < Inventory::PARTY_MAX; j++) {
-                Inventory::Equipment& equipment = Inventory::instance_->GetEquipment(j);
+                PlayerEquipInfo& equipment = Inventory::instance_->GetEquipment(j);
                 if (db::IsArmorItemId(item->mId)) {
                     const EquipParam* armor = db::GetArmorByItemId(item->mId);
                     if (armor != 0 && (equipment.mArmor[0].mNumber == armor->mNumber ||
@@ -1019,7 +1019,7 @@ static bool IsShopArmor(int shopType, const EquipParam* armor) {
 }
 
 // Adds an equipped armor to the list if this shop upgrades it. Inlined, the name is descriptive.
-inline void ShopUpGrade::AddArmor(const int& playerType, const Inventory::Equipment* equipment, unsigned int slot) {
+inline void ShopUpGrade::AddArmor(const int& playerType, const PlayerEquipInfo* equipment, unsigned int slot) {
     const EquipParam* armor = db::GetEquipParam(slot, equipment->mArmor[slot].mNumber);
     if (armor != 0 && IsShopArmor(mKind, armor)) {
         AddEntry(db::GetItemIdByArmor(armor), playerType, slot, 1);
@@ -1044,7 +1044,7 @@ void ShopUpGrade::MakeList() {
     if (mTab == CATEGORY_WEAPON || mTab == CATEGORY_CROSSBOW) {
         int isCrossbow = mTab == CATEGORY_CROSSBOW;
         for (unsigned int i = 0; i < members.size(); i++) {
-            const Inventory::Equipment* equipment = &Inventory::instance_->mEquipment[members[i]];
+            const PlayerEquipInfo* equipment = &Inventory::instance_->mEquipment[members[i]];
             for (int j = 0; j < 2; j++) {
                 const ArmsParam* weapon = GetArmsParam(0, equipment->mWeapon[j].mNumber);
                 if (members[i] == 0 && j == 1) {
@@ -1070,7 +1070,7 @@ void ShopUpGrade::MakeList() {
     } else if (mTab == CATEGORY_ARMOR) {
         for (int i = 0; i < members.size(); i++) {
             const int& member = members[i];
-            const Inventory::Equipment* equipment = &Inventory::Order()->GetEquipment(member);
+            const PlayerEquipInfo* equipment = &Inventory::Order()->GetEquipment(member);
             for (int j = 0; j < 2; j++) {
                 AddArmor(member, equipment, j);
             }

@@ -85,7 +85,7 @@ struct EnvSeArea {
     int mSoundId;                     // +0x04, looked up from the name of mParam (0x8035F3D4)
     EnvSeParam mParam;                // +0x08, mType is ENV_SE_TYPE_AREA
     int mActive;                      // +0x5C, 0 if the game flag of mParam has another value (0x8035EA2C)
-    atn::ColliBoxBound mBox;          // +0x60, half size, rotation about y and centre
+    atn::Box mBox;                    // +0x60, half size, rotation about y and centre
     int mReverbParamId;               // +0x9C, "ReverbParamId"
     float mReverbArg;                 // +0xA0, 1.0f; ChangeReverb does not use it
     atn::MindowsScopePtr mMindows;    // +0xA4

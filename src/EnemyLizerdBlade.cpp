@@ -111,7 +111,7 @@ void EnemyLizerdBlade::StartTackle() {
     atn::Vector3 end = mAIData.mTarget->mPosition;
     start.y += 8.0f;
     end.y += 8.0f;
-    atn::ColliEntry entry;
+    atn::ColliResult entry;
     if (gColliList->FindSegmentHit(&entry, start, end, GetColliMask() | 0x80000000, 0, 0)) {
         mTackleTimer -= 30;
     } else {
@@ -184,7 +184,7 @@ void EnemyLizerdBlade::StartPress() {
         mPressTimer -= 30;
         return;
     }
-    atn::ColliEntry entry;
+    atn::ColliResult entry;
     if (gColliList->FindSegmentHit(&entry, start, end, GetColliMask() | 0x80000000, 0, 0)) {
         mPressTimer -= 30;
     } else {
@@ -223,7 +223,7 @@ void EnemyLizerdBlade::UpdatePress() {
             start.y += 5.0f;
             end.y -= 5.0f;
             unsigned int mask = GetColliMask() | 0x80000000;
-            atn::ColliEntry entry;
+            atn::ColliResult entry;
             if (gColliList->FindSegmentHit(&entry, start, end, mask, 0, 0)) {
                 mJumpEnd.y = entry.mContact.y;
             }

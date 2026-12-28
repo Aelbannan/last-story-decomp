@@ -64,8 +64,9 @@ public:
         std::vector<int> mBoneEnabled;         // +0x28, saved state of the bones that are moved by physics
     };
 
-    // Random movement of the eyes, sizeof 0x34. It has its own copy constructor (0x805445C8).
-    struct EyeMotion {
+    // Random movement of the eyes, sizeof 0x34. It has its own copy constructor (0x805445C8). The name is in
+    // LastWorld_tools.rso, assigned by elimination.
+    struct EyesBlurParam {
         int mFrame;             // +0x00, frames until the eyes move again; cleared with the next ones
         atn::Vector3 mGoal;     // +0x04, random direction of the eyes
         atn::Vector3 mCurrent;  // +0x10, present value of it
@@ -305,7 +306,7 @@ public:
     std::vector<atn::Color> mStartColors;   // +0x170, "reset_start", same contents as mOriginalColors at first
     std::vector<int> mStartVisibles;        // +0x17C, same contents as mOriginalVisibles at first
     unsigned char mResetMaterials;          // +0x188
-    EyeMotion mEyeMotion;                   // +0x18C
+    EyesBlurParam mEyeMotion;               // +0x18C
 };
 
 }  // namespace Event

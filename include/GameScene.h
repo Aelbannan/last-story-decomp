@@ -24,7 +24,7 @@ struct GameSaveData;
 
 namespace atn {
 class Csv;
-struct ColliSegment;
+struct Segment;
 }  // namespace atn
 namespace db {
 struct MapIDTable;

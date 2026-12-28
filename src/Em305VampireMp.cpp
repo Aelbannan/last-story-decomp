@@ -397,7 +397,7 @@ void Em305VampireMp::SelectAction() {
             atn::Vector3 end = mTarget->mPosition;
             start.y += 3.0f;
             end.y += 3.0f;
-            atn::ColliEntry entry;
+            atn::ColliResult entry;
             if (!gColliList->FindSegmentHit(&entry, start, end, 0x80000000, &mColliCapsule, 0)) {
                 atn::Vector3 direction = end - start;
                 direction.Normalize();

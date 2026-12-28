@@ -88,7 +88,7 @@ ControlCharge::ControlCharge(CharaTask* owner, int a, const atn::Vector3* positi
     model.mMotionSets[0].mWeight = 1.0f;
     model.SetMotion(0, 0x173, 0.0f, 0, 0, 0.1f, 1);
     model.SetMotionSpeed(0, 1.0f);
-    atn::ColliEntry entry;
+    atn::ColliResult entry;
     atn::Vector3 start(mBasePosition);
     atn::Vector3 end(mBasePosition);
     start.y += 5.0f;
@@ -284,7 +284,7 @@ void AdjustGoalPosition(CharaTask* owner, const atn::Vector3& start, atn::Vector
         return;
     }
     direction.Normalize();
-    atn::ColliEntry entry;
+    atn::ColliResult entry;
     unsigned int mask = owner->GetColliMask() | 0x80000000;
     atn::Vector3 from(start);
     atn::Vector3 to(goal);
@@ -391,7 +391,7 @@ void AdjustGoalPosition(CharaTask* owner, const atn::Vector3& start, atn::Vector
     if (IsMpBattle()) {
         if (GameTask::instance_->GetCurrentMap()->GetMapId() == 1 &&
             GameTask::instance_->GetCurrentMap()->GetMapSubId() == 5) {
-            atn::ColliEntry entry;
+            atn::ColliResult entry;
             atn::Vector3 from(goal);
             atn::Vector3 to(goal);
             from.y += 3.0f;
@@ -477,7 +477,7 @@ ControlHighJumpAttack::ControlHighJumpAttack(CharaTask* owner, const atn::Vector
             start.y += 10.0f;
             atn::Vector3 end(start);
             end.y -= 30.0f;
-            atn::ColliEntry entry;
+            atn::ColliResult entry;
             unsigned int mask = mOwner->GetColliMask() | 0x80000000;
             if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, start, end, mask, 0, 0) != 0) {
                 mGoalPosition = entry.mContact;
@@ -581,7 +581,7 @@ ControlQuarkSeirenAttack::ControlQuarkSeirenAttack(CharaTask* owner, const atn::
             start.y += 10.0f;
             atn::Vector3 end(start);
             end.y -= 30.0f;
-            atn::ColliEntry entry;
+            atn::ColliResult entry;
             unsigned int mask = mOwner->GetColliMask() | 0x80000000;
             if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, start, end, mask, 0, 0) != 0) {
                 mGoalPosition = entry.mContact;

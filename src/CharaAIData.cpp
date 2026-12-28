@@ -376,7 +376,7 @@ void CharaAIData::StartMotion(CharaTask* chara, int motion0, int motion1, int mo
 }
 
 // 0x8011CD84
-void CharaPickData::SetState(BattleCharaTask* chara, int state) {
+void PickData::SetState(BattleCharaTask* chara, int state) {
     if (chara != 0 && (chara->mStatus.mCondition & CharaStatus::COND_PARALYSIS) == CharaStatus::COND_PARALYSIS) {
         chara->SetNextAction(BattleCharaTask::NextActionCommand(12, state));
         return;
@@ -488,7 +488,7 @@ void CharaPickData::SetState(BattleCharaTask* chara, int state) {
 }
 
 // 0x8011D1FC
-bool CharaPickData::HasState() const { return mState >= 1; }
+bool PickData::HasState() const { return mState >= 1; }
 
 // 0x8011D21C
-bool CharaPickData::fn_8011D21C() const { return !HasState() || mState == 1; }
+bool PickData::fn_8011D21C() const { return !HasState() || mState == 1; }

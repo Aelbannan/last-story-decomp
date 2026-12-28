@@ -932,7 +932,7 @@ void Em204Mulue::UpdateThrow() {
         start.y += 3.0f;
         atn::Vector3 end = mCaughtPlayer->mPosition;
         end.y += 3.0f;
-        atn::ColliEntry entry;
+        atn::ColliResult entry;
         if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, start, end, 0x80000000, 0, 0) &&
             (entry.mOwner->GetFlags() & 4) == 4) {
             entry.mPosition += entry.mNormal;

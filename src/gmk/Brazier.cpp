@@ -333,7 +333,7 @@ void Brazier::UpdateRoll() {
         return;
     }
     mPosition += mRollDirection * mRollSpeed;
-    atn::ColliEntry entry;
+    atn::ColliResult entry;
     atn::Sphere sphere;
     sphere.mCenter = mPosition;
     sphere.mCenter.y += mRadius;

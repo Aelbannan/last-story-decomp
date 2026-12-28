@@ -389,7 +389,7 @@ bool EnemyJill::FindMovePosition() {
         return false;
     }
     bool result = false;
-    atn::ColliEntry entry;
+    atn::ColliResult entry;
     float angle = rand() % 1001 / 1000.0f * (2 * (float)M_PI) + -(float)M_PI;
     atn::Vector3 toTarget = mAIData.mTarget->GetPosition() - mPosition;
     if (toTarget.GetSquareLength() < 0.0001f) {

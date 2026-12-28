@@ -47,7 +47,7 @@ int ControlMountle::Execute() {
         move = 1.0f;
     }
     if (model->GetMotionFrame(0) <= mRiseEndFrame) {
-        atn::ColliEntry entry;
+        atn::ColliResult entry;
         float radius = mOwner->mColliSphere.mRadius;
         atn::Vector3 start(mOwner->GetPosition());
         atn::Vector3 position(mOwner->GetPosition());
@@ -143,7 +143,7 @@ int ControlGuardMountle::Execute() {
         return 1;
     }
     if (model->GetMotionFrame(0) < model->GetMotionEndFrame(0)) {
-        atn::ColliEntry entry;
+        atn::ColliResult entry;
         if (model->GetMotionFrame(0) < 19.0f) {
             float radius = mOwner->mColliSphere.mRadius;
             atn::Vector3 start(mOwner->GetPosition());
@@ -219,7 +219,7 @@ ControlWallMountle::ControlWallMountle(CharaTask* owner, const atn::Vector3& dir
     mWallPosition = position;
     mStartPosition = mOwner->GetPosition();
     mWallPosition.y = mStartPosition.y;
-    atn::ColliEntry entry;
+    atn::ColliResult entry;
     atn::Vector3 start(mStartPosition);
     atn::Vector3 end(position + direction);
     start.y = end.y;
@@ -310,7 +310,7 @@ ControlJump::ControlJump(CharaTask* owner, const atn::Vector3& position, const a
 
 bool ControlJump::FindWall(atn::Vector3& move, const atn::Vector3& direction) {
     atn::Model* model = mOwner->GetModel();
-    atn::ColliEntry entry;
+    atn::ColliResult entry;
     float length = 65.0f;
     mClimbWall = false;
     bool result = false;

@@ -224,7 +224,7 @@ void Cannonball::LoopExecute() {
             if (mPoint->mIntParams[0] == 1) {
                 mask |= 0x80000000;
             }
-            atn::ColliEntry entry;
+            atn::ColliResult entry;
             if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, prevPos, mPosition, mask, mIgnoreColli, 0) != 0) {
                 if (mPoint->mIntParams[0] == 1) {
                     if (entry.mNormal.Dot(atn::Vector3(0.0f, 1.0f, 0.0f)) < 0.70710677f) {

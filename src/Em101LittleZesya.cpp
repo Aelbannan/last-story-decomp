@@ -34,7 +34,7 @@ inline void Em101LittleZesya::GetWarpPosition(const CharaTask* target, atn::Vect
     difference.y = 0.0f;
     if (difference.GetLength() > 40.0f) {
         position = target->mPosition + difference.GetNormalize() * 40.0f;
-        atn::ColliEntry entry;
+        atn::ColliResult entry;
         atn::Vector3 end = atn::Vector3(0.0f, -500.0f, 0.0f) + position;
         if (gColliList->FindSegmentHit(&entry, position, end, 0x80000000, &mColliCapsule, 0)) {
             position = entry.mPosition;

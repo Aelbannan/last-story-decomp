@@ -13,8 +13,8 @@ class LayerPostFx : public IRenderLayer {
 public:
     LayerPostFx();                            // 0x800B675C
     virtual ~LayerPostFx() {}                 // slot 0 0x800B687C
-    virtual void Prepare(RenderNode* list) {}  // slot 2 0x800B6878
-    virtual void Render(RenderNode* list);    // slot 3 0x800B678C
+    virtual void Prepare(RenderCommand* list) {}  // slot 2 0x800B6878
+    virtual void Render(RenderCommand* list);  // slot 3 0x800B678C
     virtual void Begin();                     // slot 5 0x800B67F8
     virtual void End();                       // slot 6 0x800B6860
 

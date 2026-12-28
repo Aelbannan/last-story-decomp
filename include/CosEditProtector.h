@@ -146,7 +146,7 @@ public:
     WeaponItem* FindBestWeapon(int playerType, int slot, int useCurrent);  // 0x801DCDAC, name descriptive
     ArmorItem* FindBestArmor(int playerType, int category, int useCurrent);  // 0x801DCE88, name descriptive
     void EquipBestWeapon(int playerType, CharaTask* chara, int slot, int useCurrent);  // 0x801DCF60, name descriptive: best weapon
-    WeaponItem* SwapWeapon(const NewCampTask::Member* member, int slot);  // 0x801DD12C, name descriptive: swaps with another member
+    WeaponItem* SwapWeapon(const NewCampTask::MemberParam* member, int slot);  // 0x801DD12C, name descriptive: swaps with another member
     // Move the cursor to the line of an equipped item, the second to a given line.
     void SetCursorToEquipArmor(int playerType, int category, int& cursor, int& top, int reset);  // 0x801E6EF0, name descriptive
     // The armor version of SetCursorToWeapon, always inlined; the name is descriptive.
@@ -210,9 +210,9 @@ public:
     int mBestPlayerType;                            // +0x1BC8, 0x801D015C: player that gets the best equipment
     int mHasEnoughArmor;                            // +0x1BCC, 0x801D0160: there is armor for everybody, no dress is given away
     atn::static_vector<PlayerColor, 7> mOtherSets;  // +0x1BD0, count and elements of 0x8 bytes: the sets of the others
-    atn::static_vector<const NewCampTask::Member*, 8> mRestMembers;  // +0x1C0C, count and items, 0x801D0168; capacity up to the next known member
-    atn::static_vector<const NewCampTask::Member*, 8> mDressMembers;  // +0x1C30, members that got a dress, they get their weapon at the end; the capacity is inferred from the space up to +0x1C54
-    atn::static_vector<const NewCampTask::Member*, 8> mDoneMembers;  // +0x1C54, count and items, 0x801D0170; capacity up to the next known member
+    atn::static_vector<const NewCampTask::MemberParam*, 8> mRestMembers;  // +0x1C0C, count and items, 0x801D0168; capacity up to the next known member
+    atn::static_vector<const NewCampTask::MemberParam*, 8> mDressMembers;  // +0x1C30, members that got a dress, they get their weapon at the end; the capacity is inferred from the space up to +0x1C54
+    atn::static_vector<const NewCampTask::MemberParam*, 8> mDoneMembers;  // +0x1C54, count and items, 0x801D0170; capacity up to the next known member
     std::vector<ArmorItem> mUnk1C78;                // +0x1C78, destroyed at 0x801D0A90, armor (0x801D94D0)
     std::vector<ArmorItem> mUnk1C84;                // +0x1C84, destroyed at 0x801D0A64, armor (0x801D94D0)
     std::vector<ArmorItem> mWomenDresses;           // +0x1C90, armor (0x801D94D0)

@@ -158,10 +158,10 @@ void DropItem::LoopExecute() {
                 if (atn::Abs(bullet.GetVelocityRef().GetSquareLength()) < FLT_EPSILON) {
                     continue;
                 }
-                atn::ColliSegment line;
+                atn::Segment line;
                 line.mEnd = bullet.GetPosition() + bullet.GetVelocityRef();
                 line.mStart = bullet.GetPosition() - bullet.GetVelocityRef();
-                atn::ColliCapsuleShape capsule;
+                atn::Capsule capsule;
                 capsule.mRadius = 3.5f;
                 capsule.mStart = mPosition + atn::Vector3(0.0f, 3.5f, 0.0f);
                 capsule.mEnd = mPosition + atn::Vector3(0.0f, 11.0f, 0.0f);

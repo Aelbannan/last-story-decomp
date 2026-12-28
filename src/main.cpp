@@ -181,16 +181,16 @@ void InitSystem() {
     atn::AudioDevice::Create();
     atn::SoundManager::Create();
     atn::SoundManager::instance_->SetPlayerFxSend(2, 0.6f);
-    atn::SoundManager::instance_->SetCategoryParam(atn::SoundParam(1));
-    atn::SoundManager::instance_->SetCategoryParam(atn::SoundParam(2));
-    atn::SoundManager::instance_->SetCategoryParam(atn::SoundParam(3));
-    atn::SoundManager::instance_->SetCategoryParam(atn::SoundParam(4));
-    atn::SoundManager::instance_->SetCategoryParam(atn::SoundParam(5));
-    atn::SoundManager::instance_->SetCategoryParam(atn::SoundParam(6));
-    atn::SoundManager::instance_->SetCategoryParam(atn::SoundParam(7));
-    atn::SoundManager::instance_->SetCategoryParam(atn::SoundParam(8));
-    atn::SoundManager::instance_->SetScopeParam(atn::SoundParam(1));
-    atn::SoundManager::instance_->SetScopeParam(atn::SoundParam(2));
+    atn::SoundManager::instance_->SetCategoryParam(atn::ParamBase(1));
+    atn::SoundManager::instance_->SetCategoryParam(atn::ParamBase(2));
+    atn::SoundManager::instance_->SetCategoryParam(atn::ParamBase(3));
+    atn::SoundManager::instance_->SetCategoryParam(atn::ParamBase(4));
+    atn::SoundManager::instance_->SetCategoryParam(atn::ParamBase(5));
+    atn::SoundManager::instance_->SetCategoryParam(atn::ParamBase(6));
+    atn::SoundManager::instance_->SetCategoryParam(atn::ParamBase(7));
+    atn::SoundManager::instance_->SetCategoryParam(atn::ParamBase(8));
+    atn::SoundManager::instance_->SetScopeParam(atn::ParamBase(1));
+    atn::SoundManager::instance_->SetScopeParam(atn::ParamBase(2));
 
     atn::D2A_Manager::SetTask(gRootTask);
     atn::NandManager::SetTask(gRootTask);

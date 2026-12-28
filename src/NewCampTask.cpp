@@ -66,7 +66,7 @@ struct CampFontConf {
 };
 
 static std::vector<CampFontConf> sFontConfs;
-static NewCampTask::Member sNoMember;
+static NewCampTask::MemberParam sNoMember;
 
 NewCampTask* NewCampTask::SetTask(atn::Task* parent) {
     if (parent != 0) {
@@ -320,7 +320,7 @@ void NewCampTask::Open(const OpenOption& option) {
     PlaySystemSe(31);
     mMembers.clear();
     mActiveMembers.clear();
-    Member member;
+    MemberParam member;
     member.mPlayerType = 0;
     member.mChara = PlayerManager::Order()->GetPlayerByType(member.mPlayerType);
     mMembers.push_back(member);
@@ -616,7 +616,7 @@ void NewCampTask::ChangePage(int page) {
     mIsLastPartsHidden = 0;
 }
 
-void NewCampTask::MapSettings::Save() {
+void NewCampTask::MapBackup::Save() {
     mScene = *atn::RenderManager::Order()->GetMainScene();
     mCamera = atn::RenderManager::Order()->mCamera;
     mShadow = atn::RenderConfig::Order()->mShadow;
@@ -627,7 +627,7 @@ void NewCampTask::MapSettings::Save() {
     mGamma = atn::RenderConfig::Order()->mGamma;
 }
 
-void NewCampTask::MapSettings::Apply() {
+void NewCampTask::MapBackup::Apply() {
     *atn::RenderManager::instance_->GetMainScene() = mScene;
     atn::RenderManager::instance_->SetCamera(mCamera);
     atn::RenderConfig::instance_->SetClearColor(mClearColor);
@@ -666,7 +666,7 @@ void NewCampTask::SetCameraOfs(atn::Vector3 posOfs, atn::Vector3 targetOfs) {
     mNextCameraTargetOfs = targetOfs;
 }
 
-const NewCampTask::Member& NewCampTask::GetMemberByType(int playerType) const {
+const NewCampTask::MemberParam& NewCampTask::GetMemberByType(int playerType) const {
     for (unsigned int i = 0; i < mMembers.size(); i++) {
         if (playerType == mMembers[i].mPlayerType) {
             return mMembers[i];

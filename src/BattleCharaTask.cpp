@@ -367,7 +367,7 @@ void BattleCharaTask::UpdateAimTarget() {
         atn::Vector3 start;
         start = position;
         atn::Vector3 end = position + direction * length;
-        atn::ColliEntry entry;
+        atn::ColliResult entry;
         unsigned int mask = 4;
         if (scene != 0 && scene->mMap != 0 && scene->mMap->mType == 1) {
             mask = 16;
@@ -1852,7 +1852,7 @@ void BattleCharaTask::CalcShotPosition(atn::Vector3& position, atn::Vector3& dir
             direction = camera.GetDirection();
             position = GetNearestViewRayPoint();
             if (mMainArms != 0 && mMainArms->mCategory != 0) {
-                atn::ColliEntry entry;
+                atn::ColliResult entry;
                 if (gColliList->FindSegmentHit(&entry, position, position + direction * 800.0f, 4, &mColliCapsule,
                                                  0) !=
                     0) {
@@ -1878,7 +1878,7 @@ void BattleCharaTask::CalcShotPosition(atn::Vector3& position, atn::Vector3& dir
         direction = camera.GetDirection();
         position = GetNearestViewRayPoint();
         if (mMainArms != 0) {
-            atn::ColliEntry entry;
+            atn::ColliResult entry;
             if (gColliList->FindSegmentHit(&entry, position, position + direction * 800.0f, 4, &mColliCapsule,
                                              0) != 0) {
                 if (a != 0) {
@@ -2724,7 +2724,7 @@ int BattleCharaTask::MoveToMagicCircle(SkillEffect* effect) {
         atn::Vector3 start = command.mPosition;
         atn::Vector3 end = start + atn::Vector3(0.0f, -400.0f, 0.0f);
         start.y += 10.0f;
-        atn::ColliEntry entry;
+        atn::ColliResult entry;
         if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, start, end, GetColliMask() | 0x80000000, 0, 0) != 0) {
             command.mPosition = entry.mContact;
         }

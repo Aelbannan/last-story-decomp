@@ -76,7 +76,7 @@ void LoadColliObject::ExtendBound(const ColliNode* node, const Matrix3x4& matrix
     }
 }
 
-ColliObjectData* LH_ColliObject::GetObjectData() const {
+HC_COLLI_OBJECT* LH_ColliObject::GetObjectData() const {
     return mCore != 0 ? ((LoadColliObject*)mCore)->mObjectData : 0;
 }
 

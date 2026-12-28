@@ -716,7 +716,7 @@ void Em302KrakenMp::UpdateShadesAttack() {
         mAttackPosition.y += 0.1f;
         atn::Vector3 end = mAttackPosition;
         end.y -= 100.0f;
-        atn::ColliEntry entry;
+        atn::ColliResult entry;
         if (gColliList->FindSegmentHit(&entry, mAttackPosition, end, 0, &mAIData.mTarget->mColliCapsule, 0)) {
             mAttackPosition = entry.mPosition;
         }

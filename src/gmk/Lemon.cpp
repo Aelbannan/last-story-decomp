@@ -151,11 +151,11 @@ void Lemon::Move() {
         return;
     }
     int isHit = 0;
-    atn::ColliSegment segment;
+    atn::Segment segment;
     segment.mStart = mPosition;
     segment.mEnd = mPosition + atn::Vector3(0.0f, mRadius, 0.0f);
     mVelocity.y += -98.1f / (Config::instance_->mFrameRate * Config::instance_->mFrameRate);
-    atn::ColliEntry entry;
+    atn::ColliResult entry;
     atn::Sphere sphere;
     sphere.mCenter = mPosition;
     sphere.mCenter.y += mRadius;
@@ -176,20 +176,20 @@ void Lemon::Move() {
     }
 }
 
-int Lemon::CheckHit(atn::ColliEntry* result, const atn::Vector3& start, const atn::Vector3& move, float radius) {
+int Lemon::CheckHit(atn::ColliResult* result, const atn::Vector3& start, const atn::Vector3& move, float radius) {
     atn::Sphere sphere;
     atn::Vector3 velocity = move;
     int isHit = 0;
     int hitCount = 0;
-    atn::ColliEntry* entries = gColliList->GetEntries();
-    atn::ColliTransform* transform = 0;
+    atn::ColliResult* entries = gColliList->GetEntries();
+    atn::ColliAttribute* colliAttribute = 0;
     unsigned int state = 0;
     sphere.mCenter = start;
     sphere.mRadius = radius;
     atn::Vector3 up(0.0f, 1.0f, 0.0f);
 
     if (velocity.GetSquareLength() > 0.25f * (radius * radius)) {
-        atn::ColliEntry entry;
+        atn::ColliResult entry;
         atn::Vector3 end = velocity + start;
         if (gColliList->FindSegmentHit(&entry, start, end, 0xE, 0, 0) != 0) {
             velocity = entry.mContact - start;
@@ -230,7 +230,7 @@ int Lemon::CheckHit(atn::ColliEntry* result, const atn::Vector3& start, const at
     if (result != 0) {
         result->mPosition = sphere.mCenter;
         result->mContact = sphere.mCenter;
-        result->mTransform = transform;
+        result->mAttribute = colliAttribute;
         result->mFlags = state;
     }
     return isHit;

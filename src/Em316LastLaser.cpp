@@ -206,7 +206,7 @@ void Em316LastLaser::LoopExecute() {
         atn::Vector3 direction(0.0f, 0.0f, 10000.0f);
         direction.Transform(atn::EulerMatrix(mRotation));
         atn::Vector3 end = mPosition + direction;
-        atn::ColliEntry entry;
+        atn::ColliResult entry;
         if (gColliList->FindSegmentHit(&entry, mPosition, end, 0x80000004, &mColliCapsule, 0)) {
             end = entry.mPosition;
             mLaserTrace.MoveEnd(entry.mPosition, entry.mNormal);
@@ -294,7 +294,7 @@ void Em316LastLaser::UpdateLaser() {
         atn::Vector3 direction(0.0f, 0.0f, 10000.0f);
         direction.Transform(atn::EulerMatrix(mRotation));
         atn::Vector3 end = mPosition + direction;
-        atn::ColliEntry entry;
+        atn::ColliResult entry;
         if (gColliList->FindSegmentHit(&entry, mPosition, end, 0x40000000, &mColliCapsule, 0)) {
             if (entry.mOwner != 0 && (entry.mOwner->GetFlags() & 2) == 2) {
                 const db::Skill* skill = db::GetSkill(1902);
@@ -340,7 +340,7 @@ void Em316LastLaser::StartLaser() {
     mLaserTargetPosition = mTarget->GetPosition() - mLaserMoveDirection * 40.0f;
     direction = (mLaserTargetPosition - mPosition).GetNormalize();
     atn::Vector3 end = mPosition + direction * 1000.0f;
-    atn::ColliEntry entry;
+    atn::ColliResult entry;
     if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, mPosition, end, 0x80000004, &mColliCapsule, 0)) {
         mLaserTrace.Start(entry.mPosition, entry.mNormal);
         mRotation = atn::GetRotationFromDirection((entry.mPosition - mPosition).GetNormalize());

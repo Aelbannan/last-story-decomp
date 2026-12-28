@@ -56,7 +56,7 @@ public:
         float mLerpRate;    // +0x1C
     };
 
-    // Render settings of a map, sizeof 0x4C0. NewCampTask::MapSettings has the same members after its camera. The type name is descriptive.
+    // Render settings of a map, sizeof 0x4C0. NewCampTask::MapBackup has the same members after its camera. The type name is descriptive.
     struct MapSettings {
         MapSettings() {}
 

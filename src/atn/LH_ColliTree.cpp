@@ -16,7 +16,7 @@ void LoadColliTree::Setup() {
     }
 }
 
-ColliTreeData* LH_ColliTree::GetTreeData() const {
+HC_COLLI_OCT_TREE_IMAGE* LH_ColliTree::GetTreeData() const {
     return mCore != 0 ? ((LoadColliTree*)mCore)->mTreeData : 0;
 }
 

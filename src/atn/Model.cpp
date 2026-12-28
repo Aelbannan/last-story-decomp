@@ -946,7 +946,7 @@ void CalcPalette(Matrix3x4* out, const Matrix3x4* inverseBind, const Matrix3x4* 
     }
 }
 
-void BlendMatrices(Matrix3x4* out, const Matrix3x4* matrices, MatrixBlend<2>* blends, int count) {  // 0x800909B0, name descriptive
+void BlendMatrices(Matrix3x4* out, const Matrix3x4* matrices, MatrixWeightT<2>* blends, int count) {  // 0x800909B0, name descriptive
     for (int i = 0; i < count; i++) {
         *out = blends->mWeights[0].mWeight * matrices[blends->mWeights[0].mNodeNo];
         *out += blends->mWeights[1].mWeight * matrices[blends->mWeights[1].mNodeNo];
@@ -955,7 +955,7 @@ void BlendMatrices(Matrix3x4* out, const Matrix3x4* matrices, MatrixBlend<2>* bl
     }
 }
 
-void BlendMatrices(Matrix3x4*& out, const Matrix3x4* matrices, const MatrixBlend<3>* blends, int count) {  // 0x80090C58, name descriptive
+void BlendMatrices(Matrix3x4*& out, const Matrix3x4* matrices, const MatrixWeightT<3>* blends, int count) {  // 0x80090C58, name descriptive
     for (int i = 0; i < count; i++) {
         *out = blends->mWeights[0].mWeight * matrices[blends->mWeights[0].mNodeNo];
         *out += blends->mWeights[1].mWeight * matrices[blends->mWeights[1].mNodeNo];
@@ -965,7 +965,7 @@ void BlendMatrices(Matrix3x4*& out, const Matrix3x4* matrices, const MatrixBlend
     }
 }
 
-void BlendMatrices(Matrix3x4*& out, const Matrix3x4* matrices, const MatrixBlend<4>* blends, int count) {  // 0x800910D4, name descriptive
+void BlendMatrices(Matrix3x4*& out, const Matrix3x4* matrices, const MatrixWeightT<4>* blends, int count) {  // 0x800910D4, name descriptive
     for (int i = 0; i < count; i++) {
         *out = blends->mWeights[0].mWeight * matrices[blends->mWeights[0].mNodeNo];
         *out += blends->mWeights[1].mWeight * matrices[blends->mWeights[1].mNodeNo];
@@ -986,7 +986,7 @@ void ModelBase::CalcDrawMatrices(const Matrix3x4& view, const int* remap) {
         lod = &mShadowLod;
     }
     bool fits = pose.mNodeMtx.size() * sizeof(Matrix3x4) <= 0x1800;
-    const MatrixPalette* palette = lod->mChunk->mPalette;
+    const MatrixChunk* palette = lod->mChunk->mPalette;
     const Matrix3x4* nodeMtx = pose.mNodeMtx.GetData();
     const Matrix3x4* inverseBind = lod->mHandle.GetInverseBind();
     Matrix3x4* out = mDrawMtx;

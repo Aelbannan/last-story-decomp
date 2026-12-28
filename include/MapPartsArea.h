@@ -19,12 +19,6 @@ struct MapArea;
 // The names of the members are descriptive, unless a comment says something else.
 class MapPartsArea : public MapPartsBase {
 public:
-    // Colour of a model of the map, sizeof 0x14.
-    struct ModelColor {
-        unsigned int mNameCrc;  // +0x00: crc32 of the file name
-        atn::Color mColor;      // +0x04
-    };
-
     // Allocate and construct the part; return 0 without a parent.
     static MapPartsArea* SetTask(atn::Task* parent, int type, atn::CsvTab& csv);  // 0x80491EA0
     static MapPartsArea* SetTask(atn::Task* parent, int type, const char* name);  // 0x80491F94
@@ -55,6 +49,11 @@ public:
 
 // One area, sizeof 0x314 (0x80494354); freed by the destructor of MapPartsArea.
 struct MapArea {
+    // Colour of a model of the map, sizeof 0x14. The name is in LastWorld_tools.rso (std::vector<>).
+    struct MatColorInfo {
+        unsigned int mNameCrc;  // +0x00: crc32 of the file name
+        atn::Color mColor;      // +0x04
+    };
 
     int mUnk00;                     // +0x000: not set here, never used
     char mName[0x20];               // +0x004
@@ -65,7 +64,7 @@ struct MapArea {
     atn::Scene mScene;              // +0x04C
     AreaEffConfig* mEffConfig;      // +0x300
     MapPartsRain* mRain;            // +0x304
-    std::vector<MapPartsArea::ModelColor> mModelColors;  // +0x308
+    std::vector<MatColorInfo> mModelColors;  // +0x308
 };
 
 #endif  // MAPPARTSAREA_H

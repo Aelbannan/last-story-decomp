@@ -901,7 +901,7 @@ void Em203GreaterDaemon::UpdateBreath() {
                 atn::Vector3 end;
                 start = position;
                 end = start + direction * 1000.0f;
-                atn::ColliEntry entry;
+                atn::ColliResult entry;
                 if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, start, end, 0x80000000, 0, 0)) {
                     atn::Vector3 hit(entry.mContact);
                     BattleTask::Order()->Explode(this, mBreathID, mBreathHitId, hit, mRotation, 0.0f, 0, 30, -1, -1, 1.0f);

@@ -408,7 +408,7 @@ void Em315Coffin::UpdateAction() {
             if (mAction.mState == 0) {
                 atn::Vector3 hips = mModel.GetNodeMatrix("hips")->GetTranslation();
                 mJumpEnd = mJumpTarget->GetPosition() - GetFront() * 10.0f;
-                atn::ColliEntry entry;
+                atn::ColliResult entry;
                 atn::Vector3 start = mJumpEnd;
                 start.y += 1.0f;
                 atn::Vector3 end = start;

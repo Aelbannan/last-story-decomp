@@ -111,52 +111,52 @@ struct LookPage {
 #define CLAMP_RATE(a) MIN(MAX(a, 0.0f), 1.0f)
 
 // Arguments of the commands. The structure names are the numbers of the commands; the member names are descriptive.
-struct Com000 : gs::ScriptCommand {  // 変数セット
+struct Com000 : gs::Command {  // 変数セット
     int mType;  // +0x08
     int mIndex;  // +0x0C
     int mValueType;  // +0x10
     int mValue;  // +0x14
     int mOperator;  // +0x18
 };
-struct Com001 : gs::ScriptCommand {  // ウェイト
+struct Com001 : gs::Command {  // ウェイト
     int mType;  // +0x08
     int mTime;  // +0x0C
 };
-struct Com002 : gs::ScriptCommand {  // フェード
+struct Com002 : gs::Command {  // フェード
     int mType;  // +0x08
     int mColor;  // +0x0C
     int mTime;  // +0x10
 };
-struct Com003 : gs::ScriptCommand {  // ワープ
+struct Com003 : gs::Command {  // ワープ
     int mPointId;  // +0x08
     int mType;  // +0x0C
     int mId2;  // +0x10
 };
-struct Com004 : gs::ScriptCommand {  // マップチェンジ
+struct Com004 : gs::Command {  // マップチェンジ
     int mMapType;  // +0x08
     int mMapId;  // +0x0C
     int mMapSubId;  // +0x10
     int mPointId;  // +0x14
     int mUnk18;  // +0x18
 };
-struct Com007 : gs::ScriptCommand {  // メッセージ
+struct Com007 : gs::Command {  // メッセージ
     int mMessageId;  // +0x08
     unsigned int mFlags;  // +0x0C
     int mTime;  // +0x10
 };
-struct Com008 : gs::ScriptCommand {  // 選択肢
+struct Com008 : gs::Command {  // 選択肢
     int mMessageId;  // +0x08
     int mJumpTypes[4];  // +0x0C
     int mLabels[4];  // +0x1C
     int mTime;  // +0x2C
 };
-struct Com009 : gs::ScriptCommand {  // ラベル
+struct Com009 : gs::Command {  // ラベル
     int mLabel;  // +0x08
 };
-struct Com010 : gs::ScriptCommand {  // ラベルジャンプ
+struct Com010 : gs::Command {  // ラベルジャンプ
     int mLabel;  // +0x08
 };
-struct Com011 : gs::ScriptCommand {  // 条件分岐
+struct Com011 : gs::Command {  // 条件分岐
     int mType;  // +0x08
     int mIndex;  // +0x0C
     int mValueType;  // +0x10
@@ -167,14 +167,14 @@ struct Com011 : gs::ScriptCommand {  // 条件分岐
     int mFalseType;  // +0x24
     int mFalseLabel;  // +0x28
 };
-struct Com015 : gs::ScriptCommand {  // 分岐ゲート
+struct Com015 : gs::Command {  // 分岐ゲート
     int mMessageId;  // +0x08
     int mJumpType0;  // +0x0C
     int mLabel0;  // +0x10
     int mJumpType1;  // +0x14
     int mLabel1;  // +0x18
 };
-struct Com016 : gs::ScriptCommand {  // ポイント移動
+struct Com016 : gs::Command {  // ポイント移動
     int mType;  // +0x08
     int mPointId;  // +0x0C
     int mCharaType;  // +0x10
@@ -182,92 +182,92 @@ struct Com016 : gs::ScriptCommand {  // ポイント移動
     int mUnk18;  // +0x18
     int mLabel;  // +0x1C
 };
-struct Com017 : gs::ScriptCommand {  // AI変更
+struct Com017 : gs::Command {  // AI変更
     int mCharaType;  // +0x08
     int mCharaId;  // +0x0C
     int mUnk10;  // +0x10, never used
     int mAiNo;   // +0x14
 };
-struct Com018 : gs::ScriptCommand {  // チャプター変更
+struct Com018 : gs::Command {  // チャプター変更
     int mSceneNo;  // +0x08
 };
-struct Com019 : gs::ScriptCommand {  // キャラ情報取得
+struct Com019 : gs::Command {  // キャラ情報取得
     int mCharaType;  // +0x08
     int mCharaId;  // +0x0C
     int mInfo;  // +0x10
     int mFlagType;  // +0x14
     int mFlagIndex;  // +0x18
 };
-struct Com020 : gs::ScriptCommand {  // バトル設定
+struct Com020 : gs::Command {  // バトル設定
     int mEnable;  // +0x08
     int mLength;  // +0x0C
 };
-struct Com021 : gs::ScriptCommand {  // ギミック制御
+struct Com021 : gs::Command {  // ギミック制御
     int mGimmickId;  // +0x08
     int mNo;  // +0x0C
     int mState;  // +0x10
     unsigned int mFlags;  // +0x14
 };
-struct Com023 : gs::ScriptCommand {  // ギミック情報取得
+struct Com023 : gs::Command {  // ギミック情報取得
     int mGimmickId;  // +0x08
     int mNo;  // +0x0C
     int mInfo;  // +0x10
     int mFlagType;  // +0x14
     int mFlagIndex;  // +0x18
 };
-struct Com025 : gs::ScriptCommand {  // キャラ情報設定
+struct Com025 : gs::Command {  // キャラ情報設定
     int mCharaType;  // +0x08
     int mCharaId;  // +0x0C
     int mInfo;  // +0x10
     int mValueType;  // +0x14
     int mValue;  // +0x18
 };
-struct Com026 : gs::ScriptCommand {  // ギミック狙う
+struct Com026 : gs::Command {  // ギミック狙う
     int mCharaType;  // +0x08
     int mCharaId;  // +0x0C
     int mGimmickId;  // +0x10
     int mNo;  // +0x14
 };
-struct Com027 : gs::ScriptCommand {  // キャラクター狙う
+struct Com027 : gs::Command {  // キャラクター狙う
     int mCharaType;  // +0x08
     int mCharaId;  // +0x0C
     int mTargetType;  // +0x10
     int mTargetId;  // +0x14
 };
-struct Com035 : gs::ScriptCommand {  // チーム情報取得
+struct Com035 : gs::Command {  // チーム情報取得
     int mSide;  // +0x08
     int mTeamId;  // +0x0C
     int mInfo;  // +0x10
     int mFlagType;  // +0x14
     int mFlagIndex;  // +0x18
 };
-struct Com036 : gs::ScriptCommand {  // チーム情報設定
+struct Com036 : gs::Command {  // チーム情報設定
     int mSide;  // +0x08
     int mTeamId;  // +0x0C
     int mInfo;  // +0x10
     int mValueType;  // +0x14
     int mValue;  // +0x18
 };
-struct Com037 : gs::ScriptCommand {  // イベント起動/停止
+struct Com037 : gs::Command {  // イベント起動/停止
     int mEventId;  // +0x08
     int mPointId;  // +0x0C
     unsigned int mFlags;  // +0x10
     int mUnk14;  // +0x14, never used
     int mUnk18;  // +0x18
 };
-struct Com038 : gs::ScriptCommand {  // BGM変更
+struct Com038 : gs::Command {  // BGM変更
     int mNumber;  // +0x08
     float mVolume;  // +0x0C
     int mFrame;  // +0x10
 };
-struct Com039 : gs::ScriptCommand {  // モーション設定
+struct Com039 : gs::Command {  // モーション設定
     int mCharaType;  // +0x08
     int mCharaId;  // +0x0C
     int mUnk10;  // +0x10, never used
     char mMotionName[0x20];  // +0x14
     int mFlags;  // +0x34
 };
-struct Com041 : gs::ScriptCommand {  // キャラコントロール
+struct Com041 : gs::Command {  // キャラコントロール
     int mCharaType;  // +0x08
     int mCharaId;  // +0x0C
     int mType;  // +0x10
@@ -278,45 +278,45 @@ struct Com041 : gs::ScriptCommand {  // キャラコントロール
     unsigned int mFlags;  // +0x24
     int mPointId;  // +0x28
 };
-struct Com042 : gs::ScriptCommand {  // モーションセット設定
+struct Com042 : gs::Command {  // モーションセット設定
     int mCharaType;  // +0x08
     int mCharaId;  // +0x0C
     int mMotion;  // +0x10
 };
-struct Com043 : gs::ScriptCommand {  // 地面揺れる
+struct Com043 : gs::Command {  // 地面揺れる
     int mKind;  // +0x08
 };
-struct Com044 : gs::ScriptCommand {  // バトル状態
+struct Com044 : gs::Command {  // バトル状態
     int mBattleState;  // +0x08
 };
-struct Com045 : gs::ScriptCommand {  // 地形インタラクション
+struct Com045 : gs::Command {  // 地形インタラクション
     int mType;  // +0x08
     int mId;  // +0x0C
     unsigned int mFlags;  // +0x10
     float mUnk14;  // +0x14
 };
-struct Com046 : gs::ScriptCommand {  // バードビュー
+struct Com046 : gs::Command {  // バードビュー
     int mType;  // +0x08
     int mPointId;  // +0x0C
 };
-struct Com047 : gs::ScriptCommand {  // カメラ変更
+struct Com047 : gs::Command {  // カメラ変更
     int mLevel;  // +0x08
     int mFade;  // +0x0C
 };
-struct Com049 : gs::ScriptCommand {  // キャラ行動取得
+struct Com049 : gs::Command {  // キャラ行動取得
     int mCharaType;  // +0x08
     int mCharaId;  // +0x0C
     int mInfo;  // +0x10
     int mFlagType;  // +0x14
     int mFlagIndex;  // +0x18
 };
-struct Com050 : gs::ScriptCommand {  // アイテム制御
+struct Com050 : gs::Command {  // アイテム制御
     int mItemId;  // +0x08
     int mValueType;  // +0x0C
     int mValue;  // +0x10
     unsigned int mFlags;  // +0x14
 };
-struct Com051 : gs::ScriptCommand {  // 仲間の作戦
+struct Com051 : gs::Command {  // 仲間の作戦
     int mUnk08;  // +0x08, never used
     int mUnk0C;  // +0x0C, never used
     int mUnk10;  // +0x10, never used
@@ -324,33 +324,33 @@ struct Com051 : gs::ScriptCommand {  // 仲間の作戦
     float mLength;  // +0x18
     int mId;  // +0x1C
 };
-struct Com052 : gs::ScriptCommand {  // アイテム情報取得
+struct Com052 : gs::Command {  // アイテム情報取得
     int mItemId;  // +0x08
     int mInfo;  // +0x0C
     int mFlagType;  // +0x10
     int mFlagIndex;  // +0x14
 };
-struct Com053 : gs::ScriptCommand {  // カメラ揺れる
+struct Com053 : gs::Command {  // カメラ揺れる
     int mFrame;  // +0x08
     float mShakeX;  // +0x0C
     float mShakeY;  // +0x10
 };
-struct Com054 : gs::ScriptCommand {  // オプションパーツ
+struct Com054 : gs::Command {  // オプションパーツ
     int mCharaType;  // +0x08
     int mCharaId;  // +0x0C
     char mName[0x20];  // +0x10
     int mHide;  // +0x30, name descriptive: 0 shows the part
 };
-struct Com055 : gs::ScriptCommand {  // SE再生/停止
+struct Com055 : gs::Command {  // SE再生/停止
     char mName[0x20];  // +0x08
     float mVolume;  // +0x28
     unsigned int mFlags;  // +0x2C
 };
-struct Com056 : gs::ScriptCommand {  // チーム仲間を呼ぶ
+struct Com056 : gs::Command {  // チーム仲間を呼ぶ
     int mSide;  // +0x08
     int mTeamId;  // +0x0C
 };
-struct Com057 : gs::ScriptCommand {  // スキル発動
+struct Com057 : gs::Command {  // スキル発動
     int mUnk08;  // +0x08, never used
     int mUnk0C;  // +0x0C, never used
     int mSide;   // +0x10
@@ -358,12 +358,12 @@ struct Com057 : gs::ScriptCommand {  // スキル発動
     int mSkillId;  // +0x18
     int mType;  // +0x1C
 };
-struct Com058 : gs::ScriptCommand {  // 戦闘不能
+struct Com058 : gs::Command {  // 戦闘不能
     int mCharaType;  // +0x08
     int mCharaId;  // +0x0C
     int mType;  // +0x10
 };
-struct Com059 : gs::ScriptCommand {  // バトル勢力設定
+struct Com059 : gs::Command {  // バトル勢力設定
     int mSide0;  // +0x08
     int mTeamId0;  // +0x0C
     int mSide1;  // +0x10
@@ -371,12 +371,12 @@ struct Com059 : gs::ScriptCommand {  // バトル勢力設定
     int mSide2;  // +0x18
     int mTeamId2;  // +0x1C
 };
-struct Com060 : gs::ScriptCommand {  // 操作キャラ変更
+struct Com060 : gs::Command {  // 操作キャラ変更
     int mCharaType;  // +0x08
     int mCharaId;  // +0x0C
     int mSwapScriptId;  // +0x10
 };
-struct Com061 : gs::ScriptCommand {  // チームついていく
+struct Com061 : gs::Command {  // チームついていく
     int mSide;  // +0x08
     int mTeamId;  // +0x0C
     int mTargetType;  // +0x10
@@ -385,7 +385,7 @@ struct Com061 : gs::ScriptCommand {  // チームついていく
     float mDistance;  // +0x1C
     int mStop;  // +0x20
 };
-struct Com062 : gs::ScriptCommand {  // 字幕
+struct Com062 : gs::Command {  // 字幕
     int mIsEndFlagGlobal;  // +0x08
     int mEndFlagNo;        // +0x0C
     int mMessageId;  // +0x10
@@ -393,100 +393,100 @@ struct Com062 : gs::ScriptCommand {  // 字幕
     int mTime;  // +0x18
     int mLastMessageId;  // +0x1C
 };
-struct Com063 : gs::ScriptCommand {  // ログ表示
+struct Com063 : gs::Command {  // ログ表示
     int mUnk08;  // +0x08, never used
     int mMessageId;  // +0x0C
 };
-struct Com064 : gs::ScriptCommand {  // チェイス情報取得
+struct Com064 : gs::Command {  // チェイス情報取得
     int mInfo;  // +0x08
     int mFlagType;  // +0x0C
     int mFlagIndex;  // +0x10
 };
-struct Com065 : gs::ScriptCommand {  // チェイス情報設定
+struct Com065 : gs::Command {  // チェイス情報設定
     int mInfo;  // +0x08
     int mValue;  // +0x0C
     int mValueType;  // +0x10
 };
-struct Com066 : gs::ScriptCommand {  // 描画設定
+struct Com066 : gs::Command {  // 描画設定
     int mType;  // +0x08
     int mValue;  // +0x0C
 };
-struct Com067 : gs::ScriptCommand {  // パッド制御
+struct Com067 : gs::Command {  // パッド制御
     int mEnable;  // +0x08
 };
-struct Com068 : gs::ScriptCommand {  // IF開始
+struct Com068 : gs::Command {  // IF開始
     int mType;  // +0x08
     int mIndex;  // +0x0C
     int mValueType;  // +0x10
     int mValue;  // +0x14
     int mOperator;  // +0x18
 };
-struct Com070 : gs::ScriptCommand {  // カメラ制御
+struct Com070 : gs::Command {  // カメラ制御
     int mUpdateCamera;  // +0x08
 };
-struct Com071 : gs::ScriptCommand {  // イベント情報取得
+struct Com071 : gs::Command {  // イベント情報取得
     int mEventId;  // +0x08
     int mInfo;  // +0x0C
     int mFlagType;  // +0x10
     int mFlagIndex;  // +0x14
 };
-struct Com072 : gs::ScriptCommand {  // アリーナ情報取得
+struct Com072 : gs::Command {  // アリーナ情報取得
     int mInfo;  // +0x08
     int mFlagType;  // +0x0C
     int mFlagIndex;  // +0x10
 };
-struct Com073 : gs::ScriptCommand {  // アリーナ情報設定
+struct Com073 : gs::Command {  // アリーナ情報設定
     int mInfo;  // +0x08
     int mValueType0;  // +0x0C
     int mValue0;  // +0x10
     int mValueType1;  // +0x14
     int mValue1;  // +0x18
 };
-struct Com074 : gs::ScriptCommand {  // 群集設定
+struct Com074 : gs::Command {  // 群集設定
     int mUnk08;  // +0x08, never used
     int mUnk0C;  // +0x0C, never used
     int mEnable;  // +0x10
 };
-struct Com075 : gs::ScriptCommand {  // レーダー設定
+struct Com075 : gs::Command {  // レーダー設定
     int mType;  // +0x08
     int mCharaType;  // +0x0C
     int mCharaId;  // +0x10
 };
-struct Com076 : gs::ScriptCommand {  // マップパーツ設定
+struct Com076 : gs::Command {  // マップパーツ設定
     int mType;  // +0x08
     int mValueType;  // +0x0C
     int mValue;  // +0x10
     char mName[0x20];  // +0x14
 };
-struct Com077 : gs::ScriptCommand {  // 宝箱アイテム入手
+struct Com077 : gs::Command {  // 宝箱アイテム入手
     int mTreasureId;  // +0x08
     unsigned int mFlags;  // +0x0C
 };
-struct Com078 : gs::ScriptCommand {  // タイマー設定
+struct Com078 : gs::Command {  // タイマー設定
     int mType;  // +0x08
     int mValueType;  // +0x0C
     int mValue;  // +0x10
 };
-struct Com079 : gs::ScriptCommand {  // キャラギミック操作
+struct Com079 : gs::Command {  // キャラギミック操作
     int mCharaType;  // +0x08
     int mCharaId;  // +0x0C
     int mGimmickId;  // +0x10
     int mNo;  // +0x14
 };
-struct Com081 : gs::ScriptCommand {  // キャラ状態異常取得
+struct Com081 : gs::Command {  // キャラ状態異常取得
     int mCharaType;  // +0x08
     int mCharaId;  // +0x0C
     int mCondition;  // +0x10
     int mFlagType;  // +0x14
     int mFlagIndex;  // +0x18
 };
-struct Com082 : gs::ScriptCommand {  // カメラ注目
+struct Com082 : gs::Command {  // カメラ注目
     int mTargetId;  // +0x08
     unsigned int mFlags;  // +0x0C
     int mAngle;  // +0x10
     int mTargetType;  // +0x14
 };
-struct Com083 : gs::ScriptCommand {  // キャラペアアクション
+struct Com083 : gs::Command {  // キャラペアアクション
     int mType;  // +0x08
     int mCharaType;  // +0x0C
     int mCharaId;  // +0x10
@@ -495,39 +495,39 @@ struct Com083 : gs::ScriptCommand {  // キャラペアアクション
     int mValueType;  // +0x1C
     int mValue;  // +0x20
 };
-struct Com084 : gs::ScriptCommand {  // カメラリセット
+struct Com084 : gs::Command {  // カメラリセット
     int mIsImmediate;  // +0x08
 };
-struct Com085 : gs::ScriptCommand {  // 海泳ぎ
+struct Com085 : gs::Command {  // 海泳ぎ
     int mEnable;  // +0x08
 };
-struct Com086 : gs::ScriptCommand {  // ショップ
+struct Com086 : gs::Command {  // ショップ
     int mShopType;  // +0x08
     int mShopNo;    // +0x0C
     int mFlags;     // +0x10
     int mTown;      // +0x14
 };
-struct Com087 : gs::ScriptCommand {  // 歌制御取得
+struct Com087 : gs::Command {  // 歌制御取得
     int mInfo;  // +0x08
     int mFlagType;  // +0x0C
     int mFlagIndex;  // +0x10
 };
-struct Com088 : gs::ScriptCommand {  // 歌制御設定
+struct Com088 : gs::Command {  // 歌制御設定
     int mType;  // +0x08
     int mValueType;  // +0x0C
     int mValue;  // +0x10
 };
-struct Com089 : gs::ScriptCommand {  // インベントリ情報取得
+struct Com089 : gs::Command {  // インベントリ情報取得
     int mInfo;  // +0x08
     int mFlagType;  // +0x0C
     int mFlagIndex;  // +0x10
 };
-struct Com090 : gs::ScriptCommand {  // インベントリ情報設定
+struct Com090 : gs::Command {  // インベントリ情報設定
     int mType;  // +0x08
     int mValueType;  // +0x0C
     int mValue;  // +0x10
 };
-struct Com092 : gs::ScriptCommand {  // 扉アクション
+struct Com092 : gs::Command {  // 扉アクション
     int mType;  // +0x08
     int mTrigger;  // +0x0C
     int mCharaType;  // +0x10
@@ -537,25 +537,25 @@ struct Com092 : gs::ScriptCommand {  // 扉アクション
     unsigned int mFlags;  // +0x20
     int mPointId;  // +0x24
 };
-struct Com094 : gs::ScriptCommand {  // エレベーター開始
+struct Com094 : gs::Command {  // エレベーター開始
     int mDoorType;  // +0x08
     int mSide;  // +0x0C
     unsigned int mFlags;  // +0x10
     int mPointId;  // +0x14
 };
-struct Com095 : gs::ScriptCommand {  // エレベーター終了
+struct Com095 : gs::Command {  // エレベーター終了
     int mDoorType;  // +0x08
     int mSide;  // +0x0C
     unsigned int mFlags;  // +0x10
 };
-struct Com096 : gs::ScriptCommand {  // マップチェンジ準備
+struct Com096 : gs::Command {  // マップチェンジ準備
     int mUnk08;  // +0x08, never used
     int mUnk0C;  // +0x0C, never used
     int mUnk10;  // +0x10, never used
     unsigned int mFlags;  // +0x14
     int mPointId;  // +0x18
 };
-struct Com097 : gs::ScriptCommand {  // 宝箱アクション
+struct Com097 : gs::Command {  // 宝箱アクション
     int mType;  // +0x08
     int mTrigger;  // +0x0C
     int mCharaType;  // +0x10
@@ -565,7 +565,7 @@ struct Com097 : gs::ScriptCommand {  // 宝箱アクション
     unsigned int mFlags;  // +0x20
     int mTreasureId;  // +0x24
 };
-struct Com098 : gs::ScriptCommand {  // モデルコンストレイン
+struct Com098 : gs::Command {  // モデルコンストレイン
     int mCharaType;  // +0x08
     int mCharaId;  // +0x0C
     char mNodeName[0x20];  // +0x10
@@ -573,47 +573,47 @@ struct Com098 : gs::ScriptCommand {  // モデルコンストレイン
     int mRelease;  // +0x34
     atn::Vector3 mOffset;  // +0x38
 };
-struct Com099 : gs::ScriptCommand {  // キャラクター読み込み
+struct Com099 : gs::Command {  // キャラクター読み込み
     int mCharaType;  // +0x08
     int mCharaId;  // +0x0C
 };
-struct Com100 : gs::ScriptCommand {  // キャラクター解放
+struct Com100 : gs::Command {  // キャラクター解放
     int mCharaType;  // +0x08
     int mCharaId;  // +0x0C
 };
-struct Com101 : gs::ScriptCommand {  // マップリンク開く
+struct Com101 : gs::Command {  // マップリンク開く
     int mUnk08;  // +0x08
 };
-struct Com102 : gs::ScriptCommand {  // 経験値
+struct Com102 : gs::Command {  // 経験値
     int mCharaId;  // +0x08
 };
-struct Com103 : gs::ScriptCommand {  // マップエリア設定
+struct Com103 : gs::Command {  // マップエリア設定
     int mArea;  // +0x08
     float mAlpha;  // +0x0C
     int mFrame;  // +0x10
 };
-struct Com104 : gs::ScriptCommand {  // マップ名表示
+struct Com104 : gs::Command {  // マップ名表示
     int mPlaceName;  // +0x08
     unsigned int mFlags;  // +0x0C
 };
-struct Com105 : gs::ScriptCommand {  // チャプターIF開始
+struct Com105 : gs::Command {  // チャプターIF開始
     int mFirst;  // +0x08
     int mLast;  // +0x0C
 };
-struct Com106 : gs::ScriptCommand {  // PICK情報設定
+struct Com106 : gs::Command {  // PICK情報設定
     int mType;  // +0x08
     int mValueType;  // +0x0C
     int mValue;  // +0x10
 };
-struct Com107 : gs::ScriptCommand {  // 2D表示
+struct Com107 : gs::Command {  // 2D表示
     int mType;  // +0x08
 };
-struct Com108 : gs::ScriptCommand {  // キャラクター選択
+struct Com108 : gs::Command {  // キャラクター選択
     int mPlaceId;       // +0x08
     int mIsGlobalFlag;  // +0x0C
     int mFlagNo;        // +0x10
 };
-struct Com109 : gs::ScriptCommand {  // セーブ画面開く
+struct Com109 : gs::Command {  // セーブ画面開く
     int mUnk08;  // +0x08, never used
     int mFlagType;  // +0x0C
     int mFlagIndex;  // +0x10
@@ -914,7 +914,7 @@ static inline atn::Sphere GetEventSphere(const PlayerTask* player) {
     switch (player->GetCtrlMode()) {
     case CharaTask::CONTROL_MODE_PROGRAM:
         if (player->GetCtrlModeSub() == CharaTask::CTRL_SUB_WALL_SLASH) {
-            atn::ColliEntry entry;
+            atn::ColliResult entry;
             if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, sphere.mCenter,
                                                               sphere.mCenter + atn::Vector3(0.0f, -100.0f, 0.0f),
                                                               0x80000000, 0, 0)) {
@@ -1057,8 +1057,8 @@ static inline atn::Vector3 GetAttentionPosition(const CharaTask* chara) {
     return chara->GetCapsuleCenter();
 }
 
-const gs::ScriptCommand* GameEventScript::FindLabel(gs::EventScript* page, int label) const {
-    const gs::ScriptCommand* command = page->GetCommands();
+const gs::Command* GameEventScript::FindLabel(gs::EventScript* page, int label) const {
+    const gs::Command* command = page->GetCommands();
     for (unsigned int i = 0; i < page->mCommandCount; i++) {
         if (command->mId == 9 && !command->IsSkipped() && static_cast<const Com009*>(command)->mLabel == label) {
             return command;
@@ -1069,7 +1069,7 @@ const gs::ScriptCommand* GameEventScript::FindLabel(gs::EventScript* page, int l
 }
 
 // Closes the window, unless the next command is a message as well.
-void GameEventScript::CloseMessage(const gs::ScriptCommand* next) {
+void GameEventScript::CloseMessage(const gs::Command* next) {
     if (!IsMessage(next)) {
         GameUI::instance_->mMessageWindow->Close(0);
         PlayerManager::instance_->GetCharaTop()->SetControlMode(CharaTask::CONTROL_MODE_PLAYER);
@@ -1336,7 +1336,7 @@ int GameEventScript::GetPageNo(const T& place) {
         bool found = false;
         gs::EventScript* page = FindPage(place.mPages[no]);
         for (int i = 0; i < page->mConditionCount; i++) {
-            const gs::ScriptCondition& condition = page->mConditions[i];
+            const gs::EventBootCondition& condition = page->mConditions[i];
             if (condition.mType == 1 && condition.mIndex == 0x1B) {
                 found = true;
                 break;
@@ -1539,7 +1539,7 @@ bool GameEventScript::IsPageTrue(const gs::EventScript* page, int onlyGlobal) {
     if (page != 0 && IsForChapter(page)) {
         result = true;
         for (int i = 0; i < page->mConditionCount; i++) {
-            const gs::ScriptCondition& condition = page->mConditions[i];
+            const gs::EventBootCondition& condition = page->mConditions[i];
             if (onlyGlobal == 0 || condition.mType == 1) {
                 if (!IsTrue(page->mId, &condition)) {
                     result = false;
@@ -1864,7 +1864,7 @@ void GameEventScript::StartSpherePages() {
                     target.mCenter = place.mPosition;
                     target.mRadius = place.mRadius;
                     if (CanLook(&game->mCamera)) {
-                        atn::ColliSegment line;
+                        atn::Segment line;
                         line.mStart = game->mCamera.mCamera.GetPosition();
                         line.mEnd = game->mCamera.mCamera.GetTarget();
                         line.mEnd -= line.mStart;
@@ -1886,7 +1886,7 @@ void GameEventScript::StartSpherePages() {
                     target.mRadius = place.mRadius;
                     GameTask* game = GameTask::instance_;
                     if (CanLook(&game->mCamera)) {
-                        atn::ColliSegment line;
+                        atn::Segment line;
                         line.mStart = game->mCamera.mCamera.GetPosition();
                         line.mEnd = game->mCamera.mCamera.GetTarget();
                         line.mEnd -= line.mStart;
@@ -1924,7 +1924,7 @@ void GameEventScript::StartSpherePages() {
                     target.mCenter = place.mPosition;
                     target.mRadius = place.mRadius;
                     if (CanLook(camera)) {
-                        atn::ColliSegment line;
+                        atn::Segment line;
                         line.mStart = camera->mCamera.GetPosition();
                         line.mEnd = camera->mCamera.GetTarget();
                         line.mEnd -= line.mStart;
@@ -2061,7 +2061,7 @@ void GameEventScript::ShowBoxMarks() {
         int no = box.mParent >= 0 ? box.mParent : i;
         EventPageInfo& info = mBoxes[no];
         if (info.mPage >= 0) {
-            atn::ColliBoxBound bound;
+            atn::Box bound;
             bound.mHalfSize = box.mSize;
             bound.mMatrix = atn::TransMatrix(box.mPosition);
             bound.mMatrix.RotateY(box.mRotationY);
@@ -2255,13 +2255,13 @@ gs::EventScript* GameEventScript::FindPage(int id) {
 }
 
 // 0x8039CCB4
-const gs::ScriptCommand* GameEventScript::GetNextCommand(const gs::ScriptCommand* command) const {
-    return (const gs::ScriptCommand*)((const char*)command + sCommandSizes[command->mId]);
+const gs::Command* GameEventScript::GetNextCommand(const gs::Command* command) const {
+    return (const gs::Command*)((const char*)command + sCommandSizes[command->mId]);
 }
 
 // 0x8039CCD0
-bool GameEventScript::IsMessage(const gs::ScriptCommand* command) {
-    const gs::ScriptCommand* end;
+bool GameEventScript::IsMessage(const gs::Command* command) {
+    const gs::Command* end;
     if (command == 0 || command >= (end = GetEnd(mCurrentPage))) {
         return false;
     }
@@ -2405,9 +2405,9 @@ bool GameEventScript::ContinueCommand() {
 }
 
 // 0x8039CF8C
-bool GameEventScript::RunPage(gs::EventScript* page, const gs::ScriptCommand* command) {
+bool GameEventScript::RunPage(gs::EventScript* page, const gs::Command* command) {
     mCurrentPage = page;
-    const gs::ScriptCommand* end = GetEnd(page);
+    const gs::Command* end = GetEnd(page);
     unsigned int count = page->GetCommandCount();
     for (unsigned int i = 0; i < count; i++) {
         if (command == 0 || command >= end) {
@@ -2478,7 +2478,7 @@ bool GameEventScript::RunPage(gs::EventScript* page, const gs::ScriptCommand* co
 }
 
 // 0x8039D178: command 0, 変数セット
-void GameEventScript::ExecComSetVariable(ExecResult& result, const gs::ScriptCommand* command) {
+void GameEventScript::ExecComSetVariable(ExecResult& result, const gs::Command* command) {
     const Com000* com = static_cast<const Com000*>(command);
     ChangeFlag(com->mType, com->mIndex, com->mOperator, com->mValueType, com->mValue);
     result.mNext = GetNextCommand(com);
@@ -2486,7 +2486,7 @@ void GameEventScript::ExecComSetVariable(ExecResult& result, const gs::ScriptCom
 }
 
 // 0x8039D1E8: command 1, ウェイト
-void GameEventScript::ExecComWait(ExecResult& result, const gs::ScriptCommand* command) {
+void GameEventScript::ExecComWait(ExecResult& result, const gs::Command* command) {
     const Com001* com = static_cast<const Com001*>(command);
     mWaitFrames = 0;
     PlayerTask* player = PlayerManager::instance_->GetCharaTop();
@@ -2498,7 +2498,7 @@ void GameEventScript::ExecComWait(ExecResult& result, const gs::ScriptCommand* c
 }
 
 // 0x8039D274: command 1, wait
-void GameEventScript::WaitComWait(ExecResult& result, const gs::ScriptCommand* command) {
+void GameEventScript::WaitComWait(ExecResult& result, const gs::Command* command) {
     const Com001* com = static_cast<const Com001*>(command);
     mWaitFrames++;
     result.mWait = 1;
@@ -2531,7 +2531,7 @@ void GameEventScript::WaitComWait(ExecResult& result, const gs::ScriptCommand* c
 }
 
 // 0x8039D3E0: command 2, フェード
-void GameEventScript::ExecComFade(ExecResult& result, const gs::ScriptCommand* command) {
+void GameEventScript::ExecComFade(ExecResult& result, const gs::Command* command) {
     const Com002* com = static_cast<const Com002*>(command);
     switch (com->mType) {
     case 0:
@@ -2552,7 +2552,7 @@ void GameEventScript::ExecComFade(ExecResult& result, const gs::ScriptCommand* c
 }
 
 // 0x8039D4C4: command 3, ワープ
-void GameEventScript::ExecComWarp(ExecResult& result, const gs::ScriptCommand* command) {
+void GameEventScript::ExecComWarp(ExecResult& result, const gs::Command* command) {
     const Com003* com = static_cast<const Com003*>(command);
     const gs::WarpPoint* point = mScene->FindPoint(com->mPointId);
     if (com->mType == 0) {
@@ -2585,7 +2585,7 @@ void GameEventScript::ExecComWarp(ExecResult& result, const gs::ScriptCommand* c
 }
 
 // 0x8039D930: command 4, マップチェンジ
-void GameEventScript::ExecComChangeMap(ExecResult& result, const gs::ScriptCommand* command) {
+void GameEventScript::ExecComChangeMap(ExecResult& result, const gs::Command* command) {
     const Com004* com = static_cast<const Com004*>(command);
     GameTask::instance_->ChangeMap(com->mMapType, com->mMapId, com->mMapSubId, com->mPointId, com->mUnk18, 0, 18, 0);
     result.mNext = 0;
@@ -2593,13 +2593,13 @@ void GameEventScript::ExecComChangeMap(ExecResult& result, const gs::ScriptComma
 }
 
 // 0x8039D99C: command 4, wait
-void GameEventScript::WaitComChangeMap(ExecResult& result, const gs::ScriptCommand* command) {
+void GameEventScript::WaitComChangeMap(ExecResult& result, const gs::Command* command) {
     result.mNext = 0;
     result.mWait = 1;
 }
 
 // 0x8039D9B0: command 5, ゲームオーバー
-void GameEventScript::ExecComGameOver(ExecResult& result, const gs::ScriptCommand* command) {
+void GameEventScript::ExecComGameOver(ExecResult& result, const gs::Command* command) {
     GameTask::instance_->RequestGameOver();
     PlayerManager::instance_->GetCharaTop()->SetControlMode(CharaTask::CONTROL_MODE_NONE);
     result.mNext = 0;
@@ -2607,19 +2607,19 @@ void GameEventScript::ExecComGameOver(ExecResult& result, const gs::ScriptComman
 }
 
 // 0x8039DA00: command 5, wait
-void GameEventScript::WaitComGameOver(ExecResult& result, const gs::ScriptCommand* command) {
+void GameEventScript::WaitComGameOver(ExecResult& result, const gs::Command* command) {
     result.mNext = 0;
     result.mWait = 0;
 }
 
 // 0x8039DA10: command 6, コメント
-void GameEventScript::ExecComComment(ExecResult& result, const gs::ScriptCommand* command) {
+void GameEventScript::ExecComComment(ExecResult& result, const gs::Command* command) {
     result.mNext = GetNextCommand(command);
     result.mWait = 0;
 }
 
 // 0x8039DA38: command 7, メッセージ
-void GameEventScript::ExecComMessage(ExecResult& result, const gs::ScriptCommand* command) {
+void GameEventScript::ExecComMessage(ExecResult& result, const gs::Command* command) {
     const Com007* com = static_cast<const Com007*>(command);
     PlayerTask* player = PlayerManager::instance_->GetCharaTop();
     const GameMessage* message = mScene->GetMessage(com->mMessageId);
@@ -2645,7 +2645,7 @@ void GameEventScript::ExecComMessage(ExecResult& result, const gs::ScriptCommand
 }
 
 // 0x8039DB2C: command 7, wait
-void GameEventScript::WaitComMessage(ExecResult& result, const gs::ScriptCommand* command) {
+void GameEventScript::WaitComMessage(ExecResult& result, const gs::Command* command) {
     const Com007* com = static_cast<const Com007*>(command);
     GameMessageWindow* window = GameUI::instance_->mMessageWindow;
     if (mMessageShown != 0) {
@@ -2674,7 +2674,7 @@ void GameEventScript::WaitComMessage(ExecResult& result, const gs::ScriptCommand
 }
 
 // 0x8039E280: command 8, 選択肢
-void GameEventScript::ExecComChoice(ExecResult& result, const gs::ScriptCommand* command) {
+void GameEventScript::ExecComChoice(ExecResult& result, const gs::Command* command) {
     const Com008* com = static_cast<const Com008*>(command);
     GameMessageWindow* window = GameUI::instance_->mMessageWindow;
     const GameMessage* message = mScene->GetMessage(com->mMessageId);
@@ -2692,7 +2692,7 @@ void GameEventScript::ExecComChoice(ExecResult& result, const gs::ScriptCommand*
 }
 
 // 0x8039E328: command 8, wait
-void GameEventScript::WaitComChoice(ExecResult& result, const gs::ScriptCommand* command) {
+void GameEventScript::WaitComChoice(ExecResult& result, const gs::Command* command) {
     const Com008* com = static_cast<const Com008*>(command);
     GameMessageWindow* window = GameUI::instance_->mMessageWindow;
     if (mMessageShown != 0) {
@@ -2726,20 +2726,20 @@ void GameEventScript::WaitComChoice(ExecResult& result, const gs::ScriptCommand*
 }
 
 // 0x8039E80C: command 9, ラベル
-void GameEventScript::ExecComLabel(ExecResult& result, const gs::ScriptCommand* command) {
+void GameEventScript::ExecComLabel(ExecResult& result, const gs::Command* command) {
     result.mNext = GetNextCommand(command);
     result.mWait = 0;
 }
 
 // 0x8039E834: command 10, ラベルジャンプ
-void GameEventScript::ExecComJumpToLabel(ExecResult& result, const gs::ScriptCommand* command) {
+void GameEventScript::ExecComJumpToLabel(ExecResult& result, const gs::Command* command) {
     const Com010* com = static_cast<const Com010*>(command);
     result.mNext = FindLabel(mCurrentPage, com->mLabel);
     result.mWait = 0;
 }
 
 // 0x8039E8A8: command 11, 条件分岐
-void GameEventScript::ExecComBranch(ExecResult& result, const gs::ScriptCommand* command) {
+void GameEventScript::ExecComBranch(ExecResult& result, const gs::Command* command) {
     const Com011* com = static_cast<const Com011*>(command);
     int jumpType;
     int label;
@@ -2761,13 +2761,13 @@ void GameEventScript::ExecComBranch(ExecResult& result, const gs::ScriptCommand*
 }
 
 // 0x8039E9C4: command 12, スクリプト終了
-void GameEventScript::ExecComEndScript(ExecResult& result, const gs::ScriptCommand* command) {
+void GameEventScript::ExecComEndScript(ExecResult& result, const gs::Command* command) {
     result.mNext = 0;
     result.mWait = 0;
 }
 
 // 0x8039E9D4: command 13, 視点操作開始
-void GameEventScript::ExecComStartViewControl(ExecResult& result, const gs::ScriptCommand* command) {
+void GameEventScript::ExecComStartViewControl(ExecResult& result, const gs::Command* command) {
     PlayerManager::instance_->GetCharaTop()->mForceCrouch = 1;
     PlayerManager::instance_->GetCharaTop()->SetCrouch(1);
     result.mNext = GetNextCommand(command);
@@ -2775,7 +2775,7 @@ void GameEventScript::ExecComStartViewControl(ExecResult& result, const gs::Scri
 }
 
 // 0x8039EA50: command 14, 視点操作終了
-void GameEventScript::ExecComEndViewControl(ExecResult& result, const gs::ScriptCommand* command) {
+void GameEventScript::ExecComEndViewControl(ExecResult& result, const gs::Command* command) {
     PlayerManager::instance_->GetCharaTop()->mForceCrouch = 0;
     PlayerManager::instance_->GetCharaTop()->SetCrouch(0);
     result.mNext = GetNextCommand(command);
@@ -2783,7 +2783,7 @@ void GameEventScript::ExecComEndViewControl(ExecResult& result, const gs::Script
 }
 
 // 0x8039EACC: command 15, 分岐ゲート
-void GameEventScript::ExecComBranchGate(ExecResult& result, const gs::ScriptCommand* command) {
+void GameEventScript::ExecComBranchGate(ExecResult& result, const gs::Command* command) {
     const Com015* com = static_cast<const Com015*>(command);
     GameUI::instance_->mMessageWindow->OpenChoice(com->mMessageId);
     PlayEventSe(1, 1.0f);
@@ -2797,7 +2797,7 @@ void GameEventScript::ExecComBranchGate(ExecResult& result, const gs::ScriptComm
 }
 
 // 0x8039EBB8: command 15, wait
-void GameEventScript::WaitComBranchGate(ExecResult& result, const gs::ScriptCommand* command) {
+void GameEventScript::WaitComBranchGate(ExecResult& result, const gs::Command* command) {
     const Com015* com = static_cast<const Com015*>(command);
     GameMessageWindow* window = GameUI::instance_->mMessageWindow;
     bool end = false;
@@ -2841,7 +2841,7 @@ void GameEventScript::WaitComBranchGate(ExecResult& result, const gs::ScriptComm
 }
 
 // 0x8039F08C: command 16, ポイント移動
-void GameEventScript::ExecComMoveToPoint(ExecResult& result, const gs::ScriptCommand* command) {
+void GameEventScript::ExecComMoveToPoint(ExecResult& result, const gs::Command* command) {
     const Com016* com = static_cast<const Com016*>(command);
     CharaTask* chara = GetChara(com->mCharaType, com->mCharaId);
     if (chara != 0 && !chara->IsFreezeTask() && (!chara->IsEnemy() || !chara->IsDead())) {
@@ -2867,7 +2867,7 @@ void GameEventScript::ExecComMoveToPoint(ExecResult& result, const gs::ScriptCom
 }
 
 // 0x8039F600: command 17, AI変更
-void GameEventScript::ExecComChangeAI(ExecResult& result, const gs::ScriptCommand* command) {
+void GameEventScript::ExecComChangeAI(ExecResult& result, const gs::Command* command) {
     const Com017* com = static_cast<const Com017*>(command);
     CharaTask* chara = GetChara(com->mCharaType, com->mCharaId);
     if (chara != 0) {
@@ -2882,7 +2882,7 @@ void GameEventScript::ExecComChangeAI(ExecResult& result, const gs::ScriptComman
 }
 
 // 0x8039F7D8: command 18, チャプター変更
-void GameEventScript::ExecComChangeChapter(ExecResult& result, const gs::ScriptCommand* command) {
+void GameEventScript::ExecComChangeChapter(ExecResult& result, const gs::Command* command) {
     const Com018* com = static_cast<const Com018*>(command);
     GameTask::instance_->SetSceneNo(com->mSceneNo);
     mFlagChanged = 1;
@@ -2893,7 +2893,7 @@ void GameEventScript::ExecComChangeChapter(ExecResult& result, const gs::ScriptC
 }
 
 // 0x8039F878: command 19, キャラ情報取得
-void GameEventScript::ExecComGetCharaInfo(ExecResult& result, const gs::ScriptCommand* command) {
+void GameEventScript::ExecComGetCharaInfo(ExecResult& result, const gs::Command* command) {
     const Com019* com = static_cast<const Com019*>(command);
     GetCharaInfo(GetChara(com->mCharaType, com->mCharaId), com);
     result.mNext = GetNextCommand(com);
@@ -2901,7 +2901,7 @@ void GameEventScript::ExecComGetCharaInfo(ExecResult& result, const gs::ScriptCo
 }
 
 // 0x8039F9A4
-void GameEventScript::GetCharaInfo(CharaTask* chara, const gs::ScriptCommand* command) {
+void GameEventScript::GetCharaInfo(CharaTask* chara, const gs::Command* command) {
     const Com019* com = static_cast<const Com019*>(command);
     if (chara == 0) {
         return;
@@ -2995,7 +2995,7 @@ void GameEventScript::GetCharaInfo(CharaTask* chara, const gs::ScriptCommand* co
 }
 
 // 0x8039FBFC
-void GameEventScript::SetCharaInfo(CharaTask* chara, const gs::ScriptCommand* command) {
+void GameEventScript::SetCharaInfo(CharaTask* chara, const gs::Command* command) {
     const Com025* com = static_cast<const Com025*>(command);
     if (chara == 0) {
         return;
@@ -3100,7 +3100,7 @@ void GameEventScript::SetCharaInfo(CharaTask* chara, const gs::ScriptCommand* co
 }
 
 // 0x803A0040: command 20, バトル設定
-void GameEventScript::ExecComSetBattle(ExecResult& result, const gs::ScriptCommand* command) {
+void GameEventScript::ExecComSetBattle(ExecResult& result, const gs::Command* command) {
     const Com020* com = static_cast<const Com020*>(command);
     PlayerTask* player = PlayerManager::instance_->GetCharaTop();
     SetArmsVisible(player, com->mEnable);
@@ -3128,7 +3128,7 @@ void GameEventScript::ExecComSetBattle(ExecResult& result, const gs::ScriptComma
 }
 
 // 0x803A02C8: command 21, ギミック制御
-void GameEventScript::ExecComControlGimmick(ExecResult& result, const gs::ScriptCommand* command) {
+void GameEventScript::ExecComControlGimmick(ExecResult& result, const gs::Command* command) {
     const Com021* com = static_cast<const Com021*>(command);
     GimmickCommon* gimmick = GimmickManager::instance_->FindGimmick(com->mGimmickId, com->mNo);
     if (gimmick != 0) {
@@ -3144,13 +3144,13 @@ void GameEventScript::ExecComControlGimmick(ExecResult& result, const gs::Script
 }
 
 // 0x803A03A0: command 22, バトルエリア設定
-void GameEventScript::ExecComSetBattleArea(ExecResult& result, const gs::ScriptCommand* command) {
+void GameEventScript::ExecComSetBattleArea(ExecResult& result, const gs::Command* command) {
     result.mNext = GetNextCommand(command);
     result.mWait = 0;
 }
 
 // 0x803A03C8: command 23, ギミック情報取得
-void GameEventScript::ExecComGetGimmickInfo(ExecResult& result, const gs::ScriptCommand* command) {
+void GameEventScript::ExecComGetGimmickInfo(ExecResult& result, const gs::Command* command) {
     const Com023* com = static_cast<const Com023*>(command);
     for (GimmickCommon* gimmick = GimmickManager::instance_->GetHead(); gimmick != 0; gimmick = gimmick->mNext) {
         if (com->mGimmickId == gimmick->mId && com->mNo == gimmick->mNo) {
@@ -3174,14 +3174,14 @@ void GameEventScript::ExecComGetGimmickInfo(ExecResult& result, const gs::Script
 }
 
 // 0x803A04C0: command 24, ポイント再配置
-void GameEventScript::ExecComReplacePoint(ExecResult& result, const gs::ScriptCommand* command) {
+void GameEventScript::ExecComReplacePoint(ExecResult& result, const gs::Command* command) {
     mScene->CheckPointConditions();
     result.mNext = GetNextCommand(command);
     result.mWait = 0;
 }
 
 // 0x803A0520: command 25, キャラ情報設定
-void GameEventScript::ExecComSetCharaInfo(ExecResult& result, const gs::ScriptCommand* command) {
+void GameEventScript::ExecComSetCharaInfo(ExecResult& result, const gs::Command* command) {
     const Com025* com = static_cast<const Com025*>(command);
     SetCharaInfo(GetChara(com->mCharaType, com->mCharaId), com);
     result.mNext = GetNextCommand(com);
@@ -3189,7 +3189,7 @@ void GameEventScript::ExecComSetCharaInfo(ExecResult& result, const gs::ScriptCo
 }
 
 // 0x803A064C: command 26, ギミック狙う
-void GameEventScript::ExecComAimGimmick(ExecResult& result, const gs::ScriptCommand* command) {
+void GameEventScript::ExecComAimGimmick(ExecResult& result, const gs::Command* command) {
     const Com026* com = static_cast<const Com026*>(command);
     CharaTask* chara = 0;
     if (com->mCharaType != 3 || com->mCharaId > 0) {
@@ -3244,7 +3244,7 @@ void GameEventScript::ExecComAimGimmick(ExecResult& result, const gs::ScriptComm
 }
 
 // 0x803A08D4: command 27, キャラクター狙う
-void GameEventScript::ExecComAimChara(ExecResult& result, const gs::ScriptCommand* command) {
+void GameEventScript::ExecComAimChara(ExecResult& result, const gs::Command* command) {
     const Com027* com = static_cast<const Com027*>(command);
     CharaTask* chara = GetChara(com->mCharaType, com->mCharaId);
     CharaTask* target = GetChara(com->mTargetType, com->mTargetId);
@@ -3254,56 +3254,56 @@ void GameEventScript::ExecComAimChara(ExecResult& result, const gs::ScriptComman
 }
 
 // 0x803A0AB8: command 28, チーム移動
-void GameEventScript::ExecComMoveTeam(ExecResult& result, const gs::ScriptCommand* command) {
+void GameEventScript::ExecComMoveTeam(ExecResult& result, const gs::Command* command) {
     TeamAIManager::instance_->AddMoveCommand(command);
     result.mNext = GetNextCommand(command);
     result.mWait = 0;
 }
 
 // 0x803A0B1C: command 29, チーム隠れる
-void GameEventScript::ExecComHideTeam(ExecResult& result, const gs::ScriptCommand* command) {
+void GameEventScript::ExecComHideTeam(ExecResult& result, const gs::Command* command) {
     TeamAIManager::instance_->AddHideCommand(command);
     result.mNext = GetNextCommand(command);
     result.mWait = 0;
 }
 
 // 0x803A0B80: command 30, チーム合流
-void GameEventScript::ExecComJoinTeam(ExecResult& result, const gs::ScriptCommand* command) {
+void GameEventScript::ExecComJoinTeam(ExecResult& result, const gs::Command* command) {
     TeamAIManager::instance_->JoinTeam(command);
     result.mNext = GetNextCommand(command);
     result.mWait = 0;
 }
 
 // 0x803A0BE4: command 31, チーム行動初期化
-void GameEventScript::ExecComInitTeamAction(ExecResult& result, const gs::ScriptCommand* command) {
+void GameEventScript::ExecComInitTeamAction(ExecResult& result, const gs::Command* command) {
     TeamAIManager::instance_->ResetTeam(command);
     result.mNext = GetNextCommand(command);
     result.mWait = 0;
 }
 
 // 0x803A0C48: command 32, チーム完了処理
-void GameEventScript::ExecComCompleteTeam(ExecResult& result, const gs::ScriptCommand* command) {
+void GameEventScript::ExecComCompleteTeam(ExecResult& result, const gs::Command* command) {
     TeamAIManager::instance_->AddFlagCommand(command);
     result.mNext = GetNextCommand(command);
     result.mWait = 0;
 }
 
 // 0x803A0CAC: command 33, チームギミック狙う
-void GameEventScript::ExecComAimGimmickTeam(ExecResult& result, const gs::ScriptCommand* command) {
+void GameEventScript::ExecComAimGimmickTeam(ExecResult& result, const gs::Command* command) {
     TeamAIManager::instance_->AddAimGimmickCommand(command);
     result.mNext = GetNextCommand(command);
     result.mWait = 0;
 }
 
 // 0x803A0D10: command 34, チームキャラ狙う
-void GameEventScript::ExecComAimCharaTeam(ExecResult& result, const gs::ScriptCommand* command) {
+void GameEventScript::ExecComAimCharaTeam(ExecResult& result, const gs::Command* command) {
     TeamAIManager::instance_->AddAimCharaCommand(command);
     result.mNext = GetNextCommand(command);
     result.mWait = 0;
 }
 
 // 0x803A0D74: command 35, チーム情報取得
-void GameEventScript::ExecComGetTeamInfo(ExecResult& result, const gs::ScriptCommand* command) {
+void GameEventScript::ExecComGetTeamInfo(ExecResult& result, const gs::Command* command) {
     const Com035* com = static_cast<const Com035*>(command);
     if (com->mTeamId == 0) {
         PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetCharaTop() : 0;
@@ -3357,7 +3357,7 @@ void GameEventScript::ExecComGetTeamInfo(ExecResult& result, const gs::ScriptCom
 }
 
 // 0x803A0F4C: command 36, チーム情報設定
-void GameEventScript::ExecComSetTeamInfo(ExecResult& result, const gs::ScriptCommand* command) {
+void GameEventScript::ExecComSetTeamInfo(ExecResult& result, const gs::Command* command) {
     const Com036* com = static_cast<const Com036*>(command);
     if (com->mTeamId == 0) {
         PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetCharaTop() : 0;
@@ -3509,7 +3509,7 @@ bool StopEventById(int id, int arg1, int skip) {
 }
 
 // 0x803A1B20: command 37, イベント起動/停止
-void GameEventScript::ExecComStartStopEvent(ExecResult& result, const gs::ScriptCommand* command) {
+void GameEventScript::ExecComStartStopEvent(ExecResult& result, const gs::Command* command) {
     const Com037* com = static_cast<const Com037*>(command);
     mWaitFrames = 0;
     bool wait = false;
@@ -3570,7 +3570,7 @@ void GameEventScript::ExecComStartStopEvent(ExecResult& result, const gs::Script
 }
 
 // 0x803A1DB0: command 37, wait
-void GameEventScript::WaitComStartStopEvent(ExecResult& result, const gs::ScriptCommand* command) {
+void GameEventScript::WaitComStartStopEvent(ExecResult& result, const gs::Command* command) {
     const Com037* com = static_cast<const Com037*>(command);
     const db::Event::Table::Entry* info = db::Event::Table::Instance()->GetEntryById(com->mEventId);
     PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetCharaTop() : 0;
@@ -3650,7 +3650,7 @@ void GameEventScript::WaitComStartStopEvent(ExecResult& result, const gs::Script
 }
 
 // 0x803A2154: command 38, BGM変更
-void GameEventScript::ExecComChangeBgm(ExecResult& result, const gs::ScriptCommand* command) {
+void GameEventScript::ExecComChangeBgm(ExecResult& result, const gs::Command* command) {
     const Com038* com = static_cast<const Com038*>(command);
     if (GameBgm::instance_ != 0 && (com->mNumber > 0 || GameBgm::instance_->GetNumber() != 103)) {
         if (!GameTask::instance_->IsBattleBgmEnabled()) {
@@ -3662,7 +3662,7 @@ void GameEventScript::ExecComChangeBgm(ExecResult& result, const gs::ScriptComma
 }
 
 // 0x803A2210: command 39, モーション設定
-void GameEventScript::ExecComSetMotion(ExecResult& result, const gs::ScriptCommand* command) {
+void GameEventScript::ExecComSetMotion(ExecResult& result, const gs::Command* command) {
     const Com039* com = static_cast<const Com039*>(command);
     CharaTask* chara = GetChara(com->mCharaType, com->mCharaId);
     int wait = 0;
@@ -3679,7 +3679,7 @@ void GameEventScript::ExecComSetMotion(ExecResult& result, const gs::ScriptComma
 }
 
 // 0x803A2378: command 39, wait
-void GameEventScript::WaitComSetMotion(ExecResult& result, const gs::ScriptCommand* command) {
+void GameEventScript::WaitComSetMotion(ExecResult& result, const gs::Command* command) {
     const Com039* com = static_cast<const Com039*>(command);
     CharaTask* chara = GetChara(com->mCharaType, com->mCharaId);
     int wait = 0;
@@ -3692,7 +3692,7 @@ void GameEventScript::WaitComSetMotion(ExecResult& result, const gs::ScriptComma
 }
 
 // 0x803A24A4: command 40, ゲームクリア
-void GameEventScript::ExecComGameClear(ExecResult& result, const gs::ScriptCommand* command) {
+void GameEventScript::ExecComGameClear(ExecResult& result, const gs::Command* command) {
     if (GameTask::instance_ != 0 && GameTask::instance_->mIsDungeonFinished != 0) {
         if (GameUI::instance_ != 0) {
             GameUI::instance_->StartArenaClear();
@@ -3716,7 +3716,7 @@ void GameEventScript::ExecComGameClear(ExecResult& result, const gs::ScriptComma
 }
 
 // 0x803A2600: command 40, wait
-void GameEventScript::WaitComGameClear(ExecResult& result, const gs::ScriptCommand* command) {
+void GameEventScript::WaitComGameClear(ExecResult& result, const gs::Command* command) {
     if (GameTask::instance_ != 0 && GameTask::instance_->mIsDungeonFinished != 0) {
         int wait;
         if (GameUI::instance_ != 0 && GameUI::instance_->IsArenaClear()) {
@@ -3741,7 +3741,7 @@ void GameEventScript::WaitComGameClear(ExecResult& result, const gs::ScriptComma
 }
 
 // 0x803A26F4: command 41, キャラコントロール
-void GameEventScript::ExecComControlChara(ExecResult& result, const gs::ScriptCommand* command) {
+void GameEventScript::ExecComControlChara(ExecResult& result, const gs::Command* command) {
     const Com041* com = static_cast<const Com041*>(command);
     CharaTask* chara = GetChara(com->mCharaType, com->mCharaId);
     int wait = 0;
@@ -3885,7 +3885,7 @@ void GameEventScript::ExecComControlChara(ExecResult& result, const gs::ScriptCo
 }
 
 // 0x803A2E20: command 41, wait
-void GameEventScript::WaitComControlChara(ExecResult& result, const gs::ScriptCommand* command) {
+void GameEventScript::WaitComControlChara(ExecResult& result, const gs::Command* command) {
     const Com041* com = static_cast<const Com041*>(command);
     CharaTask* chara = GetChara(com->mCharaType, com->mCharaId);
     int wait = 0;
@@ -3962,7 +3962,7 @@ void GameEventScript::WaitComControlChara(ExecResult& result, const gs::ScriptCo
 }
 
 // 0x803A330C: command 42, モーションセット設定
-void GameEventScript::ExecComSetMotionSet(ExecResult& result, const gs::ScriptCommand* command) {
+void GameEventScript::ExecComSetMotionSet(ExecResult& result, const gs::Command* command) {
     const Com042* com = static_cast<const Com042*>(command);
     CharaTask* chara = GetChara(com->mCharaType, com->mCharaId);
     if (chara != 0) {
@@ -3977,7 +3977,7 @@ void GameEventScript::ExecComSetMotionSet(ExecResult& result, const gs::ScriptCo
 }
 
 // 0x803A3444: command 43, 地面揺れる
-void GameEventScript::ExecComShakeGround(ExecResult& result, const gs::ScriptCommand* command) {
+void GameEventScript::ExecComShakeGround(ExecResult& result, const gs::Command* command) {
     const Com043* com = static_cast<const Com043*>(command);
     GameTask::instance_->mCamera.SetShake(90, 1.0f, 1.0f);
     for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
@@ -3995,13 +3995,13 @@ void GameEventScript::ExecComShakeGround(ExecResult& result, const gs::ScriptCom
 }
 
 // 0x803A362C: command 43, wait
-void GameEventScript::WaitComShakeGround(ExecResult& result, const gs::ScriptCommand* command) {
+void GameEventScript::WaitComShakeGround(ExecResult& result, const gs::Command* command) {
     result.mNext = GetNextCommand(command);
     result.mWait = 0;
 }
 
 // 0x803A3654: command 44, バトル状態
-void GameEventScript::ExecComSetBattleState(ExecResult& result, const gs::ScriptCommand* command) {
+void GameEventScript::ExecComSetBattleState(ExecResult& result, const gs::Command* command) {
     const Com044* com = static_cast<const Com044*>(command);
     int wait = 0;
     if (GameTask::instance_ != 0) {
@@ -4015,7 +4015,7 @@ void GameEventScript::ExecComSetBattleState(ExecResult& result, const gs::Script
 }
 
 // 0x803A36D8: command 44, wait
-void GameEventScript::WaitComSetBattleState(ExecResult& result, const gs::ScriptCommand* command) {
+void GameEventScript::WaitComSetBattleState(ExecResult& result, const gs::Command* command) {
     int wait = 0;
     if (GameTask::instance_ != 0 &&
         (GameTask::instance_->mState == GameTask::STATE_LEARN_RESULT ||
@@ -4028,7 +4028,7 @@ void GameEventScript::WaitComSetBattleState(ExecResult& result, const gs::Script
 }
 
 // 0x803A372C: command 45, 地形インタラクション
-void GameEventScript::ExecComTerrainInteraction(ExecResult& result, const gs::ScriptCommand* command) {
+void GameEventScript::ExecComTerrainInteraction(ExecResult& result, const gs::Command* command) {
     const Com045* com = static_cast<const Com045*>(command);
     PlayerTask* player = PlayerManager::instance_->GetCharaTop();
     if (player != 0) {
@@ -4069,7 +4069,7 @@ void GameEventScript::ExecComTerrainInteraction(ExecResult& result, const gs::Sc
 }
 
 // 0x803A39F8: command 46, バードビュー
-void GameEventScript::ExecComBirdView(ExecResult& result, const gs::ScriptCommand* command) {
+void GameEventScript::ExecComBirdView(ExecResult& result, const gs::Command* command) {
     const Com046* com = static_cast<const Com046*>(command);
     int wait = 0;
     if (GameTask::instance_ != 0) {
@@ -4090,7 +4090,7 @@ void GameEventScript::ExecComBirdView(ExecResult& result, const gs::ScriptComman
 }
 
 // 0x803A3AB4: command 46, wait
-void GameEventScript::WaitComBirdView(ExecResult& result, const gs::ScriptCommand* command) {
+void GameEventScript::WaitComBirdView(ExecResult& result, const gs::Command* command) {
     const Com046* com = static_cast<const Com046*>(command);
     int wait = 0;
     if (GameTask::instance_ != 0) {
@@ -4120,7 +4120,7 @@ void GameEventScript::WaitComBirdView(ExecResult& result, const gs::ScriptComman
 }
 
 // 0x803A3BF4: command 47, カメラ変更
-void GameEventScript::ExecComChangeCamera(ExecResult& result, const gs::ScriptCommand* command) {
+void GameEventScript::ExecComChangeCamera(ExecResult& result, const gs::Command* command) {
     const Com047* com = static_cast<const Com047*>(command);
     MapTask* map = GameTask::instance_ != 0 ? GameTask::instance_->GetCurrentMap() : 0;
     if (map != 0) {
@@ -4132,7 +4132,7 @@ void GameEventScript::ExecComChangeCamera(ExecResult& result, const gs::ScriptCo
 }
 
 // 0x803A3CA8: command 48, チェックポイント
-void GameEventScript::ExecComCheckPoint(ExecResult& result, const gs::ScriptCommand* command) {
+void GameEventScript::ExecComCheckPoint(ExecResult& result, const gs::Command* command) {
     if (GameTask::instance_ != 0 && SetConfig::instance_->mAutoSave != 0) {
         GameTask::instance_->StartAutoSave();
     }
@@ -4141,7 +4141,7 @@ void GameEventScript::ExecComCheckPoint(ExecResult& result, const gs::ScriptComm
 }
 
 // 0x803A3D20: command 49, キャラ行動取得
-void GameEventScript::ExecComGetCharaAction(ExecResult& result, const gs::ScriptCommand* command) {
+void GameEventScript::ExecComGetCharaAction(ExecResult& result, const gs::Command* command) {
     const Com049* com = static_cast<const Com049*>(command);
     CharaTask* chara = GetChara(com->mCharaType, com->mCharaId);
     if (chara != 0) {
@@ -4204,7 +4204,7 @@ void GameEventScript::ExecComGetCharaAction(ExecResult& result, const gs::Script
 }
 
 // 0x803A3FFC: command 50, アイテム制御
-void GameEventScript::ExecComControlItem(ExecResult& result, const gs::ScriptCommand* command) {
+void GameEventScript::ExecComControlItem(ExecResult& result, const gs::Command* command) {
     const Com050* com = static_cast<const Com050*>(command);
     int id = com->mItemId;
     if (db::GetItem(id) == 0) {
@@ -4231,7 +4231,7 @@ void GameEventScript::ExecComControlItem(ExecResult& result, const gs::ScriptCom
 }
 
 // 0x803A4400: command 51, 仲間の作戦
-void GameEventScript::ExecComFriendTactics(ExecResult& result, const gs::ScriptCommand* command) {
+void GameEventScript::ExecComFriendTactics(ExecResult& result, const gs::Command* command) {
     const Com051* com = static_cast<const Com051*>(command);
     if (GameTask::instance_ != 0) {
         GameTask::instance_->SetStrategyAi(com->mId, com->mNo, com->mLength);
@@ -4241,7 +4241,7 @@ void GameEventScript::ExecComFriendTactics(ExecResult& result, const gs::ScriptC
 }
 
 // 0x803A4474: command 52, アイテム情報取得
-void GameEventScript::ExecComGetItemInfo(ExecResult& result, const gs::ScriptCommand* command) {
+void GameEventScript::ExecComGetItemInfo(ExecResult& result, const gs::Command* command) {
     const Com052* com = static_cast<const Com052*>(command);
     if (com->mInfo == 0) {
         ChangeFlag(com->mFlagType, com->mFlagIndex, OPERATOR_SET, 0, Inventory::instance_->GetItemNum(com->mItemId));
@@ -4251,7 +4251,7 @@ void GameEventScript::ExecComGetItemInfo(ExecResult& result, const gs::ScriptCom
 }
 
 // 0x803A450C: command 53, カメラ揺れる
-void GameEventScript::ExecComShakeCamera(ExecResult& result, const gs::ScriptCommand* command) {
+void GameEventScript::ExecComShakeCamera(ExecResult& result, const gs::Command* command) {
     const Com053* com = static_cast<const Com053*>(command);
     GameTask::instance_->mCamera.SetShake(com->mFrame, com->mShakeX, com->mShakeY);
     result.mNext = GetNextCommand(com);
@@ -4259,7 +4259,7 @@ void GameEventScript::ExecComShakeCamera(ExecResult& result, const gs::ScriptCom
 }
 
 // 0x803A4568: command 54, オプションパーツ
-void GameEventScript::ExecComOptionParts(ExecResult& result, const gs::ScriptCommand* command) {
+void GameEventScript::ExecComOptionParts(ExecResult& result, const gs::Command* command) {
     const Com054* com = static_cast<const Com054*>(command);
     CharaTask* chara = GetChara(com->mCharaType, com->mCharaId);
     if (chara != 0) {
@@ -4291,7 +4291,7 @@ void GameEventScript::ExecComOptionParts(ExecResult& result, const gs::ScriptCom
 }
 
 // 0x803A47A4: command 55, SE再生/停止
-void GameEventScript::ExecComPlayStopSe(ExecResult& result, const gs::ScriptCommand* command) {
+void GameEventScript::ExecComPlayStopSe(ExecResult& result, const gs::Command* command) {
     const Com055* com = static_cast<const Com055*>(command);
     char name[0x20];
     memcpy(name, com->mName, sizeof(name));
@@ -4312,7 +4312,7 @@ void GameEventScript::ExecComPlayStopSe(ExecResult& result, const gs::ScriptComm
 }
 
 // 0x803A48A8: command 56, チーム仲間を呼ぶ
-void GameEventScript::ExecComCallTeam(ExecResult& result, const gs::ScriptCommand* command) {
+void GameEventScript::ExecComCallTeam(ExecResult& result, const gs::Command* command) {
     const Com056* com = static_cast<const Com056*>(command);
     int wait = 0;
     if (com->mSide == 2) {
@@ -4344,7 +4344,7 @@ void GameEventScript::ExecComCallTeam(ExecResult& result, const gs::ScriptComman
 }
 
 // 0x803A49F4: command 56, wait
-void GameEventScript::WaitComCallTeam(ExecResult& result, const gs::ScriptCommand* command) {
+void GameEventScript::WaitComCallTeam(ExecResult& result, const gs::Command* command) {
     const Com056* com = static_cast<const Com056*>(command);
     int wait = 1;
     mWaitFrames++;
@@ -4357,7 +4357,7 @@ void GameEventScript::WaitComCallTeam(ExecResult& result, const gs::ScriptComman
 }
 
 // 0x803A4A7C: command 57, スキル発動
-void GameEventScript::ExecComInvokeSkill(ExecResult& result, const gs::ScriptCommand* command) {
+void GameEventScript::ExecComInvokeSkill(ExecResult& result, const gs::Command* command) {
     const Com057* com = static_cast<const Com057*>(command);
     TeamAI* team = TeamAIManager::instance_->FindTeam(com->mSide, com->mTeamId);
     const db::Skill* skill = db::GetSkill(com->mSkillId);
@@ -4441,7 +4441,7 @@ void GameEventScript::ExecComInvokeSkill(ExecResult& result, const gs::ScriptCom
 }
 
 // 0x803A5118: command 58, 戦闘不能
-void GameEventScript::ExecComKnockOut(ExecResult& result, const gs::ScriptCommand* command) {
+void GameEventScript::ExecComKnockOut(ExecResult& result, const gs::Command* command) {
     const Com058* com = static_cast<const Com058*>(command);
     CharaTask* chara = GetChara(com->mCharaType, com->mCharaId);
     if (chara != 0) {
@@ -4470,7 +4470,7 @@ void GameEventScript::ExecComKnockOut(ExecResult& result, const gs::ScriptComman
 }
 
 // 0x803A5384: command 59, バトル勢力設定
-void GameEventScript::ExecComSetBattleForce(ExecResult& result, const gs::ScriptCommand* command) {
+void GameEventScript::ExecComSetBattleForce(ExecResult& result, const gs::Command* command) {
     const Com059* com = static_cast<const Com059*>(command);
     TeamAI* team = TeamAIManager::instance_->FindTeam(com->mSide0, com->mTeamId0);
     if (team != 0) {
@@ -4501,7 +4501,7 @@ void GameEventScript::ExecComSetBattleForce(ExecResult& result, const gs::Script
 }
 
 // 0x803A54C0: command 60, 操作キャラ変更
-void GameEventScript::ExecComChangePlayer(ExecResult& result, const gs::ScriptCommand* command) {
+void GameEventScript::ExecComChangePlayer(ExecResult& result, const gs::Command* command) {
     const Com060* com = static_cast<const Com060*>(command);
     CharaTask* chara = GetChara(com->mCharaType, com->mCharaId);
     if (chara->IsPlayer() || chara->IsFriend()) {
@@ -4520,7 +4520,7 @@ void GameEventScript::ExecComChangePlayer(ExecResult& result, const gs::ScriptCo
 }
 
 // 0x803A5650: command 61, チームついていく
-void GameEventScript::ExecComFollowTeam(ExecResult& result, const gs::ScriptCommand* command) {
+void GameEventScript::ExecComFollowTeam(ExecResult& result, const gs::Command* command) {
     const Com061* com = static_cast<const Com061*>(command);
     TeamAI* team = TeamAIManager::instance_->FindTeam(com->mSide, com->mTeamId);
     CharaTask* target = GetChara(com->mTargetType, com->mTargetId);
@@ -4542,7 +4542,7 @@ void GameEventScript::ExecComFollowTeam(ExecResult& result, const gs::ScriptComm
 }
 
 // 0x803A5804: command 62, 字幕
-void GameEventScript::ExecComSubtitle(ExecResult& result, const gs::ScriptCommand* command) {
+void GameEventScript::ExecComSubtitle(ExecResult& result, const gs::Command* command) {
     const Com062* com = static_cast<const Com062*>(command);
     const GameMessage* message = mScene->GetMessage(com->mMessageId);
     GameTextMessageWindow* window = GameUI::instance_->GetTextMessageWindow();
@@ -4588,14 +4588,14 @@ void GameEventScript::ExecComSubtitle(ExecResult& result, const gs::ScriptComman
 }
 
 // 0x803A59D4: command 62, wait
-void GameEventScript::WaitComSubtitle(ExecResult& result, const gs::ScriptCommand* command) {
+void GameEventScript::WaitComSubtitle(ExecResult& result, const gs::Command* command) {
     const GameTextMessageWindow* window = GameUI::instance_->mTextMessageWindow;
     result.mNext = GetNextCommand(command);
     result.mWait = window->mState != 0;
 }
 
 // 0x803A5A10: command 63, ログ表示
-void GameEventScript::ExecComShowLog(ExecResult& result, const gs::ScriptCommand* command) {
+void GameEventScript::ExecComShowLog(ExecResult& result, const gs::Command* command) {
     const Com063* com = static_cast<const Com063*>(command);
     const GameMessage* message = mScene->GetMessage(com->mMessageId);
     if (message != 0) {
@@ -4606,7 +4606,7 @@ void GameEventScript::ExecComShowLog(ExecResult& result, const gs::ScriptCommand
 }
 
 // 0x803A5A8C: command 64, チェイス情報取得
-void GameEventScript::ExecComGetChaseInfo(ExecResult& result, const gs::ScriptCommand* command) {
+void GameEventScript::ExecComGetChaseInfo(ExecResult& result, const gs::Command* command) {
     const Com064* com = static_cast<const Com064*>(command);
     int value = 0;
     switch (com->mInfo) {
@@ -4666,7 +4666,7 @@ void GameEventScript::ExecComGetChaseInfo(ExecResult& result, const gs::ScriptCo
 }
 
 // 0x803A5CDC: command 65, チェイス情報設定
-void GameEventScript::ExecComSetChaseInfo(ExecResult& result, const gs::ScriptCommand* command) {
+void GameEventScript::ExecComSetChaseInfo(ExecResult& result, const gs::Command* command) {
     const Com065* com = static_cast<const Com065*>(command);
     int value = GetValue(com->mValueType, com->mValue);
     switch (com->mInfo) {
@@ -4725,7 +4725,7 @@ void GameEventScript::ExecComSetChaseInfo(ExecResult& result, const gs::ScriptCo
 }
 
 // 0x803A5F14: command 66, 描画設定
-void GameEventScript::ExecComSetDrawing(ExecResult& result, const gs::ScriptCommand* command) {
+void GameEventScript::ExecComSetDrawing(ExecResult& result, const gs::Command* command) {
     const Com066* com = static_cast<const Com066*>(command);
     atn::IRenderLayer* target = 0;
     switch (com->mType) {
@@ -4745,7 +4745,7 @@ void GameEventScript::ExecComSetDrawing(ExecResult& result, const gs::ScriptComm
 }
 
 // 0x803A5F88: command 67, パッド制御
-void GameEventScript::ExecComControlPad(ExecResult& result, const gs::ScriptCommand* command) {
+void GameEventScript::ExecComControlPad(ExecResult& result, const gs::Command* command) {
     const Com067* com = static_cast<const Com067*>(command);
     PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetCharaTop() : 0;
     if (player != 0) {
@@ -4760,7 +4760,7 @@ void GameEventScript::ExecComControlPad(ExecResult& result, const gs::ScriptComm
 }
 
 // 0x803A5FF8: command 68, IF開始
-void GameEventScript::ExecComStartIf(ExecResult& result, const gs::ScriptCommand* command) {
+void GameEventScript::ExecComStartIf(ExecResult& result, const gs::Command* command) {
     const Com068* com = static_cast<const Com068*>(command);
     result.mWait = 0;
     if (TestFlag(com->mType, com->mIndex, com->mOperator, com->mValueType, com->mValue)) {
@@ -4771,13 +4771,13 @@ void GameEventScript::ExecComStartIf(ExecResult& result, const gs::ScriptCommand
 }
 
 // 0x803A61CC: command 69, IF終了
-void GameEventScript::ExecComEndIf(ExecResult& result, const gs::ScriptCommand* command) {
+void GameEventScript::ExecComEndIf(ExecResult& result, const gs::Command* command) {
     result.mWait = 0;
     result.mNext = GetNextCommand(command);
 }
 
 // 0x803A61F4: command 70, カメラ制御
-void GameEventScript::ExecComControlCamera(ExecResult& result, const gs::ScriptCommand* command) {
+void GameEventScript::ExecComControlCamera(ExecResult& result, const gs::Command* command) {
     const Com070* com = static_cast<const Com070*>(command);
     if (GameTask::instance_ != 0) {
         GameTask::instance_->mUpdateCamera = com->mUpdateCamera;
@@ -4787,7 +4787,7 @@ void GameEventScript::ExecComControlCamera(ExecResult& result, const gs::ScriptC
 }
 
 // 0x803A6230: command 71, イベント情報取得
-void GameEventScript::ExecComGetEventInfo(ExecResult& result, const gs::ScriptCommand* command) {
+void GameEventScript::ExecComGetEventInfo(ExecResult& result, const gs::Command* command) {
     const Com071* com = static_cast<const Com071*>(command);
     int id = com->mEventId;
     int value = 0;
@@ -4810,7 +4810,7 @@ void GameEventScript::ExecComGetEventInfo(ExecResult& result, const gs::ScriptCo
 }
 
 // 0x803A6324: command 72, アリーナ情報取得
-void GameEventScript::ExecComGetArenaInfo(ExecResult& result, const gs::ScriptCommand* command) {
+void GameEventScript::ExecComGetArenaInfo(ExecResult& result, const gs::Command* command) {
     const Com072* com = static_cast<const Com072*>(command);
     int value = 0;
     if (ArenaTask::instance_ != 0) {
@@ -4841,7 +4841,7 @@ void GameEventScript::ExecComGetArenaInfo(ExecResult& result, const gs::ScriptCo
 }
 
 // 0x803A6410: command 73, アリーナ情報設定
-void GameEventScript::ExecComSetArenaInfo(ExecResult& result, const gs::ScriptCommand* command) {
+void GameEventScript::ExecComSetArenaInfo(ExecResult& result, const gs::Command* command) {
     const Com073* com = static_cast<const Com073*>(command);
     int value0 = GetValue(com->mValueType0, com->mValue0);
     int value1 = GetValue(com->mValueType1, com->mValue1);
@@ -4908,7 +4908,7 @@ void GameEventScript::ExecComSetArenaInfo(ExecResult& result, const gs::ScriptCo
 }
 
 // 0x803A66B0: command 74, 群集設定
-void GameEventScript::ExecComSetCrowd(ExecResult& result, const gs::ScriptCommand* command) {
+void GameEventScript::ExecComSetCrowd(ExecResult& result, const gs::Command* command) {
     const Com074* com = static_cast<const Com074*>(command);
     int enable = com->mEnable;
     if (CrowdManager::sInstance != 0) {
@@ -4924,7 +4924,7 @@ void GameEventScript::ExecComSetCrowd(ExecResult& result, const gs::ScriptComman
 }
 
 // 0x803A6744: command 75, レーダー設定
-void GameEventScript::ExecComSetRadar(ExecResult& result, const gs::ScriptCommand* command) {
+void GameEventScript::ExecComSetRadar(ExecResult& result, const gs::Command* command) {
     const Com075* com = static_cast<const Com075*>(command);
     if (TownTask::instance_ != 0) {
         MiniMapTask* miniMap = TownTask::instance_->mMiniMap;
@@ -4943,7 +4943,7 @@ void GameEventScript::ExecComSetRadar(ExecResult& result, const gs::ScriptComman
 }
 
 // 0x803A68B8: command 76, マップパーツ設定
-void GameEventScript::ExecComSetMapParts(ExecResult& result, const gs::ScriptCommand* command) {
+void GameEventScript::ExecComSetMapParts(ExecResult& result, const gs::Command* command) {
     const Com076* com = static_cast<const Com076*>(command);
     int value = GetValue(com->mValueType, com->mValue);
     if (MapManager::instance_ != 0) {
@@ -4951,7 +4951,7 @@ void GameEventScript::ExecComSetMapParts(ExecResult& result, const gs::ScriptCom
         memcpy(name, com->mName, sizeof(name));
         // Entry of the map parts with this checksum, a free one if there is none yet; 0 if all are used.
         int free = -1;
-        MapPartsState* state = 0;
+        MapPartsInfo* state = 0;
         unsigned int crc = atn::crc32(name);
         for (int i = 0; i < 64; i++) {
             if (crc == mMapPartsStates[i].mName) {
@@ -4974,11 +4974,11 @@ void GameEventScript::ExecComSetMapParts(ExecResult& result, const gs::ScriptCom
                 map->SetPartsVisible(name, value);
                 if (state != 0) {
                     if (value != 0) {
-                        state->mFlags |= MapPartsState::FLAG_VALUE0;
+                        state->mFlags |= MapPartsInfo::FLAG_VALUE0;
                     } else {
-                        state->mFlags &= ~MapPartsState::FLAG_VALUE0;
+                        state->mFlags &= ~MapPartsInfo::FLAG_VALUE0;
                     }
-                    state->mFlags |= MapPartsState::FLAG_SET0;
+                    state->mFlags |= MapPartsInfo::FLAG_SET0;
                 }
                 break;
             case 1: {
@@ -4989,11 +4989,11 @@ void GameEventScript::ExecComSetMapParts(ExecResult& result, const gs::ScriptCom
                 }
                 if (state != 0) {
                     if (value != 0) {
-                        state->mFlags |= MapPartsState::FLAG_VALUE1;
+                        state->mFlags |= MapPartsInfo::FLAG_VALUE1;
                     } else {
-                        state->mFlags &= ~MapPartsState::FLAG_VALUE1;
+                        state->mFlags &= ~MapPartsInfo::FLAG_VALUE1;
                     }
-                    state->mFlags |= MapPartsState::FLAG_SET1;
+                    state->mFlags |= MapPartsInfo::FLAG_SET1;
                 }
                 break;
             }
@@ -5005,7 +5005,7 @@ void GameEventScript::ExecComSetMapParts(ExecResult& result, const gs::ScriptCom
 }
 
 // 0x803A6B9C: command 77, 宝箱アイテム入手
-void GameEventScript::ExecComGetTreasureItem(ExecResult& result, const gs::ScriptCommand* command) {
+void GameEventScript::ExecComGetTreasureItem(ExecResult& result, const gs::Command* command) {
     const Com077* com = static_cast<const Com077*>(command);
     Inventory::instance_->mReplaceItems = 0;
     if ((com->mFlags & 1) != 1) {
@@ -5025,7 +5025,7 @@ void GameEventScript::ExecComGetTreasureItem(ExecResult& result, const gs::Scrip
 }
 
 // 0x803A6CDC: command 78, タイマー設定
-void GameEventScript::ExecComSetTimer(ExecResult& result, const gs::ScriptCommand* command) {
+void GameEventScript::ExecComSetTimer(ExecResult& result, const gs::Command* command) {
     const Com078* com = static_cast<const Com078*>(command);
     int value = GetValue(com->mValueType, com->mValue);
     if (GameTimer::instance_ != 0) {
@@ -5053,7 +5053,7 @@ void GameEventScript::ExecComSetTimer(ExecResult& result, const gs::ScriptComman
 }
 
 // 0x803A6E24: command 79, キャラギミック操作
-void GameEventScript::ExecComOperateGimmick(ExecResult& result, const gs::ScriptCommand* command) {
+void GameEventScript::ExecComOperateGimmick(ExecResult& result, const gs::Command* command) {
     const Com079* com = static_cast<const Com079*>(command);
     CharaTask* chara = GetChara(com->mCharaType, com->mCharaId);
     if (chara != 0) {
@@ -5067,13 +5067,13 @@ void GameEventScript::ExecComOperateGimmick(ExecResult& result, const gs::Script
 }
 
 // 0x803A6F68: command 80, 装備品制御
-void GameEventScript::ExecComControlEquipment(ExecResult& result, const gs::ScriptCommand* command) {
+void GameEventScript::ExecComControlEquipment(ExecResult& result, const gs::Command* command) {
     result.mNext = GetNextCommand(command);
     result.mWait = 0;
 }
 
 // 0x803A6F90: command 81, キャラ状態異常取得
-void GameEventScript::ExecComGetCharaCondition(ExecResult& result, const gs::ScriptCommand* command) {
+void GameEventScript::ExecComGetCharaCondition(ExecResult& result, const gs::Command* command) {
     const Com081* com = static_cast<const Com081*>(command);
     CharaTask* chara = GetChara(com->mCharaType, com->mCharaId);
     if (chara != 0) {
@@ -5085,7 +5085,7 @@ void GameEventScript::ExecComGetCharaCondition(ExecResult& result, const gs::Scr
 }
 
 // 0x803A7124: command 82, カメラ注目
-void GameEventScript::ExecComLookAtTarget(ExecResult& result, const gs::ScriptCommand* command) {
+void GameEventScript::ExecComLookAtTarget(ExecResult& result, const gs::Command* command) {
     const Com082* com = static_cast<const Com082*>(command);
     GameTask* game = GameTask::instance_;
     if (game != 0) {
@@ -5145,7 +5145,7 @@ void GameEventScript::ExecComLookAtTarget(ExecResult& result, const gs::ScriptCo
 }
 
 // 0x803A7954: command 83, キャラペアアクション
-void GameEventScript::ExecComPairAction(ExecResult& result, const gs::ScriptCommand* command) {
+void GameEventScript::ExecComPairAction(ExecResult& result, const gs::Command* command) {
     const Com083* com = static_cast<const Com083*>(command);
     CharaTask* chara = GetChara(com->mCharaType, com->mCharaId);
     CharaTask* target = GetChara(com->mTargetType, com->mTargetId);
@@ -5162,7 +5162,7 @@ void GameEventScript::ExecComPairAction(ExecResult& result, const gs::ScriptComm
 }
 
 // 0x803A7BB0: command 84, カメラリセット
-void GameEventScript::ExecComResetCamera(ExecResult& result, const gs::ScriptCommand* command) {
+void GameEventScript::ExecComResetCamera(ExecResult& result, const gs::Command* command) {
     const Com084* com = static_cast<const Com084*>(command);
     if (GameTask::instance_ != 0) {
         GameTask::instance_->mCamera.StartRollBack(com->mIsImmediate, 1, -1.0f);
@@ -5172,7 +5172,7 @@ void GameEventScript::ExecComResetCamera(ExecResult& result, const gs::ScriptCom
 }
 
 // 0x803A7C28: command 85, 海泳ぎ
-void GameEventScript::ExecComSwimInSea(ExecResult& result, const gs::ScriptCommand* command) {
+void GameEventScript::ExecComSwimInSea(ExecResult& result, const gs::Command* command) {
     const Com085* com = static_cast<const Com085*>(command);
     PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetCharaTop() : 0;
     if (player != 0) {
@@ -5187,7 +5187,7 @@ void GameEventScript::ExecComSwimInSea(ExecResult& result, const gs::ScriptComma
 }
 
 // 0x803A7CC0: command 86, ショップ
-void GameEventScript::ExecComShop(ExecResult& result, const gs::ScriptCommand* command) {
+void GameEventScript::ExecComShop(ExecResult& result, const gs::Command* command) {
     const Com086* com = static_cast<const Com086*>(command);
     if ((com->mFlags & 2) == 2) {
         if (GameUI::instance_ != 0) {
@@ -5209,7 +5209,7 @@ void GameEventScript::ExecComShop(ExecResult& result, const gs::ScriptCommand* c
 }
 
 // 0x803A7D94: command 86, wait
-void GameEventScript::WaitComShop(ExecResult& result, const gs::ScriptCommand* command) {
+void GameEventScript::WaitComShop(ExecResult& result, const gs::Command* command) {
     const Com086* com = static_cast<const Com086*>(command);
     int wait = 1;
     if ((com->mFlags & 2) == 2) {
@@ -5237,7 +5237,7 @@ void GameEventScript::WaitComShop(ExecResult& result, const gs::ScriptCommand* c
 }
 
 // 0x803A7EB8: command 87, 歌制御取得
-void GameEventScript::ExecComGetSongControl(ExecResult& result, const gs::ScriptCommand* command) {
+void GameEventScript::ExecComGetSongControl(ExecResult& result, const gs::Command* command) {
     const Com087* com = static_cast<const Com087*>(command);
     int value = 0;
     if (SongManager::instance_ != 0) {
@@ -5265,7 +5265,7 @@ void GameEventScript::ExecComGetSongControl(ExecResult& result, const gs::Script
 }
 
 // 0x803A7FBC: command 88, 歌制御設定
-void GameEventScript::ExecComSetSongControl(ExecResult& result, const gs::ScriptCommand* command) {
+void GameEventScript::ExecComSetSongControl(ExecResult& result, const gs::Command* command) {
     const Com088* com = static_cast<const Com088*>(command);
     int value = GetValue(com->mValueType, com->mValue);
     if (SongManager::instance_ != 0) {
@@ -5303,7 +5303,7 @@ void GameEventScript::ExecComSetSongControl(ExecResult& result, const gs::Script
 }
 
 // 0x803A81F8: command 89, インベントリ情報取得
-void GameEventScript::ExecComGetInventoryInfo(ExecResult& result, const gs::ScriptCommand* command) {
+void GameEventScript::ExecComGetInventoryInfo(ExecResult& result, const gs::Command* command) {
     const Com089* com = static_cast<const Com089*>(command);
     int value = 0;
     if (Inventory::instance_ != 0 && com->mInfo == 0) {
@@ -5315,7 +5315,7 @@ void GameEventScript::ExecComGetInventoryInfo(ExecResult& result, const gs::Scri
 }
 
 // 0x803A8284: command 90, インベントリ情報設定
-void GameEventScript::ExecComSetInventoryInfo(ExecResult& result, const gs::ScriptCommand* command) {
+void GameEventScript::ExecComSetInventoryInfo(ExecResult& result, const gs::Command* command) {
     const Com090* com = static_cast<const Com090*>(command);
     int value = GetValue(com->mValueType, com->mValue);
     if (Inventory::instance_ != 0 && com->mType == 0) {
@@ -5336,7 +5336,7 @@ void GameEventScript::ExecComSetInventoryInfo(ExecResult& result, const gs::Scri
 }
 
 // 0x803A83FC: command 91, リプレイ
-void GameEventScript::ExecComReplay(ExecResult& result, const gs::ScriptCommand* command) {
+void GameEventScript::ExecComReplay(ExecResult& result, const gs::Command* command) {
     if (GameTask::instance_ != 0) {
         GameTask::instance_->ForceReplay();
     }
@@ -5345,13 +5345,13 @@ void GameEventScript::ExecComReplay(ExecResult& result, const gs::ScriptCommand*
 }
 
 // 0x803A8464: command 92, 扉アクション
-void GameEventScript::ExecComDoorAction(ExecResult& result, const gs::ScriptCommand* command) {
+void GameEventScript::ExecComDoorAction(ExecResult& result, const gs::Command* command) {
     mUnkB8 = 0;
     WaitComDoorAction(result, command);
 }
 
 // 0x803A8470: command 92, wait
-void GameEventScript::WaitComDoorAction(ExecResult& result, const gs::ScriptCommand* command) {
+void GameEventScript::WaitComDoorAction(ExecResult& result, const gs::Command* command) {
     const Com092* com = static_cast<const Com092*>(command);
     CharaTask* chara = GetChara(com->mCharaType, com->mCharaId);
     GimmickCommon* gimmick =
@@ -5386,7 +5386,7 @@ void GameEventScript::WaitComDoorAction(ExecResult& result, const gs::ScriptComm
                     break;
                 }
                 atn::Vector3 position = gimmick->mPosition + direction * distance;
-                atn::ColliEntry entry;
+                atn::ColliResult entry;
                 atn::Vector3 height(0.0f, 5.0f, 0.0f);
                 if ((com->mFlags & 1) == 1) {
                     if (gColliList->FindSegmentHit(&entry, gimmick->mPosition + direction * 12.0f + height,
@@ -5553,7 +5553,7 @@ void GameEventScript::WaitComDoorAction(ExecResult& result, const gs::ScriptComm
 }
 
 // 0x803A90E8: command 93, タイトルに戻る
-void GameEventScript::ExecComReturnToTitle(ExecResult& result, const gs::ScriptCommand* command) {
+void GameEventScript::ExecComReturnToTitle(ExecResult& result, const gs::Command* command) {
     GameTask::instance_->ReturnToTitle();
     PlayerManager::instance_->GetCharaTop()->SetControlMode(CharaTask::CONTROL_MODE_NONE);
     result.mNext = 0;
@@ -5561,14 +5561,14 @@ void GameEventScript::ExecComReturnToTitle(ExecResult& result, const gs::ScriptC
 }
 
 // 0x803A9138: command 94, エレベーター開始
-void GameEventScript::ExecComStartElevator(ExecResult& result, const gs::ScriptCommand* command) {
+void GameEventScript::ExecComStartElevator(ExecResult& result, const gs::Command* command) {
     mUnkB8 = 0;
     mUnkC0 = 60;
     WaitComStartElevator(result, command);
 }
 
 // 0x803A914C: command 94, wait
-void GameEventScript::WaitComStartElevator(ExecResult& result, const gs::ScriptCommand* command) {
+void GameEventScript::WaitComStartElevator(ExecResult& result, const gs::Command* command) {
     const Com094* com = static_cast<const Com094*>(command);
     PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetCharaTop() : 0;
     int wait = 1;
@@ -5646,14 +5646,14 @@ void GameEventScript::WaitComStartElevator(ExecResult& result, const gs::ScriptC
 }
 
 // 0x803A9558: command 95, エレベーター終了
-void GameEventScript::ExecComEndElevator(ExecResult& result, const gs::ScriptCommand* command) {
+void GameEventScript::ExecComEndElevator(ExecResult& result, const gs::Command* command) {
     mUnkB8 = 0;
     mUnkC0 = 60;
     WaitComEndElevator(result, command);
 }
 
 // 0x803A956C: command 95, wait
-void GameEventScript::WaitComEndElevator(ExecResult& result, const gs::ScriptCommand* command) {
+void GameEventScript::WaitComEndElevator(ExecResult& result, const gs::Command* command) {
     const Com095* com = static_cast<const Com095*>(command);
     int wait = 1;
     switch (mUnkB8) {
@@ -5715,7 +5715,7 @@ void GameEventScript::WaitComEndElevator(ExecResult& result, const gs::ScriptCom
 }
 
 // 0x803A98C4: command 96, マップチェンジ準備
-void GameEventScript::ExecComPrepareMapChange(ExecResult& result, const gs::ScriptCommand* command) {
+void GameEventScript::ExecComPrepareMapChange(ExecResult& result, const gs::Command* command) {
     const Com096* com = static_cast<const Com096*>(command);
     mUnkB8 = 0;
     mUnkC0 = (com->mFlags & 4) == 4 ? 45 : 25;
@@ -5723,7 +5723,7 @@ void GameEventScript::ExecComPrepareMapChange(ExecResult& result, const gs::Scri
 }
 
 // 0x803A98EC: command 96, wait
-void GameEventScript::WaitComPrepareMapChange(ExecResult& result, const gs::ScriptCommand* command) {
+void GameEventScript::WaitComPrepareMapChange(ExecResult& result, const gs::Command* command) {
     const Com096* com = static_cast<const Com096*>(command);
     PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetCharaTop() : 0;
     int wait = 1;
@@ -5802,7 +5802,7 @@ void GameEventScript::WaitComPrepareMapChange(ExecResult& result, const gs::Scri
 }
 
 // 0x803A9C40: command 97, 宝箱アクション
-void GameEventScript::ExecComTreasureAction(ExecResult& result, const gs::ScriptCommand* command) {
+void GameEventScript::ExecComTreasureAction(ExecResult& result, const gs::Command* command) {
     const Com097* com = static_cast<const Com097*>(command);
     CharaTask* chara = GetChara(com->mCharaType, com->mCharaId);
     mUnkB8 = 0;
@@ -5824,7 +5824,7 @@ inline int GameEventScript::GetEventBoxId() const {
 }
 
 // 0x803A9DBC: command 97, wait
-void GameEventScript::WaitComTreasureAction(ExecResult& result, const gs::ScriptCommand* command) {
+void GameEventScript::WaitComTreasureAction(ExecResult& result, const gs::Command* command) {
     const Com097* com = static_cast<const Com097*>(command);
     CharaTask* chara = GetChara(com->mCharaType, com->mCharaId);
     const gs::EventBox* box = mScene->FindEventBox(GetEventBoxId());
@@ -5853,7 +5853,7 @@ void GameEventScript::WaitComTreasureAction(ExecResult& result, const gs::Script
             direction.Transform(atn::RotMatrix('y', gimmick->mRotation.y));
             atn::Vector3 position = gimmick->mPosition + direction * distance;
             if ((com->mFlags & 2) == 2) {
-                atn::ColliEntry entry;
+                atn::ColliResult entry;
                 atn::Vector3 height(0.0f, 5.0f, 0.0f);
                 if (gColliList->FindSegmentHit(&entry, gimmick->mPosition + direction * 20.0f + height,
                                                  gimmick->mPosition + height, 0x80000000, 0, 0)) {
@@ -5953,7 +5953,7 @@ void GameEventScript::WaitComTreasureAction(ExecResult& result, const gs::Script
 }
 
 // 0x803AA5E4: command 98, モデルコンストレイン
-void GameEventScript::ExecComConstrainModel(ExecResult& result, const gs::ScriptCommand* command) {
+void GameEventScript::ExecComConstrainModel(ExecResult& result, const gs::Command* command) {
     const Com098* com = static_cast<const Com098*>(command);
     CharaTask* chara = GetChara(com->mCharaType, com->mCharaId);
     GameScene* scene = GameTask::instance_ != 0 ? GameTask::instance_->mScene : 0;
@@ -5992,7 +5992,7 @@ void GameEventScript::ExecComConstrainModel(ExecResult& result, const gs::Script
 }
 
 // 0x803AA82C: command 99, キャラクター読み込み
-void GameEventScript::ExecComLoadChara(ExecResult& result, const gs::ScriptCommand* command) {
+void GameEventScript::ExecComLoadChara(ExecResult& result, const gs::Command* command) {
     const Com099* com = static_cast<const Com099*>(command);
     CharaTask* chara = GetChara(com->mCharaType, com->mCharaId);
     if (chara != 0) {
@@ -6004,7 +6004,7 @@ void GameEventScript::ExecComLoadChara(ExecResult& result, const gs::ScriptComma
 }
 
 // 0x803AA954: command 100, キャラクター解放
-void GameEventScript::ExecComReleaseChara(ExecResult& result, const gs::ScriptCommand* command) {
+void GameEventScript::ExecComReleaseChara(ExecResult& result, const gs::Command* command) {
     const Com100* com = static_cast<const Com100*>(command);
     CharaTask* chara = GetChara(com->mCharaType, com->mCharaId);
     if (chara != 0) {
@@ -6016,7 +6016,7 @@ void GameEventScript::ExecComReleaseChara(ExecResult& result, const gs::ScriptCo
 }
 
 // 0x803AAA74: command 101, マップリンク開く
-void GameEventScript::ExecComOpenMapLink(ExecResult& result, const gs::ScriptCommand* command) {
+void GameEventScript::ExecComOpenMapLink(ExecResult& result, const gs::Command* command) {
     const Com101* com = static_cast<const Com101*>(command);
     if (GameTask::instance_ != 0) {
         GameTask::instance_->OpenFieldMenu(2, com->mUnk08);
@@ -6026,7 +6026,7 @@ void GameEventScript::ExecComOpenMapLink(ExecResult& result, const gs::ScriptCom
 }
 
 // 0x803AAAE4: command 102, 経験値
-void GameEventScript::ExecComExp(ExecResult& result, const gs::ScriptCommand* command) {
+void GameEventScript::ExecComExp(ExecResult& result, const gs::Command* command) {
     const Com102* com = static_cast<const Com102*>(command);
     if (GameTask::instance_ != 0 && !GameTask::instance_->IsRevisitedDungeon()) {
         const db::CharaIdTable* table = db::GetCharaIdTableFromCharaId(com->mCharaId);
@@ -6052,7 +6052,7 @@ void GameEventScript::ExecComExp(ExecResult& result, const gs::ScriptCommand* co
 }
 
 // 0x803AAC60: command 103, マップエリア設定
-void GameEventScript::ExecComSetMapArea(ExecResult& result, const gs::ScriptCommand* command) {
+void GameEventScript::ExecComSetMapArea(ExecResult& result, const gs::Command* command) {
     const Com103* com = static_cast<const Com103*>(command);
     MapTask* map = GameTask::instance_ != 0 ? GameTask::instance_->GetCurrentMap() : 0;
     if (map != 0) {
@@ -6071,7 +6071,7 @@ void GameEventScript::ExecComSetMapArea(ExecResult& result, const gs::ScriptComm
 }
 
 // 0x803AAD58: command 104, マップ名表示
-void GameEventScript::ExecComShowMapName(ExecResult& result, const gs::ScriptCommand* command) {
+void GameEventScript::ExecComShowMapName(ExecResult& result, const gs::Command* command) {
     const Com104* com = static_cast<const Com104*>(command);
     GameUI::instance_->ShowPlaceName((com->mFlags & 1) != 1, com->mPlaceName, 45);
     result.mNext = GetNextCommand(com);
@@ -6079,7 +6079,7 @@ void GameEventScript::ExecComShowMapName(ExecResult& result, const gs::ScriptCom
 }
 
 // 0x803AADCC: command 105, チャプターIF開始
-void GameEventScript::ExecComStartChapterIf(ExecResult& result, const gs::ScriptCommand* command) {
+void GameEventScript::ExecComStartChapterIf(ExecResult& result, const gs::Command* command) {
     const Com105* com = static_cast<const Com105*>(command);
     result.mWait = 0;
     int chapter = GameTask::instance_ != 0 ? GameTask::instance_->mSceneNo : 0;
@@ -6091,7 +6091,7 @@ void GameEventScript::ExecComStartChapterIf(ExecResult& result, const gs::Script
 }
 
 // 0x803AAF74: command 106, PICK情報設定
-void GameEventScript::ExecComSetPickInfo(ExecResult& result, const gs::ScriptCommand* command) {
+void GameEventScript::ExecComSetPickInfo(ExecResult& result, const gs::Command* command) {
     const Com106* com = static_cast<const Com106*>(command);
     int value = GetValue(com->mValueType, com->mValue);
     if (com->mType == 1 && GameUI::instance_ != 0 && value == 0) {
@@ -6102,7 +6102,7 @@ void GameEventScript::ExecComSetPickInfo(ExecResult& result, const gs::ScriptCom
 }
 
 // 0x803AB06C: command 107, 2D表示
-void GameEventScript::ExecComShow2D(ExecResult& result, const gs::ScriptCommand* command) {
+void GameEventScript::ExecComShow2D(ExecResult& result, const gs::Command* command) {
     const Com107* com = static_cast<const Com107*>(command);
     switch (com->mType) {
     case 0:
@@ -6126,7 +6126,7 @@ void GameEventScript::ExecComShow2D(ExecResult& result, const gs::ScriptCommand*
 }
 
 // 0x803AB144: command 108, キャラクター選択
-void GameEventScript::ExecComSelectChara(ExecResult& result, const gs::ScriptCommand* command) {
+void GameEventScript::ExecComSelectChara(ExecResult& result, const gs::Command* command) {
     const Com108* com = static_cast<const Com108*>(command);
     GameTask::instance_->OpenSelectMember(com->mPlaceId, com->mIsGlobalFlag, com->mFlagNo);
     result.mWait = 1;
@@ -6134,7 +6134,7 @@ void GameEventScript::ExecComSelectChara(ExecResult& result, const gs::ScriptCom
 }
 
 // 0x803AB1B0: command 108, wait
-void GameEventScript::WaitComSelectChara(ExecResult& result, const gs::ScriptCommand* command) {
+void GameEventScript::WaitComSelectChara(ExecResult& result, const gs::Command* command) {
     int wait = 1;
     if (GameTask::instance_ != 0 && GameTask::instance_->mState != GameTask::STATE_SELECT_MEMBER) {
         wait = 0;
@@ -6144,7 +6144,7 @@ void GameEventScript::WaitComSelectChara(ExecResult& result, const gs::ScriptCom
 }
 
 // 0x803AB1F4: command 109, セーブ画面開く
-void GameEventScript::ExecComOpenSave(ExecResult& result, const gs::ScriptCommand* command) {
+void GameEventScript::ExecComOpenSave(ExecResult& result, const gs::Command* command) {
     const Com109* com = static_cast<const Com109*>(command);
     GameTask::instance_->SetGlobalFlag(0x391, com->mUnk14, 0);
     GameTask::instance_->OpenSaveLoadMenu(1);
@@ -6153,7 +6153,7 @@ void GameEventScript::ExecComOpenSave(ExecResult& result, const gs::ScriptComman
 }
 
 // 0x803AB26C: command 109, wait
-void GameEventScript::WaitComOpenSave(ExecResult& result, const gs::ScriptCommand* command) {
+void GameEventScript::WaitComOpenSave(ExecResult& result, const gs::Command* command) {
     const Com109* com = static_cast<const Com109*>(command);
     int wait = 1;
     if (MenuSaveTask::instance_ == 0) {
@@ -6170,14 +6170,14 @@ void GameEventScript::WaitComOpenSave(ExecResult& result, const gs::ScriptComman
 }
 
 // 0x803AB328: command 110, 街に戻る
-void GameEventScript::ExecComReturnToTown(ExecResult& result, const gs::ScriptCommand* command) {
+void GameEventScript::ExecComReturnToTown(ExecResult& result, const gs::Command* command) {
     GameTask::instance_->ChangeMapAfterArena();
     result.mWait = 1;
     result.mNext = 0;
 }
 
 // 0x803AB368: command 110, wait
-void GameEventScript::WaitComReturnToTown(ExecResult& result, const gs::ScriptCommand* command) {
+void GameEventScript::WaitComReturnToTown(ExecResult& result, const gs::Command* command) {
     result.mNext = 0;
     result.mWait = 1;
 }
@@ -6227,7 +6227,7 @@ void GameEventScript::WriteFlagLog(int isGlobal, int index, int oldValue, int ne
 
 // 0x803ABE54
 bool IsSightClear(const atn::Vector3& start, const atn::Vector3& end, float radius) {
-    atn::ColliSegment line;
+    atn::Segment line;
     line.mStart = start;
     line.mEnd = end;
     float length = line.mEnd.GetDistance(line.mStart);
@@ -6298,16 +6298,16 @@ int GameEventScript::CountSeekTargets() {
 }
 
 // 0x803AC3D8
-bool GameEventScript::IsLookedAt(const CharaTask* chara, atn::ColliSegment* result, int checkTime, float length) {
+bool GameEventScript::IsLookedAt(const CharaTask* chara, atn::Segment* result, int checkTime, float length) {
     GameCamera* camera = &GameTask::Order()->mCamera;
-    atn::ColliSegment line;
+    atn::Segment line;
     line.mStart = camera->mCamera.GetPosition();
     line.mEnd = camera->mCamera.GetTarget();
     line.mEnd -= line.mStart;
     NormalizeSafe(line.mEnd);
     line.mEnd *= length;
     line.mEnd += line.mStart;
-    atn::ColliCapsuleShape shape = chara->mColliCapsule.mShape;
+    atn::Capsule shape = chara->mColliCapsule.mShape;
     bool isLookedAt = false;
     if (atn::IsOverlap(line, shape) && IsSightClear(line.mStart, shape.mEnd, shape.mRadius) && IsLookKey(checkTime)) {
         isLookedAt = true;
@@ -6321,7 +6321,7 @@ bool GameEventScript::IsLookedAt(const CharaTask* chara, atn::ColliSegment* resu
 // 0x803AC708
 bool GameEventScript::IsCameraOnHiddenSphere() {
     const atn::Camera& camera = atn::RenderManager::instance_->mCamera;
-    atn::ColliSegment line;
+    atn::Segment line;
     atn::Vector3 position = camera.GetPosition();
     atn::Vector3 direction = camera.GetDirection();
     float length = 80.0f;
@@ -6437,7 +6437,7 @@ bool GameEventScript::IsTouchingBox(int index, const atn::Sphere& sphere, int li
             result = IsTouchingBox(mLinkedBoxes[no][i], sphere, 0);
         }
     } else {
-        atn::ColliBoxBound bound;
+        atn::Box bound;
         bound.mHalfSize = box.mSize;
         bound.mMatrix = atn::TransMatrix(box.mPosition);
         bound.mMatrix.RotateY(box.mRotationY);
@@ -6655,7 +6655,7 @@ void GameEventScript::StartPages(Manager* manager, const atn::SimpleArray<gs::Np
                     gs::EventScript* page = FindPage(point.mPages[infos[i].mPage]);
                     if (page != 0 && page->mTrigger == gs::EventScript::TRIGGER_LOOK_LONG &&
                         CanLook(&GameTask::instance_->mCamera)) {
-                        atn::ColliSegment line;
+                        atn::Segment line;
                         if (IsLookedAt(chara, &line, 1, 80.0f)) {
                             pages.push_back(LookPage(page, chara));
                         }
@@ -6793,7 +6793,7 @@ void GameEventScript::StartPages(Manager* manager, const atn::SimpleArray<gs::Np
                     start = true;
                     break;
                     case gs::EventScript::TRIGGER_LOOK: {
-                        atn::ColliSegment line;
+                        atn::Segment line;
                         if (CanLook(&GameTask::instance_->mCamera) && IsLookedAt(chara, &line, 1, 80.0f)) {
                             start = true;
                         }
@@ -6817,9 +6817,9 @@ void GameEventScript::StartPages(Manager* manager, const atn::SimpleArray<gs::Np
                     case gs::EventScript::TRIGGER_LOOK_MARK: {
                         GameCamera* camera = &GameTask::instance_->mCamera;
                         if (CanLook(camera)) {
-                            atn::ColliSegment line;
+                            atn::Segment line;
                             bool isLockOn = IsLookedAt(chara, &line, 1, 1200.0f);
-                            atn::ColliCapsuleShape shape = chara->mColliCapsule.mShape;
+                            atn::Capsule shape = chara->mColliCapsule.mShape;
                             float distance = shape.mEnd.GetDistance(camera->mCamera.GetPosition());
                             atn::Vector3 corner0(-shape.mRadius, -shape.mRadius, 0.0f);
                             atn::Vector3 corner1(shape.mRadius, shape.mRadius, 0.0f);

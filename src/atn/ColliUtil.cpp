@@ -11,15 +11,15 @@
 // its own constant pool, and ColliObject calls the small tests here instead of inlining them.
 namespace atn {
 
-int fn_80051684(ColliSegment& nearest, const ColliSegment& a, const ColliRay& rayA, const ColliSegment& b,
-                const ColliRay& rayB, float radius);
-bool HitSphereVertices(ColliEntry* entry, const Vector3& center, const Vector3& vertex0, const Vector3& vertex1,
+int fn_80051684(Segment& nearest, const Segment& a, const Line& rayA, const Segment& b,
+                const Line& rayB, float radius);
+bool HitSphereVertices(ColliResult* entry, const Vector3& center, const Vector3& vertex0, const Vector3& vertex1,
                        const Vector3& vertex2, const Vector3& normal, float radius, float distance);  // 0x80052760, name descriptive
-int HitCapsuleVertices(ColliEntry* entry, const Vector3& start, const Vector3& end, const Vector3& move,
+int HitCapsuleVertices(ColliResult* entry, const Vector3& start, const Vector3& end, const Vector3& move,
                        const Vector3& direction, const Vector3& vertex0, const Vector3& vertex1, const Vector3& vertex2,
                        const Vector3& normal, const Vector3& center, float radius);  // 0x80055C40, name descriptive
 
-float GetSquareDistance(const Vector3& point, const ColliRay& ray, Vector3* nearest) {
+float GetSquareDistance(const Vector3& point, const Line& ray, Vector3* nearest) {
     Vector3 diff = point - ray.mOrigin;
     diff -= ray.mDirection * ray.mDirection.Dot(diff);
     float distance = diff.GetSquareLength();
@@ -29,7 +29,7 @@ float GetSquareDistance(const Vector3& point, const ColliRay& ray, Vector3* near
     return distance;
 }
 
-float GetSquareDistance(const Vector3& point, const ColliSegment& segment, Vector3* nearest) {
+float GetSquareDistance(const Vector3& point, const Segment& segment, Vector3* nearest) {
     Vector3 direction = segment.mEnd - segment.mStart;
     Vector3 fromStart = point - segment.mStart;
     if (direction.Dot(fromStart) < 0.0f) {
@@ -58,7 +58,7 @@ float GetSquareDistance(const Vector3& point, const ColliSegment& segment, Vecto
     return distance;
 }
 
-float GetSquareDistance(const ColliRay& a, const ColliRay& b, ColliSegment* nearest) {
+float GetSquareDistance(const Line& a, const Line& b, Segment* nearest) {
     Vector3 diff = b.mOrigin - a.mOrigin;
     float cosine = a.mDirection.Dot(b.mDirection);
     float dotA = diff.Dot(a.mDirection);
@@ -83,8 +83,8 @@ float GetSquareDistance(const ColliRay& a, const ColliRay& b, ColliSegment* near
     return distance;
 }
 
-float GetSquareDistance(const ColliSegment& a, const ColliSegment& b, ColliSegment* nearest,
-                        ColliSegment* lineNearest) {
+float GetSquareDistance(const Segment& a, const Segment& b, Segment* nearest,
+                        Segment* lineNearest) {
     Vector3 directionA = a.mEnd - a.mStart;
     Vector3 directionB = b.mEnd - b.mStart;
     float sizeA = directionA.GetLength();
@@ -203,8 +203,8 @@ Vector3 Plane2::GetIntersection(const Vector3& start, const Vector3& end) const 
 
 // Moves the nearest point of a back until the distance is the radius. -1: parallel or never that near, otherwise bits
 // that tell on which side of the two segments the points are.
-int fn_80051684(ColliSegment& nearest, const ColliSegment& a, const ColliRay& rayA, const ColliSegment& b,
-                const ColliRay& rayB, float radius) {
+int fn_80051684(Segment& nearest, const Segment& a, const Line& rayA, const Segment& b,
+                const Line& rayB, float radius) {
     Vector3 directionA = rayA.mDirection;
     Vector3 directionB = rayB.mDirection;
     float cosine = directionA.Dot(directionB);
@@ -273,35 +273,35 @@ bool IsOverlap(const Sphere& a, const Sphere& b) {
     return distance <= radius * radius;
 }
 
-bool IsOverlap(const Sphere& sphere, const ColliCapsuleShape& capsule) {
+bool IsOverlap(const Sphere& sphere, const Capsule& capsule) {
     float distance = GetSquareDistance(sphere.mCenter, capsule, 0);
     float radius = sphere.mRadius + capsule.mRadius;
     return distance <= radius * radius;
 }
 
-bool IsOverlap(const ColliSegment& segment, const Sphere& sphere) {
+bool IsOverlap(const Segment& segment, const Sphere& sphere) {
     float distance = GetSquareDistance(sphere.mCenter, segment, 0);
     return distance <= sphere.mRadius * sphere.mRadius;
 }
 
-bool IsOverlap(const ColliSegment& segment, const ColliCapsuleShape& capsule) {
+bool IsOverlap(const Segment& segment, const Capsule& capsule) {
     float distance = GetSquareDistance(segment, capsule, 0, 0);
     return distance <= capsule.mRadius * capsule.mRadius;
 }
 
-bool IsOverlap(const ColliCapsuleShape& capsule, const Sphere& sphere) {
+bool IsOverlap(const Capsule& capsule, const Sphere& sphere) {
     float distance = GetSquareDistance(sphere.mCenter, capsule, 0);
     float radius = capsule.mRadius + sphere.mRadius;
     return !(distance > radius * radius);
 }
 
-bool IsOverlap(const ColliCapsuleShape& a, const ColliCapsuleShape& b) {
+bool IsOverlap(const Capsule& a, const Capsule& b) {
     float distance = GetSquareDistance(a, b, 0, 0);
     float radius = a.mRadius + b.mRadius;
     return distance <= radius * radius;
 }
 
-bool IsOverlap(const Sphere& sphere, const ColliBoxBound& box) {
+bool IsOverlap(const Sphere& sphere, const Box& box) {
     Sphere local;
     local.mRadius = sphere.mRadius;
     local.mCenter = GetInverse(box.mMatrix) * sphere.mCenter;
@@ -329,8 +329,8 @@ bool IsOverlap(const Sphere& sphere, const ColliBoxBound& box) {
     return true;
 }
 
-bool IsOverlap(const ColliSegment& segment, const ColliBoxBound& box) {
-    ColliSegment local;
+bool IsOverlap(const Segment& segment, const Box& box) {
+    Segment local;
     local.mStart = GetInverse(box.mMatrix) * segment.mStart;
     local.mEnd = GetInverse(box.mMatrix) * segment.mEnd;
     AABB bounds;
@@ -357,8 +357,8 @@ bool IsOverlap(const ColliSegment& segment, const ColliBoxBound& box) {
     return true;
 }
 
-bool IsOverlap(const ColliCapsuleShape& capsule, const ColliBoxBound& box) {
-    ColliCapsuleShape local;
+bool IsOverlap(const Capsule& capsule, const Box& box) {
+    Capsule local;
     local.mRadius = capsule.mRadius;
     local.mStart = GetInverse(box.mMatrix) * capsule.mStart;
     local.mEnd = GetInverse(box.mMatrix) * capsule.mEnd;
@@ -386,7 +386,7 @@ bool IsOverlap(const ColliCapsuleShape& capsule, const ColliBoxBound& box) {
     return true;
 }
 
-bool HitSphereSphere(ColliEntry* entry, const Sphere& sphere, const Sphere& other) {
+bool HitSphereSphere(ColliResult* entry, const Sphere& sphere, const Sphere& other) {
     if (entry != 0) {
         entry->mHitType = 0;
     }
@@ -413,7 +413,7 @@ bool HitSphereSphere(ColliEntry* entry, const Sphere& sphere, const Sphere& othe
     return true;
 }
 
-bool HitSphereCapsule(ColliEntry* entry, const Sphere& sphere, const ColliCapsuleShape& capsule) {
+bool HitSphereCapsule(ColliResult* entry, const Sphere& sphere, const Capsule& capsule) {
     if (entry != 0) {
         entry->mHitType = 0;
     }
@@ -442,7 +442,7 @@ bool HitSphereCapsule(ColliEntry* entry, const Sphere& sphere, const ColliCapsul
     return true;
 }
 
-bool HitSphereVertices(ColliEntry* entry, const Vector3& center, const Vector3& vertex0, const Vector3& vertex1,
+bool HitSphereVertices(ColliResult* entry, const Vector3& center, const Vector3& vertex0, const Vector3& vertex1,
                        const Vector3& vertex2, const Vector3& normal, float radius, float distance) {
     Vector3 foot = center - normal * distance;
     Vector3 edge01 = vertex1 - vertex0;
@@ -582,7 +582,7 @@ bool HitSphereVertices(ColliEntry* entry, const Vector3& center, const Vector3& 
     return true;
 }
 
-bool HitSphereTriangle(ColliEntry* entry, const Sphere& sphere, const ColliTriangle& triangle) {
+bool HitSphereTriangle(ColliResult* entry, const Sphere& sphere, const Triangle& triangle) {
     if (entry != 0) {
         entry->mHitType = 0;
     }
@@ -610,7 +610,7 @@ bool HitSphereTriangle(ColliEntry* entry, const Sphere& sphere, const ColliTrian
 }
 
 // The triangle is moved by the matrix, which scales it too.
-bool HitSphereTriangle(ColliEntry* entry, const Sphere& sphere, const ColliTriangle& triangle, const Matrix3x4& matrix,
+bool HitSphereTriangle(ColliResult* entry, const Sphere& sphere, const Triangle& triangle, const Matrix3x4& matrix,
                        float scale) {
     if (entry != 0) {
         entry->mHitType = 0;
@@ -618,7 +618,7 @@ bool HitSphereTriangle(ColliEntry* entry, const Sphere& sphere, const ColliTrian
     float sphereRadius = sphere.mRadius;
     // Not used, but the game aligns the stack frame to 64 here. Only a local with this alignment and with Vector3 members
     // does that, so it is the transformed triangle; its name and type are not proven.
-    ColliTriangle world __attribute__((aligned(64)));
+    Triangle world __attribute__((aligned(64)));
     Vector3 center = matrix * triangle.mCenter;
     float triangleRadius = triangle.mRadius * scale;
     Vector3 diff = center - sphere.mCenter;
@@ -661,7 +661,7 @@ inline Vector3 GetSphereSurface(const Vector3& foot, const Vector3& direction, c
     return foot + direction * (float)sqrt(rest);
 }
 
-int HitSegmentSphere(ColliEntry* entry, const ColliSegment& segment, const Sphere& sphere) {
+int HitSegmentSphere(ColliResult* entry, const Segment& segment, const Sphere& sphere) {
     if (entry != 0) {
         entry->mHitType = 0;
     }
@@ -710,7 +710,7 @@ int HitSegmentSphere(ColliEntry* entry, const ColliSegment& segment, const Spher
     return 1;
 }
 
-int HitSegmentCapsule(ColliEntry* entry, const ColliSegment& segment, const ColliCapsuleShape& capsule) {
+int HitSegmentCapsule(ColliResult* entry, const Segment& segment, const Capsule& capsule) {
     if ((capsule.mStart - capsule.mEnd).IsZero()) {
         // The end point and the radius of the capsule have the layout of a sphere.
         return HitSegmentSphere(entry, segment, *(const Sphere*)&capsule.mEnd);
@@ -733,15 +733,15 @@ int HitSegmentCapsule(ColliEntry* entry, const ColliSegment& segment, const Coll
         }
         return 1;
     }
-    ColliSegment lineNearest;
-    ColliSegment segmentNearest;
+    Segment lineNearest;
+    Segment segmentNearest;
     if (GetSquareDistance(segment, capsule, &segmentNearest, &lineNearest) > radius * radius) {
         return 0;
     }
     if (entry != 0) {
         entry->mHitType = 1;
-        ColliRay ray;
-        ColliRay capsuleRay;
+        Line ray;
+        Line capsuleRay;
         ray.mDirection = (segment.mEnd - segment.mStart).GetNormalize();
         capsuleRay.mDirection = (capsule.mEnd - capsule.mStart).GetNormalize();
         ray.mOrigin = segment.mStart;
@@ -779,7 +779,7 @@ int HitSegmentCapsule(ColliEntry* entry, const ColliSegment& segment, const Coll
     return 1;
 }
 
-bool HitSegmentTriangle(ColliEntry* entry, const ColliSegment& segment, const ColliTriangle& triangle) {
+bool HitSegmentTriangle(ColliResult* entry, const Segment& segment, const Triangle& triangle) {
     if (entry != 0) {
         entry->mHitType = 0;
     }
@@ -838,7 +838,7 @@ bool HitSegmentTriangle(ColliEntry* entry, const ColliSegment& segment, const Co
 }
 
 // Both functions are inlined in 0x8005454C, the names are descriptive.
-inline bool IsSegmentInAABB(const ColliSegment& segment, const AABB& bounds) {
+inline bool IsSegmentInAABB(const Segment& segment, const AABB& bounds) {
     if (bounds.mMin.x > segment.mStart.x && bounds.mMin.x > segment.mEnd.x) {
         return false;
     }
@@ -860,7 +860,7 @@ inline bool IsSegmentInAABB(const ColliSegment& segment, const AABB& bounds) {
     return true;
 }
 
-inline float IntersectAxisPlane(const ColliRay& ray, int axis, float pos, float sign, Vector3* hit) {
+inline float IntersectAxisPlane(const Line& ray, int axis, float pos, float sign, Vector3* hit) {
     Vector3 normal(axis == 0 ? sign : 0.0f, axis == 1 ? sign : 0.0f, axis == 2 ? sign : 0.0f);
     float dot = -ray.mDirection.Dot(normal);
     if (dot <= 0.0f) {
@@ -873,12 +873,12 @@ inline float IntersectAxisPlane(const ColliRay& ray, int axis, float pos, float 
     return dist;
 }
 
-bool HitSegmentBox(ColliEntry* entry, const ColliSegment& segment, const ColliBoxBound& box) {
+bool HitSegmentBox(ColliResult* entry, const Segment& segment, const Box& box) {
     if (entry != 0) {
         entry->mHitType = 0;
     }
     Matrix3x4 inv = GetInverse(box.mMatrix);
-    ColliSegment local;
+    Segment local;
     local.mStart = inv * segment.mStart;
     local.mEnd = inv * segment.mEnd;
     AABB bounds;
@@ -889,7 +889,7 @@ bool HitSegmentBox(ColliEntry* entry, const ColliSegment& segment, const ColliBo
     }
     Vector3 direction = local.mEnd - local.mStart;
     direction.Normalize();
-    ColliRay ray;
+    Line ray;
     ray.mOrigin = local.mStart;
     ray.mDirection = direction;
     Vector3 hit;
@@ -980,7 +980,7 @@ bool HitSegmentBox(ColliEntry* entry, const ColliSegment& segment, const ColliBo
     return false;
 }
 
-int HitCapsuleSphere(ColliEntry* entry, const ColliCapsuleShape& capsule, const Sphere& sphere) {
+int HitCapsuleSphere(ColliResult* entry, const Capsule& capsule, const Sphere& sphere) {
     if (entry != 0) {
         entry->mHitType = 0;
     }
@@ -1034,12 +1034,12 @@ int HitCapsuleSphere(ColliEntry* entry, const ColliCapsuleShape& capsule, const 
     return 1;
 }
 
-bool HitCapsuleCapsule(ColliEntry* entry, const ColliCapsuleShape& a, const ColliCapsuleShape& b) {
+bool HitCapsuleCapsule(ColliResult* entry, const Capsule& a, const Capsule& b) {
     if (entry != 0) {
         entry->mHitType = 0;
     }
     float radius = a.mRadius + b.mRadius;
-    ColliSegment lineNearest;
+    Segment lineNearest;
     if (GetSquareDistance(a, b, 0, &lineNearest) > radius * radius) {
         return false;
     }
@@ -1053,13 +1053,13 @@ bool HitCapsuleCapsule(ColliEntry* entry, const ColliCapsuleShape& a, const Coll
             entry->mPosition = nearest + entry->mContactNormal * radius;
             return true;
         }
-        ColliRay rayA;
-        ColliRay rayB;
+        Line rayA;
+        Line rayB;
         rayA.mDirection = (a.mStart - a.mEnd).GetNormalize();
         rayB.mDirection = (b.mStart - b.mEnd).GetNormalize();
         rayA.mOrigin = lineNearest.mStart;
         rayB.mOrigin = lineNearest.mEnd;
-        ColliSegment hit;
+        Segment hit;
         if (fn_80051684(hit, a, rayA, b, rayB, radius) != -1) {
             entry->mHitType = 1;
             entry->mPosition = hit.mStart;
@@ -1079,7 +1079,7 @@ bool HitCapsuleCapsule(ColliEntry* entry, const ColliCapsuleShape& a, const Coll
     return true;
 }
 
-int HitCapsuleVertices(ColliEntry* entry, const Vector3& start, const Vector3& end, const Vector3& move,
+int HitCapsuleVertices(ColliResult* entry, const Vector3& start, const Vector3& end, const Vector3& move,
                        const Vector3& direction, const Vector3& vertex0, const Vector3& vertex1, const Vector3& vertex2,
                        const Vector3& normal, const Vector3& center, float radius) {
     float dist = normal.Dot(start - center);
@@ -1140,8 +1140,8 @@ int HitCapsuleVertices(ColliEntry* entry, const Vector3& start, const Vector3& e
         }
     }
 
-    ColliSegment hits[3];
-    ColliSegment edges[3];
+    Segment hits[3];
+    Segment edges[3];
     edges[0].mStart = vertex0;
     edges[0].mEnd = vertex1;
     edges[1].mStart = vertex1;
@@ -1149,13 +1149,13 @@ int HitCapsuleVertices(ColliEntry* entry, const Vector3& start, const Vector3& e
     edges[2].mStart = vertex2;
     edges[2].mEnd = vertex0;
     Vector3 cornerNearest[3][2];
-    ColliSegment capsuleSeg;
+    Segment capsuleSeg;
     capsuleSeg.mStart = start;
     capsuleSeg.mEnd = end;
-    ColliSegment lineNearest;
-    ColliRay rayA;
-    ColliRay rayB;
-    ColliSegment bestHit;
+    Segment lineNearest;
+    Line rayA;
+    Line rayB;
+    Segment bestHit;
     float cornerDist[3][2];
     int edgeResult[3] = { -1, -1, -1 };
     Vector3 edgeVec0 = vertex1 - vertex0;
@@ -1254,7 +1254,7 @@ int HitCapsuleVertices(ColliEntry* entry, const Vector3& start, const Vector3& e
     return 0;
 }
 
-bool HitCapsuleTriangle(ColliEntry* entry, const ColliCapsuleShape& capsule, const ColliTriangle& triangle) {
+bool HitCapsuleTriangle(ColliResult* entry, const Capsule& capsule, const Triangle& triangle) {
     if (entry != 0) {
         entry->mHitType = 0;
     }
@@ -1282,7 +1282,7 @@ bool HitCapsuleTriangle(ColliEntry* entry, const ColliCapsuleShape& capsule, con
 }
 
 // The triangle is moved by the matrix, which scales it too.
-bool HitCapsuleTriangle(ColliEntry* entry, const ColliCapsuleShape& capsule, const ColliTriangle& triangle,
+bool HitCapsuleTriangle(ColliResult* entry, const Capsule& capsule, const Triangle& triangle,
                         const Matrix3x4& matrix, float scale) {
     if (entry != 0) {
         entry->mHitType = 0;

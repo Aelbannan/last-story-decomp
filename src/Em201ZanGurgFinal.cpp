@@ -916,7 +916,7 @@ void Em201ZanGurgFinal::UpdateAction10() {
     float gravity = -98.1f / (fps * fps);
     atn::Vector3 move(0.0f, gravity, 0.29999998f);
     move.Transform(atn::EulerMatrix(mRotation));
-    atn::ColliEntry entry;
+    atn::ColliResult entry;
     atn::Sphere shape = GetColliSphere(mPosition);
     gColliList->FindSphereHit(&entry, shape.mCenter, move, shape.mRadius, 0x80000000, &mColliCapsule, 0);
     const atn::Vector3& hit = entry.mPosition;
@@ -1084,7 +1084,7 @@ void Em201ZanGurgFinal::UpdateRush() {
     atn::Vector3 move = mMoveDirection * speed;
     int fps = Config::instance_->mFrameRate;
     move.y += -98.1f / (fps * fps);
-    atn::ColliEntry entry;
+    atn::ColliResult entry;
     atn::Sphere shape = GetColliSphere(mPosition);
     gColliList->FindSphereHit(&entry, shape.mCenter, move, shape.mRadius, 0x80000000, &mColliCapsule, 0);
     const atn::Vector3& hit = entry.mPosition;
@@ -1454,7 +1454,7 @@ void Em201ZanGurgFinal::ReleaseSword(int state) {
         direction.y = 0.0f;
         direction.Normalize();
         mSwordEnd = mTarget->GetPosition() + direction * 3.0f;
-        atn::ColliEntry entry;
+        atn::ColliResult entry;
         atn::Vector3 start = mSwordEnd;
         start.y += 10.0f;
         atn::Vector3 end = start;
@@ -1485,7 +1485,7 @@ void Em201ZanGurgFinal::ReleaseSword(int state) {
         matrix.ClearTranslation();
         axis.Transform(matrix);
         mSwordAngle = atn::GetRotationFromDirection(axis).x - 2.98451304f;
-        atn::ColliEntry entry;
+        atn::ColliResult entry;
         atn::Vector3 start = prevState == 3 ? player->mPosition : mPosition;
         start.y += 10.0f;
         atn::Vector3 end = start;
@@ -1572,7 +1572,7 @@ void Em201ZanGurgFinal::UpdateSword() {
         matrix.RotateYXZ(rotation);
         mSword->GetModel()->SetMatrix(matrix);
         if (check) {
-            atn::ColliEntry entry;
+            atn::ColliResult entry;
             if (gColliList->FindSegmentHit(&entry, prevPosition, position, 2, &mColliCapsule, 0) &&
                 entry.mOwner != 0 && (entry.mOwner->GetFlags() & 2) == 2) {
                 atn::Vector3 hitPosition = entry.mContact;
@@ -1601,7 +1601,7 @@ void Em201ZanGurgFinal::UpdateSword() {
                     swordMatrix.ClearTranslation();
                     axis.Transform(swordMatrix);
                     mSwordAngle = atn::GetRotationFromDirection(axis).x - 2.98451304f;
-                    atn::ColliEntry wall;
+                    atn::ColliResult wall;
                     atn::Vector3 start = chara->mPosition;
                     start.y += 10.0f;
                     atn::Vector3 end = start;
@@ -1736,7 +1736,7 @@ void Em201ZanGurgFinal::GetWarpPosition(int place, atn::Vector3& position, float
             position.y += 10.0f;
             break;
         }
-        atn::ColliEntry entry;
+        atn::ColliResult entry;
         atn::Vector3 end = atn::Vector3(0.0f, -100.0f, 0.0f) + position;
         if (gColliList->FindSegmentHit(&entry, position, end, 0x80000000, &mColliCapsule, 0)) {
             position = entry.mPosition;
@@ -1749,7 +1749,7 @@ void Em201ZanGurgFinal::StartExplosion(const char* nodeName) {
     atn::Vector3 offset(0.0f, 0.0f, 20.0f);
     offset.Transform(atn::RotMatrix('y', mRotation.y));
     atn::Vector3 position = mPosition + offset;
-    atn::ColliEntry entry;
+    atn::ColliResult entry;
     atn::Vector3 end = atn::Vector3(0.0f, -100.0f, 0.0f) + position;
     if (gColliList->FindSegmentHit(&entry, position, end, 0x80000000, &mColliCapsule, 0)) {
         position = entry.mPosition;

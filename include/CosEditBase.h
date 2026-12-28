@@ -81,9 +81,9 @@ public:
 
     void ShowCharas();                 // inlined in 0x801CD210; the name is descriptive
 
-    NewCampTask::Member* GetNextMember(int move);            // 0x801CDD9C, name descriptive: another character of the list
-    void ChangeMember(NewCampTask::Member* chara, int move);  // 0x801CDE14, name descriptive: changes to it
-    void CreateCharas(NewCampTask::Member* chara);           // 0x801CE148, name descriptive: creates the characters
+    NewCampTask::MemberParam* GetNextMember(int move);       // 0x801CDD9C, name descriptive: another character of the list
+    void ChangeMember(NewCampTask::MemberParam* chara, int move);  // 0x801CDE14, name descriptive: changes to it
+    void CreateCharas(NewCampTask::MemberParam* chara);      // 0x801CE148, name descriptive: creates the characters
     int IsLoadingEquip();                                     // 0x801CE4CC, name descriptive: does the character still load its equipment
     void DeleteCharas();                                      // 0x801CE518, name descriptive: deletes the characters
     void ChangeBoardKind(int kind, int isMove);               // 0x801CE5B0, name descriptive: changes mBoardKind
@@ -119,7 +119,7 @@ public:
     float mArrow;                             // +0xF8, 0x801CCEC0: variables "arrowR" and "arrowL"
     int mIsClosing;                           // +0xFC, 0x801CCEC4: the page is left
     int mMemberIndex;                         // +0x100, 0x801CCEC8: index in the party
-    NewCampTask::Member* mMember;            // +0x104, 0x801CCECC: the member
+    NewCampTask::MemberParam* mMember;       // +0x104, 0x801CCECC: the member
     ListLayout mBoards[3];                    // +0x108, elements of 0x48 bytes: the boards with a list
     int mIsColorPage;                         // +0x1E0, 0x801CCF20: the page of the colors is open
     int mSlot;                                // +0x1E4, 0x801CCF2C: part of the equipment

@@ -161,7 +161,7 @@ AABB AABB::GetUnion(const AABB& box) const {
 
 bool Cylinder::IsTouching(const Sphere& sphere) const {
     if (sphere.mCenter.y + sphere.mRadius >= mPosition.y && sphere.mCenter.y - sphere.mRadius <= mPosition.y + mHeight) {
-        ColliSegment segment;
+        Segment segment;
         segment.mStart = mPosition;
         segment.mEnd = mPosition + Vector3(0.0f, 1.0f, 0.0f) * mHeight;
         float distance = GetSquareDistance(sphere.mCenter, segment, 0);

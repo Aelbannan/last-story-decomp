@@ -1874,7 +1874,7 @@ void CharaTask::fn_8013CB68(float speed, const atn::Vector3& direction, float mo
                 }
             }
         }
-        atn::ColliEntry entry;
+        atn::ColliResult entry;
         atn::Vector3 start;
         start = position;
         atn::Sphere sphere = GetColliSphere(position);
@@ -2137,7 +2137,7 @@ void CharaTask::fn_8013CB68(float speed, const atn::Vector3& direction, float mo
 // Inlined in 0x8013C564 and removed by the linker; the name is descriptive. The registers of the two points show the
 // function, the order of the weak functions shows that it stands behind 0x8013CB68.
 void CharaTask::CheckFloor() {
-    atn::ColliEntry entry;
+    atn::ColliResult entry;
     atn::Vector3 start = mPosition;
     start.y += 5.0f;
     atn::Vector3 end = mPosition;
@@ -2196,7 +2196,7 @@ void CharaTask::MoveLockOn(float speed, const atn::Vector3& direction, float mov
     }
     bool canTurn = true;
     if ((atn::RenderManager::instance_->mCamera.GetPosition() - mPosition).GetSquareLength() < 450.0f * 450.0f) {
-        atn::ColliEntry entry;
+        atn::ColliResult entry;
         atn::Vector3 start;
         start = position;
         atn::Sphere sphere = GetColliSphere(position);
@@ -2421,7 +2421,7 @@ void CharaTask::MoveAlongHideWall(float speed, const atn::Vector3& direction, fl
     if (velocity.y < -6.0f) {
         velocity.y = -6.0f;
     }
-    atn::ColliEntry entry;
+    atn::ColliResult entry;
     atn::Vector3 start;
     start = position;
     atn::Vector3 front = GetFront();
@@ -2434,7 +2434,7 @@ void CharaTask::MoveAlongHideWall(float speed, const atn::Vector3& direction, fl
     position -= sphere.mCenter - start;
     position.y = start.y;
     velocity.y = 0.0f;
-    atn::ColliEntry wall;
+    atn::ColliResult wall;
     mask = GetColliMask() | 0x40000000;
     sphere = GetColliSphere(position);
     sphere.mRadius = mColliCapsule.GetRadius();
@@ -2461,7 +2461,7 @@ void CharaTask::MoveAlongHideWall(float speed, const atn::Vector3& direction, fl
     mPosition = position;
     mRotation = rotation;
     mVelocity.y = velocity.y;
-    atn::ColliSegment segment;
+    atn::Segment segment;
     segment.mStart = mHideStart;
     segment.mEnd = mHideEnd;
     segment.mEnd.y = segment.mStart.y;
@@ -2556,7 +2556,7 @@ void CharaTask::fn_801426A4(float speed, const atn::Vector3& direction, float mo
                 position.y = hit.y;
             }
         }
-        atn::ColliEntry entry;
+        atn::ColliResult entry;
         atn::Vector3 start;
         start = position;
         atn::Sphere sphere = GetColliSphere(position);
@@ -3172,7 +3172,7 @@ void CharaTask::Update() {
         move.y = 0.0f;
         if (move.GetSquareLength() > 0.01f) {
             if (move.GetNormalize().Dot(GetFront()) > 0.5f) {
-                atn::ColliEntry entry;
+                atn::ColliResult entry;
                 unsigned int mask = GetColliMask() | 0x80000000;
                 atn::Sphere sphere = GetColliSphere(mPosition);
                 sphere.mRadius = mCrouch ? 4.0f : 3.0f;
@@ -4096,7 +4096,7 @@ void CharaTask::DrawRegister() {
                         if ((camera - sphere.mCenter).GetSquareLength() < sphere.mRadius * sphere.mRadius) {
                             return;
                         }
-                        atn::ColliCapsuleShape capsule;
+                        atn::Capsule capsule;
                         capsule.mStart = neck->GetTranslation();
                         capsule.mStart.y -= 0.2f;
                         capsule.mEnd = hips->GetTranslation();
@@ -4787,7 +4787,7 @@ void CharaTask::UpdateStatus() {
         const db::Skill* skill = FindBufferedSkill(0, 0x440000);
         if (skill != 0 && BattleTask::instance_ != 0) {
             // Hits everybody near the character. The game clears the end of an entry here that nothing uses.
-            atn::ColliEntry entry;
+            atn::ColliResult entry;
             atn::Sphere sphere;
             sphere.mCenter = mPosition;
             sphere.mRadius = skill->mEffect.mRadius;
@@ -5463,7 +5463,7 @@ void CharaTask::StartHitReaction(int hitId, const atn::Vector3& direction, const
         ChangeArms(0, 0, 0);
     }
     if (GameTask::Order()->GetGlobalFlag(103) && IsPlayer() && !mStatus.IsDead()) {
-        atn::ColliEntry entry;
+        atn::ColliResult entry;
         atn::Vector3 start = mPosition + atn::Vector3(0.0f, 5.0f, 0.0f);
         atn::Vector3 end = mPosition + atn::Vector3(0.0f, 5.0f, 0.0f) + direction * 8.0f;
         if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, start, end, 0x80000000, 0, 0) &&
@@ -5483,7 +5483,7 @@ void CharaTask::StartHitReaction(int hitId, const atn::Vector3& direction, const
         float limit = IsEnemy() ? 5.0f : 7.0f;
         if ((mPointFlags & 2) == 2) {
             atn::Vector3 rotation(mRotation);
-            atn::ColliEntry entry;
+            atn::ColliResult entry;
             atn::Vector3 start = mPosition + GetFront() * 10.0f;
             atn::Vector3 end = mPosition + GetFront() * -10.0f;
             start.y -= 10.0f;
@@ -6194,7 +6194,7 @@ void CharaTask::StartHide(const GameScene::HideWall& edge, int a) {
     mHideStartNo = edge.mStartNo;
     mHideEndNo = edge.mEndNo;
     mMovedAfterHideSide = 1;
-    atn::ColliSegment segment;
+    atn::Segment segment;
     segment.mStart = mHideStart;
     segment.mEnd = mHideEnd;
     atn::Vector3 nearest;
@@ -6484,7 +6484,7 @@ bool CharaTask::HasAiTarget() const {
 }
 
 void CharaTask::UpdateAiParam() {
-    const AiParam* previous = mAiParam;
+    const db::AITable* previous = mAiParam;
     mAiParam = mAiParams[0];
     if ((mStatus.mCondition & CharaStatus::COND_HATE) == CharaStatus::COND_HATE && UsesAttractAi()) {
         mAiParam = mAiParams[2];
@@ -6862,7 +6862,7 @@ void CharaTask::StartAttackSetup(int time) {
 
 // 0x801591E8
 void CharaTask::StartWallUp(const atn::Vector3& direction) {
-    atn::ColliEntry entry;
+    atn::ColliResult entry;
     atn::Vector3 start(mPosition.x, mPosition.y + 18.0f, mPosition.z);
     atn::Vector3 end = start + direction * mColliSphere.mRadius * 2.0f;
     if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, start, end, 0x80000020, 0, 0)) {
@@ -7814,7 +7814,7 @@ bool CharaTask::CanSwap(const CharaTask* other) const {
 
 // The character in front of owner that can change places with it. Inlined in 0x8016AFE8, the name is descriptive.
 static CharaTask* FindSwapTarget(const CharaTask* owner, const atn::Vector3& direction) {
-    atn::ColliEntry entry;
+    atn::ColliResult entry;
     atn::Vector3 start = owner->mPosition;
     start.y += 5.0f;
     atn::Vector3 end = start + direction * 20.0f;
@@ -8439,7 +8439,7 @@ bool CharaTask::ClimbOver(const atn::Vector3& position, const atn::Vector3& dire
     start.y += 10.0f;
     end.y += 10.0f;
     end += forward * (3.0f + mColliSphere.mRadius);
-    atn::ColliEntry entry;
+    atn::ColliResult entry;
     if (!gColliList->FindSegmentHit(&entry, start, end, 0x80000000, 0, 0)) {
         start = position;
         end = position;
@@ -8481,7 +8481,7 @@ bool CharaTask::ClimbOverGuard(const atn::Vector3& position, const atn::Vector3&
     start.y += 5.0f;
     end.y += 5.0f;
     end += forward * (3.0f + mColliSphere.mRadius);
-    atn::ColliEntry entry;
+    atn::ColliResult entry;
     if (gColliList->FindSegmentHit(&entry, start, end, 0, &mColliCapsule, 0) && entry.mOwner != 0 &&
         (entry.mOwner->GetFlags() & 2) == 2) {
         CharaTask* chara = static_cast<CharaTask*>(entry.mOwner->GetOwner());
@@ -8574,7 +8574,7 @@ bool CharaTask::RunUpWall(const atn::Vector3& position, const atn::Vector3& dire
     start.y += 10.0f;
     end.y += 10.0f;
     end += forward * (5.0f + (3.0f + mColliSphere.mRadius));
-    atn::ColliEntry entry;
+    atn::ColliResult entry;
     unsigned int mask = 0x80000020;
     if (gColliList->FindSegmentHit(&entry, start, end, mask, 0, 0)) {
         mWallRunCount++;
@@ -8639,7 +8639,7 @@ bool CharaTask::ClimbWall(const atn::Vector3& position, const atn::Vector3& dire
     start.y += 5.0f;
     end.y += 5.0f;
     end += forward * (3.0f + mColliSphere.mRadius);
-    atn::ColliEntry entry;
+    atn::ColliResult entry;
     if (gColliList->FindSegmentHit(&entry, start, end, 0x80000020, 0, 0) &&
         ((entry.mFlags & 0x400) == 0x400 || Config::instance_->mPlayer.mWallMountleTest != 0)) {
         if (entry.mNormal.Dot(-forward) > limit) {
@@ -8682,13 +8682,13 @@ bool CharaTask::SitDownAtEdge(const atn::Vector3& position, const atn::Vector3& 
     start.y += 5.0f;
     end.y += 5.0f;
     end += forward * (1.154f * mColliSphere.mRadius);
-    atn::ColliEntry entry;
+    atn::ColliResult entry;
     if (gColliList->FindSegmentHit(&entry, start, end, 0x80000000, 0, 0) && (entry.mFlags & 4) != 4) {
         if ((entry.mFlags & 0x10) == 0x10) {
             return false;
         }
         if (entry.mNormal.Dot(-forward) > cosf((float)M_PI / 9.0f) && (entry.mFlags & 0x800) == 0x800) {
-            atn::ColliEntry sideEntry;
+            atn::ColliResult sideEntry;
             atn::Vector3 side = forward.Cross(atn::Vector3(0.0f, 1.0f, 0.0f)) * 3.0f;
             entry.mFlags = 0;
             if (gColliList->FindSegmentHit(&sideEntry, start + side, end + side, 0x80000000, 0, 0) &&
@@ -10119,7 +10119,7 @@ atn::Vector3 CharaTask::GetKagenuiTargetPosition(const CharaTask* attacker) cons
         direction.Set(0.0f, 0.0f, 1.0f);
     }
     atn::Vector3 result = target - direction * 15.0f;
-    atn::ColliEntry entry;
+    atn::ColliResult entry;
     for (unsigned int i = 0; i < 8; i++) {
         atn::Matrix3x4 matrix = atn::RotMatrixY((float)M_PI * i / 4.0f);
         atn::Vector3 side = direction * matrix;
@@ -10185,7 +10185,7 @@ atn::Vector3 CharaTask::GetNearestViewRayPoint() const {
                                                          : atn::RenderManager::instance_->mCamera;
     atn::Vector3 direction = camera.GetDirection();
     atn::Vector3 start = camera.GetPosition();
-    atn::ColliSegment segment;
+    atn::Segment segment;
     segment.mStart = start;
     segment.mEnd = start + direction * 800.0f;
     atn::Vector3 result;

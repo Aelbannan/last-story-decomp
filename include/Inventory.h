@@ -17,6 +17,18 @@ class PlayerTask;
 
 int GetItemIndex(int id);  // 0x8021150C, name descriptive: index of an item, -1 if there is none
 
+// Equipment of one member: armor by EquipParam::mCategory and two weapons, sizeof 0x40. The names of the two types are
+// in LastWorld_tools.rso, assigned by elimination.
+struct PlayerEquipInfo {
+    struct Param {
+        int mNumber;   // +0x00, EquipParam::mNumber or ArmsParam::mNumber, -1: empty
+        int mColorNo;  // +0x04, colour or order; the constructor counts it up
+    };
+
+    Param mArmor[4];   // +0x00
+    Param mWeapon[4];  // +0x20, 0x80444564 reads the first two
+};
+
 // Items, equipment and saved state of the party, sizeof 0xDFC4. The class name and the two method names are in
 // LastWorld_tools.rso; member names are descriptive.
 class Inventory {
@@ -73,17 +85,6 @@ public:
     };
     typedef atn::static_vector<IdWait, 384> CandidateList;
 
-    // Equipment of one member: armor by EquipParam::mCategory and two weapons, sizeof 0x40.
-    struct Equipment {
-        struct Slot {
-            int mNumber;   // +0x00, EquipParam::mNumber or ArmsParam::mNumber, -1: empty
-            int mColorNo;  // +0x04, colour or order; the constructor counts it up
-        };
-
-        Slot mArmor[4];   // +0x00
-        Slot mWeapon[4];  // +0x20, 0x80444564 reads the first two
-    };
-
     // The colours of the clothes of one member, or a saved set of them: eight numbers of the palette and eight more
     // numbers. sizeof 0x40; db 0x8020C000 has the first values. The name is descriptive.
     struct ColorSet {
@@ -106,7 +107,7 @@ public:
     atn::static_vector<CharaExpData, 8>& GetMemberExps() { return mMemberExps; }  // inlined in 0x800F0D14 and 0x803D83A8; the name is descriptive
     static Inventory* Order() { return instance_; }                          // 0x801D80B4, name in LastWorld_tools.rso, assigned by elimination
     const CharaExpData& GetLearnResult() const { return mLearnResult; }
-    Equipment& GetEquipment(int no) { return mEquipment[no]; }         // 0x801D80A0
+    PlayerEquipInfo& GetEquipment(int no) { return mEquipment[no]; }   // 0x801D80A0
 
     int IsLoading();             // 0x8044386C: is mFile still loading
     void SetNewestItem(int id);  // 0x804438E0, name descriptive: makes the item the newest one
@@ -176,7 +177,7 @@ public:
     void EquipProtectorByPlayerType(int slot, int number, int a, int no);  // 0x8044D0DC: the same
     void EquipWeapon(int slot, int number, int color, int charaId);  // 0x8044D104: sets a weapon
     void EquipWeaponByPlayerType(int slot, int number, int color, int no);  // 0x8044D184: the same
-    int GetEquipProtectorColor(int slot, int charaId) const;  // 0x8044D1A4, name descriptive: Slot::mColorNo of an armor, -1 for another character
+    int GetEquipProtectorColor(int slot, int charaId) const;  // 0x8044D1A4, name descriptive: PlayerEquipInfo::Param::mColorNo of an armor, -1 for another character
     int GetEquipProtector(int slot, int charaId);  // 0x8044D208, name descriptive: number of an armor
     int GetEquipWeapon(int slot, int charaId) const;  // 0x8044D3A0, name descriptive: number of a weapon
     // The items that could not be added.
@@ -223,7 +224,7 @@ public:
     atn::static_vector<CharaExpData, 8> mMemberExps;  // +0x601C
     int mPlayerTypes[19];                         // +0x64A0, 0 to 18 at the start
     CharaStatus mStatus[PARTY_MAX];               // +0x64EC
-    Equipment mEquipment[PARTY_MAX];              // +0x8290
+    PlayerEquipInfo mEquipment[PARTY_MAX];        // +0x8290
     CostumeEditParamSet mCostumeEditParams[28];   // +0x8450
     ColorSet mColors[PARTY_MAX];                  // +0xD380
     ColorSet mSavedColors[16];                    // +0xD540

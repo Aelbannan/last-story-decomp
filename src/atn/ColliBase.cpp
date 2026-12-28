@@ -43,30 +43,30 @@ bool ColliBase::IsNearGridPos(const ColliGridPos& position) const {
     return false;
 }
 
-int ColliSphere::Collide1(ColliEntry* entry, int count, Sphere* query, unsigned int mask,
+int ColliSphere::Collide1(ColliResult* entry, int count, Sphere* query, unsigned int mask,
                           unsigned int attribute) {
     if (count > 0 && HitSphereSphere(entry, *query, mShape)) {
-        entry->mTransform = &mData;
+        entry->mAttribute = &mData;
         entry->mOwner = this;
         return 1;
     }
     return 0;
 }
 
-int ColliSphere::Collide2(ColliEntry* entry, int count, ColliSegment* query, unsigned int mask,
+int ColliSphere::Collide2(ColliResult* entry, int count, Segment* query, unsigned int mask,
                           unsigned int attribute) {
     if (count > 0 && HitSegmentSphere(entry, *query, mShape)) {
-        entry->mTransform = &mData;
+        entry->mAttribute = &mData;
         entry->mOwner = this;
         return 1;
     }
     return 0;
 }
 
-int ColliSphere::Collide3(ColliEntry* entry, int count, ColliCapsuleShape* query, unsigned int mask,
+int ColliSphere::Collide3(ColliResult* entry, int count, Capsule* query, unsigned int mask,
                           unsigned int attribute) {
     if (count > 0 && HitCapsuleSphere(entry, *query, mShape)) {
-        entry->mTransform = &mData;
+        entry->mAttribute = &mData;
         entry->mOwner = this;
         return 1;
     }
@@ -85,13 +85,13 @@ void ColliSphere::GetGridPos(const ColliVec* vec) {
     mGridZ = (int)(mShape.mRadius / vec->mW) + 1;
 }
 
-int ColliCapsule::Collide1(ColliEntry* entry, int count, Sphere* query, unsigned int mask,
+int ColliCapsule::Collide1(ColliResult* entry, int count, Sphere* query, unsigned int mask,
                            unsigned int attribute) {
     if (count > 0) {
         if ((mFlags & 2) == 2 && 3.0f * mShape.mRadius < query->mRadius) {
             return 0;
         }
-        ColliCapsuleShape shape = mShape;
+        Capsule shape = mShape;
         if ((mFlags & 0x80000000) == 0x80000000) {
             Vector3 diff = shape.mEnd - shape.mStart;
             float length = diff.GetLength();
@@ -102,7 +102,7 @@ int ColliCapsule::Collide1(ColliEntry* entry, int count, Sphere* query, unsigned
             shape.mEnd.y += length;
         }
         if (HitSphereCapsule(entry, *query, shape)) {
-            entry->mTransform = &mData;
+            entry->mAttribute = &mData;
             entry->mOwner = this;
             return 1;
         }
@@ -110,10 +110,10 @@ int ColliCapsule::Collide1(ColliEntry* entry, int count, Sphere* query, unsigned
     return 0;
 }
 
-int ColliCapsule::Collide2(ColliEntry* entry, int count, ColliSegment* query, unsigned int mask, unsigned int attribute) {
+int ColliCapsule::Collide2(ColliResult* entry, int count, Segment* query, unsigned int mask, unsigned int attribute) {
     if (count > 0) {
         if ((mask & 0x800000) == 0x800000 && (mFlags & 0x80000000) == 0x80000000) {
-            ColliCapsuleShape shape = mShape;
+            Capsule shape = mShape;
             float length = (shape.mEnd - shape.mStart).GetLength();
             shape.mEnd = shape.mStart;
             if (length < 0.0001f) {
@@ -121,12 +121,12 @@ int ColliCapsule::Collide2(ColliEntry* entry, int count, ColliSegment* query, un
             }
             shape.mEnd.y += length;
             if (HitSegmentCapsule(entry, *query, shape)) {
-                entry->mTransform = &mData;
+                entry->mAttribute = &mData;
                 entry->mOwner = this;
                 return 1;
             }
         } else if (HitSegmentCapsule(entry, *query, mShape)) {
-            entry->mTransform = &mData;
+            entry->mAttribute = &mData;
             entry->mOwner = this;
             return 1;
         }
@@ -134,10 +134,10 @@ int ColliCapsule::Collide2(ColliEntry* entry, int count, ColliSegment* query, un
     return 0;
 }
 
-int ColliCapsule::Collide3(ColliEntry* entry, int count, ColliCapsuleShape* query, unsigned int mask,
+int ColliCapsule::Collide3(ColliResult* entry, int count, Capsule* query, unsigned int mask,
                            unsigned int attribute) {
     if (count > 0 && HitCapsuleCapsule(entry, *query, mShape)) {
-        entry->mTransform = &mData;
+        entry->mAttribute = &mData;
         entry->mOwner = this;
         return 1;
     }
@@ -194,7 +194,7 @@ void ColliBox::CreateTriangles() {
     SetTriangle(&mParts[11], vertices[1], vertices[5], vertices[3]);
 }
 
-void ColliBox::SetTriangle(ColliTriangle* triangle, const Vector3& vertex0, const Vector3& vertex1,
+void ColliBox::SetTriangle(Triangle* triangle, const Vector3& vertex0, const Vector3& vertex1,
                            const Vector3& vertex2) {
     triangle->mVertex0 = vertex0;
     triangle->mVertex1 = vertex1;
@@ -209,13 +209,13 @@ void ColliBox::SetTriangle(ColliTriangle* triangle, const Vector3& vertex0, cons
     triangle->mRadius = (vertex0 - triangle->mCenter).GetLength();
 }
 
-int ColliBox::Collide1(ColliEntry* entry, int count, Sphere* query, unsigned int mask,
+int ColliBox::Collide1(ColliResult* entry, int count, Sphere* query, unsigned int mask,
                        unsigned int attribute) {
     if (count > 0 && IsOverlap(*query, mBound)) {
         int hits = 0;
         for (int i = 0; i < 12; i++) {
             if (HitSphereTriangle(entry, *query, mParts[i])) {
-                entry->mTransform = &mData;
+                entry->mAttribute = &mData;
                 entry->mOwner = this;
                 entry++;
                 hits++;
@@ -229,13 +229,13 @@ int ColliBox::Collide1(ColliEntry* entry, int count, Sphere* query, unsigned int
     return 0;
 }
 
-int ColliBox::Collide2(ColliEntry* entry, int count, ColliSegment* query, unsigned int mask,
+int ColliBox::Collide2(ColliResult* entry, int count, Segment* query, unsigned int mask,
                        unsigned int attribute) {
     if (count > 0 && IsOverlap(*query, mBound)) {
         int hits = 0;
         for (int i = 0; i < 12; i++) {
             if (HitSegmentTriangle(entry, *query, mParts[i])) {
-                entry->mTransform = &mData;
+                entry->mAttribute = &mData;
                 entry->mOwner = this;
                 entry++;
                 hits++;
@@ -249,13 +249,13 @@ int ColliBox::Collide2(ColliEntry* entry, int count, ColliSegment* query, unsign
     return 0;
 }
 
-int ColliBox::Collide3(ColliEntry* entry, int count, ColliCapsuleShape* query, unsigned int mask,
+int ColliBox::Collide3(ColliResult* entry, int count, Capsule* query, unsigned int mask,
                        unsigned int attribute) {
     if (count > 0 && IsOverlap(*query, mBound)) {
         int hits = 0;
         for (int i = 0; i < 12; i++) {
             if (HitCapsuleTriangle(entry, *query, mParts[i])) {
-                entry->mTransform = &mData;
+                entry->mAttribute = &mData;
                 entry->mOwner = this;
                 entry++;
                 hits++;
@@ -304,7 +304,7 @@ int ColliObject::IsLoading() {
     return 0;
 }
 
-int ColliObject::Collide1(ColliEntry* entry, int count, Sphere* query, unsigned int mask,
+int ColliObject::Collide1(ColliResult* entry, int count, Sphere* query, unsigned int mask,
                           unsigned int attribute) {
     if (!IsOverlap(*query, mBound)) {
         return 0;
@@ -316,7 +316,7 @@ int ColliObject::Collide1(ColliEntry* entry, int count, Sphere* query, unsigned 
     return hits;
 }
 
-int ColliObject::Collide2(ColliEntry* entry, int count, ColliSegment* query, unsigned int mask,
+int ColliObject::Collide2(ColliResult* entry, int count, Segment* query, unsigned int mask,
                           unsigned int attribute) {
     if (!IsOverlap(*query, mBound)) {
         return 0;
@@ -328,7 +328,7 @@ int ColliObject::Collide2(ColliEntry* entry, int count, ColliSegment* query, uns
     return hits;
 }
 
-int ColliObject::Collide3(ColliEntry* entry, int count, ColliCapsuleShape* query, unsigned int mask,
+int ColliObject::Collide3(ColliResult* entry, int count, Capsule* query, unsigned int mask,
                           unsigned int attribute) {
     if (!IsOverlap(*query, mBound)) {
         return 0;
@@ -353,7 +353,7 @@ int ColliObject::DrawEdges(int arg0, int arg1, int arg2) {
 int ColliObject::DrawNodeEdges(int arg0, int arg1, int count, ColliNode* node, int arg4, int attrColor, int arg6) {
     if (node->mMesh != 0 && node->mMesh->mTriangles != 0) {
         for (unsigned int i = 0; i < node->mMesh->mTriangleNum; i++) {
-            const ColliTriangle& triangle = node->mMesh->mTriangles[i];
+            const Triangle& triangle = node->mMesh->mTriangles[i];
             Vector3 vertex0;
             Vector3 vertex1;
             Vector3 vertex2;
@@ -434,7 +434,7 @@ int ColliTree::IsLoading() {
     return 0;
 }
 
-int ColliTree::Collide1(ColliEntry* entry, int count, Sphere* query, unsigned int mask,
+int ColliTree::Collide1(ColliResult* entry, int count, Sphere* query, unsigned int mask,
                         unsigned int attribute) {
     int hits = HitSphereTree(entry, count, *query, mData44, mask, attribute);
     for (int i = 0; i < hits; i++) {
@@ -443,7 +443,7 @@ int ColliTree::Collide1(ColliEntry* entry, int count, Sphere* query, unsigned in
     return hits;
 }
 
-int ColliTree::Collide2(ColliEntry* entry, int count, ColliSegment* query, unsigned int mask,
+int ColliTree::Collide2(ColliResult* entry, int count, Segment* query, unsigned int mask,
                         unsigned int attribute) {
     int hits = HitSegmentTree(entry, count, *query, mData44, mask, attribute);
     for (int i = 0; i < hits; i++) {
@@ -452,7 +452,7 @@ int ColliTree::Collide2(ColliEntry* entry, int count, ColliSegment* query, unsig
     return hits;
 }
 
-int ColliTree::Collide3(ColliEntry* entry, int count, ColliCapsuleShape* query, unsigned int mask,
+int ColliTree::Collide3(ColliResult* entry, int count, Capsule* query, unsigned int mask,
                         unsigned int attribute) {
     int hits = HitCapsuleTree(entry, count, *query, mData44, mask, attribute);
     for (int i = 0; i < hits; i++) {
@@ -500,13 +500,13 @@ int ColliTree::DrawNodeEdges(int arg0, int arg1, int count, ColliTreeNode* node,
         for (int i = 0; i < node->mItemNum; items++, i++) {
             const ColliTreeItem* item = *items;
             if (attrColor != 0) {
-                if (item->mTransform != 0) {
-                    color = item->mTransform->mField08;
+                if (item->mAttribute != 0) {
+                    color = item->mAttribute->mField08;
                 } else {
                     color = 0xFFFFFFFF;
                 }
             }
-            const ColliTriangle& triangle = item->mTriangle;
+            const Triangle& triangle = item->mTriangle;
             GXBegin(GX_LINESTRIP, GX_VTXFMT0, 4);
             GXPosition3f32(triangle.mVertex0.x, triangle.mVertex0.y, triangle.mVertex0.z);
             GXColor1u32(color << 8 | color >> 24);

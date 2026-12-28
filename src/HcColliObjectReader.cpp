@@ -11,7 +11,7 @@ HcColliObjectReader::HcColliObjectReader(char* buffer) : mFile(buffer, *(const u
     }
     const ChunkEntry* entry = mFile.FindChunk(CHUNK_OBJECT, 0);
     if (entry != 0) {
-        mObjectData = (atn::ColliObjectData*)entry->mData;
+        mObjectData = (HC_COLLI_OBJECT*)entry->mData;
     }
 }
 
@@ -40,19 +40,19 @@ inline void HcColliObjectReader::SwapMesh(atn::ColliMesh* mesh) {
     }
 }
 
-inline void HcColliObjectReader::SwapObjectData(atn::ColliObjectData* data) {
+inline void HcColliObjectReader::SwapObjectData(HC_COLLI_OBJECT* data) {
     WriteSwapped(data->mUnk00[0], &data->mUnk00[0]);
     WriteSwapped(data->mUnk00[1], &data->mUnk00[1]);
     WriteSwapped(data->mUnk00[2], &data->mUnk00[2]);
 }
 
-inline void HcColliObjectReader::SwapTransforms(atn::ColliTransform* transforms, unsigned int num) {
-    for (unsigned int i = 0; i < num; i++, transforms++) {
-        WriteSwapped(transforms->mField00, &transforms->mField00);
-        WriteSwapped(transforms->mField04, &transforms->mField04);
-        WriteSwapped(transforms->mField08, &transforms->mField08);
+inline void HcColliObjectReader::SwapAttributes(atn::ColliAttribute* attributes, unsigned int num) {
+    for (unsigned int i = 0; i < num; i++, attributes++) {
+        WriteSwapped(attributes->mField00, &attributes->mField00);
+        WriteSwapped(attributes->mField04, &attributes->mField04);
+        WriteSwapped(attributes->mField08, &attributes->mField08);
         for (int j = 0; j < 5; j++) {
-            WriteSwapped(transforms->mField0C[j], &transforms->mField0C[j]);
+            WriteSwapped(attributes->mField0C[j], &attributes->mField0C[j]);
         }
     }
 }
@@ -74,10 +74,10 @@ void HcColliObjectReader::SwapChunks() {
                 SwapNode((atn::ColliNode*)entry->mData);
                 break;
             case CHUNK_OBJECT:
-                SwapObjectData((atn::ColliObjectData*)entry->mData);
+                SwapObjectData((HC_COLLI_OBJECT*)entry->mData);
                 break;
-            case CHUNK_TRANSFORM:
-                SwapTransforms((atn::ColliTransform*)entry->mData, entry->mSize / sizeof(atn::ColliTransform));
+            case CHUNK_ATTRIBUTE:
+                SwapAttributes((atn::ColliAttribute*)entry->mData, entry->mSize / sizeof(atn::ColliAttribute));
                 break;
         }
     }

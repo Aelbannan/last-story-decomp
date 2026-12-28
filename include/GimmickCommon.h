@@ -16,7 +16,7 @@ class ColliBase;
 class CsvTab;
 class Scene;
 class Texture;
-struct Locator;
+struct LocatorNode;
 }  // namespace atn
 
 namespace db {
@@ -126,7 +126,7 @@ public:
     void DrawModel(atn::Model* model);                    // 0x803ED774, name descriptive: draws the model if visible
     void AppendToList(GimmickCommon* gimmick);            // appends gimmick to the list that starts here
     void RemoveFromList(GimmickCommon* gimmick);          // unlinks gimmick from the list that starts here
-    void SetLightMap(atn::Texture* lightMap, const atn::Locator* locator);  // 0x803EDB0C
+    void SetLightMap(atn::Texture* lightMap, const atn::LocatorNode* locator);  // 0x803EDB0C
     void ApplyLightMap(atn::ModelBase* model);  // 0x803EDB18, name descriptive
     void DrawName();                                      // prints the debug name at the gimmick position
 
@@ -146,7 +146,7 @@ public:
     int mWasFrozen;                   // +0xA0, was the task already frozen when Pause ran
     int mReflect;                     // +0xA4, set by a column of the model line (0x803EC7EC)
     atn::Texture* mLightMap;          // +0xA8, set by 0x803EDB0C
-    const atn::Locator* mLocator;     // +0xAC, set by 0x803EDB0C
+    const atn::LocatorNode* mLocator;  // +0xAC, set by 0x803EDB0C
     GimmickMotionCommand mMotionCommand;  // +0xB0
     GimmickStateCommand* mStateCommand;   // +0xE4
     int mHelpAction;                  // +0xE8, -1

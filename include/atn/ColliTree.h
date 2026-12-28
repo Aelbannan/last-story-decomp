@@ -5,18 +5,19 @@
 #include "atn/LH_ColliTree.h"
 #include "atn/Matrix3x4.h"
 
+struct HC_COLLI_OCT_TREE_IMAGE;
+
 namespace atn {
-struct ColliTreeData;
 struct ColliTreeNode;
 
 class ColliTree : public ColliBase {
 public:
     ColliTree();
-    virtual int Collide1(ColliEntry* entry, int count, Sphere* query,
+    virtual int Collide1(ColliResult* entry, int count, Sphere* query,
                          unsigned int mask, unsigned int attribute);
-    virtual int Collide2(ColliEntry* entry, int count, ColliSegment* query,
+    virtual int Collide2(ColliResult* entry, int count, Segment* query,
                          unsigned int mask, unsigned int attribute);
-    virtual int Collide3(ColliEntry* entry, int count, ColliCapsuleShape* query,
+    virtual int Collide3(ColliResult* entry, int count, Capsule* query,
                          unsigned int mask, unsigned int attribute);
     virtual void Update(int arg0, int arg1, int arg2, int arg3);
 
@@ -30,8 +31,8 @@ private:
 
     LH_ColliTree mHandle;   // +0x3C
     // Inlined in 0x80058EE4, the name is descriptive.
-    ColliTreeData* GetData() const { return mData44; }
-    ColliTreeData* mData44; // +0x44
+    HC_COLLI_OCT_TREE_IMAGE* GetData() const { return mData44; }
+    HC_COLLI_OCT_TREE_IMAGE* mData44; // +0x44
     Matrix3x4 mMatrix;    // +0x48
 };
 }  // namespace atn

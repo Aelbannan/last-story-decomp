@@ -286,7 +286,7 @@ static int ReadSequence(unsigned int id, unsigned int size, const char* data, Se
         sequence->SetCustomFov((chunk.mFlags & 0x80) != 0);
         sequence->SetCEvent((chunk.mFlags & 0x100) != 0);
         sequence->SetBackupLoc((chunk.mFlags & 0x200) != 0);
-        sequence->mMapNo = Event::Sequence::MapNo(chunk.mMapId, chunk.mMapType, chunk.mMapSub);
+        sequence->mMapNo = Event::Sequence::MapInfo(chunk.mMapId, chunk.mMapType, chunk.mMapSub);
         sequence->mStartCut = chunk.mStartCut;
         sequence->mOrigin = atn::Vector3(chunk.mOrigin[0], chunk.mOrigin[1], chunk.mOrigin[2]);
         sequence->mPos = atn::Vector3(chunk.mPos[0], chunk.mPos[1], chunk.mPos[2]);
@@ -302,7 +302,7 @@ static int ReadSequence(unsigned int id, unsigned int size, const char* data, Se
         sequence->SetCustomFov((chunk.mFlags & 0x400) != 0);
         sequence->SetCEvent((chunk.mFlags & 0x800) != 0);
         sequence->SetBackupLoc((chunk.mFlags & 0x1000) != 0);
-        sequence->mMapNo = Event::Sequence::MapNo(chunk.mMapId, chunk.mMapType, chunk.mMapSub);
+        sequence->mMapNo = Event::Sequence::MapInfo(chunk.mMapId, chunk.mMapType, chunk.mMapSub);
         sequence->mStartCut = chunk.mStartCut;
         sequence->mOrigin = atn::Vector3(chunk.mOrigin[0], chunk.mOrigin[1], chunk.mOrigin[2]);
         sequence->mPos = atn::Vector3(chunk.mPos[0], chunk.mPos[1], chunk.mPos[2]);

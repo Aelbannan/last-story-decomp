@@ -117,8 +117,11 @@ struct HateParam {
     float mUnk68;          // +0x68, never read
 };
 
-// Record of ai_table.csv, sizeof 0x90. Parser 0x80204958; 0x80313544 copies a whole one. The name is descriptive.
-struct AiParam {
+namespace db {
+
+// Record of ai_table.csv, sizeof 0x90. Parser 0x80204958; 0x80313544 copies a whole one. The name is in
+// LastWorld_tools.rso, assigned by its use, like CharaIdTable for chara_id_table.csv.
+struct AITable {
     int mCategory;             // +0x00, letters of column 1: 1 "np", 2 "em", 3 "fr" or "pc", 5 "gn"
     int mNumber;               // +0x04, digits of column 1
     char mName[0x20];          // +0x08
@@ -141,8 +144,6 @@ struct AiParam {
     int mUnk88;                // +0x88
     int mUnk8C;                // +0x8C
 };
-
-namespace db {
 
 CharaParam* GetCharaParam(const char* name);               // 0x8020A81C, the first record if there is none
 
@@ -191,7 +192,7 @@ const db::CharaIdTable* GetCharaIdTableFromPlayerType(int playerType);  // 0x802
 void LoadCharaParam();                                           // 0x80209960, name descriptive: reads /boot/chara_param.csv
 CharaParam* GetCharaParamFromPlayerType(int playerType);         // 0x8020A888, name descriptive: 0 if there is none
 const HateParam* GetHateParam(int number);                       // 0x80210220, name descriptive: the first record if there is none
-const AiParam* FindAiParam(int category, int number);            // 0x80204E04, name descriptive: 0 if there is none
+const db::AITable* FindAiParam(int category, int number);        // 0x80204E04, name descriptive: 0 if there is none
 const PlayerSkillParam* GetPlayerSkillParam(int playerType, int level);  // 0x80219160, name descriptive: 0 if there is none
 const PlayerSkillParam* GetPlayerSkillParam(const CharaTask* chara);  // 0x80219074, name descriptive: the same for the type and level of the character
 int GetPlayerSkillId(const CharaTask* chara, int index);         // 0x8021921C, name descriptive: id of PlayerSkillParam::mSkills at its level, or 0

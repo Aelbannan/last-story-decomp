@@ -211,10 +211,10 @@ void MapPartsGimmickLoc::CreateGimmicks() {
     if (mFile.GetState() == 3) {
         const atn::LocatorFile* file = (const atn::LocatorFile*)(mFile.GetBuffer() + 0x10);
         std::string path = atn::FileGetBranchPath(mFile.GetName());
-        std::vector<const atn::Locator*> effects;
-        std::vector<std::pair<const atn::Locator*, int> > swings;
+        std::vector<const atn::LocatorNode*> effects;
+        std::vector<std::pair<const atn::LocatorNode*, int> > swings;
         for (int i = 0; i < file->mCount; i++) {
-            const atn::Locator* locator = file->GetLocator(i);
+            const atn::LocatorNode* locator = file->GetLocator(i);
             const char* name = locator->mName;
             if (strncmp(name, "gm", 2) == 0) {
                 int id = atoi(name + 2) * 1000 + atoi(locator->mName + 6);
@@ -303,7 +303,7 @@ void MapPartsGimmickLoc::CreateGimmicks() {
         if (!swings.empty()) {
             mSwings.Create(swings.size(), MEMORY_TAG_6, "SwingObjectInstances");
             for (unsigned int i = 0; i < swings.size(); i++) {
-                const atn::Locator* locator = swings[i].first;
+                const atn::LocatorNode* locator = swings[i].first;
                 int id = atoi(locator->mName + 2) * 1000 + atoi(locator->mName + 6);
                 int no = atoi(locator->mName + 10);
                 atn::Vector3 rotation(atn::math::DegreeToRadian(locator->mRotation.x),
@@ -331,7 +331,7 @@ void MapPartsGimmickLoc::CreateGimmicks() {
         mBeInfos.Create(effects.size(), MEMORY_TAG_7, "BeInfoList");
         std::string directory("/map/be/");
         for (unsigned int i = 0; i < effects.size(); i++) {
-            const atn::Locator* locator = effects[i];
+            const atn::LocatorNode* locator = effects[i];
             const char* text = locator->mParam->mText;
             atn::Csv csv(text, strlen(text));
             csv.SetTrimLeft(1);

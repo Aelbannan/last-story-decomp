@@ -15,7 +15,7 @@
 #include "gs/GimmickPoint.h"
 
 namespace atn {
-struct Locator;
+struct LocatorNode;
 }  // namespace atn
 
 namespace gmk {
@@ -104,7 +104,7 @@ private:
 // The same is true for the functions, apart from those that the RSO names.
 class SwingObjectInstance {
 public:
-    SwingObjectInstance(int id, int no, const atn::Locator* locator, int flags);  // 0x803FFD10
+    SwingObjectInstance(int id, int no, const atn::LocatorNode* locator, int flags);  // 0x803FFD10
 
     int QuerySwing();    // 0x803FFF40, name descriptive: 1 once everything is loaded
     void UpdateSwing();  // 0x804003E0, name descriptive: moves the object
@@ -132,7 +132,7 @@ public:
     atn::ModelInstance mInstance;                  // +0x000
     atn::LH_Binary mFile;                          // +0x088
     int mLoadStep;                                 // +0x090: 0, step of 0x803FFF40
-    const atn::Locator* mLocator;                  // +0x094
+    const atn::LocatorNode* mLocator;              // +0x094
     boost::scoped_array<atn::Matrix3x4> mMatrices;  // +0x098: one for each node
     atn::Matrix3x4* mNodeMatrix0;                  // +0x09C: element of mMatrices for the node mWork.mNodes[0]
     atn::Matrix3x4* mNodeMatrix1;                  // +0x0A0: the same for mWork.mNodes[1]

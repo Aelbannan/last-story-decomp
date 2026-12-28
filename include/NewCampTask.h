@@ -49,8 +49,9 @@ public:
         int mUnk10;  // +0x10, starts as -1, never read
     };
 
-    // Camera, scene and render settings of one map, sizeof 0x6B4. The constructor 0x8052ACDC is made by the compiler. The type name is descriptive.
-    struct MapSettings {
+    // Camera, scene and render settings of one map, sizeof 0x6B4. The constructor 0x8052ACDC is made by the compiler.
+    // The name is in LastWorld_tools.rso, assigned by elimination.
+    struct MapBackup {
         void Save();         // 0x8052E1A4, name descriptive: saves the current settings
         void Apply();        // 0x8052FA48, name descriptive: sets the saved ones
 
@@ -68,9 +69,9 @@ public:
         unsigned char mUnk6B0[0x4];                // +0x6B0, never used
     };
 
-    // Member of the party and its task, sizeof 0x8. The name is descriptive.
-    struct Member {
-        Member() : mPlayerType(0), mChara(0) {}  // 0x8052AFF4
+    // Member of the party and its task, sizeof 0x8. The name is in LastWorld_tools.rso (static_vector<, 8>).
+    struct MemberParam {
+        MemberParam() : mPlayerType(0), mChara(0) {}  // 0x8052AFF4
 
         // Inlined in 0x801D94D0; the names are descriptive.
         int GetPlayerType() const { return mPlayerType; }
@@ -79,7 +80,7 @@ public:
         int mPlayerType;    // +0x00
         CharaTask* mChara;  // +0x04, 0 if it is not there
     };
-    typedef atn::static_vector<Member, 8> MemberList;
+    typedef atn::static_vector<MemberParam, 8> MemberList;
 
     explicit NewCampTask(atn::Task* parent);
     virtual ~NewCampTask();      // slot 0, 0x8052B014
@@ -94,7 +95,7 @@ public:
     void ChangePage(int page);  // 0x8052DEF0, name descriptive: changes the current page
     void ResetPage();  // 0x80530178, name descriptive: back to the first page
     void SetCameraOfs(atn::Vector3 posOfs, atn::Vector3 targetOfs);  // 0x80530330, name descriptive: sets mNextCameraPosOfs and mNextCameraTargetOfs at once
-    const Member& GetMemberByType(int playerType) const;  // 0x80530388, name descriptive
+    const MemberParam& GetMemberByType(int playerType) const;  // 0x80530388, name descriptive
     void ParseCampConfig();  // 0x805303D4, name descriptive: reads mCampConfigFile
     void ParseCampFontConf();  // 0x805305D4, name descriptive: reads mCampFontConfFile
     void StartFadeOut(int frame);  // 0x80530CD4, name descriptive: starts the fade mFadeColor
@@ -108,10 +109,10 @@ public:
     void SetNextCameraPosOfs(atn::Vector3 value) { mNextCameraPosOfs = value; }
     void SetNextCameraTargetOfs(atn::Vector3 value) { mNextCameraTargetOfs = value; }
     bool IsCameraStopped() const { return mIsCameraMove != 1; }  // 0x8052DED8, name descriptive
-    MapSettings GetMenuSettings() { return mMenuSettings; }  // 0x805134F8, name descriptive, weak
+    MapBackup GetMenuSettings() { return mMenuSettings; }  // 0x805134F8, name descriptive, weak
     // Weak functions, the names are descriptive.
     int GetMemberNum() const { return mMembers.size(); }           // 0x801DA2F0
-    Member& GetMember(int index) { return mMembers[index]; }       // 0x801DA2F8
+    MemberParam& GetMember(int index) { return mMembers[index]; }  // 0x801DA2F8
 
     OpenOption mOption;               // +0x48, constructed at 0x8052A920: the OpenOption of the menu
     int mIsOpen;                      // +0x5C, 0x8052A928: the menu is open
@@ -128,8 +129,8 @@ public:
     int IsCameraMove() const { return mIsCameraMove; }  // inlined in 0x80526D98
     int GetPage() const { return mPage; }  // inlined in 0x80516E0C, the name is descriptive
     int mPage;                        // +0x464, number of the current page
-    MapSettings mMenuSettings;        // +0x468, constructed at 0x8052A96C, settings of the menu
-    MapSettings mGameSettings;        // +0xB1C, constructed at 0x8052A974, settings from before the menu
+    MapBackup mMenuSettings;          // +0x468, constructed at 0x8052A96C, settings of the menu
+    MapBackup mGameSettings;          // +0xB1C, constructed at 0x8052A974, settings from before the menu
     NewCampPartsTop* mPartsTop;       // +0x11D0, 0x8052ABB4: class NewCampPartsTop (RTTI)
     NewCampPartsStatus* mPartsStatus;  // +0x11D4, 0x8052ABC8: class NewCampPartsStatus (RTTI)
     NewCampPartsMapSelect* mPartsMapSelect;  // +0x11D8, 0x8052ABDC: class NewCampPartsMapSelect (RTTI)

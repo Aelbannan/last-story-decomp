@@ -8,11 +8,12 @@ namespace atn {
 
 class IRender;
 
-// Entry of the per-layer lists built by RenderManager::AddRender (0x800BDB58). The name is descriptive.
-struct RenderNode {
+// Entry of the per-layer lists built by RenderManager::AddRender (0x800BDB58). The name is in LastWorld_tools.rso,
+// assigned by elimination next to DeferredMeshCommand and ResolveCommand.
+struct RenderCommand {
     IRender* mRender;   // +0x00, may be null
     float mDepth;       // +0x04
-    RenderNode* mNext;  // +0x08
+    RenderCommand* mNext;  // +0x08
     int mUnk0C;         // +0x0C, never written; the pool advances by 0x10; never used
 };
 
@@ -27,9 +28,9 @@ public:
     // slot 1 0x800B320C: adds a check box to the "Layers" debug folder
     virtual void AddMindows(MindowsFolder* folder) { folder->AddBool(mName, &mEnabled, 0, 0); }
     // The names of slots 2 to 6 are descriptive.
-    virtual void Prepare(RenderNode* list) = 0;  // slot 2: called for every layer before the first one is drawn
-    virtual void Render(RenderNode* list) = 0;  // slot 3: draws the list
-    virtual void RenderDeferred(RenderNode* list) {}  // slot 4 0x800B3208: second pass over the list
+    virtual void Prepare(RenderCommand* list) = 0;  // slot 2: called for every layer before the first one is drawn
+    virtual void Render(RenderCommand* list) = 0;  // slot 3: draws the list
+    virtual void RenderDeferred(RenderCommand* list) {}  // slot 4 0x800B3208: second pass over the list
     virtual void Begin() = 0;                   // slot 5: sets the render states up before slot 3
     virtual void End() = 0;                     // slot 6: clean-up after slot 4
 

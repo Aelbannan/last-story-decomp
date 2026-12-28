@@ -21,7 +21,7 @@ class MapPartsArea;
 // The names of the members are descriptive, unless a comment says something else.
 class MapLocatorInstance {
 public:
-    MapLocatorInstance(const char* name, const atn::Locator& locator);    // 0x80490884
+    MapLocatorInstance(const char* name, const atn::LocatorNode& locator);  // 0x80490884
     MapLocatorInstance(const char* name, const atn::LocatorEx& locator);  // 0x80490B0C
 
     bool Query();            // 0x80490DE8

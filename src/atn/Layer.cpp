@@ -14,9 +14,9 @@
 
 namespace atn {
 
-void Layer3D::Render(RenderNode* list) {
+void Layer3D::Render(RenderCommand* list) {
     RenderManager* manager = RenderManager::instance_;
-    for (RenderNode* node = list; node != 0; node = node->mNext) {
+    for (RenderCommand* node = list; node != 0; node = node->mNext) {
         if (node->mRender != 0) {
             if (node->mDepth <= -1e7f) {
                 mDeferred.push_back(node);
@@ -27,7 +27,7 @@ void Layer3D::Render(RenderNode* list) {
     }
 }
 
-void Layer3D::RenderDeferred(RenderNode* list) {
+void Layer3D::RenderDeferred(RenderCommand* list) {
     RenderManager* manager = RenderManager::instance_;
     for (unsigned int i = 0; i < mDeferred.size(); i++) {
         mDeferred[i]->mRender->Render(manager);
@@ -51,9 +51,9 @@ void Layer3D::End() {
     RenderManager::instance_->mQueueEnabled = 0;
 }
 
-void Layer2D::Render(RenderNode* list) {
+void Layer2D::Render(RenderCommand* list) {
     RenderManager* manager = RenderManager::instance_;
-    for (RenderNode* node = list; node != 0; node = node->mNext) {
+    for (RenderCommand* node = list; node != 0; node = node->mNext) {
         node->mRender->Render(manager);
     }
 }
@@ -75,9 +75,9 @@ void Layer2D::Begin() {
 
 void Layer2D::End() {}
 
-void LayerPrerender::Render(RenderNode* list) {
+void LayerPrerender::Render(RenderCommand* list) {
     RenderManager* manager = RenderManager::instance_;
-    for (RenderNode* node = list; node != 0; node = node->mNext) {
+    for (RenderCommand* node = list; node != 0; node = node->mNext) {
         node->mRender->Prerender(manager);
     }
 }

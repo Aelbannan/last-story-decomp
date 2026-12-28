@@ -58,7 +58,7 @@ int ControlTurnQuadruped::Execute() {
     move.y += gravity;
     move *= frameStep;
 
-    atn::ColliEntry entry;
+    atn::ColliResult entry;
     atn::Sphere sphere = mOwner->GetColliSphere(mOwner->mPosition);
     gColliList->FindSphereHit(&entry, sphere.mCenter, move, sphere.mRadius, 0x80000080, mOwner->GetColliCapsule(), 0);
     CharaTask* owner = mOwner;

@@ -953,7 +953,7 @@ void Em003LesserDaemon::UpdateDash() {
         move.x *= MIN(distance, 5.0f);
         move.y *= MIN(distance, 5.0f);
         move.z *= MIN(distance, 5.0f);
-        atn::ColliEntry entry;
+        atn::ColliResult entry;
         atn::Sphere sphere = GetColliSphere(mPosition);
         atn::ColliList::GetInstance()->FindSphereHit(&entry, sphere.mCenter, move, sphere.mRadius, 0x80000000, &mColliCapsule, 0);
         atn::Vector3 position;
@@ -1108,7 +1108,7 @@ bool Em003LesserDaemon::FindDashPosition() {
     }
     direction.Normalize();
     end -= direction * 8.0f;
-    atn::ColliEntry entry;
+    atn::ColliResult entry;
     if (!atn::ColliList::GetInstance()->FindSegmentHit(&entry, start, end, GetColliMask() | 0x80000000, 0, 0)) {
         start = end;
         start.y += 5.0f;

@@ -368,10 +368,10 @@ void EnvSeBox::LoopExecute() {
                 diff.Normalize();
             }
             diff *= mRadius;
-            atn::ColliSegment segment;
+            atn::Segment segment;
             segment.mStart = mBox.mMatrix.GetTranslation() + diff;
             segment.mEnd = mBox.mMatrix.GetTranslation();
-            atn::ColliEntry entry;
+            atn::ColliResult entry;
             if (atn::HitSegmentBox(&entry, segment, mBox)) {
                 mParam->mPosition = entry.mPosition;
             } else {

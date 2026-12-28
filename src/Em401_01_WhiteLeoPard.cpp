@@ -486,7 +486,7 @@ void Em401_01_WhiteLeoPard::TurnAndMove(float speed, const atn::Vector3& targetR
     }
     bool isRotate = true;
     atn::Vector3 prevPosition = position;
-    atn::ColliEntry entry;
+    atn::ColliResult entry;
     atn::Sphere shape = GetColliSphere(position);
     unsigned int mask = a ? 0x80000000 : 0;
     if (mType == TYPE_PLAYER) {
@@ -503,7 +503,7 @@ void Em401_01_WhiteLeoPard::TurnAndMove(float speed, const atn::Vector3& targetR
     if (hit && prevPosition.y - position.y < 0.95f * -move.y) {
         move.y = 0.0f;
     }
-    mInWater = entry.mTransform != 0 && entry.mTransform->mField00 == 0x1A;
+    mInWater = entry.mAttribute != 0 && entry.mAttribute->mField00 == 0x1A;
     atn::Vector3 actual = move + (position - prevPosition);
     float angle = 0.0f;
     if (actual.GetSquareLength() > 0.001f && speed > 0.001f) {
@@ -742,7 +742,7 @@ void Em401_01_WhiteLeoPard::UpdateMode7() {
     mDashSpeed += 0.3f;
     mDashSpeed = MAX(mDashSpeed, 6.0f);
     atn::Vector3 move = mDashDirection * mDashSpeed;
-    atn::ColliEntry entry;
+    atn::ColliResult entry;
     atn::Sphere shape = GetColliSphere(mPosition);
     gColliList->FindSphereHit(&entry, shape.mCenter, move, shape.mRadius, 0x80000080, &mColliCapsule, 0);
     mPosition = entry.mPosition;

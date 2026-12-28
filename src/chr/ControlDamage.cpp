@@ -241,7 +241,7 @@ int ControlKnockdown::Execute() {
             atn::Matrix3x4 matrix = atn::RotMatrix('y', 3.1415927f + mRotation.y);
             end.Transform(matrix);
             end += start;
-            atn::ColliEntry entry;
+            atn::ColliResult entry;
             if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, start, end,
                                                           mOwner->GetColliMask() | 0x80000000, 0, 0)) {
                 if ((entry.mOwner->GetFlags() & 8) == 8 && mHitGimmick != 0) {
@@ -328,12 +328,12 @@ int ControlKnockdown::Execute() {
                 start.y += 3.0f;
                 end.y -= 3.0f;
             }
-            atn::ColliEntry entry;
+            atn::ColliResult entry;
             if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, start, end,
                                                           mOwner->GetColliMask() | 0x80000000, 0, 0) &&
-                entry.mTransform != 0) {
-                if ((entry.mTransform->mField00 >= 20 && entry.mTransform->mField00 <= 21) ||
-                    (entry.mTransform->mField00 >= 28 && entry.mTransform->mField00 <= 29)) {
+                entry.mAttribute != 0) {
+                if ((entry.mAttribute->mField00 >= 20 && entry.mAttribute->mField00 <= 21) ||
+                    (entry.mAttribute->mField00 >= 28 && entry.mAttribute->mField00 <= 29)) {
                     atn::Vector3 position(entry.mPosition);
                     if (mOwner->mModel.GetScene() != 0) {
                         position.y = -mOwner->mModel.GetScene()->mReflectPlane.mDistance *
@@ -495,10 +495,10 @@ int ControlFallDead::Execute() {
         atn::Vector3 end(start);
         end.y -= mOwner->mColliCapsule.mShape.mRadius;
         end.y += mOwner->mVelocity.y;
-        atn::ColliEntry entry;
+        atn::ColliResult entry;
         if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, start, end,
                                                           mOwner->GetColliMask() | 0x80000000, 0, 0) &&
-            (mOwner->mCharaFlags & 0x400) == 0x400 && entry.mTransform != 0 && entry.mTransform->mField00 == 0x1A) {
+            (mOwner->mCharaFlags & 0x400) == 0x400 && entry.mAttribute != 0 && entry.mAttribute->mField00 == 0x1A) {
             mOwner->ClearAiAction(0, 1, 1, 1);
             return 1;
         }

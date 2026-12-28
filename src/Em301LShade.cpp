@@ -847,7 +847,7 @@ void Em301LShade::UpdateShadesAttack() {
         mAttackPosition.y += 1.0f;
         atn::Vector3 end = mAttackPosition;
         end.y -= 100.0f;
-        atn::ColliEntry entry;
+        atn::ColliResult entry;
         if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, mAttackPosition, end, 0x80000000, 0, 0)) {
             mAttackPosition = entry.mPosition;
         }

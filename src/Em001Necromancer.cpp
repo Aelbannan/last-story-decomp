@@ -582,7 +582,7 @@ void Em001Necromancer::StartWarpIn() {
         }
     }
     atn::SE::Play("SE_SP014_001", mPosition, 1.0f, 0, -1);
-    atn::ColliEntry entry;
+    atn::ColliResult entry;
     mPosition = mWarpPosition;
     atn::Vector3 end = atn::Vector3(0.0f, -100.0f, 0.0f) + mWarpPosition;
     if (gColliList->FindSegmentHit(&entry, mWarpPosition, end, 0x80000000, &mColliCapsule, 0)) {
@@ -640,7 +640,7 @@ void Em001Necromancer::CallReinforce() {
                     atn::RotMatrix('y', mRotation.y - 0.4f * (float)M_PI + i * (0.8f * (float)M_PI / (count - 1))));
             }
             position += offset;
-            atn::ColliEntry entry;
+            atn::ColliResult entry;
             atn::Vector3 start = position;
             start.y += 10.0f;
             atn::Vector3 end = position;

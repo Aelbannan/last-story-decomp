@@ -101,7 +101,7 @@ Camera LayerShadow::CalcShadowCamera(const AABB& box, const Vector3& direction) 
     return camera;
 }
 
-void LayerShadow::Prepare(RenderNode* list) {
+void LayerShadow::Prepare(RenderCommand* list) {
     if (list == 0) {
         RenderManager::Order()->AddRender(0, 3, 0.0f);
     }
@@ -123,7 +123,7 @@ void LayerShadow::Prepare(RenderNode* list) {
     Frustum frustum = mCamera.mFrustum;
     Matrix3x4 view = mCamera.mViewMtx;
     Vector3 position = mCamera.mPosition;
-    for (RenderNode* node = list; node != 0; node = node->mNext) {
+    for (RenderCommand* node = list; node != 0; node = node->mNext) {
         AABB box;
         box.mMin = Vector3(1e16f, 1e16f, 1e16f);
         box.mMax = Vector3(-1e16f, -1e16f, -1e16f);

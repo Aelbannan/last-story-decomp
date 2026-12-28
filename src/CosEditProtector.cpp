@@ -1192,7 +1192,7 @@ void CosEditProtector::ExecutePage() {
                 }
             }
             if (move != 0) {
-                NewCampTask::Member* chara = GetNextMember(move);
+                NewCampTask::MemberParam* chara = GetNextMember(move);
                 if (chara != 0 && chara->mPlayerType != mCurrentChara->mPlayerType) {
                     ChangeMember(chara, move);
                     PlaySystemSe(10);

@@ -7,8 +7,8 @@
 namespace atn {
 
 class MotionBuffer;
-class MotionChunk;
-struct MotionNode;
+class AnimationChunk;
+struct AnimationNodeChunk;
 
 // One loaded motion of a Model, sizeof 0xC (element stride in 0x80096E94, constructor 0x800A03A0).
 class Motion {
@@ -37,10 +37,10 @@ public:
     int CalcNodeByCrc(MotionBuffer* buffer, unsigned int nameCrc, short* lastFrame, float frame) const;  // 0x800A0548, name descriptive
     int CalcNodeByName(MotionBuffer* buffer, const char* name, short* lastFrame, float frame) const;  // 0x800A04A0, name descriptive: by the name
     int FindNode(unsigned int nameCrc, int firstNo) const;  // 0x800A05AC, name descriptive: number of the curve, -1 if there is none
-    void CalcNode(MotionBuffer* buffer, const MotionNode* node, short* lastFrame, float frame) const;  // 0x800A0610, name descriptive
+    void CalcNode(MotionBuffer* buffer, const AnimationNodeChunk* node, short* lastFrame, float frame) const;  // 0x800A0610, name descriptive
 
     LH_Motion mHandle;    // +0x00
-    MotionChunk* mChunk;  // +0x08: null until the file is loaded (0x80097D40)
+    AnimationChunk* mChunk;  // +0x08: null until the file is loaded (0x80097D40)
 };
 
 }  // namespace atn

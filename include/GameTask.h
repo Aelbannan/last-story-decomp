@@ -2,7 +2,7 @@
 #ifndef GAMETASK_H
 #define GAMETASK_H
 
-#include "FinishCamera.h"
+#include "GameActionCamera.h"
 #include "GameCamera.h"
 #include "GameSaveData.h"
 #include "GameSaveLoadCommon.h"
@@ -320,7 +320,7 @@ public:
 
     Option mOption;                         // +0x0048
     GameCamera mCamera;                     // +0x006C
-    FinishCamera mFinishCamera;             // +0x0D18
+    GameActionCamera mFinishCamera;         // +0x0D18
     int mSceneNo;                           // +0x10D0, chapter number; may only grow (0x80366190)
     const db::ChapterTable* mChapter;       // +0x10D4, entry found by area and map (0x802085E0)
     GameScene* mScene;                        // +0x10D8, current scene

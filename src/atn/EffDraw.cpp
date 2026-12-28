@@ -231,7 +231,7 @@ void DrawModelsAndStrips() {
         RenderManager::instance_->SetQueueEnabled(oldValue);
     }
     if (sStripNum != 0) {
-        RenderState state;
+        StateBlock state;
         state.mAlphaTest = 0;
         state.mAlphaFunc = 7;
         state.mAlphaRef = 0;

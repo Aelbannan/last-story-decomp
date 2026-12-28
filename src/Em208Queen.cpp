@@ -529,7 +529,7 @@ void Em208Queen::UpdateJump() {
         if (mJumpCheckWall != 0) {
             atn::Vector3 move = mJumpMove;
             move.y += Config::instance_->GetGravity();
-            atn::ColliEntry entry;
+            atn::ColliResult entry;
             atn::Sphere sphere = GetColliSphere(mPosition);
             gColliList->FindSphereHit(&entry, sphere.mCenter, move, sphere.mRadius, 0x20000000, &mColliCapsule, 0);
             mPosition = entry.mPosition;
@@ -697,7 +697,7 @@ void Em208Queen::UpdateSpitOut() {
             start.y += 3.0f;
             atn::Vector3 end = mMouthChara->mPosition;
             end.y += 3.0f;
-            atn::ColliEntry entry;
+            atn::ColliResult entry;
             if (gColliList->FindSegmentHit(&entry, start, end, 0x80000000, 0, 0) && (entry.mOwner->GetFlags() & 4) == 4) {
                 entry.mPosition += entry.mNormal;
                 mMouthChara->mPosition = entry.mPosition;
@@ -814,7 +814,7 @@ void Em208Queen::UpdateTackle() {
         start.y += 10.0f;
         atn::Vector3 end = mTackleGoal;
         end.y += 10.0f;
-        atn::ColliEntry entry;
+        atn::ColliResult entry;
         if (gColliList->FindSegmentHit(&entry, start, end, 0x20000000, 0, 0)) {
             mHungry = 1;
             StartJump(1, mTackleGoal);

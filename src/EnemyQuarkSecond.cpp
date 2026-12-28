@@ -568,7 +568,7 @@ void EnemyQuarkSecond::SelectAction() {
 }
 
 void EnemyQuarkSecond::UpdateColliCapsule() {
-    atn::ColliCapsuleShape shape = mColliCapsule.mShape;
+    atn::Capsule shape = mColliCapsule.mShape;
     shape.mStart = mColliSphere.mCenter + GetFront() * 10.0f;
     shape.mStart.y -= 10.0f;
     mColliCapsule.mShape = shape;
@@ -1597,7 +1597,7 @@ atn::Vector3 EnemyQuarkSecond::GetKagenuiTargetPosition(const CharaTask* attacke
     }
     float distance = 25.0f;
     atn::Vector3 result = position - direction * distance;
-    atn::ColliEntry entry;
+    atn::ColliResult entry;
     for (unsigned int i = 0; i < 8; i++) {
         atn::Vector3 offset = direction * atn::RotMatrix('y', (float)M_PI * i / 4.0f);
         atn::Vector3 start;

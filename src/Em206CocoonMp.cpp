@@ -577,7 +577,7 @@ void Em206CocoonMp::TurnAndMove(float power, const atn::Vector3& rotation, float
     if (move.y < -12.0f) {
         move.y = -12.0f;
     }
-    atn::ColliEntry entry;
+    atn::ColliResult entry;
     atn::Vector3 oldPosition = position;
     atn::Sphere shape;
     shape = mColliSphere;
@@ -587,7 +587,7 @@ void Em206CocoonMp::TurnAndMove(float power, const atn::Vector3& rotation, float
     position = entry.mPosition;
     position -= mColliOffset;
     position.y -= shape.mRadius;
-    mFloorAttribute = entry.mTransform != 0 ? entry.mTransform->mField00 : -1;
+    mFloorAttribute = entry.mAttribute != 0 ? entry.mAttribute->mField00 : -1;
     atn::Vector3 moved = move + (position - oldPosition);
     float angle = 0.0f;
     if (moved.GetSquareLength() > 0.001f && power > 0.001f) {
@@ -937,7 +937,7 @@ void Em206CocoonMp::UpdateDash() {
     if (move.y < -6.0f) {
         move.y = -6.0f;
     }
-    atn::ColliEntry entry;
+    atn::ColliResult entry;
     atn::Sphere shape = GetColliSphere(position);
     unsigned int mask = 0x80000000;
     mask |= GetColliMask();
@@ -945,7 +945,7 @@ void Em206CocoonMp::UpdateDash() {
     position = entry.mPosition;
     position -= mColliOffset;
     position.y -= shape.mRadius;
-    mFloorAttribute = entry.mTransform != 0 ? entry.mTransform->mField00 : -1;
+    mFloorAttribute = entry.mAttribute != 0 ? entry.mAttribute->mField00 : -1;
     mPosition = position;
     mRotation = rotation;
     mVelocity = move;
@@ -1034,7 +1034,7 @@ void Em206CocoonMp::UpdateTurn() {
         move.y = -6.0f;
     }
     atn::Vector3 oldPosition = position;
-    atn::ColliEntry entry;
+    atn::ColliResult entry;
     atn::Sphere shape = GetColliSphere(position);
     unsigned int mask = 0x80000000;
     mask |= GetColliMask();
@@ -1042,7 +1042,7 @@ void Em206CocoonMp::UpdateTurn() {
     position = entry.mPosition;
     position -= mColliOffset;
     position.y -= shape.mRadius;
-    mFloorAttribute = entry.mTransform != 0 ? entry.mTransform->mField00 : -1;
+    mFloorAttribute = entry.mAttribute != 0 ? entry.mAttribute->mField00 : -1;
     mPosition = position;
     mRotation = rotation;
     mVelocity = move;

@@ -444,7 +444,7 @@ bool Em316LaserSphere::IsAttackedByPlayer(PlayerTask* player) {
         if (player->mCtrlMode == CONTROL_MODE_PROGRAM && player->mCtrlModeSub == CTRL_SUB_MAGIC) {
             chr::ControlMagic* control = (chr::ControlMagic*)player->fn_80318F90();
             if (player->mAIData.mTarget == this && control->IsMagicStarted()) {
-                atn::ColliSegment segment;
+                atn::Segment segment;
                 segment.mStart = player->mPosition;
                 segment.mStart.y += 20.0f;
                 segment.mEnd = segment.mStart + control->GetDirection() * 200.0f;
@@ -470,7 +470,7 @@ bool Em316LaserSphere::IsAttackedByPlayer(PlayerTask* player) {
             atn::Vector3 position;
             atn::Vector3 direction;
             player->CalcShotPosition(position, direction, 1);
-            atn::ColliSegment segment;
+            atn::Segment segment;
             segment.mStart = position;
             segment.mEnd = position + direction * 200.0f;
             if (atn::IsOverlap(segment, mColliCapsule.mShape)) {
@@ -507,7 +507,7 @@ void Em316LaserSphere::ControlDead() {
         mDeadDone = 1;
         Deactivate();
     } else {
-        atn::ColliEntry entry;
+        atn::ColliResult entry;
         atn::Sphere sphere = GetColliSphere(mPosition);
         unsigned int mask = 0x80000000;
         mask |= 0x80;
@@ -589,7 +589,7 @@ void Em316LaserSphere::UpdateLaser() {
         if (mActionTimer % 10 == 0) {
             BattleTask::Order()->Throw(this, mLaser, mPosition, mLaserDirection, 0, 0, 0, 0.0f, 1.0f);
         }
-        atn::ColliEntry entry;
+        atn::ColliResult entry;
         atn::Vector3 start(mPosition);
         atn::Vector3 target = start + mLaserDirection * 1000.0f;
         if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, start, target, 0x80000004, 0, 0)) {

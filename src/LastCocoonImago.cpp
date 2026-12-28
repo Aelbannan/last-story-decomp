@@ -85,7 +85,7 @@ static inline void SetFlagOnce(int flag) {
 
 // Is there nothing between a point and a sphere. The same as 0x803ABE54.
 static inline bool IsPointVisible(const atn::Vector3& start, const atn::Vector3& center, float radius) {
-    atn::ColliSegment segment;
+    atn::Segment segment;
     segment.mStart = start;
     segment.mEnd = center;
     float length = (segment.mEnd - segment.mStart).GetLength();
@@ -627,7 +627,7 @@ void LastCocoonImago::TurnAndMove(const atn::Vector3& rotation, float power, flo
     if (move.y < -12.0f) {
         move.y = -12.0f;
     }
-    atn::ColliEntry entry;
+    atn::ColliResult entry;
     atn::Vector3 oldPosition = position;
     atn::Sphere shape;
     shape = mColliSphere;
@@ -637,7 +637,7 @@ void LastCocoonImago::TurnAndMove(const atn::Vector3& rotation, float power, flo
     position = entry.mPosition;
     position -= mColliOffset;
     position.y -= shape.mRadius;
-    mFloorAttribute = entry.mTransform != 0 ? entry.mTransform->mField00 : -1;
+    mFloorAttribute = entry.mAttribute != 0 ? entry.mAttribute->mField00 : -1;
     atn::Vector3 moved = move + (position - oldPosition);
     float angle = 0.0f;
     if (moved.GetSquareLength() > 0.001f && power > 0.001f) {
@@ -1169,7 +1169,7 @@ void LastCocoonImago::ShowTargetMark(int index) {
     GameUI::ButtonHelp guide;
     if (game->mCamera.mMode == GameCamera::MODE_SHOOT || game->mCamera.mMode == GameCamera::MODE_CONTROL ||
         game->mCamera.mMode == GameCamera::MODE_CROUCH) {
-        atn::ColliSegment line;
+        atn::Segment line;
         line.mStart = game->mCamera.mCamera.GetPosition();
         line.mEnd = game->mCamera.mCamera.GetTarget();
         line.mEnd -= line.mStart;
@@ -1218,7 +1218,7 @@ void LastCocoonImago::BreakTouchedGimmicks() {
             if (colli != 0) {
                 bool isHit = false;
                 atn::Sphere sphere = colli->GetShape();
-                atn::ColliCapsuleShape capsule = mColliCapsule.mShape;
+                atn::Capsule capsule = mColliCapsule.mShape;
                 if (atn::IsOverlap(sphere, capsule)) {
                     isHit = true;
                 }

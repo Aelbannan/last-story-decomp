@@ -170,7 +170,7 @@ int Frustum::IsVisible(const AABB& box) const {
 }
 
 // Can the line touch the box. Inlined in 0x80050420, the name is descriptive.
-static inline bool IsNear(const AABB& box, const ColliSegment& line) {
+static inline bool IsNear(const AABB& box, const Segment& line) {
     if (box.mMin.x > line.mStart.x && box.mMin.x > line.mEnd.x) {
         return false;
     }
@@ -193,7 +193,7 @@ static inline bool IsNear(const AABB& box, const ColliSegment& line) {
 }
 
 // The part of the line behind the plane, false if there is none. Inlined in 0x80050420, the name is descriptive.
-static inline bool CutLine(const Plane2& plane, const ColliSegment& line, ColliSegment* result) {
+static inline bool CutLine(const Plane2& plane, const Segment& line, Segment* result) {
     const Vector3* points[2] = {&line.mStart, &line.mEnd};
     float sides[2];
     for (int i = 0; i < 2; i++) {
@@ -226,14 +226,14 @@ static inline bool CutLine(const Plane2& plane, const ColliSegment& line, ColliS
     return isVisible;
 }
 
-bool Frustum::ClipSegment(const ColliSegment& line, ColliSegment* result) const {
+bool Frustum::ClipSegment(const Segment& line, Segment* result) const {
     *result = line;
     if (!IsNear(mBounds, line)) {
         return false;
     }
     bool isInside = false;
     for (int i = 0; i < 6; i++) {
-        ColliSegment part;
+        Segment part;
         if (CutLine(mWorldPlanes[i], line, &part)) {
             isInside = true;
             if ((result->mStart - line.mStart).GetSquareLength() < (part.mStart - line.mStart).GetSquareLength()) {

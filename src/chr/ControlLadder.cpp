@@ -149,7 +149,7 @@ int ControlLadder::Execute() {
                     }
                 }
             }
-            atn::ColliEntry entry;
+            atn::ColliResult entry;
             if (isClimbing) {
                 atn::Vector3 start(position - mOwner->GetFront() * 8.0f);
                 atn::Vector3 end(position + mOwner->GetFront() * 8.0f);
@@ -332,7 +332,7 @@ ControlClimbDeck::ControlClimbDeck(CharaTask* owner, const atn::Vector3& rotatio
     start.y += 40.0f;
     start += direction * 15.0f;
     end += direction * 15.0f;
-    atn::ColliEntry entry;
+    atn::ColliResult entry;
     mGoalPosition = mOwner->GetPosition() + direction * 10.0f;
     if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, start, end, 0x80000000, 0, 0) != 0) {
         start = mOwner->GetPosition();

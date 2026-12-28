@@ -2,7 +2,7 @@
 #ifndef DB_STRATEGYAITABLE_H
 #define DB_STRATEGYAITABLE_H
 
-// Record of /boot/strategy_ai_table.csv, sizeof 0x20: an AiParam::mNumber for every kind of character (0x801546F4). The
+// Record of /boot/strategy_ai_table.csv, sizeof 0x20: an db::AITable::mNumber for every kind of character (0x801546F4). The
 // name is descriptive.
 struct StrategyAi {
     int mNo;            // +0x00, column 2, compared with GameTask::mStrategyAiId

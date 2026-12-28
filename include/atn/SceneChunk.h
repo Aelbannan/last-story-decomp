@@ -2,7 +2,7 @@
 #define ATN_SCENECHUNK_H
 
 #include "atn/ChunkFile.h"
-#include "atn/MotionChunk.h"
+#include "atn/AnimationChunk.h"
 
 namespace atn {
 
@@ -13,7 +13,7 @@ struct CameraChunk {
     int mHasTarget;           // +0x14: 1 with a target and a roll, otherwise a rotation (0x80477A80)
     int mIsPerspective;       // +0x18: 1 for a perspective camera (0x80477B74)
     int mUnk1C;               // +0x1C, never used
-    MotionCurve mCurves[15];  // +0x20
+    AnimationCurve mCurves[15];  // +0x20
 };
 
 struct LightChunk {
@@ -21,7 +21,7 @@ struct LightChunk {
     const char* mName;        // +0x10
     int mType;                // +0x14: Light::mType (0x800790AC)
     int mUnk18[4];            // +0x18, never used
-    MotionCurve mCurves[17];  // +0x28
+    AnimationCurve mCurves[17];  // +0x28
 };
 
 // Read by 0x800C2274.
@@ -29,7 +29,7 @@ struct AmbientLightChunk {
     ChunkHeader mHeader;     // +0x00
     const char* mName;       // +0x10
     int mUnk14;              // +0x14, never used
-    MotionCurve mCurves[4];  // +0x18: red, green, blue and alpha from 0 to 255 (0x800C22FC)
+    AnimationCurve mCurves[4];  // +0x18: red, green, blue and alpha from 0 to 255 (0x800C22FC)
 };
 
 // Content of a scene file. The names are descriptive.

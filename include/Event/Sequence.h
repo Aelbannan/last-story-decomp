@@ -50,9 +50,9 @@ public:
     Section* AddSection(int type);         // 0x8053B82C, name descriptive: adds a section
     const char* GetSkipTypeName(int type) const;  // 0x8053C128, name descriptive: name of a kind of skipping
 
-    // Turns off parts of the automatic light (0x8048F9B0). The name is descriptive.
-    struct AutoLightFixOff {
-        AutoLightFixOff(unsigned char sun, unsigned char point, unsigned char spot, unsigned char ambient)
+    // Turns off parts of the automatic light (0x8048F9B0). The name is in LastWorld_tools.rso, assigned by elimination.
+    struct LightCommandInfo {
+        LightCommandInfo(unsigned char sun, unsigned char point, unsigned char spot, unsigned char ambient)
             : mSun(sun), mPoint(point), mSpot(spot), mAmbient(ambient) {}
 
         unsigned char mSun;      // +0x00, "light.sun": the first three belong to the first light
@@ -60,7 +60,7 @@ public:
         unsigned char mSpot;     // +0x02, "light.spot"
         unsigned char mAmbient;  // +0x03, "light.ambient": ambient light
     };
-    const AutoLightFixOff& GetAutoLightFixOff() const { return mAutoLightFixOff; }  // 0x8048FC30, name descriptive
+    const LightCommandInfo& GetAutoLightFixOff() const { return mAutoLightFixOff; }  // 0x8048FC30, name descriptive
 
     Sequence* mSequence;     // +0x08
     int mId;                 // +0x0C, "id"
@@ -74,7 +74,7 @@ public:
     int mLength;             // +0x2C, "length": length in frames
     std::vector<boost::shared_ptr<Label> > mLabels;      // +0x30
     std::vector<boost::shared_ptr<Section> > mSections;  // +0x3C
-    AutoLightFixOff mAutoLightFixOff;                    // +0x48: from the actions 0x10, 0x2F, 0x11, 0x12
+    LightCommandInfo mAutoLightFixOff;                   // +0x48: from the actions 0x10, 0x2F, 0x11, 0x12
 
     int GetLength() const { return mLength; }
     // Inlined twice in 0x8022354C, the name is descriptive.
@@ -300,10 +300,10 @@ public:
         BezierCurve mCurve;  // +0x04
     };
 
-    // Map of the event, sizeof 4.
-    struct MapNo {
-        MapNo() : mId(0), mType(0), mSub(0) {}  // 0x8053D3FC
-        MapNo(unsigned short id, unsigned char type, unsigned char sub) : mId(id), mType(type), mSub(sub) {}
+    // Map of the event, sizeof 4. The name is in LastWorld_tools.rso, assigned by elimination.
+    struct MapInfo {
+        MapInfo() : mId(0), mType(0), mSub(0) {}  // 0x8053D3FC
+        MapInfo(unsigned short id, unsigned char type, unsigned char sub) : mId(id), mType(type), mSub(sub) {}
 
         unsigned short mId;    // +0x00
         unsigned char mType;   // +0x02
@@ -451,7 +451,7 @@ public:
     // Is the frame one of those between the last update and this one. Inlined in 0x80550258, the name is descriptive.
     bool IsPassed(float frame) const { return frame >= mLastFrame - 0.00001f && frame < mFrame; }
 
-    MapNo GetMapNo() const { return mMapNo; }
+    MapInfo GetMapNo() const { return mMapNo; }
     int GetState() const { return mState; }  // inlined; the name is descriptive
     int GetId() const { return mId; }  // 0x8047E5D4, name descriptive
     // 0x8047F400, name descriptive: has it ended
@@ -550,7 +550,7 @@ public:
 
     int mType;                                   // +0x050, "type"
     int mWaitMode;                               // +0x054, "wait_mode": 0
-    MapNo mMapNo;                                // +0x058: 0
+    MapInfo mMapNo;                              // +0x058: 0
     std::vector<int> mTownBlocks;                // +0x05C: pairs of numbers of town blocks (0x804805F0)
     std::string mMessageFile;                    // +0x068, "messageFile"
     char mSoundBank[0x20];                       // +0x074: a name, the constructor copies the string 0x8075E148

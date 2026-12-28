@@ -4,8 +4,9 @@
 
 namespace atn {
 
-// Settings of the pixel engine, one member for every StateType (0x80076760). The name is descriptive.
-struct RenderState {
+// Settings of the pixel engine, one member for every StateType (0x80076760). The name is in LastWorld_tools.rso,
+// assigned by elimination.
+struct StateBlock {
     unsigned int mAlphaTest : 1;   // 0
     unsigned int mAlphaFunc : 3;   // 1: index of a table of GXCompare values
     unsigned int mAlphaRef : 8;    // 2

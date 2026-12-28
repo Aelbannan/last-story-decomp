@@ -540,7 +540,7 @@ void Em101LittleZesyaSecond::GetAppearPosition(atn::Vector3& position, float& an
         position = mWarpCenterPoint + -direction * 60.0f;
         position.y += 100.0f;
     }
-    atn::ColliEntry entry;
+    atn::ColliResult entry;
     atn::Vector3 end = atn::Vector3(0.0f, -200.0f, 0.0f) + position;
     if (gColliList->FindSegmentHit(&entry, position, end, 0x80000000, &mColliCapsule, 0)) {
         position = entry.mPosition;

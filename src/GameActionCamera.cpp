@@ -1,4 +1,4 @@
-#include "FinishCamera.h"
+#include "GameActionCamera.h"
 
 #include "CharaTask.h"
 #include "Config.h"
@@ -22,7 +22,7 @@
 #include "db/Skill.h"
 
 // 0x80378474
-FinishCamera::FinishCamera()
+GameActionCamera::GameActionCamera()
     : mIsRunning(0), mCharaPosition(0.0f, 0.0f, 0.0f), mCharaRotation(0.0f, 0.0f, 0.0f), mXsca(0), mNextXsca(0), mGameCamera(0), mIsBirdView(0),
       mMotionChara(0), mDistanceOffset(0.0f), mMinFrame(0.0f), mCheckCollision(0) {
     mMemberIndex = 0;
@@ -40,7 +40,7 @@ FinishCamera::FinishCamera()
 }
 
 // 0x80378610
-void FinishCamera::SetTarget(int type, CharaTask* chara, const atn::Vector3& position) {
+void GameActionCamera::SetTarget(int type, CharaTask* chara, const atn::Vector3& position) {
     mType = type;
     mChara = chara;
     mTargetPosition = position;
@@ -50,8 +50,8 @@ void FinishCamera::SetTarget(int type, CharaTask* chara, const atn::Vector3& pos
 }
 
 // 0x8037865C
-void FinishCamera::AddMember(CharaTask* chara, const atn::Vector3& position, const atn::Vector3& rotation, int skillNum) {
-    Member member;
+void GameActionCamera::AddMember(CharaTask* chara, const atn::Vector3& position, const atn::Vector3& rotation, int skillNum) {
+    CharaInfo member;
     member.mChara = chara;
     member.mPosition = position;
     member.mRotation = rotation;
@@ -62,12 +62,12 @@ void FinishCamera::AddMember(CharaTask* chara, const atn::Vector3& position, con
 }
 
 // 0x803786F0
-void FinishCamera::ClearMembers() {
+void GameActionCamera::ClearMembers() {
     mMembers.clear();
 }
 
 // 0x803786FC
-void FinishCamera::Start(int frame) {
+void GameActionCamera::Start(int frame) {
     atn::Vector3 position;
     atn::Vector3 target;
     atn::Vector3 hit;
@@ -143,14 +143,14 @@ void FinishCamera::Start(int frame) {
 }
 
 // 0x80378CAC
-void FinishCamera::SaveCameraMode() {
+void GameActionCamera::SaveCameraMode() {
     if (mIsBirdView) {
         mGameCamera->SaveMode(mBackupMode);
     }
 }
 
 // 0x80378CCC
-void FinishCamera::Stop() {
+void GameActionCamera::Stop() {
     mIsRunning = 0;
     mXsca = 0;
     mNextXsca = 0;
@@ -164,7 +164,7 @@ void FinishCamera::Stop() {
 
 // 0x80378D34, name descriptive: moves the position so that nothing is between it and the target.
 static void AvoidWall(atn::Vector3& position, const atn::Vector3& target, const atn::Vector3& lastPosition, int smooth) {
-    atn::ColliEntry entry;
+    atn::ColliResult entry;
     atn::Vector3 start = target;
     atn::Vector3 end = position;
     if (gColliList->FindSegmentHit(&entry, start, end, 0x80000008, 0, 0)) {
@@ -199,7 +199,7 @@ static void AvoidWall(atn::Vector3& position, const atn::Vector3& target, const 
 
 // 0x80379104, name descriptive: turns the animation in steps of 45 degrees until the camera sees the position; returns the angle.
 static float FindVisibleAngle(const atn::XSCameraAnimation* anim, const atn::Vector3& position, float frame, float rotationY) {
-    atn::ColliEntry entry;
+    atn::ColliResult entry;
     float angle;
     for (unsigned int i = 0; i < 8; i++) {
         atn::Vector3 target;
@@ -220,12 +220,12 @@ static float FindVisibleAngle(const atn::XSCameraAnimation* anim, const atn::Vec
 }
 
 // Inlined in 0x803792F0; the name is descriptive.
-inline const atn::Vector3& FinishCamera::GetPosition() const {
+inline const atn::Vector3& GameActionCamera::GetPosition() const {
     return mChara ? mChara->mPosition : mCharaPosition;
 }
 
 // 0x803792F0
-void FinishCamera::Update() {
+void GameActionCamera::Update() {
     if (!mIsRunning) {
         return;
     }
@@ -617,13 +617,13 @@ void FinishCamera::Update() {
 }
 
 // 0x8037C690
-void FinishCamera::SetAnimations(atn::XSCAObject* a, atn::XSCAObject* b) {
+void GameActionCamera::SetAnimations(atn::XSCAObject* a, atn::XSCAObject* b) {
     mXsca = a;
     mNextXsca = b;
 }
 
 // 0x8037C69C
-void FinishCamera::Draw() {
+void GameActionCamera::Draw() {
     if (mMotionChara) {
         mMotionChara->DrawRegister();
     }

@@ -17,7 +17,7 @@ class Matrix4x4;
 struct MaterialChunk;
 class Texture;
 
-// First argument of SetRenderState, the member of RenderState that it sets. The type name is in LastWorld_tools.rso;
+// First argument of SetRenderState, the member of StateBlock that it sets. The type name is in LastWorld_tools.rso;
 // the enumerators are not known.
 enum StateType {
     STATE_TYPE_0 = 0,
@@ -36,9 +36,9 @@ enum StateType {
     STATE_TYPE_MAX = 0x7FFFFFFF
 };
 
-// One bit for every StateType whose value has changed. The name is descriptive.
-struct ChangedStates {
-    ChangedStates() : mBits(0) {}
+// One bit for every StateType whose value has changed. The name is in LastWorld_tools.rso, assigned by elimination.
+struct StateDirtyFlags {
+    StateDirtyFlags() : mBits(0) {}
 
     unsigned int mBits : STATE_TYPE_NUM;
     unsigned int mUnused : 20;
@@ -110,7 +110,7 @@ public:
     void LoadTexObj(const GXTexObj* texture, int map);          // 0x800763FC
     void SetLight(int index, const Light* light);               // 0x8007642C, name descriptive: loads a light, with a highlight for 0
     void SetRenderState(StateType type, int value);             // 0x80076760
-    void SetRenderStates(const RenderState& state);             // 0x80076A28, name descriptive: sets all states at once
+    void SetRenderStates(const StateBlock& state);              // 0x80076A28, name descriptive: sets all states at once
 
     void SetVertexDescriptor(const VertexDescriptor* descriptor);  // 0x80076BE4, name descriptive
     int AddVertexDescriptor(const VertexDescriptor& descriptor);  // 0x80076C44, name descriptive: adds a copy, returns its number
@@ -187,9 +187,9 @@ public:
     int mMaterialFlags;                  // +0xC4
     const TextureProjectEffect* mProjection;  // +0xC8
     int mSkipOddRetrace;                 // +0xCC: a picture stays for two retraces
-    RenderState mState;                  // +0xD0
-    RenderState mOldState;               // +0xD4: states that GX has
-    ChangedStates mChanged;              // +0xD8
+    StateBlock mState;                   // +0xD0
+    StateBlock mOldState;                // +0xD4: states that GX has
+    StateDirtyFlags mChanged;            // +0xD8
     const VertexDescriptor* mDescriptor;     // +0xDC: the last one that was set
     VertexDescriptorHandle mDescriptors[0x100];  // +0xE0
     ITextureCacheManager* mTextureCache;         // +0x8E0: null for the one of GX

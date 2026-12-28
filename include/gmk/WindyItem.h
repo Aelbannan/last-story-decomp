@@ -37,7 +37,7 @@ public:
         float mWidth;               // +0x1C
         float mHeight;              // +0x20
         float mDepth;               // +0x24
-        atn::ColliBoxBound mBound;  // +0x28
+        atn::Box mBound;            // +0x28
     };
 
     // Item that flies in the wind, sizeof 0x188. Constructor 0x80437054, destructor 0x8043711C (both weak).

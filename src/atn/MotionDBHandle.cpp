@@ -59,7 +59,7 @@ private:
 void FindCurveNos(short* curveNos, const Model* model, const Motion& motion) {  // 0x800A09D0, name descriptive
     const ModelChunk* chunk = model->mLod[0].mChunk;
     int nodeCount = chunk->mNodeCount;
-    const ModelChunk::NodeName* names = chunk->mNodeNames;
+    const NodeCRCTableEntry* names = chunk->mNodeNames;
     int firstNo = 0;
     for (int i = 0; i < nodeCount; i++) {
         int nodeNo = names[i].mNodeNo;

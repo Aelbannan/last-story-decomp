@@ -570,7 +570,7 @@ config.libs.append({
         Object(Matching, "MarketTask.cpp"),
         Object(Matching, "GameTask.cpp"),
         Object(Matching, "GameOverTask.cpp"),
-        Object(Matching, "FinishCamera.cpp"),
+        Object(Matching, "GameActionCamera.cpp"),
         Object(Matching, "GameVoice.cpp"),
         Object(Matching, "GameCamera.cpp"),
         Object(Matching, "GameEventScript.cpp"),

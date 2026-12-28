@@ -14,8 +14,9 @@ struct LocatorParam {
     float mLightMapScale;     // +0x0C
 };
 
-// One placed object, sizeof 0x30. The names are descriptive.
-struct Locator {
+// One placed object, sizeof 0x30. The class name is in LastWorld_tools.rso, as the argument of the constructor of
+// MapLocatorInstance; those of the members are descriptive.
+struct LocatorNode {
     const char* mName;      // +0x00: the kind of the object, like "gm010_013_001"
     Vector3 mPosition;      // +0x04
     Vector3 mRotation;      // +0x10: degrees
@@ -25,7 +26,7 @@ struct Locator {
 };
 
 // Element of a file of kind LocatorFile::KIND_LOCS, sizeof 0x3C.
-struct LocatorEx : public Locator {
+struct LocatorEx : public LocatorNode {
     Vector3 mShear;  // +0x30: xy, xz and yz of a shear matrix (0x80490BA8)
 };
 
@@ -35,11 +36,11 @@ struct LocatorFile {
     enum { KIND_LOCS = 'locs' };
 
     // Inlined in 0x80470A54, where one loop tests the kind for every element and the other one does not.
-    Locator* GetLocator(int index, bool isLocs = false) {
+    LocatorNode* GetLocator(int index, bool isLocs = false) {
         return isLocs || mKind == KIND_LOCS ? &static_cast<LocatorEx*>(mLocators)[index] : &mLocators[index];
     }
     // 0x80498E7C
-    const Locator* GetLocator(int index) const {
+    const LocatorNode* GetLocator(int index) const {
         return mKind == KIND_LOCS ? &static_cast<const LocatorEx*>(mLocators)[index] : &mLocators[index];
     }
 
@@ -47,7 +48,7 @@ struct LocatorFile {
     int mUnk04[3];             // +0x04: never used
     const char* mTextureName;  // +0x10: light map
     int mCount;                // +0x14
-    Locator* mLocators;        // +0x18
+    LocatorNode* mLocators;    // +0x18
 };
 
 }  // namespace atn

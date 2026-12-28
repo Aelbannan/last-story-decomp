@@ -2645,13 +2645,13 @@ static void TurnAreaLight(MapArea* area, void* data) {
 
 // Data of ScaleAreaLight, constructor 0x8048FC4C.
 struct AreaLightScale {
-    AreaLightScale(Manager::BackupData* backups, float light, float ambient, Cut::AutoLightFixOff off)
+    AreaLightScale(Manager::BackupData* backups, float light, float ambient, Cut::LightCommandInfo off)
         : mBackups(backups), mLight(light), mAmbient(ambient), mOff(off) {}
 
     Manager::BackupData* mBackups;     // +0x00
     float mLight;                      // +0x04
     float mAmbient;                    // +0x08
-    Cut::AutoLightFixOff mOff;         // +0x0C
+    Cut::LightCommandInfo mOff;         // +0x0C
 };
 
 static void ScaleAreaLight(MapArea* area, void* data) {
@@ -2671,7 +2671,7 @@ static void ScaleAreaLight(MapArea* area, void* data) {
 }
 
 void Manager::ApplyAutoLightFix(const Cut* cut) {
-    Cut::AutoLightFixOff off = cut->GetAutoLightFixOff();
+    Cut::LightCommandInfo off = cut->GetAutoLightFixOff();
     if (off.mSun == 0 && off.mPoint == 0 && off.mSpot == 0) {
         switch (mAutoLightFix.mType) {
         case 1: {

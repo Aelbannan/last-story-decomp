@@ -7,11 +7,11 @@ namespace atn {
 class ColliSphere : public ColliBase {
 public:
     ColliSphere() : ColliBase(0) {}
-    virtual int Collide1(ColliEntry* entry, int count, Sphere* query,
+    virtual int Collide1(ColliResult* entry, int count, Sphere* query,
                          unsigned int mask, unsigned int attribute);
-    virtual int Collide2(ColliEntry* entry, int count, ColliSegment* query,
+    virtual int Collide2(ColliResult* entry, int count, Segment* query,
                          unsigned int mask, unsigned int attribute);
-    virtual int Collide3(ColliEntry* entry, int count, ColliCapsuleShape* query,
+    virtual int Collide3(ColliResult* entry, int count, Capsule* query,
                          unsigned int mask, unsigned int attribute);
     virtual void Update(int arg0, int arg1, int arg2, int arg3);
     virtual void GetGridPos(const ColliVec* vec);

@@ -5,7 +5,7 @@
 
 static int sNextNo;  // 0x8087F550, name descriptive: number of the next instance
 
-MapLocatorInstance::MapLocatorInstance(const char* name, const atn::Locator& locator)
+MapLocatorInstance::MapLocatorInstance(const char* name, const atn::LocatorNode& locator)
     : mInstance(atn::ModelInstanceEntry::GetEntry(name)) {
     mDrawOffset = sNextNo++;
     mDrawCount = 0;

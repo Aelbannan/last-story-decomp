@@ -21,7 +21,7 @@ public:
 
     // Texture that the shader reads, sizeof 0xC. The names are descriptive.
     struct Slot {
-        Slot() : mType(MaterialTexture::TYPE_NONE), mMap(-1), mDefault(0) {}  // 0x800C442C
+        Slot() : mType(TEXTURE_TYPE_NONE), mMap(-1), mDefault(0) {}  // 0x800C442C
 
         // For the sort in the constructor.
         bool operator<(const Slot& other) const {
@@ -29,10 +29,10 @@ public:
             return result;
         }
 
-        MaterialTexture::Type GetType() const { return mType; }
+        TextureType GetType() const { return mType; }
         int GetMap() const { return mMap; }
 
-        MaterialTexture::Type mType;  // +0x00: MaterialTexture::mType of the texture
+        TextureType mType;            // +0x00: MaterialTexture::mType of the texture
         int mMap;                     // +0x04: number of the texture in the chunk
         MaterialTexture* mDefault;    // +0x08: used if the material has none
     };

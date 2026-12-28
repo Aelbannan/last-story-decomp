@@ -12,11 +12,11 @@ class GimmickCommon;
 struct SkillEffect;
 struct SkillPack;
 
-// What a character does around an item that is lying on the ground, sizeof 0x24. The name follows the option "pick="
-// that sets it (0x800EBF1C); the area and radius names are the debug labels the menu code gives these fields.
-// The names of the members are descriptive, unless a comment says something else.
-struct CharaPickData {
-    CharaPickData()
+// What a character does around an item that is lying on the ground, sizeof 0x24. The name is in LastWorld_tools.rso,
+// assigned by elimination; the option "pick=" sets it (0x800EBF1C). The area and radius names are the debug labels the
+// menu code gives these fields. The names of the members are descriptive, unless a comment says something else.
+struct PickData {
+    PickData()
         : mState(0),
           mFirstState(0),
           mSightFrame(0),
@@ -190,7 +190,7 @@ public:
     SkillEffect* mTargetEffect;  // +0x110, the character goes to its position (0x8013A4E8)
     int mUnk114;                 // +0x114
     int mUnk118;                 // +0x118
-    CharaPickData mPick;         // +0x11C
+    PickData mPick;              // +0x11C
     float mVar[24];              // +0x140, zeroed as one 0x60-byte block, indexed floats, label "L%02d"
     CharaTask* mChara[4];        // +0x1A0, characters of the scripts (0x800176B4)
     char mComment[0x100];        // +0x1B0, comment of the script for the debug window (0x80016198)

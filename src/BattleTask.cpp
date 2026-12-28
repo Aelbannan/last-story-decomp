@@ -1436,8 +1436,8 @@ void BattleTask::DrawHateLine(BattleCharaTask* chara, int a) {
         direction.Normalize();
         rotation = atn::GetRotationFromDirection(direction);
 
-        atn::ColliSegment segment;
-        atn::ColliSegment clipped;
+        atn::Segment segment;
+        atn::Segment clipped;
         segment.mStart = start;
         segment.mEnd = end;
         length = atn::RenderManager::Order()->GetCamera().GetFrustum().ClipSegment(segment, &clipped)
@@ -1478,8 +1478,8 @@ void BattleTask::DrawHateLine(BattleCharaTask* chara, int a) {
         }
     } else {
         float fullLength = length;
-        atn::ColliSegment segment;
-        atn::ColliSegment clipped;
+        atn::Segment segment;
+        atn::Segment clipped;
         segment.mStart = start;
         segment.mEnd = end;
         length = atn::RenderManager::Order()->GetCamera().GetFrustum().ClipSegment(segment, &clipped)
@@ -2089,11 +2089,11 @@ int BattleTask::FindExplodeHitSphere(CharaTask* attacker, CharaTask* target, con
             continue;
         }
         if (i == 0 && target->mHasBodyDamageSphere) {
-            atn::ColliCapsuleShape capsule = target->mColliCapsule.mShape;
+            atn::Capsule capsule = target->mColliCapsule.mShape;
             atn::Sphere explosion;
             explosion.mCenter = position;
             explosion.mRadius = skill->mEffect.mRadius * scale;
-            atn::ColliEntry entry;
+            atn::ColliResult entry;
             if (HitCapsuleSphere(&entry, capsule, explosion)) {
                 nearest = 0.0f;
                 result = i;
@@ -5358,7 +5358,7 @@ void BattleTask::UpdateEnemyNotice() {
     }
     for (int i = 0; i < mCharaNum; i++) {
         BattleCharaTask* chara = mHate[i].mChara;
-        const AiParam* param = chara->GetAiParam();
+        const db::AITable* param = chara->GetAiParam();
         if (!chara->IsLiving() || chara->mType != CharaTask::TYPE_ENEMY || chara->mAIData.mBattleMode > 0 || param == 0 ||
             chara->mAIData.mPick.HasState()) {
             continue;
@@ -5412,9 +5412,9 @@ void BattleTask::UpdateEnemyNotice() {
 
 // 0x8010A308
 void BattleTask::PlaySplash(const atn::Vector3& start, const atn::Vector3& end, float radius) {
-    atn::ColliEntry entry;
-    if (gColliList->FindSegmentHit(&entry, start, end, 0x80000000, 0, 0) && entry.mTransform != 0 &&
-        entry.mTransform->mField00 == 27) {
+    atn::ColliResult entry;
+    if (gColliList->FindSegmentHit(&entry, start, end, 0x80000000, 0, 0) && entry.mAttribute != 0 &&
+        entry.mAttribute->mField00 == 27) {
         enum { SMALL, LARGE, WATER } type;
         if (radius < 6.0f) {
             type = SMALL;

@@ -232,7 +232,7 @@ void AudioDevice::StopEffects() {
 
 // 0x80047DBC
 static void OnGroupRead(s32, DVDFileInfo* info) {
-    ((AudioDevice::Group*)info->block.userData)->mIsReading = 0;
+    ((AudioDevice::LoadBankQueue*)info->block.userData)->mIsReading = 0;
 }
 
 // 0x80047DCC
@@ -242,7 +242,7 @@ void AudioDevice::Update() {
     }
     mPlayer.Update();
     if (mIsLoadingCommon != 0) {
-        for (Group* group = mCommonGroups.begin(); group != mCommonGroups.end(); ++group) {
+        for (LoadBankQueue* group = mCommonGroups.begin(); group != mCommonGroups.end(); ++group) {
             if (group->mIsReading != 0) {
                 break;
             }
@@ -281,14 +281,14 @@ void AudioDevice::Update() {
             }
         }
         mIsLoadingCommon = 0;
-        for (Group* group = mCommonGroups.begin(); group != mCommonGroups.end(); ++group) {
+        for (LoadBankQueue* group = mCommonGroups.begin(); group != mCommonGroups.end(); ++group) {
             if (group->mState != 3 && group->mState != 4) {
                 mIsLoadingCommon = 1;
                 return;
             }
         }
     } else if (mIsLoadingExtra != 0) {
-        Group* group = &mExtraGroup;
+        LoadBankQueue* group = &mExtraGroup;
         if (group->mIsReading != 0) {
             return;
         }
@@ -326,7 +326,7 @@ void AudioDevice::Update() {
             mIsLoadingExtra = 0;
         }
     } else {
-        for (Group* group = mGroups.begin(); group != mGroups.end(); ++group) {
+        for (LoadBankQueue* group = mGroups.begin(); group != mGroups.end(); ++group) {
             if (group->mIsReading != 0) {
                 return;
             }
@@ -390,7 +390,7 @@ int AudioDevice::LoadBankStatic(const char** names, unsigned int num) {
     for (unsigned int i = 0; i < num; i++) {
         if (names[i] != 0 && strlen(names[i]) != 0) {
             unsigned int id = GetBankId(names[i]);
-            Group group;
+            LoadBankQueue group;
             sprintf(group.mName, "%s\0", names[i]);
             group.mId = id;
             mArchive.detail_ReadGroupInfo(id - 1, &group.mInfo);
@@ -429,13 +429,13 @@ int AudioDevice::LoadBank(const char* name) {
         return 0;
     }
     unsigned int id = GetBankId(name);
-    for (Group* it = mGroups.begin(); it != mGroups.end(); ++it) {
+    for (LoadBankQueue* it = mGroups.begin(); it != mGroups.end(); ++it) {
         if (id == it->mId) {
             it->mRefCount++;
             return 1;
         }
     }
-    Group group;
+    LoadBankQueue group;
     sprintf(group.mName, "%s\0", name);
     group.mId = id;
     mArchive.detail_ReadGroupInfo(id - 1, &group.mInfo);
@@ -453,7 +453,7 @@ int AudioDevice::IsLoadingBank(const char* name) {
         return 0;
     }
     if (name == 0) {
-        for (Group* group = mGroups.begin(); group != mGroups.end(); ++group) {
+        for (LoadBankQueue* group = mGroups.begin(); group != mGroups.end(); ++group) {
             if (group->mState != 3 && group->mState != 4) {
                 return 1;
             }
@@ -467,7 +467,7 @@ int AudioDevice::IsLoadingBank(const char* name) {
     } else {
         if (instance_->GetBankId(name) - 1 != nw4r::snd::SoundArchive::INVALID_ID) {
             unsigned int id = GetBankId(name);
-            for (Group* group = mGroups.begin(); group != mGroups.end(); ++group) {
+            for (LoadBankQueue* group = mGroups.begin(); group != mGroups.end(); ++group) {
                 if (id == group->mId && group->mState != 3 && group->mState != 4) {
                     return 1;
                 }
@@ -483,7 +483,7 @@ int AudioDevice::IsLoadedBank(const char* name) {
         return 1;
     }
     unsigned int id = GetBankId(name);
-    for (Group* group = mGroups.begin(); group != mGroups.end(); ++group) {
+    for (LoadBankQueue* group = mGroups.begin(); group != mGroups.end(); ++group) {
         if (id == group->mId) {
             return 1;
         }
@@ -500,7 +500,7 @@ void AudioDevice::ReleaseBank(const char* name) {
         return;
     }
     unsigned int id = GetBankId(name);
-    for (Group* group = mGroups.begin(); group != mGroups.end();) {
+    for (LoadBankQueue* group = mGroups.begin(); group != mGroups.end();) {
         if (id == group->mId) {
             group->mRefCount--;
             if (group->mRefCount <= 0) {
@@ -513,7 +513,7 @@ void AudioDevice::ReleaseBank(const char* name) {
         }
     }
     int level = 0;
-    for (Group* group = mGroups.begin(); group != mGroups.end(); ++group) {
+    for (LoadBankQueue* group = mGroups.begin(); group != mGroups.end(); ++group) {
         if (level < group->mHeapLevel) {
             level = group->mHeapLevel;
         }
@@ -543,7 +543,7 @@ int AudioDevice::LoadOneFileSync(const char* name) {
     mExtraHeapBuffer = MemoryManager::Instance()->AllocFromMem2(mExtraHeapSize, 0x20, MEMORY_TAG_10, "", "", 0, 0);
     memset(mExtraHeapBuffer, 0, mExtraHeapSize);
     mExtraHeap.Create(mExtraHeapBuffer, mExtraHeapSize);
-    Group& group = mExtraGroup;
+    LoadBankQueue& group = mExtraGroup;
     sprintf(group.mName, "%s\0", name);
     group.mId = id;
     mArchive.detail_ReadGroupInfo(id - 1, &group.mInfo);
@@ -573,7 +573,7 @@ void AudioDevice::ReleaseOneFile() {
         MemoryManager::Instance()->Free(mExtraHeapBuffer);
         mExtraHeapBuffer = 0;
     }
-    mExtraGroup = Group();
+    mExtraGroup = LoadBankQueue();
     mIsLoadingExtra = 0;
 }
 
@@ -626,7 +626,7 @@ bool AudioDevice::IsStreamSound(unsigned int sound) {
 // 0x80049B74
 unsigned int AudioDevice::GetSoundId(const char* name) {
     if (mHasSoundRows != 0) {
-        SoundRowMap::iterator it = mSoundRows.find(crc32(name));
+        SoundInfoMap::iterator it = mSoundRows.find(crc32(name));
         if (it != mSoundRows.end()) {
             return it->second.mId + 1;
         }
@@ -641,7 +641,7 @@ unsigned int AudioDevice::GetSoundId(const char* name) {
 // 0x80049C3C
 int AudioDevice::IsFxSendOff(const char* name) {
     if (mHasSoundRows != 0) {
-        SoundRowMap::iterator it = mSoundRows.find(crc32(name));
+        SoundInfoMap::iterator it = mSoundRows.find(crc32(name));
         if (it != mSoundRows.end()) {
             return it->second.mIsFxSendOff;
         }
@@ -667,7 +667,7 @@ const char* AudioDevice::GetSoundName(unsigned int sound) const {
 // 0x80049D74
 unsigned int AudioDevice::GetBankId(const char* name) {
     if (mHasSoundRows != 0) {
-        SoundRowMap::iterator it = mSoundRows.find(crc32(name));
+        SoundInfoMap::iterator it = mSoundRows.find(crc32(name));
         if (it != mSoundRows.end()) {
             return it->second.mId + 1;
         }
@@ -787,7 +787,7 @@ void AudioDevice::ReadSoundTable(const char* path) {
             gStreamDirFlags[number / 32] |= 1 << (number % 32);
         }
         int last = atoi(csv.GetNextCell());
-        SoundRow& row = mSoundRows[crc32(name)];
+        SoundInfo& row = mSoundRows[crc32(name)];
         row.mId = id;
         row.mIsFxSendOff = last;
     } while (csv.NextLine());

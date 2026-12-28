@@ -39,7 +39,7 @@ void ColliList::Remove(ColliBase* colli) {
     }
 }
 
-int ColliList::FindSphereHits(ColliEntry* entry, int count, Sphere* query, unsigned int mask, const ColliBase* ignore,
+int ColliList::FindSphereHits(ColliResult* entry, int count, Sphere* query, unsigned int mask, const ColliBase* ignore,
                               int attribute) {
     ColliGridPos position;
     float width = mGrid.mW;
@@ -52,7 +52,7 @@ int ColliList::FindSphereHits(ColliEntry* entry, int count, Sphere* query, unsig
     return FindSphereHitsAt(entry, count, query, mask, ignore, attribute, position);
 }
 
-int ColliList::FindSphereHitsAt(ColliEntry* entry, int count, Sphere* query, unsigned int mask, const ColliBase* ignore,
+int ColliList::FindSphereHitsAt(ColliResult* entry, int count, Sphere* query, unsigned int mask, const ColliBase* ignore,
                                 int attribute, const ColliGridPos& position) {
     unsigned int attributes = mask & 0xFFFFFF;
     if ((mask & 0x04000000) != 0x04000000) {
@@ -102,11 +102,11 @@ int ColliList::FindSphereHitsAt(ColliEntry* entry, int count, Sphere* query, uns
     return total;
 }
 
-int ColliBase::Collide1(ColliEntry*, int, Sphere*, unsigned int, unsigned int) {
+int ColliBase::Collide1(ColliResult*, int, Sphere*, unsigned int, unsigned int) {
     return 0;
 }
 
-int ColliList::FindSegmentHitsAt(ColliEntry* entry, int count, ColliSegment* query, unsigned int mask,
+int ColliList::FindSegmentHitsAt(ColliResult* entry, int count, Segment* query, unsigned int mask,
                                  const ColliBase* ignore, int attribute, const ColliGridPos& position) {
     unsigned int attributes = mask & 0xFFFFFF;
     if ((mask & 0x04000000) != 0x04000000) {
@@ -157,7 +157,7 @@ int ColliList::FindSegmentHitsAt(ColliEntry* entry, int count, ColliSegment* que
 }
 
 // Like 0x8004CCA0, but for a line. Inlined in 0x8004ED34, the name is descriptive.
-int ColliList::FindHits(ColliEntry* entry, int count, ColliSegment* query, unsigned int mask,
+int ColliList::FindHits(ColliResult* entry, int count, Segment* query, unsigned int mask,
                         const ColliBase* ignore, int attribute) {
     ColliGridPos position;
     Vector3 start = query->mStart - mGrid.mOrigin;
@@ -173,11 +173,11 @@ int ColliList::FindHits(ColliEntry* entry, int count, ColliSegment* query, unsig
     return FindSegmentHitsAt(entry, count, query, mask, ignore, attribute, position);
 }
 
-int ColliBase::Collide2(ColliEntry*, int, ColliSegment*, unsigned int, unsigned int) {
+int ColliBase::Collide2(ColliResult*, int, Segment*, unsigned int, unsigned int) {
     return 0;
 }
 
-int ColliBase::Collide3(ColliEntry*, int, ColliCapsuleShape*, unsigned int, unsigned int) {
+int ColliBase::Collide3(ColliResult*, int, Capsule*, unsigned int, unsigned int) {
     return 0;
 }
 
@@ -225,7 +225,7 @@ void ColliBase::Update(int, int, int, int) {}
 
 int ColliList::FindSphereHitPosition(Vector3* hit, const Vector3& start, const Vector3& move, float radius,
                                      unsigned int mask, const ColliBase* ignore, int flag) {
-    ColliEntry entry;
+    ColliResult entry;
     if (FindSphereHit(&entry, start, move, radius, mask, ignore, flag) != 0) {
         if (hit != 0) {
             *hit = entry.mPosition;
@@ -242,11 +242,11 @@ static inline float GetSquareDistance(const Vector3& a, const Vector3& b) {
 
 // Flags of a result that come from the attributes of the surface. Some of them also keep the point of the hit.
 // Inlined in 0x8004D388 and 0x8004ED34, the name is descriptive.
-static inline unsigned int GetSurfaceFlags(const ColliEntry& entry, int isUnk9034, const Vector3& direction,
+static inline unsigned int GetSurfaceFlags(const ColliResult& entry, int isUnk9034, const Vector3& direction,
                                            Vector3* point) {
     unsigned int flags = 0;
-    if (entry.mTransform != 0) {
-        if ((entry.mTransform->GetFlags() & 0x100) == 0x100) {
+    if (entry.mAttribute != 0) {
+        if ((entry.mAttribute->GetFlags() & 0x100) == 0x100) {
             flags |= 4;
             if (isUnk9034) {
                 flags |= 1;
@@ -255,32 +255,32 @@ static inline unsigned int GetSurfaceFlags(const ColliEntry& entry, int isUnk903
                 flags |= 8;
             }
         }
-        if ((entry.mTransform->GetFlags() & 0x200) == 0x200) {
+        if ((entry.mAttribute->GetFlags() & 0x200) == 0x200) {
             flags |= 0x10;
         }
-        if ((entry.mTransform->GetFlags() & 0x1000) == 0x1000) {
+        if ((entry.mAttribute->GetFlags() & 0x1000) == 0x1000) {
             flags |= 0x40;
             *point = entry.mContact;
         }
-        if ((entry.mTransform->GetFlags() & 0x2000) == 0x2000) {
+        if ((entry.mAttribute->GetFlags() & 0x2000) == 0x2000) {
             flags |= 0x80;
             *point = entry.mContact;
         }
-        if ((entry.mTransform->GetFlags() & 0x4000) == 0x4000) {
+        if ((entry.mAttribute->GetFlags() & 0x4000) == 0x4000) {
             flags |= 0x200;
             *point = entry.mContact;
         }
-        if ((entry.mTransform->GetFlags() & 0x8000) == 0x8000) {
+        if ((entry.mAttribute->GetFlags() & 0x8000) == 0x8000) {
             flags |= 0x400;
         }
-        if ((entry.mTransform->GetFlags() & 0x40000) == 0x40000) {
+        if ((entry.mAttribute->GetFlags() & 0x40000) == 0x40000) {
             flags |= 0x800;
         }
     }
     return flags;
 }
 
-int ColliList::FindSphereHit(ColliEntry* result, const Vector3& start, const Vector3& move, float radius,
+int ColliList::FindSphereHit(ColliResult* result, const Vector3& start, const Vector3& move, float radius,
                              unsigned int mask, const ColliBase* ignore, int flag) {
     if (radius <= 0.0f) {
         return 0;
@@ -290,20 +290,20 @@ int ColliList::FindSphereHit(ColliEntry* result, const Vector3& start, const Vec
     Sphere sphere;
     Vector3 velocity = move;
     int isHit = 0;
-    ColliEntry* entries = mEntries;
+    ColliResult* entries = mEntries;
     unsigned int state = 0;
-    ColliTransform* transform = 0;
+    ColliAttribute* colliAttribute = 0;
     sphere.mCenter = start;
     sphere.mRadius = radius;
     Vector3 up(0.0f, 1.0f, 0.0f);
     float moveLength = velocity.GetSquareLength();
     Vector3 direction = moveLength > 0.0001f ? velocity.GetNormalize() : up;
     ColliBase* owner = 0;
-    ColliEntry hits[8];
+    ColliResult hits[8];
     Vector3 point(0.0f, 0.0f, 0.0f);
 
     if (moveLength > 0.25f * (radius * radius)) {
-        ColliEntry entry;
+        ColliResult entry;
         Vector3 end = velocity + start;
         if (FindSegmentHit(&entry, start, end, mask | 0x800000, ignore, flag)) {
             velocity = entry.mContact - start;
@@ -312,8 +312,8 @@ int ColliList::FindSphereHit(ColliEntry* result, const Vector3& start, const Vec
                 velocity -= velocity.GetNormalize() * MIN(0.5f * radius, 0.95f * length);
             }
             if (entry.mNormal.Dot(up) > 0.70710677f) {
-                if (entry.mTransform != 0) {
-                    transform = entry.mTransform;
+                if (entry.mAttribute != 0) {
+                    colliAttribute = entry.mAttribute;
                 }
                 if (entry.mOwner != 0 && (entry.mOwner->GetFlags() & 2) != 2) {
                     state |= 1;
@@ -360,7 +360,7 @@ int ColliList::FindSphereHit(ColliEntry* result, const Vector3& start, const Vec
             int index = -1;
             unsigned int nearestType = 4;
             for (int i = 0; i < count; i++) {
-                if ((entries[i].mTransform->GetFlags() & 0x400) == 0x400) {
+                if ((entries[i].mAttribute->GetFlags() & 0x400) == 0x400) {
                     state |= 4;
                     continue;
                 }
@@ -388,7 +388,7 @@ int ColliList::FindSphereHit(ColliEntry* result, const Vector3& start, const Vec
             int isOldWall = 0;
             int second = -1;
             for (int i = 0; i < count; i++) {
-                if ((entries[i].mTransform->GetFlags() & 0x400) == 0x400 || i == index || entries[i].mHitType != 1) {
+                if ((entries[i].mAttribute->GetFlags() & 0x400) == 0x400 || i == index || entries[i].mHitType != 1) {
                     continue;
                 }
                 float distance = GetSquareDistance(last, entries[i].mContact);
@@ -449,18 +449,18 @@ int ColliList::FindSphereHit(ColliEntry* result, const Vector3& start, const Vec
                     Vector3 flat(direction.x, 0.0f, direction.z);
                     if (isOldWall || (flat.GetSquareLength() > 1e-05f &&
                                       flat.GetNormalize().Dot(-middle) >= halfCosine)) {
-                        ColliRay wall;
+                        Line wall;
                         wall.mOrigin = entries[index].mContact;
                         wall.mOrigin.y = 0.0f;
                         wall.mDirection = entries[index].mNormal.Cross(up);
-                        ColliRay otherWall;
+                        Line otherWall;
                         otherWall.mOrigin = entries[second].mContact;
                         otherWall.mOrigin.y = 0.0f;
                         otherWall.mDirection = entries[second].mNormal.Cross(up);
                         Vector3 position = entries[index].mPosition;
                         position.y = 0.0f;
                         if (GetSquareDistance(position, otherWall, 0) < sphere.mRadius * sphere.mRadius) {
-                            ColliSegment line;
+                            Segment line;
                             GetSquareDistance(wall, otherWall, &line);
                             Vector3 corner = (line.mStart + line.mEnd) * 0.5f;
                             Vector3 toWall = wall.mOrigin - corner;
@@ -502,8 +502,8 @@ int ColliList::FindSphereHit(ColliEntry* result, const Vector3& start, const Vec
             }
 
             if (upDot > 0.70710677f) {
-                if (entries[index].mTransform != 0) {
-                    transform = entries[index].mTransform;
+                if (entries[index].mAttribute != 0) {
+                    colliAttribute = entries[index].mAttribute;
                 }
                 if (entries[index].mOwner != 0 && (entries[index].mOwner->GetFlags() & 2) != 2) {
                     state |= 1;
@@ -528,13 +528,13 @@ int ColliList::FindSphereHit(ColliEntry* result, const Vector3& start, const Vec
     Vector3 way = sphere.mCenter - start;
     if (way.GetSquareLength() > 0.25f * (radius * radius)) {
         way.Normalize();
-        ColliEntry entry;
+        ColliResult entry;
         Vector3 end = sphere.mCenter + way * radius;
         if (FindSegmentHit(&entry, start, end, mask | 0x80000000, ignore, flag)) {
             sphere.mCenter = entry.mContact + entry.mContactNormal * radius;
             if (entry.mNormal.Dot(up) > 0.70710677f) {
-                if (entry.mTransform != 0) {
-                    transform = entry.mTransform;
+                if (entry.mAttribute != 0) {
+                    colliAttribute = entry.mAttribute;
                 }
                 if (entry.mOwner != 0 && (entry.mOwner->GetFlags() & 2) != 2) {
                     state |= 1;
@@ -558,7 +558,7 @@ int ColliList::FindSphereHit(ColliEntry* result, const Vector3& start, const Vec
     if (result != 0) {
         result->mPosition = sphere.mCenter;
         result->mContact = sphere.mCenter;
-        result->mTransform = transform;
+        result->mAttribute = colliAttribute;
         result->mFlags = state;
         result->mOwner = owner;
         result->mSurfacePoint = point;
@@ -568,7 +568,7 @@ int ColliList::FindSphereHit(ColliEntry* result, const Vector3& start, const Vec
               (result->mPosition.z - start.z) * (result->mPosition.z - start.z) < limit)) {
             result->mPosition = start;
             result->mContact = start;
-            result->mTransform = 0;
+            result->mAttribute = 0;
             result->mFlags = 0;
             result->mOwner = 0;
             return 0;
@@ -580,7 +580,7 @@ int ColliList::FindSphereHit(ColliEntry* result, const Vector3& start, const Vec
             velocity = sphere.mCenter - start;
             if (velocity.GetSquareLength() > 0.04f * (radius * radius)) {
                 FindSphereHit(result, start, velocity, radius, mask | 0x81000000, ignore, flag);
-                result->mTransform = transform;
+                result->mAttribute = colliAttribute;
                 result->mFlags = state;
                 result->mOwner = owner;
                 result->mSurfacePoint = point;
@@ -592,7 +592,7 @@ int ColliList::FindSphereHit(ColliEntry* result, const Vector3& start, const Vec
 
 int ColliList::FindSegmentHitPosition(Vector3* hit, const Vector3& start, const Vector3& end, unsigned int mask,
                                       const ColliBase* ignore, int flag) {
-    ColliEntry entry;
+    ColliResult entry;
     if (FindSegmentHit(&entry, start, end, mask, ignore, flag) != 0) {
         if (hit != 0) {
             *hit = entry.mPosition;
@@ -602,10 +602,10 @@ int ColliList::FindSegmentHitPosition(Vector3* hit, const Vector3& start, const 
     return 0;
 }
 
-int ColliList::FindSegmentHit(ColliEntry* result, const Vector3& start, const Vector3& end, unsigned int mask,
+int ColliList::FindSegmentHit(ColliResult* result, const Vector3& start, const Vector3& end, unsigned int mask,
                               const ColliBase* ignore, int flag) {
-    ColliEntry* entries = mEntries;
-    ColliSegment segment;
+    ColliResult* entries = mEntries;
+    Segment segment;
     segment.mStart = start;
     segment.mEnd = end;
     Vector3 direction = end - start;

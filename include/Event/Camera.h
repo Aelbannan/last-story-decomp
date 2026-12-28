@@ -19,11 +19,11 @@ class Actor;
 // names are descriptive.
 class Camera : public atn::Camera {
 public:
-    // Place that the camera stands at or looks at: a point beside an actor or on a path. sizeof 0x18, the name is
-    // descriptive.
-    struct Place {
+    // Place that the camera stands at or looks at: a point beside an actor or on a path. sizeof 0x18.
+    // The name is in LastWorld_tools.rso, assigned by elimination.
+    struct Localisation {
         // The caller 0x8055A4A8 passes no path in most modes; the copies of the offset show the parameter by value.
-        Place(Actor* actor = 0, int nodeId = 0, atn::Vector3 offset = atn::constant::VEC3_ZERO, Path* path = 0)
+        Localisation(Actor* actor = 0, int nodeId = 0, atn::Vector3 offset = atn::constant::VEC3_ZERO, Path* path = 0)
             : mActor(actor), mNodeId(nodeId), mOffset(offset), mPath(path) {}
 
         atn::Vector3 GetPosition(float rate) const;  // 0x80112A00, the name is descriptive
@@ -50,9 +50,9 @@ public:
         int mIsAbsolute;         // +0x1C: the animation is the position itself, not a movement
     };
 
-    // Depth of field that the RenderConfig gets (0x801144A8), sizeof 0x24. The name is descriptive.
-    struct Focus {
-        Focus()
+    // Depth of field that the RenderConfig gets (0x801144A8), sizeof 0x24. The name is in LastWorld_tools.rso.
+    struct DOF {
+        DOF()
             : mEnabled(0), mFarStart(0.0f), mFarEnd(0.0f), mNearStart(0.0f), mNearEnd(0.0f), mBlurHeight(1.5f),
               mBlurWidth(1.5f), mFrames(0) {}
 
@@ -84,16 +84,16 @@ public:
     void AddPathPoint(atn::Vector3 position, Path path, int keep);
     // The next functions set the mode.
     // 0x80112F5C, name descriptive: two points
-    void SetTargetMode(const Place& position, const Place& target, int reset, int keep, int curve,
+    void SetTargetMode(const Localisation& position, const Localisation& target, int reset, int keep, int curve,
                        float roll);
     // 0x8011375C, name descriptive: controller
-    void SetFirstPersonMode(const Place& position, int reset, float limitX, float limitY, float speed);
+    void SetFirstPersonMode(const Localisation& position, int reset, float limitX, float limitY, float speed);
     // 0x801139E4, name descriptive: distance to a point
-    void SetZoomMode(const Place& target, int reset, float distance, float roll);
+    void SetZoomMode(const Localisation& target, int reset, float distance, float roll);
     // 0x80113CD4, name descriptive: path
-    void SetPathMode(const Place& position, const Place& target, int curve, int reset, float roll);
+    void SetPathMode(const Localisation& position, const Localisation& target, int curve, int reset, float roll);
     // 0x801140A0, name descriptive: path and controller
-    void SetMovableMode(Path* path, const Place& target, int curve, int reset, float speed, float start,
+    void SetMovableMode(Path* path, const Localisation& target, int curve, int reset, float speed, float start,
                         float roll);
     void EndFocus();               // 0x80114468, name descriptive: turns the depth of field off
     // 0x8011447C, name descriptive: on
@@ -148,10 +148,10 @@ public:
     float mFov;                          // +0x1FC, "fov": set together with mAngleOfView
     float mControlSpeed;                 // +0x200: speed of the controller
     atn::Vector3 mNewPosition;           // +0x204: the place to go to
-    Place mPositionPlace;                // +0x210
+    Localisation mPositionPlace;         // +0x210
     atn::Vector3 mNewTarget;             // +0x228
     atn::Vector3 mLastTarget;            // +0x234: target before the change
-    Place mTargetPlace;                  // +0x240
+    Localisation mTargetPlace;           // +0x240
     float mNewRoll;                      // +0x258
     atn::Vector3 mRotation;              // +0x25C: x and y from the controller, z is the roll
     atn::Vector3 mRotationLimit;         // +0x268
@@ -179,7 +179,7 @@ public:
     atn::Vector3 mUnk3F0;                // +0x3F0
     float mShakeTime;                    // +0x3FC: -1 while it does not shake
     Animation mAnimation;                // +0x400
-    Focus mFocus;                        // +0x420
+    DOF mFocus;                          // +0x420
     atn::Camera mGameCamera;             // +0x444: the camera of the game when the event starts (0x803A11D8)
     float mGameBlendTime;                // +0x638: 0
     float mGameBlendFrames;              // +0x63C: frames of the change from mGameCamera to this camera

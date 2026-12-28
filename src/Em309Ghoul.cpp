@@ -970,7 +970,7 @@ void Em309Ghoul::ControlDead() {
     }
     position.Transform(matrix);
     target.Transform(matrix);
-    atn::ColliEntry entry;
+    atn::ColliResult entry;
     if (gColliList->FindSegmentHit(&entry, target, position, 0x80000008, 0, 0)) {
         position = entry.mContact;
     } else if (mModel.GetMotionFrame(0) > mModel.GetMotionFrame(0)) {
@@ -1187,7 +1187,7 @@ void Em309Ghoul::UpdateDamageRolling() {
         mRollMove.Transform(matrix);
 
         int isHit = 0;
-        atn::ColliEntry entry;
+        atn::ColliResult entry;
         atn::Sphere sphere;
         sphere.mCenter = mPosition;
         sphere.mCenter.y += 16.0f * (1.0f - rate);
@@ -1198,7 +1198,7 @@ void Em309Ghoul::UpdateDamageRolling() {
             atn::SE::Play("SE_EM309_016", entry.mPosition, 1.0f, 0, -1);
             atn::Vector3 direction;
             atn::Vector3 end = sphere.mCenter + mRollMove.GetNormalize() * 50.0f;
-            atn::ColliEntry wall;
+            atn::ColliResult wall;
             if (gColliList->FindSegmentHit(&wall, sphere.mCenter, end, 0x80000000, 0, 0)) {
                 direction = mRollMove;
                 direction.y = 0.0f;

@@ -528,7 +528,7 @@ void Em309GhoulSimple::UpdateAction() {
                     mAction.mIsEnd = 1;
                 } else {
                     atn::Sphere sphere = GetColliSphere(mPosition);
-                    atn::ColliEntry entry;
+                    atn::ColliResult entry;
                     float speed = 10.0f;
                     atn::Vector3 move(mMoveDirection.x * speed, -5.0f, mMoveDirection.z * speed);
                     if (gColliList->FindSphereHit(&entry, sphere.mCenter, move, sphere.mRadius, 0x80020000, 0, 0)) {
@@ -537,7 +537,7 @@ void Em309GhoulSimple::UpdateAction() {
                             atn::SE::Play("SE_EM309_016", entry.mPosition, 1.0f, 0, -1);
                             atn::Vector3 direction;
                             atn::Vector3 end = sphere.mCenter + mMoveDirection * 50.0f;
-                            atn::ColliEntry wall;
+                            atn::ColliResult wall;
                             if (gColliList->FindSegmentHit(&wall, sphere.mCenter, end, 0x80000000, 0, 0)) {
                                 direction = mMoveDirection;
                                 direction.y = 0.0f;

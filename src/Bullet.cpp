@@ -223,7 +223,7 @@ void Bullet::Execute() {
     if (mDistance >= mParam.mSkill->mEffect.mDistance || (mParam.mDistanceMax > 1.0f && mDistance >= mParam.mDistanceMax)) {
         if ((mParam.mSkill->mFlags & db::Skill::FLAG_HIT_AT_END) == db::Skill::FLAG_HIT_AT_END ||
             (mParam.mDistanceMax > 1.0f && mDistance >= mParam.mDistanceMax)) {
-            atn::ColliEntry entry;
+            atn::ColliResult entry;
             entry.mPosition = entry.mContact = mPosition;
             entry.mContactNormal = entry.mNormal = -mVelocity.GetNormalize();
             entry.mHitType = 1;
@@ -281,13 +281,13 @@ void Bullet::CheckHits() {
     if (SkillEffectManager::instance_ != 0 && IsHealMagic(mParam.mSkill) == 0) {
         SkillEffect* effect = SkillEffectManager::GetInstance()->FindEffect(0, 0, 0x400000);
         if (effect != 0 && effect->mOwner != 0 && mOwner != 0 && effect->mOwner->IsSameSide(mOwner, 1) == 0) {
-            atn::ColliSegment segment;
+            atn::Segment segment;
             segment.mStart = mLastPosition;
             segment.mEnd = mPosition;
             atn::Sphere sphere;
             sphere.mCenter = effect->mPosition;
             sphere.mRadius = effect->GetRadius() * 1.1f;
-            atn::ColliEntry entry;
+            atn::ColliResult entry;
             if ((segment.mStart - segment.mEnd).GetSquareLength() > 2.0f &&
                 atn::HitSegmentSphere(&entry, segment, sphere) != 0) {
                 atn::SE::Play(SE_NAMES[4], mOwner->GetPosition(), 0.75f, 0, -1);
@@ -329,7 +329,7 @@ void Bullet::CheckHits() {
     if (mOwner != 0 && mOwner->mType == CharaTask::TYPE_FRIEND && mDistance <= 4.0f * mSpeed) {
         mask |= 0x40000000;
     }
-    atn::ColliEntry entry;
+    atn::ColliResult entry;
     const atn::ColliBase* ignore = &mOwner->mColliCapsule;
     if ((mParam.mSkill->mFlags & db::Skill::FLAG_SLIP) == db::Skill::FLAG_SLIP && mDistance > mSpeed) {
         ignore = 0;
@@ -374,7 +374,7 @@ inline void Bullet::Stick(const atn::Matrix3x4& matrix) {
     mVelocity.Transform(inverse);
 }
 
-void Bullet::HitEntry(const atn::ColliEntry& entry) {
+void Bullet::HitEntry(const atn::ColliResult& entry) {
     atn::Vector3 move = mPosition - mLastPosition;
     atn::Vector3 direction(0.0f, 0.0f, 0.0f);
     if (move.IsZero()) {
@@ -610,7 +610,7 @@ void Bullet::CheckMapHit() {
     if ((mFlags & 2) == 2) {
         mask |= 0x40000000;
     }
-    atn::ColliEntry entry;
+    atn::ColliResult entry;
     if (gColliList->FindSegmentHit(&entry, mLastPosition, mPosition, mask, 0, 0) != 0) {
         BattleTask::Order()->ApplySkillInRange(mOwner, mParam.mSkill, mHitId, mPosition, 0, 30, -1, 1);
         End(1, 0);
@@ -622,7 +622,7 @@ void Bullet::CheckMapHitEffect() {
     if ((mFlags & 2) == 2) {
         mask |= 0x40000000;
     }
-    atn::ColliEntry entry;
+    atn::ColliResult entry;
     if (gColliList->FindSegmentHit(&entry, mLastPosition, mPosition, mask, 0, 0) != 0) {
         mOwnerEffect->PlayLoopEfp(entry.mPosition);
         End(1, 0);

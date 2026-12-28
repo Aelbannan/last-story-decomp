@@ -304,10 +304,10 @@ void EnemyFieldMagician::Damaged(AttackInfo& info, int a) {
             atn::Vector3 end = mPosition;
             start.y += 10.0f;
             end.y += 10.0f;
-            atn::ColliSegment segment;
+            atn::Segment segment;
             segment.mStart = start;
             segment.mEnd = end;
-            atn::ColliEntry* entries = gColliList->GetEntries();
+            atn::ColliResult* entries = gColliList->GetEntries();
             if (mFieldColli[0].Collide2(entries, 0x100, &segment, 0, 0)) {
                 CharaTask* attacker = info.mAttacker;
                 if (attacker->mCtrlMode == CONTROL_MODE_PROGRAM) {

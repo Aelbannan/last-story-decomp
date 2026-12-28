@@ -3,7 +3,7 @@
 #include "atn/ChunkFile.h"
 
 #include "atn/ModelChunk.h"
-#include "atn/MotionChunk.h"
+#include "atn/AnimationChunk.h"
 #include "atn/NodeChunk.h"
 #include "atn/OccluderChunk.h"
 #include "atn/SceneChunk.h"
@@ -26,14 +26,14 @@ struct TextureMapChunk {
     char* mUnk14;         // +0x14
 };
 
-inline void ChunkFile::FixVertices(VertexChunk* vertices) {
-    vertices->mName = FixPointer(vertices->mName);
-    vertices->mLayout = FixPointer(vertices->mLayout);
-    vertices->mPositions = FixPointer(vertices->mPositions);
+inline void ChunkFile::FixStream(StreamChunk* stream) {
+    stream->mName = FixPointer(stream->mName);
+    stream->mLayout = FixPointer(stream->mLayout);
+    stream->mPositions = FixPointer(stream->mPositions);
 }
 
-inline void ChunkFile::FixVertexLayout(VertexLayout* layout) {
-    layout->mPosition = FixPointer(layout->mPosition);
+inline void ChunkFile::FixStreamDescriptor(StreamDescriptorChunk* descriptor) {
+    descriptor->mAttributes = FixPointer(descriptor->mAttributes);
 }
 
 inline void ChunkFile::FixSubMesh(SubMeshChunk* mesh) {
@@ -54,11 +54,11 @@ inline void ChunkFile::FixTextureMap(TextureMapChunk* map) {
     map->mUnk14 = FixPointer(map->mUnk14);
 }
 
-inline void ChunkFile::FixDisplayList(DisplayList* list) {
+inline void ChunkFile::FixDisplayList(DisplayListChunk* list) {
     list->mData = FixPointer(list->mData);
 }
 
-inline void ChunkFile::FixMotion(MotionChunk* motion) {
+inline void ChunkFile::FixAnimation(AnimationChunk* motion) {
     motion->mNodes = FixPointer(motion->mNodes);
     for (int i = 0; i < motion->mNodeCount; i++) {
         motion->mNodes[i] = FixPointer(motion->mNodes[i]);
@@ -67,7 +67,7 @@ inline void ChunkFile::FixMotion(MotionChunk* motion) {
 
 inline void ChunkFile::FixCamera(CameraChunk* camera) {
     camera->mName = FixPointer(camera->mName);
-    MotionCurve* curves = camera->mCurves;
+    AnimationCurve* curves = camera->mCurves;
     for (int i = 0; i < 15; i++) {
         curves[i].mValues = FixPointer(curves[i].mValues);
     }
@@ -75,7 +75,7 @@ inline void ChunkFile::FixCamera(CameraChunk* camera) {
 
 inline void ChunkFile::FixAmbientLight(AmbientLightChunk* light) {
     light->mName = FixPointer(light->mName);
-    MotionCurve* curves = light->mCurves;
+    AnimationCurve* curves = light->mCurves;
     for (int i = 0; i < 4; i++) {
         curves[i].mValues = FixPointer(curves[i].mValues);
     }
@@ -83,7 +83,7 @@ inline void ChunkFile::FixAmbientLight(AmbientLightChunk* light) {
 
 inline void ChunkFile::FixLight(LightChunk* light) {
     light->mName = FixPointer(light->mName);
-    MotionCurve* curves = light->mCurves;
+    AnimationCurve* curves = light->mCurves;
     for (int i = 0; i < 17; i++) {
         curves[i].mValues = FixPointer(curves[i].mValues);
     }
@@ -134,13 +134,13 @@ char* ChunkFile::FixSection(const ChunkHeader* header, char* data) {
         FixModel(header, (ModelChunk*)data);
         break;
     case 'strm':
-        FixVertices((VertexChunk*)data);
+        FixStream((StreamChunk*)data);
         break;
     case 'sdsc':
-        FixVertexLayout((VertexLayout*)data);
+        FixStreamDescriptor((StreamDescriptorChunk*)data);
         break;
     case 'mtrx':
-        FixMatrixPalette(header, (MatrixPalette*)data);
+        FixMatrices(header, (MatrixChunk*)data);
         break;
     case 'mesh':
         FixMesh(header, (MeshChunk*)data);
@@ -164,13 +164,13 @@ char* ChunkFile::FixSection(const ChunkHeader* header, char* data) {
         FixTextureMap((TextureMapChunk*)data);
         break;
     case 'dlst':
-        FixDisplayList((DisplayList*)data);
+        FixDisplayList((DisplayListChunk*)data);
         break;
     case 'anim':
-        FixMotion((MotionChunk*)data);
+        FixAnimation((AnimationChunk*)data);
         break;
     case 'anmn':
-        FixMotionNode(header, (MotionNode*)data);
+        FixAnimationNode(header, (AnimationNodeChunk*)data);
         break;
     case 'camr':
         FixCamera((CameraChunk*)data);
@@ -204,7 +204,7 @@ char* ChunkFile::FixSection(const ChunkHeader* header, char* data) {
     return data + header->mSize;
 }
 
-// Keys of a MotionCurve, with values in the fixed point format of the curve. The names are descriptive.
+// Keys of an AnimationCurve, with values in the fixed point format of the curve. The names are descriptive.
 struct LinearKey {
     short mFrame;  // +0x00
     short mValue;  // +0x02
@@ -265,7 +265,7 @@ asm float HermitePS(register const short* start, register const short* end, regi
     blr
 }
 
-float CalcCurveValue(const MotionCurve* curve, short* lastKey, float frame) {
+float CalcCurveValue(const AnimationCurve* curve, short* lastKey, float frame) {
     if (curve->mType == 0) {
         return curve->mValues[0];
     }

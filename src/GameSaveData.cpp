@@ -219,19 +219,19 @@ void GameSceneSaveData::LoadMap() {
         if (mMapParts[i].mName == 0) {
             break;
         }
-        if ((mMapParts[i].mFlags & GameEventScript::MapPartsState::FLAG_SET0) ==
-            GameEventScript::MapPartsState::FLAG_SET0) {
+        if ((mMapParts[i].mFlags & GameEventScript::MapPartsInfo::FLAG_SET0) ==
+            GameEventScript::MapPartsInfo::FLAG_SET0) {
             scene->mMap->SetPartsVisible(mMapParts[i].mName,
-                                         mMapParts[i].mFlags & GameEventScript::MapPartsState::FLAG_VALUE0);
+                                         mMapParts[i].mFlags & GameEventScript::MapPartsInfo::FLAG_VALUE0);
         }
-        if ((mMapParts[i].mFlags & GameEventScript::MapPartsState::FLAG_SET1) ==
-            GameEventScript::MapPartsState::FLAG_SET1) {
+        if ((mMapParts[i].mFlags & GameEventScript::MapPartsInfo::FLAG_SET1) ==
+            GameEventScript::MapPartsInfo::FLAG_SET1) {
             MapPartsLocatorSet* parts =
                 static_cast<MapPartsLocatorSet*>(scene->mMap->FindParts(4, mMapParts[i].mName));
             if (parts != 0) {
                 int flags = parts->GetModelFlags();
-                if ((mMapParts[i].mFlags & GameEventScript::MapPartsState::FLAG_VALUE1) ==
-                    GameEventScript::MapPartsState::FLAG_VALUE1) {
+                if ((mMapParts[i].mFlags & GameEventScript::MapPartsInfo::FLAG_VALUE1) ==
+                    GameEventScript::MapPartsInfo::FLAG_VALUE1) {
                     flags |= 0x400;
                 } else {
                     flags &= ~0x400;
@@ -743,7 +743,7 @@ void InventorySaveData::Load() {
 bool InventorySaveData::GetEquipData(MP::EquipData& data, int charaId, int slot) const {
     int no = db::GetPlayerTypeFromCharaId(charaId);
     if (0 <= no && no < Inventory::PARTY_MAX) {
-        const Inventory::Equipment& equipment = mEquipment[no];
+        const PlayerEquipInfo& equipment = mEquipment[no];
         data.mSlot = slot;
         data.mBase.mNumber = equipment.mArmor[slot].mNumber;
         data.mBase.mHasColors = 0;
@@ -807,7 +807,7 @@ int InventorySaveData::GetItemNumAll(int itemId) const {
     }
     if (db::IsWeaponItemId(itemId)) {
         for (int i = 0; i < Inventory::PARTY_MAX; i++) {
-            const Inventory::Equipment& equipment = mEquipment[i];
+            const PlayerEquipInfo& equipment = mEquipment[i];
             for (int j = 0; j < 2; j++) {
                 const ArmsParam* weapon = GetArmsParam(0, equipment.mWeapon[j].mNumber);
                 if (i == 0 && j == 1) {
@@ -821,7 +821,7 @@ int InventorySaveData::GetItemNumAll(int itemId) const {
     }
     if (db::IsArmorItemId(itemId)) {
         for (int i = 0; i < Inventory::PARTY_MAX; i++) {
-            const Inventory::Equipment& equipment = mEquipment[i];
+            const PlayerEquipInfo& equipment = mEquipment[i];
             for (int j = 0; j < 2; j++) {
                 const EquipParam* armor = db::GetEquipParam(j, equipment.mArmor[j].mNumber);
                 if (armor != 0 && itemId == db::GetItemIdByArmor(armor)) {

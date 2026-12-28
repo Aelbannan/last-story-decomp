@@ -16,7 +16,7 @@ class LoadModel : public LoadCore {
 public:
     // Arrays of one mesh, sizeof 0x144 (0x8047614C): one for each attribute and the end. The name is descriptive.
     struct MeshArrays {
-        VertexArray mArrays[27];
+        StreamArrayDesc mArrays[27];
     };
 
     explicit LoadModel(const char* name) : LoadCore(name), mChunk(0), mOccluderChunk(0), mOccluderTree(0), mHasColors(0) {}

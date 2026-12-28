@@ -2,7 +2,7 @@
 
 #include "atn/Crc.h"
 #include "atn/MotionBuffer.h"
-#include "atn/MotionChunk.h"
+#include "atn/AnimationChunk.h"
 
 namespace atn {
 
@@ -28,7 +28,7 @@ int Motion::IsLoading() {
 int Motion::CalcNodeByName(MotionBuffer* buffer, const char* name, short* lastFrame, float frame) const {
     unsigned int nameCrc = crc32(name);
     for (int i = 0; i < mChunk->mNodeCount; i++) {
-        const MotionNode* node = mChunk->mNodes[i];
+        const AnimationNodeChunk* node = mChunk->mNodes[i];
         if (node->mNameCrc == nameCrc) {
             CalcNode(buffer, node, lastFrame, frame);
             return 1;
@@ -38,9 +38,9 @@ int Motion::CalcNodeByName(MotionBuffer* buffer, const char* name, short* lastFr
 }
 
 int Motion::CalcNodeByCrc(MotionBuffer* buffer, unsigned int nameCrc, short* lastFrame, float frame) const {
-    const MotionChunk* chunk = mChunk;
+    const AnimationChunk* chunk = mChunk;
     for (int i = 0; i < chunk->mNodeCount; i++) {
-        const MotionNode* node = chunk->mNodes[i];
+        const AnimationNodeChunk* node = chunk->mNodes[i];
         if (node->mNameCrc == nameCrc) {
             CalcNode(buffer, node, lastFrame, frame);
             return 1;
@@ -52,7 +52,7 @@ int Motion::CalcNodeByCrc(MotionBuffer* buffer, unsigned int nameCrc, short* las
 int Motion::FindNode(unsigned int nameCrc, int firstNo) const {
     if (mChunk != 0) {
         for (int i = firstNo; i < mChunk->mNodeCount; i++) {
-            const MotionNode* node = mChunk->mNodes[i];
+            const AnimationNodeChunk* node = mChunk->mNodes[i];
             if (node->mNameCrc == nameCrc) {
                 return i;
             }
@@ -65,22 +65,22 @@ void Motion::CalcNode(MotionBuffer* buffer, int curveNo, short* lastFrame, float
     CalcNode(buffer, mChunk->mNodes[curveNo], lastFrame, frame);
 }
 
-void Motion::CalcNode(MotionBuffer* buffer, const MotionNode* node, short* lastFrame, float frame) const {
+void Motion::CalcNode(MotionBuffer* buffer, const AnimationNodeChunk* node, short* lastFrame, float frame) const {
     int curveNo = 0;
     int frameNo = 0;
-    if (node->mFlags & MotionNode::HAS_SCALE) {
+    if (node->mFlags & AnimationNodeChunk::HAS_SCALE) {
         buffer->mScale.x = CalcCurveValue(node->GetCurve(curveNo++), &lastFrame[frameNo++], frame);
         buffer->mScale.y = CalcCurveValue(node->GetCurve(curveNo++), &lastFrame[frameNo++], frame);
         buffer->mScale.z = CalcCurveValue(node->GetCurve(curveNo++), &lastFrame[frameNo++], frame);
     }
-    if (node->mFlags & MotionNode::HAS_ROTATION) {
+    if (node->mFlags & AnimationNodeChunk::HAS_ROTATION) {
         Vector3 rotation;
         rotation.x = CalcCurveValue(node->GetCurve(curveNo++), &lastFrame[frameNo++], frame);
         rotation.y = CalcCurveValue(node->GetCurve(curveNo++), &lastFrame[frameNo++], frame);
         rotation.z = CalcCurveValue(node->GetCurve(curveNo++), &lastFrame[frameNo++], frame);
         buffer->mRotation = EulerQuaternion(rotation);
     }
-    if (node->mFlags & MotionNode::HAS_TRANSLATION) {
+    if (node->mFlags & AnimationNodeChunk::HAS_TRANSLATION) {
         buffer->mTranslation.x = CalcCurveValue(node->GetCurve(curveNo++), &lastFrame[frameNo++], frame);
         buffer->mTranslation.y = CalcCurveValue(node->GetCurve(curveNo++), &lastFrame[frameNo++], frame);
         buffer->mTranslation.z = CalcCurveValue(node->GetCurve(curveNo++), &lastFrame[frameNo++], frame);

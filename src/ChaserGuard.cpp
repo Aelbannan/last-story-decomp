@@ -426,7 +426,7 @@ void ChaserGuard::SetState(State state) {
                     end = position;
                     start.y += 5.0f;
                     end.y += 5.0f;
-                    atn::ColliEntry entry;
+                    atn::ColliResult entry;
                     if (!gColliList->FindSegmentHit(&entry, start, end, 0x80000000, 0, 0)) {
                         mGatherPosition = position - direction * 5.0f;
                         break;
@@ -504,7 +504,7 @@ bool ChaserGuard::CheckPlayer() {
         atn::Vector3 front(0.0f, 0.0f, 1.0f);
         front.Transform(atn::RotMatrixY(mRotation.y + mSightControl.mRotation.y));
         if ((float)acos(front.GetNormalize().Dot(direction)) < 0.5f * Config::instance_->mChase.mVisAngle) {
-            atn::ColliEntry entry;
+            atn::ColliResult entry;
             result = !gColliList->FindSegmentHit(&entry, start, end, 0x80000000, 0, 0);
             if (Config::instance_->mChase.mDrawDebugInfo != 0) {
                 if (!result) {

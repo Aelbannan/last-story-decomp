@@ -12,8 +12,8 @@ class Layer2D : public IRenderLayer {
 public:
     explicit Layer2D(const char* name) : IRenderLayer(name, -1, -1) {}
     virtual ~Layer2D() {}                    // slot 0 0x800B2E5C
-    virtual void Prepare(RenderNode* list) {}  // slot 2 0x800B3228
-    virtual void Render(RenderNode* list);   // slot 3 0x800B3464
+    virtual void Prepare(RenderCommand* list) {}  // slot 2 0x800B3228
+    virtual void Render(RenderCommand* list);  // slot 3 0x800B3464
     virtual void Begin();                    // slot 5 0x800B34C0
     virtual void End();                      // slot 6 0x800B35F4
 };

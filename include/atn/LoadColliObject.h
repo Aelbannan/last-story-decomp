@@ -4,10 +4,11 @@
 #include "atn/LoadCore.h"
 #include "atn/Sphere.h"
 
+struct HC_COLLI_OBJECT;
+
 namespace atn {
 
 struct ColliNode;
-struct ColliObjectData;
 class Matrix3x4;
 
 class LoadColliObject : public LoadCore {
@@ -22,7 +23,7 @@ private:
 
 public:
 
-    ColliObjectData* mObjectData;  // +0x5C
+    HC_COLLI_OBJECT* mObjectData;  // +0x5C
     Sphere mBound;                 // +0x60: calculated by 0x80472424
 };
 

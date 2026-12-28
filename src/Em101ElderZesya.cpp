@@ -705,7 +705,7 @@ void Em101ElderZesya::UpdateThunder() {
         mThunderPosition = mAIData.mTarget->mPosition;
         atn::Vector3 start = mThunderPosition + atn::Vector3(0.0f, 1.0f, 0.0f);
         atn::Vector3 end = mThunderPosition + atn::Vector3(0.0f, -100.0f, 0.0f);
-        atn::ColliEntry entry;
+        atn::ColliResult entry;
         if (gColliList->FindSegmentHit(&entry, start, end, 0x80000000, 0, 0)) {
             mThunderPosition = entry.mPosition;
         }
@@ -760,7 +760,7 @@ void Em101ElderZesya::AppearAtNextPoint() {
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 0x1EA, 0.0f, 0, 0, 0.1f, 1);
     GetWarpPosition(mWarpPosition, mWarpRotationY);
-    atn::ColliEntry entry;
+    atn::ColliResult entry;
     mPosition = mWarpPosition;
     atn::Vector3 end = atn::Vector3(0.0f, -100.0f, 0.0f) + mWarpPosition;
     if (gColliList->FindSegmentHit(&entry, mWarpPosition, end, 0x80000000, &mColliCapsule, 0)) {

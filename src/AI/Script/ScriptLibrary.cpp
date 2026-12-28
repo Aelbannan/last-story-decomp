@@ -462,7 +462,7 @@ int HasSkillInSlot(const CharaTask* chara, int slot) {
 float GetWeaponRange(const CharaTask* chara) {
     float result = 0.0f;
     if (chara != 0 && chara->mMainArms != 0) {
-        const AiParam* aiParam = chara->mAiParam;
+        const db::AITable* aiParam = chara->mAiParam;
         if (aiParam != 0) {
             switch (chara->mMainArms->mParam->mCategory) {
                 case 0:

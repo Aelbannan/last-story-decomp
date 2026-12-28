@@ -160,7 +160,7 @@ void Camera::SetPathRate(float rate) {
 }
 
 // 0x80112A00
-atn::Vector3 Camera::Place::GetPosition(float rate) const {
+atn::Vector3 Camera::Localisation::GetPosition(float rate) const {
     if (mPath != 0) {
         return mPath->GetPosition(rate);
     }
@@ -200,7 +200,7 @@ void Camera::AddPathPoint(atn::Vector3 position, Path path, int keep) {
 }
 
 // 0x80112F5C
-void Camera::SetTargetMode(const Place& position, const Place& target, int reset, int keep, int curve, float roll) {
+void Camera::SetTargetMode(const Localisation& position, const Localisation& target, int reset, int keep, int curve, float roll) {
     StartTransition(reset);
     mPathCurve = Manager::GetInstance()->AddMoveCurve(curve);
     mMode = 1;
@@ -220,7 +220,7 @@ void Camera::SetTargetMode(const Place& position, const Place& target, int reset
 }
 
 // 0x8011375C
-void Camera::SetFirstPersonMode(const Place& position, int reset, float limitX, float limitY, float speed) {
+void Camera::SetFirstPersonMode(const Localisation& position, int reset, float limitX, float limitY, float speed) {
     StartTransition(reset);
     mMode = 2;
     mPositionPlace = position;
@@ -236,7 +236,7 @@ void Camera::SetFirstPersonMode(const Place& position, int reset, float limitX, 
 }
 
 // 0x801139E4
-void Camera::SetZoomMode(const Place& target, int reset, float distance, float roll) {
+void Camera::SetZoomMode(const Localisation& target, int reset, float distance, float roll) {
     StartTransition(reset);
     mMode = 3;
     mTargetPlace = target;
@@ -249,7 +249,7 @@ void Camera::SetZoomMode(const Place& target, int reset, float distance, float r
 }
 
 // 0x80113CD4
-void Camera::SetPathMode(const Place& position, const Place& target, int curve, int reset, float roll) {
+void Camera::SetPathMode(const Localisation& position, const Localisation& target, int curve, int reset, float roll) {
     StartTransition(reset);
     mPathCurve = Manager::s_Instance->AddMoveCurve(curve);
     mMode = 4;
@@ -266,7 +266,7 @@ void Camera::SetPathMode(const Place& position, const Place& target, int curve, 
 }
 
 // 0x801140A0
-void Camera::SetMovableMode(Path* path, const Place& target, int curve, int reset, float speed, float start,
+void Camera::SetMovableMode(Path* path, const Localisation& target, int curve, int reset, float speed, float start,
                             float roll) {
     StartTransition(reset);
     mPathCurve = Manager::s_Instance->AddMoveCurve(curve);

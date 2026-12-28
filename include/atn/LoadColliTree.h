@@ -3,9 +3,10 @@
 
 #include "atn/LoadCore.h"
 
+struct HC_COLLI_OCT_TREE_IMAGE;
+
 namespace atn {
 
-struct ColliTreeData;
 
 class LoadColliTree : public LoadCore {
 public:
@@ -13,7 +14,7 @@ public:
     virtual ~LoadColliTree();
     virtual void Setup();
 
-    ColliTreeData* mTreeData; // +0x5C
+    HC_COLLI_OCT_TREE_IMAGE* mTreeData; // +0x5C
 };
 
 } // namespace atn

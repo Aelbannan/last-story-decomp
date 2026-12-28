@@ -90,7 +90,7 @@ void RandomItem::Start() {
             sphere.mRadius = 0.5f * point.mRadius;
             for (unsigned int j = 0; j < area.mBoxes.size(); j++) {
                 const LocBox& box = area.mBoxes[j];
-                atn::ColliBoxBound bound;
+                atn::Box bound;
                 bound.mMatrix.SetIdentity();
                 bound.mMatrix.RotateY(box.mRotation);
                 bound.mMatrix.SetTranslation(box.mPosition + atn::Vector3(0.0f, box.mHalfSize.y, 0.0f));
@@ -224,7 +224,7 @@ void RandomItem::FindPlayerArea() {
         ItemArea& area = mAreas[i];
         for (unsigned int j = 0; j < area.mBoxes.size(); j++) {
             const LocBox& box = area.mBoxes[j];
-            atn::ColliBoxBound bound;
+            atn::Box bound;
             bound.mMatrix.SetIdentity();
             bound.mMatrix.RotateY(box.mRotation);
             bound.mMatrix.SetTranslation(box.mPosition + atn::Vector3(0.0f, box.mHalfSize.y, 0.0f));
@@ -275,7 +275,7 @@ void RandomItem::UpdateItem() {
             break;
         }
         if (CanCatch(camera)) {
-            atn::ColliSegment line;
+            atn::Segment line;
             line.mStart = camera.mCamera.GetPosition();
             line.mEnd = camera.mCamera.GetTarget();
             line.mEnd -= line.mStart;

@@ -271,7 +271,7 @@ int ActionCheck::Update(Action* action) {
         Manager::s_Instance->ShowSeek(1);
         Manager::s_Instance->mTargetSphere = sphere;
         atn::RenderManager::instance_->mUseCameraPosition = 1;
-        atn::ColliSegment segment;
+        atn::Segment segment;
         segment.mStart = Manager::s_Instance->GetActiveCamera()->mPosition;
         segment.mEnd = Manager::s_Instance->GetActiveCamera()->mTarget;
         segment.mEnd -= segment.mStart;

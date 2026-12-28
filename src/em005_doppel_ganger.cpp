@@ -868,7 +868,7 @@ int ControlCall::Execute() {
                     atn::Vector3 end = command.mPosition;
                     start.y += 10.0f;
                     end.y += 10.0f;
-                    atn::ColliEntry entry;
+                    atn::ColliResult entry;
                     if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, start, end,
                                                                   enemy->GetColliMask() | 0x80000000, 0, 0)) {
                         command.mPosition = entry.mContact;

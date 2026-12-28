@@ -14,11 +14,12 @@ namespace atn {
 class Task;
 
 // Settings that several sounds share. SoundManager has them for each player, category and scope and shows them in the
-// debug menu (0x800D1430), which has the names of the members. The class name is descriptive. sizeof 0x18.
-class SoundParam {
+// debug menu (0x800D1430), which has the names of the members. The class name is in LastWorld_tools.rso, assigned by
+// elimination; its PlayerParam, CategoryParam and ScopeParam are probably derived from it. sizeof 0x18.
+class ParamBase {
 public:
-    SoundParam() : mId(-1), mMute(0), mVolume(1.0f), mPitch(1.0f), mLpf(0.0f), mFxSend(1.0f) {}
-    explicit SoundParam(int id) : mId(id), mMute(0), mVolume(1.0f), mPitch(1.0f), mLpf(0.0f), mFxSend(1.0f) {}
+    ParamBase() : mId(-1), mMute(0), mVolume(1.0f), mPitch(1.0f), mLpf(0.0f), mFxSend(1.0f) {}
+    explicit ParamBase(int id) : mId(id), mMute(0), mVolume(1.0f), mPitch(1.0f), mLpf(0.0f), mFxSend(1.0f) {}
 
     // Inlined in 0x800CA144; the name is descriptive.
     float GetVolume() const { return mMute == 0 ? mVolume : 0.0f; }
@@ -48,10 +49,10 @@ public:
     int mStartOffset;                // +0x84: in ms
 };
 
-// Position and range of a sound for Sound3dEngine, which gets it as the user parameter of the actor. The name is
-// descriptive. sizeof 0x14.
-struct Sound3dParam {
-    Sound3dParam() : mIs3d(0), mPosition(0.0f, 0.0f, 0.0f), mDistance(0.0f) {}
+// Position and range of a sound for Sound3dEngine, which gets it as the user parameter of the actor. The name is in
+// LastWorld_tools.rso, assigned by elimination. sizeof 0x14.
+struct Calc3dParam {
+    Calc3dParam() : mIs3d(0), mPosition(0.0f, 0.0f, 0.0f), mDistance(0.0f) {}
 
     int mIs3d;          // +0x00
     Vector3 mPosition;  // +0x04
@@ -205,9 +206,9 @@ public:
     unsigned int mFlags;             // +0x9C: bit 2 is returned by 0x800CB4A4
     int mPaused;                     // +0xA0
     int mRefCount;                   // +0xA4: number of handles
-    const SoundParam* mPlayerParam;  // +0xA8: of the player
-    const SoundParam* mCategoryParam;  // +0xAC: of the category
-    const SoundParam* mScopeParam;   // +0xB0: of the scope
+    const ParamBase* mPlayerParam;   // +0xA8: of the player
+    const ParamBase* mCategoryParam;  // +0xAC: of the category
+    const ParamBase* mScopeParam;    // +0xB0: of the scope
     const void* mOwner;              // +0xB4: owner that stops all its sounds with SoundManager::StopOwner
     float mVolume;                   // +0xB8
     float mPitch;                    // +0xBC
@@ -216,7 +217,7 @@ public:
     int mFilterType;                 // +0xC8
     float mFilterValue;              // +0xCC
     int mStartOffset;                // +0xD0: in ms
-    Sound3dParam m3dParam;           // +0xD4
+    Calc3dParam m3dParam;            // +0xD4
     int mAllowSilent;                // +0xE8: set if the sound may start without being heard (0x800D0AB0)
     SoundFader mPitchFader;          // +0xEC
     SoundFader mLpfFader;            // +0x10C

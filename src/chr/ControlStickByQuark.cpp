@@ -478,7 +478,7 @@ int ControlThrustForGhoul::Execute() {
             atn::Vector3 start(mOwner->GetPosition());
             start.y += 10.0f;
             atn::Vector3 end(start + move);
-            atn::ColliEntry entry;
+            atn::ColliResult entry;
             if (gColliList->FindSegmentHit(&entry, start, end, 0x80000000, 0, 0)) {
                 move = mOwner->GetFront() * -25.0f;
                 move.Transform(atn::RotMatrixY(0.9424779f));
@@ -829,7 +829,7 @@ int ControlMatHoldDamage::Execute() {
     if (model.GetMotionFrame(0) < 64.0f) {
         atn::Vector3 move(0.0f, Config::instance_->GetGravity(), -0.46875f);
         move.Transform(atn::EulerMatrix(owner->mRotation));
-        atn::ColliEntry entry;
+        atn::ColliResult entry;
         atn::Sphere sphere(mOwner->GetColliSphere(mOwner->mPosition));
         atn::ColliList::GetInstance()->FindSphereHit(&entry, sphere.mCenter, move, sphere.mRadius, 0x80000000, mOwner->GetColliCapsule(), 0);
         atn::Vector3 position;
@@ -1087,7 +1087,7 @@ ControlThrownSkelton::ControlThrownSkelton(CharaTask* owner, const atn::Vector3&
 }
 
 int ControlThrownSkelton::Execute() {
-    atn::ColliEntry entry;
+    atn::ColliResult entry;
     atn::Vector3 start(mOwner->GetPosition() + mDirection * 5.0f);
     atn::Vector3 end(mOwner->GetPosition() + mDirection * 30.0f);
     if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, start, end, mOwner->GetColliMask(), mOwner->GetColliCapsule(), 0)) {
@@ -1686,7 +1686,7 @@ int ControlReflectLaser::Execute() {
                 mDirection.Transform(atn::EulerMatrix(rotation));
             }
         }
-        atn::ColliEntry entry;
+        atn::ColliResult entry;
         atn::Vector3 start(position);
         atn::Vector3 goal(position + mDirection * 1000.0f);
         if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, start, goal, 6, mOwner->GetColliCapsule(), 0) && entry.mOwner != 0 &&

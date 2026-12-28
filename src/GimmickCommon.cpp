@@ -616,7 +616,7 @@ void GimmickCommon::SetGimmickState(int state) {
     }
 }
 
-void GimmickCommon::SetLightMap(atn::Texture* lightMap, const atn::Locator* locator) {
+void GimmickCommon::SetLightMap(atn::Texture* lightMap, const atn::LocatorNode* locator) {
     mLightMap = lightMap;
     mLocator = locator;
 }

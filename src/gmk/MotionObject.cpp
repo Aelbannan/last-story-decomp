@@ -143,14 +143,14 @@ void MotionObject::LoopExecute() {
     }
     if (model != 0 && PlayerManager::instance_ != 0 && colli.mObject != 0 && mMovePlayer[mState] != 0 &&
         model->GetMotionFrame(0) < model->GetMotionEndFrame(0)) {
-        atn::ColliSegment line;
+        atn::Segment line;
         for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
             atn::Vector3 pos = player->mPosition;
             line.mStart = pos;
             line.mEnd = pos;
             line.mStart.y += 10.0f;
             line.mEnd.y -= 10.0f;
-            atn::ColliEntry entry;
+            atn::ColliResult entry;
             if (gColliList->FindSegmentHit(&entry, line.mStart, line.mEnd, 0x80000000, 0, 0) != 0 &&
                 entry.mOwner == colli.mObject) {
                 player->mPosition = entry.mContact;

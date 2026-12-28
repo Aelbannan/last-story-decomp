@@ -825,7 +825,7 @@ bool EnemyQuarkFirst::SetDashPositions() {
     float length = direction.GetLength();
     if (length > 12.0f) {
         direction.Normalize();
-        atn::ColliEntry entry;
+        atn::ColliResult entry;
         atn::Vector3 start = mPosition;
         start.y += 5.0f;
         atn::Vector3 end = start;

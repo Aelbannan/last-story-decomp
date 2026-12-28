@@ -593,7 +593,7 @@ void EnvSeManager::UpdateSound(int index) {
 }
 
 void EnvSeManager::ChangeVolume(float volume, int frame) {
-    const atn::SoundParam* param = atn::SoundManager::instance_->fn_800CFDC8(2);
+    const atn::ParamBase* param = atn::SoundManager::instance_->fn_800CFDC8(2);
     mNormalVolume = param != 0 ? param->mVolume : 0.0f;
     if (GameTask::instance_ != 0 && GameTask::instance_->GetCurrentMap() != 0) {
         MapTask* map = GameTask::instance_->GetCurrentMap();

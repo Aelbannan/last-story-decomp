@@ -68,7 +68,7 @@ private:
     void LoadAttr(unsigned int index, int attrId);  // 0x80183FFC
 
     // 0x80184864: attribute id of the ground below the character or one of its nodes, -1 if none.
-    int CheckAttr(atn::ColliEntry* result, const CharaTask* chara, int useNode, unsigned int nodeCrc);
+    int CheckAttr(atn::ColliResult* result, const CharaTask* chara, int useNode, unsigned int nodeCrc);
 
     void LoadAllAttrs() {
         for (unsigned int i = 0; i < mAttrs.size(); i++) {

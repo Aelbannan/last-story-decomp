@@ -140,7 +140,7 @@ void FlamingArrow::LoopExecute() {
             mArrows[i].mVelocity.y += Config::Order()->GetGravity();
             atn::Vector3 start(mArrows[i].mPosition);
             atn::Vector3 end(mArrows[i].mPosition + mArrows[i].mVelocity);
-            atn::ColliEntry entry;
+            atn::ColliResult entry;
             if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, start, end, 0x80000004, 0, 0) != 0) {
                 mArrows[i].mPosition = entry.mContact;
                 mArrows[i].mState = 2;

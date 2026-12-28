@@ -617,7 +617,7 @@ void LastCocoonQuadruped::TurnAndMove(float speed, const atn::Vector3& rotation,
     }
 
     atn::Vector3 oldPosition = position;
-    atn::ColliEntry entry;
+    atn::ColliResult entry;
     int rotate = 1;  // never changed
     atn::Sphere sphere = GetColliSphere(position);
     unsigned int mask = a != 0 ? 0x80000000 : 0;
@@ -940,7 +940,7 @@ void LastCocoonQuadruped::UpdateAction7() {
 void LastCocoonQuadruped::UpdateAction8() {
     if (mModel.GetMotionFrame(0) >= 5.0f) {
         StartAction9();
-        atn::ColliEntry entry;
+        atn::ColliResult entry;
         mPosition = mEscapePosition;
         atn::Vector3 down(0.0f, -1000.0f, 0.0f);
         if (gColliList->FindSegmentHit(&entry, mEscapePosition, down + mEscapePosition, 0x20000000, &mColliCapsule, 0)) {
@@ -1003,10 +1003,10 @@ void LastCocoonQuadruped::UpdateAction12() {
         return;
     }
     if (mActionTimer < 24) {
-        atn::ColliEntry entry;
+        atn::ColliResult entry;
         atn::Vector3 move = mMoveVector;
         move.y += -98.1f / (Config::instance_->mFrameRate * Config::instance_->mFrameRate);
-        atn::ColliEntry wallEntry;  // not used
+        atn::ColliResult wallEntry;  // not used
         atn::Sphere sphere = GetColliSphere(mPosition);
         sphere.mRadius += 30.0f;
         sphere.mCenter.y += 30.0f;
@@ -1021,10 +1021,10 @@ void LastCocoonQuadruped::UpdateAction12() {
         int hitId = BattleTask::instance_->GetHitId();
         BattleTask::instance_->Attack(0, 0, this, db::GetSkill(0x5B5), hitId, rotationY, 30, -1);
     } else {
-        atn::ColliEntry entry;
+        atn::ColliResult entry;
         atn::Vector3 move(0.0f, -98.1f / (Config::instance_->mFrameRate * Config::instance_->mFrameRate), 1.0f);
         move.Transform(atn::EulerMatrix(mRotation));
-        atn::ColliEntry wallEntry;  // not used
+        atn::ColliResult wallEntry;  // not used
         atn::Sphere sphere = GetColliSphere(mPosition);
         sphere.mRadius += 30.0f;
         sphere.mCenter.y += 30.0f;
@@ -1288,7 +1288,7 @@ bool LastCocoonQuadruped::FindEscapePosition(int* count, atn::Vector3* position,
                 atn::Vector3 start = player->mPosition;
                 start.y += 20.0f;
                 atn::Vector3 end = start + direction * 1000.0f;
-                atn::ColliEntry entry;
+                atn::ColliResult entry;
                 if (gColliList->FindSegmentHit(&entry, start, end, 0, &player->mColliCapsule, 0) &&
                     (entry.mOwner->GetFlags() & 2) == 2 && entry.mOwner->GetOwner() == this) {
                     attackPosition = mPosition;
@@ -1322,7 +1322,7 @@ bool LastCocoonQuadruped::FindEscapePosition(int* count, atn::Vector3* position,
 
 void LastCocoonQuadruped::FindSidePosition(atn::Vector3* position, float* rotationY, const atn::Vector3& center,
                                            float angle, float length) {
-    atn::ColliEntry entry;
+    atn::ColliResult entry;
     atn::Vector3 move(0.0f, 0.0f, length);
     atn::Vector3 start = center;
     start.y += mColliSphere.mRadius;

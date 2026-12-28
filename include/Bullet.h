@@ -13,7 +13,7 @@ struct SkillEffect;
 namespace atn {
 class EffFile;
 class EfpFile;
-struct ColliEntry;
+struct ColliResult;
 }  // namespace atn
 
 namespace db {
@@ -117,7 +117,7 @@ protected:
 
     // What the bullet hits on its way since the frame before.
     void CheckHits();                                // 0x801100A0, name descriptive: characters, gimmicks and the map
-    void HitEntry(const atn::ColliEntry& entry);     // 0x80110858, name descriptive: the hit itself
+    void HitEntry(const atn::ColliResult& entry);    // 0x80110858, name descriptive: the hit itself
     void CheckMapHit();                              // 0x801120B0, name descriptive: only the map, for skills of type 6
     void CheckMapHitEffect();                        // 0x80112174, name descriptive: only the map, for a skill effect
 

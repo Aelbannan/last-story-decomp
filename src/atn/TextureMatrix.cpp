@@ -3,6 +3,7 @@
 
 #include "atn/Camera.h"
 #include "atn/Light.h"
+#include "atn/Material.h"
 #include "atn/MatrixUtil.h"
 #include "atn/RenderManager.h"
 #include "atn/Scene.h"
@@ -74,7 +75,7 @@ Matrix3x4 CalcProjectionMatrix(int kind, int cameraNo, int arg2, const Sphere* s
     Matrix3x4 result;
     result.SetIdentity();
     switch (kind) {
-    case 1: {
+    case TEX_MATRIX_MAPPING_ENVIRONMENT: {
         Matrix3x4 texture;
         texture.SetIdentity();
         texture.m[0][0] = 0.5f;

@@ -19,7 +19,7 @@ public:
     static EnvSeBox* SetTask(atn::Task* parent, int index);  // 0x803626A8, name descriptive
 
 private:
-    atn::ColliBoxBound mBox;  // +0x64, half size, rotation about y and centre
+    atn::Box mBox;            // +0x64, half size, rotation about y and centre
     float mRadius;            // +0xA0, length of mBox.mHalfSize (0x8036290C)
 };
 

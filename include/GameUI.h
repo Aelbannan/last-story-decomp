@@ -512,7 +512,7 @@ public:
     int mIsNewSkillListed;                                    // +0x1120, mNewSkills is filled
     int mNewSkillIndex;                                       // +0x1124, index in mNewSkills
     int mNewSkillFrame;                                       // +0x1128, frames of mResultNewSkill
-    int mIsResultKept;                                        // +0x112C, holds mResultFrame before its end; set each frame by FinishCamera
+    int mIsResultKept;                                        // +0x112C, holds mResultFrame before its end; set each frame by GameActionCamera
     atn::static_vector<const db::SkillGrowth*, 3> mNewSkills;     // +0x1130, new skills
     atn::D2A_Task* mWeakpointOpen;                            // +0x1140
     atn::D2A_Task* mWeakpointLoop;                            // +0x1144

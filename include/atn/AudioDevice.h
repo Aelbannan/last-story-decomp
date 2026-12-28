@@ -32,10 +32,11 @@ class SoundCore;
 // Member names without a source in their comment are descriptive.
 class AudioDevice {
 public:
-    // Group of the sound archive that is loaded into a heap, sizeof 0x54. The names are descriptive.
-    struct Group {
+    // Group of the sound archive that is loaded into a heap, sizeof 0x54. The type name is in LastWorld_tools.rso
+    // (SimpleVector<>), those of the members are descriptive.
+    struct LoadBankQueue {
         // 0x800465E8
-        Group() : mId(0), mRefCount(1), mHeapLevel(0), mState(0), mIsReading(0), mData(0), mWaveData(0) {}
+        LoadBankQueue() : mId(0), mRefCount(1), mHeapLevel(0), mState(0), mIsReading(0), mData(0), mWaveData(0) {}
 
         char mName[0x20];                            // +0x00
         unsigned int mId;                            // +0x20: one more than the number in the archive
@@ -48,8 +49,9 @@ public:
         unsigned char* mWaveData;                             // +0x50
     };
 
-    // Row of the table with the sounds, "rsid.csv", with the crc32 of the name as key. The names are descriptive.
-    struct SoundRow {
+    // Row of the table with the sounds, "rsid.csv", with the crc32 of the name as key. The type name is in
+    // LastWorld_tools.rso (std::map<unsigned int,>), those of the members are descriptive.
+    struct SoundInfo {
         unsigned int mId;  // +0x00: number of the sound or group in the archive
         int mIsFxSendOff;  // +0x04: last column
     };
@@ -125,13 +127,13 @@ public:
     static AudioDevice* Order() { return instance_; }  // name in LastWorld_tools.rso, assigned by elimination
 
     // SoundManager and GameTask use some of the members below.
-    typedef std::map<unsigned int, SoundRow> SoundRowMap;
+    typedef std::map<unsigned int, SoundInfo> SoundInfoMap;
     typedef std::map<unsigned int, const char*> NameMap;
     typedef std::map<int, nw4r::snd::detail::FxReverbStdParam> ReverbMap;
 
     // Inlined in 0x80048F8C; the name is descriptive.
     int IsLoadingCommon() const {
-        for (const Group* group = mCommonGroups.begin(); group != mCommonGroups.end(); ++group) {
+        for (const LoadBankQueue* group = mCommonGroups.begin(); group != mCommonGroups.end(); ++group) {
             if (group->mState != 3 && group->mState != 4) {
                 return 1;
             }
@@ -142,9 +144,9 @@ public:
     // Descriptive name.
     bool IsLoadingExtra() const { return mIsLoadingExtra != 0; }
 
-    // Path and language of the open archive. The name is descriptive.
-    struct Source {
-        Source() : mLang(-1) {}
+    // Path and language of the open archive. The name is in LastWorld_tools.rso, assigned by elimination.
+    struct InitData {
+        InitData() : mLang(-1) {}
 
         int mLang;          // +0x00
         std::string mPath;  // +0x04
@@ -168,9 +170,9 @@ public:
     unsigned int mExtraHeapSize;                  // +0x360
     nw4r::snd::Sound3DManager m3dManager;         // +0x364
     unsigned char* m3dManagerBuffer;              // +0x390
-    SimpleVector<Group> mGroups;                  // +0x394
-    SimpleVector<Group> mCommonGroups;            // +0x3A0
-    Group mExtraGroup;                            // +0x3AC
+    SimpleVector<LoadBankQueue> mGroups;          // +0x394
+    SimpleVector<LoadBankQueue> mCommonGroups;    // +0x3A0
+    LoadBankQueue mExtraGroup;                    // +0x3AC
     int mIsLoadingCommon;                         // +0x400
     int mIsLoadingExtra;                          // +0x404
     int mReverbEnabled;                           // +0x408: the reverb is used
@@ -184,13 +186,13 @@ public:
     unsigned char* mReverbBuffer;                 // +0x8C4
     unsigned int mReverbBufferSize;               // +0x8C8
     int mIsCompressorOn;                          // +0x8CC
-    SoundRowMap mSoundRows;                       // +0x8D0
+    SoundInfoMap mSoundRows;                      // +0x8D0
     int mHasSoundRows;                            // +0x8E0
     char* mUnk8E4;                                // +0x8E4
     NameMap mSoundNames;                          // +0x8E8: name of a sound
     NameMap mUnk8F4;                              // +0x8F4, never read
     Sound3dEngine mEngine;                        // +0x900
-    Source mSource;                               // +0x91C
+    InitData mSource;                             // +0x91C
 
     static AudioDevice* instance_;  // 0x8087EE90
 };

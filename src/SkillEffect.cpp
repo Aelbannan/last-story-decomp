@@ -389,7 +389,7 @@ bool FitToGround(atn::Vector3& position, atn::Vector3& rotation, int flag) {
     end.y -= 350.0f;
 
     unsigned int mask = 0x80080000;
-    atn::ColliEntry entry;
+    atn::ColliResult entry;
     if (gColliList->FindSegmentHit(&entry, start, end, mask, 0, 0) != 0) {
         if (flag != 0 && entry.mNormal.Dot(atn::Vector3(0.0f, 1.0f, 0.0f)) < 0.8660254f) {
             fail = 1;

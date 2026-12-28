@@ -11,7 +11,7 @@ namespace atn {
 
 // The files that ColliObject and ColliTree load, and the tests of a shape against them. The names are descriptive.
 
-// ColliTriangle as it is in the files, plain floats: the readers (0x8043F694, 0x80440280) index them in loops.
+// Triangle as it is in the files, plain floats: the readers (0x8043F694, 0x80440280) index them in loops.
 struct ColliTriangleData {
     float mVertex0[3];  // +0x00
     float mVertex1[3];  // +0x0C
@@ -23,12 +23,12 @@ struct ColliTriangleData {
 
 // ColliMeshTriangle as it is in the files, sizeof 0x44.
 struct ColliMeshTriangleData : ColliTriangleData {
-    unsigned int mTransform;  // +0x40, index
+    unsigned int mAttribute;  // +0x40, index
 };
 
 // sizeof 0x44.
-struct ColliMeshTriangle : ColliTriangle {
-    ColliTransform* mTransform;  // +0x40
+struct ColliMeshTriangle : Triangle {
+    ColliAttribute* mAttribute;  // +0x40
 };
 
 // The triangles of a node with the sphere around them.
@@ -61,20 +61,15 @@ struct ColliNode {
     float mBoxMax[3];        // +0x5C
 };
 
-struct ColliObjectData {
-    unsigned int mUnk00[3];  // +0x00
-    ColliNode* mNodes;       // +0x0C
-};
-
 struct ColliTreeItem {
-    ColliTransform* mTransform;  // +0x00
+    ColliAttribute* mAttribute;  // +0x00
     unsigned int mUnk04;         // +0x04, never used
-    ColliTriangle mTriangle;     // +0x08
+    Triangle mTriangle;          // +0x08
 };
 
 // ColliTreeItem as it is in the files, sizeof 0x48.
 struct ColliTreeItemData {
-    unsigned int mTransform;      // +0x00, offset, 1: none
+    unsigned int mAttribute;      // +0x00, offset, 1: none
     unsigned int mUnk04;          // +0x04
     ColliTriangleData mTriangle;  // +0x08
 };
@@ -91,51 +86,61 @@ struct ColliTreeNode {
     ColliTreeItem** mItems;      // +0x3C
 };
 
-struct ColliTreeData {
-    // Inlined in 0x80058EE4, the name is descriptive.
-    Vector3 GetPosition() const { return Vector3(&mUnk08.x); }
+}  // namespace atn
 
-    unsigned int mUnk00;   // +0x00
-    unsigned int mUnk04;   // +0x04
-    Vector3 mUnk08;        // +0x08, three floats (0x8043FEE8)
-    ColliTreeNode* mRoot;  // +0x14
+// Contents of the files of ColliObject and ColliTree. The two names are in LastWorld_tools.rso, assigned by their use.
+struct HC_COLLI_OBJECT {
+    unsigned int mUnk00[3];  // +0x00
+    atn::ColliNode* mNodes;  // +0x0C
 };
+
+struct HC_COLLI_OCT_TREE_IMAGE {
+    // Inlined in 0x80058EE4, the name is descriptive.
+    atn::Vector3 GetPosition() const { return atn::Vector3(&mUnk08.x); }
+
+    unsigned int mUnk00;        // +0x00
+    unsigned int mUnk04;        // +0x04
+    atn::Vector3 mUnk08;        // +0x08, three floats (0x8043FEE8)
+    atn::ColliTreeNode* mRoot;  // +0x14
+};
+
+namespace atn {
 
 // Fill up to count entries and return how many there are. Triangles with a flag of the mask are left out, and all
 // triangles with another attribute id if the attribute is not negative.
-int HitSphereMesh(ColliEntry* entry, int count, const Sphere& query, ColliMesh* mesh, const Matrix3x4& matrix,
+int HitSphereMesh(ColliResult* entry, int count, const Sphere& query, ColliMesh* mesh, const Matrix3x4& matrix,
                   const Sphere& bound, unsigned int mask, int attribute, float scale);  // 0x80059660, name descriptive
-int HitSegmentMesh(ColliEntry* entry, int count, const ColliSegment& query, ColliMesh* mesh,
+int HitSegmentMesh(ColliResult* entry, int count, const Segment& query, ColliMesh* mesh,
                    const Matrix3x4& matrix, const Sphere& bound, unsigned int mask, int attribute,
                    float scale);  // 0x80059784, name descriptive
-int HitCapsuleMesh(ColliEntry* entry, int count, const ColliCapsuleShape& query, ColliMesh* mesh,
+int HitCapsuleMesh(ColliResult* entry, int count, const Capsule& query, ColliMesh* mesh,
                    const Matrix3x4& matrix, const Sphere& bound, unsigned int mask, int attribute,
                    float scale);  // 0x80059A40, name descriptive
 
-int HitSphereObject(ColliEntry* entry, int count, const Sphere& query, ColliObjectData* data,
+int HitSphereObject(ColliResult* entry, int count, const Sphere& query, HC_COLLI_OBJECT* data,
                     const Matrix3x4& matrix, unsigned int mask, int attribute);  // 0x80059B5C, name descriptive
-int HitSphereNodes(ColliEntry* entry, int count, const Sphere& query, const ColliNode* node, const Matrix3x4& matrix,
+int HitSphereNodes(ColliResult* entry, int count, const Sphere& query, const ColliNode* node, const Matrix3x4& matrix,
                    const Vector3& scale, unsigned int mask, int attribute);  // 0x80059BAC, name descriptive
-int HitSegmentObject(ColliEntry* entry, int count, const ColliSegment& query, ColliObjectData* data,
+int HitSegmentObject(ColliResult* entry, int count, const Segment& query, HC_COLLI_OBJECT* data,
                      const Matrix3x4& matrix, unsigned int mask, int attribute);  // 0x8005A084, name descriptive
-int HitSegmentNodes(ColliEntry* entry, int count, const ColliSegment& query, const ColliNode* node,
+int HitSegmentNodes(ColliResult* entry, int count, const Segment& query, const ColliNode* node,
                     const Matrix3x4& matrix, const Vector3& scale, unsigned int mask, int attribute);  // 0x8005A0D4, name descriptive
-int HitCapsuleObject(ColliEntry* entry, int count, const ColliCapsuleShape& query, ColliObjectData* data,
+int HitCapsuleObject(ColliResult* entry, int count, const Capsule& query, HC_COLLI_OBJECT* data,
                      const Matrix3x4& matrix, unsigned int mask, int attribute);  // 0x8005A5AC, name descriptive
-int HitCapsuleNodes(ColliEntry* entry, int count, const ColliCapsuleShape& query, const ColliNode* node,
+int HitCapsuleNodes(ColliResult* entry, int count, const Capsule& query, const ColliNode* node,
                     const Matrix3x4& matrix, const Vector3& scale, unsigned int mask, int attribute);  // 0x8005A5FC, name descriptive
 
-int HitSphereTree(ColliEntry* entry, int count, const Sphere& query, const ColliTreeData* data, unsigned int mask,
+int HitSphereTree(ColliResult* entry, int count, const Sphere& query, const HC_COLLI_OCT_TREE_IMAGE* data, unsigned int mask,
                   int attribute);  // 0x8005AAD4, name descriptive
-int HitSphereTreeNode(ColliEntry* entry, int count, const Sphere& query, const ColliTreeNode* node, unsigned int mask,
+int HitSphereTreeNode(ColliResult* entry, int count, const Sphere& query, const ColliTreeNode* node, unsigned int mask,
                       int attribute);  // 0x8005AADC, name descriptive
-int HitSegmentTree(ColliEntry* entry, int count, const ColliSegment& query, const ColliTreeData* data,
+int HitSegmentTree(ColliResult* entry, int count, const Segment& query, const HC_COLLI_OCT_TREE_IMAGE* data,
                    unsigned int mask, int attribute);  // 0x8005AD74, name descriptive
-int HitSegmentTreeNode(ColliEntry* entry, int count, const ColliSegment& query, const ColliTreeNode* node,
+int HitSegmentTreeNode(ColliResult* entry, int count, const Segment& query, const ColliTreeNode* node,
                        unsigned int mask, int attribute);  // 0x8005AD7C, name descriptive
-int HitCapsuleTree(ColliEntry* entry, int count, const ColliCapsuleShape& query, const ColliTreeData* data,
+int HitCapsuleTree(ColliResult* entry, int count, const Capsule& query, const HC_COLLI_OCT_TREE_IMAGE* data,
                    unsigned int mask, int attribute);  // 0x8005B05C, name descriptive
-int HitCapsuleTreeNode(ColliEntry* entry, int count, const ColliCapsuleShape& query, const ColliTreeNode* node,
+int HitCapsuleTreeNode(ColliResult* entry, int count, const Capsule& query, const ColliTreeNode* node,
                        unsigned int mask, int attribute);  // 0x8005B064, name descriptive
 
 }  // namespace atn

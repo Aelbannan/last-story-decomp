@@ -59,7 +59,7 @@ inline void SoundManager::StopCore(const SoundCore* core) {
 }
 
 void SoundManager::OnChangePlayerParam(void* listener, void* value) {
-    const SoundParam* param = (const SoundParam*)listener;
+    const ParamBase* param = (const ParamBase*)listener;
     if (Order() != 0) {
         Order()->SetPlayerMute(param->mId, param->mMute);
         Order()->SetPlayerVolume(param->mId, param->mVolume, 0);
@@ -70,7 +70,7 @@ void SoundManager::OnChangePlayerParam(void* listener, void* value) {
 }
 
 void SoundManager::OnChangeCategoryParam(void* listener, void* value) {
-    const SoundParam* param = (const SoundParam*)listener;
+    const ParamBase* param = (const ParamBase*)listener;
     if (Order() != 0) {
         Order()->SetCategoryMute(param->mId, param->mMute);
         Order()->SetCategoryVolume(param->mId, param->mVolume, 0);
@@ -81,7 +81,7 @@ void SoundManager::OnChangeCategoryParam(void* listener, void* value) {
 }
 
 void SoundManager::OnChangeScopeParam(void* listener, void* value) {
-    const SoundParam* param = (const SoundParam*)listener;
+    const ParamBase* param = (const ParamBase*)listener;
     if (Order() != 0) {
         Order()->SetScopeMute(param->mId, param->mMute);
         Order()->SetScopeVolume(param->mId, param->mVolume, 0);
@@ -120,11 +120,11 @@ SoundManager::SoundManager()
       mDebugLevel(0) {
     mOutputMode = AudioDevice::Order()->GetOutputMode();
     mMasterVolume = AudioDevice::Order()->GetMasterVolume();
-    SetPlayerParam(SoundParam(0));
-    SetPlayerParam(SoundParam(1));
-    SetPlayerParam(SoundParam(2));
-    SetCategoryParam(SoundParam(0));
-    SetScopeParam(SoundParam(0));
+    SetPlayerParam(ParamBase(0));
+    SetPlayerParam(ParamBase(1));
+    SetPlayerParam(ParamBase(2));
+    SetCategoryParam(ParamBase(0));
+    SetScopeParam(ParamBase(0));
     AddMindows();
 }
 
@@ -405,32 +405,32 @@ void SoundManager::StopOwner(const void* owner, int fadeFrames) {
     }
 }
 
-const SoundParam* SoundManager::GetPlayerParam(int player) const {
+const ParamBase* SoundManager::GetPlayerParam(int player) const {
     return FindPlayerParam(player);
 }
 
-const SoundParam* SoundManager::fn_800CFDC8(int category) const {
+const ParamBase* SoundManager::fn_800CFDC8(int category) const {
     return GetCategoryParam(category);
 }
 
-inline void SoundManager::SetPlayerParam(const SoundParam& param) {
-    SoundParam* player = FindPlayerParam(param.mId);
+inline void SoundManager::SetPlayerParam(const ParamBase& param) {
+    ParamBase* player = FindPlayerParam(param.mId);
     if (player != 0) {
         *player = param;
         SetPlayerVolume(param.mId, param.mVolume, 0);
     }
 }
 
-void SoundManager::SetCategoryParam(const SoundParam& param) {
-    SoundParam* category = GetCategoryParam(param.mId);
+void SoundManager::SetCategoryParam(const ParamBase& param) {
+    ParamBase* category = GetCategoryParam(param.mId);
     if (category != 0) {
         *category = param;
         SetCategoryVolume(param.mId, param.mVolume, 0);
     }
 }
 
-void SoundManager::SetScopeParam(const SoundParam& param) {
-    SoundParam* scope = GetScopeParam(param.mId);
+void SoundManager::SetScopeParam(const ParamBase& param) {
+    ParamBase* scope = GetScopeParam(param.mId);
     if (scope != 0) {
         *scope = param;
         SetScopeVolume(param.mId, param.mVolume, 0);
@@ -438,7 +438,7 @@ void SoundManager::SetScopeParam(const SoundParam& param) {
 }
 
 inline void SoundManager::SetPlayerMute(int player, int mute) {
-    SoundParam* param = FindPlayerParam(player);
+    ParamBase* param = FindPlayerParam(player);
     if (param != 0) {
         param->mMute = mute;
         ForEachPlayerSound(boost::bind(UpdateVolume, _1, 0), player);
@@ -446,7 +446,7 @@ inline void SoundManager::SetPlayerMute(int player, int mute) {
 }
 
 inline void SoundManager::SetCategoryMute(int category, int mute) {
-    SoundParam* param = GetCategoryParam(category);
+    ParamBase* param = GetCategoryParam(category);
     if (param != 0) {
         param->mMute = mute;
         ForEachCategorySound(boost::bind(UpdateVolume, _1, 0), category);
@@ -454,7 +454,7 @@ inline void SoundManager::SetCategoryMute(int category, int mute) {
 }
 
 inline void SoundManager::SetScopeMute(int scope, int mute) {
-    SoundParam* param = GetScopeParam(scope);
+    ParamBase* param = GetScopeParam(scope);
     if (param != 0) {
         param->mMute = mute;
         ForEachScopeSound(boost::bind(UpdateVolume, _1, 0), scope);
@@ -462,7 +462,7 @@ inline void SoundManager::SetScopeMute(int scope, int mute) {
 }
 
 void SoundManager::SetPlayerVolume(int player, float volume, int fadeFrames) {
-    SoundParam* param = FindPlayerParam(player);
+    ParamBase* param = FindPlayerParam(player);
     if (param != 0) {
         param->mVolume = volume;
         ForEachPlayerSound(boost::bind(UpdateVolume, _1, fadeFrames), player);
@@ -470,7 +470,7 @@ void SoundManager::SetPlayerVolume(int player, float volume, int fadeFrames) {
 }
 
 void SoundManager::SetCategoryVolume(int category, float volume, int fadeFrames) {
-    SoundParam* param = GetCategoryParam(category);
+    ParamBase* param = GetCategoryParam(category);
     if (param != 0) {
         param->mVolume = volume;
         ForEachCategorySound(boost::bind(UpdateVolume, _1, fadeFrames), category);
@@ -478,7 +478,7 @@ void SoundManager::SetCategoryVolume(int category, float volume, int fadeFrames)
 }
 
 void SoundManager::SetScopeVolume(int scope, float volume, int fadeFrames) {
-    SoundParam* param = GetScopeParam(scope);
+    ParamBase* param = GetScopeParam(scope);
     if (param != 0) {
         param->mVolume = volume;
         ForEachScopeSound(boost::bind(UpdateVolume, _1, fadeFrames), scope);
@@ -486,7 +486,7 @@ void SoundManager::SetScopeVolume(int scope, float volume, int fadeFrames) {
 }
 
 inline void SoundManager::SetPlayerPitch(int player, float pitch) {
-    SoundParam* param = FindPlayerParam(player);
+    ParamBase* param = FindPlayerParam(player);
     if (param != 0) {
         param->mPitch = pitch;
         ForEachPlayerSound(boost::bind(UpdatePitch, _1, 0), player);
@@ -494,7 +494,7 @@ inline void SoundManager::SetPlayerPitch(int player, float pitch) {
 }
 
 inline void SoundManager::SetCategoryPitch(int category, float pitch) {
-    SoundParam* param = GetCategoryParam(category);
+    ParamBase* param = GetCategoryParam(category);
     if (param != 0) {
         param->mPitch = pitch;
         ForEachCategorySound(boost::bind(UpdatePitch, _1, 0), category);
@@ -502,7 +502,7 @@ inline void SoundManager::SetCategoryPitch(int category, float pitch) {
 }
 
 inline void SoundManager::SetScopePitch(int scope, float pitch) {
-    SoundParam* param = GetScopeParam(scope);
+    ParamBase* param = GetScopeParam(scope);
     if (param != 0) {
         param->mPitch = pitch;
         ForEachScopeSound(boost::bind(UpdatePitch, _1, 0), scope);
@@ -510,7 +510,7 @@ inline void SoundManager::SetScopePitch(int scope, float pitch) {
 }
 
 inline void SoundManager::SetPlayerLpf(int player, float lpf) {
-    SoundParam* param = FindPlayerParam(player);
+    ParamBase* param = FindPlayerParam(player);
     if (param != 0) {
         param->mLpf = lpf;
         ForEachPlayerSound(boost::bind(UpdateLpf, _1, 0), player);
@@ -518,7 +518,7 @@ inline void SoundManager::SetPlayerLpf(int player, float lpf) {
 }
 
 inline void SoundManager::SetCategoryLpf(int category, float lpf) {
-    SoundParam* param = GetCategoryParam(category);
+    ParamBase* param = GetCategoryParam(category);
     if (param != 0) {
         param->mLpf = lpf;
         ForEachCategorySound(boost::bind(UpdateLpf, _1, 0), category);
@@ -526,7 +526,7 @@ inline void SoundManager::SetCategoryLpf(int category, float lpf) {
 }
 
 inline void SoundManager::SetScopeLpf(int scope, float lpf) {
-    SoundParam* param = GetScopeParam(scope);
+    ParamBase* param = GetScopeParam(scope);
     if (param != 0) {
         param->mLpf = lpf;
         ForEachScopeSound(boost::bind(UpdateLpf, _1, 0), scope);
@@ -534,7 +534,7 @@ inline void SoundManager::SetScopeLpf(int scope, float lpf) {
 }
 
 void SoundManager::SetPlayerFxSend(int player, float fxSend) {
-    SoundParam* param = FindPlayerParam(player);
+    ParamBase* param = FindPlayerParam(player);
     if (param != 0) {
         param->mFxSend = fxSend;
         ForEachPlayerSound(boost::bind(UpdateFxSend, _1), player);
@@ -542,7 +542,7 @@ void SoundManager::SetPlayerFxSend(int player, float fxSend) {
 }
 
 inline void SoundManager::SetCategoryFxSend(int category, float fxSend) {
-    SoundParam* param = GetCategoryParam(category);
+    ParamBase* param = GetCategoryParam(category);
     if (param != 0) {
         param->mFxSend = fxSend;
         ForEachCategorySound(boost::bind(UpdateFxSend, _1), category);
@@ -550,7 +550,7 @@ inline void SoundManager::SetCategoryFxSend(int category, float fxSend) {
 }
 
 inline void SoundManager::SetScopeFxSend(int scope, float fxSend) {
-    SoundParam* param = GetScopeParam(scope);
+    ParamBase* param = GetScopeParam(scope);
     if (param != 0) {
         param->mFxSend = fxSend;
         ForEachScopeSound(boost::bind(UpdateFxSend, _1), scope);
@@ -558,7 +558,7 @@ inline void SoundManager::SetScopeFxSend(int scope, float fxSend) {
 }
 
 int SoundManager::GetStreamSoundNum(int category, int active) const {
-    const SoundParam* param = GetCategoryParam(category);
+    const ParamBase* param = GetCategoryParam(category);
     int count = 0;
     for (int i = 0; i < SOUND_MAX; i++) {
         const SoundCore& core = mSounds[i];
@@ -635,7 +635,7 @@ void SoundManager::ForEachPlayerSound(Function function, int player) {
     if (!function) {
         return;
     }
-    const SoundParam* param = FindPlayerParam(player);
+    const ParamBase* param = FindPlayerParam(player);
     for (int i = 0; i < SOUND_MAX; i++) {
         SoundCore& core = mSounds[i];
         if (core.mHandle.IsAttachedSound() && (param == 0 || core.mPlayerParam == param)) {
@@ -648,7 +648,7 @@ void SoundManager::ForEachCategorySound(Function function, int category) {
     if (!function) {
         return;
     }
-    const SoundParam* param = GetCategoryParam(category);
+    const ParamBase* param = GetCategoryParam(category);
     for (int i = 0; i < SOUND_MAX; i++) {
         SoundCore& core = mSounds[i];
         if (core.mHandle.IsAttachedSound() && (param == 0 || core.mCategoryParam == param)) {
@@ -661,7 +661,7 @@ void SoundManager::ForEachScopeSound(Function function, int scope) {
     if (!function) {
         return;
     }
-    const SoundParam* param = GetScopeParam(scope);
+    const ParamBase* param = GetScopeParam(scope);
     for (int i = 0; i < SOUND_MAX; i++) {
         SoundCore& core = mSounds[i];
         if (core.mHandle.IsAttachedSound() && (param == 0 || core.mScopeParam == param)) {
@@ -674,9 +674,9 @@ void SoundManager::ForEachSound(Function function, int player, int category, int
     if (!function) {
         return;
     }
-    const SoundParam* playerParam = FindPlayerParam(player);
-    const SoundParam* categoryParam = GetCategoryParam(category);
-    const SoundParam* scopeParam = GetScopeParam(scope);
+    const ParamBase* playerParam = FindPlayerParam(player);
+    const ParamBase* categoryParam = GetCategoryParam(category);
+    const ParamBase* scopeParam = GetScopeParam(scope);
     for (int i = 0; i < SOUND_MAX; i++) {
         SoundCore& core = mSounds[i];
         if (core.mHandle.IsAttachedSound() && (playerParam == 0 || core.mPlayerParam == playerParam) &&

@@ -54,9 +54,9 @@ struct NodeMatrixParam {
     unsigned int mDoneNum;                                    // +0x48: number of nodes of mNodes that are done
 };
 
-// Matrices that are made from two or three others with weights (MatrixPalette). The second function moves *palette.
-void CalcBlendPalette(Matrix3x4* palette, const Matrix3x4* matrices, const MatrixBlend<2>* blends, int count);  // 0x8009A0F8, name descriptive
-void CalcBlendPalette(Matrix3x4** palette, const Matrix3x4* matrices, const MatrixBlend<3>* blends, int count);  // 0x8009A2C0, name descriptive
+// Matrices that are made from two or three others with weights (MatrixChunk). The second function moves *palette.
+void CalcBlendPalette(Matrix3x4* palette, const Matrix3x4* matrices, const MatrixWeightT<2>* blends, int count);  // 0x8009A0F8, name descriptive
+void CalcBlendPalette(Matrix3x4** palette, const Matrix3x4* matrices, const MatrixWeightT<3>* blends, int count);  // 0x8009A2C0, name descriptive
 // view * nodeMtx * inverseBind for every node; with remap the matrix of node i is nodeMtx[remap[i]].
 void CalcPaletteMatrices(Matrix3x4* palette, const Matrix3x4* inverseBind, const Matrix3x4* nodeMtx, int count,
                          const Matrix3x4* view);  // 0x8009A490, name descriptive

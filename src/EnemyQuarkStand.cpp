@@ -528,7 +528,7 @@ void EnemyQuarkStand::StartAction(int action) {
 
 // Moves the collision capsule in front of the character.
 void EnemyQuarkStand::UpdateColliCapsule() {
-    atn::ColliCapsuleShape shape = mColliCapsule.mShape;
+    atn::Capsule shape = mColliCapsule.mShape;
     shape.mStart = mColliSphere.mCenter + GetFront() * 10.0f;
     shape.mStart.y -= 10.0f;
     mColliCapsule.mShape = shape;
@@ -1466,7 +1466,7 @@ void EnemyQuarkStand::StartPairMotion(CharaTask* chara, int kind) {
         atn::DirectionToRotation(mPairRotation);
     }
     mPosition.y = 0.0f;
-    const Inventory::Equipment* equip = &Inventory::instance_->GetEquipment(2);
+    const PlayerEquipInfo* equip = &Inventory::instance_->GetEquipment(2);
     for (int i = 0; i < 2; i++) {
         const ArmsParam* weapon = GetArmsParam(0, equip->mWeapon[i].mNumber);
         if (weapon != 0) {

@@ -32,7 +32,7 @@
 #include "gs/EventScript.h"
 
 // Argument of 0x805B40F8, an order for one team. The names are descriptive.
-struct TeamOrder : gs::ScriptCommand {
+struct TeamOrder : gs::Command {
     int mSide;      // +0x08, compared with TeamAIManager::Team::mSide
     int mTeamId;    // +0x0C
     int mUnk10;     // +0x10, never read
@@ -809,7 +809,7 @@ void Em206EggMonster::UpdateJump() {
     } else if (mModel.GetMotionFrame(0) >= 28.0f && mModel.GetMotionFrame(0) <= 60.0f) {
         atn::Vector3 move(0.0f, -98.1f / (Config::instance_->mFrameRate * Config::instance_->mFrameRate), 1.5f);
         move.Transform(atn::RotMatrix('y', mRotation.y));
-        atn::ColliEntry entry;
+        atn::ColliResult entry;
         atn::Sphere shape = GetColliSphere(mPosition);
         gColliList->FindSphereHit(&entry, shape.mCenter, move, shape.mRadius, 0x80000000, &mColliCapsule, 0);
         atn::Vector3 position;
@@ -971,7 +971,7 @@ void Em206EggMonster::UpdateWeakPointLockOn() {
         target.mCenter = mDamageSpheres[1].mPosition;
         target.mRadius = mDamageSpheres[1].mRadius;
         GameUI::ButtonHelp mark;
-        atn::ColliSegment line;
+        atn::Segment line;
         if (game->mCamera.GetMode() == game->mCamera.GetPrevMode() &&
             (game->mCamera.GetMode() == GameCamera::MODE_SHOOT || game->mCamera.GetMode() == GameCamera::MODE_CONTROL ||
              game->mCamera.GetMode() == GameCamera::MODE_CROUCH)) {
@@ -1148,7 +1148,7 @@ void Em206EggMonster::UpdateThrownObject() {
     } else {
         atn::Vector3 start = mWebMatrix.GetTranslation();
         atn::Vector3 end = start + mWebMove;
-        atn::ColliEntry entry;
+        atn::ColliResult entry;
         if (gColliList->FindSegmentHit(&entry, start, end, 6, &mColliCapsule, 0)) {
             CharaTask* chara = 0;
             if (entry.mOwner != 0 && (entry.mOwner->GetFlags() & 2) == 2) {

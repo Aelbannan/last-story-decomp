@@ -748,7 +748,7 @@ const gs::CameraBox* GameScene::FindCameraBox(const atn::SimpleArray<gs::CameraB
     for (unsigned int i = 0; i < list.size(); i++) {
         const gs::CameraBox& box = list[i];
         if (box.mEnable != 0) {
-            atn::ColliBoxBound bound;
+            atn::Box bound;
             bound.mMatrix = atn::RotMatrix('y', box.mRotationY);
             atn::Vector3 center = box.mPosition;
             center.y += box.mSize.y;
@@ -2030,7 +2030,7 @@ void GameScene::SetHideWall(HideWall* wall, const gs::HidePointConnectCenter& co
 }
 
 int GameScene::FindHideWall(HideWall* wall, const CharaTask* chara, int onlyFront, int pointNo) const {
-    atn::ColliEntry unused;  // not used in the game either, only its constructor is there
+    atn::ColliResult unused;  // not used in the game either, only its constructor is there
     atn::Vector3 front(0.0f, 0.0f, 1.0f);
     front.Transform(atn::RotMatrix('y', chara->mRotation.y));
     const gs::HidePointConnectCenter* result = 0;
@@ -2050,7 +2050,7 @@ int GameScene::FindHideWall(HideWall* wall, const CharaTask* chara, int onlyFron
         if ((connect.mCenter - chara->mColliSphere.mCenter).GetSquareLength() > 10000.0f) {
             continue;
         }
-        atn::ColliSegment segment;
+        atn::Segment segment;
         segment.mStart = from.mPosition;
         segment.mEnd = to.mPosition;
         segment.mStart.y += chara->mColliOffset.y + chara->mColliSphere.mRadius;
@@ -2076,7 +2076,7 @@ int GameScene::FindHideWall(HideWall* wall, const CharaTask* chara, int onlyFron
             }
             int hit = 0;
             if (pointNo < 0) {
-                atn::ColliEntry entry;
+                atn::ColliResult entry;
                 if (atn::ColliList::GetInstance()->FindSegmentHit(
                         &entry, sphere.mCenter, nearest, chara->GetColliMask() | 0x80000000, 0, 0)) {
                     hit = 1;
@@ -2148,7 +2148,7 @@ int GameScene::FindHideWay(HideWall* wall, CharaTask* chara) {
 
 int GameScene::StartInteraction(const atn::Vector3& position, const atn::Vector3& direction, CharaTask* chara) {
     atn::Sphere sphere = chara->GetColliSphere(position);
-    atn::ColliEntry entry;
+    atn::ColliResult entry;
     atn::Vector3 front = direction;
     front.Normalize();
     for (unsigned int i = 0; i < mInteractionConnectionList.size(); i++) {
@@ -2220,7 +2220,7 @@ int GameScene::StartInteraction(const atn::Vector3& position, const atn::Vector3
                 }
                 break;
         }
-        atn::ColliSegment segment;
+        atn::Segment segment;
         segment.mStart = from.mPosition;
         segment.mEnd = to.mPosition;
         segment.mStart.y += chara->mColliOffset.y + sphere.mRadius;
@@ -2329,7 +2329,7 @@ int GameScene::IsNearLowWall(const atn::Vector3& position, const atn::Vector3& d
             (connect.mCenter - position).GetSquareLength() > 10000.0f) {
             continue;
         }
-        atn::ColliSegment segment;
+        atn::Segment segment;
         segment.mStart = mHidePointList[connect.mFrom].mPosition;
         segment.mEnd = mHidePointList[connect.mTo].mPosition;
         atn::Vector3 normal = segment.mEnd - segment.mStart;
@@ -2356,7 +2356,7 @@ int GameScene::IsNearHighWall(const atn::Vector3& position, const atn::Vector3& 
             (connect.mCenter - position).GetSquareLength() > 10000.0f) {
             continue;
         }
-        atn::ColliSegment segment;
+        atn::Segment segment;
         segment.mStart = mHidePointList[connect.mFrom].mPosition;
         segment.mEnd = mHidePointList[connect.mTo].mPosition;
         atn::Vector3 normal = segment.mEnd - segment.mStart;
@@ -2603,7 +2603,7 @@ const gs::BgmBox* GameScene::FindBgmBox(const atn::SimpleArray<gs::BgmBox>& list
     for (unsigned int i = 0; i < list.size(); i++) {
         const gs::BgmBox& box = list[i];
         if (box.mEnable != 0) {
-            atn::ColliBoxBound bound;
+            atn::Box bound;
             bound.mMatrix = atn::RotMatrix('y', box.mRotationY);
             atn::Vector3 center = box.mPosition;
             center.y += box.mSize.y;

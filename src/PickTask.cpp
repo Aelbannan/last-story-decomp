@@ -111,7 +111,7 @@ void PickTask::LoopExecute() {
 
     for (int i = 0; i < charaNum; i++) {
         BattleCharaTask* chara = BattleTask::instance_->GetHate()[i].mChara;
-        CharaPickData& pick = chara->mAIData.mPick;
+        PickData& pick = chara->mAIData.mPick;
         if (!chara->IsLiving() || chara->mType != CharaTask::TYPE_ENEMY || chara->mAIData.mBattleMode <= 0) {
             pick.mFirstState = 0;
             continue;
@@ -149,7 +149,7 @@ void PickTask::LoopExecute() {
                     const gs::AiArea& area = scene->mAiAreaList[j];
                     if (area.mAreaID == pick.mSafeAreaId || area.mAreaID == pick.mUnsafeAreaId) {
                         const atn::Sphere& sphere = chara->mColliSphere;
-                        atn::ColliBoxBound box;
+                        atn::Box box;
                         box.mMatrix.SetIdentity();
                         box.mMatrix.RotateY(area.mRotationY);
                         box.mMatrix.SetTranslation(area.mPosition + atn::Vector3(0.0f, area.mSize.y, 0.0f));

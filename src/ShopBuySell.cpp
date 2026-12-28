@@ -494,7 +494,7 @@ void ShopBuySell::DrawMemberStatus(int itemId, int playerType, int row) {
     const db::CharaIdTable* chara = db::GetCharaIdTableFromCharaId(db::GetCharaIdFromPlayerType(playerType));
     atn::D2A_Task* base = mStatusBase;
     atn::D2A_Task* list = mStatusList[row];
-    Inventory::Equipment& equip = Inventory::Order()->GetEquipment(playerType);
+    PlayerEquipInfo& equip = Inventory::Order()->GetEquipment(playerType);
 
     list->MeltTask();
     sprintf(name, "list_point%d", row + 1);

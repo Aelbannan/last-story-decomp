@@ -32,8 +32,8 @@ class TextureProjectEffect;
 class Scene;
 class VertexDescriptor;
 struct MeshChunk;
-struct RenderNode;
-struct VertexArray;
+struct RenderCommand;
+struct StreamArrayDesc;
 
 // Two functions that are called before and after an element is drawn (0x8009DE60). ModelInstance uses them to change the
 // matrices. sizeof 0x10, the name is descriptive.
@@ -52,11 +52,12 @@ public:
 };
 
 // One piece of a model that waits to be drawn, sizeof 0x4C. The LayerZPrePass and Layer3D passes collect them in the
-// RenderManager (0x8009D648) and 0x8009DE60 draws them. The names are descriptive.
-struct RenderElement {
-    RenderElement(int flags = 0, const Material* material = 0, const MeshChunk* mesh = 0, const Matrix3x4* matrices = 0,
+// RenderManager (0x8009D648) and 0x8009DE60 draws them. The class name is in LastWorld_tools.rso
+// (static_vector<, 4096>).
+struct DeferredMeshCommand {
+    DeferredMeshCommand(int flags = 0, const Material* material = 0, const MeshChunk* mesh = 0, const Matrix3x4* matrices = 0,
                   Scene* scene = 0, const VertexDescriptor* descriptor = 0,
-                  const VertexArray* arrays = 0, CoverageMap* light = 0,
+                  const StreamArrayDesc* arrays = 0, CoverageMap* light = 0,
                   Color color = Color(1.0f, 1.0f, 1.0f, 1.0f), const TextureProjectEffect* projection = 0,
                   SwapParamPack swapParamPack = SwapParamPack())
         : mFlags(flags), mMaterial(material), mMesh(mesh), mScene(scene), mMatrices(matrices),
@@ -73,7 +74,7 @@ struct RenderElement {
     Scene* mScene;              // +0x10
     const Matrix3x4* mMatrices;           // +0x14: ModelDraw::mDrawMtx
     const VertexDescriptor* mDescriptor;  // +0x18
-    const VertexArray* mArrays; // +0x1C
+    const StreamArrayDesc* mArrays; // +0x1C
     CoverageMap* mLight;                 // +0x20: texture of a light, for the flag 4
     Color mColor;                        // +0x24
     const TextureProjectEffect* mProjection;  // +0x34: for the flag 0x20
@@ -81,9 +82,9 @@ struct RenderElement {
     SwapParamPack mSwapParamPack;        // +0x3C
 };
 
-// Entry of the list that is sorted instead of the elements. The name is descriptive.
-struct RenderKey {
-    unsigned int mKey;    // +0x00: RenderElement::mKey
+// Entry of the list that is sorted instead of the elements. The name is in LastWorld_tools.rso (static_vector<, 4096>).
+struct DeferredMeshIndex {
+    unsigned int mKey;    // +0x00: DeferredMeshCommand::mKey
     unsigned int mIndex;  // +0x04: number of the element
 };
 
@@ -92,12 +93,12 @@ struct RenderKey {
 // Member names without a source in their comment are descriptive.
 class RenderManager {
 public:
-    // Function that is called at one point of a frame. The name is descriptive. main sets functions of the type
-    // void (*)(void*), see the type information at 0x80756168.
-    struct FrameCallback {
+    // Function that is called at one point of a frame. main sets functions of the type void (*)(void*), see the type
+    // information at 0x80756168. The name is in LastWorld_tools.rso, assigned by elimination.
+    struct FrameCallbackEntry {
         typedef boost::function<void(void*)> Function;
 
-        FrameCallback(Function function = Function(), void* arg = 0);  // 0x800BD94C
+        FrameCallbackEntry(Function function = Function(), void* arg = 0);  // 0x800BD94C
 
         // Inlined in 0x800BDBC8, the name is descriptive.
         bool IsSet() const { return !mFunction.empty(); }
@@ -114,8 +115,9 @@ public:
         void* mArg;          // +0x14
     };
 
-    // Texture that gets a copy of the frame buffer after a layer. The name is descriptive.
-    struct ResolveTexture {
+    // Texture that gets a copy of the frame buffer after a layer. The name is in LastWorld_tools.rso
+    // (static_vector<, 8>).
+    struct ResolveCommand {
         Texture* mTexture;  // +0x00
         int mLayer;         // +0x04
     };
@@ -126,8 +128,8 @@ public:
     // argument is not used; main (0x8047AB98) gives an empty string.
     void Create(int nodeSize, const std::string& arg1);
 
-    void SetFrameBeginCallback(FrameCallback::Function function, void* arg) { mFrameBeginCallback = FrameCallback(function, arg); }  // 0x80479EA0, name descriptive
-    void SetLayersEndCallback(FrameCallback::Function function, void* arg) { mLayersEndCallback = FrameCallback(function, arg); }  // 0x8047A158, name descriptive
+    void SetFrameBeginCallback(FrameCallbackEntry::Function function, void* arg) { mFrameBeginCallback = FrameCallbackEntry(function, arg); }  // 0x80479EA0, name descriptive
+    void SetLayersEndCallback(FrameCallbackEntry::Function function, void* arg) { mLayersEndCallback = FrameCallbackEntry(function, arg); }  // 0x8047A158, name descriptive
 
     void SetScene(Scene* scene);  // 0x800BDB40, name descriptive: sets mScene, null for the main scene
     // Queues an object for the given layer; the float is its sort depth.
@@ -181,8 +183,8 @@ public:
     void SetQueueEnabled(int value) { mQueueEnabled = value; }
 
     // Inlined twice in 0x8009D58C, the name is descriptive.
-    void AddElement(const RenderElement& element) {
-        RenderKey key = {element.mKey, mElements.size()};
+    void AddElement(const DeferredMeshCommand& element) {
+        DeferredMeshIndex key = {element.mKey, mElements.size()};
         mKeys.push_back(key);
         mElements.push_back(element);
     }
@@ -213,7 +215,7 @@ public:
     static Scene* sMainScene;         // 0x8087EFB8, the name is descriptive
 
     IRenderLayer* mLayers[20];     // +0x000: created by the constructor (0x800BC874)
-    RenderNode* mLists[20];        // +0x050: objects of each layer
+    RenderCommand* mLists[20];     // +0x050: objects of each layer
     int mListSizes[20];            // +0x0A0
     FrameAllocator mNodes;         // +0x0F0: memory for the nodes of one frame
     Vector2 mUnk0FC;               // +0x0FC, never read
@@ -240,14 +242,14 @@ public:
     Matrix3x4 mTextureMatrices[5];
     int mIsFogSet;                 // +0x890
     RenderConfig::Fog mFog;        // +0x894: fog that is set
-    FrameCallback mFrameBeginCallback;  // +0x8B0: called when a frame begins
-    FrameCallback mLayersEndCallback;  // +0x8C8: called after the last layer
-    FrameCallback mBeforeShowCallback;  // +0x8E0: called before the frame is shown
-    FrameCallback mAfterShowCallback;  // +0x8F8: called after that
-    static_vector<ResolveTexture, 8> mResolveTextures;  // +0x910
+    FrameCallbackEntry mFrameBeginCallback;  // +0x8B0: called when a frame begins
+    FrameCallbackEntry mLayersEndCallback;  // +0x8C8: called after the last layer
+    FrameCallbackEntry mBeforeShowCallback;  // +0x8E0: called before the frame is shown
+    FrameCallbackEntry mAfterShowCallback;  // +0x8F8: called after that
+    static_vector<ResolveCommand, 8> mResolveTextures;  // +0x910
     int mQueueEnabled;                         // +0x954: cleared after the 3D and the depth layer
-    static_vector<RenderKey, 4096> mKeys;          // +0x00958
-    static_vector<RenderElement, 4096> mElements;  // +0x0895C
+    static_vector<DeferredMeshIndex, 4096> mKeys;  // +0x00958
+    static_vector<DeferredMeshCommand, 4096> mElements;  // +0x0895C
     int mReflectionEnabled;                        // +0x54960: enables layer 4, the reflection
     int mUseCameraPosition;                        // +0x54964: selects the point of the camera for 0x800C1424, set while the player hides (0x8036A158)
 };

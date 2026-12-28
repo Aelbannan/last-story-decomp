@@ -68,7 +68,7 @@ private:
     void AddExtraItem(const db::Item* item, int& newId);
     int UpGradeItem(Entry* entry, int addItem);  // 0x8058D998, name descriptive: pays, returns the id of the new item
     void MakeList();  // 0x8058DB14, name descriptive: makes the list
-    void AddArmor(const int& playerType, const Inventory::Equipment* equipment, unsigned int slot);  // inlined
+    void AddArmor(const int& playerType, const PlayerEquipInfo* equipment, unsigned int slot);  // inlined
     void AddEntry(int id, int playerType, int slot, int isKnown);  // 0x805969D8, name descriptive: adds an entry
     void SetCursorToItem(int id, int playerType, int category);  // 0x8059709C, name descriptive: moves the cursor to an entry
     void SetCursorToEntry(const Entry& entry, int& cursor, int& scroll);  // 0x80597168, name descriptive: finds it after sorting

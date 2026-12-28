@@ -31,10 +31,13 @@
 #include "db/Item.h"
 #include <boost/scoped_ptr.hpp>
 
+namespace db {
+struct AITable;
+}
+
 class Em302Kraken;
 class EnemyQuarkStand;
 class ChaserGuard;
-struct AiParam;
 struct Arms;
 struct EquipParam;
 struct CharaParam;
@@ -889,7 +892,7 @@ public:
         }
     }
     const CharaParam* GetParam() const { return mParam; }                        // 0x804D63DC
-    const AiParam* GetAiParam() const { return mAiParam; }                 // inlined in 0x8001794C and 0x80014A5C
+    const db::AITable* GetAiParam() const { return mAiParam; }             // inlined in 0x8001794C and 0x80014A5C
     // Counter for work that is not done in every frame, inlined in 0x8013CB68 and 0x80145334. The name is descriptive.
     int GetUpdateCount() const { return mUpdateCount + mUnique; }
     int GetUnique() const { return mUnique; }                            // inlined in 0x8001794C
@@ -996,8 +999,8 @@ public:
     int mScriptID;                          // +0x58, debug label "ScriptID"; number shown after the name ("%s [%d]")
     CharaParam* mParam;                     // +0x5C, looked up by name (0x8020A81C)
     const db::CharaIdTable* mIdTable;         // +0x60, record for mCharaId (0x8020924C)
-    const AiParam* mAiParam;                  // +0x64, one of mAiParams (0x80154C08)
-    const AiParam* mAiParams[5];               // +0x68, results of 0x80204E04
+    const db::AITable* mAiParam;              // +0x64, one of mAiParams (0x80154C08)
+    const db::AITable* mAiParams[5];           // +0x68, results of 0x80204E04
     const db::VoiceTable* mVoiceTable;           // +0x7C, result of 0x8021FC00, sizeof 0x17C
     int mUnique;                             // +0x80
     atn::LH_Binary mModelFile;              // +0x84, text of the model, read by ParseModelFile

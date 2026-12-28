@@ -9,7 +9,7 @@ namespace atn {
 
 LayerPostFx::LayerPostFx() : IRenderLayer("PostFX", -1, -1) {}
 
-void LayerPostFx::Render(RenderNode* list) {
+void LayerPostFx::Render(RenderCommand* list) {
     RenderManager* manager = RenderManager::instance_;
     for (; list != 0; list = list->mNext) {
         gPostFxManager->ClearBuffers();

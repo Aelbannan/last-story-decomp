@@ -197,7 +197,7 @@ int TreasureBox::ScriptTrigger(ScriptParam* param) {
             mItemIndex = boxParam->CalcPatternIndex(
                 (Inventory::instance_ != 0 ? Inventory::instance_->GetTreasureBoxItemPatternFlag() : 0) | 1);
             if (mItemIndex >= 0) {
-                const TreasureItem& entry = boxParam->mItems[mItemIndex];
+                const db::TBItem& entry = boxParam->mItems[mItemIndex];
                 itemId = entry.mItemId;
                 num = entry.mNum;
                 mUseSlot = ItemSlot::HasSeveralItems(mTreasure->mTreasureBoxId, 0, 1);
