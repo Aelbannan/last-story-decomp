@@ -18,12 +18,12 @@ int UpdateNearModeEmType105();  // 0x80029500, name descriptive: mVar[1] tells w
 int SelectActionEmType106();  // 0x80029B68, name descriptive: next state of AI_em_type106
 int SelectArmsFrArcherPick01();  // 0x8002AD40, name descriptive
 int SelectNextWarpPoint();  // 0x80030494, name descriptive: the next of mVar[1] to mVar[9] goes to mVar[10]
-int UpdateNearModeJackal01();  // 0x800314B0, name descriptive: the same as UpdateNearModeEmType105 for AI_fr_jackal01
+int UpdateNearModeJackal01();  // 0x800314B0, name descriptive: for AI_jackal01, see there
 int SelectGuardAction();  // 0x800384DC, name descriptive: heal circle, guard stance or wait of AI_quark01
 int UseSkillOrAttack();  // 0x8003BEB0, name descriptive: a skill in mVar[7] percent of the cases, else a melee attack
 int HideOrShoot();  // 0x8003CDB0, name descriptive: takes cover, or shoots
 int HideOrWait(CharaTask* chara);  // 0x8003D084, name descriptive: would take cover, or wait; always -1
-int ReactToAttackers(int guardHp, int waitHp);  // 0x8003D298, name descriptive
+int UseHealCircle(int moveHp, int waitHp);  // 0x8003D298, name descriptive: 10 goes to a heal circle, 1 waits in it
 int HideOrCast();  // 0x8003D3F8, name descriptive: takes cover, or uses magic
 int HideOrBattleMove();  // 0x8003D6E8, name descriptive: takes cover, or moves around the target
 int HideOrApproach();  // 0x8003DBA4, name descriptive: takes cover, or goes to the target
@@ -57,7 +57,8 @@ inline int Change(int state) {
 
 inline void ShowText(const char* text) { SetDebugText(gScriptInput.mSelf, text); }
 
-inline int EnterStep() {
+// 1, the state of the waiting, as long as the script is not in the battle mode, else -1.
+inline int CheckBattleMode() {
     if (gScriptOutput.mBattleMode >= 1) {
         return -1;
     }
@@ -129,7 +130,8 @@ inline int SelectHidePointAway() {
     return 0;
 }
 
-inline int IsReloading(CharaTask* chara, int number) {
+// Does the skill with this number act on the character? The numbers start at 1, 0 is the first one too.
+inline int HasSkillEffect(CharaTask* chara, int number) {
     if (number == 0) {
         return IsCharaInSkillEffect(chara, 0);
     }
@@ -158,7 +160,7 @@ inline void Follow(CharaTask* chara, int distance = 0) {
     }
 }
 
-inline void Swing(CharaTask* chara) { Order(SCRIPT_COMMAND_BATTLE_MOVE, chara); }
+inline void BattleMove(CharaTask* chara) { Order(SCRIPT_COMMAND_BATTLE_MOVE, chara); }
 
 inline void Accompany(CharaTask* chara, int range) {
     StartScriptAction(SCRIPT_COMMAND_TRACK_CHARA, chara, range, 0, 0);
@@ -168,7 +170,7 @@ inline void Slash() { Order(SCRIPT_COMMAND_MELEE_ATTACK, 1); }
 
 inline void Shoot(int count) { Order(SCRIPT_COMMAND_RANGED_ATTACK, count); }
 
-inline void ReturnToPoint(int point, int range) { Order(SCRIPT_COMMAND_GUARD_POINT, point, range); }
+inline void GuardPoint(int point, int range) { Order(SCRIPT_COMMAND_GUARD_POINT, point, range); }
 
 inline void MoveToPoint(int point, int range) { Order(SCRIPT_COMMAND_MOVE_TO_WARP_POINT, point, range); }
 
@@ -243,9 +245,10 @@ inline int GetAllyHp() {
     return GetLowestHp();
 }
 
-inline int CountAttackers(CharaTask* chara) {
-    if (CountSkillEffects(chara) > 0) {
-        if (HasCharaNoSkillEffect(chara)) {
+// Is there a heal circle for the character: 1 it stands in one, 10 it stands outside, -1 there is none.
+inline int CheckHealCircle(CharaTask* chara) {
+    if (CountCharaRecoverCircles(chara) > 0) {
+        if (IsCharaOutOfRecoverCircles(chara)) {
             return Change(10);
         }
         return Change(1);
@@ -288,7 +291,7 @@ inline int AttackOrStop() {
     return Change(1);
 }
 
-inline int SwingOrStop() {
+inline int BattleMoveOrStop() {
     if (CanCharaAct(gScriptInput.mTarget)) {
         if (gScriptInput.mOrderDone) {
             Order(SCRIPT_COMMAND_BATTLE_MOVE, gScriptInput.mTarget);
@@ -312,7 +315,7 @@ inline int CastOrStop() {
     return Change(1);
 }
 
-inline int SwingOrWait() {
+inline int BattleMoveOrWait() {
     if (gScriptInput.mTargetDistance < gScriptInput.mNearRange) {
         Order(SCRIPT_COMMAND_BATTLE_MOVE, gScriptInput.mTarget);
         return Change(5);
@@ -324,7 +327,7 @@ inline int SwingOrWait() {
     return -1;
 }
 
-inline int SwingAfterWait() {
+inline int BattleMoveAfterWait() {
     if (gScriptInput.mOrderDone) {
         Order(SCRIPT_COMMAND_BATTLE_MOVE, gScriptInput.mTarget,
               Random(gScriptInput.mBattleMoveWaitMean, gScriptInput.mBattleMoveWaitWidth));
@@ -389,7 +392,8 @@ inline int SecondMagic(CharaTask* chara) {
     return -1;
 }
 
-inline int UseSkill(CharaTask* chara) {
+// Carries out what HideOrWait says: 4 goes to the hide point, 1 waits, -1 nothing.
+inline int StartHideOrWait(CharaTask* chara) {
     int state = HideOrWait(chara);
     if (state == 4) {
         Order(SCRIPT_COMMAND_MOVE_TO_HIDE_POINT, gScriptInput.mHidePoint);
@@ -1208,7 +1212,7 @@ int AI_archer_attack01::State06() {
         }
         return -1;
     }
-    int state = SwingOrStop();
+    int state = BattleMoveOrStop();
     if (state == 5) {
         return Change(5);
     }
@@ -1240,7 +1244,7 @@ int AI_archer_attack01::State04() {
         }
         return -1;
     }
-    int state = SwingOrWait();
+    int state = BattleMoveOrWait();
     if (state == 5) {
         return Change(5);
     }
@@ -1290,7 +1294,7 @@ int AI_archer_attack01::StateCommon() {
     if (state == 0) {
         return Change(0);
     }
-    state = EnterStep();
+    state = CheckBattleMode();
     if (state == 1) {
         return Change(1);
     }
@@ -1298,7 +1302,7 @@ int AI_archer_attack01::StateCommon() {
 }
 
 int AI_archer_attack01::State01() {
-    if (EnterStep() == 1) {
+    if (CheckBattleMode() == 1) {
         return -1;
     }
     if (CanCharaAct(gScriptInput.mTarget)) {
@@ -1346,7 +1350,7 @@ int AI_archer_attack01::State05() {
 }
 
 int AI_archer_attack01::State08() {
-    int state = SwingAfterWait();
+    int state = BattleMoveAfterWait();
     if (state == 5) {
         return Change(5);
     }
@@ -1401,11 +1405,11 @@ int AI_archer_guard01::State00() {
 }
 
 int AI_archer_guard01::State06() {
-    int attacked = ReactToAttackers(gScriptOutput.mVar[4], gScriptOutput.mVar[5]);
-    if (attacked == 1) {
+    int circle = UseHealCircle(gScriptOutput.mVar[4], gScriptOutput.mVar[5]);
+    if (circle == 1) {
         return Change(1);
     }
-    if (attacked == 10) {
+    if (circle == 10) {
         return Change(1);
     }
     if (gScriptOutput.mVar[1] == 0) {
@@ -1431,7 +1435,7 @@ int AI_archer_guard01::State06() {
         }
         return -1;
     }
-    int state = SwingOrStop();
+    int state = BattleMoveOrStop();
     if (state == 5) {
         return Change(5);
     }
@@ -1463,7 +1467,7 @@ int AI_archer_guard01::State04() {
         }
         return -1;
     }
-    int state = SwingOrWait();
+    int state = BattleMoveOrWait();
     if (state == 5) {
         return Change(5);
     }
@@ -1474,11 +1478,11 @@ int AI_archer_guard01::State04() {
 }
 
 int AI_archer_guard01::State07() {
-    int attacked = ReactToAttackers(gScriptOutput.mVar[4], gScriptOutput.mVar[5]);
-    if (attacked == 1) {
+    int circle = UseHealCircle(gScriptOutput.mVar[4], gScriptOutput.mVar[5]);
+    if (circle == 1) {
         return Change(1);
     }
-    if (attacked == 10) {
+    if (circle == 10) {
         return Change(1);
     }
     if (gScriptOutput.mVar[1] == 0) {
@@ -1517,7 +1521,7 @@ int AI_archer_guard01::StateCommon() {
     if (state == 0) {
         return Change(0);
     }
-    state = EnterStep();
+    state = CheckBattleMode();
     if (state == 1) {
         return Change(1);
     }
@@ -1525,16 +1529,16 @@ int AI_archer_guard01::StateCommon() {
 }
 
 int AI_archer_guard01::State01() {
-    if (EnterStep() == 1) {
+    if (CheckBattleMode() == 1) {
         return -1;
     }
     if (gScriptInput.mOrderDone) {
         if (CanCharaAct(gScriptInput.mTarget)) {
-            int attacked = ReactToAttackers(gScriptOutput.mVar[4], gScriptOutput.mVar[5]);
-            if (attacked == 1) {
+            int circle = UseHealCircle(gScriptOutput.mVar[4], gScriptOutput.mVar[5]);
+            if (circle == 1) {
                 return Change(1);
             }
-            if (attacked == 10) {
+            if (circle == 10) {
                 return Change(1);
             }
             if (gScriptOutput.mVar[1] == 0) {
@@ -1562,11 +1566,11 @@ int AI_archer_guard01::State01() {
 }
 
 int AI_archer_guard01::State05() {
-    int attacked = ReactToAttackers(gScriptOutput.mVar[4], gScriptOutput.mVar[5]);
-    if (attacked == 10) {
+    int circle = UseHealCircle(gScriptOutput.mVar[4], gScriptOutput.mVar[5]);
+    if (circle == 10) {
         return Change(1);
     }
-    if (attacked == 1) {
+    if (circle == 1) {
         return Change(1);
     }
     int state = Combo();
@@ -1587,7 +1591,7 @@ int AI_archer_guard01::State05() {
 }
 
 int AI_archer_guard01::State08() {
-    int state = SwingAfterWait();
+    int state = BattleMoveAfterWait();
     if (state == 5) {
         return Change(5);
     }
@@ -1639,7 +1643,7 @@ int AI_arganan01::State00() {
 }
 
 int AI_arganan01::State01() {
-    if (EnterStep() == 1) {
+    if (CheckBattleMode() == 1) {
         return -1;
     }
     if (CanCharaAct(gScriptInput.mTarget)) {
@@ -1662,7 +1666,7 @@ int AI_arganan01::State01() {
                 Order(SCRIPT_COMMAND_WAIT, 30);
                 return Change(1);
             }
-            if (IsReloading(gScriptInput.mSelf, gScriptOutput.mVar[1] + 1)) {
+            if (HasSkillEffect(gScriptInput.mSelf, gScriptOutput.mVar[1] + 1)) {
                 return -1;
             }
             Order(SCRIPT_COMMAND_USE_SKILL, gScriptOutput.mVar[1], gScriptInput.mSelf);
@@ -1710,7 +1714,7 @@ int AI_arganan01::State09() {
 }
 
 int AI_arganan01::StateCommon() {
-    if (EnterStep() == 1) {
+    if (CheckBattleMode() == 1) {
         Order(SCRIPT_COMMAND_WAIT, 0);
         return Change(1);
     }
@@ -1734,12 +1738,12 @@ int AI_buffer_attackstable01::State00() {
 }
 
 int AI_buffer_attackstable01::State01() {
-    if (EnterStep() == 1) {
+    if (CheckBattleMode() == 1) {
         return -1;
     }
     if (CanCharaAct(gScriptInput.mTarget)) {
         if (gScriptInput.mOrderDone) {
-            if (IsReloading(gScriptInput.mSelf, gScriptOutput.mVar[1] + 1)) {
+            if (HasSkillEffect(gScriptInput.mSelf, gScriptOutput.mVar[1] + 1)) {
                 Order(SCRIPT_COMMAND_WAIT, 30);
                 return Change(1);
             }
@@ -1770,7 +1774,7 @@ int AI_buffer_attackstable01::State09() {
 }
 
 int AI_buffer_attackstable01::StateCommon() {
-    if (EnterStep() == 1) {
+    if (CheckBattleMode() == 1) {
         Order(SCRIPT_COMMAND_WAIT, 0);
         return Change(1);
     }
@@ -1790,7 +1794,7 @@ int AI_buffer_guard01::State00() {
 }
 
 int AI_buffer_guard01::State01() {
-    if (EnterStep() == 1) {
+    if (CheckBattleMode() == 1) {
         return -1;
     }
     if (CanCharaAct(gScriptInput.mTarget)) {
@@ -1801,12 +1805,12 @@ int AI_buffer_guard01::State01() {
                 SetScriptFlag(gScriptInput.mSelf, 1);
                 return 6;
             }
-            if (IsReloading(gScriptInput.mSelf, gScriptOutput.mVar[1] + 1)) {
-                int attacked = ReactToAttackers(gScriptOutput.mVar[4], gScriptOutput.mVar[5]);
-                if (attacked == 1) {
+            if (HasSkillEffect(gScriptInput.mSelf, gScriptOutput.mVar[1] + 1)) {
+                int circle = UseHealCircle(gScriptOutput.mVar[4], gScriptOutput.mVar[5]);
+                if (circle == 1) {
                     return Change(1);
                 }
-                if (attacked == 10) {
+                if (circle == 10) {
                     return Change(1);
                 }
                 if (IsCharaHiding(gScriptInput.mSelf)) {
@@ -1830,11 +1834,11 @@ int AI_buffer_guard01::State01() {
                 gScriptOutput.mVar[1] = 0;
                 return 9;
             }
-            int attacked = ReactToAttackers(gScriptOutput.mVar[4], gScriptOutput.mVar[5]);
-            if (attacked == 1) {
+            int circle = UseHealCircle(gScriptOutput.mVar[4], gScriptOutput.mVar[5]);
+            if (circle == 1) {
                 return Change(1);
             }
-            if (attacked == 10) {
+            if (circle == 10) {
                 return Change(1);
             }
             if (IsCharaHiding(gScriptInput.mSelf)) {
@@ -1868,11 +1872,11 @@ int AI_buffer_guard01::State07() {
         SetScriptFlag(gScriptInput.mSelf, 1);
         return 6;
     }
-    int attacked = ReactToAttackers(gScriptOutput.mVar[4], gScriptOutput.mVar[5]);
-    if (attacked == 1) {
+    int circle = UseHealCircle(gScriptOutput.mVar[4], gScriptOutput.mVar[5]);
+    if (circle == 1) {
         return Change(1);
     }
-    if (attacked == 10) {
+    if (circle == 10) {
         return Change(1);
     }
     int state = Stop();
@@ -1891,7 +1895,7 @@ int AI_buffer_guard01::State09() {
 }
 
 int AI_buffer_guard01::StateCommon() {
-    if (EnterStep() == 1) {
+    if (CheckBattleMode() == 1) {
         Order(SCRIPT_COMMAND_WAIT, 0);
         return Change(1);
     }
@@ -1919,7 +1923,7 @@ int AI_buffer_guard02::State00() {
 }
 
 int AI_buffer_guard02::State01() {
-    if (EnterStep() == 1) {
+    if (CheckBattleMode() == 1) {
         return -1;
     }
     if (CanCharaAct(gScriptInput.mTarget)) {
@@ -1936,12 +1940,12 @@ int AI_buffer_guard02::State01() {
                     gScriptOutput.mChanged = 1;
                 }
             }
-            if (IsReloading(gScriptInput.mSelf, gScriptOutput.mVar[1] + 1)) {
-                int attacked = ReactToAttackers(gScriptOutput.mVar[4], gScriptOutput.mVar[5]);
-                if (attacked == 1) {
+            if (HasSkillEffect(gScriptInput.mSelf, gScriptOutput.mVar[1] + 1)) {
+                int circle = UseHealCircle(gScriptOutput.mVar[4], gScriptOutput.mVar[5]);
+                if (circle == 1) {
                     return Change(1);
                 }
-                if (attacked == 10) {
+                if (circle == 10) {
                     return Change(1);
                 }
                 if (IsCharaHiding(gScriptInput.mSelf)) {
@@ -1965,11 +1969,11 @@ int AI_buffer_guard02::State01() {
                 gScriptOutput.mVar[1] = 0;
                 return 9;
             }
-            int attacked = ReactToAttackers(gScriptOutput.mVar[4], gScriptOutput.mVar[5]);
-            if (attacked == 1) {
+            int circle = UseHealCircle(gScriptOutput.mVar[4], gScriptOutput.mVar[5]);
+            if (circle == 1) {
                 return Change(1);
             }
-            if (attacked == 10) {
+            if (circle == 10) {
                 return Change(1);
             }
             if (IsCharaHiding(gScriptInput.mSelf)) {
@@ -2003,11 +2007,11 @@ int AI_buffer_guard02::State07() {
         SetScriptFlag(gScriptInput.mSelf, 1);
         return 6;
     }
-    int attacked = ReactToAttackers(gScriptOutput.mVar[4], gScriptOutput.mVar[5]);
-    if (attacked == 1) {
+    int circle = UseHealCircle(gScriptOutput.mVar[4], gScriptOutput.mVar[5]);
+    if (circle == 1) {
         return Change(1);
     }
-    if (attacked == 10) {
+    if (circle == 10) {
         return Change(1);
     }
     int state = Stop();
@@ -2026,7 +2030,7 @@ int AI_buffer_guard02::State09() {
 }
 
 int AI_buffer_guard02::StateCommon() {
-    if (EnterStep() == 1) {
+    if (CheckBattleMode() == 1) {
         Order(SCRIPT_COMMAND_WAIT, 0);
         return Change(1);
     }
@@ -2051,7 +2055,7 @@ int AI_buffer_pointguard01::State00() {
 }
 
 int AI_buffer_pointguard01::State01() {
-    if (EnterStep() == 1) {
+    if (CheckBattleMode() == 1) {
         if (gScriptOutput.mVar[15] == 0) {
             return -1;
         }
@@ -2159,7 +2163,7 @@ int AI_buffer_pointguard01::State05() {
 int AI_buffer_pointguard01::StateCommon() {
     if (gScriptOutput.mVar[10] > 0) {
         if (IsCharaInSkillEffect(gScriptInput.mSelf, 0)) {
-            int state = EnterStep();
+            int state = CheckBattleMode();
             if (state == 1) {
                 return Change(1);
             }
@@ -2167,12 +2171,12 @@ int AI_buffer_pointguard01::StateCommon() {
         }
         gScriptOutput.mVar[10]--;
         gScriptOutput.mChanged = 1;
-        if (EnterStep() == 1) {
+        if (CheckBattleMode() == 1) {
             return 1;
         }
         return -1;
     }
-    int state = EnterStep();
+    int state = CheckBattleMode();
     if (state == 1) {
         return Change(1);
     }
@@ -2214,7 +2218,7 @@ int AI_em_archer_attack02::State06() {
         }
         return -1;
     }
-    int state = SwingOrStop();
+    int state = BattleMoveOrStop();
     if (state == 5) {
         return Change(5);
     }
@@ -2246,7 +2250,7 @@ int AI_em_archer_attack02::State04() {
         }
         return -1;
     }
-    int state = SwingOrWait();
+    int state = BattleMoveOrWait();
     if (state == 5) {
         return Change(5);
     }
@@ -2296,7 +2300,7 @@ int AI_em_archer_attack02::StateCommon() {
     if (state == 0) {
         return Change(0);
     }
-    state = EnterStep();
+    state = CheckBattleMode();
     if (state == 1) {
         return Change(1);
     }
@@ -2304,7 +2308,7 @@ int AI_em_archer_attack02::StateCommon() {
 }
 
 int AI_em_archer_attack02::State01() {
-    if (EnterStep() == 1) {
+    if (CheckBattleMode() == 1) {
         return -1;
     }
     if (CanCharaAct(gScriptInput.mTarget)) {
@@ -2357,7 +2361,7 @@ int AI_em_archer_attack02::State05() {
 }
 
 int AI_em_archer_attack02::State08() {
-    int state = SwingAfterWait();
+    int state = BattleMoveAfterWait();
     if (state == 5) {
         return Change(5);
     }
@@ -2423,7 +2427,7 @@ int AI_em_bridge_archer::State09() {
 }
 
 int AI_em_bridge_archer::State01() {
-    if (EnterStep() == 1) {
+    if (CheckBattleMode() == 1) {
         return -1;
     }
     if (SelectHidePoint()) {
@@ -2435,7 +2439,7 @@ int AI_em_bridge_archer::State01() {
 }
 
 int AI_em_bridge_archer::StateCommon() {
-    if (EnterStep() == 1) {
+    if (CheckBattleMode() == 1) {
         Order(SCRIPT_COMMAND_WAIT, 0);
         return Change(1);
     }
@@ -2475,7 +2479,7 @@ int AI_em_monster_attack01::State05() {
 }
 
 int AI_em_monster_attack01::State08() {
-    int state = SwingAfterWait();
+    int state = BattleMoveAfterWait();
     if (state == 5) {
         return Change(5);
     }
@@ -2502,7 +2506,7 @@ int AI_em_monster_attack01::State06() {
 }
 
 int AI_em_monster_attack01::StateCommon() {
-    if (EnterStep() == 1) {
+    if (CheckBattleMode() == 1) {
         Order(SCRIPT_COMMAND_WAIT, 0);
         return Change(1);
     }
@@ -2510,7 +2514,7 @@ int AI_em_monster_attack01::StateCommon() {
 }
 
 int AI_em_monster_attack01::State01() {
-    if (EnterStep() == 1) {
+    if (CheckBattleMode() == 1) {
         return -1;
     }
     if (CanCharaAct(gScriptInput.mTarget)) {
@@ -2525,7 +2529,7 @@ int AI_em_monster_attack01::State01() {
 void ShowNoHidePoint() { ShowText("隠れるポイント未発見"); }
 
 int AI_em_scout::State01() {
-    if (EnterStep() == 1) {
+    if (CheckBattleMode() == 1) {
         return -1;
     }
     if (HasTarget()) {
@@ -2563,7 +2567,7 @@ int AI_em_scout::State00() {
 int AI_em_scout::StateCommon() {
     gScriptOutput.mVar[10] = Distance(gScriptInput.mSelf, gScriptInput.mTarget);
     gScriptOutput.mChanged = 1;
-    if (EnterStep() == 1) {
+    if (CheckBattleMode() == 1) {
         Order(SCRIPT_COMMAND_WAIT, 0);
         return 1;
     }
@@ -2711,7 +2715,7 @@ int AI_em_sword_attack01::State05() {
 }
 
 int AI_em_sword_attack01::State08() {
-    int state = SwingAfterWait();
+    int state = BattleMoveAfterWait();
     if (state == 5) {
         return Change(5);
     }
@@ -2744,7 +2748,7 @@ int AI_em_sword_attack01::State06() {
 }
 
 int AI_em_sword_attack01::StateCommon() {
-    if (EnterStep() == 1) {
+    if (CheckBattleMode() == 1) {
         Order(SCRIPT_COMMAND_WAIT, 0);
         return Change(1);
     }
@@ -2752,7 +2756,7 @@ int AI_em_sword_attack01::StateCommon() {
 }
 
 int AI_em_sword_attack01::State01() {
-    if (EnterStep() == 1) {
+    if (CheckBattleMode() == 1) {
         return -1;
     }
     if (CanCharaAct(gScriptInput.mTarget)) {
@@ -2841,7 +2845,7 @@ int AI_em_sword_attack02::State05() {
 }
 
 int AI_em_sword_attack02::State08() {
-    int state = SwingAfterWait();
+    int state = BattleMoveAfterWait();
     if (state == 5) {
         return Change(5);
     }
@@ -2874,7 +2878,7 @@ int AI_em_sword_attack02::State06() {
 }
 
 int AI_em_sword_attack02::StateCommon() {
-    if (EnterStep() == 1) {
+    if (CheckBattleMode() == 1) {
         Order(SCRIPT_COMMAND_WAIT, 0);
         return Change(1);
     }
@@ -2882,7 +2886,7 @@ int AI_em_sword_attack02::StateCommon() {
 }
 
 int AI_em_sword_attack02::State01() {
-    if (EnterStep() == 1) {
+    if (CheckBattleMode() == 1) {
         return -1;
     }
     if (CanCharaAct(gScriptInput.mTarget)) {
@@ -2949,7 +2953,7 @@ int AI_em_sword_pointguard01::State08() {
         gScriptOutput.mVar[1] = 0;
         return Change(1);
     }
-    int state = SwingAfterWait();
+    int state = BattleMoveAfterWait();
     if (state == 5) {
         return Change(5);
     }
@@ -2957,7 +2961,7 @@ int AI_em_sword_pointguard01::State08() {
 }
 
 int AI_em_sword_pointguard01::State06() {
-    int state = SwingOrStop();
+    int state = BattleMoveOrStop();
     if (state == 5) {
         return Change(5);
     }
@@ -2972,7 +2976,7 @@ int AI_em_sword_pointguard01::State06() {
 }
 
 int AI_em_sword_pointguard01::StateCommon() {
-    if (EnterStep() == 1) {
+    if (CheckBattleMode() == 1) {
         Order(SCRIPT_COMMAND_WAIT, 0);
         return Change(1);
     }
@@ -2980,7 +2984,7 @@ int AI_em_sword_pointguard01::StateCommon() {
 }
 
 int AI_em_sword_pointguard01::State01() {
-    if (EnterStep() == 1) {
+    if (CheckBattleMode() == 1) {
         return -1;
     }
     if (gScriptOutput.mVar[20] == 0) {
@@ -3046,13 +3050,13 @@ int AI_em_type003::State00() {
     gScriptOutput.mVar[1] = 40;
     gScriptOutput.mVar[2] = gScriptInput.mParam[1];
     gScriptOutput.mChanged = 1;
-    ReturnToPoint(gScriptOutput.mVar[2], 10);
+    GuardPoint(gScriptOutput.mVar[2], 10);
     return 1;
 }
 
 int AI_em_type003::State05() {
     if (PointDistance(gScriptOutput.mVar[2], gScriptInput.mTarget) > gScriptOutput.mVar[1]) {
-        ReturnToPoint(gScriptOutput.mVar[2], 10);
+        GuardPoint(gScriptOutput.mVar[2], 10);
         return Change(1);
     }
     if (gScriptInput.mOrderDone) {
@@ -3066,7 +3070,7 @@ int AI_em_type003::State05() {
 }
 
 int AI_em_type003::State08() {
-    int state = SwingAfterWait();
+    int state = BattleMoveAfterWait();
     if (state == 5) {
         return Change(5);
     }
@@ -3074,20 +3078,20 @@ int AI_em_type003::State08() {
 }
 
 int AI_em_type003::StateCommon() {
-    if (EnterStep() == 1) {
-        ReturnToPoint(gScriptOutput.mVar[2], 10);
+    if (CheckBattleMode() == 1) {
+        GuardPoint(gScriptOutput.mVar[2], 10);
         return Change(1);
     }
     return -1;
 }
 
 int AI_em_type003::State01() {
-    if (EnterStep() == 1) {
+    if (CheckBattleMode() == 1) {
         return -1;
     }
     if (HasTarget()) {
         if (PointDistance(gScriptOutput.mVar[2], gScriptInput.mTarget) < gScriptOutput.mVar[1]) {
-            Swing(gScriptInput.mTarget);
+            BattleMove(gScriptInput.mTarget);
             return Change(5);
         }
         return -1;
@@ -3102,7 +3106,7 @@ int AI_em_type010::State00() {
     gScriptOutput.mVar[4] = 0;
     gScriptOutput.mVar[5] = gScriptInput.mParam[3];
     gScriptOutput.mChanged = 1;
-    ReturnToPoint(gScriptOutput.mVar[2], 10);
+    GuardPoint(gScriptOutput.mVar[2], 10);
     return 1;
 }
 
@@ -3114,12 +3118,12 @@ int AI_em_type010::State01() {
         }
         return -1;
     }
-    if (EnterStep() == 1) {
+    if (CheckBattleMode() == 1) {
         return -1;
     }
     if (HasTarget()) {
         if (PointDistance(gScriptOutput.mVar[2], gScriptInput.mTarget) < gScriptOutput.mVar[1]) {
-            Swing(gScriptInput.mTarget);
+            BattleMove(gScriptInput.mTarget);
             return Change(5);
         }
         return -1;
@@ -3129,7 +3133,7 @@ int AI_em_type010::State01() {
 
 int AI_em_type010::State05() {
     if (PointDistance(gScriptOutput.mVar[2], gScriptInput.mTarget) > gScriptOutput.mVar[1]) {
-        ReturnToPoint(gScriptOutput.mVar[2], 10);
+        GuardPoint(gScriptOutput.mVar[2], 10);
         return Change(1);
     }
     if (gScriptInput.mOrderDone) {
@@ -3143,7 +3147,7 @@ int AI_em_type010::State05() {
 }
 
 int AI_em_type010::State08() {
-    int state = SwingAfterWait();
+    int state = BattleMoveAfterWait();
     if (state == 5) {
         return Change(5);
     }
@@ -3151,7 +3155,7 @@ int AI_em_type010::State08() {
 }
 
 int AI_em_type010::StateCommon() {
-    if (EnterStep() == 1) {
+    if (CheckBattleMode() == 1) {
         Order(SCRIPT_COMMAND_WAIT, 0);
         return Change(1);
     }
@@ -3159,7 +3163,7 @@ int AI_em_type010::StateCommon() {
         if (gScriptInput.mHpPercent == 100) {
             gScriptOutput.mVar[4] = 0;
             gScriptOutput.mChanged = 1;
-            ReturnToPoint(gScriptOutput.mVar[2], 10);
+            GuardPoint(gScriptOutput.mVar[2], 10);
             return 1;
         }
         return Change(1);
@@ -3189,7 +3193,7 @@ int AI_em_type102::State09() {
 }
 
 int AI_em_type102::State01() {
-    if (EnterStep() == 1) {
+    if (CheckBattleMode() == 1) {
         return -1;
     }
     if (SelectHidePoint()) {
@@ -3200,7 +3204,7 @@ int AI_em_type102::State01() {
 }
 
 int AI_em_type102::StateCommon() {
-    if (EnterStep() == 1) {
+    if (CheckBattleMode() == 1) {
         Order(SCRIPT_COMMAND_WAIT, 0);
         return Change(1);
     }
@@ -3234,7 +3238,7 @@ int AI_em_type103::State09() {
 }
 
 int AI_em_type103::State01() {
-    if (EnterStep() == 1) {
+    if (CheckBattleMode() == 1) {
         return -1;
     }
     if (HasTarget()) {
@@ -3269,7 +3273,7 @@ int AI_em_type103::State04() {
         }
         return -1;
     }
-    int state = SwingOrWait();
+    int state = BattleMoveOrWait();
     if (state == 5) {
         return Change(5);
     }
@@ -3284,7 +3288,7 @@ int AI_em_type103::StateCommon() {
     if (state == 0) {
         return Change(0);
     }
-    state = EnterStep();
+    state = CheckBattleMode();
     if (state == 1) {
         return Change(1);
     }
@@ -3299,7 +3303,7 @@ int AI_em_type103::State06() {
         }
         return -1;
     }
-    int state = SwingOrStop();
+    int state = BattleMoveOrStop();
     if (state == 5) {
         return Change(5);
     }
@@ -3317,7 +3321,7 @@ int AI_em_type103::State06() {
         return Change(1);
     }
     if (gScriptInput.mTargetDistance < gScriptInput.mNearRange) {
-        Swing(gScriptInput.mTarget);
+        BattleMove(gScriptInput.mTarget);
         return Change(5);
     }
     return -1;
@@ -3342,7 +3346,7 @@ int AI_em_type103::State05() {
 }
 
 int AI_em_type103::State08() {
-    int state = SwingAfterWait();
+    int state = BattleMoveAfterWait();
     if (state == 5) {
         return Change(5);
     }
@@ -3415,7 +3419,7 @@ int AI_em_type104::State09() {
 }
 
 int AI_em_type104::State01() {
-    if (EnterStep() == 1) {
+    if (CheckBattleMode() == 1) {
         return -1;
     }
     if (HasTarget()) {
@@ -3446,7 +3450,7 @@ int AI_em_type104::State04() {
         }
         return -1;
     }
-    int state = SwingOrWait();
+    int state = BattleMoveOrWait();
     if (state == 5) {
         return Change(5);
     }
@@ -3461,7 +3465,7 @@ int AI_em_type104::StateCommon() {
     if (state == 0) {
         return Change(0);
     }
-    state = EnterStep();
+    state = CheckBattleMode();
     if (state == 1) {
         return Change(1);
     }
@@ -3476,7 +3480,7 @@ int AI_em_type104::State06() {
         }
         return -1;
     }
-    int state = SwingOrStop();
+    int state = BattleMoveOrStop();
     if (state == 5) {
         return Change(5);
     }
@@ -3494,7 +3498,7 @@ int AI_em_type104::State06() {
         return Change(1);
     }
     if (gScriptInput.mTargetDistance < gScriptInput.mNearRange) {
-        Swing(gScriptInput.mTarget);
+        BattleMove(gScriptInput.mTarget);
         return Change(5);
     }
     return -1;
@@ -3519,7 +3523,7 @@ int AI_em_type104::State05() {
 }
 
 int AI_em_type104::State08() {
-    int state = SwingAfterWait();
+    int state = BattleMoveAfterWait();
     if (state == 5) {
         return Change(5);
     }
@@ -3638,7 +3642,7 @@ int AI_em_type105::StateCommon() {
     if (state == 0) {
         return Change(0);
     }
-    state = EnterStep();
+    state = CheckBattleMode();
     if (state == 1) {
         return Change(1);
     }
@@ -3646,7 +3650,7 @@ int AI_em_type105::StateCommon() {
 }
 
 int AI_em_type105::State01() {
-    if (EnterStep() == 1) {
+    if (CheckBattleMode() == 1) {
         return -1;
     }
     if (CanCharaAct(gScriptInput.mTarget)) {
@@ -3705,7 +3709,7 @@ int UpdateNearModeEmType105() {
 }
 
 int AI_em_type106::State01() {
-    if (EnterStep() == 1) {
+    if (CheckBattleMode() == 1) {
         return -1;
     }
     if (HasTarget()) {
@@ -3743,7 +3747,7 @@ int AI_em_type106::State00() {
 int AI_em_type106::StateCommon() {
     gScriptOutput.mVar[10] = Distance(gScriptInput.mSelf, gScriptInput.mTarget);
     gScriptOutput.mChanged = 1;
-    if (EnterStep() == 1) {
+    if (CheckBattleMode() == 1) {
         Order(SCRIPT_COMMAND_WAIT, 0);
         return 1;
     }
@@ -3845,11 +3849,11 @@ int AI_fr_archer_pick01::State00() {
 }
 
 int AI_fr_archer_pick01::State06() {
-    int skill = UseSkill(gScriptInput.mTarget);
-    if (skill == 1) {
+    int hide = StartHideOrWait(gScriptInput.mTarget);
+    if (hide == 1) {
         return Change(1);
     }
-    if (skill == 4) {
+    if (hide == 4) {
         return Change(4);
     }
     if (gScriptOutput.mVar[1] == 0) {
@@ -3875,7 +3879,7 @@ int AI_fr_archer_pick01::State06() {
         }
         return -1;
     }
-    int state = SwingOrStop();
+    int state = BattleMoveOrStop();
     if (state == 5) {
         return Change(5);
     }
@@ -3907,7 +3911,7 @@ int AI_fr_archer_pick01::State04() {
         }
         return -1;
     }
-    int state = SwingOrWait();
+    int state = BattleMoveOrWait();
     if (state == 5) {
         return Change(5);
     }
@@ -3918,11 +3922,11 @@ int AI_fr_archer_pick01::State04() {
 }
 
 int AI_fr_archer_pick01::State07() {
-    int skill = UseSkill(gScriptInput.mTarget);
-    if (skill == 1) {
+    int hide = StartHideOrWait(gScriptInput.mTarget);
+    if (hide == 1) {
         return Change(1);
     }
-    if (skill == 4) {
+    if (hide == 4) {
         return Change(4);
     }
     if (gScriptOutput.mVar[1] == 0) {
@@ -3961,7 +3965,7 @@ int AI_fr_archer_pick01::StateCommon() {
     if (state == 0) {
         return Change(0);
     }
-    state = EnterStep();
+    state = CheckBattleMode();
     if (state == 1) {
         return Change(1);
     }
@@ -3969,16 +3973,16 @@ int AI_fr_archer_pick01::StateCommon() {
 }
 
 int AI_fr_archer_pick01::State01() {
-    if (EnterStep() == 1) {
+    if (CheckBattleMode() == 1) {
         return -1;
     }
     if (gScriptInput.mOrderDone) {
         if (CanCharaAct(gScriptInput.mTarget)) {
-            int skill = UseSkill(gScriptInput.mTarget);
-            if (skill == 1) {
+            int hide = StartHideOrWait(gScriptInput.mTarget);
+            if (hide == 1) {
                 return Change(1);
             }
-            if (skill == 4) {
+            if (hide == 4) {
                 return Change(4);
             }
             if (gScriptOutput.mVar[1] == 0) {
@@ -4006,11 +4010,11 @@ int AI_fr_archer_pick01::State01() {
 }
 
 int AI_fr_archer_pick01::State05() {
-    int skill = UseSkill(gScriptInput.mTarget);
-    if (skill == 4) {
+    int hide = StartHideOrWait(gScriptInput.mTarget);
+    if (hide == 4) {
         return Change(4);
     }
-    if (skill == 1) {
+    if (hide == 1) {
         return Change(1);
     }
     int state = Combo();
@@ -4031,7 +4035,7 @@ int AI_fr_archer_pick01::State05() {
 }
 
 int AI_fr_archer_pick01::State08() {
-    int state = SwingAfterWait();
+    int state = BattleMoveAfterWait();
     if (state == 5) {
         return Change(5);
     }
@@ -4078,7 +4082,7 @@ int AI_fr_buffer_pick01::State00() {
 }
 
 int AI_fr_buffer_pick01::State01() {
-    if (EnterStep() == 1) {
+    if (CheckBattleMode() == 1) {
         return -1;
     }
     if (CanCharaAct(gScriptInput.mTarget)) {
@@ -4087,11 +4091,11 @@ int AI_fr_buffer_pick01::State01() {
                 return -1;
             }
             if (CanCharaAct(gScriptOutput.mChara[1])) {
-                int skill = UseSkill(gScriptOutput.mChara[1]);
-                if (skill == 4) {
+                int hide = StartHideOrWait(gScriptOutput.mChara[1]);
+                if (hide == 4) {
                     return Change(4);
                 }
-                if (skill == 1) {
+                if (hide == 1) {
                     return Change(1);
                 }
                 Approach(gScriptOutput.mChara[1]);
@@ -4156,11 +4160,11 @@ int AI_fr_buffer_pick01::State09() {
 
 int AI_fr_buffer_pick01::State06() {
     if (CanCharaAct(gScriptOutput.mChara[1])) {
-        int skill = UseSkill(gScriptOutput.mChara[1]);
-        if (skill == 1) {
+        int hide = StartHideOrWait(gScriptOutput.mChara[1]);
+        if (hide == 1) {
             return Change(1);
         }
-        if (skill == 4) {
+        if (hide == 4) {
             return Change(4);
         }
         if (IsInSlotRange(gScriptInput.mSelf, 0, gScriptOutput.mChara[1])) {
@@ -4183,7 +4187,7 @@ int AI_fr_buffer_pick01::State06() {
 }
 
 int AI_fr_buffer_pick01::StateCommon() {
-    if (EnterStep() == 1) {
+    if (CheckBattleMode() == 1) {
         Order(SCRIPT_COMMAND_WAIT, 0);
         return Change(1);
     }
@@ -4221,16 +4225,16 @@ int AI_fr_magic_pick01::State00() {
 }
 
 int AI_fr_magic_pick01::State01() {
-    if (EnterStep() == 1) {
+    if (CheckBattleMode() == 1) {
         return -1;
     }
     if (gScriptInput.mOrderDone) {
         if (CanCharaAct(gScriptInput.mTarget)) {
-            int skill = UseSkill(gScriptInput.mTarget);
-            if (skill == 1) {
+            int hide = StartHideOrWait(gScriptInput.mTarget);
+            if (hide == 1) {
                 return Change(1);
             }
-            if (skill == 4) {
+            if (hide == 4) {
                 return Change(4);
             }
             int next = HideOrCast();
@@ -4259,11 +4263,11 @@ int AI_fr_magic_pick01::State04() {
 }
 
 int AI_fr_magic_pick01::State07() {
-    int skill = UseSkill(gScriptInput.mTarget);
-    if (skill == 4) {
+    int hide = StartHideOrWait(gScriptInput.mTarget);
+    if (hide == 4) {
         return Change(4);
     }
-    if (skill == 1) {
+    if (hide == 1) {
         return Change(1);
     }
     int state = ApproachOrCast();
@@ -4295,11 +4299,11 @@ int AI_fr_magic_pick01::State09() {
 }
 
 int AI_fr_magic_pick01::State06() {
-    int skill = UseSkill(gScriptInput.mTarget);
-    if (skill == 4) {
+    int hide = StartHideOrWait(gScriptInput.mTarget);
+    if (hide == 4) {
         return Change(4);
     }
-    if (skill == 1) {
+    if (hide == 1) {
         return Change(1);
     }
     int state = CastOrStop();
@@ -4326,7 +4330,7 @@ int AI_fr_magic_pick01::State06() {
 }
 
 int AI_fr_magic_pick01::StateCommon() {
-    if (EnterStep() == 1) {
+    if (CheckBattleMode() == 1) {
         Order(SCRIPT_COMMAND_WAIT, 0);
         return Change(1);
     }
@@ -4346,17 +4350,17 @@ int AI_fr_magic_pick02::State00() {
 }
 
 int AI_fr_magic_pick02::State01() {
-    if (EnterStep() == 1) {
+    if (CheckBattleMode() == 1) {
         return -1;
     }
     if (gScriptInput.mOrderDone) {
         if (gScriptOutput.mVar[1] == 0) {
             if (CanCharaAct(gScriptInput.mTarget)) {
-                int skill = UseSkill(gScriptInput.mTarget);
-                if (skill == 4) {
+                int hide = StartHideOrWait(gScriptInput.mTarget);
+                if (hide == 4) {
                     return Change(4);
                 }
-                if (skill == 1) {
+                if (hide == 1) {
                     return Change(1);
                 }
                 int next = HideOrCast();
@@ -4376,11 +4380,11 @@ int AI_fr_magic_pick02::State01() {
         if (IsCharaInSkillEffect(gScriptInput.mSelf, 0)) {
             return -1;
         }
-        int skill = UseSkill(gScriptOutput.mChara[1]);
-        if (skill == 1) {
+        int hide = StartHideOrWait(gScriptOutput.mChara[1]);
+        if (hide == 1) {
             return Change(1);
         }
-        if (skill == 4) {
+        if (hide == 4) {
             return Change(4);
         }
         Approach(gScriptOutput.mChara[1]);
@@ -4409,11 +4413,11 @@ int AI_fr_magic_pick02::State09() {
 
 int AI_fr_magic_pick02::State06() {
     if (gScriptOutput.mVar[1] == 0) {
-        int skill = UseSkill(gScriptInput.mTarget);
-        if (skill == 4) {
+        int hide = StartHideOrWait(gScriptInput.mTarget);
+        if (hide == 4) {
             return Change(4);
         }
-        if (skill == 1) {
+        if (hide == 1) {
             return Change(1);
         }
         int state = CastOrStop();
@@ -4439,13 +4443,14 @@ int AI_fr_magic_pick02::State06() {
         return -1;
     }
     if (CanCharaAct(gScriptOutput.mChara[1])) {
-        int skill = UseSkill(gScriptOutput.mChara[1]);
-        if (skill == 1) {
+        int hide = StartHideOrWait(gScriptOutput.mChara[1]);
+        if (hide == 1) {
             return Change(1);
         }
-        if (skill == 4) {
+        if (hide == 4) {
             return Change(4);
         }
+        // BUG: this tests the slot 0, but uses the slot 1.
         if (IsInSlotRange(gScriptInput.mSelf, 0, gScriptOutput.mChara[1])) {
             if (HasEnoughMp(gScriptInput.mSelf, 0)) {
                 Order(SCRIPT_COMMAND_USE_SKILL, 1, gScriptOutput.mChara[1]);
@@ -4473,11 +4478,11 @@ int AI_fr_magic_pick02::State04() {
 
 int AI_fr_magic_pick02::State07() {
     if (gScriptOutput.mVar[1] == 0) {
-        int skill = UseSkill(gScriptInput.mTarget);
-        if (skill == 4) {
+        int hide = StartHideOrWait(gScriptInput.mTarget);
+        if (hide == 4) {
             return Change(4);
         }
-        if (skill == 1) {
+        if (hide == 1) {
             return Change(1);
         }
         int state = ApproachOrCast();
@@ -4499,11 +4504,11 @@ int AI_fr_magic_pick02::State07() {
         }
         return -1;
     }
-    int skill = UseSkill(gScriptOutput.mChara[1]);
-    if (skill == 1) {
+    int hide = StartHideOrWait(gScriptOutput.mChara[1]);
+    if (hide == 1) {
         return Change(1);
     }
-    if (skill == 4) {
+    if (hide == 4) {
         return Change(4);
     }
     int state = Stop();
@@ -4514,7 +4519,7 @@ int AI_fr_magic_pick02::State07() {
 }
 
 int AI_fr_magic_pick02::StateCommon() {
-    if (EnterStep() == 1) {
+    if (CheckBattleMode() == 1) {
         Order(SCRIPT_COMMAND_WAIT, 0);
         return Change(1);
     }
@@ -4535,7 +4540,7 @@ int AI_fr_magic_pick02::StateCommon() {
 }
 
 int AI_fr_runaway::State01() {
-    if (EnterStep() == 1) {
+    if (CheckBattleMode() == 1) {
         return -1;
     }
     if (HasTarget()) {
@@ -4559,7 +4564,7 @@ int AI_fr_runaway::State00() {
 int AI_fr_runaway::StateCommon() {
     gScriptOutput.mVar[9] = Distance(gScriptInput.mSelf, gScriptInput.mTarget);
     gScriptOutput.mChanged = 1;
-    if (EnterStep() == 1) {
+    if (CheckBattleMode() == 1) {
         Order(SCRIPT_COMMAND_WAIT, 0);
         return 1;
     }
@@ -4616,7 +4621,7 @@ int AI_fr_sword_attack01::State07() {
 }
 
 int AI_fr_sword_attack01::State04() {
-    int state = SwingOrWait();
+    int state = BattleMoveOrWait();
     if (state == 5) {
         return Change(5);
     }
@@ -4645,7 +4650,7 @@ int AI_fr_sword_attack01::State05() {
 }
 
 int AI_fr_sword_attack01::State08() {
-    int state = SwingAfterWait();
+    int state = BattleMoveAfterWait();
     if (state == 5) {
         return Change(5);
     }
@@ -4653,7 +4658,7 @@ int AI_fr_sword_attack01::State08() {
 }
 
 int AI_fr_sword_attack01::State06() {
-    int state = SwingOrStop();
+    int state = BattleMoveOrStop();
     if (state == 1) {
         return Change(1);
     }
@@ -4677,7 +4682,7 @@ int AI_fr_sword_attack01::State06() {
 }
 
 int AI_fr_sword_attack01::StateCommon() {
-    if (EnterStep() == 1) {
+    if (CheckBattleMode() == 1) {
         Order(SCRIPT_COMMAND_WAIT, 0);
         return Change(1);
     }
@@ -4685,7 +4690,7 @@ int AI_fr_sword_attack01::StateCommon() {
 }
 
 int AI_fr_sword_attack01::State01() {
-    if (EnterStep() == 1) {
+    if (CheckBattleMode() == 1) {
         return -1;
     }
     if (CanCharaAct(gScriptInput.mTarget)) {
@@ -4714,11 +4719,11 @@ int AI_fr_sword_pick01::State00() {
 int AI_fr_sword_pick01::State07() {
     int state = Move();
     if (state == 6) {
-        int skill = UseSkill(gScriptInput.mTarget);
-        if (skill == 4) {
+        int hide = StartHideOrWait(gScriptInput.mTarget);
+        if (hide == 4) {
             return Change(4);
         }
-        if (skill == 1) {
+        if (hide == 1) {
             return Change(1);
         }
         int next = HideOrApproach();
@@ -4734,7 +4739,7 @@ int AI_fr_sword_pick01::State07() {
 }
 
 int AI_fr_sword_pick01::State04() {
-    int state = SwingOrWait();
+    int state = BattleMoveOrWait();
     if (state == 5) {
         return Change(5);
     }
@@ -4745,11 +4750,11 @@ int AI_fr_sword_pick01::State04() {
 }
 
 int AI_fr_sword_pick01::State05() {
-    int skill = UseSkill(gScriptInput.mTarget);
-    if (skill == 1) {
+    int hide = StartHideOrWait(gScriptInput.mTarget);
+    if (hide == 1) {
         return Change(1);
     }
-    if (skill == 4) {
+    if (hide == 4) {
         return Change(4);
     }
     int state = Combo();
@@ -4770,7 +4775,7 @@ int AI_fr_sword_pick01::State05() {
 }
 
 int AI_fr_sword_pick01::State08() {
-    int state = SwingAfterWait();
+    int state = BattleMoveAfterWait();
     if (state == 5) {
         return Change(5);
     }
@@ -4778,14 +4783,14 @@ int AI_fr_sword_pick01::State08() {
 }
 
 int AI_fr_sword_pick01::State06() {
-    int skill = UseSkill(gScriptInput.mTarget);
-    if (skill == 4) {
+    int hide = StartHideOrWait(gScriptInput.mTarget);
+    if (hide == 4) {
         return Change(4);
     }
-    if (skill == 1) {
+    if (hide == 1) {
         return Change(1);
     }
-    int state = SwingOrStop();
+    int state = BattleMoveOrStop();
     if (state == 5) {
         return Change(5);
     }
@@ -4809,7 +4814,7 @@ int AI_fr_sword_pick01::State06() {
 }
 
 int AI_fr_sword_pick01::StateCommon() {
-    if (EnterStep() == 1) {
+    if (CheckBattleMode() == 1) {
         Order(SCRIPT_COMMAND_WAIT, 0);
         return Change(1);
     }
@@ -4817,17 +4822,17 @@ int AI_fr_sword_pick01::StateCommon() {
 }
 
 int AI_fr_sword_pick01::State01() {
-    if (EnterStep() == 1) {
+    if (CheckBattleMode() == 1) {
         return -1;
     }
     if (gScriptInput.mOrderDone) {
         if (CanCharaAct(gScriptInput.mTarget)) {
             if (gScriptInput.mTargetDistance < gScriptInput.mFarRange) {
-                int skill = UseSkill(gScriptInput.mTarget);
-                if (skill == 1) {
+                int hide = StartHideOrWait(gScriptInput.mTarget);
+                if (hide == 1) {
                     return Change(1);
                 }
-                if (skill == 4) {
+                if (hide == 4) {
                     return Change(4);
                 }
                 int next = HideOrApproach();
@@ -4850,13 +4855,13 @@ int AI_fr_sword_pointguard::State00() {
     gScriptOutput.mVar[1] = 60;
     gScriptOutput.mVar[2] = gScriptInput.mParam[1];
     gScriptOutput.mChanged = 1;
-    ReturnToPoint(gScriptOutput.mVar[2], 30);
+    GuardPoint(gScriptOutput.mVar[2], 30);
     return 1;
 }
 
 int AI_fr_sword_pointguard::State05() {
     if (PointDistance(gScriptOutput.mVar[2], gScriptInput.mTarget) > gScriptOutput.mVar[1]) {
-        ReturnToPoint(gScriptOutput.mVar[2], 10);
+        GuardPoint(gScriptOutput.mVar[2], 10);
         return Change(1);
     }
     if (gScriptInput.mOrderDone) {
@@ -4870,7 +4875,7 @@ int AI_fr_sword_pointguard::State05() {
 }
 
 int AI_fr_sword_pointguard::State08() {
-    int state = SwingAfterWait();
+    int state = BattleMoveAfterWait();
     if (state == 5) {
         return Change(5);
     }
@@ -4878,20 +4883,20 @@ int AI_fr_sword_pointguard::State08() {
 }
 
 int AI_fr_sword_pointguard::StateCommon() {
-    if (EnterStep() == 1) {
-        ReturnToPoint(gScriptOutput.mVar[2], 10);
+    if (CheckBattleMode() == 1) {
+        GuardPoint(gScriptOutput.mVar[2], 10);
         return Change(1);
     }
     return -1;
 }
 
 int AI_fr_sword_pointguard::State01() {
-    if (EnterStep() == 1) {
+    if (CheckBattleMode() == 1) {
         return -1;
     }
     if (HasTarget()) {
         if (PointDistance(gScriptOutput.mVar[2], gScriptInput.mTarget) < gScriptOutput.mVar[1]) {
-            Swing(gScriptInput.mTarget);
+            BattleMove(gScriptInput.mTarget);
             return Change(5);
         }
         return -1;
@@ -4950,7 +4955,7 @@ int AI_fr_sword_pointguard01::State08() {
         gScriptOutput.mVar[1] = 0;
         return Change(1);
     }
-    int state = SwingAfterWait();
+    int state = BattleMoveAfterWait();
     if (state == 5) {
         return Change(5);
     }
@@ -4958,7 +4963,7 @@ int AI_fr_sword_pointguard01::State08() {
 }
 
 int AI_fr_sword_pointguard01::State06() {
-    int state = SwingOrStop();
+    int state = BattleMoveOrStop();
     if (state == 5) {
         return Change(5);
     }
@@ -4973,7 +4978,7 @@ int AI_fr_sword_pointguard01::State06() {
 }
 
 int AI_fr_sword_pointguard01::StateCommon() {
-    if (EnterStep() == 1) {
+    if (CheckBattleMode() == 1) {
         Order(SCRIPT_COMMAND_WAIT, 0);
         return Change(1);
     }
@@ -4981,7 +4986,7 @@ int AI_fr_sword_pointguard01::StateCommon() {
 }
 
 int AI_fr_sword_pointguard01::State01() {
-    if (EnterStep() == 1) {
+    if (CheckBattleMode() == 1) {
         return -1;
     }
     if (gScriptOutput.mVar[20] == 0) {
@@ -5052,7 +5057,7 @@ int AI_fr_type005::State00() {
 }
 
 int AI_fr_type005::State01() {
-    if (EnterStep() == 1) {
+    if (CheckBattleMode() == 1) {
         return -1;
     }
     if (CanCharaAct(gScriptInput.mTarget)) {
@@ -5067,7 +5072,7 @@ int AI_fr_type005::State01() {
 
 int AI_fr_type005::State08() {
     if (PointDistance(gScriptOutput.mVar[1], gScriptInput.mSelf) < gScriptOutput.mVar[2]) {
-        int state = SwingAfterWait();
+        int state = BattleMoveAfterWait();
         if (state == 5) {
             return Change(5);
         }
@@ -5090,7 +5095,7 @@ int AI_fr_type005::State05() {
 }
 
 int AI_fr_type005::StateCommon() {
-    int state = EnterStep();
+    int state = CheckBattleMode();
     if (state == 1) {
         return Change(1);
     }
@@ -5098,7 +5103,7 @@ int AI_fr_type005::StateCommon() {
 }
 
 int AI_fr_warppointescape::State01() {
-    if (EnterStep() == 1) {
+    if (CheckBattleMode() == 1) {
         return -1;
     }
     if (HasTarget()) {
@@ -5128,7 +5133,7 @@ int AI_fr_warppointescape::State00() {
 int AI_fr_warppointescape::StateCommon() {
     gScriptOutput.mVar[15] = Distance(gScriptInput.mSelf, gScriptInput.mTarget);
     gScriptOutput.mChanged = 1;
-    if (EnterStep() == 1) {
+    if (CheckBattleMode() == 1) {
         Order(SCRIPT_COMMAND_WAIT, 0);
         return 1;
     }
@@ -5231,11 +5236,11 @@ int AI_jackal01::State00() {
 }
 
 int AI_jackal01::State06() {
-    int attacked = ReactToAttackers(gScriptOutput.mVar[4], gScriptOutput.mVar[5]);
-    if (attacked == 1) {
+    int circle = UseHealCircle(gScriptOutput.mVar[4], gScriptOutput.mVar[5]);
+    if (circle == 1) {
         return Change(1);
     }
-    if (attacked == 10) {
+    if (circle == 10) {
         return Change(1);
     }
     if (gScriptOutput.mVar[1] == 0) {
@@ -5258,7 +5263,7 @@ int AI_jackal01::State06() {
         }
         return -1;
     }
-    int state = SwingOrStop();
+    int state = BattleMoveOrStop();
     if (state == 5) {
         return Change(5);
     }
@@ -5290,7 +5295,7 @@ int AI_jackal01::State04() {
         }
         return -1;
     }
-    int state = SwingOrWait();
+    int state = BattleMoveOrWait();
     if (state == 5) {
         return Change(5);
     }
@@ -5301,11 +5306,11 @@ int AI_jackal01::State04() {
 }
 
 int AI_jackal01::State07() {
-    int attacked = ReactToAttackers(gScriptOutput.mVar[4], gScriptOutput.mVar[5]);
-    if (attacked == 1) {
+    int circle = UseHealCircle(gScriptOutput.mVar[4], gScriptOutput.mVar[5]);
+    if (circle == 1) {
         return Change(1);
     }
-    if (attacked == 10) {
+    if (circle == 10) {
         return Change(1);
     }
     if (gScriptOutput.mVar[1] == 0) {
@@ -5347,7 +5352,7 @@ int AI_jackal01::StateCommon() {
     if (state == 0) {
         return Change(0);
     }
-    state = EnterStep();
+    state = CheckBattleMode();
     if (state == 1) {
         return Change(1);
     }
@@ -5355,16 +5360,16 @@ int AI_jackal01::StateCommon() {
 }
 
 int AI_jackal01::State01() {
-    if (EnterStep() == 1) {
+    if (CheckBattleMode() == 1) {
         return -1;
     }
     if (gScriptInput.mOrderDone) {
         if (CanCharaAct(gScriptInput.mTarget)) {
-            int attacked = ReactToAttackers(gScriptOutput.mVar[4], gScriptOutput.mVar[5]);
-            if (attacked == 1) {
+            int circle = UseHealCircle(gScriptOutput.mVar[4], gScriptOutput.mVar[5]);
+            if (circle == 1) {
                 return Change(1);
             }
-            if (attacked == 10) {
+            if (circle == 10) {
                 return Change(1);
             }
             if (gScriptOutput.mVar[1] == 0) {
@@ -5395,11 +5400,11 @@ int AI_jackal01::State01() {
 }
 
 int AI_jackal01::State05() {
-    int attacked = ReactToAttackers(gScriptOutput.mVar[4], gScriptOutput.mVar[5]);
-    if (attacked == 10) {
+    int circle = UseHealCircle(gScriptOutput.mVar[4], gScriptOutput.mVar[5]);
+    if (circle == 10) {
         return Change(1);
     }
-    if (attacked == 1) {
+    if (circle == 1) {
         return Change(1);
     }
     int state = Combo();
@@ -5420,7 +5425,7 @@ int AI_jackal01::State05() {
 }
 
 int AI_jackal01::State08() {
-    int state = SwingAfterWait();
+    int state = BattleMoveAfterWait();
     if (state == 5) {
         return Change(5);
     }
@@ -5435,6 +5440,7 @@ int AI_jackal01::State09() {
     return -1;
 }
 
+// Like UpdateNearModeEmType105, but far as well while it holds back or the player attracts the hate.
 int UpdateNearModeJackal01() {
     if (gScriptOutput.mVar[1] == 0) {
         if (!IsHoldingBack(gScriptInput.mSelf) && !IsPlayerAttractHate(gScriptInput.mSelf)) {
@@ -5464,7 +5470,7 @@ int UpdateNearModeJackal01() {
 }
 
 int AI_magic_attack01::State01() {
-    if (EnterStep() == 1) {
+    if (CheckBattleMode() == 1) {
         return -1;
     }
     if (CanCharaAct(gScriptInput.mTarget)) {
@@ -5515,7 +5521,7 @@ int AI_magic_attack01::State06() {
 }
 
 int AI_magic_attack01::StateCommon() {
-    if (EnterStep() == 1) {
+    if (CheckBattleMode() == 1) {
         Order(SCRIPT_COMMAND_WAIT, 0);
         return Change(1);
     }
@@ -5560,7 +5566,7 @@ int AI_magic_attack01::State04() {
 }
 
 int AI_magic_attack01_2::State01() {
-    if (EnterStep() == 1) {
+    if (CheckBattleMode() == 1) {
         return -1;
     }
     if (CanCharaAct(gScriptInput.mTarget)) {
@@ -5614,7 +5620,7 @@ int AI_magic_attack01_2::State06() {
 }
 
 int AI_magic_attack01_2::StateCommon() {
-    if (EnterStep() == 1) {
+    if (CheckBattleMode() == 1) {
         Order(SCRIPT_COMMAND_WAIT, 0);
         return Change(1);
     }
@@ -5670,7 +5676,7 @@ int AI_magic_attack02::State00() {
 }
 
 int AI_magic_attack02::State01() {
-    if (EnterStep() == 1) {
+    if (CheckBattleMode() == 1) {
         return -1;
     }
     if (CanCharaAct(gScriptInput.mTarget)) {
@@ -5795,7 +5801,7 @@ int AI_magic_attack02::State07() {
 }
 
 int AI_magic_attack02::StateCommon() {
-    if (EnterStep() == 1) {
+    if (CheckBattleMode() == 1) {
         Order(SCRIPT_COMMAND_WAIT, 0);
         return Change(1);
     }
@@ -5803,7 +5809,7 @@ int AI_magic_attack02::StateCommon() {
 }
 
 int AI_magic_attackstable01::State01() {
-    if (EnterStep() == 1) {
+    if (CheckBattleMode() == 1) {
         return -1;
     }
     if (CanCharaAct(gScriptInput.mTarget)) {
@@ -5824,7 +5830,7 @@ int AI_magic_attackstable01::State00() {
 }
 
 int AI_magic_attackstable01::StateCommon() {
-    if (EnterStep() == 1) {
+    if (CheckBattleMode() == 1) {
         Order(SCRIPT_COMMAND_WAIT, 0);
         return Change(1);
     }
@@ -5845,7 +5851,7 @@ int AI_magic_cure01::State00() {
 }
 
 int AI_magic_cure01::State01() {
-    if (EnterStep() == 1) {
+    if (CheckBattleMode() == 1) {
         return -1;
     }
     if (gScriptInput.mOrderDone) {
@@ -5933,7 +5939,7 @@ int AI_magic_cure01::State06() {
 }
 
 int AI_magic_cure01::StateCommon() {
-    if (EnterStep() == 1) {
+    if (CheckBattleMode() == 1) {
         Order(SCRIPT_COMMAND_WAIT, 0);
         return Change(1);
     }
@@ -5952,16 +5958,16 @@ int AI_magic_guard01::State00() {
 }
 
 int AI_magic_guard01::State01() {
-    if (EnterStep() == 1) {
+    if (CheckBattleMode() == 1) {
         return -1;
     }
     if (gScriptInput.mOrderDone) {
         if (CanCharaAct(gScriptInput.mTarget)) {
-            int attacked = ReactToAttackers(gScriptOutput.mVar[4], gScriptOutput.mVar[5]);
-            if (attacked == 1) {
+            int circle = UseHealCircle(gScriptOutput.mVar[4], gScriptOutput.mVar[5]);
+            if (circle == 1) {
                 return Change(1);
             }
-            if (attacked == 10) {
+            if (circle == 10) {
                 return Change(1);
             }
             int next = HideOrCast();
@@ -5990,11 +5996,11 @@ int AI_magic_guard01::State04() {
 }
 
 int AI_magic_guard01::State07() {
-    int attacked = ReactToAttackers(gScriptOutput.mVar[4], gScriptOutput.mVar[5]);
-    if (attacked == 10) {
+    int circle = UseHealCircle(gScriptOutput.mVar[4], gScriptOutput.mVar[5]);
+    if (circle == 10) {
         return Change(1);
     }
-    if (attacked == 1) {
+    if (circle == 1) {
         return Change(1);
     }
     int state = ApproachOrCast();
@@ -6026,11 +6032,11 @@ int AI_magic_guard01::State09() {
 }
 
 int AI_magic_guard01::State06() {
-    int attacked = ReactToAttackers(gScriptOutput.mVar[4], gScriptOutput.mVar[5]);
-    if (attacked == 10) {
+    int circle = UseHealCircle(gScriptOutput.mVar[4], gScriptOutput.mVar[5]);
+    if (circle == 10) {
         return Change(1);
     }
-    if (attacked == 1) {
+    if (circle == 1) {
         return Change(1);
     }
     int state = CastOrStop();
@@ -6057,7 +6063,7 @@ int AI_magic_guard01::State06() {
 }
 
 int AI_magic_guard01::StateCommon() {
-    if (EnterStep() == 1) {
+    if (CheckBattleMode() == 1) {
         Order(SCRIPT_COMMAND_WAIT, 0);
         return Change(1);
     }
@@ -6076,16 +6082,16 @@ int AI_magic_guard01_2::State00() {
 }
 
 int AI_magic_guard01_2::State01() {
-    if (EnterStep() == 1) {
+    if (CheckBattleMode() == 1) {
         return -1;
     }
     if (gScriptInput.mOrderDone) {
         if (CanCharaAct(gScriptInput.mTarget)) {
-            int attacked = ReactToAttackers(gScriptOutput.mVar[4], gScriptOutput.mVar[5]);
-            if (attacked == 10) {
+            int circle = UseHealCircle(gScriptOutput.mVar[4], gScriptOutput.mVar[5]);
+            if (circle == 10) {
                 return Change(1);
             }
-            if (attacked == 1) {
+            if (circle == 1) {
                 return Change(1);
             }
             int next = HideOrCast();
@@ -6115,11 +6121,11 @@ int AI_magic_guard01_2::State04() {
 }
 
 int AI_magic_guard01_2::State07() {
-    int attacked = ReactToAttackers(gScriptOutput.mVar[4], gScriptOutput.mVar[5]);
-    if (attacked == 1) {
+    int circle = UseHealCircle(gScriptOutput.mVar[4], gScriptOutput.mVar[5]);
+    if (circle == 1) {
         return Change(1);
     }
-    if (attacked == 10) {
+    if (circle == 10) {
         return Change(1);
     }
     int state = ApproachOrCast();
@@ -6153,11 +6159,11 @@ int AI_magic_guard01_2::State09() {
 }
 
 int AI_magic_guard01_2::State06() {
-    int attacked = ReactToAttackers(gScriptOutput.mVar[4], gScriptOutput.mVar[5]);
-    if (attacked == 10) {
+    int circle = UseHealCircle(gScriptOutput.mVar[4], gScriptOutput.mVar[5]);
+    if (circle == 10) {
         return Change(1);
     }
-    if (attacked == 1) {
+    if (circle == 1) {
         return Change(1);
     }
     int state = CastOrStop();
@@ -6186,7 +6192,7 @@ int AI_magic_guard01_2::State06() {
 }
 
 int AI_magic_guard01_2::StateCommon() {
-    if (EnterStep() == 1) {
+    if (CheckBattleMode() == 1) {
         Order(SCRIPT_COMMAND_WAIT, 0);
         return Change(1);
     }
@@ -6205,18 +6211,18 @@ int AI_magic_guard02::State00() {
 }
 
 int AI_magic_guard02::State01() {
-    if (EnterStep() == 1) {
+    if (CheckBattleMode() == 1) {
         return -1;
     }
     if (gScriptInput.mOrderDone) {
         if (CanCharaAct(gScriptInput.mTarget)) {
             if (SecondMagic(gScriptInput.mSelf) == 9) {
                 if (gScriptInput.mHasTargetGimmick) {
-                    int attacked = ReactToAttackers(gScriptOutput.mVar[4], gScriptOutput.mVar[5]);
-                    if (attacked == 10) {
+                    int circle = UseHealCircle(gScriptOutput.mVar[4], gScriptOutput.mVar[5]);
+                    if (circle == 10) {
                         return Change(1);
                     }
-                    if (attacked == 1) {
+                    if (circle == 1) {
                         return Change(1);
                     }
                     int next = HideOrCast();
@@ -6234,11 +6240,11 @@ int AI_magic_guard02::State01() {
                 Order(SCRIPT_COMMAND_USE_SKILL, 1, gScriptInput.mSelf);
                 return Change(9);
             }
-            int attacked = ReactToAttackers(gScriptOutput.mVar[4], gScriptOutput.mVar[5]);
-            if (attacked == 10) {
+            int circle = UseHealCircle(gScriptOutput.mVar[4], gScriptOutput.mVar[5]);
+            if (circle == 10) {
                 return Change(1);
             }
-            if (attacked == 1) {
+            if (circle == 1) {
                 return Change(1);
             }
             int next = HideOrCast();
@@ -6269,11 +6275,11 @@ int AI_magic_guard02::State04() {
 int AI_magic_guard02::State07() {
     if (SecondMagic(gScriptInput.mSelf) == 9) {
         if (gScriptInput.mHasTargetGimmick) {
-            int attacked = ReactToAttackers(gScriptOutput.mVar[4], gScriptOutput.mVar[5]);
-            if (attacked == 1) {
+            int circle = UseHealCircle(gScriptOutput.mVar[4], gScriptOutput.mVar[5]);
+            if (circle == 1) {
                 return Change(1);
             }
-            if (attacked == 10) {
+            if (circle == 10) {
                 return Change(1);
             }
             int state = ApproachOrCast();
@@ -6298,11 +6304,11 @@ int AI_magic_guard02::State07() {
         Order(SCRIPT_COMMAND_USE_SKILL, 1, gScriptInput.mSelf);
         return Change(9);
     }
-    int attacked = ReactToAttackers(gScriptOutput.mVar[4], gScriptOutput.mVar[5]);
-    if (attacked == 1) {
+    int circle = UseHealCircle(gScriptOutput.mVar[4], gScriptOutput.mVar[5]);
+    if (circle == 1) {
         return Change(1);
     }
-    if (attacked == 10) {
+    if (circle == 10) {
         return Change(1);
     }
     int state = ApproachOrCast();
@@ -6334,11 +6340,11 @@ int AI_magic_guard02::State09() {
 }
 
 int AI_magic_guard02::State06() {
-    int attacked = ReactToAttackers(gScriptOutput.mVar[4], gScriptOutput.mVar[5]);
-    if (attacked == 10) {
+    int circle = UseHealCircle(gScriptOutput.mVar[4], gScriptOutput.mVar[5]);
+    if (circle == 10) {
         return Change(1);
     }
-    if (attacked == 1) {
+    if (circle == 1) {
         return Change(1);
     }
     int state = CastOrStop();
@@ -6365,7 +6371,7 @@ int AI_magic_guard02::State06() {
 }
 
 int AI_magic_guard02::StateCommon() {
-    if (EnterStep() == 1) {
+    if (CheckBattleMode() == 1) {
         Order(SCRIPT_COMMAND_WAIT, 0);
         return Change(1);
     }
@@ -6919,7 +6925,7 @@ int AI_quark01::State07() {
 }
 
 int AI_quark01::State04() {
-    int state = SwingOrWait();
+    int state = BattleMoveOrWait();
     if (state == 5) {
         return Change(5);
     }
@@ -6958,7 +6964,7 @@ int AI_quark01::State05() {
 }
 
 int AI_quark01::State08() {
-    int state = SwingAfterWait();
+    int state = BattleMoveAfterWait();
     if (state == 5) {
         return Change(5);
     }
@@ -6976,7 +6982,7 @@ int AI_quark01::State06() {
     if (next == 13) {
         return Change(13);
     }
-    int state = SwingOrStop();
+    int state = BattleMoveOrStop();
     if (state == 5) {
         return Change(5);
     }
@@ -7000,7 +7006,7 @@ int AI_quark01::State06() {
 }
 
 int AI_quark01::StateCommon() {
-    if (EnterStep() == 1) {
+    if (CheckBattleMode() == 1) {
         Order(SCRIPT_COMMAND_WAIT, 0);
         return Change(1);
     }
@@ -7008,7 +7014,7 @@ int AI_quark01::StateCommon() {
 }
 
 int AI_quark01::State01() {
-    if (EnterStep() == 1) {
+    if (CheckBattleMode() == 1) {
         return -1;
     }
     if (gScriptInput.mOrderDone) {
@@ -7042,7 +7048,7 @@ int AI_quark01::State12() {
         Order(SCRIPT_COMMAND_WAIT, 0);
         return Change(1);
     }
-    if (CountAttackers(gScriptInput.mSelf) == 1) {
+    if (CheckHealCircle(gScriptInput.mSelf) == 1) {
         if (gScriptInput.mStateTime >= 30) {
             if (gScriptInput.mTargetDistance <= gScriptInput.mNearRange) {
                 Order(SCRIPT_COMMAND_MELEE_ATTACK, 1);
@@ -7073,10 +7079,10 @@ int AI_quark01::State13() {
 
 int SelectGuardAction() {
     int state;
-    int attacked = ReactToAttackers(gScriptOutput.mVar[4], gScriptOutput.mVar[5]);
-    if (attacked == 10) {
+    int circle = UseHealCircle(gScriptOutput.mVar[4], gScriptOutput.mVar[5]);
+    if (circle == 10) {
         state = Change(1);
-    } else if (attacked == 1) {
+    } else if (circle == 1) {
         Order(SCRIPT_COMMAND_GUARD_HEAL_CIRCLE, 0);
         state = Change(12);
     } else if (IsHoldingBack(gScriptInput.mSelf) &&
@@ -7101,7 +7107,7 @@ int AI_quark02::State00() {
 }
 
 int AI_quark02::StateCommon() {
-    if (EnterStep() == 1) {
+    if (CheckBattleMode() == 1) {
         Order(SCRIPT_COMMAND_WAIT, 0);
         return Change(1);
     }
@@ -7109,7 +7115,7 @@ int AI_quark02::StateCommon() {
 }
 
 int AI_quark02::State01() {
-    if (EnterStep() == 1) {
+    if (CheckBattleMode() == 1) {
         return -1;
     }
     if (gScriptOutput.mVar[1] == 0) {
@@ -7119,9 +7125,9 @@ int AI_quark02::State01() {
         return -1;
     } else if (gScriptOutput.mVar[1] == 1) {
         if (CanCharaAct(gScriptOutput.mChara[1])) {
-            CharaTask* leader = gScriptOutput.mChara[1];
-            Order(SCRIPT_COMMAND_GUARD_CHARA, leader, gScriptOutput.mVar[2]);
-            gScriptInput.mGuardTarget = leader;
+            CharaTask* guardTarget = gScriptOutput.mChara[1];
+            Order(SCRIPT_COMMAND_GUARD_CHARA, guardTarget, gScriptOutput.mVar[2]);
+            gScriptInput.mGuardTarget = guardTarget;
             gScriptOutput.mChanged = 1;
             gScriptOutput.mVar[1] = 2;
             return -1;
@@ -7153,16 +7159,16 @@ int AI_silence_guard01::State00() {
 }
 
 int AI_silence_guard01::State01() {
-    if (EnterStep() == 1) {
+    if (CheckBattleMode() == 1) {
         return -1;
     }
     if (gScriptInput.mOrderDone) {
         if (CanCharaAct(gScriptInput.mTarget)) {
-            int attacked = ReactToAttackers(gScriptOutput.mVar[4], gScriptOutput.mVar[5]);
-            if (attacked == 1) {
+            int circle = UseHealCircle(gScriptOutput.mVar[4], gScriptOutput.mVar[5]);
+            if (circle == 1) {
                 return Change(1);
             }
-            if (attacked == 10) {
+            if (circle == 10) {
                 return Change(1);
             }
             int next = HideOrBattleMove();
@@ -7188,11 +7194,11 @@ int AI_silence_guard01::State04() {
 }
 
 int AI_silence_guard01::State07() {
-    int attacked = ReactToAttackers(gScriptOutput.mVar[4], gScriptOutput.mVar[5]);
-    if (attacked == 10) {
+    int circle = UseHealCircle(gScriptOutput.mVar[4], gScriptOutput.mVar[5]);
+    if (circle == 10) {
         return Change(1);
     }
-    if (attacked == 1) {
+    if (circle == 1) {
         return Change(1);
     }
     int state = Stop();
@@ -7210,7 +7216,7 @@ int AI_silence_guard01::State07() {
 }
 
 int AI_silence_guard01::StateCommon() {
-    if (EnterStep() == 1) {
+    if (CheckBattleMode() == 1) {
         Order(SCRIPT_COMMAND_WAIT, 0);
         return Change(1);
     }
@@ -7218,12 +7224,12 @@ int AI_silence_guard01::StateCommon() {
 }
 
 int AI_silence_guard01::State05() {
-    int attacked = ReactToAttackers(gScriptOutput.mVar[4], gScriptOutput.mVar[5]);
-    if (attacked == 1) {
+    int circle = UseHealCircle(gScriptOutput.mVar[4], gScriptOutput.mVar[5]);
+    if (circle == 1) {
         Order(SCRIPT_COMMAND_GUARD_HEAL_CIRCLE, 0);
         return Change(12);
     }
-    if (attacked == 10) {
+    if (circle == 10) {
         return Change(1);
     }
     if (gScriptInput.mOrderDone) {
@@ -7254,11 +7260,11 @@ int AI_sword_guard01::State00() {
 int AI_sword_guard01::State07() {
     int state = Move();
     if (state == 6) {
-        int attacked = ReactToAttackers(gScriptOutput.mVar[4], gScriptOutput.mVar[5]);
-        if (attacked == 10) {
+        int circle = UseHealCircle(gScriptOutput.mVar[4], gScriptOutput.mVar[5]);
+        if (circle == 10) {
             return Change(1);
         }
-        if (attacked == 1) {
+        if (circle == 1) {
             return Change(1);
         }
         int next = HideOrApproach();
@@ -7274,7 +7280,7 @@ int AI_sword_guard01::State07() {
 }
 
 int AI_sword_guard01::State04() {
-    int state = SwingOrWait();
+    int state = BattleMoveOrWait();
     if (state == 5) {
         return Change(5);
     }
@@ -7285,11 +7291,11 @@ int AI_sword_guard01::State04() {
 }
 
 int AI_sword_guard01::State05() {
-    int attacked = ReactToAttackers(gScriptOutput.mVar[4], gScriptOutput.mVar[5]);
-    if (attacked == 10) {
+    int circle = UseHealCircle(gScriptOutput.mVar[4], gScriptOutput.mVar[5]);
+    if (circle == 10) {
         return Change(1);
     }
-    if (attacked == 1) {
+    if (circle == 1) {
         Order(SCRIPT_COMMAND_GUARD_HEAL_CIRCLE, 0);
         return Change(12);
     }
@@ -7311,7 +7317,7 @@ int AI_sword_guard01::State05() {
 }
 
 int AI_sword_guard01::State08() {
-    int state = SwingAfterWait();
+    int state = BattleMoveAfterWait();
     if (state == 5) {
         return Change(5);
     }
@@ -7319,15 +7325,15 @@ int AI_sword_guard01::State08() {
 }
 
 int AI_sword_guard01::State06() {
-    int attacked = ReactToAttackers(gScriptOutput.mVar[4], gScriptOutput.mVar[5]);
-    if (attacked == 1) {
+    int circle = UseHealCircle(gScriptOutput.mVar[4], gScriptOutput.mVar[5]);
+    if (circle == 1) {
         Order(SCRIPT_COMMAND_GUARD_HEAL_CIRCLE, 0);
         return Change(12);
     }
-    if (attacked == 10) {
+    if (circle == 10) {
         return Change(1);
     }
-    int state = SwingOrStop();
+    int state = BattleMoveOrStop();
     if (state == 5) {
         return Change(5);
     }
@@ -7351,7 +7357,7 @@ int AI_sword_guard01::State06() {
 }
 
 int AI_sword_guard01::StateCommon() {
-    if (EnterStep() == 1) {
+    if (CheckBattleMode() == 1) {
         Order(SCRIPT_COMMAND_WAIT, 0);
         return Change(1);
     }
@@ -7359,17 +7365,17 @@ int AI_sword_guard01::StateCommon() {
 }
 
 int AI_sword_guard01::State01() {
-    if (EnterStep() == 1) {
+    if (CheckBattleMode() == 1) {
         return -1;
     }
     if (gScriptInput.mOrderDone) {
         if (CanCharaAct(gScriptInput.mTarget)) {
-            int attacked = ReactToAttackers(gScriptOutput.mVar[4], gScriptOutput.mVar[5]);
-            if (attacked == 1) {
+            int circle = UseHealCircle(gScriptOutput.mVar[4], gScriptOutput.mVar[5]);
+            if (circle == 1) {
                 Order(SCRIPT_COMMAND_GUARD_HEAL_CIRCLE, 0);
                 return Change(12);
             }
-            if (attacked == 10) {
+            if (circle == 10) {
                 return Change(1);
             }
             int next = HideOrApproach();
@@ -7391,7 +7397,7 @@ int AI_sword_guard01::State12() {
         Order(SCRIPT_COMMAND_WAIT, 0);
         return Change(1);
     }
-    if (CountAttackers(gScriptInput.mSelf) == 1) {
+    if (CheckHealCircle(gScriptInput.mSelf) == 1) {
         if (gScriptInput.mStateTime >= 30) {
             if (gScriptInput.mTargetDistance <= gScriptInput.mNearRange) {
                 Order(SCRIPT_COMMAND_MELEE_ATTACK, 1);
@@ -7460,7 +7466,7 @@ int AI_sword_leaderguard01::State08() {
         gScriptOutput.mVar[1] = 0;
         return Change(1);
     }
-    int state = SwingAfterWait();
+    int state = BattleMoveAfterWait();
     if (state == 5) {
         return Change(5);
     }
@@ -7468,7 +7474,7 @@ int AI_sword_leaderguard01::State08() {
 }
 
 int AI_sword_leaderguard01::State06() {
-    int state = SwingOrStop();
+    int state = BattleMoveOrStop();
     if (state == 5) {
         return Change(5);
     }
@@ -7483,7 +7489,7 @@ int AI_sword_leaderguard01::State06() {
 }
 
 int AI_sword_leaderguard01::StateCommon() {
-    if (EnterStep() == 1) {
+    if (CheckBattleMode() == 1) {
         Order(SCRIPT_COMMAND_WAIT, 0);
         return Change(1);
     }
@@ -7491,7 +7497,7 @@ int AI_sword_leaderguard01::StateCommon() {
 }
 
 int AI_sword_leaderguard01::State01() {
-    if (EnterStep() == 1) {
+    if (CheckBattleMode() == 1) {
         return -1;
     }
     if (gScriptOutput.mVar[1] == 0) {
@@ -7614,7 +7620,7 @@ int AI_sword_leaderguard02::State08() {
         gScriptOutput.mVar[1] = 0;
         return Change(1);
     }
-    int state = SwingAfterWait();
+    int state = BattleMoveAfterWait();
     if (state == 5) {
         return Change(5);
     }
@@ -7622,7 +7628,7 @@ int AI_sword_leaderguard02::State08() {
 }
 
 int AI_sword_leaderguard02::State06() {
-    int state = SwingOrStop();
+    int state = BattleMoveOrStop();
     if (state == 5) {
         return Change(5);
     }
@@ -7637,7 +7643,7 @@ int AI_sword_leaderguard02::State06() {
 }
 
 int AI_sword_leaderguard02::StateCommon() {
-    if (EnterStep() == 1) {
+    if (CheckBattleMode() == 1) {
         Order(SCRIPT_COMMAND_WAIT, 0);
         return Change(1);
     }
@@ -7645,7 +7651,7 @@ int AI_sword_leaderguard02::StateCommon() {
 }
 
 int AI_sword_leaderguard02::State01() {
-    if (EnterStep() == 1) {
+    if (CheckBattleMode() == 1) {
         return -1;
     }
     if (gScriptOutput.mVar[20] == 0) {
@@ -7789,7 +7795,7 @@ int AI_sword_leaderguard03::State08() {
         gScriptOutput.mVar[1] = 0;
         return Change(1);
     }
-    int state = SwingAfterWait();
+    int state = BattleMoveAfterWait();
     if (state == 5) {
         return Change(5);
     }
@@ -7797,7 +7803,7 @@ int AI_sword_leaderguard03::State08() {
 }
 
 int AI_sword_leaderguard03::State06() {
-    int state = SwingOrStop();
+    int state = BattleMoveOrStop();
     if (state == 5) {
         return Change(5);
     }
@@ -7812,7 +7818,7 @@ int AI_sword_leaderguard03::State06() {
 }
 
 int AI_sword_leaderguard03::StateCommon() {
-    if (EnterStep() == 1) {
+    if (CheckBattleMode() == 1) {
         Order(SCRIPT_COMMAND_WAIT, 0);
         return Change(1);
     }
@@ -7820,7 +7826,7 @@ int AI_sword_leaderguard03::StateCommon() {
 }
 
 int AI_sword_leaderguard03::State01() {
-    if (EnterStep() == 1) {
+    if (CheckBattleMode() == 1) {
         return -1;
     }
     if (gScriptOutput.mVar[1] == 0) {
@@ -7965,7 +7971,7 @@ int AI_sword_pointguard01::State08() {
         gScriptOutput.mVar[1] = 0;
         return Change(1);
     }
-    int state = SwingAfterWait();
+    int state = BattleMoveAfterWait();
     if (state == 5) {
         return Change(5);
     }
@@ -7973,7 +7979,7 @@ int AI_sword_pointguard01::State08() {
 }
 
 int AI_sword_pointguard01::State06() {
-    int state = SwingOrStop();
+    int state = BattleMoveOrStop();
     if (state == 5) {
         return Change(5);
     }
@@ -7988,7 +7994,7 @@ int AI_sword_pointguard01::State06() {
 }
 
 int AI_sword_pointguard01::StateCommon() {
-    if (EnterStep() == 1) {
+    if (CheckBattleMode() == 1) {
         Order(SCRIPT_COMMAND_WAIT, 0);
         return Change(1);
     }
@@ -7996,7 +8002,7 @@ int AI_sword_pointguard01::StateCommon() {
 }
 
 int AI_sword_pointguard01::State01() {
-    if (EnterStep() == 1) {
+    if (CheckBattleMode() == 1) {
         return -1;
     }
     if (gScriptOutput.mVar[1] == 0) {
@@ -8049,7 +8055,7 @@ int AI_return_guard01::State00() {
 }
 
 int AI_return_guard01::StateCommon() {
-    if (EnterStep() == 1) {
+    if (CheckBattleMode() == 1) {
         Order(SCRIPT_COMMAND_WAIT, 0);
         return Change(1);
     }
@@ -8057,7 +8063,7 @@ int AI_return_guard01::StateCommon() {
 }
 
 int AI_return_guard01::State01() {
-    if (EnterStep() == 1) {
+    if (CheckBattleMode() == 1) {
         return -1;
     }
     if (gScriptInput.mOrderDone) {
@@ -8125,17 +8131,17 @@ int HideOrWait(CharaTask* chara) {
     return state;
 }
 
-int ReactToAttackers(int guardHp, int waitHp) {
+int UseHealCircle(int moveHp, int waitHp) {
     int state;
-    int attacked = CountAttackers(gScriptInput.mSelf);
-    if (attacked == 10) {
-        if (gScriptInput.mHpPercent < guardHp) {
+    int circle = CheckHealCircle(gScriptInput.mSelf);
+    if (circle == 10) {
+        if (gScriptInput.mHpPercent < moveHp) {
             Order(SCRIPT_COMMAND_MOVE_TO_HEAL_CIRCLE, 0);
             state = Change(10);
         } else {
             state = -1;
         }
-    } else if (attacked == 1) {
+    } else if (circle == 1) {
         if (gScriptInput.mHpPercent < waitHp) {
             Order(SCRIPT_COMMAND_WAIT, 15);
             state = Change(1);

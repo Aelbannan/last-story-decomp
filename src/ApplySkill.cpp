@@ -744,13 +744,13 @@ int ApplySkillMain(Battle::ApplyResult* result, const db::SkillBase* skill, Char
                     if (attackerChara != 0) {
                         if ((player != 0 && player->mValid == 1 &&
                              (player->mIsOwn == 1 || gManager2->IsOwnComPlayer(player))) ||
-                            (entry != 0 && entry->mValid == 1)) {
+                            (entry != 0 && entry->mIsLocal == 1)) {
                             own = 1;
                         }
                     } else {
                         if ((player != 0 && player->mValid == 1 &&
                              (player->mIsOwn == 1 || gManager2->IsOwnComPlayer(player))) ||
-                            (entry != 0 && entry->mValid == 1)) {
+                            (entry != 0 && entry->mIsLocal == 1)) {
                             own = 1;
                         }
                     }

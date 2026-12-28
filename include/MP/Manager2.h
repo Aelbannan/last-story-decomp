@@ -63,7 +63,7 @@ enum GameMode {
 enum {
     PLAYER_MAX = 8,
     PLAYER_ID_NONE = 0xFF,
-    TEAM_NONE = 3,         // result of 0x804EAFFC without a player
+    TEAM_NONE = 3,         // GetMyTeam without a player
     PENDING_MAX = 32
 };
 
@@ -349,9 +349,9 @@ struct TargetId {
     unsigned char mId;    // +0x01
 };
 
-// Enemy or gimmick character that all consoles know by its index, sizeof 0xB4.
+// Enemy that all consoles know by its index, sizeof 0xB4.
 struct ListEntry : CharaSlot {
-    unsigned int mValid : 1;      // +0xB0
+    unsigned int mIsLocal : 1;      // +0xB0, "Local": this console moves it
     unsigned int mUnkB0_7FFFFFFF : 31;  // never used
 };
 
@@ -375,7 +375,7 @@ struct MatchResult {
         memset(mPlayerItemIds, -1, sizeof(mPlayerItemIds));
     }
 
-    int mResult;                                          // +0x0000, 1 or 3, 3: the team 2 has won
+    int mResult;                                          // +0x0000, 1 or 3; 3: the raid is won
     int mOutcome;                                         // +0x0004
     atn::static_vector<PlayerInfo, PLAYER_MAX> mPlayers;  // +0x0008
     int mRank;                                            // +0x6AEC
@@ -421,7 +421,7 @@ public:
     void WaitEquipAnswers();  // 0x804D90E4, name descriptive: waits for the answers to the equipment
     void SendSync();  // 0x804D97F4, name descriptive: sends the sync message
     void WaitSync();  // 0x804D9970, name descriptive: waits for the sync message of all players
-    // 0x804D9BF8, name descriptive: starts the screen of a new rank
+    // 0x804D9BF8, name descriptive: keeps the values of the new rank, which nobody reads, and sets mCountdown
     int StartRankUp(int totalExp, int rankItemId, int rankItemNum);
     unsigned int UpdateLobbyAnswers(PlayerInfo* player, int);  // 0x804D9C18, name descriptive
     bool UpdateCountdown(int updateAtEnd);  // 0x804DA2D4, name descriptive: counts mCountdown down
@@ -433,7 +433,7 @@ public:
     // 0x804DA4A4, name descriptive: AI target table of the own computer players
     void SetComPlayerAiTargets(int enableAiTarget);
     void AddScore(CharaTask* chara, int score);  // 0x804DB1C8, name descriptive
-    void GivePlaceItem();  // 0x804DA694, name descriptive: gives a treasure box item by the place of the player
+    void GivePlaceItem();  // 0x804DA694, name descriptive: treasure box item by the present place, when a player gets up
     int StartMatching();  // 0x804DB478, name descriptive: sets the match keys and joins a session
     int GetPlayTime() const;  // 0x804DB3B8, name descriptive
     int GetRestTime() const;  // 0x804DB40C, name descriptive
@@ -452,7 +452,7 @@ public:
     void UpdateFriendNames();  // 0x804DC85C, name descriptive: refreshes the names of the friends
     int IsFriendInMode(int friendNo, int mode);  // 0x804DCA50, name descriptive: mode is a GAME_MODE_; always 0
     void AddComPlayers();  // 0x804DCA58, name descriptive
-    int GetSlotTeam(int id);  // 0x804DD1AC, name descriptive: team of a slot
+    int GetSlotTeam(int id);  // 0x804DD1AC, name descriptive: team of a computer player
     int GetHealerChara(int mode);  // 0x804DD284, name descriptive: character of the healer
     void GetNextChara(int, int* chara);  // 0x804DD298, name descriptive: next character that can be chosen
     void GetPrevChara(int, int* chara);  // 0x804DD340, name descriptive: previous character that can be chosen
@@ -531,15 +531,15 @@ public:
     PlayerInfo* GetMyPlayerInfo();                    // 0x804EB874, name descriptive: player of this console
     void fn_804F5A98();  // 0x804F5A98, empty; called after PacketPack::Update
     const wchar_t* GetStageText(int mode, int no);  // 0x804FA7CC, name descriptive
-    const wchar_t* GetRankName(int exp);  // 0x804FA890, name descriptive
-    const wchar_t* GetRankNameByPoint(int exp);  // 0x804FA8EC, name descriptive: name of the rank with these points
+    const wchar_t* GetRankName(int exp);  // 0x804FA890, name descriptive: name of the rank with these points
+    const wchar_t* GetRankNameByPoint(int exp);  // 0x804FA8EC, name descriptive: the same from other texts
     void SendChara(int chara, bool now);  // 0x804FA94C, name descriptive: sends the chosen character
     void SendPlayerState(bool now, PlayerInfo* player);  // 0x804FAA80, name descriptive
     bool SendTeam(int team, PlayerInfo* player, int* sequence, bool now);  // 0x804FAB44, name descriptive
     void ShowErrorMessage(int message);  // 0x804FAD4C, name descriptive
     const wchar_t* GetErrorReason(int* code, int type);  // 0x804FAF4C, name descriptive
     void DrawDebugInfo();  // 0x804F8468, name descriptive
-    void PrepareMenu();  // 0x804FB678, name descriptive: prepares the menu of the multiplayer game
+    void PrepareMenu();  // 0x804FB678, name descriptive: picture and music of the menus
     bool IsCheating(PlayerTask* player) const;  // 0x804FB96C, name descriptive
     int IsStartLocked();  // 0x804FC014, name descriptive: is the start locked
     void SetStartLocked(int locked);  // 0x804FC0D8, name descriptive: locks the start

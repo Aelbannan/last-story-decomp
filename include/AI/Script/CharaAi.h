@@ -74,7 +74,7 @@ namespace AI {
 namespace Script {
 
 // One AI script. StateNN handles state NN and returns the next state, or -1 to stay; StateCommon runs before every
-// state and may replace it. The method names are descriptive.
+// state but 00 and may replace it. The method names are descriptive.
 class CharaAi {
 public:
     virtual int State00() = 0;

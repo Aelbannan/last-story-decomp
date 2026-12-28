@@ -47,16 +47,16 @@ enum {
 
 }  // namespace
 
-// Is the character there, and is it no enemy that cannot move. Always inlined, the names are descriptive.
+// Is the character there, and is it no dead enemy. Always inlined, the names are descriptive.
 static inline bool IsPresent(const CharaTask* chara) {
-    bool canMove;
+    bool isAlive;
     bool present = false;
     if (!chara->IsFreezeTask()) {
-        canMove = true;
+        isAlive = true;
         if (chara->IsEnemy() && chara->IsDead()) {
-            canMove = false;
+            isAlive = false;
         }
-        if (canMove) {
+        if (isAlive) {
             present = true;
         }
     }
@@ -100,6 +100,7 @@ void TeamAI::FindMembers() {
     memset(mMembers, 0, sizeof(mMembers));
     mMemberNum = 0;
     if (TeamAIManager::instance_->IsRootTeam(this)) {
+        // BUG: ListMembers returns -1 if there are more than 32; mMemberNum is then 255.
         mMemberNum = ListMembers(mMembers, 0);
     }
     for (int i = 0; i < mMemberNum; i++) {
@@ -789,8 +790,8 @@ void TeamAI::UpdateHate() {
         }
     }
 
-    const unsigned char* state = mTgtCtrlMode.GetLast();
-    if (*state == 0) {
+    const unsigned char* ctrlMode = mTgtCtrlMode.GetLast();
+    if (*ctrlMode == 0) {
         switch (mTargetMode) {
             case 0:
                 mAttackerMax = 2;
@@ -901,7 +902,7 @@ void TeamAI::UpdateHate() {
                 }
                 break;
         }
-    } else if (*state == 1) {
+    } else if (*ctrlMode == 1) {
         int index = BattleTask::instance_->GetCharaIndex(PlayerManager::instance_->GetCharaTop());
         if (index >= 0) {
             rates[index] = 0.0f;

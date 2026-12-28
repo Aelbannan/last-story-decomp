@@ -163,7 +163,7 @@ public:
     struct AimGimmickCommand {
         int mGimmickId;  // +0x00
         int mNo;         // +0x04
-        int mType;       // +0x08, 0 all members, 1 all that can act, 2 one of them
+        int mType;       // +0x08, 0 all members, 1 all that can act, 2 the mage (GetMagician)
     };
     struct AimCharaCommand {
         CharaTask* mTarget;   // +0x00

@@ -526,9 +526,9 @@ int fn_8001BF44(const CharaTask* chara, const CharaTask* other) { return 0; }
 
 int IsCharaOutOfAiArea(const CharaTask* chara) { return gAIManager->IsOutOfAiArea(chara); }
 
-int HasCharaNoSkillEffect(const CharaTask* chara) { return gAIManager->IsOutOfRecoverCircles(chara); }
+int IsCharaOutOfRecoverCircles(const CharaTask* chara) { return gAIManager->IsOutOfRecoverCircles(chara); }
 
-int CountSkillEffects(const CharaTask* chara) {
+int CountCharaRecoverCircles(const CharaTask* chara) {
     int num = 0;
     for (unsigned int i = 0; i < 32; i++) {
         SkillEffect* effect = SkillEffectManager::instance_->GetEffect(i);

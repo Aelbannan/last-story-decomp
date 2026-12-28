@@ -49,7 +49,7 @@ extern TeamAIManager::Team* gScriptTeam;   // its team
 
 void SetScriptChara(CharaTask* chara);  // 0x800142C4, name descriptive
 void SetScriptTeam(TeamAIManager::Team* team);  // 0x800142CC, name descriptive
-// Frames that are added to a waiting time while the character is slow, for a friend and for an enemy.
+// Frames that are added to a waiting time while the character is slow or fast, for a friend and for an enemy.
 int GetSlowTimeFriend(const CharaTask* chara);  // 0x800142D4, name descriptive
 int GetSlowTimeEnemy(const CharaTask* chara);  // 0x800143E8, name descriptive
 
@@ -104,9 +104,9 @@ int GetCharaHpRate(const CharaTask* chara);  // 0x8001BEE0, name descriptive: HP
 // what it tested is unknown.
 int fn_8001BF44(const CharaTask* chara, const CharaTask* other);
 int IsCharaOutOfAiArea(const CharaTask* chara);  // 0x8001BF4C, name descriptive
-int HasCharaNoSkillEffect(const CharaTask* chara);  // 0x8001BF58, name descriptive
-// 0x8001BF64, name descriptive: number of the SkillEffects that act on it
-int CountSkillEffects(const CharaTask* chara);
+int IsCharaOutOfRecoverCircles(const CharaTask* chara);  // 0x8001BF58, name descriptive: does it stand in none
+// 0x8001BF64, name descriptive: number of the heal circles that may act on it
+int CountCharaRecoverCircles(const CharaTask* chara);
 int IsHoldingBack(const CharaTask* chara);  // 0x8001C01C, name descriptive: reads mHoldBack
 int IsPlayerAttractHate(const CharaTask* chara);  // 0x8001C038, name descriptive
 void SetDebugText(CharaTask* chara, const char* text);  // 0x8001C068, name descriptive: text for the debug window
