@@ -199,13 +199,13 @@ inline void TacView::CancelCommand(BattleCharaTask* chara) {
             chara->mNextAction.mCommand = 0;
             fn_805ADF54(chara);
             if (mCommands.back().mUnk0C != 0 || mCommands.back().mUnk10 != 0) {
-                chara->fn_80160170(mCommands.back().mUnk10, mCommands.back().mUnk0C);
+                chara->ChangeChantSkill(mCommands.back().mUnk10, mCommands.back().mUnk0C);
             }
             chara->fn_8017ABD4(mCommands.back().mUnk14);
             if (mCommands.back().mUnk18.mType != 4) {
-                AIManager::Instance()->fn_800184F4(mCommands.back().mUnk18);
+                AIManager::Instance()->AddTarget(mCommands.back().mUnk18);
             }
-            chara->mStatus.fn_8012D180();
+            chara->mStatus.SetPlayerSkills();
         }
         mCommands.pop_back();
     }
@@ -227,13 +227,13 @@ void TacView::LoopExecute() {
     if (GetUnkA7C() > 0) {
         mUnkA7C--;
         if (mUnkA7C <= 0) {
-            fn_805AA738();
+            Close();
         }
         return;
     }
     GameCamera& camera = GameTask::Order()->GetCamera();
     if (mUnkA84 > 0) {
-        fn_805AC75C();
+        UpdateLayouts();
         mUnkA84--;
         if (mUnkA84 <= 0) {
             if (mUnk15D8.mUnk00 == 1) {
@@ -264,13 +264,13 @@ void TacView::LoopExecute() {
         GameUI::instance_->mButtonRHelp = help;
     }
     if (mMode == 0) {
-        camera.fn_80390A88();
+        camera.ControlBirdView();
         GameCamera::Param param = camera.mBirdViewParam;
         param.mAngleOfView *= 0.7f;
         camera.mBirdViewParamChange.Start(1, param, 0.0f);
         camera.Update();
-        fn_805ABE78();
-        fn_805AC75C();
+        FindCommands();
+        UpdateLayouts();
         if (mUnk48.mUnk00 == 0) {
             BattleCharaTask* chara = mUnk48.mUnk04;
             int isDecided = 0;
@@ -286,7 +286,7 @@ void TacView::LoopExecute() {
                 direction = 3;
             }
             if (direction >= 0) {
-                fn_805A96D8(chara, direction);
+                SetCommand(chara, direction);
                 isDecided = 1;
             }
             if (PressKey(atn::Pad::KEY_4)) {
@@ -315,11 +315,11 @@ void TacView::LoopExecute() {
                         mUnk48.Clear();
                     }
                     CancelCommand(mUnk48.mUnk04);
-                    fn_805ABE78();
+                    FindCommands();
                     mUnk15B0.SetSelected(0);
-                    fn_805AC75C();
+                    UpdateLayouts();
                 } else {
-                    fn_805AA738();
+                    Close();
                 }
                 PlayTacViewSe(2, 1.0f);
             }
@@ -331,7 +331,7 @@ void TacView::LoopExecute() {
             lbl_8087F580->AddButtonHint(11, atn::Vector3(0.0f, -offset, 0.0f), 0);
         }
     } else if (mMode == 1) {
-        camera.fn_80390A88();
+        camera.ControlBirdView();
         if (mUnk1598 == 0 && (mUnk159C - camera.mBirdViewTarget).GetLengthXZ() > 2.0f && !IsUnk15A8()) {
             mUnk1598 = 1;
         }
@@ -339,7 +339,7 @@ void TacView::LoopExecute() {
         camera.mBirdViewParamChange.End();
         camera.Update();
         if (Config::instance_->mKeyInput.Press(0)) {
-            AIManager::Instance()->fn_800183E0(mUnk54.mUnk00, mUnk48.mUnk04, mUnk54.mUnk54[mUnk54.mUnk4C], 0);
+            AIManager::Instance()->AddTarget(mUnk54.mUnk00, mUnk48.mUnk04, mUnk54.mUnk54[mUnk54.mUnk4C], 0);
             mUnk15D8.mUnk00 = 0;
             NextCommand();
             PlayTacViewSe(1, 1.0f);
@@ -352,7 +352,7 @@ void TacView::LoopExecute() {
             PlayTacViewSe(2, 1.0f);
         }
     } else if (mMode == 4) {
-        camera.fn_80390A88();
+        camera.ControlBirdView();
         mUnk1598 = 1;
         GameCamera::Param param = camera.mBirdViewParam;
         camera.mBirdViewParamChange.End();
@@ -374,7 +374,7 @@ void TacView::LoopExecute() {
                     break;
                 case 2:
                 case 3:
-                    if (skill == 0 || fn_8021A77C(skill)) {
+                    if (skill == 0 || IsSkillType0(skill)) {
                         lbl_8087F580->AddButtonHint(12, atn::Vector3(0.0f, -offset, 0.0f), 0);
                     } else {
                         lbl_8087F580->AddButtonHint(13, atn::Vector3(0.0f, -offset, 0.0f), 0);
@@ -406,7 +406,7 @@ void TacView::LoopExecute() {
                 PlayerTask* player = PlayerManager::instance_->GetCharaTop();
                 command.mPosition.y = player->mPosition.y;
                 player->mNextAction = command;
-                fn_805AA738();
+                Close();
                 PlayTacViewSe(5, 1.0f);
                 mUnk1594++;
             } else {
@@ -417,7 +417,7 @@ void TacView::LoopExecute() {
                         break;
                     case 2:
                     case 3:
-                        if (skill == 0 || fn_8021A77C(skill)) {
+                        if (skill == 0 || IsSkillType0(skill)) {
                             command.mCommand = 10;
                         } else {
                             command.mCommand = 1;
@@ -438,7 +438,7 @@ void TacView::LoopExecute() {
             mUnk159C = camera.mBirdViewTarget;
         } else if (Config::instance_->mKeyInput.Press(1)) {
             if (!mUnk15D8.mUnk14) {
-                fn_805AA738();
+                Close();
                 GameTask::Order()->mChargeEnabled = 0;
             } else {
                 mUnk15D8.mUnk00 = 0;
@@ -468,10 +468,10 @@ void TacView::LoopExecute() {
                 if (command.mUnk00 != 0 && command.mUnk4C >= 0) {
                     hasCommand = 1;
                     if (command.mUnk64[command.mUnk4C] == 8 && command.mUnk00->fn_800EE794(0) && command.mUnk00->IsUnkE()) {
-                        command.mUnk00->fn_8016034C();
+                        command.mUnk00->ResetToDropDown();
                     }
                     if (command.mUnk00->IsUnkE() && command.mUnk00->mNextAction.mCommand != 0) {
-                        command.mUnk00->fn_8016034C();
+                        command.mUnk00->ResetToDropDown();
                     }
                     if (command.mUnk94 != 0 && SkillEffectManager::instance_ != 0) {
                         for (int j = 0; j < 4; j++) {
@@ -504,30 +504,30 @@ void TacView::LoopExecute() {
     }
     if (Config::instance_->mKeyInput.Press(46)) {
         mUnk1590 = (mUnk1590 + 1) % 2;
-        GameUI::instance_->fn_803D8344();
+        GameUI::instance_->ClearTacViewLines();
     }
-    if (mUnkA74 != 0 && atn::Pad::instance_->fn_800A55FC(atn::Pad::PORT_0, atn::Pad::KEY_0) &&
-        atn::Pad::instance_->fn_800A55FC(atn::Pad::PORT_0, atn::Pad::KEY_1) &&
-        atn::Pad::instance_->fn_800A55FC(atn::Pad::PORT_0, atn::Pad::KEY_2) &&
-        atn::Pad::instance_->fn_800A55FC(atn::Pad::PORT_0, atn::Pad::KEY_3) &&
-        atn::Pad::instance_->fn_800A55FC(atn::Pad::PORT_0, atn::Pad::KEY_26) &&
-        atn::Pad::instance_->fn_800A55FC(atn::Pad::PORT_0, atn::Pad::KEY_25) &&
-        atn::Pad::instance_->fn_800A55FC(atn::Pad::PORT_0, atn::Pad::KEY_23) &&
-        atn::Pad::instance_->fn_800A55FC(atn::Pad::PORT_0, atn::Pad::KEY_24)) {
+    if (mUnkA74 != 0 && atn::Pad::instance_->Off(atn::Pad::PORT_0, atn::Pad::KEY_0) &&
+        atn::Pad::instance_->Off(atn::Pad::PORT_0, atn::Pad::KEY_1) &&
+        atn::Pad::instance_->Off(atn::Pad::PORT_0, atn::Pad::KEY_2) &&
+        atn::Pad::instance_->Off(atn::Pad::PORT_0, atn::Pad::KEY_3) &&
+        atn::Pad::instance_->Off(atn::Pad::PORT_0, atn::Pad::KEY_26) &&
+        atn::Pad::instance_->Off(atn::Pad::PORT_0, atn::Pad::KEY_25) &&
+        atn::Pad::instance_->Off(atn::Pad::PORT_0, atn::Pad::KEY_23) &&
+        atn::Pad::instance_->Off(atn::Pad::PORT_0, atn::Pad::KEY_24)) {
         mUnkA74 = 0;
     }
 }
 
 void TacView::Draw() {}
 
-void TacView::fn_805A96D8(BattleCharaTask* chara, int direction) {
+void TacView::SetCommand(BattleCharaTask* chara, int direction) {
     mUnk54.mUnk4C = direction;
     mUnk54.mUnk00 = chara;
     const db::Skill* skill = mUnk54.mUnk54[direction];
     if (skill != 0) {
         if (skill->mEffect.mTargetType == 0) {
             mUnk54.mUnk04 = chara;
-        } else if (fn_8021A77C(skill) || fn_8021A888(skill)) {
+        } else if (IsSkillType0(skill) || fn_8021A888(skill)) {
             mUnk54.mUnk04 = chara->mAIData.mTarget;
         } else {
             mUnk54.mUnk04 = chara;
@@ -568,9 +568,9 @@ void TacView::fn_805A96D8(BattleCharaTask* chara, int direction) {
                     chara->SetNextAction(command);
                 } else {
                     if (owner->IsUnkE() && skill != 0) {
-                        owner->fn_80160170(skill, target);
+                        owner->ChangeChantSkill(skill, target);
                     }
-                    fn_805ADC24(owner, skill);
+                    AddCommand(owner, skill);
                     if (GameUI::instance_ != 0) {
                         GameUI::instance_->fn_803E5C60(owner);
                     }
@@ -584,9 +584,9 @@ void TacView::fn_805A96D8(BattleCharaTask* chara, int direction) {
                     target = owner;
                 }
                 if (owner->IsUnkE() && skill != 0) {
-                    owner->fn_80160170(skill, target);
+                    owner->ChangeChantSkill(skill, target);
                 }
-                fn_805ADC24(owner, skill);
+                AddCommand(owner, skill);
                 if (GameUI::instance_ != 0) {
                     GameUI::instance_->fn_803E5C60(owner);
                 }
@@ -600,14 +600,14 @@ void TacView::fn_805A96D8(BattleCharaTask* chara, int direction) {
                     if (owner->mType == 0 && kind == 5) {
                         break;
                     }
-                    fn_805ADC24(owner, skill);
+                    AddCommand(owner, skill);
                     if (GameUI::instance_ != 0) {
                         GameUI::instance_->fn_803E5C60(owner);
                     }
                 }
                 break;
         }
-        AIManager::Instance()->fn_800183E0(owner, target, skill, time);
+        AIManager::Instance()->AddTarget(owner, target, skill, time);
     } else {
         int no = kind - 6;
         if (no == 0 || no == 1) {
@@ -621,9 +621,9 @@ void TacView::fn_805A96D8(BattleCharaTask* chara, int direction) {
                 mUnk54.mUnk94 = 0;
             }
         } else if (no == 3) {
-            AIManager::Instance()->fn_800183E0(owner, target, skill, 0);
+            AIManager::Instance()->AddTarget(owner, target, skill, 0);
         } else if (no == 4 || no == 5) {
-            AIManager::Instance()->fn_800183E0(owner, target, skill, 0);
+            AIManager::Instance()->AddTarget(owner, target, skill, 0);
         }
     }
 
@@ -631,9 +631,9 @@ void TacView::fn_805A96D8(BattleCharaTask* chara, int direction) {
         return;
     }
     if (mUnk54.mUnk94 != 0) {
-        fn_805AA018(owner, kind);
+        StartCommandMotion(owner, kind);
     }
-    owner->mStatus.fn_8012D180();
+    owner->mStatus.SetPlayerSkills();
     if (skill->mEffect.mUnk5C > 0) {
         if (db::GetSkill(skill->mEffect.mUnk5C)->mUnk02 == 7) {
             Unk15D8 area;
@@ -706,7 +706,7 @@ void TacView::fn_805A96D8(BattleCharaTask* chara, int direction) {
     }
 }
 
-void TacView::fn_805AA018(CharaTask* chara, int kind) {
+void TacView::StartCommandMotion(CharaTask* chara, int kind) {
     switch (db::GetPlayerTypeFromCharaId(chara->mCharaId)) {
         case 1:
         case 5:
@@ -784,10 +784,10 @@ void TacView::fn_805AA018(CharaTask* chara, int kind) {
             }
             break;
     }
-    chara->mStatus.fn_8012D180();
+    chara->mStatus.SetPlayerSkills();
 }
 
-int TacView::fn_805AA394(const BattleCharaTask* chara) const {
+int TacView::GetMotionDirection(const BattleCharaTask* chara) const {
     int motion = chara->fn_8017AC08();
     switch (db::GetPlayerTypeFromCharaId(chara->mCharaId)) {
         case 1:
@@ -841,7 +841,7 @@ void TacView::fn_805AA4CC(SkillEffect* effect) {
     chara->RemoveBufferedSkill(effect->mSkill, chara);
 }
 
-void TacView::fn_805AA4E8() {
+void TacView::Open() {
     if (mUnkA70 != 0) {
         return;
     }
@@ -861,7 +861,7 @@ void TacView::fn_805AA4E8() {
         SetMode(0);
     }
     for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
-        player->mStatus.fn_8012D180();
+        player->mStatus.SetPlayerSkills();
     }
     SelectTarget(mUnk158C);
     fn_805ADDD8(0);
@@ -881,7 +881,7 @@ void TacView::fn_805AA4E8() {
     }
 }
 
-void TacView::fn_805AA738() {
+void TacView::Close() {
     if (mUnkA70 != 0) {
         mUnkA70 = 0;
         SetMode(6);
@@ -914,7 +914,7 @@ void TacView::fn_805AA830(atn::Vector3& position) {
     position += move;
 }
 
-void TacView::fn_805AA950(const atn::Vector3& position, const atn::Vector3& move, int isLimited, int isForced) {
+void TacView::SelectTarget(const atn::Vector3& position, const atn::Vector3& move, int isLimited, int isForced) {
     if (mMode == 0 || mMode == 4) {
         if (SetConfig::instance_->mTacviewHint != 0 && isLimited != 0 && GameUI::instance_->mInfo.mIsShown == 0) {
             Unk48 target;
@@ -946,7 +946,7 @@ void TacView::fn_805AA950(const atn::Vector3& position, const atn::Vector3& move
                 if (length < radius * radius && length < nearest) {
                     nearest = length;
                     target.mUnk08 = 0;
-                    target.fn_805AB1B4(enemy);
+                    target.SetChara(enemy);
                 }
             }
             if (target.mUnk00 != 2 && target.mUnk00 != 0) {
@@ -986,7 +986,7 @@ void TacView::fn_805AA950(const atn::Vector3& position, const atn::Vector3& move
                         effect->mOwner->mType == 2) {
                         nameSkill = db::GetSkill(3007);
                     }
-                    GameUI::instance_->fn_803E4A20(skill, nameSkill);
+                    GameUI::instance_->ShowSkillInfo(skill, nameSkill);
                     mUnk15D4 = true;
                 }
             }
@@ -1008,7 +1008,7 @@ void TacView::fn_805AA950(const atn::Vector3& position, const atn::Vector3& move
             if (sector == 8) {
                 return;
             }
-            if (!current.fn_805AB1C4()) {
+            if (!current.IsValid()) {
                 UnkA8C* targets[8];
                 memset(targets, 0, sizeof(targets));
                 float lengths[8];
@@ -1023,7 +1023,7 @@ void TacView::fn_805AA950(const atn::Vector3& position, const atn::Vector3& move
                     if (mMode == 1 && target.mUnk00 == 0 && mUnk54.mUnk00->IsSameSide(target.mUnk04, 1)) {
                         continue;
                     }
-                    atn::Vector3 offset = target.fn_805AE13C() - position;
+                    atn::Vector3 offset = target.GetPosition() - position;
                     float length = offset.GetSquareLengthXZ();
                     if (length > 0.0f) {
                         offset.Normalize();
@@ -1072,7 +1072,7 @@ static void fn_805AB1DC(atn::SimpleVector<BattleCharaTask*>& list, BattleCharaTa
     }
 }
 
-void TacView::fn_805AB82C(int mode) {
+void TacView::ListTargets(int mode) {
     mTargets.clear();
     if (mode == 3) {
         mode = 0;
@@ -1111,7 +1111,7 @@ void TacView::fn_805AB82C(int mode) {
                 (leader == 0 || leader->GetAIData()->mUnkB4 <= 0 || chara->GetAIData()->mUnkB4 <= 0 ||
                  leader->GetAIData()->mUnkB4 == chara->GetAIData()->mUnkB4)) {
                 UnkA8C target;
-                target.fn_805AB1B4(chara);
+                target.SetChara(chara);
                 mTargets.push_back(target);
             }
         }
@@ -1120,7 +1120,7 @@ void TacView::fn_805AB82C(int mode) {
              enemy = enemy->GetNext()) {
             if (enemy->IsUnkD() && !enemy->IsUnkJ() && enemy->GetAIData()->mUnkC0 != 0 && enemy->GetSpecialType() != 41) {
                 UnkA8C target;
-                target.fn_805AB1B4(enemy);
+                target.SetChara(enemy);
                 mTargets.push_back(target);
             }
         }
@@ -1133,10 +1133,10 @@ void TacView::fn_805AB82C(int mode) {
         }
         for (unsigned int j = 0; j < mTargets.size(); j++) {
             UnkA8C& other = mTargets[j];
-            if (j == i || !other.fn_805AB1C4()) {
+            if (j == i || !other.IsValid()) {
                 continue;
             }
-            atn::Vector3 offset = other.fn_805AE13C() - target.fn_805AE13C();
+            atn::Vector3 offset = other.GetPosition() - target.GetPosition();
             float length = offset.GetSquareLengthXZ();
             if (length > 0.0f) {
                 offset.Normalize();
@@ -1161,7 +1161,7 @@ static inline int HasEnemyAction34() {
     return 0;
 }
 
-void TacView::fn_805ABE78() {
+void TacView::FindCommands() {
     if (mUnk48.mUnk00 != 0) {
         return;
     }
@@ -1169,7 +1169,7 @@ void TacView::fn_805ABE78() {
     if (chara->mType == 2) {
         return;
     }
-    mUnk54.fn_805AE18C();
+    mUnk54.Init();
     int type = db::GetPlayerTypeFromCharaId(chara->mCharaId);
     if (0 <= type && type < 7) {
         mUnk54.mUnk64[0] = 5;
@@ -1178,7 +1178,7 @@ void TacView::fn_805ABE78() {
     if (chara->mStatus.mTension < 1.0f) {
         mUnk54.mUnk50[0] = false;
     }
-    mUnk54.mUnk08 = fn_805AA394(chara);
+    mUnk54.mUnk08 = GetMotionDirection(chara);
     switch (type) {
         case 0:
             mUnk54.mUnk64[1] = 6;
@@ -1340,20 +1340,20 @@ void TacView::fn_805ABE78() {
     }
 }
 
-void TacView::fn_805AC75C() {
+void TacView::UpdateLayouts() {
     if (mUnk48.GetType() == 0) {
         BattleCharaTask* chara = mUnk48.mUnk04;
         if (chara->mType != 2) {
             // Not used: 0x805AC7AC compares PlayerManager::instance_ with 0 and does nothing with the result.
             const PlayerTask* player = PlayerManager::Order() != 0 ? PlayerManager::Order()->GetCharaTop() : 0;
-            atn::Vector3 screen = atn::RenderManager::instance_->GetScreenPosition(mUnk48.fn_805AE13C());
+            atn::Vector3 screen = atn::RenderManager::instance_->GetScreenPosition(mUnk48.GetPosition());
             mUnk15B0.mSelect->MeltTask();
             mUnk15B0.mSelect->SetTimer(15.0f);
             mUnk15B0.mSelect->GetVars().SetVariablePos("basePoint", 320.0f, 0);
             mUnk15B0.mSelect->GetVars().SetVariablePos("basePoint", 220.0f, 1);
             atn::D2ARect rect;
             rect = mUnk15B0.mSelect->GetRect("select_center");
-            mUnk15B0.mHpFlash->fn_801F4818("basePoint", rect);
+            mUnk15B0.mHpFlash->SetVariablePosRect("basePoint", rect);
             rect = mUnk15B0.mSelect->GetRect("select_left");
             mUnk15B0.mArrows[1]->SetVariablePosNoScale("basePoint", rect);
             rect = mUnk15B0.mSelect->GetRect("select_right");
@@ -1382,7 +1382,7 @@ void TacView::fn_805AC75C() {
             if (table != 0) {
                 mUnk15B0.mFace->MeltTask();
                 mUnk15B0.mFace->GetVars().SetVariableString("chara_name", table->mShortName);
-                fn_804A4AEC(mUnk15B0.mFace, table, 4, 2);
+                SetFaceTexture(mUnk15B0.mFace, table, 4, 2);
             }
 
             int hp = chara->mStatus.mHP;
@@ -1444,7 +1444,7 @@ void TacView::fn_805AC75C() {
                     mUnk15B0.mArrows[i]->SetVariableFloat("iconOn", 0.0f);
                 } else {
                     mUnk15B0.mArrows[i]->SetVariableFloat("iconOn", 1.0f);
-                    GameUI::fn_803DDD54(mUnk15B0.mArrows[i], mUnk54.mUnk84[i]);
+                    GameUI::SetIcon(mUnk15B0.mArrows[i], mUnk54.mUnk84[i]);
                 }
                 mUnk15B0.mArrows[i]->SetVariableFloat("canSelect", mUnk54.mUnk50[i]);
                 if (mUnk15B0.mSelected == 0) {
@@ -1469,7 +1469,7 @@ void TacView::fn_805AC75C() {
                     lines.push_back(L"\0");
                 }
                 std::wstring text = lines[0] + lines[1] + lines[2];
-                GameUI::instance_->fn_803E4978(text.c_str());
+                GameUI::instance_->ShowInfo(text.c_str());
             }
         }
     }
@@ -1486,7 +1486,7 @@ void TacView::fn_805ADC14() {
     mUnk15FC.clear();
 }
 
-void TacView::fn_805ADC24(const CharaTask* chara, const db::Skill* skill) {
+void TacView::AddCommand(const CharaTask* chara, const db::Skill* skill) {
     if (chara == 0 || skill == 0) {
         return;
     }
@@ -1504,7 +1504,7 @@ void TacView::fn_805ADC24(const CharaTask* chara, const db::Skill* skill) {
     mUnk15FC.push_back(Unk1600(chara, skill, 1));
 }
 
-bool TacView::fn_805ADCC4(const CharaTask* chara, const db::Skill* skill, int state) const {
+bool TacView::HasCommand(const CharaTask* chara, const db::Skill* skill, int state) const {
     for (unsigned int i = 0; i < mUnk15FC.size(); i++) {
         const Unk1600& entry = mUnk15FC[i];
         if (entry.mChara == chara && (skill == 0 || entry.mSkill == skill)) {
@@ -1519,7 +1519,7 @@ bool TacView::fn_805ADCC4(const CharaTask* chara, const db::Skill* skill, int st
     return false;
 }
 
-const db::Skill* TacView::fn_805ADD40(const CharaTask* chara) const {
+const db::Skill* TacView::GetCommandSkill(const CharaTask* chara) const {
     for (unsigned int i = 0; i < mUnk15FC.size(); i++) {
         const Unk1600& entry = mUnk15FC[i];
         if (entry.mChara == chara && entry.mFlags <= 1) {
@@ -1594,7 +1594,7 @@ void TacView::fn_805ADF54(const CharaTask* chara) {
 void TacView::fn_805AE038(SkillEffect* effect) {
     if (effect != 0) {
         const Unk48& current = mUnk15D8.GetUnk18();
-        if (!current.fn_805AB1C4() || (current.mUnk00 == 1 && current.mUnk08 != effect)) {
+        if (!current.IsValid() || (current.mUnk00 == 1 && current.mUnk08 != effect)) {
             if (effect->mOwner->mType == 2) {
                 PlayTacViewSe(8, 1.0f);
             } else {
@@ -1611,7 +1611,7 @@ void TacView::fn_805AE038(SkillEffect* effect) {
     }
 }
 
-atn::Vector3 TacView::Unk48::fn_805AE13C() const {
+atn::Vector3 TacView::Unk48::GetPosition() const {
     if (mUnk00 == 0) {
         return mUnk04->GetCapsuleCenter();
     }
@@ -1621,7 +1621,7 @@ atn::Vector3 TacView::Unk48::fn_805AE13C() const {
     return atn::constant::VEC3_ZERO;
 }
 
-void TacView::UnkF0::fn_805AE18C() {
+void TacView::UnkF0::Init() {
     mUnk00 = 0;
     mUnk04 = 0;
     mUnk08 = 1;

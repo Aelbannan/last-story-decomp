@@ -119,7 +119,8 @@ bool MapPartsModel::Query() {
 void MapPartsModel::LoopExecute() {}
 
 void MapPartsModel::Draw() {
-    if (mHasBox != 0 && !mBox.fn_800709F4(atn::Sphere(atn::RenderManager::instance_->GetCamera().GetTarget(), 1.0f))) {
+    if (mHasBox != 0 &&
+        !mBox.IsCenterInside(atn::Sphere(atn::RenderManager::instance_->GetCamera().GetTarget(), 1.0f))) {
         return;
     }
 

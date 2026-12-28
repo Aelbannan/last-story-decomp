@@ -41,7 +41,7 @@ public:
     typedef boost::function<void(void*, const ChunkHeader*, void*)> Callback;
 
     ChunkFile();                                                                    // 0x804714A4
-    void fn_804714B0(char* buffer, unsigned int size, Callback callback, void* arg);  // 0x804714B0
+    void Fix(char* buffer, unsigned int size, Callback callback, void* arg);  // 0x804714B0, name descriptive
 
 private:
     // Pointer for an offset in the file. The names of the four functions are descriptive.
@@ -67,16 +67,16 @@ private:
     }
 
     // One for each kind of section that has more than a few pointers.
-    void fn_804707D4(const ChunkHeader* header, MotionNode* node);       // 0x804707D4: 'anmn'
-    void fn_804708AC(const ChunkHeader* header, SceneChunk* scene);      // 0x804708AC: 'scen'
-    void fn_80470A54(const ChunkHeader* header, LocatorFile* file);      // 0x80470A54: 'loct' and 'locs'
-    void fn_80470C20(const ChunkHeader* header, OccluderTree* tree);     // 0x80470C20: 'occt'
-    void fn_80470CC0(const ChunkHeader* header, ModelChunk* model);      // 0x80470CC0: 'modl'
-    void fn_80470FA4(const ChunkHeader* header, MatrixPalette* palette);  // 0x80470FA4: 'mtrx'
-    void fn_80471078(const ChunkHeader* header, MeshChunk* mesh);        // 0x80471078: 'mesh'
-    void fn_804711B0(const ChunkHeader* header, UserDataChunk* data);    // 0x804711B0: 'data'
-    void fn_8047123C(const ChunkHeader* header, MaterialChunk* material);  // 0x8047123C: 'matr'
-    char* fn_804716B8(const ChunkHeader* header, char* data);            // 0x804716B8: any section, returns the next one
+    void FixMotionNode(const ChunkHeader* header, MotionNode* node);     // 0x804707D4, name descriptive: 'anmn'
+    void FixScene(const ChunkHeader* header, SceneChunk* scene);         // 0x804708AC, name descriptive: 'scen'
+    void FixLocatorFile(const ChunkHeader* header, LocatorFile* file);   // 0x80470A54, name descriptive: 'loct' and 'locs'
+    void FixOccluderTree(const ChunkHeader* header, OccluderTree* tree);  // 0x80470C20, name descriptive: 'occt'
+    void FixModel(const ChunkHeader* header, ModelChunk* model);         // 0x80470CC0, name descriptive: 'modl'
+    void FixMatrixPalette(const ChunkHeader* header, MatrixPalette* palette);  // 0x80470FA4, name descriptive: 'mtrx'
+    void FixMesh(const ChunkHeader* header, MeshChunk* mesh);            // 0x80471078, name descriptive: 'mesh'
+    void FixUserData(const ChunkHeader* header, UserDataChunk* data);    // 0x804711B0, name descriptive: 'data'
+    void FixMaterial(const ChunkHeader* header, MaterialChunk* material);  // 0x8047123C, name descriptive: 'matr'
+    char* FixSection(const ChunkHeader* header, char* data);  // 0x804716B8, name descriptive: any section, returns the next one
 
     void FixLocator(Locator* locator) const;  // inlined in 0x80470A54, the name is descriptive
     // Inlined in 0x804716B8. The names are descriptive.

@@ -21,7 +21,7 @@ void D2A_Line::Draw() {
     Color color;
     D2AParam param;
 
-    fn_801ED928(&rect, &color, &param, &outTransform);
+    CalcPlacement(&rect, &color, &param, &outTransform);
 
     float x0 = rect.mField00;
     float y0 = rect.mField04;
@@ -29,7 +29,7 @@ void D2A_Line::Draw() {
     float y1 = y0 + rect.mField0C;
 
     unsigned int packed = color.ToArgb();
-    DrawHelper::instance_->fn_8006144C(x0, y0, x1, y1, rect.mField10, packed);
+    DrawHelper::instance_->DrawD2Line(x0, y0, x1, y1, rect.mField10, packed);
 }
 
 } // namespace atn

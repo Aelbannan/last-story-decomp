@@ -63,47 +63,47 @@ public:
     // Returns the instance; a call to it is visible in the load order of 0x80254F6C.
     static AIManager* Instance();
 
-    void fn_80016888();  // 0x80016888: starts the characters of a scene
-    // 0x80016A94: moves a character to a random MovePoint of its area for which the function is true
-    void fn_80016A94(CharaTask* chara, boost::function<bool(const gs::MovePoint&)> function);
-    // 0x80016C10: number of a random MovePoint, one of the area if that is not 0; -1 without one
-    int fn_80016C10(int area, boost::function<bool(const gs::MovePoint&)> function);
-    void fn_80016FB4();  // 0x80016FB4: drops all targets
+    void StartScene();  // 0x80016888, name descriptive: starts the characters of a scene
+    // 0x80016A94, name descriptive: moves a character to a random MovePoint of its area for which the function is true
+    void WarpToRandomPoint(CharaTask* chara, boost::function<bool(const gs::MovePoint&)> function);
+    // 0x80016C10, name descriptive: number of a random MovePoint, one of the area if that is not 0; -1 without one
+    int GetRandomMovePoint(int area, boost::function<bool(const gs::MovePoint&)> function);
+    void ClearTargets();  // 0x80016FB4, name descriptive: drops all targets
     void fn_80017060();  // 0x80017060
 
     int ExecuteScript(CharaTask* chara);  // 0x80017064, name descriptive: runs the script of a character
-    int fn_80017128(CharaTask* chara);  // 0x80017128: runs it once
-    int fn_8001794C(CharaTask* chara);  // 0x8001794C: the same for the people of a town, every fourth frame
+    int RunBattleScript(CharaTask* chara);  // 0x80017128, name descriptive: runs it once
+    int RunTownScript(CharaTask* chara);  // 0x8001794C, name descriptive: the same for the people of a town, every fourth frame
     int GetUnk90() const { return mUnk90; }  // inlined in 0x80171F3C, descriptive name
-    void fn_80017E90(const CharaTask* chara, const CharaTask* target);  // 0x80017E90: adds a lot of hate
-    void fn_80017EB0(CharaTask* chara, int gimmickId, int no);          // 0x80017EB0: sets the gimmick of a character
+    void AddMaxHate(const CharaTask* chara, const CharaTask* target);   // 0x80017E90, name descriptive: adds a lot of hate
+    void SetAimGimmick(CharaTask* chara, int gimmickId, int no);        // 0x80017EB0, name descriptive: sets the gimmick of a character
     int fn_80017F18(const CharaTask* chara, atn::Vector3* position);  // looks for a position, 0 without one
-    int fn_80018078(const CharaTask* chara);                          // is it outside of its AiArea
+    int IsOutOfAiArea(const CharaTask* chara);                        // 0x80018078, name descriptive: is it outside of its AiArea
     // Nearest SkillEffect that acts on the character: its position and its radius. 0 without one.
-    int fn_80018240(const CharaTask* chara, atn::Vector3* position, float* radius);
+    int FindNearestSkillEffect(const CharaTask* chara, atn::Vector3* position, float* radius);  // 0x80018240, name descriptive
 
-    AiTarget* fn_80018394(const CharaTask* chara);  // 0x80018394: entry of mUnkE0 that aims at the character
-    void fn_800183E0(CharaTask* chara, CharaTask* target, const db::Skill* skill, int time);  // 0x800183E0
-    void fn_800184F4(const AiTarget& target);                                                  // 0x800184F4
+    AiTarget* FindTargetByChara(const CharaTask* chara);  // 0x80018394, name descriptive: entry of mUnkE0 that aims at the character
+    void AddTarget(CharaTask* chara, CharaTask* target, const db::Skill* skill, int time);  // 0x800183E0, name descriptive
+    void AddTarget(const AiTarget& target);  // 0x800184F4, name descriptive
     // Target of a character for a skill, 0 without one (0x800185B4, name descriptive).
     AiTarget* FindTarget(const CharaTask* chara, const db::Skill* skill);
     void RemoveTarget(CharaTask* chara, const db::Skill* skill);  // 0x80018608, name descriptive: drops it, all of them without a skill
-    void fn_80018834();                                          // 0x80018834: each frame
+    void UpdateTargets();  // 0x80018834, name descriptive: each frame
     // Is there no SkillEffect that acts on the character (0x80018BAC)?
     int fn_80018BAC(const CharaTask* chara);
 
     // Each looks for a MovePoint in a direction and returns its number, 0 or less without one. Names unknown.
-    int fn_80018C80(const CharaTask* chara, float angle, float minLength, float maxLength, int c, int d);
-    int fn_80018D5C(const atn::Vector3& position, float rotationY, int a, float angle, float minLength, float maxLength,
-                    int b, int c, int d, unsigned int colliMask, int e);
-    int fn_80019254(int start, const atn::Vector3& position, float rotationY, int a, float angle, float minLength,
-                    float maxLength, int b, int c);
+    int FindMovePointInDirection(const CharaTask* chara, float angle, float minLength, float maxLength, int c, int d);  // 0x80018C80, name descriptive
+    int FindMovePointInDirection(const atn::Vector3& position, float rotationY, int a, float angle, float minLength,
+                                 float maxLength, int b, int c, int d, unsigned int colliMask, int e);  // 0x80018D5C, name descriptive
+    int FindMovePointInDirection(int start, const atn::Vector3& position, float rotationY, int a, float angle,
+                                 float minLength, float maxLength, int b, int c);  // 0x80019254, name descriptive
     // Looks for a HidePoint for the character; returns its number, 0 without one. position and a as in 0x80019E88.
-    int fn_800197A4(atn::Vector3* position, int* a, const CharaTask* chara, const atn::Vector3& direction, float angle,
-                    int ignoreTarget);
+    int FindHidePoint(atn::Vector3* position, int* a, const CharaTask* chara, const atn::Vector3& direction,
+                      float angle, int ignoreTarget);  // 0x800197A4, name descriptive
     // Position in front of the point no of GameScene::mHidePointList (0x80128744); b is the edge of the point,
     // or 0 to look for the first one. position and a may be 0.
-    int fn_80019E88(atn::Vector3* position, int* a, int no, const gs::HidePointConnectCenter* connect);
+    int GetHidePosition(atn::Vector3* position, int* a, int no, const gs::HidePointConnectCenter* connect);  // 0x80019E88, name descriptive
 
     // Inlined in 0x800F3EF4; the names are descriptive.
     int IsOffensiveWithTarget() const { return mOffensiveWithTarget; }

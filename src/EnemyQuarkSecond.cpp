@@ -97,7 +97,7 @@ EnemyQuarkSecond::EnemyQuarkSecond(atn::Task* parent, const gs::NpcSetPoint* poi
     mSightEnabled = 0;
 }
 
-void EnemyQuarkSecond::fn_80338D14(std::vector<int>& table, atn::Csv& csv) {
+void EnemyQuarkSecond::ReadNumbers(std::vector<int>& table, atn::Csv& csv) {
     while (int value = atn::atoi(csv.GetNextCell())) {
         table.push_back(value);
     }
@@ -108,7 +108,7 @@ bool EnemyQuarkSecond::Query() {
         !mBs054e01Eff.IsLoading() && !mBs058cEfp.IsLoading() && !mBs058aEfp.IsLoading() && !mBs051bEff.IsLoading() &&
         !mParamFile.IsLoading() && !mBu040aEfp.IsLoading() && !mBu040hEfp.IsLoading() && !mBd008dEfp.IsLoading() &&
         !mBu047bEfp.IsLoading() && !mBu047cEfp.IsLoading() && !mBs079bEfp.IsLoading() && IsChildTaskAllQueried()) {
-        fn_80344780();
+        CreateMindows();
         AddUnk54C(0x200);
         fn_80288E30(0.03f);
         mModel.SetHipsOffset("hips", 4.3f, "em211");
@@ -147,23 +147,23 @@ bool EnemyQuarkSecond::Query() {
                 } else if (strcmp(cell, "LongRange") == 0) {
                     mLongRange = atn::atof(csv.GetNextCell());
                 } else if (strcmp(cell, "ShortRangeTableMode1") == 0) {
-                    fn_80338D14(mRangeTable[0][0], csv);
+                    ReadNumbers(mRangeTable[0][0], csv);
                 } else if (strcmp(cell, "MiddleRangeTableMode1") == 0) {
-                    fn_80338D14(mRangeTable[0][1], csv);
+                    ReadNumbers(mRangeTable[0][1], csv);
                 } else if (strcmp(cell, "LongRangeTableMode1") == 0) {
-                    fn_80338D14(mRangeTable[0][2], csv);
+                    ReadNumbers(mRangeTable[0][2], csv);
                 } else if (strcmp(cell, "ShortRangeTableMode2") == 0) {
-                    fn_80338D14(mRangeTable[1][0], csv);
+                    ReadNumbers(mRangeTable[1][0], csv);
                 } else if (strcmp(cell, "MiddleRangeTableMode2") == 0) {
-                    fn_80338D14(mRangeTable[1][1], csv);
+                    ReadNumbers(mRangeTable[1][1], csv);
                 } else if (strcmp(cell, "LongRangeTableMode2") == 0) {
-                    fn_80338D14(mRangeTable[1][2], csv);
+                    ReadNumbers(mRangeTable[1][2], csv);
                 } else if (strcmp(cell, "ShortRangeTableMode3") == 0) {
-                    fn_80338D14(mRangeTable[2][0], csv);
+                    ReadNumbers(mRangeTable[2][0], csv);
                 } else if (strcmp(cell, "MiddleRangeTableMode3") == 0) {
-                    fn_80338D14(mRangeTable[2][1], csv);
+                    ReadNumbers(mRangeTable[2][1], csv);
                 } else if (strcmp(cell, "LongRangeTableMode3") == 0) {
-                    fn_80338D14(mRangeTable[2][2], csv);
+                    ReadNumbers(mRangeTable[2][2], csv);
                 } else if (strcmp(cell, "LaserSkillID") == 0) {
                     mLaserSkill = db::GetSkill(atoi(csv.GetNextCell()));
                 } else if (strcmp(cell, "PierceSkillID") == 0) {
@@ -207,8 +207,8 @@ void EnemyQuarkSecond::LoopExecute() {
             if (!IsVisible()) {
                 atn::EffectManager::GetInstance()->SetGroup(&mBu047bEfp, 0);
                 atn::EffectManager::GetInstance()->PlayEfp(mBu047bEfp, &mModel, 1);
-                atn::EffectManager::GetInstance()->fn_8023A108(&mBu047bEfp, 0, 6);
-                atn::EffectManager::GetInstance()->fn_8023A254(&mBu047bEfp, 0, 0.5f);
+                atn::EffectManager::GetInstance()->GroupSkip(&mBu047bEfp, 0, 6);
+                atn::EffectManager::GetInstance()->GroupSetStepScale(&mBu047bEfp, 0, 0.5f);
             }
             mModel.SetMotionSpeed(0, 0.5f);
             SetVisible(1);
@@ -224,16 +224,16 @@ void EnemyQuarkSecond::LoopExecute() {
             StartWait();
         }
         Update();
-        fn_8033AB88();
+        UpdateColliCapsule();
         return;
     }
     if (mSonicActive) {
-        fn_803441AC();
+        UpdateShockWaveHit();
     }
     mActionTimer++;
     mAttackWaitTimer++;
     mTarget = mAIData.mTarget;
-    fn_803449AC();
+    UpdateHate();
     if (mTarget == 0) {
         mAIData.mTarget = mTarget = PlayerManager::Order()->GetLeader();
     }
@@ -248,7 +248,7 @@ void EnemyQuarkSecond::LoopExecute() {
             SetControlMode(3);
             StartWait();
             ResetAction();
-            fn_80344BB4();
+            ReleaseCamera();
             for (PlayerTask* player = PlayerManager::Order()->GetCharaTop(); player != 0;
                  player = player->GetNext()) {
                 if (player->GetCtrlModeSub() == 0x53 && player->IsUnkD()) {
@@ -263,7 +263,7 @@ void EnemyQuarkSecond::LoopExecute() {
             atn::EffectManager::GetInstance()->PlayEfp(mBu040aEfp, &mModel, atn::Vector3(0.0f, 0.0f, 0.0f),
                                                        atn::Vector3(0.0f, 0.0f, 0.0f), 4.0f);
             GameTask::Order()->SetGlobalFlag(908, 1, 0);
-            mUnk14C4->GetStatus()->fn_8012D180();
+            mUnk14C4->GetStatus()->SetPlayerSkills();
             mUnk14C4->GetStatus()->mTension = 1.0f;
             mUnk14C4->GetModel()->SetNodeVisible("op_eyepatch", 0);
         }
@@ -285,10 +285,10 @@ void EnemyQuarkSecond::LoopExecute() {
     if (mBarrierState == 1 && mUnk14C4->GetStatus()->mTension >= 1.0f) {
         if (mUnk14C8) {
             if (mUnk14C4->GetCtrlModeSub() == 0x1E) {
-                fn_8034472C(119, 1);
+                SetLocalFlagOnce(119, 1);
                 mUnk14C8 = false;
             } else if (mUnk14C4->GetCtrlModeSub() != 0x1D) {
-                fn_8034472C(117, 1);
+                SetLocalFlagOnce(117, 1);
                 mUnk14C8 = false;
             }
         } else if (mUnk14C4->GetCtrlModeSub() == 0x1D && mUnk14C4->GetSkill()->mId == 6042) {
@@ -304,47 +304,47 @@ void EnemyQuarkSecond::LoopExecute() {
         if (mTarget != 0) {
             switch (mActionMode) {
             case 6:
-                fn_8033C490();
+                UpdateLaser();
                 break;
             case 7:
-                fn_8033D040();
+                UpdateShockWave();
                 break;
             case 8:
-                fn_8033EF90();
+                UpdateHomingSword();
                 break;
             case 9:
-                fn_8033D750();
+                UpdateSwordAttack();
                 break;
             case 10:
-                fn_8033E058();
+                UpdatePierce();
                 isLook = 1;
                 break;
             case 12:
                 fn_80340E54();
                 break;
             case 13:
-                fn_8034100C();
+                UpdateDown();
                 break;
             case 17:
-                fn_803412AC();
+                UpdateEnd();
                 break;
             case 14:
-                fn_8033DB8C();
+                UpdateBurst();
                 break;
             case 15:
-                fn_8033F7FC();
+                UpdateBulletRain();
                 isLook = 1;
                 break;
             case 16:
-                fn_803405C0();
+                UpdateGatheringBurst();
                 isLook = 1;
                 break;
             case 11:
-                fn_80341BEC();
+                UpdateBarrier();
                 break;
             default:
-                fn_8033C3D8();
-                fn_8033A7A0();
+                UpdateFollow();
+                SelectAction();
                 isLook = 1;
                 break;
             }
@@ -366,17 +366,17 @@ void EnemyQuarkSecond::LoopExecute() {
     }
     fn_8014C540();
     Update();
-    fn_8033AB88();
-    fn_80344454(100, 25.0f, 2 * (float)M_PI, isLook);
+    UpdateColliCapsule();
+    DamageGimmicks(100, 25.0f, 2 * (float)M_PI, isLook);
     if (mDebugDisp) {
         if (atn::Keyboard::Order()->Press(atn::Keyboard::PORT_0, 'L')) {
-            fn_80342004();
+            StartAction6();
         }
         if (atn::Keyboard::Order()->Press(atn::Keyboard::PORT_0, 'D')) {
-            fn_8034228C();
+            StartAction7();
         }
         if (atn::Keyboard::Order()->Press(atn::Keyboard::PORT_0, 'M')) {
-            fn_803435B8();
+            StartAction15();
         }
     }
 }
@@ -398,10 +398,10 @@ void EnemyQuarkSecond::Damaged(AttackInfo& info, int a) {
     case 1:
         if (info.mSkill->mId == 6042 || info.mSkill->mId == 10000) {
             info.mUnk0C |= 0x80;
-            fn_8034472C(148, 1);
+            SetLocalFlagOnce(148, 1);
         } else {
             info.mUnk0C |= 0x8008;
-            fn_8034472C(145, 1);
+            SetLocalFlagOnce(145, 1);
             if (info.mAttacker != 0 && info.mUnk44 == 0 && info.mAttacker->mCtrlMode == 6 &&
                 (info.mAttacker->mCtrlModeSub == 4 || info.mAttacker->mCtrlModeSub == 5)) {
                 info.mAttacker->StartGuarded(0);
@@ -414,7 +414,7 @@ void EnemyQuarkSecond::Damaged(AttackInfo& info, int a) {
         }
         return;
     }
-    fn_80151448(info);
+    ApplyDamage(info);
     DamagedSub(info);
 }
 
@@ -424,7 +424,7 @@ inline void EnemyQuarkSecond::StartDown() {
     SetControlMode(3);
     mActionMode = 13;
     StartMotion(61, 0, 1.0f);
-    fn_80344BB4();
+    ReleaseCamera();
     mVelocity.y = 0.0f;
     if (mBarrierState == 2) {
         mUnk14A8_04 = 0;
@@ -482,7 +482,7 @@ void EnemyQuarkSecond::DamagedSub(AttackInfo& info) {
     }
 }
 
-void EnemyQuarkSecond::fn_8033A7A0() {
+void EnemyQuarkSecond::SelectAction() {
     if (mTarget == 0) {
         return;
     }
@@ -510,7 +510,7 @@ void EnemyQuarkSecond::fn_8033A7A0() {
             }
             mUnk165C = 0;
         } else if (mAttackWaitTimer > mAttackWaitTime) {
-            if (fn_803446BC(mPosition)) {
+            if (IsFarFromRoomCenter(mPosition)) {
                 action = 3;
             } else if (distance <= mShortRange) {
                 mRangeIndex0 = MIN(mRangeIndex0, (int)mRangeTable[mMode][0].size() - 1);
@@ -534,36 +534,36 @@ void EnemyQuarkSecond::fn_8033A7A0() {
     }
     switch (action) {
     case 1:
-        fn_80342BC8();
+        StartAction9();
         break;
     case 2:
-        fn_8034315C();
+        StartAction14();
         break;
     case 6:
-        fn_8034228C();
+        StartAction7();
         break;
     case 4:
-        fn_80342004();
+        StartAction6();
         break;
     case 5:
-        fn_80342674();
+        StartAction8();
         break;
     case 7:
-        fn_80342FB4();
+        StartAction10();
         break;
     case 3:
-        fn_803435B8();
+        StartAction15();
         break;
     case 8:
-        fn_80343B0C();
+        StartAction16();
         break;
     case 9:
-        fn_80344060();
+        StartAction11();
         break;
     }
 }
 
-void EnemyQuarkSecond::fn_8033AB88() {
+void EnemyQuarkSecond::UpdateColliCapsule() {
     atn::ColliCapsuleShape shape = mColliCapsule.mShape;
     shape.mStart = mColliSphere.mCenter + GetFront() * 10.0f;
     shape.mStart.y -= 10.0f;
@@ -611,7 +611,7 @@ atn::Vector3 EnemyQuarkSecond::GetTargetPosition(int a) const {
     return mDamageSpheres[0].mPosition;
 }
 
-void EnemyQuarkSecond::fn_8033C000() {
+void EnemyQuarkSecond::UpdateMove() {
     float speed = 0.0f;
     float rate = 1.0f;
     atn::Vector3 rotation = mRotation;
@@ -650,7 +650,7 @@ void EnemyQuarkSecond::ControlMotion() {
     }
 }
 
-void EnemyQuarkSecond::fn_8033C3D8() {
+void EnemyQuarkSecond::UpdateFollow() {
     if (mCtrlMode != 6) {
         if (mCtrlMode == 7) {
             if (mAIData.mPrevTarget != mTarget) {
@@ -664,7 +664,7 @@ void EnemyQuarkSecond::fn_8033C3D8() {
     }
     mPushVelocity = atn::constant::VEC3_ZERO;
     mVelocity = atn::constant::VEC3_ZERO;
-    fn_8033C000();
+    UpdateMove();
 }
 
 // Turns towards a position.
@@ -687,7 +687,7 @@ inline void EnemyQuarkSecond::Turn(const CharaTask* target) {
     Turn(target->GetPosition());
 }
 
-void EnemyQuarkSecond::fn_8033C490() {
+void EnemyQuarkSecond::UpdateLaser() {
     if (mActionState == 0) {
         Turn(mTarget);
         atn::Matrix3x4 matrix = atn::EulerMatrix(mRotation * 0.3f);
@@ -722,9 +722,9 @@ void EnemyQuarkSecond::fn_8033C490() {
     }
 }
 
-void EnemyQuarkSecond::fn_8033D040() {
+void EnemyQuarkSecond::UpdateShockWave() {
     if (mActionState == 0) {
-        fn_8033E8D4(1, mCenterPosition + atn::Vector3(0.0f, 0.0f, 1.0f), 90.0f);
+        StartJumpTo(1, mCenterPosition + atn::Vector3(0.0f, 0.0f, 1.0f), 90.0f);
         if (mModel.GetMotionNo(0) == 321) {
             mActionState++;
             StartMotion(363, 0, 1.0f);
@@ -769,7 +769,7 @@ void EnemyQuarkSecond::fn_8033D040() {
     }
 }
 
-void EnemyQuarkSecond::fn_8033D750() {
+void EnemyQuarkSecond::UpdateSwordAttack() {
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
         StartWait();
         return;
@@ -782,7 +782,7 @@ void EnemyQuarkSecond::fn_8033D750() {
     }
 }
 
-void EnemyQuarkSecond::fn_8033DB8C() {
+void EnemyQuarkSecond::UpdateBurst() {
     if (mActionState == 0) {
         if (mModel.GetMotionFrame(0) >= 45.0f) {
             mActionState++;
@@ -828,7 +828,7 @@ inline void EnemyQuarkSecond::SetWay(atn::Vector3 target) {
     mInertia = 0.0f;
 }
 
-void EnemyQuarkSecond::fn_8033E058() {
+void EnemyQuarkSecond::UpdatePierce() {
     if (IsMotionFrame(mModel.GetMotionEndFrame(0) - 5.0f)) {
         StartWait();
         return;
@@ -838,7 +838,7 @@ void EnemyQuarkSecond::fn_8033E058() {
     } else {
         mModel.SetMotionSpeed(0, 2.0f);
     }
-    atn::EffectManager::GetInstance()->fn_8023A254(&mBs079bEfp, 0, mModel.GetMotionSpeed(0));
+    atn::EffectManager::GetInstance()->GroupSetStepScale(&mBs079bEfp, 0, mModel.GetMotionSpeed(0));
     float rate = MAX(0.0f, MIN(1.0f, (mModel.GetMotionFrame(0) - 58.0f) / 3.0f));
     mPosition = atn::Lerp(mAttackWay.mStart, mAttackWay.mTarget, rate);
     if (mModel.GetMotionFrame(0) <= 49.0f) {
@@ -854,7 +854,7 @@ void EnemyQuarkSecond::fn_8033E058() {
     }
 }
 
-void EnemyQuarkSecond::fn_8033E8D4(int isHorizontal, const atn::Vector3& target, float height) {
+void EnemyQuarkSecond::StartJumpTo(int isHorizontal, const atn::Vector3& target, float height) {
     float distance;
     if (isHorizontal) {
         distance = (mAttackWay.mTarget - mPosition).GetLengthXZ();
@@ -898,9 +898,9 @@ void EnemyQuarkSecond::fn_8033E8D4(int isHorizontal, const atn::Vector3& target,
     mPosition.y += height / mModel.GetMotionEndFrame(0);
 }
 
-void EnemyQuarkSecond::fn_8033EF90() {
+void EnemyQuarkSecond::UpdateHomingSword() {
     if (mActionState == 0) {
-        fn_8033E8D4(1, mCenterPosition, 90.0f);
+        StartJumpTo(1, mCenterPosition, 90.0f);
         if (mModel.GetMotionNo(0) == 321) {
             mModel.SetMotion(0, 363, 0.0f, 0, 0, 0.1f, 1);
             mModel.SetMotionSpeed(0, 1.0f);
@@ -978,9 +978,9 @@ void EnemyQuarkSecond::fn_8033EF90() {
     }
 }
 
-void EnemyQuarkSecond::fn_8033F7FC() {
+void EnemyQuarkSecond::UpdateBulletRain() {
     if (mActionState == 0) {
-        fn_8033E8D4(1, mCenterPosition, 90.0f);
+        StartJumpTo(1, mCenterPosition, 90.0f);
         if (mModel.GetMotionNo(0) == 321) {
             mActionState++;
             mModel.SetMotion(0, 363, 0.0f, 0, 0, 0.1f, 1);
@@ -1060,7 +1060,7 @@ void EnemyQuarkSecond::fn_8033F7FC() {
     }
 }
 
-void EnemyQuarkSecond::fn_803402C0(Bullet* bullet, const atn::Vector3& position) {
+void EnemyQuarkSecond::DrawInBullet(Bullet* bullet, const atn::Vector3& position) {
     bullet->AddFlags(0x200000);
     atn::Vector3 bulletPosition = bullet->GetPosition();
     atn::Vector3 difference = position - bulletPosition;
@@ -1089,9 +1089,9 @@ void EnemyQuarkSecond::fn_803402C0(Bullet* bullet, const atn::Vector3& position)
     bullet->SetVelocity(velocity);
 }
 
-void EnemyQuarkSecond::fn_803405C0() {
+void EnemyQuarkSecond::UpdateGatheringBurst() {
     if (mActionState == 0) {
-        fn_8033E8D4(1, mCenterPosition, 90.0f);
+        StartJumpTo(1, mCenterPosition, 90.0f);
         if (mModel.GetMotionNo(0) == 321) {
             mActionState++;
             mModel.SetMotion(0, 320, 0.0f, 1, 0, 0.1f, 1);
@@ -1113,13 +1113,13 @@ void EnemyQuarkSecond::fn_803405C0() {
             for (int i = 0; i < BattleTask::HOMING_BULLET_MAX; i++) {
                 HomingBullet& bullet = BattleTask::Order()->mHomingBullet[i];
                 if (bullet.IsUsed()) {
-                    fn_803402C0(&bullet, position);
+                    DrawInBullet(&bullet, position);
                 }
             }
             for (int i = 0; i < BattleTask::BULLET_MAX; i++) {
                 Bullet& bullet = BattleTask::Order()->mBullet[i];
                 if (bullet.IsUsed()) {
-                    fn_803402C0(&bullet, position);
+                    DrawInBullet(&bullet, position);
                 }
             }
         }
@@ -1171,7 +1171,7 @@ void EnemyQuarkSecond::fn_80340E54() {
     }
 }
 
-void EnemyQuarkSecond::fn_8034100C() {
+void EnemyQuarkSecond::UpdateDown() {
     Fall();
     if (mActionState == 0) {
         if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
@@ -1192,7 +1192,7 @@ void EnemyQuarkSecond::fn_8034100C() {
     }
 }
 
-void EnemyQuarkSecond::fn_803412AC() {
+void EnemyQuarkSecond::UpdateEnd() {
     Fall();
     GameTask* game = GameTask::Order();
     GameCamera* camera = &game->mCamera;
@@ -1222,7 +1222,7 @@ void EnemyQuarkSecond::fn_803412AC() {
                                                mPosition, mRotation, 0.0f, 0, 30, -1, -1, 1.0f);
             atn::eff::nbEffGroup(&mBu047cEfp, 0);
             atn::EffectManager::GetInstance()->PlayEfp(mBu047cEfp, &mModel, 1.0f);
-            atn::EffectManager::GetInstance()->fn_8023A254(&mBu047cEfp, 0, 0.5f);
+            atn::EffectManager::GetInstance()->GroupSetStepScale(&mBu047cEfp, 0, 0.5f);
             atn::SE::Play("SE_DG040_106", 1.0f, 0, -1);
         }
     } else if (mActionState == 1 || mActionState == 2) {
@@ -1247,7 +1247,7 @@ void EnemyQuarkSecond::fn_803412AC() {
             camera->mAttention.mPosition = mModel.GetNodeMatrix("spine1")->GetTranslation();
         }
         if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
-            fn_80344BB4();
+            ReleaseCamera();
             GameTask::Order()->SetLocalFlag(207, 1);
             mActionTimer = 0;
             mActionState++;
@@ -1267,7 +1267,7 @@ void EnemyQuarkSecond::fn_803412AC() {
     }
 }
 
-void EnemyQuarkSecond::fn_80341BEC() {
+void EnemyQuarkSecond::UpdateBarrier() {
     if (mActionState == 0) {
         if (mModel.GetMotionFrame(0) >= 35.0f) {
             mActionState++;
@@ -1303,7 +1303,7 @@ void EnemyQuarkSecond::StartWait() {
     StartMotion(2, 1, 1.0f);
 }
 
-void EnemyQuarkSecond::fn_80342004() {
+void EnemyQuarkSecond::StartAction6() {
     ResetAction();
     SetControlMode(3);
     mActionMode = 6;
@@ -1317,7 +1317,7 @@ void EnemyQuarkSecond::fn_80342004() {
     atn::SE::Play("SE_EM211_009_1", 1.0f, 0, -1);
 }
 
-void EnemyQuarkSecond::fn_8034228C() {
+void EnemyQuarkSecond::StartAction7() {
     ResetAction();
     SetControlMode(3);
     mActionMode = 7;
@@ -1340,7 +1340,7 @@ static inline atn::Vector3 GetFarPoint() {
     return distanceA < distanceB ? b : a;
 }
 
-void EnemyQuarkSecond::fn_80342674() {
+void EnemyQuarkSecond::StartAction8() {
     ResetAction();
     SetControlMode(3);
     mActionMode = 8;
@@ -1350,7 +1350,7 @@ void EnemyQuarkSecond::fn_80342674() {
     SetWay(target);
 }
 
-void EnemyQuarkSecond::fn_80342BC8() {
+void EnemyQuarkSecond::StartAction9() {
     ResetAction();
     SetControlMode(3);
     mActionMode = 9;
@@ -1360,7 +1360,7 @@ void EnemyQuarkSecond::fn_80342BC8() {
     SetWay(target);
 }
 
-void EnemyQuarkSecond::fn_80342FB4() {
+void EnemyQuarkSecond::StartAction10() {
     ResetAction();
     SetControlMode(3);
     mActionMode = 14;
@@ -1371,7 +1371,7 @@ void EnemyQuarkSecond::fn_80342FB4() {
     atn::EffectManager::GetInstance()->PlayEfp(mBs072fEfp, &mModel, 1.0f);
 }
 
-void EnemyQuarkSecond::fn_8034315C() {
+void EnemyQuarkSecond::StartAction14() {
     ResetAction();
     SetControlMode(3);
     mActionMode = 10;
@@ -1383,7 +1383,7 @@ void EnemyQuarkSecond::fn_8034315C() {
     atn::EffectManager::GetInstance()->PlayEfp(mBs079bEfp, &mModel, 1.0f);
 }
 
-void EnemyQuarkSecond::fn_803435B8() {
+void EnemyQuarkSecond::StartAction15() {
     ResetAction();
     SetControlMode(3);
     SetControlMode(3);
@@ -1393,7 +1393,7 @@ void EnemyQuarkSecond::fn_803435B8() {
     SetWay(target);
 }
 
-void EnemyQuarkSecond::fn_80343B0C() {
+void EnemyQuarkSecond::StartAction16() {
     ResetAction();
     SetControlMode(3);
     mActionMode = 16;
@@ -1403,7 +1403,7 @@ void EnemyQuarkSecond::fn_80343B0C() {
     SetWay(target);
 }
 
-void EnemyQuarkSecond::fn_80344060() {
+void EnemyQuarkSecond::StartAction11() {
     ResetAction();
     SetControlMode(3);
     mActionMode = 11;
@@ -1415,7 +1415,7 @@ void EnemyQuarkSecond::fn_80344060() {
 }
 
 // A circle of explosions that grows.
-void EnemyQuarkSecond::fn_803441AC() {
+void EnemyQuarkSecond::UpdateShockWaveHit() {
     atn::Vector3 offset(0.0f, 0.0f, mSonicRadius);
     float angle = mRotation.y;
     for (int i = 0; i < 180; i++) {
@@ -1443,7 +1443,7 @@ void EnemyQuarkSecond::StartMotion(int motionNo, int loop, float speed) {
     mModel.SetMotion(0, motionNo, 0.0f, loop, 0, 0.1f, 1);
 }
 
-void EnemyQuarkSecond::fn_80344454(int damage, float range, float angle, int isBreak) {
+void EnemyQuarkSecond::DamageGimmicks(int damage, float range, float angle, int isBreak) {
     for (GimmickCommon* gimmick = GimmickManager::instance_->GetHead(); gimmick != 0; gimmick = gimmick->mNext) {
         if (gimmick->mId != 48004 && gimmick->mId != 48001) {
             continue;
@@ -1474,17 +1474,17 @@ void EnemyQuarkSecond::fn_80344454(int damage, float range, float angle, int isB
     }
 }
 
-bool EnemyQuarkSecond::fn_803446BC(const atn::Vector3& position) const {
+bool EnemyQuarkSecond::IsFarFromRoomCenter(const atn::Vector3& position) const {
     return (position - mCenterPosition).GetLengthXZ() >= 380.0f;
 }
 
-void EnemyQuarkSecond::fn_8034472C(int flag, int value) {
+void EnemyQuarkSecond::SetLocalFlagOnce(int flag, int value) {
     if (!GameTask::Order()->GetLocalFlag(flag)) {
         GameTask::Order()->SetLocalFlag(flag, value);
     }
 }
 
-void EnemyQuarkSecond::fn_80344780() {
+void EnemyQuarkSecond::CreateMindows() {
     atn::MindowsFolder* folder = mMindows.CreateFolder("Quark");
     folder->AddBool("DebugDisp", &mDebugDisp, 0, 0);
     folder->AddInt("AttackWaitTime", &mAttackWaitTime, 1, 999999, 1, 0, 0);
@@ -1500,7 +1500,7 @@ void EnemyQuarkSecond::fn_80344780() {
     folder->AddFloat("ShockExpandSonicWave", &mShockExpandSonicWave, 0.0f, 100.0f, 0.01f, 0, 0);
 }
 
-void EnemyQuarkSecond::fn_803449AC() {
+void EnemyQuarkSecond::UpdateHate() {
     BattleTask::HateStruct* hate = BattleTask::Order()->GetHateStruct(this);
     if (mUnk14C8 && !PlayerManager::Order()->GetCharaTop()->mAttractHate) {
         for (PlayerTask* player = PlayerManager::Order()->GetCharaTop(); player != 0; player = player->GetNext()) {
@@ -1534,7 +1534,7 @@ int EnemyQuarkSecond::IsAttackingFrame() const {
     return false;
 }
 
-void EnemyQuarkSecond::fn_80344BB4() {
+void EnemyQuarkSecond::ReleaseCamera() {
     GameTask* task = GameTask::Order();
     if (task->mCamera.mTarget != 0) {
         task->mCamera.mTarget = 0;
@@ -1571,7 +1571,7 @@ void EnemyQuarkSecond::StartAttackedSpecialType(int type, CharaTask* attacker) {
     }
 }
 
-void EnemyQuarkSecond::fn_80344DF4() {
+void EnemyQuarkSecond::StartAppearance() {
     mUnk16B4 = true;
     SetUnkJ(1);
     SetVisible(0);

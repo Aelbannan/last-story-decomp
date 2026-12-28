@@ -56,7 +56,7 @@ NewCampPartsBase::NewCampPartsBase(NewCampTask* parent)
 
 NewCampPartsBase::~NewCampPartsBase() {}
 
-void NewCampPartsBase::fn_8050FB3C(int num, LayoutPart* parts, const PartName* names, int noWait, int isInstance) {
+void NewCampPartsBase::CreateParts(int num, LayoutPart* parts, const PartName* names, int noWait, int isInstance) {
     for (int i = 0; i < num; i++) {
         if (strcmp(names[i].mFilename, "\0") == 0) {
             parts[i].mAnime = 0;
@@ -73,7 +73,7 @@ void NewCampPartsBase::fn_8050FB3C(int num, LayoutPart* parts, const PartName* n
     }
 }
 
-void NewCampPartsBase::fn_8050FC08(int num, Unk54* motions, const MotionName* names) {
+void NewCampPartsBase::LoadPartsMotions(int num, Unk54* motions, const MotionName* names) {
     for (int i = 0; i < num; i++) {
         if (strcmp(names[i].mFilename, "\0") != 0) {
             motions[i].mMotion.LoadRequest(names[i].mFilename);
@@ -82,7 +82,7 @@ void NewCampPartsBase::fn_8050FC08(int num, Unk54* motions, const MotionName* na
     }
 }
 
-void NewCampPartsBase::fn_8050FC8C(int num, LayoutPart* parts, int arg3) {
+void NewCampPartsBase::StartParts(int num, LayoutPart* parts, int arg3) {
     for (int i = 0; i < num; i++) {
         if (parts[i].mIsInstance == 1) {
             if (parts[i].mAnimeInstance != 0) {
@@ -100,8 +100,8 @@ bool NewCampPartsBase::IsActivePage() {
     return mCampTask->mCurrentParts == this;
 }
 
-void NewCampPartsBase::fn_8050FD3C(MapTask* map, LayoutPart* parts, const PartName* names, int num,
-                                   const char* locatorSet) {
+void NewCampPartsBase::PlaceParts(MapTask* map, LayoutPart* parts, const PartName* names, int num,
+                                  const char* locatorSet) {
     if (num <= 0) {
         return;
     }
@@ -111,7 +111,7 @@ void NewCampPartsBase::fn_8050FD3C(MapTask* map, LayoutPart* parts, const PartNa
             const char* name = set->GetName();
             for (int i = 0; i < num; i++) {
                 if (strstr(name, locatorSet) != 0) {
-                    fn_8050FE48(set, &parts[i], &names[i]);
+                    PlacePart(set, &parts[i], &names[i]);
                 }
             }
         }
@@ -130,7 +130,7 @@ void NewCampPartsBase::fn_8050FD3C(MapTask* map, LayoutPart* parts, const PartNa
     }
 }
 
-void NewCampPartsBase::fn_8050FE48(MapPartsLocatorSet* set, LayoutPart* part, const PartName* name) {
+void NewCampPartsBase::PlacePart(MapPartsLocatorSet* set, LayoutPart* part, const PartName* name) {
     for (int i = 0; i < (int)set->GetBuildings().size(); i++) {
         MapLocatorInstance* building = set->GetBuilding(i);
         if (building->GetNameCrc() == atn::crc32(name->mName)) {
@@ -257,7 +257,7 @@ void NewCampPartsBase::VFunc22(LayoutPart* part, Unk54* motion, unsigned int fla
             if (motion->mFrame <= 0.0f) {
                 motion->mFrame = 0.0f;
             }
-            motion->mMotion.fn_800A0548(&motion->mPose, motion->mNodeCrc, motion->mLastFrames, motion->mFrame);
+            motion->mMotion.CalcNodeByCrc(&motion->mPose, motion->mNodeCrc, motion->mLastFrames, motion->mFrame);
             atn::Matrix3x4 matrix;
             matrix.SetIdentity();
             if ((flags & 2) == 2 && 0.0f != motion->mPose.mRotation.w) {
@@ -293,7 +293,7 @@ void NewCampPartsBase::Draw() {
     }
 }
 
-void NewCampPartsBase::fn_80510D68(int loop, int sound) {
+void NewCampPartsBase::MoveCursorVertical(int loop, int sound) {
     if (mItemNum <= 0) {
         return;
     }
@@ -323,7 +323,7 @@ void NewCampPartsBase::fn_80510D68(int loop, int sound) {
     }
 }
 
-void NewCampPartsBase::fn_80510E98(int loop, int sound) {
+void NewCampPartsBase::MoveCursorHorizontal(int loop, int sound) {
     atn::Pad* pad = atn::Pad::instance_;
     int cursor = mCursor;
     if (pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_23) || pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_2)) {
@@ -350,7 +350,7 @@ void NewCampPartsBase::fn_80510E98(int loop, int sound) {
     }
 }
 
-void NewCampPartsBase::fn_80510FBC(int loop, int sound) {
+void NewCampPartsBase::MoveCursorGrid(int loop, int sound) {
     atn::Pad* pad = atn::Pad::instance_;
     int cursor = mCursor;
     if (pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_0) || pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_26)) {
@@ -431,9 +431,9 @@ void NewCampPartsBase::VFunc14(atn::MindowsFolder* folder) {
 void fn_80511668(int type);
 
 // Called before the parts of a layout are drawn; they color the texts that the cursor marks.
-void fn_8051166C(atn::D2A_Common* part, atn::Color* color, atn::Color* optColor);
-void fn_80511708(atn::D2A_Common* part, atn::Color* color, atn::Color* optColor);
-void fn_80511710(atn::D2A_Common* part, atn::Color* color, atn::Color* optColor);
+void TextColorCallback(atn::D2A_Common* part, atn::Color* color, atn::Color* optColor);  // 0x8051166C, name descriptive
+void WindowColorCallback(atn::D2A_Common* part, atn::Color* color, atn::Color* optColor);  // 0x80511708, name descriptive
+void TextureColorCallback(atn::D2A_Common* part, atn::Color* color, atn::Color* optColor);  // 0x80511710, name descriptive
 
 void StartLayoutAnime(atn::D3Anime* anime, int visible, float timer, int loop, float step) {
     if (anime != 0) {
@@ -443,9 +443,9 @@ void StartLayoutAnime(atn::D3Anime* anime, int visible, float timer, int loop, f
             anime->GetModel()->SetLoop(loop);
             anime->GetModel()->SetTimerStep(step);
             anime->GetModel()->SetTimer(timer);
-            anime->GetModel()->mData.SetTextCallback(fn_8051166C);
-            anime->GetModel()->mData.SetWindowCallback(fn_80511708);
-            anime->GetModel()->mData.SetTextureCallback(fn_80511710);
+            anime->GetModel()->mData.SetTextCallback(TextColorCallback);
+            anime->GetModel()->mData.SetWindowCallback(WindowColorCallback);
+            anime->GetModel()->mData.SetTextureCallback(TextureColorCallback);
         }
     }
 }
@@ -458,9 +458,9 @@ void StartLayoutAnime(atn::D3AnimeInstance* anime, int visible, float timer, int
             anime->GetModel()->SetLoop(loop);
             anime->GetModel()->SetStep(step);
             anime->GetModel()->SetTimer(timer);
-            anime->GetModel()->GetData()->SetTextCallback(fn_8051166C);
-            anime->GetModel()->GetData()->SetWindowCallback(fn_80511708);
-            anime->GetModel()->GetData()->SetTextureCallback(fn_80511710);
+            anime->GetModel()->GetData()->SetTextCallback(TextColorCallback);
+            anime->GetModel()->GetData()->SetWindowCallback(WindowColorCallback);
+            anime->GetModel()->GetData()->SetTextureCallback(TextureColorCallback);
         }
     }
 }
@@ -471,15 +471,15 @@ void StartLayoutAnime(atn::D2A_Task* task, int visible, float timer, int loop, f
         task->SetLoop(loop);
         task->SetTimerStep(step);
         task->SetTimer(timer);
-        task->mData.SetTextCallback(fn_8051166C);
-        task->mData.SetWindowCallback(fn_80511708);
-        task->mData.SetTextureCallback(fn_80511710);
+        task->mData.SetTextCallback(TextColorCallback);
+        task->mData.SetWindowCallback(WindowColorCallback);
+        task->mData.SetTextureCallback(TextureColorCallback);
     }
 }
 
 void fn_80511668(int type) {}
 
-void fn_8051166C(atn::D2A_Common* part, atn::Color* color, atn::Color* optColor) {
+void TextColorCallback(atn::D2A_Common* part, atn::Color* color, atn::Color* optColor) {
     fn_80511668(1);
     atn::D2A_Manager* manager = atn::D2A_Manager::instance_;
     if (manager != 0 && lbl_8087F580 != 0) {
@@ -491,11 +491,11 @@ void fn_8051166C(atn::D2A_Common* part, atn::Color* color, atn::Color* optColor)
     }
 }
 
-void fn_80511708(atn::D2A_Common* part, atn::Color* color, atn::Color* optColor) {
+void WindowColorCallback(atn::D2A_Common* part, atn::Color* color, atn::Color* optColor) {
     fn_80511668(4);
 }
 
-void fn_80511710(atn::D2A_Common* part, atn::Color* color, atn::Color* optColor) {
+void TextureColorCallback(atn::D2A_Common* part, atn::Color* color, atn::Color* optColor) {
     fn_80511668(2);
 }
 
@@ -522,11 +522,11 @@ void NewCampPartsBase::VFunc16() {
     }
 }
 
-void NewCampPartsBase::fn_805118B8(atn::D2A_Task* task, const char* name, LayoutPart* part, const atn::D2ARect* rect,
+void NewCampPartsBase::PlaceCursor(atn::D2A_Task* task, const char* name, LayoutPart* part, const atn::D2ARect* rect,
                                    int isDecided) {
     atn::Matrix3x4 matrix(*part->FindModel()->GetNodeMatrix("reference"));
     PSMTXConcat(part->GetInstance()->mMtx.m, matrix.m, matrix.m);
-    lbl_8087F580->fn_804A4EEC(task, name, matrix, rect->mField00, rect->mField04, rect->mField08, rect->mField0C,
+    lbl_8087F580->SetCursor3D(task, name, matrix, rect->mField00, rect->mField04, rect->mField08, rect->mField0C,
                               rect->mField10, isDecided);
 }
 
@@ -534,14 +534,14 @@ void NewCampPartsBase::SetPartCursor(atn::D2A_TaskInstanceBase<32, 8>* task, con
                                      const atn::D2ARect* rect, int isDecided) {
     atn::Matrix3x4 matrix(*part->FindModel()->GetNodeMatrix("reference"));
     PSMTXConcat(part->GetInstance()->mMtx.m, matrix.m, matrix.m);
-    lbl_8087F580->fn_804A5160(task, name, matrix, rect->mField00, rect->mField04, rect->mField08, rect->mField0C,
+    lbl_8087F580->SetCursor3D(task, name, matrix, rect->mField00, rect->mField04, rect->mField08, rect->mField0C,
                               rect->mField10, isDecided);
 }
 
-void fn_80511AE0(atn::D2A_Task* task, CharaStatus* status, int playerType, int isFull) {
+void SetStatusValues(atn::D2A_Task* task, CharaStatus* status, int playerType, int isFull) {
     if (task != 0) {
-        CharaParamBase param = status->fn_80134800(playerType, 0, 0, 0, 0, 0, 0);
-        float expRate = status->mGrowth.mExp / MAX(1.0f, (float)(status->mGrowth.mExp + status->fn_8012B028()));
+        CharaParamBase param = status->CalcEquipParam(playerType, 0, 0, 0, 0, 0, 0);
+        float expRate = status->mGrowth.mExp / MAX(1.0f, (float)(status->mGrowth.mExp + status->GetRestExp()));
         if (param.mLv >= 99) {
             expRate = 0.0f;
         }
@@ -560,10 +560,10 @@ void fn_80511AE0(atn::D2A_Task* task, CharaStatus* status, int playerType, int i
     }
 }
 
-void fn_80511DA0(atn::D2A_TaskInstanceBase<32, 8>* task, CharaStatus* status, int playerType, int isFull) {
+void SetStatusValues(atn::D2A_TaskInstanceBase<32, 8>* task, CharaStatus* status, int playerType, int isFull) {
     if (task != 0) {
-        CharaParamBase param = status->fn_80134800(playerType, 0, 0, 0, 0, 0, 0);
-        float expRate = status->mGrowth.mExp / MAX(1.0f, (float)(status->mGrowth.mExp + status->fn_8012B028()));
+        CharaParamBase param = status->CalcEquipParam(playerType, 0, 0, 0, 0, 0, 0);
+        float expRate = status->mGrowth.mExp / MAX(1.0f, (float)(status->mGrowth.mExp + status->GetRestExp()));
         if (param.mLv >= 99) {
             expRate = 0.0f;
         }

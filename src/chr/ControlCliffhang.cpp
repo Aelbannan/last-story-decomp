@@ -24,7 +24,7 @@ ControlCliffhang::ControlCliffhang(CharaTask* owner, int a, int flags, float b)
         mOwner->SetCrouch(0);
     }
     if (mOwner->GetHide() != 0) {
-        mOwner->fn_801539E0();
+        mOwner->EndHide();
     }
     if ((mUnk80 & 2) == 2) {
         mUnk7C = 0;
@@ -201,7 +201,7 @@ int ControlCliffhang::fn_801AB9E4(int pointId) {
     if (scene == 0) {
         return 0;
     }
-    const gs::InteractionPointConnect* connect = scene->fn_803C18DC(5, pointId);
+    const gs::InteractionPointConnect* connect = scene->FindInteractionConnect(5, pointId);
     if (connect == 0) {
         return 0;
     }

@@ -35,7 +35,7 @@ ControlAttractHateCharge::ControlAttractHateCharge(CharaTask* owner) : ControlBa
     mUnk08 = model.GetMotionEndFrame(0);
     atn::SE::Play(sUnk8073B1B0[0], mOwner->mPosition, 1.0f, 0, -1);
     mOwner->fn_801446F0();
-    BattleTask::instance_->fn_80105C9C(mOwner, &model);
+    BattleTask::instance_->PlayAttractHateChargeEfp(mOwner, &model);
     BattleTask::instance_->fn_80105DCC(mOwner, &model, 1);
 }
 
@@ -43,7 +43,7 @@ int ControlAttractHateCharge::VFunc01() {
     int result = 0;
     mUnk08 -= atn::RenderConfig::instance_->GetFrameStep();
     if (mUnk08 <= 0.0f) {
-        if (mOwner->fn_8016DCD4()) {
+        if (mOwner->CanAct()) {
             Config* config = Config::instance_;
             const HateParam* param = GetHateParam(config->mAttractHate.mParamIndex);
             atn::SE::Play(sUnk8073B1B0[1], mOwner->GetPosition(), 1.0f, 0, -1);
@@ -54,9 +54,9 @@ int ControlAttractHateCharge::VFunc01() {
                 hateParam.mUnk04 = (float)param->mUnk48;
                 hateParam.mUnk08 = (float)param->mAttractTime;
                 hateParam.mAttackedDelay = (float)config->mPlayer.mHateAttackedDelayFrame;
-                mOwner->fn_80164B00(hateParam);
+                mOwner->StartAttractHate(hateParam);
             }
-            BattleTask::instance_->fn_80102A40(0, mOwner, param->mHate, param->mMinHate);
+            BattleTask::instance_->AddAttractHate(0, mOwner, param->mHate, param->mMinHate);
             for (GimmickCommon* gimmick = GimmickManager::instance_->GetHead(); gimmick != 0;
                  gimmick = gimmick->GetNext()) {
                 switch (gimmick->GetKind()) {
@@ -79,7 +79,7 @@ int ControlAttractHateCharge::VFunc01() {
                 }
             }
         } else {
-            mOwner->fn_80164DCC(1);
+            mOwner->EndAttractHate(1);
         }
         result = 1;
     }
@@ -111,9 +111,9 @@ ControlOverdrive::ControlOverdrive(CharaTask* owner, int skillId)
                                                 atn::Color(1.0f, 1.0f, 1.0f, 1.0f));
         }
     }
-    if (mOwner->mVoiceTable != 0 && mOwner->mVoiceTable->fn_8021FD7C(0x24) != 0) {
+    if (mOwner->mVoiceTable != 0 && mOwner->mVoiceTable->GetVoiceName(0x24) != 0) {
         char buf[0x100];
-        sprintf(buf, "%s", mOwner->mVoiceTable->fn_8021FD7C(0x24));
+        sprintf(buf, "%s", mOwner->mVoiceTable->GetVoiceName(0x24));
         buf[strlen(buf) - 1] = '\0';
         atn::SE::Play(buf, 1.0f, 0, -1);
     }

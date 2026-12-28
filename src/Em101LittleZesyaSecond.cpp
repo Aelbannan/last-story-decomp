@@ -113,7 +113,7 @@ bool Em101LittleZesyaSecond::Query() {
         !mSc019aEfp.IsLoading() && !mSk030b2Efp.IsLoading() && !mParamFile.IsLoading()) {
         mActionMode = 0;
         SetControlMode(2);
-        fn_80260324();
+        ReadParameter();
         if (mGimmick != 0) {
             mGimmick->SetTaskPause(0);
             mGimmick->FreezeTask();
@@ -129,7 +129,7 @@ bool Em101LittleZesyaSecond::Query() {
     return false;
 }
 
-void Em101LittleZesyaSecond::fn_80260324() {
+void Em101LittleZesyaSecond::ReadParameter() {
     atn::Csv csv(mParamFile.GetBuffer(), mParamFile.GetSize());
     do {
         const char* cell = csv.GetNextCell();
@@ -188,7 +188,7 @@ void Em101LittleZesyaSecond::LoopExecute() {
                 }
                 break;
             case 6:
-                fn_80261A50();
+                UpdateLightSword();
                 break;
             case 7: {
                 float frame = mModel.GetMotionFrame(0);
@@ -203,7 +203,7 @@ void Em101LittleZesyaSecond::LoopExecute() {
                 break;
             }
             case 11:
-                fn_80261DC0();
+                UpdateChargeSlash();
                 break;
             case 12:
                 if (mModel.GetMotionFrame(0) >= 17.0f && mModel.GetMotionFrame(0) < 25.0f) {
@@ -225,7 +225,7 @@ void Em101LittleZesyaSecond::LoopExecute() {
                         mModel.SetMotionSpeed(0, 1.0f);
                         mModel.SetMotion(0, 0x142, 1.0f, 0, 0, 0.1f, 1);
                         mModel.SetMotionFrame(0, 0.0f);
-                        fn_802621D4(mWarpPosition, mWarpRotationY);
+                        GetAppearPosition(mWarpPosition, mWarpRotationY);
                         mPosition = mWarpPosition;
                         mRotation.y = mWarpRotationY;
                         mActionMotionFrame = 0.0f;
@@ -237,7 +237,7 @@ void Em101LittleZesyaSecond::LoopExecute() {
                         mModel.mMotionSets[0].mWeight = 1.0f;
                         mModel.SetMotionSpeed(0, 1.0f);
                         mModel.SetMotion(0, 0x1C4, 0.0f, 1, 0, 0.1f, 1);
-                        fn_802621D4(mWarpPosition, mWarpRotationY);
+                        GetAppearPosition(mWarpPosition, mWarpRotationY);
                         mPosition = mWarpPosition;
                         mRotation.y = mWarpRotationY;
                     }
@@ -269,9 +269,9 @@ void Em101LittleZesyaSecond::LoopExecute() {
                 UpdateDead();
                 break;
             default:
-                fn_80261948();
+                UpdateNormalAttack();
                 if (mCtrlMode != 6) {
-                    fn_80261078();
+                    SelectAction();
                 }
                 break;
         }
@@ -304,7 +304,7 @@ void Em101LittleZesyaSecond::Damaged(AttackInfo& info, int a) {
     }
     mStatus.LearnSkill(2);
     mStatus.LearnSkill(3);
-    fn_80151448(info);
+    ApplyDamage(info);
     DamagedSub(info);
 }
 
@@ -320,11 +320,11 @@ void Em101LittleZesyaSecond::DamagedSub(AttackInfo& info) {
     }
     mDamagedCount++;
     if ((mStatus.mCondition & 0x20) == 0x20) {
-        fn_802620A8();
+        StartDefeat();
     }
 }
 
-void Em101LittleZesyaSecond::fn_80261078() {
+void Em101LittleZesyaSecond::SelectAction() {
     atn::Vector3 target(mTarget->GetPosition());
     float length = (target - mPosition).GetLength();
     float range = mNormalAttack->mEffect.mRange + mStatus.mBaseParam.mRange - 8.0f;
@@ -399,7 +399,7 @@ void Em101LittleZesyaSecond::fn_80261078() {
     }
 }
 
-void Em101LittleZesyaSecond::fn_80261948() {
+void Em101LittleZesyaSecond::UpdateNormalAttack() {
     switch (mCtrlMode) {
         case 6:
             if (mCtrlModeSub == 10) {
@@ -432,7 +432,7 @@ void Em101LittleZesyaSecond::fn_80261948() {
     ControlAction();
 }
 
-void Em101LittleZesyaSecond::fn_80261A50() {
+void Em101LittleZesyaSecond::UpdateLightSword() {
     if (mActionState == 0) {
         if (mModel.GetMotionFrame(0) > 60.0f) {
             mUnk12CC = 1.0f;
@@ -459,7 +459,7 @@ void Em101LittleZesyaSecond::fn_80261A50() {
     }
 }
 
-void Em101LittleZesyaSecond::fn_80261DC0() {
+void Em101LittleZesyaSecond::UpdateChargeSlash() {
     GameTask* game = GameTask::instance_;
     GameCamera* camera = &game->mCamera;
     if (mCtrlMode == 6) {
@@ -505,7 +505,7 @@ void Em101LittleZesyaSecond::fn_80261DC0() {
     }
 }
 
-void Em101LittleZesyaSecond::fn_802620A8() {
+void Em101LittleZesyaSecond::StartDefeat() {
     if (mActionMode == 11) {
         mDefeatPosition = mActionStartPosition;
     } else {
@@ -524,7 +524,7 @@ void Em101LittleZesyaSecond::fn_802620A8() {
     mModel.SetMotion(0, 0x2E, 0.0f, 0, 0, 0.1f, 1);
 }
 
-void Em101LittleZesyaSecond::fn_802621D4(atn::Vector3& position, float& angle) {
+void Em101LittleZesyaSecond::GetAppearPosition(atn::Vector3& position, float& angle) {
     if (mTarget == 0) {
         return;
     }

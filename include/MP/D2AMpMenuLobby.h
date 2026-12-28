@@ -22,7 +22,7 @@ namespace MP {
 class D2AMpMenuLobby : public atn::Task {
 public:
     static D2AMpMenuLobby* GetInstance() { return lbl_8087F5C4; }  // 0x804D5FC4, weak
-    static D2AMpMenuLobby* fn_804BBBA0(atn::Task* parent, int arg1, int mode);
+    static D2AMpMenuLobby* CreateInstance(atn::Task* parent, int arg1, int mode);  // 0x804BBBA0, name descriptive
 
     D2AMpMenuLobby(atn::Task* parent, int arg1, int mode);
     virtual ~D2AMpMenuLobby();
@@ -33,8 +33,8 @@ public:
     virtual void Slot6();
 
     void SetState(int state);  // 0x804BC628, name descriptive
-    void fn_804BD9B8();
-    int fn_804BE330(int count);
+    void EndPrevState();  // 0x804BD9B8, name descriptive
+    int GetInput(int count);  // 0x804BE330, name descriptive
     void fn_804BE4A4();
     void fn_804BE610();
     void fn_804BEDB8();
@@ -50,15 +50,15 @@ public:
     void fn_804C1370();
     void fn_804C1634();
     void fn_804C18A8();
-    void fn_804C2260(int time);
-    void fn_804C2268(int seconds);
+    void SetMapTime(int time);  // 0x804C2260, name descriptive
+    void SetRaidTime(int seconds);  // 0x804C2268, name descriptive
     void fn_804C23E4();
     void fn_804C28A0(int count);
     void fn_804C2994(int map);
     int fn_804C2C14();
     void SkipExecute() { mSkipExecute = 1; }  // inlined in 0x804C3B78, the name is descriptive
     void fn_804C2D5C(const PlayerInfo* player, const wchar_t* text, int time, int type);
-    void fn_804C2F98();
+    void End();  // 0x804C2F98, name descriptive
     int fn_804C2F9C();
 
     bool fn_804D62E8() const { return mState == 8; }  // 0x804D62E8

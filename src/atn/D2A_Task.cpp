@@ -53,7 +53,7 @@ bool D2A_Task::Query() {
         }
         if (mHandle.GetBuffer() != 0) {
             mLoaded = 1;
-            fn_801FFA04(mHandle.GetBuffer(), mHandle.GetSize(), &mData, &D2A_Manager::instance_->mTexts, 1);
+            ReadLayout(mHandle.GetBuffer(), mHandle.GetSize(), &mData, &D2A_Manager::instance_->mTexts, 1);
             mData.fn_801EFB00();
             mHandle.Release();
             if (mNoWait != 0) {
@@ -156,7 +156,7 @@ void D2A_Task::Draw() {
     DrawHelper::instance_->mUnkA0 = saved;
 }
 
-void D2A_Task::fn_801F45F4() {
+void D2A_Task::UpdateParts() {
     if (mLoaded != 0) {
         mData.mFrame = mTimer;
         mData.mVars.fn_801FEF40(mTimer);
@@ -171,7 +171,7 @@ void D2A_Task::DrawLayout(int isInstance) {
     if (D2A_Manager::instance_ != 0 && isInstance != 0) {
         D2A_Manager::instance_->mDrawTask = this;
     }
-    fn_801F45F4();
+    UpdateParts();
     mData.Draw();
     if (D2A_Manager::instance_ != 0 && isInstance != 0) {
         D2A_Manager::instance_->mDrawTask = 0;
@@ -186,7 +186,7 @@ void D2A_Task::SetVRect(const char* name, D2ARect& rect) {
     mData.mVars.SetVariablePos(name, rect.mField10, 4);
 }
 
-void D2A_Task::fn_801F4818(const char* name, D2ARect& rect) {
+void D2A_Task::SetVariablePosRect(const char* name, D2ARect& rect) {
     mData.mVars.SetVariablePos(name, rect.mField00, 0);
     mData.mVars.SetVariablePos(name, rect.mField04, 1);
     mData.mVars.SetVariablePos(name, rect.mField10, 4);
@@ -220,7 +220,7 @@ void D2A_Task::SetVColorRGB(const char* name, Color color) {
 
 void D2A_Task::SetVString(const char* name, const char* text) {
     std::wstring wide;
-    Font::instance_->fn_8006F548(wide, text);
+    Font::instance_->ConvertUnicode(wide, text);
     mData.mVars.SetVariableString(name, wide.c_str());
 }
 
@@ -245,56 +245,56 @@ void D2A_Task::SetVariableNumber(const char* name, float value) {
     mData.mVars.SetVariableString(name, text);
 }
 
-void D2A_Task::fn_801F4D80(const char* name, const char* texture) {
+void D2A_Task::SetTexture(const char* name, const char* texture) {
     D2A_Texture* part = static_cast<D2A_Texture*>(mData.GetPart(crc32(name)));
     if (part != 0) {
-        part->fn_801FD5A0(texture, 1);
+        part->LoadTexture(texture, 1);
     }
 }
 
-void D2A_Task::fn_801F4DDC(const char* name, float value) {
+void D2A_Task::SetLineSpace(const char* name, float value) {
     D2A_Message* part = static_cast<D2A_Message*>(mData.GetPart(crc32(name)));
     if (part != 0) {
         part->mField130 = value;
     }
 }
 
-void D2A_Task::fn_801F4E30(const char* name, const char* texture) {
+void D2A_Task::SetMaskTexture(const char* name, const char* texture) {
     D2A_Texture* part = static_cast<D2A_Texture*>(mData.GetPart(crc32(name)));
     if (part != 0) {
-        part->fn_801FDA20(texture, 1);
+        part->LoadMask(texture, 1);
     }
 }
 
-D2ARect D2A_Task::fn_801F4E8C(unsigned int crc) {
+D2ARect D2A_Task::GetRect(unsigned int crc) {
     D2ARect rect;
     D2A_Common* part = mData.GetPart(crc);
     if (part != 0) {
         Color color;
         D2AParam param;
         D2AOutTransform transform;
-        part->fn_801ED928(&rect, &color, &param, &transform);
+        part->CalcPlacement(&rect, &color, &param, &transform);
     }
     return rect;
 }
 
-Color D2A_Task::fn_801F4F08(unsigned int crc) {
+Color D2A_Task::GetColor(unsigned int crc) {
     D2ARect rect;
     Color color;
     D2A_Common* part = mData.GetPart(crc);
     if (part != 0) {
         D2AParam param;
         D2AOutTransform transform;
-        part->fn_801ED928(&rect, &color, &param, &transform);
+        part->CalcPlacement(&rect, &color, &param, &transform);
     }
     return color;
 }
 
-void D2A_Task::fn_801F4F84(unsigned int crc, D2ARect* rect, Color* color, D2AParam* param,
-                           D2AOutTransform* transform) {
+void D2A_Task::GetPlacement(unsigned int crc, D2ARect* rect, Color* color, D2AParam* param,
+                            D2AOutTransform* transform) {
     D2A_Common* part = mData.GetPart(crc);
     if (part != 0) {
-        part->fn_801ED928(rect, color, param, transform);
+        part->CalcPlacement(rect, color, param, transform);
     }
 }
 

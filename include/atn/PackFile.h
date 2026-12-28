@@ -28,19 +28,19 @@ public:
 
     PackFile(const char* name, const char* headerName, int flags);  // 0x8046FA18
 
-    int fn_8046FBB0(const char* name) const;  // 0x8046FBB0: number of the file or -1
+    int FindEntry(const char* name) const;    // 0x8046FBB0, name descriptive: number of the file or -1
     const Entry* GetEntry(int index) const;   // 0x8046FD1C
     const char* GetData(int index) const;     // 0x8046FD2C
 
     void LoadDirectory();  // removed by the linker: loads mDirectory, the name is not proven
 
-    // 0x8046FD7C: adds the names in a directory of the archive to the list and returns their number.
-    int fn_8046FD7C(FileList* list, const char* path, const char* extension, unsigned int flags);
+    // 0x8046FD7C, name descriptive: adds the names in a directory of the archive to the list and returns their number.
+    int ListFiles(FileList* list, const char* path, const char* extension, unsigned int flags);
 
-    void fn_80470198();  // 0x80470198: adds a reference, loads the archive and waits for it
-    void fn_804701F8();  // 0x804701F8: the same without waiting
-    int fn_80470264();   // 0x80470264: is it still loading
-    int fn_804702BC();   // 0x804702BC: takes over the list of files when it is loaded, returns 0 afterwards
+    void LoadWait();     // 0x80470198, name descriptive: adds a reference, loads the archive and waits for it
+    void Load();         // 0x804701F8, name descriptive: the same without waiting
+    int IsLoading();     // 0x80470264, name descriptive: is it still loading
+    int UpdateHeader();  // 0x804702BC, name descriptive: takes over the list of files when it is loaded, returns 0 afterwards
 
     // Inlined in 0x8046C3FC, 0x8046DD60 and 0x8046E058.
     bool IsLoaded() { return mData.GetState() == 3 && mData.GetBuffer() != 0; }

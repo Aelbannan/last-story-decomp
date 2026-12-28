@@ -21,7 +21,7 @@ static wchar_t* sTextBuffer;
 static char* sNameBuffer;
 
 // Kind of an id name, 0 for a player character.
-int fn_80208748(const char* name) {
+int GetCharaTypeFromName(const char* name) {
     if (strncmp(name, "np", 2) == 0 || strncmp(name, "an", 2) == 0) {
         return 1;
     }
@@ -47,7 +47,7 @@ int ConvertToSjis(char* dest, const wchar_t* text, int size) {
     return strlen(dest);
 }
 
-int fn_802089C4(const wchar_t** text, const wchar_t* cell, wchar_t* buffer, int position) {
+int ReadTextCell(const wchar_t** text, const wchar_t* cell, wchar_t* buffer, int position) {
     *text = buffer + position;
     wcsncpy(buffer + position, cell, 0x100);
     int length = wcslen(*text) + 1;
@@ -68,7 +68,7 @@ int ReadSjisCell(char** text, const wchar_t* cell, char* buffer, int position) {
     return position + length;
 }
 
-int fn_80208B70(const char** text, const char* cell, char* buffer, int position) {
+int ReadTextCell(const char** text, const char* cell, char* buffer, int position) {
     char* dest = buffer + position;
     *text = dest;
     strcpy(dest, cell);
@@ -79,9 +79,9 @@ int fn_80208B70(const char** text, const char* cell, char* buffer, int position)
     return position + length;
 }
 
-void fn_80208BE0() { fn_80208BE8(sFileName); }
+void LoadCharaIdTable() { LoadCharaIdTable(sFileName); }
 
-void fn_80208BE8(const char* fileName) {
+void LoadCharaIdTable(const char* fileName) {
     unsigned int size = 0;
     char* data = atn::FileReadBuffer(fileName, size, false);
     atn::CsvU csv((wchar_t*)data, size / 2);
@@ -135,9 +135,9 @@ void fn_80208BE8(const char* fileName) {
             continue;
         }
         db::CharaIdTable& table = sCharaIds[index];
-        table.mCharaId = fn_80209184(id);
-        textSize = fn_802089C4(&table.mName, csv.GetNextCell(), sTextBuffer, textSize);
-        textSize = fn_802089C4(&table.mShortName, csv.GetNextCell(), sTextBuffer, textSize);
+        table.mCharaId = GetCharaIdFromName(id);
+        textSize = ReadTextCell(&table.mName, csv.GetNextCell(), sTextBuffer, textSize);
+        textSize = ReadTextCell(&table.mShortName, csv.GetNextCell(), sTextBuffer, textSize);
         if (atn::GetLangType() != 0) {
             table.mShortName = table.mName;
         }
@@ -148,7 +148,7 @@ void fn_80208BE8(const char* fileName) {
         nameSize = ReadSjisCell(&table.mMotCmdName, csv.GetNextCell(), sNameBuffer, nameSize);
         nameSize = ReadSjisCell(&table.mExtName, csv.GetNextCell(), sNameBuffer, nameSize);
         ConvertToSjis(buffer, csv.GetNextCell(), 0x40);
-        table.mSpecialType = SpecialEnemyBase::fn_805A52F8(buffer);
+        table.mSpecialType = SpecialEnemyBase::FindTypeByName(buffer);
         nameSize = ReadSjisCell(&table.mVoiceName, csv.GetNextCell(), sNameBuffer, nameSize);
         table.mFaceNo = atn::atoi(csv.GetNextCell());
         index++;
@@ -156,7 +156,7 @@ void fn_80208BE8(const char* fileName) {
     atn::FileFreeBuffer(data, false);
 }
 
-int fn_80209120(const char* name) {
+int GetCharaIdFromName(const char* name) {
     int id = 0;
     if (name != 0 && strlen(name) > 7) {
         id = atn::atoi(name + 2) * 100;
@@ -165,7 +165,7 @@ int fn_80209120(const char* name) {
     return id;
 }
 
-int fn_80209184(const wchar_t* name) {
+int GetCharaIdFromName(const wchar_t* name) {
     int id = 0;
     if (name != 0 && wcslen(name) > 7) {
         id = atn::atoi(name + 2) * 100;
@@ -174,7 +174,7 @@ int fn_80209184(const wchar_t* name) {
     return id;
 }
 
-const db::CharaIdTable* fn_802091E8(int playerType) {
+const db::CharaIdTable* GetCharaIdTableFromPlayerType(int playerType) {
     return db::GetCharaIdTableFromCharaId(db::GetCharaIdFromPlayerType(playerType));
 }
 
@@ -198,7 +198,7 @@ const db::CharaIdTable* GetCharaIdTableFromIndex(int index) {
 
 }  // namespace db
 
-bool fn_802092C0(char* path, const char* name) {
+bool GetCharaFilePath(char* path, const char* name) {
     sprintf(path, "/data/character/%s.chr", name);
     return true;
 }

@@ -212,7 +212,7 @@ int ControlChaseCatch::VFunc01() {
     atn::Model* model = mOwner->GetModel();
     atn::Vector3 direction(0.0f, 0.0f, 1.0f);
     direction.Transform(atn::RotMatrix('y', mOwner->GetDirection().y));
-    atn::Matrix3x4 matrix(atn::ScaleMatrix(mUnk08->fn_803727D4()));
+    atn::Matrix3x4 matrix(atn::ScaleMatrix(mUnk08->GetScale()));
     matrix.PreMultiply(atn::EulerMatrix(mOwner->GetDirection()));
     matrix.SetTranslation(mOwner->GetPosition() + direction * 5.0f + atn::Vector3(0.0f, 0.5f, 0.0f));
     if (mUnk08->GetAttachMatrix() != 0) {
@@ -237,7 +237,7 @@ int ControlChaseHold::VFunc01() {
     } else {
         atn::Vector3 direction(0.0f, 0.0f, 1.0f);
         direction.Transform(atn::RotMatrix('y', mOwner->GetDirection().y));
-        atn::Matrix3x4 matrix(atn::ScaleMatrix(mUnk08->fn_803727D4()));
+        atn::Matrix3x4 matrix(atn::ScaleMatrix(mUnk08->GetScale()));
         matrix.PreMultiply(atn::EulerMatrix(mOwner->GetDirection()));
         matrix.SetTranslation(mOwner->GetPosition() + direction * 5.0f + atn::Vector3(0.0f, 0.5f, 0.0f));
         if (mUnk08->GetAttachMatrix() != 0) {

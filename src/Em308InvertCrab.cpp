@@ -234,7 +234,7 @@ void Em308InvertCrab::LoopExecute() {
         if (mActionMode == 2) {
             vfunc57();
         } else {
-            fn_802F33A0();
+            UpdateMove();
         }
     } else {
         switch (mActionMode) {
@@ -248,34 +248,34 @@ void Em308InvertCrab::LoopExecute() {
             }
             break;
         case 8:
-            fn_802F3BE8();
+            UpdateNeedle();
             break;
         case 2:
             vfunc57();
             break;
         case 9:
-            fn_802F42CC();
+            UpdateTurn();
             break;
         case 10:
-            fn_802F469C();
+            UpdateApproach();
             break;
         case 11:
-            fn_802F4A98();
+            UpdateKeepDistance();
             break;
         case 12:
-            fn_802F5370();
+            UpdateEscape();
             break;
         case 13:
             UpdateJump();
             break;
         case 14:
-            if (fn_802F2C50()) {
+            if (IsOverWater()) {
                 if (GameTask::instance_->FindPoint(601) != 0) {
                     if (mCtrlMode != 7) {
                         mCtrlMode = 3;
                         MoveToWarpPoint(601, mUnk15A8);
                     }
-                    fn_802F33A0();
+                    UpdateMove();
                 } else {
                     StartWait();
                 }
@@ -290,7 +290,7 @@ void Em308InvertCrab::LoopExecute() {
             }
             break;
         case 15:
-            fn_802F566C();
+            UpdateFall();
             break;
         case 16:
             if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
@@ -300,29 +300,29 @@ void Em308InvertCrab::LoopExecute() {
         case 17:
             mUnk1598++;
             if (mUnk1598 > 600) {
-                fn_802F66CC();
+                StartDeath();
             }
             break;
         case 18:
-            fn_802F58A0();
+            UpdateFinished();
             break;
         default:
             if (mCtrlMode < 6 || mCtrlMode > 7) {
                 mCtrlMode = 3;
                 MoveToChara(mTarget, -1.0f, mUnk15A8);
             }
-            fn_802F33A0();
-            fn_802F389C();
+            UpdateMove();
+            SelectAction();
             break;
         }
     }
-    if ((mEnableActions & 8) == 8 && !IsUnkI() && fn_802F2C50() &&
-        !SkillEffectManager::instance_->fn_8059C6E0(mBuildUpSkill, this)) {
+    if ((mEnableActions & 8) == 8 && !IsUnkI() && IsOverWater() &&
+        !SkillEffectManager::instance_->HasEffect(mBuildUpSkill, this)) {
         if (mBuildUpSkill->mType >= 4 && mBuildUpSkill->mType <= 6) {
             SkillEffectManager::instance_->Play(mBuildUpSkill, this, this, mPosition, mRotation, 1.0f);
         } else {
             Battle::ApplyResult result;
-            fn_80040B40(&result, mBuildUpSkill, &mStatus, &mStatus, 0, &Battle::gNullFactor);
+            ApplySkill(&result, mBuildUpSkill, &mStatus, &mStatus, 0, &Battle::gNullFactor);
         }
     }
     fn_8014C540();
@@ -337,7 +337,7 @@ void Em308InvertCrab::LoopExecute() {
                 GameUI::instance_->mButtonRHelp = help;
             }
             if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
-                player->fn_8016C1E0(this);
+                player->StartThrustForCrab(this);
                 ChangeActionMode(18);
                 mModel.ClearMotion(0, 0.0f);
                 mModel.mActiveSetNum = 1;
@@ -369,7 +369,7 @@ void Em308InvertCrab::UpdateCollision() {
     mColliCapsule.Set(position, end, mColliSphere.mRadius);
 }
 
-bool Em308InvertCrab::fn_802F2C50() {
+bool Em308InvertCrab::IsOverWater() {
     bool result = false;
     atn::Vector3 end;
     atn::Vector3 start;
@@ -418,7 +418,7 @@ void Em308InvertCrab::Damaged(AttackInfo& info, int a) {
         atn::EffectManager::instance_->GroupClear(this, 0, 0);
         mNeedleChargeSound.Stop(0, 0);
     }
-    fn_80151448(info);
+    ApplyDamage(info);
     DamagedSub(info);
 }
 
@@ -437,7 +437,7 @@ void Em308InvertCrab::DamagedSub(AttackInfo& info) {
             mStatus.mHP = 1.0f;
             StartDown();
         } else {
-            fn_802F66CC();
+            StartDeath();
         }
     }
 }
@@ -468,7 +468,7 @@ int Em308InvertCrab::GetAttackedSpecialType(CharaTask* attacker) {
 
 void Em308InvertCrab::StartAttackedSpecialType(int type, CharaTask* attacker) {}
 
-void Em308InvertCrab::fn_802F33A0() {
+void Em308InvertCrab::UpdateMove() {
     float power = 0.0f;
     float speed = 1.0f;
     atn::Vector3 rotation = mRotation;
@@ -497,10 +497,10 @@ void Em308InvertCrab::fn_802F33A0() {
     fn_8013CB68(power, rotation, mMoveSpeed * speed, 0);
 }
 
-void Em308InvertCrab::fn_802F389C() {
+void Em308InvertCrab::SelectAction() {
     mNeedleTimer--;
     if (mDamagedCount >= mEscapeCount && mBasePoints.size() != 0) {
-        fn_802F693C(mTarget);
+        StartEscape(mTarget);
     }
     if (mTarget != mLastActionTarget) {
         SetControlMode(3);
@@ -515,7 +515,7 @@ void Em308InvertCrab::fn_802F389C() {
         SetControlMode(3);
         if (distance <= mNeedleDist) {
             if (!StartTurn(mTarget, 8)) {
-                fn_802F5F20(mTarget);
+                StartNeedle(mTarget);
             }
         } else {
             mNeedleTimer = GetWaitTime();
@@ -538,7 +538,7 @@ void Em308InvertCrab::fn_802F389C() {
     }
 }
 
-void Em308InvertCrab::fn_802F3BE8() {
+void Em308InvertCrab::UpdateNeedle() {
     switch (mActionState) {
     case 0:
         if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
@@ -590,17 +590,17 @@ void Em308InvertCrab::fn_802F3BE8() {
     }
 }
 
-void Em308InvertCrab::fn_802F42CC() {
+void Em308InvertCrab::UpdateTurn() {
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
         switch (mAfterTurnAction) {
         case 6:
             StartWait();
             break;
         case 7:
-            fn_802F5BCC(mTurnTarget);
+            StartTackle(mTurnTarget);
             break;
         case 8:
-            fn_802F5F20(mTurnTarget);
+            StartNeedle(mTurnTarget);
             break;
         case 10:
             StartApproach(mTurnTarget);
@@ -609,7 +609,7 @@ void Em308InvertCrab::fn_802F42CC() {
             StartKeepDistance(mTarget);
             break;
         case 12:
-            fn_802F693C(mTarget);
+            StartEscape(mTarget);
             break;
         }
         BattleTask::HateStruct* hate = BattleTask::instance_->GetHateStruct(this);
@@ -623,7 +623,7 @@ void Em308InvertCrab::fn_802F42CC() {
     }
 }
 
-void Em308InvertCrab::fn_802F469C() {
+void Em308InvertCrab::UpdateApproach() {
     atn::Vector3 rotation;
     atn::Vector3 diff = mTarget->mPosition - mPosition;
     float distance = diff.GetLengthXZ();
@@ -633,7 +633,7 @@ void Em308InvertCrab::fn_802F469C() {
         range = mTackleSkill->mEffect.mRange;
     }
     if (mDamagedCount >= mEscapeCount && mBasePoints.size() != 0) {
-        fn_802F693C(mTarget);
+        StartEscape(mTarget);
     }
     if (distance < range) {
         SetControlMode(3);
@@ -643,18 +643,18 @@ void Em308InvertCrab::fn_802F469C() {
     } else if (distance > mAttackDist) {
         SetControlMode(3);
         if (!StartTurn(mTarget, 8)) {
-            fn_802F5F20(mTarget);
+            StartNeedle(mTarget);
         }
     } else {
         if (mCtrlMode < 6 || mCtrlMode > 7) {
             mCtrlMode = 3;
             MoveToChara(mTarget, -1.0f, mUnk15A8);
         }
-        fn_802F33A0();
+        UpdateMove();
     }
 }
 
-void Em308InvertCrab::fn_802F4A98() {
+void Em308InvertCrab::UpdateKeepDistance() {
     float distance;
     float speed = 1.0f;
     atn::Vector3 rotation;
@@ -662,13 +662,13 @@ void Em308InvertCrab::fn_802F4A98() {
     distance = diff.GetLengthXZ();
     rotation = atn::GetRotationFromDirection(diff);
     if (mDamagedCount >= mEscapeCount && mBasePoints.size() != 0) {
-        fn_802F693C(mTarget);
+        StartEscape(mTarget);
         return;
     }
     if (distance > mAttackDist) {
         SetControlMode(3);
         if (!StartTurn(mTarget, 8)) {
-            fn_802F5F20(mTarget);
+            StartNeedle(mTarget);
         }
     } else if (distance > 0.8f * mAttackDist) {
         SetControlMode(3);
@@ -678,7 +678,7 @@ void Em308InvertCrab::fn_802F4A98() {
     } else if (mTackleTimer < 0) {
         SetControlMode(3);
         if (!StartTurn(mTarget, 7)) {
-            fn_802F5BCC(mTarget);
+            StartTackle(mTarget);
         }
     } else {
         float range = 30.0f;
@@ -707,7 +707,7 @@ void Em308InvertCrab::fn_802F4A98() {
     }
 }
 
-void Em308InvertCrab::fn_802F5370() {
+void Em308InvertCrab::UpdateEscape() {
     atn::Vector3 rotation;
     atn::Vector3 diff = mEscapePosition - mPosition;
     float distance = diff.GetLengthXZ();
@@ -716,26 +716,26 @@ void Em308InvertCrab::fn_802F5370() {
         SetControlMode(3);
         mDamagedCount = 0;
         if (!StartTurn(mTarget, 8)) {
-            fn_802F5F20(mTarget);
+            StartNeedle(mTarget);
         }
     } else {
         if (mCtrlMode < 6 || mCtrlMode > 7) {
             mCtrlMode = 3;
             MoveToWarpPoint(mEscapePoint->mId, mUnk15A8);
         }
-        fn_802F33A0();
+        UpdateMove();
         if (mDebugDisp != 0) {
             atn::DrawHelper::instance_->DrawLineSphere(mEscapePosition, 20.0f, 100000.0f, 0xFFFF0000);
         }
     }
 }
 
-void Em308InvertCrab::fn_802F566C() {
+void Em308InvertCrab::UpdateFall() {
     bool isHit = false;
     atn::Vector3 velocity = mVelocity;
     atn::ColliEntry entry;
     velocity.y += -98.1f / (float)(Config::instance_->mFrameRate * Config::instance_->mFrameRate);
-    atn::Sphere shape = fn_80176548(mPosition);
+    atn::Sphere shape = GetColliSphere(mPosition);
     atn::Vector3 next = mPosition + velocity;
     if (next.y <= shape.mRadius) {
         isHit = true;
@@ -758,7 +758,7 @@ void Em308InvertCrab::fn_802F566C() {
     }
 }
 
-void Em308InvertCrab::fn_802F58A0() {
+void Em308InvertCrab::UpdateFinished() {
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
         mUnk12A4_02 = 1;
         mColliCapsule.ClearFlags(1);
@@ -803,10 +803,10 @@ void Em308InvertCrab::vfunc57() {
     }
 }
 
-void Em308InvertCrab::fn_802F5BCC(CharaTask* target) {
+void Em308InvertCrab::StartTackle(CharaTask* target) {
     if ((mEnableActions & 2) != 2) {
         if (!StartTurn(target, 8)) {
-            fn_802F5F20(mTarget);
+            StartNeedle(mTarget);
         }
         return;
     }
@@ -827,7 +827,7 @@ void Em308InvertCrab::fn_802F5BCC(CharaTask* target) {
     }
 }
 
-void Em308InvertCrab::fn_802F5F20(CharaTask* target) {
+void Em308InvertCrab::StartNeedle(CharaTask* target) {
     if ((mEnableActions & 4) != 4) {
         if (!StartTurn(target, 6)) {
             StartWait();
@@ -883,7 +883,7 @@ bool Em308InvertCrab::StartTurn(CharaTask* target, int nextMode) {
     return true;
 }
 
-void Em308InvertCrab::fn_802F66CC() {
+void Em308InvertCrab::StartDeath() {
     atn::EffectManager::instance_->GroupClear(this, 0, 0);
     mNeedleChargeSound.Stop(0, 0);
     ResetAction();
@@ -913,7 +913,7 @@ void Em308InvertCrab::fn_802F66CC() {
     mPushVelocity = atn::constant::VEC3_ZERO;
 }
 
-void Em308InvertCrab::fn_802F693C(CharaTask* target) {
+void Em308InvertCrab::StartEscape(CharaTask* target) {
     if (!StartTurn(target, 12)) {
         ChangeActionMode(12);
         mModel.ClearMotion(0, 0.0f);

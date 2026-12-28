@@ -144,44 +144,44 @@ public:
     virtual ~SoundCore();  // 0x800C81CC
 
     bool IsFree() const;                             // 0x800C8278, name descriptive: is it free
-    void fn_800C82A0(bool release);                  // 0x800C82A0
-    void fn_800C82FC();                              // 0x800C82FC: each frame
-    void fn_800C8780(const char* name);              // 0x800C8780: starts the sound with this name
-    void fn_800C8BA4(const char* name, const Vector3& position);  // 0x800C8BA4: starts it as a 3D sound
-    void fn_800C9010(unsigned int sound);            // 0x800C9010: starts the sound with this number
+    void Destroy(bool release);                      // 0x800C82A0, name descriptive
+    void Update();                                   // 0x800C82FC, name descriptive: each frame
+    void StartSound(const char* name);               // 0x800C8780, name descriptive: starts the sound with this name
+    void StartSound(const char* name, const Vector3& position);  // 0x800C8BA4, name descriptive: starts it as a 3D sound
+    void StartSound(unsigned int sound);             // 0x800C9010, name descriptive: starts the sound with this number
     void PrepareSound(const char* name);             // 0x800C93D4
-    void fn_800C97F8(const char* name, const Vector3& position);  // 0x800C97F8: prepares it as a 3D sound
-    void fn_800C9C64(unsigned int sound);            // 0x800C9C64: prepares the sound with this number
-    int fn_800CA028();                               // 0x800CA028: 1 while the sound is being prepared
-    void fn_800CA098();                              // 0x800CA098: starts the prepared sound
+    void PrepareSound(const char* name, const Vector3& position);  // 0x800C97F8, name descriptive: prepares it as a 3D sound
+    void PrepareSound(unsigned int sound);           // 0x800C9C64, name descriptive: prepares the sound with this number
+    int IsPreparing();                               // 0x800CA028, name descriptive: 1 while the sound is being prepared
+    void StartPrepared();                            // 0x800CA098, name descriptive: starts the prepared sound
     void SetVolume(float volume, int frame);         // 0x800CA0AC
-    void fn_800CA144(int frame);                     // 0x800CA144: applies the volume again
-    void fn_800CA1D4(int pause, unsigned int arg1, int arg2);  // 0x800CA1D4
+    void UpdateVolume(int frame);                    // 0x800CA144, name descriptive: applies the volume again
+    void SetPause(int pause, unsigned int arg1, int arg2);     // 0x800CA1D4, name descriptive
     void SetFxSend(float arg0, float arg1, float arg2);        // 0x800CA2FC
-    void fn_800CA3D4();                              // 0x800CA3D4: applies the FX send again
-    void fn_800CA42C(float pitch, int frame);        // 0x800CA42C
-    void fn_800CA514(int frame);                     // 0x800CA514: applies the pitch again
-    void fn_800CA5E8(float value, int frame);        // 0x800CA5E8
-    void fn_800CA6C4(int frame);                     // 0x800CA6C4: applies the LPF again
-    void fn_800CA798(float distance, int arg1);      // 0x800CA798
+    void UpdateFxSend();                             // 0x800CA3D4, name descriptive: applies the FX send again
+    void SetPitch(float pitch, int frame);           // 0x800CA42C, name descriptive
+    void UpdatePitch(int frame);                     // 0x800CA514, name descriptive: applies the pitch again
+    void SetLpf(float value, int frame);             // 0x800CA5E8, name descriptive
+    void UpdateLpf(int frame);                       // 0x800CA6C4, name descriptive: applies the LPF again
+    void SetSound3d(float distance, int arg1);       // 0x800CA798, name descriptive
     int GetStartOffset() const { return mStartOffset; }  // inlined in 0x800C8780, the name is descriptive
     void SetStartOffset(int offset);                 // 0x800CA7D4, in ms
-    void fn_800CA7E8(const Vector3& position);       // 0x800CA7E8
+    void SetPosition(const Vector3& position);       // 0x800CA7E8, name descriptive
     const char* GetName() const;                     // 0x800CA834: name
-    float fn_800CA844() const;                       // 0x800CA844: volume
-    float fn_800CA8B0() const;                       // 0x800CA8B0: pan
-    float fn_800CA8E0() const;                       // 0x800CA8E0: surround pan
+    float CalcVolume() const;                        // 0x800CA844, name descriptive: volume
+    float GetPan() const;                            // 0x800CA8B0, name descriptive: pan
+    float GetSurroundPan() const;                    // 0x800CA8E0, name descriptive: surround pan
     int GetPlayBufferEndPositionMsec() const;        // 0x800CA910
     int GetPlayBufferPositionMsec() const;           // 0x800CAA88
 
     void SetStreamTrackVolume(int track, float volume, int frame);  // 0x800CAC48: volume of a track of a stream
-    float fn_800CACEC() const;                       // 0x800CACEC: fill level of the play buffer, 0 to 1
+    float GetPlayBufferRate() const;  // 0x800CACEC, name descriptive: fill level of the play buffer, 0 to 1
 
     // Inlined in SoundManager (0x800CB718, 0x800CB788, 0x800CFD18); the name is descriptive.
     unsigned int GetSoundId() const { return mSoundId; }  // inlined in 0x800CF34C, name descriptive
     void Stop(int fadeFrames) {
         mHandle.Stop(fadeFrames);
-        fn_800C82A0(fadeFrames <= 0);
+        Destroy(fadeFrames <= 0);
     }
 
     // Inlined in 0x800CA844, 0x800CA8B0 and 0x800CA8E0; the name is descriptive. Set by Sound3dEngine.
@@ -207,7 +207,7 @@ public:
     const SoundParam* mUnkA8;        // +0xA8: of the player
     const SoundParam* mUnkAC;        // +0xAC: of the category
     const SoundParam* mUnkB0;        // +0xB0: of the scope
-    const void* mUnkB4;              // +0xB4: owner that stops all its sounds with SoundManager::fn_800CFD18
+    const void* mUnkB4;              // +0xB4: owner that stops all its sounds with SoundManager::StopOwner
     float mVolume;                   // +0xB8
     float mPitch;                    // +0xBC
     float mLpf;                      // +0xC0: not above 0

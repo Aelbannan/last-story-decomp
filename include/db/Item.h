@@ -40,17 +40,17 @@ Item* GetItemByIndex(int index);  // 0x802114E0
 struct ArmsParam;
 struct EquipParam;
 
-void fn_80210ACC();                                 // reads item_param.csv and its texts
-void fn_80211244();                                 // reads the texts alone
+void LoadItemParam();                               // 0x80210ACC, name descriptive: reads item_param.csv and its texts
+void LoadItemParamText();                           // 0x80211244, name descriptive: reads the texts alone
 int fn_80211648(const db::Item* item);
 int fn_80211734(const db::Item* item);              // the id is 101 or mItemType is 0
 int fn_8021175C(const db::Item* item);              // the id is 101
-const wchar_t* fn_80211770(int id, int index);      // makes the name of an upgraded item; index -1: only for a moment
-int fn_80211940(const db::Item* item, int num);     // makes the record of an upgraded item, returns its id or 0
-int fn_802124B4(const db::Item* item, int num);     // is there such a record or room for one
-void fn_80212714(db::Item* item);                   // gives the record of an upgraded item back
-void fn_80212790();                                 // gives all of them back
-void fn_80212840(ArmsParam* result, const ArmsParam* weapon, int num);     // makes a weapon with num more upgrades
-void fn_80212C34(EquipParam* result, const EquipParam* armor, int num);    // the same for armor
+const wchar_t* MakeUpgradeItemName(int id, int index);  // 0x80211770, name descriptive: makes the name of an upgraded item; index -1: only for a moment
+int CreateUpgradeItem(const db::Item* item, int num);  // 0x80211940, name in LastWorld_tools.rso, likely this one: makes the record of an upgraded item, returns its id or 0
+int CanMakeUpgradeItem(const db::Item* item, int num);  // 0x802124B4, name descriptive: is there such a record or room for one
+void ReleaseUpgradeItem(db::Item* item);            // 0x80212714, name descriptive: gives the record of an upgraded item back
+void ReleaseUpgradeItemAll();                       // 0x80212790, name descriptive: gives all of them back
+void MakeUpgradeWeapon(ArmsParam* result, const ArmsParam* weapon, int num);  // 0x80212840, name descriptive: makes a weapon with num more upgrades
+void MakeUpgradeArmor(EquipParam* result, const EquipParam* armor, int num);  // 0x80212C34, name descriptive: the same for armor
 
 #endif  // DB_ITEM_H

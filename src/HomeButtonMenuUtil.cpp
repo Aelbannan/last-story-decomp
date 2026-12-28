@@ -25,13 +25,13 @@ static inline float Clamp(float value) {
     return value > 1.0f ? 1.0f : value < -1.0f ? -1.0f : value;
 }
 
-// 0x80440B24: the library asks before it plays a sound
-static int fn_80440B24(int event, int arg) {
+// 0x80440B24, name descriptive: the library asks before it plays a sound
+static int OnSound(int event, int arg) {
     return 0;
 }
 
-// 0x80440B2C: loads the layouts in the language of the console and sets the options
-static void fn_80440B2C(HBMDataInfo* info) {
+// 0x80440B2C, name descriptive: loads the layouts in the language of the console and sets the options
+static void LoadLayouts(HBMDataInfo* info) {
     char name[256];
     strcpy(name, sDirectory);
     info->region = SCGetLanguage();
@@ -88,7 +88,7 @@ static void fn_80440B2C(HBMDataInfo* info) {
     info->configBuf = atn::FileReadBuffer(name, size, false);
     info->configBufSize = size;
 
-    info->sound_callback = fn_80440B24;
+    info->sound_callback = OnSound;
     info->backFlag = FALSE;
     info->cursor = FALSE;
     info->adjust.x = 1.0f;
@@ -100,8 +100,8 @@ static void fn_80440B2C(HBMDataInfo* info) {
     info->messageFlag = FALSE;
 }
 
-// 0x80440DC0: moves the pointer with the control pad of the classic controller, returns whether it is pressed
-static BOOL fn_80440DC0(u32 hold, Vec2* pos) {
+// 0x80440DC0, name descriptive: moves the pointer with the control pad of the classic controller, returns whether it is pressed
+static BOOL MovePointerByKeys(u32 hold, Vec2* pos) {
     const float speed = 0.0703125f;
     const float diagonalSpeed = speed * 0.7071f;
 
@@ -162,11 +162,11 @@ static inline BOOL MoveByStick(float x, float y, Vec2* pos) {
     return TRUE;
 }
 
-void fn_80440F64(HBMDataInfo* info, unsigned char** soundData, unsigned char** soundBuffer) {
+void InitHomeButton(HBMDataInfo* info, unsigned char** soundData, unsigned char** soundBuffer) {
     BOOL isPal = VIGetTvFormat() == VI_TVFORMAT_PAL;
     BOOL isWide = atn::GraphicsDevice::instance_->mIsWide;
 
-    fn_80440B2C(info);
+    LoadLayouts(info);
     if (!isWide) {
         info->adjust.x = 1.0f;
         info->adjust.y = 1.0f;
@@ -194,7 +194,7 @@ void fn_80440F64(HBMDataInfo* info, unsigned char** soundData, unsigned char** s
     HBMCreateSound(*soundData, *soundBuffer, sSoundBufferSize);
 }
 
-void fn_804410C0(HBMDataInfo* info, unsigned char** soundData, unsigned char** soundBuffer) {
+void ExitHomeButton(HBMDataInfo* info, unsigned char** soundData, unsigned char** soundBuffer) {
     HBMDelete();
     HBMDeleteSound();
     if (info->mem != 0) {
@@ -208,7 +208,7 @@ void fn_804410C0(HBMDataInfo* info, unsigned char** soundData, unsigned char** s
     atn::MemoryManager::Instance()->Free(*soundBuffer);
 }
 
-void fn_80441170(HBMControllerData* controllers) {
+void OpenHomeButton(HBMControllerData* controllers) {
     HBMInit();
     HBMSetAdjustFlag(TRUE);
     for (int i = 0; i < WPAD_MAX_CONTROLLERS; i++) {
@@ -218,7 +218,7 @@ void fn_80441170(HBMControllerData* controllers) {
     }
 }
 
-int fn_804411DC(HBMControllerData* controllers) {
+int UpdateHomeButton(HBMControllerData* controllers) {
     HBMUpdateSound();
     u32 type;
     for (int i = 0; i < WPAD_MAX_CONTROLLERS; i++) {
@@ -232,7 +232,7 @@ int fn_804411DC(HBMControllerData* controllers) {
         case WPAD_ERR_CORRUPTED:
         case WPAD_ERR_OK:
             con->kpad = &atn::WiiPad::instance_->mStatus[i][0];
-            BOOL isMoved = fn_80440DC0(con->kpad->ex_status.cl.hold, &con->pos);
+            BOOL isMoved = MovePointerByKeys(con->kpad->ex_status.cl.hold, &con->pos);
             isMoved |= MoveByStick(con->kpad->ex_status.cl.lstick.x / 14.222222f,
                                    con->kpad->ex_status.cl.lstick.y / 14.222222f, &con->pos);
             if (!isMoved && con->kpad->dpd_valid_fg > 0) {
@@ -251,7 +251,7 @@ int fn_804411DC(HBMControllerData* controllers) {
     return -1;
 }
 
-void fn_804413D4() {
+void DrawHomeButton() {
     atn::GraphicsDevice* device = atn::GraphicsDevice::instance_;
     // Not used below, but the game still stores the upper halves of the two conversions (0x804413E4).
     float width = device->GetWidth();

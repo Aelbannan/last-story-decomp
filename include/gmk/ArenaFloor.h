@@ -53,8 +53,8 @@ public:
 
     static ArenaFloor* SetTask(atn::Task* parent, int id, int no);  // 0x8041DDE4
 
-    void fn_8041E480(float rate);  // 0x8041E480
-    void fn_8041E7E4(int start);   // 0x8041E7E4
+    void MovePieces(float rate);   // 0x8041E480, name descriptive
+    void StartMapGimmicks(int start);  // 0x8041E7E4, name descriptive
 
 private:
     MapTask* mMapTask;                // +0xF4, returned by 0x8049D68C

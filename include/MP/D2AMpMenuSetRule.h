@@ -14,12 +14,12 @@ extern MP::D2AMpMenuSetRule* lbl_8087F5F0;
 namespace MP {
 
 // Online rule settings menu, sizeof 0xA0 (0x804CD97C). The class name is from RTTI.
-// Member names are descriptive; method names are unknown and keep their address.
+// Member names are descriptive; method names are descriptive or keep their address.
 // The names of the members without another source are descriptive.
 class D2AMpMenuSetRule : public atn::Task {
 public:
     static D2AMpMenuSetRule* GetInstance() { return lbl_8087F5F0; }  // 0x804D5FDC, weak
-    static D2AMpMenuSetRule* fn_804CD97C(atn::Task* parent);
+    static D2AMpMenuSetRule* CreateInstance(atn::Task* parent);  // 0x804CD97C, name descriptive
 
     explicit D2AMpMenuSetRule(atn::Task* parent);
     virtual ~D2AMpMenuSetRule();
@@ -29,14 +29,14 @@ public:
     virtual void Slot5();
     virtual void Slot6();
 
-    void fn_804CDE1C(int state);
-    int fn_804CE2EC(int count);
+    void SetState(int state);  // 0x804CDE1C, name descriptive
+    int GetInput(int count);  // 0x804CE2EC, name descriptive
     void fn_804CE61C();
     void fn_804CE82C(int item, int before, int after, int direction);
     void fn_804CECEC();
     void fn_804CEF84();
     void fn_804CF078(int arg);
-    void fn_804CF190();
+    void End();  // 0x804CF190, name descriptive
     int GetState() const { return mState; }  // 0x804D6368
 
 private:

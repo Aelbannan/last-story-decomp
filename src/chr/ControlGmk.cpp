@@ -165,7 +165,7 @@ ControlGmkBreakArmor::ControlGmkBreakArmor(CharaTask* owner, GimmickCommon* gimm
         mOwner->SetRotation(rotation);
     }
     if (mOwner->mHide) {
-        mOwner->fn_801539E0();
+        mOwner->EndHide();
     }
     if (mOwner->IsUnkM()) {
         mOwner->fn_80154344();
@@ -187,7 +187,7 @@ int ControlGmkBreakArmor::VFunc01() {
     }
     if (fabsf(model.GetMotionFrame(0) - 18.0f) < FLT_EPSILON) {
         if (mUnk0C != 0) {
-            mUnk0C->fn_8054770C(mGimmick);
+            mUnk0C->PlayGimmickEffect(mGimmick);
         }
     } else if (fabsf(model.GetMotionFrame(0) - 20.0f) < FLT_EPSILON) {
         if (mGimmick != 0) {

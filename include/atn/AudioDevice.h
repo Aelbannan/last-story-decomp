@@ -58,13 +58,13 @@ public:
 
     static void Create();  // 0x800463A8, the name is descriptive
 
-    // The names of these functions are unknown.
-    int fn_80046EE0(const char* path);  // 0x80046EE0: opens the archive
-    void fn_80047628();                 // 0x80047628: closes it
+    // The names of these functions are unknown or descriptive.
+    int Open(const char* path);         // 0x80046EE0, name descriptive: opens the archive
+    void Close();                       // 0x80047628, name descriptive: closes it
     void SetSoundHeap(unsigned int size);  // 0x80047B54
-    void fn_80047C74();                 // 0x80047C74: starts the reverb and the speaker of the remote control
-    void fn_80047D20();                 // 0x80047D20: stops them
-    void fn_80047DCC();                 // 0x80047DCC: update
+    void StartEffects();                // 0x80047C74, name descriptive: starts the reverb and the speaker of the remote control
+    void StopEffects();                 // 0x80047D20, name descriptive: stops them
+    void Update();                      // 0x80047DCC, name descriptive: update
 
     // Groups that stay loaded.
     int LoadBankStatic(const char** names, unsigned int num);  // 0x8004829C
@@ -78,45 +78,45 @@ public:
     void ReleaseBankAll();               // 0x80049654: releases all
 
     // The single extra group.
-    int fn_800496C0(const char* name);  // 0x800496C0: loads it
-    int fn_800498A4();                  // 0x800498A4: 1 while it is loading
+    int LoadOneFileSync(const char* name);  // 0x800496C0, name in LastWorld_tools.rso, likely this one: loads it
+    int IsLoadingOneFile();             // 0x800498A4, name descriptive: 1 while it is loading
     void ReleaseOneFile();              // 0x800498D4: releases it
 
-    unsigned int fn_800499D0();                           // 0x800499D0: output mode
-    void fn_800499F4(nw4r::snd::OutputMode mode);         // 0x800499F4
-    float fn_80049A28();                                  // 0x80049A28: main volume
-    void fn_80049AAC(float volume);                       // 0x80049AAC
+    unsigned int GetOutputMode();                         // 0x800499D0, name descriptive: output mode
+    void SetOutputMode(nw4r::snd::OutputMode mode);       // 0x800499F4, name descriptive
+    float GetMasterVolume();                              // 0x80049A28, name descriptive: main volume
+    void SetMasterVolume(float volume);                   // 0x80049AAC, name descriptive
 
-    // 0x80049AE4
-    int fn_80049AE4(nw4r::snd::SoundHandle* handle, unsigned int sound,
-                    const nw4r::snd::SoundStartable::StartInfo* info);
-    // 0x80049B08: only prepares the sound
-    int fn_80049B08(nw4r::snd::SoundHandle* handle, unsigned int sound,
-                    const nw4r::snd::SoundStartable::StartInfo* info);
+    // 0x80049AE4, name descriptive
+    int StartSound(nw4r::snd::SoundHandle* handle, unsigned int sound,
+                   const nw4r::snd::SoundStartable::StartInfo* info);
+    // 0x80049B08, name descriptive: only prepares the sound
+    int PrepareSound(nw4r::snd::SoundHandle* handle, unsigned int sound,
+                     const nw4r::snd::SoundStartable::StartInfo* info);
     bool IsStreamSound(unsigned int sound);  // 0x80049B2C, name descriptive: whether the sound is a stream
 
     // One more than the number of a sound, or 0 if there is none with this name. The name is descriptive.
     unsigned int GetSoundId(const char* name);  // 0x80049B74
     int fn_80049C3C(const char* name);              // 0x80049C3C: last column of the table
     const char* GetSoundName(unsigned int sound) const;  // 0x80049CDC: name of a sound
-    unsigned int fn_80049D74(const char* name);     // 0x80049D74: like 0x80049B74 for a group
+    unsigned int GetBankId(const char* name);       // 0x80049D74, name descriptive: like 0x80049B74 for a group
     int fn_80049E3C(unsigned int sound);            // 0x80049E3C: always 1
     float fn_80049E44(SoundCore* core);             // 0x80049E44
 
-    void fn_80049E54(const db::ReverbPresetParam* info);  // 0x80049E54: adds settings of the reverb
-    void fn_8004A03C();                             // 0x8004A03C: removes them
+    void AddReverbPreset(const db::ReverbPresetParam* info);  // 0x80049E54, name descriptive: adds settings of the reverb
+    void ClearReverbPresets();                      // 0x8004A03C, name descriptive: removes them
     void SetReverbPreset(int id);                   // 0x8004A1D4: uses the settings with this number, 0 for none
     // 0x8004A2CC: switches the reverb off and on, frame in 1/60 s
     void SetPauseSoundFx(int isOff, unsigned int mask, int frame);
-    void fn_8004A388(int isOn);                     // 0x8004A388: compressor
-    void fn_8004A3FC(const char* path);             // 0x8004A3FC: reads the table of the sounds
+    void SetCompressor(int isOn);                   // 0x8004A388, name descriptive: compressor
+    void ReadSoundTable(const char* path);          // 0x8004A3FC, name descriptive: reads the table of the sounds
     void fn_8004A660();                             // 0x8004A660: empty
 
     // Inlined in 0x80488E00; the name is descriptive.
     bool HasSound(const char* name) { return GetSoundId(name) - 1 != -1; }
 
     // The same for a group, inlined in 0x800C3094, 0x800C3124 and 0x800C3184; the name is descriptive.
-    bool HasGroup(const char* name) { return fn_80049D74(name) - 1 != -1; }
+    bool HasGroup(const char* name) { return GetBankId(name) - 1 != -1; }
 
     // Inlined in 0x8004AE84; the name is descriptive.
     bool IsOpen() const { return mIsOpen != 0; }
@@ -203,6 +203,6 @@ extern unsigned int* lbl_8087EE88;  // 0x8087EE88: one bit for each sound that h
 extern char* lbl_8087EE8C;          // 0x8087EE8C: "stream"
 
 void fn_80046228();                               // 0x80046228: called while a read is not finished
-void fn_80046398(s32 result, DVDFileInfo* info);  // 0x80046398: a read is finished
+void OnDvdRead(s32 result, DVDFileInfo* info);    // 0x80046398, name descriptive: a read is finished
 
 #endif // ATN_AUDIODEVICE_H

@@ -285,13 +285,13 @@ inline void Em203GreaterDaemon::UpdateGroundWait() {
         }
         StartTakeOff();
     } else {
-        fn_8028B75C(1);
+        SelectGroundAction(1);
     }
     mGroundTimer++;
 }
 
 void Em203GreaterDaemon::LoopExecute() {
-    fn_8028ADF4();
+    UpdateTarget();
     if (mAIData.mUnkC0 == 0) {
         SetControlMode(3);
     } else {
@@ -304,32 +304,32 @@ void Em203GreaterDaemon::LoopExecute() {
         if (mTarget != 0) {
             switch (mActionMode) {
             case 7:
-                fn_8028BFE0();
+                UpdateFly();
                 break;
             case 9:
-                fn_8028C834();
+                UpdateFlare();
                 break;
             case 10:
-                fn_8028CB38();
+                UpdateBreath();
                 break;
             case 21:
-                fn_8028F1D0();
+                UpdateSpecialBreath();
                 break;
             case 11:
-                fn_8028CFE0();
+                UpdateLaser();
                 break;
             case 12:
-                fn_8028D5C8();
+                UpdateAbsorb();
                 break;
             case 13:
-                fn_8028DF34();
+                UpdateTackle();
                 break;
             case 15:
-                fn_8028E1A0();
+                UpdateClaw();
                 mGroundTimer++;
                 break;
             case 16:
-                fn_8028E488();
+                UpdateGroundTurn();
                 mGroundTimer++;
                 break;
             case 14:
@@ -339,17 +339,17 @@ void Em203GreaterDaemon::LoopExecute() {
                 ControlTakeOff();
                 break;
             case 18:
-                fn_8028E800();
+                UpdateStun();
                 break;
             case 19:
-                fn_8028EDC4();
+                UpdateGroundDamage();
                 break;
             case 20:
-                fn_8028EF20();
+                UpdateAirDamage();
                 break;
             default:
                 if (IsWaitEnd()) {
-                    fn_8028B47C();
+                    SelectAirAction();
                 }
                 break;
             }
@@ -374,7 +374,7 @@ void Em203GreaterDaemon::Damaged(AttackInfo& info, int a) {
     if (mActionMode == 18) {
         info.mUnk0C |= 0x80;
     }
-    fn_80151448(info);
+    ApplyDamage(info);
     DamagedSub(info);
     if (mActionMode != 21 && info.mSkill != 0) {
         if ((info.mSkill->mFlags & 0x40000) == 0x40000) {
@@ -516,8 +516,8 @@ atn::Vector3 Em203GreaterDaemon::GetTargetPosition(int a) const {
     return position;
 }
 
-void Em203GreaterDaemon::fn_8028AA38(const atn::Vector3* points, float rate) {
-    atn::Vector3 position(atn::fn_8028AC70(points[0], points[1], points[2], points[3], rate < 1.0f ? rate : 1.0f));
+void Em203GreaterDaemon::MoveOnCurve(const atn::Vector3* points, float rate) {
+    atn::Vector3 position(atn::CatmullRom(points[0], points[1], points[2], points[3], rate < 1.0f ? rate : 1.0f));
     atn::Vector3 direction(position - mPosition);
     direction.Normalize();
     atn::Vector3 rotation(atn::GetRotationFromDirection(direction));
@@ -543,7 +543,7 @@ void Em203GreaterDaemon::fn_8028AA38(const atn::Vector3* points, float rate) {
     float start = atn::NormalizeAngle(currentAngle - beforeAngle);
     float end = atn::NormalizeAngle(afterAngle - currentAngle);
     // Never used, but the game holds the trace of it: 0.8f stands in .sdata2 behind the 0.0001f of this function. Same as
-    // in Em310Gargoyle::fn_8030B74C, where the tilt is given to the rotation.
+    // in Em310Gargoyle::MoveOnCurve, where the tilt is given to the rotation.
     float tilt = -atn::Lerp(start, end, rate);
     tilt *= 0.8f;
     if (mActionMode == 7) {
@@ -553,7 +553,7 @@ void Em203GreaterDaemon::fn_8028AA38(const atn::Vector3* points, float rate) {
     }
 }
 
-void Em203GreaterDaemon::fn_8028ADF4() {
+void Em203GreaterDaemon::UpdateTarget() {
     CharaTask* target = mTarget;
     int kind = mTargetLineType;
     if (mActionMode == 11) {
@@ -580,12 +580,12 @@ void Em203GreaterDaemon::fn_8028ADF4() {
     if (mTargetLineType != kind || mTarget != target) {
         atn::EffectManager::GetInstance()->GroupClear(mTargetLines, 0, 0);
         fn_802914F8();
-        fn_8029207C();
+        StartTargetLines();
     }
-    fn_802921F8();
+    UpdateTargetLines();
 }
 
-void Em203GreaterDaemon::fn_8028AFD8(int curve) {
+void Em203GreaterDaemon::FlyToNextPoint(int curve) {
     bool arrived = false;
     float step;
     if (mActionMode == 7) {
@@ -630,7 +630,7 @@ void Em203GreaterDaemon::fn_8028AFD8(int curve) {
     if (curve != 0) {
         (points[2] - points[1]).GetLength();
         mRouteRate += step;
-        fn_8028AA38(points, mRouteRate);
+        MoveOnCurve(points, mRouteRate);
         if (mRouteRate >= 1.0f) {
             arrived = true;
         }
@@ -653,24 +653,24 @@ void Em203GreaterDaemon::fn_8028AFD8(int curve) {
     }
 }
 
-void Em203GreaterDaemon::fn_8028B47C() {
+void Em203GreaterDaemon::SelectAirAction() {
     if (mTarget == 0) {
         return;
     }
     atn::Vector3 target(mTarget->GetPosition());
     float length = (target - mPosition).GetLength();
     if (mLowHp != 0) {
-        fn_80292C9C();
-        fn_8028F560();
+        FindNearFlyPoint();
+        StartFly();
         return;
     }
     int next = mNextAirAction;
     if (next == 0) {
-        bool found = fn_80292C9C();
+        bool found = FindNearFlyPoint();
         if (mFlightStartPoint == mFlightEndPoint || !found) {
             mNextAirAction = 1;
         } else {
-            fn_8028F560();
+            StartFly();
             if (mFirstFlightDone == 0) {
                 mNextAirAction = 1;
                 mFirstFlightDone = 1;
@@ -679,12 +679,12 @@ void Em203GreaterDaemon::fn_8028B47C() {
             }
         }
     } else if (next == 1) {
-        fn_8028FB30();
+        StartAbsorbArganan();
         mNextAirAction = 0;
     } else if (next == 3) {
         mNextAirAction = 0;
     } else if (next == 4) {
-        fn_8029055C();
+        StartSpecialBreath();
         mNextAirAction = 0;
     } else if (next == 2) {
         std::vector<int>& skill = mStepSkill[0];
@@ -692,22 +692,22 @@ void Em203GreaterDaemon::fn_8028B47C() {
             switch (skill[mStepSkillIndex]) {
             case 1:
                 if (mStatus.mHP / mStatus.mBaseParam.mMaxHP < 0.4f) {
-                    fn_8029055C();
-                } else if (fn_80291390(mFlareID)) {
-                    fn_8028F8E4();
+                    StartSpecialBreath();
+                } else if (SetChargeSkill(mFlareID)) {
+                    StartFlare();
                 }
                 break;
             case 5:
-                fn_8028FC28();
+                StartTackle();
                 break;
             case 2:
-                fn_8028FA60();
+                StartLaser();
                 break;
             case 3:
                 if ((float)mStatus.mHP / mStatus.mBaseParam.mMaxHP < 0.5f) {
-                    fn_8028F998();
-                } else if (fn_80291390(mFlareID)) {
-                    fn_8028F8E4();
+                    StartBreath();
+                } else if (SetChargeSkill(mFlareID)) {
+                    StartFlare();
                 }
                 break;
             }
@@ -727,7 +727,7 @@ void Em203GreaterDaemon::fn_8028B47C() {
     }
 }
 
-void Em203GreaterDaemon::fn_8028B75C(int force) {
+void Em203GreaterDaemon::SelectGroundAction(int force) {
     if (mLowHp != 0) {
         mNextAirAction = 0;
         StartTakeOff();
@@ -749,7 +749,7 @@ void Em203GreaterDaemon::fn_8028B75C(int force) {
     if (direction.Dot(front) > limit) {
         if (length <= 45.0f + mClawID->mEffect.mRange) {
             if (force == 0 || mActionTimer > mGrandAttackTime) {
-                fn_8028FDB0();
+                StartClaw();
             }
         } else if ((mStatus.mCondition & 4) != 4) {
             if (mStatus.mHP / mStatus.mBaseParam.mMaxHP < 0.4f) {
@@ -759,14 +759,14 @@ void Em203GreaterDaemon::fn_8028B75C(int force) {
             }
             StartTakeOff();
         } else {
-            fn_80290088();
+            StartGroundTurn();
         }
     } else {
-        fn_80290088();
+        StartGroundTurn();
     }
 }
 
-void Em203GreaterDaemon::fn_8028BFE0() {
+void Em203GreaterDaemon::UpdateFly() {
     if (mActionState == 0) {
         float end = mModel.GetMotionEndFrame(0) - 2.0f;
         if (mModel.GetMotionFrame(0) >= end) {
@@ -802,11 +802,11 @@ void Em203GreaterDaemon::fn_8028BFE0() {
                 return;
             }
         }
-        fn_8028AFD8(1);
+        FlyToNextPoint(1);
     } else if (mActionState == 2) {
         float end = mModel.GetMotionEndFrame(0) - 2.0f;
         if (mModel.GetMotionFrame(0) >= end) {
-            fn_8028F4AC();
+            StartAirWait();
             mRotation.y = atn::GetRotationFromDirection((mCenterPosition - mPosition).GetNormalize()).y;
             GameScene* scene = GameTask::Order()->GetScene();
             int no = scene->FindMovePoint(mFlightEndPoint->mPosition, GetColliMask(), 0, 1, -1.0f, 1);
@@ -818,9 +818,9 @@ void Em203GreaterDaemon::fn_8028BFE0() {
     }
 }
 
-void Em203GreaterDaemon::fn_8028C834() {
+void Em203GreaterDaemon::UpdateFlare() {
     if (mActionState == 0) {
-        if (fn_802913B0() && mModel.GetMotionFrame(0) >= 28.0f) {
+        if (UpdateCharge() && mModel.GetMotionFrame(0) >= 28.0f) {
             SetControlMode(6);
             SetCtrlModeSub(0x1E);
             mActionState = 1;
@@ -842,13 +842,13 @@ void Em203GreaterDaemon::fn_8028C834() {
             mActionState = 2;
         }
     } else if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0) - 2.0f) {
-        fn_8028F4AC();
+        StartAirWait();
     }
 }
 
-void Em203GreaterDaemon::fn_8028CB38() {
+void Em203GreaterDaemon::UpdateBreath() {
     if (mActionState == 0) {
-        if (fn_802913B0() && mModel.GetMotionFrame(0) >= 28.0f) {
+        if (UpdateCharge() && mModel.GetMotionFrame(0) >= 28.0f) {
             SetControlMode(6);
             SetCtrlModeSub(0x1E);
             mActionState = 1;
@@ -870,7 +870,7 @@ void Em203GreaterDaemon::fn_8028CB38() {
     } else if (mActionState == 1) {
         float end = mModel.GetMotionEndFrame(0);
         if (mModel.GetMotionFrame(0) > end) {
-            fn_8028F4AC();
+            StartAirWait();
         }
         if (75.0f <= mModel.GetMotionFrame(0) && mModel.GetMotionFrame(0) < 150.0f) {
             if (mBreathActive == 0) {
@@ -912,12 +912,12 @@ void Em203GreaterDaemon::fn_8028CB38() {
     }
 }
 
-void Em203GreaterDaemon::fn_8028CFE0() {
+void Em203GreaterDaemon::UpdateLaser() {
     if (mActionState == 0) {
         if (mModel.GetMotionFrame(0) > mModel.GetMotionEndFrame(0) - 1.0f) {
             mRotation.y = atn::GetRotationFromDirection((mCenterPosition - mPosition).GetNormalize()).y;
             atn::EffectManager::GetInstance()->GroupClear(this, 0, 1);
-            fn_8028F4AC();
+            StartAirWait();
             return;
         }
         if (mModel.GetMotionFrame(0) >= 10.0f && mModel.GetMotionFrame(0) < 11.0f) {
@@ -934,7 +934,7 @@ void Em203GreaterDaemon::fn_8028CFE0() {
             SetControlMode(6);
             SetCtrlModeSub(0x1E);
             atn::EffectManager::GetInstance()->GroupClear(this, 0, 1);
-            fn_80290AB4();
+            ShootLasers();
         }
         if (mModel.GetMotionFrame(0) <= 50.0f) {
             // Not used afterwards; the game computes it all the same.
@@ -944,7 +944,7 @@ void Em203GreaterDaemon::fn_8028CFE0() {
             mRotation.y += angle;
             mPosition += mMoveDistance * rate;
         } else if (mModel.GetMotionFrame(0) >= 50.0f) {
-            fn_802913B0();
+            UpdateCharge();
         }
         if (mModel.GetMotionFrame(0) >= 20.0f && mModel.GetMotionFrame(0) <= 32.0f) {
             float speed = -190.0f / 12.0f;
@@ -965,7 +965,7 @@ void Em203GreaterDaemon::fn_8028CFE0() {
     }
 }
 
-void Em203GreaterDaemon::fn_8028D5C8() {
+void Em203GreaterDaemon::UpdateAbsorb() {
     bool end = true;
     if (mAbsorbCount < mAbsorbNum) {
         end = false;
@@ -1009,11 +1009,11 @@ void Em203GreaterDaemon::fn_8028D5C8() {
     }
     if (end && mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0) - 2.0f) {
         mAbsorbCount = 0;
-        fn_8028F4AC();
+        StartAirWait();
     }
 }
 
-void Em203GreaterDaemon::fn_8028DF34() {
+void Em203GreaterDaemon::UpdateTackle() {
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
         StartGroundWait();
         return;
@@ -1036,7 +1036,7 @@ void Em203GreaterDaemon::fn_8028DF34() {
     }
 }
 
-void Em203GreaterDaemon::fn_8028E1A0() {
+void Em203GreaterDaemon::UpdateClaw() {
     atn::Vector3 target(mTarget->GetPosition());
     atn::Vector3 direction(target - mPosition);
     direction.GetLengthXZ();
@@ -1058,7 +1058,7 @@ void Em203GreaterDaemon::fn_8028E1A0() {
     }
 }
 
-void Em203GreaterDaemon::fn_8028E488() {
+void Em203GreaterDaemon::UpdateGroundTurn() {
     atn::Vector3 target(mTarget->GetPosition());
     atn::Vector3 direction(target - mPosition);
     direction.y = 0.0f;
@@ -1074,7 +1074,7 @@ void Em203GreaterDaemon::fn_8028E488() {
         mTurnEndRotation = atn::GetRotationFromDirection(direction).y;
     }
     if (frame >= mModel.GetMotionEndFrame(0)) {
-        fn_8028B75C(0);
+        SelectGroundAction(0);
     }
 }
 
@@ -1089,11 +1089,11 @@ void Em203GreaterDaemon::ControlTakeOff() {
         mRotation.y = atn::GetRotationFromDirection((mCenterPosition - mPosition).GetNormalize()).y;
     }
     if (mModel.GetMotionFrame(0) > mModel.GetMotionEndFrame(0) - 2.0f) {
-        fn_8028F4AC();
+        StartAirWait();
     }
 }
 
-void Em203GreaterDaemon::fn_8028E800() {
+void Em203GreaterDaemon::UpdateStun() {
     if (mActionState == 0) {
         GameTask* game = GameTask::Order();
         if (mModel.GetMotionFrame(0) < 24.0f) {
@@ -1130,7 +1130,7 @@ void Em203GreaterDaemon::fn_8028E800() {
     }
 }
 
-void Em203GreaterDaemon::fn_8028EDC4() {
+void Em203GreaterDaemon::UpdateGroundDamage() {
     GameTask* game = GameTask::Order();
     if (mModel.GetMotionFrame(0) < 20.0f) {
         atn::Vector3 position(mModel.GetNodeMatrix("neck")->GetTranslation());
@@ -1147,11 +1147,11 @@ void Em203GreaterDaemon::fn_8028EDC4() {
     }
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
         mUnk1974 = 0;
-        fn_8028FC28();
+        StartTackle();
     }
 }
 
-void Em203GreaterDaemon::fn_8028EF20() {
+void Em203GreaterDaemon::UpdateAirDamage() {
     GameTask* game = GameTask::Order();
     if (mModel.GetMotionFrame(0) < 30.0f) {
         atn::Vector3 position(mModel.GetNodeMatrix("neck")->GetTranslation());
@@ -1167,7 +1167,7 @@ void Em203GreaterDaemon::fn_8028EF20() {
         mCameraActive = 0;
     }
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
-        fn_8028F4AC();
+        StartAirWait();
     }
     if (mModel.GetMotionFrame(0) <= 20.0f) {
         mPosition += mMoveDistance / (20.0f / mModel.GetMotionSpeed(0));
@@ -1176,7 +1176,7 @@ void Em203GreaterDaemon::fn_8028EF20() {
     }
 }
 
-void Em203GreaterDaemon::fn_8028F1D0() {
+void Em203GreaterDaemon::UpdateSpecialBreath() {
     if (mActionState == 0) {
         if (mModel.GetMotionFrame(0) > mModel.GetMotionEndFrame(0)) {
             mActionState = 1;
@@ -1189,7 +1189,7 @@ void Em203GreaterDaemon::fn_8028F1D0() {
         }
     } else {
         if (mModel.GetMotionFrame(0) > mModel.GetMotionEndFrame(0)) {
-            fn_8028F4AC();
+            StartAirWait();
         }
         if (80.0f <= mModel.GetMotionFrame(0) && mModel.GetMotionFrame(0) < 150.0f) {
             mModel.SetMotionSpeed(0, 1.0f);
@@ -1207,7 +1207,7 @@ void Em203GreaterDaemon::fn_8028F1D0() {
         if (mBreathActive != 0) {
             mBreathTimer++;
             if (mBreathTimer % 4 == 0 && mBulletTarget != 0) {
-                fn_8029101C(mBulletTarget, mBulletAngle);
+                ShootSpecialBreath(mBulletTarget, mBulletAngle);
                 mBulletTarget = mBulletTarget->GetNext();
                 if (mBulletTarget == 0) {
                     mBulletTarget = PlayerManager::Order()->GetCharaTop();
@@ -1219,7 +1219,7 @@ void Em203GreaterDaemon::fn_8028F1D0() {
     }
 }
 
-void Em203GreaterDaemon::fn_8028F4AC() {
+void Em203GreaterDaemon::StartAirWait() {
     ResetAction();
     mActionMode = 6;
     SetControlMode(3);
@@ -1230,7 +1230,7 @@ void Em203GreaterDaemon::fn_8028F4AC() {
     atn::EffectManager::GetInstance()->GroupClear(this, -2, 1);
 }
 
-void Em203GreaterDaemon::fn_8028F560() {
+void Em203GreaterDaemon::StartFly() {
     ResetAction();
     mActionMode = 7;
     SetControlMode(3);
@@ -1245,7 +1245,7 @@ void Em203GreaterDaemon::fn_8028F560() {
     mTurnAngle = -PI / 2.0f;
 }
 
-void Em203GreaterDaemon::fn_8028F8E4() {
+void Em203GreaterDaemon::StartFlare() {
     mActionMode = 9;
     ResetAction();
     SetControlMode(6);
@@ -1257,7 +1257,7 @@ void Em203GreaterDaemon::fn_8028F8E4() {
     mModel.SetMotion(0, 0x66, 0.0f, 1, 0, 0.1f, 1);
 }
 
-void Em203GreaterDaemon::fn_8028F998() {
+void Em203GreaterDaemon::StartBreath() {
     mActionMode = 10;
     ResetAction();
     SetControlMode(6);
@@ -1267,10 +1267,10 @@ void Em203GreaterDaemon::fn_8028F998() {
     mModel.SetUnk20(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 0x66, 0.0f, 1, 0, 0.1f, 1);
-    fn_80291390(mBreathID);
+    SetChargeSkill(mBreathID);
 }
 
-void Em203GreaterDaemon::fn_8028FA60() {
+void Em203GreaterDaemon::StartLaser() {
     mActionMode = 11;
     ResetAction();
     SetControlMode(6);
@@ -1281,11 +1281,11 @@ void Em203GreaterDaemon::fn_8028FA60() {
     mModel.SetUnk20(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 0x14A, 1.0f, 0, 0, 0.1f, 1);
-    fn_80292DB4();
-    fn_80291390(mLaserID);
+    FindFarHoverPoint();
+    SetChargeSkill(mLaserID);
 }
 
-void Em203GreaterDaemon::fn_8028FB30() {
+void Em203GreaterDaemon::StartAbsorbArganan() {
     if (mArganan != 0) {
         mActionMode = 12;
         ResetAction();
@@ -1302,7 +1302,7 @@ void Em203GreaterDaemon::fn_8028FB30() {
     }
 }
 
-void Em203GreaterDaemon::fn_8028FC28() {
+void Em203GreaterDaemon::StartTackle() {
     mActionMode = 13;
     ResetAction();
     mGroundTimer = 0;
@@ -1321,7 +1321,7 @@ void Em203GreaterDaemon::fn_8028FC28() {
     mMoveDistance -= direction * 55.0f;
 }
 
-void Em203GreaterDaemon::fn_8028FDB0() {
+void Em203GreaterDaemon::StartClaw() {
     mActionMode = 15;
     ResetAction();
     SetControlMode(6);
@@ -1339,7 +1339,7 @@ void Em203GreaterDaemon::fn_8028FDB0() {
     mTurnEndRotation = atn::GetRotationFromDirection(direction).y;
 }
 
-void Em203GreaterDaemon::fn_80290088() {
+void Em203GreaterDaemon::StartGroundTurn() {
     mActionMode = 16;
     ResetAction();
     atn::Vector3 target(mTarget->GetPosition());
@@ -1359,7 +1359,7 @@ void Em203GreaterDaemon::fn_80290088() {
     mTurnEndRotation = atn::GetRotationFromDirection(direction).y;
 }
 
-void Em203GreaterDaemon::fn_8029055C() {
+void Em203GreaterDaemon::StartSpecialBreath() {
     mActionMode = 21;
     ResetAction();
     SetControlMode(6);
@@ -1384,11 +1384,11 @@ void Em203GreaterDaemon::fn_80290674() {
     rotation = atn::GetRotationFromDirection(mTarget->GetPosition() - position);
 }
 
-void Em203GreaterDaemon::fn_80290AB4() {
+void Em203GreaterDaemon::ShootLasers() {
     if (mLaserID == 0) {
         return;
     }
-    // Never used. The same attack as Em101LittleZesya::fn_8025EAE4, where the 0.5f is still in the constants; here only
+    // Never used. The same attack as Em101LittleZesya::ShootLightSwords, where the 0.5f is still in the constants; here only
     // one more int to float conversion that the compiler counts shows the line. The name is a guess.
     float half = 0.5f * PlayerManager::Order()->GetCount();
     int no = 0;
@@ -1420,7 +1420,7 @@ void Em203GreaterDaemon::fn_80290AB4() {
     }
 }
 
-void Em203GreaterDaemon::fn_8029101C(CharaTask* target, float angle) {
+void Em203GreaterDaemon::ShootSpecialBreath(CharaTask* target, float angle) {
     if (mSpecialBreathID == 0) {
         return;
     }
@@ -1439,7 +1439,7 @@ void Em203GreaterDaemon::fn_8029101C(CharaTask* target, float angle) {
     BattleTask::Order()->Throw(this, mSpecialBreathID, position, direction, &param, 4, 0, 0.0f, 1.0f);
 }
 
-bool Em203GreaterDaemon::fn_80291390(const db::Skill* skill) {
+bool Em203GreaterDaemon::SetChargeSkill(const db::Skill* skill) {
     mChargeSkill = skill;
     if (mChargeSkill != 0) {
         mSkill = mChargeSkill;
@@ -1448,7 +1448,7 @@ bool Em203GreaterDaemon::fn_80291390(const db::Skill* skill) {
     return false;
 }
 
-bool Em203GreaterDaemon::fn_802913B0() {
+bool Em203GreaterDaemon::UpdateCharge() {
     mChantFrame = 0.0f;
     mChantTime = 0.0f;
     if (mChargeSkill == 0) {
@@ -1473,7 +1473,7 @@ void Em203GreaterDaemon::fn_802914F8() {
     }
 }
 
-void Em203GreaterDaemon::fn_802915F4(CharaTask* chara, int no, bool attack) {
+void Em203GreaterDaemon::StartTargetLine(CharaTask* chara, int no, bool attack) {
     atn::Vector3 position(mModel.GetNodeMatrix("head")->GetTranslation());
     atn::Vector3 target(chara->GetModel()->GetNodeMatrix("spine1")->GetTranslation());
     mTargetLines[no].mChara = chara;
@@ -1503,25 +1503,25 @@ void Em203GreaterDaemon::fn_802915F4(CharaTask* chara, int no, bool attack) {
                                               0, -1, 1);
 }
 
-void Em203GreaterDaemon::fn_8029207C() {
+void Em203GreaterDaemon::StartTargetLines() {
     if (mTargetLineType == 0) {
         mUnk14A8_04 = 1;
     } else if (mTargetLineType == 1 || mTargetLineType == 3) {
         mUnk14A8_04 = 0;
-        fn_802915F4(mTarget, 0, mTargetLineType == 3);
+        StartTargetLine(mTarget, 0, mTargetLineType == 3);
     } else if (mTargetLineType == 2) {
         mUnk14A8_04 = 0;
         int no = 0;
         for (PlayerTask* player = PlayerManager::Order()->GetCharaTop(); player != 0; player = player->GetNext()) {
             if (player->IsUnkD() && (player->mStatus.mCondition & 0x100) != 0x100 && player != mArganan) {
-                fn_802915F4(player, no, true);
+                StartTargetLine(player, no, true);
                 no++;
             }
         }
     }
 }
 
-void Em203GreaterDaemon::fn_802921F8() {
+void Em203GreaterDaemon::UpdateTargetLines() {
     for (unsigned int i = 0; i < 6; i++) {
         if (mTargetLines[i].mChara == 0) {
             continue;
@@ -1558,7 +1558,7 @@ void Em203GreaterDaemon::fn_802921F8() {
     }
 }
 
-bool Em203GreaterDaemon::fn_80292C9C() {
+bool Em203GreaterDaemon::FindNearFlyPoint() {
     if (mFlyPoint.empty()) {
         return false;
     }
@@ -1580,7 +1580,7 @@ bool Em203GreaterDaemon::fn_80292C9C() {
     return true;
 }
 
-bool Em203GreaterDaemon::fn_80292DB4() {
+bool Em203GreaterDaemon::FindFarHoverPoint() {
     if (mHoverPoint.empty()) {
         return false;
     }

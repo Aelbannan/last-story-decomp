@@ -226,17 +226,17 @@ void Em005DoppelGanger::LoopExecute() {
         case 0:
         case 2:
         case 3:
-            fn_80154654(mAiType, 9101);
+            SetAiParam(mAiType, 9101);
             mUnk1524 = 4;
             break;
         case 1:
         case 5:
-            fn_80154654(mAiType, 9104);
+            SetAiParam(mAiType, 9104);
             mUnk1524 = 2;
             break;
         case 4:
         case 6:
-            fn_80154654(mAiType, 9103);
+            SetAiParam(mAiType, 9103);
             mUnk1524 = 3;
             break;
         }
@@ -248,7 +248,7 @@ void Em005DoppelGanger::LoopExecute() {
         }
         ChangeState(1);
         ResetAction(0);
-        fn_801644D4(mPosition, mCopySource);
+        StartJumpAt(mPosition, mCopySource);
         mCopySource->StartOneMotion(473, 0, 0, -1.0f, -1.0f);
     }
     int wasInArea = mCopyRobotInArea;
@@ -278,18 +278,18 @@ void Em005DoppelGanger::LoopExecute() {
         }
     }
     if (mCopyRobotInArea != 0 && wasInArea == 0) {
-        SkillEffectManager::GetInstance()->fn_8059C8EC(mCopyRobot);
+        SkillEffectManager::GetInstance()->StartGroup11(mCopyRobot);
         atn::EffectManager::GetInstance()->GroupSetFlag(mCopyRobot, 11, 0x10);
         atn::EffectManager::GetInstance()->GroupSetFlag(mCopyRobot, 11, 8);
     } else if (mCopyRobotInArea == 0 && wasInArea != 0) {
-        SkillEffectManager::GetInstance()->fn_8059C990(mCopyRobot);
+        SkillEffectManager::GetInstance()->StopGroup11(mCopyRobot);
     }
     if (mMirrorState == 0) {
         GameTask::Order()->SetGlobalFlag(905, 1, 0);
         if (mCopyRobot != 0) {
-            mCopyRobot->fn_80179AD0(0x20, 1);
-            mCopyRobot->fn_80179AD0(0x10, 1);
-            mCopyRobot->fn_80179AD0(4, 1);
+            mCopyRobot->SetModelAttributes(0x20, 1);
+            mCopyRobot->SetModelAttributes(0x10, 1);
+            mCopyRobot->SetModelAttributes(4, 1);
             mCopyRobot->StopModelEfp(0);
             mCopyRobot->mUnk14B8 = this;
             if (mActionMode == 9 || mActionMode == 10 || mActionMode == 11 || mActionMode == 5 || mActionMode == 6 ||
@@ -372,9 +372,9 @@ void Em005DoppelGanger::LoopExecute() {
             }
             mCopyRobot->mUnk14B8 = this;
             mCopyRobot->fn_801CCD00(2);
-            mCopyRobot->fn_80179AD0(0x20, 0);
-            mCopyRobot->fn_80179AD0(0x10, 0);
-            mCopyRobot->fn_80179AD0(4, 0);
+            mCopyRobot->SetModelAttributes(0x20, 0);
+            mCopyRobot->SetModelAttributes(0x10, 0);
+            mCopyRobot->SetModelAttributes(4, 0);
             CharaStatus* status = PlayerManager::Order()->GetCharaTop()->GetStatus();
             if (!status->CheckCondition(2)) {
                 status->SetConditionWithTime(0x200000, 999999999, 1);
@@ -430,7 +430,7 @@ void Em005DoppelGanger::LoopExecute() {
             if ((mStatus.mCondition & 0x20) == 0x20 && mActionMode != 2) {
                 SetDead();
             }
-            fn_800E9ED8();
+            ExecNextAction();
         }
     } else {
         if (mCtrlMode == 2) {
@@ -545,7 +545,7 @@ void Em005DoppelGanger::Damaged(AttackInfo& info, int a) {
     } else if (mMirrorState == 2 && mActionMode == 8) {
         return;
     }
-    fn_80151448(info);
+    ApplyDamage(info);
     DamagedSub(info);
 }
 
@@ -593,7 +593,7 @@ void Em005DoppelGanger::SetDead() {
 void Em005DoppelGanger::ControlAttackSetup() {
     if (mModel.mMotionSets[0].mMotionNo == 325) {
         if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
-            fn_80158EF0(Config::Order()->mUnk080);
+            StartAttackSetup(Config::Order()->mUnk080);
         }
     } else {
         ControlMove();
@@ -814,7 +814,7 @@ void Em005DoppelGanger::fn_80253C9C() {
             atn::Vector3 rotation = target->mRotation;
             target->mPosition = mPosition;
             target->mRotation = mRotation;
-            target->fn_801656A4(90);
+            target->StartLookAround(90);
             mPosition = position;
             mRotation = rotation;
         }

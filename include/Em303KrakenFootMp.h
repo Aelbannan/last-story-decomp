@@ -44,11 +44,11 @@ public:
     virtual void GetSyncState(SyncState* state);          // slot 66 0x802E8438
     virtual void SetSyncState(const SyncState* state);    // slot 67 0x802E8454
 
-    // Names unknown.
-    void fn_802E5B30(Em302KrakenMp* kraken);              // stores mKraken
-    void fn_802E5CD0(const char* str, unsigned int len);  // reads the csv file
-    void fn_802E7740();                                   // selects the next action
-    void fn_802E8084(int type);                           // dies
+    // Names unknown or descriptive.
+    void SetKraken(Em302KrakenMp* kraken);                // 0x802E5B30, name descriptive: stores mKraken
+    void ReadParameter(const char* str, unsigned int len);  // 0x802E5CD0, name descriptive: reads the csv file
+    void SelectAction();                                  // 0x802E7740, name descriptive: selects the next action
+    void StartDeath(int type);                            // 0x802E8084, name descriptive: dies
 
     // Inlined in the game; the names are descriptive.
     void ResetAction();

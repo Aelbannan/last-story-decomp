@@ -67,9 +67,9 @@ int GetMotionIdFromMotionName(const char* name);                               /
 
 }  // namespace db
 
-void fn_80208144();  // reads /boot/chapter_list.csv
-void fn_8020805C(const char* name, int* mapType, int* mapNo, int* subNo);  // splits a map name like "dg00__00"
-void fn_80216CD0();  // reads /boot/map_id_table_xx.u16 and the other tables of the maps
-void fn_802174F4();  // reads /boot/map_chara_list.csv
+void LoadChapterTable();  // 0x80208144, name descriptive: reads /boot/chapter_list.csv
+void ParseMapName(const char* name, int* mapType, int* mapNo, int* subNo);  // 0x8020805C, name descriptive: splits a map name like "dg00__00"
+void LoadMapIdTable();  // 0x80216CD0, name descriptive: reads /boot/map_id_table_xx.u16 and the other tables of the maps
+void LoadMapCharaList();  // 0x802174F4, name descriptive: reads /boot/map_chara_list.csv
 
 #endif  // DB_MAPTABLE_H

@@ -126,7 +126,7 @@ ControlShoot::ControlShoot(CharaTask* owner, int skillId, const atn::Vector3& po
     chara->mShootWait = chara->mShootWaitMax = wait;
     mOwner->mUnk12AA_01 = 0;
     if (mOwner->mType == 0) {
-        lbl_8087F120->fn_801EA0B4();
+        lbl_8087F120->UseSelectedArrow();
     }
     mOwner->mReloadTime = 0;
     mOwner->mShootCount = mSkill->mEffect.mBulletNum + mOwner->GetShootCount();

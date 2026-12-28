@@ -21,8 +21,8 @@ const TutorialInfo* GetTutorialInfo(int no);  // 0x8021F09C, 0 if there is none
 
 }  // namespace db
 
-void fn_8021ED08();                              // reads the file
-int fn_8021F094();                               // number of records
-const db::TutorialInfo* fn_8021F0D4(int index);  // 0 if there is none
+void LoadTutorialInfo();                         // 0x8021ED08, name descriptive: reads the file
+int GetTutorialInfoNum();                        // 0x8021F094, name descriptive: number of records
+const db::TutorialInfo* GetTutorialInfoByIndex(int index);  // 0x8021F0D4, name descriptive: 0 if there is none
 
 #endif  // DB_TUTORIALINFO_H

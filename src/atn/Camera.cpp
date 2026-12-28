@@ -93,7 +93,7 @@ void Camera::CalcMatrix() {
             Matrix3x4 matrix = RotMatrix('z', mRotation.z);
             mUpVector.Transform(matrix);
             mTarget.Set(0.0f, 0.0f, mLength);
-            matrix = fn_8030CA38(mRotation.x, mRotation.y, 0.0f);
+            matrix = RotMatrixZXY(mRotation.x, mRotation.y, 0.0f);
             mTarget.Transform(matrix);
             break;
         }
@@ -112,10 +112,10 @@ void Camera::CalcMatrix() {
 
     switch (mProjection) {
         case CAM_PROJECTION_0:
-            mFrustum.fn_8004F50C(mViewMtx, mAngleOfView, mAspectRate, mNearClip, mFarClip);
+            mFrustum.SetPerspective(mViewMtx, mAngleOfView, mAspectRate, mNearClip, mFarClip);
             break;
         case CAM_PROJECTION_1:
-            mFrustum.fn_8004F5B8(mViewMtx, 1, mTop, mBottom, mLeft, mRight, mNearClip, mFarClip, 1.0f);
+            mFrustum.Set(mViewMtx, 1, mTop, mBottom, mLeft, mRight, mNearClip, mFarClip, 1.0f);
             break;
     }
 }
@@ -136,7 +136,7 @@ int Camera::PadControl(float moveSpeed, float rotateSpeed) {
     if (Pad::instance_->IsClassicController(Pad::PORT_0) == 0) {
         upKey = Pad::KEY_12;
         downKey = Pad::KEY_13;
-    } else if (Pad::instance_->fn_800A58F8(Pad::PORT_0) != 0) {
+    } else if (Pad::instance_->IsOldVersionClassicController(Pad::PORT_0) != 0) {
         upKey = Pad::KEY_10;
         downKey = Pad::KEY_11;
     }
@@ -160,8 +160,8 @@ int Camera::PadControl(float moveSpeed, float rotateSpeed) {
             position += direction * value * moveSpeed;
             target += direction * value * moveSpeed;
         }
-        value = Pad::instance_->fn_800A5648(Pad::PORT_0, upKey);
-        value -= Pad::instance_->fn_800A5648(Pad::PORT_0, downKey);
+        value = Pad::instance_->GetPressure(Pad::PORT_0, upKey);
+        value -= Pad::instance_->GetPressure(Pad::PORT_0, downKey);
         if (fabsf(value) > 0.1f) {
             moved = 1;
             position.y += moveSpeed * value;

@@ -279,8 +279,8 @@ inline void Matrix3x4::fn_801496A8(float x, float y, float z) {
     *this = result;
 }
 
-// 0x801498D8: the inverse.
-inline Quaternion fn_801498D8(const Quaternion& rotation) {
+// 0x801498D8, name descriptive: the inverse.
+inline Quaternion InverseQuaternion(const Quaternion& rotation) {
     Quaternion result(rotation);
     PSQUATInverse((const ::Quaternion*)&result, (::Quaternion*)&result);
     return result;
@@ -314,16 +314,16 @@ inline void Quaternion::SetRotation(float angleX, float angleY, float angleZ) {
     z = sinZ * (cosX * cosY) - cosZ * (sinX * sinY);
 }
 
-// 0x805BB510: rotation around y.
-inline Quaternion fn_805BB510(float angle) {
+// 0x805BB510, name descriptive: rotation around y.
+inline Quaternion RotQuaternionY(float angle) {
     Quaternion result;
     Vector3 axis(0.0f, 1.0f, 0.0f);
     C_QUATRotAxisRad((::Quaternion*)&result, (const Vec*)&axis, angle);
     return result;
 }
 
-// 0x805BB548: spherical interpolation.
-inline Quaternion fn_805BB548(const Quaternion& a, const Quaternion& b, float rate) {
+// 0x805BB548, name descriptive: spherical interpolation.
+inline Quaternion SlerpQuaternion(const Quaternion& a, const Quaternion& b, float rate) {
     Quaternion result;
     C_QUATSlerp((const ::Quaternion*)&a, (const ::Quaternion*)&b, (::Quaternion*)&result, rate);
     return result;
@@ -430,8 +430,8 @@ inline Vector3 GetRotationFromDirection(const Vector3& direction) {
     return rotation;
 }
 
-// The same rotations in the order z, x, y; also out of line at 0x8030CA38.
-inline Matrix3x4 fn_8030CA38(const Vector3& rotation) {
+// The same rotations in the order z, x, y; also out of line at 0x8030CA38, name descriptive.
+inline Matrix3x4 RotMatrixZXY(const Vector3& rotation) {
     Matrix3x4 result;
     result.SetIdentity();
     if (0.0f != rotation.z) {
@@ -447,8 +447,8 @@ inline Matrix3x4 fn_8030CA38(const Vector3& rotation) {
 }
 
 // The overload is seen in 0x8004B378.
-inline Matrix3x4 fn_8030CA38(float x, float y, float z) {
-    return fn_8030CA38(Vector3(x, y, z));
+inline Matrix3x4 RotMatrixZXY(float x, float y, float z) {
+    return RotMatrixZXY(Vector3(x, y, z));
 }
 
 // The same rotations in the order y, x, z; inlined in 0x8030D348. The name is descriptive.
@@ -584,8 +584,8 @@ inline Vector3 GetNearestPoint(const Vector3& start, const Vector3& end, const V
     return start + direction * rate;
 }
 
-// Point of the Catmull-Rom curve through the four points, between b and c. Weak at 0x8028AC70, name unknown.
-inline Vector3 fn_8028AC70(const Vector3& a, const Vector3& b, const Vector3& c, const Vector3& d, float t) {
+// Point of the Catmull-Rom curve through the four points, between b and c. Weak at 0x8028AC70, name descriptive.
+inline Vector3 CatmullRom(const Vector3& a, const Vector3& b, const Vector3& c, const Vector3& d, float t) {
     float t2 = t * t;
     float t3 = t2 * t;
     return ((-t3 + 2.0f * t2 - t) * a + (3.0f * t3 - 5.0f * t2 + 2.0f) * b + (-3.0f * t3 + 4.0f * t2 + t) * c +

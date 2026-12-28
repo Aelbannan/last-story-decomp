@@ -110,7 +110,7 @@ bool Em202MothersSpider::Query() {
         mStatus.mImmuneCondition |= 0xC219;
         mStatus.mImmuneCondition |= 0x3800000;
         mUnk12AA_08 = 1;
-        fn_802797DC();
+        CreateMindows();
         if (mGimmick != 0) {
             mGimmick->SetTaskPause(0);
             mGimmick->FreezeTask();
@@ -159,11 +159,11 @@ void Em202MothersSpider::LoopExecute() {
                     if (hit) {
                         mUnk18F0 = 0;
                         if (mCaughtChara != 0) {
-                            mCaughtChara->fn_8015C6A0();
+                            mCaughtChara->StartThreadRelease();
                         }
                         mCaughtChara = 0;
                         mUnk14E0 = 450;
-                        fn_80279054();
+                        EndAllThreads();
                         vfunc82();
                     }
                 }
@@ -258,7 +258,7 @@ void Em202MothersSpider::LoopExecute() {
         fn_80277BC0();
         mUnk1500 = 0;
     }
-    SpecialEnemyBase::fn_805A507C(mPosition, GetFront(), 1000, 1.2f * mCollisionRadius, PI);
+    SpecialEnemyBase::DamageGimmicks(mPosition, GetFront(), 1000, 1.2f * mCollisionRadius, PI);
     mUnk196C = atn::RotMatrix('y', mRotation.y);
     atn::Vector3 translation(mPosition);
     atn::Vector3 offset(0.0f, 24.0f, -2.0f);
@@ -313,7 +313,7 @@ void Em202MothersSpider::Damaged(AttackInfo& info, int a) {
     if (mActionMode == 19 || mActionMode == 20) {
         info.mUnk10 *= 0.0f;
     }
-    fn_80151448(info);
+    ApplyDamage(info);
     DamagedSub(info);
 }
 
@@ -441,7 +441,7 @@ void Em202MothersSpider::vfunc81() {
     atn::EffectManager::instance_->GroupClear(&mThreads[0], 103, 1);
     mCaughtChara->SetPosition(mPosition + direction * 45.0f);
     mCaughtChara->mRotation = atn::GetRotationFromDirection(direction);
-    mCaughtChara->fn_8015C3A8(this);
+    mCaughtChara->StartThreadDead(this);
     int id;
     if (mCaughtChara->mType == 0) {
         id = -1;
@@ -470,7 +470,7 @@ void Em202MothersSpider::vfunc68() {
         mCaughtChara->SetAttachMatrix(&mUnk196C);
         mCaughtChara->fn_8015495C(0, 1, 1, 1);
         mCaughtChara = 0;
-        fn_80279054();
+        EndAllThreads();
         vfunc76();
         mUnk199C = 0;
         mUnk19A4 = 0;
@@ -588,7 +588,7 @@ void Em202MothersSpider::vfunc95() {
 const gs::WarpPoint* Em202MothersSpider::vfunc90() {
     // Looks for the nearest point.
     atn::Vector3 center;
-    fn_80278218(center);
+    GetPlayersCenter(center);
     const gs::WarpPoint* nearest = 0;
     float minLength = 1.0e16f;
     for (unsigned int i = 0; i < mThreadPoint.size(); i++) {

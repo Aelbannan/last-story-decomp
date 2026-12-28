@@ -174,30 +174,30 @@ public:
 
     TeamAI();
 
-    void fn_805AE270(int side, const gs::CharaTeam* team);
-    void fn_805AE3C8();                         // finds the members again
-    float fn_805AE458();                  // HP of the members, 0 to 100
-    float fn_805AE5EC();                  // members that are left, 0 to 100
-    float fn_805AE750();                  // HP of the leader, 0 to 100
-    int fn_805AE7B8() const;                    // number of members that can act
-    void fn_805AE868(int value);                // sets the HP of the members
+    void SetTeam(int side, const gs::CharaTeam* team);  // 0x805AE270, name descriptive
+    void FindMembers();  // 0x805AE3C8, name descriptive: finds the members again
+    float GetHpRate();                    // 0x805AE458, name descriptive: HP of the members, 0 to 100
+    float GetMemberRate();                // 0x805AE5EC, name descriptive: members that are left, 0 to 100
+    float GetLeaderHpRate();              // 0x805AE750, name descriptive: HP of the leader, 0 to 100
+    int GetActiveMemberNum() const;             // 0x805AE7B8, name descriptive: number of members that can act
+    void SetHpRate(int value);                  // 0x805AE868, name descriptive: sets the HP of the members
     void fn_805AE9BC(unsigned int value);
     void fn_805AE9D4(int value);
     void fn_805AEA0C(int value);
     void fn_805AEA44(int value);
-    void fn_805AEA74(Command& command);   // adds a command
-    void fn_805AEAC4();                         // removes the commands
-    int fn_805AEB38(int wait) const;            // is the movement over
-    int fn_805AEC50(CharaTask** list, int count) const;  // adds the members to a list, returns their number
-    void fn_805AED78(MoveCommand& command);
-    void fn_805B191C(MoveCommand& command);
-    void fn_805B1AA0(FlagCommand& command);
+    void AddCommand(Command& command);  // 0x805AEA74, name descriptive: adds a command
+    void ClearCommands();                       // 0x805AEAC4, name descriptive: removes the commands
+    int IsMoveFinished(int wait) const;         // 0x805AEB38, name descriptive: is the movement over
+    int ListMembers(CharaTask** list, int count) const;  // 0x805AEC50, name descriptive: adds the members to a list, returns their number
+    void ExecMoveCommand(MoveCommand& command);  // 0x805AED78, name descriptive
+    void ExecHideCommand(MoveCommand& command);  // 0x805B191C, name descriptive
+    void ExecFlagCommand(FlagCommand& command);  // 0x805B1AA0, name descriptive
     void ExecuteAimGimmick(AimGimmickCommand& command);
-    void fn_805B1E60(AimCharaCommand& command);
-    void fn_805B202C(InfoCommand& command);
-    void fn_805B2290(InfoCommand& command);
-    void fn_805B2564();                         // every frame
-    void fn_805B27A4();                         // what the members think of the characters of the other teams
+    void ExecAimCharaCommand(AimCharaCommand& command);  // 0x805B1E60, name descriptive
+    void ExecSetInfoCommand(InfoCommand& command);  // 0x805B202C, name descriptive
+    void ExecCheckInfoCommand(InfoCommand& command);  // 0x805B2290, name descriptive
+    void ExecCommands();                        // 0x805B2564, name descriptive: every frame
+    void UpdateHate();                          // 0x805B27A4, name descriptive: what the members think of the characters of the other teams
 
     // The next functions are always inlined.
     CharaTask* GetLeader() const { return mUnk218 != 0 ? mUnk218->mLeader : 0; }

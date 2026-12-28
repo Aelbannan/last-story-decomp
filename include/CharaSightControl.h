@@ -21,21 +21,21 @@ public:
     ~CharaSightControl();
 
     // The names SetEyeTargetPoint and ClearEyeTarget are in LastWorld_tools.rso; the names of the others are unknown.
-    void fn_801298EC(CharaTask* owner);
+    void Init(CharaTask* owner);  // 0x801298EC, name descriptive
     // Each stores what the head looks at: type 2, 3, 1 (a node of a model or, without a name, the model) and 0 (nothing).
     void fn_80129930(const atn::Vector3& offset, float speed);
     void fn_80129954(const atn::Vector3& offset, float speed);
     void SetTargetNode(atn::ModelBase* model, const char* node, const atn::Vector3& offset, float speed);  // 0x80129978, name descriptive
     void ClearTarget(float speed);  // 0x80129A48, name descriptive
-    void fn_80129A6C();  // per-frame update
-    int fn_8012A288(atn::Matrix3x4* matrix, const atn::NodeChunk& node);
+    void Update();  // 0x80129A6C, name descriptive: per-frame update
+    int TurnNode(atn::Matrix3x4* matrix, const atn::NodeChunk& node);  // 0x8012A288, name descriptive
     // The same for the eyes: type 3, 2, 1 and 0. The first one sets mSpeed and not mEyeSpeed.
     void fn_8012ABD0(const atn::Vector3& offset, float speed);
     void SetEyeTargetPoint(const atn::Vector3& offset, float speed);  // 0x8012ABF4, or 0x8012ABD0 has this name
     void fn_8012AC18(const atn::Matrix3x4* matrix, const atn::Vector3& offset, float speed);
     void ClearEyeTarget(float speed);                                 // 0x8012AC40
-    static void fn_8012AC64(void* listener, void* value);
-    void fn_8012AD20(atn::MindowsFolder* folder);
+    static void OnChangeMindows(void* listener, void* value);  // 0x8012AC64, name descriptive
+    void SetMindows(atn::MindowsFolder* folder);  // 0x8012AD20, name descriptive
 
     CharaTask* mOwner;        // +0x00
     int mType;                // +0x04

@@ -162,99 +162,99 @@ public:
     int GetLocalFlag(int index) const;                     // 0x80370A78
     void SetLocalFlag(int index, int value);               // 0x80370AE4
 
-    void fn_80367A40(int arg1);  // gives the members the levels of the chapter or of the save data
+    void SetMemberLevels(int arg1);  // 0x80367A40, name descriptive: gives the members the levels of the chapter or of the save data
 
     // Map of the current scene, null while there is no scene. 76 callers.
     MapTask* GetCurrentMap();  // 0x80373148
 
     // The names of the methods below are not proven.
-    void fn_8036CA60(int pointId);        // starts the scene that was loaded
-    void fn_8036CC90();                   // per-frame update of the camera
-    void fn_8036CFA4();                   // hides or shows the ceiling of the map
+    void StartScene(int pointId);         // 0x8036CA60, name descriptive: starts the scene that was loaded
+    void UpdateCamera();                  // 0x8036CC90, name descriptive: per-frame update of the camera
+    void UpdateCeiling();                 // 0x8036CFA4, name descriptive: hides or shows the ceiling of the map
     void StartFinishCamera(CharaTask* chara);  // inlined in 0x8036D2D0, descriptive name
     void StartKagenuiCamera(CharaTask* chara);  // inlined in 0x8036D2D0, descriptive name
-    void fn_8036D2D0();                   // starts and ends the camera of a special attack
-    int fn_8036DAF4(GameScene::HideWall* wall, const CharaTask* chara, int c, int d);
-    int fn_8036DB24(GameScene::HideWall* wall, const CharaTask* chara, int from, int to,
-                    const atn::Vector3* move);  // move is not used
+    void UpdateSpecialAttackCamera();  // 0x8036D2D0, name descriptive: starts and ends the camera of a special attack
+    int FindHideWall(GameScene::HideWall* wall, const CharaTask* chara, int c, int d);  // 0x8036DAF4, name descriptive
+    int FindNextHideWall(GameScene::HideWall* wall, const CharaTask* chara, int from, int to,
+                         const atn::Vector3* move);  // 0x8036DB24, name descriptive: move is not used
     int fn_8036DB3C(atn::Vector3* position, int* id, CharaTask* chara);
-    int fn_8036DBC0(const atn::Vector3& position, const atn::Vector3& direction, CharaTask* chara);  // opens a door in front of chara
-    PlayerTask* fn_8036DDD4();            // friend in front of the player, or 0
-    GimmickCommon* fn_8036E098() const;   // gimmick that the player can use, or 0
-    bool fn_8036E170();                   // can a menu be opened
+    int OpenDoor(const atn::Vector3& position, const atn::Vector3& direction, CharaTask* chara);  // 0x8036DBC0, name descriptive: opens a door in front of chara
+    PlayerTask* FindFrontFriend();        // 0x8036DDD4, name descriptive: friend in front of the player, or 0
+    GimmickCommon* FindUsableGimmick() const;  // 0x8036E098, name descriptive: gimmick that the player can use, or 0
+    bool CanOpenMenu();                   // 0x8036E170, name descriptive: can a menu be opened
     void OpenFieldMenu(int page, int arg2);   // 0x8036E430; the name is from LastWorld_tools.rso, inferred
-    void fn_8036E494();                   // opens the camp menu
+    void OpenCampMenu();                  // 0x8036E494, name descriptive: opens the camp menu
     void CloseFieldMenu();                // 0x8036E624; the name is from LastWorld_tools.rso, inferred
-    void fn_8036E6D4(int shopType, int arg2, int arg3);  // opens a shop
-    void fn_8036E89C();                   // closes it
+    void OpenShop(int shopType, int arg2, int arg3);  // 0x8036E6D4, name descriptive: opens a shop
+    void CloseShop();                     // 0x8036E89C, name descriptive: closes it
     void OpenSaveLoadMenu(int a);         // opens the MenuSaveTask; a is not used
-    void fn_8036E964();                   // closes it
-    void fn_8036E994(int arg1, int arg2, int arg3);  // opens the SelectMember
-    void fn_8036EA04();                   // opens the LibraryTask
-    void fn_8036EA3C();                   // closes it
-    void fn_8036EA6C(int state);          // stops the game and changes mState
-    void fn_8036EE0C();                   // continues the game with the state before
+    void CloseSaveMenu();                 // 0x8036E964, name descriptive: closes it
+    void OpenSelectMember(int arg1, int arg2, int arg3);  // 0x8036E994, name descriptive: opens the SelectMember
+    void OpenLibrary();                   // 0x8036EA04, name descriptive: opens the LibraryTask
+    void CloseLibrary();                  // 0x8036EA3C, name descriptive: closes it
+    void PauseGame(int state);            // 0x8036EA6C, name descriptive: stops the game and changes mState
+    void ResumeGame();                    // 0x8036EE0C, name descriptive: continues the game with the state before
     // Changes to another map: the one of the save data if there is any.
-    void fn_8036F268(int mapType, int mapId, int mapSubId, int pointId, int arg5, GameSaveData* saveData, int fadeType,
-                     int arg8);
+    void ChangeMap(int mapType, int mapId, int mapSubId, int pointId, int arg5, GameSaveData* saveData, int fadeType,
+                   int arg8);  // 0x8036F268, name descriptive
     void fn_8036FB4C(int arg1);           // stops the game with a fade to black
     void fn_8036FC58();                   // continues it
-    bool fn_8036FD4C();                   // is the next scene still loading
-    void fn_8036FE74(atn::Vector3& position, atn::Vector3& rotation);  // where the player starts
-    void fn_80370094(int no);             // sets mSceneNo; reports numbers that go back or are out of range
+    bool IsLoadingNextScene();            // 0x8036FD4C, name descriptive: is the next scene still loading
+    void GetStartPosition(atn::Vector3& position, atn::Vector3& rotation);  // 0x8036FE74, name descriptive: where the player starts
+    void SetSceneNo(int no);  // 0x80370094, name descriptive: sets mSceneNo; reports numbers that go back or are out of range
     void StartFadeColor(int color, int duration, int start, float depth);  // 0x80370B78, name descriptive: fades to a color
-    void fn_80370BD0(int duration, int start, float depth);             // fades in again
-    bool fn_80370C2C() const;             // is the fade finished
-    void fn_80370C6C();                   // starts to pause the game, except in the areas 3 and 4
-    void fn_80370CD0();                   // starts the GameOverTask
-    void fn_80370F8C(int retry, GameSaveData* saveData, int arg3);  // continues after a game over
-    void fn_80371164();                   // changes to the map after an arena
-    void fn_803712BC();                   // back to the title
+    void StartFadeIn(int duration, int start, float depth);  // 0x80370BD0, name descriptive: fades in again
+    bool IsFadeFinished() const;          // 0x80370C2C, name descriptive: is the fade finished
+    void StartPause();                    // 0x80370C6C, name descriptive: starts to pause the game, except in the areas 3 and 4
+    void StartGameOver();                 // 0x80370CD0, name descriptive: starts the GameOverTask
+    void ContinueGame(int retry, GameSaveData* saveData, int arg3);  // 0x80370F8C, name descriptive: continues after a game over
+    void ChangeMapAfterArena();           // 0x80371164, name descriptive: changes to the map after an arena
+    void ReturnToTitle();                 // 0x803712BC, name descriptive: back to the title
     void StartEvent();                    // 0x80371334; the name is from LastWorld_tools.rso, inferred
     void EndEvent();                      // 0x80371674; the name is from LastWorld_tools.rso, inferred
-    void fn_80373118();                   // one more frame before the fades start
+    void DelayFade();                     // 0x80373118, name descriptive: one more frame before the fades start
     void StartMpResultCamera(CharaTask* chara);  // the same after a network battle, with the players of the other side
     void fn_803727DC();                   // ends the display of the members
-    void fn_803731E8();                   // starts the view of the battlefield
-    void fn_803737C0();                   // ends the view of the battlefield
-    void fn_80373AE8();                   // its update
-    void fn_80373F78();                   // starts it if it is possible
+    void StartReplay();                   // 0x803731E8, name descriptive: starts the view of the battlefield
+    void EndReplay();                     // 0x803737C0, name descriptive: ends the view of the battlefield
+    void UpdateReplay();                  // 0x80373AE8, name descriptive: its update
+    void ForceReplay();                   // 0x80373F78, name in LastWorld_tools.rso, likely this one: starts it if it is possible
     void fn_80373FC4();
     void fn_803743AC();                   // ends the view of the battlefield at once
-    void fn_80374710(int pointId);        // turns the camera to the player or to a point
-    void fn_80374964(int state);          // 0 = a battle starts, else it ends
+    void TurnCameraToPoint(int pointId);  // 0x80374710, name descriptive: turns the camera to the player or to a point
+    void SetBattleState(int state);       // 0x80374964, name descriptive: 0 = a battle starts, else it ends
     void fn_803748E0(int arg1);
     void StopMotionBlur();                 // inlined in 0x80368280, descriptive name
     void fn_80371790();                   // calculates and shows the skills that the members have learned
-    void fn_80374D64();                   // tutorials for the skills that the members have learned
-    void fn_80375194(int id, int no, float length);
+    void AddSkillTutorials();             // 0x80374D64, name descriptive: tutorials for the skills that the members have learned
+    void SetStrategyAi(int id, int no, float length);  // 0x80375194, name descriptive
     // 0x8037529C; the name and the arguments are from LastWorld_tools.rso.
     void StartFadeCapture(unsigned int colorStart, unsigned int colorEnd, int start, int hold, int duration);
-    bool fn_803752F4(const char* name);   // is the dungeon finished; true for other maps
-    bool fn_803754F0();                   // is the current map a dungeon that was entered again
+    bool IsFinishedDungeonByName(const char* name);  // 0x803752F4, name descriptive: is the dungeon finished; true for other maps
+    bool IsRevisitedDungeon();            // 0x803754F0, name descriptive: is the current map a dungeon that was entered again
     bool IsFinishedDungeon(int mapType, int mapNo, int subNo);  // inlined; the name is descriptive
     void UpdateTasks(int num);  // inlined in 0x80368280, the name is descriptive
     void UpdateDungeonFinished() {
         mUnk5698 = mIsDungeonFinished = IsFinishedDungeon(mOption.mMapType, mOption.mMapId, mOption.mMapSubId);
     }
-    bool fn_8037587C(int mapType, int mapNo, int subNo);  // is the dungeon finished and can be entered again
-    int fn_80375B78(bool arg1);           // level that is set for the enemies of the dungeon, 0 if none
-    int fn_80375D0C();                    // level that the difficulty and the map add
+    bool CanRevisitDungeon(int mapType, int mapNo, int subNo);  // 0x8037587C, name descriptive: is the dungeon finished and can be entered again
+    int GetDungeonLevel(bool arg1);       // 0x80375B78, name descriptive: level that is set for the enemies of the dungeon, 0 if none
+    int GetAdditionalLevel();             // 0x80375D0C, name descriptive: level that the difficulty and the map add
     int fn_803761A4() const;              // 1
     void fn_80376254(int arg1, int arg2);
-    void fn_80376568();                   // ends the tutorial
-    void fn_80376730();                   // starts the automatic save
-    bool fn_8036823C() const;             // area 1, or area 2 with map 0x44 and sub number 1
+    void EndTutorial();                   // 0x80376568, name descriptive: ends the tutorial
+    void StartAutoSave();                 // 0x80376730, name descriptive: starts the automatic save
+    bool IsTownMap() const;               // 0x8036823C, name descriptive: area 1, or area 2 with map 0x44 and sub number 1
     void fn_80373164(CharaTask* chara, const atn::Vector3& position, int arg2);  // passes a hit to mFinishCamera
     void SetGlobalFlagOnce(int index);  // 0x803750E4, name descriptive: sets a global flag to 1 if it is 0
     // Lets the character use what is in front of it (0x8036DBC0).
     bool IsBattle() const;                // mBattleState == 0; 28 callers
-    void fn_80371320(PlayerTask* player);         // passes the value to the GamePauseTask
+    void SetGamePausePlayer(PlayerTask* player);  // 0x80371320, name descriptive: passes the value to the GamePauseTask
     bool fn_8036DAA8(CharaTask* chara);   // sets mFinishCameraRequest if nothing else is running
     void fn_8037177C();                   // clears mEventTimeStarted and mEventTime
-    bool fn_803754C4() const;             // the camp menu exists and is not frozen
+    bool IsOpenCampMenu() const;          // 0x803754C4, name descriptive: the camp menu exists and is not frozen
     bool fn_80376150() const;              // the map exists, flag 4 is 0 and the area of the map is not 1
-    const StrategyAi* fn_80375254() const;              // looks up mStrategyAiId and mStrategyAiNo, then 0 and mStrategyAiNo
+    const StrategyAi* GetStrategyAi() const;  // 0x80375254, name descriptive: looks up mStrategyAiId and mStrategyAiNo, then 0 and mStrategyAiNo
     void fn_80376194(int value);          // flag 4 = !value
     bool fn_803761AC() const;             // flag 6 is 0
     bool fn_803761BC() const;             // flag 5 is 0
@@ -268,8 +268,8 @@ public:
     bool fn_80376224() const;             // flag 39 is not 0
     bool fn_80376238() const;             // flag 44 is not 0
     void fn_8037624C(int value);          // flag 44
-    void fn_80376324(int no);             // starts or queues a tutorial
-    void fn_803766E4();                   // deletes the tutorial popup and empties its queue
+    void StartTutorial(int no);           // 0x80376324, name descriptive: starts or queues a tutorial
+    void ClearTutorialPopup();            // 0x803766E4, name descriptive: deletes the tutorial popup and empties its queue
 
     static StageSelectData stageSelectData_;  // 0x807C8458
     // Inline; large functions call the weak copies at 0x80121F00 and 0x8013C504. The names are descriptive.

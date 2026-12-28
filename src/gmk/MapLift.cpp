@@ -211,9 +211,9 @@ void MapLift::LoopExecute() {
                 ScriptTrigger(&param);
             }
         }
-        mMotions[motionIdx].fn_800A04A0(&mMotionBuffer, mMotionNode, mLastFrame, mFrame);
+        mMotions[motionIdx].CalcNodeByName(&mMotionBuffer, mMotionNode, mLastFrame, mFrame);
         mCurrentOffset = mMotionBuffer.mTranslation;
-        fn_8042AB58(mCurrentOffset, mPrevOffset);
+        MoveUnits(mCurrentOffset, mPrevOffset);
     }
     mPrevOffset = mCurrentOffset;
 }
@@ -283,17 +283,17 @@ int MapLift::ScriptTrigger(ScriptParam* param) {
     if (mState < 0 || mState > 12) {
         mState = 0;
     }
-    fn_8042AE60(mState);
+    SetState(mState);
     return mState;
 }
 
 void MapLift::Slot26(int state) {
     ScriptParam param(state);
     ScriptTrigger(&param);
-    fn_8042AE60(state);
+    SetState(state);
 }
 
-void MapLift::fn_8042AB58(atn::Vector3& pos, atn::Vector3& prevPos) {
+void MapLift::MoveUnits(atn::Vector3& pos, atn::Vector3& prevPos) {
     for (unsigned int i = 0; i < mUnits.size(); i++) {
         if (mUnits[i].mType == 0) {
             atn::Matrix3x4 mtx = mUnits[i].mModel->GetMatrix();
@@ -312,31 +312,31 @@ void MapLift::fn_8042AB58(atn::Vector3& pos, atn::Vector3& prevPos) {
     }
 }
 
-void MapLift::fn_8042AE60(int state) {
+void MapLift::SetState(int state) {
     switch (state) {
     case 0:
     case 1:
-        mMotions[0].fn_800A04A0(&mMotionBuffer, mMotionNode, mLastFrame, 0.0f);
+        mMotions[0].CalcNodeByName(&mMotionBuffer, mMotionNode, mLastFrame, 0.0f);
         mCurrentOffset = mMotionBuffer.mTranslation;
-        fn_8042AB58(mCurrentOffset, mPrevOffset);
+        MoveUnits(mCurrentOffset, mPrevOffset);
         mPrevOffset = mCurrentOffset;
         break;
     case 3:
-        mMotions[0].fn_800A04A0(&mMotionBuffer, mMotionNode, mLastFrame, mMotions[0].GetLastFrame());
+        mMotions[0].CalcNodeByName(&mMotionBuffer, mMotionNode, mLastFrame, mMotions[0].GetLastFrame());
         mCurrentOffset = mMotionBuffer.mTranslation;
-        fn_8042AB58(mCurrentOffset, mPrevOffset);
+        MoveUnits(mCurrentOffset, mPrevOffset);
         mPrevOffset = mCurrentOffset;
         break;
     case 5:
-        mMotions[1].fn_800A04A0(&mMotionBuffer, mMotionNode, mLastFrame, mMotions[1].GetLastFrame());
+        mMotions[1].CalcNodeByName(&mMotionBuffer, mMotionNode, mLastFrame, mMotions[1].GetLastFrame());
         mCurrentOffset = mMotionBuffer.mTranslation;
-        fn_8042AB58(mCurrentOffset, mPrevOffset);
+        MoveUnits(mCurrentOffset, mPrevOffset);
         mPrevOffset = mCurrentOffset;
         break;
     case 9:
-        mMotions[4].fn_800A04A0(&mMotionBuffer, mMotionNode, mLastFrame, mMotions[4].GetLastFrame());
+        mMotions[4].CalcNodeByName(&mMotionBuffer, mMotionNode, mLastFrame, mMotions[4].GetLastFrame());
         mCurrentOffset = mMotionBuffer.mTranslation;
-        fn_8042AB58(mCurrentOffset, mPrevOffset);
+        MoveUnits(mCurrentOffset, mPrevOffset);
         mPrevOffset = mCurrentOffset;
         break;
     }

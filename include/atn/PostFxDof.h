@@ -16,7 +16,7 @@ public:
     virtual void Render(RenderManager* render);  // 0x800AC6DC
 
 private:
-    void fn_800ACCB8();  // 0x800ACCB8: makes mDepthTexture again if the distances have changed
+    void UpdateDepthTexture();  // 0x800ACCB8, name descriptive: makes mDepthTexture again if the distances have changed
 
     int mClearFar;           // +0x04: RenderConfig::Dof::mClearFar of mDepthTexture
     GXTexObj mTexture0;      // +0x08

@@ -141,7 +141,7 @@ static inline ArgumentFormat GetArgumentFormat(int type) {
     }
 }
 
-void fn_8021B060() {
+void LoadSpTypesText() {
     const wchar_t* text;
     int position;
     atn::CsvU csv;
@@ -180,7 +180,7 @@ void fn_8021B060() {
     atn::Loader::sInstance->FreeFile(data);
 }
 
-void fn_8021B2F8() {
+void LoadSpCondsText() {
     const wchar_t* text;
     int index;
     int position;
@@ -404,7 +404,7 @@ void fn_8021B2F8() {
     atn::Loader::sInstance->FreeFile(data);
 }
 
-int fn_8021BE98(wchar_t* text, const db::wp::SP* sp) {
+int MakeSpTypeText(wchar_t* text, const db::wp::SP* sp) {
     if (sp != 0) {
         int type = sp->mType;
         int value = sp->mValue;
@@ -458,7 +458,7 @@ int fn_8021BE98(wchar_t* text, const db::wp::SP* sp) {
     return 0;
 }
 
-int fn_8021BFA0(wchar_t* text, int condition, int argument) {
+int MakeSpCondText(wchar_t* text, int condition, int argument) {
     const wchar_t* format = sConditionTexts[condition].c_str();
     switch (condition) {
         case 1:
@@ -520,7 +520,7 @@ int fn_8021BFA0(wchar_t* text, int condition, int argument) {
     return 0;
 }
 
-void fn_8021C3F4() {
+void LoadSpText() {
     const wchar_t* text;
     int position;
     atn::CsvU csv;
@@ -566,7 +566,7 @@ void fn_8021C3F4() {
 
 static inline int GetConditionText(wchar_t* text, const db::wp::SP* sp) {
     if (sp != 0) {
-        return fn_8021BFA0(text, sp->mCondition, sp->mArgument);
+        return MakeSpCondText(text, sp->mCondition, sp->mArgument);
     }
     return 0;
 }
@@ -579,7 +579,7 @@ int GetCombinedText(wchar_t* text, const db::wp::SP* sp) {
         wchar_t type[256];
         memset(condition, 0, sizeof(condition));
         memset(type, 0, sizeof(type));
-        if (GetConditionText(condition, sp) && fn_8021BE98(type, sp)) {
+        if (GetConditionText(condition, sp) && MakeSpTypeText(type, sp)) {
             if (condition[0] != L'\0') {
                 atn::swprintf(text, L"%s %s\0", condition, type);
             } else {
@@ -591,7 +591,7 @@ int GetCombinedText(wchar_t* text, const db::wp::SP* sp) {
     return 0;
 }
 
-int fn_8021C6A4(wchar_t* text, const db::wp::SP* sp) {
+int MakeSpText(wchar_t* text, const db::wp::SP* sp) {
     if (sp != 0) {
         const SkillText* skill = GetSkillText(sp->mType, sp->mCondition, sp->mArgument);
         if (skill != 0 && skill->mText[0] != L'\0') {

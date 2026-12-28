@@ -49,13 +49,13 @@ CrowdSimulation::CrowdSimulation(atn::Task* parent, atn::SimpleArray<CrowdType>*
             }
         }
         for (unsigned int j = 0; j < (*mTypes)[i].mNum; j++) {
-            int point = lbl_8087EE68->fn_80016C10((*mTypes)[i].mCharaId, 0);
+            int point = lbl_8087EE68->GetRandomMovePoint((*mTypes)[i].mCharaId, 0);
             mPersons[index].mTypeNo = i;
             mPersons[index].mUnk04 = point;
             mPersons[index].mUnk08 = point;
             mPersons[index].mUnk30 = 0;
             mPersons[index].mUnk24 = atn::Vector3(0.0f, (float)(rand() % 1001) / 1000.0f * 2.0f - 1.0f, 0.0f);
-            mPersons[index].mUnk0C = GameTask::instance_->GetScene()->fn_803C11A4(point);
+            mPersons[index].mUnk0C = GameTask::instance_->GetScene()->GetRandomMovePosition(point);
             mPersons[index].mDPos = atn::Vector3(0.0f, 0.0f, 0.0f);
             index++;
         }
@@ -84,12 +84,12 @@ void CrowdSimulation::LoopExecute() {
 
         if (person.mUnk30 == 0) {
             if (person.mUnk04 == person.mUnk08 || person.mUnk04 <= 0 || person.mUnk08 <= 0) {
-                person.mUnk08 = lbl_8087EE68->fn_80019254(
+                person.mUnk08 = lbl_8087EE68->FindMovePointInDirection(
                     person.mUnk04, person.mUnk0C, person.mUnk24.y, (*mTypes)[person.mTypeNo].mCharaId, 360.0f,
                     100.0f, 10000.0f, 0, 1);
                 if (person.mUnk08 != 0 && person.mUnk04 != person.mUnk08) {
                     int next = scene->GetNextPoint(person.mUnk04, person.mUnk08);
-                    person.mDPos = scene->fn_803C11A4(next);
+                    person.mDPos = scene->GetRandomMovePosition(next);
                     person.mUnk24 = (person.mDPos - person.mUnk0C).GetNormalize();
                 }
             } else {
@@ -97,7 +97,7 @@ void CrowdSimulation::LoopExecute() {
                 float radiusSq = radius * radius;
                 if ((person.mDPos - person.mUnk0C).GetSquareLength() < radiusSq) {
                     person.mUnk04 = scene->GetNextPoint(person.mUnk04, person.mUnk08);
-                    person.mDPos = scene->fn_803C11A4(person.mUnk04);
+                    person.mDPos = scene->GetRandomMovePosition(person.mUnk04);
                     person.mUnk24 = (person.mDPos - person.mUnk0C).GetNormalize();
                 } else {
                     person.mUnk0C += person.mUnk24 * (*mTypes)[person.mTypeNo].mUnk10;

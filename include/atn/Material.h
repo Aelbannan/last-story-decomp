@@ -255,12 +255,12 @@ public:
     // For the sort in 0x8007C46C, the textures of a material are in the order of their types.
     bool operator<(const MaterialTexture& other) const { return mType < other.mType; }
 
-    void fn_8007AB38(const MaterialChunk* chunk, int index);  // 0x8007AB38: takes everything but the texture
-    static Type fn_8007B078(const char* name);                // 0x8007B078: number of a texture type, -1 for none
-    void fn_8007B100();                                       // 0x8007B100: gives wrap mode and filter to the texture
-    const char* fn_8007B260(const char* file, Material* material, const char* text);  // 0x8007B260: reads a text file
-    void fn_8007C018(const char* name, int arg1);                                   // 0x8007C018: loads a texture
-    static void fn_8007C0D4(void* listener, void* value);  // 0x8007C0D4: callback of the debug menu
+    void InitFromChunk(const MaterialChunk* chunk, int index);  // 0x8007AB38, name descriptive: takes everything but the texture
+    static Type FindType(const char* name);                   // 0x8007B078, name descriptive: number of a texture type, -1 for none
+    void UpdateTexObj();                                      // 0x8007B100, name descriptive: gives wrap mode and filter to the texture
+    const char* ReadText(const char* file, Material* material, const char* text);  // 0x8007B260, name descriptive: reads a text file
+    void LoadTexture(const char* name, int arg1);  // 0x8007C018, name descriptive: loads a texture
+    static void OnChange(void* listener, void* value);  // 0x8007C0D4, name descriptive: callback of the debug menu
 
     void AddMindows(MindowsFolder* parent);  // inlined in 0x800816B4, the name is descriptive
 
@@ -441,30 +441,30 @@ public:
     int TestUnk48(int flags) const { return mFlags & flags; }
     void SetUnk48(int flags) { mFlags |= flags; }
     void ClearUnk48(int flags) { mFlags = mFlags & ~flags; }
-    bool HasTexture(int type) const { return fn_80080528(type) != 0; }  // inlined in 0x8008C850, name descriptive
+    bool HasTexture(int type) const { return GetTextureByType(type) != 0; }  // inlined in 0x8008C850, name descriptive
     int GetNumTextures() const { return mTextureNum; }
     MaterialTexture* GetTexture(int index) const { return &mTextures[index]; }
     MaterialChannel GetChannel() const { return mChannel; }
     void SetChannel(MaterialChannel channel) { mChannel = channel; }
 
-    const char* fn_8007C46C(const char* file, const char* text, int size);  // 0x8007C46C: reads a text file
+    const char* ReadText(const char* file, const char* text, int size);  // 0x8007C46C, name descriptive: reads a text file
     void SetPixelMode(int mode);                                           // 0x8007FAF0, name descriptive: sets the pixel engine mode
-    void fn_8007FE5C(const MaterialChunk* chunk);                          // 0x8007FE5C: the same from a model file
-    void fn_80080048(float time);                                          // 0x80080048: plays the animations
-    int fn_800804D0(int type) const;                // 0x800804D0: number of the texture with this type, or -1
-    MaterialTexture* fn_80080528(int type) const;   // 0x80080528: the texture itself, or 0
-    void fn_80080584(const Material* other);        // 0x80080584: copies everything but the textures
-    void fn_80080B34(const MaterialChunk* chunk);   // 0x80080B34: takes the names of the textures
-    // 0x80080C20: loads the textures, unless the function has them already.
-    void fn_80080C20(const std::string& path, const boost::function<Texture*(const std::string&)>& find);
-    void fn_80081080(char* shader);                 // 0x80081080: adds the kinds of textures to the shader name
-    void fn_80081514(float x, float y);             // 0x80081514: moves all textures
-    unsigned int fn_800816A8() const;               // 0x800816A8: is it transparent
-    void fn_800816B4(MindowsFolder* parent, const char* name);         // 0x800816B4: adds the debug menu
+    void InitFromChunk(const MaterialChunk* chunk);                        // 0x8007FE5C, name descriptive: the same from a model file
+    void UpdateAnimations(float time);                                     // 0x80080048, name descriptive: plays the animations
+    int GetTextureNo(int type) const;               // 0x800804D0, name descriptive: number of the texture with this type, or -1
+    MaterialTexture* GetTextureByType(int type) const;  // 0x80080528, name descriptive: the texture itself, or 0
+    void CopyParams(const Material* other);         // 0x80080584, name descriptive: copies everything but the textures
+    void SetTextureNames(const MaterialChunk* chunk);  // 0x80080B34, name descriptive: takes the names of the textures
+    // 0x80080C20, name descriptive: loads the textures, unless the function has them already.
+    void LoadTextures(const std::string& path, const boost::function<Texture*(const std::string&)>& find);
+    void AddShaderSuffix(char* shader);             // 0x80081080, name descriptive: adds the kinds of textures to the shader name
+    void SetTextureTrans(float x, float y);         // 0x80081514, name descriptive: moves all textures
+    unsigned int IsTransparent() const;             // 0x800816A8, name descriptive: is it transparent
+    void AddMindows(MindowsFolder* parent, const char* name);  // 0x800816B4, name descriptive: adds the debug menu
     static void fn_80081BCC(void* listener, void* value);  // 0x80081BCC: does nothing
-    void fn_80081BD0();                                              // 0x80081BD0: updates all textures
-    static const char* fn_80081C34(int type);  // 0x80081C34: file with the texture of this type, 0 for none
-    void fn_80081D00();                        // 0x80081D00: updates mPass
+    void UpdateTextures();  // 0x80081BD0, name descriptive: updates all textures
+    static const char* GetSystemTextureFile(int type);  // 0x80081C34, name descriptive: file with the texture of this type, 0 for none
+    void UpdatePass();                         // 0x80081D00, name descriptive: updates mPass
 
 private:
     MaterialTexture* FindTexture(int type) {

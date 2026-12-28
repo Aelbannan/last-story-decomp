@@ -47,39 +47,39 @@ public:
     virtual void vfunc57();                              // slot 57 0x800EA9D4
     virtual void vfunc58();                              // slot 58 0x800EACEC
 
-    // Names unknown. The parameters are the registers read before they are written.
+    // Names unknown or descriptive. The parameters are the registers read before they are written.
     void fn_800E2FE0();                                  // per-frame update; EnemyTask classes call it, too
-    void fn_800E3F5C();
-    void fn_800E426C();
-    void fn_800E4278(GameTask* task);                    // the buttons that all weapons share
+    void UpdateAimTarget();  // 0x800E3F5C, name descriptive
+    void DrawReticle();  // 0x800E426C, name descriptive
+    void ControlButtons(GameTask* task);  // 0x800E4278, name descriptive: the buttons that all weapons share
     void fn_800E589C();
     void fn_800E610C();
     void fn_800E62AC(GameTask* task, int a, int b);
     int fn_800E70EC(int a, int b, int c);                // the second argument is not used
-    int fn_800E7214(BattleTask::LockOnPoint& point, int a);  // looks for a target; returns whether there is one
-    bool fn_800E73EC(GameTask* task, int a, int b);      // the buttons that attack and aim
-    void fn_800E7650(GameTask* task, int a, int b);      // the buttons of the player in its normal mode
+    int FindLockOnTarget(BattleTask::LockOnPoint& point, int a);  // 0x800E7214, name descriptive: looks for a target; returns whether there is one
+    bool ControlAttackButtons(GameTask* task, int a, int b);  // 0x800E73EC, name descriptive: the buttons that attack and aim
+    void ControlNormalButtons(GameTask* task, int a, int b);  // 0x800E7650, name descriptive: the buttons of the player in its normal mode
     void fn_800E7BB0();
     void fn_800E7F04();
     void fn_800E8FB8();
     // Starts a skill on a target or at a position.
-    void fn_800E8688(int skillId, int a, CharaTask* target, const atn::Vector3* position, int b, int c);
+    void StartSkill(int skillId, int a, CharaTask* target, const atn::Vector3* position, int b, int c);  // 0x800E8688, name descriptive
     void fn_800E9110();
-    void fn_800E932C(atn::Vector3& position, atn::Vector3& direction, int a);  // where a shot starts and its direction
-    void fn_800E9ED8();                                  // carries out mNextAction
+    void CalcShotPosition(atn::Vector3& position, atn::Vector3& direction, int a);  // 0x800E932C, name descriptive: where a shot starts and its direction
+    void ExecNextAction();  // 0x800E9ED8, name descriptive: carries out mNextAction
     void fn_800EAECC();
-    void fn_800EB270(int skillId);                       // attacks the target of the AI
+    void AttackAITarget(int skillId);                    // 0x800EB270, name descriptive: attacks the target of the AI
     void fn_800EB49C();                                  // calls SetDead
     void fn_800EB4AC();
     void AddDefeatExp();  // 0x800EB7A0, name descriptive: experience shown and added when an enemy dies, 30 calls
     void fn_800EBA5C();
-    void fn_800EBD00(int kind, int oldKind);             // loads the motions for a kind of scene, 1 is a town
-    int fn_800EBE84();                                   // not 0 while the motions are loading
+    void LoadSceneMotions(int kind, int oldKind);        // 0x800EBD00, name descriptive: loads the motions for a kind of scene, 1 is a town
+    int IsLoadingSceneMotions();                         // 0x800EBE84, name descriptive: not 0 while the motions are loading
     bool fn_800EE180();
-    void fn_800EE5AC(Arms* arms);                        // starts or stops the effect of a weapon
-    bool fn_800EE640(const CharaTask* target) const;     // can the character be a target
+    void UpdateArmsEfp(Arms* arms);                      // 0x800EE5AC, name descriptive: starts or stops the effect of a weapon
+    bool IsTargetable(const CharaTask* target) const;    // 0x800EE640, name descriptive: can the character be a target
     int fn_800EE794(SkillEffect* effect);                // goes into the area of a magic circle or to a player
-    bool fn_800EEFDC();                                  // may the number of its attackers be limited
+    bool IsLimitAttackers();                             // 0x800EEFDC, name descriptive: may the number of its attackers be limited
     void fn_800EE360();                                  // 28 calls
 
     // Weak functions in the game, names unknown.

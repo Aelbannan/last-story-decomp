@@ -104,10 +104,10 @@ void SelectMember::Draw() {
 
     switch (mState) {
         case 0:
-            fn_80572454();
+            SetLayouts();
             break;
         case 2: {
-            fn_80572454();
+            SetLayouts();
             char name[0x40];
             if (mCursor >= (int)mMembers.size()) {
                 sprintf(name, "end_cursor");
@@ -119,7 +119,7 @@ void SelectMember::Draw() {
             break;
         }
         case 3: {
-            fn_80572454();
+            SetLayouts();
             mSelectInfo->MeltTask();
             char name[0x40];
             sprintf(name, "cursor_point%d", mInfoCursor + 1);
@@ -128,7 +128,7 @@ void SelectMember::Draw() {
             break;
         }
         case 4: {
-            fn_80572454();
+            SetLayouts();
             mSelectInfo->MeltTask();
             char name[0x40];
             sprintf(name, "cursor_point%d", mInfoCursor + 1);
@@ -288,7 +288,7 @@ void SelectMember::fn_80572294() {
         }
     }
 
-    const db::MapLinkJump* jump = fn_80216544(mPlaceId, sceneNo, flag);
+    const db::MapLinkJump* jump = GetMapLinkJump(mPlaceId, sceneNo, flag);
     if (jump != 0) {
         const db::MapIDTable* table = db::GetMapIdTableFromId(jump->mMapType, jump->mMapNo, jump->mSubNo);
         if (table != 0) {
@@ -297,7 +297,7 @@ void SelectMember::fn_80572294() {
     }
 }
 
-void SelectMember::fn_80572454() {
+void SelectMember::SetLayouts() {
     mSelectBase->MeltTask();
 
     int count = 0;
@@ -333,11 +333,11 @@ void SelectMember::fn_80572454() {
             PlayerTask* player = PlayerManager::instance_->GetPlayerByType(member.mPlayerType);
             CharaStatus* status = player != 0 ? &player->mStatus : &Inventory::instance_->mStatus[member.mPlayerType];
 
-            CharaParamBase param = status->fn_80134800(member.mPlayerType, 0, 0, 0, 0, 0, 0);
+            CharaParamBase param = status->CalcEquipParam(member.mPlayerType, 0, 0, 0, 0, 0, 0);
             mSelectList[i]->SetVariableNumber("nowLv", param.mLv, 0);
 
             float expRate =
-                status->mGrowth.mExp / MAX(1.0f, (float)(status->mGrowth.mExp + status->fn_8012B028()));
+                status->mGrowth.mExp / MAX(1.0f, (float)(status->mGrowth.mExp + status->GetRestExp()));
             if (param.mLv >= 99) {
                 expRate = 0.0f;
             }

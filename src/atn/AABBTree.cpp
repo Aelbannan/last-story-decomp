@@ -40,10 +40,10 @@ AABBTree::Node::~Node() {
 }
 
 void AABBTree::Node::fn_80045C88(const Frustum& frustum, int* visible) const {
-    int isVisible = frustum.fn_800502A8(mAabb);
+    int isVisible = frustum.IsVisible(mAabb);
     visible[mUnk00] = isVisible;
     if (isVisible) {
-        isVisible = RenderManager::instance_->fn_800C0A50(mAabb);
+        isVisible = RenderManager::instance_->IsBoxVisible(mAabb);
     }
     for (int i = 0; i < 4; i++) {
         if (mChildren[i] != 0 && isVisible) {
@@ -53,7 +53,7 @@ void AABBTree::Node::fn_80045C88(const Frustum& frustum, int* visible) const {
 }
 
 AABBTree::Node* AABBTree::Node::fn_80045D7C(const AABB& box, int depth) {
-    mAabb = mAabb.fn_80070C98(box);
+    mAabb = mAabb.GetUnion(box);
     if (depth == 10) {
         return this;
     }
@@ -92,7 +92,7 @@ AABBTree::Node* AABBTree::Node::fn_80045D7C(const AABB& box, int depth) {
                 area.mMax.y = mArea.mMax.y;
                 break;
         }
-        if (area.fn_80070A70(box)) {
+        if (area.IsCornerInside(box)) {
             index = i;
             count++;
         }

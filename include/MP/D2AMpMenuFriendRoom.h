@@ -19,7 +19,7 @@ namespace MP {
 class D2AMpMenuFriendRoom : public atn::Task {
 public:
     static D2AMpMenuFriendRoom* GetInstance() { return lbl_8087F5B8; }  // 0x804D5FBC, weak
-    static D2AMpMenuFriendRoom* fn_804B9D44(atn::Task* parent);  // 0x804B9D44: creates the instance when needed
+    static D2AMpMenuFriendRoom* CreateInstance(atn::Task* parent);  // 0x804B9D44, name descriptive: creates the instance when needed
 
     explicit D2AMpMenuFriendRoom(atn::Task* parent);  // 0x804B9DAC
     virtual ~D2AMpMenuFriendRoom();                   // slot 0, 0x804BA088
@@ -45,10 +45,10 @@ public:
 
     void StartConnect();             // inlined in 0x804BA350: text of the state STATE_CONNECT, name descriptive
     void SetState(int state);        // 0x804BA350, name descriptive: next state
-    void fn_804BA970();              // 0x804BA970: input of the list
-    void fn_804BB10C();              // 0x804BB10C: draws the list
-    void fn_804BB2CC(int isUpdate);  // 0x804BB2CC: fills the lines of the list, after it has read the friends again
-    void fn_804BBB60();              // 0x804BBB60: hides everything
+    void UpdateList();               // 0x804BA970, name descriptive: input of the list
+    void DrawList();                 // 0x804BB10C, name descriptive: draws the list
+    void SetRows(int isUpdate);      // 0x804BB2CC, name descriptive: fills the lines of the list, after it has read the friends again
+    void End();                      // 0x804BBB60, name descriptive: hides everything
 
     // The names are descriptive.
     int GetState() const { return mState; }           // inlined in 0x804B0F58 and 0x804FB460

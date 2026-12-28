@@ -199,7 +199,7 @@ bool IsNotAtEnd(wchar_t c) {
 }  // namespace
 
 // Can a line that begins at start end in front of the character at text?
-bool fn_800DF22C(const wchar_t* text, const wchar_t* start) {
+bool CanBreakLine(const wchar_t* text, const wchar_t* start) {
     if (text == start) {
         return false;
     }
@@ -222,7 +222,7 @@ bool fn_800DF22C(const wchar_t* text, const wchar_t* start) {
 }
 
 // Start of the next line, null at the end of the text.
-const wchar_t* fn_800DFADC(const wchar_t* text) {
+const wchar_t* FindNextLine(const wchar_t* text) {
     while (IsWhiteSpace(*text)) {
         text++;
     }

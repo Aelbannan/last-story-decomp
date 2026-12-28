@@ -66,7 +66,7 @@ RandomItem::RandomItem(atn::Task* parent, int id, int no)
       mUnk168(0),
       mUnk260(0) {
     mState = 0;
-    mUnk16C.fn_8044D9BC(this);
+    mUnk16C.Create(this);
 }
 
 RandomItem::~RandomItem() {}
@@ -113,8 +113,8 @@ void RandomItem::LoopExecute() {
         }
         return;
     }
-    fn_8043465C();
-    fn_804348C4();
+    FindPlayerArea();
+    UpdateItem();
 }
 
 void RandomItem::Draw() {
@@ -145,7 +145,7 @@ bool RandomItem::Slot5() {
     if (mEfp.IsLoading() || mEfpItem.IsLoading() || mEfpGet.IsLoading()) {
         return true;
     }
-    return mUnk16C.fn_8044E1BC() != 0;
+    return mUnk16C.IsLoading() != 0;
 }
 
 void RandomItem::Slot6() {
@@ -209,7 +209,7 @@ void RandomItem::Slot26(int state) {
     ScriptTrigger(&param);
 }
 
-void RandomItem::fn_8043465C() {
+void RandomItem::FindPlayerArea() {
     if (PlayerManager::instance_ == 0 || PlayerManager::instance_->GetCharaTop() == 0) {
         return;
     }
@@ -251,7 +251,7 @@ void RandomItem::fn_8043465C() {
     }
 }
 
-void RandomItem::fn_804348C4() {
+void RandomItem::UpdateItem() {
     if (mUnk144 == 0 || mState == 0) {
         if (mUnk11C != 0) {
             SetState(0);
@@ -304,7 +304,7 @@ void RandomItem::fn_804348C4() {
             bool isFound = false;
             if (atn::IsOverlap(line, sphere) && IsVisible(line.mStart, sphere.mCenter, sphere.mRadius)) {
                 isFound = true;
-                GameUI::instance_->fn_803E6ADC(target.mCenter + corner0, target.mCenter + corner1);
+                GameUI::instance_->StartAspectEvent(target.mCenter + corner0, target.mCenter + corner1);
                 GameUI::Order()->OpenMessage(GameTask::instance_->GetScene()->GetMessage(mUnk124 + rand() % 4), 0, 0.0f);
                 atn::SE::Play(SE_NAMES[0], 1.0f, 0, -1);
                 camera.fn_8037F6D8(mUnk154);
@@ -312,7 +312,7 @@ void RandomItem::fn_804348C4() {
             }
             if (!isFound && distance < 800.0f && IsVisible(line.mStart, sphere.mCenter, sphere.mRadius)) {
                 atn::Vector3 screen(center.x, center.y, screen0.z);
-                GameUI::instance_->fn_803E3050(target.mCenter, screen, size, distance);
+                GameUI::instance_->AddTargetLock(target.mCenter, screen, size, distance);
             }
         }
         mUnk14C--;
@@ -333,24 +333,24 @@ void RandomItem::fn_804348C4() {
                 if (lbl_8087F8A8 != 0) {
                     PopupTask::Unk50 param;
                     param.mType = 9;
-                    param.mCombo = lbl_8087F8A8->fn_8054E52C(player, mUnk160);
+                    param.mCombo = lbl_8087F8A8->TakeComboLayout(player, mUnk160);
                     if (mUnk160 >= mUnk164) {
                         param.mComboNum = 100;
                     }
                     param.mEndFrame = param.mCombo->mTask->GetLastFrame();
                     param.mPosition = position;
                     param.mComboNum = mUnk160;
-                    lbl_8087F8A8->fn_8054E100(param);
+                    lbl_8087F8A8->AddText(param);
                 }
-                const RandomItemTable* table = fn_8021D720(GameTask::instance_->mSceneNo, mUnk144->mUnk04);
+                const RandomItemTable* table = GetRandomItemTable(GameTask::instance_->mSceneNo, mUnk144->mUnk04);
                 char name[16];
                 memset(name, 0, sizeof(name));
                 int treasure;
                 int itemId;
                 int num;
-                if (table != 0 && fn_8021D770(table, &treasure, name, mUnk160 - 1) && treasure > 0 &&
-                    fn_8021E4E4(&itemId, &num, treasure, 1)) {
-                    int isUnk = ItemSlot::fn_80450B60(itemId);
+                if (table != 0 && DrawRandomItem(table, &treasure, name, mUnk160 - 1) && treasure > 0 &&
+                    GetTreasureBoxItem(&itemId, &num, treasure, 1)) {
+                    int isUnk = ItemSlot::IsRandomItemId(itemId);
                     if (Inventory::instance_ != 0) {
                         int mapType = -1;
                         int mapNo = -1;
@@ -364,13 +364,13 @@ void RandomItem::fn_804348C4() {
                     const db::Item* item = db::GetItem(itemId);
                     if (item != 0) {
                         int isRare = 0;
-                        int rate = Inventory::instance_->fn_80448F9C(itemId);
+                        int rate = Inventory::instance_->GetWeaponRate(itemId);
                         if (rate > rand() % 100) {
                             isRare = 1;
                         }
-                        mUnk16C.fn_8044E418(position, 25, 25, item, num, isRare, 0);
-                        if (mUnk16C.fn_8044E610() && isUnk) {
-                            mUnk16C.fn_8044E644();
+                        mUnk16C.SetItem(position, 25, 25, item, num, isRare, 0);
+                        if (mUnk16C.HasItem() && isUnk) {
+                            mUnk16C.StartSlot();
                         }
                         mUnk260 = 1;
                     }
@@ -389,12 +389,12 @@ void RandomItem::fn_804348C4() {
         break;
     }
     if (mUnk16C.IsUnkB() || mUnk16C.IsUnkD()) {
-        mUnk16C.fn_8044F434();
+        mUnk16C.Update();
     }
     if (mUnk260 != 0 && !mUnk16C.IsUnkB()) {
-        mUnk16C.fn_80450778();
+        mUnk16C.GiveItem();
         if (GameUI::instance_ != 0) {
-            GameUI::Order()->StartItemGet(mUnk16C.fn_80450A5C(), mUnk16C.mNum, mUnk16C.mUnkEC_40);
+            GameUI::Order()->StartItemGet(mUnk16C.GetItemId(), mUnk16C.mNum, mUnk16C.mUnkEC_40);
         }
         mUnk260 = 0;
         atn::SoundHandle sound = atn::SE::Play(SE_NAMES[1], 1.0f, 0, -1);
@@ -433,7 +433,7 @@ void RandomItem::SetState(int state) {
         if (atn::EffectManager::instance_ != 0) {
             atn::EffectManager::instance_->GroupClear(this, 0, 0);
         }
-        if (fn_80435908()) {
+        if (ChoosePoint()) {
             mUnk168 = 1;
             mUnk14C = mUnk144->mUnk824;
             if (atn::EffectManager::instance_ != 0) {
@@ -466,17 +466,17 @@ void RandomItem::SetState(int state) {
     }
 }
 
-int RandomItem::fn_80435908() {
+int RandomItem::ChoosePoint() {
     mUnk154.Set(0.0f, 0.0f, 0.0f);
     if (mUnk144 == 0 || PlayerManager::instance_ == 0 || GameTask::instance_ == 0) {
         return 0;
     }
-    const RandomItemTable* table = fn_8021D720(GameTask::instance_->mSceneNo, mUnk144->mUnk04);
+    const RandomItemTable* table = GetRandomItemTable(GameTask::instance_->mSceneNo, mUnk144->mUnk04);
     if (table == 0) {
         return 0;
     }
     int treasure;
-    if (!fn_8021D770(table, &treasure, 0, 0)) {
+    if (!DrawRandomItem(table, &treasure, 0, 0)) {
         return 0;
     }
     if (treasure <= 0) {
@@ -501,7 +501,7 @@ int RandomItem::fn_80435908() {
     return 0;
 }
 
-int RandomItem::fn_80435CBC() const {
+int RandomItem::HasUnseenItem() const {
     if (mUnk11C == 2 && mUnk168 != 0) {
         return 1;
     }

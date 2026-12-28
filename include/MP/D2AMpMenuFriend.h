@@ -20,7 +20,7 @@ namespace MP {
 class D2AMpMenuFriend : public atn::Task {
 public:
     static D2AMpMenuFriend* GetInstance() { return lbl_8087F5B0; }  // 0x804D5FB4, weak
-    static D2AMpMenuFriend* fn_804B6988(atn::Task* parent);  // 0x804B6988: creates the instance when needed
+    static D2AMpMenuFriend* CreateInstance(atn::Task* parent);  // 0x804B6988, name descriptive: creates the instance when needed
 
     explicit D2AMpMenuFriend(atn::Task* parent);  // 0x804B69F0
     virtual ~D2AMpMenuFriend();                   // slot 0, 0x804B6D4C
@@ -42,18 +42,18 @@ public:
     };
 
     void SetState(int state);             // 0x804B6F08, name descriptive: next state
-    void fn_804B76F4();                   // 0x804B76F4: ends the previous state
-    void fn_804B79F4();                   // 0x804B79F4: input of the list
-    void fn_804B7F88();                   // 0x804B7F88: input of the question
-    void fn_804B83F4();                   // 0x804B83F4: input of the key
-    void fn_804B8C54();                   // 0x804B8C54: draws the list
-    void fn_804B8E14();                   // 0x804B8E14: draws the list while it closes
-    void fn_804B9014();                   // 0x804B9014: fills the lines of the list
-    void fn_804B9694();                   // 0x804B9694: shows who is online
-    int fn_804B988C(int friendNo);        // 0x804B988C: number of the text for the state of a friend
-    void fn_804B9960();                   // 0x804B9960: places the digits of the key
-    bool fn_804B9B68(wchar_t* message);   // 0x804B9B68: deletes the selected friend
-    void fn_804B9D40();                   // 0x804B9D40
+    void EndPrevState();                  // 0x804B76F4, name descriptive: ends the previous state
+    void UpdateList();                    // 0x804B79F4, name descriptive: input of the list
+    void UpdateQuestion();                // 0x804B7F88, name descriptive: input of the question
+    void UpdateKey();                     // 0x804B83F4, name descriptive: input of the key
+    void DrawList();                      // 0x804B8C54, name descriptive: draws the list
+    void DrawListClosing();               // 0x804B8E14, name descriptive: draws the list while it closes
+    void SetRows();                       // 0x804B9014, name descriptive: fills the lines of the list
+    void SetOnlineStates();               // 0x804B9694, name descriptive: shows who is online
+    int GetFriendStateText(int friendNo);  // 0x804B988C, name descriptive: number of the text for the state of a friend
+    void SetKeyDigits();                  // 0x804B9960, name descriptive: places the digits of the key
+    bool DeleteFriend(wchar_t* message);  // 0x804B9B68, name descriptive: deletes the selected friend
+    void End();                           // 0x804B9D40, name descriptive
 
     int GetState() const { return mState; }  // inlined in 0x804B0F58 and 0x804B2C20
 

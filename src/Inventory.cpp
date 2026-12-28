@@ -88,7 +88,7 @@ Inventory::Inventory()
         }
     }
 
-    const db::InitSetting* param = fn_80210AC4();
+    const db::InitSetting* param = GetInitSetting();
     if (param != 0) {
         for (int i = 0; i < 32; i++) {
             if (param->mItems[i].mId > 0) {
@@ -122,7 +122,7 @@ Inventory::Inventory()
     }
 
     for (int i = 0; i < PARTY_MAX; i++) {
-        const int* numbers = fn_8020C000(i);
+        const int* numbers = GetColorPreset(i);
         if (numbers != 0) {
             for (int j = 0; j < 8; j++) {
                 mDefaultColors[i].mColorNos[j] = numbers[j];
@@ -130,7 +130,7 @@ Inventory::Inventory()
         }
     }
     for (int i = 0; i < PARTY_MAX; i++) {
-        const int* numbers = fn_8020C000(i);
+        const int* numbers = GetColorPreset(i);
         if (numbers != 0) {
             for (int j = 0; j < 8; j++) {
                 mColors[i].mColorNos[j] = numbers[j];
@@ -155,7 +155,7 @@ int Inventory::IsLoading() {
     return 1;
 }
 
-void Inventory::fn_804438E0(int id) {
+void Inventory::SetNewestItem(int id) {
     ItemStruct& item = mItems[GetItemIndex(id)];
     if (item.mOrder != 0) {
         for (int i = 0; i < ITEM_MAX; i++) {
@@ -179,7 +179,7 @@ int Inventory::AddItem(int id, int num, int force, int upgrade, int* success, in
     if (db::IsWeaponItemId(id)) {
         int rate;
         if (upgrade) {
-            rate = force ? 100 : fn_80448F9C(id);
+            rate = force ? 100 : GetWeaponRate(id);
         } else {
             rate = force ? 100 : 0;
         }
@@ -196,10 +196,10 @@ int Inventory::AddItem(int id, int num, int force, int upgrade, int* success, in
     } else if (item->mItemType == 6) {
         if (item->mEffect.mTargetType == 2) {
             for (int i = 0; i < PARTY_MAX; i++) {
-                fn_804490E0(item, i);
+                UseDoping(item, i);
             }
         } else {
-            fn_804490E0(item, 0);
+            UseDoping(item, 0);
         }
         num = 0;
     } else if (num + mItems[index].mNum > 99) {
@@ -209,7 +209,7 @@ int Inventory::AddItem(int id, int num, int force, int upgrade, int* success, in
         mItems[index].mId = id;
         mItems[index].mNum += num;
         if (newest) {
-            fn_804438E0(id);
+            SetNewestItem(id);
         }
     } else {
         for (int i = 0; i < num; i++) {
@@ -423,7 +423,7 @@ int Inventory::fn_804446BC(int kind, int value) const {
     return 0;
 }
 
-Inventory::ItemStruct* Inventory::fn_80444744(int id) {
+Inventory::ItemStruct* Inventory::GetItemStruct(int id) {
     ItemStruct* item = mItems;
     for (int i = 0; i < ITEM_MAX; item++, i++) {
         if (item->mId < 0) {
@@ -455,21 +455,21 @@ static int FindItemId(const atn::static_string<8, char>& name) {
 }
 
 int Inventory::fn_80444828(int no) const {
-    atn::static_string<8, char> name(fn_8020BD3C(no));
+    atn::static_string<8, char> name(GetColorGroupName(no));
     return FindItemId(name);
 }
 
 int Inventory::fn_8044493C(int no) const {
-    atn::static_string<8, char> name(fn_8020BD78(no));
+    atn::static_string<8, char> name(GetEffectColorName(no));
     return FindItemId(name);
 }
 
-int Inventory::fn_80444A50(int no) const {
+int Inventory::GetInvisibleItemId(int no) const {
     atn::static_string<8, char> name(db::GetInvisibleName(no));
     return FindItemId(name);
 }
 
-int Inventory::fn_80444B64(int id) const {
+int Inventory::GetIconCell(int id) const {
     return GetIconCell(db::GetItem(id));
 }
 
@@ -485,7 +485,7 @@ int Inventory::GetIconCell(const db::Item* item) const {
     return cell;
 }
 
-int Inventory::fn_80444C48() const {
+int Inventory::GetUnknownIconCell() const {
     return 88;
 }
 
@@ -576,7 +576,7 @@ static inline int IsUnkItem(int id) {
         mapNo = Inventory::instance_->mMapNo;
         subNo = Inventory::instance_->mSubNo;
     }
-    return fn_80213B78(id, mapType, mapNo, subNo);
+    return IsRareItemById(id, mapType, mapNo, subNo);
 }
 
 // 0 to 100. The name is descriptive.
@@ -587,7 +587,7 @@ static inline float RandomPercent() {
 int Inventory::CheckRandomDropItem(int& id, int& num, int a) {
     CandidateList list;
     int sum = 0;
-    const db::InitSetting* param = fn_80210AC4();
+    const db::InitSetting* param = GetInitSetting();
     int isUnk = 0;
     int unkNum = 0;
     int found = 1;
@@ -817,7 +817,7 @@ int Inventory::GetRandomDropItemList(CandidateList& list, int id, int num, int a
             int weaponNum = db::GetArmsParamNumber();
             for (int i = 0; i < weaponNum; i++) {
                 const ArmsParam* weapon = db::GetArmsParamByIndex(i);
-                if (!fn_80448B80(weapon->mDropMapFirst.c_str(), weapon->mDropMapLast.c_str())) {
+                if (!IsMapBetween(weapon->mDropMapFirst.c_str(), weapon->mDropMapLast.c_str())) {
                     continue;
                 }
                 if (IsUnkItem(GetItemIdByWeapon(weapon)) &&
@@ -874,7 +874,7 @@ int Inventory::GetRandomDropItemList(CandidateList& list, int id, int num, int a
             int armorNum = db::GetEquipParamNumber();
             for (int i = 0; i < armorNum; i++) {
                 const EquipParam* armor = db::GetEquipParamByIndex(i);
-                if (IsBodyArmor(armor) && fn_80448B80(armor->mDropMapFirst.c_str(), armor->mDropMapLast.c_str())) {
+                if (IsBodyArmor(armor) && IsMapBetween(armor->mDropMapFirst.c_str(), armor->mDropMapLast.c_str())) {
                     AddCandidate(list, db::GetItemIdByArmor(armor), 1, armor);
                 }
             }
@@ -906,7 +906,7 @@ int Inventory::GetRandomDropItemList(CandidateList& list, int id, int num, int a
                 } else if (mUnkDB10 == 0 || item->mItemType != 6 || item->mDoping.mKind > 7) {
                     continue;
                 }
-                if (fn_80448B80(item->mDropMapFirst.c_str(), item->mDropMapLast.c_str())) {
+                if (IsMapBetween(item->mDropMapFirst.c_str(), item->mDropMapLast.c_str())) {
                     AddItemCandidate(list, item);
                 }
             }
@@ -945,7 +945,7 @@ int Inventory::GetRandomDropItemList(CandidateList& list, int id, int num, int a
     return 1;
 }
 
-int Inventory::fn_80448B80(const char* from, const char* to) {
+int Inventory::IsMapBetween(const char* from, const char* to) {
     if (from == 0 || *from == 0) {
         return 0;
     }
@@ -997,7 +997,7 @@ int Inventory::fn_80448B80(const char* from, const char* to) {
     }
     if (!result) {
         if (strcmp(to, "any") == 0) {
-            if (GameTask::instance_ != 0 && GameTask::instance_->fn_803752F4(from)) {
+            if (GameTask::instance_ != 0 && GameTask::instance_->IsFinishedDungeonByName(from)) {
                 result = 1;
             } else if (mUseMap != 0 && strncmp(from, "dg", 2) == 0 && mMapType == 2) {
                 const db::ChapterTable* fromTable = db::GetChapterTable(2, atoi(from + 2));
@@ -1050,7 +1050,7 @@ int Inventory::fn_80448B80(const char* from, const char* to) {
     return result;
 }
 
-int Inventory::fn_80448F9C(int id) const {
+int Inventory::GetWeaponRate(int id) const {
     int rate = 100;
     if (db::IsWeaponItemId(id)) {
         const ArmsParam* weapon = db::GetWeaponByItemId(id);
@@ -1078,7 +1078,7 @@ unsigned int Inventory::GetTreasureBoxItemPatternFlag() const {
     return flags;
 }
 
-void Inventory::fn_804490E0(const db::Item* item, int no) {
+void Inventory::UseDoping(const db::Item* item, int no) {
     if (PlayerManager::instance_ == 0) {
         return;
     }
@@ -1101,20 +1101,20 @@ void Inventory::fn_804490E0(const db::Item* item, int no) {
     }
     PlayerTask* player = PlayerManager::instance_->GetPlayerByType(no);
     CharaStatus* status = player != 0 ? &player->mStatus : &mStatus[no];
-    status->fn_801342D0(item, kind);
+    status->ApplyDoping(item, kind);
     status->CalcBaseParam();
     if (GameTask::instance_ == 0 || !GameTask::instance_->IsBattle()) {
         status->ResetHpMp();
     }
 }
 
-void Inventory::fn_804491F4(int& first, int& second, int level, int num, int base, float rate) {
-    if (GameTask::instance_ != 0 && !GameTask::instance_->fn_803754F0()) {
-        level -= GameTask::instance_->fn_80375B78(false);
+void Inventory::CalcReward(int& first, int& second, int level, int num, int base, float rate) {
+    if (GameTask::instance_ != 0 && !GameTask::instance_->IsRevisitedDungeon()) {
+        level -= GameTask::instance_->GetDungeonLevel(false);
         level = MAX(1, level);
     }
     if (1.0f < rate && rate <= 3.5f && GameTask::instance_ != 0) {
-        int gameLevel = GameTask::instance_->fn_80375D0C();
+        int gameLevel = GameTask::instance_->GetAdditionalLevel();
         if (level > gameLevel) {
             rate = MAX(1.1f, rate + (gameLevel - level));
         }
@@ -1128,7 +1128,7 @@ void Inventory::fn_804491F4(int& first, int& second, int level, int num, int bas
     second = MIN(second, REWARD_MAX);
 }
 
-void Inventory::fn_80449448(int& first, int& second, int playerLevel, int level) {
+void Inventory::AdjustReward(int& first, int& second, int playerLevel, int level) {
     if (Config::instance_->mPlayer.mLevelCorrection == 0) {
         return;
     }
@@ -1155,7 +1155,7 @@ void Inventory::AddExp(CharaTask* attacker, int level, int num, int base, float 
     if (lbl_8087F610 == 0) {
         int first = 0;
         int second = 0;
-        fn_804491F4(first, second, level, num, base, rate);
+        CalcReward(first, second, level, num, base, rate);
         mBaseExp += first;
         mBonusExp += second;
         if (Config::instance_->mPlayer.mAddExpImmediately != 0) {
@@ -1208,14 +1208,14 @@ void Inventory::fn_80449ABC(const CharaTask* attacker, int level) {
         }
     }
 
-    int gameLevel = GameTask::instance_->fn_80375D0C();
+    int gameLevel = GameTask::instance_->GetAdditionalLevel();
     if (level > gameLevel && Config::instance_->mCurrentLevel == 3) {
         gameLevel = level;
     }
     for (unsigned int i = 0; i < members.size(); i++) {
-        fn_80449448(members[i].mBaseExp, members[i].mBonusExp, members[i].mPlayer->mStatus.mNakedParam.mLv, gameLevel);
+        AdjustReward(members[i].mBaseExp, members[i].mBonusExp, members[i].mPlayer->mStatus.mNakedParam.mLv, gameLevel);
         members[i].mExp = members[i].mBaseExp + members[i].mBonusExp;
-        members[i].mLevelUpNum = members[i].mPlayer->mStatus.fn_8013354C(members[i].mExp, &members[i].mGrowth);
+        members[i].mLevelUpNum = members[i].mPlayer->mStatus.AddExp(members[i].mExp, &members[i].mGrowth);
     }
 
     unsigned int memberNum = mMemberExps.size();
@@ -1287,7 +1287,7 @@ void Inventory::EquipWeaponByPlayerType(int slot, int number, int color, int no)
     mEquipment[no].mWeapon[slot].mUnk04 = color;
 }
 
-int Inventory::fn_8044D1A4(int slot, int charaId) const {
+int Inventory::GetEquipProtectorColor(int slot, int charaId) const {
     int no = db::GetPlayerTypeFromCharaId(charaId);
     if (no < 0 || no > PARTY_MAX - 1) {
         return -1;
@@ -1295,7 +1295,7 @@ int Inventory::fn_8044D1A4(int slot, int charaId) const {
     return mEquipment[no].mArmor[slot].mUnk04;
 }
 
-int Inventory::fn_8044D208(int slot, int charaId) {
+int Inventory::GetEquipProtector(int slot, int charaId) {
     int no = db::GetPlayerTypeFromCharaId(charaId);
     if (no < 0 || no > PARTY_MAX - 1) {
         return -1;
@@ -1329,7 +1329,7 @@ int Inventory::fn_8044D208(int slot, int charaId) {
     return mEquipment[no].mArmor[slot].mNumber;
 }
 
-int Inventory::fn_8044D3A0(int slot, int charaId) const {
+int Inventory::GetEquipWeapon(int slot, int charaId) const {
     int no = db::GetPlayerTypeFromCharaId(charaId);
     if (no < 0 || no > PARTY_MAX - 1) {
         return -1;
@@ -1337,25 +1337,25 @@ int Inventory::fn_8044D3A0(int slot, int charaId) const {
     return mEquipment[no].mWeapon[slot].mNumber;
 }
 
-void Inventory::fn_8044D404(const int& id) {
+void Inventory::AddLostWeapon(const int& id) {
     const db::Item* item = db::GetItem(id);
     if (item != 0 && item->mItemType == 2 && !mOverflowItems.full()) {
         mOverflowItems.push_back(id);
     }
 }
 
-void Inventory::fn_8044D490(int index) {
+void Inventory::RemoveLostItem(int index) {
     if (index < 0 || index >= (int)mOverflowItems.size()) {
         return;
     }
     mOverflowItems.erase(mOverflowItems.begin() + index);
 }
 
-void Inventory::fn_8044D4F0() {
+void Inventory::ClearLostItems() {
     mOverflowItems.clear();
 }
 
-int Inventory::fn_8044D500(int index) const {
+int Inventory::GetLostItemId(int index) const {
     if (index < 0 || index >= (int)mOverflowItems.size()) {
         return -1;
     }
@@ -1398,7 +1398,7 @@ void Inventory::AddMoney(int money) {
     }
 }
 
-void Inventory::fn_8044D6AC(int money) {
+void Inventory::SubMoney(int money) {
     mMoney -= money;
     if (mMoney < 0) {
         mMoney = 0;
@@ -1407,7 +1407,7 @@ void Inventory::fn_8044D6AC(int money) {
     }
 }
 
-void Inventory::fn_8044D6E0(int money) {
+void Inventory::SetMoney(int money) {
     mMoney = money;
     if (mMoney < 0) {
         mMoney = 0;

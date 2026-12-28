@@ -55,7 +55,7 @@ public:
     struct WeaponItem {
         const ArmsParam* mWeapon;  // +0x00
         int mItemId;               // +0x04
-        int mLostIndex;            // +0x08, for Inventory::fn_8044D490, -1: it is no lost item (0x801CF5B4)
+        int mLostIndex;            // +0x08, for Inventory::RemoveLostItem, -1: it is no lost item (0x801CF5B4)
         int mCharaId;              // +0x0C, the character that has it equipped, -1: nobody
         int mCanEquip;             // +0x10
         int mSlot;                 // +0x14, where it is equipped
@@ -76,29 +76,29 @@ public:
     virtual void VFunc26() {}                          // slot 26, 0x801CFC48
     virtual void VFunc27(int arg1, int arg2);           // slot 27, 0x801CE634
 
-    void fn_801CD648();                // 0x801CD648: moves and turns the characters
-    void fn_801CDA00(Unk108* anime);   // 0x801CDA00: places a list, its items and its scroll bar
+    void UpdateCharas();               // 0x801CD648, name descriptive: moves and turns the characters
+    void SetListPositions(Unk108* anime);  // 0x801CDA00, name descriptive: places a list, its items and its scroll bar
 
     void ShowCharas();                 // inlined in 0x801CD210; the name is descriptive
 
-    NewCampTask::Member* fn_801CDD9C(int move);              // 0x801CDD9C: another character of the list
-    void fn_801CDE14(NewCampTask::Member* chara, int move);  // 0x801CDE14: changes to it
-    void fn_801CE148(NewCampTask::Member* chara);            // 0x801CE148: creates the characters
-    int fn_801CE4CC();                                        // 0x801CE4CC: does the character still load its equipment
-    void fn_801CE518();                                       // 0x801CE518: deletes the characters
+    NewCampTask::Member* GetNextMember(int move);            // 0x801CDD9C, name descriptive: another character of the list
+    void ChangeMember(NewCampTask::Member* chara, int move);  // 0x801CDE14, name descriptive: changes to it
+    void CreateCharas(NewCampTask::Member* chara);           // 0x801CE148, name descriptive: creates the characters
+    int IsLoadingEquip();                                     // 0x801CE4CC, name descriptive: does the character still load its equipment
+    void DeleteCharas();                                      // 0x801CE518, name descriptive: deletes the characters
     void fn_801CE5B0(int kind, int isMove);                   // 0x801CE5B0: changes mBoardKind
     CostumeEditChara* GetEditChara();                         // 0x801CF334, name descriptive: the one that belongs to mMember
 
     // The armor of the character that belongs to mMember, by EquipParam::mCategory.
-    Protector* fn_801CE648(int category);               // 0x801CE648, 0 if there is no character
-    db::CostumeEditInfo* fn_801CE7E8(int category);     // 0x801CE7E8
-    CostumeEditParam* fn_801CE87C(int category);        // 0x801CE87C, 0 if there is no character
+    Protector* GetEditProtector(int category);          // 0x801CE648, name descriptive, 0 if there is no character
+    db::CostumeEditInfo* GetEditInfo(int category);     // 0x801CE7E8, name descriptive
+    CostumeEditParam* GetEditParam(int category);       // 0x801CE87C, name descriptive, 0 if there is no character
 
-    // 0x801CEA50: dresses the character with the armor that it already has.
-    void fn_801CEA50(int playerType, CharaTask* chara, int category, int arg6, int hide, int arg8);
+    // 0x801CEA50, name descriptive: dresses the character with the armor that it already has.
+    void DressProtector(int playerType, CharaTask* chara, int category, int arg6, int hide, int arg8);
     // Dresses the character: number of an armor, kind of the motion. The other arguments are unknown.
-    void fn_801CEA98(int playerType, CharaTask* chara, int category, int number, int arg5, int arg6, int hide,
-                     int arg8);                                   // 0x801CEA98
+    void DressProtector(int playerType, CharaTask* chara, int category, int number, int arg5, int arg6, int hide,
+                        int arg8);  // 0x801CEA98, name descriptive
     // Equips a weapon. giveBack: the old one goes back to the inventory; take: the new one comes from it.
     int EquipWeapon(int playerType, CharaTask* chara, WeaponItem* item, int slot, int giveBack,
                     int take);                                    // 0x801CF3C0, name descriptive
@@ -133,7 +133,7 @@ public:
     int mEffectRow;                           // +0x204, 0x801CD05C: digit of the name "slt_palette%d%d"
     unsigned char mUnk208[0x4];               // +0x208, unknown
     int mUnk20C;                              // +0x20C, always -1
-    // The color that fn_801CEA98 sets: one number or a whole set of the Inventory.
+    // The color that DressProtector sets: one number or a whole set of the Inventory.
     int mColorIndex;                          // +0x210, index in Inventory::ColorSet, -1: a whole set
     int mColorSet;                            // +0x214, number of the set, -1: one color
     int mIsOtherSet;                              // +0x218, 1: the set is from Inventory::mDefaultColors, 0: from mSavedColors

@@ -29,10 +29,10 @@ static const atn::Vector3 lbl_807C7D28(0.0f, -600.0f, 0.0f);  // its initializer
 
 inline CosEditProtector::UnkCF8* CosEditProtector::GetCursorIcon() {
     if (mState == 8) {
-        return fn_801D8040();
+        return GetCursorColor();
     }
     if (mState == 9) {
-        return fn_801D8060();
+        return GetCursorEffect();
     }
     return 0;
 }
@@ -44,12 +44,12 @@ inline void CosEditProtector::SetColor(int playerType, CharaTask* chara, int ind
         mColorSet = set;
         mIsOtherSet = isOther;
         mUnk20C = -1;
-        fn_801CEA50(playerType, chara, i, 1, Inventory::instance_->mStatus[playerType].fn_801347C8(i), 16);
+        DressProtector(playerType, chara, i, 1, Inventory::instance_->mStatus[playerType].fn_801347C8(i), 16);
     }
 }
 
 inline void CosEditProtector::ApplyColor(int color, CharaTask* chara, int playerType) {
-    int index = fn_80117214(mPaletteCursor);
+    int index = GetPaletteColorIndex(mPaletteCursor);
     const Inventory::ColorSet& colors = Inventory::instance_->GetColors(playerType);
     if (index < 0 || color != colors.mColorNos[index]) {
         SetColor(playerType, chara, index, color, -1, 0);
@@ -153,7 +153,7 @@ void CosEditProtector::fn_801D54C0() {
         }
     } else {
         int old = mCursor;
-        fn_80510FBC(1, 3);
+        MoveCursorGrid(1, 3);
         if (old != mCursor) {
             mColorSelectCursor = mCursor;
         }
@@ -172,7 +172,7 @@ void CosEditProtector::fn_801D59A8() {
         VFunc11(4);
     } else {
         int old = mCursor;
-        fn_80510E98(1, 3);
+        MoveCursorHorizontal(1, 3);
         if (old != mCursor) {
             mPaletteCursor = mCursor;
         }
@@ -215,7 +215,7 @@ void CosEditProtector::fn_801D5AB0() {
             PlaySystemSe(11);
         } else if (mIsOtherSets == 1) {
             if (mOtherSetCursor < (int)mOtherSets.size()) {
-                lbl_8087F580->fn_804A62C8(4, 1);
+                lbl_8087F580->SetCheckMessage(4, 1);
                 mUnk1B90 = 1;
                 PlaySystemSe(1);
             } else {
@@ -225,7 +225,7 @@ void CosEditProtector::fn_801D5AB0() {
             MenuCommonTask::GetInstance()->OpenMessage(GetMenuText(1, 263));
             PlaySystemSe(11);
         } else {
-            lbl_8087F580->fn_804A62C8(4, 1);
+            lbl_8087F580->SetCheckMessage(4, 1);
             mUnk1B90 = 1;
             PlaySystemSe(1);
         }
@@ -239,18 +239,18 @@ void CosEditProtector::fn_801D5AB0() {
         mCursor = mSetCursor;
         fn_801D6F84();
         mSetCursor = mCursor;
-        fn_801D3DF4();
+        DrawCursor();
     } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_13)) {
         mIsOtherSets = 1;
         PlaySystemSe(18);
         mCursor = mOtherSetCursor;
         fn_801D6F84();
         mOtherSetCursor = mCursor;
-        fn_801D3DF4();
+        DrawCursor();
     } else {
         int old = mCursor;
         int oldTop = mTop;
-        fn_80510FBC(1, 3);
+        MoveCursorGrid(1, 3);
         if (old != mCursor) {
             if (mIsOtherSets == 1) {
                 mOtherSetCursor = mCursor;
@@ -292,7 +292,7 @@ void CosEditProtector::fn_801D5F04() {
             MenuCommonTask::GetInstance()->OpenMessage(GetMenuText(1, 261));
             PlaySystemSe(11);
         } else {
-            lbl_8087F580->fn_804A62C8(3, 1);
+            lbl_8087F580->SetCheckMessage(3, 1);
             mUnk1B90 = 1;
             PlaySystemSe(1);
         }
@@ -303,7 +303,7 @@ void CosEditProtector::fn_801D5F04() {
     } else {
         int old = mCursor;
         int oldTop = mTop;
-        fn_80510FBC(1, 3);
+        MoveCursorGrid(1, 3);
         if (old != mCursor) {
             mSaveSetCursor = mCursor;
         }
@@ -330,7 +330,7 @@ void CosEditProtector::fn_801D6188() {
         VFunc11(4);
         PlaySystemSe(2);
     } else {
-        fn_801D7DE8(&mColorColumn, &mColorRow, 8, 8, 64);
+        MoveTableCursor(&mColorColumn, &mColorRow, 8, 8, 64);
     }
 }
 
@@ -357,7 +357,7 @@ void CosEditProtector::fn_801D6390() {
         VFunc11(4);
         PlaySystemSe(2);
     } else {
-        fn_801D7DE8(&mEffectColumn, &mEffectRow, 8, 4, 32);
+        MoveTableCursor(&mEffectColumn, &mEffectRow, 8, 4, 32);
     }
 }
 
@@ -368,15 +368,15 @@ void CosEditProtector::fn_801D6560() {
         if (mPartsLines[0].size() != 0) {
             int category = mPartsLines[0][mCursor].mCategory;
             int no = mPartsLines[0][mCursor].mNumber;
-            db::CostumeEditInfo* info = fn_801CE7E8(category);
-            CostumeEditParam* param = fn_801CE87C(category);
+            db::CostumeEditInfo* info = GetEditInfo(category);
+            CostumeEditParam* param = GetEditParam(category);
             Protector* protector = GetEditChara()->mUnk48->GetProtectorParts(category);
-            db::OptionList* list = fn_8020DB18(protector->mParam->mType, category);
+            db::OptionList* list = GetOptionList(protector->mParam->mType, category);
             if (param != 0 && list != 0) {
                 db::OptionName& option = list->mOptions[no];
                 for (unsigned int i = 0; i < 3; i++) {
                     if (option.mNameCrcs[i] != 0) {
-                        int index = fn_8020D608(info, option.mNameCrcs[i]);
+                        int index = GetOptionIndex(info, option.mNameCrcs[i]);
                         if (index >= 0) {
                             param->ToggleOption(index);
                             protector->ResetEditParam(protector->mSlot, param);
@@ -393,7 +393,7 @@ void CosEditProtector::fn_801D6560() {
         VFunc11(4);
     } else {
         int old = mCursor;
-        fn_804A4494(&mCursor, &mTop, mItemNum, mRowNum, 1, 3);
+        MoveListCursor(&mCursor, &mTop, mItemNum, mRowNum, 1, 3);
         if (old != mCursor) {
             mUnk1BB4 = mCursor;
             fn_801D6C1C(mCursor);
@@ -431,7 +431,7 @@ void CosEditProtector::fn_801D6754() {
         }
         if (isPossible) {
             PlaySystemSe(15);
-            fn_801D694C(playerType, chara, mNakedCursor);
+            HideArmor(playerType, chara, mNakedCursor);
         } else {
             PlaySystemSe(11);
         }
@@ -440,7 +440,7 @@ void CosEditProtector::fn_801D6754() {
         VFunc11(4);
     } else {
         int old = mCursor;
-        fn_80510D68(1, 3);
+        MoveCursorVertical(1, 3);
         if (old != mCursor) {
             mNakedCursor = mCursor;
         }
@@ -448,7 +448,7 @@ void CosEditProtector::fn_801D6754() {
 }
 
 // 0x801D694C
-void CosEditProtector::fn_801D694C(int playerType, CharaTask* chara, int kind) {
+void CosEditProtector::HideArmor(int playerType, CharaTask* chara, int kind) {
     int hideUpper = 0;
     int hideLower = 0;
     if (kind == 0) {
@@ -466,17 +466,17 @@ void CosEditProtector::fn_801D694C(int playerType, CharaTask* chara, int kind) {
     }
     CharaStatus& status = Inventory::instance_->GetStatus(playerType);
     if (hideUpper != status.fn_801347C8(0)) {
-        fn_801CEA50(playerType, chara, 0, 0, hideUpper, 16);
-        fn_801CEA50(playerType, chara, 2, 0, hideUpper, 16);
+        DressProtector(playerType, chara, 0, 0, hideUpper, 16);
+        DressProtector(playerType, chara, 2, 0, hideUpper, 16);
     }
     if (hideLower != status.fn_801347C8(1)) {
-        fn_801CEA50(playerType, chara, 1, 0, hideLower, 16);
-        fn_801CEA50(playerType, chara, 3, 0, hideLower, 16);
+        DressProtector(playerType, chara, 1, 0, hideLower, 16);
+        DressProtector(playerType, chara, 3, 0, hideLower, 16);
     }
 }
 
 // 0x801D6A88
-int CosEditProtector::fn_801D6A88() {
+int CosEditProtector::IsColorPage() {
     switch (mState) {
         case 4:
         case 5:
@@ -499,17 +499,17 @@ void CosEditProtector::fn_801D6AB0() {
     int categories[4] = {0, 2, 3, 1};
     for (int i = 0; i < 4; i++) {
         int category = categories[i];
-        Protector* protector = fn_801CE648(category);
+        Protector* protector = GetEditProtector(category);
         if (protector->mHidden == 0) {
-            db::CostumeEditInfo* info = fn_801CE7E8(category);
-            db::OptionList* list = fn_8020DB18(protector->mParam->mType, category);
+            db::CostumeEditInfo* info = GetEditInfo(category);
+            db::OptionList* list = GetOptionList(protector->mParam->mType, category);
             for (int j = 0; j < list->mNum; j++) {
                 db::OptionName& option = list->mOptions[j];
                 if (option.mFree != 0) {
                     int isShown = 0;
                     for (unsigned int k = 0; k < 3; k++) {
                         if (option.mNameCrcs[k] != 0) {
-                            int index = fn_8020D608(info, option.mNameCrcs[k]);
+                            int index = GetOptionIndex(info, option.mNameCrcs[k]);
                             if (info->mOptions[index].mVisible != 0) {
                                 isShown = 1;
                             }
@@ -550,14 +550,14 @@ void CosEditProtector::fn_801D6C1C(int index) {
             const Unk1380& line = mPartsLines[page][index];
             if (line.mCategory == 0 || line.mCategory == 2) {
                 int playerType = GetEditChara()->mUnk4C;
-                fn_801D4E74(playerType, task, 2);
+                SetEquipItem(playerType, task, 2);
             } else {
                 int playerType = GetEditChara()->mUnk4C;
-                fn_801D4E74(playerType, task, 3);
+                SetEquipItem(playerType, task, 3);
             }
         } else {
             int playerType = GetEditChara()->mUnk4C;
-            fn_801D4E74(playerType, task, -1);
+            SetEquipItem(playerType, task, -1);
         }
     }
 
@@ -568,10 +568,10 @@ void CosEditProtector::fn_801D6C1C(int index) {
         int no = mTop + i;
         if (no >= 0 && no < (int)mPartsLines[page].size()) {
             int category = mPartsLines[page][no].mCategory;
-            Protector* protector = fn_801CE648(category);
-            CostumeEditParam* param = fn_801CE87C(category);
-            db::CostumeEditInfo* info = fn_801CE7E8(category);
-            db::OptionList* options = fn_8020DB18(protector->mParam->mType, category);
+            Protector* protector = GetEditProtector(category);
+            CostumeEditParam* param = GetEditParam(category);
+            db::CostumeEditInfo* info = GetEditInfo(category);
+            db::OptionList* options = GetOptionList(protector->mParam->mType, category);
             int optionNo = mPartsLines[page][no].mNumber;
             const db::OptionName* opt = &options->mOptions[optionNo];
             task->SetVariableString("item01", opt->mName.c_str());
@@ -580,7 +580,7 @@ void CosEditProtector::fn_801D6C1C(int index) {
                 const db::OptionName& o = options->mOptions[optionNo];
                 for (unsigned int j = 0; j < 3; j++) {
                     if (o.mNameCrcs[j] != 0) {
-                        unsigned int mask = 1 << fn_8020D608(info, o.mNameCrcs[j]);
+                        unsigned int mask = 1 << GetOptionIndex(info, o.mNameCrcs[j]);
                         if ((param->mOptions & mask) != mask) {
                             isShown = 0;
                         }
@@ -601,7 +601,7 @@ void CosEditProtector::fn_801D6C1C(int index) {
                 slot = 1;
             }
             int id = db::GetItemIdByArmor(GetEquippedArmor(playerType, slot));
-            int cell = Inventory::instance_->fn_80444B64(id);
+            int cell = Inventory::instance_->GetIconCell(id);
             uv = Inventory::instance_->GetIconUv(cell);
             task->SetVariableUv("iconUv01", uv);
         } else {
@@ -638,18 +638,18 @@ void CosEditProtector::fn_801D6F84() {
 }
 
 // 0x801D70EC
-void CosEditProtector::fn_801D70EC(atn::D3Anime* anime) {
+void CosEditProtector::SetPaletteColors(atn::D3Anime* anime) {
     if (anime == 0 || anime->GetModel() == 0) {
         return;
     }
     atn::D2A_Task* task = anime->GetModel();
     atn::D2ARect rect;
-    task->fn_801F45F4();
+    task->UpdateParts();
     for (int i = 0; i < 8; i++) {
         for (int j = 0; j < 8; j++) {
             UnkCF8& icon = mColorTable[i][j];
             icon.mIsOwned = 0;
-            const db::ColorPalette* color = fn_8020BCEC(icon.mNumber);
+            const db::ColorPalette* color = GetColorPalette(icon.mNumber);
             if (icon.mIcon != 0 && icon.mIconNone != 0) {
                 char name[0x40];
                 sprintf(name, "slt_palette%d%d", j, i);
@@ -675,18 +675,18 @@ void CosEditProtector::fn_801D70EC(atn::D3Anime* anime) {
 }
 
 // 0x801D7354
-void CosEditProtector::fn_801D7354(atn::D3Anime* anime) {
+void CosEditProtector::SetPaletteEffects(atn::D3Anime* anime) {
     if (anime == 0 || anime->GetModel() == 0) {
         return;
     }
     atn::D2A_Task* task = anime->GetModel();
     atn::D2ARect rect;
-    task->fn_801F45F4();
+    task->UpdateParts();
     for (int i = 0; i < 8; i++) {
         for (int j = 0; j < 4; j++) {
             UnkCF8& icon = mEffectTable[i][j];
             icon.mIsOwned = 0;
-            const db::ColorPalette* color = fn_8020BD14(icon.mNumber);
+            const db::ColorPalette* color = GetEffectPalette(icon.mNumber);
             if (icon.mIcon != 0 && icon.mIconNone != 0) {
                 char name[0x40];
                 sprintf(name, "slt_palette%d%d", j, i);
@@ -709,7 +709,7 @@ void CosEditProtector::fn_801D7354(atn::D3Anime* anime) {
 }
 
 // 0x801D7560
-void CosEditProtector::fn_801D7560(int playerType, CharaStatus* status, LayoutPart* part, atn::D3Anime* anime) {
+void CosEditProtector::SetChosenColors(int playerType, CharaStatus* status, LayoutPart* part, atn::D3Anime* anime) {
     if (part == 0 || anime == 0 || anime->GetModel() == 0) {
         return;
     }
@@ -748,7 +748,7 @@ void CosEditProtector::SetColorIcons(Inventory::ColorSet* colors, atn::D3AnimeIn
     }
     atn::Vector4 uv(1.0f, 1.0f, 1.0f, 1.0f);
     if (playerType >= 0) {
-        const db::CharaIdTable* chara = fn_802091E8(playerType);
+        const db::CharaIdTable* chara = GetCharaIdTableFromPlayerType(playerType);
         int face = chara != 0 ? chara->mFaceNo : 0;
         if (face > 0) {
             int x = (face - 1) % 4;
@@ -766,7 +766,7 @@ void CosEditProtector::SetColorIcons(Inventory::ColorSet* colors, atn::D3AnimeIn
         sprintf(name, "palette%02d", i);
         atn::D2ARect rect = anime->GetModel()->GetRect(name);
         icon->GetModel()->SetVariableRect("base_pos", rect);
-        const db::ColorPalette* color = fn_8020BCEC(colors->mColorNos[fn_80117214(i)]);
+        const db::ColorPalette* color = GetColorPalette(colors->mColorNos[GetPaletteColorIndex(i)]);
         if (color != 0) {
             icon->GetModel()->SetVariableFloat("unlock", 1.0f);
             icon->GetModel()->SetVariableColor("paletteColor", 255.0f * (0.25f * color->mColor.r),
@@ -792,7 +792,7 @@ void CosEditProtector::fn_801D77A0(Inventory::ColorSet* colors, atn::D3AnimeInst
 }
 
 // 0x801D7DE8
-void CosEditProtector::fn_801D7DE8(int* column, int* row, int columnNum, int rowNum, int num) {
+void CosEditProtector::MoveTableCursor(int* column, int* row, int columnNum, int rowNum, int num) {
     atn::Pad* pad = atn::Pad::instance_;
     if (pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_26) || pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_0)) {
         --*row;
@@ -834,11 +834,11 @@ void CosEditProtector::fn_801D7DE8(int* column, int* row, int columnNum, int row
 }
 
 // 0x801D8040
-CosEditProtector::UnkCF8* CosEditProtector::fn_801D8040() {
+CosEditProtector::UnkCF8* CosEditProtector::GetCursorColor() {
     return &mColorTable[mColorColumn][mColorRow];
 }
 
 // 0x801D8060
-CosEditProtector::UnkCF8* CosEditProtector::fn_801D8060() {
+CosEditProtector::UnkCF8* CosEditProtector::GetCursorEffect() {
     return &mEffectTable[mEffectColumn][mEffectRow];
 }

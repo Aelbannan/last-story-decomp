@@ -27,7 +27,7 @@ ModelDraw::ModelDraw(const LH_Model* model, const Matrix3x4* matrix, const Matri
     if (mSphere.mRadius < 15.0f || TestAttribute(ModelBase::ATTRIBUTE_4)) {
         mUnk28 = 1;
     }
-    mLights = lbl_8087EEF8->fn_8007A36C(mSphere.mCenter, mSphere.mRadius, mScene);
+    mLights = lbl_8087EEF8->FindNearLights(mSphere.mCenter, mSphere.mRadius, mScene);
 }
 
 void ModelDraw::fn_8009E448(const NodeChunk* node) {

@@ -21,7 +21,7 @@ namespace atn {
 class PostFxManager : private Task {
 public:
     static PostFxManager* GetInstance();  // 0x804ABF20, name descriptive
-    static PostFxManager* fn_800A8FF0(Task* parent);  // 0x800A8FF0: creates lbl_8087EF8C
+    static PostFxManager* CreateInstance(Task* parent);  // 0x800A8FF0, name descriptive: creates lbl_8087EF8C
 
     PostFxManager(Task* parent);  // inlined in 0x800A8FF0
     virtual ~PostFxManager();     // 0x800A9450
@@ -29,12 +29,12 @@ public:
     virtual void LoopExecute();
     virtual void Draw();
 
-    void fn_800A9558();  // 0x800A9558: adds the effects that are enabled to the layers
+    void AddEffects();  // 0x800A9558, name descriptive: adds the effects that are enabled to the layers
     // 0x800A96AC, name descriptive: temporary buffer for a texture. All of them are freed at once.
     unsigned char* AllocTextureBuffer(int width, int height, int format);
-    void fn_800A9788();  // 0x800A9788: frees the temporary buffers
+    void ClearBuffers();  // 0x800A9788, name descriptive: frees the temporary buffers
     void fn_800A9794();  // 0x800A9794: the same, updates sUnk8087EF88 before
-    void fn_800A97C4();  // 0x800A97C4: called by the camp menu
+    void Reset();        // 0x800A97C4, name descriptive: called by the camp menu
 
     PostFxMotionBlur* GetMotionBlur() { return &mMotionBlur; }
 

@@ -19,7 +19,7 @@ static unsigned int sMotionSpeedNum;
 static db::MotionAttack* sMotionAttacks;
 static unsigned int sMotionAttackNum;
 
-void fn_80209300() {
+void LoadCharaMotionParam() {
     unsigned int size = 0;
     char* data = atn::FileReadBuffer(sFileName, size, false);
     atn::Csv csv(data, size);
@@ -104,7 +104,7 @@ void fn_80209300() {
     atn::FileFreeBuffer(data, false);
 }
 
-const db::MotionSpeed* fn_802096A8(const char* motionName) {
+const db::MotionSpeed* FindMotionSpeed(const char* motionName) {
     unsigned int crc = atn::crc32(atn::FileGetLeaf(motionName).c_str());
     for (unsigned int i = 0; i < sMotionSpeedNum; i++) {
         if (crc == sMotionSpeeds[i].mNameCrc) {
@@ -114,7 +114,7 @@ const db::MotionSpeed* fn_802096A8(const char* motionName) {
     return 0;
 }
 
-const db::MotionAttack* fn_802097C4(const char* motionName) {
+const db::MotionAttack* FindMotionAttack(const char* motionName) {
     unsigned int crc = atn::crc32(atn::FileGetLeaf(motionName).c_str());
     for (unsigned int i = 0; i < sMotionAttackNum; i++) {
         if (crc == sMotionAttacks[i].mNameCrc) {

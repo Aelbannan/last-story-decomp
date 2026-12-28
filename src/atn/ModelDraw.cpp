@@ -49,7 +49,7 @@ static inline void GetTextureMatrix(Matrix3x4& matrix, const MaterialTexture* te
     float transY = texture->GetTransY();
     float rotate = texture->GetRotate();
     if (0.0f != rotate) {
-        fn_800D5C84(matrix, scaleX, scaleY, sinf(rotate), cosf(rotate), transX, transY);
+        CalcTextureMatrix(matrix, scaleX, scaleY, sinf(rotate), cosf(rotate), transX, transY);
     } else {
         matrix.m[0][0] = scaleX;
         matrix.m[0][1] = 0.0f;
@@ -74,7 +74,7 @@ static inline void GetIndirectMatrix(Matrix3x4& matrix, const MaterialTexture* t
     float transY = texture->GetIndTransY();
     float rotate = texture->GetIndRotate();
     if (0.0f != rotate) {
-        fn_800D5C84(matrix, scaleX, scaleY, sinf(rotate), cosf(rotate), transX, transY);
+        CalcTextureMatrix(matrix, scaleX, scaleY, sinf(rotate), cosf(rotate), transX, transY);
     } else {
         matrix.m[0][0] = scaleX;
         matrix.m[0][1] = 0.0f;
@@ -112,8 +112,8 @@ static inline void LoadMatrix(const Matrix3x4* matrices, int no, Matrix3x4& norm
 }
 
 // Loads the matrices of a part of a mesh, those that are not loaded already.
-void fn_8009B9E8(const Material* material, const MeshChunk* mesh, const SubMeshChunk* subMesh,
-                        const Matrix3x4* matrices, int* loaded) {
+void LoadMeshMatrices(const Material* material, const MeshChunk* mesh, const SubMeshChunk* subMesh,
+                        const Matrix3x4* matrices, int* loaded) {  // 0x8009B9E8, name descriptive
     if (mesh->mMatrixNo != -1) {
         Matrix3x4 normal;
         LoadMatrix(matrices, mesh->mMatrixNo, normal, GX_PNMTX0);
@@ -147,7 +147,7 @@ void fn_8009B9E8(const Material* material, const MeshChunk* mesh, const SubMeshC
 }
 
 // Loads the texture matrices.
-void fn_8009BB9C(const Material* material, const MeshChunk* mesh, const Matrix3x4* matrices) {
+void LoadTextureMatrices(const Material* material, const MeshChunk* mesh, const Matrix3x4* matrices) {  // 0x8009BB9C, name descriptive
     const MaterialChunk* chunk = material->GetShader()->mChunk;
     int postMtx = GX_PTTEXMTX0;
     for (int i = 0; i < chunk->mTexCoordNum; i++) {
@@ -184,7 +184,7 @@ void fn_8009BB9C(const Material* material, const MeshChunk* mesh, const Matrix3x
                     GXLoadTexMtxImm(matrices[matrixNo].m, gen->mMatrix, GX_MTX_3x4);
                 }
             }
-            Matrix3x4 view = RenderManager::instance_->fn_800C0900(texMatrix->mKind, texMatrix->mUnk14[0],
+            Matrix3x4 view = RenderManager::instance_->GetTextureMatrix(texMatrix->mKind, texMatrix->mUnk14[0],
                                                                   texMatrix->mUnk14[1], 0);
             // The calculated coordinates have the translation in the third column.
             std::swap(matrix.m[0][2], matrix.m[0][3]);
@@ -254,7 +254,7 @@ static inline void SetSceneColors(const Material* material, const Scene* scene, 
     GXSetChanAmbColor(GX_COLOR0A0, ambColor);
     if (material->mLighting != 0) {
         GraphicsDevice* device = GraphicsDevice::instance_;
-        device->fn_8007642C(0, scene->GetLight(0));
+        device->SetLight(0, scene->GetLight(0));
     }
 }
 
@@ -277,15 +277,15 @@ static inline void SetMaterialColors(const Material* material) {
     GXSetTevColor(GX_TEVREG2, material->mRegColor[2]);
 }
 
-void fn_8009BF3C(const MeshChunk* mesh, const Material* material, const Scene* scene, const Color& color) {
+void SetMaterial(const MeshChunk* mesh, const Material* material, const Scene* scene, const Color& color) {
     if (material == 0) {
         sMaterial = 0;
         return;
     }
     if (material->mState.mFog) {
-        RenderManager::instance_->fn_800C06B0(scene->mFog);
+        RenderManager::instance_->SetFog(scene->mFog);
     } else {
-        RenderManager::instance_->fn_800C08B0();
+        RenderManager::instance_->ClearFog();
     }
     if (material == sMaterial && RenderConfig::instance_->mMaterialDelta) {
         fn_8009DCE0(material);
@@ -298,7 +298,7 @@ void fn_8009BF3C(const MeshChunk* mesh, const Material* material, const Scene* s
     fn_8009C688(material);
     fn_8009C84C(material);
     GraphicsDevice* device = GraphicsDevice::instance_;
-    device->fn_80076A28(material->mState);
+    device->SetRenderStates(material->mState);
     GXSetTevSwapModeTable(GX_TEV_SWAP3, (GXTevColorChan)material->GetChannel().r,
                           (GXTevColorChan)material->GetChannel().g, (GXTevColorChan)material->GetChannel().b,
                           (GXTevColorChan)material->GetChannel().a);
@@ -332,10 +332,10 @@ void fn_8009C508(const Material* material) {
             isLit = false;
         }
         if (isLit) {
-            const NearLights& nearLights = lbl_8087EEF8->fn_8007A41C();
+            const NearLights& nearLights = lbl_8087EEF8->FindNearLights();
             for (int j = 0; j < nearLights.mCount; j++) {
                 lights |= 1 << (j + 2);
-                GraphicsDevice::instance_->fn_8007642C(j + 2, nearLights.mLights[j]);
+                GraphicsDevice::instance_->SetLight(j + 2, nearLights.mLights[j]);
             }
         }
         int matSrc;
@@ -364,10 +364,10 @@ void fn_8009C688(const Material* material) {
         int type = slot.GetType();
         switch (type) {
         case 0x14:
-            texture = &RenderManager::instance_->fn_800C0A8C();
+            texture = &RenderManager::instance_->GetReflectTexture();
             break;
         case 0x16:
-            texture = &RenderManager::instance_->fn_800C0A98();
+            texture = &RenderManager::instance_->GetReflectTexture2();
             break;
         case 0x15:
             texture = &RenderManager::instance_->mFrameBuffer;
@@ -442,11 +442,11 @@ void fn_8009C84C(const Material* material) {
 }
 
 // Sets the material for the shadow, a color that gets lighter with the distance.
-void fn_8009CC28(const MeshChunk* mesh, const Material* material, const Shader* shader, bool isOpaque,
-                        float distance) {
+void SetShadowMaterial(const MeshChunk* mesh, const Material* material, const Shader* shader, bool isOpaque,
+                        float distance) {  // 0x8009CC28, name descriptive
     static float sFadeStart = 0.8f;  // 0x8087D818
 
-    RenderManager::instance_->fn_800C08B0();
+    RenderManager::instance_->ClearFog();
     Color color = RenderConfig::instance_->mShadow.mColor;
     int kind = RenderConfig::instance_->mShadow.mMode;
     if (RenderManager::instance_->mScene->mHasShadow) {
@@ -484,9 +484,9 @@ void fn_8009CC28(const MeshChunk* mesh, const Material* material, const Shader* 
         device->SetRenderState(STATE_TYPE_1, GX_GREATER);
         device->SetRenderState(STATE_TYPE_2, 0x40);
         device->ApplyRenderStates();
-        const MaterialTexture* texture = material->fn_80080528(3);
+        const MaterialTexture* texture = material->GetTextureByType(3);
         if (texture == 0) {
-            texture = material->fn_80080528(0);
+            texture = material->GetTextureByType(0);
         }
         device->SetTexture(0, texture->mTexture);
         Matrix3x4 matrix;
@@ -523,7 +523,7 @@ void fn_8009CC28(const MeshChunk* mesh, const Material* material, const Shader* 
 }
 
 // Sets a texture that shows the level of the mipmaps instead of the material.
-void fn_8009D1A4(const Material* material) {
+void SetMipmapMaterial(const Material* material) {  // 0x8009D1A4, name descriptive
     GXColor white = {0xFF, 0xFF, 0xFF, 0xFF};
     GXSetChanMatColor(GX_COLOR0A0, white);
     GXSetChanMatColor(GX_COLOR1A1, white);
@@ -594,7 +594,7 @@ void ModelDraw::fn_8009D58C(const NodeChunk* node, const NodeChunk::Mesh* nodeMe
         }
         material = mMaterialSet->mMaterials[materialNo];
     } else {
-        material = lbl_8087EFE0->fn_800C607C(materialNo);
+        material = lbl_8087EFE0->GetSystemMaterial(materialNo);
     }
     if (material == 0) {
         return;
@@ -668,7 +668,7 @@ void ModelDraw::fn_8009D58C(const NodeChunk* node, const NodeChunk::Mesh* nodeMe
         distance = (shadow->GetCamera().GetPosition() - mSphere.mCenter).GetLength();
     }
     if (flags & 4) {
-        element.mLight = mLightCoverage != 0 ? mLightCoverage : mScene->fn_800C258C(mSphere);
+        element.mLight = mLightCoverage != 0 ? mLightCoverage : mScene->GetCoverageMap(mSphere);
     }
     if (RenderManager::instance_->HasQueue() &&
         (RenderConfig::instance_->mDeferred || RenderManager::instance_->mKind == 8)) {
@@ -676,7 +676,7 @@ void ModelDraw::fn_8009D58C(const NodeChunk* node, const NodeChunk::Mesh* nodeMe
     } else if (priority > 0) {
         RenderManager::instance_->AddElement(element);
     } else {
-        fn_8009DE60(&element, distance);
+        DrawElement(&element, distance);
     }
 }
 
@@ -708,7 +708,7 @@ void fn_8009DCE0(const Material* material) {
     }
 }
 
-void fn_8009DE60(const RenderElement* element, float distance) {
+void DrawElement(const RenderElement* element, float distance) {
     int flags = element->mFlags;
     const Material* material = element->mMaterial;
     const MeshChunk* mesh = element->mMesh;
@@ -717,16 +717,16 @@ void fn_8009DE60(const RenderElement* element, float distance) {
     Scene* scene = element->mScene;
     const Matrix3x4* matrices = element->mMatrices;
     const Shader* shader = material->GetShader();
-    RenderManager::instance_->fn_800BDB40(scene);
+    RenderManager::instance_->SetScene(scene);
     if (element->mSwapParamPack.mFunc0 != 0) {
         element->mSwapParamPack.mFunc0(element->mSwapParamPack.mInstance, element->mSwapParamPack.mModel);
     }
     if (lbl_8087EFB0) {
-        fn_8009CC28(mesh, material, shader, (flags & 0x40) != 0, distance);
+        SetShadowMaterial(mesh, material, shader, (flags & 0x40) != 0, distance);
     } else if (RenderConfig::instance_->mShowMips) {
-        fn_8009D1A4(material);
+        SetMipmapMaterial(material);
     } else {
-        fn_8009BF3C(mesh, material, scene, element->mColor);
+        SetMaterial(mesh, material, scene, element->mColor);
         if ((flags & 0x20) == 0x20 && (element->mProjection->mUnk00 & 2)) {
             GraphicsDevice* device = GraphicsDevice::instance_;
             device->SetRenderState(STATE_TYPE_0, 1);
@@ -740,7 +740,8 @@ void fn_8009DE60(const RenderElement* element, float distance) {
         } else {
             RenderConfig::instance_->mSimpleProject = 1;
         }
-        GraphicsDevice::instance_->fn_80074EC8(shader->mChunk, flags, light, scene->GetUnk074(), element->mProjection);
+        GraphicsDevice::instance_->SetMaterialStages(shader->mChunk, flags, light, scene->GetUnk074(),
+                                                     element->mProjection);
         const MaterialChunk* chunk = shader->mChunk;
         int stage = chunk->mStageNum - 1;
         const TEVStageColor& last = chunk->mStages[stage].mColor;
@@ -748,13 +749,13 @@ void fn_8009DE60(const RenderElement* element, float distance) {
                         (GXTevScale)material->mBrightness, last.mClamp, (GXTevRegID)last.mReg);
     }
 
-    GraphicsDevice::instance_->fn_80076BE4(descriptor);
+    GraphicsDevice::instance_->SetVertexDescriptor(descriptor);
     while (arrays->mAttr != GX_VA_NULL) {
         GXSetArray(arrays->mAttr, arrays->mData, arrays->mStride);
         arrays++;
     }
     if (!lbl_8087EFB0 && !RenderConfig::instance_->mShowMips) {
-        fn_8009BB9C(material, mesh, matrices);
+        LoadTextureMatrices(material, mesh, matrices);
     }
     int loaded[10];
     for (int i = 0; i < 10; i++) {
@@ -767,15 +768,15 @@ void fn_8009DE60(const RenderElement* element, float distance) {
         device->ApplyRenderStates();
         for (int i = 0; i < mesh->mSubMeshNum; i++) {
             const SubMeshChunk* subMesh = mesh->mSubMeshes[i];
-            fn_8009B9E8(material, mesh, subMesh, matrices, loaded);
+            LoadMeshMatrices(material, mesh, subMesh, matrices, loaded);
             GXCallDisplayList(subMesh->mDisplayList->mData, subMesh->mDisplayList->mSize);
         }
-        device->fn_80076A28(material->mState);
+        device->SetRenderStates(material->mState);
         device->ApplyRenderStates();
     } else {
         for (int i = 0; i < mesh->mSubMeshNum; i++) {
             const SubMeshChunk* subMesh = mesh->mSubMeshes[i];
-            fn_8009B9E8(material, mesh, subMesh, matrices, loaded);
+            LoadMeshMatrices(material, mesh, subMesh, matrices, loaded);
             GXCallDisplayList(subMesh->mDisplayList->mData, subMesh->mDisplayList->mSize);
         }
     }

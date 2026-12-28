@@ -190,11 +190,11 @@ int GameSoundControl::fn_803CE0B4(unsigned int sound, int position) {
     return 0;
 }
 
-unsigned int fn_803CE148() {
+unsigned int GetBootSoundHeapSize() {
     return 0x2D5000;
 }
 
-unsigned int fn_803CE154() {
+unsigned int GetGameSoundHeapSize() {
     return 0x2D5000;
 }
 

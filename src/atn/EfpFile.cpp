@@ -18,7 +18,7 @@ void EfpFile::LoadRequest(const char* name) {
 void EfpFile::Destroy() {
     if (mField00 != 0) {
         if (EffectManager::instance_ != 0) {
-            EffectManager::instance_->fn_8023A340(this);
+            EffectManager::instance_->StopFile(this);
         }
         mHandle.Release();
         mField00 = 0;

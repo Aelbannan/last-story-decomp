@@ -38,44 +38,44 @@ public:
 
     // Each stops one group of the effects of a character: the bits 1 to 0x800 of CharaTask::mSkillEffectFlags. With keep the
     // particles that are there stay.
-    void fn_8059C8DC(const CharaTask* chara);                  // group 10
-    void fn_8059C990(const CharaTask* chara);                  // group 11
-    void fn_8059CA78(const CharaTask* chara);                  // group 12
-    void fn_8059CB30(const CharaTask* chara);                  // group 13
-    void fn_8059CBE8(const CharaTask* chara);                  // group 14
-    void fn_8059CCA0(const CharaTask* chara);                  // group 15
-    void fn_8059CFB4(const CharaTask* chara, int keep);        // group 16
-    void fn_8059D008(const CharaTask* chara, int keep);        // group 17
-    void fn_8059D05C(const CharaTask* chara, int keep);        // group 18
-    void fn_8059D0B0(const CharaTask* chara, int keep);        // group 19
-    void fn_8059D16C(const CharaTask* chara);                  // group 20
+    void StopGroup10(const CharaTask* chara);                  // 0x8059C8DC, name descriptive: group 10
+    void StopGroup11(const CharaTask* chara);                  // 0x8059C990, name descriptive: group 11
+    void StopGroup12(const CharaTask* chara);                  // 0x8059CA78, name descriptive: group 12
+    void StopGroup13(const CharaTask* chara);                  // 0x8059CB30, name descriptive: group 13
+    void StopGroup14(const CharaTask* chara);                  // 0x8059CBE8, name descriptive: group 14
+    void StopGroup15(const CharaTask* chara);                  // 0x8059CCA0, name descriptive: group 15
+    void StopGroup16(const CharaTask* chara, int keep);        // 0x8059CFB4, name descriptive: group 16
+    void StopGroup17(const CharaTask* chara, int keep);        // 0x8059D008, name descriptive: group 17
+    void StopGroup18(const CharaTask* chara, int keep);        // 0x8059D05C, name descriptive: group 18
+    void StopGroup19(const CharaTask* chara, int keep);        // 0x8059D0B0, name descriptive: group 19
+    void StopGroup20(const CharaTask* chara);                  // 0x8059D16C, name descriptive: group 20
 
-    void fn_8059C088(CharaTask* chara);  // 0x8059C088: buffers the skills of the effects that apply to the character
+    void BufferSkills(CharaTask* chara);  // 0x8059C088, name descriptive: buffers the skills of the effects that apply to the character
 
     // Each starts one of these groups.
-    void fn_8059C804(CharaTask* chara);  // group 10
-    void fn_8059C8EC(CharaTask* chara);  // group 11
-    void fn_8059C9A0(CharaTask* chara);  // group 12
-    void fn_8059CA88(CharaTask* chara);  // group 13
-    void fn_8059CB40(CharaTask* chara);  // group 14
-    void fn_8059CBF8(CharaTask* chara);  // group 15
+    void StartGroup10(CharaTask* chara);  // 0x8059C804, name descriptive: group 10
+    void StartGroup11(CharaTask* chara);  // 0x8059C8EC, name descriptive: group 11
+    void StartGroup12(CharaTask* chara);  // 0x8059C9A0, name descriptive: group 12
+    void StartGroup13(CharaTask* chara);  // 0x8059CA88, name descriptive: group 13
+    void StartGroup14(CharaTask* chara);  // 0x8059CB40, name descriptive: group 14
+    void StartGroup15(CharaTask* chara);  // 0x8059CBF8, name descriptive: group 15
     void Stop(const CharaTask* chara, const db::Skill* skill);  // 0x8059C2AC, name descriptive: ends the effect of a skill
-    void fn_8059C330(int clearCallback);
-    bool fn_8059C6E0(const db::Skill* skill, const CharaTask* owner);
-    void fn_8059CCB0(CharaTask* chara, int group, const atn::EffFile* eff, const atn::Vector3& offset);
+    void FinishAll(int clearCallback);  // 0x8059C330, name descriptive
+    bool HasEffect(const db::Skill* skill, const CharaTask* owner);  // 0x8059C6E0, name descriptive
+    void StartArmsGroup(CharaTask* chara, int group, const atn::EffFile* eff, const atn::Vector3& offset);  // 0x8059CCB0, name descriptive
     int fn_8059D310(const CharaTask* chara) const;  // number of effects of the skill type 5 on its side
-    void fn_8059CF74(CharaTask* chara);  // group 16
-    void fn_8059CFC8(CharaTask* chara);  // group 17
-    void fn_8059D01C(CharaTask* chara);  // group 18
-    void fn_8059D070(CharaTask* chara);  // group 19
-    void fn_8059D0C4(CharaTask* chara);  // group 20
+    void StartGroup16(CharaTask* chara);  // 0x8059CF74, name descriptive: group 16
+    void StartGroup17(CharaTask* chara);  // 0x8059CFC8, name descriptive: group 17
+    void StartGroup18(CharaTask* chara);  // 0x8059D01C, name descriptive: group 18
+    void StartGroup19(CharaTask* chara);  // 0x8059D070, name descriptive: group 19
+    void StartGroup20(CharaTask* chara);  // 0x8059D0C4, name descriptive: group 20
     int CountType4(const CharaTask* player);  // the same for the skill type 4, inlined
     void fn_8059D17C();
-    void fn_8059D26C(int a);
+    void ClearAllEff(int a);  // 0x8059D26C, name descriptive
     void fn_8059D3B4(CharaTask* chara);
 
-    // 0x8059C5E0: the first active effect of this owner and this skill whose Skill::mFlags has all these flags; 0 is any.
-    SkillEffect* fn_8059C5E0(const CharaTask* owner, int skillId, int flags);
+    // 0x8059C5E0, name descriptive: the first active effect of this owner and this skill whose Skill::mFlags has all these flags; 0 is any.
+    SkillEffect* FindEffect(const CharaTask* owner, int skillId, int flags);
 
     // Inlined in Em205Ogre; the name is descriptive.
     SkillEffect* GetEffect(unsigned int index) {

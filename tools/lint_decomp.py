@@ -255,29 +255,29 @@ _APPROVED_LINES = {
     # Reading the keys of an animation curve: OSSetGQR6 sets the scale at 0x80472050 and the values are read with psq_l and
     # GQR6 in 0x8047202C and 0x80471FD0, which no C++ makes.
     "src/atn/ChunkFile.cpp": re.compile(
-        r"^(?:asm float fn_80471FD0\(register const short\* start, register const short\* end, register const float\* basis,"
+        r"^(?:asm float HermitePS\(register const short\* start, register const short\* end, register const float\* basis,"
         r"|\s+register float frame, register float length\) \{"
         r"|static inline float ReadValue\(register const short\* value\) \{"
         r"|    register float result;|    asm \{)\s*$"
     ),
     # Points with fixed point numbers: OSSetGQR6 sets the scale (0x800B4824, 0x800B4948) and psq_l with GQR6 reads the values
     # (0x800B495C and eight more), which no C++ makes. The same helper as in ChunkFile.cpp.
-    # fn_800B4390: a whole function in paired singles with two results of compares in cr0 and cr1, joined by mcrf, and a
+    # ClipPolygon: a whole function in paired singles with two results of compares in cr0 and cr1, joined by mcrf, and a
     # reciprocal estimate (fres) without the steps that make it exact.
     # FastMax: fsubs and fsel (0x800B55C4, 0x800B55CC) with the difference and the result in one register.
     "src/atn/LayerOcclusionCPU.cpp": re.compile(
         r"^(?:static inline float ReadValue\(register const short\* value\) \{"
         r"|static inline float FastMax\(register float a, register float b\) \{"
         r"|    register float result;|    asm \{"
-        r"|asm static void fn_800B4390\(register const Plane2& plane, register const Vector3\* points, register int count,"
+        r"|asm static void ClipPolygon\(register const Plane2& plane, register const Vector3\* points, register int count,"
         r"|\s+register Vector3\* out, register int\* numOut\) \{)\s*$"
     ),
     # Sums of weighted matrices: whole functions with whole matrices loaded by psq_lux and psq_lu and scaled by ps_muls0
     # (0x80099F74, 0x8009A018), which no C++ makes.
     "src/atn/ModelCalcMatrix.cpp": re.compile(
-        r"^(?:asm void fn_(?:80099F74|8009A018)\(register const MatrixBlend<[23]>\* blend, "
-        r"register const Matrix3x4\* matrices, register Matrix3x4\* out,"
-        r"|\s+register int count\) \{)\s*$"
+        r"^(?:asm void BlendMatricesPS\(register const MatrixBlend<[23]>\* blend, "
+        r"register const Matrix3x4\* matrices,"
+        r"|\s+register Matrix3x4\* out, register int count\) \{)\s*$"
     ),
     # Init (0x8068B770) and WideInit (0x8068BD60) call even the smallest functions: operator new and delete with a place
     # (8 and 4 bytes), pubsetbuf, tie and setf. No other form was found that gives this; approved for these two functions.
@@ -300,18 +300,18 @@ _RE_ALLOC_OPERATOR = re.compile(
 # (e.g. GroupClear__Q23atn13EffectManagerFPCviUi).
 # nbEffGroup only stores its key, which is the key that GroupClear and its siblings compare, and callers pass
 # addresses of different types.
-# fn_8023A184, fn_8023A108 and fn_8023A254 have no known name; they compare the key with the same member (+0x08) as
-# GroupCheck and GroupClear, and set the color, the count and the speed of the effects found.
+# The names of GroupSetColor, GroupSkip and GroupSetStepScale are descriptive; they compare the key with the same member
+# (+0x08) as GroupCheck and GroupClear, and set the color, the count and the speed of the effects found.
 _RSO_VOID_POINTER_METHODS = {
     "include/atn/EffectManager.h": re.compile(
         r"\b(?:GroupCheck|GroupClear|GroupSetFlag|PlayEx|nbEffGroup|"
-        r"fn_8023A184|fn_8023A108|fn_8023A254|GroupClrFlag|UpdateEfpInfo|fn_8023A1F4)\([^()]*(?:\)|,\s*$)"
+        r"GroupSetColor|GroupSkip|GroupSetStepScale|GroupClrFlag|UpdateEfpInfo|GroupSetSpeed)\([^()]*(?:\)|,\s*$)"
     ),
-    # The definitions. GroupClrFlag and UpdateEfpInfo have their types in LastWorld_tools.rso too; fn_8023A1F4 compares
+    # The definitions. GroupClrFlag and UpdateEfpInfo have their types in LastWorld_tools.rso too; GroupSetSpeed compares
     # the same key (+0x08) and sets the speed.
     "src/atn/EffectManager.cpp": re.compile(
         r"^(?:int|void|unsigned int) EffectManager::(?:GroupCheck|GroupClear|GroupSetFlag|GroupClrFlag|PlayEx|"
-        r"UpdateEfpInfo|fn_8023A184|fn_8023A108|fn_8023A1F4|fn_8023A254)\([^()]*(?:\)|,\s*$)"
+        r"UpdateEfpInfo|GroupSetColor|GroupSkip|GroupSetSpeed|GroupSetStepScale)\([^()]*(?:\)|,\s*$)"
     ),
     "include/atn/MemoryManager.h": re.compile(r"\bFree\([^()]*\);"),
     "include/atn/Loader.h": re.compile(r"\bFreeFile\([^()]*\);"),
@@ -331,36 +331,40 @@ _RECORD_VOID_POINTERS = {
     # atn::Task (0x803A47A4), but the slot of an item has neither a virtual table nor a base class and passes its own
     # address (0x8044E7E4, 0x8044EC2C, 0x8044ED2C).
     "include/atn/SoundManager.h": re.compile(
-        r"^\s*(?:const void\* mUnk34D8;|void fn_800CFD18\(const void\* owner, int fadeFrames\);)"
+        r"^\s*(?:const void\* mUnk34D8;|void StopOwner\(const void\* owner, int fadeFrames\);)"
     ),
     "include/atn/SoundCore.h": re.compile(r"^\s*const void\* mUnkB4;"),
-    "src/atn/SoundManager.cpp": re.compile(r"^void SoundManager::fn_800CFD18\(const void\* owner, int fadeFrames\) \{"),
+    "src/atn/SoundManager.cpp": re.compile(r"^void SoundManager::StopOwner\(const void\* owner, int fadeFrames\) \{"),
     # Callbacks of the DWC library, whose types end with void* param (the DWC...Callback types in dwc/dwc.h). The manager
     # passes these functions to the library (0x80509F4C, 0x8050AB5C, 0x8050B228, 0x8050CFCC).
     "src/atn/net/Manager.cpp": re.compile(
-        r"^(?:void|int) Manager::fn_8050(?:AA70|AA9C|AAE0|AAE4|ADA8|ADF4|AE40|B01C|B1A8|B1AC|B1E0|B228|B674|B760|B780)"
+        r"^(?:void|int) Manager::(?:fn_8050AA70|fn_8050AA9C|fn_8050AAE0|fn_8050AAE4|OnSetFriend|OnDeleteFriend|"
+        r"OnUpdateServers|OnRecvTimeout|OnFriendStatus|OnSuspendMatch|OnPing|OnConnect|OnNewClient|OnEvalPlayer|"
+        r"fn_8050B780)"
         r"\([^()]*, void\* param\) \{\}?\s*$"
     ),
     # The same. EvaluateFunc and AcceptFunc get the last argument of DWCEvalPlayerCallback and DWCReservationCallback
     # unchanged (0x8050B760, 0x8050B780).
     "include/atn/net/Manager.h": re.compile(
-        r"^\s*(?:static (?:void|int) fn_8050(?:AA70|AA9C|AAE0|AAE4|ADA8|ADF4|AE40|B01C|B1A8|B1AC|B1E0|B228|B674|B760|B780)"
+        r"^\s*(?:static (?:void|int) (?:fn_8050AA70|fn_8050AA9C|fn_8050AAE0|fn_8050AAE4|OnSetFriend|OnDeleteFriend|"
+        r"OnUpdateServers|OnRecvTimeout|OnFriendStatus|OnSuspendMatch|OnPing|OnConnect|OnNewClient|OnEvalPlayer|"
+        r"fn_8050B780)"
         r"|typedef int \(\*(?:EvaluateFunc|AcceptFunc)\))\([^()]*, void\* param\);\s*$"
     ),
     # The two functions of the game for EvaluateFunc and AcceptFunc, and the one for EventHookList::Func (see below).
     "src/MP/Manager2.cpp": re.compile(
         r"^int fn_804ED(?:B10\(int server|CD0\(const unsigned char\* data), void\* param\)(?:;| \{)\s*$"
-        r"|^void Manager2::fn_804EB938\(int type, void\* target, void\* param\) \{"
+        r"|^void Manager2::OnEvent\(int type, void\* target, void\* param\) \{"
     ),
     # Allocators for the libraries, which give the types: DWCAllocEx and DWCFreeEx of dwc/dwc_memfunc.h (0x80508DA0)
     # and the alloc and free of SOLibraryConfig in revolution/SO.h (0x80508FB0).
     "include/atn/net/DwcAllocator.h": re.compile(
-        r"^(?:void\* fn_8050D(?:504\(int name, u32 size, int align|680\(u32 name, s32 size)"
-        r"|void fn_8050D(?:5BC\(int name, void\* block, u32 size|72C\(u32 name, void\* block, s32 size))\);"
+        r"^(?:void\* (?:AllocDwc\(int name, u32 size, int align|AllocSocket\(u32 name, s32 size)"
+        r"|void (?:FreeDwc\(int name, void\* block, u32 size|FreeSocket\(u32 name, void\* block, s32 size))\);"
     ),
     "src/atn/net/DwcAllocator.cpp": re.compile(
-        r"^(?:void\* fn_8050D(?:504\(int name, u32 size, int align|680\(u32 name, s32 size)"
-        r"|void fn_8050D(?:5BC\(int name, void\* buffer, u32 size|72C\(u32 name, void\* buffer, s32 size))\) \{"
+        r"^(?:void\* (?:AllocDwc\(int name, u32 size, int align|AllocSocket\(u32 name, s32 size)"
+        r"|void (?:FreeDwc\(int name, void\* buffer, u32 size|FreeSocket\(u32 name, void\* buffer, s32 size))\) \{"
     ),
     # Callbacks for WPADRegisterAllocator, whose types the library gives: WUDAllocFunc is void* (*)(u32) and WUDFreeFunc is
     # BOOL (*)(void*) (0x800DDA70 and the constructor of atn::WiiPad).
@@ -385,9 +389,9 @@ _RECORD_VOID_POINTERS = {
     # GameSaveWriteBuffer (0x80502730), which have no common class; it only goes to memcpy or Start, together with a size.
     "include/MP/SaveLoad.h": re.compile(
         r"^\s*(?:void\* mBuffer;|Request\(RequestType type, void\* buffer, int size\) :|"
-        r"int fn_80502874\(RequestType type, void\* buffer, int size\);)"
+        r"int AddRequest\(RequestType type, void\* buffer, int size\);)"
     ),
-    "src/MP/SaveLoad.cpp": re.compile(r"^int SaveLoad::fn_80502874\(RequestType type, void\* buffer, int size\) \{"),
+    "src/MP/SaveLoad.cpp": re.compile(r"^int SaveLoad::AddRequest\(RequestType type, void\* buffer, int size\) \{"),
     # Callbacks of the actions for MapManager::ForEachArea (see _AREA_CALLBACK_LINES). The type information gives their
     # exact types (0x8075ECA8, 0x8075ED68, 0x8075F068, 0x8075F12C), for example
     # boost::_mfi::mf2<void, Event::ActionCameraEffect, MapArea*, const void*>.
@@ -404,12 +408,12 @@ _RECORD_VOID_POINTERS = {
         r"|void MapManager::ForEachArea\(const AreaCallback& callback, void\* arg\)) \{"
     ),
     # Callback of ChunkFile. The type information of LoadModel gives its exact type (0x80755D80):
-    # void (*)(void *, const atn::ChunkHeader *, void *). fn_804714B0 hands its last argument on as the first void*.
+    # void (*)(void *, const atn::ChunkHeader *, void *). Fix hands its last argument on as the first void*.
     "include/atn/ChunkFile.h": re.compile(
-        r"^\s*void fn_804714B0\(char\* buffer, unsigned int size, Callback callback, void\* arg\);"
+        r"^\s*void Fix\(char\* buffer, unsigned int size, Callback callback, void\* arg\);"
     ),
     "src/atn/ChunkFile.cpp": re.compile(
-        r"^void ChunkFile::fn_804714B0\(char\* buffer, unsigned int size, Callback callback, void\* arg\) \{"
+        r"^void ChunkFile::Fix\(char\* buffer, unsigned int size, Callback callback, void\* arg\) \{"
     ),
     "src/atn/LH_Model.cpp": re.compile(
         r"^static inline void OnChunk\(void\* arg, const ChunkHeader\* header, void\* data\) \{"
@@ -430,7 +434,7 @@ _RECORD_VOID_POINTERS = {
     "src/atn/RenderManager.cpp": re.compile(
         r"^RenderManager::FrameCallback::FrameCallback\(Function function, void\* arg\) :"
     ),
-    "src/main.cpp": re.compile(r"^static void fn_804799(?:98|CC)\(void\*\) \{"),
+    "src/main.cpp": re.compile(r"^static void (?:OnFrameStart|OnFrameEnd)\(void\*\) \{"),
     # Texture of a character of the console's font, whose type the library gives: OSGetFontTexture(const char*, void**, ...)
     # and GXInitTexObj(GXTexObj*, void*, ...). It is only passed from one to the other (0x803646C4).
     "include/ErrorManager.h": re.compile(r"^\s*void LoadFontTexture\(void\* texture\);"),
@@ -444,7 +448,7 @@ _RECORD_VOID_POINTERS = {
         r"^\s*(?:void Call\(int type, void\* target, void\* param\) const \{"
         r"|typedef void \(\*Func\)\(int type, void\* target, void\* param\);)"
     ),
-    "include/MP/Manager2.h": re.compile(r"^\s*static void fn_804EB938\(int type, void\* target, void\* param\);"),
+    "include/MP/Manager2.h": re.compile(r"^\s*static void OnEvent\(int type, void\* target, void\* param\);"),
     "src/Inventory.cpp": re.compile(r"^static inline void AddCandidate\([^()]*, const void\* param\) \{"),
     # Copies of the arguments of PlayEx (0x8023A680) and GroupClear (0x80239DAC), see _EFFECT_POINTER_LINE.
     "include/atn/EffectManager.h": re.compile(r"^\s*const void\* (?:mUnk10|mKey);"),
@@ -485,9 +489,10 @@ _AREA_CALLBACK_LINES = {
 # PlayEx passes its argument unchanged to 0x8022FAC4, which stores it as the source of a Locator: a matrix, a vector or
 # a node, chosen by the type (0x8022D9D8).
 _EFFECT_POINTER_LINE = re.compile(
-    r"^(?:.*\b(?:Locator|SetKey|IsGroup|fn_8022FAC4|nbEffGroup|fn_80232B98|fn_80232BEC|fn_80232D04|fn_80232FF4|"
-    r"fn_802330A4|fn_80233158|fn_802331B0|fn_80233260)\([^()]*const void\* (?:key|source),.*|"
-    r"    const void\* (?:mKey|mSource);\s*|static const void\* sKey;\s*|const void\* fn_80232B88\(\) \{\s*|const void\* fn_80232B88\(\);\s*)$"
+    r"^(?:.*\b(?:Locator|SetKey|IsGroup|Play|nbEffGroup|GroupCheck|fn_80232BEC|GroupClear|GroupSetFlag|"
+    r"GroupClrFlag|GroupSetColor|GroupSetSpeed|GroupSetStepScale)\([^()]*const void\* (?:key|source),.*|"
+    r"    const void\* (?:mKey|mSource);\s*|static const void\* sKey;\s*|const void\* GetKey\(\) \{\s*|"
+    r"const void\* GetKey\(\);\s*)$"
 )
 _EFFECT_POINTER_FILES = ("include/atn/EffSystem.h", "src/atn/EffSystem.cpp")
 
@@ -529,7 +534,7 @@ _WIFI_LIBRARY_LINES = {
 # element (0x80090834, 0x800908FC, 0x800909B0). Nothing is returned through the pointer.
 _MATRIX_ARRAY_LINES = {
     "src/atn/Model.cpp": re.compile(
-        r"^void (?:fn_80090834|fn_800908FC|fn_800909B0)"
+        r"^void (?:CalcPaletteRemapped|CalcPalette|BlendMatrices)"
         r"\(Matrix3x4\* out, const Matrix3x4\* .*\bint count\b"
     ),
 }
@@ -538,7 +543,7 @@ _MATRIX_ARRAY_LINES = {
 # void (*)(void *, void *) and its first argument is handed on as a void* (e.g.
 # AddInt__Q23atn13MindowsFolderFPCcPiiiiPFPvPv_vPv). So the functions that are passed to them have these types, too.
 _MINDOWS_CALLBACK = re.compile(
-    r"^(?:void \w+::|\s+static void )(?:fn_80\w{6}|OnChange\w+Param)\(void\* listener, void\* value\)(?:;| \{)"
+    r"^(?:void \w+::|\s+static void )(?:fn_80\w{6}|OnChange\w*)\(void\* listener, void\* value\)(?:;| \{)"
 )
 _MINDOWS_CALLBACK_LINES = {
     "atn/MindowsCommon.h": re.compile(

@@ -14,7 +14,7 @@ static const char* const sCampFileName = "/boot/member_camp_list.csv";
 static db::MemberTable* sMembers;
 static int sMemberTableNum;
 
-void fn_802179FC() {
+void LoadMemberTable() {
     atn::Csv csv;
     if (sMembers != 0) {
         return;

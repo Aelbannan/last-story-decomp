@@ -287,25 +287,25 @@ public:
 
     // Weak functions in the game: small functions inline them, large ones call them. The names are unknown.
     void fn_8026616C(CharaTask* chara) { mTarget = chara; }
-    void fn_80266174(int resetTime) {
+    void StopAttention(int resetTime) {  // 0x80266174, name descriptive
         mAttention.mEnable = false;
         if (resetTime) {
             mAttention.mTime = 0;
         }
     }
     ParamChangeSet* fn_8032ECA0() { return &mActionParamChange; }
-    void fn_8026610C(const atn::Vector3& position, bool immediate, float a) {  // 0x8026610C: starts the attention
+    void StartAttention(const atn::Vector3& position, bool immediate, float a) {  // 0x8026610C, name descriptive: starts the attention
         mAttention.Start(position, immediate, a);
     }
-    Attention& fn_80266164() { return mAttention; }           // 0x80266164
+    Attention& GetAttention() { return mAttention; }  // 0x80266164, name descriptive
 
     GameCamera();   // 0x8037D8B8
     ~GameCamera();  // 0x8037DC68
 
-    void fn_8037DD00();  // default values of the parameters
+    void InitParams();  // 0x8037DD00, name descriptive: default values of the parameters
     // Reads the parameters of one camera of a map from a csv file. The data stays valid after the call.
-    void fn_8037E12C(const char* data, unsigned int size, int id, int frame);
-    void fn_8037E9E0();  // debug menu
+    void ReadParams(const char* data, unsigned int size, int id, int frame);  // 0x8037E12C, name descriptive
+    void InitMindows();  // 0x8037E9E0, name descriptive: debug menu
     void AddParamFolder(const char* name, atn::MindowsFolder* parent, Param* param);  // 0x8037ECF0, name descriptive
 
     // Turns the camera behind the player. The names are in LastWorld_tools.rso. A negative speed is the one of the
@@ -314,83 +314,83 @@ public:
     void StartRollBack(int immediate, int reset, float speed);                           // 0x8037EF30
     void StartRollBack(const CharaTask* player, int immediate, int reset, float speed);  // 0x8037EF48
 
-    void fn_8037F690(const atn::Vector3& position);  // moves the camera to a position, the target follows
+    void MoveTo(const atn::Vector3& position);       // 0x8037F690, name descriptive: moves the camera to a position, the target follows
     void fn_8037F6D8(const atn::Vector3& position);  // the same with mTurnOnly
-    void fn_8037F724(const atn::Vector3& position);  // changes the position of the movement
+    void ChangeMovePosition(const atn::Vector3& position);  // 0x8037F724, name descriptive: changes the position of the movement
     void Update();                                   // 0x8037F744
-    void fn_8037F9AC(const CharaTask* player);       // default, chase, 16, 17
+    void UpdateDefault(const CharaTask* player);     // 0x8037F9AC, name descriptive: default, chase, 16, 17
 
     // Turns the target around an axis with a stick. The speed is kept from frame to frame.
-    static void fn_80383F7C(float& speed, atn::Vector3& target, const atn::Vector3& center, const atn::Vector3& axis,
-                            const Param& param, int slow, float stick, float rate);
-    void fn_80390A88();                              // moves the bird view with the sticks
-    void fn_80387DE4(const CharaTask* player);       // bird view that follows the player (Config: AlwaysBirdview)
+    static void TurnTarget(float& speed, atn::Vector3& target, const atn::Vector3& center, const atn::Vector3& axis,
+                           const Param& param, int slow, float stick, float rate);  // 0x80383F7C, name descriptive
+    void ControlBirdView();                          // 0x80390A88, name descriptive: moves the bird view with the sticks
+    void UpdateAlwaysBirdView(const CharaTask* player);  // 0x80387DE4, name descriptive: bird view that follows the player (Config: AlwaysBirdview)
 
     // Every frame, one for each mode (table at 0x8074E114).
-    void fn_80382A1C(const CharaTask* player);  // CHASE_REAR
-    void fn_803830A8(const CharaTask* player);  // CONTROL
-    void fn_8038378C(const CharaTask* player);  // HIDE
-    void fn_80384188(const CharaTask* player);  // SHOOT
-    void fn_80385B48(const CharaTask* player);  // CROUCH
-    void fn_80387548(const CharaTask* player);  // CHANT
-    void fn_80387910(const CharaTask* player);  // BIRD_VIEW
-    void fn_803884B8(const CharaTask* player);  // 7
-    void fn_80388A88(const CharaTask* player);  // FIX
-    void fn_80388C44(const CharaTask* player);  // FIX_ROT_Y
-    void fn_80389060(const CharaTask* player);  // 12
-    void fn_80389210(const CharaTask* player);  // 13
-    void fn_803893A0(const CharaTask* player);  // 14
-    void fn_8038952C(const CharaTask* player);  // 15
-    void fn_80389678(const CharaTask* player);  // 18, 19
-    void fn_803897EC(const CharaTask* player);  // 20
+    void UpdateChaseRear(const CharaTask* player);  // 0x80382A1C, name descriptive: CHASE_REAR
+    void UpdateControl(const CharaTask* player);  // 0x803830A8, name descriptive: CONTROL
+    void UpdateHide(const CharaTask* player);   // 0x8038378C, name descriptive: HIDE
+    void UpdateShoot(const CharaTask* player);  // 0x80384188, name descriptive: SHOOT
+    void UpdateCrouch(const CharaTask* player);  // 0x80385B48, name descriptive: CROUCH
+    void UpdateChant(const CharaTask* player);  // 0x80387548, name descriptive: CHANT
+    void UpdateBirdView(const CharaTask* player);  // 0x80387910, name descriptive: BIRD_VIEW
+    void UpdateMode7(const CharaTask* player);  // 0x803884B8, name descriptive: 7
+    void UpdateFix(const CharaTask* player);    // 0x80388A88, name descriptive: FIX
+    void UpdateFixRotY(const CharaTask* player);  // 0x80388C44, name descriptive: FIX_ROT_Y
+    void UpdateMode12(const CharaTask* player);  // 0x80389060, name descriptive: 12
+    void UpdateMode13(const CharaTask* player);  // 0x80389210, name descriptive: 13
+    void UpdateMode14(const CharaTask* player);  // 0x803893A0, name descriptive: 14
+    void UpdateMode15(const CharaTask* player);  // 0x8038952C, name descriptive: 15
+    void UpdateFixProgram(const CharaTask* player);  // 0x80389678, name descriptive: 18, 19
+    void UpdateMode20(const CharaTask* player);  // 0x803897EC, name descriptive: 20
     // First frame of a mode (table at 0x8074E018).
-    void fn_80389A00(const CharaTask* player);  // DEFAULT, 16, 17
-    void fn_8038A1B8(const CharaTask* player);  // CHASE_REAR
-    void fn_8038A1D8(const CharaTask* player);  // CHASE
-    void fn_8038A200(const CharaTask* player);  // CONTROL
-    void fn_8038A5F0(const CharaTask* player);  // HIDE
-    void fn_8038B148(const CharaTask* player);  // SHOOT
-    void fn_8038B650(const CharaTask* player);  // CROUCH
-    void fn_8038BD78(const CharaTask* player);  // CHANT
-    void fn_8038C070(const CharaTask* player);  // BIRD_VIEW
-    void fn_8038C5B0(const CharaTask* player);  // 7
-    void fn_8038C928(const CharaTask* player);  // FIX
-    void fn_8038CD94(const CharaTask* player);  // FIX_ROT_Y
-    void fn_8038D1C0(const CharaTask* player);  // 12
-    void fn_8038D4D4(const CharaTask* player);  // 13
-    void fn_8038D854(const CharaTask* player);  // 14
-    void fn_8038DBE4(const CharaTask* player);  // 15
-    void fn_8038DDE0(const CharaTask* player);  // 18, 19
-    void fn_8038DF5C(const CharaTask* player);  // 20
+    void StartDefault(const CharaTask* player);  // 0x80389A00, name descriptive: DEFAULT, 16, 17
+    void StartChaseRear(const CharaTask* player);  // 0x8038A1B8, name descriptive: CHASE_REAR
+    void StartChase(const CharaTask* player);   // 0x8038A1D8, name descriptive: CHASE
+    void StartControl(const CharaTask* player);  // 0x8038A200, name descriptive: CONTROL
+    void StartHide(const CharaTask* player);    // 0x8038A5F0, name descriptive: HIDE
+    void StartShoot(const CharaTask* player);   // 0x8038B148, name descriptive: SHOOT
+    void StartCrouch(const CharaTask* player);  // 0x8038B650, name descriptive: CROUCH
+    void StartChant(const CharaTask* player);   // 0x8038BD78, name descriptive: CHANT
+    void StartBirdView(const CharaTask* player);  // 0x8038C070, name descriptive: BIRD_VIEW
+    void StartMode7(const CharaTask* player);   // 0x8038C5B0, name descriptive: 7
+    void StartFix(const CharaTask* player);     // 0x8038C928, name descriptive: FIX
+    void StartFixRotY(const CharaTask* player);  // 0x8038CD94, name descriptive: FIX_ROT_Y
+    void StartMode12(const CharaTask* player);  // 0x8038D1C0, name descriptive: 12
+    void StartMode13(const CharaTask* player);  // 0x8038D4D4, name descriptive: 13
+    void StartMode14(const CharaTask* player);  // 0x8038D854, name descriptive: 14
+    void StartMode15(const CharaTask* player);  // 0x8038DBE4, name descriptive: 15
+    void StartFixProgram(const CharaTask* player);  // 0x8038DDE0, name descriptive: 18, 19
+    void StartMode20(const CharaTask* player);  // 0x8038DF5C, name descriptive: 20
 
     // Moves the camera from the values at the start of the mode to the ones given.
-    void fn_8038AEF0(const atn::Vector3& position, const atn::Vector3& target, const CharaTask* player, int arg4,
-                     float angle, float rate);
+    void MoveFromBackup(const atn::Vector3& position, const atn::Vector3& target, const CharaTask* player, int arg4,
+                        float angle, float rate);  // 0x8038AEF0, name descriptive
     // Collisions of the camera. The base is the point that the camera must be able to see.
     void fn_8038E23C(const CharaTask* player, const Param& param, atn::Vector3& position, const atn::Vector3& target);
     void fn_8038E540(const CharaTask* player, const Param& param, atn::Vector3& position, const atn::Vector3& target,
                      const atn::Vector3& base);
     void fn_8038E9B0(const CharaTask* player, const Param& param, atn::Vector3& position, atn::Vector3& target,
                      const atn::Vector3& base);
-    void fn_803903E0(const atn::Vector3& target, float rotationY, int arg2);  // moves the target of the bird view
+    void SetBirdViewTarget(const atn::Vector3& target, float rotationY, int arg2);  // 0x803903E0, name descriptive: moves the target of the bird view
     void SetMode(int mode);      // 0x80389838, the name is descriptive
-    void fn_80389884(int mode);  // sets mMapMode and swaps the values of the RenderConfig
-    void fn_80390374() { SetMode(mMapMode); }  // 0x80390374, weak
+    void SetRestoreMode(int mode);  // 0x80389884, name descriptive: sets mMapMode and swaps the values of the RenderConfig
+    void RestoreMode() { SetMode(mMapMode); }  // 0x80390374, name descriptive, weak
     void CheckModeChange(const CharaTask* player);  // chooses the mode by the action of the player
-    void fn_8038EF94(const Param& param, int mode);  // replaces the parameters of a mode
+    void SetModeParam(const Param& param, int mode);  // 0x8038EF94, name descriptive: replaces the parameters of a mode
 
     // Applies the effects to mCamera and passes the result to the RenderManager.
     void ApplyEffects(int swing = 1, int shake = 1, int attention = 1, int move = 1);  // 0x80392964, name descriptive
-    void fn_803918EC();                       // swing (mAmbientCamera)
-    void fn_803920C8();                       // mShake
-    void fn_80392510();                       // mAttention
-    void fn_80392FE8();                       // movement from mMoveCamera
-    void fn_803928C0();                       // mProgramOffset
-    void fn_80392C94(BackupMode& backup) const;
-    void fn_80392CE0(const BackupMode& backup);
-    void fn_80392D2C(const atn::Camera& camera, float speed);  // starts a movement from another camera
-    void fn_8039328C();                       // draws the debug info
-    void fn_803933A4();                       // stops the effects
+    void ApplySwing();                        // 0x803918EC, name descriptive: swing (mAmbientCamera)
+    void ApplyShake();                        // 0x803920C8, name descriptive: mShake
+    void ApplyAttention();                    // 0x80392510, name descriptive: mAttention
+    void ApplyInterpolation();                // 0x80392FE8, name descriptive: movement from mMoveCamera
+    void ApplyProgramOffset();                // 0x803928C0, name descriptive: mProgramOffset
+    void SaveMode(BackupMode& backup) const;     // 0x80392C94, name descriptive
+    void LoadMode(const BackupMode& backup);     // 0x80392CE0, name descriptive
+    void StartInterpolation(const atn::Camera& camera, float speed);  // 0x80392D2C, name descriptive: starts a movement from another camera
+    void DrawDebugInfo();                     // 0x8039328C, name descriptive: draws the debug info
+    void StopEffects();                       // 0x803933A4, name descriptive: stops the effects
 
     // Turns to the target of 0x8037F690, six frames long. Inlined in 0x80384188 and 0x80385B48, the name is
     // descriptive.

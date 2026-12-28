@@ -42,25 +42,25 @@ public:
     virtual atn::Vector3 GetTargetPosition(int a) const;  // slot 23 0x802FF4B4
     virtual void vfunc57();                               // slot 57 0x803012AC, the scene of the death
 
-    void fn_802FF6C4();  // chooses the target and the hate of the players
-    void fn_802FF800();  // moves in the control modes 3, 6 and 7
-    void fn_802FFFF8();  // chooses the next move or attack
-    void fn_80300654();  // starts mActionMode 1
-    void fn_8030073C();  // starts mActionMode 6
-    void fn_803009F4();  // starts mActionMode 9
-    void fn_80300AD8();  // starts mActionMode 10
-    void fn_80300DF4();  // starts mActionMode 11
-    void fn_803010BC();  // starts mActionMode 12
-    void fn_80301200();  // starts mActionMode 13
-    void fn_80301DDC();  // mActionMode 6
-    void fn_803026F0();  // mActionMode 8
-    void fn_80302B84();  // mActionMode 9
-    void fn_80302F94();  // mActionMode 10
-    void fn_803041C8();  // mActionMode 11
-    void fn_80304718();  // mActionMode 12
-    bool fn_80304B40();  // is one of the two walls between this and the first player
-    void fn_80304FC0();  // three rows of explosions
-    void fn_803057A8();  // debug menu
+    void UpdateTarget();  // 0x802FF6C4, name descriptive: chooses the target and the hate of the players
+    void UpdateMove();   // 0x802FF800, name descriptive: moves in the control modes 3, 6 and 7
+    void SelectAction();  // 0x802FFFF8, name descriptive: chooses the next move or attack
+    void StartMode1();   // 0x80300654, name descriptive: starts mActionMode 1
+    void StartMode6();   // 0x8030073C, name descriptive: starts mActionMode 6
+    void StartMode9();   // 0x803009F4, name descriptive: starts mActionMode 9
+    void StartMode10();  // 0x80300AD8, name descriptive: starts mActionMode 10
+    void StartMode11();  // 0x80300DF4, name descriptive: starts mActionMode 11
+    void StartMode12();  // 0x803010BC, name descriptive: starts mActionMode 12
+    void StartMode13();  // 0x80301200, name descriptive: starts mActionMode 13
+    void UpdateMode6();  // 0x80301DDC, name descriptive: mActionMode 6
+    void UpdateMode8();  // 0x803026F0, name descriptive: mActionMode 8
+    void UpdateMode9();  // 0x80302B84, name descriptive: mActionMode 9
+    void UpdateMode10();  // 0x80302F94, name descriptive: mActionMode 10
+    void UpdateMode11();  // 0x803041C8, name descriptive: mActionMode 11
+    void UpdateMode12();  // 0x80304718, name descriptive: mActionMode 12
+    bool IsWallBeforePlayer();  // 0x80304B40, name descriptive: is one of the two walls between this and the first player
+    void UpdateExplosionRows();  // 0x80304FC0, name descriptive: three rows of explosions
+    void CreateMindows();  // 0x803057A8, name descriptive: debug menu
 
     unsigned char mUnk14B0[0x14];   // +0x14B0, unknown
     int mWallPointIds[2][2];        // +0x14C4, 0x802FCD8C, numbers of the points of mWallEnds

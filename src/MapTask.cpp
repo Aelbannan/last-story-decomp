@@ -26,9 +26,9 @@
 #include <stdio.h>
 #include <string.h>
 
-void MapTask::fn_8049D264(void* listener, void* value) {
+void MapTask::OnChangeEnable(void* listener, void* value) {
     MapTask* map = (MapTask*)listener;
-    map->fn_804A0E18("<all>", **(int**)value);
+    map->SetPartsVisible("<all>", **(int**)value);
 }
 
 int MapTask::fn_8049D2E4(int type, int id, int subId) {
@@ -243,7 +243,7 @@ MapTask::~MapTask() {
     if (MapManager::instance_ != 0) {
         MapManager::instance_->RemoveMap(this);
     }
-    atn::RenderManager::instance_->fn_800BDB40(0);
+    atn::RenderManager::instance_->SetScene(0);
     atn::ModelInstanceEntry::UpdateInstances();
     mCameraFile.Release();
 }
@@ -255,12 +255,12 @@ bool MapTask::Query() {
         }
         mFolder = mMindows.CreateFolder(atn::FileGetLeaf(mMapFile.GetName()).c_str());
         mFolder->AddInt("Brightness", &mBrightness, 0, 3, 1, 0, 0);
-        mFolder->AddBool("Enable", &mEnabled, fn_8049D264, this);
+        mFolder->AddBool("Enable", &mEnabled, OnChangeEnable, this);
         atn::MindowsFolder* folder = mFolder->AddFolder("AreaChange");
         folder->AddInt("Index", &mAreaIndex, 0, 8, 1, 0, 0);
         folder->AddFloat("Blend", &mAreaBlend, 0.0f, 1.0f, 0.01f, 0, 0);
         folder->AddFloat("BlendSpeed", &mAreaBlendSpeed, 0.0f, 1.0f, 0.01f, 0, 0);
-        fn_8049ED90();
+        ReadMapFile();
         mUnk74 = 1;
         if (GetUnk0F4() == 0) {
             atn::RenderConfig::instance_->SetClearColor(mClearColor);
@@ -270,7 +270,7 @@ bool MapTask::Query() {
     if (IsChildTaskAllQueried() && !mCameraFile.IsLoading() && !mAmbientCamera.IsLoading()) {
         if (GameTask::instance_ != 0 && (TownTask::instance_ == 0 || TownTask::instance_ == this) && mType != 5 &&
             mType != 6) {
-            GameTask::instance_->GetCamera().fn_8037DD00();
+            GameTask::instance_->GetCamera().InitParams();
             SetCameraLevel(0, 0, -1, 0);
             float rate = mConfig != 0 ? mConfig->mAmbientCameraRate : 1.0f;
             atn::XSCAObject* xsca = mAmbientCamera.GetXsca();
@@ -282,7 +282,7 @@ bool MapTask::Query() {
             part->SetTaskPause(0);
         }
         for (MapPartsBase* part = mParts; part != 0; part = part->GetNext()) {
-            mBox = mBox.fn_80070C98(part->Slot7(0));
+            mBox = mBox.GetUnion(part->Slot7(0));
             part->Slot5(mFolder);
             if (part->GetType() == 5) {
                 static_cast<MapPartsGimmickLoc*>(part)->SetAreaEffConfig();
@@ -291,7 +291,7 @@ bool MapTask::Query() {
                 mUnk0EC = 1;
             }
         }
-        fn_8049E480();
+        SetPartsScenes();
         mUnk0F0 = atn::RenderConfig::instance_->mDof.mNearEnd;
 
         // All rains of the areas that are mixed need the same number of drops.
@@ -323,14 +323,14 @@ bool MapTask::Query() {
                     area->mRain->SetTaskPause(0);
                 }
             }
-            fn_804A0F80();
+            UpdateArea();
         }
         return true;
     }
     return false;
 }
 
-void MapTask::fn_8049E480() {
+void MapTask::SetPartsScenes() {
     MapPartsArea* areas = GetCurrentArea();
     if (areas == 0) {
         return;
@@ -374,13 +374,13 @@ void MapTask::fn_8049E480() {
 }
 
 void MapTask::LoopExecute() {
-    fn_804A0F80();
+    UpdateArea();
     MapPartsArea* areas = GetCurrentArea();
     if (areas != 0) {
         for (unsigned int i = 0; i < areas->mAreas.size(); i++) {
             MapArea* area = areas->mAreas[i];
             for (unsigned int j = 0; j < area->mModelColors.size(); j++) {
-                MapPartsModel* model = static_cast<MapPartsModel*>(fn_804A0BCC(0, area->mModelColors[j].mNameCrc));
+                MapPartsModel* model = static_cast<MapPartsModel*>(FindParts(0, area->mModelColors[j].mNameCrc));
                 if (model != 0) {
                     model->GetModel().mPose.mColor = area->mModelColors[j].mColor;
                 }
@@ -392,14 +392,14 @@ void MapTask::LoopExecute() {
     }
     if (TownTask::instance_ == 0 && atn::RenderManager::instance_->mScene->mCloudMapOverride == 0) {
         if (atn::RenderManager::instance_->GetMainScene()->GetUnk074() != 0) {
-            atn::RenderManager::instance_->GetMainScene()->GetUnk074()->fn_800C18BC();
+            atn::RenderManager::instance_->GetMainScene()->GetUnk074()->Update();
         }
     }
 }
 
 void MapTask::Draw() {
     if (Config::instance_->mDrawMapBounds != 0) {
-        mBox.fn_8006FE08(0xFF00FFFF);
+        mBox.DrawEdges(0xFF00FFFF);
     }
 }
 
@@ -420,7 +420,7 @@ static int GetRenderConfigUnk398(int type, int id, int subId) {
     return 1;
 }
 
-void MapTask::fn_8049ED90() {
+void MapTask::ReadMapFile() {
     atn::CsvTab csv(mMapFile.GetBuffer(), mMapFile.GetSize());
     if (GetUnk0F4() == 0) {
         atn::RenderManager::instance_->GetMainScene()->SetUnk074(0);
@@ -580,7 +580,7 @@ void MapTask::CreateParts(atn::CsvTab& csv, int update) {
             if (strcmp(csv.GetNextCell(), "OFF") == 0) {
                 scene->mReflect = 0;
             }
-            scene->fn_800C2C20(plane);
+            scene->SetReflectPlane(plane);
         } else if (strcmp(cell, "LIGHT") == 0 && isLocked == 0) {
             if (strcmp(csv.GetNextCell(), "KEY") == 0) {
                 float r = atn::atof(csv.GetNextCell());
@@ -600,20 +600,20 @@ void MapTask::CreateParts(atn::CsvTab& csv, int update) {
             matrix.fn_800BBFE8(csv);
             atn::RenderConfig::instance_->SetColorMatrix(matrix);
         } else if (update != 0 && strcmp(cell, "CMD_DELETE") == 0) {
-            int type = fn_80496A28(csv.GetNextCell());
-            MapPartsBase* part = fn_804A06B4(type, csv.GetNextCell());
+            int type = GetPartType(csv.GetNextCell());
+            MapPartsBase* part = FindParts(type, csv.GetNextCell());
             if (part != 0) {
                 DeleteParts(part);
             }
         } else {
             MapPartsBase* old = 0;
             if (update != 0) {
-                int type = fn_80496A28(cell);
-                old = fn_804A06B4(type, csv.GetNextCell());
+                int type = GetPartType(cell);
+                old = FindParts(type, csv.GetNextCell());
                 csv.Reset();
                 cell = csv.GetNextCell();
             }
-            MapPartsBase* part = fn_80496B3C(this, cell, csv);
+            MapPartsBase* part = CreatePart(this, cell, csv);
             if (part != 0) {
                 AddParts(part);
                 if (part->GetType() == 6) {
@@ -641,19 +641,19 @@ void MapTask::SetCameraLevel(int level, int a, int b, const gs::CameraBox* box) 
     }
     GameCamera& camera = GameTask::instance_->mCamera;
     if (mCameraFile.GetBuffer() != 0) {
-        camera.fn_8037E12C(mCameraFile.GetBuffer(), mCameraFile.GetSize(), level, a);
+        camera.ReadParams(mCameraFile.GetBuffer(), mCameraFile.GetSize(), level, a);
     }
     camera.mCameraBox = box;
     if (b == 1) {
-        camera.fn_80389884(10);
+        camera.SetRestoreMode(10);
     } else if (b == 2) {
-        camera.fn_80389884(11);
+        camera.SetRestoreMode(11);
     } else {
-        camera.fn_80389884(0);
+        camera.SetRestoreMode(0);
     }
 }
 
-void MapTask::fn_804A0580(int show, const atn::Vector3& position) {
+void MapTask::SetHidingPartsVisible(int show, const atn::Vector3& position) {
     for (MapPartsBase* part = mParts; part != 0; part = part->GetNext()) {
         if (show != 0) {
             part->MeltTask();
@@ -663,7 +663,7 @@ void MapTask::fn_804A0580(int show, const atn::Vector3& position) {
     }
 }
 
-MapLocatorInstance* MapTask::fn_804A0614(const std::string& name) {
+MapLocatorInstance* MapTask::FindLocator(const std::string& name) {
     unsigned int crc = atn::crc32(name.c_str());
     for (MapPartsBase* part = mParts; part != 0; part = part->GetNext()) {
         if (part->GetType() == 4) {
@@ -694,7 +694,7 @@ void MapTask::GetBuildings(std::vector<MapLocatorInstance*>& result) {
     }
 }
 
-MapPartsBase* MapTask::fn_804A06B4(int type, const char* fileName) {
+MapPartsBase* MapTask::FindParts(int type, const char* fileName) {
     if (type == -1) {
         return 0;
     }
@@ -719,7 +719,7 @@ MapPartsBase* MapTask::fn_804A06B4(int type, const char* fileName) {
     return 0;
 }
 
-MapPartsBase* MapTask::fn_804A0BCC(int type, unsigned int nameCrc) {
+MapPartsBase* MapTask::FindParts(int type, unsigned int nameCrc) {
     if (type == -1) {
         return 0;
     }
@@ -743,36 +743,36 @@ MapPartsBase* MapTask::fn_804A0BCC(int type, unsigned int nameCrc) {
     return 0;
 }
 
-void MapTask::fn_804A0E18(const char* name, int visible) {
-    fn_804A0E90(atn::crc32(name), visible);
+void MapTask::SetPartsVisible(const char* name, int visible) {
+    SetLocatorVisible(atn::crc32(name), visible);
 }
 
-void MapTask::fn_804A0E90(unsigned int nameCrc, int visible) {
+void MapTask::SetLocatorVisible(unsigned int nameCrc, int visible) {
     for (MapPartsBase* part = mParts; part != 0; part = part->GetNext()) {
         part->Slot9(nameCrc, visible);
     }
 }
 
-void MapTask::fn_804A0EFC(MapPartsArea* area) {
+void MapTask::ChangeArea(MapPartsArea* area) {
     for (unsigned int i = 0; i < mAreas.size(); i++) {
         if (mAreas[i] == area) {
-            fn_804A0F58(i, 1.0f, 0.0f);
+            ChangeArea(i, 1.0f, 0.0f);
             break;
         }
     }
 }
 
-void MapTask::fn_804A0F58(int index, float blend, float speed) {
+void MapTask::ChangeArea(int index, float blend, float speed) {
     if (index < (int)mAreas.size()) {
         mUnk10C = mAreaIndex;
         mAreaIndex = index;
         mAreaBlend = blend;
         mAreaBlendSpeed = speed;
-        fn_804A0F80();
+        UpdateArea();
     }
 }
 
-void MapTask::fn_804A0F80() {
+void MapTask::UpdateArea() {
     MapPartsArea* current = mCurrentArea;
     if (current == 0) {
         return;
@@ -851,7 +851,7 @@ void MapTask::fn_804A0F80() {
             }
             mAreaBlend += mAreaBlendSpeed;
         }
-        fn_8049E480();
+        SetPartsScenes();
     }
     const std::vector<MapArea*>& areas = mCurrentArea->GetAreas();
     for (unsigned int i = 0; i < areas.size(); i++) {
@@ -864,18 +864,18 @@ void MapTask::fn_804A0F80() {
     }
 }
 
-void MapTask::fn_804A1C4C() {
+void MapTask::LoadAreaFromFlags() {
     if (GameTask::instance_ != 0) {
         int index = GameTask::instance_->GetGlobalFlag(0x387);
         unsigned int value = GameTask::instance_->GetGlobalFlag(0x388);
         float blend = (int)(value >> 16) / 10000.0f;
         float speed = (int)(value & 0xFFFF) / 10000.0f;
-        fn_804A0F58(index, blend, speed);
+        ChangeArea(index, blend, speed);
         atn::RenderManager::instance_->mLayers[4]->SetEnabled(GameTask::instance_->GetGlobalFlag(0x38B));
     }
 }
 
-void MapTask::fn_804A1D2C() {
+void MapTask::SaveAreaToFlags() {
     if (GameTask::instance_ != 0) {
         int value = (unsigned int)(10000.0f * mAreaBlend) << 16 | (int)(10000.0f * mAreaBlendSpeed);
         GameTask::instance_->SetGlobalFlag(0x387, mAreaIndex, 0);

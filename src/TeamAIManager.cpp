@@ -132,7 +132,7 @@ void TeamAIManager::GetScriptName(char* name, int id) {
     }
 }
 
-void TeamAIManager::fn_805B3658() {
+void TeamAIManager::CreateTeams() {
     GameScene* scene = GameTask::instance_->mScene;
     mTeams.Destroy();
     mRoot.Clear();
@@ -145,11 +145,11 @@ void TeamAIManager::fn_805B3658() {
         AddChild(&mTeams[i], 0);
     }
     for (int i = 0; i < (int)scene->mUnk148.size(); i++) {
-        mTeams[i].fn_805AE270(3, &scene->mUnk148[i]);
+        mTeams[i].SetTeam(3, &scene->mUnk148[i]);
     }
     int offset = scene->mUnk148.size();
     for (int i = 0; i < (int)scene->mUnk150.size(); i++) {
-        mTeams[offset + i].fn_805AE270(2, &scene->mUnk150[i]);
+        mTeams[offset + i].SetTeam(2, &scene->mUnk150[i]);
     }
 }
 
@@ -160,7 +160,7 @@ TeamAI::TeamAI()
 
 void TeamAIManager::LoopExecute() {
     for (TeamNode* team = mRoot.mUnk04; team != 0; team = team->mNext) {
-        static_cast<TeamAI*>(team)->fn_805B2564();
+        static_cast<TeamAI*>(team)->ExecCommands();
     }
 }
 
@@ -168,7 +168,7 @@ bool TeamAIManager::fn_805B38A0(const TeamAI* team) const {
     return team->mUnk00 == &mRoot;
 }
 
-void TeamAIManager::fn_805B38B8(const gs::ScriptCommand* command) {
+void TeamAIManager::AddMoveCommand(const gs::ScriptCommand* command) {
     const Com028* com = static_cast<const Com028*>(command);
     TeamAI* team = FindTeam(com->mSide, com->mTeamId);
     if (team == 0) {
@@ -191,10 +191,10 @@ void TeamAIManager::fn_805B38B8(const gs::ScriptCommand* command) {
         cmd.mData.mMove.mWarpPoints = FindGroupById(GameTask::instance_->mScene->mWarpPointGroupList, com->mGroupId);
         break;
     }
-    team->fn_805AEA74(cmd);
+    team->AddCommand(cmd);
 }
 
-void TeamAIManager::fn_805B3A6C(const gs::ScriptCommand* command) {
+void TeamAIManager::AddHideCommand(const gs::ScriptCommand* command) {
     const Com028* com = static_cast<const Com028*>(command);
     TeamAI* team = FindTeam(com->mSide, com->mTeamId);
     if (team == 0) {
@@ -217,10 +217,10 @@ void TeamAIManager::fn_805B3A6C(const gs::ScriptCommand* command) {
         cmd.mData.mMove.mWarpPoints = FindGroupById(GameTask::instance_->mScene->mWarpPointGroupList, com->mGroupId);
         break;
     }
-    team->fn_805AEA74(cmd);
+    team->AddCommand(cmd);
 }
 
-void TeamAIManager::fn_805B3C20(const gs::ScriptCommand* command) {
+void TeamAIManager::AddFlagCommand(const gs::ScriptCommand* command) {
     const Com032* com = static_cast<const Com032*>(command);
     TeamAI* team = FindTeam(com->mSide, com->mTeamId);
     if (team == 0) {
@@ -233,10 +233,10 @@ void TeamAIManager::fn_805B3C20(const gs::ScriptCommand* command) {
     cmd.mData.mFlag.mValueType = com->mValueType;
     cmd.mData.mFlag.mValue = com->mValue;
     cmd.mData.mFlag.mOperator = com->mOperator;
-    team->fn_805AEA74(cmd);
+    team->AddCommand(cmd);
 }
 
-void TeamAIManager::fn_805B3CE0(const gs::ScriptCommand* command) {
+void TeamAIManager::AddJoinCommand(const gs::ScriptCommand* command) {
     const Com030* com = static_cast<const Com030*>(command);
     TeamAI* team = FindTeam(com->mSide, com->mTeamId);
     if (team == 0) {
@@ -257,23 +257,23 @@ void TeamAIManager::fn_805B3CE0(const gs::ScriptCommand* command) {
         team->mNext->mPrev = team->mPrev;
     }
     AddChild(team, target);
-    team->fn_805AE3C8();
-    target->fn_805AE3C8();
+    team->FindMembers();
+    target->FindMembers();
 }
 
-void TeamAIManager::fn_805B3E68(const gs::ScriptCommand* command) {
+void TeamAIManager::ResetTeam(const gs::ScriptCommand* command) {
     const Com031* com = static_cast<const Com031*>(command);
     TeamAI* team = FindTeam(com->mSide, com->mTeamId);
     if (team == 0) {
         return;
     }
-    team->fn_805AEAC4();
+    team->ClearCommands();
     for (int i = 0; i < team->mMemberNum; i++) {
         team->mUnk250[i]->mAIData.mUnkD4 = team;
     }
 }
 
-void TeamAIManager::fn_805B3F24(const gs::ScriptCommand* command) {
+void TeamAIManager::AddAimGimmickCommand(const gs::ScriptCommand* command) {
     const Com033* com = static_cast<const Com033*>(command);
     TeamAI* team = FindTeam(com->mSide, com->mTeamId);
     if (team == 0) {
@@ -284,10 +284,10 @@ void TeamAIManager::fn_805B3F24(const gs::ScriptCommand* command) {
     cmd.mData.mAimGimmick.mGimmickId = com->mGimmickId;
     cmd.mData.mAimGimmick.mNo = com->mNo;
     cmd.mData.mAimGimmick.mType = com->mType;
-    team->fn_805AEA74(cmd);
+    team->AddCommand(cmd);
 }
 
-void TeamAIManager::fn_805B3FD4(const gs::ScriptCommand* command) {
+void TeamAIManager::AddAimCharaCommand(const gs::ScriptCommand* command) {
     const Com034* com = static_cast<const Com034*>(command);
     TeamAI* team = FindTeam(com->mSide, com->mTeamId);
     if (team == 0) {
@@ -310,10 +310,10 @@ void TeamAIManager::fn_805B3FD4(const gs::ScriptCommand* command) {
         break;
     }
     cmd.mData.mAimChara.mType = com->mType;
-    team->fn_805AEA74(cmd);
+    team->AddCommand(cmd);
 }
 
-void TeamAIManager::fn_805B40F8(const gs::ScriptCommand* command) {
+void TeamAIManager::AddSetInfoCommand(const gs::ScriptCommand* command) {
     const Com036* com = static_cast<const Com036*>(command);
     TeamAI* team = FindTeam(com->mSide, com->mTeamId);
     if (team == 0) {
@@ -324,7 +324,7 @@ void TeamAIManager::fn_805B40F8(const gs::ScriptCommand* command) {
     cmd.mData.mInfo.mInfo = com->mInfo;
     cmd.mData.mInfo.mValue = com->mValue;
     cmd.mData.mInfo.mType = com->mValueType;
-    team->fn_805B202C(cmd.mData.mInfo);
+    team->ExecSetInfoCommand(cmd.mData.mInfo);
 }
 
 void TeamAIManager::Draw() {
@@ -425,17 +425,17 @@ void TeamAIManager::Draw() {
     curY += lineH;
     curY += 5.0f;
     draw->DrawFont(col1, curY, z, fontSize, fontSize, "HPRatio", 0xD0FFFFAA, true, 1, 0.0f, false);
-    sprintf(buf, "%.2f", team->fn_805AE458());
+    sprintf(buf, "%.2f", team->GetHpRate());
     draw->DrawFont(val1, curY, z, fontSize, fontSize, buf, 0xD0FFFFFF, true, 1, 0.0f, false);
 
     curY += lineH;
     draw->DrawFont(col1, curY, z, fontSize, fontSize, "LdrHPRatio", 0xD0FFFFAA, true, 1, 0.0f, false);
-    sprintf(buf, "%.2f", team->fn_805AE750());
+    sprintf(buf, "%.2f", team->GetLeaderHpRate());
     draw->DrawFont(val1, curY, z, fontSize, fontSize, buf, 0xD0FFFFFF, true, 1, 0.0f, false);
 
     curY += lineH;
     draw->DrawFont(col1, curY, z, fontSize, fontSize, "MbrRatio", 0xD0FFFFAA, true, 1, 0.0f, false);
-    sprintf(buf, "%.2f", team->fn_805AE5EC());
+    sprintf(buf, "%.2f", team->GetMemberRate());
     draw->DrawFont(val1, curY, z, fontSize, fontSize, buf, 0xD0FFFFFF, true, 1, 0.0f, false);
 
     float offsetY = 17.0f;
@@ -451,10 +451,10 @@ void TeamAIManager::Draw() {
         }
     }
 
-    if (team->fn_805AE7B8() > 0) {
+    if (team->GetActiveMemberNum() > 0) {
         for (int i = 0; i < (int)mTeams.size(); i++) {
             TeamAI* other = &mTeams[i];
-            if (team->GetSide() != other->GetSide() && other->fn_805AE7B8() > 0) {
+            if (team->GetSide() != other->GetSide() && other->GetActiveMemberNum() > 0) {
                 CharaTask* const* otherMembers = other->mUnk250;
                 for (int j = 0; j < other->mMemberNum; j++) {
                     atn::Vector3 pos = otherMembers[j]->mPosition;

@@ -34,7 +34,7 @@ public:
     static LemonBucket* SetTask(atn::Task* parent, const gs::GimmickPoint* point);  // 0x8042F7EC
 
 private:
-    void fn_8042FDBC();
+    void CreateLemon();  // 0x8042FDBC, name descriptive
     void UpdateAnime();
     void ResetLemons();
 

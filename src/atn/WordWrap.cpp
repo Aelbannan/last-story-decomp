@@ -3,8 +3,8 @@
 #include "atn/Font.h"
 #include "atn/LineBreak.h"
 
-std::wstring fn_800DFB40(const wchar_t* text, float width, float size, bool proportional, int arg4, float spacing,
-                         atn::WordWrapWidthCallback callback, bool oneCharacter) {
+std::wstring WrapText(const wchar_t* text, float width, float size, bool proportional, int arg4, float spacing,
+                      atn::WordWrapWidthCallback callback, bool oneCharacter) {
     std::wstring result;
     const wchar_t* line = text;
     const wchar_t* next = text;
@@ -54,7 +54,7 @@ std::wstring fn_800DFB40(const wchar_t* text, float width, float size, bool prop
                 if (!oneCharacter) {
                     const wchar_t* current = next - 1;
                     while (--next > line) {
-                        if (fn_800DF22C(next, line)) {
+                        if (CanBreakLine(next, line)) {
                             break;
                         }
                         if (*next == L' ' && next[-1] == L'.') {
@@ -70,7 +70,7 @@ std::wstring fn_800DFB40(const wchar_t* text, float width, float size, bool prop
                     }
                 } else {
                     next--;
-                    if (!fn_800DF22C(next, line)) {
+                    if (!CanBreakLine(next, line)) {
                         next++;
                     }
                 }
@@ -81,7 +81,7 @@ std::wstring fn_800DFB40(const wchar_t* text, float width, float size, bool prop
                 }
                 wchar_t lineFeed = L'\n';
                 result.append(&lineFeed, 1);
-                next = fn_800DFADC(next);
+                next = FindNextLine(next);
                 line = next;
                 x = 0.0f;
             }
@@ -93,9 +93,9 @@ std::wstring fn_800DFB40(const wchar_t* text, float width, float size, bool prop
     return result;
 }
 
-void fn_800E0000(std::vector<std::wstring>& lines, const wchar_t* text, float width, float size, bool proportional,
-                 int arg5, float spacing, atn::WordWrapWidthCallback callback) {
-    std::wstring wrapped = fn_800DFB40(text, width, size, proportional, arg5, spacing, callback, false);
+void WrapTextLines(std::vector<std::wstring>& lines, const wchar_t* text, float width, float size, bool proportional,
+                   int arg5, float spacing, atn::WordWrapWidthCallback callback) {
+    std::wstring wrapped = WrapText(text, width, size, proportional, arg5, spacing, callback, false);
     std::wstring::size_type start = 0;
     for (;;) {
         std::wstring::size_type end = wrapped.find(L'\n', start);

@@ -29,10 +29,10 @@ void Rain::Render(RenderManager* render) {
     if (render->mKind != 8) {
         return;
     }
-    fn_800B1C44(render);
+    DrawDrops(render);
 }
 
-void Rain::fn_800B1C44(RenderManager* render) {
+void Rain::DrawDrops(RenderManager* render) {
     if (mCount <= 0) {
         return;
     }
@@ -94,14 +94,14 @@ void Rain::fn_800B1C44(RenderManager* render) {
     }
 }
 
-void Rain::fn_800B2180() {
+void Rain::CreateDrops() {
     mUnk08.resize(mCount, MEMORY_TAG_6);
     for (int i = 0; i < mCount; i++) {
-        fn_800B257C(&mUnk08[i], true);
+        InitDrop(&mUnk08[i], true);
     }
 }
 
-void Rain::fn_800B23C8(MindowsFolder* folder) {
+void Rain::AddMindows(MindowsFolder* folder) {
     MindowsFolder* sub = folder->AddFolder("RainDrops");
     sub->AddInt("Count", &mCount, 0, mCount, 1, 0, 0);
     sub->AddColorRGBA("Color", &mColor, -255.0f, 255.0f, 0.1f, 0, 0);
@@ -115,7 +115,7 @@ void Rain::fn_800B23C8(MindowsFolder* folder) {
     sub->AddVector3("Area Max", &mBox.mMax, -10000.0f, 10000.0f, 0.1f, 0, 0);
 }
 
-void Rain::fn_800B257C(Drop* drop, bool init) {
+void Rain::InitDrop(Drop* drop, bool init) {
     float x = GetRandom(mBox.mMin.x, mBox.mMax.x);
     float y = mBox.mMax.y;
     float z = GetRandom(mBox.mMin.z, mBox.mMax.z);
@@ -139,7 +139,7 @@ void Rain::fn_800B257C(Drop* drop, bool init) {
     }
 }
 
-void Rain::fn_800B28F8(const Rain* from, const Rain* to, float rate) {
+void Rain::Blend(const Rain* from, const Rain* to, float rate) {
     int count = MAX(from->mCount, to->mCount);  // not used, but compared in the game
     mCount = (int)Lerp((float)from->mCount, (float)to->mCount, rate);
     mCount = mCount < (int)mUnk08.size() ? mCount : (int)mUnk08.size();
@@ -154,7 +154,7 @@ void Rain::fn_800B28F8(const Rain* from, const Rain* to, float rate) {
     mDirection = Lerp(from->mDirection, to->mDirection, rate);
 }
 
-void Rain::fn_800B2D2C() {
+void Rain::Update() {
     for (int i = 0; i < mCount; i++) {
         Drop& drop = mUnk08[i];
         drop.mPosition += mDirection * drop.mSpeed;
@@ -162,14 +162,14 @@ void Rain::fn_800B2D2C() {
         if (dist < drop.mLength) {
             drop.mLength = dist;
             if (dist < 0.1f) {
-                fn_800B257C(&drop, false);
+                InitDrop(&drop, false);
             }
         }
     }
 }
 
 int Rain::VFunc03(const Matrix3x4* matrix, const Vector3* position, const Frustum* frustum, AABB* box) {
-    return frustum->fn_800502A8(mBox);
+    return frustum->IsVisible(mBox);
 }
 
 void Rain::VFunc04(RenderManager* render) {}

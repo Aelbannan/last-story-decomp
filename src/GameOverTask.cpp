@@ -108,7 +108,7 @@ bool GameOverTask::Query() {
 void GameOverTask::fn_80377298() {
     mUnk7C.clear();
     if (GameTask::instance_ != 0 && lbl_8087DCCC != 0) {
-        if (GameTask::instance_ != 0 && GameTask::instance_->fn_803754F0()) {
+        if (GameTask::instance_ != 0 && GameTask::instance_->IsRevisitedDungeon()) {
             mUnk6C = 5;
             for (int i = 0; i < (int)(sizeof(sUnk8074DE88) / sizeof(sUnk8074DE88[0])); i++) {
                 mUnk7C.push_back(sUnk8074DE88[i]);
@@ -174,7 +174,7 @@ void GameOverTask::LoopExecute() {
         case 0:
         case 1:
             if (GameTask::instance_ != 0) {
-                GameTask::instance_->fn_80370F8C(0, GameLoadTask::saveData_, 0);
+                GameTask::instance_->ContinueGame(0, GameLoadTask::saveData_, 0);
             }
             break;
         case 2:
@@ -183,13 +183,13 @@ void GameOverTask::LoopExecute() {
             break;
         case 3:
             if (GameTask::instance_ != 0) {
-                GameTask::instance_->fn_80370F8C(1, GameLoadTask::saveData_, 0);
+                GameTask::instance_->ContinueGame(1, GameLoadTask::saveData_, 0);
             }
             break;
         case 4:
             if (GameTask::instance_ != 0) {
                 GameTask::instance_->SetGlobalFlag(0x1B, 1, 0);
-                GameTask::instance_->fn_80370F8C(0, 0, 1);
+                GameTask::instance_->ContinueGame(0, 0, 1);
             }
             break;
         }
@@ -249,7 +249,7 @@ void GameOverTask::LoopExecute() {
             if (mUnk7C[mUnk78] == 0 || mUnk7C[mUnk78] == 3) {
                 if (mUnk64 != 0) {
                     if (mUnk64->mUnkD60 == 0) {
-                        mUnk64->fn_803B8758(0);
+                        mUnk64->StartReadHeaders(0);
                         mUnk68 = 1;
                     } else {
                         mUnk64->fn_803B3270(0);
@@ -279,7 +279,7 @@ void GameOverTask::LoopExecute() {
     } else if (mUnk70 == 3) {
         bool loadFailed = false;
         if (mUnk68 != 0) {
-            if (mUnk64->fn_803B87A8() == 0) {
+            if (mUnk64->UpdateReadHeaders() == 0) {
                 if (mUnk64->mUnkC84 == 7) {
                     loadFailed = true;
                 } else {
@@ -292,7 +292,7 @@ void GameOverTask::LoopExecute() {
                 loadFailed = true;
             } else {
                 mUnk64->fn_803B2FBC(0);
-                if (GameLoadTask::saveData_->fn_803BE854() != 0) {
+                if (GameLoadTask::saveData_->IsBroken() != 0) {
                     if (GameLoadTask::saveData_ != 0) {
                         delete GameLoadTask::saveData_;
                         GameLoadTask::saveData_ = 0;
@@ -312,15 +312,15 @@ void GameOverTask::LoopExecute() {
                 load->mUnkC84 = 0;
             }
             fn_80377298();
-            lbl_8087F580->fn_804A2F98();
-            lbl_8087F580->fn_804A4300(lbl_8087F1E4->GetText(283));
+            lbl_8087F580->Show();
+            lbl_8087F580->SetWarningMessage(lbl_8087F1E4->GetText(283));
             SetState(4);
             PlaySystemSe(11);
         }
     } else if (mUnk70 == 4) {
         if (lbl_8087F580->mIsInfo6Open == 0) {
-            lbl_8087F580->fn_804A313C();
-            lbl_8087F580->fn_804A2FBC();
+            lbl_8087F580->HideWithoutCursor();
+            lbl_8087F580->Hide();
             SetState(1);
             PlaySystemSe(1);
         }
@@ -385,7 +385,7 @@ void GameOverTask::LoopExecute() {
     mUnk4C->GetVars().SetVariableFloat("hRate", rect.mField0C);
     if (lbl_8087F580 != 0) {
         sprintf(varName, "select_text%02d", cursorIndex);
-        lbl_8087F580->fn_804A5B9C(mUnk48, varName);
+        lbl_8087F580->MarkText(mUnk48, varName);
     }
 
     if (fadeOut) {

@@ -81,7 +81,7 @@
 
 namespace gmk {
 
-void MaterialAlphaRow::fn_803EBC44(atn::CsvTab* csv, atn::Model* model) {
+void MaterialAlphaRow::ReadRow(atn::CsvTab* csv, atn::Model* model) {
     mMaterial = model->FindMaterial(csv->GetNextCell());
     if (mMaterial != 0) {
         mStart = atoi(csv->GetNextCell());
@@ -92,7 +92,7 @@ void MaterialAlphaRow::fn_803EBC44(atn::CsvTab* csv, atn::Model* model) {
     }
 }
 
-void MaterialAlphaRow::fn_803EBD6C(atn::Model* model, const char* name, int start, int duration, float alpha) {
+void MaterialAlphaRow::SetMaterial(atn::Model* model, const char* name, int start, int duration, float alpha) {
     mMaterial = model->FindMaterial(name);
     if (mMaterial != 0) {
         mStart = start;
@@ -103,7 +103,7 @@ void MaterialAlphaRow::fn_803EBD6C(atn::Model* model, const char* name, int star
     }
 }
 
-void MaterialAlphaRow::fn_803EBE74(atn::Model* model) {
+void MaterialAlphaRow::Update(atn::Model* model) {
     if (mMaterial != 0) {
         float frame = model->GetMotionFrame(0);
         float rate;
@@ -131,14 +131,14 @@ void MaterialAlphaRow::fn_803EBE74(atn::Model* model) {
 }
 
 // The caller passes the model as well (0x803F35CC), it is not used.
-void NodeVisibleRow::fn_803EC0A4(atn::CsvTab* csv, atn::Model* model) {
+void NodeVisibleRow::ReadRow(atn::CsvTab* csv, atn::Model* model) {
     mNodeCrc = atn::crc32(csv->GetNextCell());
     mStart = atoi(csv->GetNextCell());
 }
 
-void NodeVisibleRow::fn_803EC0F8(atn::Model* model) {
+void NodeVisibleRow::Update(atn::Model* model) {
     if (mNodeCrc != 0) {
-        model->fn_8009385C(mNodeCrc, model->GetMotionFrame(0) <= mStart, 1, 0);
+        model->SetNodeTreeVisibleCrc(mNodeCrc, model->GetMotionFrame(0) <= mStart, 1, 0);
     }
 }
 
@@ -397,13 +397,13 @@ GimmickCommon::GimmickCommon(atn::Task* parent, int id, int no)
         mId *= 1000;
     }
     if (GimmickManager::instance_ != 0) {
-        GimmickManager::instance_->fn_803EE3F0(this);
+        GimmickManager::instance_->AddGimmick(this);
     }
 }
 
 GimmickCommon::~GimmickCommon() {
     if (GimmickManager::instance_ != 0) {
-        GimmickManager::instance_->fn_803EE41C(this);
+        GimmickManager::instance_->RemoveGimmick(this);
     }
 }
 
@@ -500,7 +500,7 @@ int GimmickCommon::CheckCommonState() {
             Slot7();
             mLoadState = 3;
             if (GimmickManager::instance_ != 0 && Config::instance_->mEnableMindows != 0 && TownTask::instance_ == 0) {
-                Slot25(GimmickManager::instance_->fn_803EEE44(mKind));
+                Slot25(GimmickManager::instance_->GetMindowsFolder(mKind));
             }
             if (mStateCommand != 0) {
                 mStateCommand->SetTaskPause(0);
@@ -634,7 +634,7 @@ void GimmickCommon::ApplyLightMap(atn::ModelBase* model) {
                 if (strstr(model->GetName(), csv.GetNextCell()) != 0) {
                     atn::Vector2 offset(-1.0f * param.mLightMapOffset.x / param.mLightMapScale,
                                         1.0f - (param.mLightMapOffset.y + param.mLightMapScale) / param.mLightMapScale);
-                    model->fn_800954DC(mLightMap, offset, param.mLightMapScale);
+                    model->SetProjectedTexture(mLightMap, offset, param.mLightMapScale);
                     return;
                 }
             }

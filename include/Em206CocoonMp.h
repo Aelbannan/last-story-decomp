@@ -51,24 +51,24 @@ public:
         short mUnk0E;  // +0x0E, mUnk1520
     };
 
-    void fn_802BC4EC(float power, const atn::Vector3& rotation, float speed);  // turns and moves
-    void fn_802BD118();                                                        // moves to the target
-    void fn_802BD480();                                                        // starts the next action
-    void fn_802BDA04();                                                        // colours of the materials
+    void TurnAndMove(float power, const atn::Vector3& rotation, float speed);  // 0x802BC4EC, name descriptive: turns and moves
+    void MoveToTarget();                                                       // 0x802BD118, name descriptive: moves to the target
+    void SelectAction();                                                       // 0x802BD480, name descriptive: starts the next action
+    void UpdateMaterialColor();                                                // 0x802BDA04, name descriptive: colours of the materials
     void fn_802BDFA0();
     // One function for each value of mActionMode.
-    void fn_802BE0FC();  // 6
-    void fn_802BE180();  // 8
-    void fn_802BE2A0();  // 9
-    void fn_802BE7EC();  // 10
-    void fn_802BE9C8();  // 11
-    void fn_802BEAEC();  // 12
-    void fn_802BEE44();  // 13
-    void fn_802BF5C0();  // 14
-    void fn_802C0058();  // 15
-    void fn_802C0458();  // 16
-    void fn_802C06B4();  // 17
-    void fn_802C0738();  // 18
+    void UpdateAction6();  // 0x802BE0FC, name descriptive: 6
+    void UpdateAction8();  // 0x802BE180, name descriptive: 8
+    void UpdateAction9();  // 0x802BE2A0, name descriptive: 9
+    void UpdateAction10();  // 0x802BE7EC, name descriptive: 10
+    void UpdateAction11();  // 0x802BE9C8, name descriptive: 11
+    void UpdateAction12();  // 0x802BEAEC, name descriptive: 12
+    void UpdateAction13();  // 0x802BEE44, name descriptive: 13
+    void UpdateAction14();  // 0x802BF5C0, name descriptive: 14
+    void UpdateAction15();  // 0x802C0058, name descriptive: 15
+    void UpdateAction16();  // 0x802C0458, name descriptive: 16
+    void UpdateAction17();  // 0x802C06B4, name descriptive: 17
+    void UpdateAction18();  // 0x802C0738, name descriptive: 18
 
     // Inlined at every use; the names are descriptive.
     void ResetAction(int action);

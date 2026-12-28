@@ -32,7 +32,7 @@ ControlUseSkill::ControlUseSkill(CharaTask* owner, const db::Skill* skill, Chara
         mUnk0C = target;
     }
     if (mOwner->mHide) {
-        mOwner->fn_801539E0();
+        mOwner->EndHide();
     }
 }
 

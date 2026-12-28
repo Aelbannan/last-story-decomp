@@ -26,12 +26,12 @@ public:
     virtual void DamagedSub(AttackInfo& info);      // slot 14 0x80334A64
     virtual bool IsEnableKyoro() const;             // slot 47 0x80334AB0
 
-    // Names unknown.
-    void fn_803338D8();  // 0x803338D8, reads mParamFile
-    void fn_80333C40();  // 0x80333C40, starts the tackle
-    void fn_80333D68();  // 0x80333D68, the tackle
-    void fn_803342EC();  // 0x803342EC, starts the press
-    void fn_80334460();  // 0x80334460, the press: a jump onto the target
+    // Names unknown or descriptive.
+    void ReadParameter();  // 0x803338D8, name descriptive, reads mParamFile
+    void StartTackle();  // 0x80333C40, name descriptive, starts the tackle
+    void UpdateTackle();  // 0x80333D68, name descriptive, the tackle
+    void StartPress();   // 0x803342EC, name descriptive, starts the press
+    void UpdatePress();  // 0x80334460, name descriptive, the press: a jump onto the target
 
     // Inlined where an action ends; the name is descriptive.
     void FinishAction();

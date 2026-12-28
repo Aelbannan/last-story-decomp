@@ -49,7 +49,7 @@ void BattleEffSeFiles::fn_800EF3EC() {
     }
 }
 
-void fn_800EF588(int mapType, int mapId) {
+void CreateBattleEffSe(int mapType, int mapId) {
     if (sUnk8087F030 != 0) {
         delete[] sUnk8087F030;
         sUnk8087F030 = 0;
@@ -57,11 +57,11 @@ void fn_800EF588(int mapType, int mapId) {
     }
     sUnk8087D968 = mapType;
     sUnk8087F038 = mapId;
-    sUnk8087F034 = fn_80207C00();
+    sUnk8087F034 = GetBattleEffSeNum();
     sUnk8087F030 = new (MEMORY_TAG_1, "", "", 0) BattleEffSeFiles[sUnk8087F034];
     for (unsigned int i = 0; i < sUnk8087F034; i++) {
         BattleEffSeFiles& file = sUnk8087F030[i];
-        file.mData = fn_80207C08(i);
+        file.mData = GetBattleEffSeByIndex(i);
         if (sUnk8087D968 == 1 && file.mData->mUsedInTown == 0) {
             continue;
         }
@@ -72,7 +72,7 @@ void fn_800EF588(int mapType, int mapId) {
     }
 }
 
-void fn_800EF8DC() {
+void DeleteBattleEffSe() {
     if (sUnk8087F030 != 0) {
         delete[] sUnk8087F030;
         sUnk8087F030 = 0;
@@ -80,7 +80,7 @@ void fn_800EF8DC() {
     }
 }
 
-int fn_800EF91C() {
+int IsLoadingBattleEffSe() {
     for (unsigned int i = 0; i < sUnk8087F034; i++) {
         BattleEffSeFiles& file = sUnk8087F030[i];
         if (file.IsLoading()) {
@@ -90,7 +90,7 @@ int fn_800EF91C() {
     return 0;
 }
 
-void fn_800EFA18(int mapType, int mapId) {
+void ChangeBattleEffSeMap(int mapType, int mapId) {
     if (sUnk8087D968 == mapType && sUnk8087F038 == mapId) {
         return;
     }
@@ -113,7 +113,7 @@ void fn_800EFA18(int mapType, int mapId) {
     }
 }
 
-BattleEffSeFiles* fn_800EFB78(int id) {
+BattleEffSeFiles* FindBattleEffSe(int id) {
     for (unsigned int i = 0; i < sUnk8087F034; i++) {
         if (id == sUnk8087F030[i].mData->mId) {
             return &sUnk8087F030[i];
@@ -123,7 +123,7 @@ BattleEffSeFiles* fn_800EFB78(int id) {
 }
 
 const atn::EfpFile* BattleEffSe::GetApplyEfp(int id) {
-    BattleEffSeFiles* file = fn_800EFB78(id);
+    BattleEffSeFiles* file = FindBattleEffSe(id);
     if (file != 0 && !file->mApplyEfp.IsLoading() && file->mApplyEfp.mHandle.GetName() != 0) {
         return &file->mApplyEfp;
     }
@@ -131,7 +131,7 @@ const atn::EfpFile* BattleEffSe::GetApplyEfp(int id) {
 }
 
 const atn::EfpFile* BattleEffSe::GetLoopEfp(int id) {
-    BattleEffSeFiles* file = fn_800EFB78(id);
+    BattleEffSeFiles* file = FindBattleEffSe(id);
     if (file != 0 && !file->mLoopEfp.IsLoading() && file->mLoopEfp.mHandle.GetName() != 0) {
         return &file->mLoopEfp;
     }
@@ -139,7 +139,7 @@ const atn::EfpFile* BattleEffSe::GetLoopEfp(int id) {
 }
 
 const atn::EffFile* BattleEffSe::GetBulletEff(int id) {
-    BattleEffSeFiles* file = fn_800EFB78(id);
+    BattleEffSeFiles* file = FindBattleEffSe(id);
     if (file != 0 && !file->mBulletEff.IsLoading() && file->mBulletEff.mField00 != 0) {
         return &file->mBulletEff;
     }
@@ -147,15 +147,15 @@ const atn::EffFile* BattleEffSe::GetBulletEff(int id) {
 }
 
 const atn::EfpFile* BattleEffSe::GetExplodeEfp(int id) {
-    BattleEffSeFiles* file = fn_800EFB78(id);
+    BattleEffSeFiles* file = FindBattleEffSe(id);
     if (file != 0 && !file->mExplodeEfp.IsLoading() && file->mExplodeEfp.mField00 != 0) {
         return &file->mExplodeEfp;
     }
     return 0;
 }
 
-const char* fn_800EFE3C(int id) {
-    BattleEffSeFiles* file = fn_800EFB78(id);
+const char* GetApplySe(int id) {
+    BattleEffSeFiles* file = FindBattleEffSe(id);
     if (file != 0) {
         return file->mData->mApplySe;
     }
@@ -163,15 +163,15 @@ const char* fn_800EFE3C(int id) {
 }
 
 const char* fn_800EFEA0(int id) {
-    BattleEffSeFiles* file = fn_800EFB78(id);
+    BattleEffSeFiles* file = FindBattleEffSe(id);
     if (file != 0) {
         return file->mData->mLoopSe;
     }
     return 0;
 }
 
-const char* fn_800EFF04(int id) {
-    BattleEffSeFiles* file = fn_800EFB78(id);
+const char* GetShotSe(int id) {
+    BattleEffSeFiles* file = FindBattleEffSe(id);
     if (file != 0) {
         return file->mData->mBulletSe;
     }

@@ -33,9 +33,9 @@ SkillEffect::SkillEffect()
 SkillEffect::~SkillEffect() {}
 
 // 0x805989A8
-void SkillEffect::fn_805989A8(const db::SkillBase* skill, CharaTask* owner, CharaTask* target,
-                              const atn::Vector3& position, const atn::Vector3& rotation, float scale,
-                              boost::function<void(SkillEffect*)> callback) {
+void SkillEffect::Start(const db::SkillBase* skill, CharaTask* owner, CharaTask* target,
+                        const atn::Vector3& position, const atn::Vector3& rotation, float scale,
+                        boost::function<void(SkillEffect*)> callback) {
     if (skill == 0) {
         return;
     }
@@ -43,7 +43,7 @@ void SkillEffect::fn_805989A8(const db::SkillBase* skill, CharaTask* owner, Char
     mSkill = static_cast<const db::Skill*>(skill);
     mOwner = owner;
     if (owner != 0) {
-        owner->fn_8017639C(this);
+        owner->AddSkillEffect(this);
     }
     mTarget = target;
     mRadius = mSkill->mEffect.mRadius;
@@ -70,7 +70,7 @@ void SkillEffect::fn_805989A8(const db::SkillBase* skill, CharaTask* owner, Char
     UpdateMatrix();
 
     mUnk080 = *skill;
-    if (fn_8021A960(mSkill) || fn_8021A984(mSkill)) {
+    if (IsSkillType4(mSkill) || IsSkillType5(mSkill)) {
         mUnk080.mEffect.mDuration = mSkill->mEffect.mDuration;
         for (int i = 0; i < 4; i++) {
             int v = mUnk080.mParamRates[i];
@@ -131,10 +131,10 @@ void SkillEffect::Finish() {
     }
     atn::EffectManager::instance_->GroupClear(this, mSkill->mId, 1);
     mSound.Stop(30, 0);
-    fn_8059A200(0);
+    ClearEff(0);
     mState = 3;
     if (mOwner != 0) {
-        mOwner->fn_801763E0(this);
+        mOwner->RemoveSkillEffect(this);
         if (mSkill->mId == 6004) {
             mOwner->RemoveBufferedSkill(mSkill, mOwner);
         }
@@ -147,11 +147,11 @@ void SkillEffect::Finish() {
 }
 
 // 0x80599458
-void SkillEffect::fn_80599458(int a) {
+void SkillEffect::Update(int a) {
     if (mState == 0) {
         mState = 1;
         const atn::EfpFile* effect = BattleEffSe::GetLoopEfp(mSkill->mEffectId);
-        float scale = fn_80599FB8(1);
+        float scale = GetEfpScale(1);
         switch (mSkill->mUnk02) {
             case 0:
             case 1:
@@ -194,7 +194,7 @@ void SkillEffect::fn_80599458(int a) {
             case 7:
                 break;
         }
-        const char* se1 = fn_800EFE3C(mSkill->mEffectId);
+        const char* se1 = GetApplySe(mSkill->mEffectId);
         const char* se2 = fn_800EFEA0(mSkill->mEffectId);
         atn::SE::Play(se1, mPosition, 1.0f, 0, -1);
         mSound = atn::SE::Play(se2, mPosition, 1.0f, 0, -1);
@@ -253,14 +253,14 @@ void SkillEffect::fn_80599458(int a) {
 }
 
 // 0x80599C70
-void SkillEffect::fn_80599C70() {
+void SkillEffect::Draw() {
     if (!IsActive()) {
         return;
     }
 }
 
 // 0x80599C94
-bool SkillEffect::fn_80599C94(const CharaTask* chara) const {
+bool SkillEffect::IsTarget(const CharaTask* chara) const {
     const db::SkillBase* skill = mSkill;
     if (fn_8059A268()) {
         skill = &mUnk080;
@@ -282,11 +282,11 @@ bool SkillEffect::fn_80599C94(const CharaTask* chara) const {
 }
 
 // 0x80599D64
-bool SkillEffect::fn_80599D64(const CharaTask* chara, int checkSide) const {
+bool SkillEffect::IsInside(const CharaTask* chara, int checkSide) const {
     if (mState != 1) {
         return false;
     }
-    if (checkSide != 0 && !fn_80599C94(chara)) {
+    if (checkSide != 0 && !IsTarget(chara)) {
         return false;
     }
     const db::SkillBase* skill = mSkill;
@@ -311,7 +311,7 @@ bool SkillEffect::fn_80599D64(const CharaTask* chara, int checkSide) const {
 }
 
 // 0x80599FB8
-float SkillEffect::fn_80599FB8(int a) const {
+float SkillEffect::GetEfpScale(int a) const {
     float scale = 1.0f;
     if (a == 0 || (15.0f <= mRadius && mRadius <= 150.0f)) {
         scale = mRadius / 15.0f;
@@ -321,7 +321,7 @@ float SkillEffect::fn_80599FB8(int a) const {
 }
 
 // 0x8059A000
-void SkillEffect::fn_8059A000(const atn::Vector3& position) {
+void SkillEffect::PlayLoopEfp(const atn::Vector3& position) {
     if (mSkill == 0) {
         return;
     }
@@ -333,7 +333,7 @@ void SkillEffect::fn_8059A000(const atn::Vector3& position) {
 }
 
 // 0x8059A0B8
-void SkillEffect::fn_8059A0B8(const atn::EffFile* eff) {
+void SkillEffect::PlayEff(const atn::EffFile* eff) {
     if (mUnk7C != 0) {
         return;
     }
@@ -355,7 +355,7 @@ void SkillEffect::fn_8059A0B8(const atn::EffFile* eff) {
 }
 
 // 0x8059A200
-void SkillEffect::fn_8059A200(int a) {
+void SkillEffect::ClearEff(int a) {
     if (mUnk7C != 0) {
         atn::EffectManager::instance_->mDisableCallback = 1;
         atn::EffectManager::instance_->GroupClear(&mMatrix, 1, a == 0);

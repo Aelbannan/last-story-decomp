@@ -47,21 +47,21 @@ public:
     virtual void vfunc63() {}                             // slot 63 0x802D7100
     virtual void vfunc64() {}                             // slot 64 0x802D70FC
 
-    void fn_802D3370();         // carries out mPhase and mState
-    int fn_802D3C74();          // chooses the next attack; 0 when the state ends
-    int fn_802D404C();          // waits while it is hidden; 0 when the state ends
-    void fn_802D4238();         // action 7: disappears
-    void fn_802D4378();         // action 8: attacks the place of the target
-    void fn_802D4628();         // action 9: absorbs the characters of mAbsorbCharas
+    void UpdatePhase();         // 0x802D3370, name descriptive: carries out mPhase and mState
+    int SelectAttack();         // 0x802D3C74, name descriptive: chooses the next attack; 0 when the state ends
+    int UpdateHiddenWait();     // 0x802D404C, name descriptive: waits while it is hidden; 0 when the state ends
+    void UpdateDisappear();     // 0x802D4238, name descriptive: action 7: disappears
+    void UpdateShadesAttack();  // 0x802D4378, name descriptive: action 8: attacks the place of the target
+    void UpdateAbsorb();        // 0x802D4628, name descriptive: action 9: absorbs the characters of mAbsorbCharas
     int GetActionTimer() const { return mActionTimer; }  // inlined in 0x802D4628
-    void fn_802D4E9C();         // action 11: roars
-    void fn_802D5020();         // action 12: calls other enemies
-    void fn_802D5674(int no);   // appears at an element of mAppearPoint
-    void fn_802D57B8();         // starts the death
-    void fn_802D5D18(int a);    // turns friends into shades; the argument is not used
-    int fn_802D6004();          // collects the characters to absorb
-    void fn_802D67F8(int phase);  // brings back the characters of mReinforceChara
-    int fn_802D7058();          // is no shade left
+    void UpdateRoar();          // 0x802D4E9C, name descriptive: action 11: roars
+    void UpdateCallEnemies();   // 0x802D5020, name descriptive: action 12: calls other enemies
+    void AppearAtPoint(int no);  // 0x802D5674, name descriptive: appears at an element of mAppearPoint
+    void StartDeath();          // 0x802D57B8, name descriptive: starts the death
+    void ChangeFriendsToShades(int a);  // 0x802D5D18, name descriptive: turns friends into shades; the argument is not used
+    int CollectAbsorbTargets();  // 0x802D6004, name descriptive: collects the characters to absorb
+    void ReviveReinforcements(int phase);  // 0x802D67F8, name descriptive: brings back the characters of mReinforceChara
+    int IsAllShadesDead();  // 0x802D7058, name descriptive: is no shade left
 
     // Inlined at every use, names descriptive.
     void SetAction(int mode);

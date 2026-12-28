@@ -42,7 +42,7 @@ PackFile::PackFile(const char* name, const char* headerName, int flags)
         mEntryCount = 0;
         mEntries = 0;
     } else {
-        mHeader.fn_80473FCC(headerName);
+        mHeader.LoadRequestWait(headerName);
         mHeaderLoaded = 1;
         if (mHeader.GetBuffer() == 0 || mHeader.GetSize() == 0) {
             mEntryCount = 0;
@@ -60,7 +60,7 @@ PackFile::PackFile(const char* name, const char* headerName, int flags)
     }
 }
 
-int PackFile::fn_8046FBB0(const char* name) const {
+int PackFile::FindEntry(const char* name) const {
     if (mHeaderLoaded == 0 || mEntryCount == 0) {
         return -1;
     }
@@ -119,7 +119,7 @@ void PackFile::LoadDirectory() {
     mHasDirectory = 1;
 }
 
-int PackFile::fn_8046FD7C(FileList* list, const char* path, const char* extension, unsigned int flags) {
+int PackFile::ListFiles(FileList* list, const char* path, const char* extension, unsigned int flags) {
     int count = 0;
     if (mHasDirectory != 0 && mDirectory.GetBuffer() != 0) {
         if (path[0] == '/') {
@@ -161,7 +161,7 @@ int PackFile::fn_8046FD7C(FileList* list, const char* path, const char* extensio
                 if (flags & 1) {
                     char subPath[0x100];
                     sprintf(subPath, "%s/%s", path, name);
-                    count += fn_8046FD7C(list, subPath, extension, flags);
+                    count += ListFiles(list, subPath, extension, flags);
                 }
             }
             int all = extension == 0;
@@ -178,25 +178,25 @@ int PackFile::fn_8046FD7C(FileList* list, const char* path, const char* extensio
     return count;
 }
 
-void PackFile::fn_80470198() {
+void PackFile::LoadWait() {
     mRefCount++;
     if (mData.GetState() == 0 || mData.GetState() == 4) {
-        mData.fn_80473FCC(mName.c_str());
+        mData.LoadRequestWait(mName.c_str());
     }
 }
 
-void PackFile::fn_804701F8() {
+void PackFile::Load() {
     mRefCount++;
     if (mData.GetState() == 0 || mData.GetState() == 4) {
         mData.VFunc01(mName.c_str());
     }
 }
 
-int PackFile::fn_80470264() {
+int PackFile::IsLoading() {
     return mData.IsLoading() || mHeaderLoaded == 0;
 }
 
-int PackFile::fn_804702BC() {
+int PackFile::UpdateHeader() {
     if (mHeaderLoaded == 0) {
         if (!mHeader.IsLoading()) {
             mHeaderLoaded = 1;

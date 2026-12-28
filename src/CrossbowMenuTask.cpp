@@ -54,11 +54,11 @@ bool CrossbowMenuTask::Query() {
     mUnk48->SetTaskPause(0);
     mUnk48->SetTimerStep(0.0f);
     mUnk48->SetLoop(0);
-    fn_801E9544();
+    MakeItemList();
     return true;
 }
 
-void CrossbowMenuTask::fn_801E9544() {
+void CrossbowMenuTask::MakeItemList() {
     mUnk158 = GameTask::instance_->GetGlobalFlag(0x6D);
     if (mUnk158 == 0) {
         mUnk158 = 101;
@@ -67,7 +67,7 @@ void CrossbowMenuTask::fn_801E9544() {
     }
     mItemIds.clear();
     mUnk160 = 1;
-    const ArrowSet* arrowSet = fn_8020787C(GameTask::instance_->GetGlobalFlag(0x64));
+    const ArrowSet* arrowSet = GetArrowSet(GameTask::instance_->GetGlobalFlag(0x64));
     if (arrowSet == 0 || arrowSet->mItemIds.size() == 0) {
         mItemIds.push_back(mUnk158);
         for (int i = 0; i < db::GetSkillNum(); i++) {
@@ -94,13 +94,13 @@ void CrossbowMenuTask::fn_801E9544() {
     }
 }
 
-void CrossbowMenuTask::fn_801E97DC() {
+void CrossbowMenuTask::ResetCursor() {
     mUnk150 = 0;
 }
 
 void CrossbowMenuTask::LoopExecute() {
     if (mUnk154 != 0) {
-        fn_801E9544();
+        MakeItemList();
         mUnk154 = 0;
     }
     int count = 1;
@@ -138,25 +138,25 @@ void CrossbowMenuTask::Draw() {
     }
     if (mUnk15C == 2) {
         MoveSelection(-1, 0);
-        fn_801E9B84(mUnk150, 1);
+        SetArrowSlot(mUnk150, 1);
         MoveSelection(1, 0);
-        fn_801E9B84(mUnk150, 2);
+        SetArrowSlot(mUnk150, 2);
         MoveSelection(1, 0);
-        fn_801E9B84(mUnk150, 3);
+        SetArrowSlot(mUnk150, 3);
         MoveSelection(1, 0);
-        fn_801E9B84(mUnk150, 4);
+        SetArrowSlot(mUnk150, 4);
         MoveSelection(-1, 0);
         MoveSelection(-1, 0);
     } else {
         MoveSelection(-1, 0);
         MoveSelection(-1, 0);
-        fn_801E9B84(mUnk150, 1);
+        SetArrowSlot(mUnk150, 1);
         MoveSelection(1, 0);
-        fn_801E9B84(mUnk150, 2);
+        SetArrowSlot(mUnk150, 2);
         MoveSelection(1, 0);
-        fn_801E9B84(mUnk150, 3);
+        SetArrowSlot(mUnk150, 3);
         MoveSelection(1, 0);
-        fn_801E9B84(mUnk150, 4);
+        SetArrowSlot(mUnk150, 4);
         MoveSelection(-1, 0);
     }
     if (mUnk160 != 0) {
@@ -169,7 +169,7 @@ void CrossbowMenuTask::Draw() {
     }
 }
 
-void CrossbowMenuTask::fn_801E9B84(int index, int slot) {
+void CrossbowMenuTask::SetArrowSlot(int index, int slot) {
     wchar_t nameBuf[64];
     char arrowName[64];
     char arrowNum[64];
@@ -186,7 +186,7 @@ void CrossbowMenuTask::fn_801E9B84(int index, int slot) {
         return;
     }
     int num = Inventory::instance_->GetItemNum(mItemIds[index]);
-    ArrowIcon icon = fn_801EA11C(item);
+    ArrowIcon icon = GetArrowIcon(item);
     mUnk48->GetVars().SetVariableFloat(showIcon, icon.mIndex < 0 ? 0.0f : 1.0f);
     mUnk48->GetVars().SetVariableFloat(iconIndex, (float)icon.mIndex);
     mUnk48->SetVColorRGB(iconColor, 255.0f * icon.mColor.r, 255.0f * icon.mColor.g, 255.0f * icon.mColor.b);
@@ -221,7 +221,7 @@ void CrossbowMenuTask::fn_801E9B84(int index, int slot) {
     mUnk48->SetVString(arrowNum, numStr);
 }
 
-void CrossbowMenuTask::fn_801E9EA4() {
+void CrossbowMenuTask::Open() {
     mUnk154 = 1;
     mUnk48->SetTimer(0.0f);
     mUnk48->SetTimerStep(1.0f);
@@ -265,7 +265,7 @@ void CrossbowMenuTask::MoveSelection(int step, int animate) {
     mUnk150 = 0;
 }
 
-int CrossbowMenuTask::fn_801EA01C() const {
+int CrossbowMenuTask::GetSelectedSkillId() const {
     int skillId = -1;
     int itemId = mItemIds[mUnk150];
     if (itemId != 0 && Inventory::instance_->GetItemNum(itemId) > 0) {
@@ -278,7 +278,7 @@ int CrossbowMenuTask::fn_801EA01C() const {
     return skillId;
 }
 
-void CrossbowMenuTask::fn_801EA0B4() {
+void CrossbowMenuTask::UseSelectedArrow() {
     int itemId = mItemIds[mUnk150];
     if (itemId != 0) {
         const db::Item* item = db::GetItem(itemId);
@@ -288,7 +288,7 @@ void CrossbowMenuTask::fn_801EA0B4() {
     }
 }
 
-CrossbowMenuTask::ArrowIcon CrossbowMenuTask::fn_801EA11C(const db::Item* item) {
+CrossbowMenuTask::ArrowIcon CrossbowMenuTask::GetArrowIcon(const db::Item* item) {
     if (item != 0) {
         if (item->mId == 0x69) {
             return sUnk80782900[1];

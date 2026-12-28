@@ -18,7 +18,7 @@ namespace atn {
 
 namespace {
 
-// Kinds of parts, first argument of D2A_Data::fn_801EF36C.
+// Kinds of parts, first argument of D2A_Data::AddPart.
 enum PartType {
     PART_TEXTURE = 0,
     PART_MESSAGE = 1,
@@ -35,7 +35,7 @@ struct LoadContext {
     D2A_Data* mData;                  // +0x00
     D2A_Manager::TextTable* mTexts;   // +0x04
     int mVersion;                     // +0x08
-    int mLoadTexture;                 // +0x0C: second argument of D2A_Texture::fn_801FD5A0
+    int mLoadTexture;                 // +0x0C: second argument of D2A_Texture::LoadTexture
 };
 
 class LoadReader {
@@ -166,9 +166,9 @@ void Read(Reader& reader, const char* name, D2A_Texture& texture) {
     ReadFormula(reader, data, offset, texture.mMaskUvFormulas[1]);
     ReadFormula(reader, data, offset, texture.mMaskUvFormulas[2]);
     ReadFormula(reader, data, offset, texture.mMaskUvFormulas[3]);
-    texture.fn_801FD5A0(file.c_str(), reader.GetContext()->mLoadTexture);
+    texture.LoadTexture(file.c_str(), reader.GetContext()->mLoadTexture);
     if ((texture.mField10 & 8) == 8) {
-        texture.fn_801FDA20(mask.c_str(), reader.GetContext()->mLoadTexture);
+        texture.LoadMask(mask.c_str(), reader.GetContext()->mLoadTexture);
     }
 }
 
@@ -246,7 +246,7 @@ inline void LoadReader::Read(const char* name, T& value) {
 
 }  // namespace
 
-int fn_801FFA04(const char* file, unsigned int size, D2A_Data* data, D2A_Manager::TextTable* texts, int loadTexture) {
+int ReadLayout(const char* file, unsigned int size, D2A_Data* data, D2A_Manager::TextTable* texts, int loadTexture) {
     LoadReader reader(file, size);
     LoadContext context;
     context.mData = data;
@@ -269,7 +269,7 @@ int fn_801FFA04(const char* file, unsigned int size, D2A_Data* data, D2A_Manager
     if (context.mVersion >= 0x514) {
         reader.Read(windowNum);
     }
-    data->fn_801EF15C(textureNum, messageNum, frameNum, lineNum, referenceNum, windowNum);
+    data->ReserveParts(textureNum, messageNum, frameNum, lineNum, referenceNum, windowNum);
 
     if (context.mVersion >= 0x578) {
         float value = 0.0f;
@@ -333,22 +333,22 @@ int fn_801FFA04(const char* file, unsigned int size, D2A_Data* data, D2A_Manager
         reader.Read(index);
         switch (type) {
         case PART_TEXTURE:
-            reader.Read("Texture", *(D2A_Texture*)data->fn_801EF36C(type, index));
+            reader.Read("Texture", *(D2A_Texture*)data->AddPart(type, index));
             break;
         case PART_MESSAGE:
-            ReadPart(reader, *(D2A_Message*)data->fn_801EF36C(type, index));
+            ReadPart(reader, *(D2A_Message*)data->AddPart(type, index));
             break;
         case PART_FRAME:
-            ReadPart(reader, *(D2A_Frame*)data->fn_801EF36C(type, index));
+            ReadPart(reader, *(D2A_Frame*)data->AddPart(type, index));
             break;
         case PART_LINE:
-            ReadPart(reader, *(D2A_Line*)data->fn_801EF36C(type, index));
+            ReadPart(reader, *(D2A_Line*)data->AddPart(type, index));
             break;
         case PART_WINDOW:
-            ReadPart(reader, *(D2A_Window*)data->fn_801EF36C(type, index));
+            ReadPart(reader, *(D2A_Window*)data->AddPart(type, index));
             break;
         case PART_REFERENCE:
-            ReadPart(reader, *(D2A_Reference*)data->fn_801EF36C(type, index));
+            ReadPart(reader, *(D2A_Reference*)data->AddPart(type, index));
             break;
         }
     }
@@ -361,7 +361,7 @@ int fn_801FFA04(const char* file, unsigned int size, D2A_Data* data, D2A_Manager
         if ((PartType)data->mChildren[i]->mField08 == PART_REFERENCE) {
             D2A_Reference* reference = (D2A_Reference*)data->mChildren[i];
             for (unsigned int j = 0; j < reference->mParts.size(); j++) {
-                D2A_Common* child = data->fn_801EFA38((unsigned int)reference->mParts[j]);
+                D2A_Common* child = data->FindPartByIndex((unsigned int)reference->mParts[j]);
                 reference->mParts[j] = child;
                 child->SetParent(reference);
             }

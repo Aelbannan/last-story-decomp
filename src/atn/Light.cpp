@@ -15,10 +15,10 @@ Light::Light()
       mColor(0.0f, 0.0f, 0.0f, 0.0f) {}
 
 Light::Light(LightChunk* chunk) : mChunk(chunk), mType(chunk->mType) {
-    fn_80079280(0.0f);
+    SetFrame(0.0f);
 }
 
-void Light::fn_800790D0(const Vector3& direction, const Color& color) {
+void Light::SetDirectional(const Vector3& direction, const Color& color) {
     mType = 1;
     mDirection = direction.GetNormalize();
     mPosition = direction * -9999.0f;
@@ -26,7 +26,7 @@ void Light::fn_800790D0(const Vector3& direction, const Color& color) {
     mDistAttnFn = GX_DA_OFF;
 }
 
-void Light::fn_800791B4(const Vector3& position, float radius, const Color& color) {
+void Light::SetPoint(const Vector3& position, float radius, const Color& color) {
     mType = 3;
     mPosition = position;
     mRadius = radius;
@@ -36,8 +36,8 @@ void Light::fn_800791B4(const Vector3& position, float radius, const Color& colo
     mDistAttnFn = GX_DA_MEDIUM;
 }
 
-void Light::fn_80079210(const Vector3& position, const Vector3& direction, float length, float angle,
-                        const Color& color) {
+void Light::SetSpot(const Vector3& position, const Vector3& direction, float length, float angle,
+                    const Color& color) {
     mType = 2;
     mPosition = position;
     mDirection = direction;
@@ -57,7 +57,7 @@ static inline float SolveQuadratic(float a, float b, float c) {
     return (-b + (float)sqrt(b2 - ac4)) / divisor;
 }
 
-void Light::fn_80079280(float frame) {
+void Light::SetFrame(float frame) {
     if (mChunk == 0) {
         return;
     }
@@ -87,25 +87,25 @@ void Light::fn_80079280(float frame) {
     mRadius2 = GetCurveValue(mChunk->mCurves[15], frame);
     mRefBrightness = GetCurveValue(mChunk->mCurves[16], frame);
     float a2, a1, a0;
-    fn_800798D8(&a0, &a1, &a2);
+    CalcAttenuation(&a0, &a1, &a2);
     // Distance where the brightness is down to 0.02.
     float linear = 0.02f * a1;
     float square = 0.02f * a2;
     mRadius = fabsf(SolveQuadratic(square, linear, 0.02f - 1.0f));
 }
 
-void Light::fn_800795DC() {
+void Light::DrawDebug() {
     switch (mType) {
         case 3:
             DrawHelper::instance_->DrawLineSphere(mPosition, GetUnk24(), 0.0f, mColor.ToArgb());
             break;
         case 2:
-            DrawHelper::instance_->fn_800641CC(mPosition, mDirection, 2.0f * GetUnk24(), mAngle, 0.0f, mColor.ToArgb());
+            DrawHelper::instance_->DrawCone(mPosition, mDirection, 2.0f * GetUnk24(), mAngle, 0.0f, mColor.ToArgb());
             break;
     }
 }
 
-void Light::fn_800798D8(float* a0, float* a1, float* a2) const {
+void Light::CalcAttenuation(float* a0, float* a1, float* a2) const {
     float distance = mRadius2;
     float brightness = mRefBrightness;
     switch (mDistAttnFn) {
@@ -132,7 +132,7 @@ void Light::fn_800798D8(float* a0, float* a1, float* a2) const {
     }
 }
 
-void Light::fn_80079994(GXLightObj* object, const Matrix3x4& view) const {
+void Light::CreateLightObj(GXLightObj* object, const Matrix3x4& view) const {
     GXInitLightColor(object, mColor);
     Vector3 position = mPosition;
     if (mType == 1) {
@@ -159,7 +159,7 @@ void Light::fn_80079994(GXLightObj* object, const Matrix3x4& view) const {
     }
 }
 
-void Light::fn_80079BC8(MindowsFolder* folder) {
+void Light::AddMindows(MindowsFolder* folder) {
     switch (mType) {
         case 3:
             folder->AddVector3("Position", &mPosition, -10000.0f, 10000.0f, 1.0f, 0, 0);

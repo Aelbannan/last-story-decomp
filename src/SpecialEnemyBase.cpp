@@ -80,7 +80,7 @@ int SpecialEnemyBase::vfunc65(AttackInfo& info) {
 
 void SpecialEnemyBase::Damaged(AttackInfo& info, int a) {
     if (mActionMode != 2 && vfunc65(info)) {
-        fn_80151448(info);
+        ApplyDamage(info);
         if (!mRemote) {
             DamagedSub(info);
         } else {
@@ -152,7 +152,7 @@ void SpecialEnemyBase::fn_805A4258() {
     fn_8013CB68(power, rotation, mMoveSpeed * speed, 0);
 }
 
-int SpecialEnemyBase::fn_805A45FC(float distance, float angle, float rotation) {
+int SpecialEnemyBase::CountOpponentsInFront(float distance, float angle, float rotation) {
     int count = 0;
     atn::Vector3 direction = GetFront();
     atn::Matrix3x4 matrix = atn::RotMatrix('y', rotation);
@@ -224,7 +224,7 @@ void SpecialEnemyBase::SetEventFlag(const EventFlag& flag, int value) {
     }
 }
 
-bool SpecialEnemyBase::fn_805A4A58(const TargetPoint& point) {
+bool SpecialEnemyBase::ShowTargetPoint(const TargetPoint& point) {
     if (point.mMatrix == 0 || point.mRadius <= 0.0f || !point.mEnable) {
         return false;
     }
@@ -259,13 +259,13 @@ bool SpecialEnemyBase::fn_805A4A58(const TargetPoint& point) {
         size.x += 12.0f;
         size.y += 12.0f;
         if (atn::IsOverlap(line, sphere) && fn_803ABE54(line.mStart, sphere.mCenter, sphere.mRadius)) {
-            GameUI::instance_->fn_803E6ADC(target.mCenter + corner0, target.mCenter + corner1);
+            GameUI::instance_->StartAspectEvent(target.mCenter + corner0, target.mCenter + corner1);
             atn::SE::Play(SE_LOCK_ON, 1.0f, 0, -1);
             return true;
         }
         if (distance < 800.0f && fn_803ABE54(line.mStart, sphere.mCenter, sphere.mRadius)) {
             atn::Vector3 screen(center.x, center.y, screen0.z);
-            GameUI::instance_->fn_803E3050(target.mCenter, screen, size, distance);
+            GameUI::instance_->AddTargetLock(target.mCenter, screen, size, distance);
         }
     }
     return false;
@@ -295,8 +295,8 @@ void SpecialEnemyBase::vfunc68(AttackInfo& info) {
     }
 }
 
-void SpecialEnemyBase::fn_805A507C(atn::Vector3 position, atn::Vector3 direction, int damage, float distance,
-                                   float angle) {
+void SpecialEnemyBase::DamageGimmicks(atn::Vector3 position, atn::Vector3 direction, int damage, float distance,
+                                      float angle) {
     for (GimmickCommon* gimmick = GimmickManager::instance_->GetHead(); gimmick != 0; gimmick = gimmick->mNext) {
         if (gimmick->mKind == 1) {
             atn::Vector3 target = gimmick->Slot19();
@@ -321,7 +321,7 @@ void SpecialEnemyBase::fn_805A507C(atn::Vector3 position, atn::Vector3 direction
     }
 }
 
-void SpecialEnemyBase::fn_805A5224(atn::MindowsFolder* folder) {
+void SpecialEnemyBase::AddTransformMindows(atn::MindowsFolder* folder) {
     folder->AddVector3("position", &mPosition, -9999.0f, 9999.0f, 1.0f, 0, 0);
     folder->AddVector3Radian("rotation", &mRotation, -360.0f, 360.0f, 10.0f, 0, 0);
     folder->AddVector3("scale", &mScale, -9999.0f, 9999.0f, 0.25f, 0, 0);

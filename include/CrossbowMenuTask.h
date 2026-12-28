@@ -18,7 +18,7 @@ struct Item;
 // A member typed int that is only cleared or tested may be a pointer or a flag; addresses name one access.
 class CrossbowMenuTask : public atn::Task {
 public:
-    // sizeof 0x14, icon index and color returned by fn_801EA11C. The name is descriptive.
+    // sizeof 0x14, icon index and color returned by GetArrowIcon. The name is descriptive.
     struct ArrowIcon {
         int mIndex;         // +0x00
         atn::Color mColor;  // +0x04
@@ -33,14 +33,14 @@ public:
     // 0x801E9398. Named like the creators in LastWorld_tools.rso.
     static CrossbowMenuTask* SetTask(atn::Task* parent);
 
-    void fn_801E9544();                           // 0x801E9544: rebuilds mItemIds
-    void fn_801E97DC();                           // 0x801E97DC: resets selection to 0
-    void fn_801E9B84(int index, int slot);        // 0x801E9B84: updates one arrow slot in the layout
-    void fn_801E9EA4();                           // 0x801E9EA4: restarts open animation and marks dirty
+    void MakeItemList();                          // 0x801E9544, name descriptive: rebuilds mItemIds
+    void ResetCursor();                           // 0x801E97DC, name descriptive: resets selection to 0
+    void SetArrowSlot(int index, int slot);       // 0x801E9B84, name descriptive: updates one arrow slot in the layout
+    void Open();                                  // 0x801E9EA4, name descriptive: restarts open animation and marks dirty
     void MoveSelection(int step, int animate);    // 0x801E9ECC, name descriptive: selects another entry
-    int fn_801EA01C() const;                      // 0x801EA01C: id of the selected skill
-    void fn_801EA0B4();                           // 0x801EA0B4: consumes one of the selected arrow
-    ArrowIcon fn_801EA11C(const db::Item* item);  // 0x801EA11C: icon index and color for an arrow item
+    int GetSelectedSkillId() const;               // 0x801EA01C, name descriptive: id of the selected skill
+    void UseSelectedArrow();                      // 0x801EA0B4, name descriptive: consumes one of the selected arrow
+    ArrowIcon GetArrowIcon(const db::Item* item);  // 0x801EA11C, name descriptive: icon index and color for an arrow item
 
     atn::D2A_Task* mUnk48;       // +0x48, /data/d2anime/ui_bowgun_select.d2a
     atn::static_vector<int, 64> mItemIds;  // +0x4C, one per entry, 0: none (0x801EA0B4)

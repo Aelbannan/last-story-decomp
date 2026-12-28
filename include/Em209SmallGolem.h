@@ -38,11 +38,11 @@ public:
     virtual void StopModelEfp(unsigned int a);            // slot 37 0x802CE808
     virtual void vfunc57();                               // slot 57 0x802CF9AC, called by action 2: dead
 
-    void fn_802CF054();  // moves
-    void fn_802CF3AC();  // chooses the next attack
-    void fn_802CF728();  // action 7: gets up again
-    void fn_802CFAE4();  // clears the counters and takes a new hit id; every action starts with it
-    void fn_802CFB24();  // starts action 6: needle
+    void UpdateMove();   // 0x802CF054, name descriptive: moves
+    void SelectAttack();  // 0x802CF3AC, name descriptive: chooses the next attack
+    void UpdateGetUp();  // 0x802CF728, name descriptive: action 7: gets up again
+    void ResetCounter();  // 0x802CFAE4, name descriptive: clears the counters and takes a new hit id; every action starts with it
+    void StartNeedle();  // 0x802CFB24, name descriptive: starts action 6: needle
 
     // Inlined everywhere; the names are descriptive.
     void StartMotion(int motionNo, int loop) {
@@ -55,7 +55,7 @@ public:
     void StartRevive(CharaTask* chara);  // action 7
     // Action 2, inlined in 0x802CE504 and in Em209BigGolem (0x802CCC24).
     void StartDead() {
-        fn_802CFAE4();
+        ResetCounter();
         ClearConditionEffect();
         fn_80178A6C();
         fn_8015495C(0, 1, 1, 1);

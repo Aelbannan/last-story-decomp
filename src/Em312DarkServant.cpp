@@ -77,7 +77,7 @@ bool Em312DarkServant::Query() {
         return false;
     }
     unsigned int size = mDbFile.GetSize();
-    fn_8030DEB0(mDbFile.GetBuffer(), size);
+    ReadParameter(mDbFile.GetBuffer(), size);
     mStatus.mImmuneCondition |= 0x100;
     mStatus.mImmuneCondition |= 0x10000;
     mStatus.mImmuneCondition |= 0x8;
@@ -105,7 +105,7 @@ bool Em312DarkServant::Query() {
     return true;
 }
 
-void Em312DarkServant::fn_8030DEB0(const char* text, unsigned int size) {
+void Em312DarkServant::ReadParameter(const char* text, unsigned int size) {
     atn::Csv csv(text, size);
     do {
         const char* cell = csv.GetNextCell();
@@ -187,27 +187,27 @@ void Em312DarkServant::DamagedSub(AttackInfo& info) {
     if ((mStatus.mCondition & 0x4000) == 0x4000) {
         mDamageCount = mDamageCountMax;
     }
-    if (fn_8030E490()) {
-        fn_8030E4AC();
+    if (IsDamageCountMax()) {
+        StartDownMode();
     } else if (mActionMode == 12 && mAction.mTimer < 25) {
         SetActionMode(6);
     }
 }
 
-bool Em312DarkServant::fn_8030E490() const { return mDamageCount >= mDamageCountMax; }
+bool Em312DarkServant::IsDamageCountMax() const { return mDamageCount >= mDamageCountMax; }
 
-void Em312DarkServant::fn_8030E4AC() {
+void Em312DarkServant::StartDownMode() {
     mDamageCount = mDamageCountMax;
     if (mActionMode != 13) {
         SetActionMode(13);
-        fn_80310084();
+        StopBreathEffect();
         if ((mStatus.mCondition & 0x4000) != 0x4000) {
             mStatus.SetCondition(0x4000, 0);
         }
     }
 }
 
-void Em312DarkServant::fn_8030E530() {
+void Em312DarkServant::RecoverFromDown() {
     mDamageCount = 0;
     if ((mStatus.mCondition & 0x4000) == 0x4000) {
         mStatus.SetConditionChange(0x4000, 0, 1, 0, 0, 0, 1);
@@ -218,13 +218,13 @@ void Em312DarkServant::fn_8030E530() {
     }
 }
 
-void Em312DarkServant::fn_8030E5C8() {
+void Em312DarkServant::ClearAttackCounts() {
     if (mAttackCount != 0) {
         mAttackCount = 0;
         if (mMaster != 0) {
             atn::static_vector<Em312DarkServant*, 8>& servants = mMaster->GetServants();
             for (unsigned int i = 0; i < servants.size(); i++) {
-                servants[i]->fn_8030E5C8();
+                servants[i]->ClearAttackCounts();
             }
         }
     }
@@ -262,7 +262,7 @@ void Em312DarkServant::SetActionMode(int mode) {
             PlayMotion(mAttackMotions[mode - 9].mMotionNo, 1.0f, 0.0f, 0, 1);
             mAttackParams[mActionMode - 9].mCoolTimer = mAttackParams[mActionMode - 9].mCoolTime;
             if (mActionMode == 11) {
-                fn_8030E5C8();
+                ClearAttackCounts();
             } else {
                 if (mActionMode == 12) {
                     mBreathIntervalTimer = mBreathInterval;
@@ -286,7 +286,7 @@ void Em312DarkServant::SetActionMode(int mode) {
                 SetDead();
             }
             mAction.mEnableControlMotion = 0;
-            fn_80310084();
+            StopBreathEffect();
             break;
     }
     if (prevMode != 7 && mActionMode == 7) {
@@ -307,7 +307,7 @@ void Em312DarkServant::vfunc63() {
         if (mVisible != 0 && mBreathIntervalTimer > 0) {
             mBreathIntervalTimer--;
         }
-        fn_8030F380();
+        UpdateVisible();
         if (mVisible == 0 && atn::EffectManager::instance_->GroupCheck(this, 0) == 0) {
             atn::eff::nbEffGroup(this, 0);
             float scale = 0.75f + (float)(rand() % 1001) / 1000.0f;
@@ -356,7 +356,7 @@ void Em312DarkServant::vfunc63() {
                     SetActionMode(12);
                 } else if (mAttackCount >= mAttackCountMax && mVisible != 0) {
                     SetActionMode(11);
-                } else if (fn_8030FEAC(mAttackLength) >= 2 && mAttackParams[1].mCoolTimer <= 0) {
+                } else if (CountEnemiesInRange(mAttackLength) >= 2 && mAttackParams[1].mCoolTimer <= 0) {
                     SetActionMode(10);
                 } else if (mAttackParams[0].mCoolTimer <= 0) {
                     SetActionMode(9);
@@ -376,7 +376,7 @@ void Em312DarkServant::vfunc63() {
                     SetActionMode(12);
                 } else if (mAttackCount >= mAttackCountMax && mVisible != 0) {
                     SetActionMode(11);
-                } else if (fn_8030FEAC(mAttackLength) >= 2 && mAttackParams[1].mCoolTimer <= 0) {
+                } else if (CountEnemiesInRange(mAttackLength) >= 2 && mAttackParams[1].mCoolTimer <= 0) {
                     SetActionMode(10);
                 } else if (mAttackParams[0].mCoolTimer <= 0) {
                     SetActionMode(9);
@@ -420,7 +420,7 @@ void Em312DarkServant::vfunc63() {
 }
 
 // The servant is visible while the leader has bit 0x10 of +0x12A4 or it uses the attack of action mode 11.
-void Em312DarkServant::fn_8030F380() {
+void Em312DarkServant::UpdateVisible() {
     int visible = 0;
     PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetCharaTop() : 0;
     if (player != 0) {
@@ -445,7 +445,7 @@ void Em312DarkServant::fn_8030F380() {
         if (mActionMode == 11 && mModel.GetMotionFrame(0) < 36.0f) {
             SetActionMode(6);
         }
-        fn_80310084();
+        StopBreathEffect();
     }
 }
 
@@ -590,7 +590,7 @@ void Em312DarkServant::vfunc64() {
                     if (frame >= mModel.GetMotionEndFrame(0)) {
                         mAction.mState++;
                         mModel.SetMotion(0, 326, 0.0f, 1, 0, 0.1f, 1);
-                        fn_8030FFF0();
+                        StartBreathEffect();
                     }
                 } else if (mAction.mState == 1) {
                     if (motion.mTurnType == 1) {
@@ -600,7 +600,7 @@ void Em312DarkServant::vfunc64() {
                     if (mAction.mUnk14 >= 60) {
                         mAction.mState++;
                         mModel.SetMotion(0, 327, 0.0f, 0, 0, 0.1f, 1);
-                        fn_80310084();
+                        StopBreathEffect();
                     }
                 } else if (mAction.mState == 2) {
                     if (motion.mTurnType == 1) {
@@ -626,7 +626,7 @@ void Em312DarkServant::vfunc64() {
                         mModel.SetMotion(0, 482, 0.0f, 1, 0, 0.1f, 1);
                     }
                 } else if (mAction.mState == 1) {
-                    if (!fn_8030E490()) {
+                    if (!IsDamageCountMax()) {
                         mAction.mState++;
                         mModel.SetMotion(0, 483, 0.0f, 0, 1, 0.1f, 1);
                     }
@@ -648,7 +648,7 @@ void Em312DarkServant::vfunc64() {
     }
 }
 
-int Em312DarkServant::fn_8030FEAC(float radius) {
+int Em312DarkServant::CountEnemiesInRange(float radius) {
     int count = 0;
     for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
         if (!IsSameSide(player, 1)) {
@@ -669,18 +669,18 @@ int Em312DarkServant::fn_8030FEAC(float radius) {
     return count;
 }
 
-void Em312DarkServant::fn_8030FFF0() {
+void Em312DarkServant::StartBreathEffect() {
     atn::eff::nbEffGroup(this, 1);
     atn::EffectManager::instance_->PlayEfp(mBs027aEfp, &mModel, 1.0f);
 }
 
-void Em312DarkServant::fn_80310084() { atn::EffectManager::instance_->GroupClear(this, 1, 1); }
+void Em312DarkServant::StopBreathEffect() { atn::EffectManager::instance_->GroupClear(this, 1, 1); }
 
 void Em312DarkServant::SetMindows(atn::MindowsFolder* folder) {
     char name[0x100];
     sprintf(name, "Em312 DarkServant[%d]\0", mScriptID);
     atn::MindowsFolder* root = mMindowsFolder.CreateFolder(folder, name);
-    fn_805A5224(root);
+    AddTransformMindows(root);
     root->AddFloat("MoveRadius", &mMoveRadius, 0.0f, 9999.0f, 1.0f, 0, 0);
     root->AddFloat("AttackLength", &mAttackLength, 0.0f, 9999.0f, 1.0f, 0, 0);
     root->AddInt("BreathIntervalInit", &mBreathIntervalInit, 0, 9999, 1, 0, 0);

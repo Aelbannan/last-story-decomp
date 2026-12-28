@@ -12,7 +12,7 @@
 static wchar_t* sBuffer;  // the texts, one after the other
 GameTextList* lbl_8087F1E4;
 
-void fn_8020C028() {
+void CreateGameTextList() {
     if (lbl_8087F1E4 == 0) {
         lbl_8087F1E4 = new (MEMORY_TAG_1, "", "", 0) GameTextList;
     }

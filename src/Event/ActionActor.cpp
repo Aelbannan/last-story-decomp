@@ -722,7 +722,7 @@ int ActionActorPose::Notify(Action* action, int mode) {
                     variations.push_back(element);
                 }
             }
-            model->fn_80094420(variations);
+            model->SetNodeVariations(variations);
         }
     }
     return 0;
@@ -1185,8 +1185,8 @@ int ActionActorSetting::Notify(Action* action, int mode) {
             int visible = action->GetParamInt(2);
             atn::ModelBase* model = actor->GetModel();
             if (model != 0) {
-                action->mWork.mInt = model->fn_80093D28(nodeId);
-                model->fn_800937E8(nodeId, visible);
+                action->mWork.mInt = model->GetNodeVisibleCrc(nodeId);
+                model->SetNodeVisibleCrc(nodeId, visible);
             }
             break;
         }
@@ -1252,9 +1252,9 @@ int ActionActorSetting::Notify(Action* action, int mode) {
             atn::ModelBase* model = actor->GetModel();
             if (model != 0) {
                 if (visible == -1) {
-                    model->fn_80093C20(nodeId);
+                    model->ClearNodeVisibleCrc(nodeId);
                 } else {
-                    model->fn_800937E8(nodeId, visible != 0);
+                    model->SetNodeVisibleCrc(nodeId, visible != 0);
                 }
             }
         } else if (type == 9) {
@@ -1360,7 +1360,7 @@ int ActionActorMaterial::Update(Action* action) {
     int fadeOut = action->GetFadeOut();
     atn::ModelBase* model = actor->GetModel();
     atn::ModelChunk* chunk = model->GetChunk();
-    int materialNo = model->fn_8009290C(action->GetParamInt(0));
+    int materialNo = model->GetMaterialNoByCrc(action->GetParamInt(0));
     if (materialNo >= 0) {
         int visible = action->GetParamInt(1);
         model->SetMaterialVisible(chunk->mMaterialNames[materialNo], visible);
@@ -1431,7 +1431,7 @@ int ActionActorMaterial::Notify(Action* action, int mode) {
         Actor* actor = sequence->GetActors().Find(section->GetId());
         atn::ModelBase* model = actor->GetModel();
         atn::ModelChunk* chunk = model->GetChunk();
-        int materialNo = model->fn_8009290C(action->GetParamInt(0));
+        int materialNo = model->GetMaterialNoByCrc(action->GetParamInt(0));
         if (action->GetFadeIn() > 0) {
             actor->mMaterialTransCurve = Manager::GetInstance()->AddTransCurve(action->GetParamInt(8));
         }
@@ -1460,7 +1460,7 @@ int ActionActorMaterial::Notify(Action* action, int mode) {
         Actor* actor = sequence->GetActors().Find(section->GetId());
         atn::ModelBase* model = actor->GetModel();
         atn::ModelChunk* chunk = model->GetChunk();
-        int materialNo = model->fn_8009290C(action->GetParamInt(0));
+        int materialNo = model->GetMaterialNoByCrc(action->GetParamInt(0));
         atn::Material* material = model->GetMaterialVariation(chunk->mMaterialNames[materialNo]);
         if (materialNo >= 0) {
             int isReset = 0;

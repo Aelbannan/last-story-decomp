@@ -100,7 +100,7 @@ void CrowdManager::LoopExecute() {
     if (mUnk64 < mLimit) {
         int count = mLimit - mUnk64;
         while (count-- > 0) {
-            fn_801EB188();
+            AddNpc();
         }
     }
 
@@ -111,7 +111,7 @@ void CrowdManager::LoopExecute() {
                 CrowdSimulation* sim = CrowdSimulation::sInstance;
                 for (int i = 0; i < (int)sim->GetPersons().size(); i++) {
                     if (npc == sim->GetPersons()[i].mUnk30) {
-                        fn_801EB7C4(&sim->GetPersons()[i]);
+                        RemoveNpc(&sim->GetPersons()[i]);
                     }
                 }
             }
@@ -169,7 +169,7 @@ void CrowdManager::Draw() {
     }
 }
 
-void CrowdManager::fn_801EB078() {
+void CrowdManager::CreateFirstNpcs() {
     mTpcSize = 0;
     for (NpcTask* npc = NpcManager::instance_->GetCharaTop(); npc != 0; npc = npc->GetNext()) {
         if (npc->GetParent() != this && !npc->IsFreezeTask()) {
@@ -182,12 +182,12 @@ void CrowdManager::fn_801EB078() {
     }
 
     for (int i = 0; i < mLimit; i++) {
-        fn_801EB188();
+        AddNpc();
     }
     mUnk78 = 0;
 }
 
-void CrowdManager::fn_801EB188() {
+void CrowdManager::AddNpc() {
     std::vector<CrowdSimulation::Person*> candidates;
     CrowdSimulation* sim = CrowdSimulation::sInstance;
     for (int i = 0; i < (int)sim->GetPersons().size(); i++) {
@@ -211,7 +211,7 @@ void CrowdManager::fn_801EB188() {
         int typeNo = person->mTypeNo;
         NpcTask* npc = NpcTask::SetTask(this, (*mTypes)[typeNo].mId);
         npc->SetTaskPause(1);
-        npc->fn_80154654(npc->mAiType, (*mTypes)[typeNo].mUnk04);
+        npc->SetAiParam(npc->mAiType, (*mTypes)[typeNo].mUnk04);
         npc->mMoveSpeed = (*mTypes)[typeNo].mUnk10;
         npc->mAIData.mUnkB4 = (*mTypes)[typeNo].mCharaId;
         npc->mUnk142C = typeNo;
@@ -247,7 +247,7 @@ void CrowdManager::fn_801EB188() {
     }
 }
 
-void CrowdManager::fn_801EB7C4(CrowdSimulation::Person* person) {
+void CrowdManager::RemoveNpc(CrowdSimulation::Person* person) {
     CrowdSimulation* sim = CrowdSimulation::sInstance;
     NpcTask* npc = person->mUnk30;
     mUnk64--;
@@ -272,7 +272,7 @@ void CrowdManager::fn_801EB7C4(CrowdSimulation::Person* person) {
     npc->DeleteTask();
 }
 
-void CrowdManager::fn_801EB8C0(int enable) {
+void CrowdManager::SetNpcsVisible(int enable) {
     for (NpcTask* npc = NpcManager::instance_->GetCharaTop(); npc != 0; npc = npc->GetNext()) {
         if (npc->GetParent() == this) {
             if (enable != 0) {

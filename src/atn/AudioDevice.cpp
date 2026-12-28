@@ -46,7 +46,7 @@ void fn_80046228() {
 }
 
 // 0x80046398
-void fn_80046398(s32 result, DVDFileInfo*) {
+void OnDvdRead(s32 result, DVDFileInfo*) {
     lbl_8087EE80 = 1;
     lbl_8087EE84 = result;
 }
@@ -75,7 +75,7 @@ AudioDevice::AudioDevice()
 
 // 0x800467E4
 AudioDevice::~AudioDevice() {
-    fn_80047628();
+    Close();
     delete[] lbl_8087EE88;
     lbl_8087EE88 = 0;
     delete[] lbl_8087EE8C;
@@ -83,11 +83,11 @@ AudioDevice::~AudioDevice() {
 }
 
 // 0x80046EE0
-int AudioDevice::fn_80046EE0(const char* name) {
+int AudioDevice::Open(const char* name) {
     if (mIsOpen != 0) {
-        fn_80047628();
+        Close();
     }
-    mSource.mLang = fn_8006BA6C();
+    mSource.mLang = GetSubLanguage();
     mSource.mPath = name;
     AIInit(0);
     AXInit();
@@ -95,12 +95,12 @@ int AudioDevice::fn_80046EE0(const char* name) {
 
     std::string path(name);
     ConvertPathChar(path);
-    path = fn_8006B53C(path);
-    if (fn_8006BA6C() == 0) {
-        path = fn_8006B594(path);
+    path = GetSubLanguagePath(path);
+    if (GetSubLanguage() == 0) {
+        path = RemoveLanguageDirectory(path);
     }
     if (!FileExist(path.c_str())) {
-        path = fn_8006B594(path);
+        path = RemoveLanguageDirectory(path);
         if (!FileExist(path.c_str())) {
             return 0;
         }
@@ -108,7 +108,7 @@ int AudioDevice::fn_80046EE0(const char* name) {
     std::string tablePath(path);
     FileChangeExtension(tablePath, "rsid.csv");
     if (FileExist(tablePath.c_str())) {
-        fn_8004A3FC(tablePath.c_str());
+        ReadSoundTable(tablePath.c_str());
     }
 
     mArchive.Open(path.c_str());
@@ -158,7 +158,7 @@ static inline void FreeBuffer(unsigned char*& buffer) {
 }
 
 // 0x80047628
-void AudioDevice::fn_80047628() {
+void AudioDevice::Close() {
     ReleaseBankAll();
     SetSoundHeap(0);
     mPlayer.Shutdown();
@@ -204,7 +204,7 @@ void AudioDevice::SetSoundHeap(unsigned int size) {
 }
 
 // 0x80047C74
-void AudioDevice::fn_80047C74() {
+void AudioDevice::StartEffects() {
     if (mIsOpen == 0) {
         return;
     }
@@ -217,7 +217,7 @@ void AudioDevice::fn_80047C74() {
 }
 
 // 0x80047D20
-void AudioDevice::fn_80047D20() {
+void AudioDevice::StopEffects() {
     if (mIsOpen == 0) {
         return;
     }
@@ -235,7 +235,7 @@ static void OnGroupRead(s32, DVDFileInfo* info) {
 }
 
 // 0x80047DCC
-void AudioDevice::fn_80047DCC() {
+void AudioDevice::Update() {
     if (mIsOpen == 0) {
         return;
     }
@@ -372,7 +372,7 @@ int AudioDevice::LoadBankStatic(const char** names, unsigned int num) {
         mCommonHeapSize = 0;
         for (unsigned int i = 0; i < num; i++) {
             if (names[i] != 0 && strlen(names[i]) != 0) {
-                unsigned int id = fn_80049D74(names[i]);
+                unsigned int id = GetBankId(names[i]);
                 nw4r::snd::SoundArchive::GroupInfo info;
                 mArchive.detail_ReadGroupInfo(id - 1, &info);
                 mCommonHeapSize += info.size;
@@ -388,7 +388,7 @@ int AudioDevice::LoadBankStatic(const char** names, unsigned int num) {
     }
     for (unsigned int i = 0; i < num; i++) {
         if (names[i] != 0 && strlen(names[i]) != 0) {
-            unsigned int id = fn_80049D74(names[i]);
+            unsigned int id = GetBankId(names[i]);
             Group group;
             sprintf(group.mName, "%s\0", names[i]);
             group.mId = id;
@@ -427,7 +427,7 @@ int AudioDevice::LoadBank(const char* name) {
     if (name == 0 || strlen(name) == 0) {
         return 0;
     }
-    unsigned int id = fn_80049D74(name);
+    unsigned int id = GetBankId(name);
     for (Group* it = mGroups.begin(); it != mGroups.end(); ++it) {
         if (id == it->mId) {
             it->mRefCount++;
@@ -460,12 +460,12 @@ int AudioDevice::IsLoadingBank(const char* name) {
         if (mIsLoadingCommon != 0 && IsLoadingCommon()) {
             return 1;
         }
-        if (IsLoadingExtra() && fn_800498A4()) {
+        if (IsLoadingExtra() && IsLoadingOneFile()) {
             return 1;
         }
     } else {
-        if (instance_->fn_80049D74(name) - 1 != nw4r::snd::SoundArchive::INVALID_ID) {
-            unsigned int id = fn_80049D74(name);
+        if (instance_->GetBankId(name) - 1 != nw4r::snd::SoundArchive::INVALID_ID) {
+            unsigned int id = GetBankId(name);
             for (Group* group = mGroups.begin(); group != mGroups.end(); ++group) {
                 if (id == group->mId && group->mState != 3 && group->mState != 4) {
                     return 1;
@@ -481,7 +481,7 @@ int AudioDevice::IsLoadedBank(const char* name) {
     if (mIsOpen == 0) {
         return 1;
     }
-    unsigned int id = fn_80049D74(name);
+    unsigned int id = GetBankId(name);
     for (Group* group = mGroups.begin(); group != mGroups.end(); ++group) {
         if (id == group->mId) {
             return 1;
@@ -498,7 +498,7 @@ void AudioDevice::ReleaseBank(const char* name) {
     if (name == 0 || strlen(name) == 0) {
         return;
     }
-    unsigned int id = fn_80049D74(name);
+    unsigned int id = GetBankId(name);
     for (Group* group = mGroups.begin(); group != mGroups.end();) {
         if (id == group->mId) {
             group->mRefCount--;
@@ -531,11 +531,11 @@ void AudioDevice::ReleaseBankAll() {
 }
 
 // 0x800496C0
-int AudioDevice::fn_800496C0(const char* name) {
+int AudioDevice::LoadOneFileSync(const char* name) {
     if (name == 0 || strlen(name) == 0) {
         return 0;
     }
-    unsigned int id = fn_80049D74(name);
+    unsigned int id = GetBankId(name);
     if (mExtraGroup.mId == id) {
         return 1;
     }
@@ -554,7 +554,7 @@ int AudioDevice::fn_800496C0(const char* name) {
 }
 
 // 0x800498A4
-int AudioDevice::fn_800498A4() {
+int AudioDevice::IsLoadingOneFile() {
     if (mIsLoadingExtra != 0 && mExtraGroup.mState != 3 && mExtraGroup.mState != 4) {
         return 1;
     }
@@ -577,28 +577,28 @@ void AudioDevice::ReleaseOneFile() {
 }
 
 // 0x800499D0
-unsigned int AudioDevice::fn_800499D0() {
+unsigned int AudioDevice::GetOutputMode() {
     return nw4r::snd::detail::AxManager::GetInstance().GetOutputMode();
 }
 
 // 0x800499F4
-void AudioDevice::fn_800499F4(nw4r::snd::OutputMode mode) {
+void AudioDevice::SetOutputMode(nw4r::snd::OutputMode mode) {
     nw4r::snd::detail::AxManager::GetInstance().SetOutputMode(mode);
 }
 
 // 0x80049A28
-float AudioDevice::fn_80049A28() {
+float AudioDevice::GetMasterVolume() {
     return nw4r::snd::detail::AxManager::GetInstance().GetMasterVolume();
 }
 
 // 0x80049AAC
-void AudioDevice::fn_80049AAC(float volume) {
+void AudioDevice::SetMasterVolume(float volume) {
     nw4r::snd::detail::AxManager::GetInstance().SetMasterVolume(volume, 0);
 }
 
 // 0x80049AE4
-int AudioDevice::fn_80049AE4(nw4r::snd::SoundHandle* handle, unsigned int sound,
-                             const nw4r::snd::SoundStartable::StartInfo* info) {
+int AudioDevice::StartSound(nw4r::snd::SoundHandle* handle, unsigned int sound,
+                            const nw4r::snd::SoundStartable::StartInfo* info) {
     if (mIsOpen == 0) {
         return 0;
     }
@@ -606,8 +606,8 @@ int AudioDevice::fn_80049AE4(nw4r::snd::SoundHandle* handle, unsigned int sound,
 }
 
 // 0x80049B08
-int AudioDevice::fn_80049B08(nw4r::snd::SoundHandle* handle, unsigned int sound,
-                             const nw4r::snd::SoundStartable::StartInfo* info) {
+int AudioDevice::PrepareSound(nw4r::snd::SoundHandle* handle, unsigned int sound,
+                              const nw4r::snd::SoundStartable::StartInfo* info) {
     if (mIsOpen == 0) {
         return 0;
     }
@@ -664,7 +664,7 @@ const char* AudioDevice::GetSoundName(unsigned int sound) const {
 }
 
 // 0x80049D74
-unsigned int AudioDevice::fn_80049D74(const char* name) {
+unsigned int AudioDevice::GetBankId(const char* name) {
     if (mHasSoundRows != 0) {
         SoundRowMap::iterator it = mSoundRows.find(crc32(name));
         if (it != mSoundRows.end()) {
@@ -685,11 +685,11 @@ int AudioDevice::fn_80049E3C(unsigned int sound) {
 
 // 0x80049E44
 float AudioDevice::fn_80049E44(SoundCore* core) {
-    return mEngine.fn_800CB1F4(this, core);
+    return mEngine.CalcVolume(this, core);
 }
 
 // 0x80049E54
-void AudioDevice::fn_80049E54(const db::ReverbPresetParam* info) {
+void AudioDevice::AddReverbPreset(const db::ReverbPresetParam* info) {
     nw4r::snd::detail::FxReverbStdParam param;
     param.fusedMode = info->mFusedMode;
     param.fusedTime = info->mFusedTime;
@@ -711,7 +711,7 @@ void AudioDevice::fn_80049E54(const db::ReverbPresetParam* info) {
 }
 
 // 0x8004A03C
-void AudioDevice::fn_8004A03C() {
+void AudioDevice::ClearReverbPresets() {
     SetReverbPreset(0);
     mReverbParams.clear();
     mReverbBufferSize = 0;
@@ -759,7 +759,7 @@ void AudioDevice::SetPauseSoundFx(int isOff, unsigned int mask, int frame) {
 }
 
 // 0x8004A388
-void AudioDevice::fn_8004A388(int isOn) {
+void AudioDevice::SetCompressor(int isOn) {
     if (isOn != 0 && mIsCompressorOn == 0) {
         AXSetCompressor(1);
         mIsCompressorOn = 1;
@@ -770,7 +770,7 @@ void AudioDevice::fn_8004A388(int isOn) {
 }
 
 // 0x8004A3FC
-void AudioDevice::fn_8004A3FC(const char* path) {
+void AudioDevice::ReadSoundTable(const char* path) {
     if (mHasSoundRows != 0) {
         return;
     }

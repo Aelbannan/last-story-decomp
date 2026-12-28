@@ -95,16 +95,16 @@ public:
     void ResetAction();  // 0x8027688C, name descriptive: starts an action: clears two counters, takes a hit id
     int fn_80277B84(const CharaTask* chara) const;
     void fn_80277BC0();
-    void fn_80278218(atn::Vector3& result);           // middle of the player and the friends that are alive
-    void fn_80277DC4();                               // lets the characters of mReinforceChara appear again
+    void GetPlayersCenter(atn::Vector3& result);      // 0x80278218, name descriptive: middle of the player and the friends that are alive
+    void ReviveCharas();                              // 0x80277DC4, name descriptive: lets the characters of mReinforceChara appear again
     bool fn_8027819C() const;                         // is at most one character of mReinforceChara alive
     int fn_8027851C(CharaTask* chara);
     void HitThread(CharaTask* player, int index, int isTarget);  // inlined in vfunc66, the name is descriptive
-    void fn_80278634(CharaTask* chara, int index, int isTarget);  // starts a thread
-    void fn_802790A0(int index);                      // ends a thread
-    void fn_80279054();
+    void StartThread(CharaTask* chara, int index, int isTarget);  // 0x80278634, name descriptive: starts a thread
+    void EndThread(int index);  // 0x802790A0, name descriptive: ends a thread
+    void EndAllThreads();  // 0x80279054, name descriptive
     void fn_80279280();
-    void fn_802797DC();
+    void CreateMindows();  // 0x802797DC, name descriptive
 
     std::vector<CharaTask*> mReinforceChara;  // +0x14B0, destroyed at 0x80272F78
     int mReinforceCenter;              // +0x14BC, "ReinforceCenter" in the file (0x80279E50)

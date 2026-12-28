@@ -7,16 +7,17 @@ class FadeColor;
 }
 
 // Restarts the game, returns to the Wii Menu or turns the console off, sizeof 0x30 (0x80570C54). The class name is in the
-// boost::bind type at 0x807561F4 (0x8047A4C8 binds 0x80570CFC to the instance), the names of the methods are unknown.
+// boost::bind type at 0x807561F4 (0x8047A4C8 binds 0x80570CFC to the instance), the names of the methods are
+// descriptive.
 class ResetShutdown {
 public:
-    static void fn_80570C54();  // 0x80570C54: creates instance_, sets the callbacks of the reset and the power button
+    static void CreateInstance();  // 0x80570C54, name descriptive: creates instance_, sets the callbacks of the reset and the power button
     ResetShutdown();            // inlined in 0x80570C54
-    void fn_80570CFC();         // 0x80570CFC: once per frame and while the game waits
+    void Update();              // 0x80570CFC, name descriptive: once per frame and while the game waits
     // The three ask for one of the ends; with an argument it comes at once, without the fade.
-    void fn_805714E0(int isImmediate);  // 0x805714E0: OSRestart
-    void fn_80571560(int isImmediate);  // 0x80571560: OSReturnToMenu
-    void fn_805715C8(int isImmediate);  // 0x805715C8: OSReturnToDataManager
+    void RequestRestart(int isImmediate);  // 0x805714E0, name descriptive: OSRestart
+    void RequestReturnToMenu(int isImmediate);  // 0x80571560, name descriptive: OSReturnToMenu
+    void RequestReturnToDataManager(int isImmediate);  // 0x805715C8, name descriptive: OSReturnToDataManager
     // The same for OSShutdownSystem, inlined in 0x80570BD4 and 0x80570CFC. The name is descriptive.
     void RequestShutdown();
 

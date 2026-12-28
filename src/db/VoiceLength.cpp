@@ -37,13 +37,13 @@ static inline const VoiceLength* FindVoiceLength(const char* name) {
     return 0;
 }
 
-void fn_8021F100() {
+void LoadVoiceLength() {
     atn::Csv csv;
     if (sTable != 0) {
         return;
     }
     std::string path = sFileName;
-    path = atn::fn_8006B53C(path);
+    path = atn::GetSubLanguagePath(path);
     int size;
     char* data = atn::Loader::sInstance->ReadFile(path.c_str(), &size, 0x20);
     csv.SetData(data, size);

@@ -11,12 +11,12 @@ namespace atn {
 class ShaderManager {
 public:
     ShaderManager();            // inlined in 0x800C5644
-    static void fn_800C5644();  // 0x800C5644: creates lbl_8087EFE0
+    static void CreateInstance();  // 0x800C5644, name descriptive: creates lbl_8087EFE0
 
-    ShaderLod* fn_800C5F5C(const char* name) const;  // 0x800C5F5C
-    ShaderLod* fn_800C5FF0(unsigned int crc) const;  // 0x800C5FF0
-    // 0x800C607C: material that replaces a missing one, for a negative material number.
-    Material* fn_800C607C(int materialNo);
+    ShaderLod* FindShaderLod(const char* name) const;  // 0x800C5F5C, name descriptive
+    ShaderLod* FindShaderLod(unsigned int crc) const;  // 0x800C5FF0, name descriptive
+    // 0x800C607C, name descriptive: material that replaces a missing one, for a negative material number.
+    Material* GetSystemMaterial(int materialNo);
 
 private:
     // Inlined in the constructor, the names are descriptive.

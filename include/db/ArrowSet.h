@@ -10,7 +10,7 @@ struct ArrowSet {
     atn::SimpleArray<int> mItemIds;  // +0x04, the numbers from column 3 on
 };
 
-void fn_80207310();                      // reads /boot/arrow_set.csv
-const ArrowSet* fn_8020787C(int id);     // 0 if there is none
+void LoadArrowSet();                     // 0x80207310, name descriptive: reads /boot/arrow_set.csv
+const ArrowSet* GetArrowSet(int id);     // 0x8020787C, name descriptive: 0 if there is none
 
 #endif  // DB_ARROWSET_H

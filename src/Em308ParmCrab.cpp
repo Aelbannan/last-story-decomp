@@ -251,7 +251,7 @@ void Em308ParmCrab::LoopExecute() {
         if (mActionMode == 2) {
             vfunc57();
         } else {
-            fn_802F8EBC();
+            UpdateMove();
         }
     } else {
         switch (mActionMode) {
@@ -263,22 +263,22 @@ void Em308ParmCrab::LoopExecute() {
             }
             break;
         case 8:
-            fn_802F97B8();
+            UpdateNeedle();
             break;
         case 2:
             vfunc57();
             break;
         case 9:
-            fn_802F9F3C();
+            UpdateTurn();
             break;
         case 10:
-            fn_802FA2F4();
+            UpdateApproach();
             break;
         case 11:
-            fn_802FA764();
+            UpdateKeepDistance();
             break;
         case 12:
-            fn_802FB0C4();
+            UpdateEscape();
             break;
         case 13:
             UpdateJump();
@@ -297,8 +297,8 @@ void Em308ParmCrab::LoopExecute() {
                     MoveToChara(mTarget, 30.0f < 0.8f * mAttackDist ? 30.0f : 0.8f * mAttackDist, 0);
                 }
             }
-            fn_802F8EBC();
-            fn_802F93F0();
+            UpdateMove();
+            SelectAction();
             break;
         }
     }
@@ -321,7 +321,7 @@ void Em308ParmCrab::LoopExecute() {
             if (mBuildUpSkill->mType >= 4 && mBuildUpSkill->mType <= 6) {
                 SkillEffectManager::instance_->Play(mBuildUpSkill, this, this, mPosition, mRotation, 1.0f);
             } else {
-                fn_80040B40(&result, mBuildUpSkill, &mStatus, &mStatus, 0, &Battle::gNullFactor);
+                ApplySkill(&result, mBuildUpSkill, &mStatus, &mStatus, 0, &Battle::gNullFactor);
             }
         }
     }
@@ -385,7 +385,7 @@ void Em308ParmCrab::Damaged(AttackInfo& info, int a) {
     if (mActionMode == 14) {
         info.mUnk10 *= 0.0f;
     }
-    fn_80151448(info);
+    ApplyDamage(info);
     DamagedSub(info);
 }
 
@@ -398,7 +398,7 @@ void Em308ParmCrab::DamagedSub(AttackInfo& info) {
         atn::EffectManager::instance_->GroupClear(this, 200, 0);
     }
     if (IsUnkI()) {
-        fn_802FC188();
+        StartDeath();
         return;
     }
     if (info.mSkill != 0 && info.mSkill->mId == 6033) {
@@ -427,7 +427,7 @@ void Em308ParmCrab::StartAppear(const atn::Vector3& a, const atn::Vector3& b) {
     StartJump(a, b);
 }
 
-void Em308ParmCrab::fn_802F8EBC() {
+void Em308ParmCrab::UpdateMove() {
     float power = 0.0f;
     float speed = 1.0f;
     if ((mStatus.mCondition & 0x8000) == 0x8000) {
@@ -462,11 +462,11 @@ void Em308ParmCrab::fn_802F8EBC() {
     fn_8013CB68(power, rotation, mMoveSpeed * speed, 0);
 }
 
-void Em308ParmCrab::fn_802F93F0() {
+void Em308ParmCrab::SelectAction() {
     mNeedleTimer--;
     if (mBasePoints.size() != 0 && mStatus.mHP / mStatus.mBaseParam.mMaxHP < mEscapeHpRate && mTarget != 0 &&
         !mTarget->GetAttractHate()) {
-        fn_802FC2E0(mTarget);
+        StartEscape(mTarget);
     }
     if (mTarget != mAIData.mPrevTarget) {
         SetControlMode(3);
@@ -481,7 +481,7 @@ void Em308ParmCrab::fn_802F93F0() {
         SetControlMode(3);
         if (distance <= mNeedleDist) {
             if (!StartTurn(mTarget, 8)) {
-                fn_802FBA30(mTarget);
+                StartNeedle(mTarget);
             }
         } else {
             mNeedleTimer = GetWaitTime();
@@ -504,7 +504,7 @@ void Em308ParmCrab::fn_802F93F0() {
     }
 }
 
-void Em308ParmCrab::fn_802F97B8() {
+void Em308ParmCrab::UpdateNeedle() {
     switch (mActionState) {
     case 0:
         if (mModel.GetMotionFrame(0) >= 20.0f) {
@@ -568,17 +568,17 @@ void Em308ParmCrab::fn_802F97B8() {
     }
 }
 
-void Em308ParmCrab::fn_802F9F3C() {
+void Em308ParmCrab::UpdateTurn() {
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
         switch (mAfterTurnAction) {
         case 6:
             StartWait();
             break;
         case 7:
-            fn_802FB6AC(mTurnTarget);
+            StartTackle(mTurnTarget);
             break;
         case 8:
-            fn_802FBA30(mTurnTarget);
+            StartNeedle(mTurnTarget);
             break;
         case 10:
             StartApproach(mTurnTarget);
@@ -587,7 +587,7 @@ void Em308ParmCrab::fn_802F9F3C() {
             StartKeepDistance(mTarget);
             break;
         case 12:
-            fn_802FC2E0(mTarget);
+            StartEscape(mTarget);
             break;
         }
     } else if (5.0f <= mModel.GetMotionFrame(0) && mModel.GetMotionFrame(0) <= 16.0f) {
@@ -597,7 +597,7 @@ void Em308ParmCrab::fn_802F9F3C() {
     }
 }
 
-void Em308ParmCrab::fn_802FA2F4() {
+void Em308ParmCrab::UpdateApproach() {
     atn::Vector3 rotation;
     atn::Vector3 diff = mTarget->mPosition - mPosition;
     float distance = diff.GetLengthXZ();
@@ -608,7 +608,7 @@ void Em308ParmCrab::fn_802FA2F4() {
     }
     if (mBasePoints.size() != 0 && mStatus.mHP / mStatus.mBaseParam.mMaxHP < mEscapeHpRate && mTarget != 0 &&
         !mTarget->GetAttractHate()) {
-        fn_802FC2E0(mTarget);
+        StartEscape(mTarget);
     }
     if (distance < range) {
         SetControlMode(3);
@@ -618,18 +618,18 @@ void Em308ParmCrab::fn_802FA2F4() {
     } else if (distance > mAttackDist) {
         SetControlMode(3);
         if (!StartTurn(mTarget, 8)) {
-            fn_802FBA30(mTarget);
+            StartNeedle(mTarget);
         }
     } else {
         if (mCtrlMode < 6 || mCtrlMode > 7) {
             mCtrlMode = 3;
             MoveToChara(mTarget, 30.0f < 0.8f * mAttackDist ? 30.0f : 0.8f * mAttackDist, 0);
         }
-        fn_802F8EBC();
+        UpdateMove();
     }
 }
 
-void Em308ParmCrab::fn_802FA764() {
+void Em308ParmCrab::UpdateKeepDistance() {
     float distance;
     float speed = 1.0f;
     atn::Vector3 rotation;
@@ -638,12 +638,12 @@ void Em308ParmCrab::fn_802FA764() {
     rotation = atn::GetRotationFromDirection(diff);
     if (mBasePoints.size() != 0 && mStatus.mHP / mStatus.mBaseParam.mMaxHP < mEscapeHpRate && mTarget != 0 &&
         !mTarget->GetAttractHate()) {
-        fn_802FC2E0(mTarget);
+        StartEscape(mTarget);
     }
     if (distance > mAttackDist) {
         SetControlMode(3);
         if (!StartTurn(mTarget, 8)) {
-            fn_802FBA30(mTarget);
+            StartNeedle(mTarget);
         }
     } else if (distance > 0.8f * mAttackDist) {
         SetControlMode(3);
@@ -653,7 +653,7 @@ void Em308ParmCrab::fn_802FA764() {
     } else if (mTimer < 0) {
         SetControlMode(3);
         if (!StartTurn(mTarget, 7)) {
-            fn_802FB6AC(mTarget);
+            StartTackle(mTarget);
         }
     } else {
         float range = 30.0f;
@@ -686,7 +686,7 @@ void Em308ParmCrab::fn_802FA764() {
     }
 }
 
-void Em308ParmCrab::fn_802FB0C4() {
+void Em308ParmCrab::UpdateEscape() {
     atn::Vector3 rotation;
     atn::Vector3 diff = mEscapePosition - mPosition;
     float distance = diff.GetLengthXZ();
@@ -695,14 +695,14 @@ void Em308ParmCrab::fn_802FB0C4() {
         SetControlMode(3);
         mUnk1590 = 0;
         if (!StartTurn(mTarget, 8)) {
-            fn_802FBA30(mTarget);
+            StartNeedle(mTarget);
         }
     } else {
         if (mCtrlMode < 6 || mCtrlMode > 7) {
             mCtrlMode = 3;
             MoveToWarpPoint(mEscapePoint->mId, 0);
         }
-        fn_802F8EBC();
+        UpdateMove();
     }
 }
 
@@ -728,10 +728,10 @@ void Em308ParmCrab::vfunc57() {
     }
 }
 
-void Em308ParmCrab::fn_802FB6AC(CharaTask* target) {
+void Em308ParmCrab::StartTackle(CharaTask* target) {
     if ((mEnableActions & 2) != 2) {
         if (!StartTurn(target, 8)) {
-            fn_802FBA30(mTarget);
+            StartNeedle(mTarget);
         }
         return;
     }
@@ -747,12 +747,12 @@ void Em308ParmCrab::fn_802FB6AC(CharaTask* target) {
         mModel.ClearMotion(0, 0.0f);
         mModel.mActiveSetNum = 1;
         mModel.mMotionSets[0].mWeight = 1.0f;
-        mModel.SetMotionSpeed(0, fn_8016E864());
+        mModel.SetMotionSpeed(0, GetConditionMotionSpeed());
         mModel.SetMotion(0, 325, 0.0f, 0, 0, 0.1f, 1);
     }
 }
 
-void Em308ParmCrab::fn_802FBA30(CharaTask* target) {
+void Em308ParmCrab::StartNeedle(CharaTask* target) {
     if ((mEnableActions & 4) != 4) {
         if (!StartTurn(target, 6)) {
             StartWait();
@@ -799,7 +799,7 @@ bool Em308ParmCrab::StartTurn(CharaTask* target, int nextMode) {
     return true;
 }
 
-void Em308ParmCrab::fn_802FC188() {
+void Em308ParmCrab::StartDeath() {
     atn::EffectManager::instance_->GroupClear(this, 0, 0);
     mNeedleChargeSound.Stop(0, 0);
     atn::EffectManager::instance_->GroupClear(this, 200, 0);
@@ -817,7 +817,7 @@ void Em308ParmCrab::fn_802FC188() {
     AddDefeatExp();
 }
 
-void Em308ParmCrab::fn_802FC2E0(CharaTask* target) {
+void Em308ParmCrab::StartEscape(CharaTask* target) {
     if (!StartTurn(target, 12)) {
         ChangeActionMode(12);
         mModel.ClearMotion(0, 0.0f);

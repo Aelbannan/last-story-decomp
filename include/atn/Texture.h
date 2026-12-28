@@ -24,7 +24,7 @@ public:
 
     // Frees the file and the buffer; the destructor has the same code. The name is descriptive.
     void Release();  // 0x800D58A4
-    GXTexObj* fn_804ABF40() { return &mTexObj; }  // 0x804ABF40
+    GXTexObj* GetTexObj() { return &mTexObj; }  // 0x804ABF40, name descriptive
 
     // Both are inlined in 0x8007B100, IsValid also in 0x8005E838. IsValid is in LastWorld_tools.rso, the other name is descriptive.
     int IsValid() {

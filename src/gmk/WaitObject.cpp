@@ -138,7 +138,7 @@ void WaitObject::LoopExecute() {
     }
     UpdateCollision();
     mUnk7F8++;
-    int row = fn_8041AAC0();
+    int row = FindActiveRow();
     if (row >= 0) {
         ScriptParam param(mTrigger[row].mNextState);
         ScriptTrigger(&param);
@@ -357,7 +357,7 @@ int WaitObject::Slot15(GimmickDamageParam* param) {
     return mState;
 }
 
-int WaitObject::fn_8041AAC0() {
+int WaitObject::FindActiveRow() {
     int result = -1;
     for (unsigned int i = 0; i < mTrigger.size(); i++) {
         const Trigger& row = mTrigger[i];
@@ -375,15 +375,15 @@ int WaitObject::fn_8041AAC0() {
         case Trigger::TYPE_FAR: {
             bool isNear = false;
             if (PlayerManager::instance_ != 0) {
-                isNear = fn_8041B28C(PlayerManager::instance_, row);
+                isNear = IsCharaNear(PlayerManager::instance_, row);
             }
             if (!isNear && EnemyManager::instance_ != 0 &&
                 (mUnk51C[mState].mFlags & State::FLAG_PLAYERONLY) != State::FLAG_PLAYERONLY) {
-                isNear = fn_8041B28C(EnemyManager::instance_, row);
+                isNear = IsCharaNear(EnemyManager::instance_, row);
             }
             if (!isNear && NpcManager::instance_ != 0 &&
                 (mUnk51C[mState].mFlags & State::FLAG_PLAYERONLY) != State::FLAG_PLAYERONLY) {
-                isNear = fn_8041B28C(NpcManager::instance_, row);
+                isNear = IsCharaNear(NpcManager::instance_, row);
             }
             if ((isNear && row.mType != Trigger::TYPE_FAR) || (!isNear && row.mType == Trigger::TYPE_FAR)) {
                 result = i;
@@ -396,7 +396,7 @@ int WaitObject::fn_8041AAC0() {
 }
 
 template <typename T>
-bool WaitObject::fn_8041B28C(CharaManager<T>* manager, const Trigger& row) const {
+bool WaitObject::IsCharaNear(CharaManager<T>* manager, const Trigger& row) const {
     if (manager == 0) {
         return false;
     }

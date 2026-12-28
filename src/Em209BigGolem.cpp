@@ -13,7 +13,7 @@ Em209BigGolem::Em209BigGolem(atn::Task* parent, const gs::NpcSetPoint* point) : 
 Em209BigGolem::~Em209BigGolem() {}
 
 void Em209BigGolem::Damaged(AttackInfo& info, int a) {
-    fn_80151448(info);
+    ApplyDamage(info);
     DamagedSub(info);
 }
 

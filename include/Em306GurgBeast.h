@@ -35,13 +35,13 @@ public:
     virtual void vfunc64();                               // slot 64 0x802F0328
     virtual int vfunc65(AttackInfo& info);               // slot 65 0x802EF01C
 
-    void fn_802EE9A8(const char* data, unsigned int size);  // reads the file of the enemy
+    void ReadParameter(const char* data, unsigned int size);  // 0x802EE9A8, name descriptive: reads the file of the enemy
     // Moves the beast while the player rides it: the wanted rotation and how far the stick is moved, 0 to 1.
-    void fn_802F09D4(const atn::Vector3& rotation, float power);
-    void fn_802F0F60();                   // chooses the motion of the ridden beast
-    void fn_802F1120();                   // places the riding player on the seat
-    void fn_802F1240(CharaTask* player);  // the player gets on
-    void fn_802F1320(int release);        // the player gets off; if release is set, the beast waits for the next ride
+    void MoveRidden(const atn::Vector3& rotation, float power);  // 0x802F09D4, name descriptive
+    void SelectRiddenMotion();            // 0x802F0F60, name descriptive: chooses the motion of the ridden beast
+    void PlaceRider();                    // 0x802F1120, name descriptive: places the riding player on the seat
+    void GetOn(CharaTask* player);        // 0x802F1240, name descriptive: the player gets on
+    void GetOff(int release);             // 0x802F1320, name descriptive: the player gets off; if release is set, the beast waits for the next ride
 
     void ControlByPad();                            // inlined in vfunc63; the name is descriptive
     void SelectHomePoint();                         // inlined in vfunc63; the name is descriptive

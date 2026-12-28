@@ -43,7 +43,7 @@ bool MotionObject::Query() {
             if (mUnk1F7C[i] != 0) {
                 ApplyLightMap(&mModels[i]);
                 if (mBoundCenterNode.size() != 0 && mModels[i].mBoundNodeNo < 0) {
-                    mModels[i].fn_80095D44(mModels[i].GetNodeNoByName(mBoundCenterNode.c_str(), 0), -1);
+                    mModels[i].SetBoundNodes(mModels[i].GetNodeNoByName(mBoundCenterNode.c_str(), 0), -1);
                 }
             }
         }
@@ -197,11 +197,11 @@ void MotionObject::fn_804139D8() {
     }
     for (unsigned int i = 0; i < mMatAlpha[mState].size(); i++) {
         MaterialAlphaRow& item = mMatAlpha[mState][i];
-        item.fn_803EBE74(model);
+        item.Update(model);
     }
     for (unsigned int i = 0; i < mNodeVis[mState].size(); i++) {
         NodeVisibleRow& item = mNodeVis[mState][i];
-        item.fn_803EC0F8(model);
+        item.Update(model);
     }
 }
 
@@ -347,10 +347,10 @@ void MotionObject::Slot7() {
         } else if (strcmp(token, "BOUND_CENTER_NODE") == 0) {
             mBoundCenterNode = csv.GetNextCell();
         } else if (strcmp(token, "MATALPHA") == 0) {
-            mMatAlpha[state][alphaIdx].fn_803EBC44(&csv, &mModels[state]);
+            mMatAlpha[state][alphaIdx].ReadRow(&csv, &mModels[state]);
             alphaIdx++;
         } else if (strcmp(token, "NODEVIS") == 0) {
-            mNodeVis[state][visibleIdx].fn_803EC0A4(&csv, &mModels[state]);
+            mNodeVis[state][visibleIdx].ReadRow(&csv, &mModels[state]);
             visibleIdx++;
         }
     } while (csv.NextLine());

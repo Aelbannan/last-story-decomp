@@ -41,20 +41,20 @@ public:
     static WiiPad* GetInstance() { return instance_; }
     static WiiPad* instance_;  // 0x8087F018
 
-    static void fn_800DDA70();  // creates the instance
+    static void CreateInstance();  // 0x800DDA70, name descriptive: creates the instance
 
     WiiPad();
-    void fn_800DDD18();                                                         // reads the controllers
-    void fn_800DEB04(int channel, int axis, int negativeKey, int positiveKey);  // makes buttons of an axis
-    int fn_800DEEDC(Channel channel, int key) const;                                // is it down since this frame
-    int fn_800DEF04(Channel channel, int key) const;                                // is it up since this frame
-    int fn_800DEF2C(Channel channel, int key) const;                                // the first one, or repeating
+    void Update();                                                              // 0x800DDD18, name descriptive: reads the controllers
+    void UpdateAxisKeys(int channel, int axis, int negativeKey, int positiveKey);  // 0x800DEB04, name descriptive: makes buttons of an axis
+    int IsPress(Channel channel, int key) const;                                    // 0x800DEEDC, name descriptive: is it down since this frame
+    int IsRelease(Channel channel, int key) const;                                  // 0x800DEF04, name descriptive: is it up since this frame
+    int Repeat(Channel channel, int key) const;                                     // 0x800DEF2C, name descriptive: the first one, or repeating
     int On(Channel channel, int key) const;                                         // 0x800DEF54, name descriptive: is it down
-    float fn_800DEF7C(Channel channel, int key) const;                              // how far it is down, 0 to 1
-    float fn_800DEF94(Channel channel, int axis) const;
-    int fn_800DEFAC(Channel channel, int axis, float limit) const;  // did the axis move by more than the limit
-    void fn_800DF0F0(int enable);                               // turns the pointer on or off
-    Vector2 fn_800DF154(int channel) const;                     // position of the pointer
+    float GetPressure(Channel channel, int key) const;                              // 0x800DEF7C, name descriptive: how far it is down, 0 to 1
+    float Analog(Channel channel, int axis) const;  // 0x800DEF94, name descriptive
+    int IsAnalogMoved(Channel channel, int axis, float limit) const;  // 0x800DEFAC, name descriptive: did the axis move by more than the limit
+    void SetPointerEnabled(int enable);                         // 0x800DF0F0, name descriptive: turns the pointer on or off
+    Vector2 GetPointer(int channel) const;                      // 0x800DF154, name descriptive: position of the pointer
     void fn_800DF16C(int minutes);                              // sets the time until the controllers turn off
     int fn_800DF1D0() const;                                    // charge of the battery of the first one, 0 to 4
 

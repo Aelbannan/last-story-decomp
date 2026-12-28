@@ -79,17 +79,17 @@ public:
     virtual void GetSyncState(SyncState* state);          // slot 66 0x802E1A88
     virtual void SetSyncState(const SyncState* state);    // slot 67 0x802E1ACC
 
-    void fn_802E03F0();          // carries out mBattleState
-    int fn_802E0890();           // waits while it is hidden; 0 when the state ends
-    void fn_802E094C();          // action 8: attacks the place of the target
-    void fn_802E0C60();          // action 10: fires the laser
-    void fn_802E0EC8();          // action 11: is hit by a thrust
-    void fn_802E10D8(int type);  // appears
-    void fn_802E1290();          // disappears
-    void fn_802E1414();          // starts action 9, which charges the laser
-    void fn_802E1624();          // starts action 10
-    void fn_802E177C();          // starts the death
-    void fn_802E1A0C();          // adds the values of this enemy to the debug menu
+    void UpdatePhase();          // 0x802E03F0, name descriptive: carries out mBattleState
+    int UpdateHiddenWait();      // 0x802E0890, name descriptive: waits while it is hidden; 0 when the state ends
+    void UpdateShadesAttack();   // 0x802E094C, name descriptive: action 8: attacks the place of the target
+    void UpdateLaser();          // 0x802E0C60, name descriptive: action 10: fires the laser
+    void UpdateThrustDamage();   // 0x802E0EC8, name descriptive: action 11: is hit by a thrust
+    void StartAppearAction(int type);  // 0x802E10D8, name descriptive: appears
+    void StartDisappear();       // 0x802E1290, name descriptive: disappears
+    void StartLaserCharge();     // 0x802E1414, name descriptive: starts action 9, which charges the laser
+    void StartLaser();           // 0x802E1624, name descriptive: starts action 10
+    void StartDeath();           // 0x802E177C, name descriptive: starts the death
+    void CreateMindows();        // 0x802E1A0C, name descriptive: adds the values of this enemy to the debug menu
 
     // Inlined at every use, names descriptive.
     void ResetAction();

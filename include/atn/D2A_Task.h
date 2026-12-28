@@ -24,13 +24,13 @@ public:
     virtual void LoopExecute();
     virtual void Draw();
     void AdvanceTimer();
-    void fn_801F45F4();           // 0x801F45F4: moves the parts to the current frame
+    void UpdateParts();  // 0x801F45F4, name descriptive: moves the parts to the current frame
     // Draws the layout; the argument is 1 when an instance draws a shared layout. The name is descriptive.
     void DrawLayout(int isInstance);  // 0x801F465C
 
     // Set a variable of the layout.
     void SetVRect(const char* name, D2ARect& rect);     // 0x801F4728, name descriptive, all five components of a position
-    void fn_801F4818(const char* name, D2ARect& rect);  // 0x801F4818, without the scale (components 2 and 3)
+    void SetVariablePosRect(const char* name, D2ARect& rect);  // 0x801F4818, name descriptive, without the scale (components 2 and 3)
     void SetVariableUv(const char* name, Vector4 uv);  // 0x801F48C8, name from D2A_TaskInstanceBase (0x801D7AC0)
     void SetVColor(const char* name, unsigned int argb);                 // 0x801F4998
     void SetVColorRGB(const char* name, float r, float g, float b);      // 0x801F4AA0
@@ -41,13 +41,13 @@ public:
     void SetVariableNumber(const char* name, float value);  // removed by the linker, the name is descriptive
 
     // Change or read a part of the layout. The text is the path of a texture.
-    void fn_801F4D80(const char* name, const char* texture);  // 0x801F4D80
-    void fn_801F4DDC(const char* name, float value);       // 0x801F4DDC
-    void fn_801F4E30(const char* name, const char* texture);  // 0x801F4E30
-    D2ARect fn_801F4E8C(unsigned int crc);                 // 0x801F4E8C, placement of the part
-    Color fn_801F4F08(unsigned int crc);                // 0x801F4F08, its color
-    // 0x801F4F84: both, with the other results of D2A_Common::fn_801ED928
-    void fn_801F4F84(unsigned int crc, D2ARect* rect, Color* color, D2AParam* param, D2AOutTransform* transform);
+    void SetTexture(const char* name, const char* texture);  // 0x801F4D80, name descriptive
+    void SetLineSpace(const char* name, float value);  // 0x801F4DDC, name descriptive
+    void SetMaskTexture(const char* name, const char* texture);  // 0x801F4E30, name descriptive
+    D2ARect GetRect(unsigned int crc);  // 0x801F4E8C, name descriptive, placement of the part
+    Color GetColor(unsigned int crc);  // 0x801F4F08, name descriptive, its color
+    // 0x801F4F84, name descriptive: both, with the other results of D2A_Common::CalcPlacement
+    void GetPlacement(unsigned int crc, D2ARect* rect, Color* color, D2AParam* param, D2AOutTransform* transform);
 
     // Resumes a layout at the given speed. Inlined everywhere (0x804AC96C has the same code).
     static void Play(D2A_Task* task, float step, int loop) {
@@ -78,12 +78,12 @@ public:
     void SetVariableString(const char* name, const wchar_t* text) { mData.mVars.SetVariableString(name, text); }
     void SetVariableColor(const char* name, float value, int index) { mData.mVars.SetVariableColor(name, value, index); }
     void SetVariableInt(const char* name, int value) { mData.mVars.SetVariableInt(name, value); }
-    D2ARect GetRect(const char* name) { return fn_801F4E8C(atn::crc32(name)); }
+    D2ARect GetRect(const char* name) { return GetRect(atn::crc32(name)); }
     // The same as 0x801F4F84 for a name. Inlined in 0x805363F8, the name is descriptive.
     void GetPlacement(const char* name, D2ARect* rect, Color* color, D2AParam* param, D2AOutTransform* transform) {
-        fn_801F4F84(atn::crc32(name), rect, color, param, transform);
+        GetPlacement(atn::crc32(name), rect, color, param, transform);
     }
-    Color GetColor(const char* name) { return fn_801F4F08(atn::crc32(name)); }
+    Color GetColor(const char* name) { return GetColor(atn::crc32(name)); }
     void SetFlag4() { mFlags |= 4; }
     void ClearFlag4() { mFlags &= ~4; }
     // Weak at 0x803D6EF8 and 0x803D6F78; the names are those of D2A_TaskInstance.

@@ -28,7 +28,7 @@ static inline void OnChunk(void* arg, const ChunkHeader* header, void* data) {
 
 LoadModel::~LoadModel() {
     for (unsigned int i = 0; i < mDescriptorNos.size(); i++) {
-        GraphicsDevice::instance_->fn_80076F88(mDescriptorNos[i]);
+        GraphicsDevice::instance_->ReleaseVertexDescriptor(mDescriptorNos[i]);
     }
 }
 
@@ -37,7 +37,7 @@ void LoadModel::VFunc01() {
         SetState(3);
         char* buffer = mBuffer;
         ChunkFile file;
-        file.fn_804714B0(buffer, mBufferSize, OnChunk, this);
+        file.Fix(buffer, mBufferSize, OnChunk, this);
 
         ModelChunk* chunk = mUnk5C;
         if (chunk != 0) {
@@ -45,7 +45,7 @@ void LoadModel::VFunc01() {
             NodeMatrixParam param(chunk, mInverseBind.GetData(), 0, ModelBase::NodeCallback(), 0, 0);
             Matrix3x4 matrix;
             matrix.SetIdentity();
-            fn_8009A584(&param, &matrix);
+            CalcNodeMatrices(&param, &matrix);
             for (unsigned int i = 0; i < mInverseBind.size(); i++) {
                 PSMTXInverse(mInverseBind[i].m, mInverseBind[i].m);
             }
@@ -246,7 +246,7 @@ void LoadModel::fn_80474F0C(ModelChunk* chunk) {
 
         types[desc->mCount].attr = GX_VA_NULL;
         types[desc->mCount].type = GX_NONE;
-        mDescriptorNos[i] = GraphicsDevice::Order()->fn_80076C44(VertexDescriptor(types, formats));
+        mDescriptorNos[i] = GraphicsDevice::Order()->AddVertexDescriptor(VertexDescriptor(types, formats));
     }
 }
 

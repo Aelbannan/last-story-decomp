@@ -160,7 +160,7 @@ void TutorialTask::fn_805BA938() {
     if (mPages[mPage].mVideo != 0) {
         mUnk5BC = 0;
         mPages[mPage].mVideo->VFunc06();
-        mPages[mPage].mLayout->fn_801F45F4();
+        mPages[mPage].mLayout->UpdateParts();
         atn::D2ARect rect = mPages[mPage].mLayout->GetRect("tt_mv");
         float depth = rect.mField10;
         mPages[mPage].mVideo->mPosition = atn::Vector2(rect.mField00, rect.mField04);
@@ -188,15 +188,15 @@ void TutorialTask::LoopExecute() {
     switch (mState) {
     case STATE_PAGE: {
         if (page.mMotion.IsLoaded() && mChara != 0) {
-            atn::RenderConfig::Order()->fn_80366DF8(1);
+            atn::RenderConfig::Order()->SetMotionBlurEnabled(1);
             mTimer += 1.0f;
             float rate = 1.0f < mTimer / 15.0f ? 1.0f : mTimer / 15.0f;
             atn::Vector3 cameraPosition(page.mCameraPosition);
             atn::Vector3 cameraTarget(page.mCameraTarget);
             atn::Vector3 position = atn::Lerp(mPosition, mNextPosition, 1.0f < 1.5f * rate ? 1.0f : 1.5f * rate);
-            atn::Quaternion oldRotation = atn::fn_805BB510(mRotation.y);
-            atn::Quaternion newRotation = atn::fn_805BB510(mNextRotation.y);
-            atn::Quaternion rotation = atn::fn_805BB548(oldRotation, newRotation, 1.0f < 1.5f * rate ? 1.0f : 1.5f * rate);
+            atn::Quaternion oldRotation = atn::RotQuaternionY(mRotation.y);
+            atn::Quaternion newRotation = atn::RotQuaternionY(mNextRotation.y);
+            atn::Quaternion rotation = atn::SlerpQuaternion(oldRotation, newRotation, 1.0f < 1.5f * rate ? 1.0f : 1.5f * rate);
             atn::Matrix3x4 matrix = atn::QuatMatrix(rotation);
             atn::Matrix3x4 newMatrix = atn::QuatMatrix(newRotation);
             cameraPosition.Transform(newMatrix);
@@ -205,7 +205,7 @@ void TutorialTask::LoopExecute() {
             atn::Vector3 newDirection = cameraTarget - cameraPosition;
             atn::Quaternion oldAngle = atn::RotQuaternion(atn::GetRotationFromDirection(oldDirection));
             atn::Quaternion newAngle = atn::RotQuaternion(atn::GetRotationFromDirection(newDirection));
-            atn::Quaternion angle = atn::fn_805BB548(oldAngle, newAngle, rate);
+            atn::Quaternion angle = atn::SlerpQuaternion(oldAngle, newAngle, rate);
             atn::Vector3 direction(0.0f, 0.0f,
                                    atn::Lerp(oldDirection.GetLength(), newDirection.GetLength(), rate));
             direction.Transform(atn::QuatMatrix(angle));
@@ -220,7 +220,7 @@ void TutorialTask::LoopExecute() {
 
             atn::Matrix3x4 world = atn::TransMatrix(position);
             world = matrix.fn_8008CD50(world);
-            world.Scale(mChara->fn_803727D4());
+            world.Scale(mChara->GetScale());
             mChara->GetModel()->SetMatrix(world);
             mChara->GetModel()->SetMotion(0, mPage + MOTION_TUTORIAL, 0.0f, 1, 0, 0.1f, 1);
             mChara->GetModel()->SetMotionFrame(0, page.mMotionFrame);
@@ -317,7 +317,7 @@ void TutorialTask::LoopExecute() {
                     }
                 }
                 if (close != 0) {
-                    atn::RenderConfig::Order()->fn_80366DF8(0);
+                    atn::RenderConfig::Order()->SetMotionBlurEnabled(0);
                     if (mUnk5B8 != 0) {
                         mUnk5B8->VFunc00(0x12);
                     } else {
@@ -452,7 +452,7 @@ void TutorialTask::fn_805BBD80() {
             PageInfo& page = mPages[i];
             if (page.mUsed != 0) {
                 if (mChara != 0) {
-                    mChara->GetModel()->fn_80097A20(i + MOTION_TUTORIAL);
+                    mChara->GetModel()->ReleaseMotion(i + MOTION_TUTORIAL);
                 }
                 page.mLayout->FreezeTask();
             }
@@ -635,7 +635,7 @@ void TutorialPopup::fn_805BCF08() {
         if (no >= 0 && no < (int)mPages.size()) {
             PageInfo& page = mPages[no];
             page.mUsed = 1;
-            std::string path = atn::fn_8006B46C(mInfo->mFileName.c_str());
+            std::string path = atn::GetLanguagePath(mInfo->mFileName.c_str());
             if (atn::FileGetExtension(mInfo->mFileName.c_str()) == "d2b" && atn::FileExist(path.c_str())) {
                 csv.GetNextCell();
                 page.mLayout = atn::D2A_Task::SetTask(this, path.c_str(), 0);

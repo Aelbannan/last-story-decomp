@@ -151,7 +151,7 @@ bool Em309Ghoul::Query() {
         result = false;
     }
     if (result) {
-        fn_803057A8();
+        CreateMindows();
         if (mGimmick != 0) {
             mGimmick->SetTaskPause(0);
             mGimmick->FreezeTask();
@@ -184,7 +184,7 @@ bool Em309Ghoul::Query() {
 }
 
 void Em309Ghoul::LoopExecute() {
-    fn_802FF6C4();
+    UpdateTarget();
     mActionTimer++;
     mUnk15EC++;
     if (mAIData.mUnkC0 != 0) {
@@ -239,22 +239,22 @@ void Em309Ghoul::LoopExecute() {
                 vfunc57();
                 break;
             case 6:
-                fn_80301DDC();
+                UpdateMode6();
                 break;
             case 8:
-                fn_803026F0();
+                UpdateMode8();
                 break;
             case 9:
-                fn_80302B84();
+                UpdateMode9();
                 break;
             case 10:
-                fn_80302F94();
+                UpdateMode10();
                 break;
             case 11:
-                fn_803041C8();
+                UpdateMode11();
                 break;
             case 12:
-                fn_80304718();
+                UpdateMode12();
                 break;
             case 13:
                 if (mActionTimer > mRollWait) {
@@ -269,23 +269,23 @@ void Em309Ghoul::LoopExecute() {
                 }
                 break;
             default:
-                fn_802FF800();
-                fn_802FFFF8();
+                UpdateMove();
+                SelectAction();
                 break;
         }
     }
     fn_8014C540();
     Update();
     if (mUnk15B8) {
-        fn_80304FC0();
+        UpdateExplosionRows();
     }
     if (mDebugDisp != 0) {
         atn::DrawHelper::instance_->DrawLineSphere(mPosition, mBaseRadius, 0.0f, 0xFFFFFF00);
         if (atn::Keyboard::Order()->Press(atn::Keyboard::PORT_0, 'P')) {
-            fn_803010BC();
+            StartMode12();
         }
         if (atn::Keyboard::Order()->Press(atn::Keyboard::PORT_0, 'M')) {
-            fn_8030073C();
+            StartMode6();
         }
         if (atn::Keyboard::Order()->Press(atn::Keyboard::PORT_0, 'L')) {
             mActionState = 0;
@@ -336,14 +336,14 @@ void Em309Ghoul::LoopExecute() {
             mAttackTimer++;
         }
         if (!mUnk166A) {
-            atn::DrawHelper::instance_->fn_80063200(mCenterPosition.x, mCenterPosition.y, mCenterPosition.z, 1000.0f, 10.0f,
-                                                    1, 0xFF0000FF);
+            atn::DrawHelper::instance_->DrawCircle(mCenterPosition.x, mCenterPosition.y, mCenterPosition.z, 1000.0f, 10.0f,
+                                                   1, 0xFF0000FF);
         }
         char text[0x20];
         sprintf(text, "%3f %3f %3f", mRotation.x, mRotation.y, mRotation.z);
         atn::DrawHelper::instance_->DrawFont(100.0f, 100.0f, 1000.0f, 15.0f, 15.0f, text, 0xFF0000FF, true, 1, 0.0f,
                                              false);
-        if (fn_80304B40()) {
+        if (IsWallBeforePlayer()) {
             char mark[8];
             sprintf(mark, "!");
             atn::DrawHelper::instance_->DrawFont(300.0f, 100.0f, 1000.0f, 10.0f, 10.0f, mark, 0xFFFF0000, true, 1, 0.0f,
@@ -371,7 +371,7 @@ void Em309Ghoul::Damaged(AttackInfo& info, int a) {
             mActionMode == 10 || mActionMode == 12) {
             info.mUnk10 *= 0.0f;
         }
-        fn_80151448(info);
+        ApplyDamage(info);
         DamagedSub(info);
         if ((mStatus.mCondition & 0x20) == 0x20) {
             return;
@@ -395,7 +395,7 @@ void Em309Ghoul::Damaged(AttackInfo& info, int a) {
             mRollRotation.x = 0.0f;
             mRollRotation.z = 0.0f;
             mRollRotation.y = atn::NormalizeAngle(mRollRotation.y);
-            fn_80300AD8();
+            StartMode10();
         }
         atn::EffectManager::instance_->PlayEfp(mBd001Efp, &mModel, 1.0f);
         mUnk14F8 = 1;
@@ -410,7 +410,7 @@ void Em309Ghoul::Damaged(AttackInfo& info, int a) {
         } else {
             info.mUnk10 *= 0.0f;
         }
-        fn_80151448(info);
+        ApplyDamage(info);
         DamagedSub(info);
     }
 }
@@ -538,9 +538,9 @@ void Em309Ghoul::UpdateCollision() {
     mColliCapsule.Set(start, end, mCollisionRadius);
 }
 
-void Em309Ghoul::fn_802FF6C4() {
+void Em309Ghoul::UpdateTarget() {
     mAIData.mPrevTarget = mAIData.mTarget;
-    if (fn_80304B40()) {
+    if (IsWallBeforePlayer()) {
         mUnk1524++;
     } else {
         mUnk1524 = 0;
@@ -567,7 +567,7 @@ void Em309Ghoul::fn_802FF6C4() {
     mAIData.mTarget = mTarget;
 }
 
-void Em309Ghoul::fn_802FF800() {
+void Em309Ghoul::UpdateMove() {
     float speed = 0.0f;
     float moveSpeed = 1.0f;
     int isTurn = 0;
@@ -618,7 +618,7 @@ void Em309Ghoul::fn_802FF800() {
     }
 }
 
-void Em309Ghoul::fn_802FFFF8() {
+void Em309Ghoul::SelectAction() {
     if (mCtrlMode == 6 && mCtrlModeSub == 22) {
         return;
     }
@@ -710,7 +710,7 @@ void Em309Ghoul::fn_802FFFF8() {
                 attack = 3;
             }
         }
-    } else if (fn_80304B40()) {
+    } else if (IsWallBeforePlayer()) {
         if (mTarget == leader) {
             if (leaderDistance < 40.0f && atn::Fabs(leaderAngle) < atn::math::DegreeToRadian(60.0f)) {
                 attack = 2;
@@ -751,15 +751,15 @@ void Em309Ghoul::fn_802FFFF8() {
         SetControlMode(3);
     }
     if (attack == 1) {
-        fn_80300654();
+        StartMode1();
     } else if (attack == 2) {
-        fn_803009F4();
+        StartMode9();
     } else if (attack == 3) {
-        fn_8030073C();
+        StartMode6();
     }
 }
 
-void Em309Ghoul::fn_80300654() {
+void Em309Ghoul::StartMode1() {
     mActionState = 0;
     mActionTimer = 0;
     mHitId = BattleTask::instance_->GetHitId();
@@ -776,7 +776,7 @@ void Em309Ghoul::fn_80300654() {
     BattleTask::instance_->AddLogMessage(text);
 }
 
-void Em309Ghoul::fn_8030073C() {
+void Em309Ghoul::StartMode6() {
     mActionState = 0;
     mActionTimer = 0;
     mHitId = BattleTask::instance_->GetHitId();
@@ -792,7 +792,7 @@ void Em309Ghoul::fn_8030073C() {
     }
 }
 
-void Em309Ghoul::fn_803009F4() {
+void Em309Ghoul::StartMode9() {
     mActionState = 0;
     mActionTimer = 0;
     mHitId = BattleTask::instance_->GetHitId();
@@ -809,7 +809,7 @@ void Em309Ghoul::fn_803009F4() {
     BattleTask::instance_->AddLogMessage(text);
 }
 
-void Em309Ghoul::fn_80300AD8() {
+void Em309Ghoul::StartMode10() {
     mActionState = 0;
     mActionTimer = 0;
     mHitId = BattleTask::instance_->GetHitId();
@@ -837,7 +837,7 @@ void Em309Ghoul::fn_80300AD8() {
     atn::EffectManager::instance_->PlayEfp(mBs068Efp, &mModel, 1.0f);
 }
 
-void Em309Ghoul::fn_80300DF4() {
+void Em309Ghoul::StartMode11() {
     mActionState = 0;
     mActionTimer = 0;
     mHitId = BattleTask::instance_->GetHitId();
@@ -860,7 +860,7 @@ void Em309Ghoul::fn_80300DF4() {
     atn::EffectManager::instance_->PlayEfp(mBs068Efp, &mModel, 1.0f);
 }
 
-void Em309Ghoul::fn_803010BC() {
+void Em309Ghoul::StartMode12() {
     mActionState = 0;
     mActionTimer = 0;
     mHitId = BattleTask::instance_->GetHitId();
@@ -871,7 +871,7 @@ void Em309Ghoul::fn_803010BC() {
     mModel.SetUnk20(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 333, 0.0f, 0, 0, 0.1f, 1);
-    fn_8017A300(mWeakParam);
+    SetParam(mWeakParam);
     wchar_t text[0x100];
     memset(text, 0, sizeof(text));
     atn::swprintf(text, lbl_8087F1E4->GetText(164), mIdTable->mName);
@@ -883,7 +883,7 @@ void Em309Ghoul::fn_803010BC() {
     }
 }
 
-void Em309Ghoul::fn_80301200() {
+void Em309Ghoul::StartMode13() {
     mActionState = 0;
     mActionTimer = 0;
     mHitId = BattleTask::instance_->GetHitId();
@@ -995,7 +995,7 @@ void Em309Ghoul::vfunc57() {
     atn::RenderManager::Order()->SetCamera(camera);
 }
 
-void Em309Ghoul::fn_80301DDC() {
+void Em309Ghoul::UpdateMode6() {
     if (mActionState == 0) {
         if (mActionTimer > mChargeTime) {
             mActionTimer = 0;
@@ -1047,7 +1047,7 @@ void Em309Ghoul::fn_80301DDC() {
     }
 }
 
-void Em309Ghoul::fn_803026F0() {
+void Em309Ghoul::UpdateMode8() {
     if (mActionState == 0) {
         if (mActionTimer > mChargeTime) {
             mActionTimer = 0;
@@ -1089,7 +1089,7 @@ void Em309Ghoul::fn_803026F0() {
     }
 }
 
-void Em309Ghoul::fn_80302B84() {
+void Em309Ghoul::UpdateMode9() {
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
         mActionState = 0;
         mActionTimer = 0;
@@ -1127,7 +1127,7 @@ void Em309Ghoul::fn_80302B84() {
     }
 }
 
-void Em309Ghoul::fn_80302F94() {
+void Em309Ghoul::UpdateMode10() {
     int isHoming = 1;
     GameTask::instance_->SetUnk8A0(this);
     float rollingRot = mDamageRollingRot;
@@ -1292,7 +1292,7 @@ void Em309Ghoul::fn_80302F94() {
         mRotation.z = 0.0f;
         mPosition = mCenterPosition;
         mPosition.y += 16.0f;
-        fn_803010BC();
+        StartMode12();
         atn::EffectManager::instance_->GroupClear(this, 0x190, 1);
         atn::eff::nbEffGroup(this, 0x130);
         atn::EffectManager::instance_->PlayEfp(mBu002Efp, mGimmick2058->GetCurrentModel(), 1.0f);
@@ -1300,7 +1300,7 @@ void Em309Ghoul::fn_80302F94() {
     }
 }
 
-void Em309Ghoul::fn_803041C8() {
+void Em309Ghoul::UpdateMode11() {
     float rollingRot = mAttackRollingRot;
     atn::Vector3 target(0.0f, 0.0f, 0.0f);
     if (mPoint1104 != 0) {
@@ -1351,7 +1351,7 @@ void Em309Ghoul::fn_803041C8() {
             if (difference.GetLengthXZ() < 20.0f) {
                 mPosition = mCurrentBasePoint->mPosition;
                 mRotation.x = 0.0f;
-                fn_80301200();
+                StartMode13();
                 atn::EffectManager::GetInstance()->GroupClear(this, 0x190, 1);
                 GameTask::Order()->SetLocalFlag(0xA4, 0);
             }
@@ -1397,7 +1397,7 @@ void Em309Ghoul::fn_803041C8() {
     }
 }
 
-void Em309Ghoul::fn_80304718() {
+void Em309Ghoul::UpdateMode12() {
     if (mActionState == 0) {
         if (mModel.mMotionSets[0].mMotionNo == 333) {
             if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
@@ -1414,8 +1414,8 @@ void Em309Ghoul::fn_80304718() {
             }
         }
         if (mActionTimer > mFitTime * 30) {
-            fn_8017A300(mNormalParam);
-            fn_80300DF4();
+            SetParam(mNormalParam);
+            StartMode11();
             atn::EffectManager::instance_->GroupClear(this, 0x131, 1);
             GameTask::instance_->SetLocalFlag(0xA2, 1);
             mActionTimer = 0;
@@ -1424,11 +1424,11 @@ void Em309Ghoul::fn_80304718() {
         if (mModel.GetMotionFrame(0) > mModel.GetMotionEndFrame(0)) {
             mPosition.y = 0.0f;
             if (mUnk15C8 == 1) {
-                fn_80300DF4();
+                StartMode11();
                 mUnk14F8 = 2;
                 mUnk15EC = 0;
             } else {
-                fn_80300DF4();
+                StartMode11();
             }
             mAttackTimer = 1;
         }
@@ -1436,7 +1436,7 @@ void Em309Ghoul::fn_80304718() {
             atn::EffectManager::instance_->GroupClear(this, 0x131, 1);
             atn::eff::nbEffGroup(this, 0x132);
             atn::EffectManager::instance_->PlayEfp(mBu003Efp, mGimmick2058->GetCurrentModel(), 1.0f);
-            fn_8017A300(db::GetCharaParam("em_dg010Boss"));
+            SetParam(db::GetCharaParam("em_dg010Boss"));
             fn_8014C540();
         }
         if (mModel.GetMotionFrame(0) >= 25.0f && mModel.GetMotionFrame(0) < 26.0f) {
@@ -1453,7 +1453,7 @@ void Em309Ghoul::fn_80304718() {
     }
 }
 
-bool Em309Ghoul::fn_80304B40() {
+bool Em309Ghoul::IsWallBeforePlayer() {
     CharaTask* player = PlayerManager::instance_->GetCharaTop();
     atn::Vector2 own(mPosition.x, mPosition.z);
     atn::Vector2 target(0.0f, 0.0f);
@@ -1484,7 +1484,7 @@ bool Em309Ghoul::fn_80304B40() {
     return false;
 }
 
-void Em309Ghoul::fn_80304FC0() {
+void Em309Ghoul::UpdateExplosionRows() {
     if (mUnk15BC > 90) {
         mUnk15BC = 0;
         mUnk15B8 = false;
@@ -1526,7 +1526,7 @@ void Em309Ghoul::fn_80304FC0() {
     }
 }
 
-void Em309Ghoul::fn_803057A8() {
+void Em309Ghoul::CreateMindows() {
     atn::MindowsFolder* folder = mMindows.CreateFolder("em309_ghoul");
     folder->AddBool("DebugDisp", &mDebugDisp, 0, 0);
     folder->AddInt("WaitTime", &mWaitTime, 0, 3000, 30, 0, 0);

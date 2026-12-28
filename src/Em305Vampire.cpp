@@ -23,7 +23,7 @@
 
 static inline void ChangeMusic(int no, int a) {
     if (lbl_8087F610 != 0) {
-        lbl_8087F610->fn_804DA490(no);
+        lbl_8087F610->ShowNotice(no);
         lbl_8087F610->fn_804DA4A4(a);
     }
 }
@@ -131,7 +131,7 @@ bool Em305Vampire::Query() {
     if (!mUc031Efp.IsLoading() && (mGimmick == 0 || mGimmick->IsQueriedTask()) && !mUc007Efp.IsLoading() &&
         !mSk021aEfp.IsLoading() && !mSk025Efp.IsLoading() && !mSc00301cEfp.IsLoading() &&
         !mParamFile.IsLoading() && !IsLoading()) {
-        fn_802EC38C();
+        CreateMindows();
         if (mParamFile.GetBuffer() != 0 && GameTask::instance_ != 0 && GameTask::instance_->mScene != 0) {
             atn::Csv csv(mParamFile.GetBuffer(), mParamFile.GetSize());
             do {
@@ -247,22 +247,22 @@ void Em305Vampire::LoopExecute() {
         if (mTarget != 0) {
             switch (mActionMode) {
                 case 6:
-                    fn_802EAC70();
+                    UpdateMode6();
                     break;
                 case 7:
-                    fn_802EAF68();
+                    UpdateMode7();
                     break;
                 case 8:
-                    fn_802EB1F4();
+                    UpdateMode8();
                     break;
                 case 13:
-                    fn_802EB61C();
+                    UpdateMode13();
                     break;
                 case 14:
-                    fn_802EB814();
+                    UpdateMode14();
                     break;
                 case 15:
-                    fn_802EB97C();
+                    UpdateMode15();
                     break;
                 case 2:
                     vfunc57();
@@ -292,7 +292,7 @@ void Em305Vampire::Draw() {
 
 void Em305Vampire::Damaged(AttackInfo& info, int a) {
     if (info.mSkill->mId == 10000) {
-        fn_80151448(info);
+        ApplyDamage(info);
         DamagedSub(info);
     } else if (mWeakenTimer <= 0 && info.mSkill->mId != 308) {
         info.mUnk64.mAmount = 0;
@@ -304,7 +304,7 @@ void Em305Vampire::Damaged(AttackInfo& info, int a) {
             GameTask::instance_->SetLocalFlag(4, 1);
         }
         if (mWeakenType == 0 && mActionMode == 0) {
-            fn_802EBBA8();
+            StartMode7();
         }
     } else {
         if ((mActionMode >= 6 && mActionMode <= 8) || (mActionMode >= 14 && mActionMode <= 15)) {
@@ -324,7 +324,7 @@ void Em305Vampire::Damaged(AttackInfo& info, int a) {
             }
             info.mUnk0C |= 0x800;
         }
-        fn_80151448(info);
+        ApplyDamage(info);
         DamagedSub(info);
     }
 }
@@ -333,16 +333,16 @@ void Em305Vampire::DamagedSub(AttackInfo& info) {
     if (info.mSkill->mId == 308) {
         mSilverArrowHitCount++;
         if (mSilverArrowHitCount >= mSilverArrowCount) {
-            fn_802EBF40();
+            StartMode13();
         }
     } else if (info.mSkill->mId == 6033) {
-        fn_802EC160();
+        StartMode15();
     } else if (mXxxState == 0) {
         mXxxState = 1;
         mXxxTime = 0;
     }
     if ((mStatus.mCondition & 0x20) == 0x20) {
-        fn_802EC280();
+        StartMode2();
     }
 }
 
@@ -370,7 +370,7 @@ void Em305Vampire::UpdateCollision() {
     mColliCapsule.SetAttribute(0x80);
 }
 
-void Em305Vampire::fn_802EA490() {
+void Em305Vampire::UpdateMove() {
     float distance = 0.0f;
     float speed = 1.0f;
     atn::Vector3 rotation(mRotation);
@@ -425,12 +425,12 @@ void Em305Vampire::vfunc69() {
         atn::Vector3 distance = target - mPosition;
         distance.y = 0.0f;
         if (distance.GetLength() < 40.0f) {
-            fn_802EBB14();
+            StartMode6();
         }
     }
     if (mWeakened == 1) {
         if (mWeakenTimer <= 0) {
-            fn_802EC098();
+            StartMode14();
         } else {
             atn::Vector3 distance = mPosition - mWeakenRoute[mWeakenRouteIndex]->mPosition;
             distance.y = 0.0f;
@@ -454,12 +454,12 @@ void Em305Vampire::fn_802EABE4() {
             MoveToChara(mTarget, -1.0f, 0);
         }
     }
-    fn_802EA490();
+    UpdateMove();
 }
 
-void Em305Vampire::fn_802EAC70() {
+void Em305Vampire::UpdateMode6() {
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
-        fn_802EBABC();
+        StartMode0();
         return;
     }
     float frame = mModel.GetMotionFrame(0);
@@ -472,7 +472,7 @@ void Em305Vampire::fn_802EAC70() {
     }
 }
 
-void Em305Vampire::fn_802EAF68() {
+void Em305Vampire::UpdateMode7() {
     if (mActionState == 0) {
         if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
             mModel.mActiveSetNum = 1;
@@ -507,12 +507,12 @@ void Em305Vampire::fn_802EAF68() {
         }
     } else if (mActionState == 2) {
         if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
-            fn_802EBABC();
+            StartMode0();
         }
     }
 }
 
-void Em305Vampire::fn_802EB1F4() {
+void Em305Vampire::UpdateMode8() {
     atn::Vector3 distance = mMoveEnd - mMoveStart;
     if (mActionState == 0) {
         if (mActionTimer > mThroughWaitTime) {
@@ -535,7 +535,7 @@ void Em305Vampire::fn_802EB1F4() {
         }
     } else if (mActionState == 1) {
         if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
-            fn_802EBABC();
+            StartMode0();
         }
         float speed = distance.GetLength() / mModel.GetMotionEndFrame(0);
         mPosition += distance.GetNormalize() * speed;
@@ -557,9 +557,9 @@ inline unsigned int Em305Vampire::GetNearestWeakenRoute() const {
     return nearest;
 }
 
-void Em305Vampire::fn_802EB61C() {
+void Em305Vampire::UpdateMode13() {
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
-        fn_802EBABC();
+        StartMode0();
         return;
     }
     float frame = mModel.GetMotionFrame(0);
@@ -584,10 +584,10 @@ void Em305Vampire::fn_802EB61C() {
     }
 }
 
-void Em305Vampire::fn_802EB814() {
+void Em305Vampire::UpdateMode14() {
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
         mWeakened = 0;
-        fn_802EBABC();
+        StartMode0();
     } else if (45.0f <= mModel.GetMotionFrame(0)) {
         BattleTask::instance_->Explode(this, mRollingSkill, mHitId, mPosition, mRotation, 0.0f, 0, 30, -1, -1, 1.0f);
     }
@@ -603,10 +603,10 @@ void Em305Vampire::fn_802EB814() {
     }
 }
 
-void Em305Vampire::fn_802EB97C() {
+void Em305Vampire::UpdateMode15() {
     if (mActionTimer >= mStunTime) {
         atn::EffectManager::instance_->GroupClear(this, 100, 0);
-        fn_802EBABC();
+        StartMode0();
     }
 }
 
@@ -627,7 +627,7 @@ void Em305Vampire::vfunc57() {
     }
 }
 
-void Em305Vampire::fn_802EBABC() {
+void Em305Vampire::StartMode0() {
     mActionState = 0;
     mActionTimer = 0;
     mHitId = BattleTask::instance_->GetHitId();
@@ -635,7 +635,7 @@ void Em305Vampire::fn_802EBABC() {
     SetControlMode(3);
 }
 
-void Em305Vampire::fn_802EBB14() {
+void Em305Vampire::StartMode6() {
     mActionState = 0;
     mActionTimer = 0;
     mHitId = BattleTask::instance_->GetHitId();
@@ -648,7 +648,7 @@ void Em305Vampire::fn_802EBB14() {
     mModel.SetMotion(0, 0x145, 0.0f, 0, 1, 0.1f, 1);
 }
 
-void Em305Vampire::fn_802EBBA8() {
+void Em305Vampire::StartMode7() {
     if (mTarget != 0) {
         mActionState = 0;
         mActionTimer = 0;
@@ -672,7 +672,7 @@ void Em305Vampire::fn_802EBBA8() {
     }
 }
 
-void Em305Vampire::fn_802EBF40() {
+void Em305Vampire::StartMode13() {
     mActionState = 0;
     mActionTimer = 0;
     mHitId = BattleTask::instance_->GetHitId();
@@ -689,7 +689,7 @@ void Em305Vampire::fn_802EBF40() {
     ChangeMusic(4, 0);
 }
 
-void Em305Vampire::fn_802EC098() {
+void Em305Vampire::StartMode14() {
     mActionState = 0;
     mActionTimer = 0;
     mHitId = BattleTask::instance_->GetHitId();
@@ -705,7 +705,7 @@ void Em305Vampire::fn_802EC098() {
     ChangeMusic(5, 1);
 }
 
-void Em305Vampire::fn_802EC160() {
+void Em305Vampire::StartMode15() {
     mActionState = 0;
     mActionTimer = 0;
     mHitId = BattleTask::instance_->GetHitId();
@@ -720,7 +720,7 @@ void Em305Vampire::fn_802EC160() {
     BattleTask::Order()->PopupCondition(GetCapsuleCenter(), 0x80);
 }
 
-void Em305Vampire::fn_802EC280() {
+void Em305Vampire::StartMode2() {
     mActionState = 0;
     mActionTimer = 0;
     mHitId = BattleTask::instance_->GetHitId();
@@ -740,7 +740,7 @@ void Em305Vampire::fn_802EC280() {
     AddDefeatExp();
 }
 
-void Em305Vampire::fn_802EC38C() {
+void Em305Vampire::CreateMindows() {
     atn::MindowsFolder* folder = mMindows.CreateFolder("em305");
     folder->AddBool("DebugDisp", &mDebugDisp, 0, 0);
     folder->AddColorRGB("WeakenColor", &mWeakenColor, 0.0f, 1.0f, 0.1f, 0, 0);

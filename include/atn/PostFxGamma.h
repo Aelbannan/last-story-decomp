@@ -15,8 +15,8 @@ public:
     PostFxGamma();                               // 0x800AD0F0
     virtual void Render(RenderManager* render);  // 0x800AD834
 
-    void fn_800AD340();  // 0x800AD340: takes the settings of RenderConfig, called every frame
-    void fn_800AD484();  // 0x800AD484: calculates mGammaRamp
+    void Update();       // 0x800AD340, name descriptive: takes the settings of RenderConfig, called every frame
+    void CalcGammaRamp();  // 0x800AD484, name descriptive: calculates mGammaRamp
     void fn_800AD648();  // 0x800AD648: average of mLumFrame
 
 private:

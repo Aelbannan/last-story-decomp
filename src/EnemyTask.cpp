@@ -20,7 +20,7 @@ EnemyTask* EnemyTask::SetTask(atn::Task* parent, const gs::NpcSetPoint* point, i
         return 0;
     }
     if (a == 0) {
-        EnemyTask* task = SpecialEnemyBase::fn_805A5378(parent, point);
+        EnemyTask* task = SpecialEnemyBase::CreateEnemy(parent, point);
         if (task != 0) {
             return task;
         }
@@ -133,7 +133,7 @@ int EnemyTask::GetAttackedSpecialType(CharaTask* attacker) {
             }
         }
         if (enable) {
-            int damage = fn_8003F538(db::GetSkill(200), &attacker->mStatus, &mStatus, 0x80, &Battle::gNullFactor);
+            int damage = CalcDamage(db::GetSkill(200), &attacker->mStatus, &mStatus, 0x80, &Battle::gNullFactor);
             if (mStatus.mHP - damage <= 0.0f || Config::instance_->mPlayer.mUnkEC) {
                 return rand() % 3 + 9;
             }

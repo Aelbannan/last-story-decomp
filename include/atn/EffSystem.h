@@ -274,10 +274,10 @@ struct EfpInstance {
     EfpInstance();   // 0x80238148
     ~EfpInstance();  // 0x802381D8, empty
 
-    int fn_802383D8(NB_EFF_DIRECTOR* director, const Emitter* emitter, int index);  // 0x802383D8: starts it
-    void fn_80238560();                                                // 0x80238560: removes it
-    void fn_80238218(float step);                                      // 0x80238218: advances it
-    void fn_80238588(Vector3* position, float* scale, Color* color);   // 0x80238588: brings the values into the world
+    int Start(NB_EFF_DIRECTOR* director, const Emitter* emitter, int index);  // 0x802383D8, name descriptive: starts it
+    void Clear();                                                      // 0x80238560, name descriptive: removes it
+    void Update(float step);                                           // 0x80238218, name descriptive: advances it
+    void CalcWorldValues(Vector3* position, float* scale, Color* color);  // 0x80238588, name descriptive: brings the values into the world
 
     // The name is descriptive.
     void SetKey(const void* key, int group) {
@@ -326,39 +326,39 @@ public:
           mUsedParticleNum(0), mUnk54(0), mTrailNum(0), mVertexNum(0), mModelNum(0), mUsedLayers(0), mStepCount(0), mKind(0),
           mUnk70(0), mBusy(0), mUnk78(0), mUnk7C(0) {}
 
-    void fn_8022B850(int emitterNum, int particleNum, int efpNum);  // 0x8022B850: creates the lists
-    void fn_8022BEAC(unsigned int num);                             // 0x8022BEAC: number of trails
-    void fn_8022C2A0();                                             // 0x8022C2A0: frees everything
-    void fn_8022D078(float step);                                   // 0x8022D078: advances everything
-    void fn_8022D478(int arg1);                                     // 0x8022D478: draws the particles
-    int fn_8022DA70(const EffectSub* sub, Emitter* emitter, const EffectParam* param, float time);  // 0x8022DA70
-    // 0x8022FAC4: starts element index of an effect, all of them if it is negative.
-    int fn_8022FAC4(const EffectSub* sub, int index, unsigned int type, const void* source, const Vector3* position,
-                    const Vector3* rotation, float scale, const Color* color, unsigned int flags, int life);
-    // 0x80230034: fewer particles far away from the camera.
-    void fn_80230034(const Emitter* emitter, const EffectParam* param, const Matrix3x4* matrix, int* time,
-                     int* interval, int* num);
-    void fn_802301EC(Emitter* emitter, const EffectParam* param, const Matrix3x4* matrix);     // 0x802301EC
-    void fn_802328EC(Emitter* emitter, int num);                                               // 0x802328EC
-    void fn_80232ACC(const EffFile* file);                                                     // 0x80232ACC
-    int fn_80232B98(const void* key, int group) const;                                         // 0x80232B98
+    void Create(int emitterNum, int particleNum, int efpNum);       // 0x8022B850, name descriptive: creates the lists
+    void CreateTrails(unsigned int num);                            // 0x8022BEAC, name descriptive: number of trails
+    void Destroy();                                                 // 0x8022C2A0, name descriptive: frees everything
+    void Update(float step);                                        // 0x8022D078, name descriptive: advances everything
+    void DrawParticles(int arg1);                                   // 0x8022D478, name descriptive: draws the particles
+    int CreateParticle(const EffectSub* sub, Emitter* emitter, const EffectParam* param, float time);  // 0x8022DA70, name descriptive
+    // 0x8022FAC4, name descriptive: starts element index of an effect, all of them if it is negative.
+    int Play(const EffectSub* sub, int index, unsigned int type, const void* source, const Vector3* position,
+             const Vector3* rotation, float scale, const Color* color, unsigned int flags, int life);
+    // 0x80230034, name descriptive: fewer particles far away from the camera.
+    void ReduceByDistance(const Emitter* emitter, const EffectParam* param, const Matrix3x4* matrix, int* time,
+                          int* interval, int* num);
+    void Emit(Emitter* emitter, const EffectParam* param, const Matrix3x4* matrix);            // 0x802301EC, name descriptive
+    void SkipSteps(Emitter* emitter, int num);                                                 // 0x802328EC, name descriptive
+    void StopFile(const EffFile* file);                                                        // 0x80232ACC, name descriptive
+    int GroupCheck(const void* key, int group) const;                                          // 0x80232B98, name descriptive
     int fn_80232BEC(const void* key, int group, int num);                                      // 0x80232BEC
-    int fn_80232D04(const void* key, int group, int stop);                                     // 0x80232D04
+    int GroupClear(const void* key, int group, int stop);                                      // 0x80232D04, name descriptive
     void fn_80232E48();                                                                        // 0x80232E48
     void fn_80232ED4(int arg1);                                                                // 0x80232ED4
     void fn_80232F84(int arg1);                                                                // 0x80232F84
-    int fn_80232FF4(const void* key, int group, unsigned int flags);                           // 0x80232FF4
-    int fn_802330A4(const void* key, int group, unsigned int flags);                           // 0x802330A4
-    void fn_80233158(const void* key, int group, const Color& color);                          // 0x80233158
-    void fn_802331B0(const void* key, int group, const Vector3& speed);                        // 0x802331B0
-    void fn_80233260(const void* key, int group, float scale);                                 // 0x80233260
+    int GroupSetFlag(const void* key, int group, unsigned int flags);                          // 0x80232FF4, name descriptive
+    int GroupClrFlag(const void* key, int group, unsigned int flags);                          // 0x802330A4, name descriptive
+    void GroupSetColor(const void* key, int group, const Color& color);                        // 0x80233158, name descriptive
+    void GroupSetSpeed(const void* key, int group, const Vector3& speed);                      // 0x802331B0, name descriptive
+    void GroupSetStepScale(const void* key, int group, float scale);                           // 0x80233260, name descriptive
     int fn_802346BC(unsigned int arg1) const;                                                  // 0x802346BC
-    void fn_802346F0(unsigned int arg1, unsigned int flags);                                   // 0x802346F0
-    void fn_80234764(unsigned int arg1, const Vector3& speed);                                 // 0x80234764
-    void fn_802347DC(unsigned int arg1, int stop);                                             // 0x802347DC
-    void fn_802348E4(unsigned int id, unsigned int flags);                                     // 0x802348E4
-    void fn_80234958(unsigned int id, int stop);                                               // 0x80234958
-    void fn_802380D4(float step);                                                              // 0x802380D4: advances the .efp parts
+    void SetFlagsById(unsigned int arg1, unsigned int flags);                                  // 0x802346F0, name descriptive
+    void SetSpeedById(unsigned int arg1, const Vector3& speed);                                // 0x80234764, name descriptive
+    void StopById(unsigned int arg1, int stop);                                                // 0x802347DC, name descriptive
+    void SetFlagsByNumber(unsigned int id, unsigned int flags);                                // 0x802348E4, name descriptive
+    void StopByNumber(unsigned int id, int stop);                                              // 0x80234958, name descriptive
+    void UpdateEfps(float step);                                                               // 0x802380D4, name descriptive: advances the .efp parts
 
     // Gives the points of the trail back. The name is descriptive.
     void InitParticles();
@@ -402,30 +402,30 @@ public:
     int mUnk7C;                // +0x7C: new emitters get flag 0x100
 };
 
-void fn_8022C3F0(NB_EFF_DIRECTOR* director);  // 0x8022C3F0: removes what has ended and counts what is left
-void fn_802328DC(int steps);                  // 0x802328DC: steps that a new emitter does at once
+void UpdateCounts(NB_EFF_DIRECTOR* director);  // 0x8022C3F0, name descriptive: removes what has ended and counts what is left
+void SetSkipSteps(int steps);                 // 0x802328DC, name descriptive: steps that a new emitter does at once
 // The next five set and return what the effects that are started next belong to.
-void fn_80232AC4(const EffFile* file);
-const void* fn_80232B88();
-int fn_80232B90();
-void fn_802346AC(unsigned int id);
-unsigned int fn_802346B4();
+void SetFile(const EffFile* file);  // 0x80232AC4, name descriptive
+const void* GetKey();  // 0x80232B88, name descriptive
+int GetGroup();  // 0x80232B90, name descriptive
+void SetEffectId(unsigned int id);  // 0x802346AC, name descriptive
+unsigned int GetEffectId();  // 0x802346B4, name descriptive
 
-// Places a matrix with a locator (0x8022C9C8). Flag 0x40 takes over the largest scale of a matrix.
-void fn_8022C9C8(const Locator* locator, const Matrix3x4* local, Matrix3x4* matrix, Vector3* position,
-                 unsigned int flags);
+// Places a matrix with a locator (0x8022C9C8, name descriptive). Flag 0x40 takes over the largest scale of a matrix.
+void CalcLocatorMatrix(const Locator* locator, const Matrix3x4* local, Matrix3x4* matrix, Vector3* position,
+                       unsigned int flags);
 
 }  // namespace eff
 }  // namespace atn
 
 // Lists of the effects. A list is the pointer to its first element.
 // Puts num elements of the given size into the second list and clears the first.
-void fn_8023793C(atn::eff::NB_LINK** used, atn::eff::NB_LINK** free, atn::eff::NB_LINK* items, int size, int num);
+void InitLists(atn::eff::NB_LINK** used, atn::eff::NB_LINK** free, atn::eff::NB_LINK* items, int size, int num);  // 0x8023793C, name descriptive
 // Adds an element at the front or at the end of a list.
-atn::eff::NB_LINK* fn_80237B20(atn::eff::NB_LINK** list, atn::eff::NB_LINK* node, int atEnd);
+atn::eff::NB_LINK* AddToList(atn::eff::NB_LINK** list, atn::eff::NB_LINK* node, int atEnd);  // 0x80237B20, name descriptive
 // Moves the first free element to the end of the first list. With steal it takes the oldest used one if none is free.
-atn::eff::NB_LINK* fn_80237B8C(atn::eff::NB_LINK** used, atn::eff::NB_LINK** free, int steal);
+atn::eff::NB_LINK* TakeFree(atn::eff::NB_LINK** used, atn::eff::NB_LINK** free, int steal);  // 0x80237B8C, name descriptive
 // Moves an element from one list to the front of another.
-void fn_80237C88(atn::eff::NB_LINK** from, atn::eff::NB_LINK** to, atn::eff::NB_LINK* node);
+void MoveToList(atn::eff::NB_LINK** from, atn::eff::NB_LINK** to, atn::eff::NB_LINK* node);  // 0x80237C88, name descriptive
 
 #endif  // ATN_EFFSYSTEM_H

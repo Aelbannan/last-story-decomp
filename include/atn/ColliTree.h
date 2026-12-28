@@ -22,11 +22,11 @@ public:
 
     void LoadRequest(const char* name);
     int IsLoading();
-    int fn_80059240(int arg0, int arg1, int arg2);  // 0x80059240: draws the edges, returns the vertex count
-    void fn_80058EE4(ColliVec* grid);  // 0x80058EE4, called for the active trees by 0x8004D124
+    int DrawEdges(int arg0, int arg1, int arg2);  // 0x80059240, name descriptive: draws the edges, returns the vertex count
+    void InitGrid(ColliVec* grid);  // 0x80058EE4, name descriptive, called for the active trees by 0x8004D124
 
 private:
-    int fn_80059264(int arg0, int arg1, int count, ColliTreeNode* node, int arg4, int arg5, int arg6);  // 0x80059264
+    int DrawNodeEdges(int arg0, int arg1, int count, ColliTreeNode* node, int arg4, int arg5, int arg6);  // 0x80059264, name descriptive
 
     LH_ColliTree mHandle;   // +0x3C
     // Inlined in 0x80058EE4, the name is descriptive.

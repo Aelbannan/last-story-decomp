@@ -22,6 +22,6 @@ extern GameTextList* lbl_8087F1E4;  // the original name is unknown
 
 inline GameTextList* GameTextList::GetInstance() { return lbl_8087F1E4; }
 
-void fn_8020C028();  // creates lbl_8087F1E4
+void CreateGameTextList();  // 0x8020C028, name descriptive: creates lbl_8087F1E4
 
 #endif  // GAMETEXTLIST_H

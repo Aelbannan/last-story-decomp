@@ -17,7 +17,7 @@ static const char* const sFileName = "/boot/item_rare.csv";
 static db::ItemRare* sTable;
 static int sTableNum;
 
-int fn_80212F68(const char* name, int& type, int& kind, int& no) {
+int ParseItemName(const char* name, int& type, int& kind, int& no) {
     if (name == 0) {
         return 0;
     }
@@ -37,7 +37,7 @@ int fn_80212F68(const char* name, int& type, int& kind, int& no) {
     return 1;
 }
 
-void fn_802130BC() {
+void LoadItemRare() {
     atn::Csv csv;
     int size;
     char* data = atn::Loader::Order()->ReadFile(sFileName, &size, 0x20);
@@ -65,12 +65,12 @@ void fn_802130BC() {
                     break;
                 }
                 db::ItemRare::Entry entry;
-                if (fn_80212F68(cell, entry.mType, entry.mKind, entry.mNo)) {
+                if (ParseItemName(cell, entry.mType, entry.mKind, entry.mNo)) {
                     const char* last = strchr(cell, '_');
                     if (last != 0) {
                         int type;
                         int kind;
-                        fn_80212F68(last + 1, type, kind, entry.mLastNo);
+                        ParseItemName(last + 1, type, kind, entry.mLastNo);
                     }
                     rare->mEntries.push_back(entry);
                 }
@@ -81,7 +81,7 @@ void fn_802130BC() {
     atn::Loader::Order()->FreeFile(data);
 }
 
-const db::ItemRare* fn_80213B08(int mapType, int mapNo, int subNo) {
+const db::ItemRare* GetItemRare(int mapType, int mapNo, int subNo) {
     if (mapType != 2) {
         return 0;
     }
@@ -103,7 +103,7 @@ const db::ItemRare* fn_80213B08(int mapType, int mapNo, int subNo) {
     return 0;
 }
 
-int fn_80213B78(int id, int mapType, int mapNo, int subNo) {
+int IsRareItemById(int id, int mapType, int mapNo, int subNo) {
     return db::IsRareItem(db::GetItem(id), mapType, mapNo, subNo);
 }
 
@@ -113,14 +113,14 @@ int db::IsRareItem(const Item* item, int mapType, int mapNo, int subNo) {
     }
     if (IsWeaponItemId(item->mId)) {
         const ArmsParam* weapon = GetWeaponByItemId(item->mId);
-        const ItemRare* rare = fn_80213B08(mapType, mapNo, subNo);
+        const ItemRare* rare = GetItemRare(mapType, mapNo, subNo);
         return weapon->mRare != 0 || (rare != 0 && rare->Contains(1, weapon->GetNumber(), weapon->mCategory));
     }
     if (IsArmorItemId(item->mId)) {
         const EquipParam* armor = GetArmorByItemId(item->mId);
-        const ItemRare* rare = fn_80213B08(mapType, mapNo, subNo);
+        const ItemRare* rare = GetItemRare(mapType, mapNo, subNo);
         return rare != 0 && rare->Contains(2, armor->GetNumber(), armor->mCategory);
     }
-    const ItemRare* rare = fn_80213B08(mapType, mapNo, subNo);
+    const ItemRare* rare = GetItemRare(mapType, mapNo, subNo);
     return item->mRare != 0 || (rare != 0 && rare->Contains(0, item->mId, 0));
 }

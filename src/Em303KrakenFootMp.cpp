@@ -112,7 +112,7 @@ Em303KrakenFootMp::Em303KrakenFootMp(atn::Task* parent, const gs::NpcSetPoint* p
     mBd006Efp.LoadRequest("/effect/ef_bd006.efp");
 }
 
-void Em303KrakenFootMp::fn_802E5B30(Em302KrakenMp* kraken) {
+void Em303KrakenFootMp::SetKraken(Em302KrakenMp* kraken) {
     mKraken = kraken;
 }
 
@@ -140,7 +140,7 @@ bool Em303KrakenFootMp::Query() {
     mStatus.mImmuneCondition |= 0xC21D;
     mStatus.mImmuneCondition |= 0x3800000;
     unsigned int size = mParamFile.GetSize();
-    fn_802E5CD0(mParamFile.GetBuffer(), size);
+    ReadParameter(mParamFile.GetBuffer(), size);
     mStatus.mBaseParam.mFlags |= 2;
     mUnk54C |= 0x200;
     mStatus.mBaseParam.mFlags |= 0x28;
@@ -149,7 +149,7 @@ bool Em303KrakenFootMp::Query() {
     return true;
 }
 
-void Em303KrakenFootMp::fn_802E5CD0(const char* str, unsigned int len) {
+void Em303KrakenFootMp::ReadParameter(const char* str, unsigned int len) {
     atn::Csv csv(str, len);
     do {
         const char* cell = csv.GetNextCell();
@@ -227,7 +227,7 @@ void Em303KrakenFootMp::SetActionMode(int mode) {
         StartPound();
         break;
     case 2:
-        fn_802E8084(2);
+        StartDeath(2);
         break;
     default:
         ChangeActionMode(0);
@@ -266,7 +266,7 @@ inline void Em303KrakenFootMp::UpdateNormal() {
         }
     }
     Move();
-    fn_802E7740();
+    SelectAction();
 }
 
 void Em303KrakenFootMp::vfunc63() {
@@ -340,7 +340,7 @@ void Em303KrakenFootMp::Damaged(AttackInfo& info, int a) {
     if (info.mUnk44 == 1) {
         return;
     }
-    fn_80151448(info);
+    ApplyDamage(info);
     if (!mRemote) {
         DamagedSub(info);
     } else {
@@ -356,9 +356,9 @@ void Em303KrakenFootMp::DamagedSub(AttackInfo& info) {
     if (IsUnkI()) {
         if (!mDeathStarted) {
             if (physical) {
-                fn_802E8084(1);
+                StartDeath(1);
             } else {
-                fn_802E8084(2);
+                StartDeath(2);
             }
         }
     } else {
@@ -380,7 +380,7 @@ void Em303KrakenFootMp::UpdateDamageSphere() {
     mDamageSpheres.push_back(sphere);
 }
 
-void Em303KrakenFootMp::fn_802E7740() {
+void Em303KrakenFootMp::SelectAction() {
     switch (mActionState) {
     case 0:
         if (mActionTimer > 30) {
@@ -436,7 +436,7 @@ void Em303KrakenFootMp::fn_802E7740() {
     }
 }
 
-void Em303KrakenFootMp::fn_802E8084(int type) {
+void Em303KrakenFootMp::StartDeath(int type) {
     mDeathType = type;
     mDeathStarted = true;
     ResetAction();
@@ -504,7 +504,7 @@ void Em303KrakenFootMp::SetSyncState(const SyncState* state) {
     mDeathType = foot->mDeathType;
     if (foot->mActionMode == 2 && !mDeathStarted) {
         SetDead();
-        fn_802E8084(mDeathType);
+        StartDeath(mDeathType);
     } else {
         mActionMode = foot->mActionMode;
         mAction.mState = foot->mActionState;

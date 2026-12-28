@@ -44,7 +44,7 @@ bool Em006DarkMaster::Query() {
         return false;
     }
     unsigned int size = mDbFile.GetSize();
-    fn_80254808(mDbFile.GetBuffer(), size);
+    ReadTextFile(mDbFile.GetBuffer(), size);
     if (mGimmick != 0) {
         mGimmick->SetTaskPause(0);
         mGimmick->FreezeTask();
@@ -61,7 +61,7 @@ bool Em006DarkMaster::Query() {
     return true;
 }
 
-void Em006DarkMaster::fn_80254808(const char* str, unsigned int len) {
+void Em006DarkMaster::ReadTextFile(const char* str, unsigned int len) {
     atn::Csv csv(str, len);
     do {
         csv.GetNextCell();
@@ -71,7 +71,7 @@ void Em006DarkMaster::fn_80254808(const char* str, unsigned int len) {
 void Em006DarkMaster::LoopExecute() {
     if (!mRemote || !IsUnkD()) {
         vfunc63();
-        fn_802549C8();
+        CountServants();
     }
     fn_8014C540();
     if (!IsDeletedTask() && !mUnk12A4_02) {
@@ -79,13 +79,13 @@ void Em006DarkMaster::LoopExecute() {
     }
 }
 
-void Em006DarkMaster::fn_802549C8() {
+void Em006DarkMaster::CountServants() {
     if (IsUnkD()) {
         mActiveServantCount = 0;
         if (EnemyManager::instance_ != 0) {
             for (unsigned int i = 0; i < mServants.size(); i++) {
                 Em312DarkServant* servant = mServants[i];
-                if (servant->mMaster == this && servant->IsUnkD() && !servant->fn_8030E490()) {
+                if (servant->mMaster == this && servant->IsUnkD() && !servant->IsDamageCountMax()) {
                     mActiveServantCount++;
                 }
             }
@@ -128,8 +128,8 @@ void Em006DarkMaster::DamagedSub(AttackInfo& info) {
         if (mActionMode == 9) {
             for (unsigned int i = 0; i < mServants.size(); i++) {
                 Em312DarkServant* servant = mServants[i];
-                if (servant->mMaster == this && servant->IsUnkD() && servant->fn_8030E490()) {
-                    servant->fn_8030E530();
+                if (servant->mMaster == this && servant->IsUnkD() && servant->IsDamageCountMax()) {
+                    servant->RecoverFromDown();
                 }
             }
             mStatus.SetConditionChange(4, 0, 1, 0, 0, 0, 1);
@@ -138,7 +138,7 @@ void Em006DarkMaster::DamagedSub(AttackInfo& info) {
             for (unsigned int i = 0; i < mServants.size(); i++) {
                 Em312DarkServant* servant = mServants[i];
                 if (servant->mMaster == this && servant->IsUnkD()) {
-                    servant->fn_8030E4AC();
+                    servant->StartDownMode();
                 }
             }
         }
@@ -174,18 +174,18 @@ void Em006DarkMaster::SetActionMode(int mode) {
             BattleTask::instance_->fn_8010653C(this, &mModel);
         }
         const GameScene* scene = GameTask::instance_ != 0 ? GameTask::instance_->mScene : 0;
-        int no = AIManager::Instance()->fn_80018D5C(mPosition, (float)M_PI + mRotation.y, mAIData.mUnkB4, 240.0f, 100.0f,
-                                                    200.0f, 0, -1, 0, GetColliMask(), 1);
+        int no = AIManager::Instance()->FindMovePointInDirection(mPosition, (float)M_PI + mRotation.y, mAIData.mUnkB4, 240.0f, 100.0f,
+                                                                 200.0f, 0, -1, 0, GetColliMask(), 1);
         if (no <= 0) {
-            no = AIManager::Instance()->fn_80018D5C(mPosition, (float)M_PI + mRotation.y, mAIData.mUnkB4, 240.0f, 30.0f,
-                                                    200.0f, 0, -1, 0, GetColliMask(), 1);
+            no = AIManager::Instance()->FindMovePointInDirection(mPosition, (float)M_PI + mRotation.y, mAIData.mUnkB4,
+                                                                 240.0f, 30.0f, 200.0f, 0, -1, 0, GetColliMask(), 1);
         }
         if (no <= 0) {
-            no = AIManager::Instance()->fn_80018D5C(mPosition, (float)M_PI + mRotation.y, mAIData.mUnkB4, 360.0f, 30.0f,
-                                                    100.0f, 0, -1, 0, GetColliMask(), 1);
+            no = AIManager::Instance()->FindMovePointInDirection(mPosition, (float)M_PI + mRotation.y, mAIData.mUnkB4,
+                                                                 360.0f, 30.0f, 100.0f, 0, -1, 0, GetColliMask(), 1);
         }
         if (no > 0) {
-            mWarpPosition = scene->fn_803C11A4(no);
+            mWarpPosition = scene->GetRandomMovePosition(no);
         } else {
             mWarpPosition = mPosition;
         }

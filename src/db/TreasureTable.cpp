@@ -13,7 +13,7 @@ static const char* const sFileName = "/boot/treasure_list.csv";
 static db::TreasureTable* sTable;
 static int sTableNum;
 
-void fn_8021EB04() {
+void LoadTreasureTable() {
     atn::Csv csv;
     if (sTable != 0) {
         return;

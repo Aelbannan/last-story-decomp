@@ -145,7 +145,7 @@ inline void HealPoint::StartSkillEffect() {
         if (player != 0 && mSkill != 0 && SkillEffectManager::instance_ != 0) {
             mUnk55C = SkillEffectManager::instance_->Play(
                 mSkill, player, player, mPosition, mRotation, 1.0f,
-                boost::bind(&HealPoint::fn_8040FAA4, this, _1));
+                boost::bind(&HealPoint::OnEndSkillEffect, this, _1));
         }
     }
 }
@@ -157,7 +157,7 @@ inline void HealPoint::StopSkillEffect() {
     }
 }
 
-void HealPoint::fn_8040FAA4(SkillEffect*) {
+void HealPoint::OnEndSkillEffect(SkillEffect*) {
     mUnk55C = 0;
     mUnk560 = 5;
 }

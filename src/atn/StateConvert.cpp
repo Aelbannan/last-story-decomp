@@ -2,7 +2,7 @@
 #include <revolution/GX.h>
 
 // The comparison of the exporter to the one of the GX
-GXCompare fn_800D1C60(int func) {
+GXCompare ToGXCompare(int func) {
     if (func == 0) {
         return GX_NEVER;
     }
@@ -28,7 +28,7 @@ GXCompare fn_800D1C60(int func) {
 }
 
 // The same for a blend factor
-GXBlendFactor fn_800D1CD4(int factor) {
+GXBlendFactor ToGXBlendFactor(int factor) {
     switch (factor) {
         case 0:
             return GX_BL_ZERO;

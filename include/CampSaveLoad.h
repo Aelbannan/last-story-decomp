@@ -64,18 +64,18 @@ public:
     virtual void VFunc06();         // slot 6, 0x801191A4: the menu closes
 
     void SetState(int state, int arg);     // 0x80119030, name descriptive: goes to another state
-    void fn_801191A8();                    // 0x801191A8: STATE_SELECT
-    void fn_8011968C();                    // 0x8011968C: STATE_WARNING
-    void fn_8011979C();                    // 0x8011979C: STATE_CONFIRM
-    void fn_8011999C();                    // 0x8011999C: STATE_ACCESS
-    void fn_80119F0C();                    // 0x80119F0C: line with the data of the selected slot
-    void fn_8011A4D0();                    // 0x8011A4D0: question and warning
-    void fn_8011AD38();                    // 0x8011AD38: moves the slots
-    void fn_8011B018(int slot, const GameSaveDataHeader& header);  // 0x8011B018: fills a slot
-    void fn_8011B3D8(int loop);                                    // 0x8011B3D8: moves the cursor of a question
-    void fn_8011B570();                                            // 0x8011B570: moves the cursor of the slots
-    void fn_8011B8D4(const wchar_t* text, unsigned int length);    // 0x8011B8D4: reads the story logs
-    int fn_8011BBD0(int slot);  // 0x8011BBD0: slot 0 (the automatic save) is newer than this one
+    void UpdateSelect();                   // 0x801191A8, name descriptive: STATE_SELECT
+    void UpdateWarning();                  // 0x8011968C, name descriptive: STATE_WARNING
+    void UpdateConfirm();                  // 0x8011979C, name descriptive: STATE_CONFIRM
+    void UpdateAccess();                   // 0x8011999C, name descriptive: STATE_ACCESS
+    void DrawSlotInfo();                   // 0x80119F0C, name descriptive: line with the data of the selected slot
+    void DrawMessage();                    // 0x8011A4D0, name descriptive: question and warning
+    void UpdateSlotPositions();            // 0x8011AD38, name descriptive: moves the slots
+    void SetSlot(int slot, const GameSaveDataHeader& header);      // 0x8011B018, name descriptive: fills a slot
+    void MoveConfirmCursor(int loop);                              // 0x8011B3D8, name descriptive: moves the cursor of a question
+    void MoveSlotCursor();                                         // 0x8011B570, name descriptive: moves the cursor of the slots
+    void ReadStoryLogs(const wchar_t* text, unsigned int length);  // 0x8011B8D4, name descriptive: reads the story logs
+    int IsAutoSaveNewer(int slot);  // 0x8011BBD0, name descriptive: slot 0 (the automatic save) is newer than this one
 
     // Inlined everywhere; the names are descriptive.
     GameSaveLoadCommon* GetSaveLoadTask() {

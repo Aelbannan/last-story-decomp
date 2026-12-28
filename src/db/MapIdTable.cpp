@@ -76,7 +76,7 @@ int GetMapIdFromName(const char* name, int& mapType, int& mapNo, int& subNo) {
 
 }  // namespace db
 
-void fn_80216CD0() {
+void LoadMapIdTable() {
     int size = 0;
     char* data;
     int textSize = 0;
@@ -125,7 +125,7 @@ void fn_80216CD0() {
             continue;
         }
         db::MapIDTable& map = sMapIds[index];
-        position = fn_80208B70(&map.mFileName, text, sMapIdText, position);
+        position = ReadTextCell(&map.mFileName, text, sMapIdText, position);
         db::GetMapIdFromName(map.mFileName, map.mMapType, map.mMapNo, map.mSubNo);
         wcsncpy(map.mName, csv.GetNextCell(), 0x20);
         csv.GetNextCell();
@@ -192,10 +192,10 @@ void fn_80216CD0() {
         }
         atn::Loader::sInstance->FreeFile(data);
     }
-    fn_802174F4();
+    LoadMapCharaList();
 }
 
-void fn_802174F4() {
+void LoadMapCharaList() {
     int size = 0;
     char* data = atn::Loader::sInstance->ReadFile(sCharaFileName, &size, 0x20);
     atn::Csv csv(data, size);

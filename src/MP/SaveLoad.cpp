@@ -40,14 +40,14 @@ void SaveLoad::LoopExecute() {
             if (request.mType == REQUEST_LOAD) {
                 char name[0x100];
                 int offset;
-                GameSaveLoadCommon::fn_803B8454(name, offset);
+                GameSaveLoadCommon::GetSystemFileName(name, offset);
                 mTransferBuffer.reset(new (MEMORY_TAG_1, "", "", 0) signed char[(request.mSize + 31) & ~31]);
                 mLoad->Start(name, mTransferBuffer.get(), (request.mSize + 31) & ~31, offset);
                 mState = STATE_LOAD;
             } else if (request.mType == REQUEST_SAVE) {
                 char name[0x100];
                 int offset;
-                GameSaveLoadCommon::fn_803B8454(name, offset);
+                GameSaveLoadCommon::GetSystemFileName(name, offset);
                 mTransferBuffer.reset(new (MEMORY_TAG_1, "", "", 0) signed char[(request.mSize + 31) & ~31]);
                 memcpy(mTransferBuffer.get(), request.mBuffer, request.mSize);
                 mSave->Start(name, mTransferBuffer.get(), request.mSize, offset, 1);
@@ -90,34 +90,34 @@ void SaveLoad::LoopExecute() {
     }
 }
 
-void SaveLoad::fn_8050270C() {
+void SaveLoad::TakeSaveData() {
     mUnk48 = GameLoadTask::saveData_;
     mSlot = GameLoadTask::saveDataIndex_;
     mVersion = GameLoadTask::saveDataVersion_;
     GameLoadTask::saveData_ = 0;
 }
 
-void SaveLoad::fn_80502730() {
+void SaveLoad::WriteSaveData() {
     if (mUnk48 == 0 || mUnk54.get() == 0 || mSlot < 0) {
         return;
     }
-    mUnk48->fn_803BE550();
+    mUnk48->SetCrc();
     memcpy(mUnk54->mData, mUnk48, sizeof(GameSaveData));
     mUnk54->GetHeader()->Create(*mUnk54->GetData(), atn::GetCalenderTime());
     mUnk54->GetHeader()->SetMembers(GameLoadTask::backupHeader_);
     mUnk54->GetHeader()->mVersion = mVersion;
-    mUnk54->GetHeader()->fn_803BEA7C();
+    mUnk54->GetHeader()->SetCrc();
     mRequests.push_back(Request(REQUEST_SAVE_SLOT, mUnk54.get(), mSlot));
 }
 
-int SaveLoad::fn_8050284C() const {
+int SaveLoad::IsProcessing() const {
     if (mState == STATE_IDLE && mRequests.empty()) {
         return 0;
     }
     return 1;
 }
 
-int SaveLoad::fn_80502874(RequestType type, void* buffer, int size) {
+int SaveLoad::AddRequest(RequestType type, void* buffer, int size) {
     mRequests.push_back(Request(type, buffer, size));
     return 1;
 }

@@ -13,8 +13,8 @@ namespace atn {
 // Sums of two or three weighted matrices. Inline asm: the original loads whole matrices as pairs with the update forms
 // and scales them with ps_muls0, which the compiler does not make from C++.
 // 0x80099F74
-asm void fn_80099F74(register const MatrixBlend<2>* blend, register const Matrix3x4* matrices, register Matrix3x4* out,
-         register int count) {
+asm void BlendMatricesPS(register const MatrixBlend<2>* blend, register const Matrix3x4* matrices,
+                         register Matrix3x4* out, register int count) {
     nofralloc
     mtctr count
     subi out, out, 8
@@ -61,8 +61,8 @@ loop:
 }
 
 // 0x8009A018
-asm void fn_8009A018(register const MatrixBlend<3>* blend, register const Matrix3x4* matrices, register Matrix3x4* out,
-         register int count) {
+asm void BlendMatricesPS(register const MatrixBlend<3>* blend, register const Matrix3x4* matrices,
+                         register Matrix3x4* out, register int count) {
     nofralloc
     mtctr count
     subi out, out, 8
@@ -165,7 +165,7 @@ private:
 };
 
 // 0x8009A0F8
-void fn_8009A0F8(Matrix3x4* palette, const Matrix3x4* matrices, const MatrixBlend<2>* blends, int count) {
+void CalcBlendPalette(Matrix3x4* palette, const Matrix3x4* matrices, const MatrixBlend<2>* blends, int count) {
     if (count == 0) {
         return;
     }
@@ -178,14 +178,14 @@ void fn_8009A0F8(Matrix3x4* palette, const Matrix3x4* matrices, const MatrixBlen
         blocks += reader.Load();
         LCQueueWait(blocks);
         blocks = 0;
-        fn_80099F74(batch, matrices, palette, num);
+        BlendMatricesPS(batch, matrices, palette, num);
         palette += num;
         count -= num;
     } while (count > 0);
 }
 
 // 0x8009A2C0
-void fn_8009A2C0(Matrix3x4** palette, const Matrix3x4* matrices, const MatrixBlend<3>* blends, int count) {
+void CalcBlendPalette(Matrix3x4** palette, const Matrix3x4* matrices, const MatrixBlend<3>* blends, int count) {
     if (count == 0) {
         return;
     }
@@ -198,15 +198,15 @@ void fn_8009A2C0(Matrix3x4** palette, const Matrix3x4* matrices, const MatrixBle
         blocks += reader.Load();
         LCQueueWait(blocks);
         blocks = 0;
-        fn_8009A018(batch, matrices, *palette, num);
+        BlendMatricesPS(batch, matrices, *palette, num);
         *palette += num;
         count -= num;
     } while (count > 0);
 }
 
 // 0x8009A490
-void fn_8009A490(Matrix3x4* palette, const Matrix3x4* inverseBind, const Matrix3x4* nodeMtx, int count,
-                 const Matrix3x4* view) {
+void CalcPaletteMatrices(Matrix3x4* palette, const Matrix3x4* inverseBind, const Matrix3x4* nodeMtx, int count,
+                         const Matrix3x4* view) {
     const Matrix3x4* bind = inverseBind;
     const Matrix3x4* node = nodeMtx;
     while (count != 0) {
@@ -220,8 +220,8 @@ void fn_8009A490(Matrix3x4* palette, const Matrix3x4* inverseBind, const Matrix3
 }
 
 // 0x8009A504
-void fn_8009A504(Matrix3x4* palette, const Matrix3x4* inverseBind, const Matrix3x4* nodeMtx, const int* remap, int count,
-                 const Matrix3x4* view) {
+void CalcPaletteMatrices(Matrix3x4* palette, const Matrix3x4* inverseBind, const Matrix3x4* nodeMtx, const int* remap, int count,
+                         const Matrix3x4* view) {
     const int* nodeNo = remap;
     const Matrix3x4* bind = inverseBind;
     while (count != 0) {
@@ -235,16 +235,16 @@ void fn_8009A504(Matrix3x4* palette, const Matrix3x4* inverseBind, const Matrix3
 }
 
 // 0x8009A584
-void fn_8009A584(NodeMatrixParam* param, const Matrix3x4* matrix) {
+void CalcNodeMatrices(NodeMatrixParam* param, const Matrix3x4* matrix) {
     if (param->mChunk->mNodeCount > 0) {
-        fn_8009A5CC(param, 0, matrix, 0);
+        CalcNodeMatrix(param, 0, matrix, 0);
     }
 }
 
 // 0x8009A5A8
-void fn_8009A5A8(NodeMatrixParam* param, const Matrix3x4* matrix, const MotionBuffer* buffer) {
+void CalcNodeMatrices(NodeMatrixParam* param, const Matrix3x4* matrix, const MotionBuffer* buffer) {
     if (param->mChunk->mNodeCount > 0) {
-        fn_8009ADA4(param, 0, buffer, matrix, 0);
+        CalcNodeMatrix(param, 0, buffer, matrix, 0);
     }
 }
 
@@ -275,7 +275,7 @@ static inline Matrix3x4 MakeMatrix(const Quaternion& rotation, const Vector3& tr
 }
 
 // 0x8009A5CC
-void fn_8009A5CC(NodeMatrixParam* param, int nodeNo, const Matrix3x4* parent, const Matrix3x4* parentScale) {
+void CalcNodeMatrix(NodeMatrixParam* param, int nodeNo, const Matrix3x4* parent, const Matrix3x4* parentScale) {
     while (nodeNo >= 0) {
         Matrix3x4 scaleMtx;
         const NodeChunk* node = param->mChunk->mNodes[nodeNo];
@@ -337,15 +337,15 @@ void fn_8009A5CC(NodeMatrixParam* param, int nodeNo, const Matrix3x4* parent, co
         }
 
         if (node->mChildNo >= 0) {
-            fn_8009A5CC(param, node->mChildNo, &matrix, childScale);
+            CalcNodeMatrix(param, node->mChildNo, &matrix, childScale);
         }
         nodeNo = node->mNextNo;
     }
 }
 
 // 0x8009ADA4
-void fn_8009ADA4(NodeMatrixParam* param, int nodeNo, const MotionBuffer* buffer, const Matrix3x4* parent,
-                 const Matrix3x4* parentScale) {
+void CalcNodeMatrix(NodeMatrixParam* param, int nodeNo, const MotionBuffer* buffer, const Matrix3x4* parent,
+                    const Matrix3x4* parentScale) {
     while (nodeNo >= 0) {
         const NodeChunk* node = param->mChunk->mNodes[nodeNo];
         int no = param->GetMatrixNo(node);
@@ -440,7 +440,7 @@ void fn_8009ADA4(NodeMatrixParam* param, int nodeNo, const MotionBuffer* buffer,
         }
 
         if (node->mChildNo >= 0) {
-            fn_8009ADA4(param, node->mChildNo, buffer, &matrix, childScale);
+            CalcNodeMatrix(param, node->mChildNo, buffer, &matrix, childScale);
         }
         nodeNo = node->mNextNo;
     }

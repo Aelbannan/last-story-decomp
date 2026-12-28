@@ -23,12 +23,12 @@ public:
         Unit();
         ~Unit();
 
-        void fn_8040B668();                       // moves and calculates the model
-        void fn_8040BC38();                       // places it at random
-        void fn_8040BE88();                       // STATE_WAIT
-        void fn_8040C058();                       // STATE_WALK and STATE_RUN
-        void fn_8040C610();                       // STATE_FLY
-        void fn_8040CD2C(const CharaTask* chara);  // runs away from the character
+        void Update();                            // 0x8040B668, name descriptive: moves and calculates the model
+        void PlaceRandom();                       // 0x8040BC38, name descriptive: places it at random
+        void UpdateWait();                        // 0x8040BE88, name descriptive: STATE_WAIT
+        void UpdateWalk();                        // 0x8040C058, name descriptive: STATE_WALK and STATE_RUN
+        void UpdateFly();                         // 0x8040C610, name descriptive: STATE_FLY
+        void RunAway(const CharaTask* chara);  // 0x8040CD2C, name descriptive: runs away from the character
         // The next ones are inlined, the names are descriptive.
         bool Place();
         void UpdateDirection();
@@ -70,12 +70,12 @@ public:
 
     static ChickenManager* SetTask(atn::Task* parent, const gs::GimmickPoint* point);  // 0x8040D1D0
 
-    // Inlined in fn_8040C058, fn_8040C610 and Query: the first chicken near the position. The names are descriptive.
+    // Inlined in UpdateWalk, UpdateFly and Query: the first chicken near the position. The names are descriptive.
     Unit* FindNear(const Unit* unit);
 
     void Reset() {  // inlined in LoopExecute, the name is descriptive
         for (int i = 0; i < mUnitNum; i++) {
-            mUnits[i].fn_8040BC38();
+            mUnits[i].PlaceRandom();
         }
     }
 

@@ -21,7 +21,7 @@ void D2A_Frame::Draw() {
     Color color;
     D2AParam param;
 
-    fn_801ED928(&rect, &color, &param, &outTransform);
+    CalcPlacement(&rect, &color, &param, &outTransform);
 
     if (color.a <= 0.0f) {
         return;

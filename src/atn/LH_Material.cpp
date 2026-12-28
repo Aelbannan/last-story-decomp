@@ -19,7 +19,7 @@ void LoadMaterial::VFunc01() {
         int size = GetSize();
         while (text != 0 && text - buffer < (int)GetSize()) {
             Material* material = new (MEMORY_TAG_6, "", "", 0) Material(0);
-            text = material->fn_8007C46C(GetName(), text, size);
+            text = material->ReadText(GetName(), text, size);
             mMaterials.push_back(material);
             size = GetSize() - (text - buffer);
         }

@@ -100,7 +100,7 @@ MapArea* MapManager::FindArea(atn::Sphere sphere) {
         for (MapTask** it = mMapTasks.begin(); it != mMapTasks.end(); ++it) {
             MapTask* map = *it;
             if (map->mType != 6 && map->mUnk0F8 == 0 && (lbl_8087F610 == 0 || map->mType != 0) &&
-                map->mBox.fn_800709F4(sphere)) {
+                map->mBox.IsCenterInside(sphere)) {
                 MapPartsArea* area = map->GetCurrentArea();
                 if (area != 0) {
                     MapArea* found = area->fn_804962B0(sphere);

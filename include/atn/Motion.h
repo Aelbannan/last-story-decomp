@@ -31,13 +31,13 @@ public:
     bool IsLoaded() const { return mChunk != 0; }  // 0x805BA924, the name is descriptive
     float GetLastFrame() const;  // 0x800A08D4, name descriptive: last frame
 
-    // Writes what the motion says about one node, by the number of the curve (0x800A05FC) or by the CRC of the name of
+    // Writes what the motion says about one node, by the number of the curve (0x800A05FC, name descriptive) or by the CRC of the name of
     // the node (0x800A0548: 0 if there is none).
-    void fn_800A05FC(MotionBuffer* buffer, int curveNo, short* lastFrame, float frame) const;
-    int fn_800A0548(MotionBuffer* buffer, unsigned int nameCrc, short* lastFrame, float frame) const;
-    int fn_800A04A0(MotionBuffer* buffer, const char* name, short* lastFrame, float frame) const;  // by the name
-    int fn_800A05AC(unsigned int nameCrc, int firstNo) const;  // 0x800A05AC: number of the curve, -1 if there is none
-    void fn_800A0610(MotionBuffer* buffer, const MotionNode* node, short* lastFrame, float frame) const;  // 0x800A0610
+    void CalcNode(MotionBuffer* buffer, int curveNo, short* lastFrame, float frame) const;
+    int CalcNodeByCrc(MotionBuffer* buffer, unsigned int nameCrc, short* lastFrame, float frame) const;  // 0x800A0548, name descriptive
+    int CalcNodeByName(MotionBuffer* buffer, const char* name, short* lastFrame, float frame) const;  // 0x800A04A0, name descriptive: by the name
+    int FindNode(unsigned int nameCrc, int firstNo) const;  // 0x800A05AC, name descriptive: number of the curve, -1 if there is none
+    void CalcNode(MotionBuffer* buffer, const MotionNode* node, short* lastFrame, float frame) const;  // 0x800A0610, name descriptive
 
     LH_Motion mHandle;    // +0x00
     MotionChunk* mChunk;  // +0x08: null until the file is loaded (0x80097D40)

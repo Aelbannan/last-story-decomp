@@ -37,25 +37,25 @@ public:
     virtual void vfunc57();                               // slot 57 0x80319090
 
     // Names unknown, those of the inline functions are descriptive.
-    void fn_803176D0();  // counts the spheres of every target
-    void fn_80317EA0();  // selects the target
-    void fn_80317EF8();  // decides the next action
-    void fn_80318594();  // updates the collision capsule
+    void CountTargetSpheres();  // 0x803176D0, name descriptive: counts the spheres of every target
+    void SelectTarget();  // 0x80317EA0, name descriptive: selects the target
+    void SelectAction();  // 0x80317EF8, name descriptive: decides the next action
+    void UpdateColliCapsule();  // 0x80318594, name descriptive: updates the collision capsule
     atn::Vector3 GetSpinePosition(CharaTask* chara);  // 0x80318648, name descriptive: position of the node "spine1"
-    void fn_80318720();                          // turns to the target
-    PlayerTask* fn_80318A30();                   // first player that attacks the sphere; it moves away from him
-    bool fn_80318AA4(PlayerTask* player);        // does this player attack the sphere
+    void TurnToTarget();                         // 0x80318720, name descriptive: turns to the target
+    PlayerTask* FindAttackingPlayer();           // 0x80318A30, name descriptive: first player that attacks the sphere; it moves away from him
+    bool IsAttackedByPlayer(PlayerTask* player);  // 0x80318AA4, name descriptive: does this player attack the sphere
     void fn_80318F98();
-    void fn_80318F9C();  // mode 11
-    void fn_803191FC();  // mode 6: moves to its first position
-    void fn_80319384();  // modes 7 and 12: moves from mMoveStart to mMoveEnd
-    void fn_80319578();  // mode 8
-    void fn_8031958C();  // mode 9: the laser
-    void fn_803199A4();  // mode 10: turns around the target
-    void fn_80319C10();  // back to mode 0
-    void fn_80319C90();  // starts mode 9
-    void fn_8031A484();  // mode 2, after the death
-    void fn_8031A670(PlayerTask* player);  // starts mode 7 to a place beside the target
+    void UpdateMode11();  // 0x80318F9C, name descriptive: mode 11
+    void UpdateFirstMove();  // 0x803191FC, name descriptive: mode 6: moves to its first position
+    void UpdateMoveBetween();  // 0x80319384, name descriptive: modes 7 and 12: moves from mMoveStart to mMoveEnd
+    void UpdateMode8();  // 0x80319578, name descriptive: mode 8
+    void UpdateLaser();  // 0x8031958C, name descriptive: mode 9: the laser
+    void UpdateTurnAround();  // 0x803199A4, name descriptive: mode 10: turns around the target
+    void StartDefaultMode();  // 0x80319C10, name descriptive: back to mode 0
+    void StartLaser();   // 0x80319C90, name descriptive: starts mode 9
+    void StartDeath();   // 0x8031A484, name descriptive: mode 2, after the death
+    void StartMoveToPlayer(PlayerTask* player);  // 0x8031A670, name descriptive: starts mode 7 to a place beside the target
     void ClearCounter();
     void Appear(const atn::Vector3& a, const atn::Vector3& b);  // mode 6
     void StartMove();                                           // mode 7

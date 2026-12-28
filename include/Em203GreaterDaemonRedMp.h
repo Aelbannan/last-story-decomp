@@ -58,43 +58,43 @@ public:
 
     // Methods, by address. Real names are not known.
     void fn_8029DB54();                      // empty
-    void fn_8029DB58();                      // moves to the hover height
-    void fn_8029DBE0(float speed);           // turns to the target, 3 degrees per frame for speed 1
-    void fn_8029E950();                      // chooses the next action in the air
-    void fn_8029F148(int force);             // chooses the next action on the ground
+    void MoveToHoverHeight();                // 0x8029DB58, name descriptive: moves to the hover height
+    void TurnToTarget(float speed);          // 0x8029DBE0, name descriptive: turns to the target, 3 degrees per frame for speed 1
+    void SelectAirAction();                  // 0x8029E950, name descriptive: chooses the next action in the air
+    void SelectGroundAction(int force);      // 0x8029F148, name descriptive: chooses the next action on the ground
     bool fn_8029F3F4();                      // always true
     void MoveToPoint();  // inlined in 0x8029F3FC, the name is descriptive
-    void fn_8029F3FC();                      // mode 7 and 8: flies to mNextHoverPoint
-    void fn_8029F738();                      // mode 9: flare or damage circle
-    void fn_8029FAC0();                      // mode 10: laser
-    void fn_8029FD34();                      // mode 11: thunderbolts
-    void fn_802A057C();                      // mode 12: tackle
-    void fn_802A0818();                      // mode 15: claw
-    void fn_802A0B00();                      // mode 16: turn on the ground
-    void fn_802A118C();                      // mode 17: breath
-    void fn_802A16A4();                      // mode 18: roar, starts the second half of the battle
-    void fn_802A17CC();                      // mode 19: arrival
-    void fn_802A19B0();                      // mode 13: waits on the ground
-    void fn_802A1BFC();                      // mode 14: takes off
-    void fn_802A2070();                      // mode 2: death
-    void fn_802A239C(int type);              // starts mode 7 or 8
-    void fn_802A2494();                      // starts mode 9
-    void fn_802A254C();                      // starts the thunderbolts
-    void fn_802A2600();                      // starts the tackle
-    void fn_802A2790();                      // starts the claw
-    void fn_802A2A68();                      // starts the turn to the target
-    void fn_802A2F48();                      // starts the turn to the outside, with a breath at the end
-    void fn_802A325C();                      // starts the breath
-    void fn_802A3520();                      // starts the roar
-    void fn_802A35B0(int next);              // starts to take off
+    void UpdateFly();                        // 0x8029F3FC, name descriptive: mode 7 and 8: flies to mNextHoverPoint
+    void UpdateFlare();                      // 0x8029F738, name descriptive: mode 9: flare or damage circle
+    void UpdateLaser();                      // 0x8029FAC0, name descriptive: mode 10: laser
+    void UpdateThunderbolt();                // 0x8029FD34, name descriptive: mode 11: thunderbolts
+    void UpdateTackle();                     // 0x802A057C, name descriptive: mode 12: tackle
+    void UpdateClaw();                       // 0x802A0818, name descriptive: mode 15: claw
+    void UpdateGroundTurn();                 // 0x802A0B00, name descriptive: mode 16: turn on the ground
+    void UpdateBreath();                     // 0x802A118C, name descriptive: mode 17: breath
+    void UpdateRoar();                       // 0x802A16A4, name descriptive: mode 18: roar, starts the second half of the battle
+    void UpdateArrival();                    // 0x802A17CC, name descriptive: mode 19: arrival
+    void UpdateGroundWait();                 // 0x802A19B0, name descriptive: mode 13: waits on the ground
+    void UpdateTakeOff();                    // 0x802A1BFC, name descriptive: mode 14: takes off
+    void UpdateDeath();                      // 0x802A2070, name descriptive: mode 2: death
+    void StartFly(int type);                 // 0x802A239C, name descriptive: starts mode 7 or 8
+    void StartFlare();                       // 0x802A2494, name descriptive: starts mode 9
+    void StartThunderbolt();                 // 0x802A254C, name descriptive: starts the thunderbolts
+    void StartTackle();                      // 0x802A2600, name descriptive: starts the tackle
+    void StartClaw();                        // 0x802A2790, name descriptive: starts the claw
+    void StartGroundTurn();                  // 0x802A2A68, name descriptive: starts the turn to the target
+    void StartOutsideTurn();                 // 0x802A2F48, name descriptive: starts the turn to the outside, with a breath at the end
+    void StartBreath();                      // 0x802A325C, name descriptive: starts the breath
+    void StartRoar();                        // 0x802A3520, name descriptive: starts the roar
+    void StartTakeOff(int next);             // 0x802A35B0, name descriptive: starts to take off
     void AimBreath();                        // removed by the linker, the name is descriptive
-    int fn_802A36B8();                       // moves the breath on, 1 at the end
+    int UpdateBreathBullet();                // 0x802A36B8, name descriptive: moves the breath on, 1 at the end
     void ShootFlare(float angle);            // removed by the linker, the name is descriptive
-    bool fn_802A3D6C(const db::Skill* skill);  // selects the skill that is charged
-    void fn_802A3D80(int leaderOnly);        // shoots one laser at every target
-    int fn_802A4194(int arg0);               // finds the hover point nearest to the enemy
-    int fn_802A42CC();                       // finds the one farthest from the target; is it another one
-    bool fn_802A49C8();                      // is it in the air
+    bool SetChargeSkill(const db::Skill* skill);  // 0x802A3D6C, name descriptive: selects the skill that is charged
+    void ShootLasers(int leaderOnly);        // 0x802A3D80, name descriptive: shoots one laser at every target
+    int FindNearHoverPoint(int arg0);        // 0x802A4194, name descriptive: finds the hover point nearest to the enemy
+    int FindFarHoverPoint();                 // 0x802A42CC, name descriptive: finds the one farthest from the target; is it another one
+    bool IsInAir();                          // 0x802A49C8, name descriptive: is it in the air
 
     void InitMindows();                      // removed by the linker, see the source
 

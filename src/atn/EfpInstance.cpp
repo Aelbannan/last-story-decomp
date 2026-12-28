@@ -19,8 +19,8 @@ enum EfpCurveFlag {
     EFP_CURVE_FLAG_COLOR = 4
 };
 
-// 0x80237CF0: value of a curve at a time from 0 to 1, the same as 0x8023329C for the other elements
-float fn_80237CF0(int kind, int index, const EffectSub* sub, float time, float value, int multiply) {
+// 0x80237CF0, name descriptive: value of a curve at a time from 0 to 1, the same as 0x8023329C for the other elements
+float CalcEfpCurve(int kind, int index, const EffectSub* sub, float time, float value, int multiply) {
     float result = 0.0f;
     const EffectCurveKey* keys = sub->mEfpCurves[index].mCurves[kind].mKeys;
     unsigned int num = sub->mEfpCurves[index].mCurves[kind].mNum;
@@ -41,9 +41,9 @@ float fn_80237CF0(int kind, int index, const EffectSub* sub, float time, float v
     return result;
 }
 
-// 0x80237DA8: values of an element at a time, 0 if it is not running then
-int fn_80237DA8(const EffectSub* sub, const EffectEfpParam* param, float time, Vector3* position, float* scale,
-                Color* color) {
+// 0x80237DA8, name descriptive: values of an element at a time, 0 if it is not running then
+int CalcEfpElement(const EffectSub* sub, const EffectEfpParam* param, float time, Vector3* position, float* scale,
+                   Color* color) {
     const EffectEfpParam::Key& from = param->mKeys[0];
     const EffectEfpParam::Key& to = param->mKeys[2];
     float start = from.mFrame;
@@ -66,15 +66,15 @@ int fn_80237DA8(const EffectSub* sub, const EffectEfpParam* param, float time, V
         position->y = ratio * (to.mPosition.y - from.mPosition.y) + from.mPosition.y;
         position->z = ratio * (to.mPosition.z - from.mPosition.z) + from.mPosition.z;
     } else {
-        position->x = fn_80237CF0(EFP_CURVE_POSITION, index, sub, ratio, 0.0f, 0);
-        position->y = fn_80237CF0(EFP_CURVE_POSITION + 1, index, sub, ratio, 0.0f, 0);
-        position->z = fn_80237CF0(EFP_CURVE_POSITION + 2, index, sub, ratio, 0.0f, 0);
+        position->x = CalcEfpCurve(EFP_CURVE_POSITION, index, sub, ratio, 0.0f, 0);
+        position->y = CalcEfpCurve(EFP_CURVE_POSITION + 1, index, sub, ratio, 0.0f, 0);
+        position->z = CalcEfpCurve(EFP_CURVE_POSITION + 2, index, sub, ratio, 0.0f, 0);
     }
     if ((sub->mEfpCurveFlags[index] & EFP_CURVE_FLAG_SCALE) != EFP_CURVE_FLAG_SCALE) {
         float fromScale = from.mScale;
         *scale = ratio * (to.mScale - fromScale) + fromScale;
     } else {
-        *scale = fn_80237CF0(EFP_CURVE_SCALE, index, sub, ratio, 0.0f, 0);
+        *scale = CalcEfpCurve(EFP_CURVE_SCALE, index, sub, ratio, 0.0f, 0);
     }
     if ((sub->mEfpCurveFlags[index] & EFP_CURVE_FLAG_COLOR) != EFP_CURVE_FLAG_COLOR) {
         color->a = ratio * (to.mColor.a - from.mColor.a) + from.mColor.a;
@@ -82,10 +82,10 @@ int fn_80237DA8(const EffectSub* sub, const EffectEfpParam* param, float time, V
         color->g = ratio * (to.mColor.g - from.mColor.g) + from.mColor.g;
         color->b = ratio * (to.mColor.b - from.mColor.b) + from.mColor.b;
     } else {
-        color->r = fn_80237CF0(EFP_CURVE_COLOR, index, sub, ratio, 0.0f, 0);
-        color->g = fn_80237CF0(EFP_CURVE_COLOR + 1, index, sub, ratio, 0.0f, 0);
-        color->b = fn_80237CF0(EFP_CURVE_COLOR + 2, index, sub, ratio, 0.0f, 0);
-        color->a = fn_80237CF0(EFP_CURVE_COLOR + 3, index, sub, ratio, 0.0f, 0);
+        color->r = CalcEfpCurve(EFP_CURVE_COLOR, index, sub, ratio, 0.0f, 0);
+        color->g = CalcEfpCurve(EFP_CURVE_COLOR + 1, index, sub, ratio, 0.0f, 0);
+        color->b = CalcEfpCurve(EFP_CURVE_COLOR + 2, index, sub, ratio, 0.0f, 0);
+        color->a = CalcEfpCurve(EFP_CURVE_COLOR + 3, index, sub, ratio, 0.0f, 0);
     }
     if ((param->mFlags & 0x80000) != 0) {
         color->r = -color->r;
@@ -97,9 +97,9 @@ int fn_80237DA8(const EffectSub* sub, const EffectEfpParam* param, float time, V
 }
 
 // 0x802380D4
-void NB_EFF_DIRECTOR::fn_802380D4(float step) {
+void NB_EFF_DIRECTOR::UpdateEfps(float step) {
     for (int i = 0; i < mEfpNum; i++) {
-        mEfps[i].fn_80238218(step);
+        mEfps[i].Update(step);
     }
 }
 
@@ -114,7 +114,7 @@ EfpInstance::EfpInstance()
 EfpInstance::~EfpInstance() {}
 
 // 0x80238218
-void EfpInstance::fn_80238218(float step) {
+void EfpInstance::Update(float step) {
     if (mSub == 0 || (mFlags & 2) == 2 || mUnk8C != 0) {
         return;
     }
@@ -123,19 +123,19 @@ void EfpInstance::fn_80238218(float step) {
         return;
     }
     if (mTime > mUnk04->mEfps[mIndex].mKeys[2].mFrame && mUnk04->mEfps[mIndex].mKeys[2].mFrame != 0) {
-        fn_80238560();
+        Clear();
         return;
     }
     Vector3 position;
     Color color;
     float scale;
-    if (!fn_80237DA8(mUnk04, &mUnk04->mEfps[mIndex], mTime, &position, &scale, &color)) {
+    if (!CalcEfpElement(mUnk04, &mUnk04->mEfps[mIndex], mTime, &position, &scale, &color)) {
         return;
     }
-    fn_80238588(&position, &scale, &color);
+    CalcWorldValues(&position, &scale, &color);
     if (mUnk14 != 0) {
         if (mUnk20 >= 1.0f) {
-            fn_80238560();
+            Clear();
             return;
         }
         switch (mUnk18) {
@@ -153,7 +153,7 @@ void EfpInstance::fn_80238218(float step) {
 }
 
 // 0x802383D8: the second test makes that it never starts anything
-int EfpInstance::fn_802383D8(NB_EFF_DIRECTOR* director, const Emitter* emitter, int index) {
+int EfpInstance::Start(NB_EFF_DIRECTOR* director, const Emitter* emitter, int index) {
     if (mSub != 0) {
         return 0;
     }
@@ -176,19 +176,19 @@ int EfpInstance::fn_802383D8(NB_EFF_DIRECTOR* director, const Emitter* emitter, 
     Color color;
     float scale;
     const EffectEfpParam* param = &emitter->mSub->mEfps[index];
-    if (!fn_80237DA8(emitter->mSub, param, param->mKeys[0].mFrame + 1.0f, &position, &scale, &color)) {
+    if (!CalcEfpElement(emitter->mSub, param, param->mKeys[0].mFrame + 1.0f, &position, &scale, &color)) {
         position.x = position.y = position.z = 0.0f;
         scale = 0.0f;
         color.r = color.g = color.b = 0.0f;
         color.a = 0.0f;
     }
-    fn_80238588(&position, &scale, &color);
+    CalcWorldValues(&position, &scale, &color);
     mDirector = director;
     return 1;
 }
 
 // 0x80238560
-void EfpInstance::fn_80238560() {
+void EfpInstance::Clear() {
     mSub = 0;
     mUnk04 = 0;
     mId = 0;
@@ -199,10 +199,10 @@ void EfpInstance::fn_80238560() {
 }
 
 // 0x80238588: brings the values from the space of the locator into the world
-void EfpInstance::fn_80238588(Vector3* position, float* scale, Color* color) {
+void EfpInstance::CalcWorldValues(Vector3* position, float* scale, Color* color) {
     Matrix3x4 matrix;
     Vector3 origin;
-    fn_8022C9C8(&mLocator, &mMatrix, &matrix, &origin, 0);
+    CalcLocatorMatrix(&mLocator, &mMatrix, &matrix, &origin, 0);
     // Written behind the matrix: the translation is not in a fourth row, so it stays and is added twice.
     matrix.m[3][0] = matrix.m[3][1] = matrix.m[3][2] = 0.0f;
     position->Transform(matrix);

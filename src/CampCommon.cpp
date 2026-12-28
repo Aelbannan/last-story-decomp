@@ -82,7 +82,7 @@ static std::wstring sText = L"";
 static wchar_t sUnk807C78F0[0x100];
 static const wchar_t* const sUnk8088171C = L"";
 
-const wchar_t* fn_80116EB8(const MenuTextId* text) {
+const wchar_t* GetMenuText(const MenuTextId* text) {
     return GetMenuText(text->mList, text->mIndex);
 }
 
@@ -104,17 +104,17 @@ const wchar_t* GetMenuText(int list, int index) {
     return sUnk8088171C;
 }
 
-const wchar_t* fn_801170C8(int list, int index, const wchar_t* argument) {
+const wchar_t* GetMenuTextFormat(int list, int index, const wchar_t* argument) {
     memset(sUnk807C78F0, 0, sizeof(sUnk807C78F0));
     atn::swprintf(sUnk807C78F0, GetMenuText(list, index), argument);
     return sUnk807C78F0;
 }
 
-const char* fn_80117200(int index) {
+const char* GetStatusParamName(int index) {
     return sUnk807369AC[index];
 }
 
-int fn_80117214(int index) {
+int GetPaletteColorIndex(int index) {
     return sUnk807369C0[index];
 }
 
@@ -129,7 +129,7 @@ atn::SoundHandle PlaySystemSe(int sound) {
     return handle;
 }
 
-int fn_8011728C(int category, const db::Item* item) {
+int IsItemInCategory(int category, const db::Item* item) {
     if (item == 0) {
         return 0;
     }
@@ -155,7 +155,7 @@ int fn_8011728C(int category, const db::Item* item) {
     return 0;
 }
 
-int fn_801173A8(const db::Item* item) {
+int GetItemCategoryOrder(const db::Item* item) {
     if (item == 0) {
         return 100;
     }
@@ -170,7 +170,7 @@ int fn_801173A8(const db::Item* item) {
     return 100;
 }
 
-const wchar_t* fn_8011745C(int category) {
+const wchar_t* GetItemCategoryName(int category) {
     if (category < 0 || 7 <= category) {
         return GetMenuText(0, 800);
     }

@@ -18,7 +18,7 @@ SoundManager* SoundManager::instance_;
 
 // Passed to boost::bind. The type information of the functors has the parameter types; the names are descriptive.
 static void SetPauseSound(SoundCore& core, int pause, unsigned int flags, int fadeFrames) {
-    core.fn_800CA1D4(pause, flags, fadeFrames);
+    core.SetPause(pause, flags, fadeFrames);
 }
 
 static void StopSound(SoundCore& core, int fadeFrames, int keep) {
@@ -35,19 +35,19 @@ static void StopStreamSound(SoundCore& core, int fadeFrames) {
 }
 
 static void UpdateVolume(SoundCore& core, int fadeFrames) {
-    core.fn_800CA144(fadeFrames);
+    core.UpdateVolume(fadeFrames);
 }
 
 static void UpdatePitch(SoundCore& core, int fadeFrames) {
-    core.fn_800CA514(fadeFrames);
+    core.UpdatePitch(fadeFrames);
 }
 
 static void UpdateLpf(SoundCore& core, int fadeFrames) {
-    core.fn_800CA6C4(fadeFrames);
+    core.UpdateLpf(fadeFrames);
 }
 
 static void UpdateFxSend(SoundCore& core) {
-    core.fn_800CA3D4();
+    core.UpdateFxSend();
 }
 
 inline void SoundManager::StopCore(const SoundCore* core) {
@@ -66,7 +66,7 @@ void SoundManager::OnChangePlayerParam(void* listener, void* value) {
         Order()->SetPlayerVolume(param->mId, param->mVolume, 0);
         Order()->SetPlayerPitch(param->mId, param->mPitch);
         Order()->SetPlayerLpf(param->mId, param->mLpf);
-        Order()->fn_800D0684(param->mId, param->mFxSend);
+        Order()->SetPlayerFxSend(param->mId, param->mFxSend);
     }
 }
 
@@ -119,24 +119,24 @@ SoundManager::SoundManager()
       mUnk34D0(0),
       mUnk34D8(0),
       mDebugLevel(0) {
-    mOutputMode = AudioDevice::Order()->fn_800499D0();
-    mMasterVolume = AudioDevice::Order()->fn_80049A28();
+    mOutputMode = AudioDevice::Order()->GetOutputMode();
+    mMasterVolume = AudioDevice::Order()->GetMasterVolume();
     SetPlayerParam(SoundParam(0));
     SetPlayerParam(SoundParam(1));
     SetPlayerParam(SoundParam(2));
-    fn_800CFDF0(SoundParam(0));
-    fn_800CFFB8(SoundParam(0));
-    fn_800D1430();
+    SetCategoryParam(SoundParam(0));
+    SetScopeParam(SoundParam(0));
+    AddMindows();
 }
 
 SoundManager::~SoundManager() {
     StopAll(0, 0);
 }
 
-void SoundManager::fn_800CDF84() {
+void SoundManager::Start() {
     StopAll(0, 0);
     AudioDevice::Order()->mUnk408 = mSoundFxEnabled;
-    AudioDevice::Order()->fn_80047C74();
+    AudioDevice::Order()->StartEffects();
     for (int i = 0; i < PLAYER_MAX; i++) {
         mPlayerParamSave[i] = mPlayerParam[i];
     }
@@ -148,9 +148,9 @@ void SoundManager::fn_800CDF84() {
     }
 }
 
-void SoundManager::fn_800CE368() {
+void SoundManager::End() {
     StopAll(0, 0);
-    AudioDevice::Order()->fn_80047D20();
+    AudioDevice::Order()->StopEffects();
     for (int i = 0; i < PLAYER_MAX; i++) {
         mPlayerParam[i].mId = mPlayerParamSave[i].mId;
         mPlayerParam[i].mVolume = mPlayerParamSave[i].mVolume;
@@ -174,18 +174,18 @@ void SoundManager::fn_800CE368() {
     }
 }
 
-void SoundManager::fn_800CE6E0() {
-    AudioDevice::Order()->fn_800499F4((nw4r::snd::OutputMode)mOutputMode);
-    AudioDevice::Order()->fn_80049AAC(mMasterVolume);
-    AudioDevice::Order()->fn_8004A388(mCompressor);
+void SoundManager::Update() {
+    AudioDevice::Order()->SetOutputMode((nw4r::snd::OutputMode)mOutputMode);
+    AudioDevice::Order()->SetMasterVolume(mMasterVolume);
+    AudioDevice::Order()->SetCompressor(mCompressor);
     mListener.mListener.SetMaxVolumeDistance(mMaxVolumeDistance);
     mListener.mListener.SetUnitDistance(mUnitDistance);
     mListener.mListener.SetInteriorSize(mInteriorSize);
 
     for (int i = 0; i < SOUND_MAX; i++) {
         SoundCore& core = mSounds[i];
-        core.fn_800C82FC();
-        if (!core.IsFree() && core.mRefCount <= 0 && core.mUnkE8 == 0 && core.fn_800CA844() < mMinimumVolume) {
+        core.Update();
+        if (!core.IsFree() && core.mRefCount <= 0 && core.mUnkE8 == 0 && core.CalcVolume() < mMinimumVolume) {
             core.mHandle.Stop(0);
         }
     }
@@ -193,7 +193,7 @@ void SoundManager::fn_800CE6E0() {
     SoundLog* log = mUnk34E0.begin();
     while (log != mUnk34E0.end()) {
         log->mFrame++;
-        log->mVolume = log->mCore->fn_800CA844();
+        log->mVolume = log->mCore->CalcVolume();
         if (log->mFrame >= 120) {
             mUnk34E0.erase(log);
         } else if (log->mCore != 0 && (log->mCore->IsFree() || log->mSoundId != log->mCore->mSoundId)) {
@@ -232,11 +232,11 @@ static void DrawPlayBuffer(SoundCore* core, float x, float y, float z, float wid
         }
     }
     DrawHelper::GetInstance()->DrawD2Rect(x, y, z, width, height, 0x66888888);
-    DrawHelper::GetInstance()->DrawD2Rect(x, y, z, width * core->fn_800CACEC(), height, color);
-    sprintf(text, "%.2f%%", 100.0f * core->fn_800CACEC());
+    DrawHelper::GetInstance()->DrawD2Rect(x, y, z, width * core->GetPlayBufferRate(), height, color);
+    sprintf(text, "%.2f%%", 100.0f * core->GetPlayBufferRate());
     DrawHelper::GetInstance()->DrawFont(x + 2.0f + 1.0f, y + 1.0f, z, height, height, text, 0xCC000000, true, 0, 0.0f, false);
     DrawHelper::GetInstance()->DrawFont(x + 2.0f, y, z, height, height, text, 0xCCFFFFFF, true, 0, 0.0f, false);
-    if (core->fn_800CA028()) {
+    if (core->IsPreparing()) {
         DrawHelper::GetInstance()->DrawFont(x + width + 5.0f + 1.0f, y + 1.0f, z, height, height, "Loading...", 0xCC000000,
                                         true, 0, 0.0f, false);
         DrawHelper::GetInstance()->DrawFont(x + width + 5.0f, y, z, height, height, "Loading...", 0xCCFFFFFF, true, 0, 0.0f,
@@ -249,7 +249,7 @@ static void DrawPlayBuffer(SoundCore* core, float x, float y, float z, float wid
     }
 }
 
-void SoundManager::fn_800CECF0() {
+void SoundManager::DrawDebug() {
     if (DrawHelper::instance_ == 0) {
         return;
     }
@@ -278,9 +278,9 @@ void SoundManager::fn_800CECF0() {
             if ((core.mFlags & 2) == 2) {
                 Vector3 position = core.mActor.GetPosition();
                 sprintf(text, "[%s] Pos(%.2f, %.2f, %.2f) Vol:%.2f Pan:%.2f SPan:%.2f", core.GetName(), position.x,
-                        position.y, position.z, core.fn_800CA844(), core.fn_800CA8B0(), core.fn_800CA8E0());
+                        position.y, position.z, core.CalcVolume(), core.GetPan(), core.GetSurroundPan());
             } else {
-                sprintf(text, "[%s] Vol:%.2f", core.GetName(), core.fn_800CA844());
+                sprintf(text, "[%s] Vol:%.2f", core.GetName(), core.CalcVolume());
             }
             DrawHelper::GetInstance()->DrawFont(x, y, z, size, size, text, 0xFFFFFFFF, true, 1, 0.0f, false);
             y += size;
@@ -324,7 +324,7 @@ void SoundManager::fn_800CECF0() {
                 int scope = core.mUnkB0 != 0 ? core.mUnkB0->mId : -1;
                 int category = core.mUnkAC != 0 ? core.mUnkAC->mId : -1;
                 int player = core.mUnkA8 != 0 ? core.mUnkA8->mId : -1;
-                sprintf(text, "%02d: [%s] Vol:%.2f, Ply:%d, Ctg:%d Scp:%d\0", i, core.GetName(), core.fn_800CA844(),
+                sprintf(text, "%02d: [%s] Vol:%.2f, Ply:%d, Ctg:%d Scp:%d\0", i, core.GetName(), core.CalcVolume(),
                         player, category, scope);
                 color = 0xCCFFFFFF;
             }
@@ -363,9 +363,9 @@ void SoundManager::fn_800CECF0() {
                 continue;
             }
             if (mDebugLevel == 6) {
-                sprintf(text, "[%s] Vol:%.2f", core.GetName(), core.fn_800CA844());
+                sprintf(text, "[%s] Vol:%.2f", core.GetName(), core.CalcVolume());
             } else {
-                sprintf(text, "[%d] Vol:%.2f", core.GetSoundId(), core.fn_800CA844());
+                sprintf(text, "[%d] Vol:%.2f", core.GetSoundId(), core.CalcVolume());
             }
             DrawHelper::GetInstance()->DrawFont(x + 1.0f, y + 1.0f, z, size, size, text, 0xCC000000, true, 1, 0.0f,
                                             false);
@@ -377,26 +377,26 @@ void SoundManager::fn_800CECF0() {
 }
 
 void SoundManager::StopAll(int fadeFrames, int keep) {
-    fn_800D123C(boost::bind(StopSound, _1, fadeFrames, keep), -1, -1, -1);
+    ForEachSound(boost::bind(StopSound, _1, fadeFrames, keep), -1, -1, -1);
 }
 
 void SoundManager::StopCategory(int category, int fadeFrames, int keep) {
-    fn_800D0F34(boost::bind(StopSound, _1, fadeFrames, keep), category);
+    ForEachCategorySound(boost::bind(StopSound, _1, fadeFrames, keep), category);
 }
 
 void SoundManager::SetPauseAll(int pause, unsigned int flags, int fadeFrames) {
-    fn_800D123C(boost::bind(SetPauseSound, _1, pause, flags, fadeFrames), -1, -1, -1);
+    ForEachSound(boost::bind(SetPauseSound, _1, pause, flags, fadeFrames), -1, -1, -1);
 }
 
 void SoundManager::SetPausePlayer(int player, int pause, unsigned int flags, int fadeFrames) {
-    fn_800D0DB0(boost::bind(SetPauseSound, _1, pause, flags, fadeFrames), player);
+    ForEachPlayerSound(boost::bind(SetPauseSound, _1, pause, flags, fadeFrames), player);
 }
 
 void SoundManager::SetPauseCategory(int category, int pause, unsigned int flags, int fadeFrames) {
-    fn_800D0F34(boost::bind(SetPauseSound, _1, pause, flags, fadeFrames), category);
+    ForEachCategorySound(boost::bind(SetPauseSound, _1, pause, flags, fadeFrames), category);
 }
 
-void SoundManager::fn_800CFD18(const void* owner, int fadeFrames) {
+void SoundManager::StopOwner(const void* owner, int fadeFrames) {
     for (int i = 0; i < SOUND_MAX; i++) {
         SoundCore& core = mSounds[i];
         if (core.mHandle.IsAttachedSound() && (owner == 0 || core.mUnkB4 == owner)) {
@@ -421,7 +421,7 @@ inline void SoundManager::SetPlayerParam(const SoundParam& param) {
     }
 }
 
-void SoundManager::fn_800CFDF0(const SoundParam& param) {
+void SoundManager::SetCategoryParam(const SoundParam& param) {
     SoundParam* category = GetCategoryParam(param.mId);
     if (category != 0) {
         *category = param;
@@ -429,7 +429,7 @@ void SoundManager::fn_800CFDF0(const SoundParam& param) {
     }
 }
 
-void SoundManager::fn_800CFFB8(const SoundParam& param) {
+void SoundManager::SetScopeParam(const SoundParam& param) {
     SoundParam* scope = GetScopeParam(param.mId);
     if (scope != 0) {
         *scope = param;
@@ -441,7 +441,7 @@ inline void SoundManager::SetPlayerMute(int player, int mute) {
     SoundParam* param = FindPlayerParam(player);
     if (param != 0) {
         param->mMute = mute;
-        fn_800D0DB0(boost::bind(UpdateVolume, _1, 0), player);
+        ForEachPlayerSound(boost::bind(UpdateVolume, _1, 0), player);
     }
 }
 
@@ -449,7 +449,7 @@ inline void SoundManager::SetCategoryMute(int category, int mute) {
     SoundParam* param = GetCategoryParam(category);
     if (param != 0) {
         param->mMute = mute;
-        fn_800D0F34(boost::bind(UpdateVolume, _1, 0), category);
+        ForEachCategorySound(boost::bind(UpdateVolume, _1, 0), category);
     }
 }
 
@@ -457,7 +457,7 @@ inline void SoundManager::SetScopeMute(int scope, int mute) {
     SoundParam* param = GetScopeParam(scope);
     if (param != 0) {
         param->mMute = mute;
-        fn_800D10B8(boost::bind(UpdateVolume, _1, 0), scope);
+        ForEachScopeSound(boost::bind(UpdateVolume, _1, 0), scope);
     }
 }
 
@@ -465,7 +465,7 @@ void SoundManager::SetPlayerVolume(int player, float volume, int fadeFrames) {
     SoundParam* param = FindPlayerParam(player);
     if (param != 0) {
         param->mVolume = volume;
-        fn_800D0DB0(boost::bind(UpdateVolume, _1, fadeFrames), player);
+        ForEachPlayerSound(boost::bind(UpdateVolume, _1, fadeFrames), player);
     }
 }
 
@@ -473,7 +473,7 @@ void SoundManager::SetCategoryVolume(int category, float volume, int fadeFrames)
     SoundParam* param = GetCategoryParam(category);
     if (param != 0) {
         param->mVolume = volume;
-        fn_800D0F34(boost::bind(UpdateVolume, _1, fadeFrames), category);
+        ForEachCategorySound(boost::bind(UpdateVolume, _1, fadeFrames), category);
     }
 }
 
@@ -481,7 +481,7 @@ void SoundManager::SetScopeVolume(int scope, float volume, int fadeFrames) {
     SoundParam* param = GetScopeParam(scope);
     if (param != 0) {
         param->mVolume = volume;
-        fn_800D10B8(boost::bind(UpdateVolume, _1, fadeFrames), scope);
+        ForEachScopeSound(boost::bind(UpdateVolume, _1, fadeFrames), scope);
     }
 }
 
@@ -489,7 +489,7 @@ inline void SoundManager::SetPlayerPitch(int player, float pitch) {
     SoundParam* param = FindPlayerParam(player);
     if (param != 0) {
         param->mPitch = pitch;
-        fn_800D0DB0(boost::bind(UpdatePitch, _1, 0), player);
+        ForEachPlayerSound(boost::bind(UpdatePitch, _1, 0), player);
     }
 }
 
@@ -497,7 +497,7 @@ inline void SoundManager::SetCategoryPitch(int category, float pitch) {
     SoundParam* param = GetCategoryParam(category);
     if (param != 0) {
         param->mPitch = pitch;
-        fn_800D0F34(boost::bind(UpdatePitch, _1, 0), category);
+        ForEachCategorySound(boost::bind(UpdatePitch, _1, 0), category);
     }
 }
 
@@ -505,7 +505,7 @@ inline void SoundManager::SetScopePitch(int scope, float pitch) {
     SoundParam* param = GetScopeParam(scope);
     if (param != 0) {
         param->mPitch = pitch;
-        fn_800D10B8(boost::bind(UpdatePitch, _1, 0), scope);
+        ForEachScopeSound(boost::bind(UpdatePitch, _1, 0), scope);
     }
 }
 
@@ -513,7 +513,7 @@ inline void SoundManager::SetPlayerLpf(int player, float lpf) {
     SoundParam* param = FindPlayerParam(player);
     if (param != 0) {
         param->mLpf = lpf;
-        fn_800D0DB0(boost::bind(UpdateLpf, _1, 0), player);
+        ForEachPlayerSound(boost::bind(UpdateLpf, _1, 0), player);
     }
 }
 
@@ -521,7 +521,7 @@ inline void SoundManager::SetCategoryLpf(int category, float lpf) {
     SoundParam* param = GetCategoryParam(category);
     if (param != 0) {
         param->mLpf = lpf;
-        fn_800D0F34(boost::bind(UpdateLpf, _1, 0), category);
+        ForEachCategorySound(boost::bind(UpdateLpf, _1, 0), category);
     }
 }
 
@@ -529,15 +529,15 @@ inline void SoundManager::SetScopeLpf(int scope, float lpf) {
     SoundParam* param = GetScopeParam(scope);
     if (param != 0) {
         param->mLpf = lpf;
-        fn_800D10B8(boost::bind(UpdateLpf, _1, 0), scope);
+        ForEachScopeSound(boost::bind(UpdateLpf, _1, 0), scope);
     }
 }
 
-void SoundManager::fn_800D0684(int player, float fxSend) {
+void SoundManager::SetPlayerFxSend(int player, float fxSend) {
     SoundParam* param = FindPlayerParam(player);
     if (param != 0) {
         param->mFxSend = fxSend;
-        fn_800D0DB0(boost::bind(UpdateFxSend, _1), player);
+        ForEachPlayerSound(boost::bind(UpdateFxSend, _1), player);
     }
 }
 
@@ -545,7 +545,7 @@ inline void SoundManager::SetCategoryFxSend(int category, float fxSend) {
     SoundParam* param = GetCategoryParam(category);
     if (param != 0) {
         param->mFxSend = fxSend;
-        fn_800D0F34(boost::bind(UpdateFxSend, _1), category);
+        ForEachCategorySound(boost::bind(UpdateFxSend, _1), category);
     }
 }
 
@@ -553,7 +553,7 @@ inline void SoundManager::SetScopeFxSend(int scope, float fxSend) {
     SoundParam* param = GetScopeParam(scope);
     if (param != 0) {
         param->mFxSend = fxSend;
-        fn_800D10B8(boost::bind(UpdateFxSend, _1), scope);
+        ForEachScopeSound(boost::bind(UpdateFxSend, _1), scope);
     }
 }
 
@@ -571,7 +571,7 @@ int SoundManager::GetStreamSoundNum(int category, int active) const {
 }
 
 void SoundManager::StopSoundStream(int category, int fadeFrames) {
-    fn_800D0F34(boost::bind(StopStreamSound, _1, fadeFrames), category);
+    ForEachCategorySound(boost::bind(StopStreamSound, _1, fadeFrames), category);
 }
 
 SoundCore* SoundManager::GetEmptySoundBuffer(unsigned int sound) {
@@ -592,7 +592,7 @@ SoundCore* SoundManager::GetEmptySoundBuffer(unsigned int sound) {
         }
     } while (index != mUnk2A0C);
     if (core != 0) {
-        core->fn_800CA1D4(0, 0xFFFFFFFF, 0);
+        core->SetPause(0, 0xFFFFFFFF, 0);
         core->mUnkAC = GetCategoryParam(mUnk34D0);
         core->mUnkB0 = GetScopeParam(mUnk34D4);
         core->mUnkB4 = mUnk34D8;
@@ -601,7 +601,7 @@ SoundCore* SoundManager::GetEmptySoundBuffer(unsigned int sound) {
     return core;
 }
 
-int SoundManager::fn_800D0C1C(SoundCore* core, float volume) {
+int SoundManager::CanStart(SoundCore* core, float volume) {
     if (core == 0 || !AudioDevice::Order()->IsOpen()) {
         return 0;
     }
@@ -631,7 +631,7 @@ int SoundManager::fn_800D0C1C(SoundCore* core, float volume) {
     return 1;
 }
 
-void SoundManager::fn_800D0DB0(Function function, int player) {
+void SoundManager::ForEachPlayerSound(Function function, int player) {
     if (!function) {
         return;
     }
@@ -644,7 +644,7 @@ void SoundManager::fn_800D0DB0(Function function, int player) {
     }
 }
 
-void SoundManager::fn_800D0F34(Function function, int category) {
+void SoundManager::ForEachCategorySound(Function function, int category) {
     if (!function) {
         return;
     }
@@ -657,7 +657,7 @@ void SoundManager::fn_800D0F34(Function function, int category) {
     }
 }
 
-void SoundManager::fn_800D10B8(Function function, int scope) {
+void SoundManager::ForEachScopeSound(Function function, int scope) {
     if (!function) {
         return;
     }
@@ -670,7 +670,7 @@ void SoundManager::fn_800D10B8(Function function, int scope) {
     }
 }
 
-void SoundManager::fn_800D123C(Function function, int player, int category, int scope) {
+void SoundManager::ForEachSound(Function function, int player, int category, int scope) {
     if (!function) {
         return;
     }
@@ -686,7 +686,7 @@ void SoundManager::fn_800D123C(Function function, int player, int category, int 
     }
 }
 
-void SoundManager::fn_800D1430() {
+void SoundManager::AddMindows() {
     MindowsFolder* sound = mMindows.CreateFolder("Sound");
     sound->AddBool("Enabled", &mEnabled, 0, 0);
     sound->AddBool("StreamEnabled", &mStreamEnabled, 0, 0);
@@ -746,7 +746,7 @@ void SoundManager::fn_800D1430() {
     sound->AddFloat("RandomPitch", &mRandomPitch, 0.0f, 2.0f, 0.1f, 0, 0);
 }
 
-void SoundManager::fn_800D19FC(SoundCore* core, float volume) {
+void SoundManager::AddLog(SoundCore* core, float volume) {
     if (mUnk34E0.full() || core == 0) {
         return;
     }
@@ -755,7 +755,7 @@ void SoundManager::fn_800D19FC(SoundCore* core, float volume) {
         if ((core->mFlags & 2) == 2) {
             Vector3 position = core->mActor.GetPosition();
             sprintf(text, "[%s] Pos(%.2f, %.2f, %.2f) Vol:%.2f Pan:%.2f SPan:%.2f", core->GetName(), position.x,
-                    position.y, position.z, volume, core->fn_800CA8B0(), core->fn_800CA8E0());
+                    position.y, position.z, volume, core->GetPan(), core->GetSurroundPan());
         } else {
             sprintf(text, "[%s]\0", core->GetName());
         }

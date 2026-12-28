@@ -112,7 +112,7 @@ void MeetingSpot::LoopExecute() {
         break;
     case 1:
         if (mUnkF8[0] == 0) {
-            mUnkF8[0] = fn_803FD0A0(0);
+            mUnkF8[0] = FindNpc(0);
         }
         if (mUnkF8[0] != 0) {
             mUnkF8[0]->MoveToPosition(mPosition, 0, mRotation.y, -1.0f);
@@ -134,7 +134,7 @@ void MeetingSpot::LoopExecute() {
     }
     case 4:
         if (mUnkF8[1] == 0) {
-            mUnkF8[1] = fn_803FD0A0(mUnkF8[0]);
+            mUnkF8[1] = FindNpc(mUnkF8[0]);
         }
         if (mUnkF8[1] != 0) {
             atn::Vector3 offset;
@@ -219,7 +219,7 @@ void MeetingSpot::SetCharaMotion(int index, int motionNo, float frame, int loop)
     mUnkF8[index]->mModel.SetMotion(0, motionNo, frame, loop, 0, 0.1f, 1);
 }
 
-CharaTask* MeetingSpot::fn_803FD0A0(CharaTask* exclude) {
+CharaTask* MeetingSpot::FindNpc(CharaTask* exclude) {
     float maxDistSq = 6400.0f;
     float bestDistSq = 0.0f;
     CharaTask* best = 0;

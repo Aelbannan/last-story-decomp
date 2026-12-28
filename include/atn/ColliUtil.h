@@ -26,20 +26,20 @@ bool IsOverlap(const ColliSegment& segment, const ColliBoxBound& box);         /
 bool IsOverlap(const ColliCapsuleShape& capsule, const ColliBoxBound& box);    // 0x800520F0, name descriptive
 
 // Tests with a result, which may be null. The first shape is the one that moves.
-bool fn_800523A0(ColliEntry* entry, const Sphere& sphere, const Sphere& other);             // 0x800523A0
-bool fn_8005256C(ColliEntry* entry, const Sphere& sphere, const ColliCapsuleShape& capsule);    // 0x8005256C
-bool fn_80053254(ColliEntry* entry, const Sphere& sphere, const ColliTriangle& triangle);       // 0x80053254
-bool fn_8005339C(ColliEntry* entry, const Sphere& sphere, const ColliTriangle& triangle, const Matrix3x4& matrix,
-                 float scale);  // 0x8005339C
-int fn_8005361C(ColliEntry* entry, const ColliSegment& segment, const Sphere& sphere);          // 0x8005361C
-int fn_80053BD0(ColliEntry* entry, const ColliSegment& segment, const ColliCapsuleShape& capsule);  // 0x80053BD0
-bool fn_80054038(ColliEntry* entry, const ColliSegment& segment, const ColliTriangle& triangle);    // 0x80054038
-bool fn_8005454C(ColliEntry* entry, const ColliSegment& segment, const ColliBoxBound& box);         // 0x8005454C
-int fn_800551BC(ColliEntry* entry, const ColliCapsuleShape& capsule, const Sphere& sphere);     // 0x800551BC
-bool fn_80055810(ColliEntry* entry, const ColliCapsuleShape& a, const ColliCapsuleShape& b);        // 0x80055810
-bool fn_8005691C(ColliEntry* entry, const ColliCapsuleShape& capsule, const ColliTriangle& triangle);  // 0x8005691C
-bool fn_80056AE8(ColliEntry* entry, const ColliCapsuleShape& capsule, const ColliTriangle& triangle,
-                 const Matrix3x4& matrix, float scale);  // 0x80056AE8
+bool HitSphereSphere(ColliEntry* entry, const Sphere& sphere, const Sphere& other);  // 0x800523A0, name descriptive
+bool HitSphereCapsule(ColliEntry* entry, const Sphere& sphere, const ColliCapsuleShape& capsule);  // 0x8005256C, name descriptive
+bool HitSphereTriangle(ColliEntry* entry, const Sphere& sphere, const ColliTriangle& triangle);  // 0x80053254, name descriptive
+bool HitSphereTriangle(ColliEntry* entry, const Sphere& sphere, const ColliTriangle& triangle, const Matrix3x4& matrix,
+                       float scale);  // 0x8005339C, name descriptive
+int HitSegmentSphere(ColliEntry* entry, const ColliSegment& segment, const Sphere& sphere);  // 0x8005361C, name descriptive
+int HitSegmentCapsule(ColliEntry* entry, const ColliSegment& segment, const ColliCapsuleShape& capsule);  // 0x80053BD0, name descriptive
+bool HitSegmentTriangle(ColliEntry* entry, const ColliSegment& segment, const ColliTriangle& triangle);  // 0x80054038, name descriptive
+bool HitSegmentBox(ColliEntry* entry, const ColliSegment& segment, const ColliBoxBound& box);       // 0x8005454C, name descriptive
+int HitCapsuleSphere(ColliEntry* entry, const ColliCapsuleShape& capsule, const Sphere& sphere);  // 0x800551BC, name descriptive
+bool HitCapsuleCapsule(ColliEntry* entry, const ColliCapsuleShape& a, const ColliCapsuleShape& b);  // 0x80055810, name descriptive
+bool HitCapsuleTriangle(ColliEntry* entry, const ColliCapsuleShape& capsule, const ColliTriangle& triangle);  // 0x8005691C, name descriptive
+bool HitCapsuleTriangle(ColliEntry* entry, const ColliCapsuleShape& capsule, const ColliTriangle& triangle,
+                        const Matrix3x4& matrix, float scale);  // 0x80056AE8, name descriptive
 
 }  // namespace atn
 

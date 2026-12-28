@@ -8,7 +8,7 @@
 #include "atn/MathConstant.h"
 
 // The game also computes the rotation of dir with the general helper and never reads it.
-void fn_800A73A4(atn::Vector3& out, atn::Vector3& dir) {
+void CalcDirectionRotation(atn::Vector3& out, atn::Vector3& dir) {  // 0x800A73A4, name descriptive
     if (atn::Abs(dir.x) < FLT_EPSILON) {
         out.y = dir.z > 0.0f ? M_PI / 2 : -M_PI / 2;
         out.z = 0.0f;
@@ -72,7 +72,7 @@ void PBoneBasic::Update() {
     Vector3 rot(0.0f, 0.0f, 0.0f);
     Vector3 localDir = mDirection.GetNormalize();
     localDir.Transform(invRotMtx);
-    fn_800A73A4(rot, localDir);
+    CalcDirectionRotation(rot, localDir);
 
     if (rot.y < mMinAngle.y) {
         rot.y = mMinAngle.y;
@@ -105,7 +105,7 @@ void PBoneBasic::Update() {
     const NodeChunk* childNode = mModel->mLod[0].mChunk->mNodes[mChildNodeNo];
     NodeMatrixParam param(mModel->mLod[0].mChunk, mModel->mPose.mNodeMtx.GetData(), 0, ModelBase::NodeCallback(), 0,
                           0);
-    fn_8009ADA4(&param, mChildNodeNo, mModel->GetMotionBuffers(), mModel->GetNodeMatrix(childNode->mParentNo), 0);
+    CalcNodeMatrix(&param, mChildNodeNo, mModel->GetMotionBuffers(), mModel->GetNodeMatrix(childNode->mParentNo), 0);
 
     mLastPosition = pos;
     mForce = constant::VEC3_ZERO;

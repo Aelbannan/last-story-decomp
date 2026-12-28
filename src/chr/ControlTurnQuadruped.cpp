@@ -59,7 +59,7 @@ int ControlTurnQuadruped::VFunc01() {
     move *= frameStep;
 
     atn::ColliEntry entry;
-    atn::Sphere sphere = mOwner->fn_80176548(mOwner->mPosition);
+    atn::Sphere sphere = mOwner->GetColliSphere(mOwner->mPosition);
     lbl_8087EE98->FindSphereHit(&entry, sphere.mCenter, move, sphere.mRadius, 0x80000080, mOwner->GetColliCapsule(), 0);
     CharaTask* owner = mOwner;
     entry.mPosition -= owner->mColliOffset;

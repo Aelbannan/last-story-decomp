@@ -10,7 +10,7 @@
 // that ColliList already has.
 namespace atn {
 
-void AABB::fn_8004F45C(const Vector3* points, int num) {
+void AABB::SetPoints(const Vector3* points, int num) {
     mMin = points[0];
     mMax = points[0];
     for (int i = 1; i < num; i++) {
@@ -32,15 +32,15 @@ void AABB::fn_8004F45C(const Vector3* points, int num) {
     }
 }
 
-void Frustum::fn_8004F50C(const Matrix3x4& matrix, float angle, float aspect, float near, float far) {
+void Frustum::SetPerspective(const Matrix3x4& matrix, float angle, float aspect, float near, float far) {
     float slope = (float)tan(0.5f * angle);
     float top = slope * near;
     float right = top * aspect;
-    fn_8004F5B8(matrix, 0, top, -top, -right, right, near, far, far / near);
+    Set(matrix, 0, top, -top, -right, right, near, far, far / near);
 }
 
-void Frustum::fn_8004F5B8(const Matrix3x4& matrix, int isOrtho, float top, float bottom, float left, float right,
-                          float near, float far, float farScale) {
+void Frustum::Set(const Matrix3x4& matrix, int isOrtho, float top, float bottom, float left, float right,
+                  float near, float far, float farScale) {
     Matrix3x4 inverse = matrix;
     PSMTXInverse(inverse.m, inverse.m);
     mMtx = matrix;
@@ -76,7 +76,7 @@ void Frustum::fn_8004F5B8(const Matrix3x4& matrix, int isOrtho, float top, float
         corners[i].Transform(inverse);
     }
     origin.Transform(inverse);
-    mBounds.fn_8004F45C(corners, 8);
+    mBounds.SetPoints(corners, 8);
     mWorldPlanes[0].Set(origin, corners[0], corners[3]);
     mWorldPlanes[1].Set(origin, corners[2], corners[1]);
     mWorldPlanes[2].Set(corners[0], corners[2], corners[1]);
@@ -124,7 +124,7 @@ int Frustum::IsInside(const Sphere& sphere) const {
     return 1;
 }
 
-int Frustum::fn_800500FC(const AABB& box) const {
+int Frustum::TestBox(const AABB& box) const {
     int result = 2;
     if (!mBounds.IsCrossing(box)) {
         return 0;
@@ -153,7 +153,7 @@ int Frustum::fn_800500FC(const AABB& box) const {
     return result;
 }
 
-int Frustum::fn_800502A8(const AABB& box) const {
+int Frustum::IsVisible(const AABB& box) const {
     if (!mBounds.IsCrossing(box)) {
         return 0;
     }
@@ -227,7 +227,7 @@ static inline bool CutLine(const Plane2& plane, const ColliSegment& line, ColliS
     return isVisible;
 }
 
-bool Frustum::fn_80050420(const ColliSegment& line, ColliSegment* result) const {
+bool Frustum::ClipSegment(const ColliSegment& line, ColliSegment* result) const {
     *result = line;
     if (!IsNear(mBounds, line)) {
         return false;

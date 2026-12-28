@@ -13,11 +13,11 @@
 CharaTask* lbl_8087EE60;
 TeamAIManager::Team* lbl_8087EE64;
 
-void fn_800142C4(CharaTask* chara) { lbl_8087EE60 = chara; }
+void SetScriptChara(CharaTask* chara) { lbl_8087EE60 = chara; }
 
-void fn_800142CC(TeamAIManager::Team* team) { lbl_8087EE64 = team; }
+void SetScriptTeam(TeamAIManager::Team* team) { lbl_8087EE64 = team; }
 
-int fn_800142D4(const CharaTask* chara) {
+int GetSlowTimeFriend(const CharaTask* chara) {
     int time = 0;
     if ((chara->mStatus.mSkillFlags & 0x2000) == 0x2000) {
         time = Config::instance_->mUnk0A4;
@@ -28,7 +28,7 @@ int fn_800142D4(const CharaTask* chara) {
     return time;
 }
 
-int fn_800143E8(const CharaTask* chara) {
+int GetSlowTimeEnemy(const CharaTask* chara) {
     int time = 0;
     if ((chara->mStatus.mSkillFlags & 0x2000) == 0x2000) {
         time = Config::instance_->mUnk0A4;

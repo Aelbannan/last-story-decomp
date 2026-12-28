@@ -216,12 +216,12 @@ void DialogHead::SetScene(int a, int b) {
 // 0x80226B48
 void DialogHead::Render(atn::RenderManager* pParam) {
     mCamera.CalcMatrix();
-    atn::GraphicsDevice::instance_->fn_8007642C(0, 0);
+    atn::GraphicsDevice::instance_->SetLight(0, 0);
     atn::Camera camera = pParam->GetCamera();
     pParam->SetCamera(mCamera);
     atn::GraphicsDevice::instance_->SetProjectionMatrixPerspective(mCamera.GetProjectionMtx());
-    atn::GraphicsDevice::instance_->fn_800760BC(GetSettings().mViewPos.x, GetSettings().mViewPos.y,
-                                                GetSettings().mViewSize.x, GetSettings().mViewSize.y);
+    atn::GraphicsDevice::instance_->SetScissor(GetSettings().mViewPos.x, GetSettings().mViewPos.y,
+                                               GetSettings().mViewSize.x, GetSettings().mViewSize.y);
     GetModel()->Render(pParam);
     for (unsigned int i = 0; i < 8; i++) {
         Protector*& part = mProtectorParts[i];
@@ -234,7 +234,7 @@ void DialogHead::Render(atn::RenderManager* pParam) {
             mProtectors[i]->GetModel()->Render(pParam);
         }
     }
-    atn::GraphicsDevice::instance_->fn_800760D0();
+    atn::GraphicsDevice::instance_->ResetScissor();
     pParam->SetCamera(camera);
     atn::GraphicsDevice::instance_->SetProjectionMatrixPerspective(camera.GetProjectionMtx());
 }

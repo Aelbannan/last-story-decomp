@@ -195,16 +195,16 @@ public:
 
 namespace eff {
 // Prepares the texture animation of an element.
-void fn_8022D754(EffectEntry* entry);
+void InitTextureAnimation(EffectEntry* entry);  // 0x8022D754, name descriptive
 } // namespace eff
 
 } // namespace atn
 
 // Last frame of an effect, 0 if it does not end. The particles are made for frame frames if that is not 0.
-int fn_802386FC(const atn::EffectSub* sub, int frame);
+int CalcEndFrame(const atn::EffectSub* sub, int frame);  // 0x802386FC, name descriptive
 // Turns the byte order of a file and fills sub with it; 0 if the version is too old.
-int fn_80239030(atn::EffectFile* file, atn::EffectSub* sub);
+int ReadEffectFile(atn::EffectFile* file, atn::EffectSub* sub);  // 0x80239030, name descriptive
 // Frees what 0x80239030 has allocated.
-void fn_802396A0(atn::EffectSub* sub);
+void FreeEffectFile(atn::EffectSub* sub);  // 0x802396A0, name descriptive
 
 #endif // ATN_LOADEFFECT_H

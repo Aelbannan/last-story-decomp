@@ -36,19 +36,19 @@ public:
     virtual float GetConditionEffScale() const { return 3.5f; }  // slot 34 0x802FC840
     virtual void vfunc57();                               // slot 57 0x802FB39C
 
-    // Names unknown.
-    void fn_802F8EBC();                                  // moves
-    void fn_802F93F0();                                  // selects the next action
-    void fn_802F97B8();                                  // shoots needles
-    void fn_802F9F3C();                                  // turns, then starts the action it turned for
-    void fn_802FA2F4();                                  // comes near
-    void fn_802FA764();                                  // keeps the distance of a tackle
-    void fn_802FB0C4();                                  // flees to a base point
-    void fn_802FB6AC(CharaTask* target);                 // starts to tackle
-    void fn_802FBA30(CharaTask* target);                 // starts to shoot needles
+    // Names unknown or descriptive.
+    void UpdateMove();                                   // 0x802F8EBC, name descriptive: moves
+    void SelectAction();                                 // 0x802F93F0, name descriptive: selects the next action
+    void UpdateNeedle();                                 // 0x802F97B8, name descriptive: shoots needles
+    void UpdateTurn();                                   // 0x802F9F3C, name descriptive: turns, then starts the action it turned for
+    void UpdateApproach();                               // 0x802FA2F4, name descriptive: comes near
+    void UpdateKeepDistance();                           // 0x802FA764, name descriptive: keeps the distance of a tackle
+    void UpdateEscape();                                 // 0x802FB0C4, name descriptive: flees to a base point
+    void StartTackle(CharaTask* target);                 // 0x802FB6AC, name descriptive: starts to tackle
+    void StartNeedle(CharaTask* target);                 // 0x802FBA30, name descriptive: starts to shoot needles
     bool StartTurn(CharaTask* target, int nextMode);     // 0x802FBE00, name descriptive: starts to turn; false if it faces the target already
-    void fn_802FC188();                                  // dies
-    void fn_802FC2E0(CharaTask* target);                 // starts to flee
+    void StartDeath();                                   // 0x802FC188, name descriptive: dies
+    void StartEscape(CharaTask* target);                 // 0x802FC2E0, name descriptive: starts to flee
 
     // Inlined in the game; the names are descriptive.
     int GetWaitTime() const;

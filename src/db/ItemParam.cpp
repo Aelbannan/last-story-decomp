@@ -59,7 +59,7 @@ static inline int FindItemUser(const char* name) {
     return 0;
 }
 
-void fn_80210ACC() {
+void LoadItemParam() {
     unsigned int size = 0;
     char* data = atn::FileReadBuffer("/boot/item_param.csv", size, false);
     atn::Csv csv(data, size);
@@ -90,7 +90,7 @@ void fn_80210ACC() {
     while (csv.NextLine()) {
         db::Item& item = db::sItems[index];
         item.mKind = 1;
-        item.fn_80219F84(csv, version, db::sItemBuffer, db::sItemText, bufferSize, textSize);
+        item.ReadParam(csv, version, db::sItemBuffer, db::sItemText, bufferSize, textSize);
         item.mConditionRate = 100;
         item.mItemType = atoi(csv.GetNextCell());
         csv.GetNextCell();
@@ -151,10 +151,10 @@ void fn_80210ACC() {
         item.mDropMapLast.clear();
     }
     atn::FileFreeBuffer(data, false);
-    fn_80211244();
+    LoadItemParamText();
 }
 
-void fn_80211244() {
+void LoadItemParamText() {
     if (db::sItems == 0) {
         return;
     }
@@ -170,7 +170,7 @@ void fn_80211244() {
     int textSize = 0;
     while (csv.NextLine()) {
         if (wcscmp(csv.GetNextCell(), L"") != 0) {
-            db::SkillBase::fn_80219F1C(csv, bufferSize, textSize);
+            db::SkillBase::CountTextSize(csv, bufferSize, textSize);
         }
     }
     db::sItemText = new (MEMORY_TAG_1, "", "", 0) wchar_t[textSize];
@@ -183,7 +183,7 @@ void fn_80211244() {
     while (csv.NextLine()) {
         const wchar_t* cell = csv.GetNextCell();
         if (*cell != 0 && *cell != L'#') {
-            db::sItems[index].fn_8021A5F8(csv, 0, db::sItemBuffer, db::sItemText, bufferSize, textSize);
+            db::sItems[index].ReadText(csv, 0, db::sItemBuffer, db::sItemText, bufferSize, textSize);
             index++;
         }
     }
@@ -268,7 +268,7 @@ int fn_80211734(const db::Item* item) {
 
 int fn_8021175C(const db::Item* item) { return item->mId == 101; }
 
-const wchar_t* fn_80211770(int id, int index) {
+const wchar_t* MakeUpgradeItemName(int id, int index) {
     wchar_t* name;
     int plus;
     const db::Item* item = db::GetItem(id % UPGRADE_ITEM_ID);
@@ -303,7 +303,7 @@ const wchar_t* fn_80211770(int id, int index) {
     return name;
 }
 
-int fn_80211940(const db::Item* item, int num) {
+int CreateUpgradeItem(const db::Item* item, int num) {
     for (unsigned int i = 0; i < NUM_FREE_ITEMS; i++) {
         const db::Item* result = db::GetItemByIndex(db::sItemNum - NUM_FREE_ITEMS + i);
         if (result->mId == item->mId + num * UPGRADE_ITEM_ID) {
@@ -315,14 +315,14 @@ int fn_80211940(const db::Item* item, int num) {
         if (result->mId < 0) {
             *result = *item;
             result->mId += num * UPGRADE_ITEM_ID;
-            result->mName = fn_80211770(result->mId, i);
+            result->mName = MakeUpgradeItemName(result->mId, i);
             result->mPrice += num * 5000;
             if (db::IsWeaponItemId(result->mId)) {
                 for (unsigned int j = 0; j < NUM_FREE_WEAPONS; j++) {
                     ArmsParam* weapon = db::GetArmsParamByIndex(db::GetArmsParamNumber() - NUM_FREE_WEAPONS + j);
                     const ArmsParam* source = db::GetWeaponByItemId(item->mId);
                     if (weapon->mNumber < 0 && source != 0) {
-                        fn_80212840(weapon, source, num);
+                        MakeUpgradeWeapon(weapon, source, num);
                         return result->mId;
                     }
                 }
@@ -331,7 +331,7 @@ int fn_80211940(const db::Item* item, int num) {
                     EquipParam* armor = db::GetEquipParamByIndex(db::GetEquipParamNumber() - NUM_FREE_ARMORS + j);
                     const EquipParam* source = db::GetArmorByItemId(item->mId);
                     if (armor->mNumber < 0 && source != 0) {
-                        fn_80212C34(armor, source, num);
+                        MakeUpgradeArmor(armor, source, num);
                         return result->mId;
                     }
                 }
@@ -343,7 +343,7 @@ int fn_80211940(const db::Item* item, int num) {
     return 0;
 }
 
-int fn_802124B4(const db::Item* item, int num) {
+int CanMakeUpgradeItem(const db::Item* item, int num) {
     for (unsigned int i = 0; i < NUM_FREE_ITEMS; i++) {
         const db::Item* result = db::GetItemByIndex(db::sItemNum - NUM_FREE_ITEMS + i);
         if (result->mId == item->mId + num * UPGRADE_ITEM_ID) {
@@ -378,7 +378,7 @@ int fn_802124B4(const db::Item* item, int num) {
 }
 
 // Gives the entry of an item made while the game runs back.
-void fn_80212714(db::Item* item) {
+void ReleaseUpgradeItem(db::Item* item) {
     if (item != 0) {
         if (db::IsWeaponItemId(item->mId)) {
             ArmsParam* weapon = db::GetWeaponByItemId(item->mId);
@@ -392,17 +392,17 @@ void fn_80212714(db::Item* item) {
 }
 
 // Gives all of them back.
-void fn_80212790() {
+void ReleaseUpgradeItemAll() {
     db::Item* item;
     for (unsigned int i = 0; i < NUM_FREE_ITEMS; i++) {
         item = &db::sItems[db::sItemNum - NUM_FREE_ITEMS + i];
         if (item->mId > 0) {
-            fn_80212714(item);
+            ReleaseUpgradeItem(item);
         }
     }
 }
 
-void fn_80212840(ArmsParam* result, const ArmsParam* weapon, int num) {
+void MakeUpgradeWeapon(ArmsParam* result, const ArmsParam* weapon, int num) {
     const ArmsParam* source = GetArmsParam(weapon->mCategory, weapon->mNumber % 1000);
     num += weapon->mNumber / 1000;
     *result = *source;
@@ -418,7 +418,7 @@ void fn_80212840(ArmsParam* result, const ArmsParam* weapon, int num) {
     }
 }
 
-void fn_80212C34(EquipParam* result, const EquipParam* armor, int num) {
+void MakeUpgradeArmor(EquipParam* result, const EquipParam* armor, int num) {
     const EquipParam* source = db::GetEquipParam(armor->mCategory, armor->mNumber % 1000);
     num += armor->mNumber / 1000;
     *result = *source;

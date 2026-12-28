@@ -83,7 +83,7 @@ bool EnemyJill::Query() {
         mActionMode = 6;
         mColMat[0] = atn::RenderConfig::Order()->GetColorMatrix();
         mCurrentColMat = &mColMat[0];
-        fn_8032E3DC();
+        ReadParameter();
         mStatus.mImmuneCondition |= 0x140;
         mStatus.mImmuneCondition |= 0x10000;
         mStatus.mImmuneCondition |= 0x11;
@@ -94,7 +94,7 @@ bool EnemyJill::Query() {
     return false;
 }
 
-void EnemyJill::fn_8032E3DC() {
+void EnemyJill::ReadParameter() {
     atn::Csv csv(mParamFile.GetBuffer(), mParamFile.GetSize());
     do {
         const char* cell = csv.GetNextCell();
@@ -160,7 +160,7 @@ inline void EnemyJill::EndCamera(GameCamera* camera) {
     if (mCameraActive) {
         camera->fn_8026616C(0);
         camera->fn_8032ECA0()->End();
-        camera->fn_80266174(0);
+        camera->StopAttention(0);
         mCameraActive = 0;
     }
 }
@@ -182,19 +182,19 @@ void EnemyJill::LoopExecute() {
         if (mAIData.mUnkC0 != 0) {
             mActionTimer++;
             mAttackWaitTimer++;
-            fn_8032F6A8();
+            PlayNextVoice();
             if (mAIData.mTarget == 0) {
                 mAIData.mTarget = PlayerManager::Order()->GetLeader();
             }
-            if (fn_8032F608()) {
-                fn_80332F78();
+            if (IsTargetDefeated()) {
+                StartAction14();
             }
             if (mEventPlayIndex >= 0) {
                 const EventParam& event = mEvent[mEventPlayIndex];
                 if (GameTask::Order()->GetLocalFlag(event.mStartFlag) != 1) {
                     if (GameTask::Order()->GetLocalFlag(event.mMissFlag) == 1) {
                         mColMatIndex = event.mColMatIndex;
-                        fn_803333BC();
+                        StartColorChange();
                         mUnk1598 = 1;
                     } else {
                         mStatus.mHP = mStatus.mBaseParam.mMaxHP * (0.05f + event.mHpRate);
@@ -213,55 +213,55 @@ void EnemyJill::LoopExecute() {
                 if (mCameraActive) {
                     camera->fn_8026616C(0);
                     camera->fn_8032ECA0()->End();
-                    camera->fn_80266174(0);
+                    camera->StopAttention(0);
                     mCameraActive = 0;
                 }
             }
             switch (mActionMode) {
                 case 7:
-                    fn_8032FFF8();
+                    UpdateApproach();
                     break;
                 case 8:
-                    fn_80330218();
+                    UpdateAttack();
                     break;
                 case 9:
-                    fn_80330D74();
+                    UpdateHighJumpAttack();
                     break;
                 case 11:
-                    fn_80331094();
+                    UpdateMoveAway();
                     break;
                 case 12:
-                    fn_8033135C();
+                    UpdateSpecialAttack();
                     break;
                 case 14:
-                    fn_803317F4();
+                    UpdateAction14();
                     break;
                 case 15:
-                    fn_80331DAC();
+                    UpdateCatch();
                     break;
                 case 16:
-                    fn_803323A0();
+                    UpdateAction16();
                     break;
                 case 17:
-                    fn_8033250C();
+                    UpdateAction17();
                     break;
                 case 18:
-                    fn_80331898();
+                    UpdateColorChange();
                     break;
                 default:
-                    fn_8032FDE8();
-                    fn_8032EF38();
+                    UpdateWait();
+                    SelectAction();
                     break;
             }
         }
         ControlAction();
         fn_8014C540();
         Update();
-        if (fn_8032FBF4()) {
-            fn_8032FD30();
+        if (IsEventAttack()) {
+            StartNextEvent();
         }
         if (mDebugLog && atn::Keyboard::Order()->Press(atn::Keyboard::PORT_0, 'C')) {
-            fn_80332BE0();
+            StartSpecialAttack();
         }
     }
 }
@@ -316,7 +316,7 @@ void EnemyJill::Damaged(AttackInfo& info, int a) {
     mAttackHit = 0;
     mDamagedCount++;
     if (mCtrlMode == 6 && (mCtrlModeSub == 0x16 || mCtrlModeSub == 0x17 || mCtrlModeSub == 0x14)) {
-        fn_80332628();
+        StartDefaultAction();
     }
 }
 
@@ -324,49 +324,49 @@ void EnemyJill::SetDead() {
     mStatus.ClearCondition(32);
 }
 
-void EnemyJill::fn_8032EF38() {
+void EnemyJill::SelectAction() {
     if (mCtrlMode == 3) {
         if (mAIData.mTarget != 0) {
             if (mStartWithHighJump) {
                 if (mAttackWaitTimer >= mWaitFrame) {
-                    fn_80332B44();
+                    StartHighJump();
                     mStartWithHighJump = 0;
                 }
-            } else if (!fn_8032F0EC()) {
+            } else if (!StartAttackByDistance()) {
                 SetAction(7);
                 MoveToChara(mAIData.mTarget, 30.0f, 0);
             }
         } else {
-            fn_80332628();
+            StartDefaultAction();
         }
     }
 }
 
-bool EnemyJill::fn_8032F0EC() {
+bool EnemyJill::StartAttackByDistance() {
     float distance = (mAIData.mTarget->GetPosition() - mPosition).GetLength();
     if (distance < 30.0f) {
         if (mAttackWaitTimer >= mWaitFrame) {
             if (mUnk1598) {
                 mUnk1598 = 0;
-                fn_80333024();
+                StartCatch();
             } else if (rand() % 4 == 0) {
-                fn_80332BE0();
+                StartSpecialAttack();
             } else {
-                fn_803326C0();
+                StartAttackAction();
             }
         } else {
             if (mActionMode != 6) {
-                fn_80332628();
+                StartDefaultAction();
             }
             return true;
         }
-    } else if (distance > 80.0f && fn_8032F204() && mLastAttackMode != 9) {
-        fn_80332B44();
+    } else if (distance > 80.0f && IsTargetFar() && mLastAttackMode != 9) {
+        StartHighJump();
     }
     return mActionMode != 6;
 }
 
-bool EnemyJill::fn_8032F204() {
+bool EnemyJill::IsTargetFar() {
     if (mAIData.mTarget == 0) {
         return false;
     }
@@ -384,7 +384,7 @@ bool EnemyJill::fn_8032F204() {
     return result;
 }
 
-bool EnemyJill::fn_8032F314() {
+bool EnemyJill::FindMovePosition() {
     if (mAIData.mTarget == 0) {
         return false;
     }
@@ -446,7 +446,7 @@ void EnemyJill::TurnToTarget(float rate) {
     atn::NormalizeAngle(mRotation.y);
 }
 
-bool EnemyJill::fn_8032F608() {
+bool EnemyJill::IsTargetDefeated() {
     float distance = (mAIData.mTarget->mPosition - mPosition).GetLength();
     if (mCtrlMode == 6) {
         return false;
@@ -457,9 +457,9 @@ bool EnemyJill::fn_8032F608() {
     return false;
 }
 
-void EnemyJill::fn_8032F6A8() {
+void EnemyJill::PlayNextVoice() {
     if (mVoiceQueue.empty()) {
-        fn_8032F828();
+        SelectNextVoice();
     }
     bool play = true;
     if (mStopTalking) {
@@ -490,7 +490,7 @@ inline void EnemyJill::AddVoice(int voice) {
     mRecentVoices.push_back(voice);
 }
 
-void EnemyJill::fn_8032F828() {
+void EnemyJill::SelectNextVoice() {
     float rates[5];
     for (int i = 0; i < 5; i++) {
         rates[i] = 1.0f;
@@ -525,7 +525,7 @@ void EnemyJill::fn_8032F828() {
     }
 }
 
-bool EnemyJill::fn_8032FBF4() {
+bool EnemyJill::IsEventAttack() {
     if (mEventPlayIndex >= 0) {
         return false;
     }
@@ -547,7 +547,7 @@ bool EnemyJill::fn_8032FBF4() {
     return false;
 }
 
-void EnemyJill::fn_8032FD30() {
+void EnemyJill::StartNextEvent() {
     for (unsigned int i = 0; i < mEvent.size(); i++) {
         const EventParam& event = mEvent[i];
         if (GameTask::instance_->GetLocalFlag(event.mStartFlag) == 0) {
@@ -563,7 +563,7 @@ void EnemyJill::fn_8032FD30() {
     }
 }
 
-void EnemyJill::fn_8032FDE8() {
+void EnemyJill::UpdateWait() {
     switch (mCtrlMode) {
         case 6:
             if (mCtrlModeSub == 10) {
@@ -587,7 +587,7 @@ void EnemyJill::fn_8032FDE8() {
             mLookTarget = mAIData.mTarget;
             SetControlMode(3);
             if (mDamagedCount > 5 && (mStatus.mCondition & 0x1000000) != 0x1000000) {
-                if (rand() % 3 < 2 && fn_8032F314()) {
+                if (rand() % 3 < 2 && FindMovePosition()) {
                     mAttackWaitTimer = 0;
                     SetAction(11);
                     mGuard = 0;
@@ -602,20 +602,20 @@ void EnemyJill::fn_8032FDE8() {
     }
 }
 
-void EnemyJill::fn_8032FFF8() {
+void EnemyJill::UpdateApproach() {
     if (mCtrlMode == 7) {
         if (mAIData.mTarget->IsUnkI()) {
-            fn_80332628();
+            StartDefaultAction();
         }
         if (mPointMove.mUnk2C != 0) {
-            if (!fn_8032F0EC()) {
-                fn_80332628();
+            if (!StartAttackByDistance()) {
+                StartDefaultAction();
             }
         } else if (mActionTimer > 120) {
-            fn_80332628();
+            StartDefaultAction();
         }
     } else {
-        fn_80332628();
+        StartDefaultAction();
     }
 }
 
@@ -632,21 +632,21 @@ inline void EnemyJill::SetAttackHit() {
 
 inline void EnemyJill::StartNormalAttack() {
     TurnToTarget(1.0f);
-    int kind = fn_80041A28(0, this, mAIData.mTarget);
-    if (mUnk17C0 && mAIData.mTarget->fn_8016ADF4(this)) {
+    int kind = GetAttackBonus(0, this, mAIData.mTarget);
+    if (mUnk17C0 && mAIData.mTarget->CanSwap(this)) {
         kind = 5;
     }
     mUnk17C0 = 0;
     if (kind == 2) {
-        fn_8015783C(mNormalAttack, mAIData.mTarget->mPosition, 3.0f);
+        StartMultiAttack(mNormalAttack, mAIData.mTarget->mPosition, 3.0f);
     } else if (kind == 5) {
-        fn_8015802C(mNormalAttack, mAIData.mTarget);
+        StartSwapAttack(mNormalAttack, mAIData.mTarget);
     } else {
         fn_801562A0(mNormalAttack, mAIData.mTarget->mPosition, 0, 3.0f, 0, 0, 0);
     }
 }
 
-void EnemyJill::fn_80330218() {
+void EnemyJill::UpdateAttack() {
     switch (mCtrlMode) {
         case 6:
             if (!fn_80158BB4()) {
@@ -675,12 +675,12 @@ void EnemyJill::fn_80330218() {
                 if (mCtrlModeSub == 4 || mCtrlModeSub == 9 || mCtrlModeSub == 10) {
                     SetControlMode(3);
                 }
-                fn_80332628();
+                StartDefaultAction();
             }
             break;
         case 7:
             if (mAIData.mTarget->IsUnkI()) {
-                fn_80332628();
+                StartDefaultAction();
             }
             if (mPointMove.mUnk2C != 0) {
                 StartNormalAttack();
@@ -689,17 +689,17 @@ void EnemyJill::fn_80330218() {
                 if (difference.GetLength() < 25.0f) {
                     StartNormalAttack();
                 } else if (mActionTimer > 120) {
-                    fn_80332628();
+                    StartDefaultAction();
                 }
             }
             break;
         default:
-            fn_80332628();
+            StartDefaultAction();
             break;
     }
 }
 
-void EnemyJill::fn_80330D74() {
+void EnemyJill::UpdateHighJumpAttack() {
     GameTask* game = GameTask::instance_;
     GameCamera* camera = &game->mCamera;
     switch (mCtrlMode) {
@@ -728,45 +728,45 @@ void EnemyJill::fn_80330D74() {
                 }
             } else {
                 EndCamera(camera);
-                fn_80332628();
+                StartDefaultAction();
             }
             break;
         case 7:
             break;
         default:
-            fn_80332628();
+            StartDefaultAction();
             break;
     }
 }
 
-void EnemyJill::fn_80331094() {
+void EnemyJill::UpdateMoveAway() {
     switch (mCtrlMode) {
         case 6:
             if (mCtrlModeSub != 2) {
-                fn_80332628();
+                StartDefaultAction();
                 mActionTimer = mWaitFrame / 2;
             }
             break;
         case 7:
             break;
         default:
-            if (rand() % 3 > 0 && fn_8032F204()) {
-                fn_80332B44();
+            if (rand() % 3 > 0 && IsTargetFar()) {
+                StartHighJump();
             } else {
-                fn_80332628();
+                StartDefaultAction();
                 mActionTimer = mWaitFrame / 2;
             }
             break;
     }
 }
 
-void EnemyJill::fn_8033135C() {
+void EnemyJill::UpdateSpecialAttack() {
     atn::Vector3 move(0.0f, 0.0f, 5.0f / mModel.GetMotionEndFrame(0));
     move.Transform(atn::EulerMatrix(mRotation));
     mPosition += move;
     if (mCtrlMode == 6) {
         if (mCtrlModeSub == 0x16) {
-            fn_80332628();
+            StartDefaultAction();
             return;
         }
         if (mModel.GetMotionFrame(0) >= 15.0f && mModel.GetMotionFrame(0) <= 20.0f) {
@@ -779,20 +779,20 @@ void EnemyJill::fn_8033135C() {
             }
         }
         if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
-            fn_80332628();
+            StartDefaultAction();
         }
     } else {
-        fn_80332628();
+        StartDefaultAction();
     }
 }
 
-void EnemyJill::fn_803317F4() {
+void EnemyJill::UpdateAction14() {
     if (mCtrlMode != 6) {
-        fn_80332628();
+        StartDefaultAction();
     }
 }
 
-void EnemyJill::fn_80331898() {
+void EnemyJill::UpdateColorChange() {
     if (mCtrlMode == 6) {
         if (mModel.GetMotionFrame(0) >= 10.0f) {
             atn::RenderConfig::ColorMatrix param = atn::RenderConfig::Order()->GetColorMatrix();
@@ -804,7 +804,7 @@ void EnemyJill::fn_80331898() {
         }
     } else {
         atn::EffectManager::instance_->GroupClear(this, 1000, 1);
-        fn_80332628();
+        StartDefaultAction();
     }
 }
 
@@ -823,11 +823,11 @@ inline void EnemyJill::EndAbsorb() {
     atn::EffectManager::instance_->GroupClear(this, 1000, 1);
 }
 
-void EnemyJill::fn_80331DAC() {
+void EnemyJill::UpdateCatch() {
     if (mCtrlMode == 6) {
         if (mCtrlModeSub != 0x27) {
             if (mAIData.mTarget->mCtrlMode != 6 || mAIData.mTarget->mCtrlModeSub != 0x82) {
-                fn_80332628();
+                StartDefaultAction();
             } else {
                 StartAbsorb();
             }
@@ -837,17 +837,17 @@ void EnemyJill::fn_80331DAC() {
             float angle = atn::NormalizeDegree(atn::RadToDeg(rotation.y - mRotation.y));
             float distance = difference.GetLength();
             if (-25.0f < angle && angle < 25.0f && distance < 40.0f) {
-                mAIData.mTarget->fn_8015C988(this, mAbsorbHPSkill);
+                mAIData.mTarget->StartAbsorbedHP(this, mAbsorbHPSkill);
             }
         }
     } else if (mAIData.mTarget->mCtrlMode != 6 || mAIData.mTarget->mCtrlModeSub != 0x82) {
-        fn_80332628();
+        StartDefaultAction();
     } else {
         StartAbsorb();
     }
 }
 
-void EnemyJill::fn_803323A0() {
+void EnemyJill::UpdateAction16() {
     if (mCtrlMode == 6) {
         if (mAIData.mTarget->mCtrlMode != 6 || mAIData.mTarget->mCtrlModeSub != 0x82) {
             EndAbsorb();
@@ -857,24 +857,24 @@ void EnemyJill::fn_803323A0() {
     }
 }
 
-void EnemyJill::fn_8033250C() {
+void EnemyJill::UpdateAction17() {
     if (mCtrlMode == 6) {
         if (mCtrlModeSub != 0x27) {
-            fn_80332628();
+            StartDefaultAction();
         }
     } else {
-        fn_80332628();
+        StartDefaultAction();
     }
 }
 
-void EnemyJill::fn_80332628() {
+void EnemyJill::StartDefaultAction() {
     if (mActionMode != 6 && mActionMode != 7) {
         mAttackWaitTimer = 0;
     }
     SetAction(6);
 }
 
-void EnemyJill::fn_803326C0() {
+void EnemyJill::StartAttackAction() {
     SetAction(8);
     if ((mAIData.mTarget->mPosition - mPosition).GetLength() < 25.0f) {
         mGuard = 0;
@@ -884,34 +884,34 @@ void EnemyJill::fn_803326C0() {
     }
 }
 
-void EnemyJill::fn_80332B44() {
+void EnemyJill::StartHighJump() {
     SetAction(9);
     mGuard = 0;
     StartCharge(mHighJumpAttack, 0, 0);
 }
 
-void EnemyJill::fn_80332BE0() {
+void EnemyJill::StartSpecialAttack() {
     TurnToTarget(1.0f);
     SetAction(12);
     mGuard = 0;
     StartOneMotion(0x145, 0, 0, -1.0f, -1.0f);
 }
 
-void EnemyJill::fn_80332F78() {
+void EnemyJill::StartAction14() {
     SetAction(14);
     mGuard = 0;
     StartOneMotion(0x140, 0, 0, -1.0f, -1.0f);
     mModel.SetMotionSpeed(0, 0.9f);
 }
 
-void EnemyJill::fn_80333024() {
+void EnemyJill::StartCatch() {
     TurnToTarget(1.0f);
     SetAction(15);
     mGuard = 0;
     StartOneMotion(0x142, 0, 0, -1.0f, -1.0f);
 }
 
-void EnemyJill::fn_803333BC() {
+void EnemyJill::StartColorChange() {
     SetAction(18);
     mGuard = 0;
     StartOneMotion(0x140, 0, 0, -1.0f, -1.0f);

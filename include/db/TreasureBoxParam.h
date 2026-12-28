@@ -32,8 +32,8 @@ const TreasureBoxParam* GetTreasureBoxParam(int id);  // 0x8021E444
 }  // namespace db
 
 // The next two do CalcPatternIndex for the record with the number.
-int fn_8021E48C(int id, unsigned int flags);                         // -1 if there is no such record
-int fn_8021E4E4(int* itemId, int* num, int id, unsigned int flags);  // stores what was drawn; 0 if nothing
-void fn_8021E0B0();                                                  // reads /boot/treasure_box_table.csv
+int CalcTreasureBoxPatternIndex(int id, unsigned int flags);         // 0x8021E48C, name descriptive: -1 if there is no such record
+int GetTreasureBoxItem(int* itemId, int* num, int id, unsigned int flags);  // 0x8021E4E4, name descriptive: stores what was drawn; 0 if nothing
+void LoadTreasureBoxParam();                                         // 0x8021E0B0, name descriptive: reads /boot/treasure_box_table.csv
 
 #endif  // DB_TREASUREBOXPARAM_H

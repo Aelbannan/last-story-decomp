@@ -74,7 +74,7 @@ void GameSaveLoadCommon::GetSaveFilenameOld(char* name, int slot) {
     }
 }
 
-void GameSaveLoadCommon::fn_803B8454(char* name, int& offset) {
+void GameSaveLoadCommon::GetSystemFileName(char* name, int& offset) {
     if (Config::instance_->mNoSave != 0) {
         name[0] = 0;
         return;
@@ -129,7 +129,7 @@ void GameSaveLoadCommon::GetWholeSaveFilename(char* name, int& size) {
     size = FILE_SIZE;
 }
 
-void GameSaveLoadCommon::fn_803B85EC() {
+void GameSaveLoadCommon::ReadSaveDataList() {
     if (Config::instance_->mNoSave != 0) {
         return;
     }
@@ -166,7 +166,7 @@ void GameSaveLoadCommon::fn_803B85EC() {
     mUnkD60 = 1;
 }
 
-void GameSaveLoadCommon::fn_803B8758(int slot) {
+void GameSaveLoadCommon::StartReadHeaders(int slot) {
     if (Config::instance_->mNoSave != 0) {
         return;
     }
@@ -184,7 +184,7 @@ void GameSaveLoadCommon::fn_803B8758(int slot) {
     mUnkD60 = 0;
 }
 
-int GameSaveLoadCommon::fn_803B87A8() {
+int GameSaveLoadCommon::UpdateReadHeaders() {
     switch (mUnkC84) {
     case 0:
         return 0;
@@ -195,7 +195,7 @@ int GameSaveLoadCommon::fn_803B87A8() {
         memset(mUnkCA0, 0, sizeof(mUnkCA0));
         GetSaveFilename(name, offset, -1);
         if (atn::NandManager::instance_ != 0) {
-            atn::NandManager::instance_->fn_800A4BE4(name, error);
+            atn::NandManager::instance_->OpenRequest(name, error);
         }
         mUnkC84 = 2;
         break;
@@ -217,7 +217,7 @@ int GameSaveLoadCommon::fn_803B87A8() {
         int error;
         GetSaveFilename(name, offset, mUnkC88);
         if (atn::NandManager::instance_ != 0) {
-            atn::NandManager::instance_->fn_800A4D00(mUnkCA0, sizeof(mUnkCA0), offset, error);
+            atn::NandManager::instance_->ReadRequest(mUnkCA0, sizeof(mUnkCA0), offset, error);
         }
         mUnkC84 = 4;
         break;
@@ -251,7 +251,7 @@ int GameSaveLoadCommon::fn_803B87A8() {
     case 5: {
         int error;
         if (atn::NandManager::instance_ != 0) {
-            atn::NandManager::instance_->fn_800A4E08(error);
+            atn::NandManager::instance_->CloseRequest(error);
         }
         mUnkC84 = 6;
         break;
@@ -278,7 +278,7 @@ int GameSaveLoadCommon::fn_803B87A8() {
     return 1;
 }
 
-int GameSaveLoadCommon::fn_803B8AC4(const char* name) {
+int GameSaveLoadCommon::ExistsFile(const char* name) {
     if (Config::instance_->mNoSave != 0) {
         return 0;
     }
@@ -287,7 +287,7 @@ int GameSaveLoadCommon::fn_803B8AC4(const char* name) {
     return NANDGetStatus(name, &status) == NAND_RESULT_OK;
 }
 
-void GameSaveLoadCommon::fn_803B8B08(const GameSaveDataHeader* headers) {
+void GameSaveLoadCommon::DrawSlotList(const GameSaveDataHeader* headers) {
     for (int i = 0; i < SLOT_MAX; i++) {
         const GameSaveDataHeader& header = headers[i];
         char text[0x100];

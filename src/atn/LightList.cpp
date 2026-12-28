@@ -40,18 +40,18 @@ void NearLights::fn_80079EFC(const Light* light, float distance) {
     }
 }
 
-void LightList::fn_8007A100() {
+void LightList::CreateInstance() {
     lbl_8087EEF8 = new (MEMORY_TAG_6, "", "", 0) LightList;
 }
 
-void LightList::fn_8007A154(int index) {
+void LightList::Remove(int index) {
     if (index < 0 || (int)mLights.size() <= index) {
         return;
     }
     mLights.erase(mLights.begin() + index);
 }
 
-NearLights LightList::fn_8007A36C(Vector3 center, float radius, const Scene* scene) {
+NearLights LightList::FindNearLights(Vector3 center, float radius, const Scene* scene) {
     NearLights result;
     int count = mLights.size() > 4 ? 4 : mLights.size();
     for (int i = 0; i < count; i++) {
@@ -63,7 +63,7 @@ NearLights LightList::fn_8007A36C(Vector3 center, float radius, const Scene* sce
     return result;
 }
 
-NearLights LightList::fn_8007A41C() {
+NearLights LightList::FindNearLights() {
     NearLights result;
     int count = mLights.size() > 4 ? 4 : mLights.size();
     for (int i = 0; i < count; i++) {
@@ -75,9 +75,9 @@ NearLights LightList::fn_8007A41C() {
     return result;
 }
 
-void LightList::fn_8007A4CC() {
+void LightList::DrawDebug() {
     for (unsigned int i = 0; i < mLights.size(); i++) {
-        mLights[i].fn_800795DC();
+        mLights[i].DrawDebug();
     }
 }
 

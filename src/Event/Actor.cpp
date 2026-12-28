@@ -194,7 +194,7 @@ CharaTask* fn_8000DA00(int type, int no) {
 // Model of the character with this kind and number in the scene, -1 if there is none.
 int fn_8000DAF0(int type, int no) {
     GameScene* scene = GameTask::instance_ != 0 ? GameTask::instance_->mScene : Manager::GetInstance()->mScene;
-    return scene->fn_803CC5E4(type, no);
+    return scene->GetNpcCharaId(type, no);
 }
 
 void Actor::SetMapChara(Sequence* owner, int type, int no) {
@@ -391,7 +391,7 @@ void Actor::release() {
     case 1:
         if (flag != 0) {
             for (int i = 0; i < (int)mEquipment.size(); i++) {
-                mCharaPuppeteer->GetObject()->fn_8014F4FC(mEquipment[i].mCategory, mEquipment[i].mNumber);
+                mCharaPuppeteer->GetObject()->RemoveArmsById(mEquipment[i].mCategory, mEquipment[i].mNumber);
             }
             mCharaPuppeteer->DeleteTask();
             mCharaPuppeteer = 0;
@@ -555,9 +555,9 @@ void Actor::SaveState() {
         mCharaPuppeteer->GetObject()->SetControlMode(8);
         mCharaPuppeteer->GetObject()->FreezeTask();
         mCharaPuppeteer->GetObject()->SetTaskPause(1);
-        mCharaPuppeteer->GetObject()->fn_8016E5F0(1);
+        mCharaPuppeteer->GetObject()->SetBodyVisible(1);
         mCharaPuppeteer->GetObject()->mColliCapsule.SetFlags(1);
-        mCharaPuppeteer->GetObject()->mStatus.mBaseParam.fn_802660EC(1);
+        mCharaPuppeteer->GetObject()->mStatus.mBaseParam.ClearFlag(1);
         mCharaPuppeteer->GetObject()->fn_801446F0();
         mCharaPuppeteer->GetObject()->mSightControl.ClearTarget(0.3f);
         mCharaPuppeteer->GetObject()->mFaceControl.fn_8011EDE0(0);
@@ -569,7 +569,7 @@ void Actor::SaveState() {
         }
         mCharaPuppeteer->GetObject()->SetLookTarget(0);
         if (mCharaPuppeteer->GetObject()->mHide) {
-            mCharaPuppeteer->GetObject()->fn_801539E0();
+            mCharaPuppeteer->GetObject()->EndHide();
             if (mCharaPuppeteer->GetObject()->mType == 0) {
                 mSavedState.mArms = mCharaPuppeteer->GetObject()->mArmsNo;
             }
@@ -581,9 +581,9 @@ void Actor::SaveState() {
             }
         }
         if (mCharaPuppeteer->GetObject()->mCarriedChara != 0) {
-            mCharaPuppeteer->GetObject()->fn_8017A33C(0, 1);
+            mCharaPuppeteer->GetObject()->SetCarriedChara(0, 1);
         }
-        mCharaPuppeteer->GetObject()->fn_80164DCC(0);
+        mCharaPuppeteer->GetObject()->EndAttractHate(0);
         if (mCharaPuppeteer->GetObject()->mCannonball != 0) {
             mCharaPuppeteer->GetObject()->fn_801750FC();
         }
@@ -633,7 +633,7 @@ void Actor::RestoreState() {
         if (mSavedParamFlag == 1) {
             mCharaPuppeteer->GetObject()->mStatus.mBaseParam.SetParamFlag(1);
         } else {
-            mCharaPuppeteer->GetObject()->mStatus.mBaseParam.fn_802660EC(1);
+            mCharaPuppeteer->GetObject()->mStatus.mBaseParam.ClearFlag(1);
         }
         if (mUnk18Bit10 == 1) {
             mCharaPuppeteer->GetObject()->PlayModelEfp();
@@ -663,10 +663,10 @@ void Actor::RestoreState() {
         model->ClearMotion(4, 0.0f);
         model->ClearMotion(3, 0.0f);
         mCharaPuppeteer->GetObject()->mFaceControl.fn_8011EDE0(1);
-        model->fn_80094420(mSavedState.mNodeVars);
+        model->SetNodeVariations(mSavedState.mNodeVars);
         mCharaPuppeteer->GetObject()->fn_80176DFC(0, 0, 0);
         for (int i = MOTION_EVENT_FIRST; i <= MOTION_EVENT_LAST; i++) {
-            model->fn_80097A20(i);
+            model->ReleaseMotion(i);
         }
         model->SetNodeVisible("op_hand_line", 0);
         EndHeading(0.3f);
@@ -1003,7 +1003,7 @@ void Actor::FitMotionSpeed(float speed, int motionNo) {
     }
     atn::Model* model = mCharaPuppeteer != 0 ? mCharaPuppeteer->GetObject()->GetModel() : 0;
     const atn::Motion* motion = model->GetMotion(motionNo);
-    const db::MotionSpeed* motionSpeed = motion != 0 ? fn_802096A8(motion->mHandle.GetName()) : 0;
+    const db::MotionSpeed* motionSpeed = motion != 0 ? FindMotionSpeed(motion->mHandle.GetName()) : 0;
     model->SetMotionSpeed(0, motionSpeed != 0 ? speed / motionSpeed->mSpeed : 0.0f);
 }
 
@@ -1049,7 +1049,7 @@ void Actor::SetVisible(int visible) {
     switch (mState) {
     case 7:
     case 1:
-        mCharaPuppeteer->GetObject()->fn_8016E5F0(visible);
+        mCharaPuppeteer->GetObject()->SetBodyVisible(visible);
         break;
     case 2:
         mGimmick->mVisible = visible;

@@ -30,16 +30,16 @@ GameLoadTask::GameLoadTask(atn::Task* parent, const Option& option)
     : GameSaveLoadCommon(parent), mUnkD68(0), mUnkD6C(option), mUnkDB0(false), mUnkDB1(false) {
     mUnk14F60 = GameLoadBackground::SetTask(this);
     if (mUnkD6C.mSequence.size() != 0) {
-        fn_803B85EC();
+        ReadSaveDataList();
     } else if (mUnkD6C.mUnk40 != 0) {
-        fn_803B8758(-1);
+        StartReadHeaders(-1);
     }
 }
 
 GameLoadTask::~GameLoadTask() {}
 
 bool GameLoadTask::Query() {
-    return fn_803B87A8() == 0;
+    return UpdateReadHeaders() == 0;
 }
 
 // Inlined in 0x803B2A68, which does not need the size. Descriptive name.
@@ -93,7 +93,7 @@ void GameLoadTask::LoopExecute() {
                         GetSaveFilename(filename, offset, mUnk48);
                         memcpy(saveData_, buffer + offset + sizeof(GameSaveDataHeader), sizeof(GameSaveData));
                         atn::FileFreeBuffer(buffer, false);
-                        saveData_->fn_803BE850();
+                        saveData_->Swap();
                         mUnkD68 = 4;
                     }
                 } else if (mUnk4C[mUnk48].IsEnable()) {
@@ -128,7 +128,7 @@ void GameLoadTask::LoopExecute() {
                 } else {
                     memcpy(saveData_, &mUnk1A00[sizeof(GameSaveDataHeader)], sizeof(GameSaveData));
                 }
-                saveData_->fn_803BE850();
+                saveData_->Swap();
             }
             Sequence::instance_->SetNextSequence(mUnkD6C.mSequence.c_str());
             DeleteTask();
@@ -154,7 +154,7 @@ void GameLoadTask::fn_803B2FBC(int slot) {
     } else {
         memcpy(saveData_, &mUnk1A00[sizeof(GameSaveDataHeader)], sizeof(GameSaveData));
     }
-    saveData_->fn_803BE850();
+    saveData_->Swap();
 }
 
 void GameLoadTask::Draw() {
@@ -163,9 +163,9 @@ void GameLoadTask::Draw() {
     }
 
     if (mUnkDB0) {
-        fn_803B8B08(mUnkDB4);
+        DrawSlotList(mUnkDB4);
     } else {
-        fn_803B8B08(mUnk4C);
+        DrawSlotList(mUnk4C);
     }
 
     if (mUnkD6C.mSequence == "Multiplayer") {
@@ -205,7 +205,7 @@ void GameLoadTask::fn_803B3310(int slot) {
     }
 
     if (mUnk14F60 != 0) {
-        mUnk14F60->fn_803B8160(slot);
+        mUnk14F60->ClearSlot(slot);
         memset(&mUnk4C[slot], 0, sizeof(GameSaveDataHeader));
     }
     mUnkD68 = 5;

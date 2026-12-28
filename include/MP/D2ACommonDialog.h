@@ -18,7 +18,7 @@ namespace MP {
 class D2ACommonDialog : public atn::Task {
 public:
     static D2ACommonDialog* GetInstance() { return lbl_8087F588; }  // 0x804D16E0, weak
-    static D2ACommonDialog* fn_804AC430(atn::Task* parent);  // 0x804AC430, creates lbl_8087F588
+    static D2ACommonDialog* CreateInstance(atn::Task* parent);  // 0x804AC430, name descriptive, creates lbl_8087F588
 
     explicit D2ACommonDialog(atn::Task* parent);  // 0x804AC488
     virtual ~D2ACommonDialog();                   // 0x804AC588
@@ -30,11 +30,11 @@ public:
     bool fn_804AC79C() const;                                     // 0x804AC79C
     bool fn_804AC7EC() const;                                     // 0x804AC7EC
     void OpenNotice(int loop, float step, int type);              // 0x804AC83C, name descriptive, opens the notice
-    void fn_804AC96C(int loop, float step, int cursor, int type);  // 0x804AC96C, opens the yes/no dialog
+    void OpenYesNo(int loop, float step, int cursor, int type);  // 0x804AC96C, name descriptive, opens the yes/no dialog
     void Close();                                                 // 0x804ACAF8, name descriptive
     void fn_804ACD10();                                           // 0x804ACD10
     void fn_804ACDBC();                                           // 0x804ACDBC
-    void fn_804ACE68();                                           // 0x804ACE68, clears the texts
+    void ClearTexts();                                            // 0x804ACE68, name descriptive, clears the texts
     void SetTextLine(const wchar_t* text, int line);              // 0x804AD000, name descriptive, sets one line of its text
     void SetText(const wchar_t* text);                            // 0x804AD1EC, name descriptive
     void fn_804AD738();                                           // 0x804AD738

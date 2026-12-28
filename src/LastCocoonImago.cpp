@@ -248,12 +248,12 @@ inline void LastCocoonImago::ControlLockOn() {
     switch (mMarkType) {
         case 1:
             if (mMarkAimed == 0) {
-                fn_8045EDEC(mTargetSphereIndex);
+                ShowTargetMark(mTargetSphereIndex);
             }
             break;
         case 2:
             for (int i = 0; i < 2; i++) {
-                fn_8045EDEC(i);
+                ShowTargetMark(i);
             }
             break;
     }
@@ -352,28 +352,28 @@ void LastCocoonImago::LoopExecute() {
                     ControlAppear();
                     break;
                 case 7:
-                    fn_8045E548();
+                    UpdateAction7();
                     break;
                 case 8:
                     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
                         EndAction();
                     }
-                    fn_8045ABB4(mMoveRotation, 0.0f, mMoveSpeed);
+                    TurnAndMove(mMoveRotation, 0.0f, mMoveSpeed);
                     break;
                 case 9:
                     ControlAction9();
                     break;
                 case 10:
-                    fn_8045E780();
+                    UpdateAction10();
                     break;
                 case 11:
                     ControlThrow();
                     break;
                 case 12:
-                    fn_8045D3A4();
+                    UpdateAction12();
                     break;
                 case 14:
-                    fn_8045DF34();
+                    UpdateAction14();
                     break;
                 case 13:
                     ControlAction13();
@@ -390,15 +390,15 @@ void LastCocoonImago::LoopExecute() {
                         SetControlMode(3);
                         MoveToChara(mTarget, -1.0f, 0);
                     }
-                    fn_8045B82C();
+                    MoveToTarget();
                     if (mCtrlMode != 6) {
-                        fn_8045BFFC();
+                        SelectAction();
                     }
                     break;
             }
         }
         ControlLockOn();
-        fn_8045CB24();
+        UpdateMaterialColor();
         if (mUnk18EC == 0 && GameTask::instance_->GetLocalFlag(206) == 2) {
             mUnk18EC = 1;
         }
@@ -414,7 +414,7 @@ void LastCocoonImago::LoopExecute() {
     }
     fn_8014C540();
     Update();
-    fn_8045F4CC();
+    BreakTouchedGimmicks();
     if (!mFallenIntoHole && mPoint2 != 0) {
         atn::Vector3 difference = mPoint2->mPosition - mPosition;
         difference.y = 0.0f;
@@ -466,7 +466,7 @@ void LastCocoonImago::Damaged(AttackInfo& info, int a) {
         atn::eff::nbEffGroup(0, 0);
         atn::EffectManager::instance_->PlayEfp(mUc030Efp, &mModel, 1.0f);
     }
-    fn_80151448(info);
+    ApplyDamage(info);
     DamagedSub(info);
 }
 
@@ -476,12 +476,12 @@ void LastCocoonImago::DamagedSub(AttackInfo& info) {
     }
     if (mActionMode == 14) {
         if ((mStatus.mCondition & 0x20) == 0x20) {
-            fn_8045EB60();
+            StartEnd();
         }
         return;
     }
     if ((mStatus.mCondition & 0x20) == 0x20) {
-        fn_8045EB60();
+        StartEnd();
         return;
     }
     if (info.mSkill->mId == 6033) {
@@ -584,7 +584,7 @@ void LastCocoonImago::UpdateDamageSphere() {
     mDamageSpheres[3].mPosition = mGimmickPosition;
 }
 
-void LastCocoonImago::fn_8045ABB4(const atn::Vector3& rotation, float power, float speed) {
+void LastCocoonImago::TurnAndMove(const atn::Vector3& rotation, float power, float speed) {
     if (mFallenIntoHole) {
         power = 0.0f;
     }
@@ -692,7 +692,7 @@ void LastCocoonImago::UpdateCollision() {
     mHateLineRadius = 13.0f;
 }
 
-void LastCocoonImago::fn_8045B82C() {
+void LastCocoonImago::MoveToTarget() {
     float power = 0.0f;
     float speed = 1.0f;
     atn::Vector3 rotation = mRotation;
@@ -735,10 +735,10 @@ void LastCocoonImago::fn_8045B82C() {
         fn_8013A258();
         return;
     }
-    fn_8045ABB4(rotation, power, mMoveSpeed * speed);
+    TurnAndMove(rotation, power, mMoveSpeed * speed);
 }
 
-void LastCocoonImago::fn_8045BFFC() {
+void LastCocoonImago::SelectAction() {
     if (mTarget == 0) {
         return;
     }
@@ -810,7 +810,7 @@ void LastCocoonImago::StartAppear(const atn::Vector3& a, const atn::Vector3& b) 
     Appear(a, b);
 }
 
-void LastCocoonImago::fn_8045CB24() {
+void LastCocoonImago::UpdateMaterialColor() {
     float body;
     float rightArm;
     float leftArm;
@@ -924,7 +924,7 @@ void LastCocoonImago::vfunc57() {
     }
 }
 
-void LastCocoonImago::fn_8045D3A4() {
+void LastCocoonImago::UpdateAction12() {
     atn::XSCameraAnimation* anim = mCamera.GetXsca()->GetInstance(0);
     atn::Vector3 position;
     atn::Vector3 target;
@@ -970,7 +970,7 @@ void LastCocoonImago::fn_8045D3A4() {
         atn::RenderConfig::instance_->mMotionBlur.mEnabled = 0;
     }
     if (mModel.GetMotionFrame(0) >= 200.0f && (mStatus.mCondition & 0x20) != 0x20) {
-        GameTask::instance_->mCamera.fn_80392D2C(camera, 1.0f / 30.0f);
+        GameTask::instance_->mCamera.StartInterpolation(camera, 1.0f / 30.0f);
         StartAction14();
         mModel.SetMotion(0, 0x30, 0.0f, 1, 0, 0.025f, 1);
         mActionState = 2;
@@ -980,7 +980,7 @@ void LastCocoonImago::fn_8045D3A4() {
     }
 }
 
-void LastCocoonImago::fn_8045DF34() {
+void LastCocoonImago::UpdateAction14() {
     if (mActionState == 0) {
         if (mModel.GetMotionFrame(0) < 60.0f) {
             atn::Vector3 position = mGimmick28060->GetPosition();
@@ -1029,7 +1029,7 @@ void LastCocoonImago::fn_8045DF34() {
         CharaTask* player = PlayerManager::instance_->GetCharaTop();
         atn::Vector3 difference(player->mPosition.x - mPosition.x, 0.0f, player->mPosition.z - mPosition.z);
         if (difference.GetLength() < 80.0f) {
-            int enable = player->fn_8016DDB0(0);
+            int enable = player->IsNormalMode(0);
             if (player->mCtrlMode == 6 && player->mCtrlModeSub == 4) {
                 enable = 1;
             }
@@ -1045,7 +1045,7 @@ void LastCocoonImago::fn_8045DF34() {
                 }
                 if (Config::instance_->mKeyInput.Press(0) != 0) {
                     player->SetProgramControl(new (MEMORY_TAG_3, "", "", 0) chr::ControlThrustForCocoon(player, this, 0x5BC));
-                    fn_8045ECC4();
+                    StartAction12();
                     if (GameUI::instance_ != 0) {
                         GameUI::instance_->ClearButtonHelp();
                     }
@@ -1055,7 +1055,7 @@ void LastCocoonImago::fn_8045DF34() {
     }
 }
 
-void LastCocoonImago::fn_8045E548() {
+void LastCocoonImago::UpdateAction7() {
     if (mActionState == 0) {
         if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
             mUnk14EC = 210;
@@ -1077,10 +1077,10 @@ void LastCocoonImago::fn_8045E548() {
             return;
         }
     }
-    fn_8045ABB4(mMoveRotation, 0.0f, mMoveSpeed);
+    TurnAndMove(mMoveRotation, 0.0f, mMoveSpeed);
 }
 
-void LastCocoonImago::fn_8045E780() {
+void LastCocoonImago::UpdateAction10() {
     mModel.SetMotionSpeed(0, mStatus.GetMotionSpeedRate());
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
         EndAction();
@@ -1115,7 +1115,7 @@ void LastCocoonImago::ControlThrow() {
     }
 }
 
-void LastCocoonImago::fn_8045EB60() {
+void LastCocoonImago::StartEnd() {
     bool isDown = mActionMode == 14;
     mActionState = 0;
     mActionTimer = 0;
@@ -1140,7 +1140,7 @@ void LastCocoonImago::fn_8045EB60() {
     mVelocity = atn::constant::VEC3_ZERO;
 }
 
-void LastCocoonImago::fn_8045ECC4() {
+void LastCocoonImago::StartAction12() {
     mActionState = 0;
     mActionTimer = 0;
     mHitId = BattleTask::instance_->GetHitId();
@@ -1160,7 +1160,7 @@ void LastCocoonImago::fn_8045ECC4() {
     mGimmick28060->ScriptTrigger(&param);
 }
 
-void LastCocoonImago::fn_8045EDEC(int index) {
+void LastCocoonImago::ShowTargetMark(int index) {
     GameTask* game = GameTask::instance_;
     atn::Sphere target;
     target.mCenter = mDamageSpheres[index].mPosition;
@@ -1195,7 +1195,7 @@ void LastCocoonImago::fn_8045EDEC(int index) {
         if (atn::IsOverlap(line, sphere) && IsPointVisible(line.mStart, sphere.mCenter, sphere.mRadius)) {
             isLockOn = true;
             atn::Vector3 screen(center.x, center.y, screen0.z);
-            GameUI::instance_->fn_803E3050(target.mCenter, screen, size, distance);
+            GameUI::instance_->AddTargetLock(target.mCenter, screen, size, distance);
             int button = Config::instance_->mUnk0B0 != 0 ? Config::instance_->mKeyInput.On(0x24) : 1;
             if (button != 0 && mMarkAimed == 0 && index < 3) {
                 GameTask::instance_->SetLocalFlag(sDamageSphereNodes[index].mFlag, 1);
@@ -1204,12 +1204,12 @@ void LastCocoonImago::fn_8045EDEC(int index) {
         }
         if (!isLockOn && distance < 800.0f && IsPointVisible(line.mStart, sphere.mCenter, sphere.mRadius)) {
             atn::Vector3 screen(center.x, center.y, screen0.z);
-            GameUI::instance_->fn_803E3050(target.mCenter, screen, size, distance);
+            GameUI::instance_->AddTargetLock(target.mCenter, screen, size, distance);
         }
     }
 }
 
-void LastCocoonImago::fn_8045F4CC() {
+void LastCocoonImago::BreakTouchedGimmicks() {
     for (GimmickCommon* gimmick = GimmickManager::instance_->GetHead(); gimmick != 0; gimmick = gimmick->mNext) {
         if (gimmick->mKind == 1 && gimmick->Slot21() != 0) {
             const atn::ColliSphere* colli = static_cast<const atn::ColliSphere*>(gimmick->Slot18());

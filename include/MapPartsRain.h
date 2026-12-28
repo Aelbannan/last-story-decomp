@@ -22,7 +22,7 @@ public:
     // Weak at 0x804948D8; inlined in 0x8049DEE4.
     void fn_804948D8() {
         if (mEnabled != 0) {
-            mRain.fn_800B2180();
+            mRain.CreateDrops();
         }
     }
 

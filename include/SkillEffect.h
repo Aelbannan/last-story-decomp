@@ -50,23 +50,23 @@ struct SkillEffect {
         }
     }
 
-    // Names unknown.
+    // Names unknown or descriptive.
     // Starts the effect.
-    void fn_805989A8(const db::SkillBase* skill, CharaTask* owner, CharaTask* target, const atn::Vector3& position,
-                     const atn::Vector3& rotation, float scale, boost::function<void(SkillEffect*)> callback);
+    void Start(const db::SkillBase* skill, CharaTask* owner, CharaTask* target, const atn::Vector3& position,
+               const atn::Vector3& rotation, float scale, boost::function<void(SkillEffect*)> callback);  // 0x805989A8, name descriptive
     void Finish();                                                  // 0x805991E4, name descriptive: ends the effect
-    void fn_80599458(int a);                                        // called for every effect in every frame
-    void fn_80599C70();                                             // called by SkillEffectManager::Draw, does nothing
-    bool fn_80599C94(const CharaTask* chara) const;                 // does it apply to the character
-    bool fn_80599D64(const CharaTask* chara, int checkSide) const;  // is the character hit by it
-    float fn_80599FB8(int a) const;                                 // scale for its effects; without a also for 15 to 150
+    void Update(int a);                                             // 0x80599458, name descriptive: called for every effect in every frame
+    void Draw();                                                    // 0x80599C70, name descriptive: called by SkillEffectManager::Draw, does nothing
+    bool IsTarget(const CharaTask* chara) const;                    // 0x80599C94, name descriptive: does it apply to the character
+    bool IsInside(const CharaTask* chara, int checkSide) const;     // 0x80599D64, name descriptive: is the character hit by it
+    float GetEfpScale(int a) const;                                 // 0x80599FB8, name descriptive: scale for its effects; without a also for 15 to 150
     const atn::Vector3& fn_8013C53C() const { return mPosition; }  // weak function in the game, name unknown
 
-    void fn_8059A000(const atn::Vector3& position);                 // plays the effect Skill +0xB0 there
-    void fn_8059A0B8(const atn::EffFile* eff);
-    void fn_8059A200(int a);                                        // clears the effects of mMatrix
+    void PlayLoopEfp(const atn::Vector3& position);  // 0x8059A000, name descriptive: plays the effect Skill +0xB0 there
+    void PlayEff(const atn::EffFile* eff);  // 0x8059A0B8, name descriptive
+    void ClearEff(int a);                                           // 0x8059A200, name descriptive: clears the effects of mMatrix
     bool fn_8059A268() const;                                       // is mUnk080 in use
-    void fn_8059C3F8(boost::function<void(SkillEffect*)> callback) { mUnk68 = callback; }
+    void SetCallback(boost::function<void(SkillEffect*)> callback) { mUnk68 = callback; }  // 0x8059C3F8, name descriptive
 
     int mState;                                    // +0x000: 3 when it is free
     const db::Skill* mSkill;                       // +0x004

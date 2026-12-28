@@ -166,22 +166,22 @@ void Em316LastLaser::LoopExecute() {
                 break;
             case 6:
                 if (mActionTimer >= 60) {
-                    fn_8031D2BC();
+                    StartDefaultMode();
                     mAttackWaitTimer = rand() % 90 + 15;
                 }
                 break;
             case 7:
                 if (mActionTimer >= 60) {
                     atn::EffectManager::instance_->GroupClear(this, 101, 0);
-                    fn_8031D350();
+                    StartLaser();
                 }
                 break;
             case 8:
-                fn_8031CA30();
+                UpdateLaser();
                 break;
             case 9:
                 if (mActionTimer > 50) {
-                    fn_8031D2BC();
+                    StartDefaultMode();
                     atn::EffectManager::instance_->GroupClear(this, 102, 0);
                 }
                 break;
@@ -190,7 +190,7 @@ void Em316LastLaser::LoopExecute() {
                 if (mTarget != 0) {
                     float distance = GetDistance(mTarget, "spine1");
                     if (mAttackWaitTimer < 0) {
-                        fn_8031D350();
+                        StartLaser();
                     }
                 }
                 break;
@@ -217,12 +217,12 @@ void Em316LastLaser::Draw() {
 }
 
 void Em316LastLaser::Damaged(AttackInfo& info, int a) {
-    fn_80151448(info);
+    ApplyDamage(info);
     DamagedSub(info);
 }
 
 inline void Em316LastLaser::StartFall() {
-    fn_8031D27C();
+    ClearCounter();
     mActionMode = 2;
     SetControlMode(3);
     atn::EffectManager::instance_->GroupClear(this, 1000, 0);
@@ -246,7 +246,7 @@ void Em316LastLaser::DamagedSub(AttackInfo& info) {
 }
 
 inline void Em316LastLaser::Appear(const atn::Vector3& a, const atn::Vector3& b) {
-    fn_8031D27C();
+    ClearCounter();
     mActionMode = 6;
     SetControlMode(3);
     mUnk14D4 = a;
@@ -271,7 +271,7 @@ void Em316LastLaser::vfunc57() {
 
 inline void Em316LastLaser::EndLaser() {
     atn::EffectManager::instance_->GroupClear(this, 101, 0);
-    fn_8031D27C();
+    ClearCounter();
     mActionMode = 9;
     SetControlMode(3);
     atn::eff::nbEffGroup(this, 102);
@@ -280,7 +280,7 @@ inline void Em316LastLaser::EndLaser() {
     mAttackWaitTimer = rand() % 90 + 15;
 }
 
-void Em316LastLaser::fn_8031CA30() {
+void Em316LastLaser::UpdateLaser() {
     if (mActionTimer > 90) {
         EndLaser();
     } else {
@@ -300,7 +300,7 @@ void Em316LastLaser::fn_8031CA30() {
                     atn::Vector3 rotation = atn::GetRotationFromDirection(-direction);
                     BattleTask::instance_->fn_800FDB20(this, chara, 0, skill, mHitId, entry.mPosition, mLaserDirection, 0.1f,
                                                        15);
-                    BattleTask::instance_->fn_80101434(entry.mPosition, rotation, skill->mHitEffectType, 0);
+                    BattleTask::instance_->PlayHitEfp(entry.mPosition, rotation, skill->mHitEffectType, 0);
                     atn::SE::Play("SE_BTCOM_006", entry.mPosition, 1.0f, 0, -1);
                 }
             }
@@ -308,14 +308,14 @@ void Em316LastLaser::fn_8031CA30() {
     }
 }
 
-void Em316LastLaser::fn_8031D27C() {
+void Em316LastLaser::ClearCounter() {
     mUnk14BC = 0;
     mActionTimer = 0;
     mHitId = BattleTask::instance_->GetHitId();
 }
 
-void Em316LastLaser::fn_8031D2BC() {
-    fn_8031D27C();
+void Em316LastLaser::StartDefaultMode() {
+    ClearCounter();
     mActionMode = 0;
     SetControlMode(3);
     atn::EffectManager::instance_->GroupClear(this, 1000, 0);
@@ -323,8 +323,8 @@ void Em316LastLaser::fn_8031D2BC() {
     atn::EffectManager::instance_->GroupClear(this, 102, 0);
 }
 
-void Em316LastLaser::fn_8031D350() {
-    fn_8031D27C();
+void Em316LastLaser::StartLaser() {
+    ClearCounter();
     fn_802657FC(8);
     SetControlMode(3);
     atn::EffectManager::GetInstance()->SetGroup(this, 101);
@@ -342,7 +342,7 @@ void Em316LastLaser::fn_8031D350() {
         mLaserTrace.fn_8031D6DC(entry.mPosition, entry.mNormal);
         mRotation = atn::GetRotationFromDirection((entry.mPosition - mPosition).GetNormalize());
     } else {
-        fn_8031D2BC();
+        StartDefaultMode();
     }
 }
 

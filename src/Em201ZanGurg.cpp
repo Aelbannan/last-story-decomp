@@ -66,7 +66,7 @@ inline void Em201ZanGurg::StartGuard(const CharaTask* attacker) {
 
 // Default action: moves or waits, then starts the next attack.
 inline void Em201ZanGurg::SelectAction() {
-    fn_80264024();
+    UpdateDefaultAction();
     if (mTarget != 0) {
         atn::Vector3 target = mTarget->GetPosition();
         atn::Vector3 direction = target - mPosition;
@@ -122,7 +122,7 @@ Em201ZanGurg::~Em201ZanGurg() {}
 bool Em201ZanGurg::Query() {
     if (!IsLoading() && (mGimmick == 0 || mGimmick->IsQueriedTask()) && !mSk026aEfp.IsLoading() &&
         !mParamFile.IsLoading()) {
-        fn_80262E6C(mParamFile.GetBuffer(), mParamFile.GetSize());
+        ReadParameter(mParamFile.GetBuffer(), mParamFile.GetSize());
         mStatus.mImmuneCondition |= 0x1C0;
         mStatus.mImmuneCondition |= 0x10000;
         mStatus.mImmuneCondition |= 0xC21D;
@@ -145,7 +145,7 @@ bool Em201ZanGurg::Query() {
     return false;
 }
 
-void Em201ZanGurg::fn_80262E6C(const char* data, unsigned int size) {
+void Em201ZanGurg::ReadParameter(const char* data, unsigned int size) {
     atn::Csv csv(data, size);
     do {
         const char* cell = csv.GetNextCell();
@@ -170,10 +170,10 @@ void Em201ZanGurg::LoopExecute() {
     } else if (mTarget != 0) {
         switch (mActionMode) {
         case 7:
-            fn_802640FC();
+            UpdateAction7();
             break;
         case 8:
-            fn_8026442C();
+            UpdateAttack();
             break;
         case 2:
             if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
@@ -185,10 +185,10 @@ void Em201ZanGurg::LoopExecute() {
             }
             break;
         case 9:
-            fn_8026474C();
+            UpdateChant();
             break;
         case 10:
-            fn_802648CC();
+            UpdateMagicShot();
             break;
         case 11:
             if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
@@ -198,7 +198,7 @@ void Em201ZanGurg::LoopExecute() {
             }
             break;
         case 12:
-            fn_80264C88();
+            UpdateCounter();
             break;
         default:
             SelectAction();
@@ -239,7 +239,7 @@ void Em201ZanGurg::Damaged(AttackInfo& info, int a) {
         mDamageInfos.push_back(damage);
         return;
     }
-    fn_80151448(info);
+    ApplyDamage(info);
     DamagedSub(info);
     mAttackTimer -= 20;
     if (mAIType == 1) {
@@ -263,7 +263,7 @@ void Em201ZanGurg::DamagedSub(AttackInfo& info) {
     }
 }
 
-void Em201ZanGurg::fn_80263CF0() {
+void Em201ZanGurg::UpdateMove() {
     float speed = 0.0f;
     atn::Vector3 rotation = mRotation;
     atn::Vector3 target = mTarget->mPosition;
@@ -288,7 +288,7 @@ void Em201ZanGurg::fn_80263CF0() {
     fn_8013CB68(speed, rotation, mMoveSpeed, 1);
 }
 
-void Em201ZanGurg::fn_80264024() {
+void Em201ZanGurg::UpdateDefaultAction() {
     if (mCtrlMode < 6 || mCtrlMode > 7) {
         if (mCtrlMode == 3) {
             mModel.mActiveSetNum = 1;
@@ -307,10 +307,10 @@ void Em201ZanGurg::fn_80264024() {
         }
         SetControlMode(3);
     }
-    fn_80263CF0();
+    UpdateMove();
 }
 
-void Em201ZanGurg::fn_802640FC() {
+void Em201ZanGurg::UpdateAction7() {
     if (mAttackTimer < 0) {
         atn::Vector3 target = mTarget->GetPosition();
         atn::Vector3 direction = target - mPosition;
@@ -329,7 +329,7 @@ void Em201ZanGurg::fn_802640FC() {
     }
 }
 
-void Em201ZanGurg::fn_8026442C() {
+void Em201ZanGurg::UpdateAttack() {
     if (fn_80158BB4()) {
         mActionMode = 0;
         SetControlMode(3);
@@ -348,7 +348,7 @@ void Em201ZanGurg::fn_8026442C() {
     }
 }
 
-void Em201ZanGurg::fn_8026474C() {
+void Em201ZanGurg::UpdateChant() {
     mSkill = db::GetSkill(mMagicSkillId);
     mChantTime = mSkill->mCastTime;
     if (mChantFrame < mSkill->mCastTime) {
@@ -372,7 +372,7 @@ void Em201ZanGurg::fn_8026474C() {
     }
 }
 
-void Em201ZanGurg::fn_802648CC() {
+void Em201ZanGurg::UpdateMagicShot() {
     mSkill = db::GetSkill(mMagicSkillId);
     if (mModel.GetMotionFrame(0) >= 30.0f && mModel.GetMotionFrame(0) <= 37.0f) {
         mModel.SetMotionSpeed(0, 1.0f);
@@ -396,7 +396,7 @@ void Em201ZanGurg::fn_802648CC() {
     }
 }
 
-void Em201ZanGurg::fn_80264C88() {
+void Em201ZanGurg::UpdateCounter() {
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
         mActionMode = 0;
         SetControlMode(3);
@@ -415,7 +415,7 @@ void Em201ZanGurg::fn_80264C88() {
 }
 
 // Removed by the linker. Reconstructed from the texts "em305", "DebugDisp", "WaitTime" and "AttackFrequicy" at
-// 0x8074444C, behind those of all other functions, and from Em302Kraken::fn_802DDBB0; the name and body are not proven.
+// 0x8074444C, behind those of all other functions, and from Em302Kraken::CreateMindows; the name and body are not proven.
 void Em201ZanGurg::InitMindows() {
     atn::MindowsFolder* folder = mMindows.CreateFolder("em305");
     folder->AddBool("DebugDisp", &mDebugDisp, 0, 0);

@@ -61,7 +61,7 @@ static PresetTable* sPresets;
 static ColorOrder* sColorOrder;
 static EffectOrder* sEffectOrder;
 
-void fn_8020B2BC() {
+void LoadColorPalette() {
     if (sColorOrder == 0) {
         sColorOrder = new (MEMORY_TAG_1, "", "", 0) ColorOrder;
     }
@@ -191,7 +191,7 @@ void fn_8020B2BC() {
     }
 }
 
-void fn_8020BB0C() {
+void LoadColorPreset() {
     if (sPresets == 0) {
         sPresets = new (MEMORY_TAG_1, "", "", 0) PresetTable;
     }
@@ -222,21 +222,21 @@ void fn_8020BB0C() {
     atn::Loader::sInstance->FreeFile(data);
 }
 
-const db::ColorPalette* fn_8020BCEC(int no) {
+const db::ColorPalette* GetColorPalette(int no) {
     if (no < 0 || NUM_COLORS <= no) {
         return 0;
     }
     return &sColors->mPalettes[no];
 }
 
-const db::ColorPalette* fn_8020BD14(int no) {
+const db::ColorPalette* GetEffectPalette(int no) {
     if (no < 0 || NUM_EFFECTS <= no) {
         return 0;
     }
     return &sEffects->mPalettes[no];
 }
 
-const char* fn_8020BD3C(int no) {
+const char* GetColorGroupName(int no) {
     if (0 <= no && no < NUM_COLORS) {
         return sGroupNames[no / 4];
     }
@@ -244,7 +244,7 @@ const char* fn_8020BD3C(int no) {
 }
 
 // Without a valid number the game reads one entry behind the table (here and below).
-const char* fn_8020BD78(int no) {
+const char* GetEffectColorName(int no) {
     if (0 <= no && no < NUM_EFFECTS) {
         return sEffectNames[no];
     }
@@ -258,21 +258,21 @@ const char* db::GetInvisibleName(int no) {
     return sEffectNames[NUM_EFFECTS];
 }
 
-int fn_8020BDE0(int position) {
+int GetColorNoByPosition(int position) {
     if (sColorOrder != 0 && 0 <= position && position < NUM_COLORS) {
         return sColorOrder->mNos[position];
     }
     return 0;
 }
 
-int fn_8020BE10(int position) {
+int GetEffectNoByPosition(int position) {
     if (sEffectOrder != 0 && 0 <= position && position < NUM_EFFECTS) {
         return sEffectOrder->mNos[position];
     }
     return 0;
 }
 
-int fn_8020BE40(int no) {
+int GetColorPosition(int no) {
     for (int i = 0; i < NUM_COLORS; i++) {
         if (no == sColorOrder->mNos[i]) {
             return i;
@@ -281,7 +281,7 @@ int fn_8020BE40(int no) {
     return 0;
 }
 
-int fn_8020BF20(int no) {
+int GetEffectPosition(int no) {
     for (int i = 0; i < NUM_EFFECTS; i++) {
         if (no == sEffectOrder->mNos[i]) {
             return i;
@@ -290,7 +290,7 @@ int fn_8020BF20(int no) {
     return NUM_EFFECTS - 1;
 }
 
-const int* fn_8020C000(int no) {
+const int* GetColorPreset(int no) {
     if (0 <= no && no < NUM_PRESETS) {
         return sPresets->mNos[no];
     }

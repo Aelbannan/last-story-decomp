@@ -47,7 +47,7 @@ inline AABB Project(const AABB& box, const Matrix4x4& matrix) {
     return result;
 }
 
-bool AABB::fn_8006FAB0(float* distance, const Vector3& origin, const Vector3& direction) const {
+bool AABB::HitRay(float* distance, const Vector3& origin, const Vector3& direction) const {
     struct Plane {
         Vector3 mNormal;
         float mDistance;
@@ -82,20 +82,20 @@ bool AABB::fn_8006FAB0(float* distance, const Vector3& origin, const Vector3& di
     return found;
 }
 
-float AABB::fn_8006FDD8() const {
+float AABB::GetVolume() const {
     float width = mMax.x - mMin.x;
     float height = mMax.y - mMin.y;
     float depth = mMax.z - mMin.z;
     return width * height * depth;
 }
 
-void AABB::fn_8006FE08(unsigned int color) const {
+void AABB::DrawEdges(unsigned int color) const {
     Vector3 center = (mMax + mMin) * 0.5f;
     Vector3 size = (mMax - mMin) * 0.5f;
     DrawHelper::instance_->DrawBox(center, size, 0.0f, color, 0);
 }
 
-AABB AABB::fn_8006FEBC() const {
+AABB AABB::ProjectWorldToScreen() const {
     Matrix4x4 matrix = ToMatrix4x4(RenderManager::instance_->mCamera.mViewMtx);
     Matrix4x4 projection;
     PSMTX44Concat(RenderManager::instance_->mCamera.mProjectionMtx.m, matrix.m, projection.m);
@@ -113,7 +113,7 @@ AABB AABB::fn_8006FEBC() const {
     return result;
 }
 
-AABB AABB::fn_800704DC() const {
+AABB AABB::ProjectViewToScreen() const {
     AABB box = Project(*this, RenderManager::instance_->mCamera.mProjectionMtx);
     float width = 0.5f * GraphicsDevice::instance_->mWidth;
     float height = 0.5f * GraphicsDevice::instance_->mHeight;
@@ -127,9 +127,9 @@ AABB AABB::fn_800704DC() const {
     return result;
 }
 
-bool AABB::fn_800709F4(const Sphere& sphere) const { return IsInside(*this, sphere.mCenter); }
+bool AABB::IsCenterInside(const Sphere& sphere) const { return IsInside(*this, sphere.mCenter); }
 
-bool AABB::fn_80070A70(const AABB& box) const {
+bool AABB::IsCornerInside(const AABB& box) const {
     for (int i = 0; i < 8; i++) {
         Vector3 corner(i & 1 ? box.mMin.x : box.mMax.x, i & 2 ? box.mMin.y : box.mMax.y,
                        i & 4 ? box.mMin.z : box.mMax.z);
@@ -140,7 +140,7 @@ bool AABB::fn_80070A70(const AABB& box) const {
     return false;
 }
 
-AABB AABB::fn_80070B60(float scale) const {
+AABB AABB::GetScaled(float scale) const {
     Vector3 center = GetCenter();
     AABB result;
     result.mMax = mMax - center;
@@ -152,7 +152,7 @@ AABB AABB::fn_80070B60(float scale) const {
     return result;
 }
 
-AABB AABB::fn_80070C98(const AABB& box) const {
+AABB AABB::GetUnion(const AABB& box) const {
     AABB result;
     MinVector(&result.mMin, &mMin, &box.mMin);
     MaxVector(&result.mMax, &mMax, &box.mMax);

@@ -45,20 +45,20 @@ public:
 
     static TownTask* GetInstance() { return instance_; }  // 0x803830A0
 
-    void fn_805B7B08(atn::Vector3 position);                         // 0x805B7B08: starts to load around the position
-    void fn_805B7B28();                                              // 0x805B7B28: reads the map file
-    void fn_805B8114(const atn::Vector3& position, int* x, int* y);  // 0x805B8114: block at a position
+    void StartLoad(atn::Vector3 position);                           // 0x805B7B08, name descriptive: starts to load around the position
+    void ReadTownFile();                                             // 0x805B7B28, name descriptive: reads the map file
+    void GetBlockIndex(const atn::Vector3& position, int* x, int* y);  // 0x805B8114, name descriptive: block at a position
     atn::Vector3 GetBlockCenter(int x, int y) const;                 // 0x805B81F4, name from LastWorld_tools.rso
-    VisibleSet fn_805B8280(int x, int y, int first);  // 0x805B8280: blocks to load around a block
-    void fn_805B8DB8(int first);                      // 0x805B8DB8: loads and deletes blocks
-    int fn_805B96AC(const atn::Vector3& position);    // 0x805B96AC: is the map at the position ready
+    VisibleSet GetVisibleBlocks(int x, int y, int first);  // 0x805B8280, name descriptive: blocks to load around a block
+    void UpdateBlocks(int first);                     // 0x805B8DB8, name descriptive: loads and deletes blocks
+    int IsBlockReady(const atn::Vector3& position);   // 0x805B96AC, name descriptive: is the map at the position ready
 
     static TownTask* instance_;  // 0x8087FA20, name from LastWorld_tools.rso
 
     atn::MindowsScopePtr mUnk11C;         // +0x11C, folder "Town" of the debug menu
     int mUnk120;                          // +0x120, 1 once the map file is read
     int mUnk124;                          // +0x124, 1 until the first blocks are created
-    int mUnk128;                          // +0x128, set by the constructor of GameScene: waits for fn_805B7B08
+    int mUnk128;                          // +0x128, set by the constructor of GameScene: waits for StartLoad
     int mUnk12C;                          // +0x12C, frames until the blocks follow the position
     int mUnk130;                          // +0x130, 0: target of the camera, 1: its position
     float mBlockSize;                     // +0x134, word SIZE

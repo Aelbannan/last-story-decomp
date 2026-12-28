@@ -31,11 +31,11 @@ public:
 
     void End();                                                      // 0x801E9164: empty, before it is deleted
     void SetMoveTarget(atn::Vector3 position);                       // 0x801E9168: sets mMoveTarget
-    void fn_801E917C(atn::Vector3 position);                         // 0x801E917C: sets mMoveTarget and mUnk488
-    void fn_801E91A0(atn::Vector3 rotation);                         // 0x801E91A0: sets mUnk8C
-    bool fn_801E91B4();                                              // 0x801E91B4: is it at mUnk488
-    void fn_801E9218(atn::Vector3 rotation, atn::Vector3 scale);     // 0x801E9218: shows it
-    void fn_801E92D4(atn::Vector3 target, atn::Vector3 position);    // 0x801E92D4: lets it walk
+    void SetPosition(atn::Vector3 position);                         // 0x801E917C, name descriptive: sets mMoveTarget and mUnk488
+    void SetRotation(atn::Vector3 rotation);                         // 0x801E91A0, name descriptive: sets mUnk8C
+    bool IsAtTarget();                                               // 0x801E91B4, name descriptive: is it at mUnk488
+    void Show(atn::Vector3 rotation, atn::Vector3 scale);            // 0x801E9218, name descriptive: shows it
+    void StartWalk(atn::Vector3 target, atn::Vector3 position);      // 0x801E92D4, name descriptive: lets it walk
 
     // Inlined in 0x801CE148, 0x801CD648 and 0x801D8CC4; the names are descriptive.
     CharaTask* GetChara() const { return mUnk48; }

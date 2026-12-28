@@ -90,13 +90,13 @@ inline void CosEditBase::ShowCharas() {
     if (mIsShowWait != 0 && (mCurrentChara == 0 || mCurrentChara->IsQueriedTask()) && (mNextChara == 0 || mNextChara->IsQueriedTask()) &&
         (mPreviousChara == 0 || mPreviousChara->IsQueriedTask())) {
         if (mCurrentChara != 0) {
-            mCurrentChara->fn_801E9218(atn::Vector3(0.0f, mRotationGoal, 0.0f), lbl_807C7CB8);
+            mCurrentChara->Show(atn::Vector3(0.0f, mRotationGoal, 0.0f), lbl_807C7CB8);
         }
         if (mNextChara != 0) {
-            mNextChara->fn_801E9218(atn::Vector3(0.0f, mRotationGoal, 0.0f), lbl_807C7CB8);
+            mNextChara->Show(atn::Vector3(0.0f, mRotationGoal, 0.0f), lbl_807C7CB8);
         }
         if (mPreviousChara != 0) {
-            mPreviousChara->fn_801E9218(atn::Vector3(0.0f, mRotationGoal, 0.0f), lbl_807C7CB8);
+            mPreviousChara->Show(atn::Vector3(0.0f, mRotationGoal, 0.0f), lbl_807C7CB8);
         }
         mIsShowWait = 0;
     }
@@ -127,9 +127,9 @@ void CosEditBase::LoopExecute() {
                 if (mLoadings[i].mType == 0) {
                     mLoadings[i].mProtector->CreateMatrixMap();
                     mLoadings[i].mChara->SetProtector(mLoadings[i].mProtector->mKind, mLoadings[i].mProtector);
-                    mLoadings[i].mProtector->fn_805659B8();
+                    mLoadings[i].mProtector->RestoreParts();
                     if (BattleTask::instance_ != 0) {
-                        mLoadings[i].mChara->GetStatus()->fn_8013407C();
+                        mLoadings[i].mChara->GetStatus()->ClearBuffSP();
                         BattleTask::instance_->fn_8010C00C(mLoadings[i].mChara);
                     }
                     mLoadings[i].mChara->GetStatus()->CalcBaseParam();
@@ -144,7 +144,7 @@ void CosEditBase::LoopExecute() {
                 mShowState = 2;
                 mShowWaitFrame = 15.0f;
             }
-            atn::Loader::sInstance->fn_8046EED8();
+            atn::Loader::sInstance->HideLoading();
             if (mLoadSound >= 0) {
                 PlaySystemSe(mLoadSound);
                 mLoadSound = -1;
@@ -168,7 +168,7 @@ void CosEditBase::LoopExecute() {
         return;
     }
     ShowCharas();
-    fn_801CD648();
+    UpdateCharas();
 }
 
 // 0x801CD5A4
@@ -193,7 +193,7 @@ void CosEditBase::VFunc06() {
 void CosEditBase::VFunc24() {}
 
 // 0x801CD648
-void CosEditBase::fn_801CD648() {
+void CosEditBase::UpdateCharas() {
     if (mArrow > 0.0f) {
         mArrow = mArrow - 0.1f > 0.0f ? mArrow - 0.1f : 0.0f;
     } else if (mArrow < 0.0f) {
@@ -207,17 +207,17 @@ void CosEditBase::fn_801CD648() {
         mRotationGoal = 0.0f;
         mRotation = 0.0f;
         int isReady = 1;
-        if (mCurrentChara != 0 && !mCurrentChara->fn_801E91B4()) {
+        if (mCurrentChara != 0 && !mCurrentChara->IsAtTarget()) {
             isReady = 0;
         }
-        if (mNextChara != 0 && !mNextChara->fn_801E91B4()) {
+        if (mNextChara != 0 && !mNextChara->IsAtTarget()) {
             isReady = 0;
         }
-        if (mPreviousChara != 0 && !mPreviousChara->fn_801E91B4()) {
+        if (mPreviousChara != 0 && !mPreviousChara->IsAtTarget()) {
             isReady = 0;
         }
         if (isReady) {
-            fn_801CE148(mMember);
+            CreateCharas(mMember);
             blur.mEnabled = 0;
             mMoveDirection = 0;
         }
@@ -259,20 +259,20 @@ void CosEditBase::fn_801CD648() {
     }
     atn::Vector3 rotation(0.0f, mRotation + 0.2f * (mRotationGoal - mRotation), 0.0f);
     mRotation = rotation.y;
-    mCurrentChara->fn_801E91A0(rotation);
+    mCurrentChara->SetRotation(rotation);
     mCurrentChara->SetUnk4A0(mCharaOfs);
     if (mNextChara != 0) {
-        mNextChara->fn_801E91A0(rotation);
+        mNextChara->SetRotation(rotation);
         mNextChara->SetUnk4A0(mCharaOfs);
     }
     if (mPreviousChara != 0) {
-        mPreviousChara->fn_801E91A0(rotation);
+        mPreviousChara->SetRotation(rotation);
         mPreviousChara->SetUnk4A0(mCharaOfs);
     }
 }
 
 // 0x801CDA00
-void CosEditBase::fn_801CDA00(Unk108* anime) {
+void CosEditBase::SetListPositions(Unk108* anime) {
     if (anime->mBase != 0) {
         anime->mBase->SetVisible(0);
     }
@@ -322,7 +322,7 @@ void CosEditBase::fn_801CDA00(Unk108* anime) {
 void CosEditBase::Draw() {
     VFunc23();
     for (int i = 0; i < 3; i++) {
-        fn_801CDA00(&mBoards[i]);
+        SetListPositions(&mBoards[i]);
     }
 }
 
@@ -330,7 +330,7 @@ void CosEditBase::Draw() {
 void CosEditBase::VFunc23() {}
 
 // 0x801CDD9C
-NewCampTask::Member* CosEditBase::fn_801CDD9C(int move) {
+NewCampTask::Member* CosEditBase::GetNextMember(int move) {
     if (mCurrentChara == 0) {
         return 0;
     }
@@ -357,21 +357,21 @@ NewCampTask::Member* CosEditBase::fn_801CDD9C(int move) {
 }
 
 // 0x801CDE14
-void CosEditBase::fn_801CDE14(NewCampTask::Member* chara, int move) {
+void CosEditBase::ChangeMember(NewCampTask::Member* chara, int move) {
     if (mCurrentChara == 0) {
         return;
     }
     mMember = chara;
     if (move > 0) {
         if (mNextChara != 0 && mNextChara->GetPlayerType() == chara->mPlayerType) {
-            mCurrentChara->fn_801E92D4(lbl_807C7D00, lbl_807C7CF4);
-            mNextChara->fn_801E92D4(lbl_807C7D0C, lbl_807C7D00);
+            mCurrentChara->StartWalk(lbl_807C7D00, lbl_807C7CF4);
+            mNextChara->StartWalk(lbl_807C7D0C, lbl_807C7D00);
         } else if (mPreviousChara != 0 && mPreviousChara->GetPlayerType() == chara->mPlayerType) {
             CostumeEditChara* next = mNextChara;
             mNextChara = mPreviousChara;
             mPreviousChara = next;
-            mCurrentChara->fn_801E92D4(lbl_807C7D00, lbl_807C7CF4);
-            mNextChara->fn_801E92D4(lbl_807C7D0C, lbl_807C7D00);
+            mCurrentChara->StartWalk(lbl_807C7D00, lbl_807C7CF4);
+            mNextChara->StartWalk(lbl_807C7D0C, lbl_807C7D00);
         }
         mMoveDirection = 1;
         mArrow = 1.0f;
@@ -381,11 +381,11 @@ void CosEditBase::fn_801CDE14(NewCampTask::Member* chara, int move) {
             CostumeEditChara* next = mNextChara;
             mNextChara = mPreviousChara;
             mPreviousChara = next;
-            mCurrentChara->fn_801E92D4(lbl_807C7D00, lbl_807C7D0C);
-            mPreviousChara->fn_801E92D4(lbl_807C7CF4, lbl_807C7D00);
+            mCurrentChara->StartWalk(lbl_807C7D00, lbl_807C7D0C);
+            mPreviousChara->StartWalk(lbl_807C7CF4, lbl_807C7D00);
         } else if (mPreviousChara != 0 && mPreviousChara->GetPlayerType() == chara->mPlayerType) {
-            mCurrentChara->fn_801E92D4(lbl_807C7D00, lbl_807C7D0C);
-            mPreviousChara->fn_801E92D4(lbl_807C7CF4, lbl_807C7D00);
+            mCurrentChara->StartWalk(lbl_807C7D00, lbl_807C7D0C);
+            mPreviousChara->StartWalk(lbl_807C7CF4, lbl_807C7D00);
         }
         mMoveDirection = -1;
         mArrow = -1.0f;
@@ -406,7 +406,7 @@ void CosEditBase::fn_801CDE14(NewCampTask::Member* chara, int move) {
 void CosEditBase::VFunc25() {}
 
 // 0x801CE148
-void CosEditBase::fn_801CE148(NewCampTask::Member* chara) {
+void CosEditBase::CreateCharas(NewCampTask::Member* chara) {
     if (mLoadings.size() != 0) {
         for (unsigned int i = 0; i < mLoadings.size(); i++) {
             if (mLoadings[i].mProtector != 0) {
@@ -420,20 +420,20 @@ void CosEditBase::fn_801CE148(NewCampTask::Member* chara) {
     if (GetCurrentChara() == 0) {
         mCurrentChara = CostumeEditChara::SetTask(this, chara->mChara, chara->mPlayerType);
         GetCurrentChara()->SetTaskPause(1);
-        GetCurrentChara()->fn_801E917C(lbl_807C7D00);
+        GetCurrentChara()->SetPosition(lbl_807C7D00);
         GetCurrentChara()->mUnk478 = 0;
-        NewCampTask::Member* next = fn_801CDD9C(1);
-        NewCampTask::Member* previous = fn_801CDD9C(-1);
+        NewCampTask::Member* next = GetNextMember(1);
+        NewCampTask::Member* previous = GetNextMember(-1);
         if (previous != chara) {
             mPreviousChara = CostumeEditChara::SetTask(this, previous->mChara, previous->mPlayerType);
             mPreviousChara->SetTaskPause(1);
-            mPreviousChara->fn_801E917C(lbl_807C7CF4);
+            mPreviousChara->SetPosition(lbl_807C7CF4);
             mPreviousChara->mUnk478 = 0;
         }
         if (next != chara && previous != next) {
             mNextChara = CostumeEditChara::SetTask(this, next->mChara, next->mPlayerType);
             mNextChara->SetTaskPause(1);
-            mNextChara->fn_801E917C(lbl_807C7D0C);
+            mNextChara->SetPosition(lbl_807C7D0C);
             mNextChara->mUnk478 = 0;
         }
     } else if (mNextChara != 0 && mNextChara->GetPlayerType() == chara->mPlayerType) {
@@ -444,7 +444,7 @@ void CosEditBase::fn_801CE148(NewCampTask::Member* chara) {
         }
         mPreviousChara = GetCurrentChara();
         mCurrentChara = mNextChara;
-        NewCampTask::Member* next = fn_801CDD9C(1);
+        NewCampTask::Member* next = GetNextMember(1);
         if (next == 0) {
             next = &mCampTask->mActiveMembers[0];
         }
@@ -465,7 +465,7 @@ void CosEditBase::fn_801CE148(NewCampTask::Member* chara) {
         }
         mNextChara = GetCurrentChara();
         mCurrentChara = mPreviousChara;
-        NewCampTask::Member* previous = fn_801CDD9C(-1);
+        NewCampTask::Member* previous = GetNextMember(-1);
         if (previous->mPlayerType == mNextChara->GetPlayerType()) {
             mPreviousChara = 0;
         } else {
@@ -480,7 +480,7 @@ void CosEditBase::fn_801CE148(NewCampTask::Member* chara) {
 }
 
 // 0x801CE4CC
-int CosEditBase::fn_801CE4CC() {
+int CosEditBase::IsLoadingEquip() {
     if (mCurrentChara != 0 && mCurrentChara->mUnk48 != 0 && mCurrentChara->mUnk48->IsLoadingArms()) {
         return 1;
     }
@@ -488,7 +488,7 @@ int CosEditBase::fn_801CE4CC() {
 }
 
 // 0x801CE518
-void CosEditBase::fn_801CE518() {
+void CosEditBase::DeleteCharas() {
     mMoveDirection = 0;
     if (mCurrentChara != 0) {
         mCurrentChara->End();
@@ -530,7 +530,7 @@ void CosEditBase::VFunc27(int arg1, int arg2) {
 }
 
 // 0x801CE648
-Protector* CosEditBase::fn_801CE648(int category) {
+Protector* CosEditBase::GetEditProtector(int category) {
     if (GetEditChara() == 0 || GetEditChara()->mUnk48 == 0) {
         return 0;
     }
@@ -538,12 +538,12 @@ Protector* CosEditBase::fn_801CE648(int category) {
 }
 
 // 0x801CE7E8
-db::CostumeEditInfo* CosEditBase::fn_801CE7E8(int category) {
+db::CostumeEditInfo* CosEditBase::GetEditInfo(int category) {
     return GetEditChara()->mUnk48->GetProtectorParts(category)->mEditInfo.get();
 }
 
 // 0x801CE87C
-CostumeEditParam* CosEditBase::fn_801CE87C(int category) {
+CostumeEditParam* CosEditBase::GetEditParam(int category) {
     if (GetEditChara() == 0 || GetEditChara()->mUnk48 == 0) {
         return 0;
     }
@@ -552,17 +552,17 @@ CostumeEditParam* CosEditBase::fn_801CE87C(int category) {
 }
 
 // 0x801CEA50
-void CosEditBase::fn_801CEA50(int playerType, CharaTask* chara, int category, int arg6, int hide, int arg8) {
+void CosEditBase::DressProtector(int playerType, CharaTask* chara, int category, int arg6, int hide, int arg8) {
     if (chara == 0) {
         return;
     }
     Protector* protector = chara->GetProtectorParts(category);
-    fn_801CEA98(playerType, chara, category, protector->mNumber, protector->mSlot, arg6, hide, arg8);
+    DressProtector(playerType, chara, category, protector->mNumber, protector->mSlot, arg6, hide, arg8);
 }
 
 // 0x801CEA98
-void CosEditBase::fn_801CEA98(int playerType, CharaTask* chara, int category, int number, int slot, int arg6,
-                              int hide, int arg8) {
+void CosEditBase::DressProtector(int playerType, CharaTask* chara, int category, int number, int slot, int arg6,
+                                 int hide, int arg8) {
     slot = category + playerType * 4;  // the caller's number is not used
     if (arg6 != 0) {
         if (mColorIndex < 0 && mColorSet >= 0) {
@@ -690,11 +690,11 @@ int CosEditBase::EquipWeapon(int playerType, CharaTask* chara, WeaponItem* item,
         if (chara->mType == 0 || chara->mType == 3) {
             int arms = chara->GetArms();
             chara->RemoveArms(1);
-            chara->fn_8014F5D4(slot, weapon->mCategory, weapon->mNumber);
+            chara->ReplaceArms(slot, weapon->mCategory, weapon->mNumber);
             if (arms >= 0) {
                 chara->ChangeArms(arms, 0, 1);
             } else if (slot == 1) {
-                chara->fn_8014EE48();
+                chara->SetSecondArms();
             }
             Unk488 item;
             item.mType = 1;
@@ -709,7 +709,7 @@ int CosEditBase::EquipWeapon(int playerType, CharaTask* chara, WeaponItem* item,
         if (item->mLostIndex < 0) {
             Inventory::instance_->SubItem(item->mItemId, 1);
         } else {
-            Inventory::instance_->fn_8044D490(item->mLostIndex);
+            Inventory::instance_->RemoveLostItem(item->mLostIndex);
         }
     }
     mLoadSound = 14;
@@ -742,7 +742,7 @@ int CosEditBase::EquipWeapon(int playerType, CharaTask* chara, WeaponItem* item,
         if (task->IsQueriedTask() && task != chara && strstr(task->mModel.GetName(), name.c_str()) != 0) {
             int arms = task->GetArms();
             task->RemoveArms(1);
-            task->fn_8014F5D4(slot, weapon->mCategory, weapon->mNumber);
+            task->ReplaceArms(slot, weapon->mCategory, weapon->mNumber);
             if (arms >= 0) {
                 task->ChangeArms(arms, 0, 1);
             }
@@ -757,7 +757,7 @@ int CosEditBase::EquipWeapon(int playerType, CharaTask* chara, WeaponItem* item,
         if (task->IsQueriedTask() && task != chara && strstr(task->mModel.GetName(), name.c_str()) != 0) {
             int arms = task->GetArms();
             task->RemoveArms(1);
-            task->fn_8014F5D4(slot, weapon->mCategory, weapon->mNumber);
+            task->ReplaceArms(slot, weapon->mCategory, weapon->mNumber);
             if (arms >= 0) {
                 task->ChangeArms(arms, 0, 1);
             }

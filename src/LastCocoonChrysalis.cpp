@@ -79,7 +79,7 @@ void LastCocoonChrysalis::LoopExecute() {
     if (GameTask::Order()->GetLocalFlag(230) == 1) {
         PlayerTask* player = PlayerManager::Order()->GetCharaTop();
         player->SetType(0);
-        player->fn_80154654(player->mAiType, 1);
+        player->SetAiParam(player->mAiType, 1);
         player->fn_8015495C(0, 1, 1, 1);
         player->mAIData.mTarget = 0;
         player->SetType(3);

@@ -33,7 +33,7 @@ public:
         return instance;
     }
 
-    Result fn_800A130C(Model* model, Motion& motion);  // 0x800A130C
+    Result Load(Model* model, Motion& motion);  // 0x800A130C, name descriptive
     // Inlined in 0x800A0A68 and 0x800A1060.
     void Release(Key key) {
         PairMap::iterator pair = mPairs.find(key);
@@ -56,7 +56,7 @@ private:
     PairMap mPairs;  // +0x10
 };
 
-void fn_800A09D0(short* curveNos, const Model* model, const Motion& motion) {
+void FindCurveNos(short* curveNos, const Model* model, const Motion& motion) {  // 0x800A09D0, name descriptive
     const ModelChunk* chunk = model->mLod[0].mChunk;
     int nodeCount = chunk->mNodeCount;
     const ModelChunk::NodeName* names = chunk->mNodeNames;
@@ -64,7 +64,7 @@ void fn_800A09D0(short* curveNos, const Model* model, const Motion& motion) {
     for (int i = 0; i < nodeCount; i++) {
         int nodeNo = names[i].mNodeNo;
         if (motion.IsLoaded()) {
-            int curveNo = motion.fn_800A05AC(names[i].mCrc, firstNo);
+            int curveNo = motion.FindNode(names[i].mCrc, firstNo);
             curveNos[nodeNo] = curveNo;
             if (curveNo != -1) {
                 firstNo = curveNo;
@@ -75,16 +75,16 @@ void fn_800A09D0(short* curveNos, const Model* model, const Motion& motion) {
     }
 }
 
-void MotionDBHandle::fn_800A0A68(Model* model, Motion& motion) {
+void MotionDBHandle::Load(Model* model, Motion& motion) {
     if (mUnk00 != 0) {
         MotionDB::GetInstance().Release(mUnk00);
     }
-    MotionDB::Result result = MotionDB::GetInstance().fn_800A130C(model, motion);
+    MotionDB::Result result = MotionDB::GetInstance().Load(model, motion);
     mUnk08 = result.mCurveNos;
     mUnk00 = result.mKey;
 }
 
-void MotionDBHandle::fn_800A1060() {
+void MotionDBHandle::Release() {
     if (mUnk00 != 0) {
         MotionDB::GetInstance().Release(mUnk00);
     }
@@ -101,14 +101,14 @@ static inline unsigned int GetHash(const char* data, int size) {
     return hash & 0x7FFFFFFF;
 }
 
-MotionDB::Result MotionDB::fn_800A130C(Model* model, Motion& motion) {
-    unsigned int modelCrc = model->fn_8008B138();
+MotionDB::Result MotionDB::Load(Model* model, Motion& motion) {
+    unsigned int modelCrc = model->GetNameCrc();
     Key key = (Key)motion.mHandle.GetNameCrc() << 32 | modelCrc;
     PairMap::iterator pair = mPairs.find(key);
     if (pair == mPairs.end()) {
         short curveNos[256];
         int nodeCount = model->mLod[0].mChunk->mNodeCount;
-        fn_800A09D0(curveNos, model, motion);
+        FindCurveNos(curveNos, model, motion);
         int size = nodeCount * sizeof(short);
         unsigned int crc = CalcCrc32Data((const char*)curveNos, size);
         Key listKey = (Key)GetHash((const char*)curveNos, size) << 32 | crc;

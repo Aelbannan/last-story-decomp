@@ -21,7 +21,7 @@ namespace MP {
 
 static const unsigned int sCustomDataCrc = atn::crc32("CustomData");
 
-D2AMpMenuMessageList* D2AMpMenuMessageList::fn_804C2FF8(atn::Task* parent) {
+D2AMpMenuMessageList* D2AMpMenuMessageList::CreateInstance(atn::Task* parent) {
     if (lbl_8087F5D4 == 0) {
         lbl_8087F5D4 = new (MEMORY_TAG_1, "", "", 0) D2AMpMenuMessageList(parent);
     }
@@ -88,7 +88,7 @@ void D2AMpMenuMessageList::SetState(int state) {
         case STATE_START:
             Slot5();
             atn::D2A_Task::Play(mBase, 1.0f, 0);
-            fn_804C38C0(1);
+            ShowButtonHelp(1);
             mScrollTimer = 0.0f;
             break;
         case STATE_CLOSE:
@@ -104,7 +104,7 @@ void D2AMpMenuMessageList::Slot5() {
 void D2AMpMenuMessageList::Slot6() {
 }
 
-void D2AMpMenuMessageList::fn_804C38C0(int enable) {
+void D2AMpMenuMessageList::ShowButtonHelp(int enable) {
     if (SetConfig::instance_->mController.mInTacviewType == 0) {
         mBase->GetVars().SetVariableString("controllerType", enable ? L"$Bu" : L"");
     } else {
@@ -139,7 +139,7 @@ void D2AMpMenuMessageList::LoopExecute() {
         break;
     case STATE_SELECT:
         SkipLobby();
-        fn_804C4530();
+        UpdateList();
         break;
     case STATE_CLOSE:
         SetState(STATE_END);
@@ -192,7 +192,7 @@ static inline bool IsRepeatRight() {
     return result;
 }
 
-int D2AMpMenuMessageList::fn_804C4150(int count) {
+int D2AMpMenuMessageList::MoveCursor(int count) {
     int result = 0;
     if (atn::Pad::instance_ == 0) {
         return 0;
@@ -236,14 +236,14 @@ int D2AMpMenuMessageList::fn_804C4150(int count) {
     return result;
 }
 
-void D2AMpMenuMessageList::fn_804C4530() {
+void D2AMpMenuMessageList::UpdateList() {
     // The match starts soon.
     if (lbl_8087F628 != 0 && lbl_8087F628->GetMemberNum() > 1 && lbl_8087F610->mState != STATE_PLAY &&
         lbl_8087F610->GetUnk508() < 90) {
         SetState(STATE_CLOSE);
         return;
     }
-    int input = fn_804C4150(atn::net::UserSetting::PAGE_SIZE);
+    int input = MoveCursor(atn::net::UserSetting::PAGE_SIZE);
     if (atn::Pad::instance_ == 0) {
         return;
     }
@@ -271,12 +271,12 @@ void D2AMpMenuMessageList::Draw() {
     switch (mState) {
     case STATE_START:
     case STATE_SELECT:
-        fn_804C50C0();
+        DrawList();
         break;
     }
 }
 
-void D2AMpMenuMessageList::fn_804C50C0() {
+void D2AMpMenuMessageList::DrawList() {
     char name[64];
     float scroll = 0.0f;
     float fade = 0.05f;
@@ -307,9 +307,9 @@ void D2AMpMenuMessageList::fn_804C50C0() {
         const PlayMessage* message = lbl_8087F610->GetMessages().Get(slot.mCategory, slot.mIndex);
         if (message != 0 && message->GetText() != 0) {
             float offset = i == mCursor ? scroll : 0.0f;
-            atn::DrawHelper::instance_->fn_80061AE4(place.mField00 - offset, place.mField04, -100.0f, 17.0f, 17.0f,
-                                                    message->GetText(), 0xFFFFFFFF, true, 1, 0.0f, false, 1, 0.0f, 0.0f,
-                                                    0xFF000000, place.mField00 - width * fade, width, fade);
+            atn::DrawHelper::instance_->DrawFontSideFade(place.mField00 - offset, place.mField04, -100.0f, 17.0f, 17.0f,
+                                                         message->GetText(), 0xFFFFFFFF, true, 1, 0.0f, false, 1, 0.0f, 0.0f,
+                                                         0xFF000000, place.mField00 - width * fade, width, fade);
             if (i == mCursor &&
                 scroll > atn::Font::instance_->GetFontSizeUnicode(17.0f, message->GetText(), true, 1, 0.0f)) {
                 mScrollTimer = 0.0f;
@@ -318,7 +318,7 @@ void D2AMpMenuMessageList::fn_804C50C0() {
     }
 }
 
-void D2AMpMenuMessageList::fn_804C5638() {
+void D2AMpMenuMessageList::End() {
     DeleteTask();
 }
 

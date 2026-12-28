@@ -76,12 +76,12 @@ public:
     virtual void VFunc25();                   // slot 25, 0x801D52F8
     virtual void VFunc27(int arg1, int arg2);  // slot 27, 0x801D5410
 
-    int fn_801D0BAC();  // 0x801D0BAC: is it waiting for data
-    void fn_801D3DF4();  // 0x801D3DF4: draws the cursor
-    void fn_801D463C(LayoutPart* part, Unk108* boards, int kind, int no, int motion);  // 0x801D463C: layout of a board
-    // 0x801D4E74: name and icon of an equipped item. slot: 0 and 1 weapons, 2 and 3 armor, less than 0 nothing.
-    void fn_801D4E74(int playerType, atn::D2A_Task* task, int slot);
-    int fn_801D5420(int playerType, int slot);  // 0x801D5420: can the weapon be changed
+    int IsWaiting();  // 0x801D0BAC, name descriptive: is it waiting for data
+    void DrawCursor();  // 0x801D3DF4, name descriptive: draws the cursor
+    void SetBoardLayout(LayoutPart* part, Unk108* boards, int kind, int no, int motion);  // 0x801D463C, name descriptive: layout of a board
+    // 0x801D4E74, name descriptive: name and icon of an equipped item. slot: 0 and 1 weapons, 2 and 3 armor, less than 0 nothing.
+    void SetEquipItem(int playerType, atn::D2A_Task* task, int slot);
+    int CanChangeWeapon(int playerType, int slot);  // 0x801D5420, name descriptive: can the weapon be changed
 
     // One step of the page, by mState.
     void fn_801D54C0();  // 0x801D54C0
@@ -92,7 +92,7 @@ public:
     void fn_801D6390();  // 0x801D6390
     void fn_801D6560();  // 0x801D6560
     void fn_801D6754();  // 0x801D6754
-    void fn_801D694C(int playerType, CharaTask* chara, int kind);  // 0x801D694C: hides the armor, kind: mNakedCursor
+    void HideArmor(int playerType, CharaTask* chara, int kind);  // 0x801D694C, name descriptive: hides the armor, kind: mNakedCursor
     void fn_801D80BC();  // 0x801D80BC
     void fn_801D8560();  // 0x801D8560
     void fn_801D8CC4();  // 0x801D8CC4
@@ -100,12 +100,12 @@ public:
     void fn_801D9388();  // 0x801D9388
     void fn_801D94D0();  // 0x801D94D0
 
-    int fn_801D6A88();   // 0x801D6A88: is it one of the pages for colors
+    int IsColorPage();   // 0x801D6A88, name descriptive: is it one of the pages for colors
     void fn_801D6AB0();  // 0x801D6AB0
     void fn_801D6C1C(int index);  // 0x801D6C1C
     void fn_801D6F84();           // 0x801D6F84
-    void fn_801D70EC(atn::D3Anime* anime);  // 0x801D70EC: which colors does the player have
-    void fn_801D7354(atn::D3Anime* anime);  // 0x801D7354: which effects does the player have
+    void SetPaletteColors(atn::D3Anime* anime);  // 0x801D70EC, name descriptive: which colors does the player have
+    void SetPaletteEffects(atn::D3Anime* anime);  // 0x801D7354, name descriptive: which effects does the player have
     // Inlined in CosEditProtector2.cpp, the names are descriptive.
     UnkCF8* GetCursorIcon();  // color or effect under the cursor
     // Dyes the whole armor, the arguments as in CosEditBase::mColorIndex to mColor.
@@ -113,7 +113,7 @@ public:
     void ApplyColor(int color, CharaTask* chara, int playerType);  // the chosen color, if it is a new one
     void SetEffect(int playerType, CharaTask* chara, unsigned char effect);
     // Icons of the chosen colors.
-    void fn_801D7560(int playerType, CharaStatus* status, LayoutPart* part, atn::D3Anime* anime);  // 0x801D7560
+    void SetChosenColors(int playerType, CharaStatus* status, LayoutPart* part, atn::D3Anime* anime);  // 0x801D7560, name descriptive
     void fn_801D77A0(Inventory::ColorSet* colors, atn::D3AnimeInstance** icons, LayoutPart* part,
                      atn::D3AnimeInstance* anime, int playerType);  // 0x801D77A0
     void fn_801D77A0(Inventory::ColorSet* colors, atn::D3AnimeInstance** icons, LayoutPart* part, atn::D3Anime* anime,
@@ -122,40 +122,40 @@ public:
     template <class T>
     void SetColorIcons(Inventory::ColorSet* colors, atn::D3AnimeInstance** icons, LayoutPart* part, T* anime,
                        int playerType);
-    // 0x801D7DE8: moves a cursor in a table of columns and rows with num places.
-    void fn_801D7DE8(int* column, int* row, int columnNum, int rowNum, int num);
-    UnkCF8* fn_801D8040();  // 0x801D8040: color under the cursor
-    UnkCF8* fn_801D8060();  // 0x801D8060: effect under the cursor
+    // 0x801D7DE8, name descriptive: moves a cursor in a table of columns and rows with num places.
+    void MoveTableCursor(int* column, int* row, int columnNum, int rowNum, int num);
+    UnkCF8* GetCursorColor();  // 0x801D8040, name descriptive: color under the cursor
+    UnkCF8* GetCursorEffect();  // 0x801D8060, name descriptive: effect under the cursor
 
-    void fn_801DD26C(int playerType);            // 0x801DD26C: fills mArmorItems
-    void fn_801E07A4(int playerType, int slot);  // 0x801E07A4: fills mWeaponItems and mEquippedWeaponItems
+    void ListArmors(int playerType);             // 0x801DD26C, name descriptive: fills mArmorItems
+    void ListWeapons(int playerType, int slot);  // 0x801E07A4, name descriptive: fills mWeaponItems and mEquippedWeaponItems
     void fn_801E6714();                          // 0x801E6714
     void fn_801E6B10();                          // 0x801E6B10
-    void fn_801E714C(int playerType, atn::D2A_Task* task);  // 0x801E714C: names and icons of the equipment
-    void fn_801E75F8(int playerType, CharaStatus* status, int arg2, LayoutPart* part);  // 0x801E75F8: shows the values
+    void SetEquipNames(int playerType, atn::D2A_Task* task);  // 0x801E714C, name descriptive: names and icons of the equipment
+    void SetStatusParams(int playerType, CharaStatus* status, int arg2, LayoutPart* part);  // 0x801E75F8, name descriptive: shows the values
 
 
     // CosEditProtector3.cpp
     // 0x801DC42C, name descriptive: equips an armor; returns 0 if nothing changed. The last two as for EquipWeapon.
     int EquipArmor(int playerType, CharaTask* chara, const ArmorItem* item, int giveBack, int take);
-    void fn_801DC8C8(int playerType, int category, int number);
+    void SetEquipArmor(int playerType, int category, int number);  // 0x801DC8C8, name descriptive
     // Return the better one of two.
-    const EquipParam* fn_801DC9A4(const PlayerPriority* priority, const EquipParam* a, const EquipParam* b);
-    const ArmsParam* fn_801DCBA8(const PlayerPriority* priority, const ArmsParam* a, const ArmsParam* b);
+    const EquipParam* GetBetterArmor(const PlayerPriority* priority, const EquipParam* a, const EquipParam* b);  // 0x801DC9A4, name descriptive
+    const ArmsParam* GetBetterWeapon(const PlayerPriority* priority, const ArmsParam* a, const ArmsParam* b);  // 0x801DCBA8, name descriptive
     // Return the best line that nobody has equipped, 0 if there is none (or nothing better than the current one).
-    WeaponItem* fn_801DCDAC(int playerType, int slot, int useCurrent);
-    ArmorItem* fn_801DCE88(int playerType, int category, int useCurrent);
-    void fn_801DCF60(int playerType, CharaTask* chara, int slot, int useCurrent);  // 0x801DCF60: best weapon
-    WeaponItem* fn_801DD12C(const NewCampTask::Member* member, int slot);  // 0x801DD12C: swaps with another member
+    WeaponItem* FindBestWeapon(int playerType, int slot, int useCurrent);  // 0x801DCDAC, name descriptive
+    ArmorItem* FindBestArmor(int playerType, int category, int useCurrent);  // 0x801DCE88, name descriptive
+    void EquipBestWeapon(int playerType, CharaTask* chara, int slot, int useCurrent);  // 0x801DCF60, name descriptive: best weapon
+    WeaponItem* SwapWeapon(const NewCampTask::Member* member, int slot);  // 0x801DD12C, name descriptive: swaps with another member
     // Move the cursor to the line of an equipped item, the second to a given line.
-    void fn_801E6EF0(int playerType, int category, int& cursor, int& top, int reset);
-    // The armor version of fn_801E7098, always inlined; the name is descriptive.
+    void SetCursorToEquipArmor(int playerType, int category, int& cursor, int& top, int reset);  // 0x801E6EF0, name descriptive
+    // The armor version of SetCursorToWeapon, always inlined; the name is descriptive.
     void SelectArmor(const ArmorItem& item, int category, int& cursor, int& top);
-    void fn_801E6FC8(int playerType, int slot, int& cursor, int& top, int reset);
-    void fn_801E7098(const WeaponItem& item, int slot, int& cursor, int& top);
+    void SetCursorToEquipWeapon(int playerType, int slot, int& cursor, int& top, int reset);  // 0x801E6FC8, name descriptive
+    void SetCursorToWeapon(const WeaponItem& item, int slot, int& cursor, int& top);  // 0x801E7098, name descriptive
     // Show the skills of a weapon or an armor.
-    static void fn_801E7D78(atn::D3Anime* anime, const ArmsParam* weapon, int known);
-    static void fn_801E7EA8(atn::D3Anime* anime, const EquipParam* armor, int known);
+    static void SetWeaponSkills(atn::D3Anime* anime, const ArmsParam* weapon, int known);  // 0x801E7D78, name descriptive
+    static void SetArmorSkills(atn::D3Anime* anime, const EquipParam* armor, int known);  // 0x801E7EA8, name descriptive
 
     atn::D3Anime* mEquipSelect;                    // +0xACC, data/d2anime/equip_select.d2a
     atn::D3Anime* mProtectorListParts;             // +0xAD0, data/d2anime/protector_list_parts.d2a

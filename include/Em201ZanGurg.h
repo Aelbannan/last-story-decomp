@@ -29,14 +29,14 @@ public:
     virtual void Damaged(AttackInfo& info, int a);  // slot 13 0x80263580
     virtual void DamagedSub(AttackInfo& info);      // slot 14 0x802639C8
 
-    void fn_80262E6C(const char* data, unsigned int size);  // reads the parameter file
-    void fn_80263CF0();                                     // moves
-    void fn_80264024();                                     // default action: waits for the next attack
-    void fn_802640FC();                                     // action 7
-    void fn_8026442C();                                     // action 8: attack
-    void fn_8026474C();                                     // action 9: chant
-    void fn_802648CC();                                     // action 10: magic shot
-    void fn_80264C88();                                     // action 12: counter
+    void ReadParameter(const char* data, unsigned int size);  // 0x80262E6C, name descriptive: reads the parameter file
+    void UpdateMove();                                      // 0x80263CF0, name descriptive: moves
+    void UpdateDefaultAction();                             // 0x80264024, name descriptive: default action: waits for the next attack
+    void UpdateAction7();                                   // 0x802640FC, name descriptive: action 7
+    void UpdateAttack();                                    // 0x8026442C, name descriptive: action 8: attack
+    void UpdateChant();                                     // 0x8026474C, name descriptive: action 9: chant
+    void UpdateMagicShot();                                 // 0x802648CC, name descriptive: action 10: magic shot
+    void UpdateCounter();                                   // 0x80264C88, name descriptive: action 12: counter
 
     void InitMindows();  // removed by the linker, see the source
 

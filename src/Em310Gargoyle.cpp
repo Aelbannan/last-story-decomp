@@ -153,13 +153,13 @@ void Em310Gargoyle::LoopExecute() {
     } else {
         switch (mActionMode) {
         case 7:
-            fn_8030C490();
+            UpdateFlyRound();
             break;
         case 8:
-            fn_8030CBC0();
+            UpdateDiveAttack();
             break;
         default:
-            fn_8030CF84(1);
+            StartFlyRound(1);
             break;
         }
     }
@@ -198,10 +198,10 @@ void Em310Gargoyle::LoopExecute() {
 
     if (mDebugDisp) {
         if (atn::Keyboard::Order()->Press(atn::Keyboard::PORT_0, 'K')) {
-            fn_8030CF84(1);
+            StartFlyRound(1);
         }
         if (atn::Keyboard::Order()->Press(atn::Keyboard::PORT_0, 'L')) {
-            fn_8030D0D8();
+            StartDiveAttack();
         }
         if (atn::Keyboard::Order()->Press(atn::Keyboard::PORT_0, 'M')) {
             GameTask::instance_->SetLocalFlag(102, 4);
@@ -293,7 +293,7 @@ void Em310Gargoyle::Damaged(AttackInfo& info, int a) {
         if ((info.mUnk1C - mModel.GetNodeMatrix("head")->GetTranslation()).GetSquareLength() < 900.0f) {
             info.mUnk0C |= 0x80000000;
         }
-        fn_80151448(info);
+        ApplyDamage(info);
         DamagedSub(info);
         if (mDamageCalcMode == 0) {
             mStatus.mBaseParam.mDef = 1000.0f;
@@ -319,9 +319,9 @@ void Em310Gargoyle::DamagedSub(AttackInfo& info) {
     }
 }
 
-void Em310Gargoyle::fn_8030B74C(const atn::Vector3* points, float rate) {
+void Em310Gargoyle::MoveOnCurve(const atn::Vector3* points, float rate) {
     atn::Vector3 position =
-        atn::fn_8028AC70(points[0], points[1], points[2], points[3], rate < 1.0f ? rate : 1.0f);
+        atn::CatmullRom(points[0], points[1], points[2], points[3], rate < 1.0f ? rate : 1.0f);
     atn::Vector3 direction = position - mPosition;
     direction.Normalize();
     atn::Vector3 rotation = atn::GetRotationFromDirection(direction);
@@ -353,10 +353,10 @@ void Em310Gargoyle::fn_8030B74C(const atn::Vector3* points, float rate) {
     mRotation.z = 0.1f * (tilt - mRotation.z) + mRotation.z;
 }
 
-void Em310Gargoyle::fn_8030B92C() {
+void Em310Gargoyle::FlyOnRoute() {
     mFlySpeed += (4.0f - mFlySpeed) * 0.2f;
-    int first = GameTask::instance_->mScene->fn_803C17FC(mBattleParam.mStartPointId);
-    int last = GameTask::instance_->mScene->fn_803C17FC(mBattleParam.mEndPointId);
+    int first = GameTask::instance_->mScene->GetMovePointNo(mBattleParam.mStartPointId);
+    int last = GameTask::instance_->mScene->GetMovePointNo(mBattleParam.mEndPointId);
     int route[4];
     route[0] = mPrevRoutePoint;
     route[1] = mRoutePoint;
@@ -373,7 +373,7 @@ void Em310Gargoyle::fn_8030B92C() {
         points[i] = GameTask::instance_->mScene->GetMovePointByNo(route[i])->mPosition;
     }
     mRouteRate += mFlySpeed / (points[2] - points[1]).GetLength();
-    fn_8030B74C(points, mRouteRate);
+    MoveOnCurve(points, mRouteRate);
     if (mRouteRate >= 1.0f) {
         mPrevRoutePoint = mRoutePoint;
         mRoutePoint = route[2];
@@ -394,7 +394,7 @@ void Em310Gargoyle::fn_8030B92C() {
     }
 }
 
-void Em310Gargoyle::fn_8030C1A4(CharaTask* rider, const atn::Vector3& direction) {
+void Em310Gargoyle::DropRider(CharaTask* rider, const atn::Vector3& direction) {
     rider->mAttachMatrix = 0;
     rider->mDeadDone = 0;
     rider->Activate();
@@ -410,10 +410,10 @@ void Em310Gargoyle::fn_8030C1A4(CharaTask* rider, const atn::Vector3& direction)
     rider->StartDropDown(atn::constant::VEC3_ZERO);
 }
 
-void Em310Gargoyle::fn_8030C490() {
+void Em310Gargoyle::UpdateFlyRound() {
     GameScene* scene = GameTask::Order()->GetScene();
     SetControlMode(3);
-    fn_8030B92C();
+    FlyOnRoute();
     if (mUnk14F1) {
         // Dives through the nearest pair of points in front of it.
         float minLength = 1e16f;
@@ -431,7 +431,7 @@ void Em310Gargoyle::fn_8030C490() {
         }
         if (index != -1) {
             mDivePointIndex = index;
-            fn_8030D0D8();
+            StartDiveAttack();
         }
         return;
     }
@@ -473,7 +473,7 @@ void Em310Gargoyle::fn_8030C490() {
         atn::Vector3 dropDistance = dropPosition - mPosition;
         if (dropDistance.GetLengthXZ() < 20.0f) {
             atn::Vector3 rotation(mRotation.x, mRotation.y + 45.0f, mRotation.z);  // not used
-            atn::Matrix3x4 matrix = atn::fn_8030CA38(mRotation);
+            atn::Matrix3x4 matrix = atn::RotMatrixZXY(mRotation);
             // Fewer riders get down when many other enemies fight.
             int count = -3;
             for (EnemyTask* enemy = EnemyManager::Order()->GetCharaTop(); enemy != 0; enemy = enemy->GetNext()) {
@@ -493,10 +493,10 @@ void Em310Gargoyle::fn_8030C490() {
                     left.Transform(leftMatrix);
                     right.Transform(rightMatrix);
                     if (count < 4) {
-                        fn_8030C1A4(mRiders[1], left);
+                        DropRider(mRiders[1], left);
                     }
                     if (count < 3) {
-                        fn_8030C1A4(mRiders[2], right);
+                        DropRider(mRiders[2], right);
                     }
                 }
             } else if (GameTask::Order()->GetLocalFlag(mBattleParam.mRiderCountFlag) == 2) {
@@ -505,7 +505,7 @@ void Em310Gargoyle::fn_8030C490() {
                     atn::Vector3 direction(0.0f, 0.0f, 1.0f);
                     leftMatrix.RotateY(atn::RadToDeg(45.0f));
                     direction.Transform(matrix);
-                    fn_8030C1A4(mRiders[0], direction);
+                    DropRider(mRiders[0], direction);
                 }
             }
             mRidersDropped = true;
@@ -515,16 +515,16 @@ void Em310Gargoyle::fn_8030C490() {
         }
     }
 
-    int last = GameTask::Order()->GetScene()->fn_803C17FC(mBattleParam.mEndPointId);
+    int last = GameTask::Order()->GetScene()->GetMovePointNo(mBattleParam.mEndPointId);
     atn::Vector3 lastPosition(scene->GetMovePointByNo(last)->mPosition);
     atn::Vector3 lastDistance = lastPosition - mPosition;
     if (lastDistance.GetLengthXZ() < 20.0f) {
-        fn_8030CF84(0);
+        StartFlyRound(0);
         mUnk15F0 = false;
     }
 }
 
-void Em310Gargoyle::fn_8030CBC0() {
+void Em310Gargoyle::UpdateDiveAttack() {
     atn::Vector3 points[4];
     switch (mDiveState) {
     case 0:
@@ -549,7 +549,7 @@ void Em310Gargoyle::fn_8030CBC0() {
         points[3] = mDiveCurvePoints[4];
         break;
     }
-    fn_8030B74C(points, mRouteRate);
+    MoveOnCurve(points, mRouteRate);
     if (mModel.GetMotionNo(0) == 51 && mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
         mModel.SetMotion(0, 46, 0.0f, 1, 0, 0.1f, 1);
     }
@@ -575,11 +575,11 @@ void Em310Gargoyle::fn_8030CBC0() {
     mPrevNeckPosition = position;
 }
 
-void Em310Gargoyle::fn_8030CF84(int start) {
+void Em310Gargoyle::StartFlyRound(int start) {
     mActionMode = 7;
     if (start) {
-        int first = GameTask::instance_->mScene->fn_803C17FC(mBattleParam.mStartPointId);
-        int last = GameTask::instance_->mScene->fn_803C17FC(mBattleParam.mEndPointId);
+        int first = GameTask::instance_->mScene->GetMovePointNo(mBattleParam.mStartPointId);
+        int last = GameTask::instance_->mScene->GetMovePointNo(mBattleParam.mEndPointId);
         mPrevRoutePoint = last;
         mRoutePoint = first;
         mRouteRate = 0.0f;
@@ -602,7 +602,7 @@ void Em310Gargoyle::fn_8030CF84(int start) {
     mRidersDropped = false;
 }
 
-void Em310Gargoyle::fn_8030D0D8() {
+void Em310Gargoyle::StartDiveAttack() {
     mActionMode = 8;
     SetControlMode(3);
     const GameScene* scene = GameTask::instance_->mScene;

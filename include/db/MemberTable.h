@@ -21,7 +21,7 @@ struct MemberTable {
 
 }  // namespace db
 
-void fn_802179FC();                              // reads the two files
+void LoadMemberTable();  // 0x802179FC, name descriptive: reads the two files
 
 namespace db {
 MemberTable* GetMember(int chapter);  // 0x80217D9C

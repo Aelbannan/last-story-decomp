@@ -122,7 +122,7 @@ bool FlamingArrow::Slot5() {
 
 void FlamingArrow::Slot8() {}
 
-FlamingArrow::Arrow* FlamingArrow::fn_8041762C() {
+FlamingArrow::Arrow* FlamingArrow::FindFreeArrow() {
     for (unsigned int i = 0; i < 8; i++) {
         if (mArrows[i].mUnk3D0 == 0) {
             return &mArrows[i];
@@ -199,7 +199,7 @@ void FlamingArrow::LoopExecute() {
         return;
     }
     mUnkF8 = 0;
-    Arrow* arrow = fn_8041762C();
+    Arrow* arrow = FindFreeArrow();
     if (arrow == 0) {
         return;
     }

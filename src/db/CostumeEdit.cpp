@@ -110,7 +110,7 @@ static inline const bool* GetLevelParts(int level, int type, int place) {
     return sLevels->mVisible[level][type][place];
 }
 
-void fn_8020C4C8(const Inventory::ColorSet* colors, const db::CostumeEditInfo& info, CostumeEditParam* param) {
+void SetPartColors(const Inventory::ColorSet* colors, const db::CostumeEditInfo& info, CostumeEditParam* param) {
     if (param == 0) {
         return;
     }
@@ -119,7 +119,7 @@ void fn_8020C4C8(const Inventory::ColorSet* colors, const db::CostumeEditInfo& i
             if (category == info.mColors[i].mCategory) {
                 atn::Color color;
                 int effectNo;
-                const db::ColorPalette* palette = fn_8020BCEC(colors->mColorNos[category]);
+                const db::ColorPalette* palette = GetColorPalette(colors->mColorNos[category]);
                 if (palette == 0) {
                     color = info.mColors[i].mColor;
                     effectNo = 0;
@@ -137,7 +137,7 @@ void fn_8020C4C8(const Inventory::ColorSet* colors, const db::CostumeEditInfo& i
     }
 }
 
-void fn_8020C5D4(db::CostumeEditInfo& info, const char* data, unsigned int size) {
+void ParseCostumeEditInfo(db::CostumeEditInfo& info, const char* data, unsigned int size) {
     info.mColorNum = 0;
     info.mOptionNum = 0;
     info.mHideNum = 0;
@@ -201,7 +201,7 @@ void fn_8020C5D4(db::CostumeEditInfo& info, const char* data, unsigned int size)
     } while (csv.NextLine());
 }
 
-void fn_8020CC64(atn::ModelBase* model, const db::CostumeEditInfo& info, const CostumeEditParam* param) {
+void ApplyCostumeColors(atn::ModelBase* model, const db::CostumeEditInfo& info, const CostumeEditParam* param) {
     int maskNum;
     TextureInfo textures[32];
     unsigned int textureNum = 0;
@@ -261,11 +261,11 @@ void fn_8020CC64(atn::ModelBase* model, const db::CostumeEditInfo& info, const C
         }
         atn::CompositeIntensityTintMulti* compositor =
             new (MEMORY_TAG_6, "", "", 0) atn::CompositeIntensityTintMulti(textureName.c_str(), masks, texture.mMaskNum);
-        model->fn_80095750(name.c_str(), compositor);
+        model->AddTextureOverride(name.c_str(), compositor);
     }
 }
 
-int fn_8020D608(const db::CostumeEditInfo* info, unsigned int nameCrc) {
+int GetOptionIndex(const db::CostumeEditInfo* info, unsigned int nameCrc) {
     for (int i = 0; i < info->mOptionNum; i++) {
         unsigned int crc = atn::crc32(info->mOptions[i].mName.c_str());
         if (crc == nameCrc) {
@@ -275,7 +275,7 @@ int fn_8020D608(const db::CostumeEditInfo* info, unsigned int nameCrc) {
     return -1;
 }
 
-void fn_8020D688() {
+void LoadOptionParts() {
     if (sOptions == 0) {
         sOptions = new (MEMORY_TAG_1, "", "", 0) OptionTable;
     }
@@ -291,7 +291,7 @@ void fn_8020D688() {
         if (cell[0] == ';' || cell[0] == '#' || strcmp(cell, "") == 0) {
             continue;
         }
-        int type = fn_8020F064(cell);
+        int type = GetArmorTypeFromName(cell);
         int place = GetPlace(csv.GetNextCell());
         if (type < 0 || NUM_ARMOR_TYPES <= type || place < 0 || NUM_PLACES <= place) {
             continue;
@@ -313,14 +313,14 @@ void fn_8020D688() {
     atn::Loader::sInstance->FreeFile(nameData);
 }
 
-db::OptionList* fn_8020DB18(int type, int place) {
+db::OptionList* GetOptionList(int type, int place) {
     if (0 <= type && type < NUM_ARMOR_TYPES && 0 <= place && place < NUM_PLACES) {
         return &sOptions->mLists[type][place];
     }
     return 0;
 }
 
-void fn_8020DB58() {
+void LoadOptionLevel() {
     if (sLevels == 0) {
         LevelTable* levels = new (MEMORY_TAG_1, "", "", 0) LevelTable;
         if (levels != 0) {
@@ -380,7 +380,7 @@ static inline void SetLevelParts(db::CostumeEditInfo& info, int level, int type,
     }
 }
 
-void fn_8020DE0C(db::CostumeEditInfo& info, const char* name) {
+void ShowLevelOptions(db::CostumeEditInfo& info, const char* name) {
     int length = strlen(name);
     int level = -1;
     int type = -1;

@@ -22,7 +22,7 @@ struct Item;
 }  // namespace db
 
 // Own members end at 0x25B68. Constructor 0x8057F284, destructor 0x8057F7AC, vtable 0x807967A8.
-// Shared part of the four shop menus. The method names are unknown and numbered by slot.
+// Shared part of the four shop menus. The method names are descriptive or numbered by slot.
 // A member typed int that is only cleared or tested may be a pointer or a flag; addresses name one access.
 // The names of the members are descriptive, except those with the word of a layout, csv file or debug label behind them.
 class ShopBase : public atn::Task {
@@ -65,7 +65,7 @@ public:
 
     // Item of the player that can be sold. sizeof 0x5C.
     struct Unk3300 : public ListItem {
-        int mIsOwned;            // +0x48, 1: the item is in the inventory, 0: a lost weapon (Inventory::fn_8044D500)
+        int mIsOwned;            // +0x48, 1: the item is in the inventory, 0: a lost weapon (Inventory::GetLostItemId)
         int mLostIndex;          // +0x4C, index of the lost weapon, else -1
         int mCanSell;            // +0x50, 0: it cannot be sold (0x80211648)
         const db::Item* mItem;   // +0x54, the item
@@ -85,39 +85,39 @@ public:
     virtual int GetShopType();                 // slot 13, 0x8058057C
     virtual void VFunc14();                    // slot 14, 0x80584FD4
 
-    int fn_8057F884();                               // 0x8057F884: 1 while something loads
+    int IsLoadingLayouts();                          // 0x8057F884, name descriptive: 1 while something loads
     void fn_8057F8FC();                              // 0x8057F8FC
     void fn_8057FB24();                              // 0x8057FB24
-    void fn_8057FF3C();                              // 0x8057FF3C: state 5
-    void fn_80580100();                              // 0x80580100: state 6
+    void UpdateSellList();                           // 0x8057FF3C, name descriptive: state 5
+    void UpdateSellCount();                          // 0x80580100, name descriptive: state 6
     void fn_80580268();                              // 0x80580268
-    void fn_80580370();                              // 0x80580370: title of the shop
+    void DrawTitle();                                // 0x80580370, name descriptive: title of the shop
     void fn_80580584();                              // 0x80580584
     void fn_80580694();                              // 0x80580694
     void fn_805807A8();                              // 0x805807A8
-    void fn_80580B54();                              // 0x80580B54: changes the number with the cross and the stick
+    void ChangeCount();                              // 0x80580B54, name descriptive: changes the number with the cross and the stick
     void fn_80580DE4();                              // 0x80580DE4
     void fn_8058100C(int id);                        // 0x8058100C
     void fn_805811E0(int id);                        // 0x805811E0
-    void fn_80581574(int id, int isKnown);           // 0x80581574: help text
-    void fn_80581664(int row);                       // 0x80581664: shows the number in this line
-    void fn_80581678();                              // 0x80581678: draws it
+    void SetHelpText(int id, int isKnown);           // 0x80581574, name descriptive: help text
+    void SetCountRow(int row);                       // 0x80581664, name descriptive: shows the number in this line
+    void DrawCount();                                // 0x80581678, name descriptive: draws it
     // 0x80581820 and 0x80581968: show or hide a message and a question; no: number of the text
     void ShowMessage(int show, int no, const wchar_t* name);  // 0x80581820, name descriptive
     void ShowQuestion(int show, int no, int cancel);  // 0x80581968, name descriptive
-    void fn_80581FDC();                              // 0x80581FDC
-    void fn_805846C4(atn::D2A_Task* base, atn::D2A_TaskInstanceBase<32, 8>* list, int cursor, int scroll, int arg);
-    void fn_80584754(atn::D2A_Task* base, int scroll, int num, int rowNum);  // 0x80584754: scroll bar
-    void fn_805847F0(int loop);                      // 0x805847F0: moves mCursor
-    void fn_8058480C(int loop);                      // 0x8058480C: the same with scrolling
-    int fn_80584830(UnkFC* item);              // 0x80584830: message why it cannot be bought, or 0
-    int fn_805848E4(UnkFC* item);              // 0x805848E4: how many can be bought, at least 1
-    void fn_805849EC(UnkFC* item, int num);    // 0x805849EC: buys
-    void fn_80584D7C(Unk3300* item, int num);  // 0x80584D7C: sells
-    // 0x80584DDC: price at which the shop buys an item. The factors are for all, for normal items and for items of the
+    void MakeSellList();  // 0x80581FDC, name descriptive
+    void SetListCursor(atn::D2A_Task* base, atn::D2A_TaskInstanceBase<32, 8>* list, int cursor, int scroll, int arg);  // 0x805846C4, name descriptive
+    void MoveScrollBar(atn::D2A_Task* base, int scroll, int num, int rowNum);  // 0x80584754, name descriptive: scroll bar
+    void MoveCursor(int loop);                       // 0x805847F0, name descriptive: moves mCursor
+    void MoveListCursorScroll(int loop);             // 0x8058480C, name descriptive: the same with scrolling
+    int CheckBuy(UnkFC* item);                 // 0x80584830, name descriptive: message why it cannot be bought, or 0
+    int GetBuyNumMax(UnkFC* item);             // 0x805848E4, name descriptive: how many can be bought, at least 1
+    void BuyItem(UnkFC* item, int num);        // 0x805849EC, name descriptive: buys
+    void SellItem(Unk3300* item, int num);     // 0x80584D7C, name descriptive: sells
+    // 0x80584DDC, name descriptive: price at which the shop buys an item. The factors are for all, for normal items and for items of the
     // market; isOwned: 0 for a lost weapon.
-    int fn_80584DDC(const db::Item* item, int isOwned, float rate, float itemRate, float marketRate);
-    int fn_80584F48(const db::Item* item, float rate);  // 0x80584F48: price of a lost weapon
+    int GetSellPrice(const db::Item* item, int isOwned, float rate, float itemRate, float marketRate);
+    int GetLostWeaponPrice(const db::Item* item, float rate);  // 0x80584F48, name descriptive: price of a lost weapon
 
     atn::Task* mParentTask;                        // +0x48, the parent
     int mShopType;                                 // +0x4C, shop type, the second constructor argument

@@ -35,7 +35,7 @@ ModelInstance::~ModelInstance() {
     mEntry->Release();
 }
 
-void ModelInstance::fn_8009E6EC(int arg) {
+void ModelInstance::AddRender(int arg) {
     const Sphere& sphere = mSphere;
     PushScene(mEntry->mModel);
     mEntry->mModel.mAttributes &= 0x42030;
@@ -107,7 +107,7 @@ void ModelInstance::fn_8009E6EC(int arg) {
     }
 }
 
-void ModelInstance::fn_8009EB20() {
+void ModelInstance::UpdateLod() {
     if (mEntry->mModel.mLodNum > 1) {
         const Camera& camera = RenderManager::instance_->mCamera;
         float distance = (mSphere.mCenter - camera.mPosition).GetLength() - mSphere.mRadius;
@@ -128,7 +128,7 @@ inline void ModelInstance::BeginRender(ModelBase* pModel) {
     if (pModel->mLoadStep == 8) {
         pModel->SetAttribute(mAttributes);
         pModel->mPose.mMtx = mMtx;
-        pModel->mSwapParamPack = ModelBase::SwapParamPack(&fn_8009F444, &fn_8009F448, this, pModel);
+        pModel->mSwapParamPack = ModelBase::SwapParamPack(&OnBeginSwap, &OnEndSwap, this, pModel);
         int lodNo = mLodNo;
         pModel->mPose.mLodNo = lodNo;
         if (lodNo >= pModel->mLodNum) {
@@ -194,14 +194,14 @@ void ModelInstance::SetMatrix(const Matrix3x4& matrix) {
         if (mEntry->mModel.GetChunk() != 0) {
             mAABB.mMin = mEntry->mModel.GetChunk()->GetMin();
             mAABB.mMax = mEntry->mModel.GetChunk()->GetMax();
-            mAABB = mAABB.fn_8008F5F8(mtx);
-            mAABB = mAABB.fn_80070B60(GetModel()->GetUnk0AC());
+            mAABB = mAABB.GetTransformed(mtx);
+            mAABB = mAABB.GetScaled(GetModel()->GetUnk0AC());
         }
     }
 }
 
-void ModelInstance::fn_8009F444(ModelInstance* pInstance, ModelBase* pModel) {
-    pInstance->fn_8009F4AC(pModel);
+void ModelInstance::OnBeginSwap(ModelInstance* pInstance, ModelBase* pModel) {
+    pInstance->SwapNodeMatrices(pModel);
 }
 
 // Inlined in 0x8009F448 (register use), like 0x8009F444 calls 0x8009F4AC. The name is descriptive.
@@ -212,11 +212,11 @@ inline void ModelInstance::RestoreNodeMatrices(ModelBase* pModel) {
     }
 }
 
-void ModelInstance::fn_8009F448(ModelInstance* pInstance, ModelBase* pModel) {
+void ModelInstance::OnEndSwap(ModelInstance* pInstance, ModelBase* pModel) {
     pInstance->RestoreNodeMatrices(pModel);
 }
 
-void ModelInstance::fn_8009F4AC(ModelBase* pModel) {
+void ModelInstance::SwapNodeMatrices(ModelBase* pModel) {
     Matrix3x4 mtx = mMtx;
     if ((mAttributes & ModelBase::ATTRIBUTE_400) == ModelBase::ATTRIBUTE_400 &&
         RenderManager::instance_->mKind == 4) {
@@ -227,10 +227,10 @@ void ModelInstance::fn_8009F4AC(ModelBase* pModel) {
         lbl_8087EF40[i] = nodeMtx[i];
         nodeMtx[i] = mNodeMtx != 0 ? mNodeMtx[i] : mtx * nodeMtx[i];
     }
-    pModel->fn_80091684(RenderManager::instance_->mCamera.mViewMtx,
-                        pModel->mLod[pModel->mPose.mLodNo].mNodeRemap.GetData());
+    pModel->CalcDrawMatrices(RenderManager::instance_->mCamera.mViewMtx,
+                             pModel->mLod[pModel->mPose.mLodNo].mNodeRemap.GetData());
     if (pModel == &mEntry->mModel && mLightMap != 0) {
-        pModel->fn_800954DC(mLightMap, mLightMapOffset, mLightMapScale);
+        pModel->SetProjectedTexture(mLightMap, mLightMapOffset, mLightMapScale);
     }
 }
 
@@ -244,7 +244,7 @@ void ModelInstance::VFunc04(RenderManager* pParam) {
     if (mEntry->mModel.mLoadStep == 8) {
         if (mFlag.mBit7 != 0) {
             if (atn::RenderConfig::instance_->mOcclusionEnabled != 0) {
-                mFlag.mBit7 = pParam->fn_800C0A50(mAABB) & 1;
+                mFlag.mBit7 = pParam->IsBoxVisible(mAABB) & 1;
             }
         }
     }

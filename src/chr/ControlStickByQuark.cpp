@@ -699,7 +699,7 @@ ControlMatHoldPre::ControlMatHoldPre(CharaTask* owner, CharaTask* holder) : Cont
         mOwner->SetCrouch(0);
     }
     if (mOwner->GetHide()) {
-        mOwner->fn_801539E0();
+        mOwner->EndHide();
     }
     atn::Model& model = *mOwner->GetModel();
     model.mActiveSetNum = 1;
@@ -734,7 +734,7 @@ ControlMatHold::ControlMatHold(CharaTask* owner, atn::Matrix3x4* node)
         mOwner->SetCrouch(0);
     }
     if (mOwner->GetHide()) {
-        mOwner->fn_801539E0();
+        mOwner->EndHide();
     }
     atn::Model& model = *mOwner->GetModel();
     mOwner->mAttachMatrix = mUnk08;
@@ -828,7 +828,7 @@ int ControlMatHoldDamage::VFunc01() {
         atn::Vector3 move(0.0f, Config::instance_->GetGravity(), -0.46875f);
         move.Transform(atn::EulerMatrix(owner->mRotation));
         atn::ColliEntry entry;
-        atn::Sphere sphere(mOwner->fn_80176548(mOwner->mPosition));
+        atn::Sphere sphere(mOwner->GetColliSphere(mOwner->mPosition));
         atn::ColliList::GetInstance()->FindSphereHit(&entry, sphere.mCenter, move, sphere.mRadius, 0x80000000, mOwner->GetColliCapsule(), 0);
         atn::Vector3 position;
         position = entry.mPosition;
@@ -857,7 +857,7 @@ ControlThrown::ControlThrown(CharaTask* owner, const atn::Vector3& target, int t
         mOwner->SetCrouch(0);
     }
     if (mOwner->GetHide()) {
-        mOwner->fn_801539E0();
+        mOwner->EndHide();
     }
     if (mOwner->GetGuard()) {
         mOwner->SetGuard(0);
@@ -1041,7 +1041,7 @@ ControlCaughtSkelton::ControlCaughtSkelton(CharaTask* owner, CharaTask* holder) 
     mOwner->SetCtrlModeSub(0x71);
     mOwner->fn_8016DA4C();
     if (mOwner->GetHide()) {
-        owner->fn_801539E0();
+        owner->EndHide();
     }
     if (mOwner->GetCrouch()) {
         mOwner->SetCrouch(0);
@@ -1066,7 +1066,7 @@ ControlThrownSkelton::ControlThrownSkelton(CharaTask* owner, const atn::Vector3&
     mOwner->SetCtrlModeSub(0x71);
     mOwner->fn_8016DA4C();
     if (mOwner->GetHide()) {
-        owner->fn_801539E0();
+        owner->EndHide();
     }
     if (mOwner->GetCrouch()) {
         mOwner->SetCrouch(0);
@@ -1135,9 +1135,9 @@ ControlThreadCatch::ControlThreadCatch(CharaTask* owner, CharaTask* catcher, int
     mOwner->SetCtrlModeSub(0x74);
     mOwner->mColliCapsule.ClearFlags(1);
     mOwner->fn_8016DA4C();
-    mOwner->fn_80164DCC(1);
+    mOwner->EndAttractHate(1);
     if (mOwner->GetHide()) {
-        owner->fn_801539E0();
+        owner->EndHide();
     }
     if (mOwner->GetCrouch()) {
         mOwner->SetCrouch(0);
@@ -1252,7 +1252,7 @@ ControlBoundShade::ControlBoundShade(CharaTask* owner, int time, int skillId, in
         mOwner->mPrevCtrlMode = 2;
     }
     if (mOwner->GetHide()) {
-        mOwner->fn_801539E0();
+        mOwner->EndHide();
     }
     if (mOwner->GetCrouch()) {
         mOwner->SetCrouch(0);
@@ -1298,7 +1298,7 @@ int ControlBoundShade::VFunc01() {
 boost::function<void()> ControlBoundShade::VFunc02() const {
     if (mUnk14 > 0) {
         return DoubleFunction(boost::bind(&CharaTask::fn_8016EB48, mOwner, false, false, false),
-                              boost::bind(&CharaTask::fn_80164454, mOwner, mUnk18, mOwner, mOwner, 0));
+                              boost::bind(&CharaTask::ExplodeSkill, mOwner, mUnk18, mOwner, mOwner, 0));
     }
     return boost::bind(&CharaTask::SetControlMode, mOwner, mOwner->mPrevCtrlMode);
 }
@@ -1411,7 +1411,7 @@ ControlCliffhangZanGurg::ControlCliffhangZanGurg(CharaTask* owner, const atn::Ve
         mOwner->SetCrouch(0);
     }
     if (mOwner->GetHide()) {
-        mOwner->fn_801539E0();
+        mOwner->EndHide();
     }
     if (mOwner->GetGuard()) {
         mOwner->SetGuard(0);
@@ -1515,7 +1515,7 @@ ControlStickZanGurgStand::ControlStickZanGurgStand(CharaTask* owner, const atn::
         mOwner->SetCrouch(0);
     }
     if (mOwner->GetHide()) {
-        mOwner->fn_801539E0();
+        mOwner->EndHide();
     }
     if (mOwner->GetGuard()) {
         mOwner->SetGuard(0);

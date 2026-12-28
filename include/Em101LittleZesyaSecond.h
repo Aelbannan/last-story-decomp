@@ -29,13 +29,13 @@ public:
     virtual int GetOverrideAttackBonus(int a, const CharaTask* b) const;  // slot 40 0x802627E8
 
     // Methods, by address. Real names are not known.
-    void fn_80260324();  // reads the parameter file
-    void fn_80261078();  // selects the next action
-    void fn_80261948();  // waiting and attacking
-    void fn_80261A50();  // action mode 6: light swords
-    void fn_80261DC0();  // action mode 11: charged slash with its own camera
-    void fn_802620A8();  // defeated: starts action mode 2
-    void fn_802621D4(atn::Vector3& position, float& angle);  // position and direction to appear at
+    void ReadParameter();  // 0x80260324, name descriptive: reads the parameter file
+    void SelectAction();  // 0x80261078, name descriptive: selects the next action
+    void UpdateNormalAttack();  // 0x80261948, name descriptive: waiting and attacking
+    void UpdateLightSword();  // 0x80261A50, name descriptive: action mode 6: light swords
+    void UpdateChargeSlash();  // 0x80261DC0, name descriptive: action mode 11: charged slash with its own camera
+    void StartDefeat();  // 0x802620A8, name descriptive: defeated: starts action mode 2
+    void GetAppearPosition(atn::Vector3& position, float& angle);  // 0x802621D4, name descriptive: position and direction to appear at
 
     atn::LH_Binary mParamFile;      // +0x14B0, constructed at 0x8025FE98
     CharaTask* mTarget;             // +0x14B8, target, copied from mAIData every frame

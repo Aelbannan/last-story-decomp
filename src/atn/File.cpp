@@ -17,7 +17,7 @@ static const char* const s_langNames[] = {"_jp", "_en", "_de", "_fr", "_es", "_i
 static int s_lang;
 static int s_subLang;
 
-void fn_8006A950(char* path) {
+void ReplaceBackslashes(char* path) {
     unsigned int length = strlen(path);
     for (unsigned int i = 0; i < length; i++) {
         if (path[i] == '\\') {
@@ -35,16 +35,16 @@ void ConvertPathChar(std::string& path) {
 }
 
 bool FileExist(const char* name) {
-    std::string path = fn_8006AB54(name);
-    if (Loader::sInstance != 0 && Loader::sInstance->fn_8046F4D4(path.c_str())) {
+    std::string path = GetFilePath(name);
+    if (Loader::sInstance != 0 && Loader::sInstance->ExistsInFileSystem(path.c_str())) {
         return true;
     }
     ConvertPathChar(path);
     return DVDConvertPathToEntrynum(path.c_str()) != -1;
 }
 
-std::string fn_8006AB54(const char* name) {
-    return fn_8046CC90(name);
+std::string GetFilePath(const char* name) {
+    return FindFilePath(name);
 }
 
 std::string FileGetExtension(const std::string& path) {
@@ -97,7 +97,7 @@ std::string FileGetNameWithoutExtension(const std::string& path) {
     return path;
 }
 
-const char* fn_8006B404(char* path) {
+const char* ReplaceLanguageName(char* path) {
     char* found = strstr(path, s_langNames[LANG_NUM]);
     if (found != 0) {
         strncpy(found, s_langNames[s_lang], 3);
@@ -106,22 +106,22 @@ const char* fn_8006B404(char* path) {
     return path;
 }
 
-std::string fn_8006B46C(const std::string& path) {
+std::string GetLanguagePath(const std::string& path) {
     char buffer[0x100];
     strcpy(buffer, path.c_str());
-    fn_8006B404(buffer);
+    ReplaceLanguageName(buffer);
     return std::string(buffer);
 }
 
-std::string fn_8006B53C(const std::string& path) {
+std::string GetSubLanguagePath(const std::string& path) {
     int lang = s_lang;
-    fn_8006BA54(s_subLang);
-    std::string result = fn_8006B46C(path);
-    fn_8006BA54(lang);
+    SetLanguage(s_subLang);
+    std::string result = GetLanguagePath(path);
+    SetLanguage(lang);
     return result;
 }
 
-std::string fn_8006B594(const std::string& path) {
+std::string RemoveLanguageDirectory(const std::string& path) {
     std::string result = path;
     std::string directory = s_langNames[s_lang];
     directory += ".";
@@ -152,17 +152,17 @@ const char* GetLangTypeStr() {
     return s_langNames[s_lang] + 1;
 }
 
-void fn_8006BA54(int lang) {
+void SetLanguage(int lang) {
     if (0 <= lang && lang < LANG_NUM) {
         s_lang = lang;
     }
 }
 
-int fn_8006BA6C() {
+int GetSubLanguage() {
     return s_subLang;
 }
 
-void fn_8006BA74(int lang) {
+void SetSubLanguage(int lang) {
     if (0 <= lang && lang < LANG_NUM) {
         s_subLang = lang;
     }
@@ -315,7 +315,7 @@ int GetFileList(FileList& list, const char* path, const char* extension, unsigne
         }
     }
     if (Loader::sInstance != 0) {
-        count += Loader::sInstance->fn_8046F544(&list, path, extension, flags);
+        count += Loader::sInstance->ListFileSystem(&list, path, extension, flags);
     }
     return count;
 }

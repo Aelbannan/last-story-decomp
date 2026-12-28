@@ -62,7 +62,7 @@ bool MapPartsArea::Query() {
     if (mUnk64 != 0) {
         int isLoaded = 1;
         for (int i = 0; i < mAreas.size(); i++) {
-            if (mAreas[i]->mScene.fn_800C2108()) {
+            if (mAreas[i]->mScene.IsLoading()) {
                 isLoaded = 0;
             }
         }
@@ -208,7 +208,7 @@ void MapPartsArea::ParseScene(atn::Scene* scene, atn::CsvTab& csv) {
             float z = atn::atof(csv.GetNextCell());
             float radius = atn::atof(csv.GetNextCell());
             atn::Light light;
-            light.fn_800791B4(atn::Vector3(x, y, z), radius, atn::Color(r, g, b, a));
+            light.SetPoint(atn::Vector3(x, y, z), radius, atn::Color(r, g, b, a));
             scene->AddLight(light);
         } else if (strcmp(type, "SPOT") == 0) {
             float r = atn::atof(csv.GetNextCell());
@@ -224,8 +224,8 @@ void MapPartsArea::ParseScene(atn::Scene* scene, atn::CsvTab& csv) {
             float radius = atn::atof(csv.GetNextCell());
             float angle = atn::atof(csv.GetNextCell());
             atn::Light light;
-            light.fn_80079210(atn::Vector3(x, y, z), atn::Vector3(directionX, directionY, directionZ), radius, angle,
-                              atn::Color(r, g, b, a));
+            light.SetSpot(atn::Vector3(x, y, z), atn::Vector3(directionX, directionY, directionZ), radius, angle,
+                          atn::Color(r, g, b, a));
             scene->AddLight(light);
         } else if (strcmp(type, "KEY") == 0) {
             float r = atn::atof(csv.GetNextCell());
@@ -255,7 +255,7 @@ void MapPartsArea::ParseScene(atn::Scene* scene, atn::CsvTab& csv) {
         if (strcmp(csv.GetNextCell(), "OFF") == 0) {
             scene->mReflect = 0;
         }
-        scene->fn_800C2C20(plane);
+        scene->SetReflectPlane(plane);
     } else if (strcmp(word, "GODRAY") == 0) {
         atn::RenderConfig::GodRay godRay;
         godRay.fn_800BB6C0(csv);
@@ -316,7 +316,7 @@ void MapPartsArea::fn_80494354() {
             data.mBoxes.push_back(box);
             data.mScene.GetFog() = atn::RenderManager::Order()->fn_804923AC()->GetFog();
             data.mScene.GetAmbientLight() = atn::RenderManager::Order()->fn_804923AC()->GetAmbientLight();
-            data.mScene.AddLight(*atn::RenderManager::Order()->fn_804848C4());
+            data.mScene.AddLight(*atn::RenderManager::Order()->GetFirstLight());
             data.mEffConfig = 0;
             data.mRain = 0;
             mAreas.push_back(newArea);
@@ -432,13 +432,13 @@ void MapPartsArea::Slot5(atn::MindowsFolder* folder) {
             areaFolder->AddVector3("Box Min", &box.mMin, -1000000.0f, 1000000.0f, 1.0f, 0, 0);
             areaFolder->AddVector3("Box Max", &box.mMax, -1000000.0f, 1000000.0f, 1.0f, 0, 0);
         }
-        for (int j = 0; j < mAreas[i]->mScene.fn_800C23E8(); j++) {
+        for (int j = 0; j < mAreas[i]->mScene.GetLightNum(); j++) {
             char name[0x100];
             sprintf(name, "Light %d", j);
             atn::MindowsFolder* child = areaFolder->AddFolder(name);
-            mAreas[i]->mScene.GetLight(j)->fn_80079BC8(child);
+            mAreas[i]->mScene.GetLight(j)->AddMindows(child);
         }
-        mAreas[i]->mScene.fn_800C2E30(areaFolder);
+        mAreas[i]->mScene.AddReflectMindows(areaFolder);
     }
 }
 
@@ -447,7 +447,7 @@ void MapPartsArea::LoopExecute() {
         atn::Scene& scene = mAreas[i]->mScene;
         atn::Vector2 speed = atn::RenderConfig::instance_->GetCloudSpeed();  // not used, but the game reads it
         if (scene.GetUnk074() != 0 && scene.mCloudMapOverride == 0) {
-            scene.GetUnk074()->fn_800C18BC();
+            scene.GetUnk074()->Update();
         }
     }
 }
@@ -460,7 +460,7 @@ void MapPartsArea::Draw() {
             unsigned int j = 0;
             if (!area->mBoxes.empty()) {
                 for (; j < area->mBoxes.size(); j++) {
-                    area->mBoxes[j].fn_8006FE08(area->mScene.mAmbient.ToArgb());
+                    area->mBoxes[j].DrawEdges(area->mScene.mAmbient.ToArgb());
                 }
             }
             for (j = 0; j < area->mCylinders.size(); j++) {
@@ -469,7 +469,7 @@ void MapPartsArea::Draw() {
                                                          cylinder.mPosition.z, 0.0f, cylinder.mRadius,
                                                          cylinder.mHeight, 16, 0xFFFFFFFF);
             }
-            area->mScene.fn_800C2D88();
+            area->mScene.DrawLights();
         }
     }
 }
@@ -481,7 +481,7 @@ atn::AABB MapPartsArea::Slot7(atn::AABBTree* tree) {
     for (unsigned int i = 0; i < mAreas.size(); i++) {
         MapArea* area = mAreas[i];
         for (unsigned int j = 0; j < area->mBoxes.size(); j++) {
-            box = area->mBoxes[j].fn_80070C98(box);
+            box = area->mBoxes[j].GetUnion(box);
         }
     }
     return box;
@@ -490,7 +490,7 @@ atn::AABB MapPartsArea::Slot7(atn::AABBTree* tree) {
 MapArea* MapPartsArea::fn_804962B0(const atn::Sphere& sphere) {
     for (std::vector<MapArea*>::iterator it = mAreas.begin(); it != mAreas.end(); ++it) {
         for (unsigned int i = 0; i < (*it)->mBoxes.size(); i++) {
-            if ((*it)->mBoxes[i].fn_800709F4(sphere)) {
+            if ((*it)->mBoxes[i].IsCenterInside(sphere)) {
                 return *it;
             }
         }

@@ -173,8 +173,8 @@ void NewStaffRoll::Draw() {
                         break;
                 }
                 atn::DrawHelper::instance_->mUnkA0 = 0x13;
-                atn::DrawHelper::instance_->fn_8005E7F4(x, y, -1.05f, texW, texH, 0.0f, 0.0f, 1.0f, 1.0f, 0xFFFFFFFF,
-                                                        0, &mUnk7C);
+                atn::DrawHelper::instance_->DrawD2UVWholeMask(x, y, -1.05f, texW, texH, 0.0f, 0.0f, 1.0f, 1.0f,
+                                                              0xFFFFFFFF, 0, &mUnk7C);
                 atn::DrawHelper::instance_->mUnkA0 = 0x12;
             } else {
                 float textW =

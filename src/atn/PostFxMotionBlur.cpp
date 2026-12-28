@@ -17,10 +17,10 @@ PostFxMotionBlur::PostFxMotionBlur()
     for (int i = 0; i < 4; i++) {
         mBuffers[i] = 0;
     }
-    fn_800AFEBC(2);
+    CreateFrames(2);
 }
 
-void PostFxMotionBlur::fn_800AFEBC(int divisor) {
+void PostFxMotionBlur::CreateFrames(int divisor) {
     if (mDivisor == divisor) {
         return;
     }
@@ -127,14 +127,14 @@ void PostFxMotionBlur::Render(RenderManager* render) {
     GraphicsDevice::instance_->ResetViewport();
     GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_ZERO, GX_LO_COPY);
     Color color(weights[0], weights[0], weights[0], 1.0f);
-    RenderManager::instance_->fn_800BFC18(0.0f, 0.0f, color);
+    RenderManager::instance_->DrawScreenQuad(0.0f, 0.0f, color);
     GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_ONE, GX_LO_COPY);
     for (int i = 0; i < mFrameNum; i++) {
         color.r = weights[i + 1];
         color.g = weights[i + 1];
         color.b = weights[i + 1];
         GraphicsDevice::instance_->LoadTexObj(&mFrames[(mFrameNo - i + 4) % 4], 0);
-        RenderManager::instance_->fn_800BFC18(0.0f, 0.0f, color);
+        RenderManager::instance_->DrawScreenQuad(0.0f, 0.0f, color);
     }
 
     if (RenderConfig::Order()->GetMotionBlur().mDebug != 0) {

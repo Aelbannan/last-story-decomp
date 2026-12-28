@@ -39,8 +39,8 @@ public:
 private:
     int GetNearestPoint(const CharaTask* chara) const;
     void SetCharaMotion(int index, int motionNo, float frame, int loop, float blend);  // removed by the linker, see the source
-    CharaTask* fn_8042917C(CharaTask* exclude);  // 0x8042917C
-    void fn_8042952C(int state);                 // 0x8042952C
+    CharaTask* FindNpc(CharaTask* exclude);      // 0x8042917C, name descriptive
+    void SetState(int state);                    // 0x8042952C, name descriptive
 
     const gs::GimmickPoint* mPoint;         // +0xF4
     CharaTask* mUnkF8[2];                   // +0xF8

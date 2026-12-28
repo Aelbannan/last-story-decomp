@@ -76,14 +76,14 @@ public:
     virtual void LoopExecute();  // slot 2, 0x8054B0A0
     virtual void Draw();         // slot 3, 0x8054B328
 
-    void fn_8054A9AC();  // 0x8054A9AC, loads the layouts
-    void fn_8054AF0C();  // 0x8054AF0C, deletes them
+    void LoadLayouts();  // 0x8054A9AC, name descriptive, loads the layouts
+    void DeleteLayouts();  // 0x8054AF0C, name descriptive, deletes them
     // Adds a text of a type. flags select the layouts, combo is the number of hits, element 0 to 6 or -1.
     void AddPopup(int type, const wchar_t* text, const atn::Vector3& position, int value, unsigned int flags,
                   int combo, bool arg6, CharaTask* attacker, CharaTask* target, int arg9, int element, int arg11);  // 0x8054D798, name descriptive
-    void fn_8054E100(Unk50& param);  // 0x8054E100, adds a text
-    void fn_8054E520();              // 0x8054E520, removes all texts
-    Layout* fn_8054E52C(const CharaTask* target, int combo);  // 0x8054E52C, takes the layout of the combo from the texts of a target
+    void AddText(Unk50& param);      // 0x8054E100, name descriptive, adds a text
+    void ClearTexts();               // 0x8054E520, name descriptive, removes all texts
+    Layout* TakeComboLayout(const CharaTask* target, int combo);  // 0x8054E52C, name descriptive, takes the layout of the combo from the texts of a target
 
 private:
     // Inlined in 0x8054D798, the names are descriptive. Null if the layout is not loaded.

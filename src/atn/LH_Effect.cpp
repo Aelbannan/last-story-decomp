@@ -26,7 +26,7 @@ LoadEffect::~LoadEffect() {
             mSub.mResults[i].mModel = 0;
         }
     }
-    fn_802396A0(&mSub);
+    FreeEffectFile(&mSub);
 }
 
 void LoadEffect::VFunc01() {
@@ -59,7 +59,7 @@ void LoadEffect::VFunc01() {
                 }
             }
         } else {
-            if (fn_80239030((EffectFile*)mBuffer, &mSub) == 0) {
+            if (ReadEffectFile((EffectFile*)mBuffer, &mSub) == 0) {
                 Clear();
                 SetState(4);
             }
@@ -67,7 +67,7 @@ void LoadEffect::VFunc01() {
             std::string directory = FileGetBranchPath(GetName());
             for (unsigned int i = 0; i < mSub.mCount; i++) {
                 EffectEntry* entry = &mSub.mEntries[i];
-                eff::fn_8022D754(entry);
+                eff::InitTextureAnimation(entry);
                 std::string path = directory + "/" + entry->mName;
                 if (entry->mType104 == 1) {
                     ModelBase* model = new (MEMORY_TAG_7, "", "", 0) ModelBase(ModelBase::ATTRIBUTE_2000000 | ModelBase::ATTRIBUTE_1);

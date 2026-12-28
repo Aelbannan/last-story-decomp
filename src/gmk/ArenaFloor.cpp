@@ -115,14 +115,14 @@ void ArenaFloor::LoopExecute() {
     }
     if (mState == 3 || mState == 5) {
         float step = atn::RenderConfig::instance_->mFrameSpeed;
-        fn_8041E480(1.0f - mUnk108 / mUnk104);
+        MovePieces(1.0f - mUnk108 / mUnk104);
         if (mState == 3) {
             mUnk108 += step;
             if (mUnk108 >= mUnk104) {
                 mUnk108 = mUnk104;
                 ScriptParam param(4);
                 ScriptTrigger(&param);
-                fn_8041E7E4(1);
+                StartMapGimmicks(1);
             }
         } else {
             mUnk108 -= step;
@@ -135,7 +135,7 @@ void ArenaFloor::LoopExecute() {
     }
 }
 
-void ArenaFloor::fn_8041E480(float rate) {
+void ArenaFloor::MovePieces(float rate) {
     for (unsigned int i = 0; i < mPieces.size(); i++) {
         Piece& piece = mPieces[i];
         switch (piece.mType) {
@@ -159,7 +159,7 @@ void ArenaFloor::fn_8041E480(float rate) {
     }
 }
 
-void ArenaFloor::fn_8041E7E4(int start) {
+void ArenaFloor::StartMapGimmicks(int start) {
     if (start != 0) {
         MapPartsBase* part = mMapTask->mParts;
         while (part != 0) {
@@ -223,18 +223,18 @@ int ArenaFloor::ScriptTrigger(ScriptParam* param) {
     case 2:
     case 3:
         mUnk108 = 0.0f;
-        fn_8041E480(1.0f);
-        fn_8041E7E4(0);
+        MovePieces(1.0f);
+        StartMapGimmicks(0);
         break;
     case 4:
         mUnk108 = mUnk104;
-        fn_8041E480(0.0f);
-        fn_8041E7E4(1);
+        MovePieces(0.0f);
+        StartMapGimmicks(1);
         break;
     case 5:
         mUnk108 = mUnk104;
-        fn_8041E480(0.0f);
-        fn_8041E7E4(0);
+        MovePieces(0.0f);
+        StartMapGimmicks(0);
         break;
     }
     return mState;

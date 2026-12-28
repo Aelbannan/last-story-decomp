@@ -14,7 +14,7 @@ static const char* const sFileName = "/boot/arrow_set.csv";
 static ArrowSet* sArrowSets;
 static int sArrowSetNum;
 
-void fn_80207310() {
+void LoadArrowSet() {
     if (sArrowSets != 0) {
         return;
     }
@@ -55,7 +55,7 @@ void fn_80207310() {
     atn::Loader::sInstance->FreeFile(data);
 }
 
-const ArrowSet* fn_8020787C(int id) {
+const ArrowSet* GetArrowSet(int id) {
     for (int i = 0; i < sArrowSetNum; i++) {
         if (id == sArrowSets[i].mId) {
             return &sArrowSets[i];

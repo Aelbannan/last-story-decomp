@@ -51,16 +51,16 @@ public:
     virtual void vfunc64();                               // slot 64 0x8030F564
     virtual int vfunc65(AttackInfo& info);               // slot 65 0x8030E26C
 
-    // Names unknown.
-    void fn_8030DEB0(const char* text, unsigned int size);  // reads the settings
-    bool fn_8030E490() const;                               // has it taken mDamageCountMax hits
-    void fn_8030E4AC();                                     // action mode 13 (down)
-    void fn_8030E530();                                     // gets up again
-    void fn_8030E5C8();                                     // clears the attack count of all servants of the master
-    void fn_8030F380();                                     // appears and disappears
-    int fn_8030FEAC(float radius);                          // number of enemies of this servant in the radius
-    void fn_8030FFF0();                                     // starts the effect of the breath attack
-    void fn_80310084();                                     // stops it
+    // Names unknown or descriptive.
+    void ReadParameter(const char* text, unsigned int size);  // 0x8030DEB0, name descriptive: reads the settings
+    bool IsDamageCountMax() const;                          // 0x8030E490, name descriptive: has it taken mDamageCountMax hits
+    void StartDownMode();                                   // 0x8030E4AC, name descriptive: action mode 13 (down)
+    void RecoverFromDown();                                 // 0x8030E530, name descriptive: gets up again
+    void ClearAttackCounts();                               // 0x8030E5C8, name descriptive: clears the attack count of all servants of the master
+    void UpdateVisible();                                   // 0x8030F380, name descriptive: appears and disappears
+    int CountEnemiesInRange(float radius);                  // 0x8030FEAC, name descriptive: number of enemies of this servant in the radius
+    void StartBreathEffect();                               // 0x8030FFF0, name descriptive: starts the effect of the breath attack
+    void StopBreathEffect();                                // 0x80310084, name descriptive: stops it
 
     Em006DarkMaster* mMaster;   // +0x14D4, master, found by Query
     int mVisible;                    // +0x14D8, is it visible (0x8030F380)

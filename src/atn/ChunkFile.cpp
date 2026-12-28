@@ -1,5 +1,5 @@
 // The name of the original file is not known. The callback of ChunkFile and CalcCurveValue are in one file: the weak function
-// of the callback (0x80472340) follows CalcCurveValue, and its constant (0x8078FBE0) stands before the one of fn_80471FD0.
+// of the callback (0x80472340) follows CalcCurveValue, and its constant (0x8078FBE0) stands before the one of HermitePS.
 #include "atn/ChunkFile.h"
 
 #include "atn/ModelChunk.h"
@@ -108,7 +108,7 @@ inline void ChunkFile::FixOccluderPart(OccluderChunk::Part* part) {
 
 ChunkFile::ChunkFile() : mBuffer(0) {}
 
-void ChunkFile::fn_804714B0(char* buffer, unsigned int size, Callback callback, void* arg) {
+void ChunkFile::Fix(char* buffer, unsigned int size, Callback callback, void* arg) {
     mBuffer = buffer;
     ChunkHeader* file = (ChunkHeader*)buffer;
     if (file->mType != 'fixd') {
@@ -118,7 +118,7 @@ void ChunkFile::fn_804714B0(char* buffer, unsigned int size, Callback callback, 
             if ((unsigned int)chunk % 16 != 0) {
                 chunk += (16 - (unsigned int)chunk) % 16;
             }
-            char* next = fn_804716B8((const ChunkHeader*)chunk, chunk);
+            char* next = FixSection((const ChunkHeader*)chunk, chunk);
             if (callback) {
                 callback(arg, (const ChunkHeader*)chunk, chunk);
             }
@@ -128,10 +128,10 @@ void ChunkFile::fn_804714B0(char* buffer, unsigned int size, Callback callback, 
     }
 }
 
-char* ChunkFile::fn_804716B8(const ChunkHeader* header, char* data) {
+char* ChunkFile::FixSection(const ChunkHeader* header, char* data) {
     switch (header->mType) {
     case 'modl':
-        fn_80470CC0(header, (ModelChunk*)data);
+        FixModel(header, (ModelChunk*)data);
         break;
     case 'strm':
         FixVertices((VertexChunk*)data);
@@ -140,10 +140,10 @@ char* ChunkFile::fn_804716B8(const ChunkHeader* header, char* data) {
         FixVertexLayout((VertexLayout*)data);
         break;
     case 'mtrx':
-        fn_80470FA4(header, (MatrixPalette*)data);
+        FixMatrixPalette(header, (MatrixPalette*)data);
         break;
     case 'mesh':
-        fn_80471078(header, (MeshChunk*)data);
+        FixMesh(header, (MeshChunk*)data);
         break;
     case 'subm':
         FixSubMesh((SubMeshChunk*)data);
@@ -155,10 +155,10 @@ char* ChunkFile::fn_804716B8(const ChunkHeader* header, char* data) {
         FixNode((NodeChunk*)data);
         break;
     case 'data':
-        fn_804711B0(header, (UserDataChunk*)data);
+        FixUserData(header, (UserDataChunk*)data);
         break;
     case 'matr':
-        fn_8047123C(header, (MaterialChunk*)data);
+        FixMaterial(header, (MaterialChunk*)data);
         break;
     case 'tmap':
         FixTextureMap((TextureMapChunk*)data);
@@ -170,7 +170,7 @@ char* ChunkFile::fn_804716B8(const ChunkHeader* header, char* data) {
         FixMotion((MotionChunk*)data);
         break;
     case 'anmn':
-        fn_804707D4(header, (MotionNode*)data);
+        FixMotionNode(header, (MotionNode*)data);
         break;
     case 'camr':
         FixCamera((CameraChunk*)data);
@@ -182,14 +182,14 @@ char* ChunkFile::fn_804716B8(const ChunkHeader* header, char* data) {
         FixLight((LightChunk*)data);
         break;
     case 'scen':
-        fn_804708AC(header, (SceneChunk*)data);
+        FixScene(header, (SceneChunk*)data);
         break;
     case 'text':
         FixTexture((TextureChunk*)data);
         break;
     case 'loct':
     case 'locs':
-        fn_80470A54(header, (LocatorFile*)data);
+        FixLocatorFile(header, (LocatorFile*)data);
         break;
     case 'omdl':
         FixOccluder((OccluderChunk*)data);
@@ -198,7 +198,7 @@ char* ChunkFile::fn_804716B8(const ChunkHeader* header, char* data) {
         FixOccluderPart((OccluderChunk::Part*)data);
         break;
     case 'occt':
-        fn_80470C20(header, (OccluderTree*)data);
+        FixOccluderTree(header, (OccluderTree*)data);
         break;
     }
     return data + header->mSize;
@@ -236,7 +236,7 @@ static inline float ReadFrame(const short* frame) {
 
 // Hermite interpolation between two keys. basis is sUnk8078FBF0; start and end point to a value and its tangent, both in
 // the format of GQR6. An asm function: C++ cannot use GQR6 or these paired singles.
-asm float fn_80471FD0(register const short* start, register const short* end, register const float* basis,
+asm float HermitePS(register const short* start, register const short* end, register const float* basis,
                   register float frame, register float length) {
     nofralloc
     fres f11, length
@@ -339,7 +339,7 @@ float CalcCurveValue(const MotionCurve* curve, short* lastKey, float frame) {
     const HermiteKey* b = &keys[next];
     float start = ReadFrame(&a->mFrame);
     float end = ReadFrame(&b->mFrame);
-    return fn_80471FD0(&a->mValue, &b->mValue, sUnk8078FBF0, frame - start, end - start);
+    return HermitePS(&a->mValue, &b->mValue, sUnk8078FBF0, frame - start, end - start);
 }
 
 }  // namespace atn

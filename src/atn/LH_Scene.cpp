@@ -13,7 +13,7 @@ void LoadScene::VFunc01() {
     if (mState == 2) {
         SetState(3);
         ChunkFile file;
-        file.fn_804714B0(mBuffer, mBufferSize, ChunkFile::Callback(), 0);
+        file.Fix(mBuffer, mBufferSize, ChunkFile::Callback(), 0);
         fn_804778DC(GetFirstChunk<SceneChunk>(mBuffer));
     }
 }

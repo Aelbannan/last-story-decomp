@@ -73,25 +73,25 @@ public:
     virtual float GetKagenuiCameraAddScale() const { return 0.7f; }  // slot 53 0x802DDC2C
     virtual void vfunc57();                               // slot 57 0x802DBE04
 
-    void fn_802DA174();          // carries out mBattleState
-    void fn_802DA718();          // action 8: attacks the place of the target
-    void fn_802DAA38();          // action 9: absorbs the characters of mAbsorbCharas
-    void fn_802DB2D0();          // action 10: calls other enemies
-    void fn_802DB534();          // action 12: fires the laser
-    void fn_802DB7C8();          // action 13: charges the thunder
-    void fn_802DBA3C();          // action 14: thunder
-    void fn_802DBC68();          // action 15: is hit by a thrust
-    void fn_802DBE70(int type);  // appears
-    void fn_802DC014();          // disappears
-    void fn_802DC1C0();          // starts action 11, which charges the laser
-    void fn_802DC3D0();          // starts action 12
-    void fn_802DC5B4(Em303KrakenFoot* foot);  // starts action 15
-    void fn_802DC618();          // starts the death
-    const KrakenFootOrder* fn_802DC8B0();     // next order for a foot, 0 if there is none
-    void fn_802DCA34(int type, int count);    // gives a condition to some players
-    void fn_802DD1B4(int phase);  // brings back characters of mReinforceChara
-    void fn_802DDA90();          // brings back the feet
-    void fn_802DDBB0();          // adds the values of this enemy to the debug menu
+    void UpdatePhase();          // 0x802DA174, name descriptive: carries out mBattleState
+    void UpdateShadesAttack();   // 0x802DA718, name descriptive: action 8: attacks the place of the target
+    void UpdateAbsorb();         // 0x802DAA38, name descriptive: action 9: absorbs the characters of mAbsorbCharas
+    void UpdateCallEnemies();    // 0x802DB2D0, name descriptive: action 10: calls other enemies
+    void UpdateLaser();          // 0x802DB534, name descriptive: action 12: fires the laser
+    void UpdateThunderCharge();  // 0x802DB7C8, name descriptive: action 13: charges the thunder
+    void UpdateThunder();        // 0x802DBA3C, name descriptive: action 14: thunder
+    void UpdateThrustDamage();   // 0x802DBC68, name descriptive: action 15: is hit by a thrust
+    void StartAppearAction(int type);  // 0x802DBE70, name descriptive: appears
+    void StartDisappear();       // 0x802DC014, name descriptive: disappears
+    void StartLaserCharge();     // 0x802DC1C0, name descriptive: starts action 11, which charges the laser
+    void StartLaser();           // 0x802DC3D0, name descriptive: starts action 12
+    void StartThrustDamage(Em303KrakenFoot* foot);  // 0x802DC5B4, name descriptive: starts action 15
+    void StartDeath();  // 0x802DC618, name descriptive: starts the death
+    const KrakenFootOrder* GetNextFootOrder();  // 0x802DC8B0, name descriptive: next order for a foot, 0 if there is none
+    void GivePlayersCondition(int type, int count);  // 0x802DCA34, name descriptive: gives a condition to some players
+    void ReviveReinforcements(int phase);  // 0x802DD1B4, name descriptive: brings back characters of mReinforceChara
+    void ReviveFeet();           // 0x802DDA90, name descriptive: brings back the feet
+    void CreateMindows();        // 0x802DDBB0, name descriptive: adds the values of this enemy to the debug menu
 
     // Inlined at every use, names descriptive.
     void ResetAction();

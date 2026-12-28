@@ -25,7 +25,7 @@ ControlMountle::ControlMountle(CharaTask* owner, const atn::Vector3& a, float b)
     mOwner->SetRotation(atn::GetRotationFromDirection(a));
     mUnk14 = mOwner->GetPosition();
     if (mOwner->GetHide() != 0) {
-        mOwner->fn_801539E0();
+        mOwner->EndHide();
     }
     model->SetUnk34C(1);
     model->SetUnk20(0, 1.0f);
@@ -166,7 +166,7 @@ int ControlGuardMountle::VFunc01() {
         mUnk24 += Config::instance_->GetGravity() * atn::RenderConfig::instance_->GetFrameStep();
         move.y = mUnk24 - 1.0f;
         atn::Vector3 before(mOwner->GetPosition());
-        atn::Sphere sphere = mOwner->fn_80176548(mOwner->GetPosition());
+        atn::Sphere sphere = mOwner->GetColliSphere(mOwner->GetPosition());
         unsigned int mask = mOwner->GetColliMask();
         int isHit = atn::ColliList::GetInstance()->FindSphereHit(&entry, sphere.mCenter, move, sphere.mRadius, mask,
                                                mOwner->GetColliCapsule(), 0);
@@ -392,7 +392,7 @@ atn::Vector3 ControlJump::VFunc03() const { return mOwner->GetPosition(); }
 boost::function<void()> ControlJump::VFunc02() const {
     if (mUnk31) {
         if (mOwner->GetPosition().y >= 90.0f) {
-            return boost::bind(&CharaTask::fn_801591E8, mOwner, mOwner->GetFront());
+            return boost::bind(&CharaTask::StartWallUp, mOwner, mOwner->GetFront());
         }
         return boost::bind(&CharaTask::SetProgramControl, mOwner,
                            new (MEMORY_TAG_0, "", "", 0) ControlWallMountle(mOwner, mUnk08, mUnk20, 1));

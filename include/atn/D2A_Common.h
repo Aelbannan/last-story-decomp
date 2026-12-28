@@ -48,10 +48,10 @@ public:
     void SetParent(D2A_Common* parent);
     int CheckRange() const;
     void Noop();
-    // 0x801ED928: placement and color of the part on the screen, with those of its parents
-    void fn_801ED928(D2ARect* rect, Color* color, D2AParam* param, D2AOutTransform* transform);
-    // Adds the parts of this object to the lists of mData; called by the Slot1 overrides. The name is unknown.
-    void fn_801EC784();  // 0x801EC784
+    // 0x801ED928, name descriptive: placement and color of the part on the screen, with those of its parents
+    void CalcPlacement(D2ARect* rect, Color* color, D2AParam* param, D2AOutTransform* transform);
+    // Adds the parts of this object to the lists of mData; called by the Slot1 overrides. The name is descriptive.
+    void AddVariables();  // 0x801EC784
 
     unsigned int GetCrc() const { return mField04; }  // inlined in 0x804A660C, name descriptive
 

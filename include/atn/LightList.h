@@ -24,16 +24,16 @@ struct NearLights {
 // Lights that are added to those of the scene, sizeof 0xC (0x8007A100). The name is descriptive.
 class LightList {
 public:
-    static void fn_8007A100();  // 0x8007A100: creates lbl_8087EEF8
+    static void CreateInstance();  // 0x8007A100, name descriptive: creates lbl_8087EEF8
 
     // Inlined in 0x80485028; the name is descriptive.
     void Add(Light light) { mLights.push_back(light); }
 
-    void fn_8007A154(int index);  // 0x8007A154: removes one
+    void Remove(int index);  // 0x8007A154, name descriptive: removes one
     // The most important lights of the list, for an object or for all. Both take the first four.
-    NearLights fn_8007A36C(Vector3 center, float radius, const Scene* scene);  // 0x8007A36C
-    NearLights fn_8007A41C();                                                  // 0x8007A41C
-    void fn_8007A4CC();  // 0x8007A4CC: draws them for the debug menu
+    NearLights FindNearLights(Vector3 center, float radius, const Scene* scene);  // 0x8007A36C, name descriptive
+    NearLights FindNearLights();                                               // 0x8007A41C, name descriptive
+    void DrawDebug();  // 0x8007A4CC, name descriptive: draws them for the debug menu
 
     std::vector<Light> mLights;  // +0x00
 };

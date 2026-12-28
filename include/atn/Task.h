@@ -36,12 +36,12 @@ public:
     void SetTaskPause(int pause);
 
     // The names of these are unknown.
-    void fn_800D2494();            // runs Query() and LoopExecute() of all tasks below the root
-    void fn_800D2AD8();            // runs Draw() of all tasks below the root
-    void fn_800D2D7C();            // destroys the tasks that got DeleteTask() below the root
-    void fn_800D3F28(Task* task);  // this gets DeleteCallBack(task); with 0 this forgets its own receiver
-    void fn_800D4558();            // FreezeTask() for all tasks below this one
-    void fn_800D4DB8();            // MeltTask() for all tasks below this one
+    void ExecuteRoot();            // 0x800D2494, name descriptive: runs Query() and LoopExecute() of all tasks below the root
+    void DrawRoot();               // 0x800D2AD8, name descriptive: runs Draw() of all tasks below the root
+    void DestroyDeletedRoot();     // 0x800D2D7C, name descriptive: destroys the tasks that got DeleteTask() below the root
+    void SetDeleteCallBack(Task* task);  // 0x800D3F28, name descriptive: this gets DeleteCallBack(task); with 0 this forgets its own receiver
+    void FreezeChildTasks();       // 0x800D4558, name descriptive: FreezeTask() for all tasks below this one
+    void MeltChildTasks();         // 0x800D4DB8, name descriptive: MeltTask() for all tasks below this one
     unsigned int GetFlags() const { return mFlags; }
     Task* GetRoot() const { return mRoot; }  // inlined in 0x801F64D0, name descriptive
     Task* GetFirstChild() const { return mFirstChild; }
@@ -81,17 +81,17 @@ protected:
         }
     }
 
-    void fn_800D1D94(Task* parent);  // initialization
-    void fn_800D2398();              // runs the delete callback and destroys this task
-    void fn_800D26A4();              // Query() for the tasks below a paused task
-    void fn_800D2868();              // Query() and LoopExecute() for the tasks below
-    void fn_800D2C50();              // Draw() for the tasks below
-    void fn_800D32B8();              // destroys the tasks below that got DeleteTask()
-    void fn_800D37B8();              // destroys all tasks below
-    void fn_800D3B74();              // destroys this task, the next ones and all below them
-    bool fn_800D4280();              // are this task, the next ones and all below them queried
-    void fn_800D498C();              // FreezeTask() for the same tasks
-    void fn_800D51EC();              // MeltTask() for the same tasks
+    void Init(Task* parent);         // 0x800D1D94, name descriptive: initialization
+    void Destroy();                  // 0x800D2398, name descriptive: runs the delete callback and destroys this task
+    void QueryChildren();            // 0x800D26A4, name descriptive: Query() for the tasks below a paused task
+    void ExecuteChildren();          // 0x800D2868, name descriptive: Query() and LoopExecute() for the tasks below
+    void DrawChildren();             // 0x800D2C50, name descriptive: Draw() for the tasks below
+    void DestroyDeletedChildren();   // 0x800D32B8, name descriptive: destroys the tasks below that got DeleteTask()
+    void DestroyChildren();          // 0x800D37B8, name descriptive: destroys all tasks below
+    void DestroySiblings();          // 0x800D3B74, name descriptive: destroys this task, the next ones and all below them
+    bool IsQueriedAll();             // 0x800D4280, name descriptive: are this task, the next ones and all below them queried
+    void FreezeSiblingTasks();       // 0x800D498C, name descriptive: FreezeTask() for the same tasks
+    void MeltSiblingTasks();         // 0x800D51EC, name descriptive: MeltTask() for the same tasks
 
     Task* mFirstChild;   // +0x18
     Task* mNextSibling;  // +0x1C

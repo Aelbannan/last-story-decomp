@@ -28,7 +28,7 @@ public:
         int mUnk20;               // +0x20, 1 if mIsOwned or any required material is owned
     };
 
-    static ShopColor* fn_80586DB4(atn::Task* parent, int arg1, int arg2);  // 0x80586DB4, creates lbl_8087F9D0
+    static ShopColor* CreateInstance(atn::Task* parent, int arg1, int arg2);  // 0x80586DB4, name descriptive, creates lbl_8087F9D0
 
     ShopColor(atn::Task* parent, int arg1, int arg2);
     virtual ~ShopColor();                                     // slot 0, 0x80586FD0
@@ -41,11 +41,11 @@ public:
     virtual int GetShopType();                                // slot 13, 0x80588680
 
 private:
-    void fn_80587D14();                  // 0x80587D14: state 4, top menu choice
-    void fn_80587E40();                  // 0x80587E40: state 7, color list choice
-    int fn_80588008(Unk25BBC* entry);    // 0x80588008: checks requirements and crafts color, returns error message or 0
-    void fn_805880F4();                  // 0x805880F4: draws the color list
-    void fn_805883DC(Unk25BBC* entry);   // 0x805883DC: draws required materials and help
+    void UpdateTopMenu();                // 0x80587D14, name descriptive: state 4, top menu choice
+    void UpdateColorList();              // 0x80587E40, name descriptive: state 7, color list choice
+    int MakeColor(Unk25BBC* entry);      // 0x80588008, name descriptive: checks requirements and crafts color, returns error message or 0
+    void DrawColorList();                // 0x805880F4, name descriptive: draws the color list
+    void DrawMaterials(Unk25BBC* entry);  // 0x805883DC, name descriptive: draws required materials and help
 
 public:
     atn::D2A_Task* mColorInfo;        // +0x25B68, /data/d2anime/camp_info.d2a

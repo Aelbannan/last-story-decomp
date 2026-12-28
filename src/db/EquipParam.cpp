@@ -31,7 +31,7 @@ enum {
     NUM_FREE_ARMORS = 0x80
 };
 
-void fn_8020DF88() {
+void LoadEquipParam() {
     int size = 0;
     char* data = atn::Loader::sInstance->ReadFile(sFileName, &size, 0x20);
     atn::Csv csv(data, size);
@@ -160,10 +160,10 @@ void fn_8020DF88() {
         sArmors[index].mNumber = -1;
     }
     atn::Loader::sInstance->FreeFile(data);
-    fn_8020EB0C();
+    LoadEquipParamText();
 }
 
-void fn_8020EB0C() {
+void LoadEquipParamText() {
     if (sArmors == 0) {
         return;
     }
@@ -232,7 +232,7 @@ EquipParam* GetEquipParamByIndex(int index) {
 
 }  // namespace db
 
-int fn_8020EE8C(const char* name) {
+int GetArmorSlotFromName(const char* name) {
     for (int i = 0; i < 5; i++) {
         if (strncmp(sArmorSlots[i], name, 2) == 0) {
             return i;
@@ -270,7 +270,7 @@ EquipParam* GetArmorByItemId(int id) {
 
 }  // namespace db
 
-int fn_8020F064(const char* name) {
+int GetArmorTypeFromName(const char* name) {
     for (int i = 0; i < 11; i++) {
         if (sArmorTypes[i] == name[0]) {
             return i;
@@ -279,7 +279,7 @@ int fn_8020F064(const char* name) {
     return -1;
 }
 
-int fn_8020F0AC(const EquipParam* armor, int player) {
+int CanEquipArmor(const EquipParam* armor, int player) {
     if (armor == 0) {
         return 0;
     }

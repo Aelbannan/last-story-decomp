@@ -34,7 +34,7 @@ static const MotionRate sMotionRate[] = {
 
 inline void ControlAttackBase::SetHitTimes() {
     atn::Model& model = *mOwner->GetModel();
-    mUnk08 = fn_802097C4(model.GetMotion(model.GetMotionNo(0))->mHandle.GetName());
+    mUnk08 = FindMotionAttack(model.GetMotion(model.GetMotionNo(0))->mHandle.GetName());
 }
 
 inline float ControlAttackBase::GetStartFrame() const {
@@ -716,7 +716,7 @@ int ControlHitBackBullet::VFunc01() {
             direction.Normalize();
             mUnk1C[i]->fn_80441E8C(direction, mOwner, target);
             if (mUnk1C[i]->GetParam().mSkill != 0) {
-                const char* name = fn_800EFF04(mUnk1C[i]->GetParam().mSkill->mEffectId);
+                const char* name = GetShotSe(mUnk1C[i]->GetParam().mSkill->mEffectId);
                 if (name != 0) {
                     atn::SE::Play(name, mUnk1C[i]->GetPosition(), 1.0f, 0, -1);
                 }
@@ -858,7 +858,7 @@ int ControlAttackLastOne::VFunc01() {
         if (mUnk24 && !mUnk25) {
             mUnk25 = true;
             if (mOwner->mType == 0 && GameBgm::instance_ != 0) {
-                GameBgm::instance_->fn_8037D49C(GameBgm::instance_->mUnkE0, 30);
+                GameBgm::instance_->SetVolume(GameBgm::instance_->mUnkE0, 30);
             }
         }
     } else if (frame >= 23.0f) {
@@ -869,7 +869,7 @@ int ControlAttackLastOne::VFunc01() {
         if (!mUnk24) {
             mUnk24 = true;
             if (mOwner->mType == 0 && GameBgm::instance_ != 0) {
-                GameBgm::instance_->fn_8037D49C(0.4f, 10);
+                GameBgm::instance_->SetVolume(0.4f, 10);
             }
         }
     } else if (frame >= 9.0f) {
@@ -913,7 +913,7 @@ int ControlAttackLastOne::VFunc01() {
 void ControlAttackLastOne::VFunc05() {
     atn::RenderConfig::instance_->mFrameSpeed = 1.0f;
     if (mUnk24 && !mUnk25 && GameBgm::instance_ != 0) {
-        GameBgm::instance_->fn_8037D49C(GameBgm::instance_->mUnkE0, 30);
+        GameBgm::instance_->SetVolume(GameBgm::instance_->mUnkE0, 30);
     }
 }
 

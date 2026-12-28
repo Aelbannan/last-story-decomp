@@ -110,10 +110,10 @@ bool Em401_01_WhiteLeoPard::Query() {
         mTurnRate = 0.1f;
         mMotionSpeeds.x = 0.4f;
         mMotionSpeeds.z = 1.0f;
-        mModel.SetNodeCallback(boost::bind(&Em401_01_WhiteLeoPard::fn_80321900, this, _1, _2));
+        mModel.SetNodeCallback(boost::bind(&Em401_01_WhiteLeoPard::NodeCallback, this, _1, _2));
         mModel.AddCallbackNode("neck");
         mModel.AddCallbackNode("waist");
-        mModel.fn_8031F2A4(boost::bind(&Em401_01_WhiteLeoPard::fn_80321724, this, _1, _2));
+        mModel.fn_8031F2A4(boost::bind(&Em401_01_WhiteLeoPard::MotionCallback, this, _1, _2));
         atn::Vector3 limit((float)M_PI / 2, 2 * (float)M_PI / 3, 0.0f);
         mSightControl.SetUnk24(limit);
         return true;
@@ -124,7 +124,7 @@ bool Em401_01_WhiteLeoPard::Query() {
 void Em401_01_WhiteLeoPard::LoopExecute() {
     mAttackWaitTimer++;
     if (!IsUnkI()) {
-        fn_8031FAA4();
+        SelectTarget();
     } else {
         GameTask::instance_->SetUnk8A0(0);
     }
@@ -138,7 +138,7 @@ void Em401_01_WhiteLeoPard::LoopExecute() {
     if (IsUnkI() && mActionMode != 2) {
         SetDead();
     }
-    fn_8031FE4C();
+    UpdateAction();
     mBodyTurn *= 0.8f;
     float difference = rotation.y + mBodyTurn - mRotation.y;
     if (fabsf(difference) > (float)M_PI / 4) {
@@ -170,7 +170,7 @@ void Em401_01_WhiteLeoPard::Draw() {
     }
 }
 
-void Em401_01_WhiteLeoPard::fn_8031FAA4() {
+void Em401_01_WhiteLeoPard::SelectTarget() {
     if (GameTask::instance_->GetLocalFlag(61) == 0) {
         if (PlayerManager::instance_->GetCharaTop()->mAttractHate) {
             mAIData.mPrevTarget = mAIData.mTarget;
@@ -182,7 +182,7 @@ void Em401_01_WhiteLeoPard::fn_8031FAA4() {
     } else {
         CharaTask* target = 0;
         for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
-            if (player->mStatus.fn_80134270() && player->mCtrlMode == 6 && player->mCtrlModeSub >= 0x1D &&
+            if (player->mStatus.IsJobMagic() && player->mCtrlMode == 6 && player->mCtrlModeSub >= 0x1D &&
                 player->mCtrlModeSub <= 0x1F) {
                 target = player;
             }
@@ -224,7 +224,7 @@ void Em401_01_WhiteLeoPard::Damaged(AttackInfo& info, int a) {
         }
         GameTask::instance_->GetLocalFlag(61);
     }
-    fn_80151448(info);
+    ApplyDamage(info);
     fn_8031FD34(info);
 }
 
@@ -244,24 +244,24 @@ void Em401_01_WhiteLeoPard::fn_8031FD34(AttackInfo& info) {
     }
 }
 
-void Em401_01_WhiteLeoPard::fn_8031FE4C() {
+void Em401_01_WhiteLeoPard::UpdateAction() {
     if (mCtrlMode == 2) {
         mCtrlMode = 4;
     }
     switch (mActionMode) {
     case 6:
         if (--mUnk1570 < 0) {
-            fn_803227A0();
+            StartMode7();
         }
         if (mDashTarget != 0) {
             mRotation.y = GetRotationY(mPosition, mDashTarget->mPosition);
         }
         break;
     case 7:
-        fn_80322AD4();
+        UpdateMode7();
         break;
     case 0:
-        fn_803202E0();
+        UpdateMove();
         break;
     case 1:
         if (fn_80158BB4()) {
@@ -274,7 +274,7 @@ void Em401_01_WhiteLeoPard::fn_8031FE4C() {
                 }
             }
         }
-        fn_803202E0();
+        UpdateMove();
         if (BattleTask::instance_ != 0 && fn_80158CA4() && mRestHitNum != 0) {
             CalcBaseMatrix();
             const db::Skill* skill = db::GetSkill(0x687);
@@ -305,7 +305,7 @@ void Em401_01_WhiteLeoPard::fn_8031FE4C() {
         break;
     case 2:
         if (!fn_8015EB2C()) {
-            fn_803202E0();
+            UpdateMove();
         } else {
             mColliCapsule.ClearFlags(1);
             mUnk12A4_02 = 1;
@@ -314,12 +314,12 @@ void Em401_01_WhiteLeoPard::fn_8031FE4C() {
         break;
     case 3:
     case 4:
-        fn_803202E0();
+        UpdateMove();
         break;
     }
 }
 
-void Em401_01_WhiteLeoPard::fn_803202E0() {
+void Em401_01_WhiteLeoPard::UpdateMove() {
     float speed = 0.0f;
     float rate = 1.0f;
     float distance = 1e16f;
@@ -356,7 +356,7 @@ void Em401_01_WhiteLeoPard::fn_803202E0() {
         if (GameTask::instance_->GetLocalFlag(61) == 0) {
             rate *= 0.7f;
             if (distance < mUnk1524 && mAttackWaitTimer > mInterval) {
-                fn_800EB270(200);
+                AttackAITarget(200);
                 mAttackWaitTimer = 0;
                 mAttackTimer++;
                 return;
@@ -378,7 +378,7 @@ void Em401_01_WhiteLeoPard::fn_803202E0() {
             }
         } else if (mAttackWaitTimer > mInterval) {
             if (distance < mUnk1524) {
-                fn_800EB270(200);
+                AttackAITarget(200);
                 mAttackWaitTimer = 0;
                 mAttackTimer++;
                 return;
@@ -401,11 +401,11 @@ void Em401_01_WhiteLeoPard::fn_803202E0() {
 }
 
 void Em401_01_WhiteLeoPard::ControlActionSub(float a, const atn::Vector3& b, float c, int d) {
-    fn_803209E0(a, b, mMoveSpeed * c, 0);
+    TurnAndMove(a, b, mMoveSpeed * c, 0);
 }
 
 // CharaTask::fn_8013CB68 for this enemy.
-void Em401_01_WhiteLeoPard::fn_803209E0(float speed, const atn::Vector3& direction, float moveSpeed, int a) {
+void Em401_01_WhiteLeoPard::TurnAndMove(float speed, const atn::Vector3& direction, float moveSpeed, int a) {
     atn::Vector3 position = mPosition;
     atn::Vector3 rotation = mRotation;
     float difference = atn::NormalizeAngle(direction.y - rotation.y);
@@ -483,7 +483,7 @@ void Em401_01_WhiteLeoPard::fn_803209E0(float speed, const atn::Vector3& directi
     bool isRotate = true;
     atn::Vector3 prevPosition = position;
     atn::ColliEntry entry;
-    atn::Sphere shape = fn_80176548(position);
+    atn::Sphere shape = GetColliSphere(position);
     unsigned int mask = a ? 0x80000000 : 0;
     if (mType == 0) {
         mask |= 0x20;
@@ -607,7 +607,7 @@ void Em401_01_WhiteLeoPard::ControlMotion() {
 }
 
 // Motion callback: turns the neck and the spine.
-void Em401_01_WhiteLeoPard::fn_80321724(atn::MotionBuffer* buffers, int count) {
+void Em401_01_WhiteLeoPard::MotionCallback(atn::MotionBuffer* buffers, int count) {
     for (int i = 0; i < count; i++) {
         const char* name = mModel.mLod[0].mChunk->mNodes[i]->mName;
         if (strcmp(name, "neck") == 0) {
@@ -629,8 +629,8 @@ void Em401_01_WhiteLeoPard::fn_80321724(atn::MotionBuffer* buffers, int count) {
 }
 
 // Node callback: turns the neck and the waist.
-void Em401_01_WhiteLeoPard::fn_80321900(atn::Matrix3x4* matrix, const atn::NodeChunk& node) {
-    if (mSightControl.fn_8012A288(matrix, node)) {
+void Em401_01_WhiteLeoPard::NodeCallback(atn::Matrix3x4* matrix, const atn::NodeChunk& node) {
+    if (mSightControl.TurnNode(matrix, node)) {
         return;
     }
     const char* name = node.mName;
@@ -703,7 +703,7 @@ void Em401_01_WhiteLeoPard::UpdateDamageSphere() {
     }
 }
 
-void Em401_01_WhiteLeoPard::fn_803227A0() {
+void Em401_01_WhiteLeoPard::StartMode7() {
     mActionMode = 7;
     SetControlMode(6);
     mCtrlModeSub = 4;
@@ -725,7 +725,7 @@ void Em401_01_WhiteLeoPard::fn_803227A0() {
     mUnk1570 = 20;
 }
 
-void Em401_01_WhiteLeoPard::fn_80322AD4() {
+void Em401_01_WhiteLeoPard::UpdateMode7() {
     if (--mUnk1570 < 0) {
         mActionMode = 0;
         if (mCtrlMode == 6 && mCtrlModeSub == 4) {
@@ -738,7 +738,7 @@ void Em401_01_WhiteLeoPard::fn_80322AD4() {
     mDashSpeed = MAX(mDashSpeed, 6.0f);
     atn::Vector3 move = mDashDirection * mDashSpeed;
     atn::ColliEntry entry;
-    atn::Sphere shape = fn_80176548(mPosition);
+    atn::Sphere shape = GetColliSphere(mPosition);
     lbl_8087EE98->FindSphereHit(&entry, shape.mCenter, move, shape.mRadius, 0x80000080, &mColliCapsule, 0);
     mPosition = entry.mPosition;
     mPosition -= mColliOffset;

@@ -34,61 +34,61 @@ private:
 extern CharaTask* lbl_8087EE60;            // the character whose script runs
 extern TeamAIManager::Team* lbl_8087EE64;  // its team
 
-void fn_800142C4(CharaTask* chara);
-void fn_800142CC(TeamAIManager::Team* team);
+void SetScriptChara(CharaTask* chara);  // 0x800142C4, name descriptive
+void SetScriptTeam(TeamAIManager::Team* team);  // 0x800142CC, name descriptive
 // Frames that are added to a waiting time while the character is slow, for a friend and for an enemy.
-int fn_800142D4(const CharaTask* chara);
-int fn_800143E8(const CharaTask* chara);
+int GetSlowTimeFriend(const CharaTask* chara);  // 0x800142D4, name descriptive
+int GetSlowTimeEnemy(const CharaTask* chara);  // 0x800143E8, name descriptive
 
 int GetScriptGlobalFlag(int flag);  // 0x8001A444, name descriptive: global flag of GameTask
 
 // Lists of 16 characters; the unused places at the end are 0.
-void fn_8001A464(CharaTask** list);                       // the members of the team
-void fn_8001A510(CharaTask** list);                       // the characters on the same side and in the same area
-void fn_8001A65C(CharaTask** list);                       // keeps those that can act
-void fn_8001A788(CharaTask** list);                       // keeps the leaders of teams
-void fn_8001A8A4(int kind, int order, CharaTask** list);  // keeps the one with the lowest (0) or highest (1) HP (0) or MP (1)
-int fn_8001AC54(CharaTask** list);                        // HP of all of them together in percent
+void ListTeamMembers(CharaTask** list);                   // 0x8001A464, name descriptive: the members of the team
+void ListAllies(CharaTask** list);                        // 0x8001A510, name descriptive: the characters on the same side and in the same area
+void KeepActive(CharaTask** list);                        // 0x8001A65C, name descriptive: keeps those that can act
+void KeepLeaders(CharaTask** list);                       // 0x8001A788, name descriptive: keeps the leaders of teams
+void KeepByRate(int kind, int order, CharaTask** list);   // 0x8001A8A4, name descriptive: keeps the one with the lowest (0) or highest (1) HP (0) or MP (1)
+int GetTotalHpRate(CharaTask** list);                     // 0x8001AC54, name descriptive: HP of all of them together in percent
 
-float fn_8001AD80(const CharaTask* a, const CharaTask* b);     // distance
-float fn_8001ADE8(int point, const CharaTask* chara);          // distance to a gs::WarpPoint
-CharaTask* fn_8001AEBC(int no);                                // the npc with this number
-void fn_8001AEDC(int command, ScriptArg a, ScriptArg b, ScriptArg c, ScriptArg d);  // starts an action of CharaAIData
-int fn_8001B4A4();                                             // movement speed in percent
-void fn_8001B4CC(int speed);
+float GetCharaDistance(const CharaTask* a, const CharaTask* b);  // 0x8001AD80, name descriptive: distance
+float GetPointDistance(int point, const CharaTask* chara);     // 0x8001ADE8, name descriptive: distance to a gs::WarpPoint
+CharaTask* GetNpcByNo(int no);                                 // 0x8001AEBC, name descriptive: the npc with this number
+void StartScriptAction(int command, ScriptArg a, ScriptArg b, ScriptArg c, ScriptArg d);  // 0x8001AEDC, name descriptive: starts an action of CharaAIData
+int GetScriptMoveSpeed();  // 0x8001B4A4, name descriptive: movement speed in percent
+void SetScriptMoveSpeed(int speed);  // 0x8001B4CC, name descriptive
 void PlayScriptMotion(const char* name, const CharaTask* chara);  // 0x8001B508, name descriptive: plays a motion, at the neck of the other character
-int fn_8001B5B4(const atn::Vector3* position, int b);          // GameScene::FindMovePoint
+int FindNearMovePoint(const atn::Vector3* position, int b);  // 0x8001B5B4, name descriptive: GameScene::FindMovePoint
 
 // Each looks for a HidePoint: anywhere, towards the target, beside it and away from it.
-int fn_8001B5DC(const CharaTask* chara);
-int fn_8001B634(const CharaTask* chara);
-int fn_8001B714(const CharaTask* chara);
-int fn_8001B984(const CharaTask* chara);
-int fn_8001BA88(const CharaTask* chara, int point, float angle, float minLength, int c, float maxLength, int d);
+int FindHidePointForScript(const CharaTask* chara);  // 0x8001B5DC, name descriptive
+int FindHidePointToTarget(const CharaTask* chara);  // 0x8001B634, name descriptive
+int FindHidePointBeside(const CharaTask* chara);  // 0x8001B714, name descriptive
+int FindHidePointAway(const CharaTask* chara);  // 0x8001B984, name descriptive
+int FindMovePointForScript(const CharaTask* chara, int point, float angle, float minLength, int c, float maxLength, int d);  // 0x8001BA88, name descriptive
 
-int fn_8001BAA4(const CharaTask* chara, int bit);  // bit of CharaAIData::mActionFlag
-void fn_8001BADC(CharaTask* chara, int bit);
-int fn_8001BB04(const CharaTask* chara, int slot, const CharaTask* target);  // is the target too far for the skills of the slot
+int CheckScriptFlag(const CharaTask* chara, int bit);  // 0x8001BAA4, name descriptive: bit of CharaAIData::mActionFlag
+void SetScriptFlag(CharaTask* chara, int bit);  // 0x8001BADC, name descriptive
+int IsTooFarForSlot(const CharaTask* chara, int slot, const CharaTask* target);  // 0x8001BB04, name descriptive: is the target too far for the skills of the slot
 int HasEnoughMp(const CharaTask* chara, int slot);  // 0x8001BC38, name descriptive: has it enough MP
 int fn_8001BC80(const CharaTask* chara, int slot);
-int fn_8001BCB4(const CharaTask* chara, int slot);  // is there a skill
-float fn_8001BD14(const CharaTask* chara);          // AiParam::mBattleMoveRange, mUnk34 and mUnk38 for its weapon
-int fn_8001BE00(const CharaTask* chara);            // can it act
-int fn_8001BE90(const CharaTask* chara);            // is it not frozen
+int HasSkillInSlot(const CharaTask* chara, int slot);  // 0x8001BCB4, name descriptive: is there a skill
+float GetWeaponRange(const CharaTask* chara);       // 0x8001BD14, name descriptive: AiParam::mBattleMoveRange, mUnk34 and mUnk38 for its weapon
+int CanCharaAct(const CharaTask* chara);            // 0x8001BE00, name descriptive: can it act
+int IsNotFrozen(const CharaTask* chara);            // 0x8001BE90, name descriptive: is it not frozen
 int fn_8001BEB0(const CharaTask* chara);
-int fn_8001BEE0(const CharaTask* chara);            // HP in percent
+int GetCharaHpRate(const CharaTask* chara);  // 0x8001BEE0, name descriptive: HP in percent
 int fn_8001BF44(const CharaTask* chara, const CharaTask* other);
-int fn_8001BF4C(const CharaTask* chara);
+int IsCharaOutOfAiArea(const CharaTask* chara);  // 0x8001BF4C, name descriptive
 int fn_8001BF58(const CharaTask* chara);
-int fn_8001BF64(const CharaTask* chara);            // number of the SkillEffects that act on it
+int CountSkillEffects(const CharaTask* chara);  // 0x8001BF64, name descriptive: number of the SkillEffects that act on it
 int fn_8001C01C(const CharaTask* chara);
 int fn_8001C038(const CharaTask* chara);
-void fn_8001C068(CharaTask* chara, const char* text);  // text for the debug window
+void SetDebugText(CharaTask* chara, const char* text);  // 0x8001C068, name descriptive: text for the debug window
 
-void fn_8001C088();                  // copies the state for the script
-void fn_8001C1B4();                  // makes the scripts
-void fn_8001C1B8();                  // deletes them
+void InitScriptState();              // 0x8001C088, name descriptive: copies the state for the script
+void CreateScriptLibrary();          // 0x8001C1B4, name descriptive: makes the scripts
+void DeleteScriptLibrary();          // 0x8001C1B8, name descriptive: deletes them
 void fn_8001C1BC();
-void fn_8001C1C0(const char* name);  // runs the script with this name
+void RunScript(const char* name);  // 0x8001C1C0, name descriptive: runs the script with this name
 
 #endif  // AI_SCRIPT_SCRIPTLIBRARY_H

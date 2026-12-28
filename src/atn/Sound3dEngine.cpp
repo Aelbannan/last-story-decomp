@@ -7,9 +7,9 @@
 namespace atn {
 
 const Sound3dEngine::VolumeFunction Sound3dEngine::sVolumeFunctions[] = {
-    &Sound3dEngine::fn_800CB09C,
-    &Sound3dEngine::fn_800CB0A0,
-    &Sound3dEngine::fn_800CB14C,
+    &Sound3dEngine::CalcVolumeNone,
+    &Sound3dEngine::CalcVolumeDistance,
+    &Sound3dEngine::CalcVolumeBoth,
 };
 
 // 0x800CAD9C
@@ -69,9 +69,9 @@ void Sound3dEngine::UpdateAmbientParam(const nw4r::snd::Sound3DManager* pManager
     }
 }
 
-void Sound3dEngine::fn_800CB09C(const Sound3dParam& param, const Vector3& position, float* volume) {}
+void Sound3dEngine::CalcVolumeNone(const Sound3dParam& param, const Vector3& position, float* volume) {}
 
-void Sound3dEngine::fn_800CB0A0(const Sound3dParam& param, const Vector3& position, float* volume) {
+void Sound3dEngine::CalcVolumeDistance(const Sound3dParam& param, const Vector3& position, float* volume) {
     float distance = position.GetDistance(param.mPosition);
     if (param.mDistance > 0.0f) {
         *volume = 1.0f - MIN(distance / param.mDistance, 1.0f);
@@ -80,14 +80,14 @@ void Sound3dEngine::fn_800CB0A0(const Sound3dParam& param, const Vector3& positi
     }
 }
 
-void Sound3dEngine::fn_800CB14C(const Sound3dParam& param, const Vector3& position, float* volume) {
+void Sound3dEngine::CalcVolumeBoth(const Sound3dParam& param, const Vector3& position, float* volume) {
     float distance = position.GetDistance(param.mPosition);
     if (param.mDistance > 0.0f) {
         *volume *= 1.0f - MIN(distance / param.mDistance, 1.0f);
     }
 }
 
-float Sound3dEngine::fn_800CB1F4(AudioDevice* device, SoundCore* core) {
+float Sound3dEngine::CalcVolume(AudioDevice* device, SoundCore* core) {
     if (device == 0 || core == 0) {
         return 0.0f;
     }
@@ -110,7 +110,7 @@ float Sound3dEngine::fn_800CB1F4(AudioDevice* device, SoundCore* core) {
             nw4r::snd::Sound3DCalculator::CalcVolumeAndPriority(manager, listener, param, &volume, &priority);
         }
     }
-    return volume * core->fn_800CA844();
+    return volume * core->CalcVolume();
 }
 
 }  // namespace atn

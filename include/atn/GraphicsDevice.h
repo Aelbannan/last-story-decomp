@@ -75,44 +75,44 @@ public:
 // Sizeof 0x8E8.
 class GraphicsDevice {
 public:
-    static void fn_80071220();             // 0x80071220: creates instance_
+    static void CreateInstance();          // 0x80071220, name descriptive: creates instance_
     GraphicsDevice();                      // 0x80071274
-    int fn_800713D4(int width, int height);  // 0x800713D4: starts GX and VI, returns 1
+    int Create(int width, int height);  // 0x800713D4, name descriptive: starts GX and VI, returns 1
 
-    void fn_8007192C();              // 0x8007192C: begins a frame, clears it with mClearColor
-    void fn_80071AFC();              // 0x80071AFC: ends a frame
+    void BeginFrame();               // 0x8007192C, name descriptive: begins a frame, clears it with mClearColor
+    void EndFrame();                 // 0x80071AFC, name descriptive: ends a frame
     void fn_80071D60(int enable);    // 0x80071D60: sets mUnkCC
     // 0x80071D68. The name is descriptive, the next one is in LastWorld_tools.rso.
     void SetProjectionMatrixPerspective(const Matrix4x4& matrix);
     void SetProjectionMatrixOrtho(const Matrix4x4& matrix);  // 0x80071D74
-    void fn_80071D80(Texture* texture);                      // 0x80071D80: copies the frame buffer to a texture
+    void CopyFrameBuffer(Texture* texture);                  // 0x80071D80, name descriptive: copies the frame buffer to a texture
     void SetDefaultState();  // 0x80071E04: the name is in LastWorld_tools.rso
 
     void SetBlendMode(int blend);  // 0x80072914, the names are descriptive
-    // 0x80074EC8: sets the texture coordinates and the TEV stages of a material. The flags add stages for shadows (2
+    // 0x80074EC8, name descriptive: sets the texture coordinates and the TEV stages of a material. The flags add stages for shadows (2
     // and 0x10), the texture of a light (4 and 8) and a projected texture (0x20); 1 keeps the numbers of the
     // coordinates fixed.
-    void fn_80074EC8(const MaterialChunk* material, int flags, CoverageMap* light0, CoverageMap* light1,
-                     const TextureProjectEffect* projection);
+    void SetMaterialStages(const MaterialChunk* material, int flags, CoverageMap* light0, CoverageMap* light1,
+                           const TextureProjectEffect* projection);
 
     // Sets the viewport and the scissor box to the whole screen. The name is descriptive.
     void ResetViewport();                                       // 0x80075DEC
     void SetViewport(int x, int y, int width, int height);      // 0x80075F58, name descriptive: the same for a part of the screen
-    void fn_800760BC(int x, int y, int width, int height);      // 0x800760BC: sets the scissor box
-    void fn_800760D0();                                         // 0x800760D0: sets it back to the viewport
-    static int fn_800760E8(int numVertices, int primitive);     // 0x800760E8: number of primitives
-    void fn_80076174(int enable);                               // 0x80076174: vertical filter of the copies
+    void SetScissor(int x, int y, int width, int height);       // 0x800760BC, name descriptive: sets the scissor box
+    void ResetScissor();                                        // 0x800760D0, name descriptive: sets it back to the viewport
+    static int GetPrimitiveNum(int numVertices, int primitive);  // 0x800760E8, name descriptive: number of primitives
+    void SetCopyFilter(int enable);                             // 0x80076174, name descriptive: vertical filter of the copies
     void ApplyRenderStates();                                   // 0x800761A8, name descriptive: applies the states that have changed
     void SetTexture(int map, const Texture* texture);           // 0x800763C0, name descriptive
     // Loads a texture unless it is already in that map. The name is descriptive.
     void LoadTexObj(const GXTexObj* texture, int map);          // 0x800763FC
-    void fn_8007642C(int index, const Light* light);            // 0x8007642C: loads a light, with a highlight for 0
+    void SetLight(int index, const Light* light);               // 0x8007642C, name descriptive: loads a light, with a highlight for 0
     void SetRenderState(StateType type, int value);             // 0x80076760
-    void fn_80076A28(const RenderState& state);                 // 0x80076A28: sets all states at once
+    void SetRenderStates(const RenderState& state);             // 0x80076A28, name descriptive: sets all states at once
 
-    void fn_80076BE4(const VertexDescriptor* descriptor);       // 0x80076BE4
-    int fn_80076C44(const VertexDescriptor& descriptor);        // 0x80076C44: adds a copy, returns its number
-    void fn_80076F88(int index);                                // 0x80076F88: gives it back
+    void SetVertexDescriptor(const VertexDescriptor* descriptor);  // 0x80076BE4, name descriptive
+    int AddVertexDescriptor(const VertexDescriptor& descriptor);  // 0x80076C44, name descriptive: adds a copy, returns its number
+    void ReleaseVertexDescriptor(int index);                    // 0x80076F88, name descriptive: gives it back
     float GetAspect() const;  // 0x80076FF8: corrected for 4:3 and 16:9; the name is in LastWorld_tools.rso
 
     // Test, function and writing of the depth. Inlined in 0x80065060 to 0x800685E4, the name is descriptive.
@@ -152,10 +152,10 @@ private:
         int mCount;                     // +0x04: number of users
     };
 
-    static void fn_80072BDC();                    // 0x80072BDC: the GPU has reached the end of a frame
-    static void fn_80072D74(unsigned long count);  // 0x80072D74: called before a retrace
-    static void fn_80072E08(unsigned long count);  // 0x80072E08: called after a retrace
-    static GXTexRegion* fn_80076FD4(const GXTexObj* texture, GXTexMapID map);  // 0x80076FD4: asks mTextureCache
+    static void OnBreakPoint();  // 0x80072BDC, name descriptive: the GPU has reached the end of a frame
+    static void OnPreRetrace(unsigned long count);  // 0x80072D74, name descriptive: called before a retrace
+    static void OnPostRetrace(unsigned long count);  // 0x80072E08, name descriptive: called after a retrace
+    static GXTexRegion* GetTexRegion(const GXTexObj* texture, GXTexMapID map);  // 0x80076FD4, name descriptive: asks mTextureCache
 
     // Inlined in 0x800713D4 (register use), the name is that of the same part of DEMOInit in the SDK.
     void InitGX();

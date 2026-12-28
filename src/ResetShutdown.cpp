@@ -55,35 +55,35 @@ inline void ResetShutdown::RequestShutdown() {
     StopGame();
 }
 
-// 0x80570B4C: the reset button was pressed
-static void fn_80570B4C() {
-    ResetShutdown::instance_->fn_805714E0(0);
+// 0x80570B4C, name descriptive: the reset button was pressed
+static void OnResetButton() {
+    ResetShutdown::instance_->RequestRestart(0);
 }
 
-// 0x80570BD4: the power button was pressed
-static void fn_80570BD4() {
+// 0x80570BD4, name descriptive: the power button was pressed
+static void OnPowerButton() {
     ResetShutdown::instance_->RequestShutdown();
 }
 
 ResetShutdown::ResetShutdown()
     : mUnk00(0), mUnk04(0), mUnk08(0), mUnk0C(0), mUnk10(0), mUnk14(0), mUnk18(0), mUnk1C(0), mUnk20(0), mUnk24(0),
       mUnk28(0), mUnk2C(0) {
-    OSSetResetCallback(fn_80570B4C);
-    OSSetPowerCallback(fn_80570BD4);
+    OSSetResetCallback(OnResetButton);
+    OSSetPowerCallback(OnPowerButton);
 }
 
-void ResetShutdown::fn_80570C54() {
+void ResetShutdown::CreateInstance() {
     if (instance_ == 0) {
         instance_ = new (MEMORY_TAG_1, "", "", 0) ResetShutdown;
     }
 }
 
-void ResetShutdown::fn_80570CFC() {
+void ResetShutdown::Update() {
     int error;
     if (!mUnk24) {
         if (mUnk28) {
             mUnk28 = 0;
-            fn_805714E0(0);
+            RequestRestart(0);
         }
         if (mUnk2C) {
             mUnk2C = 0;
@@ -160,17 +160,17 @@ void ResetShutdown::fn_80570CFC() {
 
     if (atn::Pad::instance_ != 0) {
         mUnk1C++;
-        if (atn::Pad::instance_->fn_800A5920(atn::Pad::PORT_0, 1) ||
-            atn::Pad::instance_->fn_800A59F0(atn::Pad::PORT_0)) {
+        if (atn::Pad::instance_->IsAnyKeyOn(atn::Pad::PORT_0, 1) ||
+            atn::Pad::instance_->IsAnyStickOn(atn::Pad::PORT_0)) {
             mUnk1C = 0;
         }
         if (Config::instance_->mIsDemo && mUnk1C > 3 * 60 * 30) {
-            fn_805714E0(0);
+            RequestRestart(0);
         }
     }
 }
 
-void ResetShutdown::fn_805714E0(int isImmediate) {
+void ResetShutdown::RequestRestart(int isImmediate) {
     if (mUnk24) {
         mUnk28 = 1;
         return;
@@ -180,13 +180,13 @@ void ResetShutdown::fn_805714E0(int isImmediate) {
     StopGame();
 }
 
-void ResetShutdown::fn_80571560(int isImmediate) {
+void ResetShutdown::RequestReturnToMenu(int isImmediate) {
     mUnk0C = 1;
     mUnk08 = isImmediate;
     StopGame();
 }
 
-void ResetShutdown::fn_805715C8(int isImmediate) {
+void ResetShutdown::RequestReturnToDataManager(int isImmediate) {
     mUnk10 = 1;
     mUnk08 = isImmediate;
     StopGame();

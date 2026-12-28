@@ -17,7 +17,7 @@ MP::D2ACommonDialog* lbl_8087F588;
 
 namespace MP {
 
-D2ACommonDialog* D2ACommonDialog::fn_804AC430(atn::Task* parent) {
+D2ACommonDialog* D2ACommonDialog::CreateInstance(atn::Task* parent) {
     lbl_8087F588 = new (MEMORY_TAG_1, "", "", 0) D2ACommonDialog(parent);
     return lbl_8087F588;
 }
@@ -91,7 +91,7 @@ void D2ACommonDialog::OpenNotice(int loop, float step, int type) {
     mCursor = 0;
 }
 
-void D2ACommonDialog::fn_804AC96C(int loop, float step, int cursor, int type) {
+void D2ACommonDialog::OpenYesNo(int loop, float step, int cursor, int type) {
     if (type == 0) {
         atn::D2A_Task::Play(mLayouts[3], step, loop);
     } else if (type == 1) {
@@ -163,7 +163,7 @@ void D2ACommonDialog::fn_804ACDBC() {
     }
 }
 
-void D2ACommonDialog::fn_804ACE68() {
+void D2ACommonDialog::ClearTexts() {
     mLayouts[0]->GetVars().SetVariableString("warning_msg", L"");
     mLayouts[3]->GetVars().SetVariableString("check_msg", L"");
     mLayouts[4]->GetVars().SetVariableString("select00_text", L"");
@@ -209,7 +209,7 @@ void D2ACommonDialog::SetTextLine(const wchar_t* text, int line) {
 
 void D2ACommonDialog::SetText(const wchar_t* text) {
     std::vector<std::wstring> lines;
-    fn_800E0000(lines, text, 100000.0f, 16.0f, true, 1, 0.0f, 0);
+    WrapTextLines(lines, text, 100000.0f, 16.0f, true, 1, 0.0f, 0);
     while (lines.size() < 6) {
         lines.push_back(L"\0");
     }

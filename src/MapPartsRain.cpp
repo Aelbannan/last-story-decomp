@@ -61,11 +61,11 @@ MapPartsRain::MapPartsRain(atn::Task* parent, int type, atn::CsvTab& csv) : MapP
 }
 
 void MapPartsRain::Blend(const MapPartsRain* from, const MapPartsRain* to, float rate) {
-    mRain.fn_800B28F8(&from->mRain, &to->mRain, rate);
+    mRain.Blend(&from->mRain, &to->mRain, rate);
 }
 
 void MapPartsRain::Slot5(atn::MindowsFolder* folder) {
-    mRain.fn_800B23C8(folder);
+    mRain.AddMindows(folder);
 }
 
 MapPartsRain::~MapPartsRain() {}
@@ -76,7 +76,7 @@ bool MapPartsRain::Query() {
 
 void MapPartsRain::LoopExecute() {
     if (mEnabled != 0) {
-        mRain.fn_800B2D2C();
+        mRain.Update();
     }
 }
 

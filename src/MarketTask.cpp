@@ -53,7 +53,7 @@ bool MarketTask::Query() {
     if (GameTask::instance_ != 0) {
         MarketEntry* entry = mEntries.begin();
         for (unsigned int i = 0; i < mEntries.size(); entry++, i++) {
-            int count = fn_802179B4();
+            int count = GetMarketItemNum();
             int value = rand() % count * 58 + rand() % 58;
             GameTask::instance_->SetGlobalFlag(entry->mField04, value, 1);
         }
@@ -91,7 +91,7 @@ void MarketTask::fn_804A233C() {
         for (unsigned int i = 0; i < mEntries.size(); entry++, i++) {
             int value = GameTask::instance_->GetGlobalFlag(entry->mField04) + 1;
             if (value % 58 == 0) {
-                int count = fn_802179B4();
+                int count = GetMarketItemNum();
                 value = (rand() % count) * 58;
             }
             GameTask::instance_->SetGlobalFlag(entry->mField04, value, 0);
@@ -128,7 +128,7 @@ int MarketTask::fn_804A251C(int id) const {
         const MarketEntry* entry = FindEntry(id);
         if (entry != 0) {
             int flag = GameTask::instance_->GetGlobalFlag(entry->mField04);
-            float rate = fn_802179BC(flag / 58, flag % 58);
+            float rate = GetMarketRate(flag / 58, flag % 58);
             if (rate > 100.0f) {
                 rate = (rate - 100.0f) * mPower + 100.0f;
             }

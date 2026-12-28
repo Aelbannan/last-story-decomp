@@ -32,7 +32,7 @@ inline ModelInstanceEntry::ModelInstanceEntry(const char* name) : mIsProcessed(0
     mModel.mPriority = 0.00001f * (float)(mNameCrc & 0xFFFF);
 }
 
-ModelInstanceEntry* ModelInstanceEntry::fn_8009F788(const char* name) {
+ModelInstanceEntry* ModelInstanceEntry::GetEntry(const char* name) {
     std::string leaf = FileGetLeaf(name);
     unsigned int nameCrc = crc32(leaf.c_str());
     for (EntryList::iterator it = GetEntryList().begin(); it != GetEntryList().end(); it++) {
@@ -62,7 +62,7 @@ void ModelInstanceEntry::UpdateInstances() {
             *it = 0;
         } else if (*it != 0) {
             if (!(*it)->fn_8009FFCC() && (*it)->mModel.mHasMaterialAnimation) {
-                (*it)->mModel.fn_80095CD0();
+                (*it)->mModel.UpdateMaterialAnimations();
             }
         }
     }
@@ -73,7 +73,7 @@ int ModelInstanceEntry::fn_8009FFCC() {
         if (mHandle.IsLoading()) {
             return 1;
         }
-        fn_800A005C();
+        ReadListFile();
         mHandle.Release();
         mIsProcessed = 1;
     }
@@ -86,7 +86,7 @@ int ModelInstanceEntry::fn_8009FFCC() {
     return 0;
 }
 
-void ModelInstanceEntry::fn_800A005C() {
+void ModelInstanceEntry::ReadListFile() {
     CsvTab csv(mHandle.GetBuffer(), mHandle.GetSize());
     std::string folder = FileGetBranchPath(mHandle.GetName());
     do {

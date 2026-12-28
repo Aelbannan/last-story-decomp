@@ -31,9 +31,9 @@ public:
     virtual void vfunc64();                     // slot 64 0x80255458
     virtual int vfunc65(AttackInfo& info);     // slot 65 0x80254B98
 
-    // Names unknown.
-    void fn_80254808(const char* str, unsigned int len);  // goes through the cells of the text file, keeps nothing
-    void fn_802549C8();                                   // counts the active servants; action mode 9 without any
+    // Names unknown or descriptive.
+    void ReadTextFile(const char* str, unsigned int len);  // 0x80254808, name descriptive: goes through the cells of the text file, keeps nothing
+    void CountServants();                                 // 0x802549C8, name descriptive: counts the active servants; action mode 9 without any
 
     // Inlined in Em312DarkServant (0x8030E5C8); the name is descriptive.
     atn::static_vector<Em312DarkServant*, 8>& GetServants() { return mServants; }

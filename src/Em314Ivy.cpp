@@ -47,7 +47,7 @@ inline void Em314Ivy::UpdateColliCapsule(const char* nodeName) {
     mColliCapsule.Set(start, end, mColliSphere.mRadius);
 }
 
-atn::SoundHandle fn_80310314(int no, const atn::Vector3& position) {
+atn::SoundHandle PlaySe(int no, const atn::Vector3& position) {  // 0x80310314, name descriptive
     static const char* const names[] = {"SE_EM314_004"};
     return atn::SE::Play(names[no], position, 1.0f, 0, -1);
 }
@@ -94,12 +94,12 @@ bool Em314Ivy::Query() {
     if (mDbFile.IsLoading()) {
         return false;
     }
-    fn_80310C64(mDbFile.GetBuffer(), mDbFile.GetSize());
+    ReadParameter(mDbFile.GetBuffer(), mDbFile.GetSize());
     if (mGimmick != 0) {
         mGimmick->SetTaskPause(0);
         mGimmick->FreezeTask();
     }
-    fn_80310C64(mDbFile.GetBuffer(), mDbFile.GetSize());
+    ReadParameter(mDbFile.GetBuffer(), mDbFile.GetSize());
     vfunc61();
 
     // Collects the points of the scene that are connected with the nearest one, then the neighbours of those.
@@ -155,7 +155,7 @@ bool Em314Ivy::Query() {
     return true;
 }
 
-void Em314Ivy::fn_80310C64(const char* data, unsigned int size) {
+void Em314Ivy::ReadParameter(const char* data, unsigned int size) {
     atn::Csv csv(data, size);
     do {
         const char* cell = csv.GetNextCell();
@@ -186,7 +186,7 @@ void Em314Ivy::fn_80310C64(const char* data, unsigned int size) {
 }
 
 void Em314Ivy::LoopExecute() {
-    fn_80312EF8();
+    FindHiddenTarget();
     vfunc63();
     fn_8014C540();
     if (!IsDeletedTask() && !mUnk12A4_02) {
@@ -281,7 +281,7 @@ void Em314Ivy::SetActionMode(int mode) {
                 mCaughtChara->StartRelease(-1);
                 mCaughtChara = 0;
             } else {
-                fn_803132D0();
+                ThrowCaughtChara();
             }
         }
         if (!vfunc60() && IsUnkJ()) {
@@ -302,7 +302,7 @@ void Em314Ivy::SetActionMode(int mode) {
         if (mAppearPoints.size() != 0 && mRandomPosition) {
             const GameScene* scene = GameTask::instance_ != 0 ? GameTask::instance_->mScene : 0;
             if (scene != 0) {
-                mPosition = scene->fn_803C11A4(mAppearPoints[rand() % mAppearPoints.size()]->mUnk10);
+                mPosition = scene->GetRandomMovePosition(mAppearPoints[rand() % mAppearPoints.size()]->mUnk10);
             }
         }
         mAction.mEnableControlMotion = 1;
@@ -473,7 +473,7 @@ void Em314Ivy::vfunc64() {
                     mTargetSquareDistance = (mAIData.mTarget->mPosition - mPosition).GetSquareLength();
                 }
                 if (mTargetSquareDistance < mCatchDistance * mCatchDistance) {
-                    fn_8031319C(mAIData.mTarget);
+                    CatchChara(mAIData.mTarget);
                 }
             }
             if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
@@ -509,7 +509,7 @@ void Em314Ivy::vfunc64() {
                         GameVoice::instance_->PlayBattleVoice(mCaughtChara, 42, 0, 1.0f, 10.0f);
                     }
                     if (mCaughtChara != 0 && mCaughtChara->mType == 0 && mStrong && Inventory::instance_ != 0) {
-                        Inventory::instance_->fn_8044D6AC(10);
+                        Inventory::instance_->SubMoney(10);
                         BattleTask::Order()->PlayExplodeEfp(9005, 0, 0, 0, mCaughtChara->GetCapsuleCenter(), atn::constant::VEC3_ZERO, 1.0f, atn::Color(1.0f, 1.0f, 1.0f, 1.0f));
                         BattleTask::instance_->AddLogEvent(4, 0, 10, 0);
                     }
@@ -533,7 +533,7 @@ void Em314Ivy::vfunc64() {
         case 13:
             mModel.SetMotionSpeed(0, motionSpeed);
             if (mCaughtChara != 0 && mModel.GetMotionFrame(0) >= 23.0f) {
-                fn_803132D0();
+                ThrowCaughtChara();
             }
             if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
                 mAction.mUnk10_80 = 1;
@@ -561,7 +561,7 @@ void Em314Ivy::vfunc64() {
     }
 }
 
-void Em314Ivy::fn_80312EF8() {
+void Em314Ivy::FindHiddenTarget() {
     if (mActionMode != 9 && mActionMode != 10) {
         return;
     }
@@ -606,14 +606,14 @@ bool Em314Ivy::vfunc60() {
     return mAIData.mUnkC0 != 0 && IsUnkD() && !IsUnkJ();
 }
 
-void Em314Ivy::fn_8031319C(CharaTask* chara) {
+void Em314Ivy::CatchChara(CharaTask* chara) {
     mCaughtChara = chara;
     if (mCaughtChara == 0) {
         return;
     }
     mCatchPointMatrix = mModel.GetNodeMatrix("catch_point");
     if (mCatchPointMatrix != 0) {
-        mCaughtChara->fn_801595BC(mCatchPointMatrix, 25, 472, -1);
+        mCaughtChara->StartCaught(mCatchPointMatrix, 25, 472, -1);
         chr::ControlCaught* control = static_cast<chr::ControlCaught*>(mCaughtChara->mControl.get());
         if (control != 0) {
             control->mUnk18 = false;
@@ -626,19 +626,19 @@ void Em314Ivy::fn_8031319C(CharaTask* chara) {
     if (GameTask::instance_ != 0 && mCaughtChara->mType != 2) {
         SetEventFlag(mCatchNotifyFlag, mCaughtChara->mType == 0 ? -1 : mCaughtChara->mScriptID);
     }
-    fn_80310314(0, mCaughtChara->mPosition);
+    PlaySe(0, mCaughtChara->mPosition);
     if (GameVoice::instance_ != 0) {
         GameVoice::instance_->PlayBattleVoice(mCaughtChara, 42, 0, 1.0f, 10.0f);
     }
 }
 
-void Em314Ivy::fn_803132D0() {
+void Em314Ivy::ThrowCaughtChara() {
     if (mCaughtChara == 0) {
         return;
     }
     if (mCaughtChara->mType == 0 && mStrong && BattleTask::instance_ != 0 && Inventory::instance_ != 0) {
         int amount = Inventory::instance_->mMoney / 3;
-        Inventory::instance_->fn_8044D6AC(amount);
+        Inventory::instance_->SubMoney(amount);
         for (int i = 0; i < 5; i++) {
             BattleTask::Order()->PlayExplodeEfp(9005, 0, 0, 0, mCaughtChara->GetCapsuleCenter(), atn::constant::VEC3_ZERO, 1.0f, atn::Color(1.0f, 1.0f, 1.0f, 1.0f));
         }
@@ -660,6 +660,6 @@ void Em314Ivy::SetMindows(atn::MindowsFolder* folder) {
     char name[0x100];
     sprintf(name, "Em314 Ivy[%d]\0", mScriptID);
     folder = mMindowsFolder.CreateFolder(folder, name);
-    fn_805A5224(folder);
+    AddTransformMindows(folder);
     folder->AddBool("DebugDisp", &mDebugDisp, 0, 0);
 }

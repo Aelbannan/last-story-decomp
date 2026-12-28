@@ -35,7 +35,7 @@ inline void UserData::ReportFriends() const {
         if (DWC_IsValidFriendData(&mFriends[i])) {
             char status[0x101];
             status[0] = 0;
-            std::wstring text(fn_8050F2F4(&mFriends[i], status, 0));
+            std::wstring text(GetFriendStatusName(&mFriends[i], status, 0));
             char sjis[0x200];
             atn::Font::instance_->ConvertSjis(sjis, text.c_str(), sizeof(sjis));
             DWC_ReportFriendData(&mUserData, &mFriends[i]);
@@ -48,7 +48,7 @@ inline void UserData::ClearFriends() {
     ReportFriends();
 }
 
-int UserData::fn_8050E998() {
+int UserData::Create() {
     DWC_CreateUserData(&mUserData);
     DWC_ReportUserData(&mUserData);
     ClearFriends();
@@ -57,7 +57,7 @@ int UserData::fn_8050E998() {
     return 1;
 }
 
-int UserData::fn_8050EAE8() {
+int UserData::IsDirty() {
     return DWC_CheckDirtyFlag(&mUserData);
 }
 
@@ -71,14 +71,14 @@ int UserData::UpdateCheckSum() {
     return 1;
 }
 
-int UserData::fn_8050EB30() const {
+int UserData::IsBroken() const {
     if (mVersion >= 1) {
         return mCheckSum != CalcCheckSum();
     }
     return 0;
 }
 
-int UserData::fn_8050EB8C() {
+int UserData::CreateFriendKey() {
     mKey = DWC_CreateFriendKey(&mUserData);
     return mKey != 0;
 }
@@ -86,9 +86,9 @@ int UserData::fn_8050EB8C() {
 void UserData::Save() {
     if (DWC_CheckDirtyFlag(&mUserData)) {
         DWC_ClearDirtyFlag(&mUserData);
-        atn::NandManager::fn_800A5218("online/playerinfo7", 0, (const char*)&mUserData, sizeof(mUserData));
+        atn::NandManager::WriteFile("online/playerinfo7", 0, (const char*)&mUserData, sizeof(mUserData));
     }
-    atn::NandManager::fn_800A5218("online/playerinfo7", sizeof(mUserData), (const char*)mFriends, 0x9B0);
+    atn::NandManager::WriteFile("online/playerinfo7", sizeof(mUserData), (const char*)mFriends, 0x9B0);
 }
 
 inline int UserData::HasFriend(const DWCAccount* account) const {
@@ -100,9 +100,9 @@ inline int UserData::HasFriend(const DWCAccount* account) const {
     return 0;
 }
 
-int UserData::fn_8050EBCC(u64 key, int save) {
+int UserData::AddFriend(u64 key, int save) {
     char text[0x200];
-    atn::Font::instance_->ConvertSjis(text, fn_8050F474(key).c_str(), sizeof(text));
+    atn::Font::instance_->ConvertSjis(text, MakeFriendKeyText(key).c_str(), sizeof(text));
     if (key == mKey && key != 0) {
         mError = 1;
         return 0;
@@ -112,13 +112,13 @@ int UserData::fn_8050EBCC(u64 key, int save) {
         return 0;
     }
     int no;
-    for (no = fn_8050F5AC(0); no != -1; no = fn_8050F668(0)) {
-        if (key == fn_8050F768(no)) {
+    for (no = GetFirstFriend(0); no != -1; no = GetNextFriend(0)) {
+        if (key == GetFriendKey(no)) {
             mError = 2;
             return 0;
         }
     }
-    no = fn_8050F408();
+    no = FindFreeFriend();
     if (no == -1) {
         mError = 4;
         return 0;
@@ -133,7 +133,7 @@ int UserData::fn_8050EBCC(u64 key, int save) {
         return 0;
     }
     mFriends[no] = account;
-    fn_8050F738(no, L"");
+    SetFriendName(no, L"");
     memcpy(&mKeys[no], &key, sizeof(key));
     if (save) {
         Save();
@@ -142,7 +142,7 @@ int UserData::fn_8050EBCC(u64 key, int save) {
     return 1;
 }
 
-int UserData::fn_8050EF18(int no, int save) {
+int UserData::DeleteFriend(int no, int save) {
     if (!DWC_CanChangeFriendList()) {
         return 0;
     }
@@ -153,17 +153,17 @@ int UserData::fn_8050EF18(int no, int save) {
     return 1;
 }
 
-void UserData::fn_8050EFD0(const wchar_t* name, int save) {
+void UserData::SetName(const wchar_t* name, int save) {
     if (wcscmp(mName, name) != 0) {
         wcscpy(mName, name);
         if (save) {
             Save();
         }
-        fn_8050F19C();
+        SendName();
     }
 }
 
-void UserData::fn_8050F19C() {
+void UserData::SendName() {
     std::wstring text(L"\\name\\");
     text += mName;
     char sjis[0x100];
@@ -171,7 +171,7 @@ void UserData::fn_8050F19C() {
     DWC_SavePublicDataAsync(sjis, 0);
 }
 
-const wchar_t* UserData::fn_8050F2F4(const DWCAccount* account, char* status, int* state) const {
+const wchar_t* UserData::GetFriendStatusName(const DWCAccount* account, char* status, int* state) const {
     if (status != 0) {
         status[0] = 0;
     }
@@ -202,7 +202,7 @@ const wchar_t* UserData::fn_8050F2F4(const DWCAccount* account, char* status, in
     }
 }
 
-int UserData::fn_8050F408() const {
+int UserData::FindFreeFriend() const {
     for (int i = 0; i < FRIEND_NUM; i++) {
         if (!DWC_IsValidFriendData(&mFriends[i])) {
             return i;
@@ -211,11 +211,11 @@ int UserData::fn_8050F408() const {
     return -1;
 }
 
-std::wstring UserData::fn_8050F468() const {
-    return fn_8050F474(mKey);
+std::wstring UserData::GetFriendKeyText() const {
+    return MakeFriendKeyText(mKey);
 }
 
-std::wstring UserData::fn_8050F474(u64 key) {
+std::wstring UserData::MakeFriendKeyText(u64 key) {
     wchar_t text[0x100];
     if (key != 0) {
         u64 high = key / 10000;
@@ -236,12 +236,12 @@ inline bool UserData::IsAccepted(const DWCAccount* account) {
     return false;
 }
 
-int UserData::fn_8050F5AC(unsigned int kind) {
+int UserData::GetFirstFriend(unsigned int kind) {
     sFriendIndex = 0;
-    return fn_8050F668(kind);
+    return GetNextFriend(kind);
 }
 
-int UserData::fn_8050F668(unsigned int kind) {
+int UserData::GetNextFriend(unsigned int kind) {
     for (int i = sFriendIndex; i < sizeof(mFriends) / sizeof(mFriends[0]); i++) {
         sFriendIndex++;
         if (kind == 1 && !IsAccepted(&mFriends[i])) {
@@ -254,19 +254,19 @@ int UserData::fn_8050F668(unsigned int kind) {
     return -1;
 }
 
-const wchar_t* UserData::fn_8050F728(int no) const {
+const wchar_t* UserData::GetFriendName(int no) const {
     return mFriendNames[no];
 }
 
-void UserData::fn_8050F738(int no, const wchar_t* name) {
+void UserData::SetFriendName(int no, const wchar_t* name) {
     atn::swprintf(mFriendNames[no], L"%s\0", name);
 }
 
-int UserData::fn_8050F758(int no) const {
+int UserData::GetFriendProfileId(int no) const {
     return DWC_GetGsProfileId(&mUserData, &mFriends[no]);
 }
 
-u64 UserData::fn_8050F768(int no) const {
+u64 UserData::GetFriendKey(int no) const {
     u64 key = DWC_GetFriendKey(&mFriends[no]);
     if (key == 0) {
         memcpy(&key, &mKeys[no], sizeof(key));
@@ -274,7 +274,7 @@ u64 UserData::fn_8050F768(int no) const {
     return key;
 }
 
-int UserData::fn_8050F7DC(int no) const {
+int UserData::GetFriendState(int no) const {
     switch (DWC_GetFriendStatus(&mFriends[no], 0)) {
         case 0:
             return 0;
@@ -292,11 +292,11 @@ int UserData::fn_8050F7DC(int no) const {
     }
 }
 
-const wchar_t* UserData::fn_8050F85C(int no, char* status, int* state) const {
-    return fn_8050F2F4(&mFriends[no], status, state);
+const wchar_t* UserData::GetFriendStatus(int no, char* status, int* state) const {
+    return GetFriendStatusName(&mFriends[no], status, state);
 }
 
-bool UserData::fn_8050F86C(int no) const {
+bool UserData::IsFriendAccepted(int no) const {
     return DWC_GetFriendDataType(&mFriends[no]) == DWC_FRIENDDATA_GS_PROFILE_ID;
 }
 
@@ -304,7 +304,7 @@ int UserData::fn_8050F8A4(int no) const {
     return fn_806CF160(&mFriends[no]);
 }
 
-const char* UserData::fn_8050F8B4(int no) const {
+const char* UserData::GetKeyName(int no) const {
     return sKeyNames[no];
 }
 

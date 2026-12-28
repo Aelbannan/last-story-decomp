@@ -22,8 +22,8 @@ public:
     virtual void vfunc5();                  // slot 5 0x800B4054
     virtual void vfunc6();                  // slot 6 0x800B4134
 
-    int fn_800B5994(const AABB& box);           // 0x800B5994: is the box hidden
-    float fn_800B6218(const AABB& box);   // 0x800B6218: which part of the box is hidden, 0 to 1
+    int IsHidden(const AABB& box);  // 0x800B5994, name descriptive: is the box hidden
+    float GetHiddenRate(const AABB& box);  // 0x800B6218, name descriptive: which part of the box is hidden, 0 to 1
 
 private:
     // First and last cell that a polygon covers in one line of the depth map. The name is descriptive.
@@ -32,17 +32,17 @@ private:
         int mEnd;    // +0x04
     };
 
-    void fn_800B448C(const OccluderTree* tree, const Frustum* frustum, int nodeNo);  // 0x800B448C: draws the visible parts
-    void fn_800B4694(const ModelBase* model, const OccluderChunk* chunk);            // 0x800B4694: draws all parts
-    // 0x800B47AC: draws triangles into the depth map. The arguments: indices and their number, type and fraction bits
+    void DrawTree(const OccluderTree* tree, const Frustum* frustum, int nodeNo);     // 0x800B448C, name descriptive: draws the visible parts
+    void DrawChunk(const ModelBase* model, const OccluderChunk* chunk);              // 0x800B4694, name descriptive: draws all parts
+    // 0x800B47AC, name descriptive: draws triangles into the depth map. The arguments: indices and their number, type and fraction bits
     // of the vertices, whether the triangles have to be clipped, matrix to the world (null for none).
-    void fn_800B47AC(const unsigned short* indices, int count, int type, int fraction, const unsigned char* vertices,
-                     int isClipped, const Matrix3x4* matrix);
-    // 0x800B543C: enters an edge into mSpans, offset is 1 to leave the first line out.
-    void fn_800B543C(int x0, int y0, int x1, int y1, int isStart, int offset);
-    void fn_800B5528(const Vector3* points, int count);  // 0x800B5528: draws a convex polygon
-    int fn_800B64DC(int x0, int y0, int x1, int y1, int level, float depth);  // 0x800B64DC: is all of it hidden
-    float fn_800B65B4(int x0, int y0, int x1, int y1, float depth);  // 0x800B65B4: which part of it is hidden
+    void DrawTriangles(const unsigned short* indices, int count, int type, int fraction, const unsigned char* vertices,
+                       int isClipped, const Matrix3x4* matrix);
+    // 0x800B543C, name descriptive: enters an edge into mSpans, offset is 1 to leave the first line out.
+    void AddEdge(int x0, int y0, int x1, int y1, int isStart, int offset);
+    void DrawPolygon(const Vector3* points, int count);  // 0x800B5528, name descriptive: draws a convex polygon
+    int IsRectHidden(int x0, int y0, int x1, int y1, int level, float depth);  // 0x800B64DC, name descriptive: is all of it hidden
+    float GetRectHiddenRate(int x0, int y0, int x1, int y1, float depth);  // 0x800B65B4, name descriptive: which part of it is hidden
 
     float* GetDepth(int level) { return mDepth[level]; }
 

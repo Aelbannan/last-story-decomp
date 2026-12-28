@@ -30,7 +30,7 @@ void Texture::LoadRequest(const char* name) {
 }
 
 void Texture::fn_800D594C(const char* name) {
-    mHandle.fn_80473FCC(name);
+    mHandle.LoadRequestWait(name);
     mIsCreated = 0;
     if (mHandle.GetState() == 3) {
         mIsCreated = 1;

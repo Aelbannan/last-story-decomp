@@ -67,7 +67,7 @@ AABB LayerShadow::fn_800B6C70(const AABB& box, float grid) const {
 Camera LayerShadow::fn_800B7090(const AABB& box, const Vector3& direction) const {
     Vector3 center = (box.mMax + box.mMin) / 2.0f;
     float distance = 0.0f;
-    box.fn_8006FAB0(&distance, center, direction);
+    box.HitRay(&distance, center, direction);
 
     Camera camera(RenderManager::Order()->GetCamera());
     camera.SetProjection(Camera::CAM_PROJECTION_1);
@@ -86,7 +86,7 @@ Camera LayerShadow::fn_800B7090(const AABB& box, const Vector3& direction) const
 
     Matrix3x4 view;
     C_MTXLookAt(view.m, (const Vec*)&position, (const Vec*)&up, (const Vec*)&target);
-    AABB viewBox = box.fn_8008F5F8(view);
+    AABB viewBox = box.GetTransformed(view);
     camera.SetTop(viewBox.mMax.y);
     camera.SetBottom(viewBox.mMin.y);
     camera.SetLeft(viewBox.mMin.x);
@@ -108,7 +108,7 @@ void LayerShadow::vfunc2(RenderNode* list) {
     mUnk074 = RenderManager::Order()->GetCamera();
 
     Vector3 direction = -RenderConfig::instance_->mShadow.mDirection;
-    Scene* scene = RenderManager::Order()->fn_800C1424();
+    Scene* scene = RenderManager::Order()->FindCameraScene();
     if (scene->mHasShadow != 0) {
         direction = -scene->mShadow.mDirection;
     }
@@ -129,9 +129,9 @@ void LayerShadow::vfunc2(RenderNode* list) {
         box.mMax = Vector3(-1e16f, -1e16f, -1e16f);
         if (node->mRender != 0 && node->mRender->VFunc03(&view, &position, &frustum, &box) != 0) {
             if (RenderConfig::instance_->mShadowDebug != 0) {
-                box.fn_8006FE08(0xFF0000FF);
+                box.DrawEdges(0xFF0000FF);
             }
-            bounds = bounds.fn_80070C98(box);
+            bounds = bounds.GetUnion(box);
         } else {
             node->mRender = 0;
         }
@@ -140,7 +140,7 @@ void LayerShadow::vfunc2(RenderNode* list) {
     AABB frustumBounds = frustum.mBounds;
     if (RenderConfig::instance_->mGenerateFrustum != 0) {
         if (RenderConfig::instance_->mCasterAabb != 0) {
-            if (bounds.fn_8006FDD8() > 1.0f) {
+            if (bounds.GetVolume() > 1.0f) {
                 mBounds = bounds;
             } else {
                 mBounds = frustumBounds;
@@ -163,14 +163,14 @@ void LayerShadow::vfunc2(RenderNode* list) {
     RenderManager::Order()->SetUnk318(mUnk268);
 
     if (RenderConfig::instance_->mShadowDebug != 0) {
-        mBounds.fn_8006FE08(0xFFFFFF00);
+        mBounds.DrawEdges(0xFFFFFF00);
         DrawHelper::instance_->DrawLine(mUnk268.GetPosition(), mUnk268.GetTarget(), 0.0f, 0xFFFF0000);
         DrawHelper::instance_->DrawArrow(mUnk268.GetPosition(),
                                          mUnk268.GetPosition() + (mUnk268.GetTarget() - mUnk268.GetPosition()) * 0.25f,
                                          0.0f, 2.0f, 0xFFFF0000);
 
         // The edges of the volume that the camera sees. farScale is the size of the far plane in relation to the near
-        // one, like in Frustum::fn_8004F5B8.
+        // one, like in Frustum::Set.
         float top = mUnk268.mTop;
         float bottom = mUnk268.mBottom;
         float left = mUnk268.mLeft;
@@ -298,8 +298,8 @@ void LayerShadow::vfunc6() {
 
     Matrix3x4 light;
     light.SetIdentity();
-    fn_800D5E18(light, mUnk268.GetTop(), mUnk268.GetBottom(), mUnk268.GetLeft(), mUnk268.GetRight(), 0.5f, -0.5f, 0.5f,
-                0.5f);
+    CalcLightOrtho(light, mUnk268.GetTop(), mUnk268.GetBottom(), mUnk268.GetLeft(), mUnk268.GetRight(), 0.5f, -0.5f,
+                   0.5f, 0.5f);
     Matrix3x4 depth = MakeDepthMatrix(mUnk268.mNearClip, mUnk268.mFarClip);
     mUnk4A0 = depth * (mUnk268.mViewMtx * mUnk074.mInverseViewMtx);
     mUnk4D0 = light * (mUnk268.mViewMtx * mUnk074.mInverseViewMtx);

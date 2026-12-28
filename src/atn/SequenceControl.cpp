@@ -39,7 +39,7 @@ void SequenceControl::LoopExecute() {
     }
     mCurrent = unit->Create(this);
     mCurrentName = unit->GetName().c_str();
-    fn_800D3F28(mCurrent);
+    SetDeleteCallBack(mCurrent);
 }
 
 void SequenceControl::Draw() {}

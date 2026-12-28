@@ -106,7 +106,7 @@ atn::ShaderManager* lbl_8087EFE0;
 
 namespace atn {
 
-void ShaderManager::fn_800C5644() {
+void ShaderManager::CreateInstance() {
     lbl_8087EFE0 = new (MEMORY_TAG_6, "", "", 0) ShaderManager;
 }
 
@@ -119,7 +119,7 @@ ShaderManager::ShaderManager() {
 
 void ShaderManager::AddModel(const char* name) {
     LH_Model* model = new (MEMORY_TAG_6, "", "", 0) LH_Model;
-    model->fn_80473FCC(name);
+    model->LoadRequestWait(name);
     mModels.push_back(model);
     ModelChunk* chunk = model->fn_80475DF8();
     for (int i = 0; i < chunk->mMaterialCount; i++) {
@@ -132,17 +132,17 @@ void ShaderManager::CreateShaderLods() {
     MindowsFolder* folder = RenderConfig::instance_->mFolder->AddFolder("ShaderLODs");
     for (std::vector<Shader*>::iterator it = mShaders.begin(); it != mShaders.end(); it++) {
         ShaderLod* shader = new (MEMORY_TAG_6, "", "", 0) ShaderLod;
-        shader->fn_800C4ECC(*it, 0.0f);
+        shader->AddShader(*it, 0.0f);
         mShaderLods.push_back(shader);
-        shader->fn_800C4F70(folder);
+        shader->AddMindows(folder);
     }
 }
 
-ShaderLod* ShaderManager::fn_800C5F5C(const char* name) const {
-    return fn_800C5FF0(crc32(name));
+ShaderLod* ShaderManager::FindShaderLod(const char* name) const {
+    return FindShaderLod(crc32(name));
 }
 
-ShaderLod* ShaderManager::fn_800C5FF0(unsigned int crc) const {
+ShaderLod* ShaderManager::FindShaderLod(unsigned int crc) const {
     for (std::vector<ShaderLod*>::const_iterator it = mShaderLods.begin(); it != mShaderLods.end(); it++) {
         if (crc == crc32((*it)->mShaders[0].mShader->mChunk->mName)) {
             return *it;
@@ -161,10 +161,10 @@ inline Shader* ShaderManager::FindShader(const char* name) {
     return 0;
 }
 
-Material* ShaderManager::fn_800C607C(int materialNo) {
+Material* ShaderManager::GetSystemMaterial(int materialNo) {
     int index = -1 - materialNo;
     if (sUnk807C75A0[index] == 0) {
-        sUnk807C75A0[index] = FindShader(sUnk80779498[index])->fn_800C4A90();
+        sUnk807C75A0[index] = FindShader(sUnk80779498[index])->CreateMaterial();
     }
     return sUnk807C75A0[index];
 }

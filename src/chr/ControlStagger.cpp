@@ -18,7 +18,7 @@ ControlStagger::ControlStagger(CharaTask* owner, int time, int a)
     mOwner->SetGuard(0);
     mOwner->fn_8016DA4C();
     if (mOwner->mHide) {
-        mOwner->fn_801539E0();
+        mOwner->EndHide();
     }
     if (mOwner->IsUnkM()) {
         mOwner->fn_80154344();
@@ -129,7 +129,7 @@ ControlSlip::ControlSlip(CharaTask* owner, int a) : ControlBase(owner), mUnk14(a
     owner->mCtrlModeSub = 0x63;
     atn::Model& model = mOwner->mModel;
     if (mOwner->mHide) {
-        mOwner->fn_801539E0();
+        mOwner->EndHide();
     }
     if (mOwner->mCrouch) {
         mOwner->SetCrouch(0);

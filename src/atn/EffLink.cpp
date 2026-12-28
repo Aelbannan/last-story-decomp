@@ -10,7 +10,7 @@ static inline NB_LINK* GetItem(NB_LINK* items, int size, int index) {
 }
 
 // 0x8023793C
-void fn_8023793C(NB_LINK** used, NB_LINK** free, NB_LINK* items, int size, int num) {
+void InitLists(NB_LINK** used, NB_LINK** free, NB_LINK* items, int size, int num) {
     *used = 0;
     *free = items;
     items->mPrev = 0;
@@ -27,7 +27,7 @@ void fn_8023793C(NB_LINK** used, NB_LINK** free, NB_LINK* items, int size, int n
 }
 
 // 0x80237B20
-NB_LINK* fn_80237B20(NB_LINK** list, NB_LINK* node, int atEnd) {
+NB_LINK* AddToList(NB_LINK** list, NB_LINK* node, int atEnd) {
     NB_LINK* other = *list;
     if (other == 0) {
         node->mPrev = 0;
@@ -69,23 +69,23 @@ static inline void Remove(NB_LINK** list, NB_LINK* node) {
 }
 
 // 0x80237B8C
-NB_LINK* fn_80237B8C(NB_LINK** used, NB_LINK** free, int steal) {
+NB_LINK* TakeFree(NB_LINK** used, NB_LINK** free, int steal) {
     NB_LINK* node = *free;
     if (node != 0) {
         Remove(free, node);
-        fn_80237B20(used, node, 1);
+        AddToList(used, node, 1);
     } else if (steal) {
         node = *used;
         if (node != 0) {
             Remove(used, node);
-            fn_80237B20(used, node, 1);
+            AddToList(used, node, 1);
         }
     }
     return node;
 }
 
 // 0x80237C88
-void fn_80237C88(NB_LINK** from, NB_LINK** to, NB_LINK* node) {
+void MoveToList(NB_LINK** from, NB_LINK** to, NB_LINK* node) {
     Remove(from, node);
-    fn_80237B20(to, node, 0);
+    AddToList(to, node, 0);
 }

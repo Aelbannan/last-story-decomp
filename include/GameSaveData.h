@@ -49,11 +49,11 @@ struct GameSceneSaveData {
         memset(mLocalFlag, 0, sizeof(mLocalFlag));
     }
 
-    void fn_803B9804();           // 0x803B9804: saves the flags, the map and the characters in it
-    void fn_803B9C98();           // 0x803B9C98: loads the chapter and the global flags
-    void fn_803B9D78();           // 0x803B9D78: loads the local flags, the events and the parts of the map
-    const CharaLoadInfo* fn_803BA0CC(int type, int id) const;  // 0x803BA0CC: 0 if there is none
-    void fn_803BA120(int type);   // 0x803BA120: type 2: only keeps what a new game takes over
+    void Save();                  // 0x803B9804, name descriptive: saves the flags, the map and the characters in it
+    void LoadFlags();             // 0x803B9C98, name descriptive: loads the chapter and the global flags
+    void LoadMap();               // 0x803B9D78, name descriptive: loads the local flags, the events and the parts of the map
+    const CharaLoadInfo* FindCharaLoadInfo(int type, int id) const;  // 0x803BA0CC, name descriptive: 0 if there is none
+    void InitNewGame(int type);  // 0x803BA120, name descriptive: type 2: only keeps what a new game takes over
 
     int mSceneNo;                           // +0x0000
     int mGlobalFlag[GLOBAL_FLAG_NUM];       // +0x0004
@@ -99,8 +99,8 @@ struct PlayerSaveData {
         unsigned char mUnk30[0x14];  // +0x30, unknown
     };
 
-    void fn_803BA408();        // 0x803BA408: saves them
-    void fn_803BA620();  // 0x803BA620: loads them
+    void Save();  // 0x803BA408, name descriptive: saves them
+    void Load();  // 0x803BA620, name descriptive: loads them
     void Clear() {
         for (int i = 0; i < PLAYER_MAX; i++) {
             mPlayers[i].mFlags = 0;
@@ -119,16 +119,16 @@ struct PlayerSaveData {
 struct PlayerStatusSaveData {
     PlayerStatusSaveData();  // 0x803BAA90
 
-    void fn_803BAAE0();        // 0x803BAAE0: saves the members
-    void fn_803BAD6C();  // 0x803BAD6C: loads the ones that are in the scene
-    // 0x803BAE54: which part of an armor is shown; false if the character is no member
-    bool fn_803BAE54(MP::EquipData& data, int charaId, int slot) const;
+    void Save();  // 0x803BAAE0, name descriptive: saves the members
+    void LoadSceneMembers();  // 0x803BAD6C, name descriptive: loads the ones that are in the scene
+    // 0x803BAE54, name descriptive: which part of an armor is shown; false if the character is no member
+    bool GetEquipData(MP::EquipData& data, int charaId, int slot) const;
     // Loads the members, inlined in 0x803BE590. The name is descriptive.
     void Load() const {
         if (Inventory::instance_ != 0) {
             for (unsigned int i = 0; i < Inventory::PARTY_MAX; i++) {
                 if ((mSavedMembers & (1 << i)) == 1 << i) {
-                    Inventory::instance_->GetStatus(i).fn_8052C668(mStatus[i]);
+                    Inventory::instance_->GetStatus(i).Copy(mStatus[i]);
                     Inventory::instance_->GetStatus(i).SetOwner(0);
                     Inventory::instance_->GetStatus(i).ClearBuffSPs();
                 }
@@ -180,8 +180,8 @@ struct EnemySaveData {
         unsigned char mUnk0C[0x20];  // +0x0C, unknown
     };
 
-    void fn_803BAEF8();        // 0x803BAEF8: saves them
-    void fn_803BB0E0();  // 0x803BB0E0: loads them
+    void Save();  // 0x803BAEF8, name descriptive: saves them
+    void Load();  // 0x803BB0E0, name descriptive: loads them
     void Clear() {
         for (int i = 0; i < ENEMY_MAX; i++) {
             mEnemies[i].mFlags = 0;
@@ -211,7 +211,7 @@ struct GimmickSaveData {
         unsigned char mUnk08[0x10];  // +0x08, unknown
     };
 
-    void fn_803BB248();  // 0x803BB248: saves the kinds that keep their state
+    void Save();  // 0x803BB248, name descriptive: saves the kinds that keep their state
     void Clear() {
         for (int i = 0; i < GIMMICK_MAX; i++) {
             mGimmicks[i].mFlags = 0;
@@ -231,14 +231,14 @@ struct GimmickSaveData {
 struct InventorySaveData {
     enum { ITEM_MAX = 0x600, OLD_ITEM_MAX = 0x400, OLD_ITEM2_MAX = 0x100, UNIT = 1000000 };
 
-    void fn_803BB584();        // 0x803BB584: saves the inventory
-    void fn_803BC2D4();        // 0x803BC2D4: loads it
-    // 0x803BD0FC, 0x803BD22C: an armor and a weapon of a member; false if the character is no member
-    bool fn_803BD0FC(MP::EquipData& data, int charaId, int slot) const;
-    bool fn_803BD22C(MP::WeaponData& data, int charaId, int slot) const;
-    int fn_803BD2B0(int itemId, int num);  // 0x803BD2B0: adds an item, 0 if there is no room
-    int fn_803BD49C(int itemId) const;     // 0x803BD49C: number of an item with all its upgrades and the equipped ones
-    void fn_803BD6C0(int type);            // 0x803BD6C0: type 2: takes the items away that a new game does not have
+    void Save();               // 0x803BB584, name descriptive: saves the inventory
+    void Load();               // 0x803BC2D4, name descriptive: loads it
+    // 0x803BD0FC (name descriptive), 0x803BD22C: an armor and a weapon of a member; false if the character is no member
+    bool GetEquipData(MP::EquipData& data, int charaId, int slot) const;
+    bool GetWeaponData(MP::WeaponData& data, int charaId, int slot) const;  // 0x803BD22C, name descriptive
+    int AddItem(int itemId, int num);      // 0x803BD2B0, name descriptive: adds an item, 0 if there is no room
+    int GetItemNumAll(int itemId) const;   // 0x803BD49C, name descriptive: number of an item with all its upgrades and the equipped ones
+    void InitNewGame(int type);            // 0x803BD6C0, name descriptive: type 2: takes the items away that a new game does not have
 
     enum { UNK94B4_NUM = 19 };
 
@@ -264,7 +264,7 @@ struct ConfigSaveData {
 
     ConfigSaveData() { memset(mUnk8C, 0, sizeof(mUnk8C)); }
 
-    void fn_803BD79C();  // 0x803BD79C: loads them
+    void Load();  // 0x803BD79C, name descriptive: loads them
     void Save();
     void InitNewGame(int type) {
         if (type == 2) {
@@ -289,13 +289,13 @@ struct ConfigSaveData {
 struct GameSaveData {
     GameSaveData();  // 0x803BDB60
 
-    void fn_803BDEE4();        // 0x803BDEE4: saves the game
-    void fn_803BE550();        // 0x803BE550: sets the checksum
-    void fn_803BE590();        // 0x803BE590: loads what does not depend on the scene
-    void fn_803BE670();  // 0x803BE670: loads the state of the map
-    void fn_803BE6B8();  // 0x803BE6B8: loads the characters and the gimmicks
-    void fn_803BE850();        // 0x803BE850: empty
-    int fn_803BE854() const;   // 0x803BE854: is the checksum wrong; 0 before version 12
+    void Save();               // 0x803BDEE4, name descriptive: saves the game
+    void SetCrc();             // 0x803BE550, name descriptive: sets the checksum
+    void LoadCommon();         // 0x803BE590, name descriptive: loads what does not depend on the scene
+    void LoadMap();      // 0x803BE670, name descriptive: loads the state of the map
+    void LoadCharas();   // 0x803BE6B8, name descriptive: loads the characters and the gimmicks
+    void Swap();               // 0x803BE850, name in LastWorld_tools.rso, likely this one: empty
+    int IsBroken() const;      // 0x803BE854, name descriptive: is the checksum wrong; 0 before version 12
 
     // Checksum of everything before mCrc.
     unsigned int CalcCrc() const;
@@ -305,12 +305,12 @@ struct GameSaveData {
 
     // Inlined in 0x803BDEE4, the name is descriptive.
     void InitNewGame(int type) {
-        mMap.fn_803BA120(type);
+        mMap.InitNewGame(type);
         mPlayerInfo.InitNewGame(type);
         mStatusInfo.InitNewGame(type);
         mEnemyInfo.InitNewGame(type);
         mGimmickInfo.InitNewGame(type);
-        mInventoryInfo.fn_803BD6C0(type);
+        mInventoryInfo.InitNewGame(type);
         mConfigInfo.InitNewGame(type);
     }
 

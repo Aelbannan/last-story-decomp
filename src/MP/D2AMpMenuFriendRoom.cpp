@@ -21,7 +21,7 @@
 
 namespace MP {
 
-D2AMpMenuFriendRoom* D2AMpMenuFriendRoom::fn_804B9D44(atn::Task* parent) {
+D2AMpMenuFriendRoom* D2AMpMenuFriendRoom::CreateInstance(atn::Task* parent) {
     if (lbl_8087F5B8 == 0) {
         lbl_8087F5B8 = new (MEMORY_TAG_1, "", "", 0) D2AMpMenuFriendRoom(parent);
     }
@@ -107,7 +107,7 @@ void D2AMpMenuFriendRoom::SetState(int state) {
         switch (mState) {
         case STATE_START:
             Slot5();
-            fn_804BB2CC(1);
+            SetRows(1);
             atn::D2A_Task::Play(mLogo, 1.0f, 0);
             atn::D2A_Task::Play(mBase, 1.0f, 0);
             for (int i = 0; i < ROW_NUM; i++) {
@@ -123,8 +123,8 @@ void D2AMpMenuFriendRoom::SetState(int state) {
             atn::D2A_Task::Stop(mInfoBack);
             break;
         case STATE_LOBBY:
-            D2AMpMenuLobby::fn_804BBBA0(this, 1, lbl_8087F610->mPlayedMode);
-            D2AMpMenuMessageList::fn_804C2FF8(this);
+            D2AMpMenuLobby::CreateInstance(this, 1, lbl_8087F610->mPlayedMode);
+            D2AMpMenuMessageList::CreateInstance(this);
             atn::D2A_Task::Stop(mInfoBack);
             break;
         case STATE_CONNECT:
@@ -161,7 +161,7 @@ void D2AMpMenuFriendRoom::Slot6() {
 
 // Waits until the list has opened.
 void D2AMpMenuFriendRoom::UpdateStart() {
-    fn_804BB2CC(1);
+    SetRows(1);
     if (mBase->GetTimer() >= 10.0f) {
         SetState(STATE_LIST);
     }
@@ -178,7 +178,7 @@ void D2AMpMenuFriendRoom::LoopExecute() {
         UpdateStart();
         break;
     case STATE_LIST:
-        fn_804BA970();
+        UpdateList();
         break;
     case STATE_CLOSE:
         if (mBase->GetTimer() <= 0.0f) {
@@ -203,12 +203,12 @@ inline int D2AMpMenuFriendRoom::GetInput(int count) {
     return result;
 }
 
-void D2AMpMenuFriendRoom::fn_804BA970() {
+void D2AMpMenuFriendRoom::UpdateList() {
     if (mUpdateTime > 0) {
         mUpdateTime--;
     } else {
         lbl_8087F610->fn_804DC85C();
-        fn_804BB2CC(1);
+        SetRows(1);
         mUpdateTime = 150;
     }
     if (!lbl_8087F588->IsClosed()) {
@@ -228,7 +228,7 @@ void D2AMpMenuFriendRoom::fn_804BA970() {
             if (mCursor < 1) {
                 mCursor = 1;
                 mTop--;
-                fn_804BB2CC(0);
+                SetRows(0);
             }
         } else if (mCursor < 0) {
             mCursor = 0;
@@ -244,14 +244,14 @@ void D2AMpMenuFriendRoom::fn_804BA970() {
             } else {
                 mCursor = 1;
             }
-            fn_804BB2CC(0);
+            SetRows(0);
         }
     } else if (pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_25) || pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_1)) {
         mCursor++;
         if (mCursor > ROW_NUM) {
             if (mTop + mCursor <= mRoomNum) {
                 mTop++;
-                fn_804BB2CC(0);
+                SetRows(0);
             }
             mCursor = mRoomNum > ROW_NUM ? ROW_NUM : mRoomNum;
         } else if (mCursor >= mRoomNum) {
@@ -273,7 +273,7 @@ void D2AMpMenuFriendRoom::fn_804BA970() {
                 mCursor = ROW_NUM;
             }
         }
-        fn_804BB2CC(0);
+        SetRows(0);
     }
     if (mCursor != cursor || top != mTop) {
         PlaySystemSe(3);
@@ -290,8 +290,8 @@ void D2AMpMenuFriendRoom::fn_804BA970() {
             atn::d2a::VarString* var = mList[mCursor - 1]->GetVariableString("string0027(1)");
             // The pointer refers to a string that is gone; the original does the same.
             const wchar_t* text = var->GetValue(0, 0).c_str();
-            int num = lbl_8087F610->fn_804DC7C4(mFriends[mTop + mCursor - 1]);
-            int max = lbl_8087F610->fn_804DC810(mFriends[mTop + mCursor - 1]);
+            int num = lbl_8087F610->GetFriendPlayerNum(mFriends[mTop + mCursor - 1]);
+            int max = lbl_8087F610->GetFriendPlayerMax(mFriends[mTop + mCursor - 1]);
             if (wcscmp(text, L"") != 0 && num < max) {
                 lbl_8087F628->SetOnline(false);
                 isStart = true;
@@ -302,7 +302,7 @@ void D2AMpMenuFriendRoom::fn_804BA970() {
             }
         }
         if (isStart == true) {
-            lbl_8087F59C->fn_804B4150(lbl_8087F59C->mMode);
+            lbl_8087F59C->SetModeRule(lbl_8087F59C->mMode);
             lbl_8087F610->fn_804DB478();
             SetState(STATE_CONNECT);
         }
@@ -327,7 +327,7 @@ void D2AMpMenuFriendRoom::Draw() {
     switch (mState) {
     case STATE_START:
     case STATE_LIST:
-        fn_804BB10C();
+        DrawList();
         break;
     case STATE_CLOSE:
     case STATE_END:
@@ -347,7 +347,7 @@ void D2AMpMenuFriendRoom::Draw() {
     }
 }
 
-void D2AMpMenuFriendRoom::fn_804BB10C() {
+void D2AMpMenuFriendRoom::DrawList() {
     if (lbl_8087F580 != 0) {
         if (lbl_8087F588->IsClosed()) {
             char name[64];
@@ -363,21 +363,21 @@ void D2AMpMenuFriendRoom::fn_804BB10C() {
         mScrollBar->ClearFlag4();
         mInfoBack->ClearFlag4();
         mBase->GetVars().SetVariableColor("col0005", 128.0f, 0);
-        fn_804A4738(mScrollBar, mTop, mFriends.size(), ROW_NUM);
+        SetScrollBar(mScrollBar, mTop, mFriends.size(), ROW_NUM);
     }
 }
 
 inline void D2AMpMenuFriendRoom::ReadFriends() {
     mFriends.clear();
     atn::net::UserData* user = lbl_8087F628->GetUserData();
-    for (int i = user->fn_8050F5AC(0); i != -1; i = user->fn_8050F668(0)) {
-        if (user->fn_8050F86C(i) && lbl_8087F610->fn_804DC118(i) != -1) {
+    for (int i = user->GetFirstFriend(0); i != -1; i = user->GetNextFriend(0)) {
+        if (user->IsFriendAccepted(i) && lbl_8087F610->fn_804DC118(i) != -1) {
             mFriends.push_back(i);
         }
     }
 }
 
-void D2AMpMenuFriendRoom::fn_804BB2CC(int isUpdate) {
+void D2AMpMenuFriendRoom::SetRows(int isUpdate) {
     if (isUpdate != 0) {
         ReadFriends();
         mRoomNum = 0;
@@ -413,12 +413,12 @@ void D2AMpMenuFriendRoom::fn_804BB2CC(int isUpdate) {
             int state = lbl_8087F610->fn_804DC118(mFriends[index]);
             float frame = 10.0f;
             if (state >= 0) {
-                user->fn_8050F768(mFriends[index]);
-                mList[i]->GetVars().SetVariableString("string0028(1)", user->fn_8050F728(mFriends[index]));
+                user->GetFriendKey(mFriends[index]);
+                mList[i]->GetVars().SetVariableString("string0028(1)", user->GetFriendName(mFriends[index]));
                 int status;
                 if (state == 1) {
-                    int num = lbl_8087F610->fn_804DC7C4(mFriends[index]);
-                    int max = lbl_8087F610->fn_804DC810(mFriends[index]);
+                    int num = lbl_8087F610->GetFriendPlayerNum(mFriends[index]);
+                    int max = lbl_8087F610->GetFriendPlayerMax(mFriends[index]);
                     if (num >= max) {
                         status = 291;
                     } else {
@@ -438,11 +438,11 @@ void D2AMpMenuFriendRoom::fn_804BB2CC(int isUpdate) {
             mList[i]->SetTimerStep(0.0f);
             mList[i]->SetTimer(frame);
             if (state == 1) {
-                atn::swprintf(text, L"%d", lbl_8087F610->fn_804DC7C4(mFriends[index]));
+                atn::swprintf(text, L"%d", lbl_8087F610->GetFriendPlayerNum(mFriends[index]));
                 mList[i]->GetVars().SetVariableString("string0027(1)", text);
                 atn::swprintf(text, L"/");
                 mList[i]->GetVars().SetVariableString("string0010(1)", text);
-                atn::swprintf(text, L"%d", lbl_8087F610->fn_804DC810(mFriends[index]));
+                atn::swprintf(text, L"%d", lbl_8087F610->GetFriendPlayerMax(mFriends[index]));
                 mList[i]->GetVars().SetVariableString("string0011(1)", text);
             } else {
                 mList[i]->GetVars().SetVariableString("string0027(1)", L"");
@@ -461,7 +461,7 @@ void D2AMpMenuFriendRoom::fn_804BB2CC(int isUpdate) {
     }
 }
 
-void D2AMpMenuFriendRoom::fn_804BBB60() {
+void D2AMpMenuFriendRoom::End() {
     mLayouts.SetFlag4();
     mState = STATE_QUIT;
 }

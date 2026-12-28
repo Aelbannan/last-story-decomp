@@ -65,7 +65,7 @@ bool Em205Ogre::Query() {
     if (mGm001000a02Eff && mGm001000a02Eff->IsLoading()) {
         return false;
     }
-    fn_802B7AF8(mDbFile.GetBuffer(), mDbFile.GetSize());
+    ReadSpecialParameter(mDbFile.GetBuffer(), mDbFile.GetSize());
     mInfoOffsetY = 2.5f * mScale.y;
     if (mGimmick != 0) {
         mGimmick->SetTaskPause(0);
@@ -81,7 +81,7 @@ bool Em205Ogre::Query() {
     return true;
 }
 
-void Em205Ogre::fn_802B7AF8(const char* text, unsigned int size) {
+void Em205Ogre::ReadSpecialParameter(const char* text, unsigned int size) {
     atn::Csv csv(text, size);
     do {
         const char* cell = csv.GetNextCell();
@@ -406,7 +406,7 @@ void Em205Ogre::vfunc64() {
                                                                       0, -1, 1);
                                 atn::SoundHandle sound =
                                     atn::SE::Play("SE_DG010_014", gimmick->Slot19(), 1.5f, 0, -1);
-                                sound.fn_800CB6B0(500.0f, 1);
+                                sound.SetSound3d(500.0f, 1);
                             }
                         }
                     }
@@ -516,7 +516,7 @@ void Em205Ogre::fn_802B98B0() {
 void Em205Ogre::SetMindows(atn::MindowsFolder* folder) {
     char name[0x100];
     sprintf(name, "Em205 Ogre[%d]\0", mScriptID);
-    fn_805A5224(mMindows.CreateFolder(folder, name));
+    AddTransformMindows(mMindows.CreateFolder(folder, name));
 }
 
 // Looks for the nearest healing circle that applies to the ogre.
@@ -526,7 +526,7 @@ void Em205Ogre::fn_802B9C5C() {
     if (SkillEffectManager::instance_ != 0) {
         for (unsigned int i = 0; i < 32; i++) {
             SkillEffect* effect = SkillEffectManager::instance_->GetEffect(i);
-            if (effect != 0 && effect->IsActive() && fn_8021A984(effect->mSkill) && effect->fn_80599C94(this)) {
+            if (effect != 0 && effect->IsActive() && IsSkillType5(effect->mSkill) && effect->IsTarget(this)) {
                 float distance = (effect->mPosition - mPosition).GetLength() - 0.75f * effect->GetRadius();
                 if (distance < nearest) {
                     mHealCircle = effect;

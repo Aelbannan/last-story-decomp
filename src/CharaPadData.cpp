@@ -49,7 +49,7 @@ bool fn_801220A0(int key, int isChecked) {
     if (key == atn::Pad::KEY_33 || (isChecked && IsPlayerMenu())) {
         return false;
     }
-    return atn::Pad::instance_->fn_800A5584(atn::Pad::PORT_0, (atn::Pad::Key)key) != 0;
+    return atn::Pad::instance_->Release(atn::Pad::PORT_0, (atn::Pad::Key)key) != 0;
 }
 
 // 0x8012216C, name descriptive
@@ -65,11 +65,11 @@ static inline bool IsAnalog(atn::Pad::AnalogStick stick, float value, int isChec
     if (isChecked && IsPlayerMenu()) {
         return false;
     }
-    return atn::Pad::instance_->fn_800A5870(atn::Pad::PORT_0, stick, value) != 0;
+    return atn::Pad::instance_->IsAnalogMoved(atn::Pad::PORT_0, stick, value) != 0;
 }
 
-// 0x80122238: button that attacks if the settings do not let the player attack by himself
-int fn_80122238() {
+// 0x80122238, name descriptive: button that attacks if the settings do not let the player attack by himself
+int GetAttackKey() {
     if (atn::Pad::instance_->IsClassicController(atn::Pad::PORT_0)) {
         return atn::Pad::KEY_15;
     }
@@ -171,7 +171,7 @@ int CharaPadData::GetKey(int id) const {
             if (SetConfig::GetInstance()->fn_801231B8()) {
                 return 4;
             }
-            return fn_80122238();
+            return GetAttackKey();
         case 3:
             return 4;
         case 4:
@@ -214,7 +214,7 @@ int CharaPadData::GetKey(int id) const {
             if (SetConfig::GetInstance()->fn_801231B8()) {
                 return 4;
             }
-            return fn_80122238();
+            return GetAttackKey();
         case 20:
             return GetKey(2);
         case 21:
@@ -226,7 +226,7 @@ int CharaPadData::GetKey(int id) const {
             if (SetConfig::GetInstance()->fn_801231B8()) {
                 return 4;
             }
-            return fn_80122238();
+            return GetAttackKey();
         case 23:
             return 0;
         case 24:
@@ -307,7 +307,7 @@ int CharaPadData::Press(int id) const {
         case 0x16:
             switch (SetConfig::GetInstance()->fn_80122280().mDiveType) {
                 case 0:
-                    if (PressKey(fn_80122238(), 1) && fn_801248DC(0) > 0.4f) {
+                    if (PressKey(GetAttackKey(), 1) && fn_801248DC(0) > 0.4f) {
                         return 1;
                     }
                     if (PressKey(GetKey(id), 1) && fn_801248DC(0) > 0.4f) {
@@ -315,7 +315,7 @@ int CharaPadData::Press(int id) const {
                     }
                     break;
                 case 1:
-                    if (PressKey(fn_80122238(), 1) && fn_801248DC(0) > 0.4f) {
+                    if (PressKey(GetAttackKey(), 1) && fn_801248DC(0) > 0.4f) {
                         return 1;
                     }
                     if (fn_801248DC(0) > 0.4f) {
@@ -344,7 +344,7 @@ int CharaPadData::Press(int id) const {
             break;
         case 0x20:
             if (player.mUnk38) {
-                if (!SetConfig::GetInstance()->fn_801231B8() && !mLocked[0x16] && OnKey(fn_80122238(), 1)) {
+                if (!SetConfig::GetInstance()->fn_801231B8() && !mLocked[0x16] && OnKey(GetAttackKey(), 1)) {
                     return 1;
                 }
                 return PressKey(GetKey(0x20), 1);
@@ -359,7 +359,7 @@ int CharaPadData::Press(int id) const {
                 if (SetConfig::GetInstance()->fn_801231B8()) {
                     return !OnKey(atn::Pad::KEY_4, 1);
                 }
-                return !OnKey(fn_80122238(), 1) && !OnKey(atn::Pad::KEY_4, 1);
+                return !OnKey(GetAttackKey(), 1) && !OnKey(atn::Pad::KEY_4, 1);
             }
             return atn::Pad::GetInstance()->Analog(atn::Pad::PORT_0, atn::Pad::ANALOG_STICK_6, 0) > 2.0f;
         case 0x23:

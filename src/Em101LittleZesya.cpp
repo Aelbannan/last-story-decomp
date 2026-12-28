@@ -204,7 +204,7 @@ bool Em101LittleZesya::Query() {
         mStatus.mImmuneCondition |= 0x3800000;
         mActionMode = 0;
         SetControlMode(3);
-        fn_8025CFF4();
+        ReadParameter();
         mInitialMoveSpeed = mMoveSpeed;
         if (mGimmick != 0) {
             mGimmick->SetTaskPause(0);
@@ -215,7 +215,7 @@ bool Em101LittleZesya::Query() {
     return false;
 }
 
-void Em101LittleZesya::fn_8025CFF4() {
+void Em101LittleZesya::ReadParameter() {
     GameScene* scene = GameTask::instance_->mScene;
     atn::Csv csv(mParamFile.GetBuffer(), mParamFile.GetSize());
     do {
@@ -262,20 +262,20 @@ void Em101LittleZesya::LoopExecute() {
     }
     if (mAIData.mUnkC0 != 0 && mTarget != 0) {
         mActionTimer++;
-        fn_8025D7B0();
+        UpdateAction();
     }
     mPrevBossActPhase = mBossActPhase;
     fn_8014C540();
     Update();
 }
 
-void Em101LittleZesya::fn_8025D6D0() {
+void Em101LittleZesya::PauseAction() {
     mActionStopped = 1;
     mStopPosition = mPosition;
     mStopRotation = mRotation;
 }
 
-void Em101LittleZesya::fn_8025D704() {
+void Em101LittleZesya::RestartAction() {
     mColliCapsule.SetFlags(1);
     fn_8016DA4C();
     EndAction();
@@ -284,7 +284,7 @@ void Em101LittleZesya::fn_8025D704() {
     mActionStopped = 0;
 }
 
-void Em101LittleZesya::fn_8025D7B0() {
+void Em101LittleZesya::UpdateAction() {
     if (mActionStopped > 0) {
         return;
     }
@@ -294,13 +294,13 @@ void Em101LittleZesya::fn_8025D7B0() {
     if (mIsReserved != 0 && --mReservation.mFrame <= 0 && mCtrlMode == 3) {
         switch (mReservation.mAction) {
             case 0:
-                fn_8025F07C();
+                StartAction8();
                 break;
             case 1:
-                fn_8025F45C();
+                StartHighJump();
                 break;
             case 2:
-                fn_8025E008();
+                StartWarpToPoint();
                 break;
         }
         mIsReserved = 0;
@@ -308,39 +308,39 @@ void Em101LittleZesya::fn_8025D7B0() {
     }
     switch (mActionMode) {
         case 1:
-            fn_8025DE7C();
+            UpdateAttack();
             break;
         case 11:
-            fn_8025E100();
+            UpdateWarp();
             break;
         case 9:
-            fn_8025E748();
+            UpdateWarpSlash();
             break;
         case 12:
-            fn_8025E834();
+            UpdateAppear();
             break;
         case 13:
-            fn_8025E930();
+            UpdateRecover();
             break;
         case 8:
-            fn_8025F35C();
+            UpdateAction8();
             break;
         case 10:
-            fn_8025F754();
+            UpdateHighJumpAttack();
             break;
         case 14:
-            fn_8025E9E4();
+            UpdateLightSword();
             break;
         default:
-            fn_8025DE54();
+            UpdateWait();
             if (mCtrlMode != 6) {
-                fn_8025D90C();
+                SelectAction();
             }
             break;
     }
 }
 
-void Em101LittleZesya::fn_8025D90C() {
+void Em101LittleZesya::SelectAction() {
     atn::Vector3 target(mTarget->GetPosition());
     float length = (target - mPosition).GetLength();
     if (mNormalAttack == 0) {
@@ -362,7 +362,7 @@ void Em101LittleZesya::fn_8025D90C() {
     }
 }
 
-void Em101LittleZesya::fn_8025DE54() {
+void Em101LittleZesya::UpdateWait() {
     switch (mCtrlMode) {
         case 6:
         case 7:
@@ -375,7 +375,7 @@ void Em101LittleZesya::fn_8025DE54() {
     ControlAction();
 }
 
-void Em101LittleZesya::fn_8025DE7C() {
+void Em101LittleZesya::UpdateAttack() {
     if (fn_80158BB4()) {
         EndAction();
     } else {
@@ -392,12 +392,12 @@ void Em101LittleZesya::fn_8025DE7C() {
     }
 }
 
-void Em101LittleZesya::fn_8025E008() {
+void Em101LittleZesya::StartWarpToPoint() {
     StartWarp();
     mAfterWarpAction = 2;
 }
 
-void Em101LittleZesya::fn_8025E100() {
+void Em101LittleZesya::UpdateWarp() {
     if (mActionTimer > 10) {
         if (mAfterWarpAction == 1) {
             StartSlash();
@@ -409,7 +409,7 @@ void Em101LittleZesya::fn_8025E100() {
     }
 }
 
-void Em101LittleZesya::fn_8025E748() {
+void Em101LittleZesya::UpdateWarpSlash() {
     if (17.0f < mModel.GetMotionFrame(0) && mModel.GetMotionFrame(0) <= 19.0f) {
         BattleTask::instance_->Attack(0, 0, this, mWarpSlash, mHitId, 0.0f, 30, -1);
     } else if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
@@ -418,25 +418,25 @@ void Em101LittleZesya::fn_8025E748() {
     mActionMotionFrame = mModel.GetMotionFrame(0);
 }
 
-void Em101LittleZesya::fn_8025E834() {
+void Em101LittleZesya::UpdateAppear() {
     if (mActionTimer > 10) {
         StartRecover();
     }
 }
 
-void Em101LittleZesya::fn_8025E930() {
+void Em101LittleZesya::UpdateRecover() {
     mStatus.mBaseParam.mHPRecovery += mRecoverRate;
     if ((float)mStatus.mHP / mStatus.mBaseParam.mMaxHP >= 0.99f) {
         EndAction();
     }
 }
 
-void Em101LittleZesya::fn_8025E9E4() {
+void Em101LittleZesya::UpdateLightSword() {
     if (mActionState == 0) {
         if (mModel.GetMotionFrame(0) > 60.0f) {
             mUnk12CC = 1.0f;
             atn::Vector3 position = mModel.GetNodeMatrix("hips")->GetTranslation();
-            fn_8025EAE4();
+            ShootLightSwords();
             mActionState = 1;
         }
     } else if (mModel.GetMotionFrame(0) >= 100.0f) {
@@ -444,7 +444,7 @@ void Em101LittleZesya::fn_8025E9E4() {
     }
 }
 
-void Em101LittleZesya::fn_8025EAE4() {
+void Em101LittleZesya::ShootLightSwords() {
     if (mLightSword == 0) {
         return;
     }
@@ -480,7 +480,7 @@ void Em101LittleZesya::fn_8025EAE4() {
     }
 }
 
-void Em101LittleZesya::fn_8025F07C() {
+void Em101LittleZesya::StartAction8() {
     mActionMode = 8;
     mActionTimer = 0;
     mActionState = 0;
@@ -493,7 +493,7 @@ void Em101LittleZesya::fn_8025F07C() {
     SetProgramControl(new (MEMORY_TAG_1, "", "", 0) chr::ControlWarp(this, mHighJumpAttackGoal, rotation));
 }
 
-void Em101LittleZesya::fn_8025F35C() {
+void Em101LittleZesya::UpdateAction8() {
     switch (mCtrlMode) {
         case 6:
             if (mCtrlModeSub != 2) {
@@ -511,7 +511,7 @@ void Em101LittleZesya::fn_8025F35C() {
     ControlAction();
 }
 
-void Em101LittleZesya::fn_8025F45C() {
+void Em101LittleZesya::StartHighJump() {
     mActionMode = 10;
     mActionTimer = 0;
     mActionState = 0;
@@ -524,7 +524,7 @@ void Em101LittleZesya::fn_8025F45C() {
     StartCharge(mHighJumpAttack, 0, &mHighJumpAttackGoal);
 }
 
-void Em101LittleZesya::fn_8025F754() {
+void Em101LittleZesya::UpdateHighJumpAttack() {
     if (mCtrlMode != 6) {
         EndAction();
     }
@@ -547,7 +547,7 @@ void Em101LittleZesya::Damaged(AttackInfo& info, int a) {
             info.mUnk10 *= 0.0f;
             break;
     }
-    fn_80151448(info);
+    ApplyDamage(info);
     DamagedSub(info);
     mActionTimer += 30;
 }
@@ -574,7 +574,7 @@ void Em101LittleZesya::DamagedSub(AttackInfo& info) {
             float angle;
             GetWarpPosition(mElder, reservation.mPosition, angle);
             reservation.mFrame = 20;
-            fn_8025FE30(reservation);
+            ReserveAction(reservation);
         }
     }
     if (hpRate < 0.2f) {
@@ -586,7 +586,7 @@ void Em101LittleZesya::DamagedSub(AttackInfo& info) {
     }
 }
 
-void Em101LittleZesya::fn_8025FE30(const Reservation& reservation) {
+void Em101LittleZesya::ReserveAction(const Reservation& reservation) {
     mIsReserved = 1;
     mReservation = reservation;
 }

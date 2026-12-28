@@ -35,13 +35,13 @@ public:
     virtual void SetDead();                               // slot 15 0x8035DA0C
     virtual int GetOverrideAttackBonus(int a, const CharaTask* b) const;  // slot 40 0x8035D6B8
 
-    void fn_8035C1B4();                       // reads mParamFile
-    void fn_8035C8CC();                       // waits and chooses the next action
-    void fn_8035CE58();                       // starts the normal attack
-    void fn_8035CF78();                       // action 7, attack
-    void fn_8035D294();                       // action 8, high jump attack
-    bool fn_8035D4E0(const AttackInfo& info);  // calculates mBackStepPosition, the position after a knock back
-    bool fn_8035DA94();                       // does the attack of the target start an event
+    void ReadParameter();                     // 0x8035C1B4, name descriptive: reads mParamFile
+    void UpdateWait();                        // 0x8035C8CC, name descriptive: waits and chooses the next action
+    void StartNormalAttack();                 // 0x8035CE58, name descriptive: starts the normal attack
+    void UpdateNormalAttack();                // 0x8035CF78, name descriptive: action 7, attack
+    void UpdateHighJumpAttack();              // 0x8035D294, name descriptive: action 8, high jump attack
+    bool CalcKnockBackPosition(const AttackInfo& info);  // 0x8035D4E0, name descriptive: calculates mBackStepPosition, the position after a knock back
+    bool IsEventAttack();  // 0x8035DA94, name descriptive: does the attack of the target start an event
     void fn_8035DC58(int enable, float time);  // changes mShinganActive with its effects
 
     // Inlined; the names are descriptive.

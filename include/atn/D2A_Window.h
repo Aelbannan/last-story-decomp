@@ -15,7 +15,7 @@ public:
     // 0x801FF8F0, name descriptive: draws the frame with the two textures of a resource
     void DrawFrame(int resource, unsigned int color, float x, float y, float z, float w, float h, int blendMode);
 
-    int mResource;    // +0x12C: first argument of D2A_Manager::fn_801F1098
+    int mResource;    // +0x12C: first argument of D2A_Manager::GetWindowTexture
     Vector2 mScale;   // +0x130: scale of the textures
     Vector2 mBorder;  // +0x138: size of the border
 };

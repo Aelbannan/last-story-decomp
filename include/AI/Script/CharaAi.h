@@ -64,9 +64,9 @@ extern ScriptInput lbl_807C68C0;
 extern ScriptOutput lbl_807C6A40;
 extern ScriptCharas lbl_807C6B30;
 
-ScriptInput* fn_8001C260();
-ScriptOutput* fn_8001C26C();
-ScriptCharas* fn_8001C278();
+ScriptInput* GetScriptInput();  // 0x8001C260, name descriptive
+ScriptOutput* GetScriptOutput();  // 0x8001C26C, name descriptive
+ScriptCharas* GetScriptCharas();  // 0x8001C278, name descriptive
 
 namespace AI {
 namespace Script {
@@ -95,9 +95,9 @@ public:
 }  // namespace Script
 }  // namespace AI
 
-void fn_8001C284();                                  // makes the scripts
-void fn_8001E730();                                  // deletes them
-AI::Script::CharaAi* fn_8001EA18(const char* name);  // finds one
-int fn_8001ECD0(AI::Script::CharaAi* ai, int state);
+void CreateScripts();                                // 0x8001C284, name descriptive: makes the scripts
+void DeleteScripts();                                // 0x8001E730, name descriptive: deletes them
+AI::Script::CharaAi* FindScript(const char* name);   // 0x8001EA18, name descriptive: finds one
+int RunScriptState(AI::Script::CharaAi* ai, int state);  // 0x8001ECD0, name descriptive
 
 #endif  // AI_SCRIPT_CHARAAI_H

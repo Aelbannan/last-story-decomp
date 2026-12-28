@@ -171,7 +171,7 @@ void Cannonball::LoopExecute() {
         } else {
             mUnk4D0 = 999;
         }
-        if (mUnk518.fn_803FADF4()) {
+        if (mUnk518.HasCore()) {
             mUnk518.SetPosition(mPosition);
         } else if (mUnk4D0 < 150) {
             mUnk518 = atn::SE::Play(sSeNames[1], mPosition, 1.0f, 0, -1);
@@ -186,11 +186,11 @@ void Cannonball::LoopExecute() {
         }
         if (mUnk4D0 <= 0) {
             if (mState == 2) {
-                fn_803FB870(mPosition, PlayerManager::Order()->GetLeader(), 1);
+                Explode(mPosition, PlayerManager::Order()->GetLeader(), 1);
             } else if (mState == 6) {
-                fn_803FB870(mPosition, PlayerManager::Order()->GetLeader(), 1);
+                Explode(mPosition, PlayerManager::Order()->GetLeader(), 1);
             } else {
-                fn_803FB870(mPosition, PlayerManager::Order()->GetLeader(), 0);
+                Explode(mPosition, PlayerManager::Order()->GetLeader(), 0);
             }
             return;
         }
@@ -237,12 +237,12 @@ void Cannonball::LoopExecute() {
                         return;
                     }
                 } else if (mUnk4F0 != 0) {
-                    fn_803FB870(entry.mContact, PlayerManager::Order()->GetLeader(), 0);
+                    Explode(entry.mContact, PlayerManager::Order()->GetLeader(), 0);
                     return;
                 }
             }
             if (mPosition.y - mPoint->mPosition.y < -500.0f) {
-                fn_803FB870(mPosition, PlayerManager::Order()->GetLeader(), 0);
+                Explode(mPosition, PlayerManager::Order()->GetLeader(), 0);
                 return;
             }
             mUnk4CC = 0;
@@ -255,7 +255,7 @@ void Cannonball::LoopExecute() {
             mRotation = atn::GetRotationFromDirection(mUnk4E4.GetNormalize());
             mRotation.x += 1.5707964f;
         } else if (mState == 7) {
-            if (MP::Manager2::Instance() == 0 || MP::Manager2::fn_803FAEB4()) {
+            if (MP::Manager2::Instance() == 0 || MP::Manager2::IsHostInstance()) {
                 for (PlayerTask* player = PlayerManager::Order()->GetCharaTop(); player != 0;
                      player = player->GetNext()) {
                     if (player->IsUnkD()) {
@@ -263,7 +263,7 @@ void Cannonball::LoopExecute() {
                         float r = player->GetColliCapsule()->GetShape().mRadius;
                         r += 1.0f;
                         if (diff.GetSquareLength() < r * r) {
-                            fn_803FB870(mPosition, 0, 0);
+                            Explode(mPosition, 0, 0);
                         }
                     }
                 }
@@ -274,7 +274,7 @@ void Cannonball::LoopExecute() {
                         float r = enemy->GetColliCapsule()->GetShape().mRadius;
                         r += 8.0f;
                         if (diff.GetSquareLength() < r * r) {
-                            fn_803FB870(mPosition, 0, 0);
+                            Explode(mPosition, 0, 0);
                         }
                     }
                 }
@@ -434,7 +434,7 @@ void Cannonball::Slot17(CharaTask* chara) {
     if (chara->mCannonball != 0) {
         chara->fn_801750FC();
     } else {
-        chara->fn_80174E04(this);
+        chara->StartCannonLift(this);
     }
 }
 
@@ -448,7 +448,7 @@ float Cannonball::fn_803FB830() const {
     return 10.0f;
 }
 
-void Cannonball::fn_803FB870(const atn::Vector3& pos, CharaTask* attacker, int arg) {
+void Cannonball::Explode(const atn::Vector3& pos, CharaTask* attacker, int arg) {
     if (mUnk4F8 > 0) {
         atn::EffectManager::instance_->GroupClear(this, 0, 0);
         atn::eff::nbEffGroup(0, 0);

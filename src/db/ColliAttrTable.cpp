@@ -15,7 +15,7 @@ static const char* const sFileName = "/boot/colli_attr_table.csv";
 
 static ColliAttrTable* sColliAttrs;
 
-void fn_8020AFF4() {
+void LoadColliAttrTable() {
     int size = 0;
     char* data;
     atn::Csv csv;
@@ -47,14 +47,14 @@ void fn_8020AFF4() {
     atn::Loader::sInstance->FreeFile(data);
 }
 
-const ColliAttrTable* fn_8020B1E0(int id) {
+const ColliAttrTable* GetColliAttrTable(int id) {
     if (id < 0 || ColliAttrTable::NUM <= id) {
         return 0;
     }
     return &sColliAttrs[id];
 }
 
-int fn_8020B208(const char* seType) {
+int GetSeTypeIndex(const char* seType) {
     for (int i = 0; i < ColliAttrTable::SE_NUM; i++) {
         if (strcmp(sSeTypes[i], seType) == 0) {
             return i;
@@ -63,7 +63,7 @@ int fn_8020B208(const char* seType) {
     return 0;
 }
 
-int fn_8020B27C(const char* effType) {
+int GetEffTypeIndex(const char* effType) {
     for (int i = 0; i < 1; i++) {
         if (strcmp(sEffTypes[i], effType) == 0) {
             return i;

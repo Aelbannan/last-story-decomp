@@ -23,12 +23,12 @@ public:
         Unit();
         ~Unit();
 
-        void fn_804048CC();                       // moves and calculates the model
-        void fn_80404E70();                       // places it at random
-        void fn_804050C0();                       // STATE_WAIT
-        void fn_804052EC();                       // STATE_WALK
-        void fn_804058A4();                       // STATE_FLY
-        void fn_80405A14(const CharaTask* chara);  // reacts to the character
+        void Update();                            // 0x804048CC, name descriptive: moves and calculates the model
+        void PlaceRandom();                       // 0x80404E70, name descriptive: places it at random
+        void UpdateWait();                        // 0x804050C0, name descriptive: STATE_WAIT
+        void UpdateWalk();                        // 0x804052EC, name descriptive: STATE_WALK
+        void UpdateFly();                         // 0x804058A4, name descriptive: STATE_FLY
+        void ReactToChara(const CharaTask* chara);  // 0x80405A14, name descriptive: reacts to the character
         // The next ones are inlined, the names are descriptive.
         bool Place();
         void UpdateDirection();
@@ -73,12 +73,12 @@ public:
 
     static PigeonManager* SetTask(atn::Task* parent, const gs::GimmickPoint* point);  // 0x80405DD4
 
-    // Inlined in fn_804052EC and Query: the first pigeon near the position. The name is descriptive.
+    // Inlined in UpdateWalk and Query: the first pigeon near the position. The name is descriptive.
     Unit* FindNear(const Unit* unit);
 
     void Reset() {  // inlined in LoopExecute, the name is descriptive
         for (int i = 0; i < mUnitNum; i++) {
-            mUnits[i].fn_80404E70();
+            mUnits[i].PlaceRandom();
         }
     }
 

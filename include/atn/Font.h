@@ -86,7 +86,7 @@ public:
 
     enum { LANG_NUM = 7, SIZE_NUM = 2, PAGE_NUM = 4, BUFFER_CHARA_NUM = 64 };
 
-    // Flags of fn_8006D7B0.
+    // Flags of DrawText.
     enum {
         DRAW_PROPORTIONAL = 0x01,
         DRAW_SHADOW = 0x02,
@@ -98,19 +98,19 @@ public:
     Font();  // 0x8006C8F8
     ~Font();
 
-    static void fn_8006C7FC();  // 0x8006C7FC: creates the instance
-    static void fn_8006C858();  // 0x8006C858: deletes it
+    static void CreateInstance();  // 0x8006C7FC, name descriptive: creates the instance
+    static void DeleteInstance();  // 0x8006C858, name descriptive: deletes it
 
-    int fn_8006CABC(const std::string& path);  // 0x8006CABC: loads all files of a directory
-    void fn_8006D0C8(int town);  // 0x8006D0C8: requests the normal files again after the ones of the town, town is not used
-    int fn_8006D3F8();           // 0x8006D3F8: is fn_8006D0C8 still loading
-    int fn_8006D54C(int lang, int size, int page, const char* data, unsigned int dataSize);  // 0x8006D54C: reads a .gly
-    int fn_8006D680(float size, wchar_t code, int lang, GlyphIndex* result);  // 0x8006D680: searches a character
+    int LoadFiles(const std::string& path);  // 0x8006CABC, name descriptive: loads all files of a directory
+    void LoadNormalFiles(int town);  // 0x8006D0C8, name descriptive: requests the normal files again after the ones of the town, town is not used
+    int IsLoading();             // 0x8006D3F8, name descriptive: is LoadNormalFiles still loading
+    int ReadGlyphs(int lang, int size, int page, const char* data, unsigned int dataSize);  // 0x8006D54C, name descriptive: reads a .gly
+    int FindGlyph(float size, wchar_t code, int lang, GlyphIndex* result);  // 0x8006D680, name descriptive: searches a character
 
-    // 0x8006D7B0: draws a text. The offset belongs to the shadow and the outline.
-    void fn_8006D7B0(RenderManager* manager, float x, float y, float width, float height, const wchar_t* text,
-                     unsigned int color, unsigned int flags, int lang, float spacing, unsigned int offsetColor,
-                     float offsetX, float offsetY);
+    // 0x8006D7B0, name descriptive: draws a text. The offset belongs to the shadow and the outline.
+    void DrawText(RenderManager* manager, float x, float y, float width, float height, const wchar_t* text,
+                  unsigned int color, unsigned int flags, int lang, float spacing, unsigned int offsetColor,
+                  float offsetX, float offsetY);
 
     // Width of a text in pixels.
     float GetFontSizeUnicode(float size, const wchar_t* text, bool proportional, int lang, float spacing);  // 0x8006EF48
@@ -120,11 +120,11 @@ public:
     // Converts Shift-JIS text; the size is the number of characters that fit. Returns the length with the
     // terminator, 0 without text or buffer.
     unsigned int ConvertUnicode(wchar_t* dest, const char* text, unsigned long size);  // 0x8006F2F0
-    unsigned int fn_8006F5E8(std::string& dest, const wchar_t* text);  // 0x8006F5E8: converts to Shift-JIS
+    unsigned int ConvertSjis(std::string& dest, const wchar_t* text);  // 0x8006F5E8, name descriptive: converts to Shift-JIS
     // Converts to Shift-JIS, returns the length.
     unsigned int ConvertSjis(char* dest, const wchar_t* text, unsigned long size);  // 0x8006F420
-    unsigned int fn_8006F548(std::wstring& dest, const char* text);  // 0x8006F548: converts Shift-JIS text
-    int fn_8006F684(const char* data, unsigned int size);  // 0x8006F684: reads the table of the codes
+    unsigned int ConvertUnicode(std::wstring& dest, const char* text);  // 0x8006F548, name descriptive: converts Shift-JIS text
+    int ReadCodeTable(const char* data, unsigned int size);  // 0x8006F684, name descriptive: reads the table of the codes
 
     static Font* Order() { return instance_; }  // 0x803D716C, weak, name in LastWorld_tools.rso, assigned by elimination
 

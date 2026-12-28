@@ -23,16 +23,16 @@ public:
 
     void LoadRequest(const char* name);
     int IsLoading();
-    int fn_800584B4(int arg0, int arg1, int arg2);  // 0x800584B4: draws the edges, returns the vertex count
-    void fn_800588FC();  // updates the bounding sphere from the matrix
+    int DrawEdges(int arg0, int arg1, int arg2);  // 0x800584B4, name descriptive: draws the edges, returns the vertex count
+    void UpdateBound();  // 0x800588FC, name descriptive: updates the bounding sphere from the matrix
 
     void SetMatrix(const Matrix3x4& mtx) {
         mMatrix = mtx;
-        fn_800588FC();
+        UpdateBound();
     }
 
 private:
-    int fn_800584D8(int arg0, int arg1, int count, ColliNode* node, int arg4, int arg5, int arg6);  // 0x800584D8
+    int DrawNodeEdges(int arg0, int arg1, int count, ColliNode* node, int arg4, int arg5, int arg6);  // 0x800584D8, name descriptive
 
     LH_ColliObject mHandle;   // +0x3C
     ColliObjectData* mData44; // +0x44

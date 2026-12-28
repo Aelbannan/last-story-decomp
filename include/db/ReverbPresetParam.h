@@ -20,6 +20,6 @@ struct ReverbPresetParam {
 
 }  // namespace db
 
-void fn_802196D0();  // reads /boot/reverb_preset_param.csv
+void LoadReverbPresetParam();  // 0x802196D0, name descriptive: reads /boot/reverb_preset_param.csv
 
 #endif  // DB_REVERBPRESETPARAM_H

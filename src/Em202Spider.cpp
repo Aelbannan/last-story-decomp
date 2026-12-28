@@ -130,9 +130,9 @@ inline void Em202Spider::RunToNeedlePoint() {
     difference.y = 0.0f;
     if (difference.GetSquareLength() < 100.0f) {
         mUnk151C = 0;
-        fn_80281924(mTarget);
+        StartNeedle(mTarget);
     } else {
-        fn_8027EB14();
+        UpdateMove();
     }
 }
 
@@ -148,10 +148,10 @@ inline void Em202Spider::RunAway() {
             mRunPointIndex++;
         } else {
             mUnk151C = 0;
-            fn_80281924(mTarget);
+            StartNeedle(mTarget);
         }
     } else {
-        fn_8027EB14();
+        UpdateMove();
     }
 }
 
@@ -310,10 +310,10 @@ void Em202Spider::LoopExecute() {
                 }
                 break;
             case 4:
-                fn_8027F8A8();
+                UpdateJump();
                 break;
             case 5:
-                fn_8027FA7C();
+                UpdateNeedle();
                 break;
             case 7:
                 RunToNeedlePoint();
@@ -322,13 +322,13 @@ void Em202Spider::LoopExecute() {
                 RunAway();
                 break;
             case 6:
-                fn_80280184();
+                UpdateRun();
                 break;
             case 10:
                 vfunc57();
                 break;
             case 9:
-                fn_802805C8();
+                UpdateTurn();
                 break;
             case 11:
                 if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
@@ -342,26 +342,26 @@ void Em202Spider::LoopExecute() {
                 break;
             default:
                 if (mCtrlMode != 6) {
-                    fn_8027F504();
+                    SelectAction();
                 }
                 if (mActionMode == 0) {
                     if (mCtrlMode != 6) {
                         if (mCtrlMode == 7) {
                             if (mTarget != mPointMove.mTarget) {
-                                if (fn_802826A0(mTarget, 0)) {
+                                if (StartTurn(mTarget, 0)) {
                                     break;
                                 }
                                 SetControlMode(3);
                             }
                         } else {
-                            if (fn_802826A0(mTarget, 0)) {
+                            if (StartTurn(mTarget, 0)) {
                                 break;
                             }
                             mCtrlMode = 3;
                             MoveToChara(mTarget, -1.0f, 0);
                         }
                     }
-                    fn_8027EB14();
+                    UpdateMove();
                 }
                 break;
         }
@@ -387,7 +387,7 @@ void Em202Spider::LoopExecute() {
         mUnk1548++;
     }
     if (mUnk1548 > 10 && ((mActionMode >= 6 && mActionMode <= 9) || mActionMode == 0)) {
-        fn_8027F69C();
+        UpdateWallEffect();
         mUnk1548 = 0;
     }
 }
@@ -433,7 +433,7 @@ void Em202Spider::Damaged(AttackInfo& info, int a) {
         info.mUnk10.Normalize();
         info.mUnk10 *= 4.9f;
     }
-    fn_80151448(info);
+    ApplyDamage(info);
     DamagedSub(info);
 }
 
@@ -445,7 +445,7 @@ void Em202Spider::DamagedSub(AttackInfo& info) {
         StopEffects();
     }
     if ((mStatus.mCondition & 0x20) == 0x20) {
-        fn_802829DC();
+        StartDeath();
         return;
     }
     if (info.mSkill != 0 && info.mSkill->mId == 6033) {
@@ -497,7 +497,7 @@ void Em202Spider::StartGuarded(int a) {
     mModel.SetMotion(0, 477, 0.0f, 0, 0, 0.05f, 1);
 }
 
-void Em202Spider::fn_8027EB14() {
+void Em202Spider::UpdateMove() {
     float distance = 0.0f;
     float rate = 1.0f;
     atn::Vector3 rotation(mRotation);
@@ -531,8 +531,8 @@ void Em202Spider::fn_8027EB14() {
         if (mUnk151C != 0) {
             rate *= 2.0f;
             if (mDashSkill != 0) {
-                SpecialEnemyBase::fn_805A507C(mPosition, GetFront(), 20, mDashSkill->mEffect.mRadius,
-                                              mDashSkill->mEffect.mAngle);
+                SpecialEnemyBase::DamageGimmicks(mPosition, GetFront(), 20, mDashSkill->mEffect.mRadius,
+                                                 mDashSkill->mEffect.mAngle);
                 BattleTask::instance_->Attack(0, 0, this, mDashSkill, mHitId, rotation.y - mRotation.y, 30, -1);
             }
         }
@@ -547,7 +547,7 @@ void Em202Spider::fn_8027EB14() {
     }
 }
 
-void Em202Spider::fn_8027F504() {
+void Em202Spider::SelectAction() {
     if (mTarget == 0) {
         return;
     }
@@ -558,15 +558,15 @@ void Em202Spider::fn_8027F504() {
             if (mUnk14E8 == 0) {
                 if (mUnk1524 < 2) {
                     if (distance < 50.0f) {
-                        fn_80281054(mTarget);
+                        StartAction1(mTarget);
                         mUnk1524++;
                     }
                 } else {
-                    fn_80281ED8();
+                    StartRunToNeedlePoint();
                     mUnk1524 = 0;
                 }
             } else {
-                fn_80281634(mTarget, 6);
+                StartJump(mTarget, 6);
                 mStartState = 1;
                 mUnk14E8 = 0;
                 mDamageSum = 0;
@@ -577,17 +577,17 @@ void Em202Spider::fn_8027F504() {
                 if (mActionTimer > 60) {
                     if (mUnk1524 < 2) {
                         if (distance < 50.0f) {
-                            fn_80281054(mTarget);
+                            StartAction1(mTarget);
                             mUnk1524++;
                         }
                     } else if (distance < 50.0f) {
-                        fn_80281344(mTarget);
+                        StartAction3(mTarget);
                         mUnk1524 = 0;
                         mUnk1544++;
                     }
                 }
             } else {
-                fn_80281F88();
+                StartRunAway();
                 mUnk1524 = 0;
                 mUnk1544 = 0;
                 mUnk1500 = 0;
@@ -600,7 +600,7 @@ void Em202Spider::fn_8027F504() {
 static const char* LEG_NODES[6] = {"leftbackarm2",  "leftmiddlearm2",  "leftfrontarm2",
                                    "rightbackarm2", "rightmiddlearm2", "rightfrontarm2"};
 
-void Em202Spider::fn_8027F69C() {
+void Em202Spider::UpdateWallEffect() {
     bool played = false;
     for (int i = 0; i < 6; i++) {
         atn::Vector3 end;
@@ -612,7 +612,7 @@ void Em202Spider::fn_8027F69C() {
         end.y = mPosition.y;
         atn::ColliEntry entry;
         if (lbl_8087EE98->FindSegmentHit(&entry, GetPosition(), end, 0x80000000, 0, 0)) {
-            if (!played && atn::SE::fn_800C3118(LEG_SE_GROUP)) {
+            if (!played && atn::SE::IsLoadedBank(LEG_SE_GROUP)) {
                 atn::SE::Play(SPIDER_SE[2], entry.mPosition, 1.0f, 0, -1);
                 played = true;
             }
@@ -622,7 +622,7 @@ void Em202Spider::fn_8027F69C() {
     }
 }
 
-void Em202Spider::fn_8027F8A8() {
+void Em202Spider::UpdateJump() {
     if (mUnk1520 < 0) {
         if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
             mUnk1520 = 0;
@@ -636,7 +636,7 @@ void Em202Spider::fn_8027F8A8() {
     } else {
         switch (mUnk1528) {
             case 5:
-                fn_80281924(mTarget);
+                StartNeedle(mTarget);
                 break;
             case 6:
                 StartRun(mTacklePoint);
@@ -650,7 +650,7 @@ void Em202Spider::fn_8027F8A8() {
     }
 }
 
-void Em202Spider::fn_8027FA7C() {
+void Em202Spider::UpdateNeedle() {
     switch (mNeedleState) {
         case 0:
             if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
@@ -691,7 +691,7 @@ void Em202Spider::fn_8027FA7C() {
             } else if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
                 mUnk152C++;
                 if (mStartState == 0 && mUnk152C >= 2) {
-                    fn_80281634(mTarget, 6);
+                    StartJump(mTarget, 6);
                     mStartState = 1;
                 } else if (mStartState == 1) {
                     StartRun(mTarget);
@@ -703,11 +703,11 @@ void Em202Spider::fn_8027FA7C() {
     }
 }
 
-void Em202Spider::fn_80280184() {
+void Em202Spider::UpdateRun() {
     mUnk1520++;
     if (mRunPointId <= 0) {
         if ((mTarget->mPosition - mPosition).GetSquareLength() < 2500.0f) {
-            fn_80281344(mTarget);
+            StartAction3(mTarget);
             mUnk151C = 0;
             return;
         }
@@ -722,26 +722,26 @@ void Em202Spider::fn_80280184() {
             return;
         }
     }
-    fn_8027EB14();
+    UpdateMove();
 }
 
-void Em202Spider::fn_802805C8() {
+void Em202Spider::UpdateTurn() {
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
         switch (mAfterTurnAction) {
             case 0:
                 StartWait();
                 break;
             case 1:
-                fn_80281054(mTurnTarget);
+                StartAction1(mTurnTarget);
                 break;
             case 2:
-                fn_80281344(mTurnTarget);
+                StartAction3(mTurnTarget);
                 break;
             case 3:
-                fn_80281344(mTurnTarget);
+                StartAction3(mTurnTarget);
                 break;
             case 5:
-                fn_80281924(mTurnTarget);
+                StartNeedle(mTurnTarget);
                 break;
         }
     } else if (5.0f <= mModel.GetMotionFrame(0) && mModel.GetMotionFrame(0) <= 16.0f) {
@@ -751,7 +751,7 @@ void Em202Spider::fn_802805C8() {
 
 void Em202Spider::vfunc57() {
     if (mModel.mMotionSets[0].mMotionNo != 46) {
-        fn_802829DC();
+        StartDeath();
     }
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
         mUnk12A4_02 = 1;
@@ -774,8 +774,8 @@ void Em202Spider::vfunc57() {
     }
 }
 
-void Em202Spider::fn_80281054(CharaTask* target) {
-    if (!fn_802826A0(target, 1)) {
+void Em202Spider::StartAction1(CharaTask* target) {
+    if (!StartTurn(target, 1)) {
         ResetAction();
         mActionMode = 1;
         SetControlMode(6);
@@ -789,8 +789,8 @@ void Em202Spider::fn_80281054(CharaTask* target) {
     }
 }
 
-void Em202Spider::fn_80281344(CharaTask* target) {
-    if (!fn_802826A0(target, 3)) {
+void Em202Spider::StartAction3(CharaTask* target) {
+    if (!StartTurn(target, 3)) {
         ResetAction();
         mActionMode = 3;
         SetControlMode(6);
@@ -804,7 +804,7 @@ void Em202Spider::fn_80281344(CharaTask* target) {
     }
 }
 
-void Em202Spider::fn_80281634(CharaTask* target, int next) {
+void Em202Spider::StartJump(CharaTask* target, int next) {
     ResetAction();
     mActionMode = 4;
     SetControlMode(3);
@@ -818,8 +818,8 @@ void Em202Spider::fn_80281634(CharaTask* target, int next) {
     mModel.SetMotion(0, 331, 0.0f, 0, 0, 0.1f, 1);
 }
 
-void Em202Spider::fn_80281924(CharaTask* target) {
-    if (!fn_802826A0(target, 5)) {
+void Em202Spider::StartNeedle(CharaTask* target) {
+    if (!StartTurn(target, 5)) {
         ResetAction();
         mActionMode = 5;
         SetControlMode(3);
@@ -845,7 +845,7 @@ void Em202Spider::fn_80281924(CharaTask* target) {
     }
 }
 
-void Em202Spider::fn_80281ED8() {
+void Em202Spider::StartRunToNeedlePoint() {
     if (m1stNeedlePoint > 0) {
         ResetAction();
         mActionMode = 7;
@@ -860,7 +860,7 @@ void Em202Spider::fn_80281ED8() {
     }
 }
 
-void Em202Spider::fn_80281F88() {
+void Em202Spider::StartRunAway() {
     int outer = 0;
     // Looks for a wall beside and in front of the spider.
     atn::ColliEntry sideEntry;
@@ -966,7 +966,7 @@ void Em202Spider::fn_80281F88() {
     mModel.SetMotion(0, 20, 0.0f, 0, 0, 0.1f, 1);
 }
 
-int Em202Spider::fn_802826A0(CharaTask* target, int next) {
+int Em202Spider::StartTurn(CharaTask* target, int next) {
     if (mActionMode == 9) {
         return 0;
     }
@@ -987,7 +987,7 @@ int Em202Spider::fn_802826A0(CharaTask* target, int next) {
     return 1;
 }
 
-void Em202Spider::fn_802829DC() {
+void Em202Spider::StartDeath() {
     if (mActionMode == 5 && mNeedleState == 1) {
         atn::EffectManager::instance_->GroupClear(this, 0, 0);
     }

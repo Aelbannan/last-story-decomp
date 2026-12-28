@@ -222,7 +222,7 @@ int atn::swprintf(wchar_t* buffer, const wchar_t* format, ...) {
     return out - buffer;
 }
 
-int atn::fn_800DD8A8(wchar_t* buffer, const wchar_t* format, int count, ...) {
+int atn::FormatStrings(wchar_t* buffer, const wchar_t* format, int count, ...) {
     va_list args;
     va_start(args, count);
     wchar_t special[64];

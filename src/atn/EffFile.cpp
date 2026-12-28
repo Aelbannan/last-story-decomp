@@ -34,7 +34,7 @@ int EffFile::IsLoading() {
 void EffFile::Destroy() {
     if (mField00 != 0) {
         if (EffectManager::instance_ != 0) {
-            EffectManager::instance_->fn_8023A2A8(this);
+            EffectManager::instance_->StopFile(this);
         }
         mHandle.Release();
         mField00 = 0;
@@ -43,7 +43,7 @@ void EffFile::Destroy() {
 
 // 0x80237784
 int EffFile::fn_80237784(int frame) const {
-    return mField00 != 0 ? fn_802386FC(mField00, frame) : 0;
+    return mField00 != 0 ? CalcEndFrame(mField00, frame) : 0;
 }
 
 // 0x8023779C

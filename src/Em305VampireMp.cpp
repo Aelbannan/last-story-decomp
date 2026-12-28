@@ -52,7 +52,7 @@ Em305VampireMp::~Em305VampireMp() {}
 bool Em305VampireMp::Query() {
     if (!mUc031Efp.IsLoading() && (mGimmick == 0 || mGimmick->IsQueriedTask()) && !mUc007Efp.IsLoading() &&
         !mSk021aEfp.IsLoading() && !mSk025Efp.IsLoading() && !mParamFile.IsLoading() && !IsLoading()) {
-        fn_802EC38C();
+        CreateMindows();
         if (mParamFile.GetBuffer() != 0 && GameTask::instance_ != 0 && GameTask::instance_->mScene != 0) {
             atn::Csv csv(mParamFile.GetBuffer(), mParamFile.GetSize());
             do {
@@ -160,7 +160,7 @@ void Em305VampireMp::LoopExecute() {
         vfunc63();
     }
     if (mWeakenType == 0) {
-        GameUI::instance_->fn_803E6850(this, mSilverArrowCount - mSilverArrowHitCount, mSilverArrowCount, 0);
+        GameUI::instance_->AddBarrierCount(this, mSilverArrowCount - mSilverArrowHitCount, mSilverArrowCount, 0);
     }
     if (!IsUnkD()) {
         mSoundEm305001.Stop(5, 0);
@@ -185,7 +185,7 @@ void Em305VampireMp::LoopExecute() {
 }
 
 void Em305VampireMp::vfunc61() {
-    fn_802EBABC();
+    StartMode0();
 }
 
 void Em305VampireMp::vfunc63() {
@@ -216,22 +216,22 @@ void Em305VampireMp::vfunc63() {
     } else if (mTarget != 0) {
         switch (mActionMode) {
             case 6:
-                fn_802EAC70();
+                UpdateMode6();
                 break;
             case 7:
-                fn_802EAF68();
+                UpdateMode7();
                 break;
             case 8:
-                fn_802EB1F4();
+                UpdateMode8();
                 break;
             case 13:
-                fn_802EB61C();
+                UpdateMode13();
                 break;
             case 14:
-                fn_802EB814();
+                UpdateMode14();
                 break;
             case 15:
-                fn_802EB97C();
+                UpdateMode15();
                 break;
             case 2:
                 vfunc57();
@@ -252,24 +252,24 @@ void Em305VampireMp::SetActionMode(int mode) {
         direction.Normalize();
         switch (mActionMode) {
             case 6:
-                fn_802EBB14();
+                StartMode6();
                 break;
             case 7:
-                fn_802EBBA8();
+                StartMode7();
                 break;
             case 8:
                 break;
             case 13:
-                fn_802EBF40();
+                StartMode13();
                 break;
             case 14:
-                fn_802EC098();
+                StartMode14();
                 break;
             case 2:
-                fn_802EC280();
+                StartMode2();
                 break;
             default:
-                fn_802EBABC();
+                StartMode0();
                 if (mCtrlMode != 6) {
                     vfunc69();
                 }
@@ -314,7 +314,7 @@ void Em305VampireMp::Damaged(AttackInfo& info, int a) {
         if (info.mSkill->mId == 308) {
             info.mUnk0C |= 0x800;
         }
-        fn_80151448(info);
+        ApplyDamage(info);
         if (!mRemote) {
             DamagedSub(info);
         } else {
@@ -325,14 +325,14 @@ void Em305VampireMp::Damaged(AttackInfo& info, int a) {
 
 void Em305VampireMp::DamagedSub(AttackInfo& info) {
     if ((mStatus.mCondition & 0x20) == 0x20) {
-        fn_802EC280();
+        StartMode2();
     } else if (info.mSkill->mId == 308) {
         if (mWeakenTimer > 0) {
-            fn_802EC160();
+            StartMode15();
         } else {
             mSilverArrowHitCount++;
             if (mSilverArrowHitCount >= mSilverArrowCount) {
-                fn_802EBF40();
+                StartMode13();
                 mSilverArrowHitCount = 0;
             }
         }
@@ -358,12 +358,12 @@ void Em305VampireMp::SetSyncState(const SyncState* state) {
         atn::eff::nbEffGroup(0, 0);
         atn::EffectManager::instance_->PlayEfp(mSk025Efp, &mModel, 1.0f);
         if (lbl_8087F610 != 0) {
-            lbl_8087F610->fn_804DA490(4);
+            lbl_8087F610->ShowNotice(4);
             lbl_8087F610->fn_804DA4A4(0);
         }
     }
     if (vampireState->mActionMode == 14 && mActionMode != 14 && lbl_8087F610 != 0) {
-        lbl_8087F610->fn_804DA490(5);
+        lbl_8087F610->ShowNotice(5);
         lbl_8087F610->fn_804DA4A4(1);
     }
     if (vampireState->mActionMode == 15 && mActionMode != 15) {
@@ -391,7 +391,7 @@ void Em305VampireMp::vfunc69() {
         atn::Vector3 distance = target - mPosition;
         distance.y = 0.0f;
         if (distance.GetLength() < 40.0f) {
-            fn_802EBB14();
+            StartMode6();
         } else {
             atn::Vector3 start = mPosition;
             atn::Vector3 end = mTarget->mPosition;
@@ -402,13 +402,13 @@ void Em305VampireMp::vfunc69() {
                 atn::Vector3 direction = end - start;
                 direction.Normalize();
                 mRotation.y = atn::GetRotationFromDirection(direction).y;
-                fn_802EBBA8();
+                StartMode7();
             }
         }
     }
     if (mWeakened == 1) {
         if (mWeakenTimer <= 0) {
-            fn_802EC098();
+            StartMode14();
         } else {
             atn::Vector3 distance = mPosition - mWeakenRoute[mWeakenRouteIndex]->mPosition;
             distance.y = 0.0f;

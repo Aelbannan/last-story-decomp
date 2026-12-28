@@ -96,7 +96,7 @@ NewTitleTask::NewTitleTask(atn::Task* parent, int arg1)
     mFadeCapture = atn::FadeCapture::SetTask(this, 10, 0xFFFFFFFF, 0x00FFFFFF, 1);
     mFadeCapture->SetTaskPause(1);
     mFadeCapture->SetUnk78(18);
-    atn::SoundManager::instance_->fn_800CDF84();
+    atn::SoundManager::instance_->Start();
     const char* groups[] = {"GROUP_SYSTEM"};
     atn::AudioDevice::Order()->LoadBankStatic(groups, 1);
     atn::EffectManager::SetTask(parent, 0x240, 0x480, 8, 0x180);
@@ -125,7 +125,7 @@ NewTitleTask::NewTitleTask(atn::Task* parent, int arg1)
     char name[0x100];
     int offset;
     GameSaveLoadCommon::GetSaveFilename(name, offset, -1);
-    if (GameSaveLoadCommon::fn_803B8AC4(name)) {
+    if (GameSaveLoadCommon::ExistsFile(name)) {
         mLoadBackground->Start(name, mSystemSaveData, sizeof(mSystemSaveData), offset);
     }
 
@@ -153,7 +153,7 @@ NewTitleTask::~NewTitleTask() {
     effect.mEnabled = 0;
     atn::RenderConfig::Order()->SetUnk374(effect);
     atn::AudioDevice::Order()->ReleaseBankStatic();
-    atn::SoundManager::instance_->fn_800CE368();
+    atn::SoundManager::instance_->End();
     if (atn::EffectManager::instance_ != 0) {
         atn::EffectManager::instance_->DeleteTask();
     }
@@ -596,7 +596,7 @@ void NewTitleTask::LoopExecute() {
                 if (isEnd) {
                     SetState(STATE_READY);
                     if (mMapArea.size() != 0) {
-                        mMap->fn_804A0F58(mMapArea[0].mIndex, 0.0f, mMapArea[0].mSpeed);
+                        mMap->ChangeArea(mMapArea[0].mIndex, 0.0f, mMapArea[0].mSpeed);
                         if (mMapArea.size() > 1) {
                             mIsAreaChange = 1;
                         }
@@ -632,7 +632,7 @@ void NewTitleTask::LoopExecute() {
                     int size;
                     GameSaveLoadCommon::GetWholeSaveFilename(name, size);
                     int error;
-                    atn::NandManager::instance_->fn_800A4BE4(name, error);
+                    atn::NandManager::instance_->OpenRequest(name, error);
                     if (error != 0) {
                         SetState(STATE_FILE_ERROR);
                         if (ErrorManager::instance_ != 0) {
@@ -657,13 +657,13 @@ void NewTitleTask::LoopExecute() {
             if (!atn::NandManager::instance_->IsProcessing(error)) {
                 if (error == 0) {
                     unsigned long length;
-                    if (!atn::NandManager::instance_->fn_800A472C(length, error)) {
+                    if (!atn::NandManager::instance_->GetFileLength(length, error)) {
                         SetState(STATE_FILE_ERROR);
                         if (ErrorManager::instance_ != 0) {
                             ErrorManager::instance_->ShowSaveError(12);
                         }
                     } else {
-                        atn::NandManager::instance_->fn_800A4E08(error);
+                        atn::NandManager::instance_->CloseRequest(error);
                         char name[0x100];
                         int size;
                         GameSaveLoadCommon::GetWholeSaveFilename(name, size);
@@ -691,11 +691,11 @@ void NewTitleTask::LoopExecute() {
             mLogoClose->SetTimerStep(0.0f);
             mLogoClose->SetTimer(0.0f);
             if (ErrorManager::instance_ != 0) {
-                ErrorManager::instance_->fn_8036503C();
+                ErrorManager::instance_->UpdateCursor();
             }
             if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
                 if (ErrorManager::instance_ != 0) {
-                    ErrorManager::instance_->fn_80365320();
+                    ErrorManager::instance_->CloseMessage();
                 }
                 if (ErrorManager::instance_->mUnk40 == 0) {
                     char name[0x100];
@@ -711,7 +711,7 @@ void NewTitleTask::LoopExecute() {
                 }
             } else if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_5)) {
                 if (ErrorManager::instance_ != 0) {
-                    ErrorManager::instance_->fn_80365320();
+                    ErrorManager::instance_->CloseMessage();
                 }
                 SetState(STATE_PUSH);
                 atn::SE::Play(sSoundNames[SOUND_CANCEL], 1.0f, 0, -1);
@@ -880,7 +880,7 @@ void NewTitleTask::LoopExecute() {
         case STATE_LANGUAGE:
             if (!fn_80533A2C(2, 0)) {
                 if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
-                    atn::fn_8006BA74(sVoiceLanguages[mCursorIndex].mLang);
+                    atn::SetSubLanguage(sVoiceLanguages[mCursorIndex].mLang);
                     SetState(STATE_END);
                     atn::SE::Play(sSoundNames[SOUND_DECIDE], 1.0f, 0, -1);
                 } else if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_5)) {
@@ -924,7 +924,7 @@ void NewTitleTask::LoopExecute() {
                 if (atn::NandManager::instance_ != 0) {
                     atn::NandManager::instance_->mLastError = 0;
                     int error;
-                    atn::NandManager::instance_->fn_800A4AD4(size, 2, error);
+                    atn::NandManager::instance_->CheckRequest(size, 2, error);
                 }
                 SetState(STATE_WAIT_SPACE);
             }
@@ -984,7 +984,7 @@ void NewTitleTask::LoopExecute() {
                     if (Config::instance_->mNoSave == 0) {
                         if (lbl_8087F470 != 0 && lbl_8087F470->IsQueriedTask()) {
                             if (lbl_8087F470 != 0) {
-                                lbl_8087F470->fn_803B9638();
+                                lbl_8087F470->SaveBanner();
                             }
                             SetState(STATE_WAIT_SAVE);
                         } else {
@@ -1014,7 +1014,7 @@ void NewTitleTask::LoopExecute() {
             if (lbl_8087F470 == 0 || lbl_8087F470->IsQueriedTask()) {
                 GameSaveBanner* banner = lbl_8087F470;
                 if (banner != 0) {
-                    banner->fn_803B9638();
+                    banner->SaveBanner();
                 }
                 SetState(STATE_WAIT_SAVE);
             }
@@ -1051,7 +1051,7 @@ void NewTitleTask::LoopExecute() {
             if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_4) ||
                 atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_5)) {
                 if (ErrorManager::instance_ != 0) {
-                    ErrorManager::instance_->fn_80365320();
+                    ErrorManager::instance_->CloseMessage();
                     ErrorManager::instance_->ShowSaveError(30);
                     atn::SE::Play(sSoundNames[SOUND_DECIDE], 1.0f, 0, -1);
                 }
@@ -1060,15 +1060,15 @@ void NewTitleTask::LoopExecute() {
             break;
         case STATE_SAVE_ERROR_MENU:
             if (ErrorManager::instance_ != 0) {
-                ErrorManager::instance_->fn_8036503C();
+                ErrorManager::instance_->UpdateCursor();
             }
             if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_4) ||
                 atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_5)) {
                 if (ErrorManager::instance_ != 0) {
-                    ErrorManager::instance_->fn_80365320();
+                    ErrorManager::instance_->CloseMessage();
                 }
                 if (ErrorManager::instance_->mUnk40 == 0) {
-                    ResetShutdown::instance_->fn_805715C8(0);
+                    ResetShutdown::instance_->RequestReturnToDataManager(0);
                     if (atn::SoundManager::instance_ != 0) {
                         atn::SoundManager::instance_->StopAll(25, 0);
                     }
@@ -1083,7 +1083,7 @@ void NewTitleTask::LoopExecute() {
             if (ResetShutdown::instance_ != 0 && ResetShutdown::instance_->mUnk24 != 0) {
                 ResetShutdown::instance_->mUnk24 = 0;
             }
-            if (mFadeColor->mTime >= 60 && !mTitleBgm.mUnk08.fn_800CB538()) {
+            if (mFadeColor->mTime >= 60 && !mTitleBgm.mUnk08.IsFading()) {
                 mLogoBgm.mUnk08.Release();
                 mTitleBgm.mUnk08.Release();
                 DeleteTask();
@@ -1186,7 +1186,7 @@ void NewTitleTask::Draw() {
             if ((int)mMapArea.size() <= mAreaIndex) {
                 mAreaIndex = 0;
             }
-            mMap->fn_804A0F58(mMapArea[mAreaIndex].mIndex, 0.0f, mMapArea[mAreaIndex].mSpeed);
+            mMap->ChangeArea(mMapArea[mAreaIndex].mIndex, 0.0f, mMapArea[mAreaIndex].mSpeed);
         }
 
         int isWide = atn::GraphicsDevice::instance_->IsWide();
@@ -1219,7 +1219,7 @@ void NewTitleTask::Draw() {
                 helper->DrawFontU(x, y, z, size, size, text, 0x96FFFA96, true, 1, 0.0f, false, 0, 0.0f, 0.0f,
                                   0xFF000000);
                 if (i == mCursorIndex) {
-                    helper->fn_8006144C(x, y + size, x + width, y + size, z, 0x96FFFA96);
+                    helper->DrawD2Line(x, y + size, x + width, y + size, z, 0x96FFFA96);
                 }
             }
         }

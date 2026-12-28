@@ -120,48 +120,48 @@ public:
         int mLayer;         // +0x04
     };
 
-    static void fn_800BC798();     // 0x800BC798: creates the RenderConfig and this class
+    static void CreateInstance();  // 0x800BC798, name descriptive: creates the RenderConfig and this class
     RenderManager();               // 0x800BC874
-    // 0x800BD9C0: allocates the memory for the nodes of the lists and the textures of the screen size. The second
+    // 0x800BD9C0, name descriptive: allocates the memory for the nodes of the lists and the textures of the screen size. The second
     // argument is not used; main (0x8047AB98) gives an empty string.
-    void fn_800BD9C0(int nodeSize, const std::string& arg1);
+    void Create(int nodeSize, const std::string& arg1);
 
     void fn_80479EA0(FrameCallback::Function function, void* arg) { mFrameBeginCallback = FrameCallback(function, arg); }  // 0x80479EA0
     void fn_8047A158(FrameCallback::Function function, void* arg) { mLayersEndCallback = FrameCallback(function, arg); }  // 0x8047A158
 
-    void fn_800BDB40(Scene* scene);  // 0x800BDB40: sets mScene, null for the main scene
+    void SetScene(Scene* scene);  // 0x800BDB40, name descriptive: sets mScene, null for the main scene
     // Queues an object for the given layer; the float is its sort depth.
     void AddRender(IRender* render, int layer, float depth);  // 0x800BDB58
-    void fn_800BDBC8();                                       // 0x800BDBC8: draws one frame
+    void Render();                                            // 0x800BDBC8, name descriptive: draws one frame
     void fn_800BFAC4();                                       // 0x800BFAC4: empty
     Vector3 GetScreenPosition(const Vector3& position) const;  // 0x800BFAC8
 
     // Rectangles in pixels with the texture and the TEV stages that are set.
     void DrawFullScreen();  // 0x800BFB70, name descriptive: the whole screen
-    void fn_800BFC18(float x, float y, Color color);  // 0x800BFC18: of the size of the screen
-    // 0x800BFCB4: the colours belong to the top left, top right, bottom left and bottom right corner.
+    void DrawScreenQuad(float x, float y, Color color);  // 0x800BFC18, name descriptive: of the size of the screen
+    // 0x800BFCB4, name descriptive: the colours belong to the top left, top right, bottom left and bottom right corner.
     // One color for the four corners. Inlined in 0x800BFC18 and 0x800B089C.
-    void fn_800BFCB4(float x, float y, Color color, int width, int height) {
-        fn_800BFCB4(x, y, color, color, color, color, width, height);
+    void DrawQuad(float x, float y, Color color, int width, int height) {
+        DrawQuad(x, y, color, color, color, color, width, height);
     }
-    void fn_800BFCB4(float x, float y, Color topLeft, Color topRight, Color bottomLeft, Color bottomRight, int width,
-                     int height);
+    void DrawQuad(float x, float y, Color topLeft, Color topRight, Color bottomLeft, Color bottomRight, int width,
+                  int height);
 
     void CopyFrameBuffer(int clear);          // 0x800C0508, name descriptive: copies the frame buffer to mFrameBuffer
-    void fn_800C0590(int clear, int format);  // 0x800C0590: copies the depth buffer to mDepthTexture
+    void CopyDepth(int clear, int format);    // 0x800C0590, name descriptive: copies the depth buffer to mDepthTexture
 
-    void fn_800C06B0(const RenderConfig::Fog& fog);  // 0x800C06B0: sets the fog unless it is set already
-    void fn_800C08B0();                              // 0x800C08B0: turns it off
-    // 0x800C0900: texture matrix for one kind of coordinates (atn/TextureMatrix.h); the last three belong to kind 4.
-    Matrix3x4 fn_800C0900(int kind, int cameraNo, int arg2, const Sphere* sphere) const;
+    void SetFog(const RenderConfig::Fog& fog);       // 0x800C06B0, name descriptive: sets the fog unless it is set already
+    void ClearFog();                                 // 0x800C08B0, name descriptive: turns it off
+    // 0x800C0900, name descriptive: texture matrix for one kind of coordinates (atn/TextureMatrix.h); the last three belong to kind 4.
+    Matrix3x4 GetTextureMatrix(int kind, int cameraNo, int arg2, const Sphere* sphere) const;
 
-    int fn_800C0A50(const AABB& box) const;           // 0x800C0A50: 0 if the box is hidden by an occluder
-    Texture& fn_800C0A8C();                           // 0x800C0A8C: picture of the first LayerReflect
-    Texture& fn_800C0A98();                           // 0x800C0A98: the same of layer 5
+    int IsBoxVisible(const AABB& box) const;          // 0x800C0A50, name descriptive: 0 if the box is hidden by an occluder
+    Texture& GetReflectTexture();                     // 0x800C0A8C, name descriptive: picture of the first LayerReflect
+    Texture& GetReflectTexture2();                    // 0x800C0A98, name descriptive: the same of layer 5
     Scene* FindScene(Sphere sphere) const;            // 0x800C122C, name descriptive: scene of an object
-    Scene* fn_800C1424() const;                       // 0x800C1424: scene of the camera
+    Scene* FindCameraScene() const;                   // 0x800C1424, name descriptive: scene of the camera
     void AddResolveTexture(Texture* texture, int layer);  // 0x800C1660
-    float fn_800C169C(const AABB& box) const;         // 0x800C169C: which part of the box is hidden
+    float GetHiddenRate(const AABB& box) const;       // 0x800C169C, name descriptive: which part of the box is hidden
     Scene* GetMainScene() const;                      // 0x800C16B4, name descriptive: returns the main scene
 
     // Also out of line at 0x80116BD4, inlined at 0x80301B58; the name is descriptive.
@@ -169,12 +169,12 @@ public:
     void SetUnk318(const Camera& camera) { mShadowCamera = camera; }  // inlined in 0x800B79E4; the name is descriptive
     const Camera& GetCamera() const { return mCamera; }                 // 0x800F7258, name descriptive
     IRenderLayer* GetLayer(int index) const { return mLayers[index]; }  // 0x804ABEEC, name descriptive
-    Texture& fn_804ABF44() { return mFrameBuffer; }                          // 0x804ABF44
+    Texture& GetFrameBuffer() { return mFrameBuffer; }  // 0x804ABF44, name descriptive
     void fn_8052C6C4() { mUnk554 = 1; }  // 0x8052C6C4
     void SetUnk558(const Camera& camera) { mUnk558 = camera; }  // 0x8052C6D0; the name is descriptive
 
     // Out of line at 0x8008B964, for large functions. The name is descriptive.
-    Light* fn_804848C4() const;  // 0x804848C4: first light of mScene; the body is in Event/Manager.cpp
+    Light* GetFirstLight() const;  // 0x804848C4, name descriptive: first light of mScene; the body is in Event/Manager.cpp
 
     // Inlined in 0x80234CD8, where both read instance_; the names are descriptive.
     int GetUnk954() const { return mQueueEnabled; }
@@ -197,7 +197,7 @@ public:
 
 private:
     void fn_800BC468(GXTexObj* texture);            // 0x800BC468
-    void fn_800BC618(GXTexObj* texture, int bias);  // 0x800BC618
+    void CreateDepthRamp(GXTexObj* texture, int bias);  // 0x800BC618, name descriptive
 
     void CalcTextureMatrices();  // inlined in 0x800BDBC8, the name is descriptive
 
@@ -254,8 +254,8 @@ public:
 
 // Textures of the Wii are stored in blocks. These change the order of the pixels in place: from lines to blocks and
 // from blocks to lines. Both return 1.
-int fn_800C0D4C(unsigned char* data, int format, unsigned int width, unsigned int height);  // 0x800C0D4C
-int fn_800C0FBC(unsigned char* data, int format, unsigned int width, unsigned int height);  // 0x800C0FBC
+int EncodeTexture(unsigned char* data, int format, unsigned int width, unsigned int height);  // 0x800C0D4C, name descriptive
+int DecodeTexture(unsigned char* data, int format, unsigned int width, unsigned int height);  // 0x800C0FBC, name descriptive
 
 }  // namespace atn
 

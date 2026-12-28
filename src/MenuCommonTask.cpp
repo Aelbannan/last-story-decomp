@@ -30,7 +30,7 @@
 
 MenuCommonTask* lbl_8087F580;
 
-MenuCommonTask* MenuCommonTask::fn_804A29C4(atn::Task* parent) {
+MenuCommonTask* MenuCommonTask::CreateInstance(atn::Task* parent) {
     if (parent != 0 && lbl_8087F580 == 0) {
         lbl_8087F580 = new (MEMORY_TAG_1, "", "", 0) MenuCommonTask(parent);
     }
@@ -117,7 +117,7 @@ bool MenuCommonTask::Query() {
     return false;
 }
 
-void MenuCommonTask::fn_804A2F98() {
+void MenuCommonTask::Show() {
     mIsInfoOpen = 0;
     mIsInfo6Open = 0;
     mIsQuestionOpen = 0;
@@ -125,7 +125,7 @@ void MenuCommonTask::fn_804A2F98() {
     MeltTask();
 }
 
-void MenuCommonTask::fn_804A2FBC() {
+void MenuCommonTask::Hide() {
     for (int i = 0; i < CURSOR_MAX; i++) {
         mCursors3D[i]->SetVisible(0);
     }
@@ -161,7 +161,7 @@ void MenuCommonTask::fn_804A2FBC() {
     FreezeTask();
 }
 
-void MenuCommonTask::fn_804A313C() {
+void MenuCommonTask::HideWithoutCursor() {
     mIsInfoOpen = 0;
     mIsInfo6Open = 0;
     mCampInfo->SetTimer(0.0f);
@@ -328,18 +328,18 @@ void StartTextLayout(atn::D2A_Task* task, float timer, int, float step, int loop
         task->SetLoop(loop);
         task->SetTimerStep(step);
         task->SetTimer(timer);
-        task->mData.mCallback9C = fn_804A3BD4;
+        task->mData.mCallback9C = ColorMarkedText;
     }
 }
 
-void fn_804A3A68(MenuCommonTask::Layout* task, float timer, int, float step, int loop) {
+void PlayLayout(MenuCommonTask::Layout* task, float timer, int, float step, int loop) {
     if (task != 0) {
         task->SetTaskPause(0);
         task->SetLoop(loop);
         task->SetStep(step);
         task->SetTimer(timer);
         atn::D2A_Data* data = task->GetData();
-        data->mCallback9C = fn_804A3BD4;
+        data->mCallback9C = ColorMarkedText;
     }
 }
 
@@ -361,7 +361,7 @@ void fn_804A3B60(MenuCommonTask::Layout* task, float timer, int, float step, int
     }
 }
 
-void fn_804A3BD4(atn::D2A_Common* part, atn::Color* color, atn::Color* optColor) {
+void ColorMarkedText(atn::D2A_Common* part, atn::Color* color, atn::Color* optColor) {
     atn::D2A_Manager* manager = atn::D2A_Manager::instance_;
     if (manager != 0 && lbl_8087F580 != 0) {
         if (manager->mDrawInstance != 0) {
@@ -375,11 +375,11 @@ void fn_804A3BD4(atn::D2A_Common* part, atn::Color* color, atn::Color* optColor)
 void MenuCommonTask::SetHelp(const wchar_t* text, int keepOpen) {
     if (text != 0) {
         std::vector<std::wstring> lines;
-        fn_800E0000(lines, text, 100000.0f, 16.0f, true, 1, 0.0f, 0);
+        WrapTextLines(lines, text, 100000.0f, 16.0f, true, 1, 0.0f, 0);
         while (lines.size() < HELP_LINE_MAX) {
             lines.push_back(L"");
         }
-        fn_804A5D34(0, lines[0].c_str(), lines[1].c_str(), lines[2].c_str());
+        SetHelpLines(0, lines[0].c_str(), lines[1].c_str(), lines[2].c_str());
         mKeepHelpOpen = keepOpen;
     }
 }
@@ -388,7 +388,7 @@ float MenuCommonTask::fn_804A4264() {
     return -10.4f * (10.0f - mCampInfoBar->GetTimer());
 }
 
-float MenuCommonTask::fn_804A4280() {
+float MenuCommonTask::GetOpenRate() {
     return mCampInfoBar->GetTimer() / 10.0f;
 }
 
@@ -397,7 +397,7 @@ void MenuCommonTask::OpenMessage(const wchar_t* text) {
     mIsInfoOpen = 1;
 }
 
-void MenuCommonTask::fn_804A4300(const wchar_t* text) {
+void MenuCommonTask::SetWarningMessage(const wchar_t* text) {
     mCampInfo6->GetVars().SetVariableString("warning_msg", text);
     mIsInfo6Open = 1;
 }
@@ -429,7 +429,7 @@ void MoveListCursor(int* cursor, int num, int, int isLoop, int sound) {
     }
 }
 
-void fn_804A4494(int* cursor, int* scroll, int num, int rowNum, int, int sound) {
+void MoveListCursor(int* cursor, int* scroll, int num, int rowNum, int, int sound) {
     if (num > 0) {
         const atn::Pad* pad;
         int old = *cursor;
@@ -497,11 +497,11 @@ void fn_804A4494(int* cursor, int* scroll, int num, int rowNum, int, int sound) 
     }
 }
 
-void fn_804A4738(atn::D2A_Task* task, int index, int num, int rowNum) {
-    fn_804A473C(task, index, num, rowNum);
+void SetScrollBar(atn::D2A_Task* task, int index, int num, int rowNum) {
+    SetScrollBarMain(task, index, num, rowNum);
 }
 
-void fn_804A473C(atn::D2A_Task* task, int index, int num, int rowNum) {
+void SetScrollBarMain(atn::D2A_Task* task, int index, int num, int rowNum) {
     if (task != 0) {
         task->GetVars().SetVariableColor("col0001", 0.0f, 0);
         if (num > rowNum) {
@@ -525,11 +525,11 @@ void fn_804A473C(atn::D2A_Task* task, int index, int num, int rowNum) {
     }
 }
 
-void fn_804A4930(MenuCommonTask::Layout* task, int index, int num, int rowNum) {
-    fn_804A4934(task, index, num, rowNum);
+void SetScrollBar(MenuCommonTask::Layout* task, int index, int num, int rowNum) {
+    SetScrollBarMain(task, index, num, rowNum);
 }
 
-void fn_804A4934(MenuCommonTask::Layout* task, int index, int num, int rowNum) {
+void SetScrollBarMain(MenuCommonTask::Layout* task, int index, int num, int rowNum) {
     if (task != 0) {
         task->SetVariableColor("col0001", 0.0f, 0);
         if (num > rowNum) {
@@ -569,12 +569,12 @@ static void SetFaceUv(atn::D2A_Task* task, const db::CharaIdTable* chara, int co
     task->SetVariableUv("faceSubMUV", uv);
 }
 
-void fn_804A4AEC(atn::D2A_Task* task, const db::CharaIdTable* chara, int columnNum, int rowNum) {
+void SetFaceTexture(atn::D2A_Task* task, const db::CharaIdTable* chara, int columnNum, int rowNum) {
     SetFaceUv(task, chara, columnNum, rowNum);
 }
 
-void fn_804A4CE4(MenuCommonTask::Layout* task, int playerType, int columnNum, int rowNum) {
-    const db::CharaIdTable* chara = fn_802091E8(playerType);
+void SetFaceTexture(MenuCommonTask::Layout* task, int playerType, int columnNum, int rowNum) {
+    const db::CharaIdTable* chara = GetCharaIdTableFromPlayerType(playerType);
     atn::Vector4 uv(0.0f, 0.0f, 0.0f, 0.0f);
     if (chara != 0 && chara->mFaceNo > 0 && chara->mFaceNo < columnNum * rowNum) {
         int no = chara->mFaceNo - 1;
@@ -588,7 +588,7 @@ void fn_804A4CE4(MenuCommonTask::Layout* task, int playerType, int columnNum, in
     task->SetVariableUv("faceSubMUV", uv);
 }
 
-void MenuCommonTask::fn_804A4EEC(atn::D2A_Task* task, const char* name, const atn::Matrix3x4& matrix, float x, float y,
+void MenuCommonTask::SetCursor3D(atn::D2A_Task* task, const char* name, const atn::Matrix3x4& matrix, float x, float y,
                                  float width, float height, float z, int isDecided) {
     mCursor3DIndex++;
     if (0 <= mCursor3DIndex && mCursor3DIndex < CURSOR_MAX) {
@@ -607,10 +607,10 @@ void MenuCommonTask::fn_804A4EEC(atn::D2A_Task* task, const char* name, const at
             }
         }
     }
-    fn_804A5B9C(task, name);
+    MarkText(task, name);
 }
 
-void MenuCommonTask::fn_804A5160(Layout* task, const char* name, const atn::Matrix3x4& matrix, float x, float y,
+void MenuCommonTask::SetCursor3D(Layout* task, const char* name, const atn::Matrix3x4& matrix, float x, float y,
                                  float width, float height, float z, int isDecided) {
     mCursor3DIndex++;
     if (0 <= mCursor3DIndex && mCursor3DIndex < CURSOR_MAX) {
@@ -629,7 +629,7 @@ void MenuCommonTask::fn_804A5160(Layout* task, const char* name, const atn::Matr
             }
         }
     }
-    fn_804A5B9C(task, name);
+    MarkText(task, name);
 }
 
 void MenuCommonTask::SetCursor(atn::D2A_Task* task, const char* name, const atn::D2ARect* rect, int isDecided) {
@@ -646,10 +646,10 @@ void MenuCommonTask::SetCursor(atn::D2A_Task* task, const char* name, const atn:
             }
         }
     }
-    fn_804A5B9C(task, name);
+    MarkText(task, name);
 }
 
-void MenuCommonTask::fn_804A55FC(Layout* task, const char* name, const atn::D2ARect* rect, int isDecided) {
+void MenuCommonTask::SetLayoutCursor(Layout* task, const char* name, const atn::D2ARect* rect, int isDecided) {
     if (mCursorIndex + 1 < CURSOR_MAX) {
         mCursorIndex++;
         if (mCursors[mCursorIndex] != 0) {
@@ -663,10 +663,10 @@ void MenuCommonTask::fn_804A55FC(Layout* task, const char* name, const atn::D2AR
             }
         }
     }
-    fn_804A5B9C(task, name);
+    MarkText(task, name);
 }
 
-void MenuCommonTask::fn_804A5824(atn::D2A_Task* task, const char* name, int isDecided) {
+void MenuCommonTask::SetTextCursor(atn::D2A_Task* task, const char* name, int isDecided) {
     if (task == 0 || name == 0) {
         return;
     }
@@ -691,7 +691,7 @@ void MenuCommonTask::fn_804A5824(atn::D2A_Task* task, const char* name, int isDe
     lbl_8087F580->SetCursor(task, name, &rect, isDecided);
 }
 
-void MenuCommonTask::fn_804A5B9C(atn::D2A_Task* task, const char* name) {
+void MenuCommonTask::MarkText(atn::D2A_Task* task, const char* name) {
     if (task == 0 || mTargets.full()) {
         return;
     }
@@ -703,11 +703,11 @@ void MenuCommonTask::fn_804A5B9C(atn::D2A_Task* task, const char* name) {
     mTargets.push_back(target);
 }
 
-void MenuCommonTask::fn_804A5CD8(float offset) {
+void MenuCommonTask::SetHelpOffset(float offset) {
     mCampInfoBar->GetVars().SetVariablePos("pos0015", offset, 4);
 }
 
-void MenuCommonTask::fn_804A5D34(int id, const wchar_t* line0, const wchar_t* line1, const wchar_t* line2) {
+void MenuCommonTask::SetHelpLines(int id, const wchar_t* line0, const wchar_t* line1, const wchar_t* line2) {
     mHelpId = id;
     mCampInfoBar->GetVars().SetVariableString("desc0", line0 != 0 ? line0 : L"");
     mCampInfoBar->GetVars().SetVariableString("desc1", line1 != 0 ? line1 : L"");
@@ -788,7 +788,7 @@ void MenuCommonTask::AddButtonHint(int no, atn::Vector3 offset, int isPressed) {
     }
 }
 
-void MenuCommonTask::fn_804A62C8(int no, int isYes) {
+void MenuCommonTask::SetCheckMessage(int no, int isYes) {
     if (mCampInfo2 != 0) {
         switch (no) {
         case 0:
@@ -895,7 +895,7 @@ void MenuCommonTask::fn_804A71F0(atn::Task* task, atn::D2A_Common* part, atn::Co
     }
 }
 
-void MenuCommonTask::fn_804A7DD4(int itemId) {
+void MenuCommonTask::DrawItemName(int itemId) {
     const db::Item* item = db::GetItem(itemId);
     if (item != 0) {
         wchar_t text[128];

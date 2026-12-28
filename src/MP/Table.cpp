@@ -95,10 +95,10 @@ const ItemTable::Group* ItemTable::fn_80506530(int no) const {
 
 // Number of an item and of its first upgrades in the save data.
 static inline int GetItemNum(const GameSaveData* save, int id, int levels) {
-    int num = save->mInventoryInfo.fn_803BD49C(id);
+    int num = save->mInventoryInfo.GetItemNumAll(id);
     if (db::IsWeaponItemId(id)) {
         for (int level = id + 1; level <= id + levels; level++) {
-            num += save->mInventoryInfo.fn_803BD49C(level);
+            num += save->mInventoryInfo.GetItemNumAll(level);
         }
     }
     return num;
@@ -284,7 +284,7 @@ void PlayMessageTable::fn_80506D98(const char* data, unsigned int size) {
             }
         }
         voice.mInfo.mUnk00 = atn::atoi(csv.GetNextCell());
-        voice.mCharaId = fn_80209184(csv.GetNextCell());
+        voice.mCharaId = GetCharaIdFromName(csv.GetNextCell());
         voice.mTime = db::GetVoiceLength(name);
         mMessages[category].push_back(voice);
     }

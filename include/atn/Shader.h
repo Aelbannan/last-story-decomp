@@ -17,7 +17,7 @@ public:
     Shader(LH_Model* model, const MaterialChunk* chunk);  // 0x800C41D0
     ~Shader();                                            // 0x800C49F0
 
-    Material* fn_800C4A90();  // 0x800C4A90: creates a material with the settings of the chunk
+    Material* CreateMaterial();  // 0x800C4A90, name descriptive: creates a material with the settings of the chunk
 
     // Texture that the shader reads, sizeof 0xC. The names are descriptive.
     struct Slot {
@@ -60,9 +60,9 @@ public:
     ShaderLod();   // 0x800C4E38
     ~ShaderLod();  // 0x800C4E50
 
-    void fn_800C4ECC(Shader* shader, float distance);  // 0x800C4ECC: adds one
-    void fn_800C4F38(Material** material) const;       // 0x800C4F38: creates a material for it
-    void fn_800C4F70(MindowsFolder* parent);           // 0x800C4F70: adds the debug menu
+    void AddShader(Shader* shader, float distance);    // 0x800C4ECC, name descriptive: adds one
+    void CreateMaterial(Material** material) const;    // 0x800C4F38, name descriptive: creates a material for it
+    void AddMindows(MindowsFolder* parent);            // 0x800C4F70, name descriptive: adds the debug menu
 
     int mRefCount;                // +0x00
     std::vector<Entry> mShaders;  // +0x04

@@ -22,7 +22,7 @@ static int sWindyTableNum;
 static MerchantItemTable* sMerchantTables;
 static int sMerchantTableNum;
 
-void fn_8021CF8C() {
+void LoadRandomItemTable() {
     atn::Csv csv;
     if (sRandomTables != 0) {
         return;
@@ -115,7 +115,7 @@ void fn_8021CF8C() {
     atn::Loader::sInstance->FreeFile(data);
 }
 
-const RandomItemTable* fn_8021D720(int chapter, int type) {
+const RandomItemTable* GetRandomItemTable(int chapter, int type) {
     for (int i = 0; i < sRandomTableNum; i++) {
         const RandomItemTable* table = &sRandomTables[i];
         if (table->mFirstChapter <= chapter && chapter <= table->mLastChapter && table->mType == type) {
@@ -125,7 +125,7 @@ const RandomItemTable* fn_8021D720(int chapter, int type) {
     return 0;
 }
 
-int fn_8021D770(const RandomItemTable* table, int* itemId, char* name, int level) {
+int DrawRandomItem(const RandomItemTable* table, int* itemId, char* name, int level) {
     int no = MIN(MAX(level, 0), NUM_RANDOM_ITEM_LISTS);
     int total = 0;
     int num = table->mLists[no].size();
@@ -149,7 +149,7 @@ int fn_8021D770(const RandomItemTable* table, int* itemId, char* name, int level
     return 0;
 }
 
-const WindyItemTable* fn_8021D990(int chapter) {
+const WindyItemTable* GetWindyItemTable(int chapter) {
     for (int i = 0; i < sWindyTableNum; i++) {
         const WindyItemTable* table = &sWindyTables[i];
         if (table->mFirstChapter <= chapter && chapter <= table->mLastChapter) {
@@ -159,7 +159,7 @@ const WindyItemTable* fn_8021D990(int chapter) {
     return 0;
 }
 
-int fn_8021D9D4(const WindyItemTable* table, int* itemId, char* name, int level) {
+int DrawRandomItem(const WindyItemTable* table, int* itemId, char* name, int level) {
     int no = MIN(MAX(level, 0), NUM_RANDOM_ITEM_LISTS);
     int total = 0;
     int num = table->mLists[no].size();
@@ -181,7 +181,7 @@ int fn_8021D9D4(const WindyItemTable* table, int* itemId, char* name, int level)
     return 0;
 }
 
-void fn_8021DBEC() {
+void LoadMerchantItemTable() {
     atn::Csv csv;
     if (sMerchantTables != 0) {
         return;
@@ -226,7 +226,7 @@ void fn_8021DBEC() {
     atn::Loader::sInstance->FreeFile(data);
 }
 
-const MerchantItemTable* fn_8021DE88(int chapter) {
+const MerchantItemTable* GetMerchantItemTable(int chapter) {
     for (int i = 0; i < sMerchantTableNum; i++) {
         const MerchantItemTable* table = &sMerchantTables[i];
         if (table->mFirstChapter <= chapter && chapter <= table->mLastChapter) {
@@ -236,7 +236,7 @@ const MerchantItemTable* fn_8021DE88(int chapter) {
     return 0;
 }
 
-int fn_8021DECC(const MerchantItemTable* table, int* itemId, int* value48, int* value88) {
+int DrawMerchantItem(const MerchantItemTable* table, int* itemId, int* value48, int* value88) {
     float total = 0.0f;
     for (int i = 0; i < NUM_MERCHANT_ITEMS; i++) {
         if (table->mItemIds[i] <= 0) {

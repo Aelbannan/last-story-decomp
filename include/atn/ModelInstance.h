@@ -22,11 +22,11 @@ public:
     explicit ModelInstanceEntry(const char* name);
 
     // The entry of this file, a new one if there is none.
-    static ModelInstanceEntry* fn_8009F788(const char* name);  // 0x8009F788
+    static ModelInstanceEntry* GetEntry(const char* name);  // 0x8009F788, name descriptive
     // Frees the entries that are not used any more and moves the others on.
     static void UpdateInstances();  // 0x8009FE24
     int fn_8009FFCC();          // 0x8009FFCC: 1 while the list file or the model is loading
-    void fn_800A005C();         // 0x800A005C: reads the list file and requests the files of the model
+    void ReadListFile();        // 0x800A005C, name descriptive: reads the list file and requests the files of the model
 
     // The constructor of ModelInstance shows an inlined call here; the member name is unknown.
     void AddRef() { mRefCount++; }
@@ -62,8 +62,8 @@ public:
 
     void SetMatrix(const Matrix3x4& matrix);  // 0x8009EE30, name descriptive: sets the matrix and the world bounds
 
-    void fn_8009EB20();                         // 0x8009EB20: selects the level of detail
-    void fn_8009E6EC(int arg);                  // 0x8009E6EC: queues it in the RenderManager; the argument is not read
+    void UpdateLod();                           // 0x8009EB20, name descriptive: selects the level of detail
+    void AddRender(int arg);                    // 0x8009E6EC, name descriptive: queues it in the RenderManager; the argument is not read
 
     ModelBase* GetModel() const { return &mEntry->mModel; }  // inlined in 0x8009EE30, the name is descriptive
 
@@ -73,9 +73,9 @@ public:
     void EndRender(ModelBase* pModel);
     void RenderModel(ModelBase* pModel, RenderManager* pParam);
     // The callbacks of the SwapParamPack that BeginRender gives to the shared model.
-    static void fn_8009F444(ModelInstance* pInstance, ModelBase* pModel);  // 0x8009F444: calls 0x8009F4AC
-    static void fn_8009F448(ModelInstance* pInstance, ModelBase* pModel);  // 0x8009F448: restores the node matrices
-    void fn_8009F4AC(ModelBase* pModel);  // 0x8009F4AC: saves the node matrices, sets those of the instance
+    static void OnBeginSwap(ModelInstance* pInstance, ModelBase* pModel);  // 0x8009F444, name descriptive: calls 0x8009F4AC
+    static void OnEndSwap(ModelInstance* pInstance, ModelBase* pModel);    // 0x8009F448, name descriptive: restores the node matrices
+    void SwapNodeMatrices(ModelBase* pModel);  // 0x8009F4AC, name descriptive: saves the node matrices, sets those of the instance
     // Copies the saved node matrices back to the model; inlined in 0x8009F448. The name is descriptive.
     void RestoreNodeMatrices(ModelBase* pModel);
 

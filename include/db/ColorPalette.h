@@ -17,17 +17,17 @@ struct ColorPalette {
 
 }  // namespace db
 
-void fn_8020B2BC();                                 // reads the four tables of database/cosedit/palette
-void fn_8020BB0C();                                 // reads database/cosedit/preset/edit_preset.csv
-const db::ColorPalette* fn_8020BCEC(int no);        // 0 if there is none, probably db::GetColorPalette
-const db::ColorPalette* fn_8020BD14(int no);        // the same for the effects
-const char* fn_8020BD3C(int no);                    // short name of the group of a colour ("sv00")
-const char* fn_8020BD78(int no);                    // short name of an effect
-int fn_8020BDE0(int position);                      // number of the colour at a position of the menu
-int fn_8020BE10(int position);                      // the same for the effects
-int fn_8020BE40(int no);                            // position of a colour
-int fn_8020BF20(int no);                            // the same for the effects
-const int* fn_8020C000(int no);                     // eight colours for a member of the party
+void LoadColorPalette();                            // 0x8020B2BC, name descriptive: reads the four tables of database/cosedit/palette
+void LoadColorPreset();                             // 0x8020BB0C, name descriptive: reads database/cosedit/preset/edit_preset.csv
+const db::ColorPalette* GetColorPalette(int no);    // 0x8020BCEC, name in LastWorld_tools.rso, likely this one: 0 if there is none, probably db::GetColorPalette
+const db::ColorPalette* GetEffectPalette(int no);   // 0x8020BD14, name descriptive: the same for the effects
+const char* GetColorGroupName(int no);              // 0x8020BD3C, name descriptive: short name of the group of a colour ("sv00")
+const char* GetEffectColorName(int no);             // 0x8020BD78, name descriptive: short name of an effect
+int GetColorNoByPosition(int position);             // 0x8020BDE0, name descriptive: number of the colour at a position of the menu
+int GetEffectNoByPosition(int position);            // 0x8020BE10, name descriptive: the same for the effects
+int GetColorPosition(int no);                       // 0x8020BE40, name descriptive: position of a colour
+int GetEffectPosition(int no);                      // 0x8020BF20, name descriptive: the same for the effects
+const int* GetColorPreset(int no);                  // 0x8020C000, name descriptive: eight colours for a member of the party
 
 namespace db {
 const char* GetInvisibleName(int no);  // 0x8020BDAC: "inv_up" or "inv_low"

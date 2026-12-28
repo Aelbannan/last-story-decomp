@@ -68,7 +68,7 @@ inline void Em403WarLion::PlayDiveEffect() {
 inline void Em403WarLion::StartAction17() {
     ResetAction(17);
     SetMotion(0x146, 0.0f, 1, 0);
-    mHoldChara->fn_8015AF40(&mHoldMatrix);
+    mHoldChara->StartMatHold(&mHoldMatrix);
     mUnk15CC = 0;
 }
 
@@ -113,10 +113,10 @@ bool Em403WarLion::Query() {
         mTurnRate = 0.125f;
         mMotionSpeeds.x = 0.8f;
         mMotionSpeeds.z = 1.0f;
-        mModel.SetNodeCallback(boost::bind(&Em403WarLion::fn_803258D4, this, _1, _2));
+        mModel.SetNodeCallback(boost::bind(&Em403WarLion::NodeCallback, this, _1, _2));
         mModel.AddCallbackNode("neck");
         mModel.AddCallbackNode("waist");
-        mModel.fn_8031F2A4(boost::bind(&Em403WarLion::fn_803256F8, this, _1, _2));
+        mModel.fn_8031F2A4(boost::bind(&Em403WarLion::MotionCallback, this, _1, _2));
         atn::Vector3 limit((float)M_PI / 4, (float)M_PI / 5, 0.0f);
         mSightControl.SetUnk24(limit);
         if (mGimmick != 0) {
@@ -141,7 +141,7 @@ void Em403WarLion::LoopExecute() {
     mTarget = mAIData.mTarget;
     atn::Vector3 position = mPosition;
     atn::Vector3 rotation = mRotation;
-    bool isAngry = fn_80323C18();
+    bool isAngry = IsAngry();
     bool hasTarget = true;
     if (mAIData.mUnkC0 == 0 || mAIData.mTarget == 0) {
         hasTarget = false;
@@ -151,15 +151,15 @@ void Em403WarLion::LoopExecute() {
         fn_802657FC(6);
     } else {
         if (mUnk14CC == 0 && mActionMode != 9 && mActionMode != 10 && mActionMode != 11 && mActionMode != 20 &&
-            mActionMode != 21 && !fn_80323C18()) {
+            mActionMode != 21 && !IsAngry()) {
             int count = 0;
             atn::Vector3 escapePosition;
             float escapeRotation;
-            if (fn_80329ED8(&count, &escapePosition, &escapeRotation)) {
+            if (FindEscapePosition(&count, &escapePosition, &escapeRotation)) {
                 mUnk14D0++;
                 if (mUnk14D0 >= 8) {
-                    mEscapePosition = fn_8032A650(&mJumpPointId, 0, 1);
-                    atn::Vector3 next = fn_8032A894(mJumpPointId, 0);
+                    mEscapePosition = FindFarPoint(&mJumpPointId, 0, 1);
+                    atn::Vector3 next = GetNextPoint(mJumpPointId, 0);
                     mEscapeRotation = atn::GetRotationFromDirection(next - mEscapePosition);
                     mUnk14CC = 1;
                     mJumpCount = rand() % 3 + 4;
@@ -171,75 +171,75 @@ void Em403WarLion::LoopExecute() {
                     mEscapeRotation.Set(0.0f, escapeRotation, 0.0f);
                 }
                 if (mUnk15D4 != 0) {
-                    fn_80326F0C();
+                    StartAction9();
                     mUnk15D4 = 0;
                 } else if (mUnk15D8 != 0) {
-                    fn_80327018();
+                    StartAction10();
                     mUnk15D8 = 0;
                 } else if (mUnk15DC != 0) {
-                    fn_80327118();
+                    StartAction21();
                     mUnk15DC = 0;
                 } else {
-                    fn_803271A4();
+                    StartAction11();
                 }
             }
         }
         if (mTarget != 0) {
             switch (mActionMode) {
                 case 7:
-                    fn_80327E78();
+                    UpdateAction7();
                     break;
                 case 8:
-                    fn_80327EF0();
+                    UpdateAction8();
                     break;
                 case 9:
-                    fn_80328270();
+                    UpdateAction9();
                     break;
                 case 10:
-                    fn_8032853C();
+                    UpdateAction10();
                     break;
                 case 21:
-                    fn_803288C4();
+                    UpdateAction21();
                     break;
                 case 11:
-                    fn_803289EC();
+                    UpdateAction11();
                     break;
                 case 12:
-                    fn_80328B74();
+                    UpdateAction12();
                     break;
                 case 13:
-                    fn_80328C6C();
+                    UpdateAction13();
                     break;
                 case 14:
-                    fn_8032932C();
+                    UpdateAction14();
                     break;
                 case 15:
-                    fn_8032943C();
+                    UpdateAction15();
                     break;
                 case 16:
-                    fn_80329744();
+                    UpdateAction16();
                     break;
                 case 17:
-                    fn_80329A20();
+                    UpdateAction17();
                     break;
                 case 18:
-                    fn_80329CFC();
+                    UpdateAction18();
                     break;
                 case 19:
-                    fn_80329C7C();
+                    UpdateAction19();
                     break;
                 case 20:
-                    fn_80329D7C();
+                    UpdateAction20();
                     break;
                 case 2:
                     vfunc57();
                     break;
                 default:
                     if (mCtrlMode != 6) {
-                        fn_803267E8();
+                        SelectAction();
                     }
                     if (mActionMode == 6) {
-                        fn_80327E1C();
+                        UpdateAction6();
                     }
                     break;
             }
@@ -275,7 +275,7 @@ void Em403WarLion::LoopExecute() {
     fn_8014C540();
     Update();
     mAngryTimer--;
-    if (isAngry && !fn_80323C18()) {
+    if (isAngry && !IsAngry()) {
         mUnk15D4 = 1;
     }
     mHoldMatrix = atn::TransMatrix(0.0f, 0.0f, 10.0f);
@@ -292,7 +292,7 @@ void Em403WarLion::Draw() {
 
 void Em403WarLion::Damaged(AttackInfo& info, int a) {
     if (info.mSkill->mId == 10000) {
-        fn_80151448(info);
+        ApplyDamage(info);
         DamagedSub(info);
         return;
     }
@@ -301,7 +301,7 @@ void Em403WarLion::Damaged(AttackInfo& info, int a) {
         info.mUnk10 *= 0.0f;
     }
     if (info.mSkill->mId == 208) {
-        fn_80151448(info);
+        ApplyDamage(info);
         DamagedSub(info);
         return;
     }
@@ -311,7 +311,7 @@ void Em403WarLion::Damaged(AttackInfo& info, int a) {
         info.mUnk90 = 1;
         return;
     }
-    fn_80151448(info);
+    ApplyDamage(info);
     DamagedSub(info);
 }
 
@@ -333,7 +333,7 @@ void Em403WarLion::DamagedSub(AttackInfo& info) {
     }
     if (isReleased) {
         if (mHoldChara != 0) {
-            mHoldChara->fn_8015B238();
+            mHoldChara->StartMatHoldRelease();
             mHoldChara = 0;
         }
         if (mActionMode != 9 && mActionMode != 10 && mActionMode != 19) {
@@ -387,7 +387,7 @@ atn::Vector3 Em403WarLion::GetConditionEffOffset() const {
     return offset;
 }
 
-void Em403WarLion::fn_803241E8() {
+void Em403WarLion::UpdateMove() {
     float speed = 0.0f;
     float moveSpeed = 1.0f;
     atn::Vector3 rotation = mRotation;
@@ -431,7 +431,7 @@ void Em403WarLion::fn_803241E8() {
                     rotation.y -= (float)M_PI / 2;
                     float angle = atn::NormalizeAngle(rotation.y - mRotation.y);
                     if (atn::Abs(angle) >= atn::math::DegreeToRadian(75.0f)) {
-                        fn_8016D454(angle);
+                        StartTurnQuadruped(angle);
                         return;
                     }
                 }
@@ -441,11 +441,11 @@ void Em403WarLion::fn_803241E8() {
         fn_8013A258();
         return;
     }
-    fn_80324A38(speed, rotation, moveSpeed, 0);
+    TurnAndMove(speed, rotation, moveSpeed, 0);
 }
 
 // CharaTask::fn_8013CB68 for this enemy.
-void Em403WarLion::fn_80324A38(float speed, const atn::Vector3& direction, float moveSpeed, int a) {
+void Em403WarLion::TurnAndMove(float speed, const atn::Vector3& direction, float moveSpeed, int a) {
     atn::Vector3 position = mPosition;
     atn::Vector3 rotation = mRotation;
     float difference = atn::NormalizeAngle(direction.y - rotation.y);
@@ -518,7 +518,7 @@ void Em403WarLion::fn_80324A38(float speed, const atn::Vector3& direction, float
     bool isRotate = true;
     atn::Vector3 prevPosition = position;
     atn::ColliEntry entry;
-    atn::Sphere shape = fn_80176548(position);
+    atn::Sphere shape = GetColliSphere(position);
     unsigned int mask = a ? 0x80000000 : 0;
     if (mType == 0) {
         mask |= 0x20;
@@ -642,7 +642,7 @@ void Em403WarLion::ControlMotion() {
 }
 
 // Motion callback: turns the neck and the spine.
-void Em403WarLion::fn_803256F8(atn::MotionBuffer* buffers, int count) {
+void Em403WarLion::MotionCallback(atn::MotionBuffer* buffers, int count) {
     for (int i = 0; i < count; i++) {
         const char* name = mModel.mLod[0].mChunk->mNodes[i]->mName;
         if (strcmp(name, "neck") == 0) {
@@ -664,8 +664,8 @@ void Em403WarLion::fn_803256F8(atn::MotionBuffer* buffers, int count) {
 }
 
 // Node callback: turns the neck and the waist.
-void Em403WarLion::fn_803258D4(atn::Matrix3x4* matrix, const atn::NodeChunk& node) {
-    if (mSightControl.fn_8012A288(matrix, node)) {
+void Em403WarLion::NodeCallback(atn::Matrix3x4* matrix, const atn::NodeChunk& node) {
+    if (mSightControl.TurnNode(matrix, node)) {
         return;
     }
     const char* name = node.mName;
@@ -730,24 +730,24 @@ void Em403WarLion::UpdateDamageSphere() {
     }
 }
 
-void Em403WarLion::fn_803267E8() {
+void Em403WarLion::SelectAction() {
     if (mUnk15D4 != 0) {
-        fn_80326F0C();
+        StartAction9();
         mUnk15D4 = 0;
     } else if (mUnk15D8 != 0) {
-        fn_80327018();
+        StartAction10();
         mUnk15D8 = 0;
     } else if (mUnk15DC != 0) {
-        fn_80327118();
+        StartAction21();
         mUnk15DC = 0;
     } else if (mTarget != 0) {
         atn::Vector3 target = mTarget->GetPosition();
         atn::Vector3 difference = target - mPosition;
         float distance = difference.GetLength();
         if (mUnk14CC == 0) {
-            if (mActionTimer > (fn_80323C18() ? 30 : 180)) {
+            if (mActionTimer > (IsAngry() ? 30 : 180)) {
                 if (distance < 40.0f) {
-                    if (fn_80323C18() && rand() % 50 < 30) {
+                    if (IsAngry() && rand() % 50 < 30) {
                         mUnk15DC = 1;
                     }
                     bool isJump = false;
@@ -762,15 +762,15 @@ void Em403WarLion::fn_803267E8() {
                                 mMoveGoal = entry.mContact;
                                 mMoveGoal.y = mPosition.y;
                                 mGoalRotation.Set(0.0f, atn::GetRotationFromDirection(difference).y, 0.0f);
-                                fn_803279D4();
+                                StartAction15();
                                 isJump = true;
                             }
                         }
                     }
                     if (!isJump) {
-                        fn_80326E60(0);
+                        StartAction8(0);
                     }
-                } else if (fn_80323C18()) {
+                } else if (IsAngry()) {
                     if (rand() % 3 != 0) {
                         atn::ColliEntry entry;
                         atn::Vector3 start = mPosition;
@@ -782,11 +782,11 @@ void Em403WarLion::fn_803267E8() {
                                 mMoveGoal = entry.mContact;
                                 mMoveGoal.y = mPosition.y;
                                 mGoalRotation.Set(0.0f, atn::GetRotationFromDirection(difference).y, 0.0f);
-                                fn_803279D4();
+                                StartAction15();
                             }
                         }
                     } else {
-                        fn_80327118();
+                        StartAction21();
                     }
                 } else {
                     atn::Vector3 escapePosition;
@@ -794,7 +794,7 @@ void Em403WarLion::fn_803267E8() {
                     fn_8032A3D4(&escapePosition, &escapeRotation, target, mTarget->GetDirection().y, 20.0f);
                     mEscapePosition = escapePosition;
                     mEscapeRotation.Set(0.0f, escapeRotation, 0.0f);
-                    fn_803271A4();
+                    StartAction11();
                 }
             }
         } else if (mUnk14CC == 1) {
@@ -804,22 +804,22 @@ void Em403WarLion::fn_803267E8() {
             }
             if (mJumpCount <= 0) {
                 mUnk14CC = 0;
-                mMoveGoal = fn_8032A894(mJumpPointId, &mJumpPointId);
+                mMoveGoal = GetNextPoint(mJumpPointId, &mJumpPointId);
                 mGoalRotation = atn::GetRotationFromDirection(mMoveGoal - mPosition);
-                fn_803278B4();
+                StartAction14();
             } else {
                 mJumpCount--;
-                fn_8032A9F4(&mJumpCurve, mJumpPointId, &mJumpPointId);
+                MakePath(&mJumpCurve, mJumpPointId, &mJumpPointId);
                 if (mJumpCount % 3 == 0) {
                     mAttackHitId = BattleTask::Order()->GetHitId();
                 }
-                fn_803272A8();
+                StartAction13();
             }
         } else if (mUnk14CC == 2) {
             mUnk14CC = 3;
-            mMoveGoal = fn_8032A894(mJumpPointId, &mJumpPointId);
+            mMoveGoal = GetNextPoint(mJumpPointId, &mJumpPointId);
             mGoalRotation = atn::GetRotationFromDirection(mMoveGoal - mPosition);
-            fn_803278B4();
+            StartAction14();
         } else if (mUnk14CC == 3) {
             float angle =
                 atn::NormalizeDegree(atn::RadToDeg(atn::GetRotationFromDirection(difference.GetNormalize()).y - GetDirection().y));
@@ -831,7 +831,7 @@ void Em403WarLion::fn_803267E8() {
                 if (atn::ColliList::GetInstance()->FindSegmentHitPosition(0, start, end, 0x80000000, &mColliCapsule,
                                                                           0) == 0) {
                     mUnk14CC = 4;
-                    fn_80327A64();
+                    StartAction16();
                 }
             }
         } else if (mUnk14CC == 4) {
@@ -847,7 +847,7 @@ int Em403WarLion::FindGround(atn::ColliEntry* entry, const atn::Vector3& positio
     return lbl_8087EE98->FindSegmentHit(entry, position, down + position, 0x80000000, &mColliCapsule, 0);
 }
 
-void Em403WarLion::fn_80326E60(int a) {
+void Em403WarLion::StartAction8(int a) {
     ResetAction(8);
     mModel.mActiveSetNum = 1;
     mModel.mMotionSets[0].mWeight = 1.0f;
@@ -855,25 +855,25 @@ void Em403WarLion::fn_80326E60(int a) {
     mModel.SetMotionSpeed(0, a != 0 ? 2.0f : 1.0f);
 }
 
-void Em403WarLion::fn_80326F0C() {
+void Em403WarLion::StartAction9() {
     ResetAction(9);
     SetMotion(0x13F, 0.0f, 0, 0);
     PlayDiveEffect();
     mUnk15DC = 0;
 }
 
-void Em403WarLion::fn_80327018() {
+void Em403WarLion::StartAction10() {
     ResetAction(10);
     SetMotion(0x13F, 0.0f, 0, 0);
     PlayDiveEffect();
 }
 
-void Em403WarLion::fn_80327118() {
+void Em403WarLion::StartAction21() {
     ResetAction(21);
     SetMotion(0x14D, 0.0f, 0, 0);
 }
 
-void Em403WarLion::fn_803271A4() {
+void Em403WarLion::StartAction11() {
     ResetAction(11);
     mModel.mActiveSetNum = 1;
     mModel.mMotionSets[0].mWeight = 1.0f;
@@ -882,13 +882,13 @@ void Em403WarLion::fn_803271A4() {
     PlayDiveEffect();
 }
 
-void Em403WarLion::fn_803272A8() {
+void Em403WarLion::StartAction13() {
     ResetAction(13);
     SetMotion(0x142, 0.0f, 0, 1);
     mRotation = atn::GetRotationFromDirection(mJumpCurve.GetPosition(1.0f / 27.0f) - mJumpCurve.GetPosition(0.0f));
 }
 
-void Em403WarLion::fn_803278B4() {
+void Em403WarLion::StartAction14() {
     ResetAction(14);
     SetMotion(0x143, 0.0f, 0, 1);
     mRotation = mGoalRotation;
@@ -896,7 +896,7 @@ void Em403WarLion::fn_803278B4() {
     mMoveVector *= 1.0f / mModel.GetMotionEndFrame(0);
 }
 
-void Em403WarLion::fn_803279D4() {
+void Em403WarLion::StartAction15() {
     ResetAction(15);
     mModel.mActiveSetNum = 1;
     mModel.mMotionSets[0].mWeight = 1.0f;
@@ -904,7 +904,7 @@ void Em403WarLion::fn_803279D4() {
     mModel.SetMotionSpeed(0, 1.5f);
 }
 
-void Em403WarLion::fn_80327A64() {
+void Em403WarLion::StartAction16() {
     ResetAction(16);
     mModel.mActiveSetNum = 1;
     mModel.mMotionSets[0].mWeight = 1.0f;
@@ -923,22 +923,22 @@ void Em403WarLion::fn_80327A64() {
     }
 }
 
-void Em403WarLion::fn_80327E1C() {
+void Em403WarLion::UpdateAction6() {
     if (mUnk14CC == 3 && (mCtrlMode < 6 || mCtrlMode > 7)) {
         MoveToChara(mTarget, -1.0f, 0);
     }
-    fn_803241E8();
+    UpdateMove();
 }
 
-void Em403WarLion::fn_80327E78() {
+void Em403WarLion::UpdateAction7() {
     if (mActionTimer > 60) {
         ResetAction(6);
         return;
     }
-    fn_80324A38(0.0f, mRotation, 0.0f, 0);
+    TurnAndMove(0.0f, mRotation, 0.0f, 0);
 }
 
-void Em403WarLion::fn_80327EF0() {
+void Em403WarLion::UpdateAction8() {
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
         ResetAction(6);
         return;
@@ -960,7 +960,7 @@ void Em403WarLion::fn_80327EF0() {
     }
 }
 
-void Em403WarLion::fn_80328270() {
+void Em403WarLion::UpdateAction9() {
     if (mActionState == 0) {
         if (mModel.GetMotionFrame(0) >= 6.0f) {
             mActionState = 1;
@@ -993,7 +993,7 @@ void Em403WarLion::fn_80328270() {
     }
 }
 
-void Em403WarLion::fn_8032853C() {
+void Em403WarLion::UpdateAction10() {
     if (mActionState == 0) {
         if (mModel.GetMotionFrame(0) >= 6.0f) {
             mActionState = 1;
@@ -1024,7 +1024,7 @@ void Em403WarLion::fn_8032853C() {
         } else if (45.0f <= mModel.GetMotionFrame(0) && mModel.GetMotionFrame(0) <= 47.0f &&
                    GameTask::instance_->GetLocalFlag(92) < 1) {
             GameTask::instance_->SetLocalFlag(92, 1);
-            SkillEffectManager::instance_->fn_8059C330(0);
+            SkillEffectManager::instance_->FinishAll(0);
             for (GimmickCommon* gimmick = GimmickManager::instance_->GetHead(); gimmick != 0;
                  gimmick = gimmick->GetNext()) {
                 if (gimmick->GetKind() == 40 && gimmick->GetNo() == 1) {
@@ -1037,7 +1037,7 @@ void Em403WarLion::fn_8032853C() {
     }
 }
 
-void Em403WarLion::fn_803288C4() {
+void Em403WarLion::UpdateAction21() {
     if (mActionState == 0) {
         if (mModel.GetMotionFrame(0) >= 40.0f) {
             mActionState = 1;
@@ -1052,7 +1052,7 @@ void Em403WarLion::fn_803288C4() {
     }
 }
 
-void Em403WarLion::fn_803289EC() {
+void Em403WarLion::UpdateAction11() {
     if (mModel.GetMotionFrame(0) >= 6.0f) {
         if (mUnk15E0 == 0) {
             mUnk15E0 = 1;
@@ -1074,17 +1074,17 @@ void Em403WarLion::fn_803289EC() {
     }
 }
 
-void Em403WarLion::fn_80328B74() {
+void Em403WarLion::UpdateAction12() {
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
         if (mUnk14CC == 1) {
             ResetAction(6);
         } else {
-            fn_80326E60(1);
+            StartAction8(1);
         }
     }
 }
 
-void Em403WarLion::fn_80328C6C() {
+void Em403WarLion::UpdateAction13() {
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
         ResetAction(6);
         return;
@@ -1098,7 +1098,7 @@ void Em403WarLion::fn_80328C6C() {
     }
 }
 
-void Em403WarLion::fn_8032932C() {
+void Em403WarLion::UpdateAction14() {
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
         ResetAction(6);
         return;
@@ -1110,7 +1110,7 @@ void Em403WarLion::fn_8032932C() {
     }
 }
 
-void Em403WarLion::fn_8032943C() {
+void Em403WarLion::UpdateAction15() {
     if (mActionState == 0) {
         if (mModel.GetMotionFrame(0) >= 20.0f) {
             mModel.mActiveSetNum = 1;
@@ -1146,10 +1146,10 @@ void Em403WarLion::fn_8032943C() {
     }
 }
 
-void Em403WarLion::fn_80329744() {
+void Em403WarLion::UpdateAction16() {
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
         if (mHoldChara != 0) {
-            mHoldChara->fn_8015AF40(&mHoldMatrix);
+            mHoldChara->StartMatHold(&mHoldMatrix);
             StartAction17();
         } else {
             ResetAction(6);
@@ -1179,18 +1179,18 @@ void Em403WarLion::fn_80329744() {
     }
 }
 
-void Em403WarLion::fn_80329A20() {
+void Em403WarLion::UpdateAction17() {
     if (mHoldChara == 0 || mHoldChara->mCtrlMode != 6 || mHoldChara->mCtrlModeSub != 0x6E) {
         bool isDamaged = mHoldChara->mCtrlMode == 6 && mHoldChara->mCtrlModeSub == 0xA;
         StartAction18(isDamaged ? 0.7f : 1.0f);
         if (mHoldChara->IsUnkD() && !isDamaged) {
-            mHoldChara->fn_8015B238();
+            mHoldChara->StartMatHoldRelease();
         }
         mHoldChara = 0;
     } else if (mHoldChara->mModel.GetMotionNo(0) == 0x21D && mActionTimer > 90) {
         ResetAction(19);
         SetMotion(0x147, 0.0f, 0, 0);
-        mHoldChara->fn_8015B520();
+        mHoldChara->StartMatHoldDamage();
         mHoldChara = 0;
     } else if (mUnk15E8 == 0 && mActionTimer == 10) {
         if (GameTask::instance_->GetLocalFlag(91) < 1) {
@@ -1200,19 +1200,19 @@ void Em403WarLion::fn_80329A20() {
     }
 }
 
-void Em403WarLion::fn_80329C7C() {
+void Em403WarLion::UpdateAction19() {
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
         ResetAction(6);
     }
 }
 
-void Em403WarLion::fn_80329CFC() {
+void Em403WarLion::UpdateAction18() {
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
         ResetAction(6);
     }
 }
 
-void Em403WarLion::fn_80329D7C() {
+void Em403WarLion::UpdateAction20() {
     if (mUnk15F4 > 5 || mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
         mAngryTimer = 450;
         mUnk14CC = 0;
@@ -1235,7 +1235,7 @@ void Em403WarLion::vfunc57() {
     mDeadTime = 0;
 }
 
-bool Em403WarLion::fn_80329ED8(int* count, atn::Vector3* position, float* rotationY) {
+bool Em403WarLion::FindEscapePosition(int* count, atn::Vector3* position, float* rotationY) {
     (*count)++;
     if (*count > 5) {
         return true;
@@ -1319,7 +1319,7 @@ void Em403WarLion::fn_8032A3D4(atn::Vector3* position, float* rotationY, const a
     *rotationY = farthestRotation;
 }
 
-atn::Vector3 Em403WarLion::fn_8032A650(int* id, int a, int b) {
+atn::Vector3 Em403WarLion::FindFarPoint(int* id, int a, int b) {
     atn::Vector3 result = atn::constant::VEC3_ZERO;
     atn::Vector3 center = atn::constant::VEC3_ZERO;
     int count = 1;
@@ -1353,7 +1353,7 @@ atn::Vector3 Em403WarLion::fn_8032A650(int* id, int a, int b) {
     return result;
 }
 
-atn::Vector3 Em403WarLion::fn_8032A894(int id, int* nextId) {
+atn::Vector3 Em403WarLion::GetNextPoint(int id, int* nextId) {
     atn::Vector3 result = atn::constant::VEC3_ZERO;
     int next = 0;
     for (int i = 0; i < 10; i++) {
@@ -1371,7 +1371,7 @@ atn::Vector3 Em403WarLion::fn_8032A894(int id, int* nextId) {
     return result;
 }
 
-bool Em403WarLion::fn_8032A9F4(atn::NaturalCubicCurve* path, int id, int* lastId) {
+bool Em403WarLion::MakePath(atn::NaturalCubicCurve* path, int id, int* lastId) {
     int last = 0;
     int middle = 0;
     atn::Vector3 middlePosition = atn::constant::VEC3_ZERO;

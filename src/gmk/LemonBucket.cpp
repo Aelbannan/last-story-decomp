@@ -76,10 +76,10 @@ void LemonBucket::Slot8() {
 
 inline void LemonBucket::UpdateAnime() {
     for (unsigned int i = 0; i < mMatAlpha.size(); i++) {
-        mMatAlpha[i].fn_803EBE74(&mModelAfter);
+        mMatAlpha[i].Update(&mModelAfter);
     }
     for (unsigned int i = 0; i < mNodeVis.size(); i++) {
-        mNodeVis[i].fn_803EC0F8(&mModelAfter);
+        mNodeVis[i].Update(&mModelAfter);
     }
 }
 
@@ -117,7 +117,7 @@ void LemonBucket::LoopExecute() {
         }
         UpdateAnime();
         if (mUnk8CC == 0 && mModelAfter.GetMotionFrame(0) >= mUnk8D0) {
-            fn_8042FDBC();
+            CreateLemon();
         } else if (mModelAfter.GetMotionFrame(0) >= mModelAfter.GetMotionEndFrame(0)) {
             ScriptParam param(4);
             ScriptTrigger(&param);
@@ -128,7 +128,7 @@ void LemonBucket::LoopExecute() {
     }
 }
 
-void LemonBucket::fn_8042FDBC() {
+void LemonBucket::CreateLemon() {
     if (mUnk8CC != 0) {
         return;
     }
@@ -225,10 +225,10 @@ void LemonBucket::Slot7() {
             continue;
         }
         if (strcmp(token, "MATALPHA") == 0) {
-            mMatAlpha[alphaIdx].fn_803EBC44(&csv, &mModelAfter);
+            mMatAlpha[alphaIdx].ReadRow(&csv, &mModelAfter);
             alphaIdx++;
         } else if (strcmp(token, "NODEVIS") == 0) {
-            mNodeVis[visibleIdx].fn_803EC0A4(&csv, &mModelAfter);
+            mNodeVis[visibleIdx].ReadRow(&csv, &mModelAfter);
             visibleIdx++;
         }
     } while (csv.NextLine());
@@ -264,7 +264,7 @@ int LemonBucket::ScriptTrigger(ScriptParam* param) {
         if (GetCurrentModel() != 0) {
             Update(*GetCurrentModel(), 1);
         }
-        fn_8042FDBC();
+        CreateLemon();
         break;
     }
     return mState;

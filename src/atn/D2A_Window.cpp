@@ -27,15 +27,15 @@ void D2A_Window::Draw() {
     D2AParam param;
     D2AOutTransform outTransform;
 
-    fn_801ED928(&rect, &color, &param, &outTransform);
+    CalcPlacement(&rect, &color, &param, &outTransform);
 
     Color copyColor(outTransform.mColor);
 
-    if (mData->fn_801FF770() != 0) {
+    if (mData->GetWindowCallback() != 0) {
         if (mMode0E == 0) {
-            mData->fn_801FF770()(this, &color, 0);
+            mData->GetWindowCallback()(this, &color, 0);
         } else {
-            mData->fn_801FF770()(this, &color, &copyColor);
+            mData->GetWindowCallback()(this, &color, &copyColor);
         }
     }
 
@@ -94,11 +94,11 @@ void D2A_Window::Draw() {
 }
 
 void D2A_Window::DrawFrame(int resource, unsigned int color, float x, float y, float z, float w, float h, int blendMode) {
-    Texture* corner = D2A_Manager::instance_->fn_801F1098(resource, 0);
-    Texture* side = D2A_Manager::instance_->fn_801F1098(resource, 1);
+    Texture* corner = D2A_Manager::instance_->GetWindowTexture(resource, 0);
+    Texture* side = D2A_Manager::instance_->GetWindowTexture(resource, 1);
     DrawHelper* helper = DrawHelper::instance_;
     if (corner != 0 && side != 0) {
-        helper->fn_80061E2C(x, y, z, w, h, mBorder.x, mBorder.y, mScale.x, mScale.y, color, corner, side, blendMode);
+        helper->DrawWindow(x, y, z, w, h, mBorder.x, mBorder.y, mScale.x, mScale.y, color, corner, side, blendMode);
     }
 }
 

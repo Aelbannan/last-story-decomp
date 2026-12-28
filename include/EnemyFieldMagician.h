@@ -30,10 +30,10 @@ public:
     virtual bool IsEnableKyoro() const;             // slot 47 0x8032DDC8
 
 private:
-    void fn_8032C964();  // reads the settings
-    void fn_8032CF10();  // ends the weak time and moves the shapes of the field
-    void fn_8032D1F4();  // action mode 6: starts the field
-    void fn_8032D48C();  // appears at the next point
+    void ReadParameter();  // 0x8032C964, name descriptive: reads the settings
+    void UpdateField();  // 0x8032CF10, name descriptive: ends the weak time and moves the shapes of the field
+    void UpdateFieldStart();  // 0x8032D1F4, name descriptive: action mode 6: starts the field
+    void AppearAtNextPoint();  // 0x8032D48C, name descriptive: appears at the next point
 
     // Always inlined; the names are descriptive.
     void SetFieldColli(bool field, bool weak);

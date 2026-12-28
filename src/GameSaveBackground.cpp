@@ -31,7 +31,7 @@ void GameSaveBackground::LoopExecute() {
         return;
     }
 
-    fn_803B8270();
+    EndTransfer();
 
     if (atn::NandManager::instance_ != 0 && atn::NandManager::instance_->mLastError != 0) {
         mSlot = -1;
@@ -79,14 +79,14 @@ void GameSaveBackground::Start(const char* name, const signed char* buffer, unsi
 
     if (a != 0 && atn::Loader::sInstance->mUnk3EF4 != 0) {
         if (atn::Loader::sInstance != 0) {
-            atn::Loader::sInstance->fn_8046EED8();
+            atn::Loader::sInstance->HideLoading();
         }
     }
 
     mBuffer = buffer;
     mSize = size;
     strcpy(mName, name);
-    fn_803B8200(0);
+    StartTransfer(0);
     atn::NandManager::instance_->SaveRequest(name, (const char*)buffer, size, offset, error);
 }
 

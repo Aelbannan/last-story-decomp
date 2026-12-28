@@ -72,20 +72,20 @@ inline void PigeonManager::Unit::StartTimer() {
     mTimer = rand() % 60 + 30;
 }
 
-void PigeonManager::Unit::fn_804048CC() {
+void PigeonManager::Unit::Update() {
     switch (mState) {
     case STATE_WAIT:
-        fn_804050C0();
+        UpdateWait();
         break;
     case STATE_WALK:
         mModel.SetMotion(0, 1, 0.0f, 1, 0, 0.1f, 1);
         mModel.SetMotionSpeed(0, 1.0f);
-        fn_804052EC();
+        UpdateWalk();
         break;
     case STATE_FLY:
         mModel.SetMotion(0, 0, 0.0f, 1, 0, 0.1f, 1);
         mModel.SetMotionSpeed(0, 1.0f);
-        fn_804058A4();
+        UpdateFly();
         break;
     }
     mModel.UpdateLod();
@@ -111,11 +111,11 @@ void PigeonManager::Unit::fn_804048CC() {
     } else {
         atn::Matrix3x4 inverse = atn::GetInverse(mModel.mPose.mMtx);
         mModel.SetMatrix(matrix);
-        mModel.fn_8009076C(inverse);
+        mModel.MoveNodeMatrices(inverse);
     }
 }
 
-void PigeonManager::Unit::fn_80404E70() {
+void PigeonManager::Unit::PlaceRandom() {
     mState = STATE_WAIT;
     float range = sqrt(mArea.mRadius * mArea.mRadius / 2.0f);
     mPosition.x = mArea.mCenter.x + (2.0f * range * (rand() % 1001 / 1000.0f) - range);
@@ -142,7 +142,7 @@ void PigeonManager::Unit::fn_80404E70() {
     }
 }
 
-void PigeonManager::Unit::fn_804050C0() {
+void PigeonManager::Unit::UpdateWait() {
     if (!mUnk424) {
         switch (rand() % 2) {
         case 0:
@@ -157,7 +157,7 @@ void PigeonManager::Unit::fn_804050C0() {
             break;
         }
     }
-    fn_80405A14(PlayerManager::instance_->GetCharaTop());
+    ReactToChara(PlayerManager::instance_->GetCharaTop());
     if (mTimer == 0) {
         mUnk424 = false;
         if (rand() % 2 == 0) {
@@ -178,7 +178,7 @@ void PigeonManager::Unit::fn_804050C0() {
     mTimer--;
 }
 
-void PigeonManager::Unit::fn_804052EC() {
+void PigeonManager::Unit::UpdateWalk() {
     atn::Vector3 position = mPosition;
     mUnk3F8 = mPosition;
     position.x += mDirection.x * mSpeed;
@@ -201,7 +201,7 @@ void PigeonManager::Unit::fn_804052EC() {
             mPosition = mUnk3F8;
         }
     }
-    fn_80405A14(PlayerManager::instance_->GetCharaTop());
+    ReactToChara(PlayerManager::instance_->GetCharaTop());
     if (mTimer == 0) {
         mUnk424 = false;
         if (rand() % 2 == 0) {
@@ -231,7 +231,7 @@ inline void PigeonManager::Unit::CalcFlyPosition(atn::Vector3& position) const {
     }
 }
 
-void PigeonManager::Unit::fn_804058A4() {
+void PigeonManager::Unit::UpdateFly() {
     if (mTimer >= 0) {
         mTimer--;
     }
@@ -252,7 +252,7 @@ void PigeonManager::Unit::fn_804058A4() {
     mPosition = position;
 }
 
-void PigeonManager::Unit::fn_80405A14(const CharaTask* chara) {
+void PigeonManager::Unit::ReactToChara(const CharaTask* chara) {
     atn::Vector3 difference = mPosition - chara->mPosition;
     float sqLen = difference.GetSquareLength();
     if (sqLen < 15.0f * 15.0f) {
@@ -310,7 +310,7 @@ PigeonManager::~PigeonManager() {
 inline bool PigeonManager::Unit::Place() {
     if (!mUnk425) {
         if (!mModel.IsLoading()) {
-            fn_80404E70();
+            PlaceRandom();
             if (mManager->FindNear(this) != 0 && mTryNum > 0) {
                 mTryNum--;
                 return false;
@@ -359,7 +359,7 @@ void PigeonManager::LoopExecute() {
     if (mState2 == STATE_ACTIVE) {
         for (int i = 0; i < mUnitNum; i++) {
             if (mUnits[i].GetState() != Unit::STATE_NONE) {
-                mUnits[i].fn_804048CC();
+                mUnits[i].Update();
                 if (mUnits[i].GetState() != Unit::STATE_FLY) {
                     activeNum++;
                 }

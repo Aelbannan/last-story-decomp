@@ -128,7 +128,7 @@ inline T* GetSwappedPointer(T* offset, const EffectFile* file) {
 }  // namespace
 
 // 0x802386FC
-int fn_802386FC(const EffectSub* sub, int frame) {
+int CalcEndFrame(const EffectSub* sub, int frame) {
     const EffectParam* param;
     unsigned int result = 0;
     for (unsigned int i = 0; i < sub->mParamNum; i++) {
@@ -154,8 +154,8 @@ int fn_802386FC(const EffectSub* sub, int frame) {
     return result;
 }
 
-// 0x80238808: angles to radians and colors to 0 to 1
-void fn_80238808(EffectSub* sub) {
+// 0x80238808, name descriptive: angles to radians and colors to 0 to 1
+void ConvertUnits(EffectSub* sub) {
     for (unsigned int i = 0; i < sub->mParamNum; i++) {
         EffectParam* param = &sub->mParams[i];
         DegreeToRadian(param->mRotation);
@@ -203,8 +203,8 @@ void fn_80238808(EffectSub* sub) {
     }
 }
 
-// 0x80238CA0: finds the values that never change
-void fn_80238CA0(EffectFile* file, EffectSub* sub) {
+// 0x80238CA0, name descriptive: finds the values that never change
+void FindFixedValues(EffectFile* file, EffectSub* sub) {
     if (file->mVersion <= 35) {
         sub->mFixedFlags = new (MEMORY_TAG_7, "", "", 0) unsigned int[sub->mParamNum];
         for (unsigned int i = 0; i < sub->mParamNum; i++) {
@@ -250,7 +250,7 @@ void fn_80238CA0(EffectFile* file, EffectSub* sub) {
 }
 
 // 0x80239030
-int fn_80239030(EffectFile* file, EffectSub* sub) {
+int ReadEffectFile(EffectFile* file, EffectSub* sub) {
     SwapStruct((char*)file, sFileFormat);
     if (file->mVersion < 34) {
         return 0;
@@ -377,14 +377,14 @@ int fn_80239030(EffectFile* file, EffectSub* sub) {
     } else {
         sub->mResults = file->mResults;
     }
-    sub->mEndFrame = fn_802386FC(sub, 0);
-    fn_80238808(sub);
-    fn_80238CA0(file, sub);
+    sub->mEndFrame = CalcEndFrame(sub, 0);
+    ConvertUnits(sub);
+    FindFixedValues(file, sub);
     return 1;
 }
 
 // 0x802396A0
-void fn_802396A0(EffectSub* sub) {
+void FreeEffectFile(EffectSub* sub) {
     if (sub->mVersion <= 35) {
         for (unsigned int i = 0; i < sub->mParamNum; i++) {
             for (unsigned int j = 0; j < CURVE_NUM; j++) {

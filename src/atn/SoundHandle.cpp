@@ -47,12 +47,12 @@ bool SoundHandle::IsPaused() const {
 }
 
 int SoundHandle::IsLoading() {
-    return mCore != 0 ? mCore->fn_800CA028() : 0;
+    return mCore != 0 ? mCore->IsPreparing() : 0;
 }
 
 void SoundHandle::StartPrepared() {
     if (mCore != 0) {
-        mCore->fn_800CA098();
+        mCore->StartPrepared();
     }
 }
 
@@ -62,7 +62,7 @@ void SoundHandle::FadeIn(int frame) {
     }
 }
 
-bool SoundHandle::fn_800CB538() const {
+bool SoundHandle::IsFading() const {
     return mCore != 0 ? mCore->mHandle.GetRemainingFadeFrames() > 0 : false;
 }
 
@@ -87,7 +87,7 @@ void SoundHandle::Stop(int fadeFrames, int keep) {
 
 void SoundHandle::SetPause(int pause, unsigned int arg1, int arg2) {
     if (mCore != 0) {
-        mCore->fn_800CA1D4(pause, arg1, arg2);
+        mCore->SetPause(pause, arg1, arg2);
     }
 }
 
@@ -105,29 +105,29 @@ void SoundHandle::SetOutputLine(int line) {
 
 void SoundHandle::SetPitch(float pitch, int frame) {
     if (mCore != 0) {
-        mCore->fn_800CA42C(pitch, frame);
+        mCore->SetPitch(pitch, frame);
     }
 }
 
 void SoundHandle::SetLpf(float value, int frame) {
     if (mCore != 0) {
-        mCore->fn_800CA5E8(value, frame);
+        mCore->SetLpf(value, frame);
     }
 }
 
-void SoundHandle::fn_800CB6B0(float distance, int arg1) {
+void SoundHandle::SetSound3d(float distance, int arg1) {
     if (mCore != 0) {
-        mCore->fn_800CA798(distance, arg1);
+        mCore->SetSound3d(distance, arg1);
     }
 }
 
-const Vector3& SoundHandle::fn_800CB6C4() const {
+const Vector3& SoundHandle::GetPosition() const {
     return mCore != 0 ? mCore->mActor.GetPosition() : constant::VEC3_ZERO;
 }
 
 void SoundHandle::SetPosition(const Vector3& position) {
     if (mCore != 0) {
-        mCore->fn_800CA7E8(position);
+        mCore->SetPosition(position);
     }
 }
 

@@ -52,13 +52,13 @@ public:
     virtual void InitDamageSphere();                // slot 18 0x8030D5C8
     virtual void UpdateDamageSphere();              // slot 19 0x8030D9F0
 
-    void fn_8030B74C(const atn::Vector3* points, float rate);  // moves along the curve through four points
-    void fn_8030B92C();                                        // flies along the route
-    void fn_8030C1A4(CharaTask* rider, const atn::Vector3& direction);  // lets a rider jump down
-    void fn_8030C490();                                        // action 7: flies its round
-    void fn_8030CBC0();                                        // action 8: dives through one of the point pairs
-    void fn_8030CF84(int start);                               // starts action 7, from the first point if start is set
-    void fn_8030D0D8();                                        // starts action 8
+    void MoveOnCurve(const atn::Vector3* points, float rate);  // 0x8030B74C, name descriptive: moves along the curve through four points
+    void FlyOnRoute();                                         // 0x8030B92C, name descriptive: flies along the route
+    void DropRider(CharaTask* rider, const atn::Vector3& direction);  // 0x8030C1A4, name descriptive: lets a rider jump down
+    void UpdateFlyRound();                                     // 0x8030C490, name descriptive: action 7: flies its round
+    void UpdateDiveAttack();                                   // 0x8030CBC0, name descriptive: action 8: dives through one of the point pairs
+    void StartFlyRound(int start);                             // 0x8030CF84, name descriptive: starts action 7, from the first point if start is set
+    void StartDiveAttack();                                    // 0x8030D0D8, name descriptive: starts action 8
 
     int mDiveState;                    // +0x14B0, 0x8030A190
     int mUnk14B4;                      // +0x14B4, 0x8030A194

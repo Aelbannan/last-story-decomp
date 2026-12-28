@@ -60,7 +60,7 @@ bool Em309GhoulSimple::Query() {
             return false;
         }
         unsigned int size = mDbFile.GetSize();
-        fn_80306078(mDbFile.GetBuffer(), size);
+        ReadParameter(mDbFile.GetBuffer(), size);
         if (mSummonHp > 0.0f && mSummonEnemy.size() != 0) {
             mUnk163C.LoadRequest(mSummonEfp.c_str());
         }
@@ -102,7 +102,7 @@ bool Em309GhoulSimple::Query() {
     return false;
 }
 
-void Em309GhoulSimple::fn_80306078(const char* text, unsigned int size) {
+void Em309GhoulSimple::ReadParameter(const char* text, unsigned int size) {
     atn::Csv csv(text, size);
     do {
         const char* cell = csv.GetNextCell();
@@ -360,7 +360,7 @@ void Em309GhoulSimple::vfunc63() {
             } else {
                 int ctrlMode = mTarget->mCtrlMode;
                 int programMode = mTarget->mCtrlModeSub;
-                fn_805A45FC(50.0f, 360.0f, 0.0f);  // the result is not used
+                CountOpponentsInFront(50.0f, 360.0f, 0.0f);  // the result is not used
                 if (mAction.mTimer % 10 == 0 && mAttackLong.mCoolTimer <= 0 && ctrlMode == 6 &&
                     (programMode == 29 || programMode == 13)) {
                     SetActionMode(11);
@@ -527,7 +527,7 @@ void Em309GhoulSimple::vfunc64() {
                 } else if (mAction.mTimer > 300) {
                     mAction.mUnk10_80 = 1;
                 } else {
-                    atn::Sphere sphere = fn_80176548(mPosition);
+                    atn::Sphere sphere = GetColliSphere(mPosition);
                     atn::ColliEntry entry;
                     float speed = 10.0f;
                     atn::Vector3 move(mMoveDirection.x * speed, -5.0f, mMoveDirection.z * speed);
@@ -707,7 +707,7 @@ void Em309GhoulSimple::SetMindows(atn::MindowsFolder* folder) {
     char name[0x100];
     sprintf(name, "Em309 GhoulLight[%d]\0", mScriptID);
     atn::MindowsFolder* root = mMindows.CreateFolder(folder, name);
-    fn_805A5224(root);
+    AddTransformMindows(root);
     atn::MindowsFolder* attack = root->AddFolder("AttackNormal");
     attack->AddInt("SkillID", &mAttackNormal.mSkillId, 0, 999999, 1, 0, 0);
     attack->AddInt("CoolTime", &mAttackNormal.mCoolTime, 0, 999999, 1, 0, 0);

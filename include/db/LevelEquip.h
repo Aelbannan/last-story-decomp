@@ -9,7 +9,7 @@ struct LevelEquip {
     int mCrossbowId;      // +0x20
 };
 
-void fn_8021414C();                                  // reads the file
+void LoadLevelEquip();  // 0x8021414C, name descriptive: reads the file
 
 namespace db {
 int GetLevelWeaponIdByLevel(int level, int type);           // 0x80214394: 0 if there is none

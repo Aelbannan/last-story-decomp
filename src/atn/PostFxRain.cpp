@@ -28,11 +28,11 @@ PostFxRain::PostFxRain() : mRainSettings(0), mHazeSettings(0), mScroll(0.0f, 0.0
     mHaze.mWarp = 0.0f;
 }
 
-bool PostFxRain::fn_800B0A48() const {
+bool PostFxRain::IsEnabled() const {
     return mRain.mEnabled != 0 || mHaze.mEnabled != 0;
 }
 
-void PostFxRain::fn_800B0A70() {
+void PostFxRain::DrawDrops() {
     GXInvalidateTexAll();
     GXSetNumChans(1);
     GXSetNumTevStages(1);
@@ -58,14 +58,14 @@ void PostFxRain::fn_800B0A70() {
             int width = drop.mSize.x;
             int height = drop.mSize.y;
             GraphicsDevice::instance_->SetViewport(x, y, width, height);
-            RenderManager::instance_->fn_800BFC18(0.0f, 0.0f, Color(1.0f, 1.0f, 1.0f, drop.mAlpha * mRain.mWarp));
+            RenderManager::instance_->DrawScreenQuad(0.0f, 0.0f, Color(1.0f, 1.0f, 1.0f, drop.mAlpha * mRain.mWarp));
         }
     }
     GraphicsDevice::instance_->ResetViewport();
     GXSetBlendMode(GX_BM_NONE, GX_BL_ONE, GX_BL_ZERO, GX_LO_COPY);
 }
 
-void PostFxRain::fn_800B0CD4() {
+void PostFxRain::DrawHaze() {
     GXInvalidateTexAll();
     GXSetNumChans(1);
     GXSetNumTevStages(1);
@@ -101,14 +101,14 @@ void PostFxRain::fn_800B0CD4() {
     };
     GraphicsDevice::instance_->SetViewport(settings->mPosition.x, settings->mPosition.y, settings->mSize.x,
                                            settings->mSize.y);
-    RenderManager::instance_->fn_800BFCB4(0.0f, 0.0f, colors[0], colors[1], colors[2], colors[3],
-                                          GraphicsDevice::Order()->GetWidth(), GraphicsDevice::Order()->GetHeight());
+    RenderManager::instance_->DrawQuad(0.0f, 0.0f, colors[0], colors[1], colors[2], colors[3],
+                                       GraphicsDevice::Order()->GetWidth(), GraphicsDevice::Order()->GetHeight());
     GraphicsDevice::instance_->ResetViewport();
     GXSetBlendMode(GX_BM_NONE, GX_BL_ONE, GX_BL_ZERO, GX_LO_COPY);
 }
 
 void PostFxRain::Render(RenderManager* render) {
-    if (!fn_800B0A48()) {
+    if (!IsEnabled()) {
         return;
     }
     int screenWidth = GraphicsDevice::Order()->GetWidth();
@@ -123,8 +123,8 @@ void PostFxRain::Render(RenderManager* render) {
     RenderManager::instance_->CopyFrameBuffer(1);
     unsigned int clearColor = GraphicsDevice::instance_->mClearColor;
     GXSetCopyClear(ArgbToGXColor(clearColor), 0xFFFFFF);
-    fn_800B0CD4();
-    fn_800B0A70();
+    DrawHaze();
+    DrawDrops();
     GXSetTexCopySrc(0, 0, (u16)width * 2, (u16)height * 2);
     GXSetTexCopyDst(width, height, GX_CTF_R8, GX_TRUE);
     GXCopyTex(buffer, GX_TRUE);
@@ -195,7 +195,7 @@ void PostFxRain::Render(RenderManager* render) {
     }
 }
 
-void PostFxRain::fn_800B1554() {
+void PostFxRain::Reset() {
     mRain.mRate = 0.0f;
     mRain.mWarp = 0.0f;
     mHaze.mWarp = 0.0f;
@@ -204,11 +204,11 @@ void PostFxRain::fn_800B1554() {
     }
 }
 
-void PostFxRain::fn_800B1598() {
+void PostFxRain::Update() {
     RenderManager* render = RenderManager::Order();
     mRainSettings = &RenderConfig::Order()->mRain;
     mHazeSettings = &RenderConfig::Order()->mHaze;
-    const Scene* scene = render->fn_800C1424();
+    const Scene* scene = render->FindCameraScene();
     if (scene->mHasRain != 0) {
         mRainSettings = &scene->mRain;
     }
@@ -229,7 +229,7 @@ void PostFxRain::fn_800B1598() {
     } else if (mHazeSettings->mEnabled == 0) {
         mHaze.mEnabled = mHaze.mWarp > 0.0f;
     }
-    if (!fn_800B0A48()) {
+    if (!IsEnabled()) {
         return;
     }
 

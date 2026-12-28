@@ -61,7 +61,7 @@ bool AutomaticDoor::Query() {
             mModel.fn_801368A8();
         }
         if (mBoundCenterNode.size() != 0 && mModel.mBoundNodeNo < 0) {
-            mModel.fn_80095D44(mModel.GetNodeNoByName(mBoundCenterNode.c_str(), 0), -1);
+            mModel.SetBoundNodes(mModel.GetNodeNoByName(mBoundCenterNode.c_str(), 0), -1);
         }
         return true;
     }
@@ -190,7 +190,7 @@ void AutomaticDoor::LoopExecute() {
                 atn::Vector3 trans = nodeMtx->GetTranslation();
                 plane.mDistance = -plane.mNormal.Dot(trans);
                 scene->mReflect = 1;
-                scene->fn_800C2C20(plane);
+                scene->SetReflectPlane(plane);
             }
         }
     }
@@ -384,31 +384,31 @@ int AutomaticDoor::ScriptTrigger(ScriptParam* param) {
     switch (param->mState) {
     case 1:
         if (mState == 1) {
-            fn_803F6448(0, 0, 1, 1.0f, 0.0f);
+            ChangeMotion(0, 0, 1, 1.0f, 0.0f);
         } else if (mState == 4) {
-            fn_803F6448(2, 0, 0, 1.0f, 0.0f);
+            ChangeMotion(2, 0, 0, 1.0f, 0.0f);
         } else {
-            fn_803F6448(1, 0, 0, 1.0f, 0.0f);
+            ChangeMotion(1, 0, 0, 1.0f, 0.0f);
         }
         break;
     case 3:
         mUnk60C = mColliImediate == param->mState;
         if (mState == 3) {
-            fn_803F6448(1, 1, 1, 1.0f, 0.0f);
+            ChangeMotion(1, 1, 1, 1.0f, 0.0f);
         } else if (mState == 4) {
-            fn_803F6448(2, 1, 0, 1.0f, 0.0f);
+            ChangeMotion(2, 1, 0, 1.0f, 0.0f);
         } else {
-            fn_803F6448(0, 1, 0, 1.0f, 0.0f);
+            ChangeMotion(0, 1, 0, 1.0f, 0.0f);
         }
         break;
     case 4:
         mUnk60C = mColliImediate == param->mState;
         if (mState == 3) {
-            fn_803F6448(1, 2, 0, 1.0f, 0.0f);
+            ChangeMotion(1, 2, 0, 1.0f, 0.0f);
         } else if (mState == 4) {
-            fn_803F6448(2, 2, 1, 1.0f, 0.0f);
+            ChangeMotion(2, 2, 1, 1.0f, 0.0f);
         } else {
-            fn_803F6448(0, 2, 0, 1.0f, 0.0f);
+            ChangeMotion(0, 2, 0, 1.0f, 0.0f);
         }
         break;
     }
@@ -416,7 +416,7 @@ int AutomaticDoor::ScriptTrigger(ScriptParam* param) {
     return mState;
 }
 
-void AutomaticDoor::fn_803F6448(int from, int to, int loop, float speed, float frame) {
+void AutomaticDoor::ChangeMotion(int from, int to, int loop, float speed, float frame) {
     Param& param = mUnk610[from];
     if (param.mUnk00[to] != -1) {
         mModel.SetMotion(0, param.mUnk00[to], 0.0f, loop, 0, 0.1f, 1);

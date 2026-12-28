@@ -21,10 +21,10 @@ TextAnimation* TextAnimation::instance_;
 
 TextAnimation::TextAnimation(Task* parent)
     : Task(parent), mFadeMax(-1), mFade(-1), mCharTime(5.0f), mIntervalRate(0.2f) {
-    mEffects[0] = fn_800D98C8;
-    mEffects[1] = fn_800D98F4;
-    mEffects[2] = fn_800D9918;
-    mEffects[3] = fn_800D993C;
+    mEffects[0] = EffectFade;
+    mEffects[1] = EffectFromLeft;
+    mEffects[2] = EffectFromRight;
+    mEffects[3] = EffectFromBelow;
 }
 
 TextAnimation* TextAnimation::SetTask(Task* parent) {
@@ -34,7 +34,7 @@ TextAnimation* TextAnimation::SetTask(Task* parent) {
     return instance_;
 }
 
-void TextAnimation::fn_800D9560() {
+void TextAnimation::Update() {
     float step = RenderConfig::instance_->GetFrameStep();
     for (int i = 0; i < (int)mTexts.size(); i++) {
         int length = mTexts[i].mText.length();
@@ -85,34 +85,34 @@ void TextAnimation::fn_800D9560() {
     }
 }
 
-TextAnimation::Param TextAnimation::fn_800D98C8(float rate) {
+TextAnimation::Param TextAnimation::EffectFade(float rate) {
     Param param;
     param.mAlpha = rate;
     return param;
 }
 
-TextAnimation::Param TextAnimation::fn_800D98F4(float rate) {
+TextAnimation::Param TextAnimation::EffectFromLeft(float rate) {
     Param param;
     param.mOffset.x = -10.0f * (1.0f - rate);
     param.mAlpha = rate;
     return param;
 }
 
-TextAnimation::Param TextAnimation::fn_800D9918(float rate) {
+TextAnimation::Param TextAnimation::EffectFromRight(float rate) {
     Param param;
     param.mOffset.x = 10.0f * (1.0f - rate);
     param.mAlpha = rate;
     return param;
 }
 
-TextAnimation::Param TextAnimation::fn_800D993C(float rate) {
+TextAnimation::Param TextAnimation::EffectFromBelow(float rate) {
     Param param;
     param.mOffset.y = 10.0f * (1.0f - rate);
     param.mAlpha = rate;
     return param;
 }
 
-void TextAnimation::fn_800D9960(const Text& text, int count, int index) const {
+void TextAnimation::DrawText(const Text& text, int count, int index) const {
     float outline;
     float bold = 0.0f;
     if (text.mFlags & FLAG_BOLD) {
@@ -244,12 +244,12 @@ void TextAnimation::fn_800D9960(const Text& text, int count, int index) const {
 void TextAnimation::Draw() {
     for (int i = 0; i < (int)mTexts.size(); i++) {
         if (mWait[i] == 0) {
-            fn_800D9960(mTexts[i], mCurrent[i] + 1, i);
+            DrawText(mTexts[i], mCurrent[i] + 1, i);
         }
     }
 }
 
-void TextAnimation::fn_800DAA3C(int frame) {
+void TextAnimation::FadeOut(int frame) {
     if (frame == 0) {
         mTexts.clear();
         mCurrent.clear();
@@ -264,7 +264,7 @@ void TextAnimation::fn_800DAA3C(int frame) {
     }
 }
 
-void TextAnimation::fn_800DAB68(const Text& text) {
+void TextAnimation::AddText(const Text& text) {
     int wait = 0;
     if (text.mWait != 0) {
         for (int i = 0; i < (int)mTexts.size(); i++) {
@@ -293,7 +293,7 @@ void TextAnimation::fn_800DAB68(const Text& text) {
     mDuration.push_back(fn_800DAD48(duration));
 }
 
-void TextAnimation::fn_800DBC1C() {
+void TextAnimation::ShowAll() {
     for (int i = 0; i < (int)mTexts.size(); i++) {
         mCurrent[i] = mTexts[i].mText.length() - 1;
         mWait[i] = 0;
@@ -303,7 +303,7 @@ void TextAnimation::fn_800DBC1C() {
     }
 }
 
-bool TextAnimation::fn_800DBCC8() {
+bool TextAnimation::IsShownAll() {
     if (mTexts.size() == 0) {
         return false;
     }

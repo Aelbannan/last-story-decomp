@@ -278,14 +278,14 @@ public:
     void WritePageLog(const atn::SimpleArray<EventScriptState>& states);
     // 0x803AB96C, name descriptive: writes a flag set from outside to the log
     void WriteFlagLog(int isGlobal, int index, int oldValue, int newValue);
-    bool fn_803ABFD4(const CharaTask* chara);      // removes it from mPointMoves, false if it is not there
+    bool CancelPointMove(const CharaTask* chara);  // 0x803ABFD4, name descriptive: removes it from mPointMoves, false if it is not there
     // Numbers of places and characters near the player that the camera can look at.
     int fn_803AC088();
     int fn_803AC230();
     // Does the camera point at the character. The line it looks along is stored if the pointer is not null.
     // 0x803AC3D8, name descriptive
     bool IsLookedAt(const CharaTask* chara, atn::ColliSegment* line, int checkTime, float length);
-    bool fn_803AC708();                        // does the camera point at a sphere with a hidden page
+    bool IsCameraOnHiddenSphere();  // 0x803AC708, name descriptive: does the camera point at a sphere with a hidden page
     // 0x803AC978, name descriptive: has the character a page that the camera can start
     bool HasLookPage(const CharaTask* chara);
     void EndStoppedEvent();              // 0x803ACD08, name descriptive: stops the event

@@ -22,7 +22,7 @@ ControlCaught::ControlCaught(CharaTask* owner, atn::Matrix3x4* node, int a, int 
     mOwner->mActionMode = 0;
     mOwner->mCtrlModeSub = 0x11;
     mOwner->fn_8016DA4C();
-    mOwner->fn_80164DCC(1);
+    mOwner->EndAttractHate(1);
     if (mOwner->GetHide()) {
         mOwner->mHide = 0;
     }

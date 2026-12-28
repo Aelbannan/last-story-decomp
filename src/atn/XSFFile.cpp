@@ -32,7 +32,7 @@ void XSFFile::fn_805BEB58() {
     fileMagic = *(const unsigned int*)mBuffer;
     magic = *(const unsigned int*)sMagic;
     magicSwapped = *(const unsigned int*)sMagicSwapped;
-    if (fn_8006969C()) {
+    if (IsBigEndian()) {
         magic = SwapEndian(magic);
         magicSwapped = SwapEndian(magicSwapped);
     }

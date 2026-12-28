@@ -12,7 +12,7 @@ public:
     PostFxMotionBlur();                          // 0x800AFE40
     virtual void Render(RenderManager* render);  // 0x800AFFEC
 
-    void fn_800AFEBC(int divisor);  // 0x800AFEBC: allocates the frames, smaller than the screen by the divisor
+    void CreateFrames(int divisor);  // 0x800AFEBC, name descriptive: allocates the frames, smaller than the screen by the divisor
 
 private:
     GXTexObj mFrames[4];         // +0x04

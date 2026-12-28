@@ -43,8 +43,8 @@ public:
 
 private:
     void fn_803F8324();                // 0x803F8324
-    void fn_803F8C98(atn::CsvTab* csv);  // 0x803F8C98
-    void fn_803F8F30(int on);          // 0x803F8F30
+    void ReadOptions(atn::CsvTab* csv);  // 0x803F8C98, name descriptive
+    void SetOn(int on);  // 0x803F8F30, name descriptive
 
     atn::Model mModel;               // +0xF4
     int mUnk4C4;                     // +0x4C4

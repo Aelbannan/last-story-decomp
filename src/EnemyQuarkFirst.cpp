@@ -130,7 +130,7 @@ bool EnemyQuarkFirst::Query() {
     if (mBs007aEfp.IsLoading() || mBu047aEfp.IsLoading()) {
         return false;
     }
-    fn_80334FDC(mDbFile.GetBuffer(), mDbFile.GetSize());
+    ReadParameter(mDbFile.GetBuffer(), mDbFile.GetSize());
     mStatus.mImmuneCondition |= 0x140;
     mStatus.mImmuneCondition |= 0x10000;
     mStatus.mImmuneCondition |= 0x209;
@@ -150,7 +150,7 @@ bool EnemyQuarkFirst::Query() {
     return true;
 }
 
-void EnemyQuarkFirst::fn_80334FDC(const char* text, unsigned int size) {
+void EnemyQuarkFirst::ReadParameter(const char* text, unsigned int size) {
     atn::Csv csv(text, size);
     do {
         const char* cell = csv.GetNextCell();
@@ -392,7 +392,7 @@ void EnemyQuarkFirst::SetActionMode(int mode) {
             SetProgramControl(new (MEMORY_TAG_3, "", "", 0)
                                   chr::ControlAttackLastOne(this, direction, mTarget, 9, mCounterAttack));
         } else {
-            fn_8015783C(mNormalAttack, mTarget->mPosition, 0.0f);
+            StartMultiAttack(mNormalAttack, mTarget->mPosition, 0.0f);
         }
         mHitCount = 0;
         break;
@@ -517,7 +517,7 @@ void EnemyQuarkFirst::vfunc63() {
             } else if (mAction.mTimer > mChaseCancelFrame) {
                 mAIData.mPointMove.Stop(0, 0, 0);
                 int random = rand() % 100;
-                if (fn_803383E4()) {
+                if (SetDashPositions()) {
                     if (random < 60) {
                         SetActionMode(11);
                     } else {
@@ -691,12 +691,12 @@ void EnemyQuarkFirst::vfunc64() {
                     mTarget = PlayerManager::instance_->GetCharaTop();
                     TurnToTarget(1.0f, 0.0f);
                     GameTask::instance_->SetLocalFlag(206, 1);
-                    mSecond->fn_80344DF4();
+                    mSecond->StartAppearance();
                     mSecond->mPosition = mPosition;
                     mSecond->mRotation = mRotation;
                     atn::eff::nbEffGroup(&mBu047aEfp, 0);
                     atn::EffectManager::instance_->PlayEfp(mBu047aEfp, &mModel, 1.0f);
-                    atn::EffectManager::instance_->fn_8023A108(&mBu047aEfp, 0, 10);
+                    atn::EffectManager::instance_->GroupSkip(&mBu047aEfp, 0, 10);
                     atn::SE::Play("SE_DG040_105", 1.0f, 0, -1);
                     BattleTask* battle = BattleTask::instance_;
                     battle->Explode(PlayerManager::instance_->GetCharaTop(), db::GetSkill(1920), battle->GetHitId(),
@@ -714,7 +714,7 @@ void EnemyQuarkFirst::vfunc64() {
                     if (mModel.GetMotionFrame(0) >= 60.0f) {
                         SetVisible(0);
                         atn::EffectManager::instance_->GroupClear(&mBu047aEfp, 0, 0);
-                        GameTask::instance_->fn_80370BD0(60, 5, -100.0f);
+                        GameTask::instance_->StartFadeIn(60, 5, -100.0f);
                         mAction.mState++;
                     }
                 } else if (!mSecond->mUnk16B4) {
@@ -814,7 +814,7 @@ void EnemyQuarkFirst::vfunc64() {
     fn_8013CB68(distance, rotation, mMoveSpeed * speed, 0);
 }
 
-bool EnemyQuarkFirst::fn_803383E4() {
+bool EnemyQuarkFirst::SetDashPositions() {
     atn::Vector3 direction = mAIData.mTarget->mPosition - mPosition;
     direction.y = 0.0f;
     float length = direction.GetLength();
@@ -837,7 +837,7 @@ bool EnemyQuarkFirst::fn_803383E4() {
 
 void EnemyQuarkFirst::SetMindows(atn::MindowsFolder* folder) {
     folder = mMindows.CreateFolder("EnemyQuarkFirst");
-    fn_805A5224(folder);
+    AddTransformMindows(folder);
     folder->AddBool("DebugDisp", &mDebugDisp, 0, 0);
     folder->AddBool("DebugLog", &mDebugLog, 0, 0);
     folder->AddInt("ActionMode", &mActionMode, 0, 100000, 1, 0, 0);

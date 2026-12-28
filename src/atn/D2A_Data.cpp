@@ -33,7 +33,8 @@ D2A_Data::~D2A_Data() {
     ReleaseAnims();
 }
 
-void D2A_Data::fn_801EF15C(int textureNum, int messageNum, int frameNum, int lineNum, int referenceNum, int windowNum) {
+void D2A_Data::ReserveParts(int textureNum, int messageNum, int frameNum, int lineNum, int referenceNum,
+                            int windowNum) {
     unsigned int total = textureNum + messageNum + frameNum + lineNum + referenceNum + windowNum;
     mChildren.reserve(total, MEMORY_TAG_8);
 
@@ -47,7 +48,7 @@ void D2A_Data::fn_801EF15C(int textureNum, int messageNum, int frameNum, int lin
     mField98 = 0;
 }
 
-D2A_Common* D2A_Data::fn_801EF36C(int type, int index) {
+D2A_Common* D2A_Data::AddPart(int type, int index) {
     D2A_Common* part = 0;
     switch (type) {
     case 0:
@@ -117,7 +118,7 @@ int D2A_Data::fn_801EF9B4() {
     return 0;
 }
 
-D2A_Common* D2A_Data::fn_801EFA38(unsigned int index) {
+D2A_Common* D2A_Data::FindPartByIndex(unsigned int index) {
     for (unsigned int i = 0; i < mChildren.size(); ++i) {
         if (mChildren[i]->mField0A == index) {
             return mChildren[i];

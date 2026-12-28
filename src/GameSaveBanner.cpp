@@ -53,7 +53,7 @@ bool GameSaveBanner::Query() {
         if (mUnk50.IsLoading()) {
             return false;
         }
-        fn_803B9324();
+        ReadBannerList();
         char name[0x100];
         int error;
         GameSaveLoadCommon::GetSaveBannerFilename(name);
@@ -86,7 +86,7 @@ bool GameSaveBanner::Query() {
     return true;
 }
 
-void GameSaveBanner::fn_803B9324() {
+void GameSaveBanner::ReadBannerList() {
     atn::CsvTabU csv((const wchar_t*)mUnk50.GetBuffer(), mUnk50.GetSize() / sizeof(wchar_t));
     do {
         const wchar_t* cell = csv.GetNextCell();
@@ -141,7 +141,7 @@ inline void GameSaveBanner::MakeBanner() {
     mUnk160.flags = mUnk160.flags | mUnk144 | BANNER_FLAG_NO_COPY;
 }
 
-void GameSaveBanner::fn_803B9638() {
+void GameSaveBanner::SaveBanner() {
     if (mUnk4C < 3) {
         return;
     }

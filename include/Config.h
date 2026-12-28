@@ -21,7 +21,7 @@ struct CharaPadData {
     void fn_8012256C();                   // 0x8012256C: frees the locked actions whose button is no longer held
     int GetKey(int id) const;             // 0x80122C70, name descriptive: button (atn::Pad::Key) of an action, KEY_33 for none
     int Repeat(int id) const;             // 0x801237F0, name descriptive: button pressed or repeating
-    int fn_80123C7C(int id) const;        // 0x80123C7C: the same with atn::Pad::fn_800A5584
+    int fn_80123C7C(int id) const;        // 0x80123C7C: the same with atn::Pad::Release
     int fn_8012476C(int id) const;        // 0x8012476C: a stick is moved far, only for the action 0x22
     int IsPadDisable() const;             // 0x80124B60, name in LastWorld_tools.rso: is a menu of the player open
     void fn_80124BFC(int key, int lock);  // 0x80124BFC: locks the actions of a button
@@ -346,10 +346,10 @@ public:
 
     Config();  // 0x80185B2C
 
-    static void fn_80185AD4();  // creates instance_
-    void fn_80186520();         // builds the debug menu
+    static void CreateInstance();  // 0x80185AD4, name descriptive: creates instance_
+    void InitMindows();         // 0x80186520, name descriptive: builds the debug menu
     void fn_80187C44(const char* fileName);  // turns some debug settings off
-    float fn_80187CC0(int levelDifference) const;
+    float GetLvBonusDamage(int levelDifference) const;  // 0x80187CC0, name descriptive
 
     // Inline; large functions call the weak copies at 0x800F52F8 and 0x802F0998. The names are descriptive.
     static Config* Order() { return instance_; }  // name in LastWorld_tools.rso, assigned by elimination

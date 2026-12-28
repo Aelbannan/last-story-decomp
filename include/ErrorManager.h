@@ -16,7 +16,7 @@ class FadeColor;
 // descriptive.
 class ErrorManager {
 public:
-    // Numbers of the messages in the table. 1 to 6 are found by fn_80363DBC, the others are shown with ShowSaveError. The
+    // Numbers of the messages in the table. 1 to 6 are found by Update, the others are shown with ShowSaveError. The
     // names are descriptive.
     enum Error {
         ERROR_NONE = 0,
@@ -32,15 +32,15 @@ public:
         ERROR_NUM = 31
     };
 
-    static void fn_80363CE4();  // 0x80363CE4: creates instance_
+    static void CreateInstance();  // 0x80363CE4, name descriptive: creates instance_
     ErrorManager();             // 0x80363D38
-    void fn_80363DBC();         // 0x80363DBC: once per frame, looks for errors
-    void fn_803646C4();         // 0x803646C4: draws the message if the layouts cannot be used
-    void fn_80364BE8();         // 0x80364BE8: loads the font of the console and prepares GX for it
-    void fn_80364DB4(int x, int y, int u, int v);  // 0x80364DB4: draws one character
+    void Update();              // 0x80363DBC, name descriptive: once per frame, looks for errors
+    void Draw();                // 0x803646C4, name descriptive: draws the message if the layouts cannot be used
+    void LoadSystemFont();      // 0x80364BE8, name descriptive: loads the font of the console and prepares GX for it
+    void DrawChar(int x, int y, int u, int v);  // 0x80364DB4, name descriptive: draws one character
     void ShowSaveError(int error);  // 0x80364E7C, name descriptive: opens a message about the save data
-    void fn_8036503C();           // 0x8036503C: moves the cursor of a message with a choice
-    void fn_80365320();           // 0x80365320: closes the message
+    void UpdateCursor();          // 0x8036503C, name descriptive: moves the cursor of a message with a choice
+    void CloseMessage();          // 0x80365320, name descriptive: closes the message
 
     // The game has both only inlined in 0x803646C4, the names are descriptive. They set up GX for a texture of the font of
     // the console and draw a line of text with it. The type of the texture is that of OSGetFontTexture and GXInitTexObj.
@@ -70,7 +70,7 @@ public:
     unsigned int mUnk14;        // +0x14, what is paused: 1 game, 2 sounds, 4 reverb, 8 movie
     int mUnk18;                 // +0x18, 1 while files are loaded
     int mUnk1C;                 // +0x1C, the same
-    int mUnk20;                 // +0x20, 1 turns fn_80363DBC off
+    int mUnk20;                 // +0x20, 1 turns Update off
     atn::D2A_Task* mUnk24;      // +0x24, layout for the errors that are found
     atn::D2A_Task* mUnk28;      // +0x28, layout for a message of ShowSaveError
     atn::D2A_Task* mUnk2C;      // +0x2C, layout with a choice

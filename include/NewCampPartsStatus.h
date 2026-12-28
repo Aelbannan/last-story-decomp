@@ -70,17 +70,17 @@ public:
     virtual void VFunc16();                            // slot 16, 0x80528FEC
     virtual int VFunc17();                             // slot 17, 0x80526C18
 
-    void fn_8052793C();  // sets the texts and the skills of all members
+    void SetMemberTexts();  // 0x8052793C, name descriptive: sets the texts and the skills of all members
     // Adds a skill to the list of a member if the character has learned it.
     void AddSkill(atn::D2A_Task* task, CharaStatus* status, int skill, int* num, Member* member, int tutorial);  // 0x80528314, name descriptive
     // Add the lines that the skill 9 of the leader gives to two of the members.
     void fn_80528458(atn::D2A_Task* task, int* num, Member* member);
     void fn_80528578(atn::D2A_Task* task, int* num, Member* member);
-    void fn_80528698();         // chooses another member
+    void UpdateMemberCursor();  // 0x80528698, name descriptive: chooses another member
     void SetState(int state);   // 0x805288C0, name descriptive
-    void fn_805289AC();         // STATE_MEMBER
-    void fn_80528A94();         // STATE_SKILL
-    void fn_80528BF4();         // places the layouts of the members
+    void UpdateMember();        // 0x805289AC, name descriptive: STATE_MEMBER
+    void UpdateSkill();         // 0x80528A94, name descriptive: STATE_SKILL
+    void PlaceMembers();        // 0x80528BF4, name descriptive: places the layouts of the members
 
     Page mPages[MEMBER_NUM];                      // +0xD4, the layouts of the members
     atn::D2A_Task* mStatusSelect;                 // +0x10C, /data/d2anime/status_select.d2a

@@ -97,7 +97,7 @@ bool Em303KrakenFoot::fn_802E2328() const {
     return mActionState != 1 && mActionState != 2;
 }
 
-float Em303KrakenFoot::fn_802E2360() {
+float Em303KrakenFoot::GetCameraShake() {
     float shake = 0.0f;
     float rate = (60.0f - (PlayerManager::instance_->GetCharaTop()->mPosition - mPosition).GetLength()) / 60.0f;
     if (rate > 0.0f) {
@@ -112,7 +112,7 @@ float Em303KrakenFoot::fn_802E2360() {
     return shake;
 }
 
-void Em303KrakenFoot::fn_802E2468(Em302Kraken* kraken) {
+void Em303KrakenFoot::SetKraken(Em302Kraken* kraken) {
     mKraken = kraken;
 }
 
@@ -140,7 +140,7 @@ bool Em303KrakenFoot::Query() {
     mStatus.mImmuneCondition |= 0xC21D;
     mStatus.mImmuneCondition |= 0x3800000;
     unsigned int size = mParamFile.GetSize();
-    fn_802E2640(mParamFile.GetBuffer(), size);
+    ReadParameter(mParamFile.GetBuffer(), size);
     mCatchPointMatrix = mModel.GetNodeMatrix("catch_point");
     mStatus.mBaseParam.mFlags |= 2;
     mUnk54C |= 0x200;
@@ -150,7 +150,7 @@ bool Em303KrakenFoot::Query() {
     return true;
 }
 
-void Em303KrakenFoot::fn_802E2640(const char* str, unsigned int len) {
+void Em303KrakenFoot::ReadParameter(const char* str, unsigned int len) {
     atn::Csv csv(str, len);
     do {
         const char* cell = csv.GetNextCell();
@@ -174,7 +174,7 @@ void Em303KrakenFoot::fn_802E2640(const char* str, unsigned int len) {
 }
 
 void Em303KrakenFoot::LoopExecute() {
-    fn_802E3604();
+    SelectTarget();
     mActionTimer++;
     if (mAIData.mUnkC0 == 0 || mTarget == 0) {
         SetControlMode(3);
@@ -187,7 +187,7 @@ void Em303KrakenFoot::LoopExecute() {
             }
             break;
         case 8:
-            fn_802E3EE8();
+            UpdateCatch();
             break;
         case 9:
             if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
@@ -195,7 +195,7 @@ void Em303KrakenFoot::LoopExecute() {
             }
             break;
         case 11:
-            fn_802E470C();
+            UpdateCarryTarget();
             break;
         case 10:
             if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
@@ -205,7 +205,7 @@ void Em303KrakenFoot::LoopExecute() {
         case 12:
             if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
                 if (mActionState == 0) {
-                    fn_802E554C(10);
+                    StartWaitTime(10);
                 } else {
                     ChangeActionMode(0);
                 }
@@ -231,7 +231,7 @@ void Em303KrakenFoot::LoopExecute() {
             if (mCtrlMode != 6) {
                 SetControlMode(3);
             }
-            fn_802E37DC();
+            UpdateMove();
             if (mActionTimer >= mUnk14EC) {
                 ChangeActionMode(0);
             }
@@ -258,8 +258,8 @@ void Em303KrakenFoot::LoopExecute() {
                     }
                 }
             }
-            fn_802E37DC();
-            fn_802E3B24();
+            UpdateMove();
+            SelectAction();
             break;
         }
     }
@@ -295,7 +295,7 @@ void Em303KrakenFoot::Damaged(AttackInfo& info, int a) {
     if (info.mUnk44 == 1 && info.mSkill != 0 && info.mSkill->mId != 507 && info.mSkill->mId != 508) {
         return;
     }
-    fn_80151448(info);
+    ApplyDamage(info);
     DamagedSub(info);
 }
 
@@ -306,9 +306,9 @@ void Em303KrakenFoot::DamagedSub(AttackInfo& info) {
     }
     if (IsUnkI()) {
         if (physical) {
-            fn_802E55B0(1);
+            StartDeath(1);
         } else {
-            fn_802E55B0(2);
+            StartDeath(2);
         }
     } else {
         StartStagger();
@@ -343,7 +343,7 @@ PlayerTask* Em303KrakenFoot::GetNearestPlayer() {
     return result;
 }
 
-void Em303KrakenFoot::fn_802E3604() {
+void Em303KrakenFoot::SelectTarget() {
     mAIData.mPrevTarget = mAIData.mTarget;
     if (mActionMode == 8 || mActionMode == 9 || mActionMode == 10 || mActionMode == 11) {
         mUnk1454 = 0;
@@ -363,7 +363,7 @@ void Em303KrakenFoot::fn_802E3604() {
     mAIData.mTarget = mTarget;
 }
 
-void Em303KrakenFoot::fn_802E37DC() {
+void Em303KrakenFoot::UpdateMove() {
     float power = 0.0f;
     float speed = 1.0f;
     atn::Vector3 rotation = mRotation;
@@ -390,15 +390,15 @@ void Em303KrakenFoot::fn_802E37DC() {
     fn_8013CB68(power, rotation, speed * mMoveSpeed, 0);
 }
 
-void Em303KrakenFoot::fn_802E3B24() {
+void Em303KrakenFoot::SelectAction() {
     switch (mActionState) {
     case 0: {
         bool isFree = true;
         if (mKraken != 0) {
-            const KrakenFootOrder* order = mKraken->fn_802DC8B0();
+            const KrakenFootOrder* order = mKraken->GetNextFootOrder();
             if (order != 0) {
                 if (order->mActionMode == 15) {
-                    fn_802E554C(order->mTime);
+                    StartWaitTime(order->mTime);
                     mActionState = 0;
                 } else {
                     mOrderedActionMode = order->mActionMode;
@@ -411,7 +411,7 @@ void Em303KrakenFoot::fn_802E3B24() {
             atn::Vector3 diff = mTarget->GetPosition() - mPosition;
             diff.y = 0.0f;
             if (diff.GetLength() < 30.0f) {
-                fn_802E4D6C();
+                StartMode12();
             }
         }
         break;
@@ -422,25 +422,25 @@ void Em303KrakenFoot::fn_802E3B24() {
             switch (mOrderedActionMode) {
             case 12:
                 if (distance < 60.0f) {
-                    fn_802E4D6C();
+                    StartMode12();
                     mActionState = 2;
                 }
                 break;
             case 13:
                 if (distance < 60.0f) {
-                    fn_802E500C();
+                    StartMode13();
                     mActionState = 2;
                 }
                 break;
             case 14:
                 if (distance < 60.0f) {
-                    fn_802E52AC();
+                    StartMode14();
                     mActionState = 2;
                 }
                 break;
             case 8:
                 if (distance < mCatchDistance) {
-                    fn_802E3E38(mTarget);
+                    StartCatch(mTarget);
                     mActionState = 2;
                 }
                 break;
@@ -455,18 +455,18 @@ void Em303KrakenFoot::fn_802E3B24() {
             atn::Vector3 diff = mBasePoint->mPosition - mPosition;
             diff.y = 0.0f;
             if (diff.GetLength() < 5.0f) {
-                fn_802E554C(5);
+                StartWaitTime(5);
                 mActionState = 0;
             }
         } else {
-            fn_802E554C(5);
+            StartWaitTime(5);
             mActionState = 0;
         }
         break;
     }
 }
 
-void Em303KrakenFoot::fn_802E3D60() {
+void Em303KrakenFoot::AppearAtBasePoint() {
     ChangeActionMode(7);
     SetVisible(1);
     mColliCapsule.SetFlags(1);
@@ -478,7 +478,7 @@ void Em303KrakenFoot::fn_802E3D60() {
     StartMotion(45, 1.0f, 0, 1);
 }
 
-void Em303KrakenFoot::fn_802E3E38(CharaTask* target) {
+void Em303KrakenFoot::StartCatch(CharaTask* target) {
     if (target != 0) {
         ChangeActionMode(8);
         StartMotion(319, 0.0f, 0, 1);
@@ -506,7 +506,7 @@ bool Em303KrakenFoot::CanCatch(CharaTask* target) {
     return result;
 }
 
-void Em303KrakenFoot::fn_802E3EE8() {
+void Em303KrakenFoot::UpdateCatch() {
     atn::Vector3 diff(mTarget->mPosition.x - mPosition.x, 0.0f, mTarget->mPosition.z - mPosition.z);
     float angle = atn::GetRotationFromDirection(diff).y;
     if (mCaughtChara == 0 && mModel.GetMotionFrame(0) >= 22.0f) {
@@ -515,7 +515,7 @@ void Em303KrakenFoot::fn_802E3EE8() {
             mCaughtChara = mTarget;
             if (mCaughtChara != 0) {
                 if (mCatchPointMatrix != 0) {
-                    mCaughtChara->fn_801595BC(mCatchPointMatrix, 30, 472, -1);
+                    mCaughtChara->StartCaught(mCatchPointMatrix, 30, 472, -1);
                 }
                 if (GameTask::instance_ != 0 && !mCaughtChara->IsUnkG()) {
                     int value = mCaughtChara->IsPlayer() ? -1 : mCaughtChara->mScriptID;
@@ -549,7 +549,7 @@ void Em303KrakenFoot::fn_802E3EE8() {
     }
 }
 
-void Em303KrakenFoot::fn_802E470C() {
+void Em303KrakenFoot::UpdateCarryTarget() {
     if (mActionTimer > mHoldDamageInterval) {
         mActionTimer = 0;
     }
@@ -559,8 +559,8 @@ void Em303KrakenFoot::fn_802E470C() {
             atn::Vector3 diff = mKraken->mPosition - mPosition;
             diff.y = 0.0f;
             if (mKraken->mBattleState == 1) {
-                mKraken->fn_802DC5B4(this);
-                mCaughtChara->fn_8016C4D8(mKraken, mPosition);
+                mKraken->StartThrustDamage(this);
+                mCaughtChara->StartThrustForKraken(mKraken, mPosition);
                 StartHoldEnd();
                 return;
             }
@@ -592,7 +592,7 @@ void Em303KrakenFoot::fn_802E470C() {
     }
 }
 
-void Em303KrakenFoot::fn_802E4D6C() {
+void Em303KrakenFoot::StartMode12() {
     ChangeActionMode(12);
     StartMotion(322, 0.0f, 0, 1);
     atn::Vector3 diff(mTarget->mPosition.x - mPosition.x, 0.0f, mTarget->mPosition.z - mPosition.z);
@@ -603,7 +603,7 @@ void Em303KrakenFoot::fn_802E4D6C() {
     mRotation.y = angle;
 }
 
-void Em303KrakenFoot::fn_802E500C() {
+void Em303KrakenFoot::StartMode13() {
     ChangeActionMode(13);
     StartMotion(333, 0.0f, 0, 1);
     atn::Vector3 diff(mTarget->mPosition.x - mPosition.x, 0.0f, mTarget->mPosition.z - mPosition.z);
@@ -614,7 +614,7 @@ void Em303KrakenFoot::fn_802E500C() {
     mRotation.y = angle;
 }
 
-void Em303KrakenFoot::fn_802E52AC() {
+void Em303KrakenFoot::StartMode14() {
     ChangeActionMode(14);
     StartMotion(325, 0.0f, 0, 1);
     atn::Vector3 diff(mTarget->mPosition.x - mPosition.x, 0.0f, mTarget->mPosition.z - mPosition.z);
@@ -625,12 +625,12 @@ void Em303KrakenFoot::fn_802E52AC() {
     mRotation.y = angle;
 }
 
-void Em303KrakenFoot::fn_802E554C(int time) {
+void Em303KrakenFoot::StartWaitTime(int time) {
     ChangeActionMode(15);
     mUnk14EC = time;
 }
 
-void Em303KrakenFoot::fn_802E55B0(int type) {
+void Em303KrakenFoot::StartDeath(int type) {
     ResetAction();
     ClearConditionEffect();
     fn_80178A6C();

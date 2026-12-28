@@ -28,7 +28,7 @@ static const int sUnk80761670[5] = {19, 22, 21, 20, 18};
 static const int sUnk80761684[3] = {0, 4, 2};
 static const int sUnk80761690[3] = {1, 3, 2};
 
-ShopBuySell* ShopBuySell::fn_80584FE8(atn::Task* parent, int shopType, int arg2, int arg3) {
+ShopBuySell* ShopBuySell::CreateInstance(atn::Task* parent, int shopType, int arg2, int arg3) {
     if (lbl_8087F9C8 == 0) {
         lbl_8087F9C8 = new (MEMORY_TAG_1, "", "", 0) ShopBuySell(parent, shopType, arg2, arg3);
     }
@@ -101,7 +101,7 @@ ShopBuySell::~ShopBuySell() {
 }
 
 bool ShopBuySell::Query() {
-    if (IsChildTaskAllQueried() && !fn_8057F884()) {
+    if (IsChildTaskAllQueried() && !IsLoadingLayouts()) {
         fn_8057F8FC();
         VFunc12(mShopFile.GetBuffer(), mShopFile.GetSize());
 
@@ -160,19 +160,19 @@ void ShopBuySell::LoopExecute() {
         VFunc11();
         break;
     case 4:
-        fn_80585D0C();
+        UpdateTopMenu();
         break;
     case 7:
-        fn_80585E84();
+        UpdateBuyList();
         break;
     case 5:
-        fn_8057FF3C();
+        UpdateSellList();
         break;
     case 8:
-        fn_80585FD8();
+        UpdateBuyCount();
         break;
     case 6:
-        fn_80580100();
+        UpdateSellCount();
         break;
     }
     fn_80580268();
@@ -198,21 +198,21 @@ void ShopBuySell::Draw() {
         mTopBase->MeltTask();
         char name[64];
         sprintf(name, "lw_list_text_select%02d", mMenuCursor);
-        lbl_8087F580->fn_804A5824(mTopBase, name, 0);
+        lbl_8087F580->SetTextCursor(mTopBase, name, 0);
         break;
     }
     case 7:
-        fn_80586220();
+        DrawBuyList();
         if (mShopItems.size() != 0 && mListCursor < (int)mShopItems.size()) {
             UnkFC* item = &mShopItems[mListCursor];
-            fn_80586624(item->mItemId);
+            DrawPartyStatus(item->mItemId);
             fn_8058100C(item->mItemId);
-            fn_80581574(item->mItemId, item->mIsKnown);
+            SetHelpText(item->mItemId, item->mIsKnown);
         }
         if (mShopItems.size() == 0) {
             mMaterialNoitem->MeltTask();
         } else {
-            fn_805846C4(mMaterialListBase, mMaterialList[mListCursor - mListTop], mListCursor, mListTop, 0);
+            SetListCursor(mMaterialListBase, mMaterialList[mListCursor - mListTop], mListCursor, mListTop, 0);
         }
         break;
     case 5:
@@ -220,17 +220,17 @@ void ShopBuySell::Draw() {
         break;
     case 2:
     case 3:
-        fn_805860F4();
+        DrawTopMenu();
         break;
     case 8:
-        fn_80586220();
+        DrawBuyList();
         if (mShopItems.size() != 0 && mListCursor < (int)mShopItems.size()) {
             UnkFC* item = &mShopItems[mListCursor];
-            fn_80586624(item->mItemId);
-            fn_80581574(item->mItemId, item->mIsKnown);
+            DrawPartyStatus(item->mItemId);
+            SetHelpText(item->mItemId, item->mIsKnown);
         }
-        fn_805846C4(mMaterialListBase, mMaterialList[mListCursor - mListTop], mListCursor, mListTop, 1);
-        fn_80581664(mListCursor - mListTop);
+        SetListCursor(mMaterialListBase, mMaterialList[mListCursor - mListTop], mListCursor, mListTop, 1);
+        SetCountRow(mListCursor - mListTop);
         break;
     case 6:
         fn_80580694();
@@ -284,7 +284,7 @@ void ShopBuySell::VFunc05(int state) {
         mCursor = mSellCursor;
         mTop = mSellTop;
         mRowNum = 10;
-        fn_80581FDC();
+        MakeSellList();
         if (mLastState == 4) {
             mCursor = 0;
             mTop = 0;
@@ -301,7 +301,7 @@ void ShopBuySell::VFunc05(int state) {
     case 8:
         mIsActive = 0;
         mCount = 1;
-        mCountMax = fn_805848E4(&mShopItems[mListCursor]);
+        mCountMax = GetBuyNumMax(&mShopItems[mListCursor]);
         mMaterialCount->SetTimer(0.0f);
         break;
     case 6:
@@ -319,8 +319,8 @@ void ShopBuySell::VFunc05(int state) {
 
 void ShopBuySell::VFunc06(int state) {
     if (state == 5) {
-        fn_80584D7C(&mSellItems[mSellCursor], mCount);
-        fn_80581FDC();
+        SellItem(&mSellItems[mSellCursor], mCount);
+        MakeSellList();
         PlaySystemSe(25);
         VFunc05(5);
     } else {
@@ -328,8 +328,8 @@ void ShopBuySell::VFunc06(int state) {
     }
 }
 
-void ShopBuySell::fn_80585D0C() {
-    fn_805847F0(1);
+void ShopBuySell::UpdateTopMenu() {
+    MoveCursor(1);
     mMenuCursor = mCursor;
     atn::Pad* pad = atn::Pad::instance_;
     if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
@@ -357,13 +357,13 @@ void ShopBuySell::fn_80585D0C() {
     }
 }
 
-void ShopBuySell::fn_80585E84() {
-    fn_8058480C(1);
+void ShopBuySell::UpdateBuyList() {
+    MoveListCursorScroll(1);
     mListCursor = mCursor;
     mListTop = mTop;
     atn::Pad* pad = atn::Pad::instance_;
     if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
-        int message = fn_80584830(&mShopItems[mListCursor]);
+        int message = CheckBuy(&mShopItems[mListCursor]);
         if (message == 0) {
             PlaySystemSe(1);
             VFunc05(8);
@@ -378,11 +378,11 @@ void ShopBuySell::fn_80585E84() {
     }
 }
 
-void ShopBuySell::fn_80585FD8() {
-    fn_80580B54();
+void ShopBuySell::UpdateBuyCount() {
+    ChangeCount();
     atn::Pad* pad = atn::Pad::instance_;
     if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
-        fn_805849EC(&mShopItems[mListCursor], mCount);
+        BuyItem(&mShopItems[mListCursor], mCount);
         VFunc12(mShopFile.GetBuffer(), mShopFile.GetSize());
         PlaySystemSe(25);
         VFunc05(7);
@@ -392,14 +392,14 @@ void ShopBuySell::fn_80585FD8() {
     }
 }
 
-void ShopBuySell::fn_805860F4() {
+void ShopBuySell::DrawTopMenu() {
     if (mLastState == 4) {
         mTopBase->MeltTask();
     } else if (mLastState == 7) {
-        fn_80586220();
+        DrawBuyList();
         if (mShopItems.size() != 0 && mListCursor < (int)mShopItems.size()) {
             UnkFC* item = &mShopItems[mListCursor];
-            fn_80586624(item->mItemId);
+            DrawPartyStatus(item->mItemId);
             fn_8058100C(item->mItemId);
         }
     } else if (mLastState == 5) {
@@ -410,13 +410,13 @@ void ShopBuySell::fn_805860F4() {
             Unk3300* item = &mSellItems[mSellCursor];
             fn_8058100C(item->mItemId);
             fn_805811E0(item->mItemId);
-            fn_80581574(item->mItemId, item->mIsOwned);
+            SetHelpText(item->mItemId, item->mIsOwned);
         }
-        fn_805846C4(mMaterialListBase, mMaterialList[mSellCursor - mSellTop], mSellCursor, mSellTop, 1);
+        SetListCursor(mMaterialListBase, mMaterialList[mSellCursor - mSellTop], mSellCursor, mSellTop, 1);
     }
 }
 
-void ShopBuySell::fn_80586220() {
+void ShopBuySell::DrawBuyList() {
     char name[64];
 
     Inventory* inventory = Inventory::instance_;
@@ -426,7 +426,7 @@ void ShopBuySell::fn_80586220() {
     if (mListCursor < (int)mShopItems.size()) {
         mMaterialContent->SetVInt("itemNum", inventory->GetTotalItemNum(mShopItems[mListCursor].mItemId), 0);
     }
-    fn_80584754(mMaterialListBase, mTop, mShopItems.size(), 10);
+    MoveScrollBar(mMaterialListBase, mTop, mShopItems.size(), 10);
 
     atn::D2ARect rect;
     for (int i = 0; i < 10; i++) {
@@ -454,7 +454,7 @@ void ShopBuySell::fn_80586220() {
                     mMaterialList[i]->SetVariableString("itemName", L"WEAPON");
                 }
                 mMaterialList[i]->SetVariableString("num", L"--");
-                icon = Inventory::instance_->fn_80444C48();
+                icon = Inventory::instance_->GetUnknownIconCell();
             }
             if (shopItem->mCanBuy != 0) {
                 mMaterialList[i]->SetVariableColor("itemCol", 255.0f, 255.0f, 255.0f);
@@ -471,24 +471,24 @@ void ShopBuySell::fn_80586220() {
     }
 }
 
-void ShopBuySell::fn_80586624(int itemId) {
+void ShopBuySell::DrawPartyStatus(int itemId) {
     const db::Item* item = db::GetItem(itemId);
     if (item != 0 && (item->mItemType == 2 || item->mItemType == 3 || item->mItemType == 6)) {
         mStatusBase->MeltTask();
         int row = 0;
-        fn_805866F8(itemId, 0, row++);
+        DrawMemberStatus(itemId, 0, row++);
         const db::MemberTable* member = db::GetMember(GameTask::instance_->mSceneNo);
         if (member != 0) {
             for (unsigned int i = 1; i < db::NUM_MEMBERS; i++) {
                 if (member->mCampMembers[i] != 0) {
-                    fn_805866F8(itemId, i, row++);
+                    DrawMemberStatus(itemId, i, row++);
                 }
             }
         }
     }
 }
 
-void ShopBuySell::fn_805866F8(int itemId, int playerType, int row) {
+void ShopBuySell::DrawMemberStatus(int itemId, int playerType, int row) {
     char name[64];
     atn::D2ARect rect;
     const db::CharaIdTable* chara = db::GetCharaIdTableFromCharaId(db::GetCharaIdFromPlayerType(playerType));
@@ -518,7 +518,7 @@ void ShopBuySell::fn_805866F8(int itemId, int playerType, int row) {
 
     if (db::IsWeaponItemId(itemId)) {
         const ArmsParam* weapon = db::GetWeaponByItemId(itemId);
-        if (weapon != 0 && fn_80206D18(weapon, playerType, weapon->mCategory == 1)) {
+        if (weapon != 0 && CanEquipWeapon(weapon, playerType, weapon->mCategory == 1)) {
             list->GetVars().SetVariableFloat("cantEquip", 0.0f);
             current = GetArmsParam(weapon->mCategory, equip.mWeapon[weapon->mCategory == 1].mNumber);
             target = weapon;

@@ -330,13 +330,13 @@ D2ARect D2A_TaskInstanceBase<VAR_MAX, TEXT_MAX>::GetRect(const char* name) {
         return rect;
     }
     Apply();
-    mTask->fn_801F45F4();
+    mTask->UpdateParts();
     D2A_Common* part = GetData()->GetPart(crc32(name));
     if (part != 0) {
         Color color;
         D2AParam param;
         D2AOutTransform transform;
-        part->fn_801ED928(&rect, &color, &param, &transform);
+        part->CalcPlacement(&rect, &color, &param, &transform);
     }
     return rect;
 }

@@ -11,13 +11,13 @@ namespace atn {
 
 CompositedTextureHandle::CompositedTextureHandle() : mTexture(0) {}
 
-void CompositedTextureHandle::fn_800D87B0() const {
+void CompositedTextureHandle::AddReference() const {
     if (mTexture != 0) {
         mTexture->AddReference();
     }
 }
 
-void CompositedTextureHandle::fn_800D87C4() {
+void CompositedTextureHandle::Release() {
     if (mTexture != 0) {
         mTexture->Release();
         mTexture = 0;
@@ -57,7 +57,7 @@ CompositeIntensityTint::CompositeIntensityTint(const char* name, const Color& co
 }
 
 CompositeIntensityTint::~CompositeIntensityTint() {
-    mResult.fn_800D87C4();
+    mResult.Release();
 }
 
 int CompositeIntensityTint::IsLoading() {
@@ -125,7 +125,7 @@ CompositeIntensityTintMulti::CompositeIntensityTintMulti(const char* name, const
 }
 
 CompositeIntensityTintMulti::~CompositeIntensityTintMulti() {
-    mResult.fn_800D87C4();
+    mResult.Release();
 }
 
 int CompositeIntensityTintMulti::IsLoading() {

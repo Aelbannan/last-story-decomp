@@ -9,8 +9,8 @@
 extern int lbl_8087F630;  // number of players of a LAN match
 
 // Callbacks of the network thread in MP/Manager2.cpp, also used by the menus.
-int fn_804F7EF4(atn::net::UserData* list, int size);  // writes the user data to the file
-int fn_804F7F1C();                                    // is something being loaded or saved
+int SaveUserList(atn::net::UserData* list, int size);  // 0x804F7EF4, name descriptive: writes the user data to the file
+int IsProcessingUserList();                           // 0x804F7F1C, name descriptive: is something being loaded or saved
 
 // Condition of every search with ManagerMP::GetVersionKey(), in MP/Manager2.cpp: 1.
 extern int lbl_8087E160;

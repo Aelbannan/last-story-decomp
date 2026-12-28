@@ -816,7 +816,7 @@ static void ReadChunks(const char* data, int size, SequenceReader* reader) {
     while (p - data < size) {
         ChunkHeader header = {0, 0};
         memcpy(&header, p, sizeof(header));
-        fn_800696B4();
+        IsLittleEndian();
         p += sizeof(header);
         int used = ReadChunk(header, p, reader);
         if (used == -1) {

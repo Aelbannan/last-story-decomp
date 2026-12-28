@@ -33,8 +33,8 @@
 // Words of the column that sets MotcmdData::mType.
 static const char* const sTypeNames[] = {"EFF_PLAY", "EFP_PLAY", "EFP_LOOP", "SE_PLAY", "SE_LOOP", "CAM_SHAKE", "EXPLODE", 0};
 
-// The name is unknown: index of a type, -1 if there is none.
-int fn_803EF590(const char* name) {
+// The name is descriptive: index of a type, -1 if there is none.
+int FindCommandType(const char* name) {  // 0x803EF590
     for (int i = 0; sTypeNames[i] != 0; i++) {
         if (strcmp(name, sTypeNames[i]) == 0) {
             return i;
@@ -65,7 +65,7 @@ void GimmickMotionCommand::fn_803EF780(const char* data, unsigned int size) {
             MotcmdData command;
             command.mMotionNo = db::GetMotionIdFromMotionName(csv.GetNextCell());
             command.mFrame = atoi(csv.GetNextCell());
-            command.mType = fn_803EF590(csv.GetNextCell());
+            command.mType = FindCommandType(csv.GetNextCell());
             if (command.mType == TYPE_EFF_PLAY) {
                 effNum++;
             } else if (command.mType == TYPE_EFP_PLAY || command.mType == TYPE_EFP_LOOP) {
@@ -312,7 +312,7 @@ void GimmickMotionCommand::fn_803F11F8(atn::MindowsFolder* parent) {
     for (unsigned int i = 0; i < mCommands.size(); i++) {
         MotcmdData& command = mCommands[i];
         char name[256];
-        sprintf(name, "%s %s\0", fn_8021823C(command.mMotionNo), sTypeNames[command.mType]);
+        sprintf(name, "%s %s\0", GetGimmickMotionName(command.mMotionNo), sTypeNames[command.mType]);
         atn::MindowsFolder* commandFolder = folder->AddFolder(name);
         commandFolder->AddInt("Frame", &command.mFrame, 0, 9999, 1, 0, 0);
         commandFolder->AddVector3("Offset", &command.mOffset, -9999.0f, 9999.0f, 1.0f, 0, 0);
@@ -401,7 +401,7 @@ void GimmickStateCommand::LoopExecute() {
                         }
                         handle = atn::SE::Play(table->mName.c_str(), position, table->mVolume, 0, -1);
                         if (table->mDistance != 0) {
-                            handle.fn_800CB6B0(table->mDistance, 1);
+                            handle.SetSound3d(table->mDistance, 1);
                         }
                     } else {
                         handle = atn::SE::Play(table->mName.c_str(), table->mVolume, 0, -1);

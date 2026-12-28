@@ -52,9 +52,9 @@ public:
     virtual int VFunc17();                             // slot 17, 0x80514B3C
 
     void SetState(int state);  // 0x80515F2C, name descriptive
-    void fn_80516008();        // STATE_CATEGORY
-    void fn_80516410();        // STATE_LIST
-    void fn_80516548();        // sets the texts of the rows
+    void UpdateCategory();     // 0x80516008, name descriptive: STATE_CATEGORY
+    void UpdateList();         // 0x80516410, name descriptive: STATE_LIST
+    void SetListTexts();       // 0x80516548, name descriptive: sets the texts of the rows
     void MakeList();           // inlined in 0x8051531C, 0x80515ACC and 0x80516008, name descriptive
     void ResetList();          // makes the list again from its start; inlined in 0x80516008, name descriptive
 

@@ -14,7 +14,7 @@ class D2A_Task;
 namespace MP {
 
 // Marks of the online rank, shared by the menus. sizeof 0xC8 (0x804AEFE0). The constructor is inlined in 0x804AE888,
-// vtable 0x80790A78. The class name is from RTTI; member names are descriptive, method names are unknown and keep
+// vtable 0x80790A78. The class name is from RTTI; member names are descriptive, method names are descriptive or keep
 // their address.
 class D2AMpMenuRankMark : public atn::Task {
 public:
@@ -29,13 +29,13 @@ public:
     virtual ~D2AMpMenuRankMark();  // slot 0, 0x804B4304
     virtual bool Query();          // slot 1, 0x804B43A8
 
-    void fn_804B4400();                                // 0x804B4400: reads rank_mark_table.csv
-    void fn_804B4678(int index, float step, int loop);  // 0x804B4678: plays a mark, -1 for all
-    void fn_804B4700(int index);                       // 0x804B4700: shows a mark, -1 for all
-    void fn_804B4770(int index);                       // 0x804B4770: hides a mark, -1 for all
-    void fn_804B47E0(int exp, int index);              // 0x804B47E0: the mark of a rank; -1 for the own one
-    void fn_804B49C0(atn::D2ARect rect, int index);    // 0x804B49C0: moves a mark
-    void fn_804B49E0(int exp, int index);              // 0x804B49E0: colors of a rank
+    void ReadRankMarkTable();  // 0x804B4400, name descriptive: reads rank_mark_table.csv
+    void PlayMark(int index, float step, int loop);  // 0x804B4678, name descriptive: plays a mark, -1 for all
+    void ShowMark(int index);                          // 0x804B4700, name descriptive: shows a mark, -1 for all
+    void HideMark(int index);                          // 0x804B4770, name descriptive: hides a mark, -1 for all
+    void SetMarkRank(int exp, int index);              // 0x804B47E0, name descriptive: the mark of a rank; -1 for the own one
+    void SetMarkRect(atn::D2ARect rect, int index);    // 0x804B49C0, name descriptive: moves a mark
+    void SetRankColor(int exp, int index);             // 0x804B49E0, name descriptive: colors of a rank
 
 private:
     // Colors of a mark, 0xRRGGBB. sizeof 0xC.

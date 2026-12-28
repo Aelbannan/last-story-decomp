@@ -32,7 +32,7 @@ public:
         int mItemId;              // +0x00
         unsigned short mOrder;    // +0x04, from Inventory::ItemStruct::mOrder
         unsigned short mNum;      // +0x06
-        int mIsOwned;             // +0x08, 0 for the weapons that could not be added, Inventory::fn_8044D500
+        int mIsOwned;             // +0x08, 0 for the weapons that could not be added, Inventory::GetLostItemId
         int mIndex;               // +0x0C, index of such a weapon, otherwise -1
         const db::Item* mItem;    // +0x10
         int mItemIndex;           // +0x14
@@ -54,18 +54,18 @@ public:
     virtual void VFunc16();              // slot 16, 0x8051B7CC
     virtual int VFunc17();               // slot 17, 0x80516D30
 
-    void fn_80517B40();  // fills the list with the items of the category and sorts it
-    void fn_8051B168();  // shows the visible lines of the list
-    void fn_8051B368(const Entry& entry, int* cursor, int* top);  // moves the cursor to an entry
-    void fn_8051B440();  // selects the category
-    void fn_8051B548();  // selects an item
+    void MakeItemList();  // 0x80517B40, name descriptive: fills the list with the items of the category and sorts it
+    void SetListTexts();  // 0x8051B168, name descriptive: shows the visible lines of the list
+    void MoveCursorToEntry(const Entry& entry, int* cursor, int* top);  // 0x8051B368, name descriptive: moves the cursor to an entry
+    void UpdateCategory();  // 0x8051B440, name descriptive: selects the category
+    void UpdateList();   // 0x8051B548, name descriptive: selects an item
 
     // Inlined in 0x8051B440 and 0x8051B548; the name is descriptive.
     void SetState(int state) {
         mState = state;
         switch (mState) {
             case STATE_CATEGORY:
-                fn_8051B168();
+                SetListTexts();
                 break;
             case STATE_LIST:
                 break;

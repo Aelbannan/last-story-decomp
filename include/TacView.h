@@ -39,14 +39,14 @@ public:
             mUnk08 = 0;
         }
         // Both are weak in the game, emitted behind their first user 0x805AA950.
-        void fn_805AB1B4(BattleCharaTask* chara) {  // targets a character
+        void SetChara(BattleCharaTask* chara) {  // 0x805AB1B4, name descriptive: targets a character
             mUnk00 = 0;
             mUnk04 = chara;
         }
         int GetType() const { return mUnk00; }  // inlined in 0x805AC75C, descriptive
-        bool fn_805AB1C4() const { return mUnk00 != 2; }                  // is there a target
+        bool IsValid() const { return mUnk00 != 2; }  // 0x805AB1C4, name descriptive: is there a target
         SkillEffect* GetUnk08() const { return mUnk08; }  // inlined in 0x805AA950, descriptive
-        atn::Vector3 fn_805AE13C() const;          // its position
+        atn::Vector3 GetPosition() const;  // 0x805AE13C, name descriptive: its position
         // Inlined in 0x805AA950.
         bool operator==(const Unk48& other) const {
             if (mUnk00 == 0 && other.mUnk00 == 0) {
@@ -65,9 +65,9 @@ public:
 
     // Command for a character, sizeof 0x98. The arrays have one element for each of the four directions.
     struct UnkF0 {
-        UnkF0() { fn_805AE18C(); }  // 0x805A7580
+        UnkF0() { Init(); }  // 0x805A7580
 
-        void fn_805AE18C();  // sets the initial values
+        void Init();  // 0x805AE18C, name descriptive: sets the initial values
 
         // Skill of the selected direction. Inlined in 0x805A7820, descriptive.
         const db::Skill* GetSkill() const { return mUnk4C >= 0 ? mUnk54[mUnk4C] : 0; }
@@ -158,26 +158,26 @@ public:
     virtual void LoopExecute();  // slot 2, 0x805A7820
     virtual void Draw();         // slot 3, 0x805A96D4
 
-    void fn_805A96D8(BattleCharaTask* chara, int direction);  // gives the command of a direction
-    void fn_805AA018(CharaTask* chara, int kind);       // starts the motion for a kind of command
-    int fn_805AA394(const BattleCharaTask* chara) const;      // direction of the current motion
+    void SetCommand(BattleCharaTask* chara, int direction);  // 0x805A96D8, name descriptive: gives the command of a direction
+    void StartCommandMotion(CharaTask* chara, int kind);  // 0x805AA018, name descriptive: starts the motion for a kind of command
+    int GetMotionDirection(const BattleCharaTask* chara) const;  // 0x805AA394, name descriptive: direction of the current motion
     void fn_805AA4CC(SkillEffect* effect);                    // callback of a skill effect, bound at 0x80779AD8
-    void fn_805AA4E8();                                       // opens the view
-    void fn_805AA738();                                       // closes the view
+    void Open();                                              // 0x805AA4E8, name descriptive: opens the view
+    void Close();                                             // 0x805AA738, name descriptive: closes the view
     int fn_805AA828();                                        // always 0
     void fn_805AA830(atn::Vector3& position);                 // moves the position to mUnk159C
     // Selects the target in the direction of move.
-    void fn_805AA950(const atn::Vector3& position, const atn::Vector3& move, int isLimited, int isForced);
-    void fn_805AB82C(int mode);  // lists the targets of a mode
-    void fn_805ABE78();          // finds the four commands of the selected character
-    void fn_805AC75C();          // updates the layouts
+    void SelectTarget(const atn::Vector3& position, const atn::Vector3& move, int isLimited, int isForced);  // 0x805AA950, name descriptive
+    void ListTargets(int mode);  // 0x805AB82C, name descriptive: lists the targets of a mode
+    void FindCommands();         // 0x805ABE78, name descriptive: finds the four commands of the selected character
+    void UpdateLayouts();        // 0x805AC75C, name descriptive: updates the layouts
 
     void fn_805ADC04();
     void fn_805ADC14();
-    void fn_805ADC24(const CharaTask* chara, const db::Skill* skill);  // adds an element to mUnk15FC
+    void AddCommand(const CharaTask* chara, const db::Skill* skill);  // 0x805ADC24, name descriptive: adds an element to mUnk15FC
     // Is there an entry of mUnk15FC with this character and skill (0 is any); state 0 looks for new ones only.
-    bool fn_805ADCC4(const CharaTask* chara, const db::Skill* skill, int state) const;
-    const db::Skill* fn_805ADD40(const CharaTask* chara) const;  // skill of the entry of this character
+    bool HasCommand(const CharaTask* chara, const db::Skill* skill, int state) const;  // 0x805ADCC4, name descriptive
+    const db::Skill* GetCommandSkill(const CharaTask* chara) const;  // 0x805ADD40, name descriptive: skill of the entry of this character
     void fn_805ADD84(CharaTask* chara, const db::Skill* skill);  // the character has started the skill
     // Both remove the entries of a character, 0 is any.
     void fn_805ADDD8(const CharaTask* chara);
@@ -198,7 +198,7 @@ private:
     // The next functions are inlined at every use, their names are descriptive.
     void SetMode(int mode) {
         if (mMode != mode) {
-            fn_805AB82C(mode);
+            ListTargets(mode);
         }
         mMode = mode;
         mUnk16C0.Stop(15, 0);

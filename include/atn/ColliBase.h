@@ -104,7 +104,7 @@ public:
     virtual void Update(int arg0, int arg1, int arg2, int arg3);
     virtual void GetGridPos(const ColliVec* vec);
 
-    bool fn_80056EB0(const ColliGridPos& position) const;  // 0x80056EB0: is this object near the position
+    bool IsNearGridPos(const ColliGridPos& position) const;  // 0x80056EB0, name descriptive: is this object near the position
 
     unsigned int GetFlags() const { return mFlags; }
     int fn_801A03F4() const { return (mFlags >> 1) & 1; }  // 0x801A03F4
@@ -150,22 +150,22 @@ class ColliList {
 public:
     ColliList() : mMaxHitHeight(-1.0f), mUseMaxHitHeight(0), mUnk9034(1) {}  // inlined in 0x8004C9B4
 
-    static void fn_8004C9B4();      // 0x8004C9B4: creates the one object
+    static void CreateInstance();   // 0x8004C9B4, name descriptive: creates the one object
     bool Add(ColliBase* colli);     // 0x8004CB70
     void Remove(ColliBase* colli);  // 0x8004CBB0
 
     static ColliList* GetInstance();  // 0x801404F8
 
     // All hits of a shape with the active objects. Return the number of entries.
-    int fn_8004CCA0(ColliEntry* entry, int count, Sphere* query, unsigned int mask, const ColliBase* ignore,
-                    int arg5);  // 0x8004CCA0
-    int fn_8004CD5C(ColliEntry* entry, int count, Sphere* query, unsigned int mask, const ColliBase* ignore, int arg5,
-                    const ColliGridPos& position);  // 0x8004CD5C
-    int fn_8004CF3C(ColliEntry* entry, int count, ColliSegment* query, unsigned int mask, const ColliBase* ignore,
-                    int arg5, const ColliGridPos& position);  // 0x8004CF3C
+    int FindSphereHits(ColliEntry* entry, int count, Sphere* query, unsigned int mask, const ColliBase* ignore,
+                       int arg5);  // 0x8004CCA0, name descriptive
+    int FindSphereHitsAt(ColliEntry* entry, int count, Sphere* query, unsigned int mask, const ColliBase* ignore,
+                         int arg5, const ColliGridPos& position);  // 0x8004CD5C, name descriptive
+    int FindSegmentHitsAt(ColliEntry* entry, int count, ColliSegment* query, unsigned int mask, const ColliBase* ignore,
+                          int arg5, const ColliGridPos& position);  // 0x8004CF3C, name descriptive
     void UpdateActives();  // 0x8004D124, name descriptive: collects the active objects again
     // Draws the objects, either all with the flag 0x20 or all without it.
-    void fn_8004D258(int arg0, int arg1, int arg2, int arg3, int flag);  // 0x8004D258
+    void DrawObjects(int arg0, int arg1, int arg2, int arg3, int flag);  // 0x8004D258, name descriptive
 
     // Moves a sphere from start by move and finds where it stops. The results may be null.
     int FindSphereHitPosition(Vector3* hit, const Vector3& start, const Vector3& move, float radius, unsigned int mask,

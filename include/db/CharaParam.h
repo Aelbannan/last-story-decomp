@@ -173,30 +173,30 @@ int GetPlayerTypeFromCharaId(int id);                      // 0x80219558, -1 if 
 }  // namespace db
 
 // Copies at most 0x100 characters to buffer + position, stores the address and returns the next position.
-int fn_802089C4(const wchar_t** text, const wchar_t* cell, wchar_t* buffer, int position);
-void fn_80204958();                                              // reads /boot/ai_table.csv
-void fn_80209300();                                              // reads /boot/chara_motion_param.csv
-const db::MotionAttack* fn_802097C4(const char* motionName);     // 0 if there is none
-const db::MotionSpeed* fn_802096A8(const char* motionName);      // 0 if there is none
-int fn_80208748(const char* name);                               // kind of an id name: 1 "np", "an", 2 "em", 3 "fr", 0 "pc", 5
+int ReadTextCell(const wchar_t** text, const wchar_t* cell, wchar_t* buffer, int position);  // 0x802089C4, name descriptive
+void LoadAiParam();                                              // 0x80204958, name descriptive: reads /boot/ai_table.csv
+void LoadCharaMotionParam();                                     // 0x80209300, name descriptive: reads /boot/chara_motion_param.csv
+const db::MotionAttack* FindMotionAttack(const char* motionName);  // 0x802097C4, name descriptive: 0 if there is none
+const db::MotionSpeed* FindMotionSpeed(const char* motionName);  // 0x802096A8, name descriptive: 0 if there is none
+int GetCharaTypeFromName(const char* name);                      // 0x80208748, name descriptive: kind of an id name: 1 "np", "an", 2 "em", 3 "fr", 0 "pc", 5
 int ConvertToSjis(char* dest, const wchar_t* text, int size);    // 0x802088A4, name descriptive: converts to Shift-JIS, returns the length
 int ReadSjisCell(char** text, const wchar_t* cell, char* buffer, int position);  // 0x80208A3C, name descriptive: like 0x802089C4
-int fn_80208B70(const char** text, const char* cell, char* buffer, int position);     // the same without converting
-void fn_80208BE0();                                              // reads /boot/chara_id_table_xx.u16
-void fn_80208BE8(const char* fileName);
-int fn_80209120(const char* name);                               // id of "xxNNN_NN": NNN * 100 + NN
-int fn_80209184(const wchar_t* name);
-bool fn_802092C0(char* path, const char* name);                  // path of the character file
-const db::CharaIdTable* fn_802091E8(int playerType);             // 0 if there is none
-void fn_80209960();                                              // reads /boot/chara_param.csv
-CharaParam* fn_8020A888(int playerType);                         // 0 if there is none
+int ReadTextCell(const char** text, const char* cell, char* buffer, int position);  // 0x80208B70, name descriptive: the same without converting
+void LoadCharaIdTable();  // 0x80208BE0, name descriptive: reads /boot/chara_id_table_xx.u16
+void LoadCharaIdTable(const char* fileName);  // 0x80208BE8, name descriptive
+int GetCharaIdFromName(const char* name);  // 0x80209120, name descriptive: id of "xxNNN_NN": NNN * 100 + NN
+int GetCharaIdFromName(const wchar_t* name);  // 0x80209184, name descriptive
+bool GetCharaFilePath(char* path, const char* name);             // 0x802092C0, name descriptive: path of the character file
+const db::CharaIdTable* GetCharaIdTableFromPlayerType(int playerType);  // 0x802091E8, name descriptive: 0 if there is none
+void LoadCharaParam();                                           // 0x80209960, name descriptive: reads /boot/chara_param.csv
+CharaParam* GetCharaParamFromPlayerType(int playerType);         // 0x8020A888, name descriptive: 0 if there is none
 const HateParam* GetHateParam(int number);                       // 0x80210220, name descriptive: the first record if there is none
-const AiParam* fn_80204E04(int category, int number);            // 0 if there is none
-const PlayerSkillParam* fn_80219160(int playerType, int level);  // 0 if there is none
-const PlayerSkillParam* fn_80219074(const CharaTask* chara);     // the same for the type and level of the character
-int fn_8021921C(const CharaTask* chara, int index);              // id of PlayerSkillParam::mSkills at its level, or 0
-void fn_80218BD4();                                              // reads /boot/player_param.csv
-void fn_8020FDEC();                                              // reads /boot/hate_param.csv
+const AiParam* FindAiParam(int category, int number);            // 0x80204E04, name descriptive: 0 if there is none
+const PlayerSkillParam* GetPlayerSkillParam(int playerType, int level);  // 0x80219160, name descriptive: 0 if there is none
+const PlayerSkillParam* GetPlayerSkillParam(const CharaTask* chara);  // 0x80219074, name descriptive: the same for the type and level of the character
+int GetPlayerSkillId(const CharaTask* chara, int index);         // 0x8021921C, name descriptive: id of PlayerSkillParam::mSkills at its level, or 0
+void LoadPlayerParam();                                          // 0x80218BD4, name descriptive: reads /boot/player_param.csv
+void LoadHateParam();                                            // 0x8020FDEC, name descriptive: reads /boot/hate_param.csv
 const db::Skill* GetCharaSkill(const CharaTask* chara, int index);  // 0x80219344, name descriptive: of PlayerSkillParam::mSkills at its level, or 0
 
 #endif  // DB_CHARAPARAM_H

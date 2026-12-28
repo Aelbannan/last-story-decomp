@@ -6,7 +6,7 @@
 static int sUnk8087F550;  // number of the next instance
 
 MapLocatorInstance::MapLocatorInstance(const char* name, const atn::Locator& locator)
-    : mInstance(atn::ModelInstanceEntry::fn_8009F788(name)) {
+    : mInstance(atn::ModelInstanceEntry::GetEntry(name)) {
     mUnk88_15 = sUnk8087F550++;
     mDrawCount = 0;
     mUnk88_31 = 0;
@@ -24,7 +24,7 @@ MapLocatorInstance::MapLocatorInstance(const char* name, const atn::Locator& loc
 }
 
 MapLocatorInstance::MapLocatorInstance(const char* name, const atn::LocatorEx& locator)
-    : mInstance(atn::ModelInstanceEntry::fn_8009F788(name)) {
+    : mInstance(atn::ModelInstanceEntry::GetEntry(name)) {
     mUnk88_15 = sUnk8087F550++;
     mDrawCount = 0;
     mUnk88_31 = 0;
@@ -58,7 +58,7 @@ bool MapLocatorInstance::Query() {
 void MapLocatorInstance::Execute() {
     int count = mUnk88_15 + mDrawCount;
     if (count % 8 == 0) {
-        mInstance.fn_8009EB20();
+        mInstance.UpdateLod();
     }
     mDrawCount++;
 }
@@ -67,5 +67,5 @@ void MapLocatorInstance::Draw(int arg) {
     if (mUnk88_31 == 1) {
         return;
     }
-    mInstance.fn_8009E6EC(arg);
+    mInstance.AddRender(arg);
 }

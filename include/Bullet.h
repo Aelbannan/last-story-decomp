@@ -65,13 +65,13 @@ public:
     void Shoot(const BulletParam& param, const atn::Vector3& position, const atn::Vector3& direction,
                CharaTask* owner, int hitId, unsigned int flags, float speed);  // 0x8010EE78, name descriptive
     // The same for a skill effect in place of the owner.
-    void fn_8010EFC8(const BulletParam& param, const atn::Vector3& position, const atn::Vector3& direction,
-                     SkillEffect* effect, int hitId, unsigned int flags, float speed);  // 0x8010EFC8
+    void ShootFromEffect(const BulletParam& param, const atn::Vector3& position, const atn::Vector3& direction,
+                         SkillEffect* effect, int hitId, unsigned int flags, float speed);  // 0x8010EFC8, name descriptive
     // The same with only the type of the owner.
-    void fn_8010EFF0(const BulletParam& param, const atn::Vector3& position, const atn::Vector3& direction,
-                     int ownerType, int hitId, unsigned int flags, float speed);  // 0x8010EFF0
-    void fn_8010F26C(const BulletParam& param);  // 0x8010F26C: plays the effect of the bullet
-    void fn_8010F41C();                          // 0x8010F41C: ends its effects
+    void ShootFromType(const BulletParam& param, const atn::Vector3& position, const atn::Vector3& direction,
+                       int ownerType, int hitId, unsigned int flags, float speed);  // 0x8010EFF0, name descriptive
+    void PlayBulletEffect(const BulletParam& param);  // 0x8010F26C, name descriptive: plays the effect of the bullet
+    void StopBulletEffect();                     // 0x8010F41C, name descriptive: ends its effects
 
     BulletParam GetParam() const { return mParam; }  // inlined at 0x80196A98, the name is descriptive
     // Inlined at 0x8018D840, the names are descriptive.
@@ -102,8 +102,8 @@ public:
 
 protected:
     // The part shared with HomingBullet. A new hit id is taken if hitId is negative.
-    void fn_8010F018(const BulletParam& param, const atn::Vector3& position, const atn::Vector3& direction, int hitId,
-                     unsigned int flags, int arg5, float speed);  // 0x8010F018
+    void ShootMain(const BulletParam& param, const atn::Vector3& position, const atn::Vector3& direction, int hitId,
+                   unsigned int flags, int arg5, float speed);    // 0x8010F018, name descriptive
     void UpdateMatrix();                                          // 0x8010F4BC, name descriptive, updates mMatrix
 
     // The attack around position when a bullet with mUnk08 ends or hits.
@@ -113,10 +113,10 @@ protected:
     void Stick(const atn::Matrix3x4& matrix);
 
     // What the bullet hits on its way since the frame before.
-    void fn_801100A0();                              // 0x801100A0: characters, gimmicks and the map
-    void fn_80110858(const atn::ColliEntry& entry);  // 0x80110858: the hit itself
-    void fn_801120B0();                              // 0x801120B0: only the map, for skills of type 6
-    void fn_80112174();                              // 0x80112174: only the map, for a skill effect
+    void CheckHits();                                // 0x801100A0, name descriptive: characters, gimmicks and the map
+    void HitEntry(const atn::ColliEntry& entry);     // 0x80110858, name descriptive: the hit itself
+    void CheckMapHit();                              // 0x801120B0, name descriptive: only the map, for skills of type 6
+    void CheckMapHitEffect();                        // 0x80112174, name descriptive: only the map, for a skill effect
 
     unsigned int mFlags;      // +0x04, 0x10000: in use
     atn::Vector3 mPosition;   // +0x08

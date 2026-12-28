@@ -71,7 +71,7 @@ void Popup::LoopExecute() {
     while (gimmick != 0) {
         if (gimmick->GetKind() == 18 && gimmick->Slot22()) {
             gmk::DropItem* item = static_cast<gmk::DropItem*>(gimmick);
-            if (db::GetWeaponByItemId(item->mUnk19C.fn_80450A5C()) != 0) {
+            if (db::GetWeaponByItemId(item->mUnk19C.GetItemId()) != 0) {
                 atn::Vector3 diff = gimmick->GetPosition() - chara->GetPosition();
                 float sqDist = diff.GetSquareLength();
                 if (!(fabsf(sqDist) < FLT_EPSILON)) {
@@ -121,7 +121,7 @@ void Popup::LoopExecute() {
                 curWeapon = chara->mTempArms->mParam;
             }
 
-            const ArmsParam* dropWeapon = db::GetWeaponByItemId(entry.mUnk00->mUnk19C.fn_80450A5C());
+            const ArmsParam* dropWeapon = db::GetWeaponByItemId(entry.mUnk00->mUnk19C.GetItemId());
             if (curWeapon == 0 || dropWeapon == 0) {
                 continue;
             }
@@ -201,7 +201,7 @@ void Popup::LoopExecute() {
 
             wchar_t spText[256];
             memset(spText, 0, sizeof(spText));
-            fn_8021C6A4(spText, &dropWeapon->mSPs[0]);
+            MakeSpText(spText, &dropWeapon->mSPs[0]);
             task->GetVars().SetVariableString("string0016(1)", spText);
             task->GetVars().SetVariableFloat("type", 0.0f);
             task->MeltTask();

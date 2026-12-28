@@ -101,22 +101,22 @@ Config::DialogConfig::DialogConfig() : mUseWaitMotion(1), mUseLipSync(1) {
     mUnk70.mCamAngleOfView = atn::math::DegreeToRadian(30.0f);
 
     atn::Light light;
-    light.fn_800790D0(atn::Vector3(0.1f, 0.1f, -1.0f).GetNormalize(), atn::Color(0.5f, 0.5f, 0.5f, 1.0f));
+    light.SetDirectional(atn::Vector3(0.1f, 0.1f, -1.0f).GetNormalize(), atn::Color(0.5f, 0.5f, 0.5f, 1.0f));
     mScenes[0][0].AddLight(light);
     mScenes[0][0].GetAmbientLight() = atn::Color(0.8f, 0.75f, 0.75f, 1.0f);
     mScenes[0][0].fn_801856AC() = atn::Color(0.1f, 0.1f, 0.1f, 1.0f);
 
-    light.fn_800790D0(atn::Vector3(-1.0f, -0.2f, -0.99f).GetNormalize(), atn::Color(0.5f, 0.5f, 0.5f, 1.0f));
+    light.SetDirectional(atn::Vector3(-1.0f, -0.2f, -0.99f).GetNormalize(), atn::Color(0.5f, 0.5f, 0.5f, 1.0f));
     mScenes[0][1].AddLight(light);
     mScenes[0][1].GetAmbientLight() = atn::Color(0.8f, 0.75f, 0.75f, 1.0f);
     mScenes[0][1].fn_801856AC() = atn::Color(0.1f, 0.1f, 0.1f, 1.0f);
 
-    light.fn_800790D0(atn::Vector3(0.1f, 0.1f, -1.0f).GetNormalize(), atn::Color(0.5f, 0.5f, 0.5f, 1.0f));
+    light.SetDirectional(atn::Vector3(0.1f, 0.1f, -1.0f).GetNormalize(), atn::Color(0.5f, 0.5f, 0.5f, 1.0f));
     mScenes[1][0].AddLight(light);
     mScenes[1][0].GetAmbientLight() = atn::Color(0.35f, 0.3f, 0.3f, 1.0f);
     mScenes[1][0].fn_801856AC() = atn::Color(0.1f, 0.1f, 0.1f, 1.0f);
 
-    light.fn_800790D0(atn::Vector3(-1.0f, -0.2f, -0.99f).GetNormalize(), atn::Color(0.5f, 0.5f, 0.5f, 1.0f));
+    light.SetDirectional(atn::Vector3(-1.0f, -0.2f, -0.99f).GetNormalize(), atn::Color(0.5f, 0.5f, 0.5f, 1.0f));
     mScenes[1][1].AddLight(light);
     mScenes[1][1].GetAmbientLight() = atn::Color(0.35f, 0.3f, 0.3f, 1.0f);
     mScenes[1][1].fn_801856AC() = atn::Color(0.1f, 0.1f, 0.1f, 1.0f);
@@ -148,7 +148,7 @@ void Config::DialogConfig::fn_801856B8(atn::MindowsFolder* parent) {
         fog->AddFloat("Fog G", &scene.mFog.mColor.g, 0.0f, 1.0f, 0.01f, 0, 0);
         fog->AddFloat("Fog B", &scene.mFog.mColor.b, 0.0f, 1.0f, 0.01f, 0, 0);
 
-        scene.GetLight(0)->fn_80079BC8(folder->AddFolder("KeyLight"));
+        scene.GetLight(0)->AddMindows(folder->AddFolder("KeyLight"));
     }
 }
 
@@ -190,7 +190,7 @@ void Config::GameOverConfig::AddMenu(atn::MindowsFolder* folder) {
     folder->AddInt("Logo Fade Start", &mLogoFadeStart, 0, 10000, 1, 0, 0);
 }
 
-void Config::fn_80185AD4() {
+void Config::CreateInstance() {
     if (instance_ == 0) {
         instance_ = new (MEMORY_TAG_1, "", "", 0) Config;
     }
@@ -444,7 +444,7 @@ Config::Config()
     mDebugCamera.mZRot = 0.0f;
 }
 
-void Config::fn_80186520() {
+void Config::InitMindows() {
     atn::MindowsFolder* config = mFolder.CreateFolder("Config");
     config->AddInt("DrawSystemInfo", &mDrawSystemInfo, 0, 2, 1, 0, 0);
     config->AddBool("DrawGameInfo", &mDrawGameInfo, 0, 0);
@@ -635,6 +635,6 @@ void Config::fn_80187C44(const char*) {
     mLoadDiscFiles = 0;
 }
 
-float Config::fn_80187CC0(int levelDifference) const {
+float Config::GetLvBonusDamage(int levelDifference) const {
     return mPlayer.mLvBonusDamage[MAX(-5, MIN(5, levelDifference)) + 5];
 }

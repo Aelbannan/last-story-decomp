@@ -15,7 +15,7 @@
 // (0x808808D0-0x80880930).
 namespace atn {
 
-void ColliList::fn_8004C9B4() {
+void ColliList::CreateInstance() {
     if (lbl_8087EE98 == 0) {
         lbl_8087EE98 = new (MEMORY_TAG_3, "", "", 0) ColliList();
     }
@@ -40,8 +40,8 @@ void ColliList::Remove(ColliBase* colli) {
     }
 }
 
-int ColliList::fn_8004CCA0(ColliEntry* entry, int count, Sphere* query, unsigned int mask, const ColliBase* ignore,
-                           int arg5) {
+int ColliList::FindSphereHits(ColliEntry* entry, int count, Sphere* query, unsigned int mask, const ColliBase* ignore,
+                              int arg5) {
     ColliGridPos position;
     float width = mGrid.mW;
     float scale = 1.0f / width;
@@ -50,11 +50,11 @@ int ColliList::fn_8004CCA0(ColliEntry* entry, int count, Sphere* query, unsigned
     position.mX = (int)place.x;
     position.mY = (int)place.z;
     position.mSize = (int)(query->mRadius / width) + 1;
-    return fn_8004CD5C(entry, count, query, mask, ignore, arg5, position);
+    return FindSphereHitsAt(entry, count, query, mask, ignore, arg5, position);
 }
 
-int ColliList::fn_8004CD5C(ColliEntry* entry, int count, Sphere* query, unsigned int mask, const ColliBase* ignore,
-                           int arg5, const ColliGridPos& position) {
+int ColliList::FindSphereHitsAt(ColliEntry* entry, int count, Sphere* query, unsigned int mask, const ColliBase* ignore,
+                                int arg5, const ColliGridPos& position) {
     unsigned int attributes = mask & 0xFFFFFF;
     if ((mask & 0x04000000) != 0x04000000) {
         arg5 = -1;
@@ -90,7 +90,7 @@ int ColliList::fn_8004CD5C(ColliEntry* entry, int count, Sphere* query, unsigned
         if ((attributes & colli->GetAttribute()) != 0) {
             continue;
         }
-        if (!colli->fn_80056EB0(position)) {
+        if (!colli->IsNearGridPos(position)) {
             continue;
         }
         int num = colli->Collide1(entry, count - total, query, attributes, arg5);
@@ -107,8 +107,8 @@ int ColliBase::Collide1(ColliEntry*, int, Sphere*, unsigned int, unsigned int) {
     return 0;
 }
 
-int ColliList::fn_8004CF3C(ColliEntry* entry, int count, ColliSegment* query, unsigned int mask,
-                           const ColliBase* ignore, int arg5, const ColliGridPos& position) {
+int ColliList::FindSegmentHitsAt(ColliEntry* entry, int count, ColliSegment* query, unsigned int mask,
+                                 const ColliBase* ignore, int arg5, const ColliGridPos& position) {
     unsigned int attributes = mask & 0xFFFFFF;
     if ((mask & 0x04000000) != 0x04000000) {
         arg5 = -1;
@@ -144,7 +144,7 @@ int ColliList::fn_8004CF3C(ColliEntry* entry, int count, ColliSegment* query, un
         if ((attributes & colli->GetAttribute()) != 0) {
             continue;
         }
-        if (!colli->fn_80056EB0(position)) {
+        if (!colli->IsNearGridPos(position)) {
             continue;
         }
         int num = colli->Collide2(entry, count - total, query, attributes, arg5);
@@ -171,7 +171,7 @@ int ColliList::FindHits(ColliEntry* entry, int count, ColliSegment* query, unsig
     position.mX = (int)place.x;
     position.mY = (int)place.z;
     position.mSize = (int)(length / width) + 1;
-    return fn_8004CF3C(entry, count, query, mask, ignore, arg5, position);
+    return FindSegmentHitsAt(entry, count, query, mask, ignore, arg5, position);
 }
 
 int ColliBase::Collide2(ColliEntry*, int, ColliSegment*, unsigned int, unsigned int) {
@@ -187,7 +187,7 @@ void ColliList::UpdateActives() {
     for (unsigned int i = 0; i < mItems.size(); i++) {
         ColliBase* colli = mItems[i];
         if ((colli->GetFlags() & 1) == 1 && (colli->GetFlags() & 4) == 4) {
-            static_cast<ColliTree*>(colli)->fn_80058EE4(&mGrid);
+            static_cast<ColliTree*>(colli)->InitGrid(&mGrid);
         }
     }
     mActives.clear();
@@ -206,7 +206,7 @@ void ColliList::UpdateActives() {
 
 void ColliBase::GetGridPos(const ColliVec*) {}
 
-void ColliList::fn_8004D258(int arg0, int arg1, int arg2, int arg3, int flag) {
+void ColliList::DrawObjects(int arg0, int arg1, int arg2, int arg3, int flag) {
     for (unsigned int i = 0; i < mItems.size(); i++) {
         ColliBase* colli = mItems[i];
         if ((colli->GetFlags() & 1) != 1) {
@@ -351,7 +351,7 @@ int ColliList::FindSphereHit(ColliEntry* result, const Vector3& start, const Vec
         while (num < maxHits) {
             Vector3 last = sphere.mCenter;
             sphere.mCenter += velocity;
-            int count = fn_8004CCA0(entries, ARRAY_SIZE(mEntries), &sphere, mask, ignore, flag);
+            int count = FindSphereHits(entries, ARRAY_SIZE(mEntries), &sphere, mask, ignore, flag);
             if (count == 0) {
                 break;
             }

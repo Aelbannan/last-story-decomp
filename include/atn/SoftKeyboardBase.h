@@ -18,7 +18,7 @@ public:
     struct Key {
         Key() : mEnabled(0) {}
 
-        bool fn_800C79DC(const Vector2& position) const;  // is the pointer on it
+        bool IsInside(const Vector2& position) const;  // 0x800C79DC, name descriptive: is the pointer on it
 
         int mEnabled;  // +0x00: set by SetKey
         T mCode;       // +0x04: the character, 0 if the place is empty
@@ -89,23 +89,23 @@ public:
         return old;
     }
 
-    void fn_800C6E60(T code);  // adds a character to the text
-    void fn_800C6ED8();        // deletes the last character
+    void AddChar(T code);      // 0x800C6E60, name descriptive: adds a character to the text
+    void DeleteChar();         // 0x800C6ED8, name descriptive: deletes the last character
 
     // Keys of the pad that were pressed in this frame.
-    bool fn_800C6F28() const;  // up
-    bool fn_800C6FB4() const;  // down
-    bool fn_800C7040() const;  // KEY_2, to the previous column
-    bool fn_800C70CC() const;  // KEY_3, to the next column
-    bool fn_800C7158() const;  // decide
+    bool IsUp() const;         // 0x800C6F28, name descriptive: up
+    bool IsDown() const;       // 0x800C6FB4, name descriptive: down
+    bool IsLeft() const;       // 0x800C7040, name descriptive: KEY_2, to the previous column
+    bool IsRight() const;      // 0x800C70CC, name descriptive: KEY_3, to the next column
+    bool IsDecide() const;     // 0x800C7158, name descriptive: decide
     bool fn_800C71D0() const;  // the other state of the same key
     bool fn_800C7248() const;
-    bool fn_800C72C0() const;  // delete
-    bool fn_800C7338() const;  // cancel
+    bool IsDelete() const;     // 0x800C72C0, name descriptive: delete
+    bool IsCancel() const;     // 0x800C7338, name descriptive: cancel
 
-    void fn_800C73B0();                                      // starts it and puts the cursor on the first key
-    void fn_800C755C();                                      // ends it
-    void fn_800C7568(int row, int column);                   // moves the cursor
+    void Start();                                            // 0x800C73B0, name descriptive: starts it and puts the cursor on the first key
+    void End();                                              // 0x800C755C, name descriptive: ends it
+    void SetCursor(int row, int column);                     // 0x800C7568, name descriptive: moves the cursor
 
 private:
     static_string<0x400, T> mText;  // +0x0004

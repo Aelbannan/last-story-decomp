@@ -54,10 +54,10 @@ ControlCharge::ControlCharge(CharaTask* owner, int a, const atn::Vector3* b, int
     mOwner->SetCtrlModeSub(0xD);
     atn::Model& model = *mOwner->GetModel();
     if (mOwner->GetHide() != 0) {
-        mOwner->fn_801539E0();
+        mOwner->EndHide();
     }
     if (BattleTask::instance_ != 0 && mOwner->mMainArms != 0) {
-        BattleTask::instance_->fn_80105950(mOwner, &mOwner->mModel);
+        BattleTask::instance_->PlayChargeEfp(mOwner, &mOwner->mModel);
     }
     mUnk40 = mOwner->mSkill;
     const db::Skill* skill;
@@ -258,7 +258,7 @@ boost::function<void()> ControlCharge::VFunc02() const {
 ControlChargeAttackBase::ControlChargeAttackBase(CharaTask* owner, const atn::Vector3& position, float time, int a)
     : ControlBase(owner), mUnk20(time), mUnk24(time), mUnk28(0) {
     if (mOwner->GetHide() != 0) {
-        mOwner->fn_801539E0();
+        mOwner->EndHide();
     }
     mUnk14 = mOwner->GetPosition();
     mUnk08 = position;
@@ -294,7 +294,7 @@ void fn_801A4E08(CharaTask* owner, const atn::Vector3& start, atn::Vector3& goal
     while (isRetry) {
         isRetry = false;
         if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, from, to, mask, 0, 0) != 0) {
-            if (GameTask::instance_->mScene->fn_803CC1A4(entry.mContact, direction, 6.0f, 0.25881904f) != 0) {
+            if (GameTask::instance_->mScene->IsNearLowWall(entry.mContact, direction, 6.0f, 0.25881904f) != 0) {
                 from = entry.mContact + direction * 0.1f;
                 isRetry = (from - to).GetSquareLength() > 1.0f;
             } else if (entry.mNormal.Dot(atn::Vector3(0.0f, 1.0f, 0.0f)) > 0.70710677f) {
@@ -601,10 +601,10 @@ ControlQuarkSeirenAttack::ControlQuarkSeirenAttack(CharaTask* owner, const atn::
         }
     }
     mOwner->SetRotation(rotation);
-    if (mOwner->mVoiceTable != 0 && mOwner->mVoiceTable->fn_8021FD7C(0x24) != 0) {
+    if (mOwner->mVoiceTable != 0 && mOwner->mVoiceTable->GetVoiceName(0x24) != 0) {
         char name[256];
         // the game has a second zero behind the string in .rodata
-        sprintf(name, "%s\0", mOwner->mVoiceTable->fn_8021FD7C(0x24));
+        sprintf(name, "%s\0", mOwner->mVoiceTable->GetVoiceName(0x24));
         name[strlen(name) - 1] = 0;
         atn::SE::Play(name, 1.0f, 0, -1);
     }
@@ -666,7 +666,7 @@ ControlZanTackle::ControlZanTackle(CharaTask* owner) : ControlBase(owner) {
     mOwner->SetCtrlModeSub(0xE);
     atn::Model& model = *mOwner->GetModel();
     if (mOwner->GetHide() != 0) {
-        mOwner->fn_801539E0();
+        mOwner->EndHide();
     }
     model.mActiveSetNum = 1;
     model.mMotionSets[0].mWeight = 1.0f;

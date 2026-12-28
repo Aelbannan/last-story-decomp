@@ -17,7 +17,7 @@ public:
     Chara(atn::Task* parent, int charaId) : T(parent, charaId), mUnk14B0(0), mUnk14B4(0) {
         mRemote = 1;
         if (BattleTask::instance_ != 0) {
-            BattleTask::instance_->fn_801027A4(this);
+            BattleTask::instance_->AddChara(this);
         }
         mStatus.mLife = 0;
         mPosition = atn::Vector3(10000.0f, 10000.0f, -10000.0f);
@@ -55,9 +55,9 @@ public:
                 mUnk14B4 = 0;
             }
             fn_8014C540();
-            fn_800EE5AC(mMainArms);
+            UpdateArmsEfp(mMainArms);
             if (mSubArms != 0) {
-                fn_800EE5AC(mSubArms);
+                UpdateArmsEfp(mSubArms);
             }
             Update();
         } else {

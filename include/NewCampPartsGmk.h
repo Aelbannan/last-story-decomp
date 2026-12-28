@@ -25,8 +25,8 @@ public:
     virtual void VFunc08();              // slot 8, 0x80512C80
     virtual int VFunc17();               // slot 17, 0x80512B18
 
-    void fn_80512C94(int pageNo);                // 0x80512C94, starts the effects of a page
-    void fn_80513024(int backType, int pageNo);  // 0x80513024
+    void StartPageEffects(int pageNo);           // 0x80512C94, name descriptive, starts the effects of a page
+    void StartBack(int backType, int pageNo);    // 0x80513024, name descriptive
 
     // 0x805128C4. Named like the creators in LastWorld_tools.rso.
     static NewCampPartsGmk* SetTask(NewCampTask* parent);

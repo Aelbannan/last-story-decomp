@@ -66,7 +66,7 @@ D2A_Common::~D2A_Common() {
     }
 }
 
-void D2A_Common::fn_801EC784() {
+void D2A_Common::AddVariables() {
     if (mData == 0) {
         return;
     }
@@ -88,7 +88,7 @@ void D2A_Common::SetParent(D2A_Common* parent) {
     }
 }
 
-void D2A_Common::fn_801ED928(D2ARect* rect, Color* color, D2AParam* param, D2AOutTransform* outTransform) {
+void D2A_Common::CalcPlacement(D2ARect* rect, Color* color, D2AParam* param, D2AOutTransform* outTransform) {
     D2ARect parentRect;
     Color parentColor;
     D2AParam parentParam;
@@ -116,7 +116,7 @@ void D2A_Common::fn_801ED928(D2ARect* rect, Color* color, D2AParam* param, D2AOu
     outTransform->mField04 = mShadowLength.mValues[0];
 
     if (mParent != 0) {
-        mParent->fn_801ED928(&parentRect, &parentColor, &parentParam, &parentTransform);
+        mParent->CalcPlacement(&parentRect, &parentColor, &parentParam, &parentTransform);
 
         rect->mField00 = rect->mField00 * parentRect.mField08;
         rect->mField04 = rect->mField04 * parentRect.mField0C;
@@ -189,7 +189,7 @@ void D2A_Common::Slot2() {
 }
 
 void D2A_Common::Slot1() {
-    fn_801EC784();
+    AddVariables();
 }
 
 } // namespace atn

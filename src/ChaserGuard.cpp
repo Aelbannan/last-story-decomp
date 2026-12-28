@@ -78,7 +78,7 @@ ChaserGuard::ChaserGuard(atn::Task* parent, const gs::NpcSetPoint* point)
       mUnk1510(0.0f, 0.0f, 0.0f) {
     atn::Csv csv(point->mUserData, strlen(point->mUserData));
     for (const char* cell = csv.GetNextCell(); cell != 0 && strcmp("", cell) != 0; cell = csv.GetNextCell()) {
-        mPoints.push_back(GameTask::instance_->mScene->fn_803C17FC(atn::atoi(cell)));
+        mPoints.push_back(GameTask::instance_->mScene->GetMovePointNo(atn::atoi(cell)));
     }
     mStartPosition = point->mPosition;
     mStartRotation = point->mRotationY;
@@ -99,7 +99,7 @@ void ChaserGuard::LoopExecute() {
             ControlAction();
             Update();
         } else if (ChaseManager::sInstance->GetState() != ChaseManager::STATE_3) {
-            fn_8017D13C();
+            UpdateState();
             Update();
         }
     }
@@ -109,7 +109,7 @@ void ChaserGuard::Draw() {
     DrawRegister();
 }
 
-void ChaserGuard::fn_8017D13C() {
+void ChaserGuard::UpdateState() {
     mAIData.mTarget = PlayerManager::instance_->GetCharaTop();
     mAIData.mPick.mFirstState = 0;
     if (ChaseManager::sInstance->GetState() == ChaseManager::STATE_0 && mState != STATE_CAUGHT && mState != STATE_SEARCH) {
@@ -125,7 +125,7 @@ void ChaserGuard::fn_8017D13C() {
         SetState(STATE_SEARCH);
         break;
     case STATE_SEARCH:
-        fn_8017F348();
+        UpdateSearch();
         break;
     case STATE_DETECT:
         mAIData.mPick.mFirstState = 1;
@@ -137,13 +137,13 @@ void ChaserGuard::fn_8017D13C() {
         }
         break;
     case STATE_CHASE:
-        fn_8017E650();
+        UpdateChase();
         break;
     case STATE_CAUGHT:
-        fn_8017E9D8();
+        UpdateCaught();
         break;
     case STATE_LOST:
-        fn_8017F118();
+        UpdateLost();
         break;
     }
     if (mState != STATE_CHASE) {
@@ -201,7 +201,7 @@ void ChaserGuard::fn_8017D13C() {
     }
 }
 
-void ChaserGuard::fn_8017E650() {
+void ChaserGuard::UpdateChase() {
     mAIData.mPick.mFirstState = 1;
     mUnk1508++;
     if (CheckPlayer()) {
@@ -250,10 +250,10 @@ void ChaserGuard::fn_8017E650() {
     }
     mAIData.mPointMove.SetPosition(mUnk14B8, mPosition, 0.0f, 8);
     mAIData.mPointMove.Start();
-    fn_8017FED0();
+    MoveOnPath();
 }
 
-void ChaserGuard::fn_8017E9D8() {
+void ChaserGuard::UpdateCaught() {
     mColliCapsule.ClearFlags(1);
     if (mTarget != 0) {
         if (IsCaught(mTarget)) {
@@ -313,7 +313,7 @@ void ChaserGuard::fn_8017E9D8() {
     }
 }
 
-void ChaserGuard::fn_8017F118() {
+void ChaserGuard::UpdateLost() {
     mAIData.mPick.mFirstState = 5;
     if (CheckPlayer()) {
         mUnk14D4 = 0;
@@ -342,11 +342,11 @@ void ChaserGuard::fn_8017F118() {
         TurnHead();
     } else {
         TurnHead();
-        fn_8017FED0();
+        MoveOnPath();
     }
 }
 
-void ChaserGuard::fn_8017F348() {
+void ChaserGuard::UpdateSearch() {
     bool found = CheckPlayer();
     if (ChaseManager::sInstance->GetState() != ChaseManager::STATE_0) {
         if (found) {
@@ -365,7 +365,7 @@ void ChaserGuard::fn_8017F348() {
         mAIData.mPointMove.Start();
     }
     TurnHead();
-    fn_8017FED0();
+    MoveOnPath();
 }
 
 void ChaserGuard::SetState(State state) {
@@ -522,7 +522,7 @@ bool ChaserGuard::CheckPlayer() {
     return false;
 }
 
-void ChaserGuard::fn_8017FED0() {
+void ChaserGuard::MoveOnPath() {
     CharaPointMove* pointMove = &mAIData.mPointMove;
     pointMove->Update();
     atn::Vector3 direction = pointMove->GetUnk58();

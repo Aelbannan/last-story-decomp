@@ -131,7 +131,7 @@ MenuLoadTask::MenuLoadTask(atn::Task* parent, GameLoadTask* loadTask, GameLoadBa
         GameLoadTask::Option option("\0", 1);
         mLoadTask = GameLoadTask::SetTask(this, option);
     } else if (loadTask->mUnkD60 == 0) {
-        loadTask->fn_803B8758(-1);
+        loadTask->StartReadHeaders(-1);
     }
     mLoadTask->mUnkD64 = 0;
 }
@@ -218,7 +218,7 @@ bool CampSaveLoad::Query() {
     if (mQueryStep == 0) {
         mQueryStep = 1;
     } else if (mQueryStep == 1) {
-        if (mLoadTask == 0 || !mLoadTask->IsQueriedTask() || mLoadTask->fn_803B87A8() == 0) {
+        if (mLoadTask == 0 || !mLoadTask->IsQueriedTask() || mLoadTask->UpdateReadHeaders() == 0) {
             for (int i = 0; i < SLOT_NUM; i++) {
                 const GameSaveDataHeader& header = GetHeader(i);
                 if (header.IsEnable()) {
@@ -234,7 +234,7 @@ bool CampSaveLoad::Query() {
             mQueryStep = 2;
         }
     } else if (IsChildTaskAllQueried() && !mStoryLogFile.IsLoading()) {
-        fn_8011B8D4((const wchar_t*)mStoryLogFile.GetBuffer(), mStoryLogFile.GetSize() / sizeof(wchar_t));
+        ReadStoryLogs((const wchar_t*)mStoryLogFile.GetBuffer(), mStoryLogFile.GetSize() / sizeof(wchar_t));
         StartLayout(mSelect, 0.0f, 1, 1.0f, 0);
         mSelect->GetVars().SetVariableFloat("arrowR", 0.0f);
         mSelect->GetVars().SetVariableFloat("arrowL", 0.0f);
@@ -273,7 +273,7 @@ bool CampSaveLoad::Query() {
         }
         for (int i = 1; i < PAGE_SLOT_NUM + 1; i++) {
             int slot = i + mPage * PAGE_SLOT_NUM;
-            fn_8011B018(slot, GetHeader(slot));
+            SetSlot(slot, GetHeader(slot));
         }
         mPreload.Release();
         return true;
@@ -334,16 +334,16 @@ void CampSaveLoad::LoopExecute() {
         }
         break;
     case STATE_SELECT:
-        fn_801191A8();
+        UpdateSelect();
         break;
     case STATE_CONFIRM:
-        fn_8011979C();
+        UpdateConfirm();
         break;
     case STATE_WARNING:
-        fn_8011968C();
+        UpdateWarning();
         break;
     case STATE_ACCESS:
-        fn_8011999C();
+        UpdateAccess();
         break;
     case STATE_SAVED:
         if (atn::Pad::IsPress(atn::Pad::KEY_4) || atn::Pad::IsPress(atn::Pad::KEY_5)) {
@@ -364,7 +364,7 @@ void CampSaveLoad::LoopExecute() {
             mSelect->SetVariableString("titleName", L"LOAD DATA");
         }
     }
-    fn_8011AD38();
+    UpdateSlotPositions();
     if (mTutorialPopup != 0 && mTutorialPopup->IsQueriedTask()) {
         mTutorialPopup->SetTaskPause(0);
         if (mTutorialPopup->mState == TutorialPopup::STATE_END) {
@@ -394,7 +394,7 @@ inline const wchar_t* CampSaveLoad::FindStoryLog(int type, int story) {
 inline const wchar_t* CampSaveLoad::GetStoryLog(const GameSaveDataHeader& header) {
     bool isValid = header.IsEnable();
     if (isValid) {
-        isValid = !header.fn_803BEB54();
+        isValid = !header.IsBroken();
     }
     if (isValid) {
         return FindStoryLog(header.mUnk7C, header.mSceneNo);
@@ -404,8 +404,8 @@ inline const wchar_t* CampSaveLoad::GetStoryLog(const GameSaveDataHeader& header
 
 // 0x801189B4
 void CampSaveLoad::Draw() {
-    fn_80119F0C();
-    fn_8011A4D0();
+    DrawSlotInfo();
+    DrawMessage();
     if (mCampInfo != 0) {
         if (mState == STATE_WARNING && mWarning != 2) {
             mCampInfo->SetTimerStep(2.0f);
@@ -426,7 +426,7 @@ void CampSaveLoad::Draw() {
         float width = atn::Font::instance_->GetFontSizeUnicode(
             rect.mField08, mSaveInfoBar->GetVars().GetVariableString("logText")->GetValue(0, 0).c_str(), true, 1, 0.0f);
         mSaveInfoBar->GetVars().SetVariableColor("logColor", 0.0f, 0);
-        atn::DrawHelper::instance_->fn_80061AE4(
+        atn::DrawHelper::instance_->DrawFontSideFade(
             rect.mField00 - scroll, rect.mField04, rect.mField10, rect.mField08, rect.mField0C, text, color.ToArgb(),
             true, 1, 0.0f, false, 1, transform.mField00, transform.mField04, transform.mColor.ToArgb(),
             rect.mField00 - width * fade, width, fade);
@@ -455,7 +455,7 @@ void CampSaveLoad::SetState(int state, int arg) {
     case STATE_CONFIRM:
         if (mAccessType == 0) {
             mAnswer = 0;
-            if (mIsLoad == 1 && mIsTutorialShown == 0 && fn_8011BBD0(mSlot)) {
+            if (mIsLoad == 1 && mIsTutorialShown == 0 && IsAutoSaveNewer(mSlot)) {
                 mTutorialPopup = TutorialPopup::SetTask(this, 437, 0);
                 mTutorialPopup->SetTaskPause(1);
                 if (Config::instance_ != 0) {
@@ -473,7 +473,7 @@ void CampSaveLoad::SetState(int state, int arg) {
     case STATE_CLOSE:
         VFunc06();
         if (mIsLoad == 0 && GameTask::instance_ != 0 && mUnk4B0 == 0) {
-            GameTask::instance_->fn_8036E964();
+            GameTask::instance_->CloseSaveMenu();
         }
         break;
     case STATE_SAVED:
@@ -490,7 +490,7 @@ void CampSaveLoad::VFunc05() {}
 void CampSaveLoad::VFunc06() {}
 
 // 0x801191A8
-void CampSaveLoad::fn_801191A8() {
+void CampSaveLoad::UpdateSelect() {
     if (atn::Pad::IsPress(atn::Pad::KEY_4)) {
         if (mIsLoad == 1) {
             if (!mLoadTask->mUnk4C[mSlot].IsEnable()) {
@@ -536,7 +536,7 @@ void CampSaveLoad::fn_801191A8() {
         }
     } else {
         int oldPage = mPage;
-        fn_8011B570();
+        MoveSlotCursor();
         if (oldPage != mPage) {
             UpdateSlot();
             int move = mPage - oldPage;
@@ -551,15 +551,15 @@ void CampSaveLoad::fn_801191A8() {
                 mArrows[0].mIsPlaying = 1;
             }
             if (mPage == 2) {
-                fn_8011B018(0, GetHeader(0));
+                SetSlot(0, GetHeader(0));
                 GameSaveDataHeader header;
                 for (int i = 2; i < PAGE_SLOT_NUM + 1; i++) {
-                    fn_8011B018(i + mPage * PAGE_SLOT_NUM, header);
+                    SetSlot(i + mPage * PAGE_SLOT_NUM, header);
                 }
             } else {
                 for (int i = 1; i < PAGE_SLOT_NUM + 1; i++) {
                     int slot = i + mPage * PAGE_SLOT_NUM;
-                    fn_8011B018(slot, GetHeader(slot));
+                    SetSlot(slot, GetHeader(slot));
                     mSlotLayouts[i - 1]->SetTimer(15.0f);
                 }
             }
@@ -568,7 +568,7 @@ void CampSaveLoad::fn_801191A8() {
 }
 
 // 0x8011968C
-void CampSaveLoad::fn_8011968C() {
+void CampSaveLoad::UpdateWarning() {
     if (atn::Pad::IsPress(atn::Pad::KEY_4) || atn::Pad::IsPress(atn::Pad::KEY_5)) {
         if (mSlot == 0 || mIsLoad != 1 || mAccessType != 0 || mWarning != 2) {
             SetState(STATE_SELECT, 0);
@@ -583,7 +583,7 @@ void CampSaveLoad::fn_8011968C() {
 }
 
 // 0x8011979C
-void CampSaveLoad::fn_8011979C() {
+void CampSaveLoad::UpdateConfirm() {
     if (atn::Pad::IsPress(atn::Pad::KEY_4)) {
         if (mAnswer == 0) {
             if (mAccessType == 0) {
@@ -591,7 +591,7 @@ void CampSaveLoad::fn_8011979C() {
                     Config::instance_->mSaveSlot = mSlot;
                 }
                 if (mIsLoad == 0) {
-                    mSaveTask->fn_803B7FC8(mSlot);
+                    mSaveTask->StartSave(mSlot);
                 } else {
                     mLoadTask->fn_803B3270(mSlot);
                 }
@@ -602,7 +602,7 @@ void CampSaveLoad::fn_8011979C() {
                 PlaySystemSe(1);
             } else {
                 if (mIsLoad == 0) {
-                    mSaveTask->fn_803B807C(mSlot);
+                    mSaveTask->StartDelete(mSlot);
                 } else {
                     mLoadTask->fn_803B3310(mSlot);
                 }
@@ -619,20 +619,20 @@ void CampSaveLoad::fn_8011979C() {
     } else {
         mCursor = mAnswer;
         mCursorNum = 2;
-        fn_8011B3D8(1);
+        MoveConfirmCursor(1);
         mAnswer = mCursor;
     }
 }
 
 // 0x8011999C
-void CampSaveLoad::fn_8011999C() {
+void CampSaveLoad::UpdateAccess() {
     mAccessFrame++;
     if (mAccessType == 0) {
         if (mIsLoad == 0) {
             GameSaveBackground* background = mSaveTask->mUnkD70;
             if (!background->mUnk154) {
                 if (background->GetLastError() == 0) {
-                    fn_8011B018(mSlot, mSaveTask->mUnk4C[mSlot]);
+                    SetSlot(mSlot, mSaveTask->mUnk4C[mSlot]);
                     SetState(STATE_SAVED, 0);
                     PlaySystemSe(12);
                 } else {
@@ -656,7 +656,7 @@ void CampSaveLoad::fn_8011999C() {
                     mWarning = 1;
                 } else {
                     mLoadTask->fn_803B2FBC(mSlot);
-                    if (GetHeader(mSlot).fn_803BEB54() || GameLoadTask::saveData_->fn_803BE854()) {
+                    if (GetHeader(mSlot).IsBroken() || GameLoadTask::saveData_->IsBroken()) {
                         SetState(STATE_WARNING, 1);
                         PlaySystemSe(11);
                         if (mCampInfo2 != 0) {
@@ -681,7 +681,7 @@ void CampSaveLoad::fn_8011999C() {
             GameSaveBackground* background = mSaveTask->mUnkD70;
             if (!background->mUnk154) {
                 if (background->GetLastError() == 0) {
-                    fn_8011B018(mSlot, mSaveTask->mUnk4C[mSlot]);
+                    SetSlot(mSlot, mSaveTask->mUnk4C[mSlot]);
                     SetState(STATE_DELETED, 0);
                     PlaySystemSe(12);
                 } else {
@@ -697,7 +697,7 @@ void CampSaveLoad::fn_8011999C() {
             GameLoadBackground* background = mLoadTask->mUnk14F60;
             if (!background->mUnk154) {
                 if (background->GetLastError() == 0) {
-                    fn_8011B018(mSlot, mLoadTask->mUnk4C[mSlot]);
+                    SetSlot(mSlot, mLoadTask->mUnk4C[mSlot]);
                     SetState(STATE_DELETED, 0);
                     PlaySystemSe(12);
                 } else {
@@ -714,13 +714,13 @@ void CampSaveLoad::fn_8011999C() {
 }
 
 // 0x80119F0C
-void CampSaveLoad::fn_80119F0C() {
+void CampSaveLoad::DrawSlotInfo() {
     if (mSaveInfoBar == 0) {
         return;
     }
     const GameSaveDataHeader& header = GetHeader(mSlot);
     if (header.IsEnable()) {
-        if (!header.fn_803BEB54()) {
+        if (!header.IsBroken()) {
             mSaveInfoBar->SetTimerStep(2.0f);
             const db::MapIDTable* map = db::GetMapIdTableFromId(header.mMapNo.mType, header.mMapNo.mId, header.mMapNo.mSubId);
             if (map != 0) {
@@ -790,7 +790,7 @@ void CampSaveLoad::fn_80119F0C() {
 }
 
 // 0x8011A4D0
-void CampSaveLoad::fn_8011A4D0() {
+void CampSaveLoad::DrawMessage() {
     if (mCampInfo2 == 0 || mNewMapLoop == 0) {
         return;
     }
@@ -809,7 +809,7 @@ void CampSaveLoad::fn_8011A4D0() {
         const GameSaveDataHeader& header = GetHeader(mSlot);
         if (mAccessType == 0) {
             if (mIsLoad == 1) {
-                isOlder = fn_8011BBD0(mSlot);
+                isOlder = IsAutoSaveNewer(mSlot);
                 if (!isOlder) {
                     mCampInfo2->GetVars().SetVariableString("check_msg", GetMenuText(1, 285));
                 }
@@ -886,7 +886,7 @@ void CampSaveLoad::fn_8011A4D0() {
 }
 
 // 0x8011AD38
-void CampSaveLoad::fn_8011AD38() {
+void CampSaveLoad::UpdateSlotPositions() {
     atn::D2A_Task* base = mSelect;
     for (int i = 0; i < PAGE_SLOT_NUM; i++) {
         char name[0x40];
@@ -923,7 +923,7 @@ void CampSaveLoad::fn_8011AD38() {
 }
 
 // 0x8011B018
-void CampSaveLoad::fn_8011B018(int slot, const GameSaveDataHeader& header) {
+void CampSaveLoad::SetSlot(int slot, const GameSaveDataHeader& header) {
     int index = slot == 0 ? 0 : (slot - 1) % PAGE_SLOT_NUM;
     if (header.IsEnable()) {
         atn::D2A_Task* task = slot == 0 ? mSelectIcon2 : mSelectIcon[index];
@@ -938,7 +938,7 @@ void CampSaveLoad::fn_8011B018(int slot, const GameSaveDataHeader& header) {
             std::string name = "data/texture/";
             name += map->mTextureName;
             name += ".texture";
-            task->fn_801F4D80("thumbnail", name.c_str());
+            task->SetTexture("thumbnail", name.c_str());
         }
         mSlotLayouts[index] = task;
         task->MeltTask();
@@ -969,7 +969,7 @@ void CampSaveLoad::fn_8011B018(int slot, const GameSaveDataHeader& header) {
 }
 
 // 0x8011B3D8
-void CampSaveLoad::fn_8011B3D8(int loop) {
+void CampSaveLoad::MoveConfirmCursor(int loop) {
     if (IsRepeatUp()) {
         mCursor--;
         if (mCursor < 0) {
@@ -999,7 +999,7 @@ inline bool CampSaveLoad::IsLastPage() const {
 }
 
 // 0x8011B570
-void CampSaveLoad::fn_8011B570() {
+void CampSaveLoad::MoveSlotCursor() {
     if (IsRepeatUp()) {
         mRow--;
         if (mRow < 0) {
@@ -1039,7 +1039,7 @@ void CampSaveLoad::fn_8011B570() {
 }
 
 // 0x8011B8D4
-void CampSaveLoad::fn_8011B8D4(const wchar_t* text, unsigned int length) {
+void CampSaveLoad::ReadStoryLogs(const wchar_t* text, unsigned int length) {
     atn::CsvU csv(text, length);
     int count = 0;
     while (csv.NextLine()) {
@@ -1072,7 +1072,7 @@ void CampSaveLoad::fn_8011B8D4(const wchar_t* text, unsigned int length) {
 }
 
 // 0x8011BBD0
-int CampSaveLoad::fn_8011BBD0(int slot) {
+int CampSaveLoad::IsAutoSaveNewer(int slot) {
     if (mUnk4B4 != 0) {
         return 0;
     }
@@ -1080,7 +1080,7 @@ int CampSaveLoad::fn_8011BBD0(int slot) {
     const GameSaveDataHeader& header = GetHeader(slot);
     const GameSaveDataHeader& first = GetHeader(0);
     const OSCalendarTime& time = header.mTime;
-    if (first.fn_803BEB54()) {
+    if (first.IsBroken()) {
         isOlder = 0;
     } else if (slot == 0) {
         isOlder = 0;

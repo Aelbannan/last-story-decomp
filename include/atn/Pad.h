@@ -52,26 +52,26 @@ public:
         ANALOG_STICK_9
     };
 
-    static void fn_800A5508();  // 0x800A5508: creates the instances of WiiPad and of this class
-    void fn_800A5554();         // 0x800A5554: once per frame, calls WiiPad::fn_800DDD18
+    static void CreateInstance();  // 0x800A5508, name descriptive: creates the instances of WiiPad and of this class
+    void Update();              // 0x800A5554, name descriptive: once per frame, calls WiiPad::Update
 
     int Press(Port port, Key key) const;   // 0x800A555C, down since this frame
-    int fn_800A5584(Port port, Key key) const;  // 0x800A5584, one of the other states of the key
+    int Release(Port port, Key key) const;  // 0x800A5584, name descriptive, one of the other states of the key
     int Repeat(Port port, Key key) const;  // 0x800A55AC, down since this frame or repeating
     int On(Port port, Key key) const;      // 0x800A55D4, held
-    int fn_800A55FC(Port port, Key key) const;  // 0x800A55FC, not held
-    float fn_800A5648(Port port, Key key) const;  // 0x800A5648, how far the key is pressed
+    int Off(Port port, Key key) const;  // 0x800A55FC, name descriptive, not held
+    float GetPressure(Port port, Key key) const;  // 0x800A5648, name descriptive, how far the key is pressed
     float Analog(Port port, AnalogStick stick, int axis) const;  // 0x800A56A8; the last argument is 0 or 1
-    int fn_800A5870(Port port, AnalogStick stick, float value) const;  // 0x800A5870
+    int IsAnalogMoved(Port port, AnalogStick stick, float value) const;  // 0x800A5870, name descriptive
     // 0x800A58D0, name descriptive: bit 0 of WiiPad +0x3C00; the callers pick the classic controller buttons if it is set.
     unsigned int IsClassicController(Port port) const;
-    int fn_800A58F8(Port port) const;  // 0x800A58F8
+    int IsOldVersionClassicController(Port port) const;  // 0x800A58F8, name in LastWorld_tools.rso, likely this one
 
-    int fn_800A5920(Port port, int a) const;  // 0x800A5920
-    int fn_800A59F0(Port port) const;         // 0x800A59F0
-    int fn_800A5AA4(Port port) const;         // 0x800A5AA4
-    void fn_800A5B30(int minutes);            // 0x800A5B30: time until the controllers turn off
-    int fn_800A5B38() const;                  // 0x800A5B38: level of the batteries, 0x8046ECDC tests it for 1 or less
+    int IsAnyKeyOn(Port port, int a) const;   // 0x800A5920, name descriptive
+    int IsAnyStickOn(Port port) const;        // 0x800A59F0, name descriptive
+    int IsAnyStickMoved(Port port) const;     // 0x800A5AA4, name descriptive
+    void SetAutoSleepTime(int minutes);       // 0x800A5B30, name descriptive: time until the controllers turn off
+    int GetBatteryLevel() const;              // 0x800A5B38, name descriptive: level of the batteries, 0x8046ECDC tests it for 1 or less
 
     static Pad* GetInstance() { return instance_; }  // 0x801156BC
     // A key of the first controller, 0 without a pad. Inlined, the names are descriptive.

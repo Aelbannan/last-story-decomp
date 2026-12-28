@@ -46,7 +46,7 @@ private:
     // Inlined in LoopExecute and ScriptTrigger; the names are descriptive.
     void StartSkillEffect();
     void StopSkillEffect();
-    void fn_8040FAA4(SkillEffect* effect);
+    void OnEndSkillEffect(SkillEffect* effect);  // 0x8040FAA4, name descriptive
 
     atn::Model mModel;         // +0xF4
     atn::ColliObject mColli;   // +0x4C4

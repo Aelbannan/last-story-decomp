@@ -28,11 +28,11 @@ public:
     virtual bool IsEnableKyoro() const;             // slot 47 0x80355938
     virtual bool vfunc55();                         // slot 55 0x80355954
 
-    // Names unknown.
-    void fn_80354910();  // 0x80354910, reads mParamFile
-    void fn_80354DA4();  // 0x80354DA4, starts to throw at the target
-    void fn_80354EE4();  // 0x80354EE4, the throw
-    void fn_80355390();  // 0x80355390, starts to jump behind the target
+    // Names unknown or descriptive.
+    void ReadParameter();  // 0x80354910, name descriptive, reads mParamFile
+    void StartThrow();   // 0x80354DA4, name descriptive, starts to throw at the target
+    void UpdateThrow();  // 0x80354EE4, name descriptive, the throw
+    void StartJumpBehind();  // 0x80355390, name descriptive, starts to jump behind the target
 
     // Inlined where an action ends; the name is descriptive.
     void FinishAction();

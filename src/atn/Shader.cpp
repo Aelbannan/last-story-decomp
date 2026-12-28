@@ -16,7 +16,7 @@ Shader::Shader(LH_Model* model, const MaterialChunk* chunk) : mChunk(chunk) {
     mSlotNo.Create(mChunk->mTextureNameNum, MEMORY_TAG_6, "");
     for (unsigned int i = 0; i < mSlots.size(); i++) {
         const char* name = mChunk->mTextureNames[i];
-        MaterialTexture::Type type = MaterialTexture::fn_8007B078(name);
+        MaterialTexture::Type type = MaterialTexture::FindType(name);
         if (type == MaterialTexture::TYPE_NONE) {
             char text[256];
             sprintf(text, "Shader '%s' has invalid texture '%s'\n", mChunk->mName, name);
@@ -27,13 +27,13 @@ Shader::Shader(LH_Model* model, const MaterialChunk* chunk) : mChunk(chunk) {
         slot.mType = type;
         slot.mDefault = 0;
         slot.mMap = i;
-        const char* file = Material::fn_80081C34(type);
+        const char* file = Material::GetSystemTextureFile(type);
         if (file != 0) {
             MaterialTexture* texture = new (MEMORY_TAG_6, "", "", 0) MaterialTexture(-1);
             slot.mDefault = texture;
-            texture->fn_8007AB38(mChunk, i);
-            texture->fn_8007C018(file, 1);
-            texture->fn_8007B100();
+            texture->InitFromChunk(mChunk, i);
+            texture->LoadTexture(file, 1);
+            texture->UpdateTexObj();
         }
         mSlots[i] = slot;
     }
@@ -45,7 +45,7 @@ Shader::Shader(LH_Model* model, const MaterialChunk* chunk) : mChunk(chunk) {
 
 Shader::~Shader() {}
 
-Material* Shader::fn_800C4A90() {
+Material* Shader::CreateMaterial() {
     Material* material = new (MEMORY_TAG_6, "", "", 0) Material(this);
     material->mNameCrc = crc32(mChunk->mName);
     material->mShaderCrc = crc32(mChunk->mName);
@@ -64,7 +64,7 @@ Material* Shader::fn_800C4A90() {
     material->mTextureNum = mChunk->mTexMapNum;
     material->mTextures = new (MEMORY_TAG_6, "", "", 0) MaterialTexture[mChunk->mTexMapNum];
     for (int i = 0; i < material->mTextureNum; i++) {
-        material->mTextures[i].fn_8007AB38(mChunk, i);
+        material->mTextures[i].InitFromChunk(mChunk, i);
     }
     material->mMatSrc = mChunk->mChannels[0].mMatSrc;
     material->mSpecSrc = mChunk->mChannels[1].mMatSrc;
@@ -76,13 +76,13 @@ Material* Shader::fn_800C4A90() {
     material->mChannel.a = mChunk->mSwapTables[3].a;
     material->mReflectivity = mChunk->mUnk054.r / 255.0f;
     material->mState.mBlend = mChunk->mBlendMode == 1;
-    material->mState.mAlphaTest = fn_800D1C60(mChunk->mAlphaFunc) != GX_ALWAYS;
+    material->mState.mAlphaTest = ToGXCompare(mChunk->mAlphaFunc) != GX_ALWAYS;
     material->mState.mAlphaRef = mChunk->mAlphaRef;
-    material->mState.mAlphaFunc = fn_800D1C60(mChunk->mAlphaFunc);
+    material->mState.mAlphaFunc = ToGXCompare(mChunk->mAlphaFunc);
     material->mState.mDepthTest = mChunk->mDepthTest;
-    material->mState.mDepthFunc = fn_800D1C60(mChunk->mDepthFunc);
+    material->mState.mDepthFunc = ToGXCompare(mChunk->mDepthFunc);
     material->mState.mDepthWrite = mChunk->mDepthWrite;
-    material->fn_80081D00();
+    material->UpdatePass();
     return material;
 }
 
@@ -90,7 +90,7 @@ ShaderLod::ShaderLod() : mRefCount(0) {}
 
 ShaderLod::~ShaderLod() {}
 
-void ShaderLod::fn_800C4ECC(Shader* shader, float distance) {
+void ShaderLod::AddShader(Shader* shader, float distance) {
     std::vector<Entry>::iterator it = mShaders.begin();
     std::vector<Entry>::iterator end = mShaders.end();
     for (; it != end; ++it) {
@@ -104,11 +104,11 @@ void ShaderLod::fn_800C4ECC(Shader* shader, float distance) {
     mShaders.insert(it, entry);
 }
 
-void ShaderLod::fn_800C4F38(Material** material) const {
-    *material = mShaders[0].mShader->fn_800C4A90();
+void ShaderLod::CreateMaterial(Material** material) const {
+    *material = mShaders[0].mShader->CreateMaterial();
 }
 
-void ShaderLod::fn_800C4F70(MindowsFolder* parent) {
+void ShaderLod::AddMindows(MindowsFolder* parent) {
     MindowsFolder* folder = parent->AddFolder(mShaders[0].mShader->mChunk->mName);
     folder->AddInt("RefCount", &mRefCount, 0, 10000000, 0, 0, 0);
     for (unsigned int i = 0; i < mShaders.size(); i++) {

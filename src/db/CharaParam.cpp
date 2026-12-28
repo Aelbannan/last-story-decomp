@@ -26,7 +26,7 @@ static CharaParam* sCharaParams;
 static int sCharaParamNum;
 
 // Index of the text in the list, 0 if it is not there.
-int fn_802098E0(const char* text, const char* const* words, int num) {
+int GetWordIndex(const char* text, const char* const* words, int num) {  // 0x802098E0, name descriptive
     for (int i = 0; i < num; i++) {
         if (strcmp(text, words[i]) == 0) {
             return i;
@@ -35,7 +35,7 @@ int fn_802098E0(const char* text, const char* const* words, int num) {
     return 0;
 }
 
-void fn_80209960() {
+void LoadCharaParam() {
     int size = 0;
     atn::Csv csv;
     if (sCharaParams != 0) {
@@ -145,10 +145,10 @@ void fn_80209960() {
         }
         sCharaParams[index].mFlags = atoi(csv.GetNextCell());
         sCharaParams[index].mUnk138 = atn::atof(csv.GetNextCell());
-        sCharaParams[index].mAttribute = fn_802098E0(csv.GetNextCell(), sAttributeWords, 8);
-        sCharaParams[index].mRace = fn_802098E0(csv.GetNextCell(), sRaceWords, 10);
-        sCharaParams[index].mJob = fn_802098E0(csv.GetNextCell(), sJobWords, 5);
-        sCharaParams[index].mUnk123 = fn_802098E0(csv.GetNextCell(), sWords123, 4);
+        sCharaParams[index].mAttribute = GetWordIndex(csv.GetNextCell(), sAttributeWords, 8);
+        sCharaParams[index].mRace = GetWordIndex(csv.GetNextCell(), sRaceWords, 10);
+        sCharaParams[index].mJob = GetWordIndex(csv.GetNextCell(), sJobWords, 5);
+        sCharaParams[index].mUnk123 = GetWordIndex(csv.GetNextCell(), sWords123, 4);
         sCharaParams[index].mWeakPointMessageId = atoi(csv.GetNextCell());
         index++;
     }
@@ -171,8 +171,8 @@ CharaParam* GetCharaParam(const char* name) {
 
 }  // namespace db
 
-CharaParam* fn_8020A888(int playerType) {
-    const db::CharaIdTable* chara = fn_802091E8(playerType);
+CharaParam* GetCharaParamFromPlayerType(int playerType) {
+    const db::CharaIdTable* chara = GetCharaIdTableFromPlayerType(playerType);
     if (chara != 0) {
         return db::GetCharaParam(chara->mParamName);
     }

@@ -160,7 +160,7 @@ void MapPartsLocatorSet::Draw() {
     }
     bool visible = true;
     if (TownTask::instance_ != 0 && !TownTask::instance_->IsFreezeTask()) {
-        if (!atn::RenderManager::instance_->mCamera.mFrustum.fn_800502A8(mBox)) {
+        if (!atn::RenderManager::instance_->mCamera.mFrustum.IsVisible(mBox)) {
             visible = false;
         }
     }
@@ -180,12 +180,12 @@ atn::AABB MapPartsLocatorSet::Slot7(atn::AABBTree* tree) {
             atn::AABB aabb;
             aabb.mMin = mBuildings[i]->mInstance.mEntry->mModel.GetChunk()->GetMin();
             aabb.mMax = mBuildings[i]->mInstance.mEntry->mModel.GetChunk()->GetMax();
-            aabb = aabb.fn_8008F5F8(mBuildings[i]->mInstance.mMtx);
-            box = box.fn_80070C98(aabb);
+            aabb = aabb.GetTransformed(mBuildings[i]->mInstance.mMtx);
+            box = box.GetUnion(aabb);
         }
     }
     if (mHasMergedModel) {
-        box = box.fn_80070C98(mMergedModel->GetBoundBox());
+        box = box.GetUnion(mMergedModel->GetBoundBox());
     }
     return box;
 }
@@ -195,7 +195,7 @@ void MapPartsLocatorSet::fn_8049B1F0() {
         return;
     }
     atn::ChunkFile chunkFile;
-    chunkFile.fn_804714B0(mFile.GetBuffer(), mFile.GetSize(), atn::ChunkFile::Callback(), 0);
+    chunkFile.Fix(mFile.GetBuffer(), mFile.GetSize(), atn::ChunkFile::Callback(), 0);
 
     const atn::LocatorFile* file = atn::GetFirstChunk<atn::LocatorFile>(mFile.GetBuffer());
     std::string branchPath = atn::FileGetBranchPath(mFile.GetName());

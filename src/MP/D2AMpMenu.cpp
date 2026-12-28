@@ -50,7 +50,7 @@ static inline void DrawScreen(float depth, unsigned int color) {
                                            atn::GraphicsDevice::instance_->GetHeight(), color);
 }
 
-D2AMpMenu* D2AMpMenu::fn_804AE820(atn::Task* parent) {
+D2AMpMenu* D2AMpMenu::CreateInstance(atn::Task* parent) {
     if (lbl_8087F59C == 0) {
         lbl_8087F59C = new (MEMORY_TAG_1, "", "", 0) D2AMpMenu(parent);
     }
@@ -122,9 +122,9 @@ D2AMpMenu::D2AMpMenu(atn::Task* parent)
         }
     }
 
-    MenuCommonTask::fn_804A29C4(this);
+    MenuCommonTask::CreateInstance(this);
     D2AMpMenuRankMark::Create(this);
-    D2AMpMenuFriendRoom::fn_804B9D44(this);
+    D2AMpMenuFriendRoom::CreateInstance(this);
     for (int i = 0; i < RANKING_TAB_NUM; i++) {
         mRankings[i]->Clear();
     }
@@ -154,8 +154,8 @@ bool D2AMpMenu::Query() {
             // The width is not used.
             atn::Font::instance_->GetFontSizeUnicode(16.0f, text->GetValue(0, 0).c_str(), true, 1, 0.0f);
         }
-        lbl_8087F580->fn_804A5CD8(-100.0f);
-        lbl_8087F5A0->fn_804B4770(-1);
+        lbl_8087F580->SetHelpOffset(-100.0f);
+        lbl_8087F5A0->HideMark(-1);
         return true;
     }
     return false;
@@ -196,7 +196,7 @@ inline void D2AMpMenu::ReadRanking() {
         list->mNum = entries.size();
         mRankings[mTab]->mTop = 0;
     }
-    fn_804B3EFC(mTab, mRankings[mTab]->mTop, RANKING_ROW_NUM);
+    SetRankingRows(mTab, mRankings[mTab]->mTop, RANKING_ROW_NUM);
     mUnkDC = 1;
 }
 
@@ -212,17 +212,17 @@ void D2AMpMenu::SetState(int state) {
         }
         mPrevState = mState;
         mState = state;
-        fn_804B0A78();
+        EndPrevState();
         switch (mState) {
         case STATE_START:
             Slot5();
             break;
         case STATE_TITLE:
-            MenuCommonTask::fn_804A29C4(this);
+            MenuCommonTask::CreateInstance(this);
             lbl_8087F580->SetTaskPause(0);
-            lbl_8087F580->fn_804A2F98();
+            lbl_8087F580->Show();
             if (mPrevState == STATE_DISCONNECT) {
-                lbl_8087F628->fn_80509AFC();
+                lbl_8087F628->Logout();
                 lbl_8087F610->mErrorTextNo = -1;
                 lbl_8087F610->SetState(-2);
                 lbl_8087F588->OpenNotice(0, 1.0f, 0);
@@ -246,14 +246,14 @@ void D2AMpMenu::SetState(int state) {
             }
             break;
         case STATE_QUIT:
-            lbl_8087F588->fn_804AC96C(0, 1.0f, 1, 0);
+            lbl_8087F588->OpenYesNo(0, 1.0f, 1, 0);
             lbl_8087F588->SetTextLine(lbl_8087F86C->GetText(231), 0);
             lbl_8087F588->fn_804ACD10();
             lbl_8087F588->FreezeTask();
             mCursor = cursor;
             break;
         case STATE_SET_MESSAGE:
-            D2AMpMenuSetMessage::fn_804C8778(this);
+            D2AMpMenuSetMessage::CreateInstance(this);
             break;
         case STATE_NAME: {
             mCursor = cursor;
@@ -261,7 +261,7 @@ void D2AMpMenu::SetState(int state) {
             if (wcslen(user->GetName()) != 0) {
                 if (user->GetSetting()->mExp > 0) {
                     mNameState = 1;
-                    lbl_8087F588->fn_804AC96C(0, 1.0f, 1, 1);
+                    lbl_8087F588->OpenYesNo(0, 1.0f, 1, 1);
                     lbl_8087F588->SetTextLine(lbl_8087F1E4->GetText(461), 0);
                     lbl_8087F588->fn_804ACD10();
                 } else {
@@ -277,7 +277,7 @@ void D2AMpMenu::SetState(int state) {
             break;
         }
         case STATE_FRIEND:
-            D2AMpMenuFriend::fn_804B6988(this);
+            D2AMpMenuFriend::CreateInstance(this);
             atn::D2A_Task::Play(mInfoBack, 1.0f, 0);
             break;
         case STATE_CONNECT: {
@@ -293,7 +293,7 @@ void D2AMpMenu::SetState(int state) {
             break;
         }
         case STATE_DISCONNECT:
-            lbl_8087F588->fn_804AC96C(0, 1.0f, 1, 0);
+            lbl_8087F588->OpenYesNo(0, 1.0f, 1, 0);
             lbl_8087F588->SetTextLine(lbl_8087F86C->GetText(232), 0);
             lbl_8087F588->fn_804ACD10();
             lbl_8087F588->FreezeTask();
@@ -302,7 +302,7 @@ void D2AMpMenu::SetState(int state) {
         case STATE_MATCH:
             mUnkE0 = 1;
             lbl_8087F580->SetTaskPause(0);
-            lbl_8087F580->fn_804A2F98();
+            lbl_8087F580->Show();
             if (mPrevState == STATE_CONNECT) {
                 lbl_8087F588->OpenNotice(0, 1.0f, 0);
                 lbl_8087F588->fn_804ACD10();
@@ -314,9 +314,9 @@ void D2AMpMenu::SetState(int state) {
                     atn::D2A_Task::Play(mFriendOn[i], 1.0f, 1);
                 }
                 atn::D2A_Task::Play(mProfile, 1.0f, 0);
-                lbl_8087F5A0->fn_804B4678(0, 1.0f, 0);
-                lbl_8087F5A0->fn_804B4700(0);
-                mHasFriend = lbl_8087F628->GetUserData()->fn_8050F5AC(0) != -1;
+                lbl_8087F5A0->PlayMark(0, 1.0f, 0);
+                lbl_8087F5A0->ShowMark(0);
+                mHasFriend = lbl_8087F628->GetUserData()->GetFirstFriend(0) != -1;
                 if (mHasFriend) {
                     mMatchBase->SetVColorRGB("col0006", 255.0f, 255.0f, 255.0f);
                 } else {
@@ -331,7 +331,7 @@ void D2AMpMenu::SetState(int state) {
                 }
             }
             ShowProfile();
-            lbl_8087F5A0->fn_804B47E0(-1, 0);
+            lbl_8087F5A0->SetMarkRank(-1, 0);
             if (lbl_8087F5C4 != 0) {
                 lbl_8087F5C4->DeleteTask();
             }
@@ -354,7 +354,7 @@ void D2AMpMenu::SetState(int state) {
             mConnect->GetVars().SetVariableString("cmd01", lbl_8087F86C->GetText(251));
             mConnect->GetVars().SetVariableString("string0003(1)", lbl_8087F86C->GetText(251));
             atn::D2A_Task::Play(mInfoCancel, 1.0f, 0);
-            fn_804B4150(mMode);
+            SetModeRule(mMode);
             lbl_8087F610->fn_804DB478();
             mCancelTime = 0;
             break;
@@ -364,11 +364,11 @@ void D2AMpMenu::SetState(int state) {
             break;
         case STATE_LOBBY:
             if (lbl_8087F610 != 0) {
-                D2AMpMenuLobby::fn_804BBBA0(this, mPrevState != STATE_PLAY, lbl_8087F610->mPlayedMode);
+                D2AMpMenuLobby::CreateInstance(this, mPrevState != STATE_PLAY, lbl_8087F610->mPlayedMode);
             } else {
-                D2AMpMenuLobby::fn_804BBBA0(this, mPrevState != STATE_PLAY, 0);
+                D2AMpMenuLobby::CreateInstance(this, mPrevState != STATE_PLAY, 0);
             }
-            D2AMpMenuMessageList::fn_804C2FF8(this);
+            D2AMpMenuMessageList::CreateInstance(this);
             break;
         case STATE_RANKING_LOAD:
             mUnkDC = 0;
@@ -378,7 +378,7 @@ void D2AMpMenu::SetState(int state) {
             atn::D2A_Task::Play(mScrollBar, 1.0f, 0);
             mRankingSelect->SetTimer(0.0f);
             mRankingSelect->GetVars().SetVariableString("conf_before", GetMenuText(0, 9000059));
-            fn_804B3EFC(-1, 0, RANKING_ROW_NUM);
+            SetRankingRows(-1, 0, RANKING_ROW_NUM);
             if (mPrevState != STATE_RANKING) {
                 mSideSelect->SetTimer(0.0f);
                 atn::D2A_Task::Play(mSideSelect, 1.0f, 0);
@@ -435,10 +435,10 @@ void D2AMpMenu::ShowProfile() {
     mProfile->GetVars().SetVariableString("string0027(2)(1)", user->GetName());
     atn::swprintf(text, L"%d", exp);
     mProfile->GetVars().SetVariableString("string0008(1)(1)", text);
-    mProfile->GetVars().SetVariableString("string0007(1)(1)", lbl_8087F610->fn_804FA890(exp));
+    mProfile->GetVars().SetVariableString("string0007(1)(1)", lbl_8087F610->GetRankName(exp));
 }
 
-void D2AMpMenu::fn_804B0A78() {
+void D2AMpMenu::EndPrevState() {
     switch (mPrevState) {
     case STATE_QUIT:
     case STATE_DISCONNECT:
@@ -446,7 +446,7 @@ void D2AMpMenu::fn_804B0A78() {
             lbl_8087F588->Close();
             lbl_8087F588->fn_804ACDBC();
         }
-        lbl_8087F5A0->fn_804B4770(-1);
+        lbl_8087F5A0->HideMark(-1);
         break;
     case STATE_RANKING_LOAD:
         atn::D2A_Task::Stop(mConnect);
@@ -458,7 +458,7 @@ void D2AMpMenu::fn_804B0A78() {
             for (unsigned int i = 0; i < FRIEND_ICON_NUM; i++) {
                 atn::D2A_Task::Stop(mFriendOn[i]);
             }
-            lbl_8087F5A0->fn_804B4770(0);
+            lbl_8087F5A0->HideMark(0);
         }
         mTab = 0;
         break;
@@ -476,10 +476,10 @@ void D2AMpMenu::fn_804B0A78() {
             if (lbl_8087F860->mUnk25B8 != 0) {
                 atn::net::UserData* user = lbl_8087F628->GetUserData();
                 if (wcsncmp(user->GetName(), lbl_8087F860->GetText(), 8) != 0) {
-                    user->fn_8050EFD0(lbl_8087F860->GetText(), 0);
+                    user->SetName(lbl_8087F860->GetText(), 0);
                     user->GetSetting()->mExp = 0;
                     user->UpdateCheckSum();
-                    fn_804F7EF4(user, 0x9F0);
+                    SaveUserList(user, 0x9F0);
                 }
             }
             lbl_8087F860->DeleteTask();
@@ -515,9 +515,9 @@ void D2AMpMenu::fn_804B0A78() {
         lbl_8087F610->fn_804E4E78();
         break;
     case STATE_PLAY:
-        MenuCommonTask::fn_804A29C4(this);
+        MenuCommonTask::CreateInstance(this);
         lbl_8087F580->SetTaskPause(0);
-        lbl_8087F580->fn_804A2F98();
+        lbl_8087F580->Show();
         break;
     }
 }
@@ -529,7 +529,7 @@ void D2AMpMenu::LoopExecute() {
     }
     switch (mState) {
     case STATE_TITLE:
-        fn_804B12F8();
+        UpdateTitle();
         break;
     case STATE_QUIT:
         if (!lbl_8087F588->IsClosed()) {
@@ -550,7 +550,7 @@ void D2AMpMenu::LoopExecute() {
         }
         break;
     case STATE_NAME:
-        fn_804B2934();
+        UpdateName();
         break;
     case STATE_FRIEND:
         if (lbl_8087F5B0->GetState() == D2AMpMenuFriend::STATE_END) {
@@ -568,23 +568,23 @@ void D2AMpMenu::LoopExecute() {
         }
         break;
     case STATE_MATCH:
-        fn_804B1528();
+        UpdateMatch();
         break;
     case STATE_PLAY:
         if (Config::instance_->GetKeyInput().Press(52) && lbl_8087F610->fn_804EA524() && lbl_8087F5D4 != 0 &&
-            lbl_8087F5D4->fn_804D65B0() && (lbl_8087F610->mState != MP::STATE_PLAY || lbl_8087F610->GetUnk50C() == 0)) {
+            lbl_8087F5D4->IsEnd() && (lbl_8087F610->mState != MP::STATE_PLAY || lbl_8087F610->GetUnk50C() == 0)) {
             PlaySystemSe(10);
             lbl_8087F5D4->SetState(1);
         }
         break;
     case STATE_RANKING_LOAD:
-        fn_804B1C88();
+        UpdateRankingWait();
         break;
     case STATE_RANKING:
-        fn_804B1E48();
+        UpdateRanking();
         break;
     case STATE_GAME:
-        fn_804B274C();
+        UpdateGame();
         break;
     case STATE_FRIEND_ROOM:
         if (lbl_8087F5B8->GetState() == 5 && lbl_8087F5B8->IsCanceled()) {
@@ -628,7 +628,7 @@ int D2AMpMenu::GetInput(int count) {
     return result;
 }
 
-void D2AMpMenu::fn_804B12F8() {
+void D2AMpMenu::UpdateTitle() {
     if (mFade.IsActive()) {
         if (mFade.IsEnd()) {
             mFade.Clear();
@@ -665,7 +665,7 @@ void D2AMpMenu::fn_804B12F8() {
     }
 }
 
-void D2AMpMenu::fn_804B1528() {
+void D2AMpMenu::UpdateMatch() {
     if (!lbl_8087F588->IsClosed()) {
         if (lbl_8087F588->IsAnswered()) {
             lbl_8087F588->Close();
@@ -687,9 +687,9 @@ void D2AMpMenu::fn_804B1528() {
             width += pos->GetValue(0, 0);
             mProfile->GetVars().SetVariablePos("pos0008(2)", width, 0);
             atn::D2A_Task::Play(mProfile, 1.0f, 0);
-            lbl_8087F5A0->fn_804B4678(0, 1.0f, 0);
-            lbl_8087F5A0->fn_804B4700(0);
-            mHasFriend = lbl_8087F628->GetUserData()->fn_8050F5AC(0) != -1;
+            lbl_8087F5A0->PlayMark(0, 1.0f, 0);
+            lbl_8087F5A0->ShowMark(0);
+            mHasFriend = lbl_8087F628->GetUserData()->GetFirstFriend(0) != -1;
             if (mHasFriend) {
                 mMatchBase->SetVColorRGB("col0006", 255.0f, 255.0f, 255.0f);
             } else {
@@ -727,7 +727,7 @@ void D2AMpMenu::fn_804B1528() {
     }
 }
 
-void D2AMpMenu::fn_804B1C88() {
+void D2AMpMenu::UpdateRankingWait() {
     // The arrows of the ranking flash after they were used.
     for (int i = 0; i < 2; i++) {
         if (mArrowTimes[i] != -1) {
@@ -756,7 +756,7 @@ void D2AMpMenu::fn_804B1C88() {
         }
     }
     if (mUnkDC == 0) {
-        mUnkDC = lbl_8087F610->fn_804E4DD8(mTab, mUnkE0 != 0);
+        mUnkDC = lbl_8087F610->RequestRanking(mTab, mUnkE0 != 0);
         mUnkE0 = 0;
         if (mUnkDC == 0) {
             SetState(STATE_RANKING);
@@ -769,7 +769,7 @@ void D2AMpMenu::fn_804B1C88() {
     }
 }
 
-void D2AMpMenu::fn_804B1E48() {
+void D2AMpMenu::UpdateRanking() {
     char name[64] = {0};
     atn::D2ARect rect;
     atn::Pad* pad = atn::Pad::GetInstance();
@@ -830,14 +830,14 @@ void D2AMpMenu::fn_804B1E48() {
     }
     if (changed) {
         PlaySystemSe(3);
-        if (Ranking::instance_->fn_8050C844(mTab)) {
+        if (Ranking::instance_->CanRequest(mTab)) {
             SetState(STATE_RANKING_LOAD);
         } else {
             mUnkDC = 0;
-            fn_804B3EFC(-1, 0, RANKING_ROW_NUM);
+            SetRankingRows(-1, 0, RANKING_ROW_NUM);
             ReadRanking();
         }
-        fn_804B3C78(tab, mTab, 1);
+        PlayRankingName(tab, mTab, 1);
     } else {
         int top = mRankings[mTab]->mTop;
         if (pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_0) || pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_26)) {
@@ -850,7 +850,7 @@ void D2AMpMenu::fn_804B1E48() {
             }
         }
         if (top != mRankings[mTab]->mTop) {
-            fn_804B3EFC(mTab, mRankings[mTab]->mTop, RANKING_ROW_NUM);
+            SetRankingRows(mTab, mRankings[mTab]->mTop, RANKING_ROW_NUM);
             PlaySystemSe(3);
         }
     }
@@ -880,7 +880,7 @@ void D2AMpMenu::SetMode(int mode, int gameMode) {
     }
 }
 
-void D2AMpMenu::fn_804B274C() {
+void D2AMpMenu::UpdateGame() {
     int input = GetInput(3);
     if (input == 1) {
         int state = STATE_MATCHING;
@@ -901,7 +901,7 @@ void D2AMpMenu::fn_804B274C() {
     }
 }
 
-void D2AMpMenu::fn_804B2934() {
+void D2AMpMenu::UpdateName() {
     switch (mNameState) {
     case 0:
         if (!lbl_8087F588->IsClosed() && lbl_8087F588->IsAnswered()) {
@@ -914,7 +914,7 @@ void D2AMpMenu::fn_804B2934() {
     case 1:
         if (!lbl_8087F588->IsClosed()) {
             if (lbl_8087F588->fn_804AC79C()) {
-                lbl_8087F588->fn_804AC96C(0, 1.0f, 1, 0);
+                lbl_8087F588->OpenYesNo(0, 1.0f, 1, 0);
                 lbl_8087F588->SetTextLine(lbl_8087F1E4->GetText(462), 0);
                 lbl_8087F588->fn_804ACD10();
                 mNameState = 2;
@@ -951,7 +951,7 @@ void D2AMpMenu::DrawCursor(atn::D2A_Task* task) {
         sprintf(name, "top_cursor%d", mCursor + 1);
         atn::D2ARect rect = task->GetRect(name);
         lbl_8087F580->SetCursor(0, 0, &rect, 0);
-        const wchar_t* text = fn_804B424C(mState, mCursor);
+        const wchar_t* text = GetHelpText(mState, mCursor);
         if (wcscmp(text, L"") != 0) {
             lbl_8087F580->SetHelp(text, 0);
         }
@@ -1028,13 +1028,13 @@ void D2AMpMenu::Draw() {
         break;
     case STATE_DISCONNECT:
         lbl_8087F588->MeltTask();
-        fn_804B3494();
+        DrawMatch();
         break;
     case STATE_MATCH:
-        fn_804B3494();
+        DrawMatch();
         break;
     case STATE_RANKING:
-        fn_804B3838();
+        DrawRanking();
         break;
     case STATE_RANKING_LOAD:
         mSideSelect->ClearFlag4();
@@ -1042,7 +1042,7 @@ void D2AMpMenu::Draw() {
         mRankingBase->ClearFlag4();
         mRankingLogo->ClearFlag4();
         mRankingSelect->ClearFlag4();
-        fn_804A4738(mScrollBar, 0, 0, RANKING_ROW_NUM);
+        SetScrollBar(mScrollBar, 0, 0, RANKING_ROW_NUM);
         mRankingBase->GetVars().SetVariableColor("col0005", 125.0f, 0);
         break;
     case STATE_MATCHING:
@@ -1061,7 +1061,7 @@ void D2AMpMenu::Draw() {
         }
         break;
     case STATE_GAME:
-        fn_804B39F8();
+        DrawGame();
         break;
     case STATE_LOBBY:
         if (lbl_8087F5C4 != 0 && lbl_8087F5C4->GetState() < 1) {
@@ -1094,7 +1094,7 @@ void D2AMpMenu::Draw() {
     mFade.Draw();
 }
 
-void D2AMpMenu::fn_804B3494() {
+void D2AMpMenu::DrawMatch() {
     if (!lbl_8087F588->IsClosed() && mState != STATE_DISCONNECT) {
         DrawScreen(100.0f, 0x80000000);
         return;
@@ -1104,10 +1104,10 @@ void D2AMpMenu::fn_804B3494() {
     DrawCursor(mMatchBase);
     mMatchLogo->ClearFlag4();
     mProfile->ClearFlag4();
-    lbl_8087F5A0->fn_804B4700(0);
+    lbl_8087F5A0->ShowMark(0);
     if (lbl_8087F628->IsConnected()) {
-        for (int i = lbl_8087F628->GetUserData()->fn_8050F5AC(0); i != -1;
-             i = lbl_8087F628->GetUserData()->fn_8050F668(0)) {
+        for (int i = lbl_8087F628->GetUserData()->GetFirstFriend(0); i != -1;
+             i = lbl_8087F628->GetUserData()->GetNextFriend(0)) {
             if (lbl_8087F610->fn_804DCA50(i, 1) || lbl_8087F610->fn_804DCA50(i, 0) || lbl_8087F610->fn_804DCA50(i, 2)) {
                 mFriendOn[0]->ClearFlag4();
                 atn::D2ARect rect = mMatchBase->GetRect("friend_online");
@@ -1117,14 +1117,14 @@ void D2AMpMenu::fn_804B3494() {
         }
     }
     atn::D2ARect rect = mProfile->GetRect("rank_null");
-    lbl_8087F5A0->fn_804B49C0(rect, 0);
-    lbl_8087F5A0->fn_804B49E0(user->GetSetting()->mExp, 0);
+    lbl_8087F5A0->SetMarkRect(rect, 0);
+    lbl_8087F5A0->SetRankColor(user->GetSetting()->mExp, 0);
     if (!lbl_8087F588->IsClosed()) {
         return;
     }
 }
 
-void D2AMpMenu::fn_804B3838() {
+void D2AMpMenu::DrawRanking() {
     if (mUnkDC != 0) {
         mSideSelect->ClearFlag4();
         mRankingBase->ClearFlag4();
@@ -1137,18 +1137,18 @@ void D2AMpMenu::fn_804B3838() {
             mRankingList[i]->ClearFlag4();
         }
         lbl_8087F580->SetHelp(lbl_8087F86C->GetText(mTab + 173), 0);
-        fn_804A4738(mScrollBar, mRankings[mTab]->mTop, mRankings[mTab]->mNum, RANKING_ROW_NUM);
+        SetScrollBar(mScrollBar, mRankings[mTab]->mTop, mRankings[mTab]->mNum, RANKING_ROW_NUM);
     }
 }
 
-void D2AMpMenu::fn_804B39F8() {
+void D2AMpMenu::DrawGame() {
     mGameBase->ClearFlag4();
     mGameLogo->ClearFlag4();
     DrawCursor(mGameBase);
     if (lbl_8087F610->fn_804EAA54() == 1) {
         if (lbl_8087F628->IsConnected()) {
-            for (int i = lbl_8087F628->GetUserData()->fn_8050F5AC(0); i != -1;
-                 i = lbl_8087F628->GetUserData()->fn_8050F668(0)) {
+            for (int i = lbl_8087F628->GetUserData()->GetFirstFriend(0); i != -1;
+                 i = lbl_8087F628->GetUserData()->GetNextFriend(0)) {
                 if (lbl_8087F610->fn_804DCA50(i, 2)) {
                     mFriendOn[0]->ClearFlag4();
                     atn::D2ARect rect = mGameBase->GetRect("friend_online1");
@@ -1167,7 +1167,7 @@ void D2AMpMenu::fn_804B39F8() {
     }
 }
 
-void D2AMpMenu::fn_804B3C78(int before, int after, int direction) {
+void D2AMpMenu::PlayRankingName(int before, int after, int direction) {
     wchar_t beforeText[256] = {0};
     wchar_t afterText[256] = {0};
 
@@ -1198,7 +1198,7 @@ void D2AMpMenu::fn_804B3C78(int before, int after, int direction) {
     }
 }
 
-void D2AMpMenu::fn_804B3EFC(int tab, int top, int num) {
+void D2AMpMenu::SetRankingRows(int tab, int top, int num) {
     mOwnRow = -1;
     int row = 0;
     for (int i = top; i < top + num; i++, row++) {
@@ -1222,26 +1222,26 @@ void D2AMpMenu::fn_804B3EFC(int tab, int top, int num) {
     }
 }
 
-void D2AMpMenu::fn_804B4150(int mode) {
-    lbl_8087F610->fn_804EA760(-1, 1);
+void D2AMpMenu::SetModeRule(int mode) {
+    lbl_8087F610->SetScoreLimit(-1, 1);
     if (mode == 3) {
         lbl_8087F610->mMode540 = GAME_MODE_PLAYER;
-        lbl_8087F610->fn_804EA538(9, 1);
+        lbl_8087F610->SetStage(9, 1);
         lbl_8087F610->fn_804EAA6C(8);
         lbl_8087F610->fn_804EA6B4(8, 1);
         lbl_8087F610->fn_804EA814(0, 1);
-        lbl_8087F610->fn_804EA60C(300, 1);
+        lbl_8087F610->SetTimeLimit(300, 1);
     } else if (mode == 2) {
         lbl_8087F610->mMode540 = GAME_MODE_RAID;
-        lbl_8087F610->fn_804EA538(5, 1);
+        lbl_8087F610->SetStage(5, 1);
         lbl_8087F610->fn_804EAA6C(8);
         lbl_8087F610->fn_804EA6B4(8, 1);
         lbl_8087F610->fn_804EA814(1, 1);
-        lbl_8087F610->fn_804EA60C(-1, 1);
+        lbl_8087F610->SetTimeLimit(-1, 1);
     }
 }
 
-const wchar_t* D2AMpMenu::fn_804B424C(int state, int cursor) {
+const wchar_t* D2AMpMenu::GetHelpText(int state, int cursor) {
     int first = 0;
     if (state == STATE_TITLE && cursor == 4) {
         return L"";
@@ -1285,13 +1285,13 @@ D2AMpMenuRankMark::~D2AMpMenuRankMark() {
 
 bool D2AMpMenuRankMark::Query() {
     if (IsChildTaskAllQueried() && !mTable.IsLoading()) {
-        fn_804B4400();
+        ReadRankMarkTable();
         return true;
     }
     return false;
 }
 
-void D2AMpMenuRankMark::fn_804B4400() {
+void D2AMpMenuRankMark::ReadRankMarkTable() {
     int i;
     int num = 0;
     atn::Csv csv(mTable.GetBuffer(), mTable.GetSize());
@@ -1328,7 +1328,7 @@ void D2AMpMenuRankMark::fn_804B4400() {
     }
 }
 
-void D2AMpMenuRankMark::fn_804B4678(int index, float step, int loop) {
+void D2AMpMenuRankMark::PlayMark(int index, float step, int loop) {
     for (int i = 0; i < MARK_NUM; i++) {
         if (index == -1 || i == index) {
             atn::D2A_Task::Play(mMarks[i], step, loop);
@@ -1336,7 +1336,7 @@ void D2AMpMenuRankMark::fn_804B4678(int index, float step, int loop) {
     }
 }
 
-void D2AMpMenuRankMark::fn_804B4700(int index) {
+void D2AMpMenuRankMark::ShowMark(int index) {
     for (int i = 0; i < MARK_NUM; i++) {
         if (index == -1 || i == index) {
             mMarks[i]->ClearFlag4();
@@ -1344,7 +1344,7 @@ void D2AMpMenuRankMark::fn_804B4700(int index) {
     }
 }
 
-void D2AMpMenuRankMark::fn_804B4770(int index) {
+void D2AMpMenuRankMark::HideMark(int index) {
     for (int i = 0; i < MARK_NUM; i++) {
         if (index == -1 || i == index) {
             mMarks[i]->SetFlag4();
@@ -1352,7 +1352,7 @@ void D2AMpMenuRankMark::fn_804B4770(int index) {
     }
 }
 
-void D2AMpMenuRankMark::fn_804B47E0(int exp, int index) {
+void D2AMpMenuRankMark::SetMarkRank(int exp, int index) {
     if (exp < 0) {
         exp = lbl_8087F628->GetUserData()->GetSetting()->mExp;
     }
@@ -1376,11 +1376,11 @@ void D2AMpMenuRankMark::fn_804B47E0(int exp, int index) {
     }
 }
 
-void D2AMpMenuRankMark::fn_804B49C0(atn::D2ARect rect, int index) {
+void D2AMpMenuRankMark::SetMarkRect(atn::D2ARect rect, int index) {
     mMarks[index]->SetVRect("pos0026(1)", rect);
 }
 
-void D2AMpMenuRankMark::fn_804B49E0(int exp, int index) {
+void D2AMpMenuRankMark::SetRankColor(int exp, int index) {
     unsigned int rank = lbl_8087F610->mRankMarkTable.FindRankByPoint(exp)->mNo;
     if (rank >= mRanks.size()) {
         rank = mRanks.size() - 1;

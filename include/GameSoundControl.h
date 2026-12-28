@@ -46,8 +46,8 @@ public:
     atn::static_vector<BgmPosition, 4> mUnk64;  // +0x64, 0x803CDA38
 };
 
-unsigned int fn_803CE148();
-unsigned int fn_803CE154();
+unsigned int GetBootSoundHeapSize();  // 0x803CE148, name descriptive
+unsigned int GetGameSoundHeapSize();  // 0x803CE154, name descriptive
 int fn_803CE160(int mapType, int mapId, int mapSubId);
 int fn_803CE278(int mapType, int mapId, int mapSubId);
 

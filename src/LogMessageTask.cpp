@@ -156,7 +156,7 @@ void LogMessageTask::fn_8047961C(const wchar_t* text, int color, int b, int c) {
     }
 
     std::wstring str(text);
-    fn_803B3D2C(str);
+    ReplaceTextValues(str);
     LogMessage msg;
     msg.mText = str.c_str();
     msg.mColor = color;

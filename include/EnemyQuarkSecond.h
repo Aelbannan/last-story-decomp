@@ -58,45 +58,45 @@ public:
     virtual atn::Vector3 GetKagenuiTargetPosition(const CharaTask* a) const;  // slot 52 0x80344E88
     virtual float GetKagenuiCameraAddScale() const;       // slot 53 0x80345154
 
-    static void fn_80338D14(std::vector<int>& table, atn::Csv& csv);  // reads numbers up to the first 0
-    void fn_8033A7A0();                            // chooses the next action
-    void fn_8033AB88();                            // moves the collision capsule in front of the character
-    void fn_8033C000();                            // walks
-    void fn_8033C3D8();                            // follows the target
-    void fn_8033C490();                            // laser
-    void fn_8033D040();                            // shock wave
-    void fn_8033D750();                            // attack with the sword
-    void fn_8033DB8C();                            // burst
-    void fn_8033E058();                            // pierce
-    void fn_8033E8D4(int isHorizontal, const atn::Vector3& target, float height);  // jumps to a position
-    void fn_8033EF90();                            // homing swords
-    void fn_8033F7FC();                            // rain of bullets
-    void fn_803402C0(Bullet* bullet, const atn::Vector3& position);  // draws a bullet in
-    void fn_803405C0();                            // takes the bullets of the players and throws them back
+    static void ReadNumbers(std::vector<int>& table, atn::Csv& csv);  // 0x80338D14, name descriptive: reads numbers up to the first 0
+    void SelectAction();                           // 0x8033A7A0, name descriptive: chooses the next action
+    void UpdateColliCapsule();                     // 0x8033AB88, name descriptive: moves the collision capsule in front of the character
+    void UpdateMove();                             // 0x8033C000, name descriptive: walks
+    void UpdateFollow();                           // 0x8033C3D8, name descriptive: follows the target
+    void UpdateLaser();                            // 0x8033C490, name descriptive: laser
+    void UpdateShockWave();                        // 0x8033D040, name descriptive: shock wave
+    void UpdateSwordAttack();                      // 0x8033D750, name descriptive: attack with the sword
+    void UpdateBurst();                            // 0x8033DB8C, name descriptive: burst
+    void UpdatePierce();                           // 0x8033E058, name descriptive: pierce
+    void StartJumpTo(int isHorizontal, const atn::Vector3& target, float height);  // 0x8033E8D4, name descriptive: jumps to a position
+    void UpdateHomingSword();                      // 0x8033EF90, name descriptive: homing swords
+    void UpdateBulletRain();                       // 0x8033F7FC, name descriptive: rain of bullets
+    void DrawInBullet(Bullet* bullet, const atn::Vector3& position);  // 0x803402C0, name descriptive: draws a bullet in
+    void UpdateGatheringBurst();  // 0x803405C0, name descriptive: takes the bullets of the players and throws them back
     void fn_80340E54();
-    void fn_8034100C();                            // is down
-    void fn_803412AC();                            // end of the battle
-    void fn_80341BEC();                            // barrier
+    void UpdateDown();                             // 0x8034100C, name descriptive: is down
+    void UpdateEnd();                              // 0x803412AC, name descriptive: end of the battle
+    void UpdateBarrier();                          // 0x80341BEC, name descriptive: barrier
     void ResetAction();                            // 0x80341E14, name descriptive: clears the state of the action
     void StartWait();                              // 0x80341EE4, name descriptive: waits for the next action
-    void fn_80342004();                            // these start the actions 6 to 10 and 14 to 16 and 11
-    void fn_8034228C();
-    void fn_80342674();
-    void fn_80342BC8();
-    void fn_80342FB4();
-    void fn_8034315C();
-    void fn_803435B8();
-    void fn_80343B0C();
-    void fn_80344060();
-    void fn_803441AC();                            // the shock wave grows
+    void StartAction6();                           // 0x80342004, name descriptive: these start the actions 6 to 10 and 14 to 16 and 11
+    void StartAction7();  // 0x8034228C, name descriptive
+    void StartAction8();  // 0x80342674, name descriptive
+    void StartAction9();  // 0x80342BC8, name descriptive
+    void StartAction10();  // 0x80342FB4, name descriptive
+    void StartAction14();  // 0x8034315C, name descriptive
+    void StartAction15();  // 0x803435B8, name descriptive
+    void StartAction16();  // 0x80343B0C, name descriptive
+    void StartAction11();  // 0x80344060, name descriptive
+    void UpdateShockWaveHit();  // 0x803441AC, name descriptive: the shock wave grows
     void StartMotion(int motionNo, int loop, float speed);  // 0x8034441C, name descriptive
-    void fn_80344454(int damage, float range, float angle, int isBreak);  // damages the gimmicks near this character
-    bool fn_803446BC(const atn::Vector3& position) const;  // is the position far from the middle of the room
-    void fn_8034472C(int flag, int value);         // sets a local flag that is not set
-    void fn_80344780();                            // debug menu
-    void fn_803449AC();                            // hate of the players
-    void fn_80344BB4();                            // gives the camera back
-    void fn_80344DF4();                            // starts the appearance
+    void DamageGimmicks(int damage, float range, float angle, int isBreak);  // 0x80344454, name descriptive: damages the gimmicks near this character
+    bool IsFarFromRoomCenter(const atn::Vector3& position) const;  // 0x803446BC, name descriptive: is the position far from the middle of the room
+    void SetLocalFlagOnce(int flag, int value);    // 0x8034472C, name descriptive: sets a local flag that is not set
+    void CreateMindows();                          // 0x80344780, name descriptive: debug menu
+    void UpdateHate();                             // 0x803449AC, name descriptive: hate of the players
+    void ReleaseCamera();                          // 0x80344BB4, name descriptive: gives the camera back
+    void StartAppearance();                        // 0x80344DF4, name descriptive: starts the appearance
 
     // Inlined, the names are descriptive.
     bool IsMotionFrame(float frame) const;

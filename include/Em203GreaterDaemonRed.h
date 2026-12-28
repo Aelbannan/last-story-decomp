@@ -61,35 +61,35 @@ public:
     virtual void vfunc60();                               // slot 60 0x802959EC, new
 
     // Methods, by address. Real names are not known.
-    void fn_802953C8();                    // turns to the target, 3 degrees per frame
-    void fn_80296268();                    // chooses the next action in the air
-    void fn_80296B8C(int force);           // chooses the next action on the ground
+    void TurnToTarget();                   // 0x802953C8, name descriptive: turns to the target, 3 degrees per frame
+    void SelectAirAction();                // 0x80296268, name descriptive: chooses the next action in the air
+    void SelectGroundAction(int force);    // 0x80296B8C, name descriptive: chooses the next action on the ground
     void MoveToPoint();  // inlined in 0x80296DB8, the name is descriptive
-    void fn_80296DB8();                    // mode 6 and 7: flies to mNextHoverPoint
+    void UpdateFly();  // 0x80296DB8, name descriptive: mode 6 and 7: flies to mNextHoverPoint
     void SetMoveDistance(const atn::Vector3& a) { mMoveDistance = a; }  // inlined in 0x802956D8
-    void fn_80297114();                    // mode 8: flare
-    void fn_80297474();                    // mode 9: laser
-    void fn_8029795C();                    // mode 10: thunderbolts
-    void fn_80298580();                    // mode 11: tackle
-    void fn_80298850();                    // mode 14: claw
-    void fn_80298B10();                    // mode 15: turn on the ground
-    void fn_80298E98();                    // mode 16: breath
-    void fn_80299134();                    // mode 13: takes off
+    void UpdateFlare();                    // 0x80297114, name descriptive: mode 8: flare
+    void UpdateLaser();                    // 0x80297474, name descriptive: mode 9: laser
+    void UpdateThunderbolt();              // 0x8029795C, name descriptive: mode 10: thunderbolts
+    void UpdateTackle();                   // 0x80298580, name descriptive: mode 11: tackle
+    void UpdateClaw();                     // 0x80298850, name descriptive: mode 14: claw
+    void UpdateGroundTurn();               // 0x80298B10, name descriptive: mode 15: turn on the ground
+    void UpdateBreath();                   // 0x80298E98, name descriptive: mode 16: breath
+    void UpdateTakeOff();                  // 0x80299134, name descriptive: mode 13: takes off
     void fn_802992F8();                    // mode 17
-    void fn_802995D4();                    // mode 19: damage on the ground
-    void fn_802997B8();                    // mode 20: damage in the air
-    void fn_80299A7C();                    // mode 21: turn before the thunderbolts
-    void fn_8029A0A8();                    // mode 23: special attack of a player
-    void fn_8029A674(int type);            // starts mode 6 or 7
-    void fn_8029A788();                    // starts the tackle
-    void fn_8029A928();                    // starts the claw
-    void fn_8029AC1C();                    // starts the turn on the ground
-    void fn_8029AF6C();                    // starts the breath
-    void fn_8029B24C();                    // starts the turn before the thunderbolts
-    void fn_8029B59C();                    // starts the death
-    int fn_8029B704();                     // moves the breath on, 1 at the end
-    void fn_8029BE7C();                    // shoots one laser at every player
-    int fn_8029C564(int arg0);             // finds the hover point nearest to the enemy
+    void UpdateGroundDamage();             // 0x802995D4, name descriptive: mode 19: damage on the ground
+    void UpdateAirDamage();                // 0x802997B8, name descriptive: mode 20: damage in the air
+    void UpdateThunderboltTurn();          // 0x80299A7C, name descriptive: mode 21: turn before the thunderbolts
+    void UpdateSpecialAttacked();          // 0x8029A0A8, name descriptive: mode 23: special attack of a player
+    void StartFly(int type);               // 0x8029A674, name descriptive: starts mode 6 or 7
+    void StartTackle();                    // 0x8029A788, name descriptive: starts the tackle
+    void StartClaw();                      // 0x8029A928, name descriptive: starts the claw
+    void StartGroundTurn();                // 0x8029AC1C, name descriptive: starts the turn on the ground
+    void StartBreath();                    // 0x8029AF6C, name descriptive: starts the breath
+    void StartThunderboltTurn();           // 0x8029B24C, name descriptive: starts the turn before the thunderbolts
+    void StartDeath();                     // 0x8029B59C, name descriptive: starts the death
+    int UpdateBreathBullet();              // 0x8029B704, name descriptive: moves the breath on, 1 at the end
+    void ShootLasers();                    // 0x8029BE7C, name descriptive: shoots one laser at every player
+    int FindNearHoverPoint(int arg0);      // 0x8029C564, name descriptive: finds the hover point nearest to the enemy
     void SetMindows();                     // removed by the linker, see the source
 
     // Inlined at every use, names descriptive.

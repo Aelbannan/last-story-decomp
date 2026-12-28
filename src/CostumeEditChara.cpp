@@ -53,11 +53,11 @@ bool CostumeEditChara::Query() {
                 (atn::RenderManager::instance_->GetCamera().GetPosition() - atn::GetTranslation(mUnk50))
                     .GetSquareLength());
             mUnk48->mModel.CalcMatrixStack(0);
-            mUnk48->fn_80147A18(0);
+            mUnk48->SetBrightness(0);
             mUnk48->ClearUpperRandomMotion();
             mUnk48->ClearTwist();
             mUnk48->mSightControl.ClearTarget(1.0f);
-            mUnk48->mSightControl.fn_80129A6C();
+            mUnk48->mSightControl.Update();
         }
         if (mUnk474 != 0) {
             mUnk474->SetTaskPause(0);
@@ -89,12 +89,12 @@ void CostumeEditChara::LoopExecute() {
             mUnkA4.SetMatrix(mUnk50);
             mUnkA4.CalcMatrixStack(0);
         }
-        if (!fn_801E91B4() || mUnk478 == 0) {
-            mUnk48->fn_8016E800(0);
+        if (!IsAtTarget() || mUnk478 == 0) {
+            mUnk48->SetProtectorVisible(0);
         }
     }
     if (mUnk474 != 0) {
-        if (fn_801E91B4() && mUnk478 != 0) {
+        if (IsAtTarget() && mUnk478 != 0) {
             mUnk474->SetStep(2.0f);
         } else {
             mUnk474->SetStep(-2.0f);
@@ -107,7 +107,7 @@ void CostumeEditChara::LoopExecute() {
         mUnk474->SetVariablePos("BasePos", screen.y + ofs.y, 1);
         mUnk474->SetVariablePos("BasePos", scl.x, 2);
         mUnk474->SetVariablePos("BasePos", scl.y, 3);
-        fn_804A4CE4(mUnk474, mUnk4C, 4, 2);
+        SetFaceTexture(mUnk474, mUnk4C, 4, 2);
         if (!mUnkA4.IsLoading()) {
             atn::Matrix3x4 mtx;
             mtx.SetIdentity();
@@ -133,7 +133,7 @@ void CostumeEditChara::Draw() {
             for (unsigned int i = 0; i < 8; i++) {
                 Protector* part = parts[i];
                 if (part != 0 && mUnk48->IsPartVisible(i)) {
-                    part->fn_80565F38();
+                    part->DrawModel();
                 }
             }
             for (unsigned int i = 0; i < 4; i++) {
@@ -162,20 +162,20 @@ void CostumeEditChara::SetMoveTarget(atn::Vector3 position) {
     mMoveTarget = position;
 }
 
-void CostumeEditChara::fn_801E917C(atn::Vector3 position) {
+void CostumeEditChara::SetPosition(atn::Vector3 position) {
     mUnk488 = position;
     mMoveTarget = position;
 }
 
-void CostumeEditChara::fn_801E91A0(atn::Vector3 rotation) {
+void CostumeEditChara::SetRotation(atn::Vector3 rotation) {
     mUnk8C = rotation;
 }
 
-bool CostumeEditChara::fn_801E91B4() {
+bool CostumeEditChara::IsAtTarget() {
     return (mUnk488 - mMoveTarget).GetSquareLength() < 900.0f;
 }
 
-void CostumeEditChara::fn_801E9218(atn::Vector3 rotation, atn::Vector3 scale) {
+void CostumeEditChara::Show(atn::Vector3 rotation, atn::Vector3 scale) {
     SetTaskPause(0);
     if (mUnk48 != 0) {
         mUnk8C = rotation;
@@ -187,7 +187,7 @@ void CostumeEditChara::fn_801E9218(atn::Vector3 rotation, atn::Vector3 scale) {
     }
 }
 
-void CostumeEditChara::fn_801E92D4(atn::Vector3 target, atn::Vector3 position) {
+void CostumeEditChara::StartWalk(atn::Vector3 target, atn::Vector3 position) {
     SetTaskPause(0);
     MeltTask();
     SetUnk488(target);

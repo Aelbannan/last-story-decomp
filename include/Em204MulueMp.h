@@ -49,20 +49,20 @@ public:
     virtual void GetSyncState(SyncState* state);          // slot 66 0x802B7230
     virtual void SetSyncState(const SyncState* state);    // slot 67 0x802B725C
 
-    void fn_802B43C8();                      // moves the character
-    void fn_802B475C();                      // chooses the next kind of attack
-    void fn_802B4B08();                      // moves the capsules to their nodes
-    void fn_802B52D8();                      // action mode 8, press
-    void fn_802B55B0(int fire, int arg);     // stings at every player
-    void fn_802B596C();                      // action mode 12, spin with ice
-    void fn_802B5DA4();                      // action mode 13, spin tackle
-    void fn_802B6104();                      // action mode 14, spin tackle and then ice or fire
-    void fn_802B6928();                      // starts action mode 7, bite
-    void fn_802B69C0();                      // starts action mode 8
-    void fn_802B6A5C(int next);              // starts action mode 9, before a spin
-    void fn_802B6AF8(int arg);               // starts action mode 10
-    void fn_802B6C64();                      // starts action mode 16, turn
-    void fn_802B6F80();                      // starts the attack of mAttackType
+    void UpdateMove();                       // 0x802B43C8, name descriptive: moves the character
+    void SelectAction();                     // 0x802B475C, name descriptive: chooses the next kind of attack
+    void UpdatePartsColli();                 // 0x802B4B08, name descriptive: moves the capsules to their nodes
+    void UpdatePress();                      // 0x802B52D8, name descriptive: action mode 8, press
+    void ShootStings(int fire, int arg);     // 0x802B55B0, name descriptive: stings at every player
+    void UpdateIceSpin();                    // 0x802B596C, name descriptive: action mode 12, spin with ice
+    void UpdateSpinTackle();                 // 0x802B5DA4, name descriptive: action mode 13, spin tackle
+    void UpdateSpinTackleShoot();            // 0x802B6104, name descriptive: action mode 14, spin tackle and then ice or fire
+    void StartBite();                        // 0x802B6928, name descriptive: starts action mode 7, bite
+    void StartPress();                       // 0x802B69C0, name descriptive: starts action mode 8
+    void StartBeforeSpin(int next);          // 0x802B6A5C, name descriptive: starts action mode 9, before a spin
+    void StartAction10(int arg);             // 0x802B6AF8, name descriptive: starts action mode 10
+    void StartTurn();                        // 0x802B6C64, name descriptive: starts action mode 16, turn
+    void StartSelectedAction();              // 0x802B6F80, name descriptive: starts the attack of mAttackType
 
     // Inlined, names descriptive.
     void SetCapsuleEnable(int enable);

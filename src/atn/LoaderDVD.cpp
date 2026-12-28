@@ -252,11 +252,11 @@ void LoaderDVD::fn_8046BF88() {
     }
 }
 
-void Loader::fn_8046C1C8() {
+void Loader::UpdateDVD() {
     LoaderDVD::GetInstance()->Update();
 }
 
-void Loader::fn_8046C2D4(PackFile* pack, LoadCore* core, const char* name, int index) {
+void Loader::LoadFromPack(PackFile* pack, LoadCore* core, const char* name, int index) {
     pack->GetEntry(index);
     int size = pack->GetEntry(index)->mSize;
     int compressedSize = pack->GetEntry(index)->mCompressedSize;
@@ -285,7 +285,7 @@ void Loader::fn_8046C2D4(PackFile* pack, LoadCore* core, const char* name, int i
     }
 }
 
-bool Loader::fn_8046C3FC(LoadCore* core) {
+bool Loader::LoadFromDVD(LoadCore* core) {
     const char* name = core->GetName();
     int index = -1;
     int size = 0;
@@ -298,18 +298,18 @@ bool Loader::fn_8046C3FC(LoadCore* core) {
     }
     if (usePack) {
         for (std::list<PackFile*>::iterator it = mPreloadPacks.begin(); it != mPreloadPacks.end(); ++it) {
-            int packIndex = (*it)->fn_8046FBB0(name);
+            int packIndex = (*it)->FindEntry(name);
             if (packIndex == -1) {
                 continue;
             }
             if (!(*it)->IsLoaded()) {
-                if (!(*it)->fn_80470264()) {
+                if (!(*it)->IsLoading()) {
                     continue;
                 }
                 mWaitFiles.push_front(PreloadWaitFile(*it, core, name, packIndex));
                 return true;
             }
-            fn_8046C2D4(*it, core, name, packIndex);
+            LoadFromPack(*it, core, name, packIndex);
             return true;
         }
     }
@@ -317,7 +317,7 @@ bool Loader::fn_8046C3FC(LoadCore* core) {
     LoaderDVD::Queue* queue = new (MEMORY_TAG_2, "", "", 0) LoaderDVD::Queue(core);
     if (mDiscFirst == 0) {
         for (std::list<PackFile*>::iterator it = mFileSystemPacks.begin(); it != mFileSystemPacks.end(); ++it) {
-            index = (*it)->fn_8046FBB0(name);
+            index = (*it)->FindEntry(name);
             if (index != -1) {
                 queue->mEntryNum = (*it)->mEntryNum;
                 offset = (*it)->GetEntry(index)->mOffset;
@@ -336,7 +336,7 @@ bool Loader::fn_8046C3FC(LoadCore* core) {
         if (queue->mEntryNum == -1) {
             if (mDiscFirst != 0) {
                 for (std::list<PackFile*>::iterator it = mFileSystemPacks.begin(); it != mFileSystemPacks.end(); ++it) {
-                    index = (*it)->fn_8046FBB0(name);
+                    index = (*it)->FindEntry(name);
                     if (index != -1) {
                         queue->mEntryNum = (*it)->mEntryNum;
                         offset = (*it)->GetEntry(index)->mOffset;
@@ -385,10 +385,10 @@ bool Loader::fn_8046C3FC(LoadCore* core) {
     return true;
 }
 
-void Loader::fn_8046CBB0() {
+void Loader::InitDVD() {
     mUnk4044 = 0;
 }
 
-void Loader::fn_8046CBBC() {}
+void Loader::ShutdownDVD() {}
 
 }  // namespace atn

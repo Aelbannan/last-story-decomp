@@ -153,7 +153,7 @@ int ControlDropDown::VFunc01() {
                     if (scene != 0) {
                         int pointNo = scene->FindMovePoint(mOwner->mPosition, 0, 0, 0, -1.0f, 0);
                         if (pointNo > 0) {
-                            mOwner->SetPosition(scene->fn_803C11A4(pointNo));
+                            mOwner->SetPosition(scene->GetRandomMovePosition(pointNo));
                         }
                     }
                 }

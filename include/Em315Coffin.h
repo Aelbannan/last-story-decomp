@@ -134,10 +134,10 @@ public:
     virtual void vfunc64();                               // slot 64 0x80314BD8
     virtual int vfunc65(AttackInfo& info);                // slot 65 0x80313FC8
 
-    void fn_80313AAC(const char* data, unsigned int size);  // reads the parameters
-    void fn_80315654();                                     // moves the collision capsule
-    void fn_80315964();                                     // starts the effects of the ray
-    void fn_80315FE0();                                     // stops them
+    void ReadParameter(const char* data, unsigned int size);  // 0x80313AAC, name descriptive: reads the parameters
+    void UpdateColliCapsule();                              // 0x80315654, name descriptive: moves the collision capsule
+    void StartRayEffect();                                  // 0x80315964, name descriptive: starts the effects of the ray
+    void StopRayEffect();                                   // 0x80315FE0, name descriptive: stops them
 
     AiParam mCoffinAiParam;         // +0x14D4, copy of the parameters of its type (0x80313690)
     atn::EfpFile mBs023aEfp;        // +0x1564, constructed at 0x80313578

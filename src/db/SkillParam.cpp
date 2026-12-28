@@ -20,7 +20,7 @@ static wchar_t* sSkillText;
 
 }  // namespace db
 
-void fn_8021996C() {
+void LoadSkillParam() {
     unsigned int size = 0;
     char* data = atn::FileReadBuffer("/boot/skill_param.csv", size, false);
     atn::Csv csv(data, size);
@@ -49,7 +49,7 @@ void fn_8021996C() {
     while (csv.NextLine()) {
         db::Skill& skill = db::sSkills[index];
         skill.mKind = 0;
-        skill.fn_80219F84(csv, version, db::sSkillBuffer, db::sSkillText, bufferSize, textSize);
+        skill.ReadParam(csv, version, db::sSkillBuffer, db::sSkillText, bufferSize, textSize);
         skill.mMPCost = atoi(csv.GetNextCell());
         skill.mCastTime = atoi(csv.GetNextCell());
         if (strcmp(csv.GetNextCell(), "") == 0) {
@@ -65,10 +65,10 @@ void fn_8021996C() {
         index++;
     }
     atn::FileFreeBuffer(data, false);
-    fn_80219C30();
+    LoadSkillParamText();
 }
 
-void fn_80219C30() {
+void LoadSkillParamText() {
     if (db::sSkills == 0) {
         return;
     }
@@ -84,7 +84,7 @@ void fn_80219C30() {
     int textSize = 0;
     while (csv.NextLine()) {
         if (wcscmp(csv.GetNextCell(), L"") != 0) {
-            db::SkillBase::fn_80219F1C(csv, bufferSize, textSize);
+            db::SkillBase::CountTextSize(csv, bufferSize, textSize);
         }
     }
     db::sSkillText = new (MEMORY_TAG_1, "", "", 0) wchar_t[textSize];
@@ -97,7 +97,7 @@ void fn_80219C30() {
     while (csv.NextLine()) {
         const wchar_t* cell = csv.GetNextCell();
         if (*cell != 0 && *cell != L'#') {
-            db::sSkills[index].fn_8021A5F8(csv, 0, db::sSkillBuffer, db::sSkillText, bufferSize, textSize);
+            db::sSkills[index].ReadText(csv, 0, db::sSkillBuffer, db::sSkillText, bufferSize, textSize);
             index++;
         }
     }

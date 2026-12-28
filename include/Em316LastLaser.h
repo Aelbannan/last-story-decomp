@@ -66,10 +66,10 @@ public:
     virtual void vfunc57();                               // slot 57 0x8031C894
 
     // Names unknown, those of the inline functions are descriptive.
-    void fn_8031CA30();  // mode 8: the laser follows the target
-    void fn_8031D27C();  // clears the counters and gets a new hit id
-    void fn_8031D2BC();  // back to mode 0
-    void fn_8031D350();  // starts mode 8
+    void UpdateLaser();  // 0x8031CA30, name descriptive: mode 8: the laser follows the target
+    void ClearCounter();  // 0x8031D27C, name descriptive: clears the counters and gets a new hit id
+    void StartDefaultMode();  // 0x8031D2BC, name descriptive: back to mode 0
+    void StartLaser();   // 0x8031D350, name descriptive: starts mode 8
     atn::Vector3 GetNodePosition(CharaTask* chara, const char* nodeName);
     float GetDistance(CharaTask* chara, const char* nodeName);
     void UpdateColliCapsule();

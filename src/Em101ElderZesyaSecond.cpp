@@ -202,14 +202,14 @@ void Em101ElderZesyaSecond::LoopExecute() {
                 }
                 break;
             case 7:
-                fn_8025BD1C();
+                UpdateCharge();
                 break;
             case 8:
-                fn_8025BF58();
+                UpdateExplosion();
                 break;
             case 10:
                 if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
-                    fn_8025C460();
+                    AppearAtOtherPoint();
                 }
                 break;
             case 11:
@@ -238,7 +238,7 @@ void Em101ElderZesyaSecond::LoopExecute() {
                 } else {
                     SetControlMode(3);
                 }
-                fn_8025B9EC();
+                UpdateMove();
                 if (mCtrlMode != 6) {
                     if (mNearPlayerCount >= mWarpCount) {
                         mNearPlayerCount = 0;
@@ -254,10 +254,10 @@ void Em101ElderZesyaSecond::LoopExecute() {
                     } else if (mTarget != 0) {
                         int index = 1;
                         SkillEffectManager* manager = SkillEffectManager::instance_;
-                        if (manager->fn_8059C6E0(db::GetSkill(mSkillIds[1]), this)) {
+                        if (manager->HasEffect(db::GetSkill(mSkillIds[1]), this)) {
                             index = 0;
                         }
-                        fn_8025C29C(index);
+                        StartSkillCharge(index);
                     }
                 }
                 break;
@@ -312,7 +312,7 @@ void Em101ElderZesyaSecond::Damaged(AttackInfo& info, int a) {
                     }
                     mUnk15D0 = 0;
                 }
-                fn_8025C624();
+                StartBarrierBreak();
                 return;
             }
         }
@@ -333,7 +333,7 @@ void Em101ElderZesyaSecond::Damaged(AttackInfo& info, int a) {
         if (info.mAttacker != 0 && info.mAttacker->mType != 0) {
             info.mUnk10 *= 0.0f;
         }
-        fn_80151448(info);
+        ApplyDamage(info);
         DamagedSub(info);
     }
 }
@@ -373,7 +373,7 @@ void Em101ElderZesyaSecond::DamagedSub(AttackInfo& info) {
     }
 }
 
-void Em101ElderZesyaSecond::fn_8025B9EC() {
+void Em101ElderZesyaSecond::UpdateMove() {
     atn::Vector3 direction(mRotation);
     float power = 0.0f;
     float speed = 1.0f;
@@ -394,7 +394,7 @@ void Em101ElderZesyaSecond::fn_8025B9EC() {
     fn_8013CB68(power, direction, mMoveSpeed * speed, 1);
 }
 
-void Em101ElderZesyaSecond::fn_8025BD1C() {
+void Em101ElderZesyaSecond::UpdateCharge() {
     bool isEnd = false;
     mSkill = db::GetSkill(mSkillIds[mSkillIndex]);
     mChantTime = mSkill->mCastTime;
@@ -437,7 +437,7 @@ void Em101ElderZesyaSecond::fn_8025BD1C() {
     }
 }
 
-void Em101ElderZesyaSecond::fn_8025BF58() {
+void Em101ElderZesyaSecond::UpdateExplosion() {
     mSkill = db::GetSkill(mSkillIds[mSkillIndex]);
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
         atn::EffectManager::instance_->GroupClear(this, 1000, 1);
@@ -467,7 +467,7 @@ void Em101ElderZesyaSecond::fn_8025BF58() {
     }
 }
 
-void Em101ElderZesyaSecond::fn_8025C29C(int index) {
+void Em101ElderZesyaSecond::StartSkillCharge(int index) {
     ResetAction();
     mActionMode = 7;
     SetControlMode(6);
@@ -488,7 +488,7 @@ void Em101ElderZesyaSecond::fn_8025C29C(int index) {
     }
 }
 
-void Em101ElderZesyaSecond::fn_8025C460() {
+void Em101ElderZesyaSecond::AppearAtOtherPoint() {
     ResetAction();
     mActionMode = 11;
     SetControlMode(3);
@@ -496,7 +496,7 @@ void Em101ElderZesyaSecond::fn_8025C460() {
     mModel.mMotionSets[0].mWeight = 1.0f;
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 0x1EA, 0.0f, 0, 0, 0.1f, 1);
-    fn_8025C7A8(mWarpPosition, mWarpRotationY);
+    SelectFarPoint(mWarpPosition, mWarpRotationY);
     atn::ColliEntry entry;
     mPosition = mWarpPosition;
     atn::Vector3 end = atn::Vector3(0.0f, -100.0f, 0.0f) + mWarpPosition;
@@ -508,7 +508,7 @@ void Em101ElderZesyaSecond::fn_8025C460() {
     atn::EffectManager::instance_->PlayEfp(mBs007aEfp, &mModel, 1.0f);
 }
 
-void Em101ElderZesyaSecond::fn_8025C624() {
+void Em101ElderZesyaSecond::StartBarrierBreak() {
     mBarrierActive = 0;
     atn::EffectManager::instance_->GroupClear(this, 1001, 0);
     atn::EffectManager::instance_->GroupClear(this, 1002, 0);
@@ -526,7 +526,7 @@ void Em101ElderZesyaSecond::fn_8025C624() {
     }
 }
 
-int Em101ElderZesyaSecond::fn_8025C7A8(atn::Vector3& position, float& angle) {
+int Em101ElderZesyaSecond::SelectFarPoint(atn::Vector3& position, float& angle) {
     if (mWarpPoint.size() == 0) {
         return 0;
     }

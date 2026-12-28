@@ -19,7 +19,7 @@ namespace MP {
 class D2AMpMenuMessageList : public atn::Task {
 public:
     static D2AMpMenuMessageList* GetInstance() { return lbl_8087F5D4; }  // 0x804D5FCC, weak
-    static D2AMpMenuMessageList* fn_804C2FF8(atn::Task* parent);  // 0x804C2FF8: creates the instance when needed
+    static D2AMpMenuMessageList* CreateInstance(atn::Task* parent);  // 0x804C2FF8, name descriptive: creates the instance when needed
 
     explicit D2AMpMenuMessageList(atn::Task* parent);  // 0x804C3060
     virtual ~D2AMpMenuMessageList();                   // slot 0, 0x804C319C
@@ -39,14 +39,14 @@ public:
     };
 
     void SetState(int state);      // 0x804C35F0, name descriptive: next state
-    void fn_804C38C0(int enable);  // 0x804C38C0: shows or hides the help for the buttons
-    int fn_804C4150(int count);    // 0x804C4150: moves the cursor, 1 for the A button, 2 for B
-    void fn_804C4530();            // 0x804C4530: input of the list
-    void fn_804C50C0();            // 0x804C50C0: draws the list
-    void fn_804C5638();            // 0x804C5638
+    void ShowButtonHelp(int enable);  // 0x804C38C0, name descriptive: shows or hides the help for the buttons
+    int MoveCursor(int count);     // 0x804C4150, name descriptive: moves the cursor, 1 for the A button, 2 for B
+    void UpdateList();             // 0x804C4530, name descriptive: input of the list
+    void DrawList();               // 0x804C50C0, name descriptive: draws the list
+    void End();                    // 0x804C5638, name descriptive
 
     int GetState() const { return mState; }                 // inlined in 0x804BD9D4, the name is descriptive
-    bool fn_804D65B0() const { return mState == STATE_END; }  // 0x804D65B0
+    bool IsEnd() const { return mState == STATE_END; }  // 0x804D65B0, name descriptive
 
 private:
     atn::D2A_Task* mBase;                             // +0x48, online_message_base2.d2a

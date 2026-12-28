@@ -25,7 +25,7 @@ static const char* const sFriendLayout = "/data/d2anime/ui_friend_mes.d2a";
 static const char* const sUnk8074FCE8[] = {"SE_UICOM_003", "SE_UICOM_027"};
 
 // Plays a sound of the menus.
-atn::SoundHandle fn_803B42E8(const char* name, float volume) {
+atn::SoundHandle PlayMenuSe(const char* name, float volume) {  // 0x803B42E8, name descriptive
     if (atn::SoundManager::instance_ != 0) {
         atn::SoundManager::instance_->mUnk34D0 = 5;
     }
@@ -37,8 +37,8 @@ atn::SoundHandle fn_803B42E8(const char* name, float volume) {
 }
 
 // The same by the number in the list above.
-atn::SoundHandle fn_803B4338(int no, float volume) {
-    return fn_803B42E8(sUnk8074FCE8[no], volume);
+atn::SoundHandle PlayMenuSe(int no, float volume) {  // 0x803B4338, name descriptive
+    return PlayMenuSe(sUnk8074FCE8[no], volume);
 }
 
 // The ROM has no copy of this function: its only call is inlined, and the linker removes what is not used.
@@ -188,9 +188,9 @@ void GameChoiceWindow::fn_803B4C38() {
     mUnk80 = 1;
 
     std::wstring text(mMessage->mText);
-    fn_803B3D2C(text);
+    ReplaceTextValues(text);
     std::vector<std::wstring> lines;
-    fn_800E0000(lines, text.c_str(), 100000.0f, CHOICE_TEXT_SIZE, true, 1, 0.0f, 0);
+    WrapTextLines(lines, text.c_str(), 100000.0f, CHOICE_TEXT_SIZE, true, 1, 0.0f, 0);
     mUnk80 = lines.size();
     while (lines.size() < CHOICE_MAX) {
         lines.push_back(L"\0");
@@ -345,8 +345,8 @@ void GameMessageWindow::SetMessage() {
     }
 
     std::wstring text(mMessage->mText);
-    fn_803B3D2C(text);
-    text = fn_800DFB40(text.c_str(), width, size, true, 1, 0.0f, 0, false);
+    ReplaceTextValues(text);
+    text = WrapText(text.c_str(), width, size, true, 1, 0.0f, 0, false);
 
     std::wstring line1;
     std::wstring line2;
@@ -419,7 +419,7 @@ inline void GameTextMessageWindow::Start() {
     mWindow->MeltTask();
     mUnk70 = false;
     if (GameUI::instance_ != 0 && IsKeyActive()) {
-        GameMessageWindow* window = GameUI::instance_->fn_8036E428();
+        GameMessageWindow* window = GameUI::instance_->GetMessageWindow();
         if (window != 0 && !window->IsOpen()) {
             mUnk70 = true;
             mUnk7C.mText = sUnk8087F468;
@@ -473,7 +473,7 @@ void GameTextMessageWindow::LoopExecute() {
     }
 
     if (mUnk70 && (mUnk50 == STATE_OPENING || mUnk50 == STATE_OPEN) && !IsKeyActive()) {
-        GameMessageWindow* window = GameUI::instance_ != 0 ? GameUI::instance_->fn_8036E428() : 0;
+        GameMessageWindow* window = GameUI::instance_ != 0 ? GameUI::instance_->GetMessageWindow() : 0;
         if (window != 0 && window->IsOpen()) {
             window->Close(0);
         }
@@ -518,7 +518,7 @@ void GameTextMessageWindow::LoopExecute() {
             Close(0);
         }
         if (IsKeyActive() && atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
-            fn_803B4338(1, 0.8f);
+            PlayMenuSe(1, 0.8f);
             Close(0);
         }
         break;
@@ -584,7 +584,7 @@ void GameTextMessageWindow::Close(int now) {
         fn_803B78E8();
     }
     if (mUnk70 && GameUI::instance_ != 0) {
-        GameMessageWindow* window = GameUI::instance_->fn_8036E428();
+        GameMessageWindow* window = GameUI::instance_->GetMessageWindow();
         if (window != 0 && window->IsOpen()) {
             window->Close(now);
         }
@@ -649,8 +649,8 @@ void GameTextMessageWindow::fn_803B710C() {
     }
 
     std::wstring text(mMessage->mText);
-    fn_803B3D2C(text);
-    text = fn_800DFB40(text.c_str(), width, size, true, 1, 0.0f, 0, false);
+    ReplaceTextValues(text);
+    text = WrapText(text.c_str(), width, size, true, 1, 0.0f, 0, false);
 
     std::wstring line1;
     std::wstring line2;

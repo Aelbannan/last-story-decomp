@@ -37,7 +37,7 @@ static inline int GetNumber(const char* name) {
     return atoi(text.c_str());
 }
 
-void fn_8021F47C() {
+void LoadVoiceTable() {
     int offset;
     char* text;
     char* voice;
@@ -112,7 +112,7 @@ void fn_8021F47C() {
     atn::Loader::sInstance->FreeFile(data);
 }
 
-const db::VoiceTable* fn_8021FC00(const char* name) {
+const db::VoiceTable* GetVoiceTable(const char* name) {
     int number = GetNumber(name);
     for (int i = 0; i < sVoiceTableNum; i++) {
         if (number == sVoiceTables[i].mId) {
@@ -123,7 +123,7 @@ const db::VoiceTable* fn_8021FC00(const char* name) {
 }
 
 // Voices that follow each other are variants of one line.
-const char* db::VoiceTable::fn_8021FD7C(int voice) const {
+const char* db::VoiceTable::GetVoiceName(int voice) const {
     if (voice < 0 || VOICE_NUM <= voice) {
         return 0;
     }

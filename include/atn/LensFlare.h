@@ -34,8 +34,8 @@ public:
     void DebugDraw();     // 0x80077534
 
 private:
-    static void fn_8007786C(const Vector3& center, const Vector3& axisU, const Vector3& axisV, const Color& color);
-    void fn_80078938(float rate);
+    static void DrawFlare(const Vector3& center, const Vector3& axisU, const Vector3& axisV, const Color& color);  // 0x8007786C, name descriptive
+    void DrawFlares(float rate);  // 0x80078938, name descriptive
 
 public:
     int mUnk04;                 // +0x04

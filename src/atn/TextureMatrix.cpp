@@ -13,7 +13,8 @@
 
 namespace atn {
 
-void fn_800D5C84(Matrix3x4& matrix, float scaleX, float scaleY, float sine, float cosine, float transX, float transY) {
+void CalcTextureMatrix(Matrix3x4& matrix, float scaleX, float scaleY, float sine, float cosine, float transX,
+                       float transY) {
     matrix.m[0][0] = scaleX * cosine;
     matrix.m[0][1] = scaleX * sine;
     matrix.m[0][2] = 0.0f;
@@ -28,7 +29,8 @@ void fn_800D5C84(Matrix3x4& matrix, float scaleX, float scaleY, float sine, floa
     matrix.m[2][3] = 0.0f;
 }
 
-void fn_800D5D00(Matrix3x4& matrix, float angle, float aspect, float scaleS, float scaleT, float transS, float transT) {
+void CalcLightPerspective(Matrix3x4& matrix, float angle, float aspect, float scaleS, float scaleT, float transS,
+                          float transT) {
     angle = angle * 0.5f;
     angle = angle * ((float)M_PI / 180.0f);
     float cot = 1.0f / tanf(angle);
@@ -47,8 +49,8 @@ void fn_800D5D00(Matrix3x4& matrix, float angle, float aspect, float scaleS, flo
     matrix.m[2][3] = 0.0f;
 }
 
-void fn_800D5E18(Matrix3x4& matrix, float top, float bottom, float left, float right, float scaleS, float scaleT,
-                 float transS, float transT) {
+void CalcLightOrtho(Matrix3x4& matrix, float top, float bottom, float left, float right, float scaleS, float scaleT,
+                    float transS, float transT) {
     memset(&matrix, 0, sizeof(matrix));
     float tmp;
     tmp = 1.0f / (right - left);
@@ -67,7 +69,7 @@ void fn_800D5E18(Matrix3x4& matrix, float top, float bottom, float left, float r
     matrix.m[2][3] = 1.0f;
 }
 
-Matrix3x4 fn_800D5F68(int kind, int cameraNo, int arg2, const Sphere* sphere) {
+Matrix3x4 CalcProjectionMatrix(int kind, int cameraNo, int arg2, const Sphere* sphere) {
     const Camera& viewCamera = RenderManager::instance_->GetCamera();
     Matrix3x4 result;
     result.SetIdentity();
@@ -185,8 +187,8 @@ Matrix3x4 fn_800D5F68(int kind, int cameraNo, int arg2, const Sphere* sphere) {
                 camera = &sCamera;
             } else {
                 Scene* scene = RenderManager::Order()->fn_804923AC();
-                if (cameraNo < scene->fn_800C2418()) {
-                    camera = scene->fn_800C2520(cameraNo);
+                if (cameraNo < scene->GetCameraNum()) {
+                    camera = scene->GetCamera(cameraNo);
                 }
             }
         }
@@ -194,11 +196,11 @@ Matrix3x4 fn_800D5F68(int kind, int cameraNo, int arg2, const Sphere* sphere) {
         Matrix3x4 view = camera->mViewMtx;
         Matrix3x4 projection;
         if (camera->mProjection == Camera::CAM_PROJECTION_1) {
-            fn_800D5E18(projection, camera->GetTop(), camera->GetBottom(), camera->GetLeft(), camera->GetRight(), 0.5f,
-                        -0.5f, 0.5f, 0.5f);
+            CalcLightOrtho(projection, camera->GetTop(), camera->GetBottom(), camera->GetLeft(), camera->GetRight(),
+                           0.5f, -0.5f, 0.5f, 0.5f);
         } else {
-            fn_800D5D00(projection, 180.0f * camera->GetAngleOfView() / (float)M_PI, camera->mAspectRate, 0.5f, -0.5f, 0.5f,
-                        0.5f);
+            CalcLightPerspective(projection, 180.0f * camera->GetAngleOfView() / (float)M_PI, camera->mAspectRate, 0.5f, -0.5f, 0.5f,
+                                 0.5f);
         }
         result = projection * (view * inverseView);
         break;

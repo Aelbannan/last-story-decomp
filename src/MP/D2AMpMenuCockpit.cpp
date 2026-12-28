@@ -17,7 +17,7 @@ namespace MP {
 
 static const int sNoticeTexts[7] = {292, 293, 294, 295, 296, 297, 298};
 
-D2AMpMenuCockpit* D2AMpMenuCockpit::fn_804B4C50(atn::Task* parent) {
+D2AMpMenuCockpit* D2AMpMenuCockpit::CreateInstance(atn::Task* parent) {
     if (lbl_8087F5A8 == 0) {
         lbl_8087F5A8 = new (MEMORY_TAG_1, "", "", 0) D2AMpMenuCockpit(parent);
     }
@@ -66,7 +66,7 @@ bool D2AMpMenuCockpit::Query() {
     return false;
 }
 
-void D2AMpMenuCockpit::fn_804B50C0(int state) {
+void D2AMpMenuCockpit::SetState(int state) {
     if (mState != state && state >= 0) {
         mUnkA4 = 0;
         mPrevState = mState;
@@ -77,8 +77,8 @@ void D2AMpMenuCockpit::fn_804B50C0(int state) {
             mPoint->SetTimer(0.0f);
             atn::D2A_Task::Play(mReadyGo, 1.0f, 0);
             atn::D2A_Task::Play(mPoint, 1.0f, 0);
-            fn_804B671C(0, 0);
-            fn_804B671C(0, 1);
+            SetTeamScore(0, 0);
+            SetTeamScore(0, 1);
             for (int i = 0; i < PLAYER_NUM; i++) {
                 atn::D2A_Task::Play(mCrown[i], 1.0f, 1);
                 atn::D2A_Task::Play(mName[i], 1.0f, 0);
@@ -100,17 +100,17 @@ void D2AMpMenuCockpit::Slot6() {
 void D2AMpMenuCockpit::LoopExecute() {
     switch (mState) {
     case STATE_START:
-        fn_804B5360();
+        UpdateStart();
         break;
     case STATE_CLOSE:
         if (mPoint->GetTimer() <= 0.0f) {
-            fn_804B50C0(STATE_END);
+            SetState(STATE_END);
         }
         break;
     }
 }
 
-void D2AMpMenuCockpit::fn_804B5360() {
+void D2AMpMenuCockpit::UpdateStart() {
     bool isEnd = false;
     if (mVoiceNo == 0 && mReadyGo->GetTimer() < 45.0f) {
         mVoiceNo++;
@@ -127,7 +127,7 @@ void D2AMpMenuCockpit::fn_804B5360() {
         isEnd = true;
     }
     if (isEnd) {
-        fn_804B50C0(STATE_PLAY);
+        SetState(STATE_PLAY);
     }
 }
 
@@ -160,22 +160,22 @@ void D2AMpMenuCockpit::Draw() {
         mReadyGo->ClearFlag4();
         mPoint->ClearFlag4();
         PlacePoints();
-        fn_804B5B10();
+        UpdateNames();
         break;
     case STATE_PLAY:
         mPoint->ClearFlag4();
         PlacePoints();
-        fn_804B5B10();
+        UpdateNames();
         break;
     case STATE_CLOSE:
         Slot6();
         PlacePoints();
-        fn_804B5B10();
+        UpdateNames();
         break;
     }
 }
 
-void D2AMpMenuCockpit::fn_804B5B10() {
+void D2AMpMenuCockpit::UpdateNames() {
     if (lbl_8087F610->GetMyPlayerInfo() == 0) {
         return;
     }
@@ -248,7 +248,7 @@ void D2AMpMenuCockpit::fn_804B5B10() {
     }
 }
 
-void D2AMpMenuCockpit::fn_804B6204(int time) {
+void D2AMpMenuCockpit::SetTime(int time) {
     if (time < 0) {
         if (lbl_8087F610->GetMode() == GAME_MODE_RAID) {
             mPoint->GetVars().SetVariableColor("col0040", 0.0f, 0);
@@ -296,7 +296,7 @@ void D2AMpMenuCockpit::fn_804B6204(int time) {
     }
 }
 
-void D2AMpMenuCockpit::fn_804B671C(int score, int side) {
+void D2AMpMenuCockpit::SetTeamScore(int score, int side) {
     wchar_t text[8] = {0};
     atn::swprintf(text, L"%d", score);
     if (side == 0) {
@@ -306,7 +306,7 @@ void D2AMpMenuCockpit::fn_804B671C(int score, int side) {
     }
 }
 
-void D2AMpMenuCockpit::fn_804B67E4(int no) {
+void D2AMpMenuCockpit::ShowNotice(int no) {
     // A notice of the normal display comes first.
     if (GameUI::instance_ != 0 && GameUI::instance_->mBattleNoticeType >= 0) {
         return;
@@ -323,13 +323,13 @@ void D2AMpMenuCockpit::fn_804B67E4(int no) {
     }
 }
 
-void D2AMpMenuCockpit::fn_804B691C() {
+void D2AMpMenuCockpit::SkipNotices() {
     mHealer->SetTimerEnd();
     mMagician->SetTimerEnd();
     mPopup->SetTimerEnd();
 }
 
-void D2AMpMenuCockpit::fn_804B6944() {
+void D2AMpMenuCockpit::End() {
     mLayouts.SetFlag4();
     mState = STATE_END;
 }

@@ -31,14 +31,14 @@ struct OptionList {
 }  // namespace db
 
 // Colours of the parts from eight palette numbers, one per category.
-void fn_8020C4C8(const Inventory::ColorSet* colors, const db::CostumeEditInfo& info, CostumeEditParam* param);
-void fn_8020C5D4(db::CostumeEditInfo& info, const char* data, unsigned int size);  // reads the text file
+void SetPartColors(const Inventory::ColorSet* colors, const db::CostumeEditInfo& info, CostumeEditParam* param);  // 0x8020C4C8, name descriptive
+void ParseCostumeEditInfo(db::CostumeEditInfo& info, const char* data, unsigned int size);  // 0x8020C5D4, name descriptive: reads the text file
 // Replaces the textures of the model by coloured ones; without param the colours of the file are used.
-void fn_8020CC64(atn::ModelBase* model, const db::CostumeEditInfo& info, const CostumeEditParam* param);
-int fn_8020D608(const db::CostumeEditInfo* info, unsigned int crc);  // index of a part or -1
-void fn_8020D688();                                 // reads database/cosedit/option/option_parts.csv and its names
-db::OptionList* fn_8020DB18(int category, int place);
-void fn_8020DB58();                                 // reads database/cosedit/option/pc_set_%c_level.csv
-void fn_8020DE0C(db::CostumeEditInfo& info, const char* name);  // shows the parts of the level in the name
+void ApplyCostumeColors(atn::ModelBase* model, const db::CostumeEditInfo& info, const CostumeEditParam* param);  // 0x8020CC64, name descriptive
+int GetOptionIndex(const db::CostumeEditInfo* info, unsigned int crc);  // 0x8020D608, name descriptive: index of a part or -1
+void LoadOptionParts();  // 0x8020D688, name descriptive: reads database/cosedit/option/option_parts.csv and its names
+db::OptionList* GetOptionList(int category, int place);  // 0x8020DB18, name descriptive
+void LoadOptionLevel();  // 0x8020DB58, name descriptive: reads database/cosedit/option/pc_set_%c_level.csv
+void ShowLevelOptions(db::CostumeEditInfo& info, const char* name);  // 0x8020DE0C, name descriptive: shows the parts of the level in the name
 
 #endif  // DB_COSTUMEEDIT_H

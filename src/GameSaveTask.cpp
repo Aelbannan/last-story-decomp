@@ -23,7 +23,7 @@ bool GameSaveTask::Query() {
     if (mUnkD70 != 0 && mUnkD70->mUnk154) {
         return false;
     }
-    if (fn_803B87A8() == 0) {
+    if (UpdateReadHeaders() == 0) {
         return true;
     }
     return false;
@@ -50,7 +50,7 @@ void GameSaveTask::LoopExecute() {
 
             if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
                 if (!mUnk4C[mUnk48].IsEnable()) {
-                    mUnkD80.GetData()->fn_803BDEE4();
+                    mUnkD80.GetData()->Save();
                     mUnk4C[mUnk48].Create(*mUnkD80.GetData(), atn::GetCalenderTime());
                     memcpy(mUnkD80.GetHeader(), &mUnk4C[mUnk48], sizeof(GameSaveDataHeader));
                     if (mUnkD70 != 0) {
@@ -75,7 +75,7 @@ void GameSaveTask::LoopExecute() {
             if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
                 mUnkD6C = 1;
                 if (mUnkD68 != 0) {
-                    mUnkD80.GetData()->fn_803BDEE4();
+                    mUnkD80.GetData()->Save();
                     mUnk4C[mUnk48].Create(*mUnkD80.GetData(), atn::GetCalenderTime());
                     memcpy(mUnkD80.GetHeader(), &mUnk4C[mUnk48], sizeof(GameSaveDataHeader));
                     if (mUnkD70 != 0) {
@@ -115,7 +115,7 @@ void GameSaveTask::Draw() {
         return;
     }
 
-    fn_803B8B08(mUnk4C);
+    DrawSlotList(mUnk4C);
 
     switch (mUnkD6C) {
         case 2:
@@ -136,13 +136,13 @@ void GameSaveTask::Draw() {
     }
 }
 
-void GameSaveTask::fn_803B7FC8(int slot) {
+void GameSaveTask::StartSave(int slot) {
     if (mUnkD70 == 0) {
         mUnkD6C = 1;
         return;
     }
 
-    mUnkD80.GetData()->fn_803BDEE4();
+    mUnkD80.GetData()->Save();
     mUnk4C[slot].Create(*mUnkD80.GetData(), atn::GetCalenderTime());
     memcpy(mUnkD80.GetHeader(), &mUnk4C[slot], sizeof(GameSaveDataHeader));
     if (mUnkD70 != 0) {
@@ -151,14 +151,14 @@ void GameSaveTask::fn_803B7FC8(int slot) {
     mUnkD6C = 4;
 }
 
-void GameSaveTask::fn_803B807C(int slot) {
+void GameSaveTask::StartDelete(int slot) {
     if (mUnkD70 == 0) {
         mUnkD6C = 1;
         return;
     }
 
     if (mUnkD70 != 0) {
-        mUnkD70->fn_803B8160(slot);
+        mUnkD70->ClearSlot(slot);
         memset(&mUnk4C[slot], 0, sizeof(GameSaveDataHeader));
     }
     mUnkD6C = 5;

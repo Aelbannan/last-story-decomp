@@ -84,7 +84,7 @@ void GameMessageList::fn_803B35FC(const wchar_t* data, unsigned int size) {
 
             char name[16];
             atn::Font::Order()->ConvertSjis(name, csv.GetNextCell(), sizeof(name));
-            message.mUnk0C = fn_80209120(name);
+            message.mUnk0C = GetCharaIdFromName(name);
             atn::Font::Order()->ConvertSjis(name, csv.GetNextCell(), sizeof(name));
             message.mUnk10 = name;
             message.mUnk30 = atn::atoi(csv.GetNextCell());
@@ -138,7 +138,7 @@ bool GameMessageList::IsLoading() {
 }
 
 // As in the game, a $ without a following [ or ] is searched again and again.
-bool fn_803B3D2C(std::wstring& text) {
+bool ReplaceTextValues(std::wstring& text) {
     unsigned long position = 0;
     while (true) {
         unsigned long begin = text.find(L'$', position);

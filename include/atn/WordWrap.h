@@ -14,10 +14,10 @@ typedef float (*WordWrapWidthCallback)(wchar_t c, const wchar_t** text, float si
 }  // namespace atn
 
 // Text broken into lines that are not wider than the given width.
-std::wstring fn_800DFB40(const wchar_t* text, float width, float size, bool proportional, int arg4, float spacing,
-                         atn::WordWrapWidthCallback callback, bool oneCharacter);
+std::wstring WrapText(const wchar_t* text, float width, float size, bool proportional, int arg4, float spacing,
+                      atn::WordWrapWidthCallback callback, bool oneCharacter);  // 0x800DFB40, name descriptive
 // The same with one string for each line.
-void fn_800E0000(std::vector<std::wstring>& lines, const wchar_t* text, float width, float size,
-                            bool proportional, int arg5, float spacing, atn::WordWrapWidthCallback callback);
+void WrapTextLines(std::vector<std::wstring>& lines, const wchar_t* text, float width, float size,
+                            bool proportional, int arg5, float spacing, atn::WordWrapWidthCallback callback);  // 0x800E0000, name descriptive
 
 #endif  // ATN_WORDWRAP_H

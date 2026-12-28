@@ -87,20 +87,20 @@ public:
     virtual void LoopExecute();  // slot 2, 0x8052BD00
     virtual void Draw();         // slot 3, 0x8052C0F4
 
-    void fn_8052C10C(const OpenOption& option);  // opens the menu
-    void fn_8052C9C8();  // starts to close the menu, or closes it
-    void fn_8052CA70();  // closes the menu
-    void fn_8052D46C();  // moves the camera
+    void Open(const OpenOption& option);  // 0x8052C10C, name descriptive: opens the menu
+    void StartClose();   // 0x8052C9C8, name descriptive: starts to close the menu, or closes it
+    void Close();        // 0x8052CA70, name descriptive: closes the menu
+    void UpdateCamera();  // 0x8052D46C, name descriptive: moves the camera
     void ChangePage(int page);  // 0x8052DEF0, name descriptive: changes the current page
-    void fn_80530178();  // back to the first page
+    void ResetPage();  // 0x80530178, name descriptive: back to the first page
     void fn_80530330(atn::Vector3 a, atn::Vector3 b);  // sets mNextCameraPosOfs and mNextCameraTargetOfs at once
-    const Member& fn_80530388(int playerType) const;
+    const Member& GetMemberByType(int playerType) const;  // 0x80530388, name descriptive
     void fn_805303D4();  // reads mCampConfigFile
     void fn_805305D4();  // reads mCampFontConfFile
     void fn_80530CD4(int frame);  // starts the fade mFadeColor
     void fn_80530D34(int frame);  // the other way
     void fn_80530D8C(int no, atn::ModelBase* model);
-    void fn_80530DB8();  // sets the texts and the layouts of all pages again
+    void RefreshPages();  // 0x80530DB8, name descriptive: sets the texts and the layouts of all pages again
 
     static NewCampTask* SetTask(atn::Task* parent);  // 0x8052A88C
 

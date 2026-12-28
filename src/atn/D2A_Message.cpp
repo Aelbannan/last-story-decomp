@@ -31,7 +31,7 @@ D2A_Message::~D2A_Message() {
 }
 
 void D2A_Message::Slot1() {
-    fn_801EC784();
+    AddVariables();
     if (mData == 0) {
         return;
     }
@@ -47,7 +47,7 @@ void D2A_Message::Draw() {
     Color color;
     D2AParam param;
 
-    fn_801ED928(&rect, &color, &param, &transform);
+    CalcPlacement(&rect, &color, &param, &transform);
     if (rect.mField04 >= 460.0f) {
         return;
     }
@@ -76,8 +76,8 @@ void D2A_Message::Draw() {
         sUnk807C7F74.clear();
     }
 
-    fn_800E0000(sUnk807C7F74, mText.mValues[0].c_str(), 100000.0f, rect.mField08, true, mField12C, 0.0f,
-                D2A_Manager::fn_801F1418);
+    WrapTextLines(sUnk807C7F74, mText.mValues[0].c_str(), 100000.0f, rect.mField08, true, mField12C, 0.0f,
+                  D2A_Manager::fn_801F1418);
 
     for (unsigned int i = 0; i < sUnk807C7F74.size(); i++) {
         std::wstring::size_type pos = sUnk807C7F74[i].rfind(L'\r');
@@ -88,7 +88,7 @@ void D2A_Message::Draw() {
 
     for (unsigned int i = 0; i < sUnk807C7F74.size(); i++) {
         float x = 0.0f;
-        float width = D2A_Manager::fn_801F14FC(sUnk807C7F74[i].c_str(), rect.mField08, true, mField12C, 0.0f);
+        float width = D2A_Manager::GetTextWidth(sUnk807C7F74[i].c_str(), rect.mField08, true, mField12C, 0.0f);
         if (mField12E == 1) {
             x = 0.5f * -width;
         }
@@ -99,7 +99,7 @@ void D2A_Message::Draw() {
 
         std::vector<D2A_Manager::TextPart> parts;
         parts.clear();
-        D2A_Manager::fn_801F1658(parts, sUnk807C7F74[i]);
+        D2A_Manager::SplitText(parts, sUnk807C7F74[i]);
 
         for (unsigned int j = 0; j < parts.size(); j++) {
             const D2A_Manager::TextPart& part = parts[j];
@@ -115,8 +115,8 @@ void D2A_Message::Draw() {
             } else {
                 D2ARect iconRect = rect;
                 iconRect.mField00 = x;
-                D2A_Manager::instance_->fn_801F10E0(part.mIconId, &iconRect, 255.0f * color.a);
-                x += D2A_Manager::fn_801F1E7C(part.mIconId, rect.mField08);
+                D2A_Manager::instance_->DrawIcon(part.mIconId, &iconRect, 255.0f * color.a);
+                x += D2A_Manager::GetIconWidth(part.mIconId, rect.mField08);
             }
         }
         rect.mField04 += rect.mField0C + mField130;

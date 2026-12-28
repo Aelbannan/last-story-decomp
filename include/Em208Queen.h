@@ -34,22 +34,22 @@ public:
     virtual atn::Vector3 GetTargetPosition(int a) const;  // slot 23 0x802CCAAC
     virtual void vfunc57();                               // slot 57 0x802CC0F4
 
-    void fn_802C9880();                                                           // 0x802C9880, moves
-    void fn_802C9BF8();                                                           // 0x802C9BF8, chooses an attack
-    void fn_802CA490();                                                           // 0x802CA490, action 7, jump
-    void fn_802CA8C0();                                                           // 0x802CA8C0, action 9, catches
-    void fn_802CAFB8();                                                           // 0x802CAFB8, action 11, eats
-    void fn_802CB1CC();                                                           // 0x802CB1CC, action 12, spits out
-    void fn_802CB43C();                                                           // 0x802CB43C, action 13, bites
-    void fn_802CB74C();                                                           // 0x802CB74C, action 14, down
-    void fn_802CB8A0();                                                           // 0x802CB8A0, action 15, tackle
-    void fn_802CC19C(int fixed, atn::Vector3 position);                           // 0x802CC19C, starts action 7
-    void fn_802CC39C();                                                           // 0x802CC39C, starts action 14
-    void fn_802CC4C8(int next, CharaTask* target);                                // 0x802CC4C8, starts action 15
-    void fn_802CC708();                                                           // 0x802CC708, dies
-    // 0x802CC834: damages the gimmicks in front
-    void fn_802CC834(atn::Vector3 position, int damage, float distance, float angle);
-    bool fn_802CCA0C() const;                                                     // 0x802CCA0C, is it eating
+    void UpdateMove();                                                            // 0x802C9880, name descriptive, moves
+    void SelectAttack();                                                          // 0x802C9BF8, name descriptive, chooses an attack
+    void UpdateJump();                                                            // 0x802CA490, name descriptive, action 7, jump
+    void UpdateCatch();                                                           // 0x802CA8C0, name descriptive, action 9, catches
+    void UpdateEating();                                                          // 0x802CAFB8, name descriptive, action 11, eats
+    void UpdateSpitOut();                                                         // 0x802CB1CC, name descriptive, action 12, spits out
+    void UpdateBite();                                                            // 0x802CB43C, name descriptive, action 13, bites
+    void UpdateDown();                                                            // 0x802CB74C, name descriptive, action 14, down
+    void UpdateTackle();                                                          // 0x802CB8A0, name descriptive, action 15, tackle
+    void StartJump(int fixed, atn::Vector3 position);                             // 0x802CC19C, name descriptive, starts action 7
+    void StartDown();                                                             // 0x802CC39C, name descriptive, starts action 14
+    void StartTackle(int next, CharaTask* target);                                // 0x802CC4C8, name descriptive, starts action 15
+    void StartDeath();                                                            // 0x802CC708, name descriptive, dies
+    // 0x802CC834, name descriptive: damages the gimmicks in front
+    void DamageGimmicks(atn::Vector3 position, int damage, float distance, float angle);
+    bool IsEating() const;  // 0x802CCA0C, name descriptive, is it eating
 
     CharaTask* mTarget;             // +0x14B0, target
     CharaTask* mPrevTarget;         // +0x14B4, target of the frame before

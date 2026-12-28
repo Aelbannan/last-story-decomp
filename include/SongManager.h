@@ -99,9 +99,9 @@ public:
     virtual void LoopExecute();  // slot 2, 0x805A2510
     virtual void Draw();         // slot 3, 0x805A2FD4, empty
 
-    void fn_805A2FD8(int state);
+    void SetState(int state);  // 0x805A2FD8, name descriptive
     void fn_805A32CC(int value);
-    void fn_805A344C(const atn::Vector3& position);
+    void SetPosition(const atn::Vector3& position);  // 0x805A344C, name descriptive
     void fn_805A3590(float value);
     void fn_805A3664(float value);
     void fn_805A3738(float value);

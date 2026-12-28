@@ -39,7 +39,7 @@ public:
 
 private:
     void fn_803F53E0();
-    void fn_803F6448(int from, int to, int loop, float speed, float frame);
+    void ChangeMotion(int from, int to, int loop, float speed, float frame);  // 0x803F6448, name descriptive
 
     atn::Model mModel;                     // +0xF4
     atn::ColliObject mColli;               // +0x4C4

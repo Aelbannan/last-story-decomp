@@ -65,7 +65,7 @@ public:
     virtual void Slot26(int state);
 
     static WindyItem* SetTask(atn::Task* parent, int id, int no);  // 0x80436E34
-    int fn_8043A530() const;          // 0x8043A530: number of items that the player can see
+    int GetVisibleItemNum() const;  // 0x8043A530, name descriptive: number of items that the player can see
 
 private:
     void ResetTimer();             // inlined; time until the next wind
@@ -73,9 +73,9 @@ private:
     // Both are inlined in LoopExecute, the names are descriptive.
     void ClearUnits();
     void UpdateUnits();
-    void fn_804392C0();               // 0x804392C0: starts one gust and its items
-    void fn_80439574(FlyingItem* unit);  // 0x80439574: starts one item
-    void fn_8043A08C(FlyingItem* unit);  // 0x8043A08C: one frame of an item
+    void StartGust();  // 0x804392C0, name descriptive: starts one gust and its items
+    void StartUnit(FlyingItem* unit);    // 0x80439574, name descriptive: starts one item
+    void UpdateUnit(FlyingItem* unit);   // 0x8043A08C, name descriptive: one frame of an item
 
     atn::static_vector<WindBox, 4> mLoc;    // +0xF4
     FlyingItem mUnk288[8];     // +0x288

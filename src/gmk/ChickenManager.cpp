@@ -70,26 +70,26 @@ inline void ChickenManager::Unit::StartTimer() {
     mTimer = rand() % 60 + 30;
 }
 
-void ChickenManager::Unit::fn_8040B668() {
+void ChickenManager::Unit::Update() {
     switch (mState) {
     case STATE_WAIT:
-        fn_8040BE88();
+        UpdateWait();
         break;
     case STATE_WALK:
         mModel.SetMotion(0, 0, 0.0f, 1, 0, 0.1f, 1);
         mModel.SetMotionSpeed(0, 1.2f);
         mUnk42C = 0;
-        fn_8040C058();
+        UpdateWalk();
         break;
     case STATE_RUN:
         mModel.SetMotion(0, 0, 0.0f, 1, 0, 0.1f, 1);
         mModel.SetMotionSpeed(0, 3.0f);
-        fn_8040C058();
+        UpdateWalk();
         break;
     case STATE_FLY:
         mModel.SetMotion(0, 2, 0.0f, 1, 0, 0.1f, 1);
         mModel.SetMotionSpeed(0, 1.0f);
-        fn_8040C610();
+        UpdateFly();
         break;
     }
     mModel.SetAttribute(atn::ModelBase::ATTRIBUTE_40);
@@ -113,11 +113,11 @@ void ChickenManager::Unit::fn_8040B668() {
     } else {
         atn::Matrix3x4 inverse = atn::GetInverse(mModel.mPose.mMtx);
         mModel.SetMatrix(matrix);
-        mModel.fn_8009076C(inverse);
+        mModel.MoveNodeMatrices(inverse);
     }
 }
 
-void ChickenManager::Unit::fn_8040BC38() {
+void ChickenManager::Unit::PlaceRandom() {
     mState = STATE_WAIT;
     float range = sqrt(mArea.mRadius * mArea.mRadius / 2.0f);
     mPosition.x = mArea.mCenter.x + (2.0f * range * (rand() % 1001 / 1000.0f) - range);
@@ -144,13 +144,13 @@ void ChickenManager::Unit::fn_8040BC38() {
     mUnk418 = 0;
 }
 
-void ChickenManager::Unit::fn_8040BE88() {
+void ChickenManager::Unit::UpdateWait() {
     if (!mUnk430) {
         mModel.SetMotion(0, 1, 0.0f, 1, 0, 0.1f, 1);
         mModel.SetMotionSpeed(0, 0.6f);
         mUnk430 = true;
     }
-    fn_8040CD2C(PlayerManager::instance_->GetCharaTop());
+    RunAway(PlayerManager::instance_->GetCharaTop());
     if (mTimer == 0) {
         mUnk430 = false;
         if (rand() % 2 == 0) {
@@ -171,7 +171,7 @@ void ChickenManager::Unit::fn_8040BE88() {
     mTimer--;
 }
 
-void ChickenManager::Unit::fn_8040C058() {
+void ChickenManager::Unit::UpdateWalk() {
     atn::Vector3 position = mPosition;
     mUnk3F8 = mPosition;
     position.x += mDirection.x * mSpeed;
@@ -194,7 +194,7 @@ void ChickenManager::Unit::fn_8040C058() {
             mPosition = mUnk3F8;
         }
     }
-    fn_8040CD2C(PlayerManager::instance_->GetCharaTop());
+    RunAway(PlayerManager::instance_->GetCharaTop());
     if (mTimer == 0) {
         mUnk430 = false;
         if (rand() % 2 == 0) {
@@ -214,7 +214,7 @@ void ChickenManager::Unit::fn_8040C058() {
     mTimer--;
 }
 
-void ChickenManager::Unit::fn_8040C610() {
+void ChickenManager::Unit::UpdateFly() {
     atn::Vector3 position = mPosition;
     mUnk3F8 = mPosition;
     position.x += mDirection.x * mSpeed;
@@ -238,7 +238,7 @@ void ChickenManager::Unit::fn_8040C610() {
         }
     }
     const PlayerTask* player = PlayerManager::instance_->GetCharaTop();
-    fn_8040CD2C(player);
+    RunAway(player);
     atn::Vector3 direction = player->mPosition - mPosition;
     direction.y = 0.0f;
     direction.Normalize();
@@ -273,7 +273,7 @@ void ChickenManager::Unit::fn_8040C610() {
     mTimer--;
 }
 
-void ChickenManager::Unit::fn_8040CD2C(const CharaTask* chara) {
+void ChickenManager::Unit::RunAway(const CharaTask* chara) {
     atn::Vector3 difference = mPosition - chara->mPosition;
     if (mUnk42C > 150 || difference.GetSquareLength() < 5.0f * 5.0f) {
         if (mState != STATE_FLY) {
@@ -333,7 +333,7 @@ ChickenManager::~ChickenManager() {}
 inline bool ChickenManager::Unit::Place() {
     if (!mUnk431) {
         if (!mModel.IsLoading()) {
-            fn_8040BC38();
+            PlaceRandom();
             if (mManager->FindNear(this) != 0 && mTryNum > 0) {
                 mTryNum--;
                 return false;
@@ -377,7 +377,7 @@ bool ChickenManager::Query() {
 inline void ChickenManager::PlaySE(const char* name) {
     mSound = atn::SE::Play(name, mPosition, 1.0f, 0, -1);
     mSound.FadeIn(15);
-    mSound.fn_800CB6B0(mSoundDistance, 1);
+    mSound.SetSound3d(mSoundDistance, 1);
 }
 
 void ChickenManager::LoopExecute() {
@@ -390,7 +390,7 @@ void ChickenManager::LoopExecute() {
     if (mState2 == STATE_ACTIVE) {
         int runNum = 0;
         for (int i = 0; i < mUnitNum; i++) {
-            mUnits[i].fn_8040B668();
+            mUnits[i].Update();
             if (mUnits[i].GetState() == Unit::STATE_RUN || mUnits[i].GetState() == Unit::STATE_FLY) {
                 runNum++;
             }

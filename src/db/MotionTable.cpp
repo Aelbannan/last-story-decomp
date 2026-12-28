@@ -108,7 +108,7 @@ static inline void ClearMotions(int first, int last) {
     }
 }
 
-void fn_80217E18() {
+void LoadMotionTable() {
     sMotionCrcs = new (MEMORY_TAG_11, "", "", 0) unsigned int[NUM_MOTIONS];
     sIsMotionUsed = new (MEMORY_TAG_11, "", "", 0) unsigned char[NUM_MOTIONS];
     for (int i = 0; i < NUM_MOTIONS; i++) {
@@ -121,7 +121,7 @@ void fn_80217E18() {
     }
 
     atn::LH_Binary file;
-    file.fn_80473FCC("/boot/hair_back_control.csv");
+    file.LoadRequestWait("/boot/hair_back_control.csv");
     atn::Csv csv(file.GetBuffer(), file.GetSize());
     do {
         if (csv.GetNextCell()[0] != 0) {
@@ -162,16 +162,16 @@ const char* db::GetMotionNameFromMotionId(int no) {
     return sMotionNames[no];
 }
 
-const char* fn_8021823C(int no) {
+const char* GetGimmickMotionName(int no) {
     if (no < 0 || no >= NUM_GIMMICK_MOTIONS) {
         return 0;
     }
     return sGimmickMotionNames[no];
 }
 
-int fn_80218260(int no) { return no + 0xD0; }
+int GetMouthMotionNo(int no) { return no + 0xD0; }
 
-void fn_80218268(int mapType, int mapNo, int subNo) {
+void SelectMapMotions(int mapType, int mapNo, int subNo) {
     for (int i = 0; i < NUM_MOTIONS; i++) {
         sIsMotionUsed[i] = 1;
     }
@@ -223,9 +223,9 @@ void fn_80218268(int mapType, int mapNo, int subNo) {
     }
 }
 
-const unsigned char* fn_802185F4() { return sIsMotionUsed; }
+const unsigned char* GetUsedMotions() { return sIsMotionUsed; }
 
-int fn_802185FC(const char* name) {
+int NeedsBackHairControl(const char* name) {
     unsigned int crc = atn::crc32(atn::FileGetLeaf(name).c_str());
     for (unsigned int i = 0; i < sHairBackCrcNum; i++) {
         if (crc == sHairBackCrcs[i]) {

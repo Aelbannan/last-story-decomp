@@ -17,7 +17,7 @@ ControlDive::ControlDive(CharaTask* owner, const atn::Vector3& direction) : Cont
     mUnk08 = direction;
     atn::Model& model = mOwner->mModel;
     if (mOwner->mHide) {
-        mOwner->fn_801539E0();
+        mOwner->EndHide();
     }
     mOwner->mGuard = 0;
     model.mActiveSetNum = 1;
@@ -62,7 +62,7 @@ ControlSwatTurn::ControlSwatTurn(CharaTask* owner, const atn::Vector3& a, int b)
     mUnk08 = a;
     mUnk18 = 0;
     if (mOwner->mHide) {
-        mOwner->fn_801539E0();
+        mOwner->EndHide();
     }
 }
 
@@ -78,8 +78,8 @@ int ControlSwatTurn::VFunc01() {
         speed *= 0.7f;
     }
     GameScene::HideWall wall;
-    if (dist < 5.0f && GameTask::instance_->fn_8036DAF4(&wall, mOwner, 0, mUnk14)) {
-        mOwner->fn_80153698(wall, 0);
+    if (dist < 5.0f && GameTask::instance_->FindHideWall(&wall, mOwner, 0, mUnk14)) {
+        mOwner->StartHide(wall, 0);
         result = 1;
     } else if (++mUnk18 > 60) {
         result = 1;
@@ -91,14 +91,14 @@ int ControlSwatTurn::VFunc01() {
 ControlCoverSlip::ControlCoverSlip(CharaTask* owner) : ControlBase(owner) {
     mOwner->mCtrlModeSub = 1;
     atn::Model& model = mOwner->mModel;
-    int side = mOwner->fn_80153B44();
+    int side = mOwner->FindHideSide();
     mUnk08 = mOwner->mHideDirection;
     if (side == 1) {
         mUnk08 = -mUnk08;
     }
     mUnk14 = 0;
     if (mOwner->mHide) {
-        mOwner->fn_801539E0();
+        mOwner->EndHide();
     }
     model.mActiveSetNum = 1;
     model.mMotionSets[0].mWeight = 1.0f;
@@ -207,7 +207,7 @@ ControlBackStep::ControlBackStep(CharaTask* owner, const atn::Vector3& a, int b)
     mOwner->mCtrlModeSub = 2;
     atn::Model& model = mOwner->mModel;
     if (mOwner->mHide) {
-        mOwner->fn_801539E0();
+        mOwner->EndHide();
     }
     model.mActiveSetNum = 1;
     model.mMotionSets[0].mWeight = 1.0f;
@@ -260,7 +260,7 @@ ControlWarp::ControlWarp(CharaTask* owner, const atn::Vector3& position, const a
     mOwner->mCtrlModeSub = 2;
     atn::Model& model = mOwner->mModel;
     if (mOwner->mHide) {
-        mOwner->fn_801539E0();
+        mOwner->EndHide();
     }
     model.mActiveSetNum = 1;
     model.mMotionSets[0].mWeight = 1.0f;

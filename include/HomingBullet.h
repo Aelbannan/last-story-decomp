@@ -22,7 +22,7 @@ public:
 
     CharaTask* mTarget;  // +0x00
     float mUnk04;        // +0x04
-    float mSpeed;        // +0x08, given to Bullet::fn_8010F018
+    float mSpeed;        // +0x08, given to Bullet::ShootMain
     float mUnk0C;        // +0x0C
     float mUnk10;        // +0x10, radians
     float mUnk14;        // +0x14

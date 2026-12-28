@@ -35,8 +35,8 @@ public:
     virtual void vfunc64();                               // slot 64 0x80336C8C
     virtual int vfunc65(AttackInfo& info);               // slot 65 0x80335600
 
-    void fn_80334FDC(const char* text, unsigned int size);  // reads the parameters
-    bool fn_803383E4();                                     // sets the start and the end of the dash attack
+    void ReadParameter(const char* text, unsigned int size);  // 0x80334FDC, name descriptive: reads the parameters
+    bool SetDashPositions();                                // 0x803383E4, name descriptive: sets the start and the end of the dash attack
 
 private:
     // Inlined, the names are descriptive.

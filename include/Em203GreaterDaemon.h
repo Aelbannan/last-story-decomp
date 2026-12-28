@@ -72,46 +72,46 @@ public:
     void SetMindows();  // removed by the linker, see the source
 
     // Methods, by address. Real names are not known.
-    void fn_8028AA38(const atn::Vector3* points, float rate);  // moves along the curve through four points
-    void fn_8028ADF4();                    // chooses the target and the lines to the characters
-    void fn_8028AFD8(int curve);           // flies to the next point of the route
+    void MoveOnCurve(const atn::Vector3* points, float rate);  // 0x8028AA38, name descriptive: moves along the curve through four points
+    void UpdateTarget();                   // 0x8028ADF4, name descriptive: chooses the target and the lines to the characters
+    void FlyToNextPoint(int curve);        // 0x8028AFD8, name descriptive: flies to the next point of the route
     void SetMoveDistance(const atn::Vector3& a) { mMoveDistance = a; }  // inlined in 0x80289978
-    void fn_8028B47C();                    // chooses the next action in the air
-    void fn_8028B75C(int force);           // chooses the next action on the ground
-    void fn_8028BFE0();                    // mode 7: flies around
-    void fn_8028C834();                    // mode 9: flare
-    void fn_8028CB38();                    // mode 10: breath
-    void fn_8028CFE0();                    // mode 11: laser
-    void fn_8028D5C8();                    // mode 12: absorbs the HP of Arganan
-    void fn_8028DF34();                    // mode 13: tackle
-    void fn_8028E1A0();                    // mode 15: claw
-    void fn_8028E488();                    // mode 16: turn on the ground
+    void SelectAirAction();                // 0x8028B47C, name descriptive: chooses the next action in the air
+    void SelectGroundAction(int force);    // 0x8028B75C, name descriptive: chooses the next action on the ground
+    void UpdateFly();                      // 0x8028BFE0, name descriptive: mode 7: flies around
+    void UpdateFlare();                    // 0x8028C834, name descriptive: mode 9: flare
+    void UpdateBreath();                   // 0x8028CB38, name descriptive: mode 10: breath
+    void UpdateLaser();                    // 0x8028CFE0, name descriptive: mode 11: laser
+    void UpdateAbsorb();                   // 0x8028D5C8, name descriptive: mode 12: absorbs the HP of Arganan
+    void UpdateTackle();                   // 0x8028DF34, name descriptive: mode 13: tackle
+    void UpdateClaw();                     // 0x8028E1A0, name descriptive: mode 15: claw
+    void UpdateGroundTurn();               // 0x8028E488, name descriptive: mode 16: turn on the ground
     void ControlTakeOff();  // inlined, the name is descriptive
-    void fn_8028E800();                    // mode 18: stun
-    void fn_8028EDC4();                    // mode 19: damage on the ground
-    void fn_8028EF20();                    // mode 20: damage in the air
-    void fn_8028F1D0();                    // mode 21: special breath
-    void fn_8028F4AC();                    // starts the waiting in the air
-    void fn_8028F560();                    // starts mode 7
-    void fn_8028F8E4();                    // starts the flare
-    void fn_8028F998();                    // starts the breath
-    void fn_8028FA60();                    // starts the laser
-    void fn_8028FB30();                    // starts mode 12
-    void fn_8028FC28();                    // starts the tackle
-    void fn_8028FDB0();                    // starts the claw
-    void fn_80290088();                    // starts the turn on the ground
-    void fn_8029055C();                    // starts the special breath
+    void UpdateStun();                     // 0x8028E800, name descriptive: mode 18: stun
+    void UpdateGroundDamage();             // 0x8028EDC4, name descriptive: mode 19: damage on the ground
+    void UpdateAirDamage();                // 0x8028EF20, name descriptive: mode 20: damage in the air
+    void UpdateSpecialBreath();            // 0x8028F1D0, name descriptive: mode 21: special breath
+    void StartAirWait();                   // 0x8028F4AC, name descriptive: starts the waiting in the air
+    void StartFly();                       // 0x8028F560, name descriptive: starts mode 7
+    void StartFlare();                     // 0x8028F8E4, name descriptive: starts the flare
+    void StartBreath();                    // 0x8028F998, name descriptive: starts the breath
+    void StartLaser();                     // 0x8028FA60, name descriptive: starts the laser
+    void StartAbsorbArganan();             // 0x8028FB30, name descriptive: starts mode 12
+    void StartTackle();                    // 0x8028FC28, name descriptive: starts the tackle
+    void StartClaw();                      // 0x8028FDB0, name descriptive: starts the claw
+    void StartGroundTurn();                // 0x80290088, name descriptive: starts the turn on the ground
+    void StartSpecialBreath();             // 0x8029055C, name descriptive: starts the special breath
     void fn_80290674();                    // calculates the rotation from a point before the enemy to the target
-    void fn_80290AB4();                    // shoots one laser at every player
-    void fn_8029101C(CharaTask* target, float angle);  // shoots one bullet of the special breath
-    bool fn_80291390(const db::Skill* skill);  // sets the skill that is charged
-    bool fn_802913B0();                    // moves the charge on, true at the end
+    void ShootLasers();                    // 0x80290AB4, name descriptive: shoots one laser at every player
+    void ShootSpecialBreath(CharaTask* target, float angle);  // 0x8029101C, name descriptive: shoots one bullet of the special breath
+    bool SetChargeSkill(const db::Skill* skill);  // 0x80291390, name descriptive: sets the skill that is charged
+    bool UpdateCharge();                   // 0x802913B0, name descriptive: moves the charge on, true at the end
     void fn_802914F8();                    // clears mTargetLines
-    void fn_802915F4(CharaTask* chara, int no, bool attack);  // starts the line to one character
-    void fn_8029207C();                    // starts the lines for mTargetLineType
-    void fn_802921F8();                    // moves the lines
-    bool fn_80292C9C();                    // finds the nearest point of mFlyPoint
-    bool fn_80292DB4();                    // finds the farthest point of mHoverPoint
+    void StartTargetLine(CharaTask* chara, int no, bool attack);  // 0x802915F4, name descriptive: starts the line to one character
+    void StartTargetLines();               // 0x8029207C, name descriptive: starts the lines for mTargetLineType
+    void UpdateTargetLines();              // 0x802921F8, name descriptive: moves the lines
+    bool FindNearFlyPoint();               // 0x80292C9C, name descriptive: finds the nearest point of mFlyPoint
+    bool FindFarHoverPoint();              // 0x80292DB4, name descriptive: finds the farthest point of mHoverPoint
 
     // Inlined at every use, names descriptive.
     void ResetAction();

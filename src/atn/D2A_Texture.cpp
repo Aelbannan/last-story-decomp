@@ -43,7 +43,7 @@ D2A_Texture::~D2A_Texture() {
 }
 
 void D2A_Texture::Slot1() {
-    fn_801EC784();
+    AddVariables();
     if (mData == 0) {
         return;
     }
@@ -89,7 +89,7 @@ void D2A_Texture::Draw() {
     Vector4 uv;
     Vector4 maskUv;
     D2AParam param;
-    fn_801ED928(&rect, &color, &param, &transform);
+    CalcPlacement(&rect, &color, &param, &transform);
     GetRect(&uv, &maskUv);
     Color shadowColor = transform.mColor;
     if (mData->mTextureCallback != 0) {
@@ -630,7 +630,7 @@ int D2A_Texture::Slot5() {
     return 0;
 }
 
-int D2A_Texture::fn_801FD5A0(const char* file, int load) {
+int D2A_Texture::LoadTexture(const char* file, int load) {
     char path[256];
     char directory[256];
     char name[64];
@@ -668,7 +668,7 @@ int D2A_Texture::fn_801FD5A0(const char* file, int load) {
     return 1;
 }
 
-int D2A_Texture::fn_801FDA20(const char* file, int load) {
+int D2A_Texture::LoadMask(const char* file, int load) {
     if (file[0] == '\0') {
         return 0;
     }

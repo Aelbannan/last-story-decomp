@@ -69,7 +69,7 @@ static inline int FindWeaponRank(const char* name) {
     return 0;
 }
 
-void fn_80204E54() {
+void LoadArmsParam() {
     int size = 0;
     char* data = atn::Loader::sInstance->ReadFile(sFileName, &size, 0x20);
     atn::Csv csv(data, size);
@@ -197,10 +197,10 @@ void fn_80204E54() {
         sWeapons[index].mNumber = -1;
     }
     atn::Loader::sInstance->FreeFile(data);
-    fn_8020689C();
+    LoadArmsParamText();
 }
 
-void fn_8020689C() {
+void LoadArmsParamText() {
     if (sWeapons == 0) {
         return;
     }
@@ -285,7 +285,7 @@ ArmsParam* GetWeaponByItemId(int id) {
 }  // namespace db
 
 // Tells whether a character (order of CharaParam) can use a weapon in the hand or as the second weapon.
-int fn_80206D18(const ArmsParam* weapon, int player, int slot) {
+int CanEquipWeapon(const ArmsParam* weapon, int player, int slot) {
     if (weapon == 0) {
         return 0;
     }
@@ -343,7 +343,7 @@ int fn_80206D18(const ArmsParam* weapon, int player, int slot) {
 
 static const char* const sWeaponEffectFile = "/boot/weapon_effect.csv";
 
-void fn_80206F44() {
+void LoadWeaponEffect() {
     if (sWeaponEffects != 0) {
         return;
     }
@@ -383,7 +383,7 @@ void fn_80206F44() {
     atn::Loader::sInstance->FreeFile(text);
 }
 
-db::WeaponEffect* fn_802072AC(int category, int number) {
+db::WeaponEffect* GetWeaponEffect(int category, int number) {
     number %= 1000;
     for (unsigned int i = 0; i < sWeaponEffectNum; i++) {
         db::WeaponEffect& effect = sWeaponEffects[i];

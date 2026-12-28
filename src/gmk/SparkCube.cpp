@@ -58,7 +58,7 @@ bool SparkCube::Query() {
         } else {
             mUnk990.Create(mModelSpark.mLod[0].mChunk->mMaterialCount, MEMORY_TAG_0, "");
             for (int i = 0; i < mModelSpark.mLod[0].mChunk->mMaterialCount; i++) {
-                mUnk990[i].fn_803EBD6C(&mModelSpark, mModelSpark.mLod[0].mChunk->mMaterialNames[i], 30, 30, 0.0f);
+                mUnk990[i].SetMaterial(&mModelSpark, mModelSpark.mLod[0].mChunk->mMaterialNames[i], 30, 30, 0.0f);
             }
         }
         return true;
@@ -112,7 +112,7 @@ void SparkCube::LoopExecute() {
     mColli.SetMatrix(mtx != 0 ? *mtx : mModel.mPose.mMtx);
     if (mState >= 3) {
         for (unsigned int i = 0; i < mUnk990.size(); i++) {
-            mUnk990[i].fn_803EBE74(&mModelSpark);
+            mUnk990[i].Update(&mModelSpark);
         }
         if (mState == 3) {
             mUnk998 = mModelSpark.GetMotionFrame(0) > 60.0f;

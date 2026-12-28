@@ -9,8 +9,8 @@ struct BgmIdTable {
     int mKeepsPosition;  // +0x24, not 0: the position is kept when the music stops (GameBgm)
 };
 
-void fn_80207CC0();                  // reads /boot/bgm_id_table.csv
-const char* fn_80207EE8(int id);     // name, "" if there is none
+void LoadBgmIdTable();               // 0x80207CC0, name descriptive: reads /boot/bgm_id_table.csv
+const char* GetBgmName(int id);      // 0x80207EE8, name descriptive: name, "" if there is none
 int fn_80207F34(int id);             // BgmIdTable::mKeepsPosition, 0 if there is none
 
 #endif  // DB_BGMIDTABLE_H

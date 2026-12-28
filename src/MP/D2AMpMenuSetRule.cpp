@@ -34,7 +34,7 @@ namespace MP {
 
 static const int sTimeLimits[4] = {1, 3, 5, 10};  // minutes
 
-D2AMpMenuSetRule* D2AMpMenuSetRule::fn_804CD97C(atn::Task* parent) {
+D2AMpMenuSetRule* D2AMpMenuSetRule::CreateInstance(atn::Task* parent) {
     if (lbl_8087F5F0 == 0) {
         lbl_8087F5F0 = new (MEMORY_TAG_1, "", "", 0) D2AMpMenuSetRule(parent);
     }
@@ -92,7 +92,7 @@ bool D2AMpMenuSetRule::Query() {
     return false;
 }
 
-void D2AMpMenuSetRule::fn_804CDE1C(int state) {
+void D2AMpMenuSetRule::SetState(int state) {
     if (mState != state && state >= 0) {
         int cursor = mCursor;
         mPrevState = mState;
@@ -112,13 +112,13 @@ void D2AMpMenuSetRule::fn_804CDE1C(int state) {
             mCursor = 0;
             mInfoBack->GetVars().SetVariablePos("pos0007", -200.0f, 4);
             mInfoBack->GetVars().SetVariablePos("pos0017", -200.0f, 4);
-            lbl_8087F580->fn_804A5CD8(-100.0f);
+            lbl_8087F580->SetHelpOffset(-100.0f);
             break;
         case 2:
             mCursor = cursor;
             break;
         case 3:
-            lbl_8087F588->fn_804AC96C(0, 1.0f, 1, 0);
+            lbl_8087F588->OpenYesNo(0, 1.0f, 1, 0);
             lbl_8087F588->fn_804ACD10();
             lbl_8087F588->SetTextLine(lbl_8087F1E4->GetText(446), 0);
             mCursor = cursor;
@@ -144,7 +144,7 @@ void D2AMpMenuSetRule::Slot6() {
 // Waits until the menu has opened.
 void D2AMpMenuSetRule::UpdateStart() {
     if (mRuleBase->GetTimer() >= 10.0f) {
-        fn_804CDE1C(2);
+        SetState(2);
     }
     PlaceRuleLists();
 }
@@ -168,15 +168,15 @@ void D2AMpMenuSetRule::LoopExecute() {
         if (lbl_8087F588->mState != 0) {
             if (lbl_8087F588->fn_804AC79C()) {
                 fn_804CEF84();
-                fn_804CDE1C(2);
+                SetState(2);
             } else if (lbl_8087F588->fn_804AC7EC()) {
-                fn_804CDE1C(2);
+                SetState(2);
             }
         }
         break;
     case 4:
         if (mRuleBase->GetTimer() == 0.0f) {
-            fn_804CDE1C(5);
+            SetState(5);
         }
         break;
     }
@@ -186,7 +186,7 @@ inline int D2AMpMenuSetRule::GetPlayerCountMax() {
     return lbl_8087F610->fn_804FB624(lbl_8087F610->mMode540 == 2 ? 2 : mValues[1] != 0);
 }
 
-int D2AMpMenuSetRule::fn_804CE2EC(int count) {
+int D2AMpMenuSetRule::GetInput(int count) {
     atn::Pad* pad = GetMenuPad();
     int result = 0;
     int cursor = mCursor;
@@ -238,7 +238,7 @@ void D2AMpMenuSetRule::fn_804CE61C() {
     atn::Pad* pad = GetMenuPad();
     if (mState == 6) {
         if (!lbl_8087F610->IsHost() || lbl_8087F610->CheckLocalPlayer(0) == 1) {
-            fn_804CDE1C(4);
+            SetState(4);
         }
     } else {
         int count;
@@ -249,14 +249,14 @@ void D2AMpMenuSetRule::fn_804CE61C() {
         } else {
             count = GetPlayerCountMax() + 1;
         }
-        if (fn_804CE2EC(count) == 2) {
+        if (GetInput(count) == 2) {
             if (lbl_8087F610->IsHost() == 1) {
                 lbl_8087F610->SendLocalPlayer(0);
             }
-            fn_804CDE1C(6);
+            SetState(6);
         } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_12)) {
             PlaySystemSe(1);
-            fn_804CDE1C(3);
+            SetState(3);
         }
     }
     PlaceRuleLists();
@@ -367,7 +367,7 @@ void D2AMpMenuSetRule::fn_804CF078(int arg) {
         seconds = -1;
     }
     if (seconds != lbl_8087F610->mRule.mTimeLimit) {
-        lbl_8087F610->fn_804EA60C(seconds, 0);
+        lbl_8087F610->SetTimeLimit(seconds, 0);
     }
     lbl_8087F610->SetUnk5A4(mValues[0]);
     if (mMode == 2) {
@@ -383,7 +383,7 @@ void D2AMpMenuSetRule::fn_804CF078(int arg) {
     }
 }
 
-void D2AMpMenuSetRule::fn_804CF190() {
+void D2AMpMenuSetRule::End() {
     DeleteTask();
 }
 

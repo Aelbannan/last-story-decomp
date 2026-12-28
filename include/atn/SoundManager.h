@@ -44,40 +44,40 @@ public:
     SoundManager();           // 0x800CCBF8
     virtual ~SoundManager();  // 0x800CDD8C
 
-    void fn_800CDF84();  // 0x800CDF84: stops all sounds and keeps the parameters
-    void fn_800CE368();  // 0x800CE368: stops all sounds and restores the parameters
-    void fn_800CE6E0();  // 0x800CE6E0: each frame
-    void fn_800CECF0();  // 0x800CECF0: draws the debug output
+    void Start();        // 0x800CDF84, name in LastWorld_tools.rso, likely this one: stops all sounds and keeps the parameters
+    void End();          // 0x800CE368, name in LastWorld_tools.rso, likely this one: stops all sounds and restores the parameters
+    void Update();       // 0x800CE6E0, name descriptive: each frame
+    void DrawDebug();    // 0x800CECF0, name descriptive: draws the debug output
 
     void StopAll(int fadeFrames, int keep);                               // 0x800CF45C
     void StopCategory(int category, int fadeFrames, int keep);            // 0x800CF680
     void SetPauseAll(int pause, unsigned int flags, int fadeFrames);      // 0x800CF7DC
     void SetPausePlayer(int player, int pause, unsigned int flags, int fadeFrames);  // 0x800CFA28, name descriptive
     void SetPauseCategory(int category, int pause, unsigned int flags, int fadeFrames);  // 0x800CFBA0, name descriptive
-    void fn_800CFD18(const void* owner, int fadeFrames);                  // 0x800CFD18: stops the sounds of one owner
+    void StopOwner(const void* owner, int fadeFrames);  // 0x800CFD18, name descriptive: stops the sounds of one owner
 
     const SoundParam* GetPlayerParam(int player) const;  // 0x800CFDA0
     const SoundParam* fn_800CFDC8(int category) const;  // 0x800CFDC8
-    void fn_800CFDF0(const SoundParam& param);        // 0x800CFDF0: sets the parameters of the category param.mId
-    void fn_800CFFB8(const SoundParam& param);        // 0x800CFFB8: the same for a scope
+    void SetCategoryParam(const SoundParam& param);   // 0x800CFDF0, name descriptive: sets the parameters of the category param.mId
+    void SetScopeParam(const SoundParam& param);      // 0x800CFFB8, name descriptive: the same for a scope
     void SetPlayerVolume(int player, float volume, int fadeFrames);  // 0x800D0240, name descriptive
     void SetCategoryVolume(int category, float volume, int fadeFrames);  // 0x800D03AC, name descriptive
     void SetScopeVolume(int scope, float volume, int fadeFrames);  // 0x800D0518, name descriptive
-    void fn_800D0684(int player, float fxSend);                    // 0x800D0684
+    void SetPlayerFxSend(int player, float fxSend);                // 0x800D0684, name descriptive
 
     int GetStreamSoundNum(int category, int active) const;     // 0x800D089C, name descriptive: number of stream sounds
     void StopSoundStream(int category, int fadeFrames);        // 0x800D0974
     SoundCore* GetEmptySoundBuffer(unsigned int sound);        // 0x800D0AB0: new core for AudioDevice::GetSoundId
-    int fn_800D0C1C(SoundCore* core, float volume);            // 0x800D0C1C: 0 if the sound shall not start
-    void fn_800D19FC(SoundCore* core, float volume);           // 0x800D19FC: adds it to the log
+    int CanStart(SoundCore* core, float volume);               // 0x800D0C1C, name descriptive: 0 if the sound shall not start
+    void AddLog(SoundCore* core, float volume);                // 0x800D19FC, name descriptive: adds it to the log
 
     // Inlined in 0x80184548; the name is descriptive.
     float GetRandomPitch() const { return 1.0f + (mRandomPitch * ((rand() % 1001) / 1000.0f) - 0.5f * mRandomPitch); }
 
     const Sound3dListener& GetListener() const { return mListener; }  // inlined in 0x8036103C; the name is descriptive
     static SoundManager* Order() { return instance_; }  // weak at 0x80116E64, name in LastWorld_tools.rso, assigned by elimination
-    // Weak at 0x80116E74.
-    void fn_80116E74(const Vector3& position, const Vector3& rotation) { mListener.Update(position, rotation); }
+    // Weak at 0x80116E74, name descriptive.
+    void UpdateListener(const Vector3& position, const Vector3& rotation) { mListener.Update(position, rotation); }
 
     static SoundManager* instance_;  // 0x8087EFE8
 
@@ -134,13 +134,13 @@ private:
 
 public:
     // Call the function for each sound with these parameters; -1 stands for all.
-    void fn_800D0DB0(Function function, int player);                            // 0x800D0DB0
-    void fn_800D0F34(Function function, int category);                          // 0x800D0F34
-    void fn_800D10B8(Function function, int scope);                             // 0x800D10B8
-    void fn_800D123C(Function function, int player, int category, int scope);   // 0x800D123C
+    void ForEachPlayerSound(Function function, int player);                     // 0x800D0DB0, name descriptive
+    void ForEachCategorySound(Function function, int category);                 // 0x800D0F34, name descriptive
+    void ForEachScopeSound(Function function, int scope);                       // 0x800D10B8, name descriptive
+    void ForEachSound(Function function, int player, int category, int scope);  // 0x800D123C, name descriptive
 
 private:
-    void fn_800D1430();  // 0x800D1430: adds the folder "Sound" to the debug menu
+    void AddMindows();  // 0x800D1430, name descriptive: adds the folder "Sound" to the debug menu
 
 public:
     SoundCore mSounds[SOUND_MAX];                  // +0x0004

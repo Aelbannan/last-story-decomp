@@ -8,11 +8,11 @@ namespace net {
 
 Profiler::Profiler() : mInterval(OS_TIME_SPEED), mTime(0) {}
 
-void Profiler::fn_8050E6D0(int interval) {
+void Profiler::SetInterval(int interval) {
     mInterval = OS_MSEC_TO_TICKS(interval);
 }
 
-void Profiler::fn_8050E6F8() {
+void Profiler::Update() {
     s64 now = OSGetTime();
     if (now - mTime > mInterval) {
         mSent.Update();
@@ -23,7 +23,7 @@ void Profiler::fn_8050E6F8() {
     }
 }
 
-float Profiler::fn_8050E7E0(float value, int unit) const {
+float Profiler::GetRate(float value, int unit) const {
     float result = 0.0f;
     switch (unit) {
         case 0:

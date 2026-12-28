@@ -85,8 +85,8 @@ NewCampPartsStatus::NewCampPartsStatus(NewCampTask* parent)
     mPartNum = PART_NUM;
     if (mPartNum > 0) {
         mParts.reset(new (MEMORY_TAG_1, "", "", 0) LayoutPart[mPartNum]);
-        fn_8050FB3C(mPartNum, mParts.get(), sPartNames, 0, 0);
-        fn_8050FC8C(mPartNum, mParts.get(), 1);
+        CreateParts(mPartNum, mParts.get(), sPartNames, 0, 0);
+        StartParts(mPartNum, mParts.get(), 1);
     }
     mXsca.VFunc01("camera/ui/status_camera.xsca");
     for (int i = 0; i < MEMBER_NUM; i++) {
@@ -108,7 +108,7 @@ int NewCampPartsStatus::VFunc17() {
 }
 
 void NewCampPartsStatus::VFunc05(MapTask* map) {
-    fn_8050FD3C(map, mParts.get(), sPartNames, mPartNum, sLocatorSetName);
+    PlaceParts(map, mParts.get(), sPartNames, mPartNum, sLocatorSetName);
     mUnk58 = -1.0f;
     for (int i = 0; i < MEMBER_NUM; i++) {
         mPages[i].mAnime->SetTaskPause(0);
@@ -165,7 +165,7 @@ void NewCampPartsStatus::Draw() {
             char name[0x40];
             sprintf(name, "null_cursor");
             atn::D2ARect rect = page->mAnime->GetModel()->GetRect(name);
-            fn_805118B8(0, 0, part, &rect, mState != STATE_MEMBER);
+            PlaceCursor(0, 0, part, &rect, mState != STATE_MEMBER);
             if (mState != STATE_MEMBER) {
                 int line = mSkillIndex;
                 if (line >= 0 && line < (int)member->mSkills.size() && member->mSkills[line].mIsTension != 0) {
@@ -173,7 +173,7 @@ void NewCampPartsStatus::Draw() {
                 }
                 sprintf(name, "camp_cursor%d", line + 1);
                 atn::D2ARect cursor = page->mAnime->GetModel()->GetRect(name);
-                fn_805118B8(page->mAnime->GetModel(), sCursorNames[line], part, &cursor, 0);
+                PlaceCursor(page->mAnime->GetModel(), sCursorNames[line], part, &cursor, 0);
             }
         }
     }
@@ -195,7 +195,7 @@ void NewCampPartsStatus::Draw() {
             mStatusSelect->GetVars().SetVariableFloat("arrowL", 0.0f);
         }
     }
-    fn_80528BF4();
+    PlaceMembers();
 }
 
 void NewCampPartsStatus::VFunc06() {
@@ -236,7 +236,7 @@ void NewCampPartsStatus::VFunc06() {
         VFunc13(0);
     }
     VFunc16();
-    fn_8052793C();
+    SetMemberTexts();
     mNeedsSetup = false;
 }
 
@@ -283,14 +283,14 @@ void NewCampPartsStatus::VFunc09() {
     mUnk58 = 1.0f;
     switch (mState) {
         case STATE_MEMBER:
-            fn_805289AC();
+            UpdateMember();
             if (IsActivePage() && mCampTask->IsCameraMove() != 1 && mMemberIndex >= 0 && mMemberIndex < mMembers.size() &&
                 !mMembers[mMemberIndex].mSkills.empty()) {
                 lbl_8087F580->AddButtonHint(15, atn::constant::VEC3_ZERO, 0);
             }
             break;
         case STATE_SKILL:
-            fn_80528A94();
+            UpdateSkill();
             break;
         case STATE_TUTORIAL:
             if (mTutorialTask == 0) {
@@ -313,10 +313,10 @@ void NewCampPartsStatus::VFunc10() {
     mMemberIndex = 0;
     mSkillIndex = 0;
     mState = STATE_MEMBER;
-    fn_8052793C();
+    SetMemberTexts();
 }
 
-void NewCampPartsStatus::fn_8052793C() {
+void NewCampPartsStatus::SetMemberTexts() {
     CharaTask* leader = PlayerManager::Order()->GetPlayerByType(0);
     CharaStatus* leaderStatus = leader != 0 ? leader->GetStatus() : &Inventory::Order()->GetStatus(0);
     for (unsigned int i = 0; i < mMembers.size(); i++) {
@@ -332,13 +332,13 @@ void NewCampPartsStatus::fn_8052793C() {
             chara != 0 ? chara->GetStatus() : &Inventory::Order()->GetStatus(member->mPlayerType);
         const db::CharaIdTable* id = db::GetCharaIdTableFromCharaId(db::GetCharaIdFromPlayerType(member->mPlayerType));
         Inventory::Order()->GetEquipment(member->mPlayerType);
-        GameUI::fn_803DD160(task, db::GetCharaParam(id->mParamName));
+        GameUI::SetJobAttrIcons(task, db::GetCharaParam(id->mParamName));
         task->SetVariableString("name", id->mShortName);
         task->SetVariableString("nameSub", id->mShortName);
-        fn_804A4AEC(task, id, 4, 2);
-        fn_80511DA0(instance, status, member->mPlayerType, chara == 0);
+        SetFaceTexture(task, id, 4, 2);
+        SetStatusValues(instance, status, member->mPlayerType, chara == 0);
 
-        CharaParamBase param = status->fn_80134800(member->mPlayerType, 0, 0, 0, 0, 0, 0);
+        CharaParamBase param = status->CalcEquipParam(member->mPlayerType, 0, 0, 0, 0, 0, 0);
         instance->SetVariableNumber("atk_param", (int)param.mAtk, 0);
         instance->SetVariableNumber("def_param", (int)param.mDef, 0);
         instance->SetVariableNumber("matk_param", (int)param.mMAtk, 0);
@@ -358,7 +358,7 @@ void NewCampPartsStatus::fn_8052793C() {
         int num = 0;
         int tension = 0;
         int tutorial = -1;
-        status->fn_8012CE4C(member->mPlayerType);
+        status->UpdateLevelSkills(member->mPlayerType);
         switch (member->mPlayerType) {
             case 0:
                 if (leaderStatus->IsLearnedSkill(9, 0)) {
@@ -515,12 +515,12 @@ void NewCampPartsStatus::fn_80528578(atn::D2A_Task* task, int* num, Member* memb
     (*num)++;
 }
 
-void NewCampPartsStatus::fn_80528698() {
+void NewCampPartsStatus::UpdateMemberCursor() {
     atn::Pad* pad = atn::Pad::instance_;
     int member = mMemberIndex;
     mCursor = member;
     mItemNum = mMembers.size();
-    fn_80510E98(1, 17);
+    MoveCursorHorizontal(1, 17);
     mMemberIndex = mCursor;
     if (mMemberIndex != member) {
         if (pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_23) || pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_2)) {
@@ -570,8 +570,8 @@ void NewCampPartsStatus::SetState(int state) {
             if (info != 0) {
                 if (info->mIsPopup != 0) {
                     if (GameTask::instance_ != 0) {
-                        GameTask::instance_->fn_803766E4();
-                        GameTask::instance_->fn_80376324(info->mNo);
+                        GameTask::instance_->ClearTutorialPopup();
+                        GameTask::instance_->StartTutorial(info->mNo);
                     }
                     SetState(STATE_SKILL);
                 } else {
@@ -585,8 +585,8 @@ void NewCampPartsStatus::SetState(int state) {
     }
 }
 
-void NewCampPartsStatus::fn_805289AC() {
-    fn_80528698();
+void NewCampPartsStatus::UpdateMember() {
+    UpdateMemberCursor();
     atn::Pad* pad = atn::Pad::instance_;
     if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_5)) {
         mCampTask->ChangePage(0);
@@ -601,11 +601,11 @@ void NewCampPartsStatus::fn_805289AC() {
     }
 }
 
-void NewCampPartsStatus::fn_80528A94() {
+void NewCampPartsStatus::UpdateSkill() {
     atn::Pad* pad = atn::Pad::instance_;
     mCursor = mSkillIndex;
     mItemNum = mMembers[mMemberIndex].mSkills.size();
-    fn_80510D68(1, 3);
+    MoveCursorVertical(1, 3);
     mSkillIndex = mCursor;
     const db::TutorialInfo* info = db::GetTutorialInfo(mMembers[mMemberIndex].mSkills[mSkillIndex].mTutorial);
     if (info != 0) {
@@ -625,7 +625,7 @@ void NewCampPartsStatus::fn_80528A94() {
     }
 }
 
-void NewCampPartsStatus::fn_80528BF4() {
+void NewCampPartsStatus::PlaceMembers() {
     int num = mMembers.size();
     int previous = mMemberIndex - 1;
     if (previous < 0) {

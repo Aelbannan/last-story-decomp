@@ -55,13 +55,13 @@ struct SkillBase {
 
     SkillBase();  // 0x8021A4E0
 
-    // 0x80219F84: reads the common columns. buffer and text are the memory for the texts of all records, the
+    // 0x80219F84, name descriptive: reads the common columns. buffer and text are the memory for the texts of all records, the
     // last two parameters count what is used of them.
-    void fn_80219F84(atn::Csv& csv, int version, char* buffer, wchar_t* text, int& bufferSize, int& textSize);
-    // 0x80219F1C: adds the space for the two texts of one record.
-    static void fn_80219F1C(atn::CsvU& csv, int& bufferSize, int& textSize);
-    // 0x8021A5F8: reads the two texts.
-    void fn_8021A5F8(atn::CsvU& csv, int version, char* buffer, wchar_t* text, int& bufferSize, int& textSize);
+    void ReadParam(atn::Csv& csv, int version, char* buffer, wchar_t* text, int& bufferSize, int& textSize);
+    // 0x80219F1C, name descriptive: adds the space for the two texts of one record.
+    static void CountTextSize(atn::CsvU& csv, int& bufferSize, int& textSize);
+    // 0x8021A5F8, name descriptive: reads the two texts.
+    void ReadText(atn::CsvU& csv, int version, char* buffer, wchar_t* text, int& bufferSize, int& textSize);
 
     signed char mKind;           // +0x00, 0 in a Skill, 1 in an Item, 2 until one of them sets it
     signed char mType;           // +0x01, column 5; see the tests below
@@ -100,17 +100,17 @@ const Skill* GetSkill(int id);   // 0x80219E6C, 0 if there is none
 
 // Tests of SkillBase::mType, false for a null pointer. One of them is db::IsMagicSkill
 // (LastWorld_tools.rso), but which one is not proven.
-void fn_8021996C();                           // reads skill_param.csv and its texts
-void fn_80219C30();                           // reads the texts alone
+void LoadSkillParam();                        // 0x8021996C, name descriptive: reads skill_param.csv and its texts
+void LoadSkillParamText();                    // 0x80219C30, name descriptive: reads the texts alone
 int fn_8021A684(const db::SkillBase* skill);  // 0 or 1
-int fn_8021A77C(const db::SkillBase* skill);  // 0
+int IsSkillType0(const db::SkillBase* skill);  // 0x8021A77C, name descriptive: 0
 int fn_8021A7A0(const db::SkillBase* skill);  // 1 to 6
 int fn_8021A888(const db::SkillBase* skill);  // 1 or 4
 int fn_8021A8D0(const db::SkillBase* skill);  // 2 or 5
 int fn_8021A918(const db::SkillBase* skill);  // 3 or 6
-int fn_8021A960(const db::SkillBase* skill);  // 4
-int fn_8021A984(const db::SkillBase* skill);  // 5
-int fn_8021A9A8(const db::SkillBase* skill);  // 6
+int IsSkillType4(const db::SkillBase* skill);  // 0x8021A960, name descriptive: 4
+int IsSkillType5(const db::SkillBase* skill);  // 0x8021A984, name descriptive: 5
+int IsSkillType6(const db::SkillBase* skill);  // 0x8021A9A8, name descriptive: 6
 int fn_8021A9CC(const db::SkillBase* skill);  // 4 to 6
 int fn_8021AA48(const db::SkillBase* skill);  // 2 or 5, with the flag 0x20 of mFlags
 

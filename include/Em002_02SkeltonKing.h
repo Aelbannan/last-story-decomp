@@ -23,10 +23,10 @@ public:
     virtual void UpdateCollision();                 // slot 6  0x80249D40
     virtual void Damaged(AttackInfo& info, int a);  // slot 13 0x80249C14
 
-    // Names unknown.
-    CharaTask* fn_80249224();  // looks for the nearest enemy that can be thrown
-    void fn_80249394();        // action mode 6, walks to mThrowEnemy
-    void fn_80249588();        // action mode 7, throws mThrowEnemy at the target
+    // Names unknown or descriptive.
+    CharaTask* FindEnemyToThrow();  // 0x80249224, name descriptive: looks for the nearest enemy that can be thrown
+    void UpdateApproachEnemy();  // 0x80249394, name descriptive: action mode 6, walks to mThrowEnemy
+    void UpdateThrowEnemy();   // 0x80249588, name descriptive: action mode 7, throws mThrowEnemy at the target
 
     atn::ColliSphere mKingColliSphere;  // +0x14B0, constructed at 0x80248EC0
     CharaTask* mThrowEnemy;             // +0x14FC, enemy to throw

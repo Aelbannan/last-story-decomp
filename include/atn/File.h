@@ -13,17 +13,17 @@ namespace atn {
 enum { LANG_NUM = 6 };
 
 int GetLangType();              // 0x8006BA30, name descriptive: language number
-void fn_8006BA54(int lang);     // 0x8006BA54: sets it, ignores numbers out of range
-int fn_8006BA6C();              // 0x8006BA6C: the second language number (voices or fallback, not known)
-void fn_8006BA74(int lang);     // 0x8006BA74: sets it
+void SetLanguage(int lang);     // 0x8006BA54, name descriptive: sets it, ignores numbers out of range
+int GetSubLanguage();           // 0x8006BA6C, name descriptive: the second language number (voices or fallback, not known)
+void SetSubLanguage(int lang);  // 0x8006BA74, name descriptive: sets it
 const char* GetLangTypeStr();   // 0x8006BA38: "jp", "en", ...
 
-void fn_8006A950(char* path);            // 0x8006A950: turns \ into /
+void ReplaceBackslashes(char* path);  // 0x8006A950, name descriptive: turns \ into /
 void ConvertPathChar(std::string& path);  // 0x8006A9A4: turns \ into /
 
 bool FileExist(const char* name);                                  // 0x8006AA20
-std::string fn_8006AB54(const char* name);                         // 0x8006AB54: path in the file system
-std::string fn_8046CC90(const std::string& name);                  // 0x8046CC90: adds the directory of the file type
+std::string GetFilePath(const char* name);                         // 0x8006AB54, name descriptive: path in the file system
+std::string FindFilePath(const std::string& name);                 // 0x8046CC90, name descriptive: adds the directory of the file type
 std::string FileGetExtension(const std::string& path);             // 0x8006AC08: "a/b.csv" -> "csv"
 std::string& FileChangeExtension(std::string& path, const std::string& extension);  // 0x8006AD24
 std::string FileGetBranchPath(const std::string& path);            // 0x8006B0C8: "a/b.csv" -> "a"
@@ -31,10 +31,10 @@ std::string FileGetLeaf(const std::string& path);                  // 0x8006B174
 std::string FileGetNameWithoutExtension(const std::string& path);  // 0x8006B2D8: "a/b.csv" -> "a/b"
 
 // Replaces the "_xx" of a file name by the current language, "_jp" and so on.
-const char* fn_8006B404(char* path);                // 0x8006B404: in place
-std::string fn_8006B46C(const std::string& path);   // 0x8006B46C
-std::string fn_8006B53C(const std::string& path);   // 0x8006B53C: with the second language
-std::string fn_8006B594(const std::string& path);   // 0x8006B594: removes the language directory
+const char* ReplaceLanguageName(char* path);        // 0x8006B404, name descriptive: in place
+std::string GetLanguagePath(const std::string& path);  // 0x8006B46C, name descriptive
+std::string GetSubLanguagePath(const std::string& path);  // 0x8006B53C, name descriptive: with the second language
+std::string RemoveLanguageDirectory(const std::string& path);  // 0x8006B594, name descriptive: removes the language directory
 
 char* FileReadBuffer(const char* name, unsigned int& size, bool direct);  // 0x8006BA8C: direct bypasses the Loader
 void FileFreeBuffer(char* buffer, bool direct);                           // 0x8006BB6C

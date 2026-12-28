@@ -16,7 +16,7 @@ class PacketPackMP : public atn::net::PacketPack, public atn::SingletonNoStatic<
 public:
     PacketPackMP() {
         mCrypt = new (MEMORY_TAG_5, "", "", 0) CryptMP;
-        fn_8050E514(mCrypt);
+        SetCrypt(mCrypt);
     }
     virtual ~PacketPackMP() {
         if (mCrypt != 0) {

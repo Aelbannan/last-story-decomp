@@ -96,7 +96,7 @@ ChaseManager::ChaseManager(atn::Task* parent)
 ChaseManager::~ChaseManager() {
     sInstance = 0;
     if (PlayerManager::instance_ != 0 && PlayerManager::instance_->GetCharaTop() != 0) {
-        PlayerManager::instance_->GetCharaTop()->fn_8014C228();
+        PlayerManager::instance_->GetCharaTop()->SetCommonMotions();
     }
     if (EnvSeManager::instance_ != 0) {
         EnvSeManager::instance_->fn_80360780(1, 8, 60);
@@ -108,7 +108,7 @@ void ChaseManager::Start() {
     mFrame = 0;
     for (unsigned int i = 0; i < mPlayers.size(); i++) {
         if (mPlayers[i] != PlayerManager::instance_->GetCharaTop()) {
-            mPlayers[i]->fn_8015A184();
+            mPlayers[i]->StartChaseFollow();
         }
     }
     if (EnvSeManager::instance_ != 0) {
@@ -122,11 +122,11 @@ void ChaseManager::FoundPlayer(ChaserGuard* guard, PlayerTask* player) {
         mFoundFrame = 0;
         mState = STATE_2;
         mFoundPlayer = player;
-        player->fn_801598B4(guard, Config::instance_->mChase.mReleaseSwingCount, Config::instance_->mChase.mCapturedTime);
+        player->StartChaseCaught(guard, Config::instance_->mChase.mReleaseSwingCount, Config::instance_->mChase.mCapturedTime);
         GameTask::instance_->mIsChased = 1;
         for (unsigned int i = 0; i < mPlayers.size(); i++) {
             if (mPlayers[i] != mFoundPlayer) {
-                mPlayers[i]->fn_80159E9C();
+                mPlayers[i]->StartChaseAssist();
             }
         }
     }
@@ -154,7 +154,7 @@ void ChaseManager::End() {
     mFrame = 0;
     mPlayers.clear();
     if (PlayerManager::instance_ != 0 && PlayerManager::instance_->GetCharaTop() != 0) {
-        PlayerManager::instance_->GetCharaTop()->fn_8014C228();
+        PlayerManager::instance_->GetCharaTop()->SetCommonMotions();
     }
     if (EnvSeManager::instance_ != 0) {
         EnvSeManager::instance_->fn_80360780(1, 8, 60);
@@ -268,7 +268,7 @@ void ChaseManager::AddPlayer(int id) {
     } else {
         PlayerTask* player = PlayerManager::instance_->FindByField58(id);
         mPlayers.push_back(player);
-        player->fn_8015A184();
+        player->StartChaseFollow();
     }
 }
 

@@ -15,7 +15,7 @@ D2A_Manager::TextTable::~TextTable() { Clear(); }
 
 void D2A_Manager::TextTable::LoadRequest(const char* name, int wait) {
     if (wait) {
-        mFile.fn_80473FCC(name);
+        mFile.LoadRequestWait(name);
         if (mFile.GetBuffer() != 0) {
             mState = 2;
         } else {

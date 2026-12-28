@@ -223,7 +223,7 @@ int FlyObjManager::Slot15(GimmickDamageParam* param) {
         int exp;
         exp = 0;
         bonus = 0;
-        Inventory::fn_804491F4(exp, bonus, 1, 0, 0, 1.0f);
+        Inventory::CalcReward(exp, bonus, 1, 0, 0, 1.0f);
         if (lbl_8087F8A8 != 0) {
             wchar_t text[32];
             swprintf(text, 32, L"%d", exp);

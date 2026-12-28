@@ -12,15 +12,15 @@ atn::CoverageMap::CoverageMap()
 atn::CoverageMap::CoverageMap(const char* texture)
     : mBlendMode(1), mCenter(0.0f, 0.0f), mSize(0.0f, 0.0f), mSpeed(0.0f, 0.0f), mAngle(0.0f), mAngleSpeed(0.0f),
       mDirection(0.0f, 0.0f, 0.0f), mUnk30(0.0f, 0.0f, 0.0f), mTextureNo(0), mFrameRate(0), mTimer(0) {
-    fn_800C1814(texture);
+    LoadTexture(texture);
 }
 
-void atn::CoverageMap::fn_800C1814(const char* texture) {
+void atn::CoverageMap::LoadTexture(const char* texture) {
     mTextures.Create(1, MEMORY_TAG_0);
     mTextures[0].LoadRequest(texture);
 }
 
-void atn::CoverageMap::fn_800C18BC() {
+void atn::CoverageMap::Update() {
     mCenter += mSpeed;
     mAngle = atn::NormalizeDegree(mAngle + mAngleSpeed);
     mTimer++;
@@ -30,7 +30,7 @@ void atn::CoverageMap::fn_800C18BC() {
     }
 }
 
-bool atn::CoverageMap::fn_800C1990() {
+bool atn::CoverageMap::IsLoading() {
     bool isLoading = false;
     for (unsigned int i = 0; i < mTextures.size(); i++) {
         isLoading = isLoading || mTextures[i].IsLoading();
@@ -47,32 +47,32 @@ Scene::Scene()
     mEffectColor = Color(1.0f, 1.0f, 1.0f, 1.0f);
     mLightSurround = Color(0.3f, 0.3f, 0.3f, 1.0f);
     Plane2 plane(Vector3(0.0f, 1.0f, 0.0f), 0.0f);
-    fn_800C2C20(plane);
+    SetReflectPlane(plane);
 }
 
 Scene::~Scene() {}
 
-int Scene::fn_800C2108() {
+int Scene::IsLoading() {
     if (mHandle.IsLoading()) {
         return 1;
     }
     if (mAmbientLoaded == 0) {
-        fn_800C2274();
+        InitFromFile();
     }
     if (!mWhiteTexture.IsValid()) {
         mWhiteTexture.LoadRequest("common/sys_white.texture");
     }
     int isLoading = mWhiteTexture.IsLoading();
-    if (mHasCoverageMap != 0 && mCoverageMap.fn_800C1990()) {
+    if (mHasCoverageMap != 0 && mCoverageMap.IsLoading()) {
         isLoading = 1;
     }
-    if (mCloudsEnabled != 0 && mCloudMap.fn_800C1990()) {
+    if (mCloudsEnabled != 0 && mCloudMap.IsLoading()) {
         isLoading = 1;
     }
     return isLoading;
 }
 
-void Scene::fn_800C2274() {
+void Scene::InitFromFile() {
     mAmbientLoaded = 1;
     if (mHandle.GetState() == 3) {
         mAmbient = Color(0.0f, 0.0f, 0.0f, 1.0f);
@@ -90,11 +90,11 @@ void Scene::fn_800C2274() {
     }
 }
 
-int Scene::fn_800C23E8() const {
+int Scene::GetLightNum() const {
     return mHandle.fn_80477FDC() + mLights.size();
 }
 
-int Scene::fn_800C2418() const {
+int Scene::GetCameraNum() const {
     return mHandle.fn_80477FF8() + mCameras.size();
 }
 
@@ -112,14 +112,14 @@ const Light* Scene::GetLight(int index) const {
     return &mLights[index - mHandle.fn_80477FDC()];
 }
 
-Camera* Scene::fn_800C2520(int index) {
+Camera* Scene::GetCamera(int index) {
     if (index < mHandle.fn_80477FF8()) {
         return &mHandle.fn_80477FC0()[index];
     }
     return &mCameras[index - mHandle.fn_80477FF8()];
 }
 
-CoverageMap* Scene::fn_800C258C(const Sphere& sphere) {
+CoverageMap* Scene::GetCoverageMap(const Sphere& sphere) {
     if (mHasCoverageMap != 0) {
         Vector2 point(sphere.mCenter.x, sphere.mCenter.z);
         Vector2 min = mCoverageMap.mCenter - mCoverageMap.mSize / 2.0f;
@@ -166,7 +166,7 @@ void Scene::fn_800C2B24(const Vector2& center, const Vector2& size, const char* 
     mCoverageMap.mSpeed = Vector2(0.0f, 0.0f);
 }
 
-void Scene::fn_800C2C20(const Plane2& plane) {
+void Scene::SetReflectPlane(const Plane2& plane) {
     mReflectPlane = plane;
     Matrix3x4 matrix;
     matrix.SetIdentity();
@@ -185,23 +185,23 @@ void Scene::fn_800C2C20(const Plane2& plane) {
     mReflectMatrix = matrix;
 }
 
-void Scene::fn_800C2D88() {
-    for (int i = 0; i < fn_800C23E8(); i++) {
-        GetLight(i)->fn_800795DC();
+void Scene::DrawLights() {
+    for (int i = 0; i < GetLightNum(); i++) {
+        GetLight(i)->DrawDebug();
     }
 }
 
-void Scene::fn_800C2E30(MindowsFolder* folder) {
+void Scene::AddReflectMindows(MindowsFolder* folder) {
     folder->AddBool("Reflect Chara", &mReflect, 0, 0);
-    folder->AddVector3("Reflect Plane", &mReflectPlane.mNormal, -1.0f, 1.0f, 0.1f, fn_800C2EE0, this);
-    folder->AddFloat("Reflect Y", &mReflectPlane.mDistance, -10000.0f, 100000.0f, 0.01f, fn_800C2EE0,
+    folder->AddVector3("Reflect Plane", &mReflectPlane.mNormal, -1.0f, 1.0f, 0.1f, OnChangeReflectPlane, this);
+    folder->AddFloat("Reflect Y", &mReflectPlane.mDistance, -10000.0f, 100000.0f, 0.01f, OnChangeReflectPlane,
                      this);
 }
 
-void Scene::fn_800C2EE0(void* listener, void* value) {
+void Scene::OnChangeReflectPlane(void* listener, void* value) {
     Scene* scene = (Scene*)listener;
     scene->mReflectPlane.mNormal.Normalize();
-    scene->fn_800C2C20(scene->mReflectPlane);
+    scene->SetReflectPlane(scene->mReflectPlane);
 }
 
 }  // namespace atn

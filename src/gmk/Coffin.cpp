@@ -57,7 +57,7 @@ inline void Coffin::WakeUpChara() {
         if (mUnk68C == 0) {
             rot.y += (float)M_PI;
         }
-        mUnk698->fn_8016A504(pos, rot);
+        mUnk698->StartCoffinGetUp(pos, rot);
     }
 }
 
@@ -271,8 +271,8 @@ int Coffin::ScriptTrigger(ScriptParam* param) {
             angle += (float)(M_PI / 2.0);
         }
         offset.Transform(atn::RotMatrixY(angle));
-        player->fn_801539E0();
-        player->fn_80169F04(mPosition + offset, angle - (float)M_PI);
+        player->EndHide();
+        player->StartCoffinOpening(mPosition + offset, angle - (float)M_PI);
         mUnk690 = 4;
         fn_80412968();
         break;
@@ -290,7 +290,7 @@ int Coffin::ScriptTrigger(ScriptParam* param) {
             angle += (float)(M_PI / 2.0);
         }
         offset.Transform(atn::RotMatrixY(angle));
-        player->fn_8016A20C(mPosition + offset, angle - (float)M_PI, mUnk694 == 1);
+        player->StartCoffinOpen(mPosition + offset, angle - (float)M_PI, mUnk694 == 1);
 
         if (mUnk68C == 0) {
             mModel.SetMotion(0, 1, 0.0f, 0, 1, 0.1f, 1);

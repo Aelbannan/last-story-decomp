@@ -25,31 +25,31 @@ int Motion::IsLoading() {
     return 0;
 }
 
-int Motion::fn_800A04A0(MotionBuffer* buffer, const char* name, short* lastFrame, float frame) const {
+int Motion::CalcNodeByName(MotionBuffer* buffer, const char* name, short* lastFrame, float frame) const {
     unsigned int nameCrc = crc32(name);
     for (int i = 0; i < mChunk->mNodeCount; i++) {
         const MotionNode* node = mChunk->mNodes[i];
         if (node->mNameCrc == nameCrc) {
-            fn_800A0610(buffer, node, lastFrame, frame);
+            CalcNode(buffer, node, lastFrame, frame);
             return 1;
         }
     }
     return 0;
 }
 
-int Motion::fn_800A0548(MotionBuffer* buffer, unsigned int nameCrc, short* lastFrame, float frame) const {
+int Motion::CalcNodeByCrc(MotionBuffer* buffer, unsigned int nameCrc, short* lastFrame, float frame) const {
     const MotionChunk* chunk = mChunk;
     for (int i = 0; i < chunk->mNodeCount; i++) {
         const MotionNode* node = chunk->mNodes[i];
         if (node->mNameCrc == nameCrc) {
-            fn_800A0610(buffer, node, lastFrame, frame);
+            CalcNode(buffer, node, lastFrame, frame);
             return 1;
         }
     }
     return 0;
 }
 
-int Motion::fn_800A05AC(unsigned int nameCrc, int firstNo) const {
+int Motion::FindNode(unsigned int nameCrc, int firstNo) const {
     if (mChunk != 0) {
         for (int i = firstNo; i < mChunk->mNodeCount; i++) {
             const MotionNode* node = mChunk->mNodes[i];
@@ -61,11 +61,11 @@ int Motion::fn_800A05AC(unsigned int nameCrc, int firstNo) const {
     return -1;
 }
 
-void Motion::fn_800A05FC(MotionBuffer* buffer, int curveNo, short* lastFrame, float frame) const {
-    fn_800A0610(buffer, mChunk->mNodes[curveNo], lastFrame, frame);
+void Motion::CalcNode(MotionBuffer* buffer, int curveNo, short* lastFrame, float frame) const {
+    CalcNode(buffer, mChunk->mNodes[curveNo], lastFrame, frame);
 }
 
-void Motion::fn_800A0610(MotionBuffer* buffer, const MotionNode* node, short* lastFrame, float frame) const {
+void Motion::CalcNode(MotionBuffer* buffer, const MotionNode* node, short* lastFrame, float frame) const {
     int curveNo = 0;
     int frameNo = 0;
     if (node->mFlags & MotionNode::HAS_SCALE) {

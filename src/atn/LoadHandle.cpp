@@ -24,7 +24,7 @@ const char* LoadHandle::GetName() const {
     return mCore != 0 ? mCore->mName : 0;
 }
 
-unsigned int LoadHandle::fn_80473F34() const {
+unsigned int LoadHandle::GetFileNameCrc() const {
     return mCore != 0 ? mCore->mNameCrc : 0;
 }
 
@@ -42,7 +42,7 @@ void LoadHandle::Release() {
     }
 }
 
-void LoadHandle::fn_80473FCC(const char* name) {
+void LoadHandle::LoadRequestWait(const char* name) {
     VFunc01(name);
     if (mCore != 0) {
         while (true) {

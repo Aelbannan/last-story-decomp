@@ -56,10 +56,10 @@ public:
 
     static RotaryRoom* SetTask(atn::Task* parent, int id, int no);  // 0x80423F64
 
-    void fn_80424AD4();            // 0x80424AD4: collects mUnits
-    void fn_80424FB4(float rate);  // 0x80424FB4: turns mUnits
-    void fn_80425498();            // 0x80425498: selects the area of the state
-    void fn_80425878(int start);   // 0x80425878: starts or stops the effects of the map
+    void ListUnits();              // 0x80424AD4, name descriptive: collects mUnits
+    void TurnUnits(float rate);    // 0x80424FB4, name descriptive: turns mUnits
+    void SelectRoomArea();         // 0x80425498, name descriptive: selects the area of the state
+    void StartMapGimmicks(int start);  // 0x80425878, name descriptive: starts or stops the effects of the map
 
 private:
     void UpdateColli();  // inlined in Query and LoopExecute, the name is descriptive

@@ -45,24 +45,24 @@ public:
     virtual void vfunc64() {}                       // slot 64 0x802EC660
     virtual void vfunc69();                         // slot 69 0x802EA994, new
 
-    // Names unknown. The mode is mActionMode.
-    void fn_802EA490();  // moves along the route or towards the target
+    // Names unknown or descriptive. The mode is mActionMode.
+    void UpdateMove();  // 0x802EA490, name descriptive: moves along the route or towards the target
     void fn_802EABE4();
-    void fn_802EAC70();  // mode 6
-    void fn_802EAF68();  // mode 7
-    void fn_802EB1F4();  // mode 8
-    void fn_802EB61C();  // mode 13
+    void UpdateMode6();  // 0x802EAC70, name descriptive: mode 6
+    void UpdateMode7();  // 0x802EAF68, name descriptive: mode 7
+    void UpdateMode8();  // 0x802EB1F4, name descriptive: mode 8
+    void UpdateMode13();  // 0x802EB61C, name descriptive: mode 13
     unsigned int GetNearestWeakenRoute() const;  // inlined in 0x802EB61C
-    void fn_802EB814();  // mode 14
-    void fn_802EB97C();  // mode 15
-    void fn_802EBABC();  // starts mode 0
-    void fn_802EBB14();  // starts mode 6
-    void fn_802EBBA8();  // starts mode 7
-    void fn_802EBF40();  // starts mode 13
-    void fn_802EC098();  // starts mode 14
-    void fn_802EC160();  // starts mode 15
-    void fn_802EC280();  // starts mode 2
-    void fn_802EC38C();  // adds the debug folder
+    void UpdateMode14();  // 0x802EB814, name descriptive: mode 14
+    void UpdateMode15();  // 0x802EB97C, name descriptive: mode 15
+    void StartMode0();   // 0x802EBABC, name descriptive: starts mode 0
+    void StartMode6();   // 0x802EBB14, name descriptive: starts mode 6
+    void StartMode7();   // 0x802EBBA8, name descriptive: starts mode 7
+    void StartMode13();  // 0x802EBF40, name descriptive: starts mode 13
+    void StartMode14();  // 0x802EC098, name descriptive: starts mode 14
+    void StartMode15();  // 0x802EC160, name descriptive: starts mode 15
+    void StartMode2();   // 0x802EC280, name descriptive: starts mode 2
+    void CreateMindows();  // 0x802EC38C, name descriptive: adds the debug folder
 
     // Inlined in 0x802EA490; the names are descriptive.
     const DoorRoute* FindDoorRoute(int pointA, int pointB);

@@ -9,16 +9,16 @@
 namespace atn {
 
 // Was this key of the USB keyboard pressed in this frame.
-bool fn_800C6128(wchar_t code) {
+bool IsKeyPressed(wchar_t code) {  // 0x800C6128, name descriptive
     Keyboard* keyboard = Keyboard::Order();
     return keyboard != 0 ? keyboard->Press(Keyboard::PORT_0, code) : false;
 }
 
 // Place of the pointer, outside of all keys if there is none.
-Vector2 fn_800C6190() {
+Vector2 GetPointerPosition() {  // 0x800C6190, name descriptive
     WiiPad* pad = WiiPad::GetInstance();
     if (pad != 0 && pad->mPointerEnabled != 0) {
-        return pad->fn_800DF154(0);
+        return pad->GetPointer(0);
     }
     return Vector2(-1.0f, -1.0f);
 }
@@ -34,7 +34,7 @@ inline bool IsPadRepeat(Pad::Key key) {
 }
 inline bool IsPadOther(Pad::Key key) {
     Pad* pad = Pad::GetInstance();
-    return (pad != 0 ? pad->fn_800A5584(Pad::PORT_0, key) : 0) != 0;
+    return (pad != 0 ? pad->Release(Pad::PORT_0, key) : 0) != 0;
 }
 
 // Removed by the linker. Reconstructed from the weak test and destructor of boost::function<void()> (0x800C61C0 and
@@ -61,7 +61,7 @@ void SoftKeyboardBase<T, N>::Execute() {
     }
 
     // The cursor skips empty places and the other parts of a large key.
-    if (fn_800C6F28()) {
+    if (IsUp()) {
         T code = mKeys[mCursorRow][mCursorColumn].mCode;
         int row = mCursorRow;
         do {
@@ -79,7 +79,7 @@ void SoftKeyboardBase<T, N>::Execute() {
                     mKeys[mCursorRow][mCursorColumn]);
         }
     }
-    if (fn_800C6FB4()) {
+    if (IsDown()) {
         T code = mKeys[mCursorRow][mCursorColumn].mCode;
         int row = mCursorRow;
         do {
@@ -97,7 +97,7 @@ void SoftKeyboardBase<T, N>::Execute() {
                     mKeys[mCursorRow][mCursorColumn]);
         }
     }
-    if (fn_800C7040()) {
+    if (IsLeft()) {
         T code = mKeys[mCursorRow][mCursorColumn].mCode;
         int column = mCursorColumn;
         do {
@@ -115,7 +115,7 @@ void SoftKeyboardBase<T, N>::Execute() {
                     mKeys[mCursorRow][mCursorColumn]);
         }
     }
-    if (fn_800C70CC()) {
+    if (IsRight()) {
         T code = mKeys[mCursorRow][mCursorColumn].mCode;
         int column = mCursorColumn;
         do {
@@ -139,7 +139,7 @@ void SoftKeyboardBase<T, N>::Execute() {
         for (int row = 0; row < 8; row++) {
             for (int column = 0; column < 32; column++) {
                 Key* key = &mKeys[row][column];
-                if (key->mEnabled != 0 && key->mCode != 0 && fn_800C6128(key->mCode)) {
+                if (key->mEnabled != 0 && key->mCode != 0 && IsKeyPressed(key->mCode)) {
                     if (mOnMove) {
                         mOnMove(mCursorRow, mCursorColumn, mKeys[mCursorRow][mCursorColumn], row, column, *key);
                     }
@@ -156,11 +156,11 @@ void SoftKeyboardBase<T, N>::Execute() {
 
     if (mUsePointer != 0) {
         bool isFound = false;
-        Vector2 position = fn_800C6190();
+        Vector2 position = GetPointerPosition();
         for (int row = 0; row < 8; row++) {
             for (int column = 0; column < 32; column++) {
                 Key* key = &mKeys[row][column];
-                if (key->mEnabled != 0 && key->mCode != 0 && key->fn_800C79DC(position)) {
+                if (key->mEnabled != 0 && key->mCode != 0 && key->IsInside(position)) {
                     if (mCursorRow != row || mCursorColumn != column) {
                         if (mOnMove) {
                             mOnMove(mCursorRow, mCursorColumn, mKeys[mCursorRow][mCursorColumn], row, column,
@@ -179,12 +179,12 @@ void SoftKeyboardBase<T, N>::Execute() {
         }
     }
 
-    if (fn_800C7158()) {
+    if (IsDecide()) {
         T code = mKeys[mCursorRow][mCursorColumn].mCode;
         if (mUnk243C) {
             mUnk243C(mCursorRow, mCursorColumn, mKeys[mCursorRow][mCursorColumn]);
         } else {
-            fn_800C6E60(code);
+            AddChar(code);
         }
     } else if (fn_800C71D0()) {
         if (mUnk2450) {
@@ -194,13 +194,13 @@ void SoftKeyboardBase<T, N>::Execute() {
         if (mUnk2464) {
             mUnk2464();
         }
-    } else if (fn_800C72C0()) {
+    } else if (IsDelete()) {
         if (mUnk2478) {
             mUnk2478();
         } else {
-            fn_800C6ED8();
+            DeleteChar();
         }
-    } else if (fn_800C7338()) {
+    } else if (IsCancel()) {
         if (mUnk248C) {
             mUnk248C();
         }
@@ -224,7 +224,7 @@ void SoftKeyboardBase<T, N>::Draw() {
 }
 
 template <typename T, int N>
-void SoftKeyboardBase<T, N>::fn_800C6E60(T code) {
+void SoftKeyboardBase<T, N>::AddChar(T code) {
     if (wcslen(mText.c_str()) < mMaxLength - 1 && wcslen(mText.c_str()) < 0x400 - 2) {
         T* end = &mText[wcslen(mText.c_str())];
         end[0] = code;
@@ -233,7 +233,7 @@ void SoftKeyboardBase<T, N>::fn_800C6E60(T code) {
 }
 
 template <typename T, int N>
-void SoftKeyboardBase<T, N>::fn_800C6ED8() {
+void SoftKeyboardBase<T, N>::DeleteChar() {
     if (wcslen(mText.c_str()) != 0) {
         T* end = &mText[wcslen(mText.c_str())];
         end[-1] = 0;
@@ -241,7 +241,7 @@ void SoftKeyboardBase<T, N>::fn_800C6ED8() {
 }
 
 template <typename T, int N>
-bool SoftKeyboardBase<T, N>::fn_800C6F28() const {
+bool SoftKeyboardBase<T, N>::IsUp() const {
     bool result = mUnk2404 != 0;
     if (result) {
         result = IsPadRepeat(Pad::KEY_0);
@@ -253,7 +253,7 @@ bool SoftKeyboardBase<T, N>::fn_800C6F28() const {
 }
 
 template <typename T, int N>
-bool SoftKeyboardBase<T, N>::fn_800C6FB4() const {
+bool SoftKeyboardBase<T, N>::IsDown() const {
     bool result = mUnk2404 != 0;
     if (result) {
         result = IsPadRepeat(Pad::KEY_1);
@@ -265,7 +265,7 @@ bool SoftKeyboardBase<T, N>::fn_800C6FB4() const {
 }
 
 template <typename T, int N>
-bool SoftKeyboardBase<T, N>::fn_800C7040() const {
+bool SoftKeyboardBase<T, N>::IsLeft() const {
     bool result = mUnk2404 != 0;
     if (result) {
         result = IsPadRepeat(Pad::KEY_2);
@@ -277,7 +277,7 @@ bool SoftKeyboardBase<T, N>::fn_800C7040() const {
 }
 
 template <typename T, int N>
-bool SoftKeyboardBase<T, N>::fn_800C70CC() const {
+bool SoftKeyboardBase<T, N>::IsRight() const {
     bool result = mUnk2404 != 0;
     if (result) {
         result = IsPadRepeat(Pad::KEY_3);
@@ -289,7 +289,7 @@ bool SoftKeyboardBase<T, N>::fn_800C70CC() const {
 }
 
 template <typename T, int N>
-bool SoftKeyboardBase<T, N>::fn_800C7158() const {
+bool SoftKeyboardBase<T, N>::IsDecide() const {
     bool result = mUnk2404 != 0;
     if (!result) {
         result = mUsePointer != 0;
@@ -325,7 +325,7 @@ bool SoftKeyboardBase<T, N>::fn_800C7248() const {
 }
 
 template <typename T, int N>
-bool SoftKeyboardBase<T, N>::fn_800C72C0() const {
+bool SoftKeyboardBase<T, N>::IsDelete() const {
     bool result = mUnk2404 != 0;
     if (!result) {
         result = mUsePointer != 0;
@@ -337,7 +337,7 @@ bool SoftKeyboardBase<T, N>::fn_800C72C0() const {
 }
 
 template <typename T, int N>
-bool SoftKeyboardBase<T, N>::fn_800C7338() const {
+bool SoftKeyboardBase<T, N>::IsCancel() const {
     bool result = mUnk2404 != 0;
     if (!result) {
         result = mUsePointer != 0;
@@ -349,7 +349,7 @@ bool SoftKeyboardBase<T, N>::fn_800C7338() const {
 }
 
 template <typename T, int N>
-void SoftKeyboardBase<T, N>::fn_800C73B0() {
+void SoftKeyboardBase<T, N>::Start() {
     mActive = 1;
     if (mCursorRow >= 0 && mCursorColumn >= 0) {
         return;
@@ -370,12 +370,12 @@ void SoftKeyboardBase<T, N>::fn_800C73B0() {
 }
 
 template <typename T, int N>
-void SoftKeyboardBase<T, N>::fn_800C755C() {
+void SoftKeyboardBase<T, N>::End() {
     mActive = 0;
 }
 
 template <typename T, int N>
-void SoftKeyboardBase<T, N>::fn_800C7568(int row, int column) {
+void SoftKeyboardBase<T, N>::SetCursor(int row, int column) {
     if (row >= 0 && row < 8 && column >= 0 && column < 32 && mKeys[row][column].mEnabled != 0) {
         int oldRow = mCursorRow;
         int oldColumn = mCursorColumn;
@@ -389,7 +389,7 @@ void SoftKeyboardBase<T, N>::fn_800C7568(int row, int column) {
 }
 
 template <typename T, int N>
-bool SoftKeyboardBase<T, N>::Key::fn_800C79DC(const Vector2& position) const {
+bool SoftKeyboardBase<T, N>::Key::IsInside(const Vector2& position) const {
     return mMin.x <= position.x && position.x < mMax.x && mMin.y <= position.y && position.y < mMax.y;
 }
 

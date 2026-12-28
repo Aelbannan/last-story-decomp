@@ -13,7 +13,7 @@ static const char* const sFileName = "/boot/battle_eff_se_table.csv";
 static db::BattleEffSe* sBattleEffSes;
 static int sBattleEffSeNum;
 
-void fn_802078C4() {
+void LoadBattleEffSe() {
     int size = 0;
     char* data = atn::Loader::sInstance->ReadFile(sFileName, &size, 0x20);
     atn::Csv csv(data, size);
@@ -56,9 +56,9 @@ void fn_802078C4() {
     atn::Loader::sInstance->FreeFile(data);
 }
 
-int fn_80207C00() { return sBattleEffSeNum; }
+int GetBattleEffSeNum() { return sBattleEffSeNum; }
 
-const db::BattleEffSe* fn_80207C08(int index) {
+const db::BattleEffSe* GetBattleEffSeByIndex(int index) {
     if (index < 0 || index >= sBattleEffSeNum) {
         return 0;
     }

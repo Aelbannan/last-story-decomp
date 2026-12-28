@@ -39,7 +39,7 @@ public:
     void fn_80571FDC();           // 0x80571FDC
     void fn_80572198();           // 0x80572198
     void fn_80572294();           // 0x80572294
-    void fn_80572454();           // 0x80572454
+    void SetLayouts();            // 0x80572454, name descriptive
 
     atn::D2A_Task* mSelectBase;                   // +0x48, /data/d2anime/member_select_base.d2a
     atn::D2A_TaskInstanceBase<32, 8>* mSelectList[7];  // +0x4C, loop to 7 at 0x80571798: file member_select_list.d2a

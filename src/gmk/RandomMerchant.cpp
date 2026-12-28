@@ -139,12 +139,12 @@ void RandomMerchant::LoopExecute() {
             }
         }
         if (mUnk3048 <= 0) {
-            const MerchantItemTable* table = fn_8021DE88(GameTask::instance_->mSceneNo);
+            const MerchantItemTable* table = GetMerchantItemTable(GameTask::instance_->mSceneNo);
             if (table != 0) {
                 int itemId;
                 int num;
                 int price;
-                if (fn_8021DECC(table, &itemId, &num, &price) && itemId > 0) {
+                if (DrawMerchantItem(table, &itemId, &num, &price) && itemId > 0) {
                     SetItem(itemId, num, price);
                     if (lbl_8087F578 != 0 && lbl_8087F578->fn_804A24C4(itemId)) {
                         mUnk2EC0 = 0.2f * (mUnk2EBC * lbl_8087F578->fn_804A251C(mItem));
@@ -215,7 +215,7 @@ void RandomMerchant::LoopExecute() {
             wchar_t priceBuf[64] = {};
             fn_8068B2A0(mUnk2EBC, numBuf, 10);
             fn_8068B2A0(mUnk2EC0, priceBuf, 10);
-            atn::fn_800DD8A8(textBuf, msg->mText, 3, itemName, numBuf, priceBuf);
+            atn::FormatStrings(textBuf, msg->mText, 3, itemName, numBuf, priceBuf);
             mMessage.mText = textBuf;
             mMessage.mUnk34 = msg->mUnk34;
             mMessage.mUnk30 = msg->mUnk30;
@@ -350,7 +350,7 @@ int RandomMerchant::ScriptTrigger(ScriptParam* param) {
         break;
     case 2:
         if (mState == 1 && mUnk4DC == 3) {
-            Inventory::instance_->fn_8044D6AC(mUnk2EC0);
+            Inventory::instance_->SubMoney(mUnk2EC0);
             Inventory::instance_->AddItem(mItem, mUnk2EBC, 0, 0, 0, 1, 1);
             if (BattleTask::instance_ != 0) {
                 BattleTask::instance_->AddLogEvent(1, 0, mItem, mUnk2EBC);

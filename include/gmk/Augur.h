@@ -36,8 +36,8 @@ private:
     };
 
     void fn_8041EE28();                  // 0x8041EE28
-    CharaTask* fn_8041F434(CharaTask*);  // 0x8041F434
-    void fn_8041F6A4(int state);         // 0x8041F6A4
+    CharaTask* FindNextChara(CharaTask*);  // 0x8041F434, name descriptive
+    void SetState(int state);            // 0x8041F6A4, name descriptive
     // Inlined in 0x8041F6A4, the name is descriptive.
     void SetMotion(atn::Model* model, int motionNo, int loop) {
         model->SetUnk34C(1);

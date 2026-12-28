@@ -52,7 +52,7 @@ private:
         pos.x += mUnk848;
         pos.y += mUnk84C;
         pos.z += mUnk850;
-        mColli.fn_800575BC(pos, mRotation, mUnk860);
+        mColli.SetBox(pos, mRotation, mUnk860);
         mColli.SetFlags(1);
     }
 

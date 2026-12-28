@@ -18,7 +18,7 @@ enum { NUM_PLAYER_TYPES = 7, NUM_LEVELS = 32 };
 
 static PlayerSkillParam* sPlayerParams;
 
-void fn_80218BD4() {
+void LoadPlayerParam() {
     int size;
     char* data = atn::Loader::sInstance->ReadFile(Config::instance_->mIsDemo != 0 ? sDemoFileName : sFileName, &size, 0x20);
     sPlayerParams = new (MEMORY_TAG_3, "", "", 0) PlayerSkillParam[NUM_PLAYER_TYPES * NUM_LEVELS];
@@ -59,13 +59,13 @@ void fn_80218BD4() {
     atn::Loader::sInstance->FreeFile(data);
 }
 
-const PlayerSkillParam* fn_80219074(const CharaTask* chara) {
+const PlayerSkillParam* GetPlayerSkillParam(const CharaTask* chara) {
     int playerType = db::GetPlayerTypeFromCharaId(chara->mCharaId);
     int level = chara->mStatus.mNakedParam.mLv;
-    return fn_80219160(playerType, level);
+    return GetPlayerSkillParam(playerType, level);
 }
 
-const PlayerSkillParam* fn_80219160(int playerType, int level) {
+const PlayerSkillParam* GetPlayerSkillParam(int playerType, int level) {
     if (playerType < 0 || playerType >= NUM_PLAYER_TYPES) {
         return 0;
     }
@@ -84,14 +84,14 @@ const PlayerSkillParam* fn_80219160(int playerType, int level) {
 
 // The number for one of the skills at a level, like db::GetPlayerSkill. Inlined in 0x8021921C, the name is descriptive.
 static inline int GetPlayerSkillNumber(int playerType, int level, int index) {
-    const PlayerSkillParam* param = fn_80219160(playerType, level);
+    const PlayerSkillParam* param = GetPlayerSkillParam(playerType, level);
     if (param != 0) {
-        return fn_8021AF98(param->mSkills[index]);
+        return GetSkillIdFromGrowthId(param->mSkills[index]);
     }
     return 0;
 }
 
-int fn_8021921C(const CharaTask* chara, int index) {
+int GetPlayerSkillId(const CharaTask* chara, int index) {
     if (chara == 0) {
         return 0;
     }
@@ -112,9 +112,9 @@ const db::Skill* GetCharaSkill(const CharaTask* chara, int index) {
 namespace db {
 
 const Skill* GetPlayerSkill(int playerType, int level, int index) {
-    const PlayerSkillParam* param = fn_80219160(playerType, level);
+    const PlayerSkillParam* param = GetPlayerSkillParam(playerType, level);
     if (param != 0) {
-        return fn_8021AFF4(param->mSkills[index]);
+        return GetSkillFromGrowthId(param->mSkills[index]);
     }
     return 0;
 }

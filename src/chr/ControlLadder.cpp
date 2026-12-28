@@ -21,7 +21,7 @@ ControlLadder::ControlLadder(CharaTask* owner, const atn::Vector3& a, const atn:
     mOwner->SetCtrlModeSub(0x54);
     atn::Model* model = mOwner->GetModel();
     if (mOwner->GetHide() != 0) {
-        mOwner->fn_801539E0();
+        mOwner->EndHide();
     }
     if (mOwner->GetCrouch() != 0) {
         mOwner->SetCrouch(0);

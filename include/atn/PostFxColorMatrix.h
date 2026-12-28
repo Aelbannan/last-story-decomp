@@ -16,8 +16,8 @@ public:
 
     virtual void Render(RenderManager* render);  // 0x800AAE2C
 
-    void fn_800AA8DC();  // 0x800AA8DC: calculates mCurrent for this frame
-    void fn_800AAE20();  // 0x800AAE20: the next frame uses the matrix of its scene without a fade
+    void Update();       // 0x800AA8DC, name descriptive: calculates mCurrent for this frame
+    void Reset();        // 0x800AAE20, name descriptive: the next frame uses the matrix of its scene without a fade
 
     RenderConfig::ColorMatrix mCurrent;  // +0x04
     RenderConfig::ColorMatrix mStart;    // +0x54

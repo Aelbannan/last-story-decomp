@@ -74,7 +74,7 @@ inline void Em003LesserDaemon::StartDash() {
 inline void Em003LesserDaemon::StartHomingLaser() {
     SetAction(7);
     CharaTask* target = mAIData.mTarget;
-    fn_8015F568(target->mPosition, target, mHomingLaser);
+    StartChantControl(target->mPosition, target, mHomingLaser);
     atn::eff::nbEffGroup(this, 0);
     atn::EffectManager::instance_->PlayEfp(mSk046aEfp, &mModel, 1.0f);
 }
@@ -415,7 +415,7 @@ void Em003LesserDaemon::LoopExecute() {
     if (mEventEndSeen == 0 && mEventEndGlobalFlag >= 0 && GameTask::instance_->GetGlobalFlag(mEventEndGlobalFlag) == 1) {
         mEventEndSeen = 1;
         if (IsUnkI()) {
-            fn_8024FCDC();
+            StartDeath();
             SetControlMode(3);
         } else {
             if (mBarrierHitsLeft != 0) {
@@ -435,7 +435,7 @@ void Em003LesserDaemon::LoopExecute() {
         }
     } else {
         if (!IsAngry()) {
-            GameUI::instance_->fn_803E6850(this, mBarrierHitsLeft, mBarrierHitCount[mPhase], 0);
+            GameUI::instance_->AddBarrierCount(this, mBarrierHitsLeft, mBarrierHitCount[mPhase], 0);
         }
         if (mCtrlMode == 2) {
             SetControlMode(3);
@@ -455,13 +455,13 @@ void Em003LesserDaemon::LoopExecute() {
             vfunc57();
             break;
         case 6:
-            fn_8024E7E4();
+            UpdateDash();
             break;
         case 7:
-            fn_8024ED68();
+            UpdateHomingLaser();
             break;
         case 8:
-            fn_8024F1DC();
+            UpdatePenetrateLaser();
             break;
         case 9:
             UpdateBarrier();
@@ -485,20 +485,20 @@ void Em003LesserDaemon::LoopExecute() {
             }
             mUnk12A7_10 = 1;
             ControlAction();
-            fn_8024D120();
+            SelectAction();
             break;
         }
     }
     fn_8014C540();
     Update();
-    fn_8024BE94();
+    UpdateGlowColor();
 }
 
 void Em003LesserDaemon::StartBombDead() {
-    fn_8024FCDC();
+    StartDeath();
 }
 
-void Em003LesserDaemon::fn_8024BE94() {
+void Em003LesserDaemon::UpdateGlowColor() {
     static const char* const skinNames[] = {"em003_eye",    "em003_skin01", "em003_skin02",
                                             "em003_skin03", "em003_wep01",  "em003_wep02"};
     static const char* const lightName = "em003_light";
@@ -610,7 +610,7 @@ void Em003LesserDaemon::Damaged(AttackInfo& info, int a) {
             }
             for (unsigned int i = 0; i < mChildren.size(); i++) {
                 if (mChildren[i]->mActionMode != 2) {
-                    mChildren[i]->fn_8024FE18(0);
+                    mChildren[i]->StartChildDeath(0);
                 }
             }
             atn::EffectManager::instance_->PlayEx(&mBu040h01Eff, -1, 0, 0, &position, &rotation, 1.0f, 0, 0, -1, 1);
@@ -659,13 +659,13 @@ void Em003LesserDaemon::Damaged(AttackInfo& info, int a) {
         mStatus.SetConditionWithTime(0x80000000, 100, 0);
         return;
     }
-    fn_80151448(info);
+    ApplyDamage(info);
     DamagedSub(info);
 }
 
 void Em003LesserDaemon::DamagedSub(AttackInfo& info) {
     if (IsUnkI()) {
-        fn_8024FCDC();
+        StartDeath();
         return;
     }
     if (mCtrlMode == 6 && (mCtrlModeSub == 0x16 || mCtrlModeSub == 0x17 || mCtrlModeSub == 0x36)) {
@@ -708,7 +708,7 @@ void Em003LesserDaemon::ControlMotion() {
     mModel.SetMotionSpeed(0, 1.0f);
 }
 
-void Em003LesserDaemon::fn_8024D120() {
+void Em003LesserDaemon::SelectAction() {
     if (mTarget == 0) {
         return;
     }
@@ -729,7 +729,7 @@ void Em003LesserDaemon::fn_8024D120() {
             mNextActionMode = 6;
         }
         mLastAttackChara = 0;
-    } else if (fn_80250884(45.0f) >= 3) {
+    } else if (CountEnemiesInRange(45.0f) >= 3) {
         mNextActionMode = 13;
     }
     int wait;
@@ -750,15 +750,15 @@ void Em003LesserDaemon::fn_8024D120() {
             } else if (mPhase == 4) {
                 mNextActionMode = 6;
             }
-            fn_8024FFE8();
+            StartBarrier();
             mAttackNum = 0;
         }
         break;
     case 1:
         if (mNextActionMode >= 0) {
-            fn_8024E1C0();
+            StartSelectedAction();
         } else if (mNoBarrierTimer > mAngryCount[mPhase]) {
-            fn_802506AC();
+            StartFarWarp();
             mPhase++;
         } else {
             mNextTarget = 0;
@@ -789,9 +789,9 @@ void Em003LesserDaemon::fn_8024D120() {
         break;
     case 3:
         if (mNextActionMode >= 0) {
-            fn_8024E1C0();
+            StartSelectedAction();
         } else if (mNoBarrierTimer > mAngryCount[mPhase]) {
-            fn_802506AC();
+            StartFarWarp();
             mPhase++;
         } else if (mActionTimer > wait) {
             if (mAttackNum >= mAttackCount) {
@@ -829,9 +829,9 @@ void Em003LesserDaemon::fn_8024D120() {
         break;
     case 5:
         if (mNextActionMode >= 0) {
-            fn_8024E1C0();
+            StartSelectedAction();
         } else if (mNoBarrierTimer > mAngryCount[mPhase]) {
-            fn_802506AC();
+            StartFarWarp();
             mPhase = 4;
         } else if (mActionTimer > wait) {
             if (mAttackNum >= mAttackCount) {
@@ -845,7 +845,7 @@ void Em003LesserDaemon::fn_8024D120() {
                 }
             } else {
                 int count = 2;
-                if (isAngry && fn_8024F9B8()) {
+                if (isAngry && FindDashPosition()) {
                     count = 5;
                 }
                 switch (rand() % count) {
@@ -865,7 +865,7 @@ void Em003LesserDaemon::fn_8024D120() {
     }
 }
 
-void Em003LesserDaemon::fn_8024E1C0() {
+void Em003LesserDaemon::StartSelectedAction() {
     switch (mNextActionMode) {
     case 7:
         StartHomingLaser();
@@ -874,7 +874,7 @@ void Em003LesserDaemon::fn_8024E1C0() {
         StartPenetrateLaser();
         break;
     case 6:
-        if (fn_8024F9B8()) {
+        if (FindDashPosition()) {
             StartDash();
         }
         break;
@@ -919,7 +919,7 @@ void Em003LesserDaemon::vfunc57() {
     }
 }
 
-void Em003LesserDaemon::fn_8024E7E4() {
+void Em003LesserDaemon::UpdateDash() {
     switch (mActionState) {
     case 0:
         if (mTarget != 0) {
@@ -953,7 +953,7 @@ void Em003LesserDaemon::fn_8024E7E4() {
         move.y *= MIN(distance, 5.0f);
         move.z *= MIN(distance, 5.0f);
         atn::ColliEntry entry;
-        atn::Sphere sphere = fn_80176548(mPosition);
+        atn::Sphere sphere = GetColliSphere(mPosition);
         atn::ColliList::GetInstance()->FindSphereHit(&entry, sphere.mCenter, move, sphere.mRadius, 0x80000000, &mColliCapsule, 0);
         atn::Vector3 position;
         position = entry.mPosition;
@@ -971,7 +971,7 @@ void Em003LesserDaemon::fn_8024E7E4() {
     }
 }
 
-void Em003LesserDaemon::fn_8024ED68() {
+void Em003LesserDaemon::UpdateHomingLaser() {
     bool isEnd = true;
     if (mActionState == 0 && mCtrlMode == 6) {
         switch (mCtrlModeSub) {
@@ -1029,7 +1029,7 @@ void Em003LesserDaemon::fn_8024ED68() {
     }
 }
 
-void Em003LesserDaemon::fn_8024F1DC() {
+void Em003LesserDaemon::UpdatePenetrateLaser() {
     switch (mActionState) {
     case 0:
         if (mTarget != 0) {
@@ -1096,7 +1096,7 @@ void Em003LesserDaemon::fn_8024F1DC() {
     }
 }
 
-bool Em003LesserDaemon::fn_8024F9B8() {
+bool Em003LesserDaemon::FindDashPosition() {
     atn::Vector3 start = mPosition;
     atn::Vector3 end = mTarget->mPosition;
     start.y += 10.0f;
@@ -1136,9 +1136,9 @@ bool Em003LesserDaemon::fn_8024F9B8() {
     return false;
 }
 
-void Em003LesserDaemon::fn_8024FCDC() {
+void Em003LesserDaemon::StartDeath() {
     if (mIsChild != 0) {
-        fn_8024FE18(1);
+        StartChildDeath(1);
         return;
     }
     SetAction(2);
@@ -1154,14 +1154,14 @@ void Em003LesserDaemon::fn_8024FCDC() {
     AddDefeatExp();
     for (unsigned int i = 0; i < mChildren.size(); i++) {
         if (mChildren[i]->mActionMode != 2) {
-            mChildren[i]->fn_8024FE18(0);
+            mChildren[i]->StartChildDeath(0);
         }
     }
     mNextTarget = 0;
     mLastAttackChara = 0;
 }
 
-void Em003LesserDaemon::fn_8024FE18(int explode) {
+void Em003LesserDaemon::StartChildDeath(int explode) {
     mStatus.fn_8012DD70();
     SetAction(2);
     mModel.mActiveSetNum = 1;
@@ -1199,7 +1199,7 @@ inline int Em003LesserDaemon::GetNearestPoint() {
     return result;
 }
 
-void Em003LesserDaemon::fn_8024FFE8() {
+void Em003LesserDaemon::StartBarrier() {
     SetAction(9);
     mModel.mActiveSetNum = 1;
     mModel.mMotionSets[0].mWeight = 1.0f;
@@ -1249,7 +1249,7 @@ void Em003LesserDaemon::fn_8024FFE8() {
         mChildren[i]->mPosition = mPosition;
         mChildren[i]->mRotation = mRotation;
         mChildren[i]->mPhase = mPhase;
-        mChildren[i]->fn_8024FFE8();
+        mChildren[i]->StartBarrier();
         mChildren[i]->mMoveGoal = position[i + 1];
         mChildren[i]->mFirstDashGoal = goal[i + 1];
         mChildren[i]->mNextActionMode = 11;
@@ -1260,7 +1260,7 @@ void Em003LesserDaemon::fn_8024FFE8() {
     }
 }
 
-void Em003LesserDaemon::fn_802506AC() {
+void Em003LesserDaemon::StartFarWarp() {
     if (mWarpPoint.size() == 0) {
         StartWait();
         return;
@@ -1284,7 +1284,7 @@ void Em003LesserDaemon::fn_802506AC() {
     }
     for (unsigned int i = 0; i < mChildren.size(); i++) {
         if (mChildren[i]->mActionMode != 2) {
-            mChildren[i]->fn_8024FE18(0);
+            mChildren[i]->StartChildDeath(0);
         }
     }
     mMoveGoal = mWarpPoint[farthest];
@@ -1292,7 +1292,7 @@ void Em003LesserDaemon::fn_802506AC() {
 }
 
 // Number of players and enemies of the other side within this distance.
-int Em003LesserDaemon::fn_80250884(float distance) {
+int Em003LesserDaemon::CountEnemiesInRange(float distance) {
     int count = 0;
     atn::Vector3 position = mPosition;
     for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {

@@ -29,13 +29,13 @@ public:
     static GameBgm* SetTask(atn::Task* parent);  // 0x8037C8C4, creates instance_ when needed
 
     int ChangeBgm(int number, float volume, int frame, int crossFade, int startTime);  // 0x8037D4C0, 1 if it changes
-    void fn_8037D274(atn::Bgm* player, const char* name);           // 0x8037D274, loads the music
-    bool fn_8037D34C() const;                                       // 0x8037D34C
-    void fn_8037D3E8(int pause, unsigned int arg1, int arg2);       // 0x8037D3E8, pauses both players
-    void fn_8037D49C(float volume, int frame);                      // 0x8037D49C, sets the volume
-    void fn_8037D684(int mapType, int mapId, int mapSubId);         // 0x8037D684, stops the town music on other maps
-    void fn_8037D758();                                             // 0x8037D758, plays the music of the global flags
-    void fn_8037D808();                                             // 0x8037D808, saves the music in the global flags
+    void LoadBgm(atn::Bgm* player, const char* name);               // 0x8037D274, name descriptive, loads the music
+    bool IsPaused() const;                                          // 0x8037D34C, name descriptive
+    void SetPause(int pause, unsigned int arg1, int arg2);          // 0x8037D3E8, name descriptive, pauses both players
+    void SetVolume(float volume, int frame);                        // 0x8037D49C, name descriptive, sets the volume
+    void StopTownBgm(int mapType, int mapId, int mapSubId);         // 0x8037D684, name descriptive, stops the town music on other maps
+    void LoadFromFlags();                                           // 0x8037D758, name descriptive, plays the music of the global flags
+    void SaveToFlags();                                             // 0x8037D808, name descriptive, saves the music in the global flags
 
     // Inlined in 0x80368864, name descriptive.
     bool IsChanging() const {

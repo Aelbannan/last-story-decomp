@@ -354,7 +354,7 @@ void Em001Necromancer::Damaged(AttackInfo& info, int a) {
     if (mActionMode == 0 && mCtrlMode == 6 && (mCtrlModeSub == 0x17 || mCtrlModeSub == 0x1B)) {
         info.mUnk10 *= 0.0f;
     }
-    fn_80151448(info);
+    ApplyDamage(info);
     DamagedSub(info);
 }
 
@@ -424,10 +424,10 @@ void Em001Necromancer::fn_80246244() {
         mReinforceCalled = 0;
     } else if (mTarget != 0) {
         if (mUnk1530 >= 2) {
-            fn_8024675C(2);
+            StartSkillAction(2);
             mUnk1530 = 0;
         } else {
-            fn_8024675C(0);
+            StartSkillAction(0);
             mUnk1530++;
         }
     }
@@ -492,7 +492,7 @@ void Em001Necromancer::fn_80246594() {
     }
 }
 
-void Em001Necromancer::fn_8024675C(int skillNo) {
+void Em001Necromancer::StartSkillAction(int skillNo) {
     mUnk1514 = 0;
     mActionTimer = 0;
     mHitId = BattleTask::instance_->GetHitId();

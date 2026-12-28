@@ -13,11 +13,11 @@ namespace atn {
 
 int fn_80051684(ColliSegment& nearest, const ColliSegment& a, const ColliRay& rayA, const ColliSegment& b,
                 const ColliRay& rayB, float radius);
-bool fn_80052760(ColliEntry* entry, const Vector3& center, const Vector3& vertex0, const Vector3& vertex1,
-                 const Vector3& vertex2, const Vector3& normal, float radius, float distance);
-int fn_80055C40(ColliEntry* entry, const Vector3& start, const Vector3& end, const Vector3& move,
-                const Vector3& direction, const Vector3& vertex0, const Vector3& vertex1, const Vector3& vertex2,
-                const Vector3& normal, const Vector3& center, float radius);
+bool HitSphereVertices(ColliEntry* entry, const Vector3& center, const Vector3& vertex0, const Vector3& vertex1,
+                       const Vector3& vertex2, const Vector3& normal, float radius, float distance);  // 0x80052760, name descriptive
+int HitCapsuleVertices(ColliEntry* entry, const Vector3& start, const Vector3& end, const Vector3& move,
+                       const Vector3& direction, const Vector3& vertex0, const Vector3& vertex1, const Vector3& vertex2,
+                       const Vector3& normal, const Vector3& center, float radius);  // 0x80055C40, name descriptive
 
 float GetSquareDistance(const Vector3& point, const ColliRay& ray, Vector3* nearest) {
     Vector3 diff = point - ray.mOrigin;
@@ -386,7 +386,7 @@ bool IsOverlap(const ColliCapsuleShape& capsule, const ColliBoxBound& box) {
     return true;
 }
 
-bool fn_800523A0(ColliEntry* entry, const Sphere& sphere, const Sphere& other) {
+bool HitSphereSphere(ColliEntry* entry, const Sphere& sphere, const Sphere& other) {
     if (entry != 0) {
         entry->mHitType = 0;
     }
@@ -413,7 +413,7 @@ bool fn_800523A0(ColliEntry* entry, const Sphere& sphere, const Sphere& other) {
     return true;
 }
 
-bool fn_8005256C(ColliEntry* entry, const Sphere& sphere, const ColliCapsuleShape& capsule) {
+bool HitSphereCapsule(ColliEntry* entry, const Sphere& sphere, const ColliCapsuleShape& capsule) {
     if (entry != 0) {
         entry->mHitType = 0;
     }
@@ -442,8 +442,8 @@ bool fn_8005256C(ColliEntry* entry, const Sphere& sphere, const ColliCapsuleShap
     return true;
 }
 
-bool fn_80052760(ColliEntry* entry, const Vector3& center, const Vector3& vertex0, const Vector3& vertex1,
-                 const Vector3& vertex2, const Vector3& normal, float radius, float distance) {
+bool HitSphereVertices(ColliEntry* entry, const Vector3& center, const Vector3& vertex0, const Vector3& vertex1,
+                       const Vector3& vertex2, const Vector3& normal, float radius, float distance) {
     Vector3 foot = center - normal * distance;
     Vector3 edge01 = vertex1 - vertex0;
     Vector3 edge02 = vertex2 - vertex0;
@@ -582,7 +582,7 @@ bool fn_80052760(ColliEntry* entry, const Vector3& center, const Vector3& vertex
     return true;
 }
 
-bool fn_80053254(ColliEntry* entry, const Sphere& sphere, const ColliTriangle& triangle) {
+bool HitSphereTriangle(ColliEntry* entry, const Sphere& sphere, const ColliTriangle& triangle) {
     if (entry != 0) {
         entry->mHitType = 0;
     }
@@ -599,8 +599,8 @@ bool fn_80053254(ColliEntry* entry, const Sphere& sphere, const ColliTriangle& t
     if (distance * distance > sphereRadius * sphereRadius) {
         return false;
     }
-    if (fn_80052760(entry, sphere.mCenter, triangle.mVertex0, triangle.mVertex1, triangle.mVertex2, normal,
-                    sphereRadius, distance)) {
+    if (HitSphereVertices(entry, sphere.mCenter, triangle.mVertex0, triangle.mVertex1, triangle.mVertex2, normal,
+                          sphereRadius, distance)) {
         if (entry != 0) {
             entry->mNormal = triangle.mNormal;
         }
@@ -610,8 +610,8 @@ bool fn_80053254(ColliEntry* entry, const Sphere& sphere, const ColliTriangle& t
 }
 
 // The triangle is moved by the matrix, which scales it too.
-bool fn_8005339C(ColliEntry* entry, const Sphere& sphere, const ColliTriangle& triangle, const Matrix3x4& matrix,
-                 float scale) {
+bool HitSphereTriangle(ColliEntry* entry, const Sphere& sphere, const ColliTriangle& triangle, const Matrix3x4& matrix,
+                       float scale) {
     if (entry != 0) {
         entry->mHitType = 0;
     }
@@ -643,7 +643,7 @@ bool fn_8005339C(ColliEntry* entry, const Sphere& sphere, const ColliTriangle& t
     vertex0.Transform(matrix);
     vertex1.Transform(matrix);
     vertex2.Transform(matrix);
-    if (fn_80052760(entry, sphere.mCenter, vertex0, vertex1, vertex2, normal, sphereRadius, distance)) {
+    if (HitSphereVertices(entry, sphere.mCenter, vertex0, vertex1, vertex2, normal, sphereRadius, distance)) {
         if (entry != 0) {
             entry->mNormal = normal;
         }
@@ -661,7 +661,7 @@ inline Vector3 GetSphereSurface(const Vector3& foot, const Vector3& direction, c
     return foot + direction * (float)sqrt(rest);
 }
 
-int fn_8005361C(ColliEntry* entry, const ColliSegment& segment, const Sphere& sphere) {
+int HitSegmentSphere(ColliEntry* entry, const ColliSegment& segment, const Sphere& sphere) {
     if (entry != 0) {
         entry->mHitType = 0;
     }
@@ -710,10 +710,10 @@ int fn_8005361C(ColliEntry* entry, const ColliSegment& segment, const Sphere& sp
     return 1;
 }
 
-int fn_80053BD0(ColliEntry* entry, const ColliSegment& segment, const ColliCapsuleShape& capsule) {
+int HitSegmentCapsule(ColliEntry* entry, const ColliSegment& segment, const ColliCapsuleShape& capsule) {
     if ((capsule.mStart - capsule.mEnd).IsZero()) {
         // The end point and the radius of the capsule have the layout of a sphere.
-        return fn_8005361C(entry, segment, *(const Sphere*)&capsule.mEnd);
+        return HitSegmentSphere(entry, segment, *(const Sphere*)&capsule.mEnd);
     }
     if (entry != 0) {
         entry->mHitType = 0;
@@ -756,21 +756,21 @@ int fn_80053BD0(ColliEntry* entry, const ColliSegment& segment, const ColliCapsu
         if (ray.mDirection.Dot(capsuleRay.mDirection) > 0.0f) {
             end.mRadius = capsule.mRadius;
             end.mCenter = capsule.mStart;
-            if (fn_8005361C(entry, segment, end)) {
+            if (HitSegmentSphere(entry, segment, end)) {
                 return 1;
             }
             end.mCenter = capsule.mEnd;
-            if (fn_8005361C(entry, segment, end)) {
+            if (HitSegmentSphere(entry, segment, end)) {
                 return 1;
             }
         } else {
             end.mRadius = capsule.mRadius;
             end.mCenter = capsule.mEnd;
-            if (fn_8005361C(entry, segment, end)) {
+            if (HitSegmentSphere(entry, segment, end)) {
                 return 1;
             }
             end.mCenter = capsule.mStart;
-            if (fn_8005361C(entry, segment, end)) {
+            if (HitSegmentSphere(entry, segment, end)) {
                 return 1;
             }
         }
@@ -779,7 +779,7 @@ int fn_80053BD0(ColliEntry* entry, const ColliSegment& segment, const ColliCapsu
     return 1;
 }
 
-bool fn_80054038(ColliEntry* entry, const ColliSegment& segment, const ColliTriangle& triangle) {
+bool HitSegmentTriangle(ColliEntry* entry, const ColliSegment& segment, const ColliTriangle& triangle) {
     if (entry != 0) {
         entry->mHitType = 0;
     }
@@ -873,7 +873,7 @@ inline float IntersectAxisPlane(const ColliRay& ray, int axis, float pos, float 
     return dist;
 }
 
-bool fn_8005454C(ColliEntry* entry, const ColliSegment& segment, const ColliBoxBound& box) {
+bool HitSegmentBox(ColliEntry* entry, const ColliSegment& segment, const ColliBoxBound& box) {
     if (entry != 0) {
         entry->mHitType = 0;
     }
@@ -980,7 +980,7 @@ bool fn_8005454C(ColliEntry* entry, const ColliSegment& segment, const ColliBoxB
     return false;
 }
 
-int fn_800551BC(ColliEntry* entry, const ColliCapsuleShape& capsule, const Sphere& sphere) {
+int HitCapsuleSphere(ColliEntry* entry, const ColliCapsuleShape& capsule, const Sphere& sphere) {
     if (entry != 0) {
         entry->mHitType = 0;
     }
@@ -1034,7 +1034,7 @@ int fn_800551BC(ColliEntry* entry, const ColliCapsuleShape& capsule, const Spher
     return 1;
 }
 
-bool fn_80055810(ColliEntry* entry, const ColliCapsuleShape& a, const ColliCapsuleShape& b) {
+bool HitCapsuleCapsule(ColliEntry* entry, const ColliCapsuleShape& a, const ColliCapsuleShape& b) {
     if (entry != 0) {
         entry->mHitType = 0;
     }
@@ -1070,21 +1070,21 @@ bool fn_80055810(ColliEntry* entry, const ColliCapsuleShape& a, const ColliCapsu
         Sphere end;
         end.mRadius = b.mRadius;
         end.mCenter = b.mStart;
-        if (fn_800551BC(entry, a, end)) {
+        if (HitCapsuleSphere(entry, a, end)) {
             return true;
         }
         end.mCenter = b.mEnd;
-        return fn_800551BC(entry, a, end);
+        return HitCapsuleSphere(entry, a, end);
     }
     return true;
 }
 
-int fn_80055C40(ColliEntry* entry, const Vector3& start, const Vector3& end, const Vector3& move,
-                const Vector3& direction, const Vector3& vertex0, const Vector3& vertex1, const Vector3& vertex2,
-                const Vector3& normal, const Vector3& center, float radius) {
+int HitCapsuleVertices(ColliEntry* entry, const Vector3& start, const Vector3& end, const Vector3& move,
+                       const Vector3& direction, const Vector3& vertex0, const Vector3& vertex1, const Vector3& vertex2,
+                       const Vector3& normal, const Vector3& center, float radius) {
     float dist = normal.Dot(start - center);
     if (dist * dist <= radius * radius) {
-        if (fn_80052760(entry, start, vertex0, vertex1, vertex2, normal, radius, dist)) {
+        if (HitSphereVertices(entry, start, vertex0, vertex1, vertex2, normal, radius, dist)) {
             return 1;
         }
     }
@@ -1252,7 +1252,7 @@ int fn_80055C40(ColliEntry* entry, const Vector3& start, const Vector3& end, con
     return 0;
 }
 
-bool fn_8005691C(ColliEntry* entry, const ColliCapsuleShape& capsule, const ColliTriangle& triangle) {
+bool HitCapsuleTriangle(ColliEntry* entry, const ColliCapsuleShape& capsule, const ColliTriangle& triangle) {
     if (entry != 0) {
         entry->mHitType = 0;
     }
@@ -1269,8 +1269,8 @@ bool fn_8005691C(ColliEntry* entry, const ColliCapsuleShape& capsule, const Coll
     if (square > radius * radius) {
         return false;
     }
-    if (fn_80055C40(entry, capsule.mStart, end, move, direction, triangle.mVertex0, triangle.mVertex1,
-                    triangle.mVertex2, triangle.mNormal, center, capsuleRadius)) {
+    if (HitCapsuleVertices(entry, capsule.mStart, end, move, direction, triangle.mVertex0, triangle.mVertex1,
+                           triangle.mVertex2, triangle.mNormal, center, capsuleRadius)) {
         if (entry != 0) {
             entry->mNormal = triangle.mNormal;
         }
@@ -1280,8 +1280,8 @@ bool fn_8005691C(ColliEntry* entry, const ColliCapsuleShape& capsule, const Coll
 }
 
 // The triangle is moved by the matrix, which scales it too.
-bool fn_80056AE8(ColliEntry* entry, const ColliCapsuleShape& capsule, const ColliTriangle& triangle,
-                 const Matrix3x4& matrix, float scale) {
+bool HitCapsuleTriangle(ColliEntry* entry, const ColliCapsuleShape& capsule, const ColliTriangle& triangle,
+                        const Matrix3x4& matrix, float scale) {
     if (entry != 0) {
         entry->mHitType = 0;
     }
@@ -1307,8 +1307,8 @@ bool fn_80056AE8(ColliEntry* entry, const ColliCapsuleShape& capsule, const Coll
     Vector3 vertex0 = matrix * triangle.mVertex0;
     Vector3 vertex1 = matrix * triangle.mVertex1;
     Vector3 vertex2 = matrix * triangle.mVertex2;
-    if (fn_80055C40(entry, capsule.mStart, end, move, direction, vertex0, vertex1, vertex2, normal, center,
-                    capsuleRadius)) {
+    if (HitCapsuleVertices(entry, capsule.mStart, end, move, direction, vertex0, vertex1, vertex2, normal, center,
+                           capsuleRadius)) {
         if (entry != 0) {
             entry->mNormal = normal;
         }

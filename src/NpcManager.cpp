@@ -29,7 +29,7 @@ bool NpcManager::Query() {
     return false;
 }
 
-void NpcManager::fn_80547984() {
+void NpcManager::CreateNpcs() {
     for (int i = 1; i < 7; i++) {
         NpcTask*& npc = mUnk5C[i - 1];
         if (npc == 0 && i != 4) {
@@ -43,7 +43,7 @@ void NpcManager::fn_80547984() {
     }
 }
 
-void NpcManager::fn_80547A24() {
+void NpcManager::DeleteNpcs() {
     for (unsigned int i = 0; i < mUnk5C.size(); i++) {
         NpcTask*& npc = mUnk5C[i];
         if (npc != 0) {
@@ -53,7 +53,7 @@ void NpcManager::fn_80547A24() {
     }
 }
 
-void NpcManager::fn_80547A88() {
+void NpcManager::DeleteOtherNpcs() {
     NpcTask* task = mHead;
     while (task != 0) {
         bool found = false;
@@ -71,7 +71,7 @@ void NpcManager::fn_80547A88() {
     }
 }
 
-int NpcManager::fn_80547B58() {
+int NpcManager::IsNpcsLoading() {
     int loading = 0;
     for (unsigned int i = 0; i < mUnk5C.size(); i++) {
         NpcTask*& npc = mUnk5C[i];
@@ -80,7 +80,7 @@ int NpcManager::fn_80547B58() {
                 npc->SetTaskPause(0);
                 npc->FreezeTask();
                 for (unsigned int j = 0; j < npc->GetModel()->GetMotionMax(); j++) {
-                    npc->GetModel()->fn_80097A20(j);
+                    npc->GetModel()->ReleaseMotion(j);
                 }
                 npc->mMotionSet.Release();
             } else {

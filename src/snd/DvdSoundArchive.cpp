@@ -141,7 +141,7 @@ bool DvdSoundArchive::LoadFileHeader() {
     u8 headerArea[sizeof(detail::SoundArchiveFile::Header) + 64];
     void* pHeader = ut::RoundUp(headerArea, 32);
 
-    DVDReadAsyncPrio(&mFileInfo, pHeader, headerSize, 0, fn_80046398, 2);
+    DVDReadAsyncPrio(&mFileInfo, pHeader, headerSize, 0, OnDvdRead, 2);
     lbl_8087EE80 = 0;
     u32 readSize;
     while (true) {
@@ -175,7 +175,7 @@ bool DvdSoundArchive::LoadHeader(void* pBuffer, u32 size) {
         return false;
     }
 
-    DVDReadAsyncPrio(&mFileInfo, pBuffer, chunkSize, offset, fn_80046398, 2);
+    DVDReadAsyncPrio(&mFileInfo, pBuffer, chunkSize, offset, OnDvdRead, 2);
     lbl_8087EE80 = 0;
     u32 readSize;
     while (true) {

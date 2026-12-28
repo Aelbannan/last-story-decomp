@@ -159,7 +159,7 @@ static const IconUv sIconUvs[17] = {
     { Vector4(0.75f, 0.25f, 1.0f, 0.5f), Vector4(0.5f, 0.25f, 0.75f, 0.5f) },
 };
 
-// The names are descriptive. fn_801F10E0 works out the table index again for each use, which only
+// The names are descriptive. DrawIcon works out the table index again for each use, which only
 // happens when the lookup is an inline function.
 static inline const IconUv& GetIconUv(int iconId) {
     return sIconUvs[sInlineIcons[iconId].mUvIdx];
@@ -227,7 +227,7 @@ void D2A_Manager::LoopExecute() {
 void D2A_Manager::Draw() {
 }
 
-Texture* D2A_Manager::fn_801F1098(int arg0, int arg1) {
+Texture* D2A_Manager::GetWindowTexture(int arg0, int arg1) {
     if (0 > arg0 || 3 <= arg0) {
         return 0;
     }
@@ -237,7 +237,7 @@ Texture* D2A_Manager::fn_801F1098(int arg0, int arg1) {
     return &mWindowTextures[arg0][arg1];
 }
 
-void D2A_Manager::fn_801F10E0(int iconId, const D2ARect* rect, float alpha) {
+void D2A_Manager::DrawIcon(int iconId, const D2ARect* rect, float alpha) {
     int layoutIdx = sInlineIcons[iconId].mLayoutIdx;
     if (layoutIdx == 8 && Pad::GetInstance()->IsClassicController(Pad::PORT_0)) {
         layoutIdx = 9;
@@ -277,7 +277,7 @@ float D2A_Manager::fn_801F1418(wchar_t c, const wchar_t** text, float size) {
     return -1.0f;
 }
 
-float D2A_Manager::fn_801F14FC(const wchar_t* text, float size, bool proportional, int lang, float spacing) {
+float D2A_Manager::GetTextWidth(const wchar_t* text, float size, bool proportional, int lang, float spacing) {
     float width = 0.0f;
     const wchar_t* p = text;
     do {
@@ -295,7 +295,7 @@ float D2A_Manager::fn_801F14FC(const wchar_t* text, float size, bool proportiona
     return width;
 }
 
-void D2A_Manager::fn_801F1658(std::vector<TextPart>& out, const std::wstring& text) {
+void D2A_Manager::SplitText(std::vector<TextPart>& out, const std::wstring& text) {
     TextPart part;
     unsigned long len = text.size();
     unsigned long start = 0;
@@ -332,7 +332,7 @@ void D2A_Manager::fn_801F1658(std::vector<TextPart>& out, const std::wstring& te
     }
 }
 
-float D2A_Manager::fn_801F1E7C(int iconId, float size) {
+float D2A_Manager::GetIconWidth(int iconId, float size) {
     return size * (sInlineIcons[iconId].mWidthScale * sInlineIcons[iconId].mScaleX);
 }
 

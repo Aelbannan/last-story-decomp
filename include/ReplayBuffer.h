@@ -159,7 +159,7 @@ public:
     atn::Matrix3x4 mMatrix;  // +0x464
 };
 
-// What happens to a bullet, sizeof 0x44. Argument of ReplayBuffer::fn_805706C4 (0x8010EE78, 0x8010F30C, 0x80441610).
+// What happens to a bullet, sizeof 0x44. Argument of ReplayBuffer::AddBulletCommand (0x8010EE78, 0x8010F30C, 0x80441610).
 struct ReplayBulletCommand {
     enum Type { TYPE_FIRE, TYPE_END, TYPE_FIRE_HOMING, TYPE_END_HOMING };
 
@@ -198,30 +198,30 @@ public:
     ReplayBuffer();   // 0x8056BF90
     ~ReplayBuffer();  // 0x8056C39C
 
-    void fn_8056C3DC();                                     // 0x8056C3DC: records a frame
-    void fn_8056D8CC(int frame, int chara, int effect);     // 0x8056D8CC: shows a frame, counted back in half frames
-    void fn_8056F2FC(int frame);                            // 0x8056F2FC: draws the models of a frame
+    void RecordFrame();                                     // 0x8056C3DC, name descriptive: records a frame
+    void ShowFrame(int frame, int chara, int effect);       // 0x8056D8CC, name descriptive: shows a frame, counted back in half frames
+    void DrawFrame(int frame);                              // 0x8056F2FC, name descriptive: draws the models of a frame
     virtual void VFunc00(const atn::EffectManagerCallback::Param& param);  // slot 0, 0x8056F404
-    void fn_8056F5B8(int charaOnly);                        // 0x8056F5B8: records mCurrent
-    void fn_80570258(int frame);                            // 0x80570258: starts the replay
-    void fn_805704B0();                                     // 0x805704B0: goes back to mCurrent
-    void fn_805706C4(const ReplayBulletCommand& command);   // 0x805706C4
-    void fn_80570A18(int pause);                            // 0x80570A18
-    void fn_80570A44(int disable);                          // 0x80570A44
-    int fn_80570A50();                                      // 0x80570A50: are all frames used
-    void fn_80570A68();                                     // 0x80570A68: forgets the frames
-    void fn_80570A78(const atn::EfpFile& efp);              // 0x80570A78: forgets the effects of a file
+    void RecordCurrent(int charaOnly);                      // 0x8056F5B8, name descriptive: records mCurrent
+    void StartReplay(int frame);                            // 0x80570258, name descriptive: starts the replay
+    void EndReplay();                                       // 0x805704B0, name descriptive: goes back to mCurrent
+    void AddBulletCommand(const ReplayBulletCommand& command);  // 0x805706C4, name descriptive
+    void SetPause(int pause);                               // 0x80570A18, name descriptive
+    void SetDisable(int disable);                           // 0x80570A44, name descriptive
+    int IsFull();                                           // 0x80570A50, name descriptive: are all frames used
+    void ClearFrames();                                     // 0x80570A68, name descriptive: forgets the frames
+    void RemoveEffects(const atn::EfpFile& efp);            // 0x80570A78, name descriptive: forgets the effects of a file
 
 private:
-    void fn_8056D070();                                                   // 0x8056D070: frees effect entries
-    void fn_8056D440(ReplayFrame* frame, const atn::Matrix3x4& inverse);  // 0x8056D440: adds the gimmicks
-    void fn_8056DAD0(int frame);                                          // 0x8056DAD0: sets the models
+    void FreeEffectEntries();                                             // 0x8056D070, name descriptive: frees effect entries
+    void RecordGimmicks(ReplayFrame* frame, const atn::Matrix3x4& inverse);  // 0x8056D440, name descriptive: adds the gimmicks
+    void SetFrameModels(int frame);                                       // 0x8056DAD0, name descriptive: sets the models
     void PlayEffects(int frame);  // inlined in 0x8056D8CC like the next one, the names are descriptive
     void PlayBullets(int frame);
     void EraseEffect(const atn::EffFile* file);  // inlined in 0x80570A78, the name is descriptive
-    void fn_8056E91C(int frame);                                          // 0x8056E91C: sets the homing bullets
-    void fn_8056FC28(int charaOnly);                                      // 0x8056FC28: sets mCurrent
-    void fn_80570810();                                                   // 0x80570810: frees bullet entries
+    void PlayHomingBullets(int frame);                                    // 0x8056E91C, name descriptive: sets the homing bullets
+    void RestoreCurrent(int charaOnly);                                   // 0x8056FC28, name descriptive: sets mCurrent
+    void FreeBulletEntries();                                             // 0x80570810, name descriptive: frees bullet entries
 
     int mFrame;                                                // +0x00004, counts up
     ReplayFrame mFrames[FRAME_MAX];                            // +0x00008, one in two frames

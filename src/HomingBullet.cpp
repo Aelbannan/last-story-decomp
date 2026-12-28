@@ -24,7 +24,7 @@ void HomingBullet::vfunc8(const BulletParam& param, const atn::Vector3& position
     mUnk90 = owner->mType;
     mHoming = homing;
     float speed = homing.mSpeed;
-    fn_8010F018(param, position, direction, homing.mHitId > 0 ? homing.mHitId : -1, flags, 0, speed);
+    ShootMain(param, position, direction, homing.mHitId > 0 ? homing.mHitId : -1, flags, 0, speed);
     mUnkC4 = 0.0f;
     if (GameTask::Order()->mReplayBuffer != 0) {
         ReplayBulletCommand command;
@@ -35,7 +35,7 @@ void HomingBullet::vfunc8(const BulletParam& param, const atn::Vector3& position
         command.mOwner = mOwner;
         command.mUnk3C = 0;
         command.mBullet = this;
-        GameTask::Order()->mReplayBuffer->fn_805706C4(command);
+        GameTask::Order()->mReplayBuffer->AddBulletCommand(command);
     }
     BulletEvent event;
     event.mOwner = owner;
@@ -55,7 +55,7 @@ void HomingBullet::vfunc1(int arg0, int arg1) {
             ReplayBulletCommand command;
             command.mType = ReplayBulletCommand::TYPE_END_HOMING;
             command.mBullet = this;
-            GameTask::Order()->mReplayBuffer->fn_805706C4(command);
+            GameTask::Order()->mReplayBuffer->AddBulletCommand(command);
         }
     }
 }
@@ -126,12 +126,12 @@ void HomingBullet::vfunc2() {
     if ((mFlags & 0x200000) != 0x200000) {
         if (mUnk84 == 0) {
             if (mParam.mSkill->mUnk02 == 6) {
-                fn_801120B0();
+                CheckMapHit();
             } else {
-                fn_801100A0();
+                CheckHits();
             }
         } else if (mUnk84 == 1) {
-            fn_80112174();
+            CheckMapHitEffect();
         }
     }
 }
@@ -256,7 +256,7 @@ int HomingBullet::vfunc5(CharaTask* chara, const atn::Vector3& position) {
                     float power = BattleTask::instance_->fn_8010B250(
                         mParam.mSkill->mEffect.mPower - chara->mStatus.mBaseParam.mPowerResist, 0);
                     atn::Vector3 speed = direction * power * 5.0f;
-                    chara->fn_8015D8C0(speed, mOwner, 0.1f);
+                    chara->StartControlGuard(speed, mOwner, 0.1f);
                     atn::SE::Play("SE_BTCOM_015", position, 2.0f, 0, -1);
                 }
             }

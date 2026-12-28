@@ -75,7 +75,7 @@ Protector::Protector(int kind, int number, int slot, CharaTask* owner, CostumeEd
 }
 
 Protector::~Protector() {
-    fn_8056639C(0);
+    StopEffect(0);
 }
 
 void Protector::LoadRequest(const char* name) {
@@ -85,9 +85,9 @@ void Protector::LoadRequest(const char* name) {
 
 void Protector::fn_80563A64(atn::SimpleVector<unsigned int>& files,
                               atn::SimpleVector<atn::CompositeIntensityTintMulti::Result*>& textures) const {
-    mModel.fn_80096218(files, textures);
-    files.push_back(mFile.fn_80473F34());
-    files.push_back(mDatabaseFile.fn_80473F34());
+    mModel.GetFileCrcs(files, textures);
+    files.push_back(mFile.GetFileNameCrc());
+    files.push_back(mDatabaseFile.GetFileNameCrc());
 }
 
 int Protector::IsLoading() {
@@ -96,21 +96,21 @@ int Protector::IsLoading() {
             if (mFile.IsLoading()) {
                 return 1;
             }
-            fn_80564194();
+            LoadEditDatabase();
             mState = STATE_DATABASE;
             // fall through
         case STATE_DATABASE:
             if (mDatabaseFile.IsLoading()) {
                 return 1;
             }
-            fn_80564344();
+            LoadModel();
             mState = STATE_MODEL;
             // fall through
         case STATE_MODEL:
             if (mModel.IsLoading()) {
                 return 1;
             }
-            fn_80565068();
+            ReadModelOptions();
             mModel.fn_801368A8();
             mState = STATE_READY;
             break;
@@ -118,7 +118,7 @@ int Protector::IsLoading() {
     return 0;
 }
 
-void Protector::fn_80564194() {
+void Protector::LoadEditDatabase() {
     atn::CsvTab csv(mFile.GetBuffer(), mFile.GetSize());
     do {
         const char* cell = csv.GetNextCell();
@@ -156,7 +156,7 @@ void Protector::fn_80564194() {
     } while (csv.NextLine());
 }
 
-void Protector::fn_80564344() {
+void Protector::LoadModel() {
     atn::CsvTab csv(mFile.GetBuffer(), mFile.GetSize());
     std::string model;
     std::string material;
@@ -261,23 +261,23 @@ void Protector::fn_80564344() {
 
     if (mKind < 4) {
         mEditInfo.reset(new (MEMORY_TAG_6, "", "", 0) db::CostumeEditInfo);
-        fn_8020C5D4(*mEditInfo, mDatabaseFile.GetBuffer(), mDatabaseFile.GetSize());
+        ParseCostumeEditInfo(*mEditInfo, mDatabaseFile.GetBuffer(), mDatabaseFile.GetSize());
         int type = db::GetPlayerTypeFromCharaId(mOwner->mCharaId);
         if (mColor && type < Inventory::PARTY_MAX && mEditParam != 0 && !mHidden && !mCovered && !mDress) {
             std::string name(mDatabaseFile.GetName());
             name = atn::FileGetNameWithoutExtension(atn::FileGetLeaf(name));
-            fn_8020DE0C(*mEditInfo, name.c_str());
+            ShowLevelOptions(*mEditInfo, name.c_str());
             if (Inventory::instance_ != 0) {
                 if (lbl_8087F610 != 0) {
-                    MP::Equip* info = lbl_8087F610->fn_804EB654(mOwner, mKind);
+                    MP::Equip* info = lbl_8087F610->GetPlayerProtector(mOwner, mKind);
                     mEditParam->mOptions = info->mOptions;
-                    fn_8020C4C8(&info->mUnk0C, *mEditInfo, mEditParam);
+                    SetPartColors(&info->mUnk0C, *mEditInfo, mEditParam);
                 } else {
-                    fn_8020C4C8(&Inventory::instance_->mColors[type], *mEditInfo, mEditParam);
+                    SetPartColors(&Inventory::instance_->mColors[type], *mEditInfo, mEditParam);
                 }
             }
         }
-        fn_8020CC64(&mModel, *mEditInfo, mEditParam);
+        ApplyCostumeColors(&mModel, *mEditInfo, mEditParam);
     }
 }
 
@@ -305,7 +305,7 @@ inline void Protector::UpdateParts() {
     }
 }
 
-void Protector::fn_80565068() {
+void Protector::ReadModelOptions() {
     atn::CsvTab csv(mFile.GetBuffer(), mFile.GetSize());
     do {
         const char* cell = csv.GetNextCell();
@@ -317,7 +317,7 @@ void Protector::fn_80565068() {
             int no0 = strcmp(node, "") == 0 ? -1 : mModel.GetNodeNoByName(node, 0);
             node = csv.GetNextCell();
             int no1 = strcmp(node, "") == 0 ? -1 : mModel.GetNodeNoByName(node, 0);
-            mModel.fn_80095D44(no0, no1);
+            mModel.SetBoundNodes(no0, no1);
             mModel.mBoundScale = 1.5f;
         } else if (strcmp(cell, "OPTION_PARTS") == 0) {
             char name[256];
@@ -330,14 +330,14 @@ void Protector::fn_80565068() {
 
     if (mKind < 4 && mOption) {
         ResetOptions();
-        fn_8056542C();
-        fn_8056556C();
+        HideArmorMaterials();
+        HideOwnerParts();
         UpdateParts();
     }
 }
 
-void Protector::fn_8056542C() {
-    mModel.fn_80093EEC(1);
+void Protector::HideArmorMaterials() {
+    mModel.SetMaterialVisibleAll(1);
     if (mEditInfo) {
         for (int i = 0; i < mEditInfo->mHideNum; i++) {
             int visible = 1;
@@ -352,7 +352,7 @@ void Protector::fn_8056542C() {
     }
 }
 
-void Protector::fn_8056556C() {
+void Protector::HideOwnerParts() {
     if (mKind != 0) {
         return;
     }
@@ -361,7 +361,7 @@ void Protector::fn_8056556C() {
     }
     atn::Model& model = mOwner->mModel;
     std::string name = atn::FileGetLeaf(model.GetName()).substr(0, 6);
-    model.fn_80093EEC(1);
+    model.SetMaterialVisibleAll(1);
     for (int i = 0; i < mEditInfo->mBodyHideNum; i++) {
         int visible = 1;
         for (int j = 0; j < mEditInfo->GetBodyHideOptionNum(i); j++) {
@@ -387,15 +387,15 @@ void Protector::ResetEditParam(int slot, CostumeEditParam* editParam) {
     mSlot = slot;
     mEditParam = editParam;
     ResetOptions();
-    fn_8056542C();
-    fn_8056556C();
+    HideArmorMaterials();
+    HideOwnerParts();
     UpdateParts();
 }
 
-void Protector::fn_805659B8() {
+void Protector::RestoreParts() {
     ResetOptions();
-    fn_8056542C();
-    fn_8056556C();
+    HideArmorMaterials();
+    HideOwnerParts();
     if (mEditInfo) {
         for (int i = 0; i < mEditInfo->mOptionNum; i++) {
             mModel.SetNodeVisible(mEditInfo->mOptions[i].mParts.c_str(), (mOptions & (1 << i)) == (1 << i));
@@ -403,7 +403,7 @@ void Protector::fn_805659B8() {
     }
 }
 
-void Protector::fn_80565B9C() {
+void Protector::UpdateModel() {
     if (mModel.mLod[0].mChunk == 0) {
         return;
     }
@@ -413,9 +413,9 @@ void Protector::fn_80565B9C() {
         case 2:
         case 3:
             mModel.SetMatrix(mOwner->mModel.GetMatrix());
-            mModel.fn_80091C10(mOwner->mModel, mNodeNo.GetData(), 0);
+            mModel.CopyNodeMatrices(mOwner->mModel, mNodeNo.GetData(), 0);
             if (Event::Manager::s_Instance == 0 || !Event::Manager::s_Instance->IsBlackMaskClosing()) {
-                fn_805660E0();
+                StartEffect();
             }
             break;
         case 4: {
@@ -432,7 +432,7 @@ void Protector::fn_80565B9C() {
     }
 }
 
-void Protector::fn_80565F38() {
+void Protector::DrawModel() {
     if (mModel.mLod[0].mChunk == 0) {
         return;
     }
@@ -441,7 +441,7 @@ void Protector::fn_80565F38() {
         mModel.mScene = mOwner->mModel.GetScene();
         if (mModel.GetScene() != 0) {
             const atn::ModelBase* model = &mOwner->mModel;
-            mModel.mLightCoverage = mModel.GetScene()->fn_800C258C(model->GetBoundSphere());
+            mModel.mLightCoverage = mModel.GetScene()->GetCoverageMap(model->GetBoundSphere());
         }
     } else {
         mModel.mAttributes &= ~0x10000;
@@ -464,24 +464,24 @@ void Protector::CreateMatrixMap() {
     }
 }
 
-void Protector::fn_805660E0() {
+void Protector::StartEffect() {
     if (mKind != 0) {
         return;
     }
     int type = mOwner != 0 ? db::GetPlayerTypeFromCharaId(mOwner->mCharaId) : -1;
     if (lbl_8087F610 != 0) {
         if (mOwner == 0 || mOwner->mStatus.mArmorEffect == 0) {
-            fn_8056639C(1);
+            StopEffect(1);
             return;
         }
     } else {
         if (type < 0 || type >= Inventory::PARTY_MAX || Inventory::instance_ == 0 ||
             Inventory::instance_->mStatus[type].mArmorEffect == 0) {
-            fn_8056639C(1);
+            StopEffect(1);
             return;
         }
     }
-    if (GameTask::instance_ == 0 || !GameTask::instance_->fn_803754C4()) {
+    if (GameTask::instance_ == 0 || !GameTask::instance_->IsOpenCampMenu()) {
         if (atn::EffectManager::instance_ == 0) {
             return;
         }
@@ -499,7 +499,7 @@ void Protector::fn_805660E0() {
     } else {
         no = Inventory::instance_->mStatus[type].mArmorEffect - 1;
     }
-    if (GameTask::instance_ != 0 && GameTask::instance_->fn_803754C4()) {
+    if (GameTask::instance_ != 0 && GameTask::instance_->IsOpenCampMenu()) {
         atn::EffectManager::instance_->mDirector.mUnk70 = 1;
         atn::EffectManager::instance_->mDirector.mKind = 6;
     } else {
@@ -512,7 +512,7 @@ void Protector::fn_805660E0() {
         atn::EffectManager::instance_->PlayEfp(BattleTask::instance_->mProtectorEfp[no], &mOwner->mModel, atn::constant::VEC3_ZERO,
                                                atn::constant::VEC3_ZERO, 1.0f);
     }
-    if (GameTask::instance_ != 0 && GameTask::instance_->fn_803754C4()) {
+    if (GameTask::instance_ != 0 && GameTask::instance_->IsOpenCampMenu()) {
         atn::EffectManager::instance_->mDirector.mKind = 0;
         atn::EffectManager::instance_->mDirector.mUnk70 = 0;
     } else {
@@ -520,7 +520,7 @@ void Protector::fn_805660E0() {
     }
 }
 
-void Protector::fn_8056639C(int a) {
+void Protector::StopEffect(int a) {
     if (mEffect && atn::EffectManager::instance_ != 0) {
         atn::EffectManager::instance_->GroupClear(this, 0, a);
     }
@@ -528,10 +528,10 @@ void Protector::fn_8056639C(int a) {
     mEffectTime = 20;
 }
 
-void Protector::fn_805663FC() {
+void Protector::DisableShadow() {
     mModel.mAttributes &= ~4;
 }
 
-void Protector::fn_8056640C() {
+void Protector::EnableShadow() {
     mModel.mAttributes |= 4;
 }

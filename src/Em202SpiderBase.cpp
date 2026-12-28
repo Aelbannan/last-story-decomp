@@ -241,7 +241,7 @@ void Em202SpiderBase::LoopExecute() {
         if (mActionMode == 2) {
             vfunc57();
         } else {
-            fn_802847CC();
+            UpdateMove();
         }
     } else {
         switch (mActionMode) {
@@ -261,22 +261,22 @@ void Em202SpiderBase::LoopExecute() {
                 break;
             }
             case 8:
-                fn_80285064();
+                UpdateNeedle();
                 break;
             case 2:
                 vfunc57();
                 break;
             case 9:
-                fn_802857B4();
+                UpdateTurn();
                 break;
             case 10:
-                fn_80285B7C();
+                UpdateApproach();
                 break;
             case 11:
-                fn_80285FA0();
+                UpdateKeepDistance();
                 break;
             case 12:
-                fn_802868A0();
+                UpdateEscape();
                 break;
             case 13:
                 if (mActionState == 0) {
@@ -298,8 +298,8 @@ void Em202SpiderBase::LoopExecute() {
                     mCtrlMode = 3;
                     MoveToChara(mTarget, -1.0f, 0);
                 }
-                fn_802847CC();
-                fn_80284CC8();
+                UpdateMove();
+                SelectAction();
                 break;
         }
     }
@@ -364,7 +364,7 @@ void Em202SpiderBase::Damaged(AttackInfo& info, int a) {
         info.mUnk10.Normalize();
         info.mUnk10 *= 4.9f;
     }
-    fn_80151448(info);
+    ApplyDamage(info);
     DamagedSub(info);
 }
 
@@ -377,7 +377,7 @@ void Em202SpiderBase::DamagedSub(AttackInfo& info) {
         atn::EffectManager::instance_->GroupClear(this, 200, 0);
     }
     if ((mStatus.mCondition & 0x20) == 0x20) {
-        fn_80287788();
+        StartDeath();
     } else if (info.mSkill != 0 && info.mSkill->mId == 6033) {
         StartStun();
     }
@@ -398,7 +398,7 @@ void Em202SpiderBase::StartGuarded(int a) {
     mModel.SetMotion(0, 477, 0.0f, 0, 0, 0.05f, 1);
 }
 
-void Em202SpiderBase::fn_802847CC() {
+void Em202SpiderBase::UpdateMove() {
     float distance = 0.0f;
     float rate = 1.0f;
     atn::Vector3 rotation;
@@ -426,10 +426,10 @@ void Em202SpiderBase::fn_802847CC() {
     }
 }
 
-void Em202SpiderBase::fn_80284CC8() {
+void Em202SpiderBase::SelectAction() {
     mNeedleTimer--;
     if (mDamagedCount >= mEscapeCount && !mBasePoints.empty()) {
-        fn_802878EC(mTarget);
+        StartEscape(mTarget);
     }
     if (mTarget != mLastActionTarget) {
         SetControlMode(3);
@@ -444,7 +444,7 @@ void Em202SpiderBase::fn_80284CC8() {
         SetControlMode(3);
         if (distance <= mNeedleDist) {
             if (!StartTurn(mTarget, 8)) {
-                fn_8028702C(mTarget);
+                StartNeedle(mTarget);
             }
         } else {
             mNeedleTimer = GetNeedleWaitFrame();
@@ -467,7 +467,7 @@ void Em202SpiderBase::fn_80284CC8() {
     }
 }
 
-void Em202SpiderBase::fn_80285064() {
+void Em202SpiderBase::UpdateNeedle() {
     switch (mActionState) {
         case 0:
             if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
@@ -528,17 +528,17 @@ void Em202SpiderBase::fn_80285064() {
     }
 }
 
-void Em202SpiderBase::fn_802857B4() {
+void Em202SpiderBase::UpdateTurn() {
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
         switch (mAfterTurnAction) {
             case 6:
                 StartWait();
                 break;
             case 7:
-                fn_80286CB0(mTurnTarget);
+                StartTackle(mTurnTarget);
                 break;
             case 8:
-                fn_80286CB0(mTurnTarget);
+                StartTackle(mTurnTarget);
                 break;
             case 10:
                 if (!StartTurn(mTurnTarget, 10)) {
@@ -551,7 +551,7 @@ void Em202SpiderBase::fn_802857B4() {
                 }
                 break;
             case 12:
-                fn_802878EC(mTarget);
+                StartEscape(mTarget);
                 break;
         }
     } else if (5.0f <= mModel.GetMotionFrame(0) && mModel.GetMotionFrame(0) <= 16.0f) {
@@ -561,14 +561,14 @@ void Em202SpiderBase::fn_802857B4() {
     }
 }
 
-void Em202SpiderBase::fn_80285B7C() {
+void Em202SpiderBase::UpdateApproach() {
     atn::Vector3 rotation;
     atn::Vector3 difference = mTarget->mPosition - mPosition;
     float distance = difference.GetLengthXZ();
     rotation = atn::GetRotationFromDirection(difference);
     float tackleDistance = GetTackleDistance();
     if (mDamagedCount >= mEscapeCount && !mBasePoints.empty()) {
-        fn_802878EC(mTarget);
+        StartEscape(mTarget);
     }
     if (distance < tackleDistance) {
         SetControlMode(3);
@@ -578,18 +578,18 @@ void Em202SpiderBase::fn_80285B7C() {
     } else if (distance > mAttackDist) {
         SetControlMode(3);
         if (!StartTurn(mTarget, 8)) {
-            fn_8028702C(mTarget);
+            StartNeedle(mTarget);
         }
     } else {
         if (mCtrlMode < 6 || mCtrlMode > 7) {
             mCtrlMode = 3;
             MoveToChara(mTarget, -1.0f, 0);
         }
-        fn_802847CC();
+        UpdateMove();
     }
 }
 
-void Em202SpiderBase::fn_80285FA0() {
+void Em202SpiderBase::UpdateKeepDistance() {
     float distance;
     float rate = 1.0f;
     atn::Vector3 rotation;
@@ -597,13 +597,13 @@ void Em202SpiderBase::fn_80285FA0() {
     distance = difference.GetLengthXZ();
     rotation = atn::GetRotationFromDirection(difference);
     if (mDamagedCount >= mEscapeCount && !mBasePoints.empty()) {
-        fn_802878EC(mTarget);
+        StartEscape(mTarget);
         return;
     }
     if (distance > mAttackDist) {
         SetControlMode(3);
         if (!StartTurn(mTarget, 8)) {
-            fn_8028702C(mTarget);
+            StartNeedle(mTarget);
         }
     } else if (distance > 0.8f * mAttackDist) {
         SetControlMode(3);
@@ -613,7 +613,7 @@ void Em202SpiderBase::fn_80285FA0() {
     } else if (mTimer < 0) {
         SetControlMode(3);
         if (!StartTurn(mTarget, 7)) {
-            fn_80286CB0(mTarget);
+            StartTackle(mTarget);
         }
     } else {
         float tackleDistance = GetTackleDistance();
@@ -639,7 +639,7 @@ void Em202SpiderBase::fn_80285FA0() {
     }
 }
 
-void Em202SpiderBase::fn_802868A0() {
+void Em202SpiderBase::UpdateEscape() {
     atn::Vector3 rotation;
     atn::Vector3 difference = mEscapePosition - mPosition;
     float distance = difference.GetLengthXZ();
@@ -648,14 +648,14 @@ void Em202SpiderBase::fn_802868A0() {
         SetControlMode(3);
         mDamagedCount = 0;
         if (!StartTurn(mTarget, 8)) {
-            fn_8028702C(mTarget);
+            StartNeedle(mTarget);
         }
     } else {
         if (mCtrlMode < 6 || mCtrlMode > 7) {
             mCtrlMode = 3;
             MoveToWarpPoint(mEscapePoint->mId, 0);
         }
-        fn_802847CC();
+        UpdateMove();
     }
 }
 
@@ -680,10 +680,10 @@ void Em202SpiderBase::vfunc57() {
     }
 }
 
-void Em202SpiderBase::fn_80286CB0(CharaTask* target) {
+void Em202SpiderBase::StartTackle(CharaTask* target) {
     if ((mEnableActions & 2) != 2) {
         if (!StartTurn(target, 8)) {
-            fn_8028702C(mTarget);
+            StartNeedle(mTarget);
         }
     } else if (!StartTurn(target, 7)) {
         ResetAction();
@@ -703,7 +703,7 @@ void Em202SpiderBase::fn_80286CB0(CharaTask* target) {
     }
 }
 
-void Em202SpiderBase::fn_8028702C(CharaTask* target) {
+void Em202SpiderBase::StartNeedle(CharaTask* target) {
     if ((mEnableActions & 4) != 4) {
         if (!StartTurn(target, 6)) {
             StartWait();
@@ -749,7 +749,7 @@ int Em202SpiderBase::StartTurn(CharaTask* target, int mode) {
     return 1;
 }
 
-void Em202SpiderBase::fn_80287788() {
+void Em202SpiderBase::StartDeath() {
     atn::EffectManager::instance_->GroupClear(this, 0, 0);
     mNeedleChargeSound.Stop(0, 0);
     atn::EffectManager::instance_->GroupClear(this, 200, 0);
@@ -768,7 +768,7 @@ void Em202SpiderBase::fn_80287788() {
     AddDefeatExp();
 }
 
-void Em202SpiderBase::fn_802878EC(CharaTask* target) {
+void Em202SpiderBase::StartEscape(CharaTask* target) {
     if (StartTurn(target, 12)) {
         return;
     }

@@ -17,8 +17,8 @@ public:
     PostFxGodRay();                              // 0x800AEE9C
     virtual void Render(RenderManager* render);  // 0x800AF544
 
-    int fn_800AEF4C() const;  // 0x800AEF4C: is it enabled
-    void fn_800AEF68();       // 0x800AEF68: finds the light on the screen, called every frame
+    int IsEnabled() const;    // 0x800AEF4C, name descriptive: is it enabled
+    void Update();            // 0x800AEF68, name descriptive: finds the light on the screen, called every frame
 
     const RenderConfig::GodRay* mSettings;  // +0x04: of the scene or of RenderConfig
     GXTexObj mBrightTexObj;                 // +0x08: bright parts of the picture

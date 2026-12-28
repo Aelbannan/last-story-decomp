@@ -68,8 +68,8 @@ NewCampPartsHint::NewCampPartsHint(NewCampTask* parent)
     mPartNum = PART_NUM;
     if (mPartNum > 0) {
         mParts.reset(new (MEMORY_TAG_1, "", "", 0) LayoutPart[mPartNum]);
-        fn_8050FB3C(mPartNum, mParts.get(), sPartNames, 0, 0);
-        fn_8050FC8C(mPartNum, mParts.get(), 1);
+        CreateParts(mPartNum, mParts.get(), sPartNames, 0, 0);
+        StartParts(mPartNum, mParts.get(), 1);
     }
     mItemListBase = atn::D3Anime::SetTask(this, "/data/d2anime/item_list_base.d2a", 1);
     mItemListBase->SetTaskPause(1);
@@ -98,7 +98,7 @@ int NewCampPartsHint::VFunc17() {
 }
 
 void NewCampPartsHint::VFunc05(MapTask* map) {
-    fn_8050FD3C(map, mParts.get(), sPartNames, mPartNum, sLocatorSetName);
+    PlaceParts(map, mParts.get(), sPartNames, mPartNum, sLocatorSetName);
     mUnk58 = -1.0f;
     mItemListBase->SetTaskPause(0);
     mTextNoItem->SetTaskPause(0);
@@ -156,7 +156,7 @@ void NewCampPartsHint::Draw() {
                     int isList = mHintState != STATE_CATEGORY;
                     sprintf(name, "cursor_point");
                     rect = cursor->mAnime->GetModel()->GetRect(name);
-                    fn_805118B8(cursor->mAnime->GetModel(), 0, cursor, &rect, isList);
+                    PlaceCursor(cursor->mAnime->GetModel(), 0, cursor, &rect, isList);
                 }
             } else {
                 part->mAnime->GetModel()->SetTimer(10.0f);
@@ -190,7 +190,7 @@ void NewCampPartsHint::Draw() {
             rect = mItemListBase->GetModel()->GetRect(name);
             mScrollBar->GetModel()->SetVariableRect("basePos", rect);
             mScrollBar->GetModel()->SetVariableFloat("s_hightMax", 245.0f);
-            fn_804A4930(mScrollBar->GetModel(), mListTop, mTutorials.size(), ROW_NUM);
+            SetScrollBar(mScrollBar->GetModel(), mListTop, mTutorials.size(), ROW_NUM);
         }
     }
 }
@@ -199,15 +199,15 @@ void NewCampPartsHint::Draw() {
 inline void NewCampPartsHint::MakeList() {
     int category = sCategories[mCategory].mCategory;
     mTutorials.clear();
-    int num = fn_8021F094();
+    int num = GetTutorialInfoNum();
     for (int i = 0; i < num; i++) {
-        const db::TutorialInfo* info = fn_8021F0D4(i);
+        const db::TutorialInfo* info = GetTutorialInfoByIndex(i);
         if (info != 0 && GameTask::instance_->GetGlobalFlag(info->mNo) > 0 && info->mCategory < 7 &&
             (category < 0 || info->mCategory == category)) {
             mTutorials.push_back(info);
         }
     }
-    fn_80516548();
+    SetListTexts();
 }
 
 void NewCampPartsHint::VFunc06() {
@@ -305,7 +305,7 @@ void NewCampPartsHint::VFunc08() {
     }
     mTutorialWaitFrame = 0;
     if (mIsPopup != 0) {
-        GameTask::instance_->fn_803766E4();
+        GameTask::instance_->ClearTutorialPopup();
     }
     mIsPopup = 0;
     mNeedsSetup = false;
@@ -335,10 +335,10 @@ void NewCampPartsHint::VFunc09() {
     mUnk95 = false;
     switch (mHintState) {
         case STATE_CATEGORY:
-            fn_80516008();
+            UpdateCategory();
             break;
         case STATE_LIST:
-            fn_80516410();
+            UpdateList();
             break;
         case STATE_TUTORIAL:
             if (mTutorialTask == 0) {
@@ -360,20 +360,20 @@ void NewCampPartsHint::SetState(int state) {
     mHintState = state;
     switch (state) {
         case STATE_CATEGORY:
-            fn_80516548();
+            SetListTexts();
             break;
         case STATE_LIST:
-            fn_80516548();
+            SetListTexts();
             break;
         case STATE_TUTORIAL:
-            fn_80516548();
+            SetListTexts();
             if (mListCursor < (int)mTutorials.size()) {
                 const db::TutorialInfo* info = mTutorials[mListCursor];
                 if (info->mIsPopup != 0) {
                     mIsPopup = 1;
                     if (GameTask::instance_ != 0) {
-                        GameTask::instance_->fn_803766E4();
-                        GameTask::instance_->fn_80376324(mTutorials[mListCursor]->mNo);
+                        GameTask::instance_->ClearTutorialPopup();
+                        GameTask::instance_->StartTutorial(mTutorials[mListCursor]->mNo);
                     }
                     SetState(STATE_LIST);
                 } else {
@@ -390,7 +390,7 @@ inline void NewCampPartsHint::ResetList() {
     MakeList();
 }
 
-void NewCampPartsHint::fn_80516008() {
+void NewCampPartsHint::UpdateCategory() {
     int category = mCategory;
     MoveListCursor(&mCategory, CATEGORY_NUM, 7, 1, 4);
     if (category != mCategory) {
@@ -411,12 +411,12 @@ void NewCampPartsHint::fn_80516008() {
     }
 }
 
-void NewCampPartsHint::fn_80516410() {
+void NewCampPartsHint::UpdateList() {
     atn::Pad* pad = atn::Pad::instance_;
     int index = mListCursor;
-    fn_804A4494(&mListCursor, &mListTop, mTutorials.size(), ROW_NUM, 1, 3);
+    MoveListCursor(&mListCursor, &mListTop, mTutorials.size(), ROW_NUM, 1, 3);
     if (index != mListCursor) {
-        fn_80516548();
+        SetListTexts();
     }
     if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_5)) {
         PlaySystemSe(2);
@@ -433,7 +433,7 @@ void NewCampPartsHint::fn_80516410() {
     }
 }
 
-void NewCampPartsHint::fn_80516548() {
+void NewCampPartsHint::SetListTexts() {
     for (int i = 0; i < ROW_NUM; i++) {
         atn::D2A_TaskInstanceBase<32, 8>* model = mTutorialList[i]->GetModel();
         if (model != 0) {

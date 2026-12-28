@@ -75,8 +75,8 @@ NewCampPartsTop::NewCampPartsTop(NewCampTask* parent)
     mInfoCursor = 1;
     if (mPartNum > 0) {
         mParts.reset(new (MEMORY_TAG_1, "", "", 0) LayoutPart[mPartNum]);
-        fn_8050FB3C(mPartNum, mParts.get(), sPartNames, 0, 0);
-        fn_8050FC8C(mPartNum, mParts.get(), 0);
+        CreateParts(mPartNum, mParts.get(), sPartNames, 0, 0);
+        StartParts(mPartNum, mParts.get(), 0);
     }
     for (int i = 0; i < 8; i++) {
         mMenuItems[i].mList = atn::D3AnimeInstance::SetTask(this, "/data/d2anime/main_menu_list.d2b", 1);
@@ -95,7 +95,7 @@ NewCampPartsTop::NewCampPartsTop(NewCampTask* parent)
 NewCampPartsTop::~NewCampPartsTop() {}
 
 void NewCampPartsTop::VFunc05(MapTask* map) {
-    fn_8050FD3C(map, mParts.get(), sPartNames, mPartNum, sLocatorSetName);
+    PlaceParts(map, mParts.get(), sPartNames, mPartNum, sLocatorSetName);
     VFunc13(0);
     mCursor = 0;
     mItemNum = 8;
@@ -111,7 +111,7 @@ void NewCampPartsTop::VFunc05(MapTask* map) {
     StartLayoutAnime(mCampInfo3, 0, 0.0f, 0, -3.0f);
 }
 
-bool NewCampPartsTop::fn_805294E8() {
+bool NewCampPartsTop::IsDialogOpen() {
     return mState != 0;
 }
 
@@ -172,7 +172,7 @@ void NewCampPartsTop::Draw() {
         task->SetVariableString("playTime(1)", timeText);
         task->SetVInt("price(1)", Inventory::instance_->mMoney, 0);
     }
-    if (GameTask::instance_->fn_803754F0()) {
+    if (GameTask::instance_->IsRevisitedDungeon()) {
         mCampInfo3->GetVars().SetVariableString("select00_text", GetMenuText(0, 0x2767));
         mCampInfo3->GetVars().SetVariableFloat("enableLoad", mEnableLoad != 0 ? 1.0f : 0.5f);
         mCampInfo3->GetVars().SetVariableFloat("enableCheckPoint", 1.0f);
@@ -193,7 +193,7 @@ void NewCampPartsTop::Draw() {
     if (mState == 1) {
         char textName[0x40];
         sprintf(textName, "lw_list_text_select%02d", mInfoCursor);
-        lbl_8087F580->fn_804A5824(mCampInfo3, textName, 0);
+        lbl_8087F580->SetTextCursor(mCampInfo3, textName, 0);
     }
 }
 
@@ -229,14 +229,14 @@ void NewCampPartsTop::VFunc09() {
     if (mLoadTask == 0 || !mLoadTask->IsQueriedTask()) {
         return;
     }
-    const int* table = GameTask::instance_->fn_803754F0() ? sUnk8075D17C : sUnk8075D170;
+    const int* table = GameTask::instance_->IsRevisitedDungeon() ? sUnk8075D17C : sUnk8075D170;
     if (mState == 4) {
         if (++mWaitFrame > 60) {
             switch (table[mInfoCursor]) {
                 case 0:
                 case 1:
-                    mCampTask->fn_8052CA70();
-                    GameTask::instance_->fn_80370F8C(0, GameLoadTask::saveData_, 0);
+                    mCampTask->Close();
+                    GameTask::instance_->ContinueGame(0, GameLoadTask::saveData_, 0);
                     if (GameTask::instance_->mScene != 0) {
                         GameTask::instance_->mScene->FreezeTask();
                     }
@@ -246,7 +246,7 @@ void NewCampPartsTop::VFunc09() {
                     Sequence::instance_->SetNextSequence("Title");
                     break;
                 case 3:
-                    mCampTask->fn_8052CA70();
+                    mCampTask->Close();
                     GameTask::instance_->SetGlobalFlag(0x1B, 1, 0);
                     if (GameTask::instance_->mScene != 0) {
                         GameTask::instance_->mScene->fn_803CCC70(999999);
@@ -257,7 +257,7 @@ void NewCampPartsTop::VFunc09() {
                     EnemyManager::instance_->SetTaskPause(1);
                     NpcManager::instance_->SetTaskPause(1);
                     if (lbl_8087F9F8 != 0 && lbl_8087F9F8->mUnkA70 != 0) {
-                        lbl_8087F9F8->fn_805AA738();
+                        lbl_8087F9F8->Close();
                         GameTask::instance_->fn_803743AC();
                     }
                     if (GameBgm::instance_ != 0) {
@@ -271,7 +271,7 @@ void NewCampPartsTop::VFunc09() {
         int isError = 0;
         if (table[mInfoCursor] == 0) {
             if (mUnk1D0 != 0) {
-                if (mLoadTask->fn_803B87A8() == 0) {
+                if (mLoadTask->UpdateReadHeaders() == 0) {
                     if (mLoadTask->mUnkC84 == 7) {
                         mUnk1D0 = 0;
                         isError = 1;
@@ -285,7 +285,7 @@ void NewCampPartsTop::VFunc09() {
                     isError = 1;
                 } else {
                     mLoadTask->fn_803B2FBC(0);
-                    if (GameLoadTask::saveData_->fn_803BE854()) {
+                    if (GameLoadTask::saveData_->IsBroken()) {
                         if (GameLoadTask::saveData_ != 0) {
                             delete GameLoadTask::saveData_;
                             GameLoadTask::saveData_ = 0;
@@ -328,7 +328,7 @@ void NewCampPartsTop::VFunc09() {
                 load->mUnkD60 = 0;
                 load->mUnkC84 = 0;
             }
-            lbl_8087F580->fn_804A4300(lbl_8087F1E4->GetText(283));
+            lbl_8087F580->SetWarningMessage(lbl_8087F1E4->GetText(283));
             mState = 6;
             PlaySystemSe(11);
         }
@@ -337,7 +337,7 @@ void NewCampPartsTop::VFunc09() {
             if (table[mInfoCursor] == 0) {
                 if (mLoadTask != 0) {
                     if (mLoadTask->mUnkD60 == 0) {
-                        mLoadTask->fn_803B8758(0);
+                        mLoadTask->StartReadHeaders(0);
                         mUnk1D0 = 1;
                     } else {
                         mLoadTask->fn_803B3270(0);
@@ -377,7 +377,7 @@ void NewCampPartsTop::VFunc09() {
                         return;
                     }
                     if (lbl_8087DCCC != 0) {
-                        lbl_8087F580->fn_804A62C8(2, 0);
+                        lbl_8087F580->SetCheckMessage(2, 0);
                         mState = 2;
                     } else {
                         PlaySystemSe(11);
@@ -395,11 +395,11 @@ void NewCampPartsTop::VFunc09() {
                     }
                     break;
                 case 2:
-                    lbl_8087F580->fn_804A62C8(1, 0);
+                    lbl_8087F580->SetCheckMessage(1, 0);
                     mState = 2;
                     break;
                 case 3:
-                    lbl_8087F580->fn_804A62C8(10, 0);
+                    lbl_8087F580->SetCheckMessage(10, 0);
                     mState = 2;
                     break;
             }
@@ -414,7 +414,7 @@ void NewCampPartsTop::VFunc09() {
             PlaySystemSe(1);
         }
     } else if (mState == 0) {
-        fn_80510D68(1, 3);
+        MoveCursorVertical(1, 3);
         atn::D2A_Task* task = mParts[0].mAnime->GetModel();
         float width = atn::Font::instance_->GetFontSizeUnicode(
             16.0f, task->GetVariableString("string0004(1)(1)")->GetValue(0, 0).c_str(), true, 1, 0.0f);
@@ -462,7 +462,7 @@ void NewCampPartsTop::VFunc09() {
             }
             PlaySystemSe(6);
         } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_5)) {
-            mCampTask->fn_8052C9C8();
+            mCampTask->StartClose();
         }
     }
 }

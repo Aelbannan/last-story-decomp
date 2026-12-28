@@ -245,7 +245,7 @@ void ArenaTask::fn_80043D58(int index) {
     if (mEnableMessage == 0) {
         return;
     }
-    GameTextMessageWindow* window = GameUI::instance_->fn_8036EE04();
+    GameTextMessageWindow* window = GameUI::instance_->GetTextMessageWindow();
     if (window == 0 || !window->IsReady(6.0f)) {
         return;
     }

@@ -86,7 +86,7 @@ bool MapPartsGimmickLoc::Query() {
         }
         {
             atn::ChunkFile file;
-            file.fn_804714B0(mFile.GetBuffer(), mFile.GetSize(), atn::ChunkFile::Callback(), 0);
+            file.Fix(mFile.GetBuffer(), mFile.GetSize(), atn::ChunkFile::Callback(), 0);
         }
         if (mFile.GetState() == 3) {
             const atn::LocatorFile* file = (const atn::LocatorFile*)(mFile.GetBuffer() + 0x10);
@@ -106,7 +106,7 @@ bool MapPartsGimmickLoc::Query() {
             }
         }
         for (unsigned int i = 0; i < mSwings.size(); i++) {
-            if (!mSwings[i]->fn_803FFF40()) {
+            if (!mSwings[i]->QuerySwing()) {
                 return false;
             }
         }
@@ -159,7 +159,7 @@ void MapPartsGimmickLoc::LoopExecute() {
                     if (mBeInfos[i].mInterval > 0) {
                         frames += rand() % (mBeInfos[i].mInterval * 2) - mBeInfos[i].mInterval;
                     }
-                    effects->fn_8023A108(&mBeInfos[i], 0, frames);
+                    effects->GroupSkip(&mBeInfos[i], 0, frames);
                 }
                 effects->SetUnkB8(0);
                 if (mBeInfos[i].mName == "be002_014") {
@@ -195,14 +195,14 @@ void MapPartsGimmickLoc::LoopExecute() {
         }
     }
     for (unsigned int i = 0; i < mSwings.size(); i++) {
-        mSwings[i]->fn_804003E0();
+        mSwings[i]->UpdateSwing();
     }
 }
 
 void MapPartsGimmickLoc::Draw() {
     if (mVisible) {
         for (unsigned int i = 0; i < mSwings.size(); i++) {
-            mSwings[i]->fn_804006E0();
+            mSwings[i]->DrawSwing();
         }
     }
 }
@@ -363,7 +363,7 @@ void MapPartsGimmickLoc::SetAreaEffConfig() {
             if (area != 0 && area->mEffConfig != 0) {
                 mBeInfos[i].mColor = *area->mEffConfig->fn_80043014(0, mBeInfos[i].mName.c_str());
                 if (mActive == 2) {
-                    atn::EffectManager::instance_->fn_8023A184(&mBeInfos[i], 0, &mBeInfos[i].mColor);
+                    atn::EffectManager::instance_->GroupSetColor(&mBeInfos[i], 0, &mBeInfos[i].mColor);
                 }
             }
         }
@@ -423,10 +423,10 @@ void MapPartsGimmickLoc::Slot9(unsigned int nameCrc, int visible) {
         mVisible = visible != 0;
         if (mVisible) {
             Start();
-            fn_800D4DB8();
+            MeltChildTasks();
         } else {
             Stop();
-            fn_800D4558();
+            FreezeChildTasks();
         }
     }
 }

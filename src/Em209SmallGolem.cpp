@@ -110,13 +110,13 @@ bool Em209SmallGolem::Query() {
 }
 
 void Em209SmallGolem::StartWait() {
-    fn_802CFAE4();
+    ResetCounter();
     mActionMode = 0;
     SetControlMode(3);
 }
 
 void Em209SmallGolem::StartRevive(CharaTask* chara) {
-    fn_802CFAE4();
+    ResetCounter();
     mActionMode = 7;
     SetControlMode(3);
     StartMotion(333, 0);
@@ -142,7 +142,7 @@ void Em209SmallGolem::LoopExecute() {
         float distance = (mPosition - player->mPosition).GetLength();
         if (mEnemyReboot && GameTask::instance_->GetLocalFlag(200) == 1) {
             StartRevive(0);
-        } else if (distance < 50.0f && player->fn_8016DDB0(0) && player->mCtrlMode != 6) {
+        } else if (distance < 50.0f && player->IsNormalMode(0) && player->mCtrlMode != 6) {
             if (GameUI::instance_ != 0) {
                 GameUI::instance_->mButtonRHelp = GameUI::Unk764(6, 20);
             }
@@ -159,7 +159,7 @@ void Em209SmallGolem::LoopExecute() {
     if (mAIData.mUnkC0 == 0 || mTarget == 0) {
         SetControlMode(3);
         if (mActionMode == 7) {
-            fn_802CF728();
+            UpdateGetUp();
         } else if (mActionMode == 6) {
             ControlNeedle();
         } else if (mActionMode == 2) {
@@ -167,7 +167,7 @@ void Em209SmallGolem::LoopExecute() {
         } else if (mActionMode == 8) {
             mActionMode = 0;
         } else {
-            fn_802CF054();
+            UpdateMove();
         }
     } else if (mTarget != 0) {
         switch (mActionMode) {
@@ -175,7 +175,7 @@ void Em209SmallGolem::LoopExecute() {
             ControlNeedle();
             break;
         case 7:
-            fn_802CF728();
+            UpdateGetUp();
             break;
         case 8:
             if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
@@ -212,9 +212,9 @@ void Em209SmallGolem::LoopExecute() {
                     SetControlMode(9);
                 }
             }
-            fn_802CF054();
+            UpdateMove();
             if (mCtrlMode != 6) {
-                fn_802CF3AC();
+                SelectAttack();
             }
             break;
         }
@@ -266,7 +266,7 @@ void Em209SmallGolem::Damaged(AttackInfo& info, int a) {
     if (mAIType == 1) {
         info.mUnk10 *= 0.0f;
     }
-    fn_80151448(info);
+    ApplyDamage(info);
     DamagedSub(info);
 }
 
@@ -326,7 +326,7 @@ void Em209SmallGolem::UpdateDamageSphere() {
 }
 
 inline void Em209SmallGolem::Appear(const atn::Vector3& a, const atn::Vector3& b) {
-    fn_802CFAE4();
+    ResetCounter();
     mActionMode = 9;
     SetControlMode(3);
     StartMotion(20, 1);
@@ -340,7 +340,7 @@ void Em209SmallGolem::StartAppear(const atn::Vector3& a, const atn::Vector3& b) 
 }
 
 void Em209SmallGolem::StartAppearEnd(int a, float b) {
-    fn_802CFAE4();
+    ResetCounter();
     mActionMode = 10;
     SetControlMode(3);
 }
@@ -358,7 +358,7 @@ void Em209SmallGolem::UpdateCollision() {
     mColliCapsule.Set(start, end, radius);
 }
 
-void Em209SmallGolem::fn_802CF054() {
+void Em209SmallGolem::UpdateMove() {
     float speed = 0.0f;
     float rate = 1.0f;
     atn::Vector3 rotation = mRotation;
@@ -382,7 +382,7 @@ void Em209SmallGolem::fn_802CF054() {
 }
 
 void Em209SmallGolem::StartAttack() {
-    fn_802CFAE4();
+    ResetCounter();
     mActionMode = 8;
     SetControlMode(3);
     StartMotion(319, 0);
@@ -394,7 +394,7 @@ void Em209SmallGolem::StartAttack() {
     mRotation = atn::GetRotationFromDirection(direction);
 }
 
-void Em209SmallGolem::fn_802CF3AC() {
+void Em209SmallGolem::SelectAttack() {
     if (mTarget != 0) {
         if (mAIType == 0) {
             if (mActionTimer > mAttackInterval) {
@@ -404,11 +404,11 @@ void Em209SmallGolem::fn_802CF3AC() {
                 if (distance < mAttackDistance) {
                     StartAttack();
                 } else if (distance > mNeedleDistance && mActionTimer > mNeedleInterval) {
-                    fn_802CFB24();
+                    StartNeedle();
                 }
             }
         } else if (mAIType == 1 && mActionTimer > mNeedleInterval) {
-            fn_802CFB24();
+            StartNeedle();
         }
     }
 }
@@ -425,7 +425,7 @@ void Em209SmallGolem::ControlNeedle() {
     }
 }
 
-void Em209SmallGolem::fn_802CF728() {
+void Em209SmallGolem::UpdateGetUp() {
     bool enemy = true;
     if (mWakeUpPlayer != 0 && mWakeUpPlayer->mType != 2) {
         enemy = false;
@@ -437,7 +437,7 @@ void Em209SmallGolem::fn_802CF728() {
         mStoneColor = atn::Lerp(sDeadColor, sFriendColor, rate);
     }
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
-        BattleTask::instance_->fn_801028E4(0, this, 0);
+        BattleTask::instance_->SetHate(0, this, 0);
         fn_8015495C(0, 1, 1, 1);
         mAIData.mTarget = 0;
         if (enemy) {
@@ -447,7 +447,7 @@ void Em209SmallGolem::fn_802CF728() {
             mPrevTeam = mTeam;
             mTeam = 0;
             if (mFriendsParam != 0) {
-                fn_8017A300(mFriendsParam);
+                SetParam(mFriendsParam);
             }
         }
         mStatus.ResetHpMp();
@@ -476,14 +476,14 @@ void Em209SmallGolem::vfunc57() {
     }
 }
 
-void Em209SmallGolem::fn_802CFAE4() {
+void Em209SmallGolem::ResetCounter() {
     mUnk14BC = 0;
     mActionTimer = 0;
     mHitId = BattleTask::instance_->GetHitId();
 }
 
-void Em209SmallGolem::fn_802CFB24() {
-    fn_802CFAE4();
+void Em209SmallGolem::StartNeedle() {
+    ResetCounter();
     mActionMode = 6;
     SetControlMode(3);
     mModel.mActiveSetNum = 1;

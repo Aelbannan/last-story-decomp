@@ -28,30 +28,30 @@ public:
     ~ItemSlot();     // 0x8044D884
 
     // Creates the ItemSlotAnimeBuffer if there is none and takes an animation from it.
-    void fn_8044D9BC(atn::Task* parent);
-    int fn_8044E1BC();  // is the animation loading
+    void Create(atn::Task* parent);  // 0x8044D9BC, name descriptive
+    int IsLoading();  // 0x8044E1BC, name descriptive: is the animation loading
     // Shows an item at the position. num: number of the item; tableId: treasure table of the items that roll by.
-    void fn_8044E418(const atn::Vector3& position, int slotTime, int slotTime2, const db::Item* item, int num, int showName,
-                     int tableId);
-    int fn_8044E610();   // is there an item to give
-    void fn_8044E644();  // starts the slot
+    void SetItem(const atn::Vector3& position, int slotTime, int slotTime2, const db::Item* item, int num, int showName,
+                 int tableId);  // 0x8044E418, name descriptive
+    int HasItem();       // 0x8044E610, name descriptive: is there an item to give
+    void StartSlot();    // 0x8044E644, name descriptive: starts the slot
     void fn_8044E88C();  // the second part of the slot
-    void fn_8044EA34(int skip);  // stops the slot at the item
-    int fn_8044EEC0() const;   // has it finished
-    void fn_8044F14C();  // shows the item without the slot
-    void fn_8044F2D4();  // shows the item that was taken
-    void fn_8044F434();  // called every frame
-    void fn_8044F96C();  // passes the position, the texts and the colours on to the layouts
-    void fn_80450590();  // makes the texts
-    void fn_80450778();  // gives the item to the player
-    int fn_80450A5C() const;  // id of the item, 0 without one
-    int fn_80450A78() const;  // is the item rare
-    static void fn_80450B28();  // freezes all layouts
-    static void fn_80450B44();  // melts them again
-    static int fn_80450B60(int id);  // is it one of the numbers that stand for a random item
+    void StopSlot(int skip);  // 0x8044EA34, name descriptive: stops the slot at the item
+    int IsFinished() const;  // 0x8044EEC0, name descriptive: has it finished
+    void ShowItem();     // 0x8044F14C, name descriptive: shows the item without the slot
+    void ShowTakenItem();  // 0x8044F2D4, name descriptive: shows the item that was taken
+    void Update();       // 0x8044F434, name descriptive: called every frame
+    void SetLayouts();   // 0x8044F96C, name descriptive: passes the position, the texts and the colours on to the layouts
+    void MakeTexts();    // 0x80450590, name descriptive: makes the texts
+    void GiveItem();     // 0x80450778, name descriptive: gives the item to the player
+    int GetItemId() const;    // 0x80450A5C, name descriptive: id of the item, 0 without one
+    int IsRareDrop() const;   // 0x80450A78, name descriptive: is the item rare
+    static void FreezeLayouts();  // 0x80450B28, name descriptive: freezes all layouts
+    static void MeltLayouts();  // 0x80450B44, name descriptive: melts them again
+    static int IsRandomItemId(int id);  // 0x80450B60, name descriptive: is it one of the numbers that stand for a random item
     // Is there more than one item in the treasure table that can be drawn?
-    static int fn_80450B84(int tableId, int itemId, int a);
-    int fn_804515A8(wchar_t* text);  // text of a random item for the slot
+    static int HasSeveralItems(int tableId, int itemId, int a);  // 0x80450B84, name descriptive
+    int GetRandomItemText(wchar_t* text);  // 0x804515A8, name descriptive: text of a random item for the slot
 
     bool IsUnkA() const { return 3 <= mUnk04 && mUnk04 < 5; }  // inlined at 0x8043A38C; the name is descriptive
     bool IsUnkB() const { return IsUnkA() || mUnk04 == 7; }    // inlined at 0x8043A38C; the name is descriptive

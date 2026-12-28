@@ -36,7 +36,7 @@ public:
 private:
     // Inlined into SetState; the name is descriptive.
     void SetCharaMotion(int index, int motionNo, float frame, int loop);
-    CharaTask* fn_803FD0A0(CharaTask* exclude);  // 0x803FD0A0
+    CharaTask* FindNpc(CharaTask* exclude);      // 0x803FD0A0, name descriptive
     void SetState(int state);                    // 0x803FD328, name descriptive
 
     const gs::GimmickPoint* mPoint;  // +0xF4

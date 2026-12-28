@@ -57,7 +57,7 @@ void LensFlare::DebugDraw() {
 }
 
 void LensFlare::Render(RenderManager* render) {
-    render->fn_800BDB40(0);
+    render->SetScene(0);
     if (mUnk04 == 1) {
         Light* light = render->mScene->GetLight(0);
         Vector3 dir = -light->mDirection;
@@ -74,12 +74,12 @@ void LensFlare::Render(RenderManager* render) {
     AABB box;
     box.mMin = sphere.mCenter - Vector3(sphere.mRadius, sphere.mRadius, sphere.mRadius);
     box.mMax = sphere.mCenter + Vector3(sphere.mRadius, sphere.mRadius, sphere.mRadius);
-    float occluded = RenderManager::instance_->fn_800C169C(box);
+    float occluded = RenderManager::instance_->GetHiddenRate(box);
     if (1.0f == occluded) {
         return;
     }
 
-    AABB screen = box.fn_8006FEBC();
+    AABB screen = box.ProjectWorldToScreen();
     float origArea = (screen.mMin.x - screen.mMax.x) * (screen.mMin.y - screen.mMax.y);
     float width = GraphicsDevice::instance_->GetWidth();
     float height = GraphicsDevice::instance_->GetHeight();
@@ -88,14 +88,14 @@ void LensFlare::Render(RenderManager* render) {
     screen.mMax.x = Clamp(screen.mMax.x, 0.0f, width);
     screen.mMax.y = Clamp(screen.mMax.y, 0.0f, height);
     float clipped = (screen.mMin.x - screen.mMax.x) * (screen.mMin.y - screen.mMax.y) / origArea;
-    fn_80078938(Clamp((1.0f - occluded) - (1.0f - clipped), 0.0f, 1.0f));
+    DrawFlares(Clamp((1.0f - occluded) - (1.0f - clipped), 0.0f, 1.0f));
 }
 
 // Half the size of the quad around the light in 0x80078938. Set from an integer, as in chr/ControlCdn.cpp: the compiler then
 // keeps it as a variable at this place, as the game does (0x80880AF0). The name is descriptive.
 static const float LIGHT_QUAD_SIZE = 50;
 
-void LensFlare::fn_8007786C(const Vector3& center, const Vector3& axisU, const Vector3& axisV, const Color& color) {
+void LensFlare::DrawFlare(const Vector3& center, const Vector3& axisU, const Vector3& axisV, const Color& color) {
     DrawHelper::Vertex vertices[10];
     vertices[0].Set(center, color.ToArgb(), Vector2(0.0f, 1.0f));
     vertices[1].Set(center + axisU, color.ToArgb(), Vector2(0.0f, 0.0f));
@@ -116,7 +116,7 @@ void LensFlare::fn_8007786C(const Vector3& center, const Vector3& axisU, const V
     }
 }
 
-void LensFlare::fn_80078938(float rate) {
+void LensFlare::DrawFlares(float rate) {
     RenderManager* render = RenderManager::instance_;
     Light* light = render->mScene->GetLight(0);
     Vector3 lightDir = -light->GetDirection();
@@ -174,8 +174,8 @@ void LensFlare::fn_80078938(float rate) {
             Vector3 v = up * flare.mSize;
             v.y *= height / width;
             Vector3 u = right * flare.mSize;
-            fn_8007786C(Vector3(0.5f * width, 0.5f * height, 0.0f) + dir * flare.mPosition, v, u,
-                        Color(flare.mColor.r, flare.mColor.g, flare.mColor.b, rate));
+            DrawFlare(Vector3(0.5f * width, 0.5f * height, 0.0f) + dir * flare.mPosition, v, u,
+                      Color(flare.mColor.r, flare.mColor.g, flare.mColor.b, rate));
         }
     }
 }

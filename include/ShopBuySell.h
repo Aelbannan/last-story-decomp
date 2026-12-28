@@ -18,7 +18,7 @@ public:
 
     enum { MEMBER_MAX = 7, PARAM_MAX = 3 };
 
-    static ShopBuySell* fn_80584FE8(atn::Task* parent, int shopType, int arg2, int arg3);  // 0x80584FE8, creates lbl_8087F9C8
+    static ShopBuySell* CreateInstance(atn::Task* parent, int shopType, int arg2, int arg3);  // 0x80584FE8, name descriptive, creates lbl_8087F9C8
 
     ShopBuySell(atn::Task* parent, int shopType, int arg2, int arg3);
     virtual ~ShopBuySell();           // slot 0, 0x8058530C
@@ -30,13 +30,13 @@ public:
     virtual int GetShopType();        // slot 13, 0x80586DAC
 
 private:
-    void fn_80585D0C();                                  // 0x80585D0C: state 4, top menu
-    void fn_80585E84();                                  // 0x80585E84: state 7, buy list
-    void fn_80585FD8();                                  // 0x80585FD8: state 8, buy count
-    void fn_805860F4();                                  // 0x805860F4: draws states 2 and 3
-    void fn_80586220();                                  // 0x80586220: draws the buy list
-    void fn_80586624(int itemId);                        // 0x80586624: draws party status comparison
-    void fn_805866F8(int itemId, int playerType, int row);  // 0x805866F8: draws one member's status comparison
+    void UpdateTopMenu();                                // 0x80585D0C, name descriptive: state 4, top menu
+    void UpdateBuyList();                                // 0x80585E84, name descriptive: state 7, buy list
+    void UpdateBuyCount();                               // 0x80585FD8, name descriptive: state 8, buy count
+    void DrawTopMenu();                                  // 0x805860F4, name descriptive: draws states 2 and 3
+    void DrawBuyList();                                  // 0x80586220, name descriptive: draws the buy list
+    void DrawPartyStatus(int itemId);                    // 0x80586624, name descriptive: draws party status comparison
+    void DrawMemberStatus(int itemId, int playerType, int row);  // 0x805866F8, name descriptive: draws one member's status comparison
 
     atn::D2A_Task* mTopBase;                       // +0x25B68, /data/d2anime/shop_sell_top_base.d2a, /data/d2anime/shop_material_top_base.d2a
     atn::D2A_Task* mStatusBase;                    // +0x25B6C, /data/d2anime/shop_material_status_base.d2a

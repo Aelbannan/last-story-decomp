@@ -87,7 +87,7 @@ void PassBoard::Slot8() {
 inline void PassBoard::UpdateColli() {
     atn::Vector3 colliPos(-60.0f, 0.0f, 0.0f);
     colliPos.Transform(atn::EulerMatrix(mRotation));
-    mColli.fn_800575BC(colliPos, mRotation, mUnk854);
+    mColli.SetBox(colliPos, mRotation, mUnk854);
 }
 
 inline void PassBoard::PlaySE(const atn::Vector3& position) {

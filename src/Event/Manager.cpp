@@ -324,7 +324,7 @@ void Manager::SceneBackup::Set(atn::Scene* scene) {
     scene->GetShadow() = mShadow;
     scene->GetColorMatrix() = mColorMatrix;
     scene->GetHaze() = mHaze;
-    scene->fn_8047CB6C(mReflect);
+    scene->SetReflect(mReflect);
     *scene->GetLight(0) = mLight;
 }
 
@@ -341,7 +341,7 @@ void Manager::SceneBackup::SetLerp(atn::Scene* scene, float rate) {
         scene->GetColorMatrix().mRow[i] = atn::Lerp(mColorMatrix.mRow[i], scene->GetColorMatrix().mRow[i], rate);
     }
     scene->GetHaze() = mHaze;
-    scene->fn_8047CB6C(mReflect);
+    scene->SetReflect(mReflect);
     scene->GetLight(0)->SetDirection(
         TurnDirection(mLight.GetDirection(), scene->GetLight(0)->GetDirection(), rate));
     scene->GetLight(0)->SetColor(atn::Lerp(mLight.GetColor(), scene->GetLight(0)->GetColor(), rate));
@@ -401,7 +401,7 @@ Manager::Manager(atn::Task* parent)
     folder->AddFloat("AcceptAnimeSpeed", &mAcceptAnimeSpeed, 0.0f, 10.0f, 0.1f, 0, 0);
     folder->AddFloat("FastForwardSpeed", &mFastForwardSpeed, 1.0f, 100.0f, 0.1f, 0, 0);
 
-    mCloudMap.fn_800C1814("/data/texture/gm044_000a.texture");
+    mCloudMap.LoadTexture("/data/texture/gm044_000a.texture");
     mCloudMap.mBlendMode = 0;
     mCloudMap.mCenter = atn::Vector2(0.0f, 0.0f);
     mCloudMap.mSize = atn::Vector2(0.0f, 0.0f);
@@ -569,10 +569,10 @@ int Manager::Play(int id, atn::Vector3 position, float rotation, int arg4) {
         mIsTargetSeen = 0;
         if (sequence->mType == 1) {
             if (BattleTask::instance_ != 0) {
-                BattleTask::instance_->fn_801011B8();
+                BattleTask::instance_->ClearBullets();
             }
             if (SkillEffectManager::instance_ != 0) {
-                SkillEffectManager::instance_->fn_8059C330(0);
+                SkillEffectManager::instance_->FinishAll(0);
             }
             atn::EffectManager::instance_->fn_8023A60C(0);
             atn::EffectManager::instance_->fn_8023A60C(3);
@@ -857,7 +857,7 @@ void Manager::StartSkip() {
         mMultiAudio.mUnk08.Release();
         mMultiAudioPrepared = 0;
     }
-    atn::SoundManager::instance_->fn_800D0DB0(boost::bind(StopSoundHandle, _1, 10), 2);
+    atn::SoundManager::instance_->ForEachPlayerSound(boost::bind(StopSoundHandle, _1, 10), 2);
     if (GameVoice::instance_ != 0) {
         GameVoice::instance_->fn_803EB4A8(1, 0);
     }
@@ -1033,7 +1033,7 @@ void Manager::CreateMap(Sequence* sequence, unsigned int flags) {
         if (GimmickManager::instance_ == 0) {
             GimmickManager::SetTask(this);
         }
-        mScene->fn_803CA530();
+        mScene->CreateGimmicks();
     }
     if ((flags & 0x100) && (flags & 0x10000000) == 0 && table != 0 && (flags & 0x200) == 0) {
         const atn::static_vector<MapTask*, 64>& maps = MapManager::GetInstance()->GetMaps();
@@ -1441,7 +1441,7 @@ void Manager::RestoreBackup(int changeBgm, int keep) {
             mSkip = 0;
         }
         atn::RenderManager::instance_->GetMainScene()->SetUnk074(mBackup.mCoverageMap);
-        atn::TextAnimation::instance_->fn_800DAA3C(0);
+        atn::TextAnimation::instance_->FadeOut(0);
         if (keep == 0) {
             RestoreSounds(changeBgm);
             mBackup.mIsSaved = 0;
@@ -1501,7 +1501,7 @@ void Manager::SetSunLight(const atn::Vector3& direction, unsigned int argb) {
 }  // namespace Event
 
 // Not inline: the game has it between its neighbours in this file.
-atn::Light* atn::RenderManager::fn_804848C4() const {
+atn::Light* atn::RenderManager::GetFirstLight() const {
     return mScene->GetLight(0);
 }
 
@@ -1516,7 +1516,7 @@ atn::Light Manager::GetCurrentLight() {
     if (area != 0) {
         return *area->mScene.GetLight(0);
     }
-    return *atn::RenderManager::instance_->fn_804848C4();
+    return *atn::RenderManager::instance_->GetFirstLight();
 }
 
 void Manager::SetAmbientLight(unsigned int argb) {
@@ -1564,7 +1564,7 @@ void Manager::EndCloudMap() {
 void Manager::RemoveLights() {
     int count = lbl_8087EEF8->mLights.size();
     for (int i = 0; i < count; i++) {
-        lbl_8087EEF8->fn_8007A154(0);
+        lbl_8087EEF8->Remove(0);
     }
     mLightIds.clear();
 }
@@ -1579,13 +1579,13 @@ void Manager::AddPointLight(int id, const atn::Vector3& position, float radius, 
     for (int i = 0; i < (int)mLightIds.size(); i++) {
         if (id == mLightIds[i]) {
             mLightIds.erase(mLightIds.begin() + i);
-            lbl_8087EEF8->fn_8007A154(i);
+            lbl_8087EEF8->Remove(i);
             break;
         }
     }
     mLightIds.push_back(id);
     atn::Light light;
-    light.fn_800791B4(position, radius, atn::Color(argb));
+    light.SetPoint(position, radius, atn::Color(argb));
     lbl_8087EEF8->Add(light);
 }
 
@@ -1594,13 +1594,13 @@ void Manager::AddSpotLight(const atn::Vector3& position, const atn::Vector3& dir
     for (int i = 0; i < (int)mLightIds.size(); i++) {
         if (mLightIds[i] == LIGHT_SPOT) {
             mLightIds.erase(mLightIds.begin() + i);
-            lbl_8087EEF8->fn_8007A154(i);
+            lbl_8087EEF8->Remove(i);
             break;
         }
     }
     mLightIds.push_back(LIGHT_SPOT);
     atn::Light light;
-    light.fn_80079210(position, direction, arg3, arg4, atn::Color(argb));
+    light.SetSpot(position, direction, arg3, arg4, atn::Color(argb));
     lbl_8087EEF8->Add(light);
 }
 
@@ -1608,7 +1608,7 @@ inline void Manager::RemoveDirectionalLight() {
     for (int i = 0; i < (int)mLightIds.size(); i++) {
         if (mLightIds[i] == LIGHT_DIRECTIONAL) {
             mLightIds.erase(mLightIds.begin() + i);
-            lbl_8087EEF8->fn_8007A154(i);
+            lbl_8087EEF8->Remove(i);
             break;
         }
     }
@@ -1618,7 +1618,7 @@ void Manager::AddDirectionalLight(const atn::Vector3& direction, unsigned int ar
     RemoveDirectionalLight();
     mLightIds.push_back(LIGHT_DIRECTIONAL);
     atn::Light light;
-    light.fn_800790D0(direction, atn::Color(argb));
+    light.SetDirectional(direction, atn::Color(argb));
     lbl_8087EEF8->Add(light);
 }
 
@@ -1675,7 +1675,7 @@ bool Manager::Query() {
     if (mFadeCapture != 0 && !mFadeCapture->IsQueriedTask()) {
         return false;
     }
-    if (mCloudMap.fn_800C1990()) {
+    if (mCloudMap.IsLoading()) {
         return false;
     }
     if (!mGradations[0]->IsQueriedTask()) {
@@ -1844,8 +1844,8 @@ void Manager::LoopExecute() {
     }
     if (GetCurrentSequence() != 0 && !GetCurrentSequence()->IsFinished() &&
         GetCurrentSequence()->GetId() == 3303 &&
-        GameBgm::GetInstance() != 0 && !GameBgm::GetInstance()->fn_8037D34C()) {
-        GameBgm::GetInstance()->fn_8037D3E8(1, 4, 0);
+        GameBgm::GetInstance() != 0 && !GameBgm::GetInstance()->IsPaused()) {
+        GameBgm::GetInstance()->SetPause(1, 4, 0);
     }
 }
 
@@ -1928,7 +1928,7 @@ void Manager::PauseSounds(Sequence* sequence, const char* name, float volume, in
     }
     if ((flags & 1) == 0 && bgm != 0) {
         if (GameBgm::instance_ != 0) {
-            GameBgm::instance_->fn_8037D3E8(1, 4, frame);
+            GameBgm::instance_->SetPause(1, 4, frame);
         }
         flags |= 1;
     }
@@ -1996,7 +1996,7 @@ void Manager::ResumeSounds(Sequence* sequence, int frame) {
     }
     unsigned int flags = mPausedSounds;
     if ((flags & 1) != 0 && GameBgm::instance_ != 0) {
-        GameBgm::instance_->fn_8037D3E8(0, 4, frame);
+        GameBgm::instance_->SetPause(0, 4, frame);
     }
     if ((flags & 2) != 0 && EnvSeManager::instance_ != 0) {
         EnvSeManager::instance_->fn_80360780(1, 4, frame);
@@ -2676,7 +2676,7 @@ void Manager::ApplyAutoLightFix(const Cut* cut) {
             Camera* camera = Manager::GetInstance()->GetActiveCamera();
             atn::Vector3 direction = TurnDirection(camera->GetDirection(), mBackup.mMainScene.mLight.GetDirection(),
                                                    mAutoLightFix.mRatio);
-            atn::RenderManager::Order()->fn_804848C4()->SetDirection(direction);
+            atn::RenderManager::Order()->GetFirstLight()->SetDirection(direction);
             AreaLightTurn turn(camera, &mBackup, mAutoLightFix.mType, mAutoLightFix.mRatio);
             MapManager::GetInstance()->ForEachArea(fn_8048F1DC, &turn);
             break;
@@ -2690,7 +2690,7 @@ void Manager::ApplyAutoLightFix(const Cut* cut) {
     }
     if (mAutoLightFix.mKeyIntensity != 1.0f || mAutoLightFix.mAmbientIntensity != 1.0f) {
         if (off.mSun == 0 && off.mPoint == 0 && off.mSpot == 0) {
-            atn::RenderManager::Order()->fn_804848C4()->SetColor(mBackup.mMainScene.mLight.GetColor() *
+            atn::RenderManager::Order()->GetFirstLight()->SetColor(mBackup.mMainScene.mLight.GetColor() *
                                                                        mAutoLightFix.mKeyIntensity);
         }
         if (off.mAmbient == 0) {
@@ -2706,7 +2706,7 @@ void Manager::ResetAutoLightFix() {
     switch (mAutoLightFix.mType) {
     case 1: {
         Camera* camera = Manager::GetInstance()->GetActiveCamera();
-        atn::RenderManager::Order()->fn_804848C4()->SetDirection(mBackup.mMainScene.mLight.GetDirection());
+        atn::RenderManager::Order()->GetFirstLight()->SetDirection(mBackup.mMainScene.mLight.GetDirection());
         AreaLightTurn turn(camera, &mBackup, mAutoLightFix.mType, 0.0f);
         MapManager::GetInstance()->ForEachArea(fn_8048F1DC, &turn);
         break;

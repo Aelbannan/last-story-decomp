@@ -103,7 +103,7 @@ void ControlMoveCursor::fn_801C3944(const RaisedArea* a, float b, float c, float
     }
     const atn::Camera& view = camera.mDrawCamera;
     atn::Vector3 direction = view.GetDirection();
-    atn::Vector3 position = mOwner->fn_8017C9AC();
+    atn::Vector3 position = mOwner->GetNearestViewRayPoint();
     atn::ColliEntry entry;
     if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, position, position + direction * c, 4, mOwner->GetColliCapsule(), 0)) {
         mUnk08 = entry.mContact;

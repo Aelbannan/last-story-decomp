@@ -35,20 +35,20 @@ static inline void SetLuminanceMatrix(Matrix4x4& matrix, float scale) {
 
 DrawHelper* DrawHelper::instance_;
 
-void DrawHelper::fn_8005DD60() {
+void DrawHelper::CreateInstance() {
     if (instance_ == 0) {
         instance_ = new (MEMORY_TAG_6, "", "", 0) DrawHelper;
     }
 }
 
 DrawHelper::~DrawHelper() {
-    Font::fn_8006C858();
+    Font::DeleteInstance();
 }
 
-void DrawHelper::fn_8005DED8(int size, const std::string& fontName) {
+void DrawHelper::Create(int size, const std::string& fontName) {
     mCommands.Create(size);
-    Font::fn_8006C7FC();
-    Font::instance_->fn_8006CABC(fontName);
+    Font::CreateInstance();
+    Font::instance_->LoadFiles(fontName);
     mWhite.fn_800D594C("/common/sys_white.texture");
     mGray.fn_800D594C("/common/sys_gray.texture");
     mUnk70.fn_800D594C("/common/sys_fade.texture");
@@ -56,14 +56,14 @@ void DrawHelper::fn_8005DED8(int size, const std::string& fontName) {
 
 void DrawHelper::DrawD2(float x, float y, float z, float w, float h, unsigned int color, GXTexObj* texture,
                         bool blend) {
-    fn_8005E000(x, y, z, w, h, 0.0f, 0.0f, 1.0f, 1.0f, color, texture, 1, blend);
+    DrawTexture(x, y, z, w, h, 0.0f, 0.0f, 1.0f, 1.0f, color, texture, 1, blend);
 }
 
 void DrawHelper::DrawD2(float x, float y, float z, float w, float h, unsigned int color, Texture* texture, bool blend) {
-    fn_8005E000(x, y, z, w, h, 0.0f, 0.0f, 1.0f, 1.0f, color, &texture->mTexObj, 1, blend);
+    DrawTexture(x, y, z, w, h, 0.0f, 0.0f, 1.0f, 1.0f, color, &texture->mTexObj, 1, blend);
 }
 
-void DrawHelper::fn_8005E000(float x, float y, float z, float w, float h, float left, float top, float right,
+void DrawHelper::DrawTexture(float x, float y, float z, float w, float h, float left, float top, float right,
                              float bottom, unsigned int color, GXTexObj* texture, int is2D, bool blend) {
     ComDrawTexture* command = mCommands.New<ComDrawTexture>();
     if (command == 0) {
@@ -99,11 +99,11 @@ void DrawHelper::fn_8005E000(float x, float y, float z, float w, float h, float 
 
 void DrawHelper::DrawD2UV(float x, float y, float z, float w, float h, float left, float top, float right,
                           float bottom, unsigned int color, Texture* texture, int blendMode, bool blend) {
-    fn_8005E40C(x, y, z, w, h, left, top, right, bottom, color, &texture->mTexObj, blendMode, blend);
+    DrawTextureAdd(x, y, z, w, h, left, top, right, bottom, color, &texture->mTexObj, blendMode, blend);
 }
 
-void DrawHelper::fn_8005E40C(float x, float y, float z, float w, float h, float left, float top, float right,
-                             float bottom, unsigned int color, GXTexObj* texture, int blendMode, bool blend) {
+void DrawHelper::DrawTextureAdd(float x, float y, float z, float w, float h, float left, float top, float right,
+                                float bottom, unsigned int color, GXTexObj* texture, int blendMode, bool blend) {
     ComDrawTextureAdd* command = mCommands.New<ComDrawTextureAdd>();
     if (command == 0) {
         return;
@@ -138,8 +138,8 @@ void DrawHelper::fn_8005E40C(float x, float y, float z, float w, float h, float 
     RenderManager::instance_->AddRender(command, mUnkA0, z);
 }
 
-void DrawHelper::fn_8005E7F4(float x, float y, float z, float w, float h, float left, float top, float right,
-                             float bottom, unsigned int color, Texture* texture, Texture* mask) {
+void DrawHelper::DrawD2UVWholeMask(float x, float y, float z, float w, float h, float left, float top, float right,
+                                   float bottom, unsigned int color, Texture* texture, Texture* mask) {
     DrawD2UVMask(x, y, z, w, h, left, top, right, bottom, 0.0f, 0.0f, 1.0f, 1.0f, color, texture, mask, 0);
 }
 
@@ -180,22 +180,22 @@ void DrawHelper::DrawD2UVMask(float x, float y, float z, float w, float h, float
     RenderManager::instance_->AddRender(command, mUnkA0, z);
 }
 
-void DrawHelper::fn_8005ED6C(float z, unsigned int color, GXTexObj* texture) {
+void DrawHelper::DrawFullScreen(float z, unsigned int color, GXTexObj* texture) {
     float height = GraphicsDevice::instance_->mHeight;
     float width = GraphicsDevice::instance_->mWidth;
-    fn_8005E000(0.0f, 0.0f, z, width, height, 0.0f, 0.0f, 1.0f, 1.0f, color, texture, 1, true);
+    DrawTexture(0.0f, 0.0f, z, width, height, 0.0f, 0.0f, 1.0f, 1.0f, color, texture, 1, true);
 }
 
-void DrawHelper::fn_8005EDF0(float x, float y, float z, float w, float h, float angle, float left, float top,
-                             float right, float bottom, unsigned int color, Texture* texture, int blendMode,
-                             bool blend) {
-    fn_8005EEE0(x, y, z, w, h, 0.0f, 0.0f, angle, left, top, right, bottom, color, &texture->mTexObj, blendMode,
-                blend);
+void DrawHelper::DrawD2UVRotate(float x, float y, float z, float w, float h, float angle, float left, float top,
+                                float right, float bottom, unsigned int color, Texture* texture, int blendMode,
+                                bool blend) {
+    DrawTextureRotate(x, y, z, w, h, 0.0f, 0.0f, angle, left, top, right, bottom, color, &texture->mTexObj, blendMode,
+                      blend);
 }
 
-void DrawHelper::fn_8005EE38(float x, float y, float z, float w, float h, float angle, float left, float top,
-                             float right, float bottom, float maskLeft, float maskTop, float maskRight,
-                             float maskBottom, unsigned int color, Texture* texture, Texture* mask, int blendMode) {
+void DrawHelper::DrawD2UVRotateMaskCenter(float x, float y, float z, float w, float h, float angle, float left,
+                                          float top, float right, float bottom, float maskLeft, float maskTop, float maskRight,
+                                          float maskBottom, unsigned int color, Texture* texture, Texture* mask, int blendMode) {
     DrawD2UVRotateMask(x, y, z, w, h, 0.0f, 0.0f, angle, left, top, right, bottom, maskLeft, maskTop, maskRight,
                        maskBottom, color, texture, mask, blendMode);
 }
@@ -203,13 +203,13 @@ void DrawHelper::fn_8005EE38(float x, float y, float z, float w, float h, float 
 void DrawHelper::DrawD2UVRotate(float x, float y, float z, float w, float h, float centerX, float centerY, float angle,
                                 float left, float top, float right, float bottom, unsigned int color, Texture* texture,
                                 int blendMode, bool blend) {
-    fn_8005EEE0(x, y, z, w, h, centerX, centerY, angle, left, top, right, bottom, color, &texture->mTexObj, blendMode,
-                blend);
+    DrawTextureRotate(x, y, z, w, h, centerX, centerY, angle, left, top, right, bottom, color, &texture->mTexObj,
+                      blendMode, blend);
 }
 
-void DrawHelper::fn_8005EEE0(float x, float y, float z, float w, float h, float centerX, float centerY, float angle,
-                             float left, float top, float right, float bottom, unsigned int color, GXTexObj* texture,
-                             int blendMode, bool blend) {
+void DrawHelper::DrawTextureRotate(float x, float y, float z, float w, float h, float centerX, float centerY,
+                                   float angle, float left, float top, float right, float bottom, unsigned int color, GXTexObj* texture,
+                                   int blendMode, bool blend) {
     ComDrawTextureAdd* command = mCommands.New<ComDrawTextureAdd>();
     if (command == 0) {
         return;
@@ -518,7 +518,7 @@ void DrawHelper::DrawD2LineRect(float x, float y, float z, float w, float h, uns
     RenderManager::instance_->AddRender(command, mUnkA0, z);
 }
 
-void DrawHelper::fn_8006144C(float startX, float startY, float endX, float endY, float z, unsigned int color) {
+void DrawHelper::DrawD2Line(float startX, float startY, float endX, float endY, float z, unsigned int color) {
     ComDrawLine* command = mCommands.New<ComDrawLine>();
     if (command == 0) {
         return;
@@ -607,9 +607,9 @@ void DrawHelper::DrawFontU(float x, float y, float z, float w, float h, const wc
     RenderManager::instance_->AddRender(command, mUnkA0, z);
 }
 
-void DrawHelper::fn_80061AE4(float x, float y, float z, float w, float h, const wchar_t* text, unsigned int color,
-                             bool arg7, int arg8, float arg9, bool arg10, int arg11, float arg12, float arg13,
-                             unsigned int arg14, float left, float width, float fade) {
+void DrawHelper::DrawFontSideFade(float x, float y, float z, float w, float h, const wchar_t* text, unsigned int color,
+                                  bool arg7, int arg8, float arg9, bool arg10, int arg11, float arg12, float arg13,
+                                  unsigned int arg14, float left, float width, float fade) {
     ComDrawFontSideFade* command = mCommands.New<ComDrawFontSideFade>();
     if (command == 0) {
         return;
@@ -655,8 +655,8 @@ void DrawHelper::fn_80061AE4(float x, float y, float z, float w, float h, const 
     RenderManager::instance_->AddRender(command, mUnkA0, z);
 }
 
-void DrawHelper::fn_80061E2C(float x, float y, float z, float w, float h, float marginX, float marginY, float scaleX,
-                             float scaleY, unsigned int color, Texture* corner, Texture* side, int blendMode) {
+void DrawHelper::DrawWindow(float x, float y, float z, float w, float h, float marginX, float marginY, float scaleX,
+                            float scaleY, unsigned int color, Texture* corner, Texture* side, int blendMode) {
     ComDrawWindow* command = mCommands.New<ComDrawWindow>();
     if (command == 0) {
         return;
@@ -758,7 +758,7 @@ void DrawHelper::fn_80061E2C(float x, float y, float z, float w, float h, float 
     RenderManager::instance_->AddRender(command, mUnkA0, z);
 }
 
-void DrawHelper::fn_80062908(ColliObject* object, int arg1, int arg2, int arg3, int arg4, float depth) {
+void DrawHelper::DrawColliObject(ColliObject* object, int arg1, int arg2, int arg3, int arg4, float depth) {
     ComDrawColliObject* command = mCommands.New<ComDrawColliObject>();
     if (command == 0) {
         return;
@@ -771,7 +771,7 @@ void DrawHelper::fn_80062908(ColliObject* object, int arg1, int arg2, int arg3, 
     RenderManager::instance_->AddRender(command, 13, depth);
 }
 
-void DrawHelper::fn_8006297C(ColliTree* tree, int arg1, int arg2, int arg3, int arg4, float depth) {
+void DrawHelper::DrawColliTree(ColliTree* tree, int arg1, int arg2, int arg3, int arg4, float depth) {
     ComDrawColliTree* command = mCommands.New<ComDrawColliTree>();
     if (command == 0) {
         return;
@@ -859,8 +859,8 @@ void DrawHelper::DrawCylinder(float x, float y, float z, float depth, float radi
     RenderManager::instance_->AddRender(command, 13, depth);
 }
 
-void DrawHelper::fn_80062F7C(float x, float y, float z, float depth, float radius, float height, float rotationY,
-                             unsigned int num, unsigned int color) {
+void DrawHelper::DrawCylinderArrow(float x, float y, float z, float depth, float radius, float height, float rotationY,
+                                   unsigned int num, unsigned int color) {
     DrawCylinder(x, y, z, depth, radius, height, num, color);
     ComDrawLine* command = mCommands.New<ComDrawLine>();
     if (command == 0) {
@@ -894,8 +894,8 @@ void DrawHelper::fn_80062F7C(float x, float y, float z, float depth, float radiu
     RenderManager::instance_->AddRender(command, 13, depth);
 }
 
-void DrawHelper::fn_80063200(float x, float y, float z, float depth, float radius, unsigned int num,
-                             unsigned int color) {
+void DrawHelper::DrawCircle(float x, float y, float z, float depth, float radius, unsigned int num,
+                            unsigned int color) {
     ComDrawLine* command = mCommands.New<ComDrawLine>();
     if (command == 0) {
         return;
@@ -1073,8 +1073,8 @@ void DrawHelper::DrawLineSphere(const Vector3& center, float radius, float depth
     RenderManager::instance_->AddRender(command, 13, depth);
 }
 
-void DrawHelper::fn_800641CC(const Vector3& position, const Vector3& direction, float length, float angle, float depth,
-                             unsigned int color) {
+void DrawHelper::DrawCone(const Vector3& position, const Vector3& direction, float length, float angle, float depth,
+                          unsigned int color) {
     ComDrawLine* command = mCommands.New<ComDrawLine>();
     if (command == 0) {
         return;
@@ -1125,7 +1125,7 @@ void DrawHelper::fn_800641CC(const Vector3& position, const Vector3& direction, 
     RenderManager::instance_->AddRender(command, 13, depth);
 }
 
-void DrawHelper::fn_8006471C(const Vector3& start, const Vector3& end, float radius, float depth, unsigned int color) {
+void DrawHelper::DrawCapsule(const Vector3& start, const Vector3& end, float radius, float depth, unsigned int color) {
     DrawLineSphere(start, radius, depth, color);
     if (start == end) {
         return;
@@ -1169,9 +1169,9 @@ void DrawHelper::fn_8006471C(const Vector3& start, const Vector3& end, float rad
     RenderManager::instance_->AddRender(command, 13, depth);
 }
 
-void DrawHelper::fn_80064AC4(const Vector3& position, const Vector3& rotation, const Vector3& scale, float depth,
-                             const Vector2& uvMin, const Vector2& uvMax, unsigned int color, Texture* texture,
-                             Texture* mask, int zTest) {
+void DrawHelper::DrawD3RectMask(const Vector3& position, const Vector3& rotation, const Vector3& scale, float depth,
+                                const Vector2& uvMin, const Vector2& uvMax, unsigned int color, Texture* texture,
+                                Texture* mask, int zTest) {
     ComDrawD3TextureMask* command = mCommands.New<ComDrawD3TextureMask>();
     if (command == 0) {
         return;
@@ -1200,8 +1200,8 @@ void DrawHelper::fn_80064AC4(const Vector3& position, const Vector3& rotation, c
     RenderManager::instance_->AddRender(command, 13, depth);
 }
 
-void DrawHelper::fn_80064F00(const Vertex* vertices, int num, GXPrimitive primitive, Texture* texture, Texture* mask,
-                             float depth) {
+void DrawHelper::DrawD3Vertices(const Vertex* vertices, int num, GXPrimitive primitive, Texture* texture, Texture* mask,
+                                float depth) {
     ComDrawD3TextureMask* command = mCommands.New<ComDrawD3TextureMask>();
     if (command == 0) {
         return;
@@ -1213,7 +1213,7 @@ void DrawHelper::fn_80064F00(const Vertex* vertices, int num, GXPrimitive primit
     memcpy(copy, vertices, sizeof(Vertex) * num);
     command->mIs2D = 0;
     command->mPrimitive = primitive;
-    command->mNumPrimitives = GraphicsDevice::fn_800760E8(num, primitive);
+    command->mNumPrimitives = GraphicsDevice::GetPrimitiveNum(num, primitive);
     command->mNumVertices = num;
     command->mTexture = texture;
     command->mMask = mask;
@@ -1719,8 +1719,8 @@ void DrawHelper::ComDrawFont::Render(RenderManager* pParam) {
     } else if (mUnk60 == 3) {
         mFlags |= 0x10;
     }
-    Font::instance_->fn_8006D7B0(pParam, mX, mY, mWidth, mHeight, mText, mColor, mFlags, mFont, mUnk28, mUnk6C,
-                                 mUnk64.x, mUnk64.y);
+    Font::instance_->DrawText(pParam, mX, mY, mWidth, mHeight, mText, mColor, mFlags, mFont, mUnk28, mUnk6C,
+                              mUnk64.x, mUnk64.y);
     Font::instance_->mMatrix.SetIdentity();
     GXSetTevSwapMode(GX_TEVSTAGE0, GX_TEV_SWAP0, GX_TEV_SWAP0);
     if (mAdd) {
@@ -1810,9 +1810,9 @@ void DrawHelper::ComDrawFontSideFade::Render(RenderManager* pParam) {
     }
     for (int i = 0; i < num; i++) {
         const Font::FontParts& part = parts[i];
-        Font::instance_->fn_8006D7B0(pParam, part.mX, mY, mWidth, mHeight, part.mText,
-                                     (mColor & 0xFFFFFF) | part.mAlpha, mFlags, mFont, mUnk28,
-                                     (mUnk6C & 0xFFFFFF) | part.mAlpha, mUnk64.x, mUnk64.y);
+        Font::instance_->DrawText(pParam, part.mX, mY, mWidth, mHeight, part.mText,
+                                  (mColor & 0xFFFFFF) | part.mAlpha, mFlags, mFont, mUnk28,
+                                  (mUnk6C & 0xFFFFFF) | part.mAlpha, mUnk64.x, mUnk64.y);
     }
     Font::instance_->mMatrix.SetIdentity();
     GXSetTevSwapMode(GX_TEVSTAGE0, GX_TEV_SWAP0, GX_TEV_SWAP0);
@@ -1837,7 +1837,7 @@ void DrawHelper::ComDrawColliObject::Render(RenderManager* pParam) {
     GXClearVtxDesc();
     GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
     GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XYZ, GX_F32, 0);
-    mObject->fn_800584B4(mField0C, mField10, -1);
+    mObject->DrawEdges(mField0C, mField10, -1);
 }
 
 void DrawHelper::ComDrawColliTree::Render(RenderManager* pParam) {
@@ -1857,7 +1857,7 @@ void DrawHelper::ComDrawColliTree::Render(RenderManager* pParam) {
     GXSetVtxDesc(GX_VA_CLR0, GX_DIRECT);
     GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XYZ, GX_F32, 0);
     GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_CLR0, GX_CLR_RGBA, GX_RGBA8, 0);
-    mTree->fn_80059240(mField0C, mField10, -1);
+    mTree->DrawEdges(mField0C, mField10, -1);
 }
 
 void DrawHelper::ComDrawD3TextureMask::Render(RenderManager* pParam) {
@@ -1902,8 +1902,8 @@ void DrawHelper::ComDrawD3TextureMask::Render(RenderManager* pParam) {
         GXSetTexCoordGen2(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, GX_IDENTITY, GX_FALSE, GX_PTIDENTITY);
         GraphicsDevice::instance_->LoadTexObj(&mMask->mTexObj, 0);
     }
-    GraphicsDevice::instance_->fn_80074EC8(0, 0, 0, 0, 0);
-    GraphicsDevice::instance_->fn_80076BE4(0);
+    GraphicsDevice::instance_->SetMaterialStages(0, 0, 0, 0, 0);
+    GraphicsDevice::instance_->SetVertexDescriptor(0);
     GXClearVtxDesc();
     GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
     GXSetVtxDesc(GX_VA_CLR0, GX_DIRECT);

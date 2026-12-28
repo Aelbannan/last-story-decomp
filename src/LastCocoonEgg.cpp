@@ -107,7 +107,7 @@ inline void LastCocoonEgg::SetCaughtChara(CharaTask* chara) {
         mIvyGoalPosition = mCaughtChara->mPosition;
         mIvyGoalPosition += direction * mModelScale * 2.0f;
         mIvyGoalPosition.y += 30.0f;
-        mCaughtChara->fn_801595BC(mCatchPointMatrix, 10, 472, -1);
+        mCaughtChara->StartCaught(mCatchPointMatrix, 10, 472, -1);
     }
 }
 
@@ -137,7 +137,7 @@ LastCocoonEgg::LastCocoonEgg(atn::Task* parent, const gs::NpcSetPoint* point)
     }
     Event::String fileName(path + name);
     mParamFile.VFunc01(fileName.c_str());
-    mIvyModel.fn_8008B978(1);
+    mIvyModel.LoadTexturesOrSkip(1);
     mIvyModel.LoadRequest("/data/model/em314_00_bs00.model", 0);
     mIvyModel.LoadMotion(0x13F, "/data/motion/em314_atn00a_00.motion");
     mIvyModel.LoadMotion(0x140, "/data/motion/em314_atn00b_00.motion");
@@ -173,7 +173,7 @@ bool LastCocoonEgg::Query() {
         mStatus.mImmuneCondition |= 0x400000;
         mStatus.mImmuneCondition |= 0xC208;
         mStatus.mImmuneCondition |= 0x3880000;
-        fn_8045817C();
+        CreateMindows();
         if (mParamFile.GetBuffer() != 0 && GameTask::Order() != 0) {
             if (GameTask::Order()->GetScene() != 0) {
                 // Nothing is read from the file.
@@ -257,16 +257,16 @@ bool LastCocoonEgg::Query() {
 }
 
 void LastCocoonEgg::LoopExecute() {
-    fn_80455E20();
+    SelectTarget();
     if (mDebugDisp != 0) {
         if (atn::Keyboard::Order()->Press(atn::Keyboard::PORT_0, 'M') && mCatchState == 0) {
-            fn_804570F4(mTarget);
+            CatchChara(mTarget);
         }
         if (atn::Keyboard::Order()->Press(atn::Keyboard::PORT_0, 'K')) {
-            fn_80456E1C(mTarget);
+            StartAction6(mTarget);
         }
         if (atn::Keyboard::Order()->Press(atn::Keyboard::PORT_0, 'N')) {
-            fn_80456F04();
+            StartAction7();
         }
     }
     mActionTimer++;
@@ -281,40 +281,40 @@ void LastCocoonEgg::LoopExecute() {
         }
     } else {
         if (mShieldEffectOn == 0 && mShieldHitsLeft >= 0) {
-            fn_80455D80();
+            StartShieldEffect();
         }
         if (mShieldBroken == 0 && mStatus.GetHPRate() >= 1.0f) {
-            fn_80456F94();
+            StartAction8();
         }
         mLightOn = 1;
         if (mTarget != 0) {
             switch (mActionMode) {
                 case 6:
-                    fn_80456194();
+                    UpdateAction6();
                     break;
                 case 7:
-                    fn_804562E4();
+                    UpdateAction7();
                     break;
                 case 8:
-                    fn_80456DB8();
+                    UpdateAction8();
                     break;
                 default:
-                    fn_8045617C();
+                    UpdateDefaultAction();
                     if (mCtrlMode == 3) {
-                        fn_80455F2C();
+                        StartNextAction();
                     }
                     break;
             }
         }
         switch (mCatchState) {
             case 1:
-                fn_804576D4();
+                UpdateCatch1();
                 break;
             case 2:
-                fn_80457C48();
+                UpdateCatch2();
                 break;
             case 3:
-                fn_80457E98();
+                UpdateCatch3();
                 break;
             default:
                 if (mActionMode != 8) {
@@ -327,7 +327,7 @@ void LastCocoonEgg::LoopExecute() {
                     for (unsigned int i = 0; i < mPlayerStates.size(); i++) {
                         if ((mPlayerStates[i].mChara->GetPosition() - mPosition).GetSquareLength() < 50.0f * 50.0f &&
                             mLastCaughtChara != mPlayerStates[i].mChara) {
-                            fn_804570F4(mPlayerStates[i].mChara);
+                            CatchChara(mPlayerStates[i].mChara);
                             mLastCaughtChara = mPlayerStates[i].mChara;
                             mLastCaughtTimer = 120;
                             break;
@@ -340,14 +340,14 @@ void LastCocoonEgg::LoopExecute() {
             mModelScale = 1.0f + mStatus.GetHPRate();
             mModelScale = floorf(2.0f * mModelScale) / 2.0f;
         }
-        fn_80455638();
+        UpdateDrain();
         mShake.Update();
     }
     fn_8014C540();
-    fn_80454F08();
-    fn_804560A4();
-    fn_80454D4C();
-    fn_8045531C();
+    UpdateMove();
+    UpdateColliCapsule();
+    UpdateSecondModel();
+    UpdateLightColor();
 }
 
 inline void LastCocoonEgg::UpdateFilter() {
@@ -391,7 +391,7 @@ void LastCocoonEgg::DamagedSub(AttackInfo& info) {
     }
     mShieldHitsLeft--;
     if (mShieldHitsLeft < 0) {
-        fn_80456F94();
+        StartAction8();
         atn::Vector3 position = GetDamageSphere(0)->mPosition;
         position += atn::Vector3(0.0f, 15.0f, 0.0f);
         lbl_8087F8A8->AddPopup(0, L"Shield Break!!", position, 0, 0, 1, 0, 0, 0, 1, -1, -1);
@@ -414,7 +414,7 @@ atn::Vector3 LastCocoonEgg::GetTargetPosition(int a) const {
     return position;
 }
 
-void LastCocoonEgg::fn_80454D4C() {
+void LastCocoonEgg::UpdateSecondModel() {
     if (mCatchState != 0) {
         mIvyModel.SetMatrix(mIvyMatrix);
         mIvyModel.ResetLodNo();
@@ -423,7 +423,7 @@ void LastCocoonEgg::fn_80454D4C() {
     }
 }
 
-void LastCocoonEgg::fn_80454F08() {
+void LastCocoonEgg::UpdateMove() {
     if (mAIData.mUnkC0 != 0) {
         if (mIsFloating != 0) {
             mFloatTimer++;
@@ -452,7 +452,7 @@ void LastCocoonEgg::fn_80454F08() {
     mModel.CalcMatrixStack(0);
 }
 
-void LastCocoonEgg::fn_8045531C() {
+void LastCocoonEgg::UpdateLightColor() {
     const atn::Material* material = mModel.GetMaterialVariation("light");
     if (material != 0) {
         atn::Color color(0.0f, 0.0f, 0.0f, 1.0f);
@@ -474,7 +474,7 @@ void LastCocoonEgg::fn_8045531C() {
     }
 }
 
-void LastCocoonEgg::fn_80455638() {
+void LastCocoonEgg::UpdateDrain() {
     for (unsigned int i = 0; i < mPlayerStates.size(); i++) {
         PlayerState& state = mPlayerStates[i];
         int flag = (state.mChara->mStatus.mCondition >> 17) & 1;
@@ -484,7 +484,7 @@ void LastCocoonEgg::fn_80455638() {
         state.mPrevFlag = flag;
         state.mCount = 0.0f;
         if (state.mChara->IsUnkD()) {
-            state.mCount = BattleTask::instance_->fn_80101340(state.mChara);
+            state.mCount = BattleTask::instance_->CountHitBullets(state.mChara);
         }
         if (state.mCount <= 0.0f) {
             state.mFrame = 0;
@@ -549,13 +549,13 @@ void LastCocoonEgg::fn_80455638() {
     }
 }
 
-void LastCocoonEgg::fn_80455D80() {
+void LastCocoonEgg::StartShieldEffect() {
     atn::eff::nbEffGroup(this, 1000);
     atn::EffectManager::instance_->PlayEfp(mBs039aEfp, &mModel, 1.0f);
     mShieldEffectOn = 1;
 }
 
-void LastCocoonEgg::fn_80455E20() {
+void LastCocoonEgg::SelectTarget() {
     mAIData.mPrevTarget = mAIData.mTarget;
     float maxLength = 0.0f;
     CharaTask* target = 0;
@@ -576,19 +576,19 @@ void LastCocoonEgg::fn_80455E20() {
     mAIData.mTarget = target;
 }
 
-void LastCocoonEgg::fn_80455F2C() {
+void LastCocoonEgg::StartNextAction() {
     if (mActionTimer > 45) {
         if (mUnk194C < 2) {
             mUnk194C++;
-            fn_80456E1C(mTarget);
+            StartAction6(mTarget);
         } else {
             mUnk194C = 0;
-            fn_80456F04();
+            StartAction7();
         }
     }
 }
 
-void LastCocoonEgg::fn_804560A4() {
+void LastCocoonEgg::UpdateColliCapsule() {
     mColliSphere.mRadius = mCollisionRadius * mModelScale;
     mColliSphere.mCenter = mPosition + mColliOffset;
     float radius = mColliSphere.mRadius;
@@ -598,13 +598,13 @@ void LastCocoonEgg::fn_804560A4() {
     mColliCapsule.Set(start, end, radius);
 }
 
-void LastCocoonEgg::fn_8045617C() {
+void LastCocoonEgg::UpdateDefaultAction() {
     if (mCtrlMode != 6) {
         SetControlMode(3);
     }
 }
 
-void LastCocoonEgg::fn_80456194() {
+void LastCocoonEgg::UpdateAction6() {
     if (mActionState == 0) {
         if (mActionTimer > 20) {
             mActionTimer = 0;
@@ -621,7 +621,7 @@ void LastCocoonEgg::fn_80456194() {
     }
 }
 
-void LastCocoonEgg::fn_804562E4() {
+void LastCocoonEgg::UpdateAction7() {
     if (mActionState == 0) {
         if (mActionTimer < 60) {
             mLightSpeed = 9.0f * (mActionTimer / 60.0f) + 1.0f;
@@ -650,7 +650,7 @@ void LastCocoonEgg::fn_804562E4() {
                 atn::ColliSegment segment;
                 segment.mStart = position + atn::Vector3(direction) * 30.0f;
                 segment.mEnd = position;
-                if (atn::fn_80053BD0(&entry, segment, mColliCapsule.mShape)) {
+                if (atn::HitSegmentCapsule(&entry, segment, mColliCapsule.mShape)) {
                     position = entry.mContact;
                 }
                 BattleTask::Order()->Throw(this, db::GetSkill(0x5AB), position, direction, 0, 0x24, 0, 0.0f, 1.0f);
@@ -673,7 +673,7 @@ void LastCocoonEgg::fn_804562E4() {
                 atn::ColliSegment segment;
                 segment.mStart = position + atn::Vector3(direction) * 50.0f;
                 segment.mEnd = position;
-                if (atn::fn_80053BD0(&entry, segment, mColliCapsule.mShape)) {
+                if (atn::HitSegmentCapsule(&entry, segment, mColliCapsule.mShape)) {
                     position = entry.mContact;
                 }
                 BattleTask::Order()->Throw(this, db::GetSkill(0x5AB), position, direction, 0, 0x24, 0, 0.0f, 1.0f);
@@ -684,7 +684,7 @@ void LastCocoonEgg::fn_804562E4() {
     }
 }
 
-void LastCocoonEgg::fn_80456DB8() {
+void LastCocoonEgg::UpdateAction8() {
     if (mActionState == 0) {
         if (mActionTimer > 90) {
             mActionTimer = 0;
@@ -699,19 +699,19 @@ void LastCocoonEgg::fn_80456DB8() {
     }
 }
 
-void LastCocoonEgg::fn_80456E1C(CharaTask* target) {
+void LastCocoonEgg::StartAction6(CharaTask* target) {
     ResetAction(6);
     atn::SE::Play("SE_EM206_027", mPosition, 1.0f, 0, -1);
     atn::EffectManager::instance_->PlayEfp(mBs040aEfp, &mModel, 1.0f);
 }
 
-void LastCocoonEgg::fn_80456F04() {
+void LastCocoonEgg::StartAction7() {
     ResetAction(7);
     mShake.Start(50, 1.5f * mModelScale, 1.5f * mModelScale);
     mScreenEffectIndex = 1;
 }
 
-void LastCocoonEgg::fn_80456F94() {
+void LastCocoonEgg::StartAction8() {
     ResetAction(8);
     atn::EffectManager::instance_->GroupClear(this, 1000, 0);
     atn::eff::nbEffGroup(0, 0);
@@ -726,7 +726,7 @@ void LastCocoonEgg::fn_80456F94() {
     GameTask::instance_->GetCamera().SetShake(60, 1.5f, 1.5f);
 }
 
-void LastCocoonEgg::fn_804570F4(CharaTask* chara) {
+void LastCocoonEgg::CatchChara(CharaTask* chara) {
     if (chara != 0) {
         mCatchTimer = 0;
         mCatchState = 1;
@@ -736,7 +736,7 @@ void LastCocoonEgg::fn_804570F4(CharaTask* chara) {
     }
 }
 
-void LastCocoonEgg::fn_804576D4() {
+void LastCocoonEgg::UpdateCatch1() {
     if (mCaughtChara == 0 || !mCaughtChara->IsUnkD() || mCaughtChara->mCtrlMode != 6 || mCaughtChara->GetCtrlModeSub() != 0x11) {
         ReleaseChara();
     } else if (mIvyModel.GetMotionFrame(0) >= mIvyModel.GetMotionEndFrame(0)) {
@@ -754,7 +754,7 @@ void LastCocoonEgg::fn_804576D4() {
     }
 }
 
-void LastCocoonEgg::fn_80457C48() {
+void LastCocoonEgg::UpdateCatch2() {
     if (mCaughtChara == 0 || !mCaughtChara->IsUnkD() || mCaughtChara->mCtrlMode != 6 || mCaughtChara->GetCtrlModeSub() != 0x11) {
         ReleaseChara();
     } else if (mCatchTimer > 90) {
@@ -764,7 +764,7 @@ void LastCocoonEgg::fn_80457C48() {
     }
 }
 
-void LastCocoonEgg::fn_80457E98() {
+void LastCocoonEgg::UpdateCatch3() {
     if (mCaughtChara == 0 || !mCaughtChara->IsUnkD() || mCaughtChara->mCtrlMode != 6 || mCaughtChara->GetCtrlModeSub() != 0x11) {
         ReleaseChara();
     } else {
@@ -781,7 +781,7 @@ void LastCocoonEgg::fn_80457E98() {
     }
 }
 
-void LastCocoonEgg::fn_8045817C() {
+void LastCocoonEgg::CreateMindows() {
     atn::MindowsFolder* folder = mMindows.CreateFolder("LastCocoonEgg");
     folder->AddBool("DebugDisp", &mDebugDisp, 0, 0);
     folder->AddBool("GrowScaling", &mGrowScaling, 0, 0);

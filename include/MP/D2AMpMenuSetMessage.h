@@ -15,7 +15,7 @@ namespace MP {
 // The names of the members without another source are descriptive.
 class D2AMpMenuSetMessage : public atn::Task {
 public:
-    static D2AMpMenuSetMessage* fn_804C8778(atn::Task* parent);
+    static D2AMpMenuSetMessage* CreateInstance(atn::Task* parent);  // 0x804C8778, name descriptive
 
     explicit D2AMpMenuSetMessage(atn::Task* parent);  // 0x804C87E0
     virtual ~D2AMpMenuSetMessage();                   // slot 0, 0x804C8C30
@@ -26,23 +26,23 @@ public:
     virtual void Slot6();                             // slot 6, 0x804C935C
 
     void SetState(int state);                // 0x804C8D80, name descriptive: next state
-    void fn_804C9360();                      // 0x804C9360: ends the previous state
-    int fn_804C9C88(int columns, int rows);  // 0x804C9C88: moves the cursor, 1 for the A button, 2 for B
-    void fn_804C9EF8();                      // 0x804C9EF8: input of the slots
-    void fn_804CA250();                      // 0x804CA250: input of the messages
-    void fn_804CAAE8();                      // 0x804CAAE8: places the lists of categories and groups
-    void fn_804CAD90();                      // 0x804CAD90: places the list of messages
-    void fn_804CB0B8();                      // 0x804CB0B8: draws the cursor
-    void fn_804CB2F0();                      // 0x804CB2F0: draws the texts of the slots
-    void fn_804CB74C();                      // 0x804CB74C: draws the categories
-    void fn_804CBA1C();                      // 0x804CBA1C: draws the groups
-    void fn_804CBBD8();                      // 0x804CBBD8: draws the messages
-    void fn_804CBCD0();                      // 0x804CBCD0: draws the texts of the messages
-    void fn_804CC618();                      // 0x804CC618: texts of the categories
+    void EndPrevState();                     // 0x804C9360, name descriptive: ends the previous state
+    int MoveCursor(int columns, int rows);   // 0x804C9C88, name descriptive: moves the cursor, 1 for the A button, 2 for B
+    void UpdateSlots();                      // 0x804C9EF8, name descriptive: input of the slots
+    void UpdateMessages();                   // 0x804CA250, name descriptive: input of the messages
+    void SetGroupPositions();                // 0x804CAAE8, name descriptive: places the lists of categories and groups
+    void SetMessagePositions();              // 0x804CAD90, name descriptive: places the list of messages
+    void DrawCursor();                       // 0x804CB0B8, name descriptive: draws the cursor
+    void DrawSlots();                        // 0x804CB2F0, name descriptive: draws the texts of the slots
+    void DrawCategories();                   // 0x804CB74C, name descriptive: draws the categories
+    void DrawGroups();                       // 0x804CBA1C, name descriptive: draws the groups
+    void DrawMessages();                     // 0x804CBBD8, name descriptive: draws the messages
+    void DrawMessageTexts();                 // 0x804CBCD0, name descriptive: draws the texts of the messages
+    void SetCategoryTexts();                 // 0x804CC618, name descriptive: texts of the categories
     bool HasMessage(int category, int group);  // inlined in 0x804CC7A4; the name is descriptive
-    void fn_804CC7A4();                      // 0x804CC7A4: texts of the groups
-    void fn_804CCB54();                      // 0x804CCB54: finds the messages of the group
-    void fn_804CD2F8(int delta);             // 0x804CD2F8: scrolls the messages
+    void SetGroupTexts();                    // 0x804CC7A4, name descriptive: texts of the groups
+    void FindMessages();                     // 0x804CCB54, name descriptive: finds the messages of the group
+    void ScrollMessages(int delta);          // 0x804CD2F8, name descriptive: scrolls the messages
 
     int GetState() const { return mState; }  // inlined in 0x804B0F58 and 0x804B2C20, the name is descriptive
 

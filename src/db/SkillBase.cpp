@@ -17,12 +17,12 @@ typedef boost::tokenizer<boost::char_separator<char> > Tokenizer;
 
 namespace db {
 
-void SkillBase::fn_80219F1C(atn::CsvU& csv, int& bufferSize, int& textSize) {
+void SkillBase::CountTextSize(atn::CsvU& csv, int& bufferSize, int& textSize) {
     textSize += wcslen(csv.GetNextCell()) + 2;
     textSize += wcslen(csv.GetNextCell()) + 2;
 }
 
-void SkillBase::fn_80219F84(atn::Csv& csv, int version, char* buffer, wchar_t* text, int& bufferSize, int& textSize) {
+void SkillBase::ReadParam(atn::Csv& csv, int version, char* buffer, wchar_t* text, int& bufferSize, int& textSize) {
     mId = atoi(csv.GetNextCell());
     csv.GetNextCell();
     csv.GetNextCell();
@@ -138,37 +138,37 @@ SkillBase::SkillBase() {
     mHelp = 0;
 }
 
-void SkillBase::fn_8021A5F8(atn::CsvU& csv, int version, char* buffer, wchar_t* text, int& bufferSize, int& textSize) {
-    textSize = fn_802089C4(&mName, csv.GetNextCell(), text, textSize);
-    textSize = fn_802089C4(&mHelp, csv.GetNextCell(), text, textSize);
+void SkillBase::ReadText(atn::CsvU& csv, int version, char* buffer, wchar_t* text, int& bufferSize, int& textSize) {
+    textSize = ReadTextCell(&mName, csv.GetNextCell(), text, textSize);
+    textSize = ReadTextCell(&mHelp, csv.GetNextCell(), text, textSize);
 }
 
 }  // namespace db
 
 int fn_8021A684(const db::SkillBase* skill) {
-    return fn_8021A77C(skill) || (fn_8021A888(skill) && !fn_8021A9CC(skill));
+    return IsSkillType0(skill) || (fn_8021A888(skill) && !fn_8021A9CC(skill));
 }
 
-int fn_8021A77C(const db::SkillBase* skill) { return skill != 0 && skill->mType == 0; }
+int IsSkillType0(const db::SkillBase* skill) { return skill != 0 && skill->mType == 0; }
 
 int fn_8021A7A0(const db::SkillBase* skill) {
     return fn_8021A888(skill) || fn_8021A8D0(skill) || fn_8021A918(skill);
 }
 
-int fn_8021A888(const db::SkillBase* skill) { return (skill != 0 && skill->mType == 1) || fn_8021A960(skill); }
+int fn_8021A888(const db::SkillBase* skill) { return (skill != 0 && skill->mType == 1) || IsSkillType4(skill); }
 
-int fn_8021A8D0(const db::SkillBase* skill) { return (skill != 0 && skill->mType == 2) || fn_8021A984(skill); }
+int fn_8021A8D0(const db::SkillBase* skill) { return (skill != 0 && skill->mType == 2) || IsSkillType5(skill); }
 
-int fn_8021A918(const db::SkillBase* skill) { return (skill != 0 && skill->mType == 3) || fn_8021A9A8(skill); }
+int fn_8021A918(const db::SkillBase* skill) { return (skill != 0 && skill->mType == 3) || IsSkillType6(skill); }
 
-int fn_8021A960(const db::SkillBase* skill) { return skill != 0 && skill->mType == 4; }
+int IsSkillType4(const db::SkillBase* skill) { return skill != 0 && skill->mType == 4; }
 
-int fn_8021A984(const db::SkillBase* skill) { return skill != 0 && skill->mType == 5; }
+int IsSkillType5(const db::SkillBase* skill) { return skill != 0 && skill->mType == 5; }
 
-int fn_8021A9A8(const db::SkillBase* skill) { return skill != 0 && skill->mType == 6; }
+int IsSkillType6(const db::SkillBase* skill) { return skill != 0 && skill->mType == 6; }
 
 int fn_8021A9CC(const db::SkillBase* skill) {
-    return fn_8021A960(skill) || fn_8021A984(skill) || fn_8021A9A8(skill);
+    return IsSkillType4(skill) || IsSkillType5(skill) || IsSkillType6(skill);
 }
 
 int fn_8021AA48(const db::SkillBase* skill) {

@@ -84,7 +84,7 @@ void Em002_01BlackSkelton::LoopExecute() {
         case 1:
             if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0) && mDragTargetPlayer != 0) {
                 ChangeAction(2);
-                fn_8017547C(mDragTargetPlayer);
+                StartDragging(mDragTargetPlayer);
                 switch (db::GetPlayerTypeFromCharaId(mDragTargetPlayer->mCharaId)) {
                 case 2:
                     GameTask::instance_->SetLocalFlag(240, 1);
@@ -344,7 +344,7 @@ void Em002_01BlackSkelton::fn_80248A4C(int damaged) {
         BattleTask::instance_->AddLogEvent(6, this, 0, 0);
     }
     if (mDragTarget != 0) {
-        fn_80175A38();
+        ReleaseDragged();
         if (mDragTargetPlayer != 0) {
             mDraggedPlayers.push_back(mDragTargetPlayer);
         }

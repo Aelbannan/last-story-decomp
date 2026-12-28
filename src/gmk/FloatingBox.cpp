@@ -60,7 +60,7 @@ bool FloatingBox::Query() {
 
         ApplyLightMap(&mModel);
         mColli.SetOwner(this);
-        mColli.fn_800575BC(mPosition, mRotation, halfSize);
+        mColli.SetBox(mPosition, mRotation, halfSize);
         return true;
     }
     return false;
@@ -117,7 +117,7 @@ void FloatingBox::LoopExecute() {
         bool hit = false;
         atn::Vector3 diff = mPosition - player->GetPosition();
         if (diff.GetSquareLength() < 1.5f * (halfSize.z * halfSize.z)) {
-            atn::Sphere sphere = player->fn_80176548(player->GetPosition());
+            atn::Sphere sphere = player->GetColliSphere(player->GetPosition());
             sphere.mCenter.y -= 5.0f;
             if (atn::IsOverlap(sphere, mColli.GetBound())) {
                 hit = true;
@@ -149,7 +149,7 @@ void FloatingBox::LoopExecute() {
     }
     mPosition = mUnk83C;
     mPosition.y += mUnk84C * atn::math::Sin(mUnk850);
-    mColli.fn_800575BC(mPosition, mRotation, halfSize);
+    mColli.SetBox(mPosition, mRotation, halfSize);
 
     if (GetCurrentModel() != 0) {
         UpdateMotion(GetCurrentModel());

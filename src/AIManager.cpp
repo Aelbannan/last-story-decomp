@@ -85,7 +85,7 @@ AIManager::AIManager(atn::Task* parent)
       mAttackTargetFrame(-1),
       mSupportTargetFrame(450),
       mOffensiveWithTarget(1) {
-    fn_8001C1B4();
+    CreateScriptLibrary();
     atn::MindowsFolder* folder = mFolder.CreateFolder("AIManager");
     folder->AddBool("DebugMode", &mDebugMode, 0, 0);
     folder->AddBool("DrawHate", &mDrawHate, 0, 0);
@@ -99,7 +99,7 @@ AIManager::AIManager(atn::Task* parent)
 
 AIManager::~AIManager() {
     lbl_8087EE68 = 0;
-    fn_8001C1B8();
+    DeleteScriptLibrary();
 }
 
 bool AIManager::Query() {
@@ -119,7 +119,7 @@ void AIManager::LoopExecute() {
     }
     mUnkDC = 300;
     mUnk90 = (mUnk90 + 1) % 4;
-    fn_80018834();
+    UpdateTargets();
 }
 
 void AIManager::Draw() {
@@ -383,8 +383,8 @@ void AIManager::Draw() {
             sprintf(text, "%d / %d\0", data->mUnkB4, data->mUnkB8);
             helper->DrawFont(valueX, textY, z - 1.0f, fontSize, fontSize, text, 0xD0FFFFFF, true, 1, 0.0f, false);
             helper->DrawFont(nameX2, textY, z - 1.0f, fontSize, fontSize, "ShootAreaID", nameColor, true, 1, 0.0f, false);
-            if (scene->fn_803C1884(data->mUnkB4) != 0) {
-                sprintf(text, "%d\0", scene->fn_803C1884(data->mUnkB4)->mShootAreaID);
+            if (scene->FindAiArea(data->mUnkB4) != 0) {
+                sprintf(text, "%d\0", scene->FindAiArea(data->mUnkB4)->mShootAreaID);
             } else {
                 sprintf(text, "0\0");
             }
@@ -467,7 +467,7 @@ void AIManager::Draw() {
                 atn::Vector3 rotation = chara->mRotation;
                 helper->DrawFan(position.x, position.y + 3.0f, position.z, rotation.y, z, aiParam->mSightRange,
                                 atn::math::DegreeToRadian(aiParam->mSightAngle), 12, 0xFFFFFF00);
-                helper->fn_80063200(position.x, 3.0f + position.y, position.z, z, aiParam->mUnk58, 12, 0xFFFF9900);
+                helper->DrawCircle(position.x, 3.0f + position.y, position.z, z, aiParam->mUnk58, 12, 0xFFFF9900);
             }
             if (data->mPointMove.mHide > 0) {
                 const atn::Vector3& target = data->mPointMove.mUnk10;
@@ -530,13 +530,13 @@ void AIManager::Draw() {
     }
 }
 
-void AIManager::fn_80016888() {
-    TeamAIManager::instance_->fn_805B3658();
+void AIManager::StartScene() {
+    TeamAIManager::instance_->CreateTeams();
     mUnk98 = 1;
     ExecuteScript(PlayerManager::instance_->GetCharaTop());
     for (PlayerTask* player = FriendManager::instance_->GetFriendTop(); player != 0; player = player->GetNext()) {
         if (!player->mAIData.mUnkE0_8000) {
-            fn_80016A94(player, 0);
+            WarpToRandomPoint(player, 0);
         }
         ExecuteScript(player);
         player->mAIData.mUnk08 = player->mAIData.mPointMove.mNow;
@@ -547,7 +547,7 @@ void AIManager::fn_80016888() {
     }
     for (EnemyTask* enemy = EnemyManager::instance_->GetCharaTop(); enemy != 0; enemy = enemy->GetNext()) {
         if (!enemy->mAIData.mUnkE0_8000) {
-            fn_80016A94(enemy, 0);
+            WarpToRandomPoint(enemy, 0);
         }
         ExecuteScript(enemy);
         enemy->mAIData.mUnk08 = enemy->mAIData.mPointMove.mNow;
@@ -574,12 +574,12 @@ inline void WarpToPoint(CharaTask* chara, const atn::Vector3& point) {
     chara->mRotation = rotation;
 }
 
-void AIManager::fn_80016A94(CharaTask* chara, boost::function<bool(const gs::MovePoint&)> function) {
-    int no = fn_80016C10(chara->mAIData.mUnkB4, function);
-    WarpToPoint(chara, GameTask::instance_->mScene->fn_803C11A4(no));
+void AIManager::WarpToRandomPoint(CharaTask* chara, boost::function<bool(const gs::MovePoint&)> function) {
+    int no = GetRandomMovePoint(chara->mAIData.mUnkB4, function);
+    WarpToPoint(chara, GameTask::instance_->mScene->GetRandomMovePosition(no));
 }
 
-int AIManager::fn_80016C10(int area, boost::function<bool(const gs::MovePoint&)> function) {
+int AIManager::GetRandomMovePoint(int area, boost::function<bool(const gs::MovePoint&)> function) {
     GameScene* scene = GameTask::instance_->GetScene();
     int total = 0;
     atn::SimpleArray<int> weights;
@@ -632,7 +632,7 @@ int AIManager::fn_80016C10(int area, boost::function<bool(const gs::MovePoint&)>
     return result;
 }
 
-void AIManager::fn_80016FB4() {
+void AIManager::ClearTargets() {
     mUnkE0.clear();
     mUnk458.fn_8003E918();
     mUnk48C.clear();
@@ -652,7 +652,7 @@ void AIManager::fn_80016FB4() {
     }
 }
 
-void AIManager::fn_80017060() { fn_80016FB4(); }
+void AIManager::fn_80017060() { ClearTargets(); }
 
 int AIManager::ExecuteScript(CharaTask* chara) {
     if (chara->mCtrlMode != 2) {
@@ -664,15 +664,15 @@ int AIManager::ExecuteScript(CharaTask* chara) {
     int result = 0;
     for (int i = 0; i < mUnk98; i++) {
         if (chara->mType == 1 && chara->mAiType == 1) {
-            result = fn_8001794C(chara);
+            result = RunTownScript(chara);
         } else {
-            result = fn_80017128(chara);
+            result = RunBattleScript(chara);
         }
     }
     return result;
 }
 
-int AIManager::fn_80017128(CharaTask* chara) {
+int AIManager::RunBattleScript(CharaTask* chara) {
     const AiParam* aiParam = chara->GetAiParam();
     CharaAIData* data = chara->GetAIData();
     GameScene* scene = GameTask::instance_->GetScene();
@@ -705,7 +705,7 @@ int AIManager::fn_80017128(CharaTask* chara) {
                                                     region, -1.0f, 1);
     }
 
-    ScriptInput* input = fn_8001C260();
+    ScriptInput* input = GetScriptInput();
     input->mSelf = chara;
     input->mState = data->mState;
     input->mOrderDone = data->mActEndFlg;
@@ -750,13 +750,13 @@ int AIManager::fn_80017128(CharaTask* chara) {
         input->mChara[i + 1] = data->mUnk1A0[i];
     }
 
-    fn_800142C4(chara);
-    fn_800142CC(data->mUnkD4);
-    fn_8001C1C0(aiParam->mName);
-    fn_800142C4(0);
-    fn_800142CC(0);
+    SetScriptChara(chara);
+    SetScriptTeam(data->mUnkD4);
+    RunScript(aiParam->mName);
+    SetScriptChara(0);
+    SetScriptTeam(0);
 
-    ScriptOutput* output = fn_8001C26C();
+    ScriptOutput* output = GetScriptOutput();
     if (output->mChanged > 0) {
         data->mState = output->mState;
         if (output->mUnk0C != chara->mArmsNo) {
@@ -791,7 +791,7 @@ int AIManager::fn_80017128(CharaTask* chara) {
     return 1;
 }
 
-int AIManager::fn_8001794C(CharaTask* chara) {
+int AIManager::RunTownScript(CharaTask* chara) {
     if (mUnk90 != chara->GetUnique() % 4) {
         chara->mAIData.mStateTimer++;
         return 0;
@@ -810,7 +810,7 @@ int AIManager::fn_8001794C(CharaTask* chara) {
                                                     region, -1.0f, 1);
     }
 
-    ScriptInput* input = fn_8001C260();
+    ScriptInput* input = GetScriptInput();
     input->mSelf = chara;
     input->mState = data->mState;
     input->mOrderDone = data->mActEndFlg;
@@ -830,13 +830,13 @@ int AIManager::fn_8001794C(CharaTask* chara) {
         input->mUnk108[i + 1] = mUnk9C[i];
     }
 
-    fn_800142C4(chara);
-    fn_800142CC(data->mUnkD4);
-    fn_8001C1C0(aiParam->mName);
-    fn_800142C4(0);
-    fn_800142CC(0);
+    SetScriptChara(chara);
+    SetScriptTeam(data->mUnkD4);
+    RunScript(aiParam->mName);
+    SetScriptChara(0);
+    SetScriptTeam(0);
 
-    ScriptOutput* output = fn_8001C26C();
+    ScriptOutput* output = GetScriptOutput();
     if (output->mChanged > 0) {
         data->mState = output->mState;
         for (int i = 0; i < 24 && i < 25; i++) {
@@ -855,9 +855,9 @@ int AIManager::fn_8001794C(CharaTask* chara) {
     return 1;
 }
 
-void AIManager::fn_80017E90(const CharaTask* chara, const CharaTask* target) {
+void AIManager::AddMaxHate(const CharaTask* chara, const CharaTask* target) {
     if (BattleTask::instance_ != 0) {
-        BattleTask::instance_->fn_80102A40(chara, target, 100000, -1);
+        BattleTask::instance_->AddAttractHate(chara, target, 100000, -1);
     }
 }
 
@@ -877,7 +877,7 @@ static inline GimmickCommon* FindGimmick(int gimmickId, int no) {
     return 0;
 }
 
-void AIManager::fn_80017EB0(CharaTask* chara, int gimmickId, int no) {
+void AIManager::SetAimGimmick(CharaTask* chara, int gimmickId, int no) {
     chara->mAIData.mUnkD0 = FindGimmick(gimmickId, no);
 }
 
@@ -905,7 +905,7 @@ int AIManager::fn_80017F18(const CharaTask* chara, atn::Vector3* position) {
     return 0;
 }
 
-int AIManager::fn_80018078(const CharaTask* chara) {
+int AIManager::IsOutOfAiArea(const CharaTask* chara) {
     GameScene* scene = GameTask::instance_->GetScene();
     int result = 0;
     if (scene != 0 && chara->mAIData.mUnkB8 > 0) {
@@ -932,12 +932,12 @@ int AIManager::fn_80018078(const CharaTask* chara) {
     return result;
 }
 
-int AIManager::fn_80018240(const CharaTask* chara, atn::Vector3* position, float* radius) {
+int AIManager::FindNearestSkillEffect(const CharaTask* chara, atn::Vector3* position, float* radius) {
     float minDistance = 1.0e16f;
     const SkillEffect* nearest = 0;
     for (unsigned int i = 0; i < 32; i++) {
         const SkillEffect* effect = SkillEffectManager::instance_->GetEffect(i);
-        if (effect != 0 && effect->IsActive() && effect->fn_80599C94(chara) && fn_8021A984(effect->mSkill)) {
+        if (effect != 0 && effect->IsActive() && effect->IsTarget(chara) && IsSkillType5(effect->mSkill)) {
             float distance = (chara->mPosition - effect->mPosition).GetSquareLength();
             if (distance < minDistance) {
                 minDistance = distance;
@@ -953,7 +953,7 @@ int AIManager::fn_80018240(const CharaTask* chara, atn::Vector3* position, float
     return 0;
 }
 
-AiTarget* AIManager::fn_80018394(const CharaTask* chara) {
+AiTarget* AIManager::FindTargetByChara(const CharaTask* chara) {
     for (AiTarget* target = mUnkE0.begin(); target != mUnkE0.end(); target++) {
         if (target->mType == 0 && target->mChara == chara) {
             return target;
@@ -962,17 +962,17 @@ AiTarget* AIManager::fn_80018394(const CharaTask* chara) {
     return 0;
 }
 
-void AIManager::fn_800183E0(CharaTask* chara, CharaTask* target, const db::Skill* skill, int time) {
+void AIManager::AddTarget(CharaTask* chara, CharaTask* target, const db::Skill* skill, int time) {
     AiTarget aiTarget;
     aiTarget.mType = 0;
     aiTarget.mChara = target;
     aiTarget.mOwner = chara;
     aiTarget.mSkill = skill;
     aiTarget.mTime = time > 0 ? time : mAttackTargetFrame;
-    fn_800184F4(aiTarget);
+    AddTarget(aiTarget);
 }
 
-void AIManager::fn_800184F4(const AiTarget& target) {
+void AIManager::AddTarget(const AiTarget& target) {
     RemoveTarget(target.mOwner, 0);
     mUnk48C.push_back(target);
 }
@@ -992,14 +992,14 @@ void AIManager::RemoveTarget(CharaTask* chara, const db::Skill* skill) {
         if (target->mOwner == chara) {
             if (skill == 0) {
                 if (lbl_8087F9F8 != 0) {
-                    lbl_8087F9F8->fn_805AA018(target->mOwner, 6);
+                    lbl_8087F9F8->StartCommandMotion(target->mOwner, 6);
                 }
                 mUnk48C.erase(target);
             } else {
                 const db::Skill* baseSkill = skill->mBaseSkillId > 0 ? db::GetSkill(skill->mBaseSkillId) : 0;
                 if (target->mSkill == skill || (baseSkill != 0 && target->mSkill == baseSkill)) {
                     if (lbl_8087F9F8 != 0) {
-                        lbl_8087F9F8->fn_805AA018(target->mOwner, 6);
+                        lbl_8087F9F8->StartCommandMotion(target->mOwner, 6);
                     }
                     mUnk48C.erase(target);
                 } else {
@@ -1012,7 +1012,7 @@ void AIManager::RemoveTarget(CharaTask* chara, const db::Skill* skill) {
     }
 }
 
-void AIManager::fn_80018834() {
+void AIManager::UpdateTargets() {
     AiTarget* target = mUnkE0.begin();
     while (target != mUnkE0.end()) {
         bool remove = false;
@@ -1052,7 +1052,7 @@ void AIManager::fn_80018834() {
         if (remove) {
             if (target->mOwner != 0) {
                 if (lbl_8087F9F8 != 0) {
-                    lbl_8087F9F8->fn_805AA018(target->mOwner, 6);
+                    lbl_8087F9F8->StartCommandMotion(target->mOwner, 6);
                 }
                 mUnk48C.erase(target);
             } else {
@@ -1067,27 +1067,28 @@ void AIManager::fn_80018834() {
 int AIManager::fn_80018BAC(const CharaTask* chara) {
     for (unsigned int i = 0; i < 32; i++) {
         const SkillEffect* effect = SkillEffectManager::instance_->GetEffect(i);
-        if (effect != 0 && effect->IsActive() && fn_8021A984(effect->mSkill) && effect->fn_80599D64(chara, 1)) {
+        if (effect != 0 && effect->IsActive() && IsSkillType5(effect->mSkill) && effect->IsInside(chara, 1)) {
             return 0;
         }
     }
     return 1;
 }
 
-int AIManager::fn_80018C80(const CharaTask* chara, float angle, float minLength, float maxLength, int c, int d) {
+int AIManager::FindMovePointInDirection(const CharaTask* chara, float angle, float minLength, float maxLength, int c,
+                                        int d) {
     if (chara != 0) {
         int b = 0;
         if ((chara->mAIData.mActionFlag & 2) == 2) {
             b = chara->mAIData.mUnkB8;
         }
-        return fn_80018D5C(chara->mPosition, chara->mRotation.y, chara->mAIData.mUnkB4, angle, minLength, maxLength, b, c,
-                           d, chara->GetColliMask(), 1);
+        return FindMovePointInDirection(chara->mPosition, chara->mRotation.y, chara->mAIData.mUnkB4, angle, minLength, maxLength, b, c,
+                                        d, chara->GetColliMask(), 1);
     }
     return 0;
 }
 
-int AIManager::fn_80018D5C(const atn::Vector3& position, float rotationY, int a, float angle, float minLength,
-                           float maxLength, int b, int c, int d, unsigned int colliMask, int e) {
+int AIManager::FindMovePointInDirection(const atn::Vector3& position, float rotationY, int a, float angle,
+                                        float minLength, float maxLength, int b, int c, int d, unsigned int colliMask, int e) {
     GameScene* scene = GameTask::instance_->GetScene();
     int result = 0;
     if (scene != 0) {
@@ -1177,8 +1178,8 @@ int AIManager::fn_80018D5C(const atn::Vector3& position, float rotationY, int a,
     return result;
 }
 
-int AIManager::fn_80019254(int start, const atn::Vector3& position, float rotationY, int a, float angle, float minLength,
-                           float maxLength, int b, int c) {
+int AIManager::FindMovePointInDirection(int start, const atn::Vector3& position, float rotationY, int a, float angle, float minLength,
+                                        float maxLength, int b, int c) {
     GameScene* scene = GameTask::instance_->GetScene();
     int result = 0;
     if (scene != 0) {
@@ -1276,8 +1277,8 @@ int AIManager::fn_80019254(int start, const atn::Vector3& position, float rotati
     return result;
 }
 
-int AIManager::fn_800197A4(atn::Vector3* position, int* a, const CharaTask* chara, const atn::Vector3& direction,
-                           float angle, int ignoreTarget) {
+int AIManager::FindHidePoint(atn::Vector3* position, int* a, const CharaTask* chara, const atn::Vector3& direction,
+                             float angle, int ignoreTarget) {
     atn::Vector3 start = chara->mPosition;
     atn::Vector3 target = chara->mPosition;
     if (ignoreTarget == 0) {
@@ -1360,7 +1361,7 @@ int AIManager::fn_800197A4(atn::Vector3* position, int* a, const CharaTask* char
             if (points[j]->mUnk38 == 0) {
                 continue;
             }
-            if (fn_80019E88(0, 0, points[j]->mUnk10, &connect) == 0) {
+            if (GetHidePosition(0, 0, points[j]->mUnk10, &connect) == 0) {
                 continue;
             }
             if (area > 0 && area != points[j]->mUnk1C) {
@@ -1411,13 +1412,13 @@ int AIManager::fn_800197A4(atn::Vector3* position, int* a, const CharaTask* char
         }
     }
     if (result > 0) {
-        fn_80019E88(position, a, result, &scene->mUnkB4[connectIndex]);
+        GetHidePosition(position, a, result, &scene->mUnkB4[connectIndex]);
     }
     return result;
 }
 
-int AIManager::fn_80019E88(atn::Vector3* position, int* a, int no,
-                           const gs::HidePointConnectCenter* connect) {
+int AIManager::GetHidePosition(atn::Vector3* position, int* a, int no,
+                               const gs::HidePointConnectCenter* connect) {
     GameScene* scene = GameTask::instance_ != 0 ? GameTask::instance_->mScene : 0;
     if (scene == 0) {
         return 0;

@@ -25,40 +25,40 @@ static const int sUnk80732958[] = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9};
 
 Pad* Pad::instance_;
 
-void Pad::fn_800A5508() {
-    WiiPad::fn_800DDA70();
+void Pad::CreateInstance() {
+    WiiPad::CreateInstance();
     if (instance_ == 0) {
         instance_ = new (MEMORY_TAG_1, "", "", 0) Pad;
     }
 }
 
-void Pad::fn_800A5554() {
-    WiiPad::instance_->fn_800DDD18();
+void Pad::Update() {
+    WiiPad::instance_->Update();
 }
 
 int Pad::Press(Port port, Key key) const {
-    return WiiPad::instance_->fn_800DEEDC(sUnk80732898[port], sUnk807328A8[key]);
+    return WiiPad::instance_->IsPress(sUnk80732898[port], sUnk807328A8[key]);
 }
 
-int Pad::fn_800A5584(Port port, Key key) const {
-    return WiiPad::instance_->fn_800DEF04(sUnk80732898[port], sUnk807328A8[key]);
+int Pad::Release(Port port, Key key) const {
+    return WiiPad::instance_->IsRelease(sUnk80732898[port], sUnk807328A8[key]);
 }
 
 int Pad::Repeat(Port port, Key key) const {
-    return WiiPad::instance_->fn_800DEF2C(sUnk80732898[port], sUnk807328A8[key]);
+    return WiiPad::instance_->Repeat(sUnk80732898[port], sUnk807328A8[key]);
 }
 
 int Pad::On(Port port, Key key) const {
     return WiiPad::instance_->On(sUnk80732898[port], sUnk807328A8[key]);
 }
 
-int Pad::fn_800A55FC(Port port, Key key) const {
+int Pad::Off(Port port, Key key) const {
     return !WiiPad::instance_->On(sUnk80732898[port], sUnk807328A8[key]);
 }
 
-float Pad::fn_800A5648(Port port, Key key) const {
+float Pad::GetPressure(Port port, Key key) const {
     float value = 0.0f;
-    value += WiiPad::instance_->fn_800DEF7C(sUnk80732898[port], sUnk807328A8[key]);
+    value += WiiPad::instance_->GetPressure(sUnk80732898[port], sUnk807328A8[key]);
     return value;
 }
 
@@ -68,34 +68,34 @@ float Pad::Analog(Port port, AnalogStick stick, int axis) const {
         case ANALOG_STICK_0:
         case ANALOG_STICK_1:
             if (IsClassicController(port) == 1) {
-                value += WiiPad::instance_->fn_800DEF94(sUnk80732898[port], sUnk80732958[stick]);
+                value += WiiPad::instance_->Analog(sUnk80732898[port], sUnk80732958[stick]);
             } else if (!axis || !WiiPad::instance_->On(sUnk80732898[port], WiiPad::KEY_FS_Z)) {
-                value += WiiPad::instance_->fn_800DEF94(sUnk80732898[port], sUnk80732930[stick]);
+                value += WiiPad::instance_->Analog(sUnk80732898[port], sUnk80732930[stick]);
             }
             break;
         case ANALOG_STICK_2:
         case ANALOG_STICK_3:
             if (IsClassicController(port) == 1) {
-                value += WiiPad::instance_->fn_800DEF94(sUnk80732898[port], sUnk80732958[stick]);
+                value += WiiPad::instance_->Analog(sUnk80732898[port], sUnk80732958[stick]);
             } else if (axis && WiiPad::instance_->On(sUnk80732898[port], WiiPad::KEY_FS_Z)) {
-                value += WiiPad::instance_->fn_800DEF94(sUnk80732898[port], sUnk80732930[stick]);
+                value += WiiPad::instance_->Analog(sUnk80732898[port], sUnk80732930[stick]);
             }
             break;
         case ANALOG_STICK_4:
         case ANALOG_STICK_5:
         case ANALOG_STICK_6:
-            value += WiiPad::instance_->fn_800DEF94(sUnk80732898[port], sUnk80732930[stick]);
+            value += WiiPad::instance_->Analog(sUnk80732898[port], sUnk80732930[stick]);
             break;
         default:
-            value += WiiPad::instance_->fn_800DEF94(sUnk80732898[port], sUnk80732930[stick]);
+            value += WiiPad::instance_->Analog(sUnk80732898[port], sUnk80732930[stick]);
             break;
     }
     return value;
 }
 
-int Pad::fn_800A5870(Port port, AnalogStick stick, float value) const {
+int Pad::IsAnalogMoved(Port port, AnalogStick stick, float value) const {
     int result = 0;
-    if (WiiPad::instance_->fn_800DEFAC(sUnk80732898[port], sUnk80732930[stick], value)) {
+    if (WiiPad::instance_->IsAnalogMoved(sUnk80732898[port], sUnk80732930[stick], value)) {
         result = 1;
     }
     return result;
@@ -105,11 +105,11 @@ unsigned int Pad::IsClassicController(Port port) const {
     return WiiPad::instance_->IsClassic(sUnk80732898[port]);
 }
 
-int Pad::fn_800A58F8(Port port) const {
+int Pad::IsOldVersionClassicController(Port port) const {
     return WiiPad::instance_->IsUnk2(sUnk80732898[port]);
 }
 
-int Pad::fn_800A5920(Port port, int a) const {
+int Pad::IsAnyKeyOn(Port port, int a) const {
     for (int key = 0; key < 23; key++) {
         if (!a && (key == KEY_17 || key == KEY_16)) {
             continue;
@@ -118,16 +118,16 @@ int Pad::fn_800A5920(Port port, int a) const {
             return 1;
         }
     }
-    if (WiiPad::instance_->fn_800DEEDC(sUnk80732898[port], WiiPad::KEY_18)) {
+    if (WiiPad::instance_->IsPress(sUnk80732898[port], WiiPad::KEY_18)) {
         return 1;
     }
-    return WiiPad::instance_->fn_800DEEDC(sUnk80732898[port], WiiPad::KEY_19) != 0;
+    return WiiPad::instance_->IsPress(sUnk80732898[port], WiiPad::KEY_19) != 0;
 }
 
-int Pad::fn_800A59F0(Port port) const {
+int Pad::IsAnyStickOn(Port port) const {
     for (int stick = 0; stick < 4; stick++) {
         float value = 0.0f;
-        value += WiiPad::instance_->fn_800DEF94(sUnk80732898[port], sUnk80732930[stick]);
+        value += WiiPad::instance_->Analog(sUnk80732898[port], sUnk80732930[stick]);
         if (value > 0.1f) {
             return 1;
         }
@@ -135,20 +135,20 @@ int Pad::fn_800A59F0(Port port) const {
     return 0;
 }
 
-int Pad::fn_800A5AA4(Port port) const {
+int Pad::IsAnyStickMoved(Port port) const {
     for (int stick = 0; stick < 4; stick++) {
-        if (WiiPad::instance_->fn_800DEFAC(sUnk80732898[port], sUnk80732930[stick], 1.0f)) {
+        if (WiiPad::instance_->IsAnalogMoved(sUnk80732898[port], sUnk80732930[stick], 1.0f)) {
             return 1;
         }
     }
     return 0;
 }
 
-void Pad::fn_800A5B30(int minutes) {
+void Pad::SetAutoSleepTime(int minutes) {
     WiiPad::instance_->fn_800DF16C(minutes);
 }
 
-int Pad::fn_800A5B38() const {
+int Pad::GetBatteryLevel() const {
     return WiiPad::instance_->fn_800DF1D0();
 }
 

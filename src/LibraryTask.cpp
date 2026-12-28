@@ -86,10 +86,10 @@ bool LibraryTask::Query() {
     StartTextLayout(mListBase, 0.0f, 1, 1.0f, 0);
     StartTextLayout(mArrowL, 0.0f, 1, -1.0f, 0);
     StartTextLayout(mArrowR, 0.0f, 1, -1.0f, 0);
-    fn_804A3A68(mScrollBar, 0.0f, 1, 1.0f, 0);
+    PlayLayout(mScrollBar, 0.0f, 1, 1.0f, 0);
     mListBase->FreezeTask();
     for (int i = 0; i < ROW_MAX; i++) {
-        fn_804A3A68(mRows[i], 0.0f, 1, 1.0f, 0);
+        PlayLayout(mRows[i], 0.0f, 1, 1.0f, 0);
         mRows[i]->FreezeTask();
     }
     atn::MindowsFolder* folder = mMindows.CreateFolder("Library");
@@ -107,7 +107,7 @@ void LibraryTask::LoopExecute() {
     }
     switch (mState) {
         case STATE_LIST: {
-            fn_804A4494(&mCursor, &mScroll, mBooks.size(), ROW_MAX, 1, 3);
+            MoveListCursor(&mCursor, &mScroll, mBooks.size(), ROW_MAX, 1, 3);
             atn::Pad* pad = atn::Pad::instance_;
             if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
                 atn::SE::Play(sSoundNames[0], 1.0f, 0, -1);
@@ -176,7 +176,7 @@ void LibraryTask::ChangeState(int state) {
     switch (state) {
         case STATE_CLOSE:
             if (GameTask::instance_ != 0) {
-                GameTask::instance_->fn_8036EA3C();
+                GameTask::instance_->CloseLibrary();
             }
             break;
         case STATE_BOOK:
@@ -206,13 +206,13 @@ void LibraryTask::DrawList() {
             char name[0x40];
             sprintf(name, "list_cursor%d", cursor - mScroll + 1);
             atn::D2ARect rect = mListBase->GetRect(name);
-            MenuCommonTask::GetInstance()->fn_804A55FC(mRows[mCursor - mScroll], 0, &rect, 0);
+            MenuCommonTask::GetInstance()->SetLayoutCursor(mRows[mCursor - mScroll], 0, &rect, 0);
         }
         atn::D2ARect rect = mListBase->GetRect("sb_null");
         mScrollBar->SetVariableRect("basePos", rect);
         mScrollBar->SetVariableFloat("s_hightMax", 250.0f);
         mScrollBar->MeltTask();
-        fn_804A4930(mScrollBar, mScroll, mBooks.size(), ROW_MAX);
+        SetScrollBar(mScrollBar, mScroll, mBooks.size(), ROW_MAX);
     }
     mLogo->SetTimerStep(1.0f);
     for (int i = 0; i < ROW_MAX; i++) {
@@ -342,10 +342,10 @@ bool BookTask::Query() {
         }
         Page& page = mPages[0];
         if (page.mLeftLayout == LAYOUT_PICTURE) {
-            mLeft[LAYOUT_PICTURE]->fn_801F4E30("picture", page.mPicture.mHandle.GetName());
+            mLeft[LAYOUT_PICTURE]->SetMaskTexture("picture", page.mPicture.mHandle.GetName());
         }
         if (page.mRightLayout == LAYOUT_PICTURE) {
-            mRight[LAYOUT_PICTURE]->fn_801F4E30("picture", page.mPicture.mHandle.GetName());
+            mRight[LAYOUT_PICTURE]->SetMaskTexture("picture", page.mPicture.mHandle.GetName());
         }
         mLoadState = 2;
         return true;
@@ -442,10 +442,10 @@ void BookTask::UpdateState() {
                 }
                 Page& page = mPages[mPage];
                 if (page.mLeftLayout == LAYOUT_PICTURE) {
-                    mLeft[LAYOUT_PICTURE]->fn_801F4E30("picture", page.mPicture.mHandle.GetName());
+                    mLeft[LAYOUT_PICTURE]->SetMaskTexture("picture", page.mPicture.mHandle.GetName());
                 }
                 if (page.mRightLayout == LAYOUT_PICTURE) {
-                    mRight[LAYOUT_PICTURE]->fn_801F4E30("picture", page.mPicture.mHandle.GetName());
+                    mRight[LAYOUT_PICTURE]->SetMaskTexture("picture", page.mPicture.mHandle.GetName());
                 }
             } else if (timer > mBase->GetLastFrame() - 6.0f) {
                 mTextFade = 1.0f - (mBase->GetLastFrame() - timer) / 6.0f;
@@ -501,7 +501,7 @@ void BookTask::DrawPages() {
     mRight[page.mRightLayout]->MeltTask();
 
     // Share the lines between the two pages.
-    std::wstring text = fn_800DFB40(page.mText.c_str(), sFontWindowW, sFontW, true, 1, 0.0f, 0, true);
+    std::wstring text = WrapText(page.mText.c_str(), sFontWindowW, sFontW, true, 1, 0.0f, 0, true);
     std::wstring columns[3];
     int line = 0;
     int column = 0;
@@ -540,10 +540,10 @@ void BookTask::DrawPages() {
     mRight[LAYOUT_LIST2]->GetVars().SetVariablePos("textPos", sFontH, 3);
     mRight[LAYOUT_LIST]->GetVars().SetVariablePos("textPos", sFontW, 2);
     mRight[LAYOUT_LIST]->GetVars().SetVariablePos("textPos", sFontH, 3);
-    mLeft[LAYOUT_LIST2]->fn_801F4DDC("textObj", sLineSpace);
-    mLeft[LAYOUT_LIST]->fn_801F4DDC("textObj", sLineSpace);
-    mRight[LAYOUT_LIST2]->fn_801F4DDC("textObj", sLineSpace);
-    mRight[LAYOUT_LIST]->fn_801F4DDC("textObj", sLineSpace);
+    mLeft[LAYOUT_LIST2]->SetLineSpace("textObj", sLineSpace);
+    mLeft[LAYOUT_LIST]->SetLineSpace("textObj", sLineSpace);
+    mRight[LAYOUT_LIST2]->SetLineSpace("textObj", sLineSpace);
+    mRight[LAYOUT_LIST]->SetLineSpace("textObj", sLineSpace);
 }
 
 void BookTask::LoadPages(const char* data, unsigned int size) {

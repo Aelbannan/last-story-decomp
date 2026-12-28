@@ -125,7 +125,7 @@ bool RotaryRoom::Query() {
                 }
             }
             mUnits.Create(unitNum, MEMORY_TAG_0, "");
-            fn_80424AD4();
+            ListUnits();
             for (unsigned int i = 0; i < mUnits.size(); i++) {
                 Unit& unit = mUnits[i];
                 atn::Vector3 position = unit.mMatrix.GetTranslation();
@@ -180,11 +180,11 @@ bool RotaryRoom::Query() {
             box.mMin = atn::Vector3(1e16f, 1e16f, 1e16f);
             box.mMax = atn::Vector3(-1e16f, -1e16f, -1e16f);
             for (MapPartsBase* part = mMap->mParts; part != 0; part = part->GetNext()) {
-                box = box.fn_80070C98(part->Slot7(0));
+                box = box.GetUnion(part->Slot7(0));
             }
             mMap->SetBox(box);
             UpdateColli();
-            fn_80425498();
+            SelectRoomArea();
         }
         return true;
     }
@@ -197,19 +197,19 @@ void RotaryRoom::Slot8() {
 }
 
 void RotaryRoom::LoopExecute() {
-    fn_80424FB4(0.5f * (1.0f - cosf((float)M_PI * ((float)mFrame / (float)mRotOffsetFrame))));
+    TurnUnits(0.5f * (1.0f - cosf((float)M_PI * ((float)mFrame / (float)mRotOffsetFrame))));
     UpdateColli();
-    fn_80425498();
+    SelectRoomArea();
     if (mFrame < mRotOffsetFrame) {
         mFrame++;
         if (mFrame >= mRotOffsetFrame) {
             mFrame = mRotOffsetFrame;
-            fn_80425878(1);
+            StartMapGimmicks(1);
         }
     }
 }
 
-void RotaryRoom::fn_80424AD4() {
+void RotaryRoom::ListUnits() {
     int unitNo = 0;
     for (MapPartsBase* part = mMap->mParts; part != 0; part = part->GetNext()) {
         switch (part->GetType()) {
@@ -254,7 +254,7 @@ void RotaryRoom::fn_80424AD4() {
     }
 }
 
-void RotaryRoom::fn_80424FB4(float rate) {
+void RotaryRoom::TurnUnits(float rate) {
     for (unsigned int i = 0; i < mUnits.size(); i++) {
         Unit& unit = mUnits[i];
         atn::Matrix3x4 matrix = unit.mMatrix;
@@ -277,12 +277,12 @@ void RotaryRoom::fn_80424FB4(float rate) {
     }
 }
 
-void RotaryRoom::fn_80425498() {
+void RotaryRoom::SelectRoomArea() {
     for (int i = 0; i < STATE_NUM + 1; i++) {
         Room& room = mRooms[i];
         if (room.mArea != 0) {
             if (i == mState) {
-                mMap->fn_804A0EFC(room.mArea);
+                mMap->ChangeArea(room.mArea);
                 if (room.mIsMoved) {
                     std::vector<MapArea*>& areas = room.mArea->mAreas;
                     for (unsigned int j = 0; j < areas.size(); j++) {
@@ -321,7 +321,7 @@ void RotaryRoom::fn_80425498() {
     }
 }
 
-void RotaryRoom::fn_80425878(int start) {
+void RotaryRoom::StartMapGimmicks(int start) {
     if (start) {
         for (MapPartsBase* part = mMap->mParts; part != 0; part = part->GetNext()) {
             if (part->GetType() == 5) {
@@ -379,18 +379,18 @@ int RotaryRoom::ScriptTrigger(ScriptParam* param) {
         return 0;
     }
     if (mFrame < mRotOffsetFrame) {
-        fn_80424FB4(1.0f);
+        TurnUnits(1.0f);
     }
     if (1 <= param->mState && param->mState <= STATE_NUM) {
-        fn_80424AD4();
-        fn_80425878(0);
+        ListUnits();
+        StartMapGimmicks(0);
         mState = param->mState;
         mUnk104 = sRotations[mState - 1] - mUnkF8;
         mUnkF8 = sRotations[mState - 1];
         mFrame = mRotOffsetFrame;
-        fn_80425878(1);
+        StartMapGimmicks(1);
     } else if (1000 <= param->mState && param->mState <= 1003) {
-        fn_80424AD4();
+        ListUnits();
         mState = sNextStates[mState - 1][param->mState - 1000];
         switch (param->mState) {
         case 1000:
@@ -408,7 +408,7 @@ int RotaryRoom::ScriptTrigger(ScriptParam* param) {
         }
         mUnkF8 = sRotations[mState - 1];
         mFrame = 0;
-        fn_80425878(0);
+        StartMapGimmicks(0);
     }
     return mState;
 }

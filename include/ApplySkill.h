@@ -61,31 +61,31 @@ int ApplySkillGround(ApplyResult* result, const db::Skill* skill, CharaTask* att
 }  // namespace Battle
 
 // The same for an item.
-int fn_8003F1E4(Battle::ApplyResult* result, const db::Item* item, CharaTask* attacker, CharaTask* target,
-                unsigned int flags);
-bool fn_8003F440(const CharaTask* chara, const SkillPack* pack);  // has the character enough MP for the skills
+int ApplyItem(Battle::ApplyResult* result, const db::Item* item, CharaTask* attacker, CharaTask* target,
+              unsigned int flags);  // 0x8003F1E4, name descriptive
+bool HasEnoughMp(const CharaTask* chara, const SkillPack* pack);  // 0x8003F440, name descriptive: has the character enough MP for the skills
 // Damage without the change of the target.
-int fn_8003F538(const db::SkillBase* skill, CharaStatus* attacker, CharaStatus* target, unsigned int flags,
-                const Battle::ApplyFactor* option);
+int CalcDamage(const db::SkillBase* skill, CharaStatus* attacker, CharaStatus* target, unsigned int flags,
+               const Battle::ApplyFactor* option);  // 0x8003F538, name descriptive
 
 // Seven values, one for every attribute: what the weapon adds to those of a skill.
-void fn_80040434(float* values, CharaStatus* attacker, unsigned int flags);
+void AddWeaponAttributes(float* values, CharaStatus* attacker, unsigned int flags);  // 0x80040434, name descriptive
 // Product with the resistance of the target that is the furthest from 0. With damageOnly 0 for a resistance.
-float fn_80040588(const float* values, const CharaStatus* target, int damageOnly);
+float GetStrongestResistance(const float* values, const CharaStatus* target, int damageOnly);  // 0x80040588, name descriptive
 // Index of the attribute that the target is the weakest against, or -1.
-int fn_80040664(const db::SkillBase* skill, CharaStatus* attacker, const CharaStatus* target, unsigned int flags);
+int FindWeakAttribute(const db::SkillBase* skill, CharaStatus* attacker, const CharaStatus* target, unsigned int flags);  // 0x80040664, name descriptive
 int fn_800407F4(const db::SkillBase* skill, CharaStatus* attacker, const CharaStatus* target, unsigned int flags);
 // Does the target absorb the skill?
-bool fn_80040994(const db::SkillBase* skill, CharaStatus* attacker, const CharaStatus* target, unsigned int flags);
+bool IsAbsorbed(const db::SkillBase* skill, CharaStatus* attacker, const CharaStatus* target, unsigned int flags);  // 0x80040994, name descriptive
 
-int fn_80040B40(Battle::ApplyResult* result, const db::SkillBase* skill, CharaStatus* attacker, CharaStatus* target,
-                unsigned int flags, const Battle::ApplyFactor* option);
-int fn_80040B44(Battle::ApplyResult* result, const db::SkillBase* skill, CharaStatus* attacker, CharaStatus* target,
-                unsigned int flags, const Battle::ApplyFactor* option);
+int ApplySkill(Battle::ApplyResult* result, const db::SkillBase* skill, CharaStatus* attacker, CharaStatus* target,
+               unsigned int flags, const Battle::ApplyFactor* option);  // 0x80040B40, name descriptive
+int ApplySkillMain(Battle::ApplyResult* result, const db::SkillBase* skill, CharaStatus* attacker, CharaStatus* target,
+                   unsigned int flags, const Battle::ApplyFactor* option);  // 0x80040B44, name descriptive
 
 // Bonus of an attack, 0 for none. kind 0 is an attack and 1 a counter-attack.
-int fn_800413EC(int kind, const CharaTask* attacker, const CharaTask* target);  // of a player character
-int fn_800417E8(int kind, const CharaTask* attacker, const CharaTask* target);  // of the others
-int fn_80041A28(int kind, const CharaTask* attacker, const CharaTask* target);
+int GetPlayerAttackBonus(int kind, const CharaTask* attacker, const CharaTask* target);  // 0x800413EC, name descriptive: of a player character
+int GetEnemyAttackBonus(int kind, const CharaTask* attacker, const CharaTask* target);  // 0x800417E8, name descriptive: of the others
+int GetAttackBonus(int kind, const CharaTask* attacker, const CharaTask* target);  // 0x80041A28, name descriptive
 
 #endif  // APPLYSKILL_H

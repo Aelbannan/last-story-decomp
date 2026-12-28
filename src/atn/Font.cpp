@@ -24,7 +24,7 @@ static const char* sCodeTableName = "cp932_unicode.tbl";  // 0x8087D730
 Font* Font::instance_;  // 0x8087EEC8
 
 // Name of a texture. The Japanese files depend on the language of the game.
-static void fn_8006C6A0(char* name, int lang, int size, int page, bool town) {
+static void GetTextureName(char* name, int lang, int size, int page, bool town) {  // 0x8006C6A0, name descriptive
     if (lang == 1) {
         if (GetLangType() == 0) {
             if (size == 0) {
@@ -48,13 +48,13 @@ static void fn_8006C6A0(char* name, int lang, int size, int page, bool town) {
     }
 }
 
-void Font::fn_8006C7FC() {
+void Font::CreateInstance() {
     if (instance_ == 0) {
         instance_ = new (MEMORY_TAG_6, "", "", 0) Font;
     }
 }
 
-void Font::fn_8006C858() {
+void Font::DeleteInstance() {
     if (instance_ != 0) {
         delete instance_;
         instance_ = 0;
@@ -75,17 +75,17 @@ static inline void LoadCodeTable(Font& font, const std::string& path) {
     std::string tableName = path + "/";
     tableName += sCodeTableName;
     LH_Binary file;
-    file.fn_80473FCC(tableName.c_str());
-    font.fn_8006F684(file.GetBuffer(), file.GetSize());
+    file.LoadRequestWait(tableName.c_str());
+    font.ReadCodeTable(file.GetBuffer(), file.GetSize());
 }
 
-int Font::fn_8006CABC(const std::string& path) {
+int Font::LoadFiles(const std::string& path) {
     std::string name;
     char fileName[0x40];
     for (int size = 0; size < SIZE_NUM; size++) {
         for (int lang = 0; lang < LANG_NUM; lang++) {
             for (int page = 0; page < PAGE_NUM; page++) {
-                fn_8006C6A0(fileName, lang, size, page, false);
+                GetTextureName(fileName, lang, size, page, false);
                 name = path + "/" + fileName;
                 if (Loader::sInstance != 0 && Loader::sInstance->mAddTypeDirectory == 0) {
                     name = "data/texture/";
@@ -100,8 +100,8 @@ int Font::fn_8006CABC(const std::string& path) {
                 }
                 FileChangeExtension(name, "gly");
                 LH_Binary file;
-                file.fn_80473FCC(name.c_str());
-                fn_8006D54C(lang, size, page, file.GetBuffer(), file.GetSize());
+                file.LoadRequestWait(name.c_str());
+                ReadGlyphs(lang, size, page, file.GetBuffer(), file.GetSize());
             }
         }
     }
@@ -110,7 +110,7 @@ int Font::fn_8006CABC(const std::string& path) {
     return 1;
 }
 
-void Font::fn_8006D0C8(int town) {
+void Font::LoadNormalFiles(int town) {
     if (mIsTown != 0) {
         mIsTown = 0;
         mIsLoading = 1;
@@ -120,7 +120,7 @@ void Font::fn_8006D0C8(int town) {
             for (int page = 1; page < PAGE_NUM; page++) {
                 mTextures[1][size][page].Release();
                 mTables[1][size][page].Release();
-                fn_8006C6A0(fileName, 1, size, page, false);
+                GetTextureName(fileName, 1, size, page, false);
                 name = "data/texture/";
                 name += fileName;
                 if (!FileExist(name.c_str())) {
@@ -136,7 +136,7 @@ void Font::fn_8006D0C8(int town) {
     }
 }
 
-int Font::fn_8006D3F8() {
+int Font::IsLoading() {
     if (mIsLoading == 0) {
         return 0;
     }
@@ -153,7 +153,7 @@ int Font::fn_8006D3F8() {
     for (int size = 0; size < SIZE_NUM; size++) {
         for (int page = 1; page < PAGE_NUM; page++) {
             if (mTables[1][size][page].mGlyphs == 0 && mFiles[1][size][page].GetBuffer() != 0) {
-                fn_8006D54C(1, size, page, mFiles[1][size][page].GetBuffer(), mFiles[1][size][page].GetSize());
+                ReadGlyphs(1, size, page, mFiles[1][size][page].GetBuffer(), mFiles[1][size][page].GetSize());
                 mFiles[1][size][page].Release();
             }
         }
@@ -162,7 +162,7 @@ int Font::fn_8006D3F8() {
     return 0;
 }
 
-int Font::fn_8006D54C(int lang, int size, int page, const char* data, unsigned int dataSize) {
+int Font::ReadGlyphs(int lang, int size, int page, const char* data, unsigned int dataSize) {
     TableInfo& table = mTables[lang][size][page];
     table.mNum = *(const unsigned short*)data;
     data += 2;
@@ -181,7 +181,7 @@ int Font::fn_8006D54C(int lang, int size, int page, const char* data, unsigned i
     return 1;
 }
 
-int Font::fn_8006D680(float size, wchar_t code, int lang, GlyphIndex* result) {
+int Font::FindGlyph(float size, wchar_t code, int lang, GlyphIndex* result) {
     int found = 0;
     int sizeIndex = 0;
     if (size <= 15.001f) {
@@ -257,9 +257,9 @@ inline void Font::DrawVertices(int num, Texture* texture, unsigned int flags) {
     }
 }
 
-void Font::fn_8006D7B0(RenderManager* manager, float x, float y, float width, float height, const wchar_t* text,
-                       unsigned int color, unsigned int flags, int lang, float spacing, unsigned int offsetColor,
-                       float offsetX, float offsetY) {
+void Font::DrawText(RenderManager* manager, float x, float y, float width, float height, const wchar_t* text,
+                    unsigned int color, unsigned int flags, int lang, float spacing, unsigned int offsetColor,
+                    float offsetX, float offsetY) {
     unsigned int length = wcslen(text);
     int num = 0;
     Texture* texture = 0;
@@ -271,7 +271,7 @@ void Font::fn_8006D7B0(RenderManager* manager, float x, float y, float width, fl
         for (unsigned int i = 0; i < length; i++) {
             wchar_t code = text[i];
             GlyphIndex index;
-            if (fn_8006D680(width, code, lang, &index)) {
+            if (FindGlyph(width, code, lang, &index)) {
                 if ((texture != &mTextures[index.mLang][index.mSize][index.mPage] && num > 0) ||
                     num >= BUFFER_CHARA_NUM) {
                     DrawVertices(num, texture, flags);
@@ -408,7 +408,7 @@ float Font::GetFontSizeUnicode(float size, const wchar_t* text, bool proportiona
         for (unsigned int i = 0; i < length; i++) {
             wchar_t code = text[i];
             GlyphIndex index;
-            if (fn_8006D680(size, code, lang, &index)) {
+            if (FindGlyph(size, code, lang, &index)) {
                 const Glyph& glyph = mTables[index.mLang][index.mSize][index.mPage].mGlyphs[index.mIndex];
                 width += size * (2.0f * glyph.GetLeft());
                 width += size * (2.0f * glyph.GetWidth());
@@ -438,7 +438,7 @@ float Font::GetFontSizeUnicode(float size, wchar_t code, bool proportional, int 
     float width = 0.0f;
     if (proportional) {
         GlyphIndex index;
-        if (fn_8006D680(size, code, lang, &index)) {
+        if (FindGlyph(size, code, lang, &index)) {
             const Glyph& glyph = mTables[index.mLang][index.mSize][index.mPage].mGlyphs[index.mIndex];
             width += size * (2.0f * glyph.GetLeft());
             width += size * (2.0f * glyph.GetWidth());
@@ -521,14 +521,14 @@ unsigned int Font::ConvertSjis(char* dest, const wchar_t* text, unsigned long si
     return num + 1;
 }
 
-unsigned int Font::fn_8006F548(std::wstring& dest, const char* text) {
+unsigned int Font::ConvertUnicode(std::wstring& dest, const char* text) {
     wchar_t buffer[0x100];
     unsigned int length = ConvertUnicode(buffer, text, 0x100);
     dest = buffer;
     return length;
 }
 
-unsigned int Font::fn_8006F5E8(std::string& dest, const wchar_t* text) {
+unsigned int Font::ConvertSjis(std::string& dest, const wchar_t* text) {
     char buffer[0x100];
     unsigned int length = ConvertSjis(buffer, text, 0x100);
     dest = buffer;
@@ -536,7 +536,7 @@ unsigned int Font::fn_8006F5E8(std::string& dest, const wchar_t* text) {
 }
 
 // Follows the public decompilation of the European version (TheSoraHD/TheLastStoryDecomp, CC0).
-int Font::fn_8006F684(const char* data, unsigned int size) {
+int Font::ReadCodeTable(const char* data, unsigned int size) {
     if (data == 0) {
         return 0;
     }

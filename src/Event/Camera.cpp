@@ -741,7 +741,7 @@ void Camera::Update(int active) {
             atn::Vector3 rotation(fn_80116E6C());
             rotation.y = atn::NormalizeAngle((float)M_PI + rotation.y);
             atn::Vector3 position(GetPosition());
-            atn::SoundManager::Order()->fn_80116E74(position, rotation);
+            atn::SoundManager::Order()->UpdateListener(position, rotation);
         }
     }
     SetTarget(oldTarget);

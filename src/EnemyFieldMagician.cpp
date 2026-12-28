@@ -38,7 +38,7 @@ inline void EnemyFieldMagician::PlayFieldEfp(int index) {
 
 inline void EnemyFieldMagician::StopFieldSound() {
     if (atn::SoundManager::instance_ != 0) {
-        atn::SoundManager::instance_->fn_800CFD18(this, 15);
+        atn::SoundManager::instance_->StopOwner(this, 15);
     }
 }
 
@@ -104,7 +104,7 @@ bool EnemyFieldMagician::Query() {
         return false;
     }
     if (EnemyTask::Query()) {
-        fn_8032C964();
+        ReadParameter();
         mStatus.mImmuneCondition |= 0x140;
         mStatus.mImmuneCondition |= 0x10000;
         mStatus.mImmuneCondition |= 5;
@@ -114,7 +114,7 @@ bool EnemyFieldMagician::Query() {
     return false;
 }
 
-void EnemyFieldMagician::fn_8032C964() {
+void EnemyFieldMagician::ReadParameter() {
     unsigned int size = mParamFile.GetSize();
     atn::Csv csv(mParamFile.GetBuffer(), size);
     do {
@@ -167,7 +167,7 @@ void EnemyFieldMagician::LoopExecute() {
     }
     switch (mActionMode) {
         case 6:
-            fn_8032D1F4();
+            UpdateFieldStart();
             Update();
             fn_8014C540();
             break;
@@ -183,7 +183,7 @@ void EnemyFieldMagician::LoopExecute() {
         case 9:
             if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
                 if (mActionMode == 8) {
-                    fn_8032D48C();
+                    AppearAtNextPoint();
                 } else {
                     mActionMode = 0;
                 }
@@ -218,10 +218,10 @@ void EnemyFieldMagician::LoopExecute() {
             }
             break;
     }
-    fn_8032CF10();
+    UpdateField();
 }
 
-void EnemyFieldMagician::fn_8032CF10() {
+void EnemyFieldMagician::UpdateField() {
     if (mFieldActive && mWeakFieldTimer > 0) {
         mWeakFieldTimer--;
         if (mWeakFieldTimer == 0) {
@@ -241,7 +241,7 @@ void EnemyFieldMagician::fn_8032CF10() {
     }
 }
 
-void EnemyFieldMagician::fn_8032D1F4() {
+void EnemyFieldMagician::UpdateFieldStart() {
     mUnk1610 = 0;
     if (mModel.GetMotionFrame(0) > 5.0f && mModel.GetMotionFrame(0) < 20.0f) {
         mPosition.y += 1.5f * atn::RenderConfig::instance_->GetFrameStep();
@@ -264,7 +264,7 @@ void EnemyFieldMagician::fn_8032D1F4() {
     }
 }
 
-void EnemyFieldMagician::fn_8032D48C() {
+void EnemyFieldMagician::AppearAtNextPoint() {
     mActionMode = 9;
     mModel.SetMotion(0, 490, 0.0f, 0, 0, 0.1f, 1);
     mModel.mActiveSetNum = 1;
@@ -356,7 +356,7 @@ void EnemyFieldMagician::Damaged(AttackInfo& info, int a) {
             }
         }
     }
-    fn_80151448(info);
+    ApplyDamage(info);
     DamagedSub(info);
 }
 

@@ -20,8 +20,8 @@ public:
     virtual void Slot6();
 
     // Load another texture of the directory of the path. The other argument is always 1.
-    int fn_801FD5A0(const char* file, int load);  // 0x801FD5A0: the picture
-    int fn_801FDA20(const char* file, int load);  // 0x801FDA20: the mask
+    int LoadTexture(const char* file, int load);  // 0x801FD5A0, name descriptive: the picture
+    int LoadMask(const char* file, int load);     // 0x801FDA20, name descriptive: the mask
     void GetRect(Vector4* uv, Vector4* maskUv);   // 0x801F9E70: parts of the two textures that are drawn
 
     d2a::VarUv mUv;                // +0x12C

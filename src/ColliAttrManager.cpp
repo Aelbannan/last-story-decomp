@@ -103,7 +103,7 @@ void ColliAttrManager::CreateColliAttrListFromMapID(int mapId, int b, int c) {
 }
 
 void ColliAttrManager::LoadAttr(unsigned int index, int attrId) {
-    const ColliAttrTable* param = fn_8020B1E0(attrId);
+    const ColliAttrTable* param = GetColliAttrTable(attrId);
     if (param != 0) {
         mAttrs[index].mId = attrId;
         for (int i = 0; i < EFF_NUM; i++) {
@@ -130,7 +130,7 @@ const atn::EffFile* ColliAttrManager::GetEff(int attrId, int effNo) {
 
 void ColliAttrManager::PlayEffByName(const char* name, const CharaTask* chara, int useNode,
                                      unsigned int nodeCrc, const atn::Vector3& offset) {
-    PlayEff(fn_8020B27C(name), chara, useNode, nodeCrc, offset);
+    PlayEff(GetEffTypeIndex(name), chara, useNode, nodeCrc, offset);
 }
 
 void ColliAttrManager::PlayEff(int effNo, const CharaTask* chara, int useNode, unsigned int nodeCrc,
@@ -166,7 +166,7 @@ void ColliAttrManager::PlayEff(int effNo, const CharaTask* chara, int useNode, u
 
 void ColliAttrManager::PlaySe(const char* name, const CharaTask* chara, int useNode, unsigned int nodeCrc,
                               const atn::Vector3& offset, int side, float volume) {
-    PlaySe(fn_8020B208(name), chara, useNode, nodeCrc, offset, side, volume);
+    PlaySe(GetSeTypeIndex(name), chara, useNode, nodeCrc, offset, side, volume);
 }
 
 void ColliAttrManager::PlaySe(int seNo, const CharaTask* chara, int useNode, unsigned int nodeCrc,

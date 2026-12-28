@@ -58,7 +58,7 @@ Fireworks::~Fireworks() {
 }
 
 bool Fireworks::Query() {
-    if (mLight.fn_800C1990() || CheckCommonState() != 0) {
+    if (mLight.IsLoading() || CheckCommonState() != 0) {
         mState = 1;
         return false;
     }

@@ -68,7 +68,7 @@ HcChunkFile::HcChunkFile(char* buffer, unsigned int magic)
       mUnk18(0),
       mUnk1C(0) {
     ByteOrder order = GetByteOrder(mHeader->mMagic, mMagic);
-    if ((fn_800696B4() && order == ORDER_LITTLE) || (fn_8006969C() && order == ORDER_BIG)) {
+    if ((IsLittleEndian() && order == ORDER_LITTLE) || (IsBigEndian() && order == ORDER_BIG)) {
         mDirectory = (ChunkDirectory*)GetTarget((char*)mHeader, mHeader->mDirectory,
                                                 offsetof(ChunkFileHeader, mDirectory));
         mRelocation =

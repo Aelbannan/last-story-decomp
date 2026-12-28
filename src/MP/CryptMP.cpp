@@ -50,7 +50,7 @@ char* CryptMP::generateData(unsigned int mode, char* buffer, int size) {
     if (mode == 0) {
         result = buffer + size;
         for (i = 0; i < 16; i++) {
-            result[i] = (char)((int)((*fn_800A2664())() * 93.0) + 0x21);
+            result[i] = (char)((int)((*GetRandomGenerator())() * 93.0) + 0x21);
         }
     } else {
         result = buffer + (size - 16);
@@ -73,7 +73,7 @@ int CryptMP::verifyChecksum(char* buffer, int size) {
     }
     char* cursor = buffer;
     for (;;) {
-        if (ManagerMP::Instance()->GetPacketPack()->fn_8050E414(&cursor, 0) == ManagerMP::Instance()->GetPacketPack()->VFunc01()) {
+        if (ManagerMP::Instance()->GetPacketPack()->ReadMessage(&cursor, 0) == ManagerMP::Instance()->GetPacketPack()->VFunc01()) {
             break;
         }
         if (cursor - buffer > size) {

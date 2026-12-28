@@ -19,7 +19,7 @@
 
 ShopColor* lbl_8087F9D0;
 
-ShopColor* ShopColor::fn_80586DB4(atn::Task* parent, int arg1, int arg2) {
+ShopColor* ShopColor::CreateInstance(atn::Task* parent, int arg1, int arg2) {
     if (lbl_8087F9D0 == 0) {
         lbl_8087F9D0 = new (MEMORY_TAG_1, "", "", 0) ShopColor(parent, arg1, arg2);
     }
@@ -53,7 +53,7 @@ ShopColor::~ShopColor() {
 }
 
 bool ShopColor::Query() {
-    if (IsChildTaskAllQueried() && !fn_8057F884()) {
+    if (IsChildTaskAllQueried() && !IsLoadingLayouts()) {
         fn_8057F8FC();
         VFunc12(mShopFile.GetBuffer(), mShopFile.GetSize());
 
@@ -67,7 +67,7 @@ bool ShopColor::Query() {
         mColorInfo->SetTimerStep(-1.0f);
         StartTextLayout(mColorListBase, 0.0f, 1, 0.0f, 0);
         for (int i = 0; i < ROW_MAX; i++) {
-            fn_804A3A68(mColorList[i], 0.0f, 1, 1.0f, 0);
+            PlayLayout(mColorList[i], 0.0f, 1, 1.0f, 0);
             mColorList[i]->FreezeTask();
         }
         for (int i = 0; i < NEED_MAX; i++) {
@@ -96,10 +96,10 @@ void ShopColor::LoopExecute() {
         VFunc11();
         break;
     case 4:
-        fn_80587D14();
+        UpdateTopMenu();
         break;
     case 7:
-        fn_80587E40();
+        UpdateColorList();
         break;
     case 8: {
         atn::Pad* pad = atn::Pad::instance_;
@@ -135,35 +135,35 @@ void ShopColor::Draw() {
         mTopBase->MeltTask();
         char name[64];
         sprintf(name, "lw_list_text_select%02d", mMenuCursor);
-        lbl_8087F580->fn_804A5824(mTopBase, name, 0);
+        lbl_8087F580->SetTextCursor(mTopBase, name, 0);
         break;
     }
     case 7: {
-        fn_805880F4();
+        DrawColorList();
         if (mListCursor < (int)mEntries.size()) {
-            fn_805883DC(&mEntries[mListCursor]);
+            DrawMaterials(&mEntries[mListCursor]);
         }
         if (!mEntries.empty()) {
             char name[64];
             sprintf(name, "list_cursor%d", mListCursor - mListTop + 1);
             atn::D2ARect rect = mColorListBase->GetRect(name);
-            lbl_8087F580->fn_804A55FC(mColorList[mListCursor - mListTop], 0, &rect, 0);
+            lbl_8087F580->SetLayoutCursor(mColorList[mListCursor - mListTop], 0, &rect, 0);
         }
         break;
     }
     case 8:
-        fn_805880F4();
+        DrawColorList();
         if (mListCursor < (int)mEntries.size()) {
-            fn_805883DC(&mEntries[mListCursor]);
+            DrawMaterials(&mEntries[mListCursor]);
         }
         break;
     case 2:
         if (mLastState == 4) {
             mTopBase->MeltTask();
         } else {
-            fn_805880F4();
+            DrawColorList();
             if (mListCursor < (int)mEntries.size()) {
-                fn_805883DC(&mEntries[mListCursor]);
+                DrawMaterials(&mEntries[mListCursor]);
             }
         }
         break;
@@ -242,8 +242,8 @@ void ShopColor::VFunc05(int state) {
 
 void ShopColor::VFunc06(int state) {
     if (state == 5) {
-        fn_80584D7C(&mSellItems[mSellCursor], mCount);
-        fn_80581FDC();
+        SellItem(&mSellItems[mSellCursor], mCount);
+        MakeSellList();
         PlaySystemSe(25);
         VFunc05(5);
     } else {
@@ -252,8 +252,8 @@ void ShopColor::VFunc06(int state) {
     }
 }
 
-void ShopColor::fn_80587D14() {
-    fn_805847F0(1);
+void ShopColor::UpdateTopMenu() {
+    MoveCursor(1);
     mMenuCursor = mCursor;
     atn::Pad* pad = atn::Pad::instance_;
     if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
@@ -273,14 +273,14 @@ void ShopColor::fn_80587D14() {
     }
 }
 
-void ShopColor::fn_80587E40() {
-    fn_8058480C(1);
+void ShopColor::UpdateColorList() {
+    MoveListCursorScroll(1);
     mListCursor = mCursor;
     mListTop = mTop;
     atn::Pad* pad = atn::Pad::instance_;
     if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
         Unk25BBC* entry = &mEntries[mListCursor];
-        int message = fn_80588008(entry);
+        int message = MakeColor(entry);
         if (message == 0) {
             const db::Item* item = db::GetItem(entry->mItemId);
             if (item != 0) {
@@ -301,7 +301,7 @@ void ShopColor::fn_80587E40() {
     }
 }
 
-int ShopColor::fn_80588008(Unk25BBC* entry) {
+int ShopColor::MakeColor(Unk25BBC* entry) {
     if (entry->mIsOwned != 0) {
         return 2;
     }
@@ -320,11 +320,11 @@ int ShopColor::fn_80588008(Unk25BBC* entry) {
     return 0;
 }
 
-void ShopColor::fn_805880F4() {
+void ShopColor::DrawColorList() {
     Inventory* inventory = Inventory::instance_;
     mColorListBase->MeltTask();
     mColorListBase->GetVars().SetVariableFloat("ofsOn", 1.0f);
-    fn_80584754(mColorListBase, mTop, mEntries.size(), ROW_MAX);
+    MoveScrollBar(mColorListBase, mTop, mEntries.size(), ROW_MAX);
     atn::D2ARect rect;
     mColorContent->MeltTask();
     for (int i = 0; i < ROW_MAX; i++) {
@@ -363,7 +363,7 @@ void ShopColor::fn_805880F4() {
     }
 }
 
-void ShopColor::fn_805883DC(Unk25BBC* entry) {
+void ShopColor::DrawMaterials(Unk25BBC* entry) {
     Inventory* inventory = Inventory::instance_;
     const db::Item* item = db::GetItem(entry->mItemId);
     if (item != 0) {

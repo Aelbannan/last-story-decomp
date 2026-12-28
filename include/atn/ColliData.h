@@ -103,40 +103,40 @@ struct ColliTreeData {
 
 // Fill up to count entries and return how many there are. Triangles with a flag of the mask are left out, and all
 // triangles with another attribute id if the attribute is not negative.
-int fn_80059660(ColliEntry* entry, int count, const Sphere& query, ColliMesh* mesh, const Matrix3x4& matrix,
-                const Sphere& bound, unsigned int mask, int attribute, float scale);  // 0x80059660
-int fn_80059784(ColliEntry* entry, int count, const ColliSegment& query, ColliMesh* mesh,
-                const Matrix3x4& matrix, const Sphere& bound, unsigned int mask, int attribute,
-                float scale);  // 0x80059784
-int fn_80059A40(ColliEntry* entry, int count, const ColliCapsuleShape& query, ColliMesh* mesh,
-                const Matrix3x4& matrix, const Sphere& bound, unsigned int mask, int attribute,
-                float scale);  // 0x80059A40
+int HitSphereMesh(ColliEntry* entry, int count, const Sphere& query, ColliMesh* mesh, const Matrix3x4& matrix,
+                  const Sphere& bound, unsigned int mask, int attribute, float scale);  // 0x80059660, name descriptive
+int HitSegmentMesh(ColliEntry* entry, int count, const ColliSegment& query, ColliMesh* mesh,
+                   const Matrix3x4& matrix, const Sphere& bound, unsigned int mask, int attribute,
+                   float scale);  // 0x80059784, name descriptive
+int HitCapsuleMesh(ColliEntry* entry, int count, const ColliCapsuleShape& query, ColliMesh* mesh,
+                   const Matrix3x4& matrix, const Sphere& bound, unsigned int mask, int attribute,
+                   float scale);  // 0x80059A40, name descriptive
 
-int fn_80059B5C(ColliEntry* entry, int count, const Sphere& query, ColliObjectData* data,
-                const Matrix3x4& matrix, unsigned int mask, int attribute);  // 0x80059B5C
-int fn_80059BAC(ColliEntry* entry, int count, const Sphere& query, const ColliNode* node, const Matrix3x4& matrix,
-                const Vector3& scale, unsigned int mask, int attribute);  // 0x80059BAC
-int fn_8005A084(ColliEntry* entry, int count, const ColliSegment& query, ColliObjectData* data,
-                const Matrix3x4& matrix, unsigned int mask, int attribute);  // 0x8005A084
-int fn_8005A0D4(ColliEntry* entry, int count, const ColliSegment& query, const ColliNode* node,
-                const Matrix3x4& matrix, const Vector3& scale, unsigned int mask, int attribute);  // 0x8005A0D4
-int fn_8005A5AC(ColliEntry* entry, int count, const ColliCapsuleShape& query, ColliObjectData* data,
-                const Matrix3x4& matrix, unsigned int mask, int attribute);  // 0x8005A5AC
-int fn_8005A5FC(ColliEntry* entry, int count, const ColliCapsuleShape& query, const ColliNode* node,
-                const Matrix3x4& matrix, const Vector3& scale, unsigned int mask, int attribute);  // 0x8005A5FC
+int HitSphereObject(ColliEntry* entry, int count, const Sphere& query, ColliObjectData* data,
+                    const Matrix3x4& matrix, unsigned int mask, int attribute);  // 0x80059B5C, name descriptive
+int HitSphereNodes(ColliEntry* entry, int count, const Sphere& query, const ColliNode* node, const Matrix3x4& matrix,
+                   const Vector3& scale, unsigned int mask, int attribute);  // 0x80059BAC, name descriptive
+int HitSegmentObject(ColliEntry* entry, int count, const ColliSegment& query, ColliObjectData* data,
+                     const Matrix3x4& matrix, unsigned int mask, int attribute);  // 0x8005A084, name descriptive
+int HitSegmentNodes(ColliEntry* entry, int count, const ColliSegment& query, const ColliNode* node,
+                    const Matrix3x4& matrix, const Vector3& scale, unsigned int mask, int attribute);  // 0x8005A0D4, name descriptive
+int HitCapsuleObject(ColliEntry* entry, int count, const ColliCapsuleShape& query, ColliObjectData* data,
+                     const Matrix3x4& matrix, unsigned int mask, int attribute);  // 0x8005A5AC, name descriptive
+int HitCapsuleNodes(ColliEntry* entry, int count, const ColliCapsuleShape& query, const ColliNode* node,
+                    const Matrix3x4& matrix, const Vector3& scale, unsigned int mask, int attribute);  // 0x8005A5FC, name descriptive
 
-int fn_8005AAD4(ColliEntry* entry, int count, const Sphere& query, const ColliTreeData* data, unsigned int mask,
-                int attribute);  // 0x8005AAD4
-int fn_8005AADC(ColliEntry* entry, int count, const Sphere& query, const ColliTreeNode* node, unsigned int mask,
-                int attribute);  // 0x8005AADC
-int fn_8005AD74(ColliEntry* entry, int count, const ColliSegment& query, const ColliTreeData* data,
-                unsigned int mask, int attribute);  // 0x8005AD74
-int fn_8005AD7C(ColliEntry* entry, int count, const ColliSegment& query, const ColliTreeNode* node,
-                unsigned int mask, int attribute);  // 0x8005AD7C
-int fn_8005B05C(ColliEntry* entry, int count, const ColliCapsuleShape& query, const ColliTreeData* data,
-                unsigned int mask, int attribute);  // 0x8005B05C
-int fn_8005B064(ColliEntry* entry, int count, const ColliCapsuleShape& query, const ColliTreeNode* node,
-                unsigned int mask, int attribute);  // 0x8005B064
+int HitSphereTree(ColliEntry* entry, int count, const Sphere& query, const ColliTreeData* data, unsigned int mask,
+                  int attribute);  // 0x8005AAD4, name descriptive
+int HitSphereTreeNode(ColliEntry* entry, int count, const Sphere& query, const ColliTreeNode* node, unsigned int mask,
+                      int attribute);  // 0x8005AADC, name descriptive
+int HitSegmentTree(ColliEntry* entry, int count, const ColliSegment& query, const ColliTreeData* data,
+                   unsigned int mask, int attribute);  // 0x8005AD74, name descriptive
+int HitSegmentTreeNode(ColliEntry* entry, int count, const ColliSegment& query, const ColliTreeNode* node,
+                       unsigned int mask, int attribute);  // 0x8005AD7C, name descriptive
+int HitCapsuleTree(ColliEntry* entry, int count, const ColliCapsuleShape& query, const ColliTreeData* data,
+                   unsigned int mask, int attribute);  // 0x8005B05C, name descriptive
+int HitCapsuleTreeNode(ColliEntry* entry, int count, const ColliCapsuleShape& query, const ColliTreeNode* node,
+                       unsigned int mask, int attribute);  // 0x8005B064, name descriptive
 
 }  // namespace atn
 

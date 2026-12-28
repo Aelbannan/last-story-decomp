@@ -53,22 +53,22 @@ public:
 
     static TextAnimation* SetTask(Task* parent);  // 0x800D94F8, name descriptive
 
-    void fn_800D9560();                // 0x800D9560: next frame
-    void fn_800DAA3C(int frame);       // 0x800DAA3C: fades all texts out, 0 removes them at once
-    void fn_800DAB68(const Text& text);  // 0x800DAB68: adds a text
-    void fn_800DBC1C();                // 0x800DBC1C: shows all texts completely
-    bool fn_800DBCC8();                // 0x800DBCC8: whether all texts are shown completely
+    void Update();                     // 0x800D9560, name descriptive: next frame
+    void FadeOut(int frame);           // 0x800DAA3C, name descriptive: fades all texts out, 0 removes them at once
+    void AddText(const Text& text);  // 0x800DAB68, name descriptive: adds a text
+    void ShowAll();                    // 0x800DBC1C, name descriptive: shows all texts completely
+    bool IsShownAll();                 // 0x800DBCC8, name descriptive: whether all texts are shown completely
     int GetFade() const { return mFade; }  // inlined in Event::Dialog (0x802291BC, 0x80229414)
 
     static TextAnimation* instance_;  // 0x8087F008
 
 private:
-    static Param fn_800D98C8(float rate);  // 0x800D98C8: appears in its place
-    static Param fn_800D98F4(float rate);  // 0x800D98F4: from the left
-    static Param fn_800D9918(float rate);  // 0x800D9918: from the right
-    static Param fn_800D993C(float rate);  // 0x800D993C: from below
+    static Param EffectFade(float rate);   // 0x800D98C8, name descriptive: appears in its place
+    static Param EffectFromLeft(float rate);  // 0x800D98F4, name descriptive: from the left
+    static Param EffectFromRight(float rate);  // 0x800D9918, name descriptive: from the right
+    static Param EffectFromBelow(float rate);  // 0x800D993C, name descriptive: from below
 
-    void fn_800D9960(const Text& text, int count, int index) const;  // 0x800D9960: draws the first characters of a text
+    void DrawText(const Text& text, int count, int index) const;  // 0x800D9960, name descriptive: draws the first characters of a text
 
     // The next six have one element for each text.
     std::vector<Text> mTexts;                   // +0x48

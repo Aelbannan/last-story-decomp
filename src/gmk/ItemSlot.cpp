@@ -62,11 +62,11 @@ inline void ItemSlot::TakeAnime() {
 }
 
 inline atn::D2A_TaskInstance* ItemSlot::GetSlotOk() const {
-    return fn_80450A78() ? mAnime->mSlotOk[1] : mAnime->mSlotOk[0];
+    return IsRareDrop() ? mAnime->mSlotOk[1] : mAnime->mSlotOk[0];
 }
 
 inline atn::D2A_TaskInstance* ItemSlot::GetItemPop() const {
-    return fn_80450A78() ? mAnime->mItemPop[1] : mAnime->mItemPop[0];
+    return IsRareDrop() ? mAnime->mItemPop[1] : mAnime->mItemPop[0];
 }
 
 inline void ItemSlot::MakeText(wchar_t* text) const {
@@ -98,7 +98,7 @@ inline void ItemSlot::EndItemPop() {
     TakeAnime();
     mAnime->mItemPop.SetTimer(10.0f);
     mAnime->mItemPop.SetStep(1.0f);
-    fn_8044F96C();
+    SetLayouts();
 }
 
 ItemSlot::ItemSlot()
@@ -126,7 +126,7 @@ ItemSlot::~ItemSlot() {
     ReleaseAnime();
 }
 
-void ItemSlot::fn_8044D9BC(atn::Task* parent) {
+void ItemSlot::Create(atn::Task* parent) {
     if (gItemSlotAnimeBuffer == 0) {
         ItemSlotAnimeBuffer::SetTask(GimmickManager::instance_);
         gItemSlotAnimeBuffer->Create(12);
@@ -137,7 +137,7 @@ void ItemSlot::fn_8044D9BC(atn::Task* parent) {
     }
 }
 
-int ItemSlot::fn_8044E1BC() {
+int ItemSlot::IsLoading() {
     if (mUnk04 > 0) {
         return 0;
     }
@@ -148,10 +148,10 @@ int ItemSlot::fn_8044E1BC() {
     return 0;
 }
 
-void ItemSlot::fn_8044E418(const atn::Vector3& position, int slotTime, int slotTime2, const db::Item* item, int num,
+void ItemSlot::SetItem(const atn::Vector3& position, int slotTime, int slotTime2, const db::Item* item, int num,
                               int showName, int tableId) {
     mUnk08 = position;
-    fn_8044F434();
+    Update();
     mUnk04 = 2;
     mUnk18 = slotTime;
     mUnk1C = slotTime2;
@@ -163,18 +163,18 @@ void ItemSlot::fn_8044E418(const atn::Vector3& position, int slotTime, int slotT
         mUnk04 = 1;
         if (mAnime == 0) {
             mAnime = gItemSlotAnimeBuffer->Get();
-            if (mAnime != 0 && fn_80450A78()) {
+            if (mAnime != 0 && IsRareDrop()) {
                 mAnime->mSlotOk.SetTimer(0.0f);
             }
         }
     }
 }
 
-int ItemSlot::fn_8044E610() {
+int ItemSlot::HasItem() {
     return mUnk04 == 2 && mItem != 0 && mNum > 0;
 }
 
-void ItemSlot::fn_8044E644() {
+void ItemSlot::StartSlot() {
     if (!mUnkEC_80) {
         return;
     }
@@ -189,9 +189,9 @@ void ItemSlot::fn_8044E644() {
         slot->SetStep(1.0f);
     }
     for (int i = 0; i < 3; i++) {
-        fn_80450590();
+        MakeTexts();
     }
-    fn_8044F96C();
+    SetLayouts();
     if (atn::SoundManager::instance_ != 0) {
         atn::SoundManager::instance_->mUnk34D8 = this;
         atn::SE::Play("SE_UICOM_019", mUnk08, 1.0f, 0, -1);
@@ -217,10 +217,10 @@ void ItemSlot::fn_8044E88C() {
         slot->SetStep(1.0f);
         slot->SetVariableColor(sColorName, 200.0f, 0);
     }
-    fn_8044F96C();
+    SetLayouts();
 }
 
-void ItemSlot::fn_8044EA34(int skip) {
+void ItemSlot::StopSlot(int skip) {
     if (!mUnkEC_80) {
         return;
     }
@@ -238,7 +238,7 @@ void ItemSlot::fn_8044EA34(int skip) {
         mAnime->mSlotOk.SetTimer(5.0f);
         mAnime->mSlotOk.SetStep(0.35f);
         if (atn::SoundManager::instance_ != 0) {
-            atn::SoundManager::instance_->fn_800CFD18(this, 0);
+            atn::SoundManager::instance_->StopOwner(this, 0);
             atn::SE::Play("SE_UICOM_020", mUnk08, 1.0f, 0, -1);
         }
     } else {
@@ -246,16 +246,16 @@ void ItemSlot::fn_8044EA34(int skip) {
         mAnime->mSlotOk.SetTimer(10.0f);
         mAnime->mSlotOk.SetStep(0.35f);
         if (atn::SoundManager::instance_ != 0) {
-            atn::SoundManager::instance_->fn_800CFD18(this, 0);
+            atn::SoundManager::instance_->StopOwner(this, 0);
         }
     }
-    fn_8044F96C();
+    SetLayouts();
     if (mUnkEC_10) {
-        fn_8044F14C();
+        ShowItem();
     }
 }
 
-int ItemSlot::fn_8044EEC0() const {
+int ItemSlot::IsFinished() const {
     if (mUnk04 == 1) {
         return 1;
     }
@@ -274,7 +274,7 @@ int ItemSlot::fn_8044EEC0() const {
     return 0;
 }
 
-void ItemSlot::fn_8044F14C() {
+void ItemSlot::ShowItem() {
     mUnk04 = 6;
     TakeAnime();
     if (mUnkEC_80) {
@@ -285,11 +285,11 @@ void ItemSlot::fn_8044F14C() {
     }
     mAnime->mSlotOk.SetTimer(10.0f);
     mAnime->mSlotOk.SetStep(1.0f);
-    fn_80450590();
-    fn_8044F96C();
+    MakeTexts();
+    SetLayouts();
 }
 
-void ItemSlot::fn_8044F2D4() {
+void ItemSlot::ShowTakenItem() {
     if (!mUnkEC_80) {
         return;
     }
@@ -298,8 +298,8 @@ void ItemSlot::fn_8044F2D4() {
     TakeAnime();
     mAnime->mItemPop.SetTimer(0.0f);
     mAnime->mItemPop.SetStep(1.0f);
-    fn_80450590();
-    fn_8044F96C();
+    MakeTexts();
+    SetLayouts();
 }
 
 // Do the layouts stand still? The name is descriptive.
@@ -307,35 +307,35 @@ static inline int IsFrozen() {
     return gItemSlotAnimeBuffer != 0 ? gItemSlotAnimeBuffer->IsFreezeTask() : 0;
 }
 
-void ItemSlot::fn_8044F434() {
+void ItemSlot::Update() {
     if (GameTask::instance_ != 0 && GameTask::instance_->mState == 8 &&
-        (mUnk04 == 3 || mUnk04 == 4 || (mUnk04 == 5 && !fn_8044EEC0()))) {
-        fn_8044EA34(1);
+        (mUnk04 == 3 || mUnk04 == 4 || (mUnk04 == 5 && !IsFinished()))) {
+        StopSlot(1);
     }
     if (IsFrozen()) {
         return;
     }
-    fn_80450590();
-    fn_8044F96C();
+    MakeTexts();
+    SetLayouts();
     if (mUnk04 == 3) {
         if (--mUnk18 <= 0) {
             fn_8044E88C();
         }
     } else if (mUnk04 == 4) {
         if (--mUnk1C <= 0) {
-            fn_8044EA34(0);
+            StopSlot(0);
         }
     } else if (mUnk04 == 5) {
-        if (fn_8044EEC0()) {
+        if (IsFinished()) {
             mUnk04 = 1;
-            if (mAnime != 0 && !fn_80450A78()) {
+            if (mAnime != 0 && !IsRareDrop()) {
                 mAnime->mSlotOk.FreezeTask();
                 gItemSlotAnimeBuffer->Release(mAnime);
                 mAnime = 0;
             }
         }
     } else if (mUnk04 == 6) {
-        if (fn_8044EEC0()) {
+        if (IsFinished()) {
             mUnk04 = 1;
             if (mAnime != 0) {
                 mAnime->mAll.FreezeTask();
@@ -350,7 +350,7 @@ void ItemSlot::fn_8044F434() {
     }
 }
 
-void ItemSlot::fn_8044F96C() {
+void ItemSlot::SetLayouts() {
     if ((IsUnkC() && !mUnkEC_04) || mAnime == 0) {
         if (mAnime != 0) {
             if (!mAnime->mSlotRare->IsFreezeTask()) {
@@ -375,7 +375,7 @@ void ItemSlot::fn_8044F96C() {
         return;
     }
 
-    if (mUnkEC_08 && !mUnkEC_02 && fn_80450A78() && (mUnk04 == 5 || mUnk04 == 6 || mUnkEC_04)) {
+    if (mUnkEC_08 && !mUnkEC_02 && IsRareDrop() && (mUnk04 == 5 || mUnk04 == 6 || mUnkEC_04)) {
         if (mUnkEC_20 || (GetSlotOk() != 0 && GetSlotOk()->GetTimer() < 30.0f)) {
             mAnime->mSlotRare->MeltTask();
         } else {
@@ -463,7 +463,7 @@ void ItemSlot::fn_8044F96C() {
     }
 }
 
-void ItemSlot::fn_80450590() {
+void ItemSlot::MakeTexts() {
     bool isWaiting = mUnk04 == 1 || mUnk04 == 2;
     if (!isWaiting && mItem != 0 && mUnk04 >= 3) {
         wchar_t text[64];
@@ -473,7 +473,7 @@ void ItemSlot::fn_80450590() {
                 for (int i = 2; i > 0; i--) {
                     mUnk2C[i] = mUnk2C[i - 1];
                 }
-                fn_804515A8(text);
+                GetRandomItemText(text);
                 mUnk2C[0] = text;
             } else {
                 wchar_t itemText[64];
@@ -490,7 +490,7 @@ void ItemSlot::fn_80450590() {
     }
 }
 
-void ItemSlot::fn_80450778() {
+void ItemSlot::GiveItem() {
     if (Inventory::instance_ == 0 || mItem == 0) {
         return;
     }
@@ -524,11 +524,11 @@ void ItemSlot::fn_80450778() {
     }
 }
 
-int ItemSlot::fn_80450A5C() const {
+int ItemSlot::GetItemId() const {
     return mItem != 0 ? mItem->mId : 0;
 }
 
-int ItemSlot::fn_80450A78() const {
+int ItemSlot::IsRareDrop() const {
     if (mItem == 0) {
         return 0;
     }
@@ -538,26 +538,26 @@ int ItemSlot::fn_80450A78() const {
     return IsRare();
 }
 
-void ItemSlot::fn_80450B28() {
+void ItemSlot::FreezeLayouts() {
     if (gItemSlotAnimeBuffer != 0) {
         gItemSlotAnimeBuffer->FreezeTask();
     }
 }
 
-void ItemSlot::fn_80450B44() {
+void ItemSlot::MeltLayouts() {
     if (gItemSlotAnimeBuffer != 0) {
         gItemSlotAnimeBuffer->MeltTask();
     }
 }
 
-int ItemSlot::fn_80450B60(int id) {
+int ItemSlot::IsRandomItemId(int id) {
     if ((id >= 10001 && id <= 10008) || id == 10010) {
         return 1;
     }
     return 0;
 }
 
-int ItemSlot::fn_80450B84(int tableId, int itemId, int a) {
+int ItemSlot::HasSeveralItems(int tableId, int itemId, int a) {
     if (lbl_8087F610 != 0) {
         return 0;
     }
@@ -586,7 +586,7 @@ int ItemSlot::fn_80450B84(int tableId, int itemId, int a) {
     return 0;
 }
 
-int ItemSlot::fn_804515A8(wchar_t* text) {
+int ItemSlot::GetRandomItemText(wchar_t* text) {
     if (mItem == 0 || text == 0) {
         return 0;
     }
@@ -627,7 +627,7 @@ int ItemSlot::fn_804515A8(wchar_t* text) {
             } else {
                 int tableId = mTableId;
                 mTableId = 0;
-                fn_804515A8(text);
+                GetRandomItemText(text);
                 mTableId = tableId;
             }
         }

@@ -167,7 +167,7 @@ void Sequence::StartEvent() {
                 if (scene != 0) {
                     for (EnemyTask* enemy = EnemyManager::instance_->GetCharaTop(); enemy != 0; enemy = enemy->GetNext()) {
                         if (!enemy->IsFreezeTask()) {
-                            GameTask::instance_->GetScene()->fn_803CCC84(2, enemy->mScriptID);
+                            GameTask::instance_->GetScene()->AddFreezeParam(2, enemy->mScriptID);
                             enemy->SetVisible(0);
                         }
                     }
@@ -183,15 +183,15 @@ void Sequence::StartEvent() {
         }
         PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetCharaTop() : 0;
         for (; player != 0; player = player->GetNext()) {
-            player->fn_8016E71C(0, 0);
+            player->SetArmsVisible(0, 0);
         }
         EnemyTask* enemy = EnemyManager::instance_ != 0 ? EnemyManager::instance_->GetCharaTop() : 0;
         for (; enemy != 0; enemy = enemy->GetNext()) {
-            enemy->fn_8016E71C(0, 0);
+            enemy->SetArmsVisible(0, 0);
         }
         NpcTask* npc = NpcManager::instance_ != 0 ? NpcManager::instance_->GetCharaTop() : 0;
         for (; npc != 0; npc = npc->GetNext()) {
-            npc->fn_8016E71C(0, 0);
+            npc->SetArmsVisible(0, 0);
         }
     }
     SetWaitingAction(0);
@@ -234,7 +234,7 @@ void Sequence::StartEvent() {
         if (GameTask::instance_ != 0 && GameTask::instance_->GetCurrentMap() != 0 && PlayerManager::instance_ != 0) {
             PlayerTask* player = PlayerManager::instance_->GetCharaTop();
             if (player != 0) {
-                GameTask::instance_->GetCurrentMap()->fn_804A0580(1, player->mPosition);
+                GameTask::instance_->GetCurrentMap()->SetHidingPartsVisible(1, player->mPosition);
             }
         }
     }
@@ -289,7 +289,7 @@ void Sequence::RestoreActors() {
         if (entry != 0) {
             GameScene* scene = GetGameScene();
             if (scene != 0) {
-                scene->fn_803CCCC0();
+                scene->ApplyFreezeParams();
             }
             if ((entry->mFlags & 1) == 1 && PlayerManager::instance_ != 0) {
                 PlayerManager::instance_->MeltTask();

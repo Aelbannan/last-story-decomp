@@ -5,7 +5,7 @@
 
 // The file name is descriptive.
 
-Arms* fn_800457A4(int category, int number, int c, CharaTask* owner, int e) {
+Arms* CreateArms(int category, int number, int c, CharaTask* owner, int e) {
     if (category < 3 && GetArmsParam(category, number) == 0) {
         return 0;
     }

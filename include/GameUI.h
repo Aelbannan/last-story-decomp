@@ -279,9 +279,9 @@ public:
     float GetUnk1100() const { return mUnk1100; }  // inlined in 0x803F53E0, name descriptive
     bool IsTownClosed() const { return mTownState == 0; }    // 0x803D6DE4, weak
     bool IsUnkD8C() const { return mNewMapType == 1; }      // 0x803D71A8, weak
-    // Weak functions in the game, emitted in GameTask.cpp. The names are unknown.
-    GameMessageWindow* fn_8036E428() const { return mMessageWindow; }      // 0x8036E428
-    GameTextMessageWindow* fn_8036EE04() const { return mTextMessageWindow; }  // 0x8036EE04
+    // Weak functions in the game, emitted in GameTask.cpp. The names are unknown or descriptive.
+    GameMessageWindow* GetMessageWindow() const { return mMessageWindow; }  // 0x8036E428, name descriptive
+    GameTextMessageWindow* GetTextMessageWindow() const { return mTextMessageWindow; }  // 0x8036EE04, name descriptive
 
     // Forgets the character if the access point belongs to it. Inlined at 0x805B9DE4, the name is descriptive.
     void RemoveChara(CharaTask* chara) {
@@ -299,92 +299,92 @@ public:
     virtual void LoopExecute();          // slot 2 0x803CF938
     virtual void Draw();                 // slot 3 0x803CFC74
 
-    // Weak at 0x803CF740: removes the marks of the access points.
-    void fn_803CF740() { mAccessPoints.clear(); }
-    // Weak at 0x803CF74C: no access point.
-    void fn_803CF74C() {
+    // Weak at 0x803CF740, name descriptive: removes the marks of the access points.
+    void ClearAccessPoints() { mAccessPoints.clear(); }
+    // Weak at 0x803CF74C, name descriptive: no access point.
+    void ClearCurrentAccessPoint() {
         mAccessPoint.Clear();
         mIsAccessPointUsed = 0;
     }
-    void fn_803CFC78();       // 0x803CFC78, fills the debug folder
-    void fn_803D022C();       // 0x803D022C, loads the layouts that are always there
-    void fn_803D0B20();       // 0x803D0B20, loads the layouts of a battle
-    void fn_803D11B4();       // 0x803D11B4, releases them
-    int fn_803D1574();        // 0x803D1574, is something still loading
-    void fn_803D164C();       // 0x803D164C, stops the layouts of fn_803D022C
-    void fn_803D2194();       // 0x803D2194, the same for fn_803D0B20
-    void fn_803D2A6C();  // 0x803D2A6C, updates the screen
+    void InitMindows();       // 0x803CFC78, name descriptive, fills the debug folder
+    void LoadCommonLayouts();  // 0x803D022C, name descriptive, loads the layouts that are always there
+    void LoadBattleLayouts();  // 0x803D0B20, name descriptive, loads the layouts of a battle
+    void ReleaseBattleLayouts();  // 0x803D11B4, name descriptive, releases them
+    int IsLoadingLayouts();   // 0x803D1574, name descriptive, is something still loading
+    void StopCommonLayouts();  // 0x803D164C, name descriptive, stops the layouts of LoadCommonLayouts
+    void StopBattleLayouts();  // 0x803D2194, name descriptive, the same for LoadBattleLayouts
+    void UpdateScreen();  // 0x803D2A6C, name descriptive, updates the screen
     // Line between two characters on the tactics screen.
-    void fn_803D7850(CharaTask* from, CharaTask* to, int index, int a);
-    void fn_803D8344();       // 0x803D8344, removes the lines
-    void fn_803D83A8();       // 0x803D83A8, updates the tactics screen
-    void fn_803DAB4C(int visible, int a);  // 0x803DAB4C, updates its cursor
-    void fn_803DBD44();       // 0x803DBD44, updates the names of the enemies
-    void fn_803DCA84(CharaTask* chara, float* scale);                    // 0x803DCA84, draws the ring of an enemy
-    void fn_803DCD34(CharaTask* chara, int index, int a, int isTarget);  // 0x803DCD34, writes the name of an enemy
-    static void fn_803DD160(atn::D2A_Task* task, const CharaParam* param);      // 0x803DD160, icons of job and attribute
-    static void fn_803DD90C(atn::D2A_Task* task, int job);                      // 0x803DD90C, icon of the job
-    static void fn_803DDD54(atn::D2A_TaskInstance* task, int icon);             // 0x803DDD54, icon of a job or an attribute
-    void fn_803DE648();                                                  // 0x803DE648, names of the areas of the skills
-    void fn_803DE89C(SkillEffect* effect, int index);                    // 0x803DE89C, one of them
-    void fn_803DEE24(const SkillEffect* effect, atn::Color* color, atn::Color* back);  // 0x803DEE24
-    atn::Color fn_803DF138(const SkillEffect* effect);                   // 0x803DF138
-    const wchar_t* fn_803DF2DC(const SkillEffect* effect);               // 0x803DF2DC, what it does with a character
-    void fn_803DF5B4();                                                  // 0x803DF5B4, looks for the own side again
-    void fn_803DF648(int a);                                             // 0x803DF648, finds the characters of the own side
-    void fn_803E0D4C();                                                  // 0x803E0D4C, clears the status of the player
-    void fn_803E0D84();                                                  // 0x803E0D84, stops the icons
-    static void fn_803E0E10(CharaTask* chara, PlayerInfo* info, int index);  // 0x803E0E10, writes the status of a character
-    void fn_803E2110(int type, CharaTask* chara);                        // 0x803E2110, plays an icon next to a character
-    void fn_80151204(CharaTask* chara) { fn_803E2110(1, chara); }        // 0x80151204, weak in the game
-    void fn_803E2410(CharaTask* chara);                                  // 0x803E2410, frames until a skill of an enemy
-    void fn_803E2A30(int type, int time, atn::Vector3 position, int count, int a);  // 0x803E2A30, draws them
-    // 0x803E3050: adds a mark for a target.
-    void fn_803E3050(atn::Vector3 position, atn::Vector3 screenPosition, const atn::Vector2& scale, float distance);
-    void fn_803E32EC();                                                  // 0x803E32EC, keeps the help of the last frame
+    void DrawTacViewLine(CharaTask* from, CharaTask* to, int index, int a);  // 0x803D7850, name descriptive
+    void ClearTacViewLines();  // 0x803D8344, name descriptive, removes the lines
+    void UpdateTacView();     // 0x803D83A8, name descriptive, updates the tactics screen
+    void UpdateTacViewCursor(int visible, int a);  // 0x803DAB4C, name descriptive, updates its cursor
+    void UpdateEnemyNames();  // 0x803DBD44, name descriptive, updates the names of the enemies
+    void DrawEnemyRing(CharaTask* chara, float* scale);                  // 0x803DCA84, name descriptive, draws the ring of an enemy
+    void SetEnemyName(CharaTask* chara, int index, int a, int isTarget);  // 0x803DCD34, name descriptive, writes the name of an enemy
+    static void SetJobAttrIcons(atn::D2A_Task* task, const CharaParam* param);  // 0x803DD160, name descriptive, icons of job and attribute
+    static void SetJobIcon(atn::D2A_Task* task, int job);                       // 0x803DD90C, name descriptive, icon of the job
+    static void SetIcon(atn::D2A_TaskInstance* task, int icon);                 // 0x803DDD54, name descriptive, icon of a job or an attribute
+    void UpdateSkillAreaNames();                                         // 0x803DE648, name descriptive, names of the areas of the skills
+    void SetSkillAreaName(SkillEffect* effect, int index);               // 0x803DE89C, name descriptive, one of them
+    void GetSkillAreaColors(const SkillEffect* effect, atn::Color* color, atn::Color* back);  // 0x803DEE24, name descriptive
+    atn::Color GetSkillAreaColor(const SkillEffect* effect);             // 0x803DF138, name descriptive
+    const wchar_t* GetSkillAreaText(const SkillEffect* effect);          // 0x803DF2DC, name descriptive, what it does with a character
+    void ResetFriends();                                                 // 0x803DF5B4, name descriptive, looks for the own side again
+    void UpdateFriends(int a);                                           // 0x803DF648, name descriptive, finds the characters of the own side
+    void ClearPlayerInfo();                                              // 0x803E0D4C, name descriptive, clears the status of the player
+    void ClearIcons();                                                   // 0x803E0D84, name descriptive, stops the icons
+    static void SetPlayerInfo(CharaTask* chara, PlayerInfo* info, int index);  // 0x803E0E10, name descriptive, writes the status of a character
+    void PlayOneshotIcon(int type, CharaTask* chara);                    // 0x803E2110, name descriptive, plays an icon next to a character
+    void fn_80151204(CharaTask* chara) { PlayOneshotIcon(1, chara); }    // 0x80151204, weak in the game
+    void DrawSkillCount(CharaTask* chara);                               // 0x803E2410, name descriptive, frames until a skill of an enemy
+    void DrawCountDown(int type, int time, atn::Vector3 position, int count, int a);  // 0x803E2A30, name descriptive, draws them
+    // 0x803E3050, name descriptive: adds a mark for a target.
+    void AddTargetLock(atn::Vector3 position, atn::Vector3 screenPosition, const atn::Vector2& scale, float distance);
+    void UpdateButtonHelp();                                             // 0x803E32EC, name descriptive, keeps the help of the last frame
     void ClearButtonHelp();                                              // 0x803E3384, name descriptive, takes over the button help and clears it
-    // 0x803E3468: writes a button help.
-    void fn_803E3468(atn::D2A_Task* task, atn::D2A_Task* arrow, Unk764* help, int a);
+    // 0x803E3468, name descriptive: writes a button help.
+    void SetButtonHelp(atn::D2A_Task* task, atn::D2A_Task* arrow, Unk764* help, int a);
     void OpenMessage(const GameMessage* message, int a, float time);     // 0x803E3BE8, name descriptive, opens the window for texts
-    void fn_803E3C78(const AccessPoint& point);                          // 0x803E3C78, adds a mark
-    void fn_803E4100();                                                  // 0x803E4100, clears the help of a reaction
-    void fn_803E41AC(CharaTask* chara);                                  // 0x803E41AC, starts the message of a new level
-    bool fn_803E43A4() const;                                            // 0x803E43A4, are there new skills
+    void AddAccessPoint(const AccessPoint& point);                       // 0x803E3C78, name descriptive, adds a mark
+    void ClearReaction();                                                // 0x803E4100, name descriptive, clears the help of a reaction
+    void StartLevelUp(CharaTask* chara);                                 // 0x803E41AC, name descriptive, starts the message of a new level
+    bool HasNewSkill() const;                                            // 0x803E43A4, name descriptive, are there new skills
     void fn_803E43B8(int a, int no);                                        // 0x803E43B8
     void fn_803E4434(int a, int);                                         // 0x803E4434
     void fn_803E4478();                                                  // 0x803E4478
-    void fn_803E44C4(int a, int name, int time);                         // 0x803E44C4, name of the place
-    void fn_803E4510();                                                  // 0x803E4510, hides it
-    void fn_803E454C();                                                  // 0x803E454C, clears everything
-    void fn_803E4950();                                                  // 0x803E4950, hides the message of an item
-    void fn_803E4978(const wchar_t* text);                               // 0x803E4978, shows a message
-    void fn_803E4A20(const db::SkillBase* item, const db::SkillBase* skill);      // 0x803E4A20, shows a message for them
+    void ShowPlaceName(int a, int name, int time);                       // 0x803E44C4, name descriptive, name of the place
+    void HidePlaceName();                                                // 0x803E4510, name descriptive, hides it
+    void ClearAll();                                                     // 0x803E454C, name descriptive, clears everything
+    void HideInfo();                                                     // 0x803E4950, name descriptive, hides the message of an item
+    void ShowInfo(const wchar_t* text);                                  // 0x803E4978, name descriptive, shows a message
+    void ShowSkillInfo(const db::SkillBase* item, const db::SkillBase* skill);  // 0x803E4A20, name descriptive, shows a message for them
     float fn_803E4A48() const;                                           // 0x803E4A48
-    // 0x803E4A5C: the enemies sorted by their distance to the player.
-    void fn_803E4A5C(atn::static_vector<CharaSortParam, 32>* list, bool (*filter)(CharaTask*));
-    static bool fn_803E4DD4(CharaTask* chara);                           // 0x803E4DD4, is it weakened
-    // 0x803E4E58 and 0x803E5200: mark for the hate of an enemy at a character.
-    void fn_803E4E58(atn::D3AnimeInstance* anime, CharaTask* chara, atn::Vector3* offset, int a);
-    void fn_803E5200(atn::D3AnimeInstance* anime, CharaTask* chara, const atn::Vector3* offset);
-    void fn_803E58CC();                                                  // 0x803E58CC, starts ui_music
-    void fn_803E58E4();                                                  // 0x803E58E4, starts arena_clear_xx
-    bool fn_803E5940() const;                                            // 0x803E5940, is it still there
-    void fn_803E598C(int type, int time, int skillId);                   // 0x803E598C, starts a message in the middle
+    // 0x803E4A5C, name descriptive: the enemies sorted by their distance to the player.
+    void SortEnemies(atn::static_vector<CharaSortParam, 32>* list, bool (*filter)(CharaTask*));
+    static bool IsWeakened(CharaTask* chara);  // 0x803E4DD4, name descriptive, is it weakened
+    // 0x803E4E58 (name descriptive) and 0x803E5200: mark for the hate of an enemy at a character.
+    void SetHateMark(atn::D3AnimeInstance* anime, CharaTask* chara, atn::Vector3* offset, int a);
+    void SetHateMarkPosition(atn::D3AnimeInstance* anime, CharaTask* chara, const atn::Vector3* offset);  // 0x803E5200, name descriptive
+    void StartMusicName();                                               // 0x803E58CC, name descriptive, starts ui_music
+    void StartArenaClear();                                              // 0x803E58E4, name descriptive, starts arena_clear_xx
+    bool IsArenaClear() const;                                           // 0x803E5940, name descriptive, is it still there
+    void StartCenterMessage(int type, int time, int skillId);            // 0x803E598C, name descriptive, starts a message in the middle
     void fn_803E5C60(CharaTask* chara);                                  // 0x803E5C60, starts ui_magic_3
     void StartItemGet(int itemId, int num, int a);                       // 0x803E5E64, message for a found item
-    void fn_803E627C(int town);                                          // 0x803E627C, loads the pictures of a town
-    void fn_803E63D0();                                                  // 0x803E63D0, releases them
-    int fn_803E644C();                                                   // 0x803E644C, are they still loading
-    void fn_803E64F0();                                                  // 0x803E64F0, stops them
-    void fn_803E656C();                                                  // 0x803E656C, opens them
-    void fn_803E65F8();                                                  // 0x803E65F8, closes them
-    void fn_803E668C();                                                  // 0x803E668C, updates them
-    void fn_803E6850(const CharaTask* chara, int count, int max, int a);  // 0x803E6850, adds a counter
-    void fn_803E6890(CharaTask* chara, const db::SkillBase* skill);      // 0x803E6890, adds the message of a skill
-    void fn_803E6ADC(const atn::Vector3& a, const atn::Vector3& b);      // 0x803E6ADC, starts ui_aspect_event
-    void fn_803E6BB4(CharaTask* chara);                                  // 0x803E6BB4, stores the target of the player
-    void fn_803E6BF0(CharaTask* chara, int value);                       // 0x803E6BF0, adds the number of a healing
-    bool fn_803E6C88(const CharaTask* chara) const;                      // 0x803E6C88, is there one
+    void LoadTownPictures(int town);                                     // 0x803E627C, name descriptive, loads the pictures of a town
+    void ReleaseTownPictures();                                          // 0x803E63D0, name descriptive, releases them
+    int IsLoadingTownPictures();                                         // 0x803E644C, name descriptive, are they still loading
+    void StopTownPictures();                                             // 0x803E64F0, name descriptive, stops them
+    void OpenTownPictures();                                             // 0x803E656C, name descriptive, opens them
+    void CloseTownPictures();                                            // 0x803E65F8, name descriptive, closes them
+    void UpdateTownPictures();                                           // 0x803E668C, name descriptive, updates them
+    void AddBarrierCount(const CharaTask* chara, int count, int max, int a);  // 0x803E6850, name descriptive, adds a counter
+    void AddDiffuseMessage(CharaTask* chara, const db::SkillBase* skill);  // 0x803E6890, name descriptive, adds the message of a skill
+    void StartAspectEvent(const atn::Vector3& a, const atn::Vector3& b);  // 0x803E6ADC, name descriptive, starts ui_aspect_event
+    void SetPlayerTarget(CharaTask* chara);                              // 0x803E6BB4, name descriptive, stores the target of the player
+    void AddEnemyHeal(CharaTask* chara, int value);                      // 0x803E6BF0, name descriptive, adds the number of a healing
+    bool HasEnemyHeal(const CharaTask* chara) const;                     // 0x803E6C88, name descriptive, is there one
 
     // Index in mReplay, layouts of the view of the battlefield. The names follow the files.
     enum {
@@ -577,7 +577,7 @@ public:
     atn::Color mFrFreezeB;                                    // +0x26F8
     atn::Color mFrForestB;                                    // +0x2708
     atn::Color mFrHolyB;                                      // +0x2718
-    atn::Color mUnk2728;                                      // +0x2728, colours of fn_803E2A30
+    atn::Color mUnk2728;                                      // +0x2728, colours of DrawCountDown
     atn::Color mUnk2738;                                      // +0x2738
     atn::Color mUnk2748;                                      // +0x2748
     atn::Color mUnk2758;                                      // +0x2758

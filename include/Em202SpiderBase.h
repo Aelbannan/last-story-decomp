@@ -34,18 +34,18 @@ public:
     virtual void StartAppear(const atn::Vector3& a, const atn::Vector3& b);  // slot 30 0x802844E0
     virtual void vfunc57();                               // slot 57 0x80286B78
 
-    void fn_802847CC();                             // moves the spider
-    void fn_80284CC8();                             // chooses the next action
-    void fn_80285064();                             // mode 8, needle
-    void fn_802857B4();                             // mode 9, turn
-    void fn_80285B7C();                             // mode 10, approach
-    void fn_80285FA0();                             // mode 11, keeps the distance
-    void fn_802868A0();                             // mode 12, escape
-    void fn_80286CB0(CharaTask* target);            // starts mode 7
-    void fn_8028702C(CharaTask* target);            // starts mode 8
+    void UpdateMove();                              // 0x802847CC, name descriptive: moves the spider
+    void SelectAction();                            // 0x80284CC8, name descriptive: chooses the next action
+    void UpdateNeedle();                            // 0x80285064, name descriptive: mode 8, needle
+    void UpdateTurn();                              // 0x802857B4, name descriptive: mode 9, turn
+    void UpdateApproach();                          // 0x80285B7C, name descriptive: mode 10, approach
+    void UpdateKeepDistance();                      // 0x80285FA0, name descriptive: mode 11, keeps the distance
+    void UpdateEscape();                            // 0x802868A0, name descriptive: mode 12, escape
+    void StartTackle(CharaTask* target);            // 0x80286CB0, name descriptive: starts mode 7
+    void StartNeedle(CharaTask* target);            // 0x8028702C, name descriptive: starts mode 8
     int StartTurn(CharaTask* target, int mode);     // 0x80287400, name descriptive: starts mode 9 unless the target is in front; returns whether
-    void fn_80287788();                             // starts mode 2, dead
-    void fn_802878EC(CharaTask* target);            // starts mode 12
+    void StartDeath();                              // 0x80287788, name descriptive: starts mode 2, dead
+    void StartEscape(CharaTask* target);            // 0x802878EC, name descriptive: starts mode 12
 
     // Always inlined; the names are descriptive.
     int GetNeedleWaitFrame() const;

@@ -201,7 +201,7 @@ void CosEditProtector::fn_801D80BC() {
         case 1: {
             int slot = mSelectCursor == 0 ? 0 : 1;
             const ArmsParam* weapon = GetEquippedWeapon(GetEditChara()->GetPlayerType(), slot);
-            fn_801E7D78(mEquipSelect, weapon, 1);
+            SetWeaponSkills(mEquipSelect, weapon, 1);
             const db::Item* item = db::GetItem(GetItemIdByWeapon(weapon));
             if (item != 0) {
                 lbl_8087F580->SetHelp(item->mHelp, 0);
@@ -212,7 +212,7 @@ void CosEditProtector::fn_801D80BC() {
         case 3: {
             int category = mSelectCursor == 2 ? 0 : 1;
             const EquipParam* armor = GetEquippedArmor(GetEditChara()->GetPlayerType(), category);
-            fn_801E7EA8(mEquipSelect, armor, 1);
+            SetArmorSkills(mEquipSelect, armor, 1);
             const db::Item* item = db::GetItem(db::GetItemIdByArmor(armor));
             if (item != 0) {
                 lbl_8087F580->SetHelp(item->mHelp, 0);
@@ -220,7 +220,7 @@ void CosEditProtector::fn_801D80BC() {
             break;
         }
         default:
-            fn_801E7EA8(mEquipSelect, 0, 1);
+            SetArmorSkills(mEquipSelect, 0, 1);
             break;
     }
 
@@ -236,7 +236,7 @@ void CosEditProtector::fn_801D80BC() {
             int slot = mSelectCursor == 0 ? 0 : 1;
             int playerType = GetEditChara()->GetPlayerType();
             const ArmsParam* weapon = GetEquippedWeapon(playerType, slot);
-            fn_801E07A4(playerType, slot);
+            ListWeapons(playerType, slot);
             if (!mWeaponItems.empty()) {
                 if (weapon == 0) {
                     PlaySystemSe(11);
@@ -280,7 +280,7 @@ void CosEditProtector::fn_801D80BC() {
         }
     } else {
         int old = mCursor;
-        fn_80510D68(1, 3);
+        MoveCursorVertical(1, 3);
         if (old != mCursor) {
             mSelectCursor = mCursor;
         }
@@ -292,7 +292,7 @@ void CosEditProtector::fn_801D8560() {
     if (mArmorItems[mSlot].size() != 0 && mCursor < (int)mArmorItems[mSlot].size()) {
         ArmorItem* item = &mArmorItems[mSlot][mCursor];
         if (item != 0) {
-            fn_801E7EA8(mEquipSelect, item->mArmor, 1);
+            SetArmorSkills(mEquipSelect, item->mArmor, 1);
             const db::Item* param = db::GetItem(db::GetItemIdByArmor(item->mArmor));
             if (param != 0) {
                 lbl_8087F580->SetHelp(param->mHelp, 0);
@@ -328,12 +328,12 @@ void CosEditProtector::fn_801D8560() {
                     const wchar_t* format = lbl_8087F1E4->GetText(274);
                     wchar_t text[256];
                     atn::swprintf(text, format, table->mName, db::GetItem(db::GetItemIdByArmor(armor))->mName);
-                    MenuCommonTask::GetInstance()->fn_804A4300(text);
+                    MenuCommonTask::GetInstance()->SetWarningMessage(text);
                     return;
                 }
                 int otherType = db::GetPlayerTypeFromCharaId(item->mCharaId);
                 Inventory::Equipment& current = Inventory::Order()->GetEquipment(playerType);
-                CharaTask* other = mCampTask->fn_80530388(otherType).mChara;
+                CharaTask* other = mCampTask->GetMemberByType(otherType).mChara;
                 ArmorItem old;
                 old.mArmor = armor;
                 old.mCategory = mSlot;
@@ -356,8 +356,8 @@ void CosEditProtector::fn_801D8560() {
                 changed = EquipArmor(playerType, chara, item, 1, 1);
             }
             if (changed) {
-                fn_801DD26C(playerType);
-                fn_801E6EF0(GetEditChara()->GetPlayerType(), mSlot, mCursor, mTop, 0);
+                ListArmors(playerType);
+                SetCursorToEquipArmor(GetEditChara()->GetPlayerType(), mSlot, mCursor, mTop, 0);
                 fn_801E6714();
             }
             PlaySystemSe(13);
@@ -375,7 +375,7 @@ void CosEditProtector::fn_801D8560() {
         if (mArmorItems[mSlot].size() != 0) {
             item = mArmorItems[mSlot][mCursor];
         }
-        fn_801DD26C(GetEditChara()->GetPlayerType());
+        ListArmors(GetEditChara()->GetPlayerType());
         SelectArmor(item, mSlot, mCursor, mTop);
         fn_801E6714();
     } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_12) && mArmorItems[mSlot].size() != 0) {
@@ -385,12 +385,12 @@ void CosEditProtector::fn_801D8560() {
         if (mArmorItems[mSlot].size() != 0) {
             item = mArmorItems[mSlot][mCursor];
         }
-        fn_801DD26C(GetEditChara()->GetPlayerType());
+        ListArmors(GetEditChara()->GetPlayerType());
         SelectArmor(item, mSlot, mCursor, mTop);
         fn_801E6714();
     } else {
         int old = mCursor;
-        fn_804A4494(&mCursor, &mTop, mItemNum, mRowNum, 1, 3);
+        MoveListCursor(&mCursor, &mTop, mItemNum, mRowNum, 1, 3);
         if (old != mCursor) {
             fn_801E6714();
         }
@@ -402,7 +402,7 @@ void CosEditProtector::fn_801D8CC4() {
     if (mWeaponItems.size() != 0 && mCursor < (int)mWeaponItems.size()) {
         const WeaponItem& item = mWeaponItems[mCursor];
         const ArmsParam* weapon = db::GetWeaponByItemId(item.mItemId);
-        fn_801E7D78(mEquipSelect, weapon, item.mLostIndex < 0);
+        SetWeaponSkills(mEquipSelect, weapon, item.mLostIndex < 0);
         const db::Item* param = db::GetItem(GetItemIdByWeapon(weapon));
         if (param != 0) {
             lbl_8087F580->SetHelp(param->mHelp, 0);
@@ -411,7 +411,7 @@ void CosEditProtector::fn_801D8CC4() {
 
     atn::Pad* pad = atn::Pad::instance_;
     if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
-        if (!fn_801D5420(GetEditChara()->GetPlayerType(), mSlot)) {
+        if (!CanChangeWeapon(GetEditChara()->GetPlayerType(), mSlot)) {
             PlaySystemSe(11);
             MenuCommonTask::GetInstance()->OpenMessage(GetMenuText(1, 273));
             return;
@@ -425,19 +425,19 @@ void CosEditProtector::fn_801D8CC4() {
                 const ArmsParam* weapon = GetEquippedWeapon(playerType, mSlot);
                 if (!item.mCanEquip) {
                     PlaySystemSe(11);
-                    if (!fn_801D5420(db::GetPlayerTypeFromCharaId(item.mCharaId), item.mSlot)) {
+                    if (!CanChangeWeapon(db::GetPlayerTypeFromCharaId(item.mCharaId), item.mSlot)) {
                         MenuCommonTask::GetInstance()->OpenMessage(lbl_8087F1E4->GetText(273));
                     } else {
                         const db::CharaIdTable* table = db::GetCharaIdTableFromCharaId(item.mCharaId);
                         const wchar_t* format = lbl_8087F1E4->GetText(274);
                         wchar_t text[256];
                         atn::swprintf(text, format, table->mName, db::GetItem(GetItemIdByWeapon(weapon))->mName);
-                        MenuCommonTask::GetInstance()->fn_804A4300(text);
+                        MenuCommonTask::GetInstance()->SetWarningMessage(text);
                     }
                     return;
                 }
                 int otherType = db::GetPlayerTypeFromCharaId(item.mCharaId);
-                CharaTask* other = mCampTask->fn_80530388(otherType).mChara;
+                CharaTask* other = mCampTask->GetMemberByType(otherType).mChara;
                 WeaponItem old;
                 old.mWeapon = weapon;
                 old.mItemId = GetItemIdByWeapon(weapon);
@@ -451,8 +451,8 @@ void CosEditProtector::fn_801D8CC4() {
                 changed = EquipWeapon(playerType, chara, &item, mSlot, 1, 1);
             }
             if (changed) {
-                fn_801E07A4(playerType, mSlot);
-                fn_801E6FC8(playerType, mSlot, mCursor, mTop, 0);
+                ListWeapons(playerType, mSlot);
+                SetCursorToEquipWeapon(playerType, mSlot, mCursor, mTop, 0);
                 fn_801E6B10();
             }
             PlaySystemSe(13);
@@ -470,8 +470,8 @@ void CosEditProtector::fn_801D8CC4() {
         if (mWeaponItems.size() != 0) {
             item = mWeaponItems[mCursor];
         }
-        fn_801E07A4(GetEditChara()->GetPlayerType(), mSlot);
-        fn_801E7098(item, mSlot, mCursor, mTop);
+        ListWeapons(GetEditChara()->GetPlayerType(), mSlot);
+        SetCursorToWeapon(item, mSlot, mCursor, mTop);
         fn_801E6B10();
     } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_12) && mWeaponItems.size() != 0) {
         PlaySystemSe(18);
@@ -480,12 +480,12 @@ void CosEditProtector::fn_801D8CC4() {
         if (mWeaponItems.size() != 0) {
             item = mWeaponItems[mCursor];
         }
-        fn_801E07A4(GetEditChara()->GetPlayerType(), mSlot);
-        fn_801E7098(item, mSlot, mCursor, mTop);
+        ListWeapons(GetEditChara()->GetPlayerType(), mSlot);
+        SetCursorToWeapon(item, mSlot, mCursor, mTop);
         fn_801E6B10();
     } else {
         int old = mCursor;
-        fn_804A4494(&mCursor, &mTop, mItemNum, mRowNum, 1, 3);
+        MoveListCursor(&mCursor, &mTop, mItemNum, mRowNum, 1, 3);
         if (old != mCursor) {
             fn_801E6B10();
         }
@@ -511,7 +511,7 @@ void CosEditProtector::fn_801D924C() {
         VFunc11(0);
     } else {
         int old = mCursor;
-        fn_80510D68(1, 3);
+        MoveCursorVertical(1, 3);
         if (old != mCursor) {
             mBestCursor = mCursor;
         }
@@ -522,16 +522,16 @@ void CosEditProtector::fn_801D924C() {
 void CosEditProtector::fn_801D9388() {
     int playerType = GetEditChara()->mUnk4C;
     CharaTask* chara = GetEditChara()->mUnk48;
-    fn_801DD26C(playerType);
-    if (fn_801D5420(playerType, 0)) {
-        fn_801DCF60(playerType, chara, 0, 1);
+    ListArmors(playerType);
+    if (CanChangeWeapon(playerType, 0)) {
+        EquipBestWeapon(playerType, chara, 0, 1);
     }
     if (playerType == 3) {
-        fn_801DCF60(playerType, chara, 1, 1);
+        EquipBestWeapon(playerType, chara, 1, 1);
     }
-    EquipArmor(playerType, chara, fn_801DCE88(playerType, 0, 1), 1, 1);
+    EquipArmor(playerType, chara, FindBestArmor(playerType, 0, 1), 1, 1);
     if (!IsWearingDress(playerType)) {
-        EquipArmor(playerType, chara, fn_801DCE88(playerType, 1, 1), 1, 1);
+        EquipArmor(playerType, chara, FindBestArmor(playerType, 1, 1), 1, 1);
     }
     VFunc11(0);
 }
@@ -551,7 +551,7 @@ void CosEditProtector::fn_801D94D0() {
                 if (j == 1 && member.mPlayerType != 3) {
                     continue;
                 }
-                if (fn_801D5420(member.mPlayerType, j)) {
+                if (CanChangeWeapon(member.mPlayerType, j)) {
                     int id = GetItemIdByWeapon(GetEquippedWeapon(member.mPlayerType, j));
                     if (id > 0) {
                         Inventory::instance_->AddItem(id, 1, 1, 0, 0, 0, 0);
@@ -588,11 +588,11 @@ void CosEditProtector::fn_801D94D0() {
             const NewCampTask::Member* member = mUnk1C30[i];
             int playerType = member->GetPlayerType();
             CharaTask* chara = member->GetChara();
-            if (fn_801D5420(playerType, 0)) {
-                fn_801DCF60(playerType, chara, 0, 0);
+            if (CanChangeWeapon(playerType, 0)) {
+                EquipBestWeapon(playerType, chara, 0, 0);
             }
             if (playerType == 3) {
-                fn_801DCF60(playerType, chara, 1, 0);
+                EquipBestWeapon(playerType, chara, 1, 0);
             }
             if (member->mPlayerType == mBestPlayerType) {
                 mDoneMembers.insert(mDoneMembers.begin(), member);
@@ -688,8 +688,8 @@ void CosEditProtector::fn_801D94D0() {
                     }
                     if (index >= 0 && current >= 0 && index != current) {
                         if (mBestPlayerType == 1 || mBestPlayerType == 3 || mBestPlayerType == 5) {
-                            fn_801DD26C(mBestPlayerType);
-                            ArmorItem* best = fn_801DCE88(mBestPlayerType, 0, 0);
+                            ListArmors(mBestPlayerType);
+                            ArmorItem* best = FindBestArmor(mBestPlayerType, 0, 0);
                             if (best != 0 && best->mNumber == item->mNumber) {
                                 index = current;
                             }
@@ -714,8 +714,8 @@ void CosEditProtector::fn_801D94D0() {
                     }
                     if (index >= 0 && current >= 0 && index != current) {
                         if (mBestPlayerType == 0 || mBestPlayerType == 2 || mBestPlayerType == 4 || mBestPlayerType == 6) {
-                            fn_801DD26C(mBestPlayerType);
-                            ArmorItem* best = fn_801DCE88(mBestPlayerType, 0, 0);
+                            ListArmors(mBestPlayerType);
+                            ArmorItem* best = FindBestArmor(mBestPlayerType, 0, 0);
                             if (best != 0 && best->mNumber == item->mNumber) {
                                 index = current;
                             }
@@ -730,11 +730,11 @@ void CosEditProtector::fn_801D94D0() {
                     int playerType = found->mPlayerType;
                     if (playerType == mBestPlayerType) {
                         CharaTask* chara = found->GetChara();
-                        if (fn_801D5420(playerType, 0)) {
-                            fn_801DCF60(playerType, chara, 0, 0);
+                        if (CanChangeWeapon(playerType, 0)) {
+                            EquipBestWeapon(playerType, chara, 0, 0);
                         }
                         if (playerType == 3) {
-                            fn_801DCF60(playerType, chara, 1, 0);
+                            EquipBestWeapon(playerType, chara, 1, 0);
                         }
                         mDoneMembers.push_back(found);
                     } else {
@@ -746,18 +746,18 @@ void CosEditProtector::fn_801D94D0() {
             }
         }
         const NewCampTask::Member* member = mRestMembers[0];
-        fn_801DD26C(member->mPlayerType);
+        ListArmors(member->mPlayerType);
         int playerType = member->GetPlayerType();
         CharaTask* chara = member->GetChara();
-        if (fn_801D5420(playerType, 0)) {
-            fn_801DCF60(playerType, chara, 0, 0);
+        if (CanChangeWeapon(playerType, 0)) {
+            EquipBestWeapon(playerType, chara, 0, 0);
         }
         if (playerType == 3) {
-            fn_801DCF60(playerType, chara, 1, 0);
+            EquipBestWeapon(playerType, chara, 1, 0);
         }
-        EquipArmor(playerType, chara, fn_801DCE88(playerType, 0, 0), 0, 1);
+        EquipArmor(playerType, chara, FindBestArmor(playerType, 0, 0), 0, 1);
         if (!IsWearingDress(playerType)) {
-            EquipArmor(playerType, chara, fn_801DCE88(playerType, 1, 0), 0, 1);
+            EquipArmor(playerType, chara, FindBestArmor(playerType, 1, 0), 0, 1);
         }
         mDoneMembers.push_back(member);
         mRestMembers.erase(mRestMembers.begin());
@@ -777,15 +777,15 @@ int CosEditProtector::EquipArmor(int playerType, CharaTask* chara, const ArmorIt
         }
         int wasDress = slot == 0 && db::IsArmorDress(db::GetEquipParam(0, equipment.mArmor[0].mNumber));
         int isDress = slot == 0 && db::IsArmorDress(db::GetEquipParam(0, item->mNumber));
-        fn_801DC8C8(playerType, slot, item->mNumber);
+        SetEquipArmor(playerType, slot, item->mNumber);
         if (slot == 0) {
-            fn_801DC8C8(playerType, 2, item->mNumber);
+            SetEquipArmor(playerType, 2, item->mNumber);
         } else if (slot == 1) {
-            fn_801DC8C8(playerType, 3, item->mNumber);
+            SetEquipArmor(playerType, 3, item->mNumber);
         }
         if (isDress) {
-            fn_801DC8C8(playerType, 1, item->mNumber);
-            fn_801DC8C8(playerType, 3, item->mNumber);
+            SetEquipArmor(playerType, 1, item->mNumber);
+            SetEquipArmor(playerType, 3, item->mNumber);
         }
         if (giveBack) {
             const EquipParam* armor = GetEquippedArmor(playerType, slot);
@@ -810,19 +810,19 @@ int CosEditProtector::EquipArmor(int playerType, CharaTask* chara, const ArmorIt
             Inventory::Order()->SubItem(db::GetItemIdByArmor(armor), 1);
         }
         CharaStatus& status = Inventory::instance_->mStatus[playerType];
-        fn_801CEA98(playerType, chara, slot, item->mNumber, -1, 0, isDress ? 0 : status.fn_801347C8(slot), 14);
+        DressProtector(playerType, chara, slot, item->mNumber, -1, 0, isDress ? 0 : status.fn_801347C8(slot), 14);
         if (slot == 0) {
-            fn_801CEA98(playerType, chara, 2, item->mNumber, -1, 0, isDress ? 0 : status.fn_801347C8(2), 14);
+            DressProtector(playerType, chara, 2, item->mNumber, -1, 0, isDress ? 0 : status.fn_801347C8(2), 14);
         } else if (slot == 1) {
-            fn_801CEA98(playerType, chara, 3, item->mNumber, -1, 0, isDress ? 0 : status.fn_801347C8(3), 14);
+            DressProtector(playerType, chara, 3, item->mNumber, -1, 0, isDress ? 0 : status.fn_801347C8(3), 14);
         }
         if (isDress) {
-            fn_801CEA98(playerType, chara, 1, item->mNumber, -1, 0, 0, 14);
-            fn_801CEA98(playerType, chara, 3, item->mNumber, -1, 0, isDress ? 0 : status.fn_801347C8(3), 14);
+            DressProtector(playerType, chara, 1, item->mNumber, -1, 0, 0, 14);
+            DressProtector(playerType, chara, 3, item->mNumber, -1, 0, isDress ? 0 : status.fn_801347C8(3), 14);
         }
         if (wasDress && !isDress) {
-            fn_801DD26C(playerType);
-            EquipArmor(playerType, chara, fn_801DCE88(playerType, 1, 0), 0, 1);
+            ListArmors(playerType);
+            EquipArmor(playerType, chara, FindBestArmor(playerType, 1, 0), 0, 1);
         }
         return 1;
     }
@@ -830,7 +830,7 @@ int CosEditProtector::EquipArmor(int playerType, CharaTask* chara, const ArmorIt
 }
 
 // 0x801DC8C8
-void CosEditProtector::fn_801DC8C8(int playerType, int category, int number) {
+void CosEditProtector::SetEquipArmor(int playerType, int category, int number) {
     Inventory::Equipment& equipment = Inventory::Order()->GetEquipment(playerType);
     int oldNumber = equipment.mArmor[category].mNumber;
     const EquipParam* oldArmor = db::GetEquipParam(category, oldNumber);
@@ -850,8 +850,8 @@ void CosEditProtector::fn_801DC8C8(int playerType, int category, int number) {
 }
 
 // 0x801DC9A4
-const EquipParam* CosEditProtector::fn_801DC9A4(const PlayerPriority* priority, const EquipParam* a,
-                                                const EquipParam* b) {
+const EquipParam* CosEditProtector::GetBetterArmor(const PlayerPriority* priority, const EquipParam* a,
+                                                   const EquipParam* b) {
     if (priority == 0) {
         return a;
     }
@@ -937,7 +937,8 @@ const EquipParam* CosEditProtector::fn_801DC9A4(const PlayerPriority* priority, 
 }
 
 // 0x801DCBA8
-const ArmsParam* CosEditProtector::fn_801DCBA8(const PlayerPriority* priority, const ArmsParam* a, const ArmsParam* b) {
+const ArmsParam* CosEditProtector::GetBetterWeapon(const PlayerPriority* priority, const ArmsParam* a,
+                                                   const ArmsParam* b) {
     if (priority == 0) {
         return a;
     }
@@ -1023,20 +1024,20 @@ const ArmsParam* CosEditProtector::fn_801DCBA8(const PlayerPriority* priority, c
 }
 
 // 0x801DCDAC
-CosEditBase::WeaponItem* CosEditProtector::fn_801DCDAC(int playerType, int slot, int useCurrent) {
-    const PlayerPriority* priority = fn_80218BC4(playerType);
+CosEditBase::WeaponItem* CosEditProtector::FindBestWeapon(int playerType, int slot, int useCurrent) {
+    const PlayerPriority* priority = GetWeaponPriority(playerType);
     const ArmsParam* best = GetEquippedWeapon(playerType, slot);
     WeaponItem* result = 0;
     if (!useCurrent) {
         best = 0;
     }
-    fn_801E07A4(playerType, slot);
+    ListWeapons(playerType, slot);
     unsigned int num = mWeaponItems.size();
     for (unsigned int i = 0; i < num; i++) {
         WeaponItem* item = &mWeaponItems[i];
         if (item->mCharaId < 0) {
             const ArmsParam* weapon = db::GetWeaponByItemId(item->mItemId);
-            if (fn_801DCBA8(priority, best, weapon) == weapon) {
+            if (GetBetterWeapon(priority, best, weapon) == weapon) {
                 best = weapon;
                 result = item;
             }
@@ -1046,9 +1047,9 @@ CosEditBase::WeaponItem* CosEditProtector::fn_801DCDAC(int playerType, int slot,
 }
 
 // 0x801DCE88
-CosEditProtector::ArmorItem* CosEditProtector::fn_801DCE88(int playerType, int category, int useCurrent) {
+CosEditProtector::ArmorItem* CosEditProtector::FindBestArmor(int playerType, int category, int useCurrent) {
     const EquipParam* armor;
-    const PlayerPriority* priority = fn_80218BB4(playerType);
+    const PlayerPriority* priority = GetProtectorPriority(playerType);
     ArmorItem* result = 0;
     const EquipParam* best = GetEquippedArmor(playerType, category);
     if (!useCurrent) {
@@ -1059,7 +1060,7 @@ CosEditProtector::ArmorItem* CosEditProtector::fn_801DCE88(int playerType, int c
         ArmorItem* item = &mArmorItems[category][i];
         if (item->mCharaId < 0 && item->mCanEquip) {
             armor = item->mArmor;
-            if (fn_801DC9A4(priority, best, armor) == armor) {
+            if (GetBetterArmor(priority, best, armor) == armor) {
                 best = armor;
                 result = item;
             }
@@ -1069,8 +1070,8 @@ CosEditProtector::ArmorItem* CosEditProtector::fn_801DCE88(int playerType, int c
 }
 
 // 0x801DCF60
-void CosEditProtector::fn_801DCF60(int playerType, CharaTask* chara, int slot, int useCurrent) {
-    WeaponItem* item = fn_801DCDAC(playerType, slot, useCurrent);
+void CosEditProtector::EquipBestWeapon(int playerType, CharaTask* chara, int slot, int useCurrent) {
+    WeaponItem* item = FindBestWeapon(playerType, slot, useCurrent);
     if (item != 0) {
         EquipWeapon(playerType, chara, item, slot, useCurrent, 1);
     }
@@ -1082,12 +1083,12 @@ void CosEditProtector::fn_801DCF60(int playerType, CharaTask* chara, int slot, i
                     continue;
                 }
                 const ArmsParam* weapon = GetEquippedWeapon(member->mPlayerType, j);
-                if (fn_80206D18(weapon, playerType, slot)) {
-                    WeaponItem* other = fn_801DCDAC(member->mPlayerType, j, 0);
+                if (CanEquipWeapon(weapon, playerType, slot)) {
+                    WeaponItem* other = FindBestWeapon(member->mPlayerType, j, 0);
                     if (other == 0) {
-                        other = fn_801DD12C(member, j);
+                        other = SwapWeapon(member, j);
                     }
-                    if (other != 0 && fn_80206D18(weapon, playerType, slot)) {
+                    if (other != 0 && CanEquipWeapon(weapon, playerType, slot)) {
                         WeaponItem entry;
                         entry.mWeapon = weapon;
                         entry.mItemId = GetItemIdByWeapon(weapon);
@@ -1106,7 +1107,7 @@ void CosEditProtector::fn_801DCF60(int playerType, CharaTask* chara, int slot, i
 }
 
 // 0x801DD12C
-CosEditBase::WeaponItem* CosEditProtector::fn_801DD12C(const NewCampTask::Member* member, int slot) {
+CosEditBase::WeaponItem* CosEditProtector::SwapWeapon(const NewCampTask::Member* member, int slot) {
     for (int i = mDoneMembers.size() - 1; i >= 0; i--) {
         const NewCampTask::Member* other = mDoneMembers[i];
         if (member == other) {
@@ -1117,8 +1118,8 @@ CosEditBase::WeaponItem* CosEditProtector::fn_801DD12C(const NewCampTask::Member
                 continue;
             }
             const ArmsParam* weapon = GetEquippedWeapon(other->mPlayerType, j);
-            if (fn_80206D18(weapon, member->mPlayerType, slot)) {
-                WeaponItem* item = fn_801DCDAC(other->mPlayerType, j, 0);
+            if (CanEquipWeapon(weapon, member->mPlayerType, slot)) {
+                WeaponItem* item = FindBestWeapon(other->mPlayerType, j, 0);
                 if (item != 0) {
                     mSwapWeaponItem.mWeapon = weapon;
                     mSwapWeaponItem.mItemId = GetItemIdByWeapon(weapon);
@@ -1137,7 +1138,7 @@ CosEditBase::WeaponItem* CosEditProtector::fn_801DD12C(const NewCampTask::Member
 }
 
 // 0x801DD26C
-void CosEditProtector::fn_801DD26C(int playerType) {
+void CosEditProtector::ListArmors(int playerType) {
     std::vector<ArmorItem> equipped[2];
     for (int i = 0; i < 2; i++) {
         mArmorItems[i].clear();
@@ -1157,7 +1158,7 @@ void CosEditProtector::fn_801DD26C(int playerType) {
                 entry.mCharaId = charaId;
                 entry.mArmor = armor;
                 entry.mCanEquip = 0;
-                if (fn_8020F0AC(armor, playerType) && fn_8020F0AC(current, member.mPlayerType)) {
+                if (CanEquipArmor(armor, playerType) && CanEquipArmor(current, member.mPlayerType)) {
                     entry.mCanEquip = 1;
                 }
                 equipped[category].push_back(entry);
@@ -1177,7 +1178,7 @@ void CosEditProtector::fn_801DD26C(int playerType) {
                 if (armor->mCategory == 1 && db::IsArmorDress(armor)) {
                     continue;
                 }
-                if (!fn_8020F0AC(armor, playerType)) {
+                if (!CanEquipArmor(armor, playerType)) {
                     continue;
                 }
                 int known = 0;
@@ -1245,7 +1246,7 @@ void CosEditProtector::fn_801DD26C(int playerType) {
 }
 
 // 0x801E07A4
-void CosEditProtector::fn_801E07A4(int playerType, int slot) {
+void CosEditProtector::ListWeapons(int playerType, int slot) {
     WeaponItem entry;
     mWeaponItems.clear();
     mEquippedWeaponItems.clear();
@@ -1262,7 +1263,7 @@ void CosEditProtector::fn_801E07A4(int playerType, int slot) {
             entry.mSlot = j;
             entry.mCharaId = db::GetCharaIdFromPlayerType(member.mPlayerType);
             entry.mCanEquip = 0;
-            if (fn_80206D18(weapon, playerType, slot) && fn_80206D18(current, member.mPlayerType, j)) {
+            if (CanEquipWeapon(weapon, playerType, slot) && CanEquipWeapon(current, member.mPlayerType, j)) {
                 entry.mCanEquip = 1;
                 entry.mSlot = j;
             }
@@ -1278,7 +1279,7 @@ void CosEditProtector::fn_801E07A4(int playerType, int slot) {
             continue;
         }
         const ArmsParam* weapon = db::GetWeaponByItemId(item->mId);
-        if (weapon == 0 || !fn_80206D18(weapon, playerType, slot)) {
+        if (weapon == 0 || !CanEquipWeapon(weapon, playerType, slot)) {
             continue;
         }
         int known = 0;
@@ -1335,7 +1336,7 @@ void CosEditProtector::fn_801E6714() {
     Inventory::Equipment& equipment = Inventory::Order()->GetEquipment(playerType);
     if (mBoards[0].mBase != 0) {
         atn::D2A_Task* task = mBoards[0].mBase->GetModel();
-        fn_801D4E74(GetEditChara()->mUnk4C, task, mSelectCursor);
+        SetEquipItem(GetEditChara()->mUnk4C, task, mSelectCursor);
     }
     for (int i = 0; i < mRowNum; i++) {
         atn::D2A_TaskInstanceBase<32, 8>* task = mBoards[0].mLines[i]->GetModel();
@@ -1348,7 +1349,7 @@ void CosEditProtector::fn_801E6714() {
             }
             int id = db::GetItemIdByArmor(line.mArmor);
             const db::Item* item = db::GetItem(id);
-            int cell = Inventory::instance_->fn_80444B64(id);
+            int cell = Inventory::instance_->GetIconCell(id);
             atn::Vector4 faceUv(1.0f, 1.0f, 1.0f, 1.0f);
             atn::Vector4 iconUv = Inventory::instance_->GetIconUv(cell);
             if (item != 0) {
@@ -1394,7 +1395,7 @@ void CosEditProtector::fn_801E6B10() {
     }
     if (mBoards[0].mBase != 0) {
         atn::D2A_Task* task = mBoards[0].mBase->GetModel();
-        fn_801D4E74(GetEditChara()->GetPlayerType(), task, mSelectCursor);
+        SetEquipItem(GetEditChara()->GetPlayerType(), task, mSelectCursor);
     }
     int playerType = GetEditChara()->GetPlayerType();
     for (int i = 0; i < mRowNum; i++) {
@@ -1410,7 +1411,7 @@ void CosEditProtector::fn_801E6B10() {
                     cell = Inventory::instance_->GetIconCell(item);
                     task->SetVariableString("item01", item->mName);
                 } else {
-                    cell = Inventory::instance_->fn_80444C48();
+                    cell = Inventory::instance_->GetUnknownIconCell();
                     int text = weapon->mKind + 235;
                     task->SetVariableString("item01", lbl_8087F1E4->GetText(text));
                 }
@@ -1447,7 +1448,7 @@ void CosEditProtector::fn_801E6B10() {
 }
 
 // 0x801E6EF0
-void CosEditProtector::fn_801E6EF0(int playerType, int category, int& cursor, int& top, int reset) {
+void CosEditProtector::SetCursorToEquipArmor(int playerType, int category, int& cursor, int& top, int reset) {
     int charaId = db::GetCharaIdFromPlayerType(playerType);
     for (int i = 0; i < (int)mArmorItems[category].size(); i++) {
         const ArmorItem& line = mArmorItems[category][i];
@@ -1471,7 +1472,7 @@ void CosEditProtector::fn_801E6EF0(int playerType, int category, int& cursor, in
     }
 }
 
-// The armor version of fn_801E7098, inlined in both places. The name is descriptive. The order of the weak functions
+// The armor version of SetCursorToWeapon, inlined in both places. The name is descriptive. The order of the weak functions
 // after 0x801D8560 shows that it is defined later in the file.
 void CosEditProtector::SelectArmor(const ArmorItem& item, int category, int& cursor, int& top) {
     int row = cursor - top;
@@ -1489,7 +1490,7 @@ void CosEditProtector::SelectArmor(const ArmorItem& item, int category, int& cur
 }
 
 // 0x801E6FC8
-void CosEditProtector::fn_801E6FC8(int playerType, int slot, int& cursor, int& top, int reset) {
+void CosEditProtector::SetCursorToEquipWeapon(int playerType, int slot, int& cursor, int& top, int reset) {
     int charaId = db::GetCharaIdFromPlayerType(playerType);
     for (int i = 0; i < (int)mWeaponItems.size(); i++) {
         const WeaponItem& line = mWeaponItems[i];
@@ -1513,7 +1514,7 @@ void CosEditProtector::fn_801E6FC8(int playerType, int slot, int& cursor, int& t
 }
 
 // 0x801E7098
-void CosEditProtector::fn_801E7098(const WeaponItem& item, int slot, int& cursor, int& top) {
+void CosEditProtector::SetCursorToWeapon(const WeaponItem& item, int slot, int& cursor, int& top) {
     int row = cursor - top;
     for (int i = 0; i < (int)mWeaponItems.size(); i++) {
         const WeaponItem& line = mWeaponItems[i];
@@ -1532,7 +1533,7 @@ void CosEditProtector::fn_801E7098(const WeaponItem& item, int slot, int& cursor
 }
 
 // 0x801E714C
-void CosEditProtector::fn_801E714C(int playerType, atn::D2A_Task* task) {
+void CosEditProtector::SetEquipNames(int playerType, atn::D2A_Task* task) {
     if (task != 0) {
         Inventory::Equipment& equipment = Inventory::Order()->GetEquipment(playerType);
         int cell;
@@ -1568,7 +1569,7 @@ void CosEditProtector::fn_801E714C(int playerType, atn::D2A_Task* task) {
         const db::Item* upItem = db::GetItem(id);
         if (armor != 0 && upItem != 0) {
             task->GetVars().SetVariableString("protector01", upItem->mName);
-            cell = Inventory::instance_->fn_80444B64(id);
+            cell = Inventory::instance_->GetIconCell(id);
             uv = Inventory::instance_->GetIconUv(cell);
             task->SetVariableUv("upIconUv", uv);
         } else {
@@ -1585,7 +1586,7 @@ void CosEditProtector::fn_801E714C(int playerType, atn::D2A_Task* task) {
         const db::Item* lowItem = db::GetItem(id);
         if (lower != 0 && lowItem != 0) {
             task->GetVars().SetVariableString("protector02", lowItem->mName);
-            cell = Inventory::instance_->fn_80444B64(id);
+            cell = Inventory::instance_->GetIconCell(id);
             uv = Inventory::instance_->GetIconUv(cell);
             task->SetVariableUv("lowIconUv", uv);
         } else {
@@ -1597,13 +1598,13 @@ void CosEditProtector::fn_801E714C(int playerType, atn::D2A_Task* task) {
 }
 
 // 0x801E75F8
-void CosEditProtector::fn_801E75F8(int playerType, CharaStatus* status, int, LayoutPart* part) {
+void CosEditProtector::SetStatusParams(int playerType, CharaStatus* status, int, LayoutPart* part) {
     if (part == 0 || part->mAnime == 0 || part->mAnime->GetModel() == 0) {
         return;
     }
     atn::D2A_Task* task = part->mAnime->GetModel();
     Inventory::Equipment& equipment = Inventory::Order()->GetEquipment(playerType);
-    CharaParamBase param = status->fn_80134800(playerType, 0, 0, 0, 0, 0, 0);
+    CharaParamBase param = status->CalcEquipParam(playerType, 0, 0, 0, 0, 0, 0);
     int values[5];
     values[0] = (int)param.mAtk;
     values[1] = (int)param.mDef;
@@ -1628,7 +1629,7 @@ void CosEditProtector::fn_801E75F8(int playerType, CharaStatus* status, int, Lay
                     category = 1;
                     number = item->mNumber;
                 } else if (db::IsArmorDress(db::GetEquipParam(mSlot, equipment.mArmor[mSlot].mNumber))) {
-                    const ArmorItem* best = fn_801DCE88(playerType, 1, 0);
+                    const ArmorItem* best = FindBestArmor(playerType, 1, 0);
                     if (best != 0) {
                         kind = 2;
                         category = 1;
@@ -1636,7 +1637,7 @@ void CosEditProtector::fn_801E75F8(int playerType, CharaStatus* status, int, Lay
                     }
                 }
             }
-            CharaParamBase next = status->fn_80134800(playerType, 2, mSlot, item->mNumber, kind, category, number);
+            CharaParamBase next = status->CalcEquipParam(playerType, 2, mSlot, item->mNumber, kind, category, number);
             diffs[0] = (int)next.mAtk - (int)param.mAtk;
             diffs[1] = (int)next.mDef - (int)param.mDef;
             diffs[2] = 0;
@@ -1652,7 +1653,7 @@ void CosEditProtector::fn_801E75F8(int playerType, CharaStatus* status, int, Lay
             weapon = db::GetWeaponByItemId(mWeaponItems[mCursor].mItemId);
         }
         if (weapon != 0) {
-            CharaParamBase next = status->fn_80134800(playerType, 1, mSlot, weapon->mNumber, 0, 0, 0);
+            CharaParamBase next = status->CalcEquipParam(playerType, 1, mSlot, weapon->mNumber, 0, 0, 0);
             diffs[0] = (int)next.mAtk - (int)param.mAtk;
             diffs[1] = (int)next.mDef - (int)param.mDef;
             diffs[2] = 0;
@@ -1665,13 +1666,13 @@ void CosEditProtector::fn_801E75F8(int playerType, CharaStatus* status, int, Lay
     }
     for (int i = 0; i < 5; i++) {
         char name[64];
-        sprintf(name, "%sparam", fn_80117200(i));
+        sprintf(name, "%sparam", GetStatusParamName(i));
         task->SetVInt(name, values[i], 0);
         char arrow[64];
         char subColor[64];
-        sprintf(arrow, "%supdw_disp", fn_80117200(i));
-        sprintf(name, "%scol", fn_80117200(i));
-        sprintf(subColor, "%scolSub", fn_80117200(i));
+        sprintf(arrow, "%supdw_disp", GetStatusParamName(i));
+        sprintf(name, "%scol", GetStatusParamName(i));
+        sprintf(subColor, "%scolSub", GetStatusParamName(i));
         if (diffs[i] > 0) {
             task->SetVariableFloat(arrow, 1.0f);
             task->SetVColorRGB(name, lbl_807C7898.r, lbl_807C7898.g, lbl_807C7898.b);
@@ -1693,7 +1694,7 @@ void CosEditProtector::fn_801E75F8(int playerType, CharaStatus* status, int, Lay
         mWeaponStatusUp[i]->SetVisible(0);
         mWeaponStatusDown[i]->SetVisible(0);
         char name[64];
-        sprintf(name, "%supdw_pos", fn_80117200(i));
+        sprintf(name, "%supdw_pos", GetStatusParamName(i));
         atn::D2ARect rect = task->GetRect(name);
         atn::D3Anime* anime = 0;
         if (diffs[i] > 0) {
@@ -1711,7 +1712,7 @@ void CosEditProtector::fn_801E75F8(int playerType, CharaStatus* status, int, Lay
 }
 
 // 0x801E7D78
-void CosEditProtector::fn_801E7D78(atn::D3Anime* anime, const ArmsParam* weapon, int known) {
+void CosEditProtector::SetWeaponSkills(atn::D3Anime* anime, const ArmsParam* weapon, int known) {
     if (anime == 0 || anime->GetModel() == 0) {
         return;
     }
@@ -1725,7 +1726,7 @@ void CosEditProtector::fn_801E7D78(atn::D3Anime* anime, const ArmsParam* weapon,
             wcscpy(text[i], L"?????");
         } else {
             const db::wp::SP* skill = &weapon->mSPs[i];
-            if (skill == 0 || !fn_8021C6A4(text[i], skill)) {
+            if (skill == 0 || !MakeSpText(text[i], skill)) {
                 wcscpy(text[i], L"-----");
             }
         }
@@ -1736,7 +1737,7 @@ void CosEditProtector::fn_801E7D78(atn::D3Anime* anime, const ArmsParam* weapon,
 }
 
 // 0x801E7EA8
-void CosEditProtector::fn_801E7EA8(atn::D3Anime* anime, const EquipParam* armor, int known) {
+void CosEditProtector::SetArmorSkills(atn::D3Anime* anime, const EquipParam* armor, int known) {
     if (anime == 0 || anime->GetModel() == 0) {
         return;
     }
@@ -1750,7 +1751,7 @@ void CosEditProtector::fn_801E7EA8(atn::D3Anime* anime, const EquipParam* armor,
             wcscpy(text[i], L"?????");
         } else {
             const db::wp::SP* skill = &armor->mSPs[i];
-            if (skill == 0 || !fn_8021C6A4(text[i], skill)) {
+            if (skill == 0 || !MakeSpText(text[i], skill)) {
                 wcscpy(text[i], L"-----");
             }
         }

@@ -101,8 +101,8 @@ public:
     virtual void Draw();
     virtual void Render(RenderManager* renderManager);  // 0x80239D1C
 
-    // 0x80239794: creates the lists for drawing, see 0x80234A8C.
-    static void fn_80239794(int stripNum, int modelNum, int screenNum, int vertexNum);
+    // 0x80239794, name descriptive: creates the lists for drawing, see 0x80234A8C.
+    static void CreateDrawLists(int stripNum, int modelNum, int screenNum, int vertexNum);
     // 0x80239798: creates the instance if there is none.
     static EffectManager* SetTask(atn::Task* parent, int emitterNum, int particleNum, int efpNum, int efpInfoNum);
 
@@ -114,18 +114,18 @@ public:
     void UpdateEfpInfo(const void* key, int group, int arg2);          // 0x8023AE34, all without a key
     void UpdateEff();                                                  // 0x80239C14
     void fn_80239C20();                                                // 0x80239C20
-    void fn_8023A1F4(const void* key, int group, const Vector3* speed);  // 0x8023A1F4, sets the speed
-    void fn_8023A2A8(const EffFile* eff);                              // 0x8023A2A8, ends the effects of a file
-    void fn_8023A340(const EfpFile* efp);                              // 0x8023A340, the same
-    void fn_8023A5A8(int clearEfp);                                    // 0x8023A5A8, ends all effects
+    void GroupSetSpeed(const void* key, int group, const Vector3* speed);  // 0x8023A1F4, name descriptive, sets the speed
+    void StopFile(const EffFile* eff);                                 // 0x8023A2A8, name descriptive, ends the effects of a file
+    void StopFile(const EfpFile* efp);                                 // 0x8023A340, name descriptive, the same
+    void StopAll(int clearEfp);                                        // 0x8023A5A8, name descriptive, ends all effects
     void fn_8023A60C(int arg0);                                        // 0x8023A60C
     void fn_8023A664(int arg0);                                        // 0x8023A664
-    void fn_8023A678(unsigned int trailNum);                           // 0x8023A678
-    void fn_8023B71C(unsigned int id);                                 // 0x8023B71C
-    unsigned int fn_8023B724(const EffectManagerCallback::Param& param);  // 0x8023B724, repeats a recorded call
-    void fn_8023A184(const void* key, int group, const Color* color);   // 0x8023A184, sets the color
-    void fn_8023A108(const void* key, int group, int count);            // 0x8023A108
-    void fn_8023A254(const void* key, int group, float speed);          // 0x8023A254
+    void CreateTrails(unsigned int trailNum);                          // 0x8023A678, name descriptive
+    void SetEffectId(unsigned int id);                                 // 0x8023B71C, name descriptive
+    unsigned int PlayParam(const EffectManagerCallback::Param& param);  // 0x8023B724, name descriptive, repeats a recorded call
+    void GroupSetColor(const void* key, int group, const Color* color);  // 0x8023A184, name descriptive, sets the color
+    void GroupSkip(const void* key, int group, int count);              // 0x8023A108, name descriptive
+    void GroupSetStepScale(const void* key, int group, float speed);    // 0x8023A254, name descriptive
     void fn_8023A614(int group);                                        // 0x8023A614
     unsigned int PlayEx(const EffFile* eff, int arg1, int arg2, const void* arg3, const Vector3* position,
                         const Vector3* rotation, float scale, const Color* color, unsigned int arg8,

@@ -66,7 +66,7 @@ ControlPushedDown::ControlPushedDown(CharaTask* owner, const atn::Vector3& direc
     mOwner->mCtrlModeSub = 0x44;
     mOwner->SetCrouch(0);
     if (mOwner->mHide) {
-        mOwner->fn_801539E0();
+        mOwner->EndHide();
     }
     mOwner->ClearUpperRandomMotion();
     atn::Model& model = mOwner->mModel;
@@ -273,7 +273,7 @@ ControlOttotto::ControlOttotto(CharaTask* owner, const atn::Vector3& direction, 
     mOwner->mCtrlModeSub = 0x61;
     mOwner->SetCrouch(0);
     if (mOwner->mHide) {
-        mOwner->fn_801539E0();
+        mOwner->EndHide();
     }
     if (mOwner->GetGuard()) {
         mOwner->SetGuard(0);
@@ -330,7 +330,7 @@ ControlPushedAvoid::ControlPushedAvoid(CharaTask* owner, const atn::Vector3& dir
     mOwner->mCtrlModeSub = 0x45;
     mOwner->SetCrouch(0);
     if (mOwner->mHide) {
-        mOwner->fn_801539E0();
+        mOwner->EndHide();
     }
     mOwner->ClearUpperRandomMotion();
     atn::Model& model = mOwner->mModel;
@@ -388,7 +388,7 @@ int ControlPushedAvoid::VFunc01() {
             segment.mEnd = mUnk14;
             segment.mStart.y += 5.0f;
             segment.mEnd.y += 5.0f;
-            if (!atn::fn_80053BD0(0, segment, mUnk34->mColliCapsule.mShape)) {
+            if (!atn::HitSegmentCapsule(0, segment, mUnk34->mColliCapsule.mShape)) {
                 model.SetMotion(0, mOwner->mBaseMotions[1], 0.0f, 1, 0, 0.1f, 1);
                 model.mActiveSetNum = 1;
                 model.SetMotionSpeed(0, 2.0f);

@@ -62,21 +62,21 @@ public:
     void CalcMatrixStack(NodeCallback callback) { ModelBase::CalcMatrixStack(mMotionBuffers.GetData(), callback); }
 
     void LoadMotion(int motionNo, const char* name);  // 0x80097A88
-    void fn_80097A20(int motionNo);                   // 0x80097A20: releases it
+    void ReleaseMotion(int motionNo);                 // 0x80097A20, name descriptive: releases it
     void CopyMotion(int motionNo, Motion& motion);    // 0x80097A9C: shares a motion that is already loaded
     int GetMotionMax() const { return mMotions.size(); }  // size of mMotions, signed at 0x80097B34; name descriptive
     int GetMotionNum() const;                         // 0x80097B34: number of loaded motions
-    void fn_80097D9C(const Model* model);             // 0x80097D9C: copies the motion buffers of equal nodes
-    void fn_80098698();                               // 0x80098698: only moves the motions on
-    // 0x80098C90: calculates a node and what hangs from it
-    void fn_80098C90(int nodeNo, int siblings, int overwrite, const ModelChunk* chunk, MotionSet* set, const int* remap);
-    void fn_80098DD8(int step);                       // 0x80098DD8: motion of the upper body, mMotionSets[3]
-    void fn_800991D0(int step);                       // 0x800991D0: motions of single nodes, the last two sets
+    void CopyMotionBuffers(const Model* model);       // 0x80097D9C, name descriptive: copies the motion buffers of equal nodes
+    void AdvanceMotion();                             // 0x80098698, name descriptive: only moves the motions on
+    // 0x80098C90, name descriptive: calculates a node and what hangs from it
+    void UpdateMotionNode(int nodeNo, int siblings, int overwrite, const ModelChunk* chunk, MotionSet* set, const int* remap);
+    void UpdateUpperBodyMotion(int step);             // 0x80098DD8, name descriptive: motion of the upper body, mMotionSets[3]
+    void UpdateNodeMotions(int step);                 // 0x800991D0, name descriptive: motions of single nodes, the last two sets
     void SetHipsOffset(const char* nodeName, float offset, const char* motionName);  // 0x80099E9C
 
-    void fn_800973C0(CsvTab& csv);                    // 0x800973C0: adds a bone
-    void fn_80097510();                               // 0x80097510: resets the bones
-    void fn_8009757C();                               // 0x8009757C: moves the bones
+    void AddPBone(CsvTab& csv);                       // 0x800973C0, name descriptive: adds a bone
+    void ResetPBones();                               // 0x80097510, name descriptive: resets the bones
+    void UpdatePBones();                              // 0x8009757C, name descriptive: moves the bones
     void SetPBoneForce(Vector3& direction, float a, float b, int time);  // 0x80097750
     // Starts a motion in one of the sets.
     void SetMotion(int set, int motionNo, float frame, int loop, int force, float blendSpeed, int arg6);  // 0x80097C08

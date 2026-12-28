@@ -47,11 +47,11 @@ public:
         }
     }
 
-    bool fn_8050CDD4(OSThreadFunc function, int priority);  // 0x8050CDD4: creates the thread
-    int fn_8050CEA0();                                      // 0x8050CEA0: ends it
-    int fn_8050CF18();                                      // 0x8050CF18
-    int fn_8050CF20(int command, SessionArgument* arg);     // 0x8050CF20: starts a command
-    void fn_8050CF94();                                     // 0x8050CF94: cancels the current one
+    bool Create(OSThreadFunc function, int priority);       // 0x8050CDD4, name descriptive: creates the thread
+    int Terminate();                                        // 0x8050CEA0, name descriptive: ends it
+    int IsTerminated();                                     // 0x8050CF18, name descriptive
+    int StartCommand(int command, SessionArgument* arg);    // 0x8050CF20, name descriptive: starts a command
+    void CancelCommand();                                   // 0x8050CF94, name descriptive: cancels the current one
 
     int GetIdle() const { return mIdle; }        // 0x804D24AC
     int GetCommand() const { return mCommand; }  // 0x804D621C
@@ -73,11 +73,11 @@ class Profiler {
 public:
     Profiler();  // 0x8050E680
 
-    void fn_8050E6D0(int interval);  // 0x8050E6D0: sets the length of a measurement in milliseconds
-    void fn_8050E6F8();              // 0x8050E6F8: starts the next measurement when it is time
-    // 0x8050E7E0: value for the text "up=%.2f Kb/s". The unit is 0 for the value itself, 1 for ticks, 2 for milliseconds
+    void SetInterval(int interval);  // 0x8050E6D0, name descriptive: sets the length of a measurement in milliseconds
+    void Update();                   // 0x8050E6F8, name descriptive: starts the next measurement when it is time
+    // 0x8050E7E0, name descriptive: value for the text "up=%.2f Kb/s". The unit is 0 for the value itself, 1 for ticks, 2 for milliseconds
     // and 3 for seconds.
-    float fn_8050E7E0(float value, int unit) const;
+    float GetRate(float value, int unit) const;
 
     // Inlined in 0x8050AA70 and 0x8050AA9C, the names are descriptive.
     void AddSent(int size) {
@@ -171,33 +171,33 @@ struct UserData {
         int mUnk08[2];
     };
     UserData();
-    int fn_8050E998();        // 0x8050E998: creates new data, returns 1
-    int fn_8050EAE8();        // 0x8050EAE8: has the account changed
+    int Create();             // 0x8050E998, name descriptive: creates new data, returns 1
+    int IsDirty();            // 0x8050EAE8, name descriptive: has the account changed
     int UpdateCheckSum();     // 0x8050EAEC, name descriptive: sets mVersion and the checksum, returns 1
-    int fn_8050EB30() const;  // 0x8050EB30: 1 if the checksum is wrong
-    int fn_8050EB8C();        // 0x8050EB8C: asks for the own friend key, 0 if there is none
-    int fn_8050EBCC(u64 key, int save);             // 0x8050EBCC: adds a friend, the reason of a failure is in mError
-    int fn_8050EF18(int no, int save);              // 0x8050EF18: deletes a friend, 0 if it is not possible
-    void fn_8050EFD0(const wchar_t* name, int save);  // 0x8050EFD0: changes the own name
-    void fn_8050F19C();                             // 0x8050F19C: sends the own name to the server
-    // 0x8050F2F4: name of the state of a friend
-    const wchar_t* fn_8050F2F4(const DWCAccount* account, char* status, int* state) const;
-    int fn_8050F408() const;                        // 0x8050F408: first unused number, -1 if all are used
-    bool IsFriendListFull() { return fn_8050F408() == -1; }  // inlined in 0x804B79F4, the name is descriptive
-    std::wstring fn_8050F468() const;               // 0x8050F468: own friend key as text
-    static std::wstring fn_8050F474(u64 key);       // 0x8050F474: friend key as text
+    int IsBroken() const;     // 0x8050EB30, name descriptive: 1 if the checksum is wrong
+    int CreateFriendKey();    // 0x8050EB8C, name descriptive: asks for the own friend key, 0 if there is none
+    int AddFriend(u64 key, int save);               // 0x8050EBCC, name descriptive: adds a friend, the reason of a failure is in mError
+    int DeleteFriend(int no, int save);             // 0x8050EF18, name descriptive: deletes a friend, 0 if it is not possible
+    void SetName(const wchar_t* name, int save);  // 0x8050EFD0, name descriptive: changes the own name
+    void SendName();  // 0x8050F19C, name descriptive: sends the own name to the server
+    // 0x8050F2F4, name descriptive: name of the state of a friend
+    const wchar_t* GetFriendStatusName(const DWCAccount* account, char* status, int* state) const;
+    int FindFreeFriend() const;  // 0x8050F408, name descriptive: first unused number, -1 if all are used
+    bool IsFriendListFull() { return FindFreeFriend() == -1; }  // inlined in 0x804B79F4, the name is descriptive
+    std::wstring GetFriendKeyText() const;          // 0x8050F468, name descriptive: own friend key as text
+    static std::wstring MakeFriendKeyText(u64 key);  // 0x8050F474, name descriptive: friend key as text
     // Only those that have accepted for the kind 1.
-    int fn_8050F5AC(unsigned int kind);             // 0x8050F5AC: first friend, -1 if there is none
-    int fn_8050F668(unsigned int kind);             // 0x8050F668: next friend
-    const wchar_t* fn_8050F728(int no) const;       // 0x8050F728: name of a friend
-    void fn_8050F738(int no, const wchar_t* name);  // 0x8050F738
-    int fn_8050F758(int no) const;                  // 0x8050F758: profile of a friend on the server
-    u64 fn_8050F768(int no) const;                  // 0x8050F768: friend key
-    int fn_8050F7DC(int no) const;                  // 0x8050F7DC: state of a friend, 0 when it is offline
-    const wchar_t* fn_8050F85C(int no, char* status, int* state) const;  // 0x8050F85C: see 0x8050F2F4
-    bool fn_8050F86C(int no) const;                 // 0x8050F86C: whether the friend has accepted
+    int GetFirstFriend(unsigned int kind);          // 0x8050F5AC, name descriptive: first friend, -1 if there is none
+    int GetNextFriend(unsigned int kind);           // 0x8050F668, name descriptive: next friend
+    const wchar_t* GetFriendName(int no) const;     // 0x8050F728, name descriptive: name of a friend
+    void SetFriendName(int no, const wchar_t* name);  // 0x8050F738, name descriptive
+    int GetFriendProfileId(int no) const;           // 0x8050F758, name descriptive: profile of a friend on the server
+    u64 GetFriendKey(int no) const;                 // 0x8050F768, name descriptive: friend key
+    int GetFriendState(int no) const;               // 0x8050F7DC, name descriptive: state of a friend, 0 when it is offline
+    const wchar_t* GetFriendStatus(int no, char* status, int* state) const;  // 0x8050F85C, name descriptive: see 0x8050F2F4
+    bool IsFriendAccepted(int no) const;            // 0x8050F86C, name descriptive: whether the friend has accepted
     int fn_8050F8A4(int no) const;                  // 0x8050F8A4
-    const char* fn_8050F8B4(int no) const;          // 0x8050F8B4: name of a key for the search
+    const char* GetKeyName(int no) const;           // 0x8050F8B4, name descriptive: name of a key for the search
     void fn_8050F8C8(unsigned int start);           // 0x8050F8C8
 
     // Inlined in the functions above.
@@ -375,32 +375,32 @@ public:
         return 0;
     }
 
-    int fn_80508DA0(const Callbacks* callbacks);  // 0x80508DA0: starts the SDK
-    int fn_80508FB0();                            // 0x80508FB0: starts the network
-    int fn_80509300();                            // 0x80509300: update of every frame
-    void fn_80509A8C();                           // 0x80509A8C
-    void fn_80509A94();                           // 0x80509A94
-    int fn_80509A9C();                            // 0x80509A9C: logs in
-    int fn_80509AFC();                            // 0x80509AFC: logs out
+    int StartSDK(const Callbacks* callbacks);     // 0x80508DA0, name descriptive: starts the SDK
+    int StartNetwork();                           // 0x80508FB0, name descriptive: starts the network
+    int Update();                                 // 0x80509300, name descriptive: update of every frame
+    void Lock();                                  // 0x80509A8C, name descriptive
+    void Unlock();                                // 0x80509A94, name descriptive
+    int Login();                                  // 0x80509A9C, name descriptive: logs in
+    int Logout();                                 // 0x80509AFC, name descriptive: logs out
     int fn_80509B24(s64 value);
-    int fn_80509B50(s64 value);  // 0x80509B50: starts the game
-    int fn_80509C8C();                              // 0x80509C8C: ends the game
-    int fn_80509CB0();                              // 0x80509CB0: leaves the session
-    int fn_80509DA4();                              // 0x80509DA4: closes the connection
-    void fn_80509F0C();                             // 0x80509F0C: forgets the last error
+    int StartGame(s64 value);  // 0x80509B50, name descriptive: starts the game
+    int EndGame();                                  // 0x80509C8C, name descriptive: ends the game
+    int LeaveSession();                             // 0x80509CB0, name descriptive: leaves the session
+    int CloseConnection();                          // 0x80509DA4, name descriptive: closes the connection
+    void ClearError();                              // 0x80509F0C, name descriptive: forgets the last error
     int fn_80509F4C();
-    int fn_8050A104();          // 0x8050A104: searches a session
-    int fn_8050A3D4(int send);  // 0x8050A3D4: opens the session for others
-    int fn_8050A4E4(int send);  // 0x8050A4E4: closes it
+    int SearchSession();        // 0x8050A104, name descriptive: searches a session
+    int OpenSession(int send);  // 0x8050A3D4, name descriptive: opens the session for others
+    int CloseSession(int send);  // 0x8050A4E4, name descriptive: closes it
     void fn_8050A5F0();
     int fn_8050A638(int arg1);
     void fn_8050AB5C(int error, int profile);
-    int fn_8050B7F0(const unsigned char* data, int size, unsigned char id, int reliable);  // 0x8050B7F0: sends
-    const char* fn_8050B96C(int state) const;                          // 0x8050B96C: name of a state
-    int fn_8050BAC8();                                                 // 0x8050BAC8: 0 if a player has changed
-    int fn_8050BDC8();                                                 // 0x8050BDC8: tells the others who this is
+    int Send(const unsigned char* data, int size, unsigned char id, int reliable);  // 0x8050B7F0, name descriptive: sends
+    const char* GetStateName(int state) const;                         // 0x8050B96C, name descriptive: name of a state
+    int UpdatePlayers();                                               // 0x8050BAC8, name descriptive: 0 if a player has changed
+    int SendPlayerInfo();                                              // 0x8050BDC8, name descriptive: tells the others who this is
     int fn_8050C0B8() const;
-    int fn_8050C12C(int* value);  // 0x8050C12C: takes the last error
+    int PopError(int* value);  // 0x8050C12C, name descriptive: takes the last error
 
     // Handlers of messages.
     static void fn_8050A730(unsigned int index, const Player* player);
@@ -415,21 +415,21 @@ public:
     static void fn_8050AAD4(int id, u8* data, int size);
     static void fn_8050AAE0(int error, BOOL isLocal, BOOL isServer, u8 id, int index, void* param);
     static void fn_8050AAE4(int error, int profile, void* param);
-    static void fn_8050ADA8(int index, void* param);
-    static void fn_8050ADF4(int deletedIndex, int sourceIndex, void* param);
-    static void fn_8050AE40(int error, BOOL changed, void* param);
-    static void fn_8050B01C(u8 id, void* param);
-    static void fn_8050B1A8(int index, u8 status, const char* statusString, void* param);
-    static void fn_8050B1AC(int error, int closed, void* param);
-    static void fn_8050B1E0(int latency, u8 id, void* param);
-    static void fn_8050B228(int error, BOOL cancel, BOOL self, BOOL isServer, int index, void* param);
+    static void OnSetFriend(int index, void* param);  // 0x8050ADA8, name descriptive
+    static void OnDeleteFriend(int deletedIndex, int sourceIndex, void* param);  // 0x8050ADF4, name descriptive
+    static void OnUpdateServers(int error, BOOL changed, void* param);  // 0x8050AE40, name descriptive
+    static void OnRecvTimeout(u8 id, void* param);  // 0x8050B01C, name descriptive
+    static void OnFriendStatus(int index, u8 status, const char* statusString, void* param);  // 0x8050B1A8, name descriptive
+    static void OnSuspendMatch(int error, int closed, void* param);  // 0x8050B1AC, name descriptive
+    static void OnPing(int latency, u8 id, void* param);  // 0x8050B1E0, name descriptive
+    static void OnConnect(int error, BOOL cancel, BOOL self, BOOL isServer, int index, void* param);  // 0x8050B228, name descriptive
     static void fn_8050B65C(int error);
-    static void fn_8050B674(int index, void* param);
-    static int fn_8050B760(int index, void* param);
+    static void OnNewClient(int index, void* param);  // 0x8050B674, name descriptive
+    static int OnEvalPlayer(int index, void* param);  // 0x8050B760, name descriptive
     static int fn_8050B780(u8* data, void* param);
-    static int fn_8050BA6C(unsigned char** ids);
-    bool fn_8050C16C() const;  // 0x8050C16C: has the service an error
-    static int fn_8050CFCC();  // main function of the thread, an OSThreadFunc that ignores its argument
+    static int GetIdList(unsigned char** ids);  // 0x8050BA6C, name descriptive
+    bool HasServiceError() const;  // 0x8050C16C, name descriptive: has the service an error
+    static int ThreadMain();   // 0x8050CFCC, name descriptive: main function of the thread, an OSThreadFunc that ignores its argument
 
     // The names are descriptive.
     int GetFrame() const { return mFrame; }
@@ -451,10 +451,10 @@ public:
     int GetUnkBE80() const { return mErrors.size(); }            // number of errors
     int GetUnkBECC() const { return mLastErrorType; }            // 0x804D5FE4
     // Rates in bytes for the debug text, inlined in 0x804F8468.
-    float GetUpRate() const { return mProfiler.fn_8050E7E0(mProfiler.mSent.mLast, 3); }
-    float GetUpRateMax() const { return mProfiler.fn_8050E7E0(mProfiler.mSent.mMax, 3); }
-    float GetDownRate() const { return mProfiler.fn_8050E7E0(mProfiler.mReceived.mLast, 3); }
-    float GetDownRateMax() const { return mProfiler.fn_8050E7E0(mProfiler.mReceived.mMax, 3); }
+    float GetUpRate() const { return mProfiler.GetRate(mProfiler.mSent.mLast, 3); }
+    float GetUpRateMax() const { return mProfiler.GetRate(mProfiler.mSent.mMax, 3); }
+    float GetDownRate() const { return mProfiler.GetRate(mProfiler.mReceived.mLast, 3); }
+    float GetDownRateMax() const { return mProfiler.GetRate(mProfiler.mReceived.mMax, 3); }
     int IsDebugConnection() const { return mTimeoutDisabled; }   // inlined in 0x804F7F58
     void ClearUnkBE80() { mErrors.clear(); }                     // 0x804D5FF0
     void SetUnkC(int a) { mUnk000C = a; }                        // 0x804D6164
@@ -507,7 +507,7 @@ public:
             return 0;
         }
         unsigned char* ids;
-        if (fn_8050BA6C(&ids) > index) {
+        if (GetIdList(&ids) > index) {
             return ids[index];
         }
         return 0xFF;
@@ -519,7 +519,7 @@ public:
             return 0;
         }
         unsigned char* ids;
-        int count = fn_8050BA6C(&ids);
+        int count = GetIdList(&ids);
         for (int i = 0; i < count; i++) {
             if (id == ids[i]) {
                 return i;
@@ -684,16 +684,16 @@ public:
 
     static_vector<Entry, 65>& GetEntries() { return mEntries; }  // inlined in 0x804AF520
 
-    int fn_8050C1DC(const UserData* data);                                  // 0x8050C1DC: starts, the argument is not used
-    int fn_8050C2F8();                                                      // 0x8050C2F8: update, 0 after an error
-    int fn_8050C7F4();                                                      // 0x8050C7F4: ends
-    int fn_8050C844(unsigned int kind);                                     // 0x8050C844: may be asked again
-    int fn_8050C89C(int category, int arg2, int arg3, Callback callback);   // 0x8050C89C
-    int fn_8050C9D8(int category, int num, int arg3, Callback callback);    // 0x8050C9D8
-    int fn_8050CB28(int category, int num, int arg3, Callback callback);    // 0x8050CB28: with the friends
+    int Start(const UserData* data);                                        // 0x8050C1DC, name descriptive: starts, the argument is not used
+    int Update();                                                           // 0x8050C2F8, name descriptive: update, 0 after an error
+    int End();                                                              // 0x8050C7F4, name descriptive: ends
+    int CanRequest(unsigned int kind);                                      // 0x8050C844, name descriptive: may be asked again
+    int RequestTop(int category, int arg2, int arg3, Callback callback);    // 0x8050C89C, name descriptive
+    int RequestNear(int category, int num, int arg3, Callback callback);    // 0x8050C9D8, name descriptive
+    int RequestFriends(int category, int num, int arg3, Callback callback);  // 0x8050CB28, name descriptive: with the friends
     // Inlined in 0x8050CCD4, the name is descriptive: keeps the score until the player is known.
     int Authenticate(int category, int score, const wchar_t* name, int size);
-    int fn_8050CCD4(int category, int score, const wchar_t* name, int size);  // 0x8050CCD4: sends a score
+    int SendScore(int category, int score, const wchar_t* name, int size);  // 0x8050CCD4, name descriptive: sends a score
     int fn_8050CDAC();                                                      // 0x8050CDAC
 
     void Abort();

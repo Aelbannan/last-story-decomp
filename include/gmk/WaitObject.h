@@ -100,11 +100,11 @@ private:
     // Weak, one instance for each of the three managers: 0x8041B28C, 0x8041B4D8 and 0x8041B724. Is a character in front
     // of the object and near it?
     template <typename T>
-    bool fn_8041B28C(CharaManager<T>* manager, const Trigger& row) const;
+    bool IsCharaNear(CharaManager<T>* manager, const Trigger& row) const;  // 0x8041B28C, name descriptive
 
     // Moves the collision to the model. Inlined in Slot8 and LoopExecute; the name is descriptive.
     void UpdateCollision();
-    int fn_8041AAC0();  // number of the row whose condition is true, -1 if there is none
+    int FindActiveRow();  // 0x8041AAC0, name descriptive: number of the row whose condition is true, -1 if there is none
 
     atn::Model mModel;                             // +0xF4
     boost::scoped_ptr<atn::ColliObject> mColli;    // +0x4C4

@@ -32,15 +32,15 @@ public:
     virtual void Update(int arg0, int arg1, int arg2, int arg3);
     virtual void GetGridPos(const ColliVec* vec);
 
-    void fn_800575BC(const Vector3& position, const Vector3& rotation, const Vector3& halfSize);  // 0x800575BC
-    void fn_800577D8();  // 0x800577D8: makes the triangles from the box
-    void fn_80057A78(ColliTriangle* triangle, const Vector3& vertex0, const Vector3& vertex1,
-                     const Vector3& vertex2);  // 0x80057A78
+    void SetBox(const Vector3& position, const Vector3& rotation, const Vector3& halfSize);  // 0x800575BC, name descriptive
+    void CreateTriangles();  // 0x800577D8, name descriptive: makes the triangles from the box
+    void SetTriangle(ColliTriangle* triangle, const Vector3& vertex0, const Vector3& vertex1,
+                     const Vector3& vertex2);  // 0x80057A78, name descriptive
 
     // Inlined in 0x803F8324; the name is descriptive.
     void SetBound(const ColliBoxBound& bound) {
         mBound = bound;
-        fn_800577D8();
+        CreateTriangles();
     }
     // Inlined in 0x8042C780; the name is descriptive.
     const ColliBoxBound& GetBound() const { return mBound; }

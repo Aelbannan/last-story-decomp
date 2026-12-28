@@ -72,28 +72,28 @@ private:
     DrainEffect* FindUnusedDrain();
     atn::Vector3 GetCenter() const;
 
-    // The names are unknown. Functions of an action are called while mActionMode has that number.
-    void fn_80454D4C();                         // updates the second model
-    void fn_80454F08();                         // moves the model
-    void fn_8045531C();                         // color of the light
-    void fn_80455638();                         // takes HP from the players
-    void fn_80455D80();                         // starts the effect of the shield
-    void fn_80455E20();                         // chooses the target
-    void fn_80455F2C();                         // starts the next action
+    // The names are unknown or descriptive. Functions of an action are called while mActionMode has that number.
+    void UpdateSecondModel();                   // 0x80454D4C, name descriptive: updates the second model
+    void UpdateMove();                          // 0x80454F08, name descriptive: moves the model
+    void UpdateLightColor();                    // 0x8045531C, name descriptive: color of the light
+    void UpdateDrain();                         // 0x80455638, name descriptive: takes HP from the players
+    void StartShieldEffect();                   // 0x80455D80, name descriptive: starts the effect of the shield
+    void SelectTarget();                        // 0x80455E20, name descriptive: chooses the target
+    void StartNextAction();                     // 0x80455F2C, name descriptive: starts the next action
     void UpdateFilter();                        // inlined in Draw, the name is descriptive
-    void fn_804560A4();                         // updates the collision
-    void fn_8045617C();                         // other actions
-    void fn_80456194();                         // action 6
-    void fn_804562E4();                         // action 7
-    void fn_80456DB8();                         // action 8
-    void fn_80456E1C(CharaTask* target);        // starts action 6
-    void fn_80456F04();                         // starts action 7
-    void fn_80456F94();                         // starts action 8
-    void fn_804570F4(CharaTask* chara);         // catches a character
-    void fn_804576D4();                         // step 1 of the catching
-    void fn_80457C48();                         // step 2
-    void fn_80457E98();                         // step 3
-    void fn_8045817C();                         // debug menu
+    void UpdateColliCapsule();                  // 0x804560A4, name descriptive: updates the collision
+    void UpdateDefaultAction();                 // 0x8045617C, name descriptive: other actions
+    void UpdateAction6();                       // 0x80456194, name descriptive: action 6
+    void UpdateAction7();                       // 0x804562E4, name descriptive: action 7
+    void UpdateAction8();                       // 0x80456DB8, name descriptive: action 8
+    void StartAction6(CharaTask* target);       // 0x80456E1C, name descriptive: starts action 6
+    void StartAction7();                        // 0x80456F04, name descriptive: starts action 7
+    void StartAction8();                        // 0x80456F94, name descriptive: starts action 8
+    void CatchChara(CharaTask* chara);          // 0x804570F4, name descriptive: catches a character
+    void UpdateCatch1();                        // 0x804576D4, name descriptive: step 1 of the catching
+    void UpdateCatch2();                        // 0x80457C48, name descriptive: step 2
+    void UpdateCatch3();                        // 0x80457E98, name descriptive: step 3
+    void CreateMindows();                       // 0x8045817C, name descriptive: debug menu
 
     atn::LH_Binary mParamFile;      // +0x14B0: a file of database/chara/special/
     CharaTask* mTarget;             // +0x14B8: 0, target

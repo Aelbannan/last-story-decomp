@@ -138,7 +138,7 @@ unsigned char PacketPackMP::GetMessageIndex(int messageId) {
     default:
         break;
     }
-    fn_8050E630(0, "invalid messageID\n");
+    DebugPrint(0, "invalid messageID\n");
     return 0;
 }
 

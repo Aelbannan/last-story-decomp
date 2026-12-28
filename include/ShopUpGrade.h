@@ -16,7 +16,7 @@ class D2A_Task;
 class D2A_TaskInstance;
 }  // namespace atn
 
-// Upgrades weapons and armor, sizeof 0x26118. Vtable 0x80796A44. The method names are unknown; the names of the members
+// Upgrades weapons and armor, sizeof 0x26118. Vtable 0x80796A44. The method names are descriptive; the names of the members
 // and helpers are descriptive.
 class ShopUpGrade : public ShopBase {
 public:
@@ -41,7 +41,7 @@ public:
         CharaTask* mChara;              // +0x08
     };
 
-    static ShopUpGrade* fn_8058ABF8(atn::Task* parent, int arg1, int arg2, int arg3);  // 0x8058ABF8, creates lbl_8087F9E0
+    static ShopUpGrade* CreateInstance(atn::Task* parent, int arg1, int arg2, int arg3);  // 0x8058ABF8, name descriptive, creates lbl_8087F9E0
 
     ShopUpGrade(atn::Task* parent, int arg1, int arg2, int arg3);
     virtual ~ShopUpGrade();           // slot 0, 0x8058B408
@@ -54,23 +54,23 @@ public:
     virtual void VFunc14();           // slot 14, 0x805987C8: makes the list again
 
 private:
-    void fn_8058C750();                                       // 0x8058C750: state 4, choice of the category
-    void fn_8058CA48();                                       // 0x8058CA48: state 7, choice of the item
-    void fn_8058CF64();                                       // 0x8058CF64: state 8, loads the new equipment
-    void fn_8058D170();                                       // 0x8058D170: draws state 7
-    void fn_8058D45C();                                       // 0x8058D45C: draws state 8
-    void fn_8058D6DC();                                       // 0x8058D6DC: draws the states 2 and 3
-    int fn_8058D7FC(Entry* entry);                      // 0x8058D7FC: message why it is not possible, or 0
+    void UpdateTopMenu();                                     // 0x8058C750, name descriptive: state 4, choice of the category
+    void UpdateItemList();                                    // 0x8058CA48, name descriptive: state 7, choice of the item
+    void UpdateLoading();                                     // 0x8058CF64, name descriptive: state 8, loads the new equipment
+    void DrawItemPage();                                      // 0x8058D170, name descriptive: draws state 7
+    void DrawConfirmPage();                                   // 0x8058D45C, name descriptive: draws state 8
+    void DrawTopMenu();                                       // 0x8058D6DC, name descriptive: draws the states 2 and 3
+    int CheckUpGrade(Entry* entry);  // 0x8058D7FC, name descriptive: message why it is not possible, or 0
     // Makes an extra item of the item and adds it; inlined in 0x8058D998, the name is descriptive.
     void AddExtraItem(const db::Item* item, int& newId);
-    int fn_8058D998(Entry* entry, int addItem);         // 0x8058D998: pays, returns the id of the new item
-    void fn_8058DB14();                                       // 0x8058DB14: makes the list
+    int UpGradeItem(Entry* entry, int addItem);  // 0x8058D998, name descriptive: pays, returns the id of the new item
+    void MakeList();  // 0x8058DB14, name descriptive: makes the list
     void AddArmor(const int& playerType, const Inventory::Equipment* equipment, unsigned int slot);  // inlined
-    void fn_805969D8(int id, int playerType, int slot, int isKnown);  // 0x805969D8: adds an entry
-    void fn_8059709C(int id, int playerType, int category);   // 0x8059709C: moves the cursor to an entry
-    void fn_80597168(const Entry& entry, int& cursor, int& scroll);  // 0x80597168: finds it after sorting
-    void fn_8059726C(int showItems);                          // 0x8059726C: draws the list
-    void fn_80597558(Entry* entry);                     // 0x80597558: draws the details
+    void AddEntry(int id, int playerType, int slot, int isKnown);  // 0x805969D8, name descriptive: adds an entry
+    void SetCursorToItem(int id, int playerType, int category);  // 0x8059709C, name descriptive: moves the cursor to an entry
+    void SetCursorToEntry(const Entry& entry, int& cursor, int& scroll);  // 0x80597168, name descriptive: finds it after sorting
+    void DrawItemList(int showItems);  // 0x8059726C, name descriptive: draws the list
+    void DrawDetails(Entry* entry);  // 0x80597558, name descriptive: draws the details
     void fn_80598534(Layout* layout, const db::Item* item, int price, int needNum, int num, int isKnown);  // 0x80598534
 
     // Inlined in 0x8058BE7C.

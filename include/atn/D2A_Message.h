@@ -15,7 +15,7 @@ public:
 
     unsigned short mField12C;            // +0x12C, passed to Font::GetFontSizeUnicode (0x804A5824)
     unsigned short mField12E;            // +0x12E, 1: the text is centered, 2: right-aligned
-    float mField130;                     // +0x130, set by D2A_Task::fn_801F4DDC
+    float mField130;                     // +0x130, set by D2A_Task::SetLineSpace
     d2a::VarString mText;                // +0x134
 };
 

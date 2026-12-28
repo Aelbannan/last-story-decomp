@@ -16,7 +16,7 @@ static const char* const sDemoFileName = "/boot/tutorial_table_demo_xx.u16";
 static db::TutorialInfo* sTable;
 static int sTableNum;
 
-void fn_8021ED08() {
+void LoadTutorialInfo() {
     if (sTable != 0) {
         return;
     }
@@ -39,11 +39,11 @@ void fn_8021ED08() {
             db::TutorialInfo* info = &sTable[index];
             info->mNo = atn::atoi(cell);
             info->mIsPopup = atn::atoi(csv.GetNextCell());
-            atn::Font::Order()->fn_8006F5E8(text, csv.GetNextCell());
+            atn::Font::Order()->ConvertSjis(text, csv.GetNextCell());
             info->mFileName = text.c_str();
             info->mItemText = csv.GetNextCell();
             info->mCategory = atn::atoi(csv.GetNextCell());
-            atn::Font::Order()->fn_8006F5E8(text, csv.GetNextCell());
+            atn::Font::Order()->ConvertSjis(text, csv.GetNextCell());
             info->mComment = text.c_str();
             index++;
         }
@@ -51,7 +51,7 @@ void fn_8021ED08() {
     atn::Loader::Order()->FreeFile(data);
 }
 
-int fn_8021F094() { return sTableNum; }
+int GetTutorialInfoNum() { return sTableNum; }
 
 namespace db {
 
@@ -68,7 +68,7 @@ const TutorialInfo* GetTutorialInfo(int no) {
 
 }  // namespace db
 
-const db::TutorialInfo* fn_8021F0D4(int index) {
+const db::TutorialInfo* GetTutorialInfoByIndex(int index) {
     if (0 <= index && index < sTableNum) {
         return &sTable[index];
     }

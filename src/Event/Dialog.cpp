@@ -46,8 +46,8 @@ inline unsigned int Dialog::MakeKey(const Actor* actor, int expression) {
     u.key = 0;
     const CharaTask* chara = actor->GetChara();
     if (chara != 0) {
-        u.parts.kind = chara->fn_80179AB4();
-        u.parts.charaNo = chara->fn_80179A34() / 10000;
+        u.parts.kind = chara->GetIdNameType();
+        u.parts.charaNo = chara->GetIdNameNumber() / 10000;
         u.parts.expr = expression;
     }
     return u.key;
@@ -221,7 +221,7 @@ void Dialog::AddText(int section, const wchar_t* text, int effect, int sizeType,
     }
 
     if (mLastPlace != section) {
-        atn::TextAnimation::instance_->fn_800DAA3C(0);
+        atn::TextAnimation::instance_->FadeOut(0);
     }
     mLastPlace = section;
 
@@ -245,7 +245,7 @@ void Dialog::AddText(int section, const wchar_t* text, int effect, int sizeType,
     animText.mSize = fontSize;
     animText.mSpeed = scale;
     animText.mWait = line;
-    atn::TextAnimation::instance_->fn_800DAB68(animText);
+    atn::TextAnimation::instance_->AddText(animText);
 
     mPlaces[section].mPos.x += atn::Font::instance_->GetFontSizeUnicode(fontSize, text, true, 1, 0.0f);
 }
@@ -276,7 +276,7 @@ void Dialog::Start() {
             camera.SetMode(0);
         }
     }
-    atn::TextAnimation::instance_->fn_800DAA3C(0);
+    atn::TextAnimation::instance_->FadeOut(0);
     lbl_8087EF8C->mLayer = 17;
     mFilterFrame = 0;
     mDof = atn::RenderConfig::instance_->mDof;
@@ -325,7 +325,7 @@ void Dialog::Clear(int hideHeads) {
     mButton->SetTimerStep(-1.0f);
     mButton->MeltTask();
     mButton->SetTaskPause(0);
-    atn::TextAnimation::instance_->fn_800DAA3C(10);
+    atn::TextAnimation::instance_->FadeOut(10);
     Manager::s_Instance->mUnk2390 = 0;
     mUnk110 = 0;
 }
@@ -334,13 +334,13 @@ void Dialog::Clear(int hideHeads) {
 void Dialog::UpdateInput() {
     if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_4) || Manager::s_Instance->mUnk2448 != 0) {
         if (mUnk110 == 1 && atn::TextAnimation::instance_->GetFade() <= -1) {
-            if (atn::TextAnimation::instance_->fn_800DBCC8()) {
+            if (atn::TextAnimation::instance_->IsShownAll()) {
                 Manager::s_Instance->SkipDialogCut();
-                atn::TextAnimation::instance_->fn_800DBC1C();
+                atn::TextAnimation::instance_->ShowAll();
                 mUnk110 = 3;
             } else {
                 Manager::s_Instance->SkipDialogCut();
-                atn::TextAnimation::instance_->fn_800DBC1C();
+                atn::TextAnimation::instance_->ShowAll();
                 mUnk110 = 2;
                 mUnk114 = 2;
                 mUnk198 = 1;
@@ -359,9 +359,9 @@ void Dialog::UpdateInput() {
             }
         }
     }
-    if (mUnk110 == 1 && atn::TextAnimation::instance_->GetFade() <= -1 && atn::TextAnimation::instance_->fn_800DBCC8()) {
+    if (mUnk110 == 1 && atn::TextAnimation::instance_->GetFade() <= -1 && atn::TextAnimation::instance_->IsShownAll()) {
         Manager::s_Instance->SkipDialogCut();
-        atn::TextAnimation::instance_->fn_800DBC1C();
+        atn::TextAnimation::instance_->ShowAll();
         mUnk110 = 2;
         mUnk114 = 2;
         mUnk198 = 1;
@@ -427,7 +427,7 @@ void Dialog::Update() {
         mButton->SetVariableUv("btnUvMask", uv);
     }
     UpdateInput();
-    atn::TextAnimation::instance_->fn_800D9560();
+    atn::TextAnimation::instance_->Update();
     if (Config::Order() != 0) {
         Config::Order()->GetKeyInput().Update(0);
     }
@@ -462,8 +462,8 @@ void Dialog::Draw() {
         float height = atn::GraphicsDevice::instance_->mHeight;
         float rate = MIN(1.0f, mFilterFrame / 30.0f);
         atn::Color color(0.0f, 0.0f, 0.0f, 0.75f * rate);
-        atn::DrawHelper::instance_->fn_8005E7F4(0.0f, height - 256.0f, 100.0f, width, 256.0f, 0.0f, 0.0f, 1.0f, 1.0f,
-                                                color.ToArgb(), 0, &mFilter);
+        atn::DrawHelper::instance_->DrawD2UVWholeMask(0.0f, height - 256.0f, 100.0f, width, 256.0f, 0.0f, 0.0f, 1.0f,
+                                                      1.0f, color.ToArgb(), 0, &mFilter);
     }
 }
 

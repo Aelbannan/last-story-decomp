@@ -15,7 +15,7 @@ namespace atn {
 
 // Halves the matrix until GX takes its values, which must be smaller than 1. The exponent is one lower than the number
 // of times.
-static void fn_800ACFC8(float matrix[2][3], int* scale) {
+static void ScaleIndMatrix(float matrix[2][3], int* scale) {  // 0x800ACFC8, name descriptive
     *scale = 0;
     bool isFirst = true;
     bool isScaled;
@@ -69,21 +69,21 @@ PostFxGamma::PostFxGamma() : mLumFrameNum(0), mLumFrameNo(0) {
     mGammaRamp.Create(64, 8, GX_TF_I8, 1, "GammaRamp");
     GXInitTexObjLOD(&mGammaRamp.mTexObj, GX_LINEAR, GX_LINEAR, 0.0f, 0.0f, 0.0f, GX_FALSE, GX_FALSE, GX_ANISO_1);
     mSettings = RenderConfig::instance_->mGamma;
-    fn_800AD484();
+    CalcGammaRamp();
 }
 
-void PostFxGamma::fn_800AD340() {
+void PostFxGamma::Update() {
     bool isChanged = false;
     for (int i = 0; i < 8; i++) {
         isChanged = isChanged || mSettings.mGamma[i] != RenderConfig::Order()->GetGamma().mGamma[i];
     }
     if (isChanged) {
         mSettings = RenderConfig::Order()->GetGamma();
-        fn_800AD484();
+        CalcGammaRamp();
     }
 }
 
-void PostFxGamma::fn_800AD484() {
+void PostFxGamma::CalcGammaRamp() {
     unsigned char* data = mGammaRamp.mBuffer;
     for (int i = 0; i < mGammaRamp.GetHeight(); i++) {
         for (int j = 0; j < mGammaRamp.GetWidth(); j++) {
@@ -94,7 +94,7 @@ void PostFxGamma::fn_800AD484() {
     }
     int height = mGammaRamp.GetHeight();
     int width = mGammaRamp.GetWidth();
-    fn_800C0D4C(data, mGammaRamp.GetFormat(), width, height);
+    EncodeTexture(data, mGammaRamp.GetFormat(), width, height);
 }
 
 void PostFxGamma::fn_800AD648() {
@@ -236,7 +236,7 @@ void PostFxGamma::Render(RenderManager* render) {
     indMatrix[1][1] = 0.0f;
     indMatrix[1][2] = 0.0f;
     int scale = 0;
-    fn_800ACFC8(indMatrix, &scale);
+    ScaleIndMatrix(indMatrix, &scale);
     GXSetIndTexMtx(GX_ITM_0, indMatrix, scale);
     GraphicsDevice::instance_->SetViewport(0, 0, 64, 1);
     RenderManager::instance_->DrawFullScreen();
@@ -282,7 +282,7 @@ void PostFxGamma::Render(RenderManager* render) {
     lutIndMatrix[1][1] = 0.0f;
     lutIndMatrix[1][2] = 0.0f;
     int lutScale = 0;
-    fn_800ACFC8(lutIndMatrix, &lutScale);
+    ScaleIndMatrix(lutIndMatrix, &lutScale);
     GXSetIndTexMtx(GX_ITM_0, lutIndMatrix, lutScale);
     GraphicsDevice::instance_->ResetViewport();
     GXSetBlendMode(GX_BM_NONE, GX_BL_SRCALPHA, GX_BL_ONE, GX_LO_COPY);

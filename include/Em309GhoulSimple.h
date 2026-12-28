@@ -58,7 +58,7 @@ public:
     virtual void vfunc64();                               // slot 64 0x803073C4
     virtual int vfunc65(AttackInfo& info);               // slot 65 0x803066F4
 
-    void fn_80306078(const char* text, unsigned int size);  // reads the csv file
+    void ReadParameter(const char* text, unsigned int size);  // 0x80306078, name descriptive: reads the csv file
 
     CharaTask* mTarget;                       // +0x14D4, 0x80306BD0
     void SetAttackDirection();   // inlined in 0x80306B40 (SetActionMode); the name is descriptive

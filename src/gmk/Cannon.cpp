@@ -192,7 +192,7 @@ int Cannon::ScriptTrigger(ScriptParam* param) {
         atn::EffectManager::instance_->GroupClear(this, 1, 1);
         atn::eff::nbEffGroup(this, 1);
         atn::EffectManager::instance_->PlayEfp(mEfpShoot, &mModel, 1.0f);
-        atn::EffectManager::instance_->fn_8023A1F4(this, 1, &mWindDirection);
+        atn::EffectManager::instance_->GroupSetSpeed(this, 1, &mWindDirection);
         atn::SE::Play(mUnk8D8.c_str(), mPosition, 1.0f, 0, -1);
         break;
     case 6:

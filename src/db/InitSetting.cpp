@@ -16,7 +16,7 @@ static const char* const sFileName = "/boot/init_setting.csv";
 
 static db::InitSetting* sSetting;
 
-void fn_80210244() {
+void LoadInitSetting() {
     atn::Csv csv;
     if (sSetting != 0) {
         return;
@@ -142,4 +142,4 @@ void fn_80210244() {
     atn::Loader::Order()->FreeFile(data);
 }
 
-const db::InitSetting* fn_80210AC4() { return sSetting; }
+const db::InitSetting* GetInitSetting() { return sSetting; }

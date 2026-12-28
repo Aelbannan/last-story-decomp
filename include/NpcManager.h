@@ -16,10 +16,10 @@ public:
 
     // Creates and returns instance_. Named like the functions of PlayerManager and NpcTask that do the same.
     static NpcManager* SetTask(atn::Task* parent);  // 0x805477CC
-    void fn_80547984();  // 0x80547984: creates the characters of mUnk5C, except the fourth
-    void fn_80547A24();  // 0x80547A24: deletes the characters of mUnk5C
-    void fn_80547A88();  // 0x80547A88: deletes the other characters
-    int fn_80547B58();   // 0x80547B58: not 0 while a character of mUnk5C is loading, freezes the loaded ones
+    void CreateNpcs();   // 0x80547984, name descriptive: creates the characters of mUnk5C, except the fourth
+    void DeleteNpcs();   // 0x80547A24, name descriptive: deletes the characters of mUnk5C
+    void DeleteOtherNpcs();  // 0x80547A88, name descriptive: deletes the other characters
+    int IsNpcsLoading();  // 0x80547B58, name descriptive: not 0 while a character of mUnk5C is loading, freezes the loaded ones
 
     atn::MindowsFolder* GetFolder() { return mUnk58; }  // inlined at 0x803C0820; the name is descriptive
 

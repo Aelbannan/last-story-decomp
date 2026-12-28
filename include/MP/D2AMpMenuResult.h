@@ -35,7 +35,7 @@ public:
         STATE_END = 12
     };
 
-    static D2AMpMenuResult* fn_804C566C(atn::Task* parent);  // creates the instance when needed
+    static D2AMpMenuResult* CreateInstance(atn::Task* parent);  // 0x804C566C, name descriptive: creates the instance when needed
 
     explicit D2AMpMenuResult(atn::Task* parent);
     virtual ~D2AMpMenuResult();  // slot 0, 0x804C5CE8
@@ -45,12 +45,12 @@ public:
     virtual void Slot5();        // slot 5, 0x804C66C8
     virtual void Slot6();        // slot 6, 0x804C66CC
 
-    void fn_804C5E1C();                 // 0x804C5E1C: starts
+    void Start();                       // 0x804C5E1C, name descriptive: starts
     void SetState(int state);           // 0x804C5E9C, name descriptive: next state
-    void fn_804C6888(int seconds);      // 0x804C6888: clears a text, the argument is not used
-    void fn_804C7C34(int exp, int, int);  // 0x804C7C34: texts of a new title
-    bool fn_804C8204() const;           // 0x804C8204: nothing to wait for
-    static void fn_804C8740();          // 0x804C8740: deletes the instance
+    void ClearRaidText(int seconds);    // 0x804C6888, name descriptive: clears a text, the argument is not used
+    void SetNewTitle(int exp, int, int);  // 0x804C7C34, name descriptive: texts of a new title
+    bool IsFinished() const;            // 0x804C8204, name descriptive: nothing to wait for
+    static void End();                  // 0x804C8740, name descriptive: deletes the instance
 
     void SetUnk104(bool a) { mHideHelp = a; }         // 0x804D65A8
     int GetUnkE4() const { return mState; }           // 0x804D65C4
@@ -63,11 +63,11 @@ private:
         ROW_NUM = 8
     };
 
-    void fn_804C66D0();  // 0x804C66D0: ends the previous state
-    void fn_804C7408();  // 0x804C7408: places the mark of the title and the bar
-    void fn_804C76EC();  // 0x804C76EC: fills the window of the own player
-    void fn_804C7D7C();  // 0x804C7D7C: fills the ranking
-    void fn_804C822C();  // 0x804C822C: fills the ranking with the items
+    void EndPrevState();  // 0x804C66D0, name descriptive: ends the previous state
+    void SetTitleMark();  // 0x804C7408, name descriptive: places the mark of the title and the bar
+    void SetOwnResult();  // 0x804C76EC, name descriptive: fills the window of the own player
+    void SetRanking();   // 0x804C7D7C, name descriptive: fills the ranking
+    void SetItemRanking();  // 0x804C822C, name descriptive: fills the ranking with the items
     // Inlined in LoopExecute, one for each state; the names are descriptive.
     void UpdateRankPlayer();
     void UpdateRankTeam();

@@ -103,15 +103,15 @@ public:
     virtual float GetKagenuiCameraAddScale() const;       // slot 53 0x80354388
     virtual float GetKagenuiTargetRotate(const atn::Vector3& a) const;  // slot 54 0x80354378
 
-    static void fn_803458EC(std::vector<int>& table, atn::Csv& csv);
-    void fn_80346D8C();
-    void fn_8034701C(int action);
-    void fn_803470F0();
+    static void ReadNumbers(std::vector<int>& table, atn::Csv& csv);  // 0x803458EC, name descriptive
+    void SelectAction();  // 0x80346D8C, name descriptive
+    void StartAction(int action);  // 0x8034701C, name descriptive
+    void UpdateColliCapsule();  // 0x803470F0, name descriptive
     void fn_80348568();
     void fn_803489F4(const atn::Vector3& position);
-    void fn_80348FF4();
-    void fn_803494AC();
-    void fn_80349BA0();
+    void UpdateLaser();  // 0x80348FF4, name descriptive
+    void UpdateShockWave();  // 0x803494AC, name descriptive
+    void UpdateHomingSword();  // 0x80349BA0, name descriptive
     void fn_8034A194();
     void fn_8034A644();
     void fn_8034AE48();
@@ -139,17 +139,17 @@ public:
     void fn_803519C4();
     void fn_80351AB8(CharaTask* chara, int kind);
     void fn_803520D8();
-    void fn_8035223C();
+    void UpdateShockWaveHit();  // 0x8035223C, name descriptive
     // 0x80351AB8 chooses between the two with a branch; a pair of plain numbers would be calculated. The names are
     // descriptive.
     enum { MOTION_54 = 54, MOTION_55 = 55 };
     void StartMotion(int motionNo, int loop, float speed);  // 0x803524AC, name descriptive
     void fn_803524E4();
-    void fn_803526A8();
-    void fn_80352938(float rate);
-    void fn_80352C3C(int damage, float range, float angle, int isBreak);
+    void UpdateThunders();  // 0x803526A8, name descriptive
+    void TurnToTargetAngle(float rate);  // 0x80352938, name descriptive
+    void DamageGimmicks(int damage, float range, float angle, int isBreak);  // 0x80352C3C, name descriptive
     void fn_80352EA4();
-    void fn_80353370();
+    void CreateMindows();  // 0x80353370, name descriptive
     void fn_8035359C();
     void fn_80353EE4();
     void fn_80353F0C();

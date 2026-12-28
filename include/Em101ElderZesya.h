@@ -70,14 +70,14 @@ public:
     virtual atn::Vector3 GetTargetPosition(int a) const;  // slot 23 0x80257A14
 
     // Methods, by address. Real names are not known.
-    void fn_80256384();                      // reads the parameter file
-    void fn_80258574();                      // selects the next action
-    void fn_80258A50();                      // action modes 7, 8 and 15: light swords
-    void fn_80258F1C();                      // action mode 11: thunder
-    void fn_8025922C();                      // action mode 9: high jump attack
-    void fn_8025941C();                      // starts action mode 13: appears at the next point
-    void fn_802598DC();                      // looks for the destination of the high jump attack
-    void fn_80259AB4(int index, int state);  // changes the state of a barrier
+    void ReadParameter();                    // 0x80256384, name descriptive: reads the parameter file
+    void SelectAction();                     // 0x80258574, name descriptive: selects the next action
+    void UpdateLightSword();                 // 0x80258A50, name descriptive: action modes 7, 8 and 15: light swords
+    void UpdateThunder();                    // 0x80258F1C, name descriptive: action mode 11: thunder
+    void UpdateHighJumpAttack();             // 0x8025922C, name descriptive: action mode 9: high jump attack
+    void AppearAtNextPoint();                // 0x8025941C, name descriptive: starts action mode 13: appears at the next point
+    void FindHighJumpPosition();             // 0x802598DC, name descriptive: looks for the destination of the high jump attack
+    void SetBarrierState(int index, int state);  // 0x80259AB4, name descriptive: changes the state of a barrier
 
     // Inlined at 0x8025DA0C; the name is unknown.
     bool IsUnk16AC() const { return mUnk16AC == 0; }

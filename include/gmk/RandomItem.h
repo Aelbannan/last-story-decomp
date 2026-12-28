@@ -54,13 +54,13 @@ public:
 
     static RandomItem* SetTask(atn::Task* parent, int id, int no);  // 0x80432CF0
 
-    int fn_80435CBC() const;  // 0x80435CBC: is there an item that the player has not seen yet
+    int HasUnseenItem() const;  // 0x80435CBC, name descriptive: is there an item that the player has not seen yet
 
 private:
-    void fn_8043465C();           // 0x8043465C: looks for the area that the player is in
-    void fn_804348C4();           // 0x804348C4: one frame of the item
+    void FindPlayerArea();        // 0x8043465C, name descriptive: looks for the area that the player is in
+    void UpdateItem();            // 0x804348C4, name descriptive: one frame of the item
     void SetState(int state);     // 0x80435684, name descriptive: sets mUnk11C
-    int fn_80435908();            // 0x80435908: chooses the point of the item, 0 if there is none
+    int ChoosePoint();            // 0x80435908, name descriptive: chooses the point of the item, 0 if there is none
 
     atn::EfpFile mEfp;                  // +0xF4, EFP
     atn::EfpFile mEfpItem;              // +0x100, EFP_ITEM

@@ -24,7 +24,7 @@ Arms::Arms(int category, int number, int c, CharaTask* owner, int e)
       mEffect(0) {
     mMtx.SetIdentity();
     mParam = GetArmsParam(mCategory, mNumber);
-    mEffect = fn_802072AC(mCategory, mNumber);
+    mEffect = GetWeaponEffect(mCategory, mNumber);
     if (mParam->mFileName.size() != 0) {
         std::string name = atn::FileGetNameWithoutExtension(mParam->mFileName.c_str());
         char path[256];
@@ -50,7 +50,7 @@ int Arms::VFunc01() {
         mState = 1;
         // fall through
     case 1:
-        fn_8004439C();
+        ReadChrFile();
         mFile.Release();
         mState = 2;
         // fall through
@@ -68,7 +68,7 @@ int Arms::VFunc01() {
     return 0;
 }
 
-void Arms::fn_8004439C() {
+void Arms::ReadChrFile() {
     atn::CsvTab csv(mFile.GetBuffer(), mFile.GetSize());
     char name[256];
     char material[256];
@@ -138,24 +138,24 @@ void Arms::VFunc03() {
     }
 }
 
-atn::Vector3 Arms::fn_80044BD4() const {
+atn::Vector3 Arms::GetShotPosition() const {
     if (mShotNodeNo >= 0) {
         return mModel.GetNodeMatrix(mShotNodeNo)->GetTranslation();
     }
     return mModel.mPose.mMtx.GetTranslation();
 }
 
-const db::Skill* Arms::fn_80044C30(int index) const {
+const db::Skill* Arms::GetSkill(int index) const {
     return index < 0 ? 0 : mSkills[index];
 }
 
-int Arms::fn_80044C50(const CharaTask* chara) const {
+int Arms::IsEffectActive(const CharaTask* chara) const {
     int result = 0;
     if (mEffect != 0) {
         db::wp::SP sp;
         sp.mCondition = mEffect->mCondition;
         sp.mArgument = mEffect->mArgument;
-        if (fn_80045510(sp, chara)) {
+        if (CheckSPCharaCondition(sp, chara)) {
             result = 1;
         }
     } else {
@@ -182,13 +182,13 @@ void Arms::StopEfp(unsigned int a) {
         atn::EffectManager::instance_->mDirector.mKind = 0;
         mEfpPlaying = 0;
         if (GameTask::instance_ != 0 && GameTask::instance_->mReplayBuffer != 0) {
-            GameTask::instance_->mReplayBuffer->fn_80570A78(*mEfp);
+            GameTask::instance_->mReplayBuffer->RemoveEffects(*mEfp);
         }
     }
 }
 
-int Arms::fn_80044E98(int index, int a, const atn::Vector3& b, unsigned int flags, const CharaTask* attacker,
-                      const CharaTask* target, const db::Skill* skill) const {
+int Arms::CheckSPHit(int index, int a, const atn::Vector3& b, unsigned int flags, const CharaTask* attacker,
+                     const CharaTask* target, const db::Skill* skill) const {
     if (mParam == 0) {
         return 0;
     }
@@ -200,21 +200,21 @@ int Arms::fn_80044E98(int index, int a, const atn::Vector3& b, unsigned int flag
             return 0;
         }
     }
-    return fn_80044FBC(mParam->mSPs[index], a, b, flags, attacker, target, skill) != 0;
+    return CheckSPHitCondition(mParam->mSPs[index], a, b, flags, attacker, target, skill) != 0;
 }
 
-int Arms::fn_80044F54(int index, const CharaTask* chara) const {
+int Arms::CheckSPChara(int index, const CharaTask* chara) const {
     if (mParam == 0) {
         return 0;
     }
     if (index < 0 || 2 <= index) {
         return 0;
     }
-    return fn_80045510(mParam->mSPs[index], chara) != 0;
+    return CheckSPCharaCondition(mParam->mSPs[index], chara) != 0;
 }
 
-int fn_80044FBC(const db::wp::SP& sp, int a, const atn::Vector3& b, unsigned int flags, const CharaTask* attacker,
-                const CharaTask* target, const db::Skill* skill) {
+int CheckSPHitCondition(const db::wp::SP& sp, int a, const atn::Vector3& b, unsigned int flags,
+                        const CharaTask* attacker, const CharaTask* target, const db::Skill* skill) {
     if (attacker == 0 || target == 0) {
         return 0;
     }
@@ -250,10 +250,10 @@ int fn_80044FBC(const db::wp::SP& sp, int a, const atn::Vector3& b, unsigned int
         db::wp::SP guard;
         hit.mCondition = 3;
         guard.mCondition = 23;
-        if (fn_80044FBC(hit, a, b, flags, attacker, target, skill)) {
+        if (CheckSPHitCondition(hit, a, b, flags, attacker, target, skill)) {
             break;
         }
-        if (fn_80044FBC(guard, a, b, flags, attacker, target, skill)) {
+        if (CheckSPHitCondition(guard, a, b, flags, attacker, target, skill)) {
             break;
         }
         if (sp.mArgument > 0 && sp.mArgument == target->GetParam()->mJob) {
@@ -270,10 +270,10 @@ int fn_80044FBC(const db::wp::SP& sp, int a, const atn::Vector3& b, unsigned int
         db::wp::SP guard;
         hit.mCondition = 3;
         guard.mCondition = 23;
-        if (fn_80044FBC(hit, a, b, flags, attacker, target, skill)) {
+        if (CheckSPHitCondition(hit, a, b, flags, attacker, target, skill)) {
             break;
         }
-        if (fn_80044FBC(guard, a, b, flags, attacker, target, skill)) {
+        if (CheckSPHitCondition(guard, a, b, flags, attacker, target, skill)) {
             break;
         }
         if (sp.mArgument > 0) {
@@ -356,7 +356,7 @@ int fn_80044FBC(const db::wp::SP& sp, int a, const atn::Vector3& b, unsigned int
     case 19:
         return 1;
     case 20:
-        if (sp.mArgument == target->fn_80179A34()) {
+        if (sp.mArgument == target->GetIdNameNumber()) {
             return 1;
         }
         break;
@@ -381,7 +381,7 @@ int fn_80044FBC(const db::wp::SP& sp, int a, const atn::Vector3& b, unsigned int
     return 0;
 }
 
-int fn_80045510(const db::wp::SP& sp, const CharaTask* chara) {
+int CheckSPCharaCondition(const db::wp::SP& sp, const CharaTask* chara) {
     if (chara == 0) {
         return 0;
     }
@@ -439,7 +439,7 @@ int fn_80045510(const db::wp::SP& sp, const CharaTask* chara) {
     return 0;
 }
 
-const db::wp::SP* Arms::fn_80045694(int condition, int conditionArg, int kind, int kindArg) const {
+const db::wp::SP* Arms::FindSP(int condition, int conditionArg, int kind, int kindArg) const {
     const db::wp::SP* result = 0;
     if (condition >= 0) {
         result = 0;

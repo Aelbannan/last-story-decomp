@@ -229,7 +229,7 @@ bool NewCampTask::Query() {
 
 void NewCampTask::LoopExecute() {
     if (mIsClosing != 0) {
-        fn_8052CA70();
+        Close();
         mIsClosing = 0;
         if (GameTask::instance_ != 0) {
             GameTask::instance_->StartFadeCapture(0xFFFFFFFF, 0x00FFFFFF, 0, 0, 10);
@@ -246,10 +246,10 @@ void NewCampTask::LoopExecute() {
         mStickWaitFrame--;
     }
     if (mUnk1360 != SetConfig::instance_->GetUnk()) {
-        fn_80530DB8();
+        RefreshPages();
         mUnk1360 = SetConfig::instance_->GetUnk();
     }
-    fn_8052D46C();
+    UpdateCamera();
 
     int isActive = 1;
     if (lbl_8087F580 != 0 &&
@@ -290,11 +290,11 @@ void NewCampTask::LoopExecute() {
         }
     }
 
-    if (Config::instance_->mKeyInput.Press(0x10) && mCurrentParts->VFunc12() && !mCosEditProtector->fn_801D0BAC() &&
-        !mPartsTop->fn_805294E8() && mPartsMapSelect->mMapSelectState != NewCampPartsMapSelect::STATE_LEAVE && mPartsStatus->mTutorialTask == 0 &&
+    if (Config::instance_->mKeyInput.Press(0x10) && mCurrentParts->VFunc12() && !mCosEditProtector->IsWaiting() &&
+        !mPartsTop->IsDialogOpen() && mPartsMapSelect->mMapSelectState != NewCampPartsMapSelect::STATE_LEAVE && mPartsStatus->mTutorialTask == 0 &&
         mPartsHint->mTutorialTask == 0) {
-        fn_80530178();
-        fn_8052C9C8();
+        ResetPage();
+        StartClose();
         if (atn::SoundManager::instance_ != 0) {
             atn::SoundManager::instance_->SetPauseCategory(1, 0, 0x20, 30);
             atn::SoundManager::instance_->SetPauseCategory(2, 0, 0x20, 15);
@@ -305,7 +305,7 @@ void NewCampTask::LoopExecute() {
         atn::EffectManager::instance_->fn_8023A614(6);
     }
     if (mLastBackType != mBackType) {
-        mPartsGmk->fn_80513024(mBackType, mPage);
+        mPartsGmk->StartBack(mBackType, mPage);
     }
     mLastBackType = mBackType;
 }
@@ -316,7 +316,7 @@ void NewCampTask::Draw() {
     }
 }
 
-void NewCampTask::fn_8052C10C(const OpenOption& option) {
+void NewCampTask::Open(const OpenOption& option) {
     mIsOpen = 1;
     PlaySystemSe(31);
     mMembers.clear();
@@ -370,7 +370,7 @@ void NewCampTask::fn_8052C10C(const OpenOption& option) {
                         }
                     }
                 } else {
-                    Inventory::Order()->GetStatus(member.mPlayerType).fn_8052C668(*chara->GetStatus());
+                    Inventory::Order()->GetStatus(member.mPlayerType).Copy(*chara->GetStatus());
                     Inventory::Order()->GetStatus(member.mPlayerType).SetOwner(0);
                     Inventory::Order()->GetStatus(member.mPlayerType).ClearBuffSPs();
                 }
@@ -419,15 +419,15 @@ void NewCampTask::fn_8052C10C(const OpenOption& option) {
     if (mOption.mPage != 0) {
         ChangePage(mOption.mPage);
     } else {
-        mPartsGmk->fn_80512C94(mPage);
+        mPartsGmk->StartPageEffects(mPage);
     }
-    mPartsGmk->fn_80513024(mBackType, mPage);
+    mPartsGmk->StartBack(mBackType, mPage);
     mUnk1360 = SetConfig::GetInstance()->GetUnk();
-    fn_80530DB8();
-    atn::PostFxManager::GetInstance()->fn_800A97C4();
+    RefreshPages();
+    atn::PostFxManager::GetInstance()->Reset();
 }
 
-void NewCampTask::fn_8052C9C8() {
+void NewCampTask::StartClose() {
     if (mIsClosing == 0) {
         if (GameTask::instance_ != 0) {
             GameTask::instance_->mFadeCaptureType = 18;
@@ -435,7 +435,7 @@ void NewCampTask::fn_8052C9C8() {
         mIsClosing = 1;
         PlaySystemSe(32);
     } else {
-        fn_8052CA70();
+        Close();
         mIsClosing = 0;
         if (GameTask::instance_ != 0) {
             GameTask::instance_->StartFadeCapture(0xFFFFFFFF, 0x00FFFFFF, 0, 0, 10);
@@ -444,7 +444,7 @@ void NewCampTask::fn_8052C9C8() {
     mIsOpen = 0;
 }
 
-void NewCampTask::fn_8052CA70() {
+void NewCampTask::Close() {
     if (GameTask::instance_ != 0) {
         GameTask::instance_->CloseFieldMenu();
     }
@@ -463,14 +463,14 @@ void NewCampTask::fn_8052CA70() {
     effect.mEnabled = 0;
     atn::RenderConfig::instance_->SetMotionBlur(effect);
     atn::RenderManager::instance_->mUnk554 = 0;
-    lbl_8087EF8C->fn_800A97C4();
+    lbl_8087EF8C->Reset();
     if (mPageSound.IsAttachedSound()) {
         mPageSound.Stop(10, 0);
     }
     mIsOpen = 0;
 }
 
-void NewCampTask::fn_8052D46C() {
+void NewCampTask::UpdateCamera() {
     atn::Camera camera(mFirstCamera);
     atn::Vector3 first = mFirstCamera.GetDirection();
     atn::Vector3 direction = mCamera.GetDirection();
@@ -612,7 +612,7 @@ void NewCampTask::ChangePage(int page) {
         mCameraStep = mCameraSpeed;
     }
     if (mIsOpen != 0) {
-        mPartsGmk->fn_80512C94(mPage);
+        mPartsGmk->StartPageEffects(mPage);
     }
     mUnk1304 = 0;
 }
@@ -639,7 +639,7 @@ void NewCampTask::Unk468::fn_8052FA48() {
     atn::RenderConfig::instance_->SetGamma(mGamma);
 }
 
-void NewCampTask::fn_80530178() {
+void NewCampTask::ResetPage() {
     mIsCameraMove = 0;
     mCameraPos = atn::Vector3(40.0f, 0.0f, 210.0f);
     mCameraTarget = atn::Vector3(40.0f, 0.0f, -20.0f);
@@ -667,7 +667,7 @@ void NewCampTask::fn_80530330(atn::Vector3 a, atn::Vector3 b) {
     mNextCameraTargetOfs = b;
 }
 
-const NewCampTask::Member& NewCampTask::fn_80530388(int playerType) const {
+const NewCampTask::Member& NewCampTask::GetMemberByType(int playerType) const {
     for (unsigned int i = 0; i < mMembers.size(); i++) {
         if (playerType == mMembers[i].mPlayerType) {
             return mMembers[i];
@@ -760,13 +760,13 @@ void NewCampTask::fn_80530D8C(int no, atn::ModelBase* model) {
     if (no < 0 || 3 <= no) {
         return;
     }
-    model->fn_8008C828(0);
+    model->SetCurrentMaterialSet(0);
 }
 
-void NewCampTask::fn_80530DB8() {
+void NewCampTask::RefreshPages() {
     mBackType = 0;
     mLastBackType = 0;
-    mPartsGmk->fn_80513024(mBackType, mPage);
+    mPartsGmk->StartBack(mBackType, mPage);
     mPartsTop->VFunc15();
     mPartsStatus->VFunc15();
     mPartsMapSelect->VFunc15();

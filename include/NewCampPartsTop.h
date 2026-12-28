@@ -40,7 +40,7 @@ public:
     virtual void VFunc09();              // slot 9, 0x80529C74
     virtual void VFunc10();              // slot 10, 0x8052A66C
 
-    bool fn_805294E8();  // 0x805294E8, is a dialog open
+    bool IsDialogOpen();  // 0x805294E8, name descriptive, is a dialog open
 
     UnkD4 mMenuItems[8];                    // +0xD4, elements of 0x18 bytes: the lines of the menu
     atn::static_vector<UnkD4*, 8> mShownItems;  // +0x194, count and items, 0x805291AC; capacity up to the next known member

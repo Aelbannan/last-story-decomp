@@ -23,7 +23,7 @@ namespace MP {
 class D2AMpMenu : public atn::Task {
 public:
     static D2AMpMenu* GetInstance() { return lbl_8087F59C; }  // 0x804D16D0, weak
-    static D2AMpMenu* fn_804AE820(atn::Task* parent);  // 0x804AE820: creates the instance when needed
+    static D2AMpMenu* CreateInstance(atn::Task* parent);  // 0x804AE820, name descriptive: creates the instance when needed
 
     explicit D2AMpMenu(atn::Task* parent);  // 0x804AE888
     virtual ~D2AMpMenu();                   // slot 0, 0x804AF288
@@ -198,20 +198,20 @@ public:
 
     void SetState(int state);      // 0x804AF520, name descriptive: next state
     void ShowProfile();            // inlined in 0x804AF520, descriptive name: own name and experience
-    void fn_804B0A78();            // 0x804B0A78: ends the previous state
-    void fn_804B12F8();            // 0x804B12F8: input of the title
-    void fn_804B1528();            // 0x804B1528: input of the choice of the match
-    void fn_804B1C88();            // 0x804B1C88: waits for the ranking
-    void fn_804B1E48();            // 0x804B1E48: input of the ranking
-    void fn_804B274C();            // 0x804B274C: input of the choice of the game
-    void fn_804B2934();            // 0x804B2934: input of the name
-    void fn_804B3494();            // 0x804B3494: draws the choice of the match
-    void fn_804B3838();            // 0x804B3838: draws the ranking
-    void fn_804B39F8();            // 0x804B39F8: draws the choice of the game
-    void fn_804B3C78(int before, int after, int direction);  // 0x804B3C78: turns the name of the ranking
-    void fn_804B3EFC(int tab, int top, int num);             // 0x804B3EFC: fills the lines of the ranking
-    void fn_804B4150(int mode);                              // 0x804B4150: sets the rules of a mode
-    const wchar_t* fn_804B424C(int state, int cursor);       // 0x804B424C: help text
+    void EndPrevState();           // 0x804B0A78, name descriptive: ends the previous state
+    void UpdateTitle();            // 0x804B12F8, name descriptive: input of the title
+    void UpdateMatch();            // 0x804B1528, name descriptive: input of the choice of the match
+    void UpdateRankingWait();      // 0x804B1C88, name descriptive: waits for the ranking
+    void UpdateRanking();          // 0x804B1E48, name descriptive: input of the ranking
+    void UpdateGame();             // 0x804B274C, name descriptive: input of the choice of the game
+    void UpdateName();             // 0x804B2934, name descriptive: input of the name
+    void DrawMatch();              // 0x804B3494, name descriptive: draws the choice of the match
+    void DrawRanking();            // 0x804B3838, name descriptive: draws the ranking
+    void DrawGame();               // 0x804B39F8, name descriptive: draws the choice of the game
+    void PlayRankingName(int before, int after, int direction);  // 0x804B3C78, name descriptive: turns the name of the ranking
+    void SetRankingRows(int tab, int top, int num);          // 0x804B3EFC, name descriptive: fills the lines of the ranking
+    void SetModeRule(int mode);                              // 0x804B4150, name descriptive: sets the rules of a mode
+    const wchar_t* GetHelpText(int state, int cursor);       // 0x804B424C, name descriptive: help text
 
     void fn_804D60F0(int length) { mFade.Start(Fade::BLACK_IN, length); }  // 0x804D60F0
     void SetUnk299C2(int length) { mFade.Start(Fade::BLACK_OUT, length); }  // inlined at 0x804D2578

@@ -21,14 +21,14 @@ public:
     virtual void LoopExecute();  // slot 2, 0x8017D0B0
     virtual void Draw();         // slot 3, 0x8017D138
 
-    void fn_8017D13C();          // called by LoopExecute: runs the state and draws the debug display
-    void fn_8017E650();          // state 1
-    void fn_8017E9D8();          // state 3
-    void fn_8017F118();          // state 4
-    void fn_8017F348();          // state 5
+    void UpdateState();          // 0x8017D13C, name descriptive: called by LoopExecute: runs the state and draws the debug display
+    void UpdateChase();          // 0x8017E650, name descriptive: state 1
+    void UpdateCaught();         // 0x8017E9D8, name descriptive: state 3
+    void UpdateLost();           // 0x8017F118, name descriptive: state 4
+    void UpdateSearch();         // 0x8017F348, name descriptive: state 5
     void SetState(State state);  // 0x8017F4A0
     bool CheckPlayer();          // 0x8017FBEC, true while a player is seen; keeps his position
-    void fn_8017FED0();          // moves along the path, the speed depends on the state
+    void MoveOnPath();           // 0x8017FED0, name descriptive: moves along the path, the speed depends on the state
     bool IsHearing() const;      // inlined at 0x8017DE50, 0x8017E088 and 0x80180138: is the player near enough
     void TurnHead();             // inlined at 0x8017F234, 0x8017F2B4 and 0x8017F408
 

@@ -35,21 +35,21 @@ public:
     virtual void StartGuarded(int a);               // slot 29 0x8027EA84
     virtual void vfunc57();                         // slot 57 0x80280EF8
 
-    void fn_8027EB14();                    // moves
-    void fn_8027F504();                    // chooses the next action
-    void fn_8027F69C();                    // sound and smoke where a leg goes through a wall
-    void fn_8027F8A8();                    // action 4: jumps up
-    void fn_8027FA7C();                    // action 5: needle attack
-    void fn_80280184();                    // action 6: runs
-    void fn_802805C8();                    // action 9: turns
-    void fn_80281054(CharaTask* target);   // starts action 1
-    void fn_80281344(CharaTask* target);   // starts action 3
-    void fn_80281634(CharaTask* target, int next);  // starts action 4
-    void fn_80281924(CharaTask* target);   // starts action 5
-    void fn_80281ED8();                    // starts action 7: runs to the first needle point
-    void fn_80281F88();                    // starts action 8: runs away along the outer points
-    int fn_802826A0(CharaTask* target, int next);  // starts action 9 if the target is not in front
-    void fn_802829DC();                    // starts action 10: dies
+    void UpdateMove();                     // 0x8027EB14, name descriptive: moves
+    void SelectAction();                   // 0x8027F504, name descriptive: chooses the next action
+    void UpdateWallEffect();               // 0x8027F69C, name descriptive: sound and smoke where a leg goes through a wall
+    void UpdateJump();                     // 0x8027F8A8, name descriptive: action 4: jumps up
+    void UpdateNeedle();                   // 0x8027FA7C, name descriptive: action 5: needle attack
+    void UpdateRun();                      // 0x80280184, name descriptive: action 6: runs
+    void UpdateTurn();                     // 0x802805C8, name descriptive: action 9: turns
+    void StartAction1(CharaTask* target);  // 0x80281054, name descriptive: starts action 1
+    void StartAction3(CharaTask* target);  // 0x80281344, name descriptive: starts action 3
+    void StartJump(CharaTask* target, int next);  // 0x80281634, name descriptive: starts action 4
+    void StartNeedle(CharaTask* target);   // 0x80281924, name descriptive: starts action 5
+    void StartRunToNeedlePoint();          // 0x80281ED8, name descriptive: starts action 7: runs to the first needle point
+    void StartRunAway();                   // 0x80281F88, name descriptive: starts action 8: runs away along the outer points
+    int StartTurn(CharaTask* target, int next);  // 0x802826A0, name descriptive: starts action 9 if the target is not in front
+    void StartDeath();  // 0x802829DC, name descriptive: starts action 10: dies
 
     atn::LH_Binary mParamFile;       // +0x14B0, constructed at 0x8027C9C8
     int m1stNeedlePoint;             // +0x14B8, 0x8027CB08, id of the "1st_needle_point"

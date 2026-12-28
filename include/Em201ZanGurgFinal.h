@@ -44,56 +44,56 @@ public:
     virtual void StopModelEfp(unsigned int a);            // slot 37 0x80267E7C
     virtual bool vfunc55();                               // slot 55 0x8026FBD4
 
-    void fn_8026580C();                     // reads the parameter file
-    void fn_80266FC4();                     // chooses the target
-    void fn_80267134();                     // moves
-    void fn_802676BC();                     // chooses the next attack
-    void fn_80267F88();                     // default action: walks to the target
-    void fn_802682C4();                     // action 7
-    void fn_802684C0();                     // action 8
-    void fn_8026860C();                     // action 9
-    void fn_80268CB4();                     // action 10
-    void fn_80269168();                     // action 11
-    void fn_802692B4();                     // action 12
-    void fn_802696F8();                     // action 13: catches a character
-    void fn_80269CBC();                     // action 14: catches the leader
-    void fn_8026A010();                     // action 15: rush
-    void fn_8026A34C();                     // action 16
-    void fn_8026A4FC();                     // action 17: warp
-    void fn_8026A5BC();                     // action 18: starts the action after the warp
-    void fn_8026A628();                     // action 19: counter
-    void fn_8026A774();                     // action 20
-    void fn_8026A7AC();                     // action 21: dead
-    void fn_8026A828();                     // action 22
-    void fn_8026A8E4();                     // action 23
-    void fn_8026A9A0();                     // action 24: throws the sword
-    void fn_8026AC8C();                     // action 25
+    void ReadParameter();                   // 0x8026580C, name descriptive: reads the parameter file
+    void SelectTarget();                    // 0x80266FC4, name descriptive: chooses the target
+    void UpdateMove();                      // 0x80267134, name descriptive: moves
+    void SelectAttack();                    // 0x802676BC, name descriptive: chooses the next attack
+    void UpdateDefaultAction();             // 0x80267F88, name descriptive: default action: walks to the target
+    void UpdateAction7();                   // 0x802682C4, name descriptive: action 7
+    void UpdateAction8();                   // 0x802684C0, name descriptive: action 8
+    void UpdateAction9();                   // 0x8026860C, name descriptive: action 9
+    void UpdateAction10();                  // 0x80268CB4, name descriptive: action 10
+    void UpdateAction11();                  // 0x80269168, name descriptive: action 11
+    void UpdateAction12();                  // 0x802692B4, name descriptive: action 12
+    void UpdateCatch();                     // 0x802696F8, name descriptive: action 13: catches a character
+    void UpdateCatchLeader();               // 0x80269CBC, name descriptive: action 14: catches the leader
+    void UpdateRush();                      // 0x8026A010, name descriptive: action 15: rush
+    void UpdateAction16();                  // 0x8026A34C, name descriptive: action 16
+    void UpdateWarp();                      // 0x8026A4FC, name descriptive: action 17: warp
+    void UpdateAfterWarp();                 // 0x8026A5BC, name descriptive: action 18: starts the action after the warp
+    void UpdateCounter();                   // 0x8026A628, name descriptive: action 19: counter
+    void UpdateAction20();                  // 0x8026A774, name descriptive: action 20
+    void UpdateDeath();                     // 0x8026A7AC, name descriptive: action 21: dead
+    void UpdateAction22();                  // 0x8026A828, name descriptive: action 22
+    void UpdateAction23();                  // 0x8026A8E4, name descriptive: action 23
+    void UpdateThrowSword();                // 0x8026A9A0, name descriptive: action 24: throws the sword
+    void UpdateAction25();                  // 0x8026AC8C, name descriptive: action 25
     void ResetAction();                     // 0x8026AF24, name descriptive: resets the counters of an action
-    void fn_8026AF78();                     // starts action 6, the default action
-    void fn_8026B008();                     // starts action 8
-    void fn_8026B118();                     // starts action 9
-    void fn_8026B430();                     // starts action 10
-    void fn_8026B748();                     // starts action 11
-    void fn_8026B9F0();                     // starts action 12
-    void fn_8026BB08();                     // starts action 13
-    void fn_8026BE2C();                     // starts action 14
-    void fn_8026C150();                     // starts action 15
-    void fn_8026C2C0();                     // starts action 16
-    void fn_8026C3E0(int place, int nextAction);  // starts action 17
-    void fn_8026C4E8(CharaTask* attacker);  // starts action 19
-    void fn_8026C7A4();                     // starts action 20
-    void fn_8026C844(atn::Vector3 direction);  // starts action 21
-    void fn_8026CB50();                     // starts action 22
-    void fn_8026CC28();                     // starts action 23
-    void fn_8026CDB4();                     // starts action 24
-    void fn_8026D058();                     // starts action 25
-    void fn_8026D0F8(int state);            // the sword leaves the hand
-    void fn_8026DB8C();                     // moves the sword
-    void fn_8026F38C(int place, atn::Vector3& position, float& rotationY);  // place where a warp ends
-    void fn_8026F9BC(const char* nodeName);  // explosion in front of him; the argument is not used
+    void StartDefaultAction();              // 0x8026AF78, name descriptive: starts action 6, the default action
+    void StartAction8();                    // 0x8026B008, name descriptive: starts action 8
+    void StartAction9();                    // 0x8026B118, name descriptive: starts action 9
+    void StartAction10();                   // 0x8026B430, name descriptive: starts action 10
+    void StartAction11();                   // 0x8026B748, name descriptive: starts action 11
+    void StartAction12();                   // 0x8026B9F0, name descriptive: starts action 12
+    void StartCatch();                      // 0x8026BB08, name descriptive: starts action 13
+    void StartCatchLeader();                // 0x8026BE2C, name descriptive: starts action 14
+    void StartRush();                       // 0x8026C150, name descriptive: starts action 15
+    void StartAction16();                   // 0x8026C2C0, name descriptive: starts action 16
+    void StartWarpAction(int place, int nextAction);  // 0x8026C3E0, name descriptive: starts action 17
+    void StartCounter(CharaTask* attacker);  // 0x8026C4E8, name descriptive: starts action 19
+    void StartAction20();                   // 0x8026C7A4, name descriptive: starts action 20
+    void StartDeath(atn::Vector3 direction);  // 0x8026C844, name descriptive: starts action 21
+    void StartAction22();                   // 0x8026CB50, name descriptive: starts action 22
+    void StartAction23();                   // 0x8026CC28, name descriptive: starts action 23
+    void StartThrowSword();                 // 0x8026CDB4, name descriptive: starts action 24
+    void StartAction25();                   // 0x8026D058, name descriptive: starts action 25
+    void ReleaseSword(int state);           // 0x8026D0F8, name descriptive: the sword leaves the hand
+    void UpdateSword();                     // 0x8026DB8C, name descriptive: moves the sword
+    void GetWarpPosition(int place, atn::Vector3& position, float& rotationY);  // 0x8026F38C, name descriptive: place where a warp ends
+    void StartExplosion(const char* nodeName);  // 0x8026F9BC, name descriptive: explosion in front of him; the argument is not used
 
     void ExchangeSword(PlayerTask* player);  // inlined in 0x8026DB8C, the name is descriptive
-    // Inlined everywhere, the name is descriptive. fn_802682C4 is short enough to be inlined in LoopExecute with it.
+    // Inlined everywhere, the name is descriptive. UpdateAction7 is short enough to be inlined in LoopExecute with it.
     void StartMotion(int motionNo, int loop, float speed = 1.0f, float frame = 0.0f) {
         mModel.mActiveSetNum = 1;
         mModel.mMotionSets[0].mWeight = 1.0f;

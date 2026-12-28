@@ -79,7 +79,7 @@ void PlayerManager::SetLeader(PlayerTask* player, int arg1) {
         player->Activate();
     }
     if (GameTask::instance_ != 0) {
-        GameTask::instance_->fn_80371320(player);
+        GameTask::instance_->SetGamePausePlayer(player);
     }
     if (arg1 != 0) {
         int temp = mHead->GetScriptID();
@@ -105,11 +105,11 @@ void PlayerManager::SetLeader(PlayerTask* player, int arg1) {
         int i;
         TeamAIManager* teamManager = TeamAIManager::instance_;
         for (i = 0; i < (int)teamManager->GetTeamNum(); i++) {
-            teamManager->GetTeam(i).fn_805AE3C8();
+            teamManager->GetTeam(i).FindMembers();
         }
     }
     if (mHead->mCharaId == 1) {
-        mHead->fn_801546F4(0, atn::constant::VEC3_ZERO, 0.0f);
+        mHead->ResetStrategyAi(0, atn::constant::VEC3_ZERO, 0.0f);
         if (arg1 == 0) {
             mHead->Deactivate();
         }

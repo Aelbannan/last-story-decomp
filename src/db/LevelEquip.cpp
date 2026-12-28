@@ -15,7 +15,7 @@ static const char* const sFileName = "/boot/level_equip_table.csv";
 static LevelEquip* sTable;
 static int sTableNum;
 
-void fn_8021414C() {
+void LoadLevelEquip() {
     atn::Csv csv;
     if (sTable != 0) {
         return;

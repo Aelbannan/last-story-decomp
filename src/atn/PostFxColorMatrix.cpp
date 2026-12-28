@@ -24,8 +24,8 @@ static inline float SmoothStep(float rate) {
 
 PostFxColorMatrix::PostFxColorMatrix() : mScene(0), mRate(0.0f) {}
 
-void PostFxColorMatrix::fn_800AA8DC() {
-    Scene* scene = RenderManager::instance_->fn_800C1424();
+void PostFxColorMatrix::Update() {
+    Scene* scene = RenderManager::instance_->FindCameraScene();
     const RenderConfig::ColorMatrix& matrix = scene->GetColorMatrix();
 
     mRate += 0.05f;
@@ -64,7 +64,7 @@ void PostFxColorMatrix::fn_800AA8DC() {
     }
 }
 
-void PostFxColorMatrix::fn_800AAE20() {
+void PostFxColorMatrix::Reset() {
     mScene = 0;
 }
 

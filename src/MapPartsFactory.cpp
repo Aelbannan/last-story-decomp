@@ -13,7 +13,7 @@
 
 #include <string.h>
 
-int fn_80496A28(const char* cell) {
+int GetPartType(const char* cell) {
     if (!strcmp(cell, "MODEL")) {
         return 0;
     }
@@ -41,8 +41,8 @@ int fn_80496A28(const char* cell) {
     return -1;
 }
 
-MapPartsBase* fn_80496B3C(atn::Task* parent, const char* cell, atn::CsvTab& csv) {
-    switch (fn_80496A28(cell)) {
+MapPartsBase* CreatePart(atn::Task* parent, const char* cell, atn::CsvTab& csv) {
+    switch (GetPartType(cell)) {
         case 0:
             return MapPartsModel::SetTask(parent, 0, csv);
         case 2:

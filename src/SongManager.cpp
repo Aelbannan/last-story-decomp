@@ -88,7 +88,7 @@ void SongManager::LoopExecute() {
                 }
             }
         }
-        if (mBgm->mUnk08.fn_803FADF4()) {
+        if (mBgm->mUnk08.HasCore()) {
             mBgm->GetHandle().GetCore()->SetStreamTrackVolume(0, 0.0f, 0);
             mBgm->GetHandle().GetCore()->SetStreamTrackVolume(1, 0.0f, 0);
         }
@@ -100,16 +100,16 @@ void SongManager::LoopExecute() {
     mUnkD0.Update();
     mUnkB0.Update();
 
-    if (mBgm->mUnk08.fn_803FADF4()) {
+    if (mBgm->mUnk08.HasCore()) {
         mBgm->mUnk08.SetPosition(mPosition.mValue);
-        mBgm->GetHandle().GetCore()->fn_800CA798(mUnk90.mValue, 1);
+        mBgm->GetHandle().GetCore()->SetSound3d(mUnk90.mValue, 1);
 
         PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetCharaTop() : 0;
         if (player == 0) {
             return;
         }
 
-        atn::Vector3 diff = mBgm->mUnk08.fn_800CB6C4() - player->mPosition;
+        atn::Vector3 diff = mBgm->mUnk08.GetPosition() - player->mPosition;
         float dist = diff.GetLengthXZ();
         if (dist > 0.0f) {
             diff.Normalize();
@@ -123,7 +123,7 @@ void SongManager::LoopExecute() {
         float rate = MIN(MAX(dist / mUnk90.mValue, 0.0f), 1.0f);
         float volume = (1.0f - rate) * (mUnkD0.mValue - mUnkB0.mValue) + mUnkB0.mValue;
 
-        if (mBgm->mUnk08.fn_803FADF4()) {
+        if (mBgm->mUnk08.HasCore()) {
             if (sSongs[mUnk4C].mUnk0C != 0) {
                 float ratio = 1.0f;
                 if (dot >= 0.9659258f) {
@@ -163,7 +163,7 @@ void SongManager::LoopExecute() {
 
 void SongManager::Draw() {}
 
-void SongManager::fn_805A2FD8(int state) {
+void SongManager::SetState(int state) {
     int prevState = mState;
     mState = state;
     if (prevState == 0 && mState == 1) {
@@ -204,7 +204,7 @@ void SongManager::fn_805A32CC(int value) {
     }
 }
 
-void SongManager::fn_805A344C(const atn::Vector3& position) {
+void SongManager::SetPosition(const atn::Vector3& position) {
     float speed = 1.0f;
     mPosition.Start(position, GetFadeFrame(), speed);
 }

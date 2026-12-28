@@ -33,23 +33,23 @@ public:
     virtual void UpdateDamageSphere();              // slot 19 0x802E315C
     virtual void vfunc57();                         // slot 57 0x802E58C8
 
-    // Names unknown.
+    // Names unknown or descriptive.
     bool fn_802E2328() const;               // is it dead or not taking part in an attack of the kraken
-    float fn_802E2360();                    // shake of the camera, by the distance to the player
-    void fn_802E2468(Em302Kraken* kraken);  // stores mKraken
-    void fn_802E2640(const char* str, unsigned int len);  // reads the csv file
-    void fn_802E3604();                     // selects the target
-    void fn_802E37DC();                     // moves
-    void fn_802E3B24();                     // selects the next action
-    void fn_802E3D60();                     // appears at the base point
-    void fn_802E3E38(CharaTask* target);    // starts to catch the target
-    void fn_802E3EE8();                     // catches the target
-    void fn_802E470C();                     // brings the target to the kraken
-    void fn_802E4D6C();                     // starts mode 12
-    void fn_802E500C();                     // starts mode 13
-    void fn_802E52AC();                     // starts mode 14
-    void fn_802E554C(int time);             // waits
-    void fn_802E55B0(int type);             // dies
+    float GetCameraShake();                 // 0x802E2360, name descriptive: shake of the camera, by the distance to the player
+    void SetKraken(Em302Kraken* kraken);    // 0x802E2468, name descriptive: stores mKraken
+    void ReadParameter(const char* str, unsigned int len);  // 0x802E2640, name descriptive: reads the csv file
+    void SelectTarget();                    // 0x802E3604, name descriptive: selects the target
+    void UpdateMove();                      // 0x802E37DC, name descriptive: moves
+    void SelectAction();                    // 0x802E3B24, name descriptive: selects the next action
+    void AppearAtBasePoint();               // 0x802E3D60, name descriptive: appears at the base point
+    void StartCatch(CharaTask* target);     // 0x802E3E38, name descriptive: starts to catch the target
+    void UpdateCatch();                     // 0x802E3EE8, name descriptive: catches the target
+    void UpdateCarryTarget();               // 0x802E470C, name descriptive: brings the target to the kraken
+    void StartMode12();                     // 0x802E4D6C, name descriptive: starts mode 12
+    void StartMode13();                     // 0x802E500C, name descriptive: starts mode 13
+    void StartMode14();                     // 0x802E52AC, name descriptive: starts mode 14
+    void StartWaitTime(int time);           // 0x802E554C, name descriptive: waits
+    void StartDeath(int type);              // 0x802E55B0, name descriptive: dies
 
     // Inlined in the game; the names are descriptive.
     void ResetAction();

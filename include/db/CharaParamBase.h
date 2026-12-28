@@ -51,7 +51,7 @@ public:
     // Weak function in the game, name descriptive.
     bool CheckParamFlag(unsigned int mask) const { return (mFlags & mask) == mask; }  // 0x801404E0
     void SetParamFlag(unsigned int flags) { mFlags |= flags; }  // 0x802660FC, name descriptive
-    void fn_802660EC(unsigned int flags) { mFlags &= ~flags; }  // 0x802660EC
+    void ClearFlag(unsigned int flags) { mFlags &= ~flags; }    // 0x802660EC, name descriptive
 
     int mLv;              // +0x78, debug text "Lv %d"
     int mLevelAdd;        // +0x7C

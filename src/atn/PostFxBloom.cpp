@@ -10,7 +10,7 @@
 #include <math.h>
 #include <revolution/GX.h>
 
-void fn_800A981C(const GXTexObj* source, unsigned char* destination, int width, int height, int format,
+void BlurTexture(const GXTexObj* source, unsigned char* destination, int width, int height, int format,
                             float x, float y, const float* kernel, int isOneSided) {
     float defaultKernel[5] = {1.0f, 1.0f, 1.0f, 1.0f, 1.0f};
     GXInvalidateTexAll();
@@ -181,11 +181,11 @@ void PostFxBloom::Render(RenderManager* render) {
     GXCopyTex(buffer1, GX_FALSE);
     GXPixModeSync();
 
-    fn_800A981C(&mTexture1, buffer0, blurWidth, blurHeight, GX_TF_RGBA8,
+    BlurTexture(&mTexture1, buffer0, blurWidth, blurHeight, GX_TF_RGBA8,
                 cosf(RenderConfig::instance_->mBloom.mBlurAngle) * RenderConfig::instance_->mBloom.GetBlurWidth(),
                 -sinf(RenderConfig::instance_->mBloom.mBlurAngle) * RenderConfig::instance_->mBloom.GetBlurWidth(),
                 RenderConfig::instance_->mBloom.GetKernel());
-    fn_800A981C(&mTexture0, buffer0, blurWidth, blurHeight, GX_TF_RGBA8,
+    BlurTexture(&mTexture0, buffer0, blurWidth, blurHeight, GX_TF_RGBA8,
                 -sinf(RenderConfig::instance_->mBloom.mBlurAngle) * RenderConfig::instance_->mBloom.GetBlurHeight(),
                 cosf(RenderConfig::instance_->mBloom.mBlurAngle) * RenderConfig::instance_->mBloom.GetBlurHeight(),
                 RenderConfig::instance_->mBloom.GetKernel());
@@ -210,7 +210,7 @@ void PostFxBloom::Render(RenderManager* render) {
     Color color(strength, strength, strength, 1.0f);
     GraphicsDevice::instance_->LoadTexObj(&mTexture0, 0);
     for (int i = 1; i <= RenderConfig::instance_->mBloom.mStrength; i++) {
-        RenderManager::instance_->fn_800BFC18(0.0f, 0.0f, color);
+        RenderManager::instance_->DrawScreenQuad(0.0f, 0.0f, color);
     }
     GXSetBlendMode(GX_BM_NONE, GX_BL_ONE, GX_BL_ZERO, GX_LO_COPY);
 

@@ -36,7 +36,7 @@ Lemon* Lemon::SetTask(atn::Task* parent, int id, int no) {
 
 Lemon::Lemon(atn::Task* parent, int id, int no)
     : GimmickCommon(parent, id, no),
-      mModel(atn::ModelInstanceEntry::fn_8009F788(GetModelName(id))),
+      mModel(atn::ModelInstanceEntry::GetEntry(GetModelName(id))),
       mUnk17C(0.0f, 0.0f, 0.0f),
       mUnk188(3.0f),
       mUnk18C(0.3f),
@@ -84,7 +84,7 @@ void Lemon::Draw() {
         return;
     }
     mModel.mScene = 0;
-    mModel.fn_8009E6EC(1);
+    mModel.AddRender(1);
 }
 
 bool Lemon::Slot5() {
@@ -201,7 +201,7 @@ int Lemon::fn_80416268(atn::ColliEntry* result, const atn::Vector3& start, const
         atn::Vector3 last;
         last = sphere.mCenter;
         sphere.mCenter += velocity;
-        int count = lbl_8087EE98->fn_8004CCA0(entries, 0x100, &sphere, 0xE, 0, 0);
+        int count = lbl_8087EE98->FindSphereHits(entries, 0x100, &sphere, 0xE, 0, 0);
         if (count == 0) {
             break;
         }

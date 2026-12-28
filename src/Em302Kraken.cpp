@@ -119,7 +119,7 @@ inline void Em302Kraken::MoveWait() {
 inline void Em302Kraken::UpdateWait() {
     SetControlMode(3);
     MoveWait();
-    fn_802DA174();
+    UpdatePhase();
 }
 
 // Number of feet that are alive and take part in the battle.
@@ -356,9 +356,9 @@ bool Em302Kraken::Query() {
             mStatus.mImmuneCondition |= 0xC21D;
             mStatus.mImmuneCondition |= 0x3800000;
             for (unsigned int i = 0; i < mFootChara.size(); i++) {
-                mFootChara[i]->fn_802E2468(this);
+                mFootChara[i]->SetKraken(this);
             }
-            fn_802DDBB0();
+            CreateMindows();
             mQueryStep = 1;
             mModel.RemoveAttribute(4);
         }
@@ -409,7 +409,7 @@ void Em302Kraken::LoopExecute() {
     if (mAIData.mUnkC0 == 0 || mAIData.mTarget == 0) {
         SetControlMode(3);
         if (mActionMode == 7 && mBattleState == 3) {
-            fn_802DA174();
+            UpdatePhase();
         }
     } else {
         if (mGimmickOffTimer > 0) {
@@ -442,13 +442,13 @@ void Em302Kraken::LoopExecute() {
             }
             break;
         case 8:
-            fn_802DA718();
+            UpdateShadesAttack();
             break;
         case 9:
-            fn_802DAA38();
+            UpdateAbsorb();
             break;
         case 10:
-            fn_802DB2D0();
+            UpdateCallEnemies();
             break;
         case 11:
             if (mModel.GetMotionNo(0) == 0x145) {
@@ -461,20 +461,20 @@ void Em302Kraken::LoopExecute() {
                 // The game computes a value here and does not use it. Its 15.0f is known only from the constant order.
                 float height = mActionTimer / 20.0f * 15.0f;
             } else if (mActionTimer >= 45) {
-                fn_802DC3D0();
+                StartLaser();
             }
             break;
         case 12:
-            fn_802DB534();
+            UpdateLaser();
             break;
         case 13:
-            fn_802DB7C8();
+            UpdateThunderCharge();
             break;
         case 14:
-            fn_802DBA3C();
+            UpdateThunder();
             break;
         case 15:
-            fn_802DBC68();
+            UpdateThrustDamage();
             break;
         case 2:
             vfunc57();
@@ -498,7 +498,7 @@ void Em302Kraken::LoopExecute() {
             mUnk16A0 += 0.5f;
         }
         for (unsigned int i = 0; i < mFootChara.size(); i++) {
-            mUnk16A0 += mFootChara[i]->fn_802E2360();
+            mUnk16A0 += mFootChara[i]->GetCameraShake();
         }
         mUnk16A0 = MIN(mUnk16A0, 1.0f);
         atn::RenderConfig::Rain effect = atn::RenderConfig::instance_->mRain;
@@ -521,13 +521,13 @@ void Em302Kraken::Draw() {
 void Em302Kraken::Damaged(AttackInfo& info, int a) {
     info.mUnk50 |= 0x10;
     info.mUnk10 *= 0.0f;
-    fn_80151448(info);
+    ApplyDamage(info);
     DamagedSub(info);
 }
 
 void Em302Kraken::DamagedSub(AttackInfo& info) {
     if (IsUnkI()) {
-        fn_802DC618();
+        StartDeath();
     }
 }
 
@@ -563,7 +563,7 @@ bool Em302Kraken::GetWallSlashTarget(atn::Vector3& target) const {
 }
 
 boost::function<void()> Em302Kraken::GetSpecialWallSlashFunc(CharaTask* chara) {
-    fn_802DC5B4(0);
+    StartThrustDamage(0);
     return boost::bind(&CharaTask::SetProgramControl, chara,
                        new (MEMORY_TAG_0, "", "", 0) chr::ControlThrustForKraken(chara, this, chara->mPosition));
 }
@@ -608,7 +608,7 @@ int Em302Kraken::UpdateFight() {
 int Em302Kraken::UpdateHidden() {
     SetEnable(0);
     if (mBattleStateTimer == 0) {
-        fn_802DC014();
+        StartDisappear();
     }
     if (mBattleStateTimer > 900) {
         SetEnable(1);
@@ -644,7 +644,7 @@ void Em302Kraken::StartThunderCharge() {
     atn::SE::Play("SE_SP016_001", 1.0f, 0, -1);
 }
 
-void Em302Kraken::fn_802DA174() {
+void Em302Kraken::UpdatePhase() {
     switch (mBattleState) {
     case 0:
         if (mBattleStateTimer == 0) {
@@ -656,7 +656,7 @@ void Em302Kraken::fn_802DA174() {
                 mCurrentAppearPoint = mAppearPoint[mAppearPointIndex];
                 UpdatePosition();
             }
-            fn_802DBE70(0);
+            StartAppearAction(0);
         }
         if (mBattleStateTimer == 1) {
             SetState(4);
@@ -667,7 +667,7 @@ void Em302Kraken::fn_802DA174() {
     case 1:
         if (mEndBattleState != 0 || mAttackCount >= 5) {
             SetState(3);
-            fn_802DDA90();
+            ReviveFeet();
             return;
         }
         if (!UpdateFight()) {
@@ -682,10 +682,10 @@ void Em302Kraken::fn_802DA174() {
             }
             mUnk14DC = no;
             StartReinforce();
-            fn_802DC014();
+            StartDisappear();
         }
         if (mBattleStateTimer == 1) {
-            fn_802DDA90();
+            ReviveFeet();
             SetState(3);
             return;
         }
@@ -702,14 +702,14 @@ void Em302Kraken::fn_802DA174() {
         break;
     case 4:
         if (mBattleStateTimer == 0 && mPrevBattleState == 3) {
-            fn_802DBE70(1);
+            StartAppearAction(1);
         }
         if (mBattleStateTimer == 1) {
             if (mShootThunder != 0) {
                 StartThunderCharge();
             } else {
                 GameTask::instance_->SetLocalFlag(204, 1);
-                fn_802DC1C0();
+                StartLaserCharge();
             }
         }
         if (mBattleStateTimer == 2) {
@@ -724,7 +724,7 @@ void Em302Kraken::fn_802DA174() {
     mBattleStateTimer++;
 }
 
-void Em302Kraken::fn_802DA718() {
+void Em302Kraken::UpdateShadesAttack() {
     const db::Skill* skill = db::GetSkill(mShadesSkillId);
     if (mActionTimer > 120) {
         EndAction();
@@ -760,7 +760,7 @@ void Em302Kraken::fn_802DA718() {
     }
 }
 
-void Em302Kraken::fn_802DAA38() {
+void Em302Kraken::UpdateAbsorb() {
     if (mActionTimer == 10) {
         mAbsorbHeadPosition = GetModel()->GetNodeMatrix("head")->GetTranslation();
         atn::eff::nbEffGroup(this, 12);
@@ -823,7 +823,7 @@ void Em302Kraken::fn_802DAA38() {
     }
 }
 
-void Em302Kraken::fn_802DB2D0() {
+void Em302Kraken::UpdateCallEnemies() {
     if (mActionTimer == 3) {
         atn::EffectManager::instance_->PlayEfp(mBs033aEfp, &mModel, atn::Vector3(0.0f, 10.0f, 0.0f), atn::constant::VEC3_ZERO, 3.0f);
     }
@@ -834,7 +834,7 @@ void Em302Kraken::fn_802DB2D0() {
         }
     }
     if (mActionTimer > 60) {
-        fn_802DD1B4(3.0f * (1.0f - mStatus.mHP / mStatus.mBaseParam.mMaxHP));
+        ReviveReinforcements(3.0f * (1.0f - mStatus.mHP / mStatus.mBaseParam.mMaxHP));
         int count = 1;
         switch (mUnk14DC) {
         case 2:
@@ -847,12 +847,12 @@ void Em302Kraken::fn_802DB2D0() {
             count = 1;
             break;
         }
-        fn_802DCA34(mUnk14DC, count);
+        GivePlayersCondition(mUnk14DC, count);
         EndAction();
     }
 }
 
-void Em302Kraken::fn_802DB534() {
+void Em302Kraken::UpdateLaser() {
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0) && mActionTimer > 180) {
         EndAction();
         mPillarCameraTimer = 45;
@@ -894,7 +894,7 @@ void Em302Kraken::StartThunder() {
     atn::SE::Play("SE_SP016_002", 1.0f, 0, -1);
 }
 
-void Em302Kraken::fn_802DB7C8() {
+void Em302Kraken::UpdateThunderCharge() {
     if (mModel.GetMotionNo(0) == 0x145 && mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
         mModel.mActiveSetNum = 1;
         mModel.mMotionSets[0].mWeight = 1.0f;
@@ -911,7 +911,7 @@ void Em302Kraken::fn_802DB7C8() {
     }
 }
 
-void Em302Kraken::fn_802DBA3C() {
+void Em302Kraken::UpdateThunder() {
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0) && mActionTimer > 200) {
         EndAction();
         mPillarCameraTimer = 45;
@@ -930,7 +930,7 @@ void Em302Kraken::fn_802DBA3C() {
     }
 }
 
-void Em302Kraken::fn_802DBC68() {
+void Em302Kraken::UpdateThrustDamage() {
     if (mActionTimer == 50) {
         GameTask::instance_->SetLocalFlag(92, 1);
         atn::SE::Play("SE_EM302_019", mColliSphere.mCenter, 1.0f, 0, -1);
@@ -959,7 +959,7 @@ void Em302Kraken::vfunc57() {
     }
 }
 
-void Em302Kraken::fn_802DBE70(int type) {
+void Em302Kraken::StartAppearAction(int type) {
     ResetAction();
     mActionMode = 6;
     SetControlMode(3);
@@ -983,7 +983,7 @@ void Em302Kraken::fn_802DBE70(int type) {
     atn::EffectManager::instance_->PlayEfp(mBu022Efp, position, atn::constant::VEC3_ZERO, 1.0f);
 }
 
-void Em302Kraken::fn_802DC014() {
+void Em302Kraken::StartDisappear() {
     ResetAction();
     mActionMode = 7;
     SetControlMode(3);
@@ -1003,7 +1003,7 @@ void Em302Kraken::fn_802DC014() {
     BattleTask::instance_->AddLogMessage(text);
 }
 
-void Em302Kraken::fn_802DC1C0() {
+void Em302Kraken::StartLaserCharge() {
     ResetAction();
     mActionMode = 11;
     SetControlMode(3);
@@ -1024,7 +1024,7 @@ void Em302Kraken::fn_802DC1C0() {
     BattleTask::instance_->AddLogMessage(text);
 }
 
-void Em302Kraken::fn_802DC3D0() {
+void Em302Kraken::StartLaser() {
     ResetAction();
     mActionMode = 12;
     SetControlMode(3);
@@ -1040,14 +1040,14 @@ void Em302Kraken::fn_802DC3D0() {
     mBrokenPillar = BreakPillar(mAppearPointIndex);
 }
 
-void Em302Kraken::fn_802DC5B4(Em303KrakenFoot* foot) {
+void Em302Kraken::StartThrustDamage(Em303KrakenFoot* foot) {
     ResetAction();
     mActionMode = 15;
     SetControlMode(3);
     mThrustFoot = foot;
 }
 
-void Em302Kraken::fn_802DC618() {
+void Em302Kraken::StartDeath() {
     ResetAction();
     ClearConditionEffect();
     fn_80178A6C();
@@ -1064,7 +1064,7 @@ void Em302Kraken::fn_802DC618() {
     for (unsigned int i = 0; i < mFootChara.size(); i++) {
         Em303KrakenFoot* foot = mFootChara[i];
         foot->SetDead();
-        foot->fn_802E55B0(3);
+        foot->StartDeath(3);
     }
     atn::eff::nbEffGroup(0, 0);
     atn::EffectManager::instance_->PlayEfp(mBd005Efp, &mModel, 1.0f);
@@ -1085,7 +1085,7 @@ inline bool IsCatchMode(int mode) {
     return mode == 8 || mode == 9 || mode == 10 || mode == 11;
 }
 
-const KrakenFootOrder* Em302Kraken::fn_802DC8B0() {
+const KrakenFootOrder* Em302Kraken::GetNextFootOrder() {
     if (mActCommand.empty()) {
         return 0;
     }
@@ -1126,7 +1126,7 @@ const KrakenFootOrder* Em302Kraken::fn_802DC8B0() {
     return &mActCommand[mActCommandIndex++];
 }
 
-void Em302Kraken::fn_802DCA34(int type, int count) {
+void Em302Kraken::GivePlayersCondition(int type, int count) {
     static const int sOrder[] = {1, 3, 0, 2, 4};
     std::vector<PlayerTask*> players;
     players.clear();
@@ -1181,7 +1181,7 @@ void Em302Kraken::fn_802DCA34(int type, int count) {
     }
 }
 
-void Em302Kraken::fn_802DD1B4(int phase) {
+void Em302Kraken::ReviveReinforcements(int phase) {
     struct Rate {
         float mMin;
         float mMax;
@@ -1238,7 +1238,7 @@ void Em302Kraken::fn_802DD1B4(int phase) {
     BattleTask::instance_->AddLogMessage(text);
 }
 
-void Em302Kraken::fn_802DDA90() {
+void Em302Kraken::ReviveFeet() {
     for (unsigned int i = 0; i < mFootChara.size(); i++) {
         Em303KrakenFoot* foot = mFootChara[i];
         if (foot->IsUnkI() || foot->mAIData.mUnkC0 != 1) {
@@ -1248,7 +1248,7 @@ void Em302Kraken::fn_802DDA90() {
             foot->mStatus.ResetHpMp();
             foot->mAIData.mUnkC0 = 1;
             foot->fn_8015495C(0, 1, 1, 1);
-            foot->fn_802E3D60();
+            foot->AppearAtBasePoint();
         }
     }
     wchar_t text[256];
@@ -1258,7 +1258,7 @@ void Em302Kraken::fn_802DDA90() {
     BattleTask::instance_->AddLogMessage(text);
 }
 
-void Em302Kraken::fn_802DDBB0() {
+void Em302Kraken::CreateMindows() {
     atn::MindowsFolder* folder = mMindows.CreateFolder("Em302Kraken");
     folder->AddBool("DebugDisp", &mDebugDisp, 0, 0);
 }

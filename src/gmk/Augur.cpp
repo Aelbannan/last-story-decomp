@@ -73,7 +73,7 @@ void Augur::fn_8041EE28() {
         mUnk11C->mUnk54C |= 0x1000000;
         mUnk11C->mPosition = mPosition;
         mUnk11C->mRotation = mRotation;
-        fn_8041F6A4(STATE_2);
+        SetState(STATE_2);
         mUnk11C->CalcBaseMatrix();
         mUnk11C->mModel.ClearAttribute(atn::ModelBase::ATTRIBUTE_40);
         mUnk11C->mModel.SetMotionBlend(0, 1.0f);
@@ -114,15 +114,15 @@ void Augur::LoopExecute() {
     switch (mUnkF8) {
     case STATE_2:
         if (mUnk120 == 0) {
-            mUnk120 = fn_8041F434(mUnk124);
+            mUnk120 = FindNextChara(mUnk124);
         }
         if (mUnk120 != 0) {
-            fn_8041F6A4(STATE_3);
+            SetState(STATE_3);
         }
         break;
     case STATE_3:
         if (mUnk120->mPointMove.mUnk2C != 0) {
-            fn_8041F6A4(STATE_4);
+            SetState(STATE_4);
         }
         break;
     case STATE_4: {
@@ -130,7 +130,7 @@ void Augur::LoopExecute() {
         mUnk120->SetRotation(mUnk120->GetDirection() + mUnk138);
         atn::Model* model = mUnk120->GetModel();
         if (model->GetMotionFrame(0) >= model->GetMotionEndFrame(0)) {
-            fn_8041F6A4(STATE_5);
+            SetState(STATE_5);
         }
         break;
     }
@@ -139,7 +139,7 @@ void Augur::LoopExecute() {
             atn::Model* model = mUnk11C->GetModel();
             if (model->GetMotionFrame(0) >= model->GetMotionEndFrame(0)) {
                 int r = rand() % 100;
-                fn_8041F6A4(r > mPoint->mIntParams[1] ? STATE_6 : STATE_7);
+                SetState(r > mPoint->mIntParams[1] ? STATE_6 : STATE_7);
             }
         }
         break;
@@ -150,7 +150,7 @@ void Augur::LoopExecute() {
         mUnk120->SetRotation(mUnk120->GetDirection() + mUnk138);
         atn::Model* model = mUnk120->GetModel();
         if (model->GetMotionFrame(0) >= model->GetMotionEndFrame(0)) {
-            fn_8041F6A4(STATE_8);
+            SetState(STATE_8);
         } else {
             mUnkFC--;
         }
@@ -164,7 +164,7 @@ int Augur::ScriptTrigger(ScriptParam* param) {
         return 0;
     }
     mState = param->mState;
-    fn_8041F6A4(mState);
+    SetState(mState);
     return mState;
 }
 
@@ -172,7 +172,7 @@ bool Augur::Slot22() {
     return mState != 1 && mPoint->mUnk7C != 0;
 }
 
-CharaTask* Augur::fn_8041F434(CharaTask* exclude) {
+CharaTask* Augur::FindNextChara(CharaTask* exclude) {
     CharaTask* result = 0;
     float maxDistSq = 0.0f;
     for (NpcTask* npc = NpcManager::instance_->GetCharaTop(); npc != 0; npc = npc->GetNext()) {
@@ -222,7 +222,7 @@ CharaTask* Augur::fn_8041F434(CharaTask* exclude) {
     return result;
 }
 
-void Augur::fn_8041F6A4(int state) {
+void Augur::SetState(int state) {
     mUnkF8 = state;
     switch (state) {
     case STATE_9:
@@ -237,7 +237,7 @@ void Augur::fn_8041F6A4(int state) {
             mUnk120 = 0;
         }
         mUnk120 = PlayerManager::instance_->GetCharaTop();
-        fn_8041F6A4(STATE_4);
+        SetState(STATE_4);
         break;
     case STATE_2:
         if (mUnk11C != 0) {
@@ -311,7 +311,7 @@ void Augur::fn_8041F6A4(int state) {
             mUnk120->mUnk54C &= ~0x1000000;
         }
         mUnk120 = 0;
-        fn_8041F6A4(STATE_2);
+        SetState(STATE_2);
         break;
     }
 }

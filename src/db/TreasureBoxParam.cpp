@@ -21,7 +21,7 @@ static TreasureItem* sTreasureItems;
 static int sTreasureBoxParamNum;
 static int sTreasureItemNum;
 
-void fn_8021E0B0() {
+void LoadTreasureBoxParam() {
     atn::Csv csv;
     if (sTreasureBoxParams != 0) {
         return;
@@ -111,7 +111,7 @@ const TreasureBoxParam* GetTreasureBoxParam(int id) {
 
 }  // namespace db
 
-int fn_8021E48C(int id, unsigned int flags) {
+int CalcTreasureBoxPatternIndex(int id, unsigned int flags) {
     const db::TreasureBoxParam* boxParam = db::GetTreasureBoxParam(id);
     if (boxParam != 0) {
         return boxParam->CalcPatternIndex(flags);
@@ -119,7 +119,7 @@ int fn_8021E48C(int id, unsigned int flags) {
     return -1;
 }
 
-int fn_8021E4E4(int* itemId, int* num, int id, unsigned int flags) {
+int GetTreasureBoxItem(int* itemId, int* num, int id, unsigned int flags) {
     const db::TreasureBoxParam* boxParam = db::GetTreasureBoxParam(id);
     if (boxParam != 0) {
         int index = boxParam->CalcPatternIndex(flags);

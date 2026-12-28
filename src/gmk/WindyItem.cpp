@@ -81,7 +81,7 @@ WindyItem::WindyItem(atn::Task* parent, int id, int no)
       mUnkF08(0) {
     mState = 0;
     for (int i = 0; i < 8; i++) {
-        mUnk288[i].mUnk90.fn_8044D9BC(this);
+        mUnk288[i].mUnk90.Create(this);
     }
 }
 
@@ -136,7 +136,7 @@ inline void WindyItem::ClearUnits() {
 
 inline void WindyItem::UpdateUnits() {
     for (int i = 0; i < 8; i++) {
-        fn_8043A08C(&mUnk288[i]);
+        UpdateUnit(&mUnk288[i]);
     }
 }
 
@@ -174,7 +174,7 @@ void WindyItem::LoopExecute() {
         if (mUnkED8 > 0) {
             mUnkED8--;
             if (mUnkED8 <= 0) {
-                fn_804392C0();
+                StartGust();
             }
         }
         mUnkEEC--;
@@ -231,7 +231,7 @@ void WindyItem::LoopExecute() {
             }
             if (distance < 600.0f && IsVisible(line.mStart, sphere.mCenter, sphere.mRadius)) {
                 atn::Vector3 screen(center.x, center.y, screen0.z);
-                GameUI::instance_->fn_803E3050(target.mCenter, screen, size, distance);
+                GameUI::instance_->AddTargetLock(target.mCenter, screen, size, distance);
             }
         }
     }
@@ -247,24 +247,24 @@ void WindyItem::LoopExecute() {
             if (lbl_8087F8A8 != 0) {
                 PopupTask::Unk50 param;
                 param.mType = 9;
-                param.mCombo = lbl_8087F8A8->fn_8054E52C(player, mUnkEE4);
+                param.mCombo = lbl_8087F8A8->TakeComboLayout(player, mUnkEE4);
                 if (mUnkEE4 >= 5) {
                     param.mComboNum = 100;
                 }
                 param.mEndFrame = param.mCombo->mTask->GetLastFrame();
                 param.mPosition = unit.mPath.GetPosition(unit.mUnk84);
                 param.mComboNum = mUnkEE4;
-                lbl_8087F8A8->fn_8054E100(param);
+                lbl_8087F8A8->AddText(param);
             }
-            const WindyItemTable* table = fn_8021D990(GameTask::instance_->mSceneNo);
+            const WindyItemTable* table = GetWindyItemTable(GameTask::instance_->mSceneNo);
             char name[16];
             memset(name, 0, sizeof(name));
             int treasure;
             int itemId;
             int num;
-            if (table != 0 && fn_8021D9D4(table, &treasure, name, mUnkEE4 - 1) && treasure > 0 &&
-                fn_8021E4E4(&itemId, &num, treasure, 1)) {
-                int isUnk = ItemSlot::fn_80450B60(itemId);
+            if (table != 0 && DrawRandomItem(table, &treasure, name, mUnkEE4 - 1) && treasure > 0 &&
+                GetTreasureBoxItem(&itemId, &num, treasure, 1)) {
+                int isUnk = ItemSlot::IsRandomItemId(itemId);
                 if (Inventory::instance_ != 0) {
                     int mapType = -1;
                     int mapNo = -1;
@@ -278,16 +278,16 @@ void WindyItem::LoopExecute() {
                 const db::Item* item = db::GetItem(itemId);
                 if (item != 0) {
                     int isRare = 0;
-                    int rate = Inventory::instance_->fn_80448F9C(itemId);
+                    int rate = Inventory::instance_->GetWeaponRate(itemId);
                     if (rate > rand() % 100) {
                         isRare = 1;
                     }
-                    unit.mUnk90.fn_8044E418(unit.mPath.GetPosition(unit.mUnk84), 25, 25, item, num, isRare, 0);
-                    if (unit.mUnk90.fn_8044E610()) {
+                    unit.mUnk90.SetItem(unit.mPath.GetPosition(unit.mUnk84), 25, 25, item, num, isRare, 0);
+                    if (unit.mUnk90.HasItem()) {
                         if (isUnk) {
-                            unit.mUnk90.fn_8044E644();
+                            unit.mUnk90.StartSlot();
                         } else {
-                            unit.mUnk90.fn_8044F2D4();
+                            unit.mUnk90.ShowTakenItem();
                         }
                     }
                     unit.mUnk00 = 3;
@@ -336,7 +336,7 @@ bool WindyItem::Slot5() {
     }
     for (int i = 0; i < 8; i++) {
         FlyingItem& unit = mUnk288[i];
-        if (unit.mUnk90.fn_8044E1BC()) {
+        if (unit.mUnk90.IsLoading()) {
             return true;
         }
     }
@@ -390,7 +390,7 @@ void WindyItem::Slot26(int state) {
     ScriptTrigger(&param);
 }
 
-void WindyItem::fn_804392C0() {
+void WindyItem::StartGust() {
     if (mUnkEF8 == 0) {
         return;
     }
@@ -417,7 +417,7 @@ void WindyItem::fn_804392C0() {
     for (int i = 0; i < 8; i++) {
         FlyingItem& unit = mUnk288[i];
         if (unit.mUnk00 == 0) {
-            fn_80439574(&unit);
+            StartUnit(&unit);
             num--;
             if (num <= 0) {
                 break;
@@ -426,7 +426,7 @@ void WindyItem::fn_804392C0() {
     }
 }
 
-void WindyItem::fn_80439574(FlyingItem* unit) {
+void WindyItem::StartUnit(FlyingItem* unit) {
     if (unit->mUnk00 != 0) {
         return;
     }
@@ -469,7 +469,7 @@ void WindyItem::fn_80439574(FlyingItem* unit) {
     mUnkEC8++;
 }
 
-void WindyItem::fn_8043A08C(FlyingItem* unit) {
+void WindyItem::UpdateUnit(FlyingItem* unit) {
     switch (unit->mUnk00) {
     case 1:
         if (unit->mUnk8C > 0) {
@@ -494,7 +494,7 @@ void WindyItem::fn_8043A08C(FlyingItem* unit) {
         }
         break;
     case 3:
-        unit->mUnk90.fn_8044F434();
+        unit->mUnk90.Update();
         if (!unit->mUnk90.IsUnkB()) {
             atn::SoundHandle sound = atn::SE::Play(SE_NAMES[1], 1.0f, 0, -1);
             float pitch = 1.0f;
@@ -502,20 +502,20 @@ void WindyItem::fn_8043A08C(FlyingItem* unit) {
                 pitch *= 1.122462f;  // two semitones
             }
             sound.SetPitch(MIN(pitch, 2.0f), 0);
-            unit->mUnk90.fn_80450778();
+            unit->mUnk90.GiveItem();
             unit->mUnk00 = 4;
         }
         break;
     case 4:
-        unit->mUnk90.fn_8044F434();
-        if (unit->mUnk90.fn_8044EEC0()) {
+        unit->mUnk90.Update();
+        if (unit->mUnk90.IsFinished()) {
             ClearUnit(*unit);
         }
         break;
     }
 }
 
-int WindyItem::fn_8043A530() const {
+int WindyItem::GetVisibleItemNum() const {
     if (mUnkEC8 <= 0 || mUnkEEC <= 0) {
         return 0;
     }

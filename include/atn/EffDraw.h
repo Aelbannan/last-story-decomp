@@ -70,32 +70,32 @@ struct DrawModel : DrawItem {
     ModelBase* mModel;    // +0x0C
     Matrix3x4 mMatrix;    // +0x10
     Color mColor;         // +0x40
-    float mUnk50[2];      // +0x50: arguments of ModelBase::fn_80094F14
+    float mUnk50[2];      // +0x50: arguments of ModelBase::SetTextureTrans
     Scene* mScene;        // +0x58
 };
 
-// Drawing lists of the effects. The names are unknown.
+// Drawing lists of the effects. The names are unknown or descriptive.
 // Creates the lists. The number of the vertices is eight for every strip if it is negative.
-void fn_80234A8C(int stripNum, int modelNum, int screenNum, int vertexNum);
+void CreateDrawLists(int stripNum, int modelNum, int screenNum, int vertexNum);  // 0x80234A8C, name descriptive
 // Reserves vertices, 0 if there are not enough left.
-Vertex* fn_80234C84(int num);
+Vertex* AllocVertices(int num);  // 0x80234C84, name descriptive
 // Draws the models and the strips.
-void fn_80234CD8();
+void DrawModelsAndStrips();  // 0x80234CD8, name descriptive
 // Draws the strips that change the picture behind them.
-void fn_80235BF8();
+void DrawScreenStrips();  // 0x80235BF8, name descriptive
 // Advances the effects.
-void fn_8023686C(NB_EFF_DIRECTOR* director, float step);
+void UpdateEffects(NB_EFF_DIRECTOR* director, float step);  // 0x8023686C, name descriptive
 // Draws the effects.
-void fn_802368B0(NB_EFF_DIRECTOR* director, int arg1);
+void DrawEffects(NB_EFF_DIRECTOR* director, int arg1);  // 0x802368B0, name descriptive
 // Sends a strip to GX. A normal, if wanted, lies between the direction to the camera and the one away from the center.
-void fn_80236938(int num, const Vertex* vertices, const Color* color, const Vector3* center, int hasNormal);
+void SendStrip(int num, const Vertex* vertices, const Color* color, const Vector3* center, int hasNormal);  // 0x80236938, name descriptive
 // Adds a strip of vertices.
-void fn_80236B84(int num, const Vertex* vertices, const Texture* texture, const Texture* texture2,
-                 const Color* color, unsigned int flags, float arg6, int billboard, const Matrix3x4* view,
-                 const Scene* scene);
+void AddStrip(int num, const Vertex* vertices, const Texture* texture, const Texture* texture2,
+              const Color* color, unsigned int flags, float arg6, int billboard, const Matrix3x4* view,
+              const Scene* scene);  // 0x80236B84, name descriptive
 // Adds a model.
-void fn_80236FFC(const Matrix3x4* matrix, ModelBase* model, const Color* color, unsigned int flags,
-                 const float* arg4, const Matrix3x4* view, Scene* scene);
+void AddModel(const Matrix3x4* matrix, ModelBase* model, const Color* color, unsigned int flags,
+              const float* arg4, const Matrix3x4* view, Scene* scene);  // 0x80236FFC, name descriptive
 
 }  // namespace eff
 }  // namespace atn

@@ -44,7 +44,7 @@ struct SeTable {
     float mVolume;                        // +0x3C
     unsigned int mNodeCrc;                // +0x40, CRC of the node name
     unsigned int mFlags;                  // +0x44, Flag
-    unsigned int mDistance;               // +0x48, argument of SoundHandle::fn_800CB6B0
+    unsigned int mDistance;               // +0x48, argument of SoundHandle::SetSound3d
 };
 
 }  // namespace gmk
@@ -63,15 +63,15 @@ public:
 
     static GimmickManager* SetTask(atn::Task* parent);     // 0x803EDFBC, creates and returns instance_
     void Start(const atn::Task* parent);                   // 0x803EE374
-    void fn_803EE3F0(GimmickCommon* gimmick);              // 0x803EE3F0, adds it to the list
-    void fn_803EE41C(GimmickCommon* gimmick);              // 0x803EE41C, removes it from the list
+    void AddGimmick(GimmickCommon* gimmick);               // 0x803EE3F0, name descriptive, adds it to the list
+    void RemoveGimmick(GimmickCommon* gimmick);            // 0x803EE41C, name descriptive, removes it from the list
     bool fn_803EE45C(const CharaTask* chara);              // 0x803EE45C
     void fn_803EE514();                                    // 0x803EE514, calls Slot10 on every gimmick
     void fn_803EE560();                                    // 0x803EE560, calls Slot11 on every gimmick
     void LoadSeTable(int arg0, int arg1, int arg2);        // 0x803EE5AC
-    void fn_803EE7FC(const gmk::SeTable& data) { mSeTable.push_back(data); }  // 0x803EE7FC, callback of LoadSeTable
+    void AddSeTable(const gmk::SeTable& data) { mSeTable.push_back(data); }  // 0x803EE7FC, name descriptive, callback of LoadSeTable
     GimmickCommon* FindGimmick(int id, int no);            // 0x803EEE10, name descriptive, finds a gimmick
-    atn::MindowsFolder* fn_803EEE44(int kind);             // 0x803EEE44, debug-menu folder of a gimmick kind
+    atn::MindowsFolder* GetMindowsFolder(int kind);        // 0x803EEE44, name descriptive, debug-menu folder of a gimmick kind
 
     static GimmickManager* Order() { return instance_; }  // 0x80279790, name in LastWorld_tools.rso, assigned by elimination
     const atn::SimpleVector<gmk::SeTable>& GetSeTable() const { return mSeTable; }  // inlined in 0x803F1508, descriptive

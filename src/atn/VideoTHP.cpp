@@ -64,7 +64,7 @@ void VideoTHP::Render(RenderManager* pParam) {
             THPSimplePreLoad(1);
             THPSimpleAudioStart();
             if (AudioDevice::Order() != 0) {
-                THPSimpleSetOutputMode(AudioDevice::Order()->fn_800499D0() != 3);
+                THPSimpleSetOutputMode(AudioDevice::Order()->GetOutputMode() != 3);
             }
             mState = STATE_PLAY;
             mFrame = 0;

@@ -94,7 +94,7 @@ const T* FindMapLinkLine(int sceneNo, int flag, const T* lines, int num) {
     return 0;
 }
 
-void fn_802150F0() {
+void LoadMapLink() {
     atn::Csv csv;
     int size;
     char* data;
@@ -247,7 +247,7 @@ void fn_802150F0() {
     }
 }
 
-const db::MapLinkJump* fn_80216544(int id, int sceneNo, int flag) {
+const db::MapLinkJump* GetMapLinkJump(int id, int sceneNo, int flag) {
     int index = -1;
     for (int i = 0; i < (int)sIds.size(); i++) {
         if (id == sIds[i]) {
@@ -265,7 +265,7 @@ const db::MapLinkJump* fn_80216544(int id, int sceneNo, int flag) {
     return 0;
 }
 
-const db::MapLinkDisp* fn_80216700(int id, int sceneNo, int flag) {
+const db::MapLinkDisp* GetMapLinkDisp(int id, int sceneNo, int flag) {
     int index = -1;
     for (int i = 0; i < (int)sIds.size(); i++) {
         if (id == sIds[i]) {
@@ -283,7 +283,7 @@ const db::MapLinkDisp* fn_80216700(int id, int sceneNo, int flag) {
     return 0;
 }
 
-const wchar_t* fn_802168BC(int id) {
+const wchar_t* GetMapLinkName(int id) {
     for (int i = 0; i < sNameNum; i++) {
         if (id == sNames[i].mId) {
             return sNames[i].mName;
@@ -301,11 +301,11 @@ int fn_80216908(int id) {
     return 0;
 }
 
-int fn_80216954(int index) {
+int GetMapLinkId(int index) {
     if (index < 0 || (int)sIds.size() <= index) {
         return -1;
     }
     return sIds[index];
 }
 
-int fn_80216988() { return sIds.size(); }
+int GetMapLinkNum() { return sIds.size(); }

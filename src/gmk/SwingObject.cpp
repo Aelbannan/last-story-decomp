@@ -179,7 +179,7 @@ bool SwingObject::Query() {
         mNodeMatrices[1] = mModel.GetNodeMtx(mWork.mNodes[1]);
         mNodeMatrices[2] = mModel.GetNodeMtx(mWork.mNodes[2]);
         if (mNodeMatrices[0] != 0 && mNodeMatrices[1] != 0 && mNodeMatrices[2] != 0) {
-            mModel.SetNodeCallback(boost::bind(&SwingObject::fn_803FEF78, this, _1, _2));
+            mModel.SetNodeCallback(boost::bind(&SwingObject::TurnNode, this, _1, _2));
             mModel.AddCallbackNodeByCrc(mWork.mNodes[0]);
             mModel.AddCallbackNodeByCrc(mWork.mNodes[1]);
             mModel.AddCallbackNodeByCrc(mWork.mNodes[2]);
@@ -209,7 +209,7 @@ void SwingObject::LoopExecute() {
         }
         return;
     }
-    fn_803FFC50();
+    SelectSwing();
     mWork.Update(*mSwing);
     if (mNodeMatrices[0] == 0 || mNodeMatrices[1] == 0 || mNodeMatrices[2] == 0) {
         return;
@@ -229,7 +229,7 @@ inline atn::Matrix3x4 MultiplyMatrix(const Mtx a, const Mtx b) {
     return result;
 }
 
-void SwingObject::fn_803FEF78(atn::Matrix3x4* matrix, const atn::NodeChunk& node) {
+void SwingObject::TurnNode(atn::Matrix3x4* matrix, const atn::NodeChunk& node) {
     if (node.mNameCrc == mWork.mNodes[0]) {
         if (mSwing->mWindVec > 0.0f) {
             RotateAxis(*matrix, mWork.mAxis1, -mWork.mUnk30);
@@ -292,7 +292,7 @@ void SwingObject::Slot25(atn::MindowsFolder* folder) {
     child->AddInt("axis2", &mWork.mAxis2, 0, 5, 1, 0, 0);
 }
 
-void SwingObject::fn_803FFC50() {
+void SwingObject::SelectSwing() {
     if ((mLocData & 1) == 1 && GameTask::instance_ != 0) {
         if (!GameTask::instance_->fn_80376224()) {
             mState = 1;
@@ -312,7 +312,7 @@ void SwingObject::fn_803FFC50() {
 }
 
 SwingObjectInstance::SwingObjectInstance(int id, int no, const atn::Locator* locator, int flags)
-    : mInstance(atn::ModelInstanceEntry::fn_8009F788(GetFileName(id))),
+    : mInstance(atn::ModelInstanceEntry::GetEntry(GetFileName(id))),
       mUnk90(0),
       mLocator(locator),
       mUnk9C(0),
@@ -322,7 +322,7 @@ SwingObjectInstance::SwingObjectInstance(int id, int no, const atn::Locator* loc
     mFile.VFunc01(GetFileName(id));
 }
 
-int SwingObjectInstance::fn_803FFF40() {
+int SwingObjectInstance::QuerySwing() {
     switch (mUnk90) {
     case 0:
         if (mInstance.mEntry->fn_8009FFCC() || mFile.IsLoading()) {
@@ -355,14 +355,14 @@ int SwingObjectInstance::fn_803FFF40() {
         }
         mSwing = &mSwings[0];
         mWork.Update(*mSwing);
-        mInstance.fn_8009EB20();
+        mInstance.UpdateLod();
         CalcMatrices();
         break;
     }
     return 1;
 }
 
-void SwingObjectInstance::fn_804003E0() {
+void SwingObjectInstance::UpdateSwing() {
     const atn::Locator* locator = mLocator;
     if ((atn::RenderManager::instance_->mCamera.GetPosition() - locator->mPosition).GetSquareLength() >
         300.0f * 300.0f) {
@@ -372,13 +372,13 @@ void SwingObjectInstance::fn_804003E0() {
     if (mUnk9C == 0 || mUnkA0 == 0 || mUnkA4 == 0) {
         return;
     }
-    mInstance.fn_8009EB20();
+    mInstance.UpdateLod();
     CalcMatrices();
 }
 
-void SwingObjectInstance::fn_804006E0() {
+void SwingObjectInstance::DrawSwing() {
     if (Config::instance_->mDrawMap != 0) {
-        mInstance.fn_8009E6EC(0);
+        mInstance.AddRender(0);
     }
 }
 

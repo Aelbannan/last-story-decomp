@@ -47,7 +47,7 @@ public:
         wchar_t* mBuffer;  // +0x14: owned array
     };
 
-    // Element of the text split produced by fn_801F1658. sizeof 0x10. The name is descriptive.
+    // Element of the text split produced by SplitText. sizeof 0x10. The name is descriptive.
     struct TextPart {
         std::wstring mText;  // +0x00
         int mIconId;         // +0x0C: -1 for plain text, else index in sInlineIcons
@@ -61,12 +61,12 @@ public:
     virtual void LoopExecute();  // slot 2, 0x801F1048
     virtual void Draw();         // slot 3, 0x801F1094, empty
 
-    Texture* fn_801F1098(int arg0, int arg1);  // 0x801F1098
-    void fn_801F10E0(int iconId, const D2ARect* rect, float alpha);  // 0x801F10E0
+    Texture* GetWindowTexture(int arg0, int arg1);  // 0x801F1098, name descriptive
+    void DrawIcon(int iconId, const D2ARect* rect, float alpha);  // 0x801F10E0, name descriptive
     static float fn_801F1418(wchar_t c, const wchar_t** text, float size);  // 0x801F1418
-    static float fn_801F14FC(const wchar_t* text, float size, bool proportional, int lang, float spacing);  // 0x801F14FC
-    static void fn_801F1658(std::vector<TextPart>& out, const std::wstring& text);  // 0x801F1658
-    static float fn_801F1E7C(int iconId, float size);  // 0x801F1E7C
+    static float GetTextWidth(const wchar_t* text, float size, bool proportional, int lang, float spacing);  // 0x801F14FC, name descriptive
+    static void SplitText(std::vector<TextPart>& out, const std::wstring& text);  // 0x801F1658, name descriptive
+    static float GetIconWidth(int iconId, float size);  // 0x801F1E7C, name descriptive
 
     static D2A_Manager* instance_;  // 0x8087F138
 
@@ -77,8 +77,8 @@ public:
     Task* mDrawInstance;                      // +0x1AC: the D2A_TaskInstanceBase that is drawn, else 0
 };
 
-// 0x801FFA04: reads a layout file into the object.
-int fn_801FFA04(const char* file, unsigned int size, D2A_Data* data, D2A_Manager::TextTable* texts, int arg4);
+// 0x801FFA04, name descriptive: reads a layout file into the object.
+int ReadLayout(const char* file, unsigned int size, D2A_Data* data, D2A_Manager::TextTable* texts, int arg4);
 
 }  // namespace atn
 

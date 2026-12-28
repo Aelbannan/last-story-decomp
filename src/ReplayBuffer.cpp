@@ -39,8 +39,8 @@ inline unsigned char FloatToByte(float value) {
 }
 
 // Turns the spine and the hips, 54 degrees at most for the spine.
-void fn_8056A850(float angle, atn::Matrix3x4* matrix, const atn::NodeChunk& node,
-                 const atn::ModelNodeCallbackContext& context) {
+void TurnSpineAndHips(float angle, atn::Matrix3x4* matrix, const atn::NodeChunk& node,
+                      const atn::ModelNodeCallbackContext& context) {  // 0x8056A850, name descriptive
     const float limit = 54.0f / 180.0f * (float)M_PI;
     const char* name = node.mName;
     if (strcmp(name, "spine") == 0) {
@@ -63,12 +63,12 @@ void fn_8056A850(float angle, atn::Matrix3x4* matrix, const atn::NodeChunk& node
 }
 
 // Sets a recorded pose. chara is 0 for a gimmick.
-void fn_8056A9E8(atn::Model* model, const ReplayMotion* motions, int num, const atn::Matrix3x4& matrix,
-                 const ReplayBlend& blend, float angle, ReplayChara* chara) {
+void SetRecordedPose(atn::Model* model, const ReplayMotion* motions, int num, const atn::Matrix3x4& matrix,
+                     const ReplayBlend& blend, float angle, ReplayChara* chara) {  // 0x8056A9E8, name descriptive
     atn::Model::NodeCallback nodeCallback = model->mNodeCallback;
     atn::Model::MotionCallback motionCallback = model->mMotionCallback;
     if (chara != 0 && chara->mIsTwist != 0) {
-        model->SetNodeCallback(boost::bind(fn_8056A850, angle, _1, _2, _3));
+        model->SetNodeCallback(boost::bind(TurnSpineAndHips, angle, _1, _2, _3));
     } else {
         model->SetNodeCallback(0);
     }
@@ -118,8 +118,8 @@ inline void SetCharaPose(ReplayChara& entry, const atn::Matrix3x4& base) {
     atn::Model& model = *entry.mChara->GetModel();
     model.SetLodNo(entry.mLodNo);
     model.mActiveSetNum = entry.mMotionNum;
-    fn_8056A9E8(&model, entry.mMotions, 4, static_cast<atn::Matrix3x4>(entry.mMatrix).fn_8008CD50(base),
-                ReplayBlend(), HalfToFloat(entry.mAngle), &entry);
+    SetRecordedPose(&model, entry.mMotions, 4, static_cast<atn::Matrix3x4>(entry.mMatrix).fn_8008CD50(base),
+                    ReplayBlend(), HalfToFloat(entry.mAngle), &entry);
     float distance = (atn::RenderManager::instance_->mCamera.GetPosition() - model.mPose.mMtx.GetTranslation())
                          .GetSquareLength();
     if (entry.mArmsNo >= 0) {
@@ -219,7 +219,7 @@ ReplayBuffer::ReplayBuffer()
 
 ReplayBuffer::~ReplayBuffer() {}
 
-void ReplayBuffer::fn_8056C3DC() {
+void ReplayBuffer::RecordFrame() {
     mTime += atn::RenderConfig::Order()->GetFrameStep();
     if (mTime < 0.9999f) {
         return;
@@ -245,7 +245,7 @@ void ReplayBuffer::fn_8056C3DC() {
                 }
                 frame->fn_8056CB24(chara, inverse);
             }
-            fn_8056D440(frame, inverse);
+            RecordGimmicks(frame, inverse);
             frame->SetBullets();
             mFrameNo = (mFrameNo + 1) % FRAME_MAX;
             mFrames[mFrameNo].mCharaNum = 0;
@@ -258,8 +258,8 @@ void ReplayBuffer::fn_8056C3DC() {
     }
     mFrame++;
     if (mIsPause == 0) {
-        fn_8056D070();
-        fn_80570810();
+        FreeEffectEntries();
+        FreeBulletEntries();
         mPauseFrame = mFrame;
     }
 }
@@ -284,7 +284,7 @@ void ReplayFrame::fn_8056CB24(CharaTask* chara, const atn::Matrix3x4& inverse) {
     }
 }
 
-void ReplayBuffer::fn_8056D070() {
+void ReplayBuffer::FreeEffectEntries() {
     atn::static_vector<EffectEntry*, EFFECT_MAX> list;
     for (EffectEntry** it = mEffectList.begin(); it != mEffectList.end();) {
         EffectEntry* entry = *it;
@@ -358,7 +358,7 @@ void ReplayBuffer::fn_8056D070() {
     }
 }
 
-void ReplayBuffer::fn_8056D440(ReplayFrame* frame, const atn::Matrix3x4& inverse) {
+void ReplayBuffer::RecordGimmicks(ReplayFrame* frame, const atn::Matrix3x4& inverse) {
     for (GimmickCommon* gimmick = GimmickManager::Order()->GetHead(); gimmick != 0;
          gimmick = gimmick->GetNext()) {
         if (frame->mGimmickNum >= 60) {
@@ -401,11 +401,11 @@ inline void ReplayBuffer::PlayEffects(int frame) {
     for (unsigned int i = 0; i < mEffectList.size(); i++) {
         const EffectEntry* entry = mEffectList[i];
         if (entry->mFrame == time) {
-            atn::EffectManager::instance_->fn_8023B724(entry->mParam);
+            atn::EffectManager::instance_->PlayParam(entry->mParam);
         }
     }
     atn::eff::nbEffGroup(0, 0);
-    atn::EffectManager::instance_->fn_8023B71C(0);
+    atn::EffectManager::instance_->SetEffectId(0);
     atn::EffectManager::instance_->mDisableCallback = 0;
 }
 
@@ -422,18 +422,18 @@ inline void ReplayBuffer::PlayBullets(int frame) {
                     command.mBullet->Shoot(command.mParam, command.mPosition, command.mDirection,
                                            command.mOwner, -1, 0, -1.0f);
                 } else if (command.mUnk3C != 0) {
-                    command.mBullet->fn_8010EFC8(command.mParam, command.mPosition, command.mDirection,
-                                                 command.mUnk3C, -1, 0, -1.0f);
+                    command.mBullet->ShootFromEffect(command.mParam, command.mPosition, command.mDirection,
+                                                     command.mUnk3C, -1, 0, -1.0f);
                 }
                 break;
             case ReplayBulletCommand::TYPE_END:
                 command.mBullet->vfunc1(1, 0);
                 break;
             case ReplayBulletCommand::TYPE_FIRE_HOMING:
-                command.mBullet->fn_8010F26C(command.mParam);
+                command.mBullet->PlayBulletEffect(command.mParam);
                 break;
             case ReplayBulletCommand::TYPE_END_HOMING:
-                command.mBullet->fn_8010F41C();
+                command.mBullet->StopBulletEffect();
                 break;
             }
         }
@@ -441,21 +441,21 @@ inline void ReplayBuffer::PlayBullets(int frame) {
     mIsReplayBullet = 0;
 }
 
-void ReplayBuffer::fn_8056D8CC(int frame, int chara, int effect) {
+void ReplayBuffer::ShowFrame(int frame, int chara, int effect) {
     if (effect != 0) {
         PlayEffects(frame);
         PlayBullets(frame);
-        fn_8056E91C(frame);
+        PlayHomingBullets(frame);
     }
     if (chara != 0) {
-        fn_8056DAD0(frame);
+        SetFrameModels(frame);
     }
     if (effect != 0) {
-        BattleTask::instance_->fn_80101138();
+        BattleTask::instance_->MoveBullets();
     }
 }
 
-void ReplayBuffer::fn_8056DAD0(int frame) {
+void ReplayBuffer::SetFrameModels(int frame) {
     int isEven = frame % 2 == 0;
     int offset = frame / 2;
     offset = MIN(-1, MAX(offset, 1 - mFrameNum));
@@ -470,9 +470,9 @@ void ReplayBuffer::fn_8056DAD0(int frame) {
             atn::Model& model = *entry.mChara->GetModel();
             model.SetLodNo(entry.mLodNo);
             model.mActiveSetNum = entry.mMotionNum;
-            fn_8056A9E8(&model, entry.mMotions, 4,
-                        static_cast<atn::Matrix3x4>(entry.mMatrix).fn_8008CD50(current.mMatrix), ReplayBlend(),
-                        HalfToFloat(entry.mAngle), &entry);
+            SetRecordedPose(&model, entry.mMotions, 4,
+                            static_cast<atn::Matrix3x4>(entry.mMatrix).fn_8008CD50(current.mMatrix), ReplayBlend(),
+                            HalfToFloat(entry.mAngle), &entry);
             float distance =
                 (atn::RenderManager::instance_->mCamera.GetPosition() - model.mPose.mMtx.GetTranslation())
                     .GetSquareLength();
@@ -486,7 +486,7 @@ void ReplayBuffer::fn_8056DAD0(int frame) {
         for (int i = 0; i < current.mGimmickNum; i++) {
             const ReplayGimmick& entry = current.mGimmicks[i];
             atn::Model* model = entry.mModel;
-            fn_8056A9E8(model, entry.mMotions, 1, current.mMatrix * entry.mMatrix, ReplayBlend(), 0.0f, 0);
+            SetRecordedPose(model, entry.mMotions, 1, current.mMatrix * entry.mMatrix, ReplayBlend(), 0.0f, 0);
         }
     } else {
         ReplayFrame& current = mFrames[index];
@@ -524,7 +524,7 @@ void ReplayBuffer::fn_8056DAD0(int frame) {
             }
             model.SetLodNo(entry.mLodNo);
             model.mActiveSetNum = entry.mMotionNum;
-            fn_8056A9E8(&model, entry.mMotions, 4, matrix, blend, angle, &entry);
+            SetRecordedPose(&model, entry.mMotions, 4, matrix, blend, angle, &entry);
             float distance =
                 (atn::RenderManager::instance_->mCamera.GetPosition() - model.mPose.mMtx.GetTranslation())
                     .GetSquareLength();
@@ -563,12 +563,12 @@ void ReplayBuffer::fn_8056DAD0(int frame) {
                     }
                 }
             }
-            fn_8056A9E8(model, entry.mMotions, 1, matrix, blend, 0.0f, 0);
+            SetRecordedPose(model, entry.mMotions, 1, matrix, blend, 0.0f, 0);
         }
     }
 }
 
-void ReplayBuffer::fn_8056E91C(int frame) {
+void ReplayBuffer::PlayHomingBullets(int frame) {
     int isEven = frame % 2 == 0;
     int offset = frame / 2;
     offset = MIN(-1, MAX(offset, 1 - mFrameNum));
@@ -601,7 +601,7 @@ void ReplayBuffer::fn_8056E91C(int frame) {
     }
 }
 
-void ReplayBuffer::fn_8056F2FC(int frame) {
+void ReplayBuffer::DrawFrame(int frame) {
     int offset = frame / 2;
     offset = MIN(-1, MAX(offset, 1 - mFrameNum));
     int index = mFrameNo + offset;
@@ -642,7 +642,7 @@ void ReplayBuffer::VFunc00(const atn::EffectManagerCallback::Param& param) {
     }
 }
 
-void ReplayBuffer::fn_8056F5B8(int charaOnly) {
+void ReplayBuffer::RecordCurrent(int charaOnly) {
     mCurrent.mCharaNum = 0;
     mCurrent.mGimmickNum = 0;
     mCurrent.mMatrix = atn::TransMatrix(PlayerManager::instance_->GetCharaTop()->mPosition);
@@ -661,12 +661,12 @@ void ReplayBuffer::fn_8056F5B8(int charaOnly) {
         mCurrent.fn_8056CB24(chara, inverse);
     }
     if (charaOnly == 0) {
-        fn_8056D440(&mCurrent, inverse);
+        RecordGimmicks(&mCurrent, inverse);
         mCurrent.SetBullets();
     }
 }
 
-void ReplayBuffer::fn_8056FC28(int charaOnly) {
+void ReplayBuffer::RestoreCurrent(int charaOnly) {
     ReplayFrame& frame = mCurrent;
     for (int i = 0; i < frame.mCharaNum; i++) {
         ReplayChara& entry = frame.mCharas[i];
@@ -676,7 +676,7 @@ void ReplayBuffer::fn_8056FC28(int charaOnly) {
         for (int i = 0; i < frame.mGimmickNum; i++) {
             const ReplayGimmick& entry = frame.mGimmicks[i];
             atn::Model* model = entry.mModel;
-            fn_8056A9E8(model, entry.mMotions, 1, frame.mMatrix * entry.mMatrix, ReplayBlend(), 0.0f, 0);
+            SetRecordedPose(model, entry.mMotions, 1, frame.mMatrix * entry.mMatrix, ReplayBlend(), 0.0f, 0);
         }
         for (int i = 0; i < BattleTask::HOMING_BULLET_MAX; i++) {
             const ReplayBullet& entry = frame.mBullets[i];
@@ -687,29 +687,29 @@ void ReplayBuffer::fn_8056FC28(int charaOnly) {
     }
 }
 
-void ReplayBuffer::fn_80570258(int frame) {
+void ReplayBuffer::StartReplay(int frame) {
     mIsCurrent = 0;
-    fn_8056DAD0(frame);
+    SetFrameModels(frame);
     int end = mPauseFrame + frame;
     atn::EffectManager::instance_->mDisableCallback = 1;
     for (unsigned int i = 0; i < mEffectList.size(); i++) {
         const EffectEntry* entry = mEffectList[i];
         if (entry->mFrame < mEffectStart) {
-            atn::EffectManager::instance_->fn_8023B724(entry->mParam);
+            atn::EffectManager::instance_->PlayParam(entry->mParam);
         }
     }
     for (int time = mEffectStart; time < end; time++) {
         for (unsigned int i = 0; i < mEffectList.size(); i++) {
             const EffectEntry* entry = mEffectList[i];
             if (entry->mFrame == time) {
-                atn::EffectManager::instance_->fn_8023B724(entry->mParam);
+                atn::EffectManager::instance_->PlayParam(entry->mParam);
             }
         }
         atn::EffectManager::instance_->UpdateEff();
         atn::EffectManager::instance_->fn_80239C20();
     }
     atn::eff::nbEffGroup(0, 0);
-    atn::EffectManager::instance_->fn_8023B71C(0);
+    atn::EffectManager::instance_->SetEffectId(0);
     atn::EffectManager::instance_->mDisableCallback = 0;
     mIsReplayBullet = 1;
     for (int time = mBulletStart; time < end; time++) {
@@ -723,44 +723,44 @@ void ReplayBuffer::fn_80570258(int frame) {
                         command.mBullet->Shoot(command.mParam, command.mPosition, command.mDirection,
                                                command.mOwner, -1, 0, -1.0f);
                     } else if (command.mUnk3C != 0) {
-                        command.mBullet->fn_8010EFC8(command.mParam, command.mPosition, command.mDirection,
-                                                     command.mUnk3C, -1, 0, -1.0f);
+                        command.mBullet->ShootFromEffect(command.mParam, command.mPosition, command.mDirection,
+                                                         command.mUnk3C, -1, 0, -1.0f);
                     }
                     break;
                 case ReplayBulletCommand::TYPE_END:
                     command.mBullet->vfunc1(1, 0);
                     break;
                 case ReplayBulletCommand::TYPE_FIRE_HOMING:
-                    command.mBullet->fn_8010F26C(command.mParam);
+                    command.mBullet->PlayBulletEffect(command.mParam);
                     break;
                 case ReplayBulletCommand::TYPE_END_HOMING:
-                    command.mBullet->fn_8010F41C();
+                    command.mBullet->StopBulletEffect();
                     break;
                 }
             }
         }
-        BattleTask::instance_->fn_80101138();
+        BattleTask::instance_->MoveBullets();
     }
     mIsReplayBullet = 0;
 }
 
-void ReplayBuffer::fn_805704B0() {
+void ReplayBuffer::EndReplay() {
     mIsCurrent = 1;
     int end = mFrame + 1;
-    fn_8056FC28(0);
+    RestoreCurrent(0);
     atn::EffectManager::instance_->mDisableCallback = 1;
     for (int time = mPauseFrame + 1; time < end; time++) {
         for (unsigned int i = 0; i < mEffectList.size(); i++) {
             const EffectEntry* entry = mEffectList[i];
             if (entry->mFrame == time) {
-                atn::EffectManager::instance_->fn_8023B724(entry->mParam);
+                atn::EffectManager::instance_->PlayParam(entry->mParam);
             }
         }
         atn::EffectManager::instance_->UpdateEff();
         atn::EffectManager::instance_->fn_80239C20();
     }
     atn::eff::nbEffGroup(0, 0);
-    atn::EffectManager::instance_->fn_8023B71C(0);
+    atn::EffectManager::instance_->SetEffectId(0);
     atn::EffectManager::instance_->mDisableCallback = 0;
     mIsReplayBullet = 1;
     for (int time = mPauseFrame + 1; time < end; time++) {
@@ -774,28 +774,28 @@ void ReplayBuffer::fn_805704B0() {
                         command.mBullet->Shoot(command.mParam, command.mPosition, command.mDirection,
                                                command.mOwner, -1, 0, -1.0f);
                     } else if (command.mUnk3C != 0) {
-                        command.mBullet->fn_8010EFC8(command.mParam, command.mPosition, command.mDirection,
-                                                     command.mUnk3C, -1, 0, -1.0f);
+                        command.mBullet->ShootFromEffect(command.mParam, command.mPosition, command.mDirection,
+                                                         command.mUnk3C, -1, 0, -1.0f);
                     }
                     break;
                 case ReplayBulletCommand::TYPE_END:
                     command.mBullet->vfunc1(1, 0);
                     break;
                 case ReplayBulletCommand::TYPE_FIRE_HOMING:
-                    command.mBullet->fn_8010F26C(command.mParam);
+                    command.mBullet->PlayBulletEffect(command.mParam);
                     break;
                 case ReplayBulletCommand::TYPE_END_HOMING:
-                    command.mBullet->fn_8010F41C();
+                    command.mBullet->StopBulletEffect();
                     break;
                 }
             }
         }
-        BattleTask::instance_->fn_80101138();
+        BattleTask::instance_->MoveBullets();
     }
     mIsReplayBullet = 0;
 }
 
-void ReplayBuffer::fn_805706C4(const ReplayBulletCommand& command) {
+void ReplayBuffer::AddBulletCommand(const ReplayBulletCommand& command) {
     if (mIsReplayBullet != 0 || mIsDisable != 0) {
         return;
     }
@@ -815,7 +815,7 @@ void ReplayBuffer::fn_805706C4(const ReplayBulletCommand& command) {
     }
 }
 
-void ReplayBuffer::fn_80570810() {
+void ReplayBuffer::FreeBulletEntries() {
     atn::static_vector<BulletEntry*, BULLET_MAX> list;
     for (BulletEntry** it = mBulletList.begin(); it != mBulletList.end(); ++it) {
         BulletEntry* entry = *it;
@@ -864,7 +864,7 @@ void ReplayBuffer::fn_80570810() {
     }
 }
 
-void ReplayBuffer::fn_80570A18(int pause) {
+void ReplayBuffer::SetPause(int pause) {
     mIsPause = pause;
     if (pause != 0) {
         mPauseFrame = mFrame;
@@ -873,15 +873,15 @@ void ReplayBuffer::fn_80570A18(int pause) {
     }
 }
 
-void ReplayBuffer::fn_80570A44(int disable) {
+void ReplayBuffer::SetDisable(int disable) {
     mIsDisable = disable;
 }
 
-int ReplayBuffer::fn_80570A50() {
+int ReplayBuffer::IsFull() {
     return mFrameNum == FRAME_MAX;
 }
 
-void ReplayBuffer::fn_80570A68() {
+void ReplayBuffer::ClearFrames() {
     mFrameNum = 0;
 }
 
@@ -896,7 +896,7 @@ inline void ReplayBuffer::EraseEffect(const atn::EffFile* file) {
     }
 }
 
-void ReplayBuffer::fn_80570A78(const atn::EfpFile& efp) {
+void ReplayBuffer::RemoveEffects(const atn::EfpFile& efp) {
     const atn::EfpData* data = efp.GetData();
     if (data != 0) {
         for (unsigned int i = 0; i < data->mEntries.size(); i++) {

@@ -23,7 +23,7 @@ void GameLoadBackground::LoopExecute() {
         return;
     }
 
-    fn_803B8270();
+    EndTransfer();
 }
 
 void GameLoadBackground::Start(const char* name, signed char* buffer, unsigned int size, int a) {
@@ -32,7 +32,7 @@ void GameLoadBackground::Start(const char* name, signed char* buffer, unsigned i
     mBuffer = buffer;
     mSize = size;
     strcpy(mName, name);
-    fn_803B8200(0);
+    StartTransfer(0);
     atn::NandManager::instance_->LoadRequest(name, (char*)buffer, size, a, value);
 }
 

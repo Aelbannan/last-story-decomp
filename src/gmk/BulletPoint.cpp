@@ -47,7 +47,7 @@ void BulletPoint::LoopExecute() {
         return;
     }
     mUnkF8 = 0;
-    Bullet* bullet = BattleTask::instance_->fn_801010A0();
+    Bullet* bullet = BattleTask::instance_->GetFreeBullet();
     if (bullet == 0) {
         return;
     }
@@ -109,7 +109,7 @@ void BulletPoint::LoopExecute() {
     param.mEff = BattleEffSe::GetBulletEff(skill->mEffectId);
     param.mUnk08 = BattleEffSe::GetExplodeEfp(skill->mEffectId);
     param.mSkill = skill;
-    bullet->fn_8010EFF0(param, mPoint->mPosition, direction, mPoint->mIntParams[3], -1, 0, speed);
+    bullet->ShootFromType(param, mPoint->mPosition, direction, mPoint->mIntParams[3], -1, 0, speed);
 }
 
 void BulletPoint::Draw() {}

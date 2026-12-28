@@ -40,30 +40,30 @@ public:
     virtual void StartGuarded(int a);                     // slot 29 0x802A7118
     virtual void vfunc57();                               // slot 57 0x802AA89C
 
-    void fn_802A711C();                    // moves the character
-    void fn_802A74A4();                    // chooses the next kind of attack
-    void fn_802A7970();                    // moves the capsules to their nodes
-    void fn_802A820C();                    // action mode 7, tackle
-    void fn_802A8718();                    // action mode 8, tackle backwards
-    void fn_802A8BBC();                    // action mode 10, catches a player
-    void fn_802A91D0();                    // action mode 12, drains the caught player
-    void fn_802A94C8();                    // action mode 13, throws the caught player
-    void fn_802A97C8();                    // action mode 14, press
-    void fn_802A9ADC(int aimed, int arg);  // stings, aimed at the players or in all directions
-    void fn_802AA1B8();                    // action mode 18, spin tackle
-    void fn_802AA534();                    // action mode 16, spins back to mHomePosition
-    void fn_802AABD8();                    // starts action mode 7
-    void fn_802AAF2C();                    // starts action mode 8
-    void fn_802AB280();                    // starts action mode 9, bite
-    void fn_802AB354();                    // starts action mode 10
-    void fn_802AB42C();                    // starts action mode 14
-    void fn_802AB510(int next);            // starts action mode 15, before a spin
-    void fn_802AB5E8();                    // starts action mode 17, spin on the spot
-    void fn_802AB794(int arg);             // starts action mode 16
-    void fn_802AB97C();                    // starts action mode 21, stagger
-    void fn_802ABC50(int arg);             // starts action mode 26, turn
-    void fn_802ABF6C();                    // starts action mode 27, dead
-    void fn_802AC0E0();                    // starts the attack of mAttackType
+    void UpdateMove();                     // 0x802A711C, name descriptive: moves the character
+    void SelectAction();                   // 0x802A74A4, name descriptive: chooses the next kind of attack
+    void UpdatePartsColli();               // 0x802A7970, name descriptive: moves the capsules to their nodes
+    void UpdateTackle();                   // 0x802A820C, name descriptive: action mode 7, tackle
+    void UpdateBackTackle();               // 0x802A8718, name descriptive: action mode 8, tackle backwards
+    void UpdateCatch();                    // 0x802A8BBC, name descriptive: action mode 10, catches a player
+    void UpdateDrain();                    // 0x802A91D0, name descriptive: action mode 12, drains the caught player
+    void UpdateThrow();                    // 0x802A94C8, name descriptive: action mode 13, throws the caught player
+    void UpdatePress();                    // 0x802A97C8, name descriptive: action mode 14, press
+    void ShootStings(int aimed, int arg);  // 0x802A9ADC, name descriptive: stings, aimed at the players or in all directions
+    void UpdateSpinTackle();               // 0x802AA1B8, name descriptive: action mode 18, spin tackle
+    void UpdateSpinBack();                 // 0x802AA534, name descriptive: action mode 16, spins back to mHomePosition
+    void StartTackle();                    // 0x802AABD8, name descriptive: starts action mode 7
+    void StartBackTackle();                // 0x802AAF2C, name descriptive: starts action mode 8
+    void StartBite();                      // 0x802AB280, name descriptive: starts action mode 9, bite
+    void StartCatch();                     // 0x802AB354, name descriptive: starts action mode 10
+    void StartPress();                     // 0x802AB42C, name descriptive: starts action mode 14
+    void StartBeforeSpin(int next);        // 0x802AB510, name descriptive: starts action mode 15, before a spin
+    void StartSpin();                      // 0x802AB5E8, name descriptive: starts action mode 17, spin on the spot
+    void StartSpinBack(int arg);           // 0x802AB794, name descriptive: starts action mode 16
+    void StartStagger();                   // 0x802AB97C, name descriptive: starts action mode 21, stagger
+    void StartTurn(int arg);               // 0x802ABC50, name descriptive: starts action mode 26, turn
+    void StartDeath();                     // 0x802ABF6C, name descriptive: starts action mode 27, dead
+    void StartSelectedAction();            // 0x802AC0E0, name descriptive: starts the attack of mAttackType
 
     // Inlined, names descriptive.
     void SetCapsuleEnable(int enable);

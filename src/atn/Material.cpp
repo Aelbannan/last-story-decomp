@@ -136,8 +136,8 @@ MaterialTexture& MaterialTexture::operator=(const MaterialTexture& other) {
     return *this;
 }
 
-void MaterialTexture::fn_8007AB38(const MaterialChunk* chunk, int index) {
-    mType = fn_8007B078(chunk->mTextureNames[index]);
+void MaterialTexture::InitFromChunk(const MaterialChunk* chunk, int index) {
+    mType = FindType(chunk->mTextureNames[index]);
     SetScaleX(chunk->mTexMatrices[index]->mScaleX);
     SetScaleY(chunk->mTexMatrices[index]->mScaleY);
     SetRotate(chunk->mTexMatrices[index]->mRotate);
@@ -158,11 +158,11 @@ void MaterialTexture::fn_8007AB38(const MaterialChunk* chunk, int index) {
     mMagFilter = chunk->mSamplers[index]->mMagFilter;
 }
 
-MaterialTexture::Type MaterialTexture::fn_8007B078(const char* name) {
+MaterialTexture::Type MaterialTexture::FindType(const char* name) {
     return (Type)FindName(TEXTURE_NAMES, name, strlen(name));
 }
 
-void MaterialTexture::fn_8007B100() {
+void MaterialTexture::UpdateTexObj() {
     if (mTexture != 0 && mTexture->IsValid()) {
         int minFilter;
         GXTexObj* object = &mTexture->mTexObj;
@@ -194,7 +194,7 @@ void MaterialTexture::fn_8007B100() {
     }
 }
 
-const char* MaterialTexture::fn_8007B260(const char* file, Material* material, const char* text) {
+const char* MaterialTexture::ReadText(const char* file, Material* material, const char* text) {
     int length = 0;
     int wrapU = 0;
     int wrapV = 0;
@@ -338,7 +338,7 @@ const char* MaterialTexture::fn_8007B260(const char* file, Material* material, c
     return text;
 }
 
-void MaterialTexture::fn_8007C018(const char* name, int arg1) {
+void MaterialTexture::LoadTexture(const char* name, int arg1) {
     DeleteTexture();
     mOwnsTexture = 1;
     mTexture = new (MEMORY_TAG_6, "", "", 0) Texture;
@@ -349,27 +349,27 @@ void MaterialTexture::fn_8007C018(const char* name, int arg1) {
     }
 }
 
-void MaterialTexture::fn_8007C0D4(void* listener, void* value) {
-    ((MaterialTexture*)listener)->fn_8007B100();
+void MaterialTexture::OnChange(void* listener, void* value) {
+    ((MaterialTexture*)listener)->UpdateTexObj();
 }
 
 void MaterialTexture::AddMindows(MindowsFolder* parent) {
     char name[256];
     sprintf(name, "%s", TEXTURE_NAMES[mType]);
     MindowsFolder* folder = parent->AddFolder(name);
-    folder->AddFloat("ScaleX", &mMatrix->mScaleX, -1000.0f, 1000.0f, 0.01f, fn_8007C0D4, this);
-    folder->AddFloat("ScaleY", &mMatrix->mScaleY, -1000.0f, 1000.0f, 0.01f, fn_8007C0D4, this);
-    folder->AddFloat("Rot", &mMatrix->mRotate, -1000.0f, 1000.0f, 0.01f, fn_8007C0D4, this);
-    folder->AddFloat("TranxX", &mMatrix->mTransX, -1000.0f, 1000.0f, 0.01f, fn_8007C0D4, this);
-    folder->AddFloat("TransY", &mMatrix->mTransY, -1000.0f, 1000.0f, 0.01f, fn_8007C0D4, this);
-    folder->AddFloat("IndScaleX", &mIndMatrix->mScaleX, -1000.0f, 1000.0f, 0.01f, fn_8007C0D4, this);
-    folder->AddFloat("IndScaleY", &mIndMatrix->mScaleY, -1000.0f, 1000.0f, 0.01f, fn_8007C0D4, this);
-    folder->AddFloat("IndRot", &mIndMatrix->mRotate, -1000.0f, 1000.0f, 0.01f, fn_8007C0D4, this);
-    folder->AddFloat("IndTranxX", &mIndMatrix->mTransX, -1000.0f, 1000.0f, 0.01f, fn_8007C0D4, this);
-    folder->AddFloat("IndTransY", &mIndMatrix->mTransY, -1000.0f, 1000.0f, 0.01f, fn_8007C0D4, this);
+    folder->AddFloat("ScaleX", &mMatrix->mScaleX, -1000.0f, 1000.0f, 0.01f, OnChange, this);
+    folder->AddFloat("ScaleY", &mMatrix->mScaleY, -1000.0f, 1000.0f, 0.01f, OnChange, this);
+    folder->AddFloat("Rot", &mMatrix->mRotate, -1000.0f, 1000.0f, 0.01f, OnChange, this);
+    folder->AddFloat("TranxX", &mMatrix->mTransX, -1000.0f, 1000.0f, 0.01f, OnChange, this);
+    folder->AddFloat("TransY", &mMatrix->mTransY, -1000.0f, 1000.0f, 0.01f, OnChange, this);
+    folder->AddFloat("IndScaleX", &mIndMatrix->mScaleX, -1000.0f, 1000.0f, 0.01f, OnChange, this);
+    folder->AddFloat("IndScaleY", &mIndMatrix->mScaleY, -1000.0f, 1000.0f, 0.01f, OnChange, this);
+    folder->AddFloat("IndRot", &mIndMatrix->mRotate, -1000.0f, 1000.0f, 0.01f, OnChange, this);
+    folder->AddFloat("IndTranxX", &mIndMatrix->mTransX, -1000.0f, 1000.0f, 0.01f, OnChange, this);
+    folder->AddFloat("IndTransY", &mIndMatrix->mTransY, -1000.0f, 1000.0f, 0.01f, OnChange, this);
     // The game gives the address of a byte to these two, too.
-    folder->AddInt("WrapU", (int*)&mWrapS, 0, 2, 1, fn_8007C0D4, this);
-    folder->AddInt("WrapV", (int*)&mWrapT, 0, 2, 1, fn_8007C0D4, this);
+    folder->AddInt("WrapU", (int*)&mWrapS, 0, 2, 1, OnChange, this);
+    folder->AddInt("WrapV", (int*)&mWrapT, 0, 2, 1, OnChange, this);
 }
 
 MaterialAnimation::MaterialAnimation()
@@ -397,7 +397,7 @@ Material::Material(Shader* shader)
     mState.mFog = 0;
     SetDepth(1, 2, 1);
     mState.mUpdate = 3;
-    fn_80081D00();
+    UpdatePass();
 }
 
 Material::~Material() {
@@ -405,7 +405,7 @@ Material::~Material() {
     delete[] mAnimations;
 }
 
-const char* Material::fn_8007C46C(const char* file, const char* text, int size) {
+const char* Material::ReadText(const char* file, const char* text, int size) {
     char name[256];
     char shader[256];
     int length = 0;
@@ -430,7 +430,7 @@ const char* Material::fn_8007C46C(const char* file, const char* text, int size) 
             if (param == -1) {
                 MaterialTexture texture(FindName(TEXTURE_NAMES, p + 1, length - 1));
                 p += length;
-                p = texture.fn_8007B260(file, this, p);
+                p = texture.ReadText(file, this, p);
                 length = 0;
                 textures.push_back(texture);
             } else {
@@ -703,8 +703,8 @@ const char* Material::fn_8007C46C(const char* file, const char* text, int size) 
         mAnimations[i] = animations[i];
         mAnimations[i].mTexture = FindTexture(mAnimations[i].mType);
     }
-    fn_80081080(shader);
-    fn_80081D00();
+    AddShaderSuffix(shader);
+    UpdatePass();
     return p;
 }
 
@@ -779,16 +779,16 @@ void Material::SetPixelMode(int mode) {
             break;
     }
     mMode = mode;
-    fn_80081D00();
+    UpdatePass();
 }
 
-void Material::fn_8007FE5C(const MaterialChunk* chunk) {
-    int func = fn_800D1C60(chunk->mDepthFunc);
+void Material::InitFromChunk(const MaterialChunk* chunk) {
+    int func = ToGXCompare(chunk->mDepthFunc);
     mState.mDepthTest = chunk->mDepthTest;
     mState.mDepthFunc = func;
     mState.mDepthWrite = chunk->mDepthWrite;
-    int src = fn_800D1CD4(chunk->mBlendSrc);
-    int dst = fn_800D1CD4(chunk->mBlendDst);
+    int src = ToGXBlendFactor(chunk->mBlendSrc);
+    int dst = ToGXBlendFactor(chunk->mBlendDst);
     if (chunk->mUnk074 != 0 || chunk->mBlendMode == 1) {
         SetBlend(src, dst);
     } else {
@@ -822,10 +822,10 @@ void Material::fn_8007FE5C(const MaterialChunk* chunk) {
             break;
     }
     SetAlphaTest(alphaFunc, chunk->mAlphaRef);
-    fn_80081D00();
+    UpdatePass();
 }
 
-void Material::fn_80080048(float time) {
+void Material::UpdateAnimations(float time) {
     MaterialTexture* texture;
     float x, y, width, height;
     for (int i = 0; i < mAnimationNum; i++) {
@@ -886,7 +886,7 @@ void Material::fn_80080048(float time) {
     }
 }
 
-int Material::fn_800804D0(int type) const {
+int Material::GetTextureNo(int type) const {
     for (int i = 0; i < mTextureNum; i++) {
         int textureType = mTextures[i].mType;
         if (textureType == type) {
@@ -899,7 +899,7 @@ int Material::fn_800804D0(int type) const {
     return -1;
 }
 
-MaterialTexture* Material::fn_80080528(int type) const {
+MaterialTexture* Material::GetTextureByType(int type) const {
     for (int i = 0; i < mTextureNum; i++) {
         int textureType = mTextures[i].mType;
         if (textureType == type) {
@@ -912,7 +912,7 @@ MaterialTexture* Material::fn_80080528(int type) const {
     return 0;
 }
 
-void Material::fn_80080584(const Material* other) {
+void Material::CopyParams(const Material* other) {
     mNameCrc = other->mNameCrc;
     mMatSrc = other->mMatSrc;
     mSpecSrc = other->mSpecSrc;
@@ -946,17 +946,17 @@ void Material::fn_80080584(const Material* other) {
     mPass = other->mPass;
     mSortPriority = other->mSortPriority;
     if (mMode == 0) {
-        fn_8007FE5C(mShader->mChunk);
+        InitFromChunk(mShader->mChunk);
     }
 }
 
-void Material::fn_80080B34(const MaterialChunk* chunk) {
+void Material::SetTextureNames(const MaterialChunk* chunk) {
     for (int i = 0; i < mTextureNum; i++) {
         mTextures[i].mName.Set(chunk->mTextureNames[i]);
     }
 }
 
-void Material::fn_80080C20(const std::string& path, const boost::function<Texture*(const std::string&)>& find) {
+void Material::LoadTextures(const std::string& path, const boost::function<Texture*(const std::string&)>& find) {
     for (int i = 0; i < mTextureNum; i++) {
         std::string name(mTextures[i].mName.c_str());
         Texture* texture = 0;
@@ -972,12 +972,12 @@ void Material::fn_80080C20(const std::string& path, const boost::function<Textur
             } else {
                 sprintf(file, "%s/textures/%s.texture", path.c_str(), name.c_str());
             }
-            mTextures[i].fn_8007C018(file, 0);
+            mTextures[i].LoadTexture(file, 0);
         }
     }
 }
 
-void Material::fn_80081080(char* shader) {
+void Material::AddShaderSuffix(char* shader) {
     if (FindTexture(5) != 0) {
         strcat(shader, "_Spec");
     }
@@ -1005,7 +1005,7 @@ void Material::fn_80081080(char* shader) {
     if (FindTexture(21) != 0) {
         strcat(shader, "_FB");
     }
-    if (lbl_8087EFE0->fn_800C5F5C(shader) == 0) {
+    if (lbl_8087EFE0->FindShaderLod(shader) == 0) {
         char message[256];
         sprintf(message, "WARNING Shader was not found '%s'\n", shader);
         message[255] = 0;
@@ -1021,18 +1021,18 @@ void Material::fn_80081080(char* shader) {
     }
 }
 
-void Material::fn_80081514(float x, float y) {
+void Material::SetTextureTrans(float x, float y) {
     for (int i = 0; i < mTextureNum; i++) {
         mTextures[i].SetTransX(x);
         mTextures[i].SetTransY(y);
     }
 }
 
-unsigned int Material::fn_800816A8() const {
+unsigned int Material::IsTransparent() const {
     return mState.mBlend;
 }
 
-void Material::fn_800816B4(MindowsFolder* parent, const char* name) {
+void Material::AddMindows(MindowsFolder* parent, const char* name) {
     char title[256];
     if (name != 0) {
         sprintf(title, "%s", name);
@@ -1068,13 +1068,13 @@ void Material::fn_800816B4(MindowsFolder* parent, const char* name) {
 
 void Material::fn_80081BCC(void* listener, void* value) {}
 
-void Material::fn_80081BD0() {
+void Material::UpdateTextures() {
     for (int i = 0; i < mTextureNum; i++) {
-        mTextures[i].fn_8007B100();
+        mTextures[i].UpdateTexObj();
     }
 }
 
-const char* Material::fn_80081C34(int type) {
+const char* Material::GetSystemTextureFile(int type) {
     switch (type) {
         case 6:
             return "data/texture/specular.texture";
@@ -1106,7 +1106,7 @@ const char* Material::fn_80081C34(int type) {
     return 0;
 }
 
-void Material::fn_80081D00() {
+void Material::UpdatePass() {
     int pass = 0;
     if (mState.mBlend) {
         pass |= 2;

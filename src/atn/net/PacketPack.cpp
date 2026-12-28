@@ -9,10 +9,10 @@ int gPPDATAUType = 3;
 namespace atn {
 namespace net {
 
-int PacketPack::fn_8050D7F0(unsigned int id) {
+int PacketPack::AddUser(unsigned int id) {
     for (std::list<PacketPackEntry>::iterator it = mEntries.begin(); it != mEntries.end(); ++it) {
         if (id == it->mId) {
-            fn_8050E630(it->mValid != 1, "in adduser");
+            DebugPrint(it->mValid != 1, "in adduser");
             it->mUnreliable.Clear();
             it->mReliable.Clear();
             if (it->mSendSequence != 0) {
@@ -34,7 +34,7 @@ int PacketPack::fn_8050D7F0(unsigned int id) {
     return 1;
 }
 
-int PacketPack::fn_8050DC5C(int reliable, int id) {
+int PacketPack::SendMessage(int reliable, int id) {
     unsigned char sent[8];
     int sentNum = 0;
     int result = 0;
@@ -55,8 +55,8 @@ int PacketPack::fn_8050DC5C(int reliable, int id) {
                 } else {
                     buffer = data->GetBuffer();
                 }
-                lbl_8087F628->fn_8050B7F0((const unsigned char*)buffer, size, (unsigned char)it->mId, reliable);
-                fn_8050E630(VFunc01() == data->mBuffer[data->mSize], "assert in sendmessage\n");
+                lbl_8087F628->Send((const unsigned char*)buffer, size, (unsigned char)it->mId, reliable);
+                DebugPrint(VFunc01() == data->mBuffer[data->mSize], "assert in sendmessage\n");
                 sent[sentNum++] = index;
                 result = 1;
                 data->mSize = 0;
@@ -67,21 +67,21 @@ int PacketPack::fn_8050DC5C(int reliable, int id) {
 }
 
 void PacketPack::Flush(int id, int reliable) {
-    while (fn_8050DC5C(reliable, id) != 0) {
+    while (SendMessage(reliable, id) != 0) {
     }
 }
 
-void PacketPack::fn_8050DE38() {
+void PacketPack::ClearMessages() {
     for (std::list<PacketPackEntry>::iterator it = mEntries.begin(); it != mEntries.end(); ++it) {
         it->mReliable.mSize = 0;
         it->mUnreliable.mSize = 0;
     }
 }
 
-void PacketPack::fn_8050DE60() {
-    fn_8050DEAC();
-    fn_8050DC5C(0, -1);
-    fn_8050DC5C(1, -1);
+void PacketPack::Update() {
+    UpdateUsers();
+    SendMessage(0, -1);
+    SendMessage(1, -1);
 }
 
 inline void PacketPack::RemoveUser(unsigned int id) {
@@ -93,9 +93,9 @@ inline void PacketPack::RemoveUser(unsigned int id) {
     }
 }
 
-void PacketPack::fn_8050DEAC() {
+void PacketPack::UpdateUsers() {
     unsigned char* ids;
-    int num = Manager::fn_8050BA6C(&ids);
+    int num = Manager::GetIdList(&ids);
     for (int i = 0; i < num; i++) {
         if (ids[i] != lbl_8087F628->GetMyId()) {
             int found = 0;
@@ -106,7 +106,7 @@ void PacketPack::fn_8050DEAC() {
                 }
             }
             if (!found) {
-                fn_8050D7F0(ids[i]);
+                AddUser(ids[i]);
             }
         }
     }
@@ -136,7 +136,7 @@ inline int PacketPack::FindMessage(PPDATA* data, int size, FuncMessage* message,
         if (current - data->GetBuffer() >= size) {
             break;
         }
-        unsigned char id = MP::ManagerMP::Instance()->GetPacketPack()->fn_8050E414(&cursor, 0);
+        unsigned char id = MP::ManagerMP::Instance()->GetPacketPack()->ReadMessage(&cursor, 0);
         if (id == MP::ManagerMP::Instance()->GetPacketPack()->VFunc01()) {
             break;
         }
@@ -189,7 +189,7 @@ int PacketPack::AddMessage(int id, int messageId, const FuncMessagePayload* payl
     return 1;
 }
 
-unsigned char PacketPack::fn_8050E414(char** cursor, unsigned int mode) {
+unsigned char PacketPack::ReadMessage(char** cursor, unsigned int mode) {
     unsigned char id = **cursor;
     FuncMessage* message = GetMessage(id);
     if (message == 0) {
@@ -205,7 +205,7 @@ unsigned char PacketPack::fn_8050E414(char** cursor, unsigned int mode) {
     return id;
 }
 
-int PacketPack::fn_8050E514(Crypt* crypt) {
+int PacketPack::SetCrypt(Crypt* crypt) {
     if (mCrypt != 0) {
         return 1;
     }
@@ -213,7 +213,7 @@ int PacketPack::fn_8050E514(Crypt* crypt) {
     return 1;
 }
 
-char* PacketPack::fn_8050E534(const unsigned char* data, int size) {
+char* PacketPack::Decrypt(const unsigned char* data, int size) {
     if (mCrypt == 0) {
         return 0;
     }
@@ -223,7 +223,7 @@ char* PacketPack::fn_8050E534(const unsigned char* data, int size) {
     return mCrypt->GetDecrypted();
 }
 
-bool PacketPack::fn_8050E59C(unsigned int id, const char* data) {
+bool PacketPack::IsOldMessage(unsigned int id, const char* data) {
     const FuncMessageRecord* record = (const FuncMessageRecord*)data;
     for (std::list<PacketPackEntry>::iterator it = mEntries.begin(); it != mEntries.end(); ++it) {
         if (it->mValid == 1 && id == it->mId) {
@@ -244,14 +244,14 @@ bool PacketPack::fn_8050E59C(unsigned int id, const char* data) {
     return false;
 }
 
-int PacketPack::fn_8050E61C(int type) {
+int PacketPack::SetDataUType(int type) {
     if (type != -1) {
         gPPDATAUType = type;
     }
     return gPPDATAUType;
 }
 
-void PacketPack::fn_8050E630(int condition, const char* format, ...) {}
+void PacketPack::DebugPrint(int condition, const char* format, ...) {}
 
 }  // namespace net
 }  // namespace atn

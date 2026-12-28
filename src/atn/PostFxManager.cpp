@@ -14,7 +14,7 @@ namespace atn {
 
 const unsigned long BUFFER_SIZE = 0x8CA00;
 
-PostFxManager* PostFxManager::fn_800A8FF0(Task* parent) {
+PostFxManager* PostFxManager::CreateInstance(Task* parent) {
     lbl_8087EF8C = new (MEMORY_TAG_6, "", "", 0) PostFxManager(parent);
     return lbl_8087EF8C;
 }
@@ -26,11 +26,11 @@ bool PostFxManager::Query() {
 void PostFxManager::LoopExecute() {}
 
 void PostFxManager::Draw() {
-    mGodRay.fn_800AEF68();
-    mColorMatrix.fn_800AA8DC();
-    mGamma.fn_800AD340();
-    mRain.fn_800B1598();
-    fn_800A9558();
+    mGodRay.Update();
+    mColorMatrix.Update();
+    mGamma.Update();
+    mRain.Update();
+    AddEffects();
 }
 
 PostFxManager::PostFxManager(Task* parent)
@@ -40,12 +40,12 @@ PostFxManager::PostFxManager(Task* parent)
 
 PostFxManager::~PostFxManager() {}
 
-void PostFxManager::fn_800A9558() {
+void PostFxManager::AddEffects() {
     if (RenderConfig::instance_->mBloom.mEnabled != 0) {
         float depth = RenderConfig::instance_->mBloomDepth;
         RenderManager::instance_->AddRender(&mBloom, mLayer, depth);
     }
-    if (mGodRay.fn_800AEF4C()) {
+    if (mGodRay.IsEnabled()) {
         RenderManager::instance_->AddRender(&mGodRay, 14, 0.0f);
     }
     if (RenderConfig::instance_->mDof.mEnabled != 0) {
@@ -57,7 +57,7 @@ void PostFxManager::fn_800A9558() {
         RenderManager::instance_->AddRender(&mColorMatrix, mLayer, mColorMatrix.mCurrent.mPriority);
     }
     RenderManager::instance_->AddRender(&mGamma, 14, RenderConfig::instance_->mGamma.mPriority);
-    if (mRain.fn_800B0A48()) {
+    if (mRain.IsEnabled()) {
         RenderManager::instance_->AddRender(&mRain, 14, 0.0f);
     }
     if (RenderConfig::instance_->mDamage.mEnabled != 0) {
@@ -73,7 +73,7 @@ unsigned char* PostFxManager::AllocTextureBuffer(int width, int height, int form
     return buffer;
 }
 
-void PostFxManager::fn_800A9788() {
+void PostFxManager::ClearBuffers() {
     mAllocator.Clear();
 }
 
@@ -83,9 +83,9 @@ void PostFxManager::fn_800A9794() {
     mAllocator.Clear();
 }
 
-void PostFxManager::fn_800A97C4() {
-    mColorMatrix.fn_800AAE20();
-    mRain.fn_800B1554();
+void PostFxManager::Reset() {
+    mColorMatrix.Reset();
+    mRain.Reset();
 }
 
 }  // namespace atn

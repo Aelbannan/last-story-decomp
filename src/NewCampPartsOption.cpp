@@ -177,8 +177,8 @@ NewCampPartsOption::NewCampPartsOption(NewCampTask* parent)
     mPartNum = PART_NUM;
     if (mPartNum > 0) {
         mParts.reset(new (MEMORY_TAG_1, "", "", 0) LayoutPart[mPartNum]);
-        fn_8050FB3C(mPartNum, mParts.get(), sPartNames, 0, 0);
-        fn_8050FC8C(mPartNum, mParts.get(), 1);
+        CreateParts(mPartNum, mParts.get(), sPartNames, 0, 0);
+        StartParts(mPartNum, mParts.get(), 1);
     }
     mXsca.VFunc01("camera/ui/option_camera.xsca");
     mPages[PAGE_COMMAND].mAnime = atn::D3Anime::SetTask(this, "/data/d2anime/option_controller.d2a", 1);
@@ -270,7 +270,7 @@ void NewCampPartsOption::Page::Start(const ItemText* texts) {
         if (texts != 0) {
             item->mNames = texts[i].mNames;
             item->mNum = texts[i].mNum;
-            item->mAnime->GetModel()->SetVariableString("name", fn_80116EB8(&texts[i].mName));
+            item->mAnime->GetModel()->SetVariableString("name", GetMenuText(&texts[i].mName));
         }
     }
 }
@@ -280,7 +280,7 @@ int NewCampPartsOption::VFunc17() {
 }
 
 void NewCampPartsOption::VFunc05(MapTask* map) {
-    fn_8050FD3C(map, mParts.get(), sPartNames, mPartNum, sLocatorSetName);
+    PlaceParts(map, mParts.get(), sPartNames, mPartNum, sLocatorSetName);
     mUnk58 = -1.0f;
     for (int i = 0; i < PAGE_NUM; i++) {
         mPages[i].SetTaskPause(0);
@@ -291,7 +291,7 @@ void NewCampPartsOption::VFunc05(MapTask* map) {
     mRowNum = 0;
 }
 
-void NewCampPartsOption::fn_8052293C() {
+void NewCampPartsOption::ReadCommandNames() {
     mCommandNames.clear();
     atn::CsvU csv;
     CommandName command;
@@ -299,7 +299,7 @@ void NewCampPartsOption::fn_8052293C() {
     do {
         if (wcsncmp(csv.GetNextCell(), L"\0", 1) != 0) {
             std::string name;
-            atn::Font::Order()->fn_8006F5E8(name, csv.GetNextCell());
+            atn::Font::Order()->ConvertSjis(name, csv.GetNextCell());
             command.mName = name.c_str();
             command.mTexts[0][0] = csv.GetNextCell();
             command.mTexts[0][1] = csv.GetNextCell();
@@ -308,10 +308,10 @@ void NewCampPartsOption::fn_8052293C() {
             mCommandNames.push_back(command);
         }
     } while (csv.NextLine());
-    fn_80522DDC();
+    ExchangeCommandNames();
 }
 
-void NewCampPartsOption::fn_80522DDC() {
+void NewCampPartsOption::ExchangeCommandNames() {
     for (int i = 0; i < LAYOUT_NUM; i++) {
         if (mControllers[i]->GetModel() != 0) {
             mControllers[i]->GetModel()->SetVariableFloat("changeCZ", 0.0f);
@@ -519,7 +519,7 @@ void NewCampPartsOption::Draw() {
         PSMTXConcat(mParts[PART_PAGE].FindLocatorInstance()->mMtx.m, matrix.m, matrix.m);
         sprintf(name, "cursor_point");
         rect = mPages[mPage].mAnime->GetModel()->GetRect(name);
-        fn_805118B8(0, 0, &mParts[PART_PAGE], &rect, mOptionState != STATE_PAGE);
+        PlaceCursor(0, 0, &mParts[PART_PAGE], &rect, mOptionState != STATE_PAGE);
         if (mOptionState == STATE_BRIGHTNESS) {
             if (mBrightnessBar != 0) {
                 sprintf(name, "null_0053(1)");
@@ -676,7 +676,7 @@ void NewCampPartsOption::VFunc06() {
         return;
     }
 
-    fn_8052293C();
+    ReadCommandNames();
     for (int i = 0; i < mPartNum; i++) {
         StartLayoutAnime(mParts[i].mAnime, 1, 0.0f, 0, 0.0f);
     }
@@ -736,11 +736,11 @@ void NewCampPartsOption::VFunc07() {
     mLastOptionState = STATE_PAGE;
     mIsCommandChange = 0;
     ResetCommands();
-    fn_8052549C();
+    LoadSettings();
 }
 
 void NewCampPartsOption::VFunc08() {
-    fn_805251D0();
+    SaveSettings();
     mOptionState = STATE_PAGE;
     mCursor = 0;
     mPageCursor = 0;
@@ -765,14 +765,14 @@ void NewCampPartsOption::VFunc10() {
     mOptionState = STATE_PAGE;
     mLastOptionState = STATE_PAGE;
     mUnk95 = true;
-    fn_8052549C();
+    LoadSettings();
 }
 
 inline void NewCampPartsOption::UpdateDefault() {
     if (lbl_8087F580->mQuestionCursor == 0) {
         SetConfig::instance_->fn_8057EF44();
-        fn_8052549C();
-        fn_8052293C();
+        LoadSettings();
+        ReadCommandNames();
         PlaySystemSe(1);
         SetState(STATE_PAGE, 0);
     } else {
@@ -793,24 +793,24 @@ void NewCampPartsOption::VFunc09() {
     mUnk95 = false;
     switch (mOptionState) {
         case STATE_PAGE:
-            fn_80525804();
+            UpdatePage();
             break;
         case STATE_COMMAND:
-            fn_80525F0C();
+            UpdateCommand();
             break;
         case STATE_CONTROLLER:
             if (SetConfig::instance_->mController.mAttackType == 1) {
                 mItemIndex = 1;
-                fn_80525A0C(1, 1);
+                UpdateItems(1, 1);
             } else {
-                fn_80525A0C(2, 0);
+                UpdateItems(2, 0);
             }
             break;
         case STATE_CONTROLLER2:
-            fn_80525A0C(6, 0);
+            UpdateItems(6, 0);
             break;
         case STATE_SCREEN:
-            fn_80525A0C(8, 0);
+            UpdateItems(8, 0);
             break;
         case STATE_SOUND: {
             SetConfig* config = SetConfig::instance_;
@@ -820,7 +820,7 @@ void NewCampPartsOption::VFunc09() {
             sound.mVoiceVolume = 0.1f * mPages[PAGE_SOUND].mItems[2].mValue;
             sound.mSoundType = mPages[PAGE_SOUND].mItems[3].mValue;
             config->SetSound(sound);
-            fn_80525A0C(5, 0);
+            UpdateItems(5, 0);
             if (mItemIndex == 4 && atn::Pad::GetInstance()->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
                 SetState(STATE_BRIGHTNESS, 0);
                 PlaySystemSe(1);
@@ -828,14 +828,14 @@ void NewCampPartsOption::VFunc09() {
             break;
         }
         case STATE_CAMERA:
-            fn_80525A0C(3, 0);
+            UpdateItems(3, 0);
             break;
         case STATE_BRIGHTNESS: {
             atn::Pad* pad = atn::Pad::instance_;
             int brightness = mBrightness;
             mCursor = brightness + BRIGHTNESS_MAX;
             mItemNum = 2 * BRIGHTNESS_MAX + 1;
-            fn_80510E98(0, 3);
+            MoveCursorHorizontal(0, 3);
             mBrightness = mCursor - BRIGHTNESS_MAX;
             if (brightness != mBrightness) {
                 SetConfig::instance_->SetBrightness(mBrightness);
@@ -853,7 +853,7 @@ void NewCampPartsOption::VFunc09() {
     CheckDefault();
 }
 
-void NewCampPartsOption::fn_805251D0() {
+void NewCampPartsOption::SaveSettings() {
     SetConfig* config = SetConfig::instance_;
     config->mController.mAttackType = mPages[PAGE_CONTROLLER].mItems[1].mValue;
     config->mController.mDiveType = mPages[PAGE_CONTROLLER].mItems[0].mValue;
@@ -883,7 +883,7 @@ void NewCampPartsOption::fn_805251D0() {
     config->mSound.mVoiceVolume = 0.1f * mPages[PAGE_SOUND].mItems[2].mValue;
 }
 
-void NewCampPartsOption::fn_8052549C() {
+void NewCampPartsOption::LoadSettings() {
     SetConfig* config = SetConfig::instance_;
     mPages[PAGE_CONTROLLER].mItems[1].mValue = config->mController.mAttackType;
     mPages[PAGE_CONTROLLER].mItems[0].mValue = config->mController.mDiveType;
@@ -919,7 +919,7 @@ void NewCampPartsOption::SetState(int state, int isLast) {
     mOptionState = state;
     switch (state) {
         case STATE_PAGE:
-            fn_805251D0();
+            SaveSettings();
             mCursor = mPageCursor;
             mItemNum = PAGE_NUM;
             break;
@@ -953,7 +953,7 @@ void NewCampPartsOption::SetState(int state, int isLast) {
             isItems = 1;
             break;
         case STATE_DEFAULT:
-            lbl_8087F580->fn_804A62C8(8, 1);
+            lbl_8087F580->SetCheckMessage(8, 1);
             break;
     }
     if (isItems) {
@@ -965,12 +965,12 @@ void NewCampPartsOption::SetState(int state, int isLast) {
     }
 }
 
-void NewCampPartsOption::fn_80525804() {
+void NewCampPartsOption::UpdatePage() {
     atn::Pad* pad = atn::Pad::instance_;
     int page = mPage;
     mCursor = page;
     mItemNum = PAGE_NUM;
-    fn_80510E98(1, 10);
+    MoveCursorHorizontal(1, 10);
     mPage = mCursor;
     if (mPage != page) {
         if (pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_23) || pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_2)) {
@@ -1010,20 +1010,20 @@ void NewCampPartsOption::fn_80525804() {
     }
 }
 
-void NewCampPartsOption::fn_80525A0C(int num, int first) {
+void NewCampPartsOption::UpdateItems(int num, int first) {
     atn::Pad* pad = atn::Pad::GetInstance();
     mItemNum = num;
     mCursor = mItemIndex - first;
-    fn_80510D68(1, 3);
+    MoveCursorVertical(1, 3);
     mItemIndex = mCursor + first;
     Item* item = &mPages[mPage].mItems[mItemIndex];
     int value = item->mValue;
     mCursor = value;
     mItemNum = item->mNum;
     if (item->IsBar()) {
-        fn_80510E98(0, !item->IsEnabled() ? 11 : 3);
+        MoveCursorHorizontal(0, !item->IsEnabled() ? 11 : 3);
     } else {
-        fn_80510E98(1, !item->IsEnabled() ? 11 : 19);
+        MoveCursorHorizontal(1, !item->IsEnabled() ? 11 : 19);
     }
     if (item->IsEnabled()) {
         item->mValue = mCursor;
@@ -1039,7 +1039,7 @@ void NewCampPartsOption::fn_80525A0C(int num, int first) {
         } else {
             item->StartMove(item->mValue - value);
         }
-        fn_805251D0();
+        SaveSettings();
         if (mPage == PAGE_CONTROLLER && mItemIndex == 1 && item->mValue == 1) {
             GameTask::Order()->SetGlobalFlagOnce(341);
         }
@@ -1056,16 +1056,16 @@ void NewCampPartsOption::fn_80525A0C(int num, int first) {
                 if (atn::Pad::GetInstance()->IsClassicController(atn::Pad::PORT_0)) {
                     MenuCommonTask::GetInstance()->SetHelp(GetMenuText(0, 1000024), 1);
                 } else {
-                    MenuCommonTask::GetInstance()->SetHelp(fn_80116EB8(&text->mHelp), 1);
+                    MenuCommonTask::GetInstance()->SetHelp(GetMenuText(&text->mHelp), 1);
                 }
             } else {
-                MenuCommonTask::GetInstance()->SetHelp(fn_80116EB8(&text->mHelp), 1);
+                MenuCommonTask::GetInstance()->SetHelp(GetMenuText(&text->mHelp), 1);
             }
         }
     }
 }
 
-void NewCampPartsOption::fn_80525F0C() {
+void NewCampPartsOption::UpdateCommand() {
     int isClassic = atn::Pad::GetInstance()->IsClassicController(atn::Pad::PORT_0);
     atn::Pad* pad = atn::Pad::instance_;
     if (mCommandAlphaStep[mItemIndex] < 0.0f) {
@@ -1074,7 +1074,7 @@ void NewCampPartsOption::fn_80525F0C() {
         if (mCommandAlpha[mItemIndex] <= 0.0f) {
             mCommandAlpha[mItemIndex] = 0.0f;
             mCommandAlphaStep[mItemIndex] = 0.2f;
-            fn_8052293C();
+            ReadCommandNames();
         }
     } else if (mCommandAlphaStep[mItemIndex] > 0.0f) {
         mIsCommandChange = 1;
@@ -1087,7 +1087,7 @@ void NewCampPartsOption::fn_80525F0C() {
         mIsCommandChange = 0;
         mCursor = mItemIndex;
         mItemNum = isClassic ? 1 : 2;
-        fn_80510E98(0, 3);
+        MoveCursorHorizontal(0, 3);
         if (mCursor >= mItemNum) {
             mCursor = mItemNum - 1;
         }
@@ -1095,7 +1095,7 @@ void NewCampPartsOption::fn_80525F0C() {
         int value = mCommands[mItemIndex];
         mCursor = value;
         mItemNum = 2;
-        fn_80510D68(1, 3);
+        MoveCursorVertical(1, 3);
         mCommands[mItemIndex] = mCursor;
         if (value != mCommands[mItemIndex]) {
             mCommandAlphaStep[mItemIndex] = -0.2f;
@@ -1104,7 +1104,7 @@ void NewCampPartsOption::fn_80525F0C() {
             PlaySystemSe(2);
         }
     }
-    MenuCommonTask::GetInstance()->SetHelp(fn_80116EB8(&sCommandHelp[mItemIndex]), 1);
+    MenuCommonTask::GetInstance()->SetHelp(GetMenuText(&sCommandHelp[mItemIndex]), 1);
 }
 
 void NewCampPartsOption::VFunc14(atn::MindowsFolder* parent) {
@@ -1136,13 +1136,13 @@ void NewCampPartsOption::Item::SetNames(int value) {
     if (model != 0 && mNames != 0) {
         if (IsMoving() && model->GetStep() > 0.0f) {
             if (value - 1 >= 0) {
-                model->SetVariableString("conf_before", fn_80116EB8(&mNames[value - 1]));
+                model->SetVariableString("conf_before", GetMenuText(&mNames[value - 1]));
             }
-            model->SetVariableString("conf_after", fn_80116EB8(&mNames[value]));
+            model->SetVariableString("conf_after", GetMenuText(&mNames[value]));
         } else {
-            model->SetVariableString("conf_before", fn_80116EB8(&mNames[value]));
+            model->SetVariableString("conf_before", GetMenuText(&mNames[value]));
             if (value + 1 < mNum) {
-                model->SetVariableString("conf_after", fn_80116EB8(&mNames[value + 1]));
+                model->SetVariableString("conf_after", GetMenuText(&mNames[value + 1]));
             }
         }
     }

@@ -43,7 +43,7 @@ void InteractionSpot::Slot8() {
         mUnk114[1] = scene->FindConnectFirst(mUnk114[0]);
     }
     mUnk10C = scene->FindMovePoint(mUnk114[0]->mPosition, 0, 0, 0, -1.0f, 1);
-    fn_8042952C(0);
+    SetState(0);
 }
 
 void InteractionSpot::LoopExecute() {
@@ -53,7 +53,7 @@ void InteractionSpot::LoopExecute() {
     }
     if (cancel) {
         if (mUnk108 != 0) {
-            fn_8042952C(11);
+            SetState(11);
         }
         return;
     }
@@ -62,27 +62,27 @@ void InteractionSpot::LoopExecute() {
     case 0:
         mUnk110++;
         if (mPoint->mUnk7C != 0 && mUnk110 > mPoint->mIntParams[1]) {
-            fn_8042952C(1);
+            SetState(1);
         }
         break;
     case 1:
         if (mUnkF8[0] == 0) {
-            mUnkF8[0] = fn_8042917C(0);
+            mUnkF8[0] = FindNpc(0);
         }
         if (mUnkF8[0] != 0) {
             mUnk11C = GetNearestPoint(mUnkF8[0]);
             mUnkF8[0]->MoveToPosition(mUnk114[mUnk11C]->mPosition, 0x48, mRotation.y, 3.0f);
             mUnkF8[0]->mAIData.mUnkE0_8000 = 1;
-            fn_8042952C(2);
+            SetState(2);
         }
         break;
     case 2:
         if (mUnkF8[0]->mCtrlMode == 6) {
-            fn_8042952C(11);
+            SetState(11);
         } else if (mUnkF8[0]->mPointMove.mUnk2C != 0) {
             mUnk11C = !mUnk11C;
             mUnkF8[0]->MoveToPosition(mUnk114[mUnk11C]->mPosition, 0x48, mRotation.y, 3.0f);
-            fn_8042952C(3);
+            SetState(3);
         } else {
             int nearest = GetNearestPoint(mUnkF8[0]);
             if (mUnk11C != nearest) {
@@ -93,7 +93,7 @@ void InteractionSpot::LoopExecute() {
         break;
     case 3:
         if (mUnkF8[0]->mPointMove.mUnk2C != 0 || mUnkF8[0]->mCtrlMode == 6) {
-            fn_8042952C(11);
+            SetState(11);
         }
         break;
     }
@@ -110,7 +110,7 @@ void InteractionSpot::SetCharaMotion(int index, int motionNo, float frame, int l
     mUnkF8[index]->mModel.SetMotion(0, motionNo, frame, loop, 0, blend, 1);
 }
 
-CharaTask* InteractionSpot::fn_8042917C(CharaTask* exclude) {
+CharaTask* InteractionSpot::FindNpc(CharaTask* exclude) {
     float bestDistSq = 2500.0f;
     CharaTask* best = 0;
     GameScene* scene = GameTask::instance_->mScene;
@@ -170,7 +170,7 @@ CharaTask* InteractionSpot::fn_8042917C(CharaTask* exclude) {
     return best;
 }
 
-void InteractionSpot::fn_8042952C(int state) {
+void InteractionSpot::SetState(int state) {
     mUnk108 = state;
     mUnk110 = 0;
 
@@ -193,7 +193,7 @@ void InteractionSpot::fn_8042952C(int state) {
             mUnk100[i] = mUnkF8[i];
             mUnkF8[i] = 0;
         }
-        fn_8042952C(0);
+        SetState(0);
         break;
     }
 }

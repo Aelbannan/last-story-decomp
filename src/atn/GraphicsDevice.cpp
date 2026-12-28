@@ -143,7 +143,7 @@ static inline Matrix3x4 ZeroMatrix() {
     return result;
 }
 
-void GraphicsDevice::fn_80071220() {
+void GraphicsDevice::CreateInstance() {
     if (instance_ == 0) {
         instance_ = new (MEMORY_TAG_6, "", "", 0) GraphicsDevice;
     }
@@ -171,7 +171,7 @@ inline void GraphicsDevice::InitGX() {
     GXCopyDisp(mFrameBuffers[1], GX_TRUE);
 }
 
-int GraphicsDevice::fn_800713D4(int width, int height) {
+int GraphicsDevice::Create(int width, int height) {
     mWidth = width;
     mHeight = height;
     mViewportX = 0;
@@ -268,9 +268,9 @@ int GraphicsDevice::fn_800713D4(int width, int height) {
 
     sQueue.mTop = QUEUE_EMPTY;
     OSInitThreadQueue(&sWaitingThreads);
-    VISetPreRetraceCallback(fn_80072D74);
-    VISetPostRetraceCallback(fn_80072E08);
-    GXSetBreakPtCallback(fn_80072BDC);
+    VISetPreRetraceCallback(OnPreRetrace);
+    VISetPostRetraceCallback(OnPostRetrace);
+    GXSetBreakPtCallback(OnBreakPoint);
     return 1;
 }
 
@@ -284,7 +284,7 @@ static inline GXColor ToGXColor(unsigned int argb) {
     return color;
 }
 
-void GraphicsDevice::fn_8007192C() {
+void GraphicsDevice::BeginFrame() {
     if (sGamma != RenderConfig::Order()->mDebugParam.mGamma) {
         sGamma = RenderConfig::Order()->mDebugParam.mGamma;
         VISetGamma((VIGamma)sGamma);
@@ -296,7 +296,7 @@ void GraphicsDevice::fn_8007192C() {
     GXInvalidateTexAll();
 }
 
-void GraphicsDevice::fn_80071AFC() {
+void GraphicsDevice::EndFrame() {
     GXSetZMode(GX_TRUE, GX_LEQUAL, GX_TRUE);
     GXSetColorUpdate(GX_TRUE);
     GXFlush();
@@ -365,7 +365,7 @@ void GraphicsDevice::SetProjectionMatrixOrtho(const Matrix4x4& matrix) {
     GXSetProjection(matrix.m, GX_ORTHOGRAPHIC);
 }
 
-void GraphicsDevice::fn_80071D80(Texture* texture) {
+void GraphicsDevice::CopyFrameBuffer(Texture* texture) {
     GXSetTexCopySrc(0, 0, mWidth, mHeight);
     GXSetTexCopyDst(mWidth, mHeight, GXGetTexObjFmt(&texture->mTexObj), GX_FALSE);
     GXCopyTex(texture->mBuffer, GX_FALSE);
@@ -374,7 +374,7 @@ void GraphicsDevice::fn_80071D80(Texture* texture) {
 
 inline void GraphicsDevice::SetTextureCache(ITextureCacheManager* textureCache) {
     if (textureCache != 0) {
-        GXTexRegionCallback callback = GXSetTexRegionCallback(fn_80076FD4);
+        GXTexRegionCallback callback = GXSetTexRegionCallback(GetTexRegion);
         if (mTextureCache == 0) {
             mOldCallback = callback;
         }
@@ -386,10 +386,10 @@ inline void GraphicsDevice::SetTextureCache(ITextureCacheManager* textureCache) 
 }
 
 void GraphicsDevice::SetDefaultState() {
-    fn_80074EC8(0, 0, 0, 0, 0);
+    SetMaterialStages(0, 0, 0, 0, 0);
     mDescriptor = 0;
     ResetViewport();
-    fn_8009BF3C(0, 0, 0, Color(1.0f, 1.0f, 1.0f, 1.0f));
+    SetMaterial(0, 0, 0, Color(1.0f, 1.0f, 1.0f, 1.0f));
     for (int i = 0; i < GX_MAX_TEXMAP; i++) {
         mTextures[i] = 0;
     }
@@ -569,7 +569,7 @@ void GraphicsDevice::SetBlendMode(int blend) {
     }
 }
 
-void GraphicsDevice::fn_80072BDC() {
+void GraphicsDevice::OnBreakPoint() {
     QueueItem item = GetQueueFront();
     if (item.mFrameBuffer == instance_->mDisplayBuffer) {
         sPictureWaits = true;
@@ -578,7 +578,7 @@ void GraphicsDevice::fn_80072BDC() {
     }
 }
 
-void GraphicsDevice::fn_80072D74(unsigned long count) {
+void GraphicsDevice::OnPreRetrace(unsigned long count) {
     GraphicsDevice* device = instance_;
     if (device->mUnkCC != 0 && (count & 1)) {
         VIFlush();
@@ -595,7 +595,7 @@ void GraphicsDevice::fn_80072D74(unsigned long count) {
     }
 }
 
-void GraphicsDevice::fn_80072E08(unsigned long count) {
+void GraphicsDevice::OnPostRetrace(unsigned long count) {
     if (instance_->mUnkCC != 0 && (count & 1)) {
         return;
     }
@@ -718,7 +718,7 @@ void fn_80073194(TevState& state, int flags, CoverageMap* light);
 void fn_80073A6C(TevState& state, int flags);
 void fn_800742C8(TevState& state, int flags);
 void fn_800748D8(TevState& state, int flags);
-void fn_80074B24(TevState& state, const TextureProjectEffect* projection, int flags);
+void AddPetrifyStages(TevState& state, const TextureProjectEffect* projection, int flags);  // 0x80074B24, name descriptive
 
 TevState::TevState(const MaterialChunk* material, int fixedCoords)
     : mFixedCoords(fixedCoords), mTexMapNum(0), mModelCoordNum(0), mCalcCoordNum(0),
@@ -852,7 +852,7 @@ void fn_80073194(TevState& state, int flags, CoverageMap* light) {
     Matrix3x4 rotation;
     cosine = cos(angle);
     sine = sin(angle);
-    fn_800D5C84(rotation, 1.0f, 1.0f, sine, cosine, 0.0f, 0.0f);
+    CalcTextureMatrix(rotation, 1.0f, 1.0f, sine, cosine, 0.0f, 0.0f);
     if (direction.GetSquareLength() < 0.001f) {
         // Straight from above.
         Matrix3x4 translation;
@@ -895,8 +895,8 @@ void fn_80073194(TevState& state, int flags, CoverageMap* light) {
         lightCamera.CalcMatrix();
         Matrix3x4 projection;
         projection.SetIdentity();
-        fn_800D5E18(projection, lightCamera.GetTop(), lightCamera.GetBottom(), lightCamera.GetLeft(),
-                    lightCamera.GetRight(), 0.5f, -0.5f, 0.5f, 0.5f);
+        CalcLightOrtho(projection, lightCamera.GetTop(), lightCamera.GetBottom(), lightCamera.GetLeft(),
+                       lightCamera.GetRight(), 0.5f, -0.5f, 0.5f, 0.5f);
         matrix = projection * (rotation * (lightCamera.GetViewMtx() * camera.GetInverseViewMtx()));
     }
     GXLoadTexMtxImm(matrix.m, matrixId, GX_MTX_3x4);
@@ -1087,8 +1087,8 @@ void fn_800742C8(TevState& state, int flags) {
     RenderManager* manager = RenderManager::Order();
     Matrix3x4 projection;
     projection.SetIdentity();
-    fn_800D5E18(projection, manager->mShadowCamera.GetTop(), manager->mShadowCamera.GetBottom(), manager->mShadowCamera.GetLeft(),
-                manager->mShadowCamera.GetRight(), 0.5f, -0.5f, 0.5f, 0.5f);
+    CalcLightOrtho(projection, manager->mShadowCamera.GetTop(), manager->mShadowCamera.GetBottom(), manager->mShadowCamera.GetLeft(),
+                   manager->mShadowCamera.GetRight(), 0.5f, -0.5f, 0.5f, 0.5f);
     static Matrix3x4 sNormalToRamp = ZeroMatrix();
     sNormalToRamp.m[0][2] = 1.0f;
     sNormalToRamp.m[0][3] = 1.0f;
@@ -1140,8 +1140,8 @@ void fn_800748D8(TevState& state, int flags) {
     RenderManager* manager = RenderManager::Order();
     Matrix3x4 projection;
     projection.SetIdentity();
-    fn_800D5E18(projection, manager->mShadowCamera.GetTop(), manager->mShadowCamera.GetBottom(), manager->mShadowCamera.GetLeft(),
-                manager->mShadowCamera.GetRight(), 0.5f, -0.5f, 0.5f, 0.5f);
+    CalcLightOrtho(projection, manager->mShadowCamera.GetTop(), manager->mShadowCamera.GetBottom(), manager->mShadowCamera.GetLeft(),
+                   manager->mShadowCamera.GetRight(), 0.5f, -0.5f, 0.5f, 0.5f);
     Matrix3x4 matrix = projection * (manager->mShadowCamera.GetViewMtx() * manager->mCamera.GetInverseViewMtx());
     GXLoadTexMtxImm(matrix.m, matrixId, GX_MTX_3x4);
 
@@ -1164,7 +1164,7 @@ void fn_800748D8(TevState& state, int flags) {
 }
 
 // 0x80074B24: mixes the result with a projected texture, the one of petrified characters if there is no other.
-void fn_80074B24(TevState& state, const TextureProjectEffect* projection, int flags) {
+void AddPetrifyStages(TevState& state, const TextureProjectEffect* projection, int flags) {
     GXTevStageID stage0 = (GXTevStageID)state.AddStage();
     GXTevStageID stage1 = (GXTevStageID)state.AddStage();
     GXTexMapID map = (GXTexMapID)state.AddTexMap();
@@ -1187,8 +1187,8 @@ void fn_80074B24(TevState& state, const TextureProjectEffect* projection, int fl
     const Camera& camera = RenderManager::Order()->mCamera;
     Matrix3x4 light;
     light.SetIdentity();
-    fn_800D5E18(light, projection->mCamera.GetTop(), projection->mCamera.GetBottom(),
-                projection->mCamera.GetLeft(), projection->mCamera.GetRight(), 0.5f, -0.5f, 0.5f, 0.5f);
+    CalcLightOrtho(light, projection->mCamera.GetTop(), projection->mCamera.GetBottom(),
+                   projection->mCamera.GetLeft(), projection->mCamera.GetRight(), 0.5f, -0.5f, 0.5f, 0.5f);
     Matrix3x4 matrix = light * (projection->mCamera.GetViewMtx() * camera.GetInverseViewMtx());
     GXLoadTexMtxImm(matrix.m, matrixId, GX_MTX_3x4);
 
@@ -1214,8 +1214,8 @@ void fn_80074B24(TevState& state, const TextureProjectEffect* projection, int fl
     GXSetTevAlphaOp(stage1, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
 }
 
-void GraphicsDevice::fn_80074EC8(const MaterialChunk* material, int flags, CoverageMap* light0, CoverageMap* light1,
-                                 const TextureProjectEffect* projection) {
+void GraphicsDevice::SetMaterialStages(const MaterialChunk* material, int flags, CoverageMap* light0,
+                                       CoverageMap* light1, const TextureProjectEffect* projection) {
     // Local statics and the sum in CanAdd as in the public decompilation of the European version (TheSoraHD/TheLastStoryDecomp, CC0).
     static CoverageMap* sLight0;  // 0x8087EEE8: arguments of the last call
     static CoverageMap* sLight1;  // 0x8087EEEC
@@ -1365,7 +1365,7 @@ void GraphicsDevice::fn_80074EC8(const MaterialChunk* material, int flags, Cover
     if (flags & ~1) {
         if (projection != 0 && (flags & 0x20)) {
             if (state.CanAdd(TEV_EFFECT_PROJECTION)) {
-                fn_80074B24(state, projection, mMaterialFlags);
+                AddPetrifyStages(state, projection, mMaterialFlags);
             } else {
                 mMaterialFlags &= ~0x20;
             }
@@ -1424,15 +1424,15 @@ void GraphicsDevice::SetViewport(int x, int y, int width, int height) {
                  mViewportHeight + (float)mOffset.y);
 }
 
-void GraphicsDevice::fn_800760BC(int x, int y, int width, int height) {
+void GraphicsDevice::SetScissor(int x, int y, int width, int height) {
     GXSetScissor(x, y, width, height);
 }
 
-void GraphicsDevice::fn_800760D0() {
+void GraphicsDevice::ResetScissor() {
     GXSetScissor(mViewportX, mViewportY, mViewportWidth, mViewportHeight);
 }
 
-int GraphicsDevice::fn_800760E8(int numVertices, int primitive) {
+int GraphicsDevice::GetPrimitiveNum(int numVertices, int primitive) {
     switch (primitive) {
     case GX_POINTS:
         return numVertices;
@@ -1451,7 +1451,7 @@ int GraphicsDevice::fn_800760E8(int numVertices, int primitive) {
     return 0;
 }
 
-void GraphicsDevice::fn_80076174(int enable) {
+void GraphicsDevice::SetCopyFilter(int enable) {
     if (enable != 0) {
         GXSetCopyFilter(mRenderMode.aa, mRenderMode.sample_pattern, GX_TRUE, mRenderMode.vfilter);
     } else {
@@ -1539,7 +1539,7 @@ void GraphicsDevice::LoadTexObj(const GXTexObj* texture, int map) {
     }
 }
 
-void GraphicsDevice::fn_8007642C(int index, const Light* light) {
+void GraphicsDevice::SetLight(int index, const Light* light) {
     if (mLights[index] == light) {
         return;
     }
@@ -1578,7 +1578,7 @@ void GraphicsDevice::fn_8007642C(int index, const Light* light) {
         GXLoadLightObjImm(&highlight, GX_LIGHT1);
     } else {
         GXLightObj object;
-        light->fn_80079994(&object, view);
+        light->CreateLightObj(&object, view);
         GXLoadLightObjImm(&object, (GXLightID)(1 << index));
     }
 }
@@ -1625,7 +1625,7 @@ void GraphicsDevice::SetRenderState(StateType type, int value) {
     mChanged.mBits |= GetChange(mOldState, mState, type);
 }
 
-void GraphicsDevice::fn_80076A28(const RenderState& state) {
+void GraphicsDevice::SetRenderStates(const RenderState& state) {
     mState = state;
     ChangedStates changed;
     changed.mBits |= GetChange(mOldState, mState, STATE_TYPE_0);
@@ -1643,7 +1643,7 @@ void GraphicsDevice::fn_80076A28(const RenderState& state) {
     mChanged = changed;
 }
 
-void GraphicsDevice::fn_80076BE4(const VertexDescriptor* descriptor) {
+void GraphicsDevice::SetVertexDescriptor(const VertexDescriptor* descriptor) {
     if (descriptor == 0) {
         mDescriptor = descriptor;
         return;
@@ -1656,7 +1656,7 @@ void GraphicsDevice::fn_80076BE4(const VertexDescriptor* descriptor) {
     }
 }
 
-int GraphicsDevice::fn_80076C44(const VertexDescriptor& descriptor) {
+int GraphicsDevice::AddVertexDescriptor(const VertexDescriptor& descriptor) {
     int index = 0x100;
     for (int i = 0; i < 0x100; i++) {
         if (index == 0x100 && mDescriptors[i].mDescriptor == 0) {
@@ -1672,14 +1672,14 @@ int GraphicsDevice::fn_80076C44(const VertexDescriptor& descriptor) {
     return index;
 }
 
-void GraphicsDevice::fn_80076F88(int index) {
+void GraphicsDevice::ReleaseVertexDescriptor(int index) {
     if (--mDescriptors[index].mCount <= 0) {
         delete mDescriptors[index].mDescriptor;
         mDescriptors[index].mDescriptor = 0;
     }
 }
 
-GXTexRegion* GraphicsDevice::fn_80076FD4(const GXTexObj* texture, GXTexMapID map) {
+GXTexRegion* GraphicsDevice::GetTexRegion(const GXTexObj* texture, GXTexMapID map) {
     return instance_->mTextureCache->GetEntry(texture, map);
 }
 

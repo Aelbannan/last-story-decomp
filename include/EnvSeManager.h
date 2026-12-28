@@ -139,11 +139,11 @@ public:
     static EnvSeManager* SetTask(atn::Task* parent);  // 0x8035DF48, creates instance_ when needed
     bool IsLoading();                                 // 0x8035E730, also parses the file
     void Start();                                     // 0x8035E7CC
-    void fn_8035E858();                               // 0x8035E858: fades all sounds and the music out
+    void FadeOutAll();                                // 0x8035E858, name descriptive: fades all sounds and the music out
     void LoadRequest(const char* name);               // 0x8035F33C, deletes the old sounds
     EnvSePoint* FindPoint(int number);                  // 0x8035FF44, name descriptive: counts only the points
     void SetMusic(int areaId, int frame, int crossFade);  // 0x8035FF94, name descriptive
-    void fn_803601E4(int reverbParamId, float arg1);  // 0x803601E4: changes the reverb, the second argument is not used
+    void ChangeReverb(int reverbParamId, float arg1);  // 0x803601E4, name descriptive: changes the reverb, the second argument is not used
     int Play(int index);                              // 0x80360230, name descriptive
     void Stop(int index, int fadeFrames);             // 0x80360504, name descriptive
     void UpdatePosition(int index);                   // 0x8036055C, name descriptive
@@ -153,11 +153,11 @@ public:
     void fn_80360780(int clear, unsigned int bits, int frame);  // 0x80360780, changes mUnk07C and stops or starts the music
     void fn_80360848(int clear, unsigned int bits, int frame);  // 0x80360848, changes mUnk080 and stops or starts the music
     void fn_803608A4();                               // 0x803608A4, empty; called after a game is loaded
-    void fn_803608A8();                               // 0x803608A8: saves the number of the sound in the global flags
-    // 0x8036097C: chooses the sound of the loading screen and loads its group
-    void fn_8036097C(int mapType, int mapId, int mapSubId, int pointId, GameSaveData* data);
-    int fn_80360A2C();                                // 0x80360A2C: starts that sound; 1 while its group is loading
-    void fn_80360B00();                               // 0x80360B00: stops that sound
+    void SaveToFlags();                               // 0x803608A8, name descriptive: saves the number of the sound in the global flags
+    // 0x8036097C, name descriptive: chooses the sound of the loading screen and loads its group
+    void LoadLoadingSe(int mapType, int mapId, int mapSubId, int pointId, GameSaveData* data);
+    int StartLoadingSe();                             // 0x80360A2C, name descriptive: starts that sound; 1 while its group is loading
+    void StopLoadingSe();                             // 0x80360B00, name descriptive: stops that sound
 
     // Inlined in 0x8036E494 and 0x8036E624; the name is descriptive.
     void SetUnk06C(int a) {
@@ -231,9 +231,9 @@ private:
         mUnk0B8 = &mPlayers[mUnk0BC];
     }
 
-    void fn_8035EA2C();  // 0x8035EA2C: looks for the area of the listener and changes the music
-    void fn_8035ECCC();  // 0x8035ECCC: runs the change of the music
-    void fn_8035F3D4();  // 0x8035F3D4: reads the csv file and creates the sounds
+    void UpdateArea();   // 0x8035EA2C, name descriptive: looks for the area of the listener and changes the music
+    void UpdateBgm();    // 0x8035ECCC, name descriptive: runs the change of the music
+    void ReadEnvSeFile();  // 0x8035F3D4, name descriptive: reads the csv file and creates the sounds
 
 public:
     static EnvSeManager* instance_;  // 0x8087F418

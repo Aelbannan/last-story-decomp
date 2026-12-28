@@ -57,7 +57,7 @@ static atn::SoundCore* PrepareCore(const char* name, const atn::Vector3& positio
     core->mUnkA8 = atn::SoundManager::instance_->GetPlayerParam(2);
     core->mUnkAC = atn::SoundManager::instance_->fn_800CFDC8(8);
     core->SetStartOffset(startOffset);
-    core->fn_800C97F8(name, position);
+    core->PrepareSound(name, position);
     return core;
 }
 
@@ -71,7 +71,7 @@ static atn::SoundCore* PrepareCore(unsigned int id, int startOffset) {
     core->mUnkA8 = atn::SoundManager::instance_->GetPlayerParam(2);
     core->mUnkAC = atn::SoundManager::instance_->fn_800CFDC8(8);
     core->SetStartOffset(startOffset);
-    core->fn_800C9C64(id);
+    core->PrepareSound(id);
     return core;
 }
 
@@ -188,7 +188,7 @@ void GameVoice::LoopExecute() {
                         }
                         command->mVoice->mHandle.StartPrepared();
                         if (command->mVoice->mHandle.GetCore() != 0) {
-                            command->mVoice->mHandle.GetCore()->fn_800CA144(0);
+                            command->mVoice->mHandle.GetCore()->UpdateVolume(0);
                         }
                         if (command->mChara != 0 && command->mVoice->mBinary.GetBuffer() != 0) {
                             unsigned int size = command->mVoice->mBinary.GetSize();
@@ -416,7 +416,7 @@ void GameVoice::PlayBattleVoice(CharaTask* chara, int voice, int arg2, float arg
             PlayerTask* first = PlayerManager::instance_->GetIndexChara(rand() % friendNum + 1);
             speaker = first;
             do {
-                if (speaker->fn_80179EBC(voice) && speaker->mVoiceTable->fn_8021FD7C(voice) != 0) {
+                if (speaker->CanPlayVoice(voice) && speaker->mVoiceTable->GetVoiceName(voice) != 0) {
                     chara = speaker;
                     break;
                 }
@@ -427,10 +427,10 @@ void GameVoice::PlayBattleVoice(CharaTask* chara, int voice, int arg2, float arg
             } while (speaker != first);
         }
     }
-    if (chara == 0 || !chara->fn_80179EBC(voice)) {
+    if (chara == 0 || !chara->CanPlayVoice(voice)) {
         return;
     }
-    const char* name = chara->mVoiceTable->fn_8021FD7C(voice);
+    const char* name = chara->mVoiceTable->GetVoiceName(voice);
     if (name == 0) {
         return;
     }

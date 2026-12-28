@@ -17,7 +17,7 @@ void throw_exception(const std::exception& e);
 namespace atn {
 
 template <typename T>
-int fn_800DC130(const T* str) {
+int ParseInt(const T* str) {  // 0x800DC130, name descriptive
     if (str == 0) {
         return 0;
     }
@@ -42,15 +42,15 @@ int fn_800DC130(const T* str) {
 }
 
 int atoi(const char* str) {
-    return fn_800DC130(str);
+    return ParseInt(str);
 }
 
 int atoi(const wchar_t* str) {
-    return fn_800DC130(str);
+    return ParseInt(str);
 }
 
 template <typename T>
-float fn_800DC28C(const T* str) {
+float ParseFloat(const T* str) {  // 0x800DC28C, name descriptive
     while (*str == (T)' ') {
         str++;
     }
@@ -86,7 +86,7 @@ float fn_800DC28C(const T* str) {
 }
 
 float atof(const char* str) {
-    return fn_800DC28C(str);
+    return ParseFloat(str);
 }
 
 }  // namespace atn
@@ -98,7 +98,7 @@ extern "C" wchar_t* fn_800DC3C8(wchar_t* str, const wchar_t* separators, wchar_t
 namespace atn {
 
 float atof(const wchar_t* str) {
-    return fn_800DC28C(str);
+    return ParseFloat(str);
 }
 
 }  // namespace atn

@@ -43,7 +43,7 @@ static Vertex* sVertices;               // 0x8087F3A8
 static int sNextVertex;                 // 0x8087F3AC
 static int sVertexNum;                  // 0x8087F3B0, vertices of this frame
 
-void fn_80234A8C(int stripNum, int modelNum, int screenNum, int vertexNum) {
+void CreateDrawLists(int stripNum, int modelNum, int screenNum, int vertexNum) {
     sStripMax = stripNum;
     sModelMax = modelNum;
     sScreenMax = screenNum;
@@ -67,7 +67,7 @@ void fn_80234A8C(int stripNum, int modelNum, int screenNum, int vertexNum) {
     }
 }
 
-Vertex* fn_80234C84(int num) {
+Vertex* AllocVertices(int num) {
     if (sNextVertex + num >= sVertexMax) {
         sNextVertex = 0;
     }
@@ -166,10 +166,10 @@ static inline void DrawLitStrip(const DrawStrip* strip, int useCenter, int useCe
         GXLoadPosMtxImm(strip->mView.m, GX_PNMTX0);
         GXLoadNrmMtxImm(GetTranspose(GetInverse(strip->mView)).m, GX_PNMTX0);
     }
-    fn_80236938(strip->mVertexNum, strip->mVertices, &strip->mColor, useCenter || useCenter2 ? &strip->mCenter : 0, 1);
+    SendStrip(strip->mVertexNum, strip->mVertices, &strip->mColor, useCenter || useCenter2 ? &strip->mCenter : 0, 1);
 }
 
-void fn_80234CD8() {
+void DrawModelsAndStrips() {
     DrawStrip* strip;
     DrawModel* item;
     if (sStripNum == 0 && sModelNum == 0) {
@@ -188,7 +188,7 @@ void fn_80234CD8() {
                 if (model == 0) {
                     continue;
                 }
-                model->fn_80094F14(item->mUnk50[0], item->mUnk50[1]);
+                model->SetTextureTrans(item->mUnk50[0], item->mUnk50[1]);
                 model->SetMatrix(item->mMatrix);
                 model->CalcMatrixStack(0, 0);
                 model->mPose.mColor = item->mColor;
@@ -244,7 +244,7 @@ void fn_80234CD8() {
         state.mDepthFunc = 2;
         state.mDepthWrite = 1;
         state.mUpdate = 3;
-        GraphicsDevice::instance_->fn_80076A28(state);
+        GraphicsDevice::instance_->SetRenderStates(state);
         GraphicsDevice::instance_->SetRenderState(STATE_TYPE_6, 0);
         GraphicsDevice::instance_->SetBlend(4, 5);
         GXSetNumChans(1);
@@ -281,7 +281,7 @@ void fn_80234CD8() {
         GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XYZ, GX_F32, 0);
         GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0, GX_TEX_ST, GX_F32, 0);
         GXLightObj light;
-        RenderManager::instance_->mScene->GetLight(0)->fn_80079994(&light, view);
+        RenderManager::instance_->mScene->GetLight(0)->CreateLightObj(&light, view);
         GXLoadLightObjImm(&light, GX_LIGHT0);
         Matrix3x4 normal = GetTranspose(GetInverse(view));
         GXLoadNrmMtxImm(normal.m, GX_PNMTX0);
@@ -326,7 +326,7 @@ void fn_80234CD8() {
                     if (RenderManager::instance_->mKind == 4) {
                         GXLoadPosMtxImm(strip->mView.m, GX_PNMTX0);
                     }
-                    fn_80236938(strip->mVertexNum, strip->mVertices, &strip->mColor, 0, 0);
+                    SendStrip(strip->mVertexNum, strip->mVertices, &strip->mColor, 0, 0);
                 } else {
                     if (!isLit) {
                         GXSetChanCtrl(GX_COLOR0, GX_TRUE, GX_SRC_REG, GX_SRC_REG, GX_LIGHT0, GX_DF_CLAMP, GX_AF_NONE);
@@ -346,9 +346,9 @@ void fn_80234CD8() {
                     DrawLitStrip(strip, 0, 1);
                 }
                 if ((strip->mFlags & DRAW_FOG) == DRAW_FOG) {
-                    RenderManager::instance_->fn_800C06B0(strip->mScene->mFog);
+                    RenderManager::instance_->SetFog(strip->mScene->mFog);
                 } else {
-                    RenderManager::instance_->fn_800C08B0();
+                    RenderManager::instance_->ClearFog();
                 }
             }
         }
@@ -356,7 +356,7 @@ void fn_80234CD8() {
     }
 }
 
-void fn_80235BF8() {
+void DrawScreenStrips() {
     if (sScreenNum == 0) {
         return;
     }
@@ -501,21 +501,21 @@ void fn_80235BF8() {
     sScreenNum = 0;
 }
 
-void fn_8023686C(NB_EFF_DIRECTOR* director, float step) {
-    director->fn_8022D078(step);
-    director->fn_802380D4(step);
+void UpdateEffects(NB_EFF_DIRECTOR* director, float step) {
+    director->Update(step);
+    director->UpdateEfps(step);
 }
 
-void fn_802368B0(NB_EFF_DIRECTOR* director, int arg1) {
+void DrawEffects(NB_EFF_DIRECTOR* director, int arg1) {
     GraphicsDevice::instance_->SetBlendMode(0);
     ClearDrawLists();
-    director->fn_8022D478(arg1);
-    fn_80234CD8();
-    fn_80235BF8();
+    director->DrawParticles(arg1);
+    DrawModelsAndStrips();
+    DrawScreenStrips();
     GraphicsDevice::instance_->SetBlendMode(0);
 }
 
-void fn_80236938(int num, const Vertex* vertices, const Color* color, const Vector3* center, int hasNormal) {
+void SendStrip(int num, const Vertex* vertices, const Color* color, const Vector3* center, int hasNormal) {
     Vector3 camera;
     if (hasNormal) {
         camera = RenderManager::instance_->GetCamera().GetPosition();
@@ -536,7 +536,7 @@ void fn_80236938(int num, const Vertex* vertices, const Color* color, const Vect
     }
 }
 
-void fn_80236B84(int num, const Vertex* vertices, const Texture* texture, const Texture* texture2,
+void AddStrip(int num, const Vertex* vertices, const Texture* texture, const Texture* texture2,
                             const Color* color, unsigned int flags, float arg6, int billboard, const Matrix3x4* view,
                             const Scene* scene) {
     if (sStripNum >= sStripMax) {
@@ -592,7 +592,7 @@ void fn_80236B84(int num, const Vertex* vertices, const Texture* texture, const 
     sStripNum++;
 }
 
-void fn_80236FFC(const Matrix3x4* matrix, ModelBase* model, const Color* color, unsigned int flags,
+void AddModel(const Matrix3x4* matrix, ModelBase* model, const Color* color, unsigned int flags,
                             const float* arg4, const Matrix3x4* view, Scene* scene) {
     if (sModelNum >= sModelMax) {
         return;

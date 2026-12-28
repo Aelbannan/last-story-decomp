@@ -13,7 +13,7 @@ class GameSaveTask : public GameSaveLoadCommon {
 public:
     GameSaveTask(atn::Task* parent, GameSaveBackground* background)
         : GameSaveLoadCommon(parent), mUnkD68(0), mUnkD6C(0), mUnkD70(background) {
-        fn_803B8758(-1);
+        StartReadHeaders(-1);
     }
     virtual ~GameSaveTask();     // slot 0, 0x803B7A08
     virtual bool Query();        // slot 1, 0x803B7A60
@@ -23,8 +23,8 @@ public:
     // 0x803B7944. Named like the creators in LastWorld_tools.rso.
     static GameSaveTask* SetTask(atn::Task* parent, GameSaveBackground* background);
 
-    void fn_803B7FC8(int slot);  // 0x803B7FC8: saves the game
-    void fn_803B807C(int slot);  // 0x803B807C: deletes a slot
+    void StartSave(int slot);    // 0x803B7FC8, name descriptive: saves the game
+    void StartDelete(int slot);  // 0x803B807C, name descriptive: deletes a slot
 
     int mUnkD68;                     // +0xD68, 0x803B79BC
     int mUnkD6C;                     // +0xD6C, 0x803B79C4

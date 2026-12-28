@@ -46,12 +46,12 @@ void Em002_02SkeltonKing::LoopExecute() {
     }
     switch (mActionMode) {
     case 6:
-        fn_80249394();
+        UpdateApproachEnemy();
         Update();
         fn_8014C540();
         break;
     case 7:
-        fn_80249588();
+        UpdateThrowEnemy();
         Update();
         fn_8014C540();
         break;
@@ -60,7 +60,7 @@ void Em002_02SkeltonKing::LoopExecute() {
         if (mAIData.mUnkC0 == 1 && mCtrlMode == 2 && mAIData.mTarget != 0) {
             atn::Vector3 toTarget = mAIData.mTarget->mPosition - mPosition;
             if (toTarget.GetSquareLength() > 400.0f) {
-                mThrowEnemy = fn_80249224();
+                mThrowEnemy = FindEnemyToThrow();
                 if (mThrowEnemy != 0) {
                     atn::Vector3 toSkelton = mThrowEnemy->mPosition - mPosition;
                     float length = toSkelton.GetSquareLength();
@@ -85,7 +85,7 @@ void Em002_02SkeltonKing::LoopExecute() {
     }
 }
 
-CharaTask* Em002_02SkeltonKing::fn_80249224() {
+CharaTask* Em002_02SkeltonKing::FindEnemyToThrow() {
     float nearestLength = 1.0e16f;
     CharaTask* nearest = 0;
     for (EnemyTask* enemy = EnemyManager::instance_->GetCharaTop(); enemy != 0; enemy = enemy->GetNext()) {
@@ -102,7 +102,7 @@ CharaTask* Em002_02SkeltonKing::fn_80249224() {
     return nearest;
 }
 
-void Em002_02SkeltonKing::fn_80249394() {
+void Em002_02SkeltonKing::UpdateApproachEnemy() {
     if (mCtrlMode == 7 && mThrowEnemy != 0 && mThrowEnemy->IsUnkD() && mApproachTimer < 300) {
         atn::Vector3 diff = mThrowEnemy->mPosition - mPosition;
         if (diff.GetSquareLength() < 1225.0f) {
@@ -125,7 +125,7 @@ void Em002_02SkeltonKing::fn_80249394() {
     }
 }
 
-void Em002_02SkeltonKing::fn_80249588() {
+void Em002_02SkeltonKing::UpdateThrowEnemy() {
     if (mModel.mMotionSets[0].mMotionNo == 108) {
         if (mThrowEnemy == 0) {
             mActionMode = 0;
@@ -182,7 +182,7 @@ void Em002_02SkeltonKing::fn_80249588() {
 void Em002_02SkeltonKing::Damaged(AttackInfo& info, int a) {
     atn::Vector3 knockBack = info.mUnk10;
     info.mUnk10 *= 0.0f;
-    fn_80151448(info);
+    ApplyDamage(info);
     DamagedSub(info);
     if ((mStatus.mCondition & 0x20) == 0x20) {
         if (mCtrlMode != 6 || mCtrlModeSub != 0x17) {

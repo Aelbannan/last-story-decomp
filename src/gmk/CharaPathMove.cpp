@@ -91,7 +91,7 @@ void CharaPathMove::Draw() {
         }
         if (mShowPath != 0) {
             for (unsigned int i = 0; i < mPathPoint.size(); i++) {
-                atn::DrawHelper::instance_->fn_80063200(
+                atn::DrawHelper::instance_->DrawCircle(
                     mPathPoint[i].x, mPathPoint[i].y + 0.2f, mPathPoint[i].z,
                     0.0f, 10.0f, 12, 0xFF0000FF);
             }

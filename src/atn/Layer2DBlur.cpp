@@ -49,10 +49,10 @@ void Layer2DBlur::vfunc6() {
     GXCopyTex(buffer0, GX_TRUE);
     GXPixModeSync();
 
-    fn_800A981C(&texture0, buffer1, width, height, GX_TF_RGBA8,
+    BlurTexture(&texture0, buffer1, width, height, GX_TF_RGBA8,
                 cosf(RenderConfig::instance_->m2DBlurAngle) * RenderConfig::instance_->Get2DBlurWidth(),
                 -sinf(RenderConfig::instance_->m2DBlurAngle) * RenderConfig::instance_->Get2DBlurWidth());
-    fn_800A981C(&texture1, buffer0, width, height, GX_TF_RGBA8,
+    BlurTexture(&texture1, buffer0, width, height, GX_TF_RGBA8,
                 -sinf(RenderConfig::instance_->m2DBlurAngle) * RenderConfig::instance_->Get2DBlurHeight(),
                 cosf(RenderConfig::instance_->m2DBlurAngle) * RenderConfig::instance_->Get2DBlurHeight());
 

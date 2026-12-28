@@ -25,7 +25,7 @@ static inline int GetType(const char* name) {
     return 2;
 }
 
-void fn_8021CCC4() {
+void LoadStrategyAiTable() {
     atn::Csv csv;
     if (sTable != 0) {
         return;
@@ -66,7 +66,7 @@ void fn_8021CCC4() {
     atn::Loader::sInstance->FreeFile(data);
 }
 
-const StrategyAi* fn_8021CF08(int no, int type) {
+const StrategyAi* FindStrategyAi(int no, int type) {
     for (int i = 0; i < sTableNum; i++) {
         const StrategyAi* ai = &sTable[i];
         if (ai->mNo == no && ai->mType == type) {

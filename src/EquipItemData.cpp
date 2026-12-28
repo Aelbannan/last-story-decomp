@@ -96,7 +96,7 @@ void EquipItemData::fn_803637D4() {
         } else if (strcmp(cell, "NODE_EDIT") == 0) {
             atn::ModelNodeVariation variation;
             variation.fn_80089EE4(csv);
-            mModel.fn_80093F58(variation);
+            mModel.AddNodeVariation(variation);
         }
     } while (csv.NextLine());
 }
@@ -115,7 +115,7 @@ void EquipItemData::applyMatrix() {
     matrix = matrix * scaleMatrix;
     mModel.SetMatrix(matrix);
     if (mCopyMotion) {
-        mModel.fn_80097D9C(mParent);
+        mModel.CopyMotionBuffers(mParent);
         atn::MotionBuffer* buffers = &mModel.mMotionBuffers[0];
         buffers[mModel.GetNodeNoByName("head", 0)].mUnk00 = 0;
     }

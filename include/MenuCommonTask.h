@@ -43,7 +43,7 @@ public:
         char mName[0x40];      // +0x08, name of the part, empty for all parts with bit 1 of their flags
     };
 
-    static MenuCommonTask* fn_804A29C4(atn::Task* parent);  // 0x804A29C4: creates the instance when needed
+    static MenuCommonTask* CreateInstance(atn::Task* parent);  // 0x804A29C4, name descriptive: creates the instance when needed
 
     static MenuCommonTask* GetInstance();  // the instance is loaded before the arguments of a call (0x8051B774)
 
@@ -56,33 +56,33 @@ public:
     virtual void LoopExecute();                  // slot 2, 0x804A3228
     virtual void Draw();                         // slot 3, 0x804A3438
 
-    void fn_804A2F98();  // 0x804A2F98: shows the task without a message
-    void fn_804A2FBC();  // 0x804A2FBC: hides everything
-    void fn_804A313C();  // 0x804A313C: the same without the cursors
+    void Show();         // 0x804A2F98, name descriptive: shows the task without a message
+    void Hide();         // 0x804A2FBC, name descriptive: hides everything
+    void HideWithoutCursor();  // 0x804A313C, name descriptive: the same without the cursors
 
     // Help line.
     void SetHelp(const wchar_t* text, int keepOpen);      // 0x804A3C24, name descriptive: breaks the text into lines
     float fn_804A4264();                                  // 0x804A4264: how far the line is below its place
-    float fn_804A4280();                                  // 0x804A4280: how far it has opened, 0 to 1
-    void fn_804A5CD8(float offset);                       // 0x804A5CD8
-    void fn_804A5D34(int id, const wchar_t* line0, const wchar_t* line1, const wchar_t* line2);  // 0x804A5D34
+    float GetOpenRate();                                  // 0x804A4280, name descriptive: how far it has opened, 0 to 1
+    void SetHelpOffset(float offset);                     // 0x804A5CD8, name descriptive
+    void SetHelpLines(int id, const wchar_t* line0, const wchar_t* line1, const wchar_t* line2);  // 0x804A5D34, name descriptive
 
     // Messages, closed by a button.
     void OpenMessage(const wchar_t* text);  // 0x804A4294, name descriptive: camp_info.d2a
-    void fn_804A4300(const wchar_t* text);  // 0x804A4300: camp_info6.d2a
+    void SetWarningMessage(const wchar_t* text);  // 0x804A4300, name descriptive: camp_info6.d2a
     void fn_804A65A0(const wchar_t* text);  // 0x804A65A0: camp_info.d2a, shown for one frame
-    void fn_804A62C8(int no, int isYes);    // 0x804A62C8: question; isYes: the cursor starts on yes
+    void SetCheckMessage(int no, int isYes);  // 0x804A62C8, name descriptive: question; isYes: the cursor starts on yes
 
     // Show a cursor for this frame and mark a text of the layout. isDecided stops the animation of the cursor.
-    void fn_804A4EEC(atn::D2A_Task* task, const char* name, const atn::Matrix3x4& matrix, float x, float y, float width,
-                     float height, float z, int isDecided);  // 0x804A4EEC, in the 3D camp menu
-    void fn_804A5160(Layout* task, const char* name, const atn::Matrix3x4& matrix, float x, float y, float width,
-                     float height, float z, int isDecided);  // 0x804A5160
+    void SetCursor3D(atn::D2A_Task* task, const char* name, const atn::Matrix3x4& matrix, float x, float y, float width,
+                     float height, float z, int isDecided);  // 0x804A4EEC, name descriptive, in the 3D camp menu
+    void SetCursor3D(Layout* task, const char* name, const atn::Matrix3x4& matrix, float x, float y, float width,
+                     float height, float z, int isDecided);  // 0x804A5160, name descriptive
     void SetCursor(atn::D2A_Task* task, const char* name, const atn::D2ARect* rect, int isDecided);    // 0x804A53D4, name descriptive
-    void fn_804A55FC(Layout* task, const char* name, const atn::D2ARect* rect, int isDecided);         // 0x804A55FC
-    void fn_804A5824(atn::D2A_Task* task, const char* name, int isDecided);  // 0x804A5824: as wide as the text
-    void fn_804A5B9C(atn::D2A_Task* task, const char* name);                 // 0x804A5B9C: only marks the text
-    void fn_804A5B9C(Layout* task, const char* name) {                       // inlined in 0x804A5160 and 0x804A55FC
+    void SetLayoutCursor(Layout* task, const char* name, const atn::D2ARect* rect, int isDecided);     // 0x804A55FC, name descriptive
+    void SetTextCursor(atn::D2A_Task* task, const char* name, int isDecided);  // 0x804A5824, name descriptive: as wide as the text
+    void MarkText(atn::D2A_Task* task, const char* name);                    // 0x804A5B9C, name descriptive: only marks the text
+    void MarkText(Layout* task, const char* name) {                          // inlined in 0x804A5160 and 0x804A55FC
         if (task == 0 || mTargets.full()) {
             return;
         }
@@ -96,11 +96,11 @@ public:
 
     void AddButtonHint(int no, atn::Vector3 offset, int isPressed);  // 0x804A5E40, name descriptive: button hint for this frame
 
-    // Color of the marked texts, called by fn_804A3BD4 while a layout is drawn.
+    // Color of the marked texts, called by ColorMarkedText while a layout is drawn.
     void fn_804A660C(atn::Task* task, atn::D2A_Common* part, atn::Color* color, atn::Color* optColor);
     void fn_804A71F0(atn::Task* task, atn::D2A_Common* part, atn::Color* color, atn::Color* optColor);
 
-    void fn_804A7DD4(int itemId);  // 0x804A7DD4: draws the name of an item with the text around it
+    void DrawItemName(int itemId);  // 0x804A7DD4, name descriptive: draws the name of an item with the text around it
 
     int mIsDecided;                                       // +0x048, 1 when a button closes the message
     int mIsInfoOpen;                                      // +0x04C, not 0 while mCampInfo is shown
@@ -136,25 +136,25 @@ extern MenuCommonTask* lbl_8087F580;  // the instance, the original name is unkn
 // Helpers of the menus. Whether they are static members is unknown.
 // Start a layout; the second argument is not used. The first two also color the marked texts.
 void StartTextLayout(atn::D2A_Task* task, float timer, int arg, float step, int loop);  // 0x804A39EC, name descriptive
-void fn_804A3A68(MenuCommonTask::Layout* task, float timer, int arg, float step, int loop);
+void PlayLayout(MenuCommonTask::Layout* task, float timer, int arg, float step, int loop);  // 0x804A3A68, name descriptive
 void StartLayout(atn::D2A_Task* task, float timer, int arg, float step, int loop);  // 0x804A3AF0, name descriptive
 void fn_804A3B60(MenuCommonTask::Layout* task, float timer, int arg, float step, int loop);
-void fn_804A3BD4(atn::D2A_Common* part, atn::Color* color, atn::Color* optColor);
+void ColorMarkedText(atn::D2A_Common* part, atn::Color* color, atn::Color* optColor);  // 0x804A3BD4, name descriptive
 
 // Move a cursor with the cross and the stick; the sound is played when it moves. The third argument of the first and
 // the fifth of the second are not used.
 void MoveListCursor(int* cursor, int num, int rowNum, int isLoop, int sound);  // 0x804A436C, name descriptive
-void fn_804A4494(int* cursor, int* scroll, int num, int rowNum, int isLoop, int sound);
+void MoveListCursor(int* cursor, int* scroll, int num, int rowNum, int isLoop, int sound);  // 0x804A4494, name descriptive
 
 // Place the scroll bar.
-void fn_804A4738(atn::D2A_Task* task, int index, int num, int rowNum);
-void fn_804A473C(atn::D2A_Task* task, int index, int num, int rowNum);
-void fn_804A4930(MenuCommonTask::Layout* task, int index, int num, int rowNum);
-void fn_804A4934(MenuCommonTask::Layout* task, int index, int num, int rowNum);
+void SetScrollBar(atn::D2A_Task* task, int index, int num, int rowNum);  // 0x804A4738, name descriptive
+void SetScrollBarMain(atn::D2A_Task* task, int index, int num, int rowNum);  // 0x804A473C, name descriptive
+void SetScrollBar(MenuCommonTask::Layout* task, int index, int num, int rowNum);  // 0x804A4930, name descriptive
+void SetScrollBarMain(MenuCommonTask::Layout* task, int index, int num, int rowNum);  // 0x804A4934, name descriptive
 
 // Choose the face of a character from a texture with so many columns and rows.
-void fn_804A4AEC(atn::D2A_Task* task, const db::CharaIdTable* chara, int columnNum, int rowNum);
-void fn_804A4CE4(MenuCommonTask::Layout* task, int playerType, int columnNum, int rowNum);
+void SetFaceTexture(atn::D2A_Task* task, const db::CharaIdTable* chara, int columnNum, int rowNum);  // 0x804A4AEC, name descriptive
+void SetFaceTexture(MenuCommonTask::Layout* task, int playerType, int columnNum, int rowNum);  // 0x804A4CE4, name descriptive
 
 inline MenuCommonTask* MenuCommonTask::GetInstance() {
     return lbl_8087F580;

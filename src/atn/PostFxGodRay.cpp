@@ -16,8 +16,8 @@
 namespace atn {
 
 // Copies the texture and stretches it away from a point. The scale of the offsets is that of the radial texture.
-static void fn_800AE568(GXTexObj* source, unsigned char* destination, int width, int height, int format, float x,
-                        float y, float offsetX, float offsetY, float scale) {
+static void StretchTexture(GXTexObj* source, unsigned char* destination, int width, int height, int format, float x,
+                           float y, float offsetX, float offsetY, float scale) {  // 0x800AE568, name descriptive
     static Texture sRadial;
     if (!sRadial.IsValid()) {
         sRadial.fn_800D594C("common/radial.texture");
@@ -123,7 +123,7 @@ static void fn_800AE568(GXTexObj* source, unsigned char* destination, int width,
 }
 
 // Clears a texture except for its last pixel. The second argument is not used.
-static void fn_800AECD4(Texture* texture, float) {
+static void ClearTexture(Texture* texture, float) {  // 0x800AECD4, name descriptive
     unsigned char* data = texture->mBuffer;
     int height = texture->GetHeight();
     int width = texture->GetWidth();
@@ -133,8 +133,8 @@ static void fn_800AECD4(Texture* texture, float) {
         }
     }
     data[width * height - 1] = 0xFF;
-    fn_800C0D4C(texture->mBuffer, texture->GetFormat(), texture->GetWidth(),
-                texture->GetHeight());
+    EncodeTexture(texture->mBuffer, texture->GetFormat(), texture->GetWidth(),
+                  texture->GetHeight());
     GXInitTexObj(&texture->mTexObj, texture->mBuffer, texture->GetWidth(),
                  texture->GetHeight(), texture->GetFormat(), GX_CLAMP, GX_CLAMP,
                  GX_FALSE);
@@ -144,18 +144,18 @@ static void fn_800AECD4(Texture* texture, float) {
 PostFxGodRay::PostFxGodRay()
     : mSettings(0), mColor(0.0f, 0.0f, 0.0f, 0.0f), mUnk68(0.0f), mPosition(0.5f, 0.5f), mStrength(0.0f) {
     mDofDepthRamp.Create(256, 256, GX_TF_I8, 1, "DoFDepthRamp");
-    fn_800AECD4(&mDofDepthRamp, mUnk68);
+    ClearTexture(&mDofDepthRamp, mUnk68);
     mSettings = &RenderConfig::instance_->mGodRay;
 }
 
-int PostFxGodRay::fn_800AEF4C() const {
+int PostFxGodRay::IsEnabled() const {
     return mSettings != 0 ? mSettings->mEnabled : 0;
 }
 
-void PostFxGodRay::fn_800AEF68() {
+void PostFxGodRay::Update() {
     RenderManager* render = RenderManager::Order();
     mSettings = &RenderConfig::Order()->GetGodRay();
-    const Scene* scene = render->fn_800C1424();
+    const Scene* scene = render->FindCameraScene();
     if (scene->mHasGodRay != 0) {
         mSettings = &scene->mGodRay;
     }
@@ -316,16 +316,16 @@ void PostFxGodRay::Render(RenderManager* render) {
     GXPixModeSync();
     GraphicsDevice::instance_->ResetViewport();
 
-    fn_800A981C(&mBrightTexObj, buffer1, width, height, copyFormat, 1.0f, 0.0f);
-    fn_800A981C(&texture1, buffer0, width, height, copyFormat, 0.0f, 1.0f);
+    BlurTexture(&mBrightTexObj, buffer1, width, height, copyFormat, 1.0f, 0.0f);
+    BlurTexture(&texture1, buffer0, width, height, copyFormat, 0.0f, 1.0f);
     if (settings->mMode == 0 || settings->mMode == 2) {
         for (int i = 0; i < settings->mIterations; i++) {
-            fn_800AE568(&mBrightTexObj, buffer0, width, height, copyFormat, mPosition.x, mPosition.y, settings->mBlurWidth,
-                        settings->mBlurHeight, settings->mRadialScale);
+            StretchTexture(&mBrightTexObj, buffer0, width, height, copyFormat, mPosition.x, mPosition.y, settings->mBlurWidth,
+                           settings->mBlurHeight, settings->mRadialScale);
         }
     } else if (settings->mMode == 1) {
         for (int i = 0; i < settings->mIterations; i++) {
-            fn_800A981C(&mBrightTexObj, buffer0, width, height, copyFormat, mPosition.x * settings->mBlurWidth,
+            BlurTexture(&mBrightTexObj, buffer0, width, height, copyFormat, mPosition.x * settings->mBlurWidth,
                         mPosition.y * settings->mBlurHeight, 0, 1);
         }
     }

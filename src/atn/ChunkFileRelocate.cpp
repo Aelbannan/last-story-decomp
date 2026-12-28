@@ -26,7 +26,7 @@ struct UserDataChunk {
     Entry mEntries[1];    // +0x14: mCount entries
 };
 
-void ChunkFile::fn_804707D4(const ChunkHeader* header, MotionNode* node) {
+void ChunkFile::FixMotionNode(const ChunkHeader* header, MotionNode* node) {
     node->mName = FixPointer(node->mName);
     node->mCurves = (MotionCurve*)(node + 1);
     int count = 0;
@@ -40,7 +40,7 @@ void ChunkFile::fn_804707D4(const ChunkHeader* header, MotionNode* node) {
     }
 }
 
-void ChunkFile::fn_804708AC(const ChunkHeader* header, SceneChunk* scene) {
+void ChunkFile::FixScene(const ChunkHeader* header, SceneChunk* scene) {
     scene->mCameras = FixPointer(scene->mCameras);
     for (int i = 0; i < scene->mCameraNum; i++) {
         scene->mCameras[i] = FixPointer(scene->mCameras[i]);
@@ -63,7 +63,7 @@ inline void ChunkFile::FixLocator(Locator* locator) const {
     }
 }
 
-void ChunkFile::fn_80470A54(const ChunkHeader* header, LocatorFile* file) {
+void ChunkFile::FixLocatorFile(const ChunkHeader* header, LocatorFile* file) {
     bool isLocs = header->mType == LocatorFile::KIND_LOCS;
     file->mLocators = (Locator*)(file + 1);
     file->mTextureName = FixUnaligned(file->mTextureName);
@@ -78,13 +78,13 @@ void ChunkFile::fn_80470A54(const ChunkHeader* header, LocatorFile* file) {
     }
 }
 
-void ChunkFile::fn_80470C20(const ChunkHeader* header, OccluderTree* tree) {
+void ChunkFile::FixOccluderTree(const ChunkHeader* header, OccluderTree* tree) {
     tree->mNodes = FixPointer(tree->mNodes);
     tree->mIndices = FixPointer(tree->mIndices);
     tree->mPositions = FixPointer(tree->mPositions);
 }
 
-void ChunkFile::fn_80470CC0(const ChunkHeader* header, ModelChunk* model) {
+void ChunkFile::FixModel(const ChunkHeader* header, ModelChunk* model) {
     model->mVertices = FixPointer(model->mVertices);
     for (int i = 0; i < model->mVertexCount; i++) {
         model->mVertices[i] = FixPointer(model->mVertices[i]);
@@ -110,14 +110,14 @@ void ChunkFile::fn_80470CC0(const ChunkHeader* header, ModelChunk* model) {
     }
 }
 
-void ChunkFile::fn_80470FA4(const ChunkHeader* header, MatrixPalette* palette) {
+void ChunkFile::FixMatrixPalette(const ChunkHeader* header, MatrixPalette* palette) {
     palette->mRigids = FixPointer(palette->mRigids);
     palette->mBlend2s = FixPointer(palette->mBlend2s);
     palette->mBlend3s = FixPointer(palette->mBlend3s);
     palette->mBlend4s = FixPointer(palette->mBlend4s);
 }
 
-void ChunkFile::fn_80471078(const ChunkHeader* header, MeshChunk* mesh) {
+void ChunkFile::FixMesh(const ChunkHeader* header, MeshChunk* mesh) {
     mesh->mName = FixPointer(mesh->mName);
     mesh->mUnk18 = FixPointer(mesh->mUnk18);
     mesh->mSubMeshes = FixPointer(mesh->mSubMeshes);
@@ -129,7 +129,7 @@ void ChunkFile::fn_80471078(const ChunkHeader* header, MeshChunk* mesh) {
     }
 }
 
-void ChunkFile::fn_804711B0(const ChunkHeader* header, UserDataChunk* data) {
+void ChunkFile::FixUserData(const ChunkHeader* header, UserDataChunk* data) {
     UserDataChunk::Entry* entries = data->mEntries;
     for (int i = 0; i < data->mCount; i++) {
         entries[i].mUnk04 = FixPointer(entries[i].mUnk04);
@@ -137,7 +137,7 @@ void ChunkFile::fn_804711B0(const ChunkHeader* header, UserDataChunk* data) {
     }
 }
 
-void ChunkFile::fn_8047123C(const ChunkHeader* header, MaterialChunk* material) {
+void ChunkFile::FixMaterial(const ChunkHeader* header, MaterialChunk* material) {
     material->mName = FixPointer(material->mName);
     material->mSamplers = FixPointer(material->mSamplers);
     for (int i = 0; i < material->mTexMapNum; i++) {

@@ -21,7 +21,7 @@ static int sMapTableNum;
 static db::LoadingEnvSe* sLoadingTable;
 static int sLoadingTableNum;
 
-void fn_802144A8() {
+void LoadMapEnvSe() {
     if (atn::AudioDevice::Order() == 0 || !atn::AudioDevice::Order()->IsOpen()) {
         return;
     }
@@ -96,11 +96,11 @@ void fn_802144A8() {
     }
 }
 
-const db::LoadingEnvSe* fn_80214ED4(int mapType, int mapNo, int subNo, int no) {
-    return fn_80214F38(fn_80214F80(mapType, mapNo, subNo, no));
+const db::LoadingEnvSe* GetLoadingEnvSe(int mapType, int mapNo, int subNo, int no) {
+    return GetLoadingEnvSeBySoundId(GetMapEnvSeSoundId(mapType, mapNo, subNo, no));
 }
 
-const db::LoadingEnvSe* fn_80214F38(unsigned int soundId) {
+const db::LoadingEnvSe* GetLoadingEnvSeBySoundId(unsigned int soundId) {
     if (soundId == 0) {
         return 0;
     }
@@ -113,7 +113,7 @@ const db::LoadingEnvSe* fn_80214F38(unsigned int soundId) {
     return 0;
 }
 
-unsigned int fn_80214F80(int mapType, int mapNo, int subNo, int no) {
+unsigned int GetMapEnvSeSoundId(int mapType, int mapNo, int subNo, int no) {
     for (int i = 0; i < sMapTableNum; i++) {
         const db::MapEnvSe* se = &sMapTable[i];
         if (se->mMapType == mapType && se->mMapNo == mapNo && se->mSubNo == subNo) {
@@ -131,7 +131,7 @@ unsigned int fn_80214F80(int mapType, int mapNo, int subNo, int no) {
     return 0;
 }
 
-int fn_80215018(const db::LoadingEnvSe* se, char* dest) {
+int GetLoadingEnvSeGroupName(const db::LoadingEnvSe* se, char* dest) {
     if ((int)strlen(se->mName.c_str()) != 0) {
         sprintf(dest, "GROUP_VRC%s\0", se->mName.c_str());
         return 1;
@@ -139,7 +139,7 @@ int fn_80215018(const db::LoadingEnvSe* se, char* dest) {
     return 0;
 }
 
-int fn_80215084(const db::LoadingEnvSe* se, char* dest) {
+int GetLoadingEnvSeName(const db::LoadingEnvSe* se, char* dest) {
     if ((int)strlen(se->mName.c_str()) != 0) {
         sprintf(dest, "SE_VRCOM_%s", se->mName.c_str());
         return 1;

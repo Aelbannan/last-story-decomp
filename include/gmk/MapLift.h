@@ -51,8 +51,8 @@ public:
     virtual int ScriptTrigger(ScriptParam* param);              // slot 14, 0x8042AA7C
     virtual void Slot26(int state);                             // slot 26, 0x8042AADC
 
-    void fn_8042AB58(atn::Vector3& pos, atn::Vector3& prevPos);  // 0x8042AB58
-    void fn_8042AE60(int state);                                             // 0x8042AE60
+    void MoveUnits(atn::Vector3& pos, atn::Vector3& prevPos);  // 0x8042AB58, name descriptive
+    void SetState(int state);  // 0x8042AE60, name descriptive
 
 private:
     bool IsTargetLocator(const char* name) const;  // inlined in Query, descriptive name

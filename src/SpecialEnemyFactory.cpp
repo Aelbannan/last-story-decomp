@@ -152,7 +152,7 @@ static const char* const sTypeNames[] = {
     "EM_LIZERD_BLADE",
 };
 
-int SpecialEnemyBase::fn_805A52F8(const char* name) {
+int SpecialEnemyBase::FindTypeByName(const char* name) {
     int type = 0;
     for (int i = 0; i < 73; i++) {
         if (strcmp(name, sTypeNames[i]) == 0) {
@@ -163,7 +163,7 @@ int SpecialEnemyBase::fn_805A52F8(const char* name) {
     return type;
 }
 
-EnemyTask* SpecialEnemyBase::fn_805A5378(atn::Task* parent, const gs::NpcSetPoint* point) {
+EnemyTask* SpecialEnemyBase::CreateEnemy(atn::Task* parent, const gs::NpcSetPoint* point) {
     int charaId = point->mCharaId;
     const db::CharaIdTable* table = db::GetCharaIdTableFromCharaId(charaId);
     if (table != 0) {

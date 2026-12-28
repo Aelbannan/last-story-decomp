@@ -25,11 +25,11 @@ public:
     PostFxRain();                                // 0x800B089C
     virtual void Render(RenderManager* render);  // 0x800B105C
 
-    bool fn_800B0A48() const;  // 0x800B0A48: is one of the two effects enabled
-    void fn_800B0A70();        // 0x800B0A70: draws the drops
-    void fn_800B0CD4();        // 0x800B0CD4: draws the shimmering air
-    void fn_800B1554();        // 0x800B1554: removes the drops and switches both effects off
-    void fn_800B1598();        // 0x800B1598: moves the drops, called every frame
+    bool IsEnabled() const;    // 0x800B0A48, name descriptive: is one of the two effects enabled
+    void DrawDrops();          // 0x800B0A70, name descriptive: draws the drops
+    void DrawHaze();           // 0x800B0CD4, name descriptive: draws the shimmering air
+    void Reset();              // 0x800B1554, name descriptive: removes the drops and switches both effects off
+    void Update();             // 0x800B1598, name descriptive: moves the drops, called every frame
 
 private:
     RenderConfig::Rain mRain;                 // +0x04: approaches mRainSettings

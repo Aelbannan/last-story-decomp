@@ -36,18 +36,18 @@ public:
     virtual void StartBombDead();                   // slot 32 0x8024BE90
     virtual void vfunc57();                         // slot 57 0x8024E690
 
-    void fn_8024BE94();              // colors of the materials that glow
-    void fn_8024D120();              // decides what to do next
-    void fn_8024E1C0();              // carries out mNextActionMode
-    void fn_8024E7E4();              // dash
-    void fn_8024ED68();              // homing laser
-    void fn_8024F1DC();              // penetrate laser
-    bool fn_8024F9B8();              // looks for a free place in front of the target for the dash
-    void fn_8024FCDC();              // starts to die
-    void fn_8024FE18(int explode);   // a child disappears
-    void fn_8024FFE8();              // sets up the barrier and lets the children appear
-    void fn_802506AC();              // warps to the point that is farthest from the target
-    int fn_80250884(float distance);  // number of enemies within a distance
+    void UpdateGlowColor();          // 0x8024BE94, name descriptive: colors of the materials that glow
+    void SelectAction();             // 0x8024D120, name descriptive: decides what to do next
+    void StartSelectedAction();      // 0x8024E1C0, name descriptive: carries out mNextActionMode
+    void UpdateDash();               // 0x8024E7E4, name descriptive: dash
+    void UpdateHomingLaser();        // 0x8024ED68, name descriptive: homing laser
+    void UpdatePenetrateLaser();     // 0x8024F1DC, name descriptive: penetrate laser
+    bool FindDashPosition();         // 0x8024F9B8, name descriptive: looks for a free place in front of the target for the dash
+    void StartDeath();               // 0x8024FCDC, name descriptive: starts to die
+    void StartChildDeath(int explode);  // 0x8024FE18, name descriptive: a child disappears
+    void StartBarrier();             // 0x8024FFE8, name descriptive: sets up the barrier and lets the children appear
+    void StartFarWarp();             // 0x802506AC, name descriptive: warps to the point that is farthest from the target
+    int CountEnemiesInRange(float distance);  // 0x80250884, name descriptive: number of enemies within a distance
 
     void InitMindows();  // removed by the linker, see the source
 

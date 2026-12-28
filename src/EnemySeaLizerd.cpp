@@ -41,7 +41,7 @@ bool EnemySeaLizerd::Query() {
         return false;
     }
     if (EnemyTask::Query()) {
-        fn_80354910();
+        ReadParameter();
         mThrowTimer = mThrowWaitTime / 2;
         mUnk14A8_01 = 1;
         mUnk54C |= 0x400;
@@ -51,7 +51,7 @@ bool EnemySeaLizerd::Query() {
     return false;
 }
 
-void EnemySeaLizerd::fn_80354910() {
+void EnemySeaLizerd::ReadParameter() {
     unsigned int size = mParamFile.GetSize();
     atn::Csv csv(mParamFile.GetBuffer(), size);
     do {
@@ -98,7 +98,7 @@ void EnemySeaLizerd::LoopExecute() {
         fn_8014C540();
         break;
     case 7:
-        fn_80354EE4();
+        UpdateThrow();
         Update();
         fn_8014C540();
         break;
@@ -109,9 +109,9 @@ void EnemySeaLizerd::LoopExecute() {
             } else {
                 mThrowTimer++;
                 if (mThrowTimer >= mThrowWaitTime) {
-                    fn_80354DA4();
+                    StartThrow();
                 } else if (mDamageCount >= mSwimDamageCount && mInWater) {
-                    fn_80355390();
+                    StartJumpBehind();
                 }
             }
         }
@@ -128,7 +128,7 @@ void EnemySeaLizerd::LoopExecute() {
     }
 }
 
-void EnemySeaLizerd::fn_80354DA4() {
+void EnemySeaLizerd::StartThrow() {
     const atn::Matrix3x4* head = mModel.GetNodeMatrix("head");
     atn::Vector3 start = head->GetTranslation();
     atn::Vector3 end = mAIData.mTarget->mPosition;
@@ -148,7 +148,7 @@ void EnemySeaLizerd::fn_80354DA4() {
     }
 }
 
-void EnemySeaLizerd::fn_80354EE4() {
+void EnemySeaLizerd::UpdateThrow() {
     mGuard = 0;
     if (mThrown == 0) {
         atn::Vector3 direction = mThrowTarget->mPosition - mPosition;
@@ -185,7 +185,7 @@ void EnemySeaLizerd::fn_80354EE4() {
     }
 }
 
-void EnemySeaLizerd::fn_80355390() {
+void EnemySeaLizerd::StartJumpBehind() {
     mActionMode = 6;
     mThrown = 0;
     mModel.SetMotion(0, 319, 0.0f, 0, 1, 0.2f, 1);
@@ -226,7 +226,7 @@ void EnemySeaLizerd::vfunc8() {
 
 void EnemySeaLizerd::Damaged(AttackInfo& info, int a) {
     if (mActionMode != 6) {
-        fn_80151448(info);
+        ApplyDamage(info);
         DamagedSub(info);
     }
 }

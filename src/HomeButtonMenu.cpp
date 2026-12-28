@@ -24,12 +24,12 @@ void HomeButtonMenu::fn_804405F8(atn::Task* parent) {
 
 HomeButtonMenu::HomeButtonMenu(atn::Task* parent)
     : mState(STATE_CLOSED), mIsEnabled(1), mIsIconVisible(0), mIsIconEnabled(1), mParent(parent), mIconTime(0) {
-    fn_80440F64(&mInfo, &mSoundData, &mSoundBuffer);
+    InitHomeButton(&mInfo, &mSoundData, &mSoundBuffer);
     mIcon.fn_800D594C("/hbm/ban_home_button.texture");
 }
 
 HomeButtonMenu::~HomeButtonMenu() {
-    fn_804410C0(&mInfo, &mSoundData, &mSoundBuffer);
+    ExitHomeButton(&mInfo, &mSoundData, &mSoundBuffer);
 }
 
 void HomeButtonMenu::fn_8044073C() {
@@ -42,8 +42,8 @@ void HomeButtonMenu::fn_8044073C() {
                 mState = STATE_OPEN;
                 atn::SoundManager::instance_->SetPauseAll(1, 1, 9);
                 atn::AudioDevice::Order()->SetPauseSoundFx(1, 1, 8);
-                fn_80441170(&mControllers);
-                atn::WiiPad::instance_->fn_800DF0F0(1);
+                OpenHomeButton(&mControllers);
+                atn::WiiPad::instance_->SetPointerEnabled(1);
                 atn::WiiPad::instance_->mUnk40E0[0] = 0;
                 for (int i = 0; i < 4; i++) {
                     KPADEnableDPD(i);
@@ -58,21 +58,21 @@ void HomeButtonMenu::fn_8044073C() {
             fn_80440994();
         }
     } else if (mState == STATE_OPEN) {
-        int button = fn_804411DC(&mControllers);
+        int button = UpdateHomeButton(&mControllers);
         if (button >= 0) {
             switch (button) {
             case HBM_SELECT_BTN1:
-                ResetShutdown::instance_->fn_80571560(1);
+                ResetShutdown::instance_->RequestReturnToMenu(1);
                 mState = STATE_END;
                 break;
             case HBM_SELECT_BTN2:
-                ResetShutdown::instance_->fn_805714E0(1);
+                ResetShutdown::instance_->RequestRestart(1);
                 mState = STATE_END;
                 break;
             default:
                 atn::SoundManager::instance_->SetPauseAll(0, 1, 9);
                 atn::AudioDevice::Order()->SetPauseSoundFx(0, 1, 0);
-                atn::WiiPad::instance_->fn_800DF0F0(0);
+                atn::WiiPad::instance_->SetPointerEnabled(0);
                 atn::WiiPad::instance_->mUnk40E0[0] = 1;
                 mState = STATE_CLOSED;
                 break;
@@ -84,7 +84,7 @@ void HomeButtonMenu::fn_8044073C() {
 }
 
 void HomeButtonMenu::Render(atn::RenderManager* render) {
-    fn_804413D4();
+    DrawHomeButton();
 }
 
 // 0x80440994

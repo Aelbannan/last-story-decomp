@@ -58,21 +58,21 @@ struct PacketPackEntry {
 class PacketPack {
 public:
     PacketPack() : mCrypt(0) {}
-    int fn_8050D7F0(unsigned int id);              // 0x8050D7F0: adds a console, returns 1
-    int fn_8050DC5C(int reliable, int id);         // 0x8050DC5C: sends what is due, 0 if there was nothing, 1 if it is sent
+    int AddUser(unsigned int id);                  // 0x8050D7F0, name descriptive: adds a console, returns 1
+    int SendMessage(int reliable, int id);         // 0x8050DC5C, name descriptive: sends what is due, 0 if there was nothing, 1 if it is sent
     void Flush(int id, int reliable);              // 0x8050DDE0, name descriptive: sends everything now, id -1 for all consoles
-    void fn_8050DE38();                            // 0x8050DE38: drops everything that waits
-    void fn_8050DE60();                            // 0x8050DE60: update of every frame
-    void fn_8050DEAC();                            // 0x8050DEAC: adds and removes consoles as in the session
+    void ClearMessages();                          // 0x8050DE38, name descriptive: drops everything that waits
+    void Update();                                 // 0x8050DE60, name descriptive: update of every frame
+    void UpdateUsers();                            // 0x8050DEAC, name descriptive: adds and removes consoles as in the session
     // 0x8050E098, name descriptive: adds a message for one console or, with the id -1, for all. An unreliable one of the same kind is
     // replaced if the message allows it. Returns 0 if there is no such message.
     int AddMessage(int id, int messageId, const FuncMessagePayload* payload, int reliable);
-    unsigned char fn_8050E414(char** cursor, unsigned int mode);  // 0x8050E414: reads a message, returns its number
-    int fn_8050E514(Crypt* crypt);                                // 0x8050E514
-    char* fn_8050E534(const unsigned char* data, int size);       // 0x8050E534: decrypts, 0 if it is damaged
-    bool fn_8050E59C(unsigned int id, const char* data);          // 0x8050E59C: whether the message is out of date
-    static int fn_8050E61C(int type);                             // 0x8050E61C: sets gPPDATAUType, not for -1
-    void fn_8050E630(int condition, const char* format, ...);     // 0x8050E630: text for the debugger, empty
+    unsigned char ReadMessage(char** cursor, unsigned int mode);  // 0x8050E414, name descriptive: reads a message, returns its number
+    int SetCrypt(Crypt* crypt);                                   // 0x8050E514, name descriptive
+    char* Decrypt(const unsigned char* data, int size);           // 0x8050E534, name descriptive: decrypts, 0 if it is damaged
+    bool IsOldMessage(unsigned int id, const char* data);         // 0x8050E59C, name descriptive: whether the message is out of date
+    static int SetDataUType(int type);                            // 0x8050E61C, name descriptive: sets gPPDATAUType, not for -1
+    void DebugPrint(int condition, const char* format, ...);      // 0x8050E630, name descriptive: text for the debugger, empty
     // Inlined in the functions of MP::Manager2 that read a message (0x804EE838 to 0x804F4FC8).
     unsigned char* GetBuffer() {
         static unsigned char* sBuffer = 0;  // 0x8087F600

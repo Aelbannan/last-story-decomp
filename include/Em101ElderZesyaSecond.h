@@ -32,18 +32,18 @@ public:
                                   const atn::Vector3& a, const atn::Vector3& b) const;  // slot 17 0x8025C92C
 
     // Methods, by address. Real names are not known.
-    void fn_8025B9EC();           // moves the character
+    void UpdateMove();  // 0x8025B9EC, name descriptive: moves the character
     // The four are inlined in LoopExecute (0x8025ACA0): the order of the stack slots shows them. The names are descriptive.
     atn::Color GetBarrierColor() const;
     void PlayBarrierEfp();
     void ControlBarrier();        // action mode 9
     void UpdateMagicFlag();       // local flag 236: the magic began
-    void fn_8025BD1C();           // action mode 7: charges a skill
-    void fn_8025BF58();           // action mode 8: explosion at the target
-    void fn_8025C29C(int index);  // starts action mode 7
-    void fn_8025C460();           // appears at another point
-    void fn_8025C624();           // the barrier breaks
-    int fn_8025C7A8(atn::Vector3& position, float& angle);  // one of the three points farthest away
+    void UpdateCharge();          // 0x8025BD1C, name descriptive: action mode 7: charges a skill
+    void UpdateExplosion();       // 0x8025BF58, name descriptive: action mode 8: explosion at the target
+    void StartSkillCharge(int index);  // 0x8025C29C, name descriptive: starts action mode 7
+    void AppearAtOtherPoint();    // 0x8025C460, name descriptive: appears at another point
+    void StartBarrierBreak();     // 0x8025C624, name descriptive: the barrier breaks
+    int SelectFarPoint(atn::Vector3& position, float& angle);  // 0x8025C7A8, name descriptive: one of the three points farthest away
 
     atn::LH_Binary mParamFile;                       // +0x14B0, constructed at 0x8025A098
     int mWarpCount;                                  // +0x14B8, "warp_count"

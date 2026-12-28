@@ -42,7 +42,7 @@ bool EnemyLizerdBlade::Query() {
         return false;
     }
     if (EnemyTask::Query()) {
-        fn_803338D8();
+        ReadParameter();
         mUnk14A8_01 = 1;
         mUnk54C |= 0x8000000;
         return true;
@@ -50,7 +50,7 @@ bool EnemyLizerdBlade::Query() {
     return false;
 }
 
-void EnemyLizerdBlade::fn_803338D8() {
+void EnemyLizerdBlade::ReadParameter() {
     unsigned int size = mParamFile.GetSize();
     atn::Csv csv(mParamFile.GetBuffer(), size);
     do {
@@ -72,12 +72,12 @@ void EnemyLizerdBlade::fn_803338D8() {
 void EnemyLizerdBlade::LoopExecute() {
     switch (mActionMode) {
     case 6:
-        fn_80334460();
+        UpdatePress();
         Update();
         fn_8014C540();
         break;
     case 7:
-        fn_80333D68();
+        UpdateTackle();
         Update();
         fn_8014C540();
         break;
@@ -92,9 +92,9 @@ void EnemyLizerdBlade::LoopExecute() {
                 mPressTimer++;
                 mTackleTimer++;
                 if (mPressSkillId > 0 && mPressTimer >= mPressWaitTime) {
-                    fn_803342EC();
+                    StartPress();
                 } else if (mTackleSkillId > 0 && mTackleTimer >= mTackleWaitTime) {
-                    fn_80333C40();
+                    StartTackle();
                 }
             }
         }
@@ -108,7 +108,7 @@ void EnemyLizerdBlade::LoopExecute() {
     }
 }
 
-void EnemyLizerdBlade::fn_80333C40() {
+void EnemyLizerdBlade::StartTackle() {
     atn::Vector3 start = mPosition;
     atn::Vector3 end = mAIData.mTarget->mPosition;
     start.y += 8.0f;
@@ -128,7 +128,7 @@ void EnemyLizerdBlade::fn_80333C40() {
     }
 }
 
-void EnemyLizerdBlade::fn_80333D68() {
+void EnemyLizerdBlade::UpdateTackle() {
     if (mCtrlMode != 2) {
         mActionMode = 0;
         return;
@@ -177,7 +177,7 @@ void EnemyLizerdBlade::fn_80333D68() {
     }
 }
 
-void EnemyLizerdBlade::fn_803342EC() {
+void EnemyLizerdBlade::StartPress() {
     atn::Vector3 start = mPosition;
     atn::Vector3 end = mAIData.mTarget->mPosition;
     start.y += 10.0f;
@@ -201,7 +201,7 @@ void EnemyLizerdBlade::fn_803342EC() {
     }
 }
 
-void EnemyLizerdBlade::fn_80334460() {
+void EnemyLizerdBlade::UpdatePress() {
     if (mCtrlMode != 2) {
         mActionMode = 0;
         return;
@@ -255,7 +255,7 @@ void EnemyLizerdBlade::ControlMotion() {
 
 void EnemyLizerdBlade::Damaged(AttackInfo& info, int a) {
     info.mUnk10 *= 0.0f;
-    fn_80151448(info);
+    ApplyDamage(info);
     DamagedSub(info);
 }
 

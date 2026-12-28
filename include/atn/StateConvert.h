@@ -4,7 +4,7 @@
 
 #include <revolution/GX.h>
 
-GXCompare fn_800D1C60(int func);        // 0x800D1C60: comparison of the exporter to the one of the GX
-GXBlendFactor fn_800D1CD4(int factor);  // 0x800D1CD4: the same for a blend factor
+GXCompare ToGXCompare(int func);        // 0x800D1C60, name descriptive: comparison of the exporter to the one of the GX
+GXBlendFactor ToGXBlendFactor(int factor);  // 0x800D1CD4, name descriptive: the same for a blend factor
 
 #endif  // ATN_STATECONVERT_H

@@ -15,7 +15,7 @@ static const char* const sNoName = "";
 static BgmIdTable* sBgmIds;
 static int sBgmIdNum;
 
-void fn_80207CC0() {
+void LoadBgmIdTable() {
     atn::Csv csv;
     if (sBgmIds != 0) {
         return;
@@ -48,7 +48,7 @@ void fn_80207CC0() {
     atn::Loader::sInstance->FreeFile(data);
 }
 
-const char* fn_80207EE8(int id) {
+const char* GetBgmName(int id) {
     for (int i = 0; i < sBgmIdNum; i++) {
         if (id == sBgmIds[i].mId) {
             return sBgmIds[i].mName;

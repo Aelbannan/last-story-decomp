@@ -39,15 +39,15 @@ public:
 
     FinishCamera();  // 0x80378474
 
-    void fn_80378610(int type, CharaTask* chara, const atn::Vector3& position);
-    void fn_8037865C(CharaTask* chara, const atn::Vector3& position, const atn::Vector3& rotation, int skillNum);
-    void fn_803786F0();           // removes the characters
-    void fn_803786FC(int frame);  // starts; the other camera is left within this number of frames
-    void fn_80378CAC();           // saves the mode of the GameCamera
-    void fn_80378CCC();           // stops
+    void SetTarget(int type, CharaTask* chara, const atn::Vector3& position);  // 0x80378610, name descriptive
+    void AddMember(CharaTask* chara, const atn::Vector3& position, const atn::Vector3& rotation, int skillNum);  // 0x8037865C, name descriptive
+    void ClearMembers();          // 0x803786F0, name descriptive: removes the characters
+    void Start(int frame);        // 0x803786FC, name descriptive: starts; the other camera is left within this number of frames
+    void SaveCameraMode();        // 0x80378CAC, name descriptive: saves the mode of the GameCamera
+    void Stop();                  // 0x80378CCC, name descriptive: stops
     void Update();                // 0x803792F0, name descriptive: moves the camera, every frame
-    void fn_8037C690(atn::XSCAObject* a, atn::XSCAObject* b);
-    void fn_8037C69C();  // draws the characters
+    void SetAnimations(atn::XSCAObject* a, atn::XSCAObject* b);  // 0x8037C690, name descriptive
+    void Draw();  // 0x8037C69C, name descriptive: draws the characters
 
     int mUnk000;                          // +0x000, 1 while it runs (0x803786FC, 0x80378CCC)
     int mUnk004;                          // +0x004, Type

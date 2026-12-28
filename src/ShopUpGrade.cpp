@@ -92,14 +92,14 @@ static void fn_8058AAC0() {
                 }
             }
             if (!found) {
-                fn_80212714(db::GetItem(item->mId));
+                ReleaseUpgradeItem(db::GetItem(item->mId));
                 item->mId = -1;
             }
         }
     }
 }
 
-ShopUpGrade* ShopUpGrade::fn_8058ABF8(atn::Task* parent, int arg1, int arg2, int arg3) {
+ShopUpGrade* ShopUpGrade::CreateInstance(atn::Task* parent, int arg1, int arg2, int arg3) {
     if (lbl_8087F9E0 == 0) {
         lbl_8087F9E0 = new (MEMORY_TAG_1, "", "", 0) ShopUpGrade(parent, arg1, arg2, arg3);
     }
@@ -176,10 +176,10 @@ ShopUpGrade::~ShopUpGrade() {
 }
 
 bool ShopUpGrade::Query() {
-    if (IsChildTaskAllQueried() && !fn_8057F884()) {
+    if (IsChildTaskAllQueried() && !IsLoadingLayouts()) {
         fn_8057F8FC();
         VFunc12(mShopFile.GetBuffer(), mShopFile.GetSize());
-        fn_8058DB14();
+        MakeList();
 
         StartTextLayout(mTopBase, 0.0f, 1, 1.0f, 0);
         mTopBase->FreezeTask();
@@ -191,7 +191,7 @@ bool ShopUpGrade::Query() {
         mUpgradeNoitem->FreezeTask();
         StartTextLayout(mUpgradeListBase, 0.0f, 1, 0.0f, 0);
         for (int i = 0; i < ROW_MAX; i++) {
-            fn_804A3A68(mUpgradeList[i], 0.0f, 1, 1.0f, 0);
+            PlayLayout(mUpgradeList[i], 0.0f, 1, 1.0f, 0);
             mUpgradeList[i]->FreezeTask();
         }
         mUpgradedItem->SetTaskPause(0);
@@ -254,19 +254,19 @@ void ShopUpGrade::LoopExecute() {
         VFunc11();
         break;
     case 4:
-        fn_8058C750();
+        UpdateTopMenu();
         break;
     case 7:
-        fn_8058CA48();
+        UpdateItemList();
         break;
     case 8:
-        fn_8058CF64();
+        UpdateLoading();
         break;
     case 5:
-        fn_8057FF3C();
+        UpdateSellList();
         break;
     case 6:
-        fn_80580100();
+        UpdateSellCount();
         break;
     }
     fn_80580268();
@@ -307,18 +307,18 @@ void ShopUpGrade::Draw() {
     switch (mState) {
     case 2:
     case 3:
-        fn_8058D6DC();
+        DrawTopMenu();
         break;
     case 4:
         mTopBase->MeltTask();
         sprintf(name, "lw_list_text_select%02d", mMenuCursor);
-        lbl_8087F580->fn_804A5824(mTopBase, name, 0);
+        lbl_8087F580->SetTextCursor(mTopBase, name, 0);
         break;
     case 7:
-        fn_8058D170();
+        DrawItemPage();
         break;
     case 8:
-        fn_8058D45C();
+        DrawConfirmPage();
         break;
     case 5:
         fn_80580584();
@@ -345,10 +345,10 @@ void ShopUpGrade::VFunc05(int state) {
         mRowNum = sMenus[mKind].mNum;
         break;
     case 7:
-        fn_8058DB14();
+        MakeList();
         mItemNum = mEntries.size();
         mRowNum = ROW_MAX;
-        fn_8059709C(mNewItemId, mNewPlayerType, mTab);
+        SetCursorToItem(mNewItemId, mNewPlayerType, mTab);
         if (mListCursors[mTab] >= mItemNum) {
             mListCursors[mTab] = mItemNum - 1 < 0 ? 0 : mItemNum - 1;
         }
@@ -364,7 +364,7 @@ void ShopUpGrade::VFunc05(int state) {
         mCursor = mSellCursor;
         mTop = mSellTop;
         mRowNum = ROW_MAX;
-        fn_80581FDC();
+        MakeSellList();
         if (mLastState == 4) {
             mCursor = 0;
             mTop = 0;
@@ -426,7 +426,7 @@ void ShopUpGrade::ChangeWeapon(int playerType, int slot, const ArmsParam* weapon
     if (player != 0) {
         int arms = player->GetArms();
         player->RemoveArms(1);
-        player->fn_8014F5D4(slot, weapon->mCategory, weapon->mNumber);
+        player->ReplaceArms(slot, weapon->mCategory, weapon->mNumber);
         if (arms >= 0) {
             player->ChangeArms(arms, 0, 1);
         }
@@ -445,11 +445,11 @@ void ShopUpGrade::VFunc06(int state) {
         if (item != 0) {
             int newId = item->mUpgradeId;
             if (entry->mPlayerType < 0) {
-                newId = fn_8058D998(entry, 1);
+                newId = UpGradeItem(entry, 1);
             } else {
                 if (newId == 0) {
                     fn_8058AAC0();
-                    newId = fn_80211940(item, 1);
+                    newId = CreateUpgradeItem(item, 1);
                 }
                 if (db::IsArmorItemId(newId)) {
                     const EquipParam* armor = db::GetArmorByItemId(newId);
@@ -468,12 +468,12 @@ void ShopUpGrade::VFunc06(int state) {
                         ChangeProtector(entry->mPlayerType, lower, number);
                         ChangeProtector(entry->mPlayerType, lowerOther, number);
                     }
-                    fn_8058D998(entry, 0);
+                    UpGradeItem(entry, 0);
                 } else if (db::IsWeaponItemId(newId)) {
                     const ArmsParam* weapon = db::GetWeaponByItemId(newId);
                     int playerType = entry->mPlayerType;
                     ChangeWeapon(playerType, entry->mSlot, weapon);
-                    fn_8058D998(entry, 0);
+                    UpGradeItem(entry, 0);
                 }
             }
             mOldItemId = entry->mItemId;
@@ -503,8 +503,8 @@ void ShopUpGrade::VFunc06(int state) {
         PlaySystemSe(1);
         VFunc05(1);
     } else if (state == 5) {
-        fn_80584D7C(&mSellItems[mSellCursor], mCount);
-        fn_80581FDC();
+        SellItem(&mSellItems[mSellCursor], mCount);
+        MakeSellList();
         PlaySystemSe(25);
         VFunc05(5);
     } else {
@@ -513,8 +513,8 @@ void ShopUpGrade::VFunc06(int state) {
     }
 }
 
-void ShopUpGrade::fn_8058C750() {
-    fn_805847F0(1);
+void ShopUpGrade::UpdateTopMenu() {
+    MoveCursor(1);
     mMenuCursor = mCursor;
     mMenuLine = sMenus[mKind].mLines[mCursor];
 
@@ -531,7 +531,7 @@ void ShopUpGrade::fn_8058C750() {
             } else {
                 mTab = CATEGORY_ARMOR;
             }
-            fn_8058DB14();
+            MakeList();
             if (mEntries.size() == 0) {
                 PlaySystemSe(11);
                 if (mMenuLine == 2) {
@@ -572,7 +572,7 @@ void ShopUpGrade::fn_8058C750() {
     }
 }
 
-void ShopUpGrade::fn_8058CA48() {
+void ShopUpGrade::UpdateItemList() {
     if (mEntries.size() == 0) {
         VFunc05(4);
         PlaySystemSe(11);
@@ -580,7 +580,7 @@ void ShopUpGrade::fn_8058CA48() {
         VFunc05(2);
         return;
     }
-    fn_8058480C(1);
+    MoveListCursorScroll(1);
     if (mCursor != mListCursors[mTab]) {
         for (int i = 0; i < SKILL_MAX; i++) {
             mSkillBlue[i]->SetTimer(0.0f);
@@ -591,7 +591,7 @@ void ShopUpGrade::fn_8058CA48() {
 
     const atn::Pad* pad = atn::Pad::instance_;
     if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
-        int message = fn_8058D7FC(&mEntries[mListCursors[mTab]]);
+        int message = CheckUpGrade(&mEntries[mListCursors[mTab]]);
         if (message == 0) {
             PlaySystemSe(1);
             if (mTab == CATEGORY_CROSSBOW) {
@@ -612,8 +612,8 @@ void ShopUpGrade::fn_8058CA48() {
         if (mSortType == 1) {
             mSortType = 0;
             Entry entry = mEntries[mListCursors[mTab]];
-            fn_8058DB14();
-            fn_80597168(entry, mCursor, mTop);
+            MakeList();
+            SetCursorToEntry(entry, mCursor, mTop);
             mListCursors[mTab] = mCursor;
             mListTops[mTab] = mTop;
         }
@@ -622,8 +622,8 @@ void ShopUpGrade::fn_8058CA48() {
         if (mSortType == 0) {
             mSortType = 1;
             Entry entry = mEntries[mListCursors[mTab]];
-            fn_8058DB14();
-            fn_80597168(entry, mCursor, mTop);
+            MakeList();
+            SetCursorToEntry(entry, mCursor, mTop);
             mListCursors[mTab] = mCursor;
             mListTops[mTab] = mTop;
         }
@@ -631,7 +631,7 @@ void ShopUpGrade::fn_8058CA48() {
     }
 }
 
-void ShopUpGrade::fn_8058CF64() {
+void ShopUpGrade::UpdateLoading() {
     if (mLoadings.size() != 0) {
         atn::Loader::sInstance->SetNowLoading(0);
         bool isLoading = false;
@@ -653,9 +653,9 @@ void ShopUpGrade::fn_8058CF64() {
                 if (mLoadings[i].mType == 0) {
                     mLoadings[i].mProtector->CreateMatrixMap();
                     mLoadings[i].mChara->SetProtector(mLoadings[i].mProtector->mKind, mLoadings[i].mProtector);
-                    mLoadings[i].mProtector->fn_805659B8();
+                    mLoadings[i].mProtector->RestoreParts();
                     if (BattleTask::instance_ != 0) {
-                        mLoadings[i].mChara->mStatus.fn_8013407C();
+                        mLoadings[i].mChara->mStatus.ClearBuffSP();
                         BattleTask::instance_->fn_8010C00C(mLoadings[i].mChara);
                     }
                     mLoadings[i].mChara->mStatus.CalcBaseParam();
@@ -668,7 +668,7 @@ void ShopUpGrade::fn_8058CF64() {
                 }
             }
             mLoadings.clear();
-            atn::Loader::sInstance->fn_8046EED8();
+            atn::Loader::sInstance->HideLoading();
         }
     } else if (mUpgradeEffectIndex < 0) {
         VFunc05(7);
@@ -682,18 +682,18 @@ void ShopUpGrade::fn_8058CF64() {
     }
 }
 
-void ShopUpGrade::fn_8058D170() {
+void ShopUpGrade::DrawItemPage() {
     char name[64];
 
-    fn_8059726C(1);
+    DrawItemList(1);
     if (mListCursors[mTab] < (int)mEntries.size()) {
-        fn_80597558(&mEntries[mListCursors[mTab]]);
+        DrawDetails(&mEntries[mListCursors[mTab]]);
     }
     if (mEntries.size() != 0) {
         int row = mListCursors[mTab] - mListTops[mTab];
         sprintf(name, "list_cursor%d", row + 1);
         atn::D2ARect rect = mUpgradeListBase->GetRect(name);
-        lbl_8087F580->fn_804A55FC(mUpgradeList[row], 0, &rect, 0);
+        lbl_8087F580->SetLayoutCursor(mUpgradeList[row], 0, &rect, 0);
     }
     mCampSort->MeltTask();
     atn::D2ARect rect;
@@ -717,7 +717,7 @@ void ShopUpGrade::fn_8058D170() {
     }
 }
 
-void ShopUpGrade::fn_8058D45C() {
+void ShopUpGrade::DrawConfirmPage() {
     char name[64];
 
     int showItems = 0;
@@ -725,10 +725,10 @@ void ShopUpGrade::fn_8058D45C() {
         atn::D2A_Task* task = mUpgradeEffects[mUpgradeEffectIndex];
         if (task == 0 || task->IsFinished()) {
             if (mCursorUpgrade->GetTimer() <= 0.0f) {
-                fn_8058DB14();
+                MakeList();
                 mItemNum = mEntries.size();
                 mRowNum = ROW_MAX;
-                fn_8059709C(mNewItemId, mNewPlayerType, mTab);
+                SetCursorToItem(mNewItemId, mNewPlayerType, mTab);
                 mCursor = mListCursors[mTab];
                 mTop = mListTops[mTab];
             }
@@ -748,10 +748,10 @@ void ShopUpGrade::fn_8058D45C() {
             task->MeltTask();
         }
     }
-    fn_8059726C(showItems);
+    DrawItemList(showItems);
 }
 
-void ShopUpGrade::fn_8058D6DC() {
+void ShopUpGrade::DrawTopMenu() {
     if (mLastState == 4) {
         mTopBase->MeltTask();
     } else if (mLastState == 5) {
@@ -762,18 +762,18 @@ void ShopUpGrade::fn_8058D6DC() {
             const Unk3300* item = &mSellItems[mSellCursor];
             fn_8058100C(item->mItemId);
             fn_805811E0(item->mItemId);
-            fn_80581574(item->mItemId, item->mIsOwned);
+            SetHelpText(item->mItemId, item->mIsOwned);
         }
-        fn_805846C4(mMaterialListBase, mMaterialList[mSellCursor - mSellTop], mSellCursor, mSellTop, 1);
+        SetListCursor(mMaterialListBase, mMaterialList[mSellCursor - mSellTop], mSellCursor, mSellTop, 1);
     } else {
-        fn_8059726C(1);
+        DrawItemList(1);
         if (mListCursors[mTab] < (int)mEntries.size()) {
-            fn_80597558(&mEntries[mListCursors[mTab]]);
+            DrawDetails(&mEntries[mListCursors[mTab]]);
         }
     }
 }
 
-int ShopUpGrade::fn_8058D7FC(Entry* entry) {
+int ShopUpGrade::CheckUpGrade(Entry* entry) {
     const db::Item* item = db::GetItem(entry->mItemId);
     const db::Item* next = db::GetItem(item->mUpgradeId);
     if (entry->mIsKnown == 0) {
@@ -789,7 +789,7 @@ int ShopUpGrade::fn_8058D7FC(Entry* entry) {
         if (Inventory::instance_->GetItemNum(MATERIAL_EXTRA) < 1) {
             return 14;
         }
-        if (!fn_802124B4(item, 1)) {
+        if (!CanMakeUpgradeItem(item, 1)) {
             return 2;
         }
         if (Inventory::instance_->GetTotalItemNum(item->mId + EXTRA_ITEM_ID) >= 10) {
@@ -813,14 +813,14 @@ int ShopUpGrade::fn_8058D7FC(Entry* entry) {
 
 inline void ShopUpGrade::AddExtraItem(const db::Item* item, int& newId) {
     fn_8058AAC0();
-    int id = fn_80211940(item, 1);
+    int id = CreateUpgradeItem(item, 1);
     if (id >= 0) {
         Inventory::instance_->AddItem(id, 1, 1, 0, 0, 1, 1);
         newId = id;
     }
 }
 
-int ShopUpGrade::fn_8058D998(Entry* entry, int addItem) {
+int ShopUpGrade::UpGradeItem(Entry* entry, int addItem) {
     int newId = 0;
     const db::Item* item = db::GetItem(entry->mItemId);
     if (item != 0) {
@@ -828,7 +828,7 @@ int ShopUpGrade::fn_8058D998(Entry* entry, int addItem) {
         const db::Item* next = db::GetItem(newId);
         if (next == 0) {
             Inventory::instance_->SubItem(MATERIAL_EXTRA, 1);
-            Inventory::instance_->fn_8044D6AC(entry->mPrice);
+            Inventory::instance_->SubMoney(entry->mPrice);
             if (addItem != 0) {
                 AddExtraItem(item, newId);
             }
@@ -839,11 +839,11 @@ int ShopUpGrade::fn_8058D998(Entry* entry, int addItem) {
                     Inventory::instance_->SubItem(material->mId, item->mMaterialNums[i]);
                 }
             }
-            Inventory::instance_->fn_8044D6AC(entry->mPrice);
+            Inventory::instance_->SubMoney(entry->mPrice);
             if (addItem != 0) {
                 Inventory::instance_->AddItem(next->mId, 1, 1, 0, 0, 1, 1);
             } else {
-                Inventory::instance_->fn_804438E0(next->mId);
+                Inventory::instance_->SetNewestItem(next->mId);
             }
         }
         if (addItem != 0) {
@@ -1021,11 +1021,11 @@ static bool IsShopArmor(int shopType, const EquipParam* armor) {
 inline void ShopUpGrade::AddArmor(const int& playerType, const Inventory::Equipment* equipment, unsigned int slot) {
     const EquipParam* armor = db::GetEquipParam(slot, equipment->mArmor[slot].mNumber);
     if (armor != 0 && IsShopArmor(mKind, armor)) {
-        fn_805969D8(db::GetItemIdByArmor(armor), playerType, slot, 1);
+        AddEntry(db::GetItemIdByArmor(armor), playerType, slot, 1);
     }
 }
 
-void ShopUpGrade::fn_8058DB14() {
+void ShopUpGrade::MakeList() {
     Inventory* inventory = Inventory::Order();
     mEntries.clear();
 
@@ -1050,7 +1050,7 @@ void ShopUpGrade::fn_8058DB14() {
                     weapon = GetArmsParam(1, equipment->mWeapon[j].mNumber);
                 }
                 if (weapon != 0 && weapon->mIsCrossbow == isCrossbow) {
-                    fn_805969D8(GetItemIdByWeapon(weapon), members[i], j, 1);
+                    AddEntry(GetItemIdByWeapon(weapon), members[i], j, 1);
                 }
             }
         }
@@ -1061,7 +1061,7 @@ void ShopUpGrade::fn_8058DB14() {
                 if (db::IsWeaponItemId(id) && inventory->GetItemNumByIndex(i) > 0) {
                     const ArmsParam* weapon = db::GetWeaponByItemId(id);
                     if (weapon != 0 && weapon->mIsCrossbow == isCrossbow) {
-                        fn_805969D8(id, -1, -1, 1);
+                        AddEntry(id, -1, -1, 1);
                     }
                 }
             }
@@ -1080,7 +1080,7 @@ void ShopUpGrade::fn_8058DB14() {
                 int id = item->mId;
                 if (db::IsArmorItemId(id) && IsShopArmor(mKind, db::GetArmorByItemId(id)) &&
                     inventory->GetItemNumByIndex(i) > 0) {
-                    fn_805969D8(id, -1, -1, 1);
+                    AddEntry(id, -1, -1, 1);
                 }
             }
         }
@@ -1103,13 +1103,13 @@ void ShopUpGrade::fn_8058DB14() {
     if (mTab == CATEGORY_WEAPON) {
         int num = inventory->GetAppraiseNum();
         for (int i = 0; i < num; i++) {
-            fn_805969D8(inventory->fn_8044D500(i), -1, -1, 0);
+            AddEntry(inventory->GetLostItemId(i), -1, -1, 0);
         }
     }
     fn_8058AAC0();
 }
 
-void ShopUpGrade::fn_805969D8(int id, int playerType, int slot, int isKnown) {
+void ShopUpGrade::AddEntry(int id, int playerType, int slot, int isKnown) {
     Entry entry;
     int hasExtra = 0;
     const db::Item* item = db::GetItem(id);
@@ -1165,7 +1165,7 @@ void ShopUpGrade::fn_805969D8(int id, int playerType, int slot, int isKnown) {
     mEntries.push_back(entry);
 }
 
-void ShopUpGrade::fn_8059709C(int id, int playerType, int category) {
+void ShopUpGrade::SetCursorToItem(int id, int playerType, int category) {
     if (id < 0) {
         return;
     }
@@ -1193,7 +1193,7 @@ void ShopUpGrade::fn_8059709C(int id, int playerType, int category) {
     mListTops[category] = scroll;
 }
 
-void ShopUpGrade::fn_80597168(const Entry& entry, int& cursor, int& scroll) {
+void ShopUpGrade::SetCursorToEntry(const Entry& entry, int& cursor, int& scroll) {
     int row = cursor - scroll;
     for (int i = 0; i < (int)mEntries.size(); i++) {
         const Entry& other = mEntries[i];
@@ -1218,7 +1218,7 @@ void ShopUpGrade::fn_80597168(const Entry& entry, int& cursor, int& scroll) {
     }
 }
 
-void ShopUpGrade::fn_8059726C(int showItems) {
+void ShopUpGrade::DrawItemList(int showItems) {
     char name[64];
 
     Inventory* inventory = Inventory::instance_;
@@ -1226,7 +1226,7 @@ void ShopUpGrade::fn_8059726C(int showItems) {
     mUpgradeListBase->GetVars().SetVariableFloat("ofsOn", 1.0f);
     mUpgradeContent->MeltTask();
     mUpgradeContent->SetVInt("myMoney", Inventory::instance_->mMoney, 0);
-    fn_80584754(mUpgradeListBase, mTop, mEntries.size(), ROW_MAX);
+    MoveScrollBar(mUpgradeListBase, mTop, mEntries.size(), ROW_MAX);
 
     atn::D2ARect rect;
     for (int i = 0; i < ROW_MAX; i++) {
@@ -1242,7 +1242,7 @@ void ShopUpGrade::fn_8059726C(int showItems) {
                 if (entry->mPlayerType < 0) {
                     mUpgradeList[i]->SetVariableFloat("faceOn", 0.0f);
                 } else {
-                    fn_804A4CE4(mUpgradeList[i], entry->mPlayerType, 4, 2);
+                    SetFaceTexture(mUpgradeList[i], entry->mPlayerType, 4, 2);
                     mUpgradeList[i]->SetVariableFloat("faceOn", 1.0f);
                     num = -1;
                 }
@@ -1265,7 +1265,7 @@ void ShopUpGrade::fn_8059726C(int showItems) {
     }
 }
 
-void ShopUpGrade::fn_80597558(Entry* entry) {
+void ShopUpGrade::DrawDetails(Entry* entry) {
     char name[64];
 
     Inventory* inventory = Inventory::instance_;
@@ -1314,15 +1314,15 @@ void ShopUpGrade::fn_80597558(Entry* entry) {
             newWeapon = db::GetWeaponByItemId(next->mId);
         }
         if (newArmor != 0) {
-            fn_80212C34(&mNewArmor, newArmor, 1);
+            MakeUpgradeArmor(&mNewArmor, newArmor, 1);
             newArmor = &mNewArmor;
         }
         if (newWeapon != 0) {
-            fn_80212840(&mNewWeapon, newWeapon, 1);
+            MakeUpgradeWeapon(&mNewWeapon, newWeapon, 1);
             newWeapon = &mNewWeapon;
         }
         mNewItem.mId += EXTRA_ITEM_ID;
-        mNewItem.mName = fn_80211770(mNewItem.mId, -1);
+        mNewItem.mName = MakeUpgradeItemName(mNewItem.mId, -1);
         if (newArmor != 0 && db::IsArmorDress(newArmor)) {
             newLower = db::GetEquipParam(1, newArmor->mNumber);
         }
@@ -1371,7 +1371,7 @@ void ShopUpGrade::fn_80597558(Entry* entry) {
         }
         wchar_t text[256];
         mSkillBlue[i]->MeltTask();
-        if (entry->mCanUpgrade != 0 && entry->mIsKnown != 0 && skill != 0 && fn_8021C6A4(text, skill)) {
+        if (entry->mCanUpgrade != 0 && entry->mIsKnown != 0 && skill != 0 && MakeSpText(text, skill)) {
             mUpgradeSkillList[i]->MeltTask();
             mUpgradeSkillList[i]->SetVariableString("skillName", text);
         } else {
@@ -1496,7 +1496,7 @@ void ShopUpGrade::fn_80597558(Entry* entry) {
         }
     }
     if (Config::instance_->mUI.mUnk18 != 0) {
-        lbl_8087F580->fn_804A7DD4(entry->mItemId);
+        lbl_8087F580->DrawItemName(entry->mItemId);
     }
 }
 
@@ -1514,7 +1514,7 @@ void ShopUpGrade::fn_80598534(Layout* layout, const db::Item* item, int price, i
             layout->SetVariableString("needNum", L"-");
             layout->SetVariableFloat("showNum2", 0.0f);
             layout->SetVariableString("num", L"");
-            icon = Inventory::instance_->fn_80444C48();
+            icon = Inventory::instance_->GetUnknownIconCell();
         } else {
             layout->SetVariableString("itemName", item->mName);
             if (needNum < 0) {
@@ -1545,7 +1545,7 @@ void ShopUpGrade::fn_80598534(Layout* layout, const db::Item* item, int price, i
 
 void ShopUpGrade::VFunc14() {
     if (mState == 7) {
-        fn_8058DB14();
+        MakeList();
         mItemNum = mEntries.size();
         if (mCursor >= mItemNum) {
             mCursor = mItemNum - 1 < 0 ? 0 : mItemNum - 1;
@@ -1554,7 +1554,7 @@ void ShopUpGrade::VFunc14() {
             mTop = mItemNum - mRowNum;
         }
     } else if (mState == 5) {
-        fn_80581FDC();
+        MakeSellList();
     }
 }
 

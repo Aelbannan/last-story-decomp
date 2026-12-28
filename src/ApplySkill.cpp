@@ -56,9 +56,9 @@ int Battle::ApplySkillChara(ApplyResult* result, const db::Skill* skill, CharaTa
         }
     }
     if (attacker != 0) {
-        fn_80040B40(result, skill, attacker->GetStatus(), target->GetStatus(), flags, &factor);
+        ApplySkill(result, skill, attacker->GetStatus(), target->GetStatus(), flags, &factor);
     } else {
-        fn_80040B40(result, skill, GetEmptyStatus(), target->GetStatus(), flags, &factor);
+        ApplySkill(result, skill, GetEmptyStatus(), target->GetStatus(), flags, &factor);
     }
     if (skill != 0 && result != 0 && result->IsDamage()) {
         if (BattleEffSe::GetLoopEfp(skill->mEffectId)) {
@@ -101,7 +101,7 @@ int Battle::ApplySkillChara(ApplyResult* result, const db::Skill* skill, CharaTa
             if (status.FindWeaponSP(0x34) != 0) {
                 const db::wp::SP* sp = status.FindWeaponSP(0x34);
                 float money = (float)result->mAmount * sp->mValue / 100.0f;
-                Inventory::instance_->fn_8044D6E0(money + Inventory::instance_->mMoney);
+                Inventory::instance_->SetMoney(money + Inventory::instance_->mMoney);
             }
         }
     }
@@ -120,9 +120,9 @@ int Battle::ApplySkillChara(ApplyResult* result, const db::Skill* skill, CharaTa
 int Battle::ApplySkillGround(ApplyResult* result, const db::Skill* skill, CharaTask* attacker, atn::Vector3 position,
                              const atn::Vector3& rotation, unsigned int flags) {
     if (attacker != 0) {
-        fn_80040B40(result, skill, &attacker->mStatus, GetEmptyStatus(), flags, &Battle::gNullFactor);
+        ApplySkill(result, skill, &attacker->mStatus, GetEmptyStatus(), flags, &Battle::gNullFactor);
     } else {
-        fn_80040B40(result, skill, GetEmptyStatus(), GetEmptyStatus(), flags, &Battle::gNullFactor);
+        ApplySkill(result, skill, GetEmptyStatus(), GetEmptyStatus(), flags, &Battle::gNullFactor);
     }
     if (skill != 0 && result != 0 && result->IsDamage()) {
         BattleTask::instance_->fn_800FB1BC(attacker, skill, position, rotation, flags, 1,
@@ -132,12 +132,12 @@ int Battle::ApplySkillGround(ApplyResult* result, const db::Skill* skill, CharaT
 }
 
 // 0x8003F1E4
-int fn_8003F1E4(Battle::ApplyResult* result, const db::Item* item, CharaTask* attacker, CharaTask* target,
-                unsigned int flags) {
+int ApplyItem(Battle::ApplyResult* result, const db::Item* item, CharaTask* attacker, CharaTask* target,
+              unsigned int flags) {
     if (attacker != 0) {
-        fn_80040B40(result, item, attacker->GetStatus(), target->GetStatus(), flags, &Battle::gNullFactor);
+        ApplySkill(result, item, attacker->GetStatus(), target->GetStatus(), flags, &Battle::gNullFactor);
     } else {
-        fn_80040B40(result, item, GetEmptyStatus(), target->GetStatus(), flags, &Battle::gNullFactor);
+        ApplySkill(result, item, GetEmptyStatus(), target->GetStatus(), flags, &Battle::gNullFactor);
     }
     if (item != 0 && result != 0 && result->IsDamage() && BattleEffSe::GetLoopEfp(item->mEffectId)) {
         atn::Vector3 position = target->GetPosition();
@@ -156,7 +156,7 @@ int fn_8003F1E4(Battle::ApplyResult* result, const db::Item* item, CharaTask* at
 }
 
 // 0x8003F440
-bool fn_8003F440(const CharaTask* chara, const SkillPack* pack) {
+bool HasEnoughMp(const CharaTask* chara, const SkillPack* pack) {
     float cost = 0.0f;
     bool empty = true;
     for (int i = 0; i < 2; i++) {
@@ -180,7 +180,7 @@ bool fn_8003F440(const CharaTask* chara, const SkillPack* pack) {
 
 // Part of the damage for the attributes. Inlined, the name is descriptive.
 static int CalcAttributeDamage(int damage, const float* values, const CharaStatus* target, int damageOnly) {
-    return (int)(-1.0f * damage * fn_80040588(values, target, damageOnly) * 0.5f);
+    return (int)(-1.0f * damage * GetStrongestResistance(values, target, damageOnly) * 0.5f);
 }
 
 // The attributes that are given by the flags. Inlined, the name is descriptive.
@@ -218,8 +218,8 @@ static float GetHitRate(int num) {
 }
 
 // 0x8003F538
-int fn_8003F538(const db::SkillBase* skill, CharaStatus* attacker, CharaStatus* target, unsigned int flags,
-                const Battle::ApplyFactor* option) {
+int CalcDamage(const db::SkillBase* skill, CharaStatus* attacker, CharaStatus* target, unsigned int flags,
+               const Battle::ApplyFactor* option) {
     int result = 0;
     if (skill != 0) {
         int damage = attacker->mBaseParam.mAtk * skill->mEffect.mAtkRate;
@@ -234,7 +234,7 @@ int fn_8003F538(const db::SkillBase* skill, CharaStatus* attacker, CharaStatus* 
             }
             damage *= ratio;
         }
-        if (!fn_80040994(skill, attacker, target, flags)) {
+        if (!IsAbsorbed(skill, attacker, target, flags)) {
             damage *= GetHitRate(option->mUnk00);
         }
         if ((flags & 0x20000) == 0x20000) {
@@ -285,7 +285,7 @@ int fn_8003F538(const db::SkillBase* skill, CharaStatus* attacker, CharaStatus* 
                 (config.mLvBonusType == 1 && attacker->mOwner->mType == 0 && target->mOwner->mType == 2) ||
                 (config.mLvBonusType == 1 && attacker->mOwner->mType == 3 && target->mOwner->mType == 2)) {
                 int difference = attacker->mBaseParam.mLv - target->fn_80133BD8(0);
-                damage *= Config::Order()->fn_80187CC0(MAX(-5, MIN(5, difference)));
+                damage *= Config::Order()->GetLvBonusDamage(MAX(-5, MIN(5, difference)));
             }
         }
 
@@ -330,7 +330,7 @@ int fn_8003F538(const db::SkillBase* skill, CharaStatus* attacker, CharaStatus* 
             damage *= Config::instance_->mGuard.mDiveDamageRatio;
         }
 
-        if (fn_80040994(skill, attacker, target, flags)) {
+        if (IsAbsorbed(skill, attacker, target, flags)) {
             float rate = -1.0f;
             if (lbl_8087F610 != 0) {
                 rate = -0.1f;
@@ -349,7 +349,7 @@ int fn_8003F538(const db::SkillBase* skill, CharaStatus* attacker, CharaStatus* 
                 damage += CalcAttributeDamage(damage, skill->mAttributes, target, 1);
                 float values[7];
                 memset(values, 0, sizeof(values));
-                fn_80040434(values, attacker, flags);
+                AddWeaponAttributes(values, attacker, flags);
                 damage += CalcAttributeDamage(damage, values, target, 1);
                 memset(values, 0, sizeof(values));
                 AddFlagAttributes(values, flags);
@@ -400,7 +400,7 @@ int fn_8003F538(const db::SkillBase* skill, CharaStatus* attacker, CharaStatus* 
 }
 
 // 0x80040434
-void fn_80040434(float* values, CharaStatus* attacker, unsigned int flags) {
+void AddWeaponAttributes(float* values, CharaStatus* attacker, unsigned int flags) {
     if (attacker->FindWeaponSP(0x3F) != 0) {
         for (unsigned int i = 0; i < attacker->mSPs.size(); i++) {
             const db::wp::SP& sp = attacker->mSPs[i];
@@ -431,7 +431,7 @@ void fn_80040434(float* values, CharaStatus* attacker, unsigned int flags) {
 }
 
 // 0x80040588
-float fn_80040588(const float* values, const CharaStatus* target, int damageOnly) {
+float GetStrongestResistance(const float* values, const CharaStatus* target, int damageOnly) {
     float best = 0.0f;
     int index = -1;
     for (int i = 0; i < 7; i++) {
@@ -457,7 +457,8 @@ float fn_80040588(const float* values, const CharaStatus* target, int damageOnly
 }
 
 // 0x80040664
-int fn_80040664(const db::SkillBase* skill, CharaStatus* attacker, const CharaStatus* target, unsigned int flags) {
+int FindWeakAttribute(const db::SkillBase* skill, CharaStatus* attacker, const CharaStatus* target,
+                      unsigned int flags) {
     if ((flags & 0x100000) == 0x100000) {
         return -1;
     }
@@ -488,7 +489,7 @@ int fn_80040664(const db::SkillBase* skill, CharaStatus* attacker, const CharaSt
     }
     float values[7];
     memcpy(values, skill->mAttributes, sizeof(values));
-    fn_80040434(values, attacker, flags);
+    AddWeaponAttributes(values, attacker, flags);
     float best = 0.0f;
     for (int i = 0; i < 7; i++) {
         float value = values[i] * target->mBaseParam.mAttributeRates[i];
@@ -526,7 +527,7 @@ int fn_800407F4(const db::SkillBase* skill, CharaStatus* attacker, const CharaSt
     }
     float values[7];
     memcpy(values, skill->mAttributes, sizeof(values));
-    fn_80040434(values, attacker, flags);
+    AddWeaponAttributes(values, attacker, flags);
     float best = 0.0f;
     for (int i = 0; i < 7; i++) {
         float value = values[i] * target->mBaseParam.mAttributeRates[i];
@@ -545,7 +546,7 @@ int fn_800407F4(const db::SkillBase* skill, CharaStatus* attacker, const CharaSt
 }
 
 // 0x80040994
-bool fn_80040994(const db::SkillBase* skill, CharaStatus* attacker, const CharaStatus* target, unsigned int flags) {
+bool IsAbsorbed(const db::SkillBase* skill, CharaStatus* attacker, const CharaStatus* target, unsigned int flags) {
     bool absorbed = false;
     bool other = false;
     if ((flags & 0x800000) == 0x800000) {
@@ -594,19 +595,19 @@ bool fn_80040994(const db::SkillBase* skill, CharaStatus* attacker, const CharaS
     memcpy(skillValues, skill->mAttributes, sizeof(skillValues));
     float values[7];
     memcpy(values, skillValues, sizeof(values));
-    fn_80040434(values, attacker, flags);
+    AddWeaponAttributes(values, attacker, flags);
     return CalcAttributeDamage(10, values, target, 0) < 0;
 }
 
 // 0x80040B40
-int fn_80040B40(Battle::ApplyResult* result, const db::SkillBase* skill, CharaStatus* attacker, CharaStatus* target,
-                unsigned int flags, const Battle::ApplyFactor* option) {
-    return fn_80040B44(result, skill, attacker, target, flags, option);
+int ApplySkill(Battle::ApplyResult* result, const db::SkillBase* skill, CharaStatus* attacker, CharaStatus* target,
+               unsigned int flags, const Battle::ApplyFactor* option) {
+    return ApplySkillMain(result, skill, attacker, target, flags, option);
 }
 
 // 0x80040B44
-int fn_80040B44(Battle::ApplyResult* result, const db::SkillBase* skill, CharaStatus* attacker, CharaStatus* target,
-                unsigned int flags, const Battle::ApplyFactor* option) {
+int ApplySkillMain(Battle::ApplyResult* result, const db::SkillBase* skill, CharaStatus* attacker, CharaStatus* target,
+                   unsigned int flags, const Battle::ApplyFactor* option) {
     result->mKind = 0;
     result->mAmount = 0;
     result->mUnk08 = 0;
@@ -694,10 +695,10 @@ int fn_80040B44(Battle::ApplyResult* result, const db::SkillBase* skill, CharaSt
         int level = 0;
         if (skill->mEffect.mUnk10 != 0) {
             level = MIN(skill->mEffect.mUnk10, target->mBaseParam.mLv - 1);
-            target->fn_80133B30(target->mLevelOffset - level);
+            target->SetLevelOffset(target->mLevelOffset - level);
         }
-        int damage = fn_8003F538(skill, attacker, target, flags, option);
-        result->mUnk14 = fn_80040664(skill, attacker, target, flags);
+        int damage = CalcDamage(skill, attacker, target, flags, option);
+        result->mUnk14 = FindWeakAttribute(skill, attacker, target, flags);
         result->mUnk18 = fn_800407F4(skill, attacker, target, flags);
         // In the network game only the console that controls the target changes its HP.
         unsigned int own = 1;
@@ -740,7 +741,7 @@ int fn_80040B44(Battle::ApplyResult* result, const db::SkillBase* skill, CharaSt
 
         float values[7];
         memcpy(values, skill->mAttributes, sizeof(values));
-        fn_80040434(values, attacker, flags);
+        AddWeaponAttributes(values, attacker, flags);
         AddFlagAttributes(values, flags);
         int effect = CalcAttributeDamage(4, values, target, 0);
         if ((flags & 0x100000) == 0x100000) {
@@ -776,7 +777,7 @@ int fn_80040B44(Battle::ApplyResult* result, const db::SkillBase* skill, CharaSt
 }
 
 // 0x800413EC
-int fn_800413EC(int kind, const CharaTask* attacker, const CharaTask* target) {
+int GetPlayerAttackBonus(int kind, const CharaTask* attacker, const CharaTask* target) {
     int result = 0;
     unsigned int type = attacker->mParam->mArmsType;
     float levelRate = 0.1f * (attacker->mStatus.mBaseParam.mLv - target->mStatus.fn_80133BD8(0));
@@ -811,7 +812,7 @@ int fn_800413EC(int kind, const CharaTask* attacker, const CharaTask* target) {
         atn::ColliList* list = lbl_8087EE98;
         if (list->FindSegmentHit(0, start, start + direction * (target->GetCollisionRadius() + 8.0f),
                                  target->GetColliMask() | 0x80000000, 0, 0)) {
-            front = attacker->fn_80156120(target);
+            front = attacker->IsInFront(target);
             rate += target->mBoss == 1 || lbl_8087F610 != 0 ? 0.05f : 0.3f;
         }
     }
@@ -821,8 +822,8 @@ int fn_800413EC(int kind, const CharaTask* attacker, const CharaTask* target) {
             if (type <= 1) {
                 if (front) {
                     result = 4;
-                } else if (attacker->fn_80156120(target)) {
-                    if (target->fn_8016ADF4(attacker) && rand() % 3 == 0 && lbl_8087F610 == 0) {
+                } else if (attacker->IsInFront(target)) {
+                    if (target->CanSwap(attacker) && rand() % 3 == 0 && lbl_8087F610 == 0) {
                         result = 5;
                     } else {
                         result = 2;
@@ -849,7 +850,7 @@ int fn_800413EC(int kind, const CharaTask* attacker, const CharaTask* target) {
 }
 
 // 0x800417E8
-int fn_800417E8(int kind, const CharaTask* attacker, const CharaTask* target) {
+int GetEnemyAttackBonus(int kind, const CharaTask* attacker, const CharaTask* target) {
     int bonus = attacker->GetOverrideAttackBonus(kind, target);
     if (bonus >= 0) {
         return bonus;
@@ -898,13 +899,13 @@ int fn_800417E8(int kind, const CharaTask* attacker, const CharaTask* target) {
 }
 
 // 0x80041A28
-int fn_80041A28(int kind, const CharaTask* attacker, const CharaTask* target) {
+int GetAttackBonus(int kind, const CharaTask* attacker, const CharaTask* target) {
     if (target == 0) {
         return 0;
     }
     if (attacker->mType == 0) {
-        return fn_800413EC(kind, attacker, target);
+        return GetPlayerAttackBonus(kind, attacker, target);
     } else {
-        return fn_800417E8(kind, attacker, target);
+        return GetEnemyAttackBonus(kind, attacker, target);
     }
 }

@@ -33,9 +33,9 @@ inline atn::Vector3 CharaPointMove::GetPointPosition(int no) const {
         } else {
             side = side.GetNormalize();
         }
-        return scene->fn_803C1338(no, side);
+        return scene->GetRandomMovePosition(no, side);
     }
-    return scene->fn_803C11A4(no);
+    return scene->GetRandomMovePosition(no);
 }
 
 CharaPointMove::CharaPointMove()
@@ -70,7 +70,7 @@ void CharaPointMove::Reset() {
     mUnk2C = 0;
 }
 
-bool CharaPointMove::fn_80125474() const {
+bool CharaPointMove::IsValid() const {
     GameScene* scene = GetCurrentScene();
     if (scene == 0) {
         return false;
@@ -99,17 +99,17 @@ int CharaPointMove::Start() {
     if (mOwner->CheckFlag(0x20)) {
         mUnk48 |= 0x10;
     }
-    if (fn_80125474()) {
+    if (IsValid()) {
         if (mOwner->mHide) {
-            mOwner->fn_801539E0();
+            mOwner->EndHide();
         }
         if (mOwner->mCrouch) {
             mOwner->SetCrouch(0);
         }
         GameScene* scene = GetCurrentScene();
         mUnk44 = mUnk40;
-        if (!HasFlag(0x40) && fn_80128CF8()) {
-            fn_80129144();
+        if (!HasFlag(0x40) && CanGoStraight()) {
+            GoToDestination();
         } else {
             switch (mUnk40) {
             case 0:
@@ -175,7 +175,7 @@ int CharaPointMove::Start() {
             }
             mUnk58 = mUnk4C - mOwner->GetPosition();
         }
-        mUnk70 = fn_80129670(mNow, mNext);
+        mUnk70 = FindSection(mNow, mNext);
         return 1;
     }
     mUnk2C = 1;
@@ -183,7 +183,7 @@ int CharaPointMove::Start() {
 }
 
 void CharaPointMove::Update() {
-    if (!fn_80125474()) {
+    if (!IsValid()) {
         Stop(0, 0, 0);
         return;
     }
@@ -204,8 +204,8 @@ void CharaPointMove::Update() {
         }
         if (mUnk58.GetSquareLength() < 100.0f) {
             mUnk90 = 0;
-            if (mNext == mDest || fn_80128CF8()) {
-                fn_80129144();
+            if (mNext == mDest || CanGoStraight()) {
+                GoToDestination();
             } else {
                 mNow = mNext;
                 mNext = scene->mUnkA0[mNext - 1].fn_803CD958(mDest - 1);
@@ -226,11 +226,11 @@ void CharaPointMove::Update() {
             }
         } else if (mUnk44 == 5) {
             if ((mOwner->GetPosition() - mUnk30).GetSquareLength() < mUnk28 * mUnk28) {
-                fn_80129144();
+                GoToDestination();
             }
         } else if (mUnk44 == 6) {
             if ((mOwner->GetPosition() - mTarget->GetPosition()).GetSquareLength() < mUnk28 * mUnk28) {
-                fn_80129144();
+                GoToDestination();
             }
         }
         break;
@@ -240,8 +240,8 @@ void CharaPointMove::Update() {
             (fabsf(mUnk58.y) < 10.0f &&
              mUnk58.GetSquareLengthXZ() < mOwner->GetCollisionRadius() * 1.5f * mOwner->GetCollisionRadius() * 1.5f)) {
             GameScene::HideWall wall;
-            if (GameTask::instance_->fn_8036DAF4(&wall, mOwner, 0, mHide)) {
-                mOwner->fn_80153698(wall, 0);
+            if (GameTask::instance_->FindHideWall(&wall, mOwner, 0, mHide)) {
+                mOwner->StartHide(wall, 0);
                 if (mUnk1C == 3) {
                     Stop(1, 0, 0);
                 } else {
@@ -310,7 +310,7 @@ void CharaPointMove::Update() {
         if ((mOwner->GetPosition() - mTarget->GetPosition()).GetSquareLength() >= mUnk28 * mUnk28 * 1.2f * 1.2f) {
             int no = scene->FindMovePoint(mTarget->GetPosition(), mOwner->GetColliMask(), 0, mMovePointType, -1.0f, 1);
             if (no != mDest) {
-                fn_80128090();
+                Restart();
             }
         }
         break;
@@ -326,11 +326,11 @@ void CharaPointMove::Update() {
         }
         break;
     }
-    mUnk70 = fn_80129670(mNow, mNext);
+    mUnk70 = FindSection(mNow, mNext);
     if (!HasFlag(0x20)) {
         if ((mUnk64 - mOwner->GetPosition()).GetSquareLength() < mOwner->mVelocity.GetSquareLength() * 0.25f) {
             if (++mUnk98 > 30) {
-                fn_80128090();
+                Restart();
             }
         } else {
             mUnk98 = 0;
@@ -339,7 +339,7 @@ void CharaPointMove::Update() {
     mUnk64 = mOwner->GetPosition();
 }
 
-float CharaPointMove::fn_801279E8() const {
+float CharaPointMove::GetDistance() const {
     switch (mUnk40) {
     case 0:
         if (mUnk44 == 4) {
@@ -385,7 +385,7 @@ void CharaPointMove::Stop(int a, int b, int c) {
     }
 }
 
-bool CharaPointMove::fn_80127EF4() {
+bool CharaPointMove::StopUnlessKept() {
     bool isStopped = !HasFlag(1);
     if (isStopped) {
         Stop(0, 0, 0);
@@ -394,13 +394,13 @@ bool CharaPointMove::fn_80127EF4() {
     return false;
 }
 
-void CharaPointMove::fn_80128090() {
+void CharaPointMove::Restart() {
     switch (mUnk44) {
     case 0:
         SetPoint(mDest, mOwner->GetPosition(), mUnk48);
         break;
     case 1:
-        fn_801286F0(mHide, mOwner->GetPosition(), mUnk48);
+        StartHidePoint(mHide, mOwner->GetPosition(), mUnk48);
         break;
     case 2:
         return;
@@ -450,13 +450,13 @@ void CharaPointMove::SetPoint(int no, const atn::Vector3& position, int flags) {
     }
 }
 
-void CharaPointMove::fn_801286F0(int no, const atn::Vector3& position, int flags) {
+void CharaPointMove::StartHidePoint(int no, const atn::Vector3& position, int flags) {
     GameScene* scene = GetCurrentScene();
     if (scene != 0 && no > 0) {
         Reset();
         atn::Vector3 hidePosition;
         int unk;
-        int isFound = AIManager::Instance()->fn_80019E88(&hidePosition, &unk, no, 0);
+        int isFound = AIManager::Instance()->GetHidePosition(&hidePosition, &unk, no, 0);
         if (isFound) {
             int point = scene->FindMovePoint(scene->mHidePointList[no - 1].mPosition, mOwner->GetColliMask(), 0, mMovePointType, -1.0f, 1);
             SetPoint(point, position, flags);
@@ -540,7 +540,7 @@ void CharaPointMove::fn_80128C08(CharaTask* target, const atn::Vector3& position
     mUnk9C = a;
 }
 
-bool CharaPointMove::fn_80128CF8() const {
+bool CharaPointMove::CanGoStraight() const {
     if (Config::instance_->mUnk060 == 0) {
         return false;
     }
@@ -591,7 +591,7 @@ bool CharaPointMove::fn_80128CF8() const {
     return true;
 }
 
-void CharaPointMove::fn_80129144() {
+void CharaPointMove::GoToDestination() {
     GameScene* scene = GetCurrentScene();
     switch (mUnk44) {
     case 1:
@@ -632,7 +632,7 @@ void CharaPointMove::fn_80129144() {
     mUnk94 = 0;
 }
 
-CharaPointMove::Section CharaPointMove::fn_80129670(int start, int end) {
+CharaPointMove::Section CharaPointMove::FindSection(int start, int end) {
     GameScene* scene = GetCurrentScene();
     Section section;
     if (start > 0 && end > 0 && start != end) {

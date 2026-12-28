@@ -23,7 +23,7 @@ class Em101LittleZesya : public EnemyTask {
 public:
     // Action that starts after a number of frames, sizeof 0x14 (copied as a whole at 0x8025FD54).
     struct Reservation {
-        int mAction;             // +0x00, 0: fn_8025F07C, 1: fn_8025F45C, 2: fn_8025E008
+        int mAction;             // +0x00, 0: StartAction8, 1: StartHighJump, 2: StartWarpToPoint
         int mFrame;              // +0x04, frames left
         atn::Vector3 mPosition;  // +0x08
     };
@@ -37,25 +37,25 @@ public:
     virtual void DamagedSub(AttackInfo& info);      // slot 14 0x8025F8C8
 
     // Methods, by address. Real names are not known.
-    void fn_8025CFF4();  // reads the parameter file
-    void fn_8025D6D0();  // keeps position and rotation, stops the actions
-    void fn_8025D704();  // starts the actions again
-    void fn_8025D7B0();  // runs the current action
-    void fn_8025D90C();  // selects the next action
-    void fn_8025DE54();  // waiting
-    void fn_8025DE7C();  // action mode 1: attack
-    void fn_8025E008();  // starts the warp to mUnk14BC
-    void fn_8025E100();  // action mode 11: warp, appears for the next action
-    void fn_8025E748();  // action mode 9: slash after the warp
-    void fn_8025E834();  // action mode 12: appears at mUnk14BC
-    void fn_8025E930();  // action mode 13: recovers
-    void fn_8025E9E4();  // action mode 14: light swords
-    void fn_8025EAE4();  // throws a light sword for every player
-    void fn_8025F07C();  // starts action mode 8: warp to mHighJumpAttackGoal
-    void fn_8025F35C();  // action mode 8
-    void fn_8025F45C();  // starts action mode 10: high jump attack
-    void fn_8025F754();  // action mode 10
-    void fn_8025FE30(const Reservation& reservation);  // starts an action later
+    void ReadParameter();  // 0x8025CFF4, name descriptive: reads the parameter file
+    void PauseAction();  // 0x8025D6D0, name descriptive: keeps position and rotation, stops the actions
+    void RestartAction();  // 0x8025D704, name descriptive: starts the actions again
+    void UpdateAction();  // 0x8025D7B0, name descriptive: runs the current action
+    void SelectAction();  // 0x8025D90C, name descriptive: selects the next action
+    void UpdateWait();   // 0x8025DE54, name descriptive: waiting
+    void UpdateAttack();  // 0x8025DE7C, name descriptive: action mode 1: attack
+    void StartWarpToPoint();  // 0x8025E008, name descriptive: starts the warp to mUnk14BC
+    void UpdateWarp();   // 0x8025E100, name descriptive: action mode 11: warp, appears for the next action
+    void UpdateWarpSlash();  // 0x8025E748, name descriptive: action mode 9: slash after the warp
+    void UpdateAppear();  // 0x8025E834, name descriptive: action mode 12: appears at mUnk14BC
+    void UpdateRecover();  // 0x8025E930, name descriptive: action mode 13: recovers
+    void UpdateLightSword();  // 0x8025E9E4, name descriptive: action mode 14: light swords
+    void ShootLightSwords();  // 0x8025EAE4, name descriptive: throws a light sword for every player
+    void StartAction8();  // 0x8025F07C, name descriptive: starts action mode 8: warp to mHighJumpAttackGoal
+    void UpdateAction8();  // 0x8025F35C, name descriptive: action mode 8
+    void StartHighJump();  // 0x8025F45C, name descriptive: starts action mode 10: high jump attack
+    void UpdateHighJumpAttack();  // 0x8025F754, name descriptive: action mode 10
+    void ReserveAction(const Reservation& reservation);  // 0x8025FE30, name descriptive: starts an action later
 
     // Inlined at 0x80256D04; the name is unknown.
     bool IsUnk9() const { return mActionMode == 9 && mActionState == 1; }

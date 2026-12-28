@@ -38,7 +38,7 @@ CharaSightControl::CharaSightControl()
 CharaSightControl::~CharaSightControl() {}
 
 // 0x801298EC
-void CharaSightControl::fn_801298EC(CharaTask* owner) {
+void CharaSightControl::Init(CharaTask* owner) {
     mOwner = owner;
     mUnk30 = owner->mModel.GetNodeNoByName("neck", 0);
 }
@@ -82,7 +82,7 @@ void CharaSightControl::ClearTarget(float speed) {
 }
 
 // 0x80129A6C
-void CharaSightControl::fn_80129A6C() {
+void CharaSightControl::Update() {
     atn::Vector3 targetRot(0.0f, 0.0f, 0.0f);
     atn::Vector3 maxAngle(mUnk24);
 
@@ -216,7 +216,7 @@ void CharaSightControl::fn_80129A6C() {
 }
 
 // 0x8012A288
-int CharaSightControl::fn_8012A288(atn::Matrix3x4* matrix, const atn::NodeChunk& node) {
+int CharaSightControl::TurnNode(atn::Matrix3x4* matrix, const atn::NodeChunk& node) {
     if (mUnk34 != 0) {
         if (strcmp(node.mName, "head") == 0) {
             atn::Matrix3x4 m(*matrix);
@@ -317,26 +317,26 @@ void CharaSightControl::ClearEyeTarget(float speed) {
 }
 
 // 0x8012AC64
-void CharaSightControl::fn_8012AC64(void* listener, void* value) {
+void CharaSightControl::OnChangeMindows(void* listener, void* value) {
     CharaSightControl* self = (CharaSightControl*)listener;
     float speed = self->mSpeed;
     float eyeSpeed = self->mEyeSpeed;
     self->mSpeed = 1.0f;
     self->mEyeSpeed = 1.0f;
-    self->fn_80129A6C();
+    self->Update();
     self->mOwner->mModel.CalcMatrixStack(0);
     self->mSpeed = speed;
     self->mEyeSpeed = eyeSpeed;
 }
 
 // 0x8012AD20
-void CharaSightControl::fn_8012AD20(atn::MindowsFolder* folder) {
+void CharaSightControl::SetMindows(atn::MindowsFolder* folder) {
     atn::MindowsFolder* sightFolder = folder->AddFolder("Sight");
-    sightFolder->AddInt("type", &mType, 0, 3, 1, fn_8012AC64, this);
-    sightFolder->AddVector3("offset", &mOffset, -100000.0f, 100000.0f, 1.0f, fn_8012AC64, this);
+    sightFolder->AddInt("type", &mType, 0, 3, 1, OnChangeMindows, this);
+    sightFolder->AddVector3("offset", &mOffset, -100000.0f, 100000.0f, 1.0f, OnChangeMindows, this);
     sightFolder->AddFloat("speed", &mSpeed, 0.0f, 1.0f, 0.1f, 0, 0);
-    sightFolder->AddInt("eyeType", &mEyeType, 0, 3, 1, fn_8012AC64, this);
-    sightFolder->AddVector3("eyeOffset", &mEyeOffset, -100000.0f, 100000.0f, 1.0f, fn_8012AC64,
+    sightFolder->AddInt("eyeType", &mEyeType, 0, 3, 1, OnChangeMindows, this);
+    sightFolder->AddVector3("eyeOffset", &mEyeOffset, -100000.0f, 100000.0f, 1.0f, OnChangeMindows,
                             this);
     sightFolder->AddFloat("eyeSpeed", &mEyeSpeed, 0.0f, 1.0f, 0.1f, 0, 0);
 }

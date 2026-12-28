@@ -110,7 +110,7 @@ void NewCampPartsGmk::VFunc08() {
     atn::EffectManager::instance_->GroupClear(this, 1, 0);
 }
 
-void NewCampPartsGmk::fn_80512C94(int pageNo) {
+void NewCampPartsGmk::StartPageEffects(int pageNo) {
     atn::EffectManager::instance_->GroupClear(this, 1, 0);
     atn::EffectManager::GetInstance()->mDirector.mUnk70 = 1;
     atn::EffectManager::instance_->SetUnkB8(6);
@@ -123,12 +123,12 @@ void NewCampPartsGmk::fn_80512C94(int pageNo) {
         atn::DirectionToRotation(dir);
         atn::EffectManager::instance_->PlayEfp(mEfps[0], mBackParts[pageNo].mBaseMatrix.GetTranslation(), dir, 1.0f);
     }
-    atn::EffectManager::instance_->fn_8023A108(this, 1, 30);
+    atn::EffectManager::instance_->GroupSkip(this, 1, 30);
     atn::EffectManager::instance_->SetUnkB8(0);
     atn::EffectManager::instance_->mDirector.mUnk70 = 0;
 }
 
-void NewCampPartsGmk::fn_80513024(int backType, int pageNo) {
+void NewCampPartsGmk::StartBack(int backType, int pageNo) {
     if (backType == 0) {
         UnkD4* parts = mBackParts.get();
         if (parts[11].mLocator != 0) {
@@ -149,7 +149,7 @@ void NewCampPartsGmk::fn_80513024(int backType, int pageNo) {
         atn::RenderConfig::instance_->SetClearColor(sUnk807C8FF0[backType]);
     }
     if (mCampTask->mBackType == 0 || mCampTask->mBackType == 1) {
-        fn_80512C94(pageNo);
+        StartPageEffects(pageNo);
     } else {
         atn::EffectManager::instance_->GroupClear(this, 1, 0);
     }

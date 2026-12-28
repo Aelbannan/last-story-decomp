@@ -170,7 +170,7 @@ inline void Em206CocoonMp::StartRage() {
     mModel.SetMotion(0, 0x142, 0.0f, 0, 0, 0.025f, 1);
     ApplyRage();
     if (lbl_8087F610 != 0) {
-        lbl_8087F610->fn_804DA490(5);
+        lbl_8087F610->ShowNotice(5);
     }
     if (GameBgm::instance_ != 0) {
         GameBgm::instance_->ChangeBgm(0x8B8, 1.0f, 15, 1, 0);
@@ -187,7 +187,7 @@ inline void Em206CocoonMp::StartRoll() {
     mModel.SetMotionSpeed(0, -2.0f);
     mModel.mMotionSets[0].mFrame = mModel.GetMotionEndFrame(0);
     if (lbl_8087F610 != 0) {
-        lbl_8087F610->fn_804DA490(2);
+        lbl_8087F610->ShowNotice(2);
     }
 }
 
@@ -237,7 +237,7 @@ inline void Em206CocoonMp::StartRollEnd() {
     mModel.SetMotion(0, 0x165, 0.0f, 0, 0, 0.025f, 1);
     mModel.SetMotionSpeed(0, 1.0f);
     if (lbl_8087F610 != 0) {
-        lbl_8087F610->fn_804DA490(2);
+        lbl_8087F610->ShowNotice(2);
     }
 }
 
@@ -302,7 +302,7 @@ void Em206CocoonMp::LoopExecute() {
     }
     fn_8014C540();
     Update();
-    fn_802BDA04();
+    UpdateMaterialColor();
 }
 
 void Em206CocoonMp::Damaged(AttackInfo& info, int a) {
@@ -321,7 +321,7 @@ void Em206CocoonMp::Damaged(AttackInfo& info, int a) {
     if (mUnk14F0 != 0 && mActionMode == 15) {
         info.mUnk0C &= ~8;
     }
-    fn_80151448(info);
+    ApplyDamage(info);
     if (!mRemote) {
         DamagedSub(info);
     } else {
@@ -385,7 +385,7 @@ void Em206CocoonMp::SetActionMode(int mode) {
     default:
         EndAction();
         if (mCtrlMode != 6) {
-            fn_802BD480();
+            SelectAction();
         }
         break;
     }
@@ -407,40 +407,40 @@ void Em206CocoonMp::vfunc63() {
     if (mAIData.mTarget != 0) {
         switch (mActionMode) {
         case 6:
-            fn_802BE0FC();
+            UpdateAction6();
             break;
         case 8:
-            fn_802BE180();
+            UpdateAction8();
             break;
         case 9:
-            fn_802BE2A0();
+            UpdateAction9();
             break;
         case 10:
-            fn_802BE7EC();
+            UpdateAction10();
             break;
         case 11:
-            fn_802BE9C8();
+            UpdateAction11();
             break;
         case 12:
-            fn_802BEAEC();
+            UpdateAction12();
             break;
         case 13:
-            fn_802BEE44();
+            UpdateAction13();
             break;
         case 14:
-            fn_802BF5C0();
+            UpdateAction14();
             break;
         case 15:
-            fn_802C0058();
+            UpdateAction15();
             break;
         case 16:
-            fn_802C0458();
+            UpdateAction16();
             break;
         case 17:
-            fn_802C06B4();
+            UpdateAction17();
             break;
         case 18:
-            fn_802C0738();
+            UpdateAction18();
             break;
         case 2:
             vfunc57();
@@ -449,7 +449,7 @@ void Em206CocoonMp::vfunc63() {
         default:
             fn_802BDFA0();
             if (mCtrlMode != 6) {
-                fn_802BD480();
+                SelectAction();
             }
             break;
         }
@@ -536,7 +536,7 @@ void Em206CocoonMp::UpdateDamageSphere() {
     }
 }
 
-void Em206CocoonMp::fn_802BC4EC(float power, const atn::Vector3& rotation, float speed) {
+void Em206CocoonMp::TurnAndMove(float power, const atn::Vector3& rotation, float speed) {
     atn::Vector3 position = mPosition;
     atn::Vector3 newRotation = mRotation;
     mUnk14E8 = 0;
@@ -647,7 +647,7 @@ void Em206CocoonMp::UpdateCollision() {
     mHateLineRadius = 13.0f;
 }
 
-void Em206CocoonMp::fn_802BD118() {
+void Em206CocoonMp::MoveToTarget() {
     float power = 0.0f;
     float speed = 1.0f;
     atn::Vector3 rotation = mRotation;
@@ -667,10 +667,10 @@ void Em206CocoonMp::fn_802BD118() {
         fn_8013A258();
         return;
     }
-    fn_802BC4EC(power, rotation, mMoveSpeed * speed);
+    TurnAndMove(power, rotation, mMoveSpeed * speed);
 }
 
-void Em206CocoonMp::fn_802BD480() {
+void Em206CocoonMp::SelectAction() {
     if (mAIData.mTarget == 0) {
         return;
     }
@@ -707,7 +707,7 @@ void Em206CocoonMp::fn_802BD480() {
     }
 }
 
-void Em206CocoonMp::fn_802BDA04() {
+void Em206CocoonMp::UpdateMaterialColor() {
     float body;
     float rightArm;
     float leftArm;
@@ -797,7 +797,7 @@ void Em206CocoonMp::fn_802BDFA0() {
         SetControlMode(3);
         MoveToChara(mAIData.mTarget, -1.0f, 0);
     }
-    fn_802BD118();
+    MoveToTarget();
 }
 
 void Em206CocoonMp::vfunc57() {
@@ -811,13 +811,13 @@ void Em206CocoonMp::vfunc57() {
     }
 }
 
-void Em206CocoonMp::fn_802BE0FC() {
+void Em206CocoonMp::UpdateAction6() {
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
         EndAction();
     }
 }
 
-void Em206CocoonMp::fn_802BE180() {
+void Em206CocoonMp::UpdateAction8() {
     mModel.SetMotionSpeed(0, mStatus.GetMotionSpeedRate());
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
         EndAction();
@@ -832,7 +832,7 @@ void Em206CocoonMp::fn_802BE180() {
     }
 }
 
-void Em206CocoonMp::fn_802BE2A0() {
+void Em206CocoonMp::UpdateAction9() {
     mModel.SetMotionSpeed(0, mStatus.GetMotionSpeedRate());
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
         EndAction();
@@ -849,11 +849,11 @@ void Em206CocoonMp::fn_802BE2A0() {
             CalcBaseMatrix();
             BattleTask::instance_->Attack(this, skill, mHitId, 0.0f, 30, -1);
         }
-        fn_802BC4EC(1.0f, atn::GetRotationFromDirection(front), 1.5f * (3.75f * time));
+        TurnAndMove(1.0f, atn::GetRotationFromDirection(front), 1.5f * (3.75f * time));
     }
 }
 
-void Em206CocoonMp::fn_802BE7EC() {
+void Em206CocoonMp::UpdateAction10() {
     if (mActionState == 0) {
         if (mModel.GetMotionFrame(0) >= 104.0f) {
             mActionState = 1;
@@ -868,7 +868,7 @@ void Em206CocoonMp::fn_802BE7EC() {
     }
 }
 
-void Em206CocoonMp::fn_802BE9C8() {
+void Em206CocoonMp::UpdateAction11() {
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
         EndAction();
     }
@@ -882,7 +882,7 @@ void Em206CocoonMp::fn_802BE9C8() {
     }
 }
 
-void Em206CocoonMp::fn_802BEAEC() {
+void Em206CocoonMp::UpdateAction12() {
     if (mModel.mMotionSets[0].mMotionNo == 0x169) {
         if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
             StartDash();
@@ -893,7 +893,7 @@ void Em206CocoonMp::fn_802BEAEC() {
     }
 }
 
-void Em206CocoonMp::fn_802BEE44() {
+void Em206CocoonMp::UpdateAction13() {
     atn::Vector3 dashRotation = atn::GetRotationFromDirection(mUnk14F8);
     atn::Vector3 position = mPosition;
     atn::Vector3 rotation = mRotation;
@@ -937,7 +937,7 @@ void Em206CocoonMp::fn_802BEE44() {
         move.y = -6.0f;
     }
     atn::ColliEntry entry;
-    atn::Sphere shape = fn_80176548(position);
+    atn::Sphere shape = GetColliSphere(position);
     unsigned int mask = 0x80000000;
     mask |= GetColliMask();
     lbl_8087EE98->FindSphereHit(&entry, shape.mCenter, move, shape.mRadius, mask, &mColliCapsule, 0);
@@ -968,7 +968,7 @@ void Em206CocoonMp::fn_802BEE44() {
     }
 }
 
-void Em206CocoonMp::fn_802BF5C0() {
+void Em206CocoonMp::UpdateAction14() {
     atn::Vector3 direction = mAIData.mTarget->mPosition - mPosition;
     direction.y = 0.0f;
     if (direction.GetSquareLength() < 0.0001f) {
@@ -1034,7 +1034,7 @@ void Em206CocoonMp::fn_802BF5C0() {
     }
     atn::Vector3 oldPosition = position;
     atn::ColliEntry entry;
-    atn::Sphere shape = fn_80176548(position);
+    atn::Sphere shape = GetColliSphere(position);
     unsigned int mask = 0x80000000;
     mask |= GetColliMask();
     lbl_8087EE98->FindSphereHit(&entry, shape.mCenter, move, shape.mRadius, mask, &mColliCapsule, 0);
@@ -1055,7 +1055,7 @@ void Em206CocoonMp::fn_802BF5C0() {
     }
 }
 
-void Em206CocoonMp::fn_802C0058() {
+void Em206CocoonMp::UpdateAction15() {
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
         mStatus.ClearCondition(0x4000);
         BattleTask::instance_->fn_80107A68(&mModel);
@@ -1067,7 +1067,7 @@ void Em206CocoonMp::fn_802C0058() {
     }
 }
 
-void Em206CocoonMp::fn_802C0458() {
+void Em206CocoonMp::UpdateAction16() {
     if (mModel.mMotionSets[0].mMotionNo == 0x168) {
         float rate = MIN(1.0f, mModel.GetMotionFrame(0) / 22.0f);
         mPosition = atn::Lerp(mMoveStart, mMoveEnd, rate);
@@ -1086,13 +1086,13 @@ void Em206CocoonMp::fn_802C0458() {
     }
 }
 
-void Em206CocoonMp::fn_802C06B4() {
+void Em206CocoonMp::UpdateAction17() {
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
         EndAction();
     }
 }
 
-void Em206CocoonMp::fn_802C0738() {
+void Em206CocoonMp::UpdateAction18() {
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
         EndAction();
     }
@@ -1128,10 +1128,10 @@ void Em206CocoonMp::SetSyncState(const SyncState* state) {
     if (lbl_8087F610 != 0) {
         if ((cocoonState->mActionMode == 12 && mActionMode != 12) ||
             (cocoonState->mActionMode == 17 && mActionMode != 17)) {
-            lbl_8087F610->fn_804DA490(2);
+            lbl_8087F610->ShowNotice(2);
         }
         if (cocoonState->mUnk0D != 0 && mUnk1908 == 0) {
-            lbl_8087F610->fn_804DA490(5);
+            lbl_8087F610->ShowNotice(5);
             ApplyRage();
             if (GameBgm::instance_ != 0) {
                 GameBgm::instance_->ChangeBgm(0x8B8, 1.0f, 15, 1, 0);

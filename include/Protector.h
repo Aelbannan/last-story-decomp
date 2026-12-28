@@ -35,13 +35,13 @@ public:
                      atn::SimpleVector<atn::CompositeIntensityTintMulti::Result*>& textures) const;  // 0x80563A64
     int IsLoading();                                        // 0x80564060
     void ResetEditParam(int slot, CostumeEditParam* editParam);  // 0x805657D0
-    void fn_805659B8();                                     // 0x805659B8: shows the right parts again
-    void fn_80565B9C();                                     // 0x80565B9C: moves the model with the owner
-    void fn_80565F38();                                     // 0x80565F38: draws the model
+    void RestoreParts();                                    // 0x805659B8, name descriptive: shows the right parts again
+    void UpdateModel();                                     // 0x80565B9C, name descriptive: moves the model with the owner
+    void DrawModel();                                       // 0x80565F38, name descriptive: draws the model
     void CreateMatrixMap();                                 // 0x80566014
-    void fn_8056639C(int a);                                // 0x8056639C: ends the effect
-    void fn_805663FC();                                     // 0x805663FC: no shadow
-    void fn_8056640C();                                     // 0x8056640C: shadow
+    void StopEffect(int a);                                 // 0x8056639C, name descriptive: ends the effect
+    void DisableShadow();                                   // 0x805663FC, name descriptive: no shadow
+    void EnableShadow();                                    // 0x8056640C, name descriptive: shadow
 
     // Inlined in 0x8038B148, the names are descriptive.
     void SetParam(const EquipParam* param) { mParam = param; }  // 0x804D63FC
@@ -50,12 +50,12 @@ public:
     int GetKind() const { return GetNumber() % 1000 / 10; }
 
 private:
-    void fn_80564194();  // 0x80564194: loads the file for the parts and colours
-    void fn_80564344();  // 0x80564344: loads the model
-    void fn_80565068();  // 0x80565068: the lines of the file that change the loaded model
-    void fn_8056542C();  // 0x8056542C: hides materials of the armor
-    void fn_8056556C();  // 0x8056556C: hides materials and parts of the owner
-    void fn_805660E0();  // 0x805660E0: starts the effect of the armor
+    void LoadEditDatabase();  // 0x80564194, name descriptive: loads the file for the parts and colours
+    void LoadModel();    // 0x80564344, name descriptive: loads the model
+    void ReadModelOptions();  // 0x80565068, name descriptive: the lines of the file that change the loaded model
+    void HideArmorMaterials();  // 0x8056542C, name descriptive: hides materials of the armor
+    void HideOwnerParts();  // 0x8056556C, name descriptive: hides materials and parts of the owner
+    void StartEffect();  // 0x805660E0, name descriptive: starts the effect of the armor
     void ResetOptions();  // sets mOptions
     void UpdateParts();   // shows the parts of mOptions
 

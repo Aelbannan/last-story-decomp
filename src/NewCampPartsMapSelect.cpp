@@ -144,7 +144,7 @@ NewCampPartsMapSelect::NewCampPartsMapSelect(NewCampTask* parent)
     mBackNum = 6;
     if (mBackNum > 0) {
         mBackParts.reset(new (MEMORY_TAG_1, "", "", 0) LayoutPart[mBackNum]);
-        fn_8050FB3C(mBackNum, mBackParts.get(), sBackNames, 1, 0);
+        CreateParts(mBackNum, mBackParts.get(), sBackNames, 1, 0);
     }
 
     mUiCursor = atn::D2A_Task::SetTask(this, "/data/d2anime/ui_cursor.d2a", 0);
@@ -224,7 +224,7 @@ int NewCampPartsMapSelect::VFunc17() {
         return 1;
     }
     if (!mIsPartsCreated) {
-        fn_80520638();
+        ReadBackParameter();
         mIsPartsCreated = true;
         int num = mMapParams.size();
         mPartNum = num;
@@ -276,8 +276,8 @@ int NewCampPartsMapSelect::VFunc17() {
 }
 
 void NewCampPartsMapSelect::VFunc05(MapTask* map) {
-    fn_8050FD3C(map, mBackParts.get(), sBackNames, mBackNum, sLocatorSetName);
-    fn_8050FD3C(map, mParts.get(), mPartNames, mPartNum, sLocatorSetName);
+    PlaceParts(map, mBackParts.get(), sBackNames, mBackNum, sLocatorSetName);
+    PlaceParts(map, mParts.get(), mPartNames, mPartNum, sLocatorSetName);
     mCursor = 0;
     ResetBattleParts();
     ResetGoParts();
@@ -314,7 +314,7 @@ void NewCampPartsMapSelect::LoopExecute() {
     if (mUnk19BC > 35.0f) {
         mUnk19BC = 6.0f;
     }
-    if (fn_80521014()) {
+    if (IsWaiting()) {
         return;
     }
     VFunc06();
@@ -377,15 +377,15 @@ void NewCampPartsMapSelect::LoopExecute() {
         }
         if (task != 0) {
             int sceneNo = GameTask::instance_->mSceneNo;
-            const wchar_t* name = fn_802168BC(param->mId);
+            const wchar_t* name = GetMapLinkName(param->mId);
             if (name != 0) {
                 if (param->mId == 403) {
                     if (sceneNo == 205000) {
-                        name = fn_802168BC(630);
+                        name = GetMapLinkName(630);
                     }
                 } else if (param->mId == AREA_MAP_ID) {
                     if (201000 <= sceneNo && sceneNo <= 202000) {
-                        name = fn_802168BC(504);
+                        name = GetMapLinkName(504);
                     }
                 }
                 task->GetVars().SetVariableString("mapName01", name);
@@ -475,7 +475,7 @@ void NewCampPartsMapSelect::Draw() {
         mMapLogo->MeltTask();
     }
 
-    if (fn_80521014()) {
+    if (IsWaiting()) {
         for (int i = 0; i < mPartNum; i++) {
             LayoutPart* part = &mParts[i];
             if (part->mAnime != 0) {
@@ -675,7 +675,7 @@ void NewCampPartsMapSelect::VFunc06() {
             if (strncmp(param.mThumbnail, "\0", 1) != 0) {
                 char path[0x80];
                 sprintf(path, "data/texture/%s.texture", param.mThumbnail);
-                mParts[i].mAnime->GetModel()->fn_801F4D80(name, path);
+                mParts[i].mAnime->GetModel()->SetTexture(name, path);
             }
         }
     }
@@ -686,7 +686,7 @@ void NewCampPartsMapSelect::VFunc06() {
     mNeedsSetup = false;
     mMapSelectState = STATE_OPEN;
     mLastMapSelectState = STATE_OPEN;
-    fn_805201F0(&mSelectedPlaceId);
+    GetCurrentPlace(&mSelectedPlaceId);
     mBoard = 0;
     mNextBoard = 0;
     // The game looks the place up here and does not use the result (0x8051EDAC).
@@ -699,13 +699,13 @@ void NewCampPartsMapSelect::VFunc06() {
     mStartPlaceId = mSelectedPlaceId;
     SetCursor(mSelectedPlaceId);
     mUnk19B4 = 0;
-    fn_8052190C(1);
+    ResetBack(1);
 }
 
 void NewCampPartsMapSelect::VFunc07() {
     mPlaceStep = 1;
     mUnk19B4 = 0;
-    fn_8052190C(1);
+    ResetBack(1);
     atn::EffectManager::instance_->GroupClear(this, 1, 0);
     DeleteSelectMember();
     VFunc13(0);
@@ -735,7 +735,7 @@ void NewCampPartsMapSelect::VFunc08() {
     mLeaveFrame = 0.0f;
     mCampTask->fn_80530330(atn::constant::VEC3_ZERO, atn::constant::VEC3_ZERO);
     mUnk19B4 = 0;
-    fn_8052190C(1);
+    ResetBack(1);
     atn::EffectManager::instance_->GroupClear(this, 1, 0);
     ResetBattleParts();
     ResetGoParts();
@@ -748,7 +748,7 @@ void NewCampPartsMapSelect::VFunc08() {
             if (strncmp(mMapParams[i].mThumbnail, "\0", 1) != 0) {
                 char path[0x80];
                 sprintf(path, "data/texture/sys_white.texture");
-                mParts[i].mAnime->GetModel()->fn_801F4D80(name, path);
+                mParts[i].mAnime->GetModel()->SetTexture(name, path);
             }
         }
     }
@@ -793,11 +793,11 @@ inline void NewCampPartsMapSelect::UpdateConfirm() {
 }
 
 void NewCampPartsMapSelect::VFunc09() {
-    if (fn_80521014()) {
+    if (IsWaiting()) {
         return;
     }
     if (mUnkD5) {
-        fn_8052009C();
+        GoToMap();
         return;
     }
     switch (mMapSelectState) {
@@ -810,7 +810,7 @@ void NewCampPartsMapSelect::VFunc09() {
             UpdateClose();
             break;
         case STATE_NORMAL:
-            fn_8051FD24();
+            UpdateNormal();
             break;
         case STATE_SELECT_MEMBER:
             if (mSelectMember == 0) {
@@ -855,14 +855,14 @@ void NewCampPartsMapSelect::SetState(int state) {
     mMapSelectState = state;
     switch (state) {
         case STATE_OPEN:
-            fn_8052190C(1);
+            ResetBack(1);
             break;
         case STATE_CLOSE:
-            fn_8052190C(0);
+            ResetBack(0);
             atn::EffectManager::instance_->GroupClear(this, 1, 0);
             break;
         case STATE_NORMAL:
-            fn_80521A04(mBoard);
+            StartWayEffects(mBoard);
             break;
         case STATE_SELECT_MEMBER: {
             DeleteSelectMember();
@@ -875,7 +875,7 @@ void NewCampPartsMapSelect::SetState(int state) {
             break;
         }
         case STATE_CONFIRM:
-            lbl_8087F580->fn_804A62C8(0, 1);
+            lbl_8087F580->SetCheckMessage(0, 1);
             break;
         case STATE_LEAVE: {
             mZoom = 2;
@@ -893,13 +893,13 @@ void NewCampPartsMapSelect::SetState(int state) {
     }
 }
 
-void NewCampPartsMapSelect::fn_8051FD24() {
+void NewCampPartsMapSelect::UpdateNormal() {
     atn::Pad* pad = atn::Pad::instance_;
-    fn_805212C0();
+    UpdateCursor();
     if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_5)) {
         if (mCampTask->mOption.mPage == 2) {
-            mCampTask->fn_80530178();
-            mCampTask->fn_8052C9C8();
+            mCampTask->ResetPage();
+            mCampTask->StartClose();
         } else {
             mCampTask->ChangePage(0);
             mCampTask->fn_80530330(atn::constant::VEC3_ZERO, atn::constant::VEC3_ZERO);
@@ -911,7 +911,7 @@ void NewCampPartsMapSelect::fn_8051FD24() {
         Unk3ED4* place = FindPlace(mSelectedPlaceId);
         if (place != 0 && place->mState == 2) {
             if (place->mId < AREA_MAP_ID) {
-                if (GameTask::instance_->fn_8037587C(place->mMapType, place->mMapNo, place->mMapSubNo)) {
+                if (GameTask::instance_->CanRevisitDungeon(place->mMapType, place->mMapNo, place->mMapSubNo)) {
                     SetState(STATE_SELECT_MEMBER);
                 } else {
                     SetState(STATE_CONFIRM);
@@ -951,31 +951,31 @@ void NewCampPartsMapSelect::VFunc10() {
     mZoom = 1;
 }
 
-void NewCampPartsMapSelect::fn_8052009C() {
+void NewCampPartsMapSelect::GoToMap() {
     if (GameTask::instance_ == 0) {
         return;
     }
     mCampTask->fn_80530D34(0);
     mCampTask->ChangePage(0);
     Unk3ED4* place = FindPlace(mSelectedPlaceId);
-    mCampTask->fn_80530178();
-    mCampTask->fn_8052CA70();
+    mCampTask->ResetPage();
+    mCampTask->Close();
     GameTask::instance_->mFadeCaptureType = 18;
     if (GameTask::instance_->GetCurrentMap()->mType == 1 && place->mMapType == 1) {
         GameTask::instance_->fn_8036FB4C(place->mPointNo);
     } else {
         if (lbl_8087F9F8 != 0 && lbl_8087F9F8->mUnkA70 != 0) {
-            lbl_8087F9F8->fn_805AA738();
+            lbl_8087F9F8->Close();
             GameTask::instance_->fn_803743AC();
         }
-        GameTask::instance_->fn_8036F268(place->mMapType, place->mMapNo, place->mMapSubNo, place->mPointNo, 1, 0, 18, 1);
+        GameTask::instance_->ChangeMap(place->mMapType, place->mMapNo, place->mMapSubNo, place->mPointNo, 1, 0, 18, 1);
         if (GameTask::instance_->mScene != 0) {
             GameTask::instance_->mScene->FreezeTask();
         }
     }
 }
 
-int NewCampPartsMapSelect::fn_805201F0(int* id) {
+int NewCampPartsMapSelect::GetCurrentPlace(int* id) {
     MapTask* map = GameTask::instance_->GetCurrentMap();
     int mapType = map->GetMapType();
     int mapNo = map->GetMapId();
@@ -1010,7 +1010,7 @@ int NewCampPartsMapSelect::fn_805201F0(int* id) {
         atn::Vector3 position = PlayerManager::instance_->GetCharaTop()->mPosition;
         int x = 0;
         int y = 0;
-        TownTask::instance_->fn_805B8114(position, &x, &y);
+        TownTask::instance_->GetBlockIndex(position, &x, &y);
         Unk3ED4* place = FindPlace(x, y);
         if (place != 0) {
             *id = place->mId;
@@ -1038,7 +1038,7 @@ static int GetBoardNo(const char* name) {
     return -1;
 }
 
-void NewCampPartsMapSelect::fn_80520638() {
+void NewCampPartsMapSelect::ReadBackParameter() {
     atn::Csv csv;
     Unk19D0 param;
     csv.SetData(mMapParamFile.GetBuffer(), mMapParamFile.GetSize());
@@ -1087,7 +1087,7 @@ inline void NewCampPartsMapSelect::AddWay(int no, int sceneNo) {
     }
 }
 
-void NewCampPartsMapSelect::fn_80520B08() {
+void NewCampPartsMapSelect::MakePlaceList() {
     mPlaces.clear();
     int sceneNo = 0;
     int flag = 0;
@@ -1095,10 +1095,10 @@ void NewCampPartsMapSelect::fn_80520B08() {
         sceneNo = GameTask::instance_->mSceneNo;
         flag = GameTask::instance_->GetGlobalFlag(99);
     }
-    for (int i = 0; i < fn_80216988(); i++) {
-        int id = fn_80216954(i);
-        const db::MapLinkJump* point = fn_80216544(id, sceneNo, flag);
-        const db::MapLinkDisp* state = fn_80216700(id, sceneNo, flag);
+    for (int i = 0; i < GetMapLinkNum(); i++) {
+        int id = GetMapLinkId(i);
+        const db::MapLinkJump* point = GetMapLinkJump(id, sceneNo, flag);
+        const db::MapLinkDisp* state = GetMapLinkDisp(id, sceneNo, flag);
         if (id > 0 && point != 0 && state != 0 && state->mState != 0 && id < AREA_MAP_ID) {
             int value = state->mState;
             Unk19D0* param = FindParam(id);
@@ -1138,7 +1138,7 @@ void NewCampPartsMapSelect::fn_80520B08() {
     MapTask* map = GameTask::instance_->GetCurrentMap();
     bool isShip = IsShipMap(map->mType, map->mId);
     int current = 201;
-    fn_805201F0(&current);
+    GetCurrentPlace(&current);
     Unk19D0* currentParam = FindParam(current);
     for (unsigned int i = 0; i < mPlaces.size(); i++) {
         Unk3ED4& place = mPlaces[i];
@@ -1188,10 +1188,10 @@ void NewCampPartsMapSelect::fn_80520B08() {
     }
 }
 
-int NewCampPartsMapSelect::fn_80521014() {
+int NewCampPartsMapSelect::IsWaiting() {
     int isWaiting = 1;
     if (mPlaceStep == 1) {
-        fn_80520B08();
+        MakePlaceList();
         mPlaceIds.Clear();
         for (unsigned int i = 0; i < mPlaces.size(); i++) {
             Unk3ED4& place = mPlaces[i];
@@ -1254,7 +1254,7 @@ static float GetLengthSq2D(const atn::Vector3& vector) {
     return vector.x * vector.x + vector.y * vector.y;
 }
 
-void NewCampPartsMapSelect::fn_805212C0() {
+void NewCampPartsMapSelect::UpdateCursor() {
     atn::Vector3 move;
     move.x = atn::Pad::instance_->Analog(atn::Pad::PORT_0, atn::Pad::ANALOG_STICK_0, 0);
     move.y = atn::Pad::instance_->Analog(atn::Pad::PORT_0, atn::Pad::ANALOG_STICK_1, 0);
@@ -1333,7 +1333,7 @@ void NewCampPartsMapSelect::fn_805212C0() {
     }
 }
 
-void NewCampPartsMapSelect::fn_8052190C(int reset) {
+void NewCampPartsMapSelect::ResetBack(int reset) {
     if (reset) {
         mOpenRate = 0.0f;
     }
@@ -1362,7 +1362,7 @@ void NewCampPartsMapSelect::fn_8052190C(int reset) {
     }
 }
 
-void NewCampPartsMapSelect::fn_80521A04(int board) {
+void NewCampPartsMapSelect::StartWayEffects(int board) {
     atn::EffectManager::instance_->GroupClear(this, 1, 0);
     int sceneNo = GameTask::instance_->mSceneNo;
     for (int i = 0; i < AREA_MAP_NUM; i++) {

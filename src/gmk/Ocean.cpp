@@ -110,7 +110,7 @@ void Ocean::fn_804186D8() {
     mUnk4FC += 1.0f / 30.0f;
 }
 
-atn::Vector3 Ocean::fn_804188A0(atn::Vector3 position) const {
+atn::Vector3 Ocean::GetWavePoint(atn::Vector3 position) const {
     atn::Vector3 base(-1000.0f, 0.0f, -1000.0f);
     atn::Matrix3x4 invMtx = atn::GetInverse(mModel.mPose.mMtx);
     atn::Vector3 localPos = invMtx * position;

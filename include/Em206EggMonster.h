@@ -37,24 +37,24 @@ public:
     virtual void vfunc57();                               // slot 57 0x802C46BC
     virtual int vfunc59();                                // slot 59 0x802C64DC
 
-    void fn_802C1FEC();                                         // colours of the materials
-    void fn_802C2BCC();                                         // moves and turns
-    void fn_802C3154();                                         // starts the next action
-    int fn_802C38E4();                                          // chooses the next action, -1 for none
+    void UpdateMaterialColor();                                 // 0x802C1FEC, name descriptive: colours of the materials
+    void UpdateMove();                                          // 0x802C2BCC, name descriptive: moves and turns
+    void StartNextAction();                                     // 0x802C3154, name descriptive: starts the next action
+    int SelectAction();                                         // 0x802C38E4, name descriptive: chooses the next action, -1 for none
     void fn_802C3EDC();
     void fn_802C42D4();
     void fn_802C4480();
     void ControlEndNearTarget();                                // inlined in LoopExecute, descriptive name
     void ControlWeb();                                          // inlined in LoopExecute, descriptive name
     void StartWeb(CharaTask* target, atn::Vector3 position);    // inlined in LoopExecute, descriptive name
-    void fn_802C4858();                                         // starts to throw at mTarget
-    void fn_802C4B70();                                         // starts to die
-    void fn_802C4E80(int damage, float distance, float angle);  // damages gimmicks in front of it
-    void fn_802C5F5C();                                         // lock-on of the weak point
-    void fn_802C653C();                                         // sends the next group of enemies
-    void fn_802C6878(CharaTask* chara, atn::Vector3& position);  // brings an enemy back at a position
-    bool fn_802C69BC();                                         // is it between the two lines
-    void fn_802C6DF4();                                         // moves the thrown object
+    void StartThrow();                                          // 0x802C4858, name descriptive: starts to throw at mTarget
+    void StartDeath();                                          // 0x802C4B70, name descriptive: starts to die
+    void DamageGimmicks(int damage, float distance, float angle);  // 0x802C4E80, name descriptive: damages gimmicks in front of it
+    void UpdateWeakPointLockOn();                               // 0x802C5F5C, name descriptive: lock-on of the weak point
+    void CallEnemies();                                         // 0x802C653C, name descriptive: sends the next group of enemies
+    void ReviveEnemy(CharaTask* chara, atn::Vector3& position);  // 0x802C6878, name descriptive: brings an enemy back at a position
+    bool IsBetweenLines();                                      // 0x802C69BC, name descriptive: is it between the two lines
+    void UpdateThrownObject();                                  // 0x802C6DF4, name descriptive: moves the thrown object
 
     // Inlined at every call; the names of the next functions are descriptive.
     void UpdateParts();

@@ -39,7 +39,7 @@ public:
     virtual void vfunc64();                               // slot 64 0x802B8AA4
     virtual int vfunc65(AttackInfo& info);               // slot 65 0x802B7DEC
 
-    void fn_802B7AF8(const char* text, unsigned int size);  // reads the special parameter file
+    void ReadSpecialParameter(const char* text, unsigned int size);  // 0x802B7AF8, name descriptive: reads the special parameter file
     // The next three are always inlined; their names are descriptive.
     void SetAttackDirection();
     int GetHpPercent() const;

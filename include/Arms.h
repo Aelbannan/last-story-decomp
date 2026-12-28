@@ -34,20 +34,20 @@ public:
     bool IsUsedUp() const { return mUnk28C != 0 && mUnk288 <= 0; }
     int GetCategory() const { return mCategory; }  // 0x8013C43C, weak function in the game
     int GetNumber() const { return mNumber; }      // inlined in 0x80266254, name descriptive
-    void fn_8004439C();                    // 0x8004439C: reads the .chr file
-    atn::Vector3 fn_80044BD4() const;      // 0x80044BD4: position of the node "shot", else of the weapon
-    const db::Skill* fn_80044C30(int index) const;  // 0x80044C30: one of mSkills, 0 for a negative index
-    int fn_80044C50(const CharaTask* chara) const;  // 0x80044C50: does the character meet the condition of mEffect
+    void ReadChrFile();                    // 0x8004439C, name descriptive: reads the .chr file
+    atn::Vector3 GetShotPosition() const;  // 0x80044BD4, name descriptive: position of the node "shot", else of the weapon
+    const db::Skill* GetSkill(int index) const;     // 0x80044C30, name descriptive: one of mSkills, 0 for a negative index
+    int IsEffectActive(const CharaTask* chara) const;  // 0x80044C50, name descriptive: does the character meet the condition of mEffect
     void PlayEfp();                        // 0x80044CCC, name descriptive: starts the effect of the weapon
     void StopEfp(unsigned int a);          // 0x80044E0C, name descriptive: stops it; the argument goes to GroupClear
     // Is the condition of the special ability met when attacker hits target.
-    int fn_80044E98(int index, int a, const atn::Vector3& b, unsigned int flags, const CharaTask* attacker,
-                    const CharaTask* target, const db::Skill* skill) const;  // 0x80044E98
-    int fn_80044F54(int index, const CharaTask* chara) const;                // 0x80044F54: the same for one character
+    int CheckSPHit(int index, int a, const atn::Vector3& b, unsigned int flags, const CharaTask* attacker,
+                   const CharaTask* target, const db::Skill* skill) const;   // 0x80044E98, name descriptive
+    int CheckSPChara(int index, const CharaTask* chara) const;               // 0x80044F54, name descriptive: the same for one character
     // Special ability with this condition (mUnk08, mUnk0C) or this kind (mUnk00, mUnk04); -1 means any.
-    const db::wp::SP* fn_80045694(int condition, int conditionArg, int kind, int kindArg) const;  // 0x80045694
+    const db::wp::SP* FindSP(int condition, int conditionArg, int kind, int kindArg) const;  // 0x80045694, name descriptive
     bool HasSp(int condition, int conditionArg, int kind, int kindArg) const {  // inlined, name descriptive
-        return fn_80045694(condition, conditionArg, kind, kindArg) != 0;
+        return FindSP(condition, conditionArg, kind, kindArg) != 0;
     }
 
     // Inlined in 0x8014EF48, the names are descriptive.
@@ -58,7 +58,7 @@ public:
     // Weak functions in the game, names unknown or descriptive.
     const atn::ModelBase* GetModelBase() const { return &mModel; }  // 0x8026615C, name descriptive
     void SetParam(ArmsParam* param) { mParam = param; }            // 0x804D63E4
-    const ArmsParam* fn_80266FAC() const { return mParam; }        // 0x80266FAC
+    const ArmsParam* GetParam() const { return mParam; }           // 0x80266FAC, name descriptive
 
     int mCategory;                         // +0x004, 0: Sword, 1 and 2: Gun; ArmsParam::mCategory
     int mNumber;                           // +0x008, ArmsParam::mNumber
@@ -82,11 +82,11 @@ public:
 };
 
 // Conditions of the special abilities; the parameters are those of the methods of Arms.
-int fn_80044FBC(const db::wp::SP& sp, int a, const atn::Vector3& b, unsigned int flags,
-                           const CharaTask* attacker, const CharaTask* target, const db::Skill* skill);
-int fn_80045510(const db::wp::SP& sp, const CharaTask* chara);
+int CheckSPHitCondition(const db::wp::SP& sp, int a, const atn::Vector3& b, unsigned int flags,
+                           const CharaTask* attacker, const CharaTask* target, const db::Skill* skill);  // 0x80044FBC, name descriptive
+int CheckSPCharaCondition(const db::wp::SP& sp, const CharaTask* chara);  // 0x80045510, name descriptive
 
 // Creates the Sword or Gun of a category, 0 if there is no such weapon.
-Arms* fn_800457A4(int category, int number, int c, CharaTask* owner, int e);
+Arms* CreateArms(int category, int number, int c, CharaTask* owner, int e);  // 0x800457A4, name descriptive
 
 #endif  // ARMS_H

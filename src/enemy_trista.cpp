@@ -125,7 +125,7 @@ bool EnemyTrista::Query() {
     }
     if (result) {
         mActionMode = 6;
-        fn_8035C1B4();
+        ReadParameter();
         mStatus.mImmuneCondition |= 0x1C0;
         mStatus.mImmuneCondition |= 0x10000;
         mStatus.mImmuneCondition |= 1;
@@ -135,7 +135,7 @@ bool EnemyTrista::Query() {
     return false;
 }
 
-void EnemyTrista::fn_8035C1B4() {
+void EnemyTrista::ReadParameter() {
     atn::Csv csv(mParamFile.GetBuffer(), mParamFile.GetSize());
     do {
         const char* cell = csv.GetNextCell();
@@ -234,10 +234,10 @@ void EnemyTrista::LoopExecute() {
         }
         switch (mActionMode) {
             case 7:
-                fn_8035CF78();
+                UpdateNormalAttack();
                 break;
             case 8:
-                fn_8035D294();
+                UpdateHighJumpAttack();
                 break;
             case 9:
                 switch (mCtrlMode) {
@@ -275,14 +275,14 @@ void EnemyTrista::LoopExecute() {
                 }
                 break;
             default:
-                fn_8035C8CC();
+                UpdateWait();
                 break;
         }
     }
     ControlAction();
     fn_8014C540();
     Update();
-    if (fn_8035DA94()) {
+    if (IsEventAttack()) {
         StartEvent();
     }
 }
@@ -306,7 +306,7 @@ inline bool EnemyTrista::IsHighJumpAttack() const {
     return result;
 }
 
-void EnemyTrista::fn_8035C8CC() {
+void EnemyTrista::UpdateWait() {
     switch (mCtrlMode) {
         case 6:
             if (mCtrlModeSub == 10) {
@@ -370,7 +370,7 @@ void EnemyTrista::fn_8035C8CC() {
                         mGuard = 0;
                         StartCharge(mHighJumpAttack, 0, 0);
                     } else {
-                        fn_8035CE58();
+                        StartNormalAttack();
                     }
                 } else {
                     SetAction(6, 0);
@@ -380,7 +380,7 @@ void EnemyTrista::fn_8035C8CC() {
     }
 }
 
-void EnemyTrista::fn_8035CE58() {
+void EnemyTrista::StartNormalAttack() {
     SetAction(7, 0);
     mHitId = BattleTask::instance_->GetHitId();
     mRestHitNum = 1;
@@ -389,9 +389,9 @@ void EnemyTrista::fn_8035CE58() {
     float distance = difference.GetLength();
     if (distance < 25.0f) {
         mGuard = 0;
-        int side = fn_80041A28(0, this, mAIData.mTarget);
+        int side = GetAttackBonus(0, this, mAIData.mTarget);
         if (side == 2) {
-            fn_8015783C(mNormalAttack, mAIData.mTarget->mPosition, 3.0f);
+            StartMultiAttack(mNormalAttack, mAIData.mTarget->mPosition, 3.0f);
         } else {
             fn_801562A0(mNormalAttack, mAIData.mTarget->mPosition, 0, 3.0f, 0, 0, 0);
         }
@@ -400,7 +400,7 @@ void EnemyTrista::fn_8035CE58() {
     }
 }
 
-void EnemyTrista::fn_8035CF78() {
+void EnemyTrista::UpdateNormalAttack() {
     switch (mCtrlMode) {
         case 6:
             if (!fn_80158BB4()) {
@@ -435,8 +435,8 @@ void EnemyTrista::fn_8035CF78() {
             } else {
                 atn::Vector3 difference = mAIData.mTarget->mPosition - mPosition;
                 if (difference.GetLength() < 25.0f) {
-                    if (fn_80041A28(0, this, mAIData.mTarget) == 2) {
-                        fn_8015783C(mNormalAttack, mAIData.mTarget->mPosition, 3.0f);
+                    if (GetAttackBonus(0, this, mAIData.mTarget) == 2) {
+                        StartMultiAttack(mNormalAttack, mAIData.mTarget->mPosition, 3.0f);
                     } else {
                         fn_801562A0(mNormalAttack, mAIData.mTarget->mPosition, 0, 3.0f, 0, 0, 0);
                     }
@@ -451,7 +451,7 @@ void EnemyTrista::fn_8035CF78() {
     }
 }
 
-void EnemyTrista::fn_8035D294() {
+void EnemyTrista::UpdateHighJumpAttack() {
     GameTask* game = GameTask::instance_;
     GameCamera* camera = &game->mCamera;
     switch (mCtrlMode) {
@@ -491,7 +491,7 @@ void EnemyTrista::fn_8035D294() {
     }
 }
 
-bool EnemyTrista::fn_8035D4E0(const AttackInfo& info) {
+bool EnemyTrista::CalcKnockBackPosition(const AttackInfo& info) {
     if (mAIData.mTarget == 0) {
         return false;
     }
@@ -571,7 +571,7 @@ void EnemyTrista::Damaged(AttackInfo& info, int a) {
     } else if (mShinganActive) {
         if (IsInvalidSkill(info.mSkill)) {
             GameTask::instance_->SetLocalFlag(109, 1);
-            if (fn_8035D4E0(info)) {
+            if (CalcKnockBackPosition(info)) {
                 SetAction(9, 0);
                 mGuard = 0;
                 StartBackStep(mBackStepPosition, 0);
@@ -598,7 +598,7 @@ void EnemyTrista::SetDead() {
     mStatus.ClearCondition(0x20);
 }
 
-bool EnemyTrista::fn_8035DA94() {
+bool EnemyTrista::IsEventAttack() {
     if (mShinganActive || mUnk14DC) {
         return false;
     }

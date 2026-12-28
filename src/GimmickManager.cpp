@@ -104,7 +104,7 @@ void GimmickManager::Start(const atn::Task* parent) {
     }
 }
 
-void GimmickManager::fn_803EE3F0(GimmickCommon* gimmick) {
+void GimmickManager::AddGimmick(GimmickCommon* gimmick) {
     mCount++;
     if (mHead == 0) {
         mHead = gimmick;
@@ -113,7 +113,7 @@ void GimmickManager::fn_803EE3F0(GimmickCommon* gimmick) {
     }
 }
 
-void GimmickManager::fn_803EE41C(GimmickCommon* gimmick) {
+void GimmickManager::RemoveGimmick(GimmickCommon* gimmick) {
     if (mHead != 0) {
         if (mHead == gimmick) {
             GimmickCommon* next = mHead->mNext;
@@ -173,7 +173,7 @@ void GimmickManager::LoadSeTable(int arg0, int arg1, int arg2) {
             mSeTable.clear();
             mSeTableLoading = 0;
             mLoadSeTableTask = LoadSeTableTask::SetTask(
-                this, fileName, boost::bind(&GimmickManager::fn_803EE7FC, this, _1));
+                this, fileName, boost::bind(&GimmickManager::AddSeTable, this, _1));
             mSeTableArg0 = arg0;
             mSeTableArg1 = arg1;
             mSeTableArg2 = arg2;
@@ -191,7 +191,7 @@ GimmickCommon* GimmickManager::FindGimmick(int id, int no) {
     return 0;
 }
 
-atn::MindowsFolder* GimmickManager::fn_803EEE44(int kind) {
+atn::MindowsFolder* GimmickManager::GetMindowsFolder(int kind) {
     if (mUnk74 == 0) {
         return 0;
     }

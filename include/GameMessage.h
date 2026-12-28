@@ -38,6 +38,6 @@ public:
 
 // Puts values into a text: $V[n] number, $I[n] name of an item, $T[n] content of a treasure box. An L or a G before n
 // takes n from a local or a global flag. Always returns true.
-bool fn_803B3D2C(std::wstring& text);
+bool ReplaceTextValues(std::wstring& text);  // 0x803B3D2C, name descriptive
 
 #endif  // GAMEMESSAGE_H

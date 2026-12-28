@@ -35,8 +35,8 @@ inline void SwizzleBlock(unsigned char* dst, const unsigned char* src) {
 
 }  // namespace
 
-// 0x800D6BE0: orders the DXT1 blocks of a texture for GX, which has them in groups of two by two.
-void fn_800D6BE0(unsigned char* dst, const unsigned char* src, int width, int height) {
+// 0x800D6BE0, name descriptive: orders the DXT1 blocks of a texture for GX, which has them in groups of two by two.
+void SwizzleDxt1(unsigned char* dst, const unsigned char* src, int width, int height) {
     int blockNumX = width / 4;
     int blockNumY = height / 4;
     if (blockNumX <= 2) {
@@ -63,8 +63,8 @@ void fn_800D6BE0(unsigned char* dst, const unsigned char* src, int width, int he
     }
 }
 
-// 0x800D6E48: converts pixels in the order alpha, red, green, blue to a CMPR texture.
-void fn_800D6E48(unsigned char* src, unsigned char* dst, int width, int height) {
+// 0x800D6E48, name descriptive: converts pixels in the order alpha, red, green, blue to a CMPR texture.
+void EncodeCMPR(unsigned char* src, unsigned char* dst, int width, int height) {
     unsigned long pixelSize = GXGetTexBufferSize(width, height, GX_TF_RGBA8, GX_FALSE, 0);
     unsigned long blockSize = GXGetTexBufferSize(width, height, GX_TF_CMPR, GX_FALSE, 0);
     lbl_8087EF8C->mAllocator.Clear();
@@ -85,9 +85,9 @@ void fn_800D6E48(unsigned char* src, unsigned char* dst, int width, int height) 
         out[2] = b;
         out[3] = a;
     }
-    fn_8006945C(pixels, width, height, blocks);
+    EncodeDxt1(pixels, width, height, blocks);
     memset(pixels, 0, pixelSize);
-    fn_800D6BE0(dst, blocks, width, height);
+    SwizzleDxt1(dst, blocks, width, height);
     memset(blocks, 0, blockSize);
     lbl_8087EF8C->mAllocator.Clear();
     DCFlushRange(dst, blockSize);
@@ -176,7 +176,7 @@ void TextureComposite::Render(RenderManager* render) {
             temp = images[i];
             int pixelSize = GXGetTexBufferSize(width, height, imageFormat, GX_FALSE, 0);
             int textureSize = GXGetTexBufferSize(width, height, GXGetTexObjFmt(&mTexture->mTexObj), GX_FALSE, 0);
-            fn_800C0FBC(temp, GX_TF_RGBA8, width, height);
+            DecodeTexture(temp, GX_TF_RGBA8, width, height);
             if (mAlphaTexture != 0) {
                 int alphaWidth = mAlphaTexture->GetWidth() >> i;
                 int alphaHeight = mAlphaTexture->GetHeight() >> i;
@@ -185,7 +185,7 @@ void TextureComposite::Render(RenderManager* render) {
                 unsigned char* alpha = mAlphaTexture->mBuffer;
                 alpha += alphaOffset;
                 alphaOffset += alphaSize;
-                fn_800C0FBC(alpha, GXGetTexObjFmt(&mAlphaTexture->mTexObj), alphaWidth, alphaHeight);
+                DecodeTexture(alpha, GXGetTexObjFmt(&mAlphaTexture->mTexObj), alphaWidth, alphaHeight);
                 for (int y = 0; y < height; y++) {
                     unsigned char* row = &temp[y * (width * 4)];
                     for (int x = 0; x < width; x++) {
@@ -198,7 +198,7 @@ void TextureComposite::Render(RenderManager* render) {
                     }
                 }
             }
-            fn_800D6E48(temp, textureBuffer, width, height);
+            EncodeCMPR(temp, textureBuffer, width, height);
             width >>= 1;
             height >>= 1;
             textureBuffer += textureSize;

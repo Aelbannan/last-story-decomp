@@ -21,13 +21,13 @@ namespace atn {
 
 Loader* Loader::sInstance;
 
-bool Loader::fn_8046CBC0(const char* name) {
+bool Loader::ExistsOnDVD(const char* name) {
     std::string path = name;
     ConvertPathChar(path);
     return DVDConvertPathToEntrynum(path.c_str()) != -1;
 }
 
-std::string fn_8046CC90(const std::string& name) {
+std::string FindFilePath(const std::string& name) {
     std::string path = name[0] == '/' ? std::string(name.c_str() + 1) : name;
     if (Loader::Order() != 0 && !Loader::Order()->fn_8046D184()) {
         return path;
@@ -45,9 +45,9 @@ std::string fn_8046CC90(const std::string& name) {
     }
     if (Loader::Order() != 0 && !Loader::Order()->fn_8046D1C4().empty()) {
         char localName[0x100];
-        Loader::Order()->fn_8046DBF8(localName, path.c_str());
+        Loader::Order()->ReplaceLanguage(localName, path.c_str());
         std::string testPath = Loader::Order()->fn_8046D1C4() + "/" + localName;
-        if (Loader::fn_8046CBC0(testPath.c_str())) {
+        if (Loader::ExistsOnDVD(testPath.c_str())) {
             return testPath;
         }
     }
@@ -92,7 +92,7 @@ std::string fn_8046CC90(const std::string& name) {
     return path;
 }
 
-void fn_8046D1EC(char* path, const char* name) {
+void GetOpenPath(char* path, const char* name) {
     name = name[0] == '/' ? name + 1 : name;
     Loader* loader = Loader::Order();
     if (loader != 0 && !loader->fn_8046D184()) {
@@ -117,9 +117,9 @@ void fn_8046D1EC(char* path, const char* name) {
     }
     if (Loader::Order() != 0 && !Loader::Order()->fn_8046D1C4().empty()) {
         char localName[0x100];
-        Loader::Order()->fn_8046DBF8(localName, name);
+        Loader::Order()->ReplaceLanguage(localName, name);
         std::string testPath = Loader::Order()->fn_8046D1C4() + "/" + localName;
-        if (Loader::fn_8046CBC0(testPath.c_str())) {
+        if (Loader::ExistsOnDVD(testPath.c_str())) {
             strcpy(path, testPath.c_str());
             return;
         }
@@ -193,15 +193,15 @@ Loader::Loader(Task* parent)
       mTestDirectory("/test"),
       mUseTestDirectory(0),
       mAddTypeDirectory(1) {
-    fn_8046CBB0();
+    InitDVD();
 }
 
 Loader::~Loader() {
-    fn_8046CBBC();
+    ShutdownDVD();
     sInstance = 0;
 }
 
-void Loader::fn_8046DBF8(char* dest, const char* name) {
+void Loader::ReplaceLanguage(char* dest, const char* name) {
     strcpy(dest, name);
     char* language = strstr(dest, "_xx.");
     if (language != 0) {
@@ -211,7 +211,7 @@ void Loader::fn_8046DBF8(char* dest, const char* name) {
 
 char* Loader::ReadFile(const char* name, int* size, int arg2) {
     LH_Binary file;
-    file.fn_80473FCC(name);
+    file.LoadRequestWait(name);
     *size = file.GetSize();
     char* buffer = (char*)MemoryManager::Instance()->fn_800838AC(*size, MEMORY_TAG_2, "", "", 0);
     memcpy(buffer, file.GetBuffer(), file.GetSize());
@@ -230,7 +230,7 @@ bool Loader::Query() {
 }
 
 void Loader::LoopExecute() {
-    fn_8046C1C8();
+    UpdateDVD();
     std::list<LoadCore*>::iterator it = mRequests.begin();
     if (it != mRequests.end()) {
         while (it != mRequests.end()) {
@@ -243,7 +243,7 @@ void Loader::LoopExecute() {
                 if (core->mRefCount == 0) {
                     delete core;
                 } else {
-                    fn_8046F5CC(core);
+                    AddCore(core);
                 }
                 it = mRequests.erase(it);
             } else if (!waiting && core->GetState() == 5) {
@@ -258,7 +258,7 @@ void Loader::LoopExecute() {
     int count = 0;
     for (std::list<PreloadWaitFile>::iterator it = mWaitFiles.begin(); it != mWaitFiles.end();) {
         if (it->GetPack()->IsLoaded()) {
-            fn_8046C2D4(it->GetPack(), it->mCore, it->mName.c_str(), it->mIndex);
+            LoadFromPack(it->GetPack(), it->mCore, it->mName.c_str(), it->mIndex);
             it = mWaitFiles.erase(it);
             count++;
             if (count > 0x30) {
@@ -277,7 +277,7 @@ void Loader::LoopExecute() {
 void Loader::Draw() {
     if (mLoadingTask != 0 && mLoadingTask->IsQueriedTask()) {
         if (mUnk3EF4 == 0) {
-            fn_8046EED8();
+            HideLoading();
         }
         if (mLoadingScreenTime > 0) {
             mLoadingTask->SetTimerStep(1.0f);
@@ -286,7 +286,7 @@ void Loader::Draw() {
             }
             mLoadingScreenTime--;
             if (mLoadingTask->IsFreezeTask() &&
-                (NandManager::instance_ == 0 || !NandManager::instance_->fn_800A4460())) {
+                (NandManager::instance_ == 0 || !NandManager::instance_->IsActive())) {
                 mLoadingTask->MeltTask();
                 mLoadingTask->SetField108(0x13);
                 if (GraphicsDevice::instance_ != 0) {
@@ -314,7 +314,7 @@ void Loader::Draw() {
 
     while (mCoreReleased != 0) {
         mCoreReleased = 0;
-        fn_8046E410();
+        DeleteUnusedCores();
     }
 
     for (std::list<PackFile*>::iterator it = mPreloadPacks.begin(); it != mPreloadPacks.end();) {
@@ -338,17 +338,17 @@ void Loader::Draw() {
                     ++it;
                 }
             } else {
-                pack->fn_804702BC();
+                pack->UpdateHeader();
                 ++it;
             }
         } else {
-            pack->fn_804702BC();
+            pack->UpdateHeader();
             ++it;
         }
     }
 }
 
-void Loader::fn_8046E410() {
+void Loader::DeleteUnusedCores() {
     if (mCores.empty()) {
         return;
     }
@@ -370,13 +370,13 @@ void Loader::fn_8046E410() {
     std::sort(mCores.begin(), mCores.end(), NameCrcLess());
 }
 
-void Loader::fn_8046EC7C() {
+void Loader::CreateLoadingTask() {
     if (mLoadingTask == 0) {
         mLoadingTask = D2A_Task::SetTask(this, "data/d2anime/ui_loading.d2a", 0);
     }
 }
 
-bool Loader::fn_8046ECC8() {
+bool Loader::IsLoadingTaskNotReady() {
     return !mLoadingTask->IsQueriedTask();
 }
 
@@ -391,7 +391,7 @@ void Loader::SetNowLoading(int showBattery) {
     if (showBattery) {
         if (mBatteryTested == 0) {
             mBatteryLow = 0;
-            if (Pad::instance_ != 0 && Pad::instance_->fn_800A5B38() <= 1) {
+            if (Pad::instance_ != 0 && Pad::instance_->GetBatteryLevel() <= 1) {
                 mLoadingTask->GetVars().SetVariableFloat("batteryMsg", 1.0f);
                 mBatteryLow = 1;
             }
@@ -406,7 +406,7 @@ void Loader::SetNowLoading(int showBattery) {
     }
 }
 
-void Loader::fn_8046EED8() {
+void Loader::HideLoading() {
     mLoadingScreenTime = 0;
     mLoadingTask->FreezeTask();
     mLoadingTask->SetTimer(0.0f);
@@ -434,7 +434,7 @@ void Loader::LoadFileSystem() {
     AddFileSystemPack("pack/levels.pk", "pack/levels.pkh");
 }
 
-void Loader::fn_8046F2C4() {
+void Loader::LoadPreloadPacks() {
     LoadPreloadPack("preload/boot.pk", "preload/boot.pkh", 1);
     LoadPreloadPack("preload/camp.pk", "preload/camp.pkh", 1);
     LoadPreloadPack("preload/change_dg.pk", "preload/change_dg.pkh", 1);
@@ -455,7 +455,7 @@ void Loader::fn_8046F2C4() {
     LoadPreloadPack("preload/title08.pk", "preload/title08.pkh", 1);
 }
 
-PackFile* Loader::fn_8046F460(const char* name) {
+PackFile* Loader::FindPreloadPack(const char* name) {
     if (name[0] == '/') {
         name++;
     }
@@ -468,19 +468,19 @@ PackFile* Loader::fn_8046F460(const char* name) {
     return 0;
 }
 
-bool Loader::fn_8046F4D4(const char* name) {
+bool Loader::ExistsInFileSystem(const char* name) {
     for (std::list<PackFile*>::iterator it = mFileSystemPacks.begin(); it != mFileSystemPacks.end(); ++it) {
-        if ((*it)->fn_8046FBB0(name) != -1) {
+        if ((*it)->FindEntry(name) != -1) {
             return true;
         }
     }
     return false;
 }
 
-int Loader::fn_8046F544(FileList* list, const char* path, const char* extension, unsigned int flags) {
+int Loader::ListFileSystem(FileList* list, const char* path, const char* extension, unsigned int flags) {
     int count = 0;
     for (std::list<PackFile*>::iterator it = mFileSystemPacks.begin(); it != mFileSystemPacks.end(); ++it) {
-        count += (*it)->fn_8046FD7C(list, path, extension, flags);
+        count += (*it)->ListFiles(list, path, extension, flags);
     }
     return count;
 }
@@ -501,7 +501,7 @@ void Loader::OutputLog(const char* path) {
     }
 }
 
-void Loader::fn_8046F5CC(LoadCore* core) {
+void Loader::AddCore(LoadCore* core) {
     if (mCores.empty()) {
         mCores.push_back(core);
         return;
@@ -525,7 +525,7 @@ void Loader::fn_8046F5CC(LoadCore* core) {
     }
 }
 
-LoadCore* Loader::fn_8046F834(const CoreList& list, unsigned int nameCrc) {
+LoadCore* Loader::FindCore(const CoreList& list, unsigned int nameCrc) {
     int first = 0;
     int last = list.size() - 1;
     while (first <= last) {
@@ -544,7 +544,7 @@ LoadCore* Loader::fn_8046F834(const CoreList& list, unsigned int nameCrc) {
     return 0;
 }
 
-void Loader::fn_8046F8B8(unsigned int* nameCrcs, unsigned int count) {
+void Loader::AddRefs(unsigned int* nameCrcs, unsigned int count) {
     unsigned int index = 0;
     for (unsigned int i = 0; i < count; i++, nameCrcs++) {
         while (index < mCores.size() && *nameCrcs > mCores[index]->mNameCrc) {
@@ -559,7 +559,7 @@ void Loader::fn_8046F8B8(unsigned int* nameCrcs, unsigned int count) {
     }
 }
 
-void Loader::fn_8046F96C(unsigned int* nameCrcs, unsigned int count) {
+void Loader::ReleaseRefs(unsigned int* nameCrcs, unsigned int count) {
     unsigned int index = 0;
     for (unsigned int i = 0; i < count; i++, nameCrcs++) {
         if (*nameCrcs != 0) {

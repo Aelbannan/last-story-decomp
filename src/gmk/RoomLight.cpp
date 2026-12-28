@@ -94,13 +94,13 @@ void RoomLight::LoopExecute() {
     mUnkFC.mLight.mCenter.x = mPosition.x;
     mUnkFC.mLight.mCenter.y = mPosition.z;
     mUnkFC.mLight.mSize = atn::Lerp(size, mMaxSize, rate);
-    mUnkFC.mLight.fn_800C18BC();
+    mUnkFC.mLight.Update();
 }
 
 void RoomLight::Draw() {}
 
 bool RoomLight::Slot5() {
-    return mUnkFC.mLight.fn_800C1990();
+    return mUnkFC.mLight.IsLoading();
 }
 
 void RoomLight::Slot6() {
@@ -109,7 +109,7 @@ void RoomLight::Slot6() {
         char* token = csv.GetNextCell();
         if (token[0] != ';') {
             if (strcmp(token, "TEXTURE") == 0) {
-                mUnkFC.mLight.fn_800C1814(csv.GetNextCell());
+                mUnkFC.mLight.LoadTexture(csv.GetNextCell());
                 if (strcmp(csv.GetNextCell(), "WRAP_RELEAT") == 0) {
                     atn::Texture& tex = mUnkFC.mLight.mTextures[0];
                     tex.mWrapS = 1;

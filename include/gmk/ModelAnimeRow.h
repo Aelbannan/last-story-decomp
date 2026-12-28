@@ -18,9 +18,9 @@ struct MaterialAlphaRow {
     // 0x803F3334, weak: its 1.0f is in the constant pool of gmk::SparkCube after Query.
     MaterialAlphaRow() : mMaterial(0), mStart(0), mDuration(0), mUnk0C(1.0f), mUnk10(1.0f), mUnk14(-1), mUnk18(0) {}
 
-    void fn_803EBC44(atn::CsvTab* csv, atn::Model* model);  // reads the row
-    void fn_803EBD6C(atn::Model* model, const char* name, int start, int duration, float alpha);
-    void fn_803EBE74(atn::Model* model);                    // changes the material for the current frame
+    void ReadRow(atn::CsvTab* csv, atn::Model* model);  // 0x803EBC44, name descriptive: reads the row
+    void SetMaterial(atn::Model* model, const char* name, int start, int duration, float alpha);  // 0x803EBD6C, name descriptive
+    void Update(atn::Model* model);  // 0x803EBE74, name descriptive: changes the material for the current frame
 
     atn::Material* mMaterial;  // +0x00, null if the model does not have it
     int mStart;                // +0x04, frame
@@ -35,8 +35,8 @@ struct MaterialAlphaRow {
 struct NodeVisibleRow {
     NodeVisibleRow() : mNodeCrc(0), mStart(-1) {}  // 0x803F3360, weak
 
-    void fn_803EC0A4(atn::CsvTab* csv, atn::Model* model);  // reads the row
-    void fn_803EC0F8(atn::Model* model);  // changes the node for the current frame
+    void ReadRow(atn::CsvTab* csv, atn::Model* model);  // 0x803EC0A4, name descriptive: reads the row
+    void Update(atn::Model* model);  // 0x803EC0F8, name descriptive: changes the node for the current frame
 
     unsigned int mNodeCrc;  // +0x00, CRC of the name, 0 for no node
     int mStart;             // +0x04, frame, -1
@@ -48,7 +48,7 @@ struct MaterialGlowRow {
     MaterialGlowRow() : mMaterial(0), mUnk04(1.0f), mUnk08(0.0f), mUnk0C(0.0f), mUnk10(-1), mUnk14(-1), mUnk18(-1) {}
 
     void Load(atn::CsvTab* csv, atn::Model* model);  // reads the row, inlined in 0x803F33A4; the name is descriptive
-    void fn_803F42C8(atn::Model* model);             // changes the material for the nearest character
+    void Update(atn::Model* model);                  // 0x803F42C8, name descriptive: changes the material for the nearest character
 
     atn::Material* mMaterial;  // +0x00
     float mUnk04;              // +0x04, 1, alpha of the material when the character is far away

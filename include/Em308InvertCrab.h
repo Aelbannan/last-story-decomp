@@ -38,22 +38,22 @@ public:
     virtual float GetConditionEffScale() const { return 3.5f; }  // slot 34 0x802F6E54
     virtual void vfunc57();                               // slot 57 0x802F59D8
 
-    // Names unknown.
-    bool fn_802F2C50();                                  // is it over water (attributes of the ground below)
-    void fn_802F33A0();                                  // moves
-    void fn_802F389C();                                  // selects the next action
-    void fn_802F3BE8();                                  // shoots needles
-    void fn_802F42CC();                                  // turns, then starts the action it turned for
-    void fn_802F469C();                                  // comes near
-    void fn_802F4A98();                                  // keeps the distance of a tackle
-    void fn_802F5370();                                  // flees to a base point
-    void fn_802F566C();                                  // falls
-    void fn_802F58A0();                                  // is gone after the finishing blow
-    void fn_802F5BCC(CharaTask* target);                 // starts to tackle
-    void fn_802F5F20(CharaTask* target);                 // starts to shoot needles
+    // Names unknown or descriptive.
+    bool IsOverWater();                                  // 0x802F2C50, name descriptive: is it over water (attributes of the ground below)
+    void UpdateMove();                                   // 0x802F33A0, name descriptive: moves
+    void SelectAction();                                 // 0x802F389C, name descriptive: selects the next action
+    void UpdateNeedle();                                 // 0x802F3BE8, name descriptive: shoots needles
+    void UpdateTurn();                                   // 0x802F42CC, name descriptive: turns, then starts the action it turned for
+    void UpdateApproach();                               // 0x802F469C, name descriptive: comes near
+    void UpdateKeepDistance();                           // 0x802F4A98, name descriptive: keeps the distance of a tackle
+    void UpdateEscape();                                 // 0x802F5370, name descriptive: flees to a base point
+    void UpdateFall();                                   // 0x802F566C, name descriptive: falls
+    void UpdateFinished();                               // 0x802F58A0, name descriptive: is gone after the finishing blow
+    void StartTackle(CharaTask* target);                 // 0x802F5BCC, name descriptive: starts to tackle
+    void StartNeedle(CharaTask* target);                 // 0x802F5F20, name descriptive: starts to shoot needles
     bool StartTurn(CharaTask* target, int nextMode);     // 0x802F62A0, name descriptive: starts to turn; false if it faces the target already
-    void fn_802F66CC();                                  // dies
-    void fn_802F693C(CharaTask* target);                 // starts to flee
+    void StartDeath();                                   // 0x802F66CC, name descriptive: dies
+    void StartEscape(CharaTask* target);                 // 0x802F693C, name descriptive: starts to flee
 
     // Inlined in the game; the names are descriptive.
     int GetWaitTime() const;

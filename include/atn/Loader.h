@@ -22,8 +22,8 @@ namespace atn {
 class D2A_Task;
 class FileList;
 
-// Writes the path under which the file is opened. The name is unknown.
-void fn_8046D1EC(char* path, const char* name);  // 0x8046D1EC
+// Writes the path under which the file is opened. The name is descriptive.
+void GetOpenPath(char* path, const char* name);  // 0x8046D1EC
 
 // Loads the files of the game, sizeof 0x4048. Primary vtable 0x8078FB70.
 // Member names without a source in their comment are descriptive.
@@ -36,10 +36,10 @@ public:
     virtual void LoopExecute();  // slot 2 0x8046DD60
     virtual void Draw();         // slot 3 0x8046E058
 
-    void fn_8046DBF8(char* dest, const char* name);         // 0x8046DBF8: copies the name with "_jp" for "_xx"
+    void ReplaceLanguage(char* dest, const char* name);     // 0x8046DBF8, name descriptive: copies the name with "_jp" for "_xx"
     char* ReadFile(const char* name, int* size, int arg2);  // 0x8046DC5C
     void FreeFile(void* buffer);                            // 0x8046DD20
-    bool fn_8046F4D4(const char* name);                     // 0x8046F4D4: is the file in one of the loaded archives
+    bool ExistsInFileSystem(const char* name);              // 0x8046F4D4, name descriptive: is the file in one of the loaded archives
 
     // Predicate for the search in mRequests. The name is descriptive.
     class NameCrcEqual {
@@ -60,9 +60,9 @@ public:
     };
 
     void OutputLog(const char* path);  // not in the game; the name is in LastWorld_tools.rso
-    LoadCore* fn_8046F834(const CoreList& list, unsigned int nameCrc);  // 0x8046F834: null if there is none
-    bool fn_8046C3FC(LoadCore* core);                                   // 0x8046C3FC: starts reading the file
-    void fn_8046F5CC(LoadCore* core);                                   // 0x8046F5CC: adds it to mCores
+    LoadCore* FindCore(const CoreList& list, unsigned int nameCrc);     // 0x8046F834, name descriptive: null if there is none
+    bool LoadFromDVD(LoadCore* core);                                   // 0x8046C3FC, name descriptive: starts reading the file
+    void AddCore(LoadCore* core);                                       // 0x8046F5CC, name descriptive: adds it to mCores
 
     // File that has to wait until the archive with it is loaded. The name is in LastWorld_tools.rso.
     struct PreloadWaitFile {
@@ -88,23 +88,23 @@ public:
     }
 
     // The part for the disc drive, in LoaderDVD.cpp.
-    void fn_8046C1C8();                                                               // 0x8046C1C8: ends the reads
-    void fn_8046C2D4(PackFile* pack, LoadCore* core, const char* name, int index);  // 0x8046C2D4: from a loaded archive
-    void fn_8046CBB0();                                                               // 0x8046CBB0: for the constructor
-    void fn_8046CBBC();                                                               // 0x8046CBBC: for the destructor
-    static bool fn_8046CBC0(const char* name);  // 0x8046CBC0: is the file on the disc
+    void UpdateDVD();  // 0x8046C1C8, name descriptive: ends the reads
+    void LoadFromPack(PackFile* pack, LoadCore* core, const char* name, int index);  // 0x8046C2D4, name descriptive: from a loaded archive
+    void InitDVD();                                                                   // 0x8046CBB0, name descriptive: for the constructor
+    void ShutdownDVD();                                                               // 0x8046CBBC, name descriptive: for the destructor
+    static bool ExistsOnDVD(const char* name);  // 0x8046CBC0, name descriptive: is the file on the disc
 
     // Out of line once for each type of file (0x80470604, 0x80472A9C, 0x80478518 and others). With share, a file
     // that is already loaded or loading is used again. The name is descriptive.
     template <class T>
     T* Request(const char* name, int share);
-    void fn_8046EED8();                                     // 0x8046EED8: freezes the task at +0x3EE0
+    void HideLoading();  // 0x8046EED8, name descriptive: freezes the task at +0x3EE0
 
-    void fn_8046E410();  // 0x8046E410: deletes the files without a reference and sorts mCores
+    void DeleteUnusedCores();  // 0x8046E410, name descriptive: deletes the files without a reference and sorts mCores
 
     // The loading screen.
-    void fn_8046EC7C();       // 0x8046EC7C: creates it
-    bool fn_8046ECC8();       // 0x8046ECC8: is it not ready yet
+    void CreateLoadingTask();  // 0x8046EC7C, name descriptive: creates it
+    bool IsLoadingTaskNotReady();  // 0x8046ECC8, name descriptive: is it not ready yet
     // 0x8046ECDC: shows it for the next frames; the argument adds the message for low batteries. The name is in
     // LastWorld_tools.rso.
     void SetNowLoading(int showBattery);
@@ -113,15 +113,15 @@ public:
     PackFile* LoadPreloadPack(const char* name, const char* headerName, int wait);  // 0x8046EF08, name descriptive: adds one to mPreloadPacks
     void AddFileSystemPack(const char* name, const char* headerName);  // inlined in 0x8046F014, name descriptive
     void LoadFileSystem();                         // 0x8046F014; the name is in LastWorld_tools.rso
-    void fn_8046F2C4();                            // 0x8046F2C4: adds the ones of the directory "preload"
-    PackFile* fn_8046F460(const char* name);       // 0x8046F460: searches mPreloadPacks
-    // 0x8046F544: adds the names in a directory of the archives to the list and returns their number.
-    int fn_8046F544(FileList* list, const char* path, const char* extension, unsigned int flags);
+    void LoadPreloadPacks();                       // 0x8046F2C4, name descriptive: adds the ones of the directory "preload"
+    PackFile* FindPreloadPack(const char* name);   // 0x8046F460, name descriptive: searches mPreloadPacks
+    // 0x8046F544, name descriptive: adds the names in a directory of the archives to the list and returns their number.
+    int ListFileSystem(FileList* list, const char* path, const char* extension, unsigned int flags);
 
     // Both take sorted CRCs of names. The first adds a reference to each file and sets the CRC to 0 if it is not loaded,
     // the second one releases them.
-    void fn_8046F8B8(unsigned int* nameCrcs, unsigned int count);  // 0x8046F8B8
-    void fn_8046F96C(unsigned int* nameCrcs, unsigned int count);  // 0x8046F96C
+    void AddRefs(unsigned int* nameCrcs, unsigned int count);      // 0x8046F8B8, name descriptive
+    void ReleaseRefs(unsigned int* nameCrcs, unsigned int count);  // 0x8046F96C, name descriptive
 
     // Out of line in 0x8046CC90; the names are unknown.
     int fn_8046D184() const { return mAddTypeDirectory; }         // 0x8046D184
@@ -141,7 +141,7 @@ public:
     int mLoadingSpeedUpWait;         // +0x3EE8: frames until the speed of the loading screen can be raised
     int mBatteryTested;              // +0x3EEC: the batteries were tested
     int mBatteryLow;                 // +0x3EF0: and are low
-    int mUnk3EF4;                    // +0x3EF4: tested before fn_8046EED8
+    int mUnk3EF4;                    // +0x3EF4: tested before HideLoading
     int mUnk3EF8;                    // +0x3EF8
     std::string mUnk3EFC;            // +0x3EFC
     static_string<0x100, char> mTestDirectory;  // +0x3F08: directory whose files replace the others, "/test"
@@ -158,9 +158,9 @@ public:
 template <class T>
 T* Loader::Request(const char* name, int share) {
     char path[0x100];
-    fn_8046D1EC(path, name);
-    fn_8006A950(path);
-    fn_8006B404(path);
+    GetOpenPath(path, name);
+    ReplaceBackslashes(path);
+    ReplaceLanguageName(path);
     unsigned int nameCrc = crc32(path);
     LoadCore* core = 0;
     if (share != 0) {
@@ -170,16 +170,16 @@ T* Loader::Request(const char* name, int share) {
         if (it != last && (*it)->mFlag05 == 0) {
             core = *it;
         } else {
-            core = fn_8046F834(mCores, nameCrc);
+            core = FindCore(mCores, nameCrc);
         }
     }
     if (core == 0) {
         core = new (MEMORY_TAG_2, "", "", 0) T(path);
-        if (fn_8046C3FC(core)) {
+        if (LoadFromDVD(core)) {
             mRequests.push_back(core);
         } else {
             core->SetState(4);
-            fn_8046F5CC(core);
+            AddCore(core);
         }
     } else {
         core->AddRef();

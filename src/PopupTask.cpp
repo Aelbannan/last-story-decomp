@@ -56,7 +56,7 @@ PopupTask::PopupTask(atn::Task* parent) : atn::Task(parent), mIsLoaded(0) {
 PopupTask::~PopupTask() { lbl_8087F8A8 = 0; }
 
 // 0x8054A9AC
-void PopupTask::fn_8054A9AC() {
+void PopupTask::LoadLayouts() {
     if (mIsLoaded == 0) {
         mIsLoaded = 1;
         mCritical.mTask = atn::D2A_Task::SetTask(this, "data/d2anime/ui_critical.d2a", 0);
@@ -148,7 +148,7 @@ void PopupTask::fn_8054A9AC() {
 }
 
 // 0x8054AF0C
-void PopupTask::fn_8054AF0C() {
+void PopupTask::DeleteLayouts() {
     mIsLoaded = 0;
     mPopups.clear();
     if (mCritical.mTask != 0) {
@@ -700,7 +700,7 @@ void PopupTask::AddPopup(int type, const wchar_t* text, const atn::Vector3& posi
     }
     bool isHeal = false;
     if (target != 0 && target->mType == 2 && type == 1) {
-        GameUI::Order()->fn_803E6BF0(target, atn::atoi(text));
+        GameUI::Order()->AddEnemyHeal(target, atn::atoi(text));
         isHeal = true;
     }
 
@@ -793,7 +793,7 @@ void PopupTask::AddPopup(int type, const wchar_t* text, const atn::Vector3& posi
         }
         }
         if (attacker != 0 && combo > 1 && !attacker->fn_8017A450()) {
-            param.mCombo = fn_8054E52C(target, combo);
+            param.mCombo = TakeComboLayout(target, combo);
             if (param.mCombo != 0) {
                 param.mComboNum = combo;
                 param.mEndFrame = param.mCombo->mTask->GetLastFrame();
@@ -817,7 +817,7 @@ void PopupTask::AddPopup(int type, const wchar_t* text, const atn::Vector3& posi
             param.mElementHit = GetLayout(mElement);
         }
     }
-    fn_8054E100(param);
+    AddText(param);
 }
 
 PopupTask::Layout* PopupTask::GetSkillLayout(int no, const CharaTask* attacker, const CharaTask* target) {
@@ -860,7 +860,7 @@ PopupTask::Layout* PopupTask::GetBoostLayout() {
 }
 
 // 0x8054E100
-void PopupTask::fn_8054E100(Unk50& param) {
+void PopupTask::AddText(Unk50& param) {
     if (mPopups.full()) {
         return;
     }
@@ -896,10 +896,10 @@ void PopupTask::fn_8054E100(Unk50& param) {
 }
 
 // 0x8054E520
-void PopupTask::fn_8054E520() { mPopups.clear(); }
+void PopupTask::ClearTexts() { mPopups.clear(); }
 
 // 0x8054E52C
-PopupTask::Layout* PopupTask::fn_8054E52C(const CharaTask* target, int combo) {
+PopupTask::Layout* PopupTask::TakeComboLayout(const CharaTask* target, int combo) {
     for (unsigned int i = 0; i < mPopups.size(); i++) {
         if (mPopups[i].mCombo == &mCombo && mPopups[i].mTarget == target) {
             mPopups[i].mCombo = 0;

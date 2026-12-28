@@ -109,17 +109,17 @@ EquipParam* GetArmorByItemId(int id);                 // 0x8020EFEC, 0 if there 
 }  // namespace db
 
 // Counterparts for weapons that have no name in LastWorld_tools.rso.
-void fn_80204E54();                                // reads weapon_param.csv and its texts
-void fn_8020689C();                                // reads the texts alone
-int fn_80206D18(const ArmsParam* weapon, int player, int slot);  // can this player type use it
-void fn_8020DF88();                                // reads equip_param.csv and its texts
-void fn_8020EB0C();                                // reads the texts alone
-int fn_8020EE8C(const char* name);                 // number of a slot "up", "lo", "ga", "wa" or "qs", -1 if there is none
-int fn_8020F064(const char* name);                 // index of its first letter in "ABDFGJLMWXY", -1 if there is none
-int fn_8020F0AC(const EquipParam* armor, int player);  // can this player type wear it
+void LoadArmsParam();                              // 0x80204E54, name descriptive: reads weapon_param.csv and its texts
+void LoadArmsParamText();                          // 0x8020689C, name descriptive: reads the texts alone
+int CanEquipWeapon(const ArmsParam* weapon, int player, int slot);  // 0x80206D18, name descriptive: can this player type use it
+void LoadEquipParam();                             // 0x8020DF88, name descriptive: reads equip_param.csv and its texts
+void LoadEquipParamText();                         // 0x8020EB0C, name descriptive: reads the texts alone
+int GetArmorSlotFromName(const char* name);        // 0x8020EE8C, name descriptive: number of a slot "up", "lo", "ga", "wa" or "qs", -1 if there is none
+int GetArmorTypeFromName(const char* name);        // 0x8020F064, name descriptive: index of its first letter in "ABDFGJLMWXY", -1 if there is none
+int CanEquipArmor(const EquipParam* armor, int player);  // 0x8020F0AC, name descriptive: can this player type wear it
 ArmsParam* GetArmsParam(int category, int number);  // 0x80206B14, name descriptive: 0 if there is none
 int GetItemIdByWeapon(const ArmsParam* weapon);    // 0x80206BE4, name descriptive: id of its item, 0 without a weapon
-void fn_80206F44();                                // reads weapon_effect.csv
-db::WeaponEffect* fn_802072AC(int category, int number);  // 0 if the weapon has none
+void LoadWeaponEffect();                           // 0x80206F44, name descriptive: reads weapon_effect.csv
+db::WeaponEffect* GetWeaponEffect(int category, int number);  // 0x802072AC, name descriptive: 0 if the weapon has none
 
 #endif  // DB_EQUIPPARAM_H

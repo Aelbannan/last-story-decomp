@@ -522,7 +522,7 @@ bool NandManager::IsProcessing(int& error) const {
     return mState != STATE_IDLE;
 }
 
-void NandManager::fn_800A4244() {
+void NandManager::ShowLayout() {
     if (mLayout->IsFreezeTask()) {
         mLayout->SetTimer(0.0f);
         mLayout->MeltTask();
@@ -545,7 +545,7 @@ void NandManager::fn_800A4244() {
     }
 }
 
-bool NandManager::fn_800A4460() const {
+bool NandManager::IsActive() const {
     return mState != STATE_IDLE || !mLayout->IsFreezeTask();
 }
 
@@ -633,7 +633,7 @@ int NandManager::ExistFileOrDirectory(const char* name, int& error, int isFile, 
     return 0;
 }
 
-int NandManager::fn_800A472C(unsigned long& length, int& error) {
+int NandManager::GetFileLength(unsigned long& length, int& error) {
     error = 0;
     int result = NANDGetLength(&mFileInfo, &length);
     if (result != NAND_RESULT_OK) {
@@ -654,7 +654,7 @@ int NandManager::CreateFileRequest(const char* name, int size, int& error) {
         mState = STATE_IDLE;
         return 0;
     }
-    fn_800A4244();
+    ShowLayout();
     return 1;
 }
 
@@ -668,7 +668,7 @@ int NandManager::SaveRequest(const char* name, const char* buffer, int size, int
     SetFile(name, (char*)buffer, size, offset);
     mWait = 5;
     mState = STATE_WAIT;
-    fn_800A4244();
+    ShowLayout();
     return 1;
 }
 
@@ -686,7 +686,7 @@ int NandManager::LoadRequest(const char* name, char* buffer, int size, int offse
     return 1;
 }
 
-int NandManager::fn_800A4AD4(int size, int fileNum, int& error) {
+int NandManager::CheckRequest(int size, int fileNum, int& error) {
     mLastError = 0;
     mRequest = REQUEST_CHECK;
     SetFile("", 0, size, 0);
@@ -700,7 +700,7 @@ int NandManager::fn_800A4AD4(int size, int fileNum, int& error) {
     return 1;
 }
 
-int NandManager::fn_800A4BE4(const char* name, int& error) {
+int NandManager::OpenRequest(const char* name, int& error) {
     mLastError = 0;
     mRequest = REQUEST_OPEN;
     SetFile(name, 0, 0, 0);
@@ -714,7 +714,7 @@ int NandManager::fn_800A4BE4(const char* name, int& error) {
     return 1;
 }
 
-int NandManager::fn_800A4D00(char* buffer, int size, int offset, int& error) {
+int NandManager::ReadRequest(char* buffer, int size, int offset, int& error) {
     mLastError = 0;
     mRequest = REQUEST_READ;
     SetFile("", buffer, size, offset);
@@ -728,7 +728,7 @@ int NandManager::fn_800A4D00(char* buffer, int size, int offset, int& error) {
     return 1;
 }
 
-int NandManager::fn_800A4E08(int& error) {
+int NandManager::CloseRequest(int& error) {
     mLastError = 0;
     mRequest = REQUEST_CLOSE;
     SetFile("", 0, 0, 0);
@@ -840,7 +840,7 @@ void NandManager::FinishOperation(int result, int state) {
     }
 }
 
-int NandManager::fn_800A5218(const char* name, int offset, const char* buffer, int size) {
+int NandManager::WriteFile(const char* name, int offset, const char* buffer, int size) {
     char currentDir[64];
     if (NANDGetCurrentDir(currentDir) != NAND_RESULT_OK) {
         return 0;

@@ -25,7 +25,7 @@ void PostFxDof::Render(RenderManager* render) {
     int height = GraphicsDevice::instance_->GetHeight();
     int blurWidth = RenderConfig::instance_->mDof.mWidth;
     int blurHeight = RenderConfig::instance_->mDof.mHeight;
-    fn_800ACCB8();
+    UpdateDepthTexture();
 
     unsigned char* buffer0 = PostFxManager::GetInstance()->AllocTextureBuffer(blurWidth, blurHeight, GX_TF_RGBA8);
     GXInitTexObj(&mTexture0, buffer0, blurWidth, blurHeight, GX_TF_RGBA8, GX_CLAMP, GX_CLAMP, GX_FALSE);
@@ -42,8 +42,8 @@ void PostFxDof::Render(RenderManager* render) {
     GXCopyTex(buffer0, GX_TRUE);
     GXPixModeSync();
 
-    fn_800A981C(&mTexture0, buffer1, blurWidth, blurHeight, GX_TF_RGBA8, RenderConfig::instance_->mDof.mBlurWidth, 0.0f);
-    fn_800A981C(&mTexture1, buffer0, blurWidth, blurHeight, GX_TF_RGBA8, 0.0f, RenderConfig::instance_->mDof.mBlurHeight);
+    BlurTexture(&mTexture0, buffer1, blurWidth, blurHeight, GX_TF_RGBA8, RenderConfig::instance_->mDof.mBlurWidth, 0.0f);
+    BlurTexture(&mTexture1, buffer0, blurWidth, blurHeight, GX_TF_RGBA8, 0.0f, RenderConfig::instance_->mDof.mBlurHeight);
 
     GXSetNumTevStages(3);
     GXSetNumChans(0);
@@ -110,7 +110,7 @@ static inline float GetDepth(float distance, float nearClip, float farClip) {
     return 1.0f - (farClip * nearClip / distance - nearClip) / (farClip - nearClip);
 }
 
-void PostFxDof::fn_800ACCB8() {
+void PostFxDof::UpdateDepthTexture() {
     float nearClip = RenderManager::instance_->mCamera.mNearClip;
     float farClip = RenderManager::instance_->mCamera.mFarClip;
     float depth0 = GetDepth(RenderConfig::instance_->mDof.mStart, nearClip, farClip);
@@ -164,7 +164,7 @@ void PostFxDof::fn_800ACCB8() {
             }
         }
         unsigned int size = GXGetTexBufferSize(256, 256, GX_TF_I8, GX_FALSE, 0);
-        fn_800C0D4C(mDepthBuffer, GX_TF_I8, 256, 256);
+        EncodeTexture(mDepthBuffer, GX_TF_I8, 256, 256);
         DCFlushRange(mDepthBuffer, size);
         mUnk6C = value0;
         mUnk70 = value1;

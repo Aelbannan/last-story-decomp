@@ -42,7 +42,7 @@ struct InitSetting {
 
 }  // namespace db
 
-void fn_80210244();                       // reads the file
-const db::InitSetting* fn_80210AC4();
+void LoadInitSetting();  // 0x80210244, name descriptive: reads the file
+const db::InitSetting* GetInitSetting();  // 0x80210AC4, name descriptive
 
 #endif  // DB_INITSETTING_H

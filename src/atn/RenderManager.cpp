@@ -72,7 +72,7 @@ void RenderManager::fn_800BC468(GXTexObj* texture) {
     DCFlushRange(buffer, size);
 }
 
-void RenderManager::fn_800BC618(GXTexObj* texture, int bias) {
+void RenderManager::CreateDepthRamp(GXTexObj* texture, int bias) {
     unsigned short* buffer;
     u32 size = GXGetTexBufferSize(256, 256, GX_TF_IA8, GX_FALSE, 0);
     buffer = mDepthRampBuffer;
@@ -98,7 +98,7 @@ void RenderManager::fn_800BC618(GXTexObj* texture, int bias) {
     mDepthRampBuffer = buffer;
 }
 
-void RenderManager::fn_800BC798() {
+void RenderManager::CreateInstance() {
     RenderConfig::Create();
     if (SCGetProgressiveMode() == 1 && VIGetDTVStatus() == 1) {
         RenderConfig::instance_->mVerticalFilter[0] = 6;
@@ -129,10 +129,10 @@ RenderManager::RenderManager()
     sMainScene = new (MEMORY_TAG_6, "", "", 0) Scene;
     mScene = sMainScene;
     Light light;
-    light.fn_800790D0(Vector3(-2.0f, -3.0f, 4.0f).GetNormalize(), Color(1.0f, 1.0f, 1.0f, 1.0f));
+    light.SetDirectional(Vector3(-2.0f, -3.0f, 4.0f).GetNormalize(), Color(1.0f, 1.0f, 1.0f, 1.0f));
     mScene->AddLight(light);
 
-    mScene->fn_800C2E30(RenderConfig::instance_->mFolder->AddFolder("Reflection"));
+    mScene->AddReflectMindows(RenderConfig::instance_->mFolder->AddFolder("Reflection"));
     MindowsFolder* folder = RenderConfig::instance_->mFolder->AddFolder("Fog");
     folder->AddInt("Fog Mode", &mScene->mFog.mMode, 0, 6, 1, 0, 0);
     folder->AddFloat("Fog Start", &mScene->mFog.mStart, 0.0f, 10000.0f, 1.0f, 0, 0);
@@ -141,7 +141,7 @@ RenderManager::RenderManager()
     folder->AddFloat("Fog G", &mScene->mFog.mColor.g, 0.0f, 1.0f, 0.01f, 0, 0);
     folder->AddFloat("Fog B", &mScene->mFog.mColor.b, 0.0f, 1.0f, 0.01f, 0, 0);
     folder = RenderConfig::instance_->mFolder->AddFolder("KeyLight");
-    mScene->GetLight(0)->fn_80079BC8(folder);
+    mScene->GetLight(0)->AddMindows(folder);
     folder = RenderConfig::instance_->mFolder->AddFolder("Ambient");
     folder->AddFloat("Ambient R", &mScene->mAmbient.r, 0.0f, 1.0f, 0.01f, 0, 0);
     folder->AddFloat("Ambient G", &mScene->mAmbient.g, 0.0f, 1.0f, 0.01f, 0, 0);
@@ -181,10 +181,10 @@ RenderManager::RenderManager()
 
 RenderManager::FrameCallback::FrameCallback(Function function, void* arg) : mFunction(function), mArg(arg) {}
 
-void RenderManager::fn_800BD9C0(int nodeSize, const std::string&) {
+void RenderManager::Create(int nodeSize, const std::string&) {
     mNodes.Create(nodeSize);
-    ShaderManager::fn_800C5644();
-    LightList::fn_8007A100();
+    ShaderManager::CreateInstance();
+    LightList::CreateInstance();
     int width = GraphicsDevice::instance_->mWidth;
     int height = GraphicsDevice::instance_->mHeight;
     u32 size = GXGetTexBufferSize(width, height, GX_TF_Z16, GX_FALSE, 0);
@@ -192,12 +192,12 @@ void RenderManager::fn_800BD9C0(int nodeSize, const std::string&) {
     mFrameBuffer.Create(width, height, GX_TF_RGBA8, 1, "FrameBuffer");
     GXInitTexObjLOD(&mFrameBuffer.mTexObj, GX_LINEAR, GX_LINEAR, 0.0f, 0.0f, 0.0f, GX_FALSE, GX_FALSE, GX_ANISO_1);
     fn_800BC468(&mRampTexObj);
-    fn_800BC618(&mDepthRamp, RenderConfig::instance_->mBias);
+    CreateDepthRamp(&mDepthRamp, RenderConfig::instance_->mBias);
     GXInitTexObj(&mDepthTexture, mDepthBuffer, width, height, GX_TF_IA8, GX_CLAMP, GX_CLAMP, GX_FALSE);
     GXInitTexObjLOD(&mDepthTexture, GX_NEAR, GX_NEAR, 0.0f, 0.0f, 0.0f, GX_FALSE, GX_FALSE, GX_ANISO_1);
 }
 
-void RenderManager::fn_800BDB40(Scene* scene) {
+void RenderManager::SetScene(Scene* scene) {
     mScene = scene;
     if (mScene == 0) {
         mScene = sMainScene;
@@ -238,15 +238,15 @@ void DrawSafeArea(float sizeX, float sizeY, unsigned int color) {
     float right = width * (1.0f - rateX);
     float bottom = height * (1.0f - rateY);
     DrawHelper::instance_->mUnkA0 = 19;
-    DrawHelper::instance_->fn_8006144C(left, top, right, top, 0.0f, color);
-    DrawHelper::instance_->fn_8006144C(right, top, right, bottom, 0.0f, color);
-    DrawHelper::instance_->fn_8006144C(right, bottom, left, bottom, 0.0f, color);
-    DrawHelper::instance_->fn_8006144C(left, bottom, left, top, 0.0f, color);
+    DrawHelper::instance_->DrawD2Line(left, top, right, top, 0.0f, color);
+    DrawHelper::instance_->DrawD2Line(right, top, right, bottom, 0.0f, color);
+    DrawHelper::instance_->DrawD2Line(right, bottom, left, bottom, 0.0f, color);
+    DrawHelper::instance_->DrawD2Line(left, bottom, left, top, 0.0f, color);
     DrawHelper::instance_->mUnkA0 = 18;
 }
 
 inline void RenderManager::CalcTextureMatrices() {
-    mTextureMatrices[2] = fn_800D5F68(1, -1, -1, 0);
+    mTextureMatrices[2] = CalcProjectionMatrix(1, -1, -1, 0);
     if (mUnk554 != 0) {
         Matrix3x4 inverse = mCamera.mInverseViewMtx;
         inverse.ClearTranslation();
@@ -254,9 +254,9 @@ inline void RenderManager::CalcTextureMatrices() {
         view.ClearTranslation();
         mTextureMatrices[2] = mTextureMatrices[2] * (view * inverse);
     }
-    mTextureMatrices[0] = fn_800D5F68(2, -1, -1, 0);
-    mTextureMatrices[1] = fn_800D5F68(3, -1, -1, 0);
-    mTextureMatrices[3] = fn_800D5F68(4, -1, -1, 0);
+    mTextureMatrices[0] = CalcProjectionMatrix(2, -1, -1, 0);
+    mTextureMatrices[1] = CalcProjectionMatrix(3, -1, -1, 0);
+    mTextureMatrices[3] = CalcProjectionMatrix(4, -1, -1, 0);
     mTextureMatrices[4].SetIdentity();
 }
 
@@ -297,7 +297,7 @@ void RadixSort(T* keys, unsigned int count) {
     RadixSortPass(24, buffer, keys, count);
 }
 
-void RenderManager::fn_800BDBC8() {
+void RenderManager::Render() {
     GraphicsDevice* device = GraphicsDevice::Order();
 
     {
@@ -331,8 +331,8 @@ void RenderManager::fn_800BDBC8() {
         float top = 0.0f;
         float bottom = height;
         DrawHelper::instance_->mUnkA0 = 19;
-        DrawHelper::instance_->fn_8006144C(right, top, right, bottom, 0.0f, 0xFFFF0000);
-        DrawHelper::instance_->fn_8006144C(left, bottom, left, top, 0.0f, 0xFFFF0000);
+        DrawHelper::instance_->DrawD2Line(right, top, right, bottom, 0.0f, 0xFFFF0000);
+        DrawHelper::instance_->DrawD2Line(left, bottom, left, top, 0.0f, 0xFFFF0000);
         DrawHelper::instance_->mUnkA0 = 18;
     }
     if (RenderConfig::instance_->mDebugParam.mDrawSafeArea != 0) {
@@ -342,13 +342,13 @@ void RenderManager::fn_800BDBC8() {
 
     lbl_8087EF8C->fn_804ABF14();
     device->mClearColor = RenderConfig::instance_->mClearColor.ToArgb();
-    device->fn_8007192C();
-    fn_800BDB40(0);
+    device->BeginFrame();
+    SetScene(0);
     mFrameBeginCallback();
     mUnk0FC = Vector2(0.0f, 0.0f);
     GraphicsDevice::instance_->ResetViewport();
     if (RenderConfig::instance_->mDebugParam.mDrawLight != 0) {
-        lbl_8087EEF8->fn_8007A4CC();
+        lbl_8087EEF8->DrawDebug();
     }
 
     for (int i = 0; i < 20; i++) {
@@ -385,14 +385,14 @@ void RenderManager::fn_800BDBC8() {
                 RadixSort(mKeys.begin(), mKeys.size());
             }
             for (unsigned int j = 0; j < mElements.size(); j++) {
-                fn_8009DE60(&mElements[mKeys[j].mIndex], 0.0f);
+                DrawElement(&mElements[mKeys[j].mIndex], 0.0f);
             }
             mLayers[i]->vfunc4(mLists[i]);
             mLayers[i]->vfunc6();
         }
         for (unsigned int j = 0; j < mResolveTextures.size(); j++) {
             if (i == mResolveTextures[j].mLayer) {
-                device->fn_80071D80(mResolveTextures[j].mTexture);
+                device->CopyFrameBuffer(mResolveTextures[j].mTexture);
             }
         }
     }
@@ -406,7 +406,7 @@ void RenderManager::fn_800BDBC8() {
     mResolveTextures.clear();
     mReflectionEnabled = 0;
     mBeforeShowCallback();
-    device->fn_80071AFC();
+    device->EndFrame();
     mAfterShowCallback();
 }
 
@@ -430,17 +430,17 @@ Vector3 RenderManager::GetScreenPosition(const Vector3& position) const {
 }
 
 void RenderManager::DrawFullScreen() {
-    fn_800BFC18(0.0f, 0.0f, Color(1.0f, 1.0f, 1.0f, 1.0f));
+    DrawScreenQuad(0.0f, 0.0f, Color(1.0f, 1.0f, 1.0f, 1.0f));
 }
 
-void RenderManager::fn_800BFC18(float x, float y, Color color) {
+void RenderManager::DrawScreenQuad(float x, float y, Color color) {
     int width = GraphicsDevice::instance_->GetWidth();
     int height = GraphicsDevice::instance_->GetHeight();
-    fn_800BFCB4(x, y, color, width, height);
+    DrawQuad(x, y, color, width, height);
 }
 
-void RenderManager::fn_800BFCB4(float x, float y, Color topLeft, Color topRight, Color bottomLeft, Color bottomRight,
-                                int width, int height) {
+void RenderManager::DrawQuad(float x, float y, Color topLeft, Color topRight, Color bottomLeft, Color bottomRight,
+                             int width, int height) {
     static float farClip = -16777215.0f;
     static float z = 1.0f;
     GraphicsDevice* device = GraphicsDevice::instance_;
@@ -484,7 +484,7 @@ void RenderManager::fn_800BFCB4(float x, float y, Color topLeft, Color topRight,
     GXColor4u8(color2.r, color2.g, color2.b, color2.a);
     GXTexCoord2f32(0.0f, 1.0f);
     GXEnd();
-    GraphicsDevice::instance_->fn_80076A28(state);
+    GraphicsDevice::instance_->SetRenderStates(state);
 }
 
 void RenderManager::CopyFrameBuffer(int clear) {
@@ -496,7 +496,7 @@ void RenderManager::CopyFrameBuffer(int clear) {
     GXPixModeSync();
 }
 
-void RenderManager::fn_800C0590(int clear, int format) {
+void RenderManager::CopyDepth(int clear, int format) {
     int width = GraphicsDevice::instance_->mWidth;
     int height = GraphicsDevice::instance_->mHeight;
     GXSetTexCopySrc(0, 0, width, height);
@@ -512,9 +512,9 @@ void RenderManager::fn_800C0590(int clear, int format) {
     }
 }
 
-void RenderManager::fn_800C06B0(const RenderConfig::Fog& fog) {
+void RenderManager::SetFog(const RenderConfig::Fog& fog) {
     if (RenderConfig::instance_->mDebugParam.mDisableFog != 0) {
-        fn_800C08B0();
+        ClearFog();
         return;
     }
     if (mIsFogSet != 0 && fog.mMode == mFog.mMode && fog.mStart == mFog.mStart && fog.mEnd == mFog.mEnd &&
@@ -547,7 +547,7 @@ void RenderManager::fn_800C06B0(const RenderConfig::Fog& fog) {
     GXSetFog(type, mFog.mStart, mFog.mEnd, mCamera.GetNearClip(), mCamera.GetFarClip(), mFog.mColor);
 }
 
-void RenderManager::fn_800C08B0() {
+void RenderManager::ClearFog() {
     if (mIsFogSet != 0) {
         mIsFogSet = 0;
         GXColor color = {0};
@@ -555,7 +555,7 @@ void RenderManager::fn_800C08B0() {
     }
 }
 
-Matrix3x4 RenderManager::fn_800C0900(int kind, int cameraNo, int arg2, const Sphere* sphere) const {
+Matrix3x4 RenderManager::GetTextureMatrix(int kind, int cameraNo, int arg2, const Sphere* sphere) const {
     switch (kind) {
     case 1:
         return mTextureMatrices[2];
@@ -567,29 +567,29 @@ Matrix3x4 RenderManager::fn_800C0900(int kind, int cameraNo, int arg2, const Sph
         if (cameraNo <= 0) {
             return mTextureMatrices[3];
         }
-        return fn_800D5F68(4, cameraNo, arg2, sphere);
+        return CalcProjectionMatrix(4, cameraNo, arg2, sphere);
     }
     return mTextureMatrices[4];
 }
 
-int RenderManager::fn_800C0A50(const AABB& box) const {
+int RenderManager::IsBoxVisible(const AABB& box) const {
     if (mLayers[0] != 0) {
-        return !static_cast<LayerOcclusionCPU*>(mLayers[0])->fn_800B5994(box);
+        return !static_cast<LayerOcclusionCPU*>(mLayers[0])->IsHidden(box);
     }
     return 1;
 }
 
-Texture& RenderManager::fn_800C0A8C() {
+Texture& RenderManager::GetReflectTexture() {
     return static_cast<LayerReflect*>(mLayers[4])->GetTexture();
 }
 
-Texture& RenderManager::fn_800C0A98() {
+Texture& RenderManager::GetReflectTexture2() {
     return static_cast<LayerReflect*>(mLayers[5])->GetTexture();
 }
 
 // Changes one texture from lines to blocks. The sizes of the blocks are given as shifts, the widths in bytes.
-static void fn_800C0AA4(unsigned char* data, unsigned int width, unsigned int height, int blockWidth, int blockHeight,
-                        unsigned int blockSize, unsigned int lineSize, unsigned char* buffer) {
+static void LinesToBlocks(unsigned char* data, unsigned int width, unsigned int height, int blockWidth, int blockHeight,
+                          unsigned int blockSize, unsigned int lineSize, unsigned char* buffer) {  // 0x800C0AA4, name descriptive
     unsigned int columns = width >> blockWidth;
     unsigned int rows = height >> blockHeight;
     unsigned int size = lineSize << blockHeight;
@@ -611,8 +611,8 @@ static void fn_800C0AA4(unsigned char* data, unsigned int width, unsigned int he
 }
 
 // The opposite of 0x800C0AA4.
-static void fn_800C0BF8(unsigned char* data, unsigned int width, unsigned int height, int blockWidth, int blockHeight,
-                        unsigned int blockSize, unsigned int lineSize, unsigned char* buffer) {
+static void BlocksToLines(unsigned char* data, unsigned int width, unsigned int height, int blockWidth, int blockHeight,
+                          unsigned int blockSize, unsigned int lineSize, unsigned char* buffer) {  // 0x800C0BF8, name descriptive
     unsigned int columns = width >> blockWidth;
     unsigned int rows = height >> blockHeight;
     unsigned int size = lineSize << blockHeight;
@@ -637,24 +637,24 @@ static void fn_800C0BF8(unsigned char* data, unsigned int width, unsigned int he
     }
 }
 
-int fn_800C0D4C(unsigned char* data, int format, unsigned int width, unsigned int height) {
+int EncodeTexture(unsigned char* data, int format, unsigned int width, unsigned int height) {
     unsigned char buffer[0x2000];
     switch (format) {
     case GX_TF_I4:
     case GX_TF_C4:
-        fn_800C0AA4(data, width, height, 3, 3, 4, width >> 1, buffer);
+        LinesToBlocks(data, width, height, 3, 3, 4, width >> 1, buffer);
         DCFlushRange(data, width * height >> 1);
         break;
     case GX_TF_I8:
     case GX_TF_IA4:
     case GX_TF_C8:
-        fn_800C0AA4(data, width, height, 3, 2, 8, width, buffer);
+        LinesToBlocks(data, width, height, 3, 2, 8, width, buffer);
         DCFlushRange(data, width * height);
         break;
     case GX_TF_IA8:
     case GX_TF_RGB565:
     case GX_TF_RGB5A3:
-        fn_800C0AA4(data, width, height, 2, 2, 8, width << 1, buffer);
+        LinesToBlocks(data, width, height, 2, 2, 8, width << 1, buffer);
         DCFlushRange(data, width * height << 1);
         break;
     case GX_TF_RGBA8: {
@@ -688,24 +688,24 @@ int fn_800C0D4C(unsigned char* data, int format, unsigned int width, unsigned in
     return 1;
 }
 
-int fn_800C0FBC(unsigned char* data, int format, unsigned int width, unsigned int height) {
+int DecodeTexture(unsigned char* data, int format, unsigned int width, unsigned int height) {
     unsigned char buffer[0x2000];
     switch (format) {
     case GX_TF_I4:
     case GX_TF_C4:
-        fn_800C0BF8(data, width, height, 3, 3, 4, width >> 1, buffer);
+        BlocksToLines(data, width, height, 3, 3, 4, width >> 1, buffer);
         DCFlushRange(data, width * height >> 1);
         break;
     case GX_TF_I8:
     case GX_TF_IA4:
     case GX_TF_C8:
-        fn_800C0BF8(data, width, height, 3, 2, 8, width, buffer);
+        BlocksToLines(data, width, height, 3, 2, 8, width, buffer);
         DCFlushRange(data, width * height);
         break;
     case GX_TF_IA8:
     case GX_TF_RGB565:
     case GX_TF_RGB5A3:
-        fn_800C0BF8(data, width, height, 2, 2, 8, width << 1, buffer);
+        BlocksToLines(data, width, height, 2, 2, 8, width << 1, buffer);
         DCFlushRange(data, width * height << 1);
         break;
     case GX_TF_RGBA8:
@@ -751,7 +751,7 @@ Scene* RenderManager::FindScene(Sphere sphere) const {
     return mScene;
 }
 
-Scene* RenderManager::fn_800C1424() const {
+Scene* RenderManager::FindCameraScene() const {
     Sphere sphere;
     sphere.mCenter = mUseCameraPosition != 0 ? mCamera.mPosition : mCamera.mTarget;
     sphere.mRadius = 1.0f;
@@ -763,9 +763,9 @@ void RenderManager::AddResolveTexture(Texture* texture, int layer) {
     mResolveTextures.push_back(resolve);
 }
 
-float RenderManager::fn_800C169C(const AABB& box) const {
+float RenderManager::GetHiddenRate(const AABB& box) const {
     if (mLayers[0] != 0) {
-        return static_cast<LayerOcclusionCPU*>(mLayers[0])->fn_800B6218(box);
+        return static_cast<LayerOcclusionCPU*>(mLayers[0])->GetHiddenRate(box);
     }
     return 0.0f;
 }

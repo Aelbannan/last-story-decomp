@@ -82,8 +82,8 @@ public:
     static SwingObject* SetTask(atn::Task* parent, int id, int no);  // 0x803FE390
     static SwingObject* SetTask(atn::Task* parent, const gs::GimmickPoint* point);  // 0x803FE570
 
-    void fn_803FEF78(atn::Matrix3x4* matrix, const atn::NodeChunk& node);  // 0x803FEF78: turns the node
-    void fn_803FFC50();                                                    // 0x803FFC50: selects mSwing
+    void TurnNode(atn::Matrix3x4* matrix, const atn::NodeChunk& node);     // 0x803FEF78, name descriptive: turns the node
+    void SelectSwing();                                                    // 0x803FFC50, name descriptive: selects mSwing
 
 private:
     atn::ModelBase mModel;     // +0xF4
@@ -102,9 +102,9 @@ class SwingObjectInstance {
 public:
     SwingObjectInstance(int id, int no, const atn::Locator* locator, int flags);  // 0x803FFD10
 
-    int fn_803FFF40();   // 0x803FFF40: 1 once everything is loaded
-    void fn_804003E0();  // 0x804003E0: moves the object
-    void fn_804006E0();  // 0x804006E0: draws the model
+    int QuerySwing();    // 0x803FFF40, name descriptive: 1 once everything is loaded
+    void UpdateSwing();  // 0x804003E0, name descriptive: moves the object
+    void DrawSwing();    // 0x804006E0, name descriptive: draws the model
 
     // Weak functions in the game, the names are descriptive.
     atn::ModelInstance* GetInstance() { return &mInstance; }                       // 0x80498F08

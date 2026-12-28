@@ -17,10 +17,10 @@ public:
     virtual void Draw();
     virtual void Release();
 
-    // 0x801EF15C: reserves the memory of the parts
-    void fn_801EF15C(int textureNum, int messageNum, int frameNum, int lineNum, int referenceNum, int windowNum);
-    D2A_Common* fn_801EF36C(int type, int index);  // 0x801EF36C: constructs a part and adds it to mChildren
-    D2A_Common* fn_801EFA38(unsigned int index);   // 0x801EFA38: part with that mField0A, 0 if there is none
+    // 0x801EF15C, name descriptive: reserves the memory of the parts
+    void ReserveParts(int textureNum, int messageNum, int frameNum, int lineNum, int referenceNum, int windowNum);
+    D2A_Common* AddPart(int type, int index);      // 0x801EF36C, name descriptive: constructs a part and adds it to mChildren
+    D2A_Common* FindPartByIndex(unsigned int index);  // 0x801EFA38, name descriptive: part with that mField0A, 0 if there is none
     int fn_801EF9B4();   // 0x801EF9B4
     void CreateAnims(unsigned int animNum);  // not in the game; the name is descriptive
     void fn_801EFB00();  // 0x801EFB00
@@ -29,7 +29,7 @@ public:
     // Inlined in 0x805113EC and 0x805114D8; the names are descriptive.
     void SetTextCallback(D2ADrawCallback callback) { mCallback9C = callback; }
     void SetWindowCallback(D2ADrawCallback callback) { mWindowCallback = callback; }
-    D2ADrawCallback fn_801FF770() const { return mWindowCallback; }  // weak at 0x801FF770
+    D2ADrawCallback GetWindowCallback() const { return mWindowCallback; }  // weak at 0x801FF770, name descriptive
     void SetTextureCallback(D2ADrawCallback callback) { mTextureCallback = callback; }
 
     SimpleVector<D2A_Common*> mChildren;  // +0x04

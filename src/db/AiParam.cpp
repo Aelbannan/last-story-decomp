@@ -46,7 +46,7 @@ int GetNumber(const char* name) {
     return atoi(text.c_str());
 }
 
-void fn_80204958() {
+void LoadAiParam() {
     int size = 0;
     char* data = atn::Loader::sInstance->ReadFile(sFileName, &size, 0x20);
     atn::Csv csv(data, size);
@@ -103,7 +103,7 @@ void fn_80204958() {
     atn::Loader::sInstance->FreeFile(data);
 }
 
-const AiParam* fn_80204E04(int category, int number) {
+const AiParam* FindAiParam(int category, int number) {
     if (category == 0) {
         category = 3;
     }

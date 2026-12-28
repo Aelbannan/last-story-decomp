@@ -19,7 +19,7 @@ public:
     TreasureBox(atn::Task* parent, int id, int no)
         : GimmickCommon(parent, id, no), mModel(8, 0x20), mTreasure(0), mUnk55C(-1), mUnk654(1) {
         mState = 0;
-        mUnk560.fn_8044D9BC(this);
+        mUnk560.Create(this);
     }
     virtual ~TreasureBox();
     virtual bool Query();

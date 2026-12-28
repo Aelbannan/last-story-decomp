@@ -81,7 +81,7 @@ ControlChant::ControlChant(CharaTask* owner, CharaTask* target, const atn::Vecto
     model.SetMotionSpeed(0, 1.0f);
     mUnk3C = mOwner->mSkill;
     if (BattleTask::instance_ != 0) {
-        BattleTask::instance_->fn_80105AB0(mOwner, &model, GetMagicColor(mOwner));
+        BattleTask::instance_->PlayChantEfp(mOwner, &model, GetMagicColor(mOwner));
     }
     mUnk30 = atn::SE::Play(CHANT_SE_NAME, mOwner->GetPosition(), 1.0f, 0, -1);
     mUnk08 = position;
@@ -97,7 +97,7 @@ ControlChant::ControlChant(CharaTask* owner, CharaTask* target, const atn::Vecto
     if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, start, end, 0x80000000, 0, 0) != 0) {
         mUnk14 = entry.mContact;
     }
-    GameUI::instance_->fn_803E2110(0, mOwner);
+    GameUI::instance_->PlayOneshotIcon(0, mOwner);
     if (GameVoice::instance_ != 0 && mOwner->mType == 3 && (time > 90 || IsSkillUnkAC_40000(mUnk3C))) {
         GameVoice::instance_->PlayBattleVoice(owner, 0x15, 0, 1.0f, 10.0f);
     }
@@ -111,7 +111,7 @@ int ControlChant::VFunc01() {
     const db::Skill* skill;
     int result = 0;
     float rate = BattleTask::instance_->fn_8010CB2C(owner, mUnk40);
-    if (lbl_8087F9F8 != 0 && lbl_8087F9F8->fn_805ADCC4(mOwner, mOwner->mSkill, 0) != 0) {
+    if (lbl_8087F9F8 != 0 && lbl_8087F9F8->HasCommand(mOwner, mOwner->mSkill, 0) != 0) {
         if (!IsSkillUnkAC_40000(mOwner->mSkill)) {
             mUnk2C = MAX(mUnk38 - 90.0f, mUnk2C);
         }
@@ -350,15 +350,15 @@ ControlMagic::ControlMagic(CharaTask* owner, CharaTask* target, const atn::Vecto
     if ((mOwner->mType == 0 || mOwner->mType == 3) && !mUnk1F) {
         model.SetMotionFrame(0, Config::instance_->mPlayer.mMagicCutFrame);
     }
-    GameUI::instance_->fn_803E2110(2, mOwner);
+    GameUI::instance_->PlayOneshotIcon(2, mOwner);
     if (mUnk1F) {
         int voice = 0x24;
         if (skill != 0 && (skill->mId == 6042 || skill->mId == 1730)) {
             voice = 0x25;
         }
-        if (mOwner->mVoiceTable != 0 && mOwner->mVoiceTable->fn_8021FD7C(voice) != 0) {
+        if (mOwner->mVoiceTable != 0 && mOwner->mVoiceTable->GetVoiceName(voice) != 0) {
             char name[256];
-            sprintf(name, "%s", mOwner->mVoiceTable->fn_8021FD7C(voice));
+            sprintf(name, "%s", mOwner->mVoiceTable->GetVoiceName(voice));
             name[strlen(name) - 1] = 0;
             atn::SE::Play(name, 1.0f, 0, -1);
         }
@@ -572,7 +572,7 @@ int ControlMagic::VFunc01() {
                     BattleTask::instance_->PlayExplodeSe(skill->mEffectId, mOwner->GetPosition(), 1.0f);
                 }
             }
-            if ((mOwner->mType == 0 || mOwner->mType == 3) && fn_8021A984(skill) &&
+            if ((mOwner->mType == 0 || mOwner->mType == 3) && IsSkillType5(skill) &&
                 GameTask::instance_->GetGlobalFlag(1090) >= 7) {
                 GameTask::instance_->SetGlobalFlagOnce(156);
             }

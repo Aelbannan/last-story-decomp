@@ -105,7 +105,7 @@ bool EnemyTasha::Query() {
     mStatus.mImmuneCondition |= 1;
     mStatus.mImmuneCondition |= 0x1000000;
     unsigned int size = mDbFile.GetSize();
-    fn_80355DD8(mDbFile.GetBuffer(), size);
+    ReadParameter(mDbFile.GetBuffer(), size);
     if (mGimmick != 0) {
         mGimmick->SetTaskPause(0);
         mGimmick->FreezeTask();
@@ -114,7 +114,7 @@ bool EnemyTasha::Query() {
     return true;
 }
 
-void EnemyTasha::fn_80355DD8(const char* buffer, unsigned int size) {
+void EnemyTasha::ReadParameter(const char* buffer, unsigned int size) {
     atn::Csv csv(buffer, size);
     do {
         const char* cell = csv.GetNextCell();
@@ -263,7 +263,7 @@ void EnemyTasha::LoopExecute() {
         mRotation.y = atn::NormalizeAngle(mRotation.y + atn::math::DegreeToRadian(49.5f));
         mUnk1545 = false;
     }
-    fn_80357330();
+    TargetPlayer();
     if (IsHaste() && IsAttackedBy(mAIData.mTarget)) {
         ClearEffect(mActionMode);
         SetActionMode(17);
@@ -273,7 +273,7 @@ void EnemyTasha::LoopExecute() {
     if (!IsDeletedTask() && !mUnk12A4_02) {
         Update();
     }
-    if (fn_8035AB78()) {
+    if (IsNextEventHP()) {
         StartEvent();
     }
     if (mStance == 2) {
@@ -402,7 +402,7 @@ void EnemyTasha::DamagedSub(AttackInfo& info) {
     }
 }
 
-void EnemyTasha::fn_80357330() {
+void EnemyTasha::TargetPlayer() {
     mAIData.mTarget = PlayerManager::instance_->GetCharaTop();
     mTarget = mAIData.mTarget;
 }
@@ -430,7 +430,7 @@ bool EnemyTasha::TurnToTarget(float rate, float limit) {
     return false;
 }
 
-void EnemyTasha::fn_803576F8(float radius) {
+void EnemyTasha::SelectMovePosition(float radius) {
     atn::Vector3 direction(0.0f, 0.0f, 0.0f);
     atn::Vector3 target = mAIData.mTarget->mPosition;
     atn::Vector3 difference = target - mPosition;
@@ -467,7 +467,7 @@ void EnemyTasha::SetActionMode(int mode) {
         break;
     case 8:
         SetGuard(0);
-        fn_80357330();
+        TargetPlayer();
         mAIData.mPointMove.SetTarget(mTarget, mPosition, 0);
         mAIData.mPointMove.mUnk28 = 30.0f;
         mAIData.mPointMove.Start();
@@ -541,7 +541,7 @@ void EnemyTasha::SetActionMode(int mode) {
         }
         TurnToTarget(1.0f, 0.0f);
         StartMotion(490, 0, 0.6f);
-        fn_803576F8(30.0f);
+        SelectMovePosition(30.0f);
         mRotation.y = atn::GetRotationFromDirection(mWarpPosition - mPosition).y;
         break;
     case 17:
@@ -550,8 +550,8 @@ void EnemyTasha::SetActionMode(int mode) {
         }
         mModel.ClearMotion(0, 0.0f);
         StartMotion(490, 0, 1.0f);
-        fn_8035ACF0(mActionMode);
-        fn_803576F8(mWarpRadius);
+        PlayActionEffect(mActionMode);
+        SelectMovePosition(mWarpRadius);
         break;
     case 18:
         SetGuard(0);
@@ -693,7 +693,7 @@ void EnemyTasha::vfunc63() {
     case 17:
         if (mAction.mUnk10_80) {
             ClearEffect(mActionMode);
-            if (mStance == 2 && fn_8035A9F4()) {
+            if (mStance == 2 && PrepareWarpAttack()) {
                 SetActionMode(18);
             } else {
                 SetActionMode(6);
@@ -789,7 +789,7 @@ void EnemyTasha::vfunc64() {
                 mPosition += move;
             }
             if (mModel.GetMotionFrame(0) >= 26.0f && mModel.GetMotionFrame(0) <= 27.0f) {
-                fn_8035ACF0(mActionMode);
+                PlayActionEffect(mActionMode);
             }
             if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
                 mAction.mUnk10_80 = 1;
@@ -961,7 +961,7 @@ void EnemyTasha::vfunc64() {
     fn_8013CB68(speed, rotation, mMoveSpeed * speedRate, 0);
 }
 
-bool EnemyTasha::fn_8035A9F4() {
+bool EnemyTasha::PrepareWarpAttack() {
     atn::Vector3 direction = mAIData.mTarget->mPosition - mPosition;
     direction.y = 0.0f;
     float distance = direction.GetLength();
@@ -982,7 +982,7 @@ bool EnemyTasha::fn_8035A9F4() {
     return false;
 }
 
-bool EnemyTasha::fn_8035AB78() {
+bool EnemyTasha::IsNextEventHP() {
     if (mCurrentEventIndex >= 0) {
         return false;
     }
@@ -1012,7 +1012,7 @@ void EnemyTasha::StartMotion(int motionNo, int loop, float speed) {
     mModel.SetMotion(0, motionNo, 0.0f, loop, 0, 0.1f, 1);
 }
 
-void EnemyTasha::fn_8035ACF0(int actionMode) {
+void EnemyTasha::PlayActionEffect(int actionMode) {
     switch (actionMode) {
     case 11: {
         atn::Vector3 offset(0.0f, 0.0f, 10.0f);
@@ -1036,7 +1036,7 @@ void EnemyTasha::fn_8035ACF0(int actionMode) {
 
 void EnemyTasha::SetMindows(atn::MindowsFolder* parent) {
     atn::MindowsFolder* folder = mMindows.CreateFolder("EnemyTasha");
-    fn_805A5224(folder);
+    AddTransformMindows(folder);
     folder->AddBool("DebugDisp", &mDebugDisp, 0, 0);
     folder->AddBool("DebugLog", &mDebugLog, 0, 0);
     folder->AddInt("ActionMode", &mActionMode, 0, 100000, 1, 0, 0);
@@ -1075,7 +1075,7 @@ int EnemyTasha::GetAttackedSpecialType(CharaTask* attacker) {
         enable = false;
     }
     if (enable) {
-        int damage = fn_8003F538(db::GetSkill(200), &attacker->mStatus, &mStatus, 0x80, &Battle::gNullFactor);
+        int damage = CalcDamage(db::GetSkill(200), &attacker->mStatus, &mStatus, 0x80, &Battle::gNullFactor);
         if (mStatus.mHP - damage <= 0.0f) {
             return 10;
         }

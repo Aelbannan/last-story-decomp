@@ -40,7 +40,7 @@ public:
     void fn_80245F14();
     void fn_80246244();
     void fn_80246594();
-    void fn_8024675C(int skillNo);
+    void StartSkillAction(int skillNo);  // 0x8024675C, name descriptive
     void fn_80246914(atn::Vector3 direction);
     void fn_80246C30(int a);
     void fn_80246E48();

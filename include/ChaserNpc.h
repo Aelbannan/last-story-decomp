@@ -29,11 +29,11 @@ public:
     int GetPoint() const { return mPointIndex >= 0 ? mPoints[mPointIndex] : 0; }
 
 private:
-    void fn_80180AE0();          // one frame, and the debug text
-    void fn_8018128C();          // state 3, runs away from the player
-    void fn_801814F0();          // state 2, walks
-    void fn_80181A64();          // chooses the next point, away from the player
-    void fn_80181D94();          // moves along the path
+    void UpdateState();          // 0x80180AE0, name descriptive: one frame, and the debug text
+    void UpdateRun();            // 0x8018128C, name descriptive: state 3, runs away from the player
+    void UpdateWalk();           // 0x801814F0, name descriptive: state 2, walks
+    void ChooseNextPoint();      // 0x80181A64, name descriptive: chooses the next point, away from the player
+    void MoveOnPath();           // 0x80181D94, name descriptive: moves along the path
     bool CheckPlayer();          // 0x80182134, is the player in view
     float GetPlayerDistance() const;  // inlined at 0x80180A3C, 0x80180B68, 0x8018100C, 0x801812B8 and 0x80181534
 

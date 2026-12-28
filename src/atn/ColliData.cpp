@@ -7,10 +7,10 @@
 // ColliTree (an octree). ColliBase.cpp calls them. The name of the file is descriptive.
 namespace atn {
 
-int fn_80059660(ColliEntry* entry, int count, const Sphere& query, ColliMesh* mesh, const Matrix3x4& matrix,
-                const Sphere& bound, unsigned int mask, int attribute, float scale) {
+int HitSphereMesh(ColliEntry* entry, int count, const Sphere& query, ColliMesh* mesh, const Matrix3x4& matrix,
+                  const Sphere& bound, unsigned int mask, int attribute, float scale) {
     if (mesh->mTriangles == 0) {
-        return fn_800523A0(entry, query, bound) != 0;
+        return HitSphereSphere(entry, query, bound) != 0;
     }
     if (!IsOverlap(query, bound)) {
         return 0;
@@ -25,7 +25,7 @@ int fn_80059660(ColliEntry* entry, int count, const Sphere& query, ColliMesh* me
         if (attribute >= 0 && attribute != transform->mField00) {
             continue;
         }
-        if (fn_8005339C(entry, query, *triangle, matrix, scale)) {
+        if (HitSphereTriangle(entry, query, *triangle, matrix, scale)) {
             entry->mTransform = transform;
             entry->mTriangle = triangle;
             hits++;
@@ -53,10 +53,10 @@ static inline const ColliTriangle& TransformTriangle(const ColliTriangle& triang
     return result;
 }
 
-int fn_80059784(ColliEntry* entry, int count, const ColliSegment& query, ColliMesh* mesh, const Matrix3x4& matrix,
-                const Sphere& bound, unsigned int mask, int attribute, float scale) {
+int HitSegmentMesh(ColliEntry* entry, int count, const ColliSegment& query, ColliMesh* mesh, const Matrix3x4& matrix,
+                   const Sphere& bound, unsigned int mask, int attribute, float scale) {
     if (mesh->mTriangles == 0) {
-        return fn_8005361C(entry, query, bound) != 0;
+        return HitSegmentSphere(entry, query, bound) != 0;
     }
     if (!IsOverlap(query, bound)) {
         return 0;
@@ -71,7 +71,7 @@ int fn_80059784(ColliEntry* entry, int count, const ColliSegment& query, ColliMe
         if (attribute >= 0 && attribute != transform->mField00) {
             continue;
         }
-        if (fn_80054038(entry, query, triangle)) {
+        if (HitSegmentTriangle(entry, query, triangle)) {
             entry->mTransform = transform;
             hits++;
             if (hits >= count) {
@@ -83,10 +83,10 @@ int fn_80059784(ColliEntry* entry, int count, const ColliSegment& query, ColliMe
     return hits;
 }
 
-int fn_80059A40(ColliEntry* entry, int count, const ColliCapsuleShape& query, ColliMesh* mesh, const Matrix3x4& matrix,
-                const Sphere& bound, unsigned int mask, int attribute, float scale) {
+int HitCapsuleMesh(ColliEntry* entry, int count, const ColliCapsuleShape& query, ColliMesh* mesh,
+                   const Matrix3x4& matrix, const Sphere& bound, unsigned int mask, int attribute, float scale) {
     if (mesh->mTriangles == 0) {
-        return fn_800551BC(entry, query, bound) != 0;
+        return HitCapsuleSphere(entry, query, bound) != 0;
     }
     if (!IsOverlap(query, bound)) {
         return 0;
@@ -101,7 +101,7 @@ int fn_80059A40(ColliEntry* entry, int count, const ColliCapsuleShape& query, Co
         if (attribute >= 0 && attribute != transform->mField00) {
             continue;
         }
-        if (fn_80056AE8(entry, query, *triangle, matrix, scale)) {
+        if (HitCapsuleTriangle(entry, query, *triangle, matrix, scale)) {
             entry->mTransform = transform;
             hits++;
             if (hits >= count) {
@@ -124,19 +124,19 @@ static inline int CollideMesh(ColliEntry* entry, int count, const Sphere& query,
     center.Transform(matrix);
     bound.mCenter = center;
     bound.mRadius = mesh->mRadius * scale;
-    return fn_80059660(entry, count, query, mesh, matrix, bound, mask, attribute, scale);
+    return HitSphereMesh(entry, count, query, mesh, matrix, bound, mask, attribute, scale);
 }
 
-int fn_80059B5C(ColliEntry* entry, int count, const Sphere& query, ColliObjectData* data,
-                const Matrix3x4& matrix, unsigned int mask, int attribute) {
+int HitSphereObject(ColliEntry* entry, int count, const Sphere& query, ColliObjectData* data,
+                    const Matrix3x4& matrix, unsigned int mask, int attribute) {
     if (data == 0) {
         return 0;
     }
-    return fn_80059BAC(entry, count, query, data->mNodes, matrix, Vector3(1.0f, 1.0f, 1.0f), mask, attribute);
+    return HitSphereNodes(entry, count, query, data->mNodes, matrix, Vector3(1.0f, 1.0f, 1.0f), mask, attribute);
 }
 
-int fn_80059BAC(ColliEntry* entry, int count, const Sphere& query, const ColliNode* node, const Matrix3x4& matrix,
-                const Vector3& scale, unsigned int mask, int attribute) {
+int HitSphereNodes(ColliEntry* entry, int count, const Sphere& query, const ColliNode* node, const Matrix3x4& matrix,
+                   const Vector3& scale, unsigned int mask, int attribute) {
     int hits = 0;
     for (; node != 0; node = node->mNext) {
         if (hits >= count) {
@@ -167,7 +167,7 @@ int fn_80059BAC(ColliEntry* entry, int count, const Sphere& query, const ColliNo
             entry += num;
         }
         if (node->mChild != 0) {
-            int num = fn_80059BAC(entry, count - hits, query, node->mChild, nodeMatrix, nodeScale, mask, attribute);
+            int num = HitSphereNodes(entry, count - hits, query, node->mChild, nodeMatrix, nodeScale, mask, attribute);
             hits += num;
             if (hits >= count) {
                 return hits;
@@ -188,19 +188,19 @@ static inline int CollideMesh(ColliEntry* entry, int count, const ColliSegment& 
     center.Transform(matrix);
     bound.mCenter = center;
     bound.mRadius = mesh->mRadius * scale;
-    return fn_80059784(entry, count, query, mesh, matrix, bound, mask, attribute, scale);
+    return HitSegmentMesh(entry, count, query, mesh, matrix, bound, mask, attribute, scale);
 }
 
-int fn_8005A084(ColliEntry* entry, int count, const ColliSegment& query, ColliObjectData* data,
-                const Matrix3x4& matrix, unsigned int mask, int attribute) {
+int HitSegmentObject(ColliEntry* entry, int count, const ColliSegment& query, ColliObjectData* data,
+                     const Matrix3x4& matrix, unsigned int mask, int attribute) {
     if (data == 0) {
         return 0;
     }
-    return fn_8005A0D4(entry, count, query, data->mNodes, matrix, Vector3(1.0f, 1.0f, 1.0f), mask, attribute);
+    return HitSegmentNodes(entry, count, query, data->mNodes, matrix, Vector3(1.0f, 1.0f, 1.0f), mask, attribute);
 }
 
-int fn_8005A0D4(ColliEntry* entry, int count, const ColliSegment& query, const ColliNode* node, const Matrix3x4& matrix,
-                const Vector3& scale, unsigned int mask, int attribute) {
+int HitSegmentNodes(ColliEntry* entry, int count, const ColliSegment& query, const ColliNode* node,
+                    const Matrix3x4& matrix, const Vector3& scale, unsigned int mask, int attribute) {
     int hits = 0;
     for (; node != 0; node = node->mNext) {
         if (hits >= count) {
@@ -231,7 +231,7 @@ int fn_8005A0D4(ColliEntry* entry, int count, const ColliSegment& query, const C
             entry += num;
         }
         if (node->mChild != 0) {
-            int num = fn_8005A0D4(entry, count - hits, query, node->mChild, nodeMatrix, nodeScale, mask, attribute);
+            int num = HitSegmentNodes(entry, count - hits, query, node->mChild, nodeMatrix, nodeScale, mask, attribute);
             hits += num;
             if (hits >= count) {
                 return hits;
@@ -252,19 +252,19 @@ static inline int CollideMesh(ColliEntry* entry, int count, const ColliCapsuleSh
     center.Transform(matrix);
     bound.mCenter = center;
     bound.mRadius = mesh->mRadius * scale;
-    return fn_80059A40(entry, count, query, mesh, matrix, bound, mask, attribute, scale);
+    return HitCapsuleMesh(entry, count, query, mesh, matrix, bound, mask, attribute, scale);
 }
 
-int fn_8005A5AC(ColliEntry* entry, int count, const ColliCapsuleShape& query, ColliObjectData* data,
-                const Matrix3x4& matrix, unsigned int mask, int attribute) {
+int HitCapsuleObject(ColliEntry* entry, int count, const ColliCapsuleShape& query, ColliObjectData* data,
+                     const Matrix3x4& matrix, unsigned int mask, int attribute) {
     if (data == 0) {
         return 0;
     }
-    return fn_8005A5FC(entry, count, query, data->mNodes, matrix, Vector3(1.0f, 1.0f, 1.0f), mask, attribute);
+    return HitCapsuleNodes(entry, count, query, data->mNodes, matrix, Vector3(1.0f, 1.0f, 1.0f), mask, attribute);
 }
 
-int fn_8005A5FC(ColliEntry* entry, int count, const ColliCapsuleShape& query, const ColliNode* node, const Matrix3x4& matrix,
-                const Vector3& scale, unsigned int mask, int attribute) {
+int HitCapsuleNodes(ColliEntry* entry, int count, const ColliCapsuleShape& query, const ColliNode* node, const Matrix3x4& matrix,
+                    const Vector3& scale, unsigned int mask, int attribute) {
     int hits = 0;
     for (; node != 0; node = node->mNext) {
         if (hits >= count) {
@@ -295,7 +295,7 @@ int fn_8005A5FC(ColliEntry* entry, int count, const ColliCapsuleShape& query, co
             entry += num;
         }
         if (node->mChild != 0) {
-            int num = fn_8005A5FC(entry, count - hits, query, node->mChild, nodeMatrix, nodeScale, mask, attribute);
+            int num = HitCapsuleNodes(entry, count - hits, query, node->mChild, nodeMatrix, nodeScale, mask, attribute);
             hits += num;
             if (hits >= count) {
                 return hits;
@@ -340,13 +340,13 @@ static inline bool IsInRangeZ(float min, float max, const Vector3& center, float
     return true;
 }
 
-int fn_8005AAD4(ColliEntry* entry, int count, const Sphere& query, const ColliTreeData* data,
-                unsigned int mask, int attribute) {
-    return fn_8005AADC(entry, count, query, data->mRoot, mask, attribute);
+int HitSphereTree(ColliEntry* entry, int count, const Sphere& query, const ColliTreeData* data,
+                  unsigned int mask, int attribute) {
+    return HitSphereTreeNode(entry, count, query, data->mRoot, mask, attribute);
 }
 
-int fn_8005AADC(ColliEntry* entry, int count, const Sphere& query, const ColliTreeNode* node, unsigned int mask,
-                int attribute) {
+int HitSphereTreeNode(ColliEntry* entry, int count, const Sphere& query, const ColliTreeNode* node, unsigned int mask,
+                      int attribute) {
     int hits = 0;
     if (IsInBox(node, query)) {
         ColliTreeItem** items = node->mItems;
@@ -362,7 +362,7 @@ int fn_8005AADC(ColliEntry* entry, int count, const Sphere& query, const ColliTr
             if (attribute >= 0 && attribute != transform->mField00) {
                 continue;
             }
-            if (fn_80053254(entry, query, item->mTriangle)) {
+            if (HitSphereTriangle(entry, query, item->mTriangle)) {
                 entry->mTransform = transform;
                 entry->mTriangle = &item->mTriangle;
                 hits++;
@@ -379,7 +379,7 @@ int fn_8005AADC(ColliEntry* entry, int count, const Sphere& query, const ColliTr
         }
         for (; i < 8; i++) {
             if (node->mChildren[i] != 0) {
-                int num = fn_8005AADC(entry, count - hits, query, node->mChildren[i], mask, attribute);
+                int num = HitSphereTreeNode(entry, count - hits, query, node->mChildren[i], mask, attribute);
                 hits += num;
                 if (hits >= count) {
                     return hits;
@@ -428,13 +428,13 @@ static inline bool IsInRangeZ(float min, float max, const ColliSegment& query) {
     return true;
 }
 
-int fn_8005AD74(ColliEntry* entry, int count, const ColliSegment& query, const ColliTreeData* data,
-                unsigned int mask, int attribute) {
-    return fn_8005AD7C(entry, count, query, data->mRoot, mask, attribute);
+int HitSegmentTree(ColliEntry* entry, int count, const ColliSegment& query, const ColliTreeData* data,
+                   unsigned int mask, int attribute) {
+    return HitSegmentTreeNode(entry, count, query, data->mRoot, mask, attribute);
 }
 
-int fn_8005AD7C(ColliEntry* entry, int count, const ColliSegment& query, const ColliTreeNode* node, unsigned int mask,
-                int attribute) {
+int HitSegmentTreeNode(ColliEntry* entry, int count, const ColliSegment& query, const ColliTreeNode* node,
+                       unsigned int mask, int attribute) {
     int hits = 0;
     if (IsInBox(node, query)) {
         ColliTreeItem** items = node->mItems;
@@ -450,7 +450,7 @@ int fn_8005AD7C(ColliEntry* entry, int count, const ColliSegment& query, const C
             if (attribute >= 0 && attribute != transform->mField00) {
                 continue;
             }
-            if (fn_80054038(entry, query, item->mTriangle)) {
+            if (HitSegmentTriangle(entry, query, item->mTriangle)) {
                 entry->mTransform = transform;
                 entry->mTriangle = &item->mTriangle;
                 hits++;
@@ -467,7 +467,7 @@ int fn_8005AD7C(ColliEntry* entry, int count, const ColliSegment& query, const C
         }
         for (; i < 8; i++) {
             if (node->mChildren[i] != 0) {
-                int num = fn_8005AD7C(entry, count - hits, query, node->mChildren[i], mask, attribute);
+                int num = HitSegmentTreeNode(entry, count - hits, query, node->mChildren[i], mask, attribute);
                 hits += num;
                 if (hits >= count) {
                     return hits;
@@ -514,13 +514,13 @@ static inline bool IsInRangeZ(float min, float max, const ColliCapsuleShape& que
     return true;
 }
 
-int fn_8005B05C(ColliEntry* entry, int count, const ColliCapsuleShape& query, const ColliTreeData* data,
-                unsigned int mask, int attribute) {
-    return fn_8005B064(entry, count, query, data->mRoot, mask, attribute);
+int HitCapsuleTree(ColliEntry* entry, int count, const ColliCapsuleShape& query, const ColliTreeData* data,
+                   unsigned int mask, int attribute) {
+    return HitCapsuleTreeNode(entry, count, query, data->mRoot, mask, attribute);
 }
 
-int fn_8005B064(ColliEntry* entry, int count, const ColliCapsuleShape& query, const ColliTreeNode* node, unsigned int mask,
-                int attribute) {
+int HitCapsuleTreeNode(ColliEntry* entry, int count, const ColliCapsuleShape& query, const ColliTreeNode* node, unsigned int mask,
+                       int attribute) {
     int hits = 0;
     if (IsInBox(node, query)) {
         ColliTreeItem** items = node->mItems;
@@ -536,7 +536,7 @@ int fn_8005B064(ColliEntry* entry, int count, const ColliCapsuleShape& query, co
             if (attribute >= 0 && attribute != transform->mField00) {
                 continue;
             }
-            if (fn_8005691C(entry, query, item->mTriangle)) {
+            if (HitCapsuleTriangle(entry, query, item->mTriangle)) {
                 entry->mTransform = transform;
                 entry->mTriangle = &item->mTriangle;
                 hits++;
@@ -553,7 +553,7 @@ int fn_8005B064(ColliEntry* entry, int count, const ColliCapsuleShape& query, co
         }
         for (; i < 8; i++) {
             if (node->mChildren[i] != 0) {
-                int num = fn_8005B064(entry, count - hits, query, node->mChildren[i], mask, attribute);
+                int num = HitCapsuleTreeNode(entry, count - hits, query, node->mChildren[i], mask, attribute);
                 hits += num;
                 if (hits >= count) {
                     return hits;

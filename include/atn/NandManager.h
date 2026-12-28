@@ -76,30 +76,30 @@ public:
         }
         return busy;
     }
-    void fn_800A4244();                   // 0x800A4244: shows the layout and places its text
-    bool fn_800A4460() const;  // 0x800A4460: a request is running or a task of it is shown
+    void ShowLayout();  // 0x800A4244, name descriptive: shows the layout and places its text
+    bool IsActive() const;  // 0x800A4460, name descriptive: a request is running or a task of it is shown
     int GetError(int result) const;       // 0x800A4494: number of the error for a result of the NAND library
 
     // Whether the name exists and is a file, or a directory. A full path does not begin in the home directory if it
     // starts with a slash.
     int ExistFileOrDirectory(const char* name, int& error, int isFile, int isFullPath);  // 0x800A45D0
-    int fn_800A472C(unsigned long& length, int& error);  // 0x800A472C: length of the open file
+    int GetFileLength(unsigned long& length, int& error);  // 0x800A472C, name descriptive: length of the open file
 
     // They start a request and return 1, or 0 and the error.
     int CreateFileRequest(const char* name, int size, int& error);  // 0x800A4794
     // Both start a request and return 1. The last argument is not used by the first one.
     int SaveRequest(const char* name, const char* buffer, int size, int offset, int& error);  // 0x800A48B8
     int LoadRequest(const char* name, char* buffer, int size, int offset, int& error);        // 0x800A49C4
-    int fn_800A4AD4(int size, int fileNum, int& error);                       // 0x800A4AD4: looks for free space
-    int fn_800A4BE4(const char* name, int& error);                            // 0x800A4BE4: opens a file
-    int fn_800A4D00(char* buffer, int size, int offset, int& error);  // 0x800A4D00: reads the open file
-    int fn_800A4E08(int& error);                                              // 0x800A4E08: closes it
+    int CheckRequest(int size, int fileNum, int& error);                      // 0x800A4AD4, name descriptive: looks for free space
+    int OpenRequest(const char* name, int& error);                            // 0x800A4BE4, name descriptive: opens a file
+    int ReadRequest(char* buffer, int size, int offset, int& error);  // 0x800A4D00, name descriptive: reads the open file
+    int CloseRequest(int& error);                                             // 0x800A4E08, name descriptive: closes it
     int DeleteRequest(const char* name, int& error);                          // 0x800A4F0C
 
     void FinishOperation(int result, int state);  // 0x800A500C, name descriptive: end of an operation, called by the callbacks
 
-    // 0x800A5218: writes a part of a file and waits for it. Creates the directory and the file.
-    static int fn_800A5218(const char* name, int offset, const char* buffer, int size);
+    // 0x800A5218, name descriptive: writes a part of a file and waits for it. Creates the directory and the file.
+    static int WriteFile(const char* name, int offset, const char* buffer, int size);
     static int ReadFile(const char* name, int offset, char* buffer, int size);  // removed by the linker, descriptive
 
     static NandManager* instance_;  // 0x8087EF68

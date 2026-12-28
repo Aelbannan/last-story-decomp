@@ -17,19 +17,19 @@ int GameSaveLoadBackgroundCommon::GetLastError() const {
     return 0;
 }
 
-void GameSaveLoadBackgroundCommon::fn_803B8160(int slot) {
+void GameSaveLoadBackgroundCommon::ClearSlot(int slot) {
     char name[0x100];
     int offset;
 
     GameSaveLoadCommon::GetSaveFilename(name, offset, slot);
     if (atn::NandManager::instance_ != 0) {
         int error;
-        fn_803B8200(1);
+        StartTransfer(1);
         atn::NandManager::instance_->SaveRequest(name, mUnk150, sizeof(GameSaveWriteBuffer), offset, error);
     }
 }
 
-void GameSaveLoadBackgroundCommon::fn_803B8200(int allocate) {
+void GameSaveLoadBackgroundCommon::StartTransfer(int allocate) {
     mUnk154 = true;
 
     if (allocate) {
@@ -38,7 +38,7 @@ void GameSaveLoadBackgroundCommon::fn_803B8200(int allocate) {
     }
 }
 
-void GameSaveLoadBackgroundCommon::fn_803B8270() {
+void GameSaveLoadBackgroundCommon::EndTransfer() {
     mUnk154 = false;
 
     if (mUnk150) {

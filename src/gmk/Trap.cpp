@@ -133,7 +133,7 @@ int Trap::ScriptTrigger(ScriptParam* param) {
     case 2:
         mPlayer = PlayerManager::instance_->GetCharaTop();
         if (mPlayer != 0) {
-            mPlayer->fn_8016A814(mDamageRate);
+            mPlayer->StartTrapBat(mDamageRate);
         }
         mModel.SetMotion(0, 0, 0.0f, 0, 0, 0.1f, 1);
         mModel.mMotionSets[0].mSpeed = 1.0f;

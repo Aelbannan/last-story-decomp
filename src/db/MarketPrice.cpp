@@ -11,7 +11,7 @@ static const char* const sFileName = "/boot/market_price.csv";
 
 static MarketPrice* sPrices;
 
-void fn_80217778() {
+void LoadMarketPrice() {
     atn::Csv csv;
     int size;
     char* data = atn::Loader::sInstance->ReadFile(sFileName, &size, 0x20);
@@ -31,9 +31,9 @@ void fn_80217778() {
     atn::Loader::sInstance->FreeFile(data);
 }
 
-int fn_802179B4() { return NUM_MARKET_ITEMS; }
+int GetMarketItemNum() { return NUM_MARKET_ITEMS; }
 
-float fn_802179BC(int column, int line) {
+float GetMarketRate(int column, int line) {
     if (0 <= column && column < NUM_MARKET_ITEMS && 0 <= line && line < NUM_MARKET_CHAPTERS) {
         return sPrices[column].mRates[line];
     }

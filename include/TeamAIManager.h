@@ -27,16 +27,16 @@ public:
     virtual void Draw();         // slot 3, 0x805B41A8
 
     static void GetScriptName(char* name, int id);  // not in the game; the name is descriptive
-    void fn_805B3658();                                     // 0x805B3658: creates teams for the current scene
+    void CreateTeams();                                     // 0x805B3658, name descriptive: creates teams for the current scene
     bool fn_805B38A0(const TeamAI* team) const;             // 0x805B38A0: is it in the first list
-    void fn_805B38B8(const gs::ScriptCommand* command);     // 0x805B38B8: command 28, move
-    void fn_805B3A6C(const gs::ScriptCommand* command);     // 0x805B3A6C: command 29, hide
-    void fn_805B3C20(const gs::ScriptCommand* command);     // 0x805B3C20: command 32, flag
-    void fn_805B3CE0(const gs::ScriptCommand* command);     // 0x805B3CE0: command 30, join
-    void fn_805B3E68(const gs::ScriptCommand* command);     // 0x805B3E68: command 31, reset
-    void fn_805B3F24(const gs::ScriptCommand* command);     // 0x805B3F24: command 33, aim gimmick
-    void fn_805B3FD4(const gs::ScriptCommand* command);     // 0x805B3FD4: command 34, aim chara
-    void fn_805B40F8(const gs::ScriptCommand* command);     // 0x805B40F8: command 36, set info
+    void AddMoveCommand(const gs::ScriptCommand* command);  // 0x805B38B8, name descriptive: command 28, move
+    void AddHideCommand(const gs::ScriptCommand* command);  // 0x805B3A6C, name descriptive: command 29, hide
+    void AddFlagCommand(const gs::ScriptCommand* command);  // 0x805B3C20, name descriptive: command 32, flag
+    void AddJoinCommand(const gs::ScriptCommand* command);  // 0x805B3CE0, name descriptive: command 30, join
+    void ResetTeam(const gs::ScriptCommand* command);       // 0x805B3E68, name descriptive: command 31, reset
+    void AddAimGimmickCommand(const gs::ScriptCommand* command);  // 0x805B3F24, name descriptive: command 33, aim gimmick
+    void AddAimCharaCommand(const gs::ScriptCommand* command);  // 0x805B3FD4, name descriptive: command 34, aim chara
+    void AddSetInfoCommand(const gs::ScriptCommand* command);  // 0x805B40F8, name descriptive: command 36, set info
     TeamAI* FindTeam(int side, int id);                     // 0x805B4D94, name descriptive: finds a team by side and id
     const atn::SimpleArray<TeamAI>& GetTeams() const { return mTeams; }  // inlined in 0x805B27A4, descriptive
 

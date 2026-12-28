@@ -136,7 +136,8 @@ void SavePoint::LoopExecute() {
                     ScriptTrigger(&param);
                 }
             }
-            if (sqDist2 < 20.0f * 20.0f && GameTask::instance_ != 0 && GameTask::instance_->fn_8036E098() == this) {
+            if (sqDist2 < 20.0f * 20.0f && GameTask::instance_ != 0 &&
+                GameTask::instance_->FindUsableGimmick() == this) {
                 if (mUnk340 == 0) {
                     mUnk340 = 1;
                     atn::SE::Play("SE_UICOM_024", 1.0f, 0, -1);

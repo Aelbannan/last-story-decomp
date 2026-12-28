@@ -17,7 +17,7 @@ enum { NUM_PLAYER_TYPES = 7, NUM_ENTRIES = 30 };
 static PlayerPriority* sProtectorPriorities;
 static PlayerPriority* sWeaponPriorities;
 
-void fn_802188B4(atn::Csv* csv, PlayerPriority* priority) {
+void ReadPlayerPriority(atn::Csv* csv, PlayerPriority* priority) {  // 0x802188B4, name descriptive
     priority->mPlayerType = atn::atoi(csv->GetNextCell());
     const char* cell;
     for (int i = 0; i < NUM_ENTRIES; i++) {
@@ -45,7 +45,7 @@ void fn_802188B4(atn::Csv* csv, PlayerPriority* priority) {
     }
 }
 
-void fn_802189EC() {
+void LoadPlayerPriority() {
     atn::Csv csv;
     sProtectorPriorities = new (MEMORY_TAG_1, "", "", 0) PlayerPriority[NUM_PLAYER_TYPES];
     sWeaponPriorities = new (MEMORY_TAG_1, "", "", 0) PlayerPriority[NUM_PLAYER_TYPES];
@@ -57,7 +57,7 @@ void fn_802189EC() {
     csv.SetData(data, size);
     for (int i = 0; csv.NextLine(); i++) {
         csv.GetNextCell();
-        fn_802188B4(&csv, &sWeaponPriorities[i]);
+        ReadPlayerPriority(&csv, &sWeaponPriorities[i]);
     }
     atn::Loader::sInstance->FreeFile(data);
 
@@ -65,11 +65,11 @@ void fn_802189EC() {
     csv.SetData(data, size);
     for (int i = 0; csv.NextLine(); i++) {
         csv.GetNextCell();
-        fn_802188B4(&csv, &sProtectorPriorities[i]);
+        ReadPlayerPriority(&csv, &sProtectorPriorities[i]);
     }
     atn::Loader::sInstance->FreeFile(data);
 }
 
-const PlayerPriority* fn_80218BB4(int playerType) { return &sProtectorPriorities[playerType]; }
+const PlayerPriority* GetProtectorPriority(int playerType) { return &sProtectorPriorities[playerType]; }
 
-const PlayerPriority* fn_80218BC4(int playerType) { return &sWeaponPriorities[playerType]; }
+const PlayerPriority* GetWeaponPriority(int playerType) { return &sWeaponPriorities[playerType]; }

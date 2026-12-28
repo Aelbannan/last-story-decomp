@@ -163,7 +163,7 @@ public:
 
     void LoadRequest(const char* name, const char* arg1);  // 0x8008AD4C
     const char* GetName() const;         // 0x8008B130: the name of the loaded file, that of mLod[0].mHandle
-    unsigned int fn_8008B138() const;    // 0x8008B138: the CRC of this name
+    unsigned int GetNameCrc() const;     // 0x8008B138, name descriptive: the CRC of this name
     // Calculates the node matrices from the motion buffer, which may be null. The callback is called
     // for every node when its matrix is written.
     void CalcMatrixStack(const MotionBuffer* buffer, NodeCallback callback);  // 0x800902C0
@@ -172,15 +172,15 @@ public:
     void LoadTextures();  // inlined in 0x8008B978, the name is descriptive
     int GetNodeNoByCrc(unsigned int crc, int lodNo) const;   // 0x800928B0, name descriptive: the same by CRC
     void SetNodeVisible(const char* name, int visible);      // 0x8009373C
-    void fn_800937E8(unsigned int crc, int visible);         // 0x800937E8: the same by CRC
+    void SetNodeVisibleCrc(unsigned int crc, int visible);   // 0x800937E8, name descriptive: the same by CRC
     void ClearNodeVisible(const char* name);                 // 0x80093B88: makes the node visible again
-    void fn_80093C20(unsigned int crc);                      // 0x80093C20: the same by CRC
+    void ClearNodeVisibleCrc(unsigned int crc);              // 0x80093C20, name descriptive: the same by CRC
     int GetNodeVisible(const char* name) const;              // 0x80093C8C: 1 if there is no such node
-    int fn_80093D28(unsigned int crc) const;                 // 0x80093D28: the same by CRC
+    int GetNodeVisibleCrc(unsigned int crc) const;           // 0x80093D28, name descriptive: the same by CRC
     void SetMaterialVisible(const char* name, int visible);  // 0x80093D98
-    void fn_80093E30(unsigned int crc, int visible);         // 0x80093E30: the same by CRC
-    void fn_80093EEC(int visible);                           // 0x80093EEC: all materials
-    int fn_8009290C(unsigned int crc) const;                 // 0x8009290C: index of the material, -1 if there is none
+    void SetMaterialVisibleCrc(unsigned int crc, int visible);  // 0x80093E30, name descriptive: the same by CRC
+    void SetMaterialVisibleAll(int visible);                 // 0x80093EEC, name descriptive: all materials
+    int GetMaterialNoByCrc(unsigned int crc) const;          // 0x8009290C, name descriptive: index of the material, -1 if there is none
     void AddCallbackNode(const char* nodeName);  // 0x80091CFC, name descriptive: the callback is called for this node
     // Weak at 0x800F29D0. The name is descriptive.
     void SetNodeCallback(NodeCallback callback) { mNodeCallback = callback; }
@@ -202,60 +202,61 @@ public:
     Scene* GetScene() const { return mScene == 0 ? RenderManager::Order()->fn_804923AC() : mScene; }
     void fn_80094BD8(int a);                                 // 0x80094BD8: changes the materials, 4 or 1
 
-    // One node, a part of the tree or all nodes with the same parent: 0x8009385C, 0x80093A1C.
-    void fn_8009385C(unsigned int crc, int visible, int children, int siblings);
-    void fn_80093A1C(int nodeNo, int visible, int children, int siblings);
+    // One node, a part of the tree or all nodes with the same parent: 0x8009385C, 0x80093A1C. Names
+    // descriptive.
+    void SetNodeTreeVisibleCrc(unsigned int crc, int visible, int children, int siblings);
+    void SetNodeTreeVisible(int nodeNo, int visible, int children, int siblings);  // 0x80093A1C, name descriptive
     void SetNodeVariation(const char* name, const Vector3& a, const Vector3& b, const Vector3& c, unsigned int d);  // 0x80093F1C
-    void fn_80093F58(const ModelNodeVariation& variation);     // 0x80093F58: adds it or replaces the one of the node
-    void fn_80094420(const SimpleVector<ModelNodeVariation>& variations);  // 0x80094420: replaces all
-    void fn_80094778(const char* name);                        // 0x80094778: removes the one of the node
+    void AddNodeVariation(const ModelNodeVariation& variation);  // 0x80093F58, name descriptive: adds it or replaces the one of the node
+    void SetNodeVariations(const SimpleVector<ModelNodeVariation>& variations);  // 0x80094420, name descriptive: replaces all
+    void ClearNodeVariation(const char* name);                 // 0x80094778, name descriptive: removes the one of the node
     void ClearNodeVariationAll();                              // only inlined in 0x80094420
     const ModelNodeVariation* GetNodeVariation(const char* name) const;  // 0x800948F0: null if there is none
     // 0x80094958, name descriptive: colors of all materials with this name
     void SetMaterialColor(const char* name, const Color& a, const Color& b, const Color& c);
     Material* GetMaterialVariation(const char* name) const;    // 0x80094B6C
 
-    void fn_8008AA90();                                        // 0x8008AA90: frees everything
-    void fn_8008B978(int skipTextures);                        // 0x8008B978: loads the textures unless they are skipped
-    void fn_8008BD10();                                        // 0x8008BD10: creates the materials
-    void fn_8008C62C(int lodNo);                               // 0x8008C62C: assigns the materials of a level of detail
-    void fn_8008C828(ModelMaterialSet* set);                   // 0x8008C828: sets mCurrentMaterialSet
-    void fn_8008C850(const ModelMaterialSet* set);             // 0x8008C850: sets the attributes for the materials
-    void fn_8008C950();                                        // 0x8008C950: creates the buffers for the nodes
-    void fn_8008D78C(RenderManager* pParam);                   // 0x8008D78C: is it visible for the camera
-    void fn_8008E818(RenderManager* pParam);                   // 0x8008E818: draws it
-    // 0x8008EEDC: adds the visible nodes to the box
-    void fn_8008EEDC(const NodeChunk* node, const Matrix3x4* matrix, const Frustum* frustum, AABB* box);
-    void fn_8009076C(const Matrix3x4& matrix);                 // 0x8009076C: moves all node matrices
-    void fn_80091684(const Matrix3x4& view, const int* remap);  // 0x80091684: calculates mDrawMtx
-    void fn_80091A90(const Matrix3x4& view);                   // 0x80091A90: the same if the view has changed
-    void fn_80091C10(const ModelBase& model, const int* nodes, int identity);  // 0x80091C10: copies the node matrices
+    void ReleaseFiles();                                       // 0x8008AA90, name descriptive: frees everything
+    void LoadTexturesOrSkip(int skipTextures);                 // 0x8008B978, name descriptive: loads the textures unless they are skipped
+    void CreateMaterials();                                    // 0x8008BD10, name descriptive: creates the materials
+    void AssignLodMaterials(int lodNo);                        // 0x8008C62C, name descriptive: assigns the materials of a level of detail
+    void SetCurrentMaterialSet(ModelMaterialSet* set);         // 0x8008C828, name descriptive: sets mCurrentMaterialSet
+    void SetMaterialAttributes(const ModelMaterialSet* set);   // 0x8008C850, name descriptive: sets the attributes for the materials
+    void CreateNodeBuffers();                                  // 0x8008C950, name descriptive: creates the buffers for the nodes
+    void UpdateVisible(RenderManager* pParam);                 // 0x8008D78C, name descriptive: is it visible for the camera
+    void DrawMeshes(RenderManager* pParam);                    // 0x8008E818, name descriptive: draws it
+    // 0x8008EEDC, name descriptive: adds the visible nodes to the box
+    void AddVisibleNodes(const NodeChunk* node, const Matrix3x4* matrix, const Frustum* frustum, AABB* box);
+    void MoveNodeMatrices(const Matrix3x4& matrix);  // 0x8009076C, name descriptive: moves all node matrices
+    void CalcDrawMatrices(const Matrix3x4& view, const int* remap);  // 0x80091684, name descriptive: calculates mDrawMtx
+    void UpdateDrawMatrices(const Matrix3x4& view);  // 0x80091A90, name descriptive: the same if the view has changed
+    void CopyNodeMatrices(const ModelBase& model, const int* nodes, int identity);  // 0x80091C10, name descriptive: copies the node matrices
     void AddCallbackNodeByCrc(unsigned int crc);               // 0x800920B8, name descriptive: the same by CRC
-    void fn_80092A00(float alpha);                             // 0x80092A00: sets the alpha of all materials
+    void SetAlpha(float alpha);                                // 0x80092A00, name descriptive: sets the alpha of all materials
     void UpdateLod();                                          // 0x80092A4C, name descriptive: selects the level of detail
-    void fn_80092EC8(const char* name);                        // 0x80092EC8: loads the model for the shadow
-    void fn_80092F90();                                        // 0x80092F90: removes all but the first level of detail
-    void fn_80093014(int keepFirst);                           // 0x80093014: loads the levels of detail again
-    void fn_8009303C();                                        // 0x8009303C: takes over the loaded files
-    void fn_80093158(Lod* lod);                                // 0x80093158: builds the node remap table
+    void LoadShadowModel(const char* name);                    // 0x80092EC8, name descriptive: loads the model for the shadow
+    void ReleaseLods();                                        // 0x80092F90, name descriptive: removes all but the first level of detail
+    void ReloadLods(int keepFirst);                            // 0x80093014, name descriptive: loads the levels of detail again
+    void InitLods();                                           // 0x8009303C, name descriptive: takes over the loaded files
+    void CreateNodeRemap(Lod* lod);                            // 0x80093158, name descriptive: builds the node remap table
     void fn_80094D88(int mode, int a, int b, int c, int d);    // 0x80094D88: changes the materials
-    void fn_80094E2C(int a);                                   // 0x80094E2C: sets mUnk34 of all materials
-    void fn_80094F14(float a, float b);                        // 0x80094F14: for all materials
+    void SetBrightness(int a);                                 // 0x80094E2C, name descriptive: sets mUnk34 of all materials
+    void SetTextureTrans(float a, float b);                    // 0x80094F14, name descriptive: for all materials
     // The next four are removed by the linker, see Model.cpp.
     ModelMaterialSet* CreateOutlineMaterialSet(const char* shaderName) const;
     void SetOutline(const Color& color);
     void AddAttributesToMindows(MindowsFolder* parent);  // name from LastWorld_tools.rso
     void GetTextureNames(std::vector<std::string>& names) const;
     Sphere GetBoundSphere() const;                             // 0x80094F98, name descriptive: bounding sphere
-    const Pose& fn_800952F8() const { return mPose; }          // 0x800952F8
-    Pose& fn_8008D784() { return mPose; }                      // 0x8008D784
+    const Pose& GetPose() const { return mPose; }              // 0x800952F8, name descriptive
+    Pose& GetPose() { return mPose; }                          // 0x8008D784, name descriptive
     AABB GetBoundBox() const;                                  // 0x80095300, name descriptive: bounding box
-    // 0x800954DC: texture that is projected onto the materials
-    void fn_800954DC(Texture* texture, Vector2 position, float scale);
-    void fn_80095750(const char* name, CompositeIntensityTintMulti* compositor);  // 0x80095750: adds a texture
-    Texture* fn_80095B08(const std::string& name);             // 0x80095B08: texture from mTextureOverrides
-    void fn_80095CD0();                                        // 0x80095CD0: animates the materials
-    void fn_80095D44(int nodeNo0, int nodeNo1);                // 0x80095D44: nodes that the bounding sphere belongs to
+    // 0x800954DC, name descriptive: texture that is projected onto the materials
+    void SetProjectedTexture(Texture* texture, Vector2 position, float scale);
+    void AddTextureOverride(const char* name, CompositeIntensityTintMulti* compositor);  // 0x80095750, name descriptive: adds a texture
+    Texture* FindTextureOverride(const std::string& name);     // 0x80095B08, name descriptive: texture from mTextureOverrides
+    void UpdateMaterialAnimations();                           // 0x80095CD0, name descriptive: animates the materials
+    void SetBoundNodes(int nodeNo0, int nodeNo1);              // 0x80095D44, name descriptive: nodes that the bounding sphere belongs to
     void fn_80095F10(TextureProjectEffect& data);              // 0x80095F10: sets mUnk208
 
     bool TestAttribute(ATTRIBUTE_FLAG flag) const { return (mAttributes & flag) == flag; }
@@ -295,8 +296,8 @@ public:
         }
         return reflected;
     }
-    // 0x80096218: adds the CRC of every file of the model
-    void fn_80096218(SimpleVector<unsigned int>& files, SimpleVector<CompositeIntensityTintMulti::Result*>& textures) const;
+    // 0x80096218, name descriptive: adds the CRC of every file of the model
+    void GetFileCrcs(SimpleVector<unsigned int>& files, SimpleVector<CompositeIntensityTintMulti::Result*>& textures) const;
     void fn_801368A8() { mUnk208.reset(new (MEMORY_TAG_6, "", "", 0) TextureProjectEffect); }  // inlined there, name unknown
     void DrawRegister();                                    // 0x8008CD60: queues the model in the RenderManager
 

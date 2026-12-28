@@ -207,31 +207,31 @@ void Em208Queen::LoopExecute() {
     } else if (mTarget != 0) {
         switch (mActionMode) {
         case 7:
-            fn_802CA490();
+            UpdateJump();
             break;
         case 8:
             UpdateRoar();
             break;
         case 9:
-            fn_802CA8C0();
+            UpdateCatch();
             break;
         case 10:
             UpdateEat();
             break;
         case 11:
-            fn_802CAFB8();
+            UpdateEating();
             break;
         case 12:
-            fn_802CB1CC();
+            UpdateSpitOut();
             break;
         case 13:
-            fn_802CB43C();
+            UpdateBite();
             break;
         case 14:
-            fn_802CB74C();
+            UpdateDown();
             break;
         case 15:
-            fn_802CB8A0();
+            UpdateTackle();
             break;
         case 2:
             vfunc57();
@@ -248,8 +248,8 @@ void Em208Queen::LoopExecute() {
                     MoveToChara(mTarget, -1.0f, 0);
                 }
             }
-            fn_802C9880();
-            fn_802C9BF8();
+            UpdateMove();
+            SelectAttack();
             break;
         }
     }
@@ -322,7 +322,7 @@ void Em208Queen::Damaged(AttackInfo& info, int a) {
     if (mActionMode == 14) {
         info.mUnk0C |= 0x80;
     }
-    fn_80151448(info);
+    ApplyDamage(info);
     DamagedSub(info);
 }
 
@@ -346,10 +346,10 @@ void Em208Queen::DamagedSub(AttackInfo& info) {
         mHpLimitCount++;
     }
     if (IsDropSkill(info.mSkill) && info.mUnk40 == 1 && mActionMode == 10) {
-        fn_802CC39C();
+        StartDown();
     }
     if (IsUnkI()) {
-        fn_802CC708();
+        StartDeath();
     }
 }
 
@@ -410,7 +410,7 @@ void Em208Queen::ControlMotion() {
     }
 }
 
-void Em208Queen::fn_802C9880() {
+void Em208Queen::UpdateMove() {
     float speed = 0.0f;
     float rate = 1.0f;
     atn::Vector3 rotation = mRotation;
@@ -440,7 +440,7 @@ void Em208Queen::fn_802C9880() {
     fn_8013CB68(speed, rotation, mMoveSpeed * rate, 0);
 }
 
-void Em208Queen::fn_802C9BF8() {
+void Em208Queen::SelectAttack() {
     CharaTask* chara = mTarget;
     atn::Vector3 target = chara->mPosition;
     atn::Vector3 direction = target - mPosition;
@@ -476,7 +476,7 @@ void Em208Queen::fn_802C9BF8() {
             if (jump) {
                 atn::swprintf(text, lbl_8087F1E4->GetText(123), mIdTable->mName);
                 BattleTask::instance_->AddLogMessage(text);
-                fn_802CC19C(0, atn::Vector3(0.0f, 0.0f, 0.0f));
+                StartJump(0, atn::Vector3(0.0f, 0.0f, 0.0f));
                 mJumpCount++;
                 mNowHungryRate -= mHungryJump;
             } else {
@@ -490,7 +490,7 @@ void Em208Queen::fn_802C9BF8() {
                 }
                 atn::swprintf(text, lbl_8087F1E4->GetText(124), mIdTable->mName);
                 BattleTask::instance_->AddLogMessage(text);
-                fn_802CC4C8(6, 0);
+                StartTackle(6, 0);
                 mNowHungryRate -= mHungryTackle;
             }
         } else if (mHungry == 1) {
@@ -508,7 +508,7 @@ void Em208Queen::fn_802C9BF8() {
     }
 }
 
-void Em208Queen::fn_802CA490() {
+void Em208Queen::UpdateJump() {
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
         if (mNowHungryRate <= 0.0f) {
             mHungry = 1;
@@ -525,7 +525,7 @@ void Em208Queen::fn_802CA490() {
             atn::Vector3 move = mJumpMove;
             move.y += Config::instance_->GetGravity();
             atn::ColliEntry entry;
-            atn::Sphere sphere = fn_80176548(mPosition);
+            atn::Sphere sphere = GetColliSphere(mPosition);
             lbl_8087EE98->FindSphereHit(&entry, sphere.mCenter, move, sphere.mRadius, 0x20000000, &mColliCapsule, 0);
             mPosition = entry.mPosition;
             mPosition -= mColliOffset;
@@ -546,7 +546,7 @@ void Em208Queen::fn_802CA490() {
     }
     if (mModel.GetMotionFrame(0) >= 36.0f && mModel.GetMotionFrame(0) <= 56.0f) {
         atn::Vector3 position = mModel.GetNodeMatrix("center_chara")->GetTranslation();
-        fn_802CC834(position, 100, 50.0f, 2.0f * (float)M_PI);
+        DamageGimmicks(position, 100, 50.0f, 2.0f * (float)M_PI);
     }
     if (mDebugDisp != 0) {
         const db::Skill* skill = db::GetSkill(1660);
@@ -554,7 +554,7 @@ void Em208Queen::fn_802CA490() {
     }
 }
 
-void Em208Queen::fn_802CA8C0() {
+void Em208Queen::UpdateCatch() {
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
         if (mMouthChara == 0 && mMouthGimmick == 0) {
             SetAction(6);
@@ -627,15 +627,15 @@ void Em208Queen::fn_802CA8C0() {
             atn::Vector3 position = mPosition + sCatchOffset * atn::RotMatrix('y', mRotation.y);
             mMouthChara->mActionMode = 0;
             if (mMouthChara->mType == 0) {
-                mMouthChara->fn_8015B808(position, 148);
+                mMouthChara->StartThrown(position, 148);
             } else {
-                mMouthChara->fn_8015B808(position, 222);
+                mMouthChara->StartThrown(position, 222);
             }
             if (mMouthChara->mCannonball != 0) {
                 mHasCannonball = 1;
             }
         }
-        fn_802CC834(center, 100, 30.0f, 2.0f * (float)M_PI);
+        DamageGimmicks(center, 100, 30.0f, 2.0f * (float)M_PI);
     }
     if (mDebugDisp != 0) {
         atn::Vector3 center = mPosition + atn::Vector3(0.0f, 15.0f, 40.0f) * atn::RotMatrix('y', mRotation.y);
@@ -643,7 +643,7 @@ void Em208Queen::fn_802CA8C0() {
     }
 }
 
-void Em208Queen::fn_802CAFB8() {
+void Em208Queen::UpdateEating() {
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
         SetAction(6);
         return;
@@ -669,7 +669,7 @@ void Em208Queen::fn_802CAFB8() {
     }
 }
 
-void Em208Queen::fn_802CB1CC() {
+void Em208Queen::UpdateSpitOut() {
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
         SetAction(6);
         return;
@@ -677,7 +677,7 @@ void Em208Queen::fn_802CB1CC() {
     if (mActionTimer == 5) {
         if (mMouthChara != 0) {
             if (mMouthChara->mType != 2 && mMouthChara->mCannonball == 0) {
-                mMouthChara->fn_8015BAF0(&mMouthMatrix, 300);
+                mMouthChara->StartThrownAway(&mMouthMatrix, 300);
                 mNowHungryRate += 0.5f;
             }
             mNowHungryRate = MIN(mNowHungryRate, 1.0f);
@@ -704,7 +704,7 @@ void Em208Queen::fn_802CB1CC() {
     }
 }
 
-void Em208Queen::fn_802CB43C() {
+void Em208Queen::UpdateBite() {
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
         SetAction(6);
         return;
@@ -713,7 +713,7 @@ void Em208Queen::fn_802CB43C() {
         if (mMouthChara != 0) {
             atn::Vector3 offset(0.0f, 0.0f, 3.0f);
             offset.Transform(atn::RotMatrix('y', mRotation.y));
-            mMouthChara->fn_8015BDD8(&mMouthMatrix, offset);
+            mMouthChara->StartThrownAvoid(&mMouthMatrix, offset);
             mNowHungryRate += 0.5f;
             CharaStatus& status = mMouthChara->mStatus;
             int hp = status.mHP;
@@ -732,7 +732,7 @@ void Em208Queen::fn_802CB43C() {
     }
 }
 
-void Em208Queen::fn_802CB74C() {
+void Em208Queen::UpdateDown() {
     if (mActionState == 0) {
         if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
             mActionState = 1;
@@ -757,7 +757,7 @@ void Em208Queen::fn_802CB74C() {
     }
 }
 
-void Em208Queen::fn_802CB8A0() {
+void Em208Queen::UpdateTackle() {
     atn::Vector3 rotation = mRotation;
     atn::Vector3 move = mTackleGoal - mPosition;
     float speed = move.GetLength();
@@ -772,7 +772,7 @@ void Em208Queen::fn_802CB8A0() {
         const db::Skill* skill = db::GetSkill(1662);
         BattleTask::Order()->Explode(this, skill, mHitId, mPosition, mRotation, 0.0f, 0, 60, -1, -1, 1.0f);
     }
-    fn_802CC834(mPosition, 100, 35.0f, 2.0f * (float)M_PI);
+    DamageGimmicks(mPosition, 100, 35.0f, 2.0f * (float)M_PI);
     atn::Vector3 diff = mPosition - mTackleGoal;
     if (diff.GetSquareLength() < 35.0f * 35.0f) {
         if (--mTackleCount <= 0) {
@@ -791,7 +791,7 @@ void Em208Queen::fn_802CB8A0() {
                 SetAction(6);
                 return;
             case 7:
-                fn_802CC19C(0, atn::Vector3(0.0f, 0.0f, 0.0f));
+                StartJump(0, atn::Vector3(0.0f, 0.0f, 0.0f));
                 return;
             case 9:
                 StartCatch();
@@ -801,7 +801,7 @@ void Em208Queen::fn_802CB8A0() {
                 return;
             }
         } else {
-            fn_802CC4C8(6, 0);
+            StartTackle(6, 0);
         }
         mUnk1514 = 0;
     } else {
@@ -812,7 +812,7 @@ void Em208Queen::fn_802CB8A0() {
         atn::ColliEntry entry;
         if (lbl_8087EE98->FindSegmentHit(&entry, start, end, 0x20000000, 0, 0)) {
             mHungry = 1;
-            fn_802CC19C(1, mTackleGoal);
+            StartJump(1, mTackleGoal);
             mNowHungryRate -= mHungryJump;
         }
     }
@@ -834,7 +834,7 @@ void Em208Queen::vfunc57() {
     }
 }
 
-void Em208Queen::fn_802CC19C(int fixed, atn::Vector3 position) {
+void Em208Queen::StartJump(int fixed, atn::Vector3 position) {
     ResetAction();
     mActionMode = 7;
     SetControlMode(3);
@@ -859,7 +859,7 @@ void Em208Queen::fn_802CC19C(int fixed, atn::Vector3 position) {
     mJumpMove = (target - mPosition) / 20.0f;
 }
 
-void Em208Queen::fn_802CC39C() {
+void Em208Queen::StartDown() {
     ResetAction();
     mActionMode = 14;
     SetControlMode(3);
@@ -892,7 +892,7 @@ inline int Em208Queen::SelectTacklePoint() const {
     return count > 0 ? ids[rand() % count] : -1;
 }
 
-void Em208Queen::fn_802CC4C8(int next, CharaTask* target) {
+void Em208Queen::StartTackle(int next, CharaTask* target) {
     ResetAction();
     mActionMode = 15;
     SetControlMode(3);
@@ -912,7 +912,7 @@ void Em208Queen::fn_802CC4C8(int next, CharaTask* target) {
     }
 }
 
-void Em208Queen::fn_802CC708() {
+void Em208Queen::StartDeath() {
     ClearConditionEffect();
     fn_80178A6C();
     fn_8015495C(0, 1, 1, 1);
@@ -932,7 +932,7 @@ void Em208Queen::fn_802CC708() {
     AddDefeatExp();
 }
 
-void Em208Queen::fn_802CC834(atn::Vector3 position, int damage, float distance, float angle) {
+void Em208Queen::DamageGimmicks(atn::Vector3 position, int damage, float distance, float angle) {
     for (GimmickCommon* gimmick = GimmickManager::instance_->GetHead(); gimmick != 0; gimmick = gimmick->mNext) {
         if (gimmick->mKind == 1) {
             atn::Vector3 target = gimmick->Slot19();
@@ -958,7 +958,7 @@ void Em208Queen::fn_802CC834(atn::Vector3 position, int damage, float distance, 
     }
 }
 
-bool Em208Queen::fn_802CCA0C() const {
+bool Em208Queen::IsEating() const {
     return IsUnkD() && mActionMode == 10;
 }
 

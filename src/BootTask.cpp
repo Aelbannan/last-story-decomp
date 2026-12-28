@@ -23,18 +23,18 @@ bool BootTask::Query() {
         if ((atn::Loader::sInstance->GetFlags() & 2) != 2) {
             break;
         }
-        atn::Loader::sInstance->fn_8046EC7C();
-        atn::AudioDevice::Order()->fn_80046EE0("/sound/LastWorld_xx.brsar");
-        atn::SoundManager::instance_->mOutputMode = atn::AudioDevice::Order()->fn_800499D0();
+        atn::Loader::sInstance->CreateLoadingTask();
+        atn::AudioDevice::Order()->Open("/sound/LastWorld_xx.brsar");
+        atn::SoundManager::instance_->mOutputMode = atn::AudioDevice::Order()->GetOutputMode();
         if (SetConfig::instance_ != 0) {
             SetConfig::instance_->fn_8057F0FC();
         }
-        fn_802144A8();
-        atn::AudioDevice::Order()->SetSoundHeap(fn_803CE148());
+        LoadMapEnvSe();
+        atn::AudioDevice::Order()->SetSoundHeap(GetBootSoundHeapSize());
         mState = 1;
         /* fallthrough */
     case 1:
-        if (!atn::Loader::sInstance->fn_8046ECC8()) {
+        if (!atn::Loader::sInstance->IsLoadingTaskNotReady()) {
             mState = 3;
         }
         break;

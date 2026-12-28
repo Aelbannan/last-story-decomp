@@ -40,7 +40,7 @@ ControlDamage::ControlDamage(CharaTask* owner, const atn::Vector3& direction, in
         mUnk08 = atn::GetRotationFromDirection(-normal);
     }
     if (mOwner->mHide) {
-        mOwner->fn_801539E0();
+        mOwner->EndHide();
     }
     if (mOwner->mCrouch) {
         mOwner->SetCrouch(0);
@@ -160,7 +160,7 @@ ControlKnockdown::ControlKnockdown(CharaTask* owner, const atn::Vector3& directi
     mOwner->fn_80198514(velocity);
     mUnk08 = atn::GetRotationFromDirection((-velocity).GetNormalize());
     if (mOwner->mHide) {
-        mOwner->fn_801539E0();
+        mOwner->EndHide();
     }
     if (mOwner->mCrouch) {
         mOwner->SetCrouch(0);
@@ -595,9 +595,9 @@ ControlDamageLastOne::ControlDamageLastOne(CharaTask* owner, const atn::Vector3&
     if (mOwner->mAttractHate && GameTask::instance_ != 0) {
         GameTask::instance_->SetGlobalFlagOnce(0xB5);
     }
-    mOwner->fn_80164DCC(1);
+    mOwner->EndAttractHate(1);
     if (mOwner->mHide) {
-        mOwner->fn_801539E0();
+        mOwner->EndHide();
     }
     if (mOwner->mCrouch) {
         mOwner->SetCrouch(0);

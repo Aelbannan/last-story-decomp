@@ -21,8 +21,8 @@ namespace atn {
 EffectManager* EffectManager::instance_;
 
 // 0x80239794
-void EffectManager::fn_80239794(int stripNum, int modelNum, int screenNum, int vertexNum) {
-    eff::fn_80234A8C(stripNum, modelNum, screenNum, vertexNum);
+void EffectManager::CreateDrawLists(int stripNum, int modelNum, int screenNum, int vertexNum) {
+    eff::CreateDrawLists(stripNum, modelNum, screenNum, vertexNum);
 }
 
 EffectManager* EffectManager::SetTask(Task* parent, int emitterNum, int particleNum, int efpNum, int efpInfoNum) {
@@ -34,13 +34,13 @@ EffectManager* EffectManager::SetTask(Task* parent, int emitterNum, int particle
 
 EffectManager::EffectManager(Task* parent, int emitterNum, int particleNum, int efpNum, int efpInfoNum)
     : Task(parent), mCallback(0), mDisableCallback(0), mLastInfoNo(1), mStopInfoUpdate(0), mInfoFlags(0), mUnkF0(0), mUnkF4(0) {
-    mDirector.fn_8022B850(emitterNum, particleNum, efpNum);
+    mDirector.Create(emitterNum, particleNum, efpNum);
     mEfpInfoMax = efpInfoNum;
     mEfpInfos.reserve(efpInfoNum, MEMORY_TAG_7, "EfpInfoList");
 }
 
 EffectManager::~EffectManager() {
-    mDirector.fn_8022C2A0();
+    mDirector.Destroy();
     instance_ = 0;
 }
 
@@ -49,18 +49,18 @@ void EffectManager::LoopExecute() {
     UpdateEff();
 }
 
-void EffectManager::UpdateEff() { eff::fn_8023686C(&mDirector, 1.0f); }
+void EffectManager::UpdateEff() { eff::UpdateEffects(&mDirector, 1.0f); }
 
 void EffectManager::fn_80239C20() {
     if (mDirector.mBusy == 0) {
         mDirector.mBusy = 1;
-        eff::fn_8022C3F0(&mDirector);
+        eff::UpdateCounts(&mDirector);
         mDirector.mBusy = 0;
     }
 }
 
 void EffectManager::Draw() {
-    eff::fn_8022C3F0(&mDirector);
+    eff::UpdateCounts(&mDirector);
     RenderManager::instance_->AddRender(this, 11, 0.0f);
     if ((mDirector.mUsedLayers & 1) == 1) {
         RenderManager::instance_->AddRender(this, 6, 0.0f);
@@ -71,7 +71,7 @@ void EffectManager::Draw() {
 }
 
 void EffectManager::Render(RenderManager* renderManager) {
-    eff::fn_802368B0(&mDirector, mUnkF4);
+    eff::DrawEffects(&mDirector, mUnkF4);
     mUnkF4 = 0;
 }
 
@@ -81,7 +81,7 @@ int EffectManager::GroupCheck(const void* key, int group) {
             return 1;
         }
     }
-    return mDirector.fn_80232B98(key, group);
+    return mDirector.GroupCheck(key, group);
 }
 
 void EffectManager::GroupClear(const void* key, int group, unsigned int stop) {
@@ -100,7 +100,7 @@ void EffectManager::GroupClear(const void* key, int group, unsigned int stop) {
         }
     }
     if (mDirector.mUsedEmitters != 0) {
-        int num = mDirector.fn_80232D04(key, group, stop);
+        int num = mDirector.GroupClear(key, group, stop);
         isFound = isFound != 0 || num > 0;
     }
     if (mCallback != 0 && mDisableCallback == 0 && isFound != 0) {
@@ -126,7 +126,7 @@ void EffectManager::GroupSetFlag(const void* key, int group, unsigned int flag) 
         }
     }
     if (mDirector.mUsedEmitters != 0) {
-        mDirector.fn_80232FF4(key, group, flag);
+        mDirector.GroupSetFlag(key, group, flag);
     }
 }
 
@@ -138,11 +138,11 @@ void EffectManager::GroupClrFlag(const void* key, int group, unsigned int flag) 
         }
     }
     if (mDirector.mUsedEmitters != 0) {
-        mDirector.fn_802330A4(key, group, flag);
+        mDirector.GroupClrFlag(key, group, flag);
     }
 }
 
-void EffectManager::fn_8023A108(const void* key, int group, int count) {
+void EffectManager::GroupSkip(const void* key, int group, int count) {
     for (int i = 0; i < count; i++) {
         UpdateEfpInfo(key, group, -1);
     }
@@ -151,7 +151,7 @@ void EffectManager::fn_8023A108(const void* key, int group, int count) {
     }
 }
 
-void EffectManager::fn_8023A184(const void* key, int group, const Color* color) {
+void EffectManager::GroupSetColor(const void* key, int group, const Color* color) {
     for (unsigned int i = 0; i < mEfpInfos.size(); i++) {
         EfpInfo& info = mEfpInfos[i];
         if (info.mKey == key && (info.mGroup == group || group == -2)) {
@@ -161,31 +161,31 @@ void EffectManager::fn_8023A184(const void* key, int group, const Color* color) 
             info.mColor.a = color->a;
         }
     }
-    mDirector.fn_80233158(key, group, *color);
+    mDirector.GroupSetColor(key, group, *color);
 }
 
-void EffectManager::fn_8023A1F4(const void* key, int group, const Vector3* speed) {
+void EffectManager::GroupSetSpeed(const void* key, int group, const Vector3* speed) {
     for (unsigned int i = 0; i < mEfpInfos.size(); i++) {
         EfpInfo& info = mEfpInfos[i];
         if (info.mKey == key && (info.mGroup == group || group == -2)) {
             info.mSpeed = *speed;
         }
     }
-    mDirector.fn_802331B0(key, group, *speed);
+    mDirector.GroupSetSpeed(key, group, *speed);
 }
 
-void EffectManager::fn_8023A254(const void* key, int group, float step) {
+void EffectManager::GroupSetStepScale(const void* key, int group, float step) {
     for (unsigned int i = 0; i < mEfpInfos.size(); i++) {
         EfpInfo& info = mEfpInfos[i];
         if (info.mKey == key && (info.mGroup == group || group == -2)) {
             info.mStep = step;
         }
     }
-    mDirector.fn_80233260(key, group, step);
+    mDirector.GroupSetStepScale(key, group, step);
 }
 
-void EffectManager::fn_8023A2A8(const EffFile* eff) {
-    mDirector.fn_80232ACC(eff);
+void EffectManager::StopFile(const EffFile* eff) {
+    mDirector.StopFile(eff);
     if (mCallback != 0 && mDisableCallback == 0) {
         EffectManagerCallback::Param param;
         param.mType = 1;
@@ -202,7 +202,7 @@ void EffectManager::fn_8023A2A8(const EffFile* eff) {
 }
 
 inline void EffectManager::StopById(unsigned int id, int stop) {
-    mDirector.fn_802347DC(id, stop);
+    mDirector.StopById(id, stop);
     if (mCallback != 0 && mDisableCallback == 0) {
         EffectManagerCallback::Param param;
         param.mType = 1;
@@ -219,7 +219,7 @@ inline void EffectManager::StopById(unsigned int id, int stop) {
 }
 
 inline void EffectManager::StopByNumber(unsigned int number, int stop) {
-    mDirector.fn_80234958(number, stop);
+    mDirector.StopByNumber(number, stop);
     if (mCallback != 0 && mDisableCallback == 0) {
         EffectManagerCallback::Param param;
         param.mType = 1;
@@ -235,7 +235,7 @@ inline void EffectManager::StopByNumber(unsigned int number, int stop) {
     }
 }
 
-void EffectManager::fn_8023A340(const EfpFile* efp) {
+void EffectManager::StopFile(const EfpFile* efp) {
     for (EfpInfo* info = mEfpInfos.begin(); info != mEfpInfos.end();) {
         if (info->mFile == efp) {
             const EfpData* data = efp->mField00;
@@ -255,7 +255,7 @@ void EffectManager::fn_8023A340(const EfpFile* efp) {
     }
 }
 
-void EffectManager::fn_8023A5A8(int clearEfp) {
+void EffectManager::StopAll(int clearEfp) {
     if (clearEfp != 0) {
         mEfpInfos.clear();
     }
@@ -274,7 +274,7 @@ void EffectManager::fn_8023A664(int arg0) {
     Draw();
 }
 
-void EffectManager::fn_8023A678(unsigned int trailNum) { mDirector.fn_8022BEAC(trailNum); }
+void EffectManager::CreateTrails(unsigned int trailNum) { mDirector.CreateTrails(trailNum); }
 
 unsigned int EffectManager::PlayEx(const EffFile* eff, int arg1, int arg2, const void* arg3, const Vector3* position,
                                    const Vector3* rotation, float scale, const Color* color, unsigned int arg8,
@@ -282,27 +282,27 @@ unsigned int EffectManager::PlayEx(const EffFile* eff, int arg1, int arg2, const
     if (eff->mField00 == 0) {
         return 0;
     }
-    eff::fn_80232AC4(eff);
+    eff::SetFile(eff);
     const EffectSub* sub = eff->mField00;
     unsigned int number =
-        mDirector.fn_8022FAC4(sub, arg1, arg2, arg3, position, rotation, scale, color, arg8, arg9);
+        mDirector.Play(sub, arg1, arg2, arg3, position, rotation, scale, color, arg8, arg9);
     if (mUnkF0 != 0) {
         unsigned int flags = 0;
         if (strstr(eff->mHandle.GetName(), "ef_mr") != 0) {
             flags |= 0x18;
         }
         if (flags != 0) {
-            mDirector.fn_802348E4(number, flags);
+            mDirector.SetFlagsByNumber(number, flags);
         }
     }
     if (mCallback != 0 && mDisableCallback == 0) {
         EffectManagerCallback::Param param;
         param.mType = 0;
         param.mEff = eff;
-        param.mKey = eff::fn_80232B88();
-        param.mGroup = eff::fn_80232B90();
+        param.mKey = eff::GetKey();
+        param.mGroup = eff::GetGroup();
         param.mInfoFlags = mInfoFlags;
-        param.mInfoId = eff::fn_802346B4();
+        param.mInfoId = eff::GetEffectId();
         param.mNumber = number;
         param.mUnk08 = arg1;
         param.mUnk0C = arg2;
@@ -334,8 +334,8 @@ int EffectManager::PlayEfp(const EfpFile& efp, const ModelBase* model, const Mod
     }
     EfpInfo info;
     info.mFile = &efp;
-    info.mKey = eff::fn_80232B88();
-    info.mGroup = eff::fn_80232B90();
+    info.mKey = eff::GetKey();
+    info.mGroup = eff::GetGroup();
     info.mFlags = mInfoFlags;
     if (mDirector.mUnk78 != 0) {
         info.mFlags |= 0x20;
@@ -445,13 +445,13 @@ void EffectManager::UpdateEfpInfo(const void* key, int group, int arg2) {
                     mDirector.mKind = info->mKind;
                     mDirector.mUnk70 = info->mUnk4A;
                     eff::nbEffGroup(info->mKey, info->mGroup);
-                    eff::fn_802346AC(id);
+                    eff::SetEffectId(id);
                     PlayEx(&entry.mFile, info->mUnk46, type, source, &position, &rotation, scale, &color, entry.mUnk40,
                            entry.mUnk44, 1);
-                    mDirector.fn_80234764(id, info->mSpeed);
-                    mDirector.fn_802346F0(id, info->mFlags);
+                    mDirector.SetSpeedById(id, info->mSpeed);
+                    mDirector.SetFlagsById(id, info->mFlags);
                     eff::nbEffGroup(0, 0);
-                    eff::fn_802346AC(0);
+                    eff::SetEffectId(0);
                     mDirector.mUnk70 = 0;
                     mDirector.mKind = 0;
                 } else if (entry.mEnd != 0 && entry.mEnd == info->mFrame) {
@@ -471,21 +471,21 @@ void EffectManager::UpdateEfpInfo(const void* key, int group, int arg2) {
     }
 }
 
-void EffectManager::fn_8023B71C(unsigned int id) { eff::fn_802346AC(id); }
+void EffectManager::SetEffectId(unsigned int id) { eff::SetEffectId(id); }
 
-unsigned int EffectManager::fn_8023B724(const EffectManagerCallback::Param& param) {
+unsigned int EffectManager::PlayParam(const EffectManagerCallback::Param& param) {
     unsigned int number = 0;
     switch (param.mType) {
     case 0:
         eff::nbEffGroup(param.mKey, param.mGroup);
-        eff::fn_802346AC(param.mInfoId);
+        eff::SetEffectId(param.mInfoId);
         number = PlayEx(param.mEff, param.mUnk08, param.mUnk0C, param.mUnk10, &param.mPosition, &param.mRotation,
                         param.mScale, &param.mColor, param.mUnk40, param.mUnk44, 1);
         GroupSetFlag(param.mKey, param.mGroup, param.mInfoFlags);
         break;
     case 1:
         if (param.mEff != 0) {
-            fn_8023A2A8(param.mEff);
+            StopFile(param.mEff);
         } else if (param.mInfoId != 0) {
             StopById(param.mInfoId, param.mUnk5C);
         } else if (param.mNumber != 0) {

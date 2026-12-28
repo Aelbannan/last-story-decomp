@@ -130,17 +130,17 @@ public:
     virtual int VFunc17();                             // slot 17, 0x8051C754
 
     void SetState(int state);     // 0x8051FB80, name descriptive: changes the state
-    void fn_8051FD24();           // STATE_NORMAL
-    void fn_8052009C();           // goes to the selected map
-    int fn_805201F0(int* id);     // number of the place where the player is
-    void fn_80520638();           // reads mMapParamFile
-    void fn_80520B08();           // fills mPlaces
+    void UpdateNormal();          // 0x8051FD24, name descriptive: STATE_NORMAL
+    void GoToMap();               // 0x8052009C, name descriptive: goes to the selected map
+    int GetCurrentPlace(int* id);  // 0x805201F0, name descriptive: number of the place where the player is
+    void ReadBackParameter();     // 0x80520638, name descriptive: reads mMapParamFile
+    void MakePlaceList();         // 0x80520B08, name descriptive: fills mPlaces
     // Adds the way to another board to mPlaces; inlined in 0x80520B08, the name is descriptive.
     void AddWay(int no, int sceneNo);
-    int fn_80521014();            // true while the places are not ready
-    void fn_805212C0();           // moves the cursor
-    void fn_8052190C(int reset);  // sets the backgrounds back
-    void fn_80521A04(int board);  // starts the effects at the ways to the other boards
+    int IsWaiting();              // 0x80521014, name descriptive: true while the places are not ready
+    void UpdateCursor();          // 0x805212C0, name descriptive: moves the cursor
+    void ResetBack(int reset);    // 0x8052190C, name descriptive: sets the backgrounds back
+    void StartWayEffects(int board);  // 0x80521A04, name descriptive: starts the effects at the ways to the other boards
     void UpdateClose();           // STATE_CLOSE; inlined in 0x8051F7D4, the name is descriptive
     void UpdateConfirm();         // STATE_CONFIRM; inlined in 0x8051F7D4, the name is descriptive
 

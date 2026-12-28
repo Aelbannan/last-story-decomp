@@ -129,7 +129,7 @@ void CharaLight::LoopExecute() {
 void CharaLight::Draw() {}
 
 bool CharaLight::Slot5() {
-    return mLight.fn_800C1990();
+    return mLight.IsLoading();
 }
 
 void CharaLight::Slot6() {
@@ -138,7 +138,7 @@ void CharaLight::Slot6() {
         char* token = csv.GetNextCell();
         if (token[0] != ';') {
             if (strcmp(token, "TEXTURE") == 0) {
-                mLight.fn_800C1814(csv.GetNextCell());
+                mLight.LoadTexture(csv.GetNextCell());
             } else if (strcmp(token, "PARAM") == 0) {
                 int index = atn::atoi(csv.GetNextCell()) - 2;
                 if (0 <= index && index < 5) {

@@ -149,7 +149,7 @@ int AttractHatePoint::ScriptTrigger(ScriptParam* param) {
     case 3:
         if (mUnk124 != 0) {
             if (GameTask::instance_ != 0 && !GameTask::instance_->IsBattle() && SetConfig::instance_->mAutoSave != 0) {
-                GameTask::instance_->fn_80376730();
+                GameTask::instance_->StartAutoSave();
             }
             mState = param->mState;
             atn::SE::Play(sUnk807533A8[1], mPosition, 1.0f, 0, -1);

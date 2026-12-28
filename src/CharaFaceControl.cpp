@@ -177,7 +177,7 @@ void CharaFaceControl::fn_8011E200(MotionSet& set, const atn::SimpleVector<atn::
             memset(lastFrame, 0, sizeof(lastFrame));
             buffer.mUnk00 = 0;
             if (isFull) {
-                if (!motion->fn_800A0548(&buffers[nodeNo], node->mNameCrc, lastFrame, set.mUnk00)) {
+                if (!motion->CalcNodeByCrc(&buffers[nodeNo], node->mNameCrc, lastFrame, set.mUnk00)) {
                     if (node->mNameCrc == neck || node->mNameCrc == head) {
                         CompleteMotionBuffer(&buffers[nodeNo], node);
                         CompleteMotionBuffer(&buffer, node);
@@ -187,7 +187,7 @@ void CharaFaceControl::fn_8011E200(MotionSet& set, const atn::SimpleVector<atn::
             } else {
                 bool isHead = node->mNameCrc == neck || node->mNameCrc == head;
                 float nodeBlend = isHead ? blend * mUnk7C : blend;
-                if (motion->fn_800A0548(&buffer, node->mNameCrc, lastFrame, set.mUnk00)) {
+                if (motion->CalcNodeByCrc(&buffer, node->mNameCrc, lastFrame, set.mUnk00)) {
                     CompleteMotionBuffer(&buffers[nodeNo], node);
                     CompleteMotionBuffer(&buffer, node);
                     BlendMotionBuffer(&buffers[nodeNo], 1, &buffers[nodeNo], &buffer, nodeBlend);

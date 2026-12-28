@@ -32,7 +32,7 @@ Em315Coffin::Em315Coffin(atn::Task* parent, const gs::NpcSetPoint* point)
     }
     mDbFile.VFunc01(path);
     mStatus.mBaseParam.mFlags |= 0x10;
-    mCoffinAiParam = *fn_80204E04(mType, 1);
+    mCoffinAiParam = *FindAiParam(mType, 1);
     mBs023aEfp.LoadRequest("/effect/ef_bs023a.efp");
     mBs023bEff.LoadRequest("/effect/ef_bs023b.eff");
     mBs023dEfp.LoadRequest("/effect/ef_bs023d.efp");
@@ -66,7 +66,7 @@ bool Em315Coffin::Query() {
     }
     mCoffinAiParam.mBattleMoveRange = 5.0f * mCollisionRadius;
     mModel.SetHipsOffset("hips", 0.5f, "em305");
-    fn_80313AAC(mDbFile.GetBuffer(), mDbFile.GetSize());
+    ReadParameter(mDbFile.GetBuffer(), mDbFile.GetSize());
     mStatus.mImmuneCondition |= 0xC010;
     mStatus.mImmuneCondition |= 0x2000000;
     mStatus.mImmuneCondition |= 4;
@@ -78,7 +78,7 @@ bool Em315Coffin::Query() {
     return true;
 }
 
-void Em315Coffin::fn_80313AAC(const char* data, unsigned int size) {
+void Em315Coffin::ReadParameter(const char* data, unsigned int size) {
     atn::Csv csv(data, size);
     do {
         const char* cell = csv.GetNextCell();
@@ -132,7 +132,7 @@ void Em315Coffin::LoopExecute() {
             mRotation.x = 0.0f;
         }
     }
-    fn_80315654();
+    UpdateColliCapsule();
 }
 
 void Em315Coffin::vfunc8() {}
@@ -150,7 +150,7 @@ void Em315Coffin::DamagedSub(AttackInfo& info) {
     if (mActionMode == 10) {
         mAIData.mTarget->fn_8016EB48(0, 0, 0);
         mRayAttack.fn_803140B4();
-        fn_80315FE0();
+        StopRayEffect();
     }
     if (IsUnkI()) {
         SetActionMode(2);
@@ -280,7 +280,7 @@ void Em315Coffin::vfunc63() {
             SetActionMode(9);
         } else if (mRayAttack.mTimer <= 0 && mAIData.mTarget->mSurrounded && mAIData.mTarget->mStatus.mCondition == 0) {
             if (mAIData.mTarget->mCtrlMode != 6 || mAIData.mTarget->mCtrlModeSub != 0x7A) {
-                mAIData.mTarget->fn_80164168(mFrame, mRayAttack.mSkillId);
+                mAIData.mTarget->StartBoundShade(mFrame, mRayAttack.mSkillId);
                 SetEventFlag(mCatchNotifyFlag, mAIData.mTarget->mType == 0 ? -1 : mAIData.mTarget->mScriptID);
             }
             mAIData.mTarget->AddAttacker(this);
@@ -369,7 +369,7 @@ void Em315Coffin::vfunc64() {
                         speed = 1.0f;
                         rotation = atn::GetRotationFromDirection(difference);
                     } else if (Config::Order()->GetSurround().mEnabled) {
-                        atn::Vector3 goal = BattleTask::Order()->fn_80109950(this);
+                        atn::Vector3 goal = BattleTask::Order()->CalcBattlePosition(this);
                         atn::Vector3 toGoal = goal - mPosition;
                         speed = toGoal.GetLength();
                         if (speed > 0.0f) {
@@ -467,7 +467,7 @@ void Em315Coffin::vfunc64() {
                         mAction.mState++;
                         mAction.mTimer = 0;
                         mModel.SetMotion(0, 326, 0.0f, 1, 1, 0.1f, 1);
-                        fn_80315964();
+                        StartRayEffect();
                     }
                 } else if (mAction.mState == 1) {
                     int ctrlMode = mAIData.mTarget->GetCtrlMode();
@@ -478,7 +478,7 @@ void Em315Coffin::vfunc64() {
                         mModel.SetMotion(0, 327, 0.0f, 0, 1, 0.1f, 1);
                         mRayAttack.fn_803140B4();
                         mDrainAttack.fn_803140B4();
-                        fn_80315FE0();
+                        StopRayEffect();
                         atn::EffectManager::GetInstance()->GroupClear(this, 0, 1);
                     }
                 } else if (frame >= mModel.GetMotionEndFrame(0)) {
@@ -532,7 +532,7 @@ void Em315Coffin::vfunc64() {
     }
 }
 
-void Em315Coffin::fn_80315654() {
+void Em315Coffin::UpdateColliCapsule() {
     mColliSphere.mRadius = mCollisionRadius;
     mColliSphere.mCenter = mPosition + mColliOffset;
     mColliSphere.mCenter.y += mColliSphere.mRadius;
@@ -551,8 +551,8 @@ void Em315Coffin::fn_80315654() {
     mColliCapsule.SetAttribute(0x80);
 }
 
-void Em315Coffin::fn_80315964() {
-    fn_80315FE0();
+void Em315Coffin::StartRayEffect() {
+    StopRayEffect();
     atn::Vector3 start = mColliCapsule.GetEnd();
     atn::Vector3 end = mAIData.mTarget->mColliCapsule.GetEnd();
     atn::Vector3 direction = end - start;
@@ -569,7 +569,7 @@ void Em315Coffin::fn_80315964() {
     atn::EffectManager::instance_->PlayEx(&mBs023bEff, -1, 5, &mEffectMatrix, 0, 0, 1.0f, 0, 0, -1, 1);
 }
 
-void Em315Coffin::fn_80315FE0() {
+void Em315Coffin::StopRayEffect() {
     if (atn::EffectManager::instance_->GroupCheck(this, 0)) {
         atn::EffectManager::instance_->GroupClear(this, 0, 1);
     }
@@ -579,7 +579,7 @@ void Em315Coffin::SetMindows(atn::MindowsFolder* folder) {
     char name[0x100];
     sprintf(name, "Em315 Coffin[%d]\0", mScriptID);
     folder = mMindows.CreateFolder(folder, name);
-    fn_805A5224(folder);
+    AddTransformMindows(folder);
     atn::MindowsFolder* drainFolder = folder->AddFolder("DrainAttack");
     drainFolder->AddInt("SkillId", &mDrainAttack.mSkillId, 0, 99999, 1, 0, 0);
     drainFolder->AddInt("CoolTime", &mDrainAttack.mCoolTime, 0, 99999, 1, 0, 0);

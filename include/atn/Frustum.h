@@ -52,16 +52,16 @@ public:
 class Frustum {
 public:
     // Perspective from the full angle in y direction.
-    void fn_8004F50C(const Matrix3x4& matrix, float angle, float aspect, float near, float far);  // 0x8004F50C
+    void SetPerspective(const Matrix3x4& matrix, float angle, float aspect, float near, float far);  // 0x8004F50C, name descriptive
     // The four distances belong to the near plane; farScale is the size of the far plane in relation to it.
-    void fn_8004F5B8(const Matrix3x4& matrix, int isOrtho, float top, float bottom, float left, float right, float near,
-                     float far, float farScale);  // 0x8004F5B8
+    void Set(const Matrix3x4& matrix, int isOrtho, float top, float bottom, float left, float right, float near,
+             float far, float farScale);  // 0x8004F5B8, name descriptive
     // Is the shape at least partly inside. The third returns 2 if all of the box is inside and 1 for a part.
     int IsInside(const Sphere& sphere) const;     // 0x8004FF58, name descriptive
-    int fn_800500FC(const AABB& box) const;       // 0x800500FC
-    int fn_800502A8(const AABB& box) const;       // 0x800502A8
-    // 0x80050420: cuts the line at the planes, false if nothing is left of it.
-    bool fn_80050420(const ColliSegment& line, ColliSegment* result) const;
+    int TestBox(const AABB& box) const;           // 0x800500FC, name descriptive
+    int IsVisible(const AABB& box) const;         // 0x800502A8, name descriptive
+    // 0x80050420, name descriptive: cuts the line at the planes, false if nothing is left of it.
+    bool ClipSegment(const ColliSegment& line, ColliSegment* result) const;
 
     Matrix3x4 mMtx;          // +0x00, view matrix
     int mOrtho;              // +0x30, 0 = perspective

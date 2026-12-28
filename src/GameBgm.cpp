@@ -18,9 +18,9 @@
 // Numbers of the music for the numbers 1 to 6 of ChangeBgm (0x8074DFD0). The name is descriptive.
 static const int sBgmNumbers[7] = {0, 101, 201, 3, 4, 301, 6};
 
-// 0x8037C71C: name of the music. Some numbers are replaced while Config +0x15C is set and in the later chapters.
-static const char* fn_8037C71C(int number) {
-    const char* name = fn_80207EE8(number);
+// 0x8037C71C, name descriptive: name of the music. Some numbers are replaced while Config +0x15C is set and in the later chapters.
+static const char* GetMusicName(int number) {
+    const char* name = GetBgmName(number);
     if (Config::instance_->mUnk15C) {
         switch (number) {
         case 101:
@@ -29,13 +29,13 @@ static const char* fn_8037C71C(int number) {
         case 108:
         case 109:
         case 401:
-            name = fn_80207EE8(9991);
+            name = GetBgmName(9991);
             break;
         case 104:
         case 106:
         case 107:
         case 201:
-            name = fn_80207EE8(9994);
+            name = GetBgmName(9994);
             break;
         }
     }
@@ -43,21 +43,21 @@ static const char* fn_8037C71C(int number) {
         int scene = GameTask::instance_->GetSceneNo();
         if (0 <= scene && scene < 400000) {
             if (number == 401) {
-                name = fn_80207EE8(402);
+                name = GetBgmName(402);
             }
         }
         if (400000 <= scene && scene < 600000) {
             if (number == 401) {
-                name = fn_80207EE8(403);
+                name = GetBgmName(403);
             }
         }
         if (scene >= 600000) {
             if (GameTask::instance_->GetCurrentMap() && GameTask::instance_->GetCurrentMap()->mType == 1) {
                 if (number == 401 || number == 501) {
-                    name = fn_80207EE8(404);
+                    name = GetBgmName(404);
                 }
             } else if (number == 401 || number == 501) {
-                name = fn_80207EE8(1262);
+                name = GetBgmName(1262);
             }
         }
     }
@@ -127,7 +127,7 @@ void GameBgm::LoopExecute() {
         if (mCurrent.mCrossFade != 0) {
             if (CanPlaySound(mCurrent.mName, 1, 1) != 0) {
                 mUnk74[0]->mUnk10 |= mCurrent.mUnk18 != 0;
-                fn_8037D274(mUnk74[0], mCurrent.mName);
+                LoadBgm(mUnk74[0], mCurrent.mName);
                 mState = 2;
             }
         } else {
@@ -177,13 +177,13 @@ void GameBgm::LoopExecute() {
             }
         }
     } else if (mState == 3) {
-        if (mUnk74[1]->mUnk08.fn_800CB538() == 0) {
+        if (mUnk74[1]->mUnk08.IsFading() == 0) {
             mUnk74[1]->mUnk08.Release();
             if (mCurrent.mNumber > 0) {
                 const char* name = mCurrent.mName;
                 if (CanPlaySound(name, 1, 1) != 0) {
                     mUnk74[0]->mUnk10 |= mCurrent.mUnk18 != 0;
-                    fn_8037D274(mUnk74[0], name);
+                    LoadBgm(mUnk74[0], name);
                     mState = 2;
                 }
             } else {
@@ -191,11 +191,11 @@ void GameBgm::LoopExecute() {
             }
         }
     } else if (mState == 4) {
-        if (mUnk74[0]->mUnk08.fn_800CB538() == 0) {
+        if (mUnk74[0]->mUnk08.IsFading() == 0) {
             mState = 6;
         }
     } else if (mState == 5) {
-        if (mUnk74[0]->mUnk08.fn_800CB538() == 0 && mUnk74[1]->mUnk08.fn_800CB538() == 0) {
+        if (mUnk74[0]->mUnk08.IsFading() == 0 && mUnk74[1]->mUnk08.IsFading() == 0) {
             mUnk74[1]->mUnk08.Release();
             mState = 6;
         }
@@ -220,7 +220,7 @@ void GameBgm::LoopExecute() {
     }
 }
 
-void GameBgm::fn_8037D274(atn::Bgm* player, const char* name) {
+void GameBgm::LoadBgm(atn::Bgm* player, const char* name) {
     if (player != 0) {
         int previous;
         int startTime = 0;
@@ -245,7 +245,7 @@ void GameBgm::fn_8037D274(atn::Bgm* player, const char* name) {
     }
 }
 
-bool GameBgm::fn_8037D34C() const {
+bool GameBgm::IsPaused() const {
     if (mUnk74[0] != 0 && mUnk74[0]->mUnk08.IsAttachedSound() != 0 && mUnk74[0]->mUnk08.IsPaused() != 0) {
         return true;
     }
@@ -255,7 +255,7 @@ bool GameBgm::fn_8037D34C() const {
     return false;
 }
 
-void GameBgm::fn_8037D3E8(int pause, unsigned int arg1, int arg2) {
+void GameBgm::SetPause(int pause, unsigned int arg1, int arg2) {
     if (mUnk74[0] != 0 && mUnk74[0]->mUnk08.IsAttachedSound() != 0) {
         mUnk74[0]->mUnk08.SetPause(pause, arg1, arg2);
     }
@@ -264,7 +264,7 @@ void GameBgm::fn_8037D3E8(int pause, unsigned int arg1, int arg2) {
     }
 }
 
-void GameBgm::fn_8037D49C(float volume, int frame) {
+void GameBgm::SetVolume(float volume, int frame) {
     mUnkE0 = mCurrent.mVolume;
     mCurrent.mVolume = volume;
     if (mUnk74[0] != 0) {
@@ -282,13 +282,13 @@ int GameBgm::ChangeBgm(int number, float volume, int frame, int crossFade, int s
         if (atn::IsNotEmpty(mCurrent.mName)) {
             current = atn::AudioDevice::Order()->GetSoundId(mCurrent.mName);
         }
-        if (atn::IsNotEmpty(fn_8037C71C(number))) {
-            next = atn::AudioDevice::Order()->GetSoundId(fn_8037C71C(number));
+        if (atn::IsNotEmpty(GetMusicName(number))) {
+            next = atn::AudioDevice::Order()->GetSoundId(GetMusicName(number));
         }
     }
     if (current != next) {
         mNext.mNumber = number;
-        mNext.mName = fn_8037C71C(number);
+        mNext.mName = GetMusicName(number);
         mNext.mVolume = volume;
         mNext.mFrame = frame;
         mNext.mStartTime = startTime;
@@ -304,12 +304,12 @@ int GameBgm::ChangeBgm(int number, float volume, int frame, int crossFade, int s
     mCurrent.mNumber = number;
     mCurrent.mVolume = volume;
     mCurrent.mFrame = frame;
-    fn_8037D49C(volume, frame);
+    SetVolume(volume, frame);
     mUnk84 = 0;
     return 0;
 }
 
-void GameBgm::fn_8037D684(int mapType, int mapId, int mapSubId) {
+void GameBgm::StopTownBgm(int mapType, int mapId, int mapSubId) {
     if (GameTask::instance_ == 0 || GameTask::instance_->GetCurrentMap() == 0) {
         return;
     }
@@ -324,7 +324,7 @@ void GameBgm::fn_8037D684(int mapType, int mapId, int mapSubId) {
     }
 }
 
-void GameBgm::fn_8037D758() {
+void GameBgm::LoadFromFlags() {
     if (GameTask::instance_ == 0 || GameTask::instance_->mScene == 0) {
         return;
     }
@@ -335,7 +335,7 @@ void GameBgm::fn_8037D758() {
     }
 }
 
-void GameBgm::fn_8037D808() {
+void GameBgm::SaveToFlags() {
     if (GameTask::instance_ == 0 || GameTask::instance_->mScene == 0) {
         return;
     }

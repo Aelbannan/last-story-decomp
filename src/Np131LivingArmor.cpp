@@ -90,7 +90,7 @@ void Np131LivingArmor::LoopExecute() {
     mUnk12A4_04 = 1;
     switch (mActionMode) {
     case 6:
-        fn_80546B88();
+        UpdateFlyToGimmick();
         mUnk14A8_04 = 0;
         mUnk12A4_04 = 0;
         mUnk54C |= 0x2000;
@@ -110,7 +110,7 @@ void Np131LivingArmor::LoopExecute() {
             float brightness = atn::Lerp(0.8f, 1.0f, mUnk14E8 / 60.0f);
             float alpha = atn::Lerp(0.5f, 1.0f, mUnk14E8 / 60.0f);
             atn::Color color(brightness, brightness, brightness, alpha);
-            atn::EffectManager::instance_->fn_8023A184(&mUnk14B8, 0, &color);
+            atn::EffectManager::instance_->GroupSetColor(&mUnk14B8, 0, &color);
             Update();
             fn_8014C540();
             if (mUnk14E8 > 60) {
@@ -157,7 +157,7 @@ void Np131LivingArmor::LoopExecute() {
         break;
     }
     if (sGimmickChecked == 0) {
-        fn_8054746C();
+        UpdateNearGimmick();
         sGimmickChecked = 1;
     }
 }
@@ -181,12 +181,12 @@ void Np131LivingArmor::DrawCountDownUI(GameUI* ui) {
             if (count < 0) {
                 count = 0;
             }
-            ui->fn_803E2A30(2, count, screen, 1, 0);
+            ui->DrawCountDown(2, count, screen, 1, 0);
         }
     }
 }
 
-void Np131LivingArmor::fn_80546B88() {
+void Np131LivingArmor::UpdateFlyToGimmick() {
     if (mUnk14DC != 0 && mUnk14DC->mState != 2) {
         mUnk14DC = ChooseGimmick();
     }
@@ -251,7 +251,7 @@ void Np131LivingArmor::Damaged(AttackInfo& info, int a) {
         info.mUnk64.mAmount = 0;
         return;
     }
-    fn_80151448(info);
+    ApplyDamage(info);
     DamagedSub(info);
 }
 
@@ -259,7 +259,7 @@ void Np131LivingArmor::DamagedSub(AttackInfo& info) {
     BattleCharaTask::DamagedSub(info);
 }
 
-void Np131LivingArmor::fn_8054746C() {
+void Np131LivingArmor::UpdateNearGimmick() {
     PlayerTask* player = PlayerManager::instance_->GetCharaTop();
     GimmickCommon* nearest = 0;
     float nearestDistance = 1e16f;
@@ -283,7 +283,7 @@ void Np131LivingArmor::fn_8054746C() {
             if (player->mCtrlModeSub == 4) {
                 usable = 1;
             }
-        } else if (player->fn_8016DDB0(0) && mUnk14F8 == 0 && !player->mCrouch && !player->mHide) {
+        } else if (player->IsNormalMode(0) && mUnk14F8 == 0 && !player->mCrouch && !player->mHide) {
             usable = 1;
         }
     }
@@ -299,7 +299,7 @@ void Np131LivingArmor::fn_8054746C() {
             help.mReactionIndex = 0;
         }
         if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
-            player->fn_8016AB0C(nearest, this);
+            player->StartBreakArmor(nearest, this);
             nearest->Slot26(3);
             atn::SE::Play("SE_UICOM_011", 1.0f, 0, -1);
             if (GameUI::instance_ != 0) {
@@ -311,7 +311,7 @@ void Np131LivingArmor::fn_8054746C() {
     mUnk14FC = usable;
 }
 
-void Np131LivingArmor::fn_8054770C(const GimmickCommon* gimmick) {
+void Np131LivingArmor::PlayGimmickEffect(const GimmickCommon* gimmick) {
     if (gimmick != 0) {
         atn::Color color(1.0f, 1.0f, 1.0f, 1.0f);
         atn::eff::nbEffGroup(0, 0);

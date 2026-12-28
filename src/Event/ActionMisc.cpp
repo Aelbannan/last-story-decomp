@@ -335,11 +335,11 @@ int ActionCheck::Update(Action* action) {
                 state.mCount = state.mFrame = 0;
             }
         } else if (type == 2) {
-            if (atn::Pad::instance_->fn_800A5584(atn::Pad::PORT_0, key) != 0 || Manager::s_Instance->mUnk2448 != 0) {
+            if (atn::Pad::instance_->Release(atn::Pad::PORT_0, key) != 0 || Manager::s_Instance->mUnk2448 != 0) {
                 state.mCount++;
             }
         } else if (type == 3) {
-            if (atn::Pad::instance_->fn_800A5584(atn::Pad::PORT_0, key) != 0 || Manager::s_Instance->mUnk2448 != 0) {
+            if (atn::Pad::instance_->Release(atn::Pad::PORT_0, key) != 0 || Manager::s_Instance->mUnk2448 != 0) {
                 state.mCount++;
             } else {
                 state.mFrame++;
@@ -576,14 +576,14 @@ int ActionSoundPlay::Notify(Action* action, int mode) {
                 if (name->GetName() == "SONG_PLAY") {
                     if (SongManager::instance_ != 0) {
                         SongManager::instance_->mFadeFrame = action->mFadeIn;
-                        SongManager::instance_->fn_805A2FD8(1);
+                        SongManager::instance_->SetState(1);
                         SongManager::instance_->mFadeFrame = 0;
                     }
                     work.mSound = 0;
                 } else if (name->GetName() == "SONG_STOP") {
                     if (SongManager::instance_ != 0) {
                         SongManager::instance_->mFadeFrame = action->mFadeOut;
-                        SongManager::instance_->fn_805A2FD8(0);
+                        SongManager::instance_->SetState(0);
                         SongManager::instance_->mFadeFrame = 0;
                     }
                     work.mSound = 0;
@@ -741,7 +741,7 @@ int ActionAudioEffect::Notify(Action* action, int mode) {
         action->GetSequence();
         int number = action->GetParamInt(0);
         if (EnvSeManager::instance_ != 0) {
-            EnvSeManager::instance_->fn_803601E4(number, 1.0f);
+            EnvSeManager::instance_->ChangeReverb(number, 1.0f);
         }
     }
     return 0;
@@ -1328,7 +1328,7 @@ int ActionLocatorHide::Notify(Action* action, int mode) {
         for (int i = 0; i < 12; i++) {
             StringData* name = sequence->mSounds.Find(action->GetParamInt(i));
             if (name != 0) {
-                MapLocatorInstance* locator = map->fn_804A0614(name->GetName());
+                MapLocatorInstance* locator = map->FindLocator(name->GetName());
                 if (locator != 0) {
                     locator->mUnk88_31 = 1;
                 }
@@ -1343,7 +1343,7 @@ int ActionLocatorHide::Notify(Action* action, int mode) {
         for (int i = 0; i < 12; i++) {
             StringData* name = sequence->mSounds.Find(action->GetParamInt(i));
             if (name != 0) {
-                MapLocatorInstance* locator = map->fn_804A0614(name->GetName());
+                MapLocatorInstance* locator = map->FindLocator(name->GetName());
                 if (locator != 0) {
                     locator->mUnk88_31 = 0;
                 }
@@ -1455,7 +1455,7 @@ int ActionDialogText::Notify(Action* action, int mode) {
                     number++;
                 }
                 if (Manager::s_Instance->mUnk2390 != 0) {
-                    atn::TextAnimation::instance_->fn_800DBC1C();
+                    atn::TextAnimation::instance_->ShowAll();
                 }
             }
         }

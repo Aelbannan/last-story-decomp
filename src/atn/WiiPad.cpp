@@ -23,7 +23,7 @@ static void ConnectCallback(s32 channel, s32 result) {
     }
 }
 
-void WiiPad::fn_800DDA70() {
+void WiiPad::CreateInstance() {
     if (instance_ == 0) {
         instance_ = new (MEMORY_TAG_1, "", "", 0) WiiPad();
     }
@@ -84,7 +84,7 @@ static inline float CutDeadZone(const float& value) {
     return sign * (length / 0.9f);
 }
 
-void WiiPad::fn_800DDD18() {
+void WiiPad::Update() {
     bool connected[CHANNEL_MAX];
     for (int i = 0; i < CHANNEL_MAX; i++) {
         connected[i] = mConnected[i] != 0;
@@ -257,8 +257,8 @@ void WiiPad::fn_800DDD18() {
         mAnalog[i][1] = CutDeadZone(mAnalog[i][1]);
         mAnalog[i][2] = CutDeadZone(mAnalog[i][2]);
         mAnalog[i][3] = CutDeadZone(mAnalog[i][3]);
-        fn_800DEB04(i, 0, KEY_LEFT_STICK_20, KEY_LEFT_STICK_21);
-        fn_800DEB04(i, 1, KEY_LEFT_STICK_22, KEY_LEFT_STICK_23);
+        UpdateAxisKeys(i, 0, KEY_LEFT_STICK_20, KEY_LEFT_STICK_21);
+        UpdateAxisKeys(i, 1, KEY_LEFT_STICK_22, KEY_LEFT_STICK_23);
 
         // The game reads the sample with the number of the channel here and not the first one.
         if (mStatus[i][i].dpd_valid_fg >= 2) {
@@ -284,7 +284,7 @@ void WiiPad::fn_800DDD18() {
     }
 }
 
-void WiiPad::fn_800DEB04(int channel, int axis, int negativeKey, int positiveKey) {
+void WiiPad::UpdateAxisKeys(int channel, int axis, int negativeKey, int positiveKey) {
     float value = mAnalog[channel][axis];
     // The test of the held buttons uses the number of the button and not its bit.
     if (value < -0.5f) {
@@ -309,17 +309,17 @@ void WiiPad::fn_800DEB04(int channel, int axis, int negativeKey, int positiveKey
     }
 }
 
-int WiiPad::fn_800DEEDC(Channel channel, int key) const {
+int WiiPad::IsPress(Channel channel, int key) const {
     unsigned int bit = 1 << key;
     return (mTrigger[channel] & bit) == bit;
 }
 
-int WiiPad::fn_800DEF04(Channel channel, int key) const {
+int WiiPad::IsRelease(Channel channel, int key) const {
     unsigned int bit = 1 << key;
     return (mRelease[channel] & bit) == bit;
 }
 
-int WiiPad::fn_800DEF2C(Channel channel, int key) const {
+int WiiPad::Repeat(Channel channel, int key) const {
     unsigned int bit = 1 << key;
     return (mRepeat[channel] & bit) == bit;
 }
@@ -329,15 +329,15 @@ int WiiPad::On(Channel channel, int key) const {
     return (mHold[channel] & bit) == bit;
 }
 
-float WiiPad::fn_800DEF7C(Channel channel, int key) const {
+float WiiPad::GetPressure(Channel channel, int key) const {
     return mPressure[channel][key];
 }
 
-float WiiPad::fn_800DEF94(Channel channel, int axis) const {
+float WiiPad::Analog(Channel channel, int axis) const {
     return mAnalog[channel][axis];
 }
 
-int WiiPad::fn_800DEFAC(Channel channel, int axis, float limit) const {
+int WiiPad::IsAnalogMoved(Channel channel, int axis, float limit) const {
     if (0 <= axis && axis <= 3) {
         // Both axes of the stick together.
         float scale = 3.0f;
@@ -361,7 +361,7 @@ int WiiPad::fn_800DEFAC(Channel channel, int axis, float limit) const {
     return 0;
 }
 
-void WiiPad::fn_800DF0F0(int enable) {
+void WiiPad::SetPointerEnabled(int enable) {
     mPointerEnabled = enable;
     if (enable) {
         for (int i = 0; i < CHANNEL_MAX; i++) {
@@ -374,7 +374,7 @@ void WiiPad::fn_800DF0F0(int enable) {
     }
 }
 
-Vector2 WiiPad::fn_800DF154(int channel) const {
+Vector2 WiiPad::GetPointer(int channel) const {
     return mPointer[channel];
 }
 

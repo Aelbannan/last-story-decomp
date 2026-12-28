@@ -76,7 +76,7 @@ bool FragileObject::Query() {
         ApplyLightMap(&mModelBefore);
         ApplyLightMap(&mModelAfter);
         if (mBoundCenterNode.size() != 0 && mModelAfter.mBoundNodeNo < 0) {
-            mModelAfter.fn_80095D44(mModelAfter.GetNodeNoByName(mBoundCenterNode.c_str(), 0), -1);
+            mModelAfter.SetBoundNodes(mModelAfter.GetNodeNoByName(mBoundCenterNode.c_str(), 0), -1);
             if (mId == 1010) {
                 mModelAfter.mBoundScale = 10.0f;
             }
@@ -112,22 +112,22 @@ inline void FragileObject::LightMapBlend::Update() {
         isChanged = true;
     }
     if (isChanged) {
-        mModel->fn_80092A00(1.0f - static_cast<float>(mTimer) / static_cast<float>(mDuration));
+        mModel->SetAlpha(1.0f - static_cast<float>(mTimer) / static_cast<float>(mDuration));
     }
 }
 
 inline void FragileObject::UpdateGlow() {
     for (unsigned int i = 0; i < mMatGlow.size(); i++) {
-        mMatGlow[i].fn_803F42C8(&mModelBefore);
+        mMatGlow[i].Update(&mModelBefore);
     }
 }
 
 inline void FragileObject::UpdateAnime() {
     for (unsigned int i = 0; i < mMatAlpha.size(); i++) {
-        mMatAlpha[i].fn_803EBE74(&mModelAfter);
+        mMatAlpha[i].Update(&mModelAfter);
     }
     for (unsigned int i = 0; i < mNodeVis.size(); i++) {
-        mNodeVis[i].fn_803EC0F8(&mModelAfter);
+        mNodeVis[i].Update(&mModelAfter);
     }
 }
 
@@ -332,7 +332,7 @@ inline void MaterialGlowRow::Load(atn::CsvTab* csv, atn::Model* model) {
         mUnk0C = atn::atof(csv->GetNextCell());
         const char* name = csv->GetNextCell();
         if (name != 0 && strlen(name) >= 5) {
-            mUnk10 = fn_80208748(name);
+            mUnk10 = GetCharaTypeFromName(name);
             mUnk14 = atoi(name + 2);
             mUnk18 = mMaterial->mMode;
         }
@@ -370,10 +370,10 @@ void FragileObject::Slot7() {
                 }
             }
         } else if (strcmp(token, "MATALPHA") == 0) {
-            mMatAlpha[alphaNo].fn_803EBC44(&csv, &mModelAfter);
+            mMatAlpha[alphaNo].ReadRow(&csv, &mModelAfter);
             alphaNo++;
         } else if (strcmp(token, "NODEVIS") == 0) {
-            mNodeVis[visibleNo].fn_803EC0A4(&csv, &mModelAfter);
+            mNodeVis[visibleNo].ReadRow(&csv, &mModelAfter);
             visibleNo++;
         } else if (strcmp(token, "MATGLOW") == 0) {
             mMatGlow[glowNo].Load(&csv, &mModelBefore);
@@ -579,7 +579,7 @@ void FragileObject::Slot26(int state) {
     }
 }
 
-void MaterialGlowRow::fn_803F42C8(atn::Model* model) {
+void MaterialGlowRow::Update(atn::Model* model) {
     float minDistance = 1.0e16f;
     CharaTask* nearest = 0;
     if (PlayerManager::instance_ != 0) {
@@ -587,7 +587,7 @@ void MaterialGlowRow::fn_803F42C8(atn::Model* model) {
             if (player->IsFreezeTask() && player->mCtrlMode != 8) {
                 continue;
             }
-            if (player->fn_80179AB4() == mUnk10 && player->fn_80179A34() / 10000 == mUnk14) {
+            if (player->GetIdNameType() == mUnk10 && player->GetIdNameNumber() / 10000 == mUnk14) {
                 float distance = (model->mPose.mMtx.GetTranslation() - player->mPosition).GetSquareLength();
                 if (distance < minDistance) {
                     minDistance = distance;
@@ -601,7 +601,7 @@ void MaterialGlowRow::fn_803F42C8(atn::Model* model) {
             if (enemy->IsFreezeTask() && enemy->mCtrlMode != 8) {
                 continue;
             }
-            if (enemy->fn_80179AB4() == mUnk10 && enemy->fn_80179A34() / 10000 == mUnk14) {
+            if (enemy->GetIdNameType() == mUnk10 && enemy->GetIdNameNumber() / 10000 == mUnk14) {
                 float distance = (model->mPose.mMtx.GetTranslation() - enemy->mPosition).GetSquareLength();
                 if (distance < minDistance) {
                     minDistance = distance;

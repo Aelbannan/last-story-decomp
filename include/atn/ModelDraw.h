@@ -70,10 +70,10 @@ public:
     const TextureProjectEffect* mProjection;  // +0x98
 };
 
-// 0x8009BF3C: sets the colors, the textures and the pixel engine. Without a material it only forgets the last one.
-void fn_8009BF3C(const MeshChunk* mesh, const Material* material, const Scene* scene, const Color& color);
-// 0x8009DE60: draws an element; the distance to the camera is needed for the shadow.
-void fn_8009DE60(const RenderElement* element, float distance);
+// 0x8009BF3C, name descriptive: sets the colors, the textures and the pixel engine. Without a material it only forgets the last one.
+void SetMaterial(const MeshChunk* mesh, const Material* material, const Scene* scene, const Color& color);
+// 0x8009DE60, name descriptive: draws an element; the distance to the camera is needed for the shadow.
+void DrawElement(const RenderElement* element, float distance);
 
 }  // namespace atn
 

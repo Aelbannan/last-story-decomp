@@ -10,7 +10,7 @@ static const unsigned int HEAP_SIZE = 0x100000;
 
 static atn::DLAllocator* sUnk8087F878;
 
-void fn_8050D3EC() {
+void CreateDwcHeap() {
     atn::MemoryManager::Instance()->SetUseMutex(1);
     sUnk8087F878 = new (MEMORY_TAG_5, "", "", 0) atn::DLAllocator;
     sUnk8087F878->Init(
@@ -18,7 +18,7 @@ void fn_8050D3EC() {
         HEAP_SIZE, "DwcAllocator");
 }
 
-void fn_8050D488() {
+void DeleteDwcHeap() {
     atn::MemoryManager::Instance()->SetUseMutex(0);
     unsigned char* heap = sUnk8087F878->GetBegin();
     atn::MemoryManager::Instance()->Free(heap);
@@ -27,23 +27,23 @@ void fn_8050D488() {
 }
 
 // The next two are for DWC.
-void* fn_8050D504(int name, u32 size, int align) {
-    lbl_8087F628->fn_80509A8C();
+void* AllocDwc(int name, u32 size, int align) {
+    lbl_8087F628->Lock();
     unsigned char* block = sUnk8087F878->Alloc(size, align, MEMORY_TAG_5, "DWCAlloc");
-    lbl_8087F628->fn_80509A94();
+    lbl_8087F628->Unlock();
     if (block == 0) {
         block = atn::MemoryManager::Instance()->AllocFromMem2(size, align, MEMORY_TAG_5, "", "", 0, 0);
     }
     return block;
 }
 
-void fn_8050D5BC(int name, void* buffer, u32 size) {
+void FreeDwc(int name, void* buffer, u32 size) {
     unsigned char* block = static_cast<unsigned char*>(buffer);
     if (block != 0) {
         if (sUnk8087F878->Contains(block)) {
-            lbl_8087F628->fn_80509A8C();
+            lbl_8087F628->Lock();
             sUnk8087F878->Free(block);
-            lbl_8087F628->fn_80509A94();
+            lbl_8087F628->Unlock();
         } else {
             atn::MemoryManager::Instance()->Free(block);
         }
@@ -51,23 +51,23 @@ void fn_8050D5BC(int name, void* buffer, u32 size) {
 }
 
 // The next two are for the sockets.
-void* fn_8050D680(u32 name, s32 size) {
-    lbl_8087F628->fn_80509A8C();
+void* AllocSocket(u32 name, s32 size) {
+    lbl_8087F628->Lock();
     unsigned char* block = sUnk8087F878->Alloc(size, 32, MEMORY_TAG_5, "DWCAlloc");
-    lbl_8087F628->fn_80509A94();
+    lbl_8087F628->Unlock();
     if (block == 0) {
         block = atn::MemoryManager::Instance()->AllocFromMem2(size, 32, MEMORY_TAG_5, "", "", 0, 0);
     }
     return block;
 }
 
-void fn_8050D72C(u32 name, void* buffer, s32 size) {
+void FreeSocket(u32 name, void* buffer, s32 size) {
     unsigned char* block = static_cast<unsigned char*>(buffer);
     if (block != 0) {
         if (sUnk8087F878->Contains(block)) {
-            lbl_8087F628->fn_80509A8C();
+            lbl_8087F628->Lock();
             sUnk8087F878->Free(block);
-            lbl_8087F628->fn_80509A94();
+            lbl_8087F628->Unlock();
         } else {
             atn::MemoryManager::Instance()->Free(block);
         }

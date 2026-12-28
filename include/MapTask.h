@@ -76,27 +76,27 @@ public:
     // part with the same name. Named in LastWorld_tools.rso.
     void CreateParts(atn::CsvTab& csv, int update);  // 0x8049F4F4
 
-    void fn_8049E480();  // 0x8049E480: gives the parts the scenes of the current area
-    void fn_8049ED90();  // 0x8049ED90: sets the render settings back and reads the map file
+    void SetPartsScenes();  // 0x8049E480, name descriptive: gives the parts the scenes of the current area
+    void ReadMapFile();  // 0x8049ED90, name descriptive: sets the render settings back and reads the map file
     // Loads the camera settings of a level; a negative second argument keeps the last one.
     void SetCameraLevel(int level, int a, int b, const gs::CameraBox* box);  // 0x804A04AC, name descriptive
     // Freezes the parts that hide the view from the position, or melts all of them.
-    void fn_804A0580(int show, const atn::Vector3& position);                        // 0x804A0580
-    MapLocatorInstance* fn_804A0614(const std::string& name);               // 0x804A0614, 0 if there is none
+    void SetHidingPartsVisible(int show, const atn::Vector3& position);  // 0x804A0580, name descriptive
+    MapLocatorInstance* FindLocator(const std::string& name);  // 0x804A0614, name descriptive, 0 if there is none
     void GetBuildings(std::vector<MapLocatorInstance*>& result);  // removed by the linker, see the source
-    MapPartsBase* fn_804A06B4(int type, const char* fileName);                        // 0x804A06B4
-    MapPartsBase* fn_804A0BCC(int type, unsigned int nameCrc);                        // 0x804A0BCC
-    void fn_804A0E18(const char* name, int visible);                                  // 0x804A0E18
-    void fn_804A0E90(unsigned int nameCrc, int visible);                              // 0x804A0E90
-    void fn_804A0EFC(MapPartsArea* area);                                             // 0x804A0EFC
-    void fn_804A0F58(int index, float blend, float speed);                            // 0x804A0F58
+    MapPartsBase* FindParts(int type, const char* fileName);                          // 0x804A06B4, name descriptive
+    MapPartsBase* FindParts(int type, unsigned int nameCrc);                          // 0x804A0BCC, name descriptive
+    void SetPartsVisible(const char* name, int visible);                              // 0x804A0E18, name descriptive
+    void SetLocatorVisible(unsigned int nameCrc, int visible);                        // 0x804A0E90, name descriptive
+    void ChangeArea(MapPartsArea* area);                                              // 0x804A0EFC, name descriptive
+    void ChangeArea(int index, float blend, float speed);                             // 0x804A0F58, name descriptive
     bool IsAreaBlendEnd() const { return mAreaBlend >= 1.0f; }  // inlined in 0x805363F8, the name is descriptive
-    void fn_804A0F80();                                                               // 0x804A0F80: mixes two areas
-    void fn_804A1C4C();                                                               // 0x804A1C4C: from the flags
-    void fn_804A1D2C();                                                               // 0x804A1D2C: to the flags
+    void UpdateArea();                                                                // 0x804A0F80, name descriptive: mixes two areas
+    void LoadAreaFromFlags();                                                         // 0x804A1C4C, name descriptive: from the flags
+    void SaveAreaToFlags();                                                           // 0x804A1D2C, name descriptive: to the flags
 
     // Listener of the debug menu entry "Enable".
-    static void fn_8049D264(void* listener, void* value);  // 0x8049D264
+    static void OnChangeEnable(void* listener, void* value);  // 0x8049D264, name descriptive
 
     // Inlined in CreateParts; the names are descriptive.
     void AddParts(MapPartsBase* part);

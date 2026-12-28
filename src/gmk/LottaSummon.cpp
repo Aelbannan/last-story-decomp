@@ -88,7 +88,7 @@ void LottaSummon::LoopExecute() {
                 if (scene != 0) {
                     atn::Vector3 pos;
                     atn::Vector3 rot;
-                    if (scene->fn_803CCA84(mUnk134, &pos, &rot) != 0) {
+                    if (scene->GetNpcSetPoint(mUnk134, &pos, &rot) != 0) {
                         mUnk134->SetPosition(pos);
                         mUnk134->SetRotation(rot);
                     }
@@ -138,7 +138,7 @@ void LottaSummon::LoopExecute() {
                                 } else {
                                     dir = -player->GetFront();
                                 }
-                                player->fn_8016B8D4(dir, 1, 0, 0);
+                                player->StartPushedDown(dir, 1, 0, 0);
                             }
                         }
                     }

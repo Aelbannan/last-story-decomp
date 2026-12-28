@@ -136,7 +136,7 @@ SoftKeyboard::~SoftKeyboard() {
 }
 
 bool SoftKeyboard::Query() {
-    if (IsChildTaskAllQueried() && !fn_804F7F1C()) {
+    if (IsChildTaskAllQueried() && !IsProcessingUserList()) {
         atn::D2A_Task::Play(mLogo, 0.0f, 0);
         atn::D2A_Task::Play(mBase, 0.0f, 0);
         for (int i = 0; i < KEY_NUM; i++) {
@@ -187,7 +187,7 @@ void SoftKeyboard::LoopExecute() {
     case STATE_OPEN:
         mState = STATE_INPUT;
         mUnk25B8 = 1;
-        mKeyboard.fn_800C73B0();
+        mKeyboard.Start();
         atn::D2A_Task::Play(mLogo, 1.0f, 0);
         atn::D2A_Task::Play(mBase, 1.0f, 0);
         mLogo->ClearFlag4();
@@ -265,7 +265,7 @@ void SoftKeyboard::fn_8050541C() {
         return;
     }
     mState = STATE_CLOSE;
-    mKeyboard.fn_800C755C();
+    mKeyboard.End();
     mLogo->SetTimerStep(-1.0f);
     mBase->SetTimerStep(-1.0f);
     for (int i = 0; i < KEY_NUM; i++) {
@@ -305,14 +305,14 @@ void SoftKeyboard::fn_80505514(int row, int column, const Key& key) {
         PlaySystemSe(1);
     } else {
         if (mLength < NAME_LENGTH) {
-            mKeyboard.fn_800C6E60(key.mCode);
+            mKeyboard.AddChar(key.mCode);
             sprintf(name, "string00%d", mLength + 1);
             text[0] = key.mCode;
             text[1] = 0;
             mBase->GetVars().SetVariableString(name, text);
             mLength++;
             if (mLength >= NAME_LENGTH) {
-                mKeyboard.fn_800C7568(3, 10);
+                mKeyboard.SetCursor(3, 10);
             }
         }
         PlaySystemSe(1);
@@ -370,7 +370,7 @@ void SoftKeyboard::fn_80505974() {
 }
 
 void SoftKeyboard::fn_80505AB8() {
-    mKeyboard.fn_800C6ED8();
+    mKeyboard.DeleteChar();
     char name[64] = {0};
     wchar_t text[8] = {0};
     if (mLength > 0) {

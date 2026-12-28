@@ -21,7 +21,7 @@ static wchar_t* sSkillGrowthText;
 
 }  // namespace db
 
-void fn_8021AAB8() {
+void LoadSkillGrowth() {
     atn::Csv csv;
     atn::CsvU textCsv;
     if (db::sSkillGrowths != 0) {
@@ -98,7 +98,7 @@ const SkillGrowth* GetSkillGrowth(int id) {
 
 }  // namespace db
 
-int fn_8021AF98(int growthId) {
+int GetSkillIdFromGrowthId(int growthId) {
     const db::SkillGrowth* growth = db::GetSkillGrowth(growthId);
     if (growth != 0) {
         return growth->mSkillId;
@@ -106,8 +106,8 @@ int fn_8021AF98(int growthId) {
     return 0;
 }
 
-const db::Skill* fn_8021AFF4(int growthId) {
-    int skillId = fn_8021AF98(growthId);
+const db::Skill* GetSkillFromGrowthId(int growthId) {
+    int skillId = GetSkillIdFromGrowthId(growthId);
     if (skillId > 0) {
         return db::GetSkill(skillId);
     }

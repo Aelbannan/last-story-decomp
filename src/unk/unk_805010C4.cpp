@@ -32,8 +32,8 @@ void fn_805011D0(MP::CharaSlot* slot) {
 
 namespace MP {
 
-void PlayerScore::fn_8050128C(int value) {
-    if (lbl_8087F610 != 0 && lbl_8087F610->fn_803D7060() == 1 &&
+void PlayerScore::SetScore(int value) {
+    if (lbl_8087F610 != 0 && lbl_8087F610->IsPlaying() == 1 &&
         (lbl_8087F610->mPlayStep == 3 || lbl_8087F610->mPlayStep == 4)) {
         return;
     }

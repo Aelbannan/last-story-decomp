@@ -15,7 +15,7 @@ static db::ChapterTable* sChapters;
 static int sChapterNum;
 
 // Splits a map name: "dgNN__NN" of a dungeon or "twNN" of a town.
-void fn_8020805C(const char* name, int* mapType, int* mapNo, int* subNo) {
+void ParseMapName(const char* name, int* mapType, int* mapNo, int* subNo) {
     if (name == 0 || strlen(name) < 2 || mapType == 0 || mapNo == 0 || subNo == 0) {
         return;
     }
@@ -32,7 +32,7 @@ void fn_8020805C(const char* name, int* mapType, int* mapNo, int* subNo) {
     }
 }
 
-void fn_80208144() {
+void LoadChapterTable() {
     if (sChapters != 0) {
         return;
     }
@@ -77,7 +77,7 @@ void fn_80208144() {
             db::ChapterTable table;
             table.mUnk00 = atoi(csv.GetCell());
             table.mChapter = atoi(csv.GetNextCell());
-            fn_8020805C(csv.GetNextCell(), &table.mMapType, &table.mMapNo, &table.mSubNo);
+            ParseMapName(csv.GetNextCell(), &table.mMapType, &table.mMapNo, &table.mSubNo);
             strncpy(table.mName, csv.GetNextCell(), sizeof(table.mName));
             table.mLevel = atoi(csv.GetNextCell());
             table.mAddLevel = atoi(csv.GetNextCell());

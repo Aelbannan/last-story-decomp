@@ -96,8 +96,8 @@ public:
     CharaStatusBase();
     virtual ~CharaStatusBase();
 
-    // Weak function in the game, name unknown: copies the whole object with memcpy.
-    void fn_8052C668(const CharaStatusBase& other) { memcpy(this, &other, sizeof(CharaStatusBase)); }  // 0x8052C668
+    // Weak function in the game, name descriptive: copies the whole object with memcpy.
+    void Copy(const CharaStatusBase& other) { memcpy(this, &other, sizeof(CharaStatusBase)); }  // 0x8052C668
 
     // 0x8029F3AC: mHP as a part of its maximum. The name is descriptive.
     float GetHPRate() const { return mBaseParam.mMaxHP > 0 ? mHP / mBaseParam.mMaxHP : 0.0f; }
@@ -157,7 +157,7 @@ public:
     const atn::static_vector<SkillPack, 4>& GetSkillPacks() const { return mSkillPacks; }  // inlined in 0x800E9110 and 0x800E62AC
     void SetSkillPack(unsigned int index, const SkillPack& pack) { mSkillPacks[index] = pack; }  // 0x803396FC
     void SetOwner(CharaTask* owner) { mOwner = owner; }                             // 0x8052C670
-    // Inlined in 0x8010B398: the loops there add base and offset at every use, as with fn_80266FA4 of CharaTask.
+    // Inlined in 0x8010B398: the loops there add base and offset at every use, as with GetArmsList of CharaTask.
     atn::static_vector<db::wp::SP, 6>& GetSPs() { return mSPs; }
     const atn::static_vector<db::wp::BuffSP, 8>& GetBuffSPs() const { return mBuffSPs; }
     void ClearBuffSPs() { mBuffSPs.clear(); }                                       // 0x8052C678
@@ -192,14 +192,14 @@ public:
     void CalcBaseParam();            // 0x8012B988, mBaseParam from mNakedParam and the equipment
     void ResetHpMp();                // 0x8012D8B8, also clears the conditions
     int GetNextLevelExp(int level);  // 0x801334CC
-    // Names unknown.
-    int fn_8012B028();         // experience that is missing for the next level
+    // Names unknown or descriptive.
+    int GetRestExp();  // 0x8012B028, name descriptive: experience that is missing for the next level
     // Fills the values that depend on the level: those of the growth curve at the given level, which stays in a range.
-    void fn_8012C6D4(CharaParamBase* param, int level, int levelOffset, int curveId);
-    void fn_8012CE4C(int playerType);  // learns or forgets the db::SkillGrowth of the level
-    void fn_8012D180();              // the skills of a player character at its level
-    void fn_8012D628(ParamCommon* param, const ParamCommon* add);
-    void fn_8012D714(ParamCommon* param, const ParamCommon* a, const ParamCommon* b);  // adds the mean of two
+    void CalcLevelParam(CharaParamBase* param, int level, int levelOffset, int curveId);  // 0x8012C6D4, name descriptive
+    void UpdateLevelSkills(int playerType);  // 0x8012CE4C, name descriptive: learns or forgets the db::SkillGrowth of the level
+    void SetPlayerSkills();  // 0x8012D180, name descriptive: the skills of a player character at its level
+    void AddParam(ParamCommon* param, const ParamCommon* add);  // 0x8012D628, name descriptive
+    void AddMeanParam(ParamCommon* param, const ParamCommon* a, const ParamCommon* b);  // 0x8012D714, name descriptive: adds the mean of two
     // Inlined 12 times in 0x8010B398, the name is descriptive.
     void AddSP(const db::wp::SP& sp) {
         if (!mSPs.full()) {
@@ -211,15 +211,15 @@ public:
     void ApplyDamage(int a, unsigned int b, const db::SkillBase* skill);  // 0x8012DF7C, name descriptive
     void fn_8012E244(const db::SkillBase* skill);
     bool fn_8012E534() const;        // condition 0x1000
-    void fn_8012E540();              // one frame: HP and MP, timers of the conditions and the buffs
+    void Update();                   // 0x8012E540, name descriptive: one frame: HP and MP, timers of the conditions and the buffs
     void fn_8012F188(float rate);    // adds to mExplosion
     float GetExplosion() const { return mExplosion; }  // inlined in 0x80149A30
     int fn_8012F3D8() const;         // stage of mExplosion, 0 to 3
     void SetConditionWithTime(unsigned int condition, int time, int a);  // 0x80133130, name descriptive
-    int fn_801333A4(unsigned int condition) const;  // mConditionTimes of the condition, -1 if there is none
-    void fn_801333E4();              // keeps HP and MP between 0 and the maximum
-    int fn_8013354C(int exp, CharaGrowth* growth);  // adds experience, returns the number of new levels
-    void fn_80133B30(int levelOffset);
+    int GetConditionCount(unsigned int condition) const;  // 0x801333A4, name descriptive: mConditionTimes of the condition, -1 if there is none
+    void ClampHpMp();  // 0x801333E4, name descriptive: keeps HP and MP between 0 and the maximum
+    int AddExp(int exp, CharaGrowth* growth);  // 0x8013354C, name descriptive: adds experience, returns the number of new levels
+    void SetLevelOffset(int levelOffset);  // 0x80133B30, name descriptive
     int fn_80133BD8(int a) const;    // the level that is shown
     // A negative argument stands for any value.
     // Inlined in 0x804EFF78, the name is descriptive.
@@ -234,18 +234,18 @@ public:
     int GetWeaponSPNum(int id, int a) const;  // 0x80133F6C, name descriptive: number of entries in mSPs
     db::wp::BuffSP* FindBuff(int id, unsigned int a);
     void AddBuffSP(const db::wp::BuffSP& buff, int merge);  // 0x80133FBC, name descriptive
-    void fn_8013407C();                    // removes the buffs of the owner
+    void ClearBuffSP();  // 0x8013407C, name descriptive: removes the buffs of the owner
     const db::wp::BuffSP* FindBuffSP(int id) const;  // 0x80134134, name descriptive: element of mBuffSPs with this id or null
     int CalcBuffSPTotal(int id, int a) const;  // 0x80134168, name descriptive: sum of mUnk04 in mBuffSPs
     int fn_801341B8(int id, int a) const;   // sum of mUnk10 in mBuffSPs
     // Tests of CharaParam::mJob and mArmsType of the owner.
     bool fn_80134208() const;  // 0 or 1
     bool fn_80134234() const;  // mArmsType is 2
-    bool fn_80134250() const;  // 4
-    bool fn_80134270() const;  // 2
+    bool IsJobArcher() const;  // 0x80134250, name descriptive: 4
+    bool IsJobMagic() const;   // 0x80134270, name descriptive: 2
     bool fn_80134290() const;  // 3
     bool fn_801342B0() const;  // 3 as well
-    void fn_801342D0(const db::Item* item, int a);
+    void ApplyDoping(const db::Item* item, int a);  // 0x801342D0, name descriptive
     void fn_8013459C();
     // Clears the bit. Inlined in 0x8012CE4C, the name is descriptive.
     void ClearLearned(int no) {
@@ -263,7 +263,7 @@ public:
     bool fn_801347C8(int no) const;       // tests a bit of mHiddenArmor
     // The parameters of a player character with other equipment, for the menus. A kind is 1 for a weapon and 2 for an
     // armor, the slot is its place and the number that of the ArmsParam or EquipParam.
-    CharaParamBase fn_80134800(int playerType, int kind0, int slot0, int number0, int kind1, int slot1, int number1);
+    CharaParamBase CalcEquipParam(int playerType, int kind0, int slot0, int number0, int kind1, int slot1, int number1);  // 0x80134800, name descriptive
 
 private:
     void UpdateWeaponCondition();             // the condition of ArmsParam::mIsCrossbow; inlined, the name is descriptive

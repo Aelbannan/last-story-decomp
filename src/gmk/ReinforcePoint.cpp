@@ -150,7 +150,7 @@ void ReinforcePoint::LoopExecute() {
                 target = PlayerManager::instance_->FindByField58(mPoint->mIntParams[6]);
             }
             if (target != 0) {
-                mUnkF8->fn_801644D4(mPosition, target);
+                mUnkF8->StartJumpAt(mPosition, target);
             }
         } else if (mPoint->mIntParams[4] == 3) {
             atn::Vector3 start = mPoint->mPosition;
@@ -170,7 +170,7 @@ void ReinforcePoint::LoopExecute() {
         mUnkF8->Update();
         mUnk10C++;
         if (GameUI::instance_ != 0 && mState == 3) {
-            GameUI::instance_->fn_803E598C(1, 30, 0);
+            GameUI::instance_->StartCenterMessage(1, 30, 0);
         }
         EventHookList::GetInstance()->Call(10, this, mUnkF8);
     }

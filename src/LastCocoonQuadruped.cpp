@@ -106,7 +106,7 @@ inline void LastCocoonQuadruped::StartAction14() {
     ResetAction(14);
     SetMotion(0x148, 0.0f, 0);
     if (mHoldChara != 0) {
-        mHoldChara->fn_8015B238();
+        mHoldChara->StartMatHoldRelease();
         mHoldChara = 0;
     }
     atn::EffectManager::instance_->GroupClear(this, 1000, 0);
@@ -202,7 +202,7 @@ bool LastCocoonQuadruped::Query() {
         mUnk17A8.ClearFlags(1);
         mUnk17A8.SetFlags(2);
         mUnk17A8.SetOwner(this);
-        mModel.SetNodeCallback(boost::bind(&LastCocoonQuadruped::fn_80462CCC, this, _1, _2));
+        mModel.SetNodeCallback(boost::bind(&LastCocoonQuadruped::NodeCallback, this, _1, _2));
         mModel.AddCallbackNode("neck");
         mModel.AddCallbackNode("waist");
         mModel.AddCallbackNode("spine");
@@ -214,7 +214,7 @@ bool LastCocoonQuadruped::Query() {
 }
 
 void LastCocoonQuadruped::LoopExecute() {
-    fn_804617A4();
+    SelectTarget();
     atn::Vector3 position = mPosition;
     atn::Vector3 rotation = mRotation;
     mActionTimer++;
@@ -225,11 +225,11 @@ void LastCocoonQuadruped::LoopExecute() {
             int count = 0;
             atn::Vector3 escapePosition;
             float escapeRotation;
-            if (fn_80468038(&count, &escapePosition, &escapeRotation)) {
+            if (FindEscapePosition(&count, &escapePosition, &escapeRotation)) {
                 mEscapeCount++;
                 if (mEscapeCount > 5) {
-                    mEscapePosition = fn_804687B0(&mJumpPointId, 0, 1);
-                    atn::Vector3 next = fn_80468A08(mJumpPointId, 0);
+                    mEscapePosition = FindFarPoint(&mJumpPointId, 0, 1);
+                    atn::Vector3 next = GetNextPoint(mJumpPointId, 0);
                     mEscapeRotation = atn::GetRotationFromDirection(next - mEscapePosition);
                     mUnk14C4 = 1;
                     mUnk14EC = 0;
@@ -240,62 +240,62 @@ void LastCocoonQuadruped::LoopExecute() {
                     mEscapeRotation = mRotation;
                     mEscapeRotation.y = escapeRotation;
                 }
-                fn_80466B8C();
+                StartAction8();
             }
         }
         if (mTarget != 0) {
             bool isSightOff = false;
             switch (mActionMode) {
                 case 6:
-                    fn_80463610();
+                    UpdateDeath();
                     isSightOff = true;
                     break;
                 case 7:
-                    fn_804638A4();
+                    UpdateAction7();
                     break;
                 case 8:
-                    fn_80463C58();
+                    UpdateAction8();
                     break;
                 case 9:
-                    fn_80463DCC();
+                    UpdateAction9();
                     break;
                 case 10:
-                    fn_80463F20();
+                    UpdateAction10();
                     break;
                 case 11:
-                    fn_80464608();
+                    UpdateAction11();
                     break;
                 case 12:
-                    fn_80464CF0();
+                    UpdateAction12();
                     break;
                 case 13:
-                    fn_80465294();
+                    UpdateAction13();
                     break;
                 case 14:
-                    fn_804654F0();
+                    UpdateAction14();
                     break;
                 case 15:
-                    fn_804655AC();
+                    UpdateAction15();
                     break;
                 case 16:
-                    fn_80465B88();
+                    UpdateAction16();
                     break;
                 case 17:
-                    fn_80466370();
+                    UpdateAction17();
                     break;
                 case 18:
-                    fn_804666D8();
+                    UpdateAction18();
                     isSightOff = true;
                     break;
                 case 19:
-                    fn_80466868();
+                    UpdateAction19();
                     break;
                 default:
                     if (mCtrlMode != 6) {
-                        fn_80463174();
+                        SelectAction();
                     }
                     if (mActionMode == 0) {
-                        fn_804635B4();
+                        UpdateAction0();
                     }
                     break;
             }
@@ -318,11 +318,11 @@ void LastCocoonQuadruped::LoopExecute() {
                         atn::Vector3 target = mModel.GetNodeMatrix("spine1")->GetTranslation();
                         if (mCameraActive == 0) {
                             camera.fn_8026616C(this);
-                            camera.fn_8026610C(target, false, 0.0f);
+                            camera.StartAttention(target, false, 0.0f);
                             mCameraActive = 1;
                         } else {
                             camera.fn_8026616C(this);
-                            camera.fn_80266164().mPosition = target;
+                            camera.GetAttention().mPosition = target;
                         }
                         if (map->GetUnk0E0() != 2) {
                             map->SetCameraLevel(2, 150, -1, 0);
@@ -390,7 +390,7 @@ void LastCocoonQuadruped::Damaged(AttackInfo& info, int a) {
     if (mUnk14C4 == 6 || mUnk14C4 == 1 || mActionMode == 17 || mActionMode == 18 || mActionMode == 19) {
         info.mUnk10 *= 0.0f;
     }
-    fn_80151448(info);
+    ApplyDamage(info);
     DamagedSub(info);
 }
 
@@ -414,9 +414,9 @@ void LastCocoonQuadruped::DamagedSub(AttackInfo& info) {
         if (point != 0) {
             mEscapePosition = point->mPosition;
             mEscapeRotation = atn::Vector3(0.0f, point->mRotationY, 0.0f);
-            fn_80466B8C();
+            StartAction8();
         } else {
-            fn_80466A04();
+            StartDeath();
         }
     }
 }
@@ -473,7 +473,7 @@ void LastCocoonQuadruped::UpdateCollision() {
     mUnk17A8.Set(start, end, radius);
 }
 
-void LastCocoonQuadruped::fn_804617A4() {
+void LastCocoonQuadruped::SelectTarget() {
     if (mActionMode == 11 || mActionMode == 12) {
         mAIData.mPrevTarget = mAIData.mTarget;
         mUnk1454 = 0;
@@ -495,7 +495,7 @@ void LastCocoonQuadruped::fn_804617A4() {
     }
 }
 
-void LastCocoonQuadruped::fn_80461838() {
+void LastCocoonQuadruped::UpdateMove() {
     float speed = 0.0f;
     float moveSpeed = 1.0f;
     atn::Vector3 rotation = mRotation;
@@ -525,7 +525,7 @@ void LastCocoonQuadruped::fn_80461838() {
                     speed = 0.0f;
                     float angle = atn::NormalizeAngle(atn::GetRotationFromDirection(direction).y - mRotation.y);
                     if (atn::Abs(angle) >= atn::math::DegreeToRadian(75.0f)) {
-                        fn_8016D454(angle);
+                        StartTurnQuadruped(angle);
                         return;
                     }
                 } else {
@@ -540,10 +540,10 @@ void LastCocoonQuadruped::fn_80461838() {
         fn_8013A258();
         return;
     }
-    fn_80462038(speed, rotation, moveSpeed, 1);
+    TurnAndMove(speed, rotation, moveSpeed, 1);
 }
 
-void LastCocoonQuadruped::fn_80462038(float speed, const atn::Vector3& rotation, float moveSpeed, int a) {
+void LastCocoonQuadruped::TurnAndMove(float speed, const atn::Vector3& rotation, float moveSpeed, int a) {
     atn::Vector3 position = mPosition;
     atn::Vector3 newRotation = mRotation;
     float angle = atn::NormalizeAngle(rotation.y - newRotation.y);
@@ -617,7 +617,7 @@ void LastCocoonQuadruped::fn_80462038(float speed, const atn::Vector3& rotation,
     atn::Vector3 oldPosition = position;
     atn::ColliEntry entry;
     int rotate = 1;
-    atn::Sphere sphere = fn_80176548(position);
+    atn::Sphere sphere = GetColliSphere(position);
     unsigned int mask = a != 0 ? 0x80000000 : 0;
     if (mType == 0) {
         mask |= 0x20;
@@ -744,8 +744,8 @@ void LastCocoonQuadruped::ControlMotion() {
     }
 }
 
-void LastCocoonQuadruped::fn_80462CCC(atn::Matrix3x4* matrix, const atn::NodeChunk& node) {
-    if (mSightControl.fn_8012A288(matrix, node)) {
+void LastCocoonQuadruped::NodeCallback(atn::Matrix3x4* matrix, const atn::NodeChunk& node) {
+    if (mSightControl.TurnNode(matrix, node)) {
         return;
     }
     const char* name = node.mName;
@@ -776,7 +776,7 @@ void LastCocoonQuadruped::fn_80462CCC(atn::Matrix3x4* matrix, const atn::NodeChu
     }
 }
 
-void LastCocoonQuadruped::fn_80463174() {
+void LastCocoonQuadruped::SelectAction() {
     if (mTarget == 0) {
         return;
     }
@@ -785,11 +785,11 @@ void LastCocoonQuadruped::fn_80463174() {
     float distance = difference.GetLength();
     if (mUnk14C4 == 0) {
         if (mActionTimer > 60 && distance < 35.0f) {
-            fn_80466AE4();
+            StartAction7();
         }
     } else if (mUnk14C4 == 1) {
         if (mUnk14EC == 0) {
-            fn_80467F50();
+            StartAction19();
             mUnk14EC = 1;
         } else {
             bool isJump = true;
@@ -816,27 +816,27 @@ void LastCocoonQuadruped::fn_80463174() {
                 if (isFound) {
                     mUnk1558 = 0;
                     mUnk14C4 = 6;
-                    fn_80467C18(no, position);
+                    StartAction15(no, position);
                     isJump = false;
                 } else if (mJumpCount < -2) {
                     mUnk1558++;
                     mUnk14C4 = 4;
                     mUnk1554 = mTarget;
-                    fn_80468B68(&mJumpCurve, mJumpPointId, &mJumpPointId, 1);
-                    fn_804672CC();
+                    MakePath(&mJumpCurve, mJumpPointId, &mJumpPointId, 1);
+                    StartAction11();
                     isJump = false;
                 }
             }
             if (isJump) {
                 mJumpCount--;
-                fn_80468B68(&mJumpCurve, mJumpPointId, &mJumpPointId, 0);
-                fn_80466CA4();
+                MakePath(&mJumpCurve, mJumpPointId, &mJumpPointId, 0);
+                StartAction10();
             }
         }
     } else if (mUnk14C4 == 4) {
         if (mUnk1554 == 0 || !mUnk1554->IsUnkD()) {
             mUnk14C4 = 0;
-            fn_80466974();
+            StartAction0();
         }
         atn::Vector3 direction = mUnk1554->GetPosition() - mPosition;
         float length = difference.GetLength();
@@ -849,7 +849,7 @@ void LastCocoonQuadruped::fn_80463174() {
             if (atn::ColliList::GetInstance()->FindSegmentHitPosition(0, start, end, 0x80000080, &mColliCapsule,
                                                                       0) == 0) {
                 mUnk14C4 = 5;
-                fn_804678F4();
+                StartAction12();
             }
         }
     } else if (mUnk14C4 == 5) {
@@ -858,18 +858,18 @@ void LastCocoonQuadruped::fn_80463174() {
     } else if (mUnk14C4 == 6) {
         mUnk14C4 = 0;
     } else if (mUnk14C4 == 7) {
-        fn_80466A04();
+        StartDeath();
     }
 }
 
-void LastCocoonQuadruped::fn_804635B4() {
+void LastCocoonQuadruped::UpdateAction0() {
     if (mUnk14C4 == 4 && (mCtrlMode < 6 || mCtrlMode > 7)) {
         MoveToChara(mUnk1554, -1.0f, 0);
     }
-    fn_80461838();
+    UpdateMove();
 }
 
-void LastCocoonQuadruped::fn_80463610() {
+void LastCocoonQuadruped::UpdateDeath() {
     if (mModel.GetMotionNo(0) == 0x14A) {
         if (atn::Abs(mModel.GetMotionFrame(0) - 3.0f) < FLT_EPSILON) {
             GameTask::instance_->SetShake(60, 0.3f, 0.3f);
@@ -902,7 +902,7 @@ void LastCocoonQuadruped::fn_80463610() {
     }
 }
 
-// Removed by the linker. Reconstructed from the texts "ef_eye" and "" at 0x8075526B, after LastCocoonImago::fn_8045DF34; the name and body are not proven.
+// Removed by the linker. Reconstructed from the texts "ef_eye" and "" at 0x8075526B, after LastCocoonImago::UpdateAction14; the name and body are not proven.
 void LastCocoonQuadruped::ControlThrust() {
     PlayerTask* player = PlayerManager::instance_->GetCharaTop();
     atn::Vector3 difference = mModel.GetNodeMatrix("ef_eye")->GetTranslation() - player->mPosition;
@@ -911,9 +911,9 @@ void LastCocoonQuadruped::ControlThrust() {
     }
 }
 
-void LastCocoonQuadruped::fn_804638A4() {
+void LastCocoonQuadruped::UpdateAction7() {
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
-        fn_80466974();
+        StartAction0();
         return;
     }
     if (mModel.GetMotionFrame(0) < 20.0f) {
@@ -933,7 +933,7 @@ void LastCocoonQuadruped::fn_804638A4() {
     }
 }
 
-void LastCocoonQuadruped::fn_80463C58() {
+void LastCocoonQuadruped::UpdateAction8() {
     if (mModel.GetMotionFrame(0) >= 5.0f) {
         StartAction9();
         atn::ColliEntry entry;
@@ -947,19 +947,19 @@ void LastCocoonQuadruped::fn_80463C58() {
     }
 }
 
-void LastCocoonQuadruped::fn_80463DCC() {
+void LastCocoonQuadruped::UpdateAction9() {
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
         if (mUnk14C4 == 1 || mUnk14C4 == 7) {
-            fn_80466974();
+            StartAction0();
         } else {
-            fn_80466AE4();
+            StartAction7();
         }
     }
 }
 
-void LastCocoonQuadruped::fn_80463F20() {
+void LastCocoonQuadruped::UpdateAction10() {
     if (mActionTimer >= 45) {
-        fn_80466974();
+        StartAction0();
         return;
     }
     mPosition = mJumpCurve.GetPosition(1.0f / 45.0f * mActionTimer);
@@ -973,9 +973,9 @@ void LastCocoonQuadruped::fn_80463F20() {
     }
 }
 
-void LastCocoonQuadruped::fn_80464608() {
+void LastCocoonQuadruped::UpdateAction11() {
     if (mActionTimer >= 33) {
-        fn_80466974();
+        StartAction0();
         return;
     }
     mPosition = mJumpCurve.GetPosition(1.0f / 45.0f * mActionTimer);
@@ -989,12 +989,12 @@ void LastCocoonQuadruped::fn_80464608() {
     }
 }
 
-void LastCocoonQuadruped::fn_80464CF0() {
+void LastCocoonQuadruped::UpdateAction12() {
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
         if (mHoldChara != 0) {
             StartAction13();
         } else {
-            fn_80466974();
+            StartAction0();
         }
         return;
     }
@@ -1003,7 +1003,7 @@ void LastCocoonQuadruped::fn_80464CF0() {
         atn::Vector3 move = mMoveVector;
         move.y += -98.1f / (Config::instance_->mFrameRate * Config::instance_->mFrameRate);
         atn::ColliEntry wallEntry;  // not used
-        atn::Sphere sphere = fn_80176548(mPosition);
+        atn::Sphere sphere = GetColliSphere(mPosition);
         sphere.mRadius += 30.0f;
         sphere.mCenter.y += 30.0f;
         lbl_8087EE98->FindSphereHit(&entry, sphere.mCenter, move, sphere.mRadius, 0x80000080, &mColliCapsule, 0);
@@ -1021,7 +1021,7 @@ void LastCocoonQuadruped::fn_80464CF0() {
         atn::Vector3 move(0.0f, -98.1f / (Config::instance_->mFrameRate * Config::instance_->mFrameRate), 1.0f);
         move.Transform(atn::EulerMatrix(mRotation));
         atn::ColliEntry wallEntry;  // not used
-        atn::Sphere sphere = fn_80176548(mPosition);
+        atn::Sphere sphere = GetColliSphere(mPosition);
         sphere.mRadius += 30.0f;
         sphere.mCenter.y += 30.0f;
         lbl_8087EE98->FindSphereHit(&entry, sphere.mCenter, move, sphere.mRadius, 0x80000080, &mColliCapsule, 0);
@@ -1031,7 +1031,7 @@ void LastCocoonQuadruped::fn_80464CF0() {
     }
 }
 
-void LastCocoonQuadruped::fn_80465294() {
+void LastCocoonQuadruped::UpdateAction13() {
     if (mHoldChara == 0 || mHoldChara->mCtrlModeSub != 0x6E) {
         StartAction14();
     } else if (mActionTimer % 30 == 0) {
@@ -1050,13 +1050,13 @@ void LastCocoonQuadruped::fn_80465294() {
     }
 }
 
-void LastCocoonQuadruped::fn_804654F0() {
+void LastCocoonQuadruped::UpdateAction14() {
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
-        fn_80466974();
+        StartAction0();
     }
 }
 
-void LastCocoonQuadruped::fn_804655AC() {
+void LastCocoonQuadruped::UpdateAction15() {
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
         StartAction16();
     } else if (mModel.GetMotionFrame(0) <= 30.0f) {
@@ -1081,7 +1081,7 @@ void LastCocoonQuadruped::fn_804655AC() {
     }
 }
 
-void LastCocoonQuadruped::fn_80465B88() {
+void LastCocoonQuadruped::UpdateAction16() {
     GimmickCommon* gimmick = GimmickManager::instance_->FindGimmick(1109, mGimmickNo);
     if (gimmick->Slot21() == 0 || mHitBySkill5BA != 0) {
         if (mHitBySkill5BA != 0 && gimmick->Slot21() != 0) {
@@ -1133,9 +1133,9 @@ void LastCocoonQuadruped::fn_80465B88() {
     }
 }
 
-void LastCocoonQuadruped::fn_80466370() {
+void LastCocoonQuadruped::UpdateAction17() {
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
-        fn_80466974();
+        StartAction0();
         return;
     }
     if (mModel.GetMotionFrame(0) <= 20.0f) {
@@ -1152,9 +1152,9 @@ void LastCocoonQuadruped::fn_80466370() {
     mRotation = atn::GetRotationFromDirection(direction);
 }
 
-void LastCocoonQuadruped::fn_804666D8() {
+void LastCocoonQuadruped::UpdateAction18() {
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
-        fn_80466974();
+        StartAction0();
         return;
     }
     if (mModel.GetMotionFrame(0) > 80.0f) {
@@ -1176,16 +1176,16 @@ void LastCocoonQuadruped::fn_804666D8() {
     }
 }
 
-void LastCocoonQuadruped::fn_80466868() {
+void LastCocoonQuadruped::UpdateAction19() {
     if (atn::Abs(mModel.GetMotionFrame(0) - 3.0f) < FLT_EPSILON) {
         GameTask::instance_->SetShake(60, 0.3f, 0.3f);
     }
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
-        fn_80466974();
+        StartAction0();
     }
 }
 
-void LastCocoonQuadruped::fn_80466974() {
+void LastCocoonQuadruped::StartAction0() {
     ResetAction(0);
     if (mBattleEffectOn != 0) {
         BattleTask::instance_->fn_80107A68(&mModel);
@@ -1193,14 +1193,14 @@ void LastCocoonQuadruped::fn_80466974() {
     }
 }
 
-void LastCocoonQuadruped::fn_80466A04() {
+void LastCocoonQuadruped::StartDeath() {
     ResetAction(6);
     SetMotion(0x14A, 0.0f, 0);
     mUnk17A8.SetFlags(1);
     atn::SE::Play("SE_EM206_001", mPosition, 1.0f, 0, -1);
 }
 
-void LastCocoonQuadruped::fn_80466AE4() {
+void LastCocoonQuadruped::StartAction7() {
     ResetAction(7);
     mModel.mActiveSetNum = 1;
     mModel.mMotionSets[0].mWeight = 1.0f;
@@ -1208,26 +1208,26 @@ void LastCocoonQuadruped::fn_80466AE4() {
     mModel.SetMotion(0, 0x156, 0.0f, 0, 0, 0.1f, 1);
 }
 
-void LastCocoonQuadruped::fn_80466B8C() {
+void LastCocoonQuadruped::StartAction8() {
     ResetAction(8);
     SetMotion(0x13F, 0.0f, 0);
     atn::eff::nbEffGroup(this, 101);
     atn::EffectManager::instance_->PlayEfp(mBs042aEfp, &mModel, 1.0f);
 }
 
-void LastCocoonQuadruped::fn_80466CA4() {
+void LastCocoonQuadruped::StartAction10() {
     ResetAction(10);
     SetMotion(0x21, 0.0f, 1);
     mRotation = atn::GetRotationFromDirection(mJumpCurve.GetPosition(1.0f / 45.0f) - mJumpCurve.GetPosition(0.0f));
 }
 
-void LastCocoonQuadruped::fn_804672CC() {
+void LastCocoonQuadruped::StartAction11() {
     ResetAction(11);
     SetMotion(0x21, 0.0f, 1);
     mRotation = atn::GetRotationFromDirection(mJumpCurve.GetPosition(1.0f / 45.0f) - mJumpCurve.GetPosition(0.0f));
 }
 
-void LastCocoonQuadruped::fn_804678F4() {
+void LastCocoonQuadruped::StartAction12() {
     ResetAction(12);
     SetMotion(0x145, 0.0f, 0);
     mMoveGoal = mUnk1554->mPosition;
@@ -1237,7 +1237,7 @@ void LastCocoonQuadruped::fn_804678F4() {
     mRotation = atn::GetRotationFromDirection(mMoveVector.GetNormalize());
 }
 
-void LastCocoonQuadruped::fn_80467C18(int no, atn::Vector3 position) {
+void LastCocoonQuadruped::StartAction15(int no, atn::Vector3 position) {
     ResetAction(15);
     SetMotion(0x142, 0.0f, 0);
     mGimmickNo = no;
@@ -1250,14 +1250,14 @@ void LastCocoonQuadruped::fn_80467C18(int no, atn::Vector3 position) {
     mRotation = atn::GetRotationFromDirection(direction);
 }
 
-void LastCocoonQuadruped::fn_80467F50() {
+void LastCocoonQuadruped::StartAction19() {
     ResetAction(19);
     SetMotion(0x14A, 0.0f, 0);
     atn::EffectManager::instance_->GroupClear(this, 1000, 0);
     atn::SE::Play("SE_EM206_001", mPosition, 1.0f, 0, -1);
 }
 
-bool LastCocoonQuadruped::fn_80468038(int* count, atn::Vector3* position, float* rotationY) {
+bool LastCocoonQuadruped::FindEscapePosition(int* count, atn::Vector3* position, float* rotationY) {
     (*count)++;
     if (*count > 5) {
         return true;
@@ -1341,7 +1341,7 @@ void LastCocoonQuadruped::fn_80468534(atn::Vector3* position, float* rotationY, 
     *rotationY = farthestRotation;
 }
 
-atn::Vector3 LastCocoonQuadruped::fn_804687B0(int* id, int a, int b) {
+atn::Vector3 LastCocoonQuadruped::FindFarPoint(int* id, int a, int b) {
     atn::Vector3 result = atn::constant::VEC3_ZERO;
     atn::Vector3 center = atn::constant::VEC3_ZERO;
     int count = 0;
@@ -1376,7 +1376,7 @@ atn::Vector3 LastCocoonQuadruped::fn_804687B0(int* id, int a, int b) {
     return result;
 }
 
-atn::Vector3 LastCocoonQuadruped::fn_80468A08(int id, int* nextId) {
+atn::Vector3 LastCocoonQuadruped::GetNextPoint(int id, int* nextId) {
     atn::Vector3 result = atn::constant::VEC3_ZERO;
     int next = 0;
     for (int i = 0; i < 10; i++) {
@@ -1394,7 +1394,7 @@ atn::Vector3 LastCocoonQuadruped::fn_80468A08(int id, int* nextId) {
     return result;
 }
 
-bool LastCocoonQuadruped::fn_80468B68(atn::NaturalCubicCurve* path, int id, int* lastId, int a) {
+bool LastCocoonQuadruped::MakePath(atn::NaturalCubicCurve* path, int id, int* lastId, int a) {
     int last = 0;
     int middle = 0;
     atn::Vector3 middlePosition = atn::constant::VEC3_ZERO;

@@ -24,12 +24,12 @@ bool TownTpcLoader::Query() {
             GameScene* scene = GameTask::instance_->GetScene();
             if (scene->mUnk48 > 0) {
                 for (int i = 0; i < scene->mNpcSetPointList.size(); i++) {
-                    atn::Vector3 position = scene->fn_803CC754(i);
+                    atn::Vector3 position = scene->GetNpcPosition(i);
                     int x = 0;
                     int y = 0;
-                    TownTask::instance_->fn_805B8114(position, &x, &y);
+                    TownTask::instance_->GetBlockIndex(position, &x, &y);
                     if (x == mBlockX && y == mBlockY) {
-                        CharaTask* chara = scene->fn_803C0634(i);
+                        CharaTask* chara = scene->CreateNpc(i);
                         if (chara != 0) {
                             mCharas.push_back(chara);
                         }
@@ -61,9 +61,9 @@ bool TownTpcLoader::Query() {
 void TownTpcLoader::fn_805B9D5C() {
     GameScene* scene = GameTask::instance_->mScene;
     for (unsigned int i = 0; i < mCharas.size(); i++) {
-        scene->fn_803CC774(mCharas[i]);
+        scene->CancelPointMove(mCharas[i]);
         scene->mEventScript->fn_803957F0(mCharas[i]->mScriptID);
-        scene->fn_803CC718(mCharas[i], 0);
+        scene->SetConstrainModelVisible(mCharas[i], 0);
         if (GameVoice::instance_ != 0) {
             GameVoice::instance_->fn_803EAC3C(mCharas[i]);
         }

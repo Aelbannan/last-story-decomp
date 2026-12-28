@@ -294,13 +294,13 @@ void OnOff::Slot6() {
                 strcpy(name, csv.GetNextCell());
                 mInit = strcmp(name, "ON") == 0 ? STATE_ON : STATE_OFF;
             } else if (strcmp(token, "FLAG") == 0) {
-                fn_803F8C98(&csv);
+                ReadOptions(&csv);
             }
         }
     } while (csv.NextLine());
 }
 
-void OnOff::fn_803F8C98(atn::CsvTab* csv) {
+void OnOff::ReadOptions(atn::CsvTab* csv) {
     char* token = csv->GetNextCell();
     while (token != 0 && strcmp("", token) != 0) {
         if (strcmp(token, "FORCE_MODEL_ENABLE") == 0) {
@@ -334,13 +334,13 @@ int OnOff::ScriptTrigger(ScriptParam* param) {
     }
     switch (param->mState) {
     case 2:
-        fn_803F8F30(1);
+        SetOn(1);
         break;
     case 1:
-        fn_803F8F30(0);
+        SetOn(0);
         break;
     case 3:
-        fn_803F8F30(0);
+        SetOn(0);
         atn::eff::nbEffGroup(0, 0);
         atn::EffectManager::instance_->PlayEx(&mEff, &mPosition, &mRotation, 1.0f);
         break;
@@ -348,7 +348,7 @@ int OnOff::ScriptTrigger(ScriptParam* param) {
     return mState;
 }
 
-void OnOff::fn_803F8F30(int on) {
+void OnOff::SetOn(int on) {
     mUnk96C = on;
     mState = on != 0 ? STATE_ON : STATE_OFF;
     if (mUnk4C4 != 0) {

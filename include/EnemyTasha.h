@@ -43,14 +43,14 @@ public:
     virtual void vfunc64();                               // slot 64 0x80358A5C
     virtual int vfunc65(AttackInfo& info);               // slot 65 0x80356A98
 
-    void fn_80355DD8(const char* buffer, unsigned int size);  // reads the text file
-    void fn_80357330();                                       // takes the player as the target
+    void ReadParameter(const char* buffer, unsigned int size);  // 0x80355DD8, name descriptive: reads the text file
+    void TargetPlayer();                                      // 0x80357330, name descriptive: takes the player as the target
     bool TurnToTarget(float rate, float limit);  // 0x8035738C, name descriptive: turns to the target, true if the step was at least limit degrees
-    void fn_803576F8(float radius);             // chooses mWarpPosition, a point around the target
-    bool fn_8035A9F4();                         // prepares the attack after a warp
-    bool fn_8035AB78();                         // is the HP low enough for the next event
+    void SelectMovePosition(float radius);      // 0x803576F8, name descriptive: chooses mWarpPosition, a point around the target
+    bool PrepareWarpAttack();                   // 0x8035A9F4, name descriptive: prepares the attack after a warp
+    bool IsNextEventHP();                       // 0x8035AB78, name descriptive: is the HP low enough for the next event
     void StartMotion(int motionNo, int loop, float speed);  // 0x8035ACB8, name descriptive: starts a motion
-    void fn_8035ACF0(int actionMode);                       // starts the effect of an action
+    void PlayActionEffect(int actionMode);                  // 0x8035ACF0, name descriptive: starts the effect of an action
 
     // Inlined wherever an action ends; the name is descriptive.
     void ClearEffect(int actionMode) {

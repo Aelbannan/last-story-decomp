@@ -56,18 +56,18 @@ public:
         int mUnk04;  // +0x04, 15 after a counter attack (0x80459E18)
     };
 
-    void fn_8045ABB4(const atn::Vector3& rotation, float power, float speed);  // turns and moves
-    void fn_8045B82C();                                                        // moves to the target
-    void fn_8045BFFC();                                                        // starts the next action
-    void fn_8045CB24();                                                        // colours of the materials
-    void fn_8045D3A4();                                                        // action 12
-    void fn_8045DF34();                                                        // action 14
-    void fn_8045E548();                                                        // action 7
-    void fn_8045E780();                                                        // action 10
-    void fn_8045EB60();                                                        // starts action 2, the end
-    void fn_8045ECC4();                                                        // starts action 12
-    void fn_8045EDEC(int index);  // shows the mark of a damage sphere while the player aims
-    void fn_8045F4CC();           // breaks the gimmicks that the body touches
+    void TurnAndMove(const atn::Vector3& rotation, float power, float speed);  // 0x8045ABB4, name descriptive: turns and moves
+    void MoveToTarget();                                                       // 0x8045B82C, name descriptive: moves to the target
+    void SelectAction();                                                       // 0x8045BFFC, name descriptive: starts the next action
+    void UpdateMaterialColor();                                                // 0x8045CB24, name descriptive: colours of the materials
+    void UpdateAction12();                                                     // 0x8045D3A4, name descriptive: action 12
+    void UpdateAction14();                                                     // 0x8045DF34, name descriptive: action 14
+    void UpdateAction7();                                                      // 0x8045E548, name descriptive: action 7
+    void UpdateAction10();                                                     // 0x8045E780, name descriptive: action 10
+    void StartEnd();                                                           // 0x8045EB60, name descriptive: starts action 2, the end
+    void StartAction12();                                                      // 0x8045ECC4, name descriptive: starts action 12
+    void ShowTargetMark(int index);  // 0x8045EDEC, name descriptive: shows the mark of a damage sphere while the player aims
+    void BreakTouchedGimmicks();  // 0x8045F4CC, name descriptive: breaks the gimmicks that the body touches
 
     // Inlined at every use; the names are descriptive.
     void ResetAction(int action);
@@ -120,7 +120,7 @@ public:
     GimmickCommon* mGimmick28120;          // +0x1960: 0, gimmick 28120, 1
     atn::LH_Xsca mCamera;                  // +0x1964: camera/battle/cm000_em206_00.xsca
     atn::EfpFile mUc030Efp;                // +0x196C: ef_uc030.efp
-    int mGlowTimer;                        // +0x1978: 0, counter of fn_8045CB24
+    int mGlowTimer;                        // +0x1978: 0, counter of UpdateMaterialColor
     bool mFallenIntoHole;                  // +0x197C: 0, has it fallen into the hole of mGimmick28120
     atn::MindowsScopePtr mMindows;         // +0x1980
     int mDebugDisp;                        // +0x1984: 0

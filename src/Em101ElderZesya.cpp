@@ -164,7 +164,7 @@ bool Em101ElderZesya::Query() {
             mStatus.mImmuneCondition |= 0x3800000;
             mActionMode = 0;
             SetControlMode(2);
-            fn_80256384();
+            ReadParameter();
             mActionTimer = 100000;
             if (mGimmick != 0) {
                 mGimmick->SetTaskPause(0);
@@ -189,7 +189,7 @@ bool Em101ElderZesya::Query() {
     return false;
 }
 
-void Em101ElderZesya::fn_80256384() {
+void Em101ElderZesya::ReadParameter() {
     GameScene* scene = GameTask::instance_->GetScene();
     int count = 0;
     atn::Csv csv(mParamFile.GetBuffer(), mParamFile.GetSize());
@@ -274,7 +274,7 @@ void Em101ElderZesya::LoopExecute() {
             fn_8016DA4C();
             mColliCapsule.SetFlags(1);
             mActionStopped = 1;
-            mLittle->fn_8025D6D0();
+            mLittle->PauseAction();
             mStopPosition = mPosition;
             mStopRotation = mRotation;
             return;
@@ -291,7 +291,7 @@ void Em101ElderZesya::LoopExecute() {
             if (mBarrierTimer == 0) {
                 chantPoint.mBarrier.mState = 0;
                 if (chantPoint.mBarrier.mPoint != 0) {
-                    fn_80259AB4(mChantPointIndex, 0);
+                    SetBarrierState(mChantPointIndex, 0);
                 }
             }
             if (mBarrierTimer % 16 == 15) {
@@ -373,9 +373,9 @@ void Em101ElderZesya::LoopExecute() {
         for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
             AiTarget* target = lbl_8087EE68 != 0 ? lbl_8087EE68->FindTarget(player, 0) : 0;
             if (target != 0 && target->mType == 0 && target->mChara == this) {
-                BattleTask::instance_->fn_801028E4(player, this, 200000);
+                BattleTask::instance_->SetHate(player, this, 200000);
             } else {
-                BattleTask::instance_->fn_801028E4(player, mLittle, 200000);
+                BattleTask::instance_->SetHate(player, mLittle, 200000);
             }
         }
         mActionTimer++;
@@ -385,9 +385,9 @@ void Em101ElderZesya::LoopExecute() {
             mActionMode = 6;
             mBossActPhase = 2;
             mActionTimer = mWaitFrame;
-            mLittle->fn_8025D704();
+            mLittle->RestartAction();
             PlayerTask* player = PlayerManager::instance_->GetCharaTop();
-            player->fn_80166A54();
+            player->StartRestoreParalyzed();
             Battle::ApplyResult damage;
             Battle::ApplySkillChara(&damage, db::GetSkill(4010), this, player, 0, Battle::gNullFactor, 0, 0);
             if ((player->mStatus.mCondition & 0x20) != 0x20) {
@@ -409,7 +409,7 @@ void Em101ElderZesya::LoopExecute() {
             case 7:
             case 8:
             case 15:
-                fn_80258A50();
+                UpdateLightSword();
                 break;
             case 10: {
                 mSkill = mThunder;
@@ -435,11 +435,11 @@ void Em101ElderZesya::LoopExecute() {
                 break;
             }
             case 11:
-                fn_80258F1C();
+                UpdateThunder();
                 break;
             case 12:
                 if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
-                    fn_8025941C();
+                    AppearAtNextPoint();
                 }
                 break;
             case 13:
@@ -449,7 +449,7 @@ void Em101ElderZesya::LoopExecute() {
                 }
                 break;
             case 9:
-                fn_8025922C();
+                UpdateHighJumpAttack();
                 break;
             case 14:
                 if (mModel.GetMotionFrame(0) < 25.0f) {
@@ -475,7 +475,7 @@ void Em101ElderZesya::LoopExecute() {
                     if (mCtrlMode == 7) {
                         SetControlMode(3);
                     } else if (mActionTimer > mWaitFrame) {
-                        fn_80258574();
+                        SelectAction();
                     }
                 }
                 if (mCtrlMode != 3) {
@@ -585,16 +585,16 @@ inline void Em101ElderZesya::StartHighJump() {
     const wchar_t* format = lbl_8087F1E4->GetText(79);
     atn::swprintf(text, format, mIdTable->mName);
     BattleTask::instance_->AddLogMessage(text);
-    fn_802598DC();
+    FindHighJumpPosition();
     StartCharge(mHighJumpAttack, 0, &mHighJumpAttackGoal);
     Em101LittleZesya::Reservation reservation;
     reservation.mAction = 1;
     reservation.mPosition = mHighJumpAttackGoal;
     reservation.mFrame = 2;
-    mLittle->fn_8025FE30(reservation);
+    mLittle->ReserveAction(reservation);
 }
 
-void Em101ElderZesya::fn_80258574() {
+void Em101ElderZesya::SelectAction() {
     if (mGoNextChantPoint != 0) {
         mChantPointIndex++;
         if (mChantPointIndex >= 4) {
@@ -633,7 +633,7 @@ void Em101ElderZesya::fn_80258574() {
     mLittle->mBossActPhase = mBossActPhase;
 }
 
-void Em101ElderZesya::fn_80258A50() {
+void Em101ElderZesya::UpdateLightSword() {
     switch (mCtrlMode) {
     case 6:
         if (mCtrlModeSub == 30 && mSkill == mLightSword) {
@@ -691,7 +691,7 @@ void Em101ElderZesya::fn_80258A50() {
     ControlAction();
 }
 
-void Em101ElderZesya::fn_80258F1C() {
+void Em101ElderZesya::UpdateThunder() {
     mSkill = mThunder;
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
         atn::EffectManager::instance_->GroupClear(this, 1000, 1);
@@ -718,7 +718,7 @@ void Em101ElderZesya::fn_80258F1C() {
     }
 }
 
-void Em101ElderZesya::fn_8025922C() {
+void Em101ElderZesya::UpdateHighJumpAttack() {
     GameTask* game = GameTask::instance_;
     GameCamera* camera = &game->mCamera;
     if (mCtrlMode == 6) {
@@ -749,7 +749,7 @@ void Em101ElderZesya::fn_8025922C() {
     ControlAction();
 }
 
-void Em101ElderZesya::fn_8025941C() {
+void Em101ElderZesya::AppearAtNextPoint() {
     ResetAction();
     mActionMode = 13;
     SetControlMode(3);
@@ -788,7 +788,7 @@ void Em101ElderZesya::Damaged(AttackInfo& info, int a) {
                 info.mUnk90 = 0;
                 info.mUnk64.mAmount = 0;
             } else if (info.mUnk44 == 2 && info.mSkill->mAttributes[barrier.mElement] > 0.5f) {
-                fn_80259AB4(mChantPointIndex, 2);
+                SetBarrierState(mChantPointIndex, 2);
                 mBarrierBreaking = 1;
                 mBarrierTimer = 0;
                 if (GameTask::instance_->GetLocalFlag(200) == 0) {
@@ -808,11 +808,11 @@ void Em101ElderZesya::Damaged(AttackInfo& info, int a) {
     if ((float)mStatus.mHP / mStatus.mBaseParam.mMaxHP < 0.1f) {
         GameTask::instance_->SetLocalFlag(210, 1);
         for (unsigned int i = 0; i < 4; i++) {
-            fn_80259AB4(i, 2);
+            SetBarrierState(i, 2);
         }
     }
     if (info.mUnk64.mAmount > 0) {
-        BattleTask::instance_->fn_80102EAC(mLittle, info.mAttacker, 100, -1);
+        BattleTask::instance_->AddHate(mLittle, info.mAttacker, 100, -1);
     }
     if (mCtrlMode == 6) {
         if (mCtrlModeSub == 22 || mCtrlModeSub == 23 || mCtrlModeSub == 20) {
@@ -825,7 +825,7 @@ void Em101ElderZesya::Damaged(AttackInfo& info, int a) {
     }
 }
 
-void Em101ElderZesya::fn_802598DC() {
+void Em101ElderZesya::FindHighJumpPosition() {
     atn::Vector3 center;
     center = atn::constant::VEC3_ZERO;
     for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
@@ -844,7 +844,7 @@ void Em101ElderZesya::fn_802598DC() {
     mHighJumpAttackGoal = mHighJumpAttackPoint[index];
 }
 
-void Em101ElderZesya::fn_80259AB4(int index, int state) {
+void Em101ElderZesya::SetBarrierState(int index, int state) {
     Barrier& barrier = mChantPoint[index].mBarrier;
     int oldState = barrier.mState;
     barrier.mState = state;

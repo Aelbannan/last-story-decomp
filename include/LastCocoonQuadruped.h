@@ -49,43 +49,43 @@ private:
     void StartAction17(CharaTask* target);
     void StartAction18();
 
-    // The names are unknown. Functions of an action are called while mActionMode has that number.
-    void fn_804617A4();                             // chooses the target
-    void fn_80461838();                             // moves in the normal mode
-    void fn_80462038(float speed, const atn::Vector3& rotation, float moveSpeed, int a);  // turns and moves
-    void fn_80462CCC(atn::Matrix3x4* matrix, const atn::NodeChunk& node);  // callback for the nodes of the model
-    void fn_80463174();                             // starts the next action
-    void fn_804635B4();                             // action 0
-    void fn_80463610();                             // action 6, dies
+    // The names are unknown or descriptive. Functions of an action are called while mActionMode has that number.
+    void SelectTarget();                            // 0x804617A4, name descriptive: chooses the target
+    void UpdateMove();                              // 0x80461838, name descriptive: moves in the normal mode
+    void TurnAndMove(float speed, const atn::Vector3& rotation, float moveSpeed, int a);  // 0x80462038, name descriptive: turns and moves
+    void NodeCallback(atn::Matrix3x4* matrix, const atn::NodeChunk& node);  // 0x80462CCC, name descriptive: callback for the nodes of the model
+    void SelectAction();                            // 0x80463174, name descriptive: starts the next action
+    void UpdateAction0();                           // 0x804635B4, name descriptive: action 0
+    void UpdateDeath();                             // 0x80463610, name descriptive: action 6, dies
     void ControlThrust();                           // removed by the linker, the name is descriptive
-    void fn_804638A4();                             // action 7
-    void fn_80463C58();                             // action 8
-    void fn_80463DCC();                             // action 9
-    void fn_80463F20();                             // action 10
-    void fn_80464608();                             // action 11
-    void fn_80464CF0();                             // action 12
-    void fn_80465294();                             // action 13
-    void fn_804654F0();                             // action 14
-    void fn_804655AC();                             // action 15
-    void fn_80465B88();                             // action 16
-    void fn_80466370();                             // action 17
-    void fn_804666D8();                             // action 18
-    void fn_80466868();                             // action 19
-    void fn_80466974();                             // starts action 0
-    void fn_80466A04();                             // starts action 6
-    void fn_80466AE4();                             // starts action 7
-    void fn_80466B8C();                             // starts action 8
-    void fn_80466CA4();                             // starts action 10
-    void fn_804672CC();                             // starts action 11
-    void fn_804678F4();                             // starts action 12
-    void fn_80467C18(int no, atn::Vector3 position);  // starts action 15
-    void fn_80467F50();                             // starts action 19
+    void UpdateAction7();                           // 0x804638A4, name descriptive: action 7
+    void UpdateAction8();                           // 0x80463C58, name descriptive: action 8
+    void UpdateAction9();                           // 0x80463DCC, name descriptive: action 9
+    void UpdateAction10();                          // 0x80463F20, name descriptive: action 10
+    void UpdateAction11();                          // 0x80464608, name descriptive: action 11
+    void UpdateAction12();                          // 0x80464CF0, name descriptive: action 12
+    void UpdateAction13();                          // 0x80465294, name descriptive: action 13
+    void UpdateAction14();                          // 0x804654F0, name descriptive: action 14
+    void UpdateAction15();                          // 0x804655AC, name descriptive: action 15
+    void UpdateAction16();                          // 0x80465B88, name descriptive: action 16
+    void UpdateAction17();                          // 0x80466370, name descriptive: action 17
+    void UpdateAction18();                          // 0x804666D8, name descriptive: action 18
+    void UpdateAction19();                          // 0x80466868, name descriptive: action 19
+    void StartAction0();                            // 0x80466974, name descriptive: starts action 0
+    void StartDeath();                              // 0x80466A04, name descriptive: starts action 6
+    void StartAction7();                            // 0x80466AE4, name descriptive: starts action 7
+    void StartAction8();                            // 0x80466B8C, name descriptive: starts action 8
+    void StartAction10();                           // 0x80466CA4, name descriptive: starts action 10
+    void StartAction11();                           // 0x804672CC, name descriptive: starts action 11
+    void StartAction12();                           // 0x804678F4, name descriptive: starts action 12
+    void StartAction15(int no, atn::Vector3 position);  // 0x80467C18, name descriptive: starts action 15
+    void StartAction19();  // 0x80467F50, name descriptive: starts action 19
     // Is it attacked; counts the calls. Writes a position and a rotation around y to escape to.
-    bool fn_80468038(int* count, atn::Vector3* position, float* rotationY);
+    bool FindEscapePosition(int* count, atn::Vector3* position, float* rotationY);  // 0x80468038, name descriptive
     void fn_80468534(atn::Vector3* position, float* rotationY, const atn::Vector3& center, float angle, float length);
-    atn::Vector3 fn_804687B0(int* id, int a, int b);  // point with the greatest distance to the players
-    atn::Vector3 fn_80468A08(int id, int* nextId);    // point after a point
-    bool fn_80468B68(atn::NaturalCubicCurve* path, int id, int* lastId, int a);  // path from a point over the next one
+    atn::Vector3 FindFarPoint(int* id, int a, int b);  // 0x804687B0, name descriptive: point with the greatest distance to the players
+    atn::Vector3 GetNextPoint(int id, int* nextId);   // 0x80468A08, name descriptive: point after a point
+    bool MakePath(atn::NaturalCubicCurve* path, int id, int* lastId, int a);  // 0x80468B68, name descriptive: path from a point over the next one
 
     atn::LH_Binary mParamFile;          // +0x14B0: a file of database/chara/special/
     CharaTask* mTarget;                 // +0x14B8: 0, target

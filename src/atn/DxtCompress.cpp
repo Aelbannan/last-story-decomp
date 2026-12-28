@@ -46,8 +46,8 @@ unsigned char PackIndices(const unsigned char* indices) {
     return indices[0] | indices[1] << 2 | indices[2] << 4 | indices[3] << 6;
 }
 
-// 0x80068DB0: block with four colors. The larger color comes first.
-void fn_80068DB0(unsigned short min565, unsigned short max565, const Rgb& min, const Rgb& max, const Rgba* pixels,
+// 0x80068DB0, name descriptive: block with four colors. The larger color comes first.
+void EncodeDxt1Block4(unsigned short min565, unsigned short max565, const Rgb& min, const Rgb& max, const Rgba* pixels,
                         unsigned char* block) {
     Rgb palette[4];
     palette[0] = max;
@@ -83,9 +83,9 @@ void fn_80068DB0(unsigned short min565, unsigned short max565, const Rgb& min, c
     block[7] = PackIndices(&indices[12]);
 }
 
-// 0x80069060: block with three colors and transparent pixels. The smaller color comes first.
+// 0x80069060, name descriptive: block with three colors and transparent pixels. The smaller color comes first.
 // The colors that are not const follow the public decompilation of the European version (TheSoraHD/TheLastStoryDecomp, CC0).
-void fn_80069060(unsigned short min565, unsigned short max565, Rgb& min, Rgb& max, const Rgba* pixels,
+void EncodeDxt1Block3(unsigned short min565, unsigned short max565, Rgb& min, Rgb& max, const Rgba* pixels,
                         unsigned char* block) {
     Rgb palette[4];
     palette[0] = min;
@@ -137,8 +137,8 @@ inline void SwapColor(Rgb& a, Rgb& b) {
     b.b = t.b;
 }
 
-// 0x80069288: one block of 4 x 4 pixels
-void fn_80069288(const Rgba* pixels, unsigned char* block) {
+// 0x80069288, name descriptive: one block of 4 x 4 pixels
+void EncodeDxt1Block(const Rgba* pixels, unsigned char* block) {
     Rgb min(pixels[0]);
     Rgb max(pixels[0]);
     bool isTransparent = false;
@@ -162,14 +162,14 @@ void fn_80069288(const Rgba* pixels, unsigned char* block) {
     }
 
     if (isTransparent) {
-        fn_80069060(min565, max565, min, max, pixels, block);
+        EncodeDxt1Block3(min565, max565, min, max, pixels, block);
     } else {
-        fn_80068DB0(min565, max565, min, max, pixels, block);
+        EncodeDxt1Block4(min565, max565, min, max, pixels, block);
     }
 }
 
 // 0x8006945C: the whole texture; the source has the order red, green, blue, alpha
-void fn_8006945C(const unsigned char* pixels, int width, int height, unsigned char* blocks) {
+void EncodeDxt1(const unsigned char* pixels, int width, int height, unsigned char* blocks) {
     int blockCountX = width / 4;
     int blockCountY = height / 4;
     int stride = width * 4;
@@ -195,7 +195,7 @@ void fn_8006945C(const unsigned char* pixels, int width, int height, unsigned ch
                 }
                 line += stride;
             }
-            fn_80069288(block, blocks);
+            EncodeDxt1Block(block, blocks);
             blocks += 8;
         }
     }

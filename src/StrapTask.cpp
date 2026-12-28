@@ -70,7 +70,7 @@ void StrapTask::LoopExecute() {
     switch (mState) {
         case STATE_SHOW: {
             bool isEnd = false;
-            if (++mShowTime >= 30 && atn::Pad::instance_->fn_800A5920(atn::Pad::PORT_0, 0)) {
+            if (++mShowTime >= 30 && atn::Pad::instance_->IsAnyKeyOn(atn::Pad::PORT_0, 0)) {
                 isEnd = true;
             }
             if (mShowTime >= 599) {
@@ -100,10 +100,10 @@ void StrapTask::LoopExecute() {
             }
             break;
         case STATE_MESSAGE:
-            if (++mStateTime > 45 && atn::Pad::instance_->fn_800A5920(atn::Pad::PORT_0, 0)) {
+            if (++mStateTime > 45 && atn::Pad::instance_->IsAnyKeyOn(atn::Pad::PORT_0, 0)) {
                 mStateTime = FADE_TIME;
                 mState = STATE_MESSAGE_END;
-                ResetShutdown::instance_->fn_80571560(0);
+                ResetShutdown::instance_->RequestReturnToMenu(0);
             }
             break;
     }
@@ -124,7 +124,7 @@ void StrapTask::Draw() {
         case STATE_MESSAGE_END: {
             alpha = alpha < mStateTime / (float)FADE_TIME ? alpha : mStateTime / (float)FADE_TIME;
             std::vector<std::wstring> lines;
-            fn_800E0000(lines, lbl_8087F1E4->GetText(455), 560.0f, 20.0f, true, 1, 0.0f, 0);
+            WrapTextLines(lines, lbl_8087F1E4->GetText(455), 560.0f, 20.0f, true, 1, 0.0f, 0);
             for (unsigned int i = 0; i < lines.size(); i++) {
                 float width = atn::Font::instance_->GetFontSizeUnicode(20.0f, lines[i].c_str(), true, 1, 0.0f);
                 float x = 0.5f * (640.0f - width);

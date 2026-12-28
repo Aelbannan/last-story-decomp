@@ -20,7 +20,7 @@ int IsLoadingBank(const char* name) {
     return AudioDevice::instance_->IsLoadingBank(name);
 }
 
-int fn_800C3118(const char* name) {
+int IsLoadedBank(const char* name) {
     return AudioDevice::instance_->IsLoadedBank(name);
 }
 
@@ -30,22 +30,22 @@ void ReleaseBank(const char* name) {
     }
 }
 
-void fn_800C317C() {
+void ReleaseBankAll() {
     AudioDevice::instance_->ReleaseBankAll();
 }
 
-int fn_800C3184(const char* name) {
+int LoadExtraBank(const char* name) {
     if (AudioDevice::instance_->HasGroup(name)) {
-        return AudioDevice::instance_->fn_800496C0(name);
+        return AudioDevice::instance_->LoadOneFileSync(name);
     }
     return 0;
 }
 
-int fn_800C31E4() {
-    return AudioDevice::instance_->fn_800498A4();
+int IsLoadingExtraBank() {
+    return AudioDevice::instance_->IsLoadingOneFile();
 }
 
-void fn_800C31EC() {
+void ReleaseExtraBank() {
     AudioDevice::instance_->ReleaseOneFile();
 }
 
@@ -69,7 +69,7 @@ SoundHandle Play(unsigned int sound, float volume, int startOffset, int player) 
         }
         core->mUnkA8 = SoundManager::instance_->GetPlayerParam(player >= 0 ? player : 1);
         core->SetStartOffset(startOffset);
-        core->fn_800C9010(sound);
+        core->StartSound(sound);
         core->SetVolume(volume, 0);
         if (SoundManager::instance_->mSoundFx2DEnabled != 0) {
             core->SetFxSend(1.0f, 1.0f, 1.0f);
@@ -77,11 +77,11 @@ SoundHandle Play(unsigned int sound, float volume, int startOffset, int player) 
             core->SetFxSend(0.0f, 0.0f, 0.0f);
         }
         float level = AudioDevice::instance_->fn_80049E44(core);
-        if (SoundManager::instance_->fn_800D0C1C(core, level) == 0) {
+        if (SoundManager::instance_->CanStart(core, level) == 0) {
             core->mHandle.Stop(0);
             return handle;
         }
-        SoundManager::instance_->fn_800D19FC(core, level);
+        SoundManager::instance_->AddLog(core, level);
         handle.Set(core);
     }
     return handle;
@@ -100,9 +100,9 @@ SoundHandle Play(const char* name, const Vector3& position, float volume, int st
         core->mUnkA8 = SoundManager::instance_->GetPlayerParam(player >= 0 ? player : 1);
         core->SetStartOffset(startOffset);
         if (SoundManager::instance_->m3DSoundEnabled != 0) {
-            core->fn_800C8BA4(name, position);
+            core->StartSound(name, position);
         } else {
-            core->fn_800C8780(name);
+            core->StartSound(name);
         }
         core->SetVolume(volume, 0);
         core->SetFxSend(1.0f, 1.0f, 1.0f);
@@ -110,11 +110,11 @@ SoundHandle Play(const char* name, const Vector3& position, float volume, int st
             core->SetFxSend(0.0f, 0.0f, 0.0f);
         }
         float level = AudioDevice::instance_->fn_80049E44(core);
-        if (SoundManager::instance_->fn_800D0C1C(core, level) == 0) {
+        if (SoundManager::instance_->CanStart(core, level) == 0) {
             core->mHandle.Stop(0);
             return handle;
         }
-        SoundManager::instance_->fn_800D19FC(core, level);
+        SoundManager::instance_->AddLog(core, level);
         handle.Set(core);
     }
     return handle;

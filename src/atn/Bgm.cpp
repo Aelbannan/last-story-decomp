@@ -46,7 +46,7 @@ bool Bgm::fn_8004AFAC(const char* name, const Vector3& position, int startTime) 
     core->mUnkA8 = SoundManager::instance_->GetPlayerParam(mUnk0C);
     core->SetStartOffset(startTime);
     if (SoundManager::instance_->m3DSoundEnabled != 0) {
-        core->fn_800C97F8(name, position);
+        core->PrepareSound(name, position);
     } else {
         core->PrepareSound(name);
     }
@@ -77,7 +77,7 @@ bool Bgm::Start(float volume, int frame) {
     mUnk08.SetVolume(volume, 0);
     mUnk08.SetFxSend(0.0f, 0.0f, 0.0f);
     mUnk08.FadeIn(frame);
-    SoundManager::instance_->fn_800D19FC(mUnk08.GetCore(), 1.0f);
+    SoundManager::instance_->AddLog(mUnk08.GetCore(), 1.0f);
     return true;
 }
 

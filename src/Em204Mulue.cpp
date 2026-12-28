@@ -242,7 +242,7 @@ bool Em204Mulue::Query() {
         mRightLegCapsule.SetOwner(this);
         mTailCapsule.SetFlags(3);
         mTailCapsule.SetOwner(this);
-        fn_802A7970();
+        UpdatePartsColli();
         mTacklePoint.clear();
         if (mParamFile.GetBuffer() != 0 && GameTask::instance_ != 0 && GameTask::instance_->mScene != 0) {
             atn::Csv csv(mParamFile.GetBuffer(), mParamFile.GetSize());
@@ -358,10 +358,10 @@ void Em204Mulue::LoopExecute() {
     } else if (mTarget != 0) {
         switch (mActionMode) {
             case 7:
-                fn_802A820C();
+                UpdateTackle();
                 break;
             case 8:
-                fn_802A8718();
+                UpdateBackTackle();
                 break;
             case 9:
                 if (fn_80158BB4()) {
@@ -374,7 +374,7 @@ void Em204Mulue::LoopExecute() {
                 }
                 break;
             case 10:
-                fn_802A8BBC();
+                UpdateCatch();
                 break;
             case 20:
                 if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
@@ -388,25 +388,25 @@ void Em204Mulue::LoopExecute() {
                 UpdateRelease();
                 break;
             case 12:
-                fn_802A91D0();
+                UpdateDrain();
                 break;
             case 13:
-                fn_802A94C8();
+                UpdateThrow();
                 break;
             case 14:
-                fn_802A97C8();
+                UpdatePress();
                 break;
             case 15:
                 if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
                     switch (mAfterSpinAction) {
                         case 0:
-                            fn_802AB794(2);
+                            StartSpinBack(2);
                             break;
                         case 2:
                             StartSpinTackle();
                             break;
                         default:
-                            fn_802AB5E8();
+                            StartSpin();
                             break;
                     }
                 }
@@ -420,15 +420,15 @@ void Em204Mulue::LoopExecute() {
                     }
                 }
                 if (mStaggerHitCount > 0 && mActionTimer <= 35.0f) {
-                    fn_802A9ADC(mActionTimer % 10 == 5, mStaggerHitCount >= 1);
+                    ShootStings(mActionTimer % 10 == 5, mStaggerHitCount >= 1);
                 }
                 break;
             case 18:
-                fn_802AA1B8();
+                UpdateSpinTackle();
                 break;
             case 19:
                 if (mModel.GetMotionFrame(0) >= 15.0f) {
-                    fn_802AB97C();
+                    StartStagger();
                 }
                 break;
             case 21:
@@ -486,7 +486,7 @@ void Em204Mulue::LoopExecute() {
                 }
                 break;
             case 16:
-                fn_802AA534();
+                UpdateSpinBack();
                 break;
             case 27:
                 vfunc57();
@@ -499,7 +499,7 @@ void Em204Mulue::LoopExecute() {
     mAfterSpinTimer++;
     fn_8014C540();
     Update();
-    fn_802A7970();
+    UpdatePartsColli();
     if (mActionMode == 11 || mActionMode == 12 || mActionMode == 13) {
         atn::Matrix3x4 matrix(*mModel.GetNodeMatrix("catchpoint"));
         atn::Vector3 position = matrix.GetTranslation();
@@ -522,7 +522,7 @@ void Em204Mulue::LoopExecute() {
                 GameUI::instance_->mButtonRHelp = help;
             }
             if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
-                player->fn_8016BEDC(this, atn::Vector3(0.0f, 24.0f, -20.0f));
+                player->StartThrustControl(this, atn::Vector3(0.0f, 24.0f, -20.0f));
                 mUnk14B4 = player;
                 StartThrust();
                 atn::SE::Play("SE_UICOM_011", 1.0f, 0, -1);
@@ -558,7 +558,7 @@ void Em204Mulue::Damaged(AttackInfo& info, int a) {
     if (info.mSkill != 0 && info.mSkill->mId == 204) {
         info.mUnk50 |= 0x80;
     }
-    fn_80151448(info);
+    ApplyDamage(info);
     DamagedSub(info);
     if (info.mSkill != 0 && info.mSkill->mId == 204) {
         info.mUnk94 |= 0x80;
@@ -594,13 +594,13 @@ void Em204Mulue::DamagedSub(AttackInfo& info) {
         }
     }
     if ((mStatus.mCondition & 0x20) == 0x20) {
-        fn_802ABF6C();
+        StartDeath();
     }
 }
 
 void Em204Mulue::StartGuarded(int a) {}
 
-void Em204Mulue::fn_802A711C() {
+void Em204Mulue::UpdateMove() {
     atn::Vector3 rotation = mRotation;
     float distance = 0.0f;
     float moveRate = 1.0f;
@@ -624,7 +624,7 @@ void Em204Mulue::fn_802A711C() {
     atn::ColliList::GetInstance()->UpdateActives();
 }
 
-void Em204Mulue::fn_802A74A4() {
+void Em204Mulue::SelectAction() {
     if (mTarget == 0) {
         return;
     }
@@ -632,7 +632,7 @@ void Em204Mulue::fn_802A74A4() {
     if (move.GetLength() >= mMoveDistMax) {
         mAttackType = 6;
         mAfterSpinTimer = 0;
-        fn_802AC0E0();
+        StartSelectedAction();
     } else {
         atn::Vector3 target(mTarget->GetPosition());
         atn::Vector3 difference = target - mPosition;
@@ -668,11 +668,11 @@ void Em204Mulue::fn_802A74A4() {
             mAttackType = 6;
             mAfterSpinTimer = 0;
         }
-        fn_802AC0E0();
+        StartSelectedAction();
     }
 }
 
-void Em204Mulue::fn_802A7970() {
+void Em204Mulue::UpdatePartsColli() {
     mColliSphere.mRadius = mCollisionRadius;
     mColliSphere.mCenter = mPosition + mColliOffset;
     mColliSphere.mCenter.y += mColliSphere.mRadius;
@@ -747,13 +747,13 @@ void Em204Mulue::Move() {
             MoveToChara(mTarget, -1.0f, 0);
             break;
     }
-    fn_802A711C();
+    UpdateMove();
     atn::Vector3 center = GetCapsuleCenter();
-    SpecialEnemyBase::fn_805A507C(center, GetFront(), 100, 1.2f * mCollisionRadius, (float)M_PI);
-    fn_802A74A4();
+    SpecialEnemyBase::DamageGimmicks(center, GetFront(), 100, 1.2f * mCollisionRadius, (float)M_PI);
+    SelectAction();
 }
 
-void Em204Mulue::fn_802A820C() {
+void Em204Mulue::UpdateTackle() {
     if (mActionState == 0) {
         if (mTurnFrame < 0.0f) {
             mActionState = 1;
@@ -786,7 +786,7 @@ void Em204Mulue::fn_802A820C() {
     }
 }
 
-void Em204Mulue::fn_802A8718() {
+void Em204Mulue::UpdateBackTackle() {
     if (mActionState == 0) {
         if (mTurnFrame < 0.0f) {
             mActionState = 1;
@@ -817,7 +817,7 @@ void Em204Mulue::fn_802A8718() {
     }
 }
 
-void Em204Mulue::fn_802A8BBC() {
+void Em204Mulue::UpdateCatch() {
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
         CharaTask* target = 0;
         float minimum = 1.0e16f;
@@ -849,9 +849,9 @@ void Em204Mulue::fn_802A8BBC() {
         if (target != 0) {
             if ((target->mStatus.mCondition & 0x80) == 0x80) {
                 target->mStatus.ClearCondition(0x80);
-                target->fn_80166A54();
+                target->StartRestoreParalyzed();
             }
-            target->fn_801595BC(&mCatchMatrix, 20, -1, -1);
+            target->StartCaught(&mCatchMatrix, 20, -1, -1);
             mCaughtPlayer = target;
             mTarget = target;
             mActionTimer = 0;
@@ -881,7 +881,7 @@ void Em204Mulue::fn_802A8BBC() {
     }
 }
 
-void Em204Mulue::fn_802A91D0() {
+void Em204Mulue::UpdateDrain() {
     if (mActionTimer > 160) {
         mActionTimer = 0;
         mActionMode = 13;
@@ -907,7 +907,7 @@ void Em204Mulue::fn_802A91D0() {
     UpdateRelease();
 }
 
-void Em204Mulue::fn_802A94C8() {
+void Em204Mulue::UpdateThrow() {
     if (fn_80158BB4()) {
         ResetAction();
     }
@@ -932,12 +932,12 @@ void Em204Mulue::fn_802A94C8() {
             entry.mPosition += entry.mNormal;
             mCaughtPlayer->SetPosition(entry.mPosition);
         }
-        mCaughtPlayer->fn_8015A46C(direction);
+        mCaughtPlayer->StartKnockdownDirection(direction);
         mCaughtPlayer = 0;
     }
 }
 
-void Em204Mulue::fn_802A97C8() {
+void Em204Mulue::UpdatePress() {
     if (mActionState == 0) {
         if (mActionTimer > 60) {
             StartMotion(3, 1, 1.0f);
@@ -965,7 +965,7 @@ void Em204Mulue::fn_802A97C8() {
     }
 }
 
-void Em204Mulue::fn_802A9ADC(int aimed, int arg) {
+void Em204Mulue::ShootStings(int aimed, int arg) {
     if (mStingID == 0) {
         return;
     }
@@ -988,7 +988,7 @@ void Em204Mulue::fn_802A9ADC(int aimed, int arg) {
             }
             atn::Vector3 playerPosition = player->GetModel()->GetNodeMatrix("hips")->GetTranslation();
             atn::Vector3 direction = (playerPosition - position).GetNormalize();
-            Bullet* bullet = BattleTask::instance_->fn_801010A0();
+            Bullet* bullet = BattleTask::instance_->GetFreeBullet();
             if (bullet == 0) {
                 break;
             }
@@ -1001,7 +1001,7 @@ void Em204Mulue::fn_802A9ADC(int aimed, int arg) {
         }
     } else {
         for (int i = 0; i < mStingID->mEffect.mBulletNum; i++) {
-            Bullet* bullet = BattleTask::instance_->fn_801010A0();
+            Bullet* bullet = BattleTask::instance_->GetFreeBullet();
             if (bullet == 0) {
                 break;
             }
@@ -1033,7 +1033,7 @@ void Em204Mulue::fn_802A9ADC(int aimed, int arg) {
     }
 }
 
-void Em204Mulue::fn_802AA1B8() {
+void Em204Mulue::UpdateSpinTackle() {
     atn::Vector3 difference = mGoalPosition - mPosition;
     float distance = difference.GetLength();
     if (difference.GetSquareLength() < 25.0f) {
@@ -1072,7 +1072,7 @@ void Em204Mulue::fn_802AA1B8() {
     mSpinSound.SetPosition(mPosition);
 }
 
-void Em204Mulue::fn_802AA534() {
+void Em204Mulue::UpdateSpinBack() {
     atn::Vector3 difference = mHomePosition - mPosition;
     float distance = difference.GetLength();
     if (difference.GetSquareLength() < 100.0f) {
@@ -1097,7 +1097,7 @@ void Em204Mulue::fn_802AA534() {
         BattleTask::Order()->Explode(this, db::GetSkill(1205), 1000, position, mRotation, 0.0f, 0, 30, -1, -1, 1.0f);
     }
     if (mStaggerHitCount > 0 && mActionTimer <= 35.0f) {
-        fn_802A9ADC(mActionTimer % 10 == 5, mStaggerHitCount >= 1);
+        ShootStings(mActionTimer % 10 == 5, mStaggerHitCount >= 1);
     }
     mSpinSound.SetPosition(mPosition);
 }
@@ -1148,7 +1148,7 @@ void Em204Mulue::vfunc57() {
     }
 }
 
-void Em204Mulue::fn_802AABD8() {
+void Em204Mulue::StartTackle() {
     mActionTimer = 0;
     mActionMode = 7;
     SetControlMode(3);
@@ -1167,7 +1167,7 @@ void Em204Mulue::fn_802AABD8() {
     }
 }
 
-void Em204Mulue::fn_802AAF2C() {
+void Em204Mulue::StartBackTackle() {
     mActionTimer = 0;
     mActionMode = 8;
     SetControlMode(3);
@@ -1186,7 +1186,7 @@ void Em204Mulue::fn_802AAF2C() {
     }
 }
 
-void Em204Mulue::fn_802AB280() {
+void Em204Mulue::StartBite() {
     mActionTimer = 0;
     mActionMode = 9;
     SetControlMode(6);
@@ -1197,7 +1197,7 @@ void Em204Mulue::fn_802AB280() {
     atn::ColliList::GetInstance()->UpdateActives();
 }
 
-void Em204Mulue::fn_802AB354() {
+void Em204Mulue::StartCatch() {
     mActionTimer = 0;
     mActionMode = 10;
     SetControlMode(6);
@@ -1210,7 +1210,7 @@ void Em204Mulue::fn_802AB354() {
     BattleTask::instance_->AddLogMessage(text);
 }
 
-void Em204Mulue::fn_802AB42C() {
+void Em204Mulue::StartPress() {
     mActionTimer = 0;
     mActionMode = 14;
     SetControlMode(6);
@@ -1224,7 +1224,7 @@ void Em204Mulue::fn_802AB42C() {
     BattleTask::instance_->AddLogMessage(text);
 }
 
-void Em204Mulue::fn_802AB510(int next) {
+void Em204Mulue::StartBeforeSpin(int next) {
     mActionTimer = 0;
     mActionMode = 15;
     SetControlMode(6);
@@ -1235,7 +1235,7 @@ void Em204Mulue::fn_802AB510(int next) {
     mAfterSpinAction = next;
 }
 
-void Em204Mulue::fn_802AB5E8() {
+void Em204Mulue::StartSpin() {
     mActionTimer = 0;
     mActionMode = 17;
     SetControlMode(6);
@@ -1256,7 +1256,7 @@ void Em204Mulue::fn_802AB5E8() {
     }
 }
 
-void Em204Mulue::fn_802AB794(int arg) {
+void Em204Mulue::StartSpinBack(int arg) {
     mActionTimer = 0;
     mActionMode = 16;
     SetControlMode(6);
@@ -1280,7 +1280,7 @@ void Em204Mulue::fn_802AB794(int arg) {
     mUnk15E0 = 0;
 }
 
-void Em204Mulue::fn_802AB97C() {
+void Em204Mulue::StartStagger() {
     mActionTimer = 0;
     mActionMode = 21;
     SetControlMode(6);
@@ -1315,7 +1315,7 @@ void Em204Mulue::fn_802AB97C() {
     SetCapsuleEnable(1);
 }
 
-void Em204Mulue::fn_802ABC50(int arg) {
+void Em204Mulue::StartTurn(int arg) {
     mActionTimer = 0;
     mActionMode = 26;
     SetControlMode(6);
@@ -1332,7 +1332,7 @@ void Em204Mulue::fn_802ABC50(int arg) {
     }
 }
 
-void Em204Mulue::fn_802ABF6C() {
+void Em204Mulue::StartDeath() {
     int motionNo = 46;
     mActionTimer = 0;
     if (mActionMode == 24) {
@@ -1353,7 +1353,7 @@ void Em204Mulue::fn_802ABF6C() {
     AddDefeatExp();
 }
 
-void Em204Mulue::fn_802AC0E0() {
+void Em204Mulue::StartSelectedAction() {
     atn::Vector3 target(mTarget->GetPosition());
     atn::Vector3 difference = target - mPosition;
     float distance = difference.GetLength();
@@ -1367,51 +1367,51 @@ void Em204Mulue::fn_802AC0E0() {
         case 1:
             if (distance < 40.0f) {
                 if (front) {
-                    fn_802AB280();
+                    StartBite();
                     mAttackCount++;
                 } else {
-                    fn_802ABC50(1);
+                    StartTurn(1);
                 }
             }
             break;
         case 2:
             if (distance < 80.0f) {
                 if (front) {
-                    fn_802AB354();
+                    StartCatch();
                     mAttackCount++;
                 } else {
-                    fn_802ABC50(1);
+                    StartTurn(1);
                 }
             }
             break;
         case 3:
             if (distance < 70.0f) {
                 if (front) {
-                    fn_802AB42C();
+                    StartPress();
                     mAttackCount++;
                 } else {
-                    fn_802ABC50(1);
+                    StartTurn(1);
                 }
             }
             break;
         case 7:
-            fn_802AB510(1);
+            StartBeforeSpin(1);
             break;
         case 4:
-            fn_802AABD8();
+            StartTackle();
             break;
         case 5:
-            fn_802AAF2C();
+            StartBackTackle();
             break;
         case 6:
             if (mStatus.mHP / mStatus.mBaseParam.mMaxHP < mSpinTackleHpRate && mSpinTackleCount < mSpinTackleMax &&
                 mSpinCountSinceTackle >= mSpinTackleInterval) {
-                fn_802AB510(2);
+                StartBeforeSpin(2);
                 mSpinCountSinceTackle = 0;
                 mSpinTackleCount++;
             } else {
                 mSpinCountSinceTackle++;
-                fn_802AB510(0);
+                StartBeforeSpin(0);
             }
             break;
     }

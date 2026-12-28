@@ -23,7 +23,7 @@ public:
     Sound3dEngine();  // 0x800CAD9C
     virtual ~Sound3dEngine();
 
-    float fn_800CB1F4(AudioDevice* device, SoundCore* core);  // 0x800CB1F4: volume by the distance
+    float CalcVolume(AudioDevice* device, SoundCore* core);  // 0x800CB1F4, name descriptive: volume by the distance
 
 protected:
     // 0x800CAE64
@@ -35,9 +35,9 @@ private:
     typedef void (Sound3dEngine::*VolumeFunction)(const Sound3dParam& param, const Vector3& position, float* volume);
     static const VolumeFunction sVolumeFunctions[];  // 0x80734188, the name is descriptive
 
-    void fn_800CB09C(const Sound3dParam& param, const Vector3& position, float* volume);  // 0x800CB09C: no change
-    void fn_800CB0A0(const Sound3dParam& param, const Vector3& position, float* volume);  // 0x800CB0A0: by the distance
-    void fn_800CB14C(const Sound3dParam& param, const Vector3& position, float* volume);  // 0x800CB14C: both
+    void CalcVolumeNone(const Sound3dParam& param, const Vector3& position, float* volume);  // 0x800CB09C, name descriptive: no change
+    void CalcVolumeDistance(const Sound3dParam& param, const Vector3& position, float* volume);  // 0x800CB0A0, name descriptive: by the distance
+    void CalcVolumeBoth(const Sound3dParam& param, const Vector3& position, float* volume);  // 0x800CB14C, name descriptive: both
 
     const nw4r::snd::Sound3DManager* mManager;    // +0x14
     const nw4r::snd::Sound3DListener* mListener;  // +0x18: used by the last update

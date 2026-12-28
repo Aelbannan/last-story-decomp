@@ -31,8 +31,8 @@ static const unsigned int sLeftFootCrc = atn::crc32("leftfoot");
 static const unsigned int sRightFootCrc = atn::crc32("rightfoot");
 static const unsigned int sWeaponCrcs[] = {atn::crc32("$weapon")};
 
-// The name is unknown: index of a name, -1 if there is none.
-int fn_8011FF78(const char* name, const char* const* names, int num) {
+// The name is descriptive: index of a name, -1 if there is none.
+int FindNameIndex(const char* name, const char* const* names, int num) {  // 0x8011FF78
     for (int i = 0; i < num; i++) {
         if (strcmp(name, names[i]) == 0) {
             return i;
@@ -43,7 +43,7 @@ int fn_8011FF78(const char* name, const char* const* names, int num) {
 
 namespace atn {
 
-void fn_8011FFF8(MotionCommandData* sub, char* buffer, unsigned int size) {
+void ReadMotionCommands(MotionCommandData* sub, char* buffer, unsigned int size) {
     Csv csv(buffer, size);
     int no;
     const char* name;
@@ -78,8 +78,8 @@ void fn_8011FFF8(MotionCommandData* sub, char* buffer, unsigned int size) {
         command.mByMotion = byMotion;
         command.mNameCrc = crc32(name);
         command.mFrame = ::atoi(csv.GetNextCell());
-        command.mType = fn_8011FF78(csv.GetNextCell(), sTypeNames, 8);
-        command.mPlace = fn_8011FF78(csv.GetNextCell(), sPlaceNames, 3);
+        command.mType = FindNameIndex(csv.GetNextCell(), sTypeNames, 8);
+        command.mPlace = FindNameIndex(csv.GetNextCell(), sPlaceNames, 3);
         const char* fileName = csv.GetNextCell();
         switch (command.mType) {
         case MotionCommandData::TYPE_EFF:
@@ -394,7 +394,7 @@ int CharaMotionCommand::fn_8012133C(const atn::MotionCommandData* data, int* fou
                         }
                     }
                     if (command.mUnk30 != 0) {
-                        handle.fn_800CB6B0(command.mUnk30, 1);
+                        handle.SetSound3d(command.mUnk30, 1);
                     }
                     if (command.mType == atn::MotionCommandData::TYPE_SE_LOOP) {
                         mUnk28 = handle;

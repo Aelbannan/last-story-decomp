@@ -25,16 +25,16 @@ public:
     virtual void StartGuarded(int a);               // slot 29 0x80271074
     virtual void vfunc57();                         // slot 57 0x80271654
 
-    void fn_80270B8C();                            // moves the spider
-    void fn_80271104();                            // mode 10, needle
+    void UpdateMove();                             // 0x80270B8C, name descriptive: moves the spider
+    void UpdateNeedle();                           // 0x80271104, name descriptive: mode 10, needle
     static void GetPartyCenter(atn::Vector3& position);
-    void fn_802714B0();                            // mode 11, turn
-    void fn_8027179C(CharaTask* target);           // starts mode 6
-    void fn_80271AA4(CharaTask* target);           // starts mode 8
-    void fn_80271DAC(CharaTask* target);           // starts mode 10
-    void fn_802721A0();                            // starts mode 12, moves to a point
-    int fn_8027232C(CharaTask* target, int mode);  // starts mode 11 unless the target is in front; returns whether
-    void fn_80272660();                            // starts mode 2, dead
+    void UpdateTurn();                             // 0x802714B0, name descriptive: mode 11, turn
+    void StartAction6(CharaTask* target);          // 0x8027179C, name descriptive: starts mode 6
+    void StartAction8(CharaTask* target);          // 0x80271AA4, name descriptive: starts mode 8
+    void StartNeedle(CharaTask* target);           // 0x80271DAC, name descriptive: starts mode 10
+    void StartMoveToPoint();                       // 0x802721A0, name descriptive: starts mode 12, moves to a point
+    int StartTurn(CharaTask* target, int mode);    // 0x8027232C, name descriptive: starts mode 11 unless the target is in front; returns whether
+    void StartDeath();                             // 0x80272660, name descriptive: starts mode 2, dead
 
     // Always inlined; the names are descriptive.
     float GetDistance(const CharaTask* target) const;

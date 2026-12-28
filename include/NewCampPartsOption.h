@@ -136,15 +136,15 @@ public:
     virtual void VFunc16();                            // slot 16, 0x8052624C
     virtual int VFunc17();                             // slot 17, 0x80522878
 
-    void fn_8052293C();                         // 0x8052293C: reads the names of the commands
-    void fn_80522DDC();                         // 0x80522DDC: exchanges the names of exchanged commands
+    void ReadCommandNames();                    // 0x8052293C, name descriptive: reads the names of the commands
+    void ExchangeCommandNames();                // 0x80522DDC, name descriptive: exchanges the names of exchanged commands
     void SetCommandNames(int setting);          // inlined in 0x805233FC, the name is descriptive
-    void fn_805251D0();                         // 0x805251D0: stores the settings in the SetConfig
-    void fn_8052549C();                         // 0x8052549C: reads the settings from the SetConfig
+    void SaveSettings();                        // 0x805251D0, name descriptive: stores the settings in the SetConfig
+    void LoadSettings();                        // 0x8052549C, name descriptive: reads the settings from the SetConfig
     void SetState(int state, int isLast);       // 0x805256C8, isLast puts the cursor on the last item
-    void fn_80525804();                         // 0x80525804: STATE_PAGE
-    void fn_80525A0C(int num, int first);       // 0x80525A0C: moves through the items of a page and changes them
-    void fn_80525F0C();                         // 0x80525F0C: STATE_COMMAND
+    void UpdatePage();                          // 0x80525804, name descriptive: STATE_PAGE
+    void UpdateItems(int num, int first);       // 0x80525A0C, name descriptive: moves through the items of a page and changes them
+    void UpdateCommand();                       // 0x80525F0C, name descriptive: STATE_COMMAND
     void UpdateDefault();                       // STATE_DEFAULT; inlined in 0x80524E84, the name is descriptive
     void CheckDefault();                        // asks for the defaults; inlined in 0x80524E84, the name is descriptive
 

@@ -36,8 +36,8 @@ void DrawTriangle(const Vector3& point0, const Vector3& point1, const Vector3& p
     DrawHelper::instance_->DrawLine(point2, point0, 0.0f, color.ToArgb());
 }
 
-// Makes a depth map of half the size: the smallest depth of four cells. The name is unknown.
-static void fn_800B3978(float* destination, const float* source, int width, int height) {
+// Makes a depth map of half the size: the smallest depth of four cells. The name is descriptive.
+static void HalveDepth(float* destination, const float* source, int width, int height) {  // 0x800B3978
     int halfWidth = width / 2;
     int halfHeight = height / 2;
     for (int y = 0; y < halfHeight; y++) {
@@ -82,9 +82,9 @@ void LayerOcclusionCPU::vfunc3(RenderNode* list) {
             chunk = model->mLod[0].mHandle.fn_80476194();
             tree = model->mLod[0].mHandle.fn_804761B0();
             if (chunk != 0) {
-                fn_800B4694(model, chunk);
+                DrawChunk(model, chunk);
             } else if (tree != 0) {
-                fn_800B448C(tree, &RenderManager::instance_->mCamera.GetFrustum(), 0);
+                DrawTree(tree, &RenderManager::instance_->mCamera.GetFrustum(), 0);
             }
             mUnk2C = 1;
         }
@@ -114,7 +114,7 @@ void LayerOcclusionCPU::vfunc5() {
 
 void LayerOcclusionCPU::vfunc6() {
     for (int i = 0; i < 4; i++) {
-        fn_800B3978(mDepth[i + 1], mDepth[i], 32 >> i, 32 >> i);
+        HalveDepth(mDepth[i + 1], mDepth[i], 32 >> i, 32 >> i);
     }
     GraphicsDevice::instance_->ResetViewport();
 
@@ -142,7 +142,7 @@ void LayerOcclusionCPU::vfunc6() {
                 *row++ = brightness;
             }
         }
-        fn_800C0D4C(pixels, GX_TF_I8, 32, 32);
+        EncodeTexture(pixels, GX_TF_I8, 32, 32);
         DrawHelper::instance_->DrawD2(16.0f, 32.0f, 0.0f, 128.0f, 128.0f, 0xFFFFFFFF, &texture, false);
     }
 }
@@ -153,7 +153,7 @@ static float sZeroOne[2] = {0.0f, 1.0f};
 // Cuts off the part of a convex polygon that is on the outer side of the plane; numOut gets the number of the points
 // that are left. The name is unknown. An asm function: it calculates with paired singles, keeps the results of two
 // compares in cr0 and cr1 and moves one to the other (mcrf), which no C++ makes.
-asm static void fn_800B4390(register const Plane2& plane, register const Vector3* points, register int count,
+asm static void ClipPolygon(register const Plane2& plane, register const Vector3* points, register int count,
                             register Vector3* out, register int* numOut) {
     nofralloc
     stwu r1, -0x10(r1)
@@ -228,26 +228,26 @@ done:
     blr
 }
 
-void LayerOcclusionCPU::fn_800B448C(const OccluderTree* tree, const Frustum* frustum, int nodeNo) {
+void LayerOcclusionCPU::DrawTree(const OccluderTree* tree, const Frustum* frustum, int nodeNo) {
     const OccluderTree::Node* node = &tree->mNodes[nodeNo];
-    int visible = frustum->fn_800500FC(node->mBox);
+    int visible = frustum->TestBox(node->mBox);
     if (visible == 2) {
-        fn_800B47AC(&tree->mIndices[node->mStart * 3], node->mCount * 3,
-                    tree->mFraction == -1 ? VertexFormat::TYPE_F32 : VertexFormat::TYPE_S16, tree->mFraction,
-                    tree->mPositions, 0, 0);
+        DrawTriangles(&tree->mIndices[node->mStart * 3], node->mCount * 3,
+                      tree->mFraction == -1 ? VertexFormat::TYPE_F32 : VertexFormat::TYPE_S16, tree->mFraction,
+                      tree->mPositions, 0, 0);
     } else if (visible == 1) {
-        fn_800B47AC(&tree->mIndices[node->mOwnStart * 3], node->mOwnCount * 3,
-                    tree->mFraction == -1 ? VertexFormat::TYPE_F32 : VertexFormat::TYPE_S16, tree->mFraction,
-                    tree->mPositions, 1, 0);
+        DrawTriangles(&tree->mIndices[node->mOwnStart * 3], node->mOwnCount * 3,
+                      tree->mFraction == -1 ? VertexFormat::TYPE_F32 : VertexFormat::TYPE_S16, tree->mFraction,
+                      tree->mPositions, 1, 0);
         for (int i = 0; i < 4; i++) {
             if (node->mChildren[i] != -1) {
-                fn_800B448C(tree, frustum, node->mChildren[i]);
+                DrawTree(tree, frustum, node->mChildren[i]);
             }
         }
     }
 }
 
-void LayerOcclusionCPU::fn_800B4694(const ModelBase* model, const OccluderChunk* chunk) {
+void LayerOcclusionCPU::DrawChunk(const ModelBase* model, const OccluderChunk* chunk) {
     for (int i = 0; i < chunk->mPartCount; i++) {
         const OccluderChunk::Part* part = chunk->mParts[i];
         Matrix3x4 matrix = *(part->mNodeNo < 0 ? 0 : &model->mPose.mNodeMtx[part->mNodeNo]);
@@ -259,7 +259,7 @@ void LayerOcclusionCPU::fn_800B4694(const ModelBase* model, const OccluderChunk*
         const unsigned char* positions = mesh->mPositions;
         int type = format->mType;
         int fraction = format->mFraction;
-        fn_800B47AC(indices, count, type, fraction, positions, 1, isIdentity ? 0 : &matrix);
+        DrawTriangles(indices, count, type, fraction, positions, 1, isIdentity ? 0 : &matrix);
     }
 }
 
@@ -289,8 +289,8 @@ static inline float GetFacing(const Vector3& point0, const Vector3& point1, cons
     return normal.Dot(view);
 }
 
-void LayerOcclusionCPU::fn_800B47AC(const unsigned short* indices, int count, int type, int fraction,
-                                    const unsigned char* vertices, int isClipped, const Matrix3x4* matrix) {
+void LayerOcclusionCPU::DrawTriangles(const unsigned short* indices, int count, int type, int fraction,
+                                      const unsigned char* vertices, int isClipped, const Matrix3x4* matrix) {
     // Both polygons and the spans are in the locked cache.
     Vector3* points[2];
     points[0] = (Vector3*)0xE0000000;
@@ -346,7 +346,7 @@ void LayerOcclusionCPU::fn_800B47AC(const unsigned short* indices, int count, in
         if (isClipped != 0) {
             for (int j = 0; j < 6 && pointCount >= 3; j++) {
                 int num = 0;
-                fn_800B4390(camera.mFrustum.mWorldPlanes[j], points[j % 2], pointCount, points[(j + 1) % 2],
+                ClipPolygon(camera.mFrustum.mWorldPlanes[j], points[j % 2], pointCount, points[(j + 1) % 2],
                             &num);
                 pointCount = num;
             }
@@ -383,11 +383,11 @@ void LayerOcclusionCPU::fn_800B47AC(const unsigned short* indices, int count, in
                 sCachedPoints[slot2] = points[0][2];
             }
         }
-        fn_800B5528(points[0], pointCount);
+        DrawPolygon(points[0], pointCount);
     }
 }
 
-void LayerOcclusionCPU::fn_800B543C(int x0, int y0, int x1, int y1, int isStart, int offset) {
+void LayerOcclusionCPU::AddEdge(int x0, int y0, int x1, int y1, int isStart, int offset) {
     int width = x1 - x0;
     int height = y1 - y0;
     if (height == 0) {
@@ -420,8 +420,8 @@ static inline float FastMax(register float a, register float b) {
 }
 
 // The steps are those of the well-known FillConvexPolygon in Michael Abrash's Graphics Programming Black Book, and
-// fn_800B543C is like its ScanEdge. The order of the variables follows that listing and fits the registers.
-void LayerOcclusionCPU::fn_800B5528(const Vector3* points, int count) {
+// AddEdge is like its ScanEdge. The order of the variables follows that listing and fits the registers.
+void LayerOcclusionCPU::DrawPolygon(const Vector3* points, int count) {
     struct Cell {
         int x;
         int y;
@@ -508,7 +508,7 @@ void LayerOcclusionCPU::fn_800B5528(const Vector3* points, int count) {
     do {
         previousIndex = left;
         left = (left + leftEdgeDir + count) % count;
-        fn_800B543C(cells[previousIndex].x, cells[previousIndex].y, cells[left].x, cells[left].y, 1, skipFirst);
+        AddEdge(cells[previousIndex].x, cells[previousIndex].y, cells[left].x, cells[left].y, 1, skipFirst);
         skipFirst = 0;
     } while (left != maxIndex);
 
@@ -517,8 +517,8 @@ void LayerOcclusionCPU::fn_800B5528(const Vector3* points, int count) {
     do {
         previousIndex = right;
         right = (right + rightEdgeDir + count) % count;
-        fn_800B543C(cells[previousIndex].x - 1, cells[previousIndex].y, cells[right].x - 1, cells[right].y, 0,
-                    skipFirst);
+        AddEdge(cells[previousIndex].x - 1, cells[previousIndex].y, cells[right].x - 1, cells[right].y, 0,
+                skipFirst);
         skipFirst = 0;
     } while (right != maxIndex);
 
@@ -539,20 +539,20 @@ void LayerOcclusionCPU::fn_800B5528(const Vector3* points, int count) {
     }
 }
 
-int LayerOcclusionCPU::fn_800B5994(const AABB& box) {
+int LayerOcclusionCPU::IsHidden(const AABB& box) {
     if (mUnk2C == 0) {
         return 0;
     }
-    AABB view = box.fn_8008F5F8(RenderManager::instance_->mCamera.mViewMtx);
+    AABB view = box.GetTransformed(RenderManager::instance_->mCamera.mViewMtx);
     if (view.mMin.z < -RenderManager::instance_->mCamera.GetFarClip() ||
         view.mMax.z > -RenderManager::instance_->mCamera.GetNearClip()) {
         if (RenderConfig::instance_->mOcclusionDebug != 0) {
-            box.fn_8006FE08(0xFFFFFFFF);
+            box.DrawEdges(0xFFFFFFFF);
         }
         return 0;
     }
 
-    AABB screen = view.fn_800704DC();
+    AABB screen = view.ProjectViewToScreen();
     float screenWidth = GraphicsDevice::instance_->mWidth;
     float screenHeight = GraphicsDevice::instance_->mHeight;
     screen.mMin.x = Clamp(screen.mMin.x, 0.0f, screenWidth);
@@ -578,16 +578,16 @@ int LayerOcclusionCPU::fn_800B5994(const AABB& box) {
     int y1 = Clamp((int)ceilf(screen.mMax.y * scaleY), 0, 31);
     if (x1 - x0 >= 31 || y1 - y0 >= 31) {
         if (RenderConfig::instance_->mOcclusionDebug3D != 0) {
-            box.fn_8006FE08(0xFF0000FF);
+            box.DrawEdges(0xFF0000FF);
         }
         return 0;
     }
-    if (fn_800B64DC(x0, y0, x1, y1, 4, screen.mMin.z)) {
+    if (IsRectHidden(x0, y0, x1, y1, 4, screen.mMin.z)) {
         if (RenderConfig::instance_->mOcclusionDebug != 0) {
             DrawHelper::instance_->DrawD2LineRect(screen.mMin.x, screen.mMin.y, 0.0f, width, height, 0xFFFF0000);
         }
         if (RenderConfig::instance_->mOcclusionDebug3D != 0) {
-            box.fn_8006FE08(0xFF00FFFF);
+            box.DrawEdges(0xFF00FFFF);
         }
         return 1;
     }
@@ -595,13 +595,13 @@ int LayerOcclusionCPU::fn_800B5994(const AABB& box) {
         DrawHelper::instance_->DrawD2LineRect(screen.mMin.x, screen.mMin.y, 0.0f, width, height, 0xFF7F7F7F);
     }
     if (RenderConfig::instance_->mOcclusionDebug3D != 0) {
-        box.fn_8006FE08(0xFF00FF00);
+        box.DrawEdges(0xFF00FF00);
     }
     return 0;
 }
 
-float LayerOcclusionCPU::fn_800B6218(const AABB& box) {
-    AABB screen = box.fn_8006FEBC();
+float LayerOcclusionCPU::GetHiddenRate(const AABB& box) {
+    AABB screen = box.ProjectWorldToScreen();
     float screenWidth = GraphicsDevice::instance_->mWidth;
     float screenHeight = GraphicsDevice::instance_->mHeight;
     screen.mMin.x = Clamp(screen.mMin.x, 0.0f, screenWidth);
@@ -614,10 +614,10 @@ float LayerOcclusionCPU::fn_800B6218(const AABB& box) {
     int y0 = Clamp((int)floorf(screen.mMin.y * scaleY), 0, 31);
     int x1 = Clamp((int)ceilf(screen.mMax.x * scaleX), 0, 31);
     int y1 = Clamp((int)ceilf(screen.mMax.y * scaleY), 0, 31);
-    return fn_800B65B4(x0, y0, x1, y1, screen.mMin.z);
+    return GetRectHiddenRate(x0, y0, x1, y1, screen.mMin.z);
 }
 
-int LayerOcclusionCPU::fn_800B64DC(int x0, int y0, int x1, int y1, int level, float depth) {
+int LayerOcclusionCPU::IsRectHidden(int x0, int y0, int x1, int y1, int level, float depth) {
     int left = x0 >> level;
     int right = x1 >> level;
     int bottom = y1 >> level;
@@ -632,14 +632,14 @@ int LayerOcclusionCPU::fn_800B64DC(int x0, int y0, int x1, int y1, int level, fl
                 return 0;
             }
             if (level > 0) {
-                return fn_800B64DC(x0, y0, x1, y1, level - 1, depth);
+                return IsRectHidden(x0, y0, x1, y1, level - 1, depth);
             }
         }
     }
     return 1;
 }
 
-float LayerOcclusionCPU::fn_800B65B4(int x0, int y0, int x1, int y1, float depth) {
+float LayerOcclusionCPU::GetRectHiddenRate(int x0, int y0, int x1, int y1, float depth) {
     const float* map = mDepth[0];
     float bias = RenderConfig::instance_->mOcclusionZBias;
     int hidden = 0;

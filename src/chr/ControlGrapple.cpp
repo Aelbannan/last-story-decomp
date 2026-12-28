@@ -82,7 +82,7 @@ ControlGrappled::ControlGrappled(CharaTask* owner, CharaTask* a) : ControlBase(o
         mOwner->SetCrouch(0);
     }
     if (mOwner->GetHide() != 0) {
-        mOwner->fn_801539E0();
+        mOwner->EndHide();
     }
     if (mOwner->GetGuard() != 0) {
         mOwner->SetGuard(0);
@@ -146,7 +146,7 @@ int ControlGrappleThrown::VFunc01() {
                           0.125f);
         move.Transform(atn::EulerMatrix(mOwner->GetDirection()));
         atn::ColliEntry entry;
-        atn::Sphere sphere = mOwner->fn_80176548(mOwner->GetPosition());
+        atn::Sphere sphere = mOwner->GetColliSphere(mOwner->GetPosition());
         atn::ColliList::GetInstance()->FindSphereHit(&entry, sphere.mCenter, move, sphere.mRadius, 0x80000000,
                                    mOwner->GetColliCapsule(), 0);
         atn::Vector3 position;

@@ -51,7 +51,7 @@ bool Leaf::Query() {
 }
 
 inline void Leaf::UpdateInstance(int index) {
-    mPieces[index].mInstance->fn_8009EB20();
+    mPieces[index].mInstance->UpdateLod();
     atn::Matrix3x4 rotation = atn::EulerMatrix(mPieces[index].mUnk10);
     atn::Matrix3x4 scale = atn::ScaleMatrix(atn::Vector3(2.0f, 2.0f, 2.0f));
     atn::Matrix3x4 world = rotation * scale;
@@ -97,7 +97,7 @@ void Leaf::Draw() {
             atn::ModelInstance* inst = mPieces[i].mInstance;
             if (mVisible) {
                 inst->mScene = 0;
-                inst->fn_8009E6EC(1);
+                inst->AddRender(1);
             }
         }
     }
@@ -168,7 +168,7 @@ void Leaf::Slot6() {
     mPieces.Create(mNumLeaf);
     for (i = 0; i < mNumLeaf; i++) {
         mPieces[i].mInstance =
-            new (MEMORY_TAG_12, "", "", 0) atn::ModelInstance(atn::ModelInstanceEntry::fn_8009F788(modelName));
+            new (MEMORY_TAG_12, "", "", 0) atn::ModelInstance(atn::ModelInstanceEntry::GetEntry(modelName));
     }
 }
 

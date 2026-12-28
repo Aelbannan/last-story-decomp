@@ -27,7 +27,7 @@ static inline int GetFusedMode(const char* name) {
     return -1;
 }
 
-void fn_802196D0() {
+void LoadReverbPresetParam() {
     atn::Csv csv;
     if (sPresets != 0) {
         return;
@@ -45,7 +45,7 @@ void fn_802196D0() {
         }
     }
     sPresets = new (MEMORY_TAG_12, "", "", 0) db::ReverbPresetParam[sPresetNum];
-    atn::AudioDevice::Order()->fn_8004A03C();
+    atn::AudioDevice::Order()->ClearReverbPresets();
 
     csv.SetData(data, size);
     int index = 0;
@@ -62,7 +62,7 @@ void fn_802196D0() {
             param->mColoration = atn::atof(csv.GetNextCell());
             param->mEarlyGain = atn::atof(csv.GetNextCell());
             param->mFusedGain = atn::atof(csv.GetNextCell());
-            atn::AudioDevice::Order()->fn_80049E54(param);
+            atn::AudioDevice::Order()->AddReverbPreset(param);
             index++;
         }
     }

@@ -44,34 +44,34 @@ public:
     virtual void SetDead();                               // slot 15 0x8032EF2C
     virtual int GetOverrideAttackBonus(int a, const CharaTask* b) const;  // slot 40 0x8032ECBC
 
-    void fn_8032E3DC();                // reads mParamFile
-    void fn_8032EF38();                // chooses the next action
-    bool fn_8032F0EC();                // starts an attack that fits the distance; true if the action is not 6
-    bool fn_8032F204();                // is the target far away, with nothing between
-    bool fn_8032F314();                // looks for a place to go to (mBackStepPosition)
-    bool fn_8032F608();                // has the target been defeated
-    void fn_8032F6A8();                // plays the next voice
-    void fn_8032F828();                // chooses the next voice
-    bool fn_8032FBF4();                // does the attack of the target start an event
-    void fn_8032FD30();                // starts the next event
-    void fn_8032FDE8();                // action 6, wait
-    void fn_8032FFF8();                // action 7, approach
-    void fn_80330218();                // action 8, attack
-    void fn_80330D74();                // action 9, high jump attack
-    void fn_80331094();                // action 11, move away
-    void fn_8033135C();                // action 12, special attack
-    void fn_803317F4();                // action 14
-    void fn_80331898();                // action 18, changes the colors
-    void fn_80331DAC();                // action 15, catches the target
-    void fn_803323A0();                // action 16
-    void fn_8033250C();                // action 17
-    void fn_80332628();                // starts action 6
-    void fn_803326C0();                // starts action 8
-    void fn_80332B44();                // starts action 9
-    void fn_80332BE0();                // starts action 12
-    void fn_80332F78();                // starts action 14
-    void fn_80333024();                // starts action 15
-    void fn_803333BC();                // starts action 18
+    void ReadParameter();              // 0x8032E3DC, name descriptive: reads mParamFile
+    void SelectAction();               // 0x8032EF38, name descriptive: chooses the next action
+    bool StartAttackByDistance();      // 0x8032F0EC, name descriptive: starts an attack that fits the distance; true if the action is not 6
+    bool IsTargetFar();                // 0x8032F204, name descriptive: is the target far away, with nothing between
+    bool FindMovePosition();           // 0x8032F314, name descriptive: looks for a place to go to (mBackStepPosition)
+    bool IsTargetDefeated();           // 0x8032F608, name descriptive: has the target been defeated
+    void PlayNextVoice();              // 0x8032F6A8, name descriptive: plays the next voice
+    void SelectNextVoice();            // 0x8032F828, name descriptive: chooses the next voice
+    bool IsEventAttack();              // 0x8032FBF4, name descriptive: does the attack of the target start an event
+    void StartNextEvent();             // 0x8032FD30, name descriptive: starts the next event
+    void UpdateWait();                 // 0x8032FDE8, name descriptive: action 6, wait
+    void UpdateApproach();             // 0x8032FFF8, name descriptive: action 7, approach
+    void UpdateAttack();               // 0x80330218, name descriptive: action 8, attack
+    void UpdateHighJumpAttack();       // 0x80330D74, name descriptive: action 9, high jump attack
+    void UpdateMoveAway();             // 0x80331094, name descriptive: action 11, move away
+    void UpdateSpecialAttack();        // 0x8033135C, name descriptive: action 12, special attack
+    void UpdateAction14();             // 0x803317F4, name descriptive: action 14
+    void UpdateColorChange();          // 0x80331898, name descriptive: action 18, changes the colors
+    void UpdateCatch();                // 0x80331DAC, name descriptive: action 15, catches the target
+    void UpdateAction16();             // 0x803323A0, name descriptive: action 16
+    void UpdateAction17();             // 0x8033250C, name descriptive: action 17
+    void StartDefaultAction();         // 0x80332628, name descriptive: starts action 6
+    void StartAttackAction();          // 0x803326C0, name descriptive: starts action 8
+    void StartHighJump();              // 0x80332B44, name descriptive: starts action 9
+    void StartSpecialAttack();         // 0x80332BE0, name descriptive: starts action 12
+    void StartAction14();              // 0x80332F78, name descriptive: starts action 14
+    void StartCatch();                 // 0x80333024, name descriptive: starts action 15
+    void StartColorChange();           // 0x803333BC, name descriptive: starts action 18
 
     // Inlined; the names are descriptive.
     void SetAction(int mode);
@@ -107,7 +107,7 @@ public:
     atn::MindowsScopePtr mMindows;             // +0x158C, destroyed at 0x80333574
     int mAttackHit;                            // +0x1590, an attack has hit; cleared after mAttackHitTimer frames
     int mAttackHitTimer;                       // +0x1594, 0x8032DF4C
-    int mUnk1598;                              // +0x1598, the next attack is fn_80333024
+    int mUnk1598;                              // +0x1598, the next attack is StartCatch
     int mUnk159C;                              // +0x159C, 0x8032DF54
     int mAttackWaitTimer;                      // +0x15A0, frames since the last attack
     int mUnk15A4;                              // +0x15A4, 0x8032DF5C
@@ -125,7 +125,7 @@ public:
     atn::EfpFile mEv114Efp;                   // +0x17A4, constructed at 0x8032E074
     atn::EffFile mEv107a01Eff;                // +0x17B0, constructed at 0x8032E07C
     int mDamagedCount;                        // +0x17BC, hits taken since the last move away
-    int mUnk17C0;                             // +0x17C0, use fn_8015802C for the next attack if possible
+    int mUnk17C0;                             // +0x17C0, use StartSwapAttack for the next attack if possible
     int mStartWithHighJump;                   // +0x17C4, begin with the high jump attack
 };
 

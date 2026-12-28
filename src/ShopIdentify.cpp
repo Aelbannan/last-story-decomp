@@ -22,7 +22,7 @@
 
 ShopIdentify* lbl_8087F9D8;
 
-ShopIdentify* ShopIdentify::fn_80588688(atn::Task* parent, int arg1, int arg2) {
+ShopIdentify* ShopIdentify::CreateInstance(atn::Task* parent, int arg1, int arg2) {
     if (lbl_8087F9D8 == 0) {
         lbl_8087F9D8 = new (MEMORY_TAG_1, "", "", 0) ShopIdentify(parent, arg1, arg2);
     }
@@ -59,15 +59,15 @@ inline void ShopIdentify::MakeList() {
     for (int i = 0; i < num; i++) {
         Entry entry;
         entry.mIndex = i;
-        entry.mItemId = inventory->fn_8044D500(i);
+        entry.mItemId = inventory->GetLostItemId(i);
         entry.mIsIdentified = 0;
-        entry.mPrice = fn_80584F48(db::GetItem(entry.mItemId), 1.0f);
+        entry.mPrice = GetLostWeaponPrice(db::GetItem(entry.mItemId), 1.0f);
         mEntries.insert(mEntries.begin(), entry);
     }
 }
 
 bool ShopIdentify::Query() {
-    if (IsChildTaskAllQueried() && !fn_8057F884()) {
+    if (IsChildTaskAllQueried() && !IsLoadingLayouts()) {
         fn_8057F8FC();
         VFunc12(mShopFile.GetBuffer(), mShopFile.GetSize());
         MakeList();
@@ -79,7 +79,7 @@ bool ShopIdentify::Query() {
         mIdentifyContent->FreezeTask();
         StartTextLayout(mIdentifyListBase, 0.0f, 1, 0.0f, 0);
         for (int i = 0; i < ROW_MAX; i++) {
-            fn_804A3A68(mIdentifyList[i], 0.0f, 1, 1.0f, 0);
+            PlayLayout(mIdentifyList[i], 0.0f, 1, 1.0f, 0);
             mIdentifyList[i]->FreezeTask();
         }
         mIdentify->SetTaskPause(0);
@@ -106,19 +106,19 @@ void ShopIdentify::LoopExecute() {
         VFunc11();
         break;
     case 4:
-        fn_80589450();
+        UpdateTopMenu();
         break;
     case 7:
-        fn_805895B8();
+        UpdateItemList();
         break;
     case 8:
-        fn_805897D8();
+        UpdateResult();
         break;
     case 5:
-        fn_8057FF3C();
+        UpdateSellList();
         break;
     case 6:
-        fn_80580100();
+        UpdateSellCount();
         break;
     }
     fn_80580268();
@@ -139,31 +139,31 @@ void ShopIdentify::Draw() {
         mTopBase->MeltTask();
         char name[64];
         sprintf(name, "lw_list_text_select%02d", mMenuCursor);
-        lbl_8087F580->fn_804A5824(mTopBase, name, 0);
+        lbl_8087F580->SetTextCursor(mTopBase, name, 0);
         break;
     }
     case 7: {
-        fn_80589AF8();
+        DrawItemList();
         if (mListCursor < (int)mEntries.size()) {
-            fn_80589DE4(&mEntries[mListCursor], 1);
+            DrawDetails(&mEntries[mListCursor], 1);
         }
         char name[64];
         sprintf(name, "list_cursor%d", mListCursor - mListTop + 1);
         atn::D2ARect rect = mIdentifyListBase->GetRect(name);
-        lbl_8087F580->fn_804A55FC(mIdentifyList[mListCursor - mListTop], 0, &rect, 0);
+        lbl_8087F580->SetLayoutCursor(mIdentifyList[mListCursor - mListTop], 0, &rect, 0);
         break;
     }
     case 8:
-        fn_80589AF8();
+        DrawItemList();
         if (mListCursor < (int)mEntries.size()) {
             Entry* entry = &mEntries[mListCursor];
-            fn_80589DE4(entry, 0);
-            fn_8058A0F4(entry);
+            DrawDetails(entry, 0);
+            DrawResult(entry);
         }
         break;
     case 2:
     case 3:
-        fn_8058995C();
+        DrawTopMenu();
         break;
     case 5:
         fn_80580584();
@@ -212,7 +212,7 @@ void ShopIdentify::VFunc05(int state) {
         mCursor = mSellCursor;
         mTop = mSellTop;
         mRowNum = ROW_MAX;
-        fn_80581FDC();
+        MakeSellList();
         if (mLastState == 4) {
             mCursor = 0;
             mTop = 0;
@@ -251,14 +251,14 @@ void ShopIdentify::VFunc06(int state) {
     if (state == 3) {
         PlaySystemSe(28);
         VFunc05(8);
-        Inventory::instance_->fn_8044D6AC(entry->mPrice);
+        Inventory::instance_->SubMoney(entry->mPrice);
     } else if (state == 5) {
-        fn_80584D7C(&mSellItems[mSellCursor], mCount);
-        fn_80581FDC();
+        SellItem(&mSellItems[mSellCursor], mCount);
+        MakeSellList();
         PlaySystemSe(25);
         VFunc05(5);
     } else if (state == 4) {
-        int next = fn_805892D0(mListCursor, 1);
+        int next = SellIdentifiedItem(mListCursor, 1);
         PlaySystemSe(25);
         VFunc05(next);
     } else {
@@ -269,14 +269,14 @@ void ShopIdentify::VFunc06(int state) {
 
 void ShopIdentify::VFunc07(int no) {
     if (no == 17) {
-        mLastState = fn_805892D0(mListCursor, 0);
+        mLastState = SellIdentifiedItem(mListCursor, 0);
         PlaySystemSe(25);
     }
 }
 
-int ShopIdentify::fn_805892D0(int& index, int takeItem) {
+int ShopIdentify::SellIdentifiedItem(int& index, int takeItem) {
     Entry* entry = &mEntries[index];
-    int price = fn_80584DDC(db::GetItem(entry->mItemId), 1, 1.0f, 1.0f, 1.0f);
+    int price = GetSellPrice(db::GetItem(entry->mItemId), 1, 1.0f, 1.0f, 1.0f);
     if (takeItem) {
         Inventory::instance_->SubItem(entry->mItemId, 1);
     }
@@ -302,8 +302,8 @@ int ShopIdentify::fn_805892D0(int& index, int takeItem) {
     return 4;
 }
 
-void ShopIdentify::fn_80589450() {
-    fn_805847F0(1);
+void ShopIdentify::UpdateTopMenu() {
+    MoveCursor(1);
     mMenuCursor = mCursor;
     atn::Pad* pad = atn::Pad::instance_;
     if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
@@ -342,8 +342,8 @@ inline int ShopIdentify::GetMessage(Entry* entry) {
     return inventory->mMoney < entry->mPrice;
 }
 
-void ShopIdentify::fn_805895B8() {
-    fn_8058480C(1);
+void ShopIdentify::UpdateItemList() {
+    MoveListCursorScroll(1);
     mListCursor = mCursor;
     mListTop = mTop;
     atn::Pad* pad = atn::Pad::instance_;
@@ -377,7 +377,7 @@ inline void ShopIdentify::RemoveUnidentified(const Entry& entry) {
     Inventory::instance_->FinishAppraise(entry.mIndex);
 }
 
-void ShopIdentify::fn_805897D8() {
+void ShopIdentify::UpdateResult() {
     if (mIdentify->IsFinished()) {
         atn::Pad* pad = atn::Pad::instance_;
         if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_4) || pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_5)) {
@@ -395,7 +395,7 @@ void ShopIdentify::fn_805897D8() {
     }
 }
 
-void ShopIdentify::fn_8058995C() {
+void ShopIdentify::DrawTopMenu() {
     if (mLastState == 4) {
         mTopBase->MeltTask();
     } else if (mLastState == 5) {
@@ -406,24 +406,24 @@ void ShopIdentify::fn_8058995C() {
             Unk3300* item = &mSellItems[mSellCursor];
             fn_8058100C(item->mItemId);
             fn_805811E0(item->mItemId);
-            fn_80581574(item->mItemId, item->mIsOwned);
+            SetHelpText(item->mItemId, item->mIsOwned);
         }
-        fn_805846C4(mMaterialListBase, mMaterialList[mSellCursor - mSellTop], mSellCursor, mSellTop, 1);
+        SetListCursor(mMaterialListBase, mMaterialList[mSellCursor - mSellTop], mSellCursor, mSellTop, 1);
     } else if (mLastState == 7 || mLastState == 8) {
-        fn_80589AF8();
+        DrawItemList();
         if (mListCursor < (int)mEntries.size()) {
-            fn_80589DE4(&mEntries[mListCursor], 1);
+            DrawDetails(&mEntries[mListCursor], 1);
         }
         char name[64];
         sprintf(name, "list_cursor%d", mListCursor - mListTop + 1);
         atn::D2ARect rect = mIdentifyListBase->GetRect(name);
-        lbl_8087F580->fn_804A55FC(mIdentifyList[mListCursor - mListTop], 0, &rect, 1);
+        lbl_8087F580->SetLayoutCursor(mIdentifyList[mListCursor - mListTop], 0, &rect, 1);
     }
 }
 
-void ShopIdentify::fn_80589AF8() {
+void ShopIdentify::DrawItemList() {
     mIdentifyListBase->MeltTask();
-    fn_80584754(mIdentifyListBase, mTop, mEntries.size(), ROW_MAX);
+    MoveScrollBar(mIdentifyListBase, mTop, mEntries.size(), ROW_MAX);
     char name[64];
     atn::D2ARect rect;
     for (int i = 0; i < ROW_MAX; i++) {
@@ -457,7 +457,7 @@ void ShopIdentify::fn_80589AF8() {
                 mIdentifyList[i]->SetVariableFloat("nonePrice", 0.0f);
                 mIdentifyList[i]->SetVariableNumber("price", entry->mPrice, 0);
                 mIdentifyList[i]->SetVariableString("num", L"1");
-                icon = Inventory::instance_->fn_80444C48();
+                icon = Inventory::instance_->GetUnknownIconCell();
             }
             atn::Vector4 uv = Inventory::instance_->GetIconUv(icon);
             mIdentifyList[i]->SetVariableUv("iconUv", uv);
@@ -466,7 +466,7 @@ void ShopIdentify::fn_80589AF8() {
     }
 }
 
-void ShopIdentify::fn_80589DE4(Entry* entry, int showHelp) {
+void ShopIdentify::DrawDetails(Entry* entry, int showHelp) {
     mIdentifyContent->MeltTask();
     mIdentifyContent->SetVInt("myMoney", Inventory::instance_->mMoney, 0);
     const db::Item* item = db::GetItem(entry->mItemId);
@@ -474,7 +474,7 @@ void ShopIdentify::fn_80589DE4(Entry* entry, int showHelp) {
         mIdentifyContent->GetVars().SetVariableFloat("showSell", 0.0f);
     } else {
         mIdentifyContent->GetVars().SetVariableFloat("showSell", 1.0f);
-        mIdentifyContent->SetVInt("price", fn_80584DDC(item, 1, 1.0f, 1.0f, 1.0f), 0);
+        mIdentifyContent->SetVInt("price", GetSellPrice(item, 1, 1.0f, 1.0f, 1.0f), 0);
     }
     float width = atn::Font::instance_->GetFontSizeUnicode(
         14.0f, mIdentifyContent->GetVariableString("string0012(1)")->GetValue(0, 0).c_str(), true, 1, 0.0f);
@@ -492,12 +492,12 @@ void ShopIdentify::fn_80589DE4(Entry* entry, int showHelp) {
             MenuCommonTask::GetInstance()->SetHelp(GetMenuText(1, 347), 0);
         }
         if (Config::instance_->mUI.mUnk18 != 0) {
-            lbl_8087F580->fn_804A7DD4(entry->mItemId);
+            lbl_8087F580->DrawItemName(entry->mItemId);
         }
     }
 }
 
-void ShopIdentify::fn_8058A0F4(Entry* entry) {
+void ShopIdentify::DrawResult(Entry* entry) {
     mIdentify->MeltTask();
     const db::Item* item = db::GetItem(entry->mItemId);
     const ArmsParam* weapon = db::GetWeaponByItemId(entry->mItemId);
@@ -505,7 +505,7 @@ void ShopIdentify::fn_8058A0F4(Entry* entry) {
     if (weapon != 0) {
         name = lbl_8087F1E4->GetText(weapon->mKind + 235);
     }
-    mIdentify->GetVars().SetVariableString("before", fn_801170C8(0, 10080, name.c_str()));
+    mIdentify->GetVars().SetVariableString("before", GetMenuTextFormat(0, 10080, name.c_str()));
     mIdentify->GetVars().SetVariableString("after", item->mName);
     atn::Vector4 uv = Inventory::instance_->GetIconUv(Inventory::instance_->GetIconCell(item));
     mIdentify->SetVariableUv("iconUv01", uv);
@@ -516,7 +516,7 @@ void ShopIdentify::fn_8058A0F4(Entry* entry) {
 
 void ShopIdentify::VFunc14() {
     if (mState == 5) {
-        fn_80581FDC();
+        MakeSellList();
     }
 }
 
