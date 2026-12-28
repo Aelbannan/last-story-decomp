@@ -810,6 +810,11 @@ public:
     // The name is descriptive.
     bool IsAlive() const { return !IsUnkQ() && (mStatus.mUnk0C & 0x20) != 0x20 && !IsUnkC(); }
 
+    // The same check as IsUnkD, but both task flags are tested directly. Inlined twice in 0x80548E74; the names are
+    // descriptive.
+    bool IsTaskActive() const { return (mFlags & 4) != 4 && (mFlags & 1) != 1; }
+    bool IsActiveChara() const { return IsTaskActive() && !IsUnkI() && !IsUnkC(); }
+
     // The members are public because code outside the class hierarchy (the chr controls,
     // the managers, Event::Actor, the camera) loads and stores them directly.
     int mType;                              // +0x48, constructor argument 2

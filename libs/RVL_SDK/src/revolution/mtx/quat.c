@@ -79,6 +79,25 @@ loc1:
     }
 }
 
+// Removed by the linker. Reconstructed from the constant 0.0f at 0x80888584, which stands between the 1.0f of
+// PSQUATInverse and the 0.5f of C_QUATRotAxisRad, and from the order of the published quaternion library; the name and
+// body are not proven.
+void C_QUATMakeClosest(const Quaternion* q, const Quaternion* qto,
+                       Quaternion* r) {
+    f32 dot;
+
+    dot = q->x * qto->x + q->y * qto->y + q->z * qto->z + q->w * qto->w;
+
+    if (dot < 0.0f) {
+        r->x = -q->x;
+        r->y = -q->y;
+        r->z = -q->z;
+        r->w = -q->w;
+    } else {
+        *r = *q;
+    }
+}
+
 void C_QUATRotAxisRad(register Quaternion* quat,
                       register const Vec* axis, register f32 rad) {
     Vec v;

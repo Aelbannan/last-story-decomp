@@ -463,7 +463,7 @@ int Manager::fn_80509F4C() {
     return 1;
 }
 
-// The three texts end with a second 0 in the pool.
+// The two formats end with a second 0 in the pool.
 int Manager::fn_8050A104() {
     memset(mFilter, 0, sizeof(mFilter));
     mUnk026C = 0;
@@ -488,7 +488,7 @@ int Manager::fn_8050A104() {
             break;
         }
         if ((condition.mUnk20 & 1) != 1) {
-            strcat(mFilter, " and \0");
+            strcat(mFilter, " and ");
             strcat(mFilter, text);
         }
     }
@@ -698,6 +698,13 @@ void Manager::fn_8050B01C(u8 id, void* param) {
         lbl_8087F62C->fn_8050E098(-1, 16, &packet.mData, 1);
         lbl_8087F62C->fn_8050DDE0(-1, 1);
     }
+}
+
+// Removes the status text that the friends see.
+// Removed by the linker. Reconstructed from the empty text 0x8075B0C4, which the string pool has between the texts of
+// 0x8050A104 and 0x8050B96C; the name and body are not proven.
+BOOL ClearOwnStatus() {
+    return fn_806ABE70("");
 }
 
 void Manager::fn_8050B1A8(int index, u8 status, const char* statusString, void* param) {}

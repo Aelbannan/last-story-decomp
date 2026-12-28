@@ -55,6 +55,7 @@ public:
 
     // 0x803B83A4: path of the save file and the offset of a slot in it. The name is from LastWorld_tools.rso.
     static void GetSaveFilename(char* name, int& offset, int slot);
+    static void GetSaveFilenameOld(char* name, int slot);  // removed by the linker, the name is from LastWorld_tools.rso
     static void fn_803B8454(char* name, int& offset);  // 0x803B8454: the same for the data of the system
     // The next two names are from LastWorld_tools.rso.
     static void GetSaveBannerFilename(char* name);             // 0x803B84DC

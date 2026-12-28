@@ -23,6 +23,7 @@
 #include "atn/Task.h"
 #include "atn/net/FuncMessage.h"
 #include "atn/net/Manager.h"
+#include "atn/net/Packet.h"
 #include "atn/ptr_string.h"
 #include "atn/static_string.h"
 #include "atn/static_vector.h"

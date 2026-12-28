@@ -12,19 +12,29 @@ template <typename T, int N>
 class static_deque {
 public:
     // Inlined in BattleTask::LoopExecute (0x800F3EF4) and 0x8047EA34, where the code shows the casts of the facade.
-    class iterator : public boost::iterator_facade<iterator, T> {
+    // The position is in a base class: BattleTask::Draw (0x800F5314) keeps the copy that `it++` makes. The name of the
+    // base class is descriptive.
+    template <typename Derived, typename U>
+    class iterator_base : public boost::iterator_facade<Derived, U> {
+    protected:
+        iterator_base(static_deque* deque, unsigned int index) : mDeque(deque), mIndex(index) {}
+
+        friend class boost::iterator_core_access;
+        friend class static_deque;
+        U& dereference() const { return (*mDeque)[mIndex]; }
+        void increment() { ++mIndex; }
+        bool equal(const iterator_base& other) const { return mIndex == other.mIndex; }
+
+        static_deque* mDeque;
+        unsigned int mIndex;
+    };
+    class iterator : public iterator_base<iterator, T> {
     public:
-        iterator(static_deque* deque, unsigned int index) : mDeque(deque), mIndex(index) {}
+        iterator(static_deque* deque, unsigned int index) : iterator_base<iterator, T>(deque, index) {}
 
     private:
         friend class boost::iterator_core_access;
         friend class static_deque;
-        T& dereference() const { return (*mDeque)[mIndex]; }
-        void increment() { ++mIndex; }
-        bool equal(const iterator& other) const { return mIndex == other.mIndex; }
-
-        static_deque* mDeque;
-        unsigned int mIndex;
     };
 
     static_deque() : mSize(0), mHead(0) {}

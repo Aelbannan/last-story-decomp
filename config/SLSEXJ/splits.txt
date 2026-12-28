@@ -127,6 +127,8 @@ atn/Frustum.cpp:
 
 atn/ColliUtil.cpp:
 	.text       start:0x80050900 end:0x80056DB8
+	.rodata     start:0x80731048 end:0x80731058
+	.sdata2     start:0x80880940 end:0x80880960
 
 atn/ColliBase.cpp:
 	.text       start:0x80056DB8 end:0x80059660
@@ -3691,6 +3693,8 @@ nw4hbm/lyt/lyt_layout.cpp:
 
 nw4hbm/lyt/lyt_material.cpp:
 	.text       start:0x805CF8E0 end:0x805D2B50 align:16
+	.rodata     start:0x80764558 end:0x80764588
+	.data       start:0x80799080 end:0x80799108
 
 nw4hbm/lyt/lyt_pane.cpp:
 	.text       start:0x805D2B50 end:0x805D3CA0
@@ -4030,9 +4034,11 @@ revolution/mtx/vec.c:
 
 revolution/mtx/quat.c:
 	.text       start:0x805F99F0 end:0x805F9EC0 align:16
+	.rodata     start:0x80764798 end:0x807647A8
+	.sdata2     start:0x80888580 end:0x80888590
 
 revolution/dvd/dvdfs.c:
-	.text       start:0x805F9EC0 end:0x805FA800
+	.text       start:0x805F9EC0 end:0x805FA800 align:16
 
 revolution/dvd/dvd.c:
 	.text       start:0x805FA800 end:0x805FF4F0

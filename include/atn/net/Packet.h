@@ -33,6 +33,8 @@ struct Packet : PacketHeader {
         mSize = sizeof(T) + sizeof(unsigned short);
     }
 
+    T* GetData() { return &mData; }
+
     T mData;  // +0x04
 };
 

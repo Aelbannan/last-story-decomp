@@ -156,6 +156,27 @@ void fn_80658DF0(s32 chan) {
     }
 }
 
+// Removed by the linker, inlined in fn_8065AA80. Its place and that it is not static follow from its
+// constants (0.0, 1.0, 360.0 and the conversion of an int, at 0x80888948) between those of fn_80658DF0
+// and fn_80658F50; the name is not proven.
+void set_mode(s32 chan, s32 mode) {
+    KMPLSChannel* p = &lbl_808801E8->channels[chan];
+
+    if (lbl_808801E8 == NULL) {
+        return;
+    }
+    if (p->mode != mode) {
+        p->fast_scale[0] = 0.0;
+    }
+    p->mode = mode;
+    p->scale.x =
+        1.0 / (360.0 / lbl_807B8A28[p->mode][0] * lbl_807B8A4C[p->mode][0]);
+    p->scale.y =
+        1.0 / (360.0 / lbl_807B8A28[p->mode][1] * lbl_807B8A4C[p->mode][1]);
+    p->scale.z =
+        1.0 / (360.0 / lbl_807B8A28[p->mode][2] * lbl_807B8A4C[p->mode][2]);
+}
+
 BOOL fn_80658F30(void) {
     return lbl_808801E8 != NULL;
 }
@@ -883,24 +904,6 @@ void fn_8065AA50(s32 chan, KPADUnifiedWpadStatus* buffer,
     p->buffer = buffer;
     p->extra_buffer = extra_buffer;
     p->extra_count = extra_count;
-}
-
-static inline void set_mode(s32 chan, s32 mode) {
-    KMPLSChannel* p = &lbl_808801E8->channels[chan];
-
-    if (lbl_808801E8 == NULL) {
-        return;
-    }
-    if (p->mode != mode) {
-        p->fast_scale[0] = 0.0;
-    }
-    p->mode = mode;
-    p->scale.x =
-        1.0 / (360.0 / lbl_807B8A28[p->mode][0] * lbl_807B8A4C[p->mode][0]);
-    p->scale.y =
-        1.0 / (360.0 / lbl_807B8A28[p->mode][1] * lbl_807B8A4C[p->mode][1]);
-    p->scale.z =
-        1.0 / (360.0 / lbl_807B8A28[p->mode][2] * lbl_807B8A4C[p->mode][2]);
 }
 
 static inline f32 revise_dir(s32 chan) {

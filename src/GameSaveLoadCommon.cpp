@@ -56,6 +56,28 @@ void GameSaveLoadCommon::GetSaveFilename(char* name, int& offset, int slot) {
     }
 }
 
+// Removed by the linker. Reconstructed from the texts 0x8074FFBF and 0x8074FFD0 and the name in LastWorld_tools.rso: each
+// slot was once a file of its own. The body is not proven.
+void GameSaveLoadCommon::GetSaveFilenameOld(char* name, int slot) {
+    if (Config::instance_->mUnk198 != 0) {
+        name[0] = 0;
+        return;
+    }
+
+    char home[64];
+    switch (NANDGetHomeDir(home)) {
+    case NAND_RESULT_OK:
+        break;
+    default:
+        return;
+    }
+    if (slot >= 0) {
+        sprintf(name, "%s/save%02d.dat\0", home, slot);
+    } else {
+        sprintf(name, "%s/save_sys.dat\0", home);
+    }
+}
+
 void GameSaveLoadCommon::fn_803B8454(char* name, int& offset) {
     if (Config::instance_->mUnk198 != 0) {
         name[0] = 0;

@@ -183,6 +183,24 @@ float fn_80050E18(const ColliSegment& a, const ColliSegment& b, ColliSegment* ne
     return distance;
 }
 
+// Inlined in 0x80054038 and 0x80055C40, the function itself was removed by the linker. It stands here and not in the class
+// because FLT_EPSILON (0x80880950) comes behind the constants of 0x80050E18 and before the 1e-5f of 0x80051684.
+Vector3 Plane2::GetIntersection(const Vector3& start, const Vector3& end) const {
+    Vector3 normal(mNormal.x, mNormal.y, mNormal.z);
+    float startSide = normal.fn_801A03E8(start);
+    float endSide = normal.fn_801A03E8(end);
+    float distance = startSide - endSide;
+    if (fabsf(distance) < FLT_EPSILON) {
+        unsigned int infinity = 0x7F800000;
+        return Vector3(*(float*)&infinity, *(float*)&infinity, *(float*)&infinity);
+    }
+    float scale = 1.0f / distance;
+    float side = GetSide(start);
+    float rate = side * scale;
+    Vector3 move = end - start;
+    return move * rate + start;
+}
+
 // Moves the nearest point of a back until the distance is the radius. -1: parallel or never that near, otherwise bits
 // that tell on which side of the two segments the points are.
 int fn_80051684(ColliSegment& nearest, const ColliSegment& a, const ColliRay& rayA, const ColliSegment& b,
@@ -598,6 +616,9 @@ bool fn_8005339C(ColliEntry* entry, const Sphere& sphere, const ColliTriangle& t
         entry->mUnk00 = 0;
     }
     float sphereRadius = sphere.mRadius;
+    // Not used, but the game aligns the stack frame to 64 here. Only a local with this alignment and with Vector3 members
+    // does that, so it is the transformed triangle; its name and type are not proven.
+    ColliTriangle world __attribute__((aligned(64)));
     Vector3 center = matrix * triangle.mCenter;
     float triangleRadius = triangle.mRadius * scale;
     Vector3 diff = center - sphere.mCenter;

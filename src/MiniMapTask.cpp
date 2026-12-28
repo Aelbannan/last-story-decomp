@@ -209,8 +209,11 @@ void MiniMapTask::Draw() {
     mCamera.SetPosition(position.x, 100.0f, position.z);
     mCamera.SetTarget(position.x, 0.0f, position.z);
     mCamera.SetUpVector(0.0f, 0.0f, -1.0f);
-    float size = mParam.mRange * atn::GraphicsDevice::instance_->mHeight / radius * (mParam.mHeight / 256.0f);
-    float aspect = (float)atn::GraphicsDevice::instance_->mWidth / atn::GraphicsDevice::instance_->mHeight;
+    int width = atn::GraphicsDevice::instance_->GetWidth();
+    int height = atn::GraphicsDevice::instance_->GetHeight();
+    float range = mParam.mRange * height / radius;
+    float size = range * (mParam.mHeight / 256.0f);
+    float aspect = (float)width / height;
     mCamera.SetTop(0.5f * size);
     mCamera.SetBottom(0.5f * -size);
     mCamera.SetLeft(0.5f * -size * aspect);

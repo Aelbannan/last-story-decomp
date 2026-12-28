@@ -68,7 +68,7 @@ void PickTask::LoopExecute() {
     int activeCount = 0;
     for (int i = 0; i < charaNum; i++) {
         BattleCharaTask* chara = BattleTask::instance_->GetHate()[i].mChara;
-        if (chara != 0 && chara->mType == 2 && chara->IsUnkD() && !chara->IsUnkJ() && chara->mAIData.mUnkC0 > 0 &&
+        if (chara != 0 && chara->mType == 2 && chara->IsActiveChara() && !chara->IsUnkJ() && chara->mAIData.mUnkC0 > 0 &&
             chara->mAIData.mPick.fn_8011D1FC()) {
             float warnRadius = chara->mAIData.mPick.mWarnRadius;
             float sightRadius = chara->mAIData.mPick.mSightRadius;
@@ -78,7 +78,7 @@ void PickTask::LoopExecute() {
                     continue;
                 }
                 BattleCharaTask* other = BattleTask::instance_->GetHate()[j].mChara;
-                if (other != 0 && (other->mType == 2 || other->mType == 0) && other->IsUnkD() && !other->IsUnkJ() &&
+                if (other != 0 && (other->mType == 2 || other->mType == 0) && other->IsActiveChara() && !other->IsUnkJ() &&
                     other->mAIData.mUnkC0 > 0 && (other->mAIData.mPick.fn_8011D1FC() || other->mType == 0)) {
                     atn::Vector3 diff = other->mPosition - chara->mPosition;
                     float distSq = diff.GetSquareLength();

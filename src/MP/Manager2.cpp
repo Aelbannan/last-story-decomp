@@ -473,11 +473,21 @@ static const char* lbl_80791018[36] = {
     "VO_AR003_012", "VO_AR003_030", "VO_AR003_120", "VO_AR003_230", "VO_AR003_360", "VO_AR003_490",
     "VO_AR003_580", "VO_AR003_630", "VO_AR003_640", "VO_AR003_650", "VO_AR003_670", "VO_AR003_680",
 };
+static const char lbl_80759AF0[] = "VO_AR001_210";
+static const char lbl_80759B00[] = "VO_AR003_620";
 static const char* lbl_807910A8[2] = {"SE_DG009_007_MP", "SE_DG009_012_MP"};
 static const char* const lbl_808875AC = "SE_DG009_003_MP";
 
+// Says one of the two other comments of the arena.
+// Removed by the linker. Reconstructed from the texts 0x80759AF0 and 0x80759B00, which nothing else uses; the name and
+// body are not proven. Compare Manager2::PlayRandomVoice().
+void PlayOtherVoice() {
+    GameVoice* voice = GameVoice::instance_;
+    voice->fn_803E9608((rand() & 1) == 0 ? lbl_80759AF0 : lbl_80759B00, 1.0f, 0, 1);
+}
+
 // Clear color of the renderer.
-inline void fn_804D0304(atn::RenderConfig* config, const atn::Color& color) {
+void fn_804D0304(atn::RenderConfig* config, const atn::Color& color) {
     config->mClearColor = color;
 }
 
@@ -506,38 +516,6 @@ inline void fn_804D0164() {
     atn::RenderConfig::GetInstance()->mBloom.mEnabled = 0;
     fn_804D0304(atn::RenderConfig::GetInstance(), atn::Color(0.8627f, 0.8627f, 0.8627f, 1.0f));
 }
-
-// Header and data of a message that this file sends; the size does not count itself. Descriptive names.
-struct FuncPacketBase {
-    explicit FuncPacketBase(int id) : mSize(2), mId(id) {}  // 0x804D6414
-
-    short mSize;  // +0x00
-    short mId;    // +0x02
-};
-
-// Object that the constructors of the packets reset, 0x8087F5FC with the destructor 0x804D818C.
-struct PacketCounter {
-    ~PacketCounter() {}
-
-    static PacketCounter& Instance() {
-        static PacketCounter sInstance;
-        return sInstance;
-    }
-
-    int mCount;
-};
-
-template <typename T>
-struct FuncPacket : FuncPacketBase {
-    explicit FuncPacket(int id) : FuncPacketBase(id) {
-        PacketCounter::Instance().mCount = 0;
-        mSize = sizeof(T) + 2;
-    }
-
-    T* GetData() { return &mData; }
-
-    T mData;  // +0x04
-};
 
 #pragma pack(push, 1)
 
@@ -882,7 +860,7 @@ void Manager2::fn_804D8250(PlayerInfo* player, int type) {
     if (type == 2 && mUnk999D == 1) {
         return;
     }
-    FuncPacket<LobbyData> packet(type == 2 ? 0x1048 : 0x1040);
+    atn::net::Packet<LobbyData> packet(type == 2 ? 0x1048 : 0x1040);
     LobbyData* data = packet.GetData();
     data->mSetting = player->mSetting;
     data->mFlags.mValue = player->mFlags;
@@ -1586,7 +1564,7 @@ void Manager2::LoopExecute() {
                 Popup::GetInstance()->SetTaskPause(0);
             }
             mState = 26;
-            FuncPacketBase packet(0x1010);
+            atn::net::PacketHeader packet(0x1010);
             ManagerMP::Instance()->GetPacketPack()->fn_8050E098(-1, 0x1010, 0, 1);
         } else if (IsUnk99B8Over() == 1) {
             fn_804FB474(158, 9);
@@ -1771,7 +1749,7 @@ void Manager2::LoopExecute() {
         mUnk9A77 = 0;
         fn_804E9364();
         if (ManagerMP::Instance()->IsHost(own->mId) != 1) {
-            FuncPacket<SequenceData> packet(0x1046);
+            atn::net::Packet<SequenceData> packet(0x1046);
             SequenceData* data = packet.GetData();
             data->mSequence = own->GetNextSequence();
             ManagerMP::Instance()->GetPacketPack()->fn_8050E098(ManagerMP::Instance()->GetHostId(), 0x1046, data, 1);
@@ -1859,7 +1837,7 @@ void Manager2::LoopExecute() {
                     }
                 }
                 if (num == ready) {
-                    FuncPacket<ScoreData> packet(0x1043);
+                    atn::net::Packet<ScoreData> packet(0x1043);
                     ScoreData* data = packet.GetData();
                     for (int i = 0; i < 8; i++) {
                         PlayerInfo* other = GetPlayer(i);
@@ -2215,19 +2193,19 @@ void Manager2::fn_804D8914() {
         GameSaveData* save = lbl_8087F610->mSaveLoad->mUnk48;
         if (save != 0) {
             int chara = 700000 + player->mSetting.mChara;
-            FuncPacket<EquipData> equip(0x1009);
+            atn::net::Packet<EquipData> equip(0x1009);
             EquipData* equipData = equip.GetData();
             SendEquip(save, player->mEquip.mEquip0, chara, 0, equipData);
             SendEquip(save, player->mEquip.mEquip1, chara, 1, equipData);
             SendEquip(save, player->mEquip.mEquip2, chara, 2, equipData);
             SendEquip(save, player->mEquip.mEquip3, chara, 3, equipData);
-            FuncPacket<WeaponData> weapon(0x100A);
+            atn::net::Packet<WeaponData> weapon(0x100A);
             WeaponData* weaponData = weapon.GetData();
             SendWeapon(save, player, chara, 0, weaponData);
             SendWeapon(save, player, chara, 1, weaponData);
         }
     }
-    FuncPacket<SequenceData> packet(0x1041);
+    atn::net::Packet<SequenceData> packet(0x1041);
     SequenceData* data = packet.GetData();
     for (int i = 0; i < mPlayers.size(); i++) {
         if (mPlayers[i].mValid == 1 && player->mId != mPlayers[i].mId) {
@@ -2804,7 +2782,7 @@ void Manager2::fn_804DCA58() {
     memset(mSlotIds, 0, sizeof(mSlotIds));
     memset(mSlotCharas, PLAYER_ID_NONE, sizeof(mSlotCharas));
     memset(mSlotTeams, 0, sizeof(mSlotTeams));
-    FuncPacket<SlotData> packet(0x1034);
+    atn::net::Packet<SlotData> packet(0x1034);
     SlotData* data = packet.GetData();
     int healerNum1 = 0;
     int healerNum0 = 0;
@@ -2999,6 +2977,18 @@ void Manager2::fn_804DD340(int, int* chara) {
             *chara = *(table + num - 1);
         }
     }
+}
+
+// Place of a character in the order of the menu, -1 if it has none.
+// Removed by the linker. Reconstructed from the table 0x80759B78, which nothing else uses; the name and body are not
+// proven.
+int GetCharaMenuIndex(int chara) {
+    for (int i = 0; i < (int)(sizeof(lbl_80759B78) / sizeof(lbl_80759B78[0])); i++) {
+        if (chara == lbl_80759B78[i]) {
+            return i;
+        }
+    }
+    return -1;
 }
 
 // Computer player on the side of this console that can heal.
@@ -3596,7 +3586,7 @@ void Manager2::fn_804E4490() {
     for (int i = 0; i < mUnk354.size(); i++) {
         mUnk354[i] = lbl_8087F628->GetPlayerData(i);
     }
-    FuncPacket<ResultItemData> packet(0x1012);
+    atn::net::Packet<ResultItemData> packet(0x1012);
     ResultItemData* data = packet.GetData();
     data->mId = player->mId;
     data->mItem = mResult.mUnk9674;
@@ -3751,7 +3741,7 @@ inline void ShowHelp(int helpFlag, int index) {
 
 inline void SendProtection(const PlayerInfo* player, int on) {
     if (player != 0) {
-        FuncPacket<PlayerFlagData> packet(0x103A);
+        atn::net::Packet<PlayerFlagData> packet(0x103A);
         PlayerFlagData* data = packet.GetData();
         data->mId = player->mId;
         data->mOn = on;
@@ -3778,7 +3768,7 @@ void Manager2::fn_804E4EB4() {
             if (mMode540 != GAME_MODE_RAID && player->mChara != 0 && !GetUnk5A8()) {
                 player->mChara->mStatus.mUnk224 = player->mChara->mStatus.mUnkE8.mUnk98;
             }
-            FuncPacket<PlayerLifeData> packet(0x103B);
+            atn::net::Packet<PlayerLifeData> packet(0x103B);
             packet.GetData()->mId = player->mId;
             packet.GetData()->mDead = 1;
             packet.GetData()->mUnk02 = player->mChara == 0 ? 0 : player->mChara->mStatus.mUnk224;
@@ -3825,7 +3815,7 @@ void Manager2::fn_804E4EB4() {
                 fn_8003EA3C(&result, skill, player->mChara, player->mChara, 0, &lbl_807C6B90, 0, 0);
                 player->mChara->fn_8015EFAC(10);
                 fn_804EAA88(player->mChara, 0, touched);
-                FuncPacket<PlayerLifeData> packet(0x103B);
+                atn::net::Packet<PlayerLifeData> packet(0x103B);
                 packet.GetData()->mId = player->mId;
                 packet.GetData()->mDead = 0;
                 ManagerMP::Instance()->GetPacketPack()->fn_8050E098(-1, 0x103B, packet.GetData(), 1);
@@ -4139,7 +4129,7 @@ void Manager2::fn_804E67A0() {
             slot++;
         }
     }
-    FuncPacket<RuleData> packet(0x1004);
+    atn::net::Packet<RuleData> packet(0x1004);
     RuleData* data = packet.GetData();
     data->mStage = mRule.mUnk560;
     data->mTimeLimit = mRule.mUnk564;
@@ -4155,7 +4145,7 @@ void Manager2::fn_804E6DD4() {
     PlayerInfo* own = fn_804EB874();
     PlayerTask* chara = PlayerManager::GetInstance()->fn_8000DCF4();
     {
-        FuncPacket<StatusData> packet(0x1015);
+        atn::net::Packet<StatusData> packet(0x1015);
         StatusData* data = packet.GetData();
         data->mId = lbl_8087F628->GetMyId();
         data->mHP = chara->mStatus.mHP;
@@ -4172,7 +4162,7 @@ void Manager2::fn_804E6DD4() {
             PlayerInfo* player = GetPlayer(i);
             if (player->mValid && (player->mId & 0xF) == lbl_8087F628->GetMyId() && player->mChara != 0 &&
                 !player->mChara->IsFreezeTask()) {
-                FuncPacket<StatusData> packet(0x101C);
+                atn::net::Packet<StatusData> packet(0x101C);
                 StatusData* data = packet.GetData();
                 data->mId = player->mId;
                 data->mHP = player->mChara->mStatus.mHP;
@@ -4188,7 +4178,7 @@ void Manager2::fn_804E6DD4() {
     for (int i = 0; i < (int)mEntries.size(); i++) {
         ListEntry entry = mEntries[i];
         if (entry.mValid && entry.mChara != 0 && (!entry.mChara->IsFreezeTask() || entry.mChara->fn_804E6510())) {
-            FuncPacket<StatusData> packet(0x101C);
+            atn::net::Packet<StatusData> packet(0x101C);
             StatusData* data = packet.GetData();
             data->mId = i;
             data->mHP = entry.mChara->mStatus.mHP;
@@ -4204,7 +4194,7 @@ void Manager2::fn_804E762C() {
     fn_804EB874();
     PlayerTask* chara = PlayerManager::GetInstance()->fn_8000DCF4();
     {
-        FuncPacket<CharaData> packet(0x1014);
+        atn::net::Packet<CharaData> packet(0x1014);
         CharaData* data = packet.GetData();
         data->mId = lbl_8087F628->GetMyId();
         fn_804CF468(&data->mChara, chara);
@@ -4215,7 +4205,7 @@ void Manager2::fn_804E762C() {
             PlayerInfo* player = GetPlayer(i);
             if (player->mValid && (player->mId & 0xF) == lbl_8087F628->GetMyId() && player->mChara != 0 &&
                 !player->mChara->IsFreezeTask()) {
-                FuncPacket<CharaData> packet(0x101A);
+                atn::net::Packet<CharaData> packet(0x101A);
                 CharaData* data = packet.GetData();
                 data->mId = player->mId;
                 fn_804CF468(&data->mChara, player->mChara);
@@ -4247,7 +4237,7 @@ void Manager2::fn_804E762C() {
         case SpecialEnemyBase::TYPE_EM305_MP:
         case SpecialEnemyBase::TYPE_EM306:
         case SpecialEnemyBase::TYPE_EM309_SIMPLE: {
-            FuncPacket<EnemyData> packet(0x101B);
+            atn::net::Packet<EnemyData> packet(0x101B);
             EnemyData* data = packet.GetData();
             data->mId = i;
             fn_804CF468(&data->mChara, entry->mChara);
@@ -4257,7 +4247,7 @@ void Manager2::fn_804E762C() {
             break;
         }
         default: {
-            FuncPacket<CharaData> packet(0x101A);
+            atn::net::Packet<CharaData> packet(0x101A);
             CharaData* data = packet.GetData();
             data->mId = i;
             fn_804CF468(&data->mChara, entry->mChara);
@@ -4275,7 +4265,7 @@ void Manager2::fn_804E7AC4() {
     PlayerTask* chara = PlayerManager::GetInstance()->fn_8000DCF4();
     int set = fn_804CF424(chara->GetModel());
     if (chara->GetModel()->GetMotionNo(set) >= 0) {
-        FuncPacket<PlayerMoveData> packet(0x1017);
+        atn::net::Packet<PlayerMoveData> packet(0x1017);
         PlayerMoveData* data = packet.GetData();
         data->mPosition = chara->GetPosition();
         data->mMove = chara->GetUnk13B8(0) - chara->GetUnk13B8(1);
@@ -4304,7 +4294,7 @@ void Manager2::fn_804E7AC4() {
         if (player->mChara->GetModel()->GetMotionNo(set) < 0) {
             continue;
         }
-        FuncPacket<CharaMoveData> packet(0x101E);
+        atn::net::Packet<CharaMoveData> packet(0x101E);
         CharaMoveData* data = packet.GetData();
         data->mPosition = player->mChara->GetPosition();
         data->mMove = player->mChara->GetUnk13B8(0) - player->mChara->GetUnk13B8(1);
@@ -4335,7 +4325,7 @@ void Manager2::fn_804E7AC4() {
         if (entry.mChara->GetModel()->GetMotionNo(set) < 0) {
             continue;
         }
-        FuncPacket<CharaMoveData> packet(0x101E);
+        atn::net::Packet<CharaMoveData> packet(0x101E);
         CharaMoveData* data = packet.GetData();
         data->mPosition = entry.mChara->GetPosition();
         data->mMove = entry.mChara->GetUnk13B8(0) - entry.mChara->GetUnk13B8(1);
@@ -4402,14 +4392,14 @@ int Manager2::fn_804E82C8(int no) {
         return 1;
     }
     {
-        FuncPacket<VoiceData> packet(0x1030);
+        atn::net::Packet<VoiceData> packet(0x1030);
         VoiceData* data = packet.GetData();
         data->mVoice = text->mSound;
         data->mUnk04 = 0;
         ManagerMP::Instance()->GetPacketPack()->fn_8050E098(-1, 0x1030, data, 0);
     }
     fn_804F50E0(fn_804DD15C(lbl_8087F628->GetMyId()), chara, textNo);
-    FuncPacket<VoiceNoData> packet(0x103E);
+    atn::net::Packet<VoiceNoData> packet(0x103E);
     VoiceNoData* data = packet.GetData();
     data->mChara = chara;
     data->mNo = textNo;
@@ -4422,7 +4412,7 @@ int Manager2::fn_804E8A84(int no) {
     if (!fn_804F50E0(fn_804EB874(), 0xFFFF, no)) {
         return 0;
     }
-    FuncPacket<VoiceNoData> packet(0x103E);
+    atn::net::Packet<VoiceNoData> packet(0x103E);
     VoiceNoData* data = packet.GetData();
     data->mChara = 0xFFFF;
     data->mNo = no;
@@ -4462,7 +4452,7 @@ int Manager2::fn_804E8BF8(const CharaTask* attacker, const CharaTask* target) {
     }
     if (type != 0) {
         fn_804F50E0(lbl_8087F610->fn_804EB874(), type, no);
-        FuncPacket<VoiceNoData> packet(0x103E);
+        atn::net::Packet<VoiceNoData> packet(0x103E);
         VoiceNoData* data = packet.GetData();
         data->mChara = type;
         data->mNo = no;
@@ -4655,7 +4645,7 @@ int Manager2::fn_804EA524() {
 
 void Manager2::fn_804EA538(int stage, int send) {
     if (send) {
-        FuncPacket<NumberData> packet(0x1001);
+        atn::net::Packet<NumberData> packet(0x1001);
         packet.GetData()->mValue = stage;
         ManagerMP::Instance()->GetPacketPack()->fn_8050E098(-1, 0x1001, packet.GetData(), 0);
     }
@@ -4675,7 +4665,7 @@ int Manager2::fn_804EA5E0(int mode) {
 
 void Manager2::fn_804EA60C(int seconds, int send) {
     if (send) {
-        FuncPacket<NumberData> packet(0x1002);
+        atn::net::Packet<NumberData> packet(0x1002);
         packet.GetData()->mValue = seconds;
         ManagerMP::Instance()->GetPacketPack()->fn_8050E098(-1, 0x1002, packet.GetData(), 1);
     }
@@ -4684,7 +4674,7 @@ void Manager2::fn_804EA60C(int seconds, int send) {
 
 void Manager2::fn_804EA6B4(signed char a, int send) {
     if (send) {
-        FuncPacket<ByteData> packet(0x1033);
+        atn::net::Packet<ByteData> packet(0x1033);
         packet.GetData()->mValue = a;
         ManagerMP::Instance()->GetPacketPack()->fn_8050E098(-1, 0x1033, packet.GetData(), 0);
     }
@@ -4693,7 +4683,7 @@ void Manager2::fn_804EA6B4(signed char a, int send) {
 
 void Manager2::fn_804EA760(int score, int send) {
     if (send && mRule.mScoreLimit != score) {
-        FuncPacket<NumberData> packet(0x1003);
+        atn::net::Packet<NumberData> packet(0x1003);
         packet.GetData()->mValue = score;
         ManagerMP::Instance()->GetPacketPack()->fn_8050E098(-1, 0x1003, packet.GetData(), 0);
     }
@@ -4702,7 +4692,7 @@ void Manager2::fn_804EA760(int score, int send) {
 
 void Manager2::fn_804EA814(int a, int send) {
     if (send) {
-        FuncPacket<ByteData> packet(0x103C);
+        atn::net::Packet<ByteData> packet(0x103C);
         packet.GetData()->mValue = a;
         ManagerMP::Instance()->GetPacketPack()->fn_8050E098(-1, 0x103C, packet.GetData(), 0);
     }
@@ -5257,7 +5247,7 @@ void Manager2::fn_804EB938(int type, GimmickCommon* gimmick, gmk::ScriptParam* p
             BattleTask::instance_->fn_801031D0(event->mAttacker, event->mTarget, 0);
         }
         lbl_8087F610->fn_804EB874();
-        FuncPacket<HitData> packet(0);
+        atn::net::Packet<HitData> packet;
         if (type == 7) {
             type = 0x1022;
         } else if (type == 6) {
@@ -5282,7 +5272,7 @@ void Manager2::fn_804EB938(int type, GimmickCommon* gimmick, gmk::ScriptParam* p
         const AttackInfo* info = (const AttackInfo*)param;
         TargetId attacker = lbl_8087F610->fn_804EAEE4(info->mAttacker);
         TargetId target = lbl_8087F610->fn_804EAEE4(info->mTarget);
-        FuncPacket<EnemyHitData> packet(0x1023);
+        atn::net::Packet<EnemyHitData> packet(0x1023);
         EnemyHitData* data = packet.GetData();
         data->mSkill = info->mSkill->mId;
         data->mUnk04 = info->mUnk94 | 0x10000000;
@@ -5297,7 +5287,7 @@ void Manager2::fn_804EB938(int type, GimmickCommon* gimmick, gmk::ScriptParam* p
     }
     case 9: {
         const ConditionEvent* event = (const ConditionEvent*)param;
-        FuncPacket<ReviveData> packet(0x1031);
+        atn::net::Packet<ReviveData> packet(0x1031);
         ReviveData* data = packet.GetData();
         data->mUnk00 = event != 0 ? event->mChara : 0;
         data->mUnk04_80 = event != 0;
@@ -5305,7 +5295,7 @@ void Manager2::fn_804EB938(int type, GimmickCommon* gimmick, gmk::ScriptParam* p
         break;
     }
     case 10: {
-        FuncPacket<NumberData> packet(0x103F);
+        atn::net::Packet<NumberData> packet(0x103F);
         NumberData* data = packet.GetData();
         data->mValue = -1;
         for (int i = 0; i < lbl_8087F610->mEntries.size(); i++) {
@@ -5322,7 +5312,7 @@ void Manager2::fn_804EB938(int type, GimmickCommon* gimmick, gmk::ScriptParam* p
     case 12: {
         const BulletEvent* event = (const BulletEvent*)param;
         if (event->mHoming == 0) {
-            FuncPacket<BulletData> packet(0x1024);
+            atn::net::Packet<BulletData> packet(0x1024);
             BulletData* data = packet.GetData();
             data->mOwner = lbl_8087F610->fn_804EAEE4(event->mOwner);
             data->mSkill = event->mSkill;
@@ -5331,7 +5321,7 @@ void Manager2::fn_804EB938(int type, GimmickCommon* gimmick, gmk::ScriptParam* p
             data->mFlags = event->mFlags;
             ManagerMP::Instance()->GetPacketPack()->fn_8050E098(-1, 0x1024, data, 0);
         } else {
-            FuncPacket<HomingBulletData> packet(0x1025);
+            atn::net::Packet<HomingBulletData> packet(0x1025);
             HomingBulletData* data = packet.GetData();
             data->mOwner = lbl_8087F610->fn_804EAEE4(event->mOwner);
             data->mSkill = event->mSkill;
@@ -5352,7 +5342,7 @@ void Manager2::fn_804EB938(int type, GimmickCommon* gimmick, gmk::ScriptParam* p
     }
     case 14: {
         const DamageEvent* event = (const DamageEvent*)param;
-        FuncPacket<DamageData> packet(0x102E);
+        atn::net::Packet<DamageData> packet(0x102E);
         DamageData* data = packet.GetData();
         data->mTarget = lbl_8087F610->fn_804EAEE4((const CharaTask*)gimmick);
         data->mUnk1C = event->mUnk00;
@@ -5377,7 +5367,7 @@ void Manager2::fn_804EB938(int type, GimmickCommon* gimmick, gmk::ScriptParam* p
         if (reliable == 1) {
             messageId = 0x1049;
         }
-        FuncPacket<SkillEffectData> packet(messageId);
+        atn::net::Packet<SkillEffectData> packet(messageId);
         SkillEffectData* data = packet.GetData();
         data->mChara = lbl_8087F610->fn_804EAEE4((const CharaTask*)gimmick);
         data->mSkill = event->mSkill;
@@ -5388,7 +5378,7 @@ void Manager2::fn_804EB938(int type, GimmickCommon* gimmick, gmk::ScriptParam* p
         break;
     }
     case 11: {
-        FuncPacket<GimmickData> packet(0x1027);
+        atn::net::Packet<GimmickData> packet(0x1027);
         GimmickData* data = packet.GetData();
         data->mGimmick = gimmick->mId;
         data->mNo = gimmick->mNo;
@@ -6061,7 +6051,7 @@ void fn_804EF0F4(unsigned int id) {
             if (request == 1) {
                 gmk::Cannonball* ball = dynamic_cast<gmk::Cannonball*>(gimmick);
                 if (ball != 0) {
-                    FuncPacket<AnswerData> packet(0x1035);
+                    atn::net::Packet<AnswerData> packet(0x1035);
                     AnswerData* answer = packet.GetData();
                     answer->mSequence = data->mSequence;
                     if (ball->GetUnk520() == 0xFF) {
@@ -6081,7 +6071,7 @@ void fn_804EF0F4(unsigned int id) {
             } else if (gimmick->mKind == 18 && data->mState == 5) {
                 gmk::DropItem* item = dynamic_cast<gmk::DropItem*>(gimmick);
                 if (item != 0) {
-                    FuncPacket<AnswerData> packet(0x1035);
+                    atn::net::Packet<AnswerData> packet(0x1035);
                     AnswerData* answer = packet.GetData();
                     answer->mSequence = data->mSequence;
                     if (item->mUnk29C == 0xFF) {
@@ -6330,7 +6320,7 @@ void fn_804EFF78(PlayerInfo* player, unsigned char type) {
         if (result.mUnk1C_80) {
             MP::Manager2::Instance()->fn_804E8BF8(attacker, target);
             if (MP::Manager2::Instance()->fn_804EB7C8(attacker) != 0 && MP::Manager2::Instance()->fn_804EB7C8(target) != 0) {
-                FuncPacket<DamagedData> packet(0x1011);
+                atn::net::Packet<DamagedData> packet(0x1011);
                 DamagedData* defeat = packet.GetData();
                 defeat->mAttacker = data->mAttacker.mId;
                 defeat->mTarget = data->mTarget.mId;
@@ -6785,7 +6775,7 @@ void fn_804F34B8(PlayerInfo* player, unsigned int id) {
     }
     if (lbl_8087F628->IsHost(lbl_8087F628->GetMyId())) {
         const TeamData* data = (const TeamData*)ManagerMP::Instance()->GetPacketPack()->GetBuffer();
-        FuncPacket<AnswerData> packet(0x1035);
+        atn::net::Packet<AnswerData> packet(0x1035);
         AnswerData* answer = packet.GetData();
         answer->mSequence = data->mSequence;
         answer->mValues[0] = lbl_8087F610->fn_804DD9D0(player, data->mTeam);
@@ -6989,7 +6979,7 @@ void fn_804F4800(PlayerInfo* player, unsigned int id) {
     lbl_8087F610->mRule.mUnk5B4 = data->mUnk69;
     switch (data->mType) {
     case 0: {
-        FuncPacket<AnswerData> packet(0x1035);
+        atn::net::Packet<AnswerData> packet(0x1035);
         AnswerData* answer = packet.GetData();
         answer->mSequence = data->mSequence;
         ManagerMP::Instance()->GetPacketPack()->fn_8050E098(id, 0x1035, answer, 1);
@@ -7013,7 +7003,7 @@ void fn_804F4CBC(unsigned int id) {
         return;
     }
     const SequenceData* data = (const SequenceData*)ManagerMP::Instance()->GetPacketPack()->GetBuffer();
-    FuncPacket<AnswerData> packet(0x1035);
+    atn::net::Packet<AnswerData> packet(0x1035);
     AnswerData* answer = packet.GetData();
     answer->mSequence = data->mSequence;
     ManagerMP::Instance()->GetPacketPack()->fn_8050E098(id, 0x1035, answer, 1);
@@ -7066,7 +7056,7 @@ void fn_804F4FC8(unsigned int id) {
     }
     const SequenceData* data = (const SequenceData*)ManagerMP::Instance()->GetPacketPack()->GetBuffer();
     s64 time = OSGetTime() - lbl_8087F610->mStartTime;
-    FuncPacket<TimeAnswerData> packet(0x1035);
+    atn::net::Packet<TimeAnswerData> packet(0x1035);
     TimeAnswerData* answer = packet.GetData();
     answer->mTime = time;
     answer->mSequence = data->mSequence;
@@ -7709,7 +7699,7 @@ const wchar_t* Manager2::fn_804FA8EC(int exp) {
 
 // Asks the host for a character.
 void Manager2::fn_804FA94C(int chara, bool now) {
-    FuncPacket<SequenceData> packet(0x1039);
+    atn::net::Packet<SequenceData> packet(0x1039);
     SequenceData* data = packet.GetData();
     data->mSequence = chara;
     ManagerMP::Instance()->GetPacketPack()->fn_8050E098(lbl_8087F628->GetHostId(), 0x1039, data, 1);
@@ -7720,7 +7710,7 @@ void Manager2::fn_804FA94C(int chara, bool now) {
 
 // Sends the state of the own player in the lobby.
 void Manager2::fn_804FAA80(bool now, PlayerInfo* player) {
-    FuncPacket<PlayerStateData> packet(0x1008);
+    atn::net::Packet<PlayerStateData> packet(0x1008);
     PlayerStateData* data = packet.GetData();
     data->mFlags.mValue = player->mFlags;
     ManagerMP::Instance()->GetPacketPack()->fn_8050E098(-1, 0x1008, data, 1);
@@ -7731,7 +7721,7 @@ void Manager2::fn_804FAA80(bool now, PlayerInfo* player) {
 
 // Asks the host for a team; false if too many messages wait for their answer.
 bool Manager2::fn_804FAB44(int team, PlayerInfo* player, int* sequence, bool now) {
-    FuncPacket<TeamData> packet(0x1036);
+    atn::net::Packet<TeamData> packet(0x1036);
     TeamData* data = packet.GetData();
     data->mSequence = player->GetNextSequence();
     data->mTeam = team;
