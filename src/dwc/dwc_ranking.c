@@ -185,7 +185,7 @@ DWCRnkError DWC_RnkGetScoreAsync(DWCRnkGetMode mode, u32 category, DWCRnkRegion 
     return DWC_RNK_SUCCESS;
 }
 
-DWCRnkError fn_806D4E00(void) {
+DWCRnkError DWC_RnkCancelProcess(void) {
     if (DWCi_IsError()) {
         return DWC_RNK_IN_ERROR;
     }
@@ -238,7 +238,7 @@ DWCRnkError DWC_RnkProcess(void) {
     return DWC_RNK_SUCCESS;
 }
 
-DWCRnkState fn_806D4FD0(void) {
+DWCRnkState DWC_RnkGetState(void) {
     return g_rankinginfo.state;
 }
 

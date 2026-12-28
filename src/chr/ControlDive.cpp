@@ -50,7 +50,7 @@ int ControlDive::Execute() {
         result = 1;
         mOwner->mStatus.mImmuneCondition &= ~CharaStatus::COND_PSYCHO;
     }
-    mOwner->fn_8013CB68(1.0f, atn::GetRotationFromDirection(mDirection), speed, 0);
+    mOwner->MoveWithTurn(1.0f, atn::GetRotationFromDirection(mDirection), speed, 0);
     return result;
 }
 
@@ -84,7 +84,7 @@ int ControlSwatTurn::Execute() {
     } else if (++mTime > 60) {
         result = 1;
     }
-    mOwner->fn_8013CB68(1.0f, rotation, speed, 0);
+    mOwner->MoveWithTurn(1.0f, rotation, speed, 0);
     return result;
 }
 
@@ -112,7 +112,7 @@ int ControlCoverSlip::Execute() {
     if (++mTime < 7) {
         atn::Vector3 prevRot = mOwner->mRotation;
         mOwner->mRotation = atn::GetRotationFromDirection(mDirection);
-        mOwner->fn_8013CB68(1.0f, mOwner->mRotation, 1.5f, 0);
+        mOwner->MoveWithTurn(1.0f, mOwner->mRotation, 1.5f, 0);
         mOwner->mRotation = prevRot;
         return 0;
     }
@@ -124,7 +124,7 @@ int ControlCoverSlip::Execute() {
         }
         result = 1;
     }
-    mOwner->fn_8013CB68(1.0f, mOwner->mRotation, 1.5f, 0);
+    mOwner->MoveWithTurn(1.0f, mOwner->mRotation, 1.5f, 0);
     return result;
 }
 
@@ -191,7 +191,7 @@ int ControlSwapPos::Execute() {
         mOwner->SetPosition(pos);
         mOwner->SetRotation(rot);
         mOwner->SetVelocity(vel);
-        mOwner->fn_8013CB68(rate, rotation, rate * mOwner->mMoveSpeed, 1);
+        mOwner->MoveWithTurn(rate, rotation, rate * mOwner->mMoveSpeed, 1);
         if (mTurnState == 1) {
             rot = savedRot;
             rot.y = atn::NormalizeAngle(rot.y + (float)M_PI / (model.GetMotionEndFrame(0) - 19.0f));

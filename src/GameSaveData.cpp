@@ -77,7 +77,7 @@ void GameSceneSaveData::Save() {
     int eventNum = 0;
     const std::map<int, bool>& events = script->mStartedPages;
     for (std::map<int, bool>::const_iterator it = events.begin(); it != events.end(); ++it) {
-        if (!script->fn_803ACD50(it->first)) {
+        if (!script->IsUnsavedPage(it->first)) {
             mEvents[eventNum] = it->first;
             eventNum++;
         }
@@ -951,7 +951,7 @@ void GameSaveData::LoadCommon() {
         GameTimer::instance_->Load();
     }
     if (EnvSeManager::instance_ != 0) {
-        EnvSeManager::instance_->fn_803608A4();
+        EnvSeManager::instance_->LoadFromFlags();
     }
 }
 

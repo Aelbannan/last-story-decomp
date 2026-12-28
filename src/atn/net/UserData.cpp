@@ -300,8 +300,8 @@ bool UserData::IsFriendAccepted(int no) const {
     return DWC_GetFriendDataType(&mFriends[no]) == DWC_FRIENDDATA_GS_PROFILE_ID;
 }
 
-int UserData::fn_8050F8A4(int no) const {
-    return fn_806CF160(&mFriends[no]);
+int UserData::IsRemovedByFriend(int no) const {
+    return DWCi_IsRemovedByFriend(&mFriends[no]);
 }
 
 const char* UserData::GetKeyName(int no) const {

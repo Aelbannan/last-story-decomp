@@ -146,7 +146,7 @@ atn::AABB MapPartsModel::MakeBox(atn::AABBTree* tree) {
         box.mMin = chunk->GetMin();
         box.mMax = chunk->GetMax();
         if (tree != 0) {
-            atn::AABBTree::Handle handle = fn_80045A24(tree, box);
+            atn::AABBTree::Handle handle = tree->AddBox(box);
             mModel.SetTreeHandle(handle);
         }
     } else {

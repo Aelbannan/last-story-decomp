@@ -76,8 +76,8 @@ public:
     // 0x80528314, name descriptive
     void AddSkill(atn::D2A_Task* task, CharaStatus* status, int skill, int* num, Member* member, int tutorial);
     // Add the lines that the skill 9 of the leader gives to two of the members.
-    void fn_80528458(atn::D2A_Task* task, int* num, Member* member);
-    void fn_80528578(atn::D2A_Task* task, int* num, Member* member);
+    void AddPowerHitSkill(atn::D2A_Task* task, int* num, Member* member);  // 0x80528458, name descriptive
+    void AddPowerChainSkill(atn::D2A_Task* task, int* num, Member* member);  // 0x80528578, name descriptive
     void UpdateMemberCursor();  // 0x80528698, name descriptive: chooses another member
     void SetState(int state);   // 0x805288C0, name descriptive
     void UpdateMember();        // 0x805289AC, name descriptive: STATE_MEMBER

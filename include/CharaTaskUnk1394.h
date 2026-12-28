@@ -13,8 +13,8 @@ struct CharaTask::Unk1394 {
 
     // 0x80135338, name descriptive: copies its arguments
     void SetSection(const CharaPointMove::Section& section, const atn::Vector3& direction);
-    void fn_8013537C();                                              // empty
-    void fn_80135380();                                              // empty
+    void fn_8013537C();                                              // 0x8013537C, empty; ControlAction calls it first
+    void fn_80135380();                                              // 0x80135380, empty; for CHARA_FLAG_NEAR
 
     CharaTask* mOwner;                 // +0x00
     CharaPointMove::Section mSection;  // +0x04

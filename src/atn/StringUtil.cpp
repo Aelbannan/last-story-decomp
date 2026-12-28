@@ -94,13 +94,9 @@ float atof(const char* str) {
     return ParseFloat(str);
 }
 
-}  // namespace atn
-
-extern "C" wchar_t* fn_800DC3C8(wchar_t* str, const wchar_t* separators, wchar_t** next) {
-    return wcstok(str, separators, next);
+wchar_t* wcstok(wchar_t* str, const wchar_t* separators, wchar_t** next) {
+    return ::wcstok(str, separators, next);
 }
-
-namespace atn {
 
 float atof(const wchar_t* str) {
     return ParseFloat(str);
@@ -193,15 +189,15 @@ extern "C" unsigned int CalcCrc32(const char* text, int unused) {
     return crc ^ 0xFFFFFFFF;
 }
 
-extern "C" char* fn_800DC978(char* str) {
-    return strupr(str);
-}
-
-extern "C" char* fn_800DC97C(int value, char* text, int base) {
-    return itoa(value, text, base);
-}
-
 namespace atn {
+
+char* strupr(char* str) {
+    return ::strupr(str);
+}
+
+char* itoa(int value, char* text, int base) {
+    return ::itoa(value, text, base);
+}
 
 std::string Format(const char* format, ...) {
     char buffer[0x200];

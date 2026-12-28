@@ -83,7 +83,7 @@ int ControlDamage::Execute() {
     if ((model.GetMotionFrame(0) >= model.GetMotionEndFrame(0) && mOwner->mVelocity.y > -0.01f) || mTimer <= 0.0f) {
         result = 1;
     }
-    mOwner->fn_8013CB68(0.0f, mRotation, mOwner->mMoveSpeed, 0);
+    mOwner->MoveWithTurn(0.0f, mRotation, mOwner->mMoveSpeed, 0);
     return result;
 }
 
@@ -115,7 +115,7 @@ int ControlGuard::Execute() {
     if ((model.GetMotionFrame(0) >= model.GetMotionEndFrame(0) && mOwner->mVelocity.y > -0.01f) || mTimer <= 0.0f) {
         result = 1;
     }
-    mOwner->fn_8013CB68(0.0f, mRotation, mOwner->mMoveSpeed, 0);
+    mOwner->MoveWithTurn(0.0f, mRotation, mOwner->mMoveSpeed, 0);
     return result;
 }
 
@@ -142,7 +142,7 @@ int ControlAvoid::Execute() {
     if (mOwner->mModel.GetMotionFrame(0) >= mOwner->mModel.GetMotionEndFrame(0) && mOwner->mVelocity.y > -0.01f) {
         result = 1;
     }
-    mOwner->fn_8013CB68(0.0f, mRotation, mOwner->mMoveSpeed, 0);
+    mOwner->MoveWithTurn(0.0f, mRotation, mOwner->mMoveSpeed, 0);
     return result;
 }
 
@@ -352,7 +352,7 @@ int ControlKnockdown::Execute() {
             }
         }
     }
-    mOwner->fn_8013CB68(0.0f, mRotation, mOwner->mMoveSpeed, 0);
+    mOwner->MoveWithTurn(0.0f, mRotation, mOwner->mMoveSpeed, 0);
     return result;
 }
 
@@ -409,7 +409,7 @@ int ControlGetUp::Execute() {
             gManager2->GivePlaceItem();
         }
     }
-    mOwner->fn_8013CB68(0.0f, mOwner->mRotation, mOwner->mMoveSpeed, 0);
+    mOwner->MoveWithTurn(0.0f, mOwner->mRotation, mOwner->mMoveSpeed, 0);
     return result;
 }
 
@@ -586,7 +586,7 @@ int ControlGuarded::Execute() {
         atn::Vector3 back = -mOwner->GetDirection();
         mOwner->SetPushVelocity(back * 0.33f);
     }
-    mOwner->fn_8013CB68(0.0f, mOwner->mRotation, mOwner->mMoveSpeed, 0);
+    mOwner->MoveWithTurn(0.0f, mOwner->mRotation, mOwner->mMoveSpeed, 0);
     return result;
 }
 
@@ -665,7 +665,7 @@ int ControlDamageLastOne::Execute() {
         }
         break;
     }
-    mOwner->fn_8013CB68(0.0f, mRotation, mOwner->mMoveSpeed, 0);
+    mOwner->MoveWithTurn(0.0f, mRotation, mOwner->mMoveSpeed, 0);
     return 0;
 }
 

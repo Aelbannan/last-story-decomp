@@ -12,7 +12,7 @@ struct GameSystemSaveData {
     };
     GameSystemSaveData();  // 0x803CE3B8
     void Save();           // 0x803CE408, name descriptive: copies the values of GameTask and Config
-    void fn_803CE448();    // empty
+    void fn_803CE448();    // 0x803CE448, empty; called after Save and after the data is loaded
     int IsBroken();        // 0x803CE44C, name descriptive: 1 if a value is not valid
 
     int mSceneNo;                // +0x00, GameTask +0x10D0, valid from 0 to 999999

@@ -98,7 +98,7 @@ int ControlChaseRelease::Execute() {
     if (model->GetMotionFrame(0) >= model->GetMotionEndFrame(0) - 8.0f) {
         result = 1;
     }
-    mOwner->fn_8013CB68(0.0f, mOwner->GetRotation(), 1.0f, 0);
+    mOwner->MoveWithTurn(0.0f, mOwner->GetRotation(), 1.0f, 0);
     return result;
 }
 

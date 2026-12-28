@@ -421,7 +421,7 @@ void Bullet::HitEntry(const atn::ColliResult& entry) {
                     int id = gimmick->mId % 1000;
                     if (id == 58 || id == 107 || id == 123) {
                         gimmick->Damaged(&param);
-                    } else if (BattleTask::instance_ != 0 && !BattleTask::instance_->fn_8010D7B4(mParam.mSkill)) {
+                    } else if (BattleTask::instance_ != 0 && !BattleTask::instance_->IsBurstArrow(mParam.mSkill)) {
                         gimmick->Damaged(&param);
                     }
                     type = 2;

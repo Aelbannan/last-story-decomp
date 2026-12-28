@@ -82,7 +82,7 @@ void EnemyLizerdBlade::Execute() {
     default:
         if (IsLiving() && mCtrlMode == CONTROL_MODE_AI) {
             bool active = false;
-            if (mAIData.mBattleMode != 0 && mAIData.mPick.fn_8011D21C() && mAIData.mTarget != 0 &&
+            if (mAIData.mBattleMode != 0 && mAIData.mPick.IsNotSearching() && mAIData.mTarget != 0 &&
                 mAIData.mTarget->mAIData.mBattleMode != 0) {
                 active = true;
             }
@@ -150,7 +150,7 @@ void EnemyLizerdBlade::UpdateTackle() {
     } else if (mActionState == 1) {
         mTackleFrame += atn::RenderConfig::instance_->GetFrameStep();
         atn::Vector3 moved = mPosition;
-        fn_8013CB68(1.0f, mRotation, 1.8f, 1);
+        MoveWithTurn(1.0f, mRotation, 1.8f, 1);
         atn::Vector3 position = mPosition + GetDirection() * 14.0f;
         BattleTask* battle = BattleTask::instance_;
         battle->Explode(this, db::GetSkill(mTackleSkillId), mHitId, position, mRotation, 0.0f, 0, 30, -1, -1, 1.0f);
@@ -168,7 +168,7 @@ void EnemyLizerdBlade::UpdateTackle() {
             mActionState++;
         }
     } else {
-        fn_8013CB68(0.0f, mRotation, 1.0f, 1);
+        MoveWithTurn(0.0f, mRotation, 1.0f, 1);
         if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
             FinishAction();
         }

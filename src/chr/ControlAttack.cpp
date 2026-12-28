@@ -793,7 +793,7 @@ int ControlSwapAttack::Execute() {
             mOwner->SetPosition(position);
             mOwner->SetRotation(rotation);
             mOwner->mVelocity = velocity;
-            mOwner->fn_8013CB68(speed, direction, move * mOwner->mMoveSpeed, 1);
+            mOwner->MoveWithTurn(speed, direction, move * mOwner->mMoveSpeed, 1);
         }
         if (mTime > 15.0f) {
             rotation = mTurnStartRotation;

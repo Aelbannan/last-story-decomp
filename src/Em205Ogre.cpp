@@ -483,7 +483,7 @@ void Em205Ogre::UpdateAction() {
         UpdateAutoMove();
         return;
     }
-    fn_8013CB68(distance, rotation, mMoveSpeed * moveRate, 0);
+    MoveWithTurn(distance, rotation, mMoveSpeed * moveRate, 0);
 }
 
 // Moves the collision to the nodes of the model.

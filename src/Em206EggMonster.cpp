@@ -526,7 +526,7 @@ void Em206EggMonster::UpdateMove() {
             return;
         }
     }
-    fn_8013CB68(speed, rotation, mMoveSpeed, 1);
+    MoveWithTurn(speed, rotation, mMoveSpeed, 1);
 }
 
 void Em206EggMonster::StartWalk() {

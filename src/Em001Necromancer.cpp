@@ -413,7 +413,7 @@ void Em001Necromancer::UpdateMove() {
         UpdateProgramControl();
         return;
     }
-    fn_8013CB68(speed, rotation, mMoveSpeed * rate, 1);
+    MoveWithTurn(speed, rotation, mMoveSpeed * rate, 1);
 }
 
 void Em001Necromancer::SelectAction() {

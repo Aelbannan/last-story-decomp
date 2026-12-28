@@ -471,14 +471,15 @@ public:
     void CalcMatrixStackCallback(atn::Matrix3x4* matrix, const atn::NodeChunk& node,
                                  const atn::ModelNodeCallbackContext& context);
     int IsLoading();                                     // 0x8013655C, not 0 while loading; Query is its negation
-    // called by ControlActionSub
-    void fn_8013CB68(float speed, const atn::Vector3& direction, float moveSpeed, int ignoreChara);
+    // 0x8013CB68, name descriptive: moves in the direction it looks and turns mRotation to `direction`
+    void MoveWithTurn(float speed, const atn::Vector3& direction, float moveSpeed, int ignoreChara);
     // The same movement while mLookTarget is set: the direction of the steps and the rotation are separate.
     void MoveLockOn(float speed, const atn::Vector3& direction, float moveSpeed);  // 0x80140588, name descriptive
     void StopMove();  // 0x801446F0, name descriptive
     // 0x80141674, name descriptive
     void MoveAlongHideWall(float speed, const atn::Vector3& direction, float moveSpeed);
-    void fn_801426A4(float speed, const atn::Vector3& direction, float moveSpeed);
+    // 0x801426A4, name descriptive: moves in `direction` at once and leaves mRotation as it is
+    void MoveWithoutTurn(float speed, const atn::Vector3& direction, float moveSpeed);
     // 0x80144710, name in LastWorld_tools.rso, likely this one: position and rotation to the matrix of mModel
     void CalcBaseMatrix();
     // 0x80144F4C, name descriptive
@@ -729,7 +730,7 @@ public:
     void UpdateBufferedSkills();
     // 0x80179AD0, name descriptive: sets or clears attributes of the model, the weapons and the equipment
     void SetModelAttributes(unsigned int attributes, int visible);
-    bool CanGuard() const;                                          // 0x80179FA8, name descriptive: can it guard
+    bool CanSlash() const;                                          // 0x80179FA8, name descriptive: slash out of cover
     // 0x8017A33C, name descriptive: carries the character on its back, or puts it down
     void SetCarriedChara(CharaTask* chara, int carry);
     void StartSwim();                                               // 0x8017A504, name descriptive: starts to swim
@@ -894,7 +895,7 @@ public:
     // Is mMainArms a weapon of category 0, 1 or 2 (Arms +0x04).
     bool HasSwordArms() const;  // 0x8014FCC4, name descriptive
     bool HasCrossbow() const;  // 0x8014FCE8, name descriptive
-    bool fn_8014FD0C() const;  // weapon of category 2
+    bool HasOtherArms() const;  // 0x8014FD0C, name descriptive: ArmsParam::CATEGORY_OTHER
     int GetAiKind() const;  // 0x8015487C, name descriptive: StrategyAi::AI_KIND_
     void UpdateAITable();  // 0x80154C08, name descriptive
     // 0x8015061C, name descriptive: would an attack of that character continue the combo
@@ -982,7 +983,8 @@ public:
     bool ChangesArmsInHideSecond() const;
     void ClearPathIndex();                              // 0x8017BC4C, name descriptive: no entry of mPathPoints
     bool GetControlLock() const;                        // 0x8017C9A0, name descriptive: bit 0x10 of mCharaFlags
-    bool fn_8017CB2C() const;  // bit 0x400 of mPointFlags or one of three character ids
+    // 0x8017CB2C, name descriptive: bit 0x400 of mPointFlags, or one of three characters that are summoned
+    bool IsSummoned() const;
 
     // Weak functions in the game: small functions inline them, large ones call them. The names are in
     // LastWorld_tools.rso, which has inline copies of most of them that return the same members.

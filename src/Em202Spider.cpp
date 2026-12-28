@@ -540,9 +540,9 @@ void Em202Spider::UpdateMove() {
         return;
     }
     if (pointMove) {
-        fn_801426A4(distance, rotation, mMoveSpeed * rate);
+        MoveWithoutTurn(distance, rotation, mMoveSpeed * rate);
     } else {
-        fn_8013CB68(distance, rotation, mMoveSpeed * rate, 0);
+        MoveWithTurn(distance, rotation, mMoveSpeed * rate, 0);
     }
 }
 

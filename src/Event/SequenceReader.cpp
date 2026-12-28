@@ -399,7 +399,7 @@ static int ReadModelName(unsigned int id, unsigned int size, const char* data, S
     return size;
 }
 
-// MDMA: second name of the model.
+// MDMA: second text of the model, is empty in every file of the game and is not read. So its meaning is unknown.
 static int fn_80578E1C(unsigned int id, unsigned int size, const char* data, SequenceReader* reader) {
     s_Reader->mModel->SetUnk18(data);
     return size;

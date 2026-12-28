@@ -320,9 +320,9 @@ public:
     void UpdateTarget(BattleCharaTask* chara);  // 0x80103600, name descriptive
     static float GetWeakenedHate(float hate);
     void UpdateHate();  // 0x80103FD4, name descriptive
-    // Returns 0.
-    int fn_80100BB8(LockOnPoint& point, const CharaTask* chara, const atn::Vector3& rotation, float length,
-                    float theta);
+    // 0x80100BB8, name descriptive: asked when FindLockOnPoint finds nothing, with the same arguments; always 0
+    int FindOtherLockOnPoint(LockOnPoint& point, const CharaTask* chara, const atn::Vector3& rotation, float length,
+                             float theta);
     Bullet* GetFreeBullet();                       // 0x801010A0, name descriptive: first unused bullet or null
     HomingBullet* GetFreeHomingBullet();           // 0x801010E8, name descriptive: first unused homing bullet or null
     void MoveBullets();                            // 0x80101138, name descriptive: moves the bullets that are in use
@@ -375,8 +375,8 @@ public:
     float GetSpeedUpAttackBonus();  // 0x8010CA2C, name descriptive
     float GetSpeedUpMotionRate();  // 0x8010CA34, name descriptive
     float GetPlayerMPRecoveryRate(const CharaTask* chara);  // 0x8010CCD0, name descriptive
-    bool fn_8010D770(const db::Skill* skill);  // is it one of five skill ids
-    bool fn_8010D7B4(const db::Skill* skill);  // is it one of six skill ids
+    bool IsThrustSkill(const db::Skill* skill);  // 0x8010D770, name descriptive: one of the SKILL_ID_THRUST_
+    bool IsBurstArrow(const db::Skill* skill);  // 0x8010D7B4, name descriptive: an arrow that bursts
 
     // Remove the effects of one group whose key (see 0x80232B7C) is the character or its model.
     void StopChargeEfp(const CharaTask* chara);  // 0x801059F8, name descriptive
@@ -557,7 +557,7 @@ public:
     void AddFriendMorale(float value) {
         mMorale = MAX(0.0f, MIN(mMorale + value, mMoraleMax));
     }
-    void fn_80371664() { mUnkCBAC.clear(); }  // 0x80371664, emitted in GameTask.cpp
+    void fn_80371664() { mUnkCBAC.clear(); }  // 0x80371664, emitted in GameTask.cpp; the use of the list is unknown
 
     static BattleTask* instance_;  // 0x8087F048
 

@@ -1018,7 +1018,7 @@ int ControlThrownAvoid::Execute() {
         mOwner->mAttachMatrix = 0;
         float speed = PSVECMag((const Vec*)&mVelocity);
         atn::Vector3 rotation(atn::GetRotationFromDirection(mVelocity));
-        mOwner->fn_801426A4(speed, rotation, 1.5f);
+        mOwner->MoveWithoutTurn(speed, rotation, 1.5f);
     } else if (mOwner->mAttachMatrix != 0) {
         atn::Matrix3x4 matrix(*mOwner->mAttachMatrix);
         matrix.m[0][3] = 0.0f;
@@ -1171,7 +1171,7 @@ ControlThreadCatch::~ControlThreadCatch() { mHoldSound.Stop(3, 0); }
 
 int ControlThreadCatch::Execute() {
     if (mStep == 0) {
-        mOwner->fn_8013CB68(0.0f, atn::GetRotationFromDirection(mPushVelocity), mOwner->mMoveSpeed, 0);
+        mOwner->MoveWithTurn(0.0f, atn::GetRotationFromDirection(mPushVelocity), mOwner->mMoveSpeed, 0);
         atn::Model& model = *mOwner->GetModel();
         if (model.GetMotionFrame(0) >= model.GetMotionEndFrame(0)) {
             model.SetActiveSetNum(1);

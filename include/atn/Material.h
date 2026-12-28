@@ -585,16 +585,6 @@ public:
     signed char mSpecAmbSrc;         // +0x51, the same as mAmbSrc for the second channel
 };
 
-// Weak at 0x8000DD14, name unknown.
-inline Color fn_8000DD14(const GXColor& color) {
-    Color result;
-    result.r = color.r / 255.0f;
-    result.g = color.g / 255.0f;
-    result.b = color.b / 255.0f;
-    result.a = color.a / 255.0f;
-    return result;
-}
-
 }  // namespace atn
 
 #endif  // ATN_MATERIAL_H

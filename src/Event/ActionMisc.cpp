@@ -1449,14 +1449,14 @@ int ActionDialogText::Notify(Action* action, int mode) {
                 }
                 wchar_t* next;
                 int number = 0;
-                wchar_t* line = fn_800DC3C8(text, L"\n", &next);
+                wchar_t* line = atn::wcstok(text, L"\n", &next);
                 while (line != 0) {
                     dialog->AddText(section->mId, line, anim, size, style, color, append,
                                 action->GetLength(), speed, number);
                     append = 0;
                     wchar_t copy[256];
                     wcscpy(copy, line);
-                    line = fn_800DC3C8(0, L"\n", &next);
+                    line = atn::wcstok(0, L"\n", &next);
                     number++;
                 }
                 if (Manager::s_Instance->mDialogCutSkipped != 0) {

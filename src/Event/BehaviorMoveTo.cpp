@@ -64,7 +64,7 @@ int BehaviorMoveTo::Update(Action* action) {
     }
     float factor = (action->GetParamInt(6) == ActionActorBehavior::PACE_WALK) ? 0.5f : 1.0f;
     scale *= factor;
-    chara->fn_8013CB68(scale, localVec, 1.0f, 0);
+    chara->MoveWithTurn(scale, localVec, 1.0f, 0);
     return 0;
 }
 

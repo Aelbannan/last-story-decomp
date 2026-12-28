@@ -73,7 +73,7 @@ int ControlMountle::Execute() {
         result = 1;
     }
     UpdateAttack();
-    mOwner->fn_8013CB68(move, atn::GetRotationFromDirection(mDirection), mSpeed, 0);
+    mOwner->MoveWithTurn(move, atn::GetRotationFromDirection(mDirection), mSpeed, 0);
     return result;
 }
 
@@ -188,7 +188,7 @@ int ControlGuardMountle::Execute() {
     if (mOwner->mPrevCtrlMode == CharaTask::CONTROL_MODE_AI) {
         mOwner->ClearAiAction(0, 1, 1, 1);
     }
-    mOwner->fn_8013CB68(1.0f, mOwner->GetRotation(), mSpeed, 0);
+    mOwner->MoveWithTurn(1.0f, mOwner->GetRotation(), mSpeed, 0);
     return 1;
 }
 
@@ -385,7 +385,7 @@ int ControlJump::Execute() {
     if (mTime > 21.0f) {
         mSpeed *= 0.7f;
     }
-    mOwner->fn_8013CB68(1.0f, atn::GetRotationFromDirection(mDirection), mSpeed, 0);
+    mOwner->MoveWithTurn(1.0f, atn::GetRotationFromDirection(mDirection), mSpeed, 0);
     if (model->GetMotionFrame(0) > 25.0f) {
         model->SetMotionSpeed(0, 1.5f);
     } else if (model->GetMotionFrame(0) > 11.0f) {

@@ -292,5 +292,5 @@ void Em006DarkMaster::UpdateAction() {
         UpdateAutoMove();
         return;
     }
-    fn_8013CB68(power, direction, mMoveSpeed * speed, 0);
+    MoveWithTurn(power, direction, mMoveSpeed * speed, 0);
 }

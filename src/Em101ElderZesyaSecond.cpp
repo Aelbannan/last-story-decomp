@@ -394,7 +394,7 @@ void Em101ElderZesyaSecond::UpdateMove() {
         UpdateProgramControl();
         return;
     }
-    fn_8013CB68(power, direction, mMoveSpeed * speed, 1);
+    MoveWithTurn(power, direction, mMoveSpeed * speed, 1);
 }
 
 void Em101ElderZesyaSecond::UpdateCharge() {

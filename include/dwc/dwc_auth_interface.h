@@ -44,7 +44,7 @@ u64 DWCi_Auth_GetConsoleUserId(void);
 BOOL DWCi_Auth_IsConsoleUserIdAuthentic(void);
 
 DWCIngamesnCheckResult DWCi_Auth_GetIngamesnCheckResult(void);
-DWCProfResult* fn_806D16B0(void);
+DWCProfResult* DWCi_Auth_GetProfResult(void);  // 0x806D16B0, name descriptive
 
 #ifdef __cplusplus
 }

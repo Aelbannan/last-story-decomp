@@ -77,7 +77,7 @@ int GetAttackKey() {
 }
 
 // 0x80122288, name descriptive
-bool IsGatheringEnabled() {
+bool IsCrouchEnabled() {
     bool result = true;
     if (GameTask::Order() != 0 && GameTask::Order()->GetGlobalFlag(GLOBAL_FLAG_CROUCH_OFF) != 0) {
         result = false;
@@ -100,7 +100,7 @@ void CharaPadData::Update(int isReset) {
         UpdateLocks();
         return;
     }
-    if (On(ACTION_ROLL_BACK) && IsGatheringEnabled()) {
+    if (On(ACTION_ROLL_BACK) && IsCrouchEnabled()) {
         mGatheringButtonFrame++;
     } else {
         mGatheringButtonFrame = 0;
@@ -222,9 +222,9 @@ int CharaPadData::GetKey(int id) const {
             return GetKey(ACTION_INTERACT);
         case ACTION_HIDE_SIDE:
             if (SetConfig::GetInstance()->GetController().mGatheringType == 0) {
-                return IsGatheringEnabled() ? 9 : 33;
+                return IsCrouchEnabled() ? 9 : 33;
             }
-            return IsGatheringEnabled() ? 6 : 33;
+            return IsCrouchEnabled() ? 6 : 33;
         case ACTION_DIVE:
             if (SetConfig::GetInstance()->IsAutoAttack()) {
                 return 4;

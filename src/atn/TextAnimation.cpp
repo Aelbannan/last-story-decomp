@@ -158,7 +158,7 @@ void TextAnimation::DrawText(const Text& text, int count, int index) const {
 
     int lineNo = 0;
     wchar_t* next;
-    wchar_t* token = fn_800DC3C8(buffer, L"\n", &next);
+    wchar_t* token = wcstok(buffer, L"\n", &next);
     float startX = text.mPosition.x;
     while (token != 0) {
         float charSpace = 0.0f;
@@ -237,7 +237,7 @@ void TextAnimation::DrawText(const Text& text, int count, int index) const {
             }
         }
         lineNo++;
-        token = fn_800DC3C8(0, L"\n", &next);
+        token = wcstok(0, L"\n", &next);
     }
 }
 

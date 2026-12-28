@@ -296,7 +296,7 @@ void SwingObject::SetMindows(atn::MindowsFolder* folder) {
 
 void SwingObject::SelectSwing() {
     if ((mLocData & 1) == 1 && GameTask::instance_ != 0) {
-        if (!GameTask::instance_->fn_80376224()) {
+        if (!GameTask::instance_->IsStrongWind()) {
             mState = 1;
         } else {
             mState = 2;

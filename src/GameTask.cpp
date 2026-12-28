@@ -2379,7 +2379,7 @@ int GameTask::FindHideWay(atn::Vector3* position, int* id, CharaTask* chara) {
     if (mScene->FindHideWay(&wall, chara) != 0) {
         *id = wall.mStartNo;
         *position = wall.mStart;
-        return db::CHARA_ID_ELZA;
+        return 1;
     }
     return 0;
 }
@@ -2390,7 +2390,7 @@ int GameTask::UseFrontObject(const atn::Vector3& position, const atn::Vector3& d
         return 0;
     }
     if (mScene->StartInteraction(position, direction, chara) != 0) {
-        return db::CHARA_ID_ELZA;
+        return 1;
     }
     if (chara->mCtrlMode == CharaTask::CONTROL_MODE_PROGRAM) {
         return 0;
@@ -2414,7 +2414,7 @@ int GameTask::UseFrontObject(const atn::Vector3& position, const atn::Vector3& d
                     param.mChara = chara;
                     gimmick->ScriptTrigger(&param);
                     chara->StartSlip(0);
-                    return db::CHARA_ID_ELZA;
+                    return 1;
                 }
             }
         }
@@ -4328,7 +4328,7 @@ void GameTask::EndBirdView(int notifySound) {
     PlayerManager::instance_->GetCharaTop()->mCharaFlags &= ~CharaTask::CHARA_FLAG_CONTROL_LOCK;
     BattleTask::instance_->mDrawHateArrow = mHateArrowMode;
     if (notifySound != 0 && GameSoundControl::instance_ != 0) {
-        GameSoundControl::instance_->fn_803CDB64();
+        GameSoundControl::instance_->EndBirdViewBgm();
     }
 }
 // 0x80374964
@@ -4338,7 +4338,7 @@ void GameTask::SetBattleState(int state) {
     }
     mBattleState = state;
     if (state == 0) {
-        bool enable = fn_803761BC();
+        bool enable = IsGatheringEnabled();
         if (enable) {
             mGlobalFlag[GLOBAL_FLAG_MARK_EFFECT_OFF] = 0;
         }
@@ -4384,7 +4384,7 @@ void GameTask::SetBattleState(int state) {
     } else {
         Inventory::instance_->ClearMemberExps();
     }
-    if (fn_80376150() && mGlobalFlag[GLOBAL_FLAG_GATHERING_OFF] == 0) {
+    if (IsMarkEffectEnabled() && mGlobalFlag[GLOBAL_FLAG_GATHERING_OFF] == 0) {
         mGlobalFlag[GLOBAL_FLAG_MARK_EFFECT_OFF] = 1;
     }
 
@@ -4658,7 +4658,7 @@ int GameTask::GetAdditionalLevel() {
 
 
 // 0x80376150
-bool GameTask::fn_80376150() const {
+bool GameTask::IsMarkEffectEnabled() const {
     if (mScene == 0 || mScene->GetMap() == 0) {
         return false;
     }
@@ -4666,13 +4666,13 @@ bool GameTask::fn_80376150() const {
 }
 
 // 0x80376194
-void GameTask::fn_80376194(int value) {
-    mGlobalFlag[GLOBAL_FLAG_MARK_EFFECT_OFF] = !value;
+void GameTask::SetMarkEffectEnabled(int enable) {
+    mGlobalFlag[GLOBAL_FLAG_MARK_EFFECT_OFF] = !enable;
 }
 
 // 0x803761A4
-int GameTask::fn_803761A4() const {
-    return db::CHARA_ID_ELZA;
+int GameTask::IsSlashEnabled() const {
+    return 1;
 }
 
 // 0x803761AC
@@ -4681,7 +4681,7 @@ bool GameTask::IsChargeEnabled() const {
 }
 
 // 0x803761BC
-bool GameTask::fn_803761BC() const {
+bool GameTask::IsGatheringEnabled() const {
     return GetGlobalFlag(GLOBAL_FLAG_GATHERING_OFF) == 0;
 }
 
@@ -4721,7 +4721,7 @@ bool GameTask::IsShootAreaEnabled() const {
 }
 
 // 0x80376224
-bool GameTask::fn_80376224() const {
+bool GameTask::IsStrongWind() const {
     return GetGlobalFlag(39) != 0;
 }
 

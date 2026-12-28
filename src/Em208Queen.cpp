@@ -442,7 +442,7 @@ void Em208Queen::UpdateMove() {
         UpdateProgramControl();
         return;
     }
-    fn_8013CB68(speed, rotation, mMoveSpeed * rate, 0);
+    MoveWithTurn(speed, rotation, mMoveSpeed * rate, 0);
 }
 
 void Em208Queen::SelectAttack() {
@@ -774,7 +774,7 @@ void Em208Queen::UpdateTackle() {
     } else {
         rotation = mRotation;
     }
-    fn_8013CB68(speed, rotation, mMoveSpeed * rate, 0);
+    MoveWithTurn(speed, rotation, mMoveSpeed * rate, 0);
     if (mInertia > 0.05f) {
         const db::Skill* skill = db::GetSkill(db::SKILL_ID_UNDERGROUND_QUEEN_RUSH);
         BattleTask::Order()->Explode(this, skill, mHitId, mPosition, mRotation, 0.0f, 0, 60, -1, -1, 1.0f);

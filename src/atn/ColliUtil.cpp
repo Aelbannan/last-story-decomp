@@ -11,8 +11,8 @@
 // its own constant pool, and ColliObject calls the small tests here instead of inlining them.
 namespace atn {
 
-int fn_80051684(Segment& nearest, const Segment& a, const Line& lineA, const Segment& b,
-                const Line& lineB, float radius);
+int FindSegmentContact(Segment& nearest, const Segment& a, const Line& lineA, const Segment& b,
+                       const Line& lineB, float radius);
 // 0x80052760, name descriptive
 bool HitSphereVertices(ColliResult* entry, const Vector3& center, const Vector3& vertex0, const Vector3& vertex1,
                        const Vector3& vertex2, const Vector3& normal, float radius, float distance);
@@ -202,10 +202,11 @@ Vector3 Plane2::GetIntersection(const Vector3& start, const Vector3& end) const 
     return move * rate + start;
 }
 
+// 0x80051684, name descriptive.
 // Moves the nearest point of a back until the distance is the radius. -1: parallel or never that near, otherwise bits
 // that tell on which side of the two segments the points are.
-int fn_80051684(Segment& nearest, const Segment& a, const Line& lineA, const Segment& b,
-                const Line& lineB, float radius) {
+int FindSegmentContact(Segment& nearest, const Segment& a, const Line& lineA, const Segment& b,
+                       const Line& lineB, float radius) {
     Vector3 directionA = lineA.mDirection;
     Vector3 directionB = lineB.mDirection;
     float cosine = directionA.Dot(directionB);
@@ -747,7 +748,7 @@ int HitSegmentCapsule(ColliResult* entry, const Segment& segment, const Capsule&
         capsuleLine.mDirection = (capsule.mEnd - capsule.mStart).GetNormalize();
         line.mOrigin = segment.mStart;
         capsuleLine.mOrigin = capsule.mStart;
-        if (fn_80051684(segmentNearest, segment, line, capsule, capsuleLine, radius) != -1) {
+        if (FindSegmentContact(segmentNearest, segment, line, capsule, capsuleLine, radius) != -1) {
             entry->mContact = segmentNearest.mStart;
             entry->mPosition = segmentNearest.mStart;
             entry->mContactNormal = (segmentNearest.mStart - segmentNearest.mEnd).GetNormalize();
@@ -1061,7 +1062,7 @@ bool HitCapsuleCapsule(ColliResult* entry, const Capsule& a, const Capsule& b) {
         lineA.mOrigin = lineNearest.mStart;
         lineB.mOrigin = lineNearest.mEnd;
         Segment hit;
-        if (fn_80051684(hit, a, lineA, b, lineB, radius) != -1) {
+        if (FindSegmentContact(hit, a, lineA, b, lineB, radius) != -1) {
             entry->mHitType = 1;
             entry->mPosition = hit.mStart;
             entry->mContactNormal = (hit.mStart - hit.mEnd).GetNormalize();
@@ -1184,7 +1185,7 @@ int HitCapsuleVertices(ColliResult* entry, const Vector3& start, const Vector3& 
             lineB.mOrigin = lineNearest.mEnd;
             lineA.mDirection = backDir;
             lineB.mDirection = edgeDir.GetNormalize();
-            edgeResult[i] = fn_80051684(hits[i], capsuleSeg, lineA, edges[i], lineB, radius);
+            edgeResult[i] = FindSegmentContact(hits[i], capsuleSeg, lineA, edges[i], lineB, radius);
         }
     }
     if (!hitAny) {

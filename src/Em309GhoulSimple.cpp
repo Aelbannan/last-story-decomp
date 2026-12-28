@@ -632,9 +632,9 @@ void Em309GhoulSimple::UpdateAction() {
         return;
     }
     if (isLockMove) {
-        fn_801426A4(distance, rotation, moveRate);
+        MoveWithoutTurn(distance, rotation, moveRate);
     } else {
-        fn_8013CB68(distance, rotation, mMoveSpeed * moveRate, 0);
+        MoveWithTurn(distance, rotation, mMoveSpeed * moveRate, 0);
     }
 }
 

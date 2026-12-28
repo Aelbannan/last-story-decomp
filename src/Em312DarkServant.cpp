@@ -650,7 +650,7 @@ void Em312DarkServant::UpdateAction() {
     if (isLockMove && GetLookTarget() != 0) {
         MoveLockOn(distance, rotation, mMoveSpeed * moveRate);
     } else {
-        fn_8013CB68(distance, rotation, mMoveSpeed * moveRate, 0);
+        MoveWithTurn(distance, rotation, mMoveSpeed * moveRate, 0);
     }
 }
 

@@ -118,7 +118,7 @@ inline void Em302KrakenMp::MoveWait() {
         UpdateProgramControl();
         return;
     }
-    fn_8013CB68(speed, rotation, mMoveSpeed * rate, 0);
+    MoveWithTurn(speed, rotation, mMoveSpeed * rate, 0);
 }
 
 inline void Em302KrakenMp::UpdateWait() {

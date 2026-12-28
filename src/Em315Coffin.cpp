@@ -535,7 +535,7 @@ void Em315Coffin::UpdateAction() {
     if (isLookAtTarget && GetLookTarget() != 0) {
         MoveLockOn(speed, rotation, mMoveSpeed * speedRate);
     } else {
-        fn_8013CB68(speed, rotation, mMoveSpeed * speedRate, 0);
+        MoveWithTurn(speed, rotation, mMoveSpeed * speedRate, 0);
     }
 }
 

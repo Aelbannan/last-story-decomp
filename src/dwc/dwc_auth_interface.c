@@ -544,7 +544,7 @@ DWCIngamesnCheckResult DWCi_Auth_GetIngamesnCheckResult(void) {
     return s_auth_result.ingamesn_check_result;
 }
 
-DWCProfResult* fn_806D16B0(void) {
+DWCProfResult* DWCi_Auth_GetProfResult(void) {
     return &s_prof_result;
 }
 

@@ -214,8 +214,8 @@ void RandomMerchant::Execute() {
             const GameMessage* msg = GameTask::instance_->mScene->GetMessage(mCharaSet[mCharaIndex].mMessageNo);
             wchar_t numBuf[64] = {};
             wchar_t priceBuf[64] = {};
-            fn_8068B2A0(mItemNum, numBuf, 10);
-            fn_8068B2A0(mPrice, priceBuf, 10);
+            itow(mItemNum, numBuf, 10);
+            itow(mPrice, priceBuf, 10);
             atn::FormatStrings(textBuf, msg->mText, 3, itemName, numBuf, priceBuf);
             mMessage.mText = textBuf;
             mMessage.mTime = msg->mTime;

@@ -110,7 +110,7 @@ inline void Em301LShade::MoveWait() {
         UpdateProgramControl();
         return;
     }
-    fn_8013CB68(speed, rotation, mMoveSpeed * rate, 0);
+    MoveWithTurn(speed, rotation, mMoveSpeed * rate, 0);
 }
 
 inline void Em301LShade::UpdateWait() {
@@ -273,7 +273,7 @@ bool Em301LShade::Query() {
         mStatus.mImmuneCondition |= CharaStatus::COND_GATHERING_SLOW | CharaStatus::COND_STOP | CharaStatus::COND_SLIP;
         mStatus.mImmuneCondition |= CharaStatus::COND_SILENCE;
         mStatus.mImmuneCondition |= CharaStatus::COND_GUARD_BREAK;
-        if (mHeadPoint.mAimFlag.fn_802D0B6C()) {
+        if (mHeadPoint.mAimFlag.IsSet()) {
             mHeadPoint.mMatrix = mModel.GetNodeMatrix("head");
             mHeadPoint.mRadius = 5.0f;
             mHeadPoint.mEnable = true;

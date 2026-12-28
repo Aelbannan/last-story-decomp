@@ -26,11 +26,11 @@ public:
     static GameSoundControl* SetTask(atn::Task* parent);
 
     void StartBirdViewBgm();                                   // 0x803CDAE4, name descriptive
-    void fn_803CDB64();                                   // 0x803CDB64, empty
+    void EndBirdViewBgm();                                // 0x803CDB64, name descriptive: empty
     void StartBattleBgm();                                // 0x803CDB68, name descriptive
     void StartBattleEndBgm();                             // 0x803CDC48, name descriptive
     void UpdateSituationBgm();                            // 0x803CDF84, name descriptive
-    void fn_803CE070();                                   // 0x803CE070, empty
+    void fn_803CE070();                                   // 0x803CE070, empty; called when the field menu closes
     int GetBgmPosition(unsigned int sound) const;         // 0x803CE074, name descriptive, saved position in ms, or -1
     // 0x803CE0B4, name descriptive, saves position of up to 4 pieces of music
     int SaveBgmPosition(unsigned int sound, int position);
@@ -53,6 +53,7 @@ public:
 };
 
 int IsTownLikeMap(int mapType, int mapId, int mapSubId);  // 0x803CE160, name descriptive: map type 1, 2-16 or 2-68-1
-int fn_803CE278(int mapType, int mapId, int mapSubId);
+// 0x803CE278, name descriptive: map whose environment sound goes on, at a lower volume, while music plays
+int IsEnvSeKeptMap(int mapType, int mapId, int mapSubId);
 
 #endif  // GAMESOUNDCONTROL_H

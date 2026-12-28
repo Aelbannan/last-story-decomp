@@ -218,7 +218,7 @@ int FileList::Find(const char* name, int ignoreCase) {
     int result = -1;
     if (ignoreCase != 0) {
         strcpy(upperName, name);
-        fn_800DC978(upperName);
+        strupr(upperName);
         text = upperName;
     } else {
         text = name;
@@ -227,7 +227,7 @@ int FileList::Find(const char* name, int ignoreCase) {
         const char* entry;
         if (ignoreCase != 0) {
             strcpy(upperEntry, GetStrings(i));
-            fn_800DC978(upperEntry);
+            strupr(upperEntry);
             entry = upperEntry;
         } else {
             entry = GetStrings(i);

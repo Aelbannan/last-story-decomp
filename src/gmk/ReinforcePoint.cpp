@@ -105,7 +105,7 @@ void ReinforcePoint::Execute() {
                 changed = true;
             }
         }
-        if (Config::instance_->mCurrentLevel == 3 && mChara->fn_8017CB2C()) {
+        if (Config::instance_->mCurrentLevel == 3 && mChara->IsSummoned()) {
             if (!mChara->CheckFlag(CharaTask::CHARA_FLAG_BOSS_LEVEL)) {
                 mChara->mCharaFlags |= CharaTask::CHARA_FLAG_BOSS_LEVEL;
                 mChara->mStatus.mGrowth.mLv +=

@@ -673,7 +673,7 @@ void Em306GurgBeast::UpdateAction() {
             if (frame <= 15.0f) {
                 atn::Vector3 velocity(mVelocity);
                 float currentSpeed = mInertia;
-                fn_8013CB68(speed, rotation, speedRate, 1);
+                MoveWithTurn(speed, rotation, speedRate, 1);
                 mVelocity.x = velocity.x;
                 mVelocity.z = velocity.z;
                 mInertia = currentSpeed;
@@ -693,7 +693,7 @@ void Em306GurgBeast::UpdateAction() {
         UpdateAutoMove();
         return;
     }
-    fn_8013CB68(speed, rotation, mMoveSpeed * speedRate, 0);
+    MoveWithTurn(speed, rotation, mMoveSpeed * speedRate, 0);
 }
 
 void Em306GurgBeast::MoveRidden(const atn::Vector3& targetRotation, float power) {

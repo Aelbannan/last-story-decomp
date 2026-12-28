@@ -187,7 +187,7 @@ public:
     void EndProvoke(SkillEffect* effect);
     void Open();                                              // 0x805AA4E8, name descriptive: opens the view
     void Close();                                             // 0x805AA738, name descriptive: closes the view
-    int fn_805AA828();                                        // always 0
+    int GetEventIconAction();                                 // 0x805AA828, name descriptive: always 0
     // 0x805AA830, name descriptive: moves the position to mLastCameraPosition
     void MoveToLastCameraPosition(atn::Vector3& position);
     // Selects the target in the direction of move.

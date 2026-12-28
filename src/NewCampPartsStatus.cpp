@@ -356,7 +356,7 @@ void NewCampPartsStatus::SetMemberTexts() {
         switch (member->mPlayerType) {
             case db::PLAYER_TYPE_ELZA:
                 if (leaderStatus->IsLearnedSkill(db::SKILL_GROWTH_COMMAND_MODE, 0)) {
-                    fn_80528458(task, &num, member);
+                    AddPowerHitSkill(task, &num, member);
                 }
                 AddSkill(task, status, db::SKILL_GROWTH_GATHERING, &num, member, TUTORIAL_GATHERING_AND_CURE);
                 if (status->IsLearnedSkill(db::SKILL_GROWTH_GATHERING_BURST_3, 0)) {
@@ -387,7 +387,7 @@ void NewCampPartsStatus::SetMemberTexts() {
                 break;
             case db::PLAYER_TYPE_QUARK:
                 if (leaderStatus->IsLearnedSkill(db::SKILL_GROWTH_COMMAND_MODE, 0)) {
-                    fn_80528458(task, &num, member);
+                    AddPowerHitSkill(task, &num, member);
                 }
                 if (status->IsLearnedSkill(db::SKILL_GROWTH_FULL_COUNTER, 0)) {
                     AddSkill(task, status, db::SKILL_GROWTH_FULL_COUNTER, &num, member, -1);
@@ -400,7 +400,7 @@ void NewCampPartsStatus::SetMemberTexts() {
                 break;
             case db::PLAYER_TYPE_SEIREN:
                 if (leaderStatus->IsLearnedSkill(db::SKILL_GROWTH_COMMAND_MODE, 0)) {
-                    fn_80528578(task, &num, member);
+                    AddPowerChainSkill(task, &num, member);
                 }
                 AddSkill(task, status, db::SKILL_GROWTH_FULL_GUARD, &num, member, -1);
                 AddSkill(task, status, db::SKILL_GROWTH_GUARD_COUNTER_2, &num, member, -1);
@@ -479,7 +479,7 @@ void NewCampPartsStatus::AddSkill(atn::D2A_Task* task, CharaStatus* status, int 
     }
 }
 
-void NewCampPartsStatus::fn_80528458(atn::D2A_Task* task, int* num, Member* member) {
+void NewCampPartsStatus::AddPowerHitSkill(atn::D2A_Task* task, int* num, Member* member) {
     char name[0x20];
     sprintf(name, "skillOn%02d", *num);
     task->GetVars().SetVariableFloat(name, 1.0f);
@@ -494,7 +494,7 @@ void NewCampPartsStatus::fn_80528458(atn::D2A_Task* task, int* num, Member* memb
     (*num)++;
 }
 
-void NewCampPartsStatus::fn_80528578(atn::D2A_Task* task, int* num, Member* member) {
+void NewCampPartsStatus::AddPowerChainSkill(atn::D2A_Task* task, int* num, Member* member) {
     char name[0x20];
     sprintf(name, "skillOn%02d", *num);
     task->GetVars().SetVariableFloat(name, 1.0f);

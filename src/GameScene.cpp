@@ -553,7 +553,8 @@ void GameScene::Start(int pointId) {
     }
     if (GameTask::instance_ != 0) {
         GameTask::instance_->mUpdateCamera = 1;
-        GameTask::instance_->fn_80376194(GameTask::instance_->fn_803761BC() && GameTask::instance_->IsBattle());
+        GameTask::instance_->SetMarkEffectEnabled(GameTask::instance_->IsGatheringEnabled() &&
+                                                  GameTask::instance_->IsBattle());
     }
     CheckPointConditions();
 }

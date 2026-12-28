@@ -908,7 +908,7 @@ void CharaTask::ControlAction() {
             }
             if (HasPath() && CanMovePath()) {
                 StartPathMove();
-            } else if (!mAIData.mPick.HasState() || mAIData.mPick.fn_8011D21C()) {
+            } else if (!mAIData.mPick.HasState() || mAIData.mPick.IsNotSearching()) {
                 if (mAIData.mState == CharaAIData::STATE_INIT) {
                     AIManager::Instance()->ExecuteScript(this);
                 }
@@ -981,7 +981,7 @@ void CharaTask::ControlAction() {
     if (!mRemote) {
         ControlActionSub(length, rotation, speed, 0);
     } else {
-        fn_8013CB68(length, rotation, speed, 0);
+        MoveWithTurn(length, rotation, speed, 0);
     }
     if ((mCharaFlags & CHARA_FLAG_EDGE) == CHARA_FLAG_EDGE) {
         if (mCtrlMode == CONTROL_MODE_PLAYER) {
@@ -1700,31 +1700,31 @@ void CharaTask::ControlActionSub(float speed, const atn::Vector3& direction, flo
         if (mHideSide != 0) {
             CheckFloor();
         } else if (mCtrlMode == CONTROL_MODE_PROGRAM) {
-            fn_8013CB68(speed, direction, moveSpeed, 0);
+            MoveWithTurn(speed, direction, moveSpeed, 0);
         } else {
             MoveAlongHideWall(speed, direction, moveSpeed);
         }
     } else if (mInWater || mCannonball != 0) {
         mWallRunCount = 0;
         moveSpeed = MIN(0.52f, moveSpeed);
-        fn_8013CB68(speed, direction, MAX(0.52f, mMoveSpeed * moveSpeed), 0);
+        MoveWithTurn(speed, direction, MAX(0.52f, mMoveSpeed * moveSpeed), 0);
     } else if (mDragTarget != 0) {
         moveSpeed = 0.6f;
-        fn_8013CB68(speed, direction, MAX(0.6f, mMoveSpeed * moveSpeed), 0);
+        MoveWithTurn(speed, direction, MAX(0.6f, mMoveSpeed * moveSpeed), 0);
     } else if (mGuard || mGuardStance) {
         mWallRunCount = 0;
         if (mCtrlMode == CONTROL_MODE_PROGRAM) {
-            fn_8013CB68(speed, direction, moveSpeed, ignoreChara);
+            MoveWithTurn(speed, direction, moveSpeed, ignoreChara);
         } else {
             moveSpeed *= 0.675f;
             if (mLookTarget != 0) {
                 MoveLockOn(speed, direction, moveSpeed);
             } else {
-                fn_801426A4(speed, direction, moveSpeed);
+                MoveWithoutTurn(speed, direction, moveSpeed);
             }
         }
     } else {
-        fn_8013CB68(speed, direction, moveSpeed, ignoreChara);
+        MoveWithTurn(speed, direction, moveSpeed, ignoreChara);
     }
     if (mCtrlMode != CONTROL_MODE_PROGRAM) {
         UseFrontObject(mPosition, mVelocity);
@@ -1759,7 +1759,7 @@ static bool IsFallingPerson(const CharaTask* chara) {
     return false;
 }
 
-void CharaTask::fn_8013CB68(float speed, const atn::Vector3& direction, float moveSpeed, int ignoreChara) {
+void CharaTask::MoveWithTurn(float speed, const atn::Vector3& direction, float moveSpeed, int ignoreChara) {
     if (mCtrlMode == CONTROL_MODE_PROGRAM && mCtrlModeSub == CTRL_SUB_DIVE) {
         mCharaFlags &= ~(CHARA_FLAG_STEEP | CHARA_FLAG_EDGE);
     }
@@ -2526,7 +2526,7 @@ void CharaTask::MoveAlongHideWall(float speed, const atn::Vector3& direction, fl
 }
 
 // 0x801426A4
-void CharaTask::fn_801426A4(float speed, const atn::Vector3& direction, float moveSpeed) {
+void CharaTask::MoveWithoutTurn(float speed, const atn::Vector3& direction, float moveSpeed) {
     float step = atn::RenderConfig::instance_->GetFrameStep() * mModel.GetModelMotionSpeed();
     float angle = 0.0f;
     atn::Vector3 position = mPosition;
@@ -3015,7 +3015,7 @@ static inline bool IsHoldBackFriendInGame(const CharaTask* chara) {
     return IsHoldBackFriend(chara) && GameTask::Order() != 0;
 }
 static inline bool IsFriendSteered(const CharaTask* chara) {
-    return IsHoldBackFriendInGame(chara) && GameTask::instance_->fn_803761BC();
+    return IsHoldBackFriendInGame(chara) && GameTask::instance_->IsGatheringEnabled();
 }
 
 static inline bool IsSwordType(const CharaTask* chara) {
@@ -3581,7 +3581,7 @@ void CharaTask::Update() {
         }
         mAiming = aiming;
         if (GameTask::instance_ != 0 && db::GetPlayerTypeFromCharaId(mCharaId) == db::PLAYER_TYPE_ELZA) {
-            if (GameTask::instance_->fn_80376150()) {
+            if (GameTask::instance_->IsMarkEffectEnabled()) {
                 if (!mPlayerEfpPlaying) {
                     PlayModelEfp();
                     mPlayerEfpPlaying = 1;
@@ -4529,7 +4529,7 @@ void CharaTask::DrawRegister() {
         const wchar_t* text61 = gGameTextList->GetText(ID_POPUP_PICK_DETECT);
         const wchar_t* text = gGameTextList->GetText(ID_ENEMY_ALONE);
         unsigned int color = 0xA0FFC040;
-        if ((!mAIData.mPick.fn_8011D21C() && (mAIData.mPick.mFlags & PickData::FLAG_SAFE) == PickData::FLAG_SAFE) ||
+        if ((!mAIData.mPick.IsNotSearching() && (mAIData.mPick.mFlags & PickData::FLAG_SAFE) == PickData::FLAG_SAFE) ||
             (mAIData.mPick.mFlags & PickData::FLAG_FOUND_SAFE) == PickData::FLAG_FOUND_SAFE) {
             size *= 0.6f;
         } else if (mAIData.mPick.mFirstState == PickData::STATE_FOUND) {
@@ -5320,7 +5320,7 @@ bool CharaTask::HasCrossbow() const {
 }
 
 // 0x8014FD0C
-bool CharaTask::fn_8014FD0C() const {
+bool CharaTask::HasOtherArms() const {
     return mMainArms != 0 && mMainArms->mCategory == ArmsParam::CATEGORY_OTHER;
 }
 
@@ -5720,7 +5720,7 @@ void CharaTask::StartHitReaction(int hitId, const atn::Vector3& direction, const
                 mAIData.mDamageWait = 30;
             }
         }
-        GameUI::Order()->fn_80151204(this);
+        GameUI::Order()->PlaySpellBreakIcon(this);
     }
     mDamageInfos.push_back(DamageInfo(hitId, time));
 }
@@ -5815,7 +5815,8 @@ void CharaTask::ApplyDamage(AttackInfo& info) {
         if (mCtrlMode == CONTROL_MODE_PROGRAM && mCtrlModeSub == CTRL_SUB_LOOK_AROUND) {
             flags |= AttackInfo::FLAG_UNAWARE;
         }
-        if ((mAIData.mPick.fn_8011D21C() == 0 && (mAIData.mPick.mFlags & PickData::FLAG_SAFE) == PickData::FLAG_SAFE) ||
+        if ((mAIData.mPick.IsNotSearching() == 0 &&
+             (mAIData.mPick.mFlags & PickData::FLAG_SAFE) == PickData::FLAG_SAFE) ||
             (mAIData.mPick.mFlags & PickData::FLAG_FOUND_SAFE) == PickData::FLAG_FOUND_SAFE) {
             flags |= AttackInfo::FLAG_UNAWARE;
         }
@@ -9164,7 +9165,7 @@ void CharaTask::PlayModelEfp() {
     bool play = mEfp && !mModelEfpPlaying;
     if (mType == TYPE_PLAYER && GameTask::instance_ != 0 &&
         db::GetPlayerTypeFromCharaId(mCharaId) == db::PLAYER_TYPE_ELZA) {
-        play = play && GameTask::instance_->fn_80376150();
+        play = play && GameTask::instance_->IsMarkEffectEnabled();
     }
     if (mCharaId == db::CHARA_ID_MP_BERITH) {
         play = play && mGuard;
@@ -9905,8 +9906,8 @@ void CharaTask::SetLastVoice(int voice) {
 }
 
 // 0x80179FA8
-bool CharaTask::CanGuard() const {
-    if (GameTask::instance_ == 0 || !GameTask::instance_->fn_803761A4()) {
+bool CharaTask::CanSlash() const {
+    if (GameTask::instance_ == 0 || !GameTask::instance_->IsSlashEnabled()) {
         return false;
     }
     if (!CanAct()) {
@@ -10181,7 +10182,7 @@ void CharaTask::SetPathPoints(const atn::SimpleVector<int>& points) {
 
 // 0x8017B3C0
 bool CharaTask::CanMovePath() const {
-    return (mAIData.mBattleMode == 0 || (mAIData.mPick.HasState() && !mAIData.mPick.fn_8011D21C())) && mPathEnabled;
+    return (mAIData.mBattleMode == 0 || (mAIData.mPick.HasState() && !mAIData.mPick.IsNotSearching())) && mPathEnabled;
 }
 
 // 0x8017B434
@@ -10376,7 +10377,7 @@ atn::Vector3 CharaTask::GetNearestViewRayPoint() const {
 }
 
 // 0x8017CB2C
-bool CharaTask::fn_8017CB2C() const {
+bool CharaTask::IsSummoned() const {
     return (mPointFlags & 0x400) == 0x400 || mCharaId == db::CHARA_ID_UNDEAD_MAGE_SKULL ||
            mCharaId == db::CHARA_ID_SUMMONED_GURG_HEALER || mCharaId == db::CHARA_ID_SUMMONED_GURG_GUARD;
 }

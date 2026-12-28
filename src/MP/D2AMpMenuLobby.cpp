@@ -287,7 +287,7 @@ void D2AMpMenuLobby::SetState(int state) {
         case STATE_SET_RULE:
             gD2AMpMenuSetRule->SetState(D2AMpMenuSetRule::STATE_START);
             if (IsHost() == 1) {
-                gManager2->fn_804DDD54();
+                gManager2->SendEnterSetting();
             }
             break;
         case STATE_READY:
@@ -1521,7 +1521,7 @@ int D2AMpMenuLobby::HasPlayerLeft() {
     for (int i = 0; i < gNetManager->GetMemberNum(); i++) {
         PlayerInfo* player = gManager2->FindPlayer(gNetManager->GetMemberId(i));
         if (player != 0 && player->mValid == 1 && player->mLobbyState == 0) {
-            return db::CHARA_ID_ELZA;
+            return 1;
         }
     }
     return 0;

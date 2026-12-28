@@ -859,7 +859,7 @@ void Em203GreaterDaemon::UpdateBreath() {
             mModel.SetMotionWeight(0, 1.0f);
             mModel.SetMotionSpeed(0, 1.0f);
             mModel.SetMotion(0, 0x14F, 0.0f, 0, 0, 0.1f, 1);
-            fn_80290674();
+            CalcBreathRotation();
             mActionTimer = 0;
             mBreathHitId = BattleTask::Order()->GetHitId();
             mUnk1554 = BattleTask::Order()->GetHitId();
@@ -1385,7 +1385,7 @@ void Em203GreaterDaemon::StartSpecialBreath() {
     atn::EffectManager::GetInstance()->PlayEfp(mEv093Efp, mPosition, mRotation, 1.0f);
 }
 
-void Em203GreaterDaemon::fn_80290674() {
+void Em203GreaterDaemon::CalcBreathRotation() {
     atn::Vector3 position;
     atn::Vector3 offset(0.0f, 0.0f, 10.0f);
     atn::Vector3 rotation;

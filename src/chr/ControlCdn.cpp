@@ -83,7 +83,7 @@ int ControlCdnStone::Execute() {
     }
     if (mOwner->mType != CharaTask::TYPE_ENEMY ||
         (mOwner->mCharaFlags & CharaTask::CHARA_FLAG_UNTARGETABLE) != CharaTask::CHARA_FLAG_UNTARGETABLE) {
-        mOwner->fn_8013CB68(0.0f, mOwner->mRotation, 1.0f, 0);
+        mOwner->MoveWithTurn(0.0f, mOwner->mRotation, 1.0f, 0);
         if ((mOwner->mStatus.mCondition & CharaStatus::COND_DEAD) == CharaStatus::COND_DEAD) {
             return 1;
         }

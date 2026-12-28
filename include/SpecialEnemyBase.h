@@ -20,7 +20,7 @@ public:
     struct EventFlag {
         EventFlag() : mType(-1), mFlagNo(0) {}
 
-        bool fn_802D0B6C() const { return mType != -1; }   // weak at 0x802D0B6C, name unknown
+        bool IsSet() const { return mType != -1; }         // weak at 0x802D0B6C, name descriptive
 
         int mType;    // +0x00, 1 for a global flag, 0 for a local flag
         int mFlagNo;  // +0x04, flag number

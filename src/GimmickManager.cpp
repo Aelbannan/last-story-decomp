@@ -128,8 +128,8 @@ void GimmickManager::RemoveGimmick(GimmickCommon* gimmick) {
     }
 }
 
-bool GimmickManager::fn_803EE45C(const CharaTask* chara) {
-    if (chara == 0 || !chara->fn_8017CB2C()) {
+bool GimmickManager::HasReinforcePoint(const CharaTask* chara) {
+    if (chara == 0 || !chara->IsSummoned()) {
         return false;
     }
     for (GimmickCommon* p = mHead; p != 0; p = p->mNext) {

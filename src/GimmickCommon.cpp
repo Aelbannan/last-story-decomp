@@ -86,7 +86,7 @@ void MaterialAlphaRow::ReadRow(atn::CsvTab* csv, atn::Model* model) {
     if (mMaterial != 0) {
         mStart = atoi(csv->GetNextCell());
         mDuration = atoi(csv->GetNextCell());
-        mStartAlpha = atn::fn_8000DD14(mMaterial->GetMatColor()).a;
+        mStartAlpha = atn::Color(mMaterial->GetMatColor()).a;
         mEndAlpha = atn::atof(csv->GetNextCell());
         mPixelMode = mMaterial->mMode;
     }
@@ -97,7 +97,7 @@ void MaterialAlphaRow::SetMaterial(atn::Model* model, const char* name, int star
     if (mMaterial != 0) {
         mStart = start;
         mDuration = duration;
-        mStartAlpha = atn::fn_8000DD14(mMaterial->GetMatColor()).a;
+        mStartAlpha = atn::Color(mMaterial->GetMatColor()).a;
         mEndAlpha = alpha;
         mPixelMode = mMaterial->mMode;
     }
@@ -117,7 +117,7 @@ void MaterialAlphaRow::Update(atn::Model* model) {
             rate = 1.0f - rate;
         }
         float alpha = mStartAlpha + (mEndAlpha - mStartAlpha) * rate;
-        atn::Color color = atn::fn_8000DD14(mMaterial->GetMatColor());
+        atn::Color color(mMaterial->GetMatColor());
         color.a = alpha;
         mMaterial->SetMatColor(atn::ToGXColor(color));
         if (rate > 0.0f) {

@@ -920,7 +920,7 @@ void TacView::Close() {
     }
 }
 
-int TacView::fn_805AA828() {
+int TacView::GetEventIconAction() {
     return 0;
 }
 

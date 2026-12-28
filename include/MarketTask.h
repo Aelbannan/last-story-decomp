@@ -32,7 +32,8 @@ public:
     void UpdatePrices();                // 0x804A233C, name descriptive: moves the prices on
     int IsMarketItem(int id) const;     // 0x804A24C4, name descriptive: is the item in the market
     int GetPrice(int id) const;         // 0x804A251C, name descriptive: its price
-    int fn_804A26DC() const;            // 0x804A26DC: global flag 251 modulo 11
+    // 0x804A26DC: price flag of the first item (251) modulo 11. The only caller does not use it; meaning unknown
+    int fn_804A26DC() const;
     int GetAveragePrice(int id) const;  // 0x804A2724, name descriptive: what the player has paid on average
     void AddBoughtItem(int id, int num);  // 0x804A2800, name descriptive: adds bought items to the flags
     void ClearBoughtItem(int id);       // 0x804A28F8, name descriptive: clears those flags

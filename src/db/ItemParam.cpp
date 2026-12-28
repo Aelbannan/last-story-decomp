@@ -269,7 +269,7 @@ int IsUnlimitedItem(const db::Item* item) {
     return item->mId == ITEM_ARROW;
 }
 
-int fn_8021175C(const db::Item* item) { return item->mId == ITEM_ARROW; }
+int IsArrow(const db::Item* item) { return item->mId == ITEM_ARROW; }
 
 const wchar_t* MakeUpgradeItemName(int id, int index) {
     wchar_t* name;

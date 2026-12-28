@@ -67,7 +67,8 @@ void DWCi_Acc_SetPlayerId(DWCAccount* account, u32 playerId);
 // Friend list entries
 BOOL DWC_IsBuddyFriendData(const DWCAccount* account);
 BOOL DWCi_IsBuddyFlagSet(const DWCAccount* account);
-BOOL fn_806CF160(const DWCAccount* account);
+// 0x806CF160, name descriptive: it was a mutual friend, but is not authorized any more
+BOOL DWCi_IsRemovedByFriend(const DWCAccount* account);
 BOOL DWCi_IsFriendAuthorized(const DWCAccount* account);
 BOOL DWCi_IsFriendRequestSent(const DWCAccount* account);
 int DWC_GetFriendDataType(const DWCAccount* account);

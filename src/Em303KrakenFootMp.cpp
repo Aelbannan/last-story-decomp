@@ -91,7 +91,7 @@ inline void Em303KrakenFootMp::Move() {
         UpdateProgramControl();
         return;
     }
-    fn_8013CB68(power, rotation, speed * mMoveSpeed, 0);
+    MoveWithTurn(power, rotation, speed * mMoveSpeed, 0);
 }
 
 Em303KrakenFootMp::Em303KrakenFootMp(atn::Task* parent, const gs::NpcSetPoint* point)

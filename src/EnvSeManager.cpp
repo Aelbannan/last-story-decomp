@@ -658,7 +658,7 @@ void EnvSeManager::SetStreamStopFlags(int clear, unsigned int bits, int frame) {
     }
 }
 
-void EnvSeManager::fn_803608A4() {}
+void EnvSeManager::LoadFromFlags() {}
 
 void EnvSeManager::SaveToFlags() {
     if (GameTask::instance_ != 0) {

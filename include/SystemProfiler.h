@@ -33,7 +33,7 @@ public:
     // The start of the game, inlined in 0x80366E54 and GameTask::Execute; the names are descriptive.
     void StartLoad() { mLoad.Start(); }
     void EndLoad() { mLoad.End(); }
-    void fn_805A6BD8();         // empty, called at the start of a frame
+    void fn_805A6BD8();         // 0x805A6BD8, empty; called at the start of a frame
     void CalcTimes();           // 0x805A6BDC, name descriptive: converts the times, called at the end of a frame
     float GetFps() const;       // 0x805A6D14, name descriptive: frames in one second
 

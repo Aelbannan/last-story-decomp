@@ -290,11 +290,11 @@ void Em202_01_BSpider::UpdateMove() {
         move.Normalize();
         atn::DirectionToRotation(move);
         mRotation.y = move.y;
-        fn_801426A4(distance, rotation, mMoveSpeed * rate);
+        MoveWithoutTurn(distance, rotation, mMoveSpeed * rate);
     } else if (mCtrlMode == CONTROL_MODE_PROGRAM) {
         UpdateProgramControl();
     } else {
-        fn_8013CB68(distance, rotation, mMoveSpeed * rate, 0);
+        MoveWithTurn(distance, rotation, mMoveSpeed * rate, 0);
     }
 }
 

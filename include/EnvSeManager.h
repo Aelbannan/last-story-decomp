@@ -172,7 +172,8 @@ public:
     void SetMusicStopFlags(int clear, unsigned int bits, int frame);
     // 0x80360848, name descriptive, changes mStreamStopFlags and stops or starts the music
     void SetStreamStopFlags(int clear, unsigned int bits, int frame);
-    void fn_803608A4();                               // 0x803608A4, empty; called after a game is loaded
+    // 0x803608A4, name descriptive after SaveToFlags: empty, called after a game is loaded
+    void LoadFromFlags();
     // 0x803608A8, name descriptive: saves the number of the sound in the global flags
     void SaveToFlags();
     // 0x8036097C, name descriptive: chooses the sound of the loading screen and loads its group

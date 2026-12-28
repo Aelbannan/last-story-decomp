@@ -769,7 +769,7 @@ void Em204BigMulue::UpdateAction() {
     }
     SetPartsColliEnable(0);
     atn::ColliList::GetInstance()->UpdateActives();
-    fn_8013CB68(distance, rotation, mMoveSpeed * moveRate, 1);
+    MoveWithTurn(distance, rotation, mMoveSpeed * moveRate, 1);
     if (mCollisionOnOff != 0) {
         SetPartsColliEnable(1);
         atn::ColliList::GetInstance()->UpdateActives();

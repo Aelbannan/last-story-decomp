@@ -395,7 +395,7 @@ void Em303KrakenFoot::UpdateMove() {
         UpdateProgramControl();
         return;
     }
-    fn_8013CB68(power, rotation, speed * mMoveSpeed, 0);
+    MoveWithTurn(power, rotation, speed * mMoveSpeed, 0);
 }
 
 void Em303KrakenFoot::SelectAction() {

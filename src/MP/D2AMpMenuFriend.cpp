@@ -677,10 +677,10 @@ int D2AMpMenuFriend::GetFriendStateText(int friendNo) {
     int status;
     if (state == 0) {
         status = 283;
-    } else if (user->fn_8050F8A4(friendNo)) {
+    } else if (user->IsRemovedByFriend(friendNo)) {
         status = 283;
-    } else if (state == 4 || gManager2->fn_804DCA50(friendNo, 1) || gManager2->fn_804DCA50(friendNo, 0) ||
-        gManager2->fn_804DCA50(friendNo, 2)) {
+    } else if (state == 4 || gManager2->IsFriendInMode(friendNo, 1) || gManager2->IsFriendInMode(friendNo, 0) ||
+        gManager2->IsFriendInMode(friendNo, 2)) {
         status = 284;
     } else {
         status = 289;
@@ -698,7 +698,7 @@ void D2AMpMenuFriend::SetKeyDigits() {
         sprintf(name, "null_00%02d(1)", points[i]);
         rect = mInputBase->GetRect(name);
         mInputDigits[i]->SetVRect("pos0003(1)", rect);
-        fn_8068B2A0(mDigits[i], text, 10);
+        itow(mDigits[i], text, 10);
         mInputDigits[i]->GetVars().SetVariableString("num", text);
         if (i == mDigit) {
             mInputCursor->SetVRect("pos0003(1)", rect);

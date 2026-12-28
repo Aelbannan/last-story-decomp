@@ -12,16 +12,12 @@ AABBTree::AABBTree() {}
 
 AABBTree::~AABBTree() {}
 
-}  // namespace atn
-
-extern "C" atn::AABBTree::Handle fn_80045A24(atn::AABBTree* tree, const atn::AABB& box) {
-    atn::AABBTree::Handle handle;
-    handle.mNode = tree->mRoot->AddBox(box, 0);
-    handle.mTree = tree;
+AABBTree::Handle AABBTree::AddBox(const AABB& box) {
+    Handle handle;
+    handle.mNode = mRoot->AddBox(box, 0);
+    handle.mTree = this;
     return handle;
 }
-
-namespace atn {
 
 void AABBTree::Prerender(RenderManager* render) {
     int* visible = mVisible.GetData();

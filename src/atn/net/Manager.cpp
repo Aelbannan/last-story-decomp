@@ -1019,7 +1019,7 @@ static bool CheckRankingResult(unsigned int result) {
 }
 
 inline void Ranking::Abort() {
-    fn_806D4E00();
+    DWC_RnkCancelProcess();
     DWC_RnkShutdown();
     if (mKind != -1) {
         mTimes[mKind] = -1;
@@ -1070,7 +1070,7 @@ int Ranking::Update() {
         }
         case 4:
             if (DWC_RnkProcess()) {
-                if (fn_806D4FD0() == DWC_RNK_STATE_ERROR) {
+                if (DWC_RnkGetState() == DWC_RNK_STATE_ERROR) {
                     Abort();
                     return 0;
                 }
@@ -1079,7 +1079,7 @@ int Ranking::Update() {
             return 1;
         case 6:
             if (DWC_RnkProcess()) {
-                if (fn_806D4FD0() == DWC_RNK_STATE_ERROR) {
+                if (DWC_RnkGetState() == DWC_RNK_STATE_ERROR) {
                     Abort();
                     return 0;
                 }
@@ -1217,7 +1217,7 @@ int Ranking::SendScore(int category, int score, const wchar_t* name, int size) {
 }
 
 int Ranking::Cancel() {
-    fn_806D4E00();
+    DWC_RnkCancelProcess();
     DWC_RnkShutdown();
     return 1;
 }

@@ -145,7 +145,8 @@ public:
 
     void Parse(const char* data, unsigned int size);  // 0x80507314, name descriptive: reads the file
     const Rank* FindRankByPoint(int point) const;     // 0x805075C8, name descriptive: rank with this many points
-    const Rank* fn_80507614(int point) const;         // 0 below the end of the first rank
+    // 0x80507614, name descriptive: last rank whose mPoint is reached, else 0
+    const Rank* FindReachedRank(int point) const;
     int IsRankChanged(int before, int after) const;   // 0x80507658, name descriptive: 1 if the rank changes
     int GetPoint(int mode, int index, int place) const;  // 0x805076FC, name descriptive
     int LimitPoint(int point) const;  // 0x80507768, name descriptive: limits it to 0..99999

@@ -492,14 +492,14 @@ void Em308InvertCrab::UpdateMove() {
         if (mActionMode == ACTION_MODE_ESCAPE) {
             speed *= mEscapeSpeed;
         }
-        fn_801426A4(power, rotation, mMoveSpeed * speed);
+        MoveWithoutTurn(power, rotation, mMoveSpeed * speed);
         return;
     }
     if (mCtrlMode == CONTROL_MODE_PROGRAM) {
         UpdateProgramControl();
         return;
     }
-    fn_8013CB68(power, rotation, mMoveSpeed * speed, 0);
+    MoveWithTurn(power, rotation, mMoveSpeed * speed, 0);
 }
 
 void Em308InvertCrab::SelectAction() {
@@ -707,7 +707,7 @@ void Em308InvertCrab::UpdateKeepDistance() {
             distance *= distance / range;
         }
         mRotation.y = atn::GetRotationFromDirection(mTarget->GetPosition() - mPosition).y;
-        fn_801426A4(distance, rotation, mMoveSpeed * speed);
+        MoveWithoutTurn(distance, rotation, mMoveSpeed * speed);
         mTackleTimer--;
     }
 }

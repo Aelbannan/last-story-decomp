@@ -62,7 +62,7 @@ private:
     }
     void Reset();
     void UpdateModel(int index);  // inlined in 0x80403308, the name is descriptive
-    void fn_80403BF4(int index);
+    void UpdateEnd(int index);  // 0x80403BF4, name descriptive: state 4, after the second flight; empty
     void UpdateWait(int index);
     void UpdateFirstFlight(int index);
     void StartNext(int index);  // inlined in 0x80403BFC, the name is descriptive

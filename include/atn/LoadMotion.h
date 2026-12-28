@@ -12,7 +12,7 @@ public:
     virtual void Setup();
 
     unsigned int mMotionCrc;  // +0x5C: of the name without directory and extension
-    int mUnk60;               // +0x60: 4 if the name begins with "fc_", else -1
+    int mMotionSet;           // +0x60: motion set, 4 if the name begins with "fc_", else -1
 };
 
 } // namespace atn

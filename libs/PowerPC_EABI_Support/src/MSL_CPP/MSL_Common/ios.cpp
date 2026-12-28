@@ -12,7 +12,7 @@ extern basic_istream<wchar_t, char_traits<wchar_t> > wcin;
 extern basic_ostream<wchar_t, char_traits<wchar_t> > wcout;
 
 // Descriptive name.
-void ios_base::fn_8068B39C(const char* message) {
+void ios_base::throw_failure(const char* message) {
     throw failure(message);
 }
 

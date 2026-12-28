@@ -963,7 +963,7 @@ void EnemyTasha::UpdateAction() {
         UpdateAutoMove();
         return;
     }
-    fn_8013CB68(speed, rotation, mMoveSpeed * speedRate, 0);
+    MoveWithTurn(speed, rotation, mMoveSpeed * speedRate, 0);
 }
 
 bool EnemyTasha::PrepareWarpAttack() {

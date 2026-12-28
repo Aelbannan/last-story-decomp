@@ -268,7 +268,7 @@ void AudioDevice::Update() {
                 break;
             } else if (group->mState == 2) {
                 group->mState = 3;
-                if (!mPlayer.fn_805A1C04(group->mId - 1, group->mData, group->mWaveData)) {
+                if (!mPlayer.SetGroupData(group->mId - 1, group->mData, group->mWaveData)) {
                     group->mState = 4;
                 }
             } else if (group->mState == 4) {
@@ -312,7 +312,7 @@ void AudioDevice::Update() {
             }
         } else if (group->mState == 2) {
             group->mState = 3;
-            if (!mPlayer.fn_805A1C04(group->mId - 1, group->mData, group->mWaveData)) {
+            if (!mPlayer.SetGroupData(group->mId - 1, group->mData, group->mWaveData)) {
                 group->mState = 4;
             }
             mIsLoadingExtra = 0;
@@ -352,7 +352,7 @@ void AudioDevice::Update() {
                 return;
             } else if (group->mState == 2) {
                 group->mState = 3;
-                if (!mPlayer.fn_805A1C04(group->mId - 1, group->mData, group->mWaveData)) {
+                if (!mPlayer.SetGroupData(group->mId - 1, group->mData, group->mWaveData)) {
                     group->mState = 4;
                 }
             } else if (group->mState == 4) {

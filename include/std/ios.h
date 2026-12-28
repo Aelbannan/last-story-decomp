@@ -117,7 +117,7 @@ public:
             mState |= badbit;
         }
         if (mState & mExceptions) {
-            fn_8068B39C("ios_base failure in clear");
+            throw_failure("ios_base failure in clear");
         }
     }
     iostate exceptions() const { return mExceptions; }
@@ -127,7 +127,7 @@ public:
             mState |= badbit;
         }
         if (rdstate() & exceptions()) {
-            fn_8068B39C("ios_base failure in exceptions");
+            throw_failure("ios_base failure in exceptions");
         }
     }
     fmtflags flags() const { return (fmtflags)mFlags; }
@@ -176,7 +176,7 @@ protected:
         int index;
     };
 
-    void fn_8068B39C(const char* message);  // 0x8068B39C, throws ios_base::failure
+    void throw_failure(const char* message);  // 0x8068B39C, name descriptive: throws ios_base::failure
 
     Callback* mCallbacks;       // +0x04
     int mCallbackCount;         // +0x08

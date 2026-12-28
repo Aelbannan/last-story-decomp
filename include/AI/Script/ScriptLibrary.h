@@ -100,6 +100,8 @@ int CanCharaAct(const CharaTask* chara);            // 0x8001BE00, name descript
 int IsNotFrozen(const CharaTask* chara);            // 0x8001BE90, name descriptive: is it not frozen
 int IsCharaHiding(const CharaTask* chara);  // 0x8001BEB0, name descriptive
 int GetCharaHpRate(const CharaTask* chara);  // 0x8001BEE0, name descriptive: HP in percent
+// 0x8001BF44, always 0. HideOrWait passes the character of the script twice, then that and its own argument;
+// what it tested is unknown.
 int fn_8001BF44(const CharaTask* chara, const CharaTask* other);
 int IsCharaOutOfAiArea(const CharaTask* chara);  // 0x8001BF4C, name descriptive
 int HasCharaNoSkillEffect(const CharaTask* chara);  // 0x8001BF58, name descriptive
@@ -112,7 +114,7 @@ void SetDebugText(CharaTask* chara, const char* text);  // 0x8001C068, name desc
 void InitScriptState();              // 0x8001C088, name descriptive: copies the state for the script
 void CreateScriptLibrary();          // 0x8001C1B4, name descriptive: makes the scripts
 void DeleteScriptLibrary();          // 0x8001C1B8, name descriptive: deletes them
-void fn_8001C1BC();
+void fn_8001C1BC();  // 0x8001C1BC, empty; called by AIManager::StartScene
 void RunScript(const char* name);  // 0x8001C1C0, name descriptive: runs the script with this name
 
 #endif  // AI_SCRIPT_SCRIPTLIBRARY_H

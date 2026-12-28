@@ -445,7 +445,7 @@ void NewCampPartsItem::SetListTexts() {
                 if (item != 0) {
                     int icon;
                     if (entry.mIsOwned != 0) {
-                        if (fn_8021175C(item)) {
+                        if (IsArrow(item)) {
                             model->SetVariableString("num", L"--");
                         } else {
                             model->SetVariableNumber("num", Inventory::instance_->GetItemNum(item->mId), 0);

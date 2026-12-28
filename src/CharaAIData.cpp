@@ -492,4 +492,4 @@ void PickData::SetState(BattleCharaTask* chara, int state) {
 bool PickData::HasState() const { return mState >= STATE_FOUND; }
 
 // 0x8011D21C
-bool PickData::fn_8011D21C() const { return !HasState() || mState == STATE_FOUND; }
+bool PickData::IsNotSearching() const { return !HasState() || mState == STATE_FOUND; }

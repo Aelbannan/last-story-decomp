@@ -48,6 +48,7 @@ static const atn::Color sClearColors[8] = {
     atn::Color(179.0f / 255.0f, 209.0f / 255.0f, 172.0f / 255.0f, 1.0f),
 };
 
+// 0x807C9070, a second table of the size of sClearColors, is never read; so its use is unknown
 static const atn::Color sUnk807C9070[8] = {
     atn::Color(0.0f, 0.0f, 0.3137f, 1.0f),
     atn::Color(0.05f, 0.05f, 0.05f, 1.0f),

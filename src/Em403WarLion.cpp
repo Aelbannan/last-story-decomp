@@ -454,7 +454,7 @@ void Em403WarLion::UpdateMove() {
     TurnAndMove(speed, rotation, moveSpeed, 0);
 }
 
-// CharaTask::fn_8013CB68 for this enemy.
+// CharaTask::MoveWithTurn for this enemy.
 void Em403WarLion::TurnAndMove(float speed, const atn::Vector3& targetRotation, float moveSpeed, int ignoreChara) {
     atn::Vector3 position = mPosition;
     atn::Vector3 rotation = mRotation;

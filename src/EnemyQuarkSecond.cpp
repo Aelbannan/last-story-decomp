@@ -642,7 +642,7 @@ void EnemyQuarkSecond::UpdateMove() {
         return;
     }
     mPosition.y = 0.0f;
-    fn_8013CB68(speed, rotation, mMoveSpeed * rate, 0);
+    MoveWithTurn(speed, rotation, mMoveSpeed * rate, 0);
 }
 
 void EnemyQuarkSecond::ControlMotion() {

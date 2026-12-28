@@ -417,12 +417,12 @@ void Em202SpiderBase::UpdateMove() {
         if (mActionMode == ACTION_MODE_ESCAPE) {
             rate *= mEscapeSpeed;
         }
-        fn_801426A4(distance, rotation, mMoveSpeed * rate);
+        MoveWithoutTurn(distance, rotation, mMoveSpeed * rate);
     } else if (mCtrlMode == CONTROL_MODE_PROGRAM) {
         UpdateProgramControl();
     } else {
         rotation = mRotation;
-        fn_8013CB68(distance, rotation, mMoveSpeed * rate, 0);
+        MoveWithTurn(distance, rotation, mMoveSpeed * rate, 0);
     }
 }
 
@@ -636,7 +636,7 @@ void Em202SpiderBase::UpdateKeepDistance() {
             distance *= distance / tackleDistance;
         }
         mRotation.y = atn::GetRotationFromDirection(mTarget->GetPosition() - mPosition).y;
-        fn_801426A4(distance, rotation, mMoveSpeed * rate);
+        MoveWithoutTurn(distance, rotation, mMoveSpeed * rate);
         mTimer--;
     }
 }

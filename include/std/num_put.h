@@ -31,9 +31,10 @@ struct facet_id<numpunct<charT> > {
     static locale::id id;
 };
 
-// Text of the library in the character type of the caller; the second argument only selects the type. 0x80243514
+// 0x80243514, name descriptive: text of the library in the character type of the caller; the second argument only
+// selects the type.
 template <class charT>
-basic_string<charT> fn_80243514(const char* s, charT*) {
+basic_string<charT> make_literal(const char* s, charT*) {
     return s;
 }
 
@@ -68,8 +69,8 @@ public:
     typedef basic_string<charT> string_type;
 
     explicit numpunct(size_t refs = 0) : locale::facet(refs), mDecimalPoint('.'), mThousandsSep(',') {
-        mTrueName.assign(detail::fn_80243514("true", (charT*)0));
-        mFalseName.assign(detail::fn_80243514("false", (charT*)0));
+        mTrueName.assign(detail::make_literal("true", (charT*)0));
+        mFalseName.assign(detail::make_literal("false", (charT*)0));
     }
 
     char_type decimal_point() const { return do_decimal_point(); }
@@ -385,9 +386,9 @@ void put_general(ios_base& str, basic_string<charT>& s, double value) {
 template <class charT>
 inline void put_nonfinite(ios_base& str, basic_string<charT>& s, double value) {
     if (isnan(value)) {
-        s.assign(fn_80243514("nan", (charT*)0));
+        s.assign(make_literal("nan", (charT*)0));
     } else {
-        s.assign(fn_80243514("inf", (charT*)0));
+        s.assign(make_literal("inf", (charT*)0));
     }
     if (str.flags() & ios_base::uppercase) {
         const ctype<charT>& ct = use_facet<ctype<charT> >(str.getloc());

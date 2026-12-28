@@ -102,7 +102,7 @@ inline void Em005DoppelGanger::ControlMove() {
         UpdateProgramControl();
         return;
     }
-    fn_8013CB68(speed, rotation, mMoveSpeed, 1);
+    MoveWithTurn(speed, rotation, mMoveSpeed, 1);
 }
 
 Em005DoppelGanger::Em005DoppelGanger(atn::Task* parent, const gs::NpcSetPoint* point)
@@ -905,7 +905,7 @@ int ControlCall::Execute() {
         }
         result = 1;
     }
-    mOwner->fn_8013CB68(0.0f, mOwner->mRotation, 1.0f, 0);
+    mOwner->MoveWithTurn(0.0f, mOwner->mRotation, 1.0f, 0);
     return result;
 }
 

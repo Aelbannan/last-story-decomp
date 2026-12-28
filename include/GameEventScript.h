@@ -48,7 +48,7 @@ public:
     struct EventPageInfo {
         enum {
             FLAG_ENTERED = 1,
-            FLAG_UNK2 = 2,
+            FLAG_ACTIVATED = 2,  // the model of the character has been made active
             FLAG_LEFT = 4,
             FLAG_INSIDE = 8,
             FLAG_NO_PAGE = 0x10,  // none of its pages is for the chapter, it is not updated
@@ -301,10 +301,12 @@ public:
     // Does the sphere touch the box or the event sphere with this index; with linked also those that belong to it.
     bool IsTouchingBox(int index, const atn::Sphere& sphere, int linked);  // 0x803ACE18, name descriptive
     bool IsTouchingSphere(int index, const atn::Sphere& sphere, int linked);  // 0x803ACF88, name descriptive
-    bool fn_803ACD50(int id);        // has the page a condition of the type -2
+    // 0x803ACD50, name descriptive: a condition has the type -2, the save data leaves it out
+    bool IsUnsavedPage(int id);
     CharaTask* GetChara(int type, int id);  // 0x803AD05C, name descriptive: the character that a command names
 
-    void fn_803957F0(int id);  // clears FLAG_UNK2 of the character with this id
+    // 0x803957F0, name descriptive: clears FLAG_ACTIVATED of the character with this id
+    void ClearNpcActivated(int id);
     // Are the conditions of the page true, or only those for global flags.
     bool IsPageTrue(const gs::EventScript* page, int onlyGlobal);  // 0x80398590, name descriptive
 

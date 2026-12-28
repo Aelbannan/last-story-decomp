@@ -875,15 +875,15 @@ void CosEditProtector::DrawContents() {
             mCampSortAnime->GetModel()->SetVariableFloat("sortID", 1.0f);
             mCampSortAnime->GetModel()->SetVariableFloat("sortSub", 0.0f);
             for (int i = 0; i < 10; i++) {
-                fn_801D77A0(&Inventory::instance_->GetSavedColors(i), mSetColorIcons[i], &mParts[mPalettePart],
-                            mBoards[1].mLines[i], -1);
+                ShowColorSet(&Inventory::instance_->GetSavedColors(i), mSetColorIcons[i], &mParts[mPalettePart],
+                             mBoards[1].mLines[i], -1);
             }
         } else {
             mCampSortAnime->GetModel()->SetVariableFloat("sortID", 0.0f);
             mCampSortAnime->GetModel()->SetVariableFloat("sortSub", 1.0f);
             for (unsigned int i = 0; i < mOtherSets.size(); i++) {
-                fn_801D77A0(&Inventory::instance_->mDefaultColors[mOtherSets[i].mIndex], mSetColorIcons[i],
-                            &mParts[mPalettePart], mBoards[1].mLines[i], mOtherSets[i].mPlayerType);
+                ShowColorSet(&Inventory::instance_->mDefaultColors[mOtherSets[i].mIndex], mSetColorIcons[i],
+                             &mParts[mPalettePart], mBoards[1].mLines[i], mOtherSets[i].mPlayerType);
             }
         }
     }

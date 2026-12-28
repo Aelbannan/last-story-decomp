@@ -1242,8 +1242,8 @@ void SoundArchivePlayer::UpdateCommonSoundParam(
     sound->SetPanCurve(commonInfo->panCurve);
 }
 
-// Removed by the linker. Reconstructed from the assert text at 0x807631D4 and from the sister function fn_805A1C04; the
-// name and body are not proven.
+// Removed by the linker. Reconstructed from the assert text at 0x807631D4 and from the sister function SetGroupData;
+// the name and body are not proven.
 bool SoundArchivePlayer::LoadGroup(u32 groupId, SoundMemoryAllocatable* pAllocatable, u32 loadBlockSize) {
 #line 1846
     NW4R_ASSERT_PTR(mSoundArchive);
@@ -1275,7 +1275,7 @@ bool SoundArchivePlayer::LoadGroup(u32 groupId, SoundMemoryAllocatable* pAllocat
     return true;
 }
 
-bool SoundArchivePlayer::fn_805A1C04(u32 groupId, const void* pGroup, const void* pWaveData) {
+bool SoundArchivePlayer::SetGroupData(u32 groupId, const void* pGroup, const void* pWaveData) {
 #line 1909
     NW4R_ASSERT_PTR(mSoundArchive);
 

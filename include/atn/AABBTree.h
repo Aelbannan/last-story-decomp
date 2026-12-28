@@ -54,13 +54,13 @@ public:
     virtual int GetRenderType() { return 2; }        // 0x8004620C
     virtual void Render(RenderManager* render) {}    // 0x80046208
     virtual void Prerender(RenderManager* render);   // 0x80045A68
+    // 0x80045A24, name descriptive: finds the node for a box and makes it if it is missing
+    Handle AddBox(const AABB& box);
 
     boost::scoped_ptr<Node> mRoot;    // +0x04
     atn::SimpleArray<int> mVisible;   // +0x08, visibility of each node by its index, written by 0x80045A68
 };
 
 }  // namespace atn
-
-extern "C" atn::AABBTree::Handle fn_80045A24(atn::AABBTree* tree, const atn::AABB& box);  // finds the node for a box
 
 #endif  // ATN_AABBTREE_H

@@ -724,7 +724,7 @@ void Camera::Update(int active) {
         SetFov(atn::Lerp(mGameCamera.GetAngleOfView(), GetAngleOfView(), rate));
     }
     CalcMatrix();
-    if (active && !fn_80116BC8()) {
+    if (active && !IsDisabled()) {
         atn::RenderManager::Order()->SetCamera(*this);
         if (atn::SoundManager::Order()) {
             atn::Vector3 rotation(GetRotation());
@@ -739,7 +739,7 @@ void Camera::Update(int active) {
 
 // 0x80116E7C
 bool Camera::IsProcessing() const {
-    return mMode != 0 && mUnk1F8Bit30 != 1;
+    return mMode != 0 && mIsDisabled != 1;
 }
 
 }  // namespace Event

@@ -153,7 +153,7 @@ void GameBgm::Execute() {
             }
             mState = STATE_FADE_OUT;
             if (mCurrent.mNumber <= 0 && IsTownLikeMap(0, 0, 0) == 0 &&
-                (fn_803CE278(0, 0, 0) != 0 || mPrevious.mNumber == 103) && gManager2 == 0 &&
+                (IsEnvSeKeptMap(0, 0, 0) != 0 || mPrevious.mNumber == 103) && gManager2 == 0 &&
                 EnvSeManager::instance_ != 0 && EnvSeManager::instance_->mIsVolumeReduced != 0) {
                 EnvSeManager::instance_->RestoreVolumeNow(mCurrent.mFrame);
             }
@@ -171,7 +171,7 @@ void GameBgm::Execute() {
                 mState = STATE_FADE_IN;
             }
             if (EnvSeManager::instance_ != 0 && mCurrent.mNumber > 0) {
-                if (IsTownLikeMap(0, 0, 0) != 0 || (fn_803CE278(0, 0, 0) == 0 && mCurrent.mNumber != 103) ||
+                if (IsTownLikeMap(0, 0, 0) != 0 || (IsEnvSeKeptMap(0, 0, 0) == 0 && mCurrent.mNumber != 103) ||
                     gManager2 != 0) {
                     EnvSeManager::instance_->SetStreamStopFlags(0, 2, mCurrent.mFrame);
                 } else {
@@ -211,7 +211,7 @@ void GameBgm::Execute() {
             mIsRequested = 0;
         }
         if (EnvSeManager::instance_ != 0) {
-            if (IsTownLikeMap(0, 0, 0) != 0 || (fn_803CE278(0, 0, 0) == 0 && mCurrent.mNumber != 103) ||
+            if (IsTownLikeMap(0, 0, 0) != 0 || (IsEnvSeKeptMap(0, 0, 0) == 0 && mCurrent.mNumber != 103) ||
                 gManager2 != 0) {
                 if (EnvSeManager::instance_->mStreamStopFlags == 0) {
                     EnvSeManager::instance_->SetStreamStopFlags(0, 2, mCurrent.mFrame);

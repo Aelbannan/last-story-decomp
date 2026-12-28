@@ -26,7 +26,7 @@ static inline const char* GetFileName(const char* path) {
     }
 }
 
-LoadMotion::LoadMotion(const char* name) : LoadCore(name), mMotionCrc(0), mUnk60(0) {
+LoadMotion::LoadMotion(const char* name) : LoadCore(name), mMotionCrc(0), mMotionSet(0) {
     std::string path = name;
     std::string::size_type pos = path.rfind('/');
     if (pos != std::string::npos) {
@@ -40,9 +40,9 @@ LoadMotion::LoadMotion(const char* name) : LoadCore(name), mMotionCrc(0), mUnk60
 
     const char* fileName = GetFileName(name);
     if (strlen(fileName) > 3 && fileName[0] == 'f' && fileName[1] == 'c' && fileName[2] == '_') {
-        mUnk60 = 4;
+        mMotionSet = 4;
     } else {
-        mUnk60 = -1;
+        mMotionSet = -1;
     }
 }
 
@@ -72,8 +72,8 @@ unsigned int LH_Motion::GetNameCrc() const {
     return mCore != 0 ? ((LoadMotion*)mCore)->mMotionCrc : 0;
 }
 
-int LH_Motion::fn_804768D0() const {
-    return mCore != 0 ? ((LoadMotion*)mCore)->mUnk60 : 0;
+int LH_Motion::GetMotionSet() const {
+    return mCore != 0 ? ((LoadMotion*)mCore)->mMotionSet : 0;
 }
 
 } // namespace atn

@@ -430,6 +430,7 @@ void NewCampPartsBase::SetMindows(atn::MindowsFolder* folder) {
     pageFolder->AddVector3("BasePos", &mBasePos, -1000000.0f, 1000000.0f, 1.0f, 0, 0);
 }
 
+// 0x80511668, empty; called with 1 for a text, 2 for a texture and 4 for a window. What it did is unknown.
 void fn_80511668(int type);
 
 // Called before the parts of a layout are drawn; they color the texts that the cursor marks.

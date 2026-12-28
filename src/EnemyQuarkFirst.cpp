@@ -822,7 +822,7 @@ void EnemyQuarkFirst::UpdateAction() {
         }
         return;
     }
-    fn_8013CB68(distance, rotation, mMoveSpeed * speed, 0);
+    MoveWithTurn(distance, rotation, mMoveSpeed * speed, 0);
 }
 
 bool EnemyQuarkFirst::SetDashPositions() {

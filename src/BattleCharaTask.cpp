@@ -263,7 +263,7 @@ void BattleCharaTask::ExecuteChara() {
                 }
                 break;
             case BattleCharaTask::NextActionCommand::COMMAND_PICK_STATE:
-                if (mAIData.mPick.HasState() && (!mAIData.mPick.fn_8011D21C() || mNextAction.mArgument == 1)) {
+                if (mAIData.mPick.HasState() && (!mAIData.mPick.IsNotSearching() || mNextAction.mArgument == 1)) {
                     mAIData.mPick.SetState(this, mNextAction.mArgument);
                 }
                 mNextAction.mCommand = BattleCharaTask::NextActionCommand::COMMAND_NONE;
@@ -487,7 +487,7 @@ void BattleCharaTask::ControlButtons(GameTask* task) {
                         atn::Vector3 rotation = GetStickRotation();
                         float angle = atn::NormalizeAngle(rotation.y - mRotation.y);
                         if (length > 0.4f) {
-                            if (side != 0 && (side != 3 || mHideEdgeKind == 1) && CanGuard() != 0 &&
+                            if (side != 0 && (side != 3 || mHideEdgeKind == 1) && CanSlash() != 0 &&
                                 mCarriedChara == 0) {
                                 BattleTask::LockOnPoint point;
                                 bool hit = BattleTask::instance_->FindSlashLockOnPoint(point, this, rotation, 80.0f,
@@ -667,7 +667,7 @@ void BattleCharaTask::ControlButtons(GameTask* task) {
                         if (target != 0) {
                             atn::static_vector<const db::Item*, 4> items;
                             if (target->mStatus.CheckCondition(CharaStatus::COND_DEAD) && target->mStatus.mLife > 0) {
-                                if (task->fn_803761BC() &&
+                                if (task->IsGatheringEnabled() &&
                                     db::GetPlayerTypeFromCharaId(mCharaId) == db::PLAYER_TYPE_ELZA && mAttractHate) {
                                     help.mAction = 9;
                                 }
@@ -1271,8 +1271,8 @@ int BattleCharaTask::FindLockOnTarget(BattleTask::LockOnPoint& point, int forNex
                 return 1;
             }
         }
-        if (BattleTask::instance_->fn_80100BB8(point, this, rotation, config->mPlayer.mLockOnSearchLength,
-                                               config->mPlayer.mLockOnSearchAngle) != 0) {
+        if (BattleTask::instance_->FindOtherLockOnPoint(point, this, rotation, config->mPlayer.mLockOnSearchLength,
+                                                        config->mPlayer.mLockOnSearchAngle) != 0) {
             return 1;
         }
     }
@@ -2389,14 +2389,14 @@ void BattleCharaTask::AddDefeatExp() {
         float rate = 1.0f;
         atn::Vector3 position = mColliCapsule.GetStart() + atn::Vector3(0.0f, 2.0f * mCollisionRadius, 0.0f);
         if ((mAIData.mPick.mFlags & PickData::FLAG_FOUND_SAFE) == PickData::FLAG_FOUND_SAFE ||
-            (!mAIData.mPick.fn_8011D21C() && (mAIData.mPick.mFlags & PickData::FLAG_SAFE) == PickData::FLAG_SAFE)) {
+            (!mAIData.mPick.IsNotSearching() && (mAIData.mPick.mFlags & PickData::FLAG_SAFE) == PickData::FLAG_SAFE)) {
             color = 2;
             rate *= Config::instance_->mPlayer.mPickSucceedBounus;
             if (GameTask::instance_ != 0) {
                 GameTask::instance_->SetGlobalFlagOnce(TUTORIAL_ALONE_BONUS);
             }
         }
-        if (fn_8017CB2C()) {
+        if (IsSummoned()) {
             color = 2;
             rate *= Config::instance_->mPlayer.mSummonExpBounus;
         }
@@ -2566,7 +2566,7 @@ bool BattleCharaTask::CanDrawHateLine() {
     if ((mStatus.mCondition & CharaStatus::COND_DARKNESS) == CharaStatus::COND_DARKNESS) {
         return false;
     }
-    if (GameTask::instance_ != 0 && !GameTask::instance_->fn_803761BC()) {
+    if (GameTask::instance_ != 0 && !GameTask::instance_->IsGatheringEnabled()) {
         return false;
     }
     return true;

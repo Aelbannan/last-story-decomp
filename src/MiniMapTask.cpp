@@ -438,7 +438,7 @@ void MiniMapTask::Render(atn::RenderManager* render) {
     GXPixModeSync();
 
     atn::GraphicsDevice::Order()->SetDefaultState();
-    atn::GraphicsDevice::Order()->fn_804ABF28(0);
+    atn::GraphicsDevice::Order()->SetBlendEnabled(0);
     GXSetNumTexGens(1);
     GXSetNumChans(0);
     GXSetNumTevStages(1);
@@ -459,7 +459,7 @@ void MiniMapTask::Render(atn::RenderManager* render) {
                     atn::Vector4(max, max, 1.0f, 1.0f));
     vertices[3].Set(atn::Vector3(mParam.mX, mParam.mY + mParam.mHeight, 0.0f), 0xFFFFFFFF,
                     atn::Vector4(min, max, 0.0f, 1.0f));
-    atn::GraphicsDevice::Order()->fn_804ABF28(1);
+    atn::GraphicsDevice::Order()->SetBlendEnabled(1);
     atn::DrawHelper::ComDrawTextureMask command;
     command.mIs2D = 1;
     command.mVertices = vertices;

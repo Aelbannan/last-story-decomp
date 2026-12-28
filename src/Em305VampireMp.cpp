@@ -359,12 +359,12 @@ void Em305VampireMp::SetSyncState(const SyncState* state) {
         atn::EffectManager::instance_->PlayEfp(mSk025Efp, &mModel, 1.0f);
         if (gManager2 != 0) {
             gManager2->ShowNotice(4);
-            gManager2->fn_804DA4A4(0);
+            gManager2->SetComPlayerAiTargets(0);
         }
     }
     if (vampireState->mActionMode == ACTION_MODE_ROLLING && mActionMode != ACTION_MODE_ROLLING && gManager2 != 0) {
         gManager2->ShowNotice(5);
-        gManager2->fn_804DA4A4(1);
+        gManager2->SetComPlayerAiTargets(1);
     }
     if (vampireState->mActionMode == ACTION_MODE_STUN && mActionMode != ACTION_MODE_STUN) {
         atn::eff::nbEffGroup(this, 100);

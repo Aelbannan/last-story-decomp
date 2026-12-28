@@ -383,7 +383,8 @@ const Skill* GetSkill(int id);   // 0x80219E6C, 0 if there is none
 // Tests of SkillBase::mType, false for a null pointer.
 void LoadSkillParam();                        // 0x8021996C, name descriptive: reads skill_param.csv and its texts
 void LoadSkillParamText();                    // 0x80219C30, name descriptive: reads the texts alone
-int fn_8021A684(const db::SkillBase* skill);  // 0 or 1
+// 0x8021A684, name descriptive: attack skill, or attack magic without an area
+int IsDirectAttack(const db::SkillBase* skill);
 int IsAttackSkill(const db::SkillBase* skill);  // 0x8021A77C, name descriptive: 0
 namespace db {
 // 0x8021A7A0: 1 to 6. The name is in LastWorld_tools.rso; there SkillDebug starts a skill with StartMagic if it is true

@@ -106,7 +106,7 @@ void LoadItemParam();                               // 0x80210ACC, name descript
 void LoadItemParamText();                           // 0x80211244, name descriptive: reads the texts alone
 int CanSell(const db::Item* item);  // 0x80211648, name descriptive
 int IsUnlimitedItem(const db::Item* item);          // 0x80211734, name descriptive: the id is 101 or it is precious
-int fn_8021175C(const db::Item* item);              // the id is 101
+int IsArrow(const db::Item* item);                  // 0x8021175C, name descriptive: the id is 101
 // 0x80211770, name descriptive: makes the name of an upgraded item; index -1: only for a moment
 const wchar_t* MakeUpgradeItemName(int id, int index);
 namespace db {

@@ -34,15 +34,15 @@ int GetCharaTypeFromName(const char* name) {
     return strncmp(name, "pc", 2) != 0 ? 5 : 0;
 }
 
-// Is used without the font and converts nothing.
-std::string fn_80208814(const std::wstring& text) { return std::string(""); }
+// 0x80208814, name descriptive: is used without the font and converts nothing.
+std::string ConvertWithoutFont(const std::wstring& text) { return std::string(""); }
 
 // Converts a cell to Shift-JIS and returns the length.
 int ConvertToSjis(char* dest, const wchar_t* text, int size) {
     if (atn::Font::instance_ != 0) {
         return atn::Font::instance_->ConvertSjis(dest, text, size);
     }
-    std::string sjis = fn_80208814(text);
+    std::string sjis = ConvertWithoutFont(text);
     strcpy(dest, sjis.c_str());
     return strlen(dest);
 }

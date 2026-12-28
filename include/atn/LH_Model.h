@@ -27,7 +27,7 @@ public:
     const OccluderChunk* GetOccluder() const;  // 0x80476194, name descriptive: +0x60
     const OccluderTree* GetOccluderTree() const;  // 0x804761B0, name descriptive: +0x64
     unsigned int GetMeshNodeNum() const;  // 0x804761E8, name descriptive: their number (+0x70)
-    int fn_80476204() const;         // 0x80476204: +0x78
+    int HasColors() const;           // 0x80476204, name descriptive: has a mesh vertex colors (+0x78)
 };
 
 } // namespace atn

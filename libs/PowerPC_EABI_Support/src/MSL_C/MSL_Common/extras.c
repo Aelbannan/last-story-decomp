@@ -61,8 +61,8 @@ static inline wchar_t* wide_reverse(wchar_t* str) {
     return str;
 }
 
-// Like _itow; __msl_itoa for wide strings.
-wchar_t* fn_8068B2A0(int value, wchar_t* str, int radix) {
+// itoa for wide strings.
+wchar_t* itow(int value, wchar_t* str, int radix) {
     int neg = 0;
     int len = 0;
     int digit;

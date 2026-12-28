@@ -430,7 +430,8 @@ public:
     void PlayCheerSound();  // 0x804DA3F8, name descriptive: starts mCheerSound
     void SkipNotices();  // 0x804DA47C, name descriptive
     void ShowNotice(int no);  // 0x804DA490, name descriptive: shows a text in the cockpit
-    void fn_804DA4A4(int enableAiTarget);
+    // 0x804DA4A4, name descriptive: AI target table of the own computer players
+    void SetComPlayerAiTargets(int enableAiTarget);
     void AddScore(CharaTask* chara, int score);  // 0x804DB1C8, name descriptive
     void GivePlaceItem();  // 0x804DA694, name descriptive: gives a treasure box item by the place of the player
     int StartMatching();  // 0x804DB478, name descriptive: sets the match keys and joins a session
@@ -445,11 +446,11 @@ public:
     int SendRoomStatus();  // 0x804DC35C, name descriptive: sends status 1 as the server, else 2
     int UpdateServerStatus(int status);  // 0x804DC378, name descriptive: sends the status again if the own text differs
     int SendStatus(int status);  // 0x804DC454, name descriptive
-    bool fn_804DC688();
+    bool SendFirstStatus();  // 0x804DC688, name descriptive: sends status 0 once after the connection
     int GetFriendPlayerNum(int no);  // 0x804DC7C4, name descriptive
     int GetFriendPlayerMax(int no);  // 0x804DC810, name descriptive
     void UpdateFriendNames();  // 0x804DC85C, name descriptive: refreshes the names of the friends
-    int fn_804DCA50(int friendNo, int type);  // what the friend is doing, always 0
+    int IsFriendInMode(int friendNo, int mode);  // 0x804DCA50, name descriptive: mode is a GAME_MODE_; always 0
     void AddComPlayers();  // 0x804DCA58, name descriptive
     int GetSlotTeam(int id);  // 0x804DD1AC, name descriptive: team of a slot
     int GetHealerChara(int mode);  // 0x804DD284, name descriptive: character of the healer
@@ -459,7 +460,7 @@ public:
     int ChooseComChara(int id, int healer);  // 0x804DD578, name descriptive: chooses the character of a computer player
     int SetPlayerTeam(PlayerInfo* player, int team);  // 0x804DD9D0, name descriptive
     void ShuffleTeams();  // 0x804DDA08, name descriptive
-    void fn_804DDD54();
+    void SendEnterSetting();  // 0x804DDD54, name descriptive: the server sends MESSAGE_ENTER_SETTING
     int ResetLobbyState(int mode);  // 0x804DDE38, name descriptive
     void ChooseRandomCharas();  // inlined in 0x804DE000, descriptive name
     int PrepareTeams();  // 0x804DE000, name descriptive
@@ -528,7 +529,7 @@ public:
     // 0x804EB818, name descriptive: entry of the second list, 0 if none
     ListEntry* FindEntryByChara(const CharaTask* chara);
     PlayerInfo* GetMyPlayerInfo();                    // 0x804EB874, name descriptive: player of this console
-    void fn_804F5A98();
+    void fn_804F5A98();  // 0x804F5A98, empty; called after PacketPack::Update
     const wchar_t* GetStageText(int mode, int no);  // 0x804FA7CC, name descriptive
     const wchar_t* GetRankName(int exp);  // 0x804FA890, name descriptive
     const wchar_t* GetRankNameByPoint(int exp);  // 0x804FA8EC, name descriptive: name of the rank with these points
@@ -598,7 +599,7 @@ public:
     void SetTimeoutTime(int time) { mTimeout = time; }        // 0x804D6388
     bool IsTimeoutOver() const { return mTimeout <= 0; }      // 0x804D6394
     void SetOwnDamage(unsigned char isOwnDamage) { mIsOwnDamage = isOwnDamage; }  // 0x804D6040
-    void fn_804D605C() { mUnk99A4.clear(); }                  // 0x804D605C
+    void fn_804D605C() { mUnk99A4.clear(); }                  // 0x804D605C; the list is never read
     void SetUseHealer(int useHealer) { mRule.mUseHealer = useHealer; }  // 0x804D620C
     int GetTimeLimit() const { return mRule.mTimeLimit; }     // 0x804E5BC8
     int GetMode() const { return mGameMode; }                 // 0x804D63D4
@@ -758,7 +759,7 @@ public:
 
     // Points between the title that is reached and the next one. Inlined in 0x804C76EC, the name is descriptive.
     int GetTitleRange(int exp) const {
-        return mRankMarkTable.fn_80507614(exp) != 0 ? mRankMarkTable.fn_80507614(exp)->mRange
+        return mRankMarkTable.FindReachedRank(exp) != 0 ? mRankMarkTable.FindReachedRank(exp)->mRange
                                                     : mRankMarkTable.GetRank(0).mPoint;
     }
 

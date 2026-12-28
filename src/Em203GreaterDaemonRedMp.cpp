@@ -638,7 +638,7 @@ void Em203GreaterDaemonRedMp::SelectGroundAction(int force) {
     }
 }
 
-bool Em203GreaterDaemonRedMp::fn_8029F3F4() {
+bool Em203GreaterDaemonRedMp::CanSelectAirAction() {
     return true;
 }
 
@@ -1179,7 +1179,7 @@ void Em203GreaterDaemonRedMp::StartTakeOff(int next) {
 }
 
 // Removed by the linker. Reconstructed from the place of the weak CharaManager<PlayerTask>::GetHead (0x802A36B0) before
-// its first use and from Em203GreaterDaemon::fn_80290674; the name and body are not proven.
+// its first use and from Em203GreaterDaemon::CalcBreathRotation; the name and body are not proven.
 void Em203GreaterDaemonRedMp::AimBreath() {
     atn::Vector3 offset(0.0f, 0.0f, 10.0f);
     offset.Transform(atn::EulerMatrix(mRotation));
@@ -1423,7 +1423,7 @@ void Em203GreaterDaemonRedMp::UpdateActionMode() {
         default:
             TurnToTarget(1.0f);
             MoveToHoverHeight();
-            if (fn_8029F3F4()) {
+            if (CanSelectAirAction()) {
                 SelectAirAction();
             }
             break;

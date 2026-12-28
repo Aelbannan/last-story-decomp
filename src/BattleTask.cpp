@@ -889,7 +889,7 @@ void BattleTask::Execute() {
                 bool isLocked = false;
                 bool hasTarget = false;
                 bool hasMorale = false;
-                bool isFree = !GameTask::instance_->fn_803761BC();
+                bool isFree = !GameTask::instance_->IsGatheringEnabled();
                 if ((chara->GetStatus()->mCondition & CharaStatus::COND_CONFUSION) == CharaStatus::COND_CONFUSION ||
                     (chara->GetStatus()->mCondition & CharaStatus::COND_SHADE) == CharaStatus::COND_SHADE ||
                     (chara->GetStatus()->mCondition & CharaStatus::COND_CHARM) == CharaStatus::COND_CHARM) {
@@ -1814,7 +1814,7 @@ int BattleTask::Explode(CharaTask* attacker, const db::Skill* skill, int hitId, 
                         int id = gimmick->mId % 1000;
                         if (id == 58 || id == 107 || id == 123) {
                             gimmick->Damaged(&param);
-                        } else if (!fn_8010D7B4(skill)) {
+                        } else if (!IsBurstArrow(skill)) {
                             gimmick->Damaged(&param);
                         }
                     }
@@ -3129,8 +3129,8 @@ bool BattleTask::FindSlashLockOnPoint(LockOnPoint& point, const CharaTask* chara
 }
 
 // 0x80100BB8
-int BattleTask::fn_80100BB8(LockOnPoint& point, const CharaTask* chara, const atn::Vector3& rotation, float length,
-                            float theta) {
+int BattleTask::FindOtherLockOnPoint(LockOnPoint& point, const CharaTask* chara, const atn::Vector3& rotation,
+                                     float length, float theta) {
     return 0;
 }
 
@@ -3903,7 +3903,7 @@ bool BattleTask::IsEnableTarget(const CharaTask* chara, const CharaTask* target,
         (target->mAIData.mActionFlag & CharaAIData::ACTION_FLAG_NO_TARGET) == CharaAIData::ACTION_FLAG_NO_TARGET) {
         return false;
     }
-    if (target->mAIData.mPick.HasState() && !target->mAIData.mPick.fn_8011D21C()) {
+    if (target->mAIData.mPick.HasState() && !target->mAIData.mPick.IsNotSearching()) {
         return false;
     }
     if (chara->mAIData.mAreaID > 0 && target->mAIData.mAreaID > 0 &&
@@ -5746,7 +5746,7 @@ bool BattleTask::AddHitSPs(AttackInfo& info) {
     if (status->FindBuffSP(db::wp::SP_TYPE_BOOST_SWORD) != 0) {
         status->AddSP(*status->FindBuffSP(db::wp::SP_TYPE_BOOST_SWORD)->mSP);
     }
-    if (status->FindBuffSP(db::wp::SP_TYPE_ENCHANT_SWORD) != 0 && (kind == 0 || fn_8010D770(skill))) {
+    if (status->FindBuffSP(db::wp::SP_TYPE_ENCHANT_SWORD) != 0 && (kind == 0 || IsThrustSkill(skill))) {
         status->AddSP(*status->FindBuffSP(db::wp::SP_TYPE_ENCHANT_SWORD)->mSP);
     }
     if (status->FindBuffSP(db::wp::SP_TYPE_DIFFUSIONX) != 0 && skill != 0 &&
@@ -6103,7 +6103,7 @@ float BattleTask::CalcChantSpeed(const CharaTask* chara, float speed) {
         speed *= 2.4f;
     }
     if (chara->mType == CharaTask::TYPE_PLAYER || chara->mType == CharaTask::TYPE_FRIEND) {
-        if ((GameTask::instance_ != 0 && !GameTask::instance_->fn_803761BC()) ||
+        if ((GameTask::instance_ != 0 && !GameTask::instance_->IsGatheringEnabled()) ||
             (PlayerManager::instance_ != 0 && PlayerManager::instance_->GetCharaTop() != 0 &&
              (PlayerManager::instance_->GetCharaTop()->mAttractHate ||
               PlayerManager::instance_->GetCharaTop() !=
@@ -6254,7 +6254,7 @@ void BattleTask::ShowArrow(atn::Vector3 position) {
 }
 
 // 0x8010D770
-bool BattleTask::fn_8010D770(const db::Skill* skill) {
+bool BattleTask::IsThrustSkill(const db::Skill* skill) {
     if (skill != 0 &&
         (skill->mId == db::SKILL_ID_THRUST_MURUU || skill->mId == db::SKILL_ID_THRUST_SPIDER ||
          skill->mId == db::SKILL_ID_THRUST_KRAKEN ||
@@ -6265,7 +6265,7 @@ bool BattleTask::fn_8010D770(const db::Skill* skill) {
 }
 
 // 0x8010D7B4
-bool BattleTask::fn_8010D7B4(const db::Skill* skill) {
+bool BattleTask::IsBurstArrow(const db::Skill* skill) {
     if (skill == 0) {
         return false;
     }

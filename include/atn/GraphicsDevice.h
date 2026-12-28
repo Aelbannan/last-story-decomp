@@ -157,7 +157,8 @@ public:
     // Two more functions with the code of GetWidth and GetHeight; MiniMapTask::RenderWholeMap calls both kinds.
     int GetScreenWidth() const { return mWidth; }                         // 0x803D71BC
     int GetScreenHeight() const { return mHeight; }                       // 0x803D71CC
-    void fn_804ABF28(int value) { SetRenderState(STATE_TYPE_BLEND, value); }  // 0x804ABF28
+    // 0x804ABF28, name descriptive
+    void SetBlendEnabled(int enable) { SetRenderState(STATE_TYPE_BLEND, enable); }
 
     // Inlined in 0x800B67F8, the names are descriptive.
     const Vector2& GetOffset() const { return mOffset; }

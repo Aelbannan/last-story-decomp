@@ -114,7 +114,8 @@ public:
     void StartClaw();                      // 0x8028FDB0, name descriptive: starts the claw
     void StartGroundTurn();                // 0x80290088, name descriptive: starts the turn on the ground
     void StartSpecialBreath();             // 0x8029055C, name descriptive: starts the special breath
-    void fn_80290674();                    // calculates the rotation from a point before the enemy to the target
+    // 0x80290674, name descriptive: rotation from a point before it to the target; not used
+    void CalcBreathRotation();
     void ShootLasers();                    // 0x80290AB4, name descriptive: shoots one laser at every player
     // 0x8029101C, name descriptive: shoots one bullet of the special breath
     void ShootSpecialBreath(CharaTask* target, float angle);

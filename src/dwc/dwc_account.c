@@ -150,7 +150,7 @@ BOOL DWCi_IsBuddyFlagSet(const DWCAccount* account) {
     return FALSE;
 }
 
-BOOL fn_806CF160(const DWCAccount* account) {
+BOOL DWCi_IsRemovedByFriend(const DWCAccount* account) {
     u32 flags = DWCi_GetFlags(account);
 
     if ((flags & DWC_ACCOUNT_FLAG_10) == DWC_ACCOUNT_FLAG_10 && (flags & DWC_ACCOUNT_FLAG_08) != DWC_ACCOUNT_FLAG_08) {

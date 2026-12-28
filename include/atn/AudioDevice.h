@@ -104,7 +104,8 @@ public:
     int IsFxSendOff(const char* name);  // 0x80049C3C, name descriptive: last column of the table
     const char* GetSoundName(unsigned int sound) const;  // 0x80049CDC: name of a sound
     unsigned int GetBankId(const char* name);       // 0x80049D74, name descriptive: like 0x80049B74 for a group
-    int fn_80049E3C(unsigned int sound);            // 0x80049E3C: always 1
+    // 0x80049E3C, always 1; called before a sound starts, the result is not used
+    int fn_80049E3C(unsigned int sound);
     float CalcVolume(SoundCore* core);              // 0x80049E44, name descriptive
 
     // 0x80049E54, name descriptive: adds settings of the reverb

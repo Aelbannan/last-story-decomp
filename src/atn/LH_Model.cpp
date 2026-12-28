@@ -308,7 +308,7 @@ unsigned int LH_Model::GetMeshNodeNum() const {
     return mCore != 0 ? ((LoadModel*)mCore)->mMeshNodes.size() : 0;
 }
 
-int LH_Model::fn_80476204() const {
+int LH_Model::HasColors() const {
     return mCore != 0 ? ((LoadModel*)mCore)->mHasColors : 0;
 }
 

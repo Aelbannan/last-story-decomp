@@ -76,7 +76,7 @@ int Battle::ApplySkillChara(ApplyResult* result, const db::Skill* skill, CharaTa
                 result->mWeaponSPUsedUp = 1;
             }
         }
-        if (attacker != 0 && target != 0 && fn_8021A684(skill)) {
+        if (attacker != 0 && target != 0 && IsDirectAttack(skill)) {
             CharaStatus& status = attacker->mStatus;
             CharaStatus& targetStatus = target->mStatus;
             if (status.FindWeaponSP(db::wp::SP_TYPE_MORALE_DOWN) != 0) {

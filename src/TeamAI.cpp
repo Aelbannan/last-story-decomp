@@ -892,7 +892,7 @@ void TeamAI::UpdateHate() {
             case 6:
                 for (int i = 0; i < BattleTask::CHARA_MAX; i++) {
                     if (others[i] != 0) {
-                        if (hates[i].mChara->fn_8014FD0C()) {
+                        if (hates[i].mChara->HasOtherArms()) {
                             rates[i] = 2.0f;
                         } else {
                             rates[i] = 0.5f;

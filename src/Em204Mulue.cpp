@@ -622,7 +622,7 @@ void Em204Mulue::UpdateMove() {
     }
     SetCapsuleEnable(0);
     atn::ColliList::GetInstance()->UpdateActives();
-    fn_8013CB68(distance, rotation, mMoveSpeed * moveRate, 1);
+    MoveWithTurn(distance, rotation, mMoveSpeed * moveRate, 1);
     SetCapsuleEnable(1);
     atn::ColliList::GetInstance()->UpdateActives();
 }
@@ -780,7 +780,7 @@ void Em204Mulue::UpdateTackle() {
             mGuardStance = 1;
             SetCapsuleEnable(0);
             atn::ColliList::GetInstance()->UpdateActives();
-            fn_801426A4(distance, direction, mMoveSpeed * moveRate);
+            MoveWithoutTurn(distance, direction, mMoveSpeed * moveRate);
             SetCapsuleEnable(1);
             atn::ColliList::GetInstance()->UpdateActives();
         }
@@ -811,7 +811,7 @@ void Em204Mulue::UpdateBackTackle() {
             mGuardStance = 1;
             SetCapsuleEnable(0);
             atn::ColliList::GetInstance()->UpdateActives();
-            fn_801426A4(distance, direction, mMoveSpeed * moveRate);
+            MoveWithoutTurn(distance, direction, mMoveSpeed * moveRate);
             SetCapsuleEnable(1);
             atn::ColliList::GetInstance()->UpdateActives();
         }

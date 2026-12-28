@@ -137,8 +137,9 @@ public:
     }
 #endif
 
-    // Sets the data of a group that was loaded by the game itself.
-    bool fn_805A1C04(u32 groupId, const void* pGroup, const void* pWaveData);
+    // 0x805A1C04, name descriptive: sets the data of a group that was loaded by
+    // the game itself.
+    bool SetGroupData(u32 groupId, const void* pGroup, const void* pWaveData);
 
     u32 GetSoundPlayerCount() const {
         return mSoundPlayerCount;

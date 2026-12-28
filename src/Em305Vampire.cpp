@@ -23,7 +23,7 @@
 static inline void ChangeMusic(int no, int enableAiTarget) {
     if (gManager2 != 0) {
         gManager2->ShowNotice(no);
-        gManager2->fn_804DA4A4(enableAiTarget);
+        gManager2->SetComPlayerAiTargets(enableAiTarget);
     }
 }
 
@@ -414,7 +414,7 @@ void Em305Vampire::UpdateMove() {
         UpdateProgramControl();
         return;
     }
-    fn_8013CB68(distance, rotation, speed * mMoveSpeed, 1);
+    MoveWithTurn(distance, rotation, speed * mMoveSpeed, 1);
 }
 
 void Em305Vampire::SelectAction() {

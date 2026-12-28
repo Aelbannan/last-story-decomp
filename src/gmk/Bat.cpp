@@ -166,7 +166,7 @@ int Bat::ScriptTrigger(ScriptParam* param) {
     return 0;
 }
 
-void Bat::fn_80403BF4(int index) {}
+void Bat::UpdateEnd(int index) {}
 
 void Bat::UpdateWait(int index) {}
 
@@ -210,7 +210,7 @@ void Bat::UpdateSecondFlight(int index) {
     mUnits[index].mOffset = ((1.0f - t) * (1.0f - t)) * p0 + (2.0f * t * (1.0f - t)) * p1 + (t * t) * p2;
     if (t >= 1.0f) {
         mUnits[index].mState = 4;
-        mUnits[index].mFunc = &Bat::fn_80403BF4;
+        mUnits[index].mFunc = &Bat::UpdateEnd;
     }
 }
 

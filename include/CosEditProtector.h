@@ -150,9 +150,10 @@ public:
     // Icons of the chosen colors.
     // 0x801D7560, name descriptive
     void SetChosenColors(int playerType, CharaStatus* status, LayoutPart* part, atn::D3Anime* anime);
-    void fn_801D77A0(Inventory::ColorSet* colors, atn::D3AnimeInstance** icons, LayoutPart* part,
-                     atn::D3AnimeInstance* anime, int playerType);  // 0x801D77A0
-    void fn_801D77A0(Inventory::ColorSet* colors, atn::D3AnimeInstance** icons, LayoutPart* part, atn::D3Anime* anime,
+    // 0x801D77A0, name descriptive: the icons show the colors of the set
+    void ShowColorSet(Inventory::ColorSet* colors, atn::D3AnimeInstance** icons, LayoutPart* part,
+                     atn::D3AnimeInstance* anime, int playerType);
+    void ShowColorSet(Inventory::ColorSet* colors, atn::D3AnimeInstance** icons, LayoutPart* part, atn::D3Anime* anime,
                      int playerType);
     // The same for both kinds of layout, 0x801D77A4 and 0x801D7AC0. The name is descriptive.
     template <class T>

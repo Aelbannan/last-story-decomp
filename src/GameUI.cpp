@@ -1442,7 +1442,7 @@ void GameUI::UpdateScreen() {
         // Enemies that the player can slash.
         float nearest = 1.0e16f;
         int nearestIndex = 0;
-        if (player->CanGuard()) {
+        if (player->CanSlash()) {
             for (EnemyTask* enemy = EnemyManager::Order()->GetCharaTop(); enemy != 0; enemy = enemy->GetNext()) {
                 if (mSlashTargets.full()) {
                     break;
@@ -1591,7 +1591,7 @@ void GameUI::UpdateScreen() {
             }
             if (player->GetHide() && !player->GetHideSide() && !player->GetGuard() &&
                 player->GetMainArms() != 0 && player->GetMainArms()->GetCategory() == ArmsParam::CATEGORY_SWORD &&
-                GameTask::Order()->fn_803761A4()) {
+                GameTask::Order()->IsSlashEnabled()) {
                 for (unsigned int i = 0; i < mSlashTargets.size(); i++) {
                     if (mSlashTargets[i] != mButtonRHelp.mTarget) {
                         const atn::Matrix3x4* head = mSlashTargets[i]->GetModel()->GetNodeMatrix("head");
@@ -3210,7 +3210,7 @@ void GameUI::UpdateTacViewCursor(int visible, int hideNames) {
             }
             if (mReplay[REPLAY_REMAIN] != 0 && view->mTarget.mType != TacView::Target::TYPE_NONE) {
                 isVisible = 1;
-                mEventIconAction = TacView::GetInstance()->fn_805AA828();
+                mEventIconAction = TacView::GetInstance()->GetEventIconAction();
                 if (mEventIconAction == 0) {
                     isVisible = 0;
                 }

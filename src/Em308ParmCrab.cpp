@@ -454,7 +454,7 @@ void Em308ParmCrab::UpdateMove() {
             speed *= mEscapeSpeed;
         }
         speed *= mStatus.GetMotionSpeedRate();
-        fn_801426A4(power, rotation, mMoveSpeed * speed);
+        MoveWithoutTurn(power, rotation, mMoveSpeed * speed);
         return;
     }
     if (mCtrlMode == CONTROL_MODE_PROGRAM) {
@@ -462,7 +462,7 @@ void Em308ParmCrab::UpdateMove() {
         return;
     }
     rotation = mRotation;
-    fn_8013CB68(power, rotation, mMoveSpeed * speed, 0);
+    MoveWithTurn(power, rotation, mMoveSpeed * speed, 0);
 }
 
 void Em308ParmCrab::SelectAction() {
@@ -685,7 +685,7 @@ void Em308ParmCrab::UpdateKeepDistance() {
             speed *= 0.5f;
         }
         speed *= mStatus.GetMotionSpeedRate();
-        fn_801426A4(distance, rotation, mMoveSpeed * speed);
+        MoveWithoutTurn(distance, rotation, mMoveSpeed * speed);
         mTimer--;
     }
 }
@@ -727,7 +727,7 @@ void Em308ParmCrab::ControlDead() {
             NotifyDefeat();
         }
     } else {
-        fn_8013CB68(0.0f, atn::GetRotationFromDirection(mPushVelocity), 1.0f, 0);
+        MoveWithTurn(0.0f, atn::GetRotationFromDirection(mPushVelocity), 1.0f, 0);
         mDeadTime = 30;
     }
 }

@@ -290,7 +290,7 @@ public:
     // 0x80375B78, name descriptive: level that is set for the enemies of the dungeon, 0 if none
     int GetDungeonLevel(bool addMapLevel);
     int GetAdditionalLevel();        // 0x80375D0C, name descriptive: level that the difficulty and the map add
-    int fn_803761A4() const;         // 1
+    int IsSlashEnabled() const;      // 0x803761A4, name descriptive: always 1; asked for the slash out of cover
     void StartMotionBlur(int delay, int time);  // 0x80376254, name descriptive
     void EndTutorial();              // 0x80376568, name descriptive: ends the tutorial
     void StartAutoSave();            // 0x80376730, name descriptive: starts the automatic save
@@ -305,12 +305,13 @@ public:
     bool RequestActionCamera(CharaTask* chara);
     void ClearEventTime();           // 0x8037177C, name descriptive: clears mEventTimeStarted and mEventTime
     bool IsOpenCampMenu() const;     // 0x803754C4, name descriptive: the camp menu exists and is not frozen
-    bool fn_80376150() const;              // the map exists, flag 4 is 0 and the area of the map is not 1
+    // 0x80376150, name descriptive: GLOBAL_FLAG_MARK_EFFECT_OFF is 0 and the map is no town
+    bool IsMarkEffectEnabled() const;
     // 0x80375254, name descriptive: looks up mStrategyAiId and mStrategyAiNo, then 0 and mStrategyAiNo
     const StrategyAi* GetStrategyAi() const;
-    void fn_80376194(int value);     // flag 4 = !value
+    void SetMarkEffectEnabled(int enable);  // 0x80376194, name descriptive: flag 4 = !enable
     bool IsChargeEnabled() const;             // 0x803761AC, name descriptive: flag 6 is 0
-    bool fn_803761BC() const;        // flag 5 is 0
+    bool IsGatheringEnabled() const;  // 0x803761BC, name descriptive: flag 5 is 0
     bool IsBattleVoiceEnabled() const;             // 0x803761CC, name descriptive: flag 11 is 0
     // 0x803761DC, name descriptive: flag 2, made from the points in flag 1: a tenth of them, or -1 from -10 on
     int GetFavorabilityLevel() const;
@@ -319,7 +320,8 @@ public:
     void SetTimerTime(int value);    // 0x803761F4, name descriptive: flag 14
     bool IsBattleBgmEnabled() const;             // 0x803761FC, name descriptive: flag 32 is not 0
     bool IsShootAreaEnabled() const;             // 0x80376210, name descriptive: flag 38 is not 0
-    bool fn_80376224() const;        // flag 39 is not 0
+    // 0x80376224, name descriptive: flag 39 is not 0, SwingObject takes its second line
+    bool IsStrongWind() const;
     bool IsEnableTension() const;              // 0x80376238, name in LastWorld_tools.rso: flag 44 is not 0
     void SetEnableTension(bool enable);          // 0x8037624C, name in LastWorld_tools.rso: flag 44
     void StartTutorial(int no);      // 0x80376324, name descriptive: starts or queues a tutorial

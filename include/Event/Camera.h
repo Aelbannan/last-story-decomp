@@ -136,13 +136,13 @@ public:
         mFov = angle;
         SetAngleOfView(mFov);
     }
-    int fn_80116BC8() const { return mUnk1F8Bit30; }
+    int IsDisabled() const { return mIsDisabled; }  // 0x80116BC8, name descriptive
 
     int mMode;                           // +0x1F4: 0 to 6
     union {
         struct {
             unsigned int mIsImmediate : 1;  // +0x1F8: it goes to the new position at once
-            unsigned int mUnk1F8Bit30 : 1;  // the renderer does not get this camera
+            unsigned int mIsDisabled : 1;   // the renderer does not get this camera; never set
             unsigned int mHasInertia : 1;   // "camera.inertia": the target is followed only partly (mAccel)
             unsigned int mUnk1F8Rest : 29;
         };

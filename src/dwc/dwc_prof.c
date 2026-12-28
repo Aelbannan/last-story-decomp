@@ -38,8 +38,8 @@ typedef struct ProfControl {
 
 static ProfControl sControl;
 
-BOOL fn_806D42F0(const wchar_t** words, int wordNum, const void* unused, int timeout, u8* results, int* badWordNum,
-                 char region) {
+BOOL DWCi_CheckProfanityAsync(const wchar_t** words, int wordNum, const void* unused, int timeout, u8* results,
+                              int* badWordNum, char region) {
     int length;
     int position;
     int i;
@@ -131,7 +131,7 @@ int DWC_CheckProfanityProcess(void) {
         DWCProfResult* answer;
 
         DWC_Printf(DWC_REPORTFLAG_AUTH, " Auth completed\n");
-        answer = fn_806D16B0();
+        answer = DWCi_Auth_GetProfResult();
         if (DWCi_Auth_IsSucceeded()) {
             DWC_Printf(DWC_REPORTFLAG_AUTH, " profcheck successed\n");
             memset(sControl.mResults, 0, sControl.mWordNum);
@@ -190,5 +190,5 @@ int DWC_CheckProfanityProcess(void) {
 }
 
 BOOL DWC_CheckProfanityAsync(const wchar_t** words, int wordNum, const void* unused, int timeout, u8* results, int* badWordNum) {
-    return fn_806D42F0(words, wordNum, unused, timeout, results, badWordNum, OSGetAppGamename()[3]);
+    return DWCi_CheckProfanityAsync(words, wordNum, unused, timeout, results, badWordNum, OSGetAppGamename()[3]);
 }

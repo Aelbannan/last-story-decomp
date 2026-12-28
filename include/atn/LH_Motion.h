@@ -13,7 +13,7 @@ public:
 
     AnimationChunk* GetChunk() const;  // 0x80476884, name descriptive: content of the file, null until it is loaded
     unsigned int GetNameCrc() const;   // 0x804768B4
-    int fn_804768D0() const;           // 0x804768D0: 4 if it moves single nodes only ("fc_"), else -1
+    int GetMotionSet() const;          // 0x804768D0, name descriptive: motion set by the name of the file, or -1
 };
 
 } // namespace atn

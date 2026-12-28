@@ -122,7 +122,7 @@ int atn::swprintf(wchar_t* buffer, const wchar_t* format, ...) {
                     text = number;
                     break;
                 case L'b': {
-                    digits = fn_8068B2A0(va_arg(args, int), number, 2);
+                    digits = itow(va_arg(args, int), number, 2);
                     text = digits;
                     if (specLength > 0) {
                         text = PadNumber(spec, digits);
@@ -130,7 +130,7 @@ int atn::swprintf(wchar_t* buffer, const wchar_t* format, ...) {
                     break;
                 }
                 case L'o': {
-                    digits = fn_8068B2A0(va_arg(args, int), number, 8);
+                    digits = itow(va_arg(args, int), number, 8);
                     text = digits;
                     if (specLength > 0) {
                         text = PadNumber(spec, digits);
@@ -138,7 +138,7 @@ int atn::swprintf(wchar_t* buffer, const wchar_t* format, ...) {
                     break;
                 }
                 case L'x': {
-                    digits = fn_8068B2A0(va_arg(args, int), number, 16);
+                    digits = itow(va_arg(args, int), number, 16);
                     text = digits;
                     if (specLength > 0) {
                         text = PadNumber(spec, digits);
@@ -147,7 +147,7 @@ int atn::swprintf(wchar_t* buffer, const wchar_t* format, ...) {
                 }
                 case L'd': {
                     value = va_arg(args, int);
-                    digits = fn_8068B2A0(value, number, 10);
+                    digits = itow(value, number, 10);
                     text = digits;
                     if (specLength > 0) {
                         memcpy(number, PadNumber(spec, digits), sizeof(number));
@@ -168,10 +168,10 @@ int atn::swprintf(wchar_t* buffer, const wchar_t* format, ...) {
                     if (value > 0) {
                         value += 5;
                     }
-                    wholeText = fn_8068B2A0(whole, number, 10);
+                    wholeText = itow(whole, number, 10);
                     int length = wcslen(wholeText);
                     wholeText[length] = GetDecimalPoint();
-                    fn_8068B2A0(value, &wholeText[length + 1], 10);
+                    itow(value, &wholeText[length + 1], 10);
                     digits = number;
                     text = digits;
                     if (specLength > 0) {

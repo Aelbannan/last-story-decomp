@@ -399,7 +399,7 @@ void ModelBase::CreateMaterials() {
             text[255] = 0;
             ErrorMessage::instance_->AddError(text);
         }
-        if (mLod[0].mHandle.fn_80476204() == 0) {
+        if (mLod[0].mHandle.HasColors() == 0) {
             for (int i = 0; i < mMaterialHandle.GetMaterialNum(); i++) {
                 Material* material = mMaterialHandle.GetMaterials()[i];
                 if (material->mMatSrc == 1) {

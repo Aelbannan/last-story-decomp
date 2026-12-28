@@ -604,7 +604,7 @@ void Em309Ghoul::UpdateMove() {
         UpdateProgramControl();
         return;
     }
-    fn_8013CB68(speed, rotation, moveSpeed, 1);
+    MoveWithTurn(speed, rotation, moveSpeed, 1);
     if (isTurn) {
         mPosition = position;
     }

@@ -549,7 +549,7 @@ void Em204MulueMp::UpdateMove() {
     SetCapsuleEnable(0);
     atn::ColliList::GetInstance()->UpdateActives();
     mAction.mEnableControlMotion = 1;
-    fn_8013CB68(distance, rotation, mMoveSpeed * moveRate, 1);
+    MoveWithTurn(distance, rotation, mMoveSpeed * moveRate, 1);
     SetCapsuleEnable(1);
     atn::ColliList::GetInstance()->UpdateActives();
 }

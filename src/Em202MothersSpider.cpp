@@ -397,11 +397,11 @@ void Em202MothersSpider::UpdateMove() {
         } else if (targetDistance < mStopDist) {
             rate = 0.0f;
         }
-        fn_801426A4(distance, rotation, mMoveSpeed * rate);
+        MoveWithoutTurn(distance, rotation, mMoveSpeed * rate);
     } else if (mCtrlMode == CONTROL_MODE_PROGRAM) {
         UpdateProgramControl();
     } else {
-        fn_8013CB68(distance, rotation, mMoveSpeed * rate, 0);
+        MoveWithTurn(distance, rotation, mMoveSpeed * rate, 0);
     }
 }
 

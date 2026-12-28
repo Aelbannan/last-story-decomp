@@ -57,7 +57,7 @@ struct PickData {
     }
     bool IsSafe() const { return (mFlags & FLAG_SAFE) == FLAG_SAFE; }  // inline in 0x80548E74, name descriptive
     bool HasState() const;     // 0x8011D1FC, name descriptive
-    bool fn_8011D21C() const;  // is it in state 1, or in none
+    bool IsNotSearching() const;  // 0x8011D21C, name descriptive: in state 1, or in none
 
     signed char mState;       // +0x00, 0 to 6
     signed char mFirstState;  // +0x01, the state that was set by state 0

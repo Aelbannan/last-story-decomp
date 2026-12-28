@@ -74,13 +74,13 @@ public:
     virtual void UpdateBodyColli();                       // slot 69 0x8029E0B4, new, name descriptive
 
     // Methods, by address. The names are descriptive.
-    void fn_8029DB54();                      // empty
+    void fn_8029DB54();                      // 0x8029DB54, empty; called at the end of UpdateActionMode
     void MoveToHoverHeight();                // 0x8029DB58, name descriptive: moves to the hover height
     // 0x8029DBE0, name descriptive: turns to the target, 3 degrees per frame for speed 1
     void TurnToTarget(float speed);
     void SelectAirAction();                  // 0x8029E950, name descriptive: chooses the next action in the air
     void SelectGroundAction(int force);      // 0x8029F148, name descriptive: chooses the next action on the ground
-    bool fn_8029F3F4();                      // always true
+    bool CanSelectAirAction();               // 0x8029F3F4, name descriptive: always true
     void MoveToPoint();  // inlined in 0x8029F3FC, the name is descriptive
     void UpdateFly();                        // 0x8029F3FC, name descriptive: mode 7 and 8: flies to mNextHoverPoint
     void UpdateFlare();                      // 0x8029F738, name descriptive: mode 9: flare or damage circle

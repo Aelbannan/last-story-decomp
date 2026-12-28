@@ -715,7 +715,7 @@ void CosEditProtector::SetChosenColors(int playerType, CharaStatus* status, Layo
     if (part == 0 || anime == 0 || anime->GetModel() == 0) {
         return;
     }
-    fn_801D77A0(&Inventory::instance_->mColors[playerType], mColorIcons, part, anime, -1);
+    ShowColorSet(&Inventory::instance_->mColors[playerType], mColorIcons, part, anime, -1);
     mColorIcons[8]->SetVisible(0);
 
     char name[0x40];
@@ -781,15 +781,15 @@ void CosEditProtector::SetColorIcons(Inventory::ColorSet* colors, atn::D3AnimeIn
 }
 
 // 0x801D77A0
-void CosEditProtector::fn_801D77A0(Inventory::ColorSet* colors, atn::D3AnimeInstance** icons, LayoutPart* part,
-                                   atn::D3AnimeInstance* anime, int playerType) {
+void CosEditProtector::ShowColorSet(Inventory::ColorSet* colors, atn::D3AnimeInstance** icons, LayoutPart* part,
+                                    atn::D3AnimeInstance* anime, int playerType) {
     SetColorIcons(colors, icons, part, anime, playerType);
 }
 
 // The same for the other kind of layout. Inlined in 0x801D7560 and removed by the linker; the place of the two template
 // functions after 0x801D77A0 shows that it is here.
-void CosEditProtector::fn_801D77A0(Inventory::ColorSet* colors, atn::D3AnimeInstance** icons, LayoutPart* part,
-                                   atn::D3Anime* anime, int playerType) {
+void CosEditProtector::ShowColorSet(Inventory::ColorSet* colors, atn::D3AnimeInstance** icons, LayoutPart* part,
+                                    atn::D3Anime* anime, int playerType) {
     SetColorIcons(colors, icons, part, anime, playerType);
 }
 

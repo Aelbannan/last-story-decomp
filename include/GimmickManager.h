@@ -66,7 +66,8 @@ public:
     void Start(const atn::Task* parent);                // 0x803EE374
     void AddGimmick(GimmickCommon* gimmick);            // 0x803EE3F0, name descriptive, adds it to the list
     void RemoveGimmick(GimmickCommon* gimmick);         // 0x803EE41C, name descriptive, removes it from the list
-    bool fn_803EE45C(const CharaTask* chara);           // 0x803EE45C
+    // 0x803EE45C, name descriptive: does an active reinforce point bring this summoned enemy back
+    bool HasReinforcePoint(const CharaTask* chara);
     void PauseAll();                                    // 0x803EE514, name descriptive, calls Pause on every gimmick
     void ResumeAll();                                   // 0x803EE560, name descriptive, calls Resume on every gimmick
     void LoadSeTable(int mapType, int mapId, int mapSubId);  // 0x803EE5AC

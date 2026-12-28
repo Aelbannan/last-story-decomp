@@ -1109,7 +1109,7 @@ void D2AMpMenu::DrawMatch() {
     if (gNetManager->IsConnected()) {
         for (int i = gNetManager->GetUserData()->GetFirstFriend(0); i != -1;
              i = gNetManager->GetUserData()->GetNextFriend(0)) {
-            if (gManager2->fn_804DCA50(i, 1) || gManager2->fn_804DCA50(i, 0) || gManager2->fn_804DCA50(i, 2)) {
+            if (gManager2->IsFriendInMode(i, 1) || gManager2->IsFriendInMode(i, 0) || gManager2->IsFriendInMode(i, 2)) {
                 mFriendOn[0]->Melt();
                 atn::D2ARect rect = mMatchBase->GetRect("friend_online");
                 mFriendOn[0]->SetVRect("pos0009(1)", rect);
@@ -1150,12 +1150,12 @@ void D2AMpMenu::DrawGame() {
         if (gNetManager->IsConnected()) {
             for (int i = gNetManager->GetUserData()->GetFirstFriend(0); i != -1;
                  i = gNetManager->GetUserData()->GetNextFriend(0)) {
-                if (gManager2->fn_804DCA50(i, 2)) {
+                if (gManager2->IsFriendInMode(i, 2)) {
                     mFriendOn[0]->Melt();
                     atn::D2ARect rect = mGameBase->GetRect("friend_online1");
                     mFriendOn[0]->SetVRect("pos0009(1)", rect);
                 }
-                if (gManager2->fn_804DCA50(i, 0)) {
+                if (gManager2->IsFriendInMode(i, 0)) {
                     mFriendOn[1]->Melt();
                     atn::D2ARect rect = mGameBase->GetRect("friend_online2");
                     mFriendOn[1]->SetVRect("pos0009(1)", rect);

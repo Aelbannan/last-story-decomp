@@ -849,7 +849,7 @@ void Sequence::DrawText(const wchar_t* text, float x, float y, float alpha, int 
     int shadowAlpha = 255.0f * alpha;
     wchar_t* next;
     int i = 0;
-    wchar_t* line = fn_800DC3C8(buffer, L"\n", &next);
+    wchar_t* line = atn::wcstok(buffer, L"\n", &next);
     while (line != 0) {
         float left;
         switch (align) {
@@ -880,7 +880,7 @@ void Sequence::DrawText(const wchar_t* text, float x, float y, float alpha, int 
         }
         atn::DrawHelper::instance_->DrawFontU(left, top, -1.0f, 20.0f, 20.0f, line, textColor.ToArgb(), true, 1, 0.0f,
                                               false, 0, 0.0f, 0.0f, 0xFF000000);
-        line = fn_800DC3C8(0, L"\n", &next);
+        line = atn::wcstok(0, L"\n", &next);
     }
 }
 

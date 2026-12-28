@@ -201,7 +201,8 @@ struct UserData {
     // 0x8050F85C, name descriptive: see 0x8050F2F4
     const wchar_t* GetFriendStatus(int no, char* status, int* state) const;
     bool IsFriendAccepted(int no) const;            // 0x8050F86C, name descriptive: whether the friend has accepted
-    int fn_8050F8A4(int no) const;                  // 0x8050F8A4
+    // 0x8050F8A4, name descriptive: the friend had accepted, but does not have this console now
+    int IsRemovedByFriend(int no) const;
     const char* GetKeyName(int no) const;           // 0x8050F8B4, name descriptive: name of a key for the search
     void UpdatePenalty(unsigned int start);           // 0x8050F8C8, name descriptive
 
@@ -482,7 +483,8 @@ public:
     unsigned char* GetSessionMode() { return mSessionMode; }
     void SetSessionMode(const unsigned char* mode) { memcpy(mSessionMode, mode, 4); }
     int GetProfile() const { return mProfile; }                  // inlined in 0x804B3EFC
-    bool fn_804D6360() const { return false; }                   // 0x804D6360
+    // 0x804D6360, always false; if it were true, the lobby would not count down. What it tested is unknown.
+    bool fn_804D6360() const { return false; }
     bool HasJoined() const { return mJoinStarted == 1 && mJoined == 1; }  // 0x804D616C, name descriptive
     int GetConnectionState() const { return mState; }  // 0x804D5F9C
     int GetConnectType() const { return mConnectType; }  // 0x804D6214

@@ -366,7 +366,7 @@ public:
     static void SetPlayerInfo(CharaTask* chara, PlayerInfo* info, int index);
     // 0x803E2110, name descriptive, plays an icon next to a character
     void PlayOneshotIcon(int type, CharaTask* chara);
-    void fn_80151204(CharaTask* chara) { PlayOneshotIcon(1, chara); }  // 0x80151204, weak in the game
+    void PlaySpellBreakIcon(CharaTask* chara) { PlayOneshotIcon(1, chara); }  // 0x80151204, name descriptive
     // 0x803E2410, name descriptive, count down of the skill or the condition of a character
     void DrawSkillCount(CharaTask* chara);
     // 0x803E2A30, name descriptive, draws them

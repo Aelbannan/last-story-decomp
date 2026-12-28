@@ -145,7 +145,7 @@ void SkillBase::ReadText(atn::CsvU& csv, int version, char* buffer, wchar_t* tex
 
 }  // namespace db
 
-int fn_8021A684(const db::SkillBase* skill) {
+int IsDirectAttack(const db::SkillBase* skill) {
     return IsAttackSkill(skill) || (IsAttackMagic(skill) && !IsAreaMagic(skill));
 }
 

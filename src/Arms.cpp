@@ -220,7 +220,7 @@ int CheckSPHitCondition(const db::wp::SP& sp, int kind, const atn::Vector3& posi
     if (attacker == 0 || target == 0) {
         return 0;
     }
-    bool special = BattleTask::Order() != 0 ? BattleTask::Order()->fn_8010D770(skill) : false;
+    bool special = BattleTask::Order() != 0 ? BattleTask::Order()->IsThrustSkill(skill) : false;
     int mode = attacker->GetCtrlMode();
     int subMode = attacker->GetCtrlModeSub();
     switch (sp.mCondition) {

@@ -112,9 +112,11 @@ DWCRnkError DWC_RnkInitialize(const char* initdata, const DWCUserData* userdata)
 DWCRnkError DWC_RnkShutdown(void);
 DWCRnkError DWC_RnkPutScoreAsync(u32 category, DWCRnkRegion region, s32 score, const void* data, u32 size);
 DWCRnkError DWC_RnkGetScoreAsync(DWCRnkGetMode mode, u32 category, DWCRnkRegion region, const DWCRnkGetParam* param);
-DWCRnkError fn_806D4E00(void); // cancels the request
+// 0x806D4E00, name likely, from the public decompilation of the European version (TheSoraHD/TheLastStoryDecomp, CC0)
+DWCRnkError DWC_RnkCancelProcess(void);
 DWCRnkError DWC_RnkProcess(void);
-DWCRnkState fn_806D4FD0(void);
+// 0x806D4FD0, name likely, from the same decompilation
+DWCRnkState DWC_RnkGetState(void);
 DWCRnkError DWC_RnkResGetRow(DWCRnkData* out, u32 index);
 DWCRnkError DWC_RnkResGetRowCount(u32* count);
 

@@ -173,7 +173,7 @@ bool ReplaceTextValues(std::wstring& text) {
         switch (text[begin + 1]) {
         case L'V': {
             wchar_t number[32];
-            fn_8068B2A0(value, number, 10);
+            itow(value, number, 10);
             word += number;
             break;
         }

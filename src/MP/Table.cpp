@@ -362,7 +362,7 @@ const RankMarkTable::Rank* RankMarkTable::FindRankByPoint(int point) const {
     return &mRanks[mRanks.size() - 1];
 }
 
-const RankMarkTable::Rank* RankMarkTable::fn_80507614(int point) const {
+const RankMarkTable::Rank* RankMarkTable::FindReachedRank(int point) const {
     const Rank* rank = 0;
     for (unsigned int i = 0; i < mRanks.size() - 1; i++) {
         if (point < mRanks[i].mPoint) {

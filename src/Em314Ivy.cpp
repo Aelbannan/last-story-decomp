@@ -561,7 +561,7 @@ void Em314Ivy::UpdateAction() {
     if (enable && mLookTarget != 0) {
         MoveLockOn(distance, rotation, mMoveSpeed * speed);
     } else {
-        fn_8013CB68(distance, rotation, mMoveSpeed * speed, 0);
+        MoveWithTurn(distance, rotation, mMoveSpeed * speed, 0);
     }
     if (GameTask::instance_ != 0 && GameTask::instance_->mState == GameTask::STATE_EVENT && mCaughtChara != 0) {
         if (mCaughtChara->mAttachMatrix == mCatchPointMatrix) {

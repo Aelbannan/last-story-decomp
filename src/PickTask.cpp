@@ -216,7 +216,7 @@ void PickTask::Execute() {
         }
 
         float nearRadius = 5.0f + (chara->GetCollisionRadius() + player->GetCollisionRadius());
-        bool isInactive = pick.fn_8011D21C() == 1;
+        bool isInactive = pick.IsNotSearching() == 1;
         bool isAlertState = PickData::STATE_APPROACH <= pick.mState && pick.mState <= PickData::STATE_RETURN;
         bool isState4Or5 = PickData::STATE_APPROACH <= pick.mState && pick.mState <= PickData::STATE_LOOK_AROUND;
         bool inNear = playerDistSq < nearRadius * nearRadius;

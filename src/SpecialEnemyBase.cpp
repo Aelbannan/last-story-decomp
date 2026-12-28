@@ -61,7 +61,7 @@ int SpecialEnemyBase::GetDbName(char* name, const char* userData) {
 
 bool SpecialEnemyBase::CanFight() {
     bool result = false;
-    if (mAIData.mBattleMode != 0 && mAIData.mPick.fn_8011D21C() && mAIData.mTarget != 0 &&
+    if (mAIData.mBattleMode != 0 && mAIData.mPick.IsNotSearching() && mAIData.mTarget != 0 &&
         mAIData.mTarget->mAIData.mBattleMode != 0) {
         result = true;
     }
@@ -105,7 +105,7 @@ void SpecialEnemyBase::UpdateDead() {
 }
 
 void SpecialEnemyBase::AlertByDamage(AttackInfo& info) {
-    if ((mStatus.mCondition & CharaStatus::COND_STONE) != CharaStatus::COND_STONE && !mAIData.mPick.fn_8011D21C()) {
+    if ((mStatus.mCondition & CharaStatus::COND_STONE) != CharaStatus::COND_STONE && !mAIData.mPick.IsNotSearching()) {
         if (info.mAttacker != 0 && info.mAttacker->mAttractHate) {
             mAIData.mPick.SetState(this, PickData::STATE_FOUND);
         } else if (mAIData.mPick.mWarpPointId >= 0 && mAIData.mPick.mState >= PickData::STATE_WATCH) {
@@ -150,7 +150,7 @@ void SpecialEnemyBase::UpdateAutoMove() {
         UpdateProgramControl();
         return;
     }
-    fn_8013CB68(power, rotation, mMoveSpeed * speed, 0);
+    MoveWithTurn(power, rotation, mMoveSpeed * speed, 0);
 }
 
 int SpecialEnemyBase::CountOpponentsInFront(float distance, float angle, float rotation) {

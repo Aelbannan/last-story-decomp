@@ -1454,11 +1454,11 @@ void GameEventScript::CreateLogStates() {
 }
 
 // 0x803957F0
-void GameEventScript::fn_803957F0(int id) {
+void GameEventScript::ClearNpcActivated(int id) {
     const atn::SimpleArray<gs::NpcSetPoint>& points = mScene->GetNpcSetPointList();
     for (unsigned int i = 0; i < points.size(); i++) {
         if (id == points[i].mId) {
-            mNpcs[i].mFlags &= ~EventPageInfo::FLAG_UNK2;
+            mNpcs[i].mFlags &= ~EventPageInfo::FLAG_ACTIVATED;
             return;
         }
     }
@@ -1518,7 +1518,7 @@ void GameEventScript::UpdatePages(const atn::SimpleArray<gs::NpcSetPoint>& point
                 }
             }
             gs::EventScript* page = no >= 0 ? FindPage(point.mPages[no]) : 0;
-            if ((infos[i].mFlags & EventPageInfo::FLAG_UNK2) != EventPageInfo::FLAG_UNK2) {
+            if ((infos[i].mFlags & EventPageInfo::FLAG_ACTIVATED) != EventPageInfo::FLAG_ACTIVATED) {
                 if (no >= 0) {
                     if (chara != 0 && !chara->IsPausedTask()) {
                         const gs::WarpPoint* start = mScene->FindPoint(page->mWarpPointId);
@@ -1528,7 +1528,7 @@ void GameEventScript::UpdatePages(const atn::SimpleArray<gs::NpcSetPoint>& point
                         }
                         chara->SetAITable(chara->mAiType, point.mPageAiNo);
                         chara->Activate();
-                        infos[i].mFlags |= EventPageInfo::FLAG_UNK2;
+                        infos[i].mFlags |= EventPageInfo::FLAG_ACTIVATED;
                     }
                 } else if (chara != 0 && chara->IsQueriedTask() && !chara->IsFreezeTask()) {
                     chara->Deactivate();
@@ -1567,7 +1567,7 @@ void GameEventScript::UpdatePages(const atn::SimpleArray<gs::NpcSetPoint>& point
                                     reset = false;
                                 }
                             }
-                            if (GimmickManager::instance_ != 0 && GimmickManager::instance_->fn_803EE45C(chara)) {
+                            if (GimmickManager::instance_ != 0 && GimmickManager::instance_->HasReinforcePoint(chara)) {
                                 reset = false;
                             }
                             if (reset) {
@@ -6629,7 +6629,7 @@ void GameEventScript::EndStoppedEvent() {
 }
 
 // 0x803ACD50
-bool GameEventScript::fn_803ACD50(int id) {
+bool GameEventScript::IsUnsavedPage(int id) {
     gs::EventScript* page = FindPage(id);
     if (page != 0) {
         for (int i = 0; i < page->mConditionCount; i++) {
@@ -6918,7 +6918,7 @@ void GameEventScript::StartPages(Manager* manager, const atn::SimpleArray<gs::Np
                 }
             }
             if (chara == 0) {
-                infos[i].mFlags &= ~EventPageInfo::FLAG_UNK2;
+                infos[i].mFlags &= ~EventPageInfo::FLAG_ACTIVATED;
                 continue;
             }
             if (!chara->IsLoading() && !chara->IsFreezeTask()) {

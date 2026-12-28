@@ -35,7 +35,7 @@ void GameSoundControl::StartBirdViewBgm() {
     }
 }
 
-void GameSoundControl::fn_803CDB64() {}
+void GameSoundControl::EndBirdViewBgm() {}
 
 void GameSoundControl::StartBattleBgm() {
     if (GameTask::instance_ != 0 && GameTask::instance_->IsBattleBgmEnabled() && GameBgm::instance_ != 0) {
@@ -232,7 +232,7 @@ int IsTownLikeMap(int mapType, int mapId, int mapSubId) {
     return result;
 }
 
-int fn_803CE278(int mapType, int mapId, int mapSubId) {
+int IsEnvSeKeptMap(int mapType, int mapId, int mapSubId) {
     int result = 1;
     if (mapType <= 0 || mapId <= 0) {
         if (GameTask::instance_ != 0 && GameTask::instance_->GetCurrentMap() != 0) {

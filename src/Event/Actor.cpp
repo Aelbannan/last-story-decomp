@@ -891,7 +891,7 @@ static int GetMotionSet(atn::Model* model, int part, int motionNo, int set) {
     case 0: {
         const atn::Motion* motion = model->GetMotion(motionNo);
         if (motion != 0) {
-            if (motion->mHandle.fn_804768D0() == 4) {
+            if (motion->mHandle.GetMotionSet() == 4) {
                 return 4;
             }
             return set;

@@ -62,7 +62,7 @@ void TownTpcLoader::DeleteNpcs() {
     GameScene* scene = GameTask::instance_->mScene;
     for (unsigned int i = 0; i < mCharas.size(); i++) {
         scene->CancelPointMove(mCharas[i]);
-        scene->mEventScript->fn_803957F0(mCharas[i]->mScriptID);
+        scene->mEventScript->ClearNpcActivated(mCharas[i]->mScriptID);
         scene->SetConstrainModelVisible(mCharas[i], 0);
         if (GameVoice::instance_ != 0) {
             GameVoice::instance_->RemoveChara(mCharas[i]);

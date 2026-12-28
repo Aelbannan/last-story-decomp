@@ -52,7 +52,7 @@ public:
     // 0x80318A30, name descriptive: first player that attacks the sphere; it moves away from him
     PlayerTask* FindAttackingPlayer();
     bool IsAttackedByPlayer(PlayerTask* player);  // 0x80318AA4, name descriptive: does this player attack the sphere
-    void fn_80318F98();
+    void fn_80318F98();  // 0x80318F98, empty; called before SelectAction
     void UpdateStaggerEnd();  // 0x80318F9C, name descriptive: ACTION_MODE_STAGGER_END
     void UpdateFirstMove();  // 0x803191FC, name descriptive: mode 6: moves to its first position
     void UpdateMoveBetween();  // 0x80319384, name descriptive: modes 7 and 12: moves from mMoveStart to mMoveEnd
