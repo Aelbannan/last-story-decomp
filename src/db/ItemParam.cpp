@@ -80,7 +80,7 @@ void LoadItemParam() {
     db::sItemNum += NUM_FREE_ITEMS;
     db::sItems = (db::Item*)atn::MemoryManager::Instance()->AllocFromMem2(db::sItemNum * sizeof(db::Item), 0x20, MEMORY_TAG_1,
                                                                          "", "", 0, 0);
-    db::sItemBuffer = new (MEMORY_TAG_1, "", "", 0) char[bufferSize];
+    db::sItemBuffer = new (MEMORY_TAG_1, "", "", 0) char[bufferSize];  // bufferSize is always 0 here
 
     csv.SetData(data, size);
     int index = 0;
@@ -97,6 +97,7 @@ void LoadItemParam() {
         csv.GetNextCell();
         item.mSkillId = atoi(csv.GetNextCell());
         item.mPrice = atoi(csv.GetNextCell());
+        // 14 columns that are not used.
         atoi(csv.GetNextCell());
         atoi(csv.GetNextCell());
         atoi(csv.GetNextCell());

@@ -632,13 +632,14 @@ int D2A_Texture::IsLoading() {
 
 int D2A_Texture::LoadTexture(const char* file, int load) {
     char path[256];
-    char directory[256];
+    char directory[256];  // written, never read
     char name[64];
     strcpy(path, file);
     char* separator = strrchr(path, '\\');
     if (separator == 0) {
         separator = strrchr(path, '/');
     }
+    // BUG: name is not set when the path has no directory.
     if (separator != 0) {
         strcpy(name, separator + 1);
         separator[1] = '\0';
@@ -673,13 +674,14 @@ int D2A_Texture::LoadMask(const char* file, int load) {
         return 0;
     }
     char path[256];
-    char directory[256];
+    char directory[256];  // written, never read
     char name[64];
     strcpy(path, file);
     char* separator = strrchr(path, '\\');
     if (separator == 0) {
         separator = strrchr(path, '/');
     }
+    // BUG: name is not set when the path has no directory.
     if (separator != 0) {
         strcpy(name, separator + 1);
         separator[1] = '\0';

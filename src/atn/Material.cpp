@@ -657,6 +657,7 @@ const char* Material::ReadText(const char* file, const char* text, int size) {
                             char modeName[256];
                             char message[256];
                             mode = 1;
+                            // BUG: no 0 is written behind the name.
                             memcpy(modeName, p, length);
                             sprintf(message, "Unknown PE mode '%s' in '%s'\n", modeName, file);
                             message[255] = 0;

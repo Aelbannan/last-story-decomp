@@ -132,7 +132,7 @@ void LoadMotionTable() {
     csv.Reset();
     do {
         if (csv.GetNextCell()[0] != 0) {
-            *sHairBackCrcs = atn::crc32(csv.GetCell());  // only the first one is ever written
+            *sHairBackCrcs = atn::crc32(csv.GetCell());  // BUG: only the first one is ever written
         }
     } while (csv.NextLine());
 }

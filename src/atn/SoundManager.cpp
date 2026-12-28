@@ -192,6 +192,7 @@ void SoundManager::Update() {
     SoundLog* log = mSoundLogs.begin();
     while (log != mSoundLogs.end()) {
         log->mFrame++;
+        // BUG: mCore is tested for 0 only below.
         log->mVolume = log->mCore->CalcVolume();
         if (log->mFrame >= 120) {
             mSoundLogs.erase(log);

@@ -724,7 +724,7 @@ int ApplySkillMain(Battle::ApplyResult* result, const db::SkillBase* skill, Char
             if (own == 0 && target->mOwner != 0) {
                 CharaTask* targetChara = target->mOwner;
                 CharaTask* attackerChara = attacker->mOwner;
-                gManager2->FindPlayerByChara(attackerChara);
+                gManager2->FindPlayerByChara(attackerChara);  // the result is not used
                 const MP::PlayerInfo* player = gManager2->FindPlayerByChara(targetChara);
                 if (gManager2->GetMode() == MP::GAME_MODE_TEAM || gManager2->GetMode() == MP::GAME_MODE_PLAYER) {
                     if (player != 0 && player->mValid == 1 &&
@@ -732,8 +732,9 @@ int ApplySkillMain(Battle::ApplyResult* result, const db::SkillBase* skill, Char
                         own = 1;
                     }
                 } else {
-                    gManager2->FindEntryByChara(attackerChara);
+                    gManager2->FindEntryByChara(attackerChara);  // the result is not used
                     const MP::ListEntry* entry = gManager2->FindEntryByChara(targetChara);
+                    // Both branches are the same.
                     if (attackerChara != 0) {
                         if ((player != 0 && player->mValid == 1 &&
                              (player->mIsOwn == 1 || gManager2->IsOwnComPlayer(player))) ||

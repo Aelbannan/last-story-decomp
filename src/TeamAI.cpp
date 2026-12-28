@@ -545,7 +545,7 @@ void TeamAI::ExecFlagCommand(FlagCommand& command) {
             value = GameTask::instance_->GetGlobalFlag(command.mValue);
             break;
         case 3:
-            value = rand();
+            value = rand();  // BUG: no break, the command does nothing
         default:
             return;
     }
@@ -665,7 +665,7 @@ void TeamAI::ExecSetInfoCommand(InfoCommand& command) {
             value = GameTask::instance_->GetGlobalFlag(command.mValue);
             break;
         case 3:
-            value = rand();
+            value = rand();  // BUG: no break, the command does nothing
         default:
             return;
     }

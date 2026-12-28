@@ -920,7 +920,7 @@ void LastCocoonImago::ControlDead() {
         }
         SetFlagOnce(205);
     } else {
-        mModel.GetMotionEndFrame(0);
+        mModel.GetMotionEndFrame(0);  // the result is not used
     }
 }
 
@@ -994,6 +994,7 @@ void LastCocoonImago::UpdateAction14() {
             mGimmick28060->mRotation = rotation;
         } else {
             atn::Vector3 position = mGimmick28060->GetPosition();
+            // The values read from the gimmick are overwritten at once, here and three times below.
             position = mPosition;
             position.y = mGimmickPosition.y;
             mGimmick28060->mPosition = position;

@@ -54,7 +54,7 @@ void PlayerManager::CreatePlayer(int mapType) {
 }
 
 void PlayerManager::StartAll() {
-    GameTask::instance_->GetCurrentMap();
+    GameTask::instance_->GetCurrentMap();  // the result is not used
     PlayerTask* player = mHead;
     while (player != 0) {
         if (mHead == player) {

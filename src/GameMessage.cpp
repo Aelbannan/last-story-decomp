@@ -135,7 +135,7 @@ bool GameMessageList::IsLoading() {
     return false;
 }
 
-// As in the game, a $ without a following [ or ] is searched again and again.
+// BUG: endless loop, a $ without a following [ or ] is searched again and again.
 bool ReplaceTextValues(std::wstring& text) {
     unsigned long position = 0;
     while (true) {
@@ -154,6 +154,7 @@ bool ReplaceTextValues(std::wstring& text) {
 
         int value;
         wchar_t kind = text[open + 1];
+        // substr gets the end and not the length: harmless, the number stops at the bracket.
         if (kind == L'L') {
             value = atn::atoi(text.substr(open + 2, close).c_str());
             if (GameTask::instance_ != 0) {

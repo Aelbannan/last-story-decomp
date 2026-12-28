@@ -224,7 +224,7 @@ void Em401_01_WhiteLeoPard::Damaged(AttackInfo& info, int a) {
                 info.mIgnoreFlags |= AttackInfo::FLAG_BACK | AttackInfo::FLAG_CRITICAL;
             }
         }
-        GameTask::instance_->GetLocalFlag(61);
+        GameTask::instance_->GetLocalFlag(61);  // the result is not used
     }
     ApplyDamage(info);
     ReactToDamage(info);

@@ -662,6 +662,7 @@ void LastCocoonEgg::UpdateAction7() {
             atn::Vector3 front = atn::GetFront(mRotation);
             front.Transform(atn::RotMatrixY(angle));
             atn::Matrix3x4 matrix = atn::EulerMatrix(atn::GetRotationFromDirection(front));
+            // The number of bullets comes from another skill than the one that is thrown.
             const db::Skill* skill = db::GetSkill(0x5AC);
             for (int j = 0; j < skill->mEffect.mBulletNum; j++) {
                 atn::Vector3 direction(0.0f, 0.0f, 1.0f);

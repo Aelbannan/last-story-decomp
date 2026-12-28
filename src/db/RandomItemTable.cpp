@@ -126,6 +126,7 @@ const RandomItemTable* GetRandomItemTable(int chapter, int type) {
 }
 
 int DrawRandomItem(const RandomItemTable* table, int* itemId, char* name, int level) {
+    // BUG: the highest index is NUM_RANDOM_ITEM_LISTS - 1.
     int no = MIN(MAX(level, 0), NUM_RANDOM_ITEM_LISTS);
     int total = 0;
     int num = table->mLists[no].size();
@@ -160,6 +161,7 @@ const WindyItemTable* GetWindyItemTable(int chapter) {
 }
 
 int DrawRandomItem(const WindyItemTable* table, int* itemId, char* name, int level) {
+    // BUG: the highest index is NUM_RANDOM_ITEM_LISTS - 1.
     int no = MIN(MAX(level, 0), NUM_RANDOM_ITEM_LISTS);
     int total = 0;
     int num = table->mLists[no].size();

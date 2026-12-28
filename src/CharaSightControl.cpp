@@ -89,7 +89,7 @@ void CharaSightControl::Update() {
     mHeadRate = 0.0f;
     mNeckRate = 0.0f;
     mSpine1Rate = 0.0f;
-    mSpineRate = 0.0f;
+    mSpineRate = 0.0f;  // stays 0: TurnNode never turns "spine"
 
     switch (mTurnNodeNum) {
         case 0:

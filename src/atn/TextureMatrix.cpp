@@ -95,7 +95,7 @@ Matrix3x4 CalcProjectionMatrix(int kind, int cameraNo, int arg2, const Sphere* s
         texture.m[1][3] = 0.5f;
         texture.m[2][2] = 0.0f;
         texture.m[2][3] = 1.0f;
-        Matrix3x4 view = RenderManager::Order()->GetCamera().GetViewMtx();
+        Matrix3x4 view = RenderManager::Order()->GetCamera().GetViewMtx();  // not used
         Matrix3x4 inverseView = RenderManager::Order()->GetCamera().GetInverseViewMtx();
         Vector3 direction = RenderManager::instance_->mScene->GetLight(0)->mDirection;
         Vector3 up;
@@ -133,7 +133,7 @@ Matrix3x4 CalcProjectionMatrix(int kind, int cameraNo, int arg2, const Sphere* s
         texture.m[1][3] = 0.5f;
         texture.m[2][2] = 0.0f;
         texture.m[2][3] = 1.0f;
-        Matrix3x4 view = RenderManager::Order()->GetCamera().GetViewMtx();
+        Matrix3x4 view = RenderManager::Order()->GetCamera().GetViewMtx();  // not used
         Matrix3x4 inverseView = RenderManager::Order()->GetCamera().GetInverseViewMtx();
         Vector3 direction = RenderManager::instance_->mScene->GetLight(0)->mDirection;
         if (direction.x == 0.0f && direction.y == 0.0f && direction.z == 0.0f) {

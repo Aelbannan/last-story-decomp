@@ -163,7 +163,7 @@ int Manager::Update() {
         case STATE_REGISTER2:
             if (gNetManager->mThread.mIdle == 1) {
                 if (gNetManager->mThread.mResult != 0) {
-                    if (mState == STATE_REGISTER2) {
+                    if (mState == STATE_REGISTER2) {  // always true
                         mState = STATE_REGISTERING;
                     }
                 } else {

@@ -46,6 +46,7 @@ void CreateDrawLists(int stripNum, int modelNum, int screenNum, int vertexNum) {
     sStripMax = stripNum;
     sModelMax = modelNum;
     sScreenMax = screenNum;
+    // BUG: a number that is not negative is ignored. The game always gives -1.
     if (vertexNum < 0) {
         sVertexMax = stripNum * 8;
     }

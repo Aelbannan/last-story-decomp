@@ -295,7 +295,7 @@ void Bullet::CheckHits() {
                 if (!(atn::Abs(normal.GetSquareLength()) < FLT_EPSILON)) {
                     normal.Normalize();
                 }
-                mVelocity.GetLength();
+                mVelocity.GetLength();  // the result is not used
                 float dot = normal.Dot(mVelocity);
                 atn::Vector3 velocity = mVelocity - normal * 2.0f * dot;
                 velocity += mVelocity * 0.75f;
@@ -358,7 +358,7 @@ CharaTask* Bullet::GetTarget() {
 void Bullet::Reflect(CharaTask* chara, const atn::Vector3& position, atn::Vector3 direction) {
     atn::Vector3 target = mOwner->GetTargetPosition(2);
     direction = target - position;
-    direction.GetNormalize();
+    direction.GetNormalize();  // BUG: Normalize was meant, the result is lost
     BattleTask::instance_->Throw(chara, mParam.mSkill, position, direction, 0, 0, 0, 0.0f, 1.0f);
 }
 
@@ -432,7 +432,7 @@ void Bullet::HitEntry(const atn::ColliEntry& entry) {
     } else if (entry.mNormal.y > 0.9f) {
         type = 3;
     }
-    if (hit == 0) {
+    if (hit == 0) {  // always 1 here
         return;
     }
     hit = mHitChara != 0;

@@ -331,7 +331,8 @@ public:
     void Destroy();                                                 // 0x8022C2A0, name descriptive: frees everything
     void Update(float step);                                        // 0x8022D078, name descriptive: advances everything
     void DrawParticles(int arg1);                                   // 0x8022D478, name descriptive: draws the particles
-    int CreateParticle(const EffectSub* sub, Emitter* emitter, const EffectParam* param, float time);  // 0x8022DA70, name descriptive
+    // 0x8022DA70, name descriptive
+    NB_PTCL* CreateParticle(const EffectSub* sub, Emitter* emitter, const EffectParam* param, float time);
     // 0x8022FAC4, name descriptive: starts element index of an effect, all of them if it is negative.
     int Play(const EffectSub* sub, int index, unsigned int type, const void* source, const Vector3* position,
              const Vector3* rotation, float scale, const Color* color, unsigned int flags, int life);

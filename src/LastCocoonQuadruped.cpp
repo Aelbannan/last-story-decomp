@@ -618,7 +618,7 @@ void LastCocoonQuadruped::TurnAndMove(float speed, const atn::Vector3& rotation,
 
     atn::Vector3 oldPosition = position;
     atn::ColliEntry entry;
-    int rotate = 1;
+    int rotate = 1;  // never changed
     atn::Sphere sphere = GetColliSphere(position);
     unsigned int mask = a != 0 ? 0x80000000 : 0;
     if (mType == TYPE_PLAYER) {
@@ -809,7 +809,7 @@ void LastCocoonQuadruped::SelectAction() {
                             atn::Vector3 direction = position - mPosition;
                             float length = direction.GetLength();
                             float angle = atn::NormalizeDegree(atn::RadToDeg(atn::GetRotationFromDirection(direction.GetNormalize()).y - GetDirection().y));
-                            if (atn::Abs(angle) <= 360.0f && length < 100.0f) {
+                            if (atn::Abs(angle) <= 360.0f && length < 100.0f) {  // the angle is always smaller
                                 isFound = true;
                                 break;
                             }
@@ -841,8 +841,9 @@ void LastCocoonQuadruped::SelectAction() {
             mMoveState = 0;
             StartAction0();
         }
+        // BUG: goes on after StartAction0, also when mVictim is 0.
         atn::Vector3 direction = mVictim->GetPosition() - mPosition;
-        float length = difference.GetLength();
+        float length = difference.GetLength();  // to mTarget, not to mVictim
         float angle = atn::NormalizeDegree(atn::RadToDeg(atn::GetRotationFromDirection(direction.GetNormalize()).y - GetDirection().y));
         if (atn::Abs(angle) <= 45.0f && length < 100.0f) {
             atn::Vector3 start = mPosition;

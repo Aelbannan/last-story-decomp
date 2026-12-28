@@ -59,7 +59,7 @@ void SkillEffect::Start(const db::SkillBase* skill, CharaTask* owner, CharaTask*
     } else if (mSkill->mLaunchKind == 4) {
         mPosition = mOwner->mPosition;
         mRotation = mOwner->mRotation;
-    } else if (mSkill->mLaunchKind == 3) {
+    } else if (mSkill->mLaunchKind == 3) {  // the same as the last branch
         mPosition = position;
         mRotation = rotation;
     } else {
@@ -167,7 +167,7 @@ void SkillEffect::Update(int a) {
                                                            scale, color);
                 }
                 break;
-            case 4:
+            case 4:  // the same as above, although Start and state 1 take the owner
                 if (effect != 0) {
                     atn::Sphere sphere(mTarget->mPosition, 10.0f);
                     atn::Color color = MapManager::instance_->GetMagicColor(sphere);

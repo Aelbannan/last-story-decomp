@@ -275,7 +275,7 @@ bool Em203GreaterDaemon::Query() {
 inline void Em203GreaterDaemon::UpdateGroundWait() {
     atn::Vector3 target(mTarget->GetPosition());
     atn::Vector3 distance(target - mPosition);
-    distance.GetLengthXZ();
+    distance.GetLengthXZ();  // the result is not used
     if ((mStatus.mCondition & CharaStatus::COND_SILENCE) != CharaStatus::COND_SILENCE) {
         if (mStatus.mHP / mStatus.mBaseParam.mMaxHP < 0.4f) {
             mNextAirAction = 4;
@@ -628,7 +628,7 @@ void Em203GreaterDaemon::FlyToNextPoint(int curve) {
         points[i] = GameTask::Order()->GetScene()->mMovePointList[route[i] - 1].mPosition;
     }
     if (curve != 0) {
-        (points[2] - points[1]).GetLength();
+        (points[2] - points[1]).GetLength();  // the result is not used
         mRouteRate += step;
         MoveOnCurve(points, mRouteRate);
         if (mRouteRate >= 1.0f) {
@@ -837,7 +837,7 @@ void Em203GreaterDaemon::UpdateFlare() {
             BattleTask::Order()->AddLogMessage(text);
             atn::Vector3 position(mModel.GetNodeMatrix("chin")->GetTranslation());
             atn::Vector3 direction(mTarget->GetPosition() - position);
-            direction.GetNormalize();
+            direction.GetNormalize();  // BUG: Normalize was meant, the result is lost
             BattleTask::Order()->Throw(this, mChargeSkill, position, direction, 0, 0x100, 0, 0.0f, 1.0f);
             mActionState = 2;
         }
@@ -1039,7 +1039,7 @@ void Em203GreaterDaemon::UpdateTackle() {
 void Em203GreaterDaemon::UpdateClaw() {
     atn::Vector3 target(mTarget->GetPosition());
     atn::Vector3 direction(target - mPosition);
-    direction.GetLengthXZ();
+    direction.GetLengthXZ();  // the result is not used
     direction.Normalize();
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
         StartGroundWait();

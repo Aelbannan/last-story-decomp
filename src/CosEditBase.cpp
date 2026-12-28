@@ -574,6 +574,7 @@ void CosEditBase::DressProtector(int playerType, CharaTask* chara, int category,
                 colors = inventory->mSavedColors[mColorSet];
             }
         } else {
+            // mColorIndex is negative here if mColorSet is negative too: that writes in front of the array.
             Inventory::instance_->mColors[playerType].mColorNos[mColorIndex] = mColor;
         }
     }
@@ -584,11 +585,11 @@ void CosEditBase::DressProtector(int playerType, CharaTask* chara, int category,
 
     if (chara != 0) {
         chara->GetStatus()->SetHiddenArmor(category, hide);
-            CostumeEditParam* param = Inventory::instance_->GetProtectorEditParam(slot);
-            Protector* protector =
-                new (MEMORY_TAG_6, "", "", 0) Protector(category, number, slot, chara, param, 0, hide, 1, 0);
-            LoadingItem item = {0, protector, chara};
-            mLoadings.push_back(item);
+        CostumeEditParam* param = Inventory::instance_->GetProtectorEditParam(slot);
+        Protector* protector =
+            new (MEMORY_TAG_6, "", "", 0) Protector(category, number, slot, chara, param, 0, hide, 1, 0);
+        LoadingItem item = {0, protector, chara};
+        mLoadings.push_back(item);
         mUnkA90 = 0;
     }
     mLoadSound = loadSound;

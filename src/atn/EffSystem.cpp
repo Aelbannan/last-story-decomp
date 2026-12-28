@@ -399,7 +399,7 @@ void NB_EFF_DIRECTOR::Update(float step) {
             Vector3 position = emitter->mPosition;
             CalcLocatorMatrix(&emitter->mLocator, &emitter->mMatrix, &sMatrix, &emitter->mPosition,
                               emitter->mParam->mFlags);
-            position = position - emitter->mPosition;
+            position = position - emitter->mPosition;  // not used
             Emit(emitter, emitter->mParam, &sMatrix);
             UpdateParticles(emitter, static_cast<NB_PTCL*>(emitter->mParticles), &sMatrix);
             Emitter* next = static_cast<Emitter*>(emitter->mNext);
@@ -493,6 +493,7 @@ void NB_EFF_DIRECTOR::DrawParticles(int arg1) {
         Scene* scene = RenderManager::instance_->mScene;
         Sphere sceneSphere;
         if (RenderManager::instance_->mKind == 4) {
+            // BUG: sceneSphere is set only below.
             scene = RenderManager::instance_->FindScene(sceneSphere);
             if (scene == 0) {
                 scene = RenderManager::instance_->mScene;
@@ -507,6 +508,7 @@ void NB_EFF_DIRECTOR::DrawParticles(int arg1) {
             view = camera.mViewMtx * scene->mReflectMatrix;
             inverseView = GetInverse(view);
         } else if ((emitter->mParam->mFlags & 4) == 4) {
+            // BUG: sceneSphere is never set in this case.
             scene = RenderManager::instance_->FindScene(sceneSphere);
             if (scene == 0) {
                 scene = RenderManager::instance_->mScene;
@@ -588,7 +590,7 @@ int CalcTextureAnimation(Vector4* rect, const EffectEntry* entry, int time, int 
 }
 
 // 0x8022DA70: makes a new particle; time is its share of the particles made together, 0 to 1.
-int NB_EFF_DIRECTOR::CreateParticle(const EffectSub* sub, Emitter* emitter, const EffectParam* param, float time) {
+NB_PTCL* NB_EFF_DIRECTOR::CreateParticle(const EffectSub* sub, Emitter* emitter, const EffectParam* param, float time) {
     NB_PTCL* particle = static_cast<NB_PTCL*>(TakeFree(&emitter->mParticles, &mFreeParticles, 0));
     if (particle == 0) {
         return 0;
@@ -613,7 +615,7 @@ int NB_EFF_DIRECTOR::CreateParticle(const EffectSub* sub, Emitter* emitter, cons
         FreeTrail(particle);
     }
     particle->mFlags |= NB_PTCL::FLAG_8;
-    return (int)particle;
+    return particle;
 }
 
 // 0x8022DD1C: puts a particle into the drawing lists.
@@ -1429,6 +1431,7 @@ int UpdateParticle(const Emitter* emitter, const EffectParam* param, NB_PTCL* pa
                 }
                 particle->mPosition.y = ground + (radius + bounce);
                 Vector3 direction(particle->mVelocity.x, 0.0f, particle->mVelocity.z);
+                // BUG: direction.y is always 0, the vector is never normalized.
                 if (0.0f != direction.x && 0.0f != direction.y && 0.0f != direction.z) {
                     direction.Normalize();
                 }
@@ -1556,7 +1559,7 @@ void NB_EFF_DIRECTOR::SkipSteps(Emitter* emitter, int num) {
         Vector3 position = emitter->mPosition;
         CalcLocatorMatrix(&emitter->mLocator, &emitter->mMatrix, &sMatrix, &emitter->mPosition,
                           emitter->mParam->mFlags);
-        position = position - emitter->mPosition;
+        position = position - emitter->mPosition;  // not used
         Emit(emitter, emitter->mParam, &sMatrix);
         UpdateParticles(emitter, static_cast<NB_PTCL*>(emitter->mParticles), &sMatrix);
         if ((emitter->mEmitState & 0x7F) == 0 && emitter->mParticles == 0) {

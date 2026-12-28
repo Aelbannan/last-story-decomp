@@ -1253,7 +1253,7 @@ void CosEditProtector::ListWeapons(int playerType, int slot) {
     const ArmsParam* current = GetEquippedWeapon(playerType, slot);
     for (int i = 0; i < mCampTask->GetMemberNum(); i++) {
         const NewCampTask::Member& member = mCampTask->GetMember(i);
-        Inventory::Order()->GetEquipment(member.mPlayerType);
+        Inventory::Order()->GetEquipment(member.mPlayerType);  // the result is not used
         for (int j = 0; j < 4; j++) {
             const ArmsParam* weapon = GetEquippedWeapon(member.mPlayerType, j);
             int id = GetItemIdByWeapon(weapon);
@@ -1726,7 +1726,7 @@ void CosEditProtector::SetWeaponSkills(atn::D3Anime* anime, const ArmsParam* wea
             wcscpy(text[i], L"?????");
         } else {
             const db::wp::SP* skill = &weapon->mSPs[i];
-            if (skill == 0 || !MakeSpText(text[i], skill)) {
+            if (skill == 0 || !MakeSpText(text[i], skill)) {  // skill is never 0
                 wcscpy(text[i], L"-----");
             }
         }
@@ -1751,7 +1751,7 @@ void CosEditProtector::SetArmorSkills(atn::D3Anime* anime, const EquipParam* arm
             wcscpy(text[i], L"?????");
         } else {
             const db::wp::SP* skill = &armor->mSPs[i];
-            if (skill == 0 || !MakeSpText(text[i], skill)) {
+            if (skill == 0 || !MakeSpText(text[i], skill)) {  // skill is never 0
                 wcscpy(text[i], L"-----");
             }
         }

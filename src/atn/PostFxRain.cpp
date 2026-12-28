@@ -237,7 +237,7 @@ void PostFxRain::Update() {
     if (fabsf(difference) < 0.01f) {
         mRain.mWarp = rainWarp;
     } else {
-        mRain.mWarp = 0.97f * mRain.mWarp + 0.03f * difference;
+        mRain.mWarp = 0.97f * mRain.mWarp + 0.03f * difference;  // BUG: rainWarp was meant
     }
     if (fabsf(rainRate - mRain.mRate) < 0.01f) {
         mRain.mRate = rainRate;

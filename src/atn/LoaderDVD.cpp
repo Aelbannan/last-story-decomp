@@ -256,7 +256,7 @@ void Loader::UpdateDVD() {
 }
 
 void Loader::LoadFromPack(PackFile* pack, LoadCore* core, const char* name, int index) {
-    pack->GetEntry(index);
+    pack->GetEntry(index);  // the result is not used
     int size = pack->GetEntry(index)->mSize;
     int compressedSize = pack->GetEntry(index)->mCompressedSize;
     unsigned int bufferSize = ROUND_UP(size + 1, 32);

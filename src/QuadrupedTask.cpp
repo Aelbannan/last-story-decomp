@@ -405,6 +405,7 @@ void QuadrupedTask::TurnAndMove(float speed, const atn::Vector3& targetRotation,
     if (mInertia > 1.0f) {
         velocity *= 2.0f;
     }
+    // BUG: asks a new status, mStatus was meant.
     if (!CharaStatus().mBaseParam.CheckParamFlag(1)) {
         mVelocity.y += step * (-98.1f / (Config::instance_->mFrameRate * Config::instance_->mFrameRate));
     }
@@ -427,7 +428,7 @@ void QuadrupedTask::TurnAndMove(float speed, const atn::Vector3& targetRotation,
 
     atn::Vector3 oldPosition = position;
     atn::ColliEntry entry;
-    int rotate = 1;
+    int rotate = 1;  // never changed
     atn::Sphere sphere = GetColliSphere(position);
     unsigned int mask = b != 0 ? 0x80000000 : 0;
     if (mType == TYPE_PLAYER) {

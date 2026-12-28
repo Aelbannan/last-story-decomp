@@ -87,6 +87,7 @@ void Arms::ReadChrFile() {
             }
         } else if (strcmp(cell, "MODEL_LOD") == 0) {
             strcpy(name, csv.GetNextCell());
+            // BUG: material is not set yet when MODEL_LOD stands in front of MODEL.
             if (strcmp(material, "") == 0) {
                 mModel.AddLod(name, 0, atn::atof(csv.GetNextCell()));
             } else {

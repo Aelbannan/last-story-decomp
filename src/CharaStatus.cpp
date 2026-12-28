@@ -1807,6 +1807,7 @@ CharaParamBase CharaStatus::CalcEquipParam(int playerType, int kind0, int slot0,
     param.mMDef = MIN(MAX(param.mMDef + rate0C, 1.0f), 9999.0f);
     param.mMAtk = MIN(MAX(param.mMAtk + rate04, 1.0f), 9999.0f);
     param.mAgi = MIN(MAX(param.mAgi, 1.0f), 9999.0f);
+    // These six have been limited above already.
     param.mMaxHP = MIN(param.mMaxHP, 99999);
     param.mDef = MIN(param.mDef, 9999.0f);
     param.mAtk = MIN(param.mAtk, 9999.0f);

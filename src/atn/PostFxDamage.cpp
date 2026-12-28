@@ -36,7 +36,7 @@ void BlurTextureRotate(const GXTexObj* source, unsigned char* destination, int w
     // What the rounding leaves goes to the first weight.
     int rest = 255;
     for (int i = 0; i < 5; i++) {
-        rest -= (int)(255.0f * kernel[0] * scale);
+        rest -= (int)(255.0f * kernel[0] * scale);  // BUG: kernel[i] was meant
     }
     color0.r += (u8)rest;
     GXSetTevKColor(GX_KCOLOR0, color0);

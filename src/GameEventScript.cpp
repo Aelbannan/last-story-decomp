@@ -1494,6 +1494,7 @@ void GameEventScript::UpdateAllPages(int init) {
                 if (mWriteLog != 0) {
                     mBoxStates[i].mTrigger = TRIGGER_EVENT_BOX;
                     mBoxStates[i].mId = box.mId;
+                    // BUG: mPage is the new page already.
                     mBoxStates[i].mOldPage = mBoxes[i].mPage;
                     mBoxStates[i].mNewPage = no;
                 }
@@ -1518,6 +1519,7 @@ void GameEventScript::UpdateAllPages(int init) {
                 if (mWriteLog != 0) {
                     mSphereStates[i].mTrigger = TRIGGER_EVENT_SPHERE;
                     mSphereStates[i].mId = sphere.mId;
+                    // BUG: mPage is the new page already.
                     mSphereStates[i].mOldPage = mSpheres[i].mPage;
                     mSphereStates[i].mNewPage = no;
                 }
@@ -3819,7 +3821,7 @@ void GameEventScript::ExecComControlChara(ExecResult& result, const gs::ScriptCo
             break;
         }
         case 5: {
-            float distance =
+            float distance =  // not used
                 MAX(com->mDistance, 5.0f + chara->GetCollisionRadius());
             if (!warp) {
                 chara->MoveToWarpPoint(com->mPointId, 0);
@@ -5607,6 +5609,7 @@ void GameEventScript::WaitComStartElevator(ExecResult& result, const gs::ScriptC
                 GameCamera::ProgramOffset offset;
                 float rate = (1.0f - cosf((float)M_PI * ((float)mComFrame / mUnkC0) / 2.0f)) / 2.0f;
                 float move = game->mCamera.mCamera.GetLength() / 3.0f;
+                // Always true, tested above.
                 if ((com->mFlags & 0x20) != 0x20) {
                     if (com->mSide == 1) {
                         move *= -1.0f;
@@ -5670,6 +5673,7 @@ void GameEventScript::WaitComEndElevator(ExecResult& result, const gs::ScriptCom
             GameCamera::ProgramOffset offset;
             float rate = 1.0f - sinf((float)M_PI * ((float)mComFrame / mUnkC0) / 2.0f);
             float move = game->mCamera.mCamera.GetLength() / 3.0f;
+            // Always true, tested above.
             if ((com->mFlags & 0x20) != 0x20) {
                 if (com->mSide == 1) {
                     move *= -1.0f;
@@ -5978,6 +5982,7 @@ void GameEventScript::ExecComConstrainModel(ExecResult& result, const gs::Script
             }
         } else {
             char text[0x100];
+            // BUG: name is not set here.
             sprintf(text, "ConstrainModel model not found! <%s>", name);
             atn::ErrorMessage::instance_->AddError(text);
         }

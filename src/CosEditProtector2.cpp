@@ -624,7 +624,7 @@ void CosEditProtector::UpdateColorSetList() {
         int last = mItemNum - 1;
         mCursor = MAX(0, MIN(mCursor, last));
     }
-    GetEditChara();
+    GetEditChara();  // the result is not used
     for (int i = 0; i < 10; i++) {
         atn::D2A_TaskInstanceBase<32, 8>* task = mBoards[1].mLines[i]->GetModel();
         if (i < mItemNum) {

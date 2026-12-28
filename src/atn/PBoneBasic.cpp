@@ -113,7 +113,7 @@ void PBoneBasic::Update() {
 
 void PBoneBasic::UpdateForce() {
     Matrix3x4* nodeMtx = mModel->GetNodeMatrix(mNodeNo);
-    mModel->GetNodeMatrix(mChildNodeNo);
+    mModel->GetNodeMatrix(mChildNodeNo);  // the result is not used
     Vector3 pos = nodeMtx->GetTranslation();
     mForce = mLastPosition - pos;
     mVelocity += mForce * 0.5f;

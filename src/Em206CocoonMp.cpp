@@ -919,7 +919,7 @@ void Em206CocoonMp::UpdateDash() {
         rate = 0.0f;
     }
     mInertia += 0.26f * rate - 0.125f * mInertia;
-    mVelocity.GetSquareLength();
+    mVelocity.GetSquareLength();  // the result is not used
     mVelocity.x -= mVelocity.x * MIN(1.0f, 0.7f * time);
     mVelocity.z -= mVelocity.z * MIN(1.0f, 0.7f * time);
     atn::Vector3 move;
@@ -1015,7 +1015,7 @@ void Em206CocoonMp::UpdateTurn() {
         rate = 0.0f;
     }
     mInertia += 0.26f * rate - 0.125f * mInertia;
-    mVelocity.GetSquareLength();
+    mVelocity.GetSquareLength();  // the result is not used
     mVelocity.x -= mVelocity.x * MIN(1.0f, 0.04f * time);
     mVelocity.z -= mVelocity.z * MIN(1.0f, 0.04f * time);
     atn::Vector3 move;

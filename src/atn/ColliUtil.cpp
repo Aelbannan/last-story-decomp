@@ -248,8 +248,8 @@ int fn_80051684(ColliSegment& nearest, const ColliSegment& a, const ColliRay& ra
     Vector3 moveB = endB - startB;
     float dotA = moveA.Dot(startToA);
     float dotB = moveB.Dot(startToB);
-    moveA.Dot(endToA);
-    moveB.Dot(endToB);
+    moveA.Dot(endToA);  // the result is not used
+    moveB.Dot(endToB);  // the result is not used
     if (dotA * dotA > 0.0f) {
         if (dotA > 0.0f) {
             result |= 1;
@@ -692,7 +692,7 @@ int HitSegmentSphere(ColliEntry* entry, const ColliSegment& segment, const Spher
             return 0;
         }
         diff = fromEnd - back * length;
-        diff.GetSquareLength();
+        diff.GetSquareLength();  // the result is not used
     } else {
         diff = fromEnd - back * length;
         if (diff.GetSquareLength() > radius * radius) {
@@ -1014,7 +1014,7 @@ int HitCapsuleSphere(ColliEntry* entry, const ColliCapsuleShape& capsule, const 
             return 0;
         }
         diff = fromEnd - back * length;
-        diff.GetSquareLength();
+        diff.GetSquareLength();  // the result is not used
     } else {
         diff = fromEnd - back * length;
         if (diff.GetSquareLength() > radius * radius) {
@@ -1176,6 +1176,7 @@ int HitCapsuleVertices(ColliEntry* entry, const Vector3& start, const Vector3& e
             edgeDir = edgeVec2;
             break;
         }
+        // BUG: compares the square of the distance with the radius.
         if (GetSquareDistance(capsuleSeg, edges[i], 0, &lineNearest) <= radius) {
             hitAny = 1;
             rayA.mOrigin = lineNearest.mStart;
@@ -1227,6 +1228,7 @@ int HitCapsuleVertices(ColliEntry* entry, const Vector3& start, const Vector3& e
             }
         }
     }
+    // BUG: minDist is the square of the distance here too.
     if (minDist < radius) {
         Vector3 vertex;
         switch ((minI + minJ) % 3) {

@@ -297,7 +297,7 @@ void EnemyQuarkSecond::LoopExecute() {
             mType4Chants = true;
         }
     }
-    PlayerManager::Order()->GetLeader();
+    PlayerManager::Order()->GetLeader();  // the result is not used
     int isLook = 0;
     if (mAIData.mBattleMode == 0 || mTarget == 0) {
         SetControlMode(CONTROL_MODE_ACTION);
@@ -490,7 +490,7 @@ void EnemyQuarkSecond::SelectAction() {
     if (mTarget == 0) {
         return;
     }
-    PlayerManager::Order()->GetLeader();
+    PlayerManager::Order()->GetLeader();  // the result is not used
     atn::Vector3 position = mTarget->GetPosition();
     float distance = (mPosition - position).GetLengthXZ();
     int action = 0;

@@ -1393,7 +1393,7 @@ void CosEditProtector::SetEquipItem(int playerType, atn::D2A_Task* task, int slo
                 text = item->mName;
             }
         } else {
-            Inventory::instance_->GetUnknownIconCell();
+            Inventory::instance_->GetUnknownIconCell();  // the result is not used
             uv = atn::Vector4(0.0f, 0.0f, 0.0f, 0.0f);
             text = L"\x2015\x2015\x2015\x2015";
         }

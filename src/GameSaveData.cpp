@@ -700,6 +700,7 @@ void InventorySaveData::Load() {
         for (int i = 0; i < 28; i++) {
             inventory->GetCostumeEditParams(i) = mCostumeEditParams[i];
         }
+        // The game copies them twice.
         for (int i = 0; i < 28; i++) {
             inventory->GetCostumeEditParams(i) = mCostumeEditParams[i];
         }

@@ -328,7 +328,7 @@ void GameCamera::ReadParams(const char* data, unsigned int size, int id, int fra
         int type = -1;
         int mode = -1;
         if (strcmp(cell, "gun") == 0) {
-            type = -1;
+            type = -1;  // the same as an unknown name
         } else if (strcmp(cell, "sword") == 0) {
             type = 1;
         }
@@ -719,10 +719,10 @@ void GameCamera::UpdateDefault(const CharaTask* player) {
             }
             if (atn::Abs(turn) > mRollTurnLimit) {
                 if (turn >= 0.0f) {
-                turn = mRollTurnLimit;
-            } else {
-                turn = -mRollTurnLimit;
-            }
+                    turn = mRollTurnLimit;
+                } else {
+                    turn = -mRollTurnLimit;
+                }
             }
             mRollVelocity = turn * speed;
             mRollAcceleration = 0.0f;
@@ -777,6 +777,7 @@ void GameCamera::UpdateDefault(const CharaTask* player) {
         mRollVelocity = turn * param->mAutoLockOnSpeed;
         mRollAcceleration = 0.0f;
         newRotation.y += mRollVelocity;
+        // The game adds the same turn twice.
         newRotation.y += turn * param->mAutoLockOnSpeed;
         newOffset.Transform(atn::RotMatrix('y', newRotation.y));
         newPosition = newOffset + target;
@@ -1158,6 +1159,7 @@ void GameCamera::UpdateChaseRear(const CharaTask* player) {
     newPosition = newOffset + target;
 
     offset = target - newPosition;
+    // The length and the unit vector are not used, both are set again below.
     length = offset.GetLength();
     offset.Normalize();
     atn::ColliEntry entry;
@@ -1228,7 +1230,7 @@ void GameCamera::UpdateControl(const CharaTask* player) {
         atn::Vector3 up = mCamera.GetUpVector();
         atn::Vector3 direction = mCamera.GetDirection();
         atn::Vector3 side = direction.CrossProduct(up);
-        atn::Vector3 backupDirection = mBackupParam.mTarget - mBackupParam.mPosition;
+        atn::Vector3 backupDirection = mBackupParam.mTarget - mBackupParam.mPosition;  // not used
         backupDirection.Normalize();
         if (side.GetSquareLength() < 0.01f) {
             side.Set(0.0f, 0.0f, 1.0f);
@@ -1381,8 +1383,8 @@ void GameCamera::UpdateShoot(const CharaTask* player) {
     atn::Vector3 up = mCamera.GetUpVector();
     atn::Vector3 direction = mCamera.GetDirection();
     atn::Vector3 side = direction.CrossProduct(up);
-    atn::Vector3 backupDirection = mBackupParam.mTarget - mBackupParam.mPosition;
-    atn::Vector3 aimRotation = atn::GetRotationFromDirection(player->mAimDirection);
+    atn::Vector3 backupDirection = mBackupParam.mTarget - mBackupParam.mPosition;  // not used
+    atn::Vector3 aimRotation = atn::GetRotationFromDirection(player->mAimDirection);  // not used
     backupDirection.Normalize();
     if (side.GetSquareLength() < 0.01f) {
         side.Set(0.0f, 0.0f, 1.0f);
@@ -1413,6 +1415,7 @@ void GameCamera::UpdateShoot(const CharaTask* player) {
     }
     y = MIN(1.0f, MAX(-1.0f, y));
     float rate = x * x + y * y;
+    // The game gives the parameters of the crouching here, not mShootParam.
     TurnTarget(mAimSpeedX, target, position, -up, mCrouchParam, zoom, x, rate);
     TurnTarget(mAimSpeedY, target, position, side, mCrouchParam, zoom, y, rate);
 
@@ -1526,6 +1529,7 @@ void GameCamera::UpdateShoot(const CharaTask* player) {
             float length = move.GetLength();
             if (length > 0.0001f) {
                 move.Normalize();
+                // BUG: position has not moved yet, the segment has no length.
                 if (!gColliList->FindSegmentHit(0, oldPosition, position, 0x80000008, 0, 0)) {
                     position += direction * length * direction.Dot(move);
                     target = direction * mShootParam.mLength + position;
@@ -1574,7 +1578,7 @@ void GameCamera::UpdateCrouch(const CharaTask* player) {
     atn::Vector3 up = mCamera.GetUpVector();
     atn::Vector3 direction = mCamera.GetDirection();
     atn::Vector3 side = direction.CrossProduct(up);
-    atn::Vector3 backupDirection = mBackupParam.mTarget - mBackupParam.mPosition;
+    atn::Vector3 backupDirection = mBackupParam.mTarget - mBackupParam.mPosition;  // not used
     backupDirection.Normalize();
     if (side.GetSquareLength() < 0.01f) {
         side.Set(0.0f, 0.0f, 1.0f);
@@ -1864,6 +1868,7 @@ void GameCamera::UpdateBirdView(const CharaTask* player) {
     }
     direction = target - position;
     direction.y = 0.0f;
+    // BUG: direction was meant, horizontal is never 0 here.
     if (atn::Abs(horizontal.GetSquareLength()) < FLT_EPSILON) {
         target.z += 0.1f;
     }
@@ -1963,7 +1968,7 @@ void GameCamera::UpdateWallUp(const CharaTask* player) {
     float offsetX = mWallUpParam.mOffsetX;
     float offsetY = mWallUpParam.mOffsetY;
     float offsetZ = mWallUpParam.mOffsetZ;
-    float speed = mChantParam.mMoveSpeed;
+    float speed = mChantParam.mMoveSpeed;  // not that of mWallUpParam
     switch (player->mCtrlModeSub) {
         case CharaTask::CTRL_SUB_WALL_UP:
             front = -front;
@@ -3459,6 +3464,7 @@ void GameCamera::ControlBirdView() {
     int limited = TacView::GetInstance()->IsOpen() == 0;
     float radius = Config::instance_->GetCameraRadius();
     atn::Vector3 position = GetBirdViewCenter(mBirdViewTarget);
+    // The test for 0 comes too late, IsOpen has been called above.
     if (TacView::GetInstance() && TacView::GetInstance()->IsOpen()) {
         TacView::Target target = TacView::GetInstance()->GetTarget();
         if (TacView::GetInstance()->GetArea().mKind == 1) {

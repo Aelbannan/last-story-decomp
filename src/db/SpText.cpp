@@ -497,6 +497,7 @@ int MakeSpCondText(wchar_t* text, int condition, int argument) {
         case 20: {
             const db::CharaIdTable* table = 0;
             for (unsigned int i = 0; i < db::GetCharaIdTableSize(); i++) {
+                // BUG: when no id fits, table is the last one and not 0.
                 table = db::GetCharaIdTableFromIndex(i);
                 if (strlen(table->mFileName) >= 13) {
                     int id = atoi(table->mFileName + 2) * 10000 + atoi(table->mFileName + 8) * 100 + atoi(table->mFileName + 11);

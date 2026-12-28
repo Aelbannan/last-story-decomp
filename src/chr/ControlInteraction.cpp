@@ -38,7 +38,7 @@ int ControlInteractionBase::Execute() {
 
 void ControlInteractionBase::Init(const atn::Vector3& start, const atn::Vector3& end, float speed) {
     atn::Vector3 dir = end - start;
-    dir.GetLength();
+    dir.GetLength();  // the result is not used
     dir.Normalize();
     mPrevPosition = mOwner->mPosition;
     mStartPosition = start;

@@ -3328,6 +3328,7 @@ void GameUI::UpdateEnemyNames() {
             for (int j = 0; j < 32; j++) {
                 if (mOverlookOrder[j] < 0 || distances[mOverlookOrder[j]] > distances[i]) {
                     if (j != 31) {
+                        // BUG: the ranges overlap, memmove was meant.
                         memcpy(&mOverlookOrder[j + 1], &mOverlookOrder[j], (31 - j) * sizeof(mOverlookOrder[0]));
                     }
                     mOverlookOrder[j] = i;
@@ -5226,7 +5227,7 @@ void GameUI::SortEnemies(atn::static_vector<CharaSortParam, 32>* list, bool (*fi
             param.mDistance = distance;
             param.mChara = enemy;
             int isInserted = 0;
-            // The size of the member is used, although another list may be given.
+            // BUG: the size of the member is used, although another list may be given.
             for (unsigned int i = 0; i < mCharaSortParams.size(); i++) {
                 if ((*list)[i].mDistance < distance) {
                     if (list->full()) {

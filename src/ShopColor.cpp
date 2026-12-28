@@ -347,12 +347,14 @@ void ShopColor::DrawColorList() {
                 if (num == 0) {
                     mColorList[i]->SetVariableFloat("colorOn", 0.0f);
                     mColorList[i]->SetVariableColor("itemCol", 255.0f, 255.0f, 255.0f);
+                    // BUG: G and B were meant in the second and the third line.
                     mColorList[i]->SetVariableFloat("subColorR", 180.0f);
                     mColorList[i]->SetVariableFloat("subColorR", 180.0f);
                     mColorList[i]->SetVariableFloat("subColorR", 180.0f);
                 } else {
                     mColorList[i]->SetVariableFloat("colorOn", 0.0f);
                     mColorList[i]->SetVariableColor("itemCol", 128.0f, 128.0f, 128.0f);
+                    // BUG: G and B were meant in the second and the third line.
                     mColorList[i]->SetVariableFloat("subColorR", 100.0f);
                     mColorList[i]->SetVariableFloat("subColorR", 100.0f);
                     mColorList[i]->SetVariableFloat("subColorR", 100.0f);
@@ -387,12 +389,14 @@ void ShopColor::DrawMaterials(DyeEntry* entry) {
                 if (entry->mNeedNum[i] <= inventory->GetItemNum(needItem->mId)) {
                     mNeedList[i]->SetVariableFloat("colorOn", 0.0f);
                     mNeedList[i]->SetVariableColor("itemCol", 255.0f, 255.0f, 255.0f);
+                    // BUG: G and B were meant in the second and the third line.
                     mNeedList[i]->SetVariableFloat("subColorR", 180.0f);
                     mNeedList[i]->SetVariableFloat("subColorR", 180.0f);
                     mNeedList[i]->SetVariableFloat("subColorR", 180.0f);
                 } else {
                     mNeedList[i]->SetVariableFloat("colorOn", 0.0f);
                     mNeedList[i]->SetVariableColor("itemCol", 128.0f, 128.0f, 128.0f);
+                    // BUG: G and B were meant in the second and the third line.
                     mNeedList[i]->SetVariableFloat("subColorR", 100.0f);
                     mNeedList[i]->SetVariableFloat("subColorR", 100.0f);
                     mNeedList[i]->SetVariableFloat("subColorR", 100.0f);

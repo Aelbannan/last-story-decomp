@@ -518,7 +518,7 @@ void Em203GreaterDaemonRedMp::SelectAirAction() {
     }
     atn::Vector3 target(mTarget->GetPosition());
     atn::Vector3 distance(target - mPosition);
-    distance.GetLength();
+    distance.GetLength();  // the result is not used
     if (mNextAirAction == 0) {
         if (FindFarHoverPoint()) {
             StartFly(0);
@@ -654,7 +654,7 @@ inline void Em203GreaterDaemonRedMp::MoveToPoint() {
 void Em203GreaterDaemonRedMp::UpdateFly() {
     if (mActionState == 0) {
         atn::Vector3 point(mNextHoverPoint->GetPosition());
-        (point - mPosition).GetLengthXZ();
+        (point - mPosition).GetLengthXZ();  // the result is not used
         if (mLastHoverPointId == mNextHoverPoint->GetNumber()) {
             mMoveDistance = point - mPosition;
             StartWait();
@@ -697,7 +697,7 @@ void Em203GreaterDaemonRedMp::UpdateFlare() {
                     target = mCenterPoint;
                 }
                 atn::Vector3 direction(target - position);
-                direction.GetNormalize();
+                direction.GetNormalize();  // BUG: Normalize was meant, the result is lost
                 mStatus.mBaseParam.mSpread = 7.0f;
                 mSpreadReduction = 0.0f;
                 BattleTask::instance_->Throw(this, mChargeSkill, position, direction, 0, 0, 0, 0.0f, 1.0f);
@@ -805,7 +805,7 @@ void Em203GreaterDaemonRedMp::UpdateThunderbolt() {
 void Em203GreaterDaemonRedMp::UpdateTackle() {
     atn::Vector3 target(mTarget->GetPosition());
     atn::Vector3 distance(target - mPosition);
-    distance.GetLengthXZ();
+    distance.GetLengthXZ();  // the result is not used
     switch (mActionState) {
     case 0:
         if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
@@ -832,7 +832,7 @@ void Em203GreaterDaemonRedMp::UpdateTackle() {
 void Em203GreaterDaemonRedMp::UpdateClaw() {
     atn::Vector3 target(mTarget->GetPosition());
     atn::Vector3 distance(target - mPosition);
-    distance.GetLengthXZ();
+    distance.GetLengthXZ();  // the result is not used
     distance.Normalize();
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
         StartGroundWait();
@@ -928,7 +928,7 @@ void Em203GreaterDaemonRedMp::UpdateArrival() {
 void Em203GreaterDaemonRedMp::UpdateGroundWait() {
     atn::Vector3 target(mTarget->GetPosition());
     atn::Vector3 distance(target - mPosition);
-    distance.GetLengthXZ();
+    distance.GetLengthXZ();  // the result is not used
     if (mGroundTimer > mGrandTime * 30 && !(mOwnerDaemon != 0 && mOwnerDaemon->IsInAir() && mOwnerDaemon->IsUnkD())) {
         mNextAirAction = 5;
         StartTakeOff(5);

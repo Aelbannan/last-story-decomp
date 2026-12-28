@@ -382,7 +382,7 @@ void Em101ElderZesyaSecond::UpdateMove() {
     float speed = 1.0f;
     atn::Vector3 target(mTarget->GetPosition());
     atn::Vector3 distance = target - mPosition;
-    distance.GetLength();
+    distance.GetLength();  // the result is not used
     if (mCtrlMode == CONTROL_MODE_POINT_MOVE) {
         mPointMove.Update();
         atn::Vector3 move(mPointMove.mMoveVector);

@@ -267,7 +267,7 @@ int HomingBullet::HitChara(CharaTask* chara, const atn::Vector3& position) {
 }
 
 void HomingBullet::Reflect(CharaTask* chara, const atn::Vector3& position, atn::Vector3 direction) {
-    mOwner->GetTargetPosition(2);
+    mOwner->GetTargetPosition(2);  // the result is not used
     mHoming.mTarget = mOwner;
     mHoming.mSpeed = 0.5f * mSpeed;
     BattleTask::instance_->Throw(chara, mParam.mSkill, position, direction, &mHoming, 0, 0, 0.0f, 1.0f);

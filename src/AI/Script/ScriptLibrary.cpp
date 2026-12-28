@@ -569,7 +569,7 @@ void InitScriptState() {
     output->mSkillId = input->mSkillId;
     output->mArmsNo = input->mArmsNo;
     output->mBattleMode = input->mBattleMode;
-    // Both arrays give a limit, see 0x80017128.
+    // Both arrays give a limit, see 0x80017128. The second one is inferred: the loops are not unrolled completely.
     for (int i = 0; i < 25 && i < 25; i++) {
         output->mVar[i] = input->mVar[i];
     }

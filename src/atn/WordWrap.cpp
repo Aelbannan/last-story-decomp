@@ -20,8 +20,7 @@ std::wstring WrapText(const wchar_t* text, float width, float size, bool proport
         if (c == L'\n') {
             int end = next - text;
             for (int i = line - text; i < end; i++) {
-                wchar_t copy = text[i];
-                result.append(&copy, 1);
+                result += text[i];
             }
             line = next;
             x = 0.0f;
@@ -29,11 +28,9 @@ std::wstring WrapText(const wchar_t* text, float width, float size, bool proport
             int end = next - text;
             for (int i = line - text; i < end; i++) {
                 if (i == end - 1) {
-                    wchar_t copy = L'\n';
-                    result.append(&copy, 1);
+                    result += L'\n';
                 } else {
-                    wchar_t copy = text[i];
-                    result.append(&copy, 1);
+                    result += text[i];
                 }
             }
             next++;
@@ -75,12 +72,10 @@ std::wstring WrapText(const wchar_t* text, float width, float size, bool proport
                     }
                 }
                 int end = next - text;
-            for (int i = line - text; i < end; i++) {
-                    wchar_t copy = text[i];
-                    result.append(&copy, 1);
+                for (int i = line - text; i < end; i++) {
+                    result += text[i];
                 }
-                wchar_t lineFeed = L'\n';
-                result.append(&lineFeed, 1);
+                result += L'\n';
                 next = FindNextLine(next);
                 line = next;
                 x = 0.0f;

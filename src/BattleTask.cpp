@@ -1338,7 +1338,7 @@ void BattleTask::DrawHateLine(BattleCharaTask* chara, int a) {
         return;
     }
     int index = GetCharaIndex(chara);
-    GetCharaIndex(target);
+    GetCharaIndex(target);  // the result is not used
     HateLine& line = mHateLine[index];
     bool changed = false;
     int type = 0;
@@ -2657,7 +2657,7 @@ int BattleTask::ApplyHit(AttackInfo& info) {
                 }
             }
         } else if (status.FindWeaponSP(9) != 0) {
-            status.FindWeaponSP(9);
+            status.FindWeaponSP(9);  // the result is not used
             count = 1;
             charas.push_back(attacker);
         } else if (status.FindWeaponSP(71) != 0) {
@@ -3668,7 +3668,7 @@ void BattleTask::AddAttractHate(const CharaTask* chara, const CharaTask* target,
 
 // 0x80102EAC
 void BattleTask::AddHate(const CharaTask* chara, const CharaTask* target, int hate, int unused) {
-    GetHateParam(Config::instance_->mAttractHate.mParamIndex);
+    GetHateParam(Config::instance_->mAttractHate.mParamIndex);  // the result is not used
     if (target != 0 && target->mType == CharaTask::TYPE_PLAYER && gManager2 == 0) {
         hate = hate * 1.0f;
     }
@@ -3697,7 +3697,7 @@ void BattleTask::AddHate(const CharaTask* chara, const CharaTask* target, int ha
 
 // 0x801031D0
 void BattleTask::RemoveDamageHate(const CharaTask* chara, const CharaTask* target, int hate) {
-    GetHateParam(Config::instance_->mAttractHate.mParamIndex);
+    GetHateParam(Config::instance_->mAttractHate.mParamIndex);  // the result is not used
     int index = GetCharaIndex(chara);
     int targetIndex = GetCharaIndex(target);
     if (targetIndex >= 0 && index >= 0) {
@@ -3755,7 +3755,7 @@ void BattleTask::UpdateTarget(BattleCharaTask* chara) {
     if (chara == 0) {
         return;
     }
-    GetHateParam(Config::instance_->mAttractHate.mParamIndex);
+    GetHateParam(Config::instance_->mAttractHate.mParamIndex);  // the result is not used
     if (chara->mAIData.mPrevTarget != chara->mAIData.mTarget) {
         if (chara->mAIData.mPrevTarget != 0 && chara->mAIData.mPrevTarget->HasAttacker(chara)) {
             chara->mAIData.mPrevTarget->RemoveAttacker(chara);
@@ -3780,7 +3780,7 @@ void BattleTask::UpdateTarget(BattleCharaTask* chara) {
     int index = GetCharaIndex(chara);
     HateStruct* hate = &mHate[index];
     if (index >= 0 && chara->mAIData.mBattleMode > 0 && hate->mKyoroTime <= 0) {
-    GetHateParam(Config::instance_->mAttractHate.mParamIndex);
+    GetHateParam(Config::instance_->mAttractHate.mParamIndex);  // the result is not used
     int maxHate = -1;
     int maxIndex = -1;
     int maxHateAll = -1;
@@ -3939,7 +3939,7 @@ float BattleTask::GetSurroundEffectScale(const CharaTask* chara) const {
 // Works out the parts of the hate that change every frame.
 void BattleTask::UpdateHate() {
     const Config::HateConfig& config = Config::instance_->mHate;
-    GetHateParam(Config::instance_->mAttractHate.mParamIndex);
+    GetHateParam(Config::instance_->mAttractHate.mParamIndex);  // the result is not used
     if (mUnk363B4 > 0) {
         mUnk363B4--;
     }
@@ -4792,7 +4792,7 @@ int BattleTask::HateStruct::CalcHate(int index) const {
     if (index >= 0) {
         const Config::HateConfig* config;
         int hate = mHate[index];
-        GetHateParam(Config::instance_->mAttractHate.mParamIndex);
+        GetHateParam(Config::instance_->mAttractHate.mParamIndex);  // the result is not used
         config = &Config::Order()->mHate;
         const CharaTask* target = BattleTask::instance_ != 0 ? BattleTask::instance_->GetChara(index) : 0;
         const CharaTask* center;

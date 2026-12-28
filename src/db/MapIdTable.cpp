@@ -216,7 +216,7 @@ void LoadMapCharaList() {
     while (csv.NextLine()) {
         db::MapIDTable* map = FindMapId(csv.GetNextCell());
         if (map == 0) {
-            return;
+            return;  // BUG: the file is not freed
         }
         map->mCharaIds = &sMapCharas[index];
         int count = 0;

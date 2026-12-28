@@ -606,6 +606,7 @@ void Em202SpiderBase::UpdateKeepDistance() {
         }
     } else if (distance > 0.8f * mAttackDist) {
         SetControlMode(CONTROL_MODE_ACTION);
+        // The game makes the same call twice.
         if (!StartTurn(mTarget, 10) && !StartTurn(mTarget, 10)) {
             StartApproach();
         }

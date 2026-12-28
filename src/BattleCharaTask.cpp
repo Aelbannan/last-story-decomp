@@ -1470,7 +1470,7 @@ void BattleCharaTask::CheckAutoTensionSkill() {
 // 0x800E7F04
 void BattleCharaTask::CheckAttractHateButton() {
     Config* config = Config::instance_;
-    GetHateParam(config->mAttractHate.mParamIndex);
+    GetHateParam(config->mAttractHate.mParamIndex);  // the result is not used
     if (mAttractChara != 0 && mAttractChara->mAttractHate) {
         if (Config::instance_->mKeyInput.Press(8) != 0 && mAttractHateWait <= 0 && config->mAttractHate.mButtonReset != 0) {
             const db::Skill* skill = 0;
@@ -1571,7 +1571,7 @@ void BattleCharaTask::SetDead() {
         mDeadTime = 30;
     }
     if (GameTask::instance_ != 0) {
-        GameTask::instance_->IsBattle();
+        GameTask::instance_->IsBattle();  // the result is not used
     }
     mNextAction.mCommand = 0;
 }

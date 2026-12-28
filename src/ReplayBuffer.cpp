@@ -303,7 +303,7 @@ void ReplayBuffer::FreeEffectEntries() {
                 int isUnused = 1;
                 for (EffectEntry** target = list.begin(); target != list.end();) {
                     EffectEntry* other = *target;
-                    if (other->mFrame < 0) {
+                    if (other->mFrame < 0) {  // BUG: would never end, target does not move on
                         continue;
                     }
                     int isSame;
@@ -463,6 +463,7 @@ void ReplayBuffer::SetFrameModels(int frame) {
     if (index < 0) {
         index += FRAME_MAX;
     }
+    // offset is never 0 here.
     if (!isEven || offset == 0) {
         ReplayFrame& current = mFrames[index];
         for (int i = 0; i < current.mCharaNum; i++) {
@@ -833,7 +834,7 @@ void ReplayBuffer::FreeBulletEntries() {
                     BulletEntry** target = list.begin();
                     while (target != list.end()) {
                         BulletEntry* other = *target;
-                        if (other->mFrame < 0) {
+                        if (other->mFrame < 0) {  // BUG: would never end, target does not move on
                             continue;
                         }
                         if (entry->mCommand.mBullet == other->mCommand.mBullet) {

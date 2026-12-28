@@ -138,8 +138,7 @@ int Frustum::TestBox(const AABB& box) const {
             bool isOutside = mWorldPlanes[i].mNormal.Dot(corner) + mWorldPlanes[i].mDistance > 0.0f;
             if (isOutside) {
                 outside++;
-            }
-            if (!isOutside) {
+            } else {
                 inside++;
             }
         }

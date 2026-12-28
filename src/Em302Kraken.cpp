@@ -789,6 +789,7 @@ void Em302Kraken::UpdateAbsorb() {
         }
     }
     if (mActionTimer > 100) {
+        // BUG: the effects were started in group 12.
         atn::EffectManager::instance_->GroupClear(this, 102, 0);
         atn::eff::nbEffGroup(0, 0);
         atn::EffectManager::instance_->PlayEfp(mBs034eEfp, &mModel, 1.0f);

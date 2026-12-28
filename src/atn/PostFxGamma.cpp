@@ -28,6 +28,7 @@ static void ScaleIndMatrix(float matrix[2][3], int* scale) {  // 0x800ACFC8, nam
                 max = std::max(max, matrix[row][column]);
             }
         }
+        // BUG: max is taken with the sign, a value below -1 is missed when another one is greater.
         if (fabsf(max) >= 1.0f) {
             for (int row = 0; row < 2; row++) {
                 for (int column = 0; column < 3; column++) {

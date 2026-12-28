@@ -506,7 +506,7 @@ void Em310Gargoyle::UpdateFlyRound() {
                     atn::Matrix3x4 leftMatrix(matrix);
                     atn::Vector3 direction(0.0f, 0.0f, 1.0f);
                     leftMatrix.RotateY(atn::RadToDeg(45.0f));
-                    direction.Transform(matrix);
+                    direction.Transform(matrix);  // BUG: leftMatrix was meant
                     DropRider(mRiders[0], direction);
                 }
             }

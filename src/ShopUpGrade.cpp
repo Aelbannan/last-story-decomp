@@ -1249,11 +1249,13 @@ void ShopUpGrade::DrawItemList(int showItems) {
                 }
                 if (entry->mCanUpgrade != 0) {
                     mUpgradeList[i]->SetVariableColor("itemCol", 255.0f, 255.0f, 255.0f);
+                    // BUG: G and B were meant in the second and the third line.
                     mUpgradeList[i]->SetVariableFloat("subColorR", 180.0f);
                     mUpgradeList[i]->SetVariableFloat("subColorR", 180.0f);
                     mUpgradeList[i]->SetVariableFloat("subColorR", 180.0f);
                 } else {
                     mUpgradeList[i]->SetVariableColor("itemCol", 128.0f, 128.0f, 128.0f);
+                    // BUG: G and B were meant in the second and the third line.
                     mUpgradeList[i]->SetVariableFloat("subColorR", 100.0f);
                     mUpgradeList[i]->SetVariableFloat("subColorR", 100.0f);
                     mUpgradeList[i]->SetVariableFloat("subColorR", 100.0f);

@@ -740,7 +740,8 @@ int AIManager::RunBattleScript(CharaTask* chara) {
     input->mSkillId = data->mPointMove.mHide;
     input->mArmsNo = chara->mArmsNo;
     input->mBattleMode = data->mBattleMode;
-    // Both arrays give a limit: 24 and 16 numbers here, 25 in the state of the scripts.
+    // Both arrays give a limit: 24 and 16 numbers here, 25 in the state of the scripts. The second one is inferred from
+    // the way the loops are unrolled.
     for (int i = 0; i < 24 && i < 25; i++) {
         input->mVar[i + 1] = data->mVar[i];
     }

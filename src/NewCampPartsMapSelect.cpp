@@ -981,7 +981,7 @@ int NewCampPartsMapSelect::GetCurrentPlace(int* id) {
     int mapNo = map->GetMapId();
     int subNo = map->GetMapSubId();
     *id = 205;
-    FindPlace(205);
+    FindPlace(205);  // the result is not used
     if (IsShipMap(mapType, mapNo)) {
         if (FindPlace(201) != 0) {
             *id = 201;
@@ -1019,7 +1019,7 @@ int NewCampPartsMapSelect::GetCurrentPlace(int* id) {
         for (unsigned int i = 0; i < mPlaces.size(); i++) {
             if (mapType == mPlaces[i].mMapType && mapNo == mPlaces[i].mMapNo) {
                 *id = mPlaces[i].mId;
-                FindPlace(*id);
+                FindPlace(*id);  // the result is not used
                 if (subNo == mPlaces[i].mMapSubNo) {
                     break;
                 }

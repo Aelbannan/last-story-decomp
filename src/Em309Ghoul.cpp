@@ -909,7 +909,7 @@ void Em309Ghoul::ControlDead() {
                     atn::eff::nbEffGroup(0, 0);
                     atn::EffectManager::instance_->PlayEfp(mUc027cEfp, &mModel, 1.0f);
                     atn::SE::Play("SE_EM309_001", mPosition, 1.0f, 0, -1);
-                    BattleTask::instance_->GetHitId();
+                    BattleTask::instance_->GetHitId();  // the result is not used
                 }
             } else if (mDeadTime == 50) {
                 SetVisible(0);
@@ -1508,6 +1508,7 @@ void Em309Ghoul::UpdateExplosionRows() {
         atn::Matrix3x4 rightMatrix = atn::EulerMatrix(rightRotation);
         right.Transform(rightMatrix);
         center = center * mExplosionRowsTimer;
+        // BUG: left and right were meant, their own directions are lost.
         left = center * mExplosionRowsTimer;
         right = center * mExplosionRowsTimer;
         center.y = 10.0f;
@@ -1537,7 +1538,7 @@ void Em309Ghoul::CreateMindows() {
     folder->AddFloat("ShakeGap", &mShakeGap, 0.0f, 180.0f, 10.0f, 0, 0);
     folder->AddFloat("ShakeLength", &mShakeLength, 0.0f, 300.0f, 10.0f, 0, 0);
     folder->AddInt("AllDirCharaNum", &mAllDirCharaNum, 0, 5, 1, 0, 0);
-    folder->AddInt("AllDirCharaNum", &mAllDirCharaNum, 0, 5, 1, 0, 0);
+    folder->AddInt("AllDirCharaNum", &mAllDirCharaNum, 0, 5, 1, 0, 0);  // added twice
     folder->AddFloat("AttackLenge", &mAttackLenge, 0.0f, 100.0f, 0.1f, 0, 0);
     folder->AddFloat("DamageRollingSpeed", &mDamageRollingSpeed, 0.0f, 100.0f, 0.1f, 0, 0);
     folder->AddFloat("DamageRollingRot", &mDamageRollingRot, 0.0f, 180.0f, 0.1f, 0, 0);
