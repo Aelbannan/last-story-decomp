@@ -304,12 +304,12 @@ static inline void SetFog(atn::Scene* scene, const Action* action) {
 }
 
 // The fog of the area, with the parameters of the action.
-void ActionCameraEffect::fn_8055BB0C(MapArea* area, const void* data) {
+void ActionCameraEffect::SetAreaFog(MapArea* area, const void* data) {
     const Action* action = (const Action*)data;
     SetFog(&area->mScene, action);
 }
 
-void ActionCameraEffect::fn_8055BC60(MapArea* area, void* param) {
+void ActionCameraEffect::SetAreaHaze(MapArea* area, void* param) {
     area->mScene.mHaze = *(atn::RenderConfig::Haze*)param;
 }
 
@@ -347,7 +347,7 @@ int ActionCameraEffect::Notify(Action* action, int mode) {
         case 2: {
             atn::Scene* scene = atn::RenderManager::instance_->GetMainScene();
             SetFog(scene, action);
-            MapManager::instance_->ForEachArea(boost::bind(&ActionCameraEffect::fn_8055BB0C, this, _1, _2), action);
+            MapManager::instance_->ForEachArea(boost::bind(&ActionCameraEffect::SetAreaFog, this, _1, _2), action);
             break;
         }
         case 3:
@@ -401,7 +401,7 @@ int ActionCameraEffect::Notify(Action* action, int mode) {
             rect.w = action->GetParamFloat(14);
             param.mFade = rect;
             atn::RenderManager::instance_->GetMainScene()->ChangeHaze(param);
-            MapManager::instance_->ForEachArea(boost::bind(&ActionCameraEffect::fn_8055BC60, this, _1, _2), &param);
+            MapManager::instance_->ForEachArea(boost::bind(&ActionCameraEffect::SetAreaHaze, this, _1, _2), &param);
             break;
         }
         case 7: {
@@ -478,7 +478,7 @@ int ActionCameraEffect::Update(Action* action) {
             if (fadeIn == 0) {
                 fadeIn = end - start;
             }
-            if (Manager::s_Instance->fn_8047F6B0(fadeIn) == 3) {
+            if (Manager::s_Instance->AdvanceFadeCapture(fadeIn) == 3) {
                 action->mWork.mInt = 1;
             }
         }

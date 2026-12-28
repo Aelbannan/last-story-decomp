@@ -19,8 +19,8 @@
 #include "atn/RenderManager.h"
 #include "std/ios_base/Init.h"
 
-// Distance of two points, weak at 0x805523E0.
-inline float fn_805523E0(const atn::Vector3& a, const atn::Vector3& b) {
+// Distance of two points, weak at 0x805523E0; the name is descriptive.
+inline float GetDistance(const atn::Vector3& a, const atn::Vector3& b) {
     return (b - a).GetLength();
 }
 
@@ -53,8 +53,8 @@ inline void Event::Actor::SetDirection(const atn::Vector3& direction) {
     SetRotation(atn::GetRotationFromDirection(direction));
 }
 
-// Turns a displacement that takes some frames into a velocity.
-void fn_8055110C(atn::Vector3* displacement, float frames) {
+// Turns a displacement that takes some frames into the part of one update. The name is descriptive.
+void DisplacementToVelocity(atn::Vector3* displacement, float frames) {
     float length = displacement->GetLength();
     if (length > 0.0f) {
         float velocity = length / frames;
@@ -65,8 +65,8 @@ void fn_8055110C(atn::Vector3* displacement, float frames) {
     }
 }
 
-// Moves the actor of an ActionActorPosition; rest is the number of frames until the fade in is over.
-void fn_80551198(Event::Action* action, float rest) {
+// Moves the actor of an ActionActorPosition; rest: frames until the fade in is over. Descriptive name.
+void UpdateActorPosition(Event::Action* action, float rest) {
     Event::Section* section = action->GetSection();
     Event::Sequence* sequence = action->GetSequence();
     Event::Actor* actor = sequence->GetActors().Find(section->GetId());
@@ -104,13 +104,13 @@ void fn_80551198(Event::Action* action, float rest) {
                 rotation = atn::GetRotationFromDirection(direction);
             }
         } else {
-            rotation = action->fn_80538C18(7);
+            rotation = action->GetParamRotation(7);
             atn::DegreeToRadian(rotation);
             if (target->IsWorld()) {
                 rotation.y = sequence->ToWorldAngle(rotation.y);
             }
             if (isWorldAngle && matrix == 0) {
-                rotation += action->fn_80538C18(14);
+                rotation += action->GetParamRotation(14);
             }
         }
         if (rest > 0.0f) {
@@ -139,7 +139,7 @@ void fn_80551198(Event::Action* action, float rest) {
             if (!isLookAt || direction.GetLength() > 0.0f) {
                 atn::Vector3 startRotation = actor->GetStartRotation();
                 atn::Vector3 turn = rotation - startRotation;
-                fn_8055110C(&turn, rest);
+                DisplacementToVelocity(&turn, rest);
                 rotation = startRotation + turn;
                 actor->SetRotation(rotation);
                 actor->SetStartRotation(rotation);
@@ -157,15 +157,15 @@ void fn_80551198(Event::Action* action, float rest) {
                 actor->SetStartRotation(rotation);
             }
         }
-        atn::Matrix3x4 local = atn::Matrix3x4::fn_80551E54();
+        atn::Matrix3x4 local = atn::Matrix3x4::GetIdentity();
         if (matrix != 0 && (actor->fn_80551E90() == 7 || actor->fn_80551E90() == 1)) {
             atn::Matrix3x4 nodeRotation(*matrix);
             nodeRotation.ClearTranslation();
             if (!isLookAt && !isWorldAngle) {
-                rotation += atn::GetRotationFromDirection(nodeRotation.fn_80551DE0());
+                rotation += atn::GetRotationFromDirection(nodeRotation.GetRow2());
             }
             if (!isWorldOffset) {
-                nodeRotation.fn_80551E98();
+                nodeRotation.Transpose();
                 offset.Transform(nodeRotation);
                 position = offset;
             }
@@ -241,19 +241,19 @@ void fn_80551198(Event::Action* action, float rest) {
         Event::Actor* target = sequence->GetActors().Find(targetId);
         const atn::Matrix3x4* matrix = action->GetNodeMatrix(1);
         int isWorldAngle = action->fn_80551D34(6)->GetFlag();
-        atn::Vector3 rotation = action->fn_80538C18(3);
+        atn::Vector3 rotation = action->GetParamRotation(3);
         atn::DegreeToRadian(rotation);
         if (target->IsWorld()) {
             rotation.y = sequence->ToWorldAngle(rotation.y);
         }
         atn::Vector3 startRotation = actor->GetStartRotation();
         if (isWorldAngle && matrix == 0) {
-            rotation += action->fn_80538C18(7);
+            rotation += action->GetParamRotation(7);
         }
         if (rest > 0.0f) {
             if (matrix == 0) {
                 atn::Vector3 turn = rotation - startRotation;
-                fn_8055110C(&turn, rest);
+                DisplacementToVelocity(&turn, rest);
                 rotation = startRotation + turn;
                 actor->SetRotation(rotation);
                 actor->SetStartRotation(rotation);
@@ -264,14 +264,14 @@ void fn_80551198(Event::Action* action, float rest) {
             }
             actor->SetStartRotation(rotation);
         }
-        atn::Matrix3x4 local = atn::Matrix3x4::fn_80551E54();
+        atn::Matrix3x4 local = atn::Matrix3x4::GetIdentity();
         if (matrix != 0) {
             local = atn::EulerMatrixYXZ(rotation);
         }
         actor->SetParentMatrix(matrix, 0, 1, local);
     }
     if (isFitted) {
-        actor->FitMotionSpeed(fn_805523E0(oldPosition, actor->GetPosition()), motion);
+        actor->FitMotionSpeed(GetDistance(oldPosition, actor->GetPosition()), motion);
     }
 }
 
@@ -301,7 +301,7 @@ int ActionActorPosition::Notify(Action* action, int mode) {
             if (action->GetFadeIn() > 0) {
                 actor->mPositionTransCurve = Manager::GetInstance()->AddTransCurve(action->GetParamInt(17));
             }
-            fn_80551198(action, GetFadeInRest(action));
+            UpdateActorPosition(action, GetFadeInRest(action));
         } else if (type == 1) {
             Section* section = action->GetSection();
             Sequence* sequence = action->GetSequence();
@@ -357,7 +357,7 @@ int ActionActorPosition::Notify(Action* action, int mode) {
                 }
             }
         }
-        fn_80551198(action, 0.0f);
+        UpdateActorPosition(action, 0.0f);
         break;
     case MODE_IMPORT:
         if (action->GetParamInt(0) == 0) {
@@ -375,7 +375,7 @@ int ActionActorPosition::Notify(Action* action, int mode) {
 }
 
 int ActionActorPosition::Update(Action* action) {
-    fn_80551198(action, GetFadeInRest(action));
+    UpdateActorPosition(action, GetFadeInRest(action));
     return 0;
 }
 
@@ -397,7 +397,7 @@ int ActionActorMotion::Notify(Action* action, int mode) {
         int loop1 = action->GetParamInt(9);
         int param10 = action->GetParamInt(10);
         int param11 = action->GetParamInt(11);
-        actor->fn_80012540(param10);
+        actor->SetRefMatrix(param10);
         int slot = actor->AddMotion(action);
         if (slot != -1) {
             if (isSplit) {
@@ -440,8 +440,8 @@ int ActionActorFacial::Notify(Action* action, int mode) {
 
 }  // namespace Event
 
-// Lets the eyes of the actor tremble around a node of another one.
-void fn_80553A78(Event::Action* action, float frame) {
+// "cont_cam_eye": the eyes of the actor look at the camera, with a random blur. The name is descriptive.
+void LookAtCamera(Event::Action* action, float frame) {
     Event::Section* section = action->GetSection();
     Event::Sequence* sequence = action->GetSequence();
     Event::Actor* actor = sequence->GetActors().Find(section->GetId());
@@ -468,8 +468,8 @@ void fn_80553A78(Event::Action* action, float frame) {
     actor->LookAt(target, nodeId, position, 0, offset, 1, rate, limit);
 }
 
-// Moves the eyes a part of the way to the next random direction.
-void fn_80553DCC(Event::Action* action, atn::Vector3* offset, const atn::Vector3* goal, int isAngle,
+// "blr_x", "blr_y": moves the eyes a part of the way to the next random direction. The name is descriptive.
+void UpdateEyesBlur(Event::Action* action, atn::Vector3* offset, const atn::Vector3* goal, int isAngle,
                             float frames) {
     Event::Section* section = action->GetSection();
     Event::Sequence* sequence = action->GetSequence();
@@ -493,8 +493,8 @@ void fn_80553DCC(Event::Action* action, atn::Vector3* offset, const atn::Vector3
     }
 }
 
-// Turns the eyes while the action fades in and after it.
-void fn_8055408C(Event::Action* action, int length, const atn::Vector3* start, int isAngle, float rest,
+// Turns the eyes while the action fades in and after it. The name is descriptive.
+void UpdateEyes(Event::Action* action, int length, const atn::Vector3* start, int isAngle, float rest,
                             float frame) {
     Event::Section* section = action->GetSection();
     Event::Sequence* sequence = action->GetSequence();
@@ -570,13 +570,13 @@ namespace Event {
 int ActionActorEyes::Update(Action* action) {
     float frame = action->GetSequence()->GetFrame();
     float interval = action->GetParamFloat(12);
-    int isTrembling = action->GetParamInt(13);
+    int isCameraEye = action->GetParamInt(13);
     int isAngle = action->GetParamInt(9);
     Section* section = action->GetSection();
     Sequence* sequence = action->GetSequence();
     Actor* actor = sequence->GetActors().Find(section->GetId());
     int start = action->GetStartFrame();
-    float time = frame - start;  // unused here; fn_80553A78 has the same line, inferred from the stack places after it
+    float time = frame - start;  // unused here; LookAtCamera has the same line, inferred from the stack places after it
     Actor* target = sequence->GetActors().Find(action->GetParamInt(0));
     int end = action->GetEndFrame();
     int fadeOut = action->mFadeOut;
@@ -584,8 +584,8 @@ int ActionActorEyes::Update(Action* action) {
     if (fadeOut > 0 && end - sequence->GetFrame() < fadeOut) {
         return 0;
     }
-    if (isTrembling) {
-        fn_80553A78(action, frame);
+    if (isCameraEye) {
+        LookAtCamera(action, frame);
         return 0;
     }
     int isRandom = 1;
@@ -603,11 +603,11 @@ int ActionActorEyes::Update(Action* action) {
             actor->mEyeMotion.mGoal.Set(RandomRange(rangeX), RandomRange(rangeY), 0.0f);
             actor->mEyeMotion.mFrame = (int)interval;
         } else {
-            fn_80553DCC(action, &actor->mEyeMotion.mCurrent, &actor->mEyeMotion.mGoal, isAngle, interval);
+            UpdateEyesBlur(action, &actor->mEyeMotion.mCurrent, &actor->mEyeMotion.mGoal, isAngle, interval);
             actor->mEyeMotion.mFrame--;
         }
     } else {
-        fn_8055408C(action, length, &actor->mEyeMotion.mUnk1C, isAngle,
+        UpdateEyes(action, length, &actor->mEyeMotion.mUnk1C, isAngle,
                     CalcFadeInRest(action->GetSequence()->GetFrame(), start, action->GetFadeIn()), frame);
         return 0;
     }
@@ -630,12 +630,12 @@ int ActionActorEyes::Notify(Action* action, int mode) {
             actor->mEyesTransCurve = Manager::s_Instance->AddTransCurve(action->GetParamInt(15));
         }
         if (isAngle) {
-            if (actor->mUnk145) {
+            if (actor->mResetEyes) {
                 atn::Vector3 rotation(0.0f, 0.0f, 0.0f);
                 actor->mEyesRotation = rotation;
-                actor->mUnk145 = 0;
+                actor->mResetEyes = 0;
             }
-        } else if (actor->mUnk145) {
+        } else if (actor->mResetEyes) {
             atn::Vector3 position = actor->GetPosition();
             if (actor->GetModel() != 0) {
                 const atn::Matrix3x4* eye = actor->GetModel()->GetNodeMatrix("eye_R");
@@ -650,7 +650,7 @@ int ActionActorEyes::Notify(Action* action, int mode) {
             }
             position += actor->GetDirection() * 10.0f;
             actor->mEyesPosition = position;
-            actor->mUnk145 = 0;
+            actor->mResetEyes = 0;
             actor->mEyeMotion.mUnk28 = position;
         }
         actor->mEyeMotion.mFrame = 0;
@@ -829,7 +829,7 @@ int ActionActorHeading::Notify(Action* action, int mode) {
         if (action->GetFadeIn() > 0) {
             actor->mHeadingTransCurve = Manager::s_Instance->AddTransCurve(action->GetParamInt(9));
         }
-        if (actor->mUnk144) {
+        if (actor->mResetHeading) {
             atn::Vector3 position = actor->GetPosition();
             if (actor->GetModel() != 0) {
                 const atn::Matrix3x4* neck = actor->GetModel()->GetNodeMatrix("neck");
@@ -846,7 +846,7 @@ int ActionActorHeading::Notify(Action* action, int mode) {
             }
             position += actor->GetDirection() * 10.0f;
             actor->mHeadingPosition = position;
-            actor->mUnk144 = 0;
+            actor->mResetHeading = 0;
         }
         break;
     }
@@ -906,7 +906,7 @@ int ActionActorNode::Update(Action* action) {
     goalTranslation.x = action->GetParamFloat(1);
     goalTranslation.y = action->GetParamFloat(2);
     goalTranslation.z = action->GetParamFloat(3);
-    atn::Vector3 goalRotation = action->fn_80538C18(4);
+    atn::Vector3 goalRotation = action->GetParamRotation(4);
     atn::DegreeToRadian(goalRotation);
     int nodeNo = model->GetNodeNoByCrc(nodeId, 0);
     const atn::ModelNodeVariation* variation = model->GetNodeVariation(chunk->mNodes[nodeNo]->mName);
@@ -965,10 +965,10 @@ int ActionActorNode::Notify(Action* action, int mode) {
         if (action->GetFadeIn() > 0) {
             actor->mNodeTransCurve = Manager::GetInstance()->AddTransCurve(action->GetParamInt(7));
         }
-        if (actor->mUnk146 || action->GetLength() == 0) {
+        if (actor->mResetNodes || action->GetLength() == 0) {
             actor->mNodeTranslations.clear();
             actor->mNodeRotations.clear();
-            actor->mUnk146 = 0;
+            actor->mResetNodes = 0;
         }
         break;
     }
@@ -977,7 +977,7 @@ int ActionActorNode::Notify(Action* action, int mode) {
         Sequence* sequence = action->GetSequence();
         Actor* actor = sequence->GetActors().Find(section->GetId());
         if (action->GetFadeOut() >= 1) {
-            actor->mUnk146 = 1;
+            actor->mResetNodes = 1;
         }
     }
     case MODE_END: {
@@ -997,7 +997,7 @@ int ActionActorNode::Notify(Action* action, int mode) {
             model->GetNodeVariation(chunk->mNodes[nodeNo]->mName);
             atn::Vector3 scale(1.0f, 1.0f, 1.0f);
             model->SetNodeVariation(chunk->mNodes[nodeNo]->mName, atn::constant::VEC3_ZERO, atn::constant::VEC3_ZERO, scale, 0);
-            actor->mUnk146 = 1;
+            actor->mResetNodes = 1;
         }
         break;
     }
@@ -1005,8 +1005,8 @@ int ActionActorNode::Notify(Action* action, int mode) {
     return 0;
 }
 
-// Does this moving part belong to the hair of the player with this number.
-int ActionActorSetting::fn_80557E04(int player, const char* name) {
+// Does this moving part belong to the hair of the player with this number. The name is descriptive.
+int ActionActorSetting::IsHair(int player, const char* name) {
     switch (player) {
     case 0:
     case 2:
@@ -1078,8 +1078,8 @@ int ActionActorSetting::IsBust(int player, const char* name) {
     return 0;
 }
 
-// Lets only the selected parts of a player move.
-void ActionActorSetting::fn_80557F88(Actor* actor, int hair, int earring, int waistcloth, int bust) {
+// "pbone": lets only the selected parts of a player move. The name is descriptive.
+void ActionActorSetting::SetPBonesEnabled(Actor* actor, int hair, int earring, int waistcloth, int bust) {
     CharaTask* chara = actor->GetChara();
     if (chara == 0) {
         return;
@@ -1110,7 +1110,7 @@ void ActionActorSetting::fn_80557F88(Actor* actor, int hair, int earring, int wa
     for (int i = 0; i < (int)bones.size(); i++) {
         const char* boneName = bones[i]->GetName();
         if (hair) {
-            isHair = fn_80557E04(player, boneName);
+            isHair = IsHair(player, boneName);
         }
         if (earring) {
             isEarring = IsEarring(player, boneName);
@@ -1219,7 +1219,7 @@ int ActionActorSetting::Notify(Action* action, int mode) {
         case 10: {
             int hair = action->GetParamInt(1);
             int earring = action->GetParamInt(2);
-            fn_80557F88(actor, hair, earring, action->GetParamInt(3), 0);
+            SetPBonesEnabled(actor, hair, earring, action->GetParamInt(3), 0);
             break;
         }
         }
@@ -1435,9 +1435,9 @@ int ActionActorMaterial::Notify(Action* action, int mode) {
         if (action->GetFadeIn() > 0) {
             actor->mMaterialTransCurve = Manager::GetInstance()->AddTransCurve(action->GetParamInt(8));
         }
-        if (actor->mUnk188) {
+        if (actor->mResetMaterials) {
             actor->ResetMaterials();
-            actor->mUnk188 = 0;
+            actor->mResetMaterials = 0;
         }
         if (materialNo >= 0) {
             atn::Material* material = model->GetMaterialVariation(chunk->mMaterialNames[materialNo]);

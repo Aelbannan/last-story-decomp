@@ -395,11 +395,11 @@ _RECORD_VOID_POINTERS = {
     # Callbacks of the actions for MapManager::ForEachArea (see _AREA_CALLBACK_LINES). The type information gives their
     # exact types (0x8075ECA8, 0x8075ED68, 0x8075F068, 0x8075F12C), for example
     # boost::_mfi::mf2<void, Event::ActionCameraEffect, MapArea*, const void*>.
-    "include/Event/ActionCamera.h": re.compile(_ACTION_AREA_CALLBACK % ("fn_8055B(?:B0C|C60)", ";")),
-    "include/Event/ActionMisc.h": re.compile(_ACTION_AREA_CALLBACK % ("fn_(?:80561B54|805628BC)", ";")),
-    "src/Event/ActionCamera.cpp": re.compile(_ACTION_AREA_CALLBACK % ("ActionCameraEffect::fn_8055B(?:B0C|C60)", r" \{")),
+    "include/Event/ActionCamera.h": re.compile(_ACTION_AREA_CALLBACK % ("SetArea(?:Fog|Haze)", ";")),
+    "include/Event/ActionMisc.h": re.compile(_ACTION_AREA_CALLBACK % ("SetArea(?:ColorMatrix|Reflect)", ";")),
+    "src/Event/ActionCamera.cpp": re.compile(_ACTION_AREA_CALLBACK % ("ActionCameraEffect::SetArea(?:Fog|Haze)", r" \{")),
     "src/Event/ActionMisc.cpp": re.compile(
-        _ACTION_AREA_CALLBACK % ("(?:ActionColorMatrix::fn_80561B54|ActionMapReflect::fn_805628BC)", r" \{")
+        _ACTION_AREA_CALLBACK % ("(?:ActionColorMatrix::SetAreaColorMatrix|ActionMapReflect::SetAreaReflect)", r" \{")
     ),
     # Callback for atn::RenderManager, whose type information gives its exact type (0x807901D8, string 0x80756690):
     # atn::Scene *(*)(atn::Sphere, void *). ForEachArea hands its last argument on to the callbacks of _AREA_CALLBACK_LINES.
@@ -470,10 +470,13 @@ _BYTE_STEP_LINES = {
 }
 
 # Functions for MapManager::ForEachArea, which calls them for every area of all maps and passes the second argument on
-# unchanged. The eleven functions of Event::Manager get objects of nine types that have nothing in common (Unk1AB0,
+# unchanged. The eleven functions of Event::Manager get objects of nine types that have nothing in common (BackupData,
 # AreaRestore, ColorMatrixBlend, atn::Light, GodRay, atn::Color, atn::CoverageMap, ...).
 _AREA_CALLBACK_LINES = {
-    "src/Event/Manager.cpp": re.compile(r"^static void fn_80\w{6}\(MapArea\* area, void\* data\) \{\s*$"),
+    "src/Event/Manager.cpp": re.compile(
+        r"^static void (?:(?:Save|Restore)AreaBackup|SetArea(?:CloudMap|SunLight|GodRay|SurroundLight|AmbientLight)"
+        r"|BlendAreaColorMatrix|RestoreAreaSurroundLight|TurnAreaLight|ScaleAreaLight)\(MapArea\* area, void\* data\) \{\s*$"
+    ),
     # The type information of the boost::function in this file gives the exact type: void (*)(MapArea *, void *)
     # (0x80753168).
     "src/gmk/Fireworks.cpp": re.compile(r"^static void fn_8041CD24\(MapArea\* area, void\* data\) \{\s*$"),

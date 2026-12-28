@@ -39,7 +39,7 @@ public:
     void AddText(int section, const wchar_t* text, int, int, int, int, int, float length, float scale,
                  int line);
     void Start();                                  // 0x80228FD8, name descriptive
-    bool fn_802291BC();                            // 0x802291BC
+    bool WaitForButton();                          // 0x802291BC, name descriptive: waits at the end of a cut
     void End();                                    // 0x80229240, name descriptive
     void Clear(int hideHeads);                     // 0x802292AC, name descriptive
     void UpdateInput();                            // 0x80229414, name descriptive
@@ -79,8 +79,8 @@ private:
     Head mHeads[16];                                           // +0x04C
     Place mPlaces[4];                                          // +0x0CC
     atn::D2A_Task* mButton;                                    // +0x10C: ui_c_event_button.d2a
-    int mUnk110;                                               // +0x110: 0
-    int mUnk114;                                               // +0x114: -1
+    int mTextState;                                            // +0x110: 0 none, 1 appears, 2 complete, 3 waits
+    int mTextWait;                                             // +0x114: -1, frames of the state 2
     int mSavedFlag;                                            // +0x118: 0
     int mLastPlace;                                            // +0x11C: -1
     atn::Texture mFilter;                                      // +0x120: ui_c_event_under_filter.texture
@@ -88,8 +88,8 @@ private:
     atn::RenderConfig::Dof mDof;                               // +0x154
     atn::LipSyncData mLipSync;                                 // +0x184: copy of mLipSyncParams
     atn::SimpleArray<atn::LipSyncData::Param> mLipSyncParams;  // +0x190: eight elements with 5 and 1
-    unsigned char mUnk198;                                     // +0x198: 0
-    unsigned char mUnk199;                                     // +0x199: 0
+    unsigned char mIsTextComplete;                             // +0x198: 0
+    unsigned char mIsStarted;                                  // +0x199: 0
 };
 
 }  // namespace Event

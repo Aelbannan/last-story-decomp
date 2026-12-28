@@ -51,8 +51,8 @@ static inline float GetDistanceXZ(const atn::Vector3& a, const atn::Vector3& b) 
     return sqrt(GetSquareDistanceXZ(a, b));
 }
 
-// 0x80112220: splits a value into its amount and its sign.
-void fn_80112220(const float& value, float& amount, float& sign) {
+// 0x80112220, name descriptive: splits a value into its amount and its sign.
+void SplitSign(const float& value, float& amount, float& sign) {
     sign = value > 0.0f ? 1.0f : -1.0f;
     amount = fabsf(value);
 }
@@ -67,7 +67,7 @@ Camera::Camera() : mBaseDirection(0.0f, 0.0f, 1.0f), mPositionPath(0, "", 0), mT
     mRotationLimit = atn::constant::VEC3_ZERO;
     mNewRoll = 0.0f;
     mMode = 0;
-    mUnk1F8 = 0;
+    mFlags = 0;
     mInterpolation = 0;
     mInterpolationFrames = 0;
     mNextInterpolation = 0;
@@ -120,7 +120,7 @@ void Camera::StartTransition(int reset) {
     mInterpolationFrames = mNextInterpolationFrames;
     mNextInterpolation = 0;
     mNextInterpolationFrames = 0;
-    mUnk1F8Bit31 = 0;
+    mIsImmediate = 0;
     if (reset) {
         mRotation = atn::constant::VEC3_ZERO;
     }
@@ -458,7 +458,7 @@ void Camera::UpdateFirstPerson() {
     if (fabsf(stick) > 0.2f) {
         float amount;
         float sign;
-        fn_80112220(stick, amount, sign);
+        SplitSign(stick, amount, sign);
         amount = (amount - 0.2f) / 0.8f;
         if (SetConfig::GetInstance()) {
             amount *= SetConfig::GetInstance()->GetCamera().fn_801156E0();
@@ -482,7 +482,7 @@ void Camera::UpdateFirstPerson() {
     if (fabsf(stick) > 0.2f) {
         float amount;
         float sign;
-        fn_80112220(stick, amount, sign);
+        SplitSign(stick, amount, sign);
         amount = (amount - 0.2f) / 0.8f;
         if (SetConfig::GetInstance()) {
             amount *= SetConfig::GetInstance()->GetCamera().fn_801156E0();
@@ -523,7 +523,7 @@ void Camera::UpdateMovable() {
     if (fabsf(stick) > 0.2f) {
         float amount;
         float sign;
-        fn_80112220(stick, amount, sign);
+        SplitSign(stick, amount, sign);
         amount = (amount - 0.2f) / 0.8f;
         amount *= mPathSpeed * (amount * sign);
         mPathRate += amount;
@@ -536,7 +536,7 @@ void Camera::UpdatePosition() {
     if (Manager::GetInstance()->GetFrameStep() <= 0.0f) {
         return;
     }
-    if (mUnk1F8Bit31) {
+    if (mIsImmediate) {
         FollowTarget(mNewTarget);
         mPosition = mNewPosition;
         mRotation.z = mNewRoll;
@@ -678,7 +678,7 @@ void Camera::Update(int active) {
     }
     x = MIN(1.0f, MAX(-1.0f, x));
     if (atn::Abs(x) > 0.2f) {
-        fn_80112220(x, x, sign);
+        SplitSign(x, x, sign);
         x = (x - 0.2f) / 0.8f;
         if (SetConfig::GetInstance()) {
             x *= SetConfig::GetInstance()->GetCamera().fn_801156E0();
@@ -694,7 +694,7 @@ void Camera::Update(int active) {
     }
     y = MIN(1.0f, MAX(-1.0f, y));
     if (atn::Abs(y) > 0.2f) {
-        fn_80112220(y, y, sign);
+        SplitSign(y, y, sign);
         y = (y - 0.2f) / 0.8f;
         if (SetConfig::GetInstance()) {
             y *= SetConfig::GetInstance()->GetCamera().fn_801156E0();

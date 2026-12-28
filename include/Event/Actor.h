@@ -54,8 +54,9 @@ public:
         atn::Vector3 mValue;  // +0x04
     };
 
+    // LastWorld_tools.rso has a type of this name; that it is this struct is inferred.
     // State of the character before the event, sizeof 0x34. It has its own copy constructor (0x80543C04).
-    struct Unk24 {
+    struct Backup {
         atn::SimpleVector<NodeVar> mNodeVars;  // +0x00
         int mArms;                             // +0x0C, saved weapon
         atn::Vector3 mPosition;                // +0x10, saved position
@@ -103,7 +104,7 @@ public:
     atn::Vector3 GetDirection() const;   // 0x800112E0, name descriptive: direction
     void SetRotationY(float angle);      // 0x80011420, name descriptive: sets the rotation about y
     float GetRotationY() const;          // 0x80011964, name descriptive: rotation about y
-    static unsigned int fn_800119B8();   // a number of parts; CostumeEditChara counts to it
+    static unsigned int GetProtectorPartNum();  // 0x800119B8, name descriptive: size of CharaTask::mProtectorParts
 
     // Plays a motion of the character, gimmick or model. part: 0 all, 1 lower body, 2 upper body, 3 single nodes.
     // 0x800119C0, name descriptive
@@ -116,7 +117,7 @@ public:
     // 0x800121F0, name descriptive: fits the speed of a motion to that of the way
     void FitMotionSpeed(float speed, int motionNo);
     void EndMotion(int part, int motionNo, int blend);  // 0x80012294, name descriptive: ends a motion
-    void fn_80012540(int a);
+    void SetRefMatrix(int a);  // 0x80012540, name descriptive: "ref_matrix" of "actor.motion"
     void SetVisible(int visible);  // 0x8001256C, name descriptive
     void SetCollision(int enable);                   // 0x800125C8, name descriptive: collision of the character
     const atn::ColliBase* GetColli() const;  // 0x8001260C, name descriptive: the collision capsule of its character
@@ -249,7 +250,7 @@ public:
 
     // State of the character or gimmick before the event, saved by 0x8000F1EC.
     union {
-        unsigned int mUnk18;                // +0x018, cleared as a whole
+        unsigned int mFlags;                // +0x018, cleared as a whole
         struct {
             unsigned int mIsSaved : 1;
             unsigned int mUnk18Bit30 : 1;
@@ -263,7 +264,7 @@ public:
             unsigned int mSavedVisible : 1;
             unsigned int mSavedColli : 1;
             unsigned int mSavedParamFlag : 1;   // bit 1 of CharaParamBase::mFlags
-            unsigned int mUnk18Bit10 : 1;   // CharaTask::mModelEfpPlaying
+            unsigned int mSavedModelEffect : 1;  // CharaTask::mModelEfpPlaying
             unsigned int mSavedMotionEffect : 1;  // CharaMotionCommand::mEnabled
             unsigned int mUnk18Rest1 : 9;
         };
@@ -275,7 +276,7 @@ public:
         DummyData* mDummy;                       // state 4
     };
     int mState;                             // +0x020
-    Unk24 mSavedState;                      // +0x024
+    Backup mSavedState;                     // +0x024
     int mReturnMotionNo;                    // +0x058, motion to go back to, -1 for the standard one
     atn::NaturalCubicCurve mPath;           // +0x05C, way of ActionActorPosition
     std::vector<Equipment> mEquipment;      // +0x0AC
@@ -294,16 +295,16 @@ public:
     int mEyesTransCurve;                    // +0x138, "trans_curve", the same for ActionActorEyes
     int mNodeTransCurve;                    // +0x13C, "trans_curve", the same for ActionActorNode
     int mMaterialTransCurve;                // +0x140, "trans_curve", the same for ActionActorMaterial
-    unsigned char mUnk144;                  // +0x144, ActionActorHeading starts from the present direction
-    unsigned char mUnk145;                  // +0x145, the same for ActionActorEyes
-    unsigned char mUnk146;                  // +0x146, ActionActorNode drops its vectors
+    unsigned char mResetHeading;            // +0x144, ActionActorHeading starts from the present direction
+    unsigned char mResetEyes;               // +0x145, the same for ActionActorEyes
+    unsigned char mResetNodes;              // +0x146, ActionActorNode drops its vectors
     std::vector<Protector*> mLoadingProtectors;  // +0x148, armor that the character puts on once it is loaded
     int mUnk154;                            // +0x154
     std::vector<atn::Color> mOriginalColors;  // +0x158, "reset_original", one colour per material
     std::vector<int> mOriginalVisibles;     // +0x164, one value per material
     std::vector<atn::Color> mStartColors;   // +0x170, "reset_start", same contents as mOriginalColors at first
     std::vector<int> mStartVisibles;        // +0x17C, same contents as mOriginalVisibles at first
-    unsigned char mUnk188;                  // +0x188
+    unsigned char mResetMaterials;          // +0x188
     EyeMotion mEyeMotion;                   // +0x18C
 };
 

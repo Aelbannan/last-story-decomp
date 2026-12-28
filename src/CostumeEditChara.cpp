@@ -122,7 +122,7 @@ void CostumeEditChara::Draw() {
     if (mVisible != 0) {
         if (mChara != 0) {
             mChara->mModel.ClearAttribute(atn::ModelBase::ATTRIBUTE_80000);
-            for (unsigned int i = 0; i < Event::Actor::fn_800119B8(); i++) {
+            for (unsigned int i = 0; i < Event::Actor::GetProtectorPartNum(); i++) {
                 if (mChara->mProtectorParts.begin()[i] != 0) {
                     mChara->mProtectorParts.begin()[i]->mModel.ClearAttribute(atn::ModelBase::ATTRIBUTE_80000);
                 }

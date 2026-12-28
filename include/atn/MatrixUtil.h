@@ -37,7 +37,7 @@ inline void Vector3::Transform(const Matrix3x4& matrix) {  // 0x80011410, name d
     PSMTXMultVec(matrix.m, (const Vec*)this, (Vec*)this);
 }
 
-inline void Matrix3x4::fn_80551E98() {
+inline void Matrix3x4::Transpose() {
     PSMTXTranspose(m, m);
 }
 

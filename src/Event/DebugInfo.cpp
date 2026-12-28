@@ -93,8 +93,8 @@ bool DebugTable::Contains(unsigned int id) const {
     return false;
 }
 
-// How many cuts follow until this one, -1 if it does not follow.
-int fn_80221CF8(int id) {
+// "Cut Number": how many cuts follow until this one, -1 if it does not follow. The name is descriptive.
+int GetCutNumber(int id) {
     Sequence* sequence = Manager::GetInstance()->GetCurrentSequence();
     int count = 0;
     if (id == sequence->mStartCut) {
@@ -198,7 +198,7 @@ void DebugInfo::DrawFrame(DebugInfo* info) {
     std::string text = atn::Format("Event       : %s\n", sequence->GetName());
     DrawFrameText(text, x, y);
     y += 13.0f;
-    text = atn::Format("Cut Number  : %d\n", fn_80221CF8(cut->GetId()));
+    text = atn::Format("Cut Number  : %d\n", GetCutNumber(cut->GetId()));
     DrawFrameText(text, x, y);
     y += 13.0f;
     text = atn::Format("Cut Name    : %s\n", cut->GetName());

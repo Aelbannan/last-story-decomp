@@ -64,12 +64,13 @@ public:
     static ActionActorSetting* instance_;
 
 private:
-    int fn_80557E04(int player, const char* name);
+    int IsHair(int player, const char* name);  // 0x80557E04, name descriptive
     // Inlined in 0x80557F88, the names are descriptive.
     int IsEarring(int player, const char* name);
     int IsWaistcloth(int player, const char* name);
     int IsBust(int player, const char* name);
-    void fn_80557F88(Actor* actor, int hair, int earring, int waistcloth, int bust);
+    // 0x80557F88, name descriptive
+    void SetPBonesEnabled(Actor* actor, int hair, int earring, int waistcloth, int bust);
 };
 
 class ActionActorWind : public ActionProcessor, public atn::SingletonNoStatic<ActionActorWind> {

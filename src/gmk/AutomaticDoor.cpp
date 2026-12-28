@@ -179,7 +179,7 @@ void AutomaticDoor::LoopExecute() {
                 plane.mDistance = mReflectPlaneDistance;
                 const atn::Matrix3x4* nodeMtx = mModel.GetNodeMatrix(mReflectPlaneNode);
                 atn::Matrix3x4 invTrans = atn::GetInverse(*nodeMtx);
-                invTrans.fn_80551E98();
+                invTrans.Transpose();
                 if (!(atn::Abs(plane.mNormal.GetSquareLength()) < FLT_EPSILON)) {
                     plane.mNormal.Normalize();
                 }

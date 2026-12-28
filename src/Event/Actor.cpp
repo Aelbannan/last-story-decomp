@@ -113,7 +113,7 @@ void Puppeteer<atn::Model>::Draw() {
 Actor::Actor(Sequence* owner, const char* name, int id) : CommonData(owner, name, id), mState(0), mReturnMotionNo(-1) {
     memset(&mEyeMotion, 0, sizeof(mEyeMotion));
     mCharaPuppeteer = 0;
-    mUnk18 = 0;
+    mFlags = 0;
     for (int i = 0; i < 3; i++) {
         mMotionActions[i] = 0;
     }
@@ -126,15 +126,15 @@ Actor::Actor(Sequence* owner, const char* name, int id) : CommonData(owner, name
     mUnk10C = atn::constant::VEC3_ZERO;
     mPositionTransCurve = -1;
     mHeadingTransCurve = -1;
-    mUnk144 = 1;
-    mUnk145 = 1;
-    mUnk146 = 1;
-    mUnk188 = 1;
+    mResetHeading = 1;
+    mResetEyes = 1;
+    mResetNodes = 1;
+    mResetMaterials = 1;
     mUnk154 = 0;
 }
 
-// Finds a character by its kind and its model.
-CharaTask* fn_8000D8C0(int type, int charaId) {
+// Finds a character by its kind and its model. The names of these three are descriptive.
+CharaTask* FindCharaByCharaId(int type, int charaId) {
     if (PlayerManager::Order() != 0) {
         CharaTask* player = PlayerManager::Order()->fn_8000D9F0();
         if (player != 0 && type == player->GetType() && charaId == player->GetCharaId()) {
@@ -166,7 +166,7 @@ CharaTask* fn_8000D8C0(int type, int charaId) {
 }
 
 // Finds a character of the map by its kind and its number.
-CharaTask* fn_8000DA00(int type, int no) {
+CharaTask* FindCharaByScriptID(int type, int no) {
     if (NpcManager::instance_ != 0) {
         for (NpcTask* npc = NpcManager::instance_->GetCharaTop(); npc != 0; npc = npc->GetNext()) {
             if (type == npc->GetType() && no == npc->mScriptID) {
@@ -192,20 +192,20 @@ CharaTask* fn_8000DA00(int type, int no) {
 }
 
 // Model of the character with this kind and number in the scene, -1 if there is none.
-int fn_8000DAF0(int type, int no) {
+int GetSceneCharaId(int type, int no) {
     GameScene* scene = GameTask::instance_ != 0 ? GameTask::instance_->mScene : Manager::GetInstance()->mScene;
     return scene->GetNpcCharaId(type, no);
 }
 
 void Actor::SetMapChara(Sequence* owner, int type, int no) {
-    int charaId = fn_8000DAF0(type, no);
+    int charaId = GetSceneCharaId(type, no);
     if (charaId == -1) {
         mState = 0;
         return;
     }
     mState = 1;
     mIsFromMap = 1;
-    CharaTask* chara = fn_8000DA00(type, no);
+    CharaTask* chara = FindCharaByScriptID(type, no);
     if (chara == 0) {
         CharaTask* player = PlayerManager::Order() != 0 ? PlayerManager::Order()->GetLeader() : 0;
         if (player != 0 && charaId == player->GetCharaId()) {
@@ -240,7 +240,7 @@ void Actor::SetMapChara(Sequence* owner, int type, int no) {
 void Actor::SetEventChara(Sequence* owner, int type, int charaId) {
     mIsFromMap = 0;
     mState = 1;
-    CharaTask* chara = fn_8000D8C0(type, charaId);
+    CharaTask* chara = FindCharaByCharaId(type, charaId);
     if (chara == 0) {
         chara = Manager::GetInstance()->CreateChara(type, charaId, atn::constant::VEC3_ZERO, 0.0f);
     }
@@ -541,7 +541,7 @@ void Actor::SaveState() {
         mSavedColli = !mCharaPuppeteer->GetObject()->IsFreezeTask() &&
                       (mCharaPuppeteer->GetObject()->mColliCapsule.GetFlags() & 1);
         mSavedParamFlag = mCharaPuppeteer->GetObject()->mStatus.mBaseParam.CheckParamFlag(1);
-        mUnk18Bit10 = mCharaPuppeteer->GetObject()->GetModelEfpPlaying() != 0;
+        mSavedModelEffect = mCharaPuppeteer->GetObject()->GetModelEfpPlaying() != 0;
         mSavedMotionEffect = mCharaPuppeteer->GetObject()->mMotionCommand.IsEnabled() != 0;
         mSavedState.mNodeVars = mCharaPuppeteer->GetObject()->mModel.mNodeVariations;
         mSavedState.mArms = mCharaPuppeteer->GetObject()->mArmsNo;
@@ -635,7 +635,7 @@ void Actor::RestoreState() {
         } else {
             mCharaPuppeteer->GetObject()->mStatus.mBaseParam.ClearFlag(1);
         }
-        if (mUnk18Bit10 == 1) {
+        if (mSavedModelEffect == 1) {
             mCharaPuppeteer->GetObject()->PlayModelEfp();
         } else {
             mCharaPuppeteer->GetObject()->StopModelEfp(0);
@@ -704,10 +704,10 @@ void Actor::RestoreState() {
             }
             SetCameraHeight(10.0f);
         }
-        mUnk144 = 1;
-        mUnk145 = 1;
-        mUnk146 = 1;
-        mUnk188 = 1;
+        mResetHeading = 1;
+        mResetEyes = 1;
+        mResetNodes = 1;
+        mResetMaterials = 1;
         break;
     }
     case 2:
@@ -812,7 +812,7 @@ atn::Vector3 Actor::GetRotation() const {
         break;
     case 3:
         if (mModelPuppeteer != 0) {
-            return -atn::GetRotationFromDirection(mModelPuppeteer->GetObject()->GetMatrix().fn_80551DE0());
+            return -atn::GetRotationFromDirection(mModelPuppeteer->GetObject()->GetMatrix().GetRow2());
         }
         break;
     case 4:
@@ -850,7 +850,7 @@ atn::Vector3 Actor::GetDirection() const {
     case 2:
         return mGimmick->GetDirection();
     case 3:
-        return mModelPuppeteer->GetObject()->GetMatrix().fn_80551DE0();
+        return mModelPuppeteer->GetObject()->GetMatrix().GetRow2();
     case 4:
         return mDummy->GetDirection();
     }
@@ -876,7 +876,7 @@ float Actor::GetRotationY() const {
     return 0.0f;
 }
 
-unsigned int Actor::fn_800119B8() {
+unsigned int Actor::GetProtectorPartNum() {
     return 8;
 }
 
@@ -1039,7 +1039,7 @@ void Actor::EndMotion(int part, int motionNo, int blend) {
     }
 }
 
-void Actor::fn_80012540(int a) {
+void Actor::SetRefMatrix(int a) {
     if (mState == 7 || mState == 1) {
         mCharaPuppeteer->GetObject()->fn_80176DFC(a, a, 0);
     }
@@ -1265,7 +1265,7 @@ const atn::Matrix3x4* Actor::GetNodeMatrix(unsigned int nodeId) const {
 
 // Removed by the linker. Reconstructed from the place of Vector3::operator+= (0x80012C88): it stands in front of
 // 0x80012CBC, so a function between 0x80012AC4 and 0x80012CBC used it first, and nothing else that is new.
-// Modelled on ActionActorHeading::vfunc0 (0x80555B88), which writes it out; the name and body are not proven.
+// Modelled on ActionActorHeading::Update (0x80555B88), which writes it out; the name and body are not proven.
 void Actor::LookAtNode(const Actor* target, unsigned int nodeId, const atn::Vector3& offset, float speed) {
     atn::Vector3 goal = target->GetPosition();
     if (target->fn_80012A1C() != 0) {

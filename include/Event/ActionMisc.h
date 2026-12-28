@@ -136,7 +136,7 @@ public:
     static ActionCloudMap* instance_;
 
 private:
-    static atn::Vector2 fn_80560FEC(Action* action);
+    static atn::Vector2 GetCenter(Action* action);  // 0x80560FEC, name descriptive
 };
 
 class ActionPointLight : public ActionProcessor, public atn::SingletonNoStatic<ActionPointLight> {
@@ -169,7 +169,8 @@ public:
 
 class ActionColorMatrix : public ActionProcessor, public atn::SingletonNoStatic<ActionColorMatrix> {
 public:
-    void fn_80561B54(MapArea* area, void* param);
+    // 0x80561B54, name descriptive
+    void SetAreaColorMatrix(MapArea* area, void* param);
     virtual int Update(Action* action);
     virtual int Notify(Action* action, int mode);
     static ActionColorMatrix* instance_;
@@ -198,7 +199,8 @@ public:
 
 class ActionMapReflect : public ActionProcessor, public atn::SingletonNoStatic<ActionMapReflect> {
 public:
-    void fn_805628BC(MapArea* area, const void* action);
+    // 0x805628BC, name descriptive
+    void SetAreaReflect(MapArea* area, const void* action);
     virtual int Update(Action* action) { return 0; }
     virtual int Notify(Action* action, int mode);
     static ActionMapReflect* instance_;

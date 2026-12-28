@@ -306,7 +306,7 @@ void Manager::SceneBackup::Get(atn::Scene* scene) {
     mFog = scene->GetFog();
     mAmbient = scene->GetAmbientLight();
     mSurround = scene->fn_801856AC();
-    mUnk03C = scene->fn_8047C778();
+    mEffectColor = scene->fn_8047C778();
     mGodRay = scene->GetGodRay();
     mShadow = scene->GetShadow();
     mColorMatrix = scene->GetColorMatrix();
@@ -319,7 +319,7 @@ void Manager::SceneBackup::Set(atn::Scene* scene) {
     scene->GetFog() = mFog;
     scene->GetAmbientLight() = mAmbient;
     scene->fn_801856AC() = mSurround;
-    scene->fn_8047C778() = mUnk03C;
+    scene->fn_8047C778() = mEffectColor;
     scene->GetGodRay() = mGodRay;
     scene->GetShadow() = mShadow;
     scene->GetColorMatrix() = mColorMatrix;
@@ -332,7 +332,7 @@ void Manager::SceneBackup::SetLerp(atn::Scene* scene, float rate) {
     scene->GetFog() = mFog;
     scene->GetAmbientLight() = atn::Lerp(mAmbient, scene->GetAmbientLight(), rate);
     scene->fn_801856AC() = atn::Lerp(mSurround, scene->fn_801856AC(), rate);
-    scene->fn_8047C778() = atn::Lerp(mUnk03C, scene->fn_8047C778(), rate);
+    scene->fn_8047C778() = atn::Lerp(mEffectColor, scene->fn_8047C778(), rate);
     scene->GetGodRay().mColor = atn::Lerp(mGodRay.mColor, scene->GetGodRay().mColor, rate);
     scene->GetGodRay().mPosition = atn::Lerp(mGodRay.mPosition, scene->GetGodRay().mPosition, rate);
     scene->GetGodRay().mRadialScale = atn::Lerp(mGodRay.mRadialScale, scene->GetGodRay().mRadialScale, rate);
@@ -351,19 +351,19 @@ Manager::Manager(atn::Task* parent)
     : atn::Task(parent), mSequence(0), mFrameStep(1.0f), mSkip(0), mActiveCamera(0), mPreCamIndex(0),
       mDebugCamera(0), mDebugInfoDisplay(0), mLastDebugInfoDisplay(0), mUnk1A4C(1), mUnk1A50(62), mUnk1A54(0),
       mFastForwardSpeed(8.0f), mScene(0), mFlashEndFrame(0.0f), mFlashEndState(0), mBlackMaskDelay(5),
-      mBlackMaskEnds(0), mUnk1A94(0), mUnk1A98(0), mFadeCapture(0), mUnk1E74(0), mHasMultiAudio(0), mEventTime(0.0f),
+      mBlackMaskEnds(0), mOverrideCamera(0), mOverrideCameraIndex(0), mFadeCapture(0), mDebugInfoPage(0), mHasMultiAudio(0), mEventTime(0.0f),
       mMultiAudioTime(0.0f), mDrawViewEventSphere(0), mShowSeek(0), mIsTargetSeen(0), mSeekFrames(0), mSeekEndFrames(0),
-      mFps(30.0f), mPausedSounds(0), mMultiAudioPrepared(0), mMultiAudioFrame(0), mUnk1F5C(0),
+      mFps(30.0f), mPausedSounds(0), mMultiAudioPrepared(0), mMultiAudioFrame(0), mMultiAudioResumeDelayed(0),
       mMultiAudioStartOffset(0), mMultiAudioStartDelay(2), mMultiAudioDelay(0.0f), mMovieDelay(0.0f), mMovie(0),
-      mPreloadsVoice(0), mStoppedId(0), mSimulateWave(0), mFixEventDelay(1), mDraw2DMode(0), mUnk2390(0), mStaffRoll(0),
-      mUnk2448(0) {
+      mPreloadsVoice(0), mStoppedId(0), mSimulateWave(0), mFixEventDelay(1), mDraw2DMode(0), mDialogCutSkipped(0), mStaffRoll(0),
+      mForceInput(0) {
     CreateProcessors();
     CreateBehaviors();
     for (int i = 0; i < 16; i++) {
         mRunningSequences[i] = 0;
     }
     mBackup.mIsSaved = 0;
-    mBackup.mUnk001 = 0;
+    mBackup.mIsBlending = 0;
     mMapRequestFrames = -1;
     mMapSequence = 0;
     mMapFlags = 0;
@@ -525,7 +525,7 @@ int Manager::Request(int id) {
 
 int Manager::Prepare(int id, int wait) {
     if (wait && !mPrepareRequests.full()) {
-        mPrepareRequests.push_back(Request23B8(id));
+        mPrepareRequests.push_back(PrepareData(id));
     } else {
         Sequence* sequence = GetSequence(id);
         if (sequence == 0) {
@@ -541,7 +541,7 @@ void Manager::PrepareSound(int id) {
     if (sequence != 0 && sequence->mSoundPrepared != 1 && (sequence->mType == 1 || sequence->mType == 3)) {
         if (Config::instance_->mPreloadEventMA != 0) {
             mMultiAudioName.clear();
-            mUnk1F5C = 0;
+            mMultiAudioResumeDelayed = 0;
             PrepareMultiAudio(sequence, 0, 0, 0);
         }
         s_Instance->CreateVoiceList(sequence);
@@ -603,7 +603,7 @@ int Manager::Play(int id, atn::Vector3 position, float rotation, int notifyFlag)
     sequence->SetCurrentCutIndex(sequence->GetCutIndex(sequence->FindCut(sequence->mStartCut)));
     sequence->mNotifyFlag = notifyFlag;
     sequence->Play();
-    for (atn::static_deque<Request23B8, 8>::iterator it = mPrepareRequests.begin(); it != mPrepareRequests.end();
+    for (atn::static_deque<PrepareData, 8>::iterator it = mPrepareRequests.begin(); it != mPrepareRequests.end();
          ++it) {
         if (id == it->mId) {
             mPrepareRequests.erase(it);
@@ -726,7 +726,7 @@ int Manager::EndStoppedSequence() {
     return 0;
 }
 
-int Manager::fn_8047F6B0(int frame) {
+int Manager::AdvanceFadeCapture(int frame) {
     mFadeCaptureFrames = frame;
     if (mFadeCaptureState == 0) {
         mFadeCaptureState = 1;
@@ -1268,28 +1268,28 @@ void Manager::UpdateFlashEnd() {
     }
 }
 
-// Functions for MapManager::ForEachArea. The second argument is the data of the caller.
-static void fn_80481B9C(MapArea* area, void* data) {
-    Manager::Unk1AB0* backups = (Manager::Unk1AB0*)data;
+// Functions for MapManager::ForEachArea, names descriptive. The second argument is the data of the caller.
+static void SaveAreaBackup(MapArea* area, void* data) {
+    Manager::BackupData* backups = (Manager::BackupData*)data;
     Manager::SceneBackup backup;
     backup.Get(&area->mScene);
     backup.mArea = area->mNameCrc;
     backups->mAreas.push_back(backup);
 }
 
-// Data of fn_804827D8 and fn_80482E4C.
+// Data of RestoreAreaBackup and RestoreAreaSurroundLight.
 struct AreaRestore {
-    AreaRestore(Manager::Unk1AB0* backups) : mBackups(backups), mIndex(0), mLerp(false) {}  // 0x80483E80
-    AreaRestore(Manager::Unk1AB0* backups, float rate)                                      // 0x80487BB4
+    AreaRestore(Manager::BackupData* backups) : mBackups(backups), mIndex(0), mLerp(false) {}  // 0x80483E80
+    AreaRestore(Manager::BackupData* backups, float rate)                                   // 0x80487BB4
         : mBackups(backups), mIndex(0), mLerp(true), mRate(rate) {}
 
-    Manager::Unk1AB0* mBackups;  // +0x00
-    int mIndex;                  // +0x04: used by fn_80482E4C
+    Manager::BackupData* mBackups;  // +0x00
+    int mIndex;                  // +0x04: used by RestoreAreaSurroundLight
     bool mLerp;                  // +0x08
     float mRate;                 // +0x0C
 };
 
-static void fn_804827D8(MapArea* area, void* data) {
+static void RestoreAreaBackup(MapArea* area, void* data) {
     AreaRestore* restore = (AreaRestore*)data;
     for (unsigned int i = 0; i < restore->mBackups->mAreas.size(); i++) {
         if (area->mNameCrc == restore->mBackups->mAreas[i].mArea) {
@@ -1303,12 +1303,12 @@ static void fn_804827D8(MapArea* area, void* data) {
     }
 }
 
-static void fn_80482B24(MapArea* area, void* data) {
+static void SetAreaCloudMap(MapArea* area, void* data) {
     area->mScene.SetCloudMap((atn::CoverageMap*)data);
     area->mScene.mCloudTargets = -1;
 }
 
-// Data of fn_80482B54.
+// Data of BlendAreaColorMatrix.
 struct ColorMatrixBlend {
     ColorMatrixBlend(atn::RenderConfig::ColorMatrix& param, float rate) {
         mIndex = 0;
@@ -1323,7 +1323,7 @@ struct ColorMatrixBlend {
     float mRate;                                // +0x60
 };
 
-static void fn_80482B54(MapArea* area, void* data) {
+static void BlendAreaColorMatrix(MapArea* area, void* data) {
     ColorMatrixBlend* blend = (ColorMatrixBlend*)data;
     if (blend->mIndex < (int)blend->mAreas.size()) {
         atn::RenderConfig::ColorMatrix param = blend->mAreas[blend->mIndex];
@@ -1340,25 +1340,25 @@ static void fn_80482B54(MapArea* area, void* data) {
     }
 }
 
-static void fn_80482D90(MapArea* area, void* data) {
+static void SetAreaSunLight(MapArea* area, void* data) {
     atn::Light* source = (atn::Light*)data;
     atn::Light* light = area->mScene.GetLight(0);
     light->SetDirection(source->GetDirection());
     light->SetColor(source->GetColor());
 }
 
-static void fn_80482DF4(MapArea* area, void* data) {
+static void SetAreaGodRay(MapArea* area, void* data) {
     atn::RenderConfig::GodRay* source = (atn::RenderConfig::GodRay*)data;
     area->mScene.mGodRay.mColor = source->mColor;
     area->mScene.mGodRay.mBlurHeight = source->mBlurHeight;
     area->mScene.mGodRay.mBlurWidth = source->mBlurWidth;
 }
 
-static void fn_80482E28(MapArea* area, void* data) {
+static void SetAreaSurroundLight(MapArea* area, void* data) {
     area->mScene.mLightSurround = *(atn::Color*)data;
 }
 
-static void fn_80482E4C(MapArea* area, void* data) {
+static void RestoreAreaSurroundLight(MapArea* area, void* data) {
     AreaRestore* restore = (AreaRestore*)data;
     if (restore->mIndex < (int)restore->mBackups->mAreas.size()) {
         atn::Color color = restore->mBackups->mAreas[restore->mIndex].mSurround;
@@ -1367,7 +1367,7 @@ static void fn_80482E4C(MapArea* area, void* data) {
     }
 }
 
-static void fn_80482EB4(MapArea* area, void* data) {
+static void SetAreaAmbientLight(MapArea* area, void* data) {
     area->mScene.mAmbient = *(atn::Color*)data;
 }
 
@@ -1396,12 +1396,12 @@ void Manager::SaveBackup() {
         GetBackup().mBloom = config->GetBloom();
         GetBackup().mDof = config->GetDof();
         GetBackup().mMotionBlur = config->mMotionBlur;
-        GetBackup().mUnk0DC = config->GetDamage();
+        GetBackup().mDamage = config->GetDamage();
         config->SetDamage(atn::RenderConfig::DamageEffect());
         GetBackup().mRain = config->mRain;
         GetBackup().mMainScene.Get(manager->GetMainScene());
         GetBackup().mAreas.clear();
-        MapManager::instance_->ForEachArea(fn_80481B9C, &GetBackup());
+        MapManager::instance_->ForEachArea(SaveAreaBackup, &GetBackup());
         GetBackup().mCoverageMap = atn::RenderManager::instance_->GetMainScene()->mCloudMapOverride;
         MapTask* map = GetCurrentMap();
         if (map != 0) {
@@ -1426,12 +1426,12 @@ void Manager::RestoreBackup(int changeBgm, int keep) {
         RestoreMotionBlur();
         config->mBloom = mBackup.mBloom;
         config->mDof = mBackup.mDof;
-        config->SetDamage(mBackup.mUnk0DC);
+        config->SetDamage(mBackup.mDamage);
         config->mRain = mBackup.mRain;
-        mBackup.mUnk001 = 0;
+        mBackup.mIsBlending = 0;
         mBackup.mMainScene.Set(manager->GetMainScene());
         AreaRestore restore(&mBackup);
-        MapManager::instance_->ForEachArea(fn_804827D8, &restore);
+        MapManager::instance_->ForEachArea(RestoreAreaBackup, &restore);
         MapTask* map = GetCurrentMap();
         if (map != 0) {
             map->mBrightness = mBackup.mBrightness;
@@ -1488,14 +1488,14 @@ void Manager::BlendColorMatrix(atn::RenderConfig::ColorMatrix& param, float rate
     for (int i = 0; i < (int)mBackup.mAreas.size(); i++) {
         blend.mAreas.push_back(mBackup.mAreas[i].mColorMatrix);
     }
-    MapManager::instance_->ForEachArea(fn_80482B54, &blend);
+    MapManager::instance_->ForEachArea(BlendAreaColorMatrix, &blend);
 }
 
 void Manager::SetSunLight(const atn::Vector3& direction, unsigned int argb) {
     atn::Light* light = atn::RenderManager::instance_->GetMainScene()->GetLight(0);
     light->SetDirection(direction);
     light->SetColor(atn::Color(argb));
-    MapManager::instance_->ForEachArea(fn_80482D90, light);
+    MapManager::instance_->ForEachArea(SetAreaSunLight, light);
 }
 
 }  // namespace Event
@@ -1521,14 +1521,14 @@ atn::Light Manager::GetCurrentLight() {
 
 void Manager::SetAmbientLight(unsigned int argb) {
     atn::Color color(argb);
-    MapManager::instance_->ForEachArea(fn_80482EB4, &color);
+    MapManager::instance_->ForEachArea(SetAreaAmbientLight, &color);
 }
 
 void Manager::StartCloudMap() {
     atn::RenderManager::instance_->GetMainScene()->SetCloudMap(&mCloudMap);
     atn::Scene* scene = atn::RenderManager::instance_->GetMainScene();
     scene->mCloudTargets = -1;
-    MapManager::instance_->ForEachArea(fn_80482B24, &mCloudMap);
+    MapManager::instance_->ForEachArea(SetAreaCloudMap, &mCloudMap);
 }
 
 void Manager::SetCloudMap(atn::Vector2 position, atn::Vector2 speed, float rate) {
@@ -1557,7 +1557,7 @@ void Manager::UpdateCloudMap(atn::Vector2 position, atn::Vector2 speed) {
 void Manager::EndCloudMap() {
     atn::RenderManager::instance_->GetMainScene()->SetCloudMap(0);
     if (MapManager::instance_ != 0) {
-        MapManager::instance_->ForEachArea(fn_80482B24, 0);
+        MapManager::instance_->ForEachArea(SetAreaCloudMap, 0);
     }
 }
 
@@ -1627,18 +1627,18 @@ void Manager::SetGodRay(unsigned int argb, float value) {
     param.mColor = atn::Color(argb);
     param.mBlurWidth = value;
     param.mBlurHeight = value;
-    MapManager::instance_->ForEachArea(fn_80482DF4, &param);
+    MapManager::instance_->ForEachArea(SetAreaGodRay, &param);
 }
 
 void Manager::SetSurroundLight(unsigned int argb) {
     atn::Color& color = atn::RenderManager::instance_->GetMainScene()->mLightSurround;
     color = atn::Color(argb);
-    MapManager::instance_->ForEachArea(fn_80482E28, &color);
+    MapManager::instance_->ForEachArea(SetAreaSurroundLight, &color);
 }
 
 void Manager::RestoreSurroundLight() {
     AreaRestore restore(&mBackup);
-    MapManager::instance_->ForEachArea(fn_80482E4C, &restore);
+    MapManager::instance_->ForEachArea(RestoreAreaSurroundLight, &restore);
 }
 
 void Manager::SetBrightness(unsigned int brightness) {
@@ -1725,17 +1725,17 @@ bool Manager::Query() {
 }
 
 void Manager::LoopExecute() {
-    if (mBackup.mUnk001 != 0) {
+    if (mBackup.mIsBlending != 0) {
         mBackup.mBlendRate -= 0.1f;
         if (mBackup.mBlendRate <= 0.0f) {
             mBackup.mMainScene.Set(atn::RenderManager::Order()->GetMainScene());
             AreaRestore restore(&mBackup);
-            MapManager::GetInstance()->ForEachArea(fn_804827D8, &restore);
-            mBackup.mUnk001 = 0;
+            MapManager::GetInstance()->ForEachArea(RestoreAreaBackup, &restore);
+            mBackup.mIsBlending = 0;
         } else {
             mBackup.mMainScene.SetLerp(atn::RenderManager::Order()->GetMainScene(), mBackup.mBlendRate);
             AreaRestore restore(&mBackup, mBackup.mBlendRate);
-            MapManager::GetInstance()->ForEachArea(fn_804827D8, &restore);
+            MapManager::GetInstance()->ForEachArea(RestoreAreaBackup, &restore);
         }
     }
     if (mMapSequence != 0 && mMapRequestFrames >= 0) {
@@ -1825,7 +1825,7 @@ void Manager::LoopExecute() {
         mArrowDirection = atn::Vector3(0.0f, 0.0f, 1.0f);
     }
     if (!mPrepareRequests.empty()) {
-        Request23B8& request = mPrepareRequests.front();
+        PrepareData& request = mPrepareRequests.front();
         if (atn::SoundManager::Order() == 0 || atn::SoundManager::Order()->GetStreamSoundNum(8, 0) <= 0) {
             request.mFrames++;
         } else {
@@ -1850,9 +1850,9 @@ void Manager::LoopExecute() {
 }
 
 void PostSequence::LoopExecute() {
-    if (Manager::s_Instance->mUnk1A94 != 0) {
-        Manager::s_Instance->mCameras[Manager::s_Instance->mUnk1A98].SetCamera(*Manager::s_Instance->mUnk1A94);
-        Manager::s_Instance->mCameras[Manager::s_Instance->mUnk1A98].Update(1);
+    if (Manager::s_Instance->mOverrideCamera != 0) {
+        Manager::s_Instance->mCameras[Manager::s_Instance->mOverrideCameraIndex].SetCamera(*Manager::s_Instance->mOverrideCamera);
+        Manager::s_Instance->mCameras[Manager::s_Instance->mOverrideCameraIndex].Update(1);
     }
     Sequence* sequence = Manager::s_Instance->GetCurrentSequence();
     if (sequence != 0 && (sequence->GetState() == 10 || sequence->IsState11Or12())) {
@@ -1873,7 +1873,7 @@ void PostSequence::LoopExecute() {
 void Manager::Draw() {
     if (mSequence != 0) {
         if (mDebugInfoDisplay != 0) {
-            mDebugInfo.Draw(mUnk1E74);
+            mDebugInfo.Draw(mDebugInfoPage);
         }
         if (mLastDebugInfoDisplay != mDebugInfoDisplay) {
             if (mLastDebugInfoDisplay != 0 && mDebugInfoDisplay == 0) {
@@ -2088,7 +2088,7 @@ void Manager::StartMultiAudio(const char* name, int frame, float volume) {
         mMultiAudio.mHandle.SetPause(1, 4, 0);
         mMultiAudioDelay = mMultiAudioStartDelay;
     }
-    mUnk1F5C = 0;
+    mMultiAudioResumeDelayed = 0;
 }
 
 void Manager::PrepareResumeMultiAudio(int frame) {
@@ -2099,11 +2099,11 @@ void Manager::PrepareResumeMultiAudio(int frame) {
     if (cut == 0) {
         return;
     }
-    mUnk1F5C = 0;
+    mMultiAudioResumeDelayed = 0;
     Cut* next = GetNextCut(mSequence, cut);
     if (next != 0 && mSequence->mFrame > cut->mLength - 60) {
         next = GetNextCut(mSequence, next);
-        mUnk1F5C = 1;
+        mMultiAudioResumeDelayed = 1;
     }
     if (next != 0) {
         int time = 1000.0f * (GetCutStart(mSequence, next) - mMultiAudioFrame) / 30.0f;
@@ -2181,7 +2181,7 @@ void Manager::CreateVoiceList(const Sequence* sequence) {
     mVoiceIndex = -1;
 }
 
-void Manager::fn_80489A2C() {
+void Manager::CancelPreloadedVoice() {
     mVoiceIndex = -1;
     if (GameVoice::instance_ != 0) {
         GameVoice::instance_->fn_803EB4A8(0, 1);
@@ -2238,7 +2238,7 @@ void Manager::PreloadNextVoice(Action* action, int now) {
 }
 
 void Manager::SkipDialogCut() {
-    mUnk2390 = 1;
+    mDialogCutSkipped = 1;
     Sequence* sequence = GetCurrentSequence();
     if (sequence != 0) {
         sequence->SkipCurrentCut();
@@ -2499,8 +2499,8 @@ void Manager::StartMovie() {
         mGimmickFrozen = GimmickManager::instance_->IsFreezeTask();
         GimmickManager::instance_->FreezeTask();
     }
-    mUnk2408 = atn::RenderConfig::instance_->mDebugParam.mGamma;
-    mUnk2405Bit7 = atn::RenderConfig::instance_->mFilter != 0;
+    mSavedGamma = atn::RenderConfig::instance_->mDebugParam.mGamma;
+    mSavedFilter = atn::RenderConfig::instance_->mFilter != 0;
     if (mSequence != 0) {
         switch (mSequence->mId) {
         case 405:
@@ -2559,8 +2559,8 @@ void Manager::EndMovie() {
     if (GimmickManager::instance_ != 0) {
         SetFreeze(GimmickManager::instance_, mGimmickFrozen);
     }
-    atn::RenderConfig::instance_->mDebugParam.mGamma = mUnk2408;
-    atn::RenderConfig::instance_->mFilter = mUnk2405Bit7;
+    atn::RenderConfig::instance_->mDebugParam.mGamma = mSavedGamma;
+    atn::RenderConfig::instance_->mFilter = mSavedFilter;
 }
 
 void Manager::ShowGradation(int index, unsigned int argb, float x, float y, float width, float height, float angle,
@@ -2614,18 +2614,18 @@ void Manager::HideGradation(int index) {
     }
 }
 
-// Data of fn_8048F1DC, constructor 0x8048FC38.
+// Data of TurnAreaLight, constructor 0x8048FC38.
 struct AreaLightTurn {
-    AreaLightTurn(const atn::Camera* camera, Manager::Unk1AB0* backups, int type, float rate)
+    AreaLightTurn(const atn::Camera* camera, Manager::BackupData* backups, int type, float rate)
         : mCamera(camera), mBackups(backups), mType(type), mRate(rate) {}
 
     const atn::Camera* mCamera;         // +0x00
-    Manager::Unk1AB0* mBackups;         // +0x04
+    Manager::BackupData* mBackups;      // +0x04
     int mType;                          // +0x08
     float mRate;                        // +0x0C
 };
 
-static void fn_8048F1DC(MapArea* area, void* data) {
+static void TurnAreaLight(MapArea* area, void* data) {
     AreaLightTurn* turn = (AreaLightTurn*)data;
     switch (turn->mType) {
     case 1:
@@ -2641,18 +2641,18 @@ static void fn_8048F1DC(MapArea* area, void* data) {
     }
 }
 
-// Data of fn_8048F844, constructor 0x8048FC4C.
+// Data of ScaleAreaLight, constructor 0x8048FC4C.
 struct AreaLightScale {
-    AreaLightScale(Manager::Unk1AB0* backups, float light, float ambient, Cut::AutoLightFixOff off)
+    AreaLightScale(Manager::BackupData* backups, float light, float ambient, Cut::AutoLightFixOff off)
         : mBackups(backups), mLight(light), mAmbient(ambient), mOff(off) {}
 
-    Manager::Unk1AB0* mBackups;        // +0x00
+    Manager::BackupData* mBackups;     // +0x00
     float mLight;                      // +0x04
     float mAmbient;                    // +0x08
     Cut::AutoLightFixOff mOff;         // +0x0C
 };
 
-static void fn_8048F844(MapArea* area, void* data) {
+static void ScaleAreaLight(MapArea* area, void* data) {
     AreaLightScale* scale = (AreaLightScale*)data;
     for (unsigned int i = 0; i < scale->mBackups->mAreas.size(); i++) {
         if (area->mNameCrc == scale->mBackups->mAreas[i].mArea) {
@@ -2678,7 +2678,7 @@ void Manager::ApplyAutoLightFix(const Cut* cut) {
                                                    mAutoLightFix.mRatio);
             atn::RenderManager::Order()->GetFirstLight()->SetDirection(direction);
             AreaLightTurn turn(camera, &mBackup, mAutoLightFix.mType, mAutoLightFix.mRatio);
-            MapManager::GetInstance()->ForEachArea(fn_8048F1DC, &turn);
+            MapManager::GetInstance()->ForEachArea(TurnAreaLight, &turn);
             break;
         }
         case 2: {
@@ -2698,7 +2698,7 @@ void Manager::ApplyAutoLightFix(const Cut* cut) {
                 mBackup.mMainScene.mAmbient * mAutoLightFix.mAmbientIntensity;
         }
         AreaLightScale scale(&mBackup, mAutoLightFix.mKeyIntensity, mAutoLightFix.mAmbientIntensity, off);
-        MapManager::GetInstance()->ForEachArea(fn_8048F844, &scale);
+        MapManager::GetInstance()->ForEachArea(ScaleAreaLight, &scale);
     }
 }
 
@@ -2708,7 +2708,7 @@ void Manager::ResetAutoLightFix() {
         Camera* camera = Manager::GetInstance()->GetActiveCamera();
         atn::RenderManager::Order()->GetFirstLight()->SetDirection(mBackup.mMainScene.mLight.GetDirection());
         AreaLightTurn turn(camera, &mBackup, mAutoLightFix.mType, 0.0f);
-        MapManager::GetInstance()->ForEachArea(fn_8048F1DC, &turn);
+        MapManager::GetInstance()->ForEachArea(TurnAreaLight, &turn);
         break;
     }
     case 2:

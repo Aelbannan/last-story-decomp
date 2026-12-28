@@ -86,7 +86,7 @@ public:
         atn::RenderConfig::Fog mFog;             // +0x000
         atn::Color mAmbient;              // +0x01C
         atn::Color mSurround;             // +0x02C, "light.surround"
-        atn::Color mUnk03C;               // +0x03C
+        atn::Color mEffectColor;          // +0x03C
         atn::RenderConfig::GodRay mGodRay;       // +0x04C
         atn::RenderConfig::ShadowParam mShadow;       // +0x094
         atn::RenderConfig::ColorMatrix mColorMatrix;    // +0x0BC
@@ -96,15 +96,15 @@ public:
         unsigned int mArea;               // +0x190: MapArea::mNameCrc, not set for the main scene
     };
 
-    // Values of the renderer. sizeof 0x2C0.
-    struct Unk1AB0 {
+    // Values of the renderer. sizeof 0x2C0. The name is in LastWorld_tools.rso; that it is this struct is inferred.
+    struct BackupData {
         unsigned char mIsSaved;                     // +0x000: 0, set while the values are saved
-        unsigned char mUnk001;                      // +0x001: 0
+        unsigned char mIsBlending;                  // +0x001: 0, set while the values come back step by step
         float mBlendRate;                           // +0x004: rate of 0x8047CB74
         atn::RenderConfig::Bloom mBloom;            // +0x008
         atn::RenderConfig::Dof mDof;                // +0x088
         atn::RenderConfig::MBlur mMotionBlur;       // +0x0B8
-        atn::RenderConfig::DamageEffect mUnk0DC;    // +0x0DC
+        atn::RenderConfig::DamageEffect mDamage;    // +0x0DC
         atn::RenderConfig::Rain mRain;              // +0x100
         std::vector<SceneBackup> mAreas;            // +0x110: of the map areas
         atn::CoverageMap* mCoverageMap;             // +0x11C
@@ -123,10 +123,10 @@ public:
         int mFrame;       // +0x04: frame in the sequence
     };
 
-    // Call of Prepare that waits for the next update.
-    struct Request23B8 {
-        Request23B8() : mId(0), mFrames(0) {}
-        explicit Request23B8(int id) : mId(id), mFrames(0) {}
+    // Call of Prepare that waits for the next update. The name is in LastWorld_tools.rso.
+    struct PrepareData {
+        PrepareData() : mId(0), mFrames(0) {}
+        explicit PrepareData(int id) : mId(id), mFrames(0) {}
 
         int mId;      // +0x00
         int mFrames;  // +0x04
@@ -153,7 +153,7 @@ public:
     int IsInGame(int id);                     // 0x8047F498, name descriptive: has it type 3
     int IsCEvent(int id);                     // 0x8047F510, name descriptive
     int EndStoppedSequence();                 // 0x8047F580, name descriptive: ends the sequence in mStoppedId
-    int fn_8047F6B0(int frame);               // 0x8047F6B0: starts or ends the captured fade
+    int AdvanceFadeCapture(int frame);        // 0x8047F6B0, name descriptive: starts or ends the fade
     void StartScheduledCapture();             // 0x8047F6E4, name descriptive
     void UpdateFadeCapture();                 // 0x8047F730, name descriptive: updates the captured fade
     // 0x8047F850, name descriptive: starts mFadeColor
@@ -191,7 +191,7 @@ public:
     atn::RenderConfig::ColorMatrix* GetCurrentColorMatrix();
     // Inlined in 0x8056248C, descriptive.
     void SetColorMatrix(const atn::RenderConfig::ColorMatrix& matrix) { mColorMatrix = matrix; }
-    Unk1AB0& GetBackup() { return mBackup; }      // inlined in 0x80482ED8, descriptive
+    BackupData& GetBackup() { return mBackup; }   // inlined in 0x80482ED8, descriptive
     Camera* GetCamera(int index) { return &mCameras[index]; }  // inlined in 0x8055A4A0, descriptive
     float GetFrameStep() const { return mFrameStep; }  // inlined in 0x8047F730, descriptive
     int GetPreCamIndex() const { return mPreCamIndex; }  // inlined at 0x80222D24, descriptive
@@ -236,7 +236,7 @@ public:
     void ResumeMultiAudio();                  // 0x80488D6C, name descriptive: ends its pause
     void StopMultiAudio(int frame);           // 0x80488D80
     void UpdateMultiAudio();  // 0x80488DB8, name descriptive: ends its pause after mMultiAudioStartDelay
-    void fn_80489A2C();                       // 0x80489A2C: stops the voices
+    void CancelPreloadedVoice();              // 0x80489A2C, name descriptive: stops the prepared voices
     // 0x80489A50, name descriptive: loads the voice after that of an action
     void PreloadNextVoice(Action* action, int now);
     void SkipDialogCut();                     // 0x80489C98, name descriptive: goes to the end of the current cut
@@ -314,8 +314,8 @@ public:
     void SetTargetPosition(atn::Vector3 center) { mTargetPosition = center; }  // inlined in 0x8055E720
     // The next four are inlined in 0x8054FBE4, the names are descriptive.
     void ClearCommands() { mCommands.clear(); }
-    int GetUnk1F5C() const { return mUnk1F5C; }
-    void SetUnk1F5C(int a) { mUnk1F5C = a; }
+    int GetMultiAudioResumeDelayed() const { return mMultiAudioResumeDelayed; }
+    void SetMultiAudioResumeDelayed(int a) { mMultiAudioResumeDelayed = a; }
     bool HasSoundFlags(unsigned int flags) const { return (mPausedSounds & flags) == flags; }
 
     bool IsMovieWaiting() const { return mMovieDelay > 0.0f; }
@@ -352,14 +352,14 @@ public:
     int mFlashEndState;                   // +0x1A88: 0
     int mBlackMaskDelay;                  // +0x1A8C: 5
     int mBlackMaskEnds;                   // +0x1A90: 0
-    atn::Camera* mUnk1A94;                // +0x1A94: 0, copied to a camera of the event
-    int mUnk1A98;                         // +0x1A98: 0, index of that camera
+    atn::Camera* mOverrideCamera;         // +0x1A94: 0, copied over a camera of the event
+    int mOverrideCameraIndex;             // +0x1A98: 0, index of that camera
     atn::FadeCapture* mFadeCapture;       // +0x1A9C: 0, used without a GameTask
     int mFadeCaptureState;                // +0x1AA0: state of the captured fade, 0 to 4
     int mFadeCaptureFrames;               // +0x1AA4: its frames
     atn::FadeColor* mFadeColor;           // +0x1AA8
     int mCaptureScheduled;                // +0x1AAC: 0
-    Unk1AB0 mBackup;                      // +0x1AB0
+    BackupData mBackup;                   // +0x1AB0
     atn::RenderConfig::ColorMatrix mColorMatrix;  // +0x1D70
     atn::RenderConfig::MBlur mLastMotionBlur;       // +0x1DC0
     int mMapRequestFrames;                // +0x1DE4: -1
@@ -367,7 +367,7 @@ public:
     int mLoadedMapNo[3];                  // +0x1DEC: 0, map, sub and point
     unsigned int mMapFlags;               // +0x1DF8: 0
     DebugInfo mDebugInfo;                 // +0x1DFC
-    int mUnk1E74;                         // +0x1E74: 0
+    int mDebugInfoPage;                   // +0x1E74: 0, page of mDebugInfo
     int mHasMultiAudio;                   // +0x1E78, "MA": 0, set while other sounds are paused
     std::string mPlayingAudioName;        // +0x1E7C
     float mEventTime;                     // +0x1E88: 0
@@ -388,7 +388,7 @@ public:
     int mMultiAudioPrepared;              // +0x1F34
     atn::static_string<32, char> mMultiAudioName;  // +0x1F38: name of the music in mMultiAudio
     int mMultiAudioFrame;                 // +0x1F58: 0
-    int mUnk1F5C;                         // +0x1F5C: 0
+    int mMultiAudioResumeDelayed;         // +0x1F5C: 0, the next change of the cut does not resume it
     int mMultiAudioStartOffset;           // +0x1F60: "MAStartOffset" in the debug menu
     int mMultiAudioStartDelay;            // +0x1F64: "MAStartDelay" in the debug menu, 2
     float mMultiAudioDelay;               // +0x1F68: 0
@@ -401,12 +401,12 @@ public:
     int mSimulateWave;                    // +0x2384
     int mFixEventDelay;                   // +0x2388: 1
     int mDraw2DMode;                      // +0x238C: 0 to 5; no messages are shown while this is positive
-    int mUnk2390;                         // +0x2390
+    int mDialogCutSkipped;                // +0x2390: the texts of the cut are shown at once
     std::vector<MoveCurve> mTransCurves;  // +0x2394: freed one by one with 0x8048DE54
     std::vector<MoveCurve> mMoveCurves;   // +0x23A0: freed one by one with 0x8048D3A4
     atn::D2A_Task* mGradations[2];        // +0x23AC: ev_gradation
     int mPlayAcceptAnime;                 // +0x23B4: 0
-    atn::static_deque<Request23B8, 8> mPrepareRequests;  // +0x23B8
+    atn::static_deque<PrepareData, 8> mPrepareRequests;  // +0x23B8
     NewStaffRoll* mStaffRoll;             // +0x2400: 0
     unsigned char mIsMoviePlaying : 1;    // +0x2404: set during a movie; the others are the flags of the tasks before
     unsigned char mMapFrozen : 1;
@@ -416,9 +416,9 @@ public:
     unsigned char mCrowdFrozen : 1;
     unsigned char mEffectFrozen : 1;
     unsigned char mGimmickFrozen : 1;
-    unsigned char mUnk2405Bit7 : 1;      // +0x2405: RenderConfig::mFilter before the movie
+    unsigned char mSavedFilter : 1;      // +0x2405: RenderConfig::mFilter before the movie
     unsigned char mUnk2405Rest : 7;
-    int mUnk2408;                        // +0x2408: RenderConfig::DebugParam::mGamma before the movie
+    int mSavedGamma;                     // +0x2408: RenderConfig::DebugParam::mGamma before the movie
     // Both inlined in 0x803A11D8, the names are descriptive.
     void SetAutoLightFix(int type, float ratio) {
         mAutoLightFix.mType = type;
@@ -436,7 +436,7 @@ public:
     float mArrowAlpha;                   // +0x2434: opacity of the arrow
     atn::D2A_Task* mSeekArrow;           // +0x2438: ui_seek_arow
     atn::Vector3 mArrowDirection;        // +0x243C: (0, 0, 1)
-    int mUnk2448;                        // +0x2448: 0
+    int mForceInput;                     // +0x2448: 0, every check of the player's input succeeds
 };
 
 }  // namespace Event

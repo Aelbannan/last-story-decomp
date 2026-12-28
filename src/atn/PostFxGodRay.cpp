@@ -211,7 +211,7 @@ void PostFxGodRay::Update() {
         direction.Normalize();
         Matrix3x4 matrix = GetRotationMatrix(RenderManager::Order()->GetCamera().mViewMtx);
         PSMTXInverse(matrix.m, matrix.m);
-        matrix.fn_80551E98();
+        matrix.Transpose();
         Vector3 view = matrix * direction;
         mPosition = Vector2(view.x, view.y);
         break;

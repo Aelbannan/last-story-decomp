@@ -88,7 +88,7 @@ public:
     }
 
     // 0x80551E54; the name is descriptive.
-    static Matrix3x4 fn_80551E54() {
+    static Matrix3x4 GetIdentity() {
         Matrix3x4 matrix;
         matrix.SetIdentity();
         return matrix;
@@ -131,9 +131,9 @@ public:
     Vector3 GetRow0() const { return Vector3(m[0][0], m[0][1], m[0][2]); }
     Vector3 GetRow1() const { return Vector3(m[1][0], m[1][1], m[1][2]); }
 
-    // Weak functions in ActionActor.cpp, names unknown. The body of the first is in atn/MatrixUtil.h.
-    void fn_80551E98();                                                                  // transposes it
-    Vector3 fn_80551DE0() const { return Vector3(m[2][0], m[2][1], m[2][2]); }  // 0x80551DE0: the last row
+    // Weak functions in ActionActor.cpp, names descriptive. The body of the first is in atn/MatrixUtil.h.
+    void Transpose();                                                                    // 0x80551E98
+    Vector3 GetRow2() const { return Vector3(m[2][0], m[2][1], m[2][2]); }      // 0x80551DE0: the last row
 
     float m[3][4];  // +0x00
 };

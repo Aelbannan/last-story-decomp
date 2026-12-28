@@ -120,7 +120,7 @@ public:
 
     Action(Channel* channel, int index);
     virtual ~Action();
-    virtual void vfunc1(int index, int value);
+    virtual void SetParamInt(int index, int value);  // slot 1, 0x8053A3D0, name descriptive
 
     Section* GetSection();  // 0x805381A4, name descriptive
     Section* fn_805381B0();
@@ -132,7 +132,7 @@ public:
     atn::Vector3 GetNodePosition(int index);  // 0x805384D0, name descriptive
     const atn::Matrix3x4* GetNodeMatrix(int index) const;  // 0x805389BC, name descriptive
     atn::Vector3 GetWorldDirection(int index);  // 0x80538B1C, name descriptive
-    atn::Vector3 fn_80538C18(int index);
+    atn::Vector3 GetParamRotation(int index);  // 0x80538C18, name descriptive: GetParamVector for angles
     void SetParamRotation(int index, const atn::Vector3& value);  // 0x80538CE4, name descriptive
     void ParamToWorld(int index);  // 0x80538DC8, name descriptive
     void ParamToWorldDirection(int index);  // 0x80538FD8, name descriptive
@@ -142,7 +142,8 @@ public:
     Param* fn_80539334(unsigned int id);
     float GetRate(int frame) const;  // 0x805393A8, name descriptive
     int AddForcePoint(const ForcePoint& point);  // 0x805393FC, name descriptive
-    static bool fn_8053985C(const ForcePoint& a, const ForcePoint& b) { return a.mRate < b.mRate; }
+    // 0x8053985C, name descriptive
+    static bool CompareForcePoint(const ForcePoint& a, const ForcePoint& b) { return a.mRate < b.mRate; }
     float GetForce(float rate) const;  // 0x8053A2EC, name descriptive
 
     bool HasParam(int index) const { return index >= 0 && index < (int)mParams.size(); }

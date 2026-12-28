@@ -147,7 +147,7 @@ atn::Vector3 Action::GetWorldDirection(int index) {
     return GetSequence()->ToWorldDirection(direction);
 }
 
-atn::Vector3 Action::fn_80538C18(int index) {
+atn::Vector3 Action::GetParamRotation(int index) {
     atn::Vector3 result;
     result.x = GetParamFloat(index);
     result.y = GetParamFloat(index + 1);
@@ -244,7 +244,7 @@ static inline int FindForcePoint(const std::vector<Action::ForcePoint>& points, 
 }
 
 static inline void SortForcePoints(std::vector<Action::ForcePoint>& points) {
-    std::sort(points.begin(), points.end(), Action::fn_8053985C);
+    std::sort(points.begin(), points.end(), Action::CompareForcePoint);
 }
 
 // Adds a key to the curve or replaces the one at the same position, returns its index.
@@ -295,7 +295,7 @@ float Action::GetForce(float rate) const {
     return 1.0f;
 }
 
-void Action::vfunc1(int index, int value) {
+void Action::SetParamInt(int index, int value) {
     GetParam(index)->mInt = value;
 }
 

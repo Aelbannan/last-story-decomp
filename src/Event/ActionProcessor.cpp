@@ -309,8 +309,8 @@ void Sequence::ExecTransition(int stopActions) {
                 }
                 mCurrentCutIndex = mTransition.mCut;
                 if (strlen(Manager::GetInstance()->mMultiAudioName.c_str()) != 0) {
-                    if (Manager::GetInstance()->GetUnk1F5C() != 0) {
-                        Manager::GetInstance()->SetUnk1F5C(0);
+                    if (Manager::GetInstance()->GetMultiAudioResumeDelayed() != 0) {
+                        Manager::GetInstance()->SetMultiAudioResumeDelayed(0);
                     } else if (Manager::GetInstance()->HasSoundFlags(0x80000000)) {
                         Manager::GetInstance()->ResumeMultiAudio();
                     }
@@ -499,7 +499,7 @@ void Sequence::UpdateActions() {
         Cut* current = GetCurrentCut();
         if (current != 0 && mFrame > (float)current->mLength) {
             mFrame = current->mLength;
-            if (mCEvent != 1 || (mDialog != 0 && !mDialog->fn_802291BC())) {
+            if (mCEvent != 1 || (mDialog != 0 && !mDialog->WaitForButton())) {
                 if (current->GetNextCutId() != -1) {
                     JumpToCut(GetCutIndex(FindCut(current->GetNextCutId())), 0);
                     if (mType == 1 || mType == 3) {

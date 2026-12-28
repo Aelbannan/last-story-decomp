@@ -293,8 +293,8 @@ public:
         std::vector<float> mLengths;        // +0x10: of each segment
         int mSegmentCount;                  // +0x1C
     };
-    // Element of +0x184, sizeof 0x24. The name is not known.
-    struct Unk184 {
+    // Element of mCurves, sizeof 0x24. The name is descriptive.
+    struct CurveEntry {
         int mId;             // +0x00
         BezierCurve mCurve;  // +0x04
     };
@@ -406,7 +406,7 @@ public:
     void SkipCurrentCut() {
         Cut* cut = GetCurrentCut();
         if (cut != 0) {
-            fn_80541538(GetCutIndex(cut), cut->mLength);
+            SkipToFrame(GetCutIndex(cut), cut->mLength);
         }
     }
     Cut* fn_805411E0() const;               // 0x805411E0: the current cut
@@ -416,7 +416,7 @@ public:
     void Jump(int id);                      // 0x80541370, name descriptive: jumps to a label, or to a cut with bit 15
     void JumpToLabel(const Label* label);    // inlined in 0x80541370, the name is descriptive
     void JumpToCut(int cut, int frame);     // 0x80541524, name descriptive
-    void fn_80541538(int cut, int frame);   // 0x80541538
+    void SkipToFrame(int cut, int frame);   // 0x80541538, name descriptive: runs the actions in between
     void SetText(int index, const GameMessage* message, int layout, int align, unsigned int color, unsigned int flags,
                  float start, float length, float x, float y);  // 0x8054154C
     void DrawText(const wchar_t* text, float x, float y, float alpha, int layout, int align, unsigned int color,
@@ -492,7 +492,7 @@ public:
     std::string GetXmlName(const char* name) const;             // removed by the linker
     void SetAutoLightFixOff();  // 0x8057625C, name descriptive: sets AutoLightFixOff of all cuts
     void CreateFromBinary(const char* name, unsigned long direct);  // reads the file of the sequence
-    bool fn_8057D8C4();                                        // makes the sequence from the loaded file
+    bool CreateFromFileData();                                 // name descriptive: makes the sequence from the loaded file
     // The texts of the state and the kind, names descriptive.
     const char* GetTypeName() const {
         switch (mType) {
@@ -575,7 +575,7 @@ public:
             unsigned int mActorReleaseRequested : 1;  // the kept actors are released in the next Draw
             unsigned int mUnk98Rest : 15;
         };
-        unsigned int mUnk98;                     // +0x098: all of them
+        unsigned int mSequenceFlags;             // +0x098: all of them
     };
     atn::Vector3 mOrigin;                        // +0x09C, "origin_xyz": subtracted from positions of the event data
     atn::Vector3 mPos;                           // +0x0A8, "pos_xyz": added after the rotation
@@ -593,14 +593,14 @@ public:
     DataManager<Path> mPaths;                    // +0x154
     DataManager<Actor> mActors;                    // +0x164
     atn::SoundHandle mEnvSounds[4];              // +0x174
-    std::vector<Unk184> mCurves;                 // +0x184
+    std::vector<CurveEntry> mCurves;             // +0x184
     int mId;                                     // +0x190, "id": number of the event
     int mState;                                  // +0x194, "state"
     float mFrame;                                // +0x198, "Frame: cur": current frame
     float mLastFrame;                            // +0x19C
     int mCurrentCutIndex;                        // +0x1A0
     int mLastCutIndex;                           // +0x1A4: -1
-    int mUnk1A8;                                 // +0x1A8: 0
+    int mMaxLabelId;                             // +0x1A8: highest number of a label
     int mNotifyFlag;                             // +0x1AC
     Transition mTransition;                      // +0x1B0
     Actor* mCurrentActor;                        // +0x1BC: 0, actor of the section whose actions run

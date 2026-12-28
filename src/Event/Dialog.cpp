@@ -25,9 +25,9 @@
 
 namespace Event {
 
-static const char* const sUnk80883078 = "SE_UICOM_027";
+static const char* const sNextTextSe = "SE_UICOM_027";
 
-static const Dialog::PlaceInfo sUnk80742E58[4] = {
+static const Dialog::PlaceInfo sPlaceInfos[4] = {
     { 0.07f, 0.645f, 1 },
     { 0.9f, 0.645f, 2 },
     { 0.6f, 0.4f, 1 },
@@ -70,22 +70,22 @@ inline void Dialog::SetPlaces() {
     float width = atn::GraphicsDevice::instance_->GetWidth();
     float height = atn::GraphicsDevice::instance_->GetHeight();
     for (int i = 0; i < 4; i++) {
-        mPlaces[i].mPos.Set(width * sUnk80742E58[i].mX, height * sUnk80742E58[i].mY);
+        mPlaces[i].mPos.Set(width * sPlaceInfos[i].mX, height * sPlaceInfos[i].mY);
     }
 }
 
 Dialog::Dialog(atn::Task* parent)
-    : atn::Task(parent), mUnk110(0), mUnk114(-1), mSavedFlag(0), mLastPlace(-1), mFilterFrame(-1), mUnk198(0),
-      mUnk199(0) {
+    : atn::Task(parent), mTextState(0), mTextWait(-1), mSavedFlag(0), mLastPlace(-1), mFilterFrame(-1), mIsTextComplete(0),
+      mIsStarted(0) {
     for (int i = 0; i < 4; i++) {
-        mPlaces[i].mRate = &sUnk80742E58[i];
+        mPlaces[i].mRate = &sPlaceInfos[i];
         mPlaces[i].mHead = 0;
     }
     for (int i = 0; i < 16; i++) {
         mHeads[i].mTask = 0;
     }
     SetPlaces();
-    mUnk198 = 0;
+    mIsTextComplete = 0;
     mHeadNum = 0;
 
     Sequence* sequence = (Sequence*)mParent;
@@ -280,12 +280,12 @@ void Dialog::Start() {
     gPostFxManager->mLayer = 17;
     mFilterFrame = 0;
     mDof = atn::RenderConfig::instance_->mDof;
-    mUnk198 = 0;
-    mUnk199 = 1;
+    mIsTextComplete = 0;
+    mIsStarted = 1;
 }
 
 // 0x802291BC
-bool Dialog::fn_802291BC() {
+bool Dialog::WaitForButton() {
     atn::TextAnimation* textAnim = atn::TextAnimation::instance_;
     if (textAnim->GetFade() == 0) {
         return false;
@@ -306,7 +306,7 @@ void Dialog::End() {
     }
     mFilterFrame = -1;
     Clear(1);
-    mUnk199 = 0;
+    mIsStarted = 0;
 }
 
 // 0x802292AC
@@ -321,33 +321,33 @@ void Dialog::Clear(int hideHeads) {
         }
     }
     SetPlaces();
-    mUnk198 = 0;
+    mIsTextComplete = 0;
     mButton->SetTimerStep(-1.0f);
     mButton->MeltTask();
     mButton->SetTaskPause(0);
     atn::TextAnimation::instance_->FadeOut(10);
-    Manager::s_Instance->mUnk2390 = 0;
-    mUnk110 = 0;
+    Manager::s_Instance->mDialogCutSkipped = 0;
+    mTextState = 0;
 }
 
 // 0x80229414
 void Dialog::UpdateInput() {
-    if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_4) || Manager::s_Instance->mUnk2448 != 0) {
-        if (mUnk110 == 1 && atn::TextAnimation::instance_->GetFade() <= -1) {
+    if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_4) || Manager::s_Instance->mForceInput != 0) {
+        if (mTextState == 1 && atn::TextAnimation::instance_->GetFade() <= -1) {
             if (atn::TextAnimation::instance_->IsShownAll()) {
                 Manager::s_Instance->SkipDialogCut();
                 atn::TextAnimation::instance_->ShowAll();
-                mUnk110 = 3;
+                mTextState = 3;
             } else {
                 Manager::s_Instance->SkipDialogCut();
                 atn::TextAnimation::instance_->ShowAll();
-                mUnk110 = 2;
-                mUnk114 = 2;
-                mUnk198 = 1;
+                mTextState = 2;
+                mTextWait = 2;
+                mIsTextComplete = 1;
             }
         }
-        if (mUnk110 == 3) {
-            atn::SE::Play(sUnk80883078, 1.0f, 0, -1);
+        if (mTextState == 3) {
+            atn::SE::Play(sNextTextSe, 1.0f, 0, -1);
             Clear(0);
             for (int i = 0; i < 4; i++) {
                 if (mPlaces[i].mHead != 0) {
@@ -359,22 +359,22 @@ void Dialog::UpdateInput() {
             }
         }
     }
-    if (mUnk110 == 1 && atn::TextAnimation::instance_->GetFade() <= -1 && atn::TextAnimation::instance_->IsShownAll()) {
+    if (mTextState == 1 && atn::TextAnimation::instance_->GetFade() <= -1 && atn::TextAnimation::instance_->IsShownAll()) {
         Manager::s_Instance->SkipDialogCut();
         atn::TextAnimation::instance_->ShowAll();
-        mUnk110 = 2;
-        mUnk114 = 2;
-        mUnk198 = 1;
+        mTextState = 2;
+        mTextWait = 2;
+        mIsTextComplete = 1;
     }
-    if (mUnk110 == 0 && Manager::GetInstance()->GetCurrentSequence() != 0 && Manager::GetInstance()->GetCurrentSequence()->GetState() == 10) {
-        mUnk110 = 1;
+    if (mTextState == 0 && Manager::GetInstance()->GetCurrentSequence() != 0 && Manager::GetInstance()->GetCurrentSequence()->GetState() == 10) {
+        mTextState = 1;
     }
-    if (mUnk110 == 2) {
-        if (mUnk114 == 0) {
-            mUnk110 = 3;
+    if (mTextState == 2) {
+        if (mTextWait == 0) {
+            mTextState = 3;
         }
-        if (mUnk114 > 0) {
-            mUnk114--;
+        if (mTextWait > 0) {
+            mTextWait--;
         }
     }
 }

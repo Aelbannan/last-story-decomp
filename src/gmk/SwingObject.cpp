@@ -68,7 +68,7 @@ atn::Matrix3x4 MakeAxisRotation(int axis, float angle) {
     case 5:
         return atn::RotMatrix('z', -angle);
     }
-    return atn::Matrix3x4::fn_80551E54();
+    return atn::Matrix3x4::GetIdentity();
 }
 
 // The compiler inlines it by itself: it has no more than 14 statements.

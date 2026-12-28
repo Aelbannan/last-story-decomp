@@ -138,12 +138,12 @@ public:
     int mMode;                           // +0x1F4: 0 to 6
     union {
         struct {
-            unsigned int mUnk1F8Bit31 : 1;  // +0x1F8: the camera goes to the new position at once
+            unsigned int mIsImmediate : 1;  // +0x1F8: it goes to the new position at once
             unsigned int mUnk1F8Bit30 : 1;  // the renderer does not get this camera
             unsigned int mHasInertia : 1;   // "camera.inertia": the target is followed only partly (mFollowTarget)
             unsigned int mUnk1F8Rest : 29;
         };
-        unsigned int mUnk1F8;            // +0x1F8: all of them
+        unsigned int mFlags;             // +0x1F8: all of them
     };
     float mFov;                          // +0x1FC, "fov": set together with mAngleOfView
     float mControlSpeed;                 // +0x200: speed of the controller

@@ -46,9 +46,9 @@ int Cut::GetNextCutId() const {
 Label* Cut::AddLabel(int id) {
     Sequence* sequence = mSequence;
     if (id == -1) {
-        id = ++sequence->mUnk1A8;
-    } else if (id > sequence->mUnk1A8) {
-        sequence->mUnk1A8 = id;
+        id = ++sequence->mMaxLabelId;
+    } else if (id > sequence->mMaxLabelId) {
+        sequence->mMaxLabelId = id;
     }
     mLabels.push_back(boost::shared_ptr<Label>(new (MEMORY_TAG_4, "", "", 0) Label(this, id)));
     return mLabels.back().get();

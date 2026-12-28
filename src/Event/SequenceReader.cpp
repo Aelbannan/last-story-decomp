@@ -55,7 +55,7 @@ struct SequenceReader {
     Event::Sequence::BezierCurve* mCurve;    // +0x58
 };
 
-// Reads the data of a chunk and returns how many bytes it used.
+// Reads the data of a chunk and returns how many bytes it used. The names of these functions are descriptive.
 typedef int (*ChunkFunction)(unsigned int id, unsigned int size, const char* data, SequenceReader* reader);
 
 struct ChunkEntry {
@@ -68,124 +68,124 @@ struct ChunkHeader {
     int mSize;
 };
 
-static int fn_805763FC(unsigned int id, unsigned int size, const char* data, SequenceReader* reader);
-static int fn_805767D8(unsigned int id, unsigned int size, const char* data, SequenceReader* reader);
-static int fn_8057683C(unsigned int id, unsigned int size, const char* data, SequenceReader* reader);
-static int fn_80576B08(unsigned int id, unsigned int size, const char* data, SequenceReader* reader);
-static int fn_80576BD0(unsigned int id, unsigned int size, const char* data, SequenceReader* reader);
-static int fn_80576C6C(unsigned int id, unsigned int size, const char* data, SequenceReader* reader);
-static int fn_80576F74(unsigned int id, unsigned int size, const char* data, SequenceReader* reader);
-static int fn_80577578(unsigned int id, unsigned int size, const char* data, SequenceReader* reader);
-static int fn_805776B4(unsigned int id, unsigned int size, const char* data, SequenceReader* reader);
-static int fn_80577CC4(unsigned int id, unsigned int size, const char* data, SequenceReader* reader);
-static int fn_80577E00(unsigned int id, unsigned int size, const char* data, SequenceReader* reader);
-static int fn_80578410(unsigned int id, unsigned int size, const char* data, SequenceReader* reader);
-static int fn_8057854C(unsigned int id, unsigned int size, const char* data, SequenceReader* reader);
-static int fn_80578CE0(unsigned int id, unsigned int size, const char* data, SequenceReader* reader);
+static int ReadGroup(unsigned int id, unsigned int size, const char* data, SequenceReader* reader);
+static int ReadCategory(unsigned int id, unsigned int size, const char* data, SequenceReader* reader);
+static int ReadSequence(unsigned int id, unsigned int size, const char* data, SequenceReader* reader);
+static int ReadSequenceName(unsigned int id, unsigned int size, const char* data, SequenceReader* reader);
+static int ReadMessageFile(unsigned int id, unsigned int size, const char* data, SequenceReader* reader);
+static int ReadTownBlock(unsigned int id, unsigned int size, const char* data, SequenceReader* reader);
+static int ReadMotionId(unsigned int id, unsigned int size, const char* data, SequenceReader* reader);
+static int ReadMotionName(unsigned int id, unsigned int size, const char* data, SequenceReader* reader);
+static int ReadAnimationId(unsigned int id, unsigned int size, const char* data, SequenceReader* reader);
+static int ReadAnimationName(unsigned int id, unsigned int size, const char* data, SequenceReader* reader);
+static int ReadEffectId(unsigned int id, unsigned int size, const char* data, SequenceReader* reader);
+static int ReadEffectName(unsigned int id, unsigned int size, const char* data, SequenceReader* reader);
+static int ReadModelId(unsigned int id, unsigned int size, const char* data, SequenceReader* reader);
+static int ReadModelName(unsigned int id, unsigned int size, const char* data, SequenceReader* reader);
 static int fn_80578E1C(unsigned int id, unsigned int size, const char* data, SequenceReader* reader);
-static int fn_80578F58(unsigned int id, unsigned int size, const char* data, SequenceReader* reader);
-static int fn_80579684(unsigned int id, unsigned int size, const char* data, SequenceReader* reader);
-static int fn_805797C0(unsigned int id, unsigned int size, const char* data, SequenceReader* reader);
-static int fn_80579DBC(unsigned int id, unsigned int size, const char* data, SequenceReader* reader);
-static int fn_80579EF8(unsigned int id, unsigned int size, const char* data, SequenceReader* reader);
-static int fn_8057A508(unsigned int id, unsigned int size, const char* data, SequenceReader* reader);
-static int fn_8057A644(unsigned int id, unsigned int size, const char* data, SequenceReader* reader);
-static int fn_8057AC40(unsigned int id, unsigned int size, const char* data, SequenceReader* reader);
-static int fn_8057AD7C(unsigned int id, unsigned int size, const char* data, SequenceReader* reader);
-static int fn_8057B03C(unsigned int id, unsigned int size, const char* data, SequenceReader* reader);
-static int fn_8057B0D8(unsigned int id, unsigned int size, const char* data, SequenceReader* reader);
-static int fn_8057B4A4(unsigned int id, unsigned int size, const char* data, SequenceReader* reader);
-static int fn_8057BAC0(unsigned int id, unsigned int size, const char* data, SequenceReader* reader);
-static int fn_8057BC0C(unsigned int id, unsigned int size, const char* data, SequenceReader* reader);
-static int fn_8057C238(unsigned int id, unsigned int size, const char* data, SequenceReader* reader);
-static int fn_8057C384(unsigned int id, unsigned int size, const char* data, SequenceReader* reader);
-static int fn_8057C478(unsigned int id, unsigned int size, const char* data, SequenceReader* reader);
-static int fn_8057CCF0(unsigned int id, unsigned int size, const char* data, SequenceReader* reader);
-static int fn_8057CDA8(unsigned int id, unsigned int size, const char* data, SequenceReader* reader);
-static int fn_8057CE08(unsigned int id, unsigned int size, const char* data, SequenceReader* reader);
-static int fn_8057CED0(unsigned int id, unsigned int size, const char* data, SequenceReader* reader);
-static int fn_8057CF3C(unsigned int id, unsigned int size, const char* data, SequenceReader* reader);
-static int fn_8057D004(unsigned int id, unsigned int size, const char* data, SequenceReader* reader);
-static int fn_8057D078(unsigned int id, unsigned int size, const char* data, SequenceReader* reader);
-static int fn_8057D140(unsigned int id, unsigned int size, const char* data, SequenceReader* reader);
-static int fn_8057D1B8(unsigned int id, unsigned int size, const char* data, SequenceReader* reader);
-static int fn_8057D280(unsigned int id, unsigned int size, const char* data, SequenceReader* reader);
-static int fn_8057D354(unsigned int id, unsigned int size, const char* data, SequenceReader* reader);
-static int fn_8057D41C(unsigned int id, unsigned int size, const char* data, SequenceReader* reader);
-static int fn_8057D518(unsigned int id, unsigned int size, const char* data, SequenceReader* reader);
-static int fn_8057D59C(unsigned int id, unsigned int size, const char* data, SequenceReader* reader);
+static int ReadDummyId(unsigned int id, unsigned int size, const char* data, SequenceReader* reader);
+static int ReadDummyName(unsigned int id, unsigned int size, const char* data, SequenceReader* reader);
+static int ReadCameraId(unsigned int id, unsigned int size, const char* data, SequenceReader* reader);
+static int ReadCameraName(unsigned int id, unsigned int size, const char* data, SequenceReader* reader);
+static int ReadPoseId(unsigned int id, unsigned int size, const char* data, SequenceReader* reader);
+static int ReadPoseName(unsigned int id, unsigned int size, const char* data, SequenceReader* reader);
+static int ReadMovieId(unsigned int id, unsigned int size, const char* data, SequenceReader* reader);
+static int ReadMovieName(unsigned int id, unsigned int size, const char* data, SequenceReader* reader);
+static int ReadPath(unsigned int id, unsigned int size, const char* data, SequenceReader* reader);
+static int ReadPathName(unsigned int id, unsigned int size, const char* data, SequenceReader* reader);
+static int ReadPathPoint(unsigned int id, unsigned int size, const char* data, SequenceReader* reader);
+static int ReadActorId(unsigned int id, unsigned int size, const char* data, SequenceReader* reader);
+static int ReadActorName(unsigned int id, unsigned int size, const char* data, SequenceReader* reader);
+static int ReadSoundId(unsigned int id, unsigned int size, const char* data, SequenceReader* reader);
+static int ReadSoundName(unsigned int id, unsigned int size, const char* data, SequenceReader* reader);
+static int ReadCurve(unsigned int id, unsigned int size, const char* data, SequenceReader* reader);
+static int ReadCurvePoint(unsigned int id, unsigned int size, const char* data, SequenceReader* reader);
+static int ReadCut(unsigned int id, unsigned int size, const char* data, SequenceReader* reader);
+static int ReadCutFades(unsigned int id, unsigned int size, const char* data, SequenceReader* reader);
+static int ReadCutName(unsigned int id, unsigned int size, const char* data, SequenceReader* reader);
+static int ReadLabel(unsigned int id, unsigned int size, const char* data, SequenceReader* reader);
+static int ReadLabelName(unsigned int id, unsigned int size, const char* data, SequenceReader* reader);
+static int ReadSection(unsigned int id, unsigned int size, const char* data, SequenceReader* reader);
+static int ReadSectionName(unsigned int id, unsigned int size, const char* data, SequenceReader* reader);
+static int ReadChannel(unsigned int id, unsigned int size, const char* data, SequenceReader* reader);
+static int ReadChannelName(unsigned int id, unsigned int size, const char* data, SequenceReader* reader);
+static int ReadAction(unsigned int id, unsigned int size, const char* data, SequenceReader* reader);
+static int ReadActionName(unsigned int id, unsigned int size, const char* data, SequenceReader* reader);
+static int ReadParam(unsigned int id, unsigned int size, const char* data, SequenceReader* reader);
+static int ReadMotionParam(unsigned int id, unsigned int size, const char* data, SequenceReader* reader);
+static int ReadForcePoint(unsigned int id, unsigned int size, const char* data, SequenceReader* reader);
 
 static const ChunkEntry sChunkEntries[] = {
-    {'CAT ', fn_805767D8},
-    {'SEQ2', fn_8057683C},
-    {'SENA', fn_80576B08},
-    {'SEMS', fn_80576BD0},
-    {'ARGR', fn_805763FC},
-    {'ARNU', fn_80576C6C},
-    {'MOGR', fn_805763FC},
-    {'MOID', fn_80576F74},
-    {'MONA', fn_80577578},
-    {'ANGR', fn_805763FC},
-    {'ANID', fn_805776B4},
-    {'ANNA', fn_80577CC4},
-    {'EFGR', fn_805763FC},
-    {'EFID', fn_80577E00},
-    {'EFNA', fn_80578410},
-    {'MDGR', fn_805763FC},
-    {'MDID', fn_8057854C},
-    {'MDNA', fn_80578CE0},
+    {'CAT ', ReadCategory},
+    {'SEQ2', ReadSequence},
+    {'SENA', ReadSequenceName},
+    {'SEMS', ReadMessageFile},
+    {'ARGR', ReadGroup},
+    {'ARNU', ReadTownBlock},
+    {'MOGR', ReadGroup},
+    {'MOID', ReadMotionId},
+    {'MONA', ReadMotionName},
+    {'ANGR', ReadGroup},
+    {'ANID', ReadAnimationId},
+    {'ANNA', ReadAnimationName},
+    {'EFGR', ReadGroup},
+    {'EFID', ReadEffectId},
+    {'EFNA', ReadEffectName},
+    {'MDGR', ReadGroup},
+    {'MDID', ReadModelId},
+    {'MDNA', ReadModelName},
     {'MDMA', fn_80578E1C},
-    {'DUGR', fn_805763FC},
-    {'DUID', fn_80578F58},
-    {'DUNA', fn_80579684},
-    {'CAGR', fn_805763FC},
-    {'CAID', fn_805797C0},
-    {'CANA', fn_80579DBC},
-    {'POGR', fn_805763FC},
-    {'POID', fn_80579EF8},
-    {'PONA', fn_8057A508},
-    {'MVGR', fn_805763FC},
-    {'MVID', fn_8057A644},
-    {'MVNA', fn_8057AC40},
-    {'PAGR', fn_805763FC},
-    {'PATH', fn_8057AD7C},
-    {'PANA', fn_8057B03C},
-    {'POIN', fn_8057B0D8},
-    {'ACGR', fn_805763FC},
-    {'ACID', fn_8057B4A4},
-    {'ACNA', fn_8057BAC0},
-    {'STGR', fn_805763FC},
-    {'STID', fn_8057BC0C},
-    {'STNA', fn_8057C238},
-    {'CUT ', fn_8057CCF0},
-    {'CUFA', fn_8057CDA8},
-    {'CUNA', fn_8057CE08},
-    {'LABE', fn_8057CED0},
-    {'LANA', fn_8057CF3C},
-    {'SECT', fn_8057D004},
-    {'SCNA', fn_8057D078},
-    {'CHAN', fn_8057D140},
-    {'CHNA', fn_8057D1B8},
-    {'ACTI', fn_8057D280},
-    {'ACT2', fn_8057D280},
-    {'ATNA', fn_8057D354},
-    {'PARA', fn_8057D41C},
-    {'PAST', fn_8057D518},
-    {'FORC', fn_8057D59C},
-    {'CVGR', fn_805763FC},
-    {'CURV', fn_8057C384},
-    {'CVPT', fn_8057C478},
+    {'DUGR', ReadGroup},
+    {'DUID', ReadDummyId},
+    {'DUNA', ReadDummyName},
+    {'CAGR', ReadGroup},
+    {'CAID', ReadCameraId},
+    {'CANA', ReadCameraName},
+    {'POGR', ReadGroup},
+    {'POID', ReadPoseId},
+    {'PONA', ReadPoseName},
+    {'MVGR', ReadGroup},
+    {'MVID', ReadMovieId},
+    {'MVNA', ReadMovieName},
+    {'PAGR', ReadGroup},
+    {'PATH', ReadPath},
+    {'PANA', ReadPathName},
+    {'POIN', ReadPathPoint},
+    {'ACGR', ReadGroup},
+    {'ACID', ReadActorId},
+    {'ACNA', ReadActorName},
+    {'STGR', ReadGroup},
+    {'STID', ReadSoundId},
+    {'STNA', ReadSoundName},
+    {'CUT ', ReadCut},
+    {'CUFA', ReadCutFades},
+    {'CUNA', ReadCutName},
+    {'LABE', ReadLabel},
+    {'LANA', ReadLabelName},
+    {'SECT', ReadSection},
+    {'SCNA', ReadSectionName},
+    {'CHAN', ReadChannel},
+    {'CHNA', ReadChannelName},
+    {'ACTI', ReadAction},
+    {'ACT2', ReadAction},
+    {'ATNA', ReadActionName},
+    {'PARA', ReadParam},
+    {'PAST', ReadMotionParam},
+    {'FORC', ReadForcePoint},
+    {'CVGR', ReadGroup},
+    {'CURV', ReadCurve},
+    {'CVPT', ReadCurvePoint},
 };
 
 static SequenceReader* s_Reader;
 
 // The groups have no data of their own.
-static int fn_805763FC(unsigned int id, unsigned int size, const char* data, SequenceReader* reader) {
+static int ReadGroup(unsigned int id, unsigned int size, const char* data, SequenceReader* reader) {
     return 0;
 }
 
-// Changes the actions of old files to the form that the game expects.
-static void fn_80576404(Event::Action* action) {
+// Changes the actions of old files to the form that the game expects. The names of the two are descriptive.
+static void ConvertOldAction(Event::Action* action) {
     if (action->mType == 0xC) {
         float x = action->fn_80539334(CalcCrc32("pos_x", 0))->mFloat;
         float y = action->fn_80539334(CalcCrc32("offset", 0))->mFloat;
@@ -229,7 +229,7 @@ static void fn_80576404(Event::Action* action) {
     }
 }
 
-static void fn_8057666C(Event::Sequence* sequence) {
+static void ConvertOldActions(Event::Sequence* sequence) {
     for (int i = 0; i < sequence->GetCutNum(); i++) {
         Event::Cut* cut = sequence->GetCut(i);
         for (int j = 0; j < cut->GetSectionCount(); j++) {
@@ -237,7 +237,7 @@ static void fn_8057666C(Event::Sequence* sequence) {
             for (int k = 0; k < section->GetChannelCount(); k++) {
                 Event::Channel* channel = section->GetChannel(k);
                 for (int l = 0; l < channel->GetActionCount(); l++) {
-                    fn_80576404(channel->GetAction(l));
+                    ConvertOldAction(channel->GetAction(l));
                 }
             }
         }
@@ -245,7 +245,7 @@ static void fn_8057666C(Event::Sequence* sequence) {
 }
 
 // CAT: the kind of the file. The text for another kind is not used.
-static int fn_805767D8(unsigned int id, unsigned int size, const char* data, SequenceReader* reader) {
+static int ReadCategory(unsigned int id, unsigned int size, const char* data, SequenceReader* reader) {
     unsigned int category;
     memcpy(&category, data, sizeof(category));
     if (category != 'EVEN') {
@@ -257,16 +257,16 @@ static int fn_805767D8(unsigned int id, unsigned int size, const char* data, Seq
 }
 
 // SEQU, SEQ2: the sequence. The older form has fewer kinds, so its flags start four bits lower.
-static int fn_8057683C(unsigned int id, unsigned int size, const char* data, SequenceReader* reader) {
+static int ReadSequence(unsigned int id, unsigned int size, const char* data, SequenceReader* reader) {
     struct SequenceChunk {
         unsigned int mFlags;     // +0x00
-        unsigned short mUnk04;   // +0x04
-        unsigned char mUnk06;    // +0x06
-        unsigned char mUnk07;    // +0x07
-        short mUnk08;            // +0x08
-        float mUnk0C[3];         // +0x0C
-        float mUnk18[3];         // +0x18
-        float mUnk24;            // +0x24
+        unsigned short mMapId;   // +0x04
+        unsigned char mMapType;  // +0x06
+        unsigned char mMapSub;   // +0x07
+        short mStartCut;         // +0x08
+        float mOrigin[3];        // +0x0C
+        float mPos[3];           // +0x18
+        float mOrientation;      // +0x24
     };
 
     Event::Sequence* sequence = s_Reader->mSequence;
@@ -286,11 +286,11 @@ static int fn_8057683C(unsigned int id, unsigned int size, const char* data, Seq
         sequence->SetCustomFov((chunk.mFlags & 0x80) != 0);
         sequence->SetCEvent((chunk.mFlags & 0x100) != 0);
         sequence->SetBackupLoc((chunk.mFlags & 0x200) != 0);
-        sequence->mMapNo = Event::Sequence::MapNo(chunk.mUnk04, chunk.mUnk06, chunk.mUnk07);
-        sequence->mStartCut = chunk.mUnk08;
-        sequence->mOrigin = atn::Vector3(chunk.mUnk0C[0], chunk.mUnk0C[1], chunk.mUnk0C[2]);
-        sequence->mPos = atn::Vector3(chunk.mUnk18[0], chunk.mUnk18[1], chunk.mUnk18[2]);
-        sequence->mOrientation = chunk.mUnk24;
+        sequence->mMapNo = Event::Sequence::MapNo(chunk.mMapId, chunk.mMapType, chunk.mMapSub);
+        sequence->mStartCut = chunk.mStartCut;
+        sequence->mOrigin = atn::Vector3(chunk.mOrigin[0], chunk.mOrigin[1], chunk.mOrigin[2]);
+        sequence->mPos = atn::Vector3(chunk.mPos[0], chunk.mPos[1], chunk.mPos[2]);
+        sequence->mOrientation = chunk.mOrientation;
         return sizeof(chunk);
     } else {
         SequenceChunk chunk;
@@ -302,29 +302,29 @@ static int fn_8057683C(unsigned int id, unsigned int size, const char* data, Seq
         sequence->SetCustomFov((chunk.mFlags & 0x400) != 0);
         sequence->SetCEvent((chunk.mFlags & 0x800) != 0);
         sequence->SetBackupLoc((chunk.mFlags & 0x1000) != 0);
-        sequence->mMapNo = Event::Sequence::MapNo(chunk.mUnk04, chunk.mUnk06, chunk.mUnk07);
-        sequence->mStartCut = chunk.mUnk08;
-        sequence->mOrigin = atn::Vector3(chunk.mUnk0C[0], chunk.mUnk0C[1], chunk.mUnk0C[2]);
-        sequence->mPos = atn::Vector3(chunk.mUnk18[0], chunk.mUnk18[1], chunk.mUnk18[2]);
-        sequence->mOrientation = chunk.mUnk24;
+        sequence->mMapNo = Event::Sequence::MapNo(chunk.mMapId, chunk.mMapType, chunk.mMapSub);
+        sequence->mStartCut = chunk.mStartCut;
+        sequence->mOrigin = atn::Vector3(chunk.mOrigin[0], chunk.mOrigin[1], chunk.mOrigin[2]);
+        sequence->mPos = atn::Vector3(chunk.mPos[0], chunk.mPos[1], chunk.mPos[2]);
+        sequence->mOrientation = chunk.mOrientation;
         return sizeof(chunk);
     }
 }
 
 // SENA: name of the sequence.
-static int fn_80576B08(unsigned int id, unsigned int size, const char* data, SequenceReader* reader) {
+static int ReadSequenceName(unsigned int id, unsigned int size, const char* data, SequenceReader* reader) {
     s_Reader->mSequence->SetName(data);
     return size;
 }
 
 // SEMS: another name of the sequence, for mMessageFile.
-static int fn_80576BD0(unsigned int id, unsigned int size, const char* data, SequenceReader* reader) {
+static int ReadMessageFile(unsigned int id, unsigned int size, const char* data, SequenceReader* reader) {
     s_Reader->mSequence->SetMessageFile(data);
     return size;
 }
 
 // ARNU: one of the numbers in mTownBlocks.
-static int fn_80576C6C(unsigned int id, unsigned int size, const char* data, SequenceReader* reader) {
+static int ReadTownBlock(unsigned int id, unsigned int size, const char* data, SequenceReader* reader) {
     Event::Sequence* sequence = s_Reader->mSequence;
     struct NumberChunk {
         int mNumber;  // +0x00
@@ -338,7 +338,7 @@ static int fn_80576C6C(unsigned int id, unsigned int size, const char* data, Seq
 }
 
 // MOID: number of a motion.
-static int fn_80576F74(unsigned int id, unsigned int size, const char* data, SequenceReader* reader) {
+static int ReadMotionId(unsigned int id, unsigned int size, const char* data, SequenceReader* reader) {
     Event::Sequence* sequence = s_Reader->mSequence;
     int number;
     memcpy(&number, data, sizeof(number));
@@ -348,13 +348,13 @@ static int fn_80576F74(unsigned int id, unsigned int size, const char* data, Seq
 }
 
 // MONA: name of the motion.
-static int fn_80577578(unsigned int id, unsigned int size, const char* data, SequenceReader* reader) {
+static int ReadMotionName(unsigned int id, unsigned int size, const char* data, SequenceReader* reader) {
     s_Reader->mMotion->SetName(data);
     return size;
 }
 
 // ANID: number of a 2D animation.
-static int fn_805776B4(unsigned int id, unsigned int size, const char* data, SequenceReader* reader) {
+static int ReadAnimationId(unsigned int id, unsigned int size, const char* data, SequenceReader* reader) {
     Event::Sequence* sequence = s_Reader->mSequence;
     int number;
     memcpy(&number, data, sizeof(number));
@@ -363,13 +363,13 @@ static int fn_805776B4(unsigned int id, unsigned int size, const char* data, Seq
 }
 
 // ANNA: name of the 2D animation.
-static int fn_80577CC4(unsigned int id, unsigned int size, const char* data, SequenceReader* reader) {
+static int ReadAnimationName(unsigned int id, unsigned int size, const char* data, SequenceReader* reader) {
     s_Reader->mAnimation->SetName(data);
     return size;
 }
 
 // EFID: number of an effect.
-static int fn_80577E00(unsigned int id, unsigned int size, const char* data, SequenceReader* reader) {
+static int ReadEffectId(unsigned int id, unsigned int size, const char* data, SequenceReader* reader) {
     Event::Sequence* sequence = s_Reader->mSequence;
     int number;
     memcpy(&number, data, sizeof(number));
@@ -378,13 +378,13 @@ static int fn_80577E00(unsigned int id, unsigned int size, const char* data, Seq
 }
 
 // EFNA: name of the effect.
-static int fn_80578410(unsigned int id, unsigned int size, const char* data, SequenceReader* reader) {
+static int ReadEffectName(unsigned int id, unsigned int size, const char* data, SequenceReader* reader) {
     s_Reader->mEffect->SetName(data);
     return size;
 }
 
 // MDID: number of a model.
-static int fn_8057854C(unsigned int id, unsigned int size, const char* data, SequenceReader* reader) {
+static int ReadModelId(unsigned int id, unsigned int size, const char* data, SequenceReader* reader) {
     Event::Sequence* sequence = s_Reader->mSequence;
     int number;
     memcpy(&number, data, sizeof(number));
@@ -393,7 +393,7 @@ static int fn_8057854C(unsigned int id, unsigned int size, const char* data, Seq
 }
 
 // MDNA: name of the model.
-static int fn_80578CE0(unsigned int id, unsigned int size, const char* data, SequenceReader* reader) {
+static int ReadModelName(unsigned int id, unsigned int size, const char* data, SequenceReader* reader) {
     s_Reader->mModel->SetName(data);
     return size;
 }
@@ -405,7 +405,7 @@ static int fn_80578E1C(unsigned int id, unsigned int size, const char* data, Seq
 }
 
 // DUID: number of a dummy.
-static int fn_80578F58(unsigned int id, unsigned int size, const char* data, SequenceReader* reader) {
+static int ReadDummyId(unsigned int id, unsigned int size, const char* data, SequenceReader* reader) {
     Event::Sequence* sequence = s_Reader->mSequence;
     int number;
     memcpy(&number, data, sizeof(number));
@@ -414,13 +414,13 @@ static int fn_80578F58(unsigned int id, unsigned int size, const char* data, Seq
 }
 
 // DUNA: name of the dummy.
-static int fn_80579684(unsigned int id, unsigned int size, const char* data, SequenceReader* reader) {
+static int ReadDummyName(unsigned int id, unsigned int size, const char* data, SequenceReader* reader) {
     s_Reader->mDummy->SetName(data);
     return size;
 }
 
 // CAID: number of a camera.
-static int fn_805797C0(unsigned int id, unsigned int size, const char* data, SequenceReader* reader) {
+static int ReadCameraId(unsigned int id, unsigned int size, const char* data, SequenceReader* reader) {
     Event::Sequence* sequence = s_Reader->mSequence;
     int number;
     memcpy(&number, data, sizeof(number));
@@ -429,13 +429,13 @@ static int fn_805797C0(unsigned int id, unsigned int size, const char* data, Seq
 }
 
 // CANA: name of the camera.
-static int fn_80579DBC(unsigned int id, unsigned int size, const char* data, SequenceReader* reader) {
+static int ReadCameraName(unsigned int id, unsigned int size, const char* data, SequenceReader* reader) {
     s_Reader->mCamera->SetName(data);
     return size;
 }
 
 // POID: number of a pose.
-static int fn_80579EF8(unsigned int id, unsigned int size, const char* data, SequenceReader* reader) {
+static int ReadPoseId(unsigned int id, unsigned int size, const char* data, SequenceReader* reader) {
     Event::Sequence* sequence = s_Reader->mSequence;
     int number;
     memcpy(&number, data, sizeof(number));
@@ -444,13 +444,13 @@ static int fn_80579EF8(unsigned int id, unsigned int size, const char* data, Seq
 }
 
 // PONA: name of the pose.
-static int fn_8057A508(unsigned int id, unsigned int size, const char* data, SequenceReader* reader) {
+static int ReadPoseName(unsigned int id, unsigned int size, const char* data, SequenceReader* reader) {
     s_Reader->mPose->SetName(data);
     return size;
 }
 
 // MVID: number of a movie.
-static int fn_8057A644(unsigned int id, unsigned int size, const char* data, SequenceReader* reader) {
+static int ReadMovieId(unsigned int id, unsigned int size, const char* data, SequenceReader* reader) {
     Event::Sequence* sequence = s_Reader->mSequence;
     int number;
     memcpy(&number, data, sizeof(number));
@@ -459,13 +459,13 @@ static int fn_8057A644(unsigned int id, unsigned int size, const char* data, Seq
 }
 
 // MVNA: name of the movie.
-static int fn_8057AC40(unsigned int id, unsigned int size, const char* data, SequenceReader* reader) {
+static int ReadMovieName(unsigned int id, unsigned int size, const char* data, SequenceReader* reader) {
     s_Reader->mMovie->SetName(data);
     return size;
 }
 
 // PATH: a path.
-static int fn_8057AD7C(unsigned int id, unsigned int size, const char* data, SequenceReader* reader) {
+static int ReadPath(unsigned int id, unsigned int size, const char* data, SequenceReader* reader) {
     struct PathChunk {
         int mId;        // +0x00
         short mUnk04;   // +0x04
@@ -480,16 +480,16 @@ static int fn_8057AD7C(unsigned int id, unsigned int size, const char* data, Seq
 }
 
 // PANA: name of the path.
-static int fn_8057B03C(unsigned int id, unsigned int size, const char* data, SequenceReader* reader) {
+static int ReadPathName(unsigned int id, unsigned int size, const char* data, SequenceReader* reader) {
     s_Reader->mPath->SetPathName(data);
     return size;
 }
 
 // POIN: a point of the path.
-static int fn_8057B0D8(unsigned int id, unsigned int size, const char* data, SequenceReader* reader) {
+static int ReadPathPoint(unsigned int id, unsigned int size, const char* data, SequenceReader* reader) {
     struct PointChunk {
         float mPosition[3];  // +0x00
-        float mUnk0C;        // +0x0C
+        float mRotY;         // +0x0C
     };
 
     PointChunk chunk;
@@ -498,13 +498,13 @@ static int fn_8057B0D8(unsigned int id, unsigned int size, const char* data, Seq
     point.mPosition.x = chunk.mPosition[0];
     point.mPosition.y = chunk.mPosition[1];
     point.mPosition.z = chunk.mPosition[2];
-    point.mRotY = chunk.mUnk0C;
+    point.mRotY = chunk.mRotY;
     s_Reader->mPath->AddPoint(point);
     return sizeof(chunk);
 }
 
 // ACID: number of an actor.
-static int fn_8057B4A4(unsigned int id, unsigned int size, const char* data, SequenceReader* reader) {
+static int ReadActorId(unsigned int id, unsigned int size, const char* data, SequenceReader* reader) {
     Event::Sequence* sequence = s_Reader->mSequence;
     int number;
     memcpy(&number, data, sizeof(number));
@@ -517,7 +517,7 @@ static int fn_8057B4A4(unsigned int id, unsigned int size, const char* data, Seq
 }
 
 // ACNA: name of the actor.
-static int fn_8057BAC0(unsigned int id, unsigned int size, const char* data, SequenceReader* reader) {
+static int ReadActorName(unsigned int id, unsigned int size, const char* data, SequenceReader* reader) {
     if (s_Reader->mActor != 0) {
         s_Reader->mActor->SetName(data);
     }
@@ -525,7 +525,7 @@ static int fn_8057BAC0(unsigned int id, unsigned int size, const char* data, Seq
 }
 
 // STID: number of a sound.
-static int fn_8057BC0C(unsigned int id, unsigned int size, const char* data, SequenceReader* reader) {
+static int ReadSoundId(unsigned int id, unsigned int size, const char* data, SequenceReader* reader) {
     Event::Sequence* sequence = s_Reader->mSequence;
     int number;
     memcpy(&number, data, sizeof(number));
@@ -538,7 +538,7 @@ static int fn_8057BC0C(unsigned int id, unsigned int size, const char* data, Seq
 }
 
 // STNA: name of the sound.
-static int fn_8057C238(unsigned int id, unsigned int size, const char* data, SequenceReader* reader) {
+static int ReadSoundName(unsigned int id, unsigned int size, const char* data, SequenceReader* reader) {
     if (s_Reader->mSound != 0) {
         s_Reader->mSound->SetName(data);
     }
@@ -546,7 +546,7 @@ static int fn_8057C238(unsigned int id, unsigned int size, const char* data, Seq
 }
 
 // CURV: number of a curve.
-static int fn_8057C384(unsigned int id, unsigned int size, const char* data, SequenceReader* reader) {
+static int ReadCurve(unsigned int id, unsigned int size, const char* data, SequenceReader* reader) {
     int number;
     memcpy(&number, data, sizeof(number));
     Event::Sequence* sequence = s_Reader->mSequence;
@@ -557,7 +557,7 @@ static int fn_8057C384(unsigned int id, unsigned int size, const char* data, Seq
 }
 
 // CVPT: a point of the curve.
-static int fn_8057C478(unsigned int id, unsigned int size, const char* data, SequenceReader* reader) {
+static int ReadCurvePoint(unsigned int id, unsigned int size, const char* data, SequenceReader* reader) {
     struct CurvePointChunk {
         float mX;  // +0x00
         float mY;  // +0x04
@@ -574,13 +574,13 @@ static int fn_8057C478(unsigned int id, unsigned int size, const char* data, Seq
 }
 
 // CUT: a cut.
-static int fn_8057CCF0(unsigned int id, unsigned int size, const char* data, SequenceReader* reader) {
+static int ReadCut(unsigned int id, unsigned int size, const char* data, SequenceReader* reader) {
     struct CutChunk {
         int mId;               // +0x00
         unsigned int mFlags;   // +0x04
-        int mUnk08;            // +0x08
+        int mNextCut;          // +0x08
         int mUnk0C;            // +0x0C
-        int mUnk10;            // +0x10
+        int mLength;           // +0x10
     };
 
     Event::Cut* cut = s_Reader->mSequence->AddCut();
@@ -595,41 +595,41 @@ static int fn_8057CCF0(unsigned int id, unsigned int size, const char* data, Seq
     cut->mId = chunk.mId;
     cut->mSkip = chunk.mFlags & 0xF;
     cut->mCinematic = chunk.mFlags & 0x10;
-    cut->mNextCut = chunk.mUnk08;
-    cut->mLength = chunk.mUnk10;
+    cut->mNextCut = chunk.mNextCut;
+    cut->mLength = chunk.mLength;
     return sizeof(chunk);
 }
 
 // CUFA: fades of the cut.
-static int fn_8057CDA8(unsigned int id, unsigned int size, const char* data, SequenceReader* reader) {
+static int ReadCutFades(unsigned int id, unsigned int size, const char* data, SequenceReader* reader) {
     struct CutFadeChunk {
-        short mUnk00;  // +0x00
-        short mUnk02;  // +0x02
-        short mUnk04;  // +0x04
-        short mUnk06;  // +0x06
+        short mInEffect;     // +0x00
+        short mInDuration;   // +0x02
+        short mOutEffect;    // +0x04
+        short mOutDuration;  // +0x06
     };
 
     Event::Cut* cut = s_Reader->mCut;
     CutFadeChunk chunk;
     memcpy(&chunk, data, sizeof(chunk));
-    cut->mInEffect = chunk.mUnk00;
-    cut->mInDuration = chunk.mUnk02;
-    cut->mOutEffect = chunk.mUnk04;
-    cut->mOutDuration = chunk.mUnk06;
+    cut->mInEffect = chunk.mInEffect;
+    cut->mInDuration = chunk.mInDuration;
+    cut->mOutEffect = chunk.mOutEffect;
+    cut->mOutDuration = chunk.mOutDuration;
     return sizeof(chunk);
 }
 
 // CUNA: name of the cut.
-static int fn_8057CE08(unsigned int id, unsigned int size, const char* data, SequenceReader* reader) {
+static int ReadCutName(unsigned int id, unsigned int size, const char* data, SequenceReader* reader) {
     s_Reader->mCut->SetName(data);
     return size;
 }
 
 // LABE: a label.
-static int fn_8057CED0(unsigned int id, unsigned int size, const char* data, SequenceReader* reader) {
+static int ReadLabel(unsigned int id, unsigned int size, const char* data, SequenceReader* reader) {
     struct LabelChunk {
         int mId;     // +0x00
-        int mUnk04;  // +0x04
+        int mFrame;  // +0x04
     };
 
     LabelChunk chunk;
@@ -639,20 +639,20 @@ static int fn_8057CED0(unsigned int id, unsigned int size, const char* data, Seq
     s_Reader->mChannel = 0;
     s_Reader->mAction = 0;
     s_Reader->mParam = 0;
-    label->mFrame = chunk.mUnk04;
+    label->mFrame = chunk.mFrame;
     return sizeof(chunk);
 }
 
 // LANA: name of the label.
-static int fn_8057CF3C(unsigned int id, unsigned int size, const char* data, SequenceReader* reader) {
+static int ReadLabelName(unsigned int id, unsigned int size, const char* data, SequenceReader* reader) {
     s_Reader->mLabel->SetName(data);
     return size;
 }
 
 // SECT: a section.
-static int fn_8057D004(unsigned int id, unsigned int size, const char* data, SequenceReader* reader) {
+static int ReadSection(unsigned int id, unsigned int size, const char* data, SequenceReader* reader) {
     struct SectionChunk {
-        int mUnk00;   // +0x00
+        int mId;      // +0x00
         short mType;  // +0x04
     };
 
@@ -663,19 +663,19 @@ static int fn_8057D004(unsigned int id, unsigned int size, const char* data, Seq
     s_Reader->mChannel = 0;
     s_Reader->mAction = 0;
     s_Reader->mParam = 0;
-    section->mId = chunk.mUnk00;
+    section->mId = chunk.mId;
     section->mType = chunk.mType;
     return sizeof(chunk);
 }
 
 // SCNA: name of the section.
-static int fn_8057D078(unsigned int id, unsigned int size, const char* data, SequenceReader* reader) {
+static int ReadSectionName(unsigned int id, unsigned int size, const char* data, SequenceReader* reader) {
     s_Reader->mSection->SetName(data);
     return size;
 }
 
 // CHAN: a channel.
-static int fn_8057D140(unsigned int id, unsigned int size, const char* data, SequenceReader* reader) {
+static int ReadChannel(unsigned int id, unsigned int size, const char* data, SequenceReader* reader) {
     struct ChannelChunk {
         short mType;   // +0x00
         short mUnk02;  // +0x02
@@ -692,13 +692,13 @@ static int fn_8057D140(unsigned int id, unsigned int size, const char* data, Seq
 }
 
 // CHNA: name of the channel.
-static int fn_8057D1B8(unsigned int id, unsigned int size, const char* data, SequenceReader* reader) {
+static int ReadChannelName(unsigned int id, unsigned int size, const char* data, SequenceReader* reader) {
     s_Reader->mChannel->SetName(data);
     return size;
 }
 
 // ACTI, ACT2: an action.
-static int fn_8057D280(unsigned int id, unsigned int size, const char* data, SequenceReader* reader) {
+static int ReadAction(unsigned int id, unsigned int size, const char* data, SequenceReader* reader) {
     struct ActionChunk {
         short mStartFrame;  // +0x00
         short mFadeIn;      // +0x02
@@ -736,13 +736,13 @@ static int fn_8057D280(unsigned int id, unsigned int size, const char* data, Seq
 }
 
 // ATNA: name of the action.
-static int fn_8057D354(unsigned int id, unsigned int size, const char* data, SequenceReader* reader) {
+static int ReadActionName(unsigned int id, unsigned int size, const char* data, SequenceReader* reader) {
     s_Reader->mAction->SetName(data);
     return size;
 }
 
 // PARA: a parameter of the action.
-static int fn_8057D41C(unsigned int id, unsigned int size, const char* data, SequenceReader* reader) {
+static int ReadParam(unsigned int id, unsigned int size, const char* data, SequenceReader* reader) {
     struct ParamChunk {
         unsigned int mId;  // +0x00
         int mValue;        // +0x04
@@ -767,7 +767,7 @@ static int fn_8057D41C(unsigned int id, unsigned int size, const char* data, Seq
 }
 
 // PAST: a parameter that names a motion.
-static int fn_8057D518(unsigned int id, unsigned int size, const char* data, SequenceReader* reader) {
+static int ReadMotionParam(unsigned int id, unsigned int size, const char* data, SequenceReader* reader) {
     Event::Action* action = s_Reader->mAction;
     unsigned int paramId;
     memcpy(&paramId, data, sizeof(paramId));
@@ -781,7 +781,7 @@ static int fn_8057D518(unsigned int id, unsigned int size, const char* data, Seq
 }
 
 // FORC: a key of the curve of the action.
-static int fn_8057D59C(unsigned int id, unsigned int size, const char* data, SequenceReader* reader) {
+static int ReadForcePoint(unsigned int id, unsigned int size, const char* data, SequenceReader* reader) {
     struct ForceChunk {
         float mRate;   // +0x00
         float mForce;  // +0x04
@@ -832,7 +832,7 @@ void Sequence::CreateFromBinary(const char* name, unsigned long direct) {
     mReadAtOnce = direct;
     if (mReadAtOnce == 1) {
         mFileBuffer = atn::FileReadBuffer(name, mFileSize, false);
-        if (fn_8057D8C4()) {
+        if (CreateFromFileData()) {
             mState = 4;
         } else {
             mState = 0;
@@ -845,7 +845,7 @@ void Sequence::CreateFromBinary(const char* name, unsigned long direct) {
     }
 }
 
-bool Sequence::fn_8057D8C4() {
+bool Sequence::CreateFromFileData() {
     if (GetFileSize() == 0) {
         return false;
     }
@@ -857,7 +857,7 @@ bool Sequence::fn_8057D8C4() {
     ReadChunks(GetFileData(), GetFileSize(), s_Reader);
     delete s_Reader;
     s_Reader = 0;
-    fn_8057666C(this);
+    ConvertOldActions(this);
     return true;
 }
 

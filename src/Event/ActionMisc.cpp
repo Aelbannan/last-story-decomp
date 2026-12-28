@@ -279,7 +279,7 @@ int ActionCheck::Update(Action* action) {
         segment.mEnd.Normalize();
         segment.mEnd *= 800.0f;
         segment.mEnd += segment.mStart;
-        if (!atn::IsOverlap(segment, sphere) && Manager::s_Instance->mUnk2448 == 0) {
+        if (!atn::IsOverlap(segment, sphere) && Manager::s_Instance->mForceInput == 0) {
             break;
         }
         Manager::s_Instance->mIsTargetSeen = 1;
@@ -322,11 +322,11 @@ int ActionCheck::Update(Action* action) {
         }
         Action::CheckState state = action->mWork.mCheck;
         if (type == 0) {
-            if (atn::Pad::instance_->Press(atn::Pad::PORT_0, key) != 0 || Manager::s_Instance->mUnk2448 != 0) {
+            if (atn::Pad::instance_->Press(atn::Pad::PORT_0, key) != 0 || Manager::s_Instance->mForceInput != 0) {
                 state.mCount++;
             }
         } else if (type == 1) {
-            if (atn::Pad::instance_->Press(atn::Pad::PORT_0, key) != 0 || Manager::s_Instance->mUnk2448 != 0) {
+            if (atn::Pad::instance_->Press(atn::Pad::PORT_0, key) != 0 || Manager::s_Instance->mForceInput != 0) {
                 state.mCount++;
             } else {
                 state.mFrame++;
@@ -335,11 +335,11 @@ int ActionCheck::Update(Action* action) {
                 state.mCount = state.mFrame = 0;
             }
         } else if (type == 2) {
-            if (atn::Pad::instance_->Release(atn::Pad::PORT_0, key) != 0 || Manager::s_Instance->mUnk2448 != 0) {
+            if (atn::Pad::instance_->Release(atn::Pad::PORT_0, key) != 0 || Manager::s_Instance->mForceInput != 0) {
                 state.mCount++;
             }
         } else if (type == 3) {
-            if (atn::Pad::instance_->Release(atn::Pad::PORT_0, key) != 0 || Manager::s_Instance->mUnk2448 != 0) {
+            if (atn::Pad::instance_->Release(atn::Pad::PORT_0, key) != 0 || Manager::s_Instance->mForceInput != 0) {
                 state.mCount++;
             } else {
                 state.mFrame++;
@@ -348,7 +348,7 @@ int ActionCheck::Update(Action* action) {
                 state.mCount = state.mFrame = 0;
             }
         } else if (type == 4) {
-            if (atn::Pad::instance_->On(atn::Pad::PORT_0, key) != 0 || Manager::s_Instance->mUnk2448 != 0) {
+            if (atn::Pad::instance_->On(atn::Pad::PORT_0, key) != 0 || Manager::s_Instance->mForceInput != 0) {
                 state.mFrame++;
             } else {
                 state.mFrame = 0;
@@ -393,7 +393,7 @@ int ActionCheck::Update(Action* action) {
                     state.mSide = side == 1;
                 }
             }
-            if (isTurned || Manager::s_Instance->mUnk2448 != 0) {
+            if (isTurned || Manager::s_Instance->mForceInput != 0) {
                 state.mCount++;
             } else {
                 state.mFrame++;
@@ -767,7 +767,7 @@ int ActionVoicePlay::Notify(Action* action, int mode) {
         int keep = action->GetParamInt(10);
         int lipSync = action->GetParamInt(11);
         if (GameVoice::instance_->fn_803EB2A4(name->GetName().c_str()) == 0) {
-            Manager::s_Instance->fn_80489A2C();
+            Manager::s_Instance->CancelPreloadedVoice();
         }
         if (Config::instance_->mVoiceLimitLevel >= 3) {
             volume = 0.0f;
@@ -985,8 +985,8 @@ int ActionAmbientLight::Notify(Action* action, int mode) {
     return 0;
 }
 
-// Position of an actor or one of its nodes with an offset, seen from above.
-atn::Vector2 ActionCloudMap::fn_80560FEC(Action* action) {
+// Position of an actor or one of its nodes with an offset, seen from above. The name is descriptive.
+atn::Vector2 ActionCloudMap::GetCenter(Action* action) {
     Sequence* sequence = action->GetSequence();
     int id = action->GetParamInt(0);
     int nodeId = action->GetParamInt(1);
@@ -1014,7 +1014,7 @@ atn::Vector2 ActionCloudMap::fn_80560FEC(Action* action) {
 
 int ActionCloudMap::Update(Action* action) {
     float scale = action->GetParamFloat(5);
-    atn::Vector2 position = fn_80560FEC(action);
+    atn::Vector2 position = GetCenter(action);
     atn::Vector2 size(scale, scale);
     Manager::s_Instance->UpdateCloudMap(size, position);
     return 0;
@@ -1024,7 +1024,7 @@ int ActionCloudMap::Notify(Action* action, int mode) {
     switch (mode) {
     case MODE_START: {
         float scale = action->GetParamFloat(5);
-        atn::Vector2 position = fn_80560FEC(action);
+        atn::Vector2 position = GetCenter(action);
         atn::Vector2 size(scale, scale);
         float rate = action->mFadeIn > 0 ? 1.0f / action->mFadeIn : 1.0f;
         size.x *= rate;
@@ -1037,7 +1037,7 @@ int ActionCloudMap::Notify(Action* action, int mode) {
     case MODE_FADE_OUT:
         if (action->mFadeOut > 0) {
             float scale = action->GetParamFloat(5);
-            atn::Vector2 position = fn_80560FEC(action);
+            atn::Vector2 position = GetCenter(action);
             atn::Vector2 size(scale, scale);
             float rate = action->mFadeOut > 0 ? 1.0f / action->mFadeOut : 1.0f;
             Manager::s_Instance->SetCloudMapFadeIn(0);
@@ -1246,7 +1246,7 @@ static atn::Vector4 sColorMatrices[12][4] = {
      atn::Vector4(0.0f, 0.0f, 2.0f, 0.0f), atn::Vector4((1.0f - 2.0f) / 2.0f, (1.0f - 2.0f) / 2.0f, (1.0f - 2.0f) / 2.0f, 0.0f)},
 };
 
-void ActionColorMatrix::fn_80561B54(MapArea* area, void* param) {
+void ActionColorMatrix::SetAreaColorMatrix(MapArea* area, void* param) {
     area->mScene.GetColorMatrix() = *(const atn::RenderConfig::ColorMatrix*)param;
 }
 
@@ -1287,7 +1287,7 @@ int ActionColorMatrix::Update(Action* action) {
         param.mRow[i].w = atn::Blend(param.mRow[i].w, last.mRow[i].w, rate);
     }
     atn::RenderManager::instance_->GetMainScene()->ChangeColorMatrix(param);
-    MapManager::instance_->ForEachArea(boost::bind(&ActionColorMatrix::fn_80561B54, this, _1, _2), &param);
+    MapManager::instance_->ForEachArea(boost::bind(&ActionColorMatrix::SetAreaColorMatrix, this, _1, _2), &param);
     return 0;
 }
 
@@ -1355,7 +1355,7 @@ int ActionLocatorHide::Notify(Action* action, int mode) {
     return 0;
 }
 
-void ActionMapReflect::fn_805628BC(MapArea* area, const void* action) {
+void ActionMapReflect::SetAreaReflect(MapArea* area, const void* action) {
     area->mScene.mReflect = ((const Action*)action)->GetParamInt(0);
 }
 
@@ -1363,7 +1363,7 @@ int ActionMapReflect::Notify(Action* action, int mode) {
     if (mode == MODE_START) {
         atn::Scene* scene = atn::RenderManager::instance_->GetMainScene();
         scene->mReflect = action->GetParamInt(0);
-        MapManager::instance_->ForEachArea(boost::bind(&ActionMapReflect::fn_805628BC, this, _1, _2), action);
+        MapManager::instance_->ForEachArea(boost::bind(&ActionMapReflect::SetAreaReflect, this, _1, _2), action);
     }
     return 0;
 }
@@ -1454,7 +1454,7 @@ int ActionDialogText::Notify(Action* action, int mode) {
                     line = fn_800DC3C8(0, L"\n", &next);
                     number++;
                 }
-                if (Manager::s_Instance->mUnk2390 != 0) {
+                if (Manager::s_Instance->mDialogCutSkipped != 0) {
                     atn::TextAnimation::instance_->ShowAll();
                 }
             }

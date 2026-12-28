@@ -152,24 +152,24 @@ void PoseData::release() {
         mPose->Release();
         delete mPose;
         mPose = 0;
-        delete mField1C;
-        mField1C = 0;
+        delete mElements;
+        mElements = 0;
     }
 }
 
 int PoseData::check() const {
-    if (mField1C != 0) {
+    if (mElements != 0) {
         return 1;
     }
     return mPose->IsLoading() == 0;
 }
 
-void PoseData::fn_80204230() {
-    if (mField1C == 0) {
-        mField1C = new (MEMORY_TAG_4, "", "", 0) atn::SimpleVector<Actor::NodeVar>;
+void PoseData::CreateElements() {
+    if (mElements == 0) {
+        mElements = new (MEMORY_TAG_4, "", "", 0) atn::SimpleVector<Actor::NodeVar>;
         atn::ModelNodeVariationList list;
         list.fn_8008A00C(mPose->GetBuffer(), mPose->GetSize());
-        *mField1C = list.GetVariations();
+        *mElements = list.GetVariations();
     }
 }
 

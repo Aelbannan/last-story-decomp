@@ -101,10 +101,10 @@ static int GetFreeMemory() {
 
 Sequence::Sequence(atn::Task* parent)
     : atn::Task(parent), mType(0), mWaitMode(0), mStartCut(0), mOrientation(0.0f), mId(-1), mState(STATE_CREATED),
-      mFrame(0.0f), mLastFrame(0.0f), mCurrentCutIndex(0), mLastCutIndex(-1), mUnk1A8(0), mNotifyFlag(0),
+      mFrame(0.0f), mLastFrame(0.0f), mCurrentCutIndex(0), mLastCutIndex(-1), mMaxLabelId(0), mNotifyFlag(0),
       mCurrentActor(0), mWaitingAction(0), mFileSize(0), mFileBuffer(0), mMessageWindow(0), mDialog(0), mUnk28C(0),
       mUnk290(0) {
-    mUnk98 = 0;
+    mSequenceFlags = 0;
     SetEmptyHands(1);
     SetCustomFov(1);
     SetBgm(0);
@@ -325,7 +325,7 @@ void Sequence::UpdateState() {
     case STATE_LOADING_XML:
     case STATE_LOADING_BIN:
         if (!mFile.IsLoading()) {
-            fn_8057D8C4();
+            CreateFromFileData();
             FreeFile();
             MarkUnusedActors();
             mState = STATE_LOADED;
@@ -600,7 +600,7 @@ int Sequence::IsPrepareComplete() {
     int memory = mFreeMemory - GetFreeMemory();
     mMem = memory != 0 ? memory : mMem;
     for (int i = 0; i < mPoses.GetCount(); i++) {
-        mPoses[i].fn_80204230();
+        mPoses[i].CreateElements();
     }
     return !Manager::s_Instance->IsStaffRollLoading();
 }
@@ -790,7 +790,7 @@ void Sequence::JumpToCut(int cut, int frame) {
     mTransition.mFrame = frame;
 }
 
-void Sequence::fn_80541538(int cut, int frame) {
+void Sequence::SkipToFrame(int cut, int frame) {
     mTransition.mType = 2;
     mTransition.mCut = cut;
     mTransition.mFrame = frame;
@@ -951,7 +951,7 @@ void Sequence::MarkUnusedActors() {
 }
 
 void Sequence::AddCurve(int id, const BezierCurve& curve) {
-    Unk184 entry;
+    CurveEntry entry;
     std::vector<atn::Vector3> points;
     for (int i = 0; i < curve.GetCount(); i++) {
         points.push_back(curve.GetPoint(i));
