@@ -2252,12 +2252,20 @@ void GameEventScript::Draw() {
     }
 }
 
-// 0x8039BDB4
+// 0x8039BDB4. Reads the head of the file number by number. The two numbers that are not used are an inference: Query, which
+// has this function inlined, is exact only if there are five statements more here than the generated code shows, and one read
+// and one step for each of the three numbers of ScriptFile give that count. The names of these two are descriptive.
 void GameEventScript::fn_8039BDB4(int index, const ScriptFile* file, unsigned int size) {
-    int count = file->mCount;
+    const char* data = (const char*)file;
+    int version = *(const int*)data;
+    data += sizeof(int);
+    int count = *(const int*)data;
+    data += sizeof(int);
+    int reserved = *(const int*)data;
+    data += sizeof(int);
     mUnk64[index] = file;
     mPageCount += count;
-    mUnk70[index] = file->mIdAddresses;
+    mUnk70[index] = (const IdAddress*)data;
     for (int i = 0; i < count; i++) {
         int id = mUnk70[index][i].mId + index * PAGE_ID_FILE;
         mAddresses[id] = mUnk70[index][i].mAddress;

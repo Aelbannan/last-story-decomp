@@ -28,8 +28,8 @@ public:
         }
 
         void Start(const T& end, float duration, float speed = 1.0f) {
-            mDuration = duration;
             mTime = 0.0f;
+            mDuration = duration;
             mSpeed = speed;
             mActive = true;
             mStart = mValue;
@@ -61,7 +61,9 @@ public:
                     mValue = mStart;
                     mTime = 0.0f;
                 } else if (mTime < mDuration) {
-                    Interpolate();
+                    T value = T((mTime / mDuration) * (mEnd - mStart)) + mStart;
+                    mMove = value - mValue;
+                    mValue = value;
                 } else {
                     Finish();
                 }
@@ -69,20 +71,14 @@ public:
                 if (mTime < 0.0f) {
                     Finish();
                 } else if (mTime < mDuration) {
-                    Interpolate();
+                    T value = T((mTime / mDuration) * (mEnd - mStart)) + mStart;
+                    mMove = value - mValue;
+                    mValue = value;
                 } else {
                     mValue = mEnd;
                     mTime = mDuration;
                 }
             }
-        }
-
-        void Interpolate() {
-            T offset;
-            offset = (mTime / mDuration) * (mEnd - mStart);
-            T value = mStart + offset;
-            mMove = value - mValue;
-            mValue = value;
         }
 
         float mTime;      // +0x00
@@ -123,14 +119,6 @@ public:
             playing = true;
         }
         return playing;
-    }
-
-    // The calls of Update in 0x805A2510. The name is descriptive.
-    void UpdateInterpolators() {
-        mPosition.Update();
-        mUnk90.Update();
-        mUnkD0.Update();
-        mUnkB0.Update();
     }
 
     int GetFadeFrame() const {

@@ -94,7 +94,10 @@ void SongManager::LoopExecute() {
         return;
     }
 
-    UpdateInterpolators();
+    mPosition.Update();
+    mUnk90.Update();
+    mUnkD0.Update();
+    mUnkB0.Update();
 
     if (mBgm->mUnk08.fn_803FADF4()) {
         mBgm->mUnk08.SetPosition(mPosition.mValue);
@@ -201,19 +204,23 @@ void SongManager::fn_805A32CC(int value) {
 }
 
 void SongManager::fn_805A344C(const atn::Vector3& position) {
-    mPosition.Start(position, GetFadeFrame());
+    float speed = 1.0f;
+    mPosition.Start(position, GetFadeFrame(), speed);
 }
 
 void SongManager::fn_805A3590(float value) {
-    mUnk90.Start(value, GetFadeFrame());
+    float frame = GetFadeFrame();
+    mUnk90.Start(value, frame);
 }
 
 void SongManager::fn_805A3664(float value) {
-    mUnkB0.Start(value, GetFadeFrame());
+    float frame = GetFadeFrame();
+    mUnkB0.Start(value, frame);
 }
 
 void SongManager::fn_805A3738(float value) {
-    mUnkD0.Start(value, GetFadeFrame());
+    float frame = GetFadeFrame();
+    mUnkD0.Start(value, frame);
 }
 
 void SongManager::fn_805A380C(int value) {

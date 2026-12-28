@@ -17,25 +17,32 @@ void fn_80699020(Md5Context* context, u8* digest);
 
 #define F1(b, c, d) (((b) & (c)) | (~(b) & (d)))
 #define F2(b, c, d) ((b) ^ (c) ^ (d))
-#define F3(b, c, d) (((b) & ((c) | (d))) | ((c) & (d)))
+#define F3(b, c, d) (((b) & (c)) | ((b) & (d)) | ((c) & (d)))
 
-#define STEP(f, k, a, b, c, d, e, i)            \
-    e = (w[i] + f(b, c, d)) + (ROTL(a, 5) + (e + k)); \
-    b = ROTL(b, 30)
+#define STEP(func, k)        \
+    f = func(b, c, d);       \
+    temp = ROTL(a, 5);       \
+    temp += f + e + k + *p++; \
+    e = d;                   \
+    d = c;                   \
+    c = ROTL(b, 30);         \
+    b = a;                   \
+    a = temp
 
-#define STEP5(f, k, i)                   \
-    STEP(f, k, a, b, c, d, e, i);        \
-    STEP(f, k, e, a, b, c, d, (i) + 1);  \
-    STEP(f, k, d, e, a, b, c, (i) + 2);  \
-    STEP(f, k, c, d, e, a, b, (i) + 3);  \
-    STEP(f, k, b, c, d, e, a, (i) + 4)
+#define STEP5(func, k) \
+    STEP(func, k);     \
+    STEP(func, k);     \
+    STEP(func, k);     \
+    STEP(func, k);     \
+    STEP(func, k)
 
-#define STEP20(f, k, i)      \
-    STEP5(f, k, i);          \
-    STEP5(f, k, (i) + 5);    \
-    STEP5(f, k, (i) + 10);   \
-    STEP5(f, k, (i) + 15)
+#define STEP20(func, k) \
+    STEP5(func, k);     \
+    STEP5(func, k);     \
+    STEP5(func, k);     \
+    STEP5(func, k)
 
+// SHA-1
 void fn_806AA7E0(u32* digest, const u8* data, int length) {
     u8 tail[BLOCK_SIZE * 2];
     u32 w[80];
@@ -44,42 +51,44 @@ void fn_806AA7E0(u32* digest, const u8* data, int length) {
     u32 h2 = 0x98BADCFE;
     u32 h3 = 0x10325476;
     u32 h4 = 0xC3D2E1F0;
-    u32 a, b, c, d, e, temp;
+    u32 a, b, c, d, e, f, temp;
     const u32* block;
-    int remain;
-    int pos;
+    u32* p;
+    int rest;
     int i;
 
     // the end of the message with its padding and its length in bits
-    pos = length & (BLOCK_SIZE - 1);
-    if (pos > 0) {
-        memcpy(tail, data + (length - pos), pos);
+    rest = length & (BLOCK_SIZE - 1);
+    if (rest > 0) {
+        memcpy(tail, data + (length - rest), rest);
     }
-    tail[pos++] = 0x80;
-    if (pos <= 56) {
-        memset(tail + pos, 0, 56 - pos);
-        pos = 56;
+    tail[rest++] = 0x80;
+    if (rest <= 56) {
+        memset(tail + rest, 0, 56 - rest);
+        rest = 56;
     } else {
-        memset(tail + pos, 0, 120 - pos);
-        pos = 120;
+        memset(tail + rest, 0, 120 - rest);
+        rest = 120;
     }
-    tail[pos++] = 0;
-    tail[pos++] = 0;
-    tail[pos++] = 0;
-    tail[pos++] = 0;
-    tail[pos++] = (length >> 21) & 0xFF;
-    tail[pos++] = (length >> 13) & 0xFF;
-    tail[pos++] = (length >> 5) & 0xFF;
-    tail[pos++] = (u8)(length << 3);
+    tail[rest++] = 0;
+    tail[rest++] = 0;
+    tail[rest++] = 0;
+    tail[rest++] = 0;
+    tail[rest++] = (length >> 21) & 0xFF;
+    tail[rest++] = (length >> 13) & 0xFF;
+    tail[rest++] = (length >> 5) & 0xFF;
+    tail[rest++] = (u8)(length << 3);
 
+    // from here on the bytes of the whole message that are still to do,
     // one less than a multiple of the block size if the end is one block only
-    remain = ((length + 8) | (BLOCK_SIZE - 1)) + 1;
-    if (pos == BLOCK_SIZE) {
-        remain--;
+    if (rest == BLOCK_SIZE) {
+        rest = (length + 8) | (BLOCK_SIZE - 1);
+    } else {
+        rest = ((length + 8) | (BLOCK_SIZE - 1)) + 1;
     }
 
-    while (remain > 0) {
-        switch (remain) {
+    while (rest > 0) {
+        switch (rest) {
             case BLOCK_SIZE - 1:
                 block = (const u32*)tail;
                 break;
@@ -95,12 +104,13 @@ void fn_806AA7E0(u32* digest, const u8* data, int length) {
                 break;
         }
 
+        p = w;
         for (i = 0; i < 16; i++) {
-            w[i] = block[i];
+            *p++ = *block++;
         }
         for (i = 16; i < 80; i++) {
-            temp = w[i - 3] ^ w[i - 8] ^ w[i - 14] ^ w[i - 16];
-            w[i] = ROTL(temp, 1);
+            u32 word = p[-3] ^ p[-8] ^ p[-14] ^ p[-16];
+            *p++ = ROTL(word, 1);
         }
 
         a = h0;
@@ -108,17 +118,18 @@ void fn_806AA7E0(u32* digest, const u8* data, int length) {
         c = h2;
         d = h3;
         e = h4;
-        STEP20(F1, 0x5A827999, 0);
-        STEP20(F2, 0x6ED9EBA1, 20);
-        STEP20(F3, 0x8F1BBCDC, 40);
-        STEP20(F2, 0xCA62C1D6, 60);
+        p = w;
+        STEP20(F1, 0x5A827999);
+        STEP20(F2, 0x6ED9EBA1);
+        STEP20(F3, 0x8F1BBCDC);
+        STEP20(F2, 0xCA62C1D6);
 
         h0 += a;
         h1 += b;
         h2 += c;
         h3 += d;
         h4 += e;
-        remain -= BLOCK_SIZE;
+        rest -= BLOCK_SIZE;
     }
 
     digest[0] = h0;

@@ -5633,66 +5633,66 @@ void GameUI::fn_803E6890(CharaTask* chara, const db::SkillBase* skill) {
     if (mDiffuseParams.size() == 0) {
         isFirst = 1;
     }
-    int type = -1;
+    DiffuseParam param(-1, chara, skill);
     if (chara == 0 || chara->mType == 2) {
         if (skill->mId == 138) {
-            type = 10;
+            param.mType = 10;
         }
     } else {
         switch (skill->mId) {
         case 130:
         case 136:
-            type = 0;
+            param.mType = 0;
             break;
         case 131:
         case 143:
-            type = 1;
+            param.mType = 1;
             break;
         case 133:
         case 137:
-            type = 2;
+            param.mType = 2;
             break;
         case 134:
         case 144:
-            type = 3;
+            param.mType = 3;
             break;
         case 153:
         case 157:
-            type = 4;
+            param.mType = 4;
             break;
         case 154:
         case 161:
         case 20433:
         case 20434:
-            type = 5;
+            param.mType = 5;
             break;
         case 150:
         case 156:
-            type = 6;
+            param.mType = 6;
             break;
         case 151:
         case 160:
         case 20426:
         case 20427:
-            type = 7;
+            param.mType = 7;
             break;
         case 12:
-            type = 8;
+            param.mType = 8;
             break;
         case 19:
-            type = 9;
+            param.mType = 9;
             break;
         }
     }
-    if (type < 0) {
+    if (param.mType < 0) {
         return;
     }
     for (unsigned int i = 0; i < mDiffuseParams.size(); i++) {
-        if (type == mDiffuseParams[i].mType) {
+        if (param.mType == mDiffuseParams[i].mType) {
             return;
         }
     }
-    mDiffuseParams.push_back(DiffuseParam(type, chara, skill));
+    mDiffuseParams.push_back(param);
     if (isFirst && mCircleBreak != 0) {
         mCircleBreak->SetTimer(0.0f);
         atn::SE::Play(sSoundNames[10], 1.0f, 0, -1);

@@ -402,15 +402,14 @@ BOOLEAN SDP_DeleteAttribute(UINT32 handle, UINT16 attr_id)
 
                     p_rec->num_attributes--;
 
-                    for (; xx < p_rec->num_attributes; xx++, p_attr++)
+                    for (yy = xx; yy < p_rec->num_attributes; yy++, p_attr++)
                     {
                         *p_attr = *(p_attr + 1);
                     }
 
                     if (len)
                     {
-                        xx = (UINT16)(p_rec->attr_data_end -
-                                      (UINT32)((pad_ptr + len) - p_rec->attr_data));
+                        xx = (p_rec->attr_data_end - ((pad_ptr + len) - &p_rec->attr_data[0]));
 
                         for (yy = 0; yy < xx; yy++, pad_ptr++)
                         {
