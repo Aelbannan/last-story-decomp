@@ -29,7 +29,6 @@ struct ClientTimeout : FuncMessagePayload {
     unsigned char mId;
 };
 
-static char sDebugFilter[] = "lw_debug = 1";
 static LoginResult sLoginResult;
 static unsigned char sIds[16];
 
@@ -469,7 +468,7 @@ int Manager::fn_8050A104() {
     mUnk026C = 0;
     mUnkC210 = 0;
     fn_806B3220(0, lbl_80791B00, &lbl_8087E160);
-    strcpy(mFilter, sDebugFilter);
+    ResetFilter();
     for (int i = 0; i < 8; i++) {
         UnkD8& condition = mUnk00D8[i];
         char text[0x80];
@@ -1261,36 +1260,37 @@ void SessionThread::fn_8050CF94() {
 int Manager::fn_8050CFCC() {
     for (;;) {
         bool next = false;
-        switch (lbl_8087F628->mThread.mCommand) {
+        switch (lbl_8087F628->GetNetThread()->GetCommand()) {
             case 1:
-                lbl_8087F628->mThread.mResult = lbl_8087F628->fn_80508DA0(static_cast<Callbacks*>(lbl_8087F628->mThread.mArg));
-                lbl_8087F628->mThread.mCommand = 11;
+                lbl_8087F628->mThread.mResult =
+                    lbl_8087F628->fn_80508DA0(static_cast<Callbacks*>(lbl_8087F628->GetNetThread()->mArg));
+                lbl_8087F628->GetNetThread()->mCommand = 11;
                 next = true;
                 break;
             case 2:
                 lbl_8087F628->mThread.mResult = lbl_8087F628->fn_80509F4C();
-                lbl_8087F628->mThread.mCommand = 11;
+                lbl_8087F628->GetNetThread()->mCommand = 11;
                 next = true;
                 break;
             case 3: {
-                LoginResult* result = static_cast<LoginResult*>(lbl_8087F628->mThread.mArg);
+                LoginResult* result = static_cast<LoginResult*>(lbl_8087F628->GetNetThread()->mArg);
                 lbl_8087F628->fn_8050AB5C(result->mError, result->mProfile);
-                lbl_8087F628->mThread.mCommand = 11;
+                lbl_8087F628->GetNetThread()->mCommand = 11;
                 break;
             }
             case 7:
                 lbl_8087F628->Disconnect();
-                lbl_8087F628->mThread.mCommand = 11;
+                lbl_8087F628->GetNetThread()->mCommand = 11;
                 next = true;
                 break;
             case 5: {
-                int result = fn_806B0260(lbl_8087F628->mUnk0260, 6, lbl_8087F628->mFilter, fn_8050B228, 0, fn_8050B674, 0,
-                                         fn_8050B760, 0, fn_8050B780, 0, 0);
+                int result = fn_806B0260(lbl_8087F628->GetUnk260(), 6, lbl_8087F628->mFilter, fn_8050B228, 0, fn_8050B674,
+                                         0, fn_8050B760, 0, fn_8050B780, 0, 0);
                 lbl_8087F628->mUnk01F8_6 = 1;
                 lbl_8087F628->mUnk01F8_7 = 0;
                 lbl_8087F628->mOffline = 0;
                 lbl_8087F628->mUnk01F8_15 = result;
-                lbl_8087F628->mThread.mCommand = 8;
+                lbl_8087F628->GetNetThread()->mCommand = 8;
                 next = true;
                 break;
             }
@@ -1306,16 +1306,16 @@ int Manager::fn_8050CFCC() {
                 lbl_8087F628->mUnk01F8_7 = 0;
                 lbl_8087F628->mOffline = 0;
                 lbl_8087F628->mUnk01F8_15 = result;
-                lbl_8087F628->mThread.mCommand = 8;
+                lbl_8087F628->GetNetThread()->mCommand = 8;
                 next = true;
                 break;
             }
             case 8:
-                if (lbl_8087F628->mThread.mCancel == 1) {
-                    lbl_8087F628->mThread.mCancel = 0;
-                    lbl_8087F628->mThread.mCommand = 11;
+                if (lbl_8087F628->GetNetThread()->mCancel == 1) {
+                    lbl_8087F628->GetNetThread()->mCancel = 0;
+                    lbl_8087F628->GetNetThread()->mCommand = 11;
                 } else if (lbl_8087F628->IsJoined() == 1) {
-                    lbl_8087F628->mThread.mCommand = 11;
+                    lbl_8087F628->GetNetThread()->mCommand = 11;
                 } else {
                     lbl_8087F628->mUnk00C0 = 1;
                     fn_806AFAA0();
@@ -1327,10 +1327,10 @@ int Manager::fn_8050CFCC() {
             case 12:
                 goto end;
             default:
-                lbl_8087F628->mThread.mCancel = 0;
-                lbl_8087F628->mThread.mIdle = 1;
-                OSSleepThread(&lbl_8087F628->mThread.mQueue);
-                lbl_8087F628->mThread.mIdle = 0;
+                lbl_8087F628->GetNetThread()->mCancel = 0;
+                lbl_8087F628->GetNetThread()->mIdle = 1;
+                OSSleepThread(&lbl_8087F628->GetNetThread()->mQueue);
+                lbl_8087F628->GetNetThread()->mIdle = 0;
                 next = true;
                 break;
         }
@@ -1340,7 +1340,7 @@ int Manager::fn_8050CFCC() {
     }
 
 end:
-    lbl_8087F628->mThread.mIdle = 1;
+    lbl_8087F628->GetNetThread()->mIdle = 1;
     return 0;
 }
 

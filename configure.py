@@ -702,7 +702,7 @@ config.libs.append({
         Object(NonMatching, "MP/Table.cpp"),
         Object(NonMatching, "atn/AnimEngine.cpp"),
         Object(Matching, "atn/net/Crypt.cpp"),
-        Object(NonMatching, "atn/net/Manager.cpp"),
+        Object(Matching, "atn/net/Manager.cpp"),
         Object(NonMatching, "MP/D2AMpMenu.cpp"),
         Object(Matching, "MP/D2AMpMenuCockpit.cpp"),
         Object(Matching, "MP/D2AMpMenuFriend.cpp"),

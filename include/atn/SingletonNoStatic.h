@@ -22,6 +22,9 @@ public:
         Create();
         return T::instance_;
     }
+    // 0x804D6684 for atn::net::Ranking: it stands among the instances of templates, not among the getters that are
+    // written in a class.
+    static T* GetInstance() { return T::instance_; }
     static void Delete() {
         if (T::instance_ != 0) {
             delete T::instance_;

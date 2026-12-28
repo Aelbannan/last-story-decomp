@@ -46,6 +46,14 @@ public:
     // Like the one of Vector3; the loop over the four floats at 0x8043F908 needs it.
     float& operator[](int index) { return (&x)[index]; }
 
+    // Like the one of Vector3; MP::fn_804D0164 is only inlined in 0x804FB678 with it, else it has too many statements.
+    void Set(float x_, float y_, float z_, float w_) {
+        x = x_;
+        y = y_;
+        z = z_;
+        w = w_;
+    }
+
     float x;  // +0x00
     float y;  // +0x04
     float z;  // +0x08

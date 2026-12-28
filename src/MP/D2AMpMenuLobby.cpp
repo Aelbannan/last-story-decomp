@@ -1154,7 +1154,7 @@ void D2AMpMenuLobby::fn_804C0F88() {
                     lbl_8087F580->fn_804A5D34(0, lbl_8087F86C->GetText(210), L"", L"");
                 } else {
                     wchar_t text[256] = {0};
-                    const ManagerMP::Player* host = lbl_8087F628->GetMember(lbl_8087F628->GetHostId());
+                    const atn::net::Manager::Player* host = lbl_8087F628->GetPlayer(lbl_8087F628->GetHostId());
                     if (host != 0) {
                         atn::swprintf(text, lbl_8087F86C->GetText(204), host->mName);
                         lbl_8087F580->fn_804A5D34(0, text, L"", L"");
@@ -1249,7 +1249,7 @@ void D2AMpMenuLobby::fn_804C1634() {
 
 // Fills the slots from the players.
 void D2AMpMenuLobby::fn_804C18A8() {
-    const ManagerMP::Player* host = lbl_8087F628->GetMember(lbl_8087F628->GetHostId());
+    const atn::net::Manager::Player* host = lbl_8087F628->GetPlayer(lbl_8087F628->GetHostId());
     wchar_t text[64] = {0};
     int mode = lbl_8087F59C->GetUnkC4();
 
@@ -1268,7 +1268,7 @@ void D2AMpMenuLobby::fn_804C18A8() {
             continue;
         }
         unsigned char id = lbl_8087F628->GetMemberId(i);
-        const ManagerMP::Player* member = lbl_8087F628->GetMember(id);
+        const atn::net::Manager::Player* member = lbl_8087F628->GetPlayer(id);
         PlayerInfo* player = lbl_8087F610->FindPlayer(id);
         // The original does not use the result.
         lbl_8087F610->mRankMarkTable.fn_805075C8(member != 0 ? member->mUnk30 : 0);

@@ -486,35 +486,25 @@ void PlayOtherVoice() {
     voice->fn_803E9608((rand() & 1) == 0 ? lbl_80759AF0 : lbl_80759B00, 1.0f, 0, 1);
 }
 
-// Clear color of the renderer.
-void fn_804D0304(atn::RenderConfig* config, const atn::Color& color) {
-    config->mClearColor = color;
-}
+void fn_804D0304(atn::RenderConfig* config, const atn::Color& color);
 
 // Colors of the menus, used while there is no GameTask.
-inline void fn_804D0164() {
+void fn_804D0164() {
     atn::RenderConfig::ColorMatrix matrix;
     matrix.mEnabled = 1;
-    matrix.mRow[0].x = 0.9f;
-    matrix.mRow[0].y = 0.1f;
-    matrix.mRow[0].z = 0.1f;
-    matrix.mRow[0].w = 0.0f;
-    matrix.mRow[1].x = 0.1f;
-    matrix.mRow[1].y = 0.9f;
-    matrix.mRow[1].z = 0.1f;
-    matrix.mRow[1].w = 0.0f;
-    matrix.mRow[2].x = 0.1f;
-    matrix.mRow[2].y = 0.1f;
-    matrix.mRow[2].z = 0.9f;
-    matrix.mRow[2].w = 0.0f;
-    matrix.mRow[3].x = 0.0f;
-    matrix.mRow[3].y = 0.0f;
-    matrix.mRow[3].z = 0.0f;
-    matrix.mRow[3].w = 0.0f;
+    matrix.mRow[0].Set(0.9f, 0.1f, 0.1f, 0.0f);
+    matrix.mRow[1].Set(0.1f, 0.9f, 0.1f, 0.0f);
+    matrix.mRow[2].Set(0.1f, 0.1f, 0.9f, 0.0f);
+    matrix.mRow[3].Set(0.0f, 0.0f, 0.0f, 0.0f);
     atn::RenderConfig::GetInstance()->SetColorMatrix(matrix);
     atn::RenderConfig::GetInstance()->mDof.mEnabled = 0;
     atn::RenderConfig::GetInstance()->mBloom.mEnabled = 0;
     fn_804D0304(atn::RenderConfig::GetInstance(), atn::Color(0.8627f, 0.8627f, 0.8627f, 1.0f));
+}
+
+// Clear color of the renderer.
+void fn_804D0304(atn::RenderConfig* config, const atn::Color& color) {
+    config->mClearColor = color;
 }
 
 #pragma pack(push, 1)
@@ -559,11 +549,11 @@ Manager2::Manager2(atn::Task* parent) : atn::Task(parent) {
     lbl_8087F628 = ManagerMP::CreateInstance();
     lbl_8087F62C = PacketPackMP::CreateInstance();
     if (lbl_8087F630 > 0) {
-        lbl_8087F628->SetUnkC218(lbl_8087F630);
+        ManagerMP::Instance()->SetUnkC218(lbl_8087F630);
     }
-    lbl_8087F628->SetInternet(!lbl_8087F630);
+    ManagerMP::Instance()->SetInternet(!lbl_8087F630);
     Ranking::Create();
-    SetState(STATE_INIT);
+    mState = STATE_INIT;
     mRespawnTime = 450;
     mUnk50C = 0;
     mUnk9974 = 0;
@@ -638,9 +628,9 @@ Manager2::Manager2(atn::Task* parent) : atn::Task(parent) {
     setting->AddInt("Visual update timer", &mVisualUpdateTimer, 0, 10000, 1, 0, 0);
     setting->AddInt("Status update timer", &mStatusUpdateTimer, 0, 10000, 1, 0, 0);
     setting->AddInt("Sync update timer", &mSyncUpdateTimer, 0, 10000, 1, 0, 0);
-    setting->AddInt("Profiler timer", lbl_8087F628->GetProfilerTimer(), 0, 10000, 1, fn_804F60D8, 0);
-    setting->AddInt("Host update timer", (int*)lbl_8087F628->GetHostUpdateTimer(), 0, 10000, 1, fn_804F60DC, 0);
-    setting->AddInt("Host ping timer", (int*)lbl_8087F628->GetHostPingTimer(), 0, 10000, 1, fn_804F60E0, 0);
+    setting->AddInt("Profiler timer", ManagerMP::Instance()->GetProfilerTimer(), 0, 10000, 1, fn_804F60D8, 0);
+    setting->AddInt("Host update timer", (int*)ManagerMP::Instance()->GetHostUpdateTimer(), 0, 10000, 1, fn_804F60DC, 0);
+    setting->AddInt("Host ping timer", (int*)ManagerMP::Instance()->GetHostPingTimer(), 0, 10000, 1, fn_804F60E0, 0);
     atn::MindowsFolder* gameplay = folder->AddFolder("Gameplay");
     gameplay->AddInt("Respawn time", &mRespawnTime, 0, 10000, 30, 0, 0);
     gameplay->AddFloat("CharaSpeedInterpK", &mCharaSpeedInterpK, 0.0f, 1.0f, 0.02f, 0, 0);
@@ -654,11 +644,11 @@ Manager2::Manager2(atn::Task* parent) : atn::Task(parent) {
     SetConfig::instance_->mUnk78.mUnk04 = 0;
     mUnk99BC = 0;
     D2AMpMenu::fn_804AE820(this);
-    lbl_8087F59C->SetTaskPause(1);
+    D2AMpMenu::GetInstance()->SetTaskPause(1);
     D2AMpMenuCockpit::fn_804B4C50(this);
-    lbl_8087F5A8->SetTaskPause(1);
+    D2AMpMenuCockpit::GetInstance()->SetTaskPause(1);
     D2ACommonDialog::fn_804AC430(this);
-    lbl_8087F588->SetTaskPause(1);
+    D2ACommonDialog::GetInstance()->SetTaskPause(1);
     MapManager::SetTask(this);
     mUnk9770 = 0;
     atn::SoundManager::instance_->fn_800CDF84();
@@ -680,8 +670,8 @@ Manager2::Manager2(atn::Task* parent) : atn::Task(parent) {
     for (int i = 0; i < PENDING_MAX; i++) {
         mPending[i].mUsed = 0;
     }
-    lbl_8087F628->GetNetThread()->fn_8050CDD4((OSThreadFunc)atn::net::Manager::fn_8050CFCC, 17);
-    ErrorManager::instance_->mUnk0C = 1;
+    ManagerMP::Instance()->GetNetThread()->fn_8050CDD4((OSThreadFunc)atn::net::Manager::fn_8050CFCC, 17);
+    ErrorManager::GetInstance()->mUnk0C = 1;
     if (atn::WiiPad::instance_ != 0) {
         atn::WiiPad::instance_->mUnk40E0[0] = 1;
     }
@@ -707,15 +697,15 @@ Manager2::~Manager2() {
     atn::AudioDevice::GetInstance()->fn_8004895C();
     atn::SoundManager::instance_->fn_800CE368();
     SetConfig::instance_->mUnk78.mUnk04 = 1;
-    while (lbl_8087F628->GetNetThread()->mIdle == 0) {
+    while (ManagerMP::Instance()->GetNetThread()->GetIdle() == 0) {
         OSSleepTicks(OS_MSEC_TO_TICKS((s64)100));
     }
-    lbl_8087F628->GetNetThread()->fn_8050CEA0();
-    while (!lbl_8087F628->GetNetThread()->fn_8050CF18()) {
+    ManagerMP::Instance()->GetNetThread()->fn_8050CEA0();
+    while (!ManagerMP::Instance()->GetNetThread()->fn_8050CF18()) {
         OSSleepTicks(OS_MSEC_TO_TICKS((s64)100));
     }
     Ranking::Delete();
-    lbl_8087F628->VFunc01();
+    ManagerMP::Instance()->VFunc01();
     ManagerMP::Delete();
     lbl_8087F628 = 0;
     lbl_8087F62C = 0;
@@ -727,7 +717,7 @@ Manager2::~Manager2() {
     if (mUnk9770 == 0) {
         mUnk9770 = 0;
     }
-    ErrorManager::instance_->mUnk0C = 0;
+    ErrorManager::GetInstance()->mUnk0C = 0;
     if (atn::WiiPad::instance_ != 0) {
         atn::WiiPad::instance_->mUnk40E0[0] = 0;
     }
@@ -855,54 +845,6 @@ struct SequenceData : atn::net::FuncMessagePayload {
 };
 
 #pragma pack(pop)
-
-void Manager2::fn_804D8250(PlayerInfo* player, int type) {
-    if (type == 2 && mUnk999D == 1) {
-        return;
-    }
-    atn::net::Packet<LobbyData> packet(type == 2 ? 0x1048 : 0x1040);
-    LobbyData* data = packet.GetData();
-    data->mSetting = player->mSetting;
-    data->mFlags.mValue = player->mFlags;
-    for (int i = 0; i < (int)mPlayers.size(); i++) {
-        data->mTeams[i] = mPlayers[i].mTeam;
-        data->mCharas[i] = mPlayers[i].mSetting.mChara;
-        data->mPrevCharas[i] = mPlayers[i].mPrevChara;
-        data->mPrevTeams[i] = mPlayers[i].mPrevTeam;
-    }
-    data->mStage = mRule.mStage;
-    data->mTimeLimit = mRule.mUnk564;
-    data->mUnk66 = mRule.mUnk5A0;
-    data->mUnk67 = mRule.mUnk5A8;
-    data->mUnk69 = mRule.mUnk5B4;
-    data->mType = type;
-    data->mMode = mMode540;
-    data->mUnk6B = mRule.mUnk5A4;
-    data->mUnk08 = mRule.mUnk5B0 != 0;
-    data->mUnk64 = mUnk508;
-    switch (type) {
-    case 0:
-        for (int i = 0; i < sizeof(mLobbySequences) / sizeof(mLobbySequences[0]); i++) {
-            lbl_8087F610->SetLobbySequence(i, -1);
-        }
-        for (int i = 0; i < mPlayers.size(); i++) {
-            if (mPlayers[i].mValid == 1 && player->mId != mPlayers[i].mId) {
-                mLobbySequences[mPlayers[i].mId] = data->mSequence = player->GetNextSequence();
-                ManagerMP::Instance()->GetPacketPack()->fn_8050E098(mPlayers[i].mId, 0x1040, data, 1);
-                lbl_8087F610->fn_804F5A9C(mPlayers[i].mId, 300, mLobbySequences[mPlayers[i].mId]);
-            }
-        }
-        break;
-    case 1:
-        mUnk999D = 1;
-        ManagerMP::Instance()->GetPacketPack()->fn_8050E098(-1, 0x1040, data, 1);
-        ManagerMP::Instance()->GetPacketPack()->fn_8050DDE0(-1, 1);
-        break;
-    case 2:
-        ManagerMP::Instance()->GetPacketPack()->fn_8050E098(-1, 0x1048, data, 1);
-        break;
-    }
-}
 
 #pragma pack(push, 1)
 
@@ -1146,7 +1088,8 @@ void Manager2::LoopExecute() {
             SetUnk99BC(0);
             SetUnk50C(0);
             atn::net::UserData* list = ManagerMP::Instance()->GetUserData();
-            list->SetExp(list->GetSetting()->mExp);
+            const atn::net::UserSetting* setting = list->GetSetting();
+            list->SetExp(setting->mExp);
             fn_804D605C();
         }
         break;
@@ -2148,6 +2091,54 @@ void Manager2::LoopExecute() {
         }
     }
     mFrame++;
+}
+
+void Manager2::fn_804D8250(PlayerInfo* player, int type) {
+    if (type == 2 && mUnk999D == 1) {
+        return;
+    }
+    atn::net::Packet<LobbyData> packet(type == 2 ? 0x1048 : 0x1040);
+    LobbyData* data = packet.GetData();
+    data->mSetting = player->mSetting;
+    data->mFlags.mValue = player->mFlags;
+    for (int i = 0; i < (int)mPlayers.size(); i++) {
+        data->mTeams[i] = mPlayers[i].mTeam;
+        data->mCharas[i] = mPlayers[i].mSetting.mChara;
+        data->mPrevCharas[i] = mPlayers[i].mPrevChara;
+        data->mPrevTeams[i] = mPlayers[i].mPrevTeam;
+    }
+    data->mStage = mRule.mStage;
+    data->mTimeLimit = mRule.mUnk564;
+    data->mUnk66 = mRule.mUnk5A0;
+    data->mUnk67 = mRule.mUnk5A8;
+    data->mUnk69 = mRule.mUnk5B4;
+    data->mType = type;
+    data->mMode = mMode540;
+    data->mUnk6B = mRule.mUnk5A4;
+    data->mUnk08 = mRule.mUnk5B0 != 0;
+    data->mUnk64 = mUnk508;
+    switch (type) {
+    case 0:
+        for (int i = 0; i < sizeof(mLobbySequences) / sizeof(mLobbySequences[0]); i++) {
+            lbl_8087F610->SetLobbySequence(i, -1);
+        }
+        for (int i = 0; i < mPlayers.size(); i++) {
+            if (mPlayers[i].mValid == 1 && player->mId != mPlayers[i].mId) {
+                mLobbySequences[mPlayers[i].mId] = data->mSequence = player->GetNextSequence();
+                ManagerMP::Instance()->GetPacketPack()->fn_8050E098(mPlayers[i].mId, 0x1040, data, 1);
+                lbl_8087F610->fn_804F5A9C(mPlayers[i].mId, 300, mLobbySequences[mPlayers[i].mId]);
+            }
+        }
+        break;
+    case 1:
+        mUnk999D = 1;
+        ManagerMP::Instance()->GetPacketPack()->fn_8050E098(-1, 0x1040, data, 1);
+        ManagerMP::Instance()->GetPacketPack()->fn_8050DDE0(-1, 1);
+        break;
+    case 2:
+        ManagerMP::Instance()->GetPacketPack()->fn_8050E098(-1, 0x1048, data, 1);
+        break;
+    }
 }
 
 void Manager2::fn_804D8614() {
@@ -3945,9 +3936,9 @@ void Manager2::fn_804E5BC8() {
             if (phase == 2) {
                 for (int i = 0; i < (int)mEntries.size(); i++) {
                     CharaTask* chara = mEntries[i].mChara;
-                    if (chara != 0 && !chara->IsFreezeTask() && chara->mUnk12A5_40 == 1) {
+                    if (chara != 0 && !chara->IsFreezeTask() && chara->GetUnk12A5_40() == 1) {
                         if (!chara->mStatus.fn_8013A16C(0x20) ||
-                            (!chara->mUnk12A6_80 && (!chara->mUnk12A5_01 || chara->mStatus.mUnk224 > 0))) {
+                            (!chara->fn_804E6510() && (!chara->GetUnk12A5_01() || chara->mStatus.mUnk224 > 0))) {
                             won = 0;
                             break;
                         }
@@ -4736,41 +4727,6 @@ inline float GetRandomOffset() {
     return 5.0f * ((rand() % 1001) / 1000.0f) - 2.5f;
 }
 
-// Collects the start positions of the scene for the mode and the team. The game has it behind the weak functions at the
-// end of the file, where the instances of templates are.
-template <typename Points>
-int Manager2::fn_804FC7E4(Points& points, int team) {
-    if (mGameTask == 0 || mGameTask->GetScene() == 0 || !mGameTask->GetScene()->IsQueriedTask()) {
-        return 0;
-    }
-    GameScene* scene = mGameTask->GetScene();
-    for (unsigned int i = 0; i < scene->mPoints.size(); i++) {
-        const gs::WarpPoint* point = &scene->mPoints[i];
-        if (mMode540 == GAME_MODE_PLAYER) {
-            if (point->mId < 100 || point->mId > 120) {
-                continue;
-            }
-        } else {
-            if (point->mId >= 100) {
-                continue;
-            }
-            if (mMode540 == GAME_MODE_TEAM) {
-                if (team == 2 && point->mId >= 50) {
-                    continue;
-                }
-                if (team == 1 && point->mId < 50) {
-                    continue;
-                }
-            }
-            if (mMode540 == GAME_MODE_RAID && point->mId >= 10) {
-                continue;
-            }
-        }
-        points.push_back(point);
-    }
-    return 1;
-}
-
 void Manager2::fn_804EAA88(CharaTask* chara, int fixed, int random) {
     PlayerInfo* player = 0;
     int index = -1;
@@ -4830,6 +4786,41 @@ void Manager2::fn_804EAA88(CharaTask* chara, int fixed, int random) {
     chara->fn_8015495C(1, 1, 1, 1);
 }
 
+// Collects the start positions of the scene for the mode and the team. The game has it behind the weak functions at the
+// end of the file, where the instances of templates are.
+template <typename Points>
+int Manager2::fn_804FC7E4(Points& points, int team) {
+    if (mGameTask == 0 || mGameTask->GetScene() == 0 || !mGameTask->GetScene()->IsQueriedTask()) {
+        return 0;
+    }
+    GameScene* scene = mGameTask->GetScene();
+    for (unsigned int i = 0; i < scene->mPoints.size(); i++) {
+        const gs::WarpPoint* point = &scene->mPoints[i];
+        if (mMode540 == GAME_MODE_PLAYER) {
+            if (point->mId < 100 || point->mId > 120) {
+                continue;
+            }
+        } else {
+            if (point->mId >= 100) {
+                continue;
+            }
+            if (mMode540 == GAME_MODE_TEAM) {
+                if (team == 2 && point->mId >= 50) {
+                    continue;
+                }
+                if (team == 1 && point->mId < 50) {
+                    continue;
+                }
+            }
+            if (mMode540 == GAME_MODE_RAID && point->mId >= 10) {
+                continue;
+            }
+        }
+        points.push_back(point);
+    }
+    return 1;
+}
+
 TargetId Manager2::fn_804EAEE4(const CharaTask* chara) {
     TargetId target;
     target.mType = 0;
@@ -4852,6 +4843,37 @@ TargetId Manager2::fn_804EAEE4(const CharaTask* chara) {
         }
     }
     return target;
+}
+
+// Index of a character in mEntries, -1 if it is not there. Only inlined, so its place in the file is a guess.
+int Manager2::GetEntryIndex(const CharaTask* chara) {
+    for (int i = 0; i < (int)mEntries.size(); i++) {
+        if (mEntries[i].mChara == chara) {
+            return i;
+        }
+    }
+    return -1;
+}
+
+// The opposite of fn_804EAEE4. Only inlined, so its place in the file is a guess.
+CharaTask* Manager2::GetTarget(const TargetId& target) {
+    switch (target.mType) {
+    case TargetId::NONE:
+        return 0;
+    case TargetId::PLAYER:
+        for (int i = 0; i < (int)mPlayers.size(); i++) {
+            if (mPlayers[i].mValid == 1 && mPlayers[i].mId == target.mId) {
+                return mPlayers[i].mChara;
+            }
+        }
+        return 0;
+    case TargetId::ENTRY:
+        if (mEntries.size() > target.mId) {
+            return mEntries[target.mId].mChara;
+        }
+        return 0;
+    }
+    return 0;
 }
 
 // Number of players.
@@ -5034,7 +5056,7 @@ PlayerInfo* Manager2::fn_804EB7C8(const CharaTask* chara) {
 ListEntry* Manager2::fn_804EB818(const CharaTask* chara) {
     int index = GetEntryIndex(chara);
     if (index >= 0) {
-        return &mEntries[index];
+        return GetEntry(index);
     }
     return 0;
 }
@@ -5842,11 +5864,11 @@ struct LobbyStateData : PlayerStateData {
 };
 
 // Takes over a position that the console of the character has sent.
-bool fn_804EE4F4(PlayerInfo* player, const MoveData* data) {
+bool fn_804EE4F4(CharaSlot* slot, const MoveData* data) {
     if (lbl_8087F610->mState.mState != STATE_PLAY) {
         return false;
     }
-    CharaTask* chara = player->mChara;
+    CharaTask* chara = slot->mChara;
     if (chara == 0) {
         return false;
     }
@@ -6592,7 +6614,7 @@ void fn_804F2454(unsigned char type) {
     }
     const CharaMoveData* data = (const CharaMoveData*)ManagerMP::Instance()->GetPacketPack()->GetBuffer();
     if (!data->mIsEntry) {
-        PlayerInfo* player = lbl_8087F610->FindComputerPlayer(data->mId);
+        CharaSlot* player = lbl_8087F610->FindComputerPlayer(data->mId);
         ManagerMP::Instance()->GetPacketPack()->fn_8050E630(player != 0, "enemy_update_loc(%x)(%x)(%x)\n", data->mId,
                     lbl_8087F610->mUnk5C0, lbl_8087F610->mState);
         if (fn_804EE4F4(player, (const CharaMoveData*)ManagerMP::Instance()->GetPacketPack()->GetBuffer()) == true) {
@@ -7217,6 +7239,12 @@ void Manager2::fn_804F5FD0() {
     }
 }
 
+void Manager2::fn_804F60D8(atn::MindowsListener* listener, int** value) {}
+
+void Manager2::fn_804F60DC(atn::MindowsListener* listener, int** value) {}
+
+void Manager2::fn_804F60E0(atn::MindowsListener* listener, int** value) {}
+
 struct CompareRanking {
     bool operator()(const Ranking::Entry& a, const Ranking::Entry& b) const { return a < b; }
 };
@@ -7270,12 +7298,6 @@ void fn_804F60E4(int error, Ranking::Entry* rankingEntries) {
         }
     }
 }
-
-void Manager2::fn_804F60D8(atn::MindowsListener* listener, int** value) {}
-
-void Manager2::fn_804F60DC(atn::MindowsListener* listener, int** value) {}
-
-void Manager2::fn_804F60E0(atn::MindowsListener* listener, int** value) {}
 
 // Debug text with a shadow.
 inline void DrawDebugText(const atn::Vector3& position, const char* text, unsigned int color) {
@@ -7541,7 +7563,7 @@ void Manager2::fn_804F8468() {
         text += number;
         DrawDebugLine(line++, text.c_str(), 0xFFFFFFFF);
         for (int i = 0; i < lbl_8087F628->GetUnk264(); i++) {
-            const ManagerMP* manager = lbl_8087F628;
+            const atn::net::Manager* manager = lbl_8087F628;
             const atn::net::Manager::Player& host = manager->GetPlayerData(i);
             unsigned int color = 0xFFFFFFFF;
             if (host.mConnected == 0) {

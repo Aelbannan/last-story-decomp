@@ -634,7 +634,7 @@ public:
 
     // 0x804D5F10, inlined in 0x802B55B0.
     PlayerInfo* GetPlayer(int index) {
-        if (index >= 0 && index < (int)mPlayers.size()) {
+        if (index >= 0 && index < GetPlayerNum()) {
             return &mPlayers[index];
         }
         return 0;
@@ -648,37 +648,12 @@ public:
         }
     }
 
-    // Inlined in 0x804CF640, the opposite of 0x804EAEE4.
-    CharaTask* GetTarget(const TargetId& target) {
-        switch (target.mType) {
-        case TargetId::NONE:
-            return 0;
-        case TargetId::PLAYER:
-            for (int i = 0; i < (int)mPlayers.size(); i++) {
-                if (mPlayers[i].mValid == 1 && mPlayers[i].mId == target.mId) {
-                    return mPlayers[i].mChara;
-                }
-            }
-            return 0;
-        case TargetId::ENTRY:
-            if (mEntries.size() > target.mId) {
-                return mEntries[target.mId].mChara;
-            }
-            return 0;
-        }
-        return 0;
-    }
-
+    CharaTask* GetTarget(const TargetId& target);  // inlined in 0x804CF640, the opposite of 0x804EAEE4
     int GetMode540() const { return mMode540; }  // inlined in BattleTask, the name is descriptive
-    // Index of a character in mEntries, -1 if it is not there.
-    int GetEntryIndex(const CharaTask* chara) {
-        for (int i = 0; i < (int)mEntries.size(); i++) {
-            if (mEntries[i].mChara == chara) {
-                return i;
-            }
-        }
-        return -1;
-    }
+    int GetEntryIndex(const CharaTask* chara);
+    // Descriptive name. The place of vector<ListEntry>::operator[] among the weak functions shows that a function of
+    // this class uses it alone, without size().
+    ListEntry* GetEntry(int index) { return &mEntries[index]; }
 
     void SetSyncFlag(unsigned char id, int flag) { mSyncFlags[id] = flag; }
     void SetUnk9A34(unsigned char id, int flag) { mUnk9A34[id] = flag; }
