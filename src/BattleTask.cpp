@@ -205,7 +205,7 @@ static inline bool IsMultiMode() {
 }
 
 // Is a battle of the multiplayer mode going on? Inlined in 0x8010220C; the name is a guess.
-static inline bool IsUnkBattle() {
+static inline bool IsMpPlayRunning() {
     return gManager2->mState.GetState() == MP::STATE_PLAY && gManager2->GetPlayStep() < 5;
 }
 
@@ -324,7 +324,7 @@ static inline float GetFalloff(float value, float start, float end) {
 // Is there an enemy that can fight? Inlined in 0x800F3EF4; descriptive name.
 static inline bool HasActiveEnemy() {
     for (EnemyTask* enemy = EnemyManager::instance_->GetCharaTop(); enemy != 0; enemy = enemy->GetNext()) {
-        if (enemy->IsUnkD() && !enemy->IsUnkJ()) {
+        if (enemy->IsLiving() && !enemy->IsUntargetable()) {
             return true;
         }
     }
@@ -773,7 +773,7 @@ void BattleTask::ClearBattle() {
 // Inlined in LoopExecute, the names are descriptive.
 inline void BattleTask::UpdateBullets() {
     for (unsigned int i = 0; i < BULLET_MAX; i++) {
-        mBullet[i].ClearUnk2000000();
+        mBullet[i].ClearEnded();
         if (mBullet[i].IsUsed()) {
             mBullet[i].Execute();
         }
@@ -807,14 +807,14 @@ void BattleTask::LoopExecute() {
         mUnk36290[i] = 0;
     }
     for (EnemyTask* enemy = EnemyManager::instance_->GetCharaTop(); enemy != 0; enemy = enemy->GetNext()) {
-        if (!enemy->IsUnkD() || enemy->IsUnkJ()) {
+        if (!enemy->IsLiving() || enemy->IsUntargetable()) {
             continue;
         }
         bool added = false;
         float nearest = 1e16f;
         PlayerTask* target = 0;
         for (PlayerTask* chara = PlayerManager::instance_->GetCharaTop(); chara != 0; chara = chara->GetNext()) {
-            if (chara->IsUnkD() && !chara->IsUnkJ()) {
+            if (chara->IsLiving() && !chara->IsUntargetable()) {
                 atn::Vector3 diff = chara->mPosition - enemy->mPosition;
                 if (!added) {
                     if (!enemy->IsSameSide(player, 1)) {
@@ -854,7 +854,7 @@ void BattleTask::LoopExecute() {
         enemy->UpdateAiHideSide();
     }
     for (NpcTask* npc = NpcManager::instance_->GetCharaTop(); npc != 0; npc = npc->GetNext()) {
-        if (npc->IsUnkD() && !npc->IsUnkJ()) {
+        if (npc->IsLiving() && !npc->IsUntargetable()) {
             atn::Vector3 diff = player->mPosition - npc->mPosition;
             if (diff.GetLength() < 150.0f && npc->mIsTpc != 0) {
                 AddTarget(npc);
@@ -862,7 +862,7 @@ void BattleTask::LoopExecute() {
         }
     }
     for (PlayerTask* chara = FriendManager::instance_->GetFriendTop(); chara != 0; chara = chara->GetNext()) {
-        if (!chara->IsUnkD() || chara->IsUnkJ()) {
+        if (!chara->IsLiving() || chara->IsUntargetable()) {
             continue;
         }
         bool isNear = false;
@@ -878,7 +878,7 @@ void BattleTask::LoopExecute() {
             isNear = true;
         }
         for (EnemyTask* enemy = EnemyManager::instance_->GetCharaTop(); enemy != 0; enemy = enemy->GetNext()) {
-            if (enemy->IsUnkD() && !enemy->IsUnkJ() && !enemy->IsSameSideType(chara->mType)) {
+            if (enemy->IsLiving() && !enemy->IsUntargetable() && !enemy->IsSameSideType(chara->mType)) {
                 atn::Vector3 diff = chara->mPosition - enemy->mPosition;
                 if (!isNear && diff.GetLength() < 150.0f) {
                     isNear = true;
@@ -890,7 +890,7 @@ void BattleTask::LoopExecute() {
             }
         }
         for (PlayerTask* other = FriendManager::instance_->GetFriendTop(); other != 0; other = other->GetNext()) {
-            if (other->IsUnkD() && !other->IsUnkJ() && !other->IsSameSideType(chara->mType)) {
+            if (other->IsLiving() && !other->IsUntargetable() && !other->IsSameSideType(chara->mType)) {
                 atn::Vector3 diff = chara->mPosition - other->mPosition;
                 if (diff.GetSquareLength() < nearest) {
                     nearest = diff.GetSquareLength();
@@ -919,7 +919,7 @@ void BattleTask::LoopExecute() {
                     isFree = true;
                 }
                 PlayerTask* leader = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetCharaTop() : 0;
-                if (leader != 0 && leader->IsUnkD() && chara->IsSameSide(leader, 1)) {
+                if (leader != 0 && leader->IsLiving() && chara->IsSameSide(leader, 1)) {
                     isLocked = leader->GetAttractHate();
                 }
                 if (gAIManager->IsOffensiveWithTarget() != 0) {
@@ -996,7 +996,7 @@ void BattleTask::LoopExecute() {
         }
     }
     for (unsigned int i = 0; i < 8; i++) {
-        if (mBetoModel[i].mChara != 0 && !mBetoModel[i].mChara->IsUnkD()) {
+        if (mBetoModel[i].mChara != 0 && !mBetoModel[i].mChara->IsLiving()) {
             mBetoModel[i].mChara = 0;
             mBetoModel[i].mUsed = 0;
         }
@@ -1072,7 +1072,7 @@ void BattleTask::Draw() {
         int num = 0;
         int targetNum = 0;
         for (EnemyTask* chara = EnemyManager::instance_->GetCharaTop(); chara != 0; chara = chara->GetNext()) {
-            if (chara->IsUnkD()) {
+            if (chara->IsLiving()) {
                 num++;
                 if (chara->mAIData.mTarget == player) {
                     targetNum++;
@@ -1093,7 +1093,7 @@ void BattleTask::Draw() {
             char buffer[256];
             for (int i = 0; i < mCharaNum; i++) {
                 HateStruct& hate = mHate[i];
-                if (hate.mChara == 0 || !hate.mChara->IsUnkA()) {
+                if (hate.mChara == 0 || !hate.mChara->IsRunning()) {
                     continue;
                 }
                 if ((atn::RenderManager::instance_->GetCamera().GetPosition() - hate.mChara->GetPosition()).GetSquareLength() >
@@ -1107,7 +1107,7 @@ void BattleTask::Draw() {
                 int num = 0;
                 for (int j = 0; j < mCharaNum; j++) {
                     HateStruct& other = mHate[j];
-                    if (other.mChara != 0 && other.mChara->IsUnkA() && !other.mChara->IsSameSide(hate.mChara, 1)) {
+                    if (other.mChara != 0 && other.mChara->IsRunning() && !other.mChara->IsSameSide(hate.mChara, 1)) {
                         num++;
                     }
                 }
@@ -1122,7 +1122,7 @@ void BattleTask::Draw() {
                     y += size;
                     for (int j = 0; j < mCharaNum; j++) {
                         HateStruct& other = mHate[j];
-                        if (other.mChara != 0 && other.mChara->IsUnkA() && !other.mChara->IsSameSide(hate.mChara, 1)) {
+                        if (other.mChara != 0 && other.mChara->IsRunning() && !other.mChara->IsSameSide(hate.mChara, 1)) {
                             unsigned int color = 0xAFFFFFFF;
                             if (hate.mChara->mAIData.mTarget == other.mChara) {
                                 color = 0xAFAFFFAF;
@@ -1140,7 +1140,7 @@ void BattleTask::Draw() {
                 } else if (hateInfo == 2) {
                     for (int j = 0; j < mCharaNum; j++) {
                         HateStruct& other = mHate[j];
-                        if (other.mChara != 0 && other.mChara->IsUnkA() && !other.mChara->IsSameSide(hate.mChara, 1)) {
+                        if (other.mChara != 0 && other.mChara->IsRunning() && !other.mChara->IsSameSide(hate.mChara, 1)) {
                             unsigned int color = 0xAFFFFFFF;
                             if (other.mChara->mAIData.mTarget == hate.mChara) {
                                 color = 0xAFFFAFAF;
@@ -1169,7 +1169,7 @@ void BattleTask::Draw() {
                 } else {
                     enemy = mHate[i].mChara;
                 }
-                if (enemy == 0 || enemy->IsFreezeTask() || !enemy->IsUnkL()) {
+                if (enemy == 0 || enemy->IsFreezeTask() || !enemy->IsFriend()) {
                     continue;
                 }
                 if ((atn::RenderManager::instance_->GetCamera().GetPosition() - enemy->mPosition).GetSquareLength() >
@@ -1185,7 +1185,7 @@ void BattleTask::Draw() {
                 if (mCharaNum > 0) {
                     for (; j < mCharaNum; j++) {
                         BattleCharaTask* other = GetChara(j);
-                        if (other != 0 && !other->IsFreezeTask() && !other->IsUnkJ() && other->IsSameSide(enemy, 1)) {
+                        if (other != 0 && !other->IsFreezeTask() && !other->IsUntargetable() && other->IsSameSide(enemy, 1)) {
                             num++;
                         }
                     }
@@ -1198,7 +1198,7 @@ void BattleTask::Draw() {
                 if (mCharaNum > 0) {
                     for (; k < mCharaNum; k++) {
                         BattleCharaTask* other = GetChara(k);
-                        if (other != 0 && !other->IsFreezeTask() && !other->IsUnkJ() && other->IsSameSide(enemy, 1)) {
+                        if (other != 0 && !other->IsFreezeTask() && !other->IsUntargetable() && other->IsSameSide(enemy, 1)) {
                             unsigned int color = 0xAFFFFFFF;
                             if (highest == other) {
                                 color = 0xAFFFAFAF;
@@ -1334,7 +1334,7 @@ void BattleTask::DrawHateLine(BattleCharaTask* chara, int a) {
     if (target == 0) {
         return;
     }
-    if (target->IsUnkF()) {
+    if (target->IsNpc()) {
         return;
     }
     int index = GetCharaIndex(chara);
@@ -1657,7 +1657,7 @@ int BattleTask::Attack(AttackResult* results, int resultMax, CharaTask* attacker
                 if (attacker->mStatus.FindWeaponSP(8) != 0) {
                     for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0;
                          player = player->GetNext()) {
-                        if (player->IsUnkD() && !player->IsUnkJ()) {
+                        if (player->IsLiving() && !player->IsUntargetable()) {
                             charas.push_back(player);
                         }
                     }
@@ -1780,7 +1780,7 @@ int BattleTask::Explode(CharaTask* attacker, const db::Skill* skill, int hitId, 
         }
     }
     float scale = 1.0f;
-    if (fn_8021A7A0(skill) && attacker != 0) {
+    if (IsMagic(skill) && attacker != 0) {
         scale = attacker->GetSkillScale();
     }
     if (IsGimmickSkill(skill)) {
@@ -2080,7 +2080,7 @@ int BattleTask::FindExplodeHitSphere(CharaTask* attacker, CharaTask* target, con
     float nearest = 1e16f;
     float scale = 1.0f;
     int result = -1;
-    if (fn_8021A7A0(skill) && attacker != 0) {
+    if (IsMagic(skill) && attacker != 0) {
         scale = attacker->GetSkillScale();
     }
     for (unsigned int i = 0; i < target->mDamageSpheres.size(); i++) {
@@ -2395,7 +2395,7 @@ int BattleTask::ApplyHit(AttackInfo& info) {
     if (target == 0 || skill == 0) {
         return 0;
     }
-    if (target->IsUnkJ() && (skill->mFlags & db::Skill::FLAG_HIT_NPC) != db::Skill::FLAG_HIT_NPC) {
+    if (target->IsUntargetable() && (skill->mFlags & db::Skill::FLAG_HIT_NPC) != db::Skill::FLAG_HIT_NPC) {
         return 0;
     }
     if (!CanShootArea(attacker, target)) {
@@ -2652,7 +2652,7 @@ int BattleTask::ApplyHit(AttackInfo& info) {
             int percent = status.CalcWeaponSPTotal(8, -1);
             amount = (int)(info.mResult.mAmount * (percent / 100.0f));
             for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
-                if (player->IsUnkD() && !player->IsUnkJ()) {
+                if (player->IsLiving() && !player->IsUntargetable()) {
                     charas.push_back(player);
                 }
             }
@@ -2768,14 +2768,14 @@ int BattleTask::ApplyHit(AttackInfo& info) {
         } else {
             target->mStatus.AddExplosion(0.5f * Config::instance_->mAttractHate.mExplsnAddDamage);
         }
-        if (GameTask::instance_ != 0 && GameTask::instance_->fn_80376238()) {
+        if (GameTask::instance_ != 0 && GameTask::instance_->IsTensionEnabled()) {
             float rate = 1.0f;
             float tension = 0.0f;
             if (attacker->mType == CharaTask::TYPE_PLAYER) {
                 if (attacker->mAttractHate) {
                     for (int i = 0; i < mCharaNum; i++) {
                         HateStruct& hate = mHate[i];
-                        if (hate.mChara != 0 && hate.mChara->IsUnkD() && !hate.mChara->IsSameSide(attacker, 1) &&
+                        if (hate.mChara != 0 && hate.mChara->IsLiving() && !hate.mChara->IsSameSide(attacker, 1) &&
                             hate.mChara->mAIData.mTarget == attacker) {
                             rate += 0.25f;
                         }
@@ -2904,7 +2904,7 @@ CharaTask* BattleTask::FindTargetInDirection(const CharaTask* chara, const atn::
         position -= atn::Vector3(0.0f, 24.0f, -2.0f);
     }
     for (unsigned int i = 0; i < mTargets.size(); i++) {
-        if (a == 0 && mTargets[i]->IsUnkF()) {
+        if (a == 0 && mTargets[i]->IsNpc()) {
             continue;
         }
         if (!CanShootArea(chara, mTargets[i])) {
@@ -2943,7 +2943,7 @@ CharaTask* BattleTask::FindTargetInDirection(const CharaTask* chara, const atn::
                 continue;
             }
             distance -= target->mDamageSpheres[j].mRadius;
-            if (b != 0 && !mTargets[i]->IsUnkF() && mTargets[i]->mAIData.mTarget == chara &&
+            if (b != 0 && !mTargets[i]->IsNpc() && mTargets[i]->mAIData.mTarget == chara &&
                 static_cast<BattleCharaTask*>(mTargets[i])->IsAboutToAttack()) {
                 distance *= 0.001f;
             }
@@ -2971,7 +2971,7 @@ CharaTask* BattleTask::FindAimTarget(const CharaTask* chara, const atn::Vector3&
     float nearest = 1e16f;
     CharaTask* result = 0;
     for (unsigned int i = 0; i < mTargets.size(); i++) {
-        if (a == 0 && mTargets[i]->IsUnkF()) {
+        if (a == 0 && mTargets[i]->IsNpc()) {
             continue;
         }
         const CharaTask* target = mTargets[i];
@@ -3325,7 +3325,7 @@ void BattleTask::PlayAttackHitEff(const AttackInfo& info) {
         return;
     }
     atn::Vector3 rotation = atn::GetRotationFromDirection(info.mDirection);
-    if (target != 0 && target->IsUnkI()) {
+    if (target != 0 && target->IsDead()) {
         int no = attacker != 0 ? attacker->GetHitEffectNo() : 0;
         atn::eff::nbEffGroup(this, 0);
         atn::EffectManager::instance_->PlayEx(&mCriticalHitEff[no], -1, 0, 0, &info.mHitPosition, &rotation, 1.0f, 0, 0, -1, 1);
@@ -3520,7 +3520,7 @@ void BattleTask::SetAimTarget(atn::ColliBase* colli, int enemy, int gimmick) {
 
 // 0x8010220C
 void BattleTask::DrawReticle(int a) {
-    if (gManager2 != 0 && !IsUnkBattle()) {
+    if (gManager2 != 0 && !IsMpPlayRunning()) {
         return;
     }
     float centerX = 0.5f * atn::GraphicsDevice::instance_->GetWidth();
@@ -3635,7 +3635,7 @@ void BattleTask::AddAttractHate(const CharaTask* chara, const CharaTask* target,
         if (targetIndex >= 0) {
         if (index >= 0) {
             HateStruct* hateStruct = &mHate[index];
-            if (hateStruct->mChara != 0 && hateStruct->mChara->IsUnkD()) {
+            if (hateStruct->mChara != 0 && hateStruct->mChara->IsLiving()) {
                 if (minHate >= 0) {
                     float distance = (hateStruct->mChara->mPosition - target->mPosition).GetLength();
                     float rate = MIN(MAX(distance / param->mMaxDistance, 0.0f), 1.0f);
@@ -3649,7 +3649,7 @@ void BattleTask::AddAttractHate(const CharaTask* chara, const CharaTask* target,
         } else {
             for (int i = 0; i < mCharaNum; i++) {
                 HateStruct* hateStruct = &mHate[i];
-                if (hateStruct->mChara != 0 && hateStruct->mChara->IsUnkD()) {
+                if (hateStruct->mChara != 0 && hateStruct->mChara->IsLiving()) {
                     if (minHate >= 0) {
                         float distance = (hateStruct->mChara->mPosition - target->mPosition).GetLength();
                         float rate = MIN(MAX(distance / param->mMaxDistance, 0.0f), 1.0f);
@@ -3676,11 +3676,11 @@ void BattleTask::AddHate(const CharaTask* chara, const CharaTask* target, int ha
     int targetIndex = GetCharaIndex(target);
     if (targetIndex >= 0 && index >= 0) {
         HateStruct* hateStruct = &mHate[index];
-        if (hateStruct->mChara != 0 && hateStruct->mChara->IsUnkD()) {
+        if (hateStruct->mChara != 0 && hateStruct->mChara->IsLiving()) {
             hateStruct->AddDamageHate(targetIndex, hate);
             for (int i = 0; i < mCharaNum; i++) {
                 HateStruct* other = &mHate[i];
-                if (other->mChara != 0 && other->mChara->IsUnkD() && other->mChara->IsSameSide(chara, 1) &&
+                if (other->mChara != 0 && other->mChara->IsLiving() && other->mChara->IsSameSide(chara, 1) &&
                     other->mChara->mAIData.mActMode == CharaAIData::ACT_GUARD &&
                     other->mChara->mAIData.mGuardTarget == chara) {
                     other->AddDamageHate(targetIndex, hate);
@@ -3702,7 +3702,7 @@ void BattleTask::RemoveDamageHate(const CharaTask* chara, const CharaTask* targe
     int targetIndex = GetCharaIndex(target);
     if (targetIndex >= 0 && index >= 0) {
         HateStruct* hateStruct = &mHate[index];
-        if (hateStruct->mChara != 0 && hateStruct->mChara->IsUnkD()) {
+        if (hateStruct->mChara != 0 && hateStruct->mChara->IsLiving()) {
             hateStruct->RemoveDamageHate(targetIndex, hate);
         }
     }
@@ -3774,7 +3774,7 @@ void BattleTask::UpdateTarget(BattleCharaTask* chara) {
     chara->mAIData.mTarget = 0;
     bool hasLeader = false;
     const CharaTask* leader = chara->mAIData.GetLeader();
-    if (chara->mAIData.mUnk114 == 6 && leader != 0 && leader->IsUnkD()) {
+    if (chara->mAIData.mUnk114 == 6 && leader != 0 && leader->IsLiving()) {
         hasLeader = true;
     }
     int index = GetCharaIndex(chara);
@@ -3832,7 +3832,7 @@ void BattleTask::UpdateTarget(BattleCharaTask* chara) {
     maxIndex = maxIndex >= 0 ? maxIndex : (maxIndexAll >= 0 ? maxIndexAll : -1);
     if (maxIndex >= 0) {
         int targetIndex = GetCharaIndex(target);
-        if (targetIndex >= 0 && target->IsUnkD() && !target->IsUnkJ() && !target->IsSameSide(chara, 1) &&
+        if (targetIndex >= 0 && target->IsLiving() && !target->IsUntargetable() && !target->IsSameSide(chara, 1) &&
             !target->IsSwallowed()) {
             chara->mAIData.mTarget = target;
             int targetHate = hate->CalcHate(targetIndex) + 30;
@@ -3855,7 +3855,7 @@ bool BattleTask::IsEnableTarget(const CharaTask* chara, const CharaTask* target,
     if (chara == 0 || target == 0) {
         return false;
     }
-    if (!target->IsUnkD() || target->IsUnkJ() || target->IsSameSide(chara, 1) || target->IsSwallowed()) {
+    if (!target->IsLiving() || target->IsUntargetable() || target->IsSameSide(chara, 1) || target->IsSwallowed()) {
         return false;
     }
     if (target->mCtrlMode == CharaTask::CONTROL_MODE_PROGRAM &&
@@ -3903,7 +3903,7 @@ void BattleTask::UpdateAttackerNum(CharaTask* target) {
             continue;
         }
         const CharaTask* chara = hate->mChara;
-        if (chara->IsUnkD() && (chara->mCharaFlags & 0x2000) != 0x2000 &&
+        if (chara->IsLiving() && (chara->mCharaFlags & 0x2000) != 0x2000 &&
             (chara->mType == CharaTask::TYPE_PLAYER || chara->mAIData.mState != CharaAIData::STATE_INIT) &&
             chara->mAIData.mTarget == target) {
             num++;
@@ -3948,7 +3948,7 @@ void BattleTask::UpdateHate() {
         CharaTask* attracted2 = 0;
         HateStruct& hate = mHate[i];
         HateLine& line = mHateLine[i];
-        if (!hate.mChara->IsUnkD() || hate.mChara->IsUnkJ()) {
+        if (!hate.mChara->IsLiving() || hate.mChara->IsUntargetable()) {
             int index = GetCharaIndex(hate.mChara);
             if (index >= 0) {
                 for (int j = 0; j < CHARA_MAX; j++) {
@@ -3959,7 +3959,7 @@ void BattleTask::UpdateHate() {
                 hate.Reset();
             }
             line.Reset();
-            if (hate.mChara->IsUnkC()) {
+            if (hate.mChara->IsReviving()) {
                 hate.mNoTargetTime = 60;
             }
             hate.mChara->SetAttractState(0);
@@ -4043,7 +4043,7 @@ void BattleTask::UpdateHate() {
                     attracted2 = target;
                 }
                 const CharaTask* leader = hate.mChara->mAIData.GetLeader();
-                if (leader != 0 && leader->IsUnkD() && leader->mAttractHate &&
+                if (leader != 0 && leader->IsLiving() && leader->mAttractHate &&
                     (hate.mChara->mAIData.mUnk114 == 3 || hate.mChara->mAIData.mUnk114 == 1)) {
                     atn::Vector3 position;
                     atn::Vector3 direction(0.0f, 0.0f, 25.0f);
@@ -4090,7 +4090,7 @@ void BattleTask::UpdateHate() {
                     hate.mSkillHate[j] = 0;
                     hate.mSkillHateTime[j] = 0;
                 }
-                if (target->mType == CharaTask::TYPE_PLAYER && target->GetHide() && !target->IsUnkM()) {
+                if (target->mType == CharaTask::TYPE_PLAYER && target->GetHide() && !target->IsHidingAtSide()) {
                     hate.mSkillHate[j] = GetWeakenedHate(hate.mSkillHate[j]);
                     for (int k = 0; k < hate.mDamageHateNum; k++) {
                         if (hate.mDamageHate[k] > 0 && j == hate.mDamageHateIndex[k]) {
@@ -4138,7 +4138,7 @@ void BattleTask::UpdateHate() {
                 MapTask* map = GameTask::instance_->GetCurrentMap();
                 if (map->GetMapType() == 2 && map->GetMapId() == 13) {
                     PlayerTask* player = PlayerManager::instance_->FindByKey(8);
-                    if (player != 0 && player->IsUnkD() && !player->IsUnkJ()) {
+                    if (player != 0 && player->IsLiving() && !player->IsUntargetable()) {
                         float distance = (hate.mChara->mPosition - attracted->mPosition).GetSquareLength();
                         float distance2 = (hate.mChara->mPosition - player->mPosition).GetSquareLength();
                         if (distance > 0.8f * distance2) {
@@ -4181,7 +4181,7 @@ void BattleTask::UpdateHate() {
                 hate.mAttractHateTime = attracted->mAttractHateParam.mStartTime;
             }
         }
-        if (hate.mChara->mType != CharaTask::TYPE_ENEMY && hate.mChara->GetHide() && !hate.mChara->IsUnkM()) {
+        if (hate.mChara->mType != CharaTask::TYPE_ENEMY && hate.mChara->GetHide() && !hate.mChara->IsHidingAtSide()) {
             hate.mHatedRate = MIN(MAX(hate.mHatedRate - 1.0f / 15.0f, 0.0f), 1.0f);
         } else if (hate.mChara->GetType() == CharaTask::TYPE_PLAYER &&
                    hate.mChara->mCtrlMode == CharaTask::CONTROL_MODE_LOCK) {
@@ -4803,7 +4803,7 @@ int BattleTask::HateStruct::CalcHate(int index) const {
         }
         if (mChara != 0 && (mChara->mStatus.mCondition & CharaStatus::COND_HATE) != CharaStatus::COND_HATE &&
             mChara->mAIData.mUnk118 == 1 && center != 0 &&
-            center->IsUnkD()) {
+            center->IsLiving()) {
             float limit = 120.0f;
             float distance = (center->mPosition - target->mPosition).GetLength();
             if (distance < limit) {
@@ -4916,7 +4916,7 @@ void BattleTask::UpdateLookTarget(CharaTask* chara, const atn::Vector3& rotation
     CharaTask* target = chara->mLookTarget;
     const Config* config = Config::Order();
     if (target != 0) {
-        if (!target->IsUnkD()) {
+        if (!target->IsLiving()) {
             target = 0;
         } else if ((target->mPosition - chara->mPosition).GetSquareLength() >
                        config->mPlayer.mLockOnReleaseLen * config->mPlayer.mLockOnReleaseLen &&
@@ -5359,7 +5359,7 @@ void BattleTask::UpdateEnemyNotice() {
     for (int i = 0; i < mCharaNum; i++) {
         BattleCharaTask* chara = mHate[i].mChara;
         const AiParam* param = chara->GetAiParam();
-        if (!chara->IsUnkD() || chara->mType != CharaTask::TYPE_ENEMY || chara->mAIData.mBattleMode > 0 || param == 0 ||
+        if (!chara->IsLiving() || chara->mType != CharaTask::TYPE_ENEMY || chara->mAIData.mBattleMode > 0 || param == 0 ||
             chara->mAIData.mPick.HasState()) {
             continue;
         }
@@ -5552,14 +5552,14 @@ void BattleTask::UpdateBattlePower() {
     mPrevBattlePower = mBattlePower;
     mBattlePower.Clear();
     for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
-        if (!player->IsFreezeTask() && player->mStatus.mLife > 0 && !player->IsUnkJ() && player->mAiNo != 0) {
+        if (!player->IsFreezeTask() && player->mStatus.mLife > 0 && !player->IsUntargetable() && player->mAiNo != 0) {
             float rate = (float)player->mStatus.mLife / player->mStatus.mBaseParam.mMaxLife;
             mBattlePower.mPlayerHp += (int)(rate * player->mStatus.mBaseParam.mLv);
             mBattlePower.mPlayerNum++;
         }
     }
     for (EnemyTask* enemy = EnemyManager::instance_->GetCharaTop(); enemy != 0; enemy = enemy->GetNext()) {
-        if ((enemy->IsUnkD() || (enemy->mCharaFlags & 0x80000) == 0x80000) && !enemy->IsUnkJ() && enemy->mAiNo != 0) {
+        if ((enemy->IsLiving() || (enemy->mCharaFlags & 0x80000) == 0x80000) && !enemy->IsUntargetable() && enemy->mAiNo != 0) {
             mBattlePower.mEnemyHp += enemy->mStatus.mBaseParam.mLv;
             if (enemy->mBoss == 1) {
                 mBattlePower.mHasBoss = true;
@@ -5598,7 +5598,7 @@ void BattleTask::UpdateSituation() {
 
 // 0x8010B180
 bool BattleTask::CanShootArea(const CharaTask* a, const CharaTask* b) {
-    if (a == 0 || b == 0 || !GameTask::instance_->fn_80376210()) {
+    if (a == 0 || b == 0 || !GameTask::instance_->IsShootAreaEnabled()) {
         return true;
     }
     GameScene* scene = GameTask::instance_ != 0 ? GameTask::instance_->GetScene() : 0;
@@ -5824,7 +5824,7 @@ bool BattleTask::AddHitSPs(AttackInfo& info) {
 
 // 0x8010C00C
 void BattleTask::CalcWeaponPassiveSp(CharaTask* chara) {
-    if (!chara->IsUnkJ() && (chara->mType == CharaTask::TYPE_PLAYER || chara->mType == CharaTask::TYPE_FRIEND)) {
+    if (!chara->IsUntargetable() && (chara->mType == CharaTask::TYPE_PLAYER || chara->mType == CharaTask::TYPE_FRIEND)) {
         const Arms* arms[2] = {chara->mMainArms, chara->mSubArms};
         for (int i = 0; i < sizeof(arms) / sizeof(arms[0]); i++) {
             const Arms* weapon = arms[i];
@@ -5838,7 +5838,7 @@ void BattleTask::CalcWeaponPassiveSp(CharaTask* chara) {
                     if (sp.mType == 29 || sp.mType == 31 || sp.mType == 33) {
                         for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0;
                              player = player->GetNext()) {
-                            if (!player->IsUnkJ() && player->IsSameSide(chara, 1)) {
+                            if (!player->IsUntargetable() && player->IsSameSide(chara, 1)) {
                                 player->mStatus.AddBuffSP(buff, 1);
                             }
                         }
@@ -5888,7 +5888,7 @@ void BattleTask::CalcWeaponPassiveSp(CharaTask* chara) {
                     if (sp.mType == 29 || sp.mType == 31 || sp.mType == 33) {
                         for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0;
                              player = player->GetNext()) {
-                            if (!player->IsUnkJ() && player->IsSameSide(chara, 1)) {
+                            if (!player->IsUntargetable() && player->IsSameSide(chara, 1)) {
                                 player->mStatus.AddBuffSP(buff, 1);
                             }
                         }
@@ -5906,19 +5906,19 @@ void BattleTask::UpdateHelpData() {
     for (int i = 0; i < mCharaNum; i++) {
         HelpData& values = mHelpData[i];
         CharaTask* chara = GetChara(i);
-        if (!chara->IsUnkD()) {
+        if (!chara->IsLiving()) {
             memset(&values, 0, sizeof(values));
             continue;
         }
         for (int j = 0; j < mCharaNum; j++) {
             CharaTask* other = GetChara(j);
             values.mValues[j] = 0;
-            if (chara == other || other->IsFreezeTask() || other->IsUnkJ() || !chara->IsSameSide(other, 1) ||
+            if (chara == other || other->IsFreezeTask() || other->IsUntargetable() || !chara->IsSameSide(other, 1) ||
                 !chara->IsSameSide(other, 1)) {
                 continue;
             }
             int value = 0;
-            if (other->IsUnkD()) {
+            if (other->IsLiving()) {
                 value = 100.0f * (1.0f - other->mStatus.GetHPRate());
             }
             float distance = (other->mPosition - chara->mPosition).GetLength();

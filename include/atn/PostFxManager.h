@@ -33,7 +33,7 @@ public:
     // 0x800A96AC, name descriptive: temporary buffer for a texture. All of them are freed at once.
     unsigned char* AllocTextureBuffer(int width, int height, int format);
     void ClearBuffers();  // 0x800A9788, name descriptive: frees the temporary buffers
-    void fn_800A9794();  // 0x800A9794: the same, updates sUnk8087EF88 before
+    void fn_800A9794();  // 0x800A9794: the same, updates sMaxUsedSize before
     void Reset();        // 0x800A97C4, name descriptive: called by the camp menu
 
     PostFxMotionBlur* GetMotionBlur() { return &mMotionBlur; }

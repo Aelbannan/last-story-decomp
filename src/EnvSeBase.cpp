@@ -30,7 +30,8 @@
 #include <stdlib.h>
 #include <string.h>
 
-static const char* const sUnk8074B658[] = {
+// 0x8074B658, name descriptive: names of mType for the debug text
+static const char* const sTypeNames[] = {
     "Point",
     "Line",
     "Sphere",
@@ -72,7 +73,7 @@ void EnvSeBase::Load(atn::Csv* csv) {
         atn::MindowsFolder* folder = EnvSeManager::instance_->mFolder;
         if (folder != 0) {
             char name[0x100];
-            sprintf(name, "%s[%d] %s\0", sUnk8074B658[mParam->mType], mNumber, mParam->mName);
+            sprintf(name, "%s[%d] %s\0", sTypeNames[mParam->mType], mNumber, mParam->mName);
             folder = mMindows.CreateFolder(folder, name);
             folder->AddVector3("Position", &mParam->mPosition, -9999.0f, 9999.0f, 1.0f, OnChangeParam,
                                this);
@@ -161,7 +162,7 @@ void EnvSeBase::DrawName(const atn::Vector3& position) {
     atn::Vector3 screen = atn::RenderManager::instance_->GetScreenPosition(position);
     if (0.0f < screen.z && screen.z < 1.0f) {
         char text[0x100];
-        sprintf(text, "%s[%d] %s\0", sUnk8074B658[mParam->mType], mNumber, mParam->mName);
+        sprintf(text, "%s[%d] %s\0", sTypeNames[mParam->mType], mNumber, mParam->mName);
         atn::DrawHelper::instance_->DrawFont(screen.x, screen.y, 0.0f, 12.0f, 12.0f, text,
                                              mPlaying ? 0xFFFFFFFF : 0xFF7F7F7F, true, 1, 0.0f, false);
     }

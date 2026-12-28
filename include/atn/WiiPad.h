@@ -37,7 +37,7 @@ public:
     // Both inlined in atn::Pad, names descriptive. The table of Pad has the channels as enumerators: with an int the
     // registers of 0x800A58D0 and 0x800A58F8 differ.
     bool IsClassic(Channel channel) const { return (mFlags[channel] & FLAG_CLASSIC) == FLAG_CLASSIC; }
-    bool IsUnk2(Channel channel) const { return (mFlags[channel] & FLAG_UNK2) == FLAG_UNK2; }
+    bool IsOldVersionClassic(Channel channel) const { return (mFlags[channel] & FLAG_UNK2) == FLAG_UNK2; }  // name descriptive
     static WiiPad* GetInstance() { return instance_; }
     static WiiPad* instance_;  // 0x8087F018
 

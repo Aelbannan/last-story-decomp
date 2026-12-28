@@ -258,7 +258,7 @@ void Cannonball::LoopExecute() {
             if (MP::Manager2::Instance() == 0 || MP::Manager2::IsHostInstance()) {
                 for (PlayerTask* player = PlayerManager::Order()->GetCharaTop(); player != 0;
                      player = player->GetNext()) {
-                    if (player->IsUnkD()) {
+                    if (player->IsLiving()) {
                         atn::Vector3 diff = player->GetPosition() - mPosition;
                         float r = player->GetColliCapsule()->GetShape().mRadius;
                         r += 1.0f;
@@ -269,7 +269,7 @@ void Cannonball::LoopExecute() {
                 }
                 for (EnemyTask* enemy = EnemyManager::Order()->GetCharaTop(); enemy != 0;
                      enemy = enemy->GetNext()) {
-                    if (enemy->IsUnkD()) {
+                    if (enemy->IsLiving()) {
                         atn::Vector3 diff = enemy->GetPosition() - mPosition;
                         float r = enemy->GetColliCapsule()->GetShape().mRadius;
                         r += 8.0f;

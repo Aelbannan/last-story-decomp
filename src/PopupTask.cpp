@@ -239,7 +239,7 @@ void PopupTask::LoopExecute() {
 void PopupTask::Draw() {
     float z = 150.0f;
     PlayerTask* player = PlayerManager::Order()->GetCharaTop();
-    if (player != 0 && (player->GetCrouch() || (player->GetHide() && player->IsUnkM()))) {
+    if (player != 0 && (player->GetCrouch() || (player->GetHide() && player->IsHidingAtSide()))) {
         z = -5.0f;
     }
     for (PopupText* text = mPopups.begin(); text != mPopups.end(); text++) {

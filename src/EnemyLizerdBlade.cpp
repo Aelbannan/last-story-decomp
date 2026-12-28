@@ -80,7 +80,7 @@ void EnemyLizerdBlade::LoopExecute() {
         UpdateStatus();
         break;
     default:
-        if (IsUnkD() && mCtrlMode == CONTROL_MODE_AI) {
+        if (IsLiving() && mCtrlMode == CONTROL_MODE_AI) {
             bool active = false;
             if (mAIData.mBattleMode != 0 && mAIData.mPick.fn_8011D21C() && mAIData.mTarget != 0 &&
                 mAIData.mTarget->mAIData.mBattleMode != 0) {

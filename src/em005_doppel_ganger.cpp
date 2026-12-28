@@ -791,7 +791,7 @@ void Em005DoppelGanger::UpdateSwapPlace() {
         atn::static_vector<CharaTask*, 8> targets;
         for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
             CharaTask* chara = player;
-            if (chara->mType != TYPE_PLAYER && chara->IsUnkD()) {
+            if (chara->mType != TYPE_PLAYER && chara->IsLiving()) {
                 if (chara->mCtrlMode == CONTROL_MODE_PROGRAM) {
                     bool isBusy = false;
                     switch (chara->mCtrlModeSub) {
@@ -856,7 +856,7 @@ int ControlCall::Execute() {
     }
     if (effect != 0 && owner->mModel.GetMotionFrame(0) >= 110.0f) {
         for (EnemyTask* enemy = EnemyManager::instance_->GetCharaTop(); enemy != 0; enemy = enemy->GetNext()) {
-            if (enemy != mOwner && enemy->IsUnkD() && (enemy->mCharaFlags & 0x2000) != 0x2000) {
+            if (enemy != mOwner && enemy->IsLiving() && (enemy->mCharaFlags & 0x2000) != 0x2000) {
                 atn::Vector3 direction = enemy->mPosition - effect->mPosition;
                 direction.y = 0.0f;
                 if (direction.GetLength() > effect->GetRadius()) {

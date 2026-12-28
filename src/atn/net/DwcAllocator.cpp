@@ -8,28 +8,28 @@
 
 static const unsigned int HEAP_SIZE = 0x100000;
 
-static atn::DLAllocator* sUnk8087F878;
+static atn::DLAllocator* sAllocator;  // 0x8087F878, name descriptive: allocator of the DWC library
 
 void CreateDwcHeap() {
     atn::MemoryManager::Instance()->SetUseMutex(1);
-    sUnk8087F878 = new (MEMORY_TAG_5, "", "", 0) atn::DLAllocator;
-    sUnk8087F878->Init(
+    sAllocator = new (MEMORY_TAG_5, "", "", 0) atn::DLAllocator;
+    sAllocator->Init(
         atn::MemoryManager::Instance()->AllocFromMem2(HEAP_SIZE, 32, MEMORY_TAG_5, "", "", 0, 0),
         HEAP_SIZE, "DwcAllocator");
 }
 
 void DeleteDwcHeap() {
     atn::MemoryManager::Instance()->SetUseMutex(0);
-    unsigned char* heap = sUnk8087F878->GetBegin();
+    unsigned char* heap = sAllocator->GetBegin();
     atn::MemoryManager::Instance()->Free(heap);
-    delete sUnk8087F878;
-    sUnk8087F878 = 0;
+    delete sAllocator;
+    sAllocator = 0;
 }
 
 // The next two are for DWC.
 void* AllocDwc(int name, u32 size, int align) {
     gNetManager->Lock();
-    unsigned char* block = sUnk8087F878->Alloc(size, align, MEMORY_TAG_5, "DWCAlloc");
+    unsigned char* block = sAllocator->Alloc(size, align, MEMORY_TAG_5, "DWCAlloc");
     gNetManager->Unlock();
     if (block == 0) {
         block = atn::MemoryManager::Instance()->AllocFromMem2(size, align, MEMORY_TAG_5, "", "", 0, 0);
@@ -40,9 +40,9 @@ void* AllocDwc(int name, u32 size, int align) {
 void FreeDwc(int name, void* buffer, u32 size) {
     unsigned char* block = static_cast<unsigned char*>(buffer);
     if (block != 0) {
-        if (sUnk8087F878->Contains(block)) {
+        if (sAllocator->Contains(block)) {
             gNetManager->Lock();
-            sUnk8087F878->Free(block);
+            sAllocator->Free(block);
             gNetManager->Unlock();
         } else {
             atn::MemoryManager::Instance()->Free(block);
@@ -53,7 +53,7 @@ void FreeDwc(int name, void* buffer, u32 size) {
 // The next two are for the sockets.
 void* AllocSocket(u32 name, s32 size) {
     gNetManager->Lock();
-    unsigned char* block = sUnk8087F878->Alloc(size, 32, MEMORY_TAG_5, "DWCAlloc");
+    unsigned char* block = sAllocator->Alloc(size, 32, MEMORY_TAG_5, "DWCAlloc");
     gNetManager->Unlock();
     if (block == 0) {
         block = atn::MemoryManager::Instance()->AllocFromMem2(size, 32, MEMORY_TAG_5, "", "", 0, 0);
@@ -64,9 +64,9 @@ void* AllocSocket(u32 name, s32 size) {
 void FreeSocket(u32 name, void* buffer, s32 size) {
     unsigned char* block = static_cast<unsigned char*>(buffer);
     if (block != 0) {
-        if (sUnk8087F878->Contains(block)) {
+        if (sAllocator->Contains(block)) {
             gNetManager->Lock();
-            sUnk8087F878->Free(block);
+            sAllocator->Free(block);
             gNetManager->Unlock();
         } else {
             atn::MemoryManager::Instance()->Free(block);

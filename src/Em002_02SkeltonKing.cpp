@@ -89,7 +89,7 @@ CharaTask* Em002_02SkeltonKing::FindEnemyToThrow() {
     float nearestLength = 1.0e16f;
     CharaTask* nearest = 0;
     for (EnemyTask* enemy = EnemyManager::instance_->GetCharaTop(); enemy != 0; enemy = enemy->GetNext()) {
-        if (enemy->IsUnkD() && enemy != this &&
+        if (enemy->IsLiving() && enemy != this &&
             (enemy->mStatus.mCondition & CharaStatus::COND_STONE) != CharaStatus::COND_STONE &&
             mUnreachedEnemy != enemy &&
             enemy->mCtrlMode == CONTROL_MODE_AI) {
@@ -105,7 +105,7 @@ CharaTask* Em002_02SkeltonKing::FindEnemyToThrow() {
 }
 
 void Em002_02SkeltonKing::UpdateApproachEnemy() {
-    if (mCtrlMode == CONTROL_MODE_POINT_MOVE && mThrowEnemy != 0 && mThrowEnemy->IsUnkD() && mApproachTimer < 300) {
+    if (mCtrlMode == CONTROL_MODE_POINT_MOVE && mThrowEnemy != 0 && mThrowEnemy->IsLiving() && mApproachTimer < 300) {
         atn::Vector3 diff = mThrowEnemy->mPosition - mPosition;
         if (diff.GetSquareLength() < 1225.0f) {
             mActionMode = ACTION_MODE_THROW_ENEMY;
@@ -135,7 +135,7 @@ void Em002_02SkeltonKing::UpdateThrowEnemy() {
             ReleaseSkelton(mThrowEnemy);
         } else if (mThrowEnemy->mCtrlMode != CONTROL_MODE_PROGRAM || mThrowEnemy->mCtrlModeSub != CTRL_SUB_THROWN) {
             if (mModel.GetMotionFrame(0) >= 15.0f) {
-                if (mThrowEnemy->IsUnkD()) {
+                if (mThrowEnemy->IsLiving()) {
                     mThrowEnemy->SetProgramControl(new (MEMORY_TAG_3, "", "", 0) chr::ControlCaughtSkelton(mThrowEnemy, this));
                 } else {
                     mThrowEnemy = 0;

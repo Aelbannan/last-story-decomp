@@ -175,7 +175,7 @@ void ChaseManager::LoopExecute() {
         }
         mLostGuardNum = mChaseGuardNum = mCaughtGuardNum = 0;
         for (EnemyTask* enemy = EnemyManager::instance_->GetCharaTop(); enemy != 0; enemy = enemy->GetNext()) {
-            if (enemy->IsUnkD() && enemy->mIdTable->mSpecialType == 0x35) {
+            if (enemy->IsLiving() && enemy->mIdTable->mSpecialType == 0x35) {
                 switch (((ChaserGuard*)enemy)->GetState()) {
                 case ChaserGuard::STATE_CAUGHT:
                     mCaughtGuardNum++;
@@ -200,7 +200,7 @@ void ChaseManager::LoopExecute() {
     PlayerTask* player = PlayerManager::instance_->GetCharaTop();
     if (mDirectionDraw != 0 && GameTask::instance_ != 0 && GameTask::instance_->GetState() == GameTask::STATE_PLAY &&
         GetTargetPointId() > 0 &&
-        !player->GetCrouch() && !player->IsUnkM()) {
+        !player->GetCrouch() && !player->IsHidingAtSide()) {
         atn::Vector3 position = player->mPosition;
         atn::Vector3 direction = mTargetPosition - position;
         float distance = direction.GetLength();
@@ -231,8 +231,8 @@ void ChaseManager::LoopExecute() {
         atn::Vector3 up(0.0f, 1.0f, 0.0f);
         PSVECCrossProduct((const Vec*)&view, (const Vec*)&up, (Vec*)&axis);
         PSMTXRotAxisRad(axisMatrix.m, (const Vec*)&axis, Config::instance_->mChase.mDirectionAngle);
-        mMarkMatrix = axisMatrix.fn_8008CD50(atn::TransMatrix(position));
-        mArrowMatrix = atn::EulerMatrix(rotation).fn_8008CD50(axisMatrix).fn_8008CD50(atn::TransMatrix(position));
+        mMarkMatrix = axisMatrix.GetPreMultiplied(atn::TransMatrix(position));
+        mArrowMatrix = atn::EulerMatrix(rotation).GetPreMultiplied(axisMatrix).GetPreMultiplied(atn::TransMatrix(position));
 
         atn::EffectManager::instance_->GroupClrFlag(this, 0, 2);
         if (distance < 15.0f) {

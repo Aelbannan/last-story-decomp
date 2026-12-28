@@ -25,7 +25,7 @@ public:
     // 0x803CD9A8. Named like the creators in LastWorld_tools.rso.
     static GameSoundControl* SetTask(atn::Task* parent);
 
-    void fn_803CDAE4();                                   // 0x803CDAE4
+    void StartBirdViewBgm();                                   // 0x803CDAE4, name descriptive
     void fn_803CDB64();                                   // 0x803CDB64, empty
     void StartBattleBgm();                                // 0x803CDB68, name descriptive
     void StartBattleEndBgm();                             // 0x803CDC48, name descriptive
@@ -49,7 +49,7 @@ public:
 
 unsigned int GetBootSoundHeapSize();  // 0x803CE148, name descriptive
 unsigned int GetGameSoundHeapSize();  // 0x803CE154, name descriptive
-int fn_803CE160(int mapType, int mapId, int mapSubId);
+int IsTownLikeMap(int mapType, int mapId, int mapSubId);  // 0x803CE160, name descriptive: map type 1, 2-16 or 2-68-1
 int fn_803CE278(int mapType, int mapId, int mapSubId);
 
 #endif  // GAMESOUNDCONTROL_H

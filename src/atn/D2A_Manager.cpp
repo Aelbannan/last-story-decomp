@@ -27,7 +27,8 @@ struct IconUv {
     Vector4 mMaskUv;     // +0x10
 };
 
-static const char* const sUnk8073CE68[10] = {
+// 0x8073CE68, name descriptive: files of mLayouts
+static const char* const sLayoutFiles[10] = {
     "icon_skull.d2a",
     "icon_upitem.d2a",
     "tips_button.d2a",
@@ -185,7 +186,7 @@ D2A_Manager::D2A_Manager(Task* parent) : Task(parent), mDrawTask(0), mDrawInstan
     mWindowTextures[0][1].mWrapT = 0;
     mTexts.LoadRequest("/data/d2anime/d2a_text_xx.u16", 0);
     for (int i = 0; i < 10; i++) {
-        mLayouts[i] = D2A_Task::SetTask(this, sUnk8073CE68[i], 0);
+        mLayouts[i] = D2A_Task::SetTask(this, sLayoutFiles[i], 0);
         mLayouts[i]->SetVisible(0);
         mLayouts[i]->SetTaskPause(1);
     }

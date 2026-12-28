@@ -150,7 +150,7 @@ void BattleCharaTask::LoopExecuteChara() {
     mTouchHelpWait = mTouchHelpWait - 1 < 0 ? 0 : mTouchHelpWait - 1;
     if (mNextAction.mCommand != 0 && --mNextAction.mDelay < 0) {
         if ((GetType() == TYPE_PLAYER && mCtrlMode == CONTROL_MODE_PLAYER) ||
-            ((IsUnkL() || IsUnkG()) &&
+            ((IsFriend() || IsEnemy()) &&
              (mCtrlMode == CONTROL_MODE_AI ||
               (mCtrlMode == CONTROL_MODE_POINT_MOVE && mAIData.mPick.HasState() && mNextAction.mCommand == 12)))) {
             switch (mNextAction.mCommand) {
@@ -213,7 +213,7 @@ void BattleCharaTask::LoopExecuteChara() {
                 if (SkillEffectManager::instance_ != 0) {
                     const db::Skill* skill = db::GetSkill(mNextAction.mUnk18);
                     SkillEffectManager::instance_->Play(skill, this, this, atn::constant::VEC3_ZERO, mRotation, 1.0f,
-                                                        boost::bind(&TacView::fn_805AA4CC, gTacView, _1));
+                                                        boost::bind(&TacView::EndProvoke, gTacView, _1));
                     if (GameVoice::instance_ != 0) {
                         GameVoice::instance_->PlayBattleVoice(this, 32, 0, 1.0f, 10.0f);
                     }
@@ -326,7 +326,7 @@ void BattleCharaTask::LoopExecuteChara() {
         float length = (atn::RenderManager::instance_->GetCamera().GetPosition() - mPosition).GetSquareLength();
         UpdateEquipModels(length);
     }
-    if (mType == TYPE_ENEMY && IsUnkD() && !IsUnkJ() && mAIData.mBattleMode != 0) {
+    if (mType == TYPE_ENEMY && IsLiving() && !IsUntargetable() && mAIData.mBattleMode != 0) {
         PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetCharaTop() : 0;
         if (player != 0) {
             atn::Vector3 diff = mPosition - player->mPosition;
@@ -377,7 +377,7 @@ void BattleCharaTask::UpdateAimTarget() {
             (entry.mOwner->GetFlags() & 2) == 2) {
             CharaTask* chara = (CharaTask*)entry.mOwner->GetOwner();
             enemy = 0;
-            if (chara->IsSameSide(this, 1) == 0 && !chara->IsUnkF()) {
+            if (chara->IsSameSide(this, 1) == 0 && !chara->IsNpc()) {
                 enemy = 1;
             }
             if ((chara->mCharaFlags & 0x400000) == 0x400000) {
@@ -434,7 +434,7 @@ void BattleCharaTask::ControlButtons(GameTask* task) {
     help.mAction = GameUI::instance_->mButtonRHelp.mAction;
     bool done = false;
     if (mLockOnTarget != 0) {
-        if (!mLockOnTarget->IsUnkD() || GetHide() || GetCrouch() || mLockOnTarget->IsUnkJ()) {
+        if (!mLockOnTarget->IsLiving() || GetHide() || GetCrouch() || mLockOnTarget->IsUntargetable()) {
             SetPlayerTarget(0, 0);
         } else if (!GetGuard() && Config::Order()->mKeyInput.On(17) != 0) {
             SetPlayerTarget(0, 0);
@@ -670,7 +670,7 @@ void BattleCharaTask::ControlButtons(GameTask* task) {
                                 Config::instance_->mKeyInput.Press(2) != 0) {
                                 if (help.mAction == 9) {
                                     const db::Skill* skill = db::GetSkill(10001);
-                                    if (!target->IsUnkI()) {
+                                    if (!target->IsDead()) {
                                         target->mStatus.SetCondition(CharaStatus::COND_DEAD, 0);
                                     }
                                     Battle::ApplyResult result;
@@ -808,7 +808,7 @@ void BattleCharaTask::ControlButtons(GameTask* task) {
 // 0x800E589C
 void BattleCharaTask::ExecActionMode() {
     Config* config = Config::instance_;
-    int wasC = IsUnkC();
+    int wasC = IsReviving();
     switch (mActionMode) {
     case ACTION_MODE_NORMAL:
         if (GetCtrlMode() == CONTROL_MODE_PLAYER && mModel.GetMotion(200) != 0) {
@@ -1126,7 +1126,7 @@ void BattleCharaTask::ControlSwordButtons(GameTask* task, int a, int b) {
     }
     if (charge) {
         int time = mHide ? 12 : 6;
-        if (Config::instance_->mKeyInput.On(9) != 0 && task->fn_803761AC() && CanAct() &&
+        if (Config::instance_->mKeyInput.On(9) != 0 && task->IsChargeEnabled() && CanAct() &&
             mStatus.FindBuffSP(46) == 0 && task->mChargeEnabled != 0) {
             if (mChantFrame >= time) {
                 switch (db::GetPlayerTypeFromCharaId(mCharaId)) {
@@ -1497,7 +1497,7 @@ void BattleCharaTask::CheckAttractHateButton() {
                 if (bullet != 0) {
                     atn::static_vector<CharaTask*, 32> targets;
                     for (EnemyTask* enemy = EnemyManager::instance_->GetCharaTop(); enemy != 0; enemy = enemy->GetNext()) {
-                        if (enemy->IsUnkD() && !enemy->IsUnkJ() && IsSameSide(enemy, 1) == 0 &&
+                        if (enemy->IsLiving() && !enemy->IsUntargetable() && IsSameSide(enemy, 1) == 0 &&
                             (enemy->mStatus.mCondition & CharaStatus::COND_HATE) == CharaStatus::COND_HATE) {
                             targets.push_back(enemy);
                         }
@@ -1985,7 +1985,7 @@ void BattleCharaTask::ExecNextAction() {
                 ControlAction();
             } else if (mType == TYPE_FRIEND && PlayerManager::instance_ != 0 &&
                        PlayerManager::instance_->GetCharaTop() == this) {
-                int wasC = IsUnkC();
+                int wasC = IsReviving();
                 ControlAction();
                 if (wasC && !(mCtrlMode == CONTROL_MODE_PROGRAM && mCtrlModeSub == CTRL_SUB_REVIVAL) &&
                     GameTask::instance_ != 0 &&
@@ -2113,7 +2113,7 @@ void BattleCharaTask::ControlDead() {
             mReviveTime--;
             if (mReviveTime == 0) {
                 const db::Skill* skill = db::GetSkill(10001);
-                if (!IsUnkI()) {
+                if (!IsDead()) {
                     mStatus.SetCondition(CharaStatus::COND_DEAD, 0);
                 }
                 Battle::ApplyResult result;
@@ -2153,7 +2153,7 @@ void BattleCharaTask::vfunc58() {
                 }
                 if (mReviveTime == 0) {
                     const db::Skill* skill = db::GetSkill(10001);
-                    if (!IsUnkI()) {
+                    if (!IsDead()) {
                         mStatus.SetCondition(CharaStatus::COND_DEAD, 0);
                     }
                     Battle::ApplyResult result;
@@ -2209,7 +2209,7 @@ void BattleCharaTask::DamageReaction(AttackInfo& info) {
     if (mCtrlMode != CONTROL_MODE_AI && !(mCtrlMode == CONTROL_MODE_PROGRAM && mCtrlModeSub == CTRL_SUB_CHANT)) {
         ClearAiAction(0, 1, 1, 1);
     }
-    if (IsUnkI()) {
+    if (IsDead()) {
         if (mCtrlMode != CONTROL_MODE_PROGRAM ||
             (mCtrlModeSub != CTRL_SUB_KNOCKDOWN && mCtrlModeSub != CTRL_SUB_FALL_DEAD &&
              mCtrlModeSub != CTRL_SUB_DAMAGE_LAST_ONE)) {
@@ -2375,7 +2375,7 @@ void BattleCharaTask::ResetState() {
     if (mCrouch) {
         SetCrouch(0);
     }
-    if (IsUnkJ()) {
+    if (IsUntargetable()) {
         mCharaFlags &= ~0x2000;
     }
     if (GetInWater()) {
@@ -2507,13 +2507,13 @@ bool BattleCharaTask::CanDrawHateLine() {
     if (!mShowHateLine) {
         return false;
     }
-    if (!IsUnkD() || (mType != TYPE_PLAYER && mAIData.mBattleMode == 0)) {
+    if (!IsLiving() || (mType != TYPE_PLAYER && mAIData.mBattleMode == 0)) {
         return false;
     }
-    if (IsUnkJ() || mDeadDone) {
+    if (IsUntargetable() || mDeadDone) {
         return false;
     }
-    if (mAIData.mTarget == 0 || !mAIData.mTarget->IsUnkD()) {
+    if (mAIData.mTarget == 0 || !mAIData.mTarget->IsLiving()) {
         return false;
     }
     if (mAIData.mState == 14) {
@@ -2588,7 +2588,7 @@ bool BattleCharaTask::IsActiveFriend(const CharaTask* target) const {
     if (target == 0) {
         return false;
     }
-    if (target->IsFreezeTask() || target->IsUnkJ() || (target->mStatus.mBaseParam.mMaxLife > 0 && target->mStatus.mLife <= 0) ||
+    if (target->IsFreezeTask() || target->IsUntargetable() || (target->mStatus.mBaseParam.mMaxLife > 0 && target->mStatus.mLife <= 0) ||
         target->mParam == 0) {
         return false;
     }
@@ -2628,7 +2628,7 @@ bool BattleCharaTask::IsActiveFriend(const CharaTask* target) const {
 
 // 0x800EE794
 int BattleCharaTask::MoveToMagicCircle(SkillEffect* effect) {
-    if (!IsUnkD()) {
+    if (!IsLiving()) {
         return 0;
     }
     atn::Vector3 position(0.0f, 0.0f, 0.0f);
@@ -2639,7 +2639,7 @@ int BattleCharaTask::MoveToMagicCircle(SkillEffect* effect) {
             SkillEffect* other = SkillEffectManager::instance_->GetEffect(i);
             if (IsActiveFriend(other->mOwner)) {
                 const db::Skill* skill = other->mSkill;
-                if (skill != 0 && IsSkillType5(skill) && (skill->mFlags & 0x1000000) != 0x1000000) {
+                if (skill != 0 && IsRecoverCircle(skill) && (skill->mFlags & 0x1000000) != 0x1000000) {
                     float length = (other->mPosition - mPosition).GetSquareLength();
                     if (length < min) {
                         min = length;
@@ -2652,7 +2652,7 @@ int BattleCharaTask::MoveToMagicCircle(SkillEffect* effect) {
             SkillEffect* other = SkillEffectManager::instance_->GetEffect(i);
             if (IsActiveFriend(other->mOwner)) {
                 const db::Skill* skill = other->mSkill;
-                if (skill != 0 && IsSkillType5(skill) && (skill->mFlags & 0x400000) == 0x400000 &&
+                if (skill != 0 && IsRecoverCircle(skill) && (skill->mFlags & 0x400000) == 0x400000 &&
                     (skill->mFlags & 0x1000000) != 0x1000000) {
                     effect = other;
                     break;
@@ -2671,7 +2671,7 @@ int BattleCharaTask::MoveToMagicCircle(SkillEffect* effect) {
                 if (IsActiveFriend(player)) {
                     const db::Skill* skill =
                         player->mStatus.mSkillPacks[0].mSkillIds[0] > 0 ? db::GetSkill(player->mStatus.mSkillPacks[0].mSkillIds[0]) : 0;
-                    if (skill != 0 && IsSkillType5(skill)) {
+                    if (skill != 0 && IsRecoverCircle(skill)) {
                         float length = (mPosition - player->mPosition).GetSquareLength();
                         if (length < min) {
                             min = length;

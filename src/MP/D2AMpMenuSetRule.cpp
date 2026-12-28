@@ -175,7 +175,7 @@ void D2AMpMenuSetRule::LoopExecute() {
 }
 
 inline int D2AMpMenuSetRule::GetPlayerCountMax() {
-    return gManager2->fn_804FB624(gManager2->mMode540 == 2 ? 2 : mValues[1] != 0);
+    return gManager2->GetComPlayerLimit(gManager2->mMode540 == 2 ? 2 : mValues[1] != 0);
 }
 
 int D2AMpMenuSetRule::GetInput(int count) {

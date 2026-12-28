@@ -404,7 +404,7 @@ void MapTask::Draw() {
 }
 
 // 0 for the towns and dungeon 18-1. The name is descriptive.
-static int GetRenderConfigUnk398(int type, int id, int subId) {
+static int GetMapDeferred(int type, int id, int subId) {
     if (type == 1) {
         return 0;
     }
@@ -430,7 +430,7 @@ void MapTask::ReadMapFile() {
         atn::RenderConfig::instance_->ResetShadow();
         atn::RenderConfig::instance_->SetClearColor(atn::Color(0.0f, 0.0f, 0.0f, 1.0f));
         atn::RenderConfig::instance_->mNoDepth = IsNoDepthMap(mType, mId, mSubId);
-        atn::RenderConfig::instance_->mDeferred = GetRenderConfigUnk398(mType, mId, mSubId);
+        atn::RenderConfig::instance_->mDeferred = GetMapDeferred(mType, mId, mSubId);
         gPostFxManager->mGodRay.mColor.Set(0.0f, 0.0f, 0.0f, 0.0f);
         for (int i = 0; i < 20; i++) {
             if (atn::RenderManager::instance_->mLayers[i] != 0) {

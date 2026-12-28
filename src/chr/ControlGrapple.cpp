@@ -55,7 +55,7 @@ int ControlGrapple::Execute() {
     atn::Vector3 rotation(mHeldChara->GetDirection());
     rotation.y += (float)M_PI;
     mOwner->SetRotation(rotation);
-    if (mOwner->IsUnkI()) {
+    if (mOwner->IsDead()) {
         mOwner->SetDead();
         atn::Vector3 direction(0.0f, 0.0f, -2.0f);
         direction.Transform(atn::RotMatrix('y', mHeldChara->GetDirection().y));
@@ -122,7 +122,7 @@ int ControlGrappled::Execute() {
 }
 
 boost::function<void()> ControlGrappled::GetNextFunc() const {
-    if (mOwner->GetStatus()->GetCondition_20()) {
+    if (mOwner->GetStatus()->IsDead()) {
         atn::Vector3 direction(0.0f, 0.0f, -2.0f);
         direction.Transform(atn::RotMatrixY(mOwner->GetDirection().y));
         return boost::bind(&CharaTask::StartKnockdown, mOwner, direction, -1, false);

@@ -130,8 +130,8 @@ bool Em305VampireMp::Query() {
 
 void Em305VampireMp::LoopExecute() {
     mTarget = mAIData.mTarget;
-    if (!mRemote || !IsUnkD()) {
-        if (IsUnkD() && mActionMode != ACTION_MODE_NORMAL && !CanFight()) {
+    if (!mRemote || !IsLiving()) {
+        if (IsLiving() && mActionMode != ACTION_MODE_NORMAL && !CanFight()) {
             SetActionMode(ACTION_MODE_NORMAL);
         }
         if (mSlowTimer > 0) {
@@ -162,7 +162,7 @@ void Em305VampireMp::LoopExecute() {
     if (mWeakenType == 0) {
         GameUI::instance_->AddBarrierCount(this, mSilverArrowCount - mSilverArrowHitCount, mSilverArrowCount, 0);
     }
-    if (!IsUnkD()) {
+    if (!IsLiving()) {
         mSoundEm305001.Stop(5, 0);
         mSoundEm305002.Stop(5, 0);
     } else {
@@ -237,7 +237,7 @@ void Em305VampireMp::UpdateActionMode() {
                 ControlDead();
                 break;
             default:
-                fn_802EABE4();
+                UpdateNormal();
                 SelectAction();
                 break;
         }

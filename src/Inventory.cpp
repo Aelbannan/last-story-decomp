@@ -562,7 +562,7 @@ int Inventory::GetRandomGold(const CharaTask* player) {
 
 // Calls 0x80213B78 with the map that is loaded, or without a GameTask with the one that is set in the Inventory.
 // The name is descriptive.
-static inline int IsUnkItem(int id) {
+static inline int IsRareItemOfMap(int id) {
     int mapType = -1;
     int mapNo = -1;
     int subNo = -1;
@@ -602,7 +602,7 @@ int Inventory::CheckRandomDropItem(int& id, int& num, int a) {
                 break;
             }
             for (unsigned int i = 0; i < list.size(); i++) {
-                if (IsUnkItem(list[i].mId)) {
+                if (IsRareItemOfMap(list[i].mId)) {
                     unkNum++;
                 }
             }
@@ -616,7 +616,7 @@ int Inventory::CheckRandomDropItem(int& id, int& num, int a) {
             if (isUnk) {
                 if (unkNum > 0) {
                     for (IdWait* it = list.begin(); it != list.end();) {
-                        if (!IsUnkItem(it->mId)) {
+                        if (!IsRareItemOfMap(it->mId)) {
                             list.erase(it);
                         } else {
                             ++it;
@@ -625,7 +625,7 @@ int Inventory::CheckRandomDropItem(int& id, int& num, int a) {
                 }
             } else {
                 for (IdWait* it = list.begin(); it != list.end();) {
-                    if (IsUnkItem(it->mId)) {
+                    if (IsRareItemOfMap(it->mId)) {
                         list.erase(it);
                     } else {
                         ++it;
@@ -651,7 +651,7 @@ int Inventory::CheckRandomDropItem(int& id, int& num, int a) {
                 break;
             }
             for (unsigned int i = 0; i < list.size(); i++) {
-                if (IsUnkItem(list[i].mId)) {
+                if (IsRareItemOfMap(list[i].mId)) {
                     unkNum++;
                 }
             }
@@ -665,7 +665,7 @@ int Inventory::CheckRandomDropItem(int& id, int& num, int a) {
             if (isUnk) {
                 if (unkNum > 0) {
                     for (IdWait* it = list.begin(); it != list.end();) {
-                        if (!IsUnkItem(it->mId)) {
+                        if (!IsRareItemOfMap(it->mId)) {
                             list.erase(it);
                         } else {
                             ++it;
@@ -674,7 +674,7 @@ int Inventory::CheckRandomDropItem(int& id, int& num, int a) {
                 }
             } else {
                 for (IdWait* it = list.begin(); it != list.end();) {
-                    if (IsUnkItem(it->mId)) {
+                    if (IsRareItemOfMap(it->mId)) {
                         list.erase(it);
                     } else {
                         ++it;
@@ -687,7 +687,7 @@ int Inventory::CheckRandomDropItem(int& id, int& num, int a) {
             memset(kindNum, 0, sizeof(kindNum));
             for (unsigned int i = 0; i < list.size(); i++) {
                 const db::Item* item = static_cast<const db::Item*>(list[i].mParam);
-                if (IsUnkItem(item->mId)) {
+                if (IsRareItemOfMap(item->mId)) {
                     unkNum++;
                 }
                 kindNum[item->mItemType]++;
@@ -822,7 +822,7 @@ int Inventory::GetRandomDropItemList(CandidateList& list, int id, int num, int a
                 if (!IsMapBetween(weapon->mDropMapFirst.c_str(), weapon->mDropMapLast.c_str())) {
                     continue;
                 }
-                if (IsUnkItem(GetItemIdByWeapon(weapon)) &&
+                if (IsRareItemOfMap(GetItemIdByWeapon(weapon)) &&
                     !(weapon->mCategory == 0 && 617 <= weapon->mNumber && weapon->mNumber <= 620)) {
                     int ownedNum = GetTotalItemNum(GetItemIdByWeapon(weapon));
                     int limit = 2;
@@ -1189,7 +1189,7 @@ void Inventory::GiveExp(const CharaTask* attacker, int level) {
     members.clear();
     CharaExpData member;
     for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
-        if (player->IsUnkA() && !player->IsUnkJ() && player->mAiNo != 0 && player->IsMainChara() &&
+        if (player->IsRunning() && !player->IsUntargetable() && player->mAiNo != 0 && player->IsMainChara() &&
             !members.full()) {
             member.mPlayer = player;
             members.push_back(member);

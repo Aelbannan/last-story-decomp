@@ -27,7 +27,7 @@
 
 // Action after it was hit: it hides at once if it holds nobody that has to be thrown away.
 inline int Em314Ivy::GetReleaseMode() const {
-    if (mCaughtChara == 0 || (mCaughtChara->IsUnkD() && mRandomPosition)) {
+    if (mCaughtChara == 0 || (mCaughtChara->IsLiving() && mRandomPosition)) {
         return 8;
     }
     return 13;
@@ -280,14 +280,14 @@ void Em314Ivy::SetActionMode(int mode) {
         PlayMotion(45, -1.0f, 0.0f, 0, 0);
         mModel.SetMotionFrame(0, mModel.GetMotionEndFrame(0));
         if (mCaughtChara != 0) {
-            if (mCaughtChara->IsUnkD()) {
+            if (mCaughtChara->IsLiving()) {
                 mCaughtChara->StartRelease(-1);
                 mCaughtChara = 0;
             } else {
                 ThrowCaughtChara();
             }
         }
-        if (!CanFight() && IsUnkJ()) {
+        if (!CanFight() && IsUntargetable()) {
             mAIData.mBattleMode = 0;
         }
         StoreDamageSpheres();
@@ -340,7 +340,7 @@ void Em314Ivy::UpdateActionMode() {
         (mPointFlags & 0x400) == 0x400) {
         mResetInBattle = 1;
     }
-    if ((mSkillEffectFlags & 2) == 2 && !IsUnkJ()) {
+    if ((mSkillEffectFlags & 2) == 2 && !IsUntargetable()) {
         mCharaFlags |= 0x2000;
         if (mActionMode == 11 || mActionMode == 13) {
             mIsHit = 1;
@@ -459,7 +459,7 @@ void Em314Ivy::UpdateAction() {
                 mAction.mIsEnd = 1;
                 mActionWaitFrame = 0;
             }
-            if (mAIData.mBattleMode && IsUnkJ() && mResetInBattle && GameTask::instance_ != 0 &&
+            if (mAIData.mBattleMode && IsUntargetable() && mResetInBattle && GameTask::instance_ != 0 &&
                 GameTask::instance_->IsBattle()) {
                 mCharaFlags &= ~0x2000;
                 mIsHit = 0;
@@ -527,7 +527,7 @@ void Em314Ivy::UpdateAction() {
                     rest = control->mRestSwingCount;
                 }
             }
-            if (mCaughtChara == 0 || !mCaughtChara->IsUnkD() || mCaughtChara->IsUnkJ() ||
+            if (mCaughtChara == 0 || !mCaughtChara->IsLiving() || mCaughtChara->IsUntargetable() ||
                 mCaughtChara->mCtrlMode != CONTROL_MODE_PROGRAM || mCaughtChara->mCtrlModeSub != CTRL_SUB_CAUGHT ||
                 !CanFight() ||
                 mIsHit ||
@@ -576,7 +576,7 @@ void Em314Ivy::FindTargetWhileHidden() {
     mAIData.mTarget = 0;
     mTargetSquareDistance = 1e16f;
     for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
-        if (!player->IsUnkD() || player->IsUnkJ()) {
+        if (!player->IsLiving() || player->IsUntargetable()) {
             continue;
         }
         if (player->mCtrlMode == CONTROL_MODE_PROGRAM) {
@@ -611,7 +611,7 @@ void Em314Ivy::FindTargetWhileHidden() {
 }
 
 bool Em314Ivy::CanFight() {
-    return mAIData.mBattleMode != 0 && IsUnkD() && !IsUnkJ();
+    return mAIData.mBattleMode != 0 && IsLiving() && !IsUntargetable();
 }
 
 void Em314Ivy::CatchChara(CharaTask* chara) {

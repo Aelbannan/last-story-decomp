@@ -221,8 +221,8 @@ bool FloatingBox::IsActive() {
 }
 
 void FloatingBox::SetMindows(atn::MindowsFolder* folder) {
-    static int sUnk8087F4E0 = 0;
-    if (sUnk8087F4E0 != 0) {
+    static int sIsMade = 0;  // 0x8087F4E0, name descriptive: only one box makes the window
+    if (sIsMade != 0) {
         return;
     }
     char name[32];
@@ -236,7 +236,7 @@ void FloatingBox::SetMindows(atn::MindowsFolder* folder) {
     child->AddInt("locData", &mLocData, 0, 99, 1, 0, 0);
     mMotionCommand.SetMindows(child);
     mHasMindows = 1.0f;
-    sUnk8087F4E0 = 1;
+    sIsMade = 1;
 }
 
 atn::Model* FloatingBox::GetCurrentModel() {

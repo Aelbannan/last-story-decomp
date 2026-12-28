@@ -225,7 +225,7 @@ void EnemyQuarkStand::LoopExecute() {
             SetVisible(1);
             if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
                 mIsAppearing = false;
-                SetUnkJ(0);
+                SetUntargetable(0);
                 StartWait();
             }
         }
@@ -264,7 +264,7 @@ void EnemyQuarkStand::LoopExecute() {
             ReleaseStickChara();
             for (PlayerTask* player = PlayerManager::Order()->GetCharaTop(); player != 0;
                  player = player->GetNext()) {
-                if (player->GetCtrlModeSub() == CTRL_SUB_STICK_BY_QUARK && player->IsUnkD()) {
+                if (player->GetCtrlModeSub() == CTRL_SUB_STICK_BY_QUARK && player->IsLiving()) {
                     player->StartGetUp();
                 }
             }
@@ -1680,7 +1680,7 @@ void EnemyQuarkStand::UpdateStickChara() {
             float nearest = 1.0e16f;
             for (PlayerTask* player = PlayerManager::Order()->GetCharaTop(); player != 0;
                  player = player->GetNext()) {
-                if (player->GetCtrlModeSub() != CTRL_SUB_KNOCKDOWN || !player->IsUnkD()) {
+                if (player->GetCtrlModeSub() != CTRL_SUB_KNOCKDOWN || !player->IsLiving()) {
                     continue;
                 }
                 if (GetCenterDistance(player->GetPosition()) >= 380.0f) {
@@ -1703,7 +1703,7 @@ void EnemyQuarkStand::UpdateStickChara() {
             static_cast<chr::ControlKnockdown*>(mStickChara->mControl.get())
                 ->SetNextFunction(boost::bind(&CharaTask::StartStickByQuark, mStickChara, this));
         }
-    } else if (!(mStickChara->IsUnkD() && mStickChara->mCtrlMode == CONTROL_MODE_PROGRAM &&
+    } else if (!(mStickChara->IsLiving() && mStickChara->mCtrlMode == CONTROL_MODE_PROGRAM &&
                  (mStickChara->mCtrlModeSub == CTRL_SUB_STICK_BY_QUARK ||
                   mStickChara->mCtrlModeSub == CTRL_SUB_KNOCKDOWN))) {
         mStickChara = 0;

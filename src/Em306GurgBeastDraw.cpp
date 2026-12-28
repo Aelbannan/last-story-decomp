@@ -164,7 +164,7 @@ void Em306GurgBeast::ReadParameter(const char* data, unsigned int size) {
 }
 
 void Em306GurgBeast::LoopExecute() {
-    if (!mRemote || !IsUnkD()) {
+    if (!mRemote || !IsLiving()) {
         UpdateActionMode();
     }
     if (mRider != 0) {
@@ -191,7 +191,7 @@ void Em306GurgBeast::LoopExecute() {
             if (mRider != 0 && mRiderHitRest == 0) {
                 SetActionMode(17);
                 mRiderHitRest--;
-            } else if (mRider->IsUnkI()) {
+            } else if (mRider->IsDead()) {
                 // The rider is dead: the player can ride the beast.
                 mRider->Activate();
                 mRider->mAttachMatrix = 0;
@@ -263,7 +263,7 @@ int Em306GurgBeast::PreDamaged(AttackInfo& info) {
 }
 
 void Em306GurgBeast::DamagedSub(AttackInfo& info) {
-    if (IsUnkI()) {
+    if (IsDead()) {
         SetActionMode(ACTION_MODE_DEAD);
     }
 }
@@ -309,7 +309,7 @@ void Em306GurgBeast::SetActionMode(int mode) {
         break;
     case 2:
         if (mTeam == 1) {
-            if (IsUnkI() && prevMode != 2) {
+            if (IsDead() && prevMode != 2) {
                 SetDead();
             }
             if (mCtrlMode != CONTROL_MODE_AI) {
@@ -350,7 +350,7 @@ void Em306GurgBeast::SetActionMode(int mode) {
 
 void Em306GurgBeast::UpdateActionMode() {
     mAction.mTimer++;
-    if (IsUnkD() && mActionMode != 6 && mTeam != 0 && !CanFight() && mRidingPlayer == 0) {
+    if (IsLiving() && mActionMode != 6 && mTeam != 0 && !CanFight() && mRidingPlayer == 0) {
         SetActionMode(6);
     }
     switch (mActionMode) {
@@ -456,11 +456,11 @@ void Em306GurgBeast::UpdateActionMode() {
                 UpdateAction();
                 break;
             }
-            if (mRidingPlayer->IsUnkI()) {
+            if (mRidingPlayer->IsDead()) {
                 GetOff(1);
             }
             if (!mReride) {
-                if (mAIData.mTarget == 0 || (mAIData.mTarget != 0 && mAIData.mTarget->IsUnkI())) {
+                if (mAIData.mTarget == 0 || (mAIData.mTarget != 0 && mAIData.mTarget->IsDead())) {
                     if (mNoTargetTime > 0) {
                         mNoTargetTime--;
                     }
@@ -603,7 +603,7 @@ void Em306GurgBeast::UpdateAction() {
                 rotation = atn::GetRotationFromDirection(mRushDirection);
                 speedRate = 2.0f;
                 if (mActionMode == 10) {
-                    if (!mRushTarget->IsUnkD() || mRushTarget->IsIgnoreHit(mAction.mHitId, 0)) {
+                    if (!mRushTarget->IsLiving() || mRushTarget->IsIgnoreHit(mAction.mHitId, 0)) {
                         mAction.mIsEnd = 1;
                         // 15 degrees
                         if (mRushDirection.Dot(direction) > 0.9659258f) {
@@ -837,7 +837,7 @@ void Em306GurgBeast::GetOff(int release) {
         if (BattleTask::instance_ != 0 && PlayerManager::instance_ != 0 && PlayerManager::instance_->GetCharaTop() != 0) {
             BattleTask::instance_->ReplaceChara(this, PlayerManager::instance_->GetCharaTop());
         }
-        if (!mRidingPlayer->IsUnkI()) {
+        if (!mRidingPlayer->IsDead()) {
             mRidingPlayer->SetControlMode(CONTROL_MODE_PLAYER);
         }
         mRidingPlayer->StopMove();

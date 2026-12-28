@@ -656,7 +656,7 @@ void Actor::RestoreState() {
             model->mMotionSets[i].mBlendSpeed = 0.1f;
         }
         if ((mCharaPuppeteer->GetObject()->mType == 0 || mCharaPuppeteer->GetObject()->mType == 3) &&
-            mCharaPuppeteer->GetObject()->IsUnkI()) {
+            mCharaPuppeteer->GetObject()->IsDead()) {
             model->SetMotion(0, 0x2E, 1.0f, 0, 0, 0.1f, 1);
             model->SetMotionFrame(0, model->GetMotionEndFrame(0));
         }

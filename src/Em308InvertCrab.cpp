@@ -317,7 +317,7 @@ void Em308InvertCrab::LoopExecute() {
             break;
         }
     }
-    if ((mEnableActions & ENABLE_RECOVER) == ENABLE_RECOVER && !IsUnkI() && IsOverWater() &&
+    if ((mEnableActions & ENABLE_RECOVER) == ENABLE_RECOVER && !IsDead() && IsOverWater() &&
         !SkillEffectManager::instance_->HasEffect(mBuildUpSkill, this)) {
         if (mBuildUpSkill->mType >= db::Skill::TYPE_MAGIC_CIRCLE &&
             mBuildUpSkill->mType <= db::Skill::TYPE_SUPPORT_CIRCLE) {
@@ -432,7 +432,7 @@ void Em308InvertCrab::DamagedSub(AttackInfo& info) {
         ResetAction();
         mNeedleChargeSound.Stop(15, 0);
     }
-    if (IsUnkI()) {
+    if (IsDead()) {
         if (info.mSkill->mId != 209) {
             StartRecover();
         } else if (mDebugDisp != 0) {

@@ -19,7 +19,8 @@
 
 namespace chr {
 
-static const char* const sUnk8073B1B0[] = {
+// 0x8073B1B0, name descriptive: sounds of the charge
+static const char* const sChargeSe[] = {
     "SE_BTCOM_026",
     "SE_BTCOM_040",
 };
@@ -33,7 +34,7 @@ ControlAttractHateCharge::ControlAttractHateCharge(CharaTask* owner) : ControlBa
     model.SetMotionSpeed(0, 1.0f);
     model.SetMotion(0, 0x173, 0.0f, 0, 0, 0.1f, 1);
     mTimer = model.GetMotionEndFrame(0);
-    atn::SE::Play(sUnk8073B1B0[0], mOwner->mPosition, 1.0f, 0, -1);
+    atn::SE::Play(sChargeSe[0], mOwner->mPosition, 1.0f, 0, -1);
     mOwner->StopMove();
     BattleTask::instance_->PlayAttractHateChargeEfp(mOwner, &model);
     BattleTask::instance_->PlayAttractHateStartEfp(mOwner, &model, 1);
@@ -46,7 +47,7 @@ int ControlAttractHateCharge::Execute() {
         if (mOwner->CanAct()) {
             Config* config = Config::instance_;
             const HateParam* param = GetHateParam(config->mAttractHate.mParamIndex);
-            atn::SE::Play(sUnk8073B1B0[1], mOwner->GetPosition(), 1.0f, 0, -1);
+            atn::SE::Play(sChargeSe[1], mOwner->GetPosition(), 1.0f, 0, -1);
             mOwner->mUnk12A4_08 = 0;
             if (param->mCanAttractHate > 0) {
                 CharaTask::AttractHateParam hateParam;

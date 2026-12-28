@@ -837,7 +837,7 @@ void LastCocoonQuadruped::SelectAction() {
             }
         }
     } else if (mMoveState == 4) {
-        if (mVictim == 0 || !mVictim->IsUnkD()) {
+        if (mVictim == 0 || !mVictim->IsLiving()) {
             mMoveState = 0;
             StartAction0();
         }
@@ -1271,7 +1271,7 @@ bool LastCocoonQuadruped::FindEscapePosition(int* count, atn::Vector3* position,
     float length = 40.0f;
     atn::Vector3 attackPosition(0.0f, 0.0f, 0.0f);
     for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
-        if (!player->IsUnkA() || !player->IsAttackingFrame()) {
+        if (!player->IsRunning() || !player->IsAttackingFrame()) {
             continue;
         }
         if (player->GetCtrlModeSub() == CTRL_SUB_ATTACK || player->GetCtrlModeSub() == CTRL_SUB_ATTACK_NEXT) {
@@ -1351,7 +1351,7 @@ atn::Vector3 LastCocoonQuadruped::FindFarPoint(int* id, int a, int b) {
     int count = 0;
     center.Set(0.0f, 0.0f, 0.0f);
     for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
-        if (player->IsUnkA() || player->mType == TYPE_PLAYER) {
+        if (player->IsRunning() || player->mType == TYPE_PLAYER) {
             count++;
             center += player->mPosition;
         }

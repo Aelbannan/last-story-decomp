@@ -12,7 +12,8 @@
 #include "db/Item.h"
 
 // Sounds of the menus.
-static const char* const sUnk807368F8[] = {
+// 0x807368F8, name descriptive: sounds of PlaySystemSe
+static const char* const sSystemSe[] = {
     "SE_UICOM_009",
     "SE_UICOM_001",
     "SE_UICOM_002",
@@ -50,9 +51,9 @@ static const char* const sUnk807368F8[] = {
     0,
 };
 
-static const char* const sUnk807369AC[] = {"atk_", "def_", "agi_", "mdef_", "matk_"};
+static const char* const sParamPrefixes[] = {"atk_", "def_", "agi_", "mdef_", "matk_"};  // 0x807369AC, name descriptive
 
-static const int sUnk807369C0[] = {5, 7, 2, 4, 6, 0, 1, 3};
+static const int sParamOrder[] = {5, 7, 2, 4, 6, 0, 1, 3};  // 0x807369C0, name descriptive: order of the parameters
 
 // Category of the items in a menu, sizeof 0x1C. The names are descriptive.
 struct ItemCategory {
@@ -78,8 +79,8 @@ const atn::Color gSameColor(50.0f, 50.0f, 50.0f, 255.0f);
 const atn::Color gShopSameColor(220.0f, 220.0f, 220.0f, 255.0f);
 
 static std::wstring sText = L"";
-static wchar_t sUnk807C78F0[0x100];
-static const wchar_t* const sUnk8088171C = L"";
+static wchar_t sMenuTextBuffer[0x100];  // 0x807C78F0, name descriptive: text with its argument
+static const wchar_t* const sEmptyText = L"";  // 0x8088171C, name descriptive: empty text
 
 const wchar_t* GetMenuText(const MenuTextId* text) {
     return GetMenuText(text->mList, text->mIndex);
@@ -100,28 +101,28 @@ const wchar_t* GetMenuText(int list, int index) {
             return text;
         }
     }
-    return sUnk8088171C;
+    return sEmptyText;
 }
 
 const wchar_t* GetMenuTextFormat(int list, int index, const wchar_t* argument) {
-    memset(sUnk807C78F0, 0, sizeof(sUnk807C78F0));
-    atn::swprintf(sUnk807C78F0, GetMenuText(list, index), argument);
-    return sUnk807C78F0;
+    memset(sMenuTextBuffer, 0, sizeof(sMenuTextBuffer));
+    atn::swprintf(sMenuTextBuffer, GetMenuText(list, index), argument);
+    return sMenuTextBuffer;
 }
 
 const char* GetStatusParamName(int index) {
-    return sUnk807369AC[index];
+    return sParamPrefixes[index];
 }
 
 int GetPaletteColorIndex(int index) {
-    return sUnk807369C0[index];
+    return sParamOrder[index];
 }
 
 atn::SoundHandle PlaySystemSe(int sound) {
     if (atn::SoundManager::instance_ != 0) {
         atn::SoundManager::instance_->mNextCategory = 5;
     }
-    atn::SoundHandle handle = atn::SE::Play(sUnk807368F8[sound], 1.0f, 0, -1);
+    atn::SoundHandle handle = atn::SE::Play(sSystemSe[sound], 1.0f, 0, -1);
     if (atn::SoundManager::instance_ != 0) {
         atn::SoundManager::instance_->mNextCategory = 0;
     }

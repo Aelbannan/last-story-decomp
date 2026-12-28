@@ -85,7 +85,7 @@ public:
     void UpdateGroundTurn();               // 0x80298B10, name descriptive: mode 15: turn on the ground
     void UpdateBreath();                   // 0x80298E98, name descriptive: mode 16: breath
     void UpdateTakeOff();                  // 0x80299134, name descriptive: mode 13: takes off
-    void fn_802992F8();                    // mode 17
+    void UpdateStun();                    // 0x802992F8, name descriptive: mode 17
     void UpdateGroundDamage();             // 0x802995D4, name descriptive: mode 19: damage on the ground
     void UpdateAirDamage();                // 0x802997B8, name descriptive: mode 20: damage in the air
     void UpdateThunderboltTurn();          // 0x80299A7C, name descriptive: mode 21: turn before the thunderbolts

@@ -138,7 +138,7 @@ void Em312DarkServant::ReadParameter(const char* text, unsigned int size) {
 }
 
 void Em312DarkServant::LoopExecute() {
-    if (!mRemote || !IsUnkD()) {
+    if (!mRemote || !IsLiving()) {
         UpdateActionMode();
     }
     UpdateStatus();
@@ -212,7 +212,7 @@ void Em312DarkServant::RecoverFromDown() {
     if ((mStatus.mCondition & CharaStatus::COND_DIZZY) == CharaStatus::COND_DIZZY) {
         mStatus.SetConditionChange(CharaStatus::COND_DIZZY, 0, 1, 0, 0, 0, 1);
     }
-    if (mVisible != 0 && IsUnkJ()) {
+    if (mVisible != 0 && IsUntargetable()) {
         mShowHateLine = 1;
         mCharaFlags &= ~0x2000;
     }
@@ -276,7 +276,7 @@ void Em312DarkServant::SetActionMode(int mode) {
         case 13:
             PlayMotion(481, 1.0f, 0.0f, 0, 1);
             mAction.mEnableControlMotion = 0;
-            if (mVisible != 0 && !IsUnkJ()) {
+            if (mVisible != 0 && !IsUntargetable()) {
                 mShowHateLine = 0;
                 mCharaFlags |= 0x2000;
             }
@@ -298,7 +298,7 @@ void Em312DarkServant::SetActionMode(int mode) {
 
 void Em312DarkServant::UpdateActionMode() {
     mAction.mTimer++;
-    if (IsUnkD()) {
+    if (IsLiving()) {
         for (int i = 0; i < 4; i++) {
             if (mAttackParams[i].mCoolTimer > 0) {
                 mAttackParams[i].mCoolTimer--;
@@ -322,7 +322,7 @@ void Em312DarkServant::UpdateActionMode() {
             SetActionMode(ACTION_MODE_DEAD);
         }
     }
-    if (IsUnkD() && mActionMode != 6 && mActionMode != 11) {
+    if (IsLiving() && mActionMode != 6 && mActionMode != 11) {
         if (!CanFight()) {
             SetActionMode(6);
         } else if (mAIData.mTarget != mAIData.mPrevTarget) {
@@ -518,7 +518,7 @@ void Em312DarkServant::UpdateAction() {
                     }
                     moveRate = 1.5f;
                 }
-                if (mMaster == 0 || !mMaster->IsUnkD()) {
+                if (mMaster == 0 || !mMaster->IsLiving()) {
                     mAction.mState = -1;
                     mAction.mIsEnd = 1;
                 }

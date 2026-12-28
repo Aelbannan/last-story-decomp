@@ -70,7 +70,7 @@ void SkillEffect::Start(const db::SkillBase* skill, CharaTask* owner, CharaTask*
     UpdateMatrix();
 
     mChangedSkill = *skill;
-    if (IsSkillType4(mSkill) || IsSkillType5(mSkill)) {
+    if (IsMagicCircle(mSkill) || IsRecoverCircle(mSkill)) {
         mChangedSkill.mEffect.mDuration = mSkill->mEffect.mDuration;
         for (int i = 0; i < 4; i++) {
             int v = mChangedSkill.mParamRates[i];
@@ -219,10 +219,10 @@ void SkillEffect::Update(int a) {
                     mState = 2;
                 }
             } else {
-                if (mOwner != 0 && !mOwner->IsUnkD()) {
+                if (mOwner != 0 && !mOwner->IsLiving()) {
                     mState = 2;
                 }
-                if (mTarget != 0 && !mTarget->IsUnkD()) {
+                if (mTarget != 0 && !mTarget->IsLiving()) {
                     mState = 2;
                 }
             }

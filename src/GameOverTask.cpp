@@ -25,18 +25,18 @@ GameOverTask* gGameOverTask;
 
 namespace {
 
-const int sUnk8074DDF8[4] = { 0x2762, 0x2766, 0x2765, 0x2762 };
-const int sUnk8074DE08[2] = { 1, 2 };
-const int sUnk8074DE10[4] = { 0x2764, 0x2766, 0x2765, 0x2762 };
-const int sUnk8074DE20[3] = { 0, 1, 2 };
-const int sUnk8074DE30[4] = { 0x2764, 0x2766, 0x2765, 0x2763 };
-const int sUnk8074DE40[4] = { 0, 1, 2, 3 };
-const int sUnk8074DE50[4] = { 0x2764, 0x2762, 0x2765, 0x2762 };
-const int sUnk8074DE60[2] = { 0, 2 };
-const int sUnk8074DE68[4] = { 0x2762, 0x2762, 0x2765, 0x2762 };
-const int sUnk808857F8[1] = { 2 };
-const int sUnk8074DE78[4] = { 0x2767, 0x2766, 0x2765, 0x2762 };
-const int sUnk8074DE88[3] = { 4, 1, 2 };
+const int sNoCheckPointTexts[4] = { 0x2762, 0x2766, 0x2765, 0x2762 };  // 0x8074DDF8, name descriptive
+const int sNoCheckPointItems[2] = { 1, 2 };  // 0x8074DE08, name descriptive: entries of menu kind 2
+const int sCheckPointTexts[4] = { 0x2764, 0x2766, 0x2765, 0x2762 };  // 0x8074DE10, name descriptive
+const int sCheckPointItems[3] = { 0, 1, 2 };  // 0x8074DE20, name descriptive: entries of menu kind 0
+const int sRetryTexts[4] = { 0x2764, 0x2766, 0x2765, 0x2763 };  // 0x8074DE30, name descriptive: texts of menu kind 1
+const int sRetryItems[4] = { 0, 1, 2, 3 };  // 0x8074DE40, name descriptive: entries of menu kind 1
+const int sNoLoadTexts[4] = { 0x2764, 0x2762, 0x2765, 0x2762 };  // 0x8074DE50, name descriptive: texts of menu kind 3
+const int sNoLoadItems[2] = { 0, 2 };  // 0x8074DE60, name descriptive: entries of menu kind 3
+const int sTitleOnlyTexts[4] = { 0x2762, 0x2762, 0x2765, 0x2762 };  // 0x8074DE68, name descriptive
+const int sTitleOnlyItems[1] = { 2 };  // 0x808857F8, name descriptive: entries of menu kind 4
+const int sRevisitTexts[4] = { 0x2767, 0x2766, 0x2765, 0x2762 };  // 0x8074DE78, name descriptive: texts of menu kind 5
+const int sRevisitItems[3] = { 4, 1, 2 };  // 0x8074DE88, name descriptive: entries of menu kind 5
 
 }  // namespace
 
@@ -110,12 +110,12 @@ void GameOverTask::MakeItems() {
     if (GameTask::instance_ != 0 && gHasCheckPoint != 0) {
         if (GameTask::instance_ != 0 && GameTask::instance_->IsRevisitedDungeon()) {
             mMenuKind = 5;
-            for (int i = 0; i < (int)(sizeof(sUnk8074DE88) / sizeof(sUnk8074DE88[0])); i++) {
-                mItems.push_back(sUnk8074DE88[i]);
+            for (int i = 0; i < (int)(sizeof(sRevisitItems) / sizeof(sRevisitItems[0])); i++) {
+                mItems.push_back(sRevisitItems[i]);
             }
         } else if (mMenuKind == 1) {
-            for (int i = 0; i < (int)(sizeof(sUnk8074DE40) / sizeof(sUnk8074DE40[0])); i++) {
-                mItems.push_back(sUnk8074DE40[i]);
+            for (int i = 0; i < (int)(sizeof(sRetryItems) / sizeof(sRetryItems[0])); i++) {
+                mItems.push_back(sRetryItems[i]);
             }
             bool flag = GameTask::instance_->GetGlobalFlag(0xD4) == 1;
             if (flag) {
@@ -123,24 +123,24 @@ void GameOverTask::MakeItems() {
             }
         } else if (GameTask::instance_->GetGlobalFlag(0x122) == 0) {
             mMenuKind = 0;
-            for (int i = 0; i < (int)(sizeof(sUnk8074DE20) / sizeof(sUnk8074DE20[0])); i++) {
-                mItems.push_back(sUnk8074DE20[i]);
+            for (int i = 0; i < (int)(sizeof(sCheckPointItems) / sizeof(sCheckPointItems[0])); i++) {
+                mItems.push_back(sCheckPointItems[i]);
             }
         } else {
             mMenuKind = 3;
-            for (int i = 0; i < (int)(sizeof(sUnk8074DE60) / sizeof(sUnk8074DE60[0])); i++) {
-                mItems.push_back(sUnk8074DE60[i]);
+            for (int i = 0; i < (int)(sizeof(sNoLoadItems) / sizeof(sNoLoadItems[0])); i++) {
+                mItems.push_back(sNoLoadItems[i]);
             }
         }
     } else if (GameTask::instance_->GetGlobalFlag(0x122) == 0) {
         mMenuKind = 2;
-        for (int i = 0; i < (int)(sizeof(sUnk8074DE08) / sizeof(sUnk8074DE08[0])); i++) {
-            mItems.push_back(sUnk8074DE08[i]);
+        for (int i = 0; i < (int)(sizeof(sNoCheckPointItems) / sizeof(sNoCheckPointItems[0])); i++) {
+            mItems.push_back(sNoCheckPointItems[i]);
         }
     } else {
         mMenuKind = 4;
-        for (int i = 0; i < (int)(sizeof(sUnk808857F8) / sizeof(sUnk808857F8[0])); i++) {
-            mItems.push_back(sUnk808857F8[i]);
+        for (int i = 0; i < (int)(sizeof(sTitleOnlyItems) / sizeof(sTitleOnlyItems[0])); i++) {
+            mItems.push_back(sTitleOnlyItems[i]);
         }
     }
 }
@@ -328,25 +328,25 @@ void GameOverTask::LoopExecute() {
 
     char varName[64];
     for (int i = 0; i < 5; i++) {
-        int msgId = sUnk8074DE10[i];
+        int msgId = sCheckPointTexts[i];
         switch (mMenuKind) {
         case 0:
-            msgId = sUnk8074DE10[i];
+            msgId = sCheckPointTexts[i];
             break;
         case 1:
-            msgId = sUnk8074DE30[i];
+            msgId = sRetryTexts[i];
             break;
         case 2:
-            msgId = sUnk8074DDF8[i];
+            msgId = sNoCheckPointTexts[i];
             break;
         case 3:
-            msgId = sUnk8074DE50[i];
+            msgId = sNoLoadTexts[i];
             break;
         case 4:
-            msgId = sUnk8074DE68[i];
+            msgId = sTitleOnlyTexts[i];
             break;
         case 5:
-            msgId = sUnk8074DE78[i];
+            msgId = sRevisitTexts[i];
             break;
         }
         const wchar_t* text = GetMenuText(0, msgId);

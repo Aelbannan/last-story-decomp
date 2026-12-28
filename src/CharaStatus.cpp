@@ -529,10 +529,10 @@ void CharaStatus::SetDead() {
     }
     mHP = 0.0f;
     if (CheckCondition(COND_SHADE)) {
-        mOwner->EndBetray();
+        mOwner->EndShade();
     }
     if (CheckCondition(COND_CHARM)) {
-        mOwner->EndBetray2();
+        mOwner->EndCharm();
     }
     if (CheckCondition(COND_STONE)) {
         mOwner->EndStone();
@@ -665,7 +665,7 @@ void CharaStatus::Update() {
             CharaTask* attacker = 0;
             const atn::static_vector<CharaTask::BufferedSkill, 8>& skills = mOwner->mBufferedSkills;
             for (const CharaTask::BufferedSkill* p = skills.begin(); p != skills.end(); p++) {
-                if (IsSkillType4(p->mSkill) && p->mSkill->mParamRates[2] < 0.0f && (p->mSkill->mFlags & 0x20) == 0x20) {
+                if (IsMagicCircle(p->mSkill) && p->mSkill->mParamRates[2] < 0.0f && (p->mSkill->mFlags & 0x20) == 0x20) {
                     attacker = p->mChara;
                     break;
                 }
@@ -730,17 +730,17 @@ void CharaStatus::Update() {
                 } else if ((bit & COND_PARALYSIS) == bit) {
                     mOwner->StartRestoreParalyzed();
                 } else if ((bit & COND_WEAK_POISON) == bit) {
-                    mOwner->EndPoison();
+                    mOwner->EndWeakPoison();
                 } else if ((bit & COND_CONFUSION) == bit) {
-                    mOwner->StopPiyoEfp();
+                    mOwner->EndConfusion();
                 } else if ((bit & COND_BETOBETO) == bit) {
                     mOwner->EndBetobeto();
                 } else if ((bit & COND_SILENCE) == bit) {
                     mOwner->EndSilence();
                 } else if ((bit & COND_CHARM) == bit) {
-                    mOwner->EndBetray2();
+                    mOwner->EndCharm();
                 } else if ((bit & COND_GUARD_BREAK) == bit) {
-                    mOwner->EndDefenseDown();
+                    mOwner->EndGuardBreak();
                     mDefenseDownRate = 0.0f;
                 } else if ((bit & COND_LEVEL_DOWN) == bit) {
                     mOwner->EndLevelDown();
@@ -906,7 +906,7 @@ int CharaStatus::SetConditionChange(unsigned int condition, int time, int clear,
         SetDead();
     }
     if ((before & COND_POISON) == COND_POISON && (mCondition & COND_POISON) != COND_POISON) {
-        mOwner->EndDoom();
+        mOwner->EndPoison();
     } else if ((before & COND_POISON) != COND_POISON && (mCondition & COND_POISON) == COND_POISON) {
         if ((immune & COND_POISON) == 0 && mOwner->GetBoss() != 1) {
             if (a != 0) {
@@ -914,7 +914,7 @@ int CharaStatus::SetConditionChange(unsigned int condition, int time, int clear,
             } else {
                 SetConditionWithTime(COND_POISON, time > 0 ? time : 900, permanent);
             }
-            mOwner->StartDoom();
+            mOwner->StartPoison();
             if (show != 0) {
                 BattleTask::Order()->PopupCondition(mOwner->GetCapsuleCenter(), COND_POISON);
             }
@@ -925,11 +925,11 @@ int CharaStatus::SetConditionChange(unsigned int condition, int time, int clear,
         }
     }
     if ((before & COND_WEAK_POISON) == COND_WEAK_POISON && (mCondition & COND_WEAK_POISON) != COND_WEAK_POISON) {
-        mOwner->EndPoison();
+        mOwner->EndWeakPoison();
     } else if ((before & COND_WEAK_POISON) != COND_WEAK_POISON && (mCondition & COND_WEAK_POISON) == COND_WEAK_POISON) {
         if ((immune & (COND_POISON | COND_WEAK_POISON)) == 0) {
             SetConditionWithTime(COND_WEAK_POISON, time > 0 ? time : 900, permanent);
-            mOwner->StartPoison();
+            mOwner->StartWeakPoison();
             if (show != 0) {
                 BattleTask::Order()->PopupCondition(mOwner->GetCapsuleCenter(), COND_WEAK_POISON);
             }
@@ -955,16 +955,16 @@ int CharaStatus::SetConditionChange(unsigned int condition, int time, int clear,
         }
     }
     if ((before & COND_SHADE) == COND_SHADE && (mCondition & COND_SHADE) != COND_SHADE) {
-        mOwner->EndBetray();
+        mOwner->EndShade();
     } else if ((before & COND_SHADE) != COND_SHADE && (mCondition & COND_SHADE) == COND_SHADE) {
         if ((immune & COND_SHADE) == 0 && (mCondition & COND_STONE) != COND_STONE &&
             (mCondition & COND_CHARM) != COND_CHARM &&
             (mCondition & COND_SLEEP) != COND_SLEEP && !mOwner->IsPlayer()) {
             if (mOwner->GetType() == CharaTask::TYPE_ENEMY) {
-                mOwner->StartBetray(0);
+                mOwner->StartShade(0);
                 change = 1;
             } else if (mOwner->IsPlayer() || mOwner->GetType() == CharaTask::TYPE_FRIEND) {
-                mOwner->StartBetray(1);
+                mOwner->StartShade(1);
                 change = 1;
             }
             if (show != 0) {
@@ -1014,17 +1014,17 @@ int CharaStatus::SetConditionChange(unsigned int condition, int time, int clear,
         }
     }
     if ((before & COND_CHARM) == COND_CHARM && (mCondition & COND_CHARM) != COND_CHARM) {
-        mOwner->EndBetray2();
+        mOwner->EndCharm();
     } else if ((before & COND_CHARM) != COND_CHARM && (mCondition & COND_CHARM) == COND_CHARM) {
         if ((immune & COND_CHARM) == 0 && (mCondition & COND_STONE) != COND_STONE &&
             (mCondition & COND_SHADE) != COND_SHADE &&
             (mCondition & COND_DIZZY) != COND_DIZZY && (mCondition & COND_PARALYSIS) != COND_PARALYSIS &&
             (mCondition & COND_SLEEP) != COND_SLEEP) {
             if (mOwner->mType == CharaTask::TYPE_ENEMY) {
-                mOwner->StartBetray2(0);
+                mOwner->StartCharm(0);
                 change = 1;
             } else if (mOwner->mType == CharaTask::TYPE_PLAYER || mOwner->mType == CharaTask::TYPE_FRIEND) {
-                mOwner->StartBetray2(1);
+                mOwner->StartCharm(1);
                 change = 1;
             }
             if (show != 0) {
@@ -1092,11 +1092,11 @@ int CharaStatus::SetConditionChange(unsigned int condition, int time, int clear,
         }
     }
     if ((before & COND_CONFUSION) == COND_CONFUSION && (mCondition & COND_CONFUSION) != COND_CONFUSION) {
-        mOwner->EndSilence();
+        mOwner->EndSilence();  // BUG: EndConfusion was meant
     } else if ((before & COND_CONFUSION) != COND_CONFUSION && (mCondition & COND_CONFUSION) == COND_CONFUSION) {
         if ((immune & COND_CONFUSION) == 0) {
             SetConditionWithTime(COND_CONFUSION, time > 0 ? time : 450, permanent);
-            mOwner->PlayPiyoEfp();
+            mOwner->StartConfusion();
             if (show != 0) {
                 BattleTask::Order()->PopupCondition(mOwner->GetCapsuleCenter(), COND_CONFUSION);
             }
@@ -1134,12 +1134,12 @@ int CharaStatus::SetConditionChange(unsigned int condition, int time, int clear,
         }
     }
     if ((before & COND_GUARD_BREAK) == COND_GUARD_BREAK && (mCondition & COND_GUARD_BREAK) != COND_GUARD_BREAK) {
-        mOwner->EndDefenseDown();
+        mOwner->EndGuardBreak();
     } else if ((before & COND_GUARD_BREAK) != COND_GUARD_BREAK && (mCondition & COND_GUARD_BREAK) == COND_GUARD_BREAK) {
         if ((immune & COND_GUARD_BREAK) == 0) {
             BattleTask::Order()->PlayDefenseDownStartEfp(mOwner, &mOwner->mModel);
             SetConditionWithTime(COND_GUARD_BREAK, time > 0 ? time : 600, permanent);
-            mOwner->StartDefenseDown();
+            mOwner->StartGuardBreak();
             if (permanent != 0) {
                 mDefenseDownRate = 0.2f;
             } else {
@@ -1507,7 +1507,7 @@ int CharaStatus::CalcBuffSPRateTotal(int id, int condition) const {
 }
 
 // 0x80134208
-bool CharaStatus::fn_80134208() const {
+bool CharaStatus::IsJobFighter() const {
     return mOwner->GetParam()->mJob == 1 || mOwner->GetParam()->mJob == 0;
 }
 
@@ -1527,7 +1527,7 @@ bool CharaStatus::IsJobMagic() const {
 }
 
 // 0x80134290
-bool CharaStatus::fn_80134290() const {
+bool CharaStatus::IsJobHeal() const {
     return mOwner->GetParam()->mJob == 3;
 }
 

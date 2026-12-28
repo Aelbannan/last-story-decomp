@@ -267,7 +267,7 @@ void D2AMpMenuFriend::UpdateList() {
     if (mUpdateTime > 0) {
         mUpdateTime--;
     } else {
-        gManager2->fn_804DC85C();
+        gManager2->UpdateFriendNames();
         SetRows();
         mUpdateTime = 150;
     }

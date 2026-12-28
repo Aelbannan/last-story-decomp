@@ -104,7 +104,7 @@ void LottaSummon::LoopExecute() {
                     if (GameTask::instance_ != 0) {
                         GameTask::instance_->SetGlobalFlagOnce(0x1BD);
                     }
-                    if (!player->GetCrouch() && !player->IsUnkM() && !player->GetHide()) {
+                    if (!player->GetCrouch() && !player->IsHidingAtSide() && !player->GetHide()) {
                         GameUI* ui = GameUI::instance_;
                         GameUI::ButtonHelp help;
                         help.mAction = 0xF;
@@ -129,7 +129,7 @@ void LottaSummon::LoopExecute() {
                 if (PlayerManager::instance_ != 0) {
                     for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0;
                          player = player->GetNext()) {
-                        if (player->IsUnkD()) {
+                        if (player->IsLiving()) {
                             atn::Vector3 dir = player->mPosition - mPosition;
                             float sqLen = dir.GetSquareLength();
                             if (!(sqLen >= 16.0f * 16.0f)) {

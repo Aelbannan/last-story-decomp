@@ -6,7 +6,7 @@ namespace atn {
 namespace net {
 
 // Encrypts (mode 0) or decrypts the buffer. The size becomes that of the result.
-int Crypt::fn_805089E4(unsigned int mode, char* buffer, int* size) {
+int Crypt::Process(unsigned int mode, char* buffer, int* size) {
     int result = 1;
     if (mode == 0) {
         if (!addChecksum(buffer, mField04, buffer, *size)) {

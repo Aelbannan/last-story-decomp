@@ -79,10 +79,12 @@ void LoadModel::Setup() {
 }
 
 // Component type and size in bytes for VertexFormat::mType.
-static const GXCompType sUnk80755DB4[11] = {
+// 0x80755DB4, name descriptive: GXCompType by the type of the file
+static const GXCompType sCompTypes[11] = {
     GX_S8, GX_S16, GX_U8, GX_U16, GX_F32, GX_RGB8, GX_RGBA8, GX_RGB565, GX_RGBA4, GX_RGBA6, GX_RGBX8,
 };
-static const int sUnk80755DE0[11] = {
+// 0x80755DE0, name descriptive: bytes of a component by the type of the file
+static const int sCompSizes[11] = {
     1, 2, 1, 2, 4, 3, 4, 2, 2, 3, 4,
 };
 
@@ -138,8 +140,8 @@ void LoadModel::SetupMeshes(ModelChunk* chunk) {
             if (mesh->mPositionNo != -1) {
                 VertexChunk* vtx = chunk->mVertices[mesh->mPositionNo];
                 const VertexFormat* fmt = vtx->mLayout->mPosition;
-                GXCompType compType = sUnk80755DB4[fmt->mType];
-                int stride = sUnk80755DE0[fmt->mType] * 3;
+                GXCompType compType = sCompTypes[fmt->mType];
+                int stride = sCompSizes[fmt->mType] * 3;
                 formats[idx] = (GXVtxAttrFmtList){ GX_VA_POS, GX_POS_XYZ, compType, fmt->mFraction };
                 arrays[idx] = (VertexArray){ GX_VA_POS, vtx->mPositions, stride };
                 idx++;
@@ -147,8 +149,8 @@ void LoadModel::SetupMeshes(ModelChunk* chunk) {
             if (mesh->mNormalNo != -1) {
                 VertexChunk* vtx = chunk->mVertices[mesh->mNormalNo];
                 const VertexFormat* fmt = vtx->mLayout->mPosition;
-                GXCompType compType = sUnk80755DB4[fmt->mType];
-                int stride = sUnk80755DE0[fmt->mType] * 3;
+                GXCompType compType = sCompTypes[fmt->mType];
+                int stride = sCompSizes[fmt->mType] * 3;
                 formats[idx] = (GXVtxAttrFmtList){ GX_VA_NRM, GX_NRM_XYZ, compType, fmt->mFraction };
                 arrays[idx] = (VertexArray){ GX_VA_NRM, vtx->mPositions, stride };
                 idx++;
@@ -159,8 +161,8 @@ void LoadModel::SetupMeshes(ModelChunk* chunk) {
                     const VertexFormat* fmt = vtx->mLayout->mPosition;
                     int type = fmt->mType;
                     formats[idx] = (GXVtxAttrFmtList){ (GXAttr)(GX_VA_CLR0 + j), GX_CLR_RGBA,
-                                                       sUnk80755DB4[type], fmt->mFraction };
-                    arrays[idx] = (VertexArray){ (GXAttr)(GX_VA_CLR0 + j), vtx->mPositions, sUnk80755DE0[type] };
+                                                       sCompTypes[type], fmt->mFraction };
+                    arrays[idx] = (VertexArray){ (GXAttr)(GX_VA_CLR0 + j), vtx->mPositions, sCompSizes[type] };
                     idx++;
                 }
             }
@@ -170,8 +172,8 @@ void LoadModel::SetupMeshes(ModelChunk* chunk) {
                     const VertexFormat* fmt = vtx->mLayout->mPosition;
                     int type = fmt->mType;
                     formats[idx] = (GXVtxAttrFmtList){ (GXAttr)(GX_VA_TEX0 + j), GX_TEX_ST,
-                                                       sUnk80755DB4[type], fmt->mFraction };
-                    arrays[idx] = (VertexArray){ (GXAttr)(GX_VA_TEX0 + j), vtx->mPositions, sUnk80755DE0[type] * 2 };
+                                                       sCompTypes[type], fmt->mFraction };
+                    arrays[idx] = (VertexArray){ (GXAttr)(GX_VA_TEX0 + j), vtx->mPositions, sCompSizes[type] * 2 };
                     idx++;
                 }
             }
@@ -214,13 +216,13 @@ void LoadModel::SetupMeshes(ModelChunk* chunk) {
         if (mesh->mPositionNo != -1) {
             VertexChunk* vtx = chunk->mVertices[mesh->mPositionNo];
             const VertexFormat* fmt = vtx->mLayout->mPosition;
-            formats[fmtIdx] = (GXVtxAttrFmtList){ GX_VA_POS, GX_POS_XYZ, sUnk80755DB4[fmt->mType], fmt->mFraction };
+            formats[fmtIdx] = (GXVtxAttrFmtList){ GX_VA_POS, GX_POS_XYZ, sCompTypes[fmt->mType], fmt->mFraction };
             fmtIdx++;
         }
         if (mesh->mNormalNo != -1) {
             VertexChunk* vtx = chunk->mVertices[mesh->mNormalNo];
             const VertexFormat* fmt = vtx->mLayout->mPosition;
-            formats[fmtIdx] = (GXVtxAttrFmtList){ GX_VA_NRM, GX_NRM_XYZ, sUnk80755DB4[fmt->mType], fmt->mFraction };
+            formats[fmtIdx] = (GXVtxAttrFmtList){ GX_VA_NRM, GX_NRM_XYZ, sCompTypes[fmt->mType], fmt->mFraction };
             fmtIdx++;
         }
         for (int j = 0; j < 2; j++) {
@@ -228,7 +230,7 @@ void LoadModel::SetupMeshes(ModelChunk* chunk) {
                 VertexChunk* vtx = chunk->mVertices[mesh->mColorNos[j]];
                 const VertexFormat* fmt = vtx->mLayout->mPosition;
                 formats[fmtIdx] = (GXVtxAttrFmtList){ (GXAttr)(GX_VA_CLR0 + j), GX_CLR_RGBA,
-                                                      sUnk80755DB4[fmt->mType], fmt->mFraction };
+                                                      sCompTypes[fmt->mType], fmt->mFraction };
                 fmtIdx++;
             }
         }
@@ -237,7 +239,7 @@ void LoadModel::SetupMeshes(ModelChunk* chunk) {
                 VertexChunk* vtx = chunk->mVertices[mesh->mTexCoordNos[j]];
                 const VertexFormat* fmt = vtx->mLayout->mPosition;
                 formats[fmtIdx] = (GXVtxAttrFmtList){ (GXAttr)(GX_VA_TEX0 + j), GX_TEX_ST,
-                                                      sUnk80755DB4[fmt->mType], fmt->mFraction };
+                                                      sCompTypes[fmt->mType], fmt->mFraction };
                 fmtIdx++;
             }
         }

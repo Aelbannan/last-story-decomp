@@ -120,7 +120,7 @@ inline PlayerTask* Em316LastLaser::GetNearestPlayer() const {
     PlayerTask* nearest = 0;
     float nearestLength = 1.0e16f;
     for (; player != 0; player = player->GetNext()) {
-        if (player->IsUnkD()) {
+        if (player->IsLiving()) {
             float length = (player->mPosition - mPosition).GetSquareLength();
             if (length < nearestLength) {
                 nearest = player;
@@ -243,7 +243,7 @@ inline void Em316LastLaser::StartFall() {
 }
 
 void Em316LastLaser::DamagedSub(AttackInfo& info) {
-    if (IsUnkI()) {
+    if (IsDead()) {
         StartFall();
     }
 }

@@ -131,7 +131,7 @@ CharaTask* InteractionSpot::FindNpc(CharaTask* exclude) {
         if (npc->mCtrlMode != CharaTask::CONTROL_MODE_AI) {
             continue;
         }
-        if (!npc->IsUnkA() || npc->IsDeleteRequestedTask()) {
+        if (!npc->IsRunning() || npc->IsDeleteRequestedTask()) {
             continue;
         }
         bool matched = false;

@@ -268,7 +268,7 @@ void Em101ElderZesyaSecond::LoopExecute() {
     UpdateStatus();
     Update();
     for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
-        if (player->mType != TYPE_PLAYER && player->IsUnkD()) {
+        if (player->mType != TYPE_PLAYER && player->IsLiving()) {
             BattleTask::HateStruct* hate = BattleTask::instance_->GetHateStruct(player);
             if (hate != 0) {
                 int index = hate->GetCharaIndex(this);

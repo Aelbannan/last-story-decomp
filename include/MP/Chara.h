@@ -34,7 +34,7 @@ public:
         if (IsDeletedTask()) {
             return;
         }
-        if (IsUnkI() && mActionMode != ACTION_MODE_DEAD) {
+        if (IsDead() && mActionMode != ACTION_MODE_DEAD) {
             mActionMode = ACTION_MODE_DEAD;
         }
         if (!mUnk14A8_02 || mActionMode == ACTION_MODE_DEAD) {

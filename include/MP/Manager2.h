@@ -141,10 +141,10 @@ typedef atn::net::Ranking Ranking;
 struct StateMachine {
     StateMachine() : mState(STATE_INIT), mPrevState(0) {}
 
-    void fn_804FB224(int state);
+    void SetState(int state);  // 0x804FB224, name descriptive: sets mState and keeps the old one in mPrevState
     // Assignment and conversion like a number; 0x804D16A0 and 0x804D5F08.
     StateMachine& operator=(int state) {
-        fn_804FB224(state);
+        SetState(state);
         return *this;
     }
     operator int() const { return mState; }
@@ -396,72 +396,72 @@ public:
     static Manager2* Instance();  // 0x800F7F90, weak function in the game
     // 0x804F1064, the number of support powers in the message of a hit. Its class is a guess: the game does not inline it,
     // as every static function that is called through Instance().
-    static unsigned int fn_804F1064() { return 6; }
+    static unsigned int GetWeaponSPNum() { return 6; }  // 0x804F1064, name descriptive
     static bool IsHostInstance() { return Instance() != 0 && Instance()->IsHost() != 0; }  // weak at 0x803FAEB4, name descriptive
     static Manager2* SetTask(atn::Task* parent);  // 0x80572EDC, inline (it is among the weak functions there)
 
     explicit Manager2(atn::Task* parent);
     static void OnEvent(int type, void* target, void* param);  // 0x804EB938, name descriptive: EventHookList::Func
-    static void fn_804F60D8(void* listener, void* value);
-    static void fn_804F60DC(void* listener, void* value);
-    static void fn_804F60E0(void* listener, void* value);
+    static void OnProfilerTimer(void* listener, void* value);  // 0x804F60D8, name descriptive
+    static void OnHostUpdateTimer(void* listener, void* value);  // 0x804F60DC, name descriptive
+    static void OnHostPingTimer(void* listener, void* value);  // 0x804F60E0, name descriptive
 
     virtual ~Manager2();
     virtual bool Query();
     virtual void LoopExecute();
     virtual void Draw();
 
-    void fn_804D8250(PlayerInfo* player, int type);
-    void fn_804D8614();
-    void fn_804D87B4();
-    void fn_804D8914();
-    void fn_804D90E4();
-    void fn_804D97F4();
-    void fn_804D9970();
+    void SendLobbyData(PlayerInfo* player, int type);  // 0x804D8250, name descriptive: sends LobbyData of a player
+    void SendFinalLobbyData();  // 0x804D8614, name descriptive: sends the last lobby data before the match
+    void WaitFinalLobbyData();  // 0x804D87B4, name descriptive: waits for the last lobby data of all players
+    void SendOwnEquip();  // 0x804D8914, name descriptive: sends the equipment of the own player
+    void WaitEquipAnswers();  // 0x804D90E4, name descriptive: waits for the answers to the equipment
+    void SendSync();  // 0x804D97F4, name descriptive: sends the sync message
+    void WaitSync();  // 0x804D9970, name descriptive: waits for the sync message of all players
     int fn_804D9BF8(int a, int b, int c);
-    unsigned int fn_804D9C18(PlayerInfo* player, int);
-    bool fn_804DA2D4(int a);
-    void fn_804DA350();
-    void fn_804DA39C();
-    void fn_804DA3F8();
+    unsigned int UpdateLobbyAnswers(PlayerInfo* player, int);  // 0x804D9C18, name descriptive
+    bool UpdateCountdown(int a);  // 0x804DA2D4, name descriptive: counts mCountdown down
+    void PlayStartSe();  // 0x804DA350, name descriptive: plays sStartSe
+    void StopVoices();  // 0x804DA39C, name descriptive: stops the voices
+    void PlayCheerSound();  // 0x804DA3F8, name descriptive: starts mCheerSound
     void SkipNotices();  // 0x804DA47C, name descriptive
     void ShowNotice(int no);  // 0x804DA490, name descriptive: shows a text in the cockpit
     void fn_804DA4A4(int a);
     void AddScore(CharaTask* chara, int score);  // 0x804DB1C8, name descriptive
-    void fn_804DA694();
-    int fn_804DB478();
+    void GivePlaceItem();  // 0x804DA694, name descriptive: gives a treasure box item by the place of the player
+    int StartMatching();  // 0x804DB478, name descriptive: sets the match keys and joins a session
     int GetPlayTime() const;  // 0x804DB3B8, name descriptive
     int GetRestTime() const;  // 0x804DB40C, name descriptive
     PlayerInfo* FindPlayerById(unsigned int id);  // 0x804DD15C, name descriptive
-    int fn_804DBD0C(int a);
+    int LeaveSession(int a);  // 0x804DBD0C, name descriptive: clears the players and calls LeaveSession of the network
     int SplitFields(char* text, char** fields);  // 0x804DBE28, name descriptive
     int GetFriendFields(int no, char* text, char** fields, int* state);  // 0x804DBECC, name descriptive
-    int fn_804DC118(int no);
-    int fn_804DC35C();
-    int fn_804DC378(int status);
+    int GetFriendStatus(int no);  // 0x804DC118, name descriptive: status of a friend from his status text
+    int SendRoomStatus();  // 0x804DC35C, name descriptive: sends status 1 as the server, else 2
+    int UpdateServerStatus(int status);  // 0x804DC378, name descriptive: sends the status again if the own text differs
     int SendStatus(int status);  // 0x804DC454, name descriptive
     bool fn_804DC688();
     int GetFriendPlayerNum(int no);  // 0x804DC7C4, name descriptive
     int GetFriendPlayerMax(int no);  // 0x804DC810, name descriptive
-    void fn_804DC85C();
+    void UpdateFriendNames();  // 0x804DC85C, name descriptive: refreshes the names of the friends
     int fn_804DCA50(int friendNo, int type);  // what the friend is doing, always 0
     void AddComPlayers();  // 0x804DCA58, name descriptive
-    int fn_804DD1AC(int id);
-    int fn_804DD284(int mode);
-    void fn_804DD298(int, int* chara);
-    void fn_804DD340(int, int* chara);
+    int GetSlotTeam(int id);  // 0x804DD1AC, name descriptive: team of a slot
+    int GetHealerChara(int mode);  // 0x804DD284, name descriptive: character of the healer
+    void GetNextChara(int, int* chara);  // 0x804DD298, name descriptive: next character that can be chosen
+    void GetPrevChara(int, int* chara);  // 0x804DD340, name descriptive: previous character that can be chosen
     CharaTask* GetHealerComPlayer();  // 0x804DD3F4, name descriptive
-    int fn_804DD578(int id, int healer);
+    int ChooseComChara(int id, int healer);  // 0x804DD578, name descriptive: chooses the character of a computer player
     int SetPlayerTeam(PlayerInfo* player, int team);  // 0x804DD9D0, name descriptive
     void ShuffleTeams();  // 0x804DDA08, name descriptive
     void fn_804DDD54();
-    int fn_804DDE38(int mode);
+    int ResetLobbyState(int mode);  // 0x804DDE38, name descriptive
     void ChooseRandomCharas();  // inlined in 0x804DE000, descriptive name
-    int fn_804DE000();
-    int fn_804DE2FC(int type);
-    int fn_804DE564(int* num, unsigned char* found);
+    int PrepareTeams();  // 0x804DE000, name descriptive
+    int StartGame(int type);  // 0x804DE2FC, name descriptive: calls StartGame of the network after the checks
+    int AreAllAnswered(int* num, unsigned char* found);  // 0x804DE564, name descriptive
     void RemoveLeftPlayers();  // 0x804E9364, name descriptive
-    void fn_804E9C68();
+    void AssignEnemies();  // 0x804E9C68, name descriptive: shares the enemies out to the consoles
     int CreateGameTask();  // 0x804DE888, name descriptive
     void DeleteGameTask(bool a);  // 0x804DF120, name descriptive
     void InitSlots();  // 0x804DF314, name descriptive
@@ -469,44 +469,44 @@ public:
     void StoreResult();  // 0x804DF4BC, name descriptive
     void MakeResult();   // 0x804E4490, name descriptive
     void GiveResultItem();  // 0x804E49A8, name descriptive
-    int fn_804E4A24();
-    int fn_804E4A64(const PlayerInfo* player);
+    int GetSavedSceneNo();  // 0x804E4A24, name descriptive: scene number of the save data
+    int CalcPlaceKind(const PlayerInfo* player);  // 0x804E4A64, name descriptive
     int GetPlace(const PlayerInfo* player);  // 0x804E4B48, name descriptive: place of a player in the result
     int GetLastPlace();  // 0x804E4C38, name descriptive
     int GetWinnerTeam() const;  // 0x804E4C60, name descriptive: team that has won, 3 if none
-    int fn_804E4D74(const PlayerInfo* player);
+    int GetGainedExp(const PlayerInfo* player);  // 0x804E4D74, name descriptive: experience that a player gets
     int RequestRanking(int, bool a);  // 0x804E4DD8, name descriptive
-    void fn_804E4E78();
-    void fn_804E4EB4();
+    void EndRanking();  // 0x804E4E78, name descriptive: ends the ranking request
+    void UpdateRespawns();  // 0x804E4EB4, name descriptive: brings the defeated characters back
     void PlayRandomVoice();  // inlined in 0x804E5BC8, descriptive name
-    void fn_804E5BC8();
-    void fn_804E651C();
-    void fn_804E67A0();
-    void fn_804E6DD4();
-    void fn_804E762C();
-    void fn_804E7AC4();
-    int fn_804E82C8(int no);
-    int fn_804E8A84(int no);
-    int fn_804E8BF8(const CharaTask* attacker, const CharaTask* target);
-    int fn_804F50E0(PlayerInfo* player, unsigned short chara, unsigned short no);
-    int fn_804EA524();
+    void UpdatePlay();  // 0x804E5BC8, name descriptive: updates the match: time, score, end
+    void UpdateSync();  // 0x804E651C, name descriptive: sends what sSendSchedule asks for in this frame
+    void DecidePlayRule();  // 0x804E67A0, name descriptive: the host decides the rule of the match
+    void SendStatusData();  // 0x804E6DD4, name descriptive: sends StatusData
+    void SendCharaData();  // 0x804E762C, name descriptive: sends CharaData
+    void SendMoveData();  // 0x804E7AC4, name descriptive: sends MoveData
+    int SayMessage(int no);  // 0x804E82C8, name descriptive: says a message of the message menu
+    int SayMenuText(int no);  // 0x804E8A84, name descriptive: shows a text of the menu as a message
+    int NotifyDefeat(const CharaTask* attacker, const CharaTask* target);  // 0x804E8BF8, name descriptive
+    int ShowMessage(PlayerInfo* player, unsigned short chara, unsigned short no);  // 0x804F50E0, name descriptive
+    int IsPlayState();  // 0x804EA524, name descriptive: mState is STATE_PLAY
     void SetStage(int stage, int send);  // 0x804EA538, name descriptive
     int GetStageNum(int mode);  // 0x804EA5E0, name descriptive
     void SetTimeLimit(int seconds, int send);  // 0x804EA60C, name descriptive
     void fn_804EA6B4(signed char a, int send);
     void SetScoreLimit(int score, int send);  // 0x804EA760, name descriptive
-    void fn_804EA814(int a, int send);
-    void fn_804EA8BC(int pause);
-    int fn_804EAA54();
-    void fn_804EAA60(int value);
-    void fn_804EAA6C(int num);
+    void SetLifeRule(int a, int send);  // 0x804EA814, name descriptive: sets mLifeRule and sends it
+    void EndOwnPlay(int pause);  // 0x804EA8BC, name descriptive: ends the match for the own player
+    int GetConnectType();  // 0x804EAA54, name descriptive: GetConnectType of the network
+    void SetConnectType(int value);  // 0x804EAA60, name descriptive: SetConnectType of the network
+    void SetPlayerMax(int num);  // 0x804EAA6C, name descriptive: SetPlayerMax of the network
     void SetStartPosition(CharaTask* chara, int fixed, int random);  // 0x804EAA88, name descriptive: puts a character on a start position
     TargetId GetTargetId(const CharaTask* chara);  // 0x804EAEE4, name descriptive
     int GetValidPlayerNum();  // 0x804EAFD4, name descriptive
-    int fn_804EB014(const CharaTask* chara);
+    int IsOwnSide(const CharaTask* chara);  // 0x804EB014, name descriptive
     int IsHost();  // 0x804EB1B0, name descriptive
-    int fn_804EB270(int* num);
-    int fn_804EB2DC();
+    int AreAllReady(int* num);  // 0x804EB270, name descriptive: are all players ready
+    int AreTeamsFilled();  // 0x804EB2DC, name descriptive: has each team its players
     int IsComPlayerIndex(int index);  // 0x804EB3D0, name descriptive
     int IsComChara(const CharaTask* chara) const;  // 0x804EB404, name descriptive
     int IsComPlayer(const PlayerInfo* player) const;  // 0x804EB484, name descriptive
@@ -523,27 +523,27 @@ public:
     void fn_804F5A98();
     const wchar_t* GetStageText(int mode, int no);  // 0x804FA7CC, name descriptive
     const wchar_t* GetRankName(int exp);  // 0x804FA890, name descriptive
-    const wchar_t* fn_804FA8EC(int exp);
-    void fn_804FA94C(int chara, bool now);
+    const wchar_t* GetRankNameByPoint(int exp);  // 0x804FA8EC, name descriptive: name of the rank with these points
+    void SendChara(int chara, bool now);  // 0x804FA94C, name descriptive: sends the chosen character
     void SendPlayerState(bool now, PlayerInfo* player);  // 0x804FAA80, name descriptive
     bool SendTeam(int team, PlayerInfo* player, int* sequence, bool now);  // 0x804FAB44, name descriptive
     void ShowErrorMessage(int message);  // 0x804FAD4C, name descriptive
     const wchar_t* GetErrorReason(int* code, int type);  // 0x804FAF4C, name descriptive
     void DrawDebugInfo();  // 0x804F8468, name descriptive
-    void fn_804FB678();
+    void PrepareMenu();  // 0x804FB678, name descriptive: prepares the menu of the multiplayer game
     bool IsCheating(PlayerTask* player) const;  // 0x804FB96C, name descriptive
-    int fn_804FC014();
-    void fn_804FC0D8(int a);
+    int IsStartLocked();  // 0x804FC014, name descriptive: is the start locked
+    void SetStartLocked(int a);  // 0x804FC0D8, name descriptive: locks the start
     void SetError(int message, int nextState);  // 0x804FB474, name descriptive
-    void fn_804FB534();
-    void fn_804FB554();
-    int fn_804FB624(int mode);
-    void fn_804FB66C();
+    void OnDvdError();  // 0x804FB534, name descriptive: sets mConnectionLost
+    void UpdateInputUsed();  // 0x804FB554, name descriptive: notes if a controller is used
+    int GetComPlayerLimit(int mode);  // 0x804FB624, name descriptive: limit of computer players of a mode
+    void ClearComPlayerMax();  // 0x804FB66C, name descriptive: clears mComPlayerMax
 
-    // Inlined in 0x80149A30, name unknown.
-    bool IsUnkA() const { return mState == STATE_PLAY && GetPlayStep() < 5; }
+    // Inlined in 0x80149A30, name descriptive.
+    bool IsPlayRunning() const { return mState == STATE_PLAY && GetPlayStep() < 5; }  // 0x803D6DF4, name descriptive
     // Inlined in 0x801004FC. Descriptive name.
-    bool IsUnkMode() const { return mMode540 == GAME_MODE_PLAYER || mMode540 == GAME_MODE_TEAM; }
+    bool IsVersusMode() const { return mMode540 == GAME_MODE_PLAYER || mMode540 == GAME_MODE_TEAM; }  // name descriptive
     PlayMessageTable& GetMessages() { return mMessages; }
     // Player on a console, 0 if none. Inlined in the menus (0x804BC4BC).
     PlayerInfo* FindPlayer(unsigned char id) {
@@ -578,13 +578,13 @@ public:
     short GetLobbyTimer() const { return mLobbyTimer; }
 
     // Inlined in the menus.
-    unsigned int CheckLocalPlayer(int arg) { return fn_804D9C18(GetMyPlayerInfo(), arg); }
-    void SendLocalPlayer(int arg) { fn_804D8250(GetMyPlayerInfo(), arg); }
+    unsigned int CheckLocalPlayer(int arg) { return UpdateLobbyAnswers(GetMyPlayerInfo(), arg); }
+    void SendLocalPlayer(int arg) { SendLobbyData(GetMyPlayerInfo(), arg); }
 
     unsigned char GetLifeRule() const { return mRule.mLifeRule; }
     int GetPlayStep() const { return mPlayStep; }             // 0x803D6E1C
     void SetPlayStep(int value) { mPlayStep = value; }        // 0x804D6010
-    void fn_804D5F6C() { mTimeout--; }                        // 0x804D5F6C
+    void CountDownTimeout() { mTimeout--; }                        // 0x804D5F6C, name descriptive
     void SetTimeoutTime(int time) { mTimeout = time; }        // 0x804D6388
     bool IsTimeoutOver() const { return mTimeout <= 0; }      // 0x804D6394
     void SetOwnDamage(unsigned char a) { mIsOwnDamage = a; }  // 0x804D6040
@@ -592,8 +592,8 @@ public:
     void SetUseHealer(int a) { mRule.mUseHealer = a; }        // 0x804D620C
     int GetTimeLimit() const { return mRule.mTimeLimit; }     // 0x804E5BC8
     int GetMode() const { return mMode540; }                  // 0x804D63D4
-    bool fn_804D6650() const { return mJoinWait > 0; }        // 0x804D6650
-    int fn_804D6424() const {                                 // 0x804D6424
+    bool IsJoinWaiting() const { return mJoinWait > 0; }        // 0x804D6650, name descriptive
+    int GetStartLife() const {                                 // 0x804D6424, name descriptive
         switch (GetLifeRule()) {
         case 1:
             return 5;
@@ -665,7 +665,7 @@ public:
         return 0;
     }
     int GetPlayerNum() const { return mPlayers.size(); }  // 0x804D5F3C
-    void SetState(int state) { mState.fn_804FB224(state); }  // 0x804D6030
+    void SetState(int state) { mState.SetState(state); }  // 0x804D6030
     void SetComPlayerMax(int value) {
         mRule.mComPlayerMax = value;
         if (value > 6) {
@@ -683,7 +683,7 @@ public:
     void SetSyncFlag(unsigned char id, int flag) { mSyncFlags[id] = flag; }
     void SetReadyFlag(unsigned char id, int flag) { mReadyFlags[id] = flag; }
     int GetState() const;  // state, 0x804EE034, name descriptive
-    void fn_804EE03C(short frames);
+    void SetLobbyTimerWait(short frames);  // 0x804EE03C, name descriptive: frames that the lobby timer waits
     PlayerInfo* FindComputerPlayer(const unsigned char id) {
         if ((id & 0xF0) != 0) {
             for (int i = 0; i < mPlayers.size(); i++) {
@@ -879,8 +879,8 @@ extern MP::Manager2* gManager2;
 extern int gMessagePage;  // shown page of the message slots, defined in MP/D2AMpMenuMessageList.cpp
 
 // Both are defined in unk/unk_805010C4.cpp.
-void fn_805010C4(MP::CharaSlot* slot);  // 0x805010C4: kills the character of a slot without the event hooks
-void fn_805011D0(MP::CharaSlot* slot);  // 0x805011D0: brings the character back
+void KillSlotChara(MP::CharaSlot* slot);  // 0x805010C4, name descriptive: kills the character of a slot without the event hooks
+void ReviveSlotChara(MP::CharaSlot* slot);  // 0x805011D0, name descriptive: brings the character back
 
 inline MP::Manager2* MP::Manager2::Instance() { return gManager2; }
 

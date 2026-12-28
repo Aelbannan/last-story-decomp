@@ -166,7 +166,7 @@ ControlGmkBreakArmor::ControlGmkBreakArmor(CharaTask* owner, GimmickCommon* gimm
     if (mOwner->mHide) {
         mOwner->EndHide();
     }
-    if (mOwner->IsUnkM()) {
+    if (mOwner->IsHidingAtSide()) {
         mOwner->EndHideSide();
     }
     if (mOwner->mCrouch) {

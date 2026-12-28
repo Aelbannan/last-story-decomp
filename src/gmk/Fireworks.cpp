@@ -12,7 +12,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-static float sUnk8087DF90 = 0.1f;
+static float sGrowRate = 0.1f;  // 0x8087DF90, name descriptive: part of the way to the new size in one frame
 
 namespace gmk {
 
@@ -97,7 +97,7 @@ void Fireworks::LoopExecute() {
     float size = mLight.mSize.x;
     float diff = lightSize - size;
     if (lightSize != size) {
-        size += diff * sUnk8087DF90;
+        size += diff * sGrowRate;
     }
     mLight.mSize = atn::Vector2(size, size);
 

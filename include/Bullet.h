@@ -87,19 +87,19 @@ public:
     // Inlined at 0x803402C0, the names are descriptive.
     void AddFlags(unsigned int flags) { mFlags |= flags; }
     atn::Vector3 GetVelocity() const { return mVelocity; }
-    const atn::Vector3& GetUnk20() const { return mVelocity; }  // inlined in 0x8056C3DC, the name is unknown
+    const atn::Vector3& GetVelocityRef() const { return mVelocity; }  // inlined in 0x8056C3DC, name descriptive
     void SetVelocity(const atn::Vector3& velocity) { mVelocity = velocity; }
     float GetDistance() const { return mDistance; }
 
     // Inlined in 0x80101340, the names are descriptive.
-    void ClearUnk2000000() {  // inlined in 0x800F3EF4
-        if (IsUnk2000000()) {
+    void ClearEnded() {  // inlined in 0x800F3EF4, name descriptive
+        if (IsEnded()) {
             mFlags &= ~0x2000000;
         }
     }
     // Inlined in 0x804096D4 and 0x800F3EF4, the names are descriptive.
-    bool IsUnk2000000() const { return (mFlags & 0x2000000) == 0x2000000; }
-    bool IsUnk200000() const { return (mFlags & 0x200000) == 0x200000; }
+    bool IsEnded() const { return (mFlags & 0x2000000) == 0x2000000; }  // name descriptive: flag that only End sets
+    bool IsBounced() const { return (mFlags & 0x200000) == 0x200000; }  // name descriptive
     bool IsHit() const { return (mFlags & 0x20000) == 0x20000; }
     CharaTask* GetHitChara() const { return mHitChara; }
 

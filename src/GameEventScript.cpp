@@ -1397,7 +1397,7 @@ void GameEventScript::UpdatePages(const atn::SimpleArray<gs::NpcSetPoint>& point
                             chara->SetPosition(point.mPosition);
                             chara->SetRotation(atn::Vector3(0.0f, point.mRotationY, 0.0f));
                         }
-                        if (chara->IsUnkG() && chara->IsUnkI()) {
+                        if (chara->IsEnemy() && chara->IsDead()) {
                             bool reset = true;
                             if (infos[i].mPage >= 0 && no >= 0) {
                                 MapTask* map = mScene != 0 ? mScene->mMap : 0;
@@ -1873,7 +1873,7 @@ void GameEventScript::StartSpherePages() {
                         line.mEnd += line.mStart;
                         atn::Sphere sphere = target;
                         if (atn::IsOverlap(line, sphere) &&
-                            fn_803ABE54(line.mStart, sphere.mCenter, sphere.mRadius) && IsLookKey(1)) {
+                            IsSightClear(line.mStart, sphere.mCenter, sphere.mRadius) && IsLookKey(1)) {
                             start = true;
                         }
                     }
@@ -1895,7 +1895,7 @@ void GameEventScript::StartSpherePages() {
                         line.mEnd += line.mStart;
                         atn::Sphere sphere = target;
                         if (atn::IsOverlap(line, sphere) &&
-                            fn_803ABE54(line.mStart, sphere.mCenter, sphere.mRadius) && IsLookKey(1)) {
+                            IsSightClear(line.mStart, sphere.mCenter, sphere.mRadius) && IsLookKey(1)) {
                             isLookedAt = true;
                             if (mLookPageId != page->mId) {
                                 mLookFrames = 0;
@@ -1949,7 +1949,7 @@ void GameEventScript::StartSpherePages() {
                         size.y += 12.0f;
                         bool isLockOn = false;
                         if (atn::IsOverlap(line, sphere) &&
-                            fn_803ABE54(line.mStart, sphere.mCenter, sphere.mRadius) && IsLookKey(1)) {
+                            IsSightClear(line.mStart, sphere.mCenter, sphere.mRadius) && IsLookKey(1)) {
                             isLockOn = true;
                             GameUI::instance_->StartAspectEvent(target.mCenter + corner0, target.mCenter + corner1);
                             start = true;
@@ -1957,7 +1957,7 @@ void GameEventScript::StartSpherePages() {
                             PlayEventSe(5, 1.0f);
                         }
                         if (!isLockOn && distance < 1200.0f) {
-                            if (fn_803ABE54(line.mStart, sphere.mCenter, sphere.mRadius) || (GameTask::instance_ != 0 && GameTask::instance_->GetGlobalFlag(0xCE) != 0)) {
+                            if (IsSightClear(line.mStart, sphere.mCenter, sphere.mRadius) || (GameTask::instance_ != 0 && GameTask::instance_->GetGlobalFlag(0xCE) != 0)) {
                                 atn::Vector3 screen(center.x, center.y, screen0.z);
                                 GameUI::instance_->AddTargetLock(target.mCenter, screen, size, distance);
                             }
@@ -2844,7 +2844,7 @@ void GameEventScript::WaitComBranchGate(ExecResult& result, const gs::ScriptComm
 void GameEventScript::ExecComMoveToPoint(ExecResult& result, const gs::ScriptCommand* command) {
     const Com016* com = static_cast<const Com016*>(command);
     CharaTask* chara = GetChara(com->mCharaType, com->mCharaId);
-    if (chara != 0 && !chara->IsFreezeTask() && (!chara->IsUnkG() || !chara->IsUnkI())) {
+    if (chara != 0 && !chara->IsFreezeTask() && (!chara->IsEnemy() || !chara->IsDead())) {
         switch (com->mType) {
         case 0:
             chara->MoveToMovePoint(com->mPointId, 0);
@@ -2949,7 +2949,7 @@ void GameEventScript::GetCharaInfo(CharaTask* chara, const gs::ScriptCommand* co
         break;
     }
     case 9:
-        value = chara->IsUnkJ();
+        value = chara->IsUntargetable();
         break;
     case 10:
         value = chara->mStatus.mLife;
@@ -3045,7 +3045,7 @@ void GameEventScript::SetCharaInfo(CharaTask* chara, const gs::ScriptCommand* co
         }
         break;
     case 7:
-        if (chara->IsUnkG()) {
+        if (chara->IsEnemy()) {
             chara->mAIData.mPick.SetState(static_cast<BattleCharaTask*>(chara), value);
         }
         break;
@@ -3073,7 +3073,7 @@ void GameEventScript::SetCharaInfo(CharaTask* chara, const gs::ScriptCommand* co
         chara->mStatus.ResetHpMp();
         break;
     case 13:
-        if (chara->IsUnkG()) {
+        if (chara->IsEnemy()) {
             if (value == 1) {
                 chara->mAIData.mPick.mFirstState = 3;
                 if (!chara->IsFreezeTask()) {
@@ -3200,7 +3200,7 @@ void GameEventScript::ExecComAimGimmick(ExecResult& result, const gs::ScriptComm
         CharaTask* chara9 = 0;
         CharaTask* other = 0;
         for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
-            if (!player->IsPlayer() && !player->IsFreezeTask() && !player->IsUnkJ()) {
+            if (!player->IsPlayer() && !player->IsFreezeTask() && !player->IsUntargetable()) {
                 switch (db::GetPlayerTypeFromCharaId(player->mCharaId)) {
                 case 4:
                     chara4 = player;
@@ -3653,7 +3653,7 @@ void GameEventScript::WaitComStartStopEvent(ExecResult& result, const gs::Script
 void GameEventScript::ExecComChangeBgm(ExecResult& result, const gs::ScriptCommand* command) {
     const Com038* com = static_cast<const Com038*>(command);
     if (GameBgm::instance_ != 0 && (com->mNumber > 0 || GameBgm::instance_->GetNumber() != 103)) {
-        if (!GameTask::instance_->fn_803761FC()) {
+        if (!GameTask::instance_->IsBattleBgmEnabled()) {
             GameBgm::instance_->ChangeBgm(com->mNumber, com->mVolume, com->mFrame, 1, 0);
         }
     }
@@ -3981,12 +3981,12 @@ void GameEventScript::ExecComShakeGround(ExecResult& result, const gs::ScriptCom
     const Com043* com = static_cast<const Com043*>(command);
     GameTask::instance_->mCamera.SetShake(90, 1.0f, 1.0f);
     for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
-        if (player->IsUnkD()) {
+        if (player->IsLiving()) {
             player->StartStaggerControl(90, com->mKind);
         }
     }
     for (EnemyTask* enemy = EnemyManager::instance_->GetCharaTop(); enemy != 0; enemy = enemy->GetNext()) {
-        if (enemy->IsUnkD()) {
+        if (enemy->IsLiving()) {
             enemy->StartStaggerControl(90, com->mKind);
         }
     }
@@ -4186,7 +4186,7 @@ void GameEventScript::ExecComGetCharaAction(ExecResult& result, const gs::Script
             value = mode == 6 && subMode == 0x44;
             break;
         case 10:
-            if (chara->fn_8016D3F8()) {
+            if (chara->IsSlipping()) {
                 value = 1;
             }
             break;
@@ -4369,7 +4369,7 @@ void GameEventScript::ExecComInvokeSkill(ExecResult& result, const gs::ScriptCom
                 CharaTask** members = team->mMembers;
                 for (int i = 0; i < team->mMemberNum; i++) {
                     CharaTask* chara = members[i];
-                    if (chara->IsUnkD()) {
+                    if (chara->IsLiving()) {
                         if (com->mType == 0) {
                             Battle::ApplyResult damage;
                             Battle::ApplySkillChara(&damage, skill, chara, chara, 0, Battle::gNullFactor, 0, 0);
@@ -4389,7 +4389,7 @@ void GameEventScript::ExecComInvokeSkill(ExecResult& result, const gs::ScriptCom
                 CharaTask** members = team->mMembers;
                 for (int i = 0; i < team->mMemberNum; i++) {
                     CharaTask* chara = members[i];
-                    if (chara->IsUnkD() && SkillEffectManager::instance_ != 0) {
+                    if (chara->IsLiving() && SkillEffectManager::instance_ != 0) {
                         SkillEffectManager::instance_->Stop(chara, 0);
                     }
                 }
@@ -4504,7 +4504,7 @@ void GameEventScript::ExecComSetBattleForce(ExecResult& result, const gs::Script
 void GameEventScript::ExecComChangePlayer(ExecResult& result, const gs::ScriptCommand* command) {
     const Com060* com = static_cast<const Com060*>(command);
     CharaTask* chara = GetChara(com->mCharaType, com->mCharaId);
-    if (chara->IsPlayer() || chara->IsUnkL()) {
+    if (chara->IsPlayer() || chara->IsFriend()) {
         if (GameTask::instance_->mCamera.mMode == GameCamera::MODE_BIRD_VIEW) {
             GameTask::instance_->EndBirdView(0);
         }
@@ -4528,7 +4528,7 @@ void GameEventScript::ExecComFollowTeam(ExecResult& result, const gs::ScriptComm
         for (int i = 0; i < team->mMemberNum; i++) {
             CharaTask* chara = team->mMembers[i];
             if (!chara->IsPlayer() && chara != target && !chara->IsFreezeTask() &&
-                (!chara->IsUnkG() || !chara->IsUnkI())) {
+                (!chara->IsEnemy() || !chara->IsDead())) {
                 if (com->mStop == 0) {
                     chara->MoveToCharaDistance(target, 0, com->mDistance);
                 } else {
@@ -6226,7 +6226,7 @@ void GameEventScript::WriteFlagLog(int isGlobal, int index, int oldValue, int ne
 }
 
 // 0x803ABE54
-bool fn_803ABE54(const atn::Vector3& start, const atn::Vector3& end, float radius) {
+bool IsSightClear(const atn::Vector3& start, const atn::Vector3& end, float radius) {
     atn::ColliSegment line;
     line.mStart = start;
     line.mEnd = end;
@@ -6277,7 +6277,7 @@ int GameEventScript::CountLookTargets() {
 }
 
 // 0x803AC230
-int GameEventScript::fn_803AC230() {
+int GameEventScript::CountSeekTargets() {
     PlayerTask* player;
     if (PlayerManager::instance_ == 0 || (player = PlayerManager::instance_->GetCharaTop()) == 0 ||
         GameTask::instance_ == 0 || !GameTask::instance_->IsQueriedTask()) {
@@ -6309,7 +6309,7 @@ bool GameEventScript::IsLookedAt(const CharaTask* chara, atn::ColliSegment* resu
     line.mEnd += line.mStart;
     atn::ColliCapsuleShape shape = chara->mColliCapsule.mShape;
     bool isLookedAt = false;
-    if (atn::IsOverlap(line, shape) && fn_803ABE54(line.mStart, shape.mEnd, shape.mRadius) && IsLookKey(checkTime)) {
+    if (atn::IsOverlap(line, shape) && IsSightClear(line.mStart, shape.mEnd, shape.mRadius) && IsLookKey(checkTime)) {
         isLookedAt = true;
     }
     if (result != 0) {
@@ -6354,7 +6354,7 @@ bool GameEventScript::HasLookPage(const CharaTask* chara) {
     if (chara == 0) {
         return false;
     }
-    if (chara->IsUnkF()) {
+    if (chara->IsNpc()) {
         const atn::SimpleArray<gs::NpcSetPoint>& points = mScene->mNpcSetPointList;
         for (unsigned int i = 0; i < points.size(); i++) {
             const gs::NpcSetPoint& point = points[i];
@@ -6370,7 +6370,7 @@ bool GameEventScript::HasLookPage(const CharaTask* chara) {
             }
         }
     }
-    if (chara->IsUnkG()) {
+    if (chara->IsEnemy()) {
         const atn::SimpleArray<gs::NpcSetPoint>& points = mScene->mEnemySetPointList;
         for (unsigned int i = 0; i < points.size(); i++) {
             const gs::NpcSetPoint& point = points[i];
@@ -6386,7 +6386,7 @@ bool GameEventScript::HasLookPage(const CharaTask* chara) {
             }
         }
     }
-    if (chara->IsUnkL()) {
+    if (chara->IsFriend()) {
         const atn::SimpleArray<gs::NpcSetPoint>& points = mScene->mFriendSetPointList;
         for (unsigned int i = 0; i < points.size(); i++) {
             const gs::NpcSetPoint& point = points[i];
@@ -6576,7 +6576,7 @@ int GameEventScript::CountCharas(const atn::SimpleArray<T>& points, atn::SimpleA
             gs::EventScript* page = FindPage(point.mPages[infos[i].mPage]);
             if (page != 0 && page->mTrigger == gs::EventScript::TRIGGER_LOOK_MARK && !(page->mFlags & ignore)) {
                 CharaTask* chara = FindCharaOfType(type, point.mId);
-                if (chara != 0 && chara->IsUnkD()) {
+                if (chara != 0 && chara->IsLiving()) {
                     atn::Vector3 end = chara->mColliCapsule.GetEnd();
                     if ((end - position).GetSquareLength() < length * length &&
                         (atn::ColliList::GetInstance()->FindSegmentHitPosition(0, position, end, 0x80000010, 0,
@@ -6842,7 +6842,7 @@ void GameEventScript::StartPages(Manager* manager, const atn::SimpleArray<gs::Np
                                 PlayEventSe(5, 1.0f);
                             }
                             if (!isLockOn && distance < 1200.0f) {
-                                if (fn_803ABE54(line.mStart, shape.mEnd, shape.mRadius) || (GameTask::instance_ != 0 && GameTask::instance_->GetGlobalFlag(0xCE) != 0)) {
+                                if (IsSightClear(line.mStart, shape.mEnd, shape.mRadius) || (GameTask::instance_ != 0 && GameTask::instance_->GetGlobalFlag(0xCE) != 0)) {
                                     atn::Vector3 screen(center.x, center.y, screen0.z);
                                     GameUI::instance_->AddTargetLock((shape.mStart + shape.mEnd) * 0.5f, screen, size,
                                                 distance);

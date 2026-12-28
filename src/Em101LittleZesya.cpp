@@ -469,7 +469,7 @@ void Em101LittleZesya::ShootLightSwords() {
             }
             param.mTarget = PlayerManager::instance_->GetCharaTop();
         } else {
-            param.mTarget = player->IsUnkD() ? player : PlayerManager::instance_->GetCharaTop();
+            param.mTarget = player->IsLiving() ? player : PlayerManager::instance_->GetCharaTop();
         }
         param.mStraightTime = 10.0f;
         param.mAcceleration = 0.3f;

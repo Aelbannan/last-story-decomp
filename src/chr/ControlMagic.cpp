@@ -34,7 +34,7 @@ namespace chr {
 
 static const char* const CHANT_SE_NAME = "SE_BTCOM_031";
 
-static inline bool IsSkillUnkAC_40000(const db::Skill* skill) {
+static inline bool UsesTension(const db::Skill* skill) {
     return (skill->mFlags & db::Skill::FLAG_USE_TENSION) == db::Skill::FLAG_USE_TENSION;
 }
 
@@ -99,7 +99,7 @@ ControlChant::ControlChant(CharaTask* owner, CharaTask* target, const atn::Vecto
     }
     GameUI::instance_->PlayOneshotIcon(0, mOwner);
     if (GameVoice::instance_ != 0 && mOwner->mType == CharaTask::TYPE_FRIEND &&
-        (time > 90 || IsSkillUnkAC_40000(mSkill))) {
+        (time > 90 || UsesTension(mSkill))) {
         GameVoice::instance_->PlayBattleVoice(owner, 0x15, 0, 1.0f, 10.0f);
     }
 }
@@ -113,7 +113,7 @@ int ControlChant::Execute() {
     int result = 0;
     float rate = BattleTask::instance_->CalcChantSpeed(owner, mSpeedRate);
     if (gTacView != 0 && gTacView->HasCommand(mOwner, mOwner->mSkill, 0) != 0) {
-        if (!IsSkillUnkAC_40000(mOwner->mSkill)) {
+        if (!UsesTension(mOwner->mSkill)) {
             mChantFrame = MAX(mChantTime - 90.0f, mChantFrame);
         }
         gTacView->NotifySkillStart(mOwner, mOwner->mSkill);
@@ -167,7 +167,7 @@ int ControlChant::Execute() {
         skill = mOwner->mSkill;
         mRadius = skill != 0 ? skill->mEffect.mRadius : 1.0f;
         if (!mUsePosition) {
-            if (mTarget == 0 || !mTarget->IsUnkD()) {
+            if (mTarget == 0 || !mTarget->IsLiving()) {
                 mCursorPosition = mOwner->mAIData.GetTargetPosition(2);
             } else {
                 mCursorPosition = mTarget->GetPosition();
@@ -260,7 +260,7 @@ int ControlChant::Execute() {
         }
         BattleTask::instance_->PlayChantLoopEfp(mOwner, &model, color);
     }
-    if (mOwner->mType == CharaTask::TYPE_FRIEND && skill != 0 && mTarget != 0 && !mTarget->IsUnkD() &&
+    if (mOwner->mType == CharaTask::TYPE_FRIEND && skill != 0 && mTarget != 0 && !mTarget->IsLiving() &&
         mOwner->mAIData.mTarget != 0 &&
         mOwner->IsSameSide(mTarget, 1) == 0) {
         mTarget = mOwner->mAIData.mTarget;
@@ -274,7 +274,7 @@ int ControlChant::Execute() {
         mMagicNext = false;
         result = 1;
     }
-    if (result != 0 && mMagicNext && IsSkillUnkAC_40000(mOwner->mSkill) &&
+    if (result != 0 && mMagicNext && UsesTension(mOwner->mSkill) &&
         !GameTask::instance_->RequestFinishCamera(mOwner)) {
         result = 0;
     }
@@ -295,7 +295,7 @@ ControlMagic::ControlMagic(CharaTask* owner, CharaTask* target, const atn::Vecto
     const db::Skill* skill = mOwner->mSkill;
     atn::Model& model = mOwner->mModel;
     mTarget = target;
-    if (target != 0 && !target->IsUnkD()) {
+    if (target != 0 && !target->IsLiving()) {
         CharaTask* aiTarget = mOwner->mAIData.mTarget;
         if (aiTarget != 0 && skill != 0 && (skill->mId == 6042 || skill->mId == 6044)) {
             mTarget = aiTarget;
@@ -308,7 +308,7 @@ ControlMagic::ControlMagic(CharaTask* owner, CharaTask* target, const atn::Vecto
     model.mActiveSetNum = 1;
     model.mMotionSets[0].mWeight = 1.0f;
     if (skill != 0) {
-        if (IsSkillUnkAC_40000(skill)) {
+        if (UsesTension(skill)) {
             switch (db::GetPlayerTypeFromCharaId(mOwner->mCharaId)) {
                 case 4:
                 case 6:
@@ -405,7 +405,7 @@ int ControlMagic::Execute() {
     }
     int isHoming = 0;
     if (Config::instance_->mPlayer.mFlickMagic != 0 && !mMagicStarted && skill->mLaunchKind == 2 && mTarget != 0 &&
-        mTarget != mOwner && mTarget->IsUnkD()) {
+        mTarget != mOwner && mTarget->IsLiving()) {
         atn::Vector3 position(mTarget->GetTargetPosition(2));
         mTargetPosition = position;
         atn::Vector3 way(position.x - mOwner->mPosition.x, 0.0f, position.z - mOwner->mPosition.z);
@@ -501,7 +501,7 @@ int ControlMagic::Execute() {
             if (skill->mId >= 6042 && skill->mId <= 6046) {
                 atn::static_vector<CharaTask*, 16> targets;
                 for (EnemyTask* enemy = EnemyManager::instance_->GetCharaTop(); enemy != 0; enemy = enemy->GetNext()) {
-                    if (enemy->IsUnkD() && !enemy->IsUnkJ()) {
+                    if (enemy->IsLiving() && !enemy->IsUntargetable()) {
                         targets.push_back(enemy);
                         if (targets.size() >= 16) {
                             break;
@@ -576,12 +576,12 @@ int ControlMagic::Execute() {
                 }
             }
             if ((mOwner->mType == CharaTask::TYPE_PLAYER || mOwner->mType == CharaTask::TYPE_FRIEND) &&
-                IsSkillType5(skill) &&
+                IsRecoverCircle(skill) &&
                 GameTask::instance_->GetGlobalFlag(1090) >= 7) {
                 GameTask::instance_->SetGlobalFlagOnce(156);
             }
         }
-        if (GameTask::instance_ != 0 && GameTask::instance_->fn_803761AC() &&
+        if (GameTask::instance_ != 0 && GameTask::instance_->IsChargeEnabled() &&
             GetCharaSkill(PlayerManager::instance_->GetPlayerByType(0), 1) != 0 && mOwner != 0 &&
             (mOwner->mType == CharaTask::TYPE_PLAYER || mOwner->mType == CharaTask::TYPE_FRIEND)) {
             switch (db::GetPlayerTypeFromCharaId(mOwner->mCharaId)) {
@@ -611,15 +611,15 @@ int ControlMagic::Execute() {
                 BattleTask::instance_->AddLogEvent(13, mOwner, skill->mId, 0);
             }
         }
-        if (GameVoice::instance_ != 0 && (IsHealMagic(skill) || fn_8021A918(skill)) &&
+        if (GameVoice::instance_ != 0 && (IsHealMagic(skill) || IsSupportMagic(skill)) &&
             mOwner->mType == CharaTask::TYPE_ENEMY) {
             GameVoice::instance_->PlayBattleVoice(0, 0x1E, 0x1E, 1.0f, 10.0f);
         }
-        if ((IsHealMagic(skill) || fn_8021A918(skill)) && BattleTask::instance_ != 0) {
+        if ((IsHealMagic(skill) || IsSupportMagic(skill)) && BattleTask::instance_ != 0) {
             CharaTask* owner = mOwner;
             owner->mStatus.AddTension(BattleTask::instance_->GetMagicTension(owner));
         }
-        if (IsSkillUnkAC_40000(skill)) {
+        if (UsesTension(skill)) {
             mOwner->mStatus.mTension = 0.0f;
             if (gAIManager != 0 && gAIManager->FindTarget(mOwner, skill) != 0) {
                 gAIManager->RemoveTarget(mOwner, skill);

@@ -156,7 +156,7 @@ void Em309GhoulSimple::ReadParameter(const char* text, unsigned int size) {
 }
 
 void Em309GhoulSimple::LoopExecute() {
-    if (!mRemote || !IsUnkD()) {
+    if (!mRemote || !IsLiving()) {
         UpdateActionMode();
     }
     if (mAttackNormal.mCoolTimer > 0) {
@@ -325,7 +325,7 @@ void Em309GhoulSimple::SetActionMode(int mode) {
 
 void Em309GhoulSimple::UpdateActionMode() {
     mAction.mTimer++;
-    if (IsUnkD() && (mActionMode == 7 || mActionMode == 8)) {
+    if (IsLiving() && (mActionMode == 7 || mActionMode == 8)) {
         if (!CanFight()) {
             SetActionMode(6);
         } else if (mCanSummon != 0 &&
@@ -409,18 +409,18 @@ void Em309GhoulSimple::UpdateActionMode() {
 
 void Em309GhoulSimple::UpdateAction() {
     float distance = 0.0f;
-    float moveRate = !mStatus.IsUnkA() ? mSpeed : 0.8f;
+    float moveRate = !mStatus.IsSlowOrStopped() ? mSpeed : 0.8f;
     atn::Vector3 rotation(mRotation);
     int isLockMove = 0;
     if (mCtrlMode == CONTROL_MODE_AI) {
         if (mActionMode != 11 && mActionMode != 12 && mActionMode != 13 && mActionMode != ACTION_MODE_DEAD) {
-            mModel.SetMotionSpeed(0, !mStatus.IsUnkA() ? 2.0f : 0.6f);
+            mModel.SetMotionSpeed(0, !mStatus.IsSlowOrStopped() ? 2.0f : 0.6f);
         } else {
             mModel.SetMotionSpeed(0, 1.0f);
         }
         switch (mActionMode) {
             case 7:
-                if (mAction.mTimer > (!mStatus.IsUnkA() ? mWaitFrame / 8 : mWaitFrame)) {
+                if (mAction.mTimer > (!mStatus.IsSlowOrStopped() ? mWaitFrame / 8 : mWaitFrame)) {
                     mAction.mIsEnd = 1;
                 }
                 break;

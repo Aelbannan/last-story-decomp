@@ -11,7 +11,7 @@
 #include <revolution/GX.h>
 #include <revolution/MTX.h>
 
-static int sUnk8087D878 = 1;
+static int sDrawLines = 1;  // 0x8087D878, name descriptive: 0 draws points
 
 namespace atn {
 
@@ -78,7 +78,7 @@ void Rain::DrawDrops(RenderManager* render) {
     GXEnableTexOffsets(GX_TEXCOORD0, GX_FALSE, GX_TRUE);
     GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_COPY);
 
-    if (sUnk8087D878 == 0) {
+    if (sDrawLines == 0) {
         GXBegin(GX_POINTS, GX_VTXFMT0, mCount);
         for (unsigned int i = 0; i < mCount; i++) {
             GXPosition3f32(mDrops[i].mPosition.x, mDrops[i].mPosition.y, mDrops[i].mPosition.z);

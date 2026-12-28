@@ -485,7 +485,7 @@ void AIManager::Draw() {
                         sprintf(text, "%s: %d, %.2f, %.2f\0", hates[i].mChara->GetCharaIdName(), hates[index].CalcHate(i),
                                 hates[index].mHateRate[i], hates[i].mHatedRate);
                         const CharaTask* other = hates[i].mChara;
-                        if (other->IsUnkD() &&
+                        if (other->IsLiving() &&
                             (other->mType == CharaTask::TYPE_PLAYER || other->mAIData.mBattleMode != 0)) {
                             unsigned int color = 0xFFFFFFFF;
                             if (chara->IsSameSide(hates[i].mChara, 1)) {
@@ -658,7 +658,7 @@ int AIManager::ExecuteScript(CharaTask* chara) {
     if (chara->mCtrlMode != CharaTask::CONTROL_MODE_AI) {
         return 0;
     }
-    if (chara->IsUnkJ() || chara->mAiNo == 0) {
+    if (chara->IsUntargetable() || chara->mAiNo == 0) {
         return 0;
     }
     int result = 0;
@@ -691,7 +691,7 @@ int AIManager::RunBattleScript(CharaTask* chara) {
     }
     float hp = 0.0f;
     float mp = 0.0f;
-    if (!chara->IsUnkI()) {
+    if (!chara->IsDead()) {
         if (chara->mStatus.mBaseParam.mMaxHP > 0) {
             hp = 100.0f * chara->mStatus.mHP / chara->mStatus.mBaseParam.mMaxHP;
         }
@@ -939,7 +939,7 @@ int AIManager::FindNearestSkillEffect(const CharaTask* chara, atn::Vector3* posi
     const SkillEffect* nearest = 0;
     for (unsigned int i = 0; i < 32; i++) {
         const SkillEffect* effect = SkillEffectManager::instance_->GetEffect(i);
-        if (effect != 0 && effect->IsActive() && effect->IsTarget(chara) && IsSkillType5(effect->mSkill)) {
+        if (effect != 0 && effect->IsActive() && effect->IsTarget(chara) && IsRecoverCircle(effect->mSkill)) {
             float distance = (chara->mPosition - effect->mPosition).GetSquareLength();
             if (distance < minDistance) {
                 minDistance = distance;
@@ -1018,7 +1018,7 @@ void AIManager::UpdateTargets() {
     AiTarget* target = mTargets.begin();
     while (target != mTargets.end()) {
         bool remove = false;
-        if (target->mType == 0 && target->mChara != 0 && !target->mChara->IsUnkD()) {
+        if (target->mType == 0 && target->mChara != 0 && !target->mChara->IsLiving()) {
             remove = true;
         }
         if (target->mTime >= 0 && --target->mTime == 0) {
@@ -1069,7 +1069,7 @@ void AIManager::UpdateTargets() {
 int AIManager::HasNoSkillEffect(const CharaTask* chara) {
     for (unsigned int i = 0; i < 32; i++) {
         const SkillEffect* effect = SkillEffectManager::instance_->GetEffect(i);
-        if (effect != 0 && effect->IsActive() && IsSkillType5(effect->mSkill) && effect->IsInside(chara, 1)) {
+        if (effect != 0 && effect->IsActive() && IsRecoverCircle(effect->mSkill) && effect->IsInside(chara, 1)) {
             return 0;
         }
     }

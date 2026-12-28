@@ -308,7 +308,7 @@ const char* UserData::GetKeyName(int no) const {
     return sKeyNames[no];
 }
 
-void UserData::fn_8050F8C8(unsigned int start) {
+void UserData::UpdatePenalty(unsigned int start) {
     if (start == 1) {
         mPenalty += 5;
         if (mPenalty > 0x80) {

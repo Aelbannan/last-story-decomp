@@ -453,7 +453,7 @@ void Em203GreaterDaemonRed::LoopExecute() {
             UpdateTakeOff();
             break;
         case ACTION_MODE_STUN:
-            fn_802992F8();
+            UpdateStun();
             break;
         case ACTION_MODE_GROUND_DAMAGE:
             UpdateGroundDamage();
@@ -1102,7 +1102,7 @@ void Em203GreaterDaemonRed::UpdateTakeOff() {
     }
 }
 
-void Em203GreaterDaemonRed::fn_802992F8() {
+void Em203GreaterDaemonRed::UpdateStun() {
     if (mActionState == 0) {
         GameTask* game = GameTask::instance_;
         if (mModel.GetMotionFrame(0) < 24.0f) {
@@ -1465,7 +1465,7 @@ void Em203GreaterDaemonRed::ShootLasers() {
             }
             param.mTarget = player;
         } else {
-            param.mTarget = player->IsUnkD() ? player : PlayerManager::instance_->GetCharaTop();
+            param.mTarget = player->IsLiving() ? player : PlayerManager::instance_->GetCharaTop();
         }
         param.mStraightTime = 10.0f;
         param.mAcceleration = 0.3f;

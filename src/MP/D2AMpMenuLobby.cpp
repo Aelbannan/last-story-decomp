@@ -303,7 +303,7 @@ void D2AMpMenuLobby::SetState(int state) {
             break;
         case 10:
             gManager2->mLobbyLocked = 1;
-            gNetManager->fn_8050A638(1);
+            gNetManager->RequestSuspendMatch(1);
             gD2ACommonDialog->Close();
             gD2ACommonDialog->HideLayouts();
             atn::D2A_Task::Play(mConnect, 1.0f, 1);
@@ -369,13 +369,13 @@ void D2AMpMenuLobby::SetState(int state) {
                 atn::D2A_Task::Play(mSlots[i].mReady, -1.0f, 0);
             }
             if (mMapDecided) {
-                gManager2->fn_804DE2FC(gD2AMpMenu->GetMode());
+                gManager2->StartGame(gD2AMpMenu->GetMode());
                 mMapCursor = gManager2->FindPlayer(gNetManager->GetHostId())->mMapNumber;
             }
             break;
         case 9:
             if (!mMapDecided) {
-                gManager2->fn_804DBD0C(0);
+                gManager2->LeaveSession(0);
             } else {
                 mMapCursor = gManager2->FindPlayer(gNetManager->GetHostId())->mMapNumber;
             }
@@ -505,7 +505,7 @@ void D2AMpMenuLobby::LoopExecute() {
     case 10: {
         int connected = DWC_GetSuspendMatch();
         if (--mConnectTime < 0 && (connected == 1 || gNetManager->IsOffline())) {
-            gManager2->fn_804DE000();
+            gManager2->PrepareTeams();
             SetState(7);
         }
         break;
@@ -598,7 +598,7 @@ inline void D2AMpMenuLobby::ShowStartNotice() {
 
 inline void D2AMpMenuLobby::LeaveBrokenSession() {
     if (gManager2->GetMyPlayerInfo() == 0 || (!gManager2->GetMyPlayerInfo()->mReady && mTimer < 30)) {
-        gManager2->fn_804DBD0C(0);
+        gManager2->LeaveSession(0);
         gManager2->SetError(161, 9);
     } else {
         PlaySystemSe(6);
@@ -610,7 +610,7 @@ inline void D2AMpMenuLobby::LeaveBrokenSession() {
 }
 
 inline bool D2AMpMenuLobby::StartGame() {
-    if (!gManager2->fn_804DDE38(gD2AMpMenu->GetMode())) {
+    if (!gManager2->ResetLobbyState(gD2AMpMenu->GetMode())) {
         return false;
     }
     gManager2->mIsGameStarting = 1;
@@ -624,7 +624,7 @@ void D2AMpMenuLobby::UpdateSelect() {
     PlayerInfo* player = gManager2->GetMyPlayerInfo();
 
     if (!gManager2->IsHost()) {
-        if (gManager2->GetLobbyTimer() > mLastTime && gManager2->GetLobbyTimer() <= 900 && !gManager2->fn_804EB2DC()) {
+        if (gManager2->GetLobbyTimer() > mLastTime && gManager2->GetLobbyTimer() <= 900 && !gManager2->AreTeamsFilled()) {
             ShowStartNotice();
         }
         mLastTime = gManager2->GetLobbyTimer();
@@ -682,10 +682,10 @@ void D2AMpMenuLobby::UpdateSelect() {
     int& chara = mChara;
     int lastChara = chara;
     if (pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_26) || pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_0)) {
-        gManager2->fn_804DD340(0, &chara);
+        gManager2->GetPrevChara(0, &chara);
         mArrowTimes[0] = 0;
     } else if (pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_25) || pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_1)) {
-        gManager2->fn_804DD298(0, &chara);
+        gManager2->GetNextChara(0, &chara);
         mArrowTimes[1] = 0;
     } else if (pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_24) || pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_3)) {
         if (gManager2->GetLobbyTimer() < 0 || gManager2->GetLobbyTimer() > 90) {
@@ -713,7 +713,7 @@ void D2AMpMenuLobby::UpdateSelect() {
             player->mSetting.mChara = chara;
         } else {
             mCharaRequest = chara;
-            gManager2->fn_804FA94C(chara, 1);
+            gManager2->SendChara(chara, 1);
         }
         PlaySystemSe(3);
     }
@@ -730,7 +730,7 @@ void D2AMpMenuLobby::UpdateReady() {
     PlaceSlots();
     UpdateButtonColors();
     UpdateArrows();
-    gManager2->fn_804EB270(0);
+    gManager2->AreAllReady(0);
     if (gD2ACommonDialog->mState != D2ACommonDialog::STATE_CLOSED && gD2ACommonDialog->IsAnswered()) {
         gD2ACommonDialog->Close();
         gD2ACommonDialog->HideLayouts();
@@ -748,11 +748,11 @@ void D2AMpMenuLobby::UpdateReady() {
     if (gManager2->GetLobbyTimer() == 0) {
         input = 1;
     }
-    if (gManager2->fn_804FC014() && input == 1) {
+    if (gManager2->IsStartLocked() && input == 1) {
         input = 0;
     }
     if (!gManager2->IsHost()) {
-        if (gManager2->GetLobbyTimer() > mLastTime && gManager2->GetLobbyTimer() <= 900 && !gManager2->fn_804EB2DC()) {
+        if (gManager2->GetLobbyTimer() > mLastTime && gManager2->GetLobbyTimer() <= 900 && !gManager2->AreTeamsFilled()) {
             ShowStartNotice();
         }
         mLastTime = gManager2->GetLobbyTimer();
@@ -762,7 +762,7 @@ void D2AMpMenuLobby::UpdateReady() {
             bool start = false;
             if (gNetManager->GetMemberNum() > 1 || gNetManager->GetIsLan()) {
                 if (gManager2->GetLobbyTimer() == 0) {
-                    if (!gManager2->fn_804EB2DC()) {
+                    if (!gManager2->AreTeamsFilled()) {
                         gManager2->mLobbyTimer = 900;
                         ShowStartNotice();
                     } else if (StartGame() == true) {
@@ -770,7 +770,7 @@ void D2AMpMenuLobby::UpdateReady() {
                     } else {
                         gManager2->mLobbyTimer = 900;
                     }
-                } else if (gManager2->fn_804EB2DC() == 1 && gManager2->fn_804EB270(0) == 1 &&
+                } else if (gManager2->AreTeamsFilled() == 1 && gManager2->AreAllReady(0) == 1 &&
                            gNetManager->GetMemberNum() == gManager2->GetValidPlayerNum() && StartGame() == true) {
                     start = true;
                 }
@@ -784,15 +784,15 @@ void D2AMpMenuLobby::UpdateReady() {
     }
     if (gD2AMpMenu->GetMode() != 2) {
         if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_2)) {
-            gManager2->fn_804E8A84(223);
+            gManager2->SayMenuText(223);
         }
         if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_3)) {
-            gManager2->fn_804E8A84(224);
+            gManager2->SayMenuText(224);
         }
     }
     if (HasPlayerLeft()) {
         LeaveBrokenSession();
-    } else if (gD2AMpMenu->GetMode() == 1 && gManager2->fn_804EB270(0) && !gManager2->fn_804EB2DC()) {
+    } else if (gD2AMpMenu->GetMode() == 1 && gManager2->AreAllReady(0) && !gManager2->AreTeamsFilled()) {
         ShowStartNotice();
     }
 }
@@ -801,12 +801,12 @@ void D2AMpMenuLobby::UpdateReady() {
 void D2AMpMenuLobby::UpdateButtonColors() {
     if (gManager2->IsHost()) {
         if (mState == 6) {
-            if (gManager2->fn_804FC014()) {
+            if (gManager2->IsStartLocked()) {
                 mInfoStart->GetVars().SetVariableColor("col0003", 0.0f, 0);
                 mWaitTime = 5;
             } else {
                 int count;
-                if (gManager2->fn_804EB270(&count) && mWaitTime <= 0 && count > 1 &&
+                if (gManager2->AreAllReady(&count) && mWaitTime <= 0 && count > 1 &&
                     (gNetManager->GetMemberNum() > 1 || gNetManager->GetIsLan())) {
                     mInfoStart->GetVars().SetVariableColor("col0003", 255.0f, 0);
                 } else {
@@ -818,7 +818,7 @@ void D2AMpMenuLobby::UpdateButtonColors() {
             }
         } else {
             unsigned char flag = true;
-            if (!gManager2->fn_804DE564(0, &flag) && !flag && gNetManager->GetMemberNum() > 1 &&
+            if (!gManager2->AreAllAnswered(0, &flag) && !flag && gNetManager->GetMemberNum() > 1 &&
                 gManager2->GetMode() != 2) {
                 mInfoStart->GetVars().SetVariableColor("col0003", 255.0f, 0);
             } else if (gManager2->GetMode() != 2 &&
@@ -1133,12 +1133,12 @@ void D2AMpMenuLobby::DrawReady() {
     if (gD2ACommonDialog->mState == D2ACommonDialog::STATE_CLOSED) {
         bool allReady = false;
         if (gNetManager->GetIsLan()) {
-            if (gManager2->fn_804EB270(0) == 1) {
+            if (gManager2->AreAllReady(0) == 1) {
                 allReady = true;
             }
         } else {
             int count = 0;
-            if (gManager2->fn_804EB270(&count) && gNetManager->GetMemberNum() > 1 &&
+            if (gManager2->AreAllReady(&count) && gNetManager->GetMemberNum() > 1 &&
                 count == gNetManager->GetMemberNum()) {
                 allReady = true;
             }
@@ -1152,7 +1152,7 @@ void D2AMpMenuLobby::DrawReady() {
                         gMenuCommonTask->SetHelpLines(0, gMpText->GetText(203), L"", L"");
                         mInfoStart->ClearFlag4();
                     }
-                } else if (gManager2->fn_804FC014()) {
+                } else if (gManager2->IsStartLocked()) {
                     gMenuCommonTask->SetHelpLines(0, gMpText->GetText(210), L"", L"");
                 } else {
                     wchar_t text[256] = {0};
@@ -1479,7 +1479,7 @@ void D2AMpMenuLobby::ShowMapPicture(int map) {
         }
     }
     if (gManager2->mSaveLoad != 0) {
-        int value = gManager2->fn_804E4A24();
+        int value = gManager2->GetSavedSceneNo();
         mMapBase->GetVars().SetVariableColor("col0002(1)", value >= 407000 ? 0 : 255, 0);
         mMapBase->GetVars().SetVariableColor("col0009(1)", value >= 407000 ? 0 : 255, 0);
         mMapBase->GetVars().SetVariableFloat("ruriXposCorrection", value >= 407000 ? -100 : 0);

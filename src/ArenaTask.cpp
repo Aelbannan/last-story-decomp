@@ -22,7 +22,8 @@ static const char* const sLayoutNames[4] = {
     "/data/d2anime/arena_lose_xx.d2a",
 };
 
-static const char* const sUnk80730DF0[4] = {
+// 0x80730DF0, name descriptive: sounds by mKillSe
+static const char* const sKillSe[4] = {
     0,
     "SE_DG009_007",
     "SE_DG009_007",
@@ -88,7 +89,7 @@ void ArenaTask::LoopExecute() {
         for (unsigned int i = 0; i < mMembers.size(); i++) {
             Member& member = mMembers[i];
             if ((member.mFlag & 1) == 1) {
-                if (member.mTask->IsUnkC()) {
+                if (member.mTask->IsReviving()) {
                     if (mStartPoints.size() != 0) {
                         const gs::WarpPoint** pointIt = &mStartPoints[rand() % mStartPoints.size()];
                         const gs::WarpPoint* point = *pointIt;
@@ -103,7 +104,7 @@ void ArenaTask::LoopExecute() {
                 }
             }
 
-            if (member.mTask->IsUnkD() && member.mStartPoint != 0) {
+            if (member.mTask->IsLiving() && member.mStartPoint != 0) {
                 mStartPoints.push_back(member.mStartPoint);
                 member.mStartPoint = 0;
             }
@@ -220,7 +221,7 @@ void ArenaTask::NotifyDefeat(int type, CharaTask* attacker, CharaTask* target) {
 
     if (type == 1) {
         if (mKillSe != 0) {
-            atn::SE::Play(sUnk80730DF0[mKillSe], 1.0f, 0, -1);
+            atn::SE::Play(sKillSe[mKillSe], 1.0f, 0, -1);
         }
         if (attackerMember != 0) {
             attackerMember->mKillNum++;

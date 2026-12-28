@@ -338,22 +338,22 @@ _RECORD_VOID_POINTERS = {
     # Callbacks of the DWC library, whose types end with void* param (the DWC...Callback types in dwc/dwc.h). The manager
     # passes these functions to the library (0x80509F4C, 0x8050AB5C, 0x8050B228, 0x8050CFCC).
     "src/atn/net/Manager.cpp": re.compile(
-        r"^(?:void|int) Manager::(?:fn_8050AA70|fn_8050AA9C|fn_8050AAE0|fn_8050AAE4|OnSetFriend|OnDeleteFriend|"
+        r"^(?:void|int) Manager::(?:OnSend|OnRecv|OnConnectionClosed|OnLogin|OnSetFriend|OnDeleteFriend|"
         r"OnUpdateServers|OnRecvTimeout|OnFriendStatus|OnSuspendMatch|OnPing|OnConnect|OnNewClient|OnEvalPlayer|"
-        r"fn_8050B780)"
+        r"OnReservation)"
         r"\([^()]*, void\* param\) \{\}?\s*$"
     ),
     # The same. EvaluateFunc and AcceptFunc get the last argument of DWCEvalPlayerCallback and DWCReservationCallback
     # unchanged (0x8050B760, 0x8050B780).
     "include/atn/net/Manager.h": re.compile(
-        r"^\s*(?:static (?:void|int) (?:fn_8050AA70|fn_8050AA9C|fn_8050AAE0|fn_8050AAE4|OnSetFriend|OnDeleteFriend|"
+        r"^\s*(?:static (?:void|int) (?:OnSend|OnRecv|OnConnectionClosed|OnLogin|OnSetFriend|OnDeleteFriend|"
         r"OnUpdateServers|OnRecvTimeout|OnFriendStatus|OnSuspendMatch|OnPing|OnConnect|OnNewClient|OnEvalPlayer|"
-        r"fn_8050B780)"
+        r"OnReservation)"
         r"|typedef int \(\*(?:EvaluateFunc|AcceptFunc)\))\([^()]*, void\* param\);\s*$"
     ),
     # The two functions of the game for EvaluateFunc and AcceptFunc, and the one for EventHookList::Func (see below).
     "src/MP/Manager2.cpp": re.compile(
-        r"^int fn_804ED(?:B10\(int server|CD0\(const unsigned char\* data), void\* param\)(?:;| \{)\s*$"
+        r"^int (?:EvaluateMatch\(int server|AcceptMember\(const unsigned char\* data), void\* param\)(?:;| \{)\s*$"
         r"|^void Manager2::OnEvent\(int type, void\* target, void\* param\) \{"
     ),
     # Allocators for the libraries, which give the types: DWCAllocEx and DWCFreeEx of dwc/dwc_memfunc.h (0x80508DA0)
@@ -546,7 +546,7 @@ _MATRIX_ARRAY_LINES = {
 # void (*)(void *, void *) and its first argument is handed on as a void* (e.g.
 # AddInt__Q23atn13MindowsFolderFPCcPiiiiPFPvPv_vPv). So the functions that are passed to them have these types, too.
 _MINDOWS_CALLBACK = re.compile(
-    r"^(?:void \w+::|\s+static void )(?:fn_80\w{6}|OnChange\w*)\(void\* listener, void\* value\)(?:;| \{)"
+    r"^(?:void \w+::|\s+static void )(?:OnProfilerTimer|OnHostUpdateTimer|OnHostPingTimer|fn_80\w{6}|OnChange\w*)\(void\* listener, void\* value\)(?:;| \{)"
 )
 _MINDOWS_CALLBACK_LINES = {
     "atn/MindowsCommon.h": re.compile(

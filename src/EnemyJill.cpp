@@ -451,7 +451,7 @@ bool EnemyJill::IsTargetDefeated() {
     if (mCtrlMode == CONTROL_MODE_PROGRAM) {
         return false;
     }
-    if (mAIData.mTarget != 0 && mAIData.mTarget->IsUnkI()) {
+    if (mAIData.mTarget != 0 && mAIData.mTarget->IsDead()) {
         return true;
     }
     return false;
@@ -604,7 +604,7 @@ void EnemyJill::UpdateWait() {
 
 void EnemyJill::UpdateApproach() {
     if (mCtrlMode == CONTROL_MODE_POINT_MOVE) {
-        if (mAIData.mTarget->IsUnkI()) {
+        if (mAIData.mTarget->IsDead()) {
             StartDefaultAction();
         }
         if (mPointMove.mIsStopped != 0) {
@@ -680,7 +680,7 @@ void EnemyJill::UpdateAttack() {
             }
             break;
         case CONTROL_MODE_POINT_MOVE:
-            if (mAIData.mTarget->IsUnkI()) {
+            if (mAIData.mTarget->IsDead()) {
                 StartDefaultAction();
             }
             if (mPointMove.mIsStopped != 0) {

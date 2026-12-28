@@ -20,7 +20,7 @@
 
 static const char* const sLayout = "/data/d2anime/ui_talk.d2a";
 static const char* const sFriendLayout = "/data/d2anime/ui_friend_mes.d2a";
-static const char* const sUnk8074FCE8[] = {"SE_UICOM_003", "SE_UICOM_027"};
+static const char* const sMenuSe[] = {"SE_UICOM_003", "SE_UICOM_027"};  // 0x8074FCE8, name descriptive
 
 // Plays a sound of the menus.
 atn::SoundHandle PlayMenuSe(const char* name, float volume) {  // 0x803B42E8, name descriptive
@@ -36,7 +36,7 @@ atn::SoundHandle PlayMenuSe(const char* name, float volume) {  // 0x803B42E8, na
 
 // The same by the number in the list above.
 atn::SoundHandle PlayMenuSe(int no, float volume) {  // 0x803B4338, name descriptive
-    return PlayMenuSe(sUnk8074FCE8[no], volume);
+    return PlayMenuSe(sMenuSe[no], volume);
 }
 
 // The ROM has no copy of this function: its only call is inlined, and the linker removes what is not used.
@@ -377,7 +377,7 @@ void GameMessageWindow::SetMessage() {
     }
 }
 
-static wchar_t sUnk8087F468[] = L"";
+static wchar_t sEmptyText[] = L"";  // 0x8087F468, name descriptive: empty text
 
 // Is there a voice for the message.
 inline bool GameTextMessageWindow::HasVoice() const {
@@ -420,7 +420,7 @@ inline void GameTextMessageWindow::Start() {
         GameMessageWindow* window = GameUI::instance_->GetMessageWindow();
         if (window != 0 && !window->IsOpen()) {
             mUsesMessageWindow = true;
-            mWindowMessage.mText = sUnk8087F468;
+            mWindowMessage.mText = sEmptyText;
             window->Open(mWindowMessage, mTime);
         }
     }

@@ -143,8 +143,8 @@ public:
     // Inlined in 0x804FB96C, the name is descriptive.
     bool HasImmuneCondition(unsigned int flags) const { return (mImmuneCondition & flags) == flags; }
 
-    int GetCondition_20() const { return (mCondition >> 5) & 1; }    // 0x80139F4C
-    int GetCondition_800() const { return (mCondition >> 11) & 1; }  // 0x80151188
+    int IsDead() const { return (mCondition >> 5) & 1; }    // 0x80139F4C, name descriptive
+    int IsHateGathered() const { return (mCondition >> 11) & 1; }  // 0x80151188, name descriptive
 
     // Inlined four times in 0x800E62AC. The name is descriptive.
     float GetMPRate() const { return mBaseParam.mMaxMP > 0 ? mMP / mBaseParam.mMaxMP : 0.0f; }
@@ -158,7 +158,7 @@ public:
         return (mCondition & COND_SLOW) == COND_SLOW || (mCondition & COND_WEAK_SLOW) == COND_WEAK_SLOW;
     }
     // Inlined at 0x80307404, 0x803074BC and 0x8030756C.
-    bool IsUnkA() const {
+    bool IsSlowOrStopped() const {  // name descriptive: slow, gathering slow or stop
         return IsSlow() || (mCondition & COND_GATHERING_SLOW) == COND_GATHERING_SLOW ||
                (mCondition & COND_STOP) == COND_STOP;
     }
@@ -280,11 +280,11 @@ public:
     int CalcBuffSPTotal(int id, int condition) const;  // 0x80134168, name descriptive: sum of SP::mValue in mBuffSPs
     int CalcBuffSPRateTotal(int id, int condition) const;  // 0x801341B8, name descriptive: sum of SP::mRate in mBuffSPs
     // Tests of CharaParam::mJob and mArmsType of the owner.
-    bool fn_80134208() const;  // 0 or 1
+    bool IsJobFighter() const;  // 0x80134208, name descriptive: 0 or 1
     bool fn_80134234() const;  // mArmsType is 2
     bool IsJobArcher() const;  // 0x80134250, name descriptive: 4
     bool IsJobMagic() const;   // 0x80134270, name descriptive: 2
-    bool fn_80134290() const;  // 3
+    bool IsJobHeal() const;  // 0x80134290, name descriptive: 3
     bool fn_801342B0() const;  // 3 as well
     void ApplyDoping(const db::Item* item, int growthKind);  // 0x801342D0, name descriptive
     void SetRandomLevelAdd();  // 0x8013459C, name descriptive

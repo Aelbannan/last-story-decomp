@@ -17,7 +17,7 @@
 
 namespace gmk {
 
-static const char* const sUnk80886388 = "SE_DGCOM_006";
+static const char* const sOpenSe = "SE_DGCOM_006";  // 0x80886388, name descriptive: sound of the box
 
 TreasureBox* TreasureBox::SetTask(atn::Task* parent, int id, int no) {
     if (parent != 0) {
@@ -185,7 +185,7 @@ int TreasureBox::ScriptTrigger(ScriptParam* param) {
         atn::EffectManager::instance_->GroupClear(this, 0, 1);
         mModel.SetMotion(0, 0, 1.0f, 0, 1, 0.1f, 1);
         mModel.SetMotionSpeed(0, 1.0f);
-        atn::SE::Play(sUnk80886388, mPosition, 1.0f, 0, -1);
+        atn::SE::Play(sOpenSe, mPosition, 1.0f, 0, -1);
         const db::TreasureBoxParam* boxParam = 0;
         const db::Item* item = 0;
         int itemId = 0;

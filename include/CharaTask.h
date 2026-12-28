@@ -364,7 +364,7 @@ public:
         ACTION_MODE_ATTACK_SETUP = 5   // chr::ControlAttackSetup
     };
     // Values of mType, names descriptive: from the constructors of the classes (NpcTask, EnemyTask, GmkChara) and from
-    // PlayerManager and GameScene, which make a PlayerTask of both kinds. 4 only appears in IsUnkF, together with 1.
+    // PlayerManager and GameScene, which make a PlayerTask of both kinds. 4 only appears in IsNpc, together with 1.
     enum { TYPE_PLAYER = 0, TYPE_NPC = 1, TYPE_ENEMY = 2, TYPE_FRIEND = 3, TYPE_GIMMICK = 5 };
     // Name and scope from the RTTI at 0x80190728 (boost::_bi::value<CharaTask::CONTROL_MODE>);
     // the enumerator names are descriptive. Values of mCtrlMode, debug label "ctrlMode" (0 to 10).
@@ -428,7 +428,7 @@ public:
     // Starts the reaction to a hit; info may be 0.
     void StartHitReaction(int hitId, const atn::Vector3& direction, const atn::Vector3& position, int time, unsigned int flags, AttackInfo* info);  // 0x8015076C, name descriptive
     void ApplyDamage(AttackInfo& info);                  // 0x80151448, name descriptive: the damage that every Damaged starts with
-    bool IsUnkK() const;                                 // inlined in 0x801539E0: no weapon while it hides
+    bool ChangesArmsInHide() const;                                 // inlined in 0x801539E0: no weapon while it hides, name descriptive
     // Is the hit with this id and skill to be ignored: already counted, invincible, or in a mode that takes no damage.
     bool IsIgnoreHit(int id, const db::Skill* skill) const;  // 0x801533C8, name descriptive
     void EndHide();  // 0x801539E0, name descriptive
@@ -531,10 +531,10 @@ public:
     void ReactToAttractHate(CharaTask* chara);                      // 0x80165284, name descriptive: reacts to a character that draws the hate
     void EndStone();                                                // 0x80166544, name descriptive: ends condition 0x40, stone
     // Inlined; without it 0x80167038 and 0x80167640 are too long to be inlined in 0x8014C540. The name is descriptive.
-    void EndBetray();                                               // ends condition 0x100
-    void EndBetray2();                                              // 0x80167640, name descriptive: ends condition 0x10000
-    void StartDoom();                                               // 0x80167F1C, name descriptive: colors the screen
-    void EndDoom();                                                 // 0x80168048, name descriptive: undoes 0x80167F1C
+    void EndShade();                                               // 0x80167038, name descriptive: ends condition 0x100
+    void EndCharm();                                              // 0x80167640, name descriptive: ends condition 0x10000
+    void StartPoison();                                               // 0x80167F1C, name descriptive: colors the screen
+    void EndPoison();                                                 // 0x80168048, name descriptive: undoes 0x80167F1C
     void EndCliffhang();                                            // 0x801696E0, name descriptive: ends mode 6, 0x3A
     bool CanSwap(const CharaTask* other) const;                     // 0x8016ADF4, name descriptive: can other change places with it
     bool SwapWithFrontChara(const atn::Vector3& direction);         // 0x8016AFE8, name descriptive: changes places with the character in front of it
@@ -571,7 +571,7 @@ public:
     void AddUsedFiles(atn::SimpleVector<unsigned int>& files,
                       atn::SimpleVector<atn::CompositeIntensityTintMulti::Result*>& textures);  // 0x8017AD44, name descriptive: adds the files (CRC of the name) and the textures of the character
     void SetPathPoints(const atn::SimpleVector<int>& points);       // 0x8017B1C4, name descriptive: sets mPathPoints
-    void fn_8017C7F8(int a);                                        // changes the materials of the character and stores mTransparent
+    void SetTransparent(int a);                                        // 0x8017C7F8, name descriptive: changes the materials of the character and stores mTransparent
     atn::Vector3 GetNearestViewRayPoint() const;                    // 0x8017C9AC, name descriptive: point on the view ray of the camera nearest to the character
     void StartHighJumpAttack(const db::Skill* skill, const atn::Vector3& position);  // 0x801588A0, name descriptive: ControlHighJumpAttack
     void StartWallUp(const atn::Vector3& position, const atn::Vector3& direction);
@@ -610,8 +610,8 @@ public:
     void StartDetect(int time);                                                   // 0x80164F54, name descriptive: ControlDetect
     void StartShoot(int skillId, const atn::Vector3& position, const atn::Vector3& direction);  // 0x80165C5C, name descriptive: ControlShoot
     void StartParalyzed();                                                        // 0x8016676C, name descriptive: ControlCdnParalyzed
-    void StartBetray(int team);                                                   // 0x80166D3C, name descriptive: ControlCdnBetray
-    void StartBetray2(int team);                                                  // 0x80167344, name descriptive: the same, for condition 0x10000
+    void StartShade(int team);                                                   // 0x80166D3C, name descriptive: ControlCdnBetray
+    void StartCharm(int team);                                                  // 0x80167344, name descriptive: the same, for condition 0x10000
     void StartCliffhang(int a, float b, int flags);                               // 0x8016939C, name descriptive: ControlCliffhang
     void StartFallDead(const atn::Vector3& rotation);                             // 0x801698E4, name descriptive: ControlFallDead
     void StartCoffinGetUp(const atn::Vector3& position, const atn::Vector3& rotation);  // 0x8016A504, name descriptive: ControlGmkCoffinGetUp
@@ -668,7 +668,7 @@ public:
     bool fn_8014FD0C() const;  // weapon of category 2
     int GetAiKind() const;  // 0x8015487C, name descriptive: kind of the character for its AI, 0 to 5
     void UpdateAiParam();  // 0x80154C08, name descriptive
-    int fn_8015061C(const CharaTask* chara) const;  // would an attack of that character continue the combo
+    int IsComboFromTeam(const CharaTask* chara) const;  // 0x8015061C, name descriptive: would an attack of that character continue the combo
     bool CanHitFriend(const CharaTask* other) const;  // 0x80154E38, name descriptive
     bool IsEarlyDive() const;                            // 0x80155D70, name descriptive: is it in the first 30 frames of mode 6, 2
     bool IsInFront(const CharaTask* other) const;        // 0x80156120, name descriptive: is other within 45 degrees of the direction it looks in
@@ -678,21 +678,21 @@ public:
     int GetAttractHateTime() const;                      // 0x80164EF4, name descriptive: time that has passed since the hate is drawn
     void StartStoneTimer();                              // 0x80166760, name descriptive: starts the timer mStoneTime
     // Each forwards to the effect function of BattleTask, mostly with mModel as key and as model.
-    void StartPoison();  // 0x80168170, name descriptive
-    void EndPoison();    // 0x80168190, name descriptive
+    void StartWeakPoison();  // 0x80168170, name descriptive
+    void EndWeakPoison();    // 0x80168190, name descriptive
     void StartBetobeto();  // 0x80168788, name descriptive
     void EndBetobeto();  // 0x801687D8, name descriptive
     void StartSilence();  // 0x80168E04, name descriptive
     void EndSilence();   // 0x80168E60, name descriptive
-    void PlayPiyoEfp();  // 0x80168E80, name descriptive
-    void StopPiyoEfp();  // 0x80168EA0, name descriptive
-    void StartDefenseDown();  // 0x80168EC0, name descriptive
-    void EndDefenseDown();  // 0x80168F3C, name descriptive
+    void StartConfusion();  // 0x80168E80, name descriptive
+    void EndConfusion();  // 0x80168EA0, name descriptive
+    void StartGuardBreak();  // 0x80168EC0, name descriptive
+    void EndGuardBreak();  // 0x80168F3C, name descriptive
     // Both calculate the parameters of mStatus again.
     void StartLevelDown();  // 0x80168F5C, name descriptive
     void EndLevelDown();  // 0x80168F94, name descriptive
-    bool fn_8016A7EC() const;                            // not in mode 6, 0x5D
-    bool fn_8016D3F8() const;                            // mode 6, 0x63, or 0x27 with motion 0x8E
+    bool IsCoffinGetUpEnd() const;                            // 0x8016A7EC, name descriptive: not in mode 6, 0x5D
+    bool IsSlipping() const;                            // 0x8016D3F8, name descriptive: mode 6, 0x63, or 0x27 with motion 0x8E
     bool CanAct() const;                                 // 0x8016DCD4, name descriptive: can it act
     bool IsNormalMode(int a) const;                      // 0x8016DDB0, name descriptive: is it in its normal mode; a leaves out CanAct
     void SetArmsEffects(int visible, int stop);  // 0x8016E71C, name descriptive: starts or stops the effects of the equipment
@@ -765,7 +765,7 @@ public:
     }
     int GetType() const { return mType; }
     bool HasPoint() const { return mPathIndex >= 0 && mPathEnabled; }  // descriptive name, inlined in 0x8011CD84
-    bool IsUnkF() const { return mType == TYPE_NPC || mType == 4; }    // 0x800F7F60
+    bool IsNpc() const { return mType == TYPE_NPC || mType == 4; }    // 0x800F7F60, name descriptive
     int GetAttractHate() const { return mAttractHate; }           // 0x800F5300
     unsigned int GetBoss() const { return mBoss; }           // 0x803D70A8
     int IsInactive() const { return mInactive; }                // inlined at 0x80246DA4 and 0x802474D8
@@ -777,7 +777,7 @@ public:
     int GetStoneTime() const { return mStoneTime; }                   // 0x805ABD70
     // The part of the timer mStoneTime that is over. Inlined in 0x80189B28 (order of the constants), descriptive name.
     float GetStoneTimeRate() const { return 1.0f - (float)mStoneTime / (float)mStoneTimeMax; }
-    bool IsUnkG() const { return mType == TYPE_ENEMY; }                  // 0x8013A158
+    bool IsEnemy() const { return mType == TYPE_ENEMY; }                  // 0x8013A158, name descriptive
     CharaTask* GetLookTarget() const { return mLookTarget; }            // 0x8013C478
     int GetHide() const { return mHide; }           // 0x8013C3A8
     // Inlined in BattleTask::Throw (0x800F8574), descriptive name.
@@ -792,7 +792,7 @@ public:
     unsigned int GetProvokeStartTime() const { return mProvokeStartTime; }  // inlined in 0x80103FD4
     int IsRevivable() const { return mIsRevivable; }                        // descriptive
     int GetCrouch() const { return mCrouch; }           // 0x801479D8
-    bool IsUnkE() const;                                        // 0x80160324
+    bool IsChanting() const;                                        // 0x80160324, name descriptive
 
     int GetBaseMotions(int index) const { return mBaseMotions[index]; }          // 0x801370B8
     int GetUnk12A4_08() const { return mUnk12A4_08; }                  // 0x80139E90
@@ -822,9 +822,9 @@ public:
     void SetGuard(int guard) { mGuard = guard; }             // 0x8013C460
     void SetGuardStance(int a) { mGuardStance = a; }                   // 0x801C1050
     void SetLookTarget(CharaTask* target) { mLookTarget = target; }            // 0x8013C470
-    bool IsUnkM() const { return GetHide() && mHideSide != 0; }    // inlined in 0x80151448 and 0x801829B4
-    bool IsUnkL() const { return mType == TYPE_FRIEND; }                         // 0x80140518
-    bool IsUnkN() const {
+    bool IsHidingAtSide() const { return GetHide() && mHideSide != 0; }    // inlined in 0x80151448 and 0x801829B4, name descriptive
+    bool IsFriend() const { return mType == TYPE_FRIEND; }                         // 0x80140518, name descriptive
+    bool IsPlayerOrBoss() const {  // name descriptive: TYPE_PLAYER or mBoss 1
         bool result = true;
         if (mType != TYPE_PLAYER && mBoss != 1) {
             result = false;
@@ -865,7 +865,7 @@ public:
         mSkill = skill;
     }
 
-    // Inlined setters, names unknown. The constructors at 0x801B409C and 0x801B4238 and
+    // Inlined setters, names descriptive. The constructors at 0x801B409C and 0x801B4238 and
     // 0x8019A524 load the owner after the argument, as a call to an inline function does.
     void SetPosition(const atn::Vector3& position) { mPosition = position; }
     void SetRotation(const atn::Vector3& rotation) { mRotation = rotation; }
@@ -912,7 +912,7 @@ public:
     void SetAimDirection(const atn::Vector3& direction) { mAimDirection = direction; }
     const atn::Vector3& GetAimDirection() const { return mAimDirection; }                    // 0x804E81C8
     void AddCharaFlags(int flags) { mCharaFlags |= flags; }  // 0x803396EC
-    void SetUnkJ(int enable) {                               // 0x80339F34, see IsUnkJ
+    void SetUntargetable(int enable) {                               // 0x80339F34, name descriptive, see IsUntargetable
         if (enable) {
             mCharaFlags |= 0x2000;
         } else {
@@ -938,7 +938,7 @@ public:
     int GetShowStatus() const { return mShowStatus; }                                        // 0x803D6EAC
     int GetSkillEffectFlag80() const { return (mSkillEffectFlags >> 7) & 1; }                                // 0x803D719C
 
-    // Inlined checks, names unknown. The same code is at 0x801AE6D4 and 0x80441F50.
+    // Inlined checks, names descriptive. The same code is at 0x801AE6D4 and 0x80441F50.
     int IsVisible() const { return !((mCharaFlags & 8) == 8); }  // inlined at 0x80251A30, see SetVisible
     bool HasHideSide() const { return mHide && mHideSide != 0; }  // descriptive
     // The change of mPushVelocity in one frame. Inlined in the functions that move a character, the name is descriptive.
@@ -946,17 +946,17 @@ public:
         return atn::Vector3(push.x * MIN(1.0f, (1.0f - 0.8f) * step), push.y * MIN(1.0f, (1.0f - 0.8f) * step),
                             push.z * MIN(1.0f, (1.0f - 0.8f) * step));
     }
-    bool IsUnkA() const { return !IsFreezeTask() && !IsDeletedTask(); }
+    bool IsRunning() const { return !IsFreezeTask() && !IsDeletedTask(); }  // name descriptive
     // condition 5
-    bool IsUnkI() const {
+    bool IsDead() const {  // name descriptive: COND_DEAD
         return (mStatus.mCondition & CharaStatus::COND_DEAD) == CharaStatus::COND_DEAD;
     }
-    bool IsUnkB() const { return IsUnkA() && !IsUnkI(); }
-    int IsUnkQ() const { return IsFreezeTask() || IsDeletedTask(); }  // inlined in 0x8056B3D8
-    bool IsUnkJ() const { return (mCharaFlags & 0x2000) == 0x2000; }  // set when the HP is used up (0x803112F8)
-    int IsUnkC() const { return mCtrlMode == CONTROL_MODE_PROGRAM && mCtrlModeSub == CTRL_SUB_REVIVAL; }
+    bool IsRunningAlive() const { return IsRunning() && !IsDead(); }  // name descriptive: runs and is not dead
+    int IsFrozenOrDeleted() const { return IsFreezeTask() || IsDeletedTask(); }  // inlined in 0x8056B3D8, name descriptive
+    bool IsUntargetable() const { return (mCharaFlags & 0x2000) == 0x2000; }  // name descriptive: set when the HP is used up (0x803112F8)
+    int IsReviving() const { return mCtrlMode == CONTROL_MODE_PROGRAM && mCtrlModeSub == CTRL_SUB_REVIVAL; }  // name descriptive
     // Inlined in 0x803A4568, the name is descriptive. The version that is not const uses the operator[] at 0x80339F24:
-    // it stands in front of SetUnkJ behind EnemyQuarkSecond::LoopExecute, so a header mentions it before.
+    // it stands in front of SetUntargetable behind EnemyQuarkSecond::LoopExecute, so a header mentions it before.
     const EquipItemData* GetProtector(int index) const { return index < (int)mProtectors.size() ? mProtectors[index] : 0; }
     EquipItemData* GetProtector(int index) { return index < (int)mProtectors.size() ? mProtectors[index] : 0; }
 
@@ -972,18 +972,18 @@ public:
     // Inlined getters: 0x801953B8 and 0x801C7918 only match when the value comes from a call.
     const db::Skill* GetSkill() const { return mSkill; }
     int GetShootCount() const { return mShootCount; }
-    bool IsUnkH() const { return mPathIndex >= 0 && mPathEnabled; }  // 0x8011CE40 and 0x805A4534
-    bool IsUnkD() const { return IsUnkB() && !IsUnkC(); }  // 0x8013C480 where it is not inlined
-    // The same check through IsUnkQ, inlined in 0x8041BAC0, 0x80417F40, 0x805AE5EC and 0x80258CE4: the code differs from IsUnkD.
+    bool IsOnPath() const { return mPathIndex >= 0 && mPathEnabled; }  // 0x8011CE40 and 0x805A4534, name descriptive
+    bool IsLiving() const { return IsRunningAlive() && !IsReviving(); }  // 0x8013C480 where it is not inlined, name descriptive
+    // The same check through IsFrozenOrDeleted, inlined in 0x8041BAC0, 0x80417F40, 0x805AE5EC and 0x80258CE4: the code differs from IsLiving.
     // The name is descriptive.
     bool IsAlive() const {
-        return !IsUnkQ() && (mStatus.mCondition & CharaStatus::COND_DEAD) != CharaStatus::COND_DEAD && !IsUnkC();
+        return !IsFrozenOrDeleted() && (mStatus.mCondition & CharaStatus::COND_DEAD) != CharaStatus::COND_DEAD && !IsReviving();
     }
 
-    // The same check as IsUnkD, but both task flags are tested directly. Inlined twice in 0x80548E74; the names are
+    // The same check as IsLiving, but both task flags are tested directly. Inlined twice in 0x80548E74; the names are
     // descriptive.
     bool IsTaskActive() const { return (mFlags & 4) != 4 && (mFlags & 1) != 1; }
-    bool IsActiveChara() const { return IsTaskActive() && !IsUnkI() && !IsUnkC(); }
+    bool IsActiveChara() const { return IsTaskActive() && !IsDead() && !IsReviving(); }
 
     // The members are public because code outside the class hierarchy (the chr controls,
     // the managers, Event::Actor, the camera) loads and stores them directly.

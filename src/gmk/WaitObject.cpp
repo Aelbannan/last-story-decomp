@@ -408,7 +408,7 @@ bool WaitObject::IsCharaNear(CharaManager<T>* manager, const Trigger& row) const
         angle = M_PI;
     }
     for (T* chara = manager->GetCharaTop(); chara != 0; chara = chara->GetNext()) {
-        if (chara->IsUnkD()) {
+        if (chara->IsLiving()) {
             atn::Vector3 direction = mPosition - chara->mPosition;
             float squareDistance = direction.GetSquareLength();
             if (squareDistance > 0.0f) {

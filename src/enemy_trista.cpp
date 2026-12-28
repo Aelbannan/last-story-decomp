@@ -229,7 +229,7 @@ void EnemyTrista::LoopExecute() {
         }
         if (mShinganActive) {
             mShinganTimer -= atn::RenderConfig::instance_->GetFrameStep();
-            if (mShinganTimer <= 0.0f || IsUnkI()) {
+            if (mShinganTimer <= 0.0f || IsDead()) {
                 SetShinganActive(0, 0.0f);
             }
         }
@@ -336,7 +336,7 @@ void EnemyTrista::UpdateWait() {
         default:
             mLookTarget = mAIData.mTarget;
             mGuard = 1;
-            if (mAIData.mTarget != 0 && mAIData.mTarget->IsUnkI()) {
+            if (mAIData.mTarget != 0 && mAIData.mTarget->IsDead()) {
                 SetAction(6, 0);
                 StartOneMotionTarget(322, &mAIData.mTarget->mModel.mPose.mMtx, 0);
                 mGuard = 0;

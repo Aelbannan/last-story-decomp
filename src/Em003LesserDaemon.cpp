@@ -414,7 +414,7 @@ void Em003LesserDaemon::LoopExecute() {
 
     if (mEventEndSeen == 0 && mEventEndGlobalFlag >= 0 && GameTask::instance_->GetGlobalFlag(mEventEndGlobalFlag) == 1) {
         mEventEndSeen = 1;
-        if (IsUnkI()) {
+        if (IsDead()) {
             StartDeath();
             SetControlMode(CONTROL_MODE_ACTION);
         } else {
@@ -664,7 +664,7 @@ void Em003LesserDaemon::Damaged(AttackInfo& info, int a) {
 }
 
 void Em003LesserDaemon::DamagedSub(AttackInfo& info) {
-    if (IsUnkI()) {
+    if (IsDead()) {
         StartDeath();
         return;
     }
@@ -1297,12 +1297,12 @@ int Em003LesserDaemon::CountEnemiesInRange(float distance) {
     int count = 0;
     atn::Vector3 position = mPosition;
     for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
-        if (!player->IsUnkI() && (player->mPosition - position).GetSquareLength() < distance * distance) {
+        if (!player->IsDead() && (player->mPosition - position).GetSquareLength() < distance * distance) {
             count++;
         }
     }
     for (EnemyTask* enemy = EnemyManager::instance_->GetCharaTop(); enemy != 0; enemy = enemy->GetNext()) {
-        if (!enemy->IsUnkI() && !enemy->IsSameSide(this, 1) &&
+        if (!enemy->IsDead() && !enemy->IsSameSide(this, 1) &&
             (enemy->mPosition - position).GetSquareLength() < distance * distance) {
             count++;
         }

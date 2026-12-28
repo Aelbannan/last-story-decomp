@@ -374,7 +374,7 @@ void TacView::LoopExecute() {
                     break;
                 case 2:
                 case 3:
-                    if (skill == 0 || IsSkillType0(skill)) {
+                    if (skill == 0 || IsAttackSkill(skill)) {
                         gMenuCommonTask->AddButtonHint(12, atn::Vector3(0.0f, -offset, 0.0f), 0);
                     } else {
                         gMenuCommonTask->AddButtonHint(13, atn::Vector3(0.0f, -offset, 0.0f), 0);
@@ -417,7 +417,7 @@ void TacView::LoopExecute() {
                         break;
                     case 2:
                     case 3:
-                        if (skill == 0 || IsSkillType0(skill)) {
+                        if (skill == 0 || IsAttackSkill(skill)) {
                             command.mCommand = 10;
                         } else {
                             command.mCommand = 1;
@@ -467,10 +467,10 @@ void TacView::LoopExecute() {
                 Command& command = mCommands[i];
                 if (command.mChara != 0 && command.mDirection >= 0) {
                     hasCommand = 1;
-                    if (command.mKinds[command.mDirection] == 8 && command.mChara->MoveToMagicCircle(0) && command.mChara->IsUnkE()) {
+                    if (command.mKinds[command.mDirection] == 8 && command.mChara->MoveToMagicCircle(0) && command.mChara->IsChanting()) {
                         command.mChara->ResetToDropDown();
                     }
-                    if (command.mChara->IsUnkE() && command.mChara->mNextAction.mCommand != 0) {
+                    if (command.mChara->IsChanting() && command.mChara->mNextAction.mCommand != 0) {
                         command.mChara->ResetToDropDown();
                     }
                     if (command.mCanStart != 0 && SkillEffectManager::instance_ != 0) {
@@ -527,13 +527,13 @@ void TacView::SetCommand(BattleCharaTask* chara, int direction) {
     if (skill != 0) {
         if (skill->mEffect.mTargetType == 0) {
             mCommand.mTarget = chara;
-        } else if (IsSkillType0(skill) || IsAttackMagic(skill)) {
+        } else if (IsAttackSkill(skill) || IsAttackMagic(skill)) {
             mCommand.mTarget = chara->mAIData.mTarget;
         } else {
             mCommand.mTarget = chara;
         }
     }
-    if (chara->IsUnkE()) {
+    if (chara->IsChanting()) {
         mCommand.mLastSkillTarget = chara->mSkillTarget;
         mCommand.mLastSkill = chara->mSkill;
     }
@@ -567,7 +567,7 @@ void TacView::SetCommand(BattleCharaTask* chara, int direction) {
                     command.mPosition = owner->mPosition;
                     chara->SetNextAction(command);
                 } else {
-                    if (owner->IsUnkE() && skill != 0) {
+                    if (owner->IsChanting() && skill != 0) {
                         owner->ChangeChantSkill(skill, target);
                     }
                     AddCommand(owner, skill);
@@ -583,7 +583,7 @@ void TacView::SetCommand(BattleCharaTask* chara, int direction) {
                 if (kind == 4) {
                     target = owner;
                 }
-                if (owner->IsUnkE() && skill != 0) {
+                if (owner->IsChanting() && skill != 0) {
                     owner->ChangeChantSkill(skill, target);
                 }
                 AddCommand(owner, skill);
@@ -690,7 +690,7 @@ void TacView::SetCommand(BattleCharaTask* chara, int direction) {
             int enemyNum = 0;
             for (EnemyTask* enemy = EnemyManager::instance_ != 0 ? EnemyManager::instance_->GetCharaTop() : 0; enemy != 0;
                  enemy = enemy->GetNext()) {
-                if (enemy->IsUnkD() && !enemy->IsUnkJ() && enemy->mAIData.mBattleMode != 0 && enemy->mSpecialType != 41) {
+                if (enemy->IsLiving() && !enemy->IsUntargetable() && enemy->mAIData.mBattleMode != 0 && enemy->mSpecialType != 41) {
                     enemyNum++;
                 }
             }
@@ -835,7 +835,7 @@ int TacView::GetMotionDirection(const BattleCharaTask* chara) const {
     return 1;
 }
 
-void TacView::fn_805AA4CC(SkillEffect* effect) {
+void TacView::EndProvoke(SkillEffect* effect) {
     CharaTask* chara = effect->mTarget;
     chara->mProvoking = 0;
     chara->RemoveBufferedSkill(effect->mSkill, chara);
@@ -937,7 +937,7 @@ void TacView::SelectTarget(const atn::Vector3& position, const atn::Vector3& mov
                 }
             }
             for (EnemyTask* enemy = EnemyManager::instance_->GetCharaTop(); enemy != 0; enemy = enemy->GetNext()) {
-                if (enemy->IsFreezeTask() || enemy->IsUnkI() || enemy->IsUnkJ() || enemy->mSpecialType == 41) {
+                if (enemy->IsFreezeTask() || enemy->IsDead() || enemy->IsUntargetable() || enemy->mSpecialType == 41) {
                     continue;
                 }
                 atn::Vector3 center = enemy->mPosition;
@@ -1104,8 +1104,8 @@ void TacView::ListTargets(int mode) {
         }
         for (unsigned int i = 0; i < list.size(); i++) {
             BattleCharaTask* chara = list[i];
-            if (chara != 0 && !chara->IsFreezeTask() && !chara->IsUnkJ() && chara->GetAiNo() &&
-                (!chara->GetStatus()->GetCondition_20() || chara->GetStatus()->mLife > 0) &&
+            if (chara != 0 && !chara->IsFreezeTask() && !chara->IsUntargetable() && chara->GetAiNo() &&
+                (!chara->GetStatus()->IsDead() || chara->GetStatus()->mLife > 0) &&
                 !chara->GetStatus()->CheckCondition(CharaStatus::COND_SHADE) &&
                 !chara->GetStatus()->CheckCondition(CharaStatus::COND_CHARM) &&
                 (!chara->GetStatus()->CheckCondition(CharaStatus::COND_STONE) || chara->GetStoneTime()) &&
@@ -1119,7 +1119,7 @@ void TacView::ListTargets(int mode) {
     } else if (mode == 1) {
         for (EnemyTask* enemy = EnemyManager::Order() != 0 ? EnemyManager::Order()->GetCharaTop() : 0; enemy != 0;
              enemy = enemy->GetNext()) {
-            if (enemy->IsUnkD() && !enemy->IsUnkJ() && enemy->GetAIData()->mBattleMode != 0 && enemy->GetSpecialType() != 41) {
+            if (enemy->IsLiving() && !enemy->IsUntargetable() && enemy->GetAIData()->mBattleMode != 0 && enemy->GetSpecialType() != 41) {
                 TargetNode target;
                 target.SetChara(enemy);
                 mTargets.push_back(target);
@@ -1155,7 +1155,7 @@ void TacView::ListTargets(int mode) {
 static inline int HasEnemyAction34() {
     for (EnemyTask* enemy = EnemyManager::instance_ != 0 ? EnemyManager::instance_->GetCharaTop() : 0; enemy != 0;
          enemy = enemy->GetNext()) {
-        if (enemy->IsUnkD() && enemy->mAIData.mBattleMode > 0 && enemy->mSpecialType == 34) {
+        if (enemy->IsLiving() && enemy->mAIData.mBattleMode > 0 && enemy->mSpecialType == 34) {
             return 1;
         }
     }
@@ -1304,7 +1304,7 @@ void TacView::FindCommands() {
         }
         for (PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetCharaTop() : 0; player != 0;
              player = player->GetNext()) {
-            if (!player->IsFreezeTask() && !player->IsUnkJ() && player->mParam != 0 &&
+            if (!player->IsFreezeTask() && !player->IsUntargetable() && player->mParam != 0 &&
                 (player->mParam->mJob == 2 || player->mParam->mJob == 3)) {
                 canSelect = true;
                 break;

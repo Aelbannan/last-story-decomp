@@ -354,7 +354,7 @@ void D2AMpMenu::SetState(int state) {
             mConnect->GetVars().SetVariableString("string0003(1)", gMpText->GetText(251));
             atn::D2A_Task::Play(mInfoCancel, 1.0f, 0);
             SetModeRule(mMode);
-            gManager2->fn_804DB478();
+            gManager2->StartMatching();
             mCancelTime = 0;
             break;
         case STATE_FRIEND_ROOM:
@@ -511,7 +511,7 @@ void D2AMpMenu::EndPrevState() {
             atn::D2A_Task::Stop(mRankingList[i]);
         }
         mUnkDC = 0;
-        gManager2->fn_804E4E78();
+        gManager2->EndRanking();
         break;
     case STATE_PLAY:
         MenuCommonTask::CreateInstance(this);
@@ -570,7 +570,7 @@ void D2AMpMenu::LoopExecute() {
         UpdateMatch();
         break;
     case STATE_PLAY:
-        if (Config::instance_->GetKeyInput().Press(52) && gManager2->fn_804EA524() && gD2AMpMenuMessageList != 0 &&
+        if (Config::instance_->GetKeyInput().Press(52) && gManager2->IsPlayState() && gD2AMpMenuMessageList != 0 &&
             gD2AMpMenuMessageList->IsEnd() && (gManager2->mState != MP::STATE_PLAY || gManager2->GetPlayStep() == 0)) {
             PlaySystemSe(10);
             gD2AMpMenuMessageList->SetState(D2AMpMenuMessageList::STATE_START);
@@ -596,7 +596,7 @@ void D2AMpMenu::LoopExecute() {
             if (gD2AMpMenuLobby != 0) {
                 gD2AMpMenuLobby->DeleteTask();
             }
-            if (gManager2->fn_804EAA54() == 1) {
+            if (gManager2->GetConnectType() == 1) {
                 SetState(STATE_FRIEND_ROOM);
             } else {
                 SetState(STATE_GAME);
@@ -708,10 +708,10 @@ void D2AMpMenu::UpdateMatch() {
     if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
         PlaySystemSe(1);
         if (mCursor == 0) {
-            gManager2->fn_804EAA60(0);
+            gManager2->SetConnectType(0);
             SetState(STATE_GAME);
         } else if (mCursor == 1) {
-            gManager2->fn_804EAA60(1);
+            gManager2->SetConnectType(1);
             SetState(STATE_GAME);
         } else if (mCursor == 2) {
             SetState(STATE_RANKING_LOAD);
@@ -872,7 +872,7 @@ void D2AMpMenu::SetMode(int mode, int gameMode) {
     if (gNetManager != 0) {
         unsigned char* session = gNetManager->GetSessionMode();
         if (session != 0) {
-            session[0] = gManager2->fn_804EAA54();
+            session[0] = gManager2->GetConnectType();
             session[1] = gManager2->mMode540;
             gNetManager->SetSessionMode(session);
         }
@@ -883,7 +883,7 @@ void D2AMpMenu::UpdateGame() {
     int input = GetInput(3);
     if (input == 1) {
         int state = STATE_MATCHING;
-        if (gManager2->fn_804EAA54() == 1) {
+        if (gManager2->GetConnectType() == 1) {
             state = STATE_FRIEND_ROOM;
         }
         if (mCursor == 0) {
@@ -1048,7 +1048,7 @@ void D2AMpMenu::Draw() {
     case STATE_MATCHING:
         mConnect->ClearFlag4();
         if (gNetManager->GetNetThread()->GetCommand() == 8 || gNetManager->GetNetThread()->GetIdle() == 1) {
-            if (!gManager2->fn_804D6650()) {
+            if (!gManager2->IsJoinWaiting()) {
                 if (gNetManager->GetByteC0() == 1) {
                     mCancelTime++;
                 } else {
@@ -1145,7 +1145,7 @@ void D2AMpMenu::DrawGame() {
     mGameBase->ClearFlag4();
     mGameLogo->ClearFlag4();
     DrawCursor(mGameBase);
-    if (gManager2->fn_804EAA54() == 1) {
+    if (gManager2->GetConnectType() == 1) {
         if (gNetManager->IsConnected()) {
             for (int i = gNetManager->GetUserData()->GetFirstFriend(0); i != -1;
                  i = gNetManager->GetUserData()->GetNextFriend(0)) {
@@ -1206,7 +1206,7 @@ void D2AMpMenu::SetRankingRows(int tab, int top, int num) {
             RANKING_ENTRY* entry = mRankings[tab]->getEntry(i);
             mRankingList[row]->SetVInt("string0006(1)", entry->mPlace, 0);
             mRankingList[row]->GetVars().SetVariableString("string0028(1)", entry->mName);
-            mRankingList[row]->GetVars().SetVariableString("string0029(1)", gManager2->fn_804FA8EC(entry->mScore));
+            mRankingList[row]->GetVars().SetVariableString("string0029(1)", gManager2->GetRankNameByPoint(entry->mScore));
             mRankingList[row]->SetVInt("string0027(1)", entry->mScore, 0);
             atn::D2A_Task::Play(mRankingList[row], 1.0f, 0);
             if (entry->mPlayer == gNetManager->GetProfile()) {
@@ -1227,16 +1227,16 @@ void D2AMpMenu::SetModeRule(int mode) {
     if (mode == 3) {
         gManager2->mMode540 = GAME_MODE_PLAYER;
         gManager2->SetStage(9, 1);
-        gManager2->fn_804EAA6C(8);
+        gManager2->SetPlayerMax(8);
         gManager2->fn_804EA6B4(8, 1);
-        gManager2->fn_804EA814(0, 1);
+        gManager2->SetLifeRule(0, 1);
         gManager2->SetTimeLimit(300, 1);
     } else if (mode == 2) {
         gManager2->mMode540 = GAME_MODE_RAID;
         gManager2->SetStage(5, 1);
-        gManager2->fn_804EAA6C(8);
+        gManager2->SetPlayerMax(8);
         gManager2->fn_804EA6B4(8, 1);
-        gManager2->fn_804EA814(1, 1);
+        gManager2->SetLifeRule(1, 1);
         gManager2->SetTimeLimit(-1, 1);
     }
 }

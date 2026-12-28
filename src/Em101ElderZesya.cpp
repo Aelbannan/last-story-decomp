@@ -281,7 +281,7 @@ void Em101ElderZesya::LoopExecute() {
             mStopRotation = mRotation;
             return;
         }
-    } else if (mStopTimer == 0 && mActionStopped == 0 && mLittle->IsUnk9()) {
+    } else if (mStopTimer == 0 && mActionStopped == 0 && mLittle->IsWarpSlashing()) {
         mStopTimer = 20;
     }
     if (mAIData.mTarget == 0) {
@@ -363,7 +363,7 @@ void Em101ElderZesya::LoopExecute() {
                 matrix.m[1][3] = objectPosition.y;
                 matrix.m[2][3] = objectPosition.z;
                 barrier.mObjects[i][j]->SetMatrix(matrix);
-                if (IsUnkD() && barrier.mState == i) {
+                if (IsLiving() && barrier.mState == i) {
                     barrier.mObjects[i][j]->SetFlags(1);
                 } else {
                     barrier.mObjects[i][j]->ClearFlags(1);

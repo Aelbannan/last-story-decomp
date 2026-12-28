@@ -32,7 +32,7 @@ int CanPlaySound(const char* name, int category, int active) {
         }
     }
 
-    if (fn_803CE160(0, 0, 0) == 0) {
+    if (IsTownLikeMap(0, 0, 0) == 0) {
         switch (category) {
             case 1:
                 if (num[1] > 1) {

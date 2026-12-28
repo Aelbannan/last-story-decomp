@@ -146,7 +146,7 @@ void GameBgm::LoopExecute() {
                 mActivePlayers[1]->ClearFlag(1);
             }
             mState = 3;
-            if (mCurrent.mNumber <= 0 && fn_803CE160(0, 0, 0) == 0 &&
+            if (mCurrent.mNumber <= 0 && IsTownLikeMap(0, 0, 0) == 0 &&
                 (fn_803CE278(0, 0, 0) != 0 || mPrevious.mNumber == 103) && gManager2 == 0 &&
                 EnvSeManager::instance_ != 0 && EnvSeManager::instance_->mIsVolumeReduced != 0) {
                 EnvSeManager::instance_->RestoreVolumeNow(mCurrent.mFrame);
@@ -165,7 +165,7 @@ void GameBgm::LoopExecute() {
                 mState = 4;
             }
             if (EnvSeManager::instance_ != 0 && mCurrent.mNumber > 0) {
-                if (fn_803CE160(0, 0, 0) != 0 || (fn_803CE278(0, 0, 0) == 0 && mCurrent.mNumber != 103) ||
+                if (IsTownLikeMap(0, 0, 0) != 0 || (fn_803CE278(0, 0, 0) == 0 && mCurrent.mNumber != 103) ||
                     gManager2 != 0) {
                     EnvSeManager::instance_->SetStreamStopFlags(0, 2, mCurrent.mFrame);
                 } else {
@@ -205,7 +205,7 @@ void GameBgm::LoopExecute() {
             mIsRequested = 0;
         }
         if (EnvSeManager::instance_ != 0) {
-            if (fn_803CE160(0, 0, 0) != 0 || (fn_803CE278(0, 0, 0) == 0 && mCurrent.mNumber != 103) ||
+            if (IsTownLikeMap(0, 0, 0) != 0 || (fn_803CE278(0, 0, 0) == 0 && mCurrent.mNumber != 103) ||
                 gManager2 != 0) {
                 if (EnvSeManager::instance_->mStreamStopFlags == 0) {
                     EnvSeManager::instance_->SetStreamStopFlags(0, 2, mCurrent.mFrame);
@@ -293,7 +293,7 @@ int GameBgm::ChangeBgm(int number, float volume, int frame, int crossFade, int s
         mNext.mFrame = frame;
         mNext.mStartTime = startTime;
         mNext.mCrossFade = crossFade;
-        if (number <= 0 || fn_803CE160(0, 0, 0) != 0) {
+        if (number <= 0 || IsTownLikeMap(0, 0, 0) != 0) {
             mNext.mCrossFade = 0;
         }
         mNext.mKeepsPosition = KeepsBgmPosition(number);

@@ -37,7 +37,7 @@ public:
     void SetState(int state);     // 0x80571C68, name descriptive
     void UpdateSelect();          // 0x80571DBC, name descriptive
     void UpdateConfirm();         // 0x80571FDC, name descriptive
-    void fn_80572198();           // 0x80572198
+    void UpdateInfo();           // 0x80572198, name descriptive
     void MakeMemberList();        // 0x80572294, name descriptive
     void SetLayouts();            // 0x80572454, name descriptive
 

@@ -600,7 +600,7 @@ void ModelBase::CreateNodeBuffers() {
 Matrix3x4 ModelBase::GetSkinMatrix(int nodeNo) {
     Matrix3x4 matrix = mPose.mMtx;
     if (nodeNo >= 0) {
-        matrix = mInverseBind[nodeNo].fn_8008CD50(mPose.mNodeMtx[nodeNo]);
+        matrix = mInverseBind[nodeNo].GetPreMultiplied(mPose.mNodeMtx[nodeNo]);
     }
     return matrix;
 }
@@ -996,13 +996,13 @@ void ModelBase::CalcDrawMatrices(const Matrix3x4& view, const int* remap) {
         if (remap != 0) {
             CalcPaletteMatrices(work, inverseBind, nodeMtx, remap, lod->mChunk->mNodeCount, &mCacheView);
             for (int i = 0; i < palette->mRigidCount; i++) {
-                *out = nodeMtx[remap[palette->mRigids[i].mNodeNo]].fn_8008CD50(mCacheView);
+                *out = nodeMtx[remap[palette->mRigids[i].mNodeNo]].GetPreMultiplied(mCacheView);
                 out++;
             }
         } else {
             CalcPaletteMatrices(work, inverseBind, nodeMtx, pose.mNodeMtx.size(), &mCacheView);
             for (int i = 0; i < palette->mRigidCount; i++) {
-                *out = nodeMtx[palette->mRigids[i].mNodeNo].fn_8008CD50(mCacheView);
+                *out = nodeMtx[palette->mRigids[i].mNodeNo].GetPreMultiplied(mCacheView);
                 out++;
             }
         }
@@ -1017,13 +1017,13 @@ void ModelBase::CalcDrawMatrices(const Matrix3x4& view, const int* remap) {
         if (remap != 0) {
             CalcPaletteRemapped(work, inverseBind, nodeMtx, remap, lod->mChunk->mNodeCount, mCacheView);
             for (int i = 0; i < palette->mRigidCount; i++) {
-                *out = nodeMtx[remap[palette->mRigids[i].mNodeNo]].fn_8008CD50(mCacheView);
+                *out = nodeMtx[remap[palette->mRigids[i].mNodeNo]].GetPreMultiplied(mCacheView);
                 out++;
             }
         } else {
             CalcPalette(work, inverseBind, nodeMtx, pose.mNodeMtx.size(), mCacheView);
             for (int i = 0; i < palette->mRigidCount; i++) {
-                *out = nodeMtx[palette->mRigids[i].mNodeNo].fn_8008CD50(mCacheView);
+                *out = nodeMtx[palette->mRigids[i].mNodeNo].GetPreMultiplied(mCacheView);
                 out++;
             }
         }
@@ -1545,18 +1545,18 @@ AABB ModelBase::GetBoundBox() const {
         const Matrix3x4* inverseBind = mLod[0].mHandle.GetInverseBind();
         if (mBoundNodeNo2 >= 0) {
             int nodeNo = mBoundNodeNo;
-            Matrix3x4 matrix0 = inverseBind[nodeNo].fn_8008CD50(pose.mNodeMtx[nodeNo]);
+            Matrix3x4 matrix0 = inverseBind[nodeNo].GetPreMultiplied(pose.mNodeMtx[nodeNo]);
             AABB box0 = box.GetScaled(mBoundScale);
             box0 = box0.GetTransformed(matrix0);
             nodeNo = mBoundNodeNo2;
-            Matrix3x4 matrix1 = inverseBind[nodeNo].fn_8008CD50(pose.mNodeMtx[nodeNo]);
+            Matrix3x4 matrix1 = inverseBind[nodeNo].GetPreMultiplied(pose.mNodeMtx[nodeNo]);
             AABB box1 = box.GetScaled(mBoundScale);
             box1 = box1.GetTransformed(matrix1);
             box = box0.GetUnion(box1);
             return box;
         }
         int nodeNo = mBoundNodeNo;
-        matrix = inverseBind[nodeNo].fn_8008CD50(pose.mNodeMtx[nodeNo]);
+        matrix = inverseBind[nodeNo].GetPreMultiplied(pose.mNodeMtx[nodeNo]);
     }
     box = box.GetScaled(mBoundScale);
     box = box.GetTransformed(matrix);

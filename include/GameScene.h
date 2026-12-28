@@ -212,7 +212,7 @@ public:
     // Calls of the GameEventScript.
     void CancelPointMove(const CharaTask* chara);  // 0x803CC774, name descriptive
     int CountLookTargets() const;     // 0x803CC77C, name descriptive, adds the values of the living enemies
-    int fn_803CC900() const;          // 0x803CC900
+    int CountSeekTargets() const;          // 0x803CC900, name descriptive
     bool IsCameraOnHiddenSphere(const CharaTask* chara);  // 0x803CCA34, name descriptive
     bool HasCameraPage(const CharaTask* chara);  // 0x803CCA4C, name descriptive
     bool IsCameraOnChara(const CharaTask* chara, int checkTime, float length);  // 0x803CCA64, name descriptive

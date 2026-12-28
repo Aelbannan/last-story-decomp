@@ -157,7 +157,7 @@ void HomingBullet::HitBack(const atn::Vector3& direction, CharaTask* owner, Char
 }
 
 int HomingBullet::HitChara(CharaTask* chara, const atn::Vector3& position) {
-    if ((mFlags & 0x100) == 0x100 && chara->IsUnkD() && (chara->mGuard || chara->mType != CharaTask::TYPE_PLAYER)) {
+    if ((mFlags & 0x100) == 0x100 && chara->IsLiving() && (chara->mGuard || chara->mType != CharaTask::TYPE_PLAYER)) {
         atn::Vector3 direction = mVelocity;
         direction.y = 0.0f;
         direction.Normalize();

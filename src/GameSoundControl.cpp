@@ -26,8 +26,8 @@ GameSoundControl::~GameSoundControl() {
     instance_ = 0;
 }
 
-void GameSoundControl::fn_803CDAE4() {
-    if (GameTask::instance_ != 0 && GameTask::instance_->fn_803761FC() && GameBgm::instance_ != 0) {
+void GameSoundControl::StartBirdViewBgm() {
+    if (GameTask::instance_ != 0 && GameTask::instance_->IsBattleBgmEnabled() && GameBgm::instance_ != 0) {
         int bgmNo = GameBgm::instance_->GetNumber();
         if (bgmNo <= 0 || bgmNo == 103) {
             GameBgm::instance_->ChangeBgm(101, 1.0f, 0, 1, 0);
@@ -38,7 +38,7 @@ void GameSoundControl::fn_803CDAE4() {
 void GameSoundControl::fn_803CDB64() {}
 
 void GameSoundControl::StartBattleBgm() {
-    if (GameTask::instance_ != 0 && GameTask::instance_->fn_803761FC() && GameBgm::instance_ != 0) {
+    if (GameTask::instance_ != 0 && GameTask::instance_->IsBattleBgmEnabled() && GameBgm::instance_ != 0) {
         BattleTask::BattlePower& power = BattleTask::instance_->mBattlePower;
         if (!power.mHasBoss) {
             if (power.mEnemyNum >= 3) {
@@ -57,7 +57,7 @@ void GameSoundControl::StartBattleBgm() {
 }
 
 void GameSoundControl::StartBattleEndBgm() {
-    if (GameTask::instance_ != 0 && GameTask::instance_->fn_803761FC() && GameBgm::instance_ != 0) {
+    if (GameTask::instance_ != 0 && GameTask::instance_->IsBattleBgmEnabled() && GameBgm::instance_ != 0) {
         GameBgm::instance_->ChangeBgm(103, 1.0f, 0, 1, 0);
     }
 }
@@ -143,7 +143,7 @@ void GameSoundControl::UpdateSituationBgm() {
     if (GameTask::instance_ == 0 || GameBgm::instance_ == 0 || EnvSeManager::instance_ == 0) {
         return;
     }
-    if (GameTask::instance_->IsBattle() && GameTask::instance_->fn_803761FC() && BattleTask::instance_ != 0) {
+    if (GameTask::instance_->IsBattle() && GameTask::instance_->IsBattleBgmEnabled() && BattleTask::instance_ != 0) {
         BattleTask::SITUATION_TYPE situation = BattleTask::instance_->mSituation;
         BattleTask::SITUATION_TYPE prevSituation = BattleTask::instance_->mPrevSituation;
         if (situation != prevSituation) {
@@ -198,7 +198,7 @@ unsigned int GetGameSoundHeapSize() {
     return 0x2D5000;
 }
 
-int fn_803CE160(int mapType, int mapId, int mapSubId) {
+int IsTownLikeMap(int mapType, int mapId, int mapSubId) {
     int result = 0;
     if (mapType <= 0 || mapId <= 0) {
         if (GameTask::instance_ != 0 && GameTask::instance_->GetCurrentMap() != 0) {

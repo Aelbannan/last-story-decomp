@@ -214,7 +214,7 @@ void Em002_01BlackSkelton::UpdateSearch() {
                 dragged = true;
             }
         }
-        if (!dragged && chara->IsUnkA() && (chara->mCharaFlags & 0x2000) != 0x2000 && chara->mAiNo != 0 &&
+        if (!dragged && chara->IsRunning() && (chara->mCharaFlags & 0x2000) != 0x2000 && chara->mAiNo != 0 &&
             (chara->mStatus.mCondition & CharaStatus::COND_DEAD) == CharaStatus::COND_DEAD && chara->IsControlEnd()) {
             target = chara;
             break;

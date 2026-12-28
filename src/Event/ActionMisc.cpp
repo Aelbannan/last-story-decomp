@@ -877,7 +877,7 @@ int ActionMoviePlay::Notify(Action* action, int mode) {
             if (GameBgm::instance_ != 0 && GameBgm::instance_->GetNumber() > 0) {
                 atn::Bgm* bgm = GameBgm::instance_->mActivePlayers[0];
                 if (bgm != 0 && bgm->mHandle.GetCore() != 0 && bgm->mHandle.IsStreamSound() == 0 &&
-                    fn_803CE160(0, 0, 0) == 0) {
+                    IsTownLikeMap(0, 0, 0) == 0) {
                     stopBgm = 0;
                 }
             }

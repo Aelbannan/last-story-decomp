@@ -17,7 +17,7 @@ GameSaveDataHeader GameLoadTask::backupHeader_;
 int GameLoadTask::saveDataIndex_ = -1;
 int GameLoadTask::saveDataVersion_ = -1;
 
-static const char* sUnk8087DD68 = "(New)";
+static const char* sNewText = "(New)";  // 0x8087DD68, name descriptive: text of an empty entry
 
 GameLoadTask* GameLoadTask::SetTask(atn::Task* parent, const Option& option) {
     if (parent != 0) {
@@ -171,11 +171,11 @@ void GameLoadTask::Draw() {
     if (mOption.mSequence == "Multiplayer") {
         const char* text;
         if (gLanPlayerNum == 0) {
-            text = sUnk8087DD68;
+            text = sNewText;
         } else {
-            static char sUnk807C85C0[64];
-            sprintf(sUnk807C85C0, "(New) *** Enable LAN MATCH players:%d ***", gLanPlayerNum);
-            text = sUnk807C85C0;
+            static char sLanMatchText[64];  // 0x807C85C0, name descriptive: text with the number of players
+            sprintf(sLanMatchText, "(New) *** Enable LAN MATCH players:%d ***", gLanPlayerNum);
+            text = sLanMatchText;
         }
         atn::DrawHelper::instance_->DrawFont(100.0f, 62.0f, 0.0f, 16.0f, 16.0f, text,
                                              mCursor == -1 ? 0xFFFFFF00 : 0xFFFFFFFF, true, 1, 0.0f, false);

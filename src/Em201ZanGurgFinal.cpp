@@ -464,7 +464,7 @@ void Em201ZanGurgFinal::DamagedSub(AttackInfo& info) {
         if (mShieldBroken == 0) {
             mShieldHP -= info.mResult.mAmount;
             mStatus.mHP = mStatus.mBaseParam.mMaxHP;
-            if (mStatus.GetCondition_20()) {
+            if (mStatus.IsDead()) {
                 mStatus.ClearCondition(CharaStatus::COND_DEAD);
             }
             if (mShieldHP <= 0) {
@@ -542,7 +542,7 @@ void Em201ZanGurgFinal::DamagedSub(AttackInfo& info) {
             mActionTimer = 0;
         }
     }
-    if (mStatus.GetCondition_20()) {
+    if (mStatus.IsDead()) {
         atn::EffectManager::GetInstance()->SetGroup(this, 101);
         mStatus.ClearCondition(CharaStatus::COND_DEAD);
         mStatus.mHP = 1.0f;
@@ -574,7 +574,7 @@ void Em201ZanGurgFinal::SelectTarget() {
         if (player->GetAttractHate() || (mSwordOut != 0 && mSwordState == 3)) {
             mTargetMode = 0;
             mTarget = player;
-        } else if (mActionMode == 24 && mThrowAtType3 != 0 && member != 0 && member->IsUnkD() && !member->IsUnkJ()) {
+        } else if (mActionMode == 24 && mThrowAtType3 != 0 && member != 0 && member->IsLiving() && !member->IsUntargetable()) {
             mTargetMode = 0;
             mTarget = member;
         } else {
@@ -868,7 +868,7 @@ void Em201ZanGurgFinal::UpdateShot() {
             // The second one follows a magician.
             CharaTask* target = 0;
             for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
-                if (player->IsUnkD() && (player->mParam->mArmsType == 3 || player->mParam->mArmsType == 4)) {
+                if (player->IsLiving() && (player->mParam->mArmsType == 3 || player->mParam->mArmsType == 4)) {
                     target = player;
                     break;
                 }
@@ -949,7 +949,7 @@ void Em201ZanGurgFinal::UpdateAction12() {
         battle->Explode(this, skill, battle->GetHitId(), mPosition, mRotation, 0.0f, 0, 30, -1, -1, 1.0f);
         atn::static_vector<CharaTask*, 32> targets;
         for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
-            if (player->IsUnkD() && !player->IsUnkJ() && !IsSameSide(player, 1) && player->mAIData.mBattleMode != 0) {
+            if (player->IsLiving() && !player->IsUntargetable() && !IsSameSide(player, 1) && player->mAIData.mBattleMode != 0) {
                 targets.push_back(player);
             }
         }
@@ -979,7 +979,7 @@ void Em201ZanGurgFinal::UpdateCatch() {
         mCaughtChara = 0;
         float nearest = 1.0e16f;
         for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
-            if (player->IsUnkD() && !player->IsEarlyDive()) {
+            if (player->IsLiving() && !player->IsEarlyDive()) {
                 atn::Vector3 direction = player->mPosition - mPosition;
                 if (direction.Dot(GetFront()) >= (float)cos((float)M_PI / 4)) {
                     float distance = direction.GetSquareLength();
@@ -1016,7 +1016,7 @@ void Em201ZanGurgFinal::UpdateCatch() {
         }
         Battle::ApplyResult result;
         Battle::ApplySkillChara(&result, db::GetSkill(0x61E), this, mCaughtChara, 0, Battle::gNullFactor, 0, 0);
-        if (mCaughtChara->IsUnkI()) {
+        if (mCaughtChara->IsDead()) {
             mCaughtChara->SetDead();
         }
         atn::Vector3 position = mCaughtChara->GetDamageSphere(0)->mPosition;
@@ -1582,7 +1582,7 @@ void Em201ZanGurgFinal::UpdateSword() {
                 direction.y = 0.0f;
                 direction.Normalize();
                 int guard = chara->GetMagicGuardType(this, skill, hitPosition, direction);
-                if (db::GetPlayerTypeFromCharaId(chara->mCharaId) == 3 && chara->IsUnkD() &&
+                if (db::GetPlayerTypeFromCharaId(chara->mCharaId) == 3 && chara->IsLiving() &&
                     chara->mAIData.mBattleMode != 0 && rand() % 3 == 0) {
                     guard = 2;
                 }

@@ -116,7 +116,7 @@ void Em315Coffin::ReadParameter(const char* data, unsigned int size) {
 
 void Em315Coffin::LoopExecute() {
     mAiParam = &mCoffinAiParam;
-    if (!(mRemote && IsUnkD())) {
+    if (!(mRemote && IsLiving())) {
         UpdateActionMode();
         mDrainAttack.Update();
         mWideAttack.Update();
@@ -152,7 +152,7 @@ void Em315Coffin::DamagedSub(AttackInfo& info) {
         mRayAttack.StartCoolTime();
         StopRayEffect();
     }
-    if (IsUnkI()) {
+    if (IsDead()) {
         SetActionMode(ACTION_MODE_DEAD);
     } else if (mActionMode != 9) {
         SetActionMode(6);
@@ -217,7 +217,7 @@ void Em315Coffin::SetActionMode(int mode) {
         mAction.mEnableControlMotion = 0;
         break;
     case 2:
-        if (IsUnkI() && previousMode != 2) {
+        if (IsDead() && previousMode != 2) {
             SetDead();
         }
         PlayMotion(46, 1.0f, 0.0f, 0, 1);
@@ -249,7 +249,7 @@ void Em315Coffin::UpdateActionMode() {
             mMaterial->SetMatColor(ToGXColor(color));
         }
     }
-    if (IsUnkD() && mActionMode != 6 && mActionMode != ACTION_MODE_DEAD && mActionMode != 9 && mActionMode != 13) {
+    if (IsLiving() && mActionMode != 6 && mActionMode != ACTION_MODE_DEAD && mActionMode != 9 && mActionMode != 13) {
         if (mAIData.mBattleMode == 0 || mAIData.mTarget == 0 || mAIData.mTarget->mAIData.mBattleMode == 0) {
             SetActionMode(6);
         } else if (mAIData.mTarget != mAIData.mPrevTarget) {

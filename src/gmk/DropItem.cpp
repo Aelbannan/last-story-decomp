@@ -142,7 +142,7 @@ void DropItem::LoopExecute() {
         if (BattleTask::instance_ != 0 && mIsMpWeapon == 0) {
             for (int i = 0; i < BattleTask::BULLET_MAX; i++) {
                 Bullet& bullet = BattleTask::instance_->mBullet[i];
-                if (!bullet.IsUsed() && !bullet.IsUnk2000000()) {
+                if (!bullet.IsUsed() && !bullet.IsEnded()) {
                     continue;
                 }
                 if (bullet.GetOwner() == 0 || bullet.GetOwner()->mType != CharaTask::TYPE_PLAYER) {
@@ -152,15 +152,15 @@ void DropItem::LoopExecute() {
                     (bullet.GetParam().mSkill->mFlags & db::Skill::FLAG_SLIP) == db::Skill::FLAG_SLIP) {
                     continue;
                 }
-                if (bullet.IsUnk200000()) {
+                if (bullet.IsBounced()) {
                     continue;
                 }
-                if (atn::Abs(bullet.GetUnk20().GetSquareLength()) < FLT_EPSILON) {
+                if (atn::Abs(bullet.GetVelocityRef().GetSquareLength()) < FLT_EPSILON) {
                     continue;
                 }
                 atn::ColliSegment line;
-                line.mEnd = bullet.GetPosition() + bullet.GetUnk20();
-                line.mStart = bullet.GetPosition() - bullet.GetUnk20();
+                line.mEnd = bullet.GetPosition() + bullet.GetVelocityRef();
+                line.mStart = bullet.GetPosition() - bullet.GetVelocityRef();
                 atn::ColliCapsuleShape capsule;
                 capsule.mRadius = 3.5f;
                 capsule.mStart = mPosition + atn::Vector3(0.0f, 3.5f, 0.0f);
@@ -313,7 +313,7 @@ void DropItem::Draw() {
     mSlotOk.FreezeTask();
     mSlotOk.SetTimer(10.0f);
     mSlotOk.SetStep(0.0f);
-    if (gManager2 != 0 && !gManager2->IsUnkA()) {
+    if (gManager2 != 0 && !gManager2->IsPlayRunning()) {
         return;
     }
     if (mNameAlpha > 0.0f) {

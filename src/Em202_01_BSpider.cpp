@@ -362,7 +362,7 @@ void Em202_01_BSpider::GetPartyCenter(atn::Vector3& position) {
     position = atn::constant::VEC3_ZERO;
     position = PlayerManager::instance_->GetCharaTop()->mPosition;
     for (PlayerTask* chara = FriendManager::instance_->GetFriendTop(); chara != 0; chara = chara->GetNext()) {
-        if (!chara->IsUnkI()) {
+        if (!chara->IsDead()) {
             count++;
             position += chara->mPosition;
         }

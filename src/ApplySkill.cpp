@@ -627,7 +627,7 @@ int ApplySkillMain(Battle::ApplyResult* result, const db::SkillBase* skill, Char
     result->mAmount = 0;
     result->mUnk08 = 0;
     result->mDefeated = 0;
-    int down = target->GetCondition_20();
+    int down = target->IsDead();
 
     bool hit = rand() % 100 < skill->mConditionRate;
     if ((flags & AttackInfo::FLAG_AVOIDED) == AttackInfo::FLAG_AVOIDED) {

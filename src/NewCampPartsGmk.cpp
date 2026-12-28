@@ -36,7 +36,8 @@ static const PartBuilding sPartBuildings[NewCampPartsGmk::PART_NUM] = {
     {"", 0},
 };
 
-static const atn::Color sUnk807C8FF0[8] = {
+// 0x807C8FF0, name descriptive: clear color by the background
+static const atn::Color sClearColors[8] = {
     atn::Color(1.0f, 1.0f, 1.0f, 1.0f),
     atn::Color(0.05f, 0.05f, 0.05f, 1.0f),
     atn::Color(1.0f, 171.0f / 255.0f, 97.0f / 255.0f, 1.0f),
@@ -146,7 +147,7 @@ void NewCampPartsGmk::StartBack(int backType, int pageNo) {
         if (parts[12].mLocator != 0) {
             parts[12].mLocator->mIsHidden = 1;
         }
-        atn::RenderConfig::instance_->SetClearColor(sUnk807C8FF0[backType]);
+        atn::RenderConfig::instance_->SetClearColor(sClearColors[backType]);
     }
     if (mCampTask->mBackType == 0 || mCampTask->mBackType == 1) {
         StartPageEffects(pageNo);

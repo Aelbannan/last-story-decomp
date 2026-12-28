@@ -391,7 +391,7 @@ atn::SoundHandle GameVoice::PlayCharaVoice(CharaTask* chara, const char* name, i
 }
 
 void GameVoice::PlayBattleVoice(CharaTask* chara, int voice, int delay, float volume, float arg4) {
-    if (GameTask::instance_ != 0 && !GameTask::instance_->fn_803761CC()) {
+    if (GameTask::instance_ != 0 && !GameTask::instance_->IsBattleVoiceEnabled()) {
         return;
     }
     if ((GameTask::instance_ != 0 && GameTask::instance_->mState == GameTask::STATE_EVENT) ||

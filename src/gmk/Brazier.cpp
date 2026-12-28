@@ -27,7 +27,8 @@
 namespace gmk {
 
 namespace {
-const char* const sUnk807528E0[] = {
+// 0x807528E0, name descriptive: sounds of the rolling and of the breaking
+const char* const sBrazierSe[] = {
     "SE_DGCOM_004",
     "SE_DGCOM_005",
 };
@@ -275,7 +276,7 @@ int Brazier::ScriptTrigger(ScriptParam* param) {
         atn::EffectManager::instance_->GroupClear(this, 1, 1);
         atn::eff::nbEffGroup(this, 1);
         atn::EffectManager::instance_->PlayEfp(mEfpRoll, &mModel, 1.0f);
-        mRollSound = atn::SE::Play(sUnk807528E0[0], mPosition, 1.0f, 0, -1);
+        mRollSound = atn::SE::Play(sBrazierSe[0], mPosition, 1.0f, 0, -1);
         break;
     }
     case 5: {
@@ -285,7 +286,7 @@ int Brazier::ScriptTrigger(ScriptParam* param) {
         atn::eff::nbEffGroup(this, 1);
         atn::EffectManager::instance_->PlayEfp(mEfpCrush, &mModelCrush, 1.0f);
         mRollSound.Stop(0, 0);
-        atn::SE::Play(sUnk807528E0[1], mPosition, 1.0f, 0, -1);
+        atn::SE::Play(sBrazierSe[1], mPosition, 1.0f, 0, -1);
         CharaTask* attacker = 0;
         if (PlayerManager::instance_ != 0) {
             attacker = PlayerManager::instance_->GetCharaTop();
@@ -390,7 +391,7 @@ bool Brazier::CanReset() {
     }
     if (EnemyManager::instance_ != 0) {
         for (EnemyTask* enemy = EnemyManager::instance_->GetCharaTop(); enemy != 0; enemy = enemy->GetNext()) {
-            if (!enemy->IsUnkD()) {
+            if (!enemy->IsLiving()) {
                 continue;
             }
             if ((pos - enemy->mPosition).GetSquareLength() < dist * dist) {

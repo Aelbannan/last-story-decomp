@@ -42,7 +42,7 @@ public:
     virtual void ControlDead();                     // slot 57 0x802E58C8
 
     // Names unknown or descriptive.
-    bool fn_802E2328() const;               // is it dead or not taking part in an attack of the kraken
+    bool IsNotAttacking() const;               // 0x802E2328, name descriptive: is it dead or not taking part in an attack of the kraken
     float GetCameraShake();                 // 0x802E2360, name descriptive: shake of the camera, by the distance to the player
     void SetKraken(Em302Kraken* kraken);    // 0x802E2468, name descriptive: stores mKraken
     void ReadParameter(const char* str, unsigned int len);  // 0x802E2640, name descriptive: reads the csv file

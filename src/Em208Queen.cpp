@@ -351,7 +351,7 @@ void Em208Queen::DamagedSub(AttackInfo& info) {
     if (IsDropSkill(info.mSkill) && info.mDamageSphereNo == 1 && mActionMode == ACTION_MODE_EAT) {
         StartDown();
     }
-    if (IsUnkI()) {
+    if (IsDead()) {
         StartDeath();
     }
 }
@@ -584,7 +584,7 @@ void Em208Queen::UpdateCatch() {
         float charaDistance = 1e16f;
         bool found = false;
         for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
-            if (player->IsUnkD()) {
+            if (player->IsLiving()) {
                 if (player->IsEarlyDive()) {
                     found = true;
                 } else {
@@ -600,7 +600,7 @@ void Em208Queen::UpdateCatch() {
             }
         }
         for (EnemyTask* enemy = EnemyManager::instance_->GetCharaTop(); enemy != 0; enemy = enemy->GetNext()) {
-            if (enemy->IsUnkD()) {
+            if (enemy->IsLiving()) {
                 float distance = (enemy->mPosition - center).GetSquareLength();
                 if (distance < 35.0f * 35.0f && distance < charaDistance) {
                     mMouthChara = enemy;
@@ -965,7 +965,7 @@ void Em208Queen::DamageGimmicks(atn::Vector3 position, int damage, float distanc
 }
 
 bool Em208Queen::IsEating() const {
-    return IsUnkD() && mActionMode == ACTION_MODE_EAT;
+    return IsLiving() && mActionMode == ACTION_MODE_EAT;
 }
 
 atn::Vector3 Em208Queen::GetTargetPosition(int kind) const {

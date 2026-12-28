@@ -34,7 +34,7 @@ static inline void GetPartyCenter(atn::Vector3& position) {
     position = atn::constant::VEC3_ZERO;
     position = PlayerManager::instance_->GetCharaTop()->mPosition;
     for (PlayerTask* chara = FriendManager::instance_->GetFriendTop(); chara != 0; chara = chara->GetNext()) {
-        if (!chara->IsUnkI()) {
+        if (!chara->IsDead()) {
             count++;
             position += chara->mPosition;
         }
@@ -110,7 +110,7 @@ inline PlayerTask* Em202Spider::GetNearestPlayer() const {
     PlayerTask* nearest = 0;
     float minLength = 1.0e16f;
     for (; player != 0; player = player->GetNext()) {
-        if (player->IsUnkD()) {
+        if (player->IsLiving()) {
             float squareLength = (player->mPosition - mPosition).GetSquareLength();
             if (squareLength < minLength) {
                 minLength = squareLength;

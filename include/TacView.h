@@ -162,7 +162,7 @@ public:
     void SetCommand(BattleCharaTask* chara, int direction);  // 0x805A96D8, name descriptive: gives the command of a direction
     void StartCommandMotion(CharaTask* chara, int kind);  // 0x805AA018, name descriptive: starts the motion for a kind of command
     int GetMotionDirection(const BattleCharaTask* chara) const;  // 0x805AA394, name descriptive: direction of the current motion
-    void fn_805AA4CC(SkillEffect* effect);                    // callback of a skill effect, bound at 0x80779AD8
+    void EndProvoke(SkillEffect* effect);                    // 0x805AA4CC, name descriptive: callback of a skill effect, bound at 0x80779AD8
     void Open();                                              // 0x805AA4E8, name descriptive: opens the view
     void Close();                                             // 0x805AA738, name descriptive: closes the view
     int fn_805AA828();                                        // always 0
@@ -187,7 +187,7 @@ public:
 
     static TacView* GetInstance();                          // 0x803D7184, weak; the name is descriptive
     const Target& GetTarget() const { return mTarget; }
-    bool IsUnk1598() const { return mIsMoved != 0 || mArea.mIsFixed; }  // inlined in 0x803DAB4C, descriptive
+    bool IsAreaSelected() const { return mIsMoved != 0 || mArea.mIsFixed; }  // inlined in 0x803DAB4C, descriptive
     int IsOpen() const { return mIsOpen; }         // 0x803D718C, weak
     const Area& GetArea() const { return mArea; }  // 0x803D7194, weak
 

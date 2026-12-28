@@ -50,13 +50,13 @@ void Em002Skelton::DamageReaction(AttackInfo& info) {
     if (mCtrlMode != CONTROL_MODE_AI) {
         ClearAiAction(0, 1, 1, 1);
     }
-    if (IsUnkI()) {
+    if (IsDead()) {
         if (mCtrlMode != CONTROL_MODE_PROGRAM || mCtrlModeSub != CTRL_SUB_FALL_DEAD) {
             StartKnockdown(info.mDirection * 5.0f, 46, 0);
         }
         fn_800EB49C();
     }
-    if (IsUnkD() && (mStatus.mCondition & CharaStatus::COND_STONE) != CharaStatus::COND_STONE &&
+    if (IsLiving() && (mStatus.mCondition & CharaStatus::COND_STONE) != CharaStatus::COND_STONE &&
         mAIData.mPick.mState >= 2) {
         if (info.mAttacker != 0 && info.mAttacker->mAttractHate) {
             mAIData.mPick.SetState(this, 1);

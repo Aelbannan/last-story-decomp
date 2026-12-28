@@ -990,7 +990,7 @@ void Manager::RequestMap(Sequence* sequence, unsigned int flags) {
     mMapFlags = flags;
 }
 
-void Manager::fn_804805B4() {
+void Manager::Clear() {
     mPrepareRequests.clear();
     mCharas.clear();
     EndStoppedSequence();

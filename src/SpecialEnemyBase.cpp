@@ -138,7 +138,7 @@ void SpecialEnemyBase::UpdateAutoMove() {
         if ((mAIData.mPick.mFlags & 1) == 1) {
             speed *= 0.3f;
         }
-        if (mPathPoints.size() >= 2 && IsUnkH()) {
+        if (mPathPoints.size() >= 2 && IsOnPath()) {
             if (mPointMove.mIsStopped != 0) {
                 StartPathMove();
             } else if (!CanMovePath()) {
@@ -161,7 +161,7 @@ int SpecialEnemyBase::CountOpponentsInFront(float distance, float angle, float r
     float limit = cos(0.017453292f * angle);
     if (PlayerManager::instance_ != 0) {
         for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
-            if (player->IsUnkD() && (player->mCharaFlags & 0x2000) != 0x2000 && !player->IsSameSide(this, 1)) {
+            if (player->IsLiving() && (player->mCharaFlags & 0x2000) != 0x2000 && !player->IsSameSide(this, 1)) {
                 atn::Vector3 diff = player->mPosition - mPosition;
                 float length = diff.GetSquareLength();
                 if (length > 0.0f) {
@@ -179,7 +179,7 @@ int SpecialEnemyBase::CountOpponentsInFront(float distance, float angle, float r
     }
     if (EnemyManager::instance_ != 0) {
         for (EnemyTask* enemy = EnemyManager::instance_->GetCharaTop(); enemy != 0; enemy = enemy->GetNext()) {
-            if (enemy->IsUnkD() && (enemy->mCharaFlags & 0x2000) != 0x2000 && !enemy->IsSameSide(this, 1)) {
+            if (enemy->IsLiving() && (enemy->mCharaFlags & 0x2000) != 0x2000 && !enemy->IsSameSide(this, 1)) {
                 atn::Vector3 diff = enemy->mPosition - mPosition;
                 float length = diff.GetSquareLength();
                 if (length > 0.0f) {
@@ -260,12 +260,12 @@ bool SpecialEnemyBase::ShowTargetPoint(const TargetPoint& point) {
         atn::Vector2 size(fabsf(screen0.x - screen1.x) * 0.5f, fabsf(screen0.y - screen1.y) * 0.5f);
         size.x += 12.0f;
         size.y += 12.0f;
-        if (atn::IsOverlap(line, sphere) && fn_803ABE54(line.mStart, sphere.mCenter, sphere.mRadius)) {
+        if (atn::IsOverlap(line, sphere) && IsSightClear(line.mStart, sphere.mCenter, sphere.mRadius)) {
             GameUI::instance_->StartAspectEvent(target.mCenter + corner0, target.mCenter + corner1);
             atn::SE::Play(SE_LOCK_ON, 1.0f, 0, -1);
             return true;
         }
-        if (distance < 800.0f && fn_803ABE54(line.mStart, sphere.mCenter, sphere.mRadius)) {
+        if (distance < 800.0f && IsSightClear(line.mStart, sphere.mCenter, sphere.mRadius)) {
             atn::Vector3 screen(center.x, center.y, screen0.z);
             GameUI::instance_->AddTargetLock(target.mCenter, screen, size, distance);
         }

@@ -84,8 +84,8 @@ void Leaf::LoopExecute() {
     }
 
     for (int i = 0; i < mNumLeaf; i++) {
-        static int sUnk8087DF58 = 1;
-        if (sUnk8087DF58) {
+        static int sEnableUpdate = 1;  // 0x8087DF58, name descriptive: switch of UpdateInstance, always 1
+        if (sEnableUpdate) {
             UpdateInstance(i);
         }
     }
@@ -175,8 +175,8 @@ void Leaf::ParseFile() {
 Leaf::Piece::Piece() : mInstance(0) {}
 
 void Leaf::UpdateWind() {
-    static unsigned int sUnk8087DF5C = 1;
-    if (sUnk8087DF5C != 1) {
+    static unsigned int sEnableWind = 1;  // 0x8087DF5C, name descriptive: switch of the wind, always 1
+    if (sEnableWind != 1) {
         return;
     }
 
@@ -227,21 +227,21 @@ void Leaf::UpdateChara() {
     }
     if (FriendManager::instance_ != 0) {
         for (PlayerTask* p = FriendManager::instance_->GetFriendTop(); p != 0; p = p->GetNext()) {
-            if (p->IsUnkD()) {
+            if (p->IsLiving()) {
                 BlowPieces(p);
             }
         }
     }
     if (EnemyManager::instance_ != 0) {
         for (EnemyTask* p = EnemyManager::instance_->GetCharaTop(); p != 0; p = p->GetNext()) {
-            if (p->IsUnkD()) {
+            if (p->IsLiving()) {
                 BlowPieces(p);
             }
         }
     }
     if (NpcManager::instance_ != 0) {
         for (NpcTask* p = NpcManager::instance_->GetCharaTop(); p != 0; p = p->GetNext()) {
-            if (p->IsUnkD()) {
+            if (p->IsLiving()) {
                 BlowPieces(p);
             }
         }

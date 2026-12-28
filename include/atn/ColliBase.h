@@ -107,7 +107,7 @@ public:
     bool IsNearGridPos(const ColliGridPos& position) const;  // 0x80056EB0, name descriptive: is this object near the position
 
     unsigned int GetFlags() const { return mFlags; }
-    int fn_801A03F4() const { return (mFlags >> 1) & 1; }  // 0x801A03F4
+    int IsCharaColli() const { return (mFlags >> 1) & 1; }  // 0x801A03F4, name descriptive
     void SetFlags(unsigned int flags) { mFlags |= flags; }
     Task* GetOwner() const { return mOwner; }              // 0x801A0400
     void SetOwner(Task* owner) { mOwner = owner; }

@@ -16,7 +16,7 @@
 #include "gmk/Cannonball.h"
 
 // 0x807C7BD0, a point relative to the queen
-static const atn::Vector3 sUnk807C7BD0(3.882f, 98.679f, 10.846f);
+static const atn::Vector3 sCannonOffset(3.882f, 98.679f, 10.846f);  // 0x807C7BD0, name descriptive
 
 namespace chr {
 
@@ -164,7 +164,7 @@ int ControlCannonThrow::Execute() {
             Em208Queen* queen = (Em208Queen*)EnemyManager::Order()->FindByField58(4);
             if (queen != 0 && queen->IsEating()) {
                 atn::Vector3 pos =
-                    queen->GetPosition() + sUnk807C7BD0.GetTransformed(atn::RotMatrixY(queen->GetDirection().y));
+                    queen->GetPosition() + sCannonOffset.GetTransformed(atn::RotMatrixY(queen->GetDirection().y));
                 if ((pos - mTargetPosition).GetLength() < mRadius) {
                     gmk::ScriptParam param;
                     param.mState = 6;
@@ -193,7 +193,7 @@ int ControlCannonThrow::Execute() {
         Em208Queen* queen = (Em208Queen*)EnemyManager::Order()->FindByField58(4);
         if (queen != 0 && queen->IsEating()) {
             atn::Vector3 pos =
-                queen->GetPosition() + sUnk807C7BD0.GetTransformed(atn::RotMatrixY(queen->GetDirection().y));
+                queen->GetPosition() + sCannonOffset.GetTransformed(atn::RotMatrixY(queen->GetDirection().y));
             if ((pos - mTargetPosition).GetLength() < mRadius) {
                 queen->mIsCannonAimed = 1;
             }
@@ -228,7 +228,7 @@ int ControlCannonTarget::Execute() {
             if (queen != 0 && queen->IsEating()) {
                 param.mPosition = queen->GetPosition();
                 param.mRadius = mRadius;
-                param.mHeight = sUnk807C7BD0.y;
+                param.mHeight = sCannonOffset.y;
                 hasQueen = true;
             }
         }
@@ -243,7 +243,7 @@ int ControlCannonTarget::Execute() {
             Em208Queen* queen = (Em208Queen*)EnemyManager::Order()->FindByField58(4);
             if (queen != 0 && queen->IsEating()) {
                 atn::Vector3 pos =
-                    queen->GetPosition() + sUnk807C7BD0.GetTransformed(atn::RotMatrixY(queen->GetDirection().y));
+                    queen->GetPosition() + sCannonOffset.GetTransformed(atn::RotMatrixY(queen->GetDirection().y));
                 if ((pos - mCursorPosition).GetLength() < mRadius) {
                     queen->mIsCannonAimed = 1;
                 }

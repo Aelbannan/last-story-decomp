@@ -64,7 +64,7 @@ public:
     void ReserveAction(const Reservation& reservation);  // 0x8025FE30, name descriptive: starts an action later
 
     // Inlined at 0x80256D04; the name is unknown.
-    bool IsUnk9() const { return mActionMode == ACTION_MODE_WARP_SLASH && mActionState == 1; }
+    bool IsWarpSlashing() const { return mActionMode == ACTION_MODE_WARP_SLASH && mActionState == 1; }  // name descriptive
 
     atn::LH_Binary mParamFile;                             // +0x14B0, constructed at 0x8025C9D0
     CharaTask* mTarget;                                    // +0x14B8, target, or the leader of the players

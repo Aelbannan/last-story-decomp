@@ -27,14 +27,14 @@ public:
     virtual void ParseFile();                     // 0x8040AA10
     virtual int ScriptTrigger(ScriptParam* param);  // 0x8040AB64
     // 0x803FB788, weak: can it be taken
-    virtual bool IsActive() { return IsUnkA() && mKindNo >= 0; }
+    virtual bool IsActive() { return IsDropped() && mKindNo >= 0; }
     virtual void Slot24(int arg0, int arg1);      // 0x8040B1F8, sets the treasure table
     virtual void SetMindows(atn::MindowsFolder* folder) {}  // 0x8040B4B4
 
     static DropItem* SetTask(atn::Task* parent, int id, int no);  // 0x804093B4
     static int GetEffectNo(int itemId);  // 0x8040B394, name descriptive: number of the effect for the item
 
-    bool IsUnkA() const { return 3 <= mState && mState <= 5; }  // inlined in 0x803FB788, the name is descriptive
+    bool IsDropped() const { return 3 <= mState && mState <= 5; }  // inlined in 0x803FB788, the name is descriptive
 
 private:
     enum { KIND_MAX = 7 };

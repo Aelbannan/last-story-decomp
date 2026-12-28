@@ -60,7 +60,7 @@ int ControlDropDown::Execute() {
             mOwner->mVelocity = v;
         }
 
-        if (!mOwner->IsUnkG() && GameTask::Order() != 0 && GameTask::Order()->IsQueriedTask()) {
+        if (!mOwner->IsEnemy() && GameTask::Order() != 0 && GameTask::Order()->IsQueriedTask()) {
             atn::Vector3 diff = mOwner->GetPosition() - mReturnPosition;
             bool fell = diff.y < -500.0f;
             if (mStuckTime > (MP::Manager2::Instance() != 0 ? 25 : 45)) {

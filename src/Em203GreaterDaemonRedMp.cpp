@@ -535,7 +535,7 @@ void Em203GreaterDaemonRedMp::SelectAirAction() {
         int next = 0;
         if (!mSkillList[mSkillListNo][mStunPhase].empty()) {
             int skill = mSkillList[mSkillListNo][mStunPhase][mSkillListIndex];
-            if (mOwnerDaemon != 0 && mOwnerDaemon->IsUnkD()) {
+            if (mOwnerDaemon != 0 && mOwnerDaemon->IsLiving()) {
                 if (mOwnerDaemon->IsInAir()) {
                     skill = 6;
                 }
@@ -597,7 +597,7 @@ void Em203GreaterDaemonRedMp::SelectGroundAction(int force) {
         StartRoar();
         return;
     }
-    if (mOwnerDaemon != 0 && mOwnerDaemon->IsUnkD() && !mOwnerDaemon->IsInAir()) {
+    if (mOwnerDaemon != 0 && mOwnerDaemon->IsLiving() && !mOwnerDaemon->IsInAir()) {
         mNextAirAction = 5;
         StartTakeOff(5);
         return;
@@ -929,7 +929,7 @@ void Em203GreaterDaemonRedMp::UpdateGroundWait() {
     atn::Vector3 target(mTarget->GetPosition());
     atn::Vector3 distance(target - mPosition);
     distance.GetLengthXZ();  // the result is not used
-    if (mGroundTimer > mGrandTime * 30 && !(mOwnerDaemon != 0 && mOwnerDaemon->IsInAir() && mOwnerDaemon->IsUnkD())) {
+    if (mGroundTimer > mGrandTime * 30 && !(mOwnerDaemon != 0 && mOwnerDaemon->IsInAir() && mOwnerDaemon->IsLiving())) {
         mNextAirAction = 5;
         StartTakeOff(5);
     } else {
@@ -1248,13 +1248,13 @@ void Em203GreaterDaemonRedMp::ShootLasers(int leaderOnly) {
     } else {
         for (CharaTask* chara = PlayerManager::Order()->GetCharaTop(); chara != 0;
              chara = static_cast<PlayerTask*>(chara)->GetNext()) {
-            if (chara->IsUnkD()) {
+            if (chara->IsLiving()) {
                 targets.push_back(chara);
             }
         }
         for (CharaTask* chara = EnemyManager::Order()->GetCharaTop(); chara != 0;
              chara = static_cast<EnemyTask*>(chara)->GetNext()) {
-            if (chara->IsUnkD() && !chara->IsSameSide(this, 1) && static_cast<EnemyTask*>(chara)->GetUnk14A8_02()) {
+            if (chara->IsLiving() && !chara->IsSameSide(this, 1) && static_cast<EnemyTask*>(chara)->GetUnk14A8_02()) {
                 targets.push_back(chara);
             }
         }

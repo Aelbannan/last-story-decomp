@@ -86,7 +86,7 @@ int ControlUseSkill::Execute() {
         }
     } else if (frame >= model.GetMotionEndFrame(0)) {
         CharaTask* owner = mOwner;
-        if (owner->mAIData.mSkillPack != 0 && (owner->IsUnkG() || owner->IsUnkL())) {
+        if (owner->mAIData.mSkillPack != 0 && (owner->IsEnemy() || owner->IsFriend())) {
             owner->mAIData.mActEndFlg = 1;
         }
         result = 1;

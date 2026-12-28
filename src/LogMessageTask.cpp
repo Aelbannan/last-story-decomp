@@ -12,11 +12,11 @@
 
 LogMessageTask* LogMessageTask::instance_ = 0;
 
-static const atn::Color sUnk807C8A68(0xFFCCCCCC);
-static const atn::Color sUnk807C8A78(0xFFFFCC33);
-static const atn::Color sUnk807C8A88(0xFFFF0000);
+static const atn::Color sTextColor(0xFFCCCCCC);  // 0x807C8A68, name descriptive: normal color
+static const atn::Color sNewColor(0xFFFFCC33);  // 0x807C8A78, name descriptive: color of a new message
+static const atn::Color sBlinkColor(0xFFFF0000);  // 0x807C8A88, name descriptive: color that the text blinks with
 
-static const char* const sUnk80886F10 = "SE_UICOM_012";
+static const char* const sMessageSe = "SE_UICOM_012";  // 0x80886F10, name descriptive: sound of a message
 
 LogMessageTask* LogMessageTask::SetTask(atn::Task* parent) {
     if (instance_ == 0) {
@@ -90,25 +90,25 @@ void LogMessageTask::Draw() {
                 if (10 <= time && time < 40) {
                     int frame = time - 10;
                     if (frame < 5) {
-                        color = atn::Lerp(sUnk807C8A68, sUnk807C8A78, (float)frame / 5.0f);
+                        color = atn::Lerp(sTextColor, sNewColor, (float)frame / 5.0f);
                     } else if (5 <= frame && frame < 30) {
-                        color = atn::Lerp(sUnk807C8A78, sUnk807C8A68, (float)(frame - 5) / 25.0f);
+                        color = atn::Lerp(sNewColor, sTextColor, (float)(frame - 5) / 25.0f);
                     }
                 }
             } else {
                 if (10 <= time && time < 41) {
                     int frame = time - 10;
                     if (frame < 2) {
-                        color = atn::Lerp(sUnk807C8A68, sUnk807C8A88, (float)frame / 2.0f);
+                        color = atn::Lerp(sTextColor, sBlinkColor, (float)frame / 2.0f);
                     } else if (2 <= frame && frame < 4) {
-                        color = atn::Lerp(sUnk807C8A88, sUnk807C8A68, (float)(frame - 2) / 2.0f);
+                        color = atn::Lerp(sBlinkColor, sTextColor, (float)(frame - 2) / 2.0f);
                     } else if (4 <= frame && frame < 6) {
-                        color = atn::Lerp(sUnk807C8A68, sUnk807C8A88, (float)(frame - 4) / 2.0f);
+                        color = atn::Lerp(sTextColor, sBlinkColor, (float)(frame - 4) / 2.0f);
                     } else if (6 <= frame && frame < 31) {
-                        color = atn::Lerp(sUnk807C8A88, sUnk807C8A68, (float)(frame - 6) / 25.0f);
+                        color = atn::Lerp(sBlinkColor, sTextColor, (float)(frame - 6) / 25.0f);
                     }
                     if (frame == 2) {
-                        atn::SE::Play(sUnk80886F10, 0.7f, 0, -1);
+                        atn::SE::Play(sMessageSe, 0.7f, 0, -1);
                     }
                 }
             }

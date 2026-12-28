@@ -11,7 +11,8 @@
 
 namespace atn {
 
-static const char* sUnk80779368[] = {
+// 0x80779368, name descriptive: files of the shaders
+static const char* sShaderFiles[] = {
     "color.shader",
     "color_LS.shader",
     "default.shader",
@@ -91,14 +92,15 @@ static const char* sUnk80779368[] = {
 };
 
 // Shaders for the negative material numbers, from -1 on.
-static const char* sUnk80779498[] = {
+// 0x80779498, name descriptive: shaders of GetSystemMaterial
+static const char* sSystemShaderNames[] = {
     "error_missing_material",
     "error_missing_shader",
     "error_missing_texture",
     "error_unmatched_material",
 };
 
-static Material* sUnk807C75A0[4];
+static Material* sSystemMaterials[4];  // 0x807C75A0, name descriptive: materials of GetSystemMaterial
 
 }  // namespace atn
 
@@ -111,8 +113,8 @@ void ShaderManager::CreateInstance() {
 }
 
 ShaderManager::ShaderManager() {
-    for (unsigned int i = 0; i < sizeof(sUnk80779368) / sizeof(sUnk80779368[0]); i++) {
-        AddModel(sUnk80779368[i]);
+    for (unsigned int i = 0; i < sizeof(sShaderFiles) / sizeof(sShaderFiles[0]); i++) {
+        AddModel(sShaderFiles[i]);
     }
     CreateShaderLods();
 }
@@ -163,10 +165,10 @@ inline Shader* ShaderManager::FindShader(const char* name) {
 
 Material* ShaderManager::GetSystemMaterial(int materialNo) {
     int index = -1 - materialNo;
-    if (sUnk807C75A0[index] == 0) {
-        sUnk807C75A0[index] = FindShader(sUnk80779498[index])->CreateMaterial();
+    if (sSystemMaterials[index] == 0) {
+        sSystemMaterials[index] = FindShader(sSystemShaderNames[index])->CreateMaterial();
     }
-    return sUnk807C75A0[index];
+    return sSystemMaterials[index];
 }
 
 }  // namespace atn

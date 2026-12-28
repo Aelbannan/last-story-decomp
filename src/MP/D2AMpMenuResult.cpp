@@ -169,7 +169,7 @@ void D2AMpMenuResult::SetState(int state) {
             mHelp->GetVars().SetVariableString("string0003(1)", gMpText->GetText(300));
             if (gManager2->mResult.mItemId > 0) {
                 atn::SE::Play("SE_UI001_011", 1.0f, 0, -1);
-                gManager2->fn_804DA3F8();
+                gManager2->PlayCheerSound();
             } else {
                 atn::SE::Play("SE_UI001_010", 1.0f, 0, -1);
             }
@@ -474,13 +474,13 @@ void D2AMpMenuResult::SetOwnResult() {
     atn::static_vector<PlayerInfo, PLAYER_MAX>& players = result->mPlayers;
     for (int i = 0; i < (int)players.size(); i++) {
         if (own->mId == players[i].mId && own->mTeam == players[i].mTeam && players[i].mValid == 1) {
-            int id1 = gManager2->fn_804DD284(1);
-            int id2 = gManager2->fn_804DD284(2);
+            int id1 = gManager2->GetHealerChara(1);
+            int id2 = gManager2->GetHealerChara(2);
             if (id1 != players[i].mSetting.mChara && id2 != players[i].mSetting.mChara) {
                 const atn::net::Manager::Player& console = gManager2->mResultConsoles[players[i].mId];
                 const db::CharaIdTable* chara = db::GetCharaIdTableFromCharaId(players[i].mSetting.mChara + 700000);
                 const PlayerInfo* player = &players[i];
-                int gain = gManager2->fn_804E4D74(player);
+                int gain = gManager2->GetGainedExp(player);
                 int exp;
                 if (player->mIsOwn) {
                     exp = result->mTotalExp;
@@ -554,7 +554,7 @@ void D2AMpMenuResult::SetRanking() {
         if (players[i].mValid == 1) {
             const PlayerInfo* player = &players[i];
             const atn::net::Manager::Player& console = gManager2->mResultConsoles[player->mId];
-            int gain = gManager2->fn_804E4D74(player);
+            int gain = gManager2->GetGainedExp(player);
             int exp;
             if (player->mIsOwn) {
                 exp = result->mTotalExp;

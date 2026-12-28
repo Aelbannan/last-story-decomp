@@ -11,7 +11,7 @@
 
 namespace gmk {
 
-static float sUnk8087DF88 = 45.455f;
+static float sGridSize = 45.455f;  // 0x8087DF88, name descriptive: size of a grid cell
 
 Ocean* Ocean::sInstance;
 
@@ -117,9 +117,9 @@ atn::Vector3 Ocean::GetWavePoint(atn::Vector3 position) const {
 
     double intX;
     double intZ;
-    double fracX = modf((localPos.x - base.x) / sUnk8087DF88, &intX);
+    double fracX = modf((localPos.x - base.x) / sGridSize, &intX);
     // The original uses the x of the origin here too (0x5C(r1) is read twice); both are -1000.
-    double fracZ = modf((localPos.z - base.x) / sUnk8087DF88, &intZ);
+    double fracZ = modf((localPos.z - base.x) / sGridSize, &intZ);
 
     const float table[4] = {1.0f, 0.5f, 0.0f, 0.5f};
     int x = (int)intX;

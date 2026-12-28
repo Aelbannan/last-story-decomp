@@ -119,7 +119,7 @@ inline Matrix3x4 operator*(const Matrix3x4& a, const Matrix3x4& b) {
     return result;
 }
 
-inline Matrix3x4 Matrix3x4::fn_8008CD50(const Matrix3x4& other) const {
+inline Matrix3x4 Matrix3x4::GetPreMultiplied(const Matrix3x4& other) const {  // 0x8008CD50, name descriptive
     Matrix3x4 result;
     PSMTXConcat(other.m, m, result.m);
     return result;
@@ -259,7 +259,7 @@ inline void Matrix3x4::Scale(float x, float y, float z) {
     Scale(Vector3(x, y, z));
 }
 
-inline void Matrix3x4::fn_8010F67C(const Vector3& translation) {
+inline void Matrix3x4::Translate(const Vector3& translation) {  // 0x8010F67C, name descriptive
     *this = *this * TransMatrix(translation);
 }
 

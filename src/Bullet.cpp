@@ -165,7 +165,7 @@ void Bullet::UpdateMatrix() {
             atn::Vector3 angle = atn::GetRotationFromDirection(atn::Vector3(0.0f, 0.0f,
                                                                             -1.0f).GetTransformed(rotation));
             mMatrix.SetIdentity();
-            mMatrix.fn_8010F67C(translation);
+            mMatrix.Translate(translation);
             mMatrix.Rotate(angle);
         } else if (matrix != 0) {
             atn::Matrix3x4 rotation(*matrix);
@@ -174,13 +174,13 @@ void Bullet::UpdateMatrix() {
             atn::Vector3 direction = mVelocity.GetTransformed(rotation);
             atn::Vector3 angle = atn::GetRotationFromDirection(direction.GetNormalize());
             mMatrix.SetIdentity();
-            mMatrix.fn_8010F67C(position);
+            mMatrix.Translate(position);
             mMatrix.Rotate(angle);
         }
     } else {
         atn::Vector3 angle = atn::GetRotationFromDirection(mVelocity.GetNormalize());
         mMatrix.SetIdentity();
-        mMatrix.fn_8010F67C(mPosition);
+        mMatrix.Translate(mPosition);
         mMatrix.Rotate(angle);
     }
 }
@@ -522,7 +522,7 @@ void Bullet::HitEntry(const atn::ColliEntry& entry) {
         }
         if (type >= 0) {
             atn::Vector3 angle = atn::GetRotationFromDirection(-direction);
-            if (type == 0 && mHitChara != 0 && mHitChara->IsUnkI()) {
+            if (type == 0 && mHitChara != 0 && mHitChara->IsDead()) {
                 BattleTask::Order()->PlayHitEfp(position, angle, mParam.mSkill->mHitEffectType, 1);
             } else {
                 BattleTask::Order()->PlayHitEfp(position, angle, mParam.mSkill->mHitEffectType, type);
@@ -538,7 +538,7 @@ void Bullet::HitEntry(const atn::ColliEntry& entry) {
             }
         }
         const db::Skill* skill = db::GetSkill(mParam.mSkill->mEffect.mSubSkillId);
-        if (skill != 0 && IsSkillType4(skill) != 0 && (mFlags & 0x80) != 0x80) {
+        if (skill != 0 && IsMagicCircle(skill) != 0 && (mFlags & 0x80) != 0x80) {
             SkillEffectManager::instance_->Play(skill, mOwner, mHitChara, position, rotation, 1.0f,
                                                 0);
         }
@@ -559,7 +559,7 @@ void Bullet::HitEntry(const atn::ColliEntry& entry) {
         mPosition = entry.mPosition;
     }
     if ((mFlags & 0x20) == 0x20) {
-        if (mHitChara != 0 && mHitChara->IsUnkD() && mHitChara->GetBoss() != 1) {
+        if (mHitChara != 0 && mHitChara->IsLiving() && mHitChara->GetBoss() != 1) {
             atn::Vector3 way = mPosition - mLastPosition;
             if (atn::Abs(way.GetSquareLength()) < FLT_EPSILON) {
                 way.Set(0.0f, 0.0f, 0.1f);

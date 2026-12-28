@@ -174,7 +174,7 @@ int ControlLadder::Execute() {
                 if (player == mOwner) {
                     continue;
                 }
-                if (player->IsUnkD() && player->IsQueriedTask() &&
+                if (player->IsLiving() && player->IsQueriedTask() &&
                     player->mCtrlMode == CharaTask::CONTROL_MODE_PROGRAM &&
                     player->mCtrlModeSub == CharaTask::CTRL_SUB_LADDER) {
                     other.mCenter = player->GetModel()->GetNodeMatrix("spine") != 0

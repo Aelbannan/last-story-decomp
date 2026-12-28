@@ -52,7 +52,7 @@ static inline bool IsPresent(const CharaTask* chara) {
     bool present = false;
     if (!chara->IsFreezeTask()) {
         canMove = true;
-        if (chara->mType == CharaTask::TYPE_ENEMY && chara->IsUnkI()) {
+        if (chara->mType == CharaTask::TYPE_ENEMY && chara->IsDead()) {
             canMove = false;
         }
         if (canMove) {
@@ -62,7 +62,7 @@ static inline bool IsPresent(const CharaTask* chara) {
     return present;
 }
 static inline bool IsAbsent(const CharaTask* chara) {
-    return chara->IsFreezeTask() || (chara->mType == CharaTask::TYPE_ENEMY && chara->IsUnkI());
+    return chara->IsFreezeTask() || (chara->mType == CharaTask::TYPE_ENEMY && chara->IsDead());
 }
 
 inline CharaTask* TeamAI::GetMagician() const {
@@ -126,7 +126,7 @@ float TeamAI::GetMemberRate() {
     int count = 0;
     if (mSide == 2) {
         for (int i = 0; i < mMemberNum; i++) {
-            if (mMembers[i]->IsUnkA()) {
+            if (mMembers[i]->IsRunning()) {
                 count++;
             }
         }
@@ -162,7 +162,7 @@ int TeamAI::GetActiveMemberNum() const {
     int count = 0;
     for (int i = 0; i < mMemberNum; i++) {
         const CharaTask* chara = mMembers[i];
-        if (chara->IsUnkD()) {
+        if (chara->IsLiving()) {
             count++;
         }
     }
@@ -236,7 +236,7 @@ int TeamAI::IsMoveFinished(int wait) const {
         case 1:
             for (int i = 0; i < mMemberNum; i++) {
                 const CharaTask* chara = mMembers[i];
-                if ((chara->IsUnkD() || wait == 0) && chara->mPointMove.mIsStopped == 0) {
+                if ((chara->IsLiving() || wait == 0) && chara->mPointMove.mIsStopped == 0) {
                     return 0;
                 }
             }
@@ -609,7 +609,7 @@ void TeamAI::ExecuteAimGimmick(AimGimmickCommand& command) {
         case 1:
             for (int i = 0; i < mMemberNum; i++) {
                 CharaTask* chara = mMembers[i];
-                if (chara->IsUnkD() || command.mType == 0) {
+                if (chara->IsLiving() || command.mType == 0) {
                     gAIManager->SetAimGimmick(chara, command.mGimmickId, command.mNo);
                 }
             }
@@ -636,7 +636,7 @@ void TeamAI::ExecAimCharaCommand(AimCharaCommand& command) {
         case 1:
             for (int i = 0; i < mMemberNum; i++) {
                 CharaTask* chara = mMembers[i];
-                if (chara->IsUnkD() || command.mType == 0) {
+                if (chara->IsLiving() || command.mType == 0) {
                     BattleTask* battle = BattleTask::instance_;
                     battle->AddAttractHate(chara, command.mTarget, 100000, -1);
                 }

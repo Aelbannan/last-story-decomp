@@ -20,7 +20,7 @@ ControlStagger::ControlStagger(CharaTask* owner, int time, int kind)
     if (mOwner->mHide) {
         mOwner->EndHide();
     }
-    if (mOwner->IsUnkM()) {
+    if (mOwner->IsHidingAtSide()) {
         mOwner->EndHideSide();
     }
     if (mOwner->mCrouch) {
@@ -179,7 +179,7 @@ int ControlSlip::Execute() {
             b = 0.1f;
         }
     }
-    if (mInPlace == 0 || !mOwner->IsUnkF()) {
+    if (mInPlace == 0 || !mOwner->IsNpc()) {
         mOwner->ControlActionSub(a, atn::GetRotationFromDirection(mDirection), b, 0);
     }
     return 0;

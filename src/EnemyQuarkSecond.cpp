@@ -222,7 +222,7 @@ void EnemyQuarkSecond::LoopExecute() {
         }
         if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
             mIsAppearing = false;
-            SetUnkJ(0);
+            SetUntargetable(0);
             StartWait();
         }
         Update();
@@ -253,7 +253,7 @@ void EnemyQuarkSecond::LoopExecute() {
             ReleaseCamera();
             for (PlayerTask* player = PlayerManager::Order()->GetCharaTop(); player != 0;
                  player = player->GetNext()) {
-                if (player->GetCtrlModeSub() == CTRL_SUB_STICK_BY_QUARK && player->IsUnkD()) {
+                if (player->GetCtrlModeSub() == CTRL_SUB_STICK_BY_QUARK && player->IsLiving()) {
                     player->StartGetUp();
                 }
             }
@@ -322,7 +322,7 @@ void EnemyQuarkSecond::LoopExecute() {
                 isLook = 1;
                 break;
             case ACTION_MODE_FALL:
-                fn_80340E54();
+                UpdateFall();
                 break;
             case ACTION_MODE_DOWN:
                 UpdateDown();
@@ -795,7 +795,7 @@ void EnemyQuarkSecond::UpdateBurst() {
             atn::static_vector<CharaTask*, 32> targets;
             for (PlayerTask* player = PlayerManager::Order()->GetCharaTop(); player != 0;
                  player = player->GetNext()) {
-                if (player->IsUnkD() && !player->IsUnkJ() && !IsSameSide(player, 1) && player->mAIData.mBattleMode != 0) {
+                if (player->IsLiving() && !player->IsUntargetable() && !IsSameSide(player, 1) && player->mAIData.mBattleMode != 0) {
                     targets.push_back(player);
                 }
             }
@@ -1168,7 +1168,7 @@ inline void EnemyQuarkSecond::Fall() {
     }
 }
 
-void EnemyQuarkSecond::fn_80340E54() {
+void EnemyQuarkSecond::UpdateFall() {
     Fall();
     if (mActionTimer >= 150 || mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
         StartWait();
@@ -1205,7 +1205,7 @@ void EnemyQuarkSecond::UpdateEnd() {
         Turn(mTarget);
         if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
             mActionState++;
-            if (!IsUnkI()) {
+            if (!IsDead()) {
                 mStatus.mHP = 0.0f;
                 mStatus.SetCondition(CharaStatus::COND_DEAD, 0);
                 GameTask::Order()->SetLocalFlag(206, 1);
@@ -1577,7 +1577,7 @@ void EnemyQuarkSecond::StartAttackedSpecialType(int type, CharaTask* attacker) {
 
 void EnemyQuarkSecond::StartAppearance() {
     mIsAppearing = true;
-    SetUnkJ(1);
+    SetUntargetable(1);
     SetVisible(0);
     mProtectors[0]->SetVisible(0);
     mModel.SetActiveSetNum(1);

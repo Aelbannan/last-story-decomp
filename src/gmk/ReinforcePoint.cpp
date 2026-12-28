@@ -61,7 +61,7 @@ void ReinforcePoint::LoopExecute() {
     if (GameTask::instance_ != 0 && GameTask::instance_->mState == GameTask::STATE_EVENT) {
         return;
     }
-    if (mChara->IsUnkI() && mIsDeadCounted == 0) {
+    if (mChara->IsDead() && mIsDeadCounted == 0) {
         mIsDeadCounted = 1;
         mDeadCount++;
     }

@@ -100,7 +100,7 @@ void QuadrupedTask::LoopExecute() {
     atn::Vector3 position = mPosition;
     atn::Vector3 rotation = mRotation;
     UpdateStatus();
-    if (IsUnkI() && mActionMode != ACTION_MODE_DEAD) {
+    if (IsDead() && mActionMode != ACTION_MODE_DEAD) {
         SetDead();
     }
     UpdateAction();
@@ -134,7 +134,7 @@ void QuadrupedTask::Draw() {
 void QuadrupedTask::Damaged(AttackInfo& info, int a) {
     ApplyDamage(info);
     mSkill = 0;
-    if (IsUnkI()) {
+    if (IsDead()) {
         if (mCtrlMode != CONTROL_MODE_PROGRAM ||
             (mCtrlModeSub != CTRL_SUB_KNOCKDOWN && mCtrlModeSub != CTRL_SUB_FALL_DEAD)) {
             StartKnockdown(info.mDirection * 5.0f, -1, 0);
@@ -323,7 +323,7 @@ void QuadrupedTask::UpdateMove() {
             }
         }
     } else if (mCtrlMode == CONTROL_MODE_POINT_MOVE) {
-        if (mStatus.GetCondition_20()) {
+        if (mStatus.IsDead()) {
             speed = 0.0f;
             rotation = mRotation;
         } else {

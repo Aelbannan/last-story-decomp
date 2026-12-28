@@ -102,7 +102,7 @@ void EnemySeaLizerd::LoopExecute() {
         UpdateStatus();
         break;
     default:
-        if (IsUnkD() && mCtrlMode == CONTROL_MODE_AI && mAIData.mBattleMode == 1 && mAIData.mTarget != 0) {
+        if (IsLiving() && mCtrlMode == CONTROL_MODE_AI && mAIData.mBattleMode == 1 && mAIData.mTarget != 0) {
             if (mActionWaitTimer > 0) {
                 mActionWaitTimer--;
             } else {

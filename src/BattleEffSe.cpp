@@ -8,10 +8,10 @@
 
 #include "MemoryTag.h"
 
-static BattleEffSeFiles* sUnk8087F030;
-static unsigned int sUnk8087F034;  // number of elements
-static int sUnk8087D968 = 2;       // map type
-static int sUnk8087F038;           // map id
+static BattleEffSeFiles* sFiles;  // 0x8087F030, name descriptive: the files
+static unsigned int sFileNum;  // 0x8087F034, name descriptive: number of elements
+static int sMapType = 2;       // 0x8087D968, name descriptive: map type
+static int sMapId;           // 0x8087F038, name descriptive: map id
 
 void BattleEffSeFiles::LoadRequest() {
     if (mLoaded != 0) {
@@ -50,22 +50,22 @@ void BattleEffSeFiles::LoadRequest() {
 }
 
 void CreateBattleEffSe(int mapType, int mapId) {
-    if (sUnk8087F030 != 0) {
-        delete[] sUnk8087F030;
-        sUnk8087F030 = 0;
-        sUnk8087F034 = 0;
+    if (sFiles != 0) {
+        delete[] sFiles;
+        sFiles = 0;
+        sFileNum = 0;
     }
-    sUnk8087D968 = mapType;
-    sUnk8087F038 = mapId;
-    sUnk8087F034 = GetBattleEffSeNum();
-    sUnk8087F030 = new (MEMORY_TAG_1, "", "", 0) BattleEffSeFiles[sUnk8087F034];
-    for (unsigned int i = 0; i < sUnk8087F034; i++) {
-        BattleEffSeFiles& file = sUnk8087F030[i];
+    sMapType = mapType;
+    sMapId = mapId;
+    sFileNum = GetBattleEffSeNum();
+    sFiles = new (MEMORY_TAG_1, "", "", 0) BattleEffSeFiles[sFileNum];
+    for (unsigned int i = 0; i < sFileNum; i++) {
+        BattleEffSeFiles& file = sFiles[i];
         file.mData = GetBattleEffSeByIndex(i);
-        if (sUnk8087D968 == 1 && file.mData->mUsedInTown == 0) {
+        if (sMapType == 1 && file.mData->mUsedInTown == 0) {
             continue;
         }
-        if (sUnk8087D968 == 2 && sUnk8087F038 < 255 && !IsEffSeOfMap(file.mData, sUnk8087F038)) {
+        if (sMapType == 2 && sMapId < 255 && !IsEffSeOfMap(file.mData, sMapId)) {
             continue;
         }
         file.LoadRequest();
@@ -73,16 +73,16 @@ void CreateBattleEffSe(int mapType, int mapId) {
 }
 
 void DeleteBattleEffSe() {
-    if (sUnk8087F030 != 0) {
-        delete[] sUnk8087F030;
-        sUnk8087F030 = 0;
-        sUnk8087F034 = 0;
+    if (sFiles != 0) {
+        delete[] sFiles;
+        sFiles = 0;
+        sFileNum = 0;
     }
 }
 
 int IsLoadingBattleEffSe() {
-    for (unsigned int i = 0; i < sUnk8087F034; i++) {
-        BattleEffSeFiles& file = sUnk8087F030[i];
+    for (unsigned int i = 0; i < sFileNum; i++) {
+        BattleEffSeFiles& file = sFiles[i];
         if (file.IsLoading()) {
             return 1;
         }
@@ -91,21 +91,21 @@ int IsLoadingBattleEffSe() {
 }
 
 void ChangeBattleEffSeMap(int mapType, int mapId) {
-    if (sUnk8087D968 == mapType && sUnk8087F038 == mapId) {
+    if (sMapType == mapType && sMapId == mapId) {
         return;
     }
-    if (sUnk8087D968 == mapType && sUnk8087D968 == 1) {
+    if (sMapType == mapType && sMapType == 1) {
         return;
     }
-    sUnk8087D968 = mapType;
-    sUnk8087F038 = mapId;
-    for (unsigned int i = 0; i < sUnk8087F034; i++) {
-        BattleEffSeFiles& file = sUnk8087F030[i];
-        if (sUnk8087D968 == 1) {
+    sMapType = mapType;
+    sMapId = mapId;
+    for (unsigned int i = 0; i < sFileNum; i++) {
+        BattleEffSeFiles& file = sFiles[i];
+        if (sMapType == 1) {
             if (file.mData->mUsedInTown == 0) {
                 file.Release();
             }
-        } else if (sUnk8087F038 < 255 && !IsEffSeOfMap(file.mData, sUnk8087F038)) {
+        } else if (sMapId < 255 && !IsEffSeOfMap(file.mData, sMapId)) {
             file.Release();
         } else {
             file.LoadRequest();
@@ -114,9 +114,9 @@ void ChangeBattleEffSeMap(int mapType, int mapId) {
 }
 
 BattleEffSeFiles* FindBattleEffSe(int id) {
-    for (unsigned int i = 0; i < sUnk8087F034; i++) {
-        if (id == sUnk8087F030[i].mData->mId) {
-            return &sUnk8087F030[i];
+    for (unsigned int i = 0; i < sFileNum; i++) {
+        if (id == sFiles[i].mData->mId) {
+            return &sFiles[i];
         }
     }
     return 0;

@@ -24,9 +24,9 @@
 
 ShopBuySell* gShopBuySell;
 
-static const int sUnk80761670[5] = {19, 22, 21, 20, 18};
-static const int sUnk80761684[3] = {0, 4, 2};
-static const int sUnk80761690[3] = {1, 3, 2};
+static const int sParamTexts[5] = {19, 22, 21, 20, 18};  // 0x80761670, name descriptive: texts of the parameters
+static const int sWeaponParams[3] = {0, 4, 2};  // 0x80761684, name descriptive: parameters shown for a weapon
+static const int sArmorParams[3] = {1, 3, 2};  // 0x80761690, name descriptive: parameters shown for armor
 
 ShopBuySell* ShopBuySell::CreateInstance(atn::Task* parent, int shopType, int shopNo, int town) {
     if (gShopBuySell == 0) {
@@ -533,7 +533,7 @@ void ShopBuySell::DrawMemberStatus(int itemId, int playerType, int row) {
         }
         for (int i = 0; i < PARAM_MAX; i++) {
             sprintf(name, "param%02d", i);
-            base->GetVars().SetVariableString(name, GetMenuText(0, sUnk80761670[sUnk80761684[i]]));
+            base->GetVars().SetVariableString(name, GetMenuText(0, sParamTexts[sWeaponParams[i]]));
         }
     } else if (db::IsArmorItemId(itemId)) {
         list->GetVars().SetVariableFloat("cantEquip", 0.0f);
@@ -570,7 +570,7 @@ void ShopBuySell::DrawMemberStatus(int itemId, int playerType, int row) {
         }
         for (int i = 0; i < PARAM_MAX; i++) {
             sprintf(name, "param%02d", i);
-            base->GetVars().SetVariableString(name, GetMenuText(0, sUnk80761670[sUnk80761690[i]]));
+            base->GetVars().SetVariableString(name, GetMenuText(0, sParamTexts[sArmorParams[i]]));
         }
     } else {
         list->GetVars().SetVariableFloat("cantEquip", 0.0f);

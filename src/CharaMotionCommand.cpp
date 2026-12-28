@@ -351,7 +351,7 @@ int CharaMotionCommand::ExecCommands(const atn::MotionCommandData* data, int* fo
                 if (mSeEnabled) {
                     float volume = 1.0f;
                     if (mOwner->mCtrlMode != CharaTask::CONTROL_MODE_EVENT) {
-                        if (mOwner->IsUnkF()) {
+                        if (mOwner->IsNpc()) {
                             volume = 0.0f;
                         } else if (mOwner->mType == CharaTask::TYPE_FRIEND ||
                                    (mOwner->mType == CharaTask::TYPE_ENEMY && mOwner->mBoss != 1)) {

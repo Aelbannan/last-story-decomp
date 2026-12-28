@@ -154,7 +154,7 @@ int ControlThrust::Execute() {
     atn::Vector3 position(mOwner->GetPosition());
     atn::Vector3 rotation(mOwner->GetDirection());
     if (mRewinding != 0) {
-        if (mRepeatable != 0 && mRepeatCount < 2 && mTarget != 0 && mTarget->IsUnkD() && GameUI::instance_ != 0) {
+        if (mRepeatable != 0 && mRepeatCount < 2 && mTarget != 0 && mTarget->IsLiving() && GameUI::instance_ != 0) {
             GameUI::ButtonHelp help(6, 0x10);
             help.mReactionIndex = 1;
             GameUI::instance_->mButtonRHelp = help;
@@ -183,7 +183,7 @@ int ControlThrust::Execute() {
                 atn::SE::Play("SE_SP009_002", mOwner->GetPosition(), 1.5f, 0, -1);
             }
         }
-        bool repeat = CanRepeat() && mTarget->IsUnkD();
+        bool repeat = CanRepeat() && mTarget->IsLiving();
         if (repeat) {
             if (model.GetMotionFrame(0) > 42.0f && model.GetMotionFrame(0) <= 75.0f && repeat &&
                 GameUI::instance_ != 0) {
@@ -1661,7 +1661,7 @@ int ControlReflectLaser::Execute() {
             float nearest = 1.0e16f;
             CharaTask* target = 0;
             for (EnemyTask* enemy = EnemyManager::Order()->GetCharaTop(); enemy != 0; enemy = enemy->GetNext()) {
-                if (enemy->IsUnkD()) {
+                if (enemy->IsLiving()) {
                     atn::Vector3 direction(enemy->GetPosition() - position);
                     float length = direction.GetLength();
                     direction.y = 0.0f;
@@ -1690,9 +1690,9 @@ int ControlReflectLaser::Execute() {
         atn::Vector3 start(position);
         atn::Vector3 goal(position + mDirection * 1000.0f);
         if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, start, goal, 6, mOwner->GetColliCapsule(), 0) && entry.mOwner != 0 &&
-            entry.mOwner->fn_801A03F4()) {
+            entry.mOwner->IsCharaColli()) {
             CharaTask* chara = static_cast<CharaTask*>(entry.mOwner->GetOwner());
-            if (chara != 0 && chara->IsUnkG() && chara->IsUnkD()) {
+            if (chara != 0 && chara->IsEnemy() && chara->IsLiving()) {
                 BattleTask::Order()->Explode(mOwner, db::GetSkill(0x76F), BattleTask::Order()->GetHitId(),
                                                    entry.mContact, atn::constant::VEC3_ZERO, 0.0f, 0, 30, -1, -1, 1.0f);
             }

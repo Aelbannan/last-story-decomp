@@ -11,7 +11,7 @@
 
 namespace atn {
 
-static std::vector<std::wstring> sUnk807C7F74;
+static std::vector<std::wstring> sLines;  // 0x807C7F74, name descriptive: lines of the wrapped text
 
 D2A_Message::D2A_Message(D2A_Data* data, int index)
     : D2A_Common(data, index), mField12C(1), mField12E(0), mField130(2.0f) {
@@ -68,27 +68,27 @@ void D2A_Message::Draw() {
     }
     shadowColor.a = shadowColor.a * color.a;
 
-    static bool sUnk8087F140 = false;
-    if (!sUnk8087F140) {
-        sUnk807C7F74.reserve(30);
-        sUnk8087F140 = true;
+    static bool sIsReserved = false;  // 0x8087F140, name descriptive: has sLines its memory
+    if (!sIsReserved) {
+        sLines.reserve(30);
+        sIsReserved = true;
     } else {
-        sUnk807C7F74.clear();
+        sLines.clear();
     }
 
-    WrapTextLines(sUnk807C7F74, mText.mValues[0].c_str(), 100000.0f, rect.mField08, true, mField12C, 0.0f,
+    WrapTextLines(sLines, mText.mValues[0].c_str(), 100000.0f, rect.mField08, true, mField12C, 0.0f,
                   D2A_Manager::GetInlineIconWidth);
 
-    for (unsigned int i = 0; i < sUnk807C7F74.size(); i++) {
-        std::wstring::size_type pos = sUnk807C7F74[i].rfind(L'\r');
+    for (unsigned int i = 0; i < sLines.size(); i++) {
+        std::wstring::size_type pos = sLines[i].rfind(L'\r');
         if (pos != std::wstring::npos) {
-            sUnk807C7F74[i] = sUnk807C7F74[i].substr(0, pos);
+            sLines[i] = sLines[i].substr(0, pos);
         }
     }
 
-    for (unsigned int i = 0; i < sUnk807C7F74.size(); i++) {
+    for (unsigned int i = 0; i < sLines.size(); i++) {
         float x = 0.0f;
-        float width = D2A_Manager::GetTextWidth(sUnk807C7F74[i].c_str(), rect.mField08, true, mField12C, 0.0f);
+        float width = D2A_Manager::GetTextWidth(sLines[i].c_str(), rect.mField08, true, mField12C, 0.0f);
         if (mField12E == 1) {
             x = 0.5f * -width;
         }
@@ -99,7 +99,7 @@ void D2A_Message::Draw() {
 
         std::vector<D2A_Manager::TextPart> parts;
         parts.clear();
-        D2A_Manager::SplitText(parts, sUnk807C7F74[i]);
+        D2A_Manager::SplitText(parts, sLines[i]);
 
         for (unsigned int j = 0; j < parts.size(); j++) {
             const D2A_Manager::TextPart& part = parts[j];

@@ -3,11 +3,11 @@
 #include "atn/Crc.h"
 #include "atn/MatrixUtil.h"
 
-static int sUnk8087F550;  // number of the next instance
+static int sNextNo;  // 0x8087F550, name descriptive: number of the next instance
 
 MapLocatorInstance::MapLocatorInstance(const char* name, const atn::Locator& locator)
     : mInstance(atn::ModelInstanceEntry::GetEntry(name)) {
-    mDrawOffset = sUnk8087F550++;
+    mDrawOffset = sNextNo++;
     mDrawCount = 0;
     mIsHidden = 0;
 
@@ -25,7 +25,7 @@ MapLocatorInstance::MapLocatorInstance(const char* name, const atn::Locator& loc
 
 MapLocatorInstance::MapLocatorInstance(const char* name, const atn::LocatorEx& locator)
     : mInstance(atn::ModelInstanceEntry::GetEntry(name)) {
-    mDrawOffset = sUnk8087F550++;
+    mDrawOffset = sNextNo++;
     mDrawCount = 0;
     mIsHidden = 0;
 

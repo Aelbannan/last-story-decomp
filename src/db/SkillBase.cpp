@@ -146,35 +146,35 @@ void SkillBase::ReadText(atn::CsvU& csv, int version, char* buffer, wchar_t* tex
 }  // namespace db
 
 int fn_8021A684(const db::SkillBase* skill) {
-    return IsSkillType0(skill) || (IsAttackMagic(skill) && !IsAreaMagic(skill));
+    return IsAttackSkill(skill) || (IsAttackMagic(skill) && !IsAreaMagic(skill));
 }
 
-int IsSkillType0(const db::SkillBase* skill) { return skill != 0 && skill->mType == db::Skill::TYPE_ATTACK; }
+int IsAttackSkill(const db::SkillBase* skill) { return skill != 0 && skill->mType == db::Skill::TYPE_ATTACK; }
 
-int fn_8021A7A0(const db::SkillBase* skill) {
-    return IsAttackMagic(skill) || IsHealMagic(skill) || fn_8021A918(skill);
+int IsMagic(const db::SkillBase* skill) {
+    return IsAttackMagic(skill) || IsHealMagic(skill) || IsSupportMagic(skill);
 }
 
 int IsAttackMagic(const db::SkillBase* skill) {
-    return (skill != 0 && skill->mType == db::Skill::TYPE_MAGIC) || IsSkillType4(skill);
+    return (skill != 0 && skill->mType == db::Skill::TYPE_MAGIC) || IsMagicCircle(skill);
 }
 
 int IsHealMagic(const db::SkillBase* skill) {
-    return (skill != 0 && skill->mType == db::Skill::TYPE_RECOVER) || IsSkillType5(skill);
+    return (skill != 0 && skill->mType == db::Skill::TYPE_RECOVER) || IsRecoverCircle(skill);
 }
 
-int fn_8021A918(const db::SkillBase* skill) {
-    return (skill != 0 && skill->mType == db::Skill::TYPE_SUPPORT) || IsSkillType6(skill);
+int IsSupportMagic(const db::SkillBase* skill) {
+    return (skill != 0 && skill->mType == db::Skill::TYPE_SUPPORT) || IsSupportCircle(skill);
 }
 
-int IsSkillType4(const db::SkillBase* skill) { return skill != 0 && skill->mType == db::Skill::TYPE_MAGIC_CIRCLE; }
+int IsMagicCircle(const db::SkillBase* skill) { return skill != 0 && skill->mType == db::Skill::TYPE_MAGIC_CIRCLE; }
 
-int IsSkillType5(const db::SkillBase* skill) { return skill != 0 && skill->mType == db::Skill::TYPE_RECOVER_CIRCLE; }
+int IsRecoverCircle(const db::SkillBase* skill) { return skill != 0 && skill->mType == db::Skill::TYPE_RECOVER_CIRCLE; }
 
-int IsSkillType6(const db::SkillBase* skill) { return skill != 0 && skill->mType == db::Skill::TYPE_SUPPORT_CIRCLE; }
+int IsSupportCircle(const db::SkillBase* skill) { return skill != 0 && skill->mType == db::Skill::TYPE_SUPPORT_CIRCLE; }
 
 int IsAreaMagic(const db::SkillBase* skill) {
-    return IsSkillType4(skill) || IsSkillType5(skill) || IsSkillType6(skill);
+    return IsMagicCircle(skill) || IsRecoverCircle(skill) || IsSupportCircle(skill);
 }
 
 int fn_8021AA48(const db::SkillBase* skill) {

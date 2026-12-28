@@ -223,7 +223,7 @@ void EnemyTasha::LoopExecute() {
             mLastEventIndex = -1;
         }
     }
-    if (IsUnkD() && mActionMode != 6 && mAIData.mBattleMode == 0) {
+    if (IsLiving() && mActionMode != 6 && mAIData.mBattleMode == 0) {
         SetActionMode(6);
     }
     if (mCurrentEventIndex >= 0) {
@@ -348,7 +348,7 @@ int EnemyTasha::PreDamaged(AttackInfo& info) {
 }
 
 void EnemyTasha::DamagedSub(AttackInfo& info) {
-    if (IsUnkI()) {
+    if (IsDead()) {
         if (mPhase < 2) {
             int next = mLastEventIndex + 1;
             if (next < (int)mEvent.size()) {
@@ -581,7 +581,7 @@ inline int EnemyTasha::SelectAttack() const {
 
 void EnemyTasha::UpdateActionMode() {
     mAction.mTimer++;
-    if (mAIData.mTarget != 0 && mAIData.mTarget->IsUnkI() && mActionMode >= 6 && mActionMode <= 8 &&
+    if (mAIData.mTarget != 0 && mAIData.mTarget->IsDead() && mActionMode >= 6 && mActionMode <= 8 &&
         mCtrlMode != CONTROL_MODE_PROGRAM) {
         SetActionMode(6);
         StartOneMotionTarget(321, &mAIData.mTarget->mModel.mPose.mMtx, 0);

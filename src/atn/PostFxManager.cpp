@@ -7,7 +7,7 @@
 #include <revolution/GX.h>
 #include <revolution/OS.h>
 
-static unsigned long sUnk8087EF88;
+static unsigned long sMaxUsedSize;  // 0x8087EF88, name descriptive: most memory that was in use
 atn::PostFxManager* gPostFxManager;
 
 namespace atn {
@@ -79,7 +79,7 @@ void PostFxManager::ClearBuffers() {
 
 void PostFxManager::fn_800A9794() {
     unsigned long size = mAllocator.GetCapacity() - mAllocator.GetFreeSize();
-    sUnk8087EF88 = sUnk8087EF88 > size ? sUnk8087EF88 : size;
+    sMaxUsedSize = sMaxUsedSize > size ? sMaxUsedSize : size;
     mAllocator.Clear();
 }
 

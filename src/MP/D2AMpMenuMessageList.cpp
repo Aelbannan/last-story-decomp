@@ -247,7 +247,7 @@ void D2AMpMenuMessageList::UpdateList() {
     }
     if (input == 1 || input == 2) {
         if (input == 1) {
-            if (gManager2->fn_804E82C8(mCursor)) {
+            if (gManager2->SayMessage(mCursor)) {
                 SetState(STATE_CLOSE);
             }
         } else {

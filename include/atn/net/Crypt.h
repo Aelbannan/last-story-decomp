@@ -32,7 +32,7 @@ public:
     virtual int verifyChecksum(char* buffer, int size) = 0;
     virtual char* generateData(unsigned int mode, char* buffer, int size) = 0;
 
-    int fn_805089E4(unsigned int mode, char* buffer, int* size);  // 0x805089E4: encrypts or decrypts
+    int Process(unsigned int mode, char* buffer, int* size);  // 0x805089E4, name descriptive: encrypts or decrypts
 
     // The results of both modes, inlined in 0x8050DC5C and 0x8050E534. The names are descriptive.
     char* GetEncrypted() { return mBufferA; }

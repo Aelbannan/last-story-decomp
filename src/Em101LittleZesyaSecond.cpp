@@ -439,7 +439,7 @@ void Em101LittleZesyaSecond::UpdateLightSword() {
             mSpreadReduction = 1.0f;
             atn::Vector3 position = mModel.GetNodeMatrix("hips")->GetTranslation();
             for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
-                if (player->IsUnkD()) {
+                if (player->IsLiving()) {
                     atn::Vector3 target = player->GetModel()->GetNodeMatrix("hips")->GetTranslation();
                     atn::Vector3 direction = (target - position).GetNormalize();
                     atn::Vector3 start = position + direction * 15.0f;

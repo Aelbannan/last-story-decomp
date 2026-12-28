@@ -172,8 +172,8 @@ void Em204BigMulue::LoopExecute() {
         SetPartsColliEnable(1);
         GameTask::instance_->SetGlobalFlag(104, 1, 0);
     }
-    if (!GetRemote() || !IsUnkD()) {
-        if (IsUnkD() && mActionMode != 6 && !CanFight()) {
+    if (!GetRemote() || !IsLiving()) {
+        if (IsLiving() && mActionMode != 6 && !CanFight()) {
             SetActionMode(6);
         }
         UpdateActionMode();
@@ -1046,7 +1046,7 @@ void Em204BigMulue::ShootStings(int fire) {
     }
     atn::SE::Play("SE_EM204_014", mPosition, 1.0f, 0, -1);
     for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
-        if (player->IsUnkD()) {
+        if (player->IsLiving()) {
             atn::Vector3 target = player->GetModel()->GetNodeMatrix("hips")->GetTranslation();
             ShootSting(target);
         }

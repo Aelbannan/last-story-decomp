@@ -142,7 +142,7 @@ void InitSystem() {
     OSReport("0.1\n");
     Config::CreateInstance();
     SetConfig::CreateInstance();
-    Config::instance_->fn_80187C44("/config.ini");
+    Config::instance_->ReadConfig("/config.ini");
     Config::instance_->InitMindows();
     OSReport("0.2\n");
     SetConfig::instance_->InitMindows();

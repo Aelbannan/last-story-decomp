@@ -22,7 +22,7 @@ MP::Popup* gPopup;
 
 namespace MP {
 
-static const char* const sUnk80887680 = "/data/d2a/ui_item_pop2.d2a";
+static const char* const sPopupLayoutFile = "/data/d2a/ui_item_pop2.d2a";  // 0x80887680, name descriptive
 
 Popup* Popup::SetTask(atn::Task* parent) {
     if (gPopup == 0) {
@@ -33,7 +33,7 @@ Popup* Popup::SetTask(atn::Task* parent) {
 
 Popup::Popup(atn::Task* parent) : atn::Task(parent) {
     for (unsigned int i = 0; i < 4; i++) {
-        mLayouts.push_back(atn::D2A_Task::SetTask(this, sUnk80887680, 0));
+        mLayouts.push_back(atn::D2A_Task::SetTask(this, sPopupLayoutFile, 0));
     }
     mLayouts.SetTaskPause(1);
 }
@@ -53,7 +53,7 @@ bool Popup::Query() {
 }
 
 void Popup::LoopExecute() {
-    if (gManager2 == 0 || !gManager2->IsUnkA()) {
+    if (gManager2 == 0 || !gManager2->IsPlayRunning()) {
         return;
     }
     if (gManager2->GetMyPlayerInfo() == 0) {

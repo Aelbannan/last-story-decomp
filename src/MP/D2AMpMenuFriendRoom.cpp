@@ -207,7 +207,7 @@ void D2AMpMenuFriendRoom::UpdateList() {
     if (mUpdateTime > 0) {
         mUpdateTime--;
     } else {
-        gManager2->fn_804DC85C();
+        gManager2->UpdateFriendNames();
         SetRows(1);
         mUpdateTime = 150;
     }
@@ -303,7 +303,7 @@ void D2AMpMenuFriendRoom::UpdateList() {
         }
         if (isStart == true) {
             gD2AMpMenu->SetModeRule(gD2AMpMenu->mMode);
-            gManager2->fn_804DB478();
+            gManager2->StartMatching();
             SetState(STATE_CONNECT);
         }
     } else if (input == 2) {
@@ -340,7 +340,7 @@ void D2AMpMenuFriendRoom::Draw() {
     case STATE_CONNECT:
         mConnect->ClearFlag4();
         if ((gNetManager->GetNetThread()->GetCommand() == 8 || gNetManager->GetNetThread()->GetIdle() == 1) &&
-            !gManager2->fn_804D6650()) {
+            !gManager2->IsJoinWaiting()) {
             mInfoCancel->ClearFlag4();
         }
         break;
@@ -371,7 +371,7 @@ inline void D2AMpMenuFriendRoom::ReadFriends() {
     mFriends.clear();
     atn::net::UserData* user = gNetManager->GetUserData();
     for (int i = user->GetFirstFriend(0); i != -1; i = user->GetNextFriend(0)) {
-        if (user->IsFriendAccepted(i) && gManager2->fn_804DC118(i) != -1) {
+        if (user->IsFriendAccepted(i) && gManager2->GetFriendStatus(i) != -1) {
             mFriends.push_back(i);
         }
     }
@@ -382,7 +382,7 @@ void D2AMpMenuFriendRoom::SetRows(int isUpdate) {
         ReadFriends();
         mRoomNum = 0;
         for (int i = 0; i < mFriends.size(); i++) {
-            if (gManager2->fn_804DC118(mFriends[i]) >= 0) {
+            if (gManager2->GetFriendStatus(mFriends[i]) >= 0) {
                 mRoomNum++;
             }
         }
@@ -410,7 +410,7 @@ void D2AMpMenuFriendRoom::SetRows(int isUpdate) {
         rect = mBase->GetRect(name);
         mList[i]->SetVRect("pos0030(1)(1)", rect);
         if (index < mFriends.size()) {
-            int state = gManager2->fn_804DC118(mFriends[index]);
+            int state = gManager2->GetFriendStatus(mFriends[index]);
             float frame = 10.0f;
             if (state >= 0) {
                 user->GetFriendKey(mFriends[index]);

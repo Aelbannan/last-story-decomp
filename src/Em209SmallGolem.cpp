@@ -139,7 +139,7 @@ inline void Em209SmallGolem::ControlAppear() {
 
 void Em209SmallGolem::LoopExecute() {
     mTarget = mAIData.mTarget;
-    if (IsUnkI() && mCanRevive && mActionMode == ACTION_MODE_DEAD && GameTask::instance_->GetLocalFlag(201) == 1) {
+    if (IsDead() && mCanRevive && mActionMode == ACTION_MODE_DEAD && GameTask::instance_->GetLocalFlag(201) == 1) {
         PlayerTask* player = PlayerManager::instance_->GetCharaTop();
         float distance = (mPosition - player->mPosition).GetLength();
         if (mEnemyReboot && GameTask::instance_->GetLocalFlag(200) == 1) {
@@ -231,7 +231,7 @@ void Em209SmallGolem::LoopExecute() {
     if (light != 0) {
         mModel.SetMaterialColor("em209_core_light", mStoneColor, atn::Color(light->GetSpecColor()), atn::Color(light->GetAmbColor()));
     }
-    if (IsUnkD() && !IsUnkJ() && mAIData.mBattleMode != 0) {
+    if (IsLiving() && !IsUntargetable() && mAIData.mBattleMode != 0) {
         const PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetCharaTop() : 0;
         if (player != 0) {
             // It fell down.
@@ -276,7 +276,7 @@ void Em209SmallGolem::DamagedSub(AttackInfo& info) {
     if (mCtrlMode == CONTROL_MODE_PROGRAM && (mCtrlModeSub == CTRL_SUB_DAMAGE || mCtrlModeSub == CTRL_SUB_KNOCKDOWN)) {
         mActionMode = ACTION_MODE_NORMAL;
     }
-    if (IsUnkI()) {
+    if (IsDead()) {
         StartDead();
     }
 }

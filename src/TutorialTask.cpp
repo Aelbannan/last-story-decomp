@@ -219,7 +219,7 @@ void TutorialTask::LoopExecute() {
             atn::RenderManager::Order()->SetCamera(mNextCamera);
 
             atn::Matrix3x4 world = atn::TransMatrix(position);
-            world = matrix.fn_8008CD50(world);
+            world = matrix.GetPreMultiplied(world);
             world.Scale(mChara->GetScale());
             mChara->GetModel()->SetMatrix(world);
             mChara->GetModel()->SetMotion(0, mPage + MOTION_TUTORIAL, 0.0f, 1, 0, 0.1f, 1);
@@ -585,7 +585,7 @@ bool TutorialPopup::Query() {
 
 inline bool TutorialPopup::IsWaiting() const {
     if (mPages[mPage].mType == 1) {
-        return mChara == 0 || mChara->GetCrouch() || mChara->IsUnkM();
+        return mChara == 0 || mChara->GetCrouch() || mChara->IsHidingAtSide();
     }
     return false;
 }

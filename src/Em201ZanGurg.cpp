@@ -254,7 +254,7 @@ void Em201ZanGurg::DamagedSub(AttackInfo& info) {
         StartDamage(-info.mDirection);
         ClearChant();
     }
-    if (IsUnkI()) {
+    if (IsDead()) {
         ClearConditionEffect();
         ClearBufferedSkills();
         ClearAiAction(0, 1, 1, 1);

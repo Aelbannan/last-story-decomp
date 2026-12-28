@@ -289,11 +289,11 @@ void Em206CocoonMp::LoopExecute() {
         GameTask::instance_->SetLocalFlag(10, 1);
         mPrevCallToggle = mCallToggle;
     }
-    if (!mRemote || !IsUnkD()) {
+    if (!mRemote || !IsLiving()) {
         if (mCallWait > 0) {
             mCallWait--;
         }
-        if (IsUnkD() && mActionMode != ACTION_MODE_NORMAL && !CanFight()) {
+        if (IsLiving() && mActionMode != ACTION_MODE_NORMAL && !CanFight()) {
             SetActionMode(ACTION_MODE_NORMAL);
         }
         mRollTimer++;
@@ -470,7 +470,7 @@ void Em206CocoonMp::UpdateActionMode() {
             }
             for (CharaTask* chara = EnemyManager::Order()->GetCharaTop(); chara != 0;
                  chara = static_cast<EnemyTask*>(chara)->GetNext()) {
-                if (!chara->IsUnkG()) {
+                if (!chara->IsEnemy()) {
                     if (chara != mAIData.mTarget) {
                         targets.push_back(chara);
                     }
@@ -489,7 +489,7 @@ void Em206CocoonMp::UpdateActionMode() {
             hate->mHateRate[hate->GetCharaIndex(player)] = 1.0f;
         }
         for (EnemyTask* enemy = EnemyManager::Order()->GetCharaTop(); enemy != 0; enemy = enemy->GetNext()) {
-            if (!enemy->IsUnkG()) {
+            if (!enemy->IsEnemy()) {
                 hate->mHateRate[hate->GetCharaIndex(enemy)] = 1.0f;
             }
         }

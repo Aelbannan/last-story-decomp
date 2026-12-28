@@ -118,7 +118,7 @@ inline void SetCharaPose(ReplayChara& entry, const atn::Matrix3x4& base) {
     atn::Model& model = *entry.mChara->GetModel();
     model.SetLodNo(entry.mLodNo);
     model.mActiveSetNum = entry.mMotionNum;
-    SetRecordedPose(&model, entry.mMotions, 4, static_cast<atn::Matrix3x4>(entry.mMatrix).fn_8008CD50(base),
+    SetRecordedPose(&model, entry.mMotions, 4, static_cast<atn::Matrix3x4>(entry.mMatrix).GetPreMultiplied(base),
                     ReplayBlend(), HalfToFloat(entry.mAngle), &entry);
     float distance = (atn::RenderManager::instance_->mCamera.GetPosition() - model.mPose.mMtx.GetTranslation())
                          .GetSquareLength();
@@ -139,13 +139,13 @@ void PlayersFrameBuffer::Save() {
     mCharaNum = 0;
     atn::Matrix3x4 inverse = atn::GetInverse(mMatrix);
     for (PlayerTask* chara = PlayerManager::instance_->GetCharaTop(); chara != 0; chara = chara->GetNext()) {
-        if (chara->IsFreezeTask() || (chara->mType == CharaTask::TYPE_ENEMY && chara->IsUnkQ())) {
+        if (chara->IsFreezeTask() || (chara->mType == CharaTask::TYPE_ENEMY && chara->IsFrozenOrDeleted())) {
             continue;
         }
         AddChara(chara, inverse);
     }
     for (NpcTask* chara = NpcManager::instance_->GetCharaTop(); chara != 0; chara = chara->GetNext()) {
-        if (chara->IsFreezeTask() || (chara->mType == CharaTask::TYPE_ENEMY && chara->IsUnkQ())) {
+        if (chara->IsFreezeTask() || (chara->mType == CharaTask::TYPE_ENEMY && chara->IsFrozenOrDeleted())) {
             continue;
         }
         if (chara->IsMainChara()) {
@@ -169,7 +169,7 @@ void PlayersFrameBuffer::AddChara(CharaTask* chara, const atn::Matrix3x4& invers
         entry.mReference = reference.mTranslation;
         entry.mFlags = reference.mFlags;
         entry.mAngle = FloatToHalf(atn::NormalizeAngle(atn::GetRotationFromDirection(chara->mAimDirection).y - chara->mRotation.y));
-        entry.mIsTwist = chara->IsUnkM();
+        entry.mIsTwist = chara->IsHidingAtSide();
         mCharaNum++;
     }
 }
@@ -204,10 +204,10 @@ inline void ReplayFrame::SetBullets() {
         ReplayBullet& entry = mBullets[i];
         const HomingBullet& bullet = BattleTask::instance_->mHomingBullet[i];
         entry.mPosition = bullet.GetPosition();
-        if (bullet.GetUnk20().IsZero()) {
+        if (bullet.GetVelocityRef().IsZero()) {
             entry.mRotation = atn::Vector3(0.0f, 0.0f, 0.0f);
         } else {
-            entry.mRotation = atn::GetRotationFromDirection(bullet.GetUnk20().GetNormalize());
+            entry.mRotation = atn::GetRotationFromDirection(bullet.GetVelocityRef().GetNormalize());
         }
     }
 }
@@ -233,14 +233,14 @@ void ReplayBuffer::RecordFrame() {
             frame->AddChara(PlayerManager::instance_->GetCharaTop(), inverse);
             for (PlayerTask* chara = FriendManager::instance_->GetFriendTop(); chara != 0; chara = chara->GetNext()) {
                 if (chara->IsFreezeTask() ||
-                    (chara->mType == CharaTask::TYPE_ENEMY && chara->IsUnkQ())) {
+                    (chara->mType == CharaTask::TYPE_ENEMY && chara->IsFrozenOrDeleted())) {
                     continue;
                 }
                 frame->AddChara(chara, inverse);
             }
             for (EnemyTask* chara = EnemyManager::instance_->GetCharaTop(); chara != 0; chara = chara->GetNext()) {
                 if (chara->IsFreezeTask() ||
-                    (chara->mType == CharaTask::TYPE_ENEMY && chara->IsUnkQ())) {
+                    (chara->mType == CharaTask::TYPE_ENEMY && chara->IsFrozenOrDeleted())) {
                     continue;
                 }
                 frame->AddChara(chara, inverse);
@@ -279,7 +279,7 @@ void ReplayFrame::AddChara(CharaTask* chara, const atn::Matrix3x4& inverse) {
         entry.mReference = reference.mTranslation;
         entry.mFlags = reference.mFlags;
         entry.mAngle = FloatToHalf(atn::NormalizeAngle(atn::GetRotationFromDirection(chara->mAimDirection).y - chara->mRotation.y));
-        entry.mIsTwist = chara->IsUnkM();
+        entry.mIsTwist = chara->IsHidingAtSide();
         mCharaNum++;
     }
 }
@@ -472,7 +472,7 @@ void ReplayBuffer::SetFrameModels(int frame) {
             model.SetLodNo(entry.mLodNo);
             model.mActiveSetNum = entry.mMotionNum;
             SetRecordedPose(&model, entry.mMotions, 4,
-                            static_cast<atn::Matrix3x4>(entry.mMatrix).fn_8008CD50(current.mMatrix), ReplayBlend(),
+                            static_cast<atn::Matrix3x4>(entry.mMatrix).GetPreMultiplied(current.mMatrix), ReplayBlend(),
                             HalfToFloat(entry.mAngle), &entry);
             float distance =
                 (atn::RenderManager::instance_->mCamera.GetPosition() - model.mPose.mMtx.GetTranslation())
@@ -650,13 +650,13 @@ void ReplayBuffer::RecordCurrent(int charaOnly) {
     atn::Matrix3x4 inverse = atn::GetInverse(mCurrent.mMatrix);
     mCurrent.AddChara(PlayerManager::instance_->GetCharaTop(), inverse);
     for (PlayerTask* chara = FriendManager::instance_->GetFriendTop(); chara != 0; chara = chara->GetNext()) {
-        if (chara->IsFreezeTask() || (chara->mType == CharaTask::TYPE_ENEMY && chara->IsUnkQ())) {
+        if (chara->IsFreezeTask() || (chara->mType == CharaTask::TYPE_ENEMY && chara->IsFrozenOrDeleted())) {
             continue;
         }
         mCurrent.AddChara(chara, inverse);
     }
     for (EnemyTask* chara = EnemyManager::instance_->GetCharaTop(); chara != 0; chara = chara->GetNext()) {
-        if (chara->IsFreezeTask() || (chara->mType == CharaTask::TYPE_ENEMY && chara->IsUnkQ())) {
+        if (chara->IsFreezeTask() || (chara->mType == CharaTask::TYPE_ENEMY && chara->IsFrozenOrDeleted())) {
             continue;
         }
         mCurrent.AddChara(chara, inverse);

@@ -127,7 +127,7 @@ inline void Em302Kraken::UpdateWait() {
 inline int Em302Kraken::GetFootCount() const {
     int count = 0;
     for (unsigned int i = 0; i < mFootChara.size(); i++) {
-        if (!mFootChara[i]->IsUnkI() && mFootChara[i]->mAIData.mBattleMode == 1) {
+        if (!mFootChara[i]->IsDead() && mFootChara[i]->mAIData.mBattleMode == 1) {
             count++;
         }
     }
@@ -497,7 +497,7 @@ void Em302Kraken::LoopExecute() {
     if (mRainRate < 0.0f) {
         mRainRate = 0.0f;
     }
-    if (!IsUnkI()) {
+    if (!IsDead()) {
         CharaTask* player = PlayerManager::instance_->GetCharaTop();
         if (mActionMode == ACTION_MODE_LASER && mActionTimer > 45) {
             mRainRate += 0.5f;
@@ -531,7 +531,7 @@ void Em302Kraken::Damaged(AttackInfo& info, int a) {
 }
 
 void Em302Kraken::DamagedSub(AttackInfo& info) {
-    if (IsUnkI()) {
+    if (IsDead()) {
         StartDeath();
     }
 }
@@ -1099,10 +1099,10 @@ const KrakenFootOrder* Em302Kraken::GetNextFootOrder() {
     int attackCount = 0;
     for (unsigned int i = 0; i < mFootChara.size(); i++) {
         Em303KrakenFoot* foot = mFootChara[i];
-        if (!foot->fn_802E2328()) {
+        if (!foot->IsNotAttacking()) {
             attackCount++;
         }
-        if (!foot->IsUnkI()) {
+        if (!foot->IsDead()) {
             if (IsCatchMode(foot->mActionMode)) {
                 catchCount++;
             } else if (IsCatchMode(foot->mOrderedActionMode)) {
@@ -1173,7 +1173,7 @@ void Em302Kraken::GivePlayersCondition(int type, int count) {
     case 0: {
         for (unsigned int i = 0; i < targets.size(); i++) {
             targets[i]->mStatus.SetConditionWithTime(CharaStatus::COND_POISON, 900, 0);
-            targets[i]->StartDoom();
+            targets[i]->StartPoison();
         }
         const wchar_t* format = gGameTextList->GetText(157);
         atn::swprintf(text, format, mIdTable->mName);
@@ -1183,7 +1183,7 @@ void Em302Kraken::GivePlayersCondition(int type, int count) {
     case 3:
         for (unsigned int i = 0; i < targets.size(); i++) {
             targets[i]->mStatus.SetCondition(CharaStatus::COND_SHADE, 0);
-            targets[i]->StartBetray(1);
+            targets[i]->StartShade(1);
         }
         break;
     }
@@ -1249,7 +1249,7 @@ void Em302Kraken::ReviveReinforcements(int phase) {
 void Em302Kraken::ReviveFeet() {
     for (unsigned int i = 0; i < mFootChara.size(); i++) {
         Em303KrakenFoot* foot = mFootChara[i];
-        if (foot->IsUnkI() || foot->mAIData.mBattleMode != 1) {
+        if (foot->IsDead() || foot->mAIData.mBattleMode != 1) {
             foot->mDeadDone = 0;
             foot->MeltTask();
             foot->ResumeTask();

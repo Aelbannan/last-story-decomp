@@ -49,8 +49,8 @@ public:
     void StartNextAction();                                     // 0x802C3154, name descriptive: starts the next action
     int SelectAction();                                         // 0x802C38E4, name descriptive: chooses the next action, -1 for none
     void UpdateWalk();  // 0x802C3EDC, name descriptive
-    void fn_802C42D4();
-    void fn_802C4480();
+    void UpdateSwing();  // 0x802C42D4, name descriptive: updates ACTION_MODE_SWING
+    void UpdateJump();  // 0x802C4480, name descriptive: updates ACTION_MODE_JUMP
     void ControlEndNearTarget();                                // inlined in LoopExecute, descriptive name
     void ControlWeb();                                          // inlined in LoopExecute, descriptive name
     void StartWeb(CharaTask* target, atn::Vector3 position);    // inlined in LoopExecute, descriptive name

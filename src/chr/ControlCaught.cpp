@@ -28,7 +28,7 @@ ControlCaught::ControlCaught(CharaTask* owner, atn::Matrix3x4* node, int release
     if (mOwner->HasCannonball()) {
         mOwner->ReleaseCannonball();
     }
-    if (mOwner->IsUnkM()) {
+    if (mOwner->IsHidingAtSide()) {
         mOwner->EndHideSide();
     }
     if (mOwner->mCrouch) {

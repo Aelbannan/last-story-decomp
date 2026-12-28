@@ -82,7 +82,7 @@ void MeetingSpot::LoopExecute() {
         if (mChara[i] != 0) {
             if ((mChara[i]->mCtrlMode == CharaTask::CONTROL_MODE_PROGRAM &&
                  mChara[i]->mCtrlModeSub == CharaTask::CTRL_SUB_PUSHED_DOWN) ||
-                mChara[i]->fn_8016D3F8()) {
+                mChara[i]->IsSlipping()) {
                 switch (mActionState) {
                 case 3:
                 case 4:
@@ -243,7 +243,7 @@ CharaTask* MeetingSpot::FindNpc(CharaTask* exclude) {
         if (npc->mCtrlMode != CharaTask::CONTROL_MODE_AI) {
             continue;
         }
-        if (!npc->IsUnkA() || npc->IsDeleteRequestedTask()) {
+        if (!npc->IsRunning() || npc->IsDeleteRequestedTask()) {
             continue;
         }
         bool matched = false;
@@ -426,7 +426,7 @@ void MeetingSpot::SetState(int state) {
                 mChara[i]->ClearAiAction(0, 1, 1, 1);
                 if ((mChara[i]->mCtrlMode == CharaTask::CONTROL_MODE_PROGRAM &&
                      mChara[i]->mCtrlModeSub == CharaTask::CTRL_SUB_PUSHED_DOWN) ||
-                    mChara[i]->fn_8016D3F8()) {
+                    mChara[i]->IsSlipping()) {
                     if (mChara[i]->mType == CharaTask::TYPE_PLAYER) {
                         mChara[i]->mPrevCtrlMode = CharaTask::CONTROL_MODE_PLAYER;
                     } else {

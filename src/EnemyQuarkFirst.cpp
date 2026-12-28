@@ -71,7 +71,7 @@ inline void EnemyQuarkFirst::EndCamera(GameCamera* camera) {
 
 // Can the skill hit the target.
 inline bool EnemyQuarkFirst::IsHit(CharaTask* target, const db::Skill* skill) {
-    if (target->IsUnkA() && BattleTask::instance_->FindAttackHitSphere(this, target, skill, -1, 0.0f) >= 0) {
+    if (target->IsRunning() && BattleTask::instance_->FindAttackHitSphere(this, target, skill, -1, 0.0f) >= 0) {
         return true;
     }
     return false;
@@ -421,7 +421,7 @@ void EnemyQuarkFirst::SetActionMode(int mode) {
             NotifyEvent(mPowerHitActNotifyFlag);
         } else if (mStance == 1) {
             mStatus.ClearCondition(CharaStatus::COND_GUARD_BREAK);
-            EndDefenseDown();
+            EndGuardBreak();
             NotifyEvent(mFullGuardActNotifyFlag);
         }
         mGuard = 0;

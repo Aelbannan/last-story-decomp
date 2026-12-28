@@ -287,7 +287,7 @@ bool Em204MulueMp::Query() {
 void Em204MulueMp::LoopExecute() {
     SetCapsuleEnable(mCapsuleActive);
     if (!mRemote) {
-        if (IsUnkD() && mActionMode != ACTION_MODE_WAIT && !CanFight()) {
+        if (IsLiving() && mActionMode != ACTION_MODE_WAIT && !CanFight()) {
             SetActionMode(ACTION_MODE_WAIT);
         }
         UpdateActionMode();

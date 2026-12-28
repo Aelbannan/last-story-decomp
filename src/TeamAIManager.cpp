@@ -76,7 +76,8 @@ struct Com036 : gs::ScriptCommand {
 // a later table uses again. Entries with other texts would leave no trace, so the list may be incomplete.
 static const char* const sUnusedNames[] = {"待機"};
 
-static const char* const sUnk80763CD8[] = {
+// 0x80763CD8, name descriptive: names of mState for the debug text
+static const char* const sStateNames[] = {
     "初期",
     "待機",
     "バトル：通常",
@@ -388,7 +389,7 @@ void TeamAIManager::Draw() {
 
     curY += lineH;
     draw->DrawFont(col1, curY, z, fontSize, fontSize, "State", 0xD0FFFFAA, true, 1, 0.0f, false);
-    sprintf(buf, "%s", sUnk80763CD8[team->mState]);
+    sprintf(buf, "%s", sStateNames[team->mState]);
     draw->DrawFont(val1, curY, z, fontSize, fontSize, buf, 0xD0FFFFFF, true, 1, 0.0f, false);
 
     curY += lineH;

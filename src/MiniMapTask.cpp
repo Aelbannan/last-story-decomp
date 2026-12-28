@@ -71,7 +71,7 @@ void MiniMapTask::LoopExecute() {
     for (unsigned int i = 0; i < mCharaIcons.size(); i++) {
         int iconNo = mCharaIcons[i].mIconNo;
         mIcons[iconNo].mPosition = mCharaIcons[i].mChara->mPosition;
-        if (mCharaIcons[i].mChara->IsUnkD()) {
+        if (mCharaIcons[i].mChara->IsLiving()) {
             mIcons[iconNo].mVisible = 1;
         } else {
             mIcons[iconNo].mVisible = 0;

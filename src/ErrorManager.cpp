@@ -60,7 +60,8 @@ unsigned int ConvertMessage(wchar_t* dest, const char* text, unsigned long size)
 }
 
 // Lines of the messages, by language and Error. The octal numbers are Windows-1252.
-static const char* const sUnk8074CCD0[6][ErrorManager::ERROR_NUM][4] = {
+// 0x8074CCD0, name descriptive: texts by language, error and line
+static const char* const sErrorTexts[6][ErrorManager::ERROR_NUM][4] = {
     // Japanese
     {
         {"", "", "", ""},
@@ -403,8 +404,9 @@ static const char* const sUnk8074CCD0[6][ErrorManager::ERROR_NUM][4] = {
 };
 
 // Variables of the layouts for the lines.
-static const char* sUnk80789EB0[] = {"select00_text", "select01_text", "select02_text", "string0007(1)"};
-static const char* sUnk80789EC0[] = {"select00_text", "select01_text"};
+// 0x80789EB0, name descriptive: variables of the layout for the lines
+static const char* sErrorTextVars[] = {"select00_text", "select01_text", "select02_text", "string0007(1)"};
+static const char* sChoiceTextVars[] = {"select00_text", "select01_text"};  // 0x80789EC0, name descriptive
 
 void ErrorManager::CreateInstance() {
     if (instance_ == 0) {
@@ -550,8 +552,8 @@ void ErrorManager::Update() {
             mIsErrorClosing = 0;
             for (int i = 0; i < 4; i++) {
                 wchar_t text[0x100];
-                ConvertMessage(text, sUnk8074CCD0[atn::GetLangType()][mError][i], 0x100);
-                mErrorLayout->mData.mVars.SetVariableString(sUnk80789EB0[i], text);
+                ConvertMessage(text, sErrorTexts[atn::GetLangType()][mError][i], 0x100);
+                mErrorLayout->mData.mVars.SetVariableString(sErrorTextVars[i], text);
             }
             mErrorLayout->SetTimerStep(1.0f);
             mErrorLayout->MeltTask();
@@ -565,7 +567,7 @@ void ErrorManager::Update() {
             LoadSystemFont();
         }
         if (mError >= ERROR_DVD_FATAL && mError <= ERROR_DVD_RETRY && gManager2 != 0) {
-            gManager2->fn_804FB534();
+            gManager2->OnDvdError();
         }
     }
 
@@ -672,7 +674,7 @@ void ErrorManager::Draw() {
             float size = 20.0f;
             for (unsigned int i = 0; i < 4; i++) {
                 wchar_t text[0x100];
-                ConvertMessage(text, sUnk8074CCD0[atn::GetLangType()][mError][i], 0x100);
+                ConvertMessage(text, sErrorTexts[atn::GetLangType()][mError][i], 0x100);
                 atn::DrawHelper::instance_->DrawFontU(80.0f, 80.0f + 1.1f * size * i, -100000.0f, size, size, text,
                                                       0xFFFFFFFF, true, 1, 0.0f, false, 0, 0.0f, 0.0f, 0xFF000000);
             }
@@ -684,7 +686,7 @@ void ErrorManager::Draw() {
             device->BeginFrame();
             device->ResetViewport();
             for (unsigned int i = 0; i < 4; i++) {
-                DrawString(50, i * 30 + 50, sUnk8074CCD0[atn::GetLangType()][mError][i]);
+                DrawString(50, i * 30 + 50, sErrorTexts[atn::GetLangType()][mError][i]);
             }
             device->EndFrame();
             device->SetSkipOddRetrace(1);
@@ -751,8 +753,8 @@ void ErrorManager::ShowSaveError(int error) {
     if (error == ERROR_NAND_BROKEN2 || error == ERROR_NAND_BROKEN || error == ERROR_OPEN_DATA_MANAGER) {
         for (int i = 0; i < 2; i++) {
             wchar_t text[0x100];
-            ConvertMessage(text, sUnk8074CCD0[atn::GetLangType()][error][i], 0x100);
-            mChoiceLayout->mData.mVars.SetVariableString(sUnk80789EC0[i], text);
+            ConvertMessage(text, sErrorTexts[atn::GetLangType()][error][i], 0x100);
+            mChoiceLayout->mData.mVars.SetVariableString(sChoiceTextVars[i], text);
         }
         mChoiceLayout->SetTimerStep(1.0f);
         mChoiceLayout->SetTimer(0.0f);
@@ -765,8 +767,8 @@ void ErrorManager::ShowSaveError(int error) {
     } else {
         for (int i = 0; i < 4; i++) {
             wchar_t text[0x100];
-            ConvertMessage(text, sUnk8074CCD0[atn::GetLangType()][error][i], 0x100);
-            mSaveErrorLayout->mData.mVars.SetVariableString(sUnk80789EB0[i], text);
+            ConvertMessage(text, sErrorTexts[atn::GetLangType()][error][i], 0x100);
+            mSaveErrorLayout->mData.mVars.SetVariableString(sErrorTextVars[i], text);
         }
         mSaveErrorLayout->SetTimerStep(1.0f);
         mSaveErrorLayout->SetTimer(0.0f);
@@ -806,7 +808,7 @@ void ErrorManager::UpdateCursor() {
         atn::SE::Play("SE_UICOM_003", 1.0f, 0, -1);
     } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_1) || pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_25)) {
         mChoice++;
-        if (mChoice >= sizeof(sUnk80789EC0) / sizeof(sUnk80789EC0[0])) {
+        if (mChoice >= sizeof(sChoiceTextVars) / sizeof(sChoiceTextVars[0])) {
             mChoice -= 2;
         }
         atn::SE::Play("SE_UICOM_003", 1.0f, 0, -1);

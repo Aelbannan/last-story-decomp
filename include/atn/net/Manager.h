@@ -198,7 +198,7 @@ struct UserData {
     bool IsFriendAccepted(int no) const;            // 0x8050F86C, name descriptive: whether the friend has accepted
     int fn_8050F8A4(int no) const;                  // 0x8050F8A4
     const char* GetKeyName(int no) const;           // 0x8050F8B4, name descriptive: name of a key for the search
-    void fn_8050F8C8(unsigned int start);           // 0x8050F8C8
+    void UpdatePenalty(unsigned int start);           // 0x8050F8C8, name descriptive
 
     // Inlined in the functions above.
     unsigned int CalcCheckSum() const;
@@ -382,39 +382,39 @@ public:
     void Unlock();                                // 0x80509A94, name descriptive
     int Login();                                  // 0x80509A9C, name descriptive: logs in
     int Logout();                                 // 0x80509AFC, name descriptive: logs out
-    int fn_80509B24(s64 value);
+    int RequestJoin(s64 value);  // 0x80509B24, name descriptive: asks to join a session
     int StartGame(s64 value);  // 0x80509B50, name descriptive: starts the game
     int EndGame();                                  // 0x80509C8C, name descriptive: ends the game
     int LeaveSession();                             // 0x80509CB0, name descriptive: leaves the session
     int CloseConnection();                          // 0x80509DA4, name descriptive: closes the connection
     void ClearError();                              // 0x80509F0C, name descriptive: forgets the last error
-    int fn_80509F4C();
+    int StartLogin();  // 0x80509F4C, name descriptive: starts the login of the network
     int SearchSession();        // 0x8050A104, name descriptive: searches a session
     int OpenSession(int send);  // 0x8050A3D4, name descriptive: opens the session for others
     int CloseSession(int send);  // 0x8050A4E4, name descriptive: closes it
-    void fn_8050A5F0();
-    int fn_8050A638(int closed);
-    void fn_8050AB5C(int error, int profile);
+    void ResetSuspendMatch();  // 0x8050A5F0, name descriptive: forgets a request to suspend the matching
+    int RequestSuspendMatch(int closed);  // 0x8050A638, name descriptive: DWC_RequestSuspendMatchAsync
+    void FinishLogin(int error, int profile);  // 0x8050AB5C, name descriptive: shared end of the login callbacks
     int Send(const unsigned char* data, int size, unsigned char id, int reliable);  // 0x8050B7F0, name descriptive: sends
     const char* GetStateName(int state) const;                         // 0x8050B96C, name descriptive: name of a state
     int UpdatePlayers();                                               // 0x8050BAC8, name descriptive: 0 if a player has changed
     int SendPlayerInfo();                                              // 0x8050BDC8, name descriptive: tells the others who this is
-    int fn_8050C0B8() const;
+    int GetErrorKind() const;  // 0x8050C0B8, name descriptive: kind of the last error
     int PopError(int* value);  // 0x8050C12C, name descriptive: takes the last error
 
     // Handlers of messages.
-    static void fn_8050A730(unsigned int index, const Player* player);
-    static void fn_8050A7F8(unsigned int index, const unsigned char* data);
-    static void fn_8050A8A8(unsigned int index, const unsigned char* data);
-    static void fn_8050A964(unsigned int index, const unsigned char* data);
-    static void fn_8050A984(unsigned int index, const unsigned char* data);
-    static void fn_8050A994(unsigned int index, const unsigned char* data);
-    static void fn_8050AA70(int size, u8 id, void* param);
-    static void fn_8050AA90(int size, int id);
-    static void fn_8050AA9C(u8 id, u8* data, int size, void* param);
-    static void fn_8050AAD4(int id, u8* data, int size);
-    static void fn_8050AAE0(int error, BOOL isLocal, BOOL isServer, u8 id, int index, void* param);
-    static void fn_8050AAE4(int error, int profile, void* param);
+    static void OnPlayerInfo(unsigned int index, const Player* player);  // 0x8050A730, name descriptive
+    static void OnClose(unsigned int index, const unsigned char* data);  // 0x8050A7F8, name descriptive
+    static void OnOpen(unsigned int index, const unsigned char* data);  // 0x8050A8A8, name descriptive
+    static void OnPlay(unsigned int index, const unsigned char* data);  // 0x8050A964, name descriptive
+    static void OnJoined(unsigned int index, const unsigned char* data);  // 0x8050A984, name descriptive
+    static void OnCloseConnection(unsigned int index, const unsigned char* data);  // 0x8050A994, name descriptive
+    static void OnSend(int size, u8 id, void* param);  // 0x8050AA70, name descriptive: callback, data are sent
+    static void OnLanSend(int size, int id);  // 0x8050AA90, name descriptive: the same in the local network
+    static void OnRecv(u8 id, u8* data, int size, void* param);  // 0x8050AA9C, name descriptive
+    static void OnLanRecv(int id, u8* data, int size);  // 0x8050AAD4, name descriptive: the same in the local network
+    static void OnConnectionClosed(int error, BOOL isLocal, BOOL isServer, u8 id, int index, void* param);  // 0x8050AAE0, name descriptive
+    static void OnLogin(int error, int profile, void* param);  // 0x8050AAE4, name descriptive: callback of the login
     static void OnSetFriend(int index, void* param);  // 0x8050ADA8, name descriptive
     static void OnDeleteFriend(int deletedIndex, int sourceIndex, void* param);  // 0x8050ADF4, name descriptive
     static void OnUpdateServers(int error, BOOL changed, void* param);  // 0x8050AE40, name descriptive
@@ -423,10 +423,10 @@ public:
     static void OnSuspendMatch(int error, int closed, void* param);  // 0x8050B1AC, name descriptive
     static void OnPing(int latency, u8 id, void* param);  // 0x8050B1E0, name descriptive
     static void OnConnect(int error, BOOL cancel, BOOL self, BOOL isServer, int index, void* param);  // 0x8050B228, name descriptive
-    static void fn_8050B65C(int error);
+    static void OnLanConnect(int error);  // 0x8050B65C, name descriptive: connection in the local network
     static void OnNewClient(int index, void* param);  // 0x8050B674, name descriptive
     static int OnEvalPlayer(int index, void* param);  // 0x8050B760, name descriptive
-    static int fn_8050B780(u8* data, void* param);
+    static int OnReservation(u8* data, void* param);  // 0x8050B780, name descriptive
     static int GetIdList(unsigned char** ids);  // 0x8050BA6C, name descriptive
     bool HasServiceError() const;  // 0x8050C16C, name descriptive: has the service an error
     static int ThreadMain();   // 0x8050CFCC, name descriptive: main function of the thread, an OSThreadFunc that ignores its argument
@@ -467,7 +467,7 @@ public:
     void SetSessionMode(const unsigned char* mode) { memcpy(mSessionMode, mode, 4); }
     int GetProfile() const { return mProfile; }                  // inlined in 0x804B3EFC
     bool fn_804D6360() const { return false; }                   // 0x804D6360
-    bool fn_804D616C() const { return mJoinStarted == 1 && mJoined == 1; }  // 0x804D616C
+    bool HasJoined() const { return mJoinStarted == 1 && mJoined == 1; }  // 0x804D616C, name descriptive
     int GetConnectionState() const { return mState; }  // 0x804D5F9C
     int GetConnectType() const { return mConnectType; }  // 0x804D6214
     // Conditions of the search for other players, inlined in 0x804DB478.
@@ -674,7 +674,7 @@ public:
     int GetState() const { return mState; }  // 0x804D5FA4
     void SetState(int state) {               // 0x804D65E0
         if (state == 2) {
-            fn_8050CDAC();
+            Cancel();
         }
         if (state == 2 && mKind != -1) {
             mTimes[mKind] = -1;
@@ -694,7 +694,7 @@ public:
     // Inlined in 0x8050CCD4, the name is descriptive: keeps the score until the player is known.
     int Authenticate(int category, int score, const wchar_t* name, int size);
     int SendScore(int category, int score, const wchar_t* name, int size);  // 0x8050CCD4, name descriptive: sends a score
-    int fn_8050CDAC();                                                      // 0x8050CDAC
+    int Cancel();                                                      // 0x8050CDAC, name descriptive
 
     void Abort();
 

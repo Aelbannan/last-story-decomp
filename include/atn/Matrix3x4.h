@@ -108,7 +108,7 @@ public:
     void Rotate(const Vector3& rotation);
     void RotateYXZ(const Vector3& rotation);
     void RotateYXZ(float x, float y, float z);
-    void fn_8010F67C(const Vector3& translation);  // 0x8010F67C: translation from the right
+    void Translate(const Vector3& translation);  // 0x8010F67C, name descriptive: translation from the right
     void Scale(const Vector3& scale);  // 0x80372754, name descriptive: scaling from the right
     void Scale(float x, float y, float z);
     // Inlined in CharaTask::Update (0x80146508); the offset is copied, so it is passed by value. The name is descriptive.
@@ -118,7 +118,7 @@ public:
     void SetLookAt(const Vector3& position, const Vector3& target, const Vector3& up);
     // Weak at 0x8008CD50: first this matrix and then the other one. Probably the real operator* of the game, because the
     // vectors are written in front of the matrix too.
-    Matrix3x4 fn_8008CD50(const Matrix3x4& other) const;
+    Matrix3x4 GetPreMultiplied(const Matrix3x4& other) const;  // 0x8008CD50, name descriptive
     Matrix3x4& operator*=(const Matrix3x4& other);
     void RotateY(float angle);      // 0x80149624, name descriptive: turns it around the y axis
     void ClearTranslation() {       // 0x8010F668, name descriptive: clears the translation

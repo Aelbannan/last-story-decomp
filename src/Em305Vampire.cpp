@@ -268,7 +268,7 @@ void Em305Vampire::LoopExecute() {
                     ControlDead();
                     break;
                 default:
-                    fn_802EABE4();
+                    UpdateNormal();
                     SelectAction();
                     break;
             }
@@ -445,7 +445,7 @@ void Em305Vampire::SelectAction() {
     }
 }
 
-void Em305Vampire::fn_802EABE4() {
+void Em305Vampire::UpdateNormal() {
     if (mCtrlMode < CONTROL_MODE_PROGRAM || mCtrlMode > CONTROL_MODE_POINT_MOVE) {
         SetControlMode(CONTROL_MODE_ACTION);
         if (mWeakened == 1) {

@@ -47,7 +47,7 @@ public:
 
     // Names unknown or descriptive. The mode is mActionMode.
     void UpdateMove();  // 0x802EA490, name descriptive: moves along the route or towards the target
-    void fn_802EABE4();
+    void UpdateNormal();  // 0x802EABE4, name descriptive: updates the movement without an attack
     void UpdateMode6();  // 0x802EAC70, name descriptive: mode 6
     void UpdateTackle();  // 0x802EAF68, name descriptive: mode 7, tackle
     void UpdateDoor();  // 0x802EB1F4, name descriptive: mode 8, goes through a door

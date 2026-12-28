@@ -50,7 +50,7 @@ inline float Em301LShade::GetNearPlayerRate() const {
     int near = 0;
     int all = 0;
     for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
-        if (!player->IsUnkI()) {
+        if (!player->IsDead()) {
             all++;
             if ((player->mPosition - position).GetSquareLength() < radius * radius) {
                 near++;
@@ -542,7 +542,7 @@ void Em301LShade::Damaged(AttackInfo& info, int a) {
 
 void Em301LShade::DamagedSub(AttackInfo& info) {
     mDamagedCount++;
-    if (IsUnkI()) {
+    if (IsDead()) {
         StartDeath();
     }
 }
@@ -938,7 +938,7 @@ void Em301LShade::UpdateRoar() {
     if (mActionTimer == 70) {
         GameTask::instance_->SetShake(40, 1.0f, 1.0f);
         for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
-            if (!player->IsUnkI() && player->mAIData.mBattleMode == 1) {
+            if (!player->IsDead() && player->mAIData.mBattleMode == 1) {
                 player->StartStaggerControl(40, 0);
             }
         }
@@ -1079,7 +1079,7 @@ void Em301LShade::ChangeFriendsToShades(int a) {
                 if ((chara->mStatus.mCondition & CharaStatus::COND_STONE) != CharaStatus::COND_STONE &&
                     (chara->mStatus.mCondition & CharaStatus::COND_SHADE) != CharaStatus::COND_SHADE) {
                     chara->mStatus.SetCondition(CharaStatus::COND_SHADE, 0);
-                    chara->StartBetray(1);
+                    chara->StartShade(1);
                     result = 1;
                 }
                 break;
@@ -1104,7 +1104,7 @@ void Em301LShade::ChangeFriendsToShades(int a) {
             if (charas.size() != 0) {
                 int index = rand() % charas.size();
                 charas[index]->mStatus.SetCondition(CharaStatus::COND_SHADE, 0);
-                charas[index]->StartBetray(1);
+                charas[index]->StartShade(1);
                 charas.erase(charas.begin() + index);
                 result = 1;
             }
@@ -1131,7 +1131,7 @@ int Em301LShade::CollectAbsorbTargets() {
     }
     for (unsigned int i = 0; i < mReinforceChara.size(); i++) {
         CharaTask* chara = mReinforceChara[i];
-        if (!chara->IsUnkI() && chara->mAIData.mBattleMode != 0) {
+        if (!chara->IsDead() && chara->mAIData.mBattleMode != 0) {
             element.mChara = chara;
             element.mStartPosition = chara->GetModel()->GetNodeMatrix("hips")->GetTranslation();
             element.mPosition = element.mStartPosition;
@@ -1198,7 +1198,7 @@ void Em301LShade::ReviveReinforcements(int phase) {
 int Em301LShade::IsAllShadesDead() {
     for (unsigned int i = 0; i < mReinforceChara.size(); i++) {
         CharaTask* chara = mReinforceChara[i];
-        if (!chara->IsUnkI() && chara->mAIData.mBattleMode == 1) {
+        if (!chara->IsDead() && chara->mAIData.mBattleMode == 1) {
             return 0;
         }
     }

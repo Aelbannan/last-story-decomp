@@ -290,7 +290,7 @@ int Manager::Logout() {
     return 1;
 }
 
-int Manager::fn_80509B24(s64 value) {
+int Manager::RequestJoin(s64 value) {
     if (mState != STATE_REGISTERED) {
         return 0;
     }
@@ -427,7 +427,7 @@ inline void Manager::Disconnect() {
     SOFinish();
 }
 
-int Manager::fn_80509F4C() {
+int Manager::StartLogin() {
     if (!StartNetwork()) {
         mState = STATE_ERROR;
         return 0;
@@ -436,21 +436,21 @@ int Manager::fn_80509F4C() {
         DWC_InitFriendsMatch(&mUserData.mUserData, 0x32B9, "2sapf3", 0, 0, mUserData.mFriends, 32);
         wchar_t name[16];
         wcscpy(name, mUserData.mName);
-        if (!DWC_LoginAsync(name, 0, fn_8050AAE4, 0)) {
+        if (!DWC_LoginAsync(name, 0, OnLogin, 0)) {
             return 0;
         }
         gNetManager->mFriendsMatchStarted = 1;
         gNetManager->mLoginDone = 0;
     } else {
         if (mLanPlayerNum != 1) {
-            LanMatchSetRecvCallback(fn_8050AAD4);
-            LanMatchSetSendCallback(fn_8050AA90);
+            LanMatchSetRecvCallback(OnLanRecv);
+            LanMatchSetSendCallback(OnLanSend);
         }
         if (mLanPlayerNum == 1) {
             gNetManager->mOffline = 1;
             OnConnect(0, 0, 0, 0, 0, 0);
         } else {
-            LanMatchSetPlayerNum(mLanPlayerNum, fn_8050B65C);
+            LanMatchSetPlayerNum(mLanPlayerNum, OnLanConnect);
         }
         gNetManager->mFriendsMatchStarted = 1;
         gNetManager->mLoginDone = 1;
@@ -521,7 +521,7 @@ int Manager::CloseSession(int send) {
     return Close(send);
 }
 
-void Manager::fn_8050A5F0() {
+void Manager::ResetSuspendMatch() {
     if (DWC_GetSuspendMatch() == 0) {
         mSuspendMatch = 0;
         mMatchSuspended = 0;
@@ -529,7 +529,7 @@ void Manager::fn_8050A5F0() {
     }
 }
 
-int Manager::fn_8050A638(int closed) {
+int Manager::RequestSuspendMatch(int closed) {
     if (mSuspendMatchReady == 0) {
         return 0;
     }
@@ -552,7 +552,7 @@ int Manager::fn_8050A638(int closed) {
     return 1;
 }
 
-void Manager::fn_8050A730(unsigned int index, const Player* player) {
+void Manager::OnPlayerInfo(unsigned int index, const Player* player) {
     if (index >= gNetManager->mPlayers.size()) {
         return;
     }
@@ -567,59 +567,59 @@ void Manager::fn_8050A730(unsigned int index, const Player* player) {
     gNetManager->mPlayers[index].mLatency = old;
 }
 
-void Manager::fn_8050A7F8(unsigned int index, const unsigned char* data) {
+void Manager::OnClose(unsigned int index, const unsigned char* data) {
     gNetManager->Close(0);
 }
 
-void Manager::fn_8050A8A8(unsigned int index, const unsigned char* data) {
+void Manager::OnOpen(unsigned int index, const unsigned char* data) {
     gNetManager->Open(0);
 }
 
-void Manager::fn_8050A964(unsigned int index, const unsigned char* data) {
+void Manager::OnPlay(unsigned int index, const unsigned char* data) {
     if (gNetManager->mJoined == 1) {
         gNetManager->mState = STATE_PLAY;
     }
 }
 
-void Manager::fn_8050A984(unsigned int index, const unsigned char* data) {
+void Manager::OnJoined(unsigned int index, const unsigned char* data) {
     gNetManager->mState = STATE_JOINED;
 }
 
-void Manager::fn_8050A994(unsigned int index, const unsigned char* data) {
+void Manager::OnCloseConnection(unsigned int index, const unsigned char* data) {
     unsigned char id = *data;
     if (index < gNetManager->mPlayers.size() && gNetManager->GetMyId() == gNetManager->GetHostId()) {
         DWC_CloseConnectionHard(id);
     }
 }
 
-void Manager::fn_8050AA70(int size, u8 id, void* param) {
+void Manager::OnSend(int size, u8 id, void* param) {
     gNetManager->mProfiler.AddSent(size);
 }
 
-void Manager::fn_8050AA90(int size, int id) {
-    MP::ManagerMP::Instance()->fn_8050AA70(size, id, 0);
+void Manager::OnLanSend(int size, int id) {
+    MP::ManagerMP::Instance()->OnSend(size, id, 0);
 }
 
-void Manager::fn_8050AA9C(u8 id, u8* data, int size, void* param) {
+void Manager::OnRecv(u8 id, u8* data, int size, void* param) {
     gNetManager->mProfiler.AddReceived(size);
     if (gNetManager->mCallbacks.mReceive != 0) {
         gNetManager->mCallbacks.mReceive(id, data, size);
     }
 }
 
-void Manager::fn_8050AAD4(int id, u8* data, int size) {
-    MP::ManagerMP::Instance()->fn_8050AA9C(id, data, size, 0);
+void Manager::OnLanRecv(int id, u8* data, int size) {
+    MP::ManagerMP::Instance()->OnRecv(id, data, size, 0);
 }
 
-void Manager::fn_8050AAE0(int error, BOOL isLocal, BOOL isServer, u8 id, int index, void* param) {}
+void Manager::OnConnectionClosed(int error, BOOL isLocal, BOOL isServer, u8 id, int index, void* param) {}
 
-void Manager::fn_8050AAE4(int error, int profile, void* param) {
+void Manager::OnLogin(int error, int profile, void* param) {
     sLoginResult.mError = error;
     sLoginResult.mProfile = profile;
     gNetManager->mThread.StartCommand(3, &sLoginResult);
 }
 
-void Manager::fn_8050AB5C(int error, int profile) {
+void Manager::FinishLogin(int error, int profile) {
     if (gNetManager->mState != STATE_REGISTERING) {
         return;
     }
@@ -740,10 +740,10 @@ void Manager::OnConnect(int error, BOOL cancel, BOOL self, BOOL isServer, int in
             gNetManager->SendPlayerInfo();
             gNetManager->SetReceiveBuffers();
             if (gNetManager->mIsLan == 0) {
-                DWC_SetUserSendCallback(fn_8050AA70, 0);
-                DWC_SetUserRecvCallback(fn_8050AA9C, 0);
+                DWC_SetUserSendCallback(OnSend, 0);
+                DWC_SetUserRecvCallback(OnRecv, 0);
                 DWC_SetUserRecvTimeoutCallback(OnRecvTimeout, 0);
-                DWC_SetConnectionClosedCallback(fn_8050AAE0, 0);
+                DWC_SetConnectionClosedCallback(OnConnectionClosed, 0);
                 DWC_SetUserPingCallback(OnPing, 0);
             }
             gNetManager->UpdateMatchingType();
@@ -762,7 +762,7 @@ void Manager::OnConnect(int error, BOOL cancel, BOOL self, BOOL isServer, int in
     }
 }
 
-void Manager::fn_8050B65C(int error) {
+void Manager::OnLanConnect(int error) {
     OnConnect(error, 0, 0, 0, 0, 0);
 }
 
@@ -792,7 +792,7 @@ int Manager::OnEvalPlayer(int index, void* param) {
     return 1;
 }
 
-int Manager::fn_8050B780(u8* data, void* param) {
+int Manager::OnReservation(u8* data, void* param) {
     if (gNetManager->mSuspendMatch != 0) {
         return 0;
     }
@@ -940,7 +940,7 @@ int Manager::SendPlayerInfo() {
     return 1;
 }
 
-int Manager::fn_8050C0B8() const {
+int Manager::GetErrorKind() const {
     switch (mLastErrorType) {
         case 0:
             return 0;
@@ -1215,7 +1215,7 @@ int Ranking::SendScore(int category, int score, const wchar_t* name, int size) {
     return result;
 }
 
-int Ranking::fn_8050CDAC() {
+int Ranking::Cancel() {
     fn_806D4E00();
     DWC_RnkShutdown();
     return 1;
@@ -1273,13 +1273,13 @@ int Manager::ThreadMain() {
                 next = true;
                 break;
             case 2:
-                gNetManager->mThread.mResult = gNetManager->fn_80509F4C();
+                gNetManager->mThread.mResult = gNetManager->StartLogin();
                 gNetManager->GetNetThread()->mCommand = 11;
                 next = true;
                 break;
             case 3: {
                 LoginResult* result = static_cast<LoginResult*>(gNetManager->GetNetThread()->mArg);
-                gNetManager->fn_8050AB5C(result->mError, result->mProfile);
+                gNetManager->FinishLogin(result->mError, result->mProfile);
                 gNetManager->GetNetThread()->mCommand = 11;
                 break;
             }
@@ -1290,7 +1290,7 @@ int Manager::ThreadMain() {
                 break;
             case 5: {
                 int result = DWC_ConnectToAnybodyAsync(gNetManager->GetMatchType(), 6, gNetManager->mFilter, OnConnect, 0, OnNewClient,
-                                         0, OnEvalPlayer, 0, fn_8050B780, 0, 0);
+                                         0, OnEvalPlayer, 0, OnReservation, 0, 0);
                 gNetManager->mJoinStarted = 1;
                 gNetManager->mJoined = 0;
                 gNetManager->mOffline = 0;
@@ -1302,7 +1302,7 @@ int Manager::ThreadMain() {
             case 6: {
                 int result;
                 if (gNetManager->mIsGameServer == 1) {
-                    result = DWC_SetupGameServer(gNetManager->mMatchType, 6, OnConnect, 0, OnNewClient, 0, fn_8050B780, 0, 0);
+                    result = DWC_SetupGameServer(gNetManager->mMatchType, 6, OnConnect, 0, OnNewClient, 0, OnReservation, 0, 0);
                 } else {
                     result = DWC_ConnectToGameServerAsync(gNetManager->mMatchType, gNetManager->mServerIndex, OnConnect, 0, OnNewClient, 0,
                                          0, gNetManager->mSessionMode, 0);

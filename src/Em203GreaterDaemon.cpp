@@ -1408,7 +1408,7 @@ void Em203GreaterDaemon::ShootLasers() {
             }
             param.mTarget = PlayerManager::Order()->GetCharaTop();
         } else {
-            param.mTarget = player->IsUnkD() ? player : PlayerManager::Order()->GetCharaTop();
+            param.mTarget = player->IsLiving() ? player : PlayerManager::Order()->GetCharaTop();
         }
         param.mStraightTime = 10.0f;
         param.mAcceleration = 0.3f;
@@ -1513,7 +1513,7 @@ void Em203GreaterDaemon::StartTargetLines() {
         mShowHateLine = 0;
         int no = 0;
         for (PlayerTask* player = PlayerManager::Order()->GetCharaTop(); player != 0; player = player->GetNext()) {
-            if (player->IsUnkD() && (player->mStatus.mCondition & CharaStatus::COND_SHADE) != CharaStatus::COND_SHADE &&
+            if (player->IsLiving() && (player->mStatus.mCondition & CharaStatus::COND_SHADE) != CharaStatus::COND_SHADE &&
                 player != mArganan) {
                 StartTargetLine(player, no, true);
                 no++;

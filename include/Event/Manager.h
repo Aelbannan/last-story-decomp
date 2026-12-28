@@ -171,7 +171,7 @@ public:
     int IsSceneReady();  // 0x804803A4, likely the name in LastWorld_tools.rso: is the map of the event ready
     MapTask* GetMap();                        // 0x80480438, name descriptive: map of the event, or the current one
     void RequestMap(Sequence* sequence, unsigned int flags);  // 0x80480468, name descriptive: asks for another map
-    void fn_804805B4();                       // 0x804805B4
+    void Clear();                       // 0x804805B4, name descriptive
     // 0x804805F0, name descriptive: creates the map and the characters
     void CreateMap(Sequence* sequence, unsigned int flags);
     void UpdateBlackMask();                   // 0x804814F8, name descriptive: updates the black mask

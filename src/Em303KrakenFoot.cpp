@@ -59,7 +59,7 @@ inline void Em303KrakenFoot::StartStagger() {
     ChangeActionMode(ACTION_MODE_STAGGER);
     StartMotion(51, 0.0f, 0, 1);
     if (mCaughtChara != 0) {
-        if (mCaughtChara->IsUnkD()) {
+        if (mCaughtChara->IsLiving()) {
             mCaughtChara->StartRelease(-1);
         }
         ReleaseTarget();
@@ -90,8 +90,8 @@ Em303KrakenFoot::Em303KrakenFoot(atn::Task* parent, const gs::NpcSetPoint* point
 
 Em303KrakenFoot::~Em303KrakenFoot() {}
 
-bool Em303KrakenFoot::fn_802E2328() const {
-    if (IsUnkI()) {
+bool Em303KrakenFoot::IsNotAttacking() const {
+    if (IsDead()) {
         return true;
     }
     return mActionState != 1 && mActionState != 2;
@@ -309,7 +309,7 @@ void Em303KrakenFoot::DamagedSub(AttackInfo& info) {
     if (info.mSkill->mType == db::Skill::TYPE_ATTACK) {
         physical = true;
     }
-    if (IsUnkI()) {
+    if (IsDead()) {
         if (physical) {
             StartDeath(1);
         } else {
@@ -337,7 +337,7 @@ PlayerTask* Em303KrakenFoot::GetNearestPlayer() {
     float minLength = 1e16f;
     PlayerTask* result = 0;
     for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
-        if (player->IsUnkD() && (player->mCharaFlags & 0x2000) != 0x2000) {
+        if (player->IsLiving() && (player->mCharaFlags & 0x2000) != 0x2000) {
             float length = (player->mPosition - mPosition).GetSquareLength();
             if (length < minLength) {
                 result = player;
@@ -501,7 +501,7 @@ bool Em303KrakenFoot::CanCatch(CharaTask* target) {
         length = (target->mPosition - mPosition).GetSquareLength();
     }
     if (length < mCatchDistance * mCatchDistance) {
-        if (target->IsUnkI()) {
+        if (target->IsDead()) {
             result = false;
         }
         if (target->mCtrlMode == CONTROL_MODE_PROGRAM &&
@@ -526,7 +526,7 @@ void Em303KrakenFoot::UpdateCatch() {
                 if (mCatchPointMatrix != 0) {
                     mCaughtChara->StartCaught(mCatchPointMatrix, 30, 472, -1);
                 }
-                if (GameTask::instance_ != 0 && !mCaughtChara->IsUnkG()) {
+                if (GameTask::instance_ != 0 && !mCaughtChara->IsEnemy()) {
                     int value = mCaughtChara->IsPlayer() ? -1 : mCaughtChara->mScriptID;
                     if (mCatchNotifyFlagKind == 0) {
                         GameTask::Order()->SetLocalFlag(mCatchNotifyFlag, value);
@@ -550,7 +550,7 @@ void Em303KrakenFoot::UpdateCatch() {
     }
     if (mCaughtChara != 0 &&
         !(mCaughtChara->mCtrlMode == CONTROL_MODE_PROGRAM && mCaughtChara->mCtrlModeSub == CTRL_SUB_CAUGHT)) {
-        if (!mCaughtChara->IsUnkI()) {
+        if (!mCaughtChara->IsDead()) {
             StartStagger();
         } else {
             mCaughtChara->StartKnockdown(-GetFront(), -1, 0);
@@ -564,9 +564,9 @@ void Em303KrakenFoot::UpdateCarryTarget() {
         mActionTimer = 0;
     }
     CharaTask* target = mCaughtChara;
-    if (target == 0 || !target->IsUnkD() || target->mCtrlMode != CONTROL_MODE_PROGRAM ||
+    if (target == 0 || !target->IsLiving() || target->mCtrlMode != CONTROL_MODE_PROGRAM ||
         target->mCtrlModeSub != CTRL_SUB_CAUGHT) {
-        if (target->IsPlayer() && !target->IsUnkI()) {
+        if (target->IsPlayer() && !target->IsDead()) {
             atn::Vector3 diff = mKraken->mPosition - mPosition;
             diff.y = 0.0f;
             if (mKraken->mBattleState == 1) {
@@ -667,7 +667,7 @@ void Em303KrakenFoot::StartDeath(int type) {
         break;
     }
     if (mCaughtChara != 0) {
-        if (mCaughtChara->IsUnkD()) {
+        if (mCaughtChara->IsLiving()) {
             mCaughtChara->StartRelease(-1);
         }
         ReleaseTarget();

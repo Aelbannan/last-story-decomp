@@ -84,7 +84,7 @@ void SelectMember::LoopExecute() {
             UpdateConfirm();
             break;
         case 4:
-            fn_80572198();
+            UpdateInfo();
             break;
         case 5:
             if (MenuSaveTask::instance_ != 0 && MenuSaveTask::instance_->mState == CampSaveLoad::STATE_CLOSE) {
@@ -250,7 +250,7 @@ void SelectMember::UpdateConfirm() {
     }
 }
 
-void SelectMember::fn_80572198() {
+void SelectMember::UpdateInfo() {
     atn::Pad* pad = atn::Pad::instance_;
     MoveListCursor(&mInfoCursor, 2, 2, 1, 3);
     if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_5)) {

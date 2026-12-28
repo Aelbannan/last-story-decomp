@@ -80,7 +80,7 @@ public:
     void UpdateBulletRain();                       // 0x8033F7FC, name descriptive: rain of bullets
     void DrawInBullet(Bullet* bullet, const atn::Vector3& position);  // 0x803402C0, name descriptive: draws a bullet in
     void UpdateGatheringBurst();  // 0x803405C0, name descriptive: takes the bullets of the players and throws them back
-    void fn_80340E54();
+    void UpdateFall();  // 0x80340E54, name descriptive: updates ACTION_MODE_FALL
     void UpdateDown();                             // 0x8034100C, name descriptive: is down
     void UpdateEnd();                              // 0x803412AC, name descriptive: end of the battle
     void UpdateBarrier();                          // 0x80341BEC, name descriptive: barrier

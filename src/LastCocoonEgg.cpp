@@ -63,7 +63,7 @@ inline void LastCocoonEgg::SetCatchMotion(int motionNo, float frame, int loop, f
 
 inline void LastCocoonEgg::ReleaseChara() {
     if (mCaughtChara != 0) {
-        if (mCaughtChara->IsUnkD()) {
+        if (mCaughtChara->IsLiving()) {
             atn::Vector3 direction = mCaughtChara->mPosition - mPosition;
             direction.y = 0.0f;
             direction.Normalize();
@@ -484,7 +484,7 @@ void LastCocoonEgg::UpdateDrain() {
         }
         state.mPrevFlag = flag;
         state.mCount = 0.0f;
-        if (state.mChara->IsUnkD()) {
+        if (state.mChara->IsLiving()) {
             state.mCount = BattleTask::instance_->CountHitBullets(state.mChara);
         }
         if (state.mCount <= 0.0f) {
@@ -643,7 +643,7 @@ void LastCocoonEgg::UpdateAction7() {
         atn::SE::Play("SE_EM206_023", mPosition, 1.0f, 0, -1);
         mSpreadReduction = 1.0f;
         for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
-            if (player->IsUnkD()) {
+            if (player->IsLiving()) {
                 atn::Vector3 target = player->GetModel()->GetNodeMatrix("hips")->GetTranslation();
                 atn::Vector3 direction = (target - GetCenter()).GetNormalize();
                 atn::Vector3 position = GetCenter();
@@ -739,7 +739,7 @@ void LastCocoonEgg::CatchChara(CharaTask* chara) {
 }
 
 void LastCocoonEgg::UpdateCatch1() {
-    if (mCaughtChara == 0 || !mCaughtChara->IsUnkD() || mCaughtChara->mCtrlMode != CONTROL_MODE_PROGRAM ||
+    if (mCaughtChara == 0 || !mCaughtChara->IsLiving() || mCaughtChara->mCtrlMode != CONTROL_MODE_PROGRAM ||
         mCaughtChara->GetCtrlModeSub() != CTRL_SUB_CAUGHT) {
         ReleaseChara();
     } else if (mIvyModel.GetMotionFrame(0) >= mIvyModel.GetMotionEndFrame(0)) {
@@ -758,7 +758,7 @@ void LastCocoonEgg::UpdateCatch1() {
 }
 
 void LastCocoonEgg::UpdateCatch2() {
-    if (mCaughtChara == 0 || !mCaughtChara->IsUnkD() || mCaughtChara->mCtrlMode != CONTROL_MODE_PROGRAM ||
+    if (mCaughtChara == 0 || !mCaughtChara->IsLiving() || mCaughtChara->mCtrlMode != CONTROL_MODE_PROGRAM ||
         mCaughtChara->GetCtrlModeSub() != CTRL_SUB_CAUGHT) {
         ReleaseChara();
     } else if (mCatchTimer > 90) {
@@ -769,7 +769,7 @@ void LastCocoonEgg::UpdateCatch2() {
 }
 
 void LastCocoonEgg::UpdateCatch3() {
-    if (mCaughtChara == 0 || !mCaughtChara->IsUnkD() || mCaughtChara->mCtrlMode != CONTROL_MODE_PROGRAM ||
+    if (mCaughtChara == 0 || !mCaughtChara->IsLiving() || mCaughtChara->mCtrlMode != CONTROL_MODE_PROGRAM ||
         mCaughtChara->GetCtrlModeSub() != CTRL_SUB_CAUGHT) {
         ReleaseChara();
     } else {

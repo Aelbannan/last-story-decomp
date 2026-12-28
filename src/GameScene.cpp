@@ -198,7 +198,7 @@ GameScene::GameScene(atn::Task* parent, int map, int sub, int point)
     if (ColliAttrManager::instance_ != 0) {
         ColliAttrManager::instance_->CreateColliAttrListFromMapID(map, sub, point);
     }
-    if (fn_803CE160(map, sub, point) && map == 1) {
+    if (IsTownLikeMap(map, sub, point) && map == 1) {
         int scene = GameTask::instance_ != 0 ? GameTask::instance_->mSceneNo : 0;
         if (sub == 3) {
             atn::SE::LoadBank("GROUP_TWBGM004");
@@ -2436,7 +2436,7 @@ int GameScene::CountLookTargets() const {
     }
     if (EnemyManager::instance_ != 0) {
         for (EnemyTask* enemy = EnemyManager::instance_->GetCharaTop(); enemy != 0; enemy = enemy->GetNext()) {
-            if (enemy->IsUnkD() && !enemy->IsUnkJ()) {
+            if (enemy->IsLiving() && !enemy->IsUntargetable()) {
                 result += enemy->vfunc59();
             }
         }
@@ -2457,14 +2457,14 @@ int GameScene::CountLookTargets() const {
     return result;
 }
 
-int GameScene::fn_803CC900() const {
+int GameScene::CountSeekTargets() const {
     int result = 0;
     if (mEventScript != 0) {
-        result = mEventScript->fn_803AC230();
+        result = mEventScript->CountSeekTargets();
     }
     if (EnemyManager::instance_ != 0) {
         for (EnemyTask* enemy = EnemyManager::instance_->GetCharaTop(); enemy != 0; enemy = enemy->GetNext()) {
-            if (enemy->IsUnkD() && !enemy->IsUnkJ()) {
+            if (enemy->IsLiving() && !enemy->IsUntargetable()) {
                 result += enemy->vfunc59();
             }
         }

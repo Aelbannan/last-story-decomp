@@ -5434,7 +5434,7 @@ int AI_jackal01::State09() {
 
 int fn_800314B0() {
     if (gScriptOutput.mVar[1] == 0) {
-        if (!fn_8001C01C(gScriptInput.mSelf) && !IsPlayerAttractHate(gScriptInput.mSelf)) {
+        if (!IsHoldingBack(gScriptInput.mSelf) && !IsPlayerAttractHate(gScriptInput.mSelf)) {
             if (gScriptInput.mTargetDistance < gScriptOutput.mVar[2]) {
                 gScriptOutput.mVar[1] = 1;
                 gScriptOutput.mChanged = 1;
@@ -5445,7 +5445,7 @@ int fn_800314B0() {
         }
         return -1;
     }
-    if (fn_8001C01C(gScriptInput.mSelf) || IsPlayerAttractHate(gScriptInput.mSelf)) {
+    if (IsHoldingBack(gScriptInput.mSelf) || IsPlayerAttractHate(gScriptInput.mSelf)) {
         gScriptOutput.mVar[1] = 0;
         gScriptOutput.mChanged = 1;
         Order(0, 0);
@@ -7054,7 +7054,7 @@ int AI_quark01::State12() {
 }
 
 int AI_quark01::State13() {
-    if (fn_8001C01C(gScriptInput.mSelf)) {
+    if (IsHoldingBack(gScriptInput.mSelf)) {
         if (Distance(gScriptInput.mGuardTarget, gScriptInput.mSelf) < gScriptOutput.mVar[2]) {
             if (gScriptInput.mTargetDistance < gScriptInput.mAttackRange) {
                 Order(4, gScriptInput.mTarget, AttackTime() / 3);
@@ -7076,7 +7076,7 @@ int fn_800384DC() {
     } else if (attacked == 1) {
         Order(15, 0);
         state = Change(12);
-    } else if (fn_8001C01C(gScriptInput.mSelf) &&
+    } else if (IsHoldingBack(gScriptInput.mSelf) &&
                (!IsNotFrozen(gScriptInput.mGuardTarget) ||
                 Distance(gScriptInput.mGuardTarget, gScriptInput.mSelf) >= 1.5 * gScriptOutput.mVar[2])) {
         Order(17, gScriptOutput.mVar[2]);

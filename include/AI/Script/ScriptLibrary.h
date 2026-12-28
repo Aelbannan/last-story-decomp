@@ -81,7 +81,7 @@ int fn_8001BF44(const CharaTask* chara, const CharaTask* other);
 int IsCharaOutOfAiArea(const CharaTask* chara);  // 0x8001BF4C, name descriptive
 int HasCharaNoSkillEffect(const CharaTask* chara);  // 0x8001BF58, name descriptive
 int CountSkillEffects(const CharaTask* chara);  // 0x8001BF64, name descriptive: number of the SkillEffects that act on it
-int fn_8001C01C(const CharaTask* chara);
+int IsHoldingBack(const CharaTask* chara);  // 0x8001C01C, name descriptive: reads mHoldBack
 int IsPlayerAttractHate(const CharaTask* chara);  // 0x8001C038, name descriptive
 void SetDebugText(CharaTask* chara, const char* text);  // 0x8001C068, name descriptive: text for the debug window
 

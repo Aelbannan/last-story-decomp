@@ -3,7 +3,7 @@
 #include "EventHookList.h"
 #include "MP/Manager2.h"
 
-void fn_805010C4(MP::CharaSlot* slot) {
+void KillSlotChara(MP::CharaSlot* slot) {
     if (slot->mChara != 0) {
         EventHookList::GetInstance()->SetEnabled(0);
         if (BattleTask::instance_ != 0) {
@@ -13,7 +13,7 @@ void fn_805010C4(MP::CharaSlot* slot) {
     }
 }
 
-void fn_805011D0(MP::CharaSlot* slot) {
+void ReviveSlotChara(MP::CharaSlot* slot) {
     if (slot->mChara != 0) {
         slot->mChara->mStatus.ResetHpMp();
         slot->mChara->SetTaskPause(0);

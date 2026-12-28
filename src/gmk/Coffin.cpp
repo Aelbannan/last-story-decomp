@@ -25,7 +25,8 @@ struct CoffinFlagEntry {
     int mFlag;
 };
 
-const CoffinFlagEntry sUnk80752CC0[] = {
+// 0x80752CC0, name descriptive: global flag by the number of the coffin
+const CoffinFlagEntry sCoffinFlags[] = {
     {0, 0},
     {1, 200},
     {2, 201},
@@ -38,9 +39,9 @@ const CoffinFlagEntry sUnk80752CC0[] = {
 
 // Inlined in FindChara; the name is descriptive.
 int FindFlagNo(int no) {
-    for (int i = 0; sUnk80752CC0[i].mNo >= 0; i++) {
-        if (no == sUnk80752CC0[i].mNo) {
-            return sUnk80752CC0[i].mFlag;
+    for (int i = 0; sCoffinFlags[i].mNo >= 0; i++) {
+        if (no == sCoffinFlags[i].mNo) {
+            return sCoffinFlags[i].mFlag;
         }
     }
     return -1;
@@ -216,7 +217,7 @@ void Coffin::LoopExecute() {
                 }
                 done = true;
             } else {
-                if (mChara != 0 && mChara->fn_8016A7EC()) {
+                if (mChara != 0 && mChara->IsCoffinGetUpEnd()) {
                     done = true;
                 }
             }

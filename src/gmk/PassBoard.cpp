@@ -32,7 +32,7 @@ static const BladeNames sBladeNames[4] = {
     {2, {"dg040_blade01_0007", "dg040_blade01_0014"}},
 };
 
-static const char* const sUnk808867C0 = "SE_DG040_008";
+static const char* const sPassBoardSe = "SE_DG040_008";  // 0x808867C0, name descriptive: sound of the board
 
 }  // namespace
 
@@ -91,7 +91,7 @@ inline void PassBoard::UpdateColli() {
 }
 
 inline void PassBoard::PlaySE(const atn::Vector3& position) {
-    atn::SE::Play(sUnk808867C0, position, 1.0f, 0, -1);
+    atn::SE::Play(sPassBoardSe, position, 1.0f, 0, -1);
 }
 
 void PassBoard::LoopExecute() {

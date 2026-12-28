@@ -401,7 +401,7 @@ void Em302KrakenMp::LoopExecute() {
         if (mAIData.mTarget == 0) {
             mAIData.mTarget = PlayerManager::instance_->GetCharaTop();
         }
-        if (IsUnkD() && mActionMode != ACTION_MODE_NORMAL && mBattleState != 3 && !CanFight()) {
+        if (IsLiving() && mActionMode != ACTION_MODE_NORMAL && mBattleState != 3 && !CanFight()) {
             SetActionMode(ACTION_MODE_NORMAL);
         }
         if (mSkill625Used == 0 && mReinforceCount > 3) {
@@ -469,7 +469,7 @@ void Em302KrakenMp::SetActionMode(int mode) {
 void Em302KrakenMp::UpdateActionMode() {
     if (mAIData.mBattleMode == 0 || mAIData.mTarget == 0) {
         SetControlMode(CONTROL_MODE_ACTION);
-        if (!IsUnkI() && mBattleState != 1) {
+        if (!IsDead() && mBattleState != 1) {
             UpdatePhase();
         }
         if (mActionMode == ACTION_MODE_DISAPPEAR) {
@@ -553,7 +553,7 @@ void Em302KrakenMp::Damaged(AttackInfo& info, int a) {
 }
 
 void Em302KrakenMp::DamagedSub(AttackInfo& info) {
-    if (IsUnkI() && !mDeathStarted) {
+    if (IsDead() && !mDeathStarted) {
         StartDeath();
     }
 }

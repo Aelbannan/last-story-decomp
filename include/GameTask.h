@@ -274,18 +274,18 @@ public:
     bool fn_80376150() const;              // the map exists, flag 4 is 0 and the area of the map is not 1
     const StrategyAi* GetStrategyAi() const;  // 0x80375254, name descriptive: looks up mStrategyAiId and mStrategyAiNo, then 0 and mStrategyAiNo
     void fn_80376194(int value);          // flag 4 = !value
-    bool fn_803761AC() const;             // flag 6 is 0
+    bool IsChargeEnabled() const;             // 0x803761AC, name descriptive: flag 6 is 0
     bool fn_803761BC() const;             // flag 5 is 0
-    bool fn_803761CC() const;             // flag 11 is 0
+    bool IsBattleVoiceEnabled() const;             // 0x803761CC, name descriptive: flag 11 is 0
     int fn_803761DC() const;              // flag 2
     void SetTimerActive(int value);       // 0x803761E4, name descriptive: flag 13
     int GetTimerTime() const;             // 0x803761EC, name descriptive: flag 14
     void SetTimerTime(int value);         // 0x803761F4, name descriptive: flag 14
-    bool fn_803761FC() const;             // flag 32 is not 0
-    bool fn_80376210() const;             // flag 38 is not 0
+    bool IsBattleBgmEnabled() const;             // 0x803761FC, name descriptive: flag 32 is not 0
+    bool IsShootAreaEnabled() const;             // 0x80376210, name descriptive: flag 38 is not 0
     bool fn_80376224() const;             // flag 39 is not 0
-    bool fn_80376238() const;             // flag 44 is not 0
-    void fn_8037624C(int value);          // flag 44
+    bool IsTensionEnabled() const;             // 0x80376238, name descriptive: flag 44 is not 0
+    void SetTensionEnabled(int value);          // 0x8037624C, name descriptive: flag 44
     void StartTutorial(int no);           // 0x80376324, name descriptive: starts or queues a tutorial
     void ClearTutorialPopup();            // 0x803766E4, name descriptive: deletes the tutorial popup and empties its queue
 

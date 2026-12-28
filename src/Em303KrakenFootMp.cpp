@@ -168,16 +168,16 @@ void Em303KrakenFootMp::ReadParameter(const char* str, unsigned int len) {
 }
 
 void Em303KrakenFootMp::LoopExecute() {
-    if (IsUnkD()) {
+    if (IsLiving()) {
         mDeathStarted = false;
     }
     if (!mRemote) {
-        if (IsUnkD() && mActionMode != ACTION_MODE_NORMAL && !CanFight()) {
+        if (IsLiving() && mActionMode != ACTION_MODE_NORMAL && !CanFight()) {
             SetActionMode(ACTION_MODE_NORMAL);
         }
         UpdateActionMode();
     } else {
-        if (IsUnkI() && mActionMode != ACTION_MODE_DEAD) {
+        if (IsDead() && mActionMode != ACTION_MODE_DEAD) {
             SetDead();
         }
         if (mActionMode == ACTION_MODE_DEAD) {
@@ -355,7 +355,7 @@ void Em303KrakenFootMp::DamagedSub(AttackInfo& info) {
     if (info.mSkill->mType == db::Skill::TYPE_ATTACK) {
         physical = true;
     }
-    if (IsUnkI()) {
+    if (IsDead()) {
         if (!mDeathStarted) {
             if (physical) {
                 StartDeath(1);

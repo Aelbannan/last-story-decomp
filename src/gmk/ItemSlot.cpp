@@ -368,7 +368,7 @@ void ItemSlot::SetLayouts() {
         mAnime->mAll.SetVariablePos(sPosName, mScale, 2);
         mAnime->mAll.SetVariablePos(sPosName, mScale, 3);
     }
-    if (gManager2 != 0 && !gManager2->IsUnkA()) {
+    if (gManager2 != 0 && !gManager2->IsPlayRunning()) {
         return;
     }
 
@@ -501,7 +501,7 @@ void ItemSlot::GiveItem() {
                (mItem->mFlags & db::Skill::FLAG_INSTANT_CONDITION) == db::Skill::FLAG_INSTANT_CONDITION) {
         PlayerTask* player = PlayerManager::instance_->GetCharaTop();
         const db::Skill* skill = mItem->mSkillId > 0 ? db::GetSkill(mItem->mSkillId) : 0;
-        if (player != 0 && skill != 0 && (gManager2 == 0 || player->IsUnkD())) {
+        if (player != 0 && skill != 0 && (gManager2 == 0 || player->IsLiving())) {
             Battle::ApplyResult result;
             Battle::ApplySkillChara(&result, skill, player, player, 0, Battle::gNullFactor, 0, 0);
             if (BattleTask::instance_ != 0) {

@@ -92,12 +92,12 @@ int EnemyTask::GetAttackedSpecialType(CharaTask* attacker) {
         int count = 0;
         EnemyTask* last = 0;
         for (EnemyTask* task = EnemyManager::instance_->GetCharaTop(); task != 0; task = task->mNext) {
-            if (task->IsUnkD() && task->mAIData.mBattleMode == 1) {
+            if (task->IsLiving() && task->mAIData.mBattleMode == 1) {
                 last = task;
                 count++;
             }
         }
-        if (Config::instance_->mPlayer.mAlwaysAttackedSpecial && IsUnkD()) {
+        if (Config::instance_->mPlayer.mAlwaysAttackedSpecial && IsLiving()) {
             count = 1;
             last = this;
         }

@@ -149,7 +149,7 @@ void FlamingArrow::LoopExecute() {
                 atn::Vector3 hitPos(entry.mContact);
                 atn::Vector3 hitRot(0.0f, atn::GetRotationFromDirection(entry.mNormal).y, 0.0f);
                 int type = 1;
-                if (entry.mOwner != 0 && entry.mOwner->fn_801A03F4() != 0) {
+                if (entry.mOwner != 0 && entry.mOwner->IsCharaColli() != 0) {
                     type = 2;
                 } else if (entry.mNormal.Dot(atn::Vector3(0.0f, 1.0f, 0.0f)) > 0.8660254f) {
                     type = 0;
@@ -159,12 +159,13 @@ void FlamingArrow::LoopExecute() {
                 atn::EffectManager::GetInstance()->PlayEfp(mEfpBurnout[type], &mArrows[i].mModel, 1);
                 atn::EffectManager::GetInstance()->SetGroup(&mArrows[i].mModel, 2);
                 atn::EffectManager::GetInstance()->PlayEfp(mEffHit[type], 0, hitPos, hitRot, 1.0f, -1, -1, 1);
-                static const char* const sUnk80752F18[3] = {
+                // 0x80752F18, name descriptive: sounds of a hit
+                static const char* const sHitSe[3] = {
                     "SE_DG013_001_1",
                     "SE_DG013_001_2",
                     "SE_DG013_001_3",
                 };
-                atn::SoundHandle se = atn::SE::Play(sUnk80752F18[rand() % 3], mArrows[i].mPosition, 1.0f, 0, -1);
+                atn::SoundHandle se = atn::SE::Play(sHitSe[rand() % 3], mArrows[i].mPosition, 1.0f, 0, -1);
                 if (atn::SoundManager::Order() != 0) {
                     se.SetPitch(atn::SoundManager::Order()->GetRandomPitch(), 0);
                 }

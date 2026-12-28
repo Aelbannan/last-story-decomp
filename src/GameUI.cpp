@@ -318,7 +318,7 @@ void GameUI::LoopExecute() {
 
     if (mSeekShine != 0 && !mSeekShine->IsFreezeTask() && GameTask::Order() != 0 &&
         GameTask::Order()->mScene != 0 && GameTask::Order()->mScene->IsQueriedTask() &&
-        GameTask::Order()->mScene->fn_803CC900() > 0) {
+        GameTask::Order()->mScene->CountSeekTargets() > 0) {
         if (mSeekSoundStep == 0) {
             if (mSeekShine->GetTimer() >= 4.0f) {
                 atn::SE::Play(sSoundNames[4], 0.6f, 0, -1);
@@ -1373,7 +1373,7 @@ void GameUI::UpdateScreen() {
     if (!IsTownClosed()) {
         return;
     }
-    if (MP::Manager2::Instance() != 0 && !MP::Manager2::Instance()->IsUnkA()) {
+    if (MP::Manager2::Instance() != 0 && !MP::Manager2::Instance()->IsPlayRunning()) {
         return;
     }
 
@@ -1439,8 +1439,8 @@ void GameUI::UpdateScreen() {
                 if (mSlashTargets.full()) {
                     break;
                 }
-                if (!enemy->GetStatus()->GetCondition_20() && enemy->IsUnkD() && !enemy->IsUnkJ() &&
-                    enemy->GetShowStatus() && enemy->IsUnkG()) {
+                if (!enemy->GetStatus()->IsDead() && enemy->IsLiving() && !enemy->IsUntargetable() &&
+                    enemy->GetShowStatus() && enemy->IsEnemy()) {
                     atn::Vector3 center = player->GetPosition();
                     center.y += player->GetCollisionRadius();
                     const atn::SimpleVector<CharaTask::DamageSphere>& spheres = enemy->GetDamageSpheres();
@@ -1537,7 +1537,7 @@ void GameUI::UpdateScreen() {
                         mSeekShineOpen->SetTimer(1.0f);
                         if (GameTask::Order() != 0 && GameTask::Order()->GetScene() != 0 &&
                             GameTask::Order()->GetScene()->IsQueriedTask() &&
-                            GameTask::Order()->GetScene()->fn_803CC900() > 0) {
+                            GameTask::Order()->GetScene()->CountSeekTargets() > 0) {
                             mSoundFlags |= 0x10;
                             mSeekSoundStep = 1;
                         }
@@ -1607,7 +1607,7 @@ void GameUI::UpdateScreen() {
                 atn::static_vector<std::pair<atn::Vector3, EnemyTask*>, 5> targets;
                 for (EnemyTask* enemy = EnemyManager::Order()->GetCharaTop(); enemy != 0;
                      enemy = enemy->GetNext()) {
-                    if (enemy->IsUnkD()) {
+                    if (enemy->IsLiving()) {
                         atn::Vector3 target;
                         if (enemy->GetWallSlashTarget(target)) {
                             targets.push_back(std::make_pair(target, enemy));
@@ -1708,7 +1708,7 @@ void GameUI::UpdateScreen() {
             position = head != 0 ? head->GetTranslation() : chara->GetColliCapsule()->GetShape().mEnd;
             position.y += 5.0f;
             screenPosition = atn::RenderManager::Order()->GetScreenPosition(position);
-            if ((!chara->GetStatus()->GetCondition_20() || chara->IsUnkD()) && chara->HasMainArms() &&
+            if ((!chara->GetStatus()->IsDead() || chara->IsLiving()) && chara->HasMainArms() &&
                 SetConfig::GetInstance()->IsPlayerHpBarShow()) {
                 mPlayerHp->MeltTask();
                 mPlayerHp->SetVariablePos("base_point", screenPosition.x, 0);
@@ -1746,7 +1746,7 @@ void GameUI::UpdateScreen() {
                     }
                     continue;
                 }
-                if (chara->GetStatus()->GetCondition_20() && mIconInfos[index].mCurrent >= 0) {
+                if (chara->GetStatus()->IsDead() && mIconInfos[index].mCurrent >= 0) {
                     if (!mIconInfos[index].mAnim[1]->IsFinished()) {
                         mIconInfos[index].mAnim[1]->SetTimerEnd();
                         mIconInfos[index].mCurrent = -1;
@@ -1821,7 +1821,7 @@ void GameUI::UpdateScreen() {
                 float mpRate = status->mBaseParam.mMaxMP > 0 ? status->mMP / status->mBaseParam.mMaxMP : 0.0f;
                 if (enemy->GetBoss()) {
                     int isVisible = 1;
-                    if (enemy->IsFreezeTask() || enemy->GetStatus()->GetCondition_20() || enemy->IsUnkJ() ||
+                    if (enemy->IsFreezeTask() || enemy->GetStatus()->IsDead() || enemy->IsUntargetable() ||
                         enemy->GetAIData()->mBattleMode == 0) {
                         isVisible = 0;
                     }
@@ -2229,9 +2229,9 @@ void GameUI::UpdateScreen() {
                 charas[i] = 0;
             }
             for (EnemyTask* enemy = EnemyManager::Order()->GetCharaTop(); enemy != 0; enemy = enemy->GetNext()) {
-                if (!enemy->GetStatus()->GetCondition_20() && enemy->IsUnkD() && !enemy->IsUnkJ() &&
+                if (!enemy->GetStatus()->IsDead() && enemy->IsLiving() && !enemy->IsUntargetable() &&
                     enemy->GetAIData()->mBattleMode != 0 && enemy->GetShowStatus() && !enemy->GetBoss() &&
-                    !(MP::Manager2::Instance() != 0 && MP::Manager2::Instance()->fn_804EB014(enemy))) {
+                    !(MP::Manager2::Instance() != 0 && MP::Manager2::Instance()->IsOwnSide(enemy))) {
                     enemyDistance = (center - enemy->GetPosition()).GetSquareLength();
                     enemyDistance *= enemy->GetInfoDistanceRate();
                     if (HasEnemyHeal(enemy)) {
@@ -2262,9 +2262,9 @@ void GameUI::UpdateScreen() {
                 }
             }
             for (PlayerTask* chara = PlayerManager::Order()->GetCharaTop(); chara != 0; chara = chara->GetNext()) {
-                if (!chara->GetStatus()->GetCondition_20() && chara->IsUnkD() && chara->IsVisible() &&
+                if (!chara->GetStatus()->IsDead() && chara->IsLiving() && chara->IsVisible() &&
                     chara->GetShowStatus() &&
-                    !(MP::Manager2::Instance() != 0 && MP::Manager2::Instance()->fn_804EB014(chara))) {
+                    !(MP::Manager2::Instance() != 0 && MP::Manager2::Instance()->IsOwnSide(chara))) {
                     playerDistance = (center - chara->GetPosition()).GetSquareLength();
                     playerDistance *= chara->GetInfoDistanceRate();
                     int isVisible = 0;
@@ -2307,7 +2307,7 @@ void GameUI::UpdateScreen() {
                         mHp[i]->SetVariableFloat("leaderOn", 0.0f);
                         mHp[i]->SetVariableFloat("hpRate", charas[i]->GetStatus()->mShownHP /
                                                                (float)charas[i]->GetStatus()->mBaseParam.mMaxHP);
-                        if (charas[i]->IsPlayer() || charas[i]->IsUnkL()) {
+                        if (charas[i]->IsPlayer() || charas[i]->IsFriend()) {
                             mHp[i]->SetVariableFloat("hpColR", 130.0f);
                             mHp[i]->SetVariableFloat("hpColG", 208.0f);
                             mHp[i]->SetVariableFloat("hpColB", 80.0f);
@@ -2343,14 +2343,14 @@ void GameUI::UpdateScreen() {
             atn::Vector3 screenPosition;
             for (PlayerTask* chara = FriendManager::GetInstance()->GetFriendTop(); chara != 0;
                  chara = chara->GetNext()) {
-                if (!chara->IsUnkJ() && chara->GetAiNo() && !chara->IsFreezeTask()) {
+                if (!chara->IsUntargetable() && chara->GetAiNo() && !chara->IsFreezeTask()) {
                     position = chara->GetModel()->GetNodeMatrix("hips")->GetTranslation();
                     position.y += 2.0f;
                     screenPosition = atn::RenderManager::Order()->GetScreenPosition(position);
                     if (0.0f < screenPosition.z && screenPosition.z < 1.0f) {
                         mPointDown[count]->SetVariablePos("base_point", screenPosition.x, 0);
                         mPointDown[count]->SetVariablePos("base_point", screenPosition.y, 1);
-                        if (chara->GetStatus()->GetCondition_20()) {
+                        if (chara->GetStatus()->IsDead()) {
                             mPointDown[count]->MeltTask();
                             mPointDown[count]->SetStep(1.0f);
                             if (mPointDown[count]->IsFinished()) {
@@ -2383,7 +2383,7 @@ void GameUI::UpdateScreen() {
                 for (EnemyTask* enemy = EnemyManager::Order()->GetCharaTop(); enemy != 0;
                      enemy = enemy->GetNext()) {
                     if (MP::Manager2::Instance()->FindPlayerByChara(enemy) &&
-                        MP::Manager2::Instance()->fn_804EB014(enemy) && !enemy->IsUnkJ() && enemy->GetAiNo() &&
+                        MP::Manager2::Instance()->IsOwnSide(enemy) && !enemy->IsUntargetable() && enemy->GetAiNo() &&
                         !enemy->IsFreezeTask()) {
                         position = enemy->GetModel()->GetNodeMatrix("hips")->GetTranslation();
                         position.y += 2.0f;
@@ -2391,7 +2391,7 @@ void GameUI::UpdateScreen() {
                         if (0.0f < screenPosition.z && screenPosition.z < 1.0f) {
                             mPointDown[count]->SetVariablePos("base_point", screenPosition.x, 0);
                             mPointDown[count]->SetVariablePos("base_point", screenPosition.y, 1);
-                            if (enemy->GetStatus()->GetCondition_20()) {
+                            if (enemy->GetStatus()->IsDead()) {
                                 mPointDown[count]->MeltTask();
                                 mPointDown[count]->SetStep(1.0f);
                                 if (mPointDown[count]->IsFinished()) {
@@ -2431,7 +2431,7 @@ void GameUI::UpdateScreen() {
                 ClearCurrentAccessPoint();
             }
         } else {
-            if (mButtonRHelp.mAction == 6 && !IsUnkD8C()) {
+            if (mButtonRHelp.mAction == 6 && !IsNewMap()) {
                 if (mReactionOpen[mButtonRHelp.mReactionIndex]->GetTimer() <= 6.0f) {
                     SetButtonHelp(mReactionOpen[mButtonRHelp.mReactionIndex], 0, &mButtonRHelp, 1);
                 }
@@ -2440,11 +2440,11 @@ void GameUI::UpdateScreen() {
                 }
             }
             if (mButtonRCloseHelp.mAction == 6) {
-                if (!IsUnkD8C()) {
+                if (!IsNewMap()) {
                     if (mReactionOpen[mButtonRCloseHelp.mReactionIndex]->GetTimer() <= 6.0f) {
                         mReactionOpen[mButtonRCloseHelp.mReactionIndex]->SetTimer(7.0f);
                     }
-                    if (!IsUnkD8C()) {
+                    if (!IsNewMap()) {
                         SetButtonHelp(mReactionOpen[mButtonRCloseHelp.mReactionIndex], 0, &mButtonRCloseHelp, 1);
                     }
                 }
@@ -2679,7 +2679,7 @@ void GameUI::UpdateBattleLayouts() {
         CharaTask* target = 0;
         atn::static_vector<AiTarget, 16>& orders = gAIManager->mTargets;
         for (AiTarget* order = orders.begin(); order != orders.end(); order++) {
-            if (order->mType == 0 && order->mChara != 0 && order->mChara->IsUnkD() && gTacView != 0 &&
+            if (order->mType == 0 && order->mChara != 0 && order->mChara->IsLiving() && gTacView != 0 &&
                 gTacView->mIsOpen != 0) {
                 target = order->mChara;
             }
@@ -2693,13 +2693,13 @@ void GameUI::UpdateBattleLayouts() {
             if (TacView::GetInstance()->mLineMode == 1) {
                 for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0;
                      player = player->GetNext()) {
-                    if (player->IsUnkD()) {
+                    if (player->IsLiving()) {
                         CharaTask* other = player->mAIData.mTarget;
                         if (other != 0 && player->mAIData.mUnk114 != 4) {
                             if (target != 0) {
                                 other = target;
                             }
-                            if (other != 0 && other->IsUnkF()) {
+                            if (other != 0 && other->IsNpc()) {
                                 DrawTacViewLine(player, other, index, target != mTacViewTarget);
                                 index++;
                             }
@@ -2708,10 +2708,10 @@ void GameUI::UpdateBattleLayouts() {
                 }
             } else if (TacView::GetInstance()->mLineMode == 0) {
                 for (EnemyTask* enemy = EnemyManager::instance_->GetCharaTop(); enemy != 0; enemy = enemy->GetNext()) {
-                    if (enemy->IsUnkD()) {
+                    if (enemy->IsLiving()) {
                         CharaTask* other = enemy->mAIData.mTarget;
                         if (other != 0 && enemy->mAIData.mUnk114 != 4) {
-                            if (other != 0 && other->IsUnkF()) {
+                            if (other != 0 && other->IsNpc()) {
                                 DrawTacViewLine(enemy, other, index, 0);
                                 index++;
                             }
@@ -2739,7 +2739,7 @@ void GameUI::UpdateBattleLayouts() {
                 int index = 0;
                 for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0;
                      player = player->GetNext()) {
-                    if (!player->IsUnkD()) {
+                    if (!player->IsLiving()) {
                         continue;
                     }
                     atn::Vector3 start = player->GetModel()->GetNodeMatrix("head")->GetTranslation();
@@ -2887,7 +2887,7 @@ void GameUI::UpdateBattleLayouts() {
     mBarrierParams.clear();
 
     int isEnabled = !isEvent;
-    if (MP::Manager2::Instance() != 0 && !MP::Manager2::Instance()->IsUnkA()) {
+    if (MP::Manager2::Instance() != 0 && !MP::Manager2::Instance()->IsPlayRunning()) {
         isEnabled = 0;
     }
     if (!isEnabled) {
@@ -3141,7 +3141,7 @@ void GameUI::UpdateTacViewCursor(int visible, int a) {
                 } else {
                     isMarked = 0;
                 }
-                bool isSelected = TacView::GetInstance()->IsUnk1598();
+                bool isSelected = TacView::GetInstance()->IsAreaSelected();
                 atn::Color color;
                 atn::Color back;
                 if (!isSelected) {
@@ -3267,7 +3267,7 @@ void GameUI::UpdateEnemyNames() {
             mRingScales[i] = 0.0f;
         }
     }
-    if (MP::Manager2::Instance() != 0 && !MP::Manager2::Instance()->IsUnkA()) {
+    if (MP::Manager2::Instance() != 0 && !MP::Manager2::Instance()->IsPlayRunning()) {
         return;
     }
 
@@ -3284,7 +3284,7 @@ void GameUI::UpdateEnemyNames() {
         if (isVisible) {
             int count = 0;
             for (EnemyTask* enemy = EnemyManager::instance_->GetCharaTop(); enemy != 0; enemy = enemy->GetNext()) {
-                if (enemy->IsFreezeTask() || enemy->IsUnkJ() || enemy->IsUnkI() || !enemy->IsVisible() ||
+                if (enemy->IsFreezeTask() || enemy->IsUntargetable() || enemy->IsDead() || !enemy->IsVisible() ||
                     enemy->mAiNo == 0) {
                     continue;
                 }
@@ -3300,7 +3300,7 @@ void GameUI::UpdateEnemyNames() {
         if (count >= 32) {
             break;
         }
-        if (enemy->IsFreezeTask() || enemy->IsUnkJ() || enemy->IsUnkI() || !enemy->IsVisible()) {
+        if (enemy->IsFreezeTask() || enemy->IsUntargetable() || enemy->IsDead() || !enemy->IsVisible()) {
             continue;
         }
         mOverlookCharas[count++] = enemy;
@@ -3887,12 +3887,12 @@ void GameUI::GetSkillAreaColors(const SkillEffect* effect, atn::Color* color, at
 
     const db::SkillBase* skill = effect->GetSkill();
     if (effect->mOwner->mType == CharaTask::TYPE_ENEMY) {
-        if (!IsSkillType5(skill)) {
+        if (!IsRecoverCircle(skill)) {
             return;
         }
         *back = mEnHealB;
         *color = mEnHealF;
-    } else if (IsSkillType5(skill)) {
+    } else if (IsRecoverCircle(skill)) {
         *back = mFrHealB;
         *color = atn::Color(1.0f, 1.0f, 1.0f, 1.0f);
     } else if (skill->mAttributes[0] > 0.0f) {
@@ -3916,7 +3916,7 @@ void GameUI::GetSkillAreaColors(const SkillEffect* effect, atn::Color* color, at
 atn::Color GameUI::GetSkillAreaColor(const SkillEffect* effect) {
     if (effect != 0 && effect->mOwner != 0 && effect->mOwner->mType != CharaTask::TYPE_ENEMY) {
         const db::SkillBase* skill = effect->GetSkill();
-        if (IsSkillType5(skill)) {
+        if (IsRecoverCircle(skill)) {
             return atn::Color(220.0f / 255.0f, 220.0f / 255.0f, 200.0f / 255.0f, 1.0f);
         }
         if (skill->mAttributes[0] > 0.0f) {
@@ -3966,7 +3966,7 @@ const wchar_t* GameUI::GetSkillAreaText(const SkillEffect* effect) {
         case 20217:
             return gGameTextList->GetText(301);
         default:
-            if (IsSkillType5(skill)) {
+            if (IsRecoverCircle(skill)) {
                 return gGameTextList->GetText(296);
             }
             break;
@@ -4001,7 +4001,7 @@ void GameUI::UpdateFriends(int) {
         if (chara->IsFreezeTask() && chara->mCtrlMode != CharaTask::CONTROL_MODE_EVENT) {
             continue;
         }
-        if (chara->IsUnkJ() || chara->mAiNo == 0) {
+        if (chara->IsUntargetable() || chara->mAiNo == 0) {
             continue;
         }
         if (0 < chara->mIdTable->mFaceNo && chara->mIdTable->mFaceNo <= 26) {
@@ -4206,7 +4206,7 @@ void GameUI::SetPlayerInfo(CharaTask* chara, PlayerInfo* info, int index) {
                 info->mHpmp->SetVariableColor("flashColor", 0.0f, 255.0f, 0.0f);
             }
         }
-        if (chara->IsUnkI()) {
+        if (chara->IsDead()) {
             info->mHpmp->SetVariableColor("faceColor", 0xFFC83C14u);
         } else {
             info->mHpmp->SetVariableColor("faceColor", 0xFFFFFFFFu);
@@ -4298,7 +4298,7 @@ void GameUI::SetPlayerInfo(CharaTask* chara, PlayerInfo* info, int index) {
 
     if (info->mIconHelpLoop != 0) {
         info->mIconHelpLoop->SetVariableRect("base_pos", rect);
-        if (chara->IsUnkI()) {
+        if (chara->IsDead()) {
             info->mIconHelpLoop->MeltTask();
             info->mIconHelpLoop->SetStep(1.0f);
         }
@@ -4387,7 +4387,7 @@ void GameUI::DrawSkillCount(CharaTask* chara) {
         chara->DrawCountDownUI(this);
         return;
     }
-    if (!chara->IsUnkD()) {
+    if (!chara->IsLiving()) {
         return;
     }
     if (chara->GetType() != CharaTask::TYPE_PLAYER && chara->mAIData.mBattleMode == 0) {
@@ -4401,7 +4401,7 @@ void GameUI::DrawSkillCount(CharaTask* chara) {
         return;
     }
 
-    if (chara->IsUnkE()) {
+    if (chara->IsChanting()) {
         const db::Skill* skill = chara->mSkill;
         if (skill != 0) {
             int hasFlag = (skill->mFlags >> 5) & 1;
@@ -5075,7 +5075,7 @@ void GameUI::ShowNewMap(int show, int) {
     }
 }
 
-void GameUI::fn_803E4434(int show, int) {
+void GameUI::ShowNewMapFlash(int show, int) {
     if (show != 0) {
         mNewMapType = 2;
         mIsNewMapShown = 0;
@@ -5172,7 +5172,7 @@ void GameUI::ClearAll() {
         ShowNewMap(0, -1);
     }
     if (mNewMapType == 2) {
-        fn_803E4434(0, -1);
+        ShowNewMapFlash(0, -1);
     }
 }
 
@@ -5214,7 +5214,7 @@ void GameUI::SortEnemies(atn::static_vector<CharaSortParam, 32>* list, bool (*fi
     }
     list->clear();
     for (EnemyTask* enemy = EnemyManager::instance_->GetCharaTop(); enemy != 0; enemy = enemy->GetNext()) {
-        if (!enemy->IsUnkD() || enemy->IsUnkJ() || enemy->mAIData.mBattleMode == 0 || enemy->mShowStatus != 1) {
+        if (!enemy->IsLiving() || enemy->IsUntargetable() || enemy->mAIData.mBattleMode == 0 || enemy->mShowStatus != 1) {
             continue;
         }
         float distance = (position - enemy->mPosition).GetSquareLength();

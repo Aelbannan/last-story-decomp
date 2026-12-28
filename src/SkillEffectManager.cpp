@@ -19,19 +19,19 @@
 #include <string.h>
 #include "std/pair.h"
 
-static const char* const sUnk808881C0 = "effect/ef_sc001a.efp";
-static const char* const sUnk808881C4 = "effect/ef_sc021a.efp";
-static const char* const sUnk808881C8 = "effect/ef_sc006a.efp";
-static const char* const sUnk808881CC = "effect/ef_sc028a.efp";
-static const char* const sUnk808881D0 = "effect/ef_sc020a.efp";
-static const char* const sUnk808881D4 = "effect/ef_sc034.efp";
-static const char* const sUnk808881D8 = "effect/ef_sc016a.efp";
-static const char* const sUnk808881DC = "ef_mw003f_01.eff";
-static const char* const sUnk808881E0 = "/effect/ef_ui002a.efp";
-static const char* const sUnk808881E4 = "/effect/ef_sc033d.efp";
-static const char* const sUnk808881E8 = "/effect/ef_ms003e.efp";
-static const char* const sUnk808881EC = "/effect/ef_sp013c.efp";
-static const char* const sUnk808881F0 = "/effect/ef_mw003e.efp";
+static const char* const sSc001aEfpFile = "effect/ef_sc001a.efp";  // 0x808881C0, name descriptive: file of mSc001aEfp
+static const char* const sSc021aEfpFile = "effect/ef_sc021a.efp";  // 0x808881C4, name descriptive: file of mSc021aEfp
+static const char* const sSc006aEfpFile = "effect/ef_sc006a.efp";  // 0x808881C8, name descriptive: file of mSc006aEfp
+static const char* const sSc028aEfpFile = "effect/ef_sc028a.efp";  // 0x808881CC, name descriptive: file of mSc028aEfp
+static const char* const sSc020aEfpFile = "effect/ef_sc020a.efp";  // 0x808881D0, name descriptive: file of mSc020aEfp
+static const char* const sSc034EfpFile = "effect/ef_sc034.efp";  // 0x808881D4, name descriptive: file of mSc034Efp
+static const char* const sSc016aEfpFile = "effect/ef_sc016a.efp";  // 0x808881D8, name descriptive: file of mSc016aEfp
+static const char* const sMw003fEffFile = "ef_mw003f_01.eff";  // 0x808881DC, name descriptive: file of mMw003fEff
+static const char* const sUi002aEfpFile = "/effect/ef_ui002a.efp";  // 0x808881E0, name descriptive: file of mUi002aEfp
+static const char* const sSc033dEfpFile = "/effect/ef_sc033d.efp";  // 0x808881E4, name descriptive: file of mSc033dEfp
+static const char* const sMs003eEfpFile = "/effect/ef_ms003e.efp";  // 0x808881E8, name descriptive: file of mMs003eEfp
+static const char* const sSp013cEfpFile = "/effect/ef_sp013c.efp";  // 0x808881EC, name descriptive: file of mSp013cEfp
+static const char* const sMw003eEfpFile = "/effect/ef_mw003e.efp";  // 0x808881F0, name descriptive: file of mMw003eEfp
 
 namespace {
 
@@ -87,23 +87,23 @@ bool SkillEffectManager::Query() {
 void SkillEffectManager::LoadRequest() {
     if (mLoaded == 0) {
         mLoaded = 1;
-        mSc001aEfp.LoadRequest(sUnk808881C0);
-        mSc021aEfp.LoadRequest(sUnk808881C4);
-        mSc006aEfp.LoadRequest(sUnk808881C8);
-        mSc028aEfp.LoadRequest(sUnk808881CC);
-        mSc020aEfp.LoadRequest(sUnk808881D0);
-        mSc034Efp.LoadRequest(sUnk808881D4);
-        mSc016aEfp.LoadRequest(sUnk808881D8);
-        mMw003fEff.LoadRequest(sUnk808881DC);
-        mUi002aEfp.LoadRequest(sUnk808881E0);
+        mSc001aEfp.LoadRequest(sSc001aEfpFile);
+        mSc021aEfp.LoadRequest(sSc021aEfpFile);
+        mSc006aEfp.LoadRequest(sSc006aEfpFile);
+        mSc028aEfp.LoadRequest(sSc028aEfpFile);
+        mSc020aEfp.LoadRequest(sSc020aEfpFile);
+        mSc034Efp.LoadRequest(sSc034EfpFile);
+        mSc016aEfp.LoadRequest(sSc016aEfpFile);
+        mMw003fEff.LoadRequest(sMw003fEffFile);
+        mUi002aEfp.LoadRequest(sUi002aEfpFile);
         mWe017Eff.LoadRequest("data/efp/ef_we017_01.eff");
         mWe029Eff.LoadRequest("data/efp/ef_we029_01.eff");
         mWe027Eff.LoadRequest("data/efp/ef_we027_01.eff");
         mWe028Eff.LoadRequest("data/efp/ef_we028_01.eff");
-        mSc033dEfp.LoadRequest(sUnk808881E4);
-        mMs003eEfp.LoadRequest(sUnk808881E8);
-        mSp013cEfp.LoadRequest(sUnk808881EC);
-        mMw003eEfp.LoadRequest(sUnk808881F0);
+        mSc033dEfp.LoadRequest(sSc033dEfpFile);
+        mMs003eEfp.LoadRequest(sMs003eEfpFile);
+        mSp013cEfp.LoadRequest(sSp013cEfpFile);
+        mMw003eEfp.LoadRequest(sMw003eEfpFile);
     }
 }
 
@@ -155,7 +155,7 @@ inline int SkillEffectManager::CountType4(const CharaTask* player) {
     int count = 0;
     for (int j = 0; j < 32; j++) {
         if (mEffects[j].mOwner != 0 && mEffects[j].mOwner->IsSameSide(player, 1)) {
-            if (mEffects[j].mSkill != 0 && IsSkillType4(mEffects[j].GetSkill())) {
+            if (mEffects[j].mSkill != 0 && IsMagicCircle(mEffects[j].GetSkill())) {
                 count++;
             }
         }
@@ -207,7 +207,7 @@ SkillEffect* SkillEffectManager::Play(const db::SkillBase* skill, CharaTask* own
         SkillEffect* effect = FindFree();
         if (effect != 0) {
             effect->Start(skill, owner, target, position, rotation, scale, callback);
-            if (gManager2 != 0 && IsSkillType5(skill)) {
+            if (gManager2 != 0 && IsRecoverCircle(skill)) {
                 effect->PlayEff(&mMw003fEff);
             }
         }
@@ -255,7 +255,7 @@ void SkillEffectManager::DiffuseCircles(const db::SkillBase* skill, CharaTask* o
                         if ((skill->mFlags & 0x20) != 0x20 && nextSkill->mBaseSkillId > 0) {
                             nextSkill = db::GetSkill(nextSkill->mBaseSkillId);
                         }
-                        if (IsHealMagic(nextSkill) || fn_8021A918(nextSkill)) {
+                        if (IsHealMagic(nextSkill) || IsSupportMagic(nextSkill)) {
                             list2.push_back(std::make_pair(nextSkill, gManager2 == 0 ? effect->mOwner : owner));
                         } else {
                             list1.push_back(std::make_pair(nextSkill, gManager2 == 0 ? effect->mOwner : owner));
@@ -316,7 +316,7 @@ void SkillEffectManager::DiffuseCircles(const db::SkillBase* skill, CharaTask* o
 
 // 0x8059C088
 void SkillEffectManager::BufferSkills(CharaTask* chara) {
-    if (chara->IsFreezeTask() || chara->IsUnkI()) {
+    if (chara->IsFreezeTask() || chara->IsDead()) {
         chara->ClearBufferedSkills();
         return;
     }
@@ -334,14 +334,14 @@ void SkillEffectManager::BufferSkills(CharaTask* chara) {
             continue;
         }
         if (effect->IsInside(chara, 1)) {
-            if (IsSkillType4(effect->mSkill)) {
+            if (IsMagicCircle(effect->mSkill)) {
                 if (chara->mBoss == 1 && !chara->mUnk12AA_80) {
                     continue;
                 }
                 if (chara->mUnk12A5_20 == 1) {
                     continue;
                 }
-                if (chara->IsUnkI()) {
+                if (chara->IsDead()) {
                     continue;
                 }
                 if (chara->mTransparent) {
@@ -356,7 +356,7 @@ void SkillEffectManager::BufferSkills(CharaTask* chara) {
                 continue;
             }
             chara->AddBufferedSkillOfEffect(effect, 0);
-        } else if (IsSkillType4(effect->mSkill) && effect->IsInside(chara, 0)) {
+        } else if (IsMagicCircle(effect->mSkill) && effect->IsInside(chara, 0)) {
             const db::Skill* skill = effect->mSkill;
             if (skill->mAttributes[0] > 0.0f || skill->mAttributes[1] > 0.0f || skill->mAttributes[4] > 0.0f ||
                 skill->mAttributes[3] > 0.0f) {
@@ -575,7 +575,7 @@ void SkillEffectManager::PlayHealCircleEff() {
         SkillEffect* effect = SkillEffectManager::instance_->GetEffect(i);
         if (effect != 0 && effect->IsActive() &&
             (effect->mOwner->mType == CharaTask::TYPE_FRIEND || effect->mOwner->mType == CharaTask::TYPE_PLAYER) &&
-            IsSkillType5(!effect->IsSkillChanged() ? effect->mSkill : &effect->mChangedSkill)) {
+            IsRecoverCircle(!effect->IsSkillChanged() ? effect->mSkill : &effect->mChangedSkill)) {
             effect->PlayEff(&mMw003fEff);
         }
     }
@@ -601,7 +601,7 @@ int SkillEffectManager::CountHealCircles(const CharaTask* chara) const {
                 if (mEffects[i].IsSkillChanged()) {
                     skill = mEffects[i].GetChangedSkill();
                 }
-                if (IsSkillType5(skill)) {
+                if (IsRecoverCircle(skill)) {
                     count++;
                 }
             }
@@ -627,7 +627,7 @@ void SkillEffectManager::TakeEnemyCircles(CharaTask* chara) {
             continue;
         }
         const db::Skill* skill = effect->mSkill;
-        if (IsSkillType4(skill) && !skill->mCondition.Check(CharaStatus::COND_POISON) &&
+        if (IsMagicCircle(skill) && !skill->mCondition.Check(CharaStatus::COND_POISON) &&
             !skill->mCondition.Check(CharaStatus::COND_WEAK_POISON) &&
             !skill->mCondition.Check(CharaStatus::COND_STONE)) {
             atn::Vector3 pos = chara->mPosition;
@@ -646,13 +646,13 @@ void SkillEffectManager::TakeEnemyCircles(CharaTask* chara) {
                 atn::eff::nbEffGroup(0, 0);
                 atn::EffectManager::instance_->PlayEfp(mMs003eEfp, effect->mPosition, effect->mRotation, scale);
                 atn::eff::nbEffGroup(effect, effect->mSkill->mId);
-                if (IsSkillType4(skill)) {
+                if (IsMagicCircle(skill)) {
                     atn::EffectManager::instance_->PlayEfp(mMw003eEfp, effect->mPosition, effect->mRotation, scale, color);
                 } else {
                     atn::EffectManager::instance_->PlayEfp(mSp013cEfp, effect->mPosition, effect->mRotation, scale, color);
                 }
             }
-        } else if (IsSkillType4(skill) || IsSkillType5(skill)) {
+        } else if (IsMagicCircle(skill) || IsRecoverCircle(skill)) {
             effect->mIsSkillChanged = 1;
             effect->mFrame = 0;
             effect->mOwner = chara;
@@ -663,7 +663,7 @@ void SkillEffectManager::TakeEnemyCircles(CharaTask* chara) {
             atn::eff::nbEffGroup(0, 0);
             atn::EffectManager::instance_->PlayEfp(mMs003eEfp, effect->mPosition, effect->mRotation, scale);
             atn::eff::nbEffGroup(effect, effect->mSkill->mId);
-            if (IsSkillType4(skill)) {
+            if (IsMagicCircle(skill)) {
                 atn::EffectManager::instance_->PlayEfp(mMw003eEfp, effect->mPosition, effect->mRotation, scale, color);
             } else {
                 atn::EffectManager::instance_->PlayEfp(mSp013cEfp, effect->mPosition, effect->mRotation, scale, color);

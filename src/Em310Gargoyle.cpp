@@ -305,7 +305,7 @@ void Em310Gargoyle::Damaged(AttackInfo& info, int a) {
 }
 
 void Em310Gargoyle::DamagedSub(AttackInfo& info) {
-    if (IsUnkI()) {
+    if (IsDead()) {
         if (!mIsShotDown) {
             mIsShotDown = true;
             GameTask::instance_->SetLocalFlag(207, 1);
@@ -479,7 +479,7 @@ void Em310Gargoyle::UpdateFlyRound() {
             // Fewer riders get down when many other enemies fight.
             int count = -3;
             for (EnemyTask* enemy = EnemyManager::Order()->GetCharaTop(); enemy != 0; enemy = enemy->GetNext()) {
-                if (enemy->IsUnkD() && enemy->GetAIData()->mBattleMode) {
+                if (enemy->IsLiving() && enemy->GetAIData()->mBattleMode) {
                     count++;
                 }
             }
@@ -594,8 +594,8 @@ void Em310Gargoyle::StartFlyRound(int start) {
     }
     int riders = 1;
     if (mRiders[1] != 0 && mRiders[2] != 0 &&
-        !((mRiders[1]->IsFreezeTask() || mRiders[1]->IsUnkI()) &&
-          (mRiders[2]->IsFreezeTask() || mRiders[2]->IsUnkI()))) {
+        !((mRiders[1]->IsFreezeTask() || mRiders[1]->IsDead()) &&
+          (mRiders[2]->IsFreezeTask() || mRiders[2]->IsDead()))) {
         riders = 0;
     }
     GameTask::instance_->SetLocalFlag(mBattleParam.mRiderCountFlag, riders);

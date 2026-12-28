@@ -627,7 +627,7 @@ void Config::InitMindows() {
     config->AddBool("LoadTownSubScript", &mLoadTownSubScript, 0, 0);
 }
 
-void Config::fn_80187C44(const char*) {
+void Config::ReadConfig(const char*) {
     mUnk1B0 = 0;
     mStartSequence = "Strap";
     mDrawErrorMessage = 0;

@@ -135,7 +135,7 @@ public:
     int GetEffectColorItemId(int no) const;        // 0x8044493C, name descriptive: the same with 0x8020BD78
     int GetInvisibleItemId(int no) const;          // 0x80444A50, name descriptive: the same with 0x8020BDAC
     // Inlined in 0x801D19F0; the name is descriptive.
-    int GetUnk80444A50Num(int no) { return GetItemNum(GetInvisibleItemId(no)); }
+    int GetInvisibleItemNum(int no) { return GetItemNum(GetInvisibleItemId(no)); }  // name descriptive
     int GetIconCell(int id) const;                 // 0x80444B64, name descriptive: cell of the item in the icon texture
     int GetIconCell(const db::Item* item) const;   // 0x80444BE8, name descriptive: the same
     int GetUnknownIconCell() const;                // 0x80444C48, name descriptive: cell of an unknown item

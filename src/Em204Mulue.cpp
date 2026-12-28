@@ -828,7 +828,7 @@ void Em204Mulue::UpdateCatch() {
         CharaTask* target = 0;
         float minimum = 1.0e16f;
         for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
-            if (!player->IsUnkD()) {
+            if (!player->IsLiving()) {
                 continue;
             }
             atn::Vector3 difference = player->mPosition - mPosition;
@@ -989,7 +989,7 @@ void Em204Mulue::ShootStings(int aimed, int arg) {
     if (aimed) {
         atn::SE::Play("SE_EM204_014", mPosition, 1.0f, 0, -1);
         for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
-            if (!player->IsUnkD() || (arg != 0 && player->mType == TYPE_FRIEND)) {
+            if (!player->IsLiving() || (arg != 0 && player->mType == TYPE_FRIEND)) {
                 continue;
             }
             atn::Vector3 playerPosition = player->GetModel()->GetNodeMatrix("hips")->GetTranslation();

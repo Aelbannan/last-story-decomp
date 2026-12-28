@@ -172,8 +172,8 @@ void AutomaticDoor::LoopExecute() {
     if (mHasReflectPlane != 0 && mReflectPlaneNode != -1) {
         atn::Scene* scene = atn::RenderManager::Order()->FindScene(mModel.GetBoundSphere());
         if (scene != 0) {
-            static int sUnk8087DF50 = 1;
-            if (sUnk8087DF50 != 0) {
+            static int sEnableReflect = 1;  // 0x8087DF50, name descriptive: switch of the reflection, always 1
+            if (sEnableReflect != 0) {
                 atn::Plane2 plane;
                 plane.mNormal = mReflectPlaneNormal;
                 plane.mDistance = mReflectPlaneDistance;

@@ -26,7 +26,7 @@ static const EffFile* sFile;      // 0x8087F360
 static const void* sKey;          // 0x8087F364
 static int sSkipSteps;            // 0x8087F368, steps that a new emitter does at once
 static int sSkipStepsBase;        // 0x8087F36C
-static unsigned int sUnk2C;       // 0x8087F370, for Emitter::mInfoId
+static unsigned int sCurrentInfoId;       // 0x8087F370, name descriptive, for Emitter::mInfoId
 
 static float sStep = 1.0f;        // 0x8087DBE0, frames of the current step
 static int sFullStep = 1;         // 0x8087DBE4, 0 while the step does not complete a frame
@@ -74,7 +74,7 @@ inline Vector3 Multiply(const Vector3& a, const Vector3& b) {
 }
 
 inline void SetMatrix(Matrix3x4& matrix, const Vector3& position, const Vector3& rotation) {
-    matrix = EulerMatrixYXZ(rotation).fn_8008CD50(TransMatrix(position));
+    matrix = EulerMatrixYXZ(rotation).GetPreMultiplied(TransMatrix(position));
 }
 
 // Limits all parts of a color to 0 to 1.
@@ -898,7 +898,7 @@ int NB_EFF_DIRECTOR::Play(const EffectSub* sub, int index, unsigned int type, co
         emitter->mFile = sFile;
         emitter->mKey = sKey;
         emitter->mGroup = sGroup;
-        emitter->mInfoId = sUnk2C;
+        emitter->mInfoId = sCurrentInfoId;
         emitter->mId = sLastId;
         emitter->mKind = mKind;
         emitter->mDrawGroup = mDrawGroup;
@@ -930,7 +930,7 @@ int NB_EFF_DIRECTOR::Play(const EffectSub* sub, int index, unsigned int type, co
                     mEfps[j].Start(this, firstEmitter, i);
                     mEfps[j].mFile = sFile;
                     mEfps[j].SetKey(sKey, sGroup);
-                    mEfps[j].mInfoId = sUnk2C;
+                    mEfps[j].mInfoId = sCurrentInfoId;
                     break;
                 }
             }
@@ -1252,7 +1252,7 @@ void ApplyOrbit(NB_PTCL* particle) {
         if (0.0f != particle->mOrbitRotation.x || 0.0f != particle->mOrbitRotation.y || 0.0f != particle->mOrbitRotation.z) {
             if (0.0f != particle->mOrbitRotation.x || 0.0f != particle->mOrbitRotation.y) {
                 if (0.0f != particle->mOrbitRotation.x) {
-                    matrix = RotMatrix('x', particle->mOrbitRotation.x).fn_8008CD50(RotMatrix('y', particle->mOrbitRotation.y));
+                    matrix = RotMatrix('x', particle->mOrbitRotation.x).GetPreMultiplied(RotMatrix('y', particle->mOrbitRotation.y));
                 } else {
                     matrix = RotMatrix('y', particle->mOrbitRotation.y);
                 }
@@ -2077,12 +2077,12 @@ void InitRandom(NB_PTCL* particle, const EffectParam* param) {
 
 // 0x802346AC
 void SetEffectId(unsigned int id) {
-    sUnk2C = id;
+    sCurrentInfoId = id;
 }
 
 // 0x802346B4
 unsigned int GetEffectId() {
-    return sUnk2C;
+    return sCurrentInfoId;
 }
 
 // 0x802346BC: is there an effect with the given upper half of Emitter::mInfoId.

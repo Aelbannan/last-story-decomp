@@ -203,7 +203,7 @@ int ControlCharge::Execute() {
             if (mHasGoal == 0) {
                 if (skill->mId == 6024 || skill->mId == 6033) {
                     AiTarget* aiTarget = gAIManager->FindTarget(mOwner, skill);
-                    if (aiTarget != 0 && aiTarget->mType == 0 && aiTarget->mChara != 0 && aiTarget->mChara->IsUnkD()) {
+                    if (aiTarget != 0 && aiTarget->mType == 0 && aiTarget->mChara != 0 && aiTarget->mChara->IsLiving()) {
                         target = aiTarget->mChara;
                     }
                     mCursorPosition = target->GetKagenuiTargetPosition(mOwner);

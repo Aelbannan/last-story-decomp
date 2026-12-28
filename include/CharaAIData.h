@@ -32,8 +32,8 @@ struct CharaPickData {
 
     void SetState(BattleCharaTask* chara, int state);  // 0x8011CD84, name descriptive: starts a state
     unsigned int GetFlags() const { return mFlags; }  // inlined in 0x8011CD84; the name is descriptive
-    int fn_8013A144() const { return mFlags & 1; }  // weak function in the game, name unknown
-    bool IsUnkFlag2() const { return (mFlags & 2) == 2; }  // inline in 0x80548E74, name descriptive
+    int IsSlowWalk() const { return mFlags & 1; }  // weak function in the game, name descriptive
+    bool IsSafe() const { return (mFlags & 2) == 2; }  // inline in 0x80548E74, name descriptive
     bool HasState() const;     // 0x8011D1FC, name descriptive
     bool fn_8011D21C() const;  // is it in state 1, or in none
 

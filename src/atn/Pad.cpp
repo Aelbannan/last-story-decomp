@@ -6,7 +6,8 @@
 namespace atn {
 
 // Channels of the ports.
-static const WiiPad::Channel sUnk80732898[] = {
+// 0x80732898, name descriptive: channel of WiiPad by Port
+static const WiiPad::Channel sChannels[] = {
     WiiPad::CHANNEL_0,
     WiiPad::CHANNEL_1,
     WiiPad::CHANNEL_2,
@@ -14,14 +15,15 @@ static const WiiPad::Channel sUnk80732898[] = {
 };
 
 // WiiPad numbers of the keys.
-static const int sUnk807328A8[] = {
+// 0x807328A8, name descriptive: key of WiiPad by Key
+static const int sKeys[] = {
     3,  2,  0,  1,  11, 10, 14, 4,  12, 13, 16, 17, 9,  8,  4,  12, 15,
     15, 24, 24, 24, 24, 24, 20, 21, 22, 23, 24, 24, 24, 24, 18, 19, 0,
 };
 
 // WiiPad axes of the sticks: with the nunchuk, then with the classic controller.
-static const int sUnk80732930[] = {0, 1, 0, 1, 4, 5, 6, 7, 8, 9};
-static const int sUnk80732958[] = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9};
+static const int sNunchukSticks[] = {0, 1, 0, 1, 4, 5, 6, 7, 8, 9};  // 0x80732930, name descriptive
+static const int sClassicSticks[] = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9};  // 0x80732958, name descriptive
 
 Pad* Pad::instance_;
 
@@ -37,28 +39,28 @@ void Pad::Update() {
 }
 
 int Pad::Press(Port port, Key key) const {
-    return WiiPad::instance_->IsPress(sUnk80732898[port], sUnk807328A8[key]);
+    return WiiPad::instance_->IsPress(sChannels[port], sKeys[key]);
 }
 
 int Pad::Release(Port port, Key key) const {
-    return WiiPad::instance_->IsRelease(sUnk80732898[port], sUnk807328A8[key]);
+    return WiiPad::instance_->IsRelease(sChannels[port], sKeys[key]);
 }
 
 int Pad::Repeat(Port port, Key key) const {
-    return WiiPad::instance_->Repeat(sUnk80732898[port], sUnk807328A8[key]);
+    return WiiPad::instance_->Repeat(sChannels[port], sKeys[key]);
 }
 
 int Pad::On(Port port, Key key) const {
-    return WiiPad::instance_->On(sUnk80732898[port], sUnk807328A8[key]);
+    return WiiPad::instance_->On(sChannels[port], sKeys[key]);
 }
 
 int Pad::Off(Port port, Key key) const {
-    return !WiiPad::instance_->On(sUnk80732898[port], sUnk807328A8[key]);
+    return !WiiPad::instance_->On(sChannels[port], sKeys[key]);
 }
 
 float Pad::GetPressure(Port port, Key key) const {
     float value = 0.0f;
-    value += WiiPad::instance_->GetPressure(sUnk80732898[port], sUnk807328A8[key]);
+    value += WiiPad::instance_->GetPressure(sChannels[port], sKeys[key]);
     return value;
 }
 
@@ -68,26 +70,26 @@ float Pad::Analog(Port port, AnalogStick stick, int axis) const {
         case ANALOG_STICK_0:
         case ANALOG_STICK_1:
             if (IsClassicController(port) == 1) {
-                value += WiiPad::instance_->Analog(sUnk80732898[port], sUnk80732958[stick]);
-            } else if (!axis || !WiiPad::instance_->On(sUnk80732898[port], WiiPad::KEY_FS_Z)) {
-                value += WiiPad::instance_->Analog(sUnk80732898[port], sUnk80732930[stick]);
+                value += WiiPad::instance_->Analog(sChannels[port], sClassicSticks[stick]);
+            } else if (!axis || !WiiPad::instance_->On(sChannels[port], WiiPad::KEY_FS_Z)) {
+                value += WiiPad::instance_->Analog(sChannels[port], sNunchukSticks[stick]);
             }
             break;
         case ANALOG_STICK_2:
         case ANALOG_STICK_3:
             if (IsClassicController(port) == 1) {
-                value += WiiPad::instance_->Analog(sUnk80732898[port], sUnk80732958[stick]);
-            } else if (axis && WiiPad::instance_->On(sUnk80732898[port], WiiPad::KEY_FS_Z)) {
-                value += WiiPad::instance_->Analog(sUnk80732898[port], sUnk80732930[stick]);
+                value += WiiPad::instance_->Analog(sChannels[port], sClassicSticks[stick]);
+            } else if (axis && WiiPad::instance_->On(sChannels[port], WiiPad::KEY_FS_Z)) {
+                value += WiiPad::instance_->Analog(sChannels[port], sNunchukSticks[stick]);
             }
             break;
         case ANALOG_STICK_4:
         case ANALOG_STICK_5:
         case ANALOG_STICK_6:
-            value += WiiPad::instance_->Analog(sUnk80732898[port], sUnk80732930[stick]);
+            value += WiiPad::instance_->Analog(sChannels[port], sNunchukSticks[stick]);
             break;
         default:
-            value += WiiPad::instance_->Analog(sUnk80732898[port], sUnk80732930[stick]);
+            value += WiiPad::instance_->Analog(sChannels[port], sNunchukSticks[stick]);
             break;
     }
     return value;
@@ -95,18 +97,18 @@ float Pad::Analog(Port port, AnalogStick stick, int axis) const {
 
 int Pad::IsAnalogMoved(Port port, AnalogStick stick, float value) const {
     int result = 0;
-    if (WiiPad::instance_->IsAnalogMoved(sUnk80732898[port], sUnk80732930[stick], value)) {
+    if (WiiPad::instance_->IsAnalogMoved(sChannels[port], sNunchukSticks[stick], value)) {
         result = 1;
     }
     return result;
 }
 
 unsigned int Pad::IsClassicController(Port port) const {
-    return WiiPad::instance_->IsClassic(sUnk80732898[port]);
+    return WiiPad::instance_->IsClassic(sChannels[port]);
 }
 
 int Pad::IsOldVersionClassicController(Port port) const {
-    return WiiPad::instance_->IsUnk2(sUnk80732898[port]);
+    return WiiPad::instance_->IsOldVersionClassic(sChannels[port]);
 }
 
 int Pad::IsAnyKeyOn(Port port, int a) const {
@@ -118,16 +120,16 @@ int Pad::IsAnyKeyOn(Port port, int a) const {
             return 1;
         }
     }
-    if (WiiPad::instance_->IsPress(sUnk80732898[port], WiiPad::KEY_18)) {
+    if (WiiPad::instance_->IsPress(sChannels[port], WiiPad::KEY_18)) {
         return 1;
     }
-    return WiiPad::instance_->IsPress(sUnk80732898[port], WiiPad::KEY_19) != 0;
+    return WiiPad::instance_->IsPress(sChannels[port], WiiPad::KEY_19) != 0;
 }
 
 int Pad::IsAnyStickOn(Port port) const {
     for (int stick = 0; stick < 4; stick++) {
         float value = 0.0f;
-        value += WiiPad::instance_->Analog(sUnk80732898[port], sUnk80732930[stick]);
+        value += WiiPad::instance_->Analog(sChannels[port], sNunchukSticks[stick]);
         if (value > 0.1f) {
             return 1;
         }
@@ -137,7 +139,7 @@ int Pad::IsAnyStickOn(Port port) const {
 
 int Pad::IsAnyStickMoved(Port port) const {
     for (int stick = 0; stick < 4; stick++) {
-        if (WiiPad::instance_->IsAnalogMoved(sUnk80732898[port], sUnk80732930[stick], 1.0f)) {
+        if (WiiPad::instance_->IsAnalogMoved(sChannels[port], sNunchukSticks[stick], 1.0f)) {
             return 1;
         }
     }

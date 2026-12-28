@@ -319,11 +319,11 @@ void CharaAIData::StartReturnToSetPoint(CharaTask* chara, float distance) {
         return;
     }
     const atn::SimpleArray<gs::NpcSetPoint>* points = 0;
-    if (chara->IsUnkF()) {
+    if (chara->IsNpc()) {
         points = &scene->mNpcSetPointList;
-    } else if (chara->IsUnkG()) {
+    } else if (chara->IsEnemy()) {
         points = &scene->mEnemySetPointList;
-    } else if (chara->IsUnkL()) {
+    } else if (chara->IsFriend()) {
         points = &scene->mFriendSetPointList;
     }
     if (points == 0) {

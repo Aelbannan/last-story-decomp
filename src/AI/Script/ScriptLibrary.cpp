@@ -86,7 +86,7 @@ void ListAllies(CharaTask** list) {
     const BattleTask::HateStruct* hate = BattleTask::instance_->mHate;
     for (int i = 0; i < BattleTask::instance_->mCharaNum; i++) {
         CharaTask* chara = hate[i].mChara;
-        if (chara != 0 && chara->IsUnkA() && self->IsSameSide(chara, 1)) {
+        if (chara != 0 && chara->IsRunning() && self->IsSameSide(chara, 1)) {
             if (self->mAIData.mAreaID > 0 && chara->mAIData.mAreaID > 0 &&
                 self->mAIData.mAreaID != chara->mAIData.mAreaID) {
                 continue;
@@ -106,7 +106,7 @@ void ListAllies(CharaTask** list) {
 void KeepActive(CharaTask** list) {
     for (int i = 0; i < LIST_MAX; i++) {
         CharaTask*& chara = list[i];
-        if (chara == 0 || !chara->IsUnkD()) {
+        if (chara == 0 || !chara->IsLiving()) {
             chara = 0;
         }
     }
@@ -220,8 +220,8 @@ void StartScriptAction(int command, ScriptArg a, ScriptArg b, ScriptArg c, Scrip
                 time = MAX(time + GetSlowTimeEnemy(self), 0);
             }
             const CharaStatus* status = self->GetStatus();
-            if (status->IsJobMagic() || status->fn_80134290() || status->fn_801342B0()) {
-                time += status->GetCondition_800() ? 60 : 0;
+            if (status->IsJobMagic() || status->IsJobHeal() || status->fn_801342B0()) {
+                time += status->IsHateGathered() ? 60 : 0;
             }
             if (status->FindBuffSP(26) != 0) {
                 time = MAX((int)(1.5f * time), 60);
@@ -489,7 +489,7 @@ float GetWeaponRange(const CharaTask* chara) {
 int CanCharaAct(const CharaTask* chara) {
     int result = 0;
     if (chara != 0) {
-        result = chara->IsUnkD();
+        result = chara->IsLiving();
     }
     return result;
 }
@@ -531,14 +531,14 @@ int CountSkillEffects(const CharaTask* chara) {
     int num = 0;
     for (unsigned int i = 0; i < 32; i++) {
         SkillEffect* effect = SkillEffectManager::instance_->GetEffect(i);
-        if (effect != 0 && effect->IsActive() && IsSkillType5(effect->mSkill) && effect->IsTarget(chara)) {
+        if (effect != 0 && effect->IsActive() && IsRecoverCircle(effect->mSkill) && effect->IsTarget(chara)) {
             num++;
         }
     }
     return num;
 }
 
-int fn_8001C01C(const CharaTask* chara) {
+int IsHoldingBack(const CharaTask* chara) {
     int result = 0;
     if (chara != 0) {
         result = chara->mAIData.mHoldBack;

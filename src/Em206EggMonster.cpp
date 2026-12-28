@@ -192,14 +192,14 @@ void Em206EggMonster::LoopExecute() {
             isAttack = true;
             break;
         case ACTION_MODE_SWING:
-            fn_802C42D4();
+            UpdateSwing();
             isAttack = true;
             break;
         case ACTION_MODE_THROW:
             ControlWeb();
             break;
         case ACTION_MODE_JUMP:
-            fn_802C4480();
+            UpdateJump();
             isAttack = true;
             break;
         case ACTION_MODE_CALL:
@@ -749,7 +749,7 @@ void Em206EggMonster::UpdateWalk() {
     }
 }
 
-void Em206EggMonster::fn_802C42D4() {
+void Em206EggMonster::UpdateSwing() {
     if (IsAttackEnd()) {
         EndAction();
     }
@@ -803,7 +803,7 @@ void Em206EggMonster::ControlEndNearTarget() {
     }
 }
 
-void Em206EggMonster::fn_802C4480() {
+void Em206EggMonster::UpdateJump() {
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
         EndAction();
     } else if (mModel.GetMotionFrame(0) >= 28.0f && mModel.GetMotionFrame(0) <= 60.0f) {
@@ -999,7 +999,7 @@ void Em206EggMonster::UpdateWeakPointLockOn() {
             atn::Vector2 center((screen0.x + screen1.x) * 0.5f, (screen0.y + screen1.y) * 0.5f);
             atn::Vector2 size(fabsf(screen0.x - screen1.x) * 0.5f, fabsf(screen0.y - screen1.y) * 0.5f);
             bool isLockOn = false;
-            if (atn::IsOverlap(line, sphere) && fn_803ABE54(line.mStart, sphere.mCenter, sphere.mRadius)) {
+            if (atn::IsOverlap(line, sphere) && IsSightClear(line.mStart, sphere.mCenter, sphere.mRadius)) {
                 isLockOn = true;
                 GameUI::instance_->StartAspectEvent(target.mCenter + corner0, target.mCenter + corner1);
                 GameTask::instance_->SetLocalFlag(0xFF, 1);

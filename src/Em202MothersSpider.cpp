@@ -123,7 +123,7 @@ void Em202MothersSpider::LoopExecute() {
     UpdateTarget();
     if ((mStatus.mCondition & CharaStatus::COND_SILENCE) == CharaStatus::COND_SILENCE) {
         PlayerTask* player = PlayerManager::instance_->GetPlayerByType(5);
-        if (player != 0 && player->IsUnkD()) {
+        if (player != 0 && player->IsLiving()) {
             mStatus.SetConditionWithTime(CharaStatus::COND_SILENCE, 10, 0);
         }
     }

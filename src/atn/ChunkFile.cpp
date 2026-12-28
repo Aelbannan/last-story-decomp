@@ -217,7 +217,8 @@ struct HermiteKey {
 };
 
 // Coefficients of the Hermite polynomials.
-static float sUnk8078FBF0[8] = {
+// 0x8078FBF0, name descriptive: factors of HermitePS
+static float sHermiteBasis[8] = {
     2.0f, 1.0f, -3.0f, -2.0f, -2.0f, 1.0f, 3.0f, -1.0f,
 };
 
@@ -234,7 +235,7 @@ static inline float ReadFrame(const short* frame) {
     return __OSs16tof32((short*)frame);
 }
 
-// Hermite interpolation between two keys. basis is sUnk8078FBF0; start and end point to a value and its tangent, both in
+// Hermite interpolation between two keys. basis is sHermiteBasis; start and end point to a value and its tangent, both in
 // the format of GQR6. An asm function: C++ cannot use GQR6 or these paired singles.
 asm float HermitePS(register const short* start, register const short* end, register const float* basis,
                   register float frame, register float length) {
@@ -339,7 +340,7 @@ float CalcCurveValue(const MotionCurve* curve, short* lastKey, float frame) {
     const HermiteKey* b = &keys[next];
     float start = ReadFrame(&a->mFrame);
     float end = ReadFrame(&b->mFrame);
-    return HermitePS(&a->mValue, &b->mValue, sUnk8078FBF0, frame - start, end - start);
+    return HermitePS(&a->mValue, &b->mValue, sHermiteBasis, frame - start, end - start);
 }
 
 }  // namespace atn

@@ -124,7 +124,7 @@ bool Em401_01_WhiteLeoPard::Query() {
 
 void Em401_01_WhiteLeoPard::LoopExecute() {
     mAttackWaitTimer++;
-    if (!IsUnkI()) {
+    if (!IsDead()) {
         SelectTarget();
     } else {
         GameTask::instance_->SetCameraTarget(0);
@@ -136,7 +136,7 @@ void Em401_01_WhiteLeoPard::LoopExecute() {
     mPrevAttractHate = PlayerManager::instance_->GetCharaTop()->mAttractHate;
     atn::Vector3 rotation = mRotation;
     UpdateStatus();
-    if (IsUnkI() && mActionMode != ACTION_MODE_DEAD) {
+    if (IsDead() && mActionMode != ACTION_MODE_DEAD) {
         SetDead();
     }
     UpdateAction();
@@ -239,7 +239,7 @@ void Em401_01_WhiteLeoPard::ReactToDamage(AttackInfo& info) {
     if (mCtrlMode == CONTROL_MODE_PROGRAM && mCtrlModeSub == CTRL_SUB_KNOCKDOWN) {
         StartDamageReaction(mPushVelocity, -1);
     }
-    if (IsUnkI()) {
+    if (IsDead()) {
         if (!(mCtrlMode == CONTROL_MODE_PROGRAM &&
               (mCtrlModeSub == CTRL_SUB_KNOCKDOWN || mCtrlModeSub == CTRL_SUB_FALL_DEAD))) {
             StartKnockdown(info.mDirection * 5.0f, -1, 0);
@@ -344,7 +344,7 @@ void Em401_01_WhiteLeoPard::UpdateMove() {
             MoveToWarpPoint(mMovePointId, 0);
         }
     } else if (mCtrlMode == CONTROL_MODE_POINT_MOVE) {
-        if (IsUnkI()) {
+        if (IsDead()) {
             speed = 0.0f;
             rotation = mRotation;
         } else {

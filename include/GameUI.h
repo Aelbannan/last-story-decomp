@@ -276,7 +276,7 @@ public:
     void SetSpeaker(CharaTask* speaker) { mSpeaker = speaker; }
     float GetUnk1100() const { return mUnk1100; }  // inlined in 0x803F53E0, name descriptive
     bool IsTownClosed() const { return mTownState == 0; }    // 0x803D6DE4, weak
-    bool IsUnkD8C() const { return mNewMapType == 1; }      // 0x803D71A8, weak
+    bool IsNewMap() const { return mNewMapType == 1; }      // 0x803D71A8, name descriptive, weak
     // Weak functions in the game, emitted in GameTask.cpp. The names are unknown or descriptive.
     GameMessageWindow* GetMessageWindow() const { return mMessageWindow; }  // 0x8036E428, name descriptive
     GameTextMessageWindow* GetTextMessageWindow() const { return mTextMessageWindow; }  // 0x8036EE04, name descriptive
@@ -349,7 +349,7 @@ public:
     void StartLevelUp(CharaTask* chara);                                 // 0x803E41AC, name descriptive, starts the message of a new level
     bool HasNewSkill() const;                                            // 0x803E43A4, name descriptive, are there new skills
     void ShowNewMap(int show, int no);  // 0x803E43B8, name descriptive
-    void fn_803E4434(int show, int);                                      // 0x803E4434
+    void ShowNewMapFlash(int show, int);                                      // 0x803E4434, name descriptive
     void HideNewMap();                                                   // 0x803E4478, name descriptive
     void ShowPlaceName(int show, int name, int time);                    // 0x803E44C4, name descriptive, name of the place
     void HidePlaceName();                                                // 0x803E4510, name descriptive, hides it

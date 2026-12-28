@@ -348,7 +348,7 @@ public:
 
     static void CreateInstance();  // 0x80185AD4, name descriptive: creates instance_
     void InitMindows();         // 0x80186520, name descriptive: builds the debug menu
-    void fn_80187C44(const char* fileName);  // turns some debug settings off
+    void ReadConfig(const char* fileName);  // 0x80187C44, name descriptive: turns some debug settings off
     float GetLvBonusDamage(int levelDifference) const;  // 0x80187CC0, name descriptive
 
     // Inline; large functions call the weak copies at 0x800F52F8 and 0x802F0998. The names are descriptive.

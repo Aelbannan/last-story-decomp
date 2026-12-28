@@ -372,7 +372,7 @@ boost::function<void()> ControlKnockdown::GetNextFunc() const {
 }
 
 void ControlKnockdown::Cancel() {
-    if (mOwner->IsUnkD()) {
+    if (mOwner->IsLiving()) {
         mOwner->mColliCapsule.SetFlags(1);
     }
     mOwner->SetMotionMoveFlags(0, 0, 0);
@@ -400,7 +400,7 @@ int ControlGetUp::Execute() {
     if (mOwner->mModel.GetMotionFrame(0) >= mOwner->mModel.GetMotionEndFrame(0)) {
         result = 1;
         if (mOwner->mType == CharaTask::TYPE_PLAYER && gManager2 != 0 && gManager2->mMode540 != 2) {
-            gManager2->fn_804DA694();
+            gManager2->GivePlaceItem();
         }
     }
     mOwner->fn_8013CB68(0.0f, mOwner->mRotation, mOwner->mMoveSpeed, 0);

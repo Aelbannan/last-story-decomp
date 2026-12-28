@@ -304,7 +304,7 @@ void Em308ParmCrab::LoopExecute() {
         }
     }
     bool isOverWater = false;
-    if ((mEnableActions & ENABLE_RECOVER) == ENABLE_RECOVER && !IsUnkI()) {
+    if ((mEnableActions & ENABLE_RECOVER) == ENABLE_RECOVER && !IsDead()) {
         atn::ColliSegment line;
         line.mStart = mPosition;
         line.mStart.y += 5.0f;
@@ -399,7 +399,7 @@ void Em308ParmCrab::DamagedSub(AttackInfo& info) {
         mNeedleChargeSound.Stop(15, 0);
         atn::EffectManager::instance_->GroupClear(this, 200, 0);
     }
-    if (IsUnkI()) {
+    if (IsDead()) {
         StartDeath();
         return;
     }

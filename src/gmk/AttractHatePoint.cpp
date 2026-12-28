@@ -17,7 +17,8 @@
 
 namespace gmk {
 
-static const char* const sUnk807533A8[2] = {
+// 0x807533A8, name descriptive: sounds of the point
+static const char* const sPointSe[2] = {
     "SE_DGCOM_007",
     "SE_BTCOM_021",
 };
@@ -89,7 +90,7 @@ void AttractHatePoint::LoopExecute() {
     PlayerTask* player = PlayerManager::instance_->GetCharaTop();
     if (mState == 2) {
         if ((player->mPosition - mPosition).GetSquareLength() < mCheckRadius * mCheckRadius) {
-            if (!player->GetCrouch() && !player->IsUnkM() && !player->GetHide()) {
+            if (!player->GetCrouch() && !player->IsHidingAtSide() && !player->GetHide()) {
                 GameUI* ui = GameUI::instance_;
                 GameUI::ButtonHelp help;
                 help.mAction = 0xF;
@@ -141,7 +142,7 @@ int AttractHatePoint::ScriptTrigger(ScriptParam* param) {
             atn::SoundManager::instance_->mRefuseSilent = 0;
         }
         mSoundHandle.Stop(15, 0);
-        mSoundHandle = atn::SE::Play(sUnk807533A8[0], mPosition, 0.3f, 0, -1);
+        mSoundHandle = atn::SE::Play(sPointSe[0], mPosition, 0.3f, 0, -1);
         if (atn::SoundManager::instance_ != 0) {
             atn::SoundManager::instance_->mRefuseSilent = 1;
         }
@@ -152,7 +153,7 @@ int AttractHatePoint::ScriptTrigger(ScriptParam* param) {
                 GameTask::instance_->StartAutoSave();
             }
             mState = param->mState;
-            atn::SE::Play(sUnk807533A8[1], mPosition, 1.0f, 0, -1);
+            atn::SE::Play(sPointSe[1], mPosition, 1.0f, 0, -1);
             atn::eff::nbEffGroup(0, 0);
             atn::EffectManager::instance_->PlayEfp(mEfpAttract, mPosition, mRotation, 1.0f);
         }

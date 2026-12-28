@@ -20,9 +20,9 @@ namespace {
 
 // Descriptive name; inlined in the constructor, which both SetTask functions inline (0x8041524C).
 inline const char* GetModelName(int id) {
-    static char sUnk807C88A0[64];
-    sprintf(sUnk807C88A0, "gm%03d_%03d.building", id / 1000, id % 1000);
-    return sUnk807C88A0;
+    static char sName[64];  // 0x807C88A0, name descriptive: result of GetModelName
+    sprintf(sName, "gm%03d_%03d.building", id / 1000, id % 1000);
+    return sName;
 }
 
 }  // namespace

@@ -88,7 +88,7 @@ void Augur::LoopExecute() {
         if (mCustomer != 0 && !mCustomer->IsDeleteRequestedTask()) {
             mCustomer->ClearAiAction(0, 1, 1, 1);
             mCustomer->ResetControl(0, 0, 0);
-            if (mCustomer->IsUnkF()) {
+            if (mCustomer->IsNpc()) {
                 mCustomer->mAIData.mIsAssigned = 0;
                 mCustomer->mPointFlags &= ~1;
                 mCustomer->mCharaFlags &= ~0x1000000;
@@ -135,7 +135,7 @@ void Augur::LoopExecute() {
         break;
     }
     case STATE_5: {
-        if (mCustomer->IsUnkF()) {
+        if (mCustomer->IsNpc()) {
             atn::Model* model = mAugurChara->GetModel();
             if (model->GetMotionFrame(0) >= model->GetMotionEndFrame(0)) {
                 int r = rand() % 100;
@@ -188,7 +188,7 @@ CharaTask* Augur::FindNextChara(CharaTask* exclude) {
         if (npc->mCtrlMode != CharaTask::CONTROL_MODE_AI) {
             continue;
         }
-        if (!npc->IsUnkA() || npc->IsDeleteRequestedTask()) {
+        if (!npc->IsRunning() || npc->IsDeleteRequestedTask()) {
             continue;
         }
         bool found = false;
@@ -229,7 +229,7 @@ void Augur::SetState(int state) {
         if (mCustomer != 0) {
             mCustomer->ClearAiAction(0, 1, 1, 1);
             mCustomer->ResetControl(0, 0, 0);
-            if (mCustomer->IsUnkF()) {
+            if (mCustomer->IsNpc()) {
                 mCustomer->mAIData.mIsAssigned = 0;
                 mCustomer->mPointFlags &= ~1;
                 mCustomer->mCharaFlags &= ~0x1000000;
@@ -263,7 +263,7 @@ void Augur::SetState(int state) {
         mRotationStep *= 1.0f / mCustomer->GetModel()->GetMotionEndFrame(0);
         mCustomer->SetControlMode(CharaTask::CONTROL_MODE_AUGUR);
         mCustomer->ClearTwist();
-        if (mCustomer->IsUnkF()) {
+        if (mCustomer->IsNpc()) {
             mCustomer->mPointFlags |= 1;
             mCustomer->mCharaFlags |= 0x1000000;
         }
@@ -305,7 +305,7 @@ void Augur::SetState(int state) {
         mLastCustomerCharaId = mCustomer->mCharaId;
         mCustomer->ClearAiAction(0, 1, 1, 1);
         mCustomer->ResetControl(0, 0, 0);
-        if (mCustomer->IsUnkF()) {
+        if (mCustomer->IsNpc()) {
             mCustomer->mAIData.mIsAssigned = 0;
             mCustomer->mPointFlags &= ~1;
             mCustomer->mCharaFlags &= ~0x1000000;

@@ -104,7 +104,7 @@ void Em205Ogre::ReadSpecialParameter(const char* text, unsigned int size) {
 }
 
 void Em205Ogre::LoopExecute() {
-    if (!mRemote || !IsUnkD()) {
+    if (!mRemote || !IsLiving()) {
         UpdateActionMode();
         FindHealCircle();
     }
@@ -257,13 +257,13 @@ inline bool Em205Ogre::IsHealCircleMove() const {
 
 void Em205Ogre::UpdateActionMode() {
     mAction.mTimer++;
-    if (IsUnkD() && mActionMode != 6 && !CanFight()) {
+    if (IsLiving() && mActionMode != 6 && !CanFight()) {
         SetActionMode(6);
         if (mControl.get() == 0 && mCtrlMode == CONTROL_MODE_PROGRAM) {
             SetControlMode(CONTROL_MODE_AI);
         }
     }
-    if (IsUnkD() && mAIData.mBattleMode != 0) {
+    if (IsLiving() && mAIData.mBattleMode != 0) {
         if (mGoToHealCircle == 0) {
             if (IsHealCircleMove()) {
                 SetActionMode(11);
@@ -526,7 +526,7 @@ void Em205Ogre::FindHealCircle() {
     if (SkillEffectManager::instance_ != 0) {
         for (unsigned int i = 0; i < 32; i++) {
             SkillEffect* effect = SkillEffectManager::instance_->GetEffect(i);
-            if (effect != 0 && effect->IsActive() && IsSkillType5(effect->mSkill) && effect->IsTarget(this)) {
+            if (effect != 0 && effect->IsActive() && IsRecoverCircle(effect->mSkill) && effect->IsTarget(this)) {
                 float distance = (effect->mPosition - mPosition).GetLength() - 0.75f * effect->GetRadius();
                 if (distance < nearest) {
                     mHealCircle = effect;

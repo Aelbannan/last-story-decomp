@@ -235,7 +235,7 @@ inline void Em316LaserSphere::StartStagger() {
 }
 
 void Em316LaserSphere::DamagedSub(AttackInfo& info) {
-    if (IsUnkI()) {
+    if (IsDead()) {
         StartDeath();
     } else if (info.mSkill != 0 && info.mSkill->mCondition.Check(CharaStatus::COND_GATHERING_SLOW)) {
         StartStagger();
@@ -265,7 +265,7 @@ void Em316LaserSphere::CountPlayerSpheres() {
     std::vector<Em316LaserSphere*> spheres;
     spheres.clear();
     for (EnemyTask* enemy = EnemyManager::instance_->GetCharaTop(); enemy != 0; enemy = enemy->GetNext()) {
-        if (enemy->IsUnkD() && (enemy->GetSpecialType() == 45 || enemy->GetSpecialType() == 49)) {
+        if (enemy->IsLiving() && (enemy->GetSpecialType() == 45 || enemy->GetSpecialType() == 49)) {
             Em316LaserSphere* sphere = (Em316LaserSphere*)enemy;
             bool isInserted = false;
             for (std::vector<Em316LaserSphere*>::iterator it = spheres.begin(); it != spheres.end(); ++it) {
@@ -440,7 +440,7 @@ PlayerTask* Em316LaserSphere::FindAttackingPlayer() {
 }
 
 bool Em316LaserSphere::IsAttackedByPlayer(PlayerTask* player) {
-    if (player->IsUnkA()) {
+    if (player->IsRunning()) {
         if (player->mCtrlMode == CONTROL_MODE_PROGRAM && player->mCtrlModeSub == CTRL_SUB_MAGIC) {
             chr::ControlMagic* control = (chr::ControlMagic*)player->fn_80318F90();
             if (player->mAIData.mTarget == this && control->IsMagicStarted()) {

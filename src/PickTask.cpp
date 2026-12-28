@@ -18,7 +18,8 @@
 
 PickTask* PickTask::instance_ = 0;
 
-static const char* const sUnk8075E438[4] = {
+// 0x8075E438, name descriptive: sounds of the changes
+static const char* const sPickSe[4] = {
     "SE_UI001_019",
     "SE_UI001_020",
     "SE_UI001_021",
@@ -68,7 +69,7 @@ void PickTask::LoopExecute() {
     int activeCount = 0;
     for (int i = 0; i < charaNum; i++) {
         BattleCharaTask* chara = BattleTask::instance_->GetHate()[i].mChara;
-        if (chara != 0 && chara->mType == CharaTask::TYPE_ENEMY && chara->IsActiveChara() && !chara->IsUnkJ() &&
+        if (chara != 0 && chara->mType == CharaTask::TYPE_ENEMY && chara->IsActiveChara() && !chara->IsUntargetable() &&
             chara->mAIData.mBattleMode > 0 &&
             chara->mAIData.mPick.HasState()) {
             float warnRadius = chara->mAIData.mPick.mWarnRadius;
@@ -80,7 +81,7 @@ void PickTask::LoopExecute() {
                 }
                 BattleCharaTask* other = BattleTask::instance_->GetHate()[j].mChara;
                 if (other != 0 && (other->mType == CharaTask::TYPE_ENEMY || other->mType == CharaTask::TYPE_PLAYER) &&
-                    other->IsActiveChara() && !other->IsUnkJ() &&
+                    other->IsActiveChara() && !other->IsUntargetable() &&
                     other->mAIData.mBattleMode > 0 &&
                     (other->mAIData.mPick.HasState() || other->mType == CharaTask::TYPE_PLAYER)) {
                     atn::Vector3 diff = other->mPosition - chara->mPosition;
@@ -111,7 +112,7 @@ void PickTask::LoopExecute() {
     for (int i = 0; i < charaNum; i++) {
         BattleCharaTask* chara = BattleTask::instance_->GetHate()[i].mChara;
         CharaPickData& pick = chara->mAIData.mPick;
-        if (!chara->IsUnkD() || chara->mType != CharaTask::TYPE_ENEMY || chara->mAIData.mBattleMode <= 0) {
+        if (!chara->IsLiving() || chara->mType != CharaTask::TYPE_ENEMY || chara->mAIData.mBattleMode <= 0) {
             pick.mFirstState = 0;
             continue;
         }
@@ -126,7 +127,7 @@ void PickTask::LoopExecute() {
 
         int prevFirstState = pick.mFirstState;
         int safe = 0;
-        int prevBit1 = pick.IsUnkFlag2();
+        int prevBit1 = pick.IsSafe();
         pick.mFirstState = pick.mState;
 
         if (pick.mSightRadius > 0.0f) {
@@ -190,19 +191,19 @@ void PickTask::LoopExecute() {
                 case 5:
                 case 6:
                     if (prevFirstState < 3 || prevFirstState > 6) {
-                        atn::SE::Play(sUnk8075E438[0], 1.0f, 0, -1);
+                        atn::SE::Play(sPickSe[0], 1.0f, 0, -1);
                     }
                     break;
                 case 1:
                     if ((pick.mFlags & 4) != 4) {
-                        atn::SE::Play(sUnk8075E438[1], 1.0f, 0, -1);
+                        atn::SE::Play(sPickSe[1], 1.0f, 0, -1);
                     }
                     break;
             }
         }
 
-        if (pick.mFirstState != 1 && pick.mFirstState != 2 && prevBit1 == 0 && pick.IsUnkFlag2()) {
-            atn::SE::Play(sUnk8075E438[2], 1.0f, 0, -1);
+        if (pick.mFirstState != 1 && pick.mFirstState != 2 && prevBit1 == 0 && pick.IsSafe()) {
+            atn::SE::Play(sPickSe[2], 1.0f, 0, -1);
         }
 
         atn::Vector3 toPlayer = player->mPosition - chara->mPosition;
@@ -238,7 +239,7 @@ void PickTask::LoopExecute() {
                 for (int j = 0; j < charaNum; j++) {
                     BattleCharaTask* ally = BattleTask::instance_->GetHate()[j].mChara;
                     int allyState = ally->mAIData.mPick.mState;
-                    if (chara == ally || !ally->IsUnkD() || ally->IsUnkJ() || !ally->IsSameSide(chara, 1) ||
+                    if (chara == ally || !ally->IsLiving() || ally->IsUntargetable() || !ally->IsSameSide(chara, 1) ||
                         ally->mAIData.mBattleMode <= 0) {
                         continue;
                     }

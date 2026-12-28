@@ -46,7 +46,8 @@ struct MenuItemText {
     int mTitleLang;  // +0x08
 };
 
-static const MenuItemText sUnk8075D110[8] = {
+// 0x8075D110, name descriptive: texts of the menu entries
+static const MenuItemText sMenuItemTexts[8] = {
     {0, 0x272F, 0x2739},
     {6, 0x2733, 0x273D},
     {2, 0x2730, 0x273A},
@@ -57,8 +58,8 @@ static const MenuItemText sUnk8075D110[8] = {
     {7, 0x2735, 0x273F},
 };
 
-static const int sUnk8075D170[3] = {0, 1, 2};
-static const int sUnk8075D17C[3] = {3, 1, 2};
+static const int sNormalItems[3] = {0, 1, 2};  // 0x8075D170, name descriptive: entries of the menu
+static const int sRevisitItems[3] = {3, 1, 2};  // 0x8075D17C, name descriptive
 
 NewCampPartsTop* NewCampPartsTop::SetTask(NewCampTask* parent) {
     if (parent != 0) {
@@ -84,9 +85,9 @@ NewCampPartsTop::NewCampPartsTop(NewCampTask* parent)
         mMenuItems[i].mListShine = atn::D3AnimeInstance::SetTask(this, "/data/d2anime/main_menu_list_shine.d2b", 1);
         mMenuItems[i].mListShine->SetTaskPause(1);
         mMenuItems[i].mNo = i;
-        mMenuItems[i].mIndex = sUnk8075D110[i].mIndex;
-        mMenuItems[i].mTitle = sUnk8075D110[i].mTitle;
-        mMenuItems[i].mTitleLang = sUnk8075D110[i].mTitleLang;
+        mMenuItems[i].mIndex = sMenuItemTexts[i].mIndex;
+        mMenuItems[i].mTitle = sMenuItemTexts[i].mTitle;
+        mMenuItems[i].mTitleLang = sMenuItemTexts[i].mTitleLang;
     }
     mCampInfo3 = atn::D2A_Task::SetTask(this, "/data/d2anime/camp_info3.d2b", 0);
     mCampInfo3->SetTaskPause(1);
@@ -229,7 +230,7 @@ void NewCampPartsTop::ExecutePage() {
     if (mLoadTask == 0 || !mLoadTask->IsQueriedTask()) {
         return;
     }
-    const int* table = GameTask::instance_->IsRevisitedDungeon() ? sUnk8075D17C : sUnk8075D170;
+    const int* table = GameTask::instance_->IsRevisitedDungeon() ? sRevisitItems : sNormalItems;
     if (mState == 4) {
         if (++mWaitFrame > 60) {
             switch (table[mInfoCursor]) {

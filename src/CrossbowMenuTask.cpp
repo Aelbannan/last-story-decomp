@@ -18,7 +18,8 @@
 
 CrossbowMenuTask* gCrossbowMenuTask = 0;
 
-static CrossbowMenuTask::ArrowIcon sUnk80782900[7] = {
+// 0x80782900, name descriptive: icons of the arrows
+static CrossbowMenuTask::ArrowIcon sArrowIcons[7] = {
     { 0, atn::Color(190.0f / 255.0f, 100.0f / 255.0f, 240.0f / 255.0f, 1.0f) },
     { 1, atn::Color(1.0f, 100.0f / 255.0f, 100.0f / 255.0f, 1.0f) },
     { 2, atn::Color(1.0f, 180.0f / 255.0f, 0.0f, 1.0f) },
@@ -291,32 +292,32 @@ void CrossbowMenuTask::UseSelectedArrow() {
 CrossbowMenuTask::ArrowIcon CrossbowMenuTask::GetArrowIcon(const db::Item* item) {
     if (item != 0) {
         if (item->mId == 0x69) {
-            return sUnk80782900[1];
+            return sArrowIcons[1];
         }
         if (item->mId == 0x71) {
-            return sUnk80782900[4];
+            return sArrowIcons[4];
         }
         if (item->mId == 0x6F) {
-            return sUnk80782900[5];
+            return sArrowIcons[5];
         }
         if (item->mId == 0x70) {
-            return sUnk80782900[6];
+            return sArrowIcons[6];
         }
         if (item->mId == 0x6C) {
-            return sUnk80782900[1];
+            return sArrowIcons[1];
         }
         if (item->mId == 0x72) {
-            return sUnk80782900[4];
+            return sArrowIcons[4];
         }
         for (int i = 0; i < 2; i++) {
             if (item->mSPs[i].mCondition == 5 || item->mSPs[i].mCondition == 6) {
-                return sUnk80782900[0];
+                return sArrowIcons[0];
             }
         }
         const db::Skill* skill = db::GetSkill(item->mSkillId);
         if (skill != 0 && skill->mCondition.mFlags != 0) {
-            return sUnk80782900[2];
+            return sArrowIcons[2];
         }
     }
-    return sUnk80782900[3];
+    return sArrowIcons[3];
 }

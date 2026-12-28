@@ -102,7 +102,7 @@ struct ReplayChara {
     signed char mArmsNo;       // +0x04, CharaTask +0x674
     signed char mLodNo;        // +0x05
     signed char mMotionNum;    // +0x06, atn::Model::mActiveSetNum
-    signed char mIsTwist;      // +0x07, CharaTask::IsUnkM: the spine is turned by mAngle
+    signed char mIsTwist;      // +0x07, CharaTask::IsHidingAtSide: the spine is turned by mAngle
     HalfMatrix mMatrix;        // +0x08
     ReplayMotion mMotions[4];  // +0x20
     HalfVector mReference;     // +0x80, translation of the node "reference"

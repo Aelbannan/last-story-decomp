@@ -68,7 +68,7 @@ void Em006DarkMaster::ReadTextFile(const char* str, unsigned int len) {
 }
 
 void Em006DarkMaster::LoopExecute() {
-    if (!mRemote || !IsUnkD()) {
+    if (!mRemote || !IsLiving()) {
         UpdateActionMode();
         CountServants();
     }
@@ -79,12 +79,12 @@ void Em006DarkMaster::LoopExecute() {
 }
 
 void Em006DarkMaster::CountServants() {
-    if (IsUnkD()) {
+    if (IsLiving()) {
         mActiveServantCount = 0;
         if (EnemyManager::instance_ != 0) {
             for (unsigned int i = 0; i < mServants.size(); i++) {
                 Em312DarkServant* servant = mServants[i];
-                if (servant->mMaster == this && servant->IsUnkD() && !servant->IsDamageCountMax()) {
+                if (servant->mMaster == this && servant->IsLiving() && !servant->IsDamageCountMax()) {
                     mActiveServantCount++;
                 }
             }
@@ -127,7 +127,7 @@ void Em006DarkMaster::DamagedSub(AttackInfo& info) {
         if (mActionMode == 9) {
             for (unsigned int i = 0; i < mServants.size(); i++) {
                 Em312DarkServant* servant = mServants[i];
-                if (servant->mMaster == this && servant->IsUnkD() && servant->IsDamageCountMax()) {
+                if (servant->mMaster == this && servant->IsLiving() && servant->IsDamageCountMax()) {
                     servant->RecoverFromDown();
                 }
             }
@@ -136,7 +136,7 @@ void Em006DarkMaster::DamagedSub(AttackInfo& info) {
         if ((mStatus.mCondition & CharaStatus::COND_SILENCE) == CharaStatus::COND_SILENCE) {
             for (unsigned int i = 0; i < mServants.size(); i++) {
                 Em312DarkServant* servant = mServants[i];
-                if (servant->mMaster == this && servant->IsUnkD()) {
+                if (servant->mMaster == this && servant->IsLiving()) {
                     servant->StartDownMode();
                 }
             }
@@ -206,7 +206,7 @@ void Em006DarkMaster::SetActionMode(int mode) {
 
 void Em006DarkMaster::UpdateActionMode() {
     mAction.mTimer++;
-    if (IsUnkD() && mActionMode != 6 && !CanFight()) {
+    if (IsLiving() && mActionMode != 6 && !CanFight()) {
         SetActionMode(6);
     }
     switch (mActionMode) {

@@ -95,7 +95,7 @@ ChaserGuard::~ChaserGuard() {
 
 void ChaserGuard::LoopExecute() {
     if (ChaseManager::sInstance->GetState() != ChaseManager::STATE_0 && PlayerManager::instance_->GetCharaTop() != 0 &&
-        !PlayerManager::instance_->GetCharaTop()->IsUnkI()) {
+        !PlayerManager::instance_->GetCharaTop()->IsDead()) {
         if (mCtrlMode == CONTROL_MODE_PROGRAM) {
             ControlAction();
             Update();

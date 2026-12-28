@@ -21,7 +21,7 @@ void Em209BigGolem::DamagedSub(AttackInfo& info) {
     if (mCtrlMode == CONTROL_MODE_PROGRAM && (mCtrlModeSub == CTRL_SUB_DAMAGE || mCtrlModeSub == CTRL_SUB_KNOCKDOWN)) {
         mActionMode = ACTION_MODE_NORMAL;
     }
-    if (IsUnkI()) {
+    if (IsDead()) {
         StartDead();
     }
 }

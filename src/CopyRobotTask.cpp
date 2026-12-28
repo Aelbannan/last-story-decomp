@@ -15,8 +15,8 @@
 #include "gs/NpcSetPoint.h"
 #include "std/basic_string.h"
 
-static const atn::Vector3 sUnk807C7CA0(0.0f, 0.0f, 1.0f);
-static const atn::Vector3 sUnk807C7CAC(0.0f, 0.0f, 26.81f);
+static const atn::Vector3 sForward(0.0f, 0.0f, 1.0f);  // 0x807C7CA0, name descriptive: direction z
+static const atn::Vector3 sMirrorPosition(0.0f, 0.0f, 26.81f);  // 0x807C7CAC, name descriptive
 
 static inline int ResolveCharaId(int charaId) {
     if (charaId >= 201750 && charaId <= 201759) {
@@ -116,10 +116,10 @@ void CopyRobotTask::LoopExecute() {
                 mModel.SetMotion(i, model->GetMotionNo(i), 1.0f, model->mMotionSets[i].mLoop, 0, 0.1f, 1);
             }
             mPosition = mDoppelGanger->mPosition;
-            mPosition.z = 2.0f * sUnk807C7CAC.z - mPosition.z;
+            mPosition.z = 2.0f * sMirrorPosition.z - mPosition.z;
             atn::Vector3 dir(0.0f, 0.0f, 1.0f);
             dir.Transform(atn::RotMatrixY(mDoppelGanger->mRotation.y));
-            float angle = (float)acos(-1.0f * dir.Dot(sUnk807C7CA0));
+            float angle = (float)acos(-1.0f * dir.Dot(sForward));
             if (dir.x < 0.0f) {
                 angle *= -1.0f;
             }

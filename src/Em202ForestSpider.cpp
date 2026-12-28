@@ -158,7 +158,7 @@ void Em202ForestSpider::LoopExecute() {
     UpdateTarget();
     if ((mStatus.mCondition & CharaStatus::COND_SILENCE) == CharaStatus::COND_SILENCE) {
         PlayerTask* player = PlayerManager::instance_->GetPlayerByType(5);
-        if (player != 0 && player->IsUnkD()) {
+        if (player != 0 && player->IsLiving()) {
             mStatus.SetConditionWithTime(CharaStatus::COND_SILENCE, 10, 0);
         }
     }
@@ -330,7 +330,7 @@ void Em202ForestSpider::Damaged(AttackInfo& info, int a) {
 }
 
 void Em202ForestSpider::DamagedSub(AttackInfo& info) {
-    if (IsUnkI()) {
+    if (IsDead()) {
         StartDead();
     } else if (info.mSkill != 0 && info.mSkill->mId == 6033) {
         StartStop();
@@ -371,12 +371,12 @@ void Em202ForestSpider::UpdateTarget() {
                 PlayerTask* target = 0;
                 for (PlayerTask* chara = player; chara != 0; chara = chara->GetNext()) {
                     if (mTargetMagicUser != 0) {
-                        if (chara->IsUnkD() && chara->mStatus.IsJobMagic()) {
+                        if (chara->IsLiving() && chara->mStatus.IsJobMagic()) {
                             target = chara;
                             break;
                         }
                     } else {
-                        if (chara->IsUnkD() && chara->mStatus.fn_80134290()) {
+                        if (chara->IsLiving() && chara->mStatus.IsJobHeal()) {
                             target = chara;
                             break;
                         }
@@ -561,7 +561,7 @@ void Em202ForestSpider::UpdateThread() {
                     index = 0;
                     isTarget = 1;
                 }
-                if (player->IsUnkI()) {
+                if (player->IsDead()) {
                     HitThread(player, index, isTarget);
                 } else {
                     CreateThread(player, index, isTarget);
@@ -791,7 +791,7 @@ CharaTask* Em202ForestSpider::FindThreadTarget() {
     CharaTask* target = 0;
     for (int* member = members; target == 0 && *member >= 0; member++) {
         target = PlayerManager::instance_->GetPlayerByType(*member);
-        if (target == 0 || !target->IsUnkA()) {
+        if (target == 0 || !target->IsRunning()) {
             target = 0;
         }
     }
@@ -969,7 +969,7 @@ void Em202ForestSpider::ReviveCharas() {
     atn::Vector3 offset(0.0f, 0.0f, 40.0f);
     for (unsigned int i = 0; i < mReinforceChara.size(); i++) {
         CharaTask* chara = mReinforceChara[i];
-        if (chara != 0 && (chara->IsUnkI() || chara->mAIData.mBattleMode == 0)) {
+        if (chara != 0 && (chara->IsDead() || chara->mAIData.mBattleMode == 0)) {
             offset.Transform(atn::RotMatrix('y', PI / 2.0f));
             atn::Vector3 position = mPosition + offset;
             atn::Vector3 rotation(0.0f, atn::GetRotationFromDirection(offset).y, 0.0f);
@@ -1004,7 +1004,7 @@ bool Em202ForestSpider::IsReinforceFew() const {
     unsigned int num = mReinforceChara.size();
     for (unsigned int i = 0; i < num; i++) {
         CharaTask* chara = mReinforceChara[i];
-        if (chara != 0 && !chara->IsUnkI() && chara->mAIData.mBattleMode != 0) {
+        if (chara != 0 && !chara->IsDead() && chara->mAIData.mBattleMode != 0) {
             count++;
         }
     }
@@ -1019,7 +1019,7 @@ void Em202ForestSpider::GetPlayersCenter(atn::Vector3& result) {
     result = atn::constant::VEC3_ZERO;
     result = PlayerManager::instance_->GetCharaTop()->mPosition;
     for (PlayerTask* chara = FriendManager::instance_->GetFriendTop(); chara != 0; chara = chara->GetNext()) {
-        if (!chara->IsUnkI() && chara->mAIData.mBattleMode != 0) {
+        if (!chara->IsDead() && chara->mAIData.mBattleMode != 0) {
             count++;
             result += chara->mPosition;
         }
@@ -1190,7 +1190,7 @@ void Em202ForestSpider::UpdateThreads() {
                 }
                 atn::ColliEntry entry;
                 if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, start, end, mColliMask, &mColliCapsule, 0)) {
-                    if (entry.mOwner != 0 && entry.mOwner->fn_801A03F4()) {
+                    if (entry.mOwner != 0 && entry.mOwner->IsCharaColli()) {
                         if (entry.mOwner->GetOwner() == thread->mChara) {
                             thread->mHeadMatrix.SetTranslation(entry.mPosition);
                             atn::EffectManager::GetInstance()->GroupClear(thread, 100, 1);

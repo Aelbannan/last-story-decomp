@@ -321,7 +321,7 @@ void Em403WarLion::DamagedSub(AttackInfo& info) {
     bool isReleased = false;
     if (mActionMode == 17) {
         mHoldHitCount++;
-        if (IsUnkI() || mHoldHitCount > 3) {
+        if (IsDead() || mHoldHitCount > 3) {
             isReleased = true;
         }
     } else if (mActionMode == 20) {
@@ -367,7 +367,7 @@ void Em403WarLion::DamagedSub(AttackInfo& info) {
         BattleTask::instance_->PlayPiyoEfp(&mModel, &mModel);
         GameTask::instance_->SetLocalFlag(91, 1);
     }
-    if (IsUnkI()) {
+    if (IsDead()) {
         mActionState = 0;
         mActionTimer = 0;
         mHitId = BattleTask::instance_->GetHitId();
@@ -400,7 +400,7 @@ void Em403WarLion::UpdateMove() {
     } else if (mCtrlMode == CONTROL_MODE_PLAYER) {
         rotation = mRotation;
     } else if (mCtrlMode == CONTROL_MODE_POINT_MOVE) {
-        if (IsUnkI()) {
+        if (IsDead()) {
             speed = 0.0f;
             rotation = mRotation;
         } else {
@@ -1190,7 +1190,7 @@ void Em403WarLion::UpdateAction17() {
         bool isDamaged = mHoldChara->mCtrlMode == CONTROL_MODE_PROGRAM &&
                          mHoldChara->mCtrlModeSub == CTRL_SUB_GUARD_COUNTER;
         StartAction18(isDamaged ? 0.7f : 1.0f);
-        if (mHoldChara->IsUnkD() && !isDamaged) {
+        if (mHoldChara->IsLiving() && !isDamaged) {
             mHoldChara->StartMatHoldRelease();
         }
         mHoldChara = 0;
@@ -1252,7 +1252,7 @@ bool Em403WarLion::FindEscapePosition(int* count, atn::Vector3* position, float*
     float length = 40.0f;
     atn::Vector3 attackPosition(0.0f, 0.0f, 0.0f);
     for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
-        if (!player->IsUnkA() || !player->IsAttackingFrame()) {
+        if (!player->IsRunning() || !player->IsAttackingFrame()) {
             continue;
         }
         if (player->GetCtrlModeSub() == CTRL_SUB_ATTACK || player->GetCtrlModeSub() == CTRL_SUB_ATTACK_NEXT) {
@@ -1331,7 +1331,7 @@ atn::Vector3 Em403WarLion::FindFarPoint(int* id, int a, int b) {
     atn::Vector3 center = atn::constant::VEC3_ZERO;
     int count = 1;
     for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
-        if (player->IsUnkA()) {
+        if (player->IsRunning()) {
             count++;
             center += player->mPosition;
         }

@@ -514,7 +514,7 @@ void CosEditProtector::ResetFrameOn() {
 
 // Does the character have its own values. Those of the others are in the Inventory.
 static bool HasOwnStatus(const CharaTask* chara) {
-    return chara != 0 && !chara->IsUnkF();
+    return chara != 0 && !chara->IsNpc();
 }
 
 void CosEditProtector::DrawContents() {
@@ -669,8 +669,8 @@ void CosEditProtector::DrawContents() {
     mEquipNaked->FreezeTask();
     mEquipNaked->GetVars().SetVariablePos("basePos", 180.0f, 0);
     mEquipNaked->GetVars().SetVariablePos("basePos", 300.0f, 1);
-    int hasUpper = Inventory::instance_->GetUnk80444A50Num(0) > 0 ? 1 : 0;
-    int hasLower = Inventory::instance_->GetUnk80444A50Num(1) > 0 ? 1 : 0;
+    int hasUpper = Inventory::instance_->GetInvisibleItemNum(0) > 0 ? 1 : 0;
+    int hasLower = Inventory::instance_->GetInvisibleItemNum(1) > 0 ? 1 : 0;
     mEquipNaked->GetVars().SetVariableFloat("invUpper", hasUpper ? 1.0f : 0.0f);
     mEquipNaked->GetVars().SetVariableFloat("invLower", hasLower ? 1.0f : 0.0f);
     if (mState == 14) {
@@ -843,7 +843,7 @@ void CosEditProtector::DrawContents() {
     }
 
     if (mEquipColorSelect != 0 && mEquipColorSelect->GetModel() != 0) {
-        if (Inventory::instance_->GetUnk80444A50Num(0) > 0 || Inventory::instance_->GetUnk80444A50Num(1) > 0) {
+        if (Inventory::instance_->GetInvisibleItemNum(0) > 0 || Inventory::instance_->GetInvisibleItemNum(1) > 0) {
             mEquipColorSelect->GetModel()->SetVariableColor("selectInvCol", 255.0f, 0);
         } else {
             mEquipColorSelect->GetModel()->SetVariableColor("selectInvCol", 64.0f, 0);

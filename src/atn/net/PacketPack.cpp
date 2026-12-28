@@ -50,7 +50,7 @@ int PacketPack::SendMessage(int reliable, int id) {
                 data->InitType();
                 char* buffer;
                 if (mCrypt != 0) {
-                    mCrypt->fn_805089E4(0, data->mBuffer, &size);
+                    mCrypt->Process(0, data->mBuffer, &size);
                     buffer = mCrypt->GetEncrypted();
                 } else {
                     buffer = data->GetBuffer();
@@ -217,7 +217,7 @@ char* PacketPack::Decrypt(const unsigned char* data, int size) {
     if (mCrypt == 0) {
         return 0;
     }
-    if (mCrypt->fn_805089E4(1, (char*)data, &size) == 0) {
+    if (mCrypt->Process(1, (char*)data, &size) == 0) {
         return 0;
     }
     return mCrypt->GetDecrypted();

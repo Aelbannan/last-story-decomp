@@ -122,7 +122,7 @@ ControlPushedDown::ControlPushedDown(CharaTask* owner, const atn::Vector3& direc
             }
         }
     }
-    if (mOwner->IsUnkF() && GameTask::instance_ != 0) {
+    if (mOwner->IsNpc() && GameTask::instance_ != 0) {
         int count = GameTask::instance_->GetGlobalFlag(0xAB);
         GameTask::instance_->SetGlobalFlag(0xAB, MIN(count + 1, 999), 0);
     }

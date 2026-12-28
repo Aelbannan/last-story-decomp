@@ -99,7 +99,7 @@ void CosEditProtector::ExecColorMenu() {
                 if (!GameTask::instance_->GetGlobalFlag(327)) {
                     GameTask::instance_->SetGlobalFlag(327, 1, 0);
                 }
-                if (Inventory::instance_->GetUnk80444A50Num(0) > 0 || Inventory::instance_->GetUnk80444A50Num(1) > 0) {
+                if (Inventory::instance_->GetInvisibleItemNum(0) > 0 || Inventory::instance_->GetInvisibleItemNum(1) > 0) {
                     ChangeState(14);
                 } else {
                     PlaySystemSe(11);
@@ -411,18 +411,18 @@ void CosEditProtector::ExecArmorHide() {
         int isPossible = 0;
         switch (mNakedCursor) {
             case 0:
-                if (Inventory::Order()->GetUnk80444A50Num(0) > 0) {
+                if (Inventory::Order()->GetInvisibleItemNum(0) > 0) {
                     isPossible = 1;
                 }
                 break;
             case 1:
-                if (Inventory::Order()->GetUnk80444A50Num(1) > 0) {
+                if (Inventory::Order()->GetInvisibleItemNum(1) > 0) {
                     isPossible = 1;
                 }
                 break;
             case 2:
-                if (Inventory::Order()->GetUnk80444A50Num(0) > 0 &&
-                    Inventory::Order()->GetUnk80444A50Num(1) > 0) {
+                if (Inventory::Order()->GetInvisibleItemNum(0) > 0 &&
+                    Inventory::Order()->GetInvisibleItemNum(1) > 0) {
                     isPossible = 1;
                 }
                 break;

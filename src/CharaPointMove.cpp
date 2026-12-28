@@ -370,7 +370,7 @@ float CharaPointMove::GetDistance() const {
 void CharaPointMove::Stop(int keepHide, int keepGuard, int c) {
     mNextPosition = mOwner->mPosition;
     mMoveVector = atn::constant::VEC3_ZERO;
-    if (mOwner->IsUnkD()) {
+    if (mOwner->IsLiving()) {
         mOwner->ResetControl(keepHide, keepGuard, c);
     }
     mIsStopped = 1;

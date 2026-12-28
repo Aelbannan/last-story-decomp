@@ -281,7 +281,7 @@ public:
     bool CancelPointMove(const CharaTask* chara);  // 0x803ABFD4, name descriptive: removes it from mPointMoves, false if it is not there
     // Numbers of places and characters near the player that the camera can look at.
     int CountLookTargets();  // 0x803AC088, name descriptive
-    int fn_803AC230();
+    int CountSeekTargets();  // 0x803AC230, name descriptive: sister of CountLookTargets for the button Seek
     // Does the camera point at the character. The line it looks along is stored if the pointer is not null.
     // 0x803AC3D8, name descriptive
     bool IsLookedAt(const CharaTask* chara, atn::ColliSegment* line, int checkTime, float length);
@@ -488,6 +488,6 @@ public:
 };
 
 // 0x803ABE54: is there no wall between the point and the surface of the sphere; the name is unknown.
-extern "C" bool fn_803ABE54(const atn::Vector3& start, const atn::Vector3& end, float radius);
+extern "C" bool IsSightClear(const atn::Vector3& start, const atn::Vector3& end, float radius);  // 0x803ABE54, name descriptive
 
 #endif  // GAMEEVENTSCRIPT_H
