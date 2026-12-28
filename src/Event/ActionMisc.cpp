@@ -358,7 +358,7 @@ int ActionCheck::Update(Action* action) {
         }
         if (state.mCount >= count) {
             if (sequence->mId != 5406 ||
-                (Manager::s_Instance->mStaffRoll != 0 && Manager::s_Instance->mStaffRoll->fn_80531E84())) {
+                (Manager::s_Instance->mStaffRoll != 0 && Manager::s_Instance->mStaffRoll->IsEndReached())) {
                 state.mDone = 1;
             }
         }
@@ -694,12 +694,12 @@ int ActionEnvSound::Notify(Action* action, int mode) {
         } else if (type == 2) {
             int id = action->GetParamInt(1);
             if (EnvSeManager::instance_ != 0) {
-                EnvSeManager::instance_->fn_80360780(id, 4, action->mFadeIn + action->mFadeOut);
+                EnvSeManager::instance_->SetMusicStopFlags(id, 4, action->mFadeIn + action->mFadeOut);
             }
         } else if (type == 3) {
             int id = action->GetParamInt(1);
             if (EnvSeManager::instance_ != 0) {
-                EnvSeManager::instance_->fn_803606CC(id, 4, action->mFadeIn + action->mFadeOut);
+                EnvSeManager::instance_->SetSoundStopFlags(id, 4, action->mFadeIn + action->mFadeOut);
             }
         } else if (type == 4) {
             int value = action->GetParamInt(1);
@@ -765,7 +765,7 @@ int ActionVoicePlay::Notify(Action* action, int mode) {
         float pitch = action->GetParamFloat(9);
         int keep = action->GetParamInt(10);
         int lipSync = action->GetParamInt(11);
-        if (GameVoice::instance_->fn_803EB2A4(name->GetName().c_str()) == 0) {
+        if (GameVoice::instance_->IsPrepared(name->GetName().c_str()) == 0) {
             Manager::s_Instance->CancelPreloadedVoice();
         }
         if (Config::instance_->mVoiceLimitLevel >= 3) {
@@ -780,9 +780,9 @@ int ActionVoicePlay::Notify(Action* action, int mode) {
         }
         if (name != 0) {
             if (lipSync != 0 && chara != 0) {
-                sound = GameVoice::instance_->fn_803EA09C(chara, name->GetName().c_str(), 0, 1, 0, volume);
+                sound = GameVoice::instance_->PlayCharaVoice(chara, name->GetName().c_str(), 0, 1, 0, volume);
             } else {
-                sound = GameVoice::instance_->fn_803E9608(name->GetName().c_str(), volume, 0, 1);
+                sound = GameVoice::instance_->Play(name->GetName().c_str(), volume, 0, 1);
             }
         }
         Manager::s_Instance->PreloadNextVoice(action, 0);

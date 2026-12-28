@@ -456,7 +456,7 @@ void WindyItem::StartUnit(FlyingItem* unit) {
         offset.Transform(matrix);
         points[i] += offset;
     }
-    unit->mPath.fn_8032AF90(count, points);
+    unit->mPath.Create(count, points);
     unit->mMatrix.SetIdentity();
     unit->mMatrix.SetTranslation(unit->mPath.GetPosition(0.0f));
     unit->mPathRateStep = 1.0f / 390.0f;

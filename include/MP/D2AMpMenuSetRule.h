@@ -31,11 +31,11 @@ public:
 
     void SetState(int state);  // 0x804CDE1C, name descriptive
     int GetInput(int count);  // 0x804CE2EC, name descriptive
-    void fn_804CE61C();
-    void fn_804CE82C(int item, int before, int after, int direction);
-    void fn_804CECEC();
-    void fn_804CEF84();
-    void fn_804CF078(int arg);
+    void UpdateSelect();  // 0x804CE61C, name descriptive
+    void SetRuleTexts(int item, int before, int after, int direction);  // 0x804CE82C, name descriptive
+    void ReadRule();     // 0x804CECEC, name descriptive
+    void ResetRule();    // 0x804CEF84, name descriptive
+    void ApplyRule(int arg);  // 0x804CF078, name descriptive
     void End();  // 0x804CF190, name descriptive
     int GetState() const { return mState; }  // 0x804D6368
 

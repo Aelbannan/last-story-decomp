@@ -242,7 +242,7 @@ void EnvSeManager::UpdateBgm() {
             mCurrent = mNext;
         }
     } else if (mMusicState == 2) {
-        if (!mNextPlayer->fn_8004B0E4()) {
+        if (!mNextPlayer->IsPreparing()) {
             if (mNext.mCrossFade != 0) {
                 mMusicState = 5;
                 mCurrentPlayer->Stop(mNext.mFrame);
@@ -501,7 +501,7 @@ void EnvSeManager::SetMusic(int areaId, int frame, int crossFade) {
     mNext.mCrossFade = crossFade;
     if (areaId != GetAreaId() || mCurrent.mSoundId != mNext.mSoundId) {
         SetAreaId(areaId);
-        if (mMusicState == 2 || mNextPlayer->fn_8004B0E4()) {
+        if (mMusicState == 2 || mNextPlayer->IsPreparing()) {
             mNextPlayer->Stop(0);
             mNextPlayer->mHandle.Release();
         } else if (mMusicState == 5) {
@@ -554,11 +554,11 @@ int EnvSeManager::Play(int index) {
     } else if (CanPlaySound(slot.mParam.mName, 8, 0) != 0) {
         if (slot.mParam.mType != EnvSeParam::ENV_SE_TYPE_GLOBAL) {
             GameVoice* voice = GameVoice::instance_;
-            sound = voice->fn_803E907C(slot.mParam.mName, slot.mParam.mPosition, slot.mParam.mVolume,
-                                       rand() % 5 * 3000, 0);
+            sound = voice->Play(slot.mParam.mName, slot.mParam.mPosition, slot.mParam.mVolume,
+                                rand() % 5 * 3000, 0);
         } else {
             GameVoice* voice = GameVoice::instance_;
-            sound = voice->fn_803E9608(slot.mParam.mName, slot.mParam.mVolume, rand() % 5 * 3000, 0);
+            sound = voice->Play(slot.mParam.mName, slot.mParam.mVolume, rand() % 5 * 3000, 0);
         }
     }
     sound.SetLpf(slot.mParam.mLpf, 0);
@@ -592,7 +592,7 @@ void EnvSeManager::UpdateSound(int index) {
     sound.SetLpf(slot.mParam.mLpf, 0);
 }
 
-void EnvSeManager::fn_803605EC(float volume, int frame) {
+void EnvSeManager::ChangeVolume(float volume, int frame) {
     const atn::SoundParam* param = atn::SoundManager::instance_->fn_800CFDC8(2);
     mNormalVolume = param != 0 ? param->mVolume : 0.0f;
     if (GameTask::instance_ != 0 && GameTask::instance_->GetCurrentMap() != 0) {
@@ -608,7 +608,7 @@ void EnvSeManager::fn_803605EC(float volume, int frame) {
     atn::SoundManager::instance_->SetCategoryVolume(2, mVolume, frame);
 }
 
-void EnvSeManager::fn_803606CC(int clear, unsigned int bits, int frame) {
+void EnvSeManager::SetSoundStopFlags(int clear, unsigned int bits, int frame) {
     if (clear != 0) {
         mSoundStopFlags &= ~bits;
     } else {
@@ -621,7 +621,7 @@ void EnvSeManager::fn_803606CC(int clear, unsigned int bits, int frame) {
     }
 }
 
-void EnvSeManager::fn_80360780(int clear, unsigned int bits, int frame) {
+void EnvSeManager::SetMusicStopFlags(int clear, unsigned int bits, int frame) {
     if (clear != 0) {
         mMusicStopFlags &= ~bits;
     } else {
@@ -641,7 +641,7 @@ void EnvSeManager::fn_80360780(int clear, unsigned int bits, int frame) {
     }
 }
 
-void EnvSeManager::fn_80360848(int clear, unsigned int bits, int frame) {
+void EnvSeManager::SetStreamStopFlags(int clear, unsigned int bits, int frame) {
     if (clear != 0) {
         mStreamStopFlags &= ~bits;
     } else {

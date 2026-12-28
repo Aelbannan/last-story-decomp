@@ -692,7 +692,7 @@ void CosEditProtector::DrawContents() {
         UnkCF8* icon = GetCursorColor();
         if (icon != 0) {
             const db::ColorPalette* color = GetColorPalette(icon->mNumber);
-            int id = Inventory::instance_->fn_80444828(icon->mNumber);
+            int id = Inventory::instance_->GetColorItemId(icon->mNumber);
             const db::Item* item = db::GetItem(id);
             if (color != 0 && item != 0 && Inventory::instance_->GetItemNum(id) > 0) {
                 mEquipColorPalette->GetModel()->SetVariableString("colorName", color->mName.c_str());
@@ -711,7 +711,7 @@ void CosEditProtector::DrawContents() {
         UnkCF8* icon = GetCursorEffect();
         if (icon != 0) {
             const db::ColorPalette* color = GetEffectPalette(icon->mNumber);
-            int id = Inventory::instance_->fn_8044493C(icon->mNumber);
+            int id = Inventory::instance_->GetEffectColorItemId(icon->mNumber);
             const db::Item* item = db::GetItem(id);
             if (icon->mNumber == 31) {
                 mEquipEffectPalette->GetModel()->SetVariableString("colorName", GetMenuText(0, 10048));
@@ -954,7 +954,7 @@ void CosEditProtector::DrawContents() {
             if (mState == 3) {
                 int num = mWeaponItems.size();
                 if (num != 0 && mCursor < num) {
-                    if (gMenuCommonTask->fn_804A4264() >= -5.0f) {
+                    if (gMenuCommonTask->GetInfoBarOffset() >= -5.0f) {
                         mCampSort->MeltTask();
                     }
                     switch (type) {
@@ -982,7 +982,7 @@ void CosEditProtector::DrawContents() {
             } else if (mState == 2) {
                 int num = mArmorItems[mSlot].size();
                 if (num != 0 && mCursor < num) {
-                    if (gMenuCommonTask->fn_804A4264() >= -5.0f) {
+                    if (gMenuCommonTask->GetInfoBarOffset() >= -5.0f) {
                         mCampSort->MeltTask();
                     }
                     switch (type) {
@@ -1012,7 +1012,7 @@ void CosEditProtector::DrawContents() {
     }
 
     if (IsWaiting()) {
-        gMenuCommonTask->fn_804A65A0(gGameTextList->GetText(269));
+        gMenuCommonTask->ShowFrameInfo(gGameTextList->GetText(269));
     }
     if (IsActivePage() && mCampTask->mCameraFrame >= 25.0f && GetEditChara() != 0 && GetEditChara()->mChara != 0) {
         float offset = 60.0f * gMenuCommonTask->GetOpenRate();
@@ -1202,46 +1202,46 @@ void CosEditProtector::ExecutePage() {
         if (mMoveDirection == 0) {
             switch (mState) {
                 case 0:
-                    fn_801D80BC();
+                    ExecEquipSelect();
                     break;
                 case 2:
-                    fn_801D8560();
+                    ExecArmorSelect();
                     break;
                 case 3:
-                    fn_801D8CC4();
+                    ExecWeaponSelect();
                     break;
                 case 4:
-                    fn_801D54C0();
+                    ExecColorMenu();
                     break;
                 case 5:
-                    fn_801D59A8();
+                    ExecPaletteSelect();
                     break;
                 case 6:
-                    fn_801D5AB0();
+                    ExecColorSetLoad();
                     break;
                 case 7:
-                    fn_801D5F04();
+                    ExecColorSetSave();
                     break;
                 case 10:
-                    fn_801D6560();
+                    ExecPartsSelect();
                     break;
                 case 8:
-                    fn_801D6188();
+                    ExecColorSelect();
                     break;
                 case 9:
-                    fn_801D6390();
+                    ExecEffectSelect();
                     break;
                 case 11:
-                    fn_801D924C();
+                    ExecBestEquipMenu();
                     break;
                 case 12:
-                    fn_801D9388();
+                    ExecBestEquip();
                     break;
                 case 13:
-                    fn_801D94D0();
+                    ExecBestEquipAll();
                     break;
                 case 14:
-                    fn_801D6754();
+                    ExecArmorHide();
                     break;
             }    }
     }
@@ -1252,14 +1252,14 @@ void CosEditProtector::ChangeState(int value) {
     mState = value;
     switch (value) {
         case 1:
-            fn_801CE5B0(0, 0);
+            ChangeBoardKind(0, 0);
             mUnkFC = 1;
             mCampTask->ChangePage(0);
             PlaySystemSe(8);
             mUnk58 = -1.0f;
             break;
         case 0:
-            fn_801CE5B0(0, 1);
+            ChangeBoardKind(0, 1);
             mUnkFC = 0;
             mCursor = mSelectCursor;
             mItemNum = 5;
@@ -1267,24 +1267,24 @@ void CosEditProtector::ChangeState(int value) {
             mRowNum = 5;
             break;
         case 2:
-            fn_801CE5B0(2, 1);
+            ChangeBoardKind(2, 1);
             mUnkFC = 0;
             ListArmors(GetEditChara()->mPlayerType);
             SetCursorToEquipArmor(GetEditChara()->mPlayerType, mSlot, mCursor, mTop, 1);
-            fn_801E6714();
+            UpdateArmorList();
             break;
         case 3:
-            fn_801CE5B0(3, 1);
+            ChangeBoardKind(3, 1);
             mUnkFC = 0;
             ListWeapons(GetEditChara()->mPlayerType, mSlot);
             SetCursorToEquipWeapon(GetEditChara()->mPlayerType, mSlot, mCursor, mTop, 1);
-            fn_801E6B10();
+            UpdateWeaponList();
             break;
         case 4:
             if (GameTask::instance_->GetGlobalFlag(232) == 0) {
                 GameTask::instance_->SetGlobalFlag(232, 1, 0);
             }
-            fn_801CE5B0(4, previous != 0 && previous != 1);
+            ChangeBoardKind(4, previous != 0 && previous != 1);
             mUnkFC = 0;
             mCursor = mColorSelectCursor;
             mItemNum = 13;
@@ -1292,7 +1292,7 @@ void CosEditProtector::ChangeState(int value) {
             mRowNum = 13;
             break;
         case 5:
-            fn_801CE5B0(7, 1);
+            ChangeBoardKind(7, 1);
             mUnkFC = 0;
             mCursor = mPaletteCursor;
             mItemNum = 8;
@@ -1302,7 +1302,7 @@ void CosEditProtector::ChangeState(int value) {
             break;
         case 6:
         case 7:
-            fn_801CE5B0(5, 1);
+            ChangeBoardKind(5, 1);
             mUnkFC = 0;
             mUnk1B90 = 0;
             mUnk1B94 = 0;
@@ -1313,22 +1313,22 @@ void CosEditProtector::ChangeState(int value) {
                 mCursor = mSaveSetCursor;
             }
             mIsOtherSets = 0;
-            fn_801D6F84();
+            UpdateColorSetList();
             break;
         case 10:
             if (GameTask::instance_ != 0) {
                 GameTask::instance_->SetGlobalFlagOnce(231);
             }
-            fn_801CE5B0(6, 1);
+            ChangeBoardKind(6, 1);
             mUnkFC = 0;
             mUnk1BB4 = 0;
             mTop = 0;
-            fn_801D6AB0();
-            fn_801D6C1C(mUnk1BB4);
+            ListParts();
+            UpdatePartsList(mUnk1BB4);
             mCursor = mUnk1BB4;
             break;
         case 8: {
-            fn_801CE5B0(7, 1);
+            ChangeBoardKind(7, 1);
             int playerType = GetEditChara()->mPlayerType;
             Inventory::ColorSet* colors = &Inventory::instance_->mColors[playerType];
             int index = GetColorPosition(colors->mColorNos[GetPaletteColorIndex(mPaletteCursor)]);
@@ -1340,7 +1340,7 @@ void CosEditProtector::ChangeState(int value) {
             break;
         }
         case 9: {
-            fn_801CE5B0(8, 1);
+            ChangeBoardKind(8, 1);
             mUnkFC = 1;
             mTop = 0;
             CharaStatus* status;
@@ -1431,23 +1431,23 @@ void CosEditProtector::RefreshPage() {
         case 2:
             ListArmors(GetEditChara()->mPlayerType);
             SetCursorToEquipArmor(GetEditChara()->mPlayerType, mSlot, mCursor, mTop, 1);
-            fn_801E6714();
+            UpdateArmorList();
             break;
         case 3:
             ListWeapons(GetEditChara()->mPlayerType, mSlot);
             SetCursorToEquipWeapon(GetEditChara()->mPlayerType, mSlot, mCursor, mTop, 1);
-            fn_801E6B10();
+            UpdateWeaponList();
             break;
         case 5:
             SetPaletteColors(mEquipColorPalette);
             break;
         case 6:
         case 7:
-            fn_801D6F84();
+            UpdateColorSetList();
             break;
         case 10:
-            fn_801D6AB0();
-            fn_801D6C1C(mUnk1BB4);
+            ListParts();
+            UpdatePartsList(mUnk1BB4);
             mUnk1BB4 = mCursor;
             break;
         case 8:

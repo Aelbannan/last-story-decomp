@@ -482,7 +482,7 @@ void AIManager::Draw() {
                 int index = BattleTask::instance_->GetCharaIndex(chara);
                 if (index >= 0) {
                     for (int i = 0; i < BattleTask::instance_->mCharaNum; i++) {
-                        sprintf(text, "%s: %d, %.2f, %.2f\0", hates[i].mChara->GetCharaIdName(), hates[index].fn_801083D8(i),
+                        sprintf(text, "%s: %d, %.2f, %.2f\0", hates[i].mChara->GetCharaIdName(), hates[index].CalcHate(i),
                                 hates[index].mHateRate[i], hates[i].mHatedRate);
                         const CharaTask* other = hates[i].mChara;
                         if (other->IsUnkD() && (other->mType == 0 || other->mAIData.mBattleMode != 0)) {
@@ -633,7 +633,7 @@ int AIManager::GetRandomMovePoint(int area, boost::function<bool(const gs::MoveP
 
 void AIManager::ClearTargets() {
     mUnkE0.clear();
-    mUnk458.fn_8003E918();
+    mUnk458.Clear();
     mCharaTargets.clear();
     if (PlayerManager::instance_ != 0) {
         for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
@@ -880,7 +880,7 @@ void AIManager::SetAimGimmick(CharaTask* chara, int gimmickId, int no) {
     chara->mAIData.mTargetGimmick = FindGimmick(gimmickId, no);
 }
 
-int AIManager::fn_80017F18(const CharaTask* chara, atn::Vector3* position) {
+int AIManager::FindBaseArea(const CharaTask* chara, atn::Vector3* position) {
     GameScene* scene = GameTask::instance_ != 0 ? GameTask::instance_->mScene : 0;
     if (scene != 0) {
         float minDistance = 1.0e16f;
@@ -1029,14 +1029,14 @@ void AIManager::UpdateTargets() {
     }
 
     if (mUnk424.mType != 4 && mUnk424.mTime >= 0 && --mUnk424.mTime < 0) {
-        mUnk424.fn_8003E918();
+        mUnk424.Clear();
     }
     if (mUnk458.mType != 4) {
         SkillEffect* effect = mUnk458.mSkillEffect;
         for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
-            player->fn_800EE794(effect);
+            player->MoveToMagicCircle(effect);
         }
-        mUnk458.fn_8003E918();
+        mUnk458.Clear();
     }
 
     target = mCharaTargets.begin();
@@ -1063,7 +1063,7 @@ void AIManager::UpdateTargets() {
     }
 }
 
-int AIManager::fn_80018BAC(const CharaTask* chara) {
+int AIManager::HasNoSkillEffect(const CharaTask* chara) {
     for (unsigned int i = 0; i < 32; i++) {
         const SkillEffect* effect = SkillEffectManager::instance_->GetEffect(i);
         if (effect != 0 && effect->IsActive() && IsSkillType5(effect->mSkill) && effect->IsInside(chara, 1)) {

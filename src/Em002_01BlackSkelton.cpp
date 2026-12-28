@@ -68,7 +68,7 @@ bool Em002_01BlackSkelton::Query() {
 }
 
 void Em002_01BlackSkelton::LoopExecute() {
-    fn_8014C540();
+    UpdateStatus();
     int visible = 0;
     if (mAIData.mBattleMode == 0) {
         mPosition = atn::Vector3(0.0f, 1000.0f, 0.0f);
@@ -79,7 +79,7 @@ void Em002_01BlackSkelton::LoopExecute() {
     } else if (mAIData.mBattleMode == 1) {
         switch (mActionMode) {
         case 0:
-            fn_80247DA4();
+            UpdateSearch();
             break;
         case 1:
             if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0) && mDragTargetPlayer != 0) {
@@ -103,11 +103,11 @@ void Em002_01BlackSkelton::LoopExecute() {
             visible = 1;
             break;
         case 2:
-            fn_80247FB0();
+            UpdateDrag();
             visible = 1;
             break;
         case 3:
-            fn_8024845C();
+            UpdateEnterCoffin();
             visible = 1;
             break;
         case 4:
@@ -116,7 +116,7 @@ void Em002_01BlackSkelton::LoopExecute() {
                 if (mDeadTime > 0) {
                     mDeadTime--;
                     if (mDeadTime == 15) {
-                        BattleTask::instance_->fn_80105BD8(&mModel);
+                        BattleTask::instance_->PlayVanishEfp(&mModel);
                         StopModelEfp(1);
                     }
                 } else {
@@ -162,10 +162,10 @@ void Em002_01BlackSkelton::Damaged(AttackInfo& info, int a) {
 }
 
 void Em002_01BlackSkelton::DamagedSub(AttackInfo& info) {
-    fn_80248A4C(1);
+    StartVanish(1);
 }
 
-void Em002_01BlackSkelton::fn_80247C68(CharaTask* chara) {
+void Em002_01BlackSkelton::SaveDraggedChara(CharaTask* chara) {
     int index = GameTask::instance_->GetLocalFlag(206);
     if (index < 0) {
         index = 0;
@@ -199,7 +199,7 @@ void Em002_01BlackSkelton::fn_80247C68(CharaTask* chara) {
     }
 }
 
-void Em002_01BlackSkelton::fn_80247DA4() {
+void Em002_01BlackSkelton::UpdateSearch() {
     mPosition = atn::Vector3(0.0f, 1000.0f, 0.0f);
     CalcBaseMatrix();
     if (mSearchTimer > 0) {
@@ -215,7 +215,7 @@ void Em002_01BlackSkelton::fn_80247DA4() {
             }
         }
         if (!dragged && chara->IsUnkA() && (chara->mUnk54C & 0x2000) != 0x2000 && chara->mAiNo != 0 &&
-            (chara->mStatus.mCondition & 0x20) == 0x20 && chara->fn_8015EB2C()) {
+            (chara->mStatus.mCondition & 0x20) == 0x20 && chara->IsControlEnd()) {
             target = chara;
             break;
         }
@@ -233,12 +233,12 @@ void Em002_01BlackSkelton::fn_80247DA4() {
             }
         }
         if (nearest != 0) {
-            fn_80248854(target, nearest);
+            StartAppearBefore(target, nearest);
         }
     }
 }
 
-void Em002_01BlackSkelton::fn_80247FB0() {
+void Em002_01BlackSkelton::UpdateDrag() {
     if (mActionState == 0) {
         if (mControl && mControl->Execute()) {
             mControl.reset();
@@ -251,7 +251,7 @@ void Em002_01BlackSkelton::fn_80247FB0() {
                 position += mCoffin->mPosition;
                 MoveToPosition(position, 0, -1.0f * mCoffin->mRotation.y, -1.0f);
             } else {
-                fn_80248A4C(0);
+                StartVanish(0);
             }
         }
     } else if (mActionState == 1) {
@@ -271,7 +271,7 @@ void Em002_01BlackSkelton::fn_80247FB0() {
     }
 }
 
-void Em002_01BlackSkelton::fn_8024845C() {
+void Em002_01BlackSkelton::UpdateEnterCoffin() {
     atn::Vector3 position(0.0f, 0.0f, -50.0f);
     position.Transform(atn::RotMatrix('y', mCoffin->mRotation.y));
     position += mCoffin->mPosition;
@@ -301,12 +301,12 @@ void Em002_01BlackSkelton::fn_8024845C() {
             GameTask::instance_->SetLocalFlag(33, 1);
             break;
         }
-        fn_80247C68(mDragTarget);
-        fn_80248A4C(0);
+        SaveDraggedChara(mDragTarget);
+        StartVanish(0);
     }
 }
 
-void Em002_01BlackSkelton::fn_80248854(PlayerTask* chara, GimmickCommon* gimmick) {
+void Em002_01BlackSkelton::StartAppearBefore(PlayerTask* chara, GimmickCommon* gimmick) {
     if (chara == 0) {
         return;
     }
@@ -332,12 +332,12 @@ void Em002_01BlackSkelton::fn_80248854(PlayerTask* chara, GimmickCommon* gimmick
     atn::EffectManager::instance_->PlayEfp(mUc023Efp, &mModel, 1.0f);
 }
 
-void Em002_01BlackSkelton::fn_80248A4C(int damaged) {
+void Em002_01BlackSkelton::StartVanish(int damaged) {
     ChangeAction(4);
     ClearConditionEffect();
-    fn_80178A6C();
-    fn_8015495C(0, 1, 1, 1);
-    fn_8016DA4C();
+    ClearBufferedSkills();
+    ClearAiAction(0, 1, 1, 1);
+    ClearChant();
     mLookTarget = 0;
     mDeadTime = 30;
     if (damaged && GameTask::instance_ != 0 && GameTask::instance_->IsBattle()) {

@@ -104,7 +104,7 @@ inline void GameBgm::StopPlayer(atn::Bgm* player, int frame) {
         if (position > player->mHandle.GetCore()->GetPlayBufferEndPositionMsec()) {
             position -= player->mHandle.GetCore()->GetPlayBufferEndPositionMsec();
         }
-        GameSoundControl::GetInstance()->fn_803CE0B4(player->mHandle.GetSoundId(), position);
+        GameSoundControl::GetInstance()->SaveBgmPosition(player->mHandle.GetSoundId(), position);
     }
     player->Stop(frame);
 }
@@ -132,7 +132,7 @@ void GameBgm::LoopExecute() {
             }
         } else {
             if (mCurrent.mNumber <= 0 && EnvSeManager::instance_ != 0 && EnvSeManager::instance_->mStreamStopFlags != 0) {
-                EnvSeManager::instance_->fn_80360848(1, 2, mCurrent.mFrame);
+                EnvSeManager::instance_->SetStreamStopFlags(1, 2, mCurrent.mFrame);
             }
             bool changing = false;
             if (EnvSeManager::instance_ != 0 && EnvSeManager::instance_->mAreaId > 0 && EnvSeManager::instance_->IsMusicChanging()) {
@@ -153,7 +153,7 @@ void GameBgm::LoopExecute() {
             }
         }
     } else if (mState == 2) {
-        if (mActivePlayers[0]->fn_8004B0E4() == 0 && mIsRequested != 0) {
+        if (mActivePlayers[0]->IsPreparing() == 0 && mIsRequested != 0) {
             mActivePlayers[0]->Start(mCurrent.mVolume, mCurrent.mFrame);
             if (mCurrent.mCrossFade != 0) {
                 StopPlayer(mActivePlayers[1], mCurrent.mFrame > 15 ? mCurrent.mFrame : 15);
@@ -167,9 +167,9 @@ void GameBgm::LoopExecute() {
             if (EnvSeManager::instance_ != 0 && mCurrent.mNumber > 0) {
                 if (fn_803CE160(0, 0, 0) != 0 || (fn_803CE278(0, 0, 0) == 0 && mCurrent.mNumber != 103) ||
                     gManager2 != 0) {
-                    EnvSeManager::instance_->fn_80360848(0, 2, mCurrent.mFrame);
+                    EnvSeManager::instance_->SetStreamStopFlags(0, 2, mCurrent.mFrame);
                 } else {
-                    EnvSeManager::instance_->fn_80360848(1, 2, mCurrent.mFrame);
+                    EnvSeManager::instance_->SetStreamStopFlags(1, 2, mCurrent.mFrame);
                     if (EnvSeManager::instance_->mIsVolumeReduced == 0) {
                         EnvSeManager::instance_->ReduceVolumeNow(mCurrent.mFrame);
                     }
@@ -208,10 +208,10 @@ void GameBgm::LoopExecute() {
             if (fn_803CE160(0, 0, 0) != 0 || (fn_803CE278(0, 0, 0) == 0 && mCurrent.mNumber != 103) ||
                 gManager2 != 0) {
                 if (EnvSeManager::instance_->mStreamStopFlags == 0) {
-                    EnvSeManager::instance_->fn_80360848(0, 2, mCurrent.mFrame);
+                    EnvSeManager::instance_->SetStreamStopFlags(0, 2, mCurrent.mFrame);
                 }
             } else if (EnvSeManager::instance_->mStreamStopFlags != 0) {
-                EnvSeManager::instance_->fn_80360848(1, 2, mCurrent.mFrame);
+                EnvSeManager::instance_->SetStreamStopFlags(1, 2, mCurrent.mFrame);
                 if (EnvSeManager::instance_->mIsVolumeReduced == 0) {
                     EnvSeManager::instance_->ReduceVolumeNow(mCurrent.mFrame);
                 }
@@ -229,7 +229,7 @@ void GameBgm::LoadBgm(atn::Bgm* player, const char* name) {
         }
         unsigned int sound = atn::AudioDevice::Order()->GetSoundId(name);
         if (GameSoundControl::instance_ != 0 && player->HasFlag(1)) {
-            startTime = GameSoundControl::instance_->fn_803CE074(sound);
+            startTime = GameSoundControl::instance_->GetBgmPosition(sound);
             if (startTime < 0) {
                 startTime = 0;
             }
@@ -296,7 +296,7 @@ int GameBgm::ChangeBgm(int number, float volume, int frame, int crossFade, int s
         if (number <= 0 || fn_803CE160(0, 0, 0) != 0) {
             mNext.mCrossFade = 0;
         }
-        mNext.mKeepsPosition = fn_80207F34(number);
+        mNext.mKeepsPosition = KeepsBgmPosition(number);
         mIsRequested = 1;
         mHasNext = 1;
         return 1;

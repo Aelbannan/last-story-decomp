@@ -15,7 +15,7 @@ VarManager::~VarManager() {
     mInts.clear();
 }
 
-void VarManager::fn_801FE090(VarCounts* counts) {
+void VarManager::Reserve(VarCounts* counts) {
     mFloats.reserve(counts->mFloats, MEMORY_TAG_8);
     mPositions.reserve(counts->mPositions, MEMORY_TAG_8);
     mUvs.reserve(counts->mUvs, MEMORY_TAG_8);
@@ -24,7 +24,7 @@ void VarManager::fn_801FE090(VarCounts* counts) {
     mInts.reserve(counts->mInts, MEMORY_TAG_8);
 }
 
-void VarManager::fn_801FE89C(VarFloat* variable) {
+void VarManager::RemoveVariable(VarFloat* variable) {
     for (VarFloat** it = mFloats.begin(); it != mFloats.end(); ++it) {
         if (*it == variable) {
             mFloats.erase(it);
@@ -33,7 +33,7 @@ void VarManager::fn_801FE89C(VarFloat* variable) {
     }
 }
 
-void VarManager::fn_801FE91C(VarPos* variable) {
+void VarManager::RemoveVariable(VarPos* variable) {
     for (VarPos** it = mPositions.begin(); it != mPositions.end(); ++it) {
         if (*it == variable) {
             mPositions.erase(it);
@@ -42,7 +42,7 @@ void VarManager::fn_801FE91C(VarPos* variable) {
     }
 }
 
-void VarManager::fn_801FE99C(VarUv* variable) {
+void VarManager::RemoveVariable(VarUv* variable) {
     for (VarUv** it = mUvs.begin(); it != mUvs.end(); ++it) {
         if (*it == variable) {
             mUvs.erase(it);
@@ -51,7 +51,7 @@ void VarManager::fn_801FE99C(VarUv* variable) {
     }
 }
 
-void VarManager::fn_801FEA1C(VarColor* variable) {
+void VarManager::RemoveVariable(VarColor* variable) {
     for (VarColor** it = mColors.begin(); it != mColors.end(); ++it) {
         if (*it == variable) {
             mColors.erase(it);
@@ -60,7 +60,7 @@ void VarManager::fn_801FEA1C(VarColor* variable) {
     }
 }
 
-void VarManager::fn_801FEA9C(VarString* variable) {
+void VarManager::RemoveVariable(VarString* variable) {
     for (VarString** it = mStrings.begin(); it != mStrings.end(); ++it) {
         if (*it == variable) {
             mStrings.erase(it);
@@ -69,7 +69,7 @@ void VarManager::fn_801FEA9C(VarString* variable) {
     }
 }
 
-void VarManager::fn_801FEB1C(VarInt* variable) {
+void VarManager::RemoveVariable(VarInt* variable) {
     for (VarInt** it = mInts.begin(); it != mInts.end(); ++it) {
         if (*it == variable) {
             mInts.erase(it);
@@ -147,7 +147,7 @@ void VarManager::SetVariableColorCrc(unsigned int crc, float value, int index) {
 void VarManager::SetVariableStringCrc(unsigned int crc, const wchar_t* text) {
     for (VarString** it = mStrings.begin(); it != mStrings.end(); ++it) {
         if (crc == (*it)->mCrc) {
-            (*it)->fn_801F25E0(0, text, 0, 1);
+            (*it)->SetKeyValue(0, text, 0, 1);
             return;
         }
     }
@@ -162,7 +162,7 @@ void VarManager::SetVariableIntCrc(unsigned int crc, int value) {
     }
 }
 
-void VarManager::fn_801FEF40(int frame) {
+void VarManager::Update(int frame) {
     for (unsigned int i = 0; i < mFloats.size(); i++) {
         mFloats[i]->Update(frame);
     }

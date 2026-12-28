@@ -54,7 +54,7 @@ public:
 
     void SetUnk104(bool hideHelp) { mHideHelp = hideHelp; }  // 0x804D65A8
     int GetUnkE4() const { return mState; }           // 0x804D65C4
-    bool fn_804D65CC() const { return mRankUpTime < 0; }  // 0x804D65CC
+    bool IsRankUpEnd() const { return mRankUpTime < 0; }  // 0x804D65CC, name descriptive
 
 private:
     enum {

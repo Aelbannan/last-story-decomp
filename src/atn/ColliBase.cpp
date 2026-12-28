@@ -300,7 +300,7 @@ int ColliObject::IsLoading() {
     if (mHandle.IsLoading() != 0) {
         return 1;
     }
-    mData44 = mHandle.fn_80472A34();
+    mData44 = mHandle.GetObjectData();
     return 0;
 }
 
@@ -399,7 +399,7 @@ void ColliObject::GetGridPos(const ColliVec* vec) {
 }
 
 void ColliObject::UpdateBound() {
-    const Sphere* bound = mHandle.fn_80472C90();
+    const Sphere* bound = mHandle.GetBound();
     if (bound != 0) {
         mBound.mCenter = bound->mCenter;
         mBound.mRadius = bound->mRadius;
@@ -430,7 +430,7 @@ int ColliTree::IsLoading() {
     if (mHandle.IsLoading() != 0) {
         return 1;
     }
-    mData44 = mHandle.fn_80472D64();
+    mData44 = mHandle.GetTreeData();
     return 0;
 }
 

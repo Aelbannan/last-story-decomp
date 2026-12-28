@@ -34,14 +34,14 @@ public:
     };
 
     EfpData();  // 0x8024373C
-    ~EfpData() { fn_802437C0(); }
+    ~EfpData() { Release(); }
 
-    void fn_802437B4(const char* name);                // 0x802437B4: sets mState to 1; the name is not used
-    void fn_802437C0();                                // 0x802437C0: frees the entries
-    int fn_80243814(char* buffer, unsigned int size);  // 0x80243814: 0 once everything is loaded
+    void StartLoad(const char* name);                  // 0x802437B4, name descriptive: sets mState to 1; the name is not used
+    void Release();                                    // 0x802437C0, name descriptive: frees the entries
+    int UpdateLoad(char* buffer, unsigned int size);   // 0x80243814, name descriptive: 0 once everything is loaded
     Entry& GetEntry(unsigned int no);                  // 0x802438C4, name descriptive
-    void fn_802438D4(const char* text, unsigned int size);  // 0x802438D4: reads the text of the file
-    void fn_802440F0();                                     // 0x802440F0: calculates mLength
+    void Parse(const char* text, unsigned int size);        // 0x802438D4, name descriptive: reads the text of the file
+    void CalcLength();                                      // 0x802440F0, name descriptive: calculates mLength
 
     SimpleArray<Entry> mEntries;  // +0x00
     int mState;                   // +0x08: 1 = the file has to be parsed, 2 = the effects are loading, 3 = ready
@@ -51,7 +51,7 @@ public:
 
 class LoadEfp : public LoadCore {
 public:
-    explicit LoadEfp(const char* name) : LoadCore(name) { mData.fn_802437B4(mName); }
+    explicit LoadEfp(const char* name) : LoadCore(name) { mData.StartLoad(mName); }
     virtual ~LoadEfp();
     virtual void Setup();
 

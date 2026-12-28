@@ -21,7 +21,7 @@ public:
 private:
     enum { TEXT_NUM = 313 };
 
-    void fn_80505FC8(const char* data, unsigned int size);  // splits the file into mTexts
+    void Parse(const char* data, unsigned int size);  // 0x80505FC8, name descriptive: splits the file into mTexts
 
     atn::ptr_string_base<wchar_t, 0> mTexts[TEXT_NUM];  // +0x48, they point into the buffer 0x8087F868
     atn::LH_Binary mFile;                               // +0xA10

@@ -283,7 +283,7 @@ static inline void SetPath(Actor* actor, const Path* path) {
     for (int i = 0; i < (int)path->mPoints.size(); i++) {
         points[i] = path->mPoints[i].mPosition;
     }
-    actor->mPath.fn_8032AF90(points);
+    actor->mPath.Create(points);
 }
 
 int ActionActorPosition::Notify(Action* action, int mode) {

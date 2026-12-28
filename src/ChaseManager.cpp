@@ -60,14 +60,14 @@ inline void ChaseManager::SetDirectionType(int type) {
 inline void ChaseManager::AddMiniMapIcon() {
     MiniMapTask* miniMap = GetMiniMap();
     if (miniMap != 0 && mTargetPointId > 0) {
-        mMiniMapIconNo = miniMap->fn_804AABA8(mTargetPosition, atn::Color(1.0f, 0.7843138f, 0.0f, 1.0f), 1.0f);
+        mMiniMapIconNo = miniMap->AddIcon(mTargetPosition, atn::Color(1.0f, 0.7843138f, 0.0f, 1.0f), 1.0f);
     }
 }
 
 inline void ChaseManager::RemoveMiniMapIcon() {
     MiniMapTask* miniMap = GetMiniMap();
     if (miniMap != 0 && mMiniMapIconNo >= 0) {
-        miniMap->fn_804AAD54(mMiniMapIconNo);
+        miniMap->RemoveIcon(mMiniMapIconNo);
     }
     mMiniMapIconNo = -1;
 }
@@ -98,7 +98,7 @@ ChaseManager::~ChaseManager() {
         PlayerManager::instance_->GetCharaTop()->SetCommonMotions();
     }
     if (EnvSeManager::instance_ != 0) {
-        EnvSeManager::instance_->fn_80360780(1, 8, 60);
+        EnvSeManager::instance_->SetMusicStopFlags(1, 8, 60);
     }
 }
 
@@ -111,7 +111,7 @@ void ChaseManager::Start() {
         }
     }
     if (EnvSeManager::instance_ != 0) {
-        EnvSeManager::instance_->fn_80360780(0, 8, 60);
+        EnvSeManager::instance_->SetMusicStopFlags(0, 8, 60);
     }
 }
 
@@ -156,7 +156,7 @@ void ChaseManager::End() {
         PlayerManager::instance_->GetCharaTop()->SetCommonMotions();
     }
     if (EnvSeManager::instance_ != 0) {
-        EnvSeManager::instance_->fn_80360780(1, 8, 60);
+        EnvSeManager::instance_->SetMusicStopFlags(1, 8, 60);
     }
 }
 

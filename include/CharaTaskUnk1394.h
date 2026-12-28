@@ -11,7 +11,7 @@ struct CharaTask::Unk1394 {
     explicit Unk1394(CharaTask* owner);  // 0x80135284
     ~Unk1394();                          // 0x801352F8
 
-    void fn_80135338(const CharaPointMove::Section& section, const atn::Vector3& direction);  // copies its arguments
+    void SetSection(const CharaPointMove::Section& section, const atn::Vector3& direction);  // 0x80135338, name descriptive: copies its arguments
     void fn_8013537C();                                              // empty
     void fn_80135380();                                              // empty
 

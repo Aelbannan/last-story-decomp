@@ -88,7 +88,7 @@ inline void Em303KrakenFootMp::Move() {
             rotation = atn::GetRotationFromDirection(move.GetNormalize());
         }
     } else if (mCtrlMode == 6) {
-        fn_8013A258();
+        UpdateProgramControl();
         return;
     }
     fn_8013CB68(power, rotation, speed * mMoveSpeed, 0);
@@ -182,7 +182,7 @@ void Em303KrakenFootMp::LoopExecute() {
             ControlDead();
         }
     }
-    fn_8014C540();
+    UpdateStatus();
     Update();
     MoveCollision();
 }
@@ -441,9 +441,9 @@ void Em303KrakenFootMp::StartDeath(int type) {
     mDeathStarted = true;
     ResetAction();
     ClearConditionEffect();
-    fn_80178A6C();
-    fn_8015495C(0, 1, 1, 1);
-    fn_8016DA4C();
+    ClearBufferedSkills();
+    ClearAiAction(0, 1, 1, 1);
+    ClearChant();
     mActionMode = 2;
     SetControlMode(6);
     mCtrlModeSub = 23;

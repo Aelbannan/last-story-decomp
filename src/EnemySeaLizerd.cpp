@@ -15,8 +15,8 @@
 
 inline void EnemySeaLizerd::FinishAction() {
     mActionMode = 0;
-    fn_8015495C(0, 1, 1, 1);
-    fn_8016EB48(0, 0, 0);
+    ClearAiAction(0, 1, 1, 1);
+    ResetControl(0, 0, 0);
 }
 
 EnemySeaLizerd::EnemySeaLizerd(atn::Task* parent, const gs::NpcSetPoint* point)
@@ -87,19 +87,19 @@ inline void EnemySeaLizerd::ControlAppear() {
 
 void EnemySeaLizerd::LoopExecute() {
     if (mRemote) {
-        fn_800E2FE0();
+        LoopExecuteChara();
         return;
     }
     switch (mActionMode) {
     case 6:
         ControlAppear();
         Update();
-        fn_8014C540();
+        UpdateStatus();
         break;
     case 7:
         UpdateThrow();
         Update();
-        fn_8014C540();
+        UpdateStatus();
         break;
     default:
         if (IsUnkD() && mCtrlMode == 2 && mAIData.mBattleMode == 1 && mAIData.mTarget != 0) {
@@ -119,7 +119,7 @@ void EnemySeaLizerd::LoopExecute() {
                 mDamageCount = mSwimDamageCount;
                 mActionWaitTimer = 60;
             }
-            fn_800E2FE0();
+            LoopExecuteChara();
         } else {
             Update();
         }
@@ -211,7 +211,7 @@ void EnemySeaLizerd::StartJumpBehind() {
     start = mPosition;
     end = mPosition;
     start.y += 30.0f;
-    BattleTask::instance_->fn_8010A308(start, end, 5.0f);
+    BattleTask::instance_->PlaySplash(start, end, 5.0f);
 }
 
 void EnemySeaLizerd::UpdateMotionCallback() {

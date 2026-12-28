@@ -50,11 +50,11 @@ public:
     GimmickMotionCommand();
     ~GimmickMotionCommand();
 
-    void fn_803EF780(const char* data, unsigned int size);  // 0x803EF780, reads the CSV file of the gimmick
-    int fn_803F06B0();                                      // 0x803F06B0, are the resources loading
-    void fn_803F0764(GimmickCommon* gimmick);               // 0x803F0764, runs the commands of the current frame
-    void fn_803F10AC(int atOnce);                           // 0x803F10AC
-    void fn_803F11F8(atn::MindowsFolder* folder);           // 0x803F11F8, adds debug-menu entries
+    void ParseFile(const char* data, unsigned int size);    // 0x803EF780, name descriptive, reads the CSV file of the gimmick
+    int IsLoading();                                        // 0x803F06B0, name descriptive, are the resources loading
+    void Update(GimmickCommon* gimmick);                    // 0x803F0764, name descriptive, runs the commands of the current frame
+    void Stop(int atOnce);                                  // 0x803F10AC, name descriptive
+    void SetMindows(atn::MindowsFolder* folder);            // 0x803F11F8, name descriptive, adds debug-menu entries
 
     atn::SimpleArray<MotcmdData> mCommands;         // +0x00
     atn::SimpleArray<atn::EffFile> mEffs;           // +0x08

@@ -104,25 +104,25 @@ Config::DialogConfig::DialogConfig() : mUseWaitMotion(1), mUseLipSync(1) {
     light.SetDirectional(atn::Vector3(0.1f, 0.1f, -1.0f).GetNormalize(), atn::Color(0.5f, 0.5f, 0.5f, 1.0f));
     mScenes[0][0].AddLight(light);
     mScenes[0][0].GetAmbientLight() = atn::Color(0.8f, 0.75f, 0.75f, 1.0f);
-    mScenes[0][0].fn_801856AC() = atn::Color(0.1f, 0.1f, 0.1f, 1.0f);
+    mScenes[0][0].GetLightSurround() = atn::Color(0.1f, 0.1f, 0.1f, 1.0f);
 
     light.SetDirectional(atn::Vector3(-1.0f, -0.2f, -0.99f).GetNormalize(), atn::Color(0.5f, 0.5f, 0.5f, 1.0f));
     mScenes[0][1].AddLight(light);
     mScenes[0][1].GetAmbientLight() = atn::Color(0.8f, 0.75f, 0.75f, 1.0f);
-    mScenes[0][1].fn_801856AC() = atn::Color(0.1f, 0.1f, 0.1f, 1.0f);
+    mScenes[0][1].GetLightSurround() = atn::Color(0.1f, 0.1f, 0.1f, 1.0f);
 
     light.SetDirectional(atn::Vector3(0.1f, 0.1f, -1.0f).GetNormalize(), atn::Color(0.5f, 0.5f, 0.5f, 1.0f));
     mScenes[1][0].AddLight(light);
     mScenes[1][0].GetAmbientLight() = atn::Color(0.35f, 0.3f, 0.3f, 1.0f);
-    mScenes[1][0].fn_801856AC() = atn::Color(0.1f, 0.1f, 0.1f, 1.0f);
+    mScenes[1][0].GetLightSurround() = atn::Color(0.1f, 0.1f, 0.1f, 1.0f);
 
     light.SetDirectional(atn::Vector3(-1.0f, -0.2f, -0.99f).GetNormalize(), atn::Color(0.5f, 0.5f, 0.5f, 1.0f));
     mScenes[1][1].AddLight(light);
     mScenes[1][1].GetAmbientLight() = atn::Color(0.35f, 0.3f, 0.3f, 1.0f);
-    mScenes[1][1].fn_801856AC() = atn::Color(0.1f, 0.1f, 0.1f, 1.0f);
+    mScenes[1][1].GetLightSurround() = atn::Color(0.1f, 0.1f, 0.1f, 1.0f);
 }
 
-void Config::DialogConfig::fn_801856B8(atn::MindowsFolder* parent) {
+void Config::DialogConfig::AddMenu(atn::MindowsFolder* parent) {
     atn::MindowsFolder* dialog = parent->AddFolder("Dialog");
     dialog->AddBool("UseWaitMotion", &mUseWaitMotion, 0, 0);
     dialog->AddBool("UseLipSync", &mUseLipSync, 0, 0);
@@ -529,7 +529,7 @@ void Config::InitMindows() {
     scene->AddBool("CameraBox", &mScene.mCameraBox, 0, 0);
     scene->AddBool("BgmBox", &mScene.mBgmBox, 0, 0);
 
-    mDialog.fn_801856B8(config);
+    mDialog.AddMenu(config);
 
     config->AddBool("File List Cache", &mFileListCache, 0, 0);
     config->AddBool("BootLoad", &mBootLoad, 0, 0);

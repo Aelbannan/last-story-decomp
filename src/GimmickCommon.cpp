@@ -454,7 +454,7 @@ int GimmickCommon::CheckCommonState() {
         if (!isLoading) {
             if (mFile.GetState() == 3) {
                 ParseFile();
-                mMotionCommand.fn_803EF780(mFile.GetBuffer(), mFile.GetSize());
+                mMotionCommand.ParseFile(mFile.GetBuffer(), mFile.GetSize());
                 switch (mKind) {
                 case 1:
                 case 2:
@@ -474,7 +474,7 @@ int GimmickCommon::CheckCommonState() {
                 case 48:
                 case 51:
                 case 63:
-                    mStateCommand = GimmickStateCommand::fn_803F1310(this);
+                    mStateCommand = GimmickStateCommand::SetTask(this);
                     break;
                 }
                 if (mStateCommand != 0) {
@@ -490,7 +490,7 @@ int GimmickCommon::CheckCommonState() {
         if (IsLoadingResource()) {
             isLoading = 1;
         }
-        if (mMotionCommand.fn_803F06B0()) {
+        if (mMotionCommand.IsLoading()) {
             isLoading = 1;
         }
         if (mStateCommand != 0 && !mStateCommand->IsQueriedTask()) {
@@ -516,9 +516,9 @@ bool GimmickCommon::IsLoadingResource() {
 }
 
 void GimmickCommon::ClearCommands() {
-    mMotionCommand.fn_803F10AC(1);
+    mMotionCommand.Stop(1);
     if (mStateCommand != 0) {
-        mStateCommand->fn_803F1A38(1);
+        mStateCommand->StopSounds(1);
     }
 }
 
@@ -559,7 +559,7 @@ void GimmickCommon::Update(atn::Model& model, int calcMatrix) {
 }
 
 void GimmickCommon::UpdateMotion(atn::Model* model) {
-    mMotionCommand.fn_803F0764(this);
+    mMotionCommand.Update(this);
     model->UpdateMotion(1);
 }
 
@@ -606,7 +606,7 @@ void GimmickCommon::SetMindows(atn::MindowsFolder* parent) {
     folder->AddVector3("scl", &mScale, -9999.0f, 9999.0f, 0.25f, 0, 0);
     folder->AddBool("isShow", &mVisible, 0, 0);
     folder->AddInt("locData", &mLocData, 0, 99, 1, 0, 0);
-    mMotionCommand.fn_803F11F8(folder);
+    mMotionCommand.SetMindows(folder);
 }
 
 void GimmickCommon::SetGimmickState(int state) {

@@ -12,9 +12,9 @@ class LH_Material : public LoadHandle {
 public:
     virtual void LoadRequest(const char* name);
 
-    // Members of LoadMaterial. The names are unknown.
-    const std::vector<Material*>& fn_80474860() const;  // 0x80474860: the materials
-    int fn_8047486C() const;                            // 0x8047486C: their number, 0 if there is no file
+    // Members of LoadMaterial. The names are unknown or descriptive.
+    const std::vector<Material*>& GetMaterials() const;  // 0x80474860, name descriptive: the materials
+    int GetMaterialNum() const;                         // 0x8047486C, name descriptive: their number, 0 if there is no file
 };
 
 } // namespace atn

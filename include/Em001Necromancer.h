@@ -37,15 +37,15 @@ public:
     virtual void StartAttackedSpecialType(int type, CharaTask* attacker);  // slot 25 0x80246478
     virtual void ControlDead();                           // slot 57 0x80246508
 
-    void fn_80245F14();
-    void fn_80246244();
-    void fn_80246594();
+    void UpdateMove();   // 0x80245F14, name descriptive
+    void SelectAction();  // 0x80246244, name descriptive
+    void UpdateChant();  // 0x80246594, name descriptive
     void StartSkillAction(int skillNo);  // 0x8024675C, name descriptive
-    void fn_80246914(atn::Vector3 direction);
-    void fn_80246C30(int a);
-    void fn_80246E48();
-    bool fn_802470CC(int* pointNo, atn::Vector3* position, float* rotationY);
-    void fn_80247258();
+    void StartPushedDead(atn::Vector3 direction);  // 0x80246914, name descriptive
+    void StartWarpOut(int a);  // 0x80246C30, name descriptive
+    void StartWarpIn();  // 0x80246E48, name descriptive
+    bool SelectWarpPoint(int* pointNo, atn::Vector3* position, float* rotationY);  // 0x802470CC, name descriptive
+    void CallReinforce();  // 0x80247258, name descriptive
 
     // Inlined at every use; the names are descriptive.
     void ChangeAction(int action);

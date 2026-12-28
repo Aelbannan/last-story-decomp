@@ -19,7 +19,7 @@
 
 namespace gmk {
 
-static void fn_804225E0(MapArea* area, void* data) {
+static void SetAreaCloudMap(MapArea* area, void* data) {  // 0x804225E0, name descriptive
     area->mScene.SetCloudMap(static_cast<atn::CoverageMap*>(data));
     area->mScene.mCloudTargets = -1;
 }
@@ -49,7 +49,7 @@ CharaLight::CharaLight(atn::Task* parent, const gs::GimmickPoint* point)
 CharaLight::~CharaLight() {
     atn::RenderManager::instance_->GetMainScene()->SetCloudMap(0);
     if (MapManager::instance_ != 0) {
-        MapManager::instance_->ForEachArea(fn_804225E0, 0);
+        MapManager::instance_->ForEachArea(SetAreaCloudMap, 0);
     }
 }
 
@@ -65,7 +65,7 @@ void CharaLight::Start() {
     atn::RenderManager::instance_->GetMainScene()->SetCloudMap(&mLight);
     atn::Scene* scene = atn::RenderManager::instance_->GetMainScene();
     scene->mCloudTargets = -1;
-    MapManager::instance_->ForEachArea(fn_804225E0, &mLight);
+    MapManager::instance_->ForEachArea(SetAreaCloudMap, &mLight);
     switch (mPoint->mIntParams[0]) {
     case 0:
         mChara = PlayerManager::instance_->GetCharaTop();
@@ -93,7 +93,7 @@ void CharaLight::LoopExecute() {
     if (mState == 0) {
         Start();
     }
-    MapManager::instance_->ForEachArea(fn_804225E0, &mLight);
+    MapManager::instance_->ForEachArea(SetAreaCloudMap, &mLight);
     mFlickerAngle += atn::math::DegreeToRadian(5.0f);
     mFlickerAngle = atn::NormalizeAngle(mFlickerAngle);
     if (mState == 1) {

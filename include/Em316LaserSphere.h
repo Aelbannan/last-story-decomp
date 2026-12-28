@@ -36,7 +36,7 @@ public:
     virtual bool IsAboutToAttack();                       // slot 55 0x8031ACAC
     virtual void ControlDead();                           // slot 57 0x80319090
 
-    // Names unknown, those of the inline functions are descriptive.
+    // Names unknown or descriptive.
     void CountTargetSpheres();  // 0x803176D0, name descriptive: counts the spheres of every target
     void SelectTarget();  // 0x80317EA0, name descriptive: selects the target
     void SelectAction();  // 0x80317EF8, name descriptive: decides the next action

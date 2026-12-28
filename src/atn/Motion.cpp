@@ -20,7 +20,7 @@ int Motion::IsLoading() {
         return 1;
     }
     if (mChunk == 0) {
-        mChunk = mHandle.fn_80476884();
+        mChunk = mHandle.GetChunk();
     }
     return 0;
 }
@@ -92,7 +92,7 @@ float Motion::GetLastFrame() const {
     return mChunk->mLastFrame;
 }
 
-void MotionBuffer::fn_800A08E0() {
+void MotionBuffer::Clear() {
     mFlags = 0;
     mTranslation.x = 0.0f;
     mTranslation.y = 0.0f;

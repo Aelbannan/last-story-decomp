@@ -116,7 +116,7 @@ int ShopBase::IsLoadingLayouts() {
     return 0;
 }
 
-void ShopBase::fn_8057F8FC() {
+void ShopBase::InitShop() {
     mPreload.Release();
     if (mTown > 0) {
         ChangeState(0);
@@ -147,7 +147,7 @@ void ShopBase::fn_8057F8FC() {
     DrawTitle();
 }
 
-void ShopBase::fn_8057FB24() {
+void ShopBase::StartClose() {
     mCloseStep = 2;
     if (GameUI::instance_ != 0) {
         mCloseStep = 0;
@@ -280,7 +280,7 @@ void ShopBase::UpdateSellCount() {
     }
 }
 
-void ShopBase::fn_80580268() {
+void ShopBase::UpdateLayouts() {
     char name[64];
 
     DrawTitle();
@@ -336,13 +336,13 @@ void ShopBase::DrawTitle() {
 
 int ShopBase::GetShopType() { return 0; }
 
-void ShopBase::fn_80580584() {
-    fn_805807A8();
+void ShopBase::DrawSellSelect() {
+    DrawSellItems();
     if (mSellItems.size() != 0 && mSellCursor < (int)mSellItems.size()) {
         Unk3300* item = &mSellItems[mSellCursor];
-        fn_8058100C(item->mItemId);
+        DrawMarketPrice(item->mItemId);
         if (item->mIsOwned != 0) {
-            fn_805811E0(item->mItemId);
+            DrawEquipDetails(item->mItemId);
         }
         SetHelpText(item->mItemId, item->mIsOwned);
     }
@@ -353,13 +353,13 @@ void ShopBase::fn_80580584() {
     }
 }
 
-void ShopBase::fn_80580694() {
-    fn_805807A8();
+void ShopBase::DrawSellCount() {
+    DrawSellItems();
     if (mSellItems.size() != 0 && mSellCursor < (int)mSellItems.size()) {
         Unk3300* item = &mSellItems[mSellCursor];
-        fn_8058100C(item->mItemId);
+        DrawMarketPrice(item->mItemId);
         if (item->mIsOwned != 0) {
-            fn_805811E0(item->mItemId);
+            DrawEquipDetails(item->mItemId);
         }
         SetHelpText(item->mItemId, item->mIsOwned);
     }
@@ -367,7 +367,7 @@ void ShopBase::fn_80580694() {
     SetCountRow(mSellCursor - mSellTop);
 }
 
-void ShopBase::fn_805807A8() {
+void ShopBase::DrawSellItems() {
     char name[64];
 
     Inventory* inventory = Inventory::instance_;
@@ -468,7 +468,7 @@ void HideLayout(MenuCommonTask::Layout* layout) {
     }
 }
 
-void ShopBase::fn_80580DE4() {
+void ShopBase::HideLayouts() {
     HideLayout(mMaterialContent);
     HideLayout(mMaterialNoitem);
     HideLayout(mMaterialContent2);
@@ -482,16 +482,16 @@ void ShopBase::fn_80580DE4() {
     }
 }
 
-void ShopBase::fn_8058100C(int id) {
+void ShopBase::DrawMarketPrice(int id) {
     char text[32];
 
-    if (!gMarketTask->fn_804A24C4(id)) {
+    if (!gMarketTask->IsMarketItem(id)) {
         return;
     }
     mMaterialContent2->MeltTask();
     int num = Inventory::instance_->GetItemNum(id);
-    int average = gMarketTask->fn_804A2724(id);
-    int price = gMarketTask->fn_804A251C(id);
+    int average = gMarketTask->GetAveragePrice(id);
+    int price = gMarketTask->GetPrice(id);
     if (mShopType == 4) {
         price = 1.2f * price;
     }
@@ -511,7 +511,7 @@ void ShopBase::fn_8058100C(int id) {
     mMaterialContent2->SetVInt("profit", profit, 0);
 }
 
-void ShopBase::fn_805811E0(int id) {
+void ShopBase::DrawEquipDetails(int id) {
     char name[64];
     wchar_t text[256];
 
@@ -693,7 +693,7 @@ static int GetBuyPrice(const db::Item* item, int num, float rate) {
         return 0;
     }
     if (item->mItemType == ITEM_TYPE_MARKET && gMarketTask != 0) {
-        return rate * (num * gMarketTask->fn_804A251C(item->mId));
+        return rate * (num * gMarketTask->GetPrice(item->mId));
     }
     return rate * (item->mPrice * num);
 }
@@ -881,7 +881,7 @@ void ShopBase::MakeSellList() {
         entry.mIsOwned = 1;
         entry.mLostIndex = -1;
         entry.mPrice = GetSellPrice(db::GetItem(id), 1, 1.0f, itemRate, marketRate);
-        entry.mCanSell = fn_80211648(item);
+        entry.mCanSell = CanSell(item);
         entry.mItem = item;
         entry.mItemIndex = GetItemIndex(entry.mItemId);
         mSellItems.push_back(entry);
@@ -985,8 +985,8 @@ void ShopBase::BuyItem(UnkFC* item, int num) {
         mUnk25B30.push_back(entry);
     }
     Inventory::instance_->SubMoney(price);
-    if (gMarketTask->fn_804A24C4(item->mItemId)) {
-        gMarketTask->fn_804A2800(item->mItemId, num);
+    if (gMarketTask->IsMarketItem(item->mItemId)) {
+        gMarketTask->AddBoughtItem(item->mItemId, num);
     }
 }
 
@@ -1006,7 +1006,7 @@ int ShopBase::GetSellPrice(const db::Item* item, int isOwned, float rate, float 
     }
     if (item->mItemType == ITEM_TYPE_MARKET) {
         if (gMarketTask != 0) {
-            return marketRate * (rate * gMarketTask->fn_804A251C(item->mId));
+            return marketRate * (rate * gMarketTask->GetPrice(item->mId));
         }
         return marketRate * (item->mPrice * rate);
     }

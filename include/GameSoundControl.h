@@ -26,13 +26,13 @@ public:
     static GameSoundControl* SetTask(atn::Task* parent);
 
     void fn_803CDAE4();                                   // 0x803CDAE4
-    void fn_803CDB64();                                   // 0x803CDB64
-    void fn_803CDB68();                                   // 0x803CDB68
-    void fn_803CDC48();                                   // 0x803CDC48
-    void fn_803CDF84();                                   // 0x803CDF84
-    void fn_803CE070();                                   // 0x803CE070
-    int fn_803CE074(unsigned int sound) const;            // 0x803CE074, saved position in ms, or -1
-    int fn_803CE0B4(unsigned int sound, int position);    // 0x803CE0B4, saves position of up to 4 pieces of music
+    void fn_803CDB64();                                   // 0x803CDB64, empty
+    void StartBattleBgm();                                // 0x803CDB68, name descriptive
+    void StartBattleEndBgm();                             // 0x803CDC48, name descriptive
+    void UpdateSituationBgm();                            // 0x803CDF84, name descriptive
+    void fn_803CE070();                                   // 0x803CE070, empty
+    int GetBgmPosition(unsigned int sound) const;         // 0x803CE074, name descriptive, saved position in ms, or -1
+    int SaveBgmPosition(unsigned int sound, int position);  // 0x803CE0B4, name descriptive, saves position of up to 4 pieces of music
 
     static GameSoundControl* GetInstance() { return instance_; }
     static GameSoundControl* instance_;  // 0x8087F480, name as in the other task singletons

@@ -78,11 +78,11 @@ void Np131LivingArmor::ControlGimmickAction() {
         if (mPosition.y > 90.0f) {
             mPushVelocity = GetFront() * 3.0f;
         }
-        fn_8016EB48(0, 0, 0);
-        fn_8015495C(0, 1, 1, 1);
+        ResetControl(0, 0, 0);
+        ClearAiAction(0, 1, 1, 1);
     }
     Update();
-    fn_8014C540();
+    UpdateStatus();
 }
 
 void Np131LivingArmor::LoopExecute() {
@@ -112,7 +112,7 @@ void Np131LivingArmor::LoopExecute() {
             atn::Color color(brightness, brightness, brightness, alpha);
             atn::EffectManager::instance_->GroupSetColor(&mStartEff, 0, &color);
             Update();
-            fn_8014C540();
+            UpdateStatus();
             if (mCountDownFrame > 60) {
                 atn::Vector3 position = mPosition;
                 position.y += 8.0f;
@@ -126,13 +126,13 @@ void Np131LivingArmor::LoopExecute() {
         } else if (mUnk14E0 == 2) {
             vfunc58();
             Update();
-            fn_8014C540();
-        } else if (!fn_8015EB2C()) {
+            UpdateStatus();
+        } else if (!IsControlEnd()) {
             vfunc58();
             Update();
-            fn_8014C540();
+            UpdateStatus();
         } else {
-            BattleTask::instance_->fn_80105BD8(&mModel);
+            BattleTask::instance_->PlayVanishEfp(&mModel);
             GimmickCommon* gimmick = ChooseGimmick();
             SetVisible(0);
             mActionGimmick = gimmick;
@@ -152,7 +152,7 @@ void Np131LivingArmor::LoopExecute() {
         mUnk54C &= ~0x2000;
         break;
     default:
-        fn_800E2FE0();
+        LoopExecuteChara();
         mUnk54C &= ~0x2000;
         break;
     }
@@ -213,7 +213,7 @@ void Np131LivingArmor::UpdateFlyToGimmick() {
         mStatus.ResetHpMp();
         mStatus.mLife = 0;
         mColliCapsule.SetFlags(1);
-        fn_8015495C(0, 1, 1, 1);
+        ClearAiAction(0, 1, 1, 1);
         mAIData.mBattleMode = 1;
         StartOneMotion(2, 0, 0, -1.0f, -1.0f);
         mModel.mMotionSets[0].mBlend = 1.0f;

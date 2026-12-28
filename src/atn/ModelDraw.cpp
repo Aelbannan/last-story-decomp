@@ -91,14 +91,14 @@ static inline void GetIndirectMatrix(Matrix3x4& matrix, const MaterialTexture* t
     }
 }
 
-void ModelDraw::fn_8009B93C() {
+void ModelDraw::Draw() {
     Matrix3x4 view = RenderManager::Order()->GetCamera().GetViewMtx();
     if ((mAttributes & ModelBase::ATTRIBUTE_20000) && !gIsDepthOnly) {
         sDepthPass = 1;
-        fn_8009E448(mChunk->mNodes[0]);
+        DrawNodes(mChunk->mNodes[0]);
         sDepthPass = 0;
     }
-    fn_8009E448(mChunk->mNodes[0]);
+    DrawNodes(mChunk->mNodes[0]);
 }
 
 // Loads a matrix for positions and its inverse transpose for normals, which the caller loads once more. Inlined twice in
@@ -199,10 +199,10 @@ void LoadTextureMatrices(const Material* material, const MeshChunk* mesh, const 
     }
 }
 
-void fn_8009C508(const Material* material);
-void fn_8009C688(const Material* material);
-void fn_8009C84C(const Material* material);
-void fn_8009DCE0(const Material* material);
+void SetChannels(const Material* material);  // 0x8009C508, name descriptive
+void SetTextures(const Material* material);  // 0x8009C688, name descriptive
+void SetIndirectMatrices(const Material* material);  // 0x8009C84C, name descriptive
+void SetLightMap(const Material* material);  // 0x8009DCE0, name descriptive
 
 // Colors that depend on the scene and on the model: the color of the material times that of the model, the ambient light of
 // the scene times that of the material. Inline asm: the original reads and writes the bytes of the colors through GQR6, the
@@ -288,15 +288,15 @@ void SetMaterial(const MeshChunk* mesh, const Material* material, const Scene* s
         RenderManager::instance_->ClearFog();
     }
     if (material == sMaterial && RenderConfig::instance_->mMaterialDelta) {
-        fn_8009DCE0(material);
+        SetLightMap(material);
         SetSceneColors(material, scene, color);
         return;
     }
     SetMaterialColors(material);
     SetSceneColors(material, scene, color);
-    fn_8009C508(material);
-    fn_8009C688(material);
-    fn_8009C84C(material);
+    SetChannels(material);
+    SetTextures(material);
+    SetIndirectMatrices(material);
     GraphicsDevice* device = GraphicsDevice::instance_;
     device->SetRenderStates(material->mState);
     GXSetTevSwapModeTable(GX_TEV_SWAP3, (GXTevColorChan)material->GetChannel().r,
@@ -310,7 +310,7 @@ void SetMaterial(const MeshChunk* mesh, const Material* material, const Scene* s
 }
 
 // Sets the color channels and their lights.
-void fn_8009C508(const Material* material) {
+void SetChannels(const Material* material) {
     const MaterialChunk* chunk = material->mShader->mChunk;
     for (int i = 0; i < chunk->mChannelNum; i++) {
         const MaterialChunk::Channel& channel = chunk->mChannels[i];
@@ -354,7 +354,7 @@ void fn_8009C508(const Material* material) {
 }
 
 // Sets the textures.
-void fn_8009C688(const Material* material) {
+void SetTextures(const Material* material) {
     const Shader* shader = material->GetShader();
     int index = 0;
     unsigned int num = shader->mSlots.size();
@@ -395,7 +395,7 @@ void fn_8009C688(const Material* material) {
 }
 
 // Sets the matrices of the indirect textures.
-void fn_8009C84C(const Material* material) {
+void SetIndirectMatrices(const Material* material) {
     const Shader* shader = material->GetShader();
     const MaterialChunk* chunk = shader->mChunk;
     for (int i = 0; i < chunk->mIndMatrixNum; i++) {
@@ -544,11 +544,11 @@ void SetMipmapMaterial(const Material* material) {  // 0x8009D1A4, name descript
     static Texture mip1024;
     if (!isLoaded) {
         isLoaded = 1;
-        mip64.fn_800D594C("common/mip64.texture");
-        mip128.fn_800D594C("common/mip128.texture");
-        mip256.fn_800D594C("common/mip256.texture");
-        mip512.fn_800D594C("common/mip512.texture");
-        mip1024.fn_800D594C("common/mip1024.texture");
+        mip64.LoadRequestWait("common/mip64.texture");
+        mip128.LoadRequestWait("common/mip128.texture");
+        mip256.LoadRequestWait("common/mip256.texture");
+        mip512.LoadRequestWait("common/mip512.texture");
+        mip1024.LoadRequestWait("common/mip1024.texture");
     }
     int width = 0;
     for (int i = 0; i < material->mShader->mChunk->mTexMapNum; i++) {
@@ -584,7 +584,7 @@ void SetMipmapMaterial(const Material* material) {  // 0x8009D1A4, name descript
     GraphicsDevice::instance_->SetTexture(0, texture);
 }
 
-void ModelDraw::fn_8009D58C(const NodeChunk* node, const NodeChunk::Mesh* nodeMesh, int hasShadow) {
+void ModelDraw::DrawMesh(const NodeChunk* node, const NodeChunk::Mesh* nodeMesh, int hasShadow) {
     int materialNo = mMaterialNo->size() != 0 ? (*mMaterialNo)[nodeMesh->mMaterialNo] : nodeMesh->mMaterialNo;
     const MeshChunk* mesh = mChunk->mMeshes[nodeMesh->mMeshNo];
     const Material* material;
@@ -656,10 +656,10 @@ void ModelDraw::fn_8009D58C(const NodeChunk* node, const NodeChunk::Mesh* nodeMe
         flags |= 0x40;
     }
 
-    const VertexArray* arrays = mesh->mType >= 2 ? mesh->mArrays : mModel->fn_8047614C(nodeMesh->mMeshNo);
+    const VertexArray* arrays = mesh->mType >= 2 ? mesh->mArrays : mModel->GetVertexArrays(nodeMesh->mMeshNo);
     int priority = !gIsDepthOnly ? material->mSortPriority : 0;
-    RenderElement element(flags, material, mesh, mDrawMtx, mScene, mModel->fn_80476170(nodeMesh->mMeshNo), arrays, 0,
-                          *mColor, mProjection,
+    RenderElement element(flags, material, mesh, mDrawMtx, mScene, mModel->GetVertexDescriptor(nodeMesh->mMeshNo),
+                          arrays, 0, *mColor, mProjection,
                           mSwapParamPack);
     element.mName = mChunk->mMaterialNames[nodeMesh->mMaterialNo];
     float distance = 0.0f;
@@ -681,7 +681,7 @@ void ModelDraw::fn_8009D58C(const NodeChunk* node, const NodeChunk::Mesh* nodeMe
 }
 
 // Sets only the light map.
-void fn_8009DCE0(const Material* material) {
+void SetLightMap(const Material* material) {
     const Shader* shader = material->mShader;
     int index = 0;
     for (int i = 0; i < shader->mSlots.size(); i++) {

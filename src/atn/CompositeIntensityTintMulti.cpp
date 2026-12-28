@@ -24,7 +24,7 @@ void CompositedTextureHandle::Release() {
     }
 }
 
-Texture* CompositedTextureHandle::fn_800D8808() const {
+Texture* CompositedTextureHandle::GetResult() const {
     return &mTexture->mTexture;
 }
 
@@ -70,7 +70,7 @@ int CompositeIntensityTint::IsLoading() {
 void CompositeIntensityTint::Composite() {
     mHasStarted = 1;
     if (mComposited == 0) {
-        Texture* result = mResult.fn_800D8808();
+        Texture* result = mResult.GetResult();
         result->Create(mTexture.GetWidth(), mTexture.GetHeight(), GX_TF_CMPR, mTexture.GetNumMipLevels(),
                        "CompositeTexture");
 
@@ -142,7 +142,7 @@ int CompositeIntensityTintMulti::IsLoading() {
 void CompositeIntensityTintMulti::Composite() {
     mHasStarted = 1;
     if (mComposited == 0) {
-        Texture* result = mResult.fn_800D8808();
+        Texture* result = mResult.GetResult();
         result->Create(mTexture.GetWidth(), mTexture.GetHeight(), GX_TF_CMPR, mTexture.GetNumMipLevels(),
                        "CompositeTexture");
 

@@ -364,7 +364,7 @@ public:
         if (mIsLan == 0) {
             return mOffline ? 0 : DWC_GetMyAID();
         }
-        return mOffline ? 0 : fn_806A8E40();
+        return mOffline ? 0 : LanMatchGetMyPlayer();
     }
 
     // Number of the console that runs the shared objects.
@@ -443,7 +443,7 @@ public:
         if (mIsLan == 0) {
             return mOffline ? 1 : DWC_GetNumConnectionHost();
         }
-        return mOffline ? 1 : fn_806A8E70();
+        return mOffline ? 1 : LanMatchGetPlayerNum();
     }
 
     int IsConnected() const { return mState >= STATE_REGISTERED; }  // 0x804D5F80

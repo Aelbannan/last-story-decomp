@@ -32,7 +32,7 @@ ControlDetectHateAtt::ControlDetectHateAtt(CharaTask* owner) : ControlBase(owner
     model.mMotionSets[0].mWeight = 1.0f;
     model.SetMotion(0, 0x1ED, 0.0f, 0, 0, 0.1f, 1);
     model.SetMotionSpeed(0, 1.0f);
-    mOwner->fn_8016DA4C();
+    mOwner->ClearChant();
     if (mOwner->GetHide()) {
         mOwner->mHide = 0;
     }

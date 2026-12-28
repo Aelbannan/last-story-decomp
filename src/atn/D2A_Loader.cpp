@@ -303,7 +303,7 @@ int ReadLayout(const char* file, unsigned int size, D2A_Data* data, D2A_Manager:
     reader.Read(counts.mColors);
     reader.Read(counts.mStrings);
     reader.Read(counts.mInts);
-    data->mVars.fn_801FE090(&counts);
+    data->mVars.Reserve(&counts);
     reader.Read(nameNum);
 
     reader.ReadBytes(data->mFormulas.GetData(), formulaSize);
@@ -387,7 +387,7 @@ int ReadLayout(const char* file, unsigned int size, D2A_Data* data, D2A_Manager:
                         } else {
                             id = text[1];
                         }
-                        texts->fn_801F3E20(text, id);
+                        texts->FindText(text, id);
                     }
                 }
             }

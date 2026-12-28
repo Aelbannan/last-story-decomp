@@ -199,7 +199,7 @@ FileList::~FileList() {
     Clear();
 }
 
-int FileList::fn_8006BD78(const char* format, ...) {
+int FileList::Add(const char* format, ...) {
     char buffer[0x100];
     va_list args;
     va_start(args, format);
@@ -211,7 +211,7 @@ int FileList::fn_8006BD78(const char* format, ...) {
     return ++mCount;
 }
 
-int FileList::fn_8006C300(const char* name, int ignoreCase) {
+int FileList::Find(const char* name, int ignoreCase) {
     char upperEntry[0x100];
     char upperName[0x100];
     const char* text;
@@ -286,9 +286,9 @@ int GetFileList(FileList& list, const char* path, const char* extension, unsigne
                 }
                 if (entry.isDir) {
                     if (flags & 0x10000) {
-                        list.fn_8006BD78("%s/%s", path, name);
+                        list.Add("%s/%s", path, name);
                     } else {
-                        list.fn_8006BD78(name);
+                        list.Add(name);
                     }
                     list.mStrings[list.mCount - 1].mType = 1;
                     count++;
@@ -304,9 +304,9 @@ int GetFileList(FileList& list, const char* path, const char* extension, unsigne
                 } else if (extension == 0 || strcmp(extension, "*") == 0 ||
                            strcmp(name + strlen(name) - strlen(extension), extension) == 0) {
                     if (flags & 0x10000) {
-                        list.fn_8006BD78("%s/%s", path, name);
+                        list.Add("%s/%s", path, name);
                     } else {
-                        list.fn_8006BD78(name);
+                        list.Add(name);
                     }
                     list.mStrings[list.mCount - 1].mType = 2;
                     count++;

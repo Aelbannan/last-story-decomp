@@ -14,7 +14,7 @@ public:
     CompositedTextureHandle();       // 0x800D87A4
     void AddReference() const;       // 0x800D87B0, name descriptive: adds a reference
     void Release();                  // 0x800D87C4, name descriptive: gives the reference back
-    Texture* fn_800D8808() const;    // 0x800D8808
+    Texture* GetResult() const;      // 0x800D8808, name descriptive
 
     CompositedTexture* GetTexture() const { return mTexture; }
     CompositedTextureHandle& operator=(const CompositedTextureHandle& other) {  // inlined in 0x80095750

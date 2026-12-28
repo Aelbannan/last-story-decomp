@@ -31,7 +31,7 @@ int ControlAppear::Execute() {
     atn::Vector3 start(mPrevColliEnd);
     atn::Vector3 end(mOwner->mColliCapsule.GetEnd());
     if (BattleTask::instance_ != 0) {
-        BattleTask::instance_->fn_8010A308(start, end, mOwner->mCollisionRadius);
+        BattleTask::instance_->PlaySplash(start, end, mOwner->mCollisionRadius);
     }
     mPrevColliEnd = end;
     mOwner->ControlActionSub(a, rotation, b, 0);
@@ -83,7 +83,7 @@ int ControlAppearEnd::Execute() {
 }
 
 boost::function<void()> ControlAppearEnd::GetNextFunc() const {
-    return boost::bind(&CharaTask::fn_8016EB48, mOwner, false, false, false);
+    return boost::bind(&CharaTask::ResetControl, mOwner, false, false, false);
 }
 
 ControlAppearSkelton::ControlAppearSkelton(CharaTask* owner, const atn::Vector3& position)
@@ -121,7 +121,7 @@ boost::function<void()> ControlAppearSkelton::GetNextFunc() const {
         mOwner->SetVisible(1);
         mOwner->mColliCapsule.SetFlags(1);
     }
-    return boost::bind(&CharaTask::fn_8016EB48, mOwner, false, false, false);
+    return boost::bind(&CharaTask::ResetControl, mOwner, false, false, false);
 }
 
 void ControlAppearSkelton::Cancel() {

@@ -58,7 +58,7 @@ public:
     PlayerTask* GetFoundPlayer() const { return mFoundPlayer; }
     int GetGuardCount() const { return mGuards.size(); }
     static ChaseManager* GetInstance() { return sInstance; }     // 0x803903C4
-    int fn_803903CC() const { return mState != STATE_0; }       // 0x803903CC: is a chase running
+    int IsChasing() const { return mState != STATE_0; }  // 0x803903CC, name descriptive: is a chase running
 
     static ChaseManager* sInstance;  // 0x8087F098
 

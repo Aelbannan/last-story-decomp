@@ -46,14 +46,14 @@ namespace atn {
 RenderManager* RenderManager::instance_;
 Scene* RenderManager::sMainScene;
 
-void RenderElement::fn_800BC438() {
+void RenderElement::CalcKey() {
     mKey = (((unsigned int)mMaterial << 2) & 0x1FFFFFC0) | (mFlags & 0x3F);
     if (mMaterial != 0) {
         mKey |= mMaterial->mSortPriority << 28;
     }
 }
 
-void RenderManager::fn_800BC468(GXTexObj* texture) {
+void RenderManager::CreateRampTexture(GXTexObj* texture) {
     u32 size = GXGetTexBufferSize(256, 1, GX_TF_I8, GX_FALSE, 0);
     unsigned char* buffer = mRampBuffer == 0 ? MemoryManager::Instance()->AllocFromMem2(size, 0x20, MEMORY_TAG_6, "", "", 0, 0)
                                          : mRampBuffer;
@@ -191,7 +191,7 @@ void RenderManager::Create(int nodeSize, const std::string&) {
     mDepthBuffer = MemoryManager::Instance()->AllocFromMem2(size, 0x20, MEMORY_TAG_6, "", "", 0, 0);
     mFrameBuffer.Create(width, height, GX_TF_RGBA8, 1, "FrameBuffer");
     GXInitTexObjLOD(&mFrameBuffer.mTexObj, GX_LINEAR, GX_LINEAR, 0.0f, 0.0f, 0.0f, GX_FALSE, GX_FALSE, GX_ANISO_1);
-    fn_800BC468(&mRampTexObj);
+    CreateRampTexture(&mRampTexObj);
     CreateDepthRamp(&mDepthRamp, RenderConfig::instance_->mBias);
     GXInitTexObj(&mDepthTexture, mDepthBuffer, width, height, GX_TF_IA8, GX_CLAMP, GX_CLAMP, GX_FALSE);
     GXInitTexObjLOD(&mDepthTexture, GX_NEAR, GX_NEAR, 0.0f, 0.0f, 0.0f, GX_FALSE, GX_FALSE, GX_ANISO_1);

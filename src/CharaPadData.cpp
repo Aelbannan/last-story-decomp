@@ -20,7 +20,7 @@ static bool IsPlayerMenu() {
         if (TacView::GetInstance() != 0 && TacView::GetInstance()->mIsOpen == 0) {
             const PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetCharaTop() : 0;
             if (player != 0) {
-                return player->fn_8017C974() == true;
+                return player->IsControlLocked() == true;
             }
         }
     }
@@ -44,8 +44,8 @@ bool RepeatKey(int key, int isChecked) {
     return atn::Pad::instance_->Repeat(atn::Pad::PORT_0, (atn::Pad::Key)key) != 0;
 }
 
-// 0x801220A0
-bool fn_801220A0(int key, int isChecked) {
+// 0x801220A0, name descriptive
+bool ReleaseKey(int key, int isChecked) {
     if (key == atn::Pad::KEY_33 || (isChecked && IsPlayerMenu())) {
         return false;
     }
@@ -73,11 +73,11 @@ int GetAttackKey() {
     if (atn::Pad::instance_->IsClassicController(atn::Pad::PORT_0)) {
         return atn::Pad::KEY_15;
     }
-    return SetConfig::GetInstance()->fn_80122280().mInTacviewType == 0;
+    return SetConfig::GetInstance()->GetController().mInTacviewType == 0;
 }
 
-// 0x80122288
-bool fn_80122288() {
+// 0x80122288, name descriptive
+bool IsGatheringEnabled() {
     bool result = true;
     if (GameTask::Order() != 0 && GameTask::Order()->GetGlobalFlag(0xD0) != 0) {
         result = false;
@@ -94,16 +94,16 @@ CharaPadData::CharaPadData() : mUnk00(0), mUnk04(0), mUnk08(0), mCameraRotationY
 void CharaPadData::Update(int isReset) {
     if (isReset) {
         mUnk00 = 0;
-        fn_80124BE4();
-        fn_8012256C();
+        ResetCameraRotation();
+        UpdateLocks();
         return;
     }
-    if (On(0x11) && fn_80122288()) {
+    if (On(0x11) && IsGatheringEnabled()) {
         mUnk00++;
     } else {
         mUnk00 = 0;
     }
-    if (OnKey(GetKey(8), 1) || fn_801220A0(GetKey(8), 1)) {
+    if (OnKey(GetKey(8), 1) || ReleaseKey(GetKey(8), 1)) {
         mUnk04++;
     } else {
         mUnk04 = 0;
@@ -121,16 +121,16 @@ void CharaPadData::Update(int isReset) {
     float offset = 0.0f;
     if (GameTask::Order() != 0) {
         const GameCamera& camera = GameTask::Order()->GetCamera();
-        offset = camera.fn_80122558().mOffsetX / 5.0f;
+        offset = camera.GetDefaultParam().mOffsetX / 5.0f;
         offset *= (float)M_PI / 25.0f;
-        offset *= 40.0f / camera.fn_80122558().mLength;
+        offset *= 40.0f / camera.GetDefaultParam().mLength;
     }
-    if (fn_801248DC(0) < 0.4f) {
-        mCameraRotationY = offset + atn::RenderManager::Order()->GetCamera().fn_80116E6C().y;
+    if (GetStick(0) < 0.4f) {
+        mCameraRotationY = offset + atn::RenderManager::Order()->GetCamera().GetRotation().y;
         mUnk10--;
     } else {
         // The direction is kept for a while after the camera turned.
-        float direction = offset + atn::RenderManager::Order()->GetCamera().fn_80116E6C().y;
+        float direction = offset + atn::RenderManager::Order()->GetCamera().GetRotation().y;
         if (mUnk10 > 0 && atn::fn_80122560(atn::NormalizeAngle(direction - mCameraRotationY)) > (float)M_PI / 4) {
             direction = mCameraRotationY;
         } else {
@@ -138,11 +138,11 @@ void CharaPadData::Update(int isReset) {
             mUnk10--;
         }
     }
-    fn_8012256C();
+    UpdateLocks();
 }
 
 // 0x8012256C
-void CharaPadData::fn_8012256C() {
+void CharaPadData::UpdateLocks() {
     for (int i = 0; i < ACTION_NUM; i++) {
         if (mLocked[i]) {
             mLocked[i] = 0;
@@ -168,14 +168,14 @@ int CharaPadData::GetKey(int id) const {
         case 1:
             return 5;
         case 2:
-            if (SetConfig::GetInstance()->fn_801231B8()) {
+            if (SetConfig::GetInstance()->IsAutoAttack()) {
                 return 4;
             }
             return GetAttackKey();
         case 3:
             return 4;
         case 4:
-            return SetConfig::GetInstance()->fn_801231B8() ? 33 : 4;
+            return SetConfig::GetInstance()->IsAutoAttack() ? 33 : 4;
         case 5:
             return 4;
         case 6:
@@ -183,9 +183,9 @@ int CharaPadData::GetKey(int id) const {
         case 7:
             return atn::Pad::GetInstance()->IsClassicController(atn::Pad::PORT_0) ? 32 : 5;
         case 8:
-            return SetConfig::GetInstance()->fn_80122280().mGatheringType == 0 ? 6 : 9;
+            return SetConfig::GetInstance()->GetController().mGatheringType == 0 ? 6 : 9;
         case 9:
-            switch (SetConfig::GetInstance()->fn_801231C8()) {
+            switch (SetConfig::GetInstance()->GetWindKey()) {
                 case 0:
                     return 4;
                 case 1:
@@ -207,23 +207,23 @@ int CharaPadData::GetKey(int id) const {
         case 16:
             return atn::Pad::GetInstance()->IsClassicController(atn::Pad::PORT_0) ? 14 : 15;
         case 17:
-            return SetConfig::GetInstance()->fn_80122280().mGatheringType == 0 ? 9 : 6;
+            return SetConfig::GetInstance()->GetController().mGatheringType == 0 ? 9 : 6;
         case 18:
-            return SetConfig::GetInstance()->fn_80122280().mGatheringType == 0 ? 9 : 6;
+            return SetConfig::GetInstance()->GetController().mGatheringType == 0 ? 9 : 6;
         case 19:
-            if (SetConfig::GetInstance()->fn_801231B8()) {
+            if (SetConfig::GetInstance()->IsAutoAttack()) {
                 return 4;
             }
             return GetAttackKey();
         case 20:
             return GetKey(2);
         case 21:
-            if (SetConfig::GetInstance()->fn_80122280().mGatheringType == 0) {
-                return fn_80122288() ? 9 : 33;
+            if (SetConfig::GetInstance()->GetController().mGatheringType == 0) {
+                return IsGatheringEnabled() ? 9 : 33;
             }
-            return fn_80122288() ? 6 : 33;
+            return IsGatheringEnabled() ? 6 : 33;
         case 22:
-            if (SetConfig::GetInstance()->fn_801231B8()) {
+            if (SetConfig::GetInstance()->IsAutoAttack()) {
                 return 4;
             }
             return GetAttackKey();
@@ -238,11 +238,11 @@ int CharaPadData::GetKey(int id) const {
         case 27:
             return 3;
         case 28:
-            return SetConfig::GetInstance()->fn_80122280().mAttackType ? atn::Pad::KEY_3 : atn::Pad::KEY_0;
+            return SetConfig::GetInstance()->GetController().mAttackType ? atn::Pad::KEY_3 : atn::Pad::KEY_0;
         case 29:
-            return SetConfig::GetInstance()->fn_80122280().mAttackType ? atn::Pad::KEY_2 : atn::Pad::KEY_1;
+            return SetConfig::GetInstance()->GetController().mAttackType ? atn::Pad::KEY_2 : atn::Pad::KEY_1;
         case 30:
-            return SetConfig::GetInstance()->fn_80122280().mGatheringType == 0 ? 9 : 6;
+            return SetConfig::GetInstance()->GetController().mGatheringType == 0 ? 9 : 6;
         case 32:
             return player.mUnk38 ? 4 : 33;
         case 31:
@@ -274,7 +274,7 @@ int CharaPadData::GetKey(int id) const {
             if (atn::Pad::GetInstance()->IsClassicController(atn::Pad::PORT_0)) {
                 return 0;
             }
-            return SetConfig::GetInstance()->fn_80122280().mInTacviewType != 0;
+            return SetConfig::GetInstance()->GetController().mInTacviewType != 0;
         case 50:
             return atn::Pad::GetInstance()->IsClassicController(atn::Pad::PORT_0) ? 6 : 10;
         case 51:
@@ -300,25 +300,25 @@ int CharaPadData::Press(int id) const {
             }
             return PressKey(GetKey(id), 1);
         case 0x12:
-            if (SetConfig::GetInstance()->fn_80122280().mGatheringType == 0) {
+            if (SetConfig::GetInstance()->GetController().mGatheringType == 0) {
                 return OnKey(atn::Pad::KEY_9, 1) && mUnk00 == 10;
             }
             return OnKey(atn::Pad::KEY_6, 1) && mUnk00 == 10;
         case 0x16:
-            switch (SetConfig::GetInstance()->fn_80122280().mDiveType) {
+            switch (SetConfig::GetInstance()->GetController().mDiveType) {
                 case 0:
-                    if (PressKey(GetAttackKey(), 1) && fn_801248DC(0) > 0.4f) {
+                    if (PressKey(GetAttackKey(), 1) && GetStick(0) > 0.4f) {
                         return 1;
                     }
-                    if (PressKey(GetKey(id), 1) && fn_801248DC(0) > 0.4f) {
+                    if (PressKey(GetKey(id), 1) && GetStick(0) > 0.4f) {
                         return 1;
                     }
                     break;
                 case 1:
-                    if (PressKey(GetAttackKey(), 1) && fn_801248DC(0) > 0.4f) {
+                    if (PressKey(GetAttackKey(), 1) && GetStick(0) > 0.4f) {
                         return 1;
                     }
-                    if (fn_801248DC(0) > 0.4f) {
+                    if (GetStick(0) > 0.4f) {
                         return (On(7) && PressKey(GetKey(id), 1)) ||
                                (OnKey(GetKey(id), 1) && Press(7));
                     }
@@ -328,7 +328,7 @@ int CharaPadData::Press(int id) const {
         case 0xB:
             if (atn::Fabs(atn::Pad::GetInstance()->Analog(atn::Pad::PORT_0, atn::Pad::ANALOG_STICK_4, 0)) >
                     2.0f &&
-                SetConfig::GetInstance()->fn_801237E0()) {
+                SetConfig::GetInstance()->GetSwingReplay()) {
                 return 1;
             }
             return PressKey(GetKey(id), 1);
@@ -344,7 +344,7 @@ int CharaPadData::Press(int id) const {
             break;
         case 0x20:
             if (player.mUnk38) {
-                if (!SetConfig::GetInstance()->fn_801231B8() && !mLocked[0x16] && OnKey(GetAttackKey(), 1)) {
+                if (!SetConfig::GetInstance()->IsAutoAttack() && !mLocked[0x16] && OnKey(GetAttackKey(), 1)) {
                     return 1;
                 }
                 return PressKey(GetKey(0x20), 1);
@@ -356,7 +356,7 @@ int CharaPadData::Press(int id) const {
             }
         case 0x21:
             if (player.mUnk38) {
-                if (SetConfig::GetInstance()->fn_801231B8()) {
+                if (SetConfig::GetInstance()->IsAutoAttack()) {
                     return !OnKey(atn::Pad::KEY_4, 1);
                 }
                 return !OnKey(GetAttackKey(), 1) && !OnKey(atn::Pad::KEY_4, 1);
@@ -365,8 +365,8 @@ int CharaPadData::Press(int id) const {
         case 0x23:
             return OnKey(atn::Pad::KEY_4, 1) && mUnk08 == 8;
         case 8:
-            if (SetConfig::GetInstance()->fn_801231C8() == 2) {
-                return fn_801220A0(GetKey(id), 1) && mUnk04 < 7;
+            if (SetConfig::GetInstance()->GetWindKey() == 2) {
+                return ReleaseKey(GetKey(id), 1) && mUnk04 < 7;
             }
             return PressKey(GetKey(id), 1);
         case 0x2F:
@@ -378,7 +378,7 @@ int CharaPadData::Press(int id) const {
             }
         case 0x27:
         case 0x28:
-            switch (SetConfig::GetInstance()->fn_801237E8().mEventSkipType) {
+            switch (SetConfig::GetInstance()->GetEventUI().mEventSkipType) {
                 case 0:
                     return 0;
                 case 1:
@@ -424,17 +424,17 @@ int CharaPadData::Repeat(int id) const {
 }
 
 // 0x80123C7C
-int CharaPadData::fn_80123C7C(int id) const {
+int CharaPadData::Release(int id) const {
     switch (id) {
         case 4:
-            return fn_801220A0(GetKey(id), 1);
+            return ReleaseKey(GetKey(id), 1);
         case 0x12:
             if (SetConfig::instance_->mController.mGatheringType == 0) {
-                return fn_801220A0(atn::Pad::KEY_9, 1);
+                return ReleaseKey(atn::Pad::KEY_9, 1);
             }
-            return fn_801220A0(atn::Pad::KEY_6, 1);
+            return ReleaseKey(atn::Pad::KEY_6, 1);
         case 0x23:
-            return fn_801220A0(atn::Pad::KEY_4, 1);
+            return ReleaseKey(atn::Pad::KEY_4, 1);
         case 0x27:
         case 0x28:
             switch (SetConfig::instance_->mEventUI.mEventSkipType) {
@@ -444,9 +444,9 @@ int CharaPadData::fn_80123C7C(int id) const {
                 default:
                     return SetConfig::instance_->mEventUI.mEventSkipType == 0;
             }
-            return fn_801220A0(GetKey(id), 1);
+            return ReleaseKey(GetKey(id), 1);
         default:
-            return fn_801220A0(GetKey(id), 1);
+            return ReleaseKey(GetKey(id), 1);
     }
 }
 
@@ -484,7 +484,7 @@ int CharaPadData::On(int id) const {
 }
 
 // 0x8012476C
-int CharaPadData::fn_8012476C(int id) const {
+int CharaPadData::IsShaken(int id) const {
     if (id == 0x22) {
         if (SetConfig::instance_->mShakeType == 0) {
             return IsAnalog(atn::Pad::ANALOG_STICK_4, 2.0f, 1);
@@ -495,7 +495,7 @@ int CharaPadData::fn_8012476C(int id) const {
 }
 
 // 0x801248DC
-float CharaPadData::fn_801248DC(atn::Vector3* rotation) const {
+float CharaPadData::GetStick(atn::Vector3* rotation) const {
     atn::Vector3 stick;
     stick.x = -atn::Pad::instance_->Analog(atn::Pad::PORT_0, atn::Pad::ANALOG_STICK_0, 0);
     stick.y = 0.0f;
@@ -515,13 +515,13 @@ int CharaPadData::IsPadDisable() const {
 }
 
 // 0x80124BE4
-void CharaPadData::fn_80124BE4() {
-    mCameraRotationY = atn::RenderManager::instance_->GetCamera().fn_80116E6C().y;
+void CharaPadData::ResetCameraRotation() {
+    mCameraRotationY = atn::RenderManager::instance_->GetCamera().GetRotation().y;
     mUnk10 = 0;
 }
 
 // 0x80124BFC
-void CharaPadData::fn_80124BFC(int key, int lock) {
+void CharaPadData::LockKey(int key, int lock) {
     for (int i = 0; i < ACTION_NUM; i++) {
         unsigned char old = mLocked[i];
         mLocked[i] = 0;

@@ -164,7 +164,7 @@ float ControlAttackBase::GetMotionSpeed() const {
     }
     speed *= status.GetMotionSpeedRate();
     if ((mOwner->mStatus.mSkillFlags & 0x2000) == 0x2000) {
-        speed *= BattleTask::instance_->fn_8010CA34();
+        speed *= BattleTask::instance_->GetSpeedUpMotionRate();
     }
     if (SetConfig::instance_->mController.mAttackType != 0 && gManager2 != 0) {
         speed *= 0.85f;
@@ -246,7 +246,7 @@ ControlAttack::ControlAttack(CharaTask* owner, const atn::Vector3& direction) : 
             }
         }
     }
-    BattleTask::instance_->fn_80106878(mOwner);
+    BattleTask::instance_->PlayAttackMotionEfp(mOwner);
     SetHitTimes();
     if (GameVoice::instance_ != 0 && rand() % 2 == 0) {
         GameVoice::instance_->PlayBattleVoice(mOwner, 0, 0, 1.0f, 10.0f);
@@ -305,7 +305,7 @@ ControlAttackNext::ControlAttackNext(CharaTask* owner, const atn::Vector3& direc
         float dot = direction.Dot(ownerFront);
         float front = cosf((float)M_PI / 180.0f * 35.0f);
         float back = cosf((float)M_PI / 180.0f * 70.0f);
-        bool isUnk = mOwner->IsPlayer() && !SetConfig::instance_->fn_801231B8();
+        bool isUnk = mOwner->IsPlayer() && !SetConfig::instance_->IsAutoAttack();
         if (mOwner->GetCharaId() == 700022 || mOwner->GetCharaId() == 700023) {
             isUnk = false;
         }
@@ -359,7 +359,7 @@ ControlAttackNext::ControlAttackNext(CharaTask* owner, const atn::Vector3& direc
                 break;
         }
     }
-    BattleTask::instance_->fn_80106878(mOwner);
+    BattleTask::instance_->PlayAttackMotionEfp(mOwner);
     SetHitTimes();
     if (GameVoice::instance_ != 0 && rand() % 2 == 0) {
         GameVoice::instance_->PlayBattleVoice(mOwner, 0, 0, 1.0f, 10.0f);
@@ -416,7 +416,7 @@ ControlAttackSetup::ControlAttackSetup(CharaTask* owner, int time) : ControlBase
     }
     speed *= status.GetMotionSpeedRate();
     if ((mOwner->mStatus.mSkillFlags & 0x2000) == 0x2000) {
-        speed *= BattleTask::instance_->fn_8010CA34();
+        speed *= BattleTask::instance_->GetSpeedUpMotionRate();
     }
     model.mActiveSetNum = 1;
     model.mMotionSets[0].mWeight = 1.0f;
@@ -588,7 +588,7 @@ ControlMultiAttack::ControlMultiAttack(CharaTask* owner, const atn::Vector3& dir
     model.SetMotion(0, 0x161, 0.0f, 0, 0, 0.1f, 1);
     model.SetMotionSpeed(0, GetMotionSpeed());
     model.SetMotionFrame(0, GetStartFrame());
-    BattleTask::instance_->fn_80106878(mOwner);
+    BattleTask::instance_->PlayAttackMotionEfp(mOwner);
     SetHitTimes();
     if (GameVoice::instance_ != 0 && rand() % 2 == 0) {
         GameVoice::instance_->PlayBattleVoice(mOwner, 2, 0, 1.0f, 10.0f);
@@ -643,7 +643,7 @@ ControlGuardCounter::ControlGuardCounter(CharaTask* owner, const atn::Vector3& d
     model.mMotionSets[0].mWeight = 1.0f;
     model.SetMotion(0, 0x1D2, 0.0f, 0, 0, 0.1f, 1);
     model.SetMotionSpeed(0, GetMotionSpeed());
-    mOwner->fn_801446F0();
+    mOwner->StopMove();
     if (direction.GetSquareLength() > 0.0001f) {
         mDirection = (-direction).GetNormalize();
     } else {
@@ -691,7 +691,7 @@ ControlHitBackBullet::ControlHitBackBullet(CharaTask* owner, const atn::Vector3&
     model.SetMotion(0, 0x1D2, 0.0f, 0, 0, 0.1f, 1);
     model.SetMotionSpeed(0, GetMotionSpeed());
     model.SetMotionFrame(0, 5.0f);
-    mOwner->fn_801446F0();
+    mOwner->StopMove();
     mOwner->SetRotation(atn::Vector3(0.0f, atn::GetRotationFromDirection(direction).y, 0.0f));
     SetHitTimes();
     if (!mBullets.full()) {
@@ -713,7 +713,7 @@ int ControlHitBackBullet::Execute() {
             atn::Vector3 center((target->mColliCapsule.GetStart() + target->mColliCapsule.GetEnd()) * 0.5f);
             atn::Vector3 direction(center - mBullets[i]->GetPosition());
             direction.Normalize();
-            mBullets[i]->fn_80441E8C(direction, mOwner, target);
+            mBullets[i]->HitBack(direction, mOwner, target);
             if (mBullets[i]->GetParam().mSkill != 0) {
                 const char* name = GetShotSe(mBullets[i]->GetParam().mSkill->mEffectId);
                 if (name != 0) {
@@ -748,7 +748,7 @@ ControlSwapAttack::ControlSwapAttack(CharaTask* owner, CharaTask* target)
     model.mMotionSets[0].mWeight = 1.0f;
     model.SetMotion(0, 0x62, 0.0f, 0, 0, 0.1f, 1);
     model.SetMotionSpeed(0, 1.0f);
-    mOwner->fn_801446F0();
+    mOwner->StopMove();
     mDirection = mTarget->GetPosition() - mOwner->GetPosition();
     mDirection.y = 0.0f;
     mDirection.Normalize();
@@ -833,7 +833,7 @@ ControlAttackLastOne::ControlAttackLastOne(CharaTask* owner, const atn::Vector3&
             model.SetMotion(0, 0x170, 0.0f, 0, 1, 0.1f, 1);
             break;
     }
-    BattleTask::instance_->fn_80106878(mOwner);
+    BattleTask::instance_->PlayAttackMotionEfp(mOwner);
     SetHitTimes();
     mUnk1C = BattleTask::instance_->GetHitId();
     mHitNo = 0;

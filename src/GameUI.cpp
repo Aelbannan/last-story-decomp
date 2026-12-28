@@ -1487,7 +1487,7 @@ void GameUI::UpdateScreen() {
                         direction.Normalize();
                         atn::DirectionToRotation(direction);
                         float angle =
-                            GameTask::Order()->GetCamera().GetCamera().fn_80116E6C().y - direction.y;
+                            GameTask::Order()->GetCamera().GetCamera().GetRotation().y - direction.y;
                         angle = atn::NormalizeDegree(atn::RadToDeg(angle));
                         float now = mLeverRotate->GetVariableFloat("stickRot")->GetValue(0, 0);
                         angle = atn::Lerp(now, angle, 0.25f);
@@ -1716,7 +1716,7 @@ void GameUI::UpdateScreen() {
                 mPlayerHp->SetVariableFloat("hpColR", 130.0f);
                 mPlayerHp->SetVariableFloat("hpColG", 208.0f);
                 mPlayerHp->SetVariableFloat("hpColB", 80.0f);
-                unsigned int flags = chara->fn_801799BC();
+                unsigned int flags = chara->GetBufferedSkillFlags();
                 if ((flags & 1) == 1 || (flags & 4) == 4 || (flags & 8) == 8) {
                     mPlayerHp->SetVariableFloat("heal", 1.0f);
                 } else {
@@ -1860,7 +1860,7 @@ void GameUI::UpdateScreen() {
 
         // Marks of the targets.
         if (!mTargetLockInfos.empty() && BattleTask::Order() != 0) {
-            BattleTask::Order()->fn_8010D320(mTargetLockInfos[0].mPosition);
+            BattleTask::Order()->ShowArrow(mTargetLockInfos[0].mPosition);
         }
         for (unsigned int i = 0; i < mTargetLockInfos.size(); i++) {
             if (mTargetLockInfos[i].mScreenPosition.x < -200.0f || 1000.0f < mTargetLockInfos[i].mScreenPosition.x ||
@@ -2310,7 +2310,7 @@ void GameUI::UpdateScreen() {
                                 mHp[i]->SetVariableFloat("leaderOn", 1.0f);
                             }
                         }
-                        unsigned int flags = charas[i]->fn_801799BC();
+                        unsigned int flags = charas[i]->GetBufferedSkillFlags();
                         if ((flags & 1) == 1 || (flags & 4) == 4) {
                             mHp[i]->SetVariableFloat("heal", 1.0f);
                         } else {
@@ -2732,14 +2732,14 @@ void GameUI::UpdateTacView() {
                         continue;
                     }
                     atn::Vector3 start = player->GetModel()->GetNodeMatrix("head")->GetTranslation();
-                    atn::Vector3 direction = area->fn_8003E950() - start;
+                    atn::Vector3 direction = area->GetPosition() - start;
                     direction.y = 0.0f;
                     float distance = direction.GetLength();
                     if (!(distance - effect->GetRadius() * 0.8f > 10.0f)) {
                         continue;
                     }
                     direction.Normalize();
-                    atn::Vector3 end = area->fn_8003E950() - direction * (0.7f * effect->GetRadius());
+                    atn::Vector3 end = area->GetPosition() - direction * (0.7f * effect->GetRadius());
                     end.y += 3.0f;
                     direction = end - start;
                     atn::Vector3 rotation = atn::GetRotationFromDirection(direction);
@@ -3121,7 +3121,7 @@ void GameUI::UpdateTacViewCursor(int visible, int a) {
                 atn::Vector2 uvEnd(1.0f, 1.0f);
                 if (effect != 0) {
                     const db::SkillBase* skill = effect->mSkill;
-                    if (effect->fn_8059A268()) {
+                    if (effect->IsSkillChanged()) {
                         skill = &effect->mChangedSkill;
                     }
                     if (skill == 0 || (skill->mFlags & 0x40) == 0x40) {
@@ -3139,20 +3139,20 @@ void GameUI::UpdateTacViewCursor(int visible, int a) {
                     atn::DrawHelper::instance_->DrawD3RectMask(position, rotation, scale, -12.0f, uvStart, uvEnd, back.ToArgb(), 0, &mIconMark2Shine, 0);
                     atn::DrawHelper::instance_->DrawD3RectMask(position, rotation, scale, -13.0f, uvStart, uvEnd, color.ToArgb(),
                                                                0, &mIconMark2, 0);
-                    TacView::GetInstance()->fn_805AE038(0);
+                    TacView::GetInstance()->SetAreaTarget(0);
                 } else if (isMarked) {
                     GetSkillAreaColors(effect, &color, &back);
                     atn::DrawHelper::instance_->DrawD3RectMask(position, rotation, scale, -12.0f, uvStart, uvEnd, back.ToArgb(), 0, &mIconMark2Shine, 0);
                     atn::DrawHelper::instance_->DrawD3RectMask(position, rotation, scale, -13.0f, uvStart, uvEnd, color.ToArgb(),
                                                                0, &mIconMark2, 0);
-                    TacView::GetInstance()->fn_805AE038(effect);
+                    TacView::GetInstance()->SetAreaTarget(effect);
                 } else {
                     color = mWindF;
                     back = mWindB;
                     atn::DrawHelper::instance_->DrawD3RectMask(position, rotation, scale, -12.0f, uvStart, uvEnd, back.ToArgb(), 0, &mIconMark2Shine, 0);
                     atn::DrawHelper::instance_->DrawD3RectMask(position, rotation, scale, -13.0f, uvStart, uvEnd, color.ToArgb(),
                                                                0, &mIconMark2, 0);
-                    TacView::GetInstance()->fn_805AE038(0);
+                    TacView::GetInstance()->SetAreaTarget(0);
                 }
             }
             if (mReplay[REPLAY_REMAIN] != 0 && view->mTarget.mType != 2) {
@@ -3540,7 +3540,7 @@ void GameUI::SetEnemyName(CharaTask* chara, int index, int isTacView, int isTarg
 
     int level = chara->mStatus.mBaseParam.mLv;
     if (chara->mType == 2) {
-        level = chara->mStatus.fn_80133BD8(1);
+        level = chara->mStatus.CalcLevel(1);
     }
     if (chara->mStatus.CheckCondition(0x400)) {
         level -= 3;
@@ -3759,10 +3759,10 @@ void GameUI::UpdateSkillAreaNames() {
         }
         SkillEffect* effect = SkillEffectManager::instance_->GetEffect(i);
         const db::SkillBase* skill = effect->mSkill;
-        if (effect->fn_8059A268()) {
+        if (effect->IsSkillChanged()) {
             skill = &effect->mChangedSkill;
         }
-        if (effect->IsActive() && skill != 0 && fn_8021A9CC(skill) && effect->GetRadius() >= 15.0f &&
+        if (effect->IsActive() && skill != 0 && IsAreaMagic(skill) && effect->GetRadius() >= 15.0f &&
             skill->mUnk02 != 4 && skill->mUnk02 != 0) {
             mOverlookEffects[count++] = effect;
         }
@@ -4394,7 +4394,7 @@ void GameUI::DrawSkillCount(CharaTask* chara) {
             if (0.0f < position.z && position.z < 1.0f) {
                 int time = chara->GetRestChantTime();
                 if (chara->mType == 2) {
-                    if (fn_8021A888(skill)) {
+                    if (IsAttackMagic(skill)) {
                         DrawCountDown(2, time, position, 1, hasFlag);
                     } else {
                         DrawCountDown(3, time, position, 1, 0);
@@ -4411,7 +4411,7 @@ void GameUI::DrawSkillCount(CharaTask* chara) {
                     if ((chara->mStatus.mSkillFlags & 0x2000) == 0x2000) {
                         count *= 2;
                     }
-                    if (fn_8021A888(skill)) {
+                    if (IsAttackMagic(skill)) {
                         DrawCountDown(0, time, position, count, 0);
                     } else {
                         DrawCountDown(1, time, position, count, 0);
@@ -4437,7 +4437,7 @@ void GameUI::DrawSkillCount(CharaTask* chara) {
             const db::Skill* skill = gTacView->GetCommandSkill(chara);
             if (skill != 0) {
                 int time = chara->GetRestChantTime();
-                if (fn_8021A888(skill)) {
+                if (IsAttackMagic(skill)) {
                     DrawCountDown(0, time, position, count, 0);
                 } else {
                     DrawCountDown(1, time, position, count, 0);
@@ -4728,7 +4728,7 @@ void GameUI::SetButtonHelp(atn::D2A_Task* task, atn::D2A_Task* arrow, Unk764* he
     bool isUnk30 = SetConfig::GetInstance()->mController.mInTacviewType == 0;
     bool isUnk34 = SetConfig::GetInstance()->mController.mGatheringType == 0;
     if (controller == 0) {
-        if (SetConfig::GetInstance()->fn_801231B8()) {
+        if (SetConfig::GetInstance()->IsAutoAttack()) {
             switch (button) {
             case 0:
                 icon = 0;
@@ -4814,7 +4814,7 @@ void GameUI::SetButtonHelp(atn::D2A_Task* task, atn::D2A_Task* arrow, Unk764* he
             }
         }
     } else {
-        if (SetConfig::GetInstance()->fn_801231B8()) {
+        if (SetConfig::GetInstance()->IsAutoAttack()) {
             switch (button) {
             case 0:
                 icon = 12;
@@ -4935,7 +4935,7 @@ void GameUI::SetButtonHelp(atn::D2A_Task* task, atn::D2A_Task* arrow, Unk764* he
 void GameUI::OpenMessage(const GameMessage* message, int a, float time) {
     if (message != 0 && mTextMessageWindow != 0) {
         mTextMessageWindow->mNextMessages.clear();
-        mTextMessageWindow->fn_803B78E8();
+        mTextMessageWindow->SetEndFlag();
         mTextMessageWindow->Open(*message, a, time);
         mSpeaker = 0;
     }
@@ -5043,7 +5043,7 @@ bool GameUI::HasNewSkill() const {
     return mNewSkills.size() != 0;
 }
 
-void GameUI::fn_803E43B8(int show, int) {
+void GameUI::ShowNewMap(int show, int) {
     if (show != 0) {
         mNewMapType = 1;
         mIsNewMapShown = 0;
@@ -5070,7 +5070,7 @@ void GameUI::fn_803E4434(int show, int) {
     }
 }
 
-void GameUI::fn_803E4478() {
+void GameUI::HideNewMap() {
     mNewFlashCount = 0;
     mNewMapType = 0;
     mShownNewMapType = 0;
@@ -5150,7 +5150,7 @@ void GameUI::ClearAll() {
     ClearCurrentAccessPoint();
     HidePlaceName();
     if (mNewMapType == 1) {
-        fn_803E43B8(0, -1);
+        ShowNewMap(0, -1);
     }
     if (mNewMapType == 2) {
         fn_803E4434(0, -1);
@@ -5183,7 +5183,7 @@ void GameUI::ShowSkillInfo(const db::SkillBase* item, const db::SkillBase* skill
     }
 }
 
-float GameUI::fn_803E4A48() const {
+float GameUI::GetInfoBarRate() const {
     return mInfoBar->GetTimer() / 10.0f;
 }
 
@@ -5227,7 +5227,7 @@ void GameUI::SortEnemies(atn::static_vector<CharaSortParam, 32>* list, bool (*fi
 }
 
 bool GameUI::IsWeakened(CharaTask* chara) {
-    if (chara != 0 && chara->mStatus.fn_80316F74()) {
+    if (chara != 0 && chara->mStatus.IsSlow()) {
         return true;
     }
     if (chara != 0 && chara->mStatus.mHateAttLv > 0) {
@@ -5392,7 +5392,7 @@ void GameUI::StartCenterMessage(int type, int time, int skillId) {
     }
 }
 
-void GameUI::fn_803E5C60(CharaTask* chara) {
+void GameUI::StartRestChantTime(CharaTask* chara) {
     if (chara == 0 || mMagic3 == 0) {
         return;
     }

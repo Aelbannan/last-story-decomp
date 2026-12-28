@@ -33,10 +33,10 @@ public:
     // 0x803B6970: shows a message if no more important one is there; time 0 stands for the length of the voice
     void Open(const GameMessage& message, int time, float priority);
     void Close(int now);  // 0x803B6C88
-    // 0x803B6E04: the same as Open for a window that is open
-    void fn_803B6E04(const GameMessage& message, int time, float priority);
+    // 0x803B6E04, name descriptive: the same as Open for a window that is open
+    void Reopen(const GameMessage& message, int time, float priority);
     void PushNext(const GameMessage& message);  // 0x803B78B4: the message comes after the present one
-    void fn_803B78E8();                         // 0x803B78E8: sets the flag that waits for the end
+    void SetEndFlag();                          // 0x803B78E8, name descriptive: sets the flag that waits for the end
 
     // Inlined in 0x803A5804, the name is descriptive.
     bool IsReady(float time) const { return mState == 0 || time <= mPriority; }
@@ -49,7 +49,7 @@ private:
     void PlayVoice();
     void Start();
 
-    void fn_803B710C();  // 0x803B710C: writes mMessage to the layout
+    void SetTexts();  // 0x803B710C, name descriptive: writes mMessage to the layout
 
 public:
     atn::D2A_TaskInstanceBase<32, 8>* mWindow;                // +0x48, /data/d2anime/ui_friend_mes.d2a

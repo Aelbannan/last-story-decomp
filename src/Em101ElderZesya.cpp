@@ -270,7 +270,7 @@ void Em101ElderZesya::LoopExecute() {
             GameTask::instance_->SetLocalFlag(101, 1);
             mActionMode = 6;
             mActionTimer = 0;
-            fn_8016DA4C();
+            ClearChant();
             mColliCapsule.SetFlags(1);
             mActionStopped = 1;
             mLittle->PauseAction();
@@ -380,7 +380,7 @@ void Em101ElderZesya::LoopExecute() {
         mActionTimer++;
         if (mActionStopped > 0) {
             mActionStopped = 0;
-            fn_8016DA4C();
+            ClearChant();
             mActionMode = 6;
             mBossActPhase = 2;
             mActionTimer = mWaitFrame;
@@ -483,7 +483,7 @@ void Em101ElderZesya::LoopExecute() {
                 break;
         }
     }
-    fn_8014C540();
+    UpdateStatus();
     Update();
     GameTask* game = GameTask::instance_;
     GameCamera* camera = &game->mCamera;
@@ -643,7 +643,7 @@ void Em101ElderZesya::UpdateLightSword() {
                 isThrow = true;
             }
             if (isThrow) {
-                fn_8016DA4C();
+                ClearChant();
                 control->SetMagicStarted(true);
                 atn::Vector3 position(mPosition);
                 position.y += 30.0f;

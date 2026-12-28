@@ -33,11 +33,11 @@ void LH_Material::LoadRequest(const char* name) {
     mCore = Loader::sInstance->Request<LoadMaterial>(name, 1);
 }
 
-const std::vector<Material*>& LH_Material::fn_80474860() const {
+const std::vector<Material*>& LH_Material::GetMaterials() const {
     return ((LoadMaterial*)mCore)->mMaterials;
 }
 
-int LH_Material::fn_8047486C() const {
+int LH_Material::GetMaterialNum() const {
     return mCore != 0 ? ((LoadMaterial*)mCore)->mMaterials.size() : 0;
 }
 

@@ -101,11 +101,11 @@ void D3AnimeInstance::Draw() {
     sphere.mRadius = (float)sqrt(180000.0);
     bool outside = frustum.IsInside(sphere) == 0;
     if (!outside) {
-        fn_80203328();
+        DrawLayout();
     }
 }
 
-void D3AnimeInstance::fn_8020303C(const Matrix3x4& matrix) {
+void D3AnimeInstance::SetMatrix(const Matrix3x4& matrix) {
     mScale = GetScale(matrix);
     mTrans = GetTranslation(matrix);
     mRotMtx = matrix;
@@ -118,13 +118,13 @@ void D3AnimeInstance::fn_8020303C(const Matrix3x4& matrix) {
     mRotMtx.Scale(invScale);
 }
 
-void D3AnimeInstance::fn_80203260() {
+void D3AnimeInstance::CalcMatrix() {
     mMtx = mRotMtx;
     mMtx.SetTranslation(mTrans);
     mMtx.Scale(mScale);
 }
 
-void D3AnimeInstance::fn_80203328() {
+void D3AnimeInstance::DrawLayout() {
     float width = (float)GraphicsDevice::Order()->GetWidth();
     float height = (float)GraphicsDevice::Order()->GetHeight();
 

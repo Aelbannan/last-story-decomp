@@ -98,7 +98,7 @@ void PostFxGamma::CalcGammaRamp() {
     EncodeTexture(data, mGammaRamp.GetFormat(), width, height);
 }
 
-void PostFxGamma::fn_800AD648() {
+void PostFxGamma::CalcAverageLum() {
     GXSetTexCoordGen(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, GX_IDENTITY);
     GXSetNumTexGens(8);
     GXSetNumChans(0);
@@ -207,7 +207,7 @@ void PostFxGamma::Render(RenderManager* render) {
     }
     GXPixModeSync();
     GXInvalidateTexAll();
-    fn_800AD648();
+    CalcAverageLum();
 
     // The line of the ramp that belongs to the average luminance.
     GXSetNumTexGens(2);

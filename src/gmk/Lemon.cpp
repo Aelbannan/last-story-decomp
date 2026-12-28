@@ -89,7 +89,7 @@ void Lemon::Draw() {
 
 bool Lemon::IsLoadingResource() {
     bool isLoading = false;
-    if (mModel.mEntry->fn_8009FFCC() != 0) {
+    if (mModel.mEntry->IsLoading() != 0) {
         isLoading = true;
     }
     return isLoading;

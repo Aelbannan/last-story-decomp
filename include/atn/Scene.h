@@ -28,7 +28,7 @@ public:
     ~Scene();                                        // 0x800C1FB4
     Light* GetLight(int index);                      // 0x800C2448: first the lights of the file, then mLights
     const Light* GetLight(int index) const;          // 0x800C24B4: the same
-    void fn_800C289C(const char* texture);           // 0x800C289C: loads the texture of mCloudMap, null removes it
+    void SetCloudTexture(const char* texture);       // 0x800C289C, name descriptive: loads the texture of mCloudMap, null removes it
     void SetReflectPlane(const Plane2& plane);       // 0x800C2C20, name descriptive: sets the plane of the reflection
     int IsLoading();                                 // 0x800C2108, name descriptive: is a file of the scene loading
     void InitFromFile();                             // 0x800C2274, name descriptive: takes the ambient light from the file
@@ -36,9 +36,9 @@ public:
     int GetCameraNum() const;                        // 0x800C2418, name descriptive: the same for the cameras
     Camera* GetCamera(int index);                    // 0x800C2520, name descriptive: first the cameras of the file, then mCameras
     CoverageMap* GetCoverageMap(const Sphere& sphere);  // 0x800C258C, name descriptive: mCoverageMap if the center is over it, else 0
-    void fn_800C2634(int count);                     // 0x800C2634: makes room for the textures of an animated mCloudMap
-    // 0x800C2B24: loads the texture of mCoverageMap, which covers the size around the center.
-    void fn_800C2B24(const Vector2& center, const Vector2& size, const char* texture);
+    void CreateCloudTextures(int count);  // 0x800C2634, name descriptive: makes room for the textures of an animated mCloudMap
+    // 0x800C2B24, name descriptive: loads the texture of mCoverageMap, which covers the size around the center.
+    void SetCoverageTexture(const Vector2& center, const Vector2& size, const char* texture);
     const Matrix3x4& GetReflectMatrix() const { return mReflectMatrix; }  // inlined in 0x8008E304, the name is descriptive
     void DrawLights();  // 0x800C2D88, name descriptive: draws the lights for the debug menu
     // 0x80185188, inlined at 0x800BCC4C; the name is descriptive.
@@ -75,8 +75,8 @@ public:
 
     // Weak functions of Event::Manager, called by large functions.
     Color& GetAmbientLight() { return mAmbient; }  // 0x801856A4
-    Color& fn_801856AC() { return mLightSurround; }       // 0x801856AC
-    Color& fn_8047C778() { return mEffectColor; }  // 0x8047C778
+    Color& GetLightSurround() { return mLightSurround; }  // 0x801856AC, name descriptive
+    Color& GetEffectColor() { return mEffectColor; }  // 0x8047C778, name descriptive
     RenderConfig::Fog& GetFog() { return mFog; }                 // 0x8047C770
     RenderConfig::GodRay& GetGodRay() { return mGodRay; }      // 0x8047C780
     RenderConfig::Haze& GetHaze() { return mHaze; }            // 0x8047C848, name descriptive
@@ -84,7 +84,7 @@ public:
     RenderConfig::ShadowParam& GetShadow() { return mShadow; }      // 0x8047C7D4
     // The same for a const scene, inlined in 0x804A0F80.
     const Color& GetAmbientLight() const { return mAmbient; }
-    const Color& fn_801856AC() const { return mLightSurround; }
+    const Color& GetLightSurround() const { return mLightSurround; }
     const RenderConfig::Fog& GetFog() const { return mFog; }
     const RenderConfig::GodRay& GetGodRay() const { return mGodRay; }
     const RenderConfig::Haze& GetHaze() const { return mHaze; }

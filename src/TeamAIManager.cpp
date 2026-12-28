@@ -164,7 +164,7 @@ void TeamAIManager::LoopExecute() {
     }
 }
 
-bool TeamAIManager::fn_805B38A0(const TeamAI* team) const {
+bool TeamAIManager::IsRootTeam(const TeamAI* team) const {
     return team->mParent == &mRoot;
 }
 

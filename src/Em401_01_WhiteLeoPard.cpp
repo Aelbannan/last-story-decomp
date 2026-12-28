@@ -134,7 +134,7 @@ void Em401_01_WhiteLeoPard::LoopExecute() {
     atn::Vector3 position = mPosition;
     mUnk156C = PlayerManager::instance_->GetCharaTop()->mAttractHate;
     atn::Vector3 rotation = mRotation;
-    fn_8014C540();
+    UpdateStatus();
     if (IsUnkI() && mActionMode != 2) {
         SetDead();
     }
@@ -225,10 +225,10 @@ void Em401_01_WhiteLeoPard::Damaged(AttackInfo& info, int a) {
         GameTask::instance_->GetLocalFlag(61);
     }
     ApplyDamage(info);
-    fn_8031FD34(info);
+    ReactToDamage(info);
 }
 
-void Em401_01_WhiteLeoPard::fn_8031FD34(AttackInfo& info) {
+void Em401_01_WhiteLeoPard::ReactToDamage(AttackInfo& info) {
     mAttackWaitTimer += mInterval / 8;
     if (mActionMode == 6 && mCtrlMode == 6 && mCtrlModeSub >= 0x16 && mCtrlModeSub <= 0x17) {
         mActionMode = 0;
@@ -264,18 +264,18 @@ void Em401_01_WhiteLeoPard::UpdateAction() {
         UpdateMove();
         break;
     case 1:
-        if (fn_80158BB4()) {
+        if (IsAttackEnd()) {
             int mode = mCtrlModeSub;
             mActionMode = 0;
             if (mode != 0x16 && mode != 0x17 && mode != 0x47 && mCtrlMode != 7) {
-                fn_8016EB48(1, 1, 1);
+                ResetControl(1, 1, 1);
                 if (mCtrlMode == 2) {
                     mCtrlMode = 4;
                 }
             }
         }
         UpdateMove();
-        if (BattleTask::instance_ != 0 && fn_80158CA4() && mRestHitNum != 0) {
+        if (BattleTask::instance_ != 0 && IsHitFrame() && mRestHitNum != 0) {
             CalcBaseMatrix();
             const db::Skill* skill = db::GetSkill(0x687);
             if (GameTask::instance_->GetLocalFlag(61) == 0) {
@@ -304,12 +304,12 @@ void Em401_01_WhiteLeoPard::UpdateAction() {
         }
         break;
     case 2:
-        if (!fn_8015EB2C()) {
+        if (!IsControlEnd()) {
             UpdateMove();
         } else {
             mColliCapsule.ClearFlags(1);
             mUnk12A4_02 = 1;
-            fn_800EAECC();
+            UpdateDeadTime();
         }
         break;
     case 3:
@@ -394,7 +394,7 @@ void Em401_01_WhiteLeoPard::UpdateMove() {
             }
         }
     } else if (mCtrlMode == 6) {
-        fn_8013A258();
+        UpdateProgramControl();
         return;
     }
     ControlActionSub(speed, rotation, rate, 0);

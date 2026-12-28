@@ -714,10 +714,10 @@ private:
 };
 
 // Not static: the destructor record of sPetrify (0x807C6FBC) comes before sNormalToRamp of the function in front of it.
-void fn_80073194(TevState& state, int flags, CoverageMap* light);
-void fn_80073A6C(TevState& state, int flags);
-void fn_800742C8(TevState& state, int flags);
-void fn_800748D8(TevState& state, int flags);
+void AddCoverageStage(TevState& state, int flags, CoverageMap* light);  // 0x80073194, name descriptive
+void AddDepthShadowStages(TevState& state, int flags);  // 0x80073A6C, name descriptive
+void AddProjectedShadowStages(TevState& state, int flags);  // 0x800742C8, name descriptive
+void AddSimpleShadowStage(TevState& state, int flags);  // 0x800748D8, name descriptive
 void AddProjectionStages(TevState& state, const TextureProjectEffect* projection, int flags);  // 0x80074B24, name descriptive
 
 TevState::TevState(const MaterialChunk* material, int fixedCoords)
@@ -819,7 +819,7 @@ static inline void SetTexture(int map, const GXTexObj* texture) {
 }
 
 // 0x80073194: adds the picture that a light throws on the ground, for example the shadow of the clouds.
-void fn_80073194(TevState& state, int flags, CoverageMap* light) {
+void AddCoverageStage(TevState& state, int flags, CoverageMap* light) {
     if (light != 0 && 0.0f == light->mSize.x && 0.0f == light->mSize.y) {
         return;
     }
@@ -944,7 +944,7 @@ void fn_80073194(TevState& state, int flags, CoverageMap* light) {
 
 // 0x80073A6C: adds the shadow of LayerShadow. It compares the depth from the light (the ramp of the RenderManager) with
 // the one of the shadow texture.
-void fn_80073A6C(TevState& state, int flags) {
+void AddDepthShadowStages(TevState& state, int flags) {
     GXTevSwapSel rampSwap = (GXTevSwapSel)state.AddSwapTable();
     GXTevSwapSel depthSwap = (GXTevSwapSel)state.AddSwapTable();
     GXTevKColorID konst = (GXTevKColorID)state.AddKonst();
@@ -1056,7 +1056,7 @@ static inline Matrix3x4 GetNormalMatrix(const Matrix3x4& matrix) {
 }
 
 // 0x800742C8: adds a projected shadow that ends at the side of an object that is turned away from the light.
-void fn_800742C8(TevState& state, int flags) {
+void AddProjectedShadowStages(TevState& state, int flags) {
     GXTevStageID stage0 = (GXTevStageID)state.AddStage();
     GXTevStageID stage1 = (GXTevStageID)state.AddStage();
     GXTevStageID stage2 = (GXTevStageID)state.AddStage();
@@ -1129,7 +1129,7 @@ void fn_800742C8(TevState& state, int flags) {
 }
 
 // 0x800748D8: adds a projected shadow in one stage.
-void fn_800748D8(TevState& state, int flags) {
+void AddSimpleShadowStage(TevState& state, int flags) {
     GXTevStageID stage = (GXTevStageID)state.AddStage();
     GXTexMapID map = (GXTexMapID)state.AddTexMap();
     GXTexCoordID coord = (GXTexCoordID)state.AddProjectedCoord();
@@ -1176,7 +1176,7 @@ void AddProjectionStages(TevState& state, const TextureProjectEffect* projection
     if (texture == 0) {
         static Texture sPetrify;
         if (!sPetrify.IsValid()) {
-            sPetrify.fn_800D594C("sys_petrify.texture");
+            sPetrify.LoadRequestWait("sys_petrify.texture");
             sPetrify.mWrapS = GX_REPEAT;
             sPetrify.mWrapT = GX_CLAMP;
         }
@@ -1372,7 +1372,7 @@ void GraphicsDevice::SetMaterialStages(const MaterialChunk* material, int flags,
         }
         if (flags & 2) {
             if (state.CanAdd(TEV_EFFECT_DEPTH_SHADOW)) {
-                fn_80073A6C(state, mMaterialFlags);
+                AddDepthShadowStages(state, mMaterialFlags);
             } else {
                 mMaterialFlags &= ~2;
             }
@@ -1381,9 +1381,9 @@ void GraphicsDevice::SetMaterialStages(const MaterialChunk* material, int flags,
                                                                           : TEV_EFFECT_RAMP_SHADOW;
             if (state.CanAdd(effect)) {
                 if (effect == TEV_EFFECT_SIMPLE_SHADOW) {
-                    fn_800748D8(state, mMaterialFlags);
+                    AddSimpleShadowStage(state, mMaterialFlags);
                 } else {
-                    fn_800742C8(state, mMaterialFlags);
+                    AddProjectedShadowStages(state, mMaterialFlags);
                 }
             } else {
                 mMaterialFlags &= ~0x10;
@@ -1391,14 +1391,14 @@ void GraphicsDevice::SetMaterialStages(const MaterialChunk* material, int flags,
         }
         if (flags & 4) {
             if (sLight0 != 0 && state.CanAdd(TEV_EFFECT_LIGHT)) {
-                fn_80073194(state, mMaterialFlags, sLight0);
+                AddCoverageStage(state, mMaterialFlags, sLight0);
             } else {
                 mMaterialFlags &= ~4;
             }
         }
         if (flags & 8) {
             if (sLight1 != 0 && state.CanAdd(TEV_EFFECT_LIGHT)) {
-                fn_80073194(state, mMaterialFlags, sLight1);
+                AddCoverageStage(state, mMaterialFlags, sLight1);
             } else {
                 mMaterialFlags &= ~8;
             }
@@ -1662,7 +1662,7 @@ int GraphicsDevice::AddVertexDescriptor(const VertexDescriptor& descriptor) {
         if (index == 0x100 && mDescriptors[i].mDescriptor == 0) {
             index = i;
         }
-        if (mDescriptors[i].mDescriptor != 0 && descriptor.fn_80071088(mDescriptors[i].mDescriptor) != 0) {
+        if (mDescriptors[i].mDescriptor != 0 && descriptor.IsSame(mDescriptors[i].mDescriptor) != 0) {
             mDescriptors[i].mCount++;
             return i;
         }

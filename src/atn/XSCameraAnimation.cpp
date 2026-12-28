@@ -22,11 +22,11 @@ bool XSCameraAnimation::IsAnimation(AnimElement element) const {
 
 // 0x805BF208
 float XSCameraAnimation::GetKeyAnim(AnimElement element, float frame) const {
-    return fn_805BF218(mKeys[element], frame);
+    return CalcCurveValue(mKeys[element], frame);
 }
 
 // 0x805BF218
-float XSCameraAnimation::fn_805BF218(const KeyAnimMap& keys, float frame) const {
+float XSCameraAnimation::CalcCurveValue(const KeyAnimMap& keys, float frame) const {
     if (keys.empty()) {
         return 0.0f;
     }
@@ -59,7 +59,7 @@ float XSCameraAnimation::fn_805BF218(const KeyAnimMap& keys, float frame) const 
     Vector4 a(prevFrame, prevValue, prev->second.mOutTangentX, prev->second.mOutTangentY);
     Vector4 b(nextFrame, nextValue, next->second.mInTangentX, next->second.mInTangentY);
     AnimSegment curve(a, b, frame, true);
-    return curve.fn_805077F4();
+    return curve.Evaluate();
 }
 
 // 0x805BF414
@@ -71,17 +71,17 @@ void XSCameraAnimation::GetKeyAnimVectorValue(Vector3& result, AnimElement x, An
 }
 
 // 0x805BF4B8
-bool XSCameraAnimation::fn_805BF4B8(AnimElement element, float frame, float value, float a, float b, float c, float d) {
+bool XSCameraAnimation::AddKey(AnimElement element, float frame, float value, float a, float b, float c, float d) {
     return mKeys[element].insert(KeyAnimMap::value_type(frame, KeyAnimData(value, a, b, c, d))).second;
 }
 
 // 0x805BF594
-bool XSCameraAnimation::fn_805BF594(AnimElement element, float frame, float value) {
+bool XSCameraAnimation::AddKey(AnimElement element, float frame, float value) {
     return mKeys[element].insert(KeyAnimMap::value_type(frame, KeyAnimData(value))).second;
 }
 
 // 0x805BF664
-void XSCameraAnimation::fn_805BF664() {
+void XSCameraAnimation::CalcLength() {
     float start = FLT_MAX;
     float end = FLT_MIN;
     for (AnimElement i = ANIM_ELEMENT_ANGLE_OF_VIEW; i < ANIM_ELEMENT_NUM; i = (AnimElement)(i + 1)) {

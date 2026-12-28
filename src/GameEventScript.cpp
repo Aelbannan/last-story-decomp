@@ -2847,7 +2847,7 @@ void GameEventScript::ExecComMoveToPoint(ExecResult& result, const gs::ScriptCom
             chara->MoveToMovePoint(com->mPointId, 0);
             break;
         case 1:
-            chara->fn_8016FDCC(com->mPointId, 0);
+            chara->MoveToHidePoint(com->mPointId, 0);
             break;
         case 2:
             chara->MoveToWarpPoint(com->mPointId, 0);
@@ -3377,16 +3377,16 @@ void GameEventScript::ExecComSetTeamInfo(ExecResult& result, const gs::ScriptCom
                 team->SetHpRate(value);
                 break;
             case 3:
-                team->fn_805AE9BC(value);
+                team->SetAIType(value);
                 break;
             case 4:
-                team->fn_805AE9D4(value);
+                team->SetBattleMode(value);
                 break;
             case 5:
-                team->fn_805AEA0C(value);
+                team->SetAreaID(value);
                 break;
             case 6:
-                team->fn_805AEA44(value);
+                team->SetBaseAreaID(value);
                 break;
             default:
                 return;
@@ -3447,7 +3447,7 @@ bool StartEventAtPoint(int id, int notifyFlag, int pointId, const db::Event::Tab
         rotationY = point->mRotationY;
     }
     if (started && GameVoice::instance_ != 0) {
-        GameVoice::instance_->fn_803EBAC8(15, 1);
+        GameVoice::instance_->StopAll(15, 1);
         if ((Event::Manager::s_Instance->IsMain(id) || Event::Manager::s_Instance->IsInGame(id)) &&
             !Event::Manager::s_Instance->IsCEvent(id)) {
             GameVoice::instance_->mVoiceNum = 2;
@@ -3479,7 +3479,7 @@ bool StopEventById(int id, int arg1, int skip) {
     if (Event::Manager::s_Instance->IsMain(id)) {
         GameTask::instance_->EndEvent();
         if (GameVoice::instance_ != 0) {
-            GameVoice::instance_->fn_803EBAC8(15, 0);
+            GameVoice::instance_->StopAll(15, 0);
             if (GameTask::instance_->GetCurrentMap() != 0 && GameTask::instance_->GetCurrentMap()->mType == 1) {
                 GameVoice::instance_->mVoiceNum = 2;
             } else {
@@ -3520,7 +3520,7 @@ void GameEventScript::ExecComStartStopEvent(ExecResult& result, const gs::Script
             GameTask::instance_->DelayFade();
             wait = true;
             if ((info->mFlags & 0x10) == 0x10 && player != 0) {
-                mUnkC4 = player->fn_8017C9A0();
+                mUnkC4 = player->GetControlLock();
                 player->mUnk54C |= 0x10;
             }
         }
@@ -3532,7 +3532,7 @@ void GameEventScript::ExecComStartStopEvent(ExecResult& result, const gs::Script
             if (info != 0) {
                 wait = StartEventAtPoint(com->mEventId, com->mUnk18, com->mPointId, info);
                 if ((info->mFlags & 0x10) == 0x10 && player != 0) {
-                    mUnkC4 = player->fn_8017C9A0();
+                    mUnkC4 = player->GetControlLock();
                     player->mUnk54C |= 0x10;
                 }
                 mUnkC0 = 0;
@@ -3693,7 +3693,7 @@ void GameEventScript::ExecComGameClear(ExecResult& result, const gs::ScriptComma
             GameUI::instance_->StartArenaClear();
             PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetCharaTop() : 0;
             if (player != 0) {
-                mUnkC0 = player->fn_8017C9A0();
+                mUnkC0 = player->GetControlLock();
                 player->mUnk54C |= 0x10;
             }
         }
@@ -3747,7 +3747,7 @@ void GameEventScript::ExecComControlChara(ExecResult& result, const gs::ScriptCo
         int warp = (com->mFlags >> 1) & 1;
         int push = (com->mFlags >> 2) & 1;
         if (warp && chara->GetCharaId() == 600802 && chara->GetCtrlMode() == 6) {
-            chara->fn_8016EB48(0, 0, 0);
+            chara->ResetControl(0, 0, 0);
         }
         switch (com->mType) {
         case 0:
@@ -3912,7 +3912,7 @@ void GameEventScript::WaitComControlChara(ExecResult& result, const gs::ScriptCo
                         }
                         direction *= distance;
                         chara->SetPosition(target->GetPosition() + direction);
-                        chara->fn_80171DB0();
+                        chara->StopPointMove();
                         break;
                     }
                     case 4: {
@@ -3925,7 +3925,7 @@ void GameEventScript::WaitComControlChara(ExecResult& result, const gs::ScriptCo
                                 chara->SetRotation(rotation);
                             }
                         }
-                        chara->fn_80171DB0();
+                        chara->StopPointMove();
                         break;
                     }
                     case 5: {
@@ -3935,7 +3935,7 @@ void GameEventScript::WaitComControlChara(ExecResult& result, const gs::ScriptCo
                             chara->SetPosition(point->mPosition);
                             chara->SetRotation(atn::Vector3(0.0f, point->mRotationY, 0.0f));
                         }
-                        chara->fn_80171DB0();
+                        chara->StopPointMove();
                         break;
                     }
                     }
@@ -4054,7 +4054,7 @@ void GameEventScript::ExecComTerrainInteraction(ExecResult& result, const gs::Sc
             }
             }
         } else if (com->mType == 5) {
-            player->fn_801696E0();
+            player->EndCliffhang();
         }
     }
     result.mNext = GetNextCommand(com);
@@ -4068,7 +4068,7 @@ void GameEventScript::ExecComBirdView(ExecResult& result, const gs::ScriptComman
     if (GameTask::instance_ != 0) {
         if (com->mType == 0) {
             if (GameTask::instance_->mCamera.mMode == 6) {
-                GameTask::instance_->fn_803748E0(1);
+                GameTask::instance_->EndBirdView(1);
             }
             GameTask::instance_->TurnCameraToPoint(com->mUnk0C);
         } else if (GameTask::instance_->mCamera.mMode == 6) {
@@ -4090,7 +4090,7 @@ void GameEventScript::WaitComBirdView(ExecResult& result, const gs::ScriptComman
         if (com->mType == 2) {
             if (gTacView->mIsOpen == 0) {
                 gTacView->Close();
-                GameTask::instance_->fn_803748E0(1);
+                GameTask::instance_->EndBirdView(1);
                 wait = 0;
             } else {
                 wait = 1;
@@ -4101,7 +4101,7 @@ void GameEventScript::WaitComBirdView(ExecResult& result, const gs::ScriptComman
             }
             if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
                 atn::SE::Play(sSeNames[8], 1.0f, 0, -1);
-                GameTask::instance_->fn_803748E0(1);
+                GameTask::instance_->EndBirdView(1);
                 wait = 0;
             } else {
                 wait = 1;
@@ -4342,7 +4342,7 @@ void GameEventScript::WaitComCallTeam(ExecResult& result, const gs::ScriptComman
     int wait = 1;
     mWaitFrames++;
     if (mWaitFrames >= 30) {
-        TeamAIManager::instance_->FindTeam(com->mUnk08, com->mTeamId)->fn_805AE9D4(1);
+        TeamAIManager::instance_->FindTeam(com->mUnk08, com->mTeamId)->SetBattleMode(1);
         wait = 0;
     }
     result.mNext = GetNextCommand(com);
@@ -4499,7 +4499,7 @@ void GameEventScript::ExecComChangePlayer(ExecResult& result, const gs::ScriptCo
     CharaTask* chara = GetChara(com->mCharaType, com->mCharaId);
     if (chara->IsPlayer() || chara->IsUnkL()) {
         if (GameTask::instance_->mCamera.mMode == 6) {
-            GameTask::instance_->fn_803748E0(0);
+            GameTask::instance_->EndBirdView(0);
         }
         mUnkDC = com->mUnk10;
         PlayerManager::instance_->SetLeader(static_cast<PlayerTask*>(chara), com->mUnk10);
@@ -4525,7 +4525,7 @@ void GameEventScript::ExecComFollowTeam(ExecResult& result, const gs::ScriptComm
                 if (com->mStop == 0) {
                     chara->MoveToCharaDistance(target, 0, com->mDistance);
                 } else {
-                    chara->fn_80171DB0();
+                    chara->StopPointMove();
                 }
             }
         }
@@ -4542,7 +4542,7 @@ void GameEventScript::ExecComSubtitle(ExecResult& result, const gs::ScriptComman
     if ((com->mFlags & 2) != 2) {
         if (window != 0 && window->IsReady(5.0f) && message != 0) {
             if (window->GetState() == 2) {
-                window->fn_803B6E04(*message, com->mUnk18, 5.0f);
+                window->Reopen(*message, com->mUnk18, 5.0f);
             } else {
                 window->Open(*message, com->mUnk18, 5.0f);
             }
@@ -4555,7 +4555,7 @@ void GameEventScript::ExecComSubtitle(ExecResult& result, const gs::ScriptComman
                     }
                 }
             }
-            window->fn_803B78E8();
+            window->SetEndFlag();
             if ((com->mFlags & 4) == 4) {
                 window->mHasEndFlag = true;
                 window->mIsEndFlagGlobal = com->mUnk08;
@@ -4843,7 +4843,7 @@ void GameEventScript::ExecComSetArenaInfo(ExecResult& result, const gs::ScriptCo
         switch (com->mInfo) {
         case 0:
             if (value0 != 0) {
-                arena->fn_80043B34();
+                arena->Start();
             } else {
                 arena->Finish();
             }
@@ -4924,10 +4924,10 @@ void GameEventScript::ExecComSetRadar(ExecResult& result, const gs::ScriptComman
         CharaTask* chara = GetChara(com->mCharaType, com->mCharaId);
         switch (com->mType) {
         case 0:
-            miniMap->fn_804AAD68(chara, atn::Color(208.0f * (1.0f / 255.0f), 0.0f, 0.0f, 1.0f));
+            miniMap->AddCharaIcon(chara, atn::Color(208.0f * (1.0f / 255.0f), 0.0f, 0.0f, 1.0f));
             break;
         case 1:
-            miniMap->fn_804AAFCC(chara);
+            miniMap->RemoveCharaIcon(chara);
             break;
         }
     }
@@ -5025,19 +5025,19 @@ void GameEventScript::ExecComSetTimer(ExecResult& result, const gs::ScriptComman
         switch (com->mType) {
         case 0:
         case 1:
-            GameTimer::instance_->fn_803CE688(value, com->mType == 0);
+            GameTimer::instance_->Start(value, com->mType == 0);
             break;
         case 2:
-            GameTimer::instance_->fn_803CE6BC(value != 0);
+            GameTimer::instance_->SetPause(value != 0);
             break;
         case 3:
-            GameTimer::instance_->fn_803CE6FC();
+            GameTimer::instance_->Stop();
             break;
         case 4:
-            GameTimer::instance_->fn_803CE708(value);
+            GameTimer::instance_->AddTime(value);
             break;
         case 5:
-            GameTimer::instance_->fn_803CE738(value);
+            GameTimer::instance_->SubTime(value);
             break;
         }
     }
@@ -5267,7 +5267,7 @@ void GameEventScript::ExecComSetSongControl(ExecResult& result, const gs::Script
             SongManager::instance_->SetState(value);
             break;
         case 1:
-            SongManager::instance_->fn_805A32CC(value);
+            SongManager::instance_->SetSongNo(value);
             break;
         case 2: {
             GameScene* scene = GameTask::instance_ != 0 ? GameTask::instance_->mScene : 0;
@@ -5278,16 +5278,16 @@ void GameEventScript::ExecComSetSongControl(ExecResult& result, const gs::Script
             break;
         }
         case 3:
-            SongManager::instance_->fn_805A3590(value);
+            SongManager::instance_->SetDistance(value);
             break;
         case 4:
-            SongManager::instance_->fn_805A3664(value / 100.0f);
+            SongManager::instance_->SetMinVolume(value / 100.0f);
             break;
         case 5:
-            SongManager::instance_->fn_805A3738(value / 100.0f);
+            SongManager::instance_->SetMaxVolume(value / 100.0f);
             break;
         case 6:
-            SongManager::instance_->fn_805A380C(value);
+            SongManager::instance_->SetReduceEnvSe(value);
             break;
         }
     }
@@ -5420,7 +5420,7 @@ void GameEventScript::WaitComDoorAction(ExecResult& result, const gs::ScriptComm
             if (mUnkBC < 90) {
                 break;
             }
-            chara->fn_80171DB0();
+            chara->StopPointMove();
         }
         mUnkB8++;
         // fall through
@@ -5599,7 +5599,7 @@ void GameEventScript::WaitComStartElevator(ExecResult& result, const gs::ScriptC
                 GameTask* game = GameTask::Order();
                 GameCamera::ProgramOffset offset;
                 float rate = (1.0f - cosf((float)M_PI * ((float)mUnkBC / mUnkC0) / 2.0f)) / 2.0f;
-                float move = game->mCamera.mCamera.fn_80385B40() / 3.0f;
+                float move = game->mCamera.mCamera.GetLength() / 3.0f;
                 if ((com->mFlags & 0x20) != 0x20) {
                     if (com->mSide == 1) {
                         move *= -1.0f;
@@ -5662,7 +5662,7 @@ void GameEventScript::WaitComEndElevator(ExecResult& result, const gs::ScriptCom
         if (game != 0 && (com->mFlags & 4) != 4 && (com->mFlags & 0x20) != 0x20) {
             GameCamera::ProgramOffset offset;
             float rate = 1.0f - sinf((float)M_PI * ((float)mUnkBC / mUnkC0) / 2.0f);
-            float move = game->mCamera.mCamera.fn_80385B40() / 3.0f;
+            float move = game->mCamera.mCamera.GetLength() / 3.0f;
             if ((com->mFlags & 0x20) != 0x20) {
                 if (com->mSide == 1) {
                     move *= -1.0f;
@@ -5776,7 +5776,7 @@ void GameEventScript::WaitComPrepareMapChange(ExecResult& result, const gs::Scri
             GameTask::instance_->mUpdateCamera = 1;
         }
         if ((com->mFlags & 1) != 1 && player != 0) {
-            player->fn_80171DB0();
+            player->StopPointMove();
         }
         if (player != 0 && player->GetUnk12A7_01()) {
             player->mUnk12A7_01 = 0;
@@ -5864,7 +5864,7 @@ void GameEventScript::WaitComTreasureAction(ExecResult& result, const gs::Script
             if (++mUnkBC < 90) {
                 break;
             }
-            chara->fn_80171DB0();
+            chara->StopPointMove();
         }
         mUnkB8++;
         // fall through
@@ -6241,7 +6241,7 @@ bool GameEventScript::CancelPointMove(const CharaTask* chara) {
 }
 
 // 0x803AC088
-int GameEventScript::fn_803AC088() {
+int GameEventScript::CountLookTargets() {
     PlayerTask* player;
     if (PlayerManager::instance_ == 0 || (player = PlayerManager::instance_->GetCharaTop()) == 0 ||
         GameTask::instance_ == 0 || !GameTask::instance_->IsQueriedTask()) {

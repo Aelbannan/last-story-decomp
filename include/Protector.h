@@ -31,8 +31,8 @@ public:
     ~Protector();                                  // 0x805638C0
 
     void LoadRequest(const char* name);  // 0x80563A20: reads the .chr file
-    void fn_80563A64(atn::SimpleVector<unsigned int>& files,
-                     atn::SimpleVector<atn::CompositeIntensityTintMulti::Result*>& textures) const;  // 0x80563A64
+    void GetFileCrcs(atn::SimpleVector<unsigned int>& files,
+                     atn::SimpleVector<atn::CompositeIntensityTintMulti::Result*>& textures) const;  // 0x80563A64, name descriptive
     int IsLoading();                                        // 0x80564060
     void ResetEditParam(int slot, CostumeEditParam* editParam);  // 0x805657D0
     void RestoreParts();                                    // 0x805659B8, name descriptive: shows the right parts again

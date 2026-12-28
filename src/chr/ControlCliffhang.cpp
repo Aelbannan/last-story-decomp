@@ -19,7 +19,7 @@ namespace chr {
 ControlCliffhang::ControlCliffhang(CharaTask* owner, int a, int flags, float b)
     : ControlBase(owner), mMoving(0), mFinished(0), mStep(1), mFlags(flags), mDropDown(0), mUnk98(0) {
     owner->SetCtrlModeSub(0x3A);
-    mOwner->fn_8016DA4C();
+    mOwner->ClearChant();
     if (mOwner->GetCrouch() != 0) {
         mOwner->SetCrouch(0);
     }
@@ -141,7 +141,7 @@ boost::function<void()> ControlCliffhang::GetNextFunc() const {
     if (mDropDown != 0) {
         return boost::bind(&CharaTask::StartDropDown, mOwner, atn::constant::VEC3_ZERO);
     }
-    return boost::bind(&CharaTask::fn_801696E0, mOwner);
+    return boost::bind(&CharaTask::EndCliffhang, mOwner);
 }
 
 void ControlCliffhang::StartPoint(int pointId, int useAngle, float angle) {

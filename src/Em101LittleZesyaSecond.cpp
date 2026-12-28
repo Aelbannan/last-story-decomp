@@ -50,8 +50,8 @@ inline void Em101LittleZesyaSecond::UpdateDash() {
 inline void Em101LittleZesyaSecond::StartAttack() {
     ResetAction();
     mActionMode = 1;
-    fn_801561E4(db::GetSkill(200));
-    if (!mStatus.fn_80316F74()) {
+    StartAttackFront(db::GetSkill(200));
+    if (!mStatus.IsSlow()) {
         mModel.SetMotionSpeed(0, 1.5f);
     } else {
         mModel.SetMotionSpeed(0, 0.9f);
@@ -73,7 +73,7 @@ inline void Em101LittleZesyaSecond::UpdateDead() {
         mUnk12A4_02 = 1;
         mModel.SetMotionSpeed(0, 0.0f);
         SetTaskPause(1);
-        fn_800EE360();
+        NotifyDefeat();
     }
 }
 
@@ -169,13 +169,13 @@ void Em101LittleZesyaSecond::LoopExecute() {
     } else {
         switch (mActionMode) {
             case 1:
-                if (fn_80158BB4()) {
+                if (IsAttackEnd()) {
                     ResetAction();
                     mActionMode = 0;
                     SetControlMode(3);
                 } else {
                     ControlAction();
-                    if (BattleTask::instance_ != 0 && fn_80158CA4()) {
+                    if (BattleTask::instance_ != 0 && IsHitFrame()) {
                         if (mControl && mControl->GetHitIndex() > mHitCount) {
                             mHitCount = mControl->GetHitIndex();
                             mRestHitNum = 1;
@@ -274,7 +274,7 @@ void Em101LittleZesyaSecond::LoopExecute() {
                 }
                 break;
         }
-        if (mStatus.fn_80267B30()) {
+        if (mStatus.IsDefenseDown()) {
             SetBaseMotion(25, mBaseMotions[0]);
         } else {
             SetBaseMotion(25, 0x1C4);
@@ -286,7 +286,7 @@ void Em101LittleZesyaSecond::LoopExecute() {
             }
         }
     }
-    fn_8014C540();
+    UpdateStatus();
     Update();
 }
 
@@ -327,7 +327,7 @@ void Em101LittleZesyaSecond::SelectAction() {
     atn::Vector3 target(mTarget->GetPosition());
     float length = (target - mPosition).GetLength();
     float range = mNormalAttack->mEffect.mRange + mStatus.mBaseParam.mRange - 8.0f;
-    mAttackWaitTime = mStatus.fn_80316F74() ? 40 : 20;
+    mAttackWaitTime = mStatus.IsSlow() ? 40 : 20;
     mWarpWaitTime = 90;
     float hpRate = mStatus.mBaseParam.mMaxHP > 0 ? mStatus.mHP / mStatus.mBaseParam.mMaxHP : 0.0f;
     if (hpRate < 0.5f) {
@@ -511,9 +511,9 @@ void Em101LittleZesyaSecond::StartDefeat() {
         mDefeatPosition = mPosition;
     }
     ClearConditionEffect();
-    fn_80178A6C();
-    fn_8015495C(0, 1, 1, 1);
-    fn_8016DA4C();
+    ClearBufferedSkills();
+    ClearAiAction(0, 1, 1, 1);
+    ClearChant();
     ResetAction();
     mActionMode = 2;
     SetControlMode(3);
@@ -550,7 +550,7 @@ void Em101LittleZesyaSecond::GetAppearPosition(atn::Vector3& position, float& an
 
 int Em101LittleZesyaSecond::GetMagicGuardType(CharaTask* attacker, const db::Skill* skill, const atn::Vector3& position,
                                               const atn::Vector3& direction) const {
-    if (mGuard && !mStatus.fn_80267B30()) {
+    if (mGuard && !mStatus.IsDefenseDown()) {
         if (direction.Dot(-GetFront()) > -0.5f) {
             return mCtrlMode != 6 ? 2 : 1;
         }
@@ -559,7 +559,7 @@ int Em101LittleZesyaSecond::GetMagicGuardType(CharaTask* attacker, const db::Ski
 }
 
 int Em101LittleZesyaSecond::GetOverrideAttackBonus(int kind, const CharaTask* target) const {
-    if (kind == 1 && mGuard && !mStatus.fn_80267B30()) {
+    if (kind == 1 && mGuard && !mStatus.IsDefenseDown()) {
         return 3;
     }
     return -1;

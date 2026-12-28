@@ -307,7 +307,7 @@ void MapLift::MoveUnits(atn::Vector3& pos, atn::Vector3& prevPos) {
             mUnits[i].mGimmick->SetPosition(mUnits[i].mBasePos + pos);
         } else if (mUnits[i].mType == 3) {
             atn::Vector3 diff = pos - prevPos;
-            mUnits[i].mGimmickLoc->fn_8049994C(diff, atn::constant::VEC3_ZERO);
+            mUnits[i].mGimmickLoc->MoveEffects(diff, atn::constant::VEC3_ZERO);
         }
     }
 }

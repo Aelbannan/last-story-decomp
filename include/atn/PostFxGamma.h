@@ -17,7 +17,7 @@ public:
 
     void Update();       // 0x800AD340, name descriptive: takes the settings of RenderConfig, called every frame
     void CalcGammaRamp();  // 0x800AD484, name descriptive: calculates mGammaRamp
-    void fn_800AD648();  // 0x800AD648: average of mLumFrame
+    void CalcAverageLum();  // 0x800AD648, name descriptive: average of mLumFrame
 
 private:
     RenderConfig::GammaSettings mSettings;  // +0x004

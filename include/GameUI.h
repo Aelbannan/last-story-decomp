@@ -348,16 +348,16 @@ public:
     void ClearReaction();                                                // 0x803E4100, name descriptive, clears the help of a reaction
     void StartLevelUp(CharaTask* chara);                                 // 0x803E41AC, name descriptive, starts the message of a new level
     bool HasNewSkill() const;                                            // 0x803E43A4, name descriptive, are there new skills
-    void fn_803E43B8(int show, int no);                                     // 0x803E43B8
+    void ShowNewMap(int show, int no);  // 0x803E43B8, name descriptive
     void fn_803E4434(int show, int);                                      // 0x803E4434
-    void fn_803E4478();                                                  // 0x803E4478
+    void HideNewMap();                                                   // 0x803E4478, name descriptive
     void ShowPlaceName(int show, int name, int time);                    // 0x803E44C4, name descriptive, name of the place
     void HidePlaceName();                                                // 0x803E4510, name descriptive, hides it
     void ClearAll();                                                     // 0x803E454C, name descriptive, clears everything
     void HideInfo();                                                     // 0x803E4950, name descriptive, hides the message of an item
     void ShowInfo(const wchar_t* text);                                  // 0x803E4978, name descriptive, shows a message
     void ShowSkillInfo(const db::SkillBase* item, const db::SkillBase* skill);  // 0x803E4A20, name descriptive, shows a message for them
-    float fn_803E4A48() const;                                           // 0x803E4A48
+    float GetInfoBarRate() const;  // 0x803E4A48, name descriptive
     // 0x803E4A5C, name descriptive: the enemies sorted by their distance to the player.
     void SortEnemies(atn::static_vector<CharaSortParam, 32>* list, bool (*filter)(CharaTask*));
     static bool IsWeakened(CharaTask* chara);  // 0x803E4DD4, name descriptive, is it weakened
@@ -368,7 +368,7 @@ public:
     void StartArenaClear();                                              // 0x803E58E4, name descriptive, starts arena_clear_xx
     bool IsArenaClear() const;                                           // 0x803E5940, name descriptive, is it still there
     void StartCenterMessage(int type, int time, int skillId);            // 0x803E598C, name descriptive, starts a message in the middle
-    void fn_803E5C60(CharaTask* chara);                                  // 0x803E5C60, starts ui_magic_3
+    void StartRestChantTime(CharaTask* chara);                           // 0x803E5C60, name descriptive, starts ui_magic_3
     void StartItemGet(int itemId, int num, int showName);                // 0x803E5E64, message for a found item
     void LoadTownPictures(int town);                                     // 0x803E627C, name descriptive, loads the pictures of a town
     void ReleaseTownPictures();                                          // 0x803E63D0, name descriptive, releases them
@@ -555,7 +555,7 @@ public:
     int mMapNameTime;                                         // +0x264C, frames that mMapName stays
     int mMapNameFrame;                                        // +0x2650, frames that mMapName is open
     atn::D2A_Task* mMapName;                                  // +0x2654
-    CharaTask* mSpeaker;                                      // +0x2658, speaker of the text of GameVoice::fn_803EAA7C
+    CharaTask* mSpeaker;                                      // +0x2658, speaker of the text of GameVoice::OpenVoiceMessage
     int mSeekSoundStep;                                       // +0x265C, counts the half turns of mSeekShine, a sound at 0
     unsigned int mSoundFlags;                                 // +0x2660, sounds to play, one bit for each
     atn::MindowsScopePtr mMindowsFolder;                      // +0x2664

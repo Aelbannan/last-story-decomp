@@ -52,7 +52,7 @@ bool SelectMember::Query() {
         mSelectBase->SetTaskPause(0);
         mSelectBase->SetLoop(0);
         mSelectBase->FreezeTask();
-        mSelectBase->mData.mVars.fn_801FEF40(0);
+        mSelectBase->mData.mVars.Update(0);
 
         for (int i = 0; i < 7; i++) {
             mSelectList[i]->SetTaskPause(0);
@@ -74,14 +74,14 @@ bool SelectMember::Query() {
 void SelectMember::LoopExecute() {
     switch (mState) {
         case 0:
-            fn_80572294();
+            MakeMemberList();
             SetState(2);
             break;
         case 2:
-            fn_80571DBC();
+            UpdateSelect();
             break;
         case 3:
-            fn_80571FDC();
+            UpdateConfirm();
             break;
         case 4:
             fn_80572198();
@@ -164,7 +164,7 @@ void SelectMember::SetState(int state) {
     }
 }
 
-void SelectMember::fn_80571DBC() {
+void SelectMember::UpdateSelect() {
     atn::Pad* pad = atn::Pad::instance_;
     MoveListCursor(&mCursor, mMembers.size() + 1, mMembers.size() + 1, 1, 3);
     if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_5)) {
@@ -207,7 +207,7 @@ void SelectMember::fn_80571DBC() {
     }
 }
 
-void SelectMember::fn_80571FDC() {
+void SelectMember::UpdateConfirm() {
     atn::Pad* pad = atn::Pad::instance_;
     MoveListCursor(&mInfoCursor, 2, 2, 1, 3);
     if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_5)) {
@@ -267,7 +267,7 @@ void SelectMember::fn_80572198() {
     }
 }
 
-void SelectMember::fn_80572294() {
+void SelectMember::MakeMemberList() {
     mMembers.clear();
     mMemberMax = 1;
 

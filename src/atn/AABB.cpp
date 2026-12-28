@@ -159,7 +159,7 @@ AABB AABB::GetUnion(const AABB& box) const {
     return result;
 }
 
-bool Cylinder::fn_80070D04(const Sphere& sphere) const {
+bool Cylinder::IsTouching(const Sphere& sphere) const {
     if (sphere.mCenter.y + sphere.mRadius >= mPosition.y && sphere.mCenter.y - sphere.mRadius <= mPosition.y + mHeight) {
         ColliSegment segment;
         segment.mStart = mPosition;

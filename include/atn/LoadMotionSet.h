@@ -32,7 +32,7 @@ public:
     }
 
 private:
-    void fn_80476ED4();  // 0x80476ED4: reads the text file and requests the motions
+    void Parse();  // 0x80476ED4, name descriptive: reads the text file and requests the motions
 
 public:
 

@@ -33,7 +33,7 @@ inline void ResetShutdown::StopGame() {
 
 inline void ResetShutdown::StartFade() {
     if (gRootTask != 0 && ErrorManager::instance_ != 0 && !ErrorManager::instance_->IsLoading()) {
-        mFade = atn::FadeColor::fn_8006A250(gRootTask, 20, 0, 0xFF000000);
+        mFade = atn::FadeColor::SetTask(gRootTask, 20, 0, 0xFF000000);
         mFade->mHold = 300000;
         mFade->mDepth = -1000000.0f;
         mFade->mDrawOnTop = 1;
@@ -102,7 +102,7 @@ void ResetShutdown::Update() {
         if (mFade != 0 && HomeButtonMenu::instance_ != 0 && HomeButtonMenu::instance_->IsOpen()) {
             // The tasks do not run while the home button menu is open.
             mFade->SetDrawnTask();
-            mFade->fn_8006A0F4();
+            mFade->UpdateFade();
         }
         if (mNoFade || (mFade != 0 && mFade->mTime > mFade->mDuration)) {
             if (atn::NandManager::instance_ != 0 && atn::NandManager::instance_->IsProcessing(error)) {

@@ -80,10 +80,10 @@ void TeamAI::SetTeam(int side, const gs::CharaTeam* team) {
     mSide = side;
     mCharaTeam = team;
     if (team->mAIType == 0) {
-        fn_805AE9BC(GetCharaTeamAIType());
-        fn_805AE9BC(0);
+        SetAIType(GetCharaTeamAIType());
+        SetAIType(0);
     } else {
-        fn_805AE9BC(team->mAIType);
+        SetAIType(team->mAIType);
     }
     mTargetMode = 0;
     mTargetType = 0;
@@ -98,7 +98,7 @@ void TeamAI::SetTeam(int side, const gs::CharaTeam* team) {
 void TeamAI::FindMembers() {
     memset(mMembers, 0, sizeof(mMembers));
     mMemberNum = 0;
-    if (TeamAIManager::instance_->fn_805B38A0(this)) {
+    if (TeamAIManager::instance_->IsRootTeam(this)) {
         mMemberNum = ListMembers(mMembers, 0);
     }
     for (int i = 0; i < mMemberNum; i++) {
@@ -182,7 +182,7 @@ void TeamAI::SetHpRate(int value) {
 }
 
 // 0x805AE9BC
-void TeamAI::fn_805AE9BC(unsigned int value) {
+void TeamAI::SetAIType(unsigned int value) {
     if (value <= 2) {
         mAIType = value;
         mIsChanged = 1;
@@ -190,7 +190,7 @@ void TeamAI::fn_805AE9BC(unsigned int value) {
 }
 
 // 0x805AE9D4
-void TeamAI::fn_805AE9D4(int value) {
+void TeamAI::SetBattleMode(int value) {
     mBattleMode = value;
     mIsChanged = 1;
     for (int i = 0; i < mMemberNum; i++) {
@@ -199,7 +199,7 @@ void TeamAI::fn_805AE9D4(int value) {
 }
 
 // 0x805AEA0C
-void TeamAI::fn_805AEA0C(int value) {
+void TeamAI::SetAreaID(int value) {
     mAreaID = value;
     mIsChanged = 1;
     for (int i = 0; i < mMemberNum; i++) {
@@ -208,7 +208,7 @@ void TeamAI::fn_805AEA0C(int value) {
 }
 
 // 0x805AEA44
-void TeamAI::fn_805AEA44(int value) {
+void TeamAI::SetBaseAreaID(int value) {
     mBaseAreaID = value;
     for (int i = 0; i < mMemberNum; i++) {
         mMembers[i]->mAIData.mBaseAreaID = value;
@@ -225,7 +225,7 @@ void TeamAI::ClearCommands() {
     mCommands.clear();
     mWaitFlags = 0;
     for (int i = 0; i < mMemberNum; i++) {
-        mMembers[i]->fn_80171DB0();
+        mMembers[i]->StopPointMove();
     }
 }
 
@@ -281,7 +281,7 @@ int TeamAI::ListMembers(CharaTask** list, int count) const {
     if (mFirstChild != 0) {
         count = static_cast<TeamAI*>(mFirstChild)->ListMembers(list, count);
     }
-    if (!TeamAIManager::instance_->fn_805B38A0(this) && mNext != 0) {
+    if (!TeamAIManager::instance_->IsRootTeam(this) && mNext != 0) {
         count = static_cast<TeamAI*>(mNext)->ListMembers(list, count);
     }
     return count;
@@ -431,7 +431,7 @@ void TeamAI::MoveToPoints(int pointType, const gs::PointGroup<T>* group, unsigne
         if (pointType == 0) {
             chara->second->MoveToMovePoint(point->second, 0);
         } else if (pointType == 1) {
-            chara->second->fn_8016FDCC(point->second, 0);
+            chara->second->MoveToHidePoint(point->second, 0);
         } else if (pointType == 2) {
             chara->second->MoveToWarpPoint(point->second, 0);
         }
@@ -467,7 +467,7 @@ void TeamAI::ExecMoveCommand(MoveCommand& command) {
                         chara->MoveToMovePoint(SelectPoint(i, command.mMovePoints->mPoints, SELECT_NEAREST), 0);
                         break;
                     case 1:
-                        chara->fn_8016FDCC(SelectPoint(i, command.mHidePoints->mPoints, SELECT_NEAREST), 0);
+                        chara->MoveToHidePoint(SelectPoint(i, command.mHidePoints->mPoints, SELECT_NEAREST), 0);
                         break;
                     case 2:
                         chara->MoveToWarpPoint(SelectPoint(i, command.mWarpPoints->mPoints, SELECT_NEAREST), 0);
@@ -504,7 +504,7 @@ void TeamAI::ExecHideCommand(MoveCommand& command) {
                 }
                 switch (command.mPointType) {
                     case 1:
-                        chara->fn_8016FDCC(SelectPoint(i, command.mHidePoints->mPoints, SELECT_NEAREST), 0);
+                        chara->MoveToHidePoint(SelectPoint(i, command.mHidePoints->mPoints, SELECT_NEAREST), 0);
                         break;
                     default:
                         return;
@@ -674,13 +674,13 @@ void TeamAI::ExecSetInfoCommand(InfoCommand& command) {
             SetHpRate(value);
             break;
         case 3:
-            fn_805AE9BC(value);
+            SetAIType(value);
             break;
         case 4:
-            fn_805AE9D4(value);
+            SetBattleMode(value);
             break;
         case 5:
-            fn_805AEA0C(value);
+            SetAreaID(value);
             break;
     }
 }
@@ -867,7 +867,7 @@ void TeamAI::UpdateHate() {
             case 4:
                 for (int i = 0; i < BattleTask::CHARA_MAX; i++) {
                     if (others[i] != 0) {
-                        if (hates[i].mChara->fn_8014FCC4()) {
+                        if (hates[i].mChara->HasSwordArms()) {
                             rates[i] = 2.0f;
                         } else {
                             rates[i] = 0.5f;
@@ -878,7 +878,7 @@ void TeamAI::UpdateHate() {
             case 5:
                 for (int i = 0; i < BattleTask::CHARA_MAX; i++) {
                     if (others[i] != 0) {
-                        if (hates[i].mChara->fn_8014FCE8()) {
+                        if (hates[i].mChara->HasCrossbow()) {
                             rates[i] = 2.0f;
                         } else {
                             rates[i] = 0.5f;

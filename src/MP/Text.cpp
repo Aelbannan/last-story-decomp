@@ -36,13 +36,13 @@ Text::~Text() {
 bool Text::Query() {
     if (!mFile.IsLoading()) {
         unsigned int size = mFile.GetSize();
-        fn_80505FC8(mFile.GetBuffer(), size);
+        Parse(mFile.GetBuffer(), size);
         return true;
     }
     return false;
 }
 
-void Text::fn_80505FC8(const char* data, unsigned int size) {
+void Text::Parse(const char* data, unsigned int size) {
     if (data == 0 || size == 0) {
         return;
     }

@@ -179,7 +179,7 @@ void Em305VampireMp::LoopExecute() {
         mSoundEm305001.SetPosition(mPosition);
         mSoundEm305002.SetPosition(mPosition);
     }
-    fn_8014C540();
+    UpdateStatus();
     Update();
 }
 

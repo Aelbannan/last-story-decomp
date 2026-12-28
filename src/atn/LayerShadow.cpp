@@ -45,7 +45,7 @@ static inline int RoundUp(int value, float grid) {
     return value + GetPadding(value, grid);
 }
 
-AABB LayerShadow::fn_800B6C70(const AABB& box, float grid) const {
+AABB LayerShadow::AlignToGrid(const AABB& box, float grid) const {
     int minX = ceilf(box.mMin.x);
     int minY = ceilf(box.mMin.y);
     int minZ = ceilf(box.mMin.z);
@@ -64,7 +64,7 @@ AABB LayerShadow::fn_800B6C70(const AABB& box, float grid) const {
     return result;
 }
 
-Camera LayerShadow::fn_800B7090(const AABB& box, const Vector3& direction) const {
+Camera LayerShadow::CalcShadowCamera(const AABB& box, const Vector3& direction) const {
     Vector3 center = (box.mMax + box.mMin) / 2.0f;
     float distance = 0.0f;
     box.HitRay(&distance, center, direction);
@@ -153,13 +153,13 @@ void LayerShadow::Prepare(RenderNode* list) {
         }
     }
     if (RenderConfig::instance_->mShadowClamp != 0) {
-        mBounds = fn_800B6C70(mBounds, (int)RenderConfig::instance_->mClamp);
+        mBounds = AlignToGrid(mBounds, (int)RenderConfig::instance_->mClamp);
     }
     float margin = RenderConfig::instance_->mAabbBias;
     Vector3 margins(margin, margin, margin);
     mBounds.mMin -= margins;
     mBounds.mMax += margins;
-    mShadowCamera = fn_800B7090(mBounds, direction);
+    mShadowCamera = CalcShadowCamera(mBounds, direction);
     RenderManager::Order()->SetShadowCamera(mShadowCamera);
 
     if (RenderConfig::instance_->mShadowDebug != 0) {

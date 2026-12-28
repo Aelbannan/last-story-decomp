@@ -257,13 +257,13 @@ void Dialog::Start() {
         Actor* actor = &sequence->GetActors()[i];
         if (actor->IsChara()) {
             if (actor->GetChara()->mCtrlMode == 6) {
-                actor->GetChara()->fn_8016EB48(0, 0, 0);
+                actor->GetChara()->ResetControl(0, 0, 0);
             }
             if (actor->GetChara()->GetCrouch()) {
                 actor->GetChara()->SetCrouch(0);
             }
             if (actor->GetChara()->mCannonball != 0) {
-                actor->GetChara()->fn_801750FC();
+                actor->GetChara()->ReleaseCannonball();
             }
             actor->SetStandardMotion(0, 1, 20, 1.0f, 0.0f);
         }
@@ -355,7 +355,7 @@ void Dialog::UpdateInput() {
                 }
             }
             if (GameVoice::instance_ != 0) {
-                GameVoice::instance_->fn_803EBAC8(15, 1);
+                GameVoice::instance_->StopAll(15, 1);
             }
         }
     }

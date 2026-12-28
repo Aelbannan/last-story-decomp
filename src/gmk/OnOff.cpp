@@ -102,7 +102,7 @@ bool OnOff::Query() {
                 }
                 case 5: {
                     MapPartsGimmickLoc* gimmickLoc = static_cast<MapPartsGimmickLoc*>(part);
-                    gimmickLoc->fn_8049994C(mPosition, mRotation);
+                    gimmickLoc->MoveEffects(mPosition, mRotation);
                     for (GimmickCommon* gmk = GimmickManager::instance_->GetHead(); gmk != 0; gmk = gmk->GetNext()) {
                         if (gmk->GetParent() == gimmickLoc) {
                             gmk->SetPosition(gmk->GetPosition() + mPosition);

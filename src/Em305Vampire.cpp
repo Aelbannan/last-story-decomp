@@ -274,7 +274,7 @@ void Em305Vampire::LoopExecute() {
         }
     }
     mActionTimer++;
-    fn_8014C540();
+    UpdateStatus();
     Update();
 }
 
@@ -409,7 +409,7 @@ void Em305Vampire::UpdateMove() {
             speed *= mStatus.GetMotionSpeedRate();
         }
     } else if (mCtrlMode == 6) {
-        fn_8013A258();
+        UpdateProgramControl();
         return;
     }
     fn_8013CB68(distance, rotation, speed * mMoveSpeed, 1);
@@ -619,7 +619,7 @@ void Em305Vampire::ControlDead() {
         } else {
             mDeadDone = 1;
             Deactivate();
-            fn_800EE360();
+            NotifyDefeat();
         }
     } else {
         mDeadTime = 0;
@@ -724,9 +724,9 @@ void Em305Vampire::StartMode2() {
     mActionTimer = 0;
     mHitId = BattleTask::instance_->GetHitId();
     ClearConditionEffect();
-    fn_80178A6C();
-    fn_8015495C(0, 1, 1, 1);
-    fn_8016DA4C();
+    ClearBufferedSkills();
+    ClearAiAction(0, 1, 1, 1);
+    ClearChant();
     mActionMode = 2;
     mModel.mActiveSetNum = 1;
     mModel.mMotionSets[0].mWeight = 1.0f;

@@ -213,7 +213,7 @@ public:
     void SetModeRule(int mode);                              // 0x804B4150, name descriptive: sets the rules of a mode
     const wchar_t* GetHelpText(int state, int cursor);       // 0x804B424C, name descriptive: help text
 
-    void fn_804D60F0(int length) { mFade.Start(Fade::BLACK_IN, length); }  // 0x804D60F0
+    void StartFadeIn(int length) { mFade.Start(Fade::BLACK_IN, length); }  // 0x804D60F0, name descriptive
     void SetUnk299C2(int length) { mFade.Start(Fade::BLACK_OUT, length); }  // inlined at 0x804D2578
     bool IsFadeEnd() const { return mFade.IsEnd(); }        // inlined in 0x804C68E0
     int GetUnkBC() const { return mState; }                 // 0x804D6148
@@ -221,7 +221,7 @@ public:
     int GetMode() const { return mMode; }                 // inlined in D2AMpMenuLobby.cpp
     int GetUnkC8() const { return mTab; }                   // 0x804D6648
     void SetUnkE8(int cursor) { mNextCursor = cursor; }     // 0x804D65D8
-    void fn_804D6018() { mSkip = 1; }                       // 0x804D6018
+    void RequestSkip() { mSkip = 1; }                       // 0x804D6018, name descriptive
 
 private:
     int GetInput(int count);

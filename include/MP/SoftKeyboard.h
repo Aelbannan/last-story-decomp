@@ -35,9 +35,9 @@ public:
     virtual void Draw();         // slot 3, 0x80505084
 
     static SoftKeyboard* SetTask(atn::Task* parent);  // 0x80502978, the name follows the other tasks
-    void fn_80504C04();                               // 0x80504C04: shows the text of the keyboard in the layout
-    void fn_805053FC();                               // 0x805053FC: opens the keyboard
-    void fn_8050541C();                               // 0x8050541C: closes it
+    void ShowText();                                  // 0x80504C04, name descriptive: shows the text of the keyboard in the layout
+    void Open();                                      // 0x805053FC, name descriptive: opens the keyboard
+    void Close();                                     // 0x8050541C, name descriptive: closes it
 
     void SetText(const wchar_t* text) { mKeyboard.SetText(text); }  // inlined in 0x804AF520
     const wchar_t* GetText() const { return mKeyboard.GetText(); }  // inlined in 0x804B0A78
@@ -56,13 +56,13 @@ public:
 
 private:
     // Called by the keyboard, the constructor binds them. The names are descriptive.
-    void fn_805058EC(int oldRow, int oldColumn, const Key& oldKey, int row, int column, const Key& key);  // 0x805058EC
-    void fn_80505514(int row, int column, const Key& key);              // 0x80505514: a key was pressed
-    void fn_805058E8(int row, int column, const Key& key);              // 0x805058E8: does nothing
-    void fn_80505974();                                                 // 0x80505974: end of the input
-    void fn_80505AB8();                                                 // 0x80505AB8: removes a character
-    void fn_80505BBC();                                                 // 0x80505BBC: cancels
-    void fn_80505C20(int row, int column, const Key& key, int isCursor);  // 0x80505C20: draws a key
+    void OnMove(int oldRow, int oldColumn, const Key& oldKey, int row, int column, const Key& key);  // 0x805058EC, name descriptive
+    void OnPress(int row, int column, const Key& key);                  // 0x80505514, name descriptive: a key was pressed
+    void OnRelease(int row, int column, const Key& key);                // 0x805058E8, name descriptive: does nothing
+    void OnFinish();                                                    // 0x80505974, name descriptive: end of the input
+    void OnDelete();                                                    // 0x80505AB8, name descriptive: removes a character
+    void OnCancel();                                                    // 0x80505BBC, name descriptive: cancels
+    void OnDraw(int row, int column, const Key& key, int isCursor);  // 0x80505C20, name descriptive: draws a key
 };
 
 }  // namespace MP

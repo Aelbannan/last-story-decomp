@@ -195,7 +195,7 @@ static int IsWearingDress(int playerType) {
 }
 
 // 0x801D80BC
-void CosEditProtector::fn_801D80BC() {
+void CosEditProtector::ExecEquipSelect() {
     switch (mSelectCursor) {
         case 0:
         case 1: {
@@ -288,7 +288,7 @@ void CosEditProtector::fn_801D80BC() {
 }
 
 // 0x801D8560
-void CosEditProtector::fn_801D8560() {
+void CosEditProtector::ExecArmorSelect() {
     if (mArmorItems[mSlot].size() != 0 && mCursor < (int)mArmorItems[mSlot].size()) {
         ArmorItem* item = &mArmorItems[mSlot][mCursor];
         if (item != 0) {
@@ -358,7 +358,7 @@ void CosEditProtector::fn_801D8560() {
             if (changed) {
                 ListArmors(playerType);
                 SetCursorToEquipArmor(GetEditChara()->GetPlayerType(), mSlot, mCursor, mTop, 0);
-                fn_801E6714();
+                UpdateArmorList();
             }
             PlaySystemSe(13);
         } else {
@@ -377,7 +377,7 @@ void CosEditProtector::fn_801D8560() {
         }
         ListArmors(GetEditChara()->GetPlayerType());
         SelectArmor(item, mSlot, mCursor, mTop);
-        fn_801E6714();
+        UpdateArmorList();
     } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_12) && mArmorItems[mSlot].size() != 0) {
         PlaySystemSe(18);
         mArmorSort = 0;
@@ -387,18 +387,18 @@ void CosEditProtector::fn_801D8560() {
         }
         ListArmors(GetEditChara()->GetPlayerType());
         SelectArmor(item, mSlot, mCursor, mTop);
-        fn_801E6714();
+        UpdateArmorList();
     } else {
         int old = mCursor;
         MoveListCursor(&mCursor, &mTop, mItemNum, mRowNum, 1, 3);
         if (old != mCursor) {
-            fn_801E6714();
+            UpdateArmorList();
         }
     }
 }
 
 // 0x801D8CC4
-void CosEditProtector::fn_801D8CC4() {
+void CosEditProtector::ExecWeaponSelect() {
     if (mWeaponItems.size() != 0 && mCursor < (int)mWeaponItems.size()) {
         const WeaponItem& item = mWeaponItems[mCursor];
         const ArmsParam* weapon = db::GetWeaponByItemId(item.mItemId);
@@ -453,7 +453,7 @@ void CosEditProtector::fn_801D8CC4() {
             if (changed) {
                 ListWeapons(playerType, mSlot);
                 SetCursorToEquipWeapon(playerType, mSlot, mCursor, mTop, 0);
-                fn_801E6B10();
+                UpdateWeaponList();
             }
             PlaySystemSe(13);
         } else {
@@ -472,7 +472,7 @@ void CosEditProtector::fn_801D8CC4() {
         }
         ListWeapons(GetEditChara()->GetPlayerType(), mSlot);
         SetCursorToWeapon(item, mSlot, mCursor, mTop);
-        fn_801E6B10();
+        UpdateWeaponList();
     } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_12) && mWeaponItems.size() != 0) {
         PlaySystemSe(18);
         mWeaponSort = 0;
@@ -482,18 +482,18 @@ void CosEditProtector::fn_801D8CC4() {
         }
         ListWeapons(GetEditChara()->GetPlayerType(), mSlot);
         SetCursorToWeapon(item, mSlot, mCursor, mTop);
-        fn_801E6B10();
+        UpdateWeaponList();
     } else {
         int old = mCursor;
         MoveListCursor(&mCursor, &mTop, mItemNum, mRowNum, 1, 3);
         if (old != mCursor) {
-            fn_801E6B10();
+            UpdateWeaponList();
         }
     }
 }
 
 // 0x801D924C
-void CosEditProtector::fn_801D924C() {
+void CosEditProtector::ExecBestEquipMenu() {
     atn::Pad* pad = atn::Pad::instance_;
     if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
         switch (mBestCursor) {
@@ -519,7 +519,7 @@ void CosEditProtector::fn_801D924C() {
 }
 
 // 0x801D9388
-void CosEditProtector::fn_801D9388() {
+void CosEditProtector::ExecBestEquip() {
     int playerType = GetEditChara()->mPlayerType;
     CharaTask* chara = GetEditChara()->mChara;
     ListArmors(playerType);
@@ -537,7 +537,7 @@ void CosEditProtector::fn_801D9388() {
 }
 
 // 0x801D94D0
-void CosEditProtector::fn_801D94D0() {
+void CosEditProtector::ExecBestEquipAll() {
     if (mBestPlayerType < 0) {
         // Everybody gives back everything.
         mRestMembers.clear();
@@ -810,15 +810,15 @@ int CosEditProtector::EquipArmor(int playerType, CharaTask* chara, const ArmorIt
             Inventory::Order()->SubItem(db::GetItemIdByArmor(armor), 1);
         }
         CharaStatus& status = Inventory::instance_->mStatus[playerType];
-        DressProtector(playerType, chara, slot, item->mNumber, -1, 0, isDress ? 0 : status.fn_801347C8(slot), 14);
+        DressProtector(playerType, chara, slot, item->mNumber, -1, 0, isDress ? 0 : status.IsHiddenArmor(slot), 14);
         if (slot == 0) {
-            DressProtector(playerType, chara, 2, item->mNumber, -1, 0, isDress ? 0 : status.fn_801347C8(2), 14);
+            DressProtector(playerType, chara, 2, item->mNumber, -1, 0, isDress ? 0 : status.IsHiddenArmor(2), 14);
         } else if (slot == 1) {
-            DressProtector(playerType, chara, 3, item->mNumber, -1, 0, isDress ? 0 : status.fn_801347C8(3), 14);
+            DressProtector(playerType, chara, 3, item->mNumber, -1, 0, isDress ? 0 : status.IsHiddenArmor(3), 14);
         }
         if (isDress) {
             DressProtector(playerType, chara, 1, item->mNumber, -1, 0, 0, 14);
-            DressProtector(playerType, chara, 3, item->mNumber, -1, 0, isDress ? 0 : status.fn_801347C8(3), 14);
+            DressProtector(playerType, chara, 3, item->mNumber, -1, 0, isDress ? 0 : status.IsHiddenArmor(3), 14);
         }
         if (wasDress && !isDress) {
             ListArmors(playerType);
@@ -1323,7 +1323,7 @@ void CosEditProtector::ListWeapons(int playerType, int slot) {
 }
 
 // 0x801E6714
-void CosEditProtector::fn_801E6714() {
+void CosEditProtector::UpdateArmorList() {
     mItemNum = mArmorItems[mSlot].size();
     mRowNum = 10;
     if (mCursor >= mItemNum) {
@@ -1384,7 +1384,7 @@ void CosEditProtector::fn_801E6714() {
 }
 
 // 0x801E6B10
-void CosEditProtector::fn_801E6B10() {
+void CosEditProtector::UpdateWeaponList() {
     mItemNum = mWeaponItems.size();
     mRowNum = 10;
     if (mCursor >= mItemNum) {

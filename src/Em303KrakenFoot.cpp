@@ -264,7 +264,7 @@ void Em303KrakenFoot::LoopExecute() {
         }
     }
     mPosition.y = mYOffset;
-    fn_8014C540();
+    UpdateStatus();
     Update();
     MoveCollision();
 }
@@ -384,7 +384,7 @@ void Em303KrakenFoot::UpdateMove() {
             }
         }
     } else if (mCtrlMode == 6) {
-        fn_8013A258();
+        UpdateProgramControl();
         return;
     }
     fn_8013CB68(power, rotation, speed * mMoveSpeed, 0);
@@ -633,9 +633,9 @@ void Em303KrakenFoot::StartWaitTime(int time) {
 void Em303KrakenFoot::StartDeath(int type) {
     ResetAction();
     ClearConditionEffect();
-    fn_80178A6C();
-    fn_8015495C(0, 1, 1, 1);
-    fn_8016DA4C();
+    ClearBufferedSkills();
+    ClearAiAction(0, 1, 1, 1);
+    ClearChant();
     mActionMode = 2;
     SetControlMode(3);
     mModel.mActiveSetNum = 1;
@@ -672,7 +672,7 @@ void Em303KrakenFoot::ControlDead() {
         } else {
             mDeadDone = 1;
             Deactivate();
-            fn_800EE360();
+            NotifyDefeat();
         }
     } else {
         mDeadTime = 30;

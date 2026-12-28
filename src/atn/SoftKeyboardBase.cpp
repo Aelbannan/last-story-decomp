@@ -186,11 +186,11 @@ void SoftKeyboardBase<T, N>::Execute() {
         } else {
             AddChar(code);
         }
-    } else if (fn_800C71D0()) {
+    } else if (IsDecideReleased()) {
         if (mOnRelease) {
             mOnRelease(mCursorRow, mCursorColumn, mKeys[mCursorRow][mCursorColumn]);
         }
-    } else if (fn_800C7248()) {
+    } else if (IsFinish()) {
         if (mOnFinish) {
             mOnFinish();
         }
@@ -301,7 +301,7 @@ bool SoftKeyboardBase<T, N>::IsDecide() const {
 }
 
 template <typename T, int N>
-bool SoftKeyboardBase<T, N>::fn_800C71D0() const {
+bool SoftKeyboardBase<T, N>::IsDecideReleased() const {
     bool result = mUsePad != 0;
     if (!result) {
         result = mUsePointer != 0;
@@ -313,7 +313,7 @@ bool SoftKeyboardBase<T, N>::fn_800C71D0() const {
 }
 
 template <typename T, int N>
-bool SoftKeyboardBase<T, N>::fn_800C7248() const {
+bool SoftKeyboardBase<T, N>::IsFinish() const {
     bool result = mUsePad != 0;
     if (!result) {
         result = mUsePointer != 0;

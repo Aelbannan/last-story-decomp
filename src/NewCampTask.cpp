@@ -141,7 +141,7 @@ NewCampTask::NewCampTask(atn::Task* parent)
     mPartsHint = NewCampPartsHint::SetTask(this);
     mPartsHint->SetTaskPause(1);
     mCampConfigFile.LoadRequest("database/camp/camp_config.csv");
-    mFadeColor = atn::FadeColor::fn_8006A250(this, 0, 0, 0);
+    mFadeColor = atn::FadeColor::SetTask(this, 0, 0, 0);
     mUnk1360 = -1;
     mCameraCurve.Clear();
 }
@@ -175,10 +175,10 @@ bool NewCampTask::Query() {
             mPartsHint->SetTaskPause(0);
             ChangePage(0);
             atn::RenderConfig::Order()->GetGamma().mEnabled = 0;
-            mMenuSettings.fn_8052E1A4();
+            mMenuSettings.Save();
             atn::RenderConfig::Order()->ResetEffects();
-            fn_805303D4();
-            fn_805305D4();
+            ParseCampConfig();
+            ParseCampFontConf();
 
             atn::MindowsFolder* folder = mMindowsFolder.CreateFolder("NewCamp");
             folder->AddBool("FreeCamera", &mFreeCamera, 0, 0);
@@ -301,7 +301,7 @@ void NewCampTask::LoopExecute() {
     }
 
     if (atn::EffectManager::instance_ != 0) {
-        atn::EffectManager::instance_->fn_8023A614(6);
+        atn::EffectManager::instance_->StepKind(6);
     }
     if (mLastBackType != mBackType) {
         mPartsGmk->StartBack(mBackType, mPage);
@@ -311,7 +311,7 @@ void NewCampTask::LoopExecute() {
 
 void NewCampTask::Draw() {
     if (atn::EffectManager::instance_ != 0) {
-        atn::EffectManager::instance_->fn_8023A664(1);
+        atn::EffectManager::instance_->DrawGroup(1);
     }
 }
 
@@ -398,8 +398,8 @@ void NewCampTask::Open(const OpenOption& option) {
     mPartsGmk->Open();
     mPartsHint->Open();
     mStickWaitFrame = 0;
-    mGameSettings.fn_8052E1A4();
-    mMenuSettings.fn_8052FA48();
+    mGameSettings.Save();
+    mMenuSettings.Apply();
 
     atn::Vector3 offset = mIsAspect43 != 0 ? mCameraOfsAspect43 : atn::Vector3(0.0f, 0.0f, 0.0f);
     atn::XSCameraAnimation* anim = mPartsStatus->GetXsca()->GetInstance(0);
@@ -411,7 +411,7 @@ void NewCampTask::Open(const OpenOption& option) {
     mCamera.CalcMatrix();
     atn::RenderManager::Order()->SetCamera(mCamera);
     mFirstCamera = mCamera;
-    atn::RenderManager::Order()->fn_8052C6C4();
+    atn::RenderManager::Order()->EnableReflectionCamera();
     atn::RenderManager::Order()->SetReflectionCamera(mFirstCamera);
     mDamageEff.mEnabled = 1;
     atn::RenderConfig::Order()->SetDamage(mDamageEff);
@@ -447,7 +447,7 @@ void NewCampTask::Close() {
     if (GameTask::instance_ != 0) {
         GameTask::instance_->CloseFieldMenu();
     }
-    mGameSettings.fn_8052FA48();
+    mGameSettings.Apply();
     mPartsTop->Close();
     mPartsStatus->Close();
     mPartsMapSelect->Close();
@@ -539,7 +539,7 @@ void NewCampTask::UpdateCamera() {
         }
     }
 
-    if (mPageSound.IsAttachedSound() && fn_8052DED8()) {
+    if (mPageSound.IsAttachedSound() && IsCameraStopped()) {
         mPageSound.Stop(20, 0);
     }
     mCamera.SetAngleOfView(mCamAng);
@@ -616,7 +616,7 @@ void NewCampTask::ChangePage(int page) {
     mUnk1304 = 0;
 }
 
-void NewCampTask::Unk468::fn_8052E1A4() {
+void NewCampTask::Unk468::Save() {
     mScene = *atn::RenderManager::Order()->GetMainScene();
     mCamera = atn::RenderManager::Order()->mCamera;
     mShadow = atn::RenderConfig::Order()->mShadow;
@@ -627,7 +627,7 @@ void NewCampTask::Unk468::fn_8052E1A4() {
     mGamma = atn::RenderConfig::Order()->mGamma;
 }
 
-void NewCampTask::Unk468::fn_8052FA48() {
+void NewCampTask::Unk468::Apply() {
     *atn::RenderManager::instance_->GetMainScene() = mScene;
     atn::RenderManager::instance_->SetCamera(mCamera);
     atn::RenderConfig::instance_->SetClearColor(mClearColor);
@@ -659,7 +659,7 @@ void NewCampTask::ResetPage() {
     ChangePage(0);
 }
 
-void NewCampTask::fn_80530330(atn::Vector3 posOfs, atn::Vector3 targetOfs) {
+void NewCampTask::SetCameraOfs(atn::Vector3 posOfs, atn::Vector3 targetOfs) {
     mIsCameraCurve = 0;
     mCameraCurve.Clear();
     mNextCameraPosOfs = posOfs;
@@ -675,7 +675,7 @@ const NewCampTask::Member& NewCampTask::GetMemberByType(int playerType) const {
     return sNoMember;
 }
 
-void NewCampTask::fn_805303D4() {
+void NewCampTask::ParseCampConfig() {
     atn::Csv csv;
     mDamageEff = atn::RenderConfig::instance_->mDamage;
     csv.SetData(mCampConfigFile.GetBuffer(), mCampConfigFile.GetSize());
@@ -697,7 +697,7 @@ void NewCampTask::fn_805303D4() {
     mCampConfigFile.Release();
 }
 
-void NewCampTask::fn_805305D4() {
+void NewCampTask::ParseCampFontConf() {
     atn::Csv csv;
     csv.SetData(mCampFontConfFile.GetBuffer(), mCampFontConfFile.GetSize());
     CampFontConf conf;
@@ -728,7 +728,7 @@ void NewCampTask::fn_805305D4() {
     mCampFontConfFile.Release();
 }
 
-void NewCampTask::fn_80530CD4(int frame) {
+void NewCampTask::StartFadeOut(int frame) {
     mFadeColor->mTime = 0;
     mFadeColor->mStart = 0;
     mFadeColor->mDuration = frame;
@@ -740,7 +740,7 @@ void NewCampTask::fn_80530CD4(int frame) {
     mIsFadeOut = 1;
 }
 
-void NewCampTask::fn_80530D34(int frame) {
+void NewCampTask::StartFadeIn(int frame) {
     mFadeColor->mTime = 0;
     mFadeColor->mStart = 0;
     mFadeColor->mDuration = frame;
@@ -752,7 +752,7 @@ void NewCampTask::fn_80530D34(int frame) {
     mIsFadeOut = 0;
 }
 
-void NewCampTask::fn_80530D8C(int no, atn::ModelBase* model) {
+void NewCampTask::ResetModelMaterialSet(int no, atn::ModelBase* model) {
     if (model == 0) {
         return;
     }

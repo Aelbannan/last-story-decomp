@@ -378,7 +378,7 @@ Vector2 WiiPad::GetPointer(int channel) const {
     return mPointer[channel];
 }
 
-void WiiPad::fn_800DF16C(int minutes) {
+void WiiPad::SetAutoSleepTime(int minutes) {
     if (mAutoSleepTime != minutes) {
         mAutoSleepTime = minutes;
         for (int i = 0; i < CHANNEL_MAX; i++) {
@@ -388,7 +388,7 @@ void WiiPad::fn_800DF16C(int minutes) {
     }
 }
 
-int WiiPad::fn_800DF1D0() const {
+int WiiPad::GetBatteryLevel() const {
     if (mConnected[0] == 0 && mStatus[0][0].wpad_err == WPAD_ERR_OK) {
         return 4;
     }

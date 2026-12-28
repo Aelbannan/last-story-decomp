@@ -131,8 +131,8 @@ public:
         return result;
     }
 
-    // 0x8012A218: applies a function to every component.
-    void fn_8012A218(float (*function)(float)) {
+    // 0x8012A218, name descriptive: applies a function to every component.
+    void Apply(float (*function)(float)) {
         x = function(x);
         y = function(y);
         z = function(z);

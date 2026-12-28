@@ -17,7 +17,7 @@ TaskBase::~TaskBase() {
     mKey = 0;
 }
 
-int TaskBase::fn_800D56C4(const TaskBase* task) {
+int TaskBase::IsLivingTask(const TaskBase* task) {
     if (task != 0 && task->mKey == sTaskTag && task->mId != 0) {
         return 1;
     }

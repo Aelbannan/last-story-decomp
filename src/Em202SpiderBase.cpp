@@ -244,7 +244,7 @@ void Em202SpiderBase::LoopExecute() {
     } else {
         switch (mActionMode) {
             case 7: {
-                if (fn_80158BB4()) {
+                if (IsAttackEnd()) {
                     mActionMode = 6;
                     if (mCtrlMode == 6 && mCtrlModeSub == 4) {
                         SetControlMode(3);
@@ -301,7 +301,7 @@ void Em202SpiderBase::LoopExecute() {
                 break;
         }
     }
-    fn_8014C540();
+    UpdateStatus();
     Update();
     atn::Vector3 start(mPosition);
     start.y -= 2.0f;
@@ -320,7 +320,7 @@ void Em202SpiderBase::LoopExecute() {
 
 void Em202SpiderBase::Draw() {
     atn::Color color(1.0f, 1.0f, 1.0f, 1.0f);
-    if (mStatus.fn_80267B30()) {
+    if (mStatus.IsDefenseDown()) {
         color = gGuardOffColor;
     }
     mBodyColor = Lerp(mBodyColor, color, 0.15f);
@@ -330,7 +330,7 @@ void Em202SpiderBase::Draw() {
 }
 
 void Em202SpiderBase::Damaged(AttackInfo& info, int a) {
-    if (!mStatus.fn_80267B30() && mActionMode != 14) {
+    if (!mStatus.IsDefenseDown() && mActionMode != 14) {
         if (mActionMode == 8) {
             info.mForce = atn::constant::VEC3_ZERO;
         }
@@ -417,7 +417,7 @@ void Em202SpiderBase::UpdateMove() {
         }
         fn_801426A4(distance, rotation, mMoveSpeed * rate);
     } else if (mCtrlMode == 6) {
-        fn_8013A258();
+        UpdateProgramControl();
     } else {
         rotation = mRotation;
         fn_8013CB68(distance, rotation, mMoveSpeed * rate, 0);
@@ -501,7 +501,7 @@ void Em202SpiderBase::UpdateNeedle() {
                 if (mNeedleChargeFrame < mNeedleChargeTime2) {
                     mModel.SetMotionFrame(0, 12.0f);
                 }
-            } else if (fn_80158BB4()) {
+            } else if (IsAttackEnd()) {
                 StartWait();
             } else {
                 frame = mModel.GetMotionFrame(0);
@@ -671,7 +671,7 @@ void Em202SpiderBase::ControlDead() {
         } else {
             mDeadDone = 1;
             Deactivate();
-            fn_800EE360();
+            NotifyDefeat();
         }
     } else {
         mDeadTime = 30;
@@ -753,9 +753,9 @@ void Em202SpiderBase::StartDeath() {
     atn::EffectManager::instance_->GroupClear(this, 200, 0);
     ResetAction();
     ClearConditionEffect();
-    fn_80178A6C();
-    fn_8015495C(0, 1, 1, 1);
-    fn_8016DA4C();
+    ClearBufferedSkills();
+    ClearAiAction(0, 1, 1, 1);
+    ClearChant();
     mActionMode = 2;
     mModel.ClearMotion(0, 0.0f);
     mModel.mActiveSetNum = 1;

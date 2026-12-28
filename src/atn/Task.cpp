@@ -8,7 +8,7 @@ static int sDeleteRequested;
 // The result is not used in this build; probably what is left of an assertion.
 static inline Task* CheckTask(Task* task) {
     if (task != 0) {
-        TaskBase::fn_800D56C4(task);
+        TaskBase::IsLivingTask(task);
     }
     return task;
 }
@@ -72,7 +72,8 @@ void Task::DeleteTask() {
 
 void Task::Destroy() {
     mFlags |= 0x40;
-    if (mDeleteCallBackTask != 0 && fn_800D56C4(mDeleteCallBackTask) && mDeleteCallBackId == mDeleteCallBackTask->mId) {
+    if (mDeleteCallBackTask != 0 && IsLivingTask(mDeleteCallBackTask) &&
+        mDeleteCallBackId == mDeleteCallBackTask->mId) {
         mDeleteCallBackTask->DeleteCallBack(this);
         mDeleteCallBackTask = 0;
         mDeleteCallBackId = 0;

@@ -197,7 +197,7 @@ const char* db::VoiceTable::GetVoiceName(int voice) const {
     return mVoices[voice].c_str();
 }
 
-int db::VoiceTable::fn_8021FFB0(int index) const {
+int db::VoiceTable::GetMessageId(int index) const {
     if (index < 0 || UNK_NUM <= index) {
         return 0;
     }

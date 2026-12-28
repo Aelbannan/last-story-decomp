@@ -42,7 +42,7 @@ public:
     void UpdateHighJumpAttack();              // 0x8035D294, name descriptive: action 8, high jump attack
     bool CalcKnockBackPosition(const AttackInfo& info);  // 0x8035D4E0, name descriptive: calculates mBackStepPosition, the position after a knock back
     bool IsEventAttack();  // 0x8035DA94, name descriptive: does the attack of the target start an event
-    void fn_8035DC58(int enable, float time);  // changes mShinganActive with its effects
+    void SetShinganActive(int enable, float time);  // 0x8035DC58, name descriptive: changes mShinganActive with its effects
 
     // Inlined; the names are descriptive.
     void SetAction(int mode, int timer);

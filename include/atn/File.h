@@ -55,8 +55,8 @@ public:
         mCount = 0;
         mStrings.clear();
     }
-    int fn_8006BD78(const char* format, ...);          // 0x8006BD78: adds a name, returns the count
-    int fn_8006C300(const char* name, int ignoreCase);  // 0x8006C300: index of the first name that contains it, or -1
+    int Add(const char* format, ...);  // 0x8006BD78, name descriptive: adds a name, returns the count
+    int Find(const char* name, int ignoreCase);  // 0x8006C300, name descriptive: index of the first name that contains it, or -1
 
     const char* GetName(int index) const { return mStrings[index].mName.c_str(); }  // 0x8046D19C, name descriptive
 

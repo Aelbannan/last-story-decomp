@@ -92,15 +92,15 @@ BOOL DWC_SetConnectionKeepAliveTime(u32 time);
 
 // Match in the local network: start, callbacks, work of each frame and end; number of this console or -1, number of
 // connected players, message to a player
-void fn_806A8200(int arg0);
-void fn_806A8270(void (*callback)(int player, u8* message, int size));
-void fn_806A8280(void (*callback)(int size, int player));
-void fn_806A8290(void);
-BOOL fn_806A8D90(int playerNum, void (*callback)(int result));
-void fn_806A8DB0(void);
-int fn_806A8E40(void);
-int fn_806A8E70(void);
-BOOL fn_806A8E80(int player, const u8* message, int size, BOOL reliable);
+void LanMatchStart(int arg0);  // 0x806A8200, name descriptive
+void LanMatchSetRecvCallback(void (*callback)(int player, u8* message, int size));  // 0x806A8270, name descriptive
+void LanMatchSetSendCallback(void (*callback)(int size, int player));  // 0x806A8280, name descriptive
+void LanMatchProcess(void);  // 0x806A8290, name descriptive
+BOOL LanMatchSetPlayerNum(int playerNum, void (*callback)(int result));  // 0x806A8D90, name descriptive
+void LanMatchEnd(void);  // 0x806A8DB0, name descriptive
+int LanMatchGetMyPlayer(void);  // 0x806A8E40, name descriptive
+int LanMatchGetPlayerNum(void);  // 0x806A8E70, name descriptive
+BOOL LanMatchSend(int player, const u8* message, int size, BOOL reliable);  // 0x806A8E80, name descriptive
 
 #ifdef __cplusplus
 }

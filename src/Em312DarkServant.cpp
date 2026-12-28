@@ -141,7 +141,7 @@ void Em312DarkServant::LoopExecute() {
     if (!mRemote || !IsUnkD()) {
         UpdateActionMode();
     }
-    fn_8014C540();
+    UpdateStatus();
     if (!IsDeletedTask() && !mUnk12A4_02) {
         Update();
     }
@@ -411,7 +411,7 @@ void Em312DarkServant::UpdateActionMode() {
         case 2:
             mColliCapsule.ClearFlags(1);
             mUnk12A4_02 = 1;
-            fn_800EAECC();
+            UpdateDeadTime();
             break;
         default:
             SetActionMode(6);
@@ -638,11 +638,11 @@ void Em312DarkServant::UpdateAction() {
             }
         }
     } else {
-        fn_805A4258();
+        UpdateAutoMove();
         return;
     }
     if (isLockMove && GetLookTarget() != 0) {
-        fn_80140588(distance, rotation, mMoveSpeed * moveRate);
+        MoveLockOn(distance, rotation, mMoveSpeed * moveRate);
     } else {
         fn_8013CB68(distance, rotation, mMoveSpeed * moveRate, 0);
     }

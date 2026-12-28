@@ -27,17 +27,17 @@ public:
     virtual void Draw();                          // 0x804ADB60
 
     bool IsAnswered() const;                                      // 0x804AC734, name descriptive, was the dialog answered
-    bool fn_804AC79C() const;                                     // 0x804AC79C
-    bool fn_804AC7EC() const;                                     // 0x804AC7EC
+    bool IsYesAnswered() const;                                   // 0x804AC79C, name descriptive
+    bool IsNoAnswered() const;                                    // 0x804AC7EC, name descriptive
     void OpenNotice(int loop, float step, int type);              // 0x804AC83C, name descriptive, opens the notice
     void OpenYesNo(int loop, float step, int cursor, int type);  // 0x804AC96C, name descriptive, opens the yes/no dialog
     void Close();                                                 // 0x804ACAF8, name descriptive
-    void fn_804ACD10();                                           // 0x804ACD10
-    void fn_804ACDBC();                                           // 0x804ACDBC
+    void ShowLayouts();                                           // 0x804ACD10, name descriptive
+    void HideLayouts();                                           // 0x804ACDBC, name descriptive
     void ClearTexts();                                            // 0x804ACE68, name descriptive, clears the texts
     void SetTextLine(const wchar_t* text, int line);              // 0x804AD000, name descriptive, sets one line of its text
     void SetText(const wchar_t* text);                            // 0x804AD1EC, name descriptive
-    void fn_804AD738();                                           // 0x804AD738
+    void Cancel();                                                // 0x804AD738, name descriptive
 
     bool IsClosed() const { return mState == 0; }  // 0x804D6000
 

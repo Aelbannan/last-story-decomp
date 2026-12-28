@@ -18,14 +18,14 @@ static const char sMagicSwapped[] = "@FSX";
 
 // 0x805BEAD0
 XSFFile::XSFFile(char* buffer) : mBuffer(buffer), mUnk04(buffer), mIsValid(0), mIsSwapped(0), mRoot(0) {
-    fn_805BEB58();
+    Setup();
 }
 
 // 0x805BEB18
 XSFFile::~XSFFile() {}
 
 // 0x805BEB58
-void XSFFile::fn_805BEB58() {
+void XSFFile::Setup() {
     unsigned int magic;
     unsigned int magicSwapped;
     unsigned int fileMagic;

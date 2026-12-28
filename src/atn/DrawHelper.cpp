@@ -48,9 +48,9 @@ void DrawHelper::Create(int size, const std::string& fontName) {
     mCommands.Create(size);
     Font::CreateInstance();
     Font::instance_->LoadFiles(fontName);
-    mWhite.fn_800D594C("/common/sys_white.texture");
-    mGray.fn_800D594C("/common/sys_gray.texture");
-    mUnk70.fn_800D594C("/common/sys_fade.texture");
+    mWhite.LoadRequestWait("/common/sys_white.texture");
+    mGray.LoadRequestWait("/common/sys_gray.texture");
+    mUnk70.LoadRequestWait("/common/sys_fade.texture");
 }
 
 void DrawHelper::DrawD2(float x, float y, float z, float w, float h, unsigned int color, GXTexObj* texture,

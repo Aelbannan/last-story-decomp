@@ -17,21 +17,21 @@ extern "C" {
 void cn_sockerror(GT2Socket socket);
 
 // Callback of the server browser
-void fn_806A8F40(ServerBrowser browser, SBCallbackReason reason, SBServer server, void* userData);
+void OnServerBrowse(ServerBrowser browser, SBCallbackReason reason, SBServer server, void* userData);  // 0x806A8F40, name descriptive
 
 // Callbacks of the query and reporting library; nothing is reported.
-void fn_806A8FA0(int keyId, qr2_buffer_t buffer, void* userData);
-void fn_806A8FB0(int keyId, int index, qr2_buffer_t buffer, void* userData);
-void fn_806A8FC0(int keyId, int index, qr2_buffer_t buffer, void* userData);
-void fn_806A8FD0(qr2_key_type keyType, qr2_keybuffer_t keyBuffer, void* userData);
-int fn_806A8FE0(qr2_key_type keyType, void* userData);
-void fn_806A8FF0(qr2_error_t error, char* message, void* userData);
+void OnServerKey(int keyId, qr2_buffer_t buffer, void* userData);  // 0x806A8FA0, name descriptive
+void OnPlayerKey(int keyId, int index, qr2_buffer_t buffer, void* userData);  // 0x806A8FB0, name descriptive
+void OnTeamKey(int keyId, int index, qr2_buffer_t buffer, void* userData);    // 0x806A8FC0, name descriptive
+void OnKeyList(qr2_key_type keyType, qr2_keybuffer_t keyBuffer, void* userData);  // 0x806A8FD0, name descriptive
+int OnPlayerCount(qr2_key_type keyType, void* userData);  // 0x806A8FE0, name descriptive
+void OnAddError(qr2_error_t error, char* message, void* userData);  // 0x806A8FF0, name descriptive
 
 // Opens the socket for the connections between the consoles.
-void fn_806A9000(u32 ip);
+void OpenSocket(u32 ip);  // 0x806A9000, name descriptive
 
 // Sorts addresses in ascending order.
-void fn_806A97B0(u32* list, s32 left, s32 right);
+void SortIps(u32* list, s32 left, s32 right);  // 0x806A97B0, name descriptive
 
 #ifdef __cplusplus
 }

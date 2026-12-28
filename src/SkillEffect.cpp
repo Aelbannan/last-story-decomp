@@ -120,7 +120,7 @@ void SkillEffect::Start(const db::SkillBase* skill, CharaTask* owner, CharaTask*
         }
     }
     if ((skill->mFlags & 0x800000) == 0x800000) {
-        SkillEffectManager::instance_->fn_8059D3B4(mOwner);
+        SkillEffectManager::instance_->TakeEnemyCircles(mOwner);
     }
 }
 
@@ -161,7 +161,7 @@ void SkillEffect::Update(int a) {
             case 9:
                 if (effect != 0) {
                     atn::Sphere sphere(mTarget->mPosition, 10.0f);
-                    atn::Color color = MapManager::instance_->fn_80491D50(sphere);
+                    atn::Color color = MapManager::instance_->GetMagicColor(sphere);
                     atn::eff::nbEffGroup(this, mSkill->mId);
                     atn::EffectManager::instance_->PlayEfp(*effect, &mTarget->mModel, atn::constant::VEC3_ZERO, atn::constant::VEC3_ZERO,
                                                            scale, color);
@@ -170,7 +170,7 @@ void SkillEffect::Update(int a) {
             case 4:
                 if (effect != 0) {
                     atn::Sphere sphere(mTarget->mPosition, 10.0f);
-                    atn::Color color = MapManager::instance_->fn_80491D50(sphere);
+                    atn::Color color = MapManager::instance_->GetMagicColor(sphere);
                     atn::eff::nbEffGroup(this, mSkill->mId);
                     atn::EffectManager::instance_->PlayEfp(*effect, &mTarget->mModel, atn::constant::VEC3_ZERO, atn::constant::VEC3_ZERO,
                                                            scale, color);
@@ -178,14 +178,14 @@ void SkillEffect::Update(int a) {
                 break;
             case 3:
             case 5: {
-                bool fail = !fn_8059A29C(mPosition, mRotation, mSkill->mUnk02 == 5);
+                bool fail = !FitToGround(mPosition, mRotation, mSkill->mUnk02 == 5);
                 if (fail) {
                     Finish();
                     return;
                 }
                 if (effect != 0) {
                     atn::Sphere sphere(mPosition, 10.0f);
-                    atn::Color color = MapManager::instance_->fn_80491DF8(sphere);
+                    atn::Color color = MapManager::instance_->GetMagicCircleColor(sphere);
                     atn::eff::nbEffGroup(this, mSkill->mId);
                     atn::EffectManager::instance_->PlayEfp(*effect, mPosition, mRotation, scale, color);
                 }
@@ -195,7 +195,7 @@ void SkillEffect::Update(int a) {
                 break;
         }
         const char* se1 = GetApplySe(mSkill->mEffectId);
-        const char* se2 = fn_800EFEA0(mSkill->mEffectId);
+        const char* se2 = GetLoopSe(mSkill->mEffectId);
         atn::SE::Play(se1, mPosition, 1.0f, 0, -1);
         mSound = atn::SE::Play(se2, mPosition, 1.0f, 0, -1);
     } else if (mState == 1) {
@@ -262,7 +262,7 @@ void SkillEffect::Draw() {
 // 0x80599C94
 bool SkillEffect::IsTarget(const CharaTask* chara) const {
     const db::SkillBase* skill = mSkill;
-    if (fn_8059A268()) {
+    if (IsSkillChanged()) {
         skill = &mChangedSkill;
     }
     if (skill->mEffect.mTargetType == 0) {
@@ -290,7 +290,7 @@ bool SkillEffect::IsInside(const CharaTask* chara, int checkSide) const {
         return false;
     }
     const db::SkillBase* skill = mSkill;
-    if (fn_8059A268()) {
+    if (IsSkillChanged()) {
         skill = &mChangedSkill;
     }
     if ((skill->mFlags & 0x100000) == 0x100000) {
@@ -344,7 +344,7 @@ void SkillEffect::PlayEff(const atn::EffFile* eff) {
         atn::Sphere sphere;
         sphere.mCenter = atn::GetTranslation(mMatrix);
         sphere.mRadius = 2.0f;
-        atn::Color color = MapManager::instance_->fn_80491DF8(sphere);
+        atn::Color color = MapManager::instance_->GetMagicCircleColor(sphere);
         atn::eff::nbEffGroup(&mMatrix, 1);
         atn::EffectManager::instance_->PlayEx(eff, -1, 5, &mMatrix, &offset, 0, (1.0f + mRadius) / 15.0f * mScale,
                                               &color, 0, -1, 1);
@@ -365,7 +365,7 @@ void SkillEffect::ClearEff(int atOnce) {
 }
 
 // 0x8059A268
-bool SkillEffect::fn_8059A268() const {
+bool SkillEffect::IsSkillChanged() const {
     if (mOwner != 0 && mSkill != 0 && mIsSkillChanged != 0) {
         return true;
     }
@@ -373,7 +373,7 @@ bool SkillEffect::fn_8059A268() const {
 }
 
 // 0x8059A29C
-bool fn_8059A29C(atn::Vector3& position, atn::Vector3& rotation, int flag) {
+bool FitToGround(atn::Vector3& position, atn::Vector3& rotation, int flag) {
     int fail = 0;
     atn::Vector3 dir = atn::Vector3(0.0f, 0.0f, 1.0f) * atn::EulerMatrix(rotation);
 

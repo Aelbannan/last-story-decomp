@@ -318,7 +318,7 @@ public:
     bool HasSoundFlags(unsigned int flags) const { return (mPausedSounds & flags) == flags; }
 
     bool IsMovieWaiting() const { return mMovieDelay > 0.0f; }
-    bool IsMultiAudioLoading() { return mMultiAudioPrepared != 0 && mMultiAudio.fn_8004B0E4(); }
+    bool IsMultiAudioLoading() { return mMultiAudioPrepared != 0 && mMultiAudio.IsPreparing(); }
 
     atn::D2A_Task* mAcceptAnime;          // +0x0048: ui_aspect_event
     atn::Vector3 mTargetPosition;         // +0x004C, "target"

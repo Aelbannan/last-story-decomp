@@ -134,8 +134,8 @@ struct VarColor : public VarBase<float, KeyFloat, KeyFloatList, 4, 3> {};       
 struct VarString : public VarBase<std::wstring, KeyWstr, KeyWstrList, 1, 4> {
     VarString() {}
 
-    // Changes the key of that frame, if there is one. The names of the other arguments are unknown.
-    void fn_801F25E0(int frame, std::wstring value, int arg2, int arg3) {  // 0x801F25E0
+    // Changes the key of that frame, if there is one. arg2 is the number of the curve.
+    void SetKeyValue(int frame, std::wstring value, int arg2, int arg3) {  // 0x801F25E0, name descriptive
         mKeys[arg2].SetKeyValue(frame, value, arg3);
     }
 };
@@ -156,15 +156,15 @@ class VarManager {
 public:
     VarManager();                               // 0x801FDE94
     ~VarManager();                              // 0x801FDEE4
-    void fn_801FE090(VarCounts* counts);  // 0x801FE090: reserves the memory of the lists
+    void Reserve(VarCounts* counts);  // 0x801FE090, name descriptive: reserves the memory of the lists
 
     // Take a variable out of its list.
-    void fn_801FE89C(VarFloat* variable);   // 0x801FE89C
-    void fn_801FE91C(VarPos* variable);     // 0x801FE91C
-    void fn_801FE99C(VarUv* variable);      // 0x801FE99C
-    void fn_801FEA1C(VarColor* variable);   // 0x801FEA1C
-    void fn_801FEA9C(VarString* variable);  // 0x801FEA9C
-    void fn_801FEB1C(VarInt* variable);     // 0x801FEB1C
+    void RemoveVariable(VarFloat* variable);  // 0x801FE89C, name descriptive
+    void RemoveVariable(VarPos* variable);  // 0x801FE91C, name descriptive
+    void RemoveVariable(VarUv* variable);   // 0x801FE99C, name descriptive
+    void RemoveVariable(VarColor* variable);  // 0x801FEA1C, name descriptive
+    void RemoveVariable(VarString* variable);  // 0x801FEA9C, name descriptive
+    void RemoveVariable(VarInt* variable);  // 0x801FEB1C, name descriptive
 
     VarFloat* GetVariableFloat(const char* name);    // 0x801FEB9C, searches mFloats
     VarPos* GetVariablePos(const char* name);        // 0x801FEC08, searches mPositions
@@ -177,7 +177,7 @@ public:
     void SetVariableColorCrc(unsigned int crc, float value, int index);  // 0x801FEDBC
     void SetVariableStringCrc(unsigned int crc, const wchar_t* text);    // 0x801FEE08
     void SetVariableIntCrc(unsigned int crc, int value);                 // 0x801FEEFC
-    void fn_801FEF40(int frame);  // 0x801FEF40: evaluates the curves of the variables
+    void Update(int frame);  // 0x801FEF40, name descriptive: evaluates the curves of the variables
 
     // Inlined everywhere; the names are descriptive.
     void SetVariableFloat(const char* name, float value) { SetVariableFloatCrc(atn::crc32(name), value); }

@@ -219,7 +219,7 @@ void Em209SmallGolem::LoopExecute() {
             break;
         }
     }
-    fn_8014C540();
+    UpdateStatus();
     Update();
     const atn::Material* core = mModel.FindMaterial("em209_core");
     if (core != 0) {
@@ -375,7 +375,7 @@ void Em209SmallGolem::UpdateMove() {
     } else if (mCtrlMode == 9) {
         StartMotion(2, 1);
     } else if (mCtrlMode == 6) {
-        fn_8013A258();
+        UpdateProgramControl();
         return;
     }
     fn_8013CB68(speed, rotation, mMoveSpeed * rate, 0);
@@ -438,7 +438,7 @@ void Em209SmallGolem::UpdateGetUp() {
     }
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
         BattleTask::instance_->SetHate(0, this, 0);
-        fn_8015495C(0, 1, 1, 1);
+        ClearAiAction(0, 1, 1, 1);
         mAIData.mTarget = 0;
         if (enemy) {
             mPrevTeam = mTeam;
@@ -471,7 +471,7 @@ void Em209SmallGolem::ControlDead() {
         } else {
             mDeadDone = 1;
             Deactivate();
-            fn_800EE360();
+            NotifyDefeat();
         }
     }
 }

@@ -142,7 +142,7 @@ void HomingBullet::vfunc3(const atn::Matrix3x4* matrix) {
 
 void HomingBullet::ClearUsed() {}
 
-void HomingBullet::fn_80441E8C(const atn::Vector3& direction, CharaTask* owner, CharaTask* target) {
+void HomingBullet::HitBack(const atn::Vector3& direction, CharaTask* owner, CharaTask* target) {
     mOwnerKind = 0;
     mOwner = owner;
     mOwnerEffect = 0;
@@ -179,7 +179,7 @@ int HomingBullet::HitChara(CharaTask* chara, const atn::Vector3& position) {
                 if (chara->IsPlayer()) {
                     condition = 0x2E;
                 }
-                BattleTask::instance_->fn_8010CF28(condition, chara, mOwner);
+                BattleTask::instance_->StartAutoSkill(condition, chara, mOwner);
                 chara->SetProgramControl(new (MEMORY_TAG_3, "", "", 0) chr::ControlHitBackBullet(chara, -mVelocity, this));
                 mVelocity.Set(0.0f, 0.55f, 0.0f);
                 mPosition = chara->mPosition + chara->GetFront() * 8.0f;
@@ -239,7 +239,7 @@ int HomingBullet::HitChara(CharaTask* chara, const atn::Vector3& position) {
                 if (chara->IsPlayer()) {
                     condition = 7;
                 }
-                BattleTask::instance_->fn_8010CF28(condition, chara, mOwner);
+                BattleTask::instance_->StartAutoSkill(condition, chara, mOwner);
                 atn::Vector3 back = mVelocity;
                 back.Normalize();
                 back.x *= -1.0f;
@@ -253,7 +253,7 @@ int HomingBullet::HitChara(CharaTask* chara, const atn::Vector3& position) {
                 mHoming.mHomingTime = 0.0f;
                 UpdateMatrix();
                 if (type == 1) {
-                    float power = BattleTask::instance_->fn_8010B250(
+                    float power = BattleTask::instance_->CalcForce(
                         mParam.mSkill->mEffect.mPower - chara->mStatus.mBaseParam.mPowerResist, 0);
                     atn::Vector3 speed = direction * power * 5.0f;
                     chara->StartControlGuard(speed, mOwner, 0.1f);

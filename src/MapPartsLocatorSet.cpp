@@ -98,7 +98,7 @@ bool MapPartsLocatorSet::Query() {
     }
     if (!mParsed) {
         mParsed = 1;
-        fn_8049B1F0();
+        CreateBuildings();
         mFile.Release();
     }
     if (mTexture.IsLoading()) {
@@ -190,7 +190,7 @@ atn::AABB MapPartsLocatorSet::MakeBox(atn::AABBTree* tree) {
     return box;
 }
 
-void MapPartsLocatorSet::fn_8049B1F0() {
+void MapPartsLocatorSet::CreateBuildings() {
     if (mFile.GetState() != 3) {
         return;
     }
@@ -247,10 +247,10 @@ void MapPartsLocatorSet::SetScene(atn::Scene* scene) {
     }
 }
 
-void MapPartsLocatorSet::fn_8049B7CC(MapPartsArea* area) {
+void MapPartsLocatorSet::SetAreaScenes(MapPartsArea* area) {
     for (unsigned int i = 0; i < mBuildings.size(); i++) {
         atn::Sphere sphere = mBuildings[i]->mInstance.mSphere;
-        MapArea* found = area->fn_804962B0(sphere);
+        MapArea* found = area->FindArea(sphere);
         if (found != 0) {
             mBuildings[i]->mInstance.mScene = &found->mScene;
         } else {

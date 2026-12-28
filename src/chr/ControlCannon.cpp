@@ -28,7 +28,7 @@ ControlCannonLift::ControlCannonLift(CharaTask* owner, gmk::Cannonball* ball)
     model->SetMotionWeight(0, 1.0f);
     model->SetMotion(0, 0x6C, 0.0f, 0, 0, 0.1f, 1);
     model->SetMotionSpeed(0, 2.0f);
-    mOwner->fn_801446F0();
+    mOwner->StopMove();
 }
 
 int ControlCannonLift::Execute() {
@@ -152,7 +152,7 @@ ControlCannonThrow::ControlCannonThrow(CharaTask* owner, const atn::Vector3& tar
     model->SetMotionWeight(0, 1.0f);
     model->SetMotion(0, 0x70, 0.0f, 0, 0, 0.1f, 1);
     model->SetMotionSpeed(0, 1.0f);
-    mOwner->fn_801446F0();
+    mOwner->StopMove();
 }
 
 int ControlCannonThrow::Execute() {
@@ -253,7 +253,7 @@ int ControlCannonTarget::Execute() {
             mThrowNext = 1;
             result = 1;
         } else if (Config::Order()->GetKeyInput().Press(0x1F)) {
-            mOwner->fn_801750FC();
+            mOwner->ReleaseCannonball();
             result = 1;
         }
     }

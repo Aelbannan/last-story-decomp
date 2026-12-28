@@ -262,7 +262,7 @@ void D2A_Manager::DrawIcon(int iconId, const D2ARect* rect, float alpha) {
     }
 }
 
-float D2A_Manager::fn_801F1418(wchar_t c, const wchar_t** text, float size) {
+float D2A_Manager::GetInlineIconWidth(wchar_t c, const wchar_t** text, float size) {
     if (c == L'$') {
         const wchar_t* s = *text;
         unsigned long len = wcslen(s);
@@ -285,7 +285,7 @@ float D2A_Manager::GetTextWidth(const wchar_t* text, float size, bool proportion
         if (c == 0) {
             break;
         }
-        float w = fn_801F1418(c, &p, size);
+        float w = GetInlineIconWidth(c, &p, size);
         if (w < 0.0f) {
             w = Font::instance_->GetFontSizeUnicode(size, c, proportional, lang);
         }

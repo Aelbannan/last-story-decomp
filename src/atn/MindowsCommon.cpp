@@ -22,7 +22,7 @@
 
 #define MINDOWS_KEY(code) atn::Keyboard::Order()->Repeat(atn::Keyboard::PORT_0, code)
 
-void fn_8008510C(char* buf);
+void InputNumber(char* buf);  // 0x8008510C, name descriptive
 
 #define MINDOWS_APPEND_CHAR(buf, c, code2)                                                     \
     do {                                                                                       \
@@ -79,7 +79,7 @@ void MindowsInt::CommitText() {
 }
 
 void MindowsInt::Activate() {
-    fn_8008510C(mText);
+    InputNumber(mText);
     if (mNotifyFlag != 0 && mCallback != 0) {
         mCallback(mListener, &mValue);
     }
@@ -87,7 +87,7 @@ void MindowsInt::Activate() {
 
 }  // namespace atn
 
-void fn_8008510C(char* buf) {
+void InputNumber(char* buf) {
     MINDOWS_APPEND_CHAR(buf, '0', 0xF130);
     MINDOWS_APPEND_CHAR(buf, '1', 0xF131);
     MINDOWS_APPEND_CHAR(buf, '2', 0xF132);
@@ -218,7 +218,7 @@ void MindowsFloat::CommitText() {
 }
 
 void MindowsFloat::Activate() {
-    fn_8008510C(mText);
+    InputNumber(mText);
     if (mNotifyFlag != 0 && mCallback != 0) {
         mCallback(mListener, &mValue);
     }
@@ -268,7 +268,7 @@ void MindowsRadian::CommitText() {
 }
 
 void MindowsRadian::Activate() {
-    fn_8008510C(mText);
+    InputNumber(mText);
     if (mNotifyFlag != 0 && mCallback != 0) {
         mCallback(mListener, &mValue);
     }

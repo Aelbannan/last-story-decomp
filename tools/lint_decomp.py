@@ -404,7 +404,7 @@ _RECORD_VOID_POINTERS = {
     # Callback for atn::RenderManager, whose type information gives its exact type (0x807901D8, string 0x80756690):
     # atn::Scene *(*)(atn::Sphere, void *). ForEachArea hands its last argument on to the callbacks of _AREA_CALLBACK_LINES.
     "src/MapManager.cpp": re.compile(
-        r"^(?:atn::Scene\* MapManager::fn_804914BC\(atn::Sphere sphere, void\* arg\)"
+        r"^(?:atn::Scene\* MapManager::FindSceneCallback\(atn::Sphere sphere, void\* arg\)"
         r"|void MapManager::ForEachArea\(const AreaCallback& callback, void\* arg\)) \{"
     ),
     # Callback of ChunkFile. The type information of LoadModel gives its exact type (0x80755D80):
@@ -424,12 +424,12 @@ _RECORD_VOID_POINTERS = {
         r"^\s*void\* (?:mWritePtr|readPtr|writePtr);"
     ),
     # Callbacks that main sets for a frame. The type information gives their exact type (0x80756168): void (*)(void *).
-    # mSceneCallback is atn::Scene *(*)(atn::Sphere, void *) (0x807901D8); fn_8049103C stores the void* for it (+0x314).
+    # mSceneCallback is atn::Scene *(*)(atn::Sphere, void *) (0x807901D8); SetSceneCallback stores the void* for it (+0x314).
     "include/atn/RenderManager.h": re.compile(
         r"^\s*(?:typedef boost::function<void\(void\*\)> Function;"
         r"|FrameCallback\(Function function = Function\(\), void\* arg = 0\);|void\* mArg;"
-        r"|void fn_80(?:479EA0|47A158)\(FrameCallback::Function function, void\* arg\) \{"
-        r"|void fn_8049103C\(SceneCallback callback, void\* arg\) \{|void\* mSceneCallbackParam;)"
+        r"|void (?:SetFrameBeginCallback|SetLayersEndCallback)\(FrameCallback::Function function, void\* arg\) \{"
+        r"|void SetSceneCallback\(SceneCallback callback, void\* arg\) \{|void\* mSceneCallbackParam;)"
     ),
     "src/atn/RenderManager.cpp": re.compile(
         r"^RenderManager::FrameCallback::FrameCallback\(Function function, void\* arg\) :"
@@ -479,11 +479,11 @@ _AREA_CALLBACK_LINES = {
     ),
     # The type information of the boost::function in this file gives the exact type: void (*)(MapArea *, void *)
     # (0x80753168).
-    "src/gmk/Fireworks.cpp": re.compile(r"^static void fn_8041CD24\(MapArea\* area, void\* data\) \{\s*$"),
+    "src/gmk/Fireworks.cpp": re.compile(r"^static void SetAreaCloudMap\(MapArea\* area, void\* data\) \{\s*$"),
     # The same type: 0x80420178, 0x80422808 and 0x8041CFF8 of Fireworks use one stored_vtable (0x807C88F0) for the
     # functor.
-    "src/gmk/RoomLight.cpp": re.compile(r"^static void fn_8041FED8\(MapArea\* area, void\* data\) \{\s*$"),
-    "src/gmk/CharaLight.cpp": re.compile(r"^static void fn_804225E0\(MapArea\* area, void\* data\) \{\s*$"),
+    "src/gmk/RoomLight.cpp": re.compile(r"^static void SetAreaCloudMap\(MapArea\* area, void\* data\) \{\s*$"),
+    "src/gmk/CharaLight.cpp": re.compile(r"^static void SetAreaCloudMap\(MapArea\* area, void\* data\) \{\s*$"),
 }
 
 # The effect system under atn::EffectManager. LastWorld_tools.rso has the argument types of its interface:
@@ -492,7 +492,7 @@ _AREA_CALLBACK_LINES = {
 # PlayEx passes its argument unchanged to 0x8022FAC4, which stores it as the source of a Locator: a matrix, a vector or
 # a node, chosen by the type (0x8022D9D8).
 _EFFECT_POINTER_LINE = re.compile(
-    r"^(?:.*\b(?:Locator|SetKey|IsGroup|Play|nbEffGroup|GroupCheck|fn_80232BEC|GroupClear|GroupSetFlag|"
+    r"^(?:.*\b(?:Locator|SetKey|IsGroup|Play|nbEffGroup|GroupCheck|SkipGroup|GroupClear|GroupSetFlag|"
     r"GroupClrFlag|GroupSetColor|GroupSetSpeed|GroupSetStepScale)\([^()]*const void\* (?:key|source),.*|"
     r"    const void\* (?:mKey|mSource);\s*|static const void\* sKey;\s*|const void\* GetKey\(\) \{\s*|"
     r"const void\* GetKey\(\);\s*)$"

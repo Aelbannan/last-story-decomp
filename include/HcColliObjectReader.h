@@ -26,8 +26,8 @@ private:
         CHUNK_TRANSFORM = 0x209
     };
 
-    void fn_8043F694();                      // 0x8043F694: corrects the byte order of all chunks
-    void fn_8043F908(atn::ColliNode* node);  // 0x8043F908: corrects the byte order
+    void SwapChunks();                       // 0x8043F694, name descriptive: corrects the byte order of all chunks
+    void SwapNode(atn::ColliNode* node);     // 0x8043F908, name descriptive: corrects the byte order
 
     // Inlined, the names are descriptive.
     void SwapTriangles(atn::ColliMeshTriangleData* triangles, unsigned int num);

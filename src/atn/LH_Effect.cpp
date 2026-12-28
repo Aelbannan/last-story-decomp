@@ -103,7 +103,7 @@ void LoadEffect::Setup() {
     }
 }
 
-EffectSub* LH_Effect::fn_804738C4() const {
+EffectSub* LH_Effect::GetEffect() const {
     return mCore != 0 ? &((LoadEffect*)mCore)->mSub : 0;
 }
 

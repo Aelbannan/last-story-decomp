@@ -26,7 +26,7 @@ NewStaffRoll::NewStaffRoll(atn::Task* parent)
 
 NewStaffRoll::~NewStaffRoll() {
     if (GameTask::instance_ != 0) {
-        mFade = atn::FadeColor::fn_8006A250(GameTask::instance_, 15, 0xFF000000, 0);
+        mFade = atn::FadeColor::SetTask(GameTask::instance_, 15, 0xFF000000, 0);
         mFade->mStart = 99999;
         mFade->mDepth = 10.0f;
         mFade->mDeleteAtEnd = 1;
@@ -38,7 +38,7 @@ bool NewStaffRoll::Query() {
     if (mFile.IsLoading() || mLogoTexture.IsLoading()) {
         return false;
     }
-    fn_80531398();
+    ParseFile();
     return true;
 }
 
@@ -71,7 +71,7 @@ static inline int GetAlign(const wchar_t* str) {
     return wcscmp(str, L"RIGHT_L") != 0 ? 0 : 4;
 }
 
-void NewStaffRoll::fn_80531398() {
+void NewStaffRoll::ParseFile() {
     atn::CsvU csv((const wchar_t*)mFile.GetBuffer(), mFile.GetSize() / 2);
 
     unsigned int count = 0;
@@ -121,7 +121,7 @@ void NewStaffRoll::LoopExecute() {
         }
         return;
     }
-    if (fn_80531E84()) {
+    if (IsEndReached()) {
         if (Event::Manager::s_Instance != 0 && Event::Manager::s_Instance->mSequence != 0 &&
             Event::Manager::s_Instance->mSequence->mId == 5406) {
             return;
@@ -217,7 +217,7 @@ void NewStaffRoll::Draw() {
     }
 }
 
-bool NewStaffRoll::fn_80531E84() const {
+bool NewStaffRoll::IsEndReached() const {
     if (mLines.size() == 0) {
         return true;
     }

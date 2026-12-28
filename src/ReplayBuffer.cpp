@@ -127,14 +127,14 @@ inline void SetCharaPose(ReplayChara& entry, const atn::Matrix3x4& base) {
     } else {
         entry.mChara->RemoveArms(1);
     }
-    entry.mChara->fn_80148B38(distance);
+    entry.mChara->UpdateEquipModels(distance);
 }
 
 PlayersFrameBuffer::PlayersFrameBuffer() : mCharaNum(0) {}
 
 PlayersFrameBuffer::~PlayersFrameBuffer() {}
 
-void PlayersFrameBuffer::fn_8056B3D8() {
+void PlayersFrameBuffer::Save() {
     mMatrix = atn::TransMatrix(PlayerManager::instance_->GetCharaTop()->mPosition);
     mCharaNum = 0;
     atn::Matrix3x4 inverse = atn::GetInverse(mMatrix);
@@ -142,19 +142,19 @@ void PlayersFrameBuffer::fn_8056B3D8() {
         if (chara->IsFreezeTask() || (chara->mType == 2 && chara->IsUnkQ())) {
             continue;
         }
-        fn_8056B55C(chara, inverse);
+        AddChara(chara, inverse);
     }
     for (NpcTask* chara = NpcManager::instance_->GetCharaTop(); chara != 0; chara = chara->GetNext()) {
         if (chara->IsFreezeTask() || (chara->mType == 2 && chara->IsUnkQ())) {
             continue;
         }
         if (chara->IsMainChara()) {
-            fn_8056B55C(chara, inverse);
+            AddChara(chara, inverse);
         }
     }
 }
 
-void PlayersFrameBuffer::fn_8056B55C(CharaTask* chara, const atn::Matrix3x4& inverse) {
+void PlayersFrameBuffer::AddChara(CharaTask* chara, const atn::Matrix3x4& inverse) {
     if (mCharaNum < 8 && chara->IsQueriedTask()) {
         atn::Model& model = chara->mModel;
         ReplayChara& entry = mCharas[mCharaNum];
@@ -163,7 +163,7 @@ void PlayersFrameBuffer::fn_8056B55C(CharaTask* chara, const atn::Matrix3x4& inv
         entry.mArmsNo = chara->mArmsNo;
         entry.mMotionNum = model.mActiveSetNum;
         entry.mMatrix = inverse * model.mPose.mMtx;
-        entry.fn_8056BAA8(model);
+        entry.SetMotions(model);
         atn::MotionBuffer* buffer = &model.mMotionBuffers[0];
         const atn::MotionBuffer& reference = buffer[model.GetNodeNoByName("reference", 0)];
         entry.mReference = reference.mTranslation;
@@ -174,7 +174,7 @@ void PlayersFrameBuffer::fn_8056B55C(CharaTask* chara, const atn::Matrix3x4& inv
     }
 }
 
-void ReplayChara::fn_8056BAA8(const atn::Model& model) {
+void ReplayChara::SetMotions(const atn::Model& model) {
     for (int i = 0; i < 4; i++) {
         const atn::Model::MotionSet& set = model.mMotionSets[i];
         mMotions[i].mMotionNo = set.mMotionNo;
@@ -192,7 +192,7 @@ void ReplayChara::fn_8056BAA8(const atn::Model& model) {
     }
 }
 
-void PlayersFrameBuffer::fn_8056BD38() {
+void PlayersFrameBuffer::Restore() {
     for (int i = 0; i < mCharaNum; i++) {
         ReplayChara& entry = mCharas[i];
         SetCharaPose(entry, mMatrix);
@@ -230,20 +230,20 @@ void ReplayBuffer::RecordFrame() {
             ReplayFrame* frame = &mFrames[mFrameNo];
             frame->mMatrix = atn::TransMatrix(PlayerManager::instance_->GetCharaTop()->mPosition);
             atn::Matrix3x4 inverse = atn::GetInverse(frame->mMatrix);
-            frame->fn_8056CB24(PlayerManager::instance_->GetCharaTop(), inverse);
+            frame->AddChara(PlayerManager::instance_->GetCharaTop(), inverse);
             for (PlayerTask* chara = FriendManager::instance_->GetFriendTop(); chara != 0; chara = chara->GetNext()) {
                 if (chara->IsFreezeTask() ||
                     (chara->mType == 2 && chara->IsUnkQ())) {
                     continue;
                 }
-                frame->fn_8056CB24(chara, inverse);
+                frame->AddChara(chara, inverse);
             }
             for (EnemyTask* chara = EnemyManager::instance_->GetCharaTop(); chara != 0; chara = chara->GetNext()) {
                 if (chara->IsFreezeTask() ||
                     (chara->mType == 2 && chara->IsUnkQ())) {
                     continue;
                 }
-                frame->fn_8056CB24(chara, inverse);
+                frame->AddChara(chara, inverse);
             }
             RecordGimmicks(frame, inverse);
             frame->SetBullets();
@@ -264,7 +264,7 @@ void ReplayBuffer::RecordFrame() {
     }
 }
 
-void ReplayFrame::fn_8056CB24(CharaTask* chara, const atn::Matrix3x4& inverse) {
+void ReplayFrame::AddChara(CharaTask* chara, const atn::Matrix3x4& inverse) {
     if (mCharaNum < 15 && chara->IsQueriedTask()) {
         atn::Model& model = chara->mModel;
         ReplayChara& entry = mCharas[mCharaNum];
@@ -273,7 +273,7 @@ void ReplayFrame::fn_8056CB24(CharaTask* chara, const atn::Matrix3x4& inverse) {
         entry.mArmsNo = chara->mArmsNo;
         entry.mMotionNum = model.mActiveSetNum;
         entry.mMatrix = inverse * model.mPose.mMtx;
-        entry.fn_8056BAA8(model);
+        entry.SetMotions(model);
         atn::MotionBuffer* buffer = &model.mMotionBuffers[0];
         const atn::MotionBuffer& reference = buffer[model.GetNodeNoByName("reference", 0)];
         entry.mReference = reference.mTranslation;
@@ -320,7 +320,7 @@ void ReplayBuffer::FreeEffectEntries() {
                     if (isSame) {
                         isUnused = 0;
                         if (entry->mParam.mUnk5C == 0 ||
-                            other->mFrame + other->mParam.mEff->fn_80237784(entry->mFrame - other->mFrame) <
+                            other->mFrame + other->mParam.mEff->GetEndFrame(entry->mFrame - other->mFrame) <
                                 mFrame - FRAME_MAX * 2) {
                             list.erase(target);
                             other->mFrame = -1;
@@ -371,12 +371,12 @@ void ReplayBuffer::RecordGimmicks(ReplayFrame* frame, const atn::Matrix3x4& inve
             entry.mModel = model;
             frame->mGimmickNum++;
             entry.mMatrix = inverse * model->mPose.mMtx;
-            entry.fn_8056D610(*model);
+            entry.SetMotions(*model);
         }
     }
 }
 
-void ReplayGimmick::fn_8056D610(const atn::Model& model) {
+void ReplayGimmick::SetMotions(const atn::Model& model) {
     for (int i = 0; i < 1; i++) {
         const atn::Model::MotionSet& set = model.mMotionSets[i];
         mMotions[i].mMotionNo = set.mMotionNo;
@@ -481,7 +481,7 @@ void ReplayBuffer::SetFrameModels(int frame) {
             } else {
                 entry.mChara->RemoveArms(1);
             }
-            entry.mChara->fn_80148B38(distance);
+            entry.mChara->UpdateEquipModels(distance);
         }
         for (int i = 0; i < current.mGimmickNum; i++) {
             const ReplayGimmick& entry = current.mGimmicks[i];
@@ -533,7 +533,7 @@ void ReplayBuffer::SetFrameModels(int frame) {
             } else {
                 entry.mChara->RemoveArms(1);
             }
-            entry.mChara->fn_80148B38(distance);
+            entry.mChara->UpdateEquipModels(distance);
         }
         for (int i = 0; i < current.mGimmickNum; i++) {
             const ReplayGimmick& entry = current.mGimmicks[i];
@@ -647,18 +647,18 @@ void ReplayBuffer::RecordCurrent(int charaOnly) {
     mCurrent.mGimmickNum = 0;
     mCurrent.mMatrix = atn::TransMatrix(PlayerManager::instance_->GetCharaTop()->mPosition);
     atn::Matrix3x4 inverse = atn::GetInverse(mCurrent.mMatrix);
-    mCurrent.fn_8056CB24(PlayerManager::instance_->GetCharaTop(), inverse);
+    mCurrent.AddChara(PlayerManager::instance_->GetCharaTop(), inverse);
     for (PlayerTask* chara = FriendManager::instance_->GetFriendTop(); chara != 0; chara = chara->GetNext()) {
         if (chara->IsFreezeTask() || (chara->mType == 2 && chara->IsUnkQ())) {
             continue;
         }
-        mCurrent.fn_8056CB24(chara, inverse);
+        mCurrent.AddChara(chara, inverse);
     }
     for (EnemyTask* chara = EnemyManager::instance_->GetCharaTop(); chara != 0; chara = chara->GetNext()) {
         if (chara->IsFreezeTask() || (chara->mType == 2 && chara->IsUnkQ())) {
             continue;
         }
-        mCurrent.fn_8056CB24(chara, inverse);
+        mCurrent.AddChara(chara, inverse);
     }
     if (charaOnly == 0) {
         RecordGimmicks(&mCurrent, inverse);
@@ -706,7 +706,7 @@ void ReplayBuffer::StartReplay(int frame) {
             }
         }
         atn::EffectManager::instance_->UpdateEff();
-        atn::EffectManager::instance_->fn_80239C20();
+        atn::EffectManager::instance_->UpdateCounts();
     }
     atn::eff::nbEffGroup(0, 0);
     atn::EffectManager::instance_->SetEffectId(0);
@@ -757,7 +757,7 @@ void ReplayBuffer::EndReplay() {
             }
         }
         atn::EffectManager::instance_->UpdateEff();
-        atn::EffectManager::instance_->fn_80239C20();
+        atn::EffectManager::instance_->UpdateCounts();
     }
     atn::eff::nbEffGroup(0, 0);
     atn::EffectManager::instance_->SetEffectId(0);

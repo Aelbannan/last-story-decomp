@@ -68,7 +68,7 @@ int ControlMountle::Execute() {
     }
     if (model->GetMotionFrame(0) >= model->GetMotionEndFrame(0) - 5.0f) {
         if (mOwner->mPrevCtrlMode == 2) {
-            mOwner->fn_8015495C(0, 1, 1, 1);
+            mOwner->ClearAiAction(0, 1, 1, 1);
         }
         result = 1;
     }
@@ -110,7 +110,7 @@ ControlGuardMountle::ControlGuardMountle(CharaTask* owner, const atn::Vector3& p
     atn::Model* model = mOwner->GetModel();
     mOwner->SetGuard(0);
     mOwner->SetUnk12A7_10(0);
-    mOwner->fn_801446F0();
+    mOwner->StopMove();
     mDirection = position;
     float dot = mOwner->GetFront().Dot(position);
     if (dot > atn::math::Cos((float)M_PI / 4.0f)) {
@@ -183,7 +183,7 @@ int ControlGuardMountle::Execute() {
         return 0;
     }
     if (mOwner->mPrevCtrlMode == 2) {
-        mOwner->fn_8015495C(0, 1, 1, 1);
+        mOwner->ClearAiAction(0, 1, 1, 1);
     }
     mOwner->fn_8013CB68(1.0f, mOwner->GetDirection(), mSpeed, 0);
     return 1;
@@ -207,7 +207,7 @@ ControlWallMountle::ControlWallMountle(CharaTask* owner, const atn::Vector3& dir
     atn::Model* model = mOwner->GetModel();
     mOwner->SetGuard(0);
     mOwner->SetUnk12A7_10(0);
-    mOwner->fn_801446F0();
+    mOwner->StopMove();
     model->SetMotion(0, 0x213, 0.0f, 0, 0, 0.1f, 1);
     model->SetActiveSetNum(1);
     model->SetMotionWeight(0, 1.0f);
@@ -281,7 +281,7 @@ ControlJump::ControlJump(CharaTask* owner, const atn::Vector3& position, const a
     atn::Model* model = mOwner->GetModel();
     mOwner->SetGuard(0);
     mOwner->SetUnk12A7_10(0);
-    mOwner->fn_801446F0();
+    mOwner->StopMove();
     model->SetMotion(0, 0x214, 0.0f, 0, 1, 0.1f, 1);
     model->SetActiveSetNum(1);
     model->SetMotionWeight(0, 1.0f);

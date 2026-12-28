@@ -13,7 +13,7 @@
 
 MarketTask* gMarketTask;
 
-MarketTask* MarketTask::fn_804A1DDC(atn::Task* parent) {
+MarketTask* MarketTask::SetTask(atn::Task* parent) {
     if (gMarketTask == 0) {
         gMarketTask = new (MEMORY_TAG_3, "", "", 0) MarketTask(parent);
     }
@@ -76,7 +76,7 @@ void MarketTask::LoopExecute() {
     if (GameTask::instance_->GetGlobalFlag(250) != 1) {
         if (GameTask::instance_->mPlayTime != 0) {
             if (GameTask::instance_->mPlayTime % mInterval == 0) {
-                fn_804A233C();
+                UpdatePrices();
             }
         }
     }
@@ -85,7 +85,7 @@ void MarketTask::LoopExecute() {
 void MarketTask::Draw() {
 }
 
-void MarketTask::fn_804A233C() {
+void MarketTask::UpdatePrices() {
     if (GameTask::instance_ != 0) {
         MarketEntry* entry = mEntries.begin();
         for (unsigned int i = 0; i < mEntries.size(); entry++, i++) {
@@ -115,14 +115,14 @@ void MarketTask::fn_804A233C() {
     }
 }
 
-int MarketTask::fn_804A24C4(int id) const {
+int MarketTask::IsMarketItem(int id) const {
     if (FindEntry(id) != 0) {
         return 1;
     }
     return 0;
 }
 
-int MarketTask::fn_804A251C(int id) const {
+int MarketTask::GetPrice(int id) const {
     const db::Item* item = id > 0 ? db::GetItem(id) : 0;
     if (item != 0 && GameTask::instance_ != 0) {
         const MarketEntry* entry = FindEntry(id);
@@ -149,7 +149,7 @@ int MarketTask::fn_804A251C(int id) const {
 
 int MarketTask::fn_804A26DC() const { return GameTask::instance_->GetGlobalFlag(251) % 11; }
 
-int MarketTask::fn_804A2724(int id) const {
+int MarketTask::GetAveragePrice(int id) const {
     const db::Item* item = id > 0 ? db::GetItem(id) : 0;
     if (item != 0 && GameTask::instance_ != 0) {
         const MarketEntry* entry = FindEntry(id);
@@ -165,13 +165,13 @@ int MarketTask::fn_804A2724(int id) const {
     return 0;
 }
 
-void MarketTask::fn_804A2800(int id, int num) {
+void MarketTask::AddBoughtItem(int id, int num) {
     const db::Item* item = id > 0 ? db::GetItem(id) : 0;
     if (item != 0 && GameTask::instance_ != 0) {
         const MarketEntry* entry = FindEntry(id);
         if (entry != 0) {
             int paid = GameTask::instance_->GetGlobalFlag(entry->mField08);
-            int price = fn_804A251C(id);
+            int price = GetPrice(id);
             paid += price * num;
             GameTask::instance_->SetGlobalFlag(entry->mField08, paid, 0);
             int count = GameTask::instance_->GetGlobalFlag(entry->mField0C);
@@ -181,7 +181,7 @@ void MarketTask::fn_804A2800(int id, int num) {
     }
 }
 
-void MarketTask::fn_804A28F8(int id) {
+void MarketTask::ClearBoughtItem(int id) {
     const db::Item* item = id > 0 ? db::GetItem(id) : 0;
     if (item != 0 && GameTask::instance_ != 0) {
         const MarketEntry* entry = FindEntry(id);

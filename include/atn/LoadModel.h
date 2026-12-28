@@ -22,7 +22,7 @@ public:
     explicit LoadModel(const char* name) : LoadCore(name), mChunk(0), mOccluderChunk(0), mOccluderTree(0), mUnk78(0) {}
     virtual ~LoadModel();
     virtual void Setup();
-    void fn_80474F0C(ModelChunk* chunk);  // 0x80474F0C: prepares the meshes
+    void SetupMeshes(ModelChunk* chunk);  // 0x80474F0C, name descriptive: prepares the meshes
 
     ModelChunk* mChunk;                  // +0x5C
     OccluderChunk* mOccluderChunk;       // +0x60: used by LayerOcclusionCPU (0x800B3CC8)

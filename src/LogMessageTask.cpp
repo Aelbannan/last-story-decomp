@@ -133,7 +133,7 @@ void LogMessageTask::Draw() {
     }
 }
 
-void LogMessageTask::fn_8047961C(const wchar_t* text, int color, unsigned int flags, int level) {
+void LogMessageTask::AddMessage(const wchar_t* text, int color, unsigned int flags, int level) {
     if (Config::instance_->mLogMessageMode <= 0) {
         return;
     }

@@ -24,7 +24,7 @@
 namespace gmk {
 
 template <typename T>
-void fn_80417F40(atn::static_vector<CharaTask*, 16>& charas, T* manager) {
+void ListAliveCharas(atn::static_vector<CharaTask*, 16>& charas, T* manager) {  // 0x80417F40, name descriptive
     for (typename T::Chara* chara = manager->GetCharaTop(); chara != 0; chara = chara->GetNext()) {
         if (chara->IsAlive()) {
             charas.push_back(chara);
@@ -184,11 +184,11 @@ void FlamingArrow::LoopExecute() {
                 mArrows[i].mState = 3;
             }
         } else if (mArrows[i].mState == 3) {
-            atn::Color color = mArrows[i].mModel.fn_80417F14();
+            atn::Color color = mArrows[i].mModel.GetColor();
             color.r = MAX(0.0f, color.r - 0.02f);
             color.g = MAX(0.0f, color.g - 0.02f);
             color.b = MAX(0.0f, color.b - 0.02f);
-            mArrows[i].mModel.fn_80417F1C(color);
+            mArrows[i].mModel.SetColor(color);
             if (color.r <= 0.001f) {
                 mArrows[i].mState = 0;
             }
@@ -211,9 +211,9 @@ void FlamingArrow::LoopExecute() {
     } else {
         atn::static_vector<CharaTask*, 16> charas;
         if (mPoint->mIntParams[3] == 2) {
-            fn_80417F40(charas, EnemyManager::Order());
+            ListAliveCharas(charas, EnemyManager::Order());
         } else {
-            fn_80417F40(charas, PlayerManager::Order());
+            ListAliveCharas(charas, PlayerManager::Order());
         }
         if (charas.empty()) {
             return;
@@ -251,7 +251,7 @@ void FlamingArrow::LoopExecute() {
     mtx.Rotate(rot);
     arrow->mModel.SetMatrix(mtx);
     arrow->mModel.CalcMatrixStack(0);
-    arrow->mModel.fn_80417F1C(atn::Color(1.0f, 1.0f, 1.0f, 1.0f));
+    arrow->mModel.SetColor(atn::Color(1.0f, 1.0f, 1.0f, 1.0f));
     atn::EffectManager::GetInstance()->SetGroup(&arrow->mModel, 0);
     atn::EffectManager::GetInstance()->PlayEfp(mEfpArrow, &arrow->mModel, 1);
 }

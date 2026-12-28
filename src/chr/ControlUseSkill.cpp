@@ -67,7 +67,7 @@ int ControlUseSkill::Execute() {
                 Battle::ApplySkillChara(&damage, skill, mOwner, mOwner, 0, Battle::gNullFactor, 0, 0);
             } else {
                 BattleTask* battle = BattleTask::instance_;
-                battle->fn_800FB4B0(mOwner, skill, battle->GetHitId(), mOwner->mPosition, 0, 30, -1, 1);
+                battle->ApplySkillInRange(mOwner, skill, battle->GetHitId(), mOwner->mPosition, 0, 30, -1, 1);
             }
             if (GameTask::instance_ != 0 && GameTask::instance_->IsBattle()) {
                 if (skill->mId == mOwner->mStatus.mSkillPacks[3].mSkillIds[0]) {

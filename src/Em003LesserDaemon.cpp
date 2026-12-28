@@ -423,7 +423,7 @@ void Em003LesserDaemon::LoopExecute() {
                 atn::eff::nbEffGroup(&mSk047bEfp, 0);
                 atn::EffectManager::instance_->PlayEfp(mSk047bEfp, &mModel, 1.0f);
             }
-            fn_8016DA4C();
+            ClearChant();
             StartWait();
             SetControlMode(3);
         }
@@ -489,7 +489,7 @@ void Em003LesserDaemon::LoopExecute() {
             break;
         }
     }
-    fn_8014C540();
+    UpdateStatus();
     Update();
     UpdateGlowColor();
 }
@@ -912,7 +912,7 @@ void Em003LesserDaemon::ControlDead() {
         } else {
             mDeadDone = 1;
             Deactivate();
-            fn_800EE360();
+            NotifyDefeat();
         }
     } else {
         mDeadTime = 30;
@@ -988,7 +988,7 @@ void Em003LesserDaemon::UpdateHomingLaser() {
                 isThrow = true;
             }
             if (isThrow) {
-                fn_8016DA4C();
+                ClearChant();
                 control->SetMagicStarted(true);
                 atn::Vector3 position(mPosition);
                 position.y += 30.0f;
@@ -1147,9 +1147,9 @@ void Em003LesserDaemon::StartDeath() {
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 0x2E, 0.0f, 0, 0, 0.1f, 1);
     ClearConditionEffect();
-    fn_80178A6C();
-    fn_8015495C(0, 1, 1, 1);
-    fn_8016DA4C();
+    ClearBufferedSkills();
+    ClearAiAction(0, 1, 1, 1);
+    ClearChant();
     atn::EffectManager::instance_->GroupClear(&mSk047bEfp, 0, 0);
     AddDefeatExp();
     for (unsigned int i = 0; i < mChildren.size(); i++) {
@@ -1162,16 +1162,16 @@ void Em003LesserDaemon::StartDeath() {
 }
 
 void Em003LesserDaemon::StartChildDeath(int explode) {
-    mStatus.fn_8012DD70();
+    mStatus.SetDead();
     SetAction(2);
     mModel.mActiveSetNum = 1;
     mModel.mMotionSets[0].mWeight = 1.0f;
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 0x33, 0.0f, 0, 0, 0.1f, 1);
     ClearConditionEffect();
-    fn_80178A6C();
-    fn_8015495C(0, 1, 1, 1);
-    fn_8016DA4C();
+    ClearBufferedSkills();
+    ClearAiAction(0, 1, 1, 1);
+    ClearChant();
     atn::EffectManager::instance_->GroupClear(&mSk047bEfp, 0, 0);
     if (explode) {
         mHitId = BattleTask::instance_->GetHitId();

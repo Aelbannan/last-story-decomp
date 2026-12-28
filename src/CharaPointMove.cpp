@@ -208,7 +208,7 @@ void CharaPointMove::Update() {
                 GoToDestination();
             } else {
                 mNow = mNext;
-                mNext = scene->mPointConnectList[mNext - 1].fn_803CD958(mDest - 1);
+                mNext = scene->mPointConnectList[mNext - 1].GetNextNo(mDest - 1);
                 if (mNext > 0) {
                     mNextPosition = GetPointPosition(mNext);
                 } else {
@@ -371,7 +371,7 @@ void CharaPointMove::Stop(int keepHide, int keepGuard, int c) {
     mNextPosition = mOwner->mPosition;
     mMoveVector = atn::constant::VEC3_ZERO;
     if (mOwner->IsUnkD()) {
-        mOwner->fn_8016EB48(keepHide, keepGuard, c);
+        mOwner->ResetControl(keepHide, keepGuard, c);
     }
     mIsStopped = 1;
     if (!mOwner->mHide && mDestKind == 1) {
@@ -414,10 +414,10 @@ void CharaPointMove::Restart() {
         SetPosition(mTargetPosition, mOwner->GetPosition(), mTargetRotationY, mFlags);
         break;
     case 6:
-        fn_80128B20(mTarget, mOwner->GetPosition(), mGoalDistance, mFlags);
+        SetTargetDistance(mTarget, mOwner->GetPosition(), mGoalDistance, mFlags);
         break;
     case 7:
-        fn_80128C08(mTarget, mOwner->GetPosition(), mTargetOffsetAngle, mFlags);
+        SetTargetAngle(mTarget, mOwner->GetPosition(), mTargetOffsetAngle, mFlags);
         break;
     }
     Start();
@@ -433,7 +433,7 @@ void CharaPointMove::SetPoint(int no, const atn::Vector3& position, int flags) {
             mFlags = flags;
             mDest = no;
             mNow = start;
-            mNext = scene->mPointConnectList[start - 1].fn_803CD958(no - 1);
+            mNext = scene->mPointConnectList[start - 1].GetNextNo(no - 1);
             gs::MovePoint* point = &scene->mMovePointList[mNow - 1];
             if (mNext > 0) {
                 if ((point->mPosition - position).GetSquareLength() >= point->mRadius * point->mRadius) {
@@ -513,7 +513,7 @@ void CharaPointMove::SetPosition(const atn::Vector3& target, const atn::Vector3&
     }
 }
 
-void CharaPointMove::fn_80128B20(CharaTask* target, const atn::Vector3& position, float distance, int flags) {
+void CharaPointMove::SetTargetDistance(CharaTask* target, const atn::Vector3& position, float distance, int flags) {
     GameScene* scene = GetCurrentScene();
     if (scene == 0 || target == 0) {
         return;
@@ -526,7 +526,7 @@ void CharaPointMove::fn_80128B20(CharaTask* target, const atn::Vector3& position
     mGoalDistance = distance;
 }
 
-void CharaPointMove::fn_80128C08(CharaTask* target, const atn::Vector3& position, float rotationY, int flags) {
+void CharaPointMove::SetTargetAngle(CharaTask* target, const atn::Vector3& position, float rotationY, int flags) {
     GameScene* scene = GetCurrentScene();
     if (scene == 0 || target == 0) {
         return;

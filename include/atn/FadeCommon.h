@@ -14,11 +14,11 @@ public:
           mFlagAtEnd(0), mDeleteAtEnd(0), mColorStart(colorStart), mColorEnd(colorEnd), mDepth(-100.0f) {}
     virtual ~FadeCommon();                         // slot 0, 0x8006A09C
     virtual bool Query() { return true; }          // slot 1, 0x8006A944
-    virtual void LoopExecute() { fn_8006A0F4(); }  // slot 2, 0x8006A940
+    virtual void LoopExecute() { UpdateFade(); }   // slot 2, 0x8006A940
     virtual void Draw() {}                         // slot 3, 0x8006A94C
 
-    void fn_8006A0F4();       // 0x8006A0F4, advances the time; the name is unknown
-    int fn_8006A204() const;  // 0x8006A204, is it over
+    void UpdateFade();        // 0x8006A0F4, name descriptive, advances the time
+    int IsEnd() const;        // 0x8006A204, name descriptive, is it over
 
     // The color at this time. Inlined in 0x8006A374 and 0x8006A734, the name is descriptive.
     unsigned int GetColor() const {

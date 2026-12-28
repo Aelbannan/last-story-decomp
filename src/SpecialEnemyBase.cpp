@@ -89,10 +89,10 @@ void SpecialEnemyBase::Damaged(AttackInfo& info, int a) {
     }
 }
 
-void SpecialEnemyBase::fn_805A40BC() {
+void SpecialEnemyBase::UpdateDead() {
     if (!mUnk12A4_02) {
         if ((mCtrlMode == 2 && mModel.GetMotionFrame(0) < mModel.GetMotionEndFrame(0) && !mModel.mMotionSets[0].mLoop) ||
-            (mCtrlMode == 6 && !fn_8015EB2C())) {
+            (mCtrlMode == 6 && !IsControlEnd())) {
             UpdateAction();
             mReviveTime = 0;
             return;
@@ -100,10 +100,10 @@ void SpecialEnemyBase::fn_805A40BC() {
     }
     mColliCapsule.ClearFlags(1);
     mUnk12A4_02 = 1;
-    fn_800EAECC();
+    UpdateDeadTime();
 }
 
-void SpecialEnemyBase::fn_805A418C(AttackInfo& info) {
+void SpecialEnemyBase::AlertByDamage(AttackInfo& info) {
     if ((mStatus.mCondition & 0x40) != 0x40 && !mAIData.mPick.fn_8011D21C()) {
         if (info.mAttacker != 0 && info.mAttacker->mAttractHate) {
             mAIData.mPick.SetState(this, 1);
@@ -117,13 +117,13 @@ void SpecialEnemyBase::fn_805A418C(AttackInfo& info) {
     }
 }
 
-void SpecialEnemyBase::fn_805A4258() {
+void SpecialEnemyBase::UpdateAutoMove() {
     float power = 0.0f;
     float speed = 1.0f;
     atn::Vector3 rotation = mRotation;
     if (mCtrlMode == 2) {
-        if (mPathPoints.size() >= 2 && fn_8017B3C0()) {
-            fn_8017B434();
+        if (mPathPoints.size() >= 2 && CanMovePath()) {
+            StartPathMove();
         }
     } else if (mCtrlMode == 7) {
         mPointMove.Update();
@@ -139,14 +139,14 @@ void SpecialEnemyBase::fn_805A4258() {
         }
         if (mPathPoints.size() >= 2 && IsUnkH()) {
             if (mPointMove.mIsStopped != 0) {
-                fn_8017B434();
-            } else if (!fn_8017B3C0()) {
-                fn_80171DB0();
-                fn_8017BC4C();
+                StartPathMove();
+            } else if (!CanMovePath()) {
+                StopPointMove();
+                ClearPathIndex();
             }
         }
     } else if (mCtrlMode == 6) {
-        fn_8013A258();
+        UpdateProgramControl();
         return;
     }
     fn_8013CB68(power, rotation, mMoveSpeed * speed, 0);

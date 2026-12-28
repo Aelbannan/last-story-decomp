@@ -45,8 +45,8 @@ public:
     virtual bool Query();        // slot 1, 0x805BC9F4
     virtual void LoopExecute();  // slot 2, 0x805BCD00
 
-    void fn_805BCF08();  // 0x805BCF08: reads the pages from the file
-    void fn_805BD29C();  // 0x805BD29C: goes to the next page
+    void ParseFile();    // 0x805BCF08, name descriptive: reads the pages from the file
+    void NextPage();     // 0x805BD29C, name descriptive: goes to the next page
     bool IsWaiting() const;  // inlined in 0x805BCD00, the name is descriptive
 
     int mId;                           // +0x48

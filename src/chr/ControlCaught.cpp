@@ -20,16 +20,16 @@ ControlCaught::ControlCaught(CharaTask* owner, atn::Matrix3x4* node, int release
     }
     mOwner->mActionMode = 0;
     mOwner->mCtrlModeSub = 0x11;
-    mOwner->fn_8016DA4C();
+    mOwner->ClearChant();
     mOwner->EndAttractHate(1);
     if (mOwner->GetHide()) {
         mOwner->mHide = 0;
     }
     if (mOwner->HasCannonball()) {
-        mOwner->fn_801750FC();
+        mOwner->ReleaseCannonball();
     }
     if (mOwner->IsUnkM()) {
-        mOwner->fn_80154344();
+        mOwner->EndHideSide();
     }
     if (mOwner->mCrouch) {
         mOwner->SetCrouch(0);
@@ -48,7 +48,7 @@ int ControlCaught::Execute() {
         if (mShowLever) {
             GameUI::instance_->mIsLeverShown = 1;
         }
-        if (mRestSwingCount > 0 && mLeverEnabled && Config::instance_->mKeyInput.fn_8012476C(0x22) != 0) {
+        if (mRestSwingCount > 0 && mLeverEnabled && Config::instance_->mKeyInput.IsShaken(0x22) != 0) {
             mRestSwingCount--;
         }
     }

@@ -38,11 +38,11 @@ public:
     void ControlThrow();
     void PlayTargetOutEfp();
     void UpdateHate();
-    void fn_80252E6C();
-    void fn_802531F4();
+    void SelectNextAction();  // 0x80252E6C, name descriptive
+    void UpdateMirror();  // 0x802531F4, name descriptive
     int GetMirrorState() const { return mMirrorState; }  // inlined in 0x80251344: two compares that are not joined
-    void fn_80253884();
-    void fn_80253C9C();
+    void UpdateAttack();  // 0x80253884, name descriptive
+    void UpdateSwapPlace();  // 0x80253C9C, name descriptive
     void SetMindows();  // removed by the linker, see the source
 
     // Inlined at every use; the names are descriptive.

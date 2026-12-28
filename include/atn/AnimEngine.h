@@ -13,7 +13,7 @@ public:
     // A key is (time, value, x of the tangent, y of the tangent). 0x80507794.
     AnimSegment(const Vector4& start, const Vector4& end, float time, bool weighted);
 
-    float fn_805077F4();  // 0x805077F4: value at the time
+    float Evaluate();  // 0x805077F4, name descriptive: value at the time
 
 private:
     float mX[4];     // +0x00, control points

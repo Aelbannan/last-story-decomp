@@ -16,7 +16,7 @@ public:
     Texture();                      // 0x800D5738
     ~Texture();                     // 0x800D5808
     void LoadRequest(const char* name);  // 0x800D5908
-    void fn_800D594C(const char* name);  // 0x800D594C: loads as well, meaning of the difference unknown
+    void LoadRequestWait(const char* name);  // 0x800D594C, name descriptive: loads as well, meaning of the difference unknown
     int IsLoading();                // 0x800D59B8: builds the texture object once the file is there
     int CreateResolveTexture();     // 0x800D5A3C: allocates a buffer of the screen size, returns 1
     // 0x800D5B58, name descriptive: allocates a buffer, returns 1. The name is not used.

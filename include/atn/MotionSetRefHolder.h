@@ -16,9 +16,9 @@ struct MotionSetRefHolder {
     // Shares the archive if it is loaded already. If not and if temporary is set, reads it; the archive is then deleted
     // when nobody uses it. inPlace: the files in it are used without a copy. The second function waits for the archive.
     void Load(const char* name, int inPlace, int temporary, int wait);         // 0x80470364, name descriptive
-    void fn_8047043C(const char* name, int inPlace, int temporary);            // 0x8047043C
+    void Load(const char* name, int inPlace, int temporary);                   // 0x8047043C, name descriptive
     void Release();      // 0x80470528, name descriptive: releases the archive
-    int fn_8047054C();   // 0x8047054C: is it still loading
+    int IsLoading();     // 0x8047054C, name descriptive: is it still loading
 };
 
 }  // namespace atn

@@ -90,7 +90,7 @@ const wchar_t* GetMenuText(int list, int index) {
     if (list == 0) {
         atn::D2A_Manager::TextTable* texts = &atn::D2A_Manager::instance_->mTexts;
         if (texts != 0) {
-            texts->fn_801F3E20(sText, index);
+            texts->FindText(sText, index);
         }
         return sText.c_str();
     }

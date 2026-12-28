@@ -274,7 +274,7 @@ inline void Matrix3x4::Rotate(const Vector3& rotation) {
     *this = result;
 }
 
-inline void Matrix3x4::fn_801496A8(float x, float y, float z) {
+inline void Matrix3x4::RotateXYZ(float x, float y, float z) {
     Matrix3x4 result;
     PSMTXConcat(m, EulerMatrix(x, y, z).m, result.m);
     *this = result;

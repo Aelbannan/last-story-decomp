@@ -344,7 +344,7 @@ void Sequence::UpdateState() {
     case STATE_PREPARING:
         Manager::s_Instance->PreloadNextVoice(0, 0);
         if (mIsPackLoading) {
-            if (!mPack.fn_8047054C()) {
+            if (!mPack.IsLoading()) {
                 LoadResources();
                 mIsPackLoading = 0;
             }
@@ -393,7 +393,7 @@ void Sequence::UpdateState() {
                 if (mDemoEnd->IsFinished() && Config::instance_->mKeyInput.Press(0)) {
                     mDemoEnd->SetTimerStep(-1.5f);
                     mDemoEndFrames = 30;
-                    atn::FadeColor* fade = atn::FadeColor::fn_8006A250(this, 30, 0xFFFFFFFF, 0xFF000000);
+                    atn::FadeColor* fade = atn::FadeColor::SetTask(this, 30, 0xFFFFFFFF, 0xFF000000);
                     fade->mActive = 1;
                     fade->mHold = 10;
                     fade->mDeleteAtEnd = 1;
@@ -591,7 +591,7 @@ int Sequence::IsPrepareComplete() {
     if (atn::SE::IsLoadingBank(mSoundBank)) {
         return 0;
     }
-    if (GameVoice::instance_ != 0 && GameVoice::instance_->fn_803EB234()) {
+    if (GameVoice::instance_ != 0 && GameVoice::instance_->IsLoading()) {
         return 0;
     }
     if (Manager::s_Instance->IsMultiAudioLoading()) {

@@ -273,7 +273,7 @@ void Em309Ghoul::LoopExecute() {
                 break;
         }
     }
-    fn_8014C540();
+    UpdateStatus();
     Update();
     if (mUnk15B8) {
         UpdateExplosionRows();
@@ -360,7 +360,7 @@ void Em309Ghoul::LoopExecute() {
 void Em309Ghoul::Damaged(AttackInfo& info, int a) {
     if ((info.mDamageSphereNo == 1 && mActionMode != 10) || info.mSkill->mId == 308) {
         if (info.mDamageSphereNo == 1) {
-            GameTask::instance_->fn_80376254(3, 5);
+            GameTask::instance_->StartMotionBlur(3, 5);
         }
         info.mFlags |= 0x800;
         if (info.mSkill->mId == 308) {
@@ -515,9 +515,9 @@ atn::Vector3 Em309Ghoul::GetTargetPosition(int kind) const {
 
 void Em309Ghoul::SetDead() {
     ClearConditionEffect();
-    mStatus.fn_8012DD70();
-    fn_8015495C(0, 1, 1, 1);
-    fn_8016DA4C();
+    mStatus.SetDead();
+    ClearAiAction(0, 1, 1, 1);
+    ClearChant();
     mLookTarget = 0;
     mDeadTime = 80;
     mUnk15B0 = 30;
@@ -608,7 +608,7 @@ void Em309Ghoul::UpdateMove() {
             }
         }
     } else if (mCtrlMode == 6) {
-        fn_8013A258();
+        UpdateProgramControl();
         return;
     }
     fn_8013CB68(speed, rotation, moveSpeed, 1);
@@ -918,7 +918,7 @@ void Em309Ghoul::ControlDead() {
             atn::RenderConfig::instance_->mFrameSpeed = 1.0f;
             mDeadDone = 1;
             Deactivate();
-            fn_800EE360();
+            NotifyDefeat();
         }
     } else {
         atn::RenderConfig::instance_->mFrameSpeed = 0.5f;
@@ -1436,7 +1436,7 @@ void Em309Ghoul::UpdateMode12() {
             atn::eff::nbEffGroup(this, 0x132);
             atn::EffectManager::instance_->PlayEfp(mBu003Efp, mGimmick2058->GetCurrentModel(), 1.0f);
             SetParam(db::GetCharaParam("em_dg010Boss"));
-            fn_8014C540();
+            UpdateStatus();
         }
         if (mModel.GetMotionFrame(0) >= 25.0f && mModel.GetMotionFrame(0) < 26.0f) {
             mModel.SetActiveSetNum(1);

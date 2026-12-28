@@ -66,7 +66,7 @@ void LoadModel::Setup() {
                     }
                 }
             }
-            fn_80474F0C(chunk);
+            SetupMeshes(chunk);
             for (int i = 0; i < mChunk->mMeshNum; i++) {
                 const MeshChunk* mesh = mChunk->mMeshes[i];
                 if (mesh->mUnk24[0] != -1 || mesh->mUnk24[1] != -1) {
@@ -86,7 +86,7 @@ static const int sUnk80755DE0[11] = {
     1, 2, 1, 2, 4, 3, 4, 2, 2, 3, 4,
 };
 
-void LoadModel::fn_80474F0C(ModelChunk* chunk) {
+void LoadModel::SetupMeshes(ModelChunk* chunk) {
     mDescriptorNos.Create(chunk->mMeshNum, MEMORY_TAG_6, 0);
 
     for (int i = 0; i < chunk->mMeshNum; i++) {
@@ -250,7 +250,7 @@ void LoadModel::fn_80474F0C(ModelChunk* chunk) {
     }
 }
 
-ModelChunk* LH_Model::fn_80475DF8() const {
+ModelChunk* LH_Model::GetChunk() const {
     return mCore != 0 ? ((LoadModel*)mCore)->mChunk : 0;
 }
 
@@ -275,31 +275,31 @@ void LH_Model::LoadRequest(const char* name) {
     mCore = Loader::sInstance->Request<LoadModel>(targetName, 1);
 }
 
-Matrix3x4* LH_Model::fn_80476130() const {
+Matrix3x4* LH_Model::GetInverseBind() const {
     return mCore != 0 ? ((LoadModel*)mCore)->mInverseBind.GetData() : 0;
 }
 
-const VertexArray* LH_Model::fn_8047614C(int meshNo) const {
+const VertexArray* LH_Model::GetVertexArrays(int meshNo) const {
     return mCore != 0 ? ((LoadModel*)mCore)->mVertexArrays[meshNo].mArrays : 0;
 }
 
-const VertexDescriptor* LH_Model::fn_80476170(int meshNo) const {
+const VertexDescriptor* LH_Model::GetVertexDescriptor(int meshNo) const {
     return GraphicsDevice::instance_->mDescriptors[((LoadModel*)mCore)->mDescriptorNos[meshNo]].mDescriptor;
 }
 
-const OccluderChunk* LH_Model::fn_80476194() const {
+const OccluderChunk* LH_Model::GetOccluder() const {
     return mCore != 0 ? ((LoadModel*)mCore)->mOccluderChunk : 0;
 }
 
-const OccluderTree* LH_Model::fn_804761B0() const {
+const OccluderTree* LH_Model::GetOccluderTree() const {
     return mCore != 0 ? ((LoadModel*)mCore)->mOccluderTree : 0;
 }
 
-short* LH_Model::fn_804761CC() const {
+short* LH_Model::GetMeshNodes() const {
     return mCore != 0 ? ((LoadModel*)mCore)->mMeshNodes.GetData() : 0;
 }
 
-unsigned int LH_Model::fn_804761E8() const {
+unsigned int LH_Model::GetMeshNodeNum() const {
     return mCore != 0 ? ((LoadModel*)mCore)->mMeshNodes.size() : 0;
 }
 

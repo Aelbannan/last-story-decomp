@@ -25,9 +25,9 @@ public:
         int mWeights[32];  // +0x84, 10 where the file has nothing
     };
 
-    void fn_805061CC(const char* data, unsigned int size);  // reads the file
-    const Group* fn_80506530(int no) const;                 // 0 if there is none
-    int fn_80506560(int mode, int index, int rank) const;
+    void Parse(const char* data, unsigned int size);        // 0x805061CC, name descriptive: reads the file
+    const Group* GetGroup(int no) const;                    // 0x80506530, name descriptive: 0 if there is none
+    int ChooseItem(int mode, int index, int rank) const;  // 0x80506560, name descriptive
 
 private:
     // Inlined in 0x80506560, 0x80506530 is the same function out of line.
@@ -84,7 +84,7 @@ public:
         CATEGORY_ALL = 21  // the index runs through the first 20 categories
     };
 
-    void fn_80506D98(const char* data, unsigned int size);  // 0x80506D98: reads the file
+    void Parse(const char* data, unsigned int size);  // 0x80506D98, name descriptive: reads the file
 
     PlayMessage* Get(int category, int index);  // 0x804C54FC
     int GetCount(int category) const {
@@ -143,12 +143,12 @@ public:
         int mUnk10;  // +0x10
     };
 
-    void fn_80507314(const char* data, unsigned int size);      // reads the file
+    void Parse(const char* data, unsigned int size);            // 0x80507314, name descriptive: reads the file
     const Rank* FindRankByPoint(int point) const;               // 0x805075C8, name descriptive: rank with this many points
     const Rank* fn_80507614(int point) const;                   // 0 below the end of the first rank
-    int fn_80507658(int before, int after) const;               // 1 if the rank changes
-    int fn_805076FC(int mode, int index, int place) const;
-    int fn_80507768(int point) const;                           // limits it to 0..99999
+    int IsRankChanged(int before, int after) const;             // 0x80507658, name descriptive: 1 if the rank changes
+    int GetPoint(int mode, int index, int place) const;  // 0x805076FC, name descriptive
+    int LimitPoint(int point) const;  // 0x80507768, name descriptive: limits it to 0..99999
 
     const Rank& GetRank(int index) const { return mRanks[index]; }  // the name is descriptive
 

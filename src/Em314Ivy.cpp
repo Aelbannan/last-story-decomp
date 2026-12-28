@@ -114,7 +114,7 @@ bool Em314Ivy::Query() {
                 if (mAppearPoints.full()) {
                     break;
                 }
-                if (i == scene->mPointConnectList[no - 1].fn_803CD958(i - 1)) {
+                if (i == scene->mPointConnectList[no - 1].GetNextNo(i - 1)) {
                     mAppearPoints.push_back(&scene->mMovePointList[i - 1]);
                 }
             }
@@ -133,7 +133,7 @@ bool Em314Ivy::Query() {
                             break;
                         }
                     }
-                    if (!found && j == scene->mPointConnectList[from->mNumber - 1].fn_803CD958(j - 1)) {
+                    if (!found && j == scene->mPointConnectList[from->mNumber - 1].GetNextNo(j - 1)) {
                         neighbors.push_back(point);
                     }
                 }
@@ -189,7 +189,7 @@ void Em314Ivy::ReadParameter(const char* data, unsigned int size) {
 void Em314Ivy::LoopExecute() {
     FindHiddenTarget();
     UpdateActionMode();
-    fn_8014C540();
+    UpdateStatus();
     if (!IsDeletedTask() && !mUnk12A4_02) {
         Update();
     }
@@ -299,7 +299,7 @@ void Em314Ivy::SetActionMode(int mode) {
         mModel.UpdateMotion(1);
         break;
     case 10: {
-        fn_80178A6C();
+        ClearBufferedSkills();
         if (mAppearPoints.size() != 0 && mRandomPosition) {
             const GameScene* scene = GameTask::instance_ != 0 ? GameTask::instance_->mScene : 0;
             if (scene != 0) {
@@ -400,14 +400,14 @@ void Em314Ivy::UpdateActionMode() {
                 SetActionMode(9);
                 mActionWaitFrame = mReleaseWaitFrame;
             } else {
-                mStatus.fn_8012DD70();
+                mStatus.SetDead();
                 SetActionMode(8);
             }
         }
         UpdateAction();
         break;
     case 2:
-        fn_805A40BC();
+        UpdateDead();
         break;
     default:
         SetActionMode(6);
@@ -506,7 +506,7 @@ void Em314Ivy::UpdateAction() {
                 mAction.mTimer = 0;
                 BattleTask* battle = BattleTask::instance_;
                 if (battle != 0 && mSkillId > 0) {
-                    battle->fn_800FD658(0, mCaughtChara, db::GetSkill(mSkillId), battle->GetHitId(), 0, 30);
+                    battle->ApplySkillHit(0, mCaughtChara, db::GetSkill(mSkillId), battle->GetHitId(), 0, 30);
                     if (mCaughtChara != 0 && GameVoice::instance_ != 0 && rand() % 2 == 0) {
                         GameVoice::instance_->PlayBattleVoice(mCaughtChara, 42, 0, 1.0f, 10.0f);
                     }
@@ -545,11 +545,11 @@ void Em314Ivy::UpdateAction() {
             break;
         }
     } else {
-        fn_805A4258();
+        UpdateAutoMove();
         return;
     }
     if (enable && mLookTarget != 0) {
-        fn_80140588(distance, rotation, mMoveSpeed * speed);
+        MoveLockOn(distance, rotation, mMoveSpeed * speed);
     } else {
         fn_8013CB68(distance, rotation, mMoveSpeed * speed, 0);
     }

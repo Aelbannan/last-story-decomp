@@ -162,8 +162,8 @@ void GameVoice::LoopExecute() {
         if (voice->mFrame >= voice->mDelay) {
             if (GameTask::instance_ != 0 && GameTask::instance_->mState == 0 && Event::Manager::s_Instance != 0 &&
                 Event::Manager::s_Instance->mSequence == 0) {
-                voice->mChara->fn_80179F98(voice->mVoice);
-                fn_803EA09C(voice->mChara, voice->mName, voice->mIs3D, voice->mReplace, 0, voice->mVolume);
+                voice->mChara->SetLastVoice(voice->mVoice);
+                PlayCharaVoice(voice->mChara, voice->mName, voice->mIs3D, voice->mReplace, 0, voice->mVolume);
             }
             mBattleVoices.erase(voice);
         } else {
@@ -244,13 +244,13 @@ void GameVoice::LoopExecute() {
     }
 }
 
-atn::SoundHandle GameVoice::fn_803E907C(const char* name, const atn::Vector3& position, float volume, int startOffset,
-                                        int replace) {
+atn::SoundHandle GameVoice::Play(const char* name, const atn::Vector3& position, float volume, int startOffset,
+                                 int replace) {
     atn::SoundHandle handle;
     if (mCommands.full()) {
         return handle;
     }
-    Voice* voice = fn_803EB7E4(GetSoundNumber(name), replace);
+    Voice* voice = GetFreeVoice(GetSoundNumber(name), replace);
     if (voice == 0) {
         return handle;
     }
@@ -268,7 +268,7 @@ atn::SoundHandle GameVoice::fn_803E907C(const char* name, const atn::Vector3& po
     voice->mIsLipSyncRequested = false;
     voice->mHandle.SetVolume(volume, 0);
     voice->mHandle.SetFxSend(1.0f, 1.0f, 1.0f);
-    if (atn::AudioDevice::Order()->fn_80049C3C(name) != 0) {
+    if (atn::AudioDevice::Order()->IsFxSendOff(name) != 0) {
         voice->mHandle.SetFxSend(0.0f, 0.0f, 0.0f);
     }
     voice->mPosition = position;
@@ -279,12 +279,12 @@ atn::SoundHandle GameVoice::fn_803E907C(const char* name, const atn::Vector3& po
     return voice->mHandle;
 }
 
-atn::SoundHandle GameVoice::fn_803E9608(const char* name, float volume, int startOffset, int replace) {
+atn::SoundHandle GameVoice::Play(const char* name, float volume, int startOffset, int replace) {
     atn::SoundHandle handle;
     if (mCommands.full()) {
         return handle;
     }
-    Voice* voice = fn_803EB7E4(GetSoundNumber(name), replace);
+    Voice* voice = GetFreeVoice(GetSoundNumber(name), replace);
     if (voice == 0) {
         return handle;
     }
@@ -302,7 +302,7 @@ atn::SoundHandle GameVoice::fn_803E9608(const char* name, float volume, int star
     voice->mIsLipSyncRequested = false;
     voice->mHandle.SetVolume(volume, 0);
     voice->mHandle.SetFxSend(1.0f, 1.0f, 1.0f);
-    if (atn::AudioDevice::Order()->fn_80049C3C(name) != 0) {
+    if (atn::AudioDevice::Order()->IsFxSendOff(name) != 0) {
         voice->mHandle.SetFxSend(0.0f, 0.0f, 0.0f);
     }
     Command command;
@@ -312,12 +312,12 @@ atn::SoundHandle GameVoice::fn_803E9608(const char* name, float volume, int star
     return voice->mHandle;
 }
 
-atn::SoundHandle GameVoice::fn_803E9B7C(int id, float volume, int startOffset, int replace) {
+atn::SoundHandle GameVoice::Play(int id, float volume, int startOffset, int replace) {
     atn::SoundHandle handle;
     if (mCommands.full()) {
         return handle;
     }
-    Voice* voice = fn_803EB7E4(id, replace);
+    Voice* voice = GetFreeVoice(id, replace);
     if (voice == 0) {
         return handle;
     }
@@ -342,13 +342,13 @@ atn::SoundHandle GameVoice::fn_803E9B7C(int id, float volume, int startOffset, i
     return voice->mHandle;
 }
 
-atn::SoundHandle GameVoice::fn_803EA09C(CharaTask* chara, const char* name, int is3D, int replace, int startOffset,
-                                        float volume) {
+atn::SoundHandle GameVoice::PlayCharaVoice(CharaTask* chara, const char* name, int is3D, int replace, int startOffset,
+                                           float volume) {
     atn::SoundHandle handle;
     if (mCommands.full()) {
         return handle;
     }
-    Voice* voice = fn_803EB668(chara, name, replace);
+    Voice* voice = GetCharaVoice(chara, name, replace);
     if (voice == 0) {
         return handle;
     }
@@ -382,7 +382,7 @@ atn::SoundHandle GameVoice::fn_803EA09C(CharaTask* chara, const char* name, int 
     voice->mOwner = chara;
     command.mVoice->mHandle.SetVolume(volume, 0);
     command.mVoice->mHandle.SetFxSend(1.0f, 1.0f, 1.0f);
-    if (atn::AudioDevice::Order()->fn_80049C3C(name) != 0) {
+    if (atn::AudioDevice::Order()->IsFxSendOff(name) != 0) {
         command.mVoice->mHandle.SetFxSend(0.0f, 0.0f, 0.0f);
     }
     mCommands.push_back(command);
@@ -406,7 +406,7 @@ void GameVoice::PlayBattleVoice(CharaTask* chara, int voice, int delay, float vo
     if (mBattleVoices.full()) {
         return;
     }
-    if (!fn_803EBA54()) {
+    if (!HasFreeVoice()) {
         return;
     }
     if (chara == 0 && FriendManager::instance_ != 0) {
@@ -451,7 +451,7 @@ void GameVoice::PlayBattleVoice(CharaTask* chara, int voice, int delay, float vo
     mBattleVoices.push_back(battleVoice);
 }
 
-void GameVoice::fn_803EAA7C(CharaTask* chara, int voice, float arg2) {
+void GameVoice::OpenVoiceMessage(CharaTask* chara, int voice, float arg2) {
     atn::SoundHandle handle;
     if (GameTask::instance_ != 0 && GameTask::instance_->GetNextSceneInfo().mStep != 0) {
         return;
@@ -463,7 +463,7 @@ void GameVoice::fn_803EAA7C(CharaTask* chara, int voice, float arg2) {
         return;
     }
     const db::VoiceTable* table = chara->mVoiceTable;
-    if (table == 0 || table->fn_8021FFB0(voice) <= 0) {
+    if (table == 0 || table->GetMessageId(voice) <= 0) {
         return;
     }
     GameScene* scene;
@@ -472,7 +472,7 @@ void GameVoice::fn_803EAA7C(CharaTask* chara, int voice, float arg2) {
     } else {
         scene = 0;
     }
-    const GameMessage* message = scene != 0 ? scene->GetMessage(table->fn_8021FFB0(voice)) : 0;
+    const GameMessage* message = scene != 0 ? scene->GetMessage(table->GetMessageId(voice)) : 0;
     if (message == 0) {
         return;
     }
@@ -480,14 +480,14 @@ void GameVoice::fn_803EAA7C(CharaTask* chara, int voice, float arg2) {
     GameUI::instance_->mSpeaker = chara;
 }
 
-CharaTask* GameVoice::fn_803EAC20() {
+CharaTask* GameVoice::GetSpeaker() {
     if (GameUI::instance_ != 0) {
         return GameUI::instance_->mSpeaker;
     }
     return 0;
 }
 
-void GameVoice::fn_803EAC3C(CharaTask* chara) {
+void GameVoice::RemoveChara(CharaTask* chara) {
     if (GameUI::instance_ != 0 && (GameUI::instance_->GetSpeaker() == chara || chara == 0)) {
         GameUI::instance_->SetSpeaker(0);
     }
@@ -499,10 +499,10 @@ void GameVoice::fn_803EAC3C(CharaTask* chara) {
             ++command;
         }
     }
-    fn_803EAF60(chara);
+    RemoveBattleVoices(chara);
 }
 
-void GameVoice::fn_803EAF60(CharaTask* chara) {
+void GameVoice::RemoveBattleVoices(CharaTask* chara) {
     for (BattleVoice* voice = mBattleVoices.begin(); voice != mBattleVoices.end();) {
         if (voice->mChara == chara || chara == 0) {
             mBattleVoices.erase(voice);
@@ -512,8 +512,8 @@ void GameVoice::fn_803EAF60(CharaTask* chara) {
     }
 }
 
-int GameVoice::fn_803EB038(const char* name, int startOffset) {
-    Voice* voice = fn_803EB7E4(GetSoundNumber(name), 0);
+int GameVoice::PrepareVoice(const char* name, int startOffset) {
+    Voice* voice = GetFreeVoice(GetSoundNumber(name), 0);
     if (voice == 0 || voice->mIsPrepared || voice->mIsLipSyncRequested) {
         return 0;
     }
@@ -526,7 +526,7 @@ int GameVoice::fn_803EB038(const char* name, int startOffset) {
     return 1;
 }
 
-int GameVoice::fn_803EB234() {
+int GameVoice::IsLoading() {
     for (int i = 0; i < VOICE_MAX; i++) {
         Voice& voice = mVoices[i];
         if (voice.mHandle.IsLoading() || voice.mBinary.IsLoading()) {
@@ -536,7 +536,7 @@ int GameVoice::fn_803EB234() {
     return 0;
 }
 
-int GameVoice::fn_803EB2A4(const char* name) {
+int GameVoice::IsPrepared(const char* name) {
     unsigned int id = GetSoundNumber(name);
     for (int i = 0; i < VOICE_MAX; i++) {
         Voice& voice = mVoices[i];
@@ -547,7 +547,7 @@ int GameVoice::fn_803EB2A4(const char* name) {
     return 0;
 }
 
-int GameVoice::fn_803EB338() {
+int GameVoice::HasPreparedVoice() {
     for (int i = 0; i < VOICE_MAX; i++) {
         Voice& voice = mVoices[i];
         if (voice.mIsPrepared) {
@@ -557,7 +557,7 @@ int GameVoice::fn_803EB338() {
     return 0;
 }
 
-void GameVoice::fn_803EB394(const char* name) {
+void GameVoice::StopPreparedVoice(const char* name) {
     unsigned int id = GetSoundNumber(name);
     for (int i = 0; i < VOICE_MAX; i++) {
         Voice& voice = mVoices[i];
@@ -567,7 +567,7 @@ void GameVoice::fn_803EB394(const char* name) {
     }
 }
 
-void GameVoice::fn_803EB4A8(int keepOwner, int keepCommands) {
+void GameVoice::CancelVoices(int keepOwner, int keepCommands) {
     for (int i = 0; i < VOICE_MAX; i++) {
         Voice& voice = mVoices[i];
         if (voice.mIsPrepared || voice.mIsLipSyncRequested) {
@@ -585,7 +585,7 @@ void GameVoice::fn_803EB4A8(int keepOwner, int keepCommands) {
     }
 }
 
-GameVoice::Voice* GameVoice::fn_803EB668(CharaTask* chara, const char* name, int replace) {
+GameVoice::Voice* GameVoice::GetCharaVoice(CharaTask* chara, const char* name, int replace) {
     unsigned int id = GetSoundNumber(name);
     Voice* result = 0;
     if (id != 0) {
@@ -607,10 +607,10 @@ GameVoice::Voice* GameVoice::fn_803EB668(CharaTask* chara, const char* name, int
             }
         }
     }
-    return result != 0 ? result : fn_803EB7E4(id, replace);
+    return result != 0 ? result : GetFreeVoice(id, replace);
 }
 
-GameVoice::Voice* GameVoice::fn_803EB7E4(unsigned int id, int replace) {
+GameVoice::Voice* GameVoice::GetFreeVoice(unsigned int id, int replace) {
     for (int i = 0; i < VOICE_MAX; i++) {
         Voice& voice = mVoices[i];
         if (voice.mIsPrepared && voice.mHandle.GetCore() == 0) {
@@ -664,7 +664,7 @@ GameVoice::Voice* GameVoice::fn_803EB7E4(unsigned int id, int replace) {
     return result;
 }
 
-bool GameVoice::fn_803EBA54() {
+bool GameVoice::HasFreeVoice() {
     for (int i = 0; i < mVoiceNum; i++) {
         Voice& voice = mVoices[i];
         if (!voice.mHandle.IsAttachedSound()) {
@@ -674,7 +674,7 @@ bool GameVoice::fn_803EBA54() {
     return false;
 }
 
-void GameVoice::fn_803EBAC8(int fadeFrames, int a) {
+void GameVoice::StopAll(int fadeFrames, int a) {
     for (int i = 0; i < VOICE_MAX; i++) {
         Voice& voice = mVoices[i];
         if (!a || !voice.mIsPrepared) {
@@ -685,7 +685,7 @@ void GameVoice::fn_803EBAC8(int fadeFrames, int a) {
     mBattleVoices.clear();
 }
 
-void GameVoice::fn_803EBBCC(CharaTask* chara) {
+void GameVoice::ClearCommandChara(CharaTask* chara) {
     for (unsigned int i = 0; i < mCommands.size(); i++) {
         Command& command = mCommands[i];
         if (command.mChara == chara) {
@@ -694,6 +694,6 @@ void GameVoice::fn_803EBBCC(CharaTask* chara) {
     }
 }
 
-bool GameVoice::fn_803EBC04(const char* name) {
+bool GameVoice::HasSound(const char* name) {
     return atn::AudioDevice::instance_ != 0 ? atn::AudioDevice::instance_->GetSoundId(name) != 0 : false;
 }

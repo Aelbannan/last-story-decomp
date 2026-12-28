@@ -17,7 +17,7 @@ public:
     virtual void Setup();
 
 private:
-    void fn_804778DC(const SceneChunk* chunk);  // 0x804778DC: takes the cameras and lights at frame 0
+    void ReadChunk(const SceneChunk* chunk);  // 0x804778DC, name descriptive: takes the cameras and lights at frame 0
 
 public:
     unsigned int mPad5C;              // +0x5C

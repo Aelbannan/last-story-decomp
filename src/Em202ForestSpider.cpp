@@ -263,9 +263,9 @@ void Em202ForestSpider::LoopExecute() {
                 break;
         }
     }
-    fn_8014C540();
+    UpdateStatus();
     Update();
-    fn_80279280();
+    UpdateThreads();
     mActionTimer++;
     if (mUnk14E0 > 0) {
         mUnk14E0--;
@@ -277,7 +277,7 @@ void Em202ForestSpider::LoopExecute() {
     mColliCapsule.Set(start, end, mCollisionRadius);
     mUnk1500++;
     if (mUnk1500 > 10 && (mActionMode == 6 || mActionMode == 16)) {
-        fn_80277BC0();
+        PlayLegHits();
         mUnk1500 = 0;
     }
     SpecialEnemyBase::DamageGimmicks(mPosition, GetFront(), 1000, 1.2f * mCollisionRadius, PI);
@@ -285,7 +285,7 @@ void Em202ForestSpider::LoopExecute() {
 
 void Em202ForestSpider::Draw() {
     atn::Color color(mUnk1950);
-    if (mStatus.fn_80267B30()) {
+    if (mStatus.IsDefenseDown()) {
         color = gGuardOffColor;
     }
     mBodyColor = Lerp(mBodyColor, color, 0.15f);
@@ -295,7 +295,7 @@ void Em202ForestSpider::Draw() {
 }
 
 void Em202ForestSpider::Damaged(AttackInfo& info, int a) {
-    if (!mStatus.fn_80267B30() && mActionMode != 17) {
+    if (!mStatus.IsDefenseDown() && mActionMode != 17) {
         if (mActionMode != 6) {
             info.mForce = atn::constant::VEC3_ZERO;
         }
@@ -419,7 +419,7 @@ void Em202ForestSpider::UpdateMove() {
         }
         fn_801426A4(distance, rotation, mMoveSpeed * rate);
     } else if (mCtrlMode == 6) {
-        fn_8013A258();
+        UpdateProgramControl();
     } else {
         fn_8013CB68(distance, rotation, mMoveSpeed * rate, 0);
     }
@@ -437,7 +437,7 @@ void Em202ForestSpider::SelectAction() {
                 }
                 return;
             }
-        } else if (fn_8027819C()) {
+        } else if (IsReinforceFew()) {
             mReinforceTimer = mReinforceCount;
         }
         if (mActionTimer >= mWaitTime) {
@@ -495,7 +495,7 @@ void Em202ForestSpider::ControlDead() {
             }
             mDeadDone = 1;
             Deactivate();
-            fn_800EE360();
+            NotifyDefeat();
             AddDefeatExp();
         }
     } else {
@@ -725,9 +725,9 @@ void Em202ForestSpider::StartIdle() {
 void Em202ForestSpider::StartDead() {
     ResetAction();
     ClearConditionEffect();
-    fn_80178A6C();
-    fn_8015495C(0, 1, 1, 1);
-    fn_8016DA4C();
+    ClearBufferedSkills();
+    ClearAiAction(0, 1, 1, 1);
+    ClearChant();
     mActionMode = 2;
     mModel.ClearMotion(0, 0.0f);
     mModel.mActiveSetNum = 1;
@@ -930,7 +930,7 @@ void Em202ForestSpider::StartGuardedAction() {
     mModel.SetMotion(0, 477, 0.0f, 0, 0, 0.05f, 1);
 }
 
-int Em202ForestSpider::fn_80277B84(const CharaTask* chara) const {
+int Em202ForestSpider::IsCaught(const CharaTask* chara) const {
     for (unsigned int i = 0; i < mCaughtCharas.size(); i++) {
         if (mCaughtCharas[i] == chara) {
             return 1;
@@ -939,7 +939,7 @@ int Em202ForestSpider::fn_80277B84(const CharaTask* chara) const {
     return 0;
 }
 
-void Em202ForestSpider::fn_80277BC0() {
+void Em202ForestSpider::PlayLegHits() {
     static const char* sLegNodes[6] = {"leftbackarm2",  "leftmiddlearm2",  "leftfrontarm2",
                                        "rightbackarm2", "rightmiddlearm2", "rightfrontarm2"};
     bool played = false;
@@ -978,7 +978,7 @@ void Em202ForestSpider::ReviveCharas() {
             chara->ResumeTask();
             chara->mStatus.ResetHpMp();
             chara->mActionMode = 0;
-            chara->fn_8015495C(0, 1, 1, 1);
+            chara->ClearAiAction(0, 1, 1, 1);
             chara->SetPosition(position);
             chara->SetRotation(rotation);
             chara->Update();
@@ -995,7 +995,7 @@ void Em202ForestSpider::ReviveCharas() {
     }
 }
 
-bool Em202ForestSpider::fn_8027819C() const {
+bool Em202ForestSpider::IsReinforceFew() const {
     unsigned int count = 0;
     if (mReinforceChara.empty()) {
         return false;
@@ -1043,7 +1043,7 @@ const gs::WarpPoint* Em202ForestSpider::FindThreadPoint() {
     return farthest;
 }
 
-int Em202ForestSpider::fn_8027851C(CharaTask* chara) {
+int Em202ForestSpider::CanSeeChara(CharaTask* chara) {
     atn::Vector3 start = mModel.GetNodeMatrix("head")->GetTranslation();
     atn::Vector3 end = chara->GetModel()->GetNodeMatrix("waist")->GetTranslation();
     atn::ColliEntry entry;
@@ -1132,7 +1132,7 @@ void Em202ForestSpider::EndThread(int index) {
     thread->mChara = 0;
 }
 
-void Em202ForestSpider::fn_80279280() {
+void Em202ForestSpider::UpdateThreads() {
     for (int i = 0; i < 4; i++) {
         Thread* thread = &mThreads[i];
         if (thread->mActive != 0) {

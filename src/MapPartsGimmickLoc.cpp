@@ -97,7 +97,7 @@ bool MapPartsGimmickLoc::Query() {
         if (mTexture.IsLoading()) {
             return false;
         }
-        fn_804985E4();
+        CreateGimmicks();
         mQueryState = 3;
     case 3:
         for (unsigned int i = 0; i < mBeInfos.size(); i++) {
@@ -207,7 +207,7 @@ void MapPartsGimmickLoc::Draw() {
     }
 }
 
-void MapPartsGimmickLoc::fn_804985E4() {
+void MapPartsGimmickLoc::CreateGimmicks() {
     if (mFile.GetState() == 3) {
         const atn::LocatorFile* file = (const atn::LocatorFile*)(mFile.GetBuffer() + 0x10);
         std::string path = atn::FileGetBranchPath(mFile.GetName());
@@ -361,7 +361,7 @@ void MapPartsGimmickLoc::SetAreaEffConfig() {
             atn::Sphere sphere(mBeInfos[i].mPosition, 5.0f);
             MapArea* area = MapManager::instance_->FindArea(sphere);
             if (area != 0 && area->mEffConfig != 0) {
-                mBeInfos[i].mColor = *area->mEffConfig->fn_80043014(0, mBeInfos[i].mName.c_str());
+                mBeInfos[i].mColor = *area->mEffConfig->GetColor(0, mBeInfos[i].mName.c_str());
                 if (mActive == 2) {
                     atn::EffectManager::instance_->GroupSetColor(&mBeInfos[i], 0, &mBeInfos[i].mColor);
                 }
@@ -370,7 +370,7 @@ void MapPartsGimmickLoc::SetAreaEffConfig() {
     }
 }
 
-void MapPartsGimmickLoc::fn_8049994C(const atn::Vector3& offset, const atn::Vector3& rotation) {
+void MapPartsGimmickLoc::MoveEffects(const atn::Vector3& offset, const atn::Vector3& rotation) {
     for (unsigned int i = 0; i < mBeInfos.size(); i++) {
         mBeInfos[i].mPosition += offset;
         mBeInfos[i].mPosition.Transform(atn::EulerMatrix(rotation));
@@ -395,7 +395,7 @@ void MapPartsGimmickLoc::Stop() {
     }
 }
 
-void MapPartsGimmickLoc::fn_80499CCC(atn::Scene* scene) {
+void MapPartsGimmickLoc::SetScene(atn::Scene* scene) {
     for (GimmickCommon* gimmick = static_cast<GimmickCommon*>(mFirstChild); gimmick != 0;
          gimmick = static_cast<GimmickCommon*>(gimmick->GetNextSibling())) {
         gimmick->SetScene(scene);
@@ -405,10 +405,10 @@ void MapPartsGimmickLoc::fn_80499CCC(atn::Scene* scene) {
     }
 }
 
-void MapPartsGimmickLoc::fn_80499D60(MapPartsArea* areas) {
+void MapPartsGimmickLoc::SetAreaScenes(MapPartsArea* areas) {
     for (unsigned int i = 0; i < mSwings.size(); i++) {
         atn::Sphere sphere = mSwings[i]->mInstance.mSphere;
-        MapArea* area = areas->fn_804962B0(sphere);
+        MapArea* area = areas->FindArea(sphere);
         if (area != 0) {
             mSwings[i]->SetScene(&area->mScene);
         } else {

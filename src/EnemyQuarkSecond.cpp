@@ -109,7 +109,7 @@ bool EnemyQuarkSecond::Query() {
         !mBu047bEfp.IsLoading() && !mBu047cEfp.IsLoading() && !mBs079bEfp.IsLoading() && IsChildTaskAllQueried()) {
         CreateMindows();
         AddUnk54C(0x200);
-        fn_80288E30(0.03f);
+        SetTurnRate(0.03f);
         mModel.SetHipsOffset("hips", 4.3f, "em211");
         mStatus.mImmuneCondition |= 0x1C0;
         mStatus.mImmuneCondition |= 0x10015;
@@ -363,7 +363,7 @@ void EnemyQuarkSecond::LoopExecute() {
             map->SetDefaultCameraLevel(level);
         }
     }
-    fn_8014C540();
+    UpdateStatus();
     Update();
     UpdateColliCapsule();
     DamageGimmicks(100, 25.0f, 2 * (float)M_PI, isLook);
@@ -629,7 +629,7 @@ void EnemyQuarkSecond::UpdateMove() {
             rotation = mRotation;
         }
     } else if (mCtrlMode == 6) {
-        fn_8013A258();
+        UpdateProgramControl();
         return;
     }
     mPosition.y = 0.0f;
@@ -1566,7 +1566,7 @@ void EnemyQuarkSecond::StartAttackedSpecialType(int type, CharaTask* attacker) {
         atn::eff::nbEffGroup(0, 0);
         atn::EffectManager::GetInstance()->PlayEfp(mBd008dEfp, &mModel, atn::Vector3(0.0f, 0.0f, 0.0f),
                                                    atn::Vector3(0.0f, 0.0f, 0.0f), 1.0f);
-        mThird->fn_80354110();
+        mThird->StartAppearance();
     }
 }
 

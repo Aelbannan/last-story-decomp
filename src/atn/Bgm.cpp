@@ -34,7 +34,7 @@ bool Bgm::Load(const char* name, int startTime) {
     return mPrepareState == 1;
 }
 
-bool Bgm::fn_8004AFAC(const char* name, const Vector3& position, int startTime) {
+bool Bgm::Prepare(const char* name, const Vector3& position, int startTime) {
     mHandle.Release();
     if (!AudioDevice::Order()->IsOpen() || SoundManager::instance_ == 0 || !IsNotEmpty(name)) {
         return false;
@@ -58,7 +58,7 @@ bool Bgm::fn_8004AFAC(const char* name, const Vector3& position, int startTime) 
     return mPrepareState == 1;
 }
 
-bool Bgm::fn_8004B0E4() {
+bool Bgm::IsPreparing() {
     if (mHandle.GetCore() == 0) {
         return false;
     }

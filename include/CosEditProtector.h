@@ -84,26 +84,26 @@ public:
     int CanChangeWeapon(int playerType, int slot);  // 0x801D5420, name descriptive: can the weapon be changed
 
     // One step of the page, by mState.
-    void fn_801D54C0();  // 0x801D54C0
-    void fn_801D59A8();  // 0x801D59A8
-    void fn_801D5AB0();  // 0x801D5AB0
-    void fn_801D5F04();  // 0x801D5F04
-    void fn_801D6188();  // 0x801D6188
-    void fn_801D6390();  // 0x801D6390
-    void fn_801D6560();  // 0x801D6560
-    void fn_801D6754();  // 0x801D6754
+    void ExecColorMenu();  // 0x801D54C0, name descriptive
+    void ExecPaletteSelect();  // 0x801D59A8, name descriptive
+    void ExecColorSetLoad();  // 0x801D5AB0, name descriptive
+    void ExecColorSetSave();  // 0x801D5F04, name descriptive
+    void ExecColorSelect();  // 0x801D6188, name descriptive
+    void ExecEffectSelect();  // 0x801D6390, name descriptive
+    void ExecPartsSelect();  // 0x801D6560, name descriptive
+    void ExecArmorHide();  // 0x801D6754, name descriptive
     void HideArmor(int playerType, CharaTask* chara, int kind);  // 0x801D694C, name descriptive: hides the armor, kind: mNakedCursor
-    void fn_801D80BC();  // 0x801D80BC
-    void fn_801D8560();  // 0x801D8560
-    void fn_801D8CC4();  // 0x801D8CC4
-    void fn_801D924C();  // 0x801D924C
-    void fn_801D9388();  // 0x801D9388
-    void fn_801D94D0();  // 0x801D94D0
+    void ExecEquipSelect();  // 0x801D80BC, name descriptive
+    void ExecArmorSelect();  // 0x801D8560, name descriptive
+    void ExecWeaponSelect();  // 0x801D8CC4, name descriptive
+    void ExecBestEquipMenu();  // 0x801D924C, name descriptive
+    void ExecBestEquip();  // 0x801D9388, name descriptive
+    void ExecBestEquipAll();  // 0x801D94D0, name descriptive
 
     int IsColorPage();   // 0x801D6A88, name descriptive: is it one of the pages for colors
-    void fn_801D6AB0();  // 0x801D6AB0
-    void fn_801D6C1C(int index);  // 0x801D6C1C
-    void fn_801D6F84();           // 0x801D6F84
+    void ListParts();    // 0x801D6AB0, name descriptive
+    void UpdatePartsList(int index);  // 0x801D6C1C, name descriptive
+    void UpdateColorSetList();    // 0x801D6F84, name descriptive
     void SetPaletteColors(atn::D3Anime* anime);  // 0x801D70EC, name descriptive: which colors does the player have
     void SetPaletteEffects(atn::D3Anime* anime);  // 0x801D7354, name descriptive: which effects does the player have
     // Inlined in CosEditProtector2.cpp, the names are descriptive.
@@ -129,8 +129,8 @@ public:
 
     void ListArmors(int playerType);             // 0x801DD26C, name descriptive: fills mArmorItems
     void ListWeapons(int playerType, int slot);  // 0x801E07A4, name descriptive: fills mWeaponItems and mEquippedWeaponItems
-    void fn_801E6714();                          // 0x801E6714
-    void fn_801E6B10();                          // 0x801E6B10
+    void UpdateArmorList();                      // 0x801E6714, name descriptive
+    void UpdateWeaponList();                     // 0x801E6B10, name descriptive
     void SetEquipNames(int playerType, atn::D2A_Task* task);  // 0x801E714C, name descriptive: names and icons of the equipment
     void SetStatusParams(int playerType, CharaStatus* status, int arg2, LayoutPart* part);  // 0x801E75F8, name descriptive: shows the values
 

@@ -20,13 +20,13 @@ D2A_Message::D2A_Message(D2A_Data* data, int index)
 
     sprintf(name, "string%04d\0", index);
     mText.mCrc = crc32(name);
-    mText.fn_801F25E0(0, L"MESSAGE", 0, 1);
+    mText.SetKeyValue(0, L"MESSAGE", 0, 1);
     mText.Update(0);
 }
 
 D2A_Message::~D2A_Message() {
     if (mData != 0) {
-        mData->mVars.fn_801FEA9C(&mText);
+        mData->mVars.RemoveVariable(&mText);
     }
 }
 
@@ -77,7 +77,7 @@ void D2A_Message::Draw() {
     }
 
     WrapTextLines(sUnk807C7F74, mText.mValues[0].c_str(), 100000.0f, rect.mField08, true, mField12C, 0.0f,
-                  D2A_Manager::fn_801F1418);
+                  D2A_Manager::GetInlineIconWidth);
 
     for (unsigned int i = 0; i < sUnk807C7F74.size(); i++) {
         std::wstring::size_type pos = sUnk807C7F74[i].rfind(L'\r');

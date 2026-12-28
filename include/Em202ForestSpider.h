@@ -94,17 +94,17 @@ public:
     virtual CharaTask* FindThreadTarget();          // slot 91 0x80276D58, new
 
     void ResetAction();  // 0x8027688C, name descriptive: starts an action: clears two counters, takes a hit id
-    int fn_80277B84(const CharaTask* chara) const;
-    void fn_80277BC0();
+    int IsCaught(const CharaTask* chara) const;  // 0x80277B84, name descriptive
+    void PlayLegHits();  // 0x80277BC0, name descriptive
     void GetPlayersCenter(atn::Vector3& result);      // 0x80278218, name descriptive: middle of the player and the friends that are alive
     void ReviveCharas();                              // 0x80277DC4, name descriptive: lets the characters of mReinforceChara appear again
-    bool fn_8027819C() const;                         // is at most one character of mReinforceChara alive
-    int fn_8027851C(CharaTask* chara);
+    bool IsReinforceFew() const;                      // 0x8027819C, name descriptive: is at most one character of mReinforceChara alive
+    int CanSeeChara(CharaTask* chara);  // 0x8027851C, name descriptive
     void HitThread(CharaTask* player, int index, int isTarget);  // inlined in UpdateThread, the name is descriptive
     void CreateThread(CharaTask* chara, int index, int isTarget);  // 0x80278634, name descriptive
     void EndThread(int index);  // 0x802790A0, name descriptive: ends a thread
     void EndAllThreads();  // 0x80279054, name descriptive
-    void fn_80279280();
+    void UpdateThreads();  // 0x80279280, name descriptive
     void CreateMindows();  // 0x802797DC, name descriptive
 
     std::vector<CharaTask*> mReinforceChara;  // +0x14B0, destroyed at 0x80272F78

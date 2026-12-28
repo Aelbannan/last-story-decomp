@@ -234,7 +234,7 @@ void FloatingBox::SetMindows(atn::MindowsFolder* folder) {
     child->AddVector3("scl", &mScale, -9999.0f, 9999.0f, 0.25f, 0, 0);
     child->AddBool("isShow", &mVisible, 0, 0);
     child->AddInt("locData", &mLocData, 0, 99, 1, 0, 0);
-    mMotionCommand.fn_803F11F8(child);
+    mMotionCommand.SetMindows(child);
     mUnk878 = 1.0f;
     sUnk8087F4E0 = 1;
 }

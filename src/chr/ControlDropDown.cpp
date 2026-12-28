@@ -174,7 +174,7 @@ int ControlDropDown::Execute() {
             if (owner->mType == 2 || owner->mType == 3) {
                 owner->mPrevSkill = owner->mSkill;
                 owner->mSkill = 0;
-                mOwner->fn_8015495C(0, 1, 1, 1);
+                mOwner->ClearAiAction(0, 1, 1, 1);
             }
             return 1;
         }
@@ -195,7 +195,7 @@ int ControlDropDown::Execute() {
         atn::Vector3 start(prevPos);
         atn::Vector3 end(mOwner->mPosition);
         if (BattleTask::instance_ != 0) {
-            BattleTask::instance_->fn_8010A308(start, end, mOwner->mCollisionRadius);
+            BattleTask::instance_->PlaySplash(start, end, mOwner->mCollisionRadius);
         }
     }
 
@@ -214,7 +214,7 @@ int ControlDropDownQuadruped::Execute() {
         if (owner->mType == 2 || owner->mType == 3) {
             owner->mPrevSkill = owner->mSkill;
             owner->mSkill = 0;
-            mOwner->fn_8015495C(0, 1, 1, 1);
+            mOwner->ClearAiAction(0, 1, 1, 1);
         }
         return 1;
     }

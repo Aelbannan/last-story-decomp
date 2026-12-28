@@ -106,13 +106,13 @@ void Em205Ogre::ReadSpecialParameter(const char* text, unsigned int size) {
 void Em205Ogre::LoopExecute() {
     if (!mRemote || !IsUnkD()) {
         UpdateActionMode();
-        fn_802B9C5C();
+        FindHealCircle();
     }
-    fn_8014C540();
+    UpdateStatus();
     if (!IsDeletedTask() && !mUnk12A4_02) {
         Update();
     }
-    fn_802B98B0();
+    UpdateColliShapes();
 }
 
 void Em205Ogre::Draw() { DrawRegister(); }
@@ -136,7 +136,7 @@ void Em205Ogre::DamagedSub(AttackInfo& info) {
     if (mUnk1510 != 0 || mActionMode != 9 || mAction.mState > 1) {
         SetActionMode(6);
     }
-    fn_805A418C(info);
+    AlertByDamage(info);
 }
 
 void Em205Ogre::StartGuarded(int a) {
@@ -326,7 +326,7 @@ void Em205Ogre::UpdateActionMode() {
             UpdateAction();
             break;
         case 2:
-            fn_805A40BC();
+            UpdateDead();
             break;
         case 3:
         case 4:
@@ -346,7 +346,7 @@ void Em205Ogre::UpdateAction() {
     if (mCtrlMode == 2) {
         switch (mActionMode) {
             case 6:
-                fn_805A4258();
+                UpdateAutoMove();
                 break;
             case 7:
                 if (mAction.mTimer > mWaitFrame) {
@@ -475,14 +475,14 @@ void Em205Ogre::UpdateAction() {
                 break;
         }
     } else {
-        fn_805A4258();
+        UpdateAutoMove();
         return;
     }
     fn_8013CB68(distance, rotation, mMoveSpeed * moveRate, 0);
 }
 
 // Moves the collision to the nodes of the model.
-void Em205Ogre::fn_802B98B0() {
+void Em205Ogre::UpdateColliShapes() {
     atn::Vector3 position = mPosition;
     const atn::Matrix3x4* reference = mModel.GetNodeMatrix("reference");
     if (reference != 0) {
@@ -520,7 +520,7 @@ void Em205Ogre::SetMindows(atn::MindowsFolder* folder) {
 }
 
 // Looks for the nearest healing circle that applies to the ogre.
-void Em205Ogre::fn_802B9C5C() {
+void Em205Ogre::FindHealCircle() {
     float nearest = 1e16f;
     mHealCircle = 0;
     if (SkillEffectManager::instance_ != 0) {

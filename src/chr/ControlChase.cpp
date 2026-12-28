@@ -51,7 +51,7 @@ ControlChaseHeld::ControlChaseHeld(CharaTask* owner, CharaTask* chaser, int rele
     : ControlBase(owner), mChaser(chaser), mReleaseSwingCount(releaseSwingCount), mTimer(time), mSwingCount(0) {
     mOwner->mActionMode = 0;
     mOwner->SetCtrlModeSub(0x65);
-    mOwner->fn_8016DA4C();
+    mOwner->ClearChant();
     atn::Model* model = mOwner->GetModel();
     model->SetActiveSetNum(1);
     model->SetMotionWeight(0, 1.0f);
@@ -67,7 +67,7 @@ int ControlChaseHeld::Execute() {
     if (mOwner->IsPlayer() || mOwner->IsUnkL()) {
         if (mReleaseSwingCount > 0) {
             GameUI::Order()->mIsLeverShown = 1;
-            if (Config::Order()->GetKeyInput().fn_8012476C(0x22)) {
+            if (Config::Order()->GetKeyInput().IsShaken(0x22)) {
                 mSwingCount++;
             }
             if (mSwingCount >= mReleaseSwingCount) {

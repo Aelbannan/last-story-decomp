@@ -13,11 +13,11 @@ namespace atn {
 
 FadeCommon::~FadeCommon() {}
 
-void FadeCommon::fn_8006A0F4() {
+void FadeCommon::UpdateFade() {
     if (mActive != 0) {
         mTime += mStep;
     }
-    if (!fn_8006A204()) {
+    if (!IsEnd()) {
         return;
     }
     if (mStep > 0) {
@@ -37,14 +37,14 @@ void FadeCommon::fn_8006A0F4() {
     mActive = 0;
 }
 
-int FadeCommon::fn_8006A204() const {
+int FadeCommon::IsEnd() const {
     if (mStep > 0) {
         return mTime >= mDuration + mStart + mHold;
     }
     return mTime <= 0;
 }
 
-FadeColor* FadeColor::fn_8006A250(Task* parent, int duration, unsigned int colorStart, unsigned int colorEnd) {
+FadeColor* FadeColor::SetTask(Task* parent, int duration, unsigned int colorStart, unsigned int colorEnd) {
     return new (MEMORY_TAG_12, "", "", 0) FadeColor(parent, duration, colorStart, colorEnd);
 }
 
@@ -91,7 +91,7 @@ void FadeCapture::Draw() {
     }
 }
 
-void FadeCapture::fn_8006A900() {
+void FadeCapture::Capture() {
     RenderManager::instance_->AddResolveTexture(&mMember7C, mLayer);
     mIsCaptured = 1;
 }

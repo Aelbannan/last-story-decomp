@@ -17,7 +17,7 @@ void LoadMotionCommandData::Setup() {
                 Clear();
             }
             mCount = 0;
-        } else if (mSub.fn_800A091C() == 0) {
+        } else if (mSub.IsLoading() == 0) {
             SetState(3);
         }
     }
@@ -31,7 +31,7 @@ void LH_MotionCommandData::LoadRequest(const char* name) {
     core->mCallback = mLoadParam;
 }
 
-MotionCommandData* LH_MotionCommandData::fn_80476CE4() const {
+MotionCommandData* LH_MotionCommandData::GetData() const {
     return mCore != 0 ? &((LoadMotionCommandData*)mCore)->mSub : 0;
 }
 

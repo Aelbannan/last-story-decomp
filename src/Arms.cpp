@@ -223,7 +223,7 @@ int CheckSPHitCondition(const db::wp::SP& sp, int kind, const atn::Vector3& posi
     int subMode = attacker->GetCtrlModeSub();
     switch (sp.mCondition) {
     case 2:
-        if ((attacker->fn_8014FCC4() && (kind == 0 || special)) || (attacker->fn_8014FCE8() && (kind == 1 || kind == 2))) {
+        if ((attacker->HasSwordArms() && (kind == 0 || special)) || (attacker->HasCrossbow() && (kind == 1 || kind == 2))) {
             return 1;
         }
         if (mode == 6 && (subMode == 11 || (subMode >= 75 && subMode <= 81))) {
@@ -234,7 +234,7 @@ int CheckSPHitCondition(const db::wp::SP& sp, int kind, const atn::Vector3& posi
         }
         break;
     case 3:
-        if (!attacker->fn_8014FCE8() && kind == 2 &&
+        if (!attacker->HasCrossbow() && kind == 2 &&
             !(mode == 6 && ((subMode >= 75 && subMode <= 81) || subMode == 11)) &&
             !(skill != 0 && skill->mId == 1216)) {
             return 1;
@@ -307,7 +307,7 @@ int CheckSPHitCondition(const db::wp::SP& sp, int kind, const atn::Vector3& posi
                 if (sp.mArgument == 0) {
                     return 1;
                 }
-                if (previous != 0 && previous->fn_8014FCC4() &&
+                if (previous != 0 && previous->HasSwordArms() &&
                     sp.mArgument == previous->mMainArms->mParam->mNumber - 300) {
                     return 1;
                 }

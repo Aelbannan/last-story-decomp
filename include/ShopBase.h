@@ -87,19 +87,19 @@ public:
     virtual void RefreshList();                // slot 14, 0x80584FD4
 
     int IsLoadingLayouts();                          // 0x8057F884, name descriptive: 1 while something loads
-    void fn_8057F8FC();                              // 0x8057F8FC
-    void fn_8057FB24();                              // 0x8057FB24
+    void InitShop();                                 // 0x8057F8FC, name descriptive
+    void StartClose();                               // 0x8057FB24, name descriptive
     void UpdateSellList();                           // 0x8057FF3C, name descriptive: state 5
     void UpdateSellCount();                          // 0x80580100, name descriptive: state 6
-    void fn_80580268();                              // 0x80580268
+    void UpdateLayouts();                            // 0x80580268, name descriptive
     void DrawTitle();                                // 0x80580370, name descriptive: title of the shop
-    void fn_80580584();                              // 0x80580584
-    void fn_80580694();                              // 0x80580694
-    void fn_805807A8();                              // 0x805807A8
+    void DrawSellSelect();                           // 0x80580584, name descriptive
+    void DrawSellCount();                            // 0x80580694, name descriptive
+    void DrawSellItems();                            // 0x805807A8, name descriptive
     void ChangeCount();                              // 0x80580B54, name descriptive: changes the number with the cross and the stick
-    void fn_80580DE4();                              // 0x80580DE4
-    void fn_8058100C(int id);                        // 0x8058100C
-    void fn_805811E0(int id);                        // 0x805811E0
+    void HideLayouts();                              // 0x80580DE4, name descriptive
+    void DrawMarketPrice(int id);                    // 0x8058100C, name descriptive
+    void DrawEquipDetails(int id);                   // 0x805811E0, name descriptive
     void SetHelpText(int id, int isKnown);           // 0x80581574, name descriptive: help text
     void SetCountRow(int row);                       // 0x80581664, name descriptive: shows the number in this line
     void DrawCount();                                // 0x80581678, name descriptive: draws it

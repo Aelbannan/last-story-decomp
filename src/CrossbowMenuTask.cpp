@@ -71,7 +71,7 @@ void CrossbowMenuTask::MakeItemList() {
     if (arrowSet == 0 || arrowSet->mItemIds.size() == 0) {
         mItemIds.push_back(mDefaultItemId);
         for (int i = 0; i < db::GetSkillNum(); i++) {
-            int itemId = Inventory::Order()->fn_804446BC(5, db::GetSkillList()[i].mId);
+            int itemId = Inventory::Order()->FindItemIdBySkill(5, db::GetSkillList()[i].mId);
             if (itemId != 0 && itemId != mDefaultItemId) {
                 mItemIds.push_back(itemId);
                 mIsSingle = 0;
@@ -106,7 +106,7 @@ void CrossbowMenuTask::LoopExecute() {
     int count = 1;
     for (unsigned int i = 1; i < mItemIds.size(); i++) {
         const db::Item* item = db::GetItem(mItemIds[i]);
-        if (item != 0 && (fn_80211734(item) != 0 || Inventory::instance_->GetItemNum(mItemIds[i]) > 0)) {
+        if (item != 0 && (IsUnlimitedItem(item) != 0 || Inventory::instance_->GetItemNum(mItemIds[i]) > 0)) {
             count++;
         }
     }
@@ -192,7 +192,7 @@ void CrossbowMenuTask::SetArrowSlot(int index, int slot) {
     mLayout->SetVColorRGB(iconColor, 255.0f * icon.mColor.r, 255.0f * icon.mColor.g, 255.0f * icon.mColor.b);
     char numStr[32];
     sprintf(numStr, "%d", num);
-    if (fn_80211734(item) != 0) {
+    if (IsUnlimitedItem(item) != 0) {
         strcpy(numStr, "--");
     }
     int flag = GameTask::instance_->GetGlobalFlag(0xDA);
@@ -257,7 +257,7 @@ void CrossbowMenuTask::MoveSelection(int step, int animate) {
                 return;
             }
             const db::Item* item = db::GetItem(mItemIds[mCursor]);
-            if (item != 0 && (fn_80211734(item) != 0 || Inventory::instance_->GetItemNum(item->mId) > 0)) {
+            if (item != 0 && (IsUnlimitedItem(item) != 0 || Inventory::instance_->GetItemNum(item->mId) > 0)) {
                 return;
             }
         }
@@ -282,7 +282,7 @@ void CrossbowMenuTask::UseSelectedArrow() {
     int itemId = mItemIds[mCursor];
     if (itemId != 0) {
         const db::Item* item = db::GetItem(itemId);
-        if (item != 0 && fn_80211734(item) == 0) {
+        if (item != 0 && IsUnlimitedItem(item) == 0) {
             Inventory::instance_->SubItem(itemId, 1);
         }
     }

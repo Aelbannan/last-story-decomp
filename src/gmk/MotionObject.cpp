@@ -85,7 +85,7 @@ void MotionObject::LoopExecute() {
             mModels[mState].SetMotion(0, motion.mMotionNo, motion.mFrame, motion.mLoop, motion.mForce, 0.1f, 1);
             mModels[mState].SetMotionFrame(0, motion.mStartFrame);
         } else {
-            mMotionCommand.fn_803F10AC(0);
+            mMotionCommand.Stop(0);
         }
         if (prevColli.mObject != 0) {
             prevColli.mObject->ClearFlags(1);
@@ -156,7 +156,7 @@ void MotionObject::LoopExecute() {
                 player->mPosition = entry.mContact;
                 player->CalcBaseMatrix();
                 player->mModel.CalcMatrixStack(0);
-                player->fn_80148B38(0.0f);
+                player->UpdateEquipModels(0.0f);
             }
         }
     }

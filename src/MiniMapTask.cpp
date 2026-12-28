@@ -20,7 +20,7 @@
 #include <revolution/GX.h>
 #include <string.h>
 
-MiniMapTask* MiniMapTask::fn_804A7EA4(atn::Task* parent, const char* name) {
+MiniMapTask* MiniMapTask::SetTask(atn::Task* parent, const char* name) {
     if (parent != 0) {
         return new (MEMORY_TAG_12, "", "", 0) MiniMapTask(parent, name);
     }
@@ -61,7 +61,7 @@ bool MiniMapTask::Query() {
         mLayout->SetTaskPause(0);
         mLayout->SetLoop(1);
         mLayout->FreezeTask();
-        fn_804AA490();
+        ParseTable();
         return true;
     }
     return false;
@@ -115,7 +115,7 @@ void MiniMapTask::Draw() {
     SetMaterialAlpha(mModel, "m_road_alpha", mLowerLayer.mAlpha);
 
     if (GetDrawAll()) {
-        fn_804A9EB4();
+        DrawWholeMap();
         return;
     }
 
@@ -227,7 +227,7 @@ void MiniMapTask::Draw() {
     atn::RenderManager::instance_->AddRender(this, 0x10, 0.0f);
 }
 
-void MiniMapTask::fn_804A9EB4() {
+void MiniMapTask::DrawWholeMap() {
     float scale = 52.0f / mParam.mRange;
     float aspect = atn::GraphicsDevice::instance_->GetAspect();
     int height = atn::GraphicsDevice::instance_->mHeight;
@@ -284,7 +284,7 @@ void MiniMapTask::fn_804A9EB4() {
     atn::RenderManager::instance_->AddRender(this, 0x10, 0.0f);
 }
 
-void MiniMapTask::fn_804AA490() {
+void MiniMapTask::ParseTable() {
     atn::Csv csv(mTable.GetBuffer(), mTable.GetSize());
     do {
         const char* cell = csv.GetNextCell();
@@ -297,7 +297,7 @@ void MiniMapTask::fn_804AA490() {
             float g = atn::atof(csv.GetNextCell());
             float b = atn::atof(csv.GetNextCell());
             float a = atn::atof(csv.GetNextCell());
-            int iconNo = fn_804AABA8(atn::Vector3(x, y, z), atn::Color(r, g, b, a), 1.0f);
+            int iconNo = AddIcon(atn::Vector3(x, y, z), atn::Color(r, g, b, a), 1.0f);
             mIcons[iconNo].mShowOutside = 0;
             const char* flag = csv.GetNextCell();
             if (strcmp(flag, "") != 0) {
@@ -352,7 +352,7 @@ void MiniMapTask::fn_804AA490() {
     } while (csv.NextLine());
 }
 
-int MiniMapTask::fn_804AABA8(atn::Vector3 position, atn::Color color, float scale) {
+int MiniMapTask::AddIcon(atn::Vector3 position, atn::Color color, float scale) {
     int iconNo = -1;
     for (int i = 0; i < ICON_MAX; i++) {
         if (mIcons[i].mVisible == -1) {
@@ -366,11 +366,11 @@ int MiniMapTask::fn_804AABA8(atn::Vector3 position, atn::Color color, float scal
     return iconNo;
 }
 
-void MiniMapTask::fn_804AAD54(int iconNo) {
+void MiniMapTask::RemoveIcon(int iconNo) {
     mIcons[iconNo].mVisible = -1;
 }
 
-void MiniMapTask::fn_804AAD68(CharaTask* chara, const atn::Color& color) {
+void MiniMapTask::AddCharaIcon(CharaTask* chara, const atn::Color& color) {
     if (chara == 0) {
         return;
     }
@@ -379,14 +379,14 @@ void MiniMapTask::fn_804AAD68(CharaTask* chara, const atn::Color& color) {
             return;
         }
     }
-    int iconNo = fn_804AABA8(chara->mPosition, color, 0.5f);
+    int iconNo = AddIcon(chara->mPosition, color, 0.5f);
     if (iconNo != -1 && !mCharaIcons.full()) {
         mCharaIcons.push_back(CharaIcon(chara, iconNo));
         mIcons[iconNo].mShowOutside = 0;
     }
 }
 
-void MiniMapTask::fn_804AAFCC(CharaTask* chara) {
+void MiniMapTask::RemoveCharaIcon(CharaTask* chara) {
     for (CharaIcon* it = mCharaIcons.begin(); it != mCharaIcons.end(); ++it) {
         if (it->mChara == chara) {
             mIcons[it->mIconNo].mVisible = -1;
@@ -406,7 +406,7 @@ void MiniMapTask::Prerender(atn::RenderManager* pParam) {
 // Draws the map in the middle of the frame buffer, copies it and draws it again through the mask.
 void MiniMapTask::Render(atn::RenderManager* pParam) {
     if (GetDrawAll()) {
-        fn_804ABF84(pParam);
+        RenderWholeMap(pParam);
         return;
     }
 
@@ -477,7 +477,7 @@ void MiniMapTask::Render(atn::RenderManager* pParam) {
     atn::GraphicsDevice::Order()->SetProjectionMatrixPerspective(camera.GetProjectionMtx());
 }
 
-void MiniMapTask::fn_804ABF84(atn::RenderManager* manager) {
+void MiniMapTask::RenderWholeMap(atn::RenderManager* manager) {
     atn::Camera oldCamera(manager->GetCamera());
     atn::Camera camera(mCamera);
     float size = mParam.mRange * atn::GraphicsDevice::Order()->fn_803D71CC() / 52.0f;

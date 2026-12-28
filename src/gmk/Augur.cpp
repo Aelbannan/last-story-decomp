@@ -86,8 +86,8 @@ void Augur::LoopExecute() {
     if (mAugurChara != 0 && mAugurChara->IsDeleteRequestedTask()) {
         mAugurChara = 0;
         if (mCustomer != 0 && !mCustomer->IsDeleteRequestedTask()) {
-            mCustomer->fn_8015495C(0, 1, 1, 1);
-            mCustomer->fn_8016EB48(0, 0, 0);
+            mCustomer->ClearAiAction(0, 1, 1, 1);
+            mCustomer->ResetControl(0, 0, 0);
             if (mCustomer->IsUnkF()) {
                 mCustomer->mAIData.mUnkE0_8000 = 0;
                 mCustomer->mPointFlags &= ~1;
@@ -227,8 +227,8 @@ void Augur::SetState(int state) {
     switch (state) {
     case STATE_9:
         if (mCustomer != 0) {
-            mCustomer->fn_8015495C(0, 1, 1, 1);
-            mCustomer->fn_8016EB48(0, 0, 0);
+            mCustomer->ClearAiAction(0, 1, 1, 1);
+            mCustomer->ResetControl(0, 0, 0);
             if (mCustomer->IsUnkF()) {
                 mCustomer->mAIData.mUnkE0_8000 = 0;
                 mCustomer->mPointFlags &= ~1;
@@ -303,8 +303,8 @@ void Augur::SetState(int state) {
     case STATE_8:
         mLastCustomer = mCustomer;
         mLastCustomerCharaId = mCustomer->mCharaId;
-        mCustomer->fn_8015495C(0, 1, 1, 1);
-        mCustomer->fn_8016EB48(0, 0, 0);
+        mCustomer->ClearAiAction(0, 1, 1, 1);
+        mCustomer->ResetControl(0, 0, 0);
         if (mCustomer->IsUnkF()) {
             mCustomer->mAIData.mUnkE0_8000 = 0;
             mCustomer->mPointFlags &= ~1;

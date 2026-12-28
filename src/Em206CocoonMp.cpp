@@ -298,14 +298,14 @@ void Em206CocoonMp::LoopExecute() {
         mUnk1910--;
         UpdateActionMode();
     }
-    fn_8014C540();
+    UpdateStatus();
     Update();
     UpdateMaterialColor();
 }
 
 void Em206CocoonMp::Damaged(AttackInfo& info, int a) {
     info.mForce *= 0.0f;
-    if (!mStatus.fn_80267B30() && !info.mSkill->mCondition.Check(0x80000)) {
+    if (!mStatus.IsDefenseDown() && !info.mSkill->mCondition.Check(0x80000)) {
         info.mFlags |= 8;
     }
     if (info.mDamageSphereNo == 1) {
@@ -445,7 +445,7 @@ void Em206CocoonMp::UpdateActionMode() {
             break;
         case 0:
         default:
-            fn_802BDFA0();
+            UpdateApproach();
             if (mCtrlMode != 6) {
                 SelectAction();
             }
@@ -649,7 +649,7 @@ void Em206CocoonMp::MoveToTarget() {
     float power = 0.0f;
     float speed = 1.0f;
     atn::Vector3 rotation = mRotation;
-    if (!mStatus.fn_80316F74()) {
+    if (!mStatus.IsSlow()) {
         speed *= 2.0f;
     }
     if (mCtrlMode == 7) {
@@ -662,7 +662,7 @@ void Em206CocoonMp::MoveToTarget() {
         }
         rotation = atn::GetRotationFromDirection(direction);
     } else if (mCtrlMode == 6) {
-        fn_8013A258();
+        UpdateProgramControl();
         return;
     }
     TurnAndMove(power, rotation, mMoveSpeed * speed);
@@ -676,7 +676,7 @@ void Em206CocoonMp::SelectAction() {
         StartCall();
         return;
     }
-    int time = !mStatus.fn_80316F74() ? 60 : 120;
+    int time = !mStatus.IsSlow() ? 60 : 120;
     if (mActionTimer <= time) {
         return;
     }
@@ -790,7 +790,7 @@ void Em206CocoonMp::SetEnableExtraColli(int enable) {
     }
 }
 
-void Em206CocoonMp::fn_802BDFA0() {
+void Em206CocoonMp::UpdateApproach() {
     if (mCtrlMode != 6) {
         SetControlMode(3);
         MoveToChara(mAIData.mTarget, -1.0f, 0);
@@ -1056,7 +1056,7 @@ void Em206CocoonMp::UpdateAction14() {
 void Em206CocoonMp::UpdateAction15() {
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
         mStatus.ClearCondition(0x4000);
-        BattleTask::instance_->fn_80107A68(&mModel);
+        BattleTask::instance_->StopPiyoEfp(&mModel);
         if (mUnk14F4 > 1200) {
             StartJump();
         } else {

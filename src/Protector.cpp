@@ -82,7 +82,7 @@ void Protector::LoadRequest(const char* name) {
     mState = STATE_FILE;
 }
 
-void Protector::fn_80563A64(atn::SimpleVector<unsigned int>& files,
+void Protector::GetFileCrcs(atn::SimpleVector<unsigned int>& files,
                               atn::SimpleVector<atn::CompositeIntensityTintMulti::Result*>& textures) const {
     mModel.GetFileCrcs(files, textures);
     files.push_back(mFile.GetFileNameCrc());
@@ -110,7 +110,7 @@ int Protector::IsLoading() {
                 return 1;
             }
             ReadModelOptions();
-            mModel.fn_801368A8();
+            mModel.CreateTextureProjectEffect();
             mState = STATE_READY;
             break;
     }

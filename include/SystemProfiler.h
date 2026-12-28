@@ -34,8 +34,8 @@ public:
     void StartLoad() { mLoad.Start(); }
     void EndLoad() { mLoad.End(); }
     void fn_805A6BD8();         // empty, called at the start of a frame
-    void fn_805A6BDC();         // converts the times, called at the end of a frame
-    float fn_805A6D14() const;  // frames in one second
+    void CalcTimes();           // 0x805A6BDC, name descriptive: converts the times, called at the end of a frame
+    float GetFps() const;       // 0x805A6D14, name descriptive: frames in one second
 
     Record mFrame;               // +0x00, the whole frame
     Record mTask;                // +0x18, the tasks

@@ -48,7 +48,7 @@ SetConfig::SetConfig()
     : mSwingReplay(1), mPlayerHpBarShow(0), mAutoSave(1), mTacviewHint(1), mDrawHateLine(1), mCampVariation(0),
       mWindKey(1), mBrightness(0) {
     mShakeType = Config::instance_->mPlayer.mShakeType;
-    fn_8057EF44();
+    SetDefault();
 }
 
 SetConfig::~SetConfig() {
@@ -57,13 +57,13 @@ SetConfig::~SetConfig() {
     }
 }
 
-void SetConfig::fn_8057E8C8() {
+void SetConfig::CreateInstance() {
     if (instance_ == 0) {
         instance_ = new (MEMORY_TAG_1, "", "", 0) SetConfig;
     }
 }
 
-void SetConfig::fn_8057EAF4() {
+void SetConfig::InitMindows() {
     atn::MindowsFolder* root = mFolder.CreateFolder("SetConfig");
 
     atn::MindowsFolder* folder = root->AddFolder("Controller");
@@ -107,7 +107,7 @@ void SetConfig::fn_8057EAF4() {
     root->AddBool("SwingReplay", &mSwingReplay, 0, 0);
 }
 
-void SetConfig::fn_8057EF44() {
+void SetConfig::SetDefault() {
     mController.SetDefault();
     mCamera.SetDefault();
     mBattleUI.SetDefault();
@@ -117,12 +117,12 @@ void SetConfig::fn_8057EF44() {
     mSound.mBgmVolume = 1.0f;
     mSound.mSeVolume = 1.0f;
     mSound.mVoiceVolume = 1.0f;
-    fn_8057F0FC();
+    LoadSoundMode();
     SetSound(mSound);
     SetBrightness(0);
 }
 
-void SetConfig::fn_8057F0FC() {
+void SetConfig::LoadSoundMode() {
     u8 mode = SCGetSoundMode();
     if (mode == SC_SND_MONO) {
         mSound.mSoundType = 2;

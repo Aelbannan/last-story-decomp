@@ -189,7 +189,7 @@ void D2AMpMenuSetMessage::SetState(int state) {
             break;
         case 3:
             gD2ACommonDialog->OpenYesNo(0, 1.0f, 1, 0);
-            gD2ACommonDialog->fn_804ACD10();
+            gD2ACommonDialog->ShowLayouts();
             gD2ACommonDialog->SetTextLine(gMpText->GetText(248), 0);
             break;
         case 4:
@@ -240,7 +240,7 @@ void D2AMpMenuSetMessage::EndPrevState() {
         break;
     case 3:
         gD2ACommonDialog->Close();
-        gD2ACommonDialog->fn_804ACDBC();
+        gD2ACommonDialog->HideLayouts();
         break;
     case 4:
         if (mState != 5) {
@@ -304,10 +304,10 @@ void D2AMpMenuSetMessage::LoopExecute() {
         break;
     case 3:
         if (gD2ACommonDialog->mState != 0) {
-            if (gD2ACommonDialog->fn_804AC79C()) {
+            if (gD2ACommonDialog->IsYesAnswered()) {
                 gNetManager->GetUserData()->mSetting.ResetMessages();
                 SetState(2);
-            } else if (gD2ACommonDialog->fn_804AC7EC()) {
+            } else if (gD2ACommonDialog->IsNoAnswered()) {
                 SetState(2);
             }
         }

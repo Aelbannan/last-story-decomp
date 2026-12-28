@@ -169,7 +169,7 @@ void EnemyFieldMagician::LoopExecute() {
         case 6:
             UpdateFieldStart();
             Update();
-            fn_8014C540();
+            UpdateStatus();
             break;
         case 7:
             mUnk1610++;
@@ -177,7 +177,7 @@ void EnemyFieldMagician::LoopExecute() {
                 GameTask::instance_->SetGlobalFlagOnce(247);
             }
             Update();
-            fn_8014C540();
+            UpdateStatus();
             break;
         case 8:
         case 9:
@@ -189,7 +189,7 @@ void EnemyFieldMagician::LoopExecute() {
                 }
             }
             Update();
-            fn_8014C540();
+            UpdateStatus();
             break;
         default:
             if (!mFieldActive && mCtrlMode == 2 && mAIData.mBattleMode == 1 && !unuse) {
@@ -212,9 +212,9 @@ void EnemyFieldMagician::LoopExecute() {
                     mFieldActive = 0;
                 }
                 Update();
-                fn_8014C540();
+                UpdateStatus();
             } else {
-                fn_800E2FE0();
+                LoopExecuteChara();
             }
             break;
     }

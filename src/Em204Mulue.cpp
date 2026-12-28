@@ -365,7 +365,7 @@ void Em204Mulue::LoopExecute() {
                 UpdateBackTackle();
                 break;
             case 9:
-                if (fn_80158BB4()) {
+                if (IsAttackEnd()) {
                     SetCapsuleEnable(1);
                     atn::ColliList::GetInstance()->UpdateActives();
                     ResetAction();
@@ -498,7 +498,7 @@ void Em204Mulue::LoopExecute() {
         }
     }
     mAfterSpinTimer++;
-    fn_8014C540();
+    UpdateStatus();
     Update();
     UpdatePartsColli();
     if (mActionMode == 11 || mActionMode == 12 || mActionMode == 13) {
@@ -553,7 +553,7 @@ void Em204Mulue::Damaged(AttackInfo& info, int a) {
     }
     info.mForce = atn::constant::VEC3_ZERO;
     info.mIgnoreFlags |= 0x10;
-    if (mActionMode != 21 && mActionMode != 24 && mActionMode != 23 && !mStatus.fn_80267B30()) {
+    if (mActionMode != 21 && mActionMode != 24 && mActionMode != 23 && !mStatus.IsDefenseDown()) {
         info.mIsGuarded = 1;
     }
     if (info.mSkill != 0 && info.mSkill->mId == 204) {
@@ -615,7 +615,7 @@ void Em204Mulue::UpdateMove() {
         }
         moveRate = 0.5f;
     } else if (mCtrlMode == 6) {
-        fn_8013A258();
+        UpdateProgramControl();
         return;
     }
     SetCapsuleEnable(0);
@@ -909,7 +909,7 @@ void Em204Mulue::UpdateDrain() {
 }
 
 void Em204Mulue::UpdateThrow() {
-    if (fn_80158BB4()) {
+    if (IsAttackEnd()) {
         ResetAction();
     }
     if (mCaughtPlayer != 0 && mModel.GetMotionFrame(0) > 31.0f && mModel.GetMotionFrame(0) <= 32.0f) {
@@ -954,7 +954,7 @@ void Em204Mulue::UpdatePress() {
         }
     } else if (mActionState == 2) {
         atn::Vector3 position = mModel.GetNodeMatrix("hips")->GetTranslation();
-        if (fn_80158BB4()) {
+        if (IsAttackEnd()) {
             ResetAction();
         }
         if (mModel.GetMotionFrame(0) >= 17.0f && mModel.GetMotionFrame(0) <= 19.0f) {
@@ -1120,7 +1120,7 @@ void Em204Mulue::ControlDead() {
         } else {
             mDeadDone = 1;
             Deactivate();
-            fn_800EE360();
+            NotifyDefeat();
         }
     } else {
         mDeadTime = 55;
@@ -1340,9 +1340,9 @@ void Em204Mulue::StartDeath() {
         motionNo = 49;
     }
     ClearConditionEffect();
-    fn_80178A6C();
-    fn_8015495C(0, 1, 1, 1);
-    fn_8016DA4C();
+    ClearBufferedSkills();
+    ClearAiAction(0, 1, 1, 1);
+    ClearChant();
     mActionMode = 27;
     StartMotion(motionNo, 0, 1.0f);
     atn::EffectManager::instance_->GroupClear(this, 101, 0);

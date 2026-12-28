@@ -69,7 +69,7 @@ void GameSaveBackground::Start(const GameSaveWriteBuffer& buffer, int slot, int 
     GameSaveLoadCommon::GetSaveFilename(name, offset, slot);
     mWriteInfo = true;
     mSlot = slot;
-    mInfo.fn_803CE408();
+    mInfo.Save();
     mInfo.fn_803CE448();
     Start(name, (const signed char*)&buffer, sizeof(buffer), offset, a);
 }

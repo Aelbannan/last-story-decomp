@@ -177,7 +177,7 @@ public:
     int FindHideWall(GameScene::HideWall* wall, const CharaTask* chara, int onlyFront, int pointNo);  // 0x8036DAF4, name descriptive
     int FindNextHideWall(GameScene::HideWall* wall, const CharaTask* chara, int from, int to,
                          const atn::Vector3* move);  // 0x8036DB24, name descriptive: move is not used
-    int fn_8036DB3C(atn::Vector3* position, int* id, CharaTask* chara);
+    int FindHideWay(atn::Vector3* position, int* id, CharaTask* chara);  // 0x8036DB3C, name descriptive
     int UseFrontObject(const atn::Vector3& position, const atn::Vector3& direction, CharaTask* chara);  // 0x8036DBC0, name descriptive: an interaction, else a door in front of chara
     PlayerTask* FindFrontFriend();        // 0x8036DDD4, name descriptive: friend in front of the player, or 0
     GimmickCommon* FindUsableGimmick() const;  // 0x8036E098, name descriptive: gimmick that the player can use, or 0
@@ -197,8 +197,8 @@ public:
     // Changes to another map: the one of the save data if there is any.
     void ChangeMap(int mapType, int mapId, int mapSubId, int pointId, int arg5, GameSaveData* saveData, int fadeType,
                    int arg8);  // 0x8036F268, name descriptive
-    void fn_8036FB4C(int pointId);        // stops the game with a fade to black
-    void fn_8036FC58();                   // continues it
+    void StartWarp(int pointId);          // 0x8036FB4C, name descriptive: stops the game with a fade to black
+    void EndWarp();                       // 0x8036FC58, name descriptive: continues it
     bool IsLoadingNextScene();            // 0x8036FD4C, name descriptive: is the next scene still loading
     void GetStartPosition(atn::Vector3& position, atn::Vector3& rotation);  // 0x8036FE74, name descriptive: where the player starts
     void SetSceneNo(int no);  // 0x80370094, name descriptive: sets mSceneNo; reports numbers that go back or are out of range
@@ -214,18 +214,18 @@ public:
     void EndEvent();                      // 0x80371674; the name is from LastWorld_tools.rso, inferred
     void DelayFade();                     // 0x80373118, name descriptive: one more frame before the fades start
     void StartMpResultCamera(CharaTask* chara);  // the same after a network battle, with the players of the other side
-    void fn_803727DC();                   // ends the display of the members
+    void EndLevelUpView();                // 0x803727DC, name descriptive: ends the display of the members
     void StartReplay();                   // 0x803731E8, name descriptive: starts the view of the battlefield
     void EndReplay();                     // 0x803737C0, name descriptive: ends the replay
     void UpdateReplay();                  // 0x80373AE8, name descriptive: moves the replay on
     void ForceReplay();                   // 0x80373F78, name in LastWorld_tools.rso, likely this one: starts it if it is possible
-    void fn_80373FC4();
-    void fn_803743AC();                   // ends the view of the battlefield at once
+    void OpenBattleView();  // 0x80373FC4, name descriptive
+    void CloseBattleView();               // 0x803743AC, name descriptive: ends the view of the battlefield at once
     void TurnCameraToPoint(int pointId);  // 0x80374710, name descriptive: turns the camera to the player or to a point
     void SetBattleState(int state);       // 0x80374964, name descriptive: 0 = a battle starts, else it ends
-    void fn_803748E0(int arg1);
+    void EndBirdView(int arg1);  // 0x803748E0, name descriptive
     void StopMotionBlur();                 // inlined in 0x80368280, descriptive name
-    void fn_80371790();                   // calculates and shows the skills that the members have learned
+    void StartLevelUpView();              // 0x80371790, name descriptive: calculates and shows the skills that the members have learned
     void AddSkillTutorials();             // 0x80374D64, name descriptive: tutorials for the skills that the members have learned
     void SetStrategyAi(int id, int no, float length);  // 0x80375194, name descriptive
     // 0x8037529C; the name and the arguments are from LastWorld_tools.rso.
@@ -241,17 +241,17 @@ public:
     int GetDungeonLevel(bool arg1);       // 0x80375B78, name descriptive: level that is set for the enemies of the dungeon, 0 if none
     int GetAdditionalLevel();             // 0x80375D0C, name descriptive: level that the difficulty and the map add
     int fn_803761A4() const;              // 1
-    void fn_80376254(int delay, int time);
+    void StartMotionBlur(int delay, int time);  // 0x80376254, name descriptive
     void EndTutorial();                   // 0x80376568, name descriptive: ends the tutorial
     void StartAutoSave();                 // 0x80376730, name descriptive: starts the automatic save
     bool IsTownMap() const;               // 0x8036823C, name descriptive: area 1, or area 2 with map 0x44 and sub number 1
-    void fn_80373164(CharaTask* chara, const atn::Vector3& position, int hit);   // passes a hit to mFinishCamera
+    void SetFinishCameraHit(CharaTask* chara, const atn::Vector3& position, int hit);  // 0x80373164, name descriptive: passes a hit to mFinishCamera
     void SetGlobalFlagOnce(int index);  // 0x803750E4, name descriptive: sets a global flag to 1 if it is 0
     // Lets the character use what is in front of it (0x8036DBC0).
     bool IsBattle() const;                // mBattleState == 0; 28 callers
     void SetGamePausePlayer(PlayerTask* player);  // 0x80371320, name descriptive: passes the value to the GamePauseTask
-    bool fn_8036DAA8(CharaTask* chara);   // sets mFinishCameraRequest if nothing else is running
-    void fn_8037177C();                   // clears mEventTimeStarted and mEventTime
+    bool RequestFinishCamera(CharaTask* chara);  // 0x8036DAA8, name descriptive: sets mFinishCameraRequest if nothing else is running
+    void ClearEventTime();                // 0x8037177C, name descriptive: clears mEventTimeStarted and mEventTime
     bool IsOpenCampMenu() const;          // 0x803754C4, name descriptive: the camp menu exists and is not frozen
     bool fn_80376150() const;              // the map exists, flag 4 is 0 and the area of the map is not 1
     const StrategyAi* GetStrategyAi() const;  // 0x80375254, name descriptive: looks up mStrategyAiId and mStrategyAiNo, then 0 and mStrategyAiNo
@@ -260,9 +260,9 @@ public:
     bool fn_803761BC() const;             // flag 5 is 0
     bool fn_803761CC() const;             // flag 11 is 0
     int fn_803761DC() const;              // flag 2
-    void fn_803761E4(int value);          // flag 13
-    int fn_803761EC() const;              // flag 14
-    void fn_803761F4(int value);          // flag 14
+    void SetTimerActive(int value);       // 0x803761E4, name descriptive: flag 13
+    int GetTimerTime() const;             // 0x803761EC, name descriptive: flag 14
+    void SetTimerTime(int value);         // 0x803761F4, name descriptive: flag 14
     bool fn_803761FC() const;             // flag 32 is not 0
     bool fn_80376210() const;             // flag 38 is not 0
     bool fn_80376224() const;             // flag 39 is not 0
@@ -283,7 +283,7 @@ public:
     const NextSceneInfo& GetNextSceneInfo() const { return mNextSceneInfo; }  // 0x803D7058, weak
     GameScene* GetScene() { return mScene; }
     unsigned int GetPlayTime() const { return mPlayTime; }  // inlined in 0x803BB584, the name is descriptive
-    void fn_805BB598(int value) { mFadeCaptureType = value; }  // 0x805BB598
+    void SetFadeCaptureType(int value) { mFadeCaptureType = value; }  // 0x805BB598, name descriptive
     GameCamera& GetCamera() { return mCamera; }  // 0x80122550
 
 
@@ -377,7 +377,7 @@ public:
     float mSavedBlurFrameStep;              // +0x56CC, copy of mFrameSpeed of atn::RenderConfig
     int mUnk56D0;                           // +0x56D0
     CharaTask* mFinishCameraChara;          // +0x56D4 (0x80373164)
-    CharaTask* mFinishCameraRequest;               // +0x56D8, set by fn_8036DAA8
+    CharaTask* mFinishCameraRequest;  // +0x56D8, set by RequestFinishCamera
     atn::LH_Xsca mBattleCameraFile;         // +0x56DC, /camera/battle/cm000_lv000_00.xsca
     int mWarpFrame;                         // +0x56E4
     int mWarpPointId;                       // +0x56E8, -1

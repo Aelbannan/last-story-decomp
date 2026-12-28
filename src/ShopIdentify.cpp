@@ -67,7 +67,7 @@ inline void ShopIdentify::MakeList() {
 
 bool ShopIdentify::Query() {
     if (IsChildTaskAllQueried() && !IsLoadingLayouts()) {
-        fn_8057F8FC();
+        InitShop();
         ParseFile(mShopFile.GetBuffer(), mShopFile.GetSize());
         MakeList();
 
@@ -120,11 +120,11 @@ void ShopIdentify::LoopExecute() {
         UpdateSellCount();
         break;
     }
-    fn_80580268();
+    UpdateLayouts();
 }
 
 void ShopIdentify::Draw() {
-    fn_80580DE4();
+    HideLayouts();
     mTopBase->FreezeTask();
     HideLayout(mIdentifyContent);
     mIdentifyListBase->FreezeTask();
@@ -165,10 +165,10 @@ void ShopIdentify::Draw() {
         DrawTopMenu();
         break;
     case 5:
-        fn_80580584();
+        DrawSellSelect();
         break;
     case 6:
-        fn_80580694();
+        DrawSellCount();
         break;
     }
 }
@@ -180,7 +180,7 @@ void ShopIdentify::ChangeState(int state) {
     switch (state) {
     case 1:
         mIsActive = 0;
-        fn_8057FB24();
+        StartClose();
         break;
     case 4:
         mCursor = mMenuCursor;
@@ -330,7 +330,7 @@ inline int ShopIdentify::GetMessage(Entry* entry) {
     Inventory* inventory = Inventory::instance_;
     if (entry->mIsIdentified) {
         const db::Item* item = db::GetItem(entry->mItemId);
-        if (item != 0 && !fn_80211648(item)) {
+        if (item != 0 && !CanSell(item)) {
             return 3;
         }
         if (Inventory::instance_->GetItemNum(entry->mItemId) <= 0) {
@@ -398,13 +398,13 @@ void ShopIdentify::DrawTopMenu() {
     if (mLastState == 4) {
         mTopBase->MeltTask();
     } else if (mLastState == 5) {
-        fn_805807A8();
+        DrawSellItems();
     } else if (mLastState == 6) {
-        fn_805807A8();
+        DrawSellItems();
         if (mSellItems.size() != 0 && mSellCursor < (int)mSellItems.size()) {
             Unk3300* item = &mSellItems[mSellCursor];
-            fn_8058100C(item->mItemId);
-            fn_805811E0(item->mItemId);
+            DrawMarketPrice(item->mItemId);
+            DrawEquipDetails(item->mItemId);
             SetHelpText(item->mItemId, item->mIsOwned);
         }
         SetListCursor(mMaterialListBase, mMaterialList[mSellCursor - mSellTop], mSellCursor, mSellTop, 1);
@@ -442,7 +442,7 @@ void ShopIdentify::DrawItemList() {
                 mIdentifyList[i]->SetVariableString("price", L"");
                 mIdentifyList[i]->SetVariableString("num", L"1");
                 icon = Inventory::instance_->GetIconCell(item);
-                if (!fn_80211648(item) || Inventory::instance_->GetItemNum(entry->mItemId) <= 0) {
+                if (!CanSell(item) || Inventory::instance_->GetItemNum(entry->mItemId) <= 0) {
                     mIdentifyList[i]->SetVariableColor("itemCol", 128.0f, 128.0f, 128.0f);
                 }
             } else {
@@ -469,7 +469,7 @@ void ShopIdentify::DrawDetails(Entry* entry, int showHelp) {
     mIdentifyContent->MeltTask();
     mIdentifyContent->SetVInt("myMoney", Inventory::instance_->mMoney, 0);
     const db::Item* item = db::GetItem(entry->mItemId);
-    if (entry->mIsIdentified == 0 || (item != 0 && !fn_80211648(item))) {
+    if (entry->mIsIdentified == 0 || (item != 0 && !CanSell(item))) {
         mIdentifyContent->GetVars().SetVariableFloat("showSell", 0.0f);
     } else {
         mIdentifyContent->GetVars().SetVariableFloat("showSell", 1.0f);

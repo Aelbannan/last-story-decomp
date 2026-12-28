@@ -513,7 +513,7 @@ void GameCamera::StartRollBack(const CharaTask* player, int immediate, int reset
             mCamera.SetAngleOfView(mDefaultParam.mAngleOfView);
             mCamera.CalcMatrix();
             ApplyEffects();
-            Config::instance_->mKeyInput.fn_80124BE4();
+            Config::instance_->mKeyInput.ResetCameraRotation();
         }
         mInterpCount = 0;
     }
@@ -530,7 +530,7 @@ void GameCamera::TurnTo(const atn::Vector3& position) {
 }
 
 // 0x8037F6D8
-void GameCamera::fn_8037F6D8(const atn::Vector3& position) {
+void GameCamera::TurnOnlyTo(const atn::Vector3& position) {
     mTurnOnly = 1;
     mIsTurning = 1;
     mTurnFrame = 0;
@@ -658,7 +658,7 @@ void GameCamera::UpdateDefault(const CharaTask* player) {
     atn::Vector3 up(0.0f, 1.0f, 0.0f);
     angle += (param->mAngleOfView - angle) * param->mZoomSpeed;
 
-    const atn::Vector3& playerPosition = player->fn_80178088();
+    const atn::Vector3& playerPosition = player->GetControlPosition();
     atn::Vector3 playerRotation = player->GetDirection();
     target = playerPosition;
     target.y += param->mOffsetY;
@@ -911,7 +911,7 @@ void GameCamera::UpdateDefault(const CharaTask* player) {
         x = atn::Pad::instance_->Analog(atn::Pad::PORT_0, atn::Pad::ANALOG_STICK_2, 0);
         y = atn::Pad::instance_->Analog(atn::Pad::PORT_0, atn::Pad::ANALOG_STICK_3, 0);
     }
-    if (gManager2 && player->GetActionMode() == 2 && player->fn_8015EB2C()) {
+    if (gManager2 && player->GetActionMode() == 2 && player->IsControlEnd()) {
         x += atn::Pad::instance_->Analog(atn::Pad::PORT_0, atn::Pad::ANALOG_STICK_0, 0);
         y += atn::Pad::instance_->Analog(atn::Pad::PORT_0, atn::Pad::ANALOG_STICK_1, 0);
     }
@@ -1126,7 +1126,7 @@ void GameCamera::UpdateChaseRear(const CharaTask* player) {
     atn::Vector3 up(0.0f, 1.0f, 0.0f);
     angle += (mChaseRearParam.mAngleOfView - angle) * mChaseRearParam.mZoomSpeed;
 
-    const atn::Vector3& playerPosition = player->fn_80178088();
+    const atn::Vector3& playerPosition = player->GetControlPosition();
     atn::Vector3 playerRotation = player->GetDirection();
     target = playerPosition;
     target.y += mChaseRearParam.mOffsetY;
@@ -1329,7 +1329,7 @@ void GameCamera::UpdateHide(const CharaTask* player) {
     position = target + direction;
 
     float angle = mHideParam.mAngleOfView;
-    fn_8038E23C(player, mHideParam, position, target);
+    CheckCollision(player, mHideParam, position, target);
     mCamera.SetPosition(position);
     mCamera.SetTarget(target);
     mCamera.SetAngleOfView(angle);
@@ -1418,7 +1418,8 @@ void GameCamera::UpdateShoot(const CharaTask* player) {
     // Turns to the target that the player aims at.
     if (player->mCtrlMode == 6 && player->mCtrlModeSub == 29 && BattleTask::instance_ &&
         Config::instance_->mKeyInput.Press(0x24)) {
-        mTurnChara = BattleTask::instance_->fn_801002DC(player, position, direction, 1, 1000000.0f, 0.3f * (float)M_PI);
+        mTurnChara = BattleTask::instance_->FindAimTarget(player, position, direction, 1, 1000000.0f,
+                                                          0.3f * (float)M_PI);
         if (mTurnChara) {
             mTurnTarget = (mTurnChara->mColliCapsule.GetStart() + mTurnChara->mColliCapsule.GetEnd()) * 0.5f;
             mTurnCharaRate = 0.0f;
@@ -1440,7 +1441,7 @@ void GameCamera::UpdateShoot(const CharaTask* player) {
         rotation.x = rotation.x > 0.0f ? limit : -limit;
         direction.Set(0.0f, 0.0f, 1.0f);
         direction.Transform(atn::EulerMatrix(rotation));
-        target = direction * mCamera.fn_80385B40();
+        target = direction * mCamera.GetLength();
     }
 
     float offsetX = mAimOffsetX;
@@ -1626,7 +1627,8 @@ void GameCamera::UpdateCrouch(const CharaTask* player) {
     // Turns to the target that the player aims at.
     if (player->mCtrlMode == 6 && player->mCtrlModeSub == 29 && BattleTask::instance_ &&
         Config::instance_->mKeyInput.Press(0x24)) {
-        mTurnChara = BattleTask::instance_->fn_801002DC(player, position, direction, 1, 1000000.0f, 0.3f * (float)M_PI);
+        mTurnChara = BattleTask::instance_->FindAimTarget(player, position, direction, 1, 1000000.0f,
+                                                          0.3f * (float)M_PI);
         if (mTurnChara) {
             mTurnTarget = (mTurnChara->mColliCapsule.GetStart() + mTurnChara->mColliCapsule.GetEnd()) * 0.5f;
             mTurnCharaRate = 0.0f;
@@ -1648,7 +1650,7 @@ void GameCamera::UpdateCrouch(const CharaTask* player) {
         rotation.x = rotation.x > 0.0f ? limit : -limit;
         direction.Set(0.0f, 0.0f, 1.0f);
         direction.Transform(atn::EulerMatrix(rotation));
-        target = direction * mCamera.fn_80385B40();
+        target = direction * mCamera.GetLength();
     }
 
     const atn::Vector3& center = player->mPosition;
@@ -1790,7 +1792,7 @@ void GameCamera::UpdateChant(const CharaTask* player) {
     position = player->mPosition + direction * mChantParam.mOffsetZ;
     position.y += mChantParam.mOffsetY;
     position += direction.CrossProduct(up) * mChantParam.mOffsetX;
-    fn_8038E540(player, mChantParam, position, target, player->mPosition);
+    CheckChantCollision(player, mChantParam, position, target, player->mPosition);
     mCamera.SetPosition(position);
     mCamera.SetTarget(target);
     mCamera.CalcMatrix();
@@ -1838,7 +1840,7 @@ void GameCamera::UpdateBirdView(const CharaTask* player) {
     direction.Transform(atn::EulerMatrix(-rotation));
     position = target + direction;
     angle += (param.mAngleOfView - angle) * param.mZoomSpeed;
-    fn_8038E9B0(player, param, position, target, target);
+    CheckBirdViewCollision(player, param, position, target, target);
 
     // Keeps the target in front of the camera.
     atn::Vector3 front(0.0f, 0.0f, 1.0f);
@@ -1864,7 +1866,7 @@ void GameCamera::UpdateBirdView(const CharaTask* player) {
 
     length = (target - position).GetLength();
     if (length > 0.1f) {
-        length = atn::Lerp(mCamera.fn_80385B40(), length, 0.4f);
+        length = atn::Lerp(mCamera.GetLength(), length, 0.4f);
         float x = atn::GetRotationFromDirection(mCamera.GetDirection()).x;
         atn::Vector3 newRotation = atn::GetRotationFromDirection(target - position);
         newRotation.x = atn::Lerp(x, newRotation.x, 0.4f);
@@ -1976,12 +1978,12 @@ void GameCamera::UpdateMode7(const CharaTask* player) {
             speed = 0.3f;
             break;
     }
-    atn::Vector3 aim = player->fn_80178088() + front * offsetZ + offset;
+    atn::Vector3 aim = player->GetControlPosition() + front * offsetZ + offset;
     target += (aim - target) * speed;
-    position = player->fn_80178088();
+    position = player->GetControlPosition();
     position.y += offsetY;
     position += front.CrossProduct(up) * offsetX;
-    fn_8038E23C(player, mChantParam, position, target);
+    CheckCollision(player, mChantParam, position, target);
     mCamera.SetPosition(position);
     mCamera.SetTarget(target);
     if (GameTask::instance_->GetGlobalFlag(0x65) && player->mPosition.y > 90.0f) {
@@ -1997,7 +1999,7 @@ void GameCamera::UpdateMode7(const CharaTask* player) {
 void GameCamera::UpdateFix(const CharaTask* player) {
     atn::Vector3 position(mFixParam.mOffsetX, mFixParam.mOffsetY, mFixParam.mOffsetZ);
     mCamera.SetPosition(position);
-    atn::Vector3 target = player->fn_80178088() + atn::Vector3(0.0f, mFixParam.mCrouchOffset, 0.0f);
+    atn::Vector3 target = player->GetControlPosition() + atn::Vector3(0.0f, mFixParam.mCrouchOffset, 0.0f);
     mCamera.SetTarget(target);
     mCamera.SetAngleOfView(mFixParam.mAngleOfView);
     if (mCameraBox && mCameraBox->mViewDistance > 0) {
@@ -2015,7 +2017,7 @@ void GameCamera::UpdateFixRotY(const CharaTask* player) {
     float rotationY = atn::math::DegreeToRadian(mFixRotYParam.mRollSpeed);
     atn::Vector3 offset(mFixRotYParam.mOffsetX, mFixRotYParam.mOffsetY, mFixRotYParam.mOffsetZ);
     offset.Transform(atn::RotMatrix('y', (float)M_PI + rotationY));
-    atn::Vector3 target = player->fn_80178088() + offset;
+    atn::Vector3 target = player->GetControlPosition() + offset;
     atn::Vector3 direction(0.0f, 0.0f, 1.0f);
     direction.Transform(atn::RotMatrix('x', -mFixRotYParam.mPitch));
     direction.Transform(atn::RotMatrix('y', (float)M_PI + rotationY));
@@ -2062,7 +2064,7 @@ void GameCamera::UpdateMode12(const CharaTask* player) {
 // 0x80389210
 void GameCamera::UpdateMode13(const CharaTask* player) {
     atn::Vector3 target = player->mPosition;
-    atn::Vector3 direction = target - (player->fn_80178088() + atn::Vector3(0.0f, -5.0f, 0.0f));
+    atn::Vector3 direction = target - (player->GetControlPosition() + atn::Vector3(0.0f, -5.0f, 0.0f));
     atn::Vector3 position = target + direction.GetNormalize() * 40.0f;
     mCamera.SetPosition(position);
     mCamera.SetTarget(target);
@@ -2086,7 +2088,7 @@ void GameCamera::UpdateMode14(const CharaTask* player) {
 // 0x8038952C
 void GameCamera::UpdateMode15(const CharaTask* player) {
     atn::Vector3 target = player->GetModel()->GetNodeMatrix("hips")->GetTranslation();
-    atn::Vector3 position = player->fn_80178088() + atn::Vector3(0.0f, 50.0f, 0.0f);
+    atn::Vector3 position = player->GetControlPosition() + atn::Vector3(0.0f, 50.0f, 0.0f);
     mCamera.SetPosition(position);
     mCamera.SetTarget(target);
     mCamera.CalcMatrix();
@@ -2328,7 +2330,7 @@ void GameCamera::StartHide(const CharaTask* player) {
     position = atn::Lerp(mBackupParam.mPosition, position, rate);
     target = atn::Lerp(mBackupParam.mTarget, target, rate);
     angle = atn::Lerp(mBackupParam.mAngleOfView, angle, rate);
-    fn_8038E23C(player, mHideParam, position, target);
+    CheckCollision(player, mHideParam, position, target);
     mCamera.SetPosition(position);
     mCamera.SetTarget(target);
     mCamera.SetAngleOfView(angle);
@@ -2350,7 +2352,7 @@ void GameCamera::MoveFromBackup(const atn::Vector3& newPosition, const atn::Vect
     atn::Vector3 target = atn::Lerp(mBackupParam.mTarget, newTarget, rate);
     float angle = atn::Lerp(mBackupParam.mAngleOfView, newAngle, rate);
     if (arg4) {
-        fn_8038E540(player, mChantParam, position, target, player->mPosition);
+        CheckChantCollision(player, mChantParam, position, target, player->mPosition);
     }
 
     // Keeps the target away from the vertical line through the position.
@@ -2604,7 +2606,7 @@ void GameCamera::StartBirdView(const CharaTask* player) {
     atn::Vector3 target = atn::Lerp(mBackupParam.mTarget, mBirdViewTarget, rate);
     float angle = atn::Lerp(mBackupParam.mAngleOfView, mBirdViewParam.mAngleOfView, rate);
     if (mBirdViewCheckCollision) {
-        fn_8038E9B0(player, mBirdViewParam, position, target, target);
+        CheckBirdViewCollision(player, mBirdViewParam, position, target, target);
     }
     if (position.x == target.x && position.z == target.z) {
         position.x += 0.1f;
@@ -2677,7 +2679,7 @@ void GameCamera::StartFix(const CharaTask* player) {
     }
 
     atn::Vector3 position(mFixParam.mOffsetX, mFixParam.mOffsetY, mFixParam.mOffsetZ);
-    atn::Vector3 target = player->fn_80178088() + atn::Vector3(0.0f, mFixParam.mCrouchOffset, 0.0f);
+    atn::Vector3 target = player->GetControlPosition() + atn::Vector3(0.0f, mFixParam.mCrouchOffset, 0.0f);
     float angle = mFixParam.mAngleOfView;
     if (mCameraBox && mCameraBox->mViewDistance > 0) {
         float distance = (position - target).GetLength();
@@ -2725,7 +2727,7 @@ void GameCamera::StartFixRotY(const CharaTask* player) {
     float rotationY = atn::math::DegreeToRadian(mFixRotYParam.mRollSpeed);
     atn::Vector3 offset(mFixRotYParam.mOffsetX, mFixRotYParam.mOffsetY, mFixRotYParam.mOffsetZ);
     offset.Transform(atn::RotMatrix('y', (float)M_PI + rotationY));
-    atn::Vector3 target = player->fn_80178088() + offset;
+    atn::Vector3 target = player->GetControlPosition() + offset;
     atn::Vector3 direction(0.0f, 0.0f, 1.0f);
     direction.Transform(atn::RotMatrix('x', -mFixRotYParam.mPitch));
     direction.Transform(atn::RotMatrix('y', (float)M_PI + rotationY));
@@ -2793,7 +2795,7 @@ void GameCamera::StartMode13(const CharaTask* player) {
         mBackupParam.mAngleOfView = mCamera.GetAngleOfView();
     }
     atn::Vector3 target = player->mPosition;
-    atn::Vector3 direction = target - (player->fn_80178088() + atn::Vector3(0.0f, -5.0f, 0.0f));
+    atn::Vector3 direction = target - (player->GetControlPosition() + atn::Vector3(0.0f, -5.0f, 0.0f));
     target = atn::Lerp(mBackupParam.mTarget, target, mModeFrame / 10.0f);
     atn::Vector3 position = target + direction.GetNormalize() * 40.0f;
     position = atn::Lerp(mBackupParam.mPosition, position, mModeFrame / 10.0f);
@@ -2847,7 +2849,7 @@ void GameCamera::StartMode15(const CharaTask* player) {
         mBackupParam.mAngleOfView = mCamera.GetAngleOfView();
     }
     atn::Vector3 target = player->GetModel()->GetNodeMatrix("hips")->GetTranslation();
-    atn::Vector3 position = player->fn_80178088() + atn::Vector3(0.0f, 50.0f, 0.0f);
+    atn::Vector3 position = player->GetControlPosition() + atn::Vector3(0.0f, 50.0f, 0.0f);
     mCamera.SetPosition(position);
     mCamera.SetTarget(target);
     mCamera.CalcMatrix();
@@ -2908,7 +2910,7 @@ void GameCamera::StartMode20(const CharaTask* player) {
 }
 
 // 0x8038E23C
-void GameCamera::fn_8038E23C(const CharaTask* player, const Param& param, atn::Vector3& position,
+void GameCamera::CheckCollision(const CharaTask* player, const Param& param, atn::Vector3& position,
                               const atn::Vector3& target) {
     if (param.mCheckCollision) {
         atn::Vector3 end = position;
@@ -2948,7 +2950,7 @@ void GameCamera::fn_8038E23C(const CharaTask* player, const Param& param, atn::V
 }
 
 // 0x8038E540
-void GameCamera::fn_8038E540(const CharaTask* player, const Param& param, atn::Vector3& position,
+void GameCamera::CheckChantCollision(const CharaTask* player, const Param& param, atn::Vector3& position,
                               const atn::Vector3& target, const atn::Vector3& base) {
     float radius = Config::instance_->GetCameraRadius();
     atn::ColliEntry entry;
@@ -2998,7 +3000,7 @@ void GameCamera::fn_8038E540(const CharaTask* player, const Param& param, atn::V
 }
 
 // 0x8038E9B0
-void GameCamera::fn_8038E9B0(const CharaTask* player, const Param& param, atn::Vector3& position,
+void GameCamera::CheckBirdViewCollision(const CharaTask* player, const Param& param, atn::Vector3& position,
                               atn::Vector3& target, const atn::Vector3& base) {
     if (!HasCeiling()) {
         float radius = Config::instance_->GetCameraRadius();
@@ -3176,7 +3178,7 @@ void GameCamera::CheckModeChange(const CharaTask* player) {
                     break;
             case 23:
                     RestoreMode();
-                    if (player->GetActionMode() != 2 || !player->fn_8015EB2C()) {
+                    if (player->GetActionMode() != 2 || !player->IsControlEnd()) {
                         StartRollBack(0, 0, -1.0f);
                     }
                     break;
@@ -3349,7 +3351,7 @@ void GameCamera::CheckModeChange(const CharaTask* player) {
             }
         } else if (TownTask::GetInstance() && Config::Order()->GetKeyInput().On(0x24)) {
             SetMode(MODE_CHASE_REAR);
-        } else if (ChaseManager::GetInstance() && ChaseManager::GetInstance()->fn_803903CC()) {
+        } else if (ChaseManager::GetInstance() && ChaseManager::GetInstance()->IsChasing()) {
             SetMode(MODE_CHASE);
         } else if (GameTask::Order() && GameTask::Order()->GetScene()) {
             const gs::CameraBox* box = GameTask::Order()->GetScene()->FindCameraBox(player);
@@ -3519,7 +3521,7 @@ void GameCamera::ControlBirdView() {
     }
     if (limited) {
         if (TacView::GetInstance() && TacView::GetInstance()->IsUnk15A8()) {
-            TacView::GetInstance()->fn_805AA830(mBirdViewTarget);
+            TacView::GetInstance()->MoveToLastCameraPosition(mBirdViewTarget);
         } else {
             atn::ColliEntry entry;
             if (HasCeiling()) {
@@ -3644,7 +3646,7 @@ void GameCamera::ApplyShake() {
     if (mShake.IsActive()) {
         atn::Vector3 target = mDrawCamera.mTarget;
         atn::Vector3 direction = mDrawCamera.GetDirection();
-        atn::Vector3 offset = mShake.fn_803933F4();
+        atn::Vector3 offset = mShake.CalcOffset();
         offset.Transform(atn::RotMatrix('y', atn::GetRotationFromDirection(direction).y));
         target += offset;
         mDrawCamera.SetTarget(target);
@@ -3756,7 +3758,7 @@ void GameCamera::StopEffects() {
 }
 
 // 0x803933F4
-atn::Vector3 GameCamera::Shake::fn_803933F4() const {
+atn::Vector3 GameCamera::Shake::CalcOffset() const {
     atn::Vector3 offset(2.0f * mX * RANDOM_RATE() - mX, 0.7f * mY + 0.3f * mY * RANDOM_RATE(), 0.0f);
     if (mTime % 2 == 0) {
         offset = -offset;

@@ -17,13 +17,13 @@ public:
         unsigned int mColor;             // +0x84, ARGB
     };
 
-    static void fn_800696C8();  // 0x800696C8: creates the instance
+    static void Create();  // 0x800696C8, name descriptive: creates the instance
 
     // Red, for 300 frames. All users report errors.
     void AddError(const char* text);      // 0x800697D8
     void AddLoadError(const char* name);  // 0x800698DC, called by LoadCore::SetState(4) with the name of the file
     void AddMessage(const char* text);    // 0x80069D48: the same in cyan
-    void fn_80069E50(int isDraw);         // 0x80069E50, called every frame: draws the messages and removes the old ones
+    void Update(int isDraw);              // 0x80069E50, name descriptive, called every frame: draws the messages and removes the old ones
 
     static ErrorMessage* Order() { return instance_; }  // name in LastWorld_tools.rso, assigned by elimination
     static ErrorMessage* instance_;  // 0x8087EEB8

@@ -118,39 +118,39 @@ public:
     static GameVoice* SetTask(atn::Task* parent);  // 0x803E836C, creates instance_
 
     // The numbers after the voice are the same in most calls.
-    // 0x803E907C: sound at a position
-    atn::SoundHandle fn_803E907C(const char* name, const atn::Vector3& position, float volume, int startOffset,
-                                 int replace);
-    atn::SoundHandle fn_803E9608(const char* name, float volume, int startOffset, int replace);  // 0x803E9608
-    atn::SoundHandle fn_803E9B7C(int id, float volume, int startOffset, int replace);            // 0x803E9B7C
-    // 0x803EA09C: voice of a character with moving lips
-    atn::SoundHandle fn_803EA09C(CharaTask* chara, const char* name, int is3D, int replace, int startOffset, float volume);
+    // 0x803E907C, name descriptive: sound at a position
+    atn::SoundHandle Play(const char* name, const atn::Vector3& position, float volume, int startOffset,
+                          int replace);
+    atn::SoundHandle Play(const char* name, float volume, int startOffset, int replace);         // 0x803E9608, name descriptive
+    atn::SoundHandle Play(int id, float volume, int startOffset, int replace);                   // 0x803E9B7C, name descriptive
+    // 0x803EA09C, name descriptive: voice of a character with moving lips
+    atn::SoundHandle PlayCharaVoice(CharaTask* chara, const char* name, int is3D, int replace, int startOffset, float volume);
 
     // Plays a voice of a character. The name is descriptive.
     void PlayBattleVoice(CharaTask* chara, int voice, int delay, float volume, float arg4);  // 0x803EA77C
-    void fn_803EAA7C(CharaTask* chara, int voice, float arg2);                        // 0x803EAA7C: another table of voices
-    CharaTask* fn_803EAC20();  // 0x803EAC20: the character that speaks a voice of fn_803EAA7C
+    void OpenVoiceMessage(CharaTask* chara, int voice, float arg2);  // 0x803EAA7C, name descriptive: another table of voices
+    CharaTask* GetSpeaker();  // 0x803EAC20, name descriptive: the character that speaks a voice of OpenVoiceMessage
 
-    void fn_803EAC3C(CharaTask* chara);  // 0x803EAC3C, called when a TownTpcLoader deletes the character
-    void fn_803EAF60(CharaTask* chara);  // 0x803EAF60: removes the waiting voices of the character, 0 for all
+    void RemoveChara(CharaTask* chara);  // 0x803EAC3C, name descriptive, called when a TownTpcLoader deletes the character
+    void RemoveBattleVoices(CharaTask* chara);  // 0x803EAF60, name descriptive: removes the waiting voices of the character, 0 for all
 
-    int fn_803EB038(const char* name, int startOffset);  // 0x803EB038: prepares a voice
-    int fn_803EB234();                                   // 0x803EB234: is a voice loading
-    int fn_803EB2A4(const char* name);                   // 0x803EB2A4: is the voice prepared
-    int fn_803EB338();                                   // 0x803EB338: is any voice prepared
-    void fn_803EB394(const char* name);                  // 0x803EB394: stops the prepared voice
+    int PrepareVoice(const char* name, int startOffset);  // 0x803EB038, name descriptive: prepares a voice
+    int IsLoading();                                     // 0x803EB234, name descriptive: is a voice loading
+    int IsPrepared(const char* name);                    // 0x803EB2A4, name descriptive: is the voice prepared
+    int HasPreparedVoice();                              // 0x803EB338, name descriptive: is any voice prepared
+    void StopPreparedVoice(const char* name);            // 0x803EB394, name descriptive: stops the prepared voice
 
-    void fn_803EB4A8(int keepOwner, int keepCommands);  // 0x803EB4A8: stops the voices
+    void CancelVoices(int keepOwner, int keepCommands);  // 0x803EB4A8, name descriptive: stops the voices
 
-    Voice* fn_803EB668(CharaTask* chara, const char* name, int replace);  // 0x803EB668
-    Voice* fn_803EB7E4(unsigned int id, int replace);  // 0x803EB7E4: a voice that is free or has this sound
+    Voice* GetCharaVoice(CharaTask* chara, const char* name, int replace);  // 0x803EB668, name descriptive
+    Voice* GetFreeVoice(unsigned int id, int replace);  // 0x803EB7E4, name descriptive: a voice that is free or has this sound
 
-    bool fn_803EBA54();                    // 0x803EBA54: can a voice be played
+    bool HasFreeVoice();  // 0x803EBA54, name descriptive: can a voice be played
 
-    void fn_803EBAC8(int fadeFrames, int a);  // 0x803EBAC8: stops a voice
+    void StopAll(int fadeFrames, int a);  // 0x803EBAC8, name in LastWorld_tools.rso, likely this one: stops a voice
 
-    bool fn_803EBC04(const char* name);  // 0x803EBC04, does the sound exist
-    void fn_803EBBCC(CharaTask* chara);  // 0x803EBBCC, called when the character is destroyed
+    bool HasSound(const char* name);     // 0x803EBC04, name descriptive, does the sound exist
+    void ClearCommandChara(CharaTask* chara);  // 0x803EBBCC, name descriptive, called when the character is destroyed
 
     // Inlined twice in 0x805A38F4; the name is descriptive.
     int GetVoiceNum() const { return mVoiceNum; }  // inlined in 0x805A38F4; the name is descriptive

@@ -64,13 +64,13 @@ public:
 
     // 0x8049982C: gives the effects the colour of their area. Named in LastWorld_tools.rso.
     void SetAreaEffConfig();
-    void fn_804985E4();                      // 0x804985E4: creates the objects of mFile
-    // 0x8049994C: moves the effects, then turns them around the origin.
-    void fn_8049994C(const atn::Vector3& offset, const atn::Vector3& rotation);
+    void CreateGimmicks();  // 0x804985E4, name descriptive: creates the objects of mFile
+    // 0x8049994C, name descriptive: moves the effects, then turns them around the origin.
+    void MoveEffects(const atn::Vector3& offset, const atn::Vector3& rotation);
     void Start();                            // 0x80499B9C: starts the effects, name descriptive
     void Stop();                             // 0x80499C48: removes the effects, name descriptive
-    void fn_80499CCC(atn::Scene* scene);     // 0x80499CCC: sets the scene of all children and swings
-    void fn_80499D60(MapPartsArea* area);    // 0x80499D60: sets the scene of the area of each swing
+    void SetScene(atn::Scene* scene);        // 0x80499CCC, name descriptive: sets the scene of all children and swings
+    void SetAreaScenes(MapPartsArea* area);  // 0x80499D60, name descriptive: sets the scene of the area of each swing
 
     const char* GetFileName() const { return mFile.GetName(); }  // inlined in 0x8049E480, name descriptive
     const atn::LH_Binary& GetFile() const { return mFile; }      // inlined in 0x80429964, name descriptive

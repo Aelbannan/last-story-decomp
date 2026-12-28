@@ -72,7 +72,7 @@ void Em006DarkMaster::LoopExecute() {
         UpdateActionMode();
         CountServants();
     }
-    fn_8014C540();
+    UpdateStatus();
     if (!IsDeletedTask() && !mUnk12A4_02) {
         Update();
     }
@@ -143,7 +143,7 @@ void Em006DarkMaster::DamagedSub(AttackInfo& info) {
         }
         SetActionMode(8);
     } else if (BattleTask::instance_ != 0) {
-        BattleTask::instance_->fn_8010653C(this, &mModel);
+        BattleTask::instance_->PlayWarpEfp(this, &mModel);
     }
 }
 
@@ -170,7 +170,7 @@ void Em006DarkMaster::SetActionMode(int mode) {
     case 8: {
         PlayMotion(490, 1.0f, 0.0f, 0, 1);
         if (BattleTask::instance_ != 0) {
-            BattleTask::instance_->fn_8010653C(this, &mModel);
+            BattleTask::instance_->PlayWarpEfp(this, &mModel);
         }
         const GameScene* scene = GameTask::instance_ != 0 ? GameTask::instance_->mScene : 0;
         int no = AIManager::Instance()->FindMovePointInDirection(mPosition, (float)M_PI + mRotation.y, mAIData.mAreaID, 240.0f, 100.0f,
@@ -232,7 +232,7 @@ void Em006DarkMaster::UpdateActionMode() {
         UpdateAction();
         break;
     case 2:
-        fn_805A40BC();
+        UpdateDead();
         break;
     default:
         SetActionMode(6);
@@ -267,7 +267,7 @@ void Em006DarkMaster::UpdateAction() {
                     }
                     mModel.SetMotion(0, 490, 0.0f, 0, 0, 0.1f, 1);
                     if (BattleTask::instance_ != 0) {
-                        BattleTask::instance_->fn_8010653C(this, &mModel);
+                        BattleTask::instance_->PlayWarpEfp(this, &mModel);
                     }
                     mAction.mState++;
                     return;
@@ -287,7 +287,7 @@ void Em006DarkMaster::UpdateAction() {
         }
         }
     } else {
-        fn_805A4258();
+        UpdateAutoMove();
         return;
     }
     fn_8013CB68(power, direction, mMoveSpeed * speed, 0);

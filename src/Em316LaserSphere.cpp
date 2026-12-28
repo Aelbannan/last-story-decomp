@@ -113,7 +113,7 @@ bool Em316LaserSphere::Query() {
         }
         mUnk54C |= 0x200;
         for (int i = 0; i < 3; i++) {
-            mAfterimageModels[i].fn_80094D88(3, 0, 0, 0, 0);
+            mAfterimageModels[i].SetMaterialState(3, 0, 0, 0, 0);
             atn::ModelBase& model = mAfterimageModels[i];
             model.mPose.mColor = atn::Color(1.0f, 1.0f, 1.0f, atn::Lerp(1.0f, 0.0f, (i + 1) / 4.0f));
             mAfterimageModels[i].mAttributes |= 0x10;
@@ -172,7 +172,7 @@ void Em316LaserSphere::LoopExecute() {
             CountTargetSpheres();
             mIsCountUpdated = 1;
         }
-        if (mStatus.fn_80316F74() || (mStatus.mCondition & 0x800000) == 0x800000 ||
+        if (mStatus.IsSlow() || (mStatus.mCondition & 0x800000) == 0x800000 ||
             (mStatus.mCondition & 0x1000000) == 0x1000000) {
             atn::Material* material = mModel.FindMaterial("em316_light");
             atn::Color color(material->GetMatColor());
@@ -194,7 +194,7 @@ void Em316LaserSphere::LoopExecute() {
         }
     }
     TurnToTarget();
-    fn_8014C540();
+    UpdateStatus();
     Update();
     UpdateColliCapsule();
 }
@@ -354,7 +354,7 @@ void Em316LaserSphere::SelectAction() {
     } else {
         int wait = mMoveWait;
         wait += rand() % mMoveWait;
-        if (mStatus.fn_80316F74() || (mStatus.mCondition & 0x800000) == 0x800000) {
+        if (mStatus.IsSlow() || (mStatus.mCondition & 0x800000) == 0x800000) {
             wait *= 3;
         }
         if (mUnk1520 > wait) {
@@ -377,7 +377,7 @@ void Em316LaserSphere::UpdateColliCapsule() {
 // Moves from mMoveStart to mMoveEnd. Returns true at the end.
 bool Em316LaserSphere::Move() {
     float speed = 0.34f;
-    if (mStatus.fn_80316F74() || (mStatus.mCondition & 0x800000) == 0x800000) {
+    if (mStatus.IsSlow() || (mStatus.mCondition & 0x800000) == 0x800000) {
         speed *= 0.1f;
     }
     if ((mStatus.mCondition & 0x1000000) == 0x1000000) {
@@ -445,17 +445,17 @@ bool Em316LaserSphere::IsAttackedByPlayer(PlayerTask* player) {
                     return true;
                 }
             }
-        } else if (player->IsAttackingFrame() || player->fn_80158CA4()) {
+        } else if (player->IsAttackingFrame() || player->IsHitFrame()) {
             if (player->mCtrlMode == 6 && player->mCtrlModeSub == 0x1E) {
                 if (player->mAIData.mTarget == this) {
                     return true;
                 }
             } else {
-                if (BattleTask::instance_->fn_800FBA9C(player, this, player->GetSkill(), -1, 0.0f) >= 0) {
+                if (BattleTask::instance_->FindAttackHitSphere(player, this, player->GetSkill(), -1, 0.0f) >= 0) {
                     return true;
                 }
-                float angle = atn::NormalizeAngle(atn::GetRotationFromDirection(player->fn_80158E1C()).y - player->mRotation.y);
-                if (BattleTask::instance_->fn_800FBA9C(player, this, player->mSkill, -1, angle) >= 0) {
+                float angle = atn::NormalizeAngle(atn::GetRotationFromDirection(player->GetControlDirection()).y - player->mRotation.y);
+                if (BattleTask::instance_->FindAttackHitSphere(player, this, player->mSkill, -1, angle) >= 0) {
                     return true;
                 }
             }
@@ -479,7 +479,7 @@ void Em316LaserSphere::fn_80318F98() {}
 inline void Em316LaserSphere::SetLaserWait() {
     int wait = mLaserWait;
     mAttackWaitTimer = wait + rand() % wait;
-    if (mStatus.fn_80316F74() || (mStatus.mCondition & 0x800000) == 0x800000) {
+    if (mStatus.IsSlow() || (mStatus.mCondition & 0x800000) == 0x800000) {
         mAttackWaitTimer *= 2;
     }
 }
@@ -608,7 +608,7 @@ void Em316LaserSphere::UpdateTurnAround() {
         StartDefaultMode();
     } else {
         float rate = 0.35f;
-        if (mStatus.fn_80316F74() || (mStatus.mCondition & 0x800000) == 0x800000) {
+        if (mStatus.IsSlow() || (mStatus.mCondition & 0x800000) == 0x800000) {
             rate *= 0.1f;
         }
         if ((mStatus.mCondition & 0x1000000) == 0x1000000) {
@@ -687,7 +687,7 @@ inline int Em316LaserSphere::GetTurnSide(CharaTask* chara) {
     atn::Vector3 position = GetSpinePosition(mTargetChara);
     atn::Vector3 direction = (mPosition - position).GetNormalize();
     if (chara == mTargetChara) {
-        atn::Vector3 look = chara->fn_80158E1C();
+        atn::Vector3 look = chara->GetControlDirection();
         float lookAngle = atn::NormalizeAngle(atn::GetRotationFromDirection(look).y);
         float angle = atn::NormalizeAngle(atn::GetRotationFromDirection(direction).y);
         return atn::NormalizeAngle(lookAngle - angle) > 0.0f ? -1 : 1;

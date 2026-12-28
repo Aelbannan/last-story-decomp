@@ -39,7 +39,7 @@ static void OnSpeakerSetup(s32, s32) {}
 static void OnSpeakerShutdown(s32, s32) {}
 
 // 0x80046228: called by nw4r::snd::DvdSoundArchive while it waits for a read
-void fn_80046228() {
+void WaitDvdRead() {
     if (gWaitCallback != 0) {
         gWaitCallback->CallAll();
     }
@@ -639,7 +639,7 @@ unsigned int AudioDevice::GetSoundId(const char* name) {
 }
 
 // 0x80049C3C
-int AudioDevice::fn_80049C3C(const char* name) {
+int AudioDevice::IsFxSendOff(const char* name) {
     if (mHasSoundRows != 0) {
         SoundRowMap::iterator it = mSoundRows.find(crc32(name));
         if (it != mSoundRows.end()) {
@@ -685,7 +685,7 @@ int AudioDevice::fn_80049E3C(unsigned int sound) {
 }
 
 // 0x80049E44
-float AudioDevice::fn_80049E44(SoundCore* core) {
+float AudioDevice::CalcVolume(SoundCore* core) {
     return mEngine.CalcVolume(this, core);
 }
 

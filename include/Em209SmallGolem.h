@@ -57,9 +57,9 @@ public:
     void StartDead() {
         ResetCounter();
         ClearConditionEffect();
-        fn_80178A6C();
-        fn_8015495C(0, 1, 1, 1);
-        fn_8016DA4C();
+        ClearBufferedSkills();
+        ClearAiAction(0, 1, 1, 1);
+        ClearChant();
         mActionMode = 2;
         SetControlMode(3);
         StartMotion(46, 0);

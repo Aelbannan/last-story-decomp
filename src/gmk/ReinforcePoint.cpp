@@ -91,7 +91,7 @@ void ReinforcePoint::LoopExecute() {
         mIsDeadCounted = 0;
         bool changed = false;
         mChara->mDeadDone = 0;
-        mChara->GetModel()->fn_80417F1C(atn::Color(1.0f, 1.0f, 1.0f, 1.0f));
+        mChara->GetModel()->SetColor(atn::Color(1.0f, 1.0f, 1.0f, 1.0f));
         if (mState == 3) {
             if (!mChara->CheckFlag(0x10000000)) {
                 mChara->AddUnk54C(0x10000000);
@@ -134,8 +134,8 @@ void ReinforcePoint::LoopExecute() {
         mChara->mStatus.ResetHpMp();
         mChara->mStatus.mLife = mChara->mStatus.mBaseParam.mMaxLife;
         mChara->mActionMode = 0;
-        mChara->fn_8015495C(0, 1, 1, 1);
-        mChara->mAIData.fn_8011BE54();
+        mChara->ClearAiAction(0, 1, 1, 1);
+        mChara->mAIData.ClearScriptData();
         atn::Vector3 offset(0.0f, 0.0f, mPoint->mFloatParams[0]);
         offset.Transform(atn::RotMatrixY(mPoint->mRotationY));
         mChara->mPosition = mPoint->mPosition - offset;

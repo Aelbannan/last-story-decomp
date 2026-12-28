@@ -109,11 +109,11 @@ void D3Anime::Draw() {
     }
 
     if (!IsOutside(RenderManager::instance_->GetCamera().GetFrustum(), mTrans)) {
-        fn_80202460();
+        DrawLayout();
     }
 }
 
-void D3Anime::fn_80202460() {
+void D3Anime::DrawLayout() {
     float width = (float)GraphicsDevice::Order()->GetWidth();
     float height = (float)GraphicsDevice::Order()->GetHeight();
 

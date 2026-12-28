@@ -63,9 +63,9 @@ public:
     HcChunkFile(char* buffer, unsigned int magic);  // 0x80442B50
     ~HcChunkFile();                                 // 0x80442E64
 
-    int fn_80442EA4() const;                                           // 0x80442EA4: gives mIsSwapped
-    unsigned int fn_80442EAC() const;                                  // 0x80442EAC: number of chunks
-    const ChunkEntry* fn_80442ECC(int id, unsigned int index) const;  // 0x80442ECC: null if there is none
+    int IsSwapped() const;                                             // 0x80442EA4, name descriptive: gives mIsSwapped
+    unsigned int GetChunkNum() const;                                  // 0x80442EAC, name descriptive: number of chunks
+    const ChunkEntry* FindChunk(int id, unsigned int index) const;  // 0x80442ECC, name descriptive: null if there is none
 
     void RelocateSwapped();  // inlined in 0x80442B50, the name is descriptive
 

@@ -46,7 +46,7 @@ struct MotionCommandData {
         unsigned int mUnk30;    // +0x30, flags of an effect, distance of a sound
     };
 
-    int fn_800A091C();  // 0x800A091C: 1 while one of the effects is loading
+    int IsLoading();  // 0x800A091C, name descriptive: 1 while one of the effects is loading
 
     SimpleVector<Command> mUnk00;                    // +0x00
     SimpleVector<EffFile> mEffs;                   // +0x0C

@@ -29,17 +29,17 @@ private:
     // Names unknown or descriptive.
     void InitMindows();  // removed by the linker; only its texts "Quadruped" and "DebugDisp" are left (0x8075FE44)
     void UpdateAction();  // 0x80566FB8, name descriptive: called by LoopExecute, handles the action mode
-    // UpdateMove calls fn_80567428, then one of the five functions behind it by the AI state at +0xD3A.
-    bool fn_80567428(CharaTask* chara);
+    // UpdateMove calls SelectAiAction, then one of the five functions behind it by the AI state at +0xD3A.
+    bool SelectAiAction(CharaTask* chara);  // 0x80567428, name descriptive
     void UpdateMove();  // 0x80567600, name descriptive
     void TurnAndMove(float speed, const atn::Vector3& direction, float moveSpeed, int b);  // 0x8056796C, name descriptive: moves the character
     void MotionCallback(atn::MotionBuffer* buffers, int count);                 // 0x805686F4, name descriptive: callback of the motions
     void NodeCallback(atn::Matrix3x4* matrix, const atn::NodeChunk& node);      // 0x805688D0, name descriptive: callback of the nodes
-    void fn_80568EE4(float* speed, atn::Vector3* rotation);
-    void fn_80568F14(float* speed, atn::Vector3* rotation);
-    void fn_805693D0(float* speed, atn::Vector3* rotation);
-    void fn_80569664(float* speed, atn::Vector3* rotation);
-    void fn_8056A040(float* speed, atn::Vector3* rotation);
+    void CalcWaitMove(float* speed, atn::Vector3* rotation);  // 0x80568EE4, name descriptive
+    void CalcTurnMove(float* speed, atn::Vector3* rotation);  // 0x80568F14, name descriptive
+    void CalcPointMove(float* speed, atn::Vector3* rotation);  // 0x805693D0, name descriptive
+    void CalcBattleMove(float* speed, atn::Vector3* rotation);  // 0x80569664, name descriptive
+    void CalcAttackMove(float* speed, atn::Vector3* rotation);  // 0x8056A040, name descriptive
 
     float mUnk14B0;                  // +0x14B0
     float mBodyTurn;                 // +0x14B4, turn of the waist about y, limited per frame (0x80566CF8, 0x805688D0)

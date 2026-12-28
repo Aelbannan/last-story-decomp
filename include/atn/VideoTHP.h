@@ -30,12 +30,12 @@ public:
     virtual int GetVolume();                        // 0x800DD1D0
     virtual void SetVolume(int frame, float volume);  // 0x800DD17C
 
-    // Weak functions, the names are unknown.
-    void fn_805BB55C() { mState = STATE_START; }  // 0x805BB55C
-    int fn_805BB568() const { return mEnded; }    // 0x805BB568
-    int fn_805BB570() const { return mState; }    // 0x805BB570
-    void fn_805BB578() { mState = STATE_PAUSE; }  // 0x805BB578
-    void fn_805BB584() { mState = STATE_PLAY; }   // 0x805BB584
+    // Weak functions, the names are unknown or descriptive.
+    void Start() { mState = STATE_START; }        // 0x805BB55C, name descriptive
+    int IsEnded() const { return mEnded; }        // 0x805BB568, name descriptive
+    int GetState() const { return mState; }       // 0x805BB570, name descriptive
+    void Pause() { mState = STATE_PAUSE; }        // 0x805BB578, name descriptive
+    void Resume() { mState = STATE_PLAY; }        // 0x805BB584, name descriptive
 
 private:
     // The names are descriptive.

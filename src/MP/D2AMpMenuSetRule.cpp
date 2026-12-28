@@ -70,7 +70,7 @@ bool D2AMpMenuSetRule::Query() {
     if (IsChildTaskAllQueried()) {
         mLayouts.SetTimerStep(0.0f);
         mLayouts.SetTaskPause(0);
-        fn_804CECEC();
+        ReadRule();
         PlaceRuleLists();
         atn::d2a::VarString* var = mInfoBack->GetVariableString("string0007(1)");
         if (var != 0) {
@@ -92,14 +92,14 @@ void D2AMpMenuSetRule::SetState(int state) {
         mState = state;
         if (mPrevState == 3) {
             gD2ACommonDialog->Close();
-            gD2ACommonDialog->fn_804ACDBC();
+            gD2ACommonDialog->HideLayouts();
         }
         switch (mState) {
         case 1:
             OnOpen();
             atn::D2A_Task::Play(mRuleBase, 1.0f, 0);
             atn::D2A_Task::Play(mInfoBack, 1.0f, 0);
-            fn_804CECEC();
+            ReadRule();
             PlaceRuleLists();
             mCursor = 0;
             mInfoBack->GetVars().SetVariablePos("pos0007", -200.0f, 4);
@@ -111,7 +111,7 @@ void D2AMpMenuSetRule::SetState(int state) {
             break;
         case 3:
             gD2ACommonDialog->OpenYesNo(0, 1.0f, 1, 0);
-            gD2ACommonDialog->fn_804ACD10();
+            gD2ACommonDialog->ShowLayouts();
             gD2ACommonDialog->SetTextLine(gGameTextList->GetText(446), 0);
             mCursor = cursor;
             break;
@@ -121,7 +121,7 @@ void D2AMpMenuSetRule::SetState(int state) {
             atn::D2A_Task::Play(mInfoBack, -1.0f, 0);
             break;
         case 5:
-            fn_804CF078(0);
+            ApplyRule(0);
             break;
         }
     }
@@ -151,17 +151,17 @@ void D2AMpMenuSetRule::LoopExecute() {
         UpdateStart();
         break;
     case 2:
-        fn_804CE61C();
+        UpdateSelect();
         break;
     case 6:
-        fn_804CE61C();
+        UpdateSelect();
         break;
     case 3:
         if (gD2ACommonDialog->mState != 0) {
-            if (gD2ACommonDialog->fn_804AC79C()) {
-                fn_804CEF84();
+            if (gD2ACommonDialog->IsYesAnswered()) {
+                ResetRule();
                 SetState(2);
-            } else if (gD2ACommonDialog->fn_804AC7EC()) {
+            } else if (gD2ACommonDialog->IsNoAnswered()) {
                 SetState(2);
             }
         }
@@ -197,19 +197,19 @@ int D2AMpMenuSetRule::GetInput(int count) {
         if (mValues[mCursor] < 0) {
             mValues[mCursor] = count - 1;
         }
-        fn_804CE82C(mCursor, mValues[mCursor], value, -1);
+        SetRuleTexts(mCursor, mValues[mCursor], value, -1);
     } else if (pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_24) || pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_3)) {
         mValues[mCursor]++;
         if (mValues[mCursor] >= count) {
             mValues[mCursor] = 0;
         }
-        fn_804CE82C(mCursor, value, mValues[mCursor], 1);
+        SetRuleTexts(mCursor, value, mValues[mCursor], 1);
     }
 
     if (gManager2->mMode540 != 2 && mCursor == 1) {
         if (mValues[0] >= GetPlayerCountMax() + 1) {
             mValues[0] = GetPlayerCountMax();
-            fn_804CE82C(0, value, mValues[0], 1);
+            SetRuleTexts(0, value, mValues[0], 1);
         }
     }
 
@@ -226,7 +226,7 @@ int D2AMpMenuSetRule::GetInput(int count) {
     return result;
 }
 
-void D2AMpMenuSetRule::fn_804CE61C() {
+void D2AMpMenuSetRule::UpdateSelect() {
     atn::Pad* pad = GetMenuPad();
     if (mState == 6) {
         if (!gManager2->IsHost() || gManager2->CheckLocalPlayer(0) == 1) {
@@ -254,7 +254,7 @@ void D2AMpMenuSetRule::fn_804CE61C() {
     PlaceRuleLists();
 }
 
-void D2AMpMenuSetRule::fn_804CE82C(int item, int before, int after, int direction) {
+void D2AMpMenuSetRule::SetRuleTexts(int item, int before, int after, int direction) {
     wchar_t beforeText[256] = {0};
     wchar_t afterText[256] = {0};
 
@@ -310,7 +310,7 @@ void D2AMpMenuSetRule::Draw() {
     }
 }
 
-void D2AMpMenuSetRule::fn_804CECEC() {
+void D2AMpMenuSetRule::ReadRule() {
     // Never read, but the original clears both.
     char name[64] = {0};
     atn::D2ARect rect;
@@ -334,11 +334,11 @@ void D2AMpMenuSetRule::fn_804CECEC() {
         }
     }
     for (int i = 0; i < ITEM_COUNT; i++) {
-        fn_804CE82C(i, mValues[i], mValues[i], 0);
+        SetRuleTexts(i, mValues[i], mValues[i], 0);
     }
 }
 
-void D2AMpMenuSetRule::fn_804CEF84() {
+void D2AMpMenuSetRule::ResetRule() {
     mValues[0] = 0;
     mValues[1] = 0;
     mValues[2] = 1;
@@ -349,11 +349,11 @@ void D2AMpMenuSetRule::fn_804CEF84() {
         }
     }
     for (int i = 0; i < ITEM_COUNT; i++) {
-        fn_804CE82C(i, mValues[i], mValues[i], 0);
+        SetRuleTexts(i, mValues[i], mValues[i], 0);
     }
 }
 
-void D2AMpMenuSetRule::fn_804CF078(int arg) {
+void D2AMpMenuSetRule::ApplyRule(int arg) {
     int seconds = sTimeLimits[mValues[2]] * 60;
     if (mMode == 2) {
         seconds = -1;

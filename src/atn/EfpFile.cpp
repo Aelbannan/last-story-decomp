@@ -28,7 +28,7 @@ void EfpFile::Destroy() {
 // 0x80237874
 int EfpFile::IsLoading() {
     if (!mHandle.IsLoading()) {
-        mField00 = mHandle.fn_80473C20();
+        mField00 = mHandle.GetData();
         return 0;
     }
     return 1;

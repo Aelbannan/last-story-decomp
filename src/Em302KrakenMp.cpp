@@ -114,7 +114,7 @@ inline void Em302KrakenMp::MoveWait() {
     float speed = 0.0f;
     float rate = 1.0f;
     if (mCtrlMode == 6) {
-        fn_8013A258();
+        UpdateProgramControl();
         return;
     }
     fn_8013CB68(speed, rotation, mMoveSpeed * rate, 0);
@@ -417,7 +417,7 @@ void Em302KrakenMp::LoopExecute() {
         mUnk54C &= ~0x2000;
     }
     mBattleTimer++;
-    fn_8014C540();
+    UpdateStatus();
     Update();
 }
 
@@ -785,7 +785,7 @@ void Em302KrakenMp::ControlDead() {
     if (mModel.GetMotionFrame(0) <= 0.0f || mDeathTimer < 0) {
         mUnk12A4_02 = 1;
         mColliCapsule.ClearFlags(1);
-        fn_800EE360();
+        NotifyDefeat();
         mDeadDone = 1;
         Deactivate();
     }
@@ -877,9 +877,9 @@ void Em302KrakenMp::StartDeath() {
     mDeathStarted = true;
     ResetAction();
     ClearConditionEffect();
-    fn_80178A6C();
-    fn_8015495C(0, 1, 1, 1);
-    fn_8016DA4C();
+    ClearBufferedSkills();
+    ClearAiAction(0, 1, 1, 1);
+    ClearChant();
     mActionMode = 2;
     SetControlMode(6);
     mCtrlModeSub = 23;

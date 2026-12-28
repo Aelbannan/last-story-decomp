@@ -71,7 +71,7 @@ inline void EnemyQuarkFirst::EndCamera(GameCamera* camera) {
 
 // Can the skill hit the target.
 inline bool EnemyQuarkFirst::IsHit(CharaTask* target, const db::Skill* skill) {
-    if (target->IsUnkA() && BattleTask::instance_->fn_800FBA9C(this, target, skill, -1, 0.0f) >= 0) {
+    if (target->IsUnkA() && BattleTask::instance_->FindAttackHitSphere(this, target, skill, -1, 0.0f) >= 0) {
         return true;
     }
     return false;
@@ -250,7 +250,7 @@ void EnemyQuarkFirst::LoopExecute() {
     if (mCameraActive && mActionMode != 8 && mActionMode != 2) {
         EndCamera(&GameTask::instance_->mCamera);
     }
-    fn_8014C540();
+    UpdateStatus();
     if (!IsDeletedTask() && !mUnk12A4_02) {
         Update();
     }
@@ -419,7 +419,7 @@ void EnemyQuarkFirst::SetActionMode(int mode) {
             NotifyEvent(mPowerHitActNotifyFlag);
         } else if (mStance == 1) {
             mStatus.ClearCondition(0x80000);
-            fn_80168F3C();
+            EndDefenseDown();
             NotifyEvent(mFullGuardActNotifyFlag);
         }
         mGuard = 0;
@@ -751,7 +751,7 @@ void EnemyQuarkFirst::UpdateAction() {
             if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
                 mAction.mUnk10_80 = 1;
             }
-            if (fn_80158CA4()) {
+            if (IsHitFrame()) {
                 if (mControl && mControl->GetHitIndex() > mHitCount) {
                     mHitCount = mControl->GetHitIndex();
                     mRestHitNum = 8;
@@ -771,7 +771,7 @@ void EnemyQuarkFirst::UpdateAction() {
                     NotifyEvent(mPowerHitHitNotifyFlag);
                 }
             }
-            fn_8013A258();
+            UpdateProgramControl();
             break;
         case 8: {
             GameCamera* camera = &GameTask::Order()->mCamera;
@@ -802,11 +802,11 @@ void EnemyQuarkFirst::UpdateAction() {
             } else {
                 mAction.mUnk10_80 = 1;
             }
-            fn_8013A258();
+            UpdateProgramControl();
             break;
         }
         default:
-            fn_805A4258();
+            UpdateAutoMove();
             break;
         }
         return;
@@ -850,7 +850,7 @@ void EnemyQuarkFirst::SetMindows(atn::MindowsFolder* folder) {
 
 int EnemyQuarkFirst::GetMagicGuardType(CharaTask* attacker, const db::Skill* skill, const atn::Vector3& position,
                                        const atn::Vector3& direction) const {
-    if (mStance == 1 && !mStatus.fn_80267B30()) {
+    if (mStance == 1 && !mStatus.IsDefenseDown()) {
         if (mCtrlMode != 6) {
             return 2;
         }
@@ -860,7 +860,7 @@ int EnemyQuarkFirst::GetMagicGuardType(CharaTask* attacker, const db::Skill* ski
 }
 
 int EnemyQuarkFirst::GetOverrideAttackBonus(int kind, const CharaTask* target) const {
-    if (kind == 1 && mStance == 1 && mActionMode != 9 && mActionMode != 1 && !mStatus.fn_80267B30()) {
+    if (kind == 1 && mStance == 1 && mActionMode != 9 && mActionMode != 1 && !mStatus.IsDefenseDown()) {
         return 3;
     }
     return -1;

@@ -102,7 +102,7 @@ ShopBuySell::~ShopBuySell() {
 
 bool ShopBuySell::Query() {
     if (IsChildTaskAllQueried() && !IsLoadingLayouts()) {
-        fn_8057F8FC();
+        InitShop();
         ParseFile(mShopFile.GetBuffer(), mShopFile.GetSize());
 
         StartTextLayout(mTopBase, 0.0f, 1, 1.0f, 0);
@@ -175,11 +175,11 @@ void ShopBuySell::LoopExecute() {
         UpdateSellCount();
         break;
     }
-    fn_80580268();
+    UpdateLayouts();
 }
 
 void ShopBuySell::Draw() {
-    fn_80580DE4();
+    HideLayouts();
     mTopBase->FreezeTask();
     HideLayout(mStatusBase);
     for (int i = 0; i < MEMBER_MAX; i++) {
@@ -206,7 +206,7 @@ void ShopBuySell::Draw() {
         if (mShopItems.size() != 0 && mListCursor < (int)mShopItems.size()) {
             UnkFC* item = &mShopItems[mListCursor];
             DrawPartyStatus(item->mItemId);
-            fn_8058100C(item->mItemId);
+            DrawMarketPrice(item->mItemId);
             SetHelpText(item->mItemId, item->mIsKnown);
         }
         if (mShopItems.size() == 0) {
@@ -216,7 +216,7 @@ void ShopBuySell::Draw() {
         }
         break;
     case 5:
-        fn_80580584();
+        DrawSellSelect();
         break;
     case 2:
     case 3:
@@ -233,7 +233,7 @@ void ShopBuySell::Draw() {
         SetCountRow(mListCursor - mListTop);
         break;
     case 6:
-        fn_80580694();
+        DrawSellCount();
         break;
     }
 }
@@ -245,7 +245,7 @@ void ShopBuySell::ChangeState(int state) {
     switch (state) {
     case 1:
         mIsActive = 0;
-        fn_8057FB24();
+        StartClose();
         break;
     case 4:
         mCursor = mMenuCursor;
@@ -400,16 +400,16 @@ void ShopBuySell::DrawTopMenu() {
         if (mShopItems.size() != 0 && mListCursor < (int)mShopItems.size()) {
             UnkFC* item = &mShopItems[mListCursor];
             DrawPartyStatus(item->mItemId);
-            fn_8058100C(item->mItemId);
+            DrawMarketPrice(item->mItemId);
         }
     } else if (mLastState == 5) {
-        fn_805807A8();
+        DrawSellItems();
     } else if (mLastState == 6) {
-        fn_805807A8();
+        DrawSellItems();
         if (mSellItems.size() != 0 && mSellCursor < (int)mSellItems.size()) {
             Unk3300* item = &mSellItems[mSellCursor];
-            fn_8058100C(item->mItemId);
-            fn_805811E0(item->mItemId);
+            DrawMarketPrice(item->mItemId);
+            DrawEquipDetails(item->mItemId);
             SetHelpText(item->mItemId, item->mIsOwned);
         }
         SetListCursor(mMaterialListBase, mMaterialList[mSellCursor - mSellTop], mSellCursor, mSellTop, 1);

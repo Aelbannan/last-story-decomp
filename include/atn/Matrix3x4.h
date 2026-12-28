@@ -102,7 +102,7 @@ public:
     // Weak functions in the game, names unknown or descriptive. The bodies of the first four are in
     // atn/MatrixUtil.h.
     Matrix3x4& PreMultiply(const Matrix3x4& other);  // 0x801495E8, name descriptive: other * this
-    void fn_801496A8(float x, float y, float z);     // 0x801496A8: turns it around x, y and z
+    void RotateXYZ(float x, float y, float z);       // 0x801496A8, name descriptive: turns it around x, y and z
     void RotateZ(float angle);      // 0x80144ED4, name descriptive: turns it around the z axis
     void RotateX(float angle);      // inlined in 0x803FEF78, the name is descriptive
     void Rotate(const Vector3& rotation);

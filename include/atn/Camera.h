@@ -39,7 +39,7 @@ public:
     const Vector3& GetTarget() const { return mTarget; }
     // Direction it looks in. Inlined in 0x800E3F5C, 0x800E8688 and 0x800E932C, the name is descriptive.
     Vector3 GetDirection() const { return (mTarget - mPosition).GetNormalize(); }
-    const Vector3& fn_80116E6C() const { return mRotation; }  // 0x80116E6C, weak
+    const Vector3& GetRotation() const { return mRotation; }  // 0x80116E6C, name descriptive, weak
     const Vector3& GetUpVector() const { return mUpVector; }
     // From the position to the target. The name is descriptive.
     float GetAngleOfView() const { return mAngleOfView; }
@@ -50,7 +50,7 @@ public:
     float GetBottom() const { return mBottom; }
     float GetLeft() const { return mLeft; }
     float GetRight() const { return mRight; }
-    float fn_80385B40() const { return mLength; }                                  // weak at 0x80385B40
+    float GetLength() const { return mLength; }  // weak at 0x80385B40, name descriptive
     const Frustum& GetFrustum() const { return mFrustum; }  // 0x800F80A0, the name is descriptive
     void SetPosition(const Vector3& position) { mPosition = position; }
     void SetTarget(const Vector3& target) { mTarget = target; }

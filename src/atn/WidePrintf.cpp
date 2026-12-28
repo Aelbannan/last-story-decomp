@@ -9,8 +9,8 @@
 
 #include "atn/File.h"
 
-wchar_t* fn_800DD1EC(wchar_t* spec, wchar_t* text);
-wchar_t* fn_800DD2A8(wchar_t* spec, wchar_t* text);
+wchar_t* PadNumber(wchar_t* spec, wchar_t* text);    // 0x800DD1EC, name descriptive
+wchar_t* PadDecimal(wchar_t* spec, wchar_t* text);   // 0x800DD2A8, name descriptive
 
 namespace {
 
@@ -26,7 +26,7 @@ inline int GetDecimalPoint() {
 }  // namespace
 
 // Fills a number up to the width that the format gives. The result replaces the text of the width.
-wchar_t* fn_800DD1EC(wchar_t* spec, wchar_t* text) {
+wchar_t* PadNumber(wchar_t* spec, wchar_t* text) {
     int length = wcslen(text);
     int width = atn::atoi(spec);
     if (width > length) {
@@ -48,7 +48,7 @@ wchar_t* fn_800DD1EC(wchar_t* spec, wchar_t* text) {
 
 // The same for a number with a decimal point: the format gives the width in front of the point and the number of
 // digits behind it.
-wchar_t* fn_800DD2A8(wchar_t* spec, wchar_t* text) {
+wchar_t* PadDecimal(wchar_t* spec, wchar_t* text) {
     int point = GetDecimalPoint();
     int wholeLength = wcslen(text);
     wchar_t* value = wcschr(text, point);
@@ -125,7 +125,7 @@ int atn::swprintf(wchar_t* buffer, const wchar_t* format, ...) {
                     digits = fn_8068B2A0(va_arg(args, int), number, 2);
                     text = digits;
                     if (specLength > 0) {
-                        text = fn_800DD1EC(spec, digits);
+                        text = PadNumber(spec, digits);
                     }
                     break;
                 }
@@ -133,7 +133,7 @@ int atn::swprintf(wchar_t* buffer, const wchar_t* format, ...) {
                     digits = fn_8068B2A0(va_arg(args, int), number, 8);
                     text = digits;
                     if (specLength > 0) {
-                        text = fn_800DD1EC(spec, digits);
+                        text = PadNumber(spec, digits);
                     }
                     break;
                 }
@@ -141,7 +141,7 @@ int atn::swprintf(wchar_t* buffer, const wchar_t* format, ...) {
                     digits = fn_8068B2A0(va_arg(args, int), number, 16);
                     text = digits;
                     if (specLength > 0) {
-                        text = fn_800DD1EC(spec, digits);
+                        text = PadNumber(spec, digits);
                     }
                     break;
                 }
@@ -150,7 +150,7 @@ int atn::swprintf(wchar_t* buffer, const wchar_t* format, ...) {
                     digits = fn_8068B2A0(value, number, 10);
                     text = digits;
                     if (specLength > 0) {
-                        memcpy(number, fn_800DD1EC(spec, digits), sizeof(number));
+                        memcpy(number, PadNumber(spec, digits), sizeof(number));
                         text = number;
                     }
                     if ((hasPlus || hasSpace) && value >= 0) {
@@ -175,7 +175,7 @@ int atn::swprintf(wchar_t* buffer, const wchar_t* format, ...) {
                     digits = number;
                     text = digits;
                     if (specLength > 0) {
-                        text = fn_800DD2A8(spec, digits);
+                        text = PadDecimal(spec, digits);
                     }
                     break;
                 }

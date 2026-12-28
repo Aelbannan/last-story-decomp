@@ -146,18 +146,18 @@ void SkillBase::ReadText(atn::CsvU& csv, int version, char* buffer, wchar_t* tex
 }  // namespace db
 
 int fn_8021A684(const db::SkillBase* skill) {
-    return IsSkillType0(skill) || (fn_8021A888(skill) && !fn_8021A9CC(skill));
+    return IsSkillType0(skill) || (IsAttackMagic(skill) && !IsAreaMagic(skill));
 }
 
 int IsSkillType0(const db::SkillBase* skill) { return skill != 0 && skill->mType == 0; }
 
 int fn_8021A7A0(const db::SkillBase* skill) {
-    return fn_8021A888(skill) || fn_8021A8D0(skill) || fn_8021A918(skill);
+    return IsAttackMagic(skill) || IsHealMagic(skill) || fn_8021A918(skill);
 }
 
-int fn_8021A888(const db::SkillBase* skill) { return (skill != 0 && skill->mType == 1) || IsSkillType4(skill); }
+int IsAttackMagic(const db::SkillBase* skill) { return (skill != 0 && skill->mType == 1) || IsSkillType4(skill); }
 
-int fn_8021A8D0(const db::SkillBase* skill) { return (skill != 0 && skill->mType == 2) || IsSkillType5(skill); }
+int IsHealMagic(const db::SkillBase* skill) { return (skill != 0 && skill->mType == 2) || IsSkillType5(skill); }
 
 int fn_8021A918(const db::SkillBase* skill) { return (skill != 0 && skill->mType == 3) || IsSkillType6(skill); }
 
@@ -167,10 +167,10 @@ int IsSkillType5(const db::SkillBase* skill) { return skill != 0 && skill->mType
 
 int IsSkillType6(const db::SkillBase* skill) { return skill != 0 && skill->mType == 6; }
 
-int fn_8021A9CC(const db::SkillBase* skill) {
+int IsAreaMagic(const db::SkillBase* skill) {
     return IsSkillType4(skill) || IsSkillType5(skill) || IsSkillType6(skill);
 }
 
 int fn_8021AA48(const db::SkillBase* skill) {
-    return fn_8021A8D0(skill) && skill != 0 && (skill->mFlags & 0x20) == 0x20;
+    return IsHealMagic(skill) && skill != 0 && (skill->mFlags & 0x20) == 0x20;
 }

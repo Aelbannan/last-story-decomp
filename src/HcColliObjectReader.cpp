@@ -6,10 +6,10 @@ static const char sMagic[] = "@HCB";
 
 // 0x8043F5C4
 HcColliObjectReader::HcColliObjectReader(char* buffer) : mFile(buffer, *(const unsigned int*)sMagic), mObjectData(0) {
-    if (mFile.fn_80442EA4() != 0) {
-        fn_8043F694();
+    if (mFile.IsSwapped() != 0) {
+        SwapChunks();
     }
-    const ChunkEntry* entry = mFile.fn_80442ECC(CHUNK_OBJECT, 0);
+    const ChunkEntry* entry = mFile.FindChunk(CHUNK_OBJECT, 0);
     if (entry != 0) {
         mObjectData = (atn::ColliObjectData*)entry->mData;
     }
@@ -58,9 +58,9 @@ inline void HcColliObjectReader::SwapTransforms(atn::ColliTransform* transforms,
 }
 
 // 0x8043F694
-void HcColliObjectReader::fn_8043F694() {
+void HcColliObjectReader::SwapChunks() {
     ChunkEntry* entry = mFile.mDirectory->mEntries;
-    unsigned int num = mFile.fn_80442EAC();
+    unsigned int num = mFile.GetChunkNum();
     for (unsigned int i = 0; i < num; i++, entry++) {
         switch (entry->mId) {
             case CHUNK_TRIANGLE:
@@ -71,7 +71,7 @@ void HcColliObjectReader::fn_8043F694() {
                 SwapMesh((atn::ColliMesh*)entry->mData);
                 break;
             case CHUNK_NODE:
-                fn_8043F908((atn::ColliNode*)entry->mData);
+                SwapNode((atn::ColliNode*)entry->mData);
                 break;
             case CHUNK_OBJECT:
                 SwapObjectData((atn::ColliObjectData*)entry->mData);
@@ -84,7 +84,7 @@ void HcColliObjectReader::fn_8043F694() {
 }
 
 // 0x8043F908
-void HcColliObjectReader::fn_8043F908(atn::ColliNode* node) {
+void HcColliObjectReader::SwapNode(atn::ColliNode* node) {
     WriteSwapped(node->mUnk00[0], &node->mUnk00[0]);
     WriteSwapped(node->mUnk00[1], &node->mUnk00[1]);
     WriteSwapped(node->mFlags, &node->mFlags);

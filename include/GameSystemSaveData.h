@@ -7,9 +7,9 @@
 // The names of the members are descriptive, unless a comment says something else.
 struct GameSystemSaveData {
     GameSystemSaveData();  // 0x803CE3B8
-    void fn_803CE408();    // copies the values of GameTask and Config
+    void Save();           // 0x803CE408, name descriptive: copies the values of GameTask and Config
     void fn_803CE448();    // empty
-    int fn_803CE44C();     // 1 if a value is not valid
+    int IsBroken();        // 0x803CE44C, name descriptive: 1 if a value is not valid
 
     int mSceneNo;                // +0x00, GameTask +0x10D0, valid from 0 to 999999
     int mUnk04;                  // +0x04, valid from 0 to 999

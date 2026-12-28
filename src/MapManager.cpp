@@ -17,12 +17,12 @@ MapManager* MapManager::SetTask(atn::Task* parent) {
 }
 
 MapManager::MapManager(atn::Task* parent) : atn::Task(parent), mMapType(0) {
-    atn::RenderManager::instance_->fn_8049103C(fn_804914BC, this);
+    atn::RenderManager::instance_->SetSceneCallback(FindSceneCallback, this);
 }
 
 MapManager::~MapManager() {
     instance_ = 0;
-    atn::RenderManager::instance_->fn_8049103C(atn::RenderManager::SceneCallback(), 0);
+    atn::RenderManager::instance_->SetSceneCallback(atn::RenderManager::SceneCallback(), 0);
 }
 
 bool MapManager::Query() {
@@ -46,7 +46,7 @@ void MapManager::AddArea(MapPartsArea* area) {
     mAreas.push_back(area);
 }
 
-atn::Scene* MapManager::fn_804914BC(atn::Sphere sphere, void* arg) {
+atn::Scene* MapManager::FindSceneCallback(atn::Sphere sphere, void* arg) {
     return static_cast<MapManager*>(arg)->FindScene(sphere);
 }
 
@@ -103,7 +103,7 @@ MapArea* MapManager::FindArea(atn::Sphere sphere) {
                 map->mBox.IsCenterInside(sphere)) {
                 MapPartsArea* area = map->GetCurrentArea();
                 if (area != 0) {
-                    MapArea* found = area->fn_804962B0(sphere);
+                    MapArea* found = area->FindArea(sphere);
                     if (found != 0) {
                         return found;
                     }
@@ -134,7 +134,7 @@ MapArea* MapManager::FindArea(atn::Sphere sphere) {
     for (unsigned int i = 0; i < mAreas.size(); ++i) {
         MapPartsArea* area = mAreas[i];
         if (area != 0) {
-            MapArea* found = area->fn_804962B0(sphere);
+            MapArea* found = area->FindArea(sphere);
             if (found != 0) {
                 return found;
             }
@@ -160,18 +160,18 @@ MapArea* MapManager::FindArea(atn::Sphere sphere) {
     return 0;
 }
 
-atn::Color MapManager::fn_80491D50(const atn::Sphere& sphere) {
+atn::Color MapManager::GetMagicColor(const atn::Sphere& sphere) {
     MapArea* area = FindArea(sphere);
     if (area != 0 && area->mEffConfig != 0) {
-        return *area->mEffConfig->fn_80043014(2, 0);
+        return *area->mEffConfig->GetColor(2, 0);
     }
     return atn::Color(1.0f, 1.0f, 1.0f, 1.0f);
 }
 
-atn::Color MapManager::fn_80491DF8(const atn::Sphere& sphere) {
+atn::Color MapManager::GetMagicCircleColor(const atn::Sphere& sphere) {
     MapArea* area = FindArea(sphere);
     if (area != 0 && area->mEffConfig != 0) {
-        return *area->mEffConfig->fn_80043014(3, 0);
+        return *area->mEffConfig->GetColor(3, 0);
     }
     return atn::Color(1.0f, 1.0f, 1.0f, 1.0f);
 }

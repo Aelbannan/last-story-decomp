@@ -34,7 +34,7 @@ public:
 
 private:
     float mUnk08;  // +0x08, frames until the end of the motion
-    int mUnk0C;    // +0x0C, time for fn_8035DC58
+    int mUnk0C;    // +0x0C, time for SetShinganActive
 };
 
 }  // namespace
@@ -48,13 +48,13 @@ namespace {
 ControlShingan::ControlShingan(CharaTask* owner, int time) : chr::ControlBase(owner), mUnk0C(time) {
     owner->mCtrlModeSub = 0x2E;
     atn::Model& model = mOwner->mModel;
-    mOwner->fn_8015495C(0, 1, 1, 1);
+    mOwner->ClearAiAction(0, 1, 1, 1);
     model.mActiveSetNum = 1;
     model.mMotionSets[0].mWeight = 1.0f;
     model.SetMotionSpeed(0, 1.0f);
     model.SetMotion(0, 371, 0.0f, 0, 0, 0.1f, 1);
     mUnk08 = model.GetMotionEndFrame(0);
-    mOwner->fn_801446F0();
+    mOwner->StopMove();
     atn::SE::Play(sShinganSounds[0], mOwner->mPosition, 1.0f, 0, -1);
     EnemyTrista* trista = static_cast<EnemyTrista*>(mOwner);
     atn::eff::nbEffGroup(0, 0);
@@ -66,7 +66,7 @@ int ControlShingan::Execute() {
     mUnk08 -= atn::RenderConfig::instance_->GetFrameStep();
     if (mUnk08 <= 0.0f) {
         atn::SE::Play(sShinganSounds[1], mOwner->mPosition, 1.0f, 0, -1);
-        static_cast<EnemyTrista*>(mOwner)->fn_8035DC58(1, mUnk0C);
+        static_cast<EnemyTrista*>(mOwner)->SetShinganActive(1, mUnk0C);
         result = 1;
     }
     return result;
@@ -214,7 +214,7 @@ void EnemyTrista::LoopExecute() {
             } else {
                 atn::Vector3 position = mAIData.mTarget->mPosition + mAIData.mTarget->GetFront();
                 BattleTask* battle = BattleTask::instance_;
-                battle->fn_800FB4B0(this, mEventDamageSkill, battle->GetHitId(), position, 0, 30, -1, 1);
+                battle->ApplySkillInRange(this, mEventDamageSkill, battle->GetHitId(), position, 0, 30, -1, 1);
             }
             mCurrentEventIndex = -1;
           }
@@ -229,7 +229,7 @@ void EnemyTrista::LoopExecute() {
         if (mShinganActive) {
             mShinganTimer -= atn::RenderConfig::instance_->GetFrameStep();
             if (mShinganTimer <= 0.0f || IsUnkI()) {
-                fn_8035DC58(0, 0.0f);
+                SetShinganActive(0, 0.0f);
             }
         }
         switch (mActionMode) {
@@ -280,7 +280,7 @@ void EnemyTrista::LoopExecute() {
         }
     }
     ControlAction();
-    fn_8014C540();
+    UpdateStatus();
     Update();
     if (IsEventAttack()) {
         StartEvent();
@@ -393,7 +393,7 @@ void EnemyTrista::StartNormalAttack() {
         if (side == 2) {
             StartMultiAttack(mNormalAttack, mAIData.mTarget->mPosition, 3.0f);
         } else {
-            fn_801562A0(mNormalAttack, mAIData.mTarget->mPosition, 0, 3.0f, 0, 0, 0);
+            StartAttackTo(mNormalAttack, mAIData.mTarget->mPosition, 0, 3.0f, 0, 0, 0);
         }
     } else {
         MoveToChara(mAIData.mTarget, 20.0f, 0);
@@ -403,12 +403,12 @@ void EnemyTrista::StartNormalAttack() {
 void EnemyTrista::UpdateNormalAttack() {
     switch (mCtrlMode) {
         case 6:
-            if (!fn_80158BB4()) {
+            if (!IsAttackEnd()) {
                 if ((mCtrlModeSub == 4 || mCtrlModeSub == 9) &&
                     mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0) - 6.0001f) {
                     mModel.SetMotionSpeed(0, 6.0f / (6.0f + mAttackChanceFrame));
                 }
-                if (BattleTask::instance_ != 0 && fn_80158CA4()) {
+                if (BattleTask::instance_ != 0 && IsHitFrame()) {
                     if (mControl && mControl->GetHitIndex() > mHitCount) {
                         mHitCount = mControl->GetHitIndex();
                         mRestHitNum = 1;
@@ -431,14 +431,14 @@ void EnemyTrista::UpdateNormalAttack() {
             break;
         case 7:
             if (mPointMove.mIsStopped != 0) {
-                fn_801562A0(mNormalAttack, mAIData.mTarget->mPosition, 0, 3.0f, 0, 0, 0);
+                StartAttackTo(mNormalAttack, mAIData.mTarget->mPosition, 0, 3.0f, 0, 0, 0);
             } else {
                 atn::Vector3 difference = mAIData.mTarget->mPosition - mPosition;
                 if (difference.GetLength() < 25.0f) {
                     if (GetAttackBonus(0, this, mAIData.mTarget) == 2) {
                         StartMultiAttack(mNormalAttack, mAIData.mTarget->mPosition, 3.0f);
                     } else {
-                        fn_801562A0(mNormalAttack, mAIData.mTarget->mPosition, 0, 3.0f, 0, 0, 0);
+                        StartAttackTo(mNormalAttack, mAIData.mTarget->mPosition, 0, 3.0f, 0, 0, 0);
                     }
                 } else if (mActionTimer > mChaseCancelFrame) {
                     SetAction(6, 0);
@@ -582,7 +582,7 @@ void EnemyTrista::Damaged(AttackInfo& info, int a) {
             info.mFlags |= 0x8008;
         } else {
             mAvoidSkills.push_back(info.mSkill);
-            fn_8035DC58(0, 0.0f);
+            SetShinganActive(0, 0.0f);
             GameTask::instance_->SetLocalFlag(118, 1);
             info.mIgnoreFlags |= 8;
             mUnk14DC = 1;
@@ -631,7 +631,7 @@ bool EnemyTrista::IsEventAttack() {
     return false;
 }
 
-void EnemyTrista::fn_8035DC58(int enable, float time) {
+void EnemyTrista::SetShinganActive(int enable, float time) {
     int prev = mShinganActive;
     mShinganActive = enable;
     mShinganTimer = time;

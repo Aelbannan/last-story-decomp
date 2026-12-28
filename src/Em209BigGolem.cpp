@@ -53,7 +53,7 @@ void Em209BigGolem::ControlDead() {
             } else {
                 mDeadDone = 1;
                 Deactivate();
-                fn_800EE360();
+                NotifyDefeat();
             }
         }
     } else {

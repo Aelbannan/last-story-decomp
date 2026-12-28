@@ -317,11 +317,11 @@ void LastCocoonQuadruped::LoopExecute() {
                     } else {
                         atn::Vector3 target = mModel.GetNodeMatrix("spine1")->GetTranslation();
                         if (mCameraActive == 0) {
-                            camera.fn_8026616C(this);
+                            camera.SetTargetChara(this);
                             camera.StartAttention(target, false, 0.0f);
                             mCameraActive = 1;
                         } else {
-                            camera.fn_8026616C(this);
+                            camera.SetTargetChara(this);
                             camera.GetAttention().mPosition = target;
                         }
                         if (map->GetCameraLevel() != 2) {
@@ -364,7 +364,7 @@ void LastCocoonQuadruped::LoopExecute() {
         angle = sTurnMax * (angle / atn::Abs(angle));
     }
     mBodyTurn.y = angle;
-    fn_8014C540();
+    UpdateStatus();
     Update();
     atn::Vector3 center(0.0f, 0.0f, 0.0f);
     mHoldMatrix = mModel.GetMatrix();
@@ -537,7 +537,7 @@ void LastCocoonQuadruped::UpdateMove() {
             }
         }
     } else if (mCtrlMode == 6) {
-        fn_8013A258();
+        UpdateProgramControl();
         return;
     }
     TurnAndMove(speed, rotation, moveSpeed, 1);
@@ -1159,13 +1159,13 @@ void LastCocoonQuadruped::UpdateAction18() {
     }
     if (mModel.GetMotionFrame(0) > 80.0f) {
         if (mBattleEffectOn != 0) {
-            BattleTask::instance_->fn_80107A68(&mModel);
+            BattleTask::instance_->StopPiyoEfp(&mModel);
             mBattleEffectOn = 0;
         }
         mModel.SetMotionSpeed(0, 1.0f);
     } else if (mModel.GetMotionFrame(0) > 60.0f) {
         if (mBattleEffectOn == 0) {
-            BattleTask::instance_->fn_801079C0(&mModel, &mModel);
+            BattleTask::instance_->PlayPiyoEfp(&mModel, &mModel);
             mBattleEffectOn = 1;
         }
         mModel.SetMotionSpeed(0, 0.075f);
@@ -1188,7 +1188,7 @@ void LastCocoonQuadruped::UpdateAction19() {
 void LastCocoonQuadruped::StartAction0() {
     ResetAction(0);
     if (mBattleEffectOn != 0) {
-        BattleTask::instance_->fn_80107A68(&mModel);
+        BattleTask::instance_->StopPiyoEfp(&mModel);
         mBattleEffectOn = 0;
     }
 }
@@ -1271,7 +1271,7 @@ bool LastCocoonQuadruped::FindEscapePosition(int* count, atn::Vector3* position,
             continue;
         }
         if (player->GetCtrlModeSub() == 4 || player->GetCtrlModeSub() == 5) {
-            if (BattleTask::instance_->fn_800FBA9C(player, this, player->mSkill, -1, 0.0f) >= 0) {
+            if (BattleTask::instance_->FindAttackHitSphere(player, this, player->mSkill, -1, 0.0f) >= 0) {
                 attackPosition = player->mPosition;
                 attackRotation = player->mRotation.y;
                 length = 30.0f;
@@ -1280,7 +1280,7 @@ bool LastCocoonQuadruped::FindEscapePosition(int* count, atn::Vector3* position,
             }
         } else if (player->GetCtrlModeSub() == 30) {
             if (player->mSkill != 0 && player->mSkill->mType == 1) {
-                atn::Vector3 direction = player->fn_80158E1C().GetNormalize();
+                atn::Vector3 direction = player->GetControlDirection().GetNormalize();
                 atn::Vector3 start = player->mPosition;
                 start.y += 20.0f;
                 atn::Vector3 end = start + direction * 1000.0f;
@@ -1295,8 +1295,8 @@ bool LastCocoonQuadruped::FindEscapePosition(int* count, atn::Vector3* position,
                 }
             }
         } else if (player->GetCtrlModeSub() == 14) {
-            atn::Vector3 direction = player->fn_80158E1C();
-            if (BattleTask::instance_->fn_800FBE70(player, this, player->mSkill, -1, direction, 1, -1) >= 0) {
+            atn::Vector3 direction = player->GetControlDirection();
+            if (BattleTask::instance_->FindExplodeHitSphere(player, this, player->mSkill, -1, direction, 1, -1) >= 0) {
                 attackPosition = direction;
                 attackRotation = player->mRotation.y;
                 isAttacked = true;
@@ -1310,14 +1310,14 @@ bool LastCocoonQuadruped::FindEscapePosition(int* count, atn::Vector3* position,
         }
     }
     if (isAttacked) {
-        fn_80468534(position, rotationY, attackPosition, attackRotation, length);
+        FindSidePosition(position, rotationY, attackPosition, attackRotation, length);
         return true;
     }
     return false;
 }
 
-void LastCocoonQuadruped::fn_80468534(atn::Vector3* position, float* rotationY, const atn::Vector3& center,
-                                      float angle, float length) {
+void LastCocoonQuadruped::FindSidePosition(atn::Vector3* position, float* rotationY, const atn::Vector3& center,
+                                           float angle, float length) {
     atn::ColliEntry entry;
     atn::Vector3 move(0.0f, 0.0f, length);
     atn::Vector3 start = center;
@@ -1435,7 +1435,7 @@ bool LastCocoonQuadruped::MakePath(atn::NaturalCubicCurve* path, int id, int* la
     points.push_back(startPosition);
     points.push_back(middlePosition);
     points.push_back(lastPosition);
-    path->fn_8032AF90(points);
+    path->Create(points);
     if (lastId != 0) {
         *lastId = last;
     }

@@ -45,8 +45,8 @@ public:
     int GetHpPercent() const;
     bool IsHealCircleMove() const;
 
-    void fn_802B98B0();
-    void fn_802B9C5C();
+    void UpdateColliShapes();  // 0x802B98B0, name descriptive
+    void FindHealCircle();  // 0x802B9C5C, name descriptive
 
     // The members with a label are read from the parameter file under that name.
     CharaTask* mTarget;             // +0x14D4, target of the current action

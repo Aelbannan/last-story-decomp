@@ -36,7 +36,7 @@ public:
     virtual void Draw();         // slot 3, 0x80478A70
 
     static LogMessageTask* SetTask(atn::Task* parent);  // 0x80478714
-    void fn_8047961C(const wchar_t* text, int color, unsigned int flags, int level);
+    void AddMessage(const wchar_t* text, int color, unsigned int flags, int level);  // 0x8047961C, name descriptive
 
     static LogMessageTask* instance_;  // 0x8087F528
 

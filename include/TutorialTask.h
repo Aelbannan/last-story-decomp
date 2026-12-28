@@ -69,10 +69,10 @@ public:
     virtual void Draw();         // slot 3, 0x805BB5A0
 
     void Start(const atn::Camera& camera);  // 0x805BA358
-    void fn_805BA938();                     // 0x805BA938: starts the current page
-    void fn_805BB658();                     // 0x805BB658: reads the pages from the file
-    void fn_805BBD80();                     // 0x805BBD80: closes the page and goes to the next one
-    void fn_805BC1C4();                     // 0x805BC1C4: looks for a free place for the character
+    void StartPage();                       // 0x805BA938, name descriptive: starts the current page
+    void ParseFile();                       // 0x805BB658, name descriptive: reads the pages from the file
+    void ClosePage();                       // 0x805BBD80, name descriptive: closes the page and goes to the next one
+    void FindFreePlace();                   // 0x805BC1C4, name descriptive: looks for a free place for the character
 
     int mId;                            // +0x48
     const db::TutorialInfo* mInfo;      // +0x4C

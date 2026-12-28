@@ -39,13 +39,13 @@ void LoadMotionSet::Setup() {
                 }
             }
         } else {
-            fn_80476ED4();
+            Parse();
             mFlag68 = 1;
         }
     }
 }
 
-void LoadMotionSet::fn_80476ED4() {
+void LoadMotionSet::Parse() {
     std::vector<MotionSetLine> lines;
     CsvTab csv(GetBuffer(), GetSize());
     do {
@@ -81,7 +81,7 @@ void LH_MotionSet::LoadRequest(const char* name) {
     core->mLoadParam = mLoadParam;
 }
 
-void LH_MotionSet::fn_80477694(const char* name) {
+void LH_MotionSet::LoadUnshared(const char* name) {
     Release();
     LoadMotionSet* core = Loader::sInstance->Request<LoadMotionSet>(name, 0);
     mCore = core;

@@ -186,7 +186,7 @@ void Em204BigMulue::LoopExecute() {
         BreakTouchedGimmicks();
         UpdateDamageColliPosition();
     }
-    fn_8014C540();
+    UpdateStatus();
     if (!IsDeletedTask() && !GetUnk12A4_02()) {
         Update();
     }
@@ -239,7 +239,7 @@ int Em204BigMulue::PreDamaged(AttackInfo& info) {
     } else {
         info.mIsGuarded = 1;
     }
-    bool isGuard = mStatus.fn_80267B30();
+    bool isGuard = mStatus.IsDefenseDown();
     if (isGuard) {
         info.mIsGuarded = 0;
     }
@@ -555,7 +555,7 @@ void Em204BigMulue::UpdateActionMode() {
             UpdateAction();
             break;
         case 2:
-            fn_805A40BC();
+            UpdateDead();
             if (mUnk12A4_02) {
                 SetPartsColliEnable(0);
             }
@@ -766,7 +766,7 @@ void Em204BigMulue::UpdateAction() {
                 break;
         }
     } else {
-        fn_805A4258();
+        UpdateAutoMove();
         return;
     }
     SetPartsColliEnable(0);

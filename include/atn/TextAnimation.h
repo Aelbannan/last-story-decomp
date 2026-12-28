@@ -29,7 +29,7 @@ public:
 
     // One text, sizeof 0x48.
     struct Text {
-        void fn_800DAD3C() { mTimer = 0.0f; }  // 0x800DAD3C
+        void ResetTimer() { mTimer = 0.0f; }  // 0x800DAD3C, name descriptive
 
         unsigned int mId;     // +0x00: texts with the same id can wait for each other
         float mTimerMax;      // +0x04

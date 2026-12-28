@@ -107,7 +107,7 @@ public:
     void ShootSpecialBreath(CharaTask* target, float angle);  // 0x8029101C, name descriptive: shoots one bullet of the special breath
     bool SetChargeSkill(const db::Skill* skill);  // 0x80291390, name descriptive: sets the skill that is charged
     bool UpdateCharge();                   // 0x802913B0, name descriptive: moves the charge on, true at the end
-    void fn_802914F8();                    // clears mTargetLines
+    void ClearTargetLines();               // 0x802914F8, name descriptive: clears mTargetLines
     void StartTargetLine(CharaTask* chara, int no, bool attack);  // 0x802915F4, name descriptive: starts the line to one character
     void StartTargetLines();               // 0x8029207C, name descriptive: starts the lines for mTargetLineType
     void UpdateTargetLines();              // 0x802921F8, name descriptive: moves the lines

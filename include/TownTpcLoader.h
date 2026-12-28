@@ -20,7 +20,7 @@ public:
     virtual ~TownTpcLoader();  // slot 0, 0x805B9E74
     virtual bool Query();      // slot 1, 0x805B9BA8
 
-    void fn_805B9D5C();  // 0x805B9D5C: deletes the npcs and this task
+    void DeleteNpcs();  // 0x805B9D5C, name descriptive: deletes the npcs and this task
 
     atn::static_vector<CharaTask*, 64> mCharas;  // +0x048
     int mBlockX;                                 // +0x14C

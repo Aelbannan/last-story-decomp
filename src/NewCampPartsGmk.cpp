@@ -137,7 +137,7 @@ void NewCampPartsGmk::StartBack(int backType, int pageNo) {
         if (parts[12].mLocator != 0) {
             parts[12].mLocator->mIsHidden = 0;
         }
-        atn::RenderConfig::instance_->SetClearColor(mCampTask->fn_805134F8().mClearColor);
+        atn::RenderConfig::instance_->SetClearColor(mCampTask->GetMenuSettings().mClearColor);
     } else {
         UnkD4* parts = mBackParts.get();
         if (parts[11].mLocator != 0) {

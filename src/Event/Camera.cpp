@@ -443,7 +443,7 @@ void Camera::UpdateFirstPerson() {
     if (atn::Pad::GetInstance()->IsClassicController(atn::Pad::PORT_0)) {
         stick += -atn::Pad::GetInstance()->Analog(atn::Pad::PORT_0, atn::Pad::ANALOG_STICK_3, 0);
     }
-    if (SetConfig::GetInstance() && SetConfig::GetInstance()->GetCamera().fn_801156CC()) {
+    if (SetConfig::GetInstance() && SetConfig::GetInstance()->GetCamera().IsReverseY()) {
         stick *= -1.0f;
     }
     stick = MIN(1.0f, MAX(-1.0f, stick));
@@ -453,7 +453,7 @@ void Camera::UpdateFirstPerson() {
         SplitSign(stick, amount, sign);
         amount = (amount - 0.2f) / 0.8f;
         if (SetConfig::GetInstance()) {
-            amount *= SetConfig::GetInstance()->GetCamera().fn_801156E0();
+            amount *= SetConfig::GetInstance()->GetCamera().GetRotSpeedRate();
         }
         amount *= sign * mControlSpeed;
         mRotation.x += amount;
@@ -467,7 +467,7 @@ void Camera::UpdateFirstPerson() {
     if (atn::Pad::GetInstance()->IsClassicController(atn::Pad::PORT_0)) {
         stick += -atn::Pad::GetInstance()->Analog(atn::Pad::PORT_0, atn::Pad::ANALOG_STICK_2, 0);
     }
-    if (SetConfig::GetInstance() && SetConfig::GetInstance()->GetCamera().fn_801156F8()) {
+    if (SetConfig::GetInstance() && SetConfig::GetInstance()->GetCamera().IsReverseX()) {
         stick *= -1.0f;
     }
     stick = MIN(1.0f, MAX(-1.0f, stick));
@@ -477,7 +477,7 @@ void Camera::UpdateFirstPerson() {
         SplitSign(stick, amount, sign);
         amount = (amount - 0.2f) / 0.8f;
         if (SetConfig::GetInstance()) {
-            amount *= SetConfig::GetInstance()->GetCamera().fn_801156E0();
+            amount *= SetConfig::GetInstance()->GetCamera().GetRotSpeedRate();
         }
         amount *= sign * mControlSpeed;
         mRotation.y += amount;
@@ -665,7 +665,7 @@ void Camera::Update(int active) {
     if (atn::Pad::GetInstance()->IsClassicController(atn::Pad::PORT_0)) {
         x += -atn::Pad::GetInstance()->Analog(atn::Pad::PORT_0, atn::Pad::ANALOG_STICK_2, 0);
     }
-    if (SetConfig::GetInstance() && SetConfig::GetInstance()->GetCamera().fn_801156F8()) {
+    if (SetConfig::GetInstance() && SetConfig::GetInstance()->GetCamera().IsReverseX()) {
         x *= -1.0f;
     }
     x = MIN(1.0f, MAX(-1.0f, x));
@@ -673,7 +673,7 @@ void Camera::Update(int active) {
         SplitSign(x, x, sign);
         x = (x - 0.2f) / 0.8f;
         if (SetConfig::GetInstance()) {
-            x *= SetConfig::GetInstance()->GetCamera().fn_801156E0();
+            x *= SetConfig::GetInstance()->GetCamera().GetRotSpeedRate();
         }
         x *= sign;
     }
@@ -681,7 +681,7 @@ void Camera::Update(int active) {
     if (atn::Pad::GetInstance()->IsClassicController(atn::Pad::PORT_0)) {
         y += -atn::Pad::GetInstance()->Analog(atn::Pad::PORT_0, atn::Pad::ANALOG_STICK_3, 0);
     }
-    if (SetConfig::GetInstance() && SetConfig::GetInstance()->GetCamera().fn_801156CC()) {
+    if (SetConfig::GetInstance() && SetConfig::GetInstance()->GetCamera().IsReverseY()) {
         y *= -1.0f;
     }
     y = MIN(1.0f, MAX(-1.0f, y));
@@ -689,7 +689,7 @@ void Camera::Update(int active) {
         SplitSign(y, y, sign);
         y = (y - 0.2f) / 0.8f;
         if (SetConfig::GetInstance()) {
-            y *= SetConfig::GetInstance()->GetCamera().fn_801156E0();
+            y *= SetConfig::GetInstance()->GetCamera().GetRotSpeedRate();
         }
         y *= sign;
     }
@@ -730,7 +730,7 @@ void Camera::Update(int active) {
     if (active && !fn_80116BC8()) {
         atn::RenderManager::Order()->SetCamera(*this);
         if (atn::SoundManager::Order()) {
-            atn::Vector3 rotation(fn_80116E6C());
+            atn::Vector3 rotation(GetRotation());
             rotation.y = atn::NormalizeAngle((float)M_PI + rotation.y);
             atn::Vector3 position(GetPosition());
             atn::SoundManager::Order()->UpdateListener(position, rotation);

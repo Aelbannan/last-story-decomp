@@ -200,7 +200,7 @@ int LottaSummon::ScriptTrigger(ScriptParam* param) {
         if (mChara != 0) {
             mChara->StartBackStep(mPosition - atn::Vector3(0.0f, 50.0f, 0.0f), 0);
             if (BattleTask::instance_ != 0) {
-                BattleTask::instance_->fn_8010653C(mChara, &mChara->mModel);
+                BattleTask::instance_->PlayWarpEfp(mChara, &mChara->mModel);
             }
         }
         break;
@@ -232,7 +232,7 @@ int LottaSummon::ScriptTrigger(ScriptParam* param) {
                 mChara->mModel.SetMotion(0, 0x153, 0.0f, 1, 0, 0.1f, 1);
                 mChara->StartBackStep(mPosition, 0);
                 if (BattleTask::instance_ != 0) {
-                    BattleTask::instance_->fn_8010653C(mChara, &mChara->mModel);
+                    BattleTask::instance_->PlayWarpEfp(mChara, &mChara->mModel);
                 }
                 mBlowTimer = 5;
             }

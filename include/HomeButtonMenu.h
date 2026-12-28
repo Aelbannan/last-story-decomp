@@ -21,8 +21,8 @@ public:
         STATE_END = 2  // the player has chosen to leave the game
     };
 
-    static void fn_804405F8(atn::Task* parent);  // 0x804405F8: creates the instance
-    void fn_8044073C();                          // 0x8044073C: once per frame
+    static void CreateInstance(atn::Task* parent);  // 0x804405F8, name descriptive: creates the instance
+    void Update();                               // 0x8044073C, name descriptive: once per frame
 
     explicit HomeButtonMenu(atn::Task* parent);  // inlined in 0x804405F8
     virtual ~HomeButtonMenu();
@@ -46,7 +46,7 @@ public:
     int mIconTime;                   // +0xD0, frames
 
 private:
-    void fn_80440994();  // 0x80440994: draws the icon
+    void DrawIcon();  // 0x80440994, name descriptive: draws the icon
 };
 
 #endif  // HOMEBUTTONMENU_H

@@ -38,8 +38,8 @@ public:
     virtual void LoopExecute();  // slot 2, 0x80531820
     virtual void Draw();         // slot 3, 0x805319C8
 
-    void fn_80531398();          // 0x80531398: parses the staff roll CSV
-    bool fn_80531E84() const;    // 0x80531E84: has the last line, the END mark, been reached
+    void ParseFile();            // 0x80531398, name descriptive: parses the staff roll CSV
+    bool IsEndReached() const;   // 0x80531E84, name descriptive: has the last line, the END mark, been reached
 
     float mScrollPos;                // +0x48, 0x805310CC: how far the text has moved
     float mSpeed;                    // +0x4C, debug label "Speed"

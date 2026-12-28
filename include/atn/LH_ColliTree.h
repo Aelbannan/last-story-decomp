@@ -11,7 +11,7 @@ class LH_ColliTree : public LoadHandle {
 public:
     virtual void LoadRequest(const char* name);
 
-    ColliTreeData* fn_80472D64() const;  // 0x80472D64
+    ColliTreeData* GetTreeData() const;  // 0x80472D64, name descriptive
 };
 
 } // namespace atn

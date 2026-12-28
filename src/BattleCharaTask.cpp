@@ -145,7 +145,7 @@ bool BattleCharaTask::Query() {
 }
 
 // 0x800E2FE0
-void BattleCharaTask::fn_800E2FE0() {
+void BattleCharaTask::LoopExecuteChara() {
     mUnk14A0--;
     mTouchHelpWait = mTouchHelpWait - 1 < 0 ? 0 : mTouchHelpWait - 1;
     if (mNextAction.mCommand != 0 && --mNextAction.mDelay < 0) {
@@ -187,9 +187,9 @@ void BattleCharaTask::fn_800E2FE0() {
                     mAttractChara = this;
                     mAttractHateWait = config->mAttractHate.mCoolDownFrame;
                     if (BattleTask::instance_ != 0) {
-                        BattleTask::instance_->fn_8010AB94();
+                        BattleTask::instance_->AddAttractHateMorale();
                     }
-                    BattleTask::instance_->fn_80105DCC(this, &mModel, 1);
+                    BattleTask::instance_->PlayAttractHateStartEfp(this, &mModel, 1);
                     mNextAction.mCommand = 0;
                 }
                 break;
@@ -228,7 +228,7 @@ void BattleCharaTask::fn_800E2FE0() {
                 }
                 break;
             case 10:
-                if (GameTask::instance_->fn_8036DAA8(this)) {
+                if (GameTask::instance_->RequestFinishCamera(this)) {
                     const db::Skill* skill = GetCharaSkill(this, 5);
                     mPrevSkill = mSkill;
                     mSkill = skill;
@@ -238,7 +238,7 @@ void BattleCharaTask::fn_800E2FE0() {
                 }
                 break;
             case 11:
-                if (GameTask::instance_->fn_8036DAA8(this)) {
+                if (GameTask::instance_->RequestFinishCamera(this)) {
                     const db::Skill* skill = GetCharaSkill(this, 5);
                     mPrevSkill = mSkill;
                     mSkill = skill;
@@ -274,7 +274,7 @@ void BattleCharaTask::fn_800E2FE0() {
             }
         }
     }
-    fn_8014C540();
+    UpdateStatus();
     if (Event::Manager::s_Instance == 0 || Event::Manager::s_Instance->IsBlackMaskClosing() == 0) {
         UpdateArmsEfp(mMainArms);
         if (mSubArms != 0) {
@@ -289,7 +289,7 @@ void BattleCharaTask::fn_800E2FE0() {
             SetDead();
         }
         if (mMainArms != 0) {
-            fn_800E589C();
+            ExecActionMode();
         } else if (mActionMode == 2) {
             ControlDead();
         } else {
@@ -323,7 +323,7 @@ void BattleCharaTask::fn_800E2FE0() {
         Update();
     } else {
         float length = (atn::RenderManager::instance_->GetCamera().GetPosition() - mPosition).GetSquareLength();
-        fn_80148B38(length);
+        UpdateEquipModels(length);
     }
     if (mType == 2 && IsUnkD() && !IsUnkJ() && mAIData.mBattleMode != 0) {
         PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetCharaTop() : 0;
@@ -456,7 +456,7 @@ void BattleCharaTask::ControlButtons(GameTask* task) {
             if (GetHide()) {
                 if (GetHideSide() != 0) {
                     if (Config::instance_->mKeyInput.On(21) == 0) {
-                        fn_80154344();
+                        EndHideSide();
                     }
                     if (mMainArms != 0 && mMainArms->mCategory == 1) {
                         help.mAction = 11;
@@ -476,14 +476,15 @@ void BattleCharaTask::ControlButtons(GameTask* task) {
                         if (length > 0.4f) {
                             if (side != 0 && (side != 3 || mUnkC40 == 1) && CanGuard() != 0 && mCarriedChara == 0) {
                                 BattleTask::LockOnPoint point;
-                                bool hit = BattleTask::instance_->fn_8010089C(point, this, rotation, 80.0f, M_PI / 2);
+                                bool hit = BattleTask::instance_->FindSlashLockOnPoint(point, this, rotation, 80.0f,
+                                                                                       M_PI / 2);
                                 if (hit) {
                                     help.mAction = 10;
                                     found = true;
                                     help.mTarget = point.mChara;
                                 }
                                 if (hit && a == 10 &&
-                                    Config::Order()->mKeyInput.Press(SetConfig::instance_->fn_801231B8() ? 2 : 4) != 0) {
+                                    Config::Order()->mKeyInput.Press(SetConfig::instance_->IsAutoAttack() ? 2 : 4) != 0) {
                                     int kind = 0;
                                     if (side == 3) {
                                         kind = 2;
@@ -518,7 +519,7 @@ void BattleCharaTask::ControlButtons(GameTask* task) {
                             int moveKind;
                             if ((side == 2 && angle > M_PI / 4 && angle < M_PI * 3 / 4) ||
                                 (side == 1 && angle < -M_PI / 4 && angle > -M_PI * 3 / 4)) {
-                                if (task->fn_8036DB3C(&move, &moveKind, this) != 0) {
+                                if (task->FindHideWay(&move, &moveKind, this) != 0) {
                                     action = 3;
                                 } else if (mCarriedChara == 0) {
                                     action = 2;
@@ -566,7 +567,7 @@ void BattleCharaTask::ControlButtons(GameTask* task) {
                     }
                     if (mHide && mCarriedChara == 0 && Config::instance_->mKeyInput.On(21) != 0 &&
                         mUnk143C <= 0) {
-                        fn_80153FA0();
+                        StartHideSide();
                     }
                     if (!GetCrouch() && !IsHideShoot() && mCarriedChara == 0 && FindHideSide() != 0 &&
                         Config::instance_->mKeyInput.IsPadDisable() == 0 &&
@@ -599,7 +600,7 @@ void BattleCharaTask::ControlButtons(GameTask* task) {
                         } else if (gimmick->mKind == 8) {
                             bool enable = !mGuard;
                             if (config->mPlayer.mNewDiveMode == 2 && mMainArms != 0 &&
-                                Config::instance_->mKeyInput.fn_801248DC(0) > 0.4f) {
+                                Config::instance_->mKeyInput.GetStick(0) > 0.4f) {
                                 enable = false;
                             }
                             if (enable) {
@@ -610,7 +611,7 @@ void BattleCharaTask::ControlButtons(GameTask* task) {
                         } else {
                             bool enable = !mGuard;
                             if (config->mPlayer.mNewDiveMode == 2 && mMainArms != 0 &&
-                                Config::instance_->mKeyInput.fn_801248DC(0) > 0.4f) {
+                                Config::instance_->mKeyInput.GetStick(0) > 0.4f) {
                                 enable = false;
                             }
                             if (enable) {
@@ -688,7 +689,7 @@ void BattleCharaTask::ControlButtons(GameTask* task) {
                                     done = true;
                                 } else if (items.size() != 0) {
                                     for (unsigned int i = 0; i < items.size(); i++) {
-                                        if (fn_80211734(items[i]) == 0) {
+                                        if (IsUnlimitedItem(items[i]) == 0) {
                                             Inventory::instance_->SubItem(items[i]->mId, 1);
                                         }
                                         Battle::ApplyResult result;
@@ -714,7 +715,7 @@ void BattleCharaTask::ControlButtons(GameTask* task) {
              Config::instance_->mKeyInput.IsPadDisable() == 0)) {
             if (GameTask::instance_ != 0 && GameUI::instance_ != 0) {
                 GameScene* scene = GameTask::instance_->mScene;
-                if (scene != 0 && scene->fn_803CCC4C() == 0 && scene->fn_803CC77C() > 0 && !mInWater) {
+                if (scene != 0 && scene->IsEventRunning() == 0 && scene->CountLookTargets() > 0 && !mInWater) {
                     ui->mButtonLHelp.mAction = 17;
                     GameUI::instance_->mButtonLHelp = ui->mButtonLHelp;
                 }
@@ -759,7 +760,7 @@ void BattleCharaTask::ControlButtons(GameTask* task) {
         default:
             if (mMainArms != 0) {
                 if (mMainArms->mCategory == 0) {
-                    fn_800E62AC(task, a, b);
+                    ControlSwordButtons(task, a, b);
                 } else if (mMainArms->mCategory == 1) {
                     ControlNormalButtons(task, a, b);
                 }
@@ -800,7 +801,7 @@ void BattleCharaTask::ControlButtons(GameTask* task) {
 }
 
 // 0x800E589C
-void BattleCharaTask::fn_800E589C() {
+void BattleCharaTask::ExecActionMode() {
     Config* config = Config::instance_;
     int wasC = IsUnkC();
     switch (mActionMode) {
@@ -810,15 +811,15 @@ void BattleCharaTask::fn_800E589C() {
         }
         ControlAction();
         if (wasC && !(mCtrlMode == 6 && mCtrlModeSub == 28) && GameTask::instance_ != 0 && GameTask::instance_->mCamera.mMode == 6) {
-            GameTask::instance_->fn_803748E0(1);
+            GameTask::instance_->EndBirdView(1);
             GameTask::instance_->mCamera.mBirdViewMovable = 1;
         }
         break;
     case 1: {
         atn::Vector3 rotation = mRotation;
-        if (fn_80158BB4()) {
+        if (IsAttackEnd()) {
             if (!(mCtrlMode == 6 && (mCtrlModeSub == 13 || mCtrlModeSub == 29))) {
-                fn_8016DA4C();
+                ClearChant();
             }
             mNextAttackTime = 0;
             mHasNextAttack = 0;
@@ -838,21 +839,21 @@ void BattleCharaTask::fn_800E589C() {
                 if (mCtrlModeSub == 4 && config->mPlayer.mAttackEndWait != 0 && mModel.GetMotionFrame(0) >= frame) {
                     float speed = 4.0f / mSkill->mEffect.mInterval;
                     if ((mStatus.mSkillFlags & 0x2000) == 0x2000) {
-                        speed *= BattleTask::instance_->fn_8010CA34();
+                        speed *= BattleTask::instance_->GetSpeedUpMotionRate();
                     }
                     mModel.SetMotionSpeed(0, speed);
                 }
-                int button = fn_800E70EC(1, -1, 0);
+                int button = CheckAttackButton(1, -1, 0);
                 if (mModel.GetMotionFrame(0) > 13.0f && !mHide) {
                     int timer = mNextAttackTime;
                     mNextAttackTime = 0;
-                    if (SetConfig::instance_->fn_801231B8() || button != 0) {
+                    if (SetConfig::instance_->IsAutoAttack() || button != 0) {
                         if (FindLockOnTarget(point, 1) != 0) {
                             mHasNextAttack = 1;
                             mNextAttackPosition = point.mPosition;
                         } else if (button != 0) {
                             mHasNextAttack = 1;
-                            CharaTask* target = BattleTask::Order()->fn_800FFE68(
+                            CharaTask* target = BattleTask::Order()->FindTargetInDirection(
                                 this, GetStickRotation(), 0, 0, config->mPlayer.mBtnAtkCorrectRadius,
                                 config->mPlayer.mBtnAtkCorrectTheta * 0.5f);
                             if (target != 0) {
@@ -892,7 +893,7 @@ void BattleCharaTask::fn_800E589C() {
         }
         UpdateAttackSpeed();
         ControlAction();
-        if (BattleTask::instance_ != 0 && fn_80158CA4() && mCtrlModeSub != 11) {
+        if (BattleTask::instance_ != 0 && IsHitFrame() && mCtrlModeSub != 11) {
             if (mControl && mControl->GetHitIndex() > mHitCount) {
                 mHitCount = mControl->GetHitIndex();
                 mRestHitNum = 1;
@@ -926,7 +927,7 @@ void BattleCharaTask::fn_800E589C() {
 }
 
 // 0x800E610C
-void BattleCharaTask::fn_800E610C() {
+void BattleCharaTask::StartDiveByStick() {
     atn::Vector3 stick(0.0f, 0.0f, 1.0f);
     stick.Transform(atn::RotMatrixY(GetStickRotation().y));
     atn::Vector3 front = GetFront();
@@ -949,7 +950,7 @@ void BattleCharaTask::fn_800E610C() {
 }
 
 // 0x800E62AC
-void BattleCharaTask::fn_800E62AC(GameTask* task, int a, int b) {
+void BattleCharaTask::ControlSwordButtons(GameTask* task, int a, int b) {
     Config* config = Config::instance_;
     GameCamera* camera;
     bool charge;
@@ -975,7 +976,7 @@ void BattleCharaTask::fn_800E62AC(GameTask* task, int a, int b) {
             start = false;
         }
         if (start) {
-            GameTask::instance_->fn_80373FC4();
+            GameTask::instance_->OpenBattleView();
             return;
         }
     }
@@ -1030,7 +1031,7 @@ void BattleCharaTask::fn_800E62AC(GameTask* task, int a, int b) {
         } else if (IsHideShoot()) {
             mLookTarget = 0;
             mGuard = 0;
-            if (fn_800E70EC(0, a, b) != 0) {
+            if (CheckAttackButton(0, a, b) != 0) {
                 canCharge = false;
             }
         } else if (GetCrouch()) {
@@ -1053,7 +1054,7 @@ void BattleCharaTask::fn_800E62AC(GameTask* task, int a, int b) {
                 }
                 if (Config::instance_->mKeyInput.Press(6) != 0 && mShootWait <= 0 && mReloadTime <= 0) {
                     mUnk12AA_01 = 0;
-                    fn_800E8FB8();
+                    ShootCrossbow();
                 }
             }
         } else if (mCannonball != 0 || GetInWater() || mDragTarget != 0 || mCarriedChara != 0) {
@@ -1065,13 +1066,13 @@ void BattleCharaTask::fn_800E62AC(GameTask* task, int a, int b) {
             }
         } else if (GetGuard()) {
             if (Config::instance_->mKeyInput.Press(22) != 0) {
-                fn_800E610C();
+                StartDiveByStick();
             }
             if (mHide) {
                 mLookTarget = 0;
             } else if (Config::instance_->mKeyInput.Press(30) != 0) {
                 if (mLockOnTarget != 0) {
-                    SetPlayerTarget(BattleTask::Order()->fn_800FFE68(this, GetStickRotation(), 0, 1,
+                    SetPlayerTarget(BattleTask::Order()->FindTargetInDirection(this, GetStickRotation(), 0, 1,
                                                                        config->mPlayer.mLockOnLen,
                                                                        config->mPlayer.mLockOnTheta), 0);
                     mLookTarget = mLockOnTarget;
@@ -1079,10 +1080,10 @@ void BattleCharaTask::fn_800E62AC(GameTask* task, int a, int b) {
                     SetPlayerTarget(mLookTarget, 0);
                 }
             } else {
-                BattleTask::instance_->fn_80108A54(this);
+                BattleTask::instance_->UpdateLookTarget(this);
             }
             mGuard = 1;
-            if (fn_800E70EC(0, a, b) != 0) {
+            if (CheckAttackButton(0, a, b) != 0) {
                 canCharge = false;
             }
             if (Config::instance_->mKeyInput.On(7) == 0 && !mUnk12A9_01) {
@@ -1090,7 +1091,7 @@ void BattleCharaTask::fn_800E62AC(GameTask* task, int a, int b) {
             }
         } else if (Config::instance_->mKeyInput.Press(22) != 0 &&
                    ((b == 0 && a == -1) || Config::instance_->mKeyInput.Press(2) == 0)) {
-            fn_800E610C();
+            StartDiveByStick();
             canCharge = false;
         } else {
             canCharge = ControlAttackButtons(task, a, b);
@@ -1133,13 +1134,13 @@ void BattleCharaTask::fn_800E62AC(GameTask* task, int a, int b) {
                     break;
                 case 6:
                     if (mStatus.GetSkillPacks()[mSkillPackNo].mSkillIds[0] != GetPlayerSkillId(this, 4)) {
-                        fn_800E9110();
+                        ChantSelectedSkill();
                     }
                     break;
                 case 1:
                 case 4:
                 case 5:
-                    fn_800E9110();
+                    ChantSelectedSkill();
                     break;
                 default:
                     if (mStatus.GetSkillPacks()[mSkillPackNo].mSkillIds[0] > 0) {
@@ -1149,7 +1150,7 @@ void BattleCharaTask::fn_800E62AC(GameTask* task, int a, int b) {
                         case 2:
                             if (mCharaId == 700018) {
                                 if (!mStatus.CheckCondition(4)) {
-                                    fn_800E9110();
+                                    ChantSelectedSkill();
                                 }
                             } else if (mCharaId == 700022 || mCharaId == 700023) {
                                 SetProgramControl(new (MEMORY_TAG_3, "", "", 0) chr::ControlZanTackle(this));
@@ -1158,7 +1159,7 @@ void BattleCharaTask::fn_800E62AC(GameTask* task, int a, int b) {
                             }
                             break;
                         default:
-                            fn_800E9110();
+                            ChantSelectedSkill();
                             break;
                         }
                     }
@@ -1171,22 +1172,22 @@ void BattleCharaTask::fn_800E62AC(GameTask* task, int a, int b) {
         }
     }
     if (!charge && mChantFrame > 0.0f) {
-        fn_8016DA4C();
+        ClearChant();
     }
-    fn_800E7BB0();
+    CheckAutoTensionSkill();
 }
 
 // 0x800E70EC
-int BattleCharaTask::fn_800E70EC(int a, int b, int c) {
+int BattleCharaTask::CheckAttackButton(int a, int b, int c) {
     if (mNextAttackTime == 0 || a != 0) {
         SetConfig* setConfig = SetConfig::instance_;
         Config* config = Config::Order();
-        if (!setConfig->fn_801231B8() && !mUnk12A9_01 && c == 0 && config->mKeyInput.Press(4) != 0 &&
+        if (!setConfig->IsAutoAttack() && !mUnk12A9_01 && c == 0 && config->mKeyInput.Press(4) != 0 &&
             !mHide) {
             if (a == 0) {
                 CharaTask* target =
-                    BattleTask::Order()->fn_800FFE68(this, GetStickRotation(), 0, 0,
-                                                     config->mPlayer.mBtnAtkCorrectRadius,
+                    BattleTask::Order()->FindTargetInDirection(this, GetStickRotation(), 0, 0,
+                                                               config->mPlayer.mBtnAtkCorrectRadius,
                                                            config->mPlayer.mBtnAtkCorrectTheta);
                 if (target != 0) {
                     StartSkill(200, 1, target, &target->mPosition, 0, 0);
@@ -1261,12 +1262,12 @@ bool BattleCharaTask::ControlAttackButtons(GameTask* task, int a, int b) {
                 mLookTarget = mLockOnTarget;
             } else {
                 BattleTask* battle = BattleTask::instance_;
-                mLookTarget = battle->fn_800FFE68(this, GetStickRotation(), 0, 1, config->mPlayer.mLockOnLen,
+                mLookTarget = battle->FindTargetInDirection(this, GetStickRotation(), 0, 1, config->mPlayer.mLockOnLen,
                                                              config->mPlayer.mLockOnTheta);
             }
         }
         mGuard = 1;
-    } else if (fn_800E70EC(0, a, b) != 0) {
+    } else if (CheckAttackButton(0, a, b) != 0) {
         result = false;
     } else {
         mLookTarget = 0;
@@ -1327,7 +1328,7 @@ void BattleCharaTask::ControlNormalButtons(GameTask* task, int, int) {
         if (mHide) {
             mLookTarget = 0;
         } else if (Config::instance_->mKeyInput.Press(30) == 0) {
-            BattleTask::instance_->fn_80108A54(this);
+            BattleTask::instance_->UpdateLookTarget(this);
         }
         mUnk12A7_10 = 1;
         if (Config::instance_->mKeyInput.On(7) == 0) {
@@ -1345,7 +1346,7 @@ void BattleCharaTask::ControlNormalButtons(GameTask* task, int, int) {
                 GameTask::instance_->SetGlobalFlag(239, 1, 0);
             }
             if (mLookTarget == 0) {
-                mLookTarget = BattleTask::Order()->fn_800FFE68(this, GetStickRotation(), 0, 1, config->mPlayer.mLockOnLen,
+                mLookTarget = BattleTask::Order()->FindTargetInDirection(this, GetStickRotation(), 0, 1, config->mPlayer.mLockOnLen,
                                                                  config->mPlayer.mLockOnTheta);
             }
             mUnk12A7_10 = 1;
@@ -1369,13 +1370,13 @@ void BattleCharaTask::ControlNormalButtons(GameTask* task, int, int) {
     if (Config::instance_->mKeyInput.Press(6) != 0 && (!mHide || mHideSide != 0) && mShootWait <= 0 &&
         mReloadTime <= 0) {
         mUnk12AA_01 = 0;
-        fn_800E8FB8();
+        ShootCrossbow();
     }
-    fn_800E7BB0();
+    CheckAutoTensionSkill();
 }
 
 // 0x800E7BB0
-void BattleCharaTask::fn_800E7BB0() {
+void BattleCharaTask::CheckAutoTensionSkill() {
     if (mMainArms == 0) {
         return;
     }
@@ -1411,7 +1412,7 @@ void BattleCharaTask::fn_800E7BB0() {
         switch (skillId) {
         case 6004:
         case 6005:
-            if (GameTask::instance_ != 0 && GameTask::instance_->fn_8036DAA8(this)) {
+            if (GameTask::instance_ != 0 && GameTask::instance_->RequestFinishCamera(this)) {
                 SetProgramControl(new (MEMORY_TAG_0, "", "", 0) chr::ControlOverdrive(this, skillId));
             }
             break;
@@ -1445,22 +1446,23 @@ void BattleCharaTask::fn_800E7BB0() {
     } else if (mType == 0) {
         int playerType = db::GetPlayerTypeFromCharaId(mCharaId);
         if (playerType == 0 || playerType == 2) {
-            fn_800E7F04();
+            CheckAttractHateButton();
         }
     }
 }
 
 // 0x800E7F04
-void BattleCharaTask::fn_800E7F04() {
+void BattleCharaTask::CheckAttractHateButton() {
     Config* config = Config::instance_;
     GetHateParam(config->mAttractHate.mParamIndex);
     if (mAttractChara != 0 && mAttractChara->mAttractHate) {
         if (Config::instance_->mKeyInput.Press(8) != 0 && mAttractHateWait <= 0 && config->mAttractHate.mButtonReset != 0) {
             const db::Skill* skill = 0;
             int playerType = db::GetPlayerTypeFromCharaId(mCharaId);
-            if (config->mAttractHate.mExplosion != 0 && mStatus.IsLearnedSkill(61, 0) && mStatus.fn_8012F3D8() > 0 &&
+            if (config->mAttractHate.mExplosion != 0 && mStatus.IsLearnedSkill(61, 0) &&
+                mStatus.GetExplosionStage() > 0 &&
                 BattleTask::instance_ != 0) {
-                int stage = mStatus.fn_8012F3D8();
+                int stage = mStatus.GetExplosionStage();
                 if (stage == 1) {
                     skill = db::GetSkill(playerType == 2 ? 513 : 503);
                 } else if (stage == 2) {
@@ -1521,7 +1523,7 @@ void BattleCharaTask::fn_800E7F04() {
                 mUnk14A8_08 = 1;
                 mAttractHateWait = config->mAttractHate.mCoolDownFrame;
             }
-            BattleTask::instance_->fn_8010AB94();
+            BattleTask::instance_->AddAttractHateMorale();
         }
     }
     if (mAttractHateWait > 0) {
@@ -1709,7 +1711,7 @@ void BattleCharaTask::StartSkill(int skillId, int a, CharaTask* target, const at
         } else if (target != 0 && kind == 5) {
             StartSwapAttack(skill, target);
         } else {
-            fn_801562A0(skill, goal, jumpKind, radius, jump, a, 0);
+            StartAttackTo(skill, goal, jumpKind, radius, jump, a, 0);
         }
     }
     mHitCount = 0;
@@ -1732,7 +1734,7 @@ void BattleCharaTask::StartSkill(int skillId, int a, CharaTask* target, const at
 }
 
 // 0x800E8FB8
-void BattleCharaTask::fn_800E8FB8() {
+void BattleCharaTask::ShootCrossbow() {
     if (mMainArms == 0) {
         return;
     }
@@ -1761,7 +1763,7 @@ void BattleCharaTask::fn_800E8FB8() {
 }
 
 // 0x800E9110
-void BattleCharaTask::fn_800E9110() {
+void BattleCharaTask::ChantSelectedSkill() {
     const db::Skill* skill = db::GetSkill(mStatus.GetSkillPacks()[mSkillPackNo].mSkillIds[0]);
     atn::Vector3 position = mPosition;
     atn::Vector3 offset(0.0f, 0.0f, 50.0f);
@@ -1952,7 +1954,7 @@ void BattleCharaTask::ExecNextAction() {
                 AttackAITarget(skillId);
             }
         } else if (mAIData.mActMode == 6 && mAIData.mActModeSub >= 1) {
-            fn_800EB4AC();
+            ExecAiShoot();
         } else {
             atn::Vector3 move = mPosition;
             if (gManager2 == 0) {
@@ -1961,7 +1963,7 @@ void BattleCharaTask::ExecNextAction() {
                 int wasC = IsUnkC();
                 ControlAction();
                 if (wasC && !(mCtrlMode == 6 && mCtrlModeSub == 28) && GameTask::instance_ != 0 && GameTask::instance_->mCamera.mMode == 6) {
-                    GameTask::instance_->fn_803748E0(1);
+                    GameTask::instance_->EndBirdView(1);
                     GameTask::instance_->mCamera.mBirdViewMovable = 1;
                 }
             } else {
@@ -1987,7 +1989,7 @@ void BattleCharaTask::ExecNextAction() {
                             }
                             mRestHitNum = -1;
                             CharaTask* target = mAIData.mTarget;
-                            fn_801562A0(db::GetSkill(200), target->mPosition, 1, target->GetCollisionRadius(), 1, 0, guard);
+                            StartAttackTo(db::GetSkill(200), target->mPosition, 1, target->GetCollisionRadius(), 1, 0, guard);
                         }
                         mAIData.mStuckCount = 0;
                     }
@@ -1998,15 +2000,15 @@ void BattleCharaTask::ExecNextAction() {
         }
         break;
     case 1:
-        if (fn_80158BB4()) {
+        if (IsAttackEnd()) {
             mActionMode = 0;
             if (mCtrlModeSub != 21 && mCtrlModeSub != 22 && mCtrlModeSub != 23 && mCtrlModeSub != 71 && mCtrlModeSub != 142 && mCtrlMode != 7) {
-                fn_8016EB48(1, 1, 1);
+                ResetControl(1, 1, 1);
             }
         }
         UpdateAttackSpeed();
         ControlAction();
-        if (BattleTask::instance_ != 0 && fn_80158CA4()) {
+        if (BattleTask::instance_ != 0 && IsHitFrame()) {
             if (mControl && mControl->GetHitIndex() > mHitCount) {
                 mHitCount = mControl->GetHitIndex();
                 mRestHitNum = 1;
@@ -2056,17 +2058,17 @@ void BattleCharaTask::ExecNextAction() {
         ControlAction();
         break;
     }
-    fn_800E7BB0();
+    CheckAutoTensionSkill();
 }
 
 // 0x800EA9D4
 void BattleCharaTask::ControlDead() {
-    if (!fn_8015EB2C()) {
+    if (!IsControlEnd()) {
         ControlAction();
         mReviveTime = 0;
         return;
     }
-    if (mDragger == 0 && !fn_80175AEC() && !(mCtrlMode == 6 && mCtrlModeSub == 101)) {
+    if (mDragger == 0 && !IsCaughtByThread() && !(mCtrlMode == 6 && mCtrlModeSub == 101)) {
         if (gManager2 != 0) {
             if (mReviveTime == 0) {
                 EventHookList::GetInstance()->Call(5, this, 0);
@@ -2103,14 +2105,14 @@ void BattleCharaTask::ControlDead() {
 
 // 0x800EACEC
 void BattleCharaTask::vfunc58() {
-    if (!fn_8015EB2C()) {
+    if (!IsControlEnd()) {
         ControlAction();
         mReviveTime = 0;
         return;
     }
     mColliCapsule.ClearFlags(1);
     if (GetUnk12A5_01()) {
-        if (mDragger == 0 && !fn_80175AEC() && !(mCtrlMode == 6 && mCtrlModeSub == 101)) {
+        if (mDragger == 0 && !IsCaughtByThread() && !(mCtrlMode == 6 && mCtrlModeSub == 101)) {
             if (mReviveTime > 0) {
                 if (GameTask::instance_ == 0 || GameTask::instance_->GetGlobalFlag(172) == 0) {
                     mReviveTime--;
@@ -2136,19 +2138,19 @@ void BattleCharaTask::vfunc58() {
         }
     } else {
         mUnk12A4_02 = 1;
-        fn_800EAECC();
+        UpdateDeadTime();
     }
 }
 
 // 0x800EAECC
-void BattleCharaTask::fn_800EAECC() {
+void BattleCharaTask::UpdateDeadTime() {
     if (mDeadTime > 0) {
         if (!mRemote) {
             if (mDeadTime == 30) {
                 AddDefeatExp();
             } else if (mDeadTime == 15) {
                 if (mSpecialType != 44) {
-                    BattleTask::instance_->fn_80105BD8(&mModel);
+                    BattleTask::instance_->PlayVanishEfp(&mModel);
                     atn::SE::Play(SE_NAMES[2], mPosition, 1.0f, 0, -1);
                 }
                 StopModelEfp(1);
@@ -2157,7 +2159,7 @@ void BattleCharaTask::fn_800EAECC() {
         mDeadTime--;
     } else {
         if (!mDeadDone && !(mCtrlMode == 6 && mCtrlModeSub == 59)) {
-            fn_800EE360();
+            NotifyDefeat();
         }
         mDeadDone = 1;
         Deactivate();
@@ -2170,7 +2172,7 @@ void BattleCharaTask::DamageReaction(AttackInfo& info) {
         return;
     }
     if (mCtrlMode != 2 && !(mCtrlMode == 6 && mCtrlModeSub == 29)) {
-        fn_8015495C(0, 1, 1, 1);
+        ClearAiAction(0, 1, 1, 1);
     }
     if (IsUnkI()) {
         if (mCtrlMode != 6 || (mCtrlModeSub != 23 && mCtrlModeSub != 59 && mCtrlModeSub != 142)) {
@@ -2227,16 +2229,16 @@ void BattleCharaTask::AttackAITarget(int skillId) {
         mSkill = skill;
     } else if (mAIData.mTargetGimmick != 0) {
         position = mAIData.mTargetGimmick->GetCenterPosition();
-        fn_801562A0(db::GetSkill(skillId), position, 0, 0.0f, 0, 0, 0);
+        StartAttackTo(db::GetSkill(skillId), position, 0, 0.0f, 0, 0, 0);
     } else if (mAIData.mTarget != 0) {
         position = mAIData.mTarget->mPosition;
         if (GetAttackBonus(0, this, mAIData.mTarget) == 2 && mModel.GetMotion(353) != 0) {
             StartMultiAttack(db::GetSkill(skillId), position, mAIData.mTarget->mColliSphere.mRadius);
         } else {
-            fn_801562A0(db::GetSkill(skillId), position, 0, mAIData.mTarget->mColliSphere.mRadius, 0, 0, 0);
+            StartAttackTo(db::GetSkill(skillId), position, 0, mAIData.mTarget->mColliSphere.mRadius, 0, 0, 0);
         }
     } else {
-        fn_801561E4(db::GetSkill(skillId));
+        StartAttackFront(db::GetSkill(skillId));
     }
 }
 
@@ -2246,7 +2248,7 @@ void BattleCharaTask::fn_800EB49C() {
 }
 
 // 0x800EB4AC
-void BattleCharaTask::fn_800EB4AC() {
+void BattleCharaTask::ExecAiShoot() {
     if (mCtrlMode != 6 && mMainArms != 0 && mMainArms->mCategory == 1) {
         atn::Vector3 direction = GetFront();
         atn::Vector3 position;
@@ -2284,7 +2286,7 @@ void BattleCharaTask::AddDefeatExp() {
         Config::instance_->mPlayer.mAddExpImmediately != 0 && gManager2 == 0 && !mUnk12A5_01 && mType == 2 &&
         (mStatus.mCondition & 0x100) != 0x100 && (mStatus.mCondition & 0x10000) != 0x10000 &&
         (mLastAttacker == 0 || mLastAttacker->mType != 2 || (mLastAttacker->mStatus.mCondition & 0x10000) == 0x10000)) {
-        int level = mStatus.fn_80133BD8(0);
+        int level = mStatus.CalcLevel(0);
         int exp = mStatus.mBaseParam.mUnk80;
         PlayerTask* player = PlayerManager::instance_->GetCharaTop();
         int first = 0;
@@ -2323,9 +2325,9 @@ void BattleCharaTask::AddDefeatExp() {
 }
 
 // 0x800EBA5C
-void BattleCharaTask::fn_800EBA5C() {
+void BattleCharaTask::ResetState() {
     Deactivate();
-    fn_801446F0();
+    StopMove();
     if (mHide) {
         EndHide();
     }
@@ -2371,7 +2373,7 @@ void BattleCharaTask::fn_800EBA5C() {
     SetPlayerTarget(0, 1);
     SetCarriedChara(0, 0);
     mUnk12AA_02 = 0;
-    fn_8017AC44(1);
+    LeaveSeat(1);
     mCannonball = 0;
     mNoCollisionCount = 0;
     mCurseEffectPlaying = 0;
@@ -2405,7 +2407,7 @@ void BattleCharaTask::LoadSceneMotions(int kind, int oldKind) {
                 mModel.ReleaseMotion(i);
             }
         }
-        mMotionSet.fn_80477694("/database/chara/motion/na000_00.mchr");
+        mMotionSet.LoadUnshared("/database/chara/motion/na000_00.mchr");
         mUnkAC = 2;
     }
 }
@@ -2460,7 +2462,7 @@ void BattleCharaTask::AnalyzePointUserData(const char* data, const GameScene* sc
 }
 
 // 0x800EE180
-bool BattleCharaTask::fn_800EE180() {
+bool BattleCharaTask::CanDrawHateLine() {
     if (!mUnk14A8_04) {
         return false;
     }
@@ -2486,7 +2488,7 @@ bool BattleCharaTask::fn_800EE180() {
 }
 
 // 0x800EE360
-void BattleCharaTask::fn_800EE360() {
+void BattleCharaTask::NotifyDefeat() {
     if (gManager2 != 0 && gManager2->IsHost() == 0) {
         return;
     }
@@ -2530,7 +2532,7 @@ void BattleCharaTask::UpdateArmsEfp(Arms* arms) {
         return;
     }
     int start = 0;
-    if (fn_8014FB60() != 0) {
+    if (IsArmsShown() != 0) {
         start = arms->IsEffectActive(this);
     }
     if (start != 0) {
@@ -2584,7 +2586,7 @@ bool BattleCharaTask::IsActiveFriend(const CharaTask* target) const {
 }
 
 // 0x800EE794
-int BattleCharaTask::fn_800EE794(SkillEffect* effect) {
+int BattleCharaTask::MoveToMagicCircle(SkillEffect* effect) {
     if (!IsUnkD()) {
         return 0;
     }

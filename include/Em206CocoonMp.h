@@ -55,7 +55,7 @@ public:
     void MoveToTarget();                                                       // 0x802BD118, name descriptive: moves to the target
     void SelectAction();                                                       // 0x802BD480, name descriptive: starts the next action
     void UpdateMaterialColor();                                                // 0x802BDA04, name descriptive: colours of the materials
-    void fn_802BDFA0();
+    void UpdateApproach();  // 0x802BDFA0, name descriptive
     // One function for each value of mActionMode.
     void UpdateAction6();  // 0x802BE0FC, name descriptive: 6
     void UpdateAction8();  // 0x802BE180, name descriptive: 8

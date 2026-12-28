@@ -15,7 +15,7 @@ NearLights::NearLights() : mCount(0) {
     }
 }
 
-void NearLights::fn_80079EFC(const Light* light, float distance) {
+void NearLights::Add(const Light* light, float distance) {
     int index = -1;
     for (int i = 0; i < mCount; i++) {
         if (distance < mDistances[i]) {
@@ -57,7 +57,7 @@ NearLights LightList::FindNearLights(Vector3 center, float radius, const Scene* 
     for (int i = 0; i < count; i++) {
         const Light& light = mLights[i];
         if (light.mType != 0) {
-            result.fn_80079EFC(&light, 0.0f);
+            result.Add(&light, 0.0f);
         }
     }
     return result;
@@ -69,7 +69,7 @@ NearLights LightList::FindNearLights() {
     for (int i = 0; i < count; i++) {
         const Light& light = mLights[i];
         if (light.mType != 0) {
-            result.fn_80079EFC(&light, 0.0f);
+            result.Add(&light, 0.0f);
         }
     }
     return result;

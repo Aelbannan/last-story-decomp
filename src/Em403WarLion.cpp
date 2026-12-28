@@ -148,7 +148,7 @@ void Em403WarLion::LoopExecute() {
     }
     if (!hasTarget) {
         SetControlMode(3);
-        fn_802657FC(6);
+        StoreActionMode(6);
     } else {
         if (mUnk14CC == 0 && mActionMode != 9 && mActionMode != 10 && mActionMode != 11 && mActionMode != 20 &&
             mActionMode != 21 && !IsAngry()) {
@@ -163,7 +163,7 @@ void Em403WarLion::LoopExecute() {
                     mEscapeRotation = atn::GetRotationFromDirection(next - mEscapePosition);
                     mUnk14CC = 1;
                     mJumpCount = rand() % 3 + 4;
-                    fn_8032C3CC(&mJumpCount, mJumpPointId);
+                    AdjustJumpCount(&mJumpCount, mJumpPointId);
                     mUnk14D0 = 0;
                     mAttackHitId = BattleTask::Order()->GetHitId();
                 } else {
@@ -272,7 +272,7 @@ void Em403WarLion::LoopExecute() {
         angle = limit * (angle / atn::Abs(angle));
     }
     mBodyTurn.y = angle;
-    fn_8014C540();
+    UpdateStatus();
     Update();
     mAngryTimer--;
     if (isAngry && !IsAngry()) {
@@ -360,8 +360,8 @@ void Em403WarLion::DamagedSub(AttackInfo& info) {
         mModel.SetMotionSpeed(0, 0.2f);
         mModel.SetMotion(0, 0x2E, 0.0f, 0, 0, 0.1f, 1);
         mUnk15F4 = 0;
-        BattleTask::instance_->fn_80107A68(&mModel);
-        BattleTask::instance_->fn_801079C0(&mModel, &mModel);
+        BattleTask::instance_->StopPiyoEfp(&mModel);
+        BattleTask::instance_->PlayPiyoEfp(&mModel, &mModel);
         GameTask::instance_->SetLocalFlag(91, 1);
     }
     if (IsUnkI()) {
@@ -369,13 +369,13 @@ void Em403WarLion::DamagedSub(AttackInfo& info) {
         mActionTimer = 0;
         mHitId = BattleTask::instance_->GetHitId();
         ClearConditionEffect();
-        fn_80178A6C();
-        fn_8015495C(0, 1, 1, 1);
-        fn_8016DA4C();
+        ClearBufferedSkills();
+        ClearAiAction(0, 1, 1, 1);
+        ClearChant();
         mActionMode = 2;
         SetMotion(0x2E, 0.0f, 0, 0);
         if (mHoldChara != 0) {
-            mHoldChara->fn_8016EB48(0, 0, 0);
+            mHoldChara->ResetControl(0, 0, 0);
         }
         AddDefeatExp();
     }
@@ -438,7 +438,7 @@ void Em403WarLion::UpdateMove() {
             }
         }
     } else if (mCtrlMode == 6) {
-        fn_8013A258();
+        UpdateProgramControl();
         return;
     }
     TurnAndMove(speed, rotation, moveSpeed, 0);
@@ -791,7 +791,7 @@ void Em403WarLion::SelectAction() {
                 } else {
                     atn::Vector3 escapePosition;
                     float escapeRotation;
-                    fn_8032A3D4(&escapePosition, &escapeRotation, target, mTarget->GetDirection().y, 20.0f);
+                    FindSidePosition(&escapePosition, &escapeRotation, target, mTarget->GetDirection().y, 20.0f);
                     mEscapePosition = escapePosition;
                     mEscapeRotation.Set(0.0f, escapeRotation, 0.0f);
                     StartAction11();
@@ -1218,7 +1218,7 @@ void Em403WarLion::UpdateAction20() {
         mUnk14CC = 0;
         mUnk15DC = 1;
         mUnk15F0 = 0;
-        BattleTask::instance_->fn_80107A68(&mModel);
+        BattleTask::instance_->StopPiyoEfp(&mModel);
         ResetAction(6);
     }
 }
@@ -1229,7 +1229,7 @@ void Em403WarLion::ControlDead() {
         mColliCapsule.ClearFlags(1);
         StopModelEfp(1);
         mDeadDone = 1;
-        fn_800EE360();
+        NotifyDefeat();
         return;
     }
     mDeadTime = 0;
@@ -1249,7 +1249,7 @@ bool Em403WarLion::FindEscapePosition(int* count, atn::Vector3* position, float*
             continue;
         }
         if (player->GetCtrlModeSub() == 4 || player->GetCtrlModeSub() == 5) {
-            if (BattleTask::instance_->fn_800FBA9C(player, this, player->mSkill, -1, 0.0f) >= 0) {
+            if (BattleTask::instance_->FindAttackHitSphere(player, this, player->mSkill, -1, 0.0f) >= 0) {
                 attackPosition = player->mPosition;
                 attackRotation = player->mRotation.y;
                 length = 15.0f;
@@ -1258,7 +1258,7 @@ bool Em403WarLion::FindEscapePosition(int* count, atn::Vector3* position, float*
             }
         } else if (player->GetCtrlModeSub() == 30) {
             if (player->mSkill != 0 && player->mSkill->mType == 1) {
-                atn::Vector3 direction = player->fn_80158E1C().GetNormalize();
+                atn::Vector3 direction = player->GetControlDirection().GetNormalize();
                 atn::Vector3 start = player->mPosition;
                 start.y += 20.0f;
                 atn::Vector3 end = start + direction * 1000.0f;
@@ -1273,8 +1273,8 @@ bool Em403WarLion::FindEscapePosition(int* count, atn::Vector3* position, float*
                 }
             }
         } else if (player->GetCtrlModeSub() == 14) {
-            atn::Vector3 direction = player->fn_80158E1C();
-            if (BattleTask::instance_->fn_800FBE70(player, this, player->mSkill, -1, direction, 1, -1) >= 0) {
+            atn::Vector3 direction = player->GetControlDirection();
+            if (BattleTask::instance_->FindExplodeHitSphere(player, this, player->mSkill, -1, direction, 1, -1) >= 0) {
                 attackPosition = direction;
                 attackRotation = player->mRotation.y;
                 isAttacked = true;
@@ -1288,13 +1288,13 @@ bool Em403WarLion::FindEscapePosition(int* count, atn::Vector3* position, float*
         }
     }
     if (isAttacked) {
-        fn_8032A3D4(position, rotationY, attackPosition, attackRotation, length);
+        FindSidePosition(position, rotationY, attackPosition, attackRotation, length);
         return true;
     }
     return false;
 }
 
-void Em403WarLion::fn_8032A3D4(atn::Vector3* position, float* rotationY, const atn::Vector3& center,
+void Em403WarLion::FindSidePosition(atn::Vector3* position, float* rotationY, const atn::Vector3& center,
                                       float angle, float length) {
     atn::ColliEntry entry;
     atn::Vector3 move(0.0f, 0.0f, length);
@@ -1408,14 +1408,14 @@ bool Em403WarLion::MakePath(atn::NaturalCubicCurve* path, int id, int* lastId) {
     points.push_back(startPosition);
     points.push_back(middlePosition);
     points.push_back(lastPosition);
-    path->fn_8032AF90(points);
+    path->Create(points);
     if (lastId != 0) {
         *lastId = last;
     }
     return true;
 }
 
-bool Em403WarLion::fn_8032C3CC(int* count, int id) {
+bool Em403WarLion::AdjustJumpCount(int* count, int id) {
     int index;
     for (index = 0; index < 10; index++) {
         if (id == sJumpPoints[index].mId) {

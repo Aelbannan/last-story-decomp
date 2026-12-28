@@ -113,20 +113,20 @@ public:
     void GroupClrFlag(const void* key, int group, unsigned int flag);  // 0x8023A098
     void UpdateEfpInfo(const void* key, int group, int arg2);          // 0x8023AE34, all without a key
     void UpdateEff();                                                  // 0x80239C14
-    void fn_80239C20();                                                // 0x80239C20
+    void UpdateCounts();                                               // 0x80239C20, name descriptive
     void GroupSetSpeed(const void* key, int group, const Vector3* speed);  // 0x8023A1F4, name descriptive, sets the speed
     void StopFile(const EffFile* eff);                                 // 0x8023A2A8, name descriptive, ends the effects of a file
     void StopFile(const EfpFile* efp);                                 // 0x8023A340, name descriptive, the same
     void StopAll(int clearEfp);                                        // 0x8023A5A8, name descriptive, ends all effects
-    void fn_8023A60C(int arg0);                                        // 0x8023A60C
-    void fn_8023A664(int arg0);                                        // 0x8023A664
+    void KillKind(int arg0);                                           // 0x8023A60C, name descriptive
+    void DrawGroup(int arg0);                                          // 0x8023A664, name descriptive
     void CreateTrails(unsigned int trailNum);                          // 0x8023A678, name descriptive
     void SetEffectId(unsigned int id);                                 // 0x8023B71C, name descriptive
     unsigned int PlayParam(const EffectManagerCallback::Param& param);  // 0x8023B724, name descriptive, repeats a recorded call
     void GroupSetColor(const void* key, int group, const Color* color);  // 0x8023A184, name descriptive, sets the color
     void GroupSkip(const void* key, int group, int count);              // 0x8023A108, name descriptive
     void GroupSetStepScale(const void* key, int group, float speed);    // 0x8023A254, name descriptive
-    void fn_8023A614(int group);                                        // 0x8023A614
+    void StepKind(int group);                                           // 0x8023A614, name descriptive
     unsigned int PlayEx(const EffFile* eff, int arg1, int type, const void* source, const Vector3* position,
                         const Vector3* rotation, float scale, const Color* color, unsigned int arg8,
                         unsigned int arg9, int arg10);  // 0x8023A680
@@ -179,7 +179,7 @@ public:
 
     static EffectManager* GetInstance() { return instance_; }                // 0x800F7FA0
     void fn_8031564C(int a) { mDirector.mUnk78 = a; }  // 0x8031564C, weak function, name unknown
-    void fn_80373084(int a) { mStopInfoUpdate = a; }  // 0x80373084, weak function, name unknown
+    void SetStopInfoUpdate(int a) { mStopInfoUpdate = a; }  // 0x80373084, name descriptive, weak function
     void SetGroup(const void* key, int group) { eff::nbEffGroup(key, group); }  // 0x800F7FA8, name descriptive
     // Weak functions in the game, the names are descriptive.
     void SetDisableCallback(int a) { mDisableCallback = a; }  // 0x800F7F98

@@ -187,7 +187,7 @@ void Em206EggMonster::LoopExecute() {
     } else if (mTarget != 0) {
         switch (mActionMode) {
         case 1:
-            fn_802C3EDC();
+            UpdateWalk();
             isAttack = true;
             break;
         case 2:
@@ -236,7 +236,7 @@ void Em206EggMonster::LoopExecute() {
             ControlDead();
             break;
         case 10:
-            fn_802C3EDC();
+            UpdateWalk();
             isAttack = true;
             break;
         case 11:
@@ -279,7 +279,7 @@ void Em206EggMonster::LoopExecute() {
         }
         DamageGimmicks(100, distance, angle);
     }
-    fn_8014C540();
+    UpdateStatus();
     Update();
     UpdateMaterialColor();
     UpdateParts();
@@ -515,7 +515,7 @@ void Em206EggMonster::UpdateMove() {
             mTurnTwist = 0.0f;
             mLeanTwist = 0.0f;
         } else {
-            fn_8013A258();
+            UpdateProgramControl();
             return;
         }
     }
@@ -708,7 +708,7 @@ atn::Vector3 Em206EggMonster::GetTargetPosition(int kind) const {
     return position;
 }
 
-void Em206EggMonster::fn_802C3EDC() {
+void Em206EggMonster::UpdateWalk() {
     if (mCtrlMode == 7) {
         if (mUnk1594 != 2 && mAIData.mTarget != mAIData.mPrevTarget) {
             SetControlMode(3);
@@ -749,7 +749,7 @@ void Em206EggMonster::fn_802C3EDC() {
 }
 
 void Em206EggMonster::fn_802C42D4() {
-    if (fn_80158BB4()) {
+    if (IsAttackEnd()) {
         EndAction();
     }
     if (mModel.GetMotionFrame(0) >= 57.0f && mModel.GetMotionFrame(0) <= 63.0f) {
@@ -878,9 +878,9 @@ void Em206EggMonster::StartDeath() {
     mActionTimer = 0;
     mHitId = BattleTask::instance_->GetHitId();
     ClearConditionEffect();
-    fn_80178A6C();
-    fn_8015495C(0, 1, 1, 1);
-    fn_8016DA4C();
+    ClearBufferedSkills();
+    ClearAiAction(0, 1, 1, 1);
+    ClearChant();
     mActionMode = 9;
     mModel.mActiveSetNum = 1;
     mModel.mMotionSets[0].mWeight = 1.0f;
@@ -1004,7 +1004,7 @@ void Em206EggMonster::UpdateWeakPointLockOn() {
                 mUnk15CC = 45;
                 GameCamera& camera = GameTask::Order()->GetCamera();
                 atn::Vector3 position = mModel.GetNodeMatrix("neck")->GetTranslation();
-                camera.fn_8037F6D8(position);
+                camera.TurnOnlyTo(position);
                 atn::SE::Play("SE_UICOM_011", 1.0f, 0, -1);
             }
             if (!isLockOn && distance < 800.0f) {
@@ -1072,7 +1072,7 @@ void Em206EggMonster::ReviveEnemy(CharaTask* chara, atn::Vector3& position) {
         chara->ResumeTask();
         chara->mStatus.ResetHpMp();
         chara->mActionMode = 0;
-        chara->fn_8015495C(0, 1, 1, 1);
+        chara->ClearAiAction(0, 1, 1, 1);
         chara->SetPosition(position);
         chara->SetRotation(atn::Vector3(0.0f, 0.0f, 0.0f));
         chara->mVelocity = atn::Vector3(0.0f, -0.1f, 0.0f);
@@ -1162,8 +1162,8 @@ void Em206EggMonster::UpdateThrownObject() {
                 atn::SE::Play("SE_SP015_001", entry.mPosition, 1.0f, 0, -1);
                 if (chara->mCtrlMode != 5) {
                     const db::Skill* skill = mUnk1700 != 0 ? db::GetSkill(0x583) : db::GetSkill(0x579);
-                    BattleTask::instance_->fn_800FDB20(this, mWebTarget, 0, skill, 10000, mWebMatrix.GetTranslation(),
-                                                       mWebMove, 0.0f, 30);
+                    BattleTask::instance_->ApplyBulletHit(this, mWebTarget, 0, skill, 10000,
+                                                          mWebMatrix.GetTranslation(), mWebMove, 0.0f, 30);
                     if ((mWebTarget->mStatus.mCondition & 0x20) != 0x20) {
                         mWebTarget->StartDamageReaction(direction, 0x33);
                     }

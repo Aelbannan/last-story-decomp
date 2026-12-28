@@ -18,18 +18,18 @@ struct CharaPadData {
 
     CharaPadData();  // 0x801222D4
     void Update(int isReset);             // 0x80122330, name in LastWorld_tools.rso: counts how long buttons are held, each frame
-    void fn_8012256C();                   // 0x8012256C: frees the locked actions whose button is no longer held
+    void UpdateLocks();                   // 0x8012256C, name descriptive: frees the locked actions whose button is no longer held
     int GetKey(int id) const;             // 0x80122C70, name descriptive: button (atn::Pad::Key) of an action, KEY_33 for none
     int Repeat(int id) const;             // 0x801237F0, name descriptive: button pressed or repeating
-    int fn_80123C7C(int id) const;        // 0x80123C7C: the same with atn::Pad::Release
-    int fn_8012476C(int id) const;        // 0x8012476C: a stick is moved far, only for the action 0x22
+    int Release(int id) const;            // 0x80123C7C, name descriptive: the same with atn::Pad::Release
+    int IsShaken(int id) const;           // 0x8012476C, name descriptive: a stick is moved far, only for the action 0x22
     int IsPadDisable() const;             // 0x80124B60, name in LastWorld_tools.rso: is a menu of the player open
-    void fn_80124BFC(int key, int lock);  // 0x80124BFC: locks the actions of a button
-    // 0x801248DC: how far the stick is moved; the rotation that it points to is stored if the pointer is not null.
-    float fn_801248DC(atn::Vector3* rotation) const;
+    void LockKey(int key, int lock);      // 0x80124BFC, name descriptive: locks the actions of a button
+    // 0x801248DC, name descriptive: how far the stick is moved; the rotation that it points to is stored if the pointer is not null.
+    float GetStick(atn::Vector3* rotation) const;
     int Press(int id) const;        // 0x801231D0, name in LastWorld_tools.rso: button pressed since this frame
     int On(int id) const;           // 0x801240B4, name in LastWorld_tools.rso: button held down
-    void fn_80124BE4();  // 0x80124BE4: takes over a float of the RenderManager and clears mUnk10
+    void ResetCameraRotation();  // 0x80124BE4, name descriptive: takes over a float of the RenderManager and clears mUnk10
     atn::Vector4 GetButtonUv(int id) const;  // 0x80124C6C, name descriptive: place of a button in the texture, depends on the controller
 
     int mUnk00;                   // +0x00, frames that the button of the action 0x11 is held
@@ -334,7 +334,7 @@ public:
     struct DialogConfig {
         DialogConfig();  // 0x80184C30
 
-        void fn_801856B8(atn::MindowsFolder* parent);  // adds the menu folder
+        void AddMenu(atn::MindowsFolder* parent);  // 0x801856B8, name descriptive: adds the menu folder
 
         DialogHeadConfig mLeft;          // +0x00, menu folder "Left"
         DialogHeadConfig mRight;         // +0x38, menu folder "Right"

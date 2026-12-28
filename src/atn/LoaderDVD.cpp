@@ -81,9 +81,9 @@ public:
 
     static void ReadCallback(s32 result, DVDFileInfo* info);  // 0x8046BBE0
 
-    void fn_8046BBF0(LoadState* state);           // 0x8046BBF0: takes the data that was read
-    std::list<Queue*>::iterator fn_8046BEE4();    // 0x8046BEE4: the file to read next
-    void fn_8046BF88();                           // 0x8046BF88: starts to read it
+    void OnReadDone(LoadState* state);            // 0x8046BBF0, name descriptive: gives the data to its files, starts the next read
+    std::list<Queue*>::iterator FindNextQueue();  // 0x8046BEE4: the file to read next
+    void ReadNext();                              // 0x8046BF88, name descriptive: starts to read it
 
     LoadState* GetFreeState() {
         for (int i = 0; i < STATE_NUM; i++) {
@@ -115,7 +115,7 @@ public:
     void Update() {
         for (int i = 0; i < STATE_NUM; i++) {
             if (mStates[i].mState == STATE_DONE) {
-                fn_8046BBF0(&mStates[i]);
+                OnReadDone(&mStates[i]);
             }
         }
     }
@@ -157,7 +157,7 @@ void LoaderDVD::ReadCallback(s32 result, DVDFileInfo* info) {
     state->mState = STATE_DONE;
 }
 
-void LoaderDVD::fn_8046BBF0(LoadState* state) {
+void LoaderDVD::OnReadDone(LoadState* state) {
     for (Queue** it = state->mQueues.begin(); it != state->mQueues.end();) {
         Queue* queue = *it;
         const char* data = state->mDest;
@@ -206,13 +206,13 @@ void LoaderDVD::fn_8046BBF0(LoadState* state) {
     if (state->mQueues.empty()) {
         state->Close();
         mActiveNum--;
-        fn_8046BF88();
+        ReadNext();
     } else {
         StartRead(state, state->mQueues[0]);
     }
 }
 
-std::list<LoaderDVD::Queue*>::iterator LoaderDVD::fn_8046BEE4() {
+std::list<LoaderDVD::Queue*>::iterator LoaderDVD::FindNextQueue() {
     std::list<Queue*>::iterator next = mQueues.begin();
     std::list<Queue*>::iterator it = mQueues.begin();
     unsigned long long nextPosition = (*next)->mDiscPosition + (*next)->mOffset;
@@ -231,9 +231,9 @@ std::list<LoaderDVD::Queue*>::iterator LoaderDVD::fn_8046BEE4() {
     return next;
 }
 
-void LoaderDVD::fn_8046BF88() {
+void LoaderDVD::ReadNext() {
     while (!mQueues.empty()) {
-        std::list<Queue*>::iterator it = fn_8046BEE4();
+        std::list<Queue*>::iterator it = FindNextQueue();
         Queue* queue = *it;
         mQueues.erase(it);
         LoadCore* core = queue->mCore;

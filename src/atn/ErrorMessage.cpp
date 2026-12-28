@@ -10,7 +10,7 @@ namespace atn {
 
 ErrorMessage* ErrorMessage::instance_;
 
-void ErrorMessage::fn_800696C8() {
+void ErrorMessage::Create() {
     if (instance_ == 0) {
         instance_ = new (MEMORY_TAG_1, "", "", 0) ErrorMessage();
     }
@@ -57,7 +57,7 @@ void ErrorMessage::AddMessage(const char* text) {
     }
 }
 
-void ErrorMessage::fn_80069E50(int isDraw) {
+void ErrorMessage::Update(int isDraw) {
     if (isDraw) {
         for (unsigned int i = 0; i < mMessages.size(); i++) {
             DrawHelper::instance_->DrawFont(10.0f, 12.0f * i + 20.0f, -1000.0f, 12.0f, 12.0f,

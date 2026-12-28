@@ -70,19 +70,19 @@ int CheckScriptFlag(const CharaTask* chara, int bit);  // 0x8001BAA4, name descr
 void SetScriptFlag(CharaTask* chara, int bit);  // 0x8001BADC, name descriptive
 int IsInSlotRange(const CharaTask* chara, int slot, const CharaTask* target);  // 0x8001BB04, name descriptive: is the target near enough for the skills of the slot
 int HasEnoughMp(const CharaTask* chara, int slot);  // 0x8001BC38, name descriptive: has it enough MP
-int fn_8001BC80(const CharaTask* chara, int slot);
+int IsCharaInSkillEffect(const CharaTask* chara, int slot);  // 0x8001BC80, name descriptive
 int HasSkillInSlot(const CharaTask* chara, int slot);  // 0x8001BCB4, name descriptive: is there a skill
 float GetWeaponRange(const CharaTask* chara);       // 0x8001BD14, name descriptive: AiParam::mBattleMoveRange, mUnk34 and mUnk38 for its weapon
 int CanCharaAct(const CharaTask* chara);            // 0x8001BE00, name descriptive: can it act
 int IsNotFrozen(const CharaTask* chara);            // 0x8001BE90, name descriptive: is it not frozen
-int fn_8001BEB0(const CharaTask* chara);
+int IsCharaHiding(const CharaTask* chara);  // 0x8001BEB0, name descriptive
 int GetCharaHpRate(const CharaTask* chara);  // 0x8001BEE0, name descriptive: HP in percent
 int fn_8001BF44(const CharaTask* chara, const CharaTask* other);
 int IsCharaOutOfAiArea(const CharaTask* chara);  // 0x8001BF4C, name descriptive
-int fn_8001BF58(const CharaTask* chara);
+int HasCharaNoSkillEffect(const CharaTask* chara);  // 0x8001BF58, name descriptive
 int CountSkillEffects(const CharaTask* chara);  // 0x8001BF64, name descriptive: number of the SkillEffects that act on it
 int fn_8001C01C(const CharaTask* chara);
-int fn_8001C038(const CharaTask* chara);
+int IsPlayerAttractHate(const CharaTask* chara);  // 0x8001C038, name descriptive
 void SetDebugText(CharaTask* chara, const char* text);  // 0x8001C068, name descriptive: text for the debug window
 
 void InitScriptState();              // 0x8001C088, name descriptive: copies the state for the script

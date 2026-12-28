@@ -199,11 +199,11 @@ void FragileObject::LoopExecute() {
                 if (mExplodeByElza == 1) {
                     attacker = PlayerManager::instance_->GetCharaTop();
                 }
-                BattleTask::instance_->fn_8013A19C(1);
+                BattleTask::instance_->SetDisableSP(1);
                 BattleTask* battle = BattleTask::instance_;
                 battle->Explode(attacker, db::GetSkill(mExplodeSkill), battle->GetHitId(), position, mRotation,
                                 mExplodeRadius, 0, 30, -1, -1, 1.0f);
-                BattleTask::instance_->fn_8013A19C(0);
+                BattleTask::instance_->SetDisableSP(0);
             }
         }
         if ((mCollisionAfter.GetFlags() & 1) != 1 && mCollisionAfterFrame < frame) {
@@ -545,7 +545,7 @@ void FragileObject::SetMindows(atn::MindowsFolder* folder) {
     target->AddFloat("size", &mTarget.mSize, 0.0f, 9999.0f, 1.0f, 0, 0);
     target->AddInt("HP", &mTarget.mHP, 0, 9999, 1, 0, 0);
     target->AddInt("ValidDamage", &mTarget.mValidDamage, 0, 9999, 1, 0, 0);
-    mMotionCommand.fn_803F11F8(child);
+    mMotionCommand.SetMindows(child);
 }
 
 void FragileObject::SetGimmickState(int state) {

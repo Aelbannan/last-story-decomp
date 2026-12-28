@@ -13,8 +13,8 @@ class LH_ColliObject : public LoadHandle {
 public:
     virtual void LoadRequest(const char* name);
 
-    ColliObjectData* fn_80472A34() const;  // 0x80472A34
-    Sphere* fn_80472C90() const;  // 0x80472C90: the bounding sphere
+    ColliObjectData* GetObjectData() const;  // 0x80472A34, name descriptive
+    Sphere* GetBound() const;  // 0x80472C90, name descriptive: the bounding sphere
 };
 
 } // namespace atn

@@ -69,7 +69,7 @@ static const struct {
 ShopUpGrade* gShopUpGrade;
 
 // Deletes the records of upgraded items that nobody has.
-static void fn_8058AAC0() {
+static void DeleteUnusedUpgradeItems() {  // 0x8058AAC0, name descriptive
     for (unsigned int i = 0; i < Inventory::ITEM_MAX; i++) {
         Inventory::ItemStruct* item = Inventory::instance_->GetItemStructForIndex(i);
         if (item != 0 && item->mId >= EXTRA_ITEM_ID && item->mNum <= 0) {
@@ -178,7 +178,7 @@ ShopUpGrade::~ShopUpGrade() {
 
 bool ShopUpGrade::Query() {
     if (IsChildTaskAllQueried() && !IsLoadingLayouts()) {
-        fn_8057F8FC();
+        InitShop();
         ParseFile(mShopFile.GetBuffer(), mShopFile.GetSize());
         MakeList();
 
@@ -270,13 +270,13 @@ void ShopUpGrade::LoopExecute() {
         UpdateSellCount();
         break;
     }
-    fn_80580268();
+    UpdateLayouts();
 }
 
 void ShopUpGrade::Draw() {
     char name[64];
 
-    fn_80580DE4();
+    HideLayouts();
     mTopBase->FreezeTask();
     HideLayout(mUpgradeContent);
     mUpgradeNoitem->FreezeTask();
@@ -322,10 +322,10 @@ void ShopUpGrade::Draw() {
         DrawUpgradePage();
         break;
     case 5:
-        fn_80580584();
+        DrawSellSelect();
         break;
     case 6:
-        fn_80580694();
+        DrawSellCount();
         break;
     }
 }
@@ -337,7 +337,7 @@ void ShopUpGrade::ChangeState(int state) {
     switch (state) {
     case 1:
         mIsActive = 0;
-        fn_8057FB24();
+        StartClose();
         break;
     case 4:
         mCursor = mMenuCursor;
@@ -408,7 +408,7 @@ void ShopUpGrade::ChangeProtector(int playerType, const EquipParam* armor, int n
     PlayerTask* player = PlayerManager::instance_->GetPlayerByType(playerType);
     if (player != 0) {
         CostumeEditParam* color = Inventory::instance_->GetProtectorEditParam(slot);
-        bool hidden = Inventory::instance_->mStatus[playerType].fn_801347C8(armor->mCategory);
+        bool hidden = Inventory::instance_->mStatus[playerType].IsHiddenArmor(armor->mCategory);
         Protector* protector = new (MEMORY_TAG_6, "", "", 0)
             Protector(armor->mCategory, number, slot, player, color, 0, hidden, 1, 1);
         Loading loading;
@@ -449,7 +449,7 @@ void ShopUpGrade::AcceptQuestion(int state) {
                 newId = UpGradeItem(entry, 1);
             } else {
                 if (newId == 0) {
-                    fn_8058AAC0();
+                    DeleteUnusedUpgradeItems();
                     newId = CreateUpgradeItem(item, 1);
                 }
                 if (db::IsArmorItemId(newId)) {
@@ -657,7 +657,7 @@ void ShopUpGrade::UpdateLoading() {
                     mLoadings[i].mProtector->RestoreParts();
                     if (BattleTask::instance_ != 0) {
                         mLoadings[i].mChara->mStatus.ClearBuffSP();
-                        BattleTask::instance_->fn_8010C00C(mLoadings[i].mChara);
+                        BattleTask::instance_->CalcWeaponPassiveSp(mLoadings[i].mChara);
                     }
                     mLoadings[i].mChara->mStatus.CalcBaseParam();
                     if (mLoadings[i].mChara->mArmsNo < 0) {
@@ -665,7 +665,7 @@ void ShopUpGrade::UpdateLoading() {
                     }
                 }
                 if (mLoadings[i].mChara != 0) {
-                    mLoadings[i].mChara->fn_80148B38(0.0f);
+                    mLoadings[i].mChara->UpdateEquipModels(0.0f);
                 }
             }
             mLoadings.clear();
@@ -756,13 +756,13 @@ void ShopUpGrade::DrawTopMenu() {
     if (mLastState == 4) {
         mTopBase->MeltTask();
     } else if (mLastState == 5) {
-        fn_805807A8();
+        DrawSellItems();
     } else if (mLastState == 6) {
-        fn_805807A8();
+        DrawSellItems();
         if (mSellItems.size() != 0 && mSellCursor < (int)mSellItems.size()) {
             const Unk3300* item = &mSellItems[mSellCursor];
-            fn_8058100C(item->mItemId);
-            fn_805811E0(item->mItemId);
+            DrawMarketPrice(item->mItemId);
+            DrawEquipDetails(item->mItemId);
             SetHelpText(item->mItemId, item->mIsOwned);
         }
         SetListCursor(mMaterialListBase, mMaterialList[mSellCursor - mSellTop], mSellCursor, mSellTop, 1);
@@ -813,7 +813,7 @@ int ShopUpGrade::CheckUpGrade(Entry* entry) {
 }
 
 inline void ShopUpGrade::AddExtraItem(const db::Item* item, int& newId) {
-    fn_8058AAC0();
+    DeleteUnusedUpgradeItems();
     int id = CreateUpgradeItem(item, 1);
     if (id >= 0) {
         Inventory::instance_->AddItem(id, 1, 1, 0, 0, 1, 1);
@@ -1107,7 +1107,7 @@ void ShopUpGrade::MakeList() {
             AddEntry(inventory->GetLostItemId(i), -1, -1, 0);
         }
     }
-    fn_8058AAC0();
+    DeleteUnusedUpgradeItems();
 }
 
 void ShopUpGrade::AddEntry(int id, int playerType, int slot, int isKnown) {
@@ -1258,7 +1258,7 @@ void ShopUpGrade::DrawItemList(int showItems) {
                     mUpgradeList[i]->SetVariableFloat("subColorR", 100.0f);
                     mUpgradeList[i]->SetVariableFloat("subColorR", 100.0f);
                 }
-                fn_80598534(mUpgradeList[i], item, -1, num, -1, entry->mIsKnown);
+                SetItemTexts(mUpgradeList[i], item, -1, num, -1, entry->mIsKnown);
             } else {
                 mUpgradeList[i]->MeltTask();
             }
@@ -1332,13 +1332,13 @@ void ShopUpGrade::DrawDetails(Entry* entry) {
 
     if (entry->mCanUpgrade != 0) {
         int num = MAX(0, inventory->GetItemNum(next->mId));
-        fn_80598534(mUpgradedItem, next, -1, num, -1, 1);
+        SetItemTexts(mUpgradedItem, next, -1, num, -1, 1);
         mUpgradedItem->SetVariableColor("itemCol", 255.0f, 255.0f, 255.0f);
         if (isExtra != 0) {
             const db::Item* material = db::GetItem(MATERIAL_EXTRA);
             if (material != 0) {
                 int num = inventory->GetItemNum(material->mId);
-                fn_80598534(mMaterials[0], material, -1, 1, num, 1);
+                SetItemTexts(mMaterials[0], material, -1, 1, num, 1);
                 if (num >= 1) {
                     mMaterials[0]->SetVariableColor("itemCol", 255.0f, 255.0f, 255.0f);
                 } else {
@@ -1350,7 +1350,7 @@ void ShopUpGrade::DrawDetails(Entry* entry) {
                 const db::Item* material = db::GetItem(item->mMaterialIds[i]);
                 if (material != 0 && item->mMaterialIds[i] != 0) {
                     int num = inventory->GetItemNum(material->mId);
-                    fn_80598534(mMaterials[i], material, -1, item->mMaterialNums[i], num, 1);
+                    SetItemTexts(mMaterials[i], material, -1, item->mMaterialNums[i], num, 1);
                     if (item->mMaterialNums[i] <= num) {
                         mMaterials[i]->SetVariableColor("itemCol", 255.0f, 255.0f, 255.0f);
                     } else {
@@ -1501,7 +1501,7 @@ void ShopUpGrade::DrawDetails(Entry* entry) {
     }
 }
 
-void ShopUpGrade::fn_80598534(Layout* layout, const db::Item* item, int price, int needNum, int num, int isKnown) {
+void ShopUpGrade::SetItemTexts(Layout* layout, const db::Item* item, int price, int needNum, int num, int isKnown) {
     int icon = 0;
     layout->MeltTask();
     if (item != 0) {

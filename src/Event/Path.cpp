@@ -31,7 +31,7 @@ void Path::UpdateCurve() {
         for (int i = 0; i < (int)mPoints.size(); i++) {
             points[i] = mPoints[i].mPosition;
         }
-        mCurve.fn_8032AF90(points);
+        mCurve.Create(points);
     } else {
         mCurve.Clear();
     }

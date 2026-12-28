@@ -76,8 +76,8 @@ void Scene::InitFromFile() {
     mAmbientLoaded = 1;
     if (mHandle.GetState() == 3) {
         mAmbient = Color(0.0f, 0.0f, 0.0f, 1.0f);
-        for (int i = 0; i < mHandle.fn_80478014(); i++) {
-            const AmbientLightChunk* chunk = mHandle.fn_80478034()[i];
+        for (int i = 0; i < mHandle.GetAmbientLightNum(); i++) {
+            const AmbientLightChunk* chunk = mHandle.GetAmbientLights()[i];
             float r = GetCurveValue(chunk->mCurves[0], 0.0f) / 255.0f;
             float g = GetCurveValue(chunk->mCurves[1], 0.0f) / 255.0f;
             float b = GetCurveValue(chunk->mCurves[2], 0.0f) / 255.0f;
@@ -91,32 +91,32 @@ void Scene::InitFromFile() {
 }
 
 int Scene::GetLightNum() const {
-    return mHandle.fn_80477FDC() + mLights.size();
+    return mHandle.GetLightNum() + mLights.size();
 }
 
 int Scene::GetCameraNum() const {
-    return mHandle.fn_80477FF8() + mCameras.size();
+    return mHandle.GetCameraNum() + mCameras.size();
 }
 
 Light* Scene::GetLight(int index) {
-    if (index < mHandle.fn_80477FDC()) {
-        return &mHandle.fn_80477FA4()[index];
+    if (index < mHandle.GetLightNum()) {
+        return &mHandle.GetLights()[index];
     }
-    return &mLights[index - mHandle.fn_80477FDC()];
+    return &mLights[index - mHandle.GetLightNum()];
 }
 
 const Light* Scene::GetLight(int index) const {
-    if (index < mHandle.fn_80477FDC()) {
-        return &mHandle.fn_80477FA4()[index];
+    if (index < mHandle.GetLightNum()) {
+        return &mHandle.GetLights()[index];
     }
-    return &mLights[index - mHandle.fn_80477FDC()];
+    return &mLights[index - mHandle.GetLightNum()];
 }
 
 Camera* Scene::GetCamera(int index) {
-    if (index < mHandle.fn_80477FF8()) {
-        return &mHandle.fn_80477FC0()[index];
+    if (index < mHandle.GetCameraNum()) {
+        return &mHandle.GetCameras()[index];
     }
-    return &mCameras[index - mHandle.fn_80477FF8()];
+    return &mCameras[index - mHandle.GetCameraNum()];
 }
 
 CoverageMap* Scene::GetCoverageMap(const Sphere& sphere) {
@@ -131,7 +131,7 @@ CoverageMap* Scene::GetCoverageMap(const Sphere& sphere) {
     return 0;
 }
 
-void Scene::fn_800C2634(int count) {
+void Scene::CreateCloudTextures(int count) {
     if (mCloudsEnabled == 0) {
         mCloudsEnabled = 1;
         mCloudMap.mBlendMode = 1;
@@ -146,16 +146,16 @@ void Scene::fn_800C2634(int count) {
     }
 }
 
-void Scene::fn_800C289C(const char* texture) {
+void Scene::SetCloudTexture(const char* texture) {
     if (texture == 0) {
         mCloudsEnabled = 0;
         return;
     }
-    fn_800C2634(1);
+    CreateCloudTextures(1);
     mCloudMap.mTextures[0].LoadRequest(texture);
 }
 
-void Scene::fn_800C2B24(const Vector2& center, const Vector2& size, const char* texture) {
+void Scene::SetCoverageTexture(const Vector2& center, const Vector2& size, const char* texture) {
     mHasCoverageMap = 1;
     mCoverageMap.mDirection = Vector3(0.0f, 0.0f, 0.0f);
     mCoverageMap.mCenter = center;

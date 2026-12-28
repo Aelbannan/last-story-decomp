@@ -18,7 +18,7 @@ public:
 
     static FadeCapture* SetTask(Task* parent, int duration, unsigned int colorStart, unsigned int colorEnd,
                                 int isOwnBuffer);  // 0x8006A5A8
-    void fn_8006A900();                                        // 0x8006A900: captures the screen
+    void Capture();                                            // 0x8006A900, name descriptive: captures the screen
     void SetLayer(int value) { mLayer = value; }               // inlined in 0x8051F7D4, name descriptive
 
     // Public: GameTask sets it (0x8036E430).

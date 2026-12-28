@@ -107,17 +107,17 @@ ControlPushedDown::ControlPushedDown(CharaTask* owner, const atn::Vector3& direc
     if (mPlayVoice != 0 && GameVoice::instance_ != 0 && rand() % 3 > 0) {
         if (ChaserNpc::GetInstance() == 0 || ChaserNpc::GetInstance()->GetState() == 0 ||
             ChaserNpc::GetInstance()->GetState() == 5) {
-            CharaTask* speaker = GameVoice::instance_->fn_803EAC20();
+            CharaTask* speaker = GameVoice::instance_->GetSpeaker();
             if (speaker == 0 || (speaker != mOwner && speaker->mVoiceTable != mOwner->mVoiceTable)) {
                 int count = GameTask::instance_ != 0 ? GameTask::instance_->fn_803761DC() : 0;
                 if (count == 1) {
-                    GameVoice::instance_->fn_803EAA7C(mOwner, 1, 10.0f);
+                    GameVoice::instance_->OpenVoiceMessage(mOwner, 1, 10.0f);
                 } else if (count == 2) {
-                    GameVoice::instance_->fn_803EAA7C(mOwner, 3, 10.0f);
+                    GameVoice::instance_->OpenVoiceMessage(mOwner, 3, 10.0f);
                 } else if (count >= 3) {
-                    GameVoice::instance_->fn_803EAA7C(mOwner, 5, 10.0f);
+                    GameVoice::instance_->OpenVoiceMessage(mOwner, 5, 10.0f);
                 } else {
-                    GameVoice::instance_->fn_803EAA7C(mOwner, 0, 10.0f);
+                    GameVoice::instance_->OpenVoiceMessage(mOwner, 0, 10.0f);
                 }
             }
         }
@@ -149,13 +149,13 @@ int ControlPushedDown::Execute() {
                 }
             }
             if (mPlayVoice != 0 && GameVoice::instance_ != 0) {
-                if (GameVoice::instance_->fn_803EAC20() == mOwner) {
+                if (GameVoice::instance_->GetSpeaker() == mOwner) {
                     if (count == 1) {
-                        GameVoice::instance_->fn_803EAA7C(mOwner, 2, 10.0f);
+                        GameVoice::instance_->OpenVoiceMessage(mOwner, 2, 10.0f);
                     } else if (count == 2) {
-                        GameVoice::instance_->fn_803EAA7C(mOwner, 4, 10.0f);
+                        GameVoice::instance_->OpenVoiceMessage(mOwner, 4, 10.0f);
                     } else if (count >= 3) {
-                        GameVoice::instance_->fn_803EAA7C(mOwner, 6, 10.0f);
+                        GameVoice::instance_->OpenVoiceMessage(mOwner, 6, 10.0f);
                     }
                 }
             }

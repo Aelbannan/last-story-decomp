@@ -54,7 +54,7 @@ ShopColor::~ShopColor() {
 
 bool ShopColor::Query() {
     if (IsChildTaskAllQueried() && !IsLoadingLayouts()) {
-        fn_8057F8FC();
+        InitShop();
         ParseFile(mShopFile.GetBuffer(), mShopFile.GetSize());
 
         StartTextLayout(mTopBase, 0.0f, 1, 1.0f, 0);
@@ -115,11 +115,11 @@ void ShopColor::LoopExecute() {
     } else {
         mColorInfo->SetTimerStep(-1.0f);
     }
-    fn_80580268();
+    UpdateLayouts();
 }
 
 void ShopColor::Draw() {
-    fn_80580DE4();
+    HideLayouts();
     mTopBase->FreezeTask();
     HideLayout(mColorContent);
     mColorListBase->FreezeTask();
@@ -222,7 +222,7 @@ void ShopColor::ChangeState(int state) {
     switch (state) {
     case 1:
         mIsActive = 0;
-        fn_8057FB24();
+        StartClose();
         break;
     case 4:
         mCursor = mMenuCursor;

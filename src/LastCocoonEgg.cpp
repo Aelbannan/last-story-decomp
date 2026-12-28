@@ -342,7 +342,7 @@ void LastCocoonEgg::LoopExecute() {
         UpdateDrain();
         mShake.Update();
     }
-    fn_8014C540();
+    UpdateStatus();
     UpdateMove();
     UpdateColliCapsule();
     UpdateSecondModel();

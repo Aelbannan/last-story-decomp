@@ -82,7 +82,7 @@ private:
     void StartAction19();  // 0x80467F50, name descriptive: starts action 19
     // Is it attacked; counts the calls. Writes a position and a rotation around y to escape to.
     bool FindEscapePosition(int* count, atn::Vector3* position, float* rotationY);  // 0x80468038, name descriptive
-    void fn_80468534(atn::Vector3* position, float* rotationY, const atn::Vector3& center, float angle, float length);
+    void FindSidePosition(atn::Vector3* position, float* rotationY, const atn::Vector3& center, float angle, float length);  // 0x80468534, name descriptive
     atn::Vector3 FindFarPoint(int* id, int a, int b);  // 0x804687B0, name descriptive: point with the greatest distance to the players
     atn::Vector3 GetNextPoint(int id, int* nextId);   // 0x80468A08, name descriptive: point after a point
     bool MakePath(atn::NaturalCubicCurve* path, int id, int* lastId, int a);  // 0x80468B68, name descriptive: path from a point over the next one

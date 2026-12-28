@@ -79,7 +79,7 @@ struct EnvSeArea {
 
     void Load(atn::Csv* csv);                       // 0x80362FA4, name descriptive
     void CreateMindows(atn::MindowsFolder* parent);  // 0x80363108, name descriptive: folder in the debug menu
-    static void fn_8036324C(void* listener, void* value);  // 0x8036324C
+    static void OnChangeArea(void* listener, void* value);  // 0x8036324C, name descriptive
 
     int mId;                          // +0x00
     int mSoundId;                     // +0x04, looked up from the name of mParam (0x8035F3D4)
@@ -149,10 +149,10 @@ public:
     void Stop(int index, int fadeFrames);             // 0x80360504, name descriptive
     void UpdatePosition(int index);                   // 0x8036055C, name descriptive
     void UpdateSound(int index);                      // 0x80360574, name descriptive
-    void fn_803605EC(float volume, int frame);        // 0x803605EC, sets mNormalVolume and mVolume
-    void fn_803606CC(int clear, unsigned int bits, int frame);  // 0x803606CC, changes mSoundStopFlags and stops the sounds
-    void fn_80360780(int clear, unsigned int bits, int frame);  // 0x80360780, changes mMusicStopFlags and stops or starts the music
-    void fn_80360848(int clear, unsigned int bits, int frame);  // 0x80360848, changes mStreamStopFlags and stops or starts the music
+    void ChangeVolume(float volume, int frame);       // 0x803605EC, name descriptive, sets mNormalVolume and mVolume
+    void SetSoundStopFlags(int clear, unsigned int bits, int frame);  // 0x803606CC, name descriptive, changes mSoundStopFlags and stops the sounds
+    void SetMusicStopFlags(int clear, unsigned int bits, int frame);  // 0x80360780, name descriptive, changes mMusicStopFlags and stops or starts the music
+    void SetStreamStopFlags(int clear, unsigned int bits, int frame);  // 0x80360848, name descriptive, changes mStreamStopFlags and stops or starts the music
     void fn_803608A4();                               // 0x803608A4, empty; called after a game is loaded
     void SaveToFlags();                               // 0x803608A8, name descriptive: saves the number of the sound in the global flags
     // 0x8036097C, name descriptive: chooses the sound of the loading screen and loads its group
@@ -176,11 +176,11 @@ public:
     // Inlined in 0x8037CB38; the names are descriptive.
     void ReduceVolumeNow(int frame) {
         mIsVolumeReduced = 1;
-        fn_803605EC(mReduceVolume, frame);
+        ChangeVolume(mReduceVolume, frame);
     }
     void RestoreVolumeNow(int frame) {
         mIsVolumeReduced = 0;
-        fn_803605EC(mNormalVolume, frame);
+        ChangeVolume(mNormalVolume, frame);
     }
     int IsVolumeReduced() const { return mIsVolumeReduced; }  // inlined in 0x805A380C, the name is descriptive
     bool IsMusicIdle() const { return mMusicState == 0; }  // inlined in 0x8035EA2C

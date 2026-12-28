@@ -190,12 +190,12 @@ inline void Bullet::Explode(const atn::Vector3& position, const atn::Vector3& di
     atn::Vector3 rotation = atn::GetRotationFromDirection(direction);
     int hit = 0;
     if ((mFlags & 0x1000) == 0x1000) {
-        BattleTask::Order()->fn_800FB1BC(mOwner, mParam.mSkill, position, rotation, 0, 0, 1.0f);
+        BattleTask::Order()->PlayExplosion(mOwner, mParam.mSkill, position, rotation, 0, 0, 1.0f);
     } else {
         hit = BattleTask::Order()->Explode(mOwner, mParam.mSkill, mHitId, position, rotation, mParam.mForce, 0, 30,
                                                  -1, -1, mParam.mExplodeScale);
     }
-    GameTask::instance_->fn_80373164(mOwner, position, hit);
+    GameTask::instance_->SetFinishCameraHit(mOwner, position, hit);
 }
 
 void Bullet::Execute() {
@@ -277,7 +277,7 @@ void Bullet::vfunc3(const atn::Matrix3x4* matrix) {
 }
 
 void Bullet::CheckHits() {
-    if (SkillEffectManager::instance_ != 0 && fn_8021A8D0(mParam.mSkill) == 0) {
+    if (SkillEffectManager::instance_ != 0 && IsHealMagic(mParam.mSkill) == 0) {
         SkillEffect* effect = SkillEffectManager::GetInstance()->FindEffect(0, 0, 0x400000);
         if (effect != 0 && effect->mOwner != 0 && mOwner != 0 && effect->mOwner->IsSameSide(mOwner, 1) == 0) {
             atn::ColliSegment segment;
@@ -493,14 +493,15 @@ void Bullet::HitEntry(const atn::ColliEntry& entry) {
             if (mHitChara != 0 && (mFlags & 0x80) != 0x80 && mParam.mSkill->mEffect.mUnk5C > 0) {
                 const db::Skill* skill = db::GetSkill(mParam.mSkill->mEffect.mUnk5C);
                 int hitId = BattleTask::Order()->GetHitId();
-                int no = BattleTask::Order()->fn_800FC1D0(mOwner, mHitChara, skill, hitId, position, 0, mOwnerType);
-                BattleTask::Order()->fn_800FDB20(mOwner, mHitChara, no, skill, hitId, position,
+                int no = BattleTask::Order()->FindBulletHitSphere(mOwner, mHitChara, skill, hitId, position, 0,
+                                                                  mOwnerType);
+                BattleTask::Order()->ApplyBulletHit(mOwner, mHitChara, no, skill, hitId, position,
                                                        (mPosition - mLastPosition).GetNormalize(), mParam.mForce, 10);
             }
         }
     } else {
         if (mHitChara != 0 && (mFlags & 0x80) != 0x80) {
-            int no = BattleTask::Order()->fn_800FC1D0(mOwner, mHitChara, mParam.mSkill, mHitId, position, 0, mOwnerType);
+            int no = BattleTask::Order()->FindBulletHitSphere(mOwner, mHitChara, mParam.mSkill, mHitId, position, 0, mOwnerType);
             if (no >= 0) {
                 atn::Vector3 way = mPosition - mLastPosition;
                 if (way.IsZero()) {
@@ -508,7 +509,7 @@ void Bullet::HitEntry(const atn::ColliEntry& entry) {
                 } else {
                     way.Normalize();
                 }
-                type = BattleTask::Order()->fn_800FDB20(mOwner, mHitChara, no, mParam.mSkill, mHitId, position, way,
+                type = BattleTask::Order()->ApplyBulletHit(mOwner, mHitChara, no, mParam.mSkill, mHitId, position, way,
                                                               mParam.mForce, 10);
             }
             if ((mParam.mSkill->mFlags & 0x8000) == 0x8000) {
@@ -540,7 +541,7 @@ void Bullet::HitEntry(const atn::ColliEntry& entry) {
             SkillEffectManager::instance_->Play(skill, mOwner, mHitChara, position, rotation, 1.0f,
                                                 0);
         }
-        GameTask::instance_->fn_80373164(mOwner, entry.mContact, hit);
+        GameTask::instance_->SetFinishCameraHit(mOwner, entry.mContact, hit);
     }
     if ((mParam.mSkill->mFlags & 0x8000) != 0x8000 && mParam.mSkill->mUnk02 != 9) {
         if ((mFlags & 4) == 4) {
@@ -594,7 +595,7 @@ void Bullet::HitEntry(const atn::ColliEntry& entry) {
             }
         }
         if (!charas.empty()) {
-            GameVoice::instance_->fn_803EAA7C(charas[rand() % charas.size()], 7, 10.0f);
+            GameVoice::instance_->OpenVoiceMessage(charas[rand() % charas.size()], 7, 10.0f);
         }
     }
     if (GameTask::instance_ != 0 && mParam.mSkill != 0 && (mParam.mSkill->mFlags & 0x40000) == 0x40000) {
@@ -609,7 +610,7 @@ void Bullet::CheckMapHit() {
     }
     atn::ColliEntry entry;
     if (gColliList->FindSegmentHit(&entry, mLastPosition, mPosition, mask, 0, 0) != 0) {
-        BattleTask::Order()->fn_800FB4B0(mOwner, mParam.mSkill, mHitId, mPosition, 0, 30, -1, 1);
+        BattleTask::Order()->ApplySkillInRange(mOwner, mParam.mSkill, mHitId, mPosition, 0, 30, -1, 1);
         End(1, 0);
     }
 }

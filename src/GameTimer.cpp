@@ -30,14 +30,14 @@ void GameTimer::LoopExecute() {
     }
 
     if (GameTask::instance_) {
-        GameTask::instance_->fn_803761E4(mState != 0);
-        GameTask::instance_->fn_803761F4(mTime);
+        GameTask::instance_->SetTimerActive(mState != 0);
+        GameTask::instance_->SetTimerTime(mTime);
     }
 }
 
 void GameTimer::Draw() {}
 
-void GameTimer::fn_803CE688(int time, int countDown) {
+void GameTimer::Start(int time, int countDown) {
     mCountDown = countDown;
     if (countDown) {
         mTime = time;
@@ -49,7 +49,7 @@ void GameTimer::fn_803CE688(int time, int countDown) {
     mState = 1;
 }
 
-void GameTimer::fn_803CE6BC(int pause) {
+void GameTimer::SetPause(int pause) {
     if (pause && mState == 1) {
         mState = 2;
     } else if (!pause && mState == 2) {
@@ -57,27 +57,27 @@ void GameTimer::fn_803CE6BC(int pause) {
     }
 }
 
-void GameTimer::fn_803CE6FC() {
+void GameTimer::Stop() {
     mState = 0;
 }
 
-void GameTimer::fn_803CE708(int time) {
+void GameTimer::AddTime(int time) {
     mTime += time;
     if (!mCountDown) {
         mTime = mTime < mEndTime ? mTime : mEndTime;
     }
 }
 
-void GameTimer::fn_803CE738(int time) {
+void GameTimer::SubTime(int time) {
     mTime -= time;
     if (mCountDown) {
         mTime = mTime > mEndTime ? mTime : mEndTime;
     }
 }
 
-void GameTimer::fn_803CE768() {
+void GameTimer::Load() {
     if (GameTask::instance_) {
-        mTime = GameTask::instance_->fn_803761EC();
+        mTime = GameTask::instance_->GetTimerTime();
         mEndTime = GameTask::instance_->GetGlobalFlag(0x385);
         unsigned int state = GameTask::instance_->GetGlobalFlag(0x386);
         mState = state >> 16;
@@ -85,9 +85,9 @@ void GameTimer::fn_803CE768() {
     }
 }
 
-void GameTimer::fn_803CE7E0() {
+void GameTimer::Save() {
     if (GameTask::instance_) {
-        GameTask::instance_->fn_803761F4(mTime);
+        GameTask::instance_->SetTimerTime(mTime);
         GameTask::instance_->SetGlobalFlag(0x385, mEndTime, 0);
         GameTask::instance_->SetGlobalFlag(0x386, (mState << 16) | (mCountDown & 0xFFFF), 0);
     }

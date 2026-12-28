@@ -25,6 +25,6 @@ struct BattleEffSe {
 void LoadBattleEffSe();                                         // 0x802078C4, name descriptive: reads /boot/battle_eff_se_table.csv
 int GetBattleEffSeNum();                                        // 0x80207C00, name descriptive: number of records
 const db::BattleEffSe* GetBattleEffSeByIndex(int index);        // 0x80207C08, name descriptive: 0 if there is none
-int fn_80207C34(const db::BattleEffSe* record, int number);     // does the record count for the number
+int IsEffSeOfMap(const db::BattleEffSe* record, int number);    // 0x80207C34, name descriptive: does the record count for the number
 
 #endif  // DB_BATTLEEFFSE_H

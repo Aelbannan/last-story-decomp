@@ -39,8 +39,8 @@ ControlLadder::ControlLadder(CharaTask* owner, const atn::Vector3& start, const 
     direction.Normalize();
     mOwner->SetPosition(mStartPosition);
     mOwner->SetRotation(atn::GetRotationFromDirection(direction));
-    mOwner->fn_801446F0();
-    mOwner->fn_80176DFC(1, 0, 0);
+    mOwner->StopMove();
+    mOwner->SetMotionMoveFlags(1, 0, 0);
     mUnk48 = mDirection.y > 0.0f;
 }
 
@@ -56,7 +56,7 @@ int ControlLadder::Execute() {
                     mOwner->SetRotation(rotation);
                 }
                 model->SetMotion(0, 0x58, 1.0f, 1, 0, 0.1f, 1);
-                mOwner->fn_80176DFC(0, 0, 0);
+                mOwner->SetMotionMoveFlags(0, 0, 0);
                 mStep = 1;
             } else {
                 atn::Vector3 position(mOwner->GetPosition());
@@ -70,7 +70,7 @@ int ControlLadder::Execute() {
                         mMotionStartPosition = position;
                         mMotionStartPosition.y -= 16.0f;
                         position = goal;
-                        mOwner->fn_80176DFC(0, 0, 0);
+                        mOwner->SetMotionMoveFlags(0, 0, 0);
                         if (GameVoice::instance_ != 0 && (mOwner->GetType() == 0 || rand() % 2 == 0)) {
                             GameVoice::instance_->PlayBattleVoice(mOwner, 0xF, 0, 1.0f, 10.0f);
                         }
@@ -86,7 +86,7 @@ int ControlLadder::Execute() {
                         atn::Vector3 rotation(mOwner->GetDirection());
                         rotation.y = atn::NormalizeAngle((float)M_PI + rotation.y);
                         mOwner->SetRotation(rotation);
-                        mOwner->fn_80176DFC(0, 0, 0);
+                        mOwner->SetMotionMoveFlags(0, 0, 0);
                         if (GameVoice::instance_ != 0 && (mOwner->GetType() == 0 || rand() % 2 == 0)) {
                             GameVoice::instance_->PlayBattleVoice(mOwner, 0xF, 0, 1.0f, 10.0f);
                         }
@@ -196,7 +196,7 @@ int ControlLadder::Execute() {
                 mOwner->SetPosition(position);
             }
             if (model->GetMotionFrame(0) >= model->GetMotionEndFrame(0)) {
-                mOwner->fn_80176DFC(0, 0, 0);
+                mOwner->SetMotionMoveFlags(0, 0, 0);
                 result = 1;
             }
             break;
@@ -259,7 +259,7 @@ ControlAlleyWay::ControlAlleyWay(CharaTask* owner, const atn::Vector3& start, co
     mDirection = direction;
     mUnk2C = 3.0f + length / 0.3f;
     mOwner->SetRotation(atn::GetRotationFromDirection(mDirection));
-    mOwner->fn_801446F0();
+    mOwner->StopMove();
 }
 
 int ControlAlleyWay::Execute() {
@@ -370,7 +370,7 @@ ControlCrawling::ControlCrawling(CharaTask* owner, const atn::Vector3& start, co
     mDirection = direction;
     mUnk2C = 3.0f + length / 0.6f;
     mOwner->SetRotation(atn::GetRotationFromDirection(mDirection));
-    mOwner->fn_801446F0();
+    mOwner->StopMove();
 }
 
 int ControlCrawling::Execute() {

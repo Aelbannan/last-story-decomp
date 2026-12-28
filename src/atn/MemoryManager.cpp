@@ -52,7 +52,7 @@ static MEMAllocatorFuncs sMem2Funcs = {AllocMem2, FreeBlock};  // 0x80778558
 
 // Memory of malloc in MSL.
 extern "C" void* __sys_alloc(unsigned long size) {
-    return atn::MemoryManager::Instance()->fn_800838AC(size, MEMORY_TAG_0, "", "", 0);
+    return atn::MemoryManager::Instance()->Alloc(size, MEMORY_TAG_0, "", "", 0);
 }
 
 extern "C" void __sys_free(void* block) {
@@ -111,7 +111,7 @@ void MemoryManager::Init() {
 }
 
 // Follows the public decompilation of the European version (TheSoraHD/TheLastStoryDecomp, CC0).
-unsigned char* MemoryManager::fn_800832AC(unsigned long size, unsigned long align, MemoryTag tag) {
+unsigned char* MemoryManager::Alloc(unsigned long size, unsigned long align, MemoryTag tag) {
     MutexLock lock(GetMutex());
     if (tag == MEMORY_TAG_13) {
         return mOverflow.Alloc(size, align, tag, "");
@@ -158,9 +158,9 @@ unsigned char* MemoryManager::fn_800832AC(unsigned long size, unsigned long alig
     return block;
 }
 
-unsigned char* MemoryManager::fn_800838AC(unsigned long size, MemoryTag tag, const char* file, const char* func,
-                                          int line) {
-    return fn_800832AC(size, mDefaultAlign, tag);
+unsigned char* MemoryManager::Alloc(unsigned long size, MemoryTag tag, const char* file, const char* func,
+                                    int line) {
+    return Alloc(size, mDefaultAlign, tag);
 }
 
 unsigned char* MemoryManager::Alloc(unsigned long size, unsigned long align, MemoryTag tag, const char* file,
@@ -226,21 +226,21 @@ void MemoryManager::Free(void* memory) {
 }
 
 MemoryScope::MemoryScope(int a, int align) {
-    MemoryManager::Instance()->fn_803C5FC4(a, align);
+    MemoryManager::Instance()->SetAllocMode(a, align);
 }
 
 MemoryScope::~MemoryScope() {
-    MemoryManager::Instance()->fn_803C5FD0();
+    MemoryManager::Instance()->ResetAllocMode();
 }
 
 }  // namespace atn
 
 void* operator new(unsigned long size, MemoryTag tag, const char* file, const char* func, int line) {
-    return atn::MemoryManager::Instance()->fn_800838AC(size, tag, file, func, line);
+    return atn::MemoryManager::Instance()->Alloc(size, tag, file, func, line);
 }
 
 void* operator new(unsigned long size) {
-    return atn::MemoryManager::Instance()->fn_800838AC(size, MEMORY_TAG_0, "", "", 0);
+    return atn::MemoryManager::Instance()->Alloc(size, MEMORY_TAG_0, "", "", 0);
 }
 
 void operator delete(void* block) {
@@ -248,16 +248,16 @@ void operator delete(void* block) {
 }
 
 void* operator new[](unsigned long size, MemoryTag tag, const char* file, const char* func, int line) {
-    return atn::MemoryManager::Instance()->fn_800838AC(size, tag, file, func, line);
+    return atn::MemoryManager::Instance()->Alloc(size, tag, file, func, line);
 }
 
 void* operator new[](unsigned long size, unsigned long align, MemoryTag tag, const char* file, const char* func,
                      int line) {
-    return atn::MemoryManager::Instance()->fn_800832AC(size, align, tag);
+    return atn::MemoryManager::Instance()->Alloc(size, align, tag);
 }
 
 void* operator new[](unsigned long size) {
-    return atn::MemoryManager::Instance()->fn_800838AC(size, MEMORY_TAG_0, "", "", 0);
+    return atn::MemoryManager::Instance()->Alloc(size, MEMORY_TAG_0, "", "", 0);
 }
 
 void operator delete[](void* block) {

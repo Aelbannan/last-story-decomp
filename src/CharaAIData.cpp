@@ -51,13 +51,13 @@ CharaAIData::CharaAIData()
       mStuckCount(0),
       mDamageWait(0),
       mTargetEffectTime(0) {
-    fn_8011BE54();
+    ClearScriptData();
     memset(mMotionIds, 0, sizeof(mMotionIds));
     mPointMove.Reset();
 }
 
 // 0x8011BE54
-void CharaAIData::fn_8011BE54() {
+void CharaAIData::ClearScriptData() {
     mActionFlag &= ~6;
     memset(mVar, 0, sizeof(mVar));
     memset(mChara, 0, sizeof(mChara));
@@ -118,7 +118,7 @@ void CharaAIData::SetAction(int action) {
 // 0x8011C074
 void CharaAIData::StartAction(CharaTask* chara, int action) {
     SetAction(action);
-    if (mActMode == 4 || (mActMode == 0 && !gAIManager->fn_80018BAC(chara))) {
+    if (mActMode == 4 || (mActMode == 0 && !gAIManager->HasNoSkillEffect(chara))) {
         chara->mGuard = 1;
         chara->mLookTarget = mTarget;
     } else {
@@ -128,15 +128,15 @@ void CharaAIData::StartAction(CharaTask* chara, int action) {
     if (chara->mHide) {
         if (mActMode != 0 && mActMode != 6 && mActMode != 7) {
             int side = chara->FindHideSide();
-            if ((side == 1 || side == 2) && chara->fn_8014FCC4() && rand() % 100 < 50) {
+            if ((side == 1 || side == 2) && chara->HasSwordArms() && rand() % 100 < 50) {
                 chara->StartDive(chara->FindHideSide() == 1 ? -chara->mHideDirection : chara->mHideDirection);
             }
             chara->EndHide();
         }
         if (!chara->HasHideSide() && mActMode == 6) {
-            chara->fn_80153FA0();
+            chara->StartHideSide();
         } else if (chara->HasHideSide() && mOldActMode == 6 && mActMode != 6) {
-            chara->fn_80154344();
+            chara->EndHideSide();
         }
     } else if (!chara->mCrouch && mActMode == 6) {
         chara->SetCrouch(1);
@@ -146,7 +146,7 @@ void CharaAIData::StartAction(CharaTask* chara, int action) {
 }
 
 // 0x8011C2D4
-void CharaAIData::fn_8011C2D4(CharaTask* chara, int time) {
+void CharaAIData::StartWait(CharaTask* chara, int time) {
     StartAction(chara, 0);
     mTime = time;
 }
@@ -159,7 +159,7 @@ void CharaAIData::StartMoveToMovePoint(CharaTask* chara, int no) {
 }
 
 // 0x8011C378
-void CharaAIData::fn_8011C378(CharaTask* chara, int no) {
+void CharaAIData::StartMoveToHidePoint(CharaTask* chara, int no) {
     StartAction(chara, 2);
     if ((mActionFlag & 4) == 4) {
         mActionFlag &= ~4;
@@ -178,13 +178,13 @@ void CharaAIData::StartMoveToChara(CharaTask* chara, CharaTask* target, float di
 }
 
 // 0x8011C46C
-void CharaAIData::fn_8011C46C(CharaTask* chara, int time) {
+void CharaAIData::StartBattleMove(CharaTask* chara, int time) {
     StartAction(chara, 4);
     mTime = time;
 }
 
 // 0x8011C4AC
-void CharaAIData::fn_8011C4AC(CharaTask* chara) {
+void CharaAIData::StartMeleeAttack(CharaTask* chara) {
     if (chara->mType == 3 && !chara->IsMainChara() && chara->mStatus.mTension >= 1.0f &&
         chara->mStatus.mSkillPacks[3].mSkillIds[0] > 0) {
         if (mTarget != 0 && mTarget->HasAttacker(chara)) {
@@ -209,7 +209,7 @@ void CharaAIData::fn_8011C4AC(CharaTask* chara) {
 }
 
 // 0x8011C610
-void CharaAIData::fn_8011C610(CharaTask* chara, int count) {
+void CharaAIData::StartRangedAttack(CharaTask* chara, int count) {
     StartAction(chara, 6);
     mActCount = count;
 }
@@ -224,7 +224,7 @@ void CharaAIData::StartUseSkillPack(CharaTask* chara, unsigned int no, CharaTask
 }
 
 // 0x8011C6C4
-void CharaAIData::fn_8011C6C4(CharaTask* chara, int pointId, float distance) {
+void CharaAIData::StartGuardPoint(CharaTask* chara, int pointId, float distance) {
     StartAction(chara, 8);
     mWarpPointId = pointId;
     mDistance = distance;
@@ -238,7 +238,7 @@ void CharaAIData::fn_8011C6C4(CharaTask* chara, int pointId, float distance) {
 }
 
 // 0x8011C7C0
-void CharaAIData::fn_8011C7C0(CharaTask* chara, CharaTask* target, float distance) {
+void CharaAIData::StartGuardChara(CharaTask* chara, CharaTask* target, float distance) {
     StartAction(chara, 9);
     mGuardTarget = target;
     mDistance = distance;
@@ -250,7 +250,7 @@ void CharaAIData::fn_8011C7C0(CharaTask* chara, CharaTask* target, float distanc
 }
 
 // 0x8011C850
-void CharaAIData::fn_8011C850(CharaTask* chara) {
+void CharaAIData::StartGuardHealCircle(CharaTask* chara) {
     StartAction(chara, 15);
     atn::Vector3 position;
     float radius;
@@ -264,23 +264,23 @@ void CharaAIData::fn_8011C850(CharaTask* chara) {
 }
 
 // 0x8011C8E4
-void CharaAIData::fn_8011C8E4(CharaTask* chara) { StartAction(chara, 10); }
+void CharaAIData::StartDive(CharaTask* chara) { StartAction(chara, 10); }
 
 // 0x8011C8EC
-void CharaAIData::fn_8011C8EC(CharaTask* chara, int warpPointId) {
+void CharaAIData::StartWarp(CharaTask* chara, int warpPointId) {
     StartAction(chara, 11);
     mWarpPointId = warpPointId;
 }
 
 // 0x8011C92C
-void CharaAIData::fn_8011C92C(CharaTask* chara, int warpPointId, float distance) {
+void CharaAIData::StartMoveToWarpPoint(CharaTask* chara, int warpPointId, float distance) {
     StartAction(chara, 12);
     mWarpPointId = warpPointId;
     mDistance = distance;
 }
 
 // 0x8011C97C
-void CharaAIData::fn_8011C97C(CharaTask* chara, CharaTask* target, float distance) {
+void CharaAIData::StartTrackChara(CharaTask* chara, CharaTask* target, float distance) {
     StartAction(chara, 13);
     mActTarget = target;
     mDistance = distance;
@@ -290,13 +290,13 @@ void CharaAIData::fn_8011C97C(CharaTask* chara, CharaTask* target, float distanc
 }
 
 // 0x8011C9F8
-void CharaAIData::fn_8011C9F8(CharaTask* chara) { StartAction(chara, 14); }
+void CharaAIData::StartMoveToHealCircle(CharaTask* chara) { StartAction(chara, 14); }
 
 // 0x8011CA00
-void CharaAIData::fn_8011CA00(CharaTask* chara) { StartAction(chara, 16); }
+void CharaAIData::StartMoveToBaseArea(CharaTask* chara) { StartAction(chara, 16); }
 
 // 0x8011CA08
-void CharaAIData::fn_8011CA08(CharaTask* chara, CharaTask* target, float distance) {
+void CharaAIData::StartGuardStance(CharaTask* chara, CharaTask* target, float distance) {
     StartAction(chara, 17);
     mGuardTarget = target;
     mActTarget = target;
@@ -304,10 +304,10 @@ void CharaAIData::fn_8011CA08(CharaTask* chara, CharaTask* target, float distanc
 }
 
 // 0x8011CA5C
-void CharaAIData::fn_8011CA5C(CharaTask* chara, CharaTask* target, float distance, float rotationY) {
+void CharaAIData::StartMoveToCharaRot(CharaTask* chara, CharaTask* target, float distance, float rotationY) {
     StartAction(chara, 18);
     mDistance = distance;
-    mPointMove.fn_80128C08(target, chara->mPosition, rotationY, 0);
+    mPointMove.SetTargetAngle(target, chara->mPosition, rotationY, 0);
     mPointMove.mGoalDistance = distance;
     mPointMove.Start();
 }
@@ -387,8 +387,8 @@ void CharaPickData::SetState(BattleCharaTask* chara, int state) {
     mFoundFrame = 0;
     mFlags &= ~1;
     if (chara->HasPoint()) {
-        chara->fn_80171DB0();
-        chara->fn_8017BC4C();
+        chara->StopPointMove();
+        chara->ClearPathIndex();
     }
     switch (mState) {
         case 0:
@@ -447,8 +447,8 @@ void CharaPickData::SetState(BattleCharaTask* chara, int state) {
             chara->StartLookAround(90);
             break;
         case 6: {
-            if (chara->fn_80139F04() && chara->fn_8017B3C0()) {
-                chara->fn_8017B434();
+            if (chara->HasPath() && chara->CanMovePath()) {
+                chara->StartPathMove();
                 mState = 2;
                 mUnk06 = 0;
                 break;
@@ -467,12 +467,12 @@ void CharaPickData::SetState(BattleCharaTask* chara, int state) {
             break;
         }
         case 1:
-            chara->fn_80171DB0();
+            chara->StopPointMove();
             if ((chara->mStatus.mCondition & 0x10) == 0x10) {
-                chara->fn_8016EB48(0, 0, 0);
+                chara->ResetControl(0, 0, 0);
                 chara->StartRestoreSleep();
             } else if ((chara->mStatus.mCondition & 0x40) != 0x40) {
-                chara->fn_8016EB48(0, 0, 0);
+                chara->ResetControl(0, 0, 0);
             }
             chara->mUnk14A8_04 = 1;
             if ((GetFlags() & 2) == 2) {

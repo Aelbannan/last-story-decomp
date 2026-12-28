@@ -157,8 +157,8 @@ void EnemyJill::ReadParameter() {
 
 inline void EnemyJill::EndCamera(GameCamera* camera) {
     if (mCameraActive) {
-        camera->fn_8026616C(0);
-        camera->fn_8032ECA0()->End();
+        camera->SetTargetChara(0);
+        camera->GetActionParamChange()->End();
         camera->StopAttention(0);
         mCameraActive = 0;
     }
@@ -210,8 +210,8 @@ void EnemyJill::LoopExecute() {
             if (mActionMode != 9) {
                 GameCamera* camera = &GameTask::Order()->GetCamera();
                 if (mCameraActive) {
-                    camera->fn_8026616C(0);
-                    camera->fn_8032ECA0()->End();
+                    camera->SetTargetChara(0);
+                    camera->GetActionParamChange()->End();
                     camera->StopAttention(0);
                     mCameraActive = 0;
                 }
@@ -254,7 +254,7 @@ void EnemyJill::LoopExecute() {
             }
         }
         ControlAction();
-        fn_8014C540();
+        UpdateStatus();
         Update();
         if (IsEventAttack()) {
             StartNextEvent();
@@ -476,7 +476,7 @@ void EnemyJill::PlayNextVoice() {
         }
     }
     if (play && (mVoiceHandle.GetCore() == 0 || !mVoiceHandle.IsAttachedSound())) {
-        mVoiceHandle = GameVoice::instance_->fn_803EA09C(this, mVoice[mVoiceQueue[0]].c_str(), 0, 1, 0, 1.0f);
+        mVoiceHandle = GameVoice::instance_->PlayCharaVoice(this, mVoice[mVoiceQueue[0]].c_str(), 0, 1, 0, 1.0f);
         mVoiceQueue.pop_front();
     }
 }
@@ -641,19 +641,19 @@ inline void EnemyJill::StartNormalAttack() {
     } else if (kind == 5) {
         StartSwapAttack(mNormalAttack, mAIData.mTarget);
     } else {
-        fn_801562A0(mNormalAttack, mAIData.mTarget->mPosition, 0, 3.0f, 0, 0, 0);
+        StartAttackTo(mNormalAttack, mAIData.mTarget->mPosition, 0, 3.0f, 0, 0, 0);
     }
 }
 
 void EnemyJill::UpdateAttack() {
     switch (mCtrlMode) {
         case 6:
-            if (!fn_80158BB4()) {
+            if (!IsAttackEnd()) {
                 if ((mCtrlModeSub == 4 || mCtrlModeSub == 9) &&
                     mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0) - 6.0001f) {
                     mModel.SetMotionSpeed(0, 6.0f / (6.0f + mAttackChanceFrame));
                 }
-                if (BattleTask::instance_ != 0 && fn_80158CA4()) {
+                if (BattleTask::instance_ != 0 && IsHitFrame()) {
                     if (mControl && mControl->GetHitIndex() > mHitCount) {
                         mHitCount = mControl->GetHitIndex();
                         mRestHitNum = 1;

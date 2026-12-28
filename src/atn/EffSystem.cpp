@@ -15,7 +15,7 @@
 #include <math.h>
 #include <stdlib.h>
 
-// Largest absolute value of the three parts. A macro: fn_80230F3C reads the parts again for every use.
+// Largest absolute value of the three parts. A macro: ExtendRadius reads the parts again for every use.
 #define EFF_MAX_ABS(v) MAX(fabsf((v).x), MAX(fabsf((v).y), fabsf((v).z)))
 
 namespace atn {
@@ -119,13 +119,13 @@ inline bool IsGroup(const EfpInstance* efp, const void* key, int group) {
     return efp->mKey == key && (efp->mGroup == group || group == -2);
 }
 
-int fn_8022D328(const Emitter* emitter, int arg1);
+int IsDrawn(const Emitter* emitter, int arg1);  // 0x8022D328, name descriptive
 int CalcTextureAnimation(Vector4* rect, const EffectEntry* entry, int time, int life, int* randomFrame, int frame);  // 0x8022D790, name descriptive
 void DrawParticle(Emitter* emitter, NB_PTCL* particle, const Matrix3x4* view, const Matrix3x4* inverseView,
                   Scene* scene);  // 0x8022DD1C, name descriptive
 int InitParticle(const EffectSub* sub, Emitter* emitter, const EffectParam* param, NB_PTCL* particle, float time);  // 0x80230780, name descriptive
-void fn_80230F3C(Emitter* emitter, const NB_PTCL* particle);
-void fn_80231508(NB_PTCL* particle);
+void ExtendRadius(Emitter* emitter, const NB_PTCL* particle);  // 0x80230F3C, name descriptive
+void ApplyOrbit(NB_PTCL* particle);  // 0x80231508, name descriptive
 void UpdateParticles(Emitter* emitter, NB_PTCL* particle, const Matrix3x4* matrix);  // 0x80231754, name descriptive
 int UpdateParticle(const Emitter* emitter, const EffectParam* param, NB_PTCL* particle, const Vector3* oldPosition,
                    const Matrix3x4* matrix, int isNew);  // 0x8023193C, name descriptive
@@ -133,10 +133,10 @@ float CalcCurve(int kind, int index, const EffectSub* sub, float time, float val
 void CalcCurvePosition(Vector3* position, NB_PTCL* particle, int index, const Emitter* emitter);  // 0x80233348, name descriptive
 void CalcCurveRotation(Vector3* rotation, NB_PTCL* particle, int index, const Emitter* emitter);  // 0x802334E0, name descriptive
 void CalcCurveSize(Vector3* size, NB_PTCL* particle, int index, const Emitter* emitter);  // 0x80233678, name descriptive
-void fn_80233810(Vector3* value, NB_PTCL* particle, int index, const Emitter* emitter);
+void CalcCurveOrbitRotation(Vector3* value, NB_PTCL* particle, int index, const Emitter* emitter);  // 0x80233810, name descriptive
 void CalcCurveVelocity(Vector3* velocity, NB_PTCL* particle, int index, const Emitter* emitter);  // 0x802339A8, name descriptive
 void CalcCurveColor(Color* color, NB_PTCL* particle, int index, const Emitter* emitter);  // 0x80233B40, name descriptive
-void fn_80233D74(NB_PTCL* particle, const EffectParam* param);
+void InitRandom(NB_PTCL* particle, const EffectParam* param);  // 0x80233D74, name descriptive
 
 // Inlined in 0x8022B850; the name is descriptive.
 inline void NB_EFF_DIRECTOR::InitParticles() {
@@ -323,7 +323,7 @@ void CalcLocatorMatrix(const Locator* locator, const Matrix3x4* local, Matrix3x4
             if ((locator->mFlags & 1) != 0) {
                 base = TransMatrix(camera.GetPosition());
             } else {
-                SetMatrix(base, camera.GetPosition(), camera.fn_80116E6C());
+                SetMatrix(base, camera.GetPosition(), camera.GetRotation());
             }
             *matrix = base * *local;
             break;
@@ -419,7 +419,7 @@ void NB_EFF_DIRECTOR::Update(float step) {
 }
 
 // 0x8022D328: is it drawn in the current layer.
-int fn_8022D328(const Emitter* emitter, int arg1) {
+int IsDrawn(const Emitter* emitter, int arg1) {
     if ((emitter->mFlags & Emitter::FLAG_4) == Emitter::FLAG_4 ||
         (emitter->mFlags & Emitter::FLAG_8000) != Emitter::FLAG_8000) {
         return 0;
@@ -484,7 +484,7 @@ void NB_EFF_DIRECTOR::DrawParticles(int arg1) {
     Matrix3x4 view = camera.mViewMtx;
     Matrix3x4 inverseView = camera.mInverseViewMtx;
     for (; emitter != 0; emitter = static_cast<Emitter*>(emitter->mNext)) {
-        if (emitter->mParticles == 0 || !fn_8022D328(emitter, arg1)) {
+        if (emitter->mParticles == 0 || !IsDrawn(emitter, arg1)) {
             continue;
         }
         Sphere sphere;
@@ -605,7 +605,7 @@ int NB_EFF_DIRECTOR::CreateParticle(const EffectSub* sub, Emitter* emitter, cons
     }
     particle->mBasePosition += particle->mStartOffset * particle->mMatrix;
     particle->mPosition = particle->mBasePosition + particle->mMoved;
-    fn_80231508(particle);
+    ApplyOrbit(particle);
     if ((param->mFlags & 0x20000) != 0) {
         particle->mTrail.Init(mTrails.Alloc(), 64);
         particle->mPoint.Set(particle->mPosition, particle->mRotation.x, particle->mScale.x);
@@ -1070,7 +1070,7 @@ int InitParticle(const EffectSub* sub, Emitter* emitter, const EffectParam* para
     if (particle->mTexture == 0) {
         return 0;
     }
-    fn_80233D74(particle, param);
+    InitRandom(particle, param);
     int index = GetIndex(emitter->mSub, param);
     Vector3 position;
     CalcCurvePosition(&position, particle, index, emitter);
@@ -1107,7 +1107,7 @@ int InitParticle(const EffectSub* sub, Emitter* emitter, const EffectParam* para
         particle->mOrbitRadius = param->mOrbitRadius + particle->mRandomCC;
         particle->mOrbitRadius *= emitter->mScale;
     }
-    fn_80233810(&particle->mOrbitRotation, particle, index, emitter);
+    CalcCurveOrbitRotation(&particle->mOrbitRotation, particle, index, emitter);
     if (param->mOrbitLock != 0) {
         particle->mOrbitRotation.y = particle->mRatioD0[0] * particle->mOrbitRotation.x;
         particle->mOrbitRotation.z = particle->mRatioD0[1] * particle->mOrbitRotation.x;
@@ -1194,7 +1194,7 @@ int InitParticle(const EffectSub* sub, Emitter* emitter, const EffectParam* para
 }
 
 // 0x80230F3C: makes the radius of the effect large enough for a particle.
-void fn_80230F3C(Emitter* emitter, const NB_PTCL* particle) {
+void ExtendRadius(Emitter* emitter, const NB_PTCL* particle) {
     const EffectEntry* entry = particle->mEntry;
     const EffectParam* param = emitter->mParam;
     float radius;
@@ -1244,7 +1244,7 @@ void fn_80230F3C(Emitter* emitter, const NB_PTCL* particle) {
 }
 
 // 0x80231508: moves a particle away from the center of its rotation.
-void fn_80231508(NB_PTCL* particle) {
+void ApplyOrbit(NB_PTCL* particle) {
     if (0.0f != particle->mOrbitRadius) {
         Matrix3x4 matrix;
         if (0.0f != particle->mOrbitRotation.x || 0.0f != particle->mOrbitRotation.y || 0.0f != particle->mOrbitRotation.z) {
@@ -1278,7 +1278,7 @@ void UpdateParticles(Emitter* emitter, NB_PTCL* particle, const Matrix3x4* matri
             particle->mMatrix.ClearTranslation();
             particle->mBasePosition += particle->mStartOffset * particle->mMatrix;
             particle->mPosition = particle->mBasePosition + particle->mMoved;
-            fn_80231508(particle);
+            ApplyOrbit(particle);
         }
         if ((particle->mFlags & NB_PTCL::FLAG_DEAD) != NB_PTCL::FLAG_DEAD) {
             particle->mFlags |= NB_PTCL::FLAG_8;
@@ -1286,7 +1286,7 @@ void UpdateParticles(Emitter* emitter, NB_PTCL* particle, const Matrix3x4* matri
                 particle->mFlags |= NB_PTCL::FLAG_DEAD;
             } else {
                 particle->mTime += sStep;
-                fn_80230F3C(emitter, particle);
+                ExtendRadius(emitter, particle);
             }
         }
     }
@@ -1348,7 +1348,7 @@ int UpdateParticle(const Emitter* emitter, const EffectParam* param, NB_PTCL* pa
     particle->mMoved += sStep * move;
     particle->mPosition = particle->mBasePosition;
     particle->mPosition += particle->mMoved;
-    fn_80231508(particle);
+    ApplyOrbit(particle);
 
     if (sub->mFixedFlags == 0 || (sub->mFixedFlags[index] & 0x20) != 0x20) {
         if (HasCurve(sub, index, CURVE_FLAG_40)) {
@@ -1625,7 +1625,7 @@ int NB_EFF_DIRECTOR::GroupCheck(const void* key, int group) const {
 }
 
 // 0x80232BEC
-int NB_EFF_DIRECTOR::fn_80232BEC(const void* key, int group, int num) {
+int NB_EFF_DIRECTOR::SkipGroup(const void* key, int group, int num) {
     if (group == -1) {
         return 0;
     }
@@ -1677,7 +1677,7 @@ int NB_EFF_DIRECTOR::GroupClear(const void* key, int group, int stop) {
 }
 
 // 0x80232E48: ends all effects.
-void NB_EFF_DIRECTOR::fn_80232E48() {
+void NB_EFF_DIRECTOR::KillAll() {
     Emitter* emitter = GetFirstEmitter();
     while (emitter != 0) {
         Emitter* next = static_cast<Emitter*>(emitter->mNext);
@@ -1690,7 +1690,7 @@ void NB_EFF_DIRECTOR::fn_80232E48() {
 }
 
 // 0x80232ED4
-void NB_EFF_DIRECTOR::fn_80232ED4(int arg1) {
+void NB_EFF_DIRECTOR::KillKind(int arg1) {
     Emitter* emitter = GetFirstEmitter();
     while (emitter != 0) {
         Emitter* next = static_cast<Emitter*>(emitter->mNext);
@@ -1707,7 +1707,7 @@ void NB_EFF_DIRECTOR::fn_80232ED4(int arg1) {
 }
 
 // 0x80232F84
-void NB_EFF_DIRECTOR::fn_80232F84(int arg1) {
+void NB_EFF_DIRECTOR::StepKind(int arg1) {
     Emitter* emitter = GetFirstEmitter();
     while (emitter != 0) {
         Emitter* next = static_cast<Emitter*>(emitter->mNext);
@@ -1921,7 +1921,7 @@ void CalcCurveSize(Vector3* size, NB_PTCL* particle, int index, const Emitter* e
 }
 
 // 0x80233810: first value of NB_PTCL::mOrbitRotation
-void fn_80233810(Vector3* value, NB_PTCL* particle, int index, const Emitter* emitter) {
+void CalcCurveOrbitRotation(Vector3* value, NB_PTCL* particle, int index, const Emitter* emitter) {
     const EffectSub* sub = emitter->mSub;
     const EffectParam* param = emitter->mParam;
     if (HasCurve(sub, index, CURVE_FLAG_80)) {
@@ -2042,7 +2042,7 @@ void CalcCurveColor(Color* color, NB_PTCL* particle, int index, const Emitter* e
 }
 
 // 0x80233D74: rolls the random part of all values. It is around 1 where it is a factor.
-void fn_80233D74(NB_PTCL* particle, const EffectParam* param) {
+void InitRandom(NB_PTCL* particle, const EffectParam* param) {
     float base = (param->mVelocityMul & 1) != 0 ? 1.0f : 0.0f;
     particle->mRandomVelocity.x = base + Random(param->mVelocityRandom.x);
     particle->mRandomVelocity.y = base + Random(param->mVelocityRandom.y);
@@ -2083,7 +2083,7 @@ unsigned int GetEffectId() {
 }
 
 // 0x802346BC: is there an effect with the given upper half of Emitter::mInfoId.
-int NB_EFF_DIRECTOR::fn_802346BC(unsigned int id) const {
+int NB_EFF_DIRECTOR::HasEffect(unsigned int id) const {
     for (const Emitter* emitter = GetFirstEmitter(); emitter != 0;
          emitter = static_cast<const Emitter*>(emitter->mNext)) {
         if ((emitter->mInfoId & 0xFFFF0000) == id) {

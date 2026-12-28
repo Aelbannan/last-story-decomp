@@ -66,7 +66,7 @@ public:
         }
         return result;
     }
-    void fn_8011BE54();        // clears the tables from +0x140
+    void ClearScriptData();  // 0x8011BE54, name descriptive: clears the tables from +0x140
     void ClearAction(int clearGimmick);  // 0x8011BEB8, name descriptive: no action and no destination; clearGimmick also drops the gimmick
     atn::Vector3 GetTargetPosition(int kind) const;  // 0x8011BF3C, name descriptive: position of the gimmick or the target, (0, 0, 0) without one
     void Clear();  // 0x8011BF94, name descriptive: drops everything
@@ -74,25 +74,25 @@ public:
 
     // Starts an action: the first one is common to all, the others are the commands of the AI script (0x8001AEDC).
     void StartAction(CharaTask* chara, int action);  // 0x8011C074, name descriptive
-    void fn_8011C2D4(CharaTask* chara, int time);                  // action 0
+    void StartWait(CharaTask* chara, int time);                    // 0x8011C2D4, name descriptive: action 0
     void StartMoveToMovePoint(CharaTask* chara, int no);           // 0x8011C314, name descriptive: action 1, goes to a point of GameScene::mMovePointList
-    void fn_8011C378(CharaTask* chara, int no);                    // action 2, goes to a point of GameScene::mHidePointList
+    void StartMoveToHidePoint(CharaTask* chara, int no);           // 0x8011C378, name descriptive: action 2, goes to a point of GameScene::mHidePointList
     void StartMoveToChara(CharaTask* chara, CharaTask* target, float distance);  // 0x8011C3F4, name descriptive: action 3, goes to a character
-    void fn_8011C46C(CharaTask* chara, int time);                  // action 4
-    void fn_8011C4AC(CharaTask* chara);                            // action 5, or 7 with skill pack 3
-    void fn_8011C610(CharaTask* chara, int count);                 // action 6
+    void StartBattleMove(CharaTask* chara, int time);              // 0x8011C46C, name descriptive: action 4
+    void StartMeleeAttack(CharaTask* chara);                       // 0x8011C4AC, name descriptive: action 5, or 7 with skill pack 3
+    void StartRangedAttack(CharaTask* chara, int count);           // 0x8011C610, name descriptive: action 6
     void StartUseSkillPack(CharaTask* chara, unsigned int no, CharaTask* target);  // 0x8011C650, name descriptive: action 7, uses a skill pack
-    void fn_8011C6C4(CharaTask* chara, int pointId, float distance);  // action 8, a point of GameScene::mWarpPointList
-    void fn_8011C7C0(CharaTask* chara, CharaTask* target, float distance);  // action 9
-    void fn_8011C850(CharaTask* chara);                            // action 15, about the nearest SkillEffect
-    void fn_8011C8E4(CharaTask* chara);                            // action 10
-    void fn_8011C8EC(CharaTask* chara, int warpPointId);           // action 11
-    void fn_8011C92C(CharaTask* chara, int warpPointId, float distance);  // action 12
-    void fn_8011C97C(CharaTask* chara, CharaTask* target, float distance);  // action 13, goes to a character
-    void fn_8011C9F8(CharaTask* chara);                            // action 14
-    void fn_8011CA00(CharaTask* chara);                            // action 16
-    void fn_8011CA08(CharaTask* chara, CharaTask* target, float distance);  // action 17
-    void fn_8011CA5C(CharaTask* chara, CharaTask* target, float distance, float rotationY);  // action 18
+    void StartGuardPoint(CharaTask* chara, int pointId, float distance);  // 0x8011C6C4, name descriptive: action 8, a point of GameScene::mWarpPointList
+    void StartGuardChara(CharaTask* chara, CharaTask* target, float distance);  // 0x8011C7C0, name descriptive: action 9
+    void StartGuardHealCircle(CharaTask* chara);                   // 0x8011C850, name descriptive: action 15, about the nearest SkillEffect
+    void StartDive(CharaTask* chara);                              // 0x8011C8E4, name descriptive: action 10
+    void StartWarp(CharaTask* chara, int warpPointId);             // 0x8011C8EC, name descriptive: action 11
+    void StartMoveToWarpPoint(CharaTask* chara, int warpPointId, float distance);  // 0x8011C92C, name descriptive: action 12
+    void StartTrackChara(CharaTask* chara, CharaTask* target, float distance);  // 0x8011C97C, name descriptive: action 13, goes to a character
+    void StartMoveToHealCircle(CharaTask* chara);                  // 0x8011C9F8, name descriptive: action 14
+    void StartMoveToBaseArea(CharaTask* chara);                    // 0x8011CA00, name descriptive: action 16
+    void StartGuardStance(CharaTask* chara, CharaTask* target, float distance);  // 0x8011CA08, name descriptive: action 17
+    void StartMoveToCharaRot(CharaTask* chara, CharaTask* target, float distance, float rotationY);  // 0x8011CA5C, name descriptive: action 18
     void StartReturnToSetPoint(CharaTask* chara, float distance);  // 0x8011CAE4, name descriptive: action 19, back to the start point
     void StartMotion(CharaTask* chara, int motion, int loop);      // 0x8011CC30, name descriptive: action 20, one motion
     void StartMotion(CharaTask* chara, int motion0, int motion1, int loop);            // 0x8011CCA0, name descriptive: action 21, two motions

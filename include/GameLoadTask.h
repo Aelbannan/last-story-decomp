@@ -32,9 +32,9 @@ public:
     virtual void LoopExecute();  // slot 2, 0x803B2A68
     virtual void Draw();         // slot 3, 0x803B30D8
 
-    void fn_803B2FBC(int slot);  // 0x803B2FBC: makes the GameSaveData from the file that has been read
-    void fn_803B3270(int slot);  // 0x803B3270: reads the file of a slot
-    void fn_803B3310(int slot);  // 0x803B3310: deletes a slot
+    void MakeSaveData(int slot);  // 0x803B2FBC, name descriptive: makes the GameSaveData from the file that has been read
+    void StartLoad(int slot);    // 0x803B3270, name descriptive: reads the file of a slot
+    void DeleteSlot(int slot);   // 0x803B3310, name descriptive: deletes a slot
 
     static GameSaveData* saveData_;  // 0x8087F460, save data for the next GameTask; the name is in LastWorld_tools.rso
 

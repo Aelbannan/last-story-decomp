@@ -51,8 +51,8 @@ public:
 
     // Camera, scene and render settings of one map, sizeof 0x6B4. The constructor 0x8052ACDC is made by the compiler.
     struct Unk468 {
-        void fn_8052E1A4();  // saves the current settings
-        void fn_8052FA48();  // sets the saved ones
+        void Save();         // 0x8052E1A4, name descriptive: saves the current settings
+        void Apply();        // 0x8052FA48, name descriptive: sets the saved ones
 
         atn::Camera mCamera;                       // +0x000
         atn::Light mLight;                         // +0x1F4
@@ -93,13 +93,13 @@ public:
     void UpdateCamera();  // 0x8052D46C, name descriptive: moves the camera
     void ChangePage(int page);  // 0x8052DEF0, name descriptive: changes the current page
     void ResetPage();  // 0x80530178, name descriptive: back to the first page
-    void fn_80530330(atn::Vector3 posOfs, atn::Vector3 targetOfs);  // sets mNextCameraPosOfs and mNextCameraTargetOfs at once
+    void SetCameraOfs(atn::Vector3 posOfs, atn::Vector3 targetOfs);  // 0x80530330, name descriptive: sets mNextCameraPosOfs and mNextCameraTargetOfs at once
     const Member& GetMemberByType(int playerType) const;  // 0x80530388, name descriptive
-    void fn_805303D4();  // reads mCampConfigFile
-    void fn_805305D4();  // reads mCampFontConfFile
-    void fn_80530CD4(int frame);  // starts the fade mFadeColor
-    void fn_80530D34(int frame);  // the other way
-    void fn_80530D8C(int no, atn::ModelBase* model);
+    void ParseCampConfig();  // 0x805303D4, name descriptive: reads mCampConfigFile
+    void ParseCampFontConf();  // 0x805305D4, name descriptive: reads mCampFontConfFile
+    void StartFadeOut(int frame);  // 0x80530CD4, name descriptive: starts the fade mFadeColor
+    void StartFadeIn(int frame);  // 0x80530D34, name descriptive: the other way
+    void ResetModelMaterialSet(int no, atn::ModelBase* model);  // 0x80530D8C, name descriptive
     void RefreshPages();  // 0x80530DB8, name descriptive: sets the texts and the layouts of all pages again
 
     static NewCampTask* SetTask(atn::Task* parent);  // 0x8052A88C
@@ -107,8 +107,8 @@ public:
     // Inlined in 0x8051D868; the names are descriptive.
     void SetNextCameraPosOfs(atn::Vector3 value) { mNextCameraPosOfs = value; }
     void SetNextCameraTargetOfs(atn::Vector3 value) { mNextCameraTargetOfs = value; }
-    bool fn_8052DED8() const { return mIsCameraMove != 1; }  // 0x8052DED8
-    Unk468 fn_805134F8() { return mMenuSettings; }            // 0x805134F8, weak
+    bool IsCameraStopped() const { return mIsCameraMove != 1; }  // 0x8052DED8, name descriptive
+    Unk468 GetMenuSettings() { return mMenuSettings; }  // 0x805134F8, name descriptive, weak
     // Weak functions, the names are descriptive.
     int GetMemberNum() const { return mMembers.size(); }           // 0x801DA2F0
     Member& GetMember(int index) { return mMembers[index]; }       // 0x801DA2F8
@@ -117,7 +117,7 @@ public:
     int mIsOpen;                      // +0x5C, 0x8052A928: the menu is open
     int mQueryStep;                   // +0x60, 0x8052A934: step of Query
     atn::FadeColor* mFadeColor;       // +0x64, 0x8052AC78: atn::FadeColor of the menu
-    int mIsFadeOut;                   // +0x68, 1 after fn_80530CD4, 0 after fn_80530D34
+    int mIsFadeOut;                   // +0x68, 1 after StartFadeOut, 0 after StartFadeIn
     atn::Camera mCamera;              // +0x6C, camera of the menu
     atn::Camera mFirstCamera;         // +0x260, the one of the first position
     atn::XSCAObject* mCameraAnime;      // +0x454, camera animation that runs

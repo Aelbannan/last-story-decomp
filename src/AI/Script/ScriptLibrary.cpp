@@ -226,14 +226,14 @@ void StartScriptAction(int command, ScriptArg a, ScriptArg b, ScriptArg c, Scrip
             if (status->FindBuffSP(26) != 0) {
                 time = MAX((int)(1.5f * time), 60);
             }
-            data->fn_8011C2D4(self, time);
+            data->StartWait(self, time);
             break;
         }
         case 1:
             data->StartMoveToMovePoint(self, a.GetInt());
             break;
         case 2:
-            data->fn_8011C378(self, a.GetInt());
+            data->StartMoveToHidePoint(self, a.GetInt());
             break;
         case 3:
             data->StartMoveToChara(self, a.GetChara(), b.GetFloat());
@@ -252,47 +252,47 @@ void StartScriptAction(int command, ScriptArg a, ScriptArg b, ScriptArg c, Scrip
             if (self->mStatus.FindBuffSP(26) != 0) {
                 time = MAX((int)(1.5f * time), 60);
             }
-            data->fn_8011C46C(self, time);
+            data->StartBattleMove(self, time);
             break;
         }
         case 5:
-            data->fn_8011C4AC(self);
+            data->StartMeleeAttack(self);
             break;
         case 6:
-            data->fn_8011C610(self, a.GetInt());
+            data->StartRangedAttack(self, a.GetInt());
             break;
         case 7:
             data->StartUseSkillPack(self, a.GetInt(), b.GetChara());
             break;
         case 8:
-            data->fn_8011C6C4(self, a.GetInt(), b.GetFloat());
+            data->StartGuardPoint(self, a.GetInt(), b.GetFloat());
             break;
         case 9:
-            data->fn_8011C7C0(self, a.GetChara(), b.GetFloat());
+            data->StartGuardChara(self, a.GetChara(), b.GetFloat());
             break;
         case 15:
-            data->fn_8011C850(self);
+            data->StartGuardHealCircle(self);
             break;
         case 10:
-            data->fn_8011C8E4(self);
+            data->StartDive(self);
             break;
         case 11:
-            data->fn_8011C8EC(self, a.GetInt());
+            data->StartWarp(self, a.GetInt());
             break;
         case 12:
-            data->fn_8011C92C(self, a.GetInt(), b.GetFloat());
+            data->StartMoveToWarpPoint(self, a.GetInt(), b.GetFloat());
             break;
         case 13:
-            data->fn_8011C97C(self, a.GetChara(), b.GetFloat());
+            data->StartTrackChara(self, a.GetChara(), b.GetFloat());
             break;
         case 14:
-            data->fn_8011C9F8(self);
+            data->StartMoveToHealCircle(self);
             break;
         case 16:
-            data->fn_8011CA00(self);
+            data->StartMoveToBaseArea(self);
             break;
         case 17:
-            data->fn_8011CA08(self, BattleTask::instance_->fn_8010C948(self), a.GetFloat());
+            data->StartGuardStance(self, BattleTask::instance_->GetHelpTarget(self), a.GetFloat());
             break;
         case 20:
             data->StartMotion(self, db::GetMotionIdFromMotionName(a.GetText()), b.GetInt());
@@ -312,7 +312,7 @@ void StartScriptAction(int command, ScriptArg a, ScriptArg b, ScriptArg c, Scrip
         }
         case 18:
             distance = b.GetFloat();
-            data->fn_8011CA5C(self, a.GetChara(), distance, atn::math::DegreeToRadian(c.GetFloat()));
+            data->StartMoveToCharaRot(self, a.GetChara(), distance, atn::math::DegreeToRadian(c.GetFloat()));
             break;
         case 19:
             data->StartReturnToSetPoint(self, a.GetFloat());
@@ -439,7 +439,7 @@ int HasEnoughMp(const CharaTask* chara, int slot) {
     return result;
 }
 
-int fn_8001BC80(const CharaTask* chara, int slot) {
+int IsCharaInSkillEffect(const CharaTask* chara, int slot) {
     int result = 0;
     if (chara != 0) {
         result = chara->IsInSkillEffect(slot);
@@ -500,7 +500,7 @@ int IsNotFrozen(const CharaTask* chara) {
     return result;
 }
 
-int fn_8001BEB0(const CharaTask* chara) {
+int IsCharaHiding(const CharaTask* chara) {
     int result = 0;
     if (chara != 0) {
         result = chara->mHide;
@@ -523,7 +523,7 @@ int fn_8001BF44(const CharaTask* chara, const CharaTask* other) { return 0; }
 
 int IsCharaOutOfAiArea(const CharaTask* chara) { return gAIManager->IsOutOfAiArea(chara); }
 
-int fn_8001BF58(const CharaTask* chara) { return gAIManager->fn_80018BAC(chara); }
+int HasCharaNoSkillEffect(const CharaTask* chara) { return gAIManager->HasNoSkillEffect(chara); }
 
 int CountSkillEffects(const CharaTask* chara) {
     int num = 0;
@@ -544,7 +544,7 @@ int fn_8001C01C(const CharaTask* chara) {
     return result;
 }
 
-int fn_8001C038(const CharaTask* chara) {
+int IsPlayerAttractHate(const CharaTask* chara) {
     int result = 0;
     PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetCharaTop() : 0;
     if (player != 0) {

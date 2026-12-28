@@ -770,7 +770,7 @@ void NewCampPartsOption::EnterPage() {
 
 inline void NewCampPartsOption::UpdateDefault() {
     if (gMenuCommonTask->mQuestionCursor == 0) {
-        SetConfig::instance_->fn_8057EF44();
+        SetConfig::instance_->SetDefault();
         LoadSettings();
         ReadCommandNames();
         PlaySystemSe(1);

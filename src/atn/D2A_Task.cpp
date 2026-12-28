@@ -54,7 +54,7 @@ bool D2A_Task::Query() {
         if (mHandle.GetBuffer() != 0) {
             mLoaded = 1;
             ReadLayout(mHandle.GetBuffer(), mHandle.GetSize(), &mData, &D2A_Manager::instance_->mTexts, 1);
-            mData.fn_801EFB00();
+            mData.CalcLastFrame();
             mHandle.Release();
             if (mNoWait != 0) {
                 mState = 3;
@@ -67,7 +67,7 @@ bool D2A_Task::Query() {
         }
         break;
     case 2:
-        if (mData.fn_801EF9B4() != 0) {
+        if (mData.IsLoading() != 0) {
             break;
         }
         mState = 3;
@@ -145,7 +145,7 @@ void D2A_Task::Draw() {
         }
         if (mLoaded != 0) {
             mData.mFrame = mTimer;
-            mData.mVars.fn_801FEF40(mTimer);
+            mData.mVars.Update(mTimer);
             mData.Update();
         }
         mData.Draw();
@@ -159,7 +159,7 @@ void D2A_Task::Draw() {
 void D2A_Task::UpdateParts() {
     if (mLoaded != 0) {
         mData.mFrame = mTimer;
-        mData.mVars.fn_801FEF40(mTimer);
+        mData.mVars.Update(mTimer);
         mData.Update();
     }
 }

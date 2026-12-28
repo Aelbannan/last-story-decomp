@@ -305,8 +305,8 @@ static atn::Vector3 TurnDirection(const atn::Vector3& a, const atn::Vector3& b, 
 void Manager::SceneBackup::Get(atn::Scene* scene) {
     mFog = scene->GetFog();
     mAmbient = scene->GetAmbientLight();
-    mSurround = scene->fn_801856AC();
-    mEffectColor = scene->fn_8047C778();
+    mSurround = scene->GetLightSurround();
+    mEffectColor = scene->GetEffectColor();
     mGodRay = scene->GetGodRay();
     mShadow = scene->GetShadow();
     mColorMatrix = scene->GetColorMatrix();
@@ -318,8 +318,8 @@ void Manager::SceneBackup::Get(atn::Scene* scene) {
 void Manager::SceneBackup::Set(atn::Scene* scene) {
     scene->GetFog() = mFog;
     scene->GetAmbientLight() = mAmbient;
-    scene->fn_801856AC() = mSurround;
-    scene->fn_8047C778() = mEffectColor;
+    scene->GetLightSurround() = mSurround;
+    scene->GetEffectColor() = mEffectColor;
     scene->GetGodRay() = mGodRay;
     scene->GetShadow() = mShadow;
     scene->GetColorMatrix() = mColorMatrix;
@@ -331,8 +331,8 @@ void Manager::SceneBackup::Set(atn::Scene* scene) {
 void Manager::SceneBackup::SetLerp(atn::Scene* scene, float rate) {
     scene->GetFog() = mFog;
     scene->GetAmbientLight() = atn::Lerp(mAmbient, scene->GetAmbientLight(), rate);
-    scene->fn_801856AC() = atn::Lerp(mSurround, scene->fn_801856AC(), rate);
-    scene->fn_8047C778() = atn::Lerp(mEffectColor, scene->fn_8047C778(), rate);
+    scene->GetLightSurround() = atn::Lerp(mSurround, scene->GetLightSurround(), rate);
+    scene->GetEffectColor() = atn::Lerp(mEffectColor, scene->GetEffectColor(), rate);
     scene->GetGodRay().mColor = atn::Lerp(mGodRay.mColor, scene->GetGodRay().mColor, rate);
     scene->GetGodRay().mPosition = atn::Lerp(mGodRay.mPosition, scene->GetGodRay().mPosition, rate);
     scene->GetGodRay().mRadialScale = atn::Lerp(mGodRay.mRadialScale, scene->GetGodRay().mRadialScale, rate);
@@ -374,7 +374,7 @@ Manager::Manager(atn::Task* parent)
     mBlackMask->SetTaskPause(1);
     mStartFlash = atn::D2A_Task::SetTask(this, "/event2/d2anime/ui_event_start_flash.d2a", 0);
     mStartFlash->SetTaskPause(1);
-    mFadeColor = atn::FadeColor::fn_8006A250(this, 0, 0, 0);
+    mFadeColor = atn::FadeColor::SetTask(this, 0, 0, 0);
     mFadeColor->SetTaskPause(1);
     mFadeCaptureState = 0;
     mFadeCaptureFrames = 0;
@@ -471,7 +471,7 @@ void Manager::StartPreloadVoice() {
             return;
         }
         if (GameVoice::instance_ != 0) {
-            GameVoice::instance_->fn_803EB4A8(0, 0);
+            GameVoice::instance_->CancelVoices(0, 0);
         }
         mVoiceIndex = -1;
         if (mVoiceActions.size() != 0) {
@@ -484,7 +484,7 @@ void Manager::StartPreloadVoice() {
 void Manager::EndPreloadVoice() {
     mVoiceIndex = -1;
     if (GameVoice::instance_ != 0) {
-        GameVoice::instance_->fn_803EB4A8(0, 1);
+        GameVoice::instance_->CancelVoices(0, 1);
     }
     mPreloadsVoice = 0;
 }
@@ -574,9 +574,9 @@ int Manager::Play(int id, atn::Vector3 position, float rotation, int notifyFlag)
             if (SkillEffectManager::instance_ != 0) {
                 SkillEffectManager::instance_->FinishAll(0);
             }
-            atn::EffectManager::instance_->fn_8023A60C(0);
-            atn::EffectManager::instance_->fn_8023A60C(3);
-            atn::EffectManager::instance_->fn_8023A60C(5);
+            atn::EffectManager::instance_->KillKind(0);
+            atn::EffectManager::instance_->KillKind(3);
+            atn::EffectManager::instance_->KillKind(5);
         }
         PrepareSound(id);
         for (int i = 0; i < (int)sequence->mCuts.size(); i++) {
@@ -759,7 +759,7 @@ void Manager::UpdateFadeCapture() {
         fade->mLayer = 18;
         fade->mDuration = mFadeCaptureFrames;
         fade->mStep = 1;
-        fade->fn_8006A900();
+        fade->Capture();
         mFadeCaptureState = 2;
     } else if (mFadeCaptureState == 3) {
         fade->MeltTask();
@@ -769,7 +769,7 @@ void Manager::UpdateFadeCapture() {
         mFadeCaptureState = 4;
     } else if (mFadeCaptureState == 4) {
         fade->mStep = (int)(0.2f + GetFrameStep());
-        if (fade->fn_8006A204()) {
+        if (fade->IsEnd()) {
             fade->mStep = 1;
             fade->mActive = 0;
             mFadeCaptureState = 0;
@@ -859,7 +859,7 @@ void Manager::StartSkip() {
     }
     atn::SoundManager::instance_->ForEachPlayerSound(boost::bind(StopSoundHandle, _1, 10), 2);
     if (GameVoice::instance_ != 0) {
-        GameVoice::instance_->fn_803EB4A8(1, 0);
+        GameVoice::instance_->CancelVoices(1, 0);
     }
 }
 
@@ -1080,7 +1080,7 @@ void Manager::CreateMap(Sequence* sequence, unsigned int flags) {
         if (Inventory::instance_ == 0) {
             Inventory::Initialize();
         }
-        PlayerManager::instance_->fn_80549F18(type);
+        PlayerManager::instance_->CreatePlayer(type);
         CreateChara(0, 1, atn::constant::VEC3_ZERO, 0.0f);
     }
     if (flags & 0x1000) {
@@ -1460,8 +1460,8 @@ void Manager::RestoreSounds(int changeBgm) {
         atn::SoundManager::instance_->StopCategory(3, 60, 0);
     }
     if (EnvSeManager::instance_ != 0) {
-        EnvSeManager::instance_->fn_80360780(1, 4, 60);
-        EnvSeManager::instance_->fn_803606CC(1, 4, 60);
+        EnvSeManager::instance_->SetMusicStopFlags(1, 4, 60);
+        EnvSeManager::instance_->SetSoundStopFlags(1, 4, 60);
     }
     if (ColliAttrManager::instance_ != 0 && ColliAttrManager::instance_->mEnableSe == 0) {
         ColliAttrManager::instance_->mEnableSe = 1;
@@ -1934,13 +1934,13 @@ void Manager::PauseSounds(Sequence* sequence, const char* name, float volume, in
     }
     if ((flags & 2) == 0 && envSe != 0) {
         if (EnvSeManager::instance_ != 0) {
-            EnvSeManager::instance_->fn_80360780(0, 4, frame);
+            EnvSeManager::instance_->SetMusicStopFlags(0, 4, frame);
         }
         flags |= 2;
     }
     if ((flags & 4) == 0 && envSe2 != 0) {
         if (EnvSeManager::instance_ != 0) {
-            EnvSeManager::instance_->fn_803606CC(0, 4, frame);
+            EnvSeManager::instance_->SetSoundStopFlags(0, 4, frame);
         }
         flags |= 4;
     }
@@ -1999,10 +1999,10 @@ void Manager::ResumeSounds(Sequence* sequence, int frame) {
         GameBgm::instance_->SetPause(0, 4, frame);
     }
     if ((flags & 2) != 0 && EnvSeManager::instance_ != 0) {
-        EnvSeManager::instance_->fn_80360780(1, 4, frame);
+        EnvSeManager::instance_->SetMusicStopFlags(1, 4, frame);
     }
     if ((flags & 4) != 0 && EnvSeManager::instance_ != 0) {
-        EnvSeManager::instance_->fn_803606CC(1, 4, frame);
+        EnvSeManager::instance_->SetSoundStopFlags(1, 4, frame);
     }
     if ((flags & 8) != 0) {
         if (ColliAttrManager::instance_ != 0) {
@@ -2184,7 +2184,7 @@ void Manager::CreateVoiceList(const Sequence* sequence) {
 void Manager::CancelPreloadedVoice() {
     mVoiceIndex = -1;
     if (GameVoice::instance_ != 0) {
-        GameVoice::instance_->fn_803EB4A8(0, 1);
+        GameVoice::instance_->CancelVoices(0, 1);
     }
 }
 
@@ -2194,7 +2194,7 @@ void Manager::PreloadNextVoice(Action* action, int now) {
         return;
     }
     if (GameVoice::instance_ != 0 &&
-        (GameVoice::instance_->fn_803EB338() != 0 || GameVoice::instance_->fn_803EBA54() == 0)) {
+        (GameVoice::instance_->HasPreparedVoice() != 0 || GameVoice::instance_->HasFreeVoice() == 0)) {
         return;
     }
     if (mSequence == 0) {
@@ -2227,8 +2227,8 @@ void Manager::PreloadNextVoice(Action* action, int now) {
         int id = next->GetParamInt(0);
         StringData* name = next->fn_805381E0()->mSounds.Find(id);
         if (name != 0 && CanPlaySound(name->GetName().c_str(), 8, 0) != 0 && GameVoice::instance_ != 0 &&
-            GameVoice::instance_->fn_803EB338() == 0 &&
-            GameVoice::instance_->fn_803EB038(name->GetName().c_str(), 0) != 0) {
+            GameVoice::instance_->HasPreparedVoice() == 0 &&
+            GameVoice::instance_->PrepareVoice(name->GetName().c_str(), 0) != 0) {
             mVoiceIndex++;
             if (mPreloadsVoice == 0) {
                 mPreloadsVoice = 1;

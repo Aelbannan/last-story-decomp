@@ -86,7 +86,7 @@ public:
     void CreateCharas(NewCampTask::Member* chara);           // 0x801CE148, name descriptive: creates the characters
     int IsLoadingEquip();                                     // 0x801CE4CC, name descriptive: does the character still load its equipment
     void DeleteCharas();                                      // 0x801CE518, name descriptive: deletes the characters
-    void fn_801CE5B0(int kind, int isMove);                   // 0x801CE5B0: changes mBoardKind
+    void ChangeBoardKind(int kind, int isMove);               // 0x801CE5B0, name descriptive: changes mBoardKind
     CostumeEditChara* GetEditChara();                         // 0x801CF334, name descriptive: the one that belongs to mMember
 
     // The armor of the character that belongs to mMember, by EquipParam::mCategory.

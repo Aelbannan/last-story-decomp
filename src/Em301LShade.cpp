@@ -107,7 +107,7 @@ inline void Em301LShade::MoveWait() {
     float speed = 0.0f;
     float rate = 1.0f;
     if (mCtrlMode == 6) {
-        fn_8013A258();
+        UpdateProgramControl();
         return;
     }
     fn_8013CB68(speed, rotation, mMoveSpeed * rate, 0);
@@ -428,7 +428,7 @@ void Em301LShade::LoopExecute() {
             mRotation.y = direction.y;
         }
     }
-    fn_8014C540();
+    UpdateStatus();
     Update();
     BattleTask::HateStruct* hate = BattleTask::instance_->GetHateStruct(this);
     for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
@@ -508,8 +508,8 @@ void Em301LShade::Damaged(AttackInfo& info, int a) {
             }
         }
     }
-    if (isHit == 0 && info.mAttacker != 0 && info.mSkill->mType == 0 && info.mAttacker->fn_8014FCC4()) {
-        unsigned int attribute = info.mAttacker->fn_801799BC();
+    if (isHit == 0 && info.mAttacker != 0 && info.mSkill->mType == 0 && info.mAttacker->HasSwordArms()) {
+        unsigned int attribute = info.mAttacker->GetBufferedSkillFlags();
         if ((attribute & 0x20) == 0x20 || (attribute & 0x40) == 0x40 || (attribute & 0x200) == 0x200 ||
             (attribute & 0x400) == 0x400) {
             isHit = 1;
@@ -782,7 +782,7 @@ int Em301LShade::UpdateHiddenWait() {
             player->mAIData.mTarget = 0;
             player->mAIData.mPrevTarget = 0;
             BattleTask::instance_->UpdateTarget(player);
-            if (fn_8021A888(player->mSkill)) {
+            if (IsAttackMagic(player->mSkill)) {
                 player->ChangeChantSkill(player->mSkill, player->mAIData.mTarget);
             }
         }
@@ -895,7 +895,7 @@ void Em301LShade::UpdateAbsorb() {
             result.mAmount = damage;
             chara->mStatus.ApplyDamage(damage, 0, 0);
             BattleTask::Order()->PopupDamage(result, chara->GetChantCountPos(), this, chara, 0, 0);
-            BattleTask::instance_->fn_80107850(&chara->mModel);
+            BattleTask::instance_->StopBetrayEfp(&chara->mModel);
             atn::Vector3 direction;
             direction = atn::GetRotationFromDirection(chara->mRotation) * -1.0f;
             direction.y = 0.0f;
@@ -990,7 +990,7 @@ void Em301LShade::ControlDead() {
         mUnk12A4_02 = 1;
         mColliCapsule.ClearFlags(1);
         GameTask::instance_->SetGlobalFlag(208, 0, 0);
-        fn_800EE360();
+        NotifyDefeat();
         mDeadDone = 1;
         Deactivate();
         GameCamera& camera = GameTask::instance_->mCamera;
@@ -1028,9 +1028,9 @@ void Em301LShade::StartDeath() {
     mActionTimer = 0;
     mHitId = BattleTask::instance_->GetHitId();
     ClearConditionEffect();
-    fn_80178A6C();
-    fn_8015495C(0, 1, 1, 1);
-    fn_8016DA4C();
+    ClearBufferedSkills();
+    ClearAiAction(0, 1, 1, 1);
+    ClearChant();
     mActionMode = 2;
     SetControlMode(3);
     mModel.ClearMotion(0, 0.0f);
@@ -1074,7 +1074,7 @@ void Em301LShade::ChangeFriendsToShades(int a) {
             if (db::GetPlayerTypeFromCharaId(chara->mCharaId) == 2) {
                 if ((chara->mStatus.mCondition & 0x40) != 0x40 && (chara->mStatus.mCondition & 0x100) != 0x100) {
                     chara->mStatus.SetCondition(0x100, 0);
-                    chara->fn_80166D3C(1);
+                    chara->StartBetray(1);
                     result = 1;
                 }
                 break;
@@ -1098,7 +1098,7 @@ void Em301LShade::ChangeFriendsToShades(int a) {
             if (charas.size() != 0) {
                 int index = rand() % charas.size();
                 charas[index]->mStatus.SetCondition(0x100, 0);
-                charas[index]->fn_80166D3C(1);
+                charas[index]->StartBetray(1);
                 charas.erase(charas.begin() + index);
                 result = 1;
             }
@@ -1167,8 +1167,8 @@ void Em301LShade::ReviveReinforcements(int phase) {
         }
         const gs::WarpPoint* point = points[i];
         CharaTask* chara = charas[i];
-        BattleTask::instance_->fn_80107850(&chara->mModel);
-        BattleTask::instance_->fn_801077A8(&chara->mModel, &chara->mModel);
+        BattleTask::instance_->StopBetrayEfp(&chara->mModel);
+        BattleTask::instance_->PlayBetrayEfp(&chara->mModel, &chara->mModel);
         atn::eff::nbEffGroup(chara, 1000);
         atn::EffectManager::instance_->PlayEfp(mSk006cEfp, &chara->mModel, 1.0f);
         chara->mDeadDone = 0;
@@ -1177,7 +1177,7 @@ void Em301LShade::ReviveReinforcements(int phase) {
         chara->mStatus.ResetHpMp();
         chara->mActionMode = 0;
         chara->mAIData.mBattleMode = 1;
-        chara->fn_8015495C(0, 1, 1, 1);
+        chara->ClearAiAction(0, 1, 1, 1);
         chara->mPosition = point->mPosition;
         chara->mRotation = atn::Vector3(0.0f, point->mRotationY, 0.0f);
         chara->Update();

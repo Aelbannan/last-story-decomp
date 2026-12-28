@@ -484,9 +484,9 @@ void TextColorCallback(atn::D2A_Common* part, atn::Color* color, atn::Color* opt
     atn::D2A_Manager* manager = atn::D2A_Manager::instance_;
     if (manager != 0 && gMenuCommonTask != 0) {
         if (manager->mDrawInstance != 0) {
-            gMenuCommonTask->fn_804A71F0(manager->mDrawInstance, part, color, optColor);
+            gMenuCommonTask->ColorInstanceText(manager->mDrawInstance, part, color, optColor);
         } else if (manager->mDrawTask != 0) {
-            gMenuCommonTask->fn_804A660C(manager->mDrawTask, part, color, optColor);
+            gMenuCommonTask->ColorTaskText(manager->mDrawTask, part, color, optColor);
         }
     }
 }
@@ -502,7 +502,7 @@ void TextureColorCallback(atn::D2A_Common* part, atn::Color* color, atn::Color* 
 void NewCampPartsBase::ResetMaterialSet() {
     for (int i = 0; i < mPartNum; i++) {
         if (mParts[i].GetModel() != 0) {
-            mCampTask->fn_80530D8C(0, mParts[i].GetModel());
+            mCampTask->ResetModelMaterialSet(0, mParts[i].GetModel());
         }
     }
 }

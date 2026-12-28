@@ -40,7 +40,7 @@ public:
 
     float GetExplodeRadius() const;                                            // 0x803FB830
     void Explode(const atn::Vector3& pos, CharaTask* attacker, int ignoreTargetType);  // 0x803FB870, name descriptive
-    void fn_803FBC34(const atn::Vector3& pos);                                 // 0x803FBC34
+    void TriggerExplosion(const atn::Vector3& pos);  // 0x803FBC34, name descriptive
 
     void SetUserPlayerId(int a) { mUserPlayerId = a; }  // inlined in 0x80151448, weak at 0x803FAE84, the name is descriptive
 

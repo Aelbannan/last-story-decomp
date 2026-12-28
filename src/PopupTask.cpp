@@ -792,7 +792,7 @@ void PopupTask::AddPopup(int type, const wchar_t* text, const atn::Vector3& posi
             break;
         }
         }
-        if (attacker != 0 && combo > 1 && !attacker->fn_8017A450()) {
+        if (attacker != 0 && combo > 1 && !attacker->GetHitIndex()) {
             param.mCombo = TakeComboLayout(target, combo);
             if (param.mCombo != 0) {
                 param.mComboNum = combo;

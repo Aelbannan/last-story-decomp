@@ -31,7 +31,7 @@ public:
     virtual void UpdateDamageSphere();                    // slot 19 0x8032268C
 
     void SelectTarget();                      // 0x8031FAA4, name descriptive: looks for a target
-    void fn_8031FD34(AttackInfo& info);       // 0x8031FD34: called by Damaged
+    void ReactToDamage(AttackInfo& info);     // 0x8031FD34, name descriptive: called by Damaged
     void UpdateAction();                      // 0x8031FE4C, name descriptive: per-frame part of mActionMode
     void UpdateMove();                        // 0x803202E0, name descriptive: moves the character
     void TurnAndMove(float speed, const atn::Vector3& direction, float moveSpeed, int a);  // 0x803209E0, name descriptive

@@ -160,7 +160,7 @@ void ArenaTask::Draw() {
     }
 }
 
-void ArenaTask::fn_80043A24() {
+void ArenaTask::InitMembers() {
     mScene = GameTask::instance_ != 0 ? GameTask::instance_->GetScene() : 0;
     if (mScene == 0) {
         return;
@@ -186,7 +186,7 @@ void ArenaTask::fn_80043A24() {
     }
 }
 
-void ArenaTask::fn_80043B34() {
+void ArenaTask::Start() {
     if (mState == 1) {
         return;
     }
@@ -214,7 +214,7 @@ void ArenaTask::Finish() {
     }
 }
 
-void ArenaTask::fn_80043BF4(int type, CharaTask* attacker, CharaTask* target) {
+void ArenaTask::NotifyDefeat(int type, CharaTask* attacker, CharaTask* target) {
     Member* attackerMember = FindMember(attacker);
     Member* targetMember = FindMember(target);
 
@@ -235,13 +235,13 @@ void ArenaTask::fn_80043BF4(int type, CharaTask* attacker, CharaTask* target) {
     }
 
     if (target->GetType() == 0 || target->GetType() == 3) {
-        fn_80043D58(0);
+        OpenMessage(0);
     } else if (target->GetType() == 2) {
-        fn_80043D58(1);
+        OpenMessage(1);
     }
 }
 
-void ArenaTask::fn_80043D58(int index) {
+void ArenaTask::OpenMessage(int index) {
     if (mEnableMessage == 0) {
         return;
     }

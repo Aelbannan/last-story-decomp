@@ -23,12 +23,12 @@ void LoadColliObject::Setup() {
     if (mState == 2) {
         HcColliObjectReader reader(mBuffer);
         mObjectData = reader.mObjectData;
-        fn_80472424(mObjectData->mNodes, MTX34_IDENTITY, Vector3(1.0f, 1.0f, 1.0f));
+        ExtendBound(mObjectData->mNodes, MTX34_IDENTITY, Vector3(1.0f, 1.0f, 1.0f));
         SetState(3);
     }
 }
 
-void LoadColliObject::fn_80472424(const ColliNode* node, const Matrix3x4& matrix, const Vector3& scale) {
+void LoadColliObject::ExtendBound(const ColliNode* node, const Matrix3x4& matrix, const Vector3& scale) {
     for (; node != 0; node = node->mNext) {
         const ColliMesh* mesh = node->mMesh;
         Vector3 nodeScale = scale;
@@ -37,7 +37,7 @@ void LoadColliObject::fn_80472424(const ColliNode* node, const Matrix3x4& matrix
             nodeMatrix.Translate(node->mTranslation[0], node->mTranslation[1], node->mTranslation[2]);
         }
         if (node->mFlags & ColliNode::FLAG_ROTATE) {
-            nodeMatrix.fn_801496A8(node->mRotation[0], node->mRotation[1], node->mRotation[2]);
+            nodeMatrix.RotateXYZ(node->mRotation[0], node->mRotation[1], node->mRotation[2]);
         }
         if (node->mFlags & ColliNode::FLAG_SCALE) {
             nodeMatrix.Scale(node->mScale[0], node->mScale[1], node->mScale[2]);
@@ -71,12 +71,12 @@ void LoadColliObject::fn_80472424(const ColliNode* node, const Matrix3x4& matrix
             }
         }
         if (node->mChild != 0) {
-            fn_80472424(node->mChild, nodeMatrix, nodeScale);
+            ExtendBound(node->mChild, nodeMatrix, nodeScale);
         }
     }
 }
 
-ColliObjectData* LH_ColliObject::fn_80472A34() const {
+ColliObjectData* LH_ColliObject::GetObjectData() const {
     return mCore != 0 ? ((LoadColliObject*)mCore)->mObjectData : 0;
 }
 
@@ -85,7 +85,7 @@ void LH_ColliObject::LoadRequest(const char* name) {
     mCore = Loader::sInstance->Request<LoadColliObject>(name, 1);
 }
 
-Sphere* LH_ColliObject::fn_80472C90() const {
+Sphere* LH_ColliObject::GetBound() const {
     return mCore != 0 ? &((LoadColliObject*)mCore)->mBound : 0;
 }
 

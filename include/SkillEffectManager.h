@@ -34,8 +34,8 @@ public:
                       const atn::Vector3& rotation, float scale) {
         return Play(skill, owner, target, position, rotation, scale, 0);
     }
-    void fn_8059B8AC(const db::SkillBase* skill, CharaTask* owner, const atn::Vector3& position,
-                     const atn::Vector3& rotation);
+    void DiffuseCircles(const db::SkillBase* skill, CharaTask* owner, const atn::Vector3& position,
+                        const atn::Vector3& rotation);  // 0x8059B8AC, name descriptive
 
     // Each stops one group of the effects of a character: the bits 1 to 0x800 of CharaTask::mSkillEffectFlags. With keep the
     // particles that are there stay.
@@ -64,16 +64,16 @@ public:
     void FinishAll(int clearCallback);  // 0x8059C330, name descriptive
     bool HasEffect(const db::Skill* skill, const CharaTask* owner);  // 0x8059C6E0, name descriptive
     void StartArmsGroup(CharaTask* chara, int group, const atn::EffFile* eff, const atn::Vector3& offset);  // 0x8059CCB0, name descriptive
-    int fn_8059D310(const CharaTask* chara) const;  // number of effects of the skill type 5 on its side
+    int CountHealCircles(const CharaTask* chara) const;  // 0x8059D310, name descriptive: number of effects of the skill type 5 on its side
     void StartGroup16(CharaTask* chara);  // 0x8059CF74, name descriptive: group 16
     void StartGroup17(CharaTask* chara);  // 0x8059CFC8, name descriptive: group 17
     void StartGroup18(CharaTask* chara);  // 0x8059D01C, name descriptive: group 18
     void StartGroup19(CharaTask* chara);  // 0x8059D070, name descriptive: group 19
     void StartGroup20(CharaTask* chara);  // 0x8059D0C4, name descriptive: group 20
     int CountType4(const CharaTask* player);  // the same for the skill type 4, inlined
-    void fn_8059D17C();
+    void PlayHealCircleEff();  // 0x8059D17C, name descriptive
     void ClearAllEff(int atOnce);  // 0x8059D26C, name descriptive
-    void fn_8059D3B4(CharaTask* chara);
+    void TakeEnemyCircles(CharaTask* chara);  // 0x8059D3B4, name descriptive: area magic of the other side
 
     // 0x8059C5E0, name descriptive: the first active effect of this owner and this skill whose Skill::mFlags has all these flags; 0 is any.
     SkillEffect* FindEffect(const CharaTask* owner, int skillId, int flags);

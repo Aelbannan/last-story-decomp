@@ -28,14 +28,14 @@ public:
     // The names of the methods are descriptive.
     static GameChoiceWindow* SetTask(atn::Task* parent);  // inlined in 0x803B5470
     bool IsAnswered() const;  // 0x803B4C24
-    void fn_803B4C38();       // 0x803B4C38: sets up the answers of mMessage
+    void SetChoices();        // 0x803B4C38, name descriptive: sets up the answers of mMessage
 
     void Open(const GameMessage* message) {
         mMessage = message;
         mState = STATE_OPENING;
         mTime = 0;
         mSelected = 0;
-        fn_803B4C38();
+        SetChoices();
     }
     void Close() {
         mState = STATE_CLOSING;

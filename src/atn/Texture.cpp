@@ -29,12 +29,12 @@ void Texture::LoadRequest(const char* name) {
     mIsCreated = 0;
 }
 
-void Texture::fn_800D594C(const char* name) {
+void Texture::LoadRequestWait(const char* name) {
     mHandle.LoadRequestWait(name);
     mIsCreated = 0;
     if (mHandle.GetState() == 3) {
         mIsCreated = 1;
-        mHandle.fn_80478158(&mTexObj, (GXTexWrapMode)mWrapS, (GXTexWrapMode)mWrapT);
+        mHandle.InitTexObj(&mTexObj, (GXTexWrapMode)mWrapS, (GXTexWrapMode)mWrapT);
     }
 }
 
@@ -44,7 +44,7 @@ int Texture::IsLoading() {
     }
     if (mIsCreated == 0 && mHandle.GetState() == 3) {
         mIsCreated = 1;
-        mHandle.fn_80478158(&mTexObj, (GXTexWrapMode)mWrapS, (GXTexWrapMode)mWrapT);
+        mHandle.InitTexObj(&mTexObj, (GXTexWrapMode)mWrapS, (GXTexWrapMode)mWrapT);
     }
     return 0;
 }

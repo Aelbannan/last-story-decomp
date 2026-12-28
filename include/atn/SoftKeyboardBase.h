@@ -99,8 +99,8 @@ public:
     bool IsLeft() const;       // 0x800C7040, name descriptive: KEY_2, to the previous column
     bool IsRight() const;      // 0x800C70CC, name descriptive: KEY_3, to the next column
     bool IsDecide() const;     // 0x800C7158, name descriptive: decide
-    bool fn_800C71D0() const;  // the other state of the same key
-    bool fn_800C7248() const;
+    bool IsDecideReleased() const;  // 0x800C71D0, name descriptive: the other state of the same key
+    bool IsFinish() const;     // 0x800C7248, name descriptive
     bool IsDelete() const;     // 0x800C72C0, name descriptive: delete
     bool IsCancel() const;     // 0x800C7338, name descriptive: cancel
 

@@ -13,21 +13,21 @@ namespace atn {
 EfpData::EfpData() : mState(0), mLength(0), mLastFrame(0) {}
 
 // 0x802437B4
-void EfpData::fn_802437B4(const char* name) {
+void EfpData::StartLoad(const char* name) {
     mState = 1;
 }
 
 // 0x802437C0
-void EfpData::fn_802437C0() {
+void EfpData::Release() {
     mEntries.Destroy();
     mState = 0;
 }
 
 // 0x80243814
-int EfpData::fn_80243814(char* buffer, unsigned int size) {
+int EfpData::UpdateLoad(char* buffer, unsigned int size) {
     switch (mState) {
         case 1:
-            fn_802438D4(buffer, size);
+            Parse(buffer, size);
             mState = 2;
             // fall through
         case 2:
@@ -36,7 +36,7 @@ int EfpData::fn_80243814(char* buffer, unsigned int size) {
                     return 1;
                 }
             }
-            fn_802440F0();
+            CalcLength();
             mState = 3;
             break;
     }
@@ -49,7 +49,7 @@ EfpData::Entry& EfpData::GetEntry(unsigned int no) {
 }
 
 // 0x802438D4: reads the XML text of the file
-void EfpData::fn_802438D4(const char* text, unsigned int size) {
+void EfpData::Parse(const char* text, unsigned int size) {
     // Which element the text is in. The names are descriptive.
     enum { STATE_SEQUENCE = 0, STATE_EFFECT = 1, STATE_THROW = 2 };
 
@@ -58,10 +58,10 @@ void EfpData::fn_802438D4(const char* text, unsigned int size) {
     int state = STATE_SEQUENCE;
     int version = 1;
     mLastFrame = 0;
-    while (reader.fn_800E0D54()) {
+    while (reader.HasText()) {
         XmlReader::Type type = reader.GetType();
         if (type == XmlReader::TYPE_ELEMENT) {
-            std::string name = reader.fn_800E0F84();
+            std::string name = reader.GetName();
             switch (state) {
                 case STATE_SEQUENCE:
                     if (name == "EffectSequencer") {
@@ -113,7 +113,7 @@ void EfpData::fn_802438D4(const char* text, unsigned int size) {
                     break;
             }
         } else if (type == XmlReader::TYPE_END_ELEMENT) {
-            std::string name = reader.fn_800E0F84();
+            std::string name = reader.GetName();
             switch (state) {
                 case STATE_EFFECT:
                     if (name == "Effect") {
@@ -128,18 +128,18 @@ void EfpData::fn_802438D4(const char* text, unsigned int size) {
                     break;
             }
         }
-        reader.fn_800E0D70();
+        reader.Next();
     }
 }
 
 // 0x802440F0: finds out how long the effects last
-void EfpData::fn_802440F0() {
+void EfpData::CalcLength() {
     mLength = 1;
     for (unsigned int i = 0; i < mEntries.size(); i++) {
         const Entry& entry = mEntries[i];
         if (entry.mEnabled != 0) {
             int length = entry.mEnd - entry.mStart;
-            int frame = entry.mFile.fn_80237784(length < 0 ? 0 : length);
+            int frame = entry.mFile.GetEndFrame(length < 0 ? 0 : length);
             if (frame == 0) {
                 mLength = 0;
                 break;

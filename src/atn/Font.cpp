@@ -94,7 +94,7 @@ int Font::LoadFiles(const std::string& path) {
                 if (!FileExist(name.c_str())) {
                     break;
                 }
-                mTextures[lang][size][page].fn_800D594C(name.c_str());
+                mTextures[lang][size][page].LoadRequestWait(name.c_str());
                 if (Loader::sInstance != 0 && Loader::sInstance->mAddTypeDirectory == 0) {
                     name = path + "/" + fileName;
                 }

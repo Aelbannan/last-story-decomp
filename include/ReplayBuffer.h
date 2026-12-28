@@ -96,7 +96,7 @@ struct ReplayMotion {
 
 // Pose of a character, sizeof 0x8C.
 struct ReplayChara {
-    void fn_8056BAA8(const atn::Model& model);  // 0x8056BAA8: takes over the motions
+    void SetMotions(const atn::Model& model);  // 0x8056BAA8, name descriptive: takes over the motions
 
     CharaTask* mChara;         // +0x00
     signed char mArmsNo;       // +0x04, CharaTask +0x674
@@ -112,7 +112,7 @@ struct ReplayChara {
 
 // Pose of a gimmick, sizeof 0x38.
 struct ReplayGimmick {
-    void fn_8056D610(const atn::Model& model);  // 0x8056D610: takes over the motion
+    void SetMotions(const atn::Model& model);  // 0x8056D610, name descriptive: takes over the motion
 
     GimmickCommon* mGimmick;  // +0x00
     atn::Model* mModel;       // +0x04
@@ -130,7 +130,7 @@ struct ReplayBullet {
 struct ReplayFrame {
     ReplayFrame() : mCharaNum(0), mGimmickNum(0) {}
 
-    void fn_8056CB24(CharaTask* chara, const atn::Matrix3x4& inverse);  // 0x8056CB24: adds a character
+    void AddChara(CharaTask* chara, const atn::Matrix3x4& inverse);  // 0x8056CB24, name descriptive: adds a character
 
     void SetBullets();  // inlined in 0x8056C3DC and 0x8056F5B8, the name is descriptive
 
@@ -149,10 +149,10 @@ public:
     PlayersFrameBuffer();  // 0x8056B38C
     ~PlayersFrameBuffer();  // 0x8056B398
 
-    void fn_8056B3D8();  // 0x8056B3D8: takes over the poses
-    void fn_8056BD38();  // 0x8056BD38: sets them
+    void Save();         // 0x8056B3D8, name descriptive: takes over the poses
+    void Restore();      // 0x8056BD38, name descriptive: sets them
 
-    void fn_8056B55C(CharaTask* chara, const atn::Matrix3x4& inverse);  // 0x8056B55C: adds a character
+    void AddChara(CharaTask* chara, const atn::Matrix3x4& inverse);  // 0x8056B55C, name descriptive: adds a character
 
     ReplayChara mCharas[8];  // +0x000
     signed char mCharaNum;   // +0x460

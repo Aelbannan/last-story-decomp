@@ -38,9 +38,9 @@ public:
 
     static BattleResult* SetTask(atn::Task* parent);  // 0x800EFF68
 
-    void fn_800F0D14(int type);  // 0x800F0D14: starts to show the result of Inventory::mMemberExps and mTreasures
-    void fn_800F1378();          // 0x800F1378: hides it
-    void fn_800F13B0();          // 0x800F13B0: clears mTreasures
+    void Open(int type);         // 0x800F0D14, name descriptive: starts to show the result of Inventory::mMemberExps and mTreasures
+    void Hide();                 // 0x800F1378, name descriptive: hides it
+    void ClearTreasures();       // 0x800F13B0, name descriptive: clears mTreasures
 
     // Inlined in 0x800EE360, the name is descriptive.
     void AddChara(int id) {

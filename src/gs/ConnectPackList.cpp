@@ -7,11 +7,11 @@
 
 namespace gs {
 
-void ConnectPackList::fn_803CCF64(const unsigned short* next, unsigned int count) {
-    fn_803CCF68(next, count);
+void ConnectPackList::SetRow(const unsigned short* next, unsigned int count) {
+    PackRow(next, count);
 }
 
-void ConnectPackList::fn_803CCF68(const unsigned short* next, unsigned int count) {
+void ConnectPackList::PackRow(const unsigned short* next, unsigned int count) {
     if (count == 0) {
         return;
     }
@@ -40,7 +40,7 @@ void ConnectPackList::fn_803CCF68(const unsigned short* next, unsigned int count
     }
 }
 
-void ConnectPackList::fn_803CD598(atn::Csv& csv, int count) {
+void ConnectPackList::ReadRow(atn::Csv& csv, int count) {
     if (count == 0) {
         return;
     }
@@ -65,14 +65,14 @@ void ConnectPackList::fn_803CD598(atn::Csv& csv, int count) {
     }
 }
 
-void ConnectPackList::fn_803CD918() {
+void ConnectPackList::Clear() {
     delete[] mPacks;
     mPacks = 0;
     mPointNum = 0;
     mCount = 0;
 }
 
-unsigned short ConnectPackList::fn_803CD958(unsigned int no) const {
+unsigned short ConnectPackList::GetNextNo(unsigned int no) const {
     unsigned short end = 0;
     for (unsigned short i = 0; i < mCount; i++) {
         end += mPacks[i].mLength;

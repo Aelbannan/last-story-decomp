@@ -26,7 +26,7 @@ public:
     virtual bool Query();
     virtual void LoopExecute();
     virtual void Draw();
-    void fn_80202460();
+    void DrawLayout();  // 0x80202460, name descriptive
     int Start(int loop);
     D2A_Task* GetModel();
     // Inlined in 0x8051D868; the names are descriptive.

@@ -48,7 +48,7 @@ void Em002Skelton::DamageReaction(AttackInfo& info) {
         return;
     }
     if (mCtrlMode != 2) {
-        fn_8015495C(0, 1, 1, 1);
+        ClearAiAction(0, 1, 1, 1);
     }
     if (IsUnkI()) {
         if (mCtrlMode != 6 || mCtrlModeSub != 0x3B) {
@@ -70,7 +70,7 @@ void Em002Skelton::DamageReaction(AttackInfo& info) {
 }
 
 void Em002Skelton::vfunc58() {
-    if (!fn_8015EB2C()) {
+    if (!IsControlEnd()) {
         ControlAction();
         if (mCtrlModeSub == 0x3B) {
             mUnk14B0 = 0;
@@ -91,12 +91,12 @@ void Em002Skelton::vfunc58() {
         mColliCapsule.ClearFlags(1);
         if (mDeadTime > 0) {
             mUnk12A4_02 = 1;
-            fn_800EAECC();
+            UpdateDeadTime();
         } else {
             mDeadDone = 1;
             mUnk14B0 = mParam->mMaxLife;
             Deactivate();
-            fn_800EE360();
+            NotifyDefeat();
         }
         mColliCapsule.ClearFlags(1);
     }

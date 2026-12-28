@@ -13,7 +13,7 @@
 
 namespace gmk {
 
-static void fn_8041FED8(MapArea* area, void* data) {
+static void SetAreaCloudMap(MapArea* area, void* data) {  // 0x8041FED8, name descriptive
     RoomLight::LightParam* param = static_cast<RoomLight::LightParam*>(data);
     area->mScene.SetCloudMap(&param->mLight);
     area->mScene.mCloudTargets = param->mUnk50;
@@ -54,7 +54,7 @@ bool RoomLight::Query() {
 void RoomLight::Start() {
     atn::RenderManager::instance_->GetMainScene()->SetCloudMap(&mLightParam.mLight);
     atn::RenderManager::instance_->GetMainScene()->mCloudTargets = mLightParam.mUnk50;
-    MapManager::instance_->ForEachArea(fn_8041FED8, &mLightParam);
+    MapManager::instance_->ForEachArea(SetAreaCloudMap, &mLightParam);
     if (mLocData == 0) {
         mTimer = 0;
     } else {
@@ -178,7 +178,7 @@ void RoomLight::SetMindows(atn::MindowsFolder* parent) {
     folder->AddVector3("scl", &mScale, -9999.0f, 9999.0f, 0.25f, 0, 0);
     folder->AddBool("isShow", &mVisible, 0, 0);
     folder->AddInt("locData", &mLocData, 0, 99, 1, 0, 0);
-    mMotionCommand.fn_803F11F8(folder);
+    mMotionCommand.SetMindows(folder);
     // The original gives both entries the same member.
     folder->AddVector2("MinSize", &mMaxSize, -9999.0f, 9999.0f, 0.25f, 0, 0);
     folder->AddVector2("MaxSize", &mMaxSize, -9999.0f, 9999.0f, 0.25f, 0, 0);

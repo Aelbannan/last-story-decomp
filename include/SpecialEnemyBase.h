@@ -178,9 +178,9 @@ public:
 
     // Writes the "db_name=" entry of the text to name.
     int GetDbName(char* name, const char* userData);  // 0x805A3D6C, name descriptive
-    void fn_805A40BC();
-    void fn_805A418C(AttackInfo& info);
-    void fn_805A4258();
+    void UpdateDead();  // 0x805A40BC, name descriptive
+    void AlertByDamage(AttackInfo& info);  // 0x805A418C, name descriptive
+    void UpdateAutoMove();  // 0x805A4258, name descriptive
     // Counts the opponents that stand in front of this character: distance, angle on each side in degrees, and
     // rotation of the direction around y.
     int CountOpponentsInFront(float distance, float angle, float rotation);  // 0x805A45FC, name descriptive

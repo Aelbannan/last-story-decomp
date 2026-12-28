@@ -29,10 +29,10 @@ public:
     const Matrix3x4& GetDepthMatrix() const { return mDepthMatrix; }
 
 private:
-    // 0x800B6C70: the box with its corners moved outwards to multiples of the grid
-    AABB fn_800B6C70(const AABB& box, float grid) const;
-    // 0x800B7090: camera that looks at the box against the direction from outside
-    Camera fn_800B7090(const AABB& box, const Vector3& direction) const;
+    // 0x800B6C70, name descriptive: the box with its corners moved outwards to multiples of the grid
+    AABB AlignToGrid(const AABB& box, float grid) const;
+    // 0x800B7090, name descriptive: camera that looks at the box against the direction from outside
+    Camera CalcShadowCamera(const AABB& box, const Vector3& direction) const;
 
     AABB mBounds;                 // +0x05C, volume that is rendered (0x800B808C)
     Camera mCamera;               // +0x074, copy of the camera of the RenderManager

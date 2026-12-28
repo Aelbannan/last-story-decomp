@@ -182,10 +182,10 @@ public:
     float GetLeaderHpRate();              // 0x805AE750, name descriptive: HP of the leader, 0 to 100
     int GetActiveMemberNum() const;             // 0x805AE7B8, name descriptive: number of members that can act
     void SetHpRate(int value);                  // 0x805AE868, name descriptive: sets the HP of the members
-    void fn_805AE9BC(unsigned int value);
-    void fn_805AE9D4(int value);
-    void fn_805AEA0C(int value);
-    void fn_805AEA44(int value);
+    void SetAIType(unsigned int value);  // 0x805AE9BC, name descriptive
+    void SetBattleMode(int value);  // 0x805AE9D4, name descriptive
+    void SetAreaID(int value);    // 0x805AEA0C, name descriptive
+    void SetBaseAreaID(int value);  // 0x805AEA44, name descriptive
     void AddCommand(Command& command);  // 0x805AEA74, name descriptive: adds a command
     void ClearCommands();                       // 0x805AEAC4, name descriptive: removes the commands
     int IsMoveFinished(int wait) const;         // 0x805AEB38, name descriptive: is the movement over

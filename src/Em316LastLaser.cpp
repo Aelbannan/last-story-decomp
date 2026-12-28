@@ -196,7 +196,7 @@ void Em316LastLaser::LoopExecute() {
                 break;
         }
     }
-    fn_8014C540();
+    UpdateStatus();
     Update();
     UpdateColliCapsule();
     if (mLaserTrace.mActive) {
@@ -206,7 +206,7 @@ void Em316LastLaser::LoopExecute() {
         atn::ColliEntry entry;
         if (gColliList->FindSegmentHit(&entry, mPosition, end, 0x80000004, &mColliCapsule, 0)) {
             end = entry.mPosition;
-            mLaserTrace.fn_8031E8BC(entry.mPosition, entry.mNormal);
+            mLaserTrace.MoveEnd(entry.mPosition, entry.mNormal);
         }
     }
     mLaserTrace.Update();
@@ -298,8 +298,8 @@ void Em316LastLaser::UpdateLaser() {
                 CharaTask* chara = (CharaTask*)entry.mOwner->GetOwner();
                 if (!chara->IsIgnoreHit(mHitId, skill)) {
                     atn::Vector3 rotation = atn::GetRotationFromDirection(-direction);
-                    BattleTask::instance_->fn_800FDB20(this, chara, 0, skill, mHitId, entry.mPosition, mLaserDirection, 0.1f,
-                                                       15);
+                    BattleTask::instance_->ApplyBulletHit(this, chara, 0, skill, mHitId, entry.mPosition, mLaserDirection, 0.1f,
+                                                          15);
                     BattleTask::instance_->PlayHitEfp(entry.mPosition, rotation, skill->mHitEffectType, 0);
                     atn::SE::Play("SE_BTCOM_006", entry.mPosition, 1.0f, 0, -1);
                 }
@@ -325,7 +325,7 @@ void Em316LastLaser::StartDefaultMode() {
 
 void Em316LastLaser::StartLaser() {
     ClearCounter();
-    fn_802657FC(8);
+    StoreActionMode(8);
     SetControlMode(3);
     atn::EffectManager::GetInstance()->SetGroup(this, 101);
     atn::EffectManager::GetInstance()->PlayEfp(mSk043dEfp, &mModel, 1);
@@ -339,7 +339,7 @@ void Em316LastLaser::StartLaser() {
     atn::Vector3 end = mPosition + direction * 1000.0f;
     atn::ColliEntry entry;
     if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, mPosition, end, 0x80000004, &mColliCapsule, 0)) {
-        mLaserTrace.fn_8031D6DC(entry.mPosition, entry.mNormal);
+        mLaserTrace.Start(entry.mPosition, entry.mNormal);
         mRotation = atn::GetRotationFromDirection((entry.mPosition - mPosition).GetNormalize());
     } else {
         StartDefaultMode();
@@ -369,17 +369,17 @@ inline void LaserTrace::Clear() {
     mSound.Stop(0, 0);
 }
 
-void LaserTrace::fn_8031D6DC(const atn::Vector3& position, const atn::Vector3& normal) {
+void LaserTrace::Start(const atn::Vector3& position, const atn::Vector3& normal) {
     Clear();
     mActive = 1;
     mPosition = position;
     mNormal = normal;
-    fn_8031E078(position);
+    AddLine(position);
     mLastLine = mLines.back();
     mSound = atn::SE::Play("SE_DG040_009", position, 1.0f, 0, -1);
 }
 
-void LaserTrace::fn_8031E078(const atn::Vector3& position) {
+void LaserTrace::AddLine(const atn::Vector3& position) {
     Line* line = new (MEMORY_TAG_1, "", "", 0) Line;
     line->mStart = mPosition;
     line->mDirection = position - mPosition;
@@ -398,7 +398,7 @@ void LaserTrace::fn_8031E078(const atn::Vector3& position) {
     }
 }
 
-void LaserTrace::fn_8031E8BC(const atn::Vector3& position, const atn::Vector3& normal) {
+void LaserTrace::MoveEnd(const atn::Vector3& position, const atn::Vector3& normal) {
     if (!mActive) {
         if (atn::EffectManager::GetInstance()->GroupCheck(this, 0)) {
             atn::EffectManager::GetInstance()->GroupClear(this, 0, 0);
@@ -434,7 +434,7 @@ void LaserTrace::fn_8031E8BC(const atn::Vector3& position, const atn::Vector3& n
         mLastLine->mMatrix.Scale(1.0f, 1.0f, mLastLine->mLength / 10.0f);
         mLastLine->mLife = 30;
     } else {
-        fn_8031E078(position);
+        AddLine(position);
         mLastLine = mLines.back();
     }
     mSound.SetPosition(position);

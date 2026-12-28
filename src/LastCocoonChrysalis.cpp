@@ -80,13 +80,13 @@ void LastCocoonChrysalis::LoopExecute() {
         PlayerTask* player = PlayerManager::Order()->GetCharaTop();
         player->SetType(0);
         player->SetAiParam(player->mAiType, 1);
-        player->fn_8015495C(0, 1, 1, 1);
+        player->ClearAiAction(0, 1, 1, 1);
         player->mAIData.mTarget = 0;
         player->SetType(3);
         GameTask::Order()->SetLocalFlag(230, 0);
     } else if (GameTask::Order()->GetLocalFlag(230) == 2) {
         PlayerTask* player = PlayerManager::Order()->GetCharaTop();
-        player->fn_8015495C(0, 1, 1, 1);
+        player->ClearAiAction(0, 1, 1, 1);
         player->mAIData.mTarget = 0;
         player->SetType(0);
         GameTask::Order()->SetLocalFlag(230, 0);
@@ -94,12 +94,12 @@ void LastCocoonChrysalis::LoopExecute() {
     if (GameTask::Order()->GetLocalFlag(231) == 1) {
         mCopyRobot->SetVisible(1);
         mCopyRobot->mDoppelGanger = mEnemy;
-        mCopyRobot->fn_801CCD00(2);
+        mCopyRobot->SetCopyMode(2);
         mEnemy->mUnk54C |= 8;
         GameTask::Order()->SetLocalFlag(231, 2);
     } else if (GameTask::Order()->GetLocalFlag(231) == 2) {
         mEnemy->AddBufferedSkill(db::GetSkill(5013), 0, 2, mEnemy, 0);
-        atn::Vector3 pos = mEnemy->fn_80178164();
+        atn::Vector3 pos = mEnemy->GetOverheadPosition();
         const wchar_t* text = gGameTextList->GetText(63);
         float fontSize = 12.0f;
         float width = atn::Font::Order()->GetFontSizeUnicode(fontSize, text, true, 1, 0.0f);
@@ -118,7 +118,7 @@ void LastCocoonChrysalis::LoopExecute() {
         }
     } else if (GameTask::Order()->GetLocalFlag(231) == 3) {
         mEnemy->AddBufferedSkill(db::GetSkill(5013), 0, 2, mEnemy, 0);
-        if (PlayerManager::Order()->GetCharaTop()->fn_80158BB4()) {
+        if (PlayerManager::Order()->GetCharaTop()->IsAttackEnd()) {
             GameTask::Order()->SetLocalFlag(91, 1);
         }
     }

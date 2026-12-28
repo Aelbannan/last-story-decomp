@@ -11,7 +11,7 @@ namespace atn {
 // AREA_CYLINDER of the map file.
 class Cylinder {
 public:
-    bool fn_80070D04(const Sphere& sphere) const;  // 0x80070D04: whether the sphere touches the cylinder
+    bool IsTouching(const Sphere& sphere) const;  // 0x80070D04, name descriptive: whether the sphere touches the cylinder
 
     Vector3 mPosition;  // +0x00: center of the bottom
     float mRadius;      // +0x0C

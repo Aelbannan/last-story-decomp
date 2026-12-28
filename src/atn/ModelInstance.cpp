@@ -186,7 +186,7 @@ void ModelInstance::SetMatrix(const Matrix3x4& matrix) {
     mtx = matrix;
     Vector3 scale = GetScale(mtx);
     float maxScale = MAX(scale.x, MAX(scale.y, scale.z));
-    if (!mEntry->fn_8009FFCC()) {
+    if (!mEntry->IsLoading()) {
         mSphere.mCenter = mEntry->mModel.mBoundCenter;
         mSphere.mRadius = mEntry->mModel.mBoundRadius;
         mSphere.mCenter.Transform(mtx);

@@ -194,7 +194,7 @@ public:
     int FindHideWall(HideWall* wall, const CharaTask* chara, int onlyFront, int pointNo) const;
     // 0x803CB474, name descriptive: wall in front of the character from the point pointNo, not to the point excludedNo
     int FindNextHideWall(HideWall* wall, const CharaTask* chara, int pointNo, int excludedNo) const;
-    int fn_803CB618(HideWall* wall, CharaTask* chara);  // 0x803CB618: way from the point of the character
+    int FindHideWay(HideWall* wall, CharaTask* chara);  // 0x803CB618, name descriptive: way from the point of the character
     // 0x803CB820, name descriptive: starts the action of the InteractionPoint in front of the character, 0 if there is none
     int StartInteraction(const atn::Vector3& position, const atn::Vector3& direction, CharaTask* chara);
     int IsNearLowWall(const atn::Vector3& position, const atn::Vector3& direction, const CharaTask* chara) const;  // 0x803CC198, name descriptive
@@ -211,15 +211,15 @@ public:
 
     // Calls of the GameEventScript.
     void CancelPointMove(const CharaTask* chara);  // 0x803CC774, name descriptive
-    int fn_803CC77C() const;          // 0x803CC77C, adds the values of the living enemies
+    int CountLookTargets() const;     // 0x803CC77C, name descriptive, adds the values of the living enemies
     int fn_803CC900() const;          // 0x803CC900
     bool IsCameraOnHiddenSphere(const CharaTask* chara);  // 0x803CCA34, name descriptive
     bool HasCameraPage(const CharaTask* chara);  // 0x803CCA4C, name descriptive
     bool IsCameraOnChara(const CharaTask* chara, int checkTime, float length);  // 0x803CCA64, name descriptive
     // 0x803CCA84, name descriptive: position and rotation of the NpcSetPoint of a character, 0 if there is none
     int GetNpcSetPoint(const CharaTask* chara, atn::Vector3* position, atn::Vector3* rotation) const;
-    bool fn_803CCC4C() const;         // 0x803CCC4C
-    void fn_803CCC70(int waitFrames);  // 0x803CCC70
+    bool IsEventRunning() const;  // 0x803CCC4C, name descriptive
+    void SetEventWaitFrames(int waitFrames);  // 0x803CCC70, name descriptive
     void AddFreezeParam(int type, int id);  // 0x803CCC84, name descriptive: adds a ComEvFreezeParam
     void ApplyFreezeParams();         // 0x803CCCC0, name descriptive: makes the characters of the list visible, clears it
     void EndStoppedEvent();           // 0x803CCD98, name descriptive: ends the event that is stopped
@@ -281,7 +281,7 @@ public:
 
 // Inlined in 0x8028AFD8.
 inline int GameScene::GetNextPoint(int from, int to) const {
-    return mPointConnectList[from - 1].fn_803CD958(to - 1);
+    return mPointConnectList[from - 1].GetNextNo(to - 1);
 }
 
 #endif  // GAMESCENE_H

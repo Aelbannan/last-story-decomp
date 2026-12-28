@@ -27,7 +27,7 @@ static const MessageReplacement sMessageReplacements[] = {
 
 // Reads the table: UTF-16 text, four lines of headings, then one message in each line. A 1 in the first cell leaves
 // the line out.
-void GameMessageList::fn_803B35FC(const wchar_t* data, unsigned int size) {
+void GameMessageList::Parse(const wchar_t* data, unsigned int size) {
     if (data == 0) {
         return;
     }
@@ -129,7 +129,7 @@ bool GameMessageList::IsLoading() {
     }
     if (mMessages.size() == 0) {
         unsigned int size = mFile.GetSize();
-        fn_803B35FC((const wchar_t*)mFile.GetBuffer(), size);
+        Parse((const wchar_t*)mFile.GetBuffer(), size);
         mFile.Release();
     }
     return false;

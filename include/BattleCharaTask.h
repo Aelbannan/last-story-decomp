@@ -36,7 +36,7 @@ public:
 
     virtual ~BattleCharaTask();                          // slot 0  0x800E2D4C
     virtual bool Query();                                // slot 1  0x800E2DD4
-    virtual void LoopExecute() { fn_800E2FE0(); }        // slot 2  0x800EF3E8
+    virtual void LoopExecute() { LoopExecuteChara(); }   // slot 2  0x800EF3E8
     virtual void Draw();                                 // slot 3  0x800E41FC
     virtual void AnalyzePointUserData(const char* data, const GameScene* scene);  // slot 9  0x800EBF1C
     virtual void DamagedSub(AttackInfo& info);           // slot 14 0x800E854C
@@ -48,39 +48,39 @@ public:
     virtual void vfunc58();                              // slot 58 0x800EACEC
 
     // Names unknown or descriptive. The parameters are the registers read before they are written.
-    void fn_800E2FE0();                                  // per-frame update; EnemyTask classes call it, too
+    void LoopExecuteChara();  // 0x800E2FE0, name descriptive: per-frame update; EnemyTask classes call it, too
     void UpdateAimTarget();  // 0x800E3F5C, name descriptive
     void DrawReticle();  // 0x800E426C, name descriptive
     void ControlButtons(GameTask* task);  // 0x800E4278, name descriptive: the buttons that all weapons share
-    void fn_800E589C();
-    void fn_800E610C();
-    void fn_800E62AC(GameTask* task, int a, int b);
-    int fn_800E70EC(int a, int b, int c);                // the second argument is not used
+    void ExecActionMode();  // 0x800E589C, name descriptive
+    void StartDiveByStick();  // 0x800E610C, name descriptive
+    void ControlSwordButtons(GameTask* task, int a, int b);  // 0x800E62AC, name descriptive
+    int CheckAttackButton(int a, int b, int c);  // 0x800E70EC, name descriptive: the second argument is not used
     int FindLockOnTarget(BattleTask::LockOnPoint& point, int a);  // 0x800E7214, name descriptive: looks for a target; returns whether there is one
     bool ControlAttackButtons(GameTask* task, int a, int b);  // 0x800E73EC, name descriptive: the buttons that attack and aim
     void ControlNormalButtons(GameTask* task, int a, int b);  // 0x800E7650, name descriptive: the buttons of the player in its normal mode
-    void fn_800E7BB0();
-    void fn_800E7F04();
-    void fn_800E8FB8();
+    void CheckAutoTensionSkill();  // 0x800E7BB0, name descriptive
+    void CheckAttractHateButton();  // 0x800E7F04, name descriptive
+    void ShootCrossbow();  // 0x800E8FB8, name descriptive
     // Starts a skill on a target or at a position.
     void StartSkill(int skillId, int a, CharaTask* target, const atn::Vector3* position, int jumpKind, int c);  // 0x800E8688, name descriptive
-    void fn_800E9110();
+    void ChantSelectedSkill();  // 0x800E9110, name descriptive
     void CalcShotPosition(atn::Vector3& position, atn::Vector3& direction, int a);  // 0x800E932C, name descriptive: where a shot starts and its direction
     void ExecNextAction();  // 0x800E9ED8, name descriptive: carries out mNextAction
-    void fn_800EAECC();
+    void UpdateDeadTime();  // 0x800EAECC, name descriptive
     void AttackAITarget(int skillId);                    // 0x800EB270, name descriptive: attacks the target of the AI
     void fn_800EB49C();                                  // calls SetDead
-    void fn_800EB4AC();
+    void ExecAiShoot();  // 0x800EB4AC, name descriptive
     void AddDefeatExp();  // 0x800EB7A0, name descriptive: experience shown and added when an enemy dies, 30 calls
-    void fn_800EBA5C();
+    void ResetState();  // 0x800EBA5C, name descriptive
     void LoadSceneMotions(int kind, int oldKind);        // 0x800EBD00, name descriptive: loads the motions for a kind of scene, 1 is a town
     int IsLoadingSceneMotions();                         // 0x800EBE84, name descriptive: not 0 while the motions are loading
-    bool fn_800EE180();
+    bool CanDrawHateLine();  // 0x800EE180, name descriptive
     void UpdateArmsEfp(Arms* arms);                      // 0x800EE5AC, name descriptive: starts or stops the effect of a weapon
     bool IsActiveFriend(const CharaTask* target) const;  // 0x800EE640, name descriptive: is it able to act, on the same side and in the same AI area
-    int fn_800EE794(SkillEffect* effect);                // goes into the area of a magic circle or to a player
+    int MoveToMagicCircle(SkillEffect* effect);          // 0x800EE794, name descriptive: goes into the area of a magic circle or to a player
     bool IsLimitAttackers();                             // 0x800EEFDC, name descriptive: may the number of its attackers be limited
-    void fn_800EE360();                                  // 28 calls
+    void NotifyDefeat();                                 // 0x800EE360, name descriptive: 28 calls
 
     // Weak functions in the game, names unknown.
     void SetNextAction(const NextActionCommand& command) { mNextAction = command; }  // 0x801511C4
@@ -126,7 +126,7 @@ public:
             float rest = mModel.GetMotionEndFrame(0) - frame;
             float speed = rest / (rest + player.mAttackGuardWait);
             if ((mStatus.mSkillFlags & 0x2000) == 0x2000) {
-                speed *= BattleTask::instance_->fn_8010CA34();
+                speed *= BattleTask::instance_->GetSpeedUpMotionRate();
             }
             mModel.SetMotionSpeed(0, speed);
         }

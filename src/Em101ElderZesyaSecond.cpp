@@ -197,7 +197,7 @@ void Em101ElderZesyaSecond::LoopExecute() {
                     mColliCapsule.ClearFlags(1);
                     mDeadDone = 1;
                     Deactivate();
-                    fn_800EE360();
+                    NotifyDefeat();
                 }
                 break;
             case 7:
@@ -262,7 +262,7 @@ void Em101ElderZesyaSecond::LoopExecute() {
                 break;
         }
     }
-    fn_8014C540();
+    UpdateStatus();
     Update();
     for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
         if (player->mType != 0 && player->IsUnkD()) {
@@ -355,9 +355,9 @@ void Em101ElderZesyaSecond::DamagedSub(AttackInfo& info) {
     if ((mStatus.mCondition & 0x20) == 0x20) {
         if (GameTask::instance_->GetLocalFlag(38) > 0 && info.mAttacker != 0 && info.mAttacker->mType == 0) {
             ClearConditionEffect();
-            fn_80178A6C();
-            fn_8015495C(0, 1, 1, 1);
-            fn_8016DA4C();
+            ClearBufferedSkills();
+            ClearAiAction(0, 1, 1, 1);
+            ClearChant();
             mActionMode = 2;
             mModel.mActiveSetNum = 1;
             mModel.mMotionSets[0].mWeight = 1.0f;
@@ -387,7 +387,7 @@ void Em101ElderZesyaSecond::UpdateMove() {
             direction = atn::GetRotationFromDirection(move.GetNormalize());
         }
     } else if (mCtrlMode == 6) {
-        fn_8013A258();
+        UpdateProgramControl();
         return;
     }
     fn_8013CB68(power, direction, mMoveSpeed * speed, 1);

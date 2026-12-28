@@ -235,7 +235,7 @@ Item::Item()
 
 }  // namespace db
 
-int fn_80211648(const db::Item* item) {
+int CanSell(const db::Item* item) {
     if (item->mItemType == 0 || item->mItemType == 8) {
         return 0;
     }
@@ -259,7 +259,7 @@ int fn_80211648(const db::Item* item) {
     return 1;
 }
 
-int fn_80211734(const db::Item* item) {
+int IsUnlimitedItem(const db::Item* item) {
     if (item->mItemType == 0) {
         return 1;
     }

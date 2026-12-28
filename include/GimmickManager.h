@@ -67,8 +67,8 @@ public:
     void AddGimmick(GimmickCommon* gimmick);               // 0x803EE3F0, name descriptive, adds it to the list
     void RemoveGimmick(GimmickCommon* gimmick);            // 0x803EE41C, name descriptive, removes it from the list
     bool fn_803EE45C(const CharaTask* chara);              // 0x803EE45C
-    void fn_803EE514();                                    // 0x803EE514, calls Pause on every gimmick
-    void fn_803EE560();                                    // 0x803EE560, calls Resume on every gimmick
+    void PauseAll();                                       // 0x803EE514, name descriptive, calls Pause on every gimmick
+    void ResumeAll();                                      // 0x803EE560, name descriptive, calls Resume on every gimmick
     void LoadSeTable(int mapType, int mapId, int mapSubId);  // 0x803EE5AC
     void AddSeTable(const gmk::SeTable& data) { mSeTable.push_back(data); }  // 0x803EE7FC, name descriptive, callback of LoadSeTable
     GimmickCommon* FindGimmick(int id, int no);            // 0x803EEE10, name descriptive, finds a gimmick

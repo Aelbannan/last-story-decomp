@@ -29,7 +29,7 @@ AreaEffConfig::~AreaEffConfig() {}
 
 bool AreaEffConfig::Query() {
     if (!mFile.IsLoading()) {
-        fn_80041D44();
+        ParseFile();
         mFile.Release();
         mFlags |= 4;
         return true;
@@ -37,7 +37,7 @@ bool AreaEffConfig::Query() {
     return false;
 }
 
-void AreaEffConfig::fn_80041D44() {
+void AreaEffConfig::ParseFile() {
     atn::Csv csv(mFile.GetBuffer(), mFile.GetSize());
     std::vector<Info> infos;
 
@@ -89,7 +89,7 @@ void AreaEffConfig::fn_80041D44() {
     }
 }
 
-const atn::Color* AreaEffConfig::fn_80043014(int type, const char* name) const {
+const atn::Color* AreaEffConfig::GetColor(int type, const char* name) const {
     if (name != 0) {
         for (unsigned int i = 0; i < mInfos.size(); i++) {
             const Info& info = mInfos[i];

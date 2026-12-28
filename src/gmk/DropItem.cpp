@@ -319,7 +319,7 @@ void DropItem::Draw() {
         const atn::Camera& camera = GameTask::instance_->mCamera.mCamera;
         float distance = (mPosition - camera.GetPosition()).GetLength();
         atn::Vector3 position = mPosition + mNameOffset;
-        atn::Vector3 rotation(0.0f, camera.fn_80116E6C().y, 0.0f);
+        atn::Vector3 rotation(0.0f, camera.GetRotation().y, 0.0f);
         unsigned int color = mColor.ToArgb();
         float scale = 1.0f;
         wchar_t text[64];

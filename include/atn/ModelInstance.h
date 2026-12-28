@@ -25,7 +25,7 @@ public:
     static ModelInstanceEntry* GetEntry(const char* name);  // 0x8009F788, name descriptive
     // Frees the entries that are not used any more and moves the others on.
     static void UpdateInstances();  // 0x8009FE24
-    int fn_8009FFCC();          // 0x8009FFCC: 1 while the list file or the model is loading
+    int IsLoading();            // 0x8009FFCC, name descriptive: 1 while the list file or the model is loading
     void ReadListFile();        // 0x800A005C, name descriptive: reads the list file and requests the files of the model
 
     // The constructor of ModelInstance shows an inlined call here; the member name is unknown.

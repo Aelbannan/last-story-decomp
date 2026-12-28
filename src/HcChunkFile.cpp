@@ -112,17 +112,17 @@ HcChunkFile::HcChunkFile(char* buffer, unsigned int magic)
 HcChunkFile::~HcChunkFile() {}
 
 // 0x80442EA4
-int HcChunkFile::fn_80442EA4() const {
+int HcChunkFile::IsSwapped() const {
     return mIsSwapped;
 }
 
 // 0x80442EAC
-unsigned int HcChunkFile::fn_80442EAC() const {
+unsigned int HcChunkFile::GetChunkNum() const {
     return mIsValid ? mDirectory->mNum : 0;
 }
 
 // 0x80442ECC
-const ChunkEntry* HcChunkFile::fn_80442ECC(int id, unsigned int index) const {
+const ChunkEntry* HcChunkFile::FindChunk(int id, unsigned int index) const {
     const ChunkEntry* entry = mDirectory->mEntries;
     unsigned int count = 0;
     for (unsigned int i = 0; i < mDirectory->mNum; i++, entry++) {

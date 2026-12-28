@@ -56,7 +56,7 @@ inline void ChaserGuard::TurnHead() {
     const Config::ChaseConfig& chase = Config::Order()->GetChase();
     atn::Vector3 offset(0.0f, mHeadTurnSide * chase.mScanRate, 0.0f);
     atn::Vector3 target = mSightControl.mRotation + offset;
-    mSightControl.fn_80129954(target, 0.3f);
+    mSightControl.SetTargetRotation(target, 0.3f);
     if (fabsf(target.y) > mSightControl.mMaxAngle.y) {
         mHeadTurnSide *= -1.0f;
     }
@@ -88,7 +88,7 @@ ChaserGuard::ChaserGuard(atn::Task* parent, const gs::NpcSetPoint* point)
 
 ChaserGuard::~ChaserGuard() {
     if (TownTask::instance_ != 0) {
-        TownTask::instance_->mMiniMap->fn_804AAFCC(this);
+        TownTask::instance_->mMiniMap->RemoveCharaIcon(this);
     }
 }
 
@@ -132,7 +132,7 @@ void ChaserGuard::UpdateState() {
         CheckPlayer();
         mLoseFrame = 0;
         if (++mSeeFrame > Config::instance_->mChase.mChaseDelay) {
-            fn_8016EB48(0, 0, 0);
+            ResetControl(0, 0, 0);
             SetState(STATE_CHASE);
         }
         break;
@@ -320,7 +320,7 @@ void ChaserGuard::UpdateLost() {
         mSeeFrame++;
         const Config::ChaseConfig& chase = Config::Order()->GetChase();
         if (mSeeFrame > chase.mFindTime) {
-            fn_8016EB48(0, 0, 0);
+            ResetControl(0, 0, 0);
             SetState(STATE_CHASE);
             return;
         }
@@ -329,7 +329,7 @@ void ChaserGuard::UpdateLost() {
         mLoseFrame++;
         const Config::ChaseConfig& chase = Config::Order()->GetChase();
         if (mLoseFrame > chase.mWaitTime) {
-            fn_8016EB48(0, 0, 0);
+            ResetControl(0, 0, 0);
             mIsReturning = 1;
             SetState(STATE_SEARCH);
             return;
@@ -454,7 +454,7 @@ void ChaserGuard::SetState(State state) {
         }
         mModel.PlayMotion(2, 1, 1.0f);
         mChaseFrame = 0;
-        TownTask::instance_->mMiniMap->fn_804AAD68(this, atn::Color(1.0f, 0.0f, 0.0f, 1.0f));
+        TownTask::instance_->mMiniMap->AddCharaIcon(this, atn::Color(1.0f, 0.0f, 0.0f, 1.0f));
         break;
     }
     case STATE_CHASE: {

@@ -19,7 +19,7 @@ class FadeColor;
 // The names of the members are descriptive, unless a comment says something else.
 class GameOverTask : public atn::Task {
 public:
-    static GameOverTask* fn_80376B68(atn::Task* parent, int arg1);  // 0x80376B68
+    static GameOverTask* SetTask(atn::Task* parent, int arg1);  // 0x80376B68, name descriptive
 
     GameOverTask(atn::Task* parent, int arg1);
     virtual ~GameOverTask();     // slot 0, 0x80376D40
@@ -27,7 +27,7 @@ public:
     virtual void LoopExecute();  // slot 2, 0x803775DC
     virtual void Draw();         // slot 3, 0x803780F8
 
-    void fn_80377298();  // 0x80377298
+    void MakeItems();  // 0x80377298, name descriptive
     void SetState(int state);
 
     atn::D2A_Task* mLayout;               // +0x48, /data/d2anime/ui_gameover.d2a

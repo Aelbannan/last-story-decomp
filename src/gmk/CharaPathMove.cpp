@@ -144,7 +144,7 @@ void CharaPathMove::ParseFile() {
         }
     } while (csv.NextLine());
 
-    mPath.fn_8032AF90(mPathPoint);
+    mPath.Create(mPathPoint);
     for (unsigned int i = 0; i < mChara.size(); i++) {
         mChara[i]->LoadMotions(mMotion.c_str(), mUpperMotion, mMoveSpeed);
     }

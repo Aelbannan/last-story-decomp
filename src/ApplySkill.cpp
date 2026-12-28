@@ -64,7 +64,7 @@ int Battle::ApplySkillChara(ApplyResult* result, const db::Skill* skill, CharaTa
         if (BattleEffSe::GetLoopEfp(skill->mEffectId)) {
             atn::Vector3 effectPosition = position != 0 ? *position : target->GetPosition();
             atn::Vector3 effectRotation = rotation != 0 ? *rotation : target->GetDirection();
-            float scale = attacker != 0 ? attacker->fn_8017AC24() : 1.0f;
+            float scale = attacker != 0 ? attacker->GetSkillScale() : 1.0f;
             SkillEffectManager::instance_->Play(skill, attacker, target, effectPosition, effectRotation, scale,
                                                 0);
         }
@@ -125,8 +125,8 @@ int Battle::ApplySkillGround(ApplyResult* result, const db::Skill* skill, CharaT
         ApplySkill(result, skill, GetEmptyStatus(), GetEmptyStatus(), flags, &Battle::gNullFactor);
     }
     if (skill != 0 && result != 0 && result->IsDamage()) {
-        BattleTask::instance_->fn_800FB1BC(attacker, skill, position, rotation, flags, 1,
-                                           attacker != 0 ? attacker->fn_8017AC24() : 1.0f);
+        BattleTask::instance_->PlayExplosion(attacker, skill, position, rotation, flags, 1,
+                                             attacker != 0 ? attacker->GetSkillScale() : 1.0f);
     }
     return result->mKind;
 }
@@ -284,7 +284,7 @@ int CalcDamage(const db::SkillBase* skill, CharaStatus* attacker, CharaStatus* t
             if ((config.mLvBonusType == 0 && attacker->mOwner->mType == 0 && target->mOwner->mType == 2) ||
                 (config.mLvBonusType == 1 && attacker->mOwner->mType == 0 && target->mOwner->mType == 2) ||
                 (config.mLvBonusType == 1 && attacker->mOwner->mType == 3 && target->mOwner->mType == 2)) {
-                int difference = attacker->mBaseParam.mLv - target->fn_80133BD8(0);
+                int difference = attacker->mBaseParam.mLv - target->CalcLevel(0);
                 damage *= Config::Order()->GetLvBonusDamage(MAX(-5, MIN(5, difference)));
             }
         }
@@ -505,7 +505,8 @@ int FindWeakAttribute(const db::SkillBase* skill, CharaStatus* attacker, const C
 }
 
 // 0x800407F4
-int fn_800407F4(const db::SkillBase* skill, CharaStatus* attacker, const CharaStatus* target, unsigned int flags) {
+int FindAbsorbAttribute(const db::SkillBase* skill, CharaStatus* attacker, const CharaStatus* target,
+                        unsigned int flags) {
     int index = -1;
     if ((flags & 0x100000) == 0x100000) {
         return -1;
@@ -638,7 +639,7 @@ int ApplySkillMain(Battle::ApplyResult* result, const db::SkillBase* skill, Char
         }
         condition = conditions[rand() % num];
     }
-    if (target->mOwner != 0 && !target->fn_8012E534()) {
+    if (target->mOwner != 0 && !target->IsInvincible()) {
         if (attacker->FindWeaponSP(0x10) != 0) {
             condition |= 0x20;
             if (BattleTask::Order() != 0) {
@@ -699,7 +700,7 @@ int ApplySkillMain(Battle::ApplyResult* result, const db::SkillBase* skill, Char
         }
         int damage = CalcDamage(skill, attacker, target, flags, option);
         result->mElement = FindWeakAttribute(skill, attacker, target, flags);
-        result->mUnk18 = fn_800407F4(skill, attacker, target, flags);
+        result->mUnk18 = FindAbsorbAttribute(skill, attacker, target, flags);
         // In the network game only the console that controls the target changes its HP.
         unsigned int own = 1;
         if (gNetManager != 0 && !gNetManager->IsOffline() && gManager2 != 0) {
@@ -766,7 +767,7 @@ int ApplySkillMain(Battle::ApplyResult* result, const db::SkillBase* skill, Char
         if ((condition & 0x80000) == 0x80000 && !(resistance & 0x80000)) {
             result->mUnk1C_40 = 1;
         }
-    } else if (fn_8021A9CC(skill)) {
+    } else if (IsAreaMagic(skill)) {
         result->mAmount = 0;
         result->mKind = 1;
     }
@@ -780,10 +781,10 @@ int ApplySkillMain(Battle::ApplyResult* result, const db::SkillBase* skill, Char
 int GetPlayerAttackBonus(int kind, const CharaTask* attacker, const CharaTask* target) {
     int result = 0;
     unsigned int type = attacker->mParam->mArmsType;
-    float levelRate = 0.1f * (attacker->mStatus.mBaseParam.mLv - target->mStatus.fn_80133BD8(0));
+    float levelRate = 0.1f * (attacker->mStatus.mBaseParam.mLv - target->mStatus.CalcLevel(0));
     float rate = MIN(0.5f, MAX(0.0f, levelRate));
     if (kind == 0 && (attacker->mStatus.mSkillFlags & 0x2000) == 0x2000) {
-        rate += BattleTask::instance_->fn_8010CA2C();
+        rate += BattleTask::instance_->GetSpeedUpAttackBonus();
     }
     if (kind == 1 && Config::instance_->mPlayer.mCounterBonus == 0) {
         rate = 0.0f;
@@ -863,11 +864,11 @@ int GetEnemyAttackBonus(int kind, const CharaTask* attacker, const CharaTask* ta
             rate = MIN(attacker->mParam->mUnk80, 2) * 0.3f;
         }
         if (attacker->mType == 3 && (attacker->mStatus.mSkillFlags & 0x2000) == 0x2000) {
-            rate += BattleTask::instance_->fn_8010CA2C();
+            rate += BattleTask::instance_->GetSpeedUpAttackBonus();
         }
     }
     if (kind == 1) {
-        if (BattleTask::instance_ != 0 && BattleTask::instance_->fn_8010CD3C(3, attacker, target)) {
+        if (BattleTask::instance_ != 0 && BattleTask::instance_->CheckAutoSkill(3, attacker, target)) {
             BattleTask::instance_->AddLogEvent(14, attacker, 3, 0);
             rate = 1.0f;
         }

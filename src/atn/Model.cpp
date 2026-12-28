@@ -42,7 +42,7 @@ ModelMaterialSet::~ModelMaterialSet() {
     }
 }
 
-void ModelMaterialSet::fn_80089AD4() {
+void ModelMaterialSet::ReleaseTextures() {
     for (unsigned int i = 0; i < mMaterials.size(); i++) {
         for (int j = 0; j < mMaterials[i]->mTextureNum; j++) {
             Texture* texture = mMaterials[i]->mTextures[j].mTexture;
@@ -53,7 +53,7 @@ void ModelMaterialSet::fn_80089AD4() {
     }
 }
 
-int ModelMaterialSet::fn_80089B5C() const {
+int ModelMaterialSet::HasValidTexture() const {
     for (unsigned int i = 0; i < mMaterials.size(); i++) {
         for (int j = 0; j < mMaterials[i]->mTextureNum; j++) {
             if (mMaterials[i]->mTextures[j].mTexture != 0 && mMaterials[i]->mTextures[j].mTexture->IsValid()) {
@@ -107,7 +107,7 @@ void ModelNodeVariation::Set(const char* name, const Vector3& translation, const
     }
 }
 
-void ModelNodeVariation::fn_80089EE4(CsvTab& csv) {
+void ModelNodeVariation::Parse(CsvTab& csv) {
     char name[256];
     strcpy(name, csv.GetNextCell());
     float x = atof(csv.GetNextCell());
@@ -126,12 +126,12 @@ void ModelNodeVariation::fn_80089EE4(CsvTab& csv) {
     Set(name, a, b, c, d);
 }
 
-void ModelNodeVariationList::fn_8008A00C(const char* text, unsigned int size) {
+void ModelNodeVariationList::Parse(const char* text, unsigned int size) {
     CsvTab csv(text, size);
     do {
         if (strcmp(csv.GetNextCell(), "NODE_EDIT") == 0) {
             ModelNodeVariation variation;
-            variation.fn_80089EE4(csv);
+            variation.Parse(csv);
             mVariations.push_back(variation);
         }
     } while (csv.NextLine());
@@ -388,16 +388,16 @@ void ModelBase::CreateMaterials() {
         }
     }
     if (mMaterialHandle.GetState() == 3) {
-        if (mMaterialHandle.fn_8047486C() > 254) {
+        if (mMaterialHandle.GetMaterialNum() > 254) {
             char text[256];
             const char* name = mMaterialHandle.GetName();
-            sprintf(text, "WARNING Too many materials (%d) in '%s'\n", mMaterialHandle.fn_8047486C(), name);
+            sprintf(text, "WARNING Too many materials (%d) in '%s'\n", mMaterialHandle.GetMaterialNum(), name);
             text[255] = 0;
             ErrorMessage::instance_->AddError(text);
         }
         if (mLod[0].mHandle.fn_80476204() == 0) {
-            for (int i = 0; i < mMaterialHandle.fn_8047486C(); i++) {
-                Material* material = mMaterialHandle.fn_80474860()[i];
+            for (int i = 0; i < mMaterialHandle.GetMaterialNum(); i++) {
+                Material* material = mMaterialHandle.GetMaterials()[i];
                 if (material->mMatSrc == 1) {
                     material->mMatSrc = 0;
                 }
@@ -416,9 +416,9 @@ void ModelBase::CreateMaterials() {
             Material* source = 0;
             const char* name = mLod[0].mChunk->mMaterialNames[i];
             unsigned int crc = crc32(name);
-            for (int j = 0; j < mMaterialHandle.fn_8047486C(); j++) {
-                if (crc == mMaterialHandle.fn_80474860()[j]->mNameCrc) {
-                    source = mMaterialHandle.fn_80474860()[j];
+            for (int j = 0; j < mMaterialHandle.GetMaterialNum(); j++) {
+                if (crc == mMaterialHandle.GetMaterials()[j]->mNameCrc) {
+                    source = mMaterialHandle.GetMaterials()[j];
                     break;
                 }
             }
@@ -495,8 +495,8 @@ void ModelBase::CreateMaterials() {
             if (mMaterialHandle.GetState() == 3) {
                 const char* name = mLod[0].mChunk->mMaterialNames[i];
                 unsigned int crc = crc32(name);
-                for (int j = 0; j < mMaterialHandle.fn_8047486C(); j++) {
-                    if (crc == mMaterialHandle.fn_80474860()[j]->mNameCrc) {
+                for (int j = 0; j < mMaterialHandle.GetMaterialNum(); j++) {
+                    if (crc == mMaterialHandle.GetMaterials()[j]->mNameCrc) {
                         materialName = name;
                         break;
                     }
@@ -588,7 +588,7 @@ void ModelBase::CreateNodeBuffers() {
         mNodeVariationNo[i] = -1;
         mNodeVisible[i] = true;
     }
-    mUnk090 = lod.mHandle.fn_80476130();
+    mUnk090 = lod.mHandle.GetInverseBind();
     mBoundCenter = (lod.mChunk->GetMax() + lod.mChunk->GetMin()) * 0.5f;
     mBoundRadius = 0.5f * (lod.mChunk->GetMax() - lod.mChunk->GetMin()).GetLength();
     CalcMatrixStack(0, 0);
@@ -606,7 +606,7 @@ Matrix3x4 ModelBase::GetSkinMatrix(int nodeNo) {
 }
 
 void ModelBase::DrawRegister() {
-    if (mLod[0].mHandle.fn_804761B0()) {
+    if (mLod[0].mHandle.GetOccluderTree()) {
         RenderManager::instance_->AddRender(this, 0, mPriority);
         return;
     }
@@ -798,7 +798,7 @@ void ModelBase::DrawMeshes(RenderManager* pParam) {
     } else {
         draw.mMaterialVisible = mMaterialVisible.GetData();
     }
-    draw.SetMeshNodes(lod->mHandle.fn_804761CC(), lod->mHandle.fn_804761E8());
+    draw.SetMeshNodes(lod->mHandle.GetMeshNodes(), lod->mHandle.GetMeshNodeNum());
     if (lod == &mShadowLod) {
         draw.mIsShadowLod = 1;
     }
@@ -819,7 +819,7 @@ void ModelBase::DrawMeshes(RenderManager* pParam) {
             GraphicsDevice::instance_->SetRenderState((StateType)6, 1);
         }
     }
-    draw.fn_8009B93C();
+    draw.Draw();
 }
 
 void ModelBase::AddVisibleNodes(const NodeChunk* node, const Matrix3x4* matrix, const Frustum* frustum, AABB* box) {
@@ -988,7 +988,7 @@ void ModelBase::CalcDrawMatrices(const Matrix3x4& view, const int* remap) {
     bool fits = pose.mNodeMtx.size() * sizeof(Matrix3x4) <= 0x1800;
     const MatrixPalette* palette = lod->mChunk->mPalette;
     const Matrix3x4* nodeMtx = pose.mNodeMtx.GetData();
-    const Matrix3x4* inverseBind = lod->mHandle.fn_80476130();
+    const Matrix3x4* inverseBind = lod->mHandle.GetInverseBind();
     Matrix3x4* out = mDrawMtx;
     DCZeroRange(out, palette->mMatrixCount * sizeof(Matrix3x4));
     Matrix3x4* work = (Matrix3x4*)OS_CACHE_BASE;
@@ -1191,7 +1191,7 @@ void ModelBase::ReloadLods(int keepFirst) {
 
 void ModelBase::InitLods() {
     for (int i = mKeepFirstLod != 0; i < mLodNum; i++) {
-        mLod[i].mChunk = mLod[i].mHandle.fn_80475DF8();
+        mLod[i].mChunk = mLod[i].mHandle.GetChunk();
     }
     for (int i = mKeepFirstLod != 0; i < mLodNum; i++) {
         Lod* lod = &mLod[i];
@@ -1200,7 +1200,7 @@ void ModelBase::InitLods() {
         }
     }
     if (mHasShadowLod && !mKeepFirstLod) {
-        mShadowLod.mChunk = mShadowLod.mHandle.fn_80475DF8();
+        mShadowLod.mChunk = mShadowLod.mHandle.GetChunk();
         CreateNodeRemap(&mShadowLod);
     }
 }
@@ -1408,7 +1408,7 @@ Material* ModelBase::GetMaterialVariation(const char* name) const {
     return 0;
 }
 
-void ModelBase::fn_80094BD8(int pixelMode) {
+void ModelBase::SetPixelMode(int pixelMode) {
     if (pixelMode == 4) {
         unsigned int count = mMaterialSet.mMaterials.size();
         for (unsigned int i = 0; i < count; i++) {
@@ -1450,7 +1450,7 @@ void ModelBase::fn_80094BD8(int pixelMode) {
     SetMaterialAttributes(&mMaterialSet);
 }
 
-void ModelBase::fn_80094D88(int mode, int noLight, int noFog, int noDepthTest, int noDepthWrite) {
+void ModelBase::SetMaterialState(int mode, int noLight, int noFog, int noDepthTest, int noDepthWrite) {
     unsigned int count = mMaterialSet.mMaterials.size();
     for (unsigned int i = 0; i < count; i++) {
         Material* material = mMaterialSet.mMaterials[i];
@@ -1542,7 +1542,7 @@ AABB ModelBase::GetBoundBox() const {
     const Pose& pose = GetPose();
     Matrix3x4 matrix(pose.mMtx);
     if (mBoundNodeNo >= 0) {
-        const Matrix3x4* inverseBind = mLod[0].mHandle.fn_80476130();
+        const Matrix3x4* inverseBind = mLod[0].mHandle.GetInverseBind();
         if (mBoundNodeNo2 >= 0) {
             int nodeNo = mBoundNodeNo;
             Matrix3x4 matrix0 = inverseBind[nodeNo].fn_8008CD50(pose.mNodeMtx[nodeNo]);
@@ -1596,7 +1596,7 @@ Texture* ModelBase::FindTextureOverride(const std::string& name) {
         unsigned int crc = crc32(name.c_str());
         for (unsigned int i = 0; i < mTextureOverrides.size(); i++) {
             if (crc == mTextureOverrides[i]->mNameCrc && name == mTextureOverrides[i]->mName) {
-                return mTextureOverrides[i]->mHandle.fn_800D8808();
+                return mTextureOverrides[i]->mHandle.GetResult();
             }
         }
     }
@@ -1624,7 +1624,7 @@ void ModelBase::SetBoundNodes(int nodeNo0, int nodeNo1) {
     }
 }
 
-void ModelBase::fn_80095F10(TextureProjectEffect& data) {
+void ModelBase::SetTextureProjectEffect(TextureProjectEffect& data) {
     if (mUnk208) {
         *mUnk208 = data;
         SetAttribute(ATTRIBUTE_80000);

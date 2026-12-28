@@ -27,10 +27,10 @@ public:
               const Color* color, const ModelMaterialSet* materialSet, const SimpleArray<int>* materialNo, Sphere sphere,
               const int* remap, unsigned int attributes, Scene* scene, const TextureProjectEffect* projection,
               SwapParamPack swapParamPack);  // 0x8009E1E4
-    void fn_8009B93C();                                 // 0x8009B93C: draws it
-    // 0x8009D58C: draws one mesh or puts it into the queue of the RenderManager
-    void fn_8009D58C(const NodeChunk* node, const NodeChunk::Mesh* mesh, int hasShadow);
-    void fn_8009E448(const NodeChunk* node);  // 0x8009E448: draws the visible nodes
+    void Draw();  // 0x8009B93C, name descriptive: draws it
+    // 0x8009D58C, name descriptive: draws one mesh or puts it into the queue of the RenderManager
+    void DrawMesh(const NodeChunk* node, const NodeChunk::Mesh* mesh, int hasShadow);
+    void DrawNodes(const NodeChunk* node);  // 0x8009E448, name descriptive: draws the visible nodes
 
     // Inlined in 0x8008E818, which evaluates the arguments from the last to the first; the names are descriptive.
     void SetNodeVisible(const bool* nodeVisible, int value) {

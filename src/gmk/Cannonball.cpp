@@ -233,7 +233,7 @@ void Cannonball::LoopExecute() {
                         mVelocity = (-n) * 0.5f + t * 0.2f;
                         mPosition = entry.mContact + entry.mNormal;
                     } else if (mHitEnabled != 0) {
-                        fn_803FBC34(entry.mContact);
+                        TriggerExplosion(entry.mContact);
                         return;
                     }
                 } else if (mHitEnabled != 0) {
@@ -358,7 +358,7 @@ int Cannonball::ScriptTrigger(ScriptParam* param) {
         mCarrier = 0;
         if (param->mIsRemote == 1) {
             if (param->mChara != 0) {
-                param->mChara->fn_801750FC();
+                param->mChara->ReleaseCannonball();
             }
             mPosition = param->mPosition;
         }
@@ -432,7 +432,7 @@ void Cannonball::Operate(CharaTask* chara) {
         return;
     }
     if (chara->mCannonball != 0) {
-        chara->fn_801750FC();
+        chara->ReleaseCannonball();
     } else {
         chara->StartCannonLift(this);
     }
@@ -489,7 +489,7 @@ void Cannonball::Explode(const atn::Vector3& pos, CharaTask* attacker, int ignor
     }
 }
 
-void Cannonball::fn_803FBC34(const atn::Vector3& pos) {
+void Cannonball::TriggerExplosion(const atn::Vector3& pos) {
     if (mExplodeSkill > 0) {
         ScriptParam param;
         param.mChara = mCarrier;

@@ -9,7 +9,7 @@ GameSystemSaveData::GameSystemSaveData() : mSceneNo(0), mUnk04(0), mUnk08(0), mF
     memset(mUnk0C, 0, sizeof(mUnk0C));
 }
 
-void GameSystemSaveData::fn_803CE408() {
+void GameSystemSaveData::Save() {
     mSceneNo = GameTask::instance_->mSceneNo;
     if (Config::instance_ != 0) {
         mUnk08 = Config::instance_->mSaveSlot;
@@ -21,7 +21,7 @@ void GameSystemSaveData::fn_803CE408() {
 
 void GameSystemSaveData::fn_803CE448() {}
 
-int GameSystemSaveData::fn_803CE44C() {
+int GameSystemSaveData::IsBroken() {
     if (0 > mSceneNo || 999999 < mSceneNo) {
         return 1;
     }

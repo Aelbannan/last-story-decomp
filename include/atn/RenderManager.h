@@ -61,10 +61,10 @@ struct RenderElement {
                   SwapParamPack swapParamPack = SwapParamPack())
         : mFlags(flags), mMaterial(material), mMesh(mesh), mScene(scene), mMatrices(matrices),
           mDescriptor(descriptor), mArrays(arrays), mLight(light), mColor(color), mProjection(projection), mName(""), mSwapParamPack(swapParamPack) {
-        fn_800BC438();
+        CalcKey();
     }
 
-    void fn_800BC438();  // 0x800BC438: makes the sort key
+    void CalcKey();  // 0x800BC438, name descriptive: makes the sort key
 
     unsigned int mKey;          // +0x00: order of the material, material, flags
     int mFlags;                 // +0x04
@@ -126,8 +126,8 @@ public:
     // argument is not used; main (0x8047AB98) gives an empty string.
     void Create(int nodeSize, const std::string& arg1);
 
-    void fn_80479EA0(FrameCallback::Function function, void* arg) { mFrameBeginCallback = FrameCallback(function, arg); }  // 0x80479EA0
-    void fn_8047A158(FrameCallback::Function function, void* arg) { mLayersEndCallback = FrameCallback(function, arg); }  // 0x8047A158
+    void SetFrameBeginCallback(FrameCallback::Function function, void* arg) { mFrameBeginCallback = FrameCallback(function, arg); }  // 0x80479EA0, name descriptive
+    void SetLayersEndCallback(FrameCallback::Function function, void* arg) { mLayersEndCallback = FrameCallback(function, arg); }  // 0x8047A158, name descriptive
 
     void SetScene(Scene* scene);  // 0x800BDB40, name descriptive: sets mScene, null for the main scene
     // Queues an object for the given layer; the float is its sort depth.
@@ -170,7 +170,7 @@ public:
     const Camera& GetCamera() const { return mCamera; }                 // 0x800F7258, name descriptive
     IRenderLayer* GetLayer(int index) const { return mLayers[index]; }  // 0x804ABEEC, name descriptive
     Texture& GetFrameBuffer() { return mFrameBuffer; }  // 0x804ABF44, name descriptive
-    void fn_8052C6C4() { mUseReflectionCamera = 1; }  // 0x8052C6C4
+    void EnableReflectionCamera() { mUseReflectionCamera = 1; }  // 0x8052C6C4, name descriptive
     void SetReflectionCamera(const Camera& camera) { mReflectionCamera = camera; }  // 0x8052C6D0; the name is descriptive
 
     // Out of line at 0x8008B964, for large functions. The name is descriptive.
@@ -192,11 +192,11 @@ public:
     bool HasQueue() const { return mQueueEnabled && !IsFull(); }
 
     static RenderManager* Order() { return instance_; }  // name in LastWorld_tools.rso, assigned by elimination
-    Scene* fn_804923AC() { return mScene; }  // 0x804923AC, weak in MapPartsArea.cpp
+    Scene* GetScene() { return mScene; }  // 0x804923AC, name descriptive, weak in MapPartsArea.cpp
     int GetKind() const { return mKind; }  // 0x8008E2D4, the name is descriptive
 
 private:
-    void fn_800BC468(GXTexObj* texture);            // 0x800BC468
+    void CreateRampTexture(GXTexObj* texture);  // 0x800BC468, name descriptive
     void CreateDepthRamp(GXTexObj* texture, int bias);  // 0x800BC618, name descriptive
 
     void CalcTextureMatrices();  // inlined in 0x800BDBC8, the name is descriptive
@@ -204,7 +204,7 @@ private:
 public:
     // Finds the scene of an object; the second argument is mSceneCallbackParam. The name is descriptive.
     typedef boost::function<Scene*(Sphere, void*)> SceneCallback;
-    void fn_8049103C(SceneCallback callback, void* arg) {  // weak at 0x8049103C
+    void SetSceneCallback(SceneCallback callback, void* arg) {  // weak at 0x8049103C, name descriptive
         mSceneCallback = callback;
         mSceneCallbackParam = arg;
     }

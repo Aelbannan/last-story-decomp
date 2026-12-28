@@ -1,5 +1,5 @@
 // nw4r::snd::DvdSoundArchive (retail snd_DvdSoundArchive.cpp). The game has its own build of this file: it has the
-// RTTI and the assertions, and the reads wait in the thread of the caller with fn_80046228 of AudioDevice.cpp.
+// RTTI and the assertions, and the reads wait in the thread of the caller with WaitDvdRead of AudioDevice.cpp.
 #include <nw4r/snd/snd_DvdSoundArchive.h>
 
 #include "atn/AudioDevice.h"
@@ -149,7 +149,7 @@ bool DvdSoundArchive::LoadFileHeader() {
             readSize = gArchiveReadResult;
             break;
         }
-        fn_80046228();
+        WaitDvdRead();
     }
     if (readSize != headerSize) {
 #line 232
@@ -183,7 +183,7 @@ bool DvdSoundArchive::LoadHeader(void* pBuffer, u32 size) {
             readSize = gArchiveReadResult;
             break;
         }
-        fn_80046228();
+        WaitDvdRead();
     }
     if (readSize != chunkSize) {
 #line 293

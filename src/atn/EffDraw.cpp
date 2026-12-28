@@ -212,10 +212,10 @@ void DrawModelsAndStrips() {
                     mode = 3;
                     break;
                 }
-                model->fn_80094D88(mode, (item->mFlags & DRAW_NO_LIGHT) == DRAW_NO_LIGHT,
-                                   (item->mFlags & DRAW_FOG) == 0,
-                                   (item->mFlags & DRAW_NO_DEPTH_TEST) == DRAW_NO_DEPTH_TEST,
-                                   (item->mFlags & DRAW_NO_DEPTH_WRITE) == DRAW_NO_DEPTH_WRITE);
+                model->SetMaterialState(mode, (item->mFlags & DRAW_NO_LIGHT) == DRAW_NO_LIGHT,
+                                        (item->mFlags & DRAW_FOG) == 0,
+                                        (item->mFlags & DRAW_NO_DEPTH_TEST) == DRAW_NO_DEPTH_TEST,
+                                        (item->mFlags & DRAW_NO_DEPTH_WRITE) == DRAW_NO_DEPTH_WRITE);
                 if (RenderManager::instance_->mKind == 4) {
                     model->SetAttribute(ModelBase::ATTRIBUTE_400 | ModelBase::ATTRIBUTE_1000);
                 } else {

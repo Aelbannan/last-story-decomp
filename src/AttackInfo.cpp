@@ -2,7 +2,7 @@
 #include "atn/MathConstant.h"
 
 // 0x800E2A24
-void AttackInfo::fn_800E2A24() {
+void AttackInfo::Clear() {
     mAttacker = 0;
     mTarget = 0;
     mSkill = 0;

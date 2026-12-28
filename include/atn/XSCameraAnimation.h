@@ -56,10 +56,10 @@ public:
     // 0x805BF414
     void GetKeyAnimVectorValue(Vector3& result, AnimElement x, AnimElement y, AnimElement z, float frame) const;
 
-    // Add a key with and without tangents; false if there is already one for the frame. The names are unknown.
-    bool fn_805BF4B8(AnimElement element, float frame, float value, float a, float b, float c, float d);  // 0x805BF4B8
-    bool fn_805BF594(AnimElement element, float frame, float value);                                      // 0x805BF594
-    void fn_805BF664();  // 0x805BF664: calculates the length from the keys
+    // Add a key with and without tangents; false if there is already one at that frame.
+    bool AddKey(AnimElement element, float frame, float value, float a, float b, float c, float d);       // 0x805BF4B8, name descriptive
+    bool AddKey(AnimElement element, float frame, float value);                                           // 0x805BF594, name descriptive
+    void CalcLength();  // 0x805BF664, name descriptive: calculates the length from the keys
 
     // The name is descriptive.
     void SetUnk04(float a, float b, float c) {
@@ -96,7 +96,7 @@ public:
     KeyAnimMap mKeys[ANIM_ELEMENT_NUM];  // +0x24
 
 private:
-    float fn_805BF218(const KeyAnimMap& keys, float frame) const;  // 0x805BF218: value of a curve
+    float CalcCurveValue(const KeyAnimMap& keys, float frame) const;  // 0x805BF218, name descriptive: value of a curve
 };
 
 }  // namespace atn

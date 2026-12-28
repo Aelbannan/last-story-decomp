@@ -145,11 +145,11 @@ int Pad::IsAnyStickMoved(Port port) const {
 }
 
 void Pad::SetAutoSleepTime(int minutes) {
-    WiiPad::instance_->fn_800DF16C(minutes);
+    WiiPad::instance_->SetAutoSleepTime(minutes);
 }
 
 int Pad::GetBatteryLevel() const {
-    return WiiPad::instance_->fn_800DF1D0();
+    return WiiPad::instance_->GetBatteryLevel();
 }
 
 }  // namespace atn

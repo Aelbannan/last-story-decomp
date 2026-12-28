@@ -50,10 +50,10 @@ public:
     ~CharaFaceControl() {}
 
     void Initialize(atn::Model* model);                         // 0x8011D424, sets mModel and its motion callback
-    void fn_8011D844(atn::MotionBuffer* buffers, int count);    // 0x8011D844, motion callback
-    // 0x8011E200, a rate below 0 takes the one of the motion set. The second parameter is not used.
-    void fn_8011E200(MotionSet& set, const atn::SimpleVector<atn::ModelNodeVariation>& variations, float rate);
-    void fn_8011EDE0(int fade);                                 // 0x8011EDE0, ends the motion, at once if fade is 0
+    void UpdateMotionBuffers(atn::MotionBuffer* buffers, int count);  // 0x8011D844, name descriptive, motion callback
+    // 0x8011E200, name descriptive, a rate below 0 takes the one of the motion set. The second parameter is not used.
+    void ApplyMotionSet(MotionSet& set, const atn::SimpleVector<atn::ModelNodeVariation>& variations, float rate);
+    void EndMotion(int fade);  // 0x8011EDE0, name descriptive, ends the motion, at once if fade is 0
 
     // The names are in LastWorld_tools.rso, the parameter types too.
     void SetMotion(int motionNo, bool eyes, bool neck, bool hair, float maxBlend, float blend);          // 0x8011E81C

@@ -92,7 +92,7 @@ void Trap::LoopExecute() {
         if (GetCurrentModel() != 0) {
             UpdateMotion(GetCurrentModel());
         }
-        if (Config::instance_->mKeyInput.fn_8012476C(0x22) != 0) {
+        if (Config::instance_->mKeyInput.IsShaken(0x22) != 0) {
             mTimer--;
         }
         if (mPlayer != 0 && (mPlayer->mStatus.mCondition & 0x20) == 0x20) {
@@ -145,7 +145,7 @@ int Trap::ScriptTrigger(ScriptParam* param) {
         break;
     case 4:
         if (mPlayer != 0) {
-            mPlayer->fn_8016EB48(0, 0, 0);
+            mPlayer->ResetControl(0, 0, 0);
         }
         mModel.SetMotion(0, 2, 0.0f, 0, 0, 0.1f, 1);
         mModel.mMotionSets[0].mSpeed = 1.0f;

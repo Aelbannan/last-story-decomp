@@ -76,7 +76,7 @@ SoundHandle Play(unsigned int sound, float volume, int startOffset, int player) 
         } else {
             core->SetFxSend(0.0f, 0.0f, 0.0f);
         }
-        float level = AudioDevice::instance_->fn_80049E44(core);
+        float level = AudioDevice::instance_->CalcVolume(core);
         if (SoundManager::instance_->CanStart(core, level) == 0) {
             core->mHandle.Stop(0);
             return handle;
@@ -106,10 +106,10 @@ SoundHandle Play(const char* name, const Vector3& position, float volume, int st
         }
         core->SetVolume(volume, 0);
         core->SetFxSend(1.0f, 1.0f, 1.0f);
-        if (AudioDevice::instance_->fn_80049C3C(name) != 0) {
+        if (AudioDevice::instance_->IsFxSendOff(name) != 0) {
             core->SetFxSend(0.0f, 0.0f, 0.0f);
         }
-        float level = AudioDevice::instance_->fn_80049E44(core);
+        float level = AudioDevice::instance_->CalcVolume(core);
         if (SoundManager::instance_->CanStart(core, level) == 0) {
             core->mHandle.Stop(0);
             return handle;

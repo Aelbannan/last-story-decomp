@@ -47,7 +47,7 @@ void ControlInteractionBase::Init(const atn::Vector3& start, const atn::Vector3&
     mSpeed = speed;
     mBlendTimer = 3;
     mOwner->mRotation = atn::GetRotationFromDirection(mDirection);
-    mOwner->fn_801446F0();
+    mOwner->StopMove();
 }
 
 ControlDuckUnderA::ControlDuckUnderA(CharaTask* owner) : ControlInteractionBase(owner, 0x18, 0x49) {}
@@ -79,7 +79,7 @@ ControlDuckUnderB::ControlDuckUnderB(CharaTask* owner, const atn::Vector3& start
     segment.mEnd = end;
     atn::GetSquareDistance(mPrevPosition, segment, &mStartPosition);
     mStartPosition += mDirection * -5.0f;
-    mOwner->fn_801446F0();
+    mOwner->StopMove();
     if (GameVoice::instance_ != 0 && rand() % 2 == 0) {
         GameVoice::instance_->PlayBattleVoice(mOwner, 12, 0, 1.0f, 10.0f);
     }
@@ -91,7 +91,7 @@ ControlDuckJoist::ControlDuckJoist(CharaTask* owner, const atn::Vector3& rotatio
     mDirection = mOwner->GetFront();
     mSpeed = 0.5f;
     mBlendTimer = 0;
-    mOwner->fn_801446F0();
+    mOwner->StopMove();
 }
 
 ControlConstrict::ControlConstrict(CharaTask* owner, const atn::Vector3& start, const atn::Vector3& end, float c)
@@ -167,7 +167,7 @@ int ControlDiveIntoWater::Execute() {
     }
     atn::Vector3 pos = GetBodyPos();
     if (mOwner->mModel.GetMotionFrame(0) < 30.0f && BattleTask::instance_ != 0) {
-        BattleTask::instance_->fn_8010A308(mPrevPosition, pos, mOwner->mCollisionRadius);
+        BattleTask::instance_->PlaySplash(mPrevPosition, pos, mOwner->mCollisionRadius);
     }
     mPrevPosition = pos;
     return result;

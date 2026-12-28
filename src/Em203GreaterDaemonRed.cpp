@@ -205,7 +205,7 @@ Em203GreaterDaemonRed::~Em203GreaterDaemonRed() {}
 bool Em203GreaterDaemonRed::Query() {
     if (!IsLoading() && !mParamFile.IsLoading() && !mUnk15BC.IsLoading() && !mUnk15C8.IsLoading() &&
         !mMb005cEfp.IsLoading() && !mBs049eEfp.IsLoading()) {
-        fn_80288E30(1.0f);
+        SetTurnRate(1.0f);
         mStatus.mImmuneCondition |= 0x1C0;
         mStatus.mImmuneCondition |= 0x10000;
         mStatus.mImmuneCondition |= 0xC219;
@@ -480,7 +480,7 @@ void Em203GreaterDaemonRed::LoopExecute() {
             break;
         }
     }
-    fn_8014C540();
+    UpdateStatus();
     Update();
     UpdateBodyColli();
     MapTask* map = GameTask::instance_ != 0 ? GameTask::instance_->GetCurrentMap() : 0;
@@ -536,7 +536,7 @@ void Em203GreaterDaemonRed::Damaged(AttackInfo& info, int a) {
     if (mActionMode == 0x16 || mActionMode == 2 || mActionMode == 0x17) {
         return;
     }
-    bool down = mStatus.fn_8029597C();
+    bool down = mStatus.IsSilence();
     info.mForce = atn::constant::VEC3_ZERO;
     info.mIgnoreFlags |= 0x10;
     ApplyDamage(info);
@@ -556,7 +556,7 @@ void Em203GreaterDaemonRed::Damaged(AttackInfo& info, int a) {
                 SetMoveDistance(atn::Vector3(0.0f, -80.0f, 0.0f));
                 atn::EffectManager::instance_->GroupClear(this, -2, 1);
             }
-        } else if (!down && mStatus.fn_8029597C()) {
+        } else if (!down && mStatus.IsSilence()) {
             ResetAction();
             mActionMode = 0x13;
             SetControlMode(3);
@@ -743,7 +743,7 @@ void Em203GreaterDaemonRed::SelectGroundAction(int force) {
         direction.Normalize();
     }
     bool thunderBolt = false;
-    if (!mSkillList[1].empty() && mSkillList[1][mSkillListIndex] == 4 && !mStatus.fn_8029597C()) {
+    if (!mSkillList[1].empty() && mSkillList[1][mSkillListIndex] == 4 && !mStatus.IsSilence()) {
         thunderBolt = true;
     }
     bool started = false;

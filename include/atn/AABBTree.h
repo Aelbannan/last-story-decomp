@@ -28,10 +28,10 @@ public:
         }
         ~Node();  // 0x80045B98
 
-        // 0x80045C88: finds out which nodes can be seen. The children of a node that is hidden are not tested.
-        void fn_80045C88(const Frustum& frustum, int* visible) const;
-        // 0x80045D7C: finds the smallest node that has the whole box in its area, and makes the nodes on the way.
-        Node* fn_80045D7C(const AABB& box, int depth);
+        // 0x80045C88, name descriptive: finds out which nodes can be seen. The children of a node that is hidden are not tested.
+        void UpdateVisible(const Frustum& frustum, int* visible) const;
+        // 0x80045D7C, name descriptive: finds the smallest node that has the whole box in its area, and makes the nodes on the way.
+        Node* AddBox(const AABB& box, int depth);
 
         int mIndex;          // +0x00, index of the node
         AABB mArea;          // +0x04, a child has a quarter of the area seen from above

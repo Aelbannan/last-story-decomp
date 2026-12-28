@@ -84,9 +84,9 @@ inline void Em204MulueMp::ResetAction() {
 inline void Em204MulueMp::StartDead() {
     mActionTimer = 0;
     ClearConditionEffect();
-    fn_80178A6C();
-    fn_8015495C(0, 1, 1, 1);
-    fn_8016DA4C();
+    ClearBufferedSkills();
+    ClearAiAction(0, 1, 1, 1);
+    ClearChant();
     mActionMode = 17;
     StartMotion(46, 0, 1.0f);
     ClearEffects();
@@ -292,7 +292,7 @@ void Em204MulueMp::LoopExecute() {
     } else if (mActionMode == 17) {
         ControlDead();
     }
-    fn_8014C540();
+    UpdateStatus();
     Update();
     UpdatePartsColli();
     for (int i = 0; i < 7; i++) {
@@ -389,7 +389,7 @@ void Em204MulueMp::UpdateActionMode() {
     } else if (mTarget != 0) {
         switch (mActionMode) {
             case 7:
-                if (fn_80158BB4()) {
+                if (IsAttackEnd()) {
                     mCapsuleActive = 1;
                     atn::ColliList::GetInstance()->UpdateActives();
                     ResetAction();
@@ -539,7 +539,7 @@ void Em204MulueMp::UpdateMove() {
         }
         moveRate = 0.5f;
     } else if (mCtrlMode == 6) {
-        fn_8013A258();
+        UpdateProgramControl();
         return;
     }
     SetCapsuleEnable(0);
@@ -654,7 +654,7 @@ void Em204MulueMp::UpdatePress() {
         }
     } else if (mActionState == 2) {
         atn::Vector3 position = mModel.GetNodeMatrix("hips")->GetTranslation();
-        if (fn_80158BB4()) {
+        if (IsAttackEnd()) {
             ResetAction();
         }
         if (mModel.GetMotionFrame(0) >= 17.0f && mModel.GetMotionFrame(0) <= 19.0f) {
@@ -861,7 +861,7 @@ void Em204MulueMp::ControlDead() {
         } else {
             mDeadDone = 1;
             Deactivate();
-            fn_800EE360();
+            NotifyDefeat();
         }
     } else {
         mDeadTime = 55;

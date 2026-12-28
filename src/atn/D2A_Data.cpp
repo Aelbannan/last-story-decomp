@@ -23,7 +23,7 @@ D2A_Data::D2A_Data()
 
 inline void D2A_Data::ReleaseAnims() {
     for (unsigned int i = 0; i < mAnims.size(); ++i) {
-        mVars.fn_801FE89C(&mAnims[i]);
+        mVars.RemoveVariable(&mAnims[i]);
     }
     mAnims.Destroy();
 }
@@ -109,7 +109,7 @@ void D2A_Data::Draw() {
     }
 }
 
-int D2A_Data::fn_801EF9B4() {
+int D2A_Data::IsLoading() {
     for (unsigned int i = 0; i < mChildren.size(); ++i) {
         if (mChildren[i]->IsLoading()) {
             return 1;
@@ -142,7 +142,7 @@ void D2A_Data::CreateAnims(unsigned int animNum) {
     mAnims.Create(animNum, MEMORY_TAG_8);
 }
 
-void D2A_Data::fn_801EFB00() {
+void D2A_Data::CalcLastFrame() {
     float maxFrame = 1.0f;
     for (unsigned int i = 0; i < mChildren.size(); ++i) {
         if (mChildren[i]->mField08 != 5) {

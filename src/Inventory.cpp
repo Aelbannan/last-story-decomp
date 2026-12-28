@@ -134,7 +134,7 @@ Inventory::Inventory()
         if (numbers != 0) {
             for (int j = 0; j < 8; j++) {
                 mColors[i].mColorNos[j] = numbers[j];
-                int index = GetItemIndex(fn_80444828(numbers[j]));
+                int index = GetItemIndex(GetColorItemId(numbers[j]));
                 if (0 <= index && index < ITEM_MAX) {
                     mItems[index].mNum = 1;
                 }
@@ -362,8 +362,8 @@ int Inventory::SubItem(int id, int num) {
         item.mNum = result - num;
         result = num;
     }
-    if (gMarketTask != 0 && gMarketTask->fn_804A24C4(id) && item.mNum <= 0) {
-        gMarketTask->fn_804A28F8(id);
+    if (gMarketTask != 0 && gMarketTask->IsMarketItem(id) && item.mNum <= 0) {
+        gMarketTask->ClearBoughtItem(id);
     }
     return result;
 }
@@ -413,7 +413,7 @@ int Inventory::GetTotalItemNum(int id) const {
     return num;
 }
 
-int Inventory::fn_804446BC(int kind, int value) const {
+int Inventory::FindItemIdBySkill(int kind, int value) const {
     for (int i = 0; i < db::GetItemNum(); i++) {
         const db::Item* item = db::GetItemByIndex(i);
         if (item != 0 && item->mItemType == kind && item->mSkillId == value) {
@@ -454,12 +454,12 @@ static int FindItemId(const atn::static_string<8, char>& name) {
     return 0;
 }
 
-int Inventory::fn_80444828(int no) const {
+int Inventory::GetColorItemId(int no) const {
     atn::static_string<8, char> name(GetColorGroupName(no));
     return FindItemId(name);
 }
 
-int Inventory::fn_8044493C(int no) const {
+int Inventory::GetEffectColorItemId(int no) const {
     atn::static_string<8, char> name(GetEffectColorName(no));
     return FindItemId(name);
 }
@@ -1159,7 +1159,7 @@ void Inventory::AddExp(CharaTask* attacker, int level, int num, int base, float 
         mBaseExp += first;
         mBonusExp += second;
         if (Config::instance_->mPlayer.mAddExpImmediately != 0) {
-            fn_80449ABC(attacker, level);
+            GiveExp(attacker, level);
         }
     }
 }
@@ -1182,7 +1182,7 @@ struct CompareMember {
     }
 };
 
-void Inventory::fn_80449ABC(const CharaTask* attacker, int level) {
+void Inventory::GiveExp(const CharaTask* attacker, int level) {
     atn::static_vector<CharaExpData, 8> members;
     members.clear();
     CharaExpData member;
@@ -1250,7 +1250,7 @@ void Inventory::fn_80449ABC(const CharaTask* attacker, int level) {
     mBonusExp = 0;
 }
 
-void Inventory::fn_8044D028() {
+void Inventory::ClearMemberExps() {
     mMemberExps.clear();
 }
 
@@ -1362,7 +1362,7 @@ int Inventory::GetLostItemId(int index) const {
     return mOverflowItems[index];
 }
 
-int Inventory::fn_8044D530(int index) const {
+int Inventory::GetOverflowItemId(int index) const {
     if (index < 0 || index >= (int)mOverflowItems.size()) {
         return -1;
     }

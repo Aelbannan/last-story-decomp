@@ -365,7 +365,7 @@ void Em202Spider::LoopExecute() {
         }
     }
     mCollisionRadius = mUnk14E0;
-    fn_8014C540();
+    UpdateStatus();
     Update();
     atn::Vector3 start(mPosition);
     start.y -= 7.0f;
@@ -392,7 +392,7 @@ void Em202Spider::LoopExecute() {
 
 void Em202Spider::Draw() {
     atn::Color color(1.0f, 1.0f, 1.0f, 1.0f);
-    if (mStatus.fn_80267B30()) {
+    if (mStatus.IsDefenseDown()) {
         color = gGuardOffColor;
     }
     mBodyColor = Lerp(mBodyColor, color, 0.15f);
@@ -402,7 +402,7 @@ void Em202Spider::Draw() {
 }
 
 void Em202Spider::Damaged(AttackInfo& info, int a) {
-    if (!mStatus.fn_80267B30() && mActionMode != 11) {
+    if (!mStatus.IsDefenseDown() && mActionMode != 11) {
         if (mActionMode >= 4 && mActionMode <= 5) {
             info.mForce = atn::constant::VEC3_ZERO;
         }
@@ -535,7 +535,7 @@ void Em202Spider::UpdateMove() {
             }
         }
     } else if (mCtrlMode == 6) {
-        fn_8013A258();
+        UpdateProgramControl();
         return;
     }
     if (pointMove) {
@@ -765,7 +765,7 @@ void Em202Spider::ControlDead() {
         } else {
             mDeadDone = 1;
             Deactivate();
-            fn_800EE360();
+            NotifyDefeat();
         }
     } else {
         mDeadTime = 30;
@@ -991,9 +991,9 @@ void Em202Spider::StartDeath() {
     }
     StopEffects();
     ClearConditionEffect();
-    fn_80178A6C();
-    fn_8015495C(0, 1, 1, 1);
-    fn_8016DA4C();
+    ClearBufferedSkills();
+    ClearAiAction(0, 1, 1, 1);
+    ClearChant();
     mActionMode = 10;
     mModel.ClearMotion(0, 0.0f);
     mModel.mActiveSetNum = 1;

@@ -239,7 +239,7 @@ void Em308InvertCrab::LoopExecute() {
     } else {
         switch (mActionMode) {
         case 7:
-            if (fn_80158BB4()) {
+            if (IsAttackEnd()) {
                 StartWait();
             }
             if (mModel.GetMotionFrame(0) >= 12.0f && mModel.GetMotionFrame(0) <= 17.0f) {
@@ -325,7 +325,7 @@ void Em308InvertCrab::LoopExecute() {
             ApplySkill(&result, mBuildUpSkill, &mStatus, &mStatus, 0, &Battle::gNullFactor);
         }
     }
-    fn_8014C540();
+    UpdateStatus();
     Update();
     if (mActionMode == 17) {
         PlayerTask* player = PlayerManager::instance_->GetCharaTop();
@@ -395,7 +395,7 @@ void Em308InvertCrab::Damaged(AttackInfo& info, int a) {
         info.mIsPopupShown = 0;
         return;
     }
-    bool isHelpless = mStatus.fn_80267B30();
+    bool isHelpless = mStatus.IsDefenseDown();
     if (!isHelpless) {
         if (mActionMode == 8) {
             info.mForce = atn::constant::VEC3_ZERO;
@@ -491,7 +491,7 @@ void Em308InvertCrab::UpdateMove() {
         return;
     }
     if (mCtrlMode == 6) {
-        fn_8013A258();
+        UpdateProgramControl();
         return;
     }
     fn_8013CB68(power, rotation, mMoveSpeed * speed, 0);
@@ -568,7 +568,7 @@ void Em308InvertCrab::UpdateNeedle() {
         }
         break;
     case 2:
-        if (fn_80158BB4()) {
+        if (IsAttackEnd()) {
             StartWait();
         } else if (mModel.GetMotionFrame(0) >= 7.0f && mModel.GetMotionFrame(0) < 8.0f) {
             atn::Vector3 position = GetModel()->GetNodeMatrix("hips")->GetTranslation();
@@ -794,7 +794,7 @@ void Em308InvertCrab::ControlDead() {
         } else {
             mDeadDone = 1;
             Deactivate();
-            fn_800EE360();
+            NotifyDefeat();
         }
     } else if (mUnk1594 == 0) {
         StartRecover();
@@ -888,9 +888,9 @@ void Em308InvertCrab::StartDeath() {
     mNeedleChargeSound.Stop(0, 0);
     ResetAction();
     ClearConditionEffect();
-    fn_80178A6C();
-    fn_8015495C(0, 1, 1, 1);
-    fn_8016DA4C();
+    ClearBufferedSkills();
+    ClearAiAction(0, 1, 1, 1);
+    ClearChant();
     mActionMode = 2;
     mModel.ClearMotion(0, 0.0f);
     mModel.mActiveSetNum = 1;

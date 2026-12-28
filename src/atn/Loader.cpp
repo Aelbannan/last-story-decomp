@@ -29,24 +29,24 @@ bool Loader::ExistsOnDVD(const char* name) {
 
 std::string FindFilePath(const std::string& name) {
     std::string path = name[0] == '/' ? std::string(name.c_str() + 1) : name;
-    if (Loader::Order() != 0 && !Loader::Order()->fn_8046D184()) {
+    if (Loader::Order() != 0 && !Loader::Order()->IsAddTypeDirectory()) {
         return path;
     }
 
     std::string extension = FileGetExtension(path);
-    if (Loader::Order() != 0 && Loader::Order()->fn_8046D18C()) {
+    if (Loader::Order() != 0 && Loader::Order()->IsUseTestDirectory()) {
         std::string leaf = FileGetLeaf(path);
         FileList list;
-        GetFileList(list, Loader::Order()->fn_8046D194(), extension.c_str(), 0x10001);
-        int index = list.fn_8006C300(leaf.c_str(), 0);
+        GetFileList(list, Loader::Order()->GetTestDirectory(), extension.c_str(), 0x10001);
+        int index = list.Find(leaf.c_str(), 0);
         if (index >= 0) {
             return list.GetName(index);
         }
     }
-    if (Loader::Order() != 0 && !Loader::Order()->fn_8046D1C4().empty()) {
+    if (Loader::Order() != 0 && !Loader::Order()->GetOverrideDirectory().empty()) {
         char localName[0x100];
         Loader::Order()->ReplaceLanguage(localName, path.c_str());
-        std::string testPath = Loader::Order()->fn_8046D1C4() + "/" + localName;
+        std::string testPath = Loader::Order()->GetOverrideDirectory() + "/" + localName;
         if (Loader::ExistsOnDVD(testPath.c_str())) {
             return testPath;
         }
@@ -95,7 +95,7 @@ std::string FindFilePath(const std::string& name) {
 void GetOpenPath(char* path, const char* name) {
     name = name[0] == '/' ? name + 1 : name;
     Loader* loader = Loader::Order();
-    if (loader != 0 && !loader->fn_8046D184()) {
+    if (loader != 0 && !loader->IsAddTypeDirectory()) {
         strcpy(path, name);
         return;
     }
@@ -105,20 +105,20 @@ void GetOpenPath(char* path, const char* name) {
         return;
     }
 
-    if (loader != 0 && Loader::Order()->fn_8046D18C()) {
+    if (loader != 0 && Loader::Order()->IsUseTestDirectory()) {
         std::string leaf = FileGetLeaf(name);
         FileList list;
-        GetFileList(list, Loader::Order()->fn_8046D194(), extension + 1, 0x10001);
-        int index = list.fn_8006C300(leaf.c_str(), 0);
+        GetFileList(list, Loader::Order()->GetTestDirectory(), extension + 1, 0x10001);
+        int index = list.Find(leaf.c_str(), 0);
         if (index >= 0) {
             strcpy(path, list.GetName(index));
             return;
         }
     }
-    if (Loader::Order() != 0 && !Loader::Order()->fn_8046D1C4().empty()) {
+    if (Loader::Order() != 0 && !Loader::Order()->GetOverrideDirectory().empty()) {
         char localName[0x100];
         Loader::Order()->ReplaceLanguage(localName, name);
-        std::string testPath = Loader::Order()->fn_8046D1C4() + "/" + localName;
+        std::string testPath = Loader::Order()->GetOverrideDirectory() + "/" + localName;
         if (Loader::ExistsOnDVD(testPath.c_str())) {
             strcpy(path, testPath.c_str());
             return;
@@ -213,7 +213,7 @@ char* Loader::ReadFile(const char* name, int* size, int arg2) {
     LH_Binary file;
     file.LoadRequestWait(name);
     *size = file.GetSize();
-    char* buffer = (char*)MemoryManager::Instance()->fn_800838AC(*size, MEMORY_TAG_2, "", "", 0);
+    char* buffer = (char*)MemoryManager::Instance()->Alloc(*size, MEMORY_TAG_2, "", "", 0);
     memcpy(buffer, file.GetBuffer(), file.GetSize());
     file.Release();
     return buffer;

@@ -149,17 +149,17 @@ void CharaMotionCommand::LoadRequest(const char* name) {
 
 int CharaMotionCommand::IsLoading() {
     if (!mFile.IsLoading()) {
-        mData = mFile.fn_80476CE4();
+        mData = mFile.GetData();
         return 0;
     }
     return 1;
 }
 
-void CharaMotionCommand::fn_80121114(CharaTask* owner) {
+void CharaMotionCommand::SetOwner(CharaTask* owner) {
     mOwner = owner;
 }
 
-void CharaMotionCommand::fn_8012111C() {
+void CharaMotionCommand::Update() {
     if (!mEnabled) {
         return;
     }
@@ -177,7 +177,7 @@ void CharaMotionCommand::fn_8012111C() {
     }
     int motionNo = model->GetMotionNo(mMotionSetNo);
     if (motionNo != mMotionNo) {
-        fn_80121E14(0);
+        StopLoop(0);
         mMotionNo = motionNo;
     }
     if (mOwner->mType == 0 && atn::SoundManager::instance_ != 0) {
@@ -188,9 +188,9 @@ void CharaMotionCommand::fn_8012111C() {
         unsigned int crc = motion->mHandle.GetNameCrc();
         if (mMotionCrc != crc || mMotionNo == 88 || mHasCommands) {
             int found = 0;
-            int played = fn_8012133C(mData, &found);
+            int played = ExecCommands(mData, &found);
             if (db::MotionCommandCommon::instance_ != 0 && played == 0) {
-                fn_8012133C(db::MotionCommandCommon::instance_->GetData(), &found);
+                ExecCommands(db::MotionCommandCommon::instance_->GetData(), &found);
             }
             mMotionCrc = crc;
             mHasCommands = found != 0;
@@ -214,7 +214,7 @@ static inline int GetWeaponNo(unsigned int nodeCrc) {
     return -1;
 }
 
-int CharaMotionCommand::fn_8012133C(const atn::MotionCommandData* data, int* found) {
+int CharaMotionCommand::ExecCommands(const atn::MotionCommandData* data, int* found) {
     if (data == 0 || data->mUnk00.empty()) {
         return 0;
     }
@@ -415,7 +415,7 @@ int CharaMotionCommand::fn_8012133C(const atn::MotionCommandData* data, int* fou
     return played;
 }
 
-void CharaMotionCommand::fn_80121E14(int atOnce) {
+void CharaMotionCommand::StopLoop(int atOnce) {
     if (mLoopEfp != 0) {
         if (atn::EffectManager::instance_ != 0) {
             atn::EffectManager::instance_->GroupClear(mLoopEfp, mMotionNo, atOnce == 0);

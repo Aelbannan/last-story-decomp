@@ -148,7 +148,7 @@ int HitSphereNodes(ColliEntry* entry, int count, const Sphere& query, const Coll
             nodeMatrix.Translate(node->mTranslation[0], node->mTranslation[1], node->mTranslation[2]);
         }
         if (node->mFlags & ColliNode::FLAG_ROTATE) {
-            nodeMatrix.fn_801496A8(node->mRotation[0], node->mRotation[1], node->mRotation[2]);
+            nodeMatrix.RotateXYZ(node->mRotation[0], node->mRotation[1], node->mRotation[2]);
         }
         if (node->mFlags & ColliNode::FLAG_SCALE) {
             nodeMatrix.Scale(node->mScale[0], node->mScale[1], node->mScale[2]);
@@ -212,7 +212,7 @@ int HitSegmentNodes(ColliEntry* entry, int count, const ColliSegment& query, con
             nodeMatrix.Translate(node->mTranslation[0], node->mTranslation[1], node->mTranslation[2]);
         }
         if (node->mFlags & ColliNode::FLAG_ROTATE) {
-            nodeMatrix.fn_801496A8(node->mRotation[0], node->mRotation[1], node->mRotation[2]);
+            nodeMatrix.RotateXYZ(node->mRotation[0], node->mRotation[1], node->mRotation[2]);
         }
         if (node->mFlags & ColliNode::FLAG_SCALE) {
             nodeMatrix.Scale(node->mScale[0], node->mScale[1], node->mScale[2]);
@@ -276,7 +276,7 @@ int HitCapsuleNodes(ColliEntry* entry, int count, const ColliCapsuleShape& query
             nodeMatrix.Translate(node->mTranslation[0], node->mTranslation[1], node->mTranslation[2]);
         }
         if (node->mFlags & ColliNode::FLAG_ROTATE) {
-            nodeMatrix.fn_801496A8(node->mRotation[0], node->mRotation[1], node->mRotation[2]);
+            nodeMatrix.RotateXYZ(node->mRotation[0], node->mRotation[1], node->mRotation[2]);
         }
         if (node->mFlags & ColliNode::FLAG_SCALE) {
             nodeMatrix.Scale(node->mScale[0], node->mScale[1], node->mScale[2]);

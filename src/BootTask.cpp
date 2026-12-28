@@ -26,7 +26,7 @@ bool BootTask::Query() {
         atn::AudioDevice::Order()->Open("/sound/LastWorld_xx.brsar");
         atn::SoundManager::instance_->mOutputMode = atn::AudioDevice::Order()->GetOutputMode();
         if (SetConfig::instance_ != 0) {
-            SetConfig::instance_->fn_8057F0FC();
+            SetConfig::instance_->LoadSoundMode();
         }
         LoadMapEnvSe();
         atn::AudioDevice::Order()->SetSoundHeap(GetBootSoundHeapSize());

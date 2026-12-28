@@ -107,8 +107,8 @@ inline int GetAxis(const char* name) {
 }
 
 // Reads the file of the gimmick except for the model.
-void fn_803FDFC0(const char* buffer, unsigned int size, SwingObject::Swing* swings, SwingObject::Work* work,
-                 atn::EfpFile* effect) {
+void ParseSwingFile(const char* buffer, unsigned int size, SwingObject::Swing* swings, SwingObject::Work* work,
+                    atn::EfpFile* effect) {  // 0x803FDFC0, name descriptive
     atn::CsvTab csv(buffer, size);
     int swingNum = 0;
     do {
@@ -263,7 +263,7 @@ void SwingObject::ParseFile() {
 }
 
 void SwingObject::ParseFileAfterLoad() {
-    fn_803FDFC0(mFile.GetBuffer(), mFile.GetSize(), mSwings, &mWork, &mEffect);
+    ParseSwingFile(mFile.GetBuffer(), mFile.GetSize(), mSwings, &mWork, &mEffect);
 }
 
 void SwingObject::SetMindows(atn::MindowsFolder* folder) {
@@ -325,10 +325,10 @@ SwingObjectInstance::SwingObjectInstance(int id, int no, const atn::Locator* loc
 int SwingObjectInstance::QuerySwing() {
     switch (mLoadStep) {
     case 0:
-        if (mInstance.mEntry->fn_8009FFCC() || mFile.IsLoading()) {
+        if (mInstance.mEntry->IsLoading() || mFile.IsLoading()) {
             return 0;
         }
-        fn_803FDFC0(mFile.GetBuffer(), mFile.GetSize(), mSwings, &mWork, &mEffect);
+        ParseSwingFile(mFile.GetBuffer(), mFile.GetSize(), mSwings, &mWork, &mEffect);
         mFile.Release();
         mLoadStep = 1;
         // fall through

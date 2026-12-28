@@ -14,8 +14,8 @@ public:
     ModelMaterialSet() {}
     ~ModelMaterialSet();  // 0x800899DC
 
-    void fn_80089AD4();       // 0x80089AD4: frees the textures
-    int fn_80089B5C() const;  // 0x80089B5C: is a texture still loading
+    void ReleaseTextures();   // 0x80089AD4, name descriptive: frees the textures
+    int HasValidTexture() const;  // 0x80089B5C, name descriptive: is a texture still loading
 
     // Both inlined in ModelBase::IsLoading, the functions themselves were removed by the linker. They stand in Model.cpp:
     // 0x804ABF84 would otherwise not be the first to mention SimpleArray<Material*>::operator[]. The names are descriptive.

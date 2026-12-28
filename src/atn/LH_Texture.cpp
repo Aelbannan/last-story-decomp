@@ -18,7 +18,7 @@ void LoadTexture::Setup() {
     }
 }
 
-void LH_Texture::fn_80478158(GXTexObj* object, GXTexWrapMode wrapS, GXTexWrapMode wrapT) const {
+void LH_Texture::InitTexObj(GXTexObj* object, GXTexWrapMode wrapS, GXTexWrapMode wrapT) const {
     if (mCore != 0) {
         const TextureChunk* chunk = GetFirstChunk<TextureChunk>(mCore->mBuffer);
         GXInitTexObj(object, chunk->mImage, chunk->mWidth, chunk->mHeight, chunk->mFormat, wrapS, wrapT, GX_FALSE);

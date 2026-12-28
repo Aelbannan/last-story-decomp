@@ -62,7 +62,7 @@ public:
 
     // Help line.
     void SetHelp(const wchar_t* text, int keepOpen);      // 0x804A3C24, name descriptive: breaks the text into lines
-    float fn_804A4264();                                  // 0x804A4264: how far the line is below its place
+    float GetInfoBarOffset();                             // 0x804A4264, name descriptive: how far the line is below its place
     float GetOpenRate();                                  // 0x804A4280, name descriptive: how far it has opened, 0 to 1
     void SetHelpOffset(float offset);                     // 0x804A5CD8, name descriptive
     void SetHelpLines(int id, const wchar_t* line0, const wchar_t* line1, const wchar_t* line2);  // 0x804A5D34, name descriptive
@@ -70,7 +70,7 @@ public:
     // Messages, closed by a button.
     void OpenMessage(const wchar_t* text);  // 0x804A4294, name descriptive: camp_info.d2a
     void SetWarningMessage(const wchar_t* text);  // 0x804A4300, name descriptive: camp_info6.d2a
-    void fn_804A65A0(const wchar_t* text);  // 0x804A65A0: camp_info.d2a, shown for one frame
+    void ShowFrameInfo(const wchar_t* text);  // 0x804A65A0, name descriptive: camp_info.d2a, shown for one frame
     void SetCheckMessage(int no, int isYes);  // 0x804A62C8, name descriptive: question; isYes: the cursor starts on yes
 
     // Show a cursor for this frame and mark a text of the layout. isDecided stops the animation of the cursor.
@@ -97,8 +97,8 @@ public:
     void AddButtonHint(int no, atn::Vector3 offset, int isPressed);  // 0x804A5E40, name descriptive: button hint for this frame
 
     // Color of the marked texts, called by ColorMarkedText while a layout is drawn.
-    void fn_804A660C(atn::Task* task, atn::D2A_Common* part, atn::Color* color, atn::Color* optColor);
-    void fn_804A71F0(atn::Task* task, atn::D2A_Common* part, atn::Color* color, atn::Color* optColor);
+    void ColorTaskText(atn::Task* task, atn::D2A_Common* part, atn::Color* color, atn::Color* optColor);  // 0x804A660C, name descriptive
+    void ColorInstanceText(atn::Task* task, atn::D2A_Common* part, atn::Color* color, atn::Color* optColor);  // 0x804A71F0, name descriptive
 
     void DrawItemName(int itemId);  // 0x804A7DD4, name descriptive: draws the name of an item with the text around it
 
@@ -138,7 +138,7 @@ extern MenuCommonTask* gMenuCommonTask;  // the instance, the name is descriptiv
 void StartTextLayout(atn::D2A_Task* task, float timer, int arg, float step, int loop);  // 0x804A39EC, name descriptive
 void PlayLayout(MenuCommonTask::Layout* task, float timer, int arg, float step, int loop);  // 0x804A3A68, name descriptive
 void StartLayout(atn::D2A_Task* task, float timer, int arg, float step, int loop);  // 0x804A3AF0, name descriptive
-void fn_804A3B60(MenuCommonTask::Layout* task, float timer, int arg, float step, int loop);
+void StartInstanceLayout(MenuCommonTask::Layout* task, float timer, int arg, float step, int loop);  // 0x804A3B60, name descriptive
 void ColorMarkedText(atn::D2A_Common* part, atn::Color* color, atn::Color* optColor);  // 0x804A3BD4, name descriptive
 
 // Move a cursor with the cross and the stick; the sound is played when it moves. The third argument of the first and

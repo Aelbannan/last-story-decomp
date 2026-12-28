@@ -101,12 +101,12 @@ public:
     virtual void Draw();         // slot 3, 0x805A2FD4, empty
 
     void SetState(int state);  // 0x805A2FD8, name descriptive
-    void fn_805A32CC(int value);
+    void SetSongNo(int value);  // 0x805A32CC, name descriptive
     void SetPosition(const atn::Vector3& position);  // 0x805A344C, name descriptive
-    void fn_805A3590(float value);
-    void fn_805A3664(float value);
-    void fn_805A3738(float value);
-    void fn_805A380C(int value);
+    void SetDistance(float value);  // 0x805A3590, name descriptive
+    void SetMinVolume(float value);  // 0x805A3664, name descriptive
+    void SetMaxVolume(float value);  // 0x805A3738, name descriptive
+    void SetReduceEnvSe(int value);  // 0x805A380C, name descriptive
 
     static SongManager* instance_;  // 0x8087F9F0
 

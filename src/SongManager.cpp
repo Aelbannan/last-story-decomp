@@ -72,7 +72,7 @@ void SongManager::LoopExecute() {
         return;
     }
     if (mLoading != 0) {
-        if (mBgm->fn_8004B0E4()) {
+        if (mBgm->IsPreparing()) {
             return;
         }
         mLoading = 0;
@@ -170,7 +170,7 @@ void SongManager::SetState(int state) {
         GameBgm::instance_->ChangeBgm(-100, 1.0f, GetFadeFrame(), 0, 0);
         mBgm = GameBgm::instance_->mActivePlayers[1];
         atn::SoundManager::instance_->mNextCategory = 1;
-        mBgm->fn_8004AFAC(sSongs[mSongNo].mName, mPosition.mValue, 0);
+        mBgm->Prepare(sSongs[mSongNo].mName, mPosition.mValue, 0);
         atn::SoundManager::instance_->mNextCategory = 0;
         mLoading = 1;
     } else if (prevState == 1 && mState == 0) {
@@ -179,14 +179,14 @@ void SongManager::SetState(int state) {
             mBgm->Stop(GetFadeFrame());
             mBgm = 0;
             if (mReduceEnvSe != 0) {
-                fn_805A380C(0);
+                SetReduceEnvSe(0);
                 mReduceEnvSe = 1;
             }
         }
     }
 }
 
-void SongManager::fn_805A32CC(int value) {
+void SongManager::SetSongNo(int value) {
     int prev = mSongNo;
     mSongNo = value;
     if (mState == 1 && prev != mSongNo) {
@@ -198,7 +198,7 @@ void SongManager::fn_805A32CC(int value) {
         GameBgm::instance_->ChangeBgm(mSongNo * -100 - 1000, 1.0f, GetFadeFrame(), 1, 0);
         mBgm = GameBgm::instance_->mActivePlayers[1];
         atn::SoundManager::instance_->mNextCategory = 1;
-        mBgm->fn_8004AFAC(sSongs[mSongNo].mName, mPosition.mValue, startTime);
+        mBgm->Prepare(sSongs[mSongNo].mName, mPosition.mValue, startTime);
         atn::SoundManager::instance_->mNextCategory = 0;
         mLoading = 1;
     }
@@ -209,22 +209,22 @@ void SongManager::SetPosition(const atn::Vector3& position) {
     mPosition.Start(position, GetFadeFrame(), speed);
 }
 
-void SongManager::fn_805A3590(float value) {
+void SongManager::SetDistance(float value) {
     float frame = GetFadeFrame();
     mDistance.Start(value, frame);
 }
 
-void SongManager::fn_805A3664(float value) {
+void SongManager::SetMinVolume(float value) {
     float frame = GetFadeFrame();
     mMinVolume.Start(value, frame);
 }
 
-void SongManager::fn_805A3738(float value) {
+void SongManager::SetMaxVolume(float value) {
     float frame = GetFadeFrame();
     mMaxVolume.Start(value, frame);
 }
 
-void SongManager::fn_805A380C(int value) {
+void SongManager::SetReduceEnvSe(int value) {
     mReduceEnvSe = value;
     if (mState == 1 && EnvSeManager::instance_ != 0) {
         if (mReduceEnvSe != 0) {

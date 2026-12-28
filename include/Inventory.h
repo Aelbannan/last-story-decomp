@@ -130,9 +130,9 @@ public:
     // return the item, its number and if it could be added.
     int AddTreasureBoxItem(int treasureId, int showMessage, int index, const PlayerTask* player, int force, int* itemId,
                            int* num, int* success);
-    int fn_804446BC(int kind, int value) const;    // 0x804446BC: id of the item with these mItemType and mSkillId, or 0
-    int fn_80444828(int no) const;                 // 0x80444828: id of the item with the name db 0x8020BD3C gives
-    int fn_8044493C(int no) const;                 // 0x8044493C: the same with 0x8020BD78
+    int FindItemIdBySkill(int kind, int value) const;  // 0x804446BC, name descriptive: id of the item with these mItemType and mSkillId, or 0
+    int GetColorItemId(int no) const;              // 0x80444828, name descriptive: id of the item with the name db 0x8020BD3C gives
+    int GetEffectColorItemId(int no) const;        // 0x8044493C, name descriptive: the same with 0x8020BD78
     int GetInvisibleItemId(int no) const;          // 0x80444A50, name descriptive: the same with 0x8020BDAC
     // Inlined in 0x801D19F0; the name is descriptive.
     int GetUnk80444A50Num(int no) { return GetItemNum(GetInvisibleItemId(no)); }
@@ -167,9 +167,9 @@ public:
     static void AdjustReward(int& first, int& second, int playerLevel, int level);
     // 0x80449A18: adds the rewards to mBaseExp and mBonusExp
     void AddExp(CharaTask* attacker, int level, int num, int base, float rate);
-    void fn_80449ABC(const CharaTask* attacker, int level);  // 0x80449ABC: gives them to the players
+    void GiveExp(const CharaTask* attacker, int level);  // 0x80449ABC, name descriptive: gives them to the players
 
-    void fn_8044D028();                       // 0x8044D028: clears mMemberExps
+    void ClearMemberExps();  // 0x8044D028, name descriptive: clears mMemberExps
     CostumeEditParam* GetProtectorEditParam(int index);  // 0x8044D034: from mCostumeEditParams, 0 if there is none
     // The equipment of a member, by the id of the character or by the number no of the member.
     void EquipProtector(int slot, int number, int a, int charaId);   // 0x8044D060: sets an armor
@@ -184,7 +184,7 @@ public:
     void RemoveLostItem(int index);         // 0x8044D490, name descriptive: removes one
     void ClearLostItems();                  // 0x8044D4F0, name descriptive: removes all
     int GetLostItemId(int index) const;     // 0x8044D500, name descriptive: id of one, -1 if there is none
-    int fn_8044D530(int index) const;       // 0x8044D530: the same
+    int GetOverflowItemId(int index) const;  // 0x8044D530, name descriptive: the same
     int GetAppraiseNum();                   // 0x8044D560: their number
     void FinishAppraise(int index);         // 0x8044D56C: gets one back
     void AddMoney(int money);               // 0x8044D678: adds money

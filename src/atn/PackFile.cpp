@@ -155,7 +155,7 @@ int PackFile::ListFiles(FileList* list, const char* path, const char* extension,
         if (dir != 0 && *rest == 0) {
             for (int i = dir->mFirstDir; i < dir->mFirstDir + dir->mDirCount; i++) {
                 const char* name = names + dirNames[i];
-                list->fn_8006BD78(name);
+                list->Add(name);
                 count++;
                 list->mStrings[list->mCount - 1].mType = 1;
                 if (flags & 1) {
@@ -168,7 +168,7 @@ int PackFile::ListFiles(FileList* list, const char* path, const char* extension,
             for (int i = dir->mFirstFile; i < dir->mFirstFile + dir->mFileCount; i++) {
                 const char* name = names + fileNames[i];
                 if (all || strcmp(extension, "*") == 0 || FileGetExtension(name) == extension) {
-                    list->fn_8006BD78(name);
+                    list->Add(name);
                     count++;
                     list->mStrings[list->mCount - 1].mType = 2;
                 }

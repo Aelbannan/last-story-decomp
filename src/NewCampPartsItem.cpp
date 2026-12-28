@@ -257,7 +257,7 @@ void NewCampPartsItem::Draw() {
 
     if (mCampSort != 0) {
         mCampSort->FreezeTask();
-        if (mState == STATE_LIST && gMenuCommonTask->fn_804A4264() >= -5.0f) {
+        if (mState == STATE_LIST && gMenuCommonTask->GetInfoBarOffset() >= -5.0f) {
             mCampSort->MeltTask();
             rect.mField00 = 515.0f;
             rect.mField04 = 360.0f;

@@ -24,13 +24,13 @@ public:
     virtual void Damaged(AttackInfo& info, int a);  // slot 13 0x80247C1C
     virtual void DamagedSub(AttackInfo& info);      // slot 14 0x80247C60
 
-    // Names unknown.
-    void fn_80247C68(CharaTask* chara);                             // 0x80247C68
-    void fn_80247DA4();                                             // 0x80247DA4
-    void fn_80247FB0();                                             // 0x80247FB0
-    void fn_8024845C();                                             // 0x8024845C
-    void fn_80248854(PlayerTask* chara, GimmickCommon* gimmick);  // 0x80248854
-    void fn_80248A4C(int damaged);                                  // 0x80248A4C
+    // Names unknown or descriptive.
+    void SaveDraggedChara(CharaTask* chara);                        // 0x80247C68, name descriptive
+    void UpdateSearch();                                            // 0x80247DA4, name descriptive
+    void UpdateDrag();                                              // 0x80247FB0, name descriptive
+    void UpdateEnterCoffin();                                       // 0x8024845C, name descriptive
+    void StartAppearBefore(PlayerTask* chara, GimmickCommon* gimmick);  // 0x80248854, name descriptive
+    void StartVanish(int damaged);  // 0x80248A4C, name descriptive
 
     // Inlined at the start of every action; the names are descriptive.
     void ChangeAction(int action);

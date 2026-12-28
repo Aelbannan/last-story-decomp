@@ -28,7 +28,7 @@ public:
     bool IsValid() const;               // 0x80125474, name descriptive: is the destination usable
     int Start();                        // 0x801255C8, name descriptive: starts the way to the destination that was set
     void Update();                      // 0x80126214, name descriptive: per-frame update
-    void Stop(int keepHide, int keepGuard, int c);  // 0x80127D8C, name descriptive: stops; the arguments go to CharaTask::fn_8016EB48
+    void Stop(int keepHide, int keepGuard, int c);  // 0x80127D8C, name descriptive: stops; the arguments go to CharaTask::ResetControl
     float GetDistance() const;          // 0x801279E8, name descriptive: distance to the destination
     bool StopUnlessKept();              // 0x80127EF4, name descriptive: stops unless bit 0 of mFlags is set
     void Restart();                     // 0x80128090, name descriptive: sets the same destination again
@@ -38,8 +38,8 @@ public:
     void SetWarpPoint(int id, const atn::Vector3& position, int flags);          // 0x80128818, name descriptive: gs::WarpPoint by id
     void SetTarget(CharaTask* target, const atn::Vector3& position, int flags);  // 0x80128930, name descriptive
     void SetPosition(const atn::Vector3& target, const atn::Vector3& position, float rotationY, int flags);  // 0x80128A30, name descriptive
-    void fn_80128B20(CharaTask* target, const atn::Vector3& position, float distance, int flags);
-    void fn_80128C08(CharaTask* target, const atn::Vector3& position, float rotationY, int flags);
+    void SetTargetDistance(CharaTask* target, const atn::Vector3& position, float distance, int flags);  // 0x80128B20, name descriptive
+    void SetTargetAngle(CharaTask* target, const atn::Vector3& position, float rotationY, int flags);  // 0x80128C08, name descriptive
     bool CanGoStraight() const;         // 0x80128CF8, name descriptive: can the owner walk to the destination in a straight line
     void GoToDestination();             // 0x80129144, name descriptive: leaves the points and goes to the destination itself
     Section FindSection(int start, int end);  // 0x80129670, name descriptive: between two points, from 1

@@ -27,7 +27,7 @@ struct GameMessage {
 // The names of the members are descriptive, unless a comment says something else.
 class GameMessageList {
 public:
-    void fn_803B35FC(const wchar_t* data, unsigned int size);  // reads the messages
+    void Parse(const wchar_t* data, unsigned int size);        // 0x803B35FC, name descriptive: reads the messages
     void Destroy();                                            // releases the messages and the file
     const GameMessage* GetMessage(int id) const;               // 0x803B3B38: text with the number, or 0
     void LoadRequest(const char* name);                        // requests the file

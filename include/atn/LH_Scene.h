@@ -13,12 +13,12 @@ class LH_Scene : public LoadHandle {
 public:
     virtual void LoadRequest(const char* name);
 
-    Light* fn_80477FA4() const;  // 0x80477FA4
-    Camera* fn_80477FC0() const;  // 0x80477FC0
-    int fn_80477FDC() const;  // 0x80477FDC
-    int fn_80477FF8() const;  // 0x80477FF8
-    int fn_80478014() const;  // 0x80478014: SceneChunk::mAmbientLightNum
-    AmbientLightChunk** fn_80478034() const;  // 0x80478034: SceneChunk::mAmbientLights
+    Light* GetLights() const;  // 0x80477FA4, name descriptive
+    Camera* GetCameras() const;  // 0x80477FC0, name descriptive
+    int GetLightNum() const;  // 0x80477FDC, name descriptive
+    int GetCameraNum() const;  // 0x80477FF8, name descriptive
+    int GetAmbientLightNum() const;  // 0x80478014, name descriptive: SceneChunk::mAmbientLightNum
+    AmbientLightChunk** GetAmbientLights() const;  // 0x80478034: SceneChunk::mAmbientLights
 };
 
 } // namespace atn

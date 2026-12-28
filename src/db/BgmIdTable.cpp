@@ -57,7 +57,7 @@ const char* GetBgmName(int id) {
     return sNoName;
 }
 
-int fn_80207F34(int id) {
+int KeepsBgmPosition(int id) {
     for (int i = 0; i < sBgmIdNum; i++) {
         if (id == sBgmIds[i].mId) {
             return sBgmIds[i].mKeepsPosition;

@@ -325,7 +325,7 @@ void RotaryRoom::SetMapEffects(int start) {
     if (start) {
         for (MapPartsBase* part = mMap->mParts; part != 0; part = part->GetNext()) {
             if (part->GetType() == 5) {
-                static_cast<MapPartsGimmickLoc*>(part)->fn_8049994C(atn::constant::VEC3_ZERO, mTurnRotation);
+                static_cast<MapPartsGimmickLoc*>(part)->MoveEffects(atn::constant::VEC3_ZERO, mTurnRotation);
                 static_cast<MapPartsGimmickLoc*>(part)->Start();
             }
         }
@@ -432,7 +432,7 @@ void RotaryRoom::SetMindows(atn::MindowsFolder* folder) {
     child->AddBool("isShow", &mVisible, 0, 0);
     child->AddInt("locData", &mLocData, 0, 99, 1, 0, 0);
     child->AddInt("rotOffsetFrame_", &mRotOffsetFrame, 0, 9999, 1, 0, 0);
-    mMotionCommand.fn_803F11F8(child);
+    mMotionCommand.SetMindows(child);
 }
 
 }  // namespace gmk

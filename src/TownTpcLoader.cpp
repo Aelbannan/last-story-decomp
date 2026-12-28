@@ -58,14 +58,14 @@ bool TownTpcLoader::Query() {
 }
 
 // 0x805B9D5C
-void TownTpcLoader::fn_805B9D5C() {
+void TownTpcLoader::DeleteNpcs() {
     GameScene* scene = GameTask::instance_->mScene;
     for (unsigned int i = 0; i < mCharas.size(); i++) {
         scene->CancelPointMove(mCharas[i]);
         scene->mEventScript->fn_803957F0(mCharas[i]->mScriptID);
         scene->SetConstrainModelVisible(mCharas[i], 0);
         if (GameVoice::instance_ != 0) {
-            GameVoice::instance_->fn_803EAC3C(mCharas[i]);
+            GameVoice::instance_->RemoveChara(mCharas[i]);
         }
         if (GameUI::instance_ != 0) {
             GameUI::instance_->RemoveChara(mCharas[i]);

@@ -4,7 +4,7 @@
 #include "SkillEffect.h"
 #include "atn/MathConstant.h"
 
-void AiTarget::fn_8003E918() {
+void AiTarget::Clear() {
     mOwner = 0;
     mType = 4;
     mChara = 0;
@@ -14,7 +14,7 @@ void AiTarget::fn_8003E918() {
     mTime = -1;
 }
 
-atn::Vector3 AiTarget::fn_8003E950() const {
+atn::Vector3 AiTarget::GetPosition() const {
     if (mType == 0 && mChara != 0) {
         return mChara->mPosition + mOffset;
     }

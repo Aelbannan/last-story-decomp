@@ -118,7 +118,7 @@ void D2AMpMenuMessageList::ShowButtonHelp(int enable) {
 
 // The lobby must not use the same input.
 static inline void SkipLobby() {
-    if (gD2AMpMenuLobby != 0 && !gD2AMpMenuLobby->fn_804C2C14()) {
+    if (gD2AMpMenuLobby != 0 && !gD2AMpMenuLobby->HasPlayerLeft()) {
         gD2AMpMenuLobby->SkipExecute();
     }
 }
@@ -201,22 +201,22 @@ int D2AMpMenuMessageList::MoveCursor(int count) {
         if (--mCursor < 0) {
             mCursor += atn::net::UserSetting::PAGE_SIZE;
         }
-        Config::instance_->GetKeyInput().fn_80124BFC(atn::Pad::KEY_0, 1);
+        Config::instance_->GetKeyInput().LockKey(atn::Pad::KEY_0, 1);
     } else if (IsRepeatDown()) {
         if (++mCursor >= atn::net::UserSetting::PAGE_SIZE) {
             mCursor -= atn::net::UserSetting::PAGE_SIZE;
         }
-        Config::instance_->GetKeyInput().fn_80124BFC(atn::Pad::KEY_1, 1);
+        Config::instance_->GetKeyInput().LockKey(atn::Pad::KEY_1, 1);
     } else if (IsRepeatLeft()) {
         if (--gMessagePage < 0) {
             gMessagePage += atn::net::UserSetting::PAGE_COUNT;
         }
-        Config::instance_->GetKeyInput().fn_80124BFC(atn::Pad::KEY_2, 1);
+        Config::instance_->GetKeyInput().LockKey(atn::Pad::KEY_2, 1);
     } else if (IsRepeatRight()) {
         if (++gMessagePage >= atn::net::UserSetting::PAGE_COUNT) {
             gMessagePage -= atn::net::UserSetting::PAGE_COUNT;
         }
-        Config::instance_->GetKeyInput().fn_80124BFC(atn::Pad::KEY_3, 1);
+        Config::instance_->GetKeyInput().LockKey(atn::Pad::KEY_3, 1);
     }
     if (cursor != mCursor || page != gMessagePage) {
         PlaySystemSe(3);
@@ -224,11 +224,11 @@ int D2AMpMenuMessageList::MoveCursor(int count) {
     }
     if (atn::Pad::IsPress(atn::Pad::KEY_4)) {
         PlaySystemSe(1);
-        Config::instance_->GetKeyInput().fn_80124BFC(atn::Pad::KEY_4, 1);
+        Config::instance_->GetKeyInput().LockKey(atn::Pad::KEY_4, 1);
         result = 1;
     } else if (atn::Pad::IsPress(atn::Pad::KEY_5)) {
         PlaySystemSe(2);
-        Config::instance_->GetKeyInput().fn_80124BFC(atn::Pad::KEY_5, 1);
+        Config::instance_->GetKeyInput().LockKey(atn::Pad::KEY_5, 1);
         result = 2;
     }
     return result;

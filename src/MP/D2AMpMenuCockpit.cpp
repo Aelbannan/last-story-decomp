@@ -115,12 +115,12 @@ void D2AMpMenuCockpit::UpdateStart() {
     if (mVoiceNo == 0 && mReadyGo->GetTimer() < 45.0f) {
         mVoiceNo++;
         if (GameVoice::instance_ != 0) {
-            GameVoice::instance_->fn_803E9608("VO_ARCOM_001", 1.0f, 0, 1);
+            GameVoice::instance_->Play("VO_ARCOM_001", 1.0f, 0, 1);
         }
     } else if (mVoiceNo == 1 && mReadyGo->GetTimer() >= 45.0f) {
         mVoiceNo++;
         if (GameVoice::instance_ != 0) {
-            GameVoice::instance_->fn_803E9608("VO_ARCOM_002", 1.0f, 0, 1);
+            GameVoice::instance_->Play("VO_ARCOM_002", 1.0f, 0, 1);
         }
     }
     if (mReadyGo->IsFinished()) {

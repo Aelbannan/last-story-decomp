@@ -16,7 +16,7 @@ public:
     virtual void LoadRequest(const char* name);
 
     void SetHoldBuffer(int holdBuffer);
-    MotionCommandData* fn_80476CE4() const;  // 0x80476CE4: the data of the file, null without a file
+    MotionCommandData* GetData() const;  // 0x80476CE4, name descriptive: the data of the file, null without a file
 
 protected:
     MotionCommandCallback mLoadParam; // +0x08, copied into the core at +0x60

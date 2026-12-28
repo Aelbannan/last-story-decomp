@@ -101,8 +101,8 @@ public:
 
     // 0x8029F3AC: mHP as a part of its maximum. The name is descriptive.
     float GetHPRate() const { return mBaseParam.mMaxHP > 0 ? mHP / mBaseParam.mMaxHP : 0.0f; }
-    // Weak function in the game, name unknown: is condition 4 set.
-    bool fn_8029597C() const { return (mCondition & 4) == 4; }  // 0x8029597C
+    // Weak function in the game, name descriptive: is condition 4 set.
+    bool IsSilence() const { return (mCondition & 4) == 4; }  // 0x8029597C
     // Weak function in the game, name descriptive: are all bits of condition set.
     bool CheckCondition(unsigned int condition) const { return (mCondition & condition) == condition; }  // 0x8013A16C
 
@@ -114,12 +114,12 @@ public:
 
     // Inlined four times in 0x800E62AC. The name is descriptive.
     float GetMPRate() const { return mBaseParam.mMaxMP > 0 ? mMP / mBaseParam.mMaxMP : 0.0f; }
-    // Weak functions in the game, names unknown: is one of two conditions set.
-    bool fn_80267B30() const { return (mCondition & 0x80000) == 0x80000 || (mCondition & 0x1000000) == 0x1000000; }  // 0x80267B30
-    bool fn_80316F74() const { return (mCondition & 8) == 8 || (mCondition & 0x200) == 0x200; }                      // 0x80316F74
+    // Weak functions in the game: is one of two conditions set.
+    bool IsDefenseDown() const { return (mCondition & 0x80000) == 0x80000 || (mCondition & 0x1000000) == 0x1000000; }  // 0x80267B30, name descriptive
+    bool IsSlow() const { return (mCondition & 8) == 8 || (mCondition & 0x200) == 0x200; }                           // 0x80316F74, name descriptive
     // Inlined at 0x80307404, 0x803074BC and 0x8030756C.
     bool IsUnkA() const {
-        return fn_80316F74() || (mCondition & 0x800000) == 0x800000 || (mCondition & 0x1000000) == 0x1000000;
+        return IsSlow() || (mCondition & 0x800000) == 0x800000 || (mCondition & 0x1000000) == 0x1000000;
     }
 
     // Names of members without a debug text in the comment are descriptive.
@@ -207,20 +207,20 @@ public:
         }
     }
     float GetMotionSpeedRate() const;  // 0x8012DB04, name descriptive: speed of the motions, 1.0f is normal
-    void fn_8012DD70();              // the HP are used up
+    void SetDead();  // 0x8012DD70, name descriptive: the HP are used up
     void ApplyDamage(int damage, unsigned int condition, const db::SkillBase* skill);  // 0x8012DF7C, name descriptive
-    void fn_8012E244(const db::SkillBase* skill);
-    bool fn_8012E534() const;        // condition 0x1000
+    void ApplyBufferedSkill(const db::SkillBase* skill);  // 0x8012E244, name descriptive
+    bool IsInvincible() const;       // 0x8012E534, name descriptive: condition 0x1000
     void Update();                   // 0x8012E540, name descriptive: one frame: HP and MP, timers of the conditions and the buffs
-    void fn_8012F188(float rate);    // adds to mExplosion
+    void AddExplosion(float rate);   // 0x8012F188, name descriptive: adds to mExplosion
     float GetExplosion() const { return mExplosion; }  // inlined in 0x80149A30
-    int fn_8012F3D8() const;         // stage of mExplosion, 0 to 3
+    int GetExplosionStage() const;  // 0x8012F3D8, name descriptive: stage of mExplosion, 0 to 3
     void SetConditionWithTime(unsigned int condition, int time, int permanent);  // 0x80133130, name descriptive
     int GetConditionCount(unsigned int condition) const;  // 0x801333A4, name descriptive: mConditionTimes of the condition, -1 if there is none
     void ClampHpMp();  // 0x801333E4, name descriptive: keeps HP and MP between 0 and the maximum
     int AddExp(int exp, CharaGrowth* growth);  // 0x8013354C, name descriptive: adds experience, returns the number of new levels
     void SetLevelOffset(int levelOffset);  // 0x80133B30, name descriptive
-    int fn_80133BD8(int a) const;    // the level that is shown
+    int CalcLevel(int a) const;  // 0x80133BD8, name descriptive: the level that is shown
     // A negative argument stands for any value.
     // Inlined in 0x804EFF78, the name is descriptive.
     void AddWeaponSP(const db::wp::SP& sp) {
@@ -237,7 +237,7 @@ public:
     void ClearBuffSP();  // 0x8013407C, name descriptive: removes the buffs of the owner
     const db::wp::BuffSP* FindBuffSP(int id) const;  // 0x80134134, name descriptive: element of mBuffSPs with this id or null
     int CalcBuffSPTotal(int id, int condition) const;  // 0x80134168, name descriptive: sum of SP::mValue in mBuffSPs
-    int fn_801341B8(int id, int condition) const;  // sum of SP::mRate in mBuffSPs
+    int CalcBuffSPRateTotal(int id, int condition) const;  // 0x801341B8, name descriptive: sum of SP::mRate in mBuffSPs
     // Tests of CharaParam::mJob and mArmsType of the owner.
     bool fn_80134208() const;  // 0 or 1
     bool fn_80134234() const;  // mArmsType is 2
@@ -246,7 +246,7 @@ public:
     bool fn_80134290() const;  // 3
     bool fn_801342B0() const;  // 3 as well
     void ApplyDoping(const db::Item* item, int growthKind);  // 0x801342D0, name descriptive
-    void fn_8013459C();
+    void SetRandomLevelAdd();  // 0x8013459C, name descriptive
     // Clears the bit. Inlined in 0x8012CE4C, the name is descriptive.
     void ClearLearned(int no) {
         if (0 > no || no >= 128) {
@@ -258,9 +258,9 @@ public:
     }
     void LearnSkill(int no);  // 0x80134674, name descriptive: sets a bit of mGrowth.mLearned
     bool IsLearnedSkill(int no, int a) const;  // 0x801346C8, name descriptive: tests a bit of mGrowth.mLearned; all callers pass 0 for a
-    void fn_80134724(int add);
-    void fn_80134774(int no, int on);     // stores a bit of mHiddenArmor
-    bool fn_801347C8(int no) const;       // tests a bit of mHiddenArmor
+    void AddHateAttLv(int add);  // 0x80134724, name descriptive
+    void SetHiddenArmor(int no, int on);  // 0x80134774, name descriptive: stores a bit of mHiddenArmor
+    bool IsHiddenArmor(int no) const;     // 0x801347C8, name descriptive: tests a bit of mHiddenArmor
     // The parameters of a player character with other equipment, for the menus. A kind is 1 for a weapon and 2 for an
     // armor, the slot is its place and the number that of the ArmsParam or EquipParam.
     CharaParamBase CalcEquipParam(int playerType, int kind0, int slot0, int number0, int kind1, int slot1, int number1);  // 0x80134800, name descriptive

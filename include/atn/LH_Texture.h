@@ -11,8 +11,8 @@ class LH_Texture : public LoadHandle {
 public:
     virtual void LoadRequest(const char* name);
 
-    // 0x80478158: sets the texture up for GX, without mipmaps
-    void fn_80478158(GXTexObj* object, GXTexWrapMode wrapS, GXTexWrapMode wrapT) const;
+    // 0x80478158, name descriptive: sets the texture up for GX, without mipmaps
+    void InitTexObj(GXTexObj* object, GXTexWrapMode wrapS, GXTexWrapMode wrapT) const;
     unsigned int GetNumMipLevels() const;
 };
 

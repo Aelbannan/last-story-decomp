@@ -172,7 +172,7 @@ int ControlWallDown::Execute() {
     mOwner->SetPosition(atn::Lerp(mStartPosition, mGoalPosition, rate));
     if (model->GetMotionFrame(0) >= model->GetMotionEndFrame(0)) {
         if (mOwner->mPrevCtrlMode == 2) {
-            mOwner->fn_8015495C(0, 1, 1, 1);
+            mOwner->ClearAiAction(0, 1, 1, 1);
         }
         result = 1;
     }
@@ -223,12 +223,13 @@ int ControlWallSlash::Execute() {
         mOwner->SetPosition(position);
         if (mHitDone == 0 && mTimer <= 0.0f) {
             mHitDone = 1;
-            mOwner->fn_8016DA4C();
+            mOwner->ClearChant();
             Hit(mOwner->mSkill, mOwner->GetPosition(), mOwner->GetDirection());
             if (mOwner->mStatus.HasTensionTime()) {
                 const db::Skill* bonusSkill = db::GetSkill(5013);
                 BattleTask* bonusTask = BattleTask::Order();
-                bonusTask->fn_800FB4B0(mOwner, bonusSkill, bonusTask->GetHitId(), mOwner->GetPosition(), 0, 30, -1, 1);
+                bonusTask->ApplySkillInRange(mOwner, bonusSkill, bonusTask->GetHitId(), mOwner->GetPosition(), 0, 30,
+                                             -1, 1);
                 if (mOwner->HasBufferedSkill(5013, 0)) {
                     mOwner->RemoveBufferedSkill(bonusSkill, mOwner);
                 }

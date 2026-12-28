@@ -51,7 +51,7 @@ void EffectManager::LoopExecute() {
 
 void EffectManager::UpdateEff() { eff::UpdateEffects(&mDirector, 1.0f); }
 
-void EffectManager::fn_80239C20() {
+void EffectManager::UpdateCounts() {
     if (mDirector.mBusy == 0) {
         mDirector.mBusy = 1;
         eff::UpdateCounts(&mDirector);
@@ -147,7 +147,7 @@ void EffectManager::GroupSkip(const void* key, int group, int count) {
         UpdateEfpInfo(key, group, -1);
     }
     if (mDirector.mUsedEmitters != 0) {
-        mDirector.fn_80232BEC(key, group, count);
+        mDirector.SkipGroup(key, group, count);
     }
 }
 
@@ -259,17 +259,17 @@ void EffectManager::StopAll(int clearEfp) {
     if (clearEfp != 0) {
         mEfpInfos.clear();
     }
-    mDirector.fn_80232E48();
+    mDirector.KillAll();
 }
 
-void EffectManager::fn_8023A60C(int arg0) { mDirector.fn_80232ED4(arg0); }
+void EffectManager::KillKind(int arg0) { mDirector.KillKind(arg0); }
 
-void EffectManager::fn_8023A614(int group) {
+void EffectManager::StepKind(int group) {
     UpdateEfpInfo(0, 0, group);
-    mDirector.fn_80232F84(group);
+    mDirector.StepKind(group);
 }
 
-void EffectManager::fn_8023A664(int arg0) {
+void EffectManager::DrawGroup(int arg0) {
     mDrawGroup = arg0;
     Draw();
 }
@@ -377,7 +377,7 @@ void EffectManager::UpdateEfpInfo(const void* key, int group, int arg2) {
             continue;
         }
         if (info->mFrame < 0) {
-            if (mDirector.fn_802346BC(info->mId) == 0) {
+            if (mDirector.HasEffect(info->mId) == 0) {
                 info = mEfpInfos.erase(info);
             } else {
                 ++info;
@@ -463,7 +463,7 @@ void EffectManager::UpdateEfpInfo(const void* key, int group, int arg2) {
         }
         data = info->mFile->mField00;
         if (info->mFrame >= data->mLastFrame && data->mLastFrame != 0 &&
-            mDirector.fn_802346BC(info->mId) == 0) {
+            mDirector.HasEffect(info->mId) == 0) {
             info = mEfpInfos.erase(info);
         } else {
             ++info;

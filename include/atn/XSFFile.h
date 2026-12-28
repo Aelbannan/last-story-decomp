@@ -54,7 +54,7 @@ public:
     XSFNode mRoot;    // +0x10
 
 private:
-    void fn_805BEB58();  // 0x805BEB58: checks the magic number and corrects the byte order
+    void Setup();  // 0x805BEB58, name descriptive: checks the magic number and corrects the byte order
 };
 
 // Turns the byte order of a number. The compiler makes stwbrx and sthbrx out of it when the result is stored. The name is

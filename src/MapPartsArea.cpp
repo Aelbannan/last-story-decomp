@@ -70,7 +70,7 @@ bool MapPartsArea::Query() {
             return true;
         }
     } else if (!mFile.IsLoading()) {
-        fn_80494354();
+        ParseFile();
         mFile.Release();
         mIsRead = 1;
     }
@@ -103,7 +103,7 @@ void MapPartsArea::ParseScene(atn::Scene* scene, atn::CsvTab& csv) {
         if (atn::FileGetExtension(name) == "") {
             name += ".texture";
         }
-        scene->fn_800C2B24(center, size, name.c_str());
+        scene->SetCoverageTexture(center, size, name.c_str());
     } else if (strcmp(word, "CLOUDMAP") == 0) {
         atn::Vector2 speed(0.5f, 0.5f);
         atn::Vector3 position(0.0f, 0.0f, 0.0f);
@@ -161,7 +161,7 @@ void MapPartsArea::ParseScene(atn::Scene* scene, atn::CsvTab& csv) {
                 } else if (strcmp(option, "ANIMATION") == 0) {
                     int count = atn::atoi(csv.GetNextCell());
                     int time = atn::atoi(csv.GetNextCell());
-                    scene->fn_800C2634(count);
+                    scene->CreateCloudTextures(count);
                     scene->GetCloudMap()->mFrameRate = time;
                     for (int i = 0; i < count; i++) {
                         const char* name = csv.GetNextCell();
@@ -172,7 +172,7 @@ void MapPartsArea::ParseScene(atn::Scene* scene, atn::CsvTab& csv) {
             }
             if (scene->GetCloudMap() != 0) {
                 if (scene->GetCloudMap()->mTextures.size() == 0) {
-                    scene->fn_800C289C(texture);
+                    scene->SetCloudTexture(texture);
                 }
                 scene->GetCloudMap()->mCenter = atn::Vector2(0.0f, 0.0f);
                 scene->GetCloudMap()->mSize = atn::Vector2(width, height);
@@ -258,26 +258,26 @@ void MapPartsArea::ParseScene(atn::Scene* scene, atn::CsvTab& csv) {
         scene->SetReflectPlane(plane);
     } else if (strcmp(word, "GODRAY") == 0) {
         atn::RenderConfig::GodRay godRay;
-        godRay.fn_800BB6C0(csv);
+        godRay.ReadCsv(csv);
         godRay.mDebug = scene->mGodRay.mDebug;
         scene->SetGodRay(godRay);
     } else if (strcmp(word, "COLOR_MATRIX") == 0) {
         atn::RenderConfig::ColorMatrix matrix;
-        matrix.fn_800BBFE8(csv);
+        matrix.ReadCsv(csv);
         if (matrix.mEnabled != 0) {
             scene->SetColorMatrix(matrix);
         }
     } else if (strcmp(word, "RAIN") == 0) {
         atn::RenderConfig::Rain rain;
-        rain.fn_800BB994(csv);
+        rain.ReadCsv(csv);
         scene->SetRain(rain);
     } else if (strcmp(word, "HAZE") == 0) {
         atn::RenderConfig::Haze haze;
-        haze.fn_800BBBB0(csv);
+        haze.ReadCsv(csv);
         scene->SetHaze(haze);
     } else if (strcmp(word, "SHADOW") == 0) {
         atn::RenderConfig::ShadowParam shadow;
-        shadow.fn_800BBD90(csv);
+        shadow.ReadCsv(csv);
         scene->SetShadowParams(shadow);
     }
 }
@@ -290,7 +290,7 @@ inline void ReadColor(atn::Color& color, atn::CsvTab& csv) {  // 0x804948F0
     color.a = atn::atof(csv.GetNextCell());
 }
 
-void MapPartsArea::fn_80494354() {
+void MapPartsArea::ParseFile() {
     atn::CsvTab csv(mFile.GetBuffer(), mFile.GetSize());
     MapArea* area = 0;
     do {
@@ -314,8 +314,8 @@ void MapPartsArea::fn_80494354() {
             box.mMax.y = atn::atof(csv.GetNextCell());
             box.mMax.z = atn::atof(csv.GetNextCell());
             data.mBoxes.push_back(box);
-            data.mScene.GetFog() = atn::RenderManager::Order()->fn_804923AC()->GetFog();
-            data.mScene.GetAmbientLight() = atn::RenderManager::Order()->fn_804923AC()->GetAmbientLight();
+            data.mScene.GetFog() = atn::RenderManager::Order()->GetScene()->GetFog();
+            data.mScene.GetAmbientLight() = atn::RenderManager::Order()->GetScene()->GetAmbientLight();
             data.mScene.AddLight(*atn::RenderManager::Order()->GetFirstLight());
             data.mEffConfig = 0;
             data.mRain = 0;
@@ -349,7 +349,7 @@ void MapPartsArea::fn_80494354() {
         } else if (strcmp(word, "RAINDROPS") == 0) {
             if (area != 0) {
                 area->mRain = MapPartsRain::SetTask(this, 8, csv);
-                area->mRain->fn_804948D8();
+                area->mRain->CreateDrops();
                 area->mRain->SetTaskPause(1);
             }
         } else if (strcmp(word, "MODEL") == 0) {
@@ -487,7 +487,7 @@ atn::AABB MapPartsArea::MakeBox(atn::AABBTree* tree) {
     return box;
 }
 
-MapArea* MapPartsArea::fn_804962B0(const atn::Sphere& sphere) {
+MapArea* MapPartsArea::FindArea(const atn::Sphere& sphere) {
     for (std::vector<MapArea*>::iterator it = mAreas.begin(); it != mAreas.end(); ++it) {
         for (unsigned int i = 0; i < (*it)->mBoxes.size(); i++) {
             if ((*it)->mBoxes[i].IsCenterInside(sphere)) {
@@ -495,7 +495,7 @@ MapArea* MapPartsArea::fn_804962B0(const atn::Sphere& sphere) {
             }
         }
         for (unsigned int i = 0; i < (*it)->mCylinders.size(); i++) {
-            if ((*it)->mCylinders[i].fn_80070D04(sphere)) {
+            if ((*it)->mCylinders[i].IsTouching(sphere)) {
                 return *it;
             }
         }

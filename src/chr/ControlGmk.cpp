@@ -100,7 +100,7 @@ int ControlGmkCoffinGetUp::Execute() {
     } else if (mStep == 1) {
         if (model.GetMotionFrame(0) >= model.GetMotionEndFrame(0)) {
             mOwner->mColliCapsule.SetFlags(1);
-            mOwner->fn_8015495C(0, 1, 1, 1);
+            mOwner->ClearAiAction(0, 1, 1, 1);
             atn::Model& model2 = mOwner->mModel;
             model2.mActiveSetNum = 1;
             model2.mMotionSets[0].mWeight = 1.0f;
@@ -167,7 +167,7 @@ ControlGmkBreakArmor::ControlGmkBreakArmor(CharaTask* owner, GimmickCommon* gimm
         mOwner->EndHide();
     }
     if (mOwner->IsUnkM()) {
-        mOwner->fn_80154344();
+        mOwner->EndHideSide();
     }
     if (mOwner->mCrouch) {
         mOwner->SetCrouch(0);

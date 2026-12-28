@@ -90,7 +90,7 @@ public:
 
         void SetDirection(const Vector3& direction) { mDirection = direction; }  // the name is descriptive
 
-        void fn_800BBD90(CsvTab& csv);  // 0x800BBD90: reads the values from the map file
+        void ReadCsv(CsvTab& csv);  // 0x800BBD90, name descriptive: reads the values from the map file
         void AddParams(MindowsFolder* folder);  // 0x800BBEFC, the name is descriptive
 
         int mEnabled;        // +0x00
@@ -110,7 +110,7 @@ public:
         }
 
         void AddParams(MindowsFolder* folder);  // 0x800BB4FC: adds the values to a debug folder, the name is descriptive
-        void fn_800BB6C0(CsvTab& csv);  // 0x800BB6C0: reads the values from the map file
+        void ReadCsv(CsvTab& csv);  // 0x800BB6C0, name descriptive: reads the values from the map file
 
         int mEnabled;    // +0x00
         int mDebug;      // +0x04
@@ -136,7 +136,7 @@ public:
             mRow[3] = Vector4(0.0f, 0.0f, 0.0f, 0.0f);
         }
 
-        void fn_800BBFE8(CsvTab& csv);  // 0x800BBFE8: reads the values from the map file
+        void ReadCsv(CsvTab& csv);  // 0x800BBFE8, name descriptive: reads the values from the map file
         void AddParams(MindowsFolder* folder);  // 0x800BC194, the name is descriptive
 
         int mEnabled;     // +0x00
@@ -152,7 +152,7 @@ public:
 
         void AddParams(MindowsFolder* folder);  // only inlined, in the constructor of RenderConfig; the name is descriptive
 
-        void fn_800BC328(CsvTab& csv);  // 0x800BC328: reads the values from the map file
+        void ReadCsv(CsvTab& csv);  // 0x800BC328, name descriptive: reads the values from the map file
 
         int mDebug;        // +0x00
         int mEnabled;      // +0x04
@@ -190,7 +190,7 @@ public:
         Rain() : mEnabled(0), mDebug(0), mWarp(1.0f), mRate(0.05f) {}
 
         void AddParams(MindowsFolder* folder);  // 0x800BB8D8, the name is descriptive
-        void fn_800BB994(CsvTab& csv);          // 0x800BB994: reads the values from the map file
+        void ReadCsv(CsvTab& csv);              // 0x800BB994, name descriptive: reads the values from the map file
 
         int mEnabled;  // +0x00: Enabled
         int mDebug;    // +0x04: Debug
@@ -205,7 +205,7 @@ public:
               mSize(640.0f, 224.0f), mFade(0.0f, 0.0f, 1.0f, 1.0f) {}
 
         void AddParams(MindowsFolder* folder);  // 0x800BBA64, the name is descriptive
-        void fn_800BBBB0(CsvTab& csv);          // 0x800BBBB0: reads the values from the map file
+        void ReadCsv(CsvTab& csv);              // 0x800BBBB0, name descriptive: reads the values from the map file
 
         int mEnabled;       // +0x00
         int mDebug;         // +0x04

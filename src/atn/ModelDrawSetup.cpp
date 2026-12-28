@@ -21,7 +21,7 @@ ModelDraw::ModelDraw(const LH_Model* model, const Matrix3x4* matrix, const Matri
       mColor(color), mMaterialSet(materialSet), mMaterialNo(materialNo), mUnk28(0), mSphere(sphere), mRemap(remap),
       mNodeVisible(0), mOnlyOpNodes(0), mMaterialVisible(0), mMeshNodes(0), mMeshNodeNum(0), mIsShadowLod(0), mLightCoverage(0), mScene(scene),
       mSwapParamPack(swapParamPack), mProjection(projection) {
-    mChunk = mModel->fn_80475DF8();
+    mChunk = mModel->GetChunk();
     Vector3 scale = GetScale(*mMtx);
     mMaxScale = MAX(scale.x, MAX(scale.y, scale.z));
     if (mSphere.mRadius < 15.0f || TestAttribute(ModelBase::ATTRIBUTE_4)) {
@@ -30,7 +30,7 @@ ModelDraw::ModelDraw(const LH_Model* model, const Matrix3x4* matrix, const Matri
     mLights = gLightList->FindNearLights(mSphere.mCenter, mSphere.mRadius, mScene);
 }
 
-void ModelDraw::fn_8009E448(const NodeChunk* node) {
+void ModelDraw::DrawNodes(const NodeChunk* node) {
     int hasShadow = 1;
     if ((TestAttribute(ModelBase::ATTRIBUTE_8) && RenderConfig::instance_->mShadow.mEnabled) ||
         RenderConfig::instance_->mSelfShadow) {
@@ -49,7 +49,7 @@ void ModelDraw::fn_8009E448(const NodeChunk* node) {
             continue;
         }
         for (int j = 0; j < child->mMeshNum; j++) {
-            fn_8009D58C(child, &child->mMeshes[j], hasShadow);
+            DrawMesh(child, &child->mMeshes[j], hasShadow);
         }
     }
 }

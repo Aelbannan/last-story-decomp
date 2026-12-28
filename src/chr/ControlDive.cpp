@@ -36,7 +36,7 @@ ControlDive::ControlDive(CharaTask* owner, const atn::Vector3& direction) : Cont
 int ControlDive::Execute() {
     int result = 0;
     atn::Model& model = *mOwner->GetModel();
-    float speed = BattleTask::instance_->fn_8010CA3C(mOwner, 1.5f);
+    float speed = BattleTask::instance_->CalcMoveSpeed(mOwner, 1.5f);
     model.SetMotionSpeed(0, speed / 1.5f);
     if (model.GetMotionFrame(0) >= model.GetMotionEndFrame(0) - 5.0f) {
         if (mOwner->mPrevCtrlMode == 2) {
@@ -250,7 +250,7 @@ int ControlBackStep::Execute() {
 
 void ControlBackStep::Cancel() {
     if (BattleTask::instance_ != 0) {
-        BattleTask::instance_->fn_801065E4(mOwner);
+        BattleTask::instance_->StopWarpEfp(mOwner);
     }
     mOwner->mPosition = mGoalPosition;
 }
@@ -267,7 +267,7 @@ ControlWarp::ControlWarp(CharaTask* owner, const atn::Vector3& position, const a
     model.SetMotion(0, 0x1EA, 0.0f, 0, 0, 0.1f, 1);
     model.SetMotionSpeed(0, 1.0f);
     if (BattleTask::instance_ != 0) {
-        BattleTask::instance_->fn_8010653C(mOwner, &mOwner->mModel);
+        BattleTask::instance_->PlayWarpEfp(mOwner, &mOwner->mModel);
     }
 }
 
@@ -293,7 +293,7 @@ int ControlWarp::Execute() {
                                 owner->mAIData.mPointMove.mMovePointType, -1.0f, 1);
             }
             if (BattleTask::instance_ != 0) {
-                BattleTask::instance_->fn_801065E4(mOwner);
+                BattleTask::instance_->StopWarpEfp(mOwner);
             }
             result = 1;
         }
@@ -304,7 +304,7 @@ int ControlWarp::Execute() {
 
 void ControlWarp::Cancel() {
     if (BattleTask::instance_ != 0) {
-        BattleTask::instance_->fn_801065E4(mOwner);
+        BattleTask::instance_->StopWarpEfp(mOwner);
     }
 }
 

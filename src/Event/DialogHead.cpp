@@ -60,16 +60,16 @@ void DialogHead::SetFadeCamera(float top, float bottom) {
     camera.CalcMatrix();
     atn::TextureProjectEffect& param = mFadeParam;
     param.mCamera = camera;
-    mModel.fn_80095F10(mFadeParam);
+    mModel.SetTextureProjectEffect(mFadeParam);
     for (unsigned int i = 0; i < 8; i++) {
         Protector*& part = mProtectorParts[i];
         if (part != 0 && part->mKind < 4) {
-            part->mModel.fn_80095F10(mFadeParam);
+            part->mModel.SetTextureProjectEffect(mFadeParam);
         }
     }
     for (unsigned int i = 0; i < mProtectors.size(); i++) {
         if (mProtectors[i]->GetUnk3DC_80()) {
-            mProtectors[i]->GetModel()->fn_80095F10(mFadeParam);
+            mProtectors[i]->GetModel()->SetTextureProjectEffect(mFadeParam);
         }
     }
 }
@@ -87,7 +87,7 @@ bool DialogHead::Query() {
         }
     }
     if (!IsLoading() && !loading) {
-        mModel.fn_801368A8();
+        mModel.CreateTextureProjectEffect();
         mModel.SetMotion(0, 238, 1.0f, 1, 0, 0.1f, 1);
         mModel.SetMotionSpeed(0, Config::instance_->mDialog.mUseWaitMotion ? 1.0f : 0.0f);
         mModel.UpdateMotion(1);
@@ -95,16 +95,16 @@ bool DialogHead::Query() {
         for (unsigned int i = 0; i < mProtectors.size(); i++) {
             mProtectors[i]->SetUnk3DC_80(mChara->GetProtector(i)->GetUnk3DC_80());
         }
-        mModel.fn_80094BD8(4);
+        mModel.SetPixelMode(4);
         for (unsigned int i = 0; i < 8; i++) {
             Protector*& part = mProtectorParts[i];
             if (part != 0 && part->mKind < 4) {
-                part->mModel.fn_80094BD8(4);
+                part->mModel.SetPixelMode(4);
             }
         }
         for (unsigned int i = 0; i < mProtectors.size(); i++) {
             if (mProtectors[i]->GetUnk3DC_80()) {
-                mProtectors[i]->GetModel()->fn_80094BD8(4);
+                mProtectors[i]->GetModel()->SetPixelMode(4);
             }
         }
         mHeadNodeNo = mModel.GetNodeNoByName("head", 0);
@@ -149,14 +149,14 @@ void DialogHead::LoopExecute() {
     for (int i = 0; i < mModel.GetChunk()->mNodeCount; i++) {
         mModel.GetMotionBuffers()[i].mFlags = 0;
     }
-    mLipSyncControl.fn_8007A7BC(&mModel);
+    mLipSyncControl.Update(&mModel);
     if (--mBlinkTime <= 0) {
         mFaceControl.StartBlink(1.0f, 1.0f, 0.0f, 3.0f, 4.0f);
         mBlinkTime = rand() % 90 + 30;
     }
     mModel.UpdateMotion(1);
     mModel.CalcMatrixStack(0);
-    fn_80148B38(1.0f);
+    UpdateEquipModels(1.0f);
     mModel.GetNodeMatrix(mReferenceNodeNo);
     mCamera.SetAspectRate(atn::GraphicsDevice::instance_->GetAspect());
     mCamera.SetAngleOfView(GetSettings().mCamAngleOfView);
@@ -169,16 +169,16 @@ void DialogHead::LoopExecute() {
     SetFadeCamera(bottom + height, bottom);
     mFadeRate += 1.0f / sFadeFrame;
     int kind = mFadeRate >= 0.9f ? 1 : 4;
-    mModel.fn_80094BD8(kind);
+    mModel.SetPixelMode(kind);
     for (unsigned int i = 0; i < 8; i++) {
         Protector*& part = mProtectorParts[i];
         if (part != 0 && part->mKind < 4) {
-            part->mModel.fn_80094BD8(kind);
+            part->mModel.SetPixelMode(kind);
         }
     }
     for (unsigned int i = 0; i < mProtectors.size(); i++) {
         if (mProtectors[i]->GetUnk3DC_80()) {
-            mProtectors[i]->GetModel()->fn_80094BD8(kind);
+            mProtectors[i]->GetModel()->SetPixelMode(kind);
         }
     }
 }

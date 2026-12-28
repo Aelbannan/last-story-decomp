@@ -110,7 +110,7 @@ void PostFxDamage::Render(RenderManager* render) {
     static Texture edgeTexture;
     static GXTexObj blurTexture;
     if (!isLoaded) {
-        edgeTexture.fn_800D594C("slime_edge.texture");
+        edgeTexture.LoadRequestWait("slime_edge.texture");
         isLoaded = 1;
     }
 

@@ -76,7 +76,7 @@ bool ArenaFloor::Query() {
                 }
                 case 5: {
                     MapPartsGimmickLoc* gmkPart = (MapPartsGimmickLoc*)part;
-                    gmkPart->fn_8049994C(mPosition, mRotation);
+                    gmkPart->MoveEffects(mPosition, mRotation);
                     for (GimmickCommon* gimmick = GimmickManager::instance_->GetHead(); gimmick != 0;
                          gimmick = gimmick->GetNext()) {
                         if (gimmick->GetParent() == part) {

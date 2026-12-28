@@ -461,7 +461,7 @@ public:
     void SetTextureTrans(float x, float y);         // 0x80081514, name descriptive: moves all textures
     unsigned int IsTransparent() const;             // 0x800816A8, name descriptive: is it transparent
     void AddMindows(MindowsFolder* parent, const char* name);  // 0x800816B4, name descriptive: adds the debug menu
-    static void fn_80081BCC(void* listener, void* value);  // 0x80081BCC: does nothing
+    static void OnChangeParam(void* listener, void* value);  // 0x80081BCC, name descriptive: does nothing
     void UpdateTextures();  // 0x80081BD0, name descriptive: updates all textures
     static const char* GetSystemTextureFile(int type);  // 0x80081C34, name descriptive: file with the texture of this type, 0 for none
     void UpdatePass();                         // 0x80081D00, name descriptive: updates mPass

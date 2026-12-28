@@ -51,7 +51,7 @@ public:
                         CharaTask* owner, const HomingParam& homing, unsigned int flags);  // slot 8 0x80441610
 
     // Sends the bullet on its way again, to another target.
-    void fn_80441E8C(const atn::Vector3& direction, CharaTask* owner, CharaTask* target);  // 0x80441E8C
+    void HitBack(const atn::Vector3& direction, CharaTask* owner, CharaTask* target);  // 0x80441E8C, name descriptive
 
 private:
     HomingParam mHoming;  // +0xA0

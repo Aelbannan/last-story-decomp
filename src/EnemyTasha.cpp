@@ -269,7 +269,7 @@ void EnemyTasha::LoopExecute() {
         SetActionMode(17);
     }
     UpdateActionMode();
-    fn_8014C540();
+    UpdateStatus();
     if (!IsDeletedTask() && !mUnk12A4_02) {
         Update();
     }
@@ -456,7 +456,7 @@ void EnemyTasha::SelectMovePosition(float radius) {
 void EnemyTasha::SetActionMode(int mode) {
     mAction.Clear();
     mUnk14D8 = mode;
-    fn_802657FC(mode);
+    StoreActionMode(mode);
     switch (mActionMode) {
     case 6:
         mAction.mEnableControlMotion = 1;
@@ -955,7 +955,7 @@ void EnemyTasha::UpdateAction() {
             break;
         }
     } else {
-        fn_805A4258();
+        UpdateAutoMove();
         return;
     }
     fn_8013CB68(speed, rotation, mMoveSpeed * speedRate, 0);

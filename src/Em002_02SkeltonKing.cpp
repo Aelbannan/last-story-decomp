@@ -48,12 +48,12 @@ void Em002_02SkeltonKing::LoopExecute() {
     case 6:
         UpdateApproachEnemy();
         Update();
-        fn_8014C540();
+        UpdateStatus();
         break;
     case 7:
         UpdateThrowEnemy();
         Update();
-        fn_8014C540();
+        UpdateStatus();
         break;
     default: {
         bool update = true;
@@ -70,7 +70,7 @@ void Em002_02SkeltonKing::LoopExecute() {
                         mApproachTimer = 0;
                         mUnreachedEnemy = 0;
                         Update();
-                        fn_8014C540();
+                        UpdateStatus();
                         update = false;
                     }
                 }
@@ -78,7 +78,7 @@ void Em002_02SkeltonKing::LoopExecute() {
         }
         if (update) {
             ReleaseSkelton(mThrowEnemy);
-            fn_800E2FE0();
+            LoopExecuteChara();
         }
         break;
     }
@@ -120,7 +120,7 @@ void Em002_02SkeltonKing::UpdateApproachEnemy() {
             mUnreachedEnemy = mThrowEnemy;
         }
         mActionMode = 0;
-        fn_8016EB48(0, 0, 0);
+        ResetControl(0, 0, 0);
         ReleaseSkelton(mThrowEnemy);
     }
 }
@@ -129,7 +129,7 @@ void Em002_02SkeltonKing::UpdateThrowEnemy() {
     if (mModel.mMotionSets[0].mMotionNo == 108) {
         if (mThrowEnemy == 0) {
             mActionMode = 0;
-            fn_8016EB48(0, 0, 0);
+            ResetControl(0, 0, 0);
             ReleaseSkelton(mThrowEnemy);
         } else if (mThrowEnemy->mCtrlMode != 6 || mThrowEnemy->mCtrlModeSub != 0x71) {
             if (mModel.GetMotionFrame(0) >= 15.0f) {
@@ -138,7 +138,7 @@ void Em002_02SkeltonKing::UpdateThrowEnemy() {
                 } else {
                     mThrowEnemy = 0;
                     mActionMode = 0;
-                    fn_8016EB48(0, 0, 0);
+                    ResetControl(0, 0, 0);
                 }
             }
         }
@@ -170,11 +170,11 @@ void Em002_02SkeltonKing::UpdateThrowEnemy() {
         }
         if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
             mActionMode = 0;
-            fn_8016EB48(0, 0, 0);
+            ResetControl(0, 0, 0);
         }
     } else {
         mActionMode = 0;
-        fn_8016EB48(0, 0, 0);
+        ResetControl(0, 0, 0);
         ReleaseSkelton(mThrowEnemy);
     }
 }

@@ -186,7 +186,7 @@ Matrix3x4 CalcProjectionMatrix(int kind, int cameraNo, int arg2, const Sphere* s
                 sCamera.CalcMatrix();
                 camera = &sCamera;
             } else {
-                Scene* scene = RenderManager::Order()->fn_804923AC();
+                Scene* scene = RenderManager::Order()->GetScene();
                 if (cameraNo < scene->GetCameraNum()) {
                     camera = scene->GetCamera(cameraNo);
                 }

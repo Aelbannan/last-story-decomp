@@ -214,13 +214,13 @@ void Em202_01_BSpider::LoopExecute() {
                 break;
         }
     }
-    fn_8014C540();
+    UpdateStatus();
     Update();
 }
 
 void Em202_01_BSpider::Draw() {
     atn::Color color(1.0f, 1.0f, 1.0f, 1.0f);
-    if (mStatus.fn_80267B30()) {
+    if (mStatus.IsDefenseDown()) {
         color = gGuardOffColor;
     }
     mBodyColor = Lerp(mBodyColor, color, 0.15f);
@@ -233,7 +233,7 @@ void Em202_01_BSpider::Damaged(AttackInfo& info, int a) {
     if (mActionMode >= 9 && mActionMode <= 10) {
         info.mForce = atn::constant::VEC3_ZERO;
     }
-    if (!mStatus.fn_80267B30() && mActionMode != 13 && info.mSkill->mType != 1) {
+    if (!mStatus.IsDefenseDown() && mActionMode != 13 && info.mSkill->mType != 1) {
         bool guard = false;
         float dot = (info.mHitPosition - mPosition).Dot(GetFront());
         // The angle is in degrees here, but cos takes radians.
@@ -292,7 +292,7 @@ void Em202_01_BSpider::UpdateMove() {
         mRotation.y = move.y;
         fn_801426A4(distance, rotation, mMoveSpeed * rate);
     } else if (mCtrlMode == 6) {
-        fn_8013A258();
+        UpdateProgramControl();
     } else {
         fn_8013CB68(distance, rotation, mMoveSpeed * rate, 0);
     }
@@ -412,7 +412,7 @@ void Em202_01_BSpider::ControlDead() {
         } else {
             mDeadDone = 1;
             Deactivate();
-            fn_800EE360();
+            NotifyDefeat();
         }
     } else {
         mDeadTime = 30;
@@ -546,9 +546,9 @@ void Em202_01_BSpider::StartDeath() {
     }
     StopEffects();
     ClearConditionEffect();
-    fn_80178A6C();
-    fn_8015495C(0, 1, 1, 1);
-    fn_8016DA4C();
+    ClearBufferedSkills();
+    ClearAiAction(0, 1, 1, 1);
+    ClearChant();
     mActionMode = 2;
     mModel.ClearMotion(0, 0.0f);
     mModel.mActiveSetNum = 1;

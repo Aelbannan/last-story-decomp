@@ -28,12 +28,12 @@ public:
 private:
     typedef std::pair<unsigned char*, XSCameraAnimation*> Instance;
 
-    int fn_805BD4BC();                                                         // 0x805BD4BC: reads the list
-    XSCameraAnimation* fn_805BDE4C(Instance& instance, const std::string& name);  // 0x805BDE4C
-    // 0x805BE380: the same for a file with the other byte order
-    XSCameraAnimation* fn_805BE380(Instance& instance, const std::string& name);
-    void fn_805BE900(const char* data, XSCameraAnimation* animation, int element);  // 0x805BE900: with byte order
-    void fn_805BEA38(const char* data, XSCameraAnimation* animation, int element);  // 0x805BEA38: reads one curve
+    int ReadInstances();  // 0x805BD4BC, name descriptive: reads the list
+    XSCameraAnimation* ReadAnimation(Instance& instance, const std::string& name);  // 0x805BDE4C, name descriptive
+    // 0x805BE380, name descriptive: the same for a file with the other byte order
+    XSCameraAnimation* ReadAnimationSwapped(Instance& instance, const std::string& name);
+    void ReadCurveSwapped(const char* data, XSCameraAnimation* animation, int element);  // 0x805BE900, name descriptive: with byte order
+    void ReadCurve(const char* data, XSCameraAnimation* animation, int element);    // 0x805BEA38, name descriptive: reads one curve
 
     // Inlined in 0x805BDE4C and 0x805BE380.
     void ReadVector(const XSFNode& node, XSCameraAnimation* animation, int x, int y, int z);

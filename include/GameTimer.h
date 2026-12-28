@@ -18,13 +18,13 @@ public:
     // 0x803CE4B0. Named like the creators in LastWorld_tools.rso.
     static GameTimer* SetTask(atn::Task* parent);
 
-    void fn_803CE688(int time, int countDown);  // starts the timer
-    void fn_803CE6BC(int pause);                // pauses or resumes it
-    void fn_803CE6FC();                         // stops it
-    void fn_803CE708(int time);                 // adds time
-    void fn_803CE738(int time);                 // subtracts time
-    void fn_803CE768();                         // reads the state back from GameTask
-    void fn_803CE7E0();                         // keeps the state in GameTask
+    void Start(int time, int countDown);        // 0x803CE688, name descriptive: starts the timer
+    void SetPause(int pause);                   // 0x803CE6BC, name descriptive: pauses or resumes it
+    void Stop();                                // 0x803CE6FC, name descriptive: stops it
+    void AddTime(int time);                     // 0x803CE708, name descriptive: adds time
+    void SubTime(int time);                     // 0x803CE738, name descriptive: subtracts time
+    void Load();                                // 0x803CE768, name descriptive: reads the state back from GameTask
+    void Save();                                // 0x803CE7E0, name descriptive: keeps the state in GameTask
 
     static GameTimer* instance_;  // 0x8087F488, name as in the other task singletons
 

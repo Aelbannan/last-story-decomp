@@ -34,7 +34,7 @@ TownTask::TownTask(atn::Task* parent, int type, int id, int subId)
       mBlockY(0), mLoadWidth(3), mLoadHeight(3) {
     instance_ = this;
     mUnk0F8 = 1;
-    mMiniMap = MiniMapTask::fn_804A7EA4(this, "boot/minimap_town.csv");
+    mMiniMap = MiniMapTask::SetTask(this, "boot/minimap_town.csv");
 }
 
 // 0x805B6EB0
@@ -447,7 +447,7 @@ void TownTask::UpdateBlocks(int first) {
             block.mMap->DeleteTask();
             block.mMap = 0;
             if (block.mLoader != 0) {
-                block.mLoader->fn_805B9D5C();
+                block.mLoader->DeleteNpcs();
                 block.mLoader = 0;
             }
         }

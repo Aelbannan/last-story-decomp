@@ -275,7 +275,7 @@ void TextAnimation::AddText(const Text& text) {
     }
     mWait.push_back(wait);
     mTexts.push_back(text);
-    mTexts.back().fn_800DAD3C();
+    mTexts.back().ResetTimer();
     mCurrent.push_back(0);
 
     std::vector<float> timers;

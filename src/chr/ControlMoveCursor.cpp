@@ -30,7 +30,7 @@ void ControlMoveCursor::MoveCursorByStick(const RaisedArea* a, float minLength, 
     float length = stick.GetLength();
     atn::Vector3 rotation(mOwner->GetDirection());
     if (length >= 0.4f) {
-        float cameraAngle = atn::RenderManager::Order()->GetCamera().fn_80116E6C().y;
+        float cameraAngle = atn::RenderManager::Order()->GetCamera().GetRotation().y;
         rotation = atn::GetRotationFromDirection(stick);
         rotation.y = cameraAngle - rotation.y;
         float rate = (length - 0.4f) / 0.6f;

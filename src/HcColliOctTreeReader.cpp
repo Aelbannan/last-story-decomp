@@ -38,7 +38,7 @@ inline void HcColliOctTreeReader::RelocateTree(atn::ColliTreeData* tree) {
     }
     if (tree->mRoot != 0) {
         Relocate(&tree->mRoot);
-        fn_80440360(tree->mRoot);
+        RelocateNode(tree->mRoot);
     }
 }
 
@@ -47,7 +47,7 @@ inline void HcColliOctTreeReader::RelocateItems(atn::ColliTreeItem* items, unsig
         return;
     }
     if (mIsSwapNeeded != 0) {
-        fn_80440280((atn::ColliTreeItemData*)items, num);
+        SwapItems((atn::ColliTreeItemData*)items, num);
     }
     for (unsigned int i = 0; i < num; i++, items++) {
         if ((unsigned int)items->mTransform != 1) {
@@ -57,19 +57,19 @@ inline void HcColliOctTreeReader::RelocateItems(atn::ColliTreeItem* items, unsig
 }
 
 inline void HcColliOctTreeReader::RelocateChunks() {
-    const ChunkEntry* entry = mFile.fn_80442ECC(CHUNK_TREE, 0);
+    const ChunkEntry* entry = mFile.FindChunk(CHUNK_TREE, 0);
     if (entry != 0) {
         mTreeData = (atn::ColliTreeData*)entry->mData;
     }
     if (mTreeData != 0) {
         RelocateTree(mTreeData);
-        entry = mFile.fn_80442ECC(CHUNK_ITEM, 0);
+        entry = mFile.FindChunk(CHUNK_ITEM, 0);
         if (entry != 0) {
             mItems = (atn::ColliTreeItem*)entry->mData;
             mItemNum = entry->mSize / sizeof(atn::ColliTreeItem);
             RelocateItems(mItems, mItemNum);
         }
-        entry = mFile.fn_80442ECC(CHUNK_TRANSFORM, 0);
+        entry = mFile.FindChunk(CHUNK_TRANSFORM, 0);
         if (entry != 0) {
             atn::ColliTransform* transforms = (atn::ColliTransform*)entry->mData;
             unsigned int num = entry->mSize / sizeof(atn::ColliTransform);
@@ -87,9 +87,9 @@ HcColliOctTreeReader::HcColliOctTreeReader(char* buffer)
       mItems(0),
       mItemNum(0),
       mIsOffsetSwapped(mFile.mHeader->mFlags & 4),
-      mIsSwapNeeded(mFile.fn_80442EA4()) {
+      mIsSwapNeeded(mFile.IsSwapped()) {
     if (mIsOffsetSwapped == 0 && mIsSwapNeeded != 0) {
-        fn_8043FEE8();
+        SwapChunks();
     }
     RelocateChunks();
 }
@@ -98,20 +98,20 @@ HcColliOctTreeReader::HcColliOctTreeReader(char* buffer)
 HcColliOctTreeReader::~HcColliOctTreeReader() {}
 
 // 0x8043FEE8
-void HcColliOctTreeReader::fn_8043FEE8() {
+void HcColliOctTreeReader::SwapChunks() {
     ChunkEntry* entry = mFile.mDirectory->mEntries;
-    unsigned int num = mFile.fn_80442EAC();
+    unsigned int num = mFile.GetChunkNum();
     for (unsigned int i = 0; i < num; i++, entry++) {
         switch (entry->mId) {
             case CHUNK_NODE:
-                fn_80440184((atn::ColliTreeNode*)entry->mData);
+                SwapNode((atn::ColliTreeNode*)entry->mData);
                 break;
             case CHUNK_TREE:
                 SwapTree((atn::ColliTreeData*)entry->mData);
                 break;
             case CHUNK_ITEM: {
                 unsigned int itemNum = entry->mSize / sizeof(atn::ColliTreeItemData);
-                fn_80440280((atn::ColliTreeItemData*)entry->mData, itemNum);
+                SwapItems((atn::ColliTreeItemData*)entry->mData, itemNum);
                 break;
             }
             case CHUNK_TRANSFORM:
@@ -122,7 +122,7 @@ void HcColliOctTreeReader::fn_8043FEE8() {
 }
 
 // 0x80440184
-void HcColliOctTreeReader::fn_80440184(atn::ColliTreeNode* node) {
+void HcColliOctTreeReader::SwapNode(atn::ColliTreeNode* node) {
     WriteSwapped(node->mItemNum, &node->mItemNum);
     for (int i = 0; i < 3; i++) {
         WriteSwapped(node->mBox.mMin[i], &node->mBox.mMin[i]);
@@ -137,7 +137,7 @@ void HcColliOctTreeReader::fn_80440184(atn::ColliTreeNode* node) {
 }
 
 // 0x80440280
-void HcColliOctTreeReader::fn_80440280(atn::ColliTreeItemData* items, unsigned int num) {
+void HcColliOctTreeReader::SwapItems(atn::ColliTreeItemData* items, unsigned int num) {
     for (unsigned int i = 0; i < num; i++) {
         WriteSwapped(items[i].mTransform, &items[i].mTransform);
         WriteSwapped(items[i].mUnk04, &items[i].mUnk04);
@@ -153,27 +153,27 @@ void HcColliOctTreeReader::fn_80440280(atn::ColliTreeItemData* items, unsigned i
 }
 
 // 0x80440360
-void HcColliOctTreeReader::fn_80440360(atn::ColliTreeNode* node) {
+void HcColliOctTreeReader::RelocateNode(atn::ColliTreeNode* node) {
     if (node == 0) {
         return;
     }
     if (mIsSwapNeeded != 0) {
-        fn_80440184(node);
+        SwapNode(node);
     }
     for (int i = 0; i < 8; i++) {
         if (node->mChildren[i] != 0) {
             Relocate(&node->mChildren[i]);
-            fn_80440360(node->mChildren[i]);
+            RelocateNode(node->mChildren[i]);
         }
     }
     if (node->mItems != 0) {
         Relocate(&node->mItems);
-        fn_8044058C(node->mItems, node->mItemNum);
+        RelocateItemList(node->mItems, node->mItemNum);
     }
 }
 
 // 0x8044058C
-void HcColliOctTreeReader::fn_8044058C(atn::ColliTreeItem** items, unsigned int num) {
+void HcColliOctTreeReader::RelocateItemList(atn::ColliTreeItem** items, unsigned int num) {
     if (items == 0) {
         return;
     }

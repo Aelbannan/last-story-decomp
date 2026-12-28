@@ -392,7 +392,7 @@ void FinishCamera::Update() {
                 up.Transform(atn::RotMatrixZ(atn::math::DegreeToRadian(anim->GetRotation(frame).z)));
                 up.Transform(atn::RotMatrixY((float)M_PI + mCharaRotation.y));
                 if (mGameCamera->mShake.IsActive()) {
-                    atn::Vector3 offset = mGameCamera->mShake.fn_803933F4();
+                    atn::Vector3 offset = mGameCamera->mShake.CalcOffset();
                     atn::Vector3 view = target - position;
                     if (!(atn::Abs(view.GetSquareLength()) < FLT_EPSILON)) {
                         view.Normalize();
@@ -502,11 +502,11 @@ void FinishCamera::Update() {
                     mUnk3A8->mModel.SetMotion(0, 3, 1.0f, 1, 0, 0.1f, 1);
                 }
             }
-            mUnk3A8->mMotionCommand.fn_8012111C();
+            mUnk3A8->mMotionCommand.Update();
             mUnk3A8->mModel.SetMotionSpeed(0, 1.0f);
             mUnk3A8->mModel.UpdateMotion(1);
             mUnk3A8->mModel.CalcMatrixStack(0);
-            mUnk3A8->fn_80148B38(10.0f);
+            mUnk3A8->UpdateEquipModels(10.0f);
             if (!started && mIsMessageStarted && GameVoice::instance_) {
                 GameVoice::instance_->PlayBattleVoice(mUnk3A8, 40, 15, 1.0f, 10.0f);
             }
@@ -588,11 +588,11 @@ void FinishCamera::Update() {
                 if (chara->mModel.GetMotionFrame(0) >= chara->mModel.GetMotionEndFrame(0)) {
                     chara->mModel.SetMotion(0, chara->mBaseMotions[0], 0.0f, 1, 0, 0.05f, 1);
                 }
-                chara->mMotionCommand.fn_8012111C();
+                chara->mMotionCommand.Update();
                 chara->mModel.SetMotionSpeed(0, 1.0f);
                 chara->mModel.UpdateMotion(1);
                 chara->mModel.CalcMatrixStack(0);
-                chara->fn_80148B38(10.0f);
+                chara->UpdateEquipModels(10.0f);
                 if (i == 0 && !started && mIsMessageStarted && GameVoice::instance_) {
                     GameVoice::instance_->PlayBattleVoice(chara, 40, 15, 1.0f, 10.0f);
                 }

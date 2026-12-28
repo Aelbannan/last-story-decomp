@@ -181,7 +181,7 @@ void Em201ZanGurg::LoopExecute() {
                 mUnk12A4_02 = 1;
                 mDeadDone = 1;
                 Deactivate();
-                fn_800EE360();
+                NotifyDefeat();
             }
             break;
         case 9:
@@ -206,7 +206,7 @@ void Em201ZanGurg::LoopExecute() {
         }
     }
     mCollisionRadius = 8.0f;
-    fn_8014C540();
+    UpdateStatus();
     Update();
 }
 
@@ -250,13 +250,13 @@ void Em201ZanGurg::Damaged(AttackInfo& info, int a) {
 void Em201ZanGurg::DamagedSub(AttackInfo& info) {
     if (info.mResult.mAmount != 0 && mAIType == 1) {
         StartDamage(-info.mDirection);
-        fn_8016DA4C();
+        ClearChant();
     }
     if (IsUnkI()) {
         ClearConditionEffect();
-        fn_80178A6C();
-        fn_8015495C(0, 1, 1, 1);
-        fn_8016DA4C();
+        ClearBufferedSkills();
+        ClearAiAction(0, 1, 1, 1);
+        ClearChant();
         mActionMode = 2;
         StartMotion(46, 0);
         AddDefeatExp();
@@ -281,7 +281,7 @@ void Em201ZanGurg::UpdateMove() {
             mTurnTwist = 0.0f;
             mLeanTwist = 0.0f;
         } else {
-            fn_8013A258();
+            UpdateProgramControl();
             return;
         }
     }
@@ -330,7 +330,7 @@ void Em201ZanGurg::UpdateAction7() {
 }
 
 void Em201ZanGurg::UpdateAttack() {
-    if (fn_80158BB4()) {
+    if (IsAttackEnd()) {
         mActionMode = 0;
         SetControlMode(3);
         mWaitEnd = 0;

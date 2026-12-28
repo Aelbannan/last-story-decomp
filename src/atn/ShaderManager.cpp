@@ -121,7 +121,7 @@ void ShaderManager::AddModel(const char* name) {
     LH_Model* model = new (MEMORY_TAG_6, "", "", 0) LH_Model;
     model->LoadRequestWait(name);
     mModels.push_back(model);
-    ModelChunk* chunk = model->fn_80475DF8();
+    ModelChunk* chunk = model->GetChunk();
     for (int i = 0; i < chunk->mMaterialCount; i++) {
         const MaterialChunk* material = chunk->mMaterials[i];
         mShaders.push_back(new (MEMORY_TAG_6, "", "", 0) Shader(model, material));

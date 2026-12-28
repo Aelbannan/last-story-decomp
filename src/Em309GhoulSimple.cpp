@@ -171,7 +171,7 @@ void Em309GhoulSimple::LoopExecute() {
     if (mAttackRolling.mCoolTimer > 0) {
         mAttackRolling.mCoolTimer--;
     }
-    fn_8014C540();
+    UpdateStatus();
     atn::Vector3 position(mPosition);
     atn::Vector3 rotation(mRotation);
     if (mActionMode == 12) {
@@ -216,7 +216,7 @@ int Em309GhoulSimple::PreDamaged(AttackInfo& info) {
         return 0;
     }
     info.mForce *= 0.0f;
-    if (!mStatus.fn_80267B30()) {
+    if (!mStatus.IsDefenseDown()) {
         info.mFlags |= 8;
     }
     return 1;
@@ -399,7 +399,7 @@ void Em309GhoulSimple::UpdateActionMode() {
             UpdateAction();
             break;
         case 2:
-            fn_805A40BC();
+            UpdateDead();
             break;
         default:
             SetActionMode(6);
@@ -600,7 +600,7 @@ void Em309GhoulSimple::UpdateAction() {
                                 enemy->SetTaskPause(0);
                                 enemy->mActionMode = 0;
                                 enemy->mStatus.ResetHpMp();
-                                enemy->fn_8015495C(0, 1, 1, 1);
+                                enemy->ClearAiAction(0, 1, 1, 1);
                                 enemy->mAIData.mBattleMode = 1;
                                 enemy->mUnk54C &= ~0x2000;
                                 enemy->StartAppear(position, direction);
@@ -619,7 +619,7 @@ void Em309GhoulSimple::UpdateAction() {
             }
         }
     } else {
-        fn_805A4258();
+        UpdateAutoMove();
         return;
     }
     if (isLockMove) {

@@ -85,7 +85,7 @@ NewTitleTask::NewTitleTask(atn::Task* parent, int titleNo)
     mIsAreaChange = 0;
     mAreaIndex = 0;
     mMapArea.clear();
-    mFadeColor = atn::FadeColor::fn_8006A250(parent, 30, 0xFF000000, 0);
+    mFadeColor = atn::FadeColor::SetTask(parent, 30, 0xFF000000, 0);
     mFadeColor->SetStart(0);
     mFadeColor->SetDuration(1);
     mFadeColor->SetHold(999999999);
@@ -177,13 +177,13 @@ bool NewTitleTask::Query() {
             mLoadTask->mShowList = 0;
             GameSystemSaveData* info = (GameSystemSaveData*)mSystemSaveData;
             info->fn_803CE448();
-            if (!info->fn_803CE44C() && Config::instance_ != 0) {
+            if (!info->IsBroken() && Config::instance_ != 0) {
                 Config::instance_->mSaveTutorialShown = info->mFlags & 1;
                 Config::instance_->mSaveSlot = info->mUnk08;
             }
             // The title changes with the progress of the last game.
             if (mTitleNo == -1) {
-                int scene = !info->fn_803CE44C() ? info->mSceneNo : 0;
+                int scene = !info->IsBroken() ? info->mSceneNo : 0;
                 if (scene < 106000) {
                     mTitleNo = 0;
                 } else if (scene < 201000) {
@@ -210,7 +210,7 @@ bool NewTitleTask::Query() {
             if (ErrorManager::instance_ != 0) {
                 ErrorManager::instance_->SetLoading(1);
             }
-            mPreload.fn_8047043C(name, 0, 0);
+            mPreload.Load(name, 0, 0);
             if (ErrorManager::instance_ != 0) {
                 ErrorManager::instance_->SetLoading(0);
             }
@@ -236,7 +236,7 @@ bool NewTitleTask::Query() {
         if (IsChildTaskAllQueried() && !atn::SE::IsLoadingBank(0) && !mTitleParamFile.IsLoading() && !mLogoEfp.IsLoading() &&
             !mTitleEfp.IsLoading()) {
             mQueryStep++;
-            fn_80536CAC();
+            ParseTitleParam();
             mLogoBgm.Load("BGM_SYST001", 0);
             mMap = MapTask::SetTask(this, mMapFilename);
             mMap->SetTaskPause(1);
@@ -251,7 +251,7 @@ bool NewTitleTask::Query() {
         }
     } else if (mQueryStep == 2) {
         int isLoaded = 1;
-        if (!IsChildTaskAllQueried() || mLogoBgm.fn_8004B0E4() || mTitleBgm.fn_8004B0E4() ||
+        if (!IsChildTaskAllQueried() || mLogoBgm.IsPreparing() || mTitleBgm.IsPreparing() ||
             !mMap->IsQueriedTask()) {
             isLoaded = 0;
         }
@@ -351,7 +351,7 @@ bool NewTitleTask::Query() {
     return false;
 }
 
-int NewTitleTask::fn_80533A2C(int num, int direction) {
+int NewTitleTask::MoveCursor(int num, int direction) {
     int move = 0;
     if (direction == 0) {
         if (atn::Pad::instance_->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_0) ||
@@ -410,7 +410,7 @@ void NewTitleTask::SetState(int state) {
             mFadeCapture->SetDuration(60);
             mFadeCapture->SetTime(0);
             mFadeCapture->SetDepth(-100.0f);
-            mFadeCapture->fn_8006A900();
+            mFadeCapture->Capture();
             mFrame = 0;
             if (mLogoBgm.mHandle.GetCore() != 0) {
                 mLogoBgm.Stop(90);
@@ -612,7 +612,7 @@ void NewTitleTask::LoopExecute() {
             mLogoClose->SetTimer(0.0f);
             if (mFrame < mStopTime) {
                 mFrame++;
-            } else if (mFadeColor->fn_8006A204()) {
+            } else if (mFadeColor->IsEnd()) {
                 SetState(STATE_PUSH);
             }
             break;
@@ -622,7 +622,7 @@ void NewTitleTask::LoopExecute() {
             mLogoClose->SetTimer(0.0f);
             if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
                 GameSystemSaveData* info = (GameSystemSaveData*)mSystemSaveData;
-                if (mNoSaveData == 0 && info->fn_803CE44C()) {
+                if (mNoSaveData == 0 && info->IsBroken()) {
                     SetState(STATE_FILE_ERROR);
                     if (ErrorManager::instance_ != 0) {
                         ErrorManager::instance_->ShowSaveError(12);
@@ -823,7 +823,7 @@ void NewTitleTask::LoopExecute() {
                 num = 2;
                 menu = sMenuNoMultiPlay;
             }
-            if (!fn_80533A2C(num, 1)) {
+            if (!MoveCursor(num, 1)) {
                 if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
                     switch (menu[mMenuIndex]) {
                         case 0:
@@ -878,7 +878,7 @@ void NewTitleTask::LoopExecute() {
             }
             break;
         case STATE_LANGUAGE:
-            if (!fn_80533A2C(2, 0)) {
+            if (!MoveCursor(2, 0)) {
                 if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
                     atn::SetSubLanguage(sVoiceLanguages[mCursorIndex].mLang);
                     SetState(STATE_END);
@@ -1249,7 +1249,7 @@ void NewTitleTask::Draw() {
     }
 }
 
-void NewTitleTask::fn_80536CAC() {
+void NewTitleTask::ParseTitleParam() {
     mGimmicks.clear();
     atn::Csv csv;
     csv.SetData(mTitleParamFile.GetBuffer(), mTitleParamFile.GetSize());

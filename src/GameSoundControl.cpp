@@ -37,7 +37,7 @@ void GameSoundControl::fn_803CDAE4() {
 
 void GameSoundControl::fn_803CDB64() {}
 
-void GameSoundControl::fn_803CDB68() {
+void GameSoundControl::StartBattleBgm() {
     if (GameTask::instance_ != 0 && GameTask::instance_->fn_803761FC() && GameBgm::instance_ != 0) {
         BattleTask::BattlePower& power = BattleTask::instance_->mBattlePower;
         if (!power.mUnk10) {
@@ -56,14 +56,14 @@ void GameSoundControl::fn_803CDB68() {
     }
 }
 
-void GameSoundControl::fn_803CDC48() {
+void GameSoundControl::StartBattleEndBgm() {
     if (GameTask::instance_ != 0 && GameTask::instance_->fn_803761FC() && GameBgm::instance_ != 0) {
         GameBgm::instance_->ChangeBgm(103, 1.0f, 0, 1, 0);
     }
 }
 
 void GameSoundControl::LoopExecute() {
-    fn_803CDF84();
+    UpdateSituationBgm();
 
     int isSpecialMap = 0;
     if (GameTask::instance_ != 0 && GameTask::instance_->GetCurrentMap() != 0) {
@@ -136,7 +136,7 @@ void GameSoundControl::LoopExecute() {
     }
 }
 
-void GameSoundControl::fn_803CDF84() {
+void GameSoundControl::UpdateSituationBgm() {
     if (atn::AudioDevice::instance_ == 0 || atn::SoundManager::instance_ == 0) {
         return;
     }
@@ -161,7 +161,7 @@ void GameSoundControl::fn_803CDF84() {
 
 void GameSoundControl::fn_803CE070() {}
 
-int GameSoundControl::fn_803CE074(unsigned int sound) const {
+int GameSoundControl::GetBgmPosition(unsigned int sound) const {
     for (const BgmPosition* it = mBgmPositions.begin(); it != mBgmPositions.end(); ++it) {
         if (it->mSoundId == sound) {
             return it->mPosition;
@@ -170,7 +170,7 @@ int GameSoundControl::fn_803CE074(unsigned int sound) const {
     return -1;
 }
 
-int GameSoundControl::fn_803CE0B4(unsigned int sound, int position) {
+int GameSoundControl::SaveBgmPosition(unsigned int sound, int position) {
     if (mBgmPositions.full()) {
         return 0;
     }

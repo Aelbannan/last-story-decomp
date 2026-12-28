@@ -142,13 +142,13 @@ bool GimmickManager::fn_803EE45C(const CharaTask* chara) {
     return false;
 }
 
-void GimmickManager::fn_803EE514() {
+void GimmickManager::PauseAll() {
     for (GimmickCommon* p = mHead; p != 0; p = p->mNext) {
         p->Pause();
     }
 }
 
-void GimmickManager::fn_803EE560() {
+void GimmickManager::ResumeAll() {
     for (GimmickCommon* p = mHead; p != 0; p = p->mNext) {
         p->Resume();
     }

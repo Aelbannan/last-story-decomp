@@ -21,8 +21,8 @@ PostFxRain::PostFxRain() : mRainSettings(0), mHazeSettings(0), mScroll(0.0f, 0.0
         mDrops[i].mState = 0;
     }
     mHeatWaves.SetWrap(GX_REPEAT, GX_REPEAT);
-    mHeatWaves.fn_800D594C("heat_waves01.texture");
-    mDropWarp.fn_800D594C("drop_warp.texture");
+    mHeatWaves.LoadRequestWait("heat_waves01.texture");
+    mDropWarp.LoadRequestWait("drop_warp.texture");
     mRain.mRate = 0.0f;
     mRain.mWarp = 0.0f;
     mHaze.mWarp = 0.0f;

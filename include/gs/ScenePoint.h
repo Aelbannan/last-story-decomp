@@ -53,13 +53,13 @@ struct ConnectPack {
 class ConnectPackList {
 public:
     ConnectPackList() : mPointNum(0), mCount(0), mPacks(0) {}
-    ~ConnectPackList() { fn_803CD918(); }
+    ~ConnectPackList() { Clear(); }
 
-    void fn_803CCF64(const unsigned short* next, unsigned int count);  // 0x803CCF64, only calls the next one
-    void fn_803CCF68(const unsigned short* next, unsigned int count);  // 0x803CCF68, packs one row of the matrix
-    void fn_803CD598(atn::Csv& csv, int count);                        // 0x803CD598, reads one packed row
-    void fn_803CD918();                                                // 0x803CD918, frees the packs
-    unsigned short fn_803CD958(unsigned int no) const;                 // 0x803CD958, next point on the way to the point no
+    void SetRow(const unsigned short* next, unsigned int count);       // 0x803CCF64, name descriptive, only calls the next one
+    void PackRow(const unsigned short* next, unsigned int count);      // 0x803CCF68, name descriptive, packs one row of the matrix
+    void ReadRow(atn::Csv& csv, int count);                            // 0x803CD598, name descriptive, reads one packed row
+    void Clear();                                                      // 0x803CD918, name descriptive, frees the packs
+    unsigned short GetNextNo(unsigned int no) const;                   // 0x803CD958, name descriptive, next point on the way to the point no
 
     unsigned short mPointNum;  // +0x00, number of points
     unsigned short mCount;     // +0x02

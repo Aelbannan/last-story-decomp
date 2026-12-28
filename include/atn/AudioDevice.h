@@ -98,11 +98,11 @@ public:
 
     // One more than the number of a sound, or 0 if there is none with this name. The name is descriptive.
     unsigned int GetSoundId(const char* name);  // 0x80049B74
-    int fn_80049C3C(const char* name);              // 0x80049C3C: last column of the table
+    int IsFxSendOff(const char* name);  // 0x80049C3C, name descriptive: last column of the table
     const char* GetSoundName(unsigned int sound) const;  // 0x80049CDC: name of a sound
     unsigned int GetBankId(const char* name);       // 0x80049D74, name descriptive: like 0x80049B74 for a group
     int fn_80049E3C(unsigned int sound);            // 0x80049E3C: always 1
-    float fn_80049E44(SoundCore* core);             // 0x80049E44
+    float CalcVolume(SoundCore* core);              // 0x80049E44, name descriptive
 
     void AddReverbPreset(const db::ReverbPresetParam* info);  // 0x80049E54, name descriptive: adds settings of the reverb
     void ClearReverbPresets();                      // 0x8004A03C, name descriptive: removes them
@@ -203,7 +203,7 @@ extern int gArchiveReadResult;      // 0x8087EE84: its result
 extern unsigned int* gStreamDirFlags;  // 0x8087EE88: one bit for each sound that has the third column of the table
 extern char* gStreamDirectory;      // 0x8087EE8C: "stream"
 
-void fn_80046228();                               // 0x80046228: called while a read is not finished
+void WaitDvdRead();                               // 0x80046228, name descriptive: called while a read is not finished
 void OnDvdRead(s32 result, DVDFileInfo* info);    // 0x80046398, name descriptive: a read is finished
 
 #endif // ATN_AUDIODEVICE_H

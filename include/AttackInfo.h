@@ -59,9 +59,9 @@ struct ApplyResult {
 // One hit, passed to CharaTask::Damaged and DamagedSub. sizeof 0x98.
 // The type name is in LastWorld_tools.rso (DamagedSub__9CharaTaskFR10AttackInfo); the member names are not.
 struct AttackInfo {
-    AttackInfo() { fn_800E2A24(); }  // inlined in 0x804F2998
+    AttackInfo() { Clear(); }  // inlined in 0x804F2998
 
-    void fn_800E2A24();  // sets the initial values; also used on an object that exists already (0x800FABE0)
+    void Clear();  // 0x800E2A24, name descriptive: sets the initial values; also used on an object that exists already (0x800FABE0)
 
     CharaTask* mAttacker;       // +0x00, 0 if nobody attacked
     CharaTask* mTarget;         // +0x04, the character that is hit (0x800FDF14)

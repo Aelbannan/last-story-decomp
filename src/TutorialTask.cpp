@@ -81,7 +81,7 @@ bool TutorialTask::Query() {
     if (mLoading != 0) {
         if (!mFile.IsLoading()) {
             mLoading = 0;
-            fn_805BB658();
+            ParseFile();
             mFile.Release();
         }
     } else {
@@ -141,19 +141,19 @@ void TutorialTask::Start(const atn::Camera& camera) {
         mPosition = atn::constant::VEC3_ZERO;
         mRotation = atn::constant::VEC3_ZERO;
     }
-    fn_805BA938();
+    StartPage();
 }
 
 // 0x805BA938
-void TutorialTask::fn_805BA938() {
+void TutorialTask::StartPage() {
     mTimer = 0.0f;
     mUsePointer = 0;
     mIsMovieShown = 0;
     if (mPages[mPage].mType == 1) {
-        mUsePointer = !SetConfig::GetInstance()->fn_801231B8();
+        mUsePointer = !SetConfig::GetInstance()->IsAutoAttack();
     }
     mState = STATE_PAGE;
-    fn_805BC1C4();
+    FindFreePlace();
     atn::SE::Play(sPageSound, 0.5f, 0, -1);
     mShowHelp = 1;
     HomeButtonMenu::instance_->mIsEnabled = 1;
@@ -175,8 +175,8 @@ void TutorialTask::fn_805BA938() {
         mPages[mPage].mMovieLayout->GetVars().SetVariablePos("basePoint", rect.mField10, 4);
         if (atn::SoundManager::instance_ != 0 && atn::SoundManager::instance_->GetStreamSoundNum(1, 0) > 0 &&
             EnvSeManager::instance_ != 0) {
-            EnvSeManager::instance_->fn_803606CC(0, 8, 15);
-            EnvSeManager::instance_->fn_80360780(0, 8, 15);
+            EnvSeManager::instance_->SetSoundStopFlags(0, 8, 15);
+            EnvSeManager::instance_->SetMusicStopFlags(0, 8, 15);
         }
         HomeButtonMenu::instance_->mIsEnabled = 0;
     }
@@ -226,7 +226,7 @@ void TutorialTask::LoopExecute() {
             mChara->GetModel()->SetMotionFrame(0, page.mMotionFrame);
             mChara->GetModel()->UpdateMotion(1);
             mChara->GetModel()->CalcMatrixStack(0);
-            mChara->fn_80148B38(10.0f);
+            mChara->UpdateEquipModels(10.0f);
         } else if (mTimer < 15.0f) {
             mTimer = 15.0f;
         }
@@ -235,11 +235,11 @@ void TutorialTask::LoopExecute() {
             if (page.mLayout->IsFreezeTask()) {
                 page.mLayout->MeltTask();
                 if (page.mVideo != 0) {
-                    page.mVideo->fn_805BB55C();
+                    page.mVideo->Start();
                     page.mMovieLayout->MeltTask();
                 }
             }
-            if (page.mVideo != 0 && page.mVideo->fn_805BB568()) {
+            if (page.mVideo != 0 && page.mVideo->IsEnded()) {
                 mIsMovieShown = 1;
             }
             int finished = page.mLayout->IsFinished();
@@ -257,10 +257,10 @@ void TutorialTask::LoopExecute() {
                 }
             }
             if (page.mVideo != 0) {
-                if (!page.mLayout->IsFinished() && page.mVideo->fn_805BB570() == 4) {
-                    page.mVideo->fn_805BB578();
-                } else if (page.mLayout->IsFinished() && page.mVideo->fn_805BB570() == 5) {
-                    page.mVideo->fn_805BB584();
+                if (!page.mLayout->IsFinished() && page.mVideo->GetState() == 4) {
+                    page.mVideo->Pause();
+                } else if (page.mLayout->IsFinished() && page.mVideo->GetState() == 5) {
+                    page.mVideo->Resume();
                 }
                 if (page.mMovieLayout != 0) {
                     page.mMovieLayout->SetTimer((unsigned int)page.mVideo->GetFrame());
@@ -269,12 +269,12 @@ void TutorialTask::LoopExecute() {
             if (finished != 0) {
                 if (mPages[mPage].mType == 1) {
                     if (Config::Order()->GetKeyInput().Press(0x25)) {
-                        SetConfig::GetInstance()->fn_80122280().mAttackType = 0;
+                        SetConfig::GetInstance()->GetController().mAttackType = 0;
                     }
                     if (Config::Order()->GetKeyInput().Press(0x26)) {
-                        SetConfig::GetInstance()->fn_80122280().mAttackType = 1;
+                        SetConfig::GetInstance()->GetController().mAttackType = 1;
                     }
-                    mUsePointer = !SetConfig::GetInstance()->fn_801231B8();
+                    mUsePointer = !SetConfig::GetInstance()->IsAutoAttack();
                 }
                 int close = 0;
                 if (page.mVideo != 0) {
@@ -321,7 +321,7 @@ void TutorialTask::LoopExecute() {
                     if (mUnk5B8 != 0) {
                         mUnk5B8->VFunc00(0x12);
                     } else {
-                        GameTask::Order()->fn_805BB598(0x12);
+                        GameTask::Order()->SetFadeCaptureType(0x12);
                     }
                     if (page.mVideo != 0 && page.mMovieLayout != 0) {
                         page.mMovieLayout->FreezeTask();
@@ -338,7 +338,7 @@ void TutorialTask::LoopExecute() {
         } else {
             GameTask::Order()->StartFadeCapture(-1, 0xFFFFFF, 0, 0, 15);
         }
-        fn_805BBD80();
+        ClosePage();
         break;
     case STATE_NEXT_PAGE:
         mTimer += 1.0f;
@@ -346,7 +346,7 @@ void TutorialTask::LoopExecute() {
             mCamera = mNextCamera;
             mPosition = mNextPosition;
             mRotation = mNextRotation;
-            fn_805BA938();
+            StartPage();
         }
         break;
     }
@@ -366,7 +366,7 @@ void TutorialTask::Draw() {
 static const char* sLanguageMovies[] = { "tt005", "tt006", "tt007", "tt007b", "tt009" };
 
 // 0x805BB658
-void TutorialTask::fn_805BB658() {
+void TutorialTask::ParseFile() {
     atn::Csv csv(mFile.GetBuffer(), mFile.GetSize());
     while (csv.NextLine()) {
         int no = atoi(csv.GetNextCell()) - 1;
@@ -416,7 +416,7 @@ void TutorialTask::fn_805BB658() {
 }
 
 // 0x805BBD80
-void TutorialTask::fn_805BBD80() {
+void TutorialTask::ClosePage() {
     HomeButtonMenu::instance_->mIsEnabled = 1;
     mPages[mPage].mLayout->FreezeTask();
     if (mPages[mPage].mVideo != 0) {
@@ -425,8 +425,8 @@ void TutorialTask::fn_805BBD80() {
             mPages[mPage].mMovieLayout->FreezeTask();
         }
         if (EnvSeManager::instance_ != 0) {
-            EnvSeManager::instance_->fn_803606CC(1, 8, 15);
-            EnvSeManager::instance_->fn_80360780(1, 8, 15);
+            EnvSeManager::instance_->SetSoundStopFlags(1, 8, 15);
+            EnvSeManager::instance_->SetMusicStopFlags(1, 8, 15);
         }
     }
     mPage++;
@@ -444,7 +444,7 @@ void TutorialTask::fn_805BBD80() {
             mCamera = mNextCamera;
             mPosition = mNextPosition;
             mRotation = mNextRotation;
-            fn_805BA938();
+            StartPage();
         }
     } else {
         mState = STATE_END;
@@ -473,7 +473,7 @@ static inline float NormalizeAngle(float angle) {
 }
 
 // 0x805BC1C4
-void TutorialTask::fn_805BC1C4() {
+void TutorialTask::FindFreePlace() {
     if (GameTask::instance_ != 0 && mChara != 0) {
         GameScene* scene = GameTask::instance_->mScene;
         int no = scene->FindMovePoint(mPosition, mChara->GetColliMask(), 0, 0, -1.0f, 1);
@@ -533,7 +533,7 @@ bool TutorialPopup::Query() {
     if (mLoading != 0) {
         if (!mFile.IsLoading()) {
             mLoading = 0;
-            fn_805BCF08();
+            ParseFile();
             mFile.Release();
         }
     } else if (IsChildTaskAllQueried()) {
@@ -618,7 +618,7 @@ void TutorialPopup::LoopExecute() {
         break;
     case STATE_CLOSE:
         if (page.mLayout->GetTimer() <= 1.0f) {
-            fn_805BD29C();
+            NextPage();
         }
         break;
     }
@@ -628,7 +628,7 @@ void TutorialPopup::LoopExecute() {
 }
 
 // 0x805BCF08
-void TutorialPopup::fn_805BCF08() {
+void TutorialPopup::ParseFile() {
     atn::Csv csv(mFile.GetBuffer(), mFile.GetSize());
     while (csv.NextLine()) {
         int no = atoi(csv.GetNextCell()) - 1;
@@ -651,7 +651,7 @@ void TutorialPopup::fn_805BCF08() {
 }
 
 // 0x805BD29C
-void TutorialPopup::fn_805BD29C() {
+void TutorialPopup::NextPage() {
     mPages[mPage].mLayout->FreezeTask();
     mPage++;
     while (mPage < mPages.size()) {

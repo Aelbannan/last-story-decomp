@@ -65,7 +65,7 @@ const db::BattleEffSe* GetBattleEffSeByIndex(int index) {
     return &sBattleEffSes[index];
 }
 
-int fn_80207C34(const db::BattleEffSe* record, int number) {
+int IsEffSeOfMap(const db::BattleEffSe* record, int number) {
     int result = 1;
     for (int i = 0; i < 4; i++) {
         if (number == record->mMapNos[i]) {

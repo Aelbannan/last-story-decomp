@@ -95,7 +95,7 @@ ControlGuard::ControlGuard(CharaTask* owner, const atn::Vector3& direction, Char
     atn::Vector3 velocity = direction * speed;
     velocity.y *= 0.0f;
     mOwner->fn_80198514(velocity);
-    mOwner->fn_801446F0();
+    mOwner->StopMove();
     if (direction.GetSquareLength() > 0.0001f) {
         mRotation = atn::GetRotationFromDirection((-direction).GetNormalize());
     } else {
@@ -123,7 +123,7 @@ int ControlGuard::Execute() {
 ControlAvoid::ControlAvoid(CharaTask* owner, const atn::Vector3& direction) : ControlBase(owner) {
     mOwner->mCtrlModeSub = 0x40;
     atn::Model& model = mOwner->mModel;
-    mOwner->fn_801446F0();
+    mOwner->StopMove();
     if (direction.GetSquareLength() > 0.0001f) {
         mRotation = atn::GetRotationFromDirection((-direction).GetNormalize());
     } else {
@@ -197,7 +197,7 @@ ControlKnockdown::ControlKnockdown(CharaTask* owner, const atn::Vector3& directi
         model.SetMotionSpeed(0, 1.0f);
     }
     if (model.mMotionSets[0].mMotionNo == 0x3A || model.mMotionSets[0].mMotionNo == 0x30) {
-        mOwner->fn_80176DFC(1, 0, 0);
+        mOwner->SetMotionMoveFlags(1, 0, 0);
     }
     const atn::Motion* motion = model.GetMotion(model.mMotionSets[0].mMotionNo);
     if (motion != 0) {
@@ -226,7 +226,7 @@ int ControlKnockdown::Execute() {
     int result = 0;
     atn::Model& model = mOwner->mModel;
     if (IsEnd()) {
-        mOwner->fn_80176DFC(0, 0, 0);
+        mOwner->SetMotionMoveFlags(0, 0, 0);
         result = 1;
     }
     switch (mStep) {
@@ -375,7 +375,7 @@ void ControlKnockdown::Cancel() {
     if (mOwner->IsUnkD()) {
         mOwner->mColliCapsule.SetFlags(1);
     }
-    mOwner->fn_80176DFC(0, 0, 0);
+    mOwner->SetMotionMoveFlags(0, 0, 0);
 }
 
 ControlGetUp::ControlGetUp(CharaTask* owner) : ControlBase(owner) {
@@ -416,7 +416,7 @@ int ControlRevival::Execute() {
     int result = 0;
     if (--mTimer < 0) {
         mOwner->mColliCapsule.SetFlags(1);
-        mOwner->fn_8015495C(0, 1, 1, 1);
+        mOwner->ClearAiAction(0, 1, 1, 1);
         result = 1;
     }
     return result;
@@ -424,7 +424,7 @@ int ControlRevival::Execute() {
 
 boost::function<void()> ControlRevival::GetNextFunc() const {
     if (mOwner->mType != 0 && mOwner->mPrevCtrlMode != 7) {
-        return DoubleFunction(boost::bind(&CharaTask::fn_8016EB48, mOwner, false, false, false),
+        return DoubleFunction(boost::bind(&CharaTask::ResetControl, mOwner, false, false, false),
                               boost::bind(&CharaTask::StartGetUp, mOwner));
     }
     return boost::bind(&CharaTask::StartGetUp, mOwner);
@@ -450,14 +450,14 @@ int ControlRevivalSkelton::Execute() {
     int result = 0;
     if (mOwner->mModel.GetMotionFrame(0) <= 0.0f) {
         mOwner->mColliCapsule.SetFlags(1);
-        mOwner->fn_8015495C(0, 1, 1, 1);
+        mOwner->ClearAiAction(0, 1, 1, 1);
         result = 1;
     }
     return result;
 }
 
 boost::function<void()> ControlRevivalSkelton::GetNextFunc() const {
-    return boost::bind(&CharaTask::fn_8016EB48, mOwner, false, false, false);
+    return boost::bind(&CharaTask::ResetControl, mOwner, false, false, false);
 }
 
 void ControlRevivalSkelton::Cancel() { mOwner->mColliCapsule.SetFlags(1); }
@@ -499,7 +499,7 @@ int ControlFallDead::Execute() {
         if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, start, end,
                                                           mOwner->GetColliMask() | 0x80000000, 0, 0) &&
             (mOwner->mUnk54C & 0x400) == 0x400 && entry.mTransform != 0 && entry.mTransform->mField00 == 0x1A) {
-            mOwner->fn_8015495C(0, 1, 1, 1);
+            mOwner->ClearAiAction(0, 1, 1, 1);
             return 1;
         }
     }
@@ -539,7 +539,7 @@ int ControlFallDead::Execute() {
         atn::Vector3 from(mPrevColliEnd);
         atn::Vector3 to(mOwner->mColliCapsule.GetEnd());
         if (BattleTask::instance_ != 0) {
-            BattleTask::instance_->fn_8010A308(from, to, mOwner->mCollisionRadius);
+            BattleTask::instance_->PlaySplash(from, to, mOwner->mCollisionRadius);
         }
     }
     mPrevColliEnd = mOwner->mColliCapsule.GetEnd();
@@ -558,7 +558,7 @@ int ControlFallDead::IsEnd() const {
 ControlGuarded::ControlGuarded(CharaTask* owner, int a) : ControlBase(owner), mUnk08(a) {
     owner->mCtrlModeSub = a ? ACTION_DAMAGE : ACTION_GUARDED;
     atn::Model& model = mOwner->mModel;
-    mOwner->fn_801446F0();
+    mOwner->StopMove();
     model.mActiveSetNum = 1;
     model.SetMotionWeight(0, 1.0f);
     model.SetMotion(0, a ? MOTION_GUARDED_A : MOTION_GUARDED_B, 0.0f, 0, 0, 0.1f, 1);
@@ -591,7 +591,7 @@ ControlDamageLastOne::ControlDamageLastOne(CharaTask* owner, const atn::Vector3&
     velocity.y *= 0.3f;
     mOwner->fn_80198514(velocity);
     mRotation = atn::GetRotationFromDirection(-normal);
-    mOwner->fn_8016DA4C();
+    mOwner->ClearChant();
     if (mOwner->mAttractHate && GameTask::instance_ != 0) {
         GameTask::instance_->SetGlobalFlagOnce(0xB5);
     }

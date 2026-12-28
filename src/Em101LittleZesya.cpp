@@ -59,7 +59,7 @@ inline void Em101LittleZesya::StartAttack() {
     mActionTimer = 0;
     mActionState = 0;
     mActionMode = 1;
-    fn_801561E4(db::GetSkill(200));
+    StartAttackFront(db::GetSkill(200));
     mHitCount = 0;
     atn::Vector3 direction = mTarget->mPosition - mPosition;
     direction.Normalize();
@@ -264,7 +264,7 @@ void Em101LittleZesya::LoopExecute() {
         UpdateAction();
     }
     mPrevBossActPhase = mBossActPhase;
-    fn_8014C540();
+    UpdateStatus();
     Update();
 }
 
@@ -276,10 +276,10 @@ void Em101LittleZesya::PauseAction() {
 
 void Em101LittleZesya::RestartAction() {
     mColliCapsule.SetFlags(1);
-    fn_8016DA4C();
+    ClearChant();
     EndAction();
     SetControlMode(3);
-    fn_8015495C(0, 1, 1, 1);
+    ClearAiAction(0, 1, 1, 1);
     mActionStopped = 0;
 }
 
@@ -346,8 +346,8 @@ void Em101LittleZesya::SelectAction() {
         return;
     }
     float range = mNormalAttack->mEffect.mRange + mStatus.mBaseParam.mRange;
-    mAttackWaitTime = mStatus.fn_80316F74() ? 150 : 50;
-    mLightSwordWaitTime = mStatus.fn_80316F74() ? 240 : 80;
+    mAttackWaitTime = mStatus.IsSlow() ? 150 : 50;
+    mLightSwordWaitTime = mStatus.IsSlow() ? 240 : 80;
     if (mElder->IsUnk16AC() == false) {
         if (mActionTimer > mLightSwordWaitTime) {
             StartShot();
@@ -375,11 +375,11 @@ void Em101LittleZesya::UpdateWait() {
 }
 
 void Em101LittleZesya::UpdateAttack() {
-    if (fn_80158BB4()) {
+    if (IsAttackEnd()) {
         EndAction();
     } else {
         ControlAction();
-        if (BattleTask::instance_ != 0 && fn_80158CA4()) {
+        if (BattleTask::instance_ != 0 && IsHitFrame()) {
             if (mControl && mControl->GetHitIndex() > mHitCount) {
                 mHitCount = mControl->GetHitIndex();
                 mRestHitNum = 1;

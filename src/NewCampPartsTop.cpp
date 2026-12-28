@@ -249,7 +249,7 @@ void NewCampPartsTop::ExecutePage() {
                     mCampTask->Close();
                     GameTask::instance_->SetGlobalFlag(0x1B, 1, 0);
                     if (GameTask::instance_->mScene != 0) {
-                        GameTask::instance_->mScene->fn_803CCC70(999999);
+                        GameTask::instance_->mScene->SetEventWaitFrames(999999);
                     }
                     GameUI::instance_->mMessageWindow->Close(1);
                     GameUI::instance_->mTextMessageWindow->Close(1);
@@ -258,7 +258,7 @@ void NewCampPartsTop::ExecutePage() {
                     NpcManager::instance_->SetTaskPause(1);
                     if (gTacView != 0 && gTacView->mIsOpen != 0) {
                         gTacView->Close();
-                        GameTask::instance_->fn_803743AC();
+                        GameTask::instance_->CloseBattleView();
                     }
                     if (GameBgm::instance_ != 0) {
                         GameBgm::instance_->ChangeBgm(0, 1.0f, 90, 1, 0);
@@ -277,14 +277,14 @@ void NewCampPartsTop::ExecutePage() {
                         isError = 1;
                     } else {
                         mUnk1D0 = 0;
-                        mLoadTask->fn_803B3270(0);
+                        mLoadTask->StartLoad(0);
                     }
                 }
             } else if (mLoadTask != 0 && !mLoadTask->mBackground->mIsRunning) {
                 if (mLoadTask->mBackground->GetLastError() != 0) {
                     isError = 1;
                 } else {
-                    mLoadTask->fn_803B2FBC(0);
+                    mLoadTask->MakeSaveData(0);
                     if (GameLoadTask::saveData_->IsBroken()) {
                         if (GameLoadTask::saveData_ != 0) {
                             delete GameLoadTask::saveData_;
@@ -310,7 +310,7 @@ void NewCampPartsTop::ExecutePage() {
         }
         if (isSuccess != 0) {
             mState = 4;
-            atn::FadeColor* fade = atn::FadeColor::fn_8006A250(GameTask::instance_->GetParent(), 0, 0, 0);
+            atn::FadeColor* fade = atn::FadeColor::SetTask(GameTask::instance_->GetParent(), 0, 0, 0);
             fade->mDeleteAtEnd = 1;
             fade->mTime = 0;
             fade->mStart = 0;
@@ -340,7 +340,7 @@ void NewCampPartsTop::ExecutePage() {
                         mLoadTask->StartReadHeaders(0);
                         mUnk1D0 = 1;
                     } else {
-                        mLoadTask->fn_803B3270(0);
+                        mLoadTask->StartLoad(0);
                     }
                     mState = 5;
                     PlaySystemSe(1);
@@ -351,7 +351,7 @@ void NewCampPartsTop::ExecutePage() {
             } else {
                 mState = 4;
                 PlaySystemSe(1);
-                atn::FadeColor* fade = atn::FadeColor::fn_8006A250(GameTask::instance_->GetParent(), 0, 0, 0);
+                atn::FadeColor* fade = atn::FadeColor::SetTask(GameTask::instance_->GetParent(), 0, 0, 0);
                 fade->mDeleteAtEnd = 1;
                 fade->mTime = 0;
                 fade->mStart = 0;

@@ -151,7 +151,7 @@ bool Em203GreaterDaemon::Query() {
         !mBs012b01Eff.IsLoading() && !mEv093Efp.IsLoading() && !mReadyLineEffect.IsLoading() && !mIdleLineEffect.IsLoading() &&
         !mAttackLineEffect.IsLoading() && !mMb005cEfp.IsLoading() && !mBs034cEfp.IsLoading()) {
         mPointMove.SetMovePointType(2);
-        fn_80288E30(1.0f);
+        SetTurnRate(1.0f);
         mStatus.mImmuneCondition |= 0x1C0;
         mStatus.mImmuneCondition |= 0x10000;
         mStatus.mImmuneCondition |= 0xC219;
@@ -258,7 +258,7 @@ bool Em203GreaterDaemon::Query() {
                 }
             } while (csv.NextLine());
         }
-        fn_802914F8();
+        ClearTargetLines();
         const gs::WarpPoint* point = GameTask::Order()->GetScene()->FindPoint(1001);
         if (point != 0) {
             mCenterPosition = point->mPosition;
@@ -353,7 +353,7 @@ void Em203GreaterDaemon::LoopExecute() {
             }
         }
     }
-    fn_8014C540();
+    UpdateStatus();
     Update();
 }
 
@@ -362,7 +362,7 @@ void Em203GreaterDaemon::Draw() {
 }
 
 void Em203GreaterDaemon::Damaged(AttackInfo& info, int a) {
-    bool down = mStatus.fn_8029597C();
+    bool down = mStatus.IsSilence();
     info.mForce *= 0.0f;
     if (mLowHp != 0 || info.mSkill == mAbsorbSkill) {
         info.mResult.mAmount = 0;
@@ -415,7 +415,7 @@ void Em203GreaterDaemon::DamagedSub(AttackInfo& info) {
         mLowHp = 1;
         if (mStatus.CheckCondition(4)) {
             mStatus.ClearCondition(4);
-            fn_80168E60();
+            EndSilence();
         }
     }
     if (mActionMode >= 6 && mActionMode <= 12 && info.mSkill != 0 && info.mKind == 2) {
@@ -577,7 +577,7 @@ void Em203GreaterDaemon::UpdateTarget() {
     }
     if (mTargetLineType != kind || mTarget != target) {
         atn::EffectManager::GetInstance()->GroupClear(mTargetLines, 0, 0);
-        fn_802914F8();
+        ClearTargetLines();
         StartTargetLines();
     }
     UpdateTargetLines();
@@ -1465,7 +1465,7 @@ atn::Vector3 Em203GreaterDaemon::GetPopupDefaultPos() {
     return mModel.GetNodeMatrix("neck")->GetTranslation() + atn::Vector3(0.0f, 5.0f, 0.0f);
 }
 
-void Em203GreaterDaemon::fn_802914F8() {
+void Em203GreaterDaemon::ClearTargetLines() {
     for (int i = 0; i < 6; i++) {
         mTargetLines[i].Clear();
     }

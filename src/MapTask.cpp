@@ -31,7 +31,7 @@ void MapTask::OnChangeEnable(void* listener, void* value) {
     map->SetPartsVisible("<all>", **(int**)value);
 }
 
-int MapTask::fn_8049D2E4(int type, int id, int subId) {
+int MapTask::IsNoDepthMap(int type, int id, int subId) {
     if (type == 1) {
         return 1;
     }
@@ -319,7 +319,7 @@ bool MapTask::Query() {
                 if (area->mRain != 0) {
                     area->mRain->mEnabled = 1;
                     area->mRain->mRain.SetCount(count);
-                    area->mRain->fn_804948D8();
+                    area->mRain->CreateDrops();
                     area->mRain->SetTaskPause(0);
                 }
             }
@@ -337,9 +337,9 @@ void MapTask::SetPartsScenes() {
     }
     for (MapPartsBase* part = mParts; part != 0; part = part->GetNext()) {
         if (part->GetType() == 4) {
-            static_cast<MapPartsLocatorSet*>(part)->fn_8049B7CC(areas);
+            static_cast<MapPartsLocatorSet*>(part)->SetAreaScenes(areas);
         } else if (part->GetType() == 5) {
-            static_cast<MapPartsGimmickLoc*>(part)->fn_80499D60(areas);
+            static_cast<MapPartsGimmickLoc*>(part)->SetAreaScenes(areas);
         }
     }
     int count = areas->mAreas.size();
@@ -365,7 +365,7 @@ void MapTask::SetPartsScenes() {
                     MapPartsGimmickLoc* gimmicks = static_cast<MapPartsGimmickLoc*>(part);
                     std::string name = atn::FileGetNameWithoutExtension(atn::FileGetLeaf(gimmicks->GetFileName()));
                     if (areaName == name) {
-                        gimmicks->fn_80499CCC(&area->mScene);
+                        gimmicks->SetScene(&area->mScene);
                     }
                 }
             }
@@ -424,12 +424,12 @@ void MapTask::ReadMapFile() {
     atn::CsvTab csv(mMapFile.GetBuffer(), mMapFile.GetSize());
     if (IsRenderLocked() == 0) {
         atn::RenderManager::instance_->GetMainScene()->SetCloudMap(0);
-        atn::RenderManager::instance_->GetMainScene()->fn_800C289C(0);
+        atn::RenderManager::instance_->GetMainScene()->SetCloudTexture(0);
         atn::RenderConfig::instance_->ResetEffects();
         atn::RenderConfig::instance_->mGamma.mEnabled = 0;
         atn::RenderConfig::instance_->ResetShadow();
         atn::RenderConfig::instance_->SetClearColor(atn::Color(0.0f, 0.0f, 0.0f, 1.0f));
-        atn::RenderConfig::instance_->mNoDepth = fn_8049D2E4(mType, mId, mSubId);
+        atn::RenderConfig::instance_->mNoDepth = IsNoDepthMap(mType, mId, mSubId);
         atn::RenderConfig::instance_->mDeferred = GetRenderConfigUnk398(mType, mId, mSubId);
         gPostFxManager->mGodRay.mColor.Set(0.0f, 0.0f, 0.0f, 0.0f);
         for (int i = 0; i < 20; i++) {
@@ -493,7 +493,7 @@ void MapTask::CreateParts(atn::CsvTab& csv, int update) {
             atn::CoverageMap unused;  // not used in the game either
             float x = atn::atof(csv.GetNextCell());
             float y = atn::atof(csv.GetNextCell());
-            scene->fn_800C289C(csv.GetNextCell());
+            scene->SetCloudTexture(csv.GetNextCell());
             scene->GetCloudMap()->mCenter = atn::Vector2(0.0f, 0.0f);
             scene->GetCloudMap()->mSize = atn::Vector2(x, y);
         } else if (strcmp(cell, "CAMERA_CLIP") == 0 && isLocked == 0) {
@@ -564,12 +564,12 @@ void MapTask::CreateParts(atn::CsvTab& csv, int update) {
             }
         } else if (strcmp(cell, "GODRAY") == 0 && isLocked == 0) {
             atn::RenderConfig::GodRay godRay;
-            godRay.fn_800BB6C0(csv);
+            godRay.ReadCsv(csv);
             atn::RenderConfig::instance_->SetGodRay(godRay);
         } else if (strcmp(cell, "SHADOW") == 0 && isLocked == 0) {
-            atn::RenderConfig::instance_->mShadow.fn_800BBD90(csv);
+            atn::RenderConfig::instance_->mShadow.ReadCsv(csv);
         } else if (strcmp(cell, "GAMMA") == 0 && isLocked == 0) {
-            atn::RenderConfig::instance_->mGamma.fn_800BC328(csv);
+            atn::RenderConfig::instance_->mGamma.ReadCsv(csv);
         } else if (strcmp(cell, "REFLECT") == 0 && isLocked == 0) {
             atn::Scene* scene = atn::RenderManager::instance_->mScene;
             scene->mReflect = 1;
@@ -597,7 +597,7 @@ void MapTask::CreateParts(atn::CsvTab& csv, int update) {
             }
         } else if (strcmp(cell, "COLOR_MATRIX") == 0 && isLocked == 0) {
             atn::RenderConfig::ColorMatrix matrix = atn::RenderConfig::instance_->GetColorMatrix();
-            matrix.fn_800BBFE8(csv);
+            matrix.ReadCsv(csv);
             atn::RenderConfig::instance_->SetColorMatrix(matrix);
         } else if (update != 0 && strcmp(cell, "CMD_DELETE") == 0) {
             int type = GetPartType(csv.GetNextCell());
@@ -788,8 +788,8 @@ void MapTask::UpdateArea() {
                 const MapArea* to = mAreas[mAreaIndex]->mAreas[i];
                 area->mScene.GetAmbientLight() =
                     atn::Lerp(from->mScene.GetAmbientLight(), to->mScene.GetAmbientLight(), mAreaBlend);
-                area->mScene.fn_801856AC() =
-                    atn::Lerp(from->mScene.fn_801856AC(), to->mScene.fn_801856AC(), mAreaBlend);
+                area->mScene.GetLightSurround() =
+                    atn::Lerp(from->mScene.GetLightSurround(), to->mScene.GetLightSurround(), mAreaBlend);
                 area->mScene.GetLight(0)->mDirection =
                     atn::Lerp(from->mScene.GetLight(0)->mDirection, to->mScene.GetLight(0)->mDirection, mAreaBlend);
                 area->mScene.GetLight(0)->mColor =

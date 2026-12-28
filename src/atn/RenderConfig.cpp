@@ -259,7 +259,7 @@ void RenderConfig::GodRay::AddParams(MindowsFolder* folder) {
     folder->AddInt("Iterations", &mIterations, 0, 64, 1, 0, 0);
 }
 
-void RenderConfig::GodRay::fn_800BB6C0(CsvTab& csv) {
+void RenderConfig::GodRay::ReadCsv(CsvTab& csv) {
     mEnabled = strcmp(csv.GetNextCell(), "ON") == 0;
     if (mEnabled != 0) {
         const char* cell = csv.GetNextCell();
@@ -304,7 +304,7 @@ void RenderConfig::Rain::AddParams(MindowsFolder* folder) {
     folder->AddFloat("Warp", &mWarp, -100.0f, 100.0f, 0.01f, 0, 0);
 }
 
-void RenderConfig::Rain::fn_800BB994(CsvTab& csv) {
+void RenderConfig::Rain::ReadCsv(CsvTab& csv) {
     mEnabled = strcmp(csv.GetNextCell(), "ON") == 0;
     if (mEnabled != 0) {
         const char* cell = csv.GetNextCell();
@@ -331,7 +331,7 @@ void RenderConfig::Haze::AddParams(MindowsFolder* folder) {
     folder->AddVector4("Fade", &mFade, 0.0f, 1.0f, 0.001f, 0, 0);
 }
 
-void RenderConfig::Haze::fn_800BBBB0(CsvTab& csv) {
+void RenderConfig::Haze::ReadCsv(CsvTab& csv) {
     mEnabled = strcmp(csv.GetNextCell(), "ON") == 0;
     if (mEnabled != 0) {
         const char* cell = csv.GetNextCell();
@@ -362,7 +362,7 @@ void RenderConfig::Haze::fn_800BBBB0(CsvTab& csv) {
     }
 }
 
-void RenderConfig::ShadowParam::fn_800BBD90(CsvTab& csv) {
+void RenderConfig::ShadowParam::ReadCsv(CsvTab& csv) {
     if (strcmp(csv.GetNextCell(), "ON") == 0) {
         mEnabled = 1;
         mCullDistance = atof(csv.GetNextCell());
@@ -390,7 +390,7 @@ void RenderConfig::ShadowParam::AddParams(MindowsFolder* folder) {
     folder->AddInt("Mode", &mMode, 0, 1, 1, 0, 0);
 }
 
-void RenderConfig::ColorMatrix::fn_800BBFE8(CsvTab& csv) {
+void RenderConfig::ColorMatrix::ReadCsv(CsvTab& csv) {
     mEnabled = strcmp(csv.GetNextCell(), "ON") == 0;
     mRow[0].x = atof(csv.GetNextCell());
     mRow[0].y = atof(csv.GetNextCell());
@@ -448,7 +448,7 @@ RenderConfig::GammaSettings::GammaSettings() : mDebug(0), mEnabled(0), mPriority
     }
 }
 
-void RenderConfig::GammaSettings::fn_800BC328(CsvTab& csv) {
+void RenderConfig::GammaSettings::ReadCsv(CsvTab& csv) {
     mEnabled = strcmp(csv.GetNextCell(), "ON") == 0;
     if (mEnabled != 0) {
         const char* cell = csv.GetNextCell();

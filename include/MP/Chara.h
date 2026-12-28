@@ -42,7 +42,7 @@ public:
                 mRemote = 1;
             }
             if (mActionMode == 2) {
-                if (!fn_8015EB2C() && mIsDefeatEnded == 0) {
+                if (!IsControlEnd() && mIsDefeatEnded == 0) {
                     ControlAction();
                     mReviveTime = 0;
                 } else if (mReviveTime == 0) {
@@ -55,7 +55,7 @@ public:
             } else {
                 mIsDefeatEnded = 0;
             }
-            fn_8014C540();
+            UpdateStatus();
             UpdateArmsEfp(mMainArms);
             if (mSubArms != 0) {
                 UpdateArmsEfp(mSubArms);
@@ -63,7 +63,7 @@ public:
             Update();
         } else {
             mIsDefeatEnded = 0;
-            fn_800E2FE0();
+            LoopExecuteChara();
         }
     }
     virtual void Draw() { DrawRegister(); }  // slot 3, 0x804FC7E0

@@ -420,7 +420,7 @@ void MeetingSpot::SetState(int state) {
     case 10:
         for (int i = 0; i < 2; i++) {
             if (mChara[i] != 0) {
-                mChara[i]->fn_8015495C(0, 1, 1, 1);
+                mChara[i]->ClearAiAction(0, 1, 1, 1);
                 if ((mChara[i]->mCtrlMode == 6 && mChara[i]->mCtrlModeSub == 0x44) || mChara[i]->fn_8016D3F8()) {
                     if (mChara[i]->mType == 0) {
                         mChara[i]->mPrevCtrlMode = 1;
@@ -428,7 +428,7 @@ void MeetingSpot::SetState(int state) {
                         mChara[i]->mPrevCtrlMode = 2;
                     }
                 } else {
-                    mChara[i]->fn_8016EB48(0, 0, 0);
+                    mChara[i]->ResetControl(0, 0, 0);
                 }
                 mChara[i]->mAIData.mUnkE0_8000 = 0;
             }

@@ -22,7 +22,7 @@ public:
     virtual void Draw();                            // slot 3, 0x801CCC8C
     virtual void Damaged(AttackInfo& info, int a);  // slot 13, 0x801CCCFC
 
-    void fn_801CCD00(int mode);  // stores mCopyMode and starts its effect
+    void SetCopyMode(int mode);  // 0x801CCD00, name descriptive: stores mCopyMode and starts its effect
 
     int mCopyMode;                      // +0x14B0, 0x801CC1C4: what it copies: mCopyChara or mDoppelGanger
     CharaTask* mCopyChara;              // +0x14B4, the character it copies (0x802511C4)

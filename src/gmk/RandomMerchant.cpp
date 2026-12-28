@@ -123,7 +123,7 @@ void RandomMerchant::LoopExecute() {
     if (GameTask::instance_ != 0 && GameTask::instance_->mState != 0) {
         return;
     }
-    if (player == 0 || player->fn_8017C974()) {
+    if (player == 0 || player->IsControlLocked()) {
         return;
     }
     if (mState == 0) {
@@ -147,8 +147,8 @@ void RandomMerchant::LoopExecute() {
                 int price;
                 if (DrawMerchantItem(table, &itemId, &num, &price) && itemId > 0) {
                     SetItem(itemId, num, price);
-                    if (gMarketTask != 0 && gMarketTask->fn_804A24C4(itemId)) {
-                        mPrice = 0.2f * (mItemNum * gMarketTask->fn_804A251C(mItem));
+                    if (gMarketTask != 0 && gMarketTask->IsMarketItem(itemId)) {
+                        mPrice = 0.2f * (mItemNum * gMarketTask->GetPrice(mItem));
                     } else {
                         const db::Item* item = db::GetItem(itemId);
                         if (item != 0) {

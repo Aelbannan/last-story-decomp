@@ -13,8 +13,8 @@
 
 inline void EnemyLizerdBlade::FinishAction() {
     mActionMode = 0;
-    fn_8015495C(0, 1, 1, 1);
-    fn_8016EB48(0, 0, 0);
+    ClearAiAction(0, 1, 1, 1);
+    ResetControl(0, 0, 0);
 }
 
 EnemyLizerdBlade::EnemyLizerdBlade(atn::Task* parent, const gs::NpcSetPoint* point)
@@ -72,12 +72,12 @@ void EnemyLizerdBlade::LoopExecute() {
     case 6:
         UpdatePress();
         Update();
-        fn_8014C540();
+        UpdateStatus();
         break;
     case 7:
         UpdateTackle();
         Update();
-        fn_8014C540();
+        UpdateStatus();
         break;
     default:
         if (IsUnkD() && mCtrlMode == 2) {
@@ -97,10 +97,10 @@ void EnemyLizerdBlade::LoopExecute() {
             }
         }
         if (mActionMode < 6) {
-            fn_800E2FE0();
+            LoopExecuteChara();
         } else {
             Update();
-            fn_8014C540();
+            UpdateStatus();
         }
         break;
     }

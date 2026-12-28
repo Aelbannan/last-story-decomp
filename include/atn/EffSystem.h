@@ -342,17 +342,17 @@ public:
     void SkipSteps(Emitter* emitter, int num);                                                 // 0x802328EC, name descriptive
     void StopFile(const EffFile* file);                                                        // 0x80232ACC, name descriptive
     int GroupCheck(const void* key, int group) const;                                          // 0x80232B98, name descriptive
-    int fn_80232BEC(const void* key, int group, int num);                                      // 0x80232BEC
+    int SkipGroup(const void* key, int group, int num);                                        // 0x80232BEC, name descriptive
     int GroupClear(const void* key, int group, int stop);                                      // 0x80232D04, name descriptive
-    void fn_80232E48();                                                                        // 0x80232E48
-    void fn_80232ED4(int arg1);                                                                // 0x80232ED4
-    void fn_80232F84(int arg1);                                                                // 0x80232F84
+    void KillAll();                                                                            // 0x80232E48, name descriptive
+    void KillKind(int arg1);                                                                   // 0x80232ED4, name descriptive
+    void StepKind(int arg1);                                                                   // 0x80232F84, name descriptive
     int GroupSetFlag(const void* key, int group, unsigned int flags);                          // 0x80232FF4, name descriptive
     int GroupClrFlag(const void* key, int group, unsigned int flags);                          // 0x802330A4, name descriptive
     void GroupSetColor(const void* key, int group, const Color& color);                        // 0x80233158, name descriptive
     void GroupSetSpeed(const void* key, int group, const Vector3& speed);                      // 0x802331B0, name descriptive
     void GroupSetStepScale(const void* key, int group, float scale);                           // 0x80233260, name descriptive
-    int fn_802346BC(unsigned int id) const;                                                    // 0x802346BC
+    int HasEffect(unsigned int id) const;                                                      // 0x802346BC, name descriptive
     void SetFlagsById(unsigned int id, unsigned int flags);                                    // 0x802346F0, name descriptive
     void SetSpeedById(unsigned int id, const Vector3& speed);                                  // 0x80234764, name descriptive
     void StopById(unsigned int id, int stop);                                                  // 0x802347DC, name descriptive

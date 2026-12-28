@@ -22,8 +22,8 @@ public:
     virtual ~GimmickStateCommand();  // 0x803F1474
     virtual void LoopExecute();      // 0x803F1508
 
-    static GimmickStateCommand* fn_803F1310(GimmickCommon* gimmick);  // 0x803F1310, creates the task
-    void fn_803F1A38(int atOnce);                                     // 0x803F1A38
+    static GimmickStateCommand* SetTask(GimmickCommon* gimmick);      // 0x803F1310, name descriptive, creates the task
+    void StopSounds(int atOnce);                                      // 0x803F1A38, name descriptive
 
     // A sound that belongs to the state, sizeof 0x10. Constructor 0x803F13D4, destructor 0x803F1418.
     struct Command {

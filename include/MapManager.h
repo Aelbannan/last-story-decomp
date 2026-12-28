@@ -28,8 +28,8 @@ public:
     void AddArea(MapPartsArea* area);               // removed by the linker, see the source
 
     // Scene of the area that the sphere touches, for atn::RenderManager.
-    static atn::Scene* fn_804914BC(atn::Sphere sphere, void*);  // 0x804914BC
-    // Inlined in fn_804914BC (second atn::Sphere copy on the stack); the name is descriptive.
+    static atn::Scene* FindSceneCallback(atn::Sphere sphere, void*);  // 0x804914BC, name descriptive
+    // Inlined in FindSceneCallback (second atn::Sphere copy on the stack); the name is descriptive.
     atn::Scene* FindScene(atn::Sphere sphere) {
         MapArea* area = FindArea(sphere);
         if (area != 0) {
@@ -43,8 +43,8 @@ public:
     void ForEachArea(const AreaCallback& callback, void*);  // 0x80491528, name descriptive
 
     MapArea* FindArea(atn::Sphere sphere);  // 0x804918A4
-    atn::Color fn_80491D50(const atn::Sphere& sphere);        // 0x80491D50: value 2 of the area, or ones
-    atn::Color fn_80491DF8(const atn::Sphere& sphere);        // 0x80491DF8: value 3 of the area, or ones
+    atn::Color GetMagicColor(const atn::Sphere& sphere);      // 0x80491D50, name descriptive: value 2 of the area, or ones
+    atn::Color GetMagicCircleColor(const atn::Sphere& sphere);  // 0x80491DF8, name descriptive: value 3 of the area, or ones
 
     // Inlined in 0x80145334, the name is descriptive.
     const atn::static_vector<MapTask*, 64>& GetMaps() const { return mMapTasks; }

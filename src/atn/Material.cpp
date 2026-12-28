@@ -343,7 +343,7 @@ void MaterialTexture::LoadTexture(const char* name, int arg1) {
     mOwnsTexture = 1;
     mTexture = new (MEMORY_TAG_6, "", "", 0) Texture;
     if (arg1 != 0) {
-        mTexture->fn_800D594C(name);
+        mTexture->LoadRequestWait(name);
     } else {
         mTexture->LoadRequest(name);
     }
@@ -1041,14 +1041,14 @@ void Material::AddMindows(MindowsFolder* parent, const char* name) {
     }
     title[31] = 0;
     MindowsFolder* folder = parent->AddFolder(title);
-    folder->AddUInt("Mat Color", (unsigned int*)&mMatColor, 0, 0xFFFFFFFF, 1, fn_80081BCC, this);
-    folder->AddUInt("Spec Color", (unsigned int*)&mSpecColor, 0, 0xFFFFFFFF, 1, fn_80081BCC, this);
-    folder->AddUInt("Amb Color", (unsigned int*)&mAmbColor, 0, 0xFFFFFFFF, 1, fn_80081BCC, this);
-    folder->AddUInt("Reg0 Color", (unsigned int*)&mRegColor[0], 0, 0xFFFFFFFF, 1, fn_80081BCC, this);
-    folder->AddUInt("Reg1 Color", (unsigned int*)&mRegColor[1], 0, 0xFFFFFFFF, 1, fn_80081BCC, this);
-    folder->AddUInt("Reg2 Color", (unsigned int*)&mRegColor[2], 0, 0xFFFFFFFF, 1, fn_80081BCC, this);
-    folder->AddInt("Brightness", &mBrightness, 0, 3, 1, fn_80081BCC, this);
-    folder->AddInt("Reflectivity", &mReflectivity, 0, 255, 1, fn_80081BCC, this);
+    folder->AddUInt("Mat Color", (unsigned int*)&mMatColor, 0, 0xFFFFFFFF, 1, OnChangeParam, this);
+    folder->AddUInt("Spec Color", (unsigned int*)&mSpecColor, 0, 0xFFFFFFFF, 1, OnChangeParam, this);
+    folder->AddUInt("Amb Color", (unsigned int*)&mAmbColor, 0, 0xFFFFFFFF, 1, OnChangeParam, this);
+    folder->AddUInt("Reg0 Color", (unsigned int*)&mRegColor[0], 0, 0xFFFFFFFF, 1, OnChangeParam, this);
+    folder->AddUInt("Reg1 Color", (unsigned int*)&mRegColor[1], 0, 0xFFFFFFFF, 1, OnChangeParam, this);
+    folder->AddUInt("Reg2 Color", (unsigned int*)&mRegColor[2], 0, 0xFFFFFFFF, 1, OnChangeParam, this);
+    folder->AddInt("Brightness", &mBrightness, 0, 3, 1, OnChangeParam, this);
+    folder->AddInt("Reflectivity", &mReflectivity, 0, 255, 1, OnChangeParam, this);
     for (int i = 0; i < mTextureNum; i++) {
         mTextures[i].AddMindows(folder);
     }
@@ -1066,7 +1066,7 @@ void Material::AddMindows(MindowsFolder* parent, const char* name) {
     }
 }
 
-void Material::fn_80081BCC(void* listener, void* value) {}
+void Material::OnChangeParam(void* listener, void* value) {}
 
 void Material::UpdateTextures() {
     for (int i = 0; i < mTextureNum; i++) {

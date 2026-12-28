@@ -9,7 +9,7 @@ CharaTask::Unk1394::Unk1394(CharaTask* owner)
 
 CharaTask::Unk1394::~Unk1394() {}
 
-void CharaTask::Unk1394::fn_80135338(const CharaPointMove::Section& section, const atn::Vector3& direction) {
+void CharaTask::Unk1394::SetSection(const CharaPointMove::Section& section, const atn::Vector3& direction) {
     mSection = section;
     mDirection = direction;
 }

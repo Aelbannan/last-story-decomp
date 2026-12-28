@@ -29,20 +29,20 @@ EquipItemData::EquipItemData(atn::CsvTab* csv)
     }
 }
 
-int EquipItemData::fn_8036354C() {
+int EquipItemData::IsLoading() {
     switch (mState) {
     case STATE_FILE:
         if (mFile.IsLoading()) {
             break;
         }
-        fn_803635E8();
+        ParseModel();
         mState = STATE_MODEL;
         // fall through
     case STATE_MODEL:
         if (mModel.IsLoading()) {
             break;
         }
-        fn_803637D4();
+        ParseNodes();
         mFile.Release();
         mState = STATE_READY;
         break;
@@ -50,7 +50,7 @@ int EquipItemData::fn_8036354C() {
     return mState != STATE_READY;
 }
 
-void EquipItemData::fn_803635E8() {
+void EquipItemData::ParseModel() {
     atn::CsvTab csv(mFile.GetBuffer(), mFile.GetSize());
     do {
         const char* cell = csv.GetNextCell();
@@ -80,7 +80,7 @@ void EquipItemData::fn_803635E8() {
     } while (csv.NextLine());
 }
 
-void EquipItemData::fn_803637D4() {
+void EquipItemData::ParseNodes() {
     atn::CsvTab csv(mFile.GetBuffer(), mFile.GetSize());
     do {
         const char* cell = csv.GetNextCell();
@@ -95,13 +95,13 @@ void EquipItemData::fn_803637D4() {
             mNodeNo = atn::crc32(csv.GetNextCell());
         } else if (strcmp(cell, "NODE_EDIT") == 0) {
             atn::ModelNodeVariation variation;
-            variation.fn_80089EE4(csv);
+            variation.Parse(csv);
             mModel.AddNodeVariation(variation);
         }
     } while (csv.NextLine());
 }
 
-void EquipItemData::fn_80363960(const atn::Model* parent) {
+void EquipItemData::SetParent(const atn::Model* parent) {
     mParent = parent;
     mNodeNo = parent->GetNodeNoByCrc(mNodeNo, 0);
 }

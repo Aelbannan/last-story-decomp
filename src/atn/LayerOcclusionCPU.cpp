@@ -79,8 +79,8 @@ void LayerOcclusionCPU::Render(RenderNode* list) {
             const OccluderChunk* chunk;
             const OccluderTree* tree;
             ModelBase* model = static_cast<ModelBase*>(node->mRender);
-            chunk = model->mLod[0].mHandle.fn_80476194();
-            tree = model->mLod[0].mHandle.fn_804761B0();
+            chunk = model->mLod[0].mHandle.GetOccluder();
+            tree = model->mLod[0].mHandle.GetOccluderTree();
             if (chunk != 0) {
                 DrawChunk(model, chunk);
             } else if (tree != 0) {

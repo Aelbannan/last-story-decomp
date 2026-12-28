@@ -181,7 +181,7 @@ public:
             return offset;
         }
 
-        atn::Vector3 fn_803933F4() const;  // 0x803933F4: random offset of this frame, it fades out
+        atn::Vector3 CalcOffset() const;  // 0x803933F4, name descriptive: random offset of this frame, it fades out
 
         bool IsActive() const { return mTime < mFrame; }  // inlined at 0x803920C8, name is descriptive
 
@@ -265,7 +265,7 @@ public:
     }
 
     // Inlined where enemies start a special attack (0x802620A4); the name is descriptive.
-    const Param& fn_80122558() const { return mDefaultParam; }  // 0x80122558, weak
+    const Param& GetDefaultParam() const { return mDefaultParam; }  // 0x80122558, name descriptive, weak
     void StartParamChange(const Param& param, float step) {
         ParamChangeSet& set = mActionParamChange;
         if (set.mState != 4) {
@@ -277,14 +277,14 @@ public:
     }
 
     // Weak functions in the game: small functions inline them, large ones call them. The names are unknown.
-    void fn_8026616C(CharaTask* chara) { mTarget = chara; }
+    void SetTargetChara(CharaTask* chara) { mTarget = chara; }  // 0x8026616C, name descriptive
     void StopAttention(int resetTime) {  // 0x80266174, name descriptive
         mAttention.mEnable = false;
         if (resetTime) {
             mAttention.mTime = 0;
         }
     }
-    ParamChangeSet* fn_8032ECA0() { return &mActionParamChange; }
+    ParamChangeSet* GetActionParamChange() { return &mActionParamChange; }  // 0x8032ECA0, name descriptive
     void StartAttention(const atn::Vector3& position, bool immediate, float a) {  // 0x8026610C, name descriptive: starts the attention
         mAttention.Start(position, immediate, a);
     }
@@ -306,7 +306,7 @@ public:
     void StartRollBack(const CharaTask* player, int immediate, int reset, float speed);  // 0x8037EF48
 
     void TurnTo(const atn::Vector3& position);       // 0x8037F690, name descriptive: turns the target of the camera to a position
-    void fn_8037F6D8(const atn::Vector3& position);  // the same with mTurnOnly
+    void TurnOnlyTo(const atn::Vector3& position);   // 0x8037F6D8, name descriptive: the same with mTurnOnly
     void ChangeTurnTarget(const atn::Vector3& position);  // 0x8037F724, name descriptive: changes mTurnTarget during the turn
     void Update();                                   // 0x8037F744
     void UpdateDefault(const CharaTask* player);     // 0x8037F9AC, name descriptive: default, chase, 16, 17
@@ -358,11 +358,11 @@ public:
     void MoveFromBackup(const atn::Vector3& position, const atn::Vector3& target, const CharaTask* player, int arg4,
                         float angle, float rate);  // 0x8038AEF0, name descriptive
     // Collisions of the camera. The base is the point that the camera must be able to see.
-    void fn_8038E23C(const CharaTask* player, const Param& param, atn::Vector3& position, const atn::Vector3& target);
-    void fn_8038E540(const CharaTask* player, const Param& param, atn::Vector3& position, const atn::Vector3& target,
-                     const atn::Vector3& base);
-    void fn_8038E9B0(const CharaTask* player, const Param& param, atn::Vector3& position, atn::Vector3& target,
-                     const atn::Vector3& base);
+    void CheckCollision(const CharaTask* player, const Param& param, atn::Vector3& position, const atn::Vector3& target);  // 0x8038E23C, name descriptive
+    void CheckChantCollision(const CharaTask* player, const Param& param, atn::Vector3& position,
+                             const atn::Vector3& target, const atn::Vector3& base);  // 0x8038E540, name descriptive
+    void CheckBirdViewCollision(const CharaTask* player, const Param& param, atn::Vector3& position,
+                                atn::Vector3& target, const atn::Vector3& base);  // 0x8038E9B0, name descriptive
     void SetBirdViewTarget(const atn::Vector3& target, float rotationY, int arg2);  // 0x803903E0, name descriptive: moves the target of the bird view
     void SetMode(int mode);      // 0x80389838, the name is descriptive
     void SetRestoreMode(int mode);  // 0x80389884, name descriptive: sets mMapMode and swaps the values of the RenderConfig

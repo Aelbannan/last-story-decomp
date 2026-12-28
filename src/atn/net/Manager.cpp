@@ -59,7 +59,7 @@ int Manager::StartSDK(const Callbacks* callbacks) {
     OSInitMutex(&mMutex);
     DWC_Init(DWC_SVR_RELEASE, "laststorywii", 'SLSE', AllocDwc, FreeDwc);
     if (mIsLan == 1 && mLanPlayerNum != 1) {
-        fn_806A8200(0);
+        LanMatchStart(0);
     }
     DWC_SetReportLevel(0);
     if (mCallbacks.mLoadFriends != 0) {
@@ -90,7 +90,7 @@ int Manager::StartSDK(const Callbacks* callbacks) {
 int Manager::Shutdown() {
     gNetManager->mThread.StartCommand(7, 0);
     if (mIsLan == 1 && mLanPlayerNum != 1) {
-        fn_806A8DB0();
+        LanMatchEnd();
     }
     DWC_Shutdown();
     mState = STATE_INVALID;
@@ -195,7 +195,7 @@ int Manager::Update() {
             DWC_ProcessFriendsMatch();
         }
     } else if (mLanPlayerNum > 1 && gNetManager->mLanStarted == 1) {
-        fn_806A8290();
+        LanMatchProcess();
     }
 
     int code;
@@ -443,14 +443,14 @@ int Manager::fn_80509F4C() {
         gNetManager->mLoginDone = 0;
     } else {
         if (mLanPlayerNum != 1) {
-            fn_806A8270(fn_8050AAD4);
-            fn_806A8280(fn_8050AA90);
+            LanMatchSetRecvCallback(fn_8050AAD4);
+            LanMatchSetSendCallback(fn_8050AA90);
         }
         if (mLanPlayerNum == 1) {
             gNetManager->mOffline = 1;
             OnConnect(0, 0, 0, 0, 0, 0);
         } else {
-            fn_806A8D90(mLanPlayerNum, fn_8050B65C);
+            LanMatchSetPlayerNum(mLanPlayerNum, fn_8050B65C);
         }
         gNetManager->mFriendsMatchStarted = 1;
         gNetManager->mLoginDone = 1;
@@ -818,7 +818,7 @@ int Manager::Send(const unsigned char* data, int size, unsigned char id, int rel
         if (mIsLan == 0) {
             result = DWC_SendUnreliable(id, data, size);
         } else {
-            result = fn_806A8E80(id, data, size, 0);
+            result = LanMatchSend(id, data, size, 0);
         }
     } else {
         if (mIsLan == 0 && !DWC_IsSendableReliable(id)) {
@@ -828,7 +828,7 @@ int Manager::Send(const unsigned char* data, int size, unsigned char id, int rel
         if (mIsLan == 0) {
             result = DWC_SendReliable(id, mSend[mSendIndex].mData, size);
         } else {
-            result = fn_806A8E80(id, mSend[mSendIndex].mData, size, 1);
+            result = LanMatchSend(id, mSend[mSendIndex].mData, size, 1);
         }
         if (++mSendIndex >= 12) {
             mSendIndex = 0;

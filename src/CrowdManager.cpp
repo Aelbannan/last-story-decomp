@@ -266,7 +266,7 @@ void CrowdManager::RemoveNpc(CrowdSimulation::Person* person) {
     }
 
     if (GameVoice::instance_ != 0) {
-        GameVoice::instance_->fn_803EAC3C(npc);
+        GameVoice::instance_->RemoveChara(npc);
     }
     npc->mColliCapsule.ClearFlags(1);
     npc->DeleteTask();

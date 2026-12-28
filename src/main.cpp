@@ -58,13 +58,13 @@ int main() {
     InitSystem();
     int state = 0;
     while (true) {
-        atn::RenderManager::instance_->fn_80479EA0(OnFrameStart, 0);
-        atn::RenderManager::instance_->fn_8047A158(OnFrameEnd, 0);
+        atn::RenderManager::instance_->SetFrameBeginCallback(OnFrameStart, 0);
+        atn::RenderManager::instance_->SetLayersEndCallback(OnFrameEnd, 0);
 
         gSystemProfiler->fn_805A6BD8();
         gSystemProfiler->mFrame.Start();
         if (Event::Manager::s_Instance != 0) {
-            Event::Manager::s_Instance->mFps = gSystemProfiler->fn_805A6D14();
+            Event::Manager::s_Instance->mFps = gSystemProfiler->GetFps();
         }
 
         atn::Pad::instance_->Update();
@@ -79,12 +79,12 @@ int main() {
 
         gRootTask->DestroyDeletedRoot();
         gRootTask->DrawRoot();
-        HomeButtonMenu::instance_->fn_8044073C();
+        HomeButtonMenu::instance_->Update();
         if (Config::instance_->mDrawCollision) {
             gColliList->DrawObjects(1, 0, Config::instance_->mDrawColliAttrColor, -1,
                                       Config::instance_->mDrawBirdViewColli);
         }
-        atn::ErrorMessage::instance_->fn_80069E50(Config::instance_->mDrawErrorMessage);
+        atn::ErrorMessage::instance_->Update(Config::instance_->mDrawErrorMessage);
         atn::RenderManager::instance_->fn_800BFAC4();
 
         gSystemProfiler->mSound.Start();
@@ -94,7 +94,7 @@ int main() {
         gSystemProfiler->mSound.End();
 
         gSystemProfiler->mFrame.End();
-        gSystemProfiler->fn_805A6BDC();
+        gSystemProfiler->CalcTimes();
 
         atn::GraphicsDevice::instance_->SetSkipOddRetrace(Config::instance_->mFrameRate == 30);
         ResetShutdown::instance_->Update();
@@ -135,20 +135,20 @@ void InitSystem() {
     ErrorManager::instance_->SetLoading(1);
 
     atn::WaitCallback::Create();
-    gWaitCallback->fn_8047AEBC(boost::bind(&ResetShutdown::Update, ResetShutdown::instance_));
-    gWaitCallback->fn_8047AEBC(boost::bind(&ErrorManager::Update, ErrorManager::instance_));
-    gWaitCallback->fn_8047AEBC(boost::bind(&ErrorManager::Draw, ErrorManager::instance_));
+    gWaitCallback->Add(boost::bind(&ResetShutdown::Update, ResetShutdown::instance_));
+    gWaitCallback->Add(boost::bind(&ErrorManager::Update, ErrorManager::instance_));
+    gWaitCallback->Add(boost::bind(&ErrorManager::Draw, ErrorManager::instance_));
 
     OSReport("0.1\n");
     Config::CreateInstance();
-    SetConfig::fn_8057E8C8();
+    SetConfig::CreateInstance();
     Config::instance_->fn_80187C44("/config.ini");
     Config::instance_->InitMindows();
     OSReport("0.2\n");
-    SetConfig::instance_->fn_8057EAF4();
+    SetConfig::instance_->InitMindows();
     Sequence::Create(gRootTask);
     gSystemProfiler = new (MEMORY_TAG_1, "", "", 0) SystemProfiler;
-    atn::ErrorMessage::fn_800696C8();
+    atn::ErrorMessage::Create();
     atn::Loader::SetTask(gRootTask);
     OSReport("1\n");
     atn::Loader::sInstance->mDiscFirst = Config::instance_->mLoadDiscFiles;
@@ -159,7 +159,7 @@ void InitSystem() {
     ErrorManager::instance_->mUnk1C = 0;
     OSReport("4\n");
     atn::MotionSetRefHolder bootPack;
-    bootPack.fn_8047043C("/preload/boot.pk", 0, 0);
+    bootPack.Load("/preload/boot.pk", 0, 0);
     OSReport("5\n");
     atn::RenderManager::CreateInstance();
     OSReport("6\n");
@@ -194,7 +194,7 @@ void InitSystem() {
 
     atn::D2A_Manager::SetTask(gRootTask);
     atn::NandManager::SetTask(gRootTask);
-    HomeButtonMenu::fn_804405F8(gRootTask);
+    HomeButtonMenu::CreateInstance(gRootTask);
     db::Create();
     bootPack.Release();
     ErrorManager::instance_->SetLoading(0);

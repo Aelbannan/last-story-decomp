@@ -11,6 +11,6 @@ struct BgmIdTable {
 
 void LoadBgmIdTable();               // 0x80207CC0, name descriptive: reads /boot/bgm_id_table.csv
 const char* GetBgmName(int id);      // 0x80207EE8, name descriptive: name, "" if there is none
-int fn_80207F34(int id);             // BgmIdTable::mKeepsPosition, 0 if there is none
+int KeepsBgmPosition(int id);        // 0x80207F34, name descriptive: BgmIdTable::mKeepsPosition, 0 if there is none
 
 #endif  // DB_BGMIDTABLE_H

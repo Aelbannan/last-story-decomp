@@ -469,7 +469,7 @@ void ErrorManager::Update() {
         }
     }
     if (mFade == 0 && gRootTask != 0) {
-        mFade = atn::FadeColor::fn_8006A250(gRootTask, 1, 0, 0xFF000000);
+        mFade = atn::FadeColor::SetTask(gRootTask, 1, 0, 0xFF000000);
         mFade->mDepth = -10000.0f;
     }
 
@@ -598,11 +598,11 @@ void ErrorManager::Update() {
             if (atn::AudioDevice::instance_ != 0 && (mPauseFlags & 4) == 4) {
                 atn::AudioDevice::instance_->SetPauseSoundFx(0, 8, 0);
             }
-            if (gVideoTHP != 0 && gVideoTHP->fn_805BB570() == 5 && (mPauseFlags & 8) == 8) {
-                gVideoTHP->fn_805BB584();
+            if (gVideoTHP != 0 && gVideoTHP->GetState() == 5 && (mPauseFlags & 8) == 8) {
+                gVideoTHP->Resume();
             }
             if (GameTask::instance_ != 0) {
-                GameTask::instance_->fn_8037177C();
+                GameTask::instance_->ClearEventTime();
             }
             mPauseFlags = 0;
         }
@@ -628,8 +628,8 @@ void ErrorManager::Update() {
                 atn::AudioDevice::instance_->SetPauseSoundFx(1, 8, 0);
                 mPauseFlags |= 4;
             }
-            if (gVideoTHP != 0 && gVideoTHP->fn_805BB570() == 4) {
-                gVideoTHP->fn_805BB578();
+            if (gVideoTHP != 0 && gVideoTHP->GetState() == 4) {
+                gVideoTHP->Pause();
                 mPauseFlags |= 8;
             }
         }

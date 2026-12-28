@@ -40,10 +40,10 @@ public:
 
     // Reads the setting of a scene in the current cell and those that follow. Named in LastWorld_tools.rso.
     void ParseScene(atn::Scene* scene, atn::CsvTab& csv);  // 0x8049248C
-    void fn_80494354();                                    // 0x80494354: reads mFile
+    void ParseFile();                                      // 0x80494354, name descriptive: reads mFile
 
     // First area that touches the sphere, or 0.
-    MapArea* fn_804962B0(const atn::Sphere& sphere);  // 0x804962B0
+    MapArea* FindArea(const atn::Sphere& sphere);  // 0x804962B0, name descriptive
 
     atn::LH_Binary mFile;       // +0x50
     const std::vector<MapArea*>& GetAreas() const { return mAreas; }  // inlined in 0x805B739C, name descriptive

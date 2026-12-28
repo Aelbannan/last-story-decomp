@@ -12,7 +12,7 @@ struct VoiceTable {
     enum { VOICE_NUM = 43, UNK_NUM = 8 };
 
     const char* GetVoiceName(int voice) const;  // 0x8021FD7C, name descriptive: file of a voice, 0 if none; chooses at random among variants
-    int fn_8021FFB0(int index) const;
+    int GetMessageId(int index) const;  // 0x8021FFB0, name descriptive
 
     int mId;                                           // +0x000, number in the name of the character
     atn::ptr_string_base<char, 0> mVoices[VOICE_NUM];  // +0x004

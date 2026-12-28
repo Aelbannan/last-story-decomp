@@ -202,8 +202,8 @@ public:
         mScene = scene;
     }
     // The scene it is drawn in. Inlined in 0x80565F38 and 0x80147240, for example; the name is descriptive.
-    Scene* GetScene() const { return mScene == 0 ? RenderManager::Order()->fn_804923AC() : mScene; }
-    void fn_80094BD8(int pixelMode);                         // 0x80094BD8: changes the materials, 4 or 1
+    Scene* GetScene() const { return mScene == 0 ? RenderManager::Order()->GetScene() : mScene; }
+    void SetPixelMode(int pixelMode);  // 0x80094BD8, name descriptive: changes the materials, 4 or 1
 
     // One node, a part of the tree or all nodes with the same parent: 0x8009385C, 0x80093A1C. Names
     // descriptive.
@@ -242,7 +242,7 @@ public:
     void ReloadLods(int keepFirst);                            // 0x80093014, name descriptive: loads the levels of detail again
     void InitLods();                                           // 0x8009303C, name descriptive: takes over the loaded files
     void CreateNodeRemap(Lod* lod);                            // 0x80093158, name descriptive: builds the node remap table
-    void fn_80094D88(int mode, int noLight, int noFog, int noDepthTest, int noDepthWrite);  // 0x80094D88: changes the materials
+    void SetMaterialState(int mode, int noLight, int noFog, int noDepthTest, int noDepthWrite);  // 0x80094D88, name descriptive: changes the materials
     void SetBrightness(int brightness);                        // 0x80094E2C, name descriptive: sets mBrightness of all materials
     void SetTextureTrans(float a, float b);                    // 0x80094F14, name descriptive: for all materials
     // The next four are removed by the linker, see Model.cpp.
@@ -260,7 +260,7 @@ public:
     Texture* FindTextureOverride(const std::string& name);     // 0x80095B08, name descriptive: texture from mTextureOverrides
     void UpdateMaterialAnimations();                           // 0x80095CD0, name descriptive: animates the materials
     void SetBoundNodes(int nodeNo0, int nodeNo1);              // 0x80095D44, name descriptive: nodes that the bounding sphere belongs to
-    void fn_80095F10(TextureProjectEffect& data);              // 0x80095F10: sets mUnk208
+    void SetTextureProjectEffect(TextureProjectEffect& data);  // 0x80095F10, name descriptive: sets mUnk208
 
     bool TestAttribute(ATTRIBUTE_FLAG flag) const { return (mAttributes & flag) == flag; }
     void SetAttribute(unsigned int flags) { mAttributes |= flags; }
@@ -274,8 +274,8 @@ public:
 
     // Inlined in 0x8008CD60 and 0x8008D78C; the names are descriptive.
     bool IsNotUnk1() const { return !TestAttribute(ATTRIBUTE_1); }  // inlined in 0x8008D78C, descriptive
-    const OccluderChunk* GetOccluder() const { return mLod[0].mHandle.fn_80476194(); }
-    const OccluderTree* GetOccluderTree() const { return mLod[0].mHandle.fn_804761B0(); }
+    const OccluderChunk* GetOccluder() const { return mLod[0].mHandle.GetOccluder(); }
+    const OccluderTree* GetOccluderTree() const { return mLod[0].mHandle.GetOccluderTree(); }
     bool IsOccluder() const { return (mAttributes & ATTRIBUTE_2) == ATTRIBUTE_2 || GetOccluder(); }
     bool IsOccluderOrInverted() const { return IsOccluder() || GetOccluderTree(); }
     void RenderVisible(RenderManager* pParam);  // inlined in Render, the name is descriptive
@@ -301,7 +301,7 @@ public:
     }
     // 0x80096218, name descriptive: adds the CRC of every file of the model
     void GetFileCrcs(SimpleVector<unsigned int>& files, SimpleVector<CompositeIntensityTintMulti::Result*>& textures) const;
-    void fn_801368A8() { mUnk208.reset(new (MEMORY_TAG_6, "", "", 0) TextureProjectEffect); }  // inlined there, name unknown
+    void CreateTextureProjectEffect() { mUnk208.reset(new (MEMORY_TAG_6, "", "", 0) TextureProjectEffect); }  // 0x801368A8, name descriptive: inlined there
     void DrawRegister();                                    // 0x8008CD60: queues the model in the RenderManager
 
     // Weak at 0x803FAE38; the name is descriptive. Null if the model has no such node.
@@ -345,8 +345,8 @@ public:
     }
     int HasShadowLod() const { return mHasShadowLod; }  // inlined in 0x80145334
     const Matrix3x4& GetMatrix() const { return mPose.mMtx; }  // weak at 0x80266154, name descriptive
-    const Color& fn_80417F14() const { return mPose.mColor; }  // weak at 0x80417F14, name unknown
-    void fn_80417F1C(const Color& color) { mPose.mColor = color; }  // weak at 0x80417F1C, name unknown
+    const Color& GetColor() const { return mPose.mColor; }     // weak at 0x80417F14, name descriptive
+    void SetColor(const Color& color) { mPose.mColor = color; }  // weak at 0x80417F1C, name descriptive
     void SetScale(float scale) { mScale = scale; }  // the name is descriptive, inlined in 0x80316E38
     // Sets the matrix and the scale that belongs to it. Weak at 0x80316E38, name descriptive, inlined in about 60 functions.
     void SetMatrix(const Matrix3x4& matrix) {

@@ -107,53 +107,53 @@ public:
     void SelectAction();  // 0x80346D8C, name descriptive
     void StartAction(int action);  // 0x8034701C, name descriptive
     void UpdateColliCapsule();  // 0x803470F0, name descriptive
-    void fn_80348568();
-    void fn_803489F4(const atn::Vector3& position);
+    void WalkToTarget();  // 0x80348568, name descriptive
+    void SetLaserPosition(const atn::Vector3& position);  // 0x803489F4, name descriptive
     void UpdateLaser();  // 0x80348FF4, name descriptive
     void UpdateShockWave();  // 0x803494AC, name descriptive
     void UpdateHomingSword();  // 0x80349BA0, name descriptive
-    void fn_8034A194();
-    void fn_8034A644();
-    void fn_8034AE48();
-    void fn_8034B8CC();
-    void fn_8034C060(int isHorizontal);
-    void fn_8034C714();
-    void fn_8034CF48();
-    void fn_8034D450();
-    void fn_8034DA0C();
-    void fn_8034DE90();
-    void fn_8034E898();
-    void fn_8034EA50();
-    void fn_8034ECE8();
+    void UpdateSingleAttack();  // 0x8034A194, name descriptive
+    void UpdateDoubleAttack();  // 0x8034A644, name descriptive
+    void UpdateTackle();  // 0x8034AE48, name descriptive
+    void UpdateStickAttack();  // 0x8034B8CC, name descriptive
+    void MoveAttackWay(int isHorizontal);  // 0x8034C060, name descriptive
+    void UpdateBulletRain();  // 0x8034C714, name descriptive
+    void UpdateJump();   // 0x8034CF48, name descriptive
+    void AddThunders();  // 0x8034D450, name descriptive
+    void UpdateThunderAttack();  // 0x8034DA0C, name descriptive
+    void UpdatePairMotion();  // 0x8034DE90, name descriptive
+    void UpdateFall();   // 0x8034E898, name descriptive
+    void UpdateDown();   // 0x8034EA50, name descriptive
+    void UpdateBattleEnd();  // 0x8034ECE8, name descriptive
     void ResetAction();  // 0x8034F384, name descriptive
     void StartWait();    // 0x8034F41C, name descriptive
-    void fn_8034F53C();
-    void fn_8034F788();
-    void fn_8034FB50();
-    void fn_80350070();
-    void fn_80350464();
-    void fn_8035083C();
-    void fn_80350BF0();
-    void fn_80350F64();
-    void fn_80351480(int isShort);
-    void fn_803519C4();
-    void fn_80351AB8(CharaTask* chara, int kind);
-    void fn_803520D8();
+    void StartLaser();   // 0x8034F53C, name descriptive
+    void StartShockWave();  // 0x8034F788, name descriptive
+    void StartHomingBullets();  // 0x8034FB50, name descriptive
+    void StartSingleAttack();  // 0x80350070, name descriptive
+    void StartDoubleAttack();  // 0x80350464, name descriptive
+    void StartTackle();  // 0x8035083C, name descriptive
+    void StartStickAttack();  // 0x80350BF0, name descriptive
+    void StartBulletRain();  // 0x80350F64, name descriptive
+    void StartJumpToTarget(int isShort);  // 0x80351480, name descriptive
+    void StartThunderAttack();  // 0x803519C4, name descriptive
+    void StartPairMotion(CharaTask* chara, int kind);  // 0x80351AB8, name descriptive
+    void StartBattleEnd();  // 0x803520D8, name descriptive
     void UpdateShockWaveHit();  // 0x8035223C, name descriptive
     // 0x80351AB8 chooses between the two with a branch; a pair of plain numbers would be calculated. The names are
     // descriptive.
     enum { MOTION_54 = 54, MOTION_55 = 55 };
     void StartMotion(int motionNo, int loop, float speed);  // 0x803524AC, name descriptive
-    void fn_803524E4();
+    void UpdateLaserExplosions();  // 0x803524E4, name descriptive
     void UpdateThunders();  // 0x803526A8, name descriptive
     void TurnToTargetAngle(float rate);  // 0x80352938, name descriptive
     void DamageGimmicks(int damage, float range, float angle, int isBreak);  // 0x80352C3C, name descriptive
-    void fn_80352EA4();
+    void HideDirectionUi();  // 0x80352EA4, name descriptive
     void CreateMindows();  // 0x80353370, name descriptive
-    void fn_8035359C();
-    void fn_80353EE4();
-    void fn_80353F0C();
-    void fn_80354110();
+    void UpdateStickChara();  // 0x8035359C, name descriptive
+    void ReleaseCamera();  // 0x80353EE4, name descriptive
+    void ReleaseStickChara();  // 0x80353F0C, name descriptive
+    void StartAppearance();  // 0x80354110, name descriptive
 
     // Inlined, the names are descriptive.
     bool IsMotionFrame(float frame) const;

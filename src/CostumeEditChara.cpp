@@ -49,7 +49,7 @@ bool CostumeEditChara::Query() {
             mChara->mModel.SetMotion(0, 2, 1.0f, 1, 0, 0.1f, 1);
             mChara->mModel.SetMatrix(mMatrix);
             mChara->mModel.UpdateMotion(1);
-            mChara->fn_80148B38(
+            mChara->UpdateEquipModels(
                 (atn::RenderManager::instance_->GetCamera().GetPosition() - atn::GetTranslation(mMatrix))
                     .GetSquareLength());
             mChara->mModel.CalcMatrixStack(0);
@@ -83,7 +83,7 @@ void CostumeEditChara::LoopExecute() {
         mChara->mModel.ResetLodNo();
         mChara->mModel.UpdateMotion(1);
         mChara->mModel.CalcMatrixStack(0);
-        mChara->fn_80148B38(
+        mChara->UpdateEquipModels(
             (atn::RenderManager::instance_->GetCamera().GetPosition() - atn::GetTranslation(mMatrix)).GetSquareLength());
         if (!mShadowModel.IsLoading()) {
             mShadowModel.SetMatrix(mMatrix);
@@ -127,7 +127,7 @@ void CostumeEditChara::Draw() {
                     mChara->mProtectorParts.begin()[i]->mModel.ClearAttribute(atn::ModelBase::ATTRIBUTE_80000);
                 }
             }
-            mChara->mModel.fn_80417F1C(atn::Color(1.0f, 1.0f, 1.0f, 1.0f));
+            mChara->mModel.SetColor(atn::Color(1.0f, 1.0f, 1.0f, 1.0f));
             mChara->mModel.DrawRegister();
             boost::array<Protector*, 8>& parts = mChara->mProtectorParts;
             for (unsigned int i = 0; i < 8; i++) {

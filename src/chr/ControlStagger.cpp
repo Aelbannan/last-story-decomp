@@ -16,12 +16,12 @@ ControlStagger::ControlStagger(CharaTask* owner, int time, int kind)
     mOwner->mCtrlModeSub = 0x55;
     mTimer = time;
     mOwner->SetGuard(0);
-    mOwner->fn_8016DA4C();
+    mOwner->ClearChant();
     if (mOwner->mHide) {
         mOwner->EndHide();
     }
     if (mOwner->IsUnkM()) {
-        mOwner->fn_80154344();
+        mOwner->EndHideSide();
     }
     if (mOwner->mCrouch) {
         mOwner->SetCrouch(0);
@@ -134,7 +134,7 @@ ControlSlip::ControlSlip(CharaTask* owner, int a) : ControlBase(owner), mInPlace
     if (mOwner->mCrouch) {
         mOwner->SetCrouch(0);
     }
-    mOwner->fn_8016DA4C();
+    mOwner->ClearChant();
     mOwner->SetGuard(0);
     model.mActiveSetNum = 1;
     model.SetMotionWeight(0, 1.0f);

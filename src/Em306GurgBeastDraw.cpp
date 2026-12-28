@@ -177,7 +177,7 @@ void Em306GurgBeast::LoopExecute() {
             mRider->GetModel()->SetMotion(i, mModel.GetMotionNo(i), 0.0f, mModel.mMotionSets[i].mLoop, 0, 0.1f, 1);
         }
     }
-    fn_8014C540();
+    UpdateStatus();
     if (!IsDeletedTask() && !mUnk12A4_02) {
         Update();
     }
@@ -200,7 +200,7 @@ void Em306GurgBeast::LoopExecute() {
                 mRider->mModel.SetMotion(0, 46, 0.0f, 0, 0, 0.1f, 1);
                 mRider = 0;
                 BattleTask::instance_->SetHate(0, this, 0);
-                fn_8015495C(0, 1, 1, 1);
+                ClearAiAction(0, 1, 1, 1);
                 mAIData.mTarget = 0;
                 mPrevTeam = mTeam;
                 mTeam = 0;
@@ -409,7 +409,7 @@ void Em306GurgBeast::UpdateActionMode() {
         break;
     case 2:
         if (mTeam == 1) {
-            fn_805A40BC();
+            UpdateDead();
         }
         GetOff(0);
         break;
@@ -502,7 +502,7 @@ void Em306GurgBeast::UpdateActionMode() {
                     BattleTask::instance_->ReplaceChara(this, PlayerManager::instance_->GetCharaTop());
                 }
                 mRidingPlayer->SetControlMode(1);
-                mRidingPlayer->fn_801446F0();
+                mRidingPlayer->StopMove();
                 mRidingPlayer->mAttachMatrix = 0;
                 atn::Vector3 move = mRidingPlayer->GetFront();
                 move.Transform(atn::RotMatrixY(PI));
@@ -530,7 +530,7 @@ void Em306GurgBeast::UpdateActionMode() {
                 mRider->StartKnockdown(move, -1, 0);
                 mRider = 0;
                 BattleTask::instance_->SetHate(0, this, 0);
-                fn_8015495C(0, 1, 1, 1);
+                ClearAiAction(0, 1, 1, 1);
                 mAIData.mTarget = 0;
                 mPrevTeam = mTeam;
                 mTeam = 0;
@@ -684,7 +684,7 @@ void Em306GurgBeast::UpdateAction() {
             return;
         }
     } else {
-        fn_805A4258();
+        UpdateAutoMove();
         return;
     }
     fn_8013CB68(speed, rotation, mMoveSpeed * speedRate, 0);
@@ -809,7 +809,7 @@ void Em306GurgBeast::PlaceRider() {
 }
 
 void Em306GurgBeast::GetOn(CharaTask* player) {
-    player->fn_8017AC3C(this);
+    player->SetSeatChara(this);
     SetActionMode(15);
     mUnk1550 = -1;
     mUnk1554 = 3;
@@ -825,7 +825,7 @@ void Em306GurgBeast::GetOn(CharaTask* player) {
         player->SetCarriedChara(0, 1);
     }
     if (player->mCannonball != 0) {
-        player->fn_801750FC();
+        player->ReleaseCannonball();
     }
     player->EndAttractHate(0);
 }
@@ -838,14 +838,14 @@ void Em306GurgBeast::GetOff(int release) {
         if (!mRidingPlayer->IsUnkI()) {
             mRidingPlayer->SetControlMode(1);
         }
-        mRidingPlayer->fn_801446F0();
+        mRidingPlayer->StopMove();
         mRidingPlayer->mAttachMatrix = 0;
         // It jumps off to the left side.
         atn::Vector3 move = mRidingPlayer->GetFront();
         move.Transform(atn::RotMatrixY(-PI / 2.0f));
         move *= 5.0f;
         mRidingPlayer->mVelocity = move;
-        mRidingPlayer->fn_8017AC3C(0);
+        mRidingPlayer->SetSeatChara(0);
         mRidingPlayer = 0;
         if (release) {
             SetActionMode(14);

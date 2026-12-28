@@ -76,11 +76,11 @@ private:
     void UpdateAction20();    // 0x80329D7C, name descriptive: action 20
     // Is it attacked; counts the calls. Writes a position and a rotation around y to escape to.
     bool FindEscapePosition(int* count, atn::Vector3* position, float* rotationY);  // 0x80329ED8, name descriptive
-    void fn_8032A3D4(atn::Vector3* position, float* rotationY, const atn::Vector3& center, float angle, float length);
+    void FindSidePosition(atn::Vector3* position, float* rotationY, const atn::Vector3& center, float angle, float length);  // 0x8032A3D4, name descriptive
     atn::Vector3 FindFarPoint(int* id, int a, int b);  // 0x8032A650, name descriptive: point with the greatest distance to the players
     atn::Vector3 GetNextPoint(int id, int* nextId);   // 0x8032A894, name descriptive: point after a point
     bool MakePath(atn::NaturalCubicCurve* path, int id, int* lastId);  // 0x8032A9F4, name descriptive: path from a point over the next one
-    bool fn_8032C3CC(int* count, int id);  // counts up until the jumps end at a point of the other kind
+    bool AdjustJumpCount(int* count, int id);  // 0x8032C3CC, name descriptive: counts up until the jumps end at a point of the other kind
 
     atn::Vector3 mBodyTurn;             // +0x14B0, 0x80322C90: y is the turn of a node
     CharaTask* mTarget;                 // +0x14BC, 0x80322CA8

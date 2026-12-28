@@ -57,12 +57,12 @@ D2A_Common::D2A_Common(D2A_Data* data, int index)
 
 D2A_Common::~D2A_Common() {
     if (mData != 0) {
-        mData->mVars.fn_801FE91C(&mPos);
-        mData->mVars.fn_801FEA1C(&mColor);
-        mData->mVars.fn_801FE89C(&mRotate);
-        mData->mVars.fn_801FEB1C(&mBlend);
-        mData->mVars.fn_801FEA1C(&mShadowColor);
-        mData->mVars.fn_801FE89C(&mShadowLength);
+        mData->mVars.RemoveVariable(&mPos);
+        mData->mVars.RemoveVariable(&mColor);
+        mData->mVars.RemoveVariable(&mRotate);
+        mData->mVars.RemoveVariable(&mBlend);
+        mData->mVars.RemoveVariable(&mShadowColor);
+        mData->mVars.RemoveVariable(&mShadowLength);
     }
 }
 

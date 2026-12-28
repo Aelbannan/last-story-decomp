@@ -16,7 +16,7 @@
 
 HomeButtonMenu* HomeButtonMenu::instance_;
 
-void HomeButtonMenu::fn_804405F8(atn::Task* parent) {
+void HomeButtonMenu::CreateInstance(atn::Task* parent) {
     if (instance_ == 0) {
         instance_ = new (MEMORY_TAG_1, "", "", 0) HomeButtonMenu(parent);
     }
@@ -25,14 +25,14 @@ void HomeButtonMenu::fn_804405F8(atn::Task* parent) {
 HomeButtonMenu::HomeButtonMenu(atn::Task* parent)
     : mState(STATE_CLOSED), mIsEnabled(1), mIsIconVisible(0), mIsIconEnabled(1), mParent(parent), mIconTime(0) {
     InitHomeButton(&mInfo, &mSoundData, &mSoundBuffer);
-    mIcon.fn_800D594C("/hbm/ban_home_button.texture");
+    mIcon.LoadRequestWait("/hbm/ban_home_button.texture");
 }
 
 HomeButtonMenu::~HomeButtonMenu() {
     ExitHomeButton(&mInfo, &mSoundData, &mSoundBuffer);
 }
 
-void HomeButtonMenu::fn_8044073C() {
+void HomeButtonMenu::Update() {
     if (mState == STATE_CLOSED) {
         if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_17) ||
             atn::Pad::instance_->Press(atn::Pad::PORT_1, atn::Pad::KEY_17) ||
@@ -55,7 +55,7 @@ void HomeButtonMenu::fn_8044073C() {
             }
         }
         if (mIsIconVisible) {
-            fn_80440994();
+            DrawIcon();
         }
     } else if (mState == STATE_OPEN) {
         int button = UpdateHomeButton(&mControllers);
@@ -88,7 +88,7 @@ void HomeButtonMenu::Render(atn::RenderManager* render) {
 }
 
 // 0x80440994
-void HomeButtonMenu::fn_80440994() {
+void HomeButtonMenu::DrawIcon() {
     float alpha = 1.0f;
     if (mIconTime < 8) {
         alpha = mIconTime / 8.0f;

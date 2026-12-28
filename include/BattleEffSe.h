@@ -12,7 +12,7 @@
 struct BattleEffSeFiles {
     BattleEffSeFiles() : mData(0), mLoaded(0) {}  // 0x800EF6BC
 
-    void fn_800EF3EC();  // 0x800EF3EC: requests the files
+    void LoadRequest();  // 0x800EF3EC, name descriptive: requests the files
 
     // The next two are inlined in 0x800EFA18 and 0x800EF91C, the names are descriptive.
     void Release() {
@@ -63,7 +63,7 @@ int IsLoadingBattleEffSe();                   // 0x800EF91C, name descriptive: a
 void ChangeBattleEffSeMap(int mapType, int mapId);  // 0x800EFA18, name descriptive: releases and requests files for another map
 BattleEffSeFiles* FindBattleEffSe(int id);  // 0x800EFB78, name descriptive
 const char* GetApplySe(int id);               // 0x800EFE3C, name descriptive: db::BattleEffSe::mApplySe, name of a sound
-const char* fn_800EFEA0(int id);              // db::BattleEffSe::mLoopSe
+const char* GetLoopSe(int id);                // 0x800EFEA0, name descriptive: db::BattleEffSe::mLoopSe
 const char* GetShotSe(int id);                // 0x800EFF04, name descriptive: db::BattleEffSe::mBulletSe, name of the sound of a shot
 
 // The names are in LastWorld_tools.rso.

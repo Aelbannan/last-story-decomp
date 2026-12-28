@@ -47,10 +47,10 @@ GimmickMotionCommand::GimmickMotionCommand() : mMotionNo(-1), mEnabled(1), mSeEn
 }
 
 GimmickMotionCommand::~GimmickMotionCommand() {
-    fn_803F10AC(0);
+    Stop(0);
 }
 
-void GimmickMotionCommand::fn_803EF780(const char* data, unsigned int size) {
+void GimmickMotionCommand::ParseFile(const char* data, unsigned int size) {
     atn::CsvTab csv(data, size);
     std::vector<std::string> names;
     std::vector<MotcmdData> commands;
@@ -134,7 +134,7 @@ void GimmickMotionCommand::fn_803EF780(const char* data, unsigned int size) {
     }
 }
 
-int GimmickMotionCommand::fn_803F06B0() {
+int GimmickMotionCommand::IsLoading() {
     for (unsigned int i = 0; i < mEffs.size(); i++) {
         if (mEffs[i].IsLoading()) {
             return 1;
@@ -148,12 +148,12 @@ int GimmickMotionCommand::fn_803F06B0() {
     return 0;
 }
 
-void GimmickMotionCommand::fn_803F0764(GimmickCommon* gimmick) {
+void GimmickMotionCommand::Update(GimmickCommon* gimmick) {
     if (gimmick == 0 || gimmick->GetCurrentModel() == 0) {
         return;
     }
     if (mEnabled == 0) {
-        fn_803F10AC(1);
+        Stop(1);
         return;
     }
     atn::Model* model = gimmick->GetCurrentModel();
@@ -167,7 +167,7 @@ void GimmickMotionCommand::fn_803F0764(GimmickCommon* gimmick) {
         return;
     }
     if (mMotionNo != motionNo) {
-        fn_803F10AC(0);
+        Stop(0);
         mMotionNo = motionNo;
     }
     for (unsigned int i = 0; i < mCommands.size(); i++) {
@@ -281,7 +281,7 @@ void GimmickMotionCommand::fn_803F0764(GimmickCommon* gimmick) {
 }
 
 // Stops the effects and the sounds, at once or faded out.
-void GimmickMotionCommand::fn_803F10AC(int atOnce) {
+void GimmickMotionCommand::Stop(int atOnce) {
     if (atOnce) {
         if (mEffs.size() != 0 || mEfps.size() != 0) {
             if (atn::EffectManager::instance_ != 0) {
@@ -307,7 +307,7 @@ void GimmickMotionCommand::fn_803F10AC(int atOnce) {
     mMotionNo = -1;
 }
 
-void GimmickMotionCommand::fn_803F11F8(atn::MindowsFolder* parent) {
+void GimmickMotionCommand::SetMindows(atn::MindowsFolder* parent) {
     atn::MindowsFolder* folder = parent->AddFolder("Motcmd");
     for (unsigned int i = 0; i < mCommands.size(); i++) {
         MotcmdData& command = mCommands[i];
@@ -324,7 +324,7 @@ inline GimmickStateCommand::GimmickStateCommand(GimmickCommon* gimmick)
     : atn::Task(gimmick), mGimmick(gimmick), mState(0), mEnabled(1), mSeEnabled(1), mForceFrame(0) {
 }
 
-GimmickStateCommand* GimmickStateCommand::fn_803F1310(GimmickCommon* gimmick) {
+GimmickStateCommand* GimmickStateCommand::SetTask(GimmickCommon* gimmick) {
     if (gimmick != 0) {
         return new (MEMORY_TAG_12, "", "", 0) GimmickStateCommand(gimmick);
     }
@@ -332,7 +332,7 @@ GimmickStateCommand* GimmickStateCommand::fn_803F1310(GimmickCommon* gimmick) {
 }
 
 GimmickStateCommand::~GimmickStateCommand() {
-    fn_803F1A38(0);
+    StopSounds(0);
 }
 
 void GimmickStateCommand::LoopExecute() {
@@ -343,7 +343,7 @@ void GimmickStateCommand::LoopExecute() {
         int oldState = mState;
         int state = mGimmick->GetState();
         if (oldState != state) {
-            fn_803F1A38(0);
+            StopSounds(0);
             GimmickManager* manager = GimmickManager::Order();
             for (unsigned int i = 0; i < manager->GetSeTable().size(); i++) {
                 const gmk::SeTable& table = manager->GetSeTable()[i];
@@ -358,7 +358,7 @@ void GimmickStateCommand::LoopExecute() {
         }
     }
     if (mEnabled == 0) {
-        fn_803F1A38(1);
+        StopSounds(1);
         return;
     }
     for (Command* command = mCommands.begin(); command != mCommands.end(); ++command) {
@@ -428,7 +428,7 @@ void GimmickStateCommand::LoopExecute() {
 }
 
 // Stops the sounds, at once or faded out except those that go on in the next state.
-void GimmickStateCommand::fn_803F1A38(int atOnce) {
+void GimmickStateCommand::StopSounds(int atOnce) {
     if (atOnce) {
         for (Command* command = mCommands.begin(); command != mCommands.end(); ++command) {
             command->mSound.Stop(0, 0);

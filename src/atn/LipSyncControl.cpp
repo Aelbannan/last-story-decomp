@@ -52,7 +52,7 @@ LipSyncControl::LipSyncControl()
     mBlendSpeeds[5] = 0.05f;
 }
 
-void LipSyncControl::fn_8007A7BC(Model* model) {
+void LipSyncControl::Update(Model* model) {
     if (mData == 0 || IsEnd()) {
         model->ClearMotion(5, 0.0f);
         return;

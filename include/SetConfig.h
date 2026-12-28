@@ -15,9 +15,9 @@ public:
     struct CameraConfig {
         // Inlined in 0x8037F9AC; the name is descriptive.
         bool IsFlag(unsigned int flag) const { return (mFlags & flag) == flag; }
-        bool fn_801156CC() const { return (mFlags & 4) == 4; }               // 0x801156CC, weak
-        bool fn_801156F8() const { return (mFlags & 8) == 8; }               // 0x801156F8, weak
-        float fn_801156E0() const { return 1.0f + 0.3f * (mCameraRotSpeed - 1.0f); }  // 0x801156E0, weak
+        bool IsReverseY() const { return (mFlags & 4) == 4; }                // 0x801156CC, name descriptive, weak
+        bool IsReverseX() const { return (mFlags & 8) == 8; }                // 0x801156F8, name descriptive, weak
+        float GetRotSpeedRate() const { return 1.0f + 0.3f * (mCameraRotSpeed - 1.0f); }  // 0x801156E0, name descriptive, weak
 
         void SetDefault();  // inlined in 0x8057E8C8 and 0x8057EF44 like those of the next structs, name descriptive
 
@@ -66,13 +66,13 @@ public:
         unsigned char mUnk10[0xC];  // +0x10, cleared (0x8057EF44)
     };
 
-    ControllerConfig& fn_80122280() { return mController; }      // 0x80122280
-    bool fn_801231B8() const { return mController.mAttackType == 0; }  // 0x801231B8
+    ControllerConfig& GetController() { return mController; }  // 0x80122280, name descriptive
+    bool IsAutoAttack() const { return mController.mAttackType == 0; }  // 0x801231B8, name descriptive
 
     int GetShakeType() const { return mShakeType; }          // 0x803D6FE4, weak, name descriptive
-    int fn_801237E0() const { return mSwingReplay; }           // 0x801237E0, weak
-    int fn_801231C8() const { return mWindKey; }           // 0x801231C8, weak
-    const EventUIConfig& fn_801237E8() const { return mEventUI; }  // 0x801237E8, weak
+    int GetSwingReplay() const { return mSwingReplay; }  // 0x801237E0, name descriptive, weak
+    int GetWindKey() const { return mWindKey; }  // 0x801231C8, name descriptive, weak
+    const EventUIConfig& GetEventUI() const { return mEventUI; }   // 0x801237E8, name descriptive, weak
     int IsPlayerHpBarShow() const { return mPlayerHpBarShow; }     // 0x803D703C, weak, name descriptive
     const BattleUIConfig& GetBattleUI() const { return mBattleUI; }  // 0x803D7174, weak, name descriptive
     const CameraConfig& GetCamera() const { return mCamera; }  // 0x801156D8, name descriptive
@@ -91,11 +91,11 @@ public:
     static SetConfig* GetInstance() { return instance_; }  // 0x801156C4, name descriptive
     static SetConfig* instance_;  // 0x8087F9C0
 
-    static void fn_8057E8C8();             // 0x8057E8C8: creates instance_
+    static void CreateInstance();          // 0x8057E8C8, name descriptive: creates instance_
     SetConfig();                           // inlined in 0x8057E8C8
-    void fn_8057EAF4();                    // 0x8057EAF4: builds the debug menu
-    void fn_8057EF44();                    // 0x8057EF44: sets the default values
-    void fn_8057F0FC();                    // 0x8057F0FC: takes the sound mode from the settings of the console
+    void InitMindows();                    // 0x8057EAF4, name descriptive: builds the debug menu
+    void SetDefault();                     // 0x8057EF44, name descriptive: sets the default values
+    void LoadSoundMode();                  // 0x8057F0FC, name descriptive: takes the sound mode from the settings of the console
     void SetSoundMode(int mode);           // 0x8057F158
     void SetBrightness(int brightness);    // 0x8057F19C
     void SetSound(const SoundConfig& sound);  // 0x8057F1B8

@@ -41,7 +41,7 @@ public:
     void UpdateMove();                                          // 0x802C2BCC, name descriptive: moves and turns
     void StartNextAction();                                     // 0x802C3154, name descriptive: starts the next action
     int SelectAction();                                         // 0x802C38E4, name descriptive: chooses the next action, -1 for none
-    void fn_802C3EDC();
+    void UpdateWalk();  // 0x802C3EDC, name descriptive
     void fn_802C42D4();
     void fn_802C4480();
     void ControlEndNearTarget();                                // inlined in LoopExecute, descriptive name

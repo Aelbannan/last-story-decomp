@@ -40,7 +40,7 @@ const int sUnk8074DE88[3] = { 4, 1, 2 };
 
 }  // namespace
 
-GameOverTask* GameOverTask::fn_80376B68(atn::Task* parent, int arg1) {
+GameOverTask* GameOverTask::SetTask(atn::Task* parent, int arg1) {
     if (parent != 0 && gGameOverTask == 0) {
         gGameOverTask = new (MEMORY_TAG_1, "", "", 0) GameOverTask(parent, arg1);
     }
@@ -99,13 +99,13 @@ bool GameOverTask::Query() {
         cm.mEnabled = 0;
         atn::RenderConfig::Order()->SetColorMatrix(cm);
 
-        fn_80377298();
+        MakeItems();
         return true;
     }
     return false;
 }
 
-void GameOverTask::fn_80377298() {
+void GameOverTask::MakeItems() {
     mItems.clear();
     if (GameTask::instance_ != 0 && gHasCheckPoint != 0) {
         if (GameTask::instance_ != 0 && GameTask::instance_->IsRevisitedDungeon()) {
@@ -252,7 +252,7 @@ void GameOverTask::LoopExecute() {
                         mLoadTask->StartReadHeaders(0);
                         mUnk68 = 1;
                     } else {
-                        mLoadTask->fn_803B3270(0);
+                        mLoadTask->StartLoad(0);
                     }
                     mState = 3;
                 }
@@ -284,14 +284,14 @@ void GameOverTask::LoopExecute() {
                     loadFailed = true;
                 } else {
                     mUnk68 = 0;
-                    mLoadTask->fn_803B3270(0);
+                    mLoadTask->StartLoad(0);
                 }
             }
         } else if (mLoadTask != 0 && !mLoadTask->mBackground->mIsRunning) {
             if (mLoadTask->mBackground->GetLastError() != 0) {
                 loadFailed = true;
             } else {
-                mLoadTask->fn_803B2FBC(0);
+                mLoadTask->MakeSaveData(0);
                 if (GameLoadTask::saveData_->IsBroken() != 0) {
                     if (GameLoadTask::saveData_ != 0) {
                         delete GameLoadTask::saveData_;
@@ -311,7 +311,7 @@ void GameOverTask::LoopExecute() {
                 load->mHasHeaders = 0;
                 load->mReadState = 0;
             }
-            fn_80377298();
+            MakeItems();
             gMenuCommonTask->Show();
             gMenuCommonTask->SetWarningMessage(gGameTextList->GetText(283));
             SetState(4);
@@ -389,7 +389,7 @@ void GameOverTask::LoopExecute() {
     }
 
     if (fadeOut) {
-        mFade = atn::FadeColor::fn_8006A250(GameTask::instance_->GetParent(), 30, 0, 0xFF000000);
+        mFade = atn::FadeColor::SetTask(GameTask::instance_->GetParent(), 30, 0, 0xFF000000);
         mFade->mHold = 2;
         mFade->mActive = 1;
         mFade->mDeleteAtEnd = 1;

@@ -147,9 +147,9 @@ static void ConnectToPlayer(u32 ip, int player) {
 static void StartSearch(void) {
     sBrowser = &sControl->mBrowser;
     sBrowser->mIsSearchDone = TRUE;
-    qr2_init(NULL, NULL, QUERY_PORT, sGameName, sGameKey, 0, 0, fn_806A8FA0, fn_806A8FB0, fn_806A8FC0, fn_806A8FD0,
-             fn_806A8FE0, fn_806A8FF0, NULL);
-    sBrowser->mBrowser = ServerBrowserNewA(sGameName, sGameName, sGameKey, 0, 10, 1, SBTrue, fn_806A8F40, NULL);
+    qr2_init(NULL, NULL, QUERY_PORT, sGameName, sGameKey, 0, 0, OnServerKey, OnPlayerKey, OnTeamKey, OnKeyList,
+             OnPlayerCount, OnAddError, NULL);
+    sBrowser->mBrowser = ServerBrowserNewA(sGameName, sGameName, sGameKey, 0, 10, 1, SBTrue, OnServerBrowse, NULL);
     sBrowser->mIsActive = TRUE;
 }
 
@@ -181,7 +181,7 @@ static void CloseSocket(void) {
 }
 
 // 0x806A8200: starts the match
-void fn_806A8200(int arg0) {
+void LanMatchStart(int arg0) {
     sControl = DWC_Alloc(DWC_ALLOCTYPE_LANMATCH, sizeof(LanMatchControl));
     memset(sControl, 0, sizeof(LanMatchControl));
     sControl->mState = LAN_MATCH_STATE_ERROR;
@@ -189,11 +189,11 @@ void fn_806A8200(int arg0) {
     sControl->mStartTime = OSGetTime();
 }
 
-void fn_806A8270(void (*callback)(int player, GT2Byte* message, int size)) {
+void LanMatchSetRecvCallback(void (*callback)(int player, GT2Byte* message, int size)) {
     sControl->mRecvCallback = callback;
 }
 
-void fn_806A8280(void (*callback)(int size, int player)) {
+void LanMatchSetSendCallback(void (*callback)(int size, int player)) {
     sControl->mSendCallback = callback;
 }
 
@@ -210,7 +210,7 @@ static void ThinkListen(void) {
     for (i = 0; i < num; i++) {
         sBrowser->mIps[i] = SBServerGetPublicInetAddress(ServerBrowserGetServer(sBrowser->mBrowser, i));
     }
-    fn_806A97B0(sBrowser->mIps, 0, num - 1);
+    SortIps(sBrowser->mIps, 0, num - 1);
 
     // The console with the lowest address is the server.
     ip = sBrowser->mIps[0];
@@ -221,7 +221,7 @@ static void ThinkListen(void) {
 }
 
 // 0x806A8290: does the work of each frame
-void fn_806A8290(void) {
+void LanMatchProcess(void) {
     int i;
 
     if (sControl == NULL) {
@@ -241,14 +241,14 @@ void fn_806A8290(void) {
             if (sControl->mMyIp != 0) {
                 DWC_Printf(DWC_REPORTFLAG_INFO, "spCntl->mAddr = %s\n", gt2AddressToString(sControl->mMyIp, 0, NULL));
                 sControl->mState = LAN_MATCH_STATE_LISTEN;
-                fn_806A9000(sControl->mMyIp);
+                OpenSocket(sControl->mMyIp);
                 StartSearch();
             } else {
                 u64 now = OSGetTime();
 
                 if (now - sControl->mStartTime > (u64)ADDRESS_TIMEOUT * (DWC_BUS_CLOCK / 4 / 1000)) {
                     sControl->mStartCallback(ERROR_NO_ADDRESS);
-                    fn_806A8DB0();
+                    LanMatchEnd();
                 }
             }
             break;
@@ -297,14 +297,14 @@ void fn_806A8290(void) {
 }
 
 // 0x806A8D90: sets the number of players and the callback for the start or the error
-BOOL fn_806A8D90(int playerNum, void (*callback)(int result)) {
+BOOL LanMatchSetPlayerNum(int playerNum, void (*callback)(int result)) {
     sControl->mPlayerNum = playerNum;
     sControl->mStartCallback = callback;
     return TRUE;
 }
 
 // 0x806A8DB0: ends the match
-void fn_806A8DB0(void) {
+void LanMatchEnd(void) {
     EndSearch();
     CloseSocket();
     if (sControl != NULL) {
@@ -314,7 +314,7 @@ void fn_806A8DB0(void) {
 }
 
 // 0x806A8E40: number of this console, or -1 before the start
-int fn_806A8E40(void) {
+int LanMatchGetMyPlayer(void) {
     if (sControl->mState >= LAN_MATCH_STATE_PLAY && sControl->mMyPlayer >= 0) {
         return sControl->mMyPlayer;
     }
@@ -323,12 +323,12 @@ int fn_806A8E40(void) {
 }
 
 // 0x806A8E70: number of the players that are connected, with this console
-int fn_806A8E70(void) {
+int LanMatchGetPlayerNum(void) {
     return sSocket->mPlayerNum;
 }
 
 // 0x806A8E80: sends a message to a player
-BOOL fn_806A8E80(int player, const GT2Byte* message, int size, GT2Bool reliable) {
+BOOL LanMatchSend(int player, const GT2Byte* message, int size, GT2Bool reliable) {
     SendToPlayer(player, message, size, reliable);
     return TRUE;
 }
@@ -337,39 +337,39 @@ void cn_sockerror(GT2Socket socket) {
     OSPanic("dwc_lanmatch.c", 471, "cn_sockerror\n");
 }
 
-void fn_806A8F40(ServerBrowser browser, SBCallbackReason reason, SBServer server, void* userData) {
+void OnServerBrowse(ServerBrowser browser, SBCallbackReason reason, SBServer server, void* userData) {
     DWC_Printf(DWC_REPORTFLAG_INFO, "CBServerBrowsing:(%d)\n", reason);
     if (reason == sbc_updatecomplete) {
         sControl->mBrowser.mIsSearchDone = TRUE;
     }
 }
 
-void fn_806A8FA0(int keyId, qr2_buffer_t buffer, void* userData) {
+void OnServerKey(int keyId, qr2_buffer_t buffer, void* userData) {
 }
 
-void fn_806A8FB0(int keyId, int index, qr2_buffer_t buffer, void* userData) {
+void OnPlayerKey(int keyId, int index, qr2_buffer_t buffer, void* userData) {
 }
 
-void fn_806A8FC0(int keyId, int index, qr2_buffer_t buffer, void* userData) {
+void OnTeamKey(int keyId, int index, qr2_buffer_t buffer, void* userData) {
 }
 
-void fn_806A8FD0(qr2_key_type keyType, qr2_keybuffer_t keyBuffer, void* userData) {
+void OnKeyList(qr2_key_type keyType, qr2_keybuffer_t keyBuffer, void* userData) {
 }
 
-int fn_806A8FE0(qr2_key_type keyType, void* userData) {
+int OnPlayerCount(qr2_key_type keyType, void* userData) {
     return 0;
 }
 
-void fn_806A8FF0(qr2_error_t error, char* message, void* userData) {
+void OnAddError(qr2_error_t error, char* message, void* userData) {
 }
 
-static void fn_806A9170(GT2Connection connection, GT2Result result, GT2Byte* message, int size);
-static void fn_806A9290(GT2Connection connection, GT2Byte* message, int size, GT2Bool reliable);
-static void fn_806A9400(GT2Connection connection, GT2CloseReason reason);
-static void fn_806A9420(GT2Socket socket, GT2Connection connection, unsigned int ip, unsigned short port, int latency,
-                        GT2Byte* message, int size);
+static void OnConnected(GT2Connection connection, GT2Result result, GT2Byte* message, int size);  // 0x806A9170, name descriptive
+static void OnReceived(GT2Connection connection, GT2Byte* message, int size, GT2Bool reliable);   // 0x806A9290, name descriptive
+static void OnClosed(GT2Connection connection, GT2CloseReason reason);  // 0x806A9400, name descriptive
+static void OnConnectAttempt(GT2Socket socket, GT2Connection connection, unsigned int ip, unsigned short port,
+                             int latency, GT2Byte* message, int size);  // 0x806A9420, name descriptive
 
-void fn_806A9000(u32 ip) {
+void OpenSocket(u32 ip) {
     int i;
     const char* address;
 
@@ -381,16 +381,16 @@ void fn_806A9000(u32 ip) {
     }
 
     memset(&sSocket->mCallbacks, 0, sizeof(sSocket->mCallbacks));
-    sSocket->mCallbacks.connected = fn_806A9170;
-    sSocket->mCallbacks.received = fn_806A9290;
-    sSocket->mCallbacks.closed = fn_806A9400;
+    sSocket->mCallbacks.connected = OnConnected;
+    sSocket->mCallbacks.received = OnReceived;
+    sSocket->mCallbacks.closed = OnClosed;
 
     address = gt2AddressToString(ip, PORT, NULL);
     gt2CreateSocket(&sSocket->mSocket, address, 0, 0, cn_sockerror);
-    gt2Listen(sSocket->mSocket, fn_806A9420);
+    gt2Listen(sSocket->mSocket, OnConnectAttempt);
 }
 
-static void fn_806A9170(GT2Connection connection, GT2Result result, GT2Byte* message, int size) {
+static void OnConnected(GT2Connection connection, GT2Result result, GT2Byte* message, int size) {
     if (result == GT2Success) {
         sControl->mState = LAN_MATCH_STATE_CONNECT;
     } else {
@@ -402,7 +402,7 @@ static void fn_806A9170(GT2Connection connection, GT2Result result, GT2Byte* mes
                result);
 }
 
-static void fn_806A9290(GT2Connection connection, GT2Byte* message, int size, GT2Bool reliable) {
+static void OnReceived(GT2Connection connection, GT2Byte* message, int size, GT2Bool reliable) {
     int i = 0;
 
     switch (sControl->mState) {
@@ -437,12 +437,12 @@ static void fn_806A9290(GT2Connection connection, GT2Byte* message, int size, GT
     }
 }
 
-static void fn_806A9400(GT2Connection connection, GT2CloseReason reason) {
+static void OnClosed(GT2Connection connection, GT2CloseReason reason) {
     DWC_Printf(DWC_REPORTFLAG_INFO, "cn_closed (%d)\n", reason);
 }
 
-static void fn_806A9420(GT2Socket socket, GT2Connection connection, unsigned int ip, unsigned short port, int latency,
-                        GT2Byte* message, int size) {
+static void OnConnectAttempt(GT2Socket socket, GT2Connection connection, unsigned int ip, unsigned short port,
+                             int latency, GT2Byte* message, int size) {
     BOOL isAccepted = FALSE;
     int i;
 
@@ -508,7 +508,7 @@ static void SwapIps(u32* list, s32 a, s32 b) {
     list[b] = ip;
 }
 
-void fn_806A97B0(u32* list, s32 left, s32 right) {
+void SortIps(u32* list, s32 left, s32 right) {
     s32 last;
     s32 i;
 
@@ -524,6 +524,6 @@ void fn_806A97B0(u32* list, s32 left, s32 right) {
         }
     }
     SwapIps(list, left, last);
-    fn_806A97B0(list, left, last - 1);
-    fn_806A97B0(list, last + 1, right);
+    SortIps(list, left, last - 1);
+    SortIps(list, last + 1, right);
 }

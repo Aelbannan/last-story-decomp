@@ -97,7 +97,7 @@ void GameLoadTask::LoopExecute() {
                         mState = 4;
                     }
                 } else if (mHeaders[mCursor].IsEnable()) {
-                    fn_803B3270(mCursor);
+                    StartLoad(mCursor);
                 }
             }
 
@@ -136,7 +136,7 @@ void GameLoadTask::LoopExecute() {
     }
 }
 
-void GameLoadTask::fn_803B2FBC(int slot) {
+void GameLoadTask::MakeSaveData(int slot) {
     if (slot < 0) {
         return;
     }
@@ -187,7 +187,7 @@ void GameLoadTask::Draw() {
     }
 }
 
-void GameLoadTask::fn_803B3270(int slot) {
+void GameLoadTask::StartLoad(int slot) {
     char filename[256];
     int offset;
 
@@ -198,7 +198,7 @@ void GameLoadTask::fn_803B3270(int slot) {
     mState = 3;
 }
 
-void GameLoadTask::fn_803B3310(int slot) {
+void GameLoadTask::DeleteSlot(int slot) {
     if (mBackground == 0) {
         mState = 1;
         return;

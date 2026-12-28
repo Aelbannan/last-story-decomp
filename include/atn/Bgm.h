@@ -17,8 +17,8 @@ public:
 
     // The names below are descriptive. Both load functions return whether the stream is being prepared.
     bool Load(const char* name, int startTime);  // 0x8004AE84, startTime in ms
-    bool fn_8004AFAC(const char* name, const Vector3& position, int startTime);  // 0x8004AFAC
-    bool fn_8004B0E4();                         // 0x8004B0E4: 1 while the stream is being prepared
+    bool Prepare(const char* name, const Vector3& position, int startTime);  // 0x8004AFAC, name descriptive
+    bool IsPreparing();  // 0x8004B0E4, name descriptive: 1 while the stream is being prepared
     bool Start(float volume, int frame);         // 0x8004B158: fades the prepared stream in
     void Stop(int frame);                       // 0x8004B1EC
 

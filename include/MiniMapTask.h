@@ -31,12 +31,12 @@ public:
     virtual void Prerender(atn::RenderManager* pParam);  // 0x804AB060
     virtual void Render(atn::RenderManager* pParam);   // 0x804ABA2C
 
-    static MiniMapTask* fn_804A7EA4(atn::Task* parent, const char* name);  // creates the task, 0 without a parent
+    static MiniMapTask* SetTask(atn::Task* parent, const char* name);  // 0x804A7EA4, name descriptive: creates the task, 0 without a parent
 
-    int fn_804AABA8(atn::Vector3 position, atn::Color color, float scale);  // adds an icon, returns its number or -1
-    void fn_804AAD54(int iconNo);                                           // removes an icon
-    void fn_804AAD68(CharaTask* chara, const atn::Color& color);                   // adds an icon that follows a character
-    void fn_804AAFCC(CharaTask* chara);                                     // removes it
+    int AddIcon(atn::Vector3 position, atn::Color color, float scale);      // 0x804AABA8, name descriptive: adds an icon, returns its number or -1
+    void RemoveIcon(int iconNo);                                            // 0x804AAD54, name descriptive: removes an icon
+    void AddCharaIcon(CharaTask* chara, const atn::Color& color);  // 0x804AAD68, name descriptive: adds an icon that follows a character
+    void RemoveCharaIcon(CharaTask* chara);  // 0x804AAFCC, name descriptive: removes it
 
     // Inlined in 0x8036A8C0 and by the event scripts; the names are descriptive.
     void SetEnable(int enable) { mEnable = enable; }
@@ -113,9 +113,9 @@ private:
     };
 
     int GetDrawAll() const { return mDrawAll; }  // 0x804A9E44
-    void fn_804A9EB4();                             // Draw for the whole map
-    void fn_804AA490();                             // reads the table
-    void fn_804ABF84(atn::RenderManager* manager);  // Render for the whole map
+    void DrawWholeMap();                            // 0x804A9EB4, name descriptive: Draw for the whole map
+    void ParseTable();                              // 0x804AA490, name descriptive: reads the table
+    void RenderWholeMap(atn::RenderManager* manager);  // 0x804ABF84, name descriptive: Render for the whole map
 
     int mEnable;                                               // +0x004C
     atn::LH_Binary mTable;                                     // +0x0050

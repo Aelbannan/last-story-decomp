@@ -58,7 +58,7 @@ bool AutomaticDoor::Query() {
     if (CheckCommonState() == 0) {
         ApplyLightMap(&mModel);
         if (mProjectEffect.IsValid()) {
-            mModel.fn_801368A8();
+            mModel.CreateTextureProjectEffect();
         }
         if (mBoundCenterNode.size() != 0 && mModel.mBoundNodeNo < 0) {
             mModel.SetBoundNodes(mModel.GetNodeNoByName(mBoundCenterNode.c_str(), 0), -1);
@@ -250,7 +250,7 @@ void AutomaticDoor::UpdateProjectEffect() {
         proj.mCamera = camera;
         proj.mUnk04 = &mProjectEffect;
         proj.mUnk00 = 3;
-        mModel.fn_80095F10(proj);
+        mModel.SetTextureProjectEffect(proj);
     } else {
         mModel.ClearAttribute(atn::ModelBase::ATTRIBUTE_80000);
     }

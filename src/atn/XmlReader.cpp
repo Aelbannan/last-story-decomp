@@ -138,14 +138,14 @@ void XmlElement::AddChildNode(XmlNode* node) {
 
 XmlReader::XmlReader(const char* text, unsigned int size)
     : mText(text), mSize(size), mPos(0), mType(TYPE_NONE), mIsEmpty(0) {
-    fn_800E1374();
+    SkipDeclarations();
 }
 
-bool XmlReader::fn_800E0D54() const {
+bool XmlReader::HasText() const {
     return mPos < mSize;
 }
 
-void XmlReader::fn_800E0D70() {
+void XmlReader::Next() {
     mIsEmpty = 0;
     switch (mType) {
         case TYPE_ELEMENT:
@@ -208,7 +208,7 @@ void XmlReader::fn_800E0D70() {
     mType = TYPE_NONE;
 }
 
-const std::string& XmlReader::fn_800E0F84() {
+const std::string& XmlReader::GetName() {
     if (mIsEmpty) {
         return mName;
     }
@@ -273,7 +273,7 @@ const std::string& XmlReader::GetAttribute(int no) {
     return mResult;
 }
 
-void XmlReader::fn_800E1374() {
+void XmlReader::SkipDeclarations() {
     while (true) {
         while (mPos < mSize) {
             if (!IsSpace(mText[mPos])) {

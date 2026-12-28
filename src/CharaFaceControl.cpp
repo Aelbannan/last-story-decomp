@@ -24,12 +24,12 @@ CharaFaceControl::CharaFaceControl() : mModel(0), mActiveSet(0), mBlinkFrame(-1.
 
 void CharaFaceControl::Initialize(atn::Model* model) {
     mModel = model;
-    mModel->SetMotionBufferCallback(boost::bind(&CharaFaceControl::fn_8011D844, this, _1, _2));
+    mModel->SetMotionBufferCallback(boost::bind(&CharaFaceControl::UpdateMotionBuffers, this, _1, _2));
 }
 
-void CharaFaceControl::fn_8011D844(atn::MotionBuffer* buffers, int count) {
-    fn_8011E200(mMotionSets[mActiveSet == 0], mNodeVariationList[mActiveSet == 0], -1.0f);
-    fn_8011E200(mMotionSets[mActiveSet], mNodeVariationList[mActiveSet], -1.0f);
+void CharaFaceControl::UpdateMotionBuffers(atn::MotionBuffer* buffers, int count) {
+    ApplyMotionSet(mMotionSets[mActiveSet == 0], mNodeVariationList[mActiveSet == 0], -1.0f);
+    ApplyMotionSet(mMotionSets[mActiveSet], mNodeVariationList[mActiveSet], -1.0f);
     if (mMotionSets[mActiveSet == 0].IsPlaying() && fabsf(mMotionSets[mActiveSet].mBlendRate - 1.0f) < FLT_EPSILON) {
         mMotionSets[mActiveSet == 0].mIsActive = false;
     }
@@ -44,7 +44,7 @@ void CharaFaceControl::fn_8011D844(atn::MotionBuffer* buffers, int count) {
             rate = mBlinkRate;
         }
         if (rate > 0.0001f) {
-            fn_8011E200(mMotionSets[mActiveSet], mNodeVariationList[mActiveSet], rate);
+            ApplyMotionSet(mMotionSets[mActiveSet], mNodeVariationList[mActiveSet], rate);
         }
         mBlinkFrame -= atn::RenderConfig::instance_->GetFrameStep();
     }
@@ -97,8 +97,8 @@ void CharaFaceControl::fn_8011D844(atn::MotionBuffer* buffers, int count) {
     }
 }
 
-void CharaFaceControl::fn_8011E200(MotionSet& set, const atn::SimpleVector<atn::ModelNodeVariation>& variations,
-                                   float rate) {
+void CharaFaceControl::ApplyMotionSet(MotionSet& set, const atn::SimpleVector<atn::ModelNodeVariation>& variations,
+                                      float rate) {
     if (!set.IsPlaying()) {
         return;
     }
@@ -252,7 +252,7 @@ void CharaFaceControl::SetMotionParts(const atn::SimpleArray<MotionPart>& parts,
     mNodeVariationList[mActiveSet].clear();
 }
 
-void CharaFaceControl::fn_8011EDE0(int fade) {
+void CharaFaceControl::EndMotion(int fade) {
     if (fade) {
         if (mMotionSets[mActiveSet].IsPlaying()) {
             mMotionSets[mActiveSet].mBlendStep = -0.1f;
@@ -332,7 +332,7 @@ int CharaFaceData::IsLoading() {
                         }
                     }
                 } else if (strcmp(cell, "NODE_EDIT") == 0) {
-                    mNodeVariations[variationNo++].fn_80089EE4(csv);
+                    mNodeVariations[variationNo++].Parse(csv);
                 }
             }
         } while (csv.NextLine());

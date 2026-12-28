@@ -352,7 +352,7 @@ void StartLayout(atn::D2A_Task* task, float timer, int, float step, int loop) {
     }
 }
 
-void fn_804A3B60(MenuCommonTask::Layout* task, float timer, int, float step, int loop) {
+void StartInstanceLayout(MenuCommonTask::Layout* task, float timer, int, float step, int loop) {
     if (task != 0) {
         task->SetTaskPause(0);
         task->SetLoop(loop);
@@ -365,9 +365,9 @@ void ColorMarkedText(atn::D2A_Common* part, atn::Color* color, atn::Color* optCo
     atn::D2A_Manager* manager = atn::D2A_Manager::instance_;
     if (manager != 0 && gMenuCommonTask != 0) {
         if (manager->mDrawInstance != 0) {
-            gMenuCommonTask->fn_804A71F0(manager->mDrawInstance, part, color, optColor);
+            gMenuCommonTask->ColorInstanceText(manager->mDrawInstance, part, color, optColor);
         } else if (manager->mDrawTask != 0) {
-            gMenuCommonTask->fn_804A660C(manager->mDrawTask, part, color, optColor);
+            gMenuCommonTask->ColorTaskText(manager->mDrawTask, part, color, optColor);
         }
     }
 }
@@ -384,7 +384,7 @@ void MenuCommonTask::SetHelp(const wchar_t* text, int keepOpen) {
     }
 }
 
-float MenuCommonTask::fn_804A4264() {
+float MenuCommonTask::GetInfoBarOffset() {
     return -10.4f * (10.0f - mCampInfoBar->GetTimer());
 }
 
@@ -594,8 +594,8 @@ void MenuCommonTask::SetCursor3D(atn::D2A_Task* task, const char* name, const at
     if (0 <= mCursor3DIndex && mCursor3DIndex < CURSOR_MAX) {
         atn::D3AnimeInstance*& cursor = mCursors3D[mCursor3DIndex];
         if (cursor != 0) {
-            cursor->fn_8020303C(matrix);
-            cursor->fn_80203260();
+            cursor->SetMatrix(matrix);
+            cursor->CalcMatrix();
             cursor->GetModel()->SetVariablePos("cursor_pos", x, 0);
             cursor->GetModel()->SetVariablePos("cursor_pos", y, 1);
             cursor->GetModel()->SetVariablePos("cursor_pos", z, 4);
@@ -616,8 +616,8 @@ void MenuCommonTask::SetCursor3D(Layout* task, const char* name, const atn::Matr
     if (0 <= mCursor3DIndex && mCursor3DIndex < CURSOR_MAX) {
         atn::D3AnimeInstance*& cursor = mCursors3D[mCursor3DIndex];
         if (cursor != 0) {
-            cursor->fn_8020303C(matrix);
-            cursor->fn_80203260();
+            cursor->SetMatrix(matrix);
+            cursor->CalcMatrix();
             cursor->GetModel()->SetVariablePos("cursor_pos", x, 0);
             cursor->GetModel()->SetVariablePos("cursor_pos", y, 1);
             cursor->GetModel()->SetVariablePos("cursor_pos", z, 4);
@@ -827,7 +827,7 @@ void MenuCommonTask::SetCheckMessage(int no, int isYes) {
     }
 }
 
-void MenuCommonTask::fn_804A65A0(const wchar_t* text) {
+void MenuCommonTask::ShowFrameInfo(const wchar_t* text) {
     mFrameInfo->GetVars().SetVariableString("warning_msg", text);
     mIsFrameInfoShown = 1;
 }
@@ -851,7 +851,7 @@ static void SetMarkedColor(atn::Color* color, atn::Color* optColor) {
     }
 }
 
-void MenuCommonTask::fn_804A660C(atn::Task* task, atn::D2A_Common* part, atn::Color* color, atn::Color* optColor) {
+void MenuCommonTask::ColorTaskText(atn::Task* task, atn::D2A_Common* part, atn::Color* color, atn::Color* optColor) {
     if (task == 0 || part == 0) {
         return;
     }
@@ -873,7 +873,8 @@ void MenuCommonTask::fn_804A660C(atn::Task* task, atn::D2A_Common* part, atn::Co
     }
 }
 
-void MenuCommonTask::fn_804A71F0(atn::Task* task, atn::D2A_Common* part, atn::Color* color, atn::Color* optColor) {
+void MenuCommonTask::ColorInstanceText(atn::Task* task, atn::D2A_Common* part, atn::Color* color,
+                                       atn::Color* optColor) {
     if (task == 0 || part == 0) {
         return;
     }

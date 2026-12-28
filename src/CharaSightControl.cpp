@@ -44,14 +44,14 @@ void CharaSightControl::Init(CharaTask* owner) {
 }
 
 // 0x80129930
-void CharaSightControl::fn_80129930(const atn::Vector3& offset, float speed) {
+void CharaSightControl::SetTargetPosition(const atn::Vector3& offset, float speed) {
     mOffset = offset;
     mType = 2;
     mSpeed = speed;
 }
 
 // 0x80129954
-void CharaSightControl::fn_80129954(const atn::Vector3& offset, float speed) {
+void CharaSightControl::SetTargetRotation(const atn::Vector3& offset, float speed) {
     mOffset = offset;
     mType = 3;
     mSpeed = speed;
@@ -138,9 +138,9 @@ void CharaSightControl::Update() {
                 targetRot = atn::GetRotationFromDirection(dir);
             }
         }
-        targetRot.fn_8012A218(atn::NormalizeAngle);
+        targetRot.Apply(atn::NormalizeAngle);
         targetRot.y -= mOwner->GetDirection().y;
-        targetRot.fn_8012A218(atn::NormalizeAngle);
+        targetRot.Apply(atn::NormalizeAngle);
         targetRot *= 0.7f;
         if (targetRot.x > 0.0f) {
             targetRot.x *= 0.8f;
@@ -188,13 +188,13 @@ void CharaSightControl::Update() {
                     eyeTargetRot[i] = atn::GetRotationFromDirection(dir);
                 }
             }
-            eyeTargetRot[i].fn_8012A218(atn::NormalizeAngle);
+            eyeTargetRot[i].Apply(atn::NormalizeAngle);
             atn::Vector3 headDir(0.0f, 0.0f, 10.0f);
             headDir.Transform(atn::GetRotationMatrix(*mOwner->GetModel()->GetNodeMatrix("head")));
             atn::Vector3 headRot = atn::GetRotationFromDirection(headDir);
-            headRot.fn_8012A218(atn::NormalizeAngle);
+            headRot.Apply(atn::NormalizeAngle);
             eyeTargetRot[i].y -= headRot.y;
-            eyeTargetRot[i].fn_8012A218(atn::NormalizeAngle);
+            eyeTargetRot[i].Apply(atn::NormalizeAngle);
             eyeTargetRot[i] *= 0.9f;
             eyeTargetRot[i].y = MIN(eyeMax.y, MAX(eyeMin.y, eyeTargetRot[i].y));
             eyeTargetRot[i].x = MIN(eyeMax.x, MAX(eyeMin.x, eyeTargetRot[i].x));
@@ -287,7 +287,7 @@ int CharaSightControl::TurnNode(atn::Matrix3x4* matrix, const atn::NodeChunk& no
 }
 
 // 0x8012ABD0
-void CharaSightControl::fn_8012ABD0(const atn::Vector3& offset, float speed) {
+void CharaSightControl::SetEyeRotation(const atn::Vector3& offset, float speed) {
     mEyeOffset = offset;
     mEyeType = 3;
     mSpeed = speed;
@@ -301,7 +301,7 @@ void CharaSightControl::SetEyeTargetPoint(const atn::Vector3& offset, float spee
 }
 
 // 0x8012AC18
-void CharaSightControl::fn_8012AC18(const atn::Matrix3x4* matrix, const atn::Vector3& offset, float speed) {
+void CharaSightControl::SetEyeNode(const atn::Matrix3x4* matrix, const atn::Vector3& offset, float speed) {
     mEyeTargetMtx = matrix;
     mEyeOffset = offset;
     mEyeType = 1;

@@ -26,7 +26,7 @@ void MotionSetRefHolder::Load(const char* name, int inPlace, int temporary, int 
     }
 }
 
-void MotionSetRefHolder::fn_8047043C(const char* name, int inPlace, int temporary) {
+void MotionSetRefHolder::Load(const char* name, int inPlace, int temporary) {
     Release();
     mPtr = Loader::sInstance->FindPreloadPack(name);
     if (mPtr == 0 && temporary != 0) {
@@ -50,7 +50,7 @@ void MotionSetRefHolder::Release() {
     mPtr = 0;
 }
 
-int MotionSetRefHolder::fn_8047054C() {
+int MotionSetRefHolder::IsLoading() {
     return mPtr != 0 ? mPtr->IsLoading() : 0;
 }
 

@@ -55,7 +55,7 @@ AnimSegment::AnimSegment(const Vector4& start, const Vector4& end, float time, b
     mY[2] = end.y - kOneThird * end.w;
 }
 
-float AnimSegment::fn_805077F4() {
+float AnimSegment::Evaluate() {
     EtCurve curve;
     curve.isLinear = kFalse;
     if (mWeighted) {

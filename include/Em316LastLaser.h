@@ -34,9 +34,9 @@ public:
 
     void Clear();
     void Update();
-    void fn_8031D6DC(const atn::Vector3& position, const atn::Vector3& normal);  // starts a trail
-    void fn_8031E078(const atn::Vector3& position);                              // adds a line
-    void fn_8031E8BC(const atn::Vector3& position, const atn::Vector3& normal);  // moves the end of the trail
+    void Start(const atn::Vector3& position, const atn::Vector3& normal);        // 0x8031D6DC, name descriptive: starts a trail
+    void AddLine(const atn::Vector3& position);                                  // 0x8031E078, name descriptive: adds a line
+    void MoveEnd(const atn::Vector3& position, const atn::Vector3& normal);      // 0x8031E8BC, name descriptive: moves the end of the trail
 
     int mActive;                      // +0x04, 0x8031D520
     const atn::EffFile* mLineEffect;  // +0x08, 0x8031B97C
@@ -65,7 +65,7 @@ public:
     virtual void StartAppear(const atn::Vector3& position, const atn::Vector3& offset);  // slot 30 0x8031C754
     virtual void ControlDead();                           // slot 57 0x8031C894
 
-    // Names unknown, those of the inline functions are descriptive.
+    // The names are descriptive.
     void UpdateLaser();  // 0x8031CA30, name descriptive: mode 8: the laser follows the target
     void ClearCounter();  // 0x8031D27C, name descriptive: clears the counters and gets a new hit id
     void StartDefaultMode();  // 0x8031D2BC, name descriptive: back to mode 0

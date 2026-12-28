@@ -20,7 +20,7 @@ public:
 
     void Set(const char* name, const Vector3& translation, const Vector3& rotation, const Vector3& scale, unsigned int flags);  // 0x80089D70
 
-    void fn_80089EE4(CsvTab& csv);                                             // 0x80089EE4: reads the values of a line
+    void Parse(CsvTab& csv);  // 0x80089EE4, name descriptive: reads the values of a line
 
     unsigned int mNameCrc;  // +0x00
     unsigned int mFlags;    // +0x04
@@ -33,7 +33,7 @@ public:
 // member of another class there.
 class ModelNodeVariationList {
 public:
-    void fn_8008A00C(const char* text, unsigned int size);  // 0x8008A00C: reads the lines NODE_EDIT
+    void Parse(const char* text, unsigned int size);  // 0x8008A00C, name descriptive: reads the lines NODE_EDIT
 
     const SimpleVector<ModelNodeVariation>& GetVariations() const { return mVariations; }
 

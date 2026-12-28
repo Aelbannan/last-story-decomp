@@ -17,8 +17,8 @@ public:
     virtual void Setup();
 
 private:
-    // 0x80472424: extends the bounding sphere by the nodes and their children
-    void fn_80472424(const ColliNode* node, const Matrix3x4& matrix, const Vector3& scale);
+    // 0x80472424, name descriptive: extends the bounding sphere by the nodes and their children
+    void ExtendBound(const ColliNode* node, const Matrix3x4& matrix, const Vector3& scale);
 
 public:
 

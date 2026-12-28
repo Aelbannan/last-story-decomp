@@ -114,10 +114,10 @@ public:
     virtual void LoopExecute();  // slot 2, 0x80534074
     virtual void Draw();         // slot 3, 0x805363F8
 
-    int fn_80533A2C(int num, int direction);  // 0x80533A2C: moves the cursor, up and down or (1) left and right
+    int MoveCursor(int num, int direction);   // 0x80533A2C, name descriptive: moves the cursor, up and down or (1) left and right
     void SetState(int state);                 // 0x80533BE0, name descriptive: changes the state
     void SetButtonUv();                       // inlined in 0x80534074, the name is descriptive
-    void fn_80536CAC();                       // 0x80536CAC: reads title_param%02d.csv
+    void ParseTitleParam();                   // 0x80536CAC, name descriptive: reads title_param%02d.csv
 
     atn::D2A_Task* mLogo;            // +0x48, /data/d2anime/title_logo_laststory.d2a
     atn::D2A_Task* mLogoClose;       // +0x4C, /data/d2anime/title_logo_laststory_cl.d2a

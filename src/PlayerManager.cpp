@@ -29,7 +29,7 @@ bool PlayerManager::Query() {
     return IsChildTaskAllQueried() != 0;
 }
 
-void PlayerManager::fn_80549F18(int mapType) {
+void PlayerManager::CreatePlayer(int mapType) {
     if (mapType == 3 || mapType == 4) {
         int charaId = 700000;
         MP::PlayerInfo* info = gManager2->GetMyPlayerInfo();
@@ -62,7 +62,7 @@ void PlayerManager::StartAll() {
         } else {
             player->SetType(3);
         }
-        player->fn_8016EB48(0, 0, 0);
+        player->ResetControl(0, 0, 0);
         player->SetTaskPause(0);
         player->Activate();
         player = player->GetNext();
@@ -83,8 +83,8 @@ void PlayerManager::SetLeader(PlayerTask* player, int swapScriptId) {
     }
     if (swapScriptId != 0) {
         int temp = mHead->GetScriptID();
-        mHead->fn_8000DCFC(player->GetScriptID());
-        player->fn_8000DCFC(temp);
+        mHead->SetScriptID(player->GetScriptID());
+        player->SetScriptID(temp);
 
         GameScene* scene = GameTask::instance_->GetScene();
         for (unsigned int i = 0; i < scene->mFriendTeamList.size(); i++) {
@@ -138,7 +138,7 @@ PlayerTask* PlayerManager::GetPlayerByType(int no) {
     return 0;
 }
 
-void PlayerManager::fn_8054A39C() {
+void PlayerManager::DeleteMembers() {
     PlayerTask* task = mHead->GetNext();
     while (task != 0) {
         task->DeleteTask();

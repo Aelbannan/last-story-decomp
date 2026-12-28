@@ -13,7 +13,7 @@ static unsigned int sUnk8087F034;  // number of elements
 static int sUnk8087D968 = 2;       // map type
 static int sUnk8087F038;           // map id
 
-void BattleEffSeFiles::fn_800EF3EC() {
+void BattleEffSeFiles::LoadRequest() {
     if (mLoaded != 0) {
         return;
     }
@@ -65,10 +65,10 @@ void CreateBattleEffSe(int mapType, int mapId) {
         if (sUnk8087D968 == 1 && file.mData->mUsedInTown == 0) {
             continue;
         }
-        if (sUnk8087D968 == 2 && sUnk8087F038 < 255 && !fn_80207C34(file.mData, sUnk8087F038)) {
+        if (sUnk8087D968 == 2 && sUnk8087F038 < 255 && !IsEffSeOfMap(file.mData, sUnk8087F038)) {
             continue;
         }
-        file.fn_800EF3EC();
+        file.LoadRequest();
     }
 }
 
@@ -105,10 +105,10 @@ void ChangeBattleEffSeMap(int mapType, int mapId) {
             if (file.mData->mUsedInTown == 0) {
                 file.Release();
             }
-        } else if (sUnk8087F038 < 255 && !fn_80207C34(file.mData, sUnk8087F038)) {
+        } else if (sUnk8087F038 < 255 && !IsEffSeOfMap(file.mData, sUnk8087F038)) {
             file.Release();
         } else {
-            file.fn_800EF3EC();
+            file.LoadRequest();
         }
     }
 }
@@ -162,7 +162,7 @@ const char* GetApplySe(int id) {
     return 0;
 }
 
-const char* fn_800EFEA0(int id) {
+const char* GetLoopSe(int id) {
     BattleEffSeFiles* file = FindBattleEffSe(id);
     if (file != 0) {
         return file->mData->mLoopSe;

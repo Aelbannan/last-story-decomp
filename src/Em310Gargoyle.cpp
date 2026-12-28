@@ -360,11 +360,11 @@ void Em310Gargoyle::FlyOnRoute() {
     int route[4];
     route[0] = mPrevRoutePoint;
     route[1] = mRoutePoint;
-    route[2] = GameTask::instance_->mScene->mPointConnectList[route[1] - 1].fn_803CD958(last - 1);
+    route[2] = GameTask::instance_->mScene->mPointConnectList[route[1] - 1].GetNextNo(last - 1);
     if (route[2] == 0) {
         route[2] = first;
     }
-    route[3] = GameTask::instance_->mScene->mPointConnectList[route[2] - 1].fn_803CD958(last - 1);
+    route[3] = GameTask::instance_->mScene->mPointConnectList[route[2] - 1].GetNextNo(last - 1);
     if (route[3] == 0) {
         route[3] = first;
     }
@@ -402,7 +402,7 @@ void Em310Gargoyle::DropRider(CharaTask* rider, const atn::Vector3& direction) {
     rider->mInertia = 2.0f;
     rider->mStatus.ResetHpMp();
     rider->mActionMode = 0;
-    rider->fn_8015495C(0, 1, 1, 1);
+    rider->ClearAiAction(0, 1, 1, 1);
     rider->mRotation = atn::Vector3(0.0f, atn::GetRotationFromDirection(direction.GetNormalize()).y, 0.0f);
     rider->Update();
     rider->mAIData.mBattleMode = 1;
@@ -571,7 +571,7 @@ void Em310Gargoyle::UpdateDiveAttack() {
         }
     }
     atn::Vector3 position = mModel.GetNodeMatrix("neck")->GetTranslation();
-    BattleTask::instance_->fn_8010A308(mPrevNeckPosition, position, mCollisionRadius);
+    BattleTask::instance_->PlaySplash(mPrevNeckPosition, position, mCollisionRadius);
     mPrevNeckPosition = position;
 }
 

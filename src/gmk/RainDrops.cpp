@@ -92,7 +92,7 @@ void RainDrops::ParseFile() {
             } else if (strcmp(token, "RAINDROPS") == 0) {
                 mTasks[index] = MapPartsRain::SetTask(this, 8, csv);
                 mTasks[index]->SetTaskPause(1);
-                mTasks[index]->fn_804948D8();
+                mTasks[index]->CreateDrops();
             }
         }
     } while (csv.NextLine());

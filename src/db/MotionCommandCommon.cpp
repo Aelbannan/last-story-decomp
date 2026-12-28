@@ -27,7 +27,7 @@ bool MotionCommandCommon::Query() {
     if (mHandle.IsLoading()) {
         return false;
     }
-    mData = mHandle.fn_80476CE4();
+    mData = mHandle.GetData();
     FreezeTask();
     return true;
 }

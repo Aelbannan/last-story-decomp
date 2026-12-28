@@ -22,8 +22,8 @@ public:
     virtual void applyMatrix();  // slot 0, 0x803639A0
     virtual void refresh();      // slot 1, 0x80363C10
 
-    int fn_8036354C();                                // continues loading; 0 once ready
-    void fn_80363960(const atn::Model* parent);  // finds the node to follow
+    int IsLoading();  // 0x8036354C, name descriptive: continues loading; 0 once ready
+    void SetParent(const atn::Model* parent);  // 0x80363960, name descriptive: finds the node to follow
     void SetUnk3DC_80(int a) { mUnk3DC_80 = a; }     // 0x80339F14, the name is unknown
 
     // Inlined in the loops over CharaTask::mProtectors; the names are unknown.
@@ -31,14 +31,14 @@ public:
     int GetUnk3DC_80() const { return mUnk3DC_80; }
 
 private:
-    void fn_803635E8();  // reads MODEL, COPY_MOTION and MOTION from the file
-    void fn_803637D4();  // reads SCALE, CONSTRAIN_NODE and NODE_EDIT from the file
+    void ParseModel();   // 0x803635E8, name descriptive: reads MODEL, COPY_MOTION and MOTION from the file
+    void ParseNodes();   // 0x803637D4, name descriptive: reads SCALE, CONSTRAIN_NODE and NODE_EDIT from the file
 
 public:
     // The data is public because CharaTask changes the model directly (0x80179AD0).
     atn::Model mModel;               // +0x004
     const atn::Model* mParent;       // +0x3D4
-    int mNodeNo;                     // +0x3D8, CRC of the node name until fn_80363960; -1 if none
+    int mNodeNo;                     // +0x3D8, CRC of the node name until SetParent; -1 if none
     signed int mUnk3DC_80 : 1;       // +0x3DC, last cell of the line
     signed int mCopyMotion : 1;      //         COPY_MOTION: the motion of the parent is copied
     atn::Vector3 mScale;             // +0x3E0

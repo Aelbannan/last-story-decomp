@@ -76,7 +76,7 @@ boost::function<void()> ControlGrapple::GetNextFunc() const {
 
 ControlGrappled::ControlGrappled(CharaTask* owner, CharaTask* a) : ControlBase(owner), mHolder(a), mRestSwingCount(60) {
     mOwner->SetCtrlModeSub(0x7D);
-    mOwner->fn_8016DA4C();
+    mOwner->ClearChant();
     if (mOwner->GetCrouch() != 0) {
         mOwner->SetCrouch(0);
     }
@@ -96,7 +96,7 @@ ControlGrappled::ControlGrappled(CharaTask* owner, CharaTask* a) : ControlBase(o
 int ControlGrappled::Execute() {
     if (mOwner->IsPlayer()) {
         GameUI::Order()->mIsLeverShown = 1;
-        if (mRestSwingCount > 0 && Config::Order()->GetKeyInput().fn_8012476C(0x22)) {
+        if (mRestSwingCount > 0 && Config::Order()->GetKeyInput().IsShaken(0x22)) {
             mRestSwingCount--;
         }
     } else if (rand() % 3 == 0) {

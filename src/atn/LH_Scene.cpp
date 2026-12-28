@@ -14,11 +14,11 @@ void LoadScene::Setup() {
         SetState(3);
         ChunkFile file;
         file.Fix(mBuffer, mBufferSize, ChunkFile::Callback(), 0);
-        fn_804778DC(GetFirstChunk<SceneChunk>(mBuffer));
+        ReadChunk(GetFirstChunk<SceneChunk>(mBuffer));
     }
 }
 
-void LoadScene::fn_804778DC(const SceneChunk* chunk) {
+void LoadScene::ReadChunk(const SceneChunk* chunk) {
     mCameras.Create(chunk->mCameraNum);
     for (int i = 0; i < chunk->mCameraNum; i++) {
         const CameraChunk* cameraChunk = chunk->mCameras[i];
@@ -70,27 +70,27 @@ void LH_Scene::LoadRequest(const char* name) {
     mCore = Loader::sInstance->Request<LoadScene>(name, 1);
 }
 
-Light* LH_Scene::fn_80477FA4() const {
+Light* LH_Scene::GetLights() const {
     return mCore != 0 ? &((LoadScene*)mCore)->mLights[0] : 0;
 }
 
-Camera* LH_Scene::fn_80477FC0() const {
+Camera* LH_Scene::GetCameras() const {
     return mCore != 0 ? &((LoadScene*)mCore)->mCameras[0] : 0;
 }
 
-int LH_Scene::fn_80477FDC() const {
+int LH_Scene::GetLightNum() const {
     return mCore != 0 ? ((LoadScene*)mCore)->mLights.size() : 0;
 }
 
-int LH_Scene::fn_80477FF8() const {
+int LH_Scene::GetCameraNum() const {
     return mCore != 0 ? ((LoadScene*)mCore)->mCameras.size() : 0;
 }
 
-int LH_Scene::fn_80478014() const {
+int LH_Scene::GetAmbientLightNum() const {
     return mCore != 0 ? GetFirstChunk<SceneChunk>(mCore->mBuffer)->mAmbientLightNum : 0;
 }
 
-AmbientLightChunk** LH_Scene::fn_80478034() const {
+AmbientLightChunk** LH_Scene::GetAmbientLights() const {
     return mCore != 0 ? GetFirstChunk<SceneChunk>(mCore->mBuffer)->mAmbientLights : 0;
 }
 

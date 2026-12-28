@@ -213,7 +213,7 @@ void Actor::SetMapChara(Sequence* owner, int type, int no) {
         } else {
             chara = Manager::GetInstance()->CreateChara(type, charaId, atn::constant::VEC3_ZERO, 0.0f);
             if (chara != 0) {
-                chara->fn_8000DCFC(no);
+                chara->SetScriptID(no);
             }
         }
     }
@@ -558,9 +558,9 @@ void Actor::SaveState() {
         mCharaPuppeteer->GetObject()->SetBodyVisible(1);
         mCharaPuppeteer->GetObject()->mColliCapsule.SetFlags(1);
         mCharaPuppeteer->GetObject()->mStatus.mBaseParam.ClearFlag(1);
-        mCharaPuppeteer->GetObject()->fn_801446F0();
+        mCharaPuppeteer->GetObject()->StopMove();
         mCharaPuppeteer->GetObject()->mSightControl.ClearTarget(0.3f);
-        mCharaPuppeteer->GetObject()->mFaceControl.fn_8011EDE0(0);
+        mCharaPuppeteer->GetObject()->mFaceControl.EndMotion(0);
         if (mCharaPuppeteer->GetObject()->GetInWater()) {
             mCharaPuppeteer->GetObject()->mInWater = 0;
         }
@@ -585,11 +585,11 @@ void Actor::SaveState() {
         }
         mCharaPuppeteer->GetObject()->EndAttractHate(0);
         if (mCharaPuppeteer->GetObject()->mCannonball != 0) {
-            mCharaPuppeteer->GetObject()->fn_801750FC();
+            mCharaPuppeteer->GetObject()->ReleaseCannonball();
         }
         CharaTask* chara = mCharaPuppeteer->GetObject();
         if (chara->mSeatChara != 0) {
-            chara->fn_8017AC44(0);
+            chara->LeaveSeat(0);
             chara->mSeatChara->Deactivate();
         }
         mReturnMotionNo = -1;
@@ -643,7 +643,7 @@ void Actor::RestoreState() {
         mCharaPuppeteer->GetObject()->mMotionCommand.mEnabled = GetSavedMotionEffect() == 1;
         if (mSavedCtrlMode == 6) {
             mCharaPuppeteer->GetObject()->SetControlMode(mSavedCtrlMode);
-            mCharaPuppeteer->GetObject()->fn_8016EB48(1, 1, 1);
+            mCharaPuppeteer->GetObject()->ResetControl(1, 1, 1);
         } else {
             mCharaPuppeteer->GetObject()->SetControlMode(mSavedCtrlMode);
         }
@@ -662,9 +662,9 @@ void Actor::RestoreState() {
         }
         model->ClearMotion(4, 0.0f);
         model->ClearMotion(3, 0.0f);
-        mCharaPuppeteer->GetObject()->mFaceControl.fn_8011EDE0(1);
+        mCharaPuppeteer->GetObject()->mFaceControl.EndMotion(1);
         model->SetNodeVariations(mSavedState.mNodeVars);
-        mCharaPuppeteer->GetObject()->fn_80176DFC(0, 0, 0);
+        mCharaPuppeteer->GetObject()->SetMotionMoveFlags(0, 0, 0);
         for (int i = MOTION_EVENT_FIRST; i <= MOTION_EVENT_LAST; i++) {
             model->ReleaseMotion(i);
         }
@@ -685,7 +685,7 @@ void Actor::RestoreState() {
             mCharaPuppeteer->GetObject()->mRotation = mSavedState.mRotation;
             mCharaPuppeteer->GetObject()->CalcBaseMatrix();
             mCharaPuppeteer->GetObject()->GetModel()->CalcMatrixStack(0);
-            mCharaPuppeteer->GetObject()->fn_80148B38(0.0f);
+            mCharaPuppeteer->GetObject()->UpdateEquipModels(0.0f);
         }
         mCharaPuppeteer->GetObject()->mSkipBlend = 1;
         int i;
@@ -1041,7 +1041,7 @@ void Actor::EndMotion(int part, int motionNo, int blend) {
 
 void Actor::SetRefMatrix(int a) {
     if (mState == 7 || mState == 1) {
-        mCharaPuppeteer->GetObject()->fn_80176DFC(a, a, 0);
+        mCharaPuppeteer->GetObject()->SetMotionMoveFlags(a, a, 0);
     }
 }
 
@@ -1280,13 +1280,13 @@ void Actor::LookAtNode(const Actor* target, unsigned int nodeId, const atn::Vect
 
 void Actor::SetHeadingRotation(const atn::Vector3& rotation, float speed) {
     if (mState == 7 || mState == 1) {
-        mCharaPuppeteer->GetObject()->mSightControl.fn_80129954(rotation, speed);
+        mCharaPuppeteer->GetObject()->mSightControl.SetTargetRotation(rotation, speed);
     }
 }
 
 void Actor::SetHeadingPosition(const atn::Vector3& position, float speed) {
     if (mState == 7 || mState == 1) {
-        mCharaPuppeteer->GetObject()->mSightControl.fn_80129930(position, speed);
+        mCharaPuppeteer->GetObject()->mSightControl.SetTargetPosition(position, speed);
     }
 }
 
@@ -1384,7 +1384,7 @@ void Actor::LookAt(const Actor* target, unsigned int nodeId, const atn::Vector3&
 
 void Actor::SetEyesRotation(const atn::Vector3& rotation, float speed) {
     if (mState == 7 || mState == 1) {
-        mCharaPuppeteer->GetObject()->mSightControl.fn_8012ABD0(rotation, speed);
+        mCharaPuppeteer->GetObject()->mSightControl.SetEyeRotation(rotation, speed);
     }
 }
 
@@ -1396,7 +1396,7 @@ void Actor::SetEyesPosition(const atn::Vector3& position, float speed) {
 
 void Actor::SetEyesNode(const atn::Matrix3x4* matrix, const atn::Vector3& offset, float speed) {
     if (mState == 7 || mState == 1) {
-        mCharaPuppeteer->GetObject()->mSightControl.fn_8012AC18(matrix, offset, speed);
+        mCharaPuppeteer->GetObject()->mSightControl.SetEyeNode(matrix, offset, speed);
     }
 }
 

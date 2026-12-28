@@ -19,13 +19,13 @@ public:
     int GetMotionNo() const { return mMotionNo; }
     bool IsEnabled() const { return mEnabled; }  // inlined in 0x8000F1EC
     int IsLoading();                     // 0x801210C4
-    void fn_80121114(CharaTask* owner);  // 0x80121114, stores mOwner
-    void fn_8012111C();                  // 0x8012111C, runs the commands of the current frame
-    void fn_80121E14(int atOnce);        // 0x80121E14, stops the looped effect and the sound
+    void SetOwner(CharaTask* owner);     // 0x80121114, name descriptive, stores mOwner
+    void Update();                       // 0x8012111C, name descriptive, runs the commands of the current frame
+    void StopLoop(int atOnce);           // 0x80121E14, name descriptive, stops the looped effect and the sound
 
 private:
-    // 0x8012133C: result 1 if something was played; found is set if the file has commands for the motion.
-    int fn_8012133C(const atn::MotionCommandData* data, int* found);
+    // 0x8012133C, name descriptive: result 1 if something was played; found is set if the file has commands for the motion.
+    int ExecCommands(const atn::MotionCommandData* data, int* found);
 
 public:
     CharaTask* mOwner;                  // +0x00, owner of the commands

@@ -132,7 +132,7 @@ void D2AMpMenuResult::SetState(int state) {
                 if (GameTask::instance_ != 0 && gManager2->GetMyPlayerInfo() != 0 &&
                     gManager2->GetMyPlayerInfo()->mChara != 0) {
                     CharaTask* chara = gManager2->GetMyPlayerInfo()->mChara;
-                    chara->fn_804D63AC(1);
+                    chara->SetControlLock(1);
                     chara->SetTaskPause(1);
                     GameTask::instance_->StartMpResultCamera(chara);
                     mPosing = 1;
@@ -285,7 +285,7 @@ void D2AMpMenuResult::UpdateItem() {
 void D2AMpMenuResult::LoopExecute() {
     if (mPosing != 0 && GameTask::instance_ != 0 && GameTask::instance_->GetState() != 10) {
         CharaTask* chara = gManager2->GetMyPlayerInfo()->mChara;
-        chara->fn_804D63AC(0);
+        chara->SetControlLock(0);
         chara->SetTaskPause(0);
         mPosing = 0;
     }
@@ -487,7 +487,7 @@ void D2AMpMenuResult::SetOwnResult() {
                 } else {
                     exp = console.mExp + gain;
                 }
-                int max = gManager2->mRankMarkTable.fn_80507768(exp);
+                int max = gManager2->mRankMarkTable.LimitPoint(exp);
                 if (exp > max) {
                     int over = exp - max;
                     exp = max;
@@ -561,7 +561,7 @@ void D2AMpMenuResult::SetRanking() {
             } else {
                 exp = console.mExp + gain;
             }
-            int max = gManager2->mRankMarkTable.fn_80507768(exp);
+            int max = gManager2->mRankMarkTable.LimitPoint(exp);
             if (exp > max) {
                 int over = exp - max;
                 exp = max;

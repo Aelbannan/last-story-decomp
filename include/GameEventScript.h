@@ -280,7 +280,7 @@ public:
     void WriteFlagLog(int isGlobal, int index, int oldValue, int newValue);
     bool CancelPointMove(const CharaTask* chara);  // 0x803ABFD4, name descriptive: removes it from mPointMoves, false if it is not there
     // Numbers of places and characters near the player that the camera can look at.
-    int fn_803AC088();
+    int CountLookTargets();  // 0x803AC088, name descriptive
     int fn_803AC230();
     // Does the camera point at the character. The line it looks along is stored if the pointer is not null.
     // 0x803AC3D8, name descriptive

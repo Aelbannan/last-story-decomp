@@ -12,9 +12,9 @@ namespace atn {
 // Member names without a source in their comment are descriptive.
 class MotionBuffer {
 public:
-    MotionBuffer() { fn_800A08E0(); }  // 0x8008A4B0
+    MotionBuffer() { Clear(); }  // 0x8008A4B0
 
-    void fn_800A08E0();  // 0x800A08E0
+    void Clear();  // 0x800A08E0, name descriptive
 
     unsigned int mFlags;   // +0x00
     Vector3 mTranslation;  // +0x04

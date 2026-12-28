@@ -239,9 +239,9 @@ void Em202MothersSpider::LoopExecute() {
             mCaughtCharas[i]->mStatus.mBaseParam.mHPRecovery -= mDamageRate;
         }
     }
-    fn_8014C540();
+    UpdateStatus();
     Update();
-    fn_80279280();
+    UpdateThreads();
     mActionTimer++;
     if (mUnk14E0 > 0) {
         mUnk14E0--;
@@ -253,7 +253,7 @@ void Em202MothersSpider::LoopExecute() {
     mColliCapsule.Set(start, end, mCollisionRadius);
     mUnk1500++;
     if (mUnk1500 > 10 && (mActionMode == 6 || mActionMode == 16)) {
-        fn_80277BC0();
+        PlayLegHits();
         mUnk1500 = 0;
     }
     SpecialEnemyBase::DamageGimmicks(mPosition, GetFront(), 1000, 1.2f * mCollisionRadius, PI);
@@ -266,7 +266,7 @@ void Em202MothersSpider::LoopExecute() {
 }
 
 void Em202MothersSpider::Damaged(AttackInfo& info, int a) {
-    if (fn_8021A888(info.mSkill) && info.mAttacker->mType == 3 && !fn_80277B84(info.mAttacker) &&
+    if (IsAttackMagic(info.mSkill) && info.mAttacker->mType == 3 && !IsCaught(info.mAttacker) &&
         info.mSkill->mAttributes[4] > 0.0f) {
         info.mResult.mAmount = 0;
         info.mHitEffectType = info.mSkill->mHitEffectType;
@@ -274,7 +274,7 @@ void Em202MothersSpider::Damaged(AttackInfo& info, int a) {
         info.mIsPopupShown = 0;
         return;
     }
-    if (!mStatus.fn_80267B30() && mActionMode != 17) {
+    if (!mStatus.IsDefenseDown() && mActionMode != 17) {
         if (mActionMode != 6) {
             info.mForce = atn::constant::VEC3_ZERO;
         }
@@ -344,7 +344,7 @@ void Em202MothersSpider::DamagedSub(AttackInfo& info) {
 
 int Em202MothersSpider::GetMagicGuardType(CharaTask* attacker, const db::Skill* skill, const atn::Vector3& position,
                                           const atn::Vector3& direction) const {
-    if (fn_8021A888(skill) && attacker->mType == 3 && !fn_80277B84(attacker) && skill->mAttributes[4] > 0.0f) {
+    if (IsAttackMagic(skill) && attacker->mType == 3 && !IsCaught(attacker) && skill->mAttributes[4] > 0.0f) {
         return 3;
     }
     return 0;
@@ -395,7 +395,7 @@ void Em202MothersSpider::UpdateMove() {
         }
         fn_801426A4(distance, rotation, mMoveSpeed * rate);
     } else if (mCtrlMode == 6) {
-        fn_8013A258();
+        UpdateProgramControl();
     } else {
         fn_8013CB68(distance, rotation, mMoveSpeed * rate, 0);
     }
@@ -463,10 +463,10 @@ void Em202MothersSpider::UpdateSwallow() {
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
         mUnk14E0 = 450;
         mCaughtCharas.push_back(mCaughtChara);
-        mCaughtChara->fn_8016EB48(0, 0, 0);
+        mCaughtChara->ResetControl(0, 0, 0);
         mCaughtChara->mUnk12AA_02 = 1;
         mCaughtChara->SetAttachMatrix(&mUnk196C);
-        mCaughtChara->fn_8015495C(0, 1, 1, 1);
+        mCaughtChara->ClearAiAction(0, 1, 1, 1);
         mCaughtChara = 0;
         EndAllThreads();
         StartIdle();
@@ -569,7 +569,7 @@ void Em202MothersSpider::UpdateSpitOut() {
                         mCaughtCharas[i]->SetAttachMatrix(0);
                         mCaughtCharas[i]->SetPosition(position);
                         mCaughtCharas[i]->mStatus.SetConditionChange(0x8000, 300, 0, 0, 0, 0, 1);
-                        mCaughtCharas[i]->fn_8016EB48(0, 0, 0);
+                        mCaughtCharas[i]->ResetControl(0, 0, 0);
                         mCaughtCharas[i]->StartKnockdown(direction * 25.0f, -1, 0);
                         SetSpitOutFlag(mCaughtCharas[i]);
                     }
@@ -602,7 +602,7 @@ const gs::WarpPoint* Em202MothersSpider::FindThreadPoint() {
 CharaTask* Em202MothersSpider::FindThreadTarget() {
     CharaTask* target = mTarget;
     for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
-        if (fn_8027851C(player)) {
+        if (CanSeeChara(player)) {
             if (target == 0 || rand() % 100 < 70) {
                 target = player;
             }

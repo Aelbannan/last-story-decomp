@@ -71,7 +71,7 @@ private:
     void SetCursorToEntry(const Entry& entry, int& cursor, int& scroll);  // 0x80597168, name descriptive: finds it after sorting
     void DrawItemList(int showItems);  // 0x8059726C, name descriptive: draws the list
     void DrawDetails(Entry* entry);  // 0x80597558, name descriptive: draws the details
-    void fn_80598534(Layout* layout, const db::Item* item, int price, int needNum, int num, int isKnown);  // 0x80598534
+    void SetItemTexts(Layout* layout, const db::Item* item, int price, int needNum, int num, int isKnown);  // 0x80598534, name descriptive
 
     // Inlined in 0x8058BE7C.
     void ChangeProtector(int playerType, const EquipParam* armor, int number);

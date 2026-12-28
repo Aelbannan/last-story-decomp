@@ -19,7 +19,7 @@
 
 namespace MP {
 
-void ItemTable::fn_805061CC(const char* data, unsigned int size) {
+void ItemTable::Parse(const char* data, unsigned int size) {
     atn::Csv csv(data, size);
     while (csv.NextLine()) {
         const char* cell = csv.GetNextCell();
@@ -89,7 +89,7 @@ void ItemTable::fn_805061CC(const char* data, unsigned int size) {
     }
 }
 
-const ItemTable::Group* ItemTable::fn_80506530(int no) const {
+const ItemTable::Group* ItemTable::GetGroup(int no) const {
     return Find(no);
 }
 
@@ -105,7 +105,7 @@ static inline int GetItemNum(const GameSaveData* save, int id, int levels) {
 }
 
 // Items of a group in random order.
-static int fn_80506C14(atn::static_vector<int, 16>& order, const ItemTable::Group* group);
+static int ShuffleItems(atn::static_vector<int, 16>& order, const ItemTable::Group* group);  // 0x80506C14, name descriptive
 
 // Number of items of a group that have never been won. Inlined in 0x80506560, the name is descriptive.
 static inline int CountMissing(const GameSaveData* save, const ItemTable::Group* other) {
@@ -122,14 +122,14 @@ static inline int CountMissing(const GameSaveData* save, const ItemTable::Group*
     return missing;
 }
 
-int ItemTable::fn_80506560(int mode, int index, int rank) const {
+int ItemTable::ChooseItem(int mode, int index, int rank) const {
     const GameSaveData* save = gManager2->mSaveLoad->GetSaveData();
     if (mode == 0 || mode == 1) {
         int no = 0;
         const Group* group = Find(mPvp[rank][no]);
         while (group != 0) {
             atn::static_vector<int, 16> order;
-            fn_80506C14(order, group);
+            ShuffleItems(order, group);
             for (unsigned int i = 0; i < order.size(); i++) {
                 if (save != 0) {
                     int num = GetItemNum(save, order[i], 4);
@@ -160,7 +160,7 @@ int ItemTable::fn_80506560(int mode, int index, int rank) const {
         const Group* group = Find(mRaid[index][no]);
         while (group != 0) {
             atn::static_vector<int, 16> order;
-            fn_80506C14(order, group);
+            ShuffleItems(order, group);
             for (unsigned int i = 0; i < order.size(); i++) {
                 if (save != 0) {
                     int num = GetItemNum(save, order[i], 4);
@@ -216,7 +216,7 @@ int ItemTable::fn_80506560(int mode, int index, int rank) const {
     return 0;
 }
 
-static int fn_80506C14(atn::static_vector<int, 16>& order, const ItemTable::Group* group) {
+static int ShuffleItems(atn::static_vector<int, 16>& order, const ItemTable::Group* group) {
     atn::static_vector<int, 16> items;
     for (int i = 0; i < 32; i++) {
         if (group->mItemIds[i] <= 0) {
@@ -241,7 +241,7 @@ static int fn_80506C14(atn::static_vector<int, 16>& order, const ItemTable::Grou
     return 1;
 }
 
-void PlayMessageTable::fn_80506D98(const char* data, unsigned int size) {
+void PlayMessageTable::Parse(const char* data, unsigned int size) {
     atn::CsvU csv((const wchar_t*)data, size / sizeof(wchar_t));
 
     int length = 0;
@@ -290,7 +290,7 @@ void PlayMessageTable::fn_80506D98(const char* data, unsigned int size) {
     }
 }
 
-void RankMarkTable::fn_80507314(const char* data, unsigned int size) {
+void RankMarkTable::Parse(const char* data, unsigned int size) {
     atn::Csv csv(data, size);
     while (csv.NextLine()) {
         const char* cell = csv.GetNextCell();
@@ -368,14 +368,14 @@ const RankMarkTable::Rank* RankMarkTable::fn_80507614(int point) const {
     return rank;
 }
 
-int RankMarkTable::fn_80507658(int before, int after) const {
+int RankMarkTable::IsRankChanged(int before, int after) const {
     const Rank* rankBefore = FindRankByPoint(before);
     const Rank* rankAfter = FindRankByPoint(after);
     return rankBefore != 0 && rankAfter != 0 && rankBefore != rankAfter;
 }
 
 
-int RankMarkTable::fn_805076FC(int mode, int index, int place) const {
+int RankMarkTable::GetPoint(int mode, int index, int place) const {
     int column = MIN(MAX(place, 0), 2);
     if (mode == 0 || mode == 1) {
         return mPoints[0][column];
@@ -386,7 +386,7 @@ int RankMarkTable::fn_805076FC(int mode, int index, int place) const {
     return 0;
 }
 
-int RankMarkTable::fn_80507768(int point) const {
+int RankMarkTable::LimitPoint(int point) const {
     return MIN(MAX(point, 0), 99999);
 }
 

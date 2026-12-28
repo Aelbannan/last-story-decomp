@@ -61,14 +61,14 @@ void ModelInstanceEntry::UpdateInstances() {
             delete *it;
             *it = 0;
         } else if (*it != 0) {
-            if (!(*it)->fn_8009FFCC() && (*it)->mModel.mHasMaterialAnimation) {
+            if (!(*it)->IsLoading() && (*it)->mModel.mHasMaterialAnimation) {
                 (*it)->mModel.UpdateMaterialAnimations();
             }
         }
     }
 }
 
-int ModelInstanceEntry::fn_8009FFCC() {
+int ModelInstanceEntry::IsLoading() {
     if (mIsProcessed == 0) {
         if (mHandle.IsLoading()) {
             return 1;

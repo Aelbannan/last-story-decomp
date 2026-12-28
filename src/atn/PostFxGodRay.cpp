@@ -20,7 +20,7 @@ static void StretchTexture(GXTexObj* source, unsigned char* destination, int wid
                            float y, float offsetX, float offsetY, float scale) {  // 0x800AE568, name descriptive
     static Texture sRadial;
     if (!sRadial.IsValid()) {
-        sRadial.fn_800D594C("common/radial.texture");
+        sRadial.LoadRequestWait("common/radial.texture");
     }
     GXInvalidateTexAll();
     float texelWidth = 1.0f / width;

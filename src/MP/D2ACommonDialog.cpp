@@ -61,14 +61,14 @@ bool D2ACommonDialog::IsAnswered() const {
     return mState == 2 || mState == 4 || mState == 5;
 }
 
-bool D2ACommonDialog::fn_804AC79C() const {
+bool D2ACommonDialog::IsYesAnswered() const {
     if (mLayouts[5]->GetTimer() != 0.0f || mLayouts[3]->GetTimer() != 0.0f || mLayouts[4]->GetTimer() != 0.0f) {
         return false;
     }
     return mState == 4;
 }
 
-bool D2ACommonDialog::fn_804AC7EC() const {
+bool D2ACommonDialog::IsNoAnswered() const {
     if (mLayouts[5]->GetTimer() != 0.0f || mLayouts[3]->GetTimer() != 0.0f || mLayouts[4]->GetTimer() != 0.0f) {
         return false;
     }
@@ -125,7 +125,7 @@ void D2ACommonDialog::Close() {
     mState = 0;
 }
 
-void D2ACommonDialog::fn_804ACD10() {
+void D2ACommonDialog::ShowLayouts() {
     if (mState == 1 || mState == 2) {
         if (mType == 0) {
             mLayouts[0]->ClearFlag4();
@@ -144,7 +144,7 @@ void D2ACommonDialog::fn_804ACD10() {
     }
 }
 
-void D2ACommonDialog::fn_804ACDBC() {
+void D2ACommonDialog::HideLayouts() {
     if (mState == 1 || mState == 2) {
         if (mType == 0) {
             mLayouts[0]->SetFlag4();
@@ -218,7 +218,7 @@ void D2ACommonDialog::SetText(const wchar_t* text) {
     }
 }
 
-void D2ACommonDialog::fn_804AD738() {
+void D2ACommonDialog::Cancel() {
     if (mState != 1 && mState != 3) {
         return;
     }

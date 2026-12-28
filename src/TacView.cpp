@@ -57,7 +57,7 @@ static inline bool CanUseMagic(const CharaTask* chara) {
 }
 
 // Sector of 45 degrees that a direction points into, 0 to 7.
-int fn_805A6D24(const atn::Vector3 direction) {
+int GetDirectionSector(const atn::Vector3 direction) {  // 0x805A6D24, name descriptive
     atn::Vector3 rotation = atn::GetRotationFromDirection(direction);
     float angle = atn::NormalizeAngle(rotation.y);
     float step = (float)M_PI / 8.0f;
@@ -197,11 +197,11 @@ inline void TacView::CancelCommand(BattleCharaTask* chara) {
         if (mCommands.back().mDirection >= 0) {
             AIManager::Instance()->RemoveTarget(chara, 0);
             chara->mNextAction.mCommand = 0;
-            fn_805ADF54(chara);
+            RemoveActiveCommands(chara);
             if (mCommands.back().mLastSkillTarget != 0 || mCommands.back().mLastSkill != 0) {
                 chara->ChangeChantSkill(mCommands.back().mLastSkill, mCommands.back().mLastSkillTarget);
             }
-            chara->fn_8017ABD4(mCommands.back().mLastMotion);
+            chara->SetAiTargetParam(mCommands.back().mLastMotion);
             if (mCommands.back().mLastAiTarget.mType != 4) {
                 AIManager::Instance()->AddTarget(mCommands.back().mLastAiTarget);
             }
@@ -325,7 +325,7 @@ void TacView::LoopExecute() {
             }
             float offset = 0.0f;
             if (GameUI::instance_ != 0) {
-                offset = 60.0f * GameUI::instance_->fn_803E4A48();
+                offset = 60.0f * GameUI::instance_->GetInfoBarRate();
             }
             gMenuCommonTask->AddButtonHint(10, atn::Vector3(0.0f, -offset, 0.0f), 0);
             gMenuCommonTask->AddButtonHint(11, atn::Vector3(0.0f, -offset, 0.0f), 0);
@@ -362,7 +362,7 @@ void TacView::LoopExecute() {
         }
         float offset = 0.0f;
         if (GameUI::instance_ != 0) {
-            offset = 60.0f * GameUI::instance_->fn_803E4A48();
+            offset = 60.0f * GameUI::instance_->GetInfoBarRate();
         }
         if (mTarget.mChara == 0) {
             gMenuCommonTask->AddButtonHint(9, atn::Vector3(0.0f, -offset, 0.0f), 0);
@@ -461,13 +461,13 @@ void TacView::LoopExecute() {
             mCloseFrame = 20;
             PlayTacViewSe(3, 1.0f);
             mUnk1594++;
-            fn_805ADDD8(0);
+            UpdateActiveCommands(0);
             int hasCommand = 0;
             for (unsigned int i = 0; i < mCommands.size(); i++) {
                 UnkF0& command = mCommands[i];
                 if (command.mChara != 0 && command.mDirection >= 0) {
                     hasCommand = 1;
-                    if (command.mKinds[command.mDirection] == 8 && command.mChara->fn_800EE794(0) && command.mChara->IsUnkE()) {
+                    if (command.mKinds[command.mDirection] == 8 && command.mChara->MoveToMagicCircle(0) && command.mChara->IsUnkE()) {
                         command.mChara->ResetToDropDown();
                     }
                     if (command.mChara->IsUnkE() && command.mChara->mNextAction.mCommand != 0) {
@@ -527,7 +527,7 @@ void TacView::SetCommand(BattleCharaTask* chara, int direction) {
     if (skill != 0) {
         if (skill->mEffect.mTargetType == 0) {
             mCommand.mTarget = chara;
-        } else if (IsSkillType0(skill) || fn_8021A888(skill)) {
+        } else if (IsSkillType0(skill) || IsAttackMagic(skill)) {
             mCommand.mTarget = chara->mAIData.mTarget;
         } else {
             mCommand.mTarget = chara;
@@ -537,11 +537,11 @@ void TacView::SetCommand(BattleCharaTask* chara, int direction) {
         mCommand.mLastSkillTarget = chara->mSkillTarget;
         mCommand.mLastSkill = chara->mSkill;
     }
-    mCommand.mLastMotion = chara->fn_8017AC08();
+    mCommand.mLastMotion = chara->GetAiTargetParamNo();
     if (AIManager::Instance() != 0 && AIManager::Instance()->FindTarget(chara, 0) != 0) {
         mCommand.mLastAiTarget = *AIManager::Instance()->FindTarget(chara, 0);
     } else {
-        mCommand.mLastAiTarget.fn_8003E918();
+        mCommand.mLastAiTarget.Clear();
     }
     mCommand.mUnk94 = 1;
 
@@ -572,7 +572,7 @@ void TacView::SetCommand(BattleCharaTask* chara, int direction) {
                     }
                     AddCommand(owner, skill);
                     if (GameUI::instance_ != 0) {
-                        GameUI::instance_->fn_803E5C60(owner);
+                        GameUI::instance_->StartRestChantTime(owner);
                     }
                 }
                 break;
@@ -588,7 +588,7 @@ void TacView::SetCommand(BattleCharaTask* chara, int direction) {
                 }
                 AddCommand(owner, skill);
                 if (GameUI::instance_ != 0) {
-                    GameUI::instance_->fn_803E5C60(owner);
+                    GameUI::instance_->StartRestChantTime(owner);
                 }
                 break;
             case 6:
@@ -602,7 +602,7 @@ void TacView::SetCommand(BattleCharaTask* chara, int direction) {
                     }
                     AddCommand(owner, skill);
                     if (GameUI::instance_ != 0) {
-                        GameUI::instance_->fn_803E5C60(owner);
+                        GameUI::instance_->StartRestChantTime(owner);
                     }
                 }
                 break;
@@ -685,7 +685,7 @@ void TacView::SetCommand(BattleCharaTask* chara, int direction) {
         area.mRadius = skill->mEffect.mRadius;
         area.mUnk14 = true;
         mArea = area;
-    } else if (fn_8021A888(skill) || skill->mId == 6024 || skill->mId == 6033) {
+    } else if (IsAttackMagic(skill) || skill->mId == 6024 || skill->mId == 6033) {
         if (chara->mType != 2) {
             int enemyNum = 0;
             for (EnemyTask* enemy = EnemyManager::instance_ != 0 ? EnemyManager::instance_->GetCharaTop() : 0; enemy != 0;
@@ -713,72 +713,72 @@ void TacView::StartCommandMotion(CharaTask* chara, int kind) {
         case 9:
         case 10:
             if (kind == 3 || kind == 4 || kind == 5) {
-                chara->fn_8017ABD4(9104);
+                chara->SetAiTargetParam(9104);
             } else if (kind == 9) {
-                chara->fn_8017ABD4(rand() % 2 == 0 ? 10213 : 10214);
+                chara->SetAiTargetParam(rand() % 2 == 0 ? 10213 : 10214);
             } else if (chara->mUnk12AA_02) {
-                chara->fn_8017ABD4(10217);
+                chara->SetAiTargetParam(10217);
             } else {
-                chara->fn_8017ABD4(9103);
+                chara->SetAiTargetParam(9103);
             }
             break;
         case 2:
         case 3:
             if (kind == 4) {
-                chara->fn_8017ABD4(9106);
+                chara->SetAiTargetParam(9106);
             } else if (kind == 9) {
-                chara->fn_8017ABD4(rand() % 2 == 0 ? 10213 : 10214);
+                chara->SetAiTargetParam(rand() % 2 == 0 ? 10213 : 10214);
             } else {
-                chara->fn_8017ABD4(9101);
+                chara->SetAiTargetParam(9101);
             }
             break;
         case 4:
             if (kind == 3 || kind == 4) {
-                chara->fn_8017ABD4(9104);
+                chara->SetAiTargetParam(9104);
             } else if (kind == 9) {
-                chara->fn_8017ABD4(rand() % 2 == 0 ? 10213 : 10214);
+                chara->SetAiTargetParam(rand() % 2 == 0 ? 10213 : 10214);
             } else if (chara->mUnk12AA_02) {
-                chara->fn_8017ABD4(10217);
+                chara->SetAiTargetParam(10217);
             } else {
-                chara->fn_8017ABD4(9103);
+                chara->SetAiTargetParam(9103);
             }
             break;
         case 6:
             if (kind == 4) {
-                chara->fn_8017ABD4(9001);
+                chara->SetAiTargetParam(9001);
             } else if (kind == 9) {
-                chara->fn_8017ABD4(rand() % 2 == 0 ? 10213 : 10214);
+                chara->SetAiTargetParam(rand() % 2 == 0 ? 10213 : 10214);
             } else if (chara->mUnk12AA_02) {
-                chara->fn_8017ABD4(10217);
+                chara->SetAiTargetParam(10217);
             } else {
-                chara->fn_8017ABD4(9103);
+                chara->SetAiTargetParam(9103);
             }
             break;
         case 11:
             if (kind == 9) {
-                chara->fn_8017ABD4(rand() % 2 == 0 ? 10213 : 10214);
+                chara->SetAiTargetParam(rand() % 2 == 0 ? 10213 : 10214);
             } else {
-                chara->fn_8017ABD4(9101);
+                chara->SetAiTargetParam(9101);
             }
             break;
         case 14:
             if (kind == 9) {
-                chara->fn_8017ABD4(rand() % 2 == 0 ? 10213 : 10214);
+                chara->SetAiTargetParam(rand() % 2 == 0 ? 10213 : 10214);
             } else if (kind == 11) {
-                chara->fn_8017ABD4(9102);
+                chara->SetAiTargetParam(9102);
                 chara->ChangeArms(0, 0, 0);
             } else if (kind == 10) {
-                chara->fn_8017ABD4(9101);
+                chara->SetAiTargetParam(9101);
                 chara->ChangeArms(1, 0, 0);
             }
             break;
         default:
             if (chara->mParam->mJob == 4) {
                 if (kind == 11) {
-                    chara->fn_8017ABD4(9102);
+                    chara->SetAiTargetParam(9102);
                     chara->ChangeArms(0, 0, 0);
                 } else if (kind == 10) {
-                    chara->fn_8017ABD4(9101);
+                    chara->SetAiTargetParam(9101);
                     chara->ChangeArms(1, 0, 0);
                 }
             }
@@ -788,7 +788,7 @@ void TacView::StartCommandMotion(CharaTask* chara, int kind) {
 }
 
 int TacView::GetMotionDirection(const BattleCharaTask* chara) const {
-    int motion = chara->fn_8017AC08();
+    int motion = chara->GetAiTargetParamNo();
     switch (db::GetPlayerTypeFromCharaId(chara->mCharaId)) {
         case 1:
         case 5:
@@ -864,7 +864,7 @@ void TacView::Open() {
         player->mStatus.SetPlayerSkills();
     }
     SelectTarget(mCharaIndex);
-    fn_805ADDD8(0);
+    UpdateActiveCommands(0);
     if (GameTask::instance_ != 0) {
         GameTask::instance_->SetGlobalFlagOnce(187);
         GameTask::instance_->SetGlobalFlagOnce(188);
@@ -899,7 +899,7 @@ int TacView::fn_805AA828() {
     return 0;
 }
 
-void TacView::fn_805AA830(atn::Vector3& position) {
+void TacView::MoveToLastCameraPosition(atn::Vector3& position) {
     atn::Vector3 move = mLastCameraPosition - position;
     move.y = 0.0f;
     if (move.GetSquareLength() > 4.0f) {
@@ -1004,7 +1004,7 @@ void TacView::SelectTarget(const atn::Vector3& position, const atn::Vector3& mov
                 direction.Normalize();
             }
             direction.Transform(atn::RotMatrixY(-GameTask::instance_->mCamera.mBirdViewRotationY));
-            int sector = fn_805A6D24(direction);
+            int sector = GetDirectionSector(direction);
             if (sector == 8) {
                 return;
             }
@@ -1028,7 +1028,7 @@ void TacView::SelectTarget(const atn::Vector3& position, const atn::Vector3& mov
                     if (length > 0.0f) {
                         offset.Normalize();
                     }
-                    int no = fn_805A6D24(offset);
+                    int no = GetDirectionSector(offset);
                     if (no != 8 && length < lengths[no]) {
                         targets[no] = &target;
                         lengths[no] = length;
@@ -1066,7 +1066,7 @@ void TacView::SelectTarget(const atn::Vector3& position, const atn::Vector3& mov
 }
 
 // Adds a player that exists and is not the leader.
-static void fn_805AB1DC(atn::SimpleVector<BattleCharaTask*>& list, BattleCharaTask* chara) {
+static void AddMember(atn::SimpleVector<BattleCharaTask*>& list, BattleCharaTask* chara) {  // 0x805AB1DC, name descriptive
     if (chara != 0 && chara->mType != 0) {
         list.push_back(chara);
     }
@@ -1082,17 +1082,17 @@ void TacView::ListTargets(int mode) {
         atn::SimpleVector<BattleCharaTask*> list;
         if (PlayerManager::Order() != 0) {
             list.push_back(leader);
-            fn_805AB1DC(list, PlayerManager::Order()->GetPlayerByType(0));
-            fn_805AB1DC(list, PlayerManager::Order()->GetPlayerByType(2));
-            fn_805AB1DC(list, PlayerManager::Order()->GetPlayerByType(3));
-            fn_805AB1DC(list, PlayerManager::Order()->GetPlayerByType(6));
-            fn_805AB1DC(list, PlayerManager::Order()->GetPlayerByType(1));
-            fn_805AB1DC(list, PlayerManager::Order()->GetPlayerByType(9));
-            fn_805AB1DC(list, PlayerManager::Order()->GetPlayerByType(10));
-            fn_805AB1DC(list, PlayerManager::Order()->GetPlayerByType(4));
-            fn_805AB1DC(list, PlayerManager::Order()->GetPlayerByType(5));
-            fn_805AB1DC(list, PlayerManager::Order()->GetPlayerByType(11));
-            fn_805AB1DC(list, PlayerManager::Order()->GetPlayerByType(14));
+            AddMember(list, PlayerManager::Order()->GetPlayerByType(0));
+            AddMember(list, PlayerManager::Order()->GetPlayerByType(2));
+            AddMember(list, PlayerManager::Order()->GetPlayerByType(3));
+            AddMember(list, PlayerManager::Order()->GetPlayerByType(6));
+            AddMember(list, PlayerManager::Order()->GetPlayerByType(1));
+            AddMember(list, PlayerManager::Order()->GetPlayerByType(9));
+            AddMember(list, PlayerManager::Order()->GetPlayerByType(10));
+            AddMember(list, PlayerManager::Order()->GetPlayerByType(4));
+            AddMember(list, PlayerManager::Order()->GetPlayerByType(5));
+            AddMember(list, PlayerManager::Order()->GetPlayerByType(11));
+            AddMember(list, PlayerManager::Order()->GetPlayerByType(14));
         }
         for (PlayerTask* player = PlayerManager::Order()->GetCharaTop(); player != 0; player = player->GetNext()) {
             for (int i = 0; GUEST_ID[i] > 0; i++) {
@@ -1141,7 +1141,7 @@ void TacView::ListTargets(int mode) {
             if (length > 0.0f) {
                 offset.Normalize();
             }
-            int sector = fn_805A6D24(offset);
+            int sector = GetDirectionSector(offset);
             if (sector != 8 && length < lengths[sector]) {
                 lengths[sector] = length;
                 target.mNext[sector] = &other;
@@ -1298,7 +1298,7 @@ void TacView::FindCommands() {
     } else {
         mCommand.mKinds[3] = 8;
         bool canSelect = false;
-        if (SkillEffectManager::instance_ != 0 && SkillEffectManager::instance_->fn_8059D310(chara) > 0) {
+        if (SkillEffectManager::instance_ != 0 && SkillEffectManager::instance_->CountHealCircles(chara) > 0) {
             canSelect = true;
         }
         for (PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetCharaTop() : 0; player != 0;
@@ -1529,7 +1529,7 @@ const db::Skill* TacView::GetCommandSkill(const CharaTask* chara) const {
     return 0;
 }
 
-void TacView::fn_805ADD84(CharaTask* chara, const db::Skill* skill) {
+void TacView::NotifySkillStart(CharaTask* chara, const db::Skill* skill) {
     for (unsigned int i = 0; i < mActiveCommands.size(); i++) {
         Unk1600& entry = mActiveCommands[i];
         if (entry.mChara == chara && entry.mSkill == skill && (entry.mFlags & 2) != 2) {
@@ -1539,7 +1539,7 @@ void TacView::fn_805ADD84(CharaTask* chara, const db::Skill* skill) {
     }
 }
 
-void TacView::fn_805ADDD8(const CharaTask* chara) {
+void TacView::UpdateActiveCommands(const CharaTask* chara) {
     for (unsigned int i = 0; i < mActiveCommands.size(); i++) {
         Unk1600& entry = mActiveCommands[i];
         if (chara != 0 && entry.mChara != chara) {
@@ -1572,7 +1572,7 @@ void TacView::fn_805ADDD8(const CharaTask* chara) {
     }
 }
 
-void TacView::fn_805ADF54(const CharaTask* chara) {
+void TacView::RemoveActiveCommands(const CharaTask* chara) {
     for (unsigned int i = 0; i < mActiveCommands.size(); i++) {
         Unk1600& entry = mActiveCommands[i];
         if (chara != 0 && entry.mChara != chara) {
@@ -1591,7 +1591,7 @@ void TacView::fn_805ADF54(const CharaTask* chara) {
     }
 }
 
-void TacView::fn_805AE038(SkillEffect* effect) {
+void TacView::SetAreaTarget(SkillEffect* effect) {
     if (effect != 0) {
         const Unk48& current = mArea.GetTarget();
         if (!current.IsValid() || (current.mType == 1 && current.mSkillEffect != effect)) {
@@ -1628,7 +1628,7 @@ void TacView::UnkF0::Init() {
     mLastSkillTarget = 0;
     mLastSkill = 0;
     mLastMotion = 0;
-    mLastAiTarget.fn_8003E918();
+    mLastAiTarget.Clear();
     mDirection = -1;
     memset(mSkills, 0, sizeof(mSkills));
     for (int i = 0; i < 4; i++) {

@@ -123,11 +123,11 @@ public:
     void AddRefs(unsigned int* nameCrcs, unsigned int count);      // 0x8046F8B8, name descriptive
     void ReleaseRefs(unsigned int* nameCrcs, unsigned int count);  // 0x8046F96C, name descriptive
 
-    // Out of line in 0x8046CC90; the names are unknown.
-    int fn_8046D184() const { return mAddTypeDirectory; }         // 0x8046D184
-    int fn_8046D18C() const { return mUseTestDirectory; }         // 0x8046D18C
-    const char* fn_8046D194() const { return mTestDirectory.c_str(); }  // 0x8046D194
-    const std::string& fn_8046D1C4() const { return mOverrideDirectory; }  // 0x8046D1C4
+    // Out of line in 0x8046CC90; the names are unknown or descriptive.
+    int IsAddTypeDirectory() const { return mAddTypeDirectory; }  // 0x8046D184, name descriptive
+    int IsUseTestDirectory() const { return mUseTestDirectory; }  // 0x8046D18C, name descriptive
+    const char* GetTestDirectory() const { return mTestDirectory.c_str(); }  // 0x8046D194, name descriptive
+    const std::string& GetOverrideDirectory() const { return mOverrideDirectory; }  // 0x8046D1C4, name descriptive
 
     static Loader* Order() { return sInstance; }  // 0x8020A3E4, name in LastWorld_tools.rso, assigned by elimination
     static Loader* sInstance;  // 0x8087F518

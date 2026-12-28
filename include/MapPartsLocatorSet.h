@@ -52,12 +52,12 @@ public:
     virtual atn::AABB MakeBox(atn::AABBTree* tree);                     // slot 7, 0x8049AC18
     virtual void SetVisibleByName(unsigned int nameCrc, int visible);   // slot 9, 0x8049B880
 
-    void fn_8049B1F0();  // 0x8049B1F0: reads mFile and creates the instances
+    void CreateBuildings();  // 0x8049B1F0, name descriptive: reads mFile and creates the instances
 
     int GetModelFlags() const { return mModelFlags; }  // inlined in 0x803A68B8, the name is descriptive
     void SetModelFlags(int flags);     // 0x8049B72C
     void SetScene(atn::Scene* scene);  // 0x8049B780, name descriptive
-    void fn_8049B7CC(MapPartsArea* area);  // 0x8049B7CC: gives each building the scene of its area
+    void SetAreaScenes(MapPartsArea* area);  // 0x8049B7CC, name descriptive: gives each building the scene of its area
 
     const char* GetName() const { return mName.c_str(); }  // inlined in MapTask, name descriptive
     atn::SimpleArray<MapLocatorInstance*>& GetBuildings() { return mBuildings; }  // inlined in 0x804A0614, name descriptive

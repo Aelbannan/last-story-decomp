@@ -16,7 +16,7 @@ AABBTree::~AABBTree() {}
 
 extern "C" atn::AABBTree::Handle fn_80045A24(atn::AABBTree* tree, const atn::AABB& box) {
     atn::AABBTree::Handle handle;
-    handle.mNode = tree->mRoot->fn_80045D7C(box, 0);
+    handle.mNode = tree->mRoot->AddBox(box, 0);
     handle.mTree = tree;
     return handle;
 }
@@ -27,7 +27,7 @@ void AABBTree::Prerender(RenderManager* render) {
     int* visible = mVisible.GetData();
     if (RenderConfig::instance_->mOcclusionAabb != 0) {
         memset(visible, 0, mVisible.size());
-        mRoot->fn_80045C88(RenderManager::instance_->mCamera.GetFrustum(), visible);
+        mRoot->UpdateVisible(RenderManager::instance_->mCamera.GetFrustum(), visible);
     } else {
         memset(visible, 1, mVisible.size());
     }
@@ -39,7 +39,7 @@ AABBTree::Node::~Node() {
     }
 }
 
-void AABBTree::Node::fn_80045C88(const Frustum& frustum, int* visible) const {
+void AABBTree::Node::UpdateVisible(const Frustum& frustum, int* visible) const {
     int isVisible = frustum.IsVisible(mAabb);
     visible[mIndex] = isVisible;
     if (isVisible) {
@@ -47,12 +47,12 @@ void AABBTree::Node::fn_80045C88(const Frustum& frustum, int* visible) const {
     }
     for (int i = 0; i < 4; i++) {
         if (mChildren[i] != 0 && isVisible) {
-            mChildren[i]->fn_80045C88(frustum, visible);
+            mChildren[i]->UpdateVisible(frustum, visible);
         }
     }
 }
 
-AABBTree::Node* AABBTree::Node::fn_80045D7C(const AABB& box, int depth) {
+AABBTree::Node* AABBTree::Node::AddBox(const AABB& box, int depth) {
     mAabb = mAabb.GetUnion(box);
     if (depth == 10) {
         return this;
@@ -106,7 +106,7 @@ AABBTree::Node* AABBTree::Node::fn_80045D7C(const AABB& box, int depth) {
         Vector3 boxCenter = box.GetCenter();
         mChildren[index] = new (MEMORY_TAG_6, "", "", 0) Node(area);
     }
-    return mChildren[index]->fn_80045D7C(box, depth + 1);
+    return mChildren[index]->AddBox(box, depth + 1);
 }
 
 }  // namespace atn

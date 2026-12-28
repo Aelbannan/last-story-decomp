@@ -108,13 +108,13 @@ void LoadSkillParamText();                    // 0x80219C30, name descriptive: r
 int fn_8021A684(const db::SkillBase* skill);  // 0 or 1
 int IsSkillType0(const db::SkillBase* skill);  // 0x8021A77C, name descriptive: 0
 int fn_8021A7A0(const db::SkillBase* skill);  // 1 to 6
-int fn_8021A888(const db::SkillBase* skill);  // 1 or 4
-int fn_8021A8D0(const db::SkillBase* skill);  // 2 or 5
+int IsAttackMagic(const db::SkillBase* skill);  // 0x8021A888, name descriptive: 1 or 4
+int IsHealMagic(const db::SkillBase* skill);  // 0x8021A8D0, name descriptive: 2 or 5
 int fn_8021A918(const db::SkillBase* skill);  // 3 or 6
 int IsSkillType4(const db::SkillBase* skill);  // 0x8021A960, name descriptive: 4
 int IsSkillType5(const db::SkillBase* skill);  // 0x8021A984, name descriptive: 5
 int IsSkillType6(const db::SkillBase* skill);  // 0x8021A9A8, name descriptive: 6
-int fn_8021A9CC(const db::SkillBase* skill);  // 4 to 6
+int IsAreaMagic(const db::SkillBase* skill);  // 0x8021A9CC, name descriptive: 4 to 6
 int fn_8021AA48(const db::SkillBase* skill);  // 2 or 5, with the flag 0x20 of mFlags
 
 #endif  // DB_SKILL_H

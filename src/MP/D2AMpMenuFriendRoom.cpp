@@ -214,7 +214,7 @@ void D2AMpMenuFriendRoom::UpdateList() {
     if (!gD2ACommonDialog->IsClosed()) {
         if (gD2ACommonDialog->IsAnswered()) {
             gD2ACommonDialog->Close();
-            gD2ACommonDialog->fn_804ACDBC();
+            gD2ACommonDialog->HideLayouts();
         }
         return;
     }

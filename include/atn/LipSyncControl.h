@@ -33,7 +33,7 @@ public:
 class LipSyncControl {
 public:
     LipSyncControl();
-    void fn_8007A7BC(Model* model);  // 0x8007A7BC: moves the key position on and sets the motions
+    void Update(Model* model);  // 0x8007A7BC, name descriptive: moves the key position on and sets the motions
 
     // Inlined in 0x803E8A50.
     void SetData(const LipSyncData* data) {

@@ -411,7 +411,7 @@ void LastCocoonImago::LoopExecute() {
     if (mFallenIntoHole && mActionMode != 15) {
         mPosition.y = -20.0f;
     }
-    fn_8014C540();
+    UpdateStatus();
     Update();
     BreakTouchedGimmicks();
     if (!mFallenIntoHole && mPoint2 != 0) {
@@ -456,7 +456,7 @@ void LastCocoonImago::Damaged(AttackInfo& info, int a) {
     info.mForce *= 0.0f;
     if (mActionMode == 14 || mActionMode == 12) {
         info.mFlags |= 0x80;
-    } else if (!mStatus.fn_80267B30() && !info.mSkill->mCondition.Check(0x80000)) {
+    } else if (!mStatus.IsDefenseDown() && !info.mSkill->mCondition.Check(0x80000)) {
         info.mFlags |= 8;
     }
     if (info.mDamageSphereNo == 1) {
@@ -695,7 +695,7 @@ void LastCocoonImago::MoveToTarget() {
     float power = 0.0f;
     float speed = 1.0f;
     atn::Vector3 rotation = mRotation;
-    if (!mStatus.fn_80316F74()) {
+    if (!mStatus.IsSlow()) {
         speed *= 2.0f;
     }
     if (mCtrlMode == 7) {
@@ -731,7 +731,7 @@ void LastCocoonImago::MoveToTarget() {
             rotation = atn::GetRotationFromDirection(direction);
         }
     } else if (mCtrlMode == 6) {
-        fn_8013A258();
+        UpdateProgramControl();
         return;
     }
     TurnAndMove(rotation, power, mMoveSpeed * speed);
@@ -749,7 +749,7 @@ void LastCocoonImago::SelectAction() {
             return;
         }
     }
-    int time = !mStatus.fn_80316F74() ? 60 : 120;
+    int time = !mStatus.IsSlow() ? 60 : 120;
     if (mUnk18EC != 0) {
         time *= 2;
     }
@@ -1120,9 +1120,9 @@ void LastCocoonImago::StartEnd() {
     mActionTimer = 0;
     mHitId = BattleTask::instance_->GetHitId();
     ClearConditionEffect();
-    fn_80178A6C();
-    fn_8015495C(0, 1, 1, 1);
-    fn_8016DA4C();
+    ClearBufferedSkills();
+    ClearAiAction(0, 1, 1, 1);
+    ClearChant();
     mActionMode = 2;
     SetControlMode(3);
     mModel.mActiveSetNum = 1;
@@ -1144,9 +1144,9 @@ void LastCocoonImago::StartAction12() {
     mActionTimer = 0;
     mHitId = BattleTask::instance_->GetHitId();
     ClearConditionEffect();
-    fn_80178A6C();
-    fn_8015495C(0, 1, 1, 1);
-    fn_8016DA4C();
+    ClearBufferedSkills();
+    ClearAiAction(0, 1, 1, 1);
+    ClearChant();
     mActionMode = 12;
     SetControlMode(3);
     mModel.mActiveSetNum = 1;

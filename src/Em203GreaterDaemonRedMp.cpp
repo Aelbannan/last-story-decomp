@@ -87,9 +87,9 @@ inline void Em203GreaterDaemonRedMp::StartLaser() {
 inline void Em203GreaterDaemonRedMp::StartDeath() {
     mDeathStarted = 1;
     ClearConditionEffect();
-    fn_80178A6C();
-    fn_8015495C(0, 1, 1, 1);
-    fn_8016DA4C();
+    ClearBufferedSkills();
+    ClearAiAction(0, 1, 1, 1);
+    ClearChant();
     mActionMode = 2;
     ResetAction();
     SetControlMode(6);
@@ -149,7 +149,7 @@ Em203GreaterDaemonRedMp::Em203GreaterDaemonRedMp(atn::Task* parent, const gs::Np
 
 bool Em203GreaterDaemonRedMp::Query() {
     if (!IsLoading() && !mParamFile.IsLoading() && !mUc015Efp.IsLoading()) {
-        fn_80288E30(1.0f);
+        SetTurnRate(1.0f);
         mStatus.mImmuneCondition |= 0x10000;
         mStatus.mImmuneCondition |= 0x2C9;
         mStatus.mImmuneCondition |= 0x3800000;
@@ -368,7 +368,7 @@ void Em203GreaterDaemonRedMp::LoopExecute() {
             }
         }
     }
-    fn_8014C540();
+    UpdateStatus();
     Update();
     UpdateBodyColli();
     MapTask* map = GameTask::instance_ != 0 ? GameTask::instance_->GetCurrentMap() : 0;

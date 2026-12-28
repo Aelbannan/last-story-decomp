@@ -110,7 +110,7 @@ inline void Em302Kraken::MoveWait() {
     float speed = 0.0f;
     float rate = 1.0f;
     if (mCtrlMode == 6) {
-        fn_8013A258();
+        UpdateProgramControl();
         return;
     }
     fn_8013CB68(speed, rotation, mMoveSpeed * rate, 0);
@@ -486,7 +486,7 @@ void Em302Kraken::LoopExecute() {
     }
     mSinceAttackTimer++;
     UpdatePosition();
-    fn_8014C540();
+    UpdateStatus();
     Update();
     mUnk16A0 -= 0.1f;
     if (mUnk16A0 < 0.0f) {
@@ -799,7 +799,7 @@ void Em302Kraken::UpdateAbsorb() {
             chara->mStatus.ApplyDamage(damage, 0, 0);
             BattleTask::instance_->PopupDamage(result, chara->mPosition + atn::Vector3(0.0f, 15.0f, 0.0f), this, chara, 0,
                                                0);
-            BattleTask::instance_->fn_80107850(&chara->mModel);
+            BattleTask::instance_->StopBetrayEfp(&chara->mModel);
             atn::Vector3 direction;
             direction = atn::GetRotationFromDirection(chara->mRotation) * -1.0f;
             direction.y = 0.0f;
@@ -953,7 +953,7 @@ void Em302Kraken::ControlDead() {
     if (mModel.GetMotionFrame(0) <= 0.0f) {
         mUnk12A4_02 = 1;
         mColliCapsule.ClearFlags(1);
-        fn_800EE360();
+        NotifyDefeat();
         mDeadDone = 1;
         Deactivate();
     }
@@ -1050,9 +1050,9 @@ void Em302Kraken::StartThrustDamage(Em303KrakenFoot* foot) {
 void Em302Kraken::StartDeath() {
     ResetAction();
     ClearConditionEffect();
-    fn_80178A6C();
-    fn_8015495C(0, 1, 1, 1);
-    fn_8016DA4C();
+    ClearBufferedSkills();
+    ClearAiAction(0, 1, 1, 1);
+    ClearChant();
     mActionMode = 2;
     SetControlMode(3);
     mModel.ClearMotion(0, 0.0f);
@@ -1155,7 +1155,7 @@ void Em302Kraken::GivePlayersCondition(int type, int count) {
     switch (type) {
     case 2: {
         for (unsigned int i = 0; i < targets.size(); i++) {
-            targets[i]->fn_80166760();
+            targets[i]->StartStoneTimer();
         }
         const wchar_t* format = gGameTextList->GetText(156);
         atn::swprintf(text, format, mIdTable->mName);
@@ -1165,7 +1165,7 @@ void Em302Kraken::GivePlayersCondition(int type, int count) {
     case 0: {
         for (unsigned int i = 0; i < targets.size(); i++) {
             targets[i]->mStatus.SetConditionWithTime(1, 900, 0);
-            targets[i]->fn_80167F1C();
+            targets[i]->StartDoom();
         }
         const wchar_t* format = gGameTextList->GetText(157);
         atn::swprintf(text, format, mIdTable->mName);
@@ -1175,7 +1175,7 @@ void Em302Kraken::GivePlayersCondition(int type, int count) {
     case 3:
         for (unsigned int i = 0; i < targets.size(); i++) {
             targets[i]->mStatus.SetCondition(0x100, 0);
-            targets[i]->fn_80166D3C(1);
+            targets[i]->StartBetray(1);
         }
         break;
     }
@@ -1216,8 +1216,8 @@ void Em302Kraken::ReviveReinforcements(int phase) {
         }
         const gs::WarpPoint* point = points[i];
         CharaTask* chara = charas[i];
-        BattleTask::instance_->fn_80107850(&chara->mModel);
-        BattleTask::instance_->fn_801077A8(&chara->mModel, &chara->mModel);
+        BattleTask::instance_->StopBetrayEfp(&chara->mModel);
+        BattleTask::instance_->PlayBetrayEfp(&chara->mModel, &chara->mModel);
         atn::eff::nbEffGroup(chara, 1000);
         atn::EffectManager::instance_->PlayEfp(mBs033cEfp, &chara->mModel, 1.0f);
         chara->mDeadDone = 0;
@@ -1226,7 +1226,7 @@ void Em302Kraken::ReviveReinforcements(int phase) {
         chara->mStatus.ResetHpMp();
         chara->mActionMode = 0;
         chara->mAIData.mBattleMode = 1;
-        chara->fn_8015495C(0, 1, 1, 1);
+        chara->ClearAiAction(0, 1, 1, 1);
         chara->mPosition = point->mPosition;
         chara->mRotation = atn::Vector3(0.0f, point->mRotationY, 0.0f);
         chara->Update();
@@ -1247,7 +1247,7 @@ void Em302Kraken::ReviveFeet() {
             foot->ResumeTask();
             foot->mStatus.ResetHpMp();
             foot->mAIData.mBattleMode = 1;
-            foot->fn_8015495C(0, 1, 1, 1);
+            foot->ClearAiAction(0, 1, 1, 1);
             foot->AppearAtBasePoint();
         }
     }

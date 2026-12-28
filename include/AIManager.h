@@ -25,11 +25,11 @@ struct Skill;
 // The names of the members are descriptive, unless a comment says something else.
 class AiTarget {
 public:
-    AiTarget() { fn_8003E918(); }  // 0x800147F0
+    AiTarget() { Clear(); }        // 0x800147F0
     virtual ~AiTarget() {}         // 0x8001482C
 
-    void fn_8003E918();
-    atn::Vector3 fn_8003E950() const;  // 0x8003E950: position of the target
+    void Clear();  // 0x8003E918, name descriptive
+    atn::Vector3 GetPosition() const;  // 0x8003E950, name descriptive: position of the target
 
     // From 0x8003E918, which sets the initial values, and the loop at 0x80257420.
     CharaTask* mOwner;  // +0x04, the character that has the target (0x800185CC)
@@ -71,7 +71,7 @@ public:
     // 0x80016C10, name descriptive: number of a random MovePoint, one of the area if that is not 0; -1 without one
     int GetRandomMovePoint(int area, boost::function<bool(const gs::MovePoint&)> function);
     void ClearTargets();  // 0x80016FB4, name descriptive: drops all targets, mTeam is 0 for players, 1 for enemies
-    void fn_80017060();  // 0x80017060
+    void fn_80017060();  // 0x80017060, only calls ClearTargets
 
     int ExecuteScript(CharaTask* chara);  // 0x80017064, name descriptive: runs the script of a character
     int RunBattleScript(CharaTask* chara);  // 0x80017128, name descriptive: runs it once
@@ -79,7 +79,7 @@ public:
     int GetUpdateGroup() const { return mUpdateGroup; }  // inlined in 0x80171F3C, descriptive name
     void AddMaxHate(const CharaTask* chara, const CharaTask* target);   // 0x80017E90, name descriptive: adds a lot of hate
     void SetAimGimmick(CharaTask* chara, int gimmickId, int no);        // 0x80017EB0, name descriptive: sets the gimmick of a character
-    int fn_80017F18(const CharaTask* chara, atn::Vector3* position);  // looks for a position, 0 without one
+    int FindBaseArea(const CharaTask* chara, atn::Vector3* position);  // 0x80017F18, name descriptive: looks for a position, 0 without one
     int IsOutOfAiArea(const CharaTask* chara);                        // 0x80018078, name descriptive: is it outside of its AiArea
     // Nearest SkillEffect that acts on the character: its position and its radius. 0 without one.
     int FindNearestSkillEffect(const CharaTask* chara, atn::Vector3* position, float* radius);  // 0x80018240, name descriptive
@@ -91,10 +91,10 @@ public:
     AiTarget* FindTarget(const CharaTask* chara, const db::Skill* skill);
     void RemoveTarget(CharaTask* chara, const db::Skill* skill);  // 0x80018608, name descriptive: drops it, all of them without a skill
     void UpdateTargets();  // 0x80018834, name descriptive: each frame
-    // Is there no SkillEffect that acts on the character (0x80018BAC)?
-    int fn_80018BAC(const CharaTask* chara);
+    // Is there no SkillEffect that acts on the character (0x80018BAC, name descriptive)?
+    int HasNoSkillEffect(const CharaTask* chara);
 
-    // Each looks for a MovePoint in a direction and returns its number, 0 or less without one. Names unknown.
+    // Each looks for a MovePoint in a direction and returns its number, 0 or less if there is none.
     int FindMovePointInDirection(const CharaTask* chara, float angle, float minLength, float maxLength, int c, int d);  // 0x80018C80, name descriptive
     int FindMovePointInDirection(const atn::Vector3& position, float rotationY, int a, float angle, float minLength,
                                  float maxLength, int b, int c, int d, unsigned int colliMask, int checkWay);  // 0x80018D5C, name descriptive

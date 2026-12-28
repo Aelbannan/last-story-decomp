@@ -8,22 +8,22 @@
 
 #include <stdlib.h>
 
-int fn_8001FB08();
-int fn_800209F0();
-int fn_80023C84();
+int SelectArmsArcherAttack01();  // 0x8001FB08, name descriptive
+int SelectArmsArcherGuard01();  // 0x800209F0, name descriptive
+int SelectArmsEmArcherAttack02();  // 0x80023C84, name descriptive
 int fn_80024BC0();
-int fn_800281A0();
-int fn_80028D00();
+int SelectArmsEmType103();  // 0x800281A0, name descriptive
+int SelectArmsEmType104();  // 0x80028D00, name descriptive
 int fn_80029500();
 int fn_80029B68();
-int fn_8002AD40();
+int SelectArmsFrArcherPick01();  // 0x8002AD40, name descriptive
 int fn_80030494();
 int fn_800314B0();
 int fn_800384DC();
 int fn_8003BEB0();
 int fn_8003CDB0();
 int fn_8003D084(CharaTask* chara);
-int fn_8003D298(int guardHp, int waitHp);
+int ReactToAttackers(int guardHp, int waitHp);  // 0x8003D298, name descriptive
 int fn_8003D3F8();
 int fn_8003D6E8();
 int fn_8003DBA4();
@@ -131,9 +131,9 @@ inline int Select984() {
 
 inline int IsReloading(CharaTask* chara, int number) {
     if (number == 0) {
-        return fn_8001BC80(chara, 0);
+        return IsCharaInSkillEffect(chara, 0);
     }
-    return fn_8001BC80(chara, number - 1);
+    return IsCharaInSkillEffect(chara, number - 1);
 }
 
 inline void Approach(CharaTask* chara, int distance = 0) {
@@ -243,7 +243,7 @@ inline int GetAllyHp() {
 
 inline int CountAttackers(CharaTask* chara) {
     if (CountSkillEffects(chara) > 0) {
-        if (fn_8001BF58(chara)) {
+        if (HasCharaNoSkillEffect(chara)) {
             return Change(10);
         }
         return Change(1);
@@ -375,7 +375,7 @@ inline int TripleShot() {
 
 inline int SecondMagic(CharaTask* chara) {
     if (HasSkillInSlot(chara, 1)) {
-        if (fn_8001BC80(chara, 1)) {
+        if (IsCharaInSkillEffect(chara, 1)) {
             return -1;
         }
         if (HasEnoughMp(chara, 1)) {
@@ -1178,7 +1178,7 @@ int AI_archer_attack01::State00() {
     gScriptOutput.mVar[2] = gScriptInput.mUnk30;
     gScriptOutput.mVar[3] = 90;
     gScriptOutput.mChanged = 1;
-    if (fn_8001BEB0(gScriptInput.mSelf)) {
+    if (IsCharaHiding(gScriptInput.mSelf)) {
         state = 7;
     }
     return state;
@@ -1283,7 +1283,7 @@ int AI_archer_attack01::State07() {
 }
 
 int AI_archer_attack01::StateCommon() {
-    int state = fn_8001FB08();
+    int state = SelectArmsArcherAttack01();
     if (state == 0) {
         return Change(0);
     }
@@ -1358,7 +1358,7 @@ int AI_archer_attack01::State09() {
     return -1;
 }
 
-int fn_8001FB08() {
+int SelectArmsArcherAttack01() {
     int state;
     if (gScriptOutput.mVar[1] == 0) {
         if (gScriptInput.mTargetDistance < gScriptOutput.mVar[2]) {
@@ -1391,14 +1391,14 @@ int AI_archer_guard01::State00() {
     gScriptOutput.mVar[4] = 60;
     gScriptOutput.mVar[5] = 100;
     gScriptOutput.mChanged = 1;
-    if (fn_8001BEB0(gScriptInput.mSelf)) {
+    if (IsCharaHiding(gScriptInput.mSelf)) {
         state = 7;
     }
     return state;
 }
 
 int AI_archer_guard01::State06() {
-    int attacked = fn_8003D298(gScriptOutput.mVar[4], gScriptOutput.mVar[5]);
+    int attacked = ReactToAttackers(gScriptOutput.mVar[4], gScriptOutput.mVar[5]);
     if (attacked == 1) {
         return Change(1);
     }
@@ -1471,7 +1471,7 @@ int AI_archer_guard01::State04() {
 }
 
 int AI_archer_guard01::State07() {
-    int attacked = fn_8003D298(gScriptOutput.mVar[4], gScriptOutput.mVar[5]);
+    int attacked = ReactToAttackers(gScriptOutput.mVar[4], gScriptOutput.mVar[5]);
     if (attacked == 1) {
         return Change(1);
     }
@@ -1510,7 +1510,7 @@ int AI_archer_guard01::State07() {
 }
 
 int AI_archer_guard01::StateCommon() {
-    int state = fn_800209F0();
+    int state = SelectArmsArcherGuard01();
     if (state == 0) {
         return Change(0);
     }
@@ -1527,7 +1527,7 @@ int AI_archer_guard01::State01() {
     }
     if (gScriptInput.mOrderDone) {
         if (CanCharaAct(gScriptInput.mTarget)) {
-            int attacked = fn_8003D298(gScriptOutput.mVar[4], gScriptOutput.mVar[5]);
+            int attacked = ReactToAttackers(gScriptOutput.mVar[4], gScriptOutput.mVar[5]);
             if (attacked == 1) {
                 return Change(1);
             }
@@ -1559,7 +1559,7 @@ int AI_archer_guard01::State01() {
 }
 
 int AI_archer_guard01::State05() {
-    int attacked = fn_8003D298(gScriptOutput.mVar[4], gScriptOutput.mVar[5]);
+    int attacked = ReactToAttackers(gScriptOutput.mVar[4], gScriptOutput.mVar[5]);
     if (attacked == 10) {
         return Change(1);
     }
@@ -1599,7 +1599,7 @@ int AI_archer_guard01::State09() {
     return -1;
 }
 
-int fn_800209F0() {
+int SelectArmsArcherGuard01() {
     int state;
     if (gScriptOutput.mVar[1] == 0) {
         if (gScriptInput.mTargetDistance < gScriptOutput.mVar[2]) {
@@ -1629,7 +1629,7 @@ int AI_arganan01::State00() {
     int state = 1;
     gScriptOutput.mVar[4] = 80;
     gScriptOutput.mChanged = 1;
-    if (fn_8001BEB0(gScriptInput.mSelf)) {
+    if (IsCharaHiding(gScriptInput.mSelf)) {
         state = 7;
     }
     return state;
@@ -1648,7 +1648,7 @@ int AI_arganan01::State01() {
                 return 6;
             }
             if (gScriptInput.mHpPercent > gScriptOutput.mVar[4]) {
-                if (fn_8001BEB0(gScriptInput.mSelf)) {
+                if (IsCharaHiding(gScriptInput.mSelf)) {
                     Order(0, 30);
                     return Change(1);
                 }
@@ -1780,7 +1780,7 @@ int AI_buffer_guard01::State00() {
     gScriptOutput.mVar[5] = 80;
     gScriptOutput.mChanged = 1;
     Order(0, 0);
-    if (fn_8001BEB0(gScriptInput.mSelf)) {
+    if (IsCharaHiding(gScriptInput.mSelf)) {
         state = 7;
     }
     return state;
@@ -1799,14 +1799,14 @@ int AI_buffer_guard01::State01() {
                 return 6;
             }
             if (IsReloading(gScriptInput.mSelf, gScriptOutput.mVar[1] + 1)) {
-                int attacked = fn_8003D298(gScriptOutput.mVar[4], gScriptOutput.mVar[5]);
+                int attacked = ReactToAttackers(gScriptOutput.mVar[4], gScriptOutput.mVar[5]);
                 if (attacked == 1) {
                     return Change(1);
                 }
                 if (attacked == 10) {
                     return Change(1);
                 }
-                if (fn_8001BEB0(gScriptInput.mSelf)) {
+                if (IsCharaHiding(gScriptInput.mSelf)) {
                     Order(0, 30);
                     return Change(1);
                 }
@@ -1827,14 +1827,14 @@ int AI_buffer_guard01::State01() {
                 gScriptOutput.mVar[1] = 0;
                 return 9;
             }
-            int attacked = fn_8003D298(gScriptOutput.mVar[4], gScriptOutput.mVar[5]);
+            int attacked = ReactToAttackers(gScriptOutput.mVar[4], gScriptOutput.mVar[5]);
             if (attacked == 1) {
                 return Change(1);
             }
             if (attacked == 10) {
                 return Change(1);
             }
-            if (fn_8001BEB0(gScriptInput.mSelf)) {
+            if (IsCharaHiding(gScriptInput.mSelf)) {
                 Order(0, 30);
                 return Change(1);
             }
@@ -1865,7 +1865,7 @@ int AI_buffer_guard01::State07() {
         SetScriptFlag(gScriptInput.mSelf, 1);
         return 6;
     }
-    int attacked = fn_8003D298(gScriptOutput.mVar[4], gScriptOutput.mVar[5]);
+    int attacked = ReactToAttackers(gScriptOutput.mVar[4], gScriptOutput.mVar[5]);
     if (attacked == 1) {
         return Change(1);
     }
@@ -1909,7 +1909,7 @@ int AI_buffer_guard02::State00() {
     gScriptOutput.mVar[5] = 80;
     gScriptOutput.mChanged = 1;
     Order(0, 0);
-    if (fn_8001BEB0(gScriptInput.mSelf)) {
+    if (IsCharaHiding(gScriptInput.mSelf)) {
         state = 7;
     }
     return state;
@@ -1928,20 +1928,20 @@ int AI_buffer_guard02::State01() {
                 return 6;
             }
             if (gScriptOutput.mVar[1] > 0) {
-                if (!fn_8001BC80(gScriptInput.mSelf, 0)) {
+                if (!IsCharaInSkillEffect(gScriptInput.mSelf, 0)) {
                     gScriptOutput.mVar[1] = 0;
                     gScriptOutput.mChanged = 1;
                 }
             }
             if (IsReloading(gScriptInput.mSelf, gScriptOutput.mVar[1] + 1)) {
-                int attacked = fn_8003D298(gScriptOutput.mVar[4], gScriptOutput.mVar[5]);
+                int attacked = ReactToAttackers(gScriptOutput.mVar[4], gScriptOutput.mVar[5]);
                 if (attacked == 1) {
                     return Change(1);
                 }
                 if (attacked == 10) {
                     return Change(1);
                 }
-                if (fn_8001BEB0(gScriptInput.mSelf)) {
+                if (IsCharaHiding(gScriptInput.mSelf)) {
                     Order(0, 30);
                     return Change(1);
                 }
@@ -1962,14 +1962,14 @@ int AI_buffer_guard02::State01() {
                 gScriptOutput.mVar[1] = 0;
                 return 9;
             }
-            int attacked = fn_8003D298(gScriptOutput.mVar[4], gScriptOutput.mVar[5]);
+            int attacked = ReactToAttackers(gScriptOutput.mVar[4], gScriptOutput.mVar[5]);
             if (attacked == 1) {
                 return Change(1);
             }
             if (attacked == 10) {
                 return Change(1);
             }
-            if (fn_8001BEB0(gScriptInput.mSelf)) {
+            if (IsCharaHiding(gScriptInput.mSelf)) {
                 Order(0, 30);
                 return Change(1);
             }
@@ -2000,7 +2000,7 @@ int AI_buffer_guard02::State07() {
         SetScriptFlag(gScriptInput.mSelf, 1);
         return 6;
     }
-    int attacked = fn_8003D298(gScriptOutput.mVar[4], gScriptOutput.mVar[5]);
+    int attacked = ReactToAttackers(gScriptOutput.mVar[4], gScriptOutput.mVar[5]);
     if (attacked == 1) {
         return Change(1);
     }
@@ -2058,7 +2058,7 @@ int AI_buffer_pointguard01::State01() {
         return 1;
     }
     if (HasEnoughMp(gScriptInput.mSelf, 0)) {
-        if (fn_8001BC80(gScriptInput.mSelf, 0)) {
+        if (IsCharaInSkillEffect(gScriptInput.mSelf, 0)) {
             if (PointDistance(gScriptOutput.mVar[1], gScriptInput.mTarget) < gScriptOutput.mVar[2]) {
                 gScriptOutput.mArmsNo = 1;
                 gScriptOutput.mChanged = 1;
@@ -2120,7 +2120,7 @@ int AI_buffer_pointguard01::State09() {
 
 int AI_buffer_pointguard01::State05() {
     if (PointDistance(gScriptOutput.mVar[1], gScriptInput.mTarget) < gScriptOutput.mVar[2]) {
-        if (fn_8001BC80(gScriptInput.mSelf, 0)) {
+        if (IsCharaInSkillEffect(gScriptInput.mSelf, 0)) {
             if (gScriptInput.mOrderDone && gScriptOutput.mVar[4] == 1) {
                 if (CanCharaAct(gScriptInput.mTarget)) {
                     Order(5, 1);
@@ -2155,7 +2155,7 @@ int AI_buffer_pointguard01::State05() {
 
 int AI_buffer_pointguard01::StateCommon() {
     if (gScriptOutput.mVar[10] > 0) {
-        if (fn_8001BC80(gScriptInput.mSelf, 0)) {
+        if (IsCharaInSkillEffect(gScriptInput.mSelf, 0)) {
             int state = EnterStep();
             if (state == 1) {
                 return Change(1);
@@ -2289,7 +2289,7 @@ int AI_em_archer_attack02::State07() {
 }
 
 int AI_em_archer_attack02::StateCommon() {
-    int state = fn_80023C84();
+    int state = SelectArmsEmArcherAttack02();
     if (state == 0) {
         return Change(0);
     }
@@ -2376,7 +2376,7 @@ int AI_em_archer_attack02::State03() {
     return -1;
 }
 
-int fn_80023C84() {
+int SelectArmsEmArcherAttack02() {
     int state;
     if (gScriptOutput.mVar[1] == 0) {
         if (gScriptInput.mTargetDistance < gScriptOutput.mVar[2]) {
@@ -2656,7 +2656,7 @@ int AI_em_sword_attack01::State00() {
     gScriptOutput.mVar[1] = 90;
     gScriptOutput.mVar[2] = 15;
     gScriptOutput.mChanged = 1;
-    if (fn_8001BEB0(gScriptInput.mSelf)) {
+    if (IsCharaHiding(gScriptInput.mSelf)) {
         state = 7;
     }
     return state;
@@ -2770,7 +2770,7 @@ int AI_em_sword_attack02::State00() {
     gScriptOutput.mVar[1] = 90;
     gScriptOutput.mVar[2] = 15;
     gScriptOutput.mChanged = 1;
-    if (fn_8001BEB0(gScriptInput.mSelf)) {
+    if (IsCharaHiding(gScriptInput.mSelf)) {
         state = 7;
     }
     return state;
@@ -3277,7 +3277,7 @@ int AI_em_type103::State04() {
 }
 
 int AI_em_type103::StateCommon() {
-    int state = fn_800281A0();
+    int state = SelectArmsEmType103();
     if (state == 0) {
         return Change(0);
     }
@@ -3374,7 +3374,7 @@ int AI_em_type103::State00() {
     return Change(1);
 }
 
-int fn_800281A0() {
+int SelectArmsEmType103() {
     int state;
     if (gScriptOutput.mVar[1] == 0) {
         if (gScriptInput.mTargetDistance < gScriptOutput.mVar[2]) {
@@ -3454,7 +3454,7 @@ int AI_em_type104::State04() {
 }
 
 int AI_em_type104::StateCommon() {
-    int state = fn_80028D00();
+    int state = SelectArmsEmType104();
     if (state == 0) {
         return Change(0);
     }
@@ -3551,7 +3551,7 @@ int AI_em_type104::State00() {
     return Change(1);
 }
 
-int fn_80028D00() {
+int SelectArmsEmType104() {
     int state;
     if (gScriptOutput.mVar[1] == 0) {
         if (gScriptInput.mTargetDistance < gScriptOutput.mVar[2]) {
@@ -3835,7 +3835,7 @@ int AI_fr_archer_pick01::State00() {
     gScriptOutput.mVar[2] = gScriptInput.mUnk30;
     gScriptOutput.mVar[3] = 90;
     gScriptOutput.mChanged = 1;
-    if (fn_8001BEB0(gScriptInput.mSelf)) {
+    if (IsCharaHiding(gScriptInput.mSelf)) {
         state = 7;
     }
     return state;
@@ -3954,7 +3954,7 @@ int AI_fr_archer_pick01::State07() {
 }
 
 int AI_fr_archer_pick01::StateCommon() {
-    int state = fn_8002AD40();
+    int state = SelectArmsFrArcherPick01();
     if (state == 0) {
         return Change(0);
     }
@@ -4043,7 +4043,7 @@ int AI_fr_archer_pick01::State09() {
     return -1;
 }
 
-int fn_8002AD40() {
+int SelectArmsFrArcherPick01() {
     int state;
     if (gScriptOutput.mVar[1] == 0) {
         if (gScriptInput.mTargetDistance < gScriptOutput.mVar[2]) {
@@ -4080,7 +4080,7 @@ int AI_fr_buffer_pick01::State01() {
     }
     if (CanCharaAct(gScriptInput.mTarget)) {
         if (gScriptInput.mOrderDone) {
-            if (fn_8001BC80(gScriptInput.mSelf, 0)) {
+            if (IsCharaInSkillEffect(gScriptInput.mSelf, 0)) {
                 return -1;
             }
             if (CanCharaAct(gScriptOutput.mChara[1])) {
@@ -4100,7 +4100,7 @@ int AI_fr_buffer_pick01::State01() {
                     gScriptOutput.mChanged = 1;
                     return -1;
                 }
-                if (fn_8001BEB0(gScriptInput.mSelf)) {
+                if (IsCharaHiding(gScriptInput.mSelf)) {
                     Order(0, 30);
                     return Change(1);
                 }
@@ -4111,7 +4111,7 @@ int AI_fr_buffer_pick01::State01() {
                 Order(0, 30);
                 return Change(1);
             }
-            if (fn_8001BEB0(gScriptInput.mSelf)) {
+            if (IsCharaHiding(gScriptInput.mSelf)) {
                 Order(0, 30);
                 return Change(1);
             }
@@ -4211,7 +4211,7 @@ int AI_fr_follow_player::State06() {
 }
 
 int AI_fr_magic_pick01::State00() {
-    if (fn_8001BEB0(gScriptInput.mSelf)) {
+    if (IsCharaHiding(gScriptInput.mSelf)) {
         return Change(7);
     }
     return Change(1);
@@ -4336,7 +4336,7 @@ int AI_fr_magic_pick02::State00() {
     gScriptOutput.mVar[2] = 70;
     gScriptOutput.mChara[1] = 0;
     gScriptOutput.mChanged = 1;
-    if (fn_8001BEB0(gScriptInput.mSelf)) {
+    if (IsCharaHiding(gScriptInput.mSelf)) {
         state = 7;
     }
     return state;
@@ -4370,7 +4370,7 @@ int AI_fr_magic_pick02::State01() {
             }
             return -1;
         }
-        if (fn_8001BC80(gScriptInput.mSelf, 0)) {
+        if (IsCharaInSkillEffect(gScriptInput.mSelf, 0)) {
             return -1;
         }
         int skill = UseSkill(gScriptOutput.mChara[1]);
@@ -4591,7 +4591,7 @@ int AI_fr_sword_attack01::State00() {
     int state = 1;
     gScriptOutput.mVar[1] = 90;
     gScriptOutput.mChanged = 1;
-    if (fn_8001BEB0(gScriptInput.mSelf)) {
+    if (IsCharaHiding(gScriptInput.mSelf)) {
         state = 7;
     }
     return state;
@@ -4702,7 +4702,7 @@ int AI_fr_sword_pick01::State00() {
     int state = 1;
     gScriptOutput.mVar[1] = 90;
     gScriptOutput.mChanged = 1;
-    if (fn_8001BEB0(gScriptInput.mSelf)) {
+    if (IsCharaHiding(gScriptInput.mSelf)) {
         state = 7;
     }
     return state;
@@ -5221,14 +5221,14 @@ int AI_jackal01::State00() {
     gScriptOutput.mVar[4] = 60;
     gScriptOutput.mVar[5] = 100;
     gScriptOutput.mChanged = 1;
-    if (fn_8001BEB0(gScriptInput.mSelf)) {
+    if (IsCharaHiding(gScriptInput.mSelf)) {
         state = 7;
     }
     return state;
 }
 
 int AI_jackal01::State06() {
-    int attacked = fn_8003D298(gScriptOutput.mVar[4], gScriptOutput.mVar[5]);
+    int attacked = ReactToAttackers(gScriptOutput.mVar[4], gScriptOutput.mVar[5]);
     if (attacked == 1) {
         return Change(1);
     }
@@ -5298,7 +5298,7 @@ int AI_jackal01::State04() {
 }
 
 int AI_jackal01::State07() {
-    int attacked = fn_8003D298(gScriptOutput.mVar[4], gScriptOutput.mVar[5]);
+    int attacked = ReactToAttackers(gScriptOutput.mVar[4], gScriptOutput.mVar[5]);
     if (attacked == 1) {
         return Change(1);
     }
@@ -5357,7 +5357,7 @@ int AI_jackal01::State01() {
     }
     if (gScriptInput.mOrderDone) {
         if (CanCharaAct(gScriptInput.mTarget)) {
-            int attacked = fn_8003D298(gScriptOutput.mVar[4], gScriptOutput.mVar[5]);
+            int attacked = ReactToAttackers(gScriptOutput.mVar[4], gScriptOutput.mVar[5]);
             if (attacked == 1) {
                 return Change(1);
             }
@@ -5392,7 +5392,7 @@ int AI_jackal01::State01() {
 }
 
 int AI_jackal01::State05() {
-    int attacked = fn_8003D298(gScriptOutput.mVar[4], gScriptOutput.mVar[5]);
+    int attacked = ReactToAttackers(gScriptOutput.mVar[4], gScriptOutput.mVar[5]);
     if (attacked == 10) {
         return Change(1);
     }
@@ -5434,7 +5434,7 @@ int AI_jackal01::State09() {
 
 int fn_800314B0() {
     if (gScriptOutput.mVar[1] == 0) {
-        if (!fn_8001C01C(gScriptInput.mSelf) && !fn_8001C038(gScriptInput.mSelf)) {
+        if (!fn_8001C01C(gScriptInput.mSelf) && !IsPlayerAttractHate(gScriptInput.mSelf)) {
             if (gScriptInput.mTargetDistance < gScriptOutput.mVar[2]) {
                 gScriptOutput.mVar[1] = 1;
                 gScriptOutput.mChanged = 1;
@@ -5445,7 +5445,7 @@ int fn_800314B0() {
         }
         return -1;
     }
-    if (fn_8001C01C(gScriptInput.mSelf) || fn_8001C038(gScriptInput.mSelf)) {
+    if (fn_8001C01C(gScriptInput.mSelf) || IsPlayerAttractHate(gScriptInput.mSelf)) {
         gScriptOutput.mVar[1] = 0;
         gScriptOutput.mChanged = 1;
         Order(0, 0);
@@ -5481,7 +5481,7 @@ int AI_magic_attack01::State01() {
 }
 
 int AI_magic_attack01::State00() {
-    if (fn_8001BEB0(gScriptInput.mSelf)) {
+    if (IsCharaHiding(gScriptInput.mSelf)) {
         return Change(7);
     }
     return Change(1);
@@ -5578,7 +5578,7 @@ int AI_magic_attack01_2::State01() {
 }
 
 int AI_magic_attack01_2::State00() {
-    if (fn_8001BEB0(gScriptInput.mSelf)) {
+    if (IsCharaHiding(gScriptInput.mSelf)) {
         return Change(7);
     }
     return Change(1);
@@ -5660,7 +5660,7 @@ int AI_magic_attack01_2::State04() {
 int AI_magic_attack02::State00() {
     int state = 1;
     gScriptOutput.mChanged = 1;
-    if (fn_8001BEB0(gScriptInput.mSelf)) {
+    if (IsCharaHiding(gScriptInput.mSelf)) {
         state = 7;
     }
     return state;
@@ -5846,7 +5846,7 @@ int AI_magic_cure01::State01() {
         return -1;
     }
     if (gScriptInput.mOrderDone) {
-        if (fn_8001BC80(gScriptInput.mSelf, 0)) {
+        if (IsCharaInSkillEffect(gScriptInput.mSelf, 0)) {
             return -1;
         }
         if (CanCharaAct(gScriptOutput.mChara[1])) {
@@ -5859,7 +5859,7 @@ int AI_magic_cure01::State01() {
                 gScriptOutput.mChanged = 1;
                 return -1;
             }
-            if (fn_8001BEB0(gScriptInput.mSelf)) {
+            if (IsCharaHiding(gScriptInput.mSelf)) {
                 Order(0, 30);
                 return Change(1);
             }
@@ -5870,7 +5870,7 @@ int AI_magic_cure01::State01() {
             Order(0, 30);
             return Change(1);
         }
-        if (fn_8001BEB0(gScriptInput.mSelf)) {
+        if (IsCharaHiding(gScriptInput.mSelf)) {
             Order(0, 30);
             return Change(1);
         }
@@ -5942,7 +5942,7 @@ int AI_magic_guard01::State00() {
     gScriptOutput.mVar[4] = 60;
     gScriptOutput.mVar[5] = 100;
     gScriptOutput.mChanged = 1;
-    if (fn_8001BEB0(gScriptInput.mSelf)) {
+    if (IsCharaHiding(gScriptInput.mSelf)) {
         state = 7;
     }
     return state;
@@ -5954,7 +5954,7 @@ int AI_magic_guard01::State01() {
     }
     if (gScriptInput.mOrderDone) {
         if (CanCharaAct(gScriptInput.mTarget)) {
-            int attacked = fn_8003D298(gScriptOutput.mVar[4], gScriptOutput.mVar[5]);
+            int attacked = ReactToAttackers(gScriptOutput.mVar[4], gScriptOutput.mVar[5]);
             if (attacked == 1) {
                 return Change(1);
             }
@@ -5987,7 +5987,7 @@ int AI_magic_guard01::State04() {
 }
 
 int AI_magic_guard01::State07() {
-    int attacked = fn_8003D298(gScriptOutput.mVar[4], gScriptOutput.mVar[5]);
+    int attacked = ReactToAttackers(gScriptOutput.mVar[4], gScriptOutput.mVar[5]);
     if (attacked == 10) {
         return Change(1);
     }
@@ -6023,7 +6023,7 @@ int AI_magic_guard01::State09() {
 }
 
 int AI_magic_guard01::State06() {
-    int attacked = fn_8003D298(gScriptOutput.mVar[4], gScriptOutput.mVar[5]);
+    int attacked = ReactToAttackers(gScriptOutput.mVar[4], gScriptOutput.mVar[5]);
     if (attacked == 10) {
         return Change(1);
     }
@@ -6066,7 +6066,7 @@ int AI_magic_guard01_2::State00() {
     gScriptOutput.mVar[4] = 60;
     gScriptOutput.mVar[5] = 100;
     gScriptOutput.mChanged = 1;
-    if (fn_8001BEB0(gScriptInput.mSelf)) {
+    if (IsCharaHiding(gScriptInput.mSelf)) {
         state = 7;
     }
     return state;
@@ -6078,7 +6078,7 @@ int AI_magic_guard01_2::State01() {
     }
     if (gScriptInput.mOrderDone) {
         if (CanCharaAct(gScriptInput.mTarget)) {
-            int attacked = fn_8003D298(gScriptOutput.mVar[4], gScriptOutput.mVar[5]);
+            int attacked = ReactToAttackers(gScriptOutput.mVar[4], gScriptOutput.mVar[5]);
             if (attacked == 10) {
                 return Change(1);
             }
@@ -6112,7 +6112,7 @@ int AI_magic_guard01_2::State04() {
 }
 
 int AI_magic_guard01_2::State07() {
-    int attacked = fn_8003D298(gScriptOutput.mVar[4], gScriptOutput.mVar[5]);
+    int attacked = ReactToAttackers(gScriptOutput.mVar[4], gScriptOutput.mVar[5]);
     if (attacked == 1) {
         return Change(1);
     }
@@ -6150,7 +6150,7 @@ int AI_magic_guard01_2::State09() {
 }
 
 int AI_magic_guard01_2::State06() {
-    int attacked = fn_8003D298(gScriptOutput.mVar[4], gScriptOutput.mVar[5]);
+    int attacked = ReactToAttackers(gScriptOutput.mVar[4], gScriptOutput.mVar[5]);
     if (attacked == 10) {
         return Change(1);
     }
@@ -6195,7 +6195,7 @@ int AI_magic_guard02::State00() {
     gScriptOutput.mVar[4] = 60;
     gScriptOutput.mVar[5] = 100;
     gScriptOutput.mChanged = 1;
-    if (fn_8001BEB0(gScriptInput.mSelf)) {
+    if (IsCharaHiding(gScriptInput.mSelf)) {
         state = 7;
     }
     return state;
@@ -6209,7 +6209,7 @@ int AI_magic_guard02::State01() {
         if (CanCharaAct(gScriptInput.mTarget)) {
             if (SecondMagic(gScriptInput.mSelf) == 9) {
                 if (gScriptInput.mHasTargetGimmick) {
-                    int attacked = fn_8003D298(gScriptOutput.mVar[4], gScriptOutput.mVar[5]);
+                    int attacked = ReactToAttackers(gScriptOutput.mVar[4], gScriptOutput.mVar[5]);
                     if (attacked == 10) {
                         return Change(1);
                     }
@@ -6231,7 +6231,7 @@ int AI_magic_guard02::State01() {
                 Order(7, 1, gScriptInput.mSelf);
                 return Change(9);
             }
-            int attacked = fn_8003D298(gScriptOutput.mVar[4], gScriptOutput.mVar[5]);
+            int attacked = ReactToAttackers(gScriptOutput.mVar[4], gScriptOutput.mVar[5]);
             if (attacked == 10) {
                 return Change(1);
             }
@@ -6266,7 +6266,7 @@ int AI_magic_guard02::State04() {
 int AI_magic_guard02::State07() {
     if (SecondMagic(gScriptInput.mSelf) == 9) {
         if (gScriptInput.mHasTargetGimmick) {
-            int attacked = fn_8003D298(gScriptOutput.mVar[4], gScriptOutput.mVar[5]);
+            int attacked = ReactToAttackers(gScriptOutput.mVar[4], gScriptOutput.mVar[5]);
             if (attacked == 1) {
                 return Change(1);
             }
@@ -6295,7 +6295,7 @@ int AI_magic_guard02::State07() {
         Order(7, 1, gScriptInput.mSelf);
         return Change(9);
     }
-    int attacked = fn_8003D298(gScriptOutput.mVar[4], gScriptOutput.mVar[5]);
+    int attacked = ReactToAttackers(gScriptOutput.mVar[4], gScriptOutput.mVar[5]);
     if (attacked == 1) {
         return Change(1);
     }
@@ -6331,7 +6331,7 @@ int AI_magic_guard02::State09() {
 }
 
 int AI_magic_guard02::State06() {
-    int attacked = fn_8003D298(gScriptOutput.mVar[4], gScriptOutput.mVar[5]);
+    int attacked = ReactToAttackers(gScriptOutput.mVar[4], gScriptOutput.mVar[5]);
     if (attacked == 10) {
         return Change(1);
     }
@@ -6884,7 +6884,7 @@ int AI_quark01::State00() {
     gScriptOutput.mVar[5] = 100;
     gScriptOutput.mVar[2] = (int)(1.5f * gScriptInput.mUnk30);
     gScriptOutput.mChanged = 1;
-    if (fn_8001BEB0(gScriptInput.mSelf)) {
+    if (IsCharaHiding(gScriptInput.mSelf)) {
         state = 7;
     }
     return state;
@@ -7070,7 +7070,7 @@ int AI_quark01::State13() {
 
 int fn_800384DC() {
     int state;
-    int attacked = fn_8003D298(gScriptOutput.mVar[4], gScriptOutput.mVar[5]);
+    int attacked = ReactToAttackers(gScriptOutput.mVar[4], gScriptOutput.mVar[5]);
     if (attacked == 10) {
         state = Change(1);
     } else if (attacked == 1) {
@@ -7143,7 +7143,7 @@ int AI_silence_guard01::State00() {
     gScriptOutput.mVar[4] = 60;
     gScriptOutput.mVar[5] = 100;
     gScriptOutput.mChanged = 1;
-    if (fn_8001BEB0(gScriptInput.mSelf)) {
+    if (IsCharaHiding(gScriptInput.mSelf)) {
         state = 7;
     }
     return state;
@@ -7155,7 +7155,7 @@ int AI_silence_guard01::State01() {
     }
     if (gScriptInput.mOrderDone) {
         if (CanCharaAct(gScriptInput.mTarget)) {
-            int attacked = fn_8003D298(gScriptOutput.mVar[4], gScriptOutput.mVar[5]);
+            int attacked = ReactToAttackers(gScriptOutput.mVar[4], gScriptOutput.mVar[5]);
             if (attacked == 1) {
                 return Change(1);
             }
@@ -7185,7 +7185,7 @@ int AI_silence_guard01::State04() {
 }
 
 int AI_silence_guard01::State07() {
-    int attacked = fn_8003D298(gScriptOutput.mVar[4], gScriptOutput.mVar[5]);
+    int attacked = ReactToAttackers(gScriptOutput.mVar[4], gScriptOutput.mVar[5]);
     if (attacked == 10) {
         return Change(1);
     }
@@ -7215,7 +7215,7 @@ int AI_silence_guard01::StateCommon() {
 }
 
 int AI_silence_guard01::State05() {
-    int attacked = fn_8003D298(gScriptOutput.mVar[4], gScriptOutput.mVar[5]);
+    int attacked = ReactToAttackers(gScriptOutput.mVar[4], gScriptOutput.mVar[5]);
     if (attacked == 1) {
         Order(15, 0);
         return Change(12);
@@ -7242,7 +7242,7 @@ int AI_sword_guard01::State00() {
     gScriptOutput.mVar[5] = 100;
     int state = 1;
     gScriptOutput.mChanged = 1;
-    if (fn_8001BEB0(gScriptInput.mSelf)) {
+    if (IsCharaHiding(gScriptInput.mSelf)) {
         state = 7;
     }
     return state;
@@ -7251,7 +7251,7 @@ int AI_sword_guard01::State00() {
 int AI_sword_guard01::State07() {
     int state = Move();
     if (state == 6) {
-        int attacked = fn_8003D298(gScriptOutput.mVar[4], gScriptOutput.mVar[5]);
+        int attacked = ReactToAttackers(gScriptOutput.mVar[4], gScriptOutput.mVar[5]);
         if (attacked == 10) {
             return Change(1);
         }
@@ -7282,7 +7282,7 @@ int AI_sword_guard01::State04() {
 }
 
 int AI_sword_guard01::State05() {
-    int attacked = fn_8003D298(gScriptOutput.mVar[4], gScriptOutput.mVar[5]);
+    int attacked = ReactToAttackers(gScriptOutput.mVar[4], gScriptOutput.mVar[5]);
     if (attacked == 10) {
         return Change(1);
     }
@@ -7316,7 +7316,7 @@ int AI_sword_guard01::State08() {
 }
 
 int AI_sword_guard01::State06() {
-    int attacked = fn_8003D298(gScriptOutput.mVar[4], gScriptOutput.mVar[5]);
+    int attacked = ReactToAttackers(gScriptOutput.mVar[4], gScriptOutput.mVar[5]);
     if (attacked == 1) {
         Order(15, 0);
         return Change(12);
@@ -7361,7 +7361,7 @@ int AI_sword_guard01::State01() {
     }
     if (gScriptInput.mOrderDone) {
         if (CanCharaAct(gScriptInput.mTarget)) {
-            int attacked = fn_8003D298(gScriptOutput.mVar[4], gScriptOutput.mVar[5]);
+            int attacked = ReactToAttackers(gScriptOutput.mVar[4], gScriptOutput.mVar[5]);
             if (attacked == 1) {
                 Order(15, 0);
                 return Change(12);
@@ -8073,7 +8073,7 @@ int AI_return_guard01::State13() {
 
 int fn_8003CDB0() {
     if (gScriptInput.mTargetDistance < GetWeaponRange(gScriptInput.mSelf)) {
-        if (fn_8001BEB0(gScriptInput.mSelf)) {
+        if (IsCharaHiding(gScriptInput.mSelf)) {
             Order(6, 1);
             return Change(9);
         }
@@ -8107,7 +8107,7 @@ int fn_8003D084(CharaTask* chara) {
             state = Change(1);
         }
     } else if (fn_8001BF44(gScriptInput.mSelf, chara)) {
-        if (fn_8001BEB0(gScriptInput.mSelf)) {
+        if (IsCharaHiding(gScriptInput.mSelf)) {
             state = Change(1);
         } else if (Select5DC()) {
             state = Change(4);
@@ -8122,7 +8122,7 @@ int fn_8003D084(CharaTask* chara) {
     return state;
 }
 
-int fn_8003D298(int guardHp, int waitHp) {
+int ReactToAttackers(int guardHp, int waitHp) {
     int state;
     int attacked = CountAttackers(gScriptInput.mSelf);
     if (attacked == 10) {
@@ -8147,7 +8147,7 @@ int fn_8003D298(int guardHp, int waitHp) {
 
 int fn_8003D3F8() {
     if (gScriptInput.mTargetDistance < gScriptInput.mUnk44) {
-        if (fn_8001BEB0(gScriptInput.mSelf)) {
+        if (IsCharaHiding(gScriptInput.mSelf)) {
             Order(7, 0);
             return Change(9);
         }
@@ -8173,7 +8173,7 @@ int fn_8003D3F8() {
 int fn_8003D6E8() {
     if (gScriptInput.mTargetDistance < gScriptInput.mUnk44) {
         if (gScriptInput.mTargetDistance >= gScriptInput.mUnk30 * 2) {
-            if (fn_8001BEB0(gScriptInput.mSelf)) {
+            if (IsCharaHiding(gScriptInput.mSelf)) {
                 return -1;
             }
             if (Select5DC()) {
@@ -8210,7 +8210,7 @@ int fn_8003D6E8() {
 
 int fn_8003DBA4() {
     int state;
-    if (gScriptInput.mTargetDistance < gScriptInput.mUnk34 || fn_8001BEB0(gScriptInput.mSelf)) {
+    if (gScriptInput.mTargetDistance < gScriptInput.mUnk34 || IsCharaHiding(gScriptInput.mSelf)) {
         Approach(gScriptInput.mTarget);
         gScriptOutput.mChanged = 1;
         state = 6;

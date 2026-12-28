@@ -130,7 +130,7 @@ void CosEditBase::LoopExecute() {
                     mLoadings[i].mProtector->RestoreParts();
                     if (BattleTask::instance_ != 0) {
                         mLoadings[i].mChara->GetStatus()->ClearBuffSP();
-                        BattleTask::instance_->fn_8010C00C(mLoadings[i].mChara);
+                        BattleTask::instance_->CalcWeaponPassiveSp(mLoadings[i].mChara);
                     }
                     mLoadings[i].mChara->GetStatus()->CalcBaseParam();
                     if (mLoadings[i].mChara->mArmsNo < 0 &&
@@ -508,7 +508,7 @@ void CosEditBase::DeleteCharas() {
 }
 
 // 0x801CE5B0
-void CosEditBase::fn_801CE5B0(int kind, int isMove) {
+void CosEditBase::ChangeBoardKind(int kind, int isMove) {
     if (kind == mBoardKind) {
         return;
     }
@@ -577,13 +577,13 @@ void CosEditBase::DressProtector(int playerType, CharaTask* chara, int category,
             Inventory::instance_->mColors[playerType].mColorNos[mColorIndex] = mColor;
         }
     }
-    Inventory::instance_->mStatus[playerType].fn_80134774(category, hide);
+    Inventory::instance_->mStatus[playerType].SetHiddenArmor(category, hide);
     if (arg6 != 0 && hide != 0) {
         return;
     }
 
     if (chara != 0) {
-        chara->GetStatus()->fn_80134774(category, hide);
+        chara->GetStatus()->SetHiddenArmor(category, hide);
             CostumeEditParam* param = Inventory::instance_->GetProtectorEditParam(slot);
             Protector* protector =
                 new (MEMORY_TAG_6, "", "", 0) Protector(category, number, slot, chara, param, 0, hide, 1, 0);

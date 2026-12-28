@@ -11,8 +11,8 @@ class WaitCallback {
 public:
     // Inlined in 0x8047A4C8, with two empty strings of its own at 0x8087E078.
     static void Create();
-    // 0x8047AEBC, only called by 0x8047A4C8.
-    void fn_8047AEBC(boost::function<void()> callback) { mCallbacks.push_back(callback); }
+    // 0x8047AEBC, name descriptive, only called by 0x8047A4C8.
+    void Add(boost::function<void()> callback) { mCallbacks.push_back(callback); }
     // Inlined in 0x80046228, 0x80473FCC and main. Descriptive name.
     void CallAll() {
         for (unsigned int i = 0; i < mCallbacks.size(); i++) {

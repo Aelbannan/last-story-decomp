@@ -55,8 +55,8 @@ public:
     int IsAnalogMoved(Channel channel, int axis, float limit) const;  // 0x800DEFAC, name descriptive: did the axis move by more than the limit
     void SetPointerEnabled(int enable);                         // 0x800DF0F0, name descriptive: turns the pointer on or off
     Vector2 GetPointer(int channel) const;                      // 0x800DF154, name descriptive: position of the pointer
-    void fn_800DF16C(int minutes);                              // sets the time until the controllers turn off
-    int fn_800DF1D0() const;                                    // charge of the battery of the first one, 0 to 4
+    void SetAutoSleepTime(int minutes);                         // 0x800DF16C, name descriptive: sets the time until the controllers turn off
+    int GetBatteryLevel() const;                                // 0x800DF1D0, name descriptive: charge of the battery of the first one, 0 to 4
 
     KPADStatus mStatus[CHANNEL_MAX][SAMPLE_MAX];   // +0x0000: the first one is the newest
     unsigned int mFlags[CHANNEL_MAX];              // +0x3C00

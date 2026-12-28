@@ -27,16 +27,16 @@ static const char* const sUnk8073B1B0[] = {
 ControlAttractHateCharge::ControlAttractHateCharge(CharaTask* owner) : ControlBase(owner) {
     mOwner->mCtrlModeSub = 0x2E;
     atn::Model& model = mOwner->mModel;
-    mOwner->fn_8015495C(0, 1, 1, 1);
+    mOwner->ClearAiAction(0, 1, 1, 1);
     model.mActiveSetNum = 1;
     model.mMotionSets[0].mWeight = 1.0f;
     model.SetMotionSpeed(0, 1.0f);
     model.SetMotion(0, 0x173, 0.0f, 0, 0, 0.1f, 1);
     mTimer = model.GetMotionEndFrame(0);
     atn::SE::Play(sUnk8073B1B0[0], mOwner->mPosition, 1.0f, 0, -1);
-    mOwner->fn_801446F0();
+    mOwner->StopMove();
     BattleTask::instance_->PlayAttractHateChargeEfp(mOwner, &model);
-    BattleTask::instance_->fn_80105DCC(mOwner, &model, 1);
+    BattleTask::instance_->PlayAttractHateStartEfp(mOwner, &model, 1);
 }
 
 int ControlAttractHateCharge::Execute() {
@@ -87,8 +87,8 @@ int ControlAttractHateCharge::Execute() {
 }
 
 void ControlAttractHateCharge::Cancel() {
-    BattleTask::instance_->fn_8010607C(mOwner);
-    BattleTask::instance_->fn_80105F3C(mOwner);
+    BattleTask::instance_->StopAttractHateEfp(mOwner);
+    BattleTask::instance_->StopAttractHateStartEfp(mOwner);
 }
 
 ControlOverdrive::ControlOverdrive(CharaTask* owner, int skillId)
@@ -99,8 +99,8 @@ ControlOverdrive::ControlOverdrive(CharaTask* owner, int skillId)
     model.mMotionSets[0].mWeight = 1.0f;
     model.SetMotionSpeed(0, 1.0f);
     model.SetMotion(0, 0x17C, 0.0f, 0, 0, 0.1f, 1);
-    mOwner->fn_801446F0();
-    mOwner->fn_8015495C(0, 1, 1, 1);
+    mOwner->StopMove();
+    mOwner->ClearAiAction(0, 1, 1, 1);
     mOwner->mGuard = 0;
     mOwner->mLookTarget = 0;
     if (!mEfpPlayed) {
@@ -141,7 +141,7 @@ int ControlOverdrive::Execute() {
         int time = (int)((float)skill->mEffect.mDuration * rate);
         mOwner->mStatus.mTensionTime = (float)time;
         mOwner->mStatus.mTensionTimeMax = (float)time;
-        BattleTask::Order()->fn_800FB4B0(mOwner, skill, BattleTask::Order()->GetHitId(), mOwner->mPosition,
+        BattleTask::Order()->ApplySkillInRange(mOwner, skill, BattleTask::Order()->GetHitId(), mOwner->mPosition,
                                                0, 30, -1, 0);
         mOwner->mStatus.mTension = 0.0f;
         if (AIManager::Instance() != 0 && AIManager::Instance()->FindTarget(mOwner, skill) != 0) {

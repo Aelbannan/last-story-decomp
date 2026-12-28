@@ -256,7 +256,7 @@ void Em308ParmCrab::LoopExecute() {
     } else {
         switch (mActionMode) {
         case 7:
-            if (fn_80158BB4()) {
+            if (IsAttackEnd()) {
                 StartWait();
             } else if (mModel.GetMotionFrame(0) >= 12.0f && mModel.GetMotionFrame(0) <= 17.0f) {
                 BattleTask::instance_->Attack(this, mTackleSkill, mHitId, 0.0f, 30, -1);
@@ -325,14 +325,14 @@ void Em308ParmCrab::LoopExecute() {
             }
         }
     }
-    fn_8014C540();
+    UpdateStatus();
     Update();
 }
 
 void Em308ParmCrab::Draw() {
     if (mModel.FindMaterial("em202_body") != 0 && mModel.FindMaterial("em202_tail") != 0) {
         atn::Color color(1.0f, 1.0f, 1.0f, 1.0f);
-        if (mStatus.fn_80267B30()) {
+        if (mStatus.IsDefenseDown()) {
             color = gGuardOffColor;
         }
         mBodyColor = Lerp(mBodyColor, color, 0.15f);
@@ -359,7 +359,7 @@ void Em308ParmCrab::UpdateCollision() {
 }
 
 void Em308ParmCrab::Damaged(AttackInfo& info, int a) {
-    bool isHelpless = mStatus.fn_80267B30();
+    bool isHelpless = mStatus.IsDefenseDown();
     if (!isHelpless) {
         if (mActionMode == 8) {
             info.mForce = atn::constant::VEC3_ZERO;
@@ -455,7 +455,7 @@ void Em308ParmCrab::UpdateMove() {
         return;
     }
     if (mCtrlMode == 6) {
-        fn_8013A258();
+        UpdateProgramControl();
         return;
     }
     rotation = mRotation;
@@ -538,7 +538,7 @@ void Em308ParmCrab::UpdateNeedle() {
         }
         break;
     case 2:
-        if (fn_80158BB4()) {
+        if (IsAttackEnd()) {
             StartWait();
         } else if (12.5f < mModel.GetMotionFrame(0) && mModel.GetMotionFrame(0) < 13.5f) {
             mNeedleChargeFrame++;
@@ -720,7 +720,7 @@ void Em308ParmCrab::ControlDead() {
         } else {
             mDeadDone = 1;
             Deactivate();
-            fn_800EE360();
+            NotifyDefeat();
         }
     } else {
         fn_8013CB68(0.0f, atn::GetRotationFromDirection(mPushVelocity), 1.0f, 0);
@@ -804,9 +804,9 @@ void Em308ParmCrab::StartDeath() {
     mNeedleChargeSound.Stop(0, 0);
     atn::EffectManager::instance_->GroupClear(this, 200, 0);
     ClearConditionEffect();
-    fn_80178A6C();
-    fn_8015495C(0, 1, 1, 1);
-    fn_8016DA4C();
+    ClearBufferedSkills();
+    ClearAiAction(0, 1, 1, 1);
+    ClearChant();
     ChangeActionMode(2);
     SetControlMode(9);
     mModel.ClearMotion(0, 0.0f);

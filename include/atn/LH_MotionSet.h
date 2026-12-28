@@ -14,7 +14,7 @@ public:
 
     virtual void LoadRequest(const char* name);
 
-    void fn_80477694(const char* name);  // 0x80477694: loads the file without sharing it with other handles
+    void LoadUnshared(const char* name);  // 0x80477694, name descriptive: loads the file without sharing it with other handles
     void LoadMotion(Model& model);       // 0x804776F4: gives the motions to a model
 
 protected:

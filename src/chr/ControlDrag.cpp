@@ -13,7 +13,7 @@ ControlDraggingStart::ControlDraggingStart(CharaTask* owner, CharaTask* target) 
     model.mMotionSets[0].mWeight = 1.0f;
     model.SetMotion(0, 0x218, 0.0f, 0, 0, 0.1f, 1);
     model.SetMotionSpeed(0, 1.0f);
-    mOwner->fn_801446F0();
+    mOwner->StopMove();
     mOwner->mDragTarget = target;
 }
 
@@ -29,7 +29,7 @@ ControlDraggedStart::ControlDraggedStart(CharaTask* owner, CharaTask* target) : 
     model.mMotionSets[0].mWeight = 1.0f;
     model.SetMotion(0, 0x21A, 0.0f, 0, 0, 0.1f, 1);
     model.SetMotionSpeed(0, 1.0f);
-    mOwner->fn_801446F0();
+    mOwner->StopMove();
     mOwner->mDragger = target;
 }
 

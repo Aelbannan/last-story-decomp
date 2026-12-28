@@ -11,7 +11,7 @@ class LH_Efp : public LoadHandle {
 public:
     virtual void LoadRequest(const char* name);
 
-    EfpData* fn_80473C20() const;  // 0x80473C20
+    EfpData* GetData() const;  // 0x80473C20, name descriptive
 };
 
 } // namespace atn

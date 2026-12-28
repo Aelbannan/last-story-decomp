@@ -48,7 +48,7 @@ MapLocatorInstance::MapLocatorInstance(const char* name, const atn::LocatorEx& l
 }
 
 bool MapLocatorInstance::Query() {
-    if (mInstance.mEntry->fn_8009FFCC()) {
+    if (mInstance.mEntry->IsLoading()) {
         return false;
     }
     mInstance.SetMatrix(mInstance.mMtx);

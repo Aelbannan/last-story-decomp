@@ -16,7 +16,7 @@ void LoadColliTree::Setup() {
     }
 }
 
-ColliTreeData* LH_ColliTree::fn_80472D64() const {
+ColliTreeData* LH_ColliTree::GetTreeData() const {
     return mCore != 0 ? ((LoadColliTree*)mCore)->mTreeData : 0;
 }
 

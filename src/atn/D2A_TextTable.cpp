@@ -34,7 +34,7 @@ int D2A_Manager::TextTable::IsLoading() {
         }
         if (mFile.GetBuffer() != 0) {
             unsigned int length = mFile.GetSize() / 2;
-            fn_801F36C8((const wchar_t*)mFile.GetBuffer(), length - 1);
+            Parse((const wchar_t*)mFile.GetBuffer(), length - 1);
         }
         mFile.Release();
         mState = 2;
@@ -42,7 +42,7 @@ int D2A_Manager::TextTable::IsLoading() {
     return 0;
 }
 
-void D2A_Manager::TextTable::fn_801F36C8(const wchar_t* text, unsigned int length) {
+void D2A_Manager::TextTable::Parse(const wchar_t* text, unsigned int length) {
     Clear();
 
     std::vector<std::pair<int, std::wstring> > lines;
@@ -72,7 +72,7 @@ void D2A_Manager::TextTable::fn_801F36C8(const wchar_t* text, unsigned int lengt
     }
 }
 
-int D2A_Manager::TextTable::fn_801F3E20(std::wstring& text, unsigned int id) {
+int D2A_Manager::TextTable::FindText(std::wstring& text, unsigned int id) {
     for (unsigned int i = 0; i < size(); i++) {
         if (id == (*this)[i].mId) {
             text = (*this)[i].mText;

@@ -79,7 +79,7 @@ void CopyRobotTask::LoopExecute() {
         Update();
         return;
     }
-    fn_8014C540();
+    UpdateStatus();
     switch (mCopyMode) {
     case 0:
         if (mCopyChara != 0) {
@@ -94,7 +94,7 @@ void CopyRobotTask::LoopExecute() {
             memcpy(mModel.GetMotionBuffers(), mCopyChara->mModel.GetMotionBuffers(),
                    mModel.GetChunk()->mNodeCount * sizeof(atn::MotionBuffer));
             mModel.CalcMatrixStack(0);
-            fn_80148B38((atn::RenderManager::instance_->GetCamera().GetPosition() - mPosition).GetSquareLength());
+            UpdateEquipModels((atn::RenderManager::instance_->GetCamera().GetPosition() - mPosition).GetSquareLength());
             UpdateCollision();
             mColliCapsule.ClearFlags(1);
             UpdateDamageSphere();
@@ -165,7 +165,7 @@ void CopyRobotTask::Draw() {
 
 void CopyRobotTask::Damaged(AttackInfo& info, int a) {}
 
-void CopyRobotTask::fn_801CCD00(int mode) {
+void CopyRobotTask::SetCopyMode(int mode) {
     if (mode == mCopyMode) {
         return;
     }

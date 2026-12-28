@@ -9,14 +9,14 @@ LoadEfp::~LoadEfp() {}
 
 void LoadEfp::Setup() {
     if (mState == 2) {
-        if (mData.fn_80243814(mBuffer, mBufferSize) == 0) {
+        if (mData.UpdateLoad(mBuffer, mBufferSize) == 0) {
             SetState(3);
             Clear();
         }
     }
 }
 
-EfpData* LH_Efp::fn_80473C20() const {
+EfpData* LH_Efp::GetData() const {
     return mCore != 0 ? &((LoadEfp*)mCore)->mData : 0;
 }
 

@@ -25,7 +25,7 @@ int EffFile::IsLoading() {
         return 1;
     }
     if (mField00 == 0) {
-        mField00 = mHandle.fn_804738C4();
+        mField00 = mHandle.GetEffect();
     }
     return 0;
 }
@@ -42,7 +42,7 @@ void EffFile::Destroy() {
 }
 
 // 0x80237784
-int EffFile::fn_80237784(int frame) const {
+int EffFile::GetEndFrame(int frame) const {
     return mField00 != 0 ? CalcEndFrame(mField00, frame) : 0;
 }
 

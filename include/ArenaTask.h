@@ -43,11 +43,11 @@ public:
     virtual void LoopExecute();  // slot 2, 0x8004350C
     virtual void Draw();         // slot 3, 0x800437A4
 
-    void fn_80043A24();                                           // 0x80043A24
-    void fn_80043B34();                                           // 0x80043B34
+    void InitMembers();                                           // 0x80043A24, name descriptive
+    void Start();                                                 // 0x80043B34, name descriptive
     void Finish();                                                // 0x80043BDC, name descriptive
-    void fn_80043BF4(int type, CharaTask* attacker, CharaTask* target);  // 0x80043BF4
-    void fn_80043D58(int index);                                  // 0x80043D58
+    void NotifyDefeat(int type, CharaTask* attacker, CharaTask* target);  // 0x80043BF4, name descriptive
+    void OpenMessage(int index);  // 0x80043D58, name descriptive
 
     Member* FindMember(const CharaTask* chara) {
         for (unsigned int i = 0; i < mMembers.size(); i++) {

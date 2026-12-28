@@ -178,7 +178,7 @@ void BattleResult::LoopExecute() {
                 PlayWithLoop(mItem, mItemLoop, -1.0f);
             }
             if (mName->GetTimer() <= 0.0f) {
-                fn_800F1378();
+                Hide();
             }
             break;
     }
@@ -201,7 +201,7 @@ void BattleResult::Draw() {
     }
 }
 
-void BattleResult::fn_800F0D14(int type) {
+void BattleResult::Open(int type) {
     LogMessageTask::instance_->mMessages.clear();
     mExpCounts.clear();
     atn::SE::Play("SE_UI001_010", 1.0f, 0, -1);
@@ -331,7 +331,7 @@ void BattleResult::fn_800F0D14(int type) {
     mTreasures.clear();
 }
 
-void BattleResult::fn_800F1378() {
+void BattleResult::Hide() {
     mState = STATE_END;
     mCountFrame = 0.0f;
     mHasItem = 0;
@@ -340,6 +340,6 @@ void BattleResult::fn_800F1378() {
     }
 }
 
-void BattleResult::fn_800F13B0() {
+void BattleResult::ClearTreasures() {
     mTreasures.clear();
 }

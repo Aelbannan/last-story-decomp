@@ -140,7 +140,7 @@ D2AMpMenuLobby::D2AMpMenuLobby(atn::Task* parent, int arg1, int mode)
         mArrowTimes[i] = -1;
     }
     D2AMpMenuSetRule::CreateInstance(this);
-    mFade = atn::FadeColor::fn_8006A250(gManager2, 15, 0, 0xFF000000);
+    mFade = atn::FadeColor::SetTask(gManager2, 15, 0, 0xFF000000);
     mFade->mDepth = -100.0f;
 }
 
@@ -216,7 +216,7 @@ void D2AMpMenuLobby::SetState(int state) {
         switch (mState) {
         case 1:
             OnOpen();
-            fn_804BF550();
+            UpdateButtonColors();
             ShowRule();
             gMenuCommonTask->SetHelpOffset(-100.0f);
             if (mode == 2) {
@@ -247,16 +247,16 @@ void D2AMpMenuLobby::SetState(int state) {
             break;
         case 2:
             gD2ACommonDialog->Close();
-            gD2ACommonDialog->fn_804ACDBC();
+            gD2ACommonDialog->HideLayouts();
             gD2ACommonDialog->OpenYesNo(0, 1.0f, 1, 0);
-            gD2ACommonDialog->fn_804ACD10();
+            gD2ACommonDialog->ShowLayouts();
             gD2ACommonDialog->SetTextLine(gMpText->GetText(241), 0);
             break;
         case 3: {
             gD2ACommonDialog->Close();
-            gD2ACommonDialog->fn_804ACDBC();
+            gD2ACommonDialog->HideLayouts();
             gD2ACommonDialog->OpenYesNo(0, 1.0f, 0, 0);
-            gD2ACommonDialog->fn_804ACD10();
+            gD2ACommonDialog->ShowLayouts();
             wchar_t text[256];
             memset(text, 0, sizeof(text));
             const wchar_t* modeName = gMpText->GetText(mode == 1 ? TEXT_208 : TEXT_209);
@@ -269,8 +269,8 @@ void D2AMpMenuLobby::SetState(int state) {
             atn::D2A_Task::Play(mInfoStart, 1.0f, 0);
             ShowModeButton(mode);
             mCharaRequest = -1;
-            fn_804C18A8();
-            fn_804BFB54();
+            UpdateSlots();
+            PlaceSlots();
             mSlots[mMySlot].mProfile->GetVars().SetVariableColor("col0003(1)", 0.0f, 0);
             mSlots[mMySlot].mProfile->GetVars().SetVariableColor("col0004(1)", 0.0f, 0);
             mFaceSelect->GetVars().SetVariableColor("col0001(1)", 0.0f, 0);
@@ -295,7 +295,7 @@ void D2AMpMenuLobby::SetState(int state) {
             mSlots[mMySlot].mProfile->GetVars().SetVariablePos("pos0011_01(1)", 200.0f, 4);
             mInfoStart->GetVars().SetVariableString("string0002(1)", L"$Ba");
             mInfoStart->GetVars().SetVariableString("string0001(1)", gMpText->GetText(206));
-            fn_804BF550();
+            UpdateButtonColors();
             if (player != 0) {
                 player->mReady = 1;
             }
@@ -305,7 +305,7 @@ void D2AMpMenuLobby::SetState(int state) {
             gManager2->mLobbyLocked = 1;
             gNetManager->fn_8050A638(1);
             gD2ACommonDialog->Close();
-            gD2ACommonDialog->fn_804ACDBC();
+            gD2ACommonDialog->HideLayouts();
             atn::D2A_Task::Play(mConnect, 1.0f, 1);
             mConnect->GetVars().SetVariableString("cmd01", gMpText->GetText(258));
             mConnect->GetVars().SetVariableString("string0003(1)", gMpText->GetText(258));
@@ -313,10 +313,10 @@ void D2AMpMenuLobby::SetState(int state) {
             break;
         case 7: {
             gD2ACommonDialog->Close();
-            gD2ACommonDialog->fn_804ACDBC();
+            gD2ACommonDialog->HideLayouts();
             mNoVotes = HasNoVotes();
             mMapDecided = 0;
-            fn_804C23E4();
+            ChooseVotedMap();
             atn::D2A_Task::Play(mMapLogo, 1.0f, 0);
             if (gManager2->GetMode() != 2) {
                 atn::D2A_Task::Play(mMapList9, 1.0f, 0);
@@ -348,7 +348,7 @@ void D2AMpMenuLobby::SetState(int state) {
         case 8:
             mMapCursor = cursor;
             gD2ACommonDialog->Close();
-            gD2ACommonDialog->fn_804ACDBC();
+            gD2ACommonDialog->HideLayouts();
             OnClose();
             atn::D2A_Task::Play(mMapBase, 1.0f, 0);
             atn::D2A_Task::Play(mRaidBase, -1.0f, 0);
@@ -394,18 +394,18 @@ void D2AMpMenuLobby::EndPrevState() {
     switch (mPrevState) {
     case 2:
         gD2ACommonDialog->Close();
-        gD2ACommonDialog->fn_804ACDBC();
+        gD2ACommonDialog->HideLayouts();
         break;
     case 3:
         gD2ACommonDialog->Close();
-        gD2ACommonDialog->fn_804ACDBC();
+        gD2ACommonDialog->HideLayouts();
         break;
     case 4:
         atn::D2A_Task::Stop(mFaceSelect);
         break;
     case 5:
         OnOpen();
-        fn_804BF550();
+        UpdateButtonColors();
         atn::D2A_Task::Play(mRaidBase, 1.0f, 0);
         atn::D2A_Task::Play(mRaidTime, 1.0f, 0);
         if (mode == 2) {
@@ -448,47 +448,47 @@ void D2AMpMenuLobby::EndPrevState() {
 void D2AMpMenuLobby::LoopExecute() {
     mTimer++;
     if (mSkipExecute != 0) {
-        fn_804C18A8();
-        fn_804BFB54();
-        fn_804BF9AC();
+        UpdateSlots();
+        PlaceSlots();
+        UpdateArrows();
         mSkipExecute = 0;
         return;
     }
     switch (mState) {
     case 1:
-        fn_804C18A8();
-        fn_804BFB54();
+        UpdateSlots();
+        PlaceSlots();
         if (mRaidBase->GetTimer() >= 10.0f) {
             SetState(4);
         }
         break;
     case 2:
         if (gD2ACommonDialog->mState != 0) {
-            if (gD2ACommonDialog->fn_804AC79C()) {
+            if (gD2ACommonDialog->IsYesAnswered()) {
                 // Twice in the original.
                 mNextState = 9;
                 SetState(8);
                 mNextState = 9;
                 SetState(8);
                 gManager2->SendStatus(0);
-            } else if (gD2ACommonDialog->fn_804AC7EC()) {
+            } else if (gD2ACommonDialog->IsNoAnswered()) {
                 SetState(mPrevState);
             } else if (gManager2->GetLobbyTimer() < 90 && gNetManager->GetMemberNum() != 1) {
-                gD2ACommonDialog->fn_804AD738();
+                gD2ACommonDialog->Cancel();
             }
         }
-        fn_804C18A8();
-        fn_804BFB54();
-        fn_804BF9AC();
+        UpdateSlots();
+        PlaceSlots();
+        UpdateArrows();
         break;
     case 3:
-        fn_804BE4A4();
-        fn_804C18A8();
-        fn_804BFB54();
-        fn_804BF9AC();
+        UpdateModeQuestion();
+        UpdateSlots();
+        PlaceSlots();
+        UpdateArrows();
         break;
     case 4:
-        fn_804BE610();
+        UpdateSelect();
         break;
     case 5:
         if (gManager2->IsHost() && gD2AMpMenuSetRule != 0 && gD2AMpMenuSetRule->GetState() == 5) {
@@ -498,7 +498,7 @@ void D2AMpMenuLobby::LoopExecute() {
         }
         break;
     case 6:
-        fn_804BEDB8();
+        UpdateReady();
         break;
     case 10: {
         int connected = DWC_GetSuspendMatch();
@@ -515,7 +515,7 @@ void D2AMpMenuLobby::LoopExecute() {
         }
         break;
     case 8:
-        fn_804C0430();
+        UpdateClose();
         if (mMapDecided) {
             const PlayerInfo* host = gManager2->FindMember(gNetManager->GetHostId());
             if (host != 0) {
@@ -558,9 +558,9 @@ int D2AMpMenuLobby::GetInput(int count) {
 }
 
 // The question whether to change the mode.
-void D2AMpMenuLobby::fn_804BE4A4() {
+void D2AMpMenuLobby::UpdateModeQuestion() {
     if (gD2ACommonDialog->mState != 0) {
-        if (gD2ACommonDialog->fn_804AC79C()) {
+        if (gD2ACommonDialog->IsYesAnswered()) {
             if (gManager2->GetMode() == 0) {
                 gManager2->mMode540 = 1;
                 gD2AMpMenu->mMode = 1;
@@ -573,10 +573,10 @@ void D2AMpMenuLobby::fn_804BE4A4() {
                 mInfoStart->GetVars().SetVariableColor("col0005", 0.0f, 0);
             }
             SetState(mPrevState);
-        } else if (gD2ACommonDialog->fn_804AC7EC()) {
+        } else if (gD2ACommonDialog->IsNoAnswered()) {
             SetState(mPrevState);
         } else if (gManager2->GetLobbyTimer() < 90 && gNetManager->GetMemberNum() != 1) {
-            gD2ACommonDialog->fn_804AD738();
+            gD2ACommonDialog->Cancel();
         }
     }
 }
@@ -585,7 +585,7 @@ void D2AMpMenuLobby::fn_804BE4A4() {
 inline void D2AMpMenuLobby::ShowStartNotice() {
     if (gD2ACommonDialog->mState == 0 || gD2ACommonDialog->IsAnswered()) {
         gD2ACommonDialog->OpenNotice(0, 1.0f, 1);
-        gD2ACommonDialog->fn_804ACD10();
+        gD2ACommonDialog->ShowLayouts();
         gD2ACommonDialog->SetText(gMpText->GetText(242));
         atn::D2A_Task::Play(mInfoStart, -1.0f, 0);
         mNoticeShown = 1;
@@ -615,7 +615,7 @@ inline bool D2AMpMenuLobby::StartGame() {
 }
 
 // Choice of the character and the map.
-void D2AMpMenuLobby::fn_804BE610() {
+void D2AMpMenuLobby::UpdateSelect() {
     atn::Pad* pad = atn::Pad::instance_;
     PlayerInfo* player = gManager2->GetMyPlayerInfo();
 
@@ -626,7 +626,7 @@ void D2AMpMenuLobby::fn_804BE610() {
         mLastTime = gManager2->GetLobbyTimer();
     }
     if (!gManager2->IsHost()) {
-        fn_804C0094();
+        FollowHostMode();
     } else if (gManager2->GetLobbyTimer() == -1 || gManager2->GetLobbyTimer() > 900 || gNetManager->GetMemberNum() == 1) {
         if (Config::instance_->mKeyInput.Press(0x35)) {
             if (gManager2->GetMode() != 2) {
@@ -640,16 +640,16 @@ void D2AMpMenuLobby::fn_804BE610() {
         atn::D2A_Task::Play(mFaceSelect, 1.0f, 0);
         mFaceSelect->SetTimer(5.0f);
     }
-    fn_804C18A8();
-    fn_804BFB54();
-    fn_804BF550();
-    fn_804BF9AC();
+    UpdateSlots();
+    PlaceSlots();
+    UpdateButtonColors();
+    UpdateArrows();
     if (mCharaRequest != -1 && mCharaRequest == player->mSetting.mChara) {
         mCharaRequest = -1;
     }
     if (gD2ACommonDialog->mState != 0 && gD2ACommonDialog->IsAnswered()) {
         gD2ACommonDialog->Close();
-        gD2ACommonDialog->fn_804ACDBC();
+        gD2ACommonDialog->HideLayouts();
         atn::D2A_Task::Play(mInfoStart, 1.0f, 0);
     }
     int input = GetInput(0);
@@ -664,12 +664,12 @@ void D2AMpMenuLobby::fn_804BE610() {
             return;
         }
     }
-    if (fn_804C2C14()) {
+    if (HasPlayerLeft()) {
         LeaveBrokenSession();
         return;
     }
     if (gManager2->GetMode() == 1) {
-        fn_804C0548();
+        UpdateTeamSelect();
     }
     if (player == 0) {
         return;
@@ -716,20 +716,20 @@ void D2AMpMenuLobby::fn_804BE610() {
 }
 
 // The player is ready and waits for the others.
-void D2AMpMenuLobby::fn_804BEDB8() {
+void D2AMpMenuLobby::UpdateReady() {
     atn::Pad* pad = atn::Pad::instance_;
 
     if (!gManager2->IsHost()) {
-        fn_804C0094();
+        FollowHostMode();
     }
-    fn_804C18A8();
-    fn_804BFB54();
-    fn_804BF550();
-    fn_804BF9AC();
+    UpdateSlots();
+    PlaceSlots();
+    UpdateButtonColors();
+    UpdateArrows();
     gManager2->fn_804EB270(0);
     if (gD2ACommonDialog->mState != 0 && gD2ACommonDialog->IsAnswered()) {
         gD2ACommonDialog->Close();
-        gD2ACommonDialog->fn_804ACDBC();
+        gD2ACommonDialog->HideLayouts();
         atn::D2A_Task::Play(mInfoStart, 1.0f, 0);
         if (mNoticeShown) {
             mNoticeShown = 0;
@@ -786,7 +786,7 @@ void D2AMpMenuLobby::fn_804BEDB8() {
             gManager2->fn_804E8A84(224);
         }
     }
-    if (fn_804C2C14()) {
+    if (HasPlayerLeft()) {
         LeaveBrokenSession();
     } else if (gD2AMpMenu->GetMode() == 1 && gManager2->fn_804EB270(0) && !gManager2->fn_804EB2DC()) {
         ShowStartNotice();
@@ -794,7 +794,7 @@ void D2AMpMenuLobby::fn_804BEDB8() {
 }
 
 // Colors of the buttons in the start layout.
-void D2AMpMenuLobby::fn_804BF550() {
+void D2AMpMenuLobby::UpdateButtonColors() {
     if (gManager2->IsHost()) {
         if (mState == 6) {
             if (gManager2->fn_804FC014()) {
@@ -838,7 +838,7 @@ void D2AMpMenuLobby::fn_804BF550() {
 }
 
 // Lets the arrows flash.
-void D2AMpMenuLobby::fn_804BF9AC() {
+void D2AMpMenuLobby::UpdateArrows() {
     for (int i = 0; i < ARROW_COUNT; i++) {
         if (mArrowTimes[i] != -1) {
             float color = mArrowTimes[i] <= 5 ? mArrowTimes[i] * 51 : 255 - (mArrowTimes[i] - 5) * 51;
@@ -860,7 +860,7 @@ void D2AMpMenuLobby::fn_804BF9AC() {
 }
 
 // Moves the slots to their places: first the players, then the empty ones.
-void D2AMpMenuLobby::fn_804BFB54() {
+void D2AMpMenuLobby::PlaceSlots() {
     char name[64] = {0};
     atn::D2ARect rect;
     int count = 0;
@@ -897,7 +897,7 @@ void D2AMpMenuLobby::fn_804BFB54() {
 }
 
 // Follows a change of the mode by the host.
-void D2AMpMenuLobby::fn_804C0094() {
+void D2AMpMenuLobby::FollowHostMode() {
     if (gManager2->IsHost() == 1) {
         return;
     }
@@ -905,20 +905,20 @@ void D2AMpMenuLobby::fn_804C0094() {
         if (gManager2->GetMode() == 0) {
             gD2AMpMenu->mMode = 3;
             if (gD2ACommonDialog->mState != 0 && !gD2ACommonDialog->IsAnswered()) {
-                gD2ACommonDialog->fn_804AD738();
+                gD2ACommonDialog->Cancel();
             }
             gD2ACommonDialog->OpenNotice(0, 1.0f, 1);
-            gD2ACommonDialog->fn_804ACD10();
+            gD2ACommonDialog->ShowLayouts();
             gD2ACommonDialog->SetText(gMpText->GetText(249));
             SetState(4);
             atn::D2A_Task::Play(mInfoStart, -1.0f, 0);
         } else if (gManager2->GetMode() == 1) {
             gD2AMpMenu->mMode = 1;
             if (gD2ACommonDialog->mState != 0 && !gD2ACommonDialog->IsAnswered()) {
-                gD2ACommonDialog->fn_804AD738();
+                gD2ACommonDialog->Cancel();
             }
             gD2ACommonDialog->OpenNotice(0, 1.0f, 1);
-            gD2ACommonDialog->fn_804ACD10();
+            gD2ACommonDialog->ShowLayouts();
             int number = gNetManager->GetConnectType() == 1 ? TEXT_243 : TEXT_244;
             gD2ACommonDialog->SetText(gMpText->GetText(number));
             SetState(4);
@@ -930,7 +930,7 @@ void D2AMpMenuLobby::fn_804C0094() {
 }
 
 // Zooms into the chosen map, or waits until the lobby has closed.
-void D2AMpMenuLobby::fn_804C0430() {
+void D2AMpMenuLobby::UpdateClose() {
     if (!mMapDecided) {
         if (mRaidBase->GetTimer() <= 0.0f) {
             int state = mNextState;
@@ -951,7 +951,7 @@ void D2AMpMenuLobby::fn_804C0430() {
 }
 
 // Asks the host for another team and waits for the answer.
-void D2AMpMenuLobby::fn_804C0548() {
+void D2AMpMenuLobby::UpdateTeamSelect() {
     atn::Pad* pad = atn::Pad::instance_;
     PlayerInfo* player = gManager2->GetMyPlayerInfo();
     int team = player->mTeam;
@@ -998,20 +998,20 @@ void D2AMpMenuLobby::Draw() {
     }
     switch (mState) {
     case 2:
-        fn_804C0A40();
-        fn_804C1634();
+        ShowLayouts();
+        DrawBalloons();
         break;
     case 3:
-        fn_804C0A40();
-        fn_804C1634();
+        ShowLayouts();
+        DrawBalloons();
         break;
     case 1:
-        fn_804C0A40();
+        ShowLayouts();
         mRaidBase->GetVars().SetVariableColor("col0005", 128.0f, 0);
         mInfoStart->ClearFlag4();
         break;
     case 4:
-        fn_804C0EA4();
+        DrawSelect();
         break;
     case 5:
         if (gD2AMpMenu->GetMode() == 1 || gD2AMpMenu->GetMode() == 3) {
@@ -1025,20 +1025,20 @@ void D2AMpMenuLobby::Draw() {
         }
         break;
     case 6:
-        fn_804C0F88();
+        DrawReady();
         break;
     case 10:
         mConnect->ClearFlag4();
         break;
     case 7:
-        fn_804C1370();
+        DrawMapSelect();
         break;
     case 8:
     case 9:
         if (mMapDecided) {
-            fn_804C1370();
+            DrawMapSelect();
         } else {
-            fn_804C0A40();
+            ShowLayouts();
         }
         OnClose();
         break;
@@ -1060,7 +1060,7 @@ void D2AMpMenuLobby::Draw() {
 }
 
 // Shows the layouts of the lobby and its players.
-void D2AMpMenuLobby::fn_804C0A40() {
+void D2AMpMenuLobby::ShowLayouts() {
     int mode = gD2AMpMenu->GetMode();
 
     mRaidBase->ClearFlag4();
@@ -1101,9 +1101,9 @@ void D2AMpMenuLobby::fn_804C0A40() {
     }
 }
 
-void D2AMpMenuLobby::fn_804C0EA4() {
-    fn_804C0A40();
-    fn_804C1634();
+void D2AMpMenuLobby::DrawSelect() {
+    ShowLayouts();
+    DrawBalloons();
     mInfoStart->ClearFlag4();
     mFaceSelect->ClearFlag4();
     // The texts leave out two characters.
@@ -1123,7 +1123,7 @@ void D2AMpMenuLobby::fn_804C0EA4() {
 }
 
 // The help text while the player waits.
-void D2AMpMenuLobby::fn_804C0F88() {
+void D2AMpMenuLobby::DrawReady() {
     bool isHost = gManager2->IsHost() != 0;
 
     if (gD2ACommonDialog->mState == 0) {
@@ -1173,13 +1173,13 @@ void D2AMpMenuLobby::fn_804C0F88() {
     } else {
         mHelpTime = 0;
     }
-    fn_804C0A40();
-    fn_804C1634();
+    ShowLayouts();
+    DrawBalloons();
     mInfoStart->ClearFlag4();
 }
 
 // The choice of the map.
-void D2AMpMenuLobby::fn_804C1370() {
+void D2AMpMenuLobby::DrawMapSelect() {
     atn::D2ARect rect;
     char name[64] = {0};
     int count = 0;
@@ -1215,11 +1215,11 @@ void D2AMpMenuLobby::fn_804C1370() {
             count++;
         }
     }
-    fn_804C28A0(count);
+    UpdateMapRoulette(count);
 }
 
 // The messages in the balloons.
-void D2AMpMenuLobby::fn_804C1634() {
+void D2AMpMenuLobby::DrawBalloons() {
     atn::D2ARect rect;
     float fade = 0.05f;
     float speed = 1.5f;
@@ -1247,7 +1247,7 @@ void D2AMpMenuLobby::fn_804C1634() {
 }
 
 // Fills the slots from the players.
-void D2AMpMenuLobby::fn_804C18A8() {
+void D2AMpMenuLobby::UpdateSlots() {
     const atn::net::Manager::Player* host = gNetManager->GetPlayer(gNetManager->GetHostId());
     wchar_t text[64] = {0};
     int mode = gD2AMpMenu->GetMode();
@@ -1374,7 +1374,7 @@ void D2AMpMenuLobby::SetRaidTime(int seconds) {
 }
 
 // Collects the maps the players voted for; the host draws one of them.
-void D2AMpMenuLobby::fn_804C23E4() {
+void D2AMpMenuLobby::ChooseVotedMap() {
     int count = 0;
     for (int i = 0; i < sizeof(mMaps) / sizeof(mMaps[0]); i++) {
         if (i < gManager2->GetStageNum(gManager2->GetMode())) {
@@ -1408,7 +1408,7 @@ void D2AMpMenuLobby::fn_804C23E4() {
                 Manager2* manager = gManager2;
                 manager->SetStage(mMaps[i], manager->IsHost());
                 gManager2->GetMyPlayerInfo()->mMapNumber = mMaps[i];
-                fn_804C2994(mMaps[i]);
+                ShowMapPicture(mMaps[i]);
                 break;
             }
         }
@@ -1435,12 +1435,12 @@ void D2AMpMenuLobby::fn_804C23E4() {
         }
         Manager2* manager = gManager2;
         manager->SetStage(mMaps[number], manager->IsHost());
-        fn_804C2994(mMaps[number]);
+        ShowMapPicture(mMaps[number]);
     }
 }
 
 // Runs the cursor over the voted maps until the time is up.
-void D2AMpMenuLobby::fn_804C28A0(int count) {
+void D2AMpMenuLobby::UpdateMapRoulette(int count) {
     if (mState == 7) {
         int start = mMapCursor;
         do {
@@ -1448,7 +1448,7 @@ void D2AMpMenuLobby::fn_804C28A0(int count) {
         } while (!mMapVoted[mMapCursor] && start != mMapCursor);
         if (mMapTimeEnd <= mMapTime) {
             mMapCursor = gManager2->mRule.mStage;
-            fn_804C2994(mMaps[mMapCursor]);
+            ShowMapPicture(mMaps[mMapCursor]);
             mMapDecided = 1;
             mNextState = 9;
             PlaySystemSe(1);
@@ -1461,7 +1461,7 @@ void D2AMpMenuLobby::fn_804C28A0(int count) {
 }
 
 // Shows the picture of a map.
-void D2AMpMenuLobby::fn_804C2994(int map) {
+void D2AMpMenuLobby::ShowMapPicture(int map) {
     const int pictures[9] = {0, 0, 1, 0, 0, 0, 2, 0, 0};
     const int raidPictures[5] = {0, 0, 0, 0, 2};
     mMapPicture = gD2AMpMenu->GetMode() == 2 ? raidPictures[map] : pictures[map];
@@ -1483,7 +1483,7 @@ void D2AMpMenuLobby::fn_804C2994(int map) {
 }
 
 // Whether a player has left the lobby (his two bits are 0); always 0 on the host.
-int D2AMpMenuLobby::fn_804C2C14() {
+int D2AMpMenuLobby::HasPlayerLeft() {
     if (gManager2->IsHost()) {
         return 0;
     }
@@ -1497,7 +1497,7 @@ int D2AMpMenuLobby::fn_804C2C14() {
 }
 
 // Opens the balloon of a player.
-void D2AMpMenuLobby::fn_804C2D5C(const PlayerInfo* player, const wchar_t* text, int time, int type) {
+void D2AMpMenuLobby::OpenBalloon(const PlayerInfo* player, const wchar_t* text, int time, int type) {
     int index = gNetManager->GetMemberIndex(player->mId);
     if (index < 0 || SLOT_COUNT <= index) {
         return;
@@ -1527,7 +1527,7 @@ void D2AMpMenuLobby::End() {
 }
 
 // 1 once the start of the game is decided.
-int D2AMpMenuLobby::fn_804C2F9C() {
+int D2AMpMenuLobby::IsStartDecided() {
     return mState == 7 || mState == 8 || mState == 10;
 }
 

@@ -83,8 +83,8 @@ public:
 
     // Is the target in the active part of an attack that reaches this enemy? Inlined at 0x803568C8.
     bool IsAttackedBy(CharaTask* target) {
-        if (target->IsUnkA() && target->mCtrlMode == 6 && (target->IsAttackingFrame() || target->fn_80158CA4()) &&
-            BattleTask::instance_->fn_800FBA9C(target, this, target->mSkill, -1, 0.0f) >= 0) {
+        if (target->IsUnkA() && target->mCtrlMode == 6 && (target->IsAttackingFrame() || target->IsHitFrame()) &&
+            BattleTask::instance_->FindAttackHitSphere(target, this, target->mSkill, -1, 0.0f) >= 0) {
             return true;
         }
         return false;

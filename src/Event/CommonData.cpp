@@ -168,7 +168,7 @@ void PoseData::CreateElements() {
     if (mElements == 0) {
         mElements = new (MEMORY_TAG_4, "", "", 0) atn::SimpleVector<Actor::NodeVar>;
         atn::ModelNodeVariationList list;
-        list.fn_8008A00C(mPose->GetBuffer(), mPose->GetSize());
+        list.Parse(mPose->GetBuffer(), mPose->GetSize());
         *mElements = list.GetVariations();
     }
 }

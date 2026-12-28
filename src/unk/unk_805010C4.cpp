@@ -18,7 +18,7 @@ void fn_805011D0(MP::CharaSlot* slot) {
         slot->mChara->mStatus.ResetHpMp();
         slot->mChara->SetTaskPause(0);
         slot->mChara->mActionMode = 0;
-        slot->mChara->fn_801446F0();
+        slot->mChara->StopMove();
         slot->mChara->mColliCapsule.SetFlags(1);
         if (slot->mChara->IsFreezeTask()) {
             slot->mChara->Activate();

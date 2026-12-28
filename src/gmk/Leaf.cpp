@@ -40,7 +40,7 @@ Leaf::~Leaf() {
 bool Leaf::Query() {
     if (CheckCommonState() == 0) {
         for (int i = 0; i < mNumLeaf; i++) {
-            if (mPieces[i].mInstance->mEntry->fn_8009FFCC()) {
+            if (mPieces[i].mInstance->mEntry->IsLoading()) {
                 return false;
             }
         }
@@ -252,7 +252,7 @@ void Leaf::UpdateChara() {
 void Leaf::BlowPieces(CharaTask* chara) {
     bool isAttack = (chara->mCtrlMode == 6 && chara->mCtrlModeSub >= 4 && chara->mCtrlModeSub < 12);
     isAttack &= (chara->mActionMode == 1);
-    isAttack &= chara->fn_80158CA4();
+    isAttack &= chara->IsHitFrame();
 
     for (int i = 0; i < mNumLeaf; i++) {
         atn::Vector2 diff((mPosition.x + mPieces[i].mOffset.x) - chara->mPosition.x,

@@ -38,7 +38,7 @@ struct SkillEffect {
     // The skill, or the changed copy of it when there is one. Inlined, the name is descriptive.
     const db::SkillBase* GetSkill() const {
         const db::SkillBase* skill = mSkill;
-        if (fn_8059A268()) {
+        if (IsSkillChanged()) {
             skill = &mChangedSkill;
         }
         return skill;
@@ -61,12 +61,12 @@ struct SkillEffect {
     bool IsTarget(const CharaTask* chara) const;                    // 0x80599C94, name descriptive: does it apply to the character
     bool IsInside(const CharaTask* chara, int checkSide) const;     // 0x80599D64, name descriptive: is the character hit by it
     float GetEfpScale(int a) const;                                 // 0x80599FB8, name descriptive: scale for its effects; without a also for 15 to 150
-    const atn::Vector3& fn_8013C53C() const { return mPosition; }  // weak function in the game, name unknown
+    const atn::Vector3& GetPosition() const { return mPosition; }  // 0x8013C53C, name descriptive: weak function in the game
 
     void PlayLoopEfp(const atn::Vector3& position);  // 0x8059A000, name descriptive: plays the effect Skill +0xB0 there
     void PlayEff(const atn::EffFile* eff);  // 0x8059A0B8, name descriptive
     void ClearEff(int atOnce);                                      // 0x8059A200, name descriptive: clears the effects of mMatrix
-    bool fn_8059A268() const;                                       // is mChangedSkill in use
+    bool IsSkillChanged() const;                                    // 0x8059A268, name descriptive: is mChangedSkill in use
     void SetCallback(boost::function<void(SkillEffect*)> callback) { mUnk68 = callback; }  // 0x8059C3F8, name descriptive
 
     int mState;                                    // +0x000: 3 when it is free
@@ -86,7 +86,7 @@ struct SkillEffect {
     int mIsSkillChanged;                           // +0x13C, mChangedSkill is in use
 };
 
-// 0x8059A29C: moves a position to the ground below it and turns the rotation to the ground; false without ground.
-bool fn_8059A29C(atn::Vector3& position, atn::Vector3& rotation, int flag);
+// 0x8059A29C, name descriptive: moves a position to the ground below it and turns the rotation to the ground; false without ground.
+bool FitToGround(atn::Vector3& position, atn::Vector3& rotation, int flag);
 
 #endif  // SKILLEFFECT_H

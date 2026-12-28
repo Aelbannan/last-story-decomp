@@ -110,12 +110,12 @@ int ControlChant::Execute() {
     atn::Model& model = owner->mModel;
     const db::Skill* skill;
     int result = 0;
-    float rate = BattleTask::instance_->fn_8010CB2C(owner, mUnk40);
+    float rate = BattleTask::instance_->CalcChantSpeed(owner, mUnk40);
     if (gTacView != 0 && gTacView->HasCommand(mOwner, mOwner->mSkill, 0) != 0) {
         if (!IsSkillUnkAC_40000(mOwner->mSkill)) {
             mChantFrame = MAX(mChantTime - 90.0f, mChantFrame);
         }
-        gTacView->fn_805ADD84(mOwner, mOwner->mSkill);
+        gTacView->NotifySkillStart(mOwner, mOwner->mSkill);
     }
     if (mOwner->mType == 0) {
         rate *= 2.0f;
@@ -159,7 +159,7 @@ int ControlChant::Execute() {
         }
         if (isCancel) {
             mOwner->SetSkill(0);
-            mOwner->fn_8016DA4C();
+            mOwner->ClearChant();
             result = 1;
         }
     } else {
@@ -256,7 +256,7 @@ int ControlChant::Execute() {
         if (mOwner->mType == 0) {
             color.a = 0.3f;
         }
-        BattleTask::instance_->fn_80105B4C(mOwner, &model, color);
+        BattleTask::instance_->PlayChantLoopEfp(mOwner, &model, color);
     }
     if (mOwner->mType == 3 && skill != 0 && mTarget != 0 && !mTarget->IsUnkD() && mOwner->mAIData.mTarget != 0 &&
         mOwner->IsSameSide(mTarget, 1) == 0) {
@@ -272,7 +272,7 @@ int ControlChant::Execute() {
         result = 1;
     }
     if (result != 0 && mMagicNext && IsSkillUnkAC_40000(mOwner->mSkill) &&
-        !GameTask::instance_->fn_8036DAA8(mOwner)) {
+        !GameTask::instance_->RequestFinishCamera(mOwner)) {
         result = 0;
     }
     return result;
@@ -311,7 +311,7 @@ ControlMagic::ControlMagic(CharaTask* owner, CharaTask* target, const atn::Vecto
                 case 6:
                     model.SetMotion(0, 0x17A, 0.0f, 0, 0, 0.1f, 1);
                     model.SetMotionSpeed(0, 1.2f);
-                    BattleTask::instance_->fn_80105B3C(mOwner);
+                    BattleTask::instance_->StopChantEfp(mOwner);
                     mUnk1F = true;
                     if (skill->mEffectId != 0) {
                         BattleTask::instance_->PlayApplyEfp(skill->mEffectId, 0, 0, &mOwner->mModel, atn::constant::VEC3_ZERO,
@@ -324,7 +324,7 @@ ControlMagic::ControlMagic(CharaTask* owner, CharaTask* target, const atn::Vecto
                 case 10:
                     model.SetMotion(0, 0x17B, 0.0f, 0, 0, 0.1f, 1);
                     if (BattleTask::instance_ != 0) {
-                        BattleTask::instance_->fn_80105B3C(mOwner);
+                        BattleTask::instance_->StopChantEfp(mOwner);
                     }
                     mUnk1F = true;
                     if (skill->mEffectId != 0) {
@@ -415,7 +415,7 @@ int ControlMagic::Execute() {
         }
     }
     if (isHit) {
-        mOwner->fn_8016DA4C();
+        mOwner->ClearChant();
         mMagicStarted = true;
         if (skill->mId == 1730) {
             if (GameTask::instance_->GetGlobalFlag(909) > 0) {
@@ -538,7 +538,7 @@ int ControlMagic::Execute() {
         } else {
             if (skill->mId == 6015) {
                 BattleTask* task = BattleTask::instance_;
-                task->fn_800FB4B0(mOwner, skill, task->GetHitId(), mOwner->GetPosition(), 0, 30, -1, 1);
+                task->ApplySkillInRange(mOwner, skill, task->GetHitId(), mOwner->GetPosition(), 0, 30, -1, 1);
             } else if (skill->mId == 6047) {
                 PlayerTask* player = PlayerManager::instance_->GetCharaTop();
                 Battle::ApplyResult result;
@@ -584,17 +584,17 @@ int ControlMagic::Execute() {
                 case 1:
                 case 9:
                 case 10:
-                    if (fn_8021A888(skill)) {
+                    if (IsAttackMagic(skill)) {
                         GameTask::instance_->SetGlobalFlagOnce(224);
                     }
                     break;
                 case 6:
-                    if (fn_8021A888(skill)) {
+                    if (IsAttackMagic(skill)) {
                         GameTask::instance_->SetGlobalFlagOnce(245);
                     }
                     break;
                 case 4:
-                    if (fn_8021A888(skill) && GameTask::instance_ != 0 && GameTask::instance_->mSceneNo >= 204000) {
+                    if (IsAttackMagic(skill) && GameTask::instance_ != 0 && GameTask::instance_->mSceneNo >= 204000) {
                         GameTask::instance_->SetGlobalFlagOnce(450);
                     }
                     break;
@@ -607,12 +607,12 @@ int ControlMagic::Execute() {
                 BattleTask::instance_->AddLogEvent(13, mOwner, skill->mId, 0);
             }
         }
-        if (GameVoice::instance_ != 0 && (fn_8021A8D0(skill) || fn_8021A918(skill)) && mOwner->mType == 2) {
+        if (GameVoice::instance_ != 0 && (IsHealMagic(skill) || fn_8021A918(skill)) && mOwner->mType == 2) {
             GameVoice::instance_->PlayBattleVoice(0, 0x1E, 0x1E, 1.0f, 10.0f);
         }
-        if ((fn_8021A8D0(skill) || fn_8021A918(skill)) && BattleTask::instance_ != 0) {
+        if ((IsHealMagic(skill) || fn_8021A918(skill)) && BattleTask::instance_ != 0) {
             CharaTask* owner = mOwner;
-            owner->mStatus.AddTension(BattleTask::instance_->fn_8010CCD8(owner));
+            owner->mStatus.AddTension(BattleTask::instance_->GetMagicTension(owner));
         }
         if (IsSkillUnkAC_40000(skill)) {
             mOwner->mStatus.mTension = 0.0f;
@@ -625,8 +625,8 @@ int ControlMagic::Execute() {
         if (skill->mCastTime <= 0) {
             if (mOwner->mType == 2 || mOwner->mType == 3) {
                 mOwner->SetSkill(0);
-                mOwner->fn_8016DA4C();
-                mOwner->fn_8015495C(0, 1, 1, 1);
+                mOwner->ClearChant();
+                mOwner->ClearAiAction(0, 1, 1, 1);
             }
             result = 1;
         } else {

@@ -122,7 +122,7 @@ void Em315Coffin::LoopExecute() {
         mWideAttack.Update();
         mRayAttack.Update();
     }
-    fn_8014C540();
+    UpdateStatus();
     if (!IsDeletedTask() && !mUnk12A4_02) {
         Update();
     }
@@ -148,8 +148,8 @@ int Em315Coffin::PreDamaged(AttackInfo& info) {
 
 void Em315Coffin::DamagedSub(AttackInfo& info) {
     if (mActionMode == 10) {
-        mAIData.mTarget->fn_8016EB48(0, 0, 0);
-        mRayAttack.fn_803140B4();
+        mAIData.mTarget->ResetControl(0, 0, 0);
+        mRayAttack.StartCoolTime();
         StopRayEffect();
     }
     if (IsUnkI()) {
@@ -194,8 +194,8 @@ void Em315Coffin::SetActionMode(int mode) {
         PlayMotion(322, 1.0f, 0.0f, 0, 1);
         mAction.mEnableControlMotion = 0;
         mAction.mHitId = BattleTask::instance_->GetHitId();
-        mWideAttack.fn_803140B4();
-        mDrainAttack.fn_803140B4();
+        mWideAttack.StartCoolTime();
+        mDrainAttack.StartCoolTime();
         mJumpTarget = mAIData.mTarget;
         mJumpEnd = mJumpTarget->mPosition;
         mJumpRotation.Set(0.0f, 0.0f, 0.0f);
@@ -203,7 +203,7 @@ void Em315Coffin::SetActionMode(int mode) {
     case 10:
         PlayMotion(325, 1.0f, 0.0f, 0, 1);
         mAction.mEnableControlMotion = 0;
-        mRayAttack.fn_803140B4();
+        mRayAttack.StartCoolTime();
         break;
     case 11:
         mAction.mEnableControlMotion = 1;
@@ -319,7 +319,7 @@ void Em315Coffin::UpdateActionMode() {
         UpdateAction();
         break;
     case 2:
-        fn_805A40BC();
+        UpdateDead();
         if (!mAction.mUnk10_80) {
             UpdateAction();
         }
@@ -476,8 +476,8 @@ void Em315Coffin::UpdateAction() {
                         mAction.mState++;
                         mAction.mTimer = 0;
                         mModel.SetMotion(0, 327, 0.0f, 0, 1, 0.1f, 1);
-                        mRayAttack.fn_803140B4();
-                        mDrainAttack.fn_803140B4();
+                        mRayAttack.StartCoolTime();
+                        mDrainAttack.StartCoolTime();
                         StopRayEffect();
                         atn::EffectManager::GetInstance()->GroupClear(this, 0, 1);
                     }
@@ -522,11 +522,11 @@ void Em315Coffin::UpdateAction() {
         }
         }
     } else {
-        fn_805A4258();
+        UpdateAutoMove();
         return;
     }
     if (isLookAtTarget && GetLookTarget() != 0) {
-        fn_80140588(speed, rotation, mMoveSpeed * speedRate);
+        MoveLockOn(speed, rotation, mMoveSpeed * speedRate);
     } else {
         fn_8013CB68(speed, rotation, mMoveSpeed * speedRate, 0);
     }

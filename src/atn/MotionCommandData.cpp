@@ -2,7 +2,7 @@
 
 namespace atn {
 
-int MotionCommandData::fn_800A091C() {
+int MotionCommandData::IsLoading() {
     for (unsigned int i = 0; i < mEffs.size(); i++) {
         if (mEffs[i].IsLoading()) {
             return 1;

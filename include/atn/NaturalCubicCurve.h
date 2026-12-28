@@ -50,8 +50,8 @@ public:
     }
 
     // Builds the curve. Inlined twice in 0x80552464.
-    void fn_8032AF90(const std::vector<Vector3>& points) { fn_8032AF90(points.size(), &points[0]); }
-    void fn_8032AF90(int count, const Vector3* point) {
+    void Create(const std::vector<Vector3>& points) { Create(points.size(), &points[0]); }  // 0x8032AF90, name descriptive
+    void Create(int count, const Vector3* point) {
         mPointNum = count;
         mCurveX.resize(count - 1);
         mCurveY.resize(count - 1);
@@ -64,20 +64,20 @@ public:
             y[i] = point[i].y;
             z[i] = point[i].z;
         }
-        fn_8032B7F0(&x[0], &mCurveX[0]);
-        fn_8032B7F0(&y[0], &mCurveY[0]);
-        fn_8032B7F0(&z[0], &mCurveZ[0]);
+        CalcPolynomials(&x[0], &mCurveX[0]);
+        CalcPolynomials(&y[0], &mCurveY[0]);
+        CalcPolynomials(&z[0], &mCurveZ[0]);
         mFirstPoint = point[0];
         mLastPoint = point[count - 1];
         mLength = 0.0f;
         mLengths.resize(count - 1);
         for (int i = 0; i < count - 1; i++) {
-            mLengths[i] = fn_8032C1EC(i);
+            mLengths[i] = CalcPieceLength(i);
             mLength += mLengths[i];
         }
     }
     // Fills the polynomials of one coordinate: natural cubic spline through the values.
-    void fn_8032B7F0(const float* values, Cubic* polynomials) {
+    void CalcPolynomials(const float* values, Cubic* polynomials) {  // 0x8032B7F0, name descriptive
         std::vector<float> gamma(mPointNum);
         std::vector<float> delta(mPointNum);
         std::vector<float> slope(mPointNum);
@@ -101,7 +101,7 @@ public:
         }
     }
     // Length of a piece, measured in 64 steps.
-    float fn_8032C1EC(int index) const {
+    float CalcPieceLength(int index) const {  // 0x8032C1EC, name descriptive
         float length = 0.0f;
         Vector3 previous;
         previous.x = mCurveX[index].Calc(0.0f);

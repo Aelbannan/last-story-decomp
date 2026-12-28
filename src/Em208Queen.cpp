@@ -147,7 +147,7 @@ bool Em208Queen::Query() {
 // Action 8, roars and starts a skill.
 inline void Em208Queen::UpdateRoar() {
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
-        fn_80178A6C();
+        ClearBufferedSkills();
         SetAction(6);
     } else if (mActionTimer == 50) {
         const db::Skill* skill = db::GetSkill(1661);
@@ -165,7 +165,7 @@ inline void Em208Queen::UpdateRoar() {
 inline void Em208Queen::UpdateEat() {
     if (mActionTimer >= 120) {
         if (mMouthChara != 0 && mMouthChara->mType != 2) {
-            BattleTask::instance_->fn_801031D0(this, mMouthChara, 1);
+            BattleTask::instance_->RemoveDamageHate(this, mMouthChara, 1);
             if (mMouthChara->mModel.GetMotionNo(0) != 0x220 && mMouthChara->mModel.GetMotionNo(0) != 0x221) {
                 ResetAction();
                 mActionMode = 13;
@@ -254,7 +254,7 @@ void Em208Queen::LoopExecute() {
             break;
         }
     }
-    fn_8014C540();
+    UpdateStatus();
     Update();
     if (mActionMode == 13) {
         mMouthMatrix.SetIdentity();
@@ -267,7 +267,7 @@ void Em208Queen::LoopExecute() {
         if (mMouthChara != 0) {
             mMouthChara->CalcBaseMatrix();
             mMouthChara->mModel.CalcMatrixStack(0);
-            mMouthChara->fn_80148B38(40.0f);
+            mMouthChara->UpdateEquipModels(40.0f);
         }
     }
     mActionTimer++;
@@ -435,7 +435,7 @@ void Em208Queen::UpdateMove() {
             rotation = mRotation;
         }
     } else if (mCtrlMode == 6) {
-        fn_8013A258();
+        UpdateProgramControl();
         return;
     }
     fn_8013CB68(speed, rotation, mMoveSpeed * rate, 0);
@@ -581,7 +581,7 @@ void Em208Queen::UpdateCatch() {
         bool found = false;
         for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
             if (player->IsUnkD()) {
-                if (player->fn_80155D70()) {
+                if (player->IsEarlyDive()) {
                     found = true;
                 } else {
                     float distance = (player->mPosition - center).GetSquareLength();
@@ -658,7 +658,7 @@ void Em208Queen::UpdateEating() {
             position += atn::Vector3(0.0f, 15.0f, 0.0f);
             mStatus.ApplyDamage(result.mAmount, 0, 0);
             BattleTask::instance_->PopupDamage(result, position, this, mMouthChara, 0, 0);
-            BattleTask::instance_->fn_80105BD8(&mMouthChara->mModel);
+            BattleTask::instance_->PlayVanishEfp(&mMouthChara->mModel);
             mMouthChara->StopModelEfp(1);
             mMouthChara->SetDead();
             mMouthChara->mDeadDone = 1;
@@ -749,7 +749,7 @@ void Em208Queen::UpdateDown() {
             mModel.mMotionSets[0].mWeight = 1.0f;
             mModel.SetMotionSpeed(0, 1.0f);
             mModel.SetMotion(0, 0x14C, 0.0f, 0, 0, 0.1f, 1);
-            BattleTask::instance_->fn_80107A68(&mModel);
+            BattleTask::instance_->StopPiyoEfp(&mModel);
         }
     } else if (mActionState == 2) {
         if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
@@ -784,7 +784,7 @@ void Em208Queen::UpdateTackle() {
                 atn::swprintf(text, gGameTextList->GetText(127), mIdTable->mName);
                 BattleTask::instance_->AddLogMessage(text);
                 for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
-                    BattleTask::instance_->fn_801031D0(this, player, 1);
+                    BattleTask::instance_->RemoveDamageHate(this, player, 1);
                 }
             }
             switch (mAfterTackleAction) {
@@ -828,7 +828,7 @@ void Em208Queen::ControlDead() {
             mColliCapsule.ClearFlags(1);
             mDeadDone = 1;
             Deactivate();
-            fn_800EE360();
+            NotifyDefeat();
         }
     } else {
         mDeadTime = 15;
@@ -873,11 +873,11 @@ void Em208Queen::StartDown() {
         if (mMouthChara->mCtrlMode == 6 && (mMouthChara->mCtrlModeSub == 113 || mMouthChara->mCtrlModeSub == 114)) {
             mMouthChara->SetVelocity(atn::Vector3(0.0f, -0.1f, 0.0f));
             mMouthChara->StartDropDown(atn::constant::VEC3_ZERO);
-            mMouthChara->fn_8015495C(0, 1, 1, 1);
+            mMouthChara->ClearAiAction(0, 1, 1, 1);
         }
         mMouthChara = 0;
     }
-    BattleTask::instance_->fn_801079C0(&mModel, &mModel);
+    BattleTask::instance_->PlayPiyoEfp(&mModel, &mModel);
 }
 
 inline int Em208Queen::SelectTacklePoint() const {
@@ -915,9 +915,9 @@ void Em208Queen::StartTackle(int next, CharaTask* target) {
 
 void Em208Queen::StartDeath() {
     ClearConditionEffect();
-    fn_80178A6C();
-    fn_8015495C(0, 1, 1, 1);
-    fn_8016DA4C();
+    ClearBufferedSkills();
+    ClearAiAction(0, 1, 1, 1);
+    ClearChant();
     mActionMode = 2;
     mModel.mActiveSetNum = 1;
     mModel.mMotionSets[0].mWeight = 1.0f;
@@ -927,7 +927,7 @@ void Em208Queen::StartDeath() {
     if (mMouthChara != 0) {
         mMouthChara->SetVelocity(atn::Vector3(0.0f, -0.1f, 0.0f));
         mMouthChara->StartDropDown(atn::constant::VEC3_ZERO);
-        mMouthChara->fn_8015495C(0, 1, 1, 1);
+        mMouthChara->ClearAiAction(0, 1, 1, 1);
         mMouthChara = 0;
     }
     AddDefeatExp();

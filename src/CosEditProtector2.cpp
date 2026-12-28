@@ -45,7 +45,7 @@ inline void CosEditProtector::SetColor(int playerType, CharaTask* chara, int ind
         mColorSet = set;
         mIsOtherSet = isOther;
         mUnk20C = -1;
-        DressProtector(playerType, chara, i, 1, Inventory::instance_->mStatus[playerType].fn_801347C8(i), 16);
+        DressProtector(playerType, chara, i, 1, Inventory::instance_->mStatus[playerType].IsHiddenArmor(i), 16);
     }
 }
 
@@ -65,7 +65,7 @@ inline void CosEditProtector::SetEffect(int playerType, CharaTask* chara, unsign
 }
 
 // 0x801D54C0
-void CosEditProtector::fn_801D54C0() {
+void CosEditProtector::ExecColorMenu() {
     atn::Pad* pad = atn::Pad::instance_;
     if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
         CostumeEditChara* chara = GetEditChara();
@@ -112,7 +112,7 @@ void CosEditProtector::fn_801D54C0() {
                     PlaySystemSe(11);
                     return;
                 }
-                fn_801D6AB0();
+                ListParts();
                 if (mPartsLines[0].size() == 0) {
                     MenuCommonTask::GetInstance()->OpenMessage(GetMenuText(1, 262));
                     PlaySystemSe(11);
@@ -162,7 +162,7 @@ void CosEditProtector::fn_801D54C0() {
 }
 
 // 0x801D59A8
-void CosEditProtector::fn_801D59A8() {
+void CosEditProtector::ExecPaletteSelect() {
     atn::Pad* pad = atn::Pad::instance_;
     if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
         PlaySystemSe(1);
@@ -181,7 +181,7 @@ void CosEditProtector::fn_801D59A8() {
 }
 
 // 0x801D5AB0: takes the colors from a saved set or from another player
-void CosEditProtector::fn_801D5AB0() {
+void CosEditProtector::ExecColorSetLoad() {
     if (mUnk1B90 != 0) {
         mUnk1B90 = 0;
         if (gMenuCommonTask->mQuestionCursor == 0) {
@@ -238,14 +238,14 @@ void CosEditProtector::fn_801D5AB0() {
         mIsOtherSets = 0;
         PlaySystemSe(18);
         mCursor = mSetCursor;
-        fn_801D6F84();
+        UpdateColorSetList();
         mSetCursor = mCursor;
         DrawCursor();
     } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_13)) {
         mIsOtherSets = 1;
         PlaySystemSe(18);
         mCursor = mOtherSetCursor;
-        fn_801D6F84();
+        UpdateColorSetList();
         mOtherSetCursor = mCursor;
         DrawCursor();
     } else {
@@ -260,13 +260,13 @@ void CosEditProtector::fn_801D5AB0() {
             }
         }
         if (oldTop != mTop) {
-            fn_801D6F84();
+            UpdateColorSetList();
         }
     }
 }
 
 // 0x801D5F04: saves the colors as a set
-void CosEditProtector::fn_801D5F04() {
+void CosEditProtector::ExecColorSetSave() {
     if (mUnk1B90 != 0) {
         mUnk1B90 = 0;
         if (gMenuCommonTask->mQuestionCursor == 0) {
@@ -277,7 +277,7 @@ void CosEditProtector::fn_801D5F04() {
                 set.mColorNos[i] = colors.mColorNos[i];
             }
             gMenuCommonTask->OpenMessage(gGameTextList->GetText(280));
-            fn_801D6F84();
+            UpdateColorSetList();
             PlaySystemSe(12);
         } else {
             PlaySystemSe(2);
@@ -309,13 +309,13 @@ void CosEditProtector::fn_801D5F04() {
             mSaveSetCursor = mCursor;
         }
         if (oldTop != mTop) {
-            fn_801D6F84();
+            UpdateColorSetList();
         }
     }
 }
 
 // 0x801D6188: chooses a color
-void CosEditProtector::fn_801D6188() {
+void CosEditProtector::ExecColorSelect() {
     atn::Pad* pad = atn::Pad::instance_;
     if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
         UnkCF8* icon = GetCursorIcon();
@@ -336,7 +336,7 @@ void CosEditProtector::fn_801D6188() {
 }
 
 // 0x801D6390: chooses an effect
-void CosEditProtector::fn_801D6390() {
+void CosEditProtector::ExecEffectSelect() {
     atn::Pad* pad = atn::Pad::instance_;
     if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
         UnkCF8* icon = GetCursorIcon();
@@ -363,7 +363,7 @@ void CosEditProtector::fn_801D6390() {
 }
 
 // 0x801D6560: shows or hides parts of the armor
-void CosEditProtector::fn_801D6560() {
+void CosEditProtector::ExecPartsSelect() {
     atn::Pad* pad = atn::Pad::instance_;
     if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
         if (mPartsLines[0].size() != 0) {
@@ -386,7 +386,7 @@ void CosEditProtector::fn_801D6560() {
                 }
             }
             PlaySystemSe(15);
-            fn_801D6C1C(mUnk1BB4);
+            UpdatePartsList(mUnk1BB4);
         }
     } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_5)) {
         PlaySystemSe(2);
@@ -397,13 +397,13 @@ void CosEditProtector::fn_801D6560() {
         MoveListCursor(&mCursor, &mTop, mItemNum, mRowNum, 1, 3);
         if (old != mCursor) {
             mUnk1BB4 = mCursor;
-            fn_801D6C1C(mCursor);
+            UpdatePartsList(mCursor);
         }
     }
 }
 
 // 0x801D6754: takes off the armor
-void CosEditProtector::fn_801D6754() {
+void CosEditProtector::ExecArmorHide() {
     atn::Pad* pad = atn::Pad::GetInstance();
     if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
         int playerType = GetEditChara()->GetPlayerType();
@@ -466,11 +466,11 @@ void CosEditProtector::HideArmor(int playerType, CharaTask* chara, int kind) {
         hideLower = 0;
     }
     CharaStatus& status = Inventory::instance_->GetStatus(playerType);
-    if (hideUpper != status.fn_801347C8(0)) {
+    if (hideUpper != status.IsHiddenArmor(0)) {
         DressProtector(playerType, chara, 0, 0, hideUpper, 16);
         DressProtector(playerType, chara, 2, 0, hideUpper, 16);
     }
-    if (hideLower != status.fn_801347C8(1)) {
+    if (hideLower != status.IsHiddenArmor(1)) {
         DressProtector(playerType, chara, 1, 0, hideLower, 16);
         DressProtector(playerType, chara, 3, 0, hideLower, 16);
     }
@@ -493,7 +493,7 @@ int CosEditProtector::IsColorPage() {
 }
 
 // 0x801D6AB0: lists the parts that can be shown and hidden
-void CosEditProtector::fn_801D6AB0() {
+void CosEditProtector::ListParts() {
     int page = 0;
     mPartsLines[0].clear();
     mPartsLines[1].clear();
@@ -531,7 +531,7 @@ void CosEditProtector::fn_801D6AB0() {
 }
 
 // 0x801D6C1C: fills the list of the parts
-void CosEditProtector::fn_801D6C1C(int index) {
+void CosEditProtector::UpdatePartsList(int index) {
     int page = 0;
     mItemNum = mPartsLines[page].size();
     mRowNum = 13;
@@ -612,7 +612,7 @@ void CosEditProtector::fn_801D6C1C(int index) {
 }
 
 // 0x801D6F84: numbers the lines of the list of color sets
-void CosEditProtector::fn_801D6F84() {
+void CosEditProtector::UpdateColorSetList() {
     if (mIsOtherSets == 0) {
         mItemNum = 10;
         mRowNum = 10;
@@ -661,7 +661,7 @@ void CosEditProtector::SetPaletteColors(atn::D3Anime* anime) {
                     icon.mIcon->GetModel()->SetVariableColor("paletteColor", 255.0f * (0.25f * color->mColor.r),
                                                               255.0f * (0.25f * color->mColor.g),
                                                               255.0f * (0.25f * color->mColor.b));
-                    int id = Inventory::instance_->fn_80444828(icon.mNumber);
+                    int id = Inventory::instance_->GetColorItemId(icon.mNumber);
                     if (Inventory::instance_->GetItemNum(id) > 0 || id == 0) {
                         icon.mIsOwned = 1;
                     }
@@ -695,7 +695,7 @@ void CosEditProtector::SetPaletteEffects(atn::D3Anime* anime) {
                 icon.mIcon->GetModel()->SetVariableRect("base_pos", rect);
                 icon.mIconNone->GetModel()->SetVariableRect("base_pos", rect);
                 if (color != 0) {
-                    int id = Inventory::instance_->fn_8044493C(icon.mNumber);
+                    int id = Inventory::instance_->GetEffectColorItemId(icon.mNumber);
                     if (Inventory::instance_->GetItemNum(id) > 0 || icon.mNumber == 31) {
                         icon.mIsOwned = 1;
                     }

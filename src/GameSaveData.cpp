@@ -399,7 +399,7 @@ void PlayerSaveData::Load() {
                 player->MoveToMovePoint(mPlayers[index].mMoveId, mPlayers[index].mMoveFlags);
                 break;
             case 1:
-                player->fn_8016FDCC(mPlayers[index].mMoveId, mPlayers[index].mMoveFlags);
+                player->MoveToHidePoint(mPlayers[index].mMoveId, mPlayers[index].mMoveFlags);
                 break;
             case 3:
                 player->MoveToWarpPoint(mPlayers[index].mMoveId, mPlayers[index].mMoveFlags);
@@ -486,10 +486,12 @@ void EnemySaveData::Save() {
         if ((enemy->mUnk54C & 0x2000) == 0x2000) {
             data->mFlags |= FLAG_UNK8;
         }
-        if ((enemy->mPointFlags & 0x80) == 0x80 && (enemy->mUnk12A9_10 || enemy->mModel.mMaterialSet.fn_80089B5C())) {
+        if ((enemy->mPointFlags & 0x80) == 0x80 &&
+            (enemy->mUnk12A9_10 || enemy->mModel.mMaterialSet.HasValidTexture())) {
             data->mFlags |= FLAG_UNK10;
         }
-        if ((enemy->mPointFlags & 0x80) != 0x80 && (enemy->mUnk12A9_40 || !enemy->mModel.mMaterialSet.fn_80089B5C())) {
+        if ((enemy->mPointFlags & 0x80) != 0x80 &&
+            (enemy->mUnk12A9_40 || !enemy->mModel.mMaterialSet.HasValidTexture())) {
             data->mFlags |= FLAG_UNK20;
         }
         if (enemy->mDeadDone) {
@@ -511,7 +513,7 @@ void EnemySaveData::Load() {
             enemy->mAIData.mBattleMode = data->mBattleMode;
             enemy->mAIData.mAreaID = data->mAreaID;
             if ((data->mFlags & FLAG_DEAD) == FLAG_DEAD) {
-                enemy->mStatus.fn_8012DD70();
+                enemy->mStatus.SetDead();
                 enemy->Deactivate();
             }
             enemy->ChangeArms(data->mArms, 0, 0);
@@ -613,7 +615,7 @@ void InventorySaveData::Save() {
         mEquipment[i] = inventory->GetEquipment(i);
     }
     for (int i = 0; i < 0x100; i++) {
-        mOverflowItems[i] = inventory->fn_8044D530(i) - 100000;
+        mOverflowItems[i] = inventory->GetOverflowItemId(i) - 100000;
     }
     for (int i = 0; i < UNK94B4_NUM; i++) {
         mPlayerTypes[i] = inventory->mPlayerTypes[i];
@@ -903,7 +905,7 @@ inline unsigned int GameSaveData::CalcCrc() const {
 void GameSaveData::Save() {
     mIsSaved = 1;
     if (GameTimer::instance_ != 0) {
-        GameTimer::instance_->fn_803CE7E0();
+        GameTimer::instance_->Save();
     }
     if (GameBgm::instance_ != 0) {
         GameBgm::instance_->SaveToFlags();
@@ -938,7 +940,7 @@ void GameSaveData::LoadCommon() {
     mMap.LoadFlags();
     mConfigInfo.Load();
     if (GameTimer::instance_ != 0) {
-        GameTimer::instance_->fn_803CE768();
+        GameTimer::instance_->Load();
     }
     if (EnvSeManager::instance_ != 0) {
         EnvSeManager::instance_->fn_803608A4();

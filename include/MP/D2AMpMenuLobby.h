@@ -35,33 +35,33 @@ public:
     void SetState(int state);  // 0x804BC628, name descriptive
     void EndPrevState();  // 0x804BD9B8, name descriptive
     int GetInput(int count);  // 0x804BE330, name descriptive
-    void fn_804BE4A4();
-    void fn_804BE610();
-    void fn_804BEDB8();
-    void fn_804BF550();
-    void fn_804BF9AC();
-    void fn_804BFB54();
-    void fn_804C0094();
-    void fn_804C0430();
-    void fn_804C0548();
-    void fn_804C0A40();
-    void fn_804C0EA4();
-    void fn_804C0F88();
-    void fn_804C1370();
-    void fn_804C1634();
-    void fn_804C18A8();
+    void UpdateModeQuestion();  // 0x804BE4A4, name descriptive
+    void UpdateSelect();  // 0x804BE610, name descriptive
+    void UpdateReady();  // 0x804BEDB8, name descriptive
+    void UpdateButtonColors();  // 0x804BF550, name descriptive
+    void UpdateArrows();  // 0x804BF9AC, name descriptive
+    void PlaceSlots();   // 0x804BFB54, name descriptive
+    void FollowHostMode();  // 0x804C0094, name descriptive
+    void UpdateClose();  // 0x804C0430, name descriptive
+    void UpdateTeamSelect();  // 0x804C0548, name descriptive
+    void ShowLayouts();  // 0x804C0A40, name descriptive
+    void DrawSelect();   // 0x804C0EA4, name descriptive
+    void DrawReady();    // 0x804C0F88, name descriptive
+    void DrawMapSelect();  // 0x804C1370, name descriptive
+    void DrawBalloons();  // 0x804C1634, name descriptive
+    void UpdateSlots();  // 0x804C18A8, name descriptive
     void SetMapTime(int time);  // 0x804C2260, name descriptive
     void SetRaidTime(int seconds);  // 0x804C2268, name descriptive
-    void fn_804C23E4();
-    void fn_804C28A0(int count);
-    void fn_804C2994(int map);
-    int fn_804C2C14();
+    void ChooseVotedMap();  // 0x804C23E4, name descriptive
+    void UpdateMapRoulette(int count);  // 0x804C28A0, name descriptive
+    void ShowMapPicture(int map);  // 0x804C2994, name descriptive
+    int HasPlayerLeft();  // 0x804C2C14, name descriptive
     void SkipExecute() { mSkipExecute = 1; }  // inlined in 0x804C3B78, the name is descriptive
-    void fn_804C2D5C(const PlayerInfo* player, const wchar_t* text, int time, int type);
+    void OpenBalloon(const PlayerInfo* player, const wchar_t* text, int time, int type);  // 0x804C2D5C, name descriptive
     void End();  // 0x804C2F98, name descriptive
-    int fn_804C2F9C();
+    int IsStartDecided();  // 0x804C2F9C, name descriptive
 
-    bool fn_804D62E8() const { return mState == 8; }  // 0x804D62E8
+    bool IsClosing() const { return mState == 8; }  // 0x804D62E8, name descriptive
     void SetMapDecided(int mapDecided) { mMapDecided = mapDecided; }  // 0x804D62FC
     bool IsMapDecided() const { return mMapDecided != 0; }  // inlined in 0x804B0F58, the name is descriptive
     int GetState() const { return mState; }           // 0x804D6358

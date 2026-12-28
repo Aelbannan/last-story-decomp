@@ -123,7 +123,7 @@ void D2AMpMenuFriend::SetState(int state) {
             SetRows();
             if (gNetManager->GetUserData()->GetKey() == 0 && mPrevState != STATE_INPUT) {
                 gD2ACommonDialog->OpenNotice(0, 1.0f, 1);
-                gD2ACommonDialog->fn_804ACD10();
+                gD2ACommonDialog->ShowLayouts();
                 gD2ACommonDialog->SetText(gMpText->GetText(247));
             }
             if (gNetManager->IsConnected()) {
@@ -145,7 +145,7 @@ void D2AMpMenuFriend::SetState(int state) {
         case STATE_DELETE: {
             mSaving = false;
             gD2ACommonDialog->OpenYesNo(0, 1.0f, 1, 0);
-            gD2ACommonDialog->fn_804ACD10();
+            gD2ACommonDialog->ShowLayouts();
             gD2ACommonDialog->FreezeTask();
             mCursor = cursor;
             mSelected = cursor;
@@ -204,7 +204,7 @@ void D2AMpMenuFriend::EndPrevState() {
         break;
     case STATE_DELETE:
         gD2ACommonDialog->Close();
-        gD2ACommonDialog->fn_804ACDBC();
+        gD2ACommonDialog->HideLayouts();
         break;
     case STATE_INPUT:
         mDigit = 0;
@@ -274,7 +274,7 @@ void D2AMpMenuFriend::UpdateList() {
     if (!gD2ACommonDialog->IsClosed()) {
         if (gD2ACommonDialog->IsAnswered()) {
             gD2ACommonDialog->Close();
-            gD2ACommonDialog->fn_804ACDBC();
+            gD2ACommonDialog->HideLayouts();
         }
         return;
     }
@@ -343,11 +343,11 @@ void D2AMpMenuFriend::UpdateList() {
         if (mCursor == 0) {
             if (gNetManager->IsConnected()) {
                 gD2ACommonDialog->OpenNotice(0, 1.0f, 1);
-                gD2ACommonDialog->fn_804ACD10();
+                gD2ACommonDialog->ShowLayouts();
                 gD2ACommonDialog->SetText(gMpText->GetText(246));
             } else if (gNetManager->GetUserData()->IsFriendListFull()) {
                 gD2ACommonDialog->OpenNotice(0, 1.0f, 1);
-                gD2ACommonDialog->fn_804ACD10();
+                gD2ACommonDialog->ShowLayouts();
                 gD2ACommonDialog->SetText(gMpText->GetText(234));
             } else {
                 SetState(STATE_INPUT);
@@ -370,7 +370,7 @@ void D2AMpMenuFriend::UpdateList() {
 void D2AMpMenuFriend::UpdateQuestion() {
     if (!mSaving) {
         if (!gD2ACommonDialog->IsClosed()) {
-            if (gD2ACommonDialog->fn_804AC79C()) {
+            if (gD2ACommonDialog->IsYesAnswered()) {
                 if (DeleteFriend(mMessage) == true) {
                     mSaving = true;
                 } else {
@@ -387,7 +387,7 @@ void D2AMpMenuFriend::UpdateQuestion() {
                 } else if (mCursor > mFriends.size()) {
                     mCursor = mFriends.size();
                 }
-            } else if (gD2ACommonDialog->fn_804AC7EC()) {
+            } else if (gD2ACommonDialog->IsNoAnswered()) {
                 SetState(STATE_LIST);
                 mCursor = mSelected;
                 mSelected = -1;
@@ -398,7 +398,7 @@ void D2AMpMenuFriend::UpdateQuestion() {
         SetState(STATE_LIST);
         if (mMessage[0] != 0) {
             gD2ACommonDialog->OpenNotice(0, 1.0f, 1);
-            gD2ACommonDialog->fn_804ACD10();
+            gD2ACommonDialog->ShowLayouts();
             gD2ACommonDialog->SetText(mMessage);
         }
         mSaving = false;
@@ -409,7 +409,7 @@ void D2AMpMenuFriend::UpdateKey() {
     if (!gD2ACommonDialog->IsClosed()) {
         if (gD2ACommonDialog->IsAnswered()) {
             gD2ACommonDialog->Close();
-            gD2ACommonDialog->fn_804ACDBC();
+            gD2ACommonDialog->HideLayouts();
             if (gNetManager->GetUserData()->GetError() == 0) {
                 SetState(STATE_START);
             }
@@ -465,7 +465,7 @@ void D2AMpMenuFriend::UpdateKey() {
                 PlaySystemSe(1);
             } else {
                 gD2ACommonDialog->OpenNotice(0, 1.0f, 1);
-                gD2ACommonDialog->fn_804ACD10();
+                gD2ACommonDialog->ShowLayouts();
                 if (result == 3) {
                     gD2ACommonDialog->SetText(gMpText->GetText(236));
                     PlaySystemSe(11);
@@ -487,7 +487,7 @@ void D2AMpMenuFriend::UpdateKey() {
         SetKeyDigits();
     } else if (gManager2->mSaveLoad == 0 || !gManager2->mSaveLoad->IsProcessing()) {
         gD2ACommonDialog->OpenNotice(0, 1.0f, 1);
-        gD2ACommonDialog->fn_804ACD10();
+        gD2ACommonDialog->ShowLayouts();
         gD2ACommonDialog->SetText(gMpText->GetText(235));
         PlaySystemSe(12);
         mSaving = false;

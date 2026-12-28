@@ -45,8 +45,8 @@ struct EquipParam;
 
 void LoadItemParam();                               // 0x80210ACC, name descriptive: reads item_param.csv and its texts
 void LoadItemParamText();                           // 0x80211244, name descriptive: reads the texts alone
-int fn_80211648(const db::Item* item);
-int fn_80211734(const db::Item* item);              // the id is 101 or mItemType is 0
+int CanSell(const db::Item* item);  // 0x80211648, name descriptive
+int IsUnlimitedItem(const db::Item* item);          // 0x80211734, name descriptive: the id is 101 or mItemType is 0
 int fn_8021175C(const db::Item* item);              // the id is 101
 const wchar_t* MakeUpgradeItemName(int id, int index);  // 0x80211770, name descriptive: makes the name of an upgraded item; index -1: only for a moment
 int CreateUpgradeItem(const db::Item* item, int num);  // 0x80211940, name in LastWorld_tools.rso, likely this one: makes the record of an upgraded item, returns its id or 0

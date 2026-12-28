@@ -22,14 +22,14 @@ public:
 
     XmlReader(const char* text, unsigned int size);    // 0x800E0CF0
 
-    bool fn_800E0D54() const;                       // 0x800E0D54: is there text left
-    void fn_800E0D70();                             // 0x800E0D70: goes to the next part
-    const std::string& fn_800E0F84();               // 0x800E0F84: name of the element
+    bool HasText() const;                           // 0x800E0D54, name descriptive: is there text left
+    void Next();                                    // 0x800E0D70, name descriptive: goes to the next part
+    const std::string& GetName();                   // 0x800E0F84, name descriptive: name of the element
     const std::string& GetAttribute(int no);        // 0x800E114C, name descriptive: value of an attribute, empty if it is no start tag
     Type GetType() const { return mType; }          // 0x80243EF0, weak
 
 private:
-    void fn_800E1374();  // 0x800E1374: goes behind the declarations at the start of the text
+    void SkipDeclarations();  // 0x800E1374, name descriptive: goes behind the declarations at the start of the text
 
     static bool IsSpace(char c) { return c == ' ' || c == '\t' || c == '\r' || c == '\n'; }
     // The first byte of a character with two bytes.

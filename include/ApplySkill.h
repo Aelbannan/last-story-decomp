@@ -74,7 +74,7 @@ void AddWeaponAttributes(float* values, CharaStatus* attacker, unsigned int flag
 float GetStrongestResistance(const float* values, const CharaStatus* target, int damageOnly);  // 0x80040588, name descriptive
 // Index of the attribute that the target is the weakest against, or -1.
 int FindWeakAttribute(const db::SkillBase* skill, CharaStatus* attacker, const CharaStatus* target, unsigned int flags);  // 0x80040664, name descriptive
-int fn_800407F4(const db::SkillBase* skill, CharaStatus* attacker, const CharaStatus* target, unsigned int flags);
+int FindAbsorbAttribute(const db::SkillBase* skill, CharaStatus* attacker, const CharaStatus* target, unsigned int flags);  // 0x800407F4, name descriptive
 // Does the target absorb the skill?
 bool IsAbsorbed(const db::SkillBase* skill, CharaStatus* attacker, const CharaStatus* target, unsigned int flags);  // 0x80040994, name descriptive
 

@@ -733,7 +733,7 @@ void NewCampPartsMapSelect::Close() {
     mBoard = 0;
     mNextBoard = 0;
     mLeaveFrame = 0.0f;
-    mCampTask->fn_80530330(atn::constant::VEC3_ZERO, atn::constant::VEC3_ZERO);
+    mCampTask->SetCameraOfs(atn::constant::VEC3_ZERO, atn::constant::VEC3_ZERO);
     mUnk19B4 = 0;
     ResetBack(1);
     atn::EffectManager::instance_->GroupClear(this, 1, 0);
@@ -830,11 +830,11 @@ void NewCampPartsMapSelect::ExecutePage() {
         case STATE_LEAVE:
             mLeaveFrame += 1.0f;
             if (15.0f <= mLeaveFrame && mLeaveFrame < 16.0f) {
-                mCampTask->fn_80530CD4(15);
+                mCampTask->StartFadeOut(15);
             } else if (30.0f <= mLeaveFrame) {
                 if (GameTask::instance_ != 0) {
                     GameTask::instance_->mFadeCapture->SetLayer(18);
-                    GameTask::instance_->mFadeCapture->fn_8006A900();
+                    GameTask::instance_->mFadeCapture->Capture();
                     mUnkD5 = true;
                 }
             }
@@ -902,7 +902,7 @@ void NewCampPartsMapSelect::UpdateNormal() {
             mCampTask->StartClose();
         } else {
             mCampTask->ChangePage(0);
-            mCampTask->fn_80530330(atn::constant::VEC3_ZERO, atn::constant::VEC3_ZERO);
+            mCampTask->SetCameraOfs(atn::constant::VEC3_ZERO, atn::constant::VEC3_ZERO);
             PlaySystemSe(8);
             mZoom = 0;
             SetState(STATE_CLOSE);
@@ -955,18 +955,18 @@ void NewCampPartsMapSelect::GoToMap() {
     if (GameTask::instance_ == 0) {
         return;
     }
-    mCampTask->fn_80530D34(0);
+    mCampTask->StartFadeIn(0);
     mCampTask->ChangePage(0);
     Unk3ED4* place = FindPlace(mSelectedPlaceId);
     mCampTask->ResetPage();
     mCampTask->Close();
     GameTask::instance_->mFadeCaptureType = 18;
     if (GameTask::instance_->GetCurrentMap()->mType == 1 && place->mMapType == 1) {
-        GameTask::instance_->fn_8036FB4C(place->mPointNo);
+        GameTask::instance_->StartWarp(place->mPointNo);
     } else {
         if (gTacView != 0 && gTacView->mIsOpen != 0) {
             gTacView->Close();
-            GameTask::instance_->fn_803743AC();
+            GameTask::instance_->CloseBattleView();
         }
         GameTask::instance_->ChangeMap(place->mMapType, place->mMapNo, place->mMapSubNo, place->mPointNo, 1, 0, 18, 1);
         if (GameTask::instance_->mScene != 0) {
@@ -1392,7 +1392,7 @@ void NewCampPartsMapSelect::StartWayEffects(int board) {
 void NewCampPartsMapSelect::ResetMaterialSet() {
     for (int i = 0; i < mPartNum; i++) {
         if (mParts[i].GetModel() != 0) {
-            mCampTask->fn_80530D8C(0, mParts[i].GetModel());
+            mCampTask->ResetModelMaterialSet(0, mParts[i].GetModel());
         }
     }
 }

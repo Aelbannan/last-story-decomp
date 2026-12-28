@@ -37,8 +37,8 @@ D2A_Texture::~D2A_Texture() {
     mTexture.Release();
     mMask.Release();
     if (mData != 0) {
-        mData->mVars.fn_801FE99C(&mUv);
-        mData->mVars.fn_801FE99C(&mMaskUv);
+        mData->mVars.RemoveVariable(&mUv);
+        mData->mVars.RemoveVariable(&mMaskUv);
     }
 }
 

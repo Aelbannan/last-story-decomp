@@ -66,7 +66,7 @@ public:
         }
     }
 
-    int fn_80071088(const VertexDescriptor* other) const;  // 0x80071088: are both the same
+    int IsSame(const VertexDescriptor* other) const;  // 0x80071088, name descriptive: are both the same
 
     GXVtxAttrFmtList mFormats[GX_VA_MAX_ATTR + 1];  // +0x000
     GXVtxDescList mTypes[GX_VA_MAX_ATTR + 1];       // +0x1B0

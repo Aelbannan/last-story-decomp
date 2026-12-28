@@ -348,7 +348,7 @@ bool GameScene::Query() {
                GameBgm::instance_->GetState() != 2) {
         RequestEvents();
         if (ArenaTask::instance_ != 0) {
-            ArenaTask::instance_->fn_80043A24();
+            ArenaTask::instance_->InitMembers();
         }
         mQueryState++;
     } else if (mQueryState == 2) {
@@ -422,7 +422,7 @@ CharaTask* GameScene::CreateNpc(int index) {
         }
         chara->mPointFlags |= mNpcSetPointList[index].mFlags;
         if ((chara->mPointFlags & 0x100) == 0x100) {
-            chara->fn_80176DFC(1, 1, 1);
+            chara->SetMotionMoveFlags(1, 1, 1);
         }
         if (mSaveData != 0) {
             const GameSceneSaveData::CharaLoadInfo* info = mSaveData->mMap.FindCharaLoadInfo(1,
@@ -864,7 +864,7 @@ void GameScene::Draw() {
                     if (config.mAIArea != 0 && from > 0 && to > 0 && from == to) {
                         color = colors[from % 3];
                     }
-                    if (mPointConnectList[i].fn_803CD958(j) == j + 1 &&
+                    if (mPointConnectList[i].GetNextNo(j) == j + 1 &&
                         IsBoxVisible(frustum, GetMovePoint(i).mPosition, GetMovePoint(j).mPosition)) {
                         atn::Vector3 start = GetMovePoint(i).mPosition;
                         atn::Vector3 end = GetMovePoint(j).mPosition;
@@ -1649,12 +1649,12 @@ void GameScene::LoadScene(const char* text, unsigned int size, int no) {
                     }
                     row++;
                 }
-                atn::MemoryManager::Instance()->fn_803C5FC4(1, 0x20);
+                atn::MemoryManager::Instance()->SetAllocMode(1, 0x20);
                 mPointConnectList.Create(mMovePointNum, MEMORY_TAG_3, "ScenePointConnect");
                 for (unsigned int i = 0; i < mPointConnectList.size(); i++) {
-                    mPointConnectList[i].fn_803CCF64(matrix[i], mPointConnectList.size());
+                    mPointConnectList[i].SetRow(matrix[i], mPointConnectList.size());
                 }
-                atn::MemoryManager::Instance()->fn_803C5FD0();
+                atn::MemoryManager::Instance()->ResetAllocMode();
             } else if (word == "MovePointConnectionPack" && no <= 0) {
                 mPointConnectList.Create(mMovePointNum, MEMORY_TAG_3, "ScenePointConnect");
                 unsigned int index = 0;
@@ -1666,7 +1666,7 @@ void GameScene::LoadScene(const char* text, unsigned int size, int no) {
                     if (word[0] == ';') {
                         continue;
                     }
-                    mPointConnectList[index].fn_803CD598(csv, mMovePointNum);
+                    mPointConnectList[index].ReadRow(csv, mMovePointNum);
                     index++;
                 }
             } else if (word == "HideVsHideConnection" && no <= 0) {
@@ -2118,7 +2118,7 @@ int GameScene::FindNextHideWall(HideWall* wall, const CharaTask* chara, int poin
     return 0;
 }
 
-int GameScene::fn_803CB618(HideWall* wall, CharaTask* chara) {
+int GameScene::FindHideWay(HideWall* wall, CharaTask* chara) {
     int no = chara->mHideStartNo - 1;
     if (chara->FindHideSide() == 2) {
         no = chara->mHideEndNo - 1;
@@ -2429,10 +2429,10 @@ void GameScene::CancelPointMove(const CharaTask* chara) {
     mEventScript->CancelPointMove(chara);
 }
 
-int GameScene::fn_803CC77C() const {
+int GameScene::CountLookTargets() const {
     int result = 0;
     if (mEventScript != 0) {
-        result = mEventScript->fn_803AC088();
+        result = mEventScript->CountLookTargets();
     }
     if (EnemyManager::instance_ != 0) {
         for (EnemyTask* enemy = EnemyManager::instance_->GetCharaTop(); enemy != 0; enemy = enemy->GetNext()) {
@@ -2547,11 +2547,11 @@ int GameScene::GetNpcSetPoint(const CharaTask* chara, atn::Vector3* position, at
     return 0;
 }
 
-bool GameScene::fn_803CCC4C() const {
+bool GameScene::IsEventRunning() const {
     return mEventScript != 0 && mEventScript->mIsRunning != 0;
 }
 
-void GameScene::fn_803CCC70(int waitFrames) {
+void GameScene::SetEventWaitFrames(int waitFrames) {
     if (mEventScript != 0) {
         mEventScript->mWaitFrames = waitFrames;
     }

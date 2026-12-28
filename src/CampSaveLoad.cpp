@@ -247,7 +247,7 @@ bool CampSaveLoad::Query() {
         for (int i = 0; i < PAGE_SLOT_NUM; i++) {
             StartLayout(mSelectIcon[i], 0.0f, 1, 0.0f, 0);
             StartLayout(mSelectNodata[i], 0.0f, 1, 0.0f, 0);
-            fn_804A3B60(mSelectClear[i], 0.0f, 1, 0.0f, 0);
+            StartInstanceLayout(mSelectClear[i], 0.0f, 1, 0.0f, 0);
             mSelectIcon[i]->FreezeTask();
             mSelectNodata[i]->FreezeTask();
             mSelectClear[i]->FreezeTask();
@@ -587,7 +587,7 @@ void CampSaveLoad::UpdateConfirm() {
                 if (mIsLoad == 0) {
                     mSaveTask->StartSave(mSlot);
                 } else {
-                    mLoadTask->fn_803B3270(mSlot);
+                    mLoadTask->StartLoad(mSlot);
                 }
                 SetState(STATE_ACCESS, 0);
                 PlaySystemSe(1);
@@ -598,7 +598,7 @@ void CampSaveLoad::UpdateConfirm() {
                 if (mIsLoad == 0) {
                     mSaveTask->StartDelete(mSlot);
                 } else {
-                    mLoadTask->fn_803B3310(mSlot);
+                    mLoadTask->DeleteSlot(mSlot);
                 }
                 SetState(STATE_ACCESS, 0);
                 PlaySystemSe(1);
@@ -649,7 +649,7 @@ void CampSaveLoad::UpdateAccess() {
                     }
                     mWarning = 1;
                 } else {
-                    mLoadTask->fn_803B2FBC(mSlot);
+                    mLoadTask->MakeSaveData(mSlot);
                     if (GetHeader(mSlot).IsBroken() || GameLoadTask::saveData_->IsBroken()) {
                         SetState(STATE_WARNING, 1);
                         PlaySystemSe(11);

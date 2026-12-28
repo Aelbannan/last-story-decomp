@@ -166,7 +166,7 @@ void D2AMpMenu::StartKeyboard() {
     }
     const wchar_t* name = gNetManager->GetUserData()->GetName();
     gSoftKeyboard->SetText(name);
-    gSoftKeyboard->fn_805053FC();
+    gSoftKeyboard->Open();
 }
 
 // Copies the received ranking to the list of the tab and shows it.
@@ -225,7 +225,7 @@ void D2AMpMenu::SetState(int state) {
                 gManager2->mErrorTextNo = -1;
                 gManager2->SetState(-2);
                 gD2ACommonDialog->OpenNotice(0, 1.0f, 0);
-                gD2ACommonDialog->fn_804ACD10();
+                gD2ACommonDialog->ShowLayouts();
                 gD2ACommonDialog->SetTextLine(gMpText->GetText(230), 0);
             } else {
                 FitCursor(mTitleBase, "cmd01", "cursorPos1(1)");
@@ -247,7 +247,7 @@ void D2AMpMenu::SetState(int state) {
         case STATE_QUIT:
             gD2ACommonDialog->OpenYesNo(0, 1.0f, 1, 0);
             gD2ACommonDialog->SetTextLine(gMpText->GetText(231), 0);
-            gD2ACommonDialog->fn_804ACD10();
+            gD2ACommonDialog->ShowLayouts();
             gD2ACommonDialog->FreezeTask();
             mCursor = cursor;
             break;
@@ -262,7 +262,7 @@ void D2AMpMenu::SetState(int state) {
                     mNameState = 1;
                     gD2ACommonDialog->OpenYesNo(0, 1.0f, 1, 1);
                     gD2ACommonDialog->SetTextLine(gGameTextList->GetText(461), 0);
-                    gD2ACommonDialog->fn_804ACD10();
+                    gD2ACommonDialog->ShowLayouts();
                 } else {
                     mNameState = 3;
                     StartKeyboard();
@@ -271,7 +271,7 @@ void D2AMpMenu::SetState(int state) {
                 mNameState = 0;
                 gD2ACommonDialog->OpenNotice(0, 1.0f, 0);
                 gD2ACommonDialog->SetTextLine(gGameTextList->GetText(460), 0);
-                gD2ACommonDialog->fn_804ACD10();
+                gD2ACommonDialog->ShowLayouts();
             }
             break;
         }
@@ -294,7 +294,7 @@ void D2AMpMenu::SetState(int state) {
         case STATE_DISCONNECT:
             gD2ACommonDialog->OpenYesNo(0, 1.0f, 1, 0);
             gD2ACommonDialog->SetTextLine(gMpText->GetText(232), 0);
-            gD2ACommonDialog->fn_804ACD10();
+            gD2ACommonDialog->ShowLayouts();
             gD2ACommonDialog->FreezeTask();
             mCursor = cursor;
             break;
@@ -304,7 +304,7 @@ void D2AMpMenu::SetState(int state) {
             gMenuCommonTask->Show();
             if (mPrevState == STATE_CONNECT) {
                 gD2ACommonDialog->OpenNotice(0, 1.0f, 0);
-                gD2ACommonDialog->fn_804ACD10();
+                gD2ACommonDialog->ShowLayouts();
                 gD2ACommonDialog->SetTextLine(gMpText->GetText(233), 0);
             } else {
                 atn::D2A_Task::Play(mMatchBase, 1.0f, 0);
@@ -443,7 +443,7 @@ void D2AMpMenu::EndPrevState() {
     case STATE_DISCONNECT:
         if (gManager2->mState != STATE_ERROR && gManager2->mState != -1) {
             gD2ACommonDialog->Close();
-            gD2ACommonDialog->fn_804ACDBC();
+            gD2ACommonDialog->HideLayouts();
         }
         gD2AMpMenuRankMark->HideMark(-1);
         break;
@@ -532,9 +532,9 @@ void D2AMpMenu::LoopExecute() {
         break;
     case STATE_QUIT:
         if (!gD2ACommonDialog->IsClosed()) {
-            if (gD2ACommonDialog->fn_804AC79C()) {
+            if (gD2ACommonDialog->IsYesAnswered()) {
                 SetState(STATE_FADE_OUT);
-            } else if (gD2ACommonDialog->fn_804AC7EC()) {
+            } else if (gD2ACommonDialog->IsNoAnswered()) {
                 SetState(STATE_TITLE);
             }
         }
@@ -558,10 +558,10 @@ void D2AMpMenu::LoopExecute() {
         break;
     case STATE_DISCONNECT:
         if (!gD2ACommonDialog->IsClosed()) {
-            if (gD2ACommonDialog->fn_804AC79C()) {
+            if (gD2ACommonDialog->IsYesAnswered()) {
                 ClearCursors();
                 SetState(STATE_TITLE);
-            } else if (gD2ACommonDialog->fn_804AC7EC()) {
+            } else if (gD2ACommonDialog->IsNoAnswered()) {
                 SetState(STATE_MATCH);
             }
         }
@@ -637,7 +637,7 @@ void D2AMpMenu::UpdateTitle() {
     if (!gD2ACommonDialog->IsClosed()) {
         if (gD2ACommonDialog->IsAnswered()) {
             gD2ACommonDialog->Close();
-            gD2ACommonDialog->fn_804ACDBC();
+            gD2ACommonDialog->HideLayouts();
             atn::D2A_Task::Play(mTitleBase, 1.0f, 0);
             atn::D2A_Task::Play(mTitleLogo, 1.0f, 0);
         } else {
@@ -668,7 +668,7 @@ void D2AMpMenu::UpdateMatch() {
     if (!gD2ACommonDialog->IsClosed()) {
         if (gD2ACommonDialog->IsAnswered()) {
             gD2ACommonDialog->Close();
-            gD2ACommonDialog->fn_804ACDBC();
+            gD2ACommonDialog->HideLayouts();
             FitCursor(mMatchBase, "cmd01", "cursorPos1(1)");
             FitCursor(mMatchBase, "string0006(1)", "pos0003(1)");
             FitCursor(mMatchBase, "string0001(1)", "pos0007(1)");
@@ -912,24 +912,24 @@ void D2AMpMenu::UpdateName() {
         break;
     case 1:
         if (!gD2ACommonDialog->IsClosed()) {
-            if (gD2ACommonDialog->fn_804AC79C()) {
+            if (gD2ACommonDialog->IsYesAnswered()) {
                 gD2ACommonDialog->OpenYesNo(0, 1.0f, 1, 0);
                 gD2ACommonDialog->SetTextLine(gGameTextList->GetText(462), 0);
-                gD2ACommonDialog->fn_804ACD10();
+                gD2ACommonDialog->ShowLayouts();
                 mNameState = 2;
-            } else if (gD2ACommonDialog->fn_804AC7EC()) {
+            } else if (gD2ACommonDialog->IsNoAnswered()) {
                 SetState(STATE_TITLE);
             }
         }
         break;
     case 2:
         if (!gD2ACommonDialog->IsClosed()) {
-            if (gD2ACommonDialog->fn_804AC79C()) {
+            if (gD2ACommonDialog->IsYesAnswered()) {
                 ClearCursors();
                 StartKeyboard();
                 mUnkDC = 0;
                 mNameState = 3;
-            } else if (gD2ACommonDialog->fn_804AC7EC()) {
+            } else if (gD2ACommonDialog->IsNoAnswered()) {
                 SetState(STATE_TITLE);
             }
         }

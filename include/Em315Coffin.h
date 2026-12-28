@@ -30,7 +30,7 @@ public:
     struct Attack {
         Attack() : mSkillId(0), mUnk04(0), mCoolTime(0), mTimer(0) {}
 
-        void fn_803140B4() { mTimer = mCoolTime; }  // weak at 0x803140B4, name unknown
+        void StartCoolTime() { mTimer = mCoolTime; }  // weak at 0x803140B4, name descriptive
         void Update() {
             if (mTimer > 0) {
                 mTimer--;

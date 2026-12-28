@@ -7,7 +7,7 @@ SystemProfiler::SystemProfiler() {}
 
 void SystemProfiler::fn_805A6BD8() {}
 
-void SystemProfiler::fn_805A6BDC() {
+void SystemProfiler::CalcTimes() {
     mFrameTime = mFrame.GetMicroSeconds();
     mTaskTime = mTask.GetMicroSeconds();
     mDrawTime = mDraw.GetMicroSeconds();
@@ -17,6 +17,6 @@ void SystemProfiler::fn_805A6BDC() {
     mOverflowUsed = atn::MemoryManager::Instance()->mOverflow.GetField10();
 }
 
-float SystemProfiler::fn_805A6D14() const {
+float SystemProfiler::GetFps() const {
     return 1000000.0f / mFrameTime;
 }

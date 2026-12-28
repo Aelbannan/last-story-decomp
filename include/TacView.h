@@ -166,24 +166,24 @@ public:
     void Open();                                              // 0x805AA4E8, name descriptive: opens the view
     void Close();                                             // 0x805AA738, name descriptive: closes the view
     int fn_805AA828();                                        // always 0
-    void fn_805AA830(atn::Vector3& position);                 // moves the position to mLastCameraPosition
+    void MoveToLastCameraPosition(atn::Vector3& position);    // 0x805AA830, name descriptive: moves the position to mLastCameraPosition
     // Selects the target in the direction of move.
     void SelectTarget(const atn::Vector3& position, const atn::Vector3& move, int isLimited, int isForced);  // 0x805AA950, name descriptive
     void ListTargets(int mode);  // 0x805AB82C, name descriptive: lists the targets of a mode
     void FindCommands();         // 0x805ABE78, name descriptive: finds the four commands of the selected character
     void UpdateLayouts();        // 0x805AC75C, name descriptive: updates the layouts
 
-    void fn_805ADC04();
-    void fn_805ADC14();
+    void fn_805ADC04();  // clears mUnk1594 and mActiveCommands
+    void fn_805ADC14();  // the same again
     void AddCommand(const CharaTask* chara, const db::Skill* skill);  // 0x805ADC24, name descriptive: adds an element to mActiveCommands
     // Is there an entry of mActiveCommands with this character and skill (0 is any); state 0 looks for new ones only.
     bool HasCommand(const CharaTask* chara, const db::Skill* skill, int state) const;  // 0x805ADCC4, name descriptive
     const db::Skill* GetCommandSkill(const CharaTask* chara) const;  // 0x805ADD40, name descriptive: skill of the entry of this character
-    void fn_805ADD84(CharaTask* chara, const db::Skill* skill);  // the character has started the skill
+    void NotifySkillStart(CharaTask* chara, const db::Skill* skill);  // 0x805ADD84, name descriptive: the character has started the skill
     // Both remove the entries of a character, 0 is any.
-    void fn_805ADDD8(const CharaTask* chara);
-    void fn_805ADF54(const CharaTask* chara);
-    void fn_805AE038(SkillEffect* effect);  // stores the area below the pointer
+    void UpdateActiveCommands(const CharaTask* chara);  // 0x805ADDD8, name descriptive
+    void RemoveActiveCommands(const CharaTask* chara);  // 0x805ADF54, name descriptive
+    void SetAreaTarget(SkillEffect* effect);  // 0x805AE038, name descriptive: stores the area below the pointer
 
     static TacView* GetInstance();                          // 0x803D7184, weak; the name is descriptive
     const Unk48& GetTarget() const { return mTarget; }
