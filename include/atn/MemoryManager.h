@@ -15,6 +15,7 @@ namespace atn {
 class MemoryManager {
 public:
     MemoryManager();                   // 0x80082970
+    ~MemoryManager();                  // 0x80082BE0
     static MemoryManager* Instance();  // 0x800827E0
     void Init();                       // 0x80082CAC: divides the memory; the name is descriptive
 

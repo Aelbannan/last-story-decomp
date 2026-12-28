@@ -93,6 +93,10 @@ XSCameraAnimation* XSCAObject::GetInstance(unsigned int index) {
     return fn_805BDE4C(instance, name);
 }
 
+// Removed by the linker. Reconstructed from the text "basic_string::reserve length_error" at 0x80764055, which only a copy
+// of a string gives; the name and body are not proven.
+std::string XSCAObject::GetName(unsigned int index) const { return mNames[index]; }
+
 // 0x805BDD20
 XSCAObject::XSCAObject(char* buffer) : mBuffer(buffer), mCount(0), mUnk08(0), mIsSwapped(0) {
     mUnk08 = fn_805BD4BC();

@@ -199,9 +199,6 @@ public:
 private:
     void fn_800BC468(GXTexObj* texture);            // 0x800BC468
     void fn_800BC618(GXTexObj* texture, int bias);  // 0x800BC618
-    // Sort the keys of a layer, one byte after the other.
-    static void fn_800BECF0(RenderKey* keys, unsigned int count);  // 0x800BECF0
-    static void fn_800BEDA8(int shift, const RenderKey* source, RenderKey* destination, unsigned int count);  // 0x800BEDA8
 
     void CalcTextureMatrices();  // inlined in 0x800BDBC8, the name is descriptive
 

@@ -94,6 +94,9 @@ ArmsFactory.cpp:
 
 atn/AABBTree.cpp:
 	.text       start:0x800458D4 end:0x80046220
+	.rodata     start:0x80730F10 end:0x80730F30
+	.data       start:0x807774F0 end:0x80777520
+	.sdata2     start:0x80880868 end:0x80880870
 
 atn/AudioDevice.cpp:
 	.text       start:0x80046220 end:0x8004AD9C
@@ -220,6 +223,7 @@ atn/LensFlare.cpp:
 	.text       start:0x80077160 end:0x80079044
 	.rodata     start:0x80731838 end:0x807318A0
 	.data       start:0x80777D08 end:0x80777D40
+	.sdata      start:0x8087D740 end:0x8087D760
 	.sdata2     start:0x80880AD0 end:0x80880B00
 
 atn/Light.cpp:
@@ -480,6 +484,7 @@ atn/RenderManager.cpp:
 	.text       start:0x800BC438 end:0x800C16C0
 	.rodata     start:0x807336A8 end:0x807337A8
 	.data       start:0x807791E0 end:0x807792C0
+	.sdata      start:0x8087D8F8 end:0x8087D920
 	.sdata2     start:0x80881088 end:0x808810D0
 
 atn/Scene.cpp:
@@ -1240,6 +1245,7 @@ atn/D2A_Loader.cpp:
 	.text       start:0x801FFA04 end:0x80201E78
 	.ctors      start:0x8072D300 end:0x8072D304
 	.rodata     start:0x8073E628 end:0x8073E688
+	.bss        start:0x807C7F80 end:0x807C7F98
 	.sdata      start:0x8087DB08 end:0x8087DB20
 	.sbss       start:0x8087F150 end:0x8087F158
 	.sdata2     start:0x80882CD0 end:0x80882CD8
@@ -1573,6 +1579,7 @@ atn/EffSystem.cpp:
 	.text       start:0x8022B850 end:0x80234A8C
 	.ctors      start:0x8072D310 end:0x8072D314
 	.rodata     start:0x80742F68 end:0x80742F98
+	.bss        start:0x807C8290 end:0x807C82D0
 	.sdata      start:0x8087DBE0 end:0x8087DBF8
 	.sbss       start:0x8087F360 end:0x8087F378
 	.sdata2     start:0x808830D0 end:0x80883118
@@ -4039,6 +4046,9 @@ revolution/mtx/quat.c:
 
 revolution/dvd/dvdfs.c:
 	.text       start:0x805F9EC0 end:0x805FA800 align:16
+	.data       start:0x807A9C00 end:0x807A9D68
+	.sdata      start:0x8087E7C0 end:0x8087E7D0
+	.sbss       start:0x8087FCD0 end:0x8087FCF0
 
 revolution/dvd/dvd.c:
 	.text       start:0x805FA800 end:0x805FF4F0
@@ -4420,6 +4430,9 @@ revolution/bte/hci/hcisu_h2.c:
 
 revolution/bte/hci/uusb_ppc.c:
 	.text       start:0x806289D0 end:0x80629650 align:16
+	.bss        start:0x8081C280 end:0x8081E2E0
+	.sdata      start:0x8087EA78 end:0x8087EA88
+	.sbss       start:0x80880158 end:0x80880170
 
 revolution/bte/main/bte_hcisu.c:
 	.text       start:0x80629650 end:0x80629720
@@ -4547,6 +4560,7 @@ revolution/bte/stack/btm/btm_sec.c:
 
 revolution/bte/stack/btu/btu_hcif.c:
 	.text       start:0x8063A1C0 end:0x8063B41C
+	.data       start:0x807B5590 end:0x807B5620
 
 revolution/bte/stack/btu/btu_init.c:
 	.text       start:0x8063B41C end:0x8063B494
@@ -4607,6 +4621,7 @@ revolution/bte/stack/l2cap/l2c_csm.c:
 
 revolution/bte/stack/l2cap/l2c_link.c:
 	.text       start:0x8064421C end:0x806453A8
+	.data       start:0x807B6EF8 end:0x807B7168
 
 revolution/bte/stack/l2cap/l2c_main.c:
 	.text       start:0x806453A8 end:0x806463D8
@@ -4661,6 +4676,7 @@ revolution/bte/stack/sdp/sdp_api.c:
 
 revolution/bte/stack/sdp/sdp_db.c:
 	.text       start:0x8064F594 end:0x80650260
+	.data       start:0x807B82A0 end:0x807B8338
 
 revolution/bte/stack/sdp/sdp_discovery.c:
 	.text       start:0x80650260 end:0x806514D8
@@ -4740,6 +4756,11 @@ revolution/wpad/unk_8066E080.c:
 
 revolution/wud/WUD.c:
 	.text       start:0x8066E8F0 end:0x80673FD0
+	.data       start:0x807BA8B8 end:0x807BAC00
+	.bss        start:0x8082DE00 end:0x8082FFA8
+	.sdata      start:0x8087EBD0 end:0x8087EBE0
+	.sbss       start:0x808802A0 end:0x808802D8
+	.sdata2     start:0x80888A50 end:0x80888A58
 
 revolution/wud/WUDHidHost.c:
 	.text       start:0x80673FD0 end:0x80674438
@@ -4747,6 +4768,8 @@ revolution/wud/WUDHidHost.c:
 
 revolution/NdevExi2AD/DebuggerDriver.c:
 	.text       start:0x80674438 end:0x8067476C
+	.sdata      start:0x8087EBE0 end:0x8087EBE8
+	.sbss       start:0x808802D8 end:0x808802F0
 
 revolution/NdevExi2AD/exi2.c:
 	.text       start:0x8067476C end:0x80674EF8

@@ -223,8 +223,9 @@ struct CompareDepth {
     }
 };
 
-// Rectangle that is smaller than the screen by the given part on every side.
-static inline void DrawSafeArea(float sizeX, float sizeY, unsigned int color) {
+// Rectangle that is smaller than the screen by the given part on every side. Inlined twice in 0x800BDBC8; its own copy is
+// removed by the linker. It is not static, because its 640 and 448 come before the 514 of that function (0x808810B0).
+void DrawSafeArea(float sizeX, float sizeY, unsigned int color) {
     float rateX = (1.0f - sizeX) * 0.5f;
     float rateY = (1.0f - sizeY) * 0.5f;
     float width = 640.0f;
@@ -254,6 +255,43 @@ inline void RenderManager::CalcTextureMatrices() {
     mUnk7D0 = fn_800D5F68(3, -1, -1, 0);
     mUnk830 = fn_800D5F68(4, -1, -1, 0);
     mUnk860.SetIdentity();
+}
+
+// 0x800BECF0 and 0x800BEDA8: sort the keys of a layer, one byte after the other. Templates: the game has them between
+// 0x800BDBC8 and the std::sort of the same function, where the compiler writes instances. The names are descriptive.
+template <typename T>
+void RadixSortPass(int shift, const T* source, T* destination, unsigned int count) {
+    int positions[256];
+    memset(positions, 0, sizeof(positions));
+    const T* key = source;
+    for (unsigned int i = count; i != 0; i--) {
+        positions[(key->mKey >> shift) & 0xFF]++;
+        key++;
+    }
+    int position = 0;
+    int* p = positions;
+    for (int i = 0; i < 256; i++) {
+        int size = *p;
+        *p = position;
+        position += size;
+        p++;
+    }
+    for (unsigned int i = count; i != 0; i--) {
+        destination[positions[(source->mKey >> shift) & 0xFF]++] = *source;
+        source++;
+    }
+}
+
+template <typename T>
+void RadixSort(T* keys, unsigned int count) {
+    // Raw memory, so that the template doesn't construct 4096 elements. The code of the game addresses it as bytes; an array
+    // of T, a boost::array and a static_vector all give other code.
+    unsigned char memory[4096 * sizeof(T)];
+    T* buffer = (T*)memory;
+    RadixSortPass(0, keys, buffer, count);
+    RadixSortPass(8, buffer, keys, count);
+    RadixSortPass(16, keys, buffer, count);
+    RadixSortPass(24, buffer, keys, count);
 }
 
 void RenderManager::fn_800BDBC8() {
@@ -341,7 +379,7 @@ void RenderManager::fn_800BDBC8() {
             mLayers[i]->vfunc5();
             mLayers[i]->vfunc3(mLists[i]);
             if (RenderConfig::instance_->mUnk39C != 0 && !mElements.empty()) {
-                fn_800BECF0(mKeys.begin(), mKeys.size());
+                RadixSort(mKeys.begin(), mKeys.size());
             }
             for (unsigned int j = 0; j < mElements.size(); j++) {
                 fn_8009DE60(&mElements[mKeys[j].mIndex], 0.0f);
@@ -367,36 +405,6 @@ void RenderManager::fn_800BDBC8() {
     mUnk8E0();
     device->fn_80071AFC();
     mUnk8F8();
-}
-
-void RenderManager::fn_800BECF0(RenderKey* keys, unsigned int count) {
-    RenderKey buffer[4096];
-    fn_800BEDA8(0, keys, buffer, count);
-    fn_800BEDA8(8, buffer, keys, count);
-    fn_800BEDA8(16, keys, buffer, count);
-    fn_800BEDA8(24, buffer, keys, count);
-}
-
-void RenderManager::fn_800BEDA8(int shift, const RenderKey* source, RenderKey* destination, unsigned int count) {
-    int positions[256];
-    memset(positions, 0, sizeof(positions));
-    const RenderKey* key = source;
-    for (unsigned int i = count; i != 0; i--) {
-        positions[(key->mKey >> shift) & 0xFF]++;
-        key++;
-    }
-    int position = 0;
-    int* p = positions;
-    for (int i = 0; i < 256; i++) {
-        int size = *p;
-        *p = position;
-        position += size;
-        p++;
-    }
-    for (unsigned int i = count; i != 0; i--) {
-        destination[positions[(source->mKey >> shift) & 0xFF]++] = *source;
-        source++;
-    }
 }
 
 void RenderManager::fn_800BFAC4() {}

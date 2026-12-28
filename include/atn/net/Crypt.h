@@ -14,7 +14,18 @@ public:
         mBufferA = (char*)MemoryManager::Instance()->fn_800838B8(0x1000, 32, MEMORY_TAG_5, "", "", 0);
         mBufferB = (char*)MemoryManager::Instance()->fn_800838B8(0x1000, 32, MEMORY_TAG_5, "", "", 0);
     }
-    virtual ~Crypt();
+    virtual ~Crypt() {
+        char* bufferA = mBufferA;
+        if (bufferA != 0) {
+            atn::MemoryManager::Instance()->Free(bufferA);
+            mBufferA = 0;
+        }
+        char* bufferB = mBufferB;
+        if (bufferB != 0) {
+            atn::MemoryManager::Instance()->Free(bufferB);
+            mBufferB = 0;
+        }
+    }
     virtual const char* processData() = 0;  // the key
     virtual unsigned int getBlockSize() = 0;
     virtual int addChecksum(char* dest, unsigned int size, const char* data, unsigned int offset) = 0;

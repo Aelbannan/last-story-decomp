@@ -33,6 +33,12 @@ void AABBTree::VFunc04(RenderManager* render) {
     }
 }
 
+AABBTree::Node::~Node() {
+    for (int i = 0; i < 4; i++) {
+        delete mChildren[i];
+    }
+}
+
 void AABBTree::Node::fn_80045C88(const Frustum& frustum, int* visible) const {
     int isVisible = frustum.fn_800502A8(mAabb);
     visible[mUnk00] = isVisible;

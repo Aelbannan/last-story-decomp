@@ -25,6 +25,7 @@ public:
 
     void fn_803B9324();     // 0x803B9324: reads the list
     void fn_803B9638();     // 0x803B9638: saves the banner if it is not the same as before
+    int SaveRequest(int& error);  // removed by the linker, see GameSaveBanner.cpp
     // Both inlined in 0x803B9638, the names are descriptive. The index there is converted from int for each access.
     void SetIcon(unsigned int index);
     void MakeBanner();  // fills in mUnk160

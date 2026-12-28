@@ -287,52 +287,6 @@ int TeamAI::fn_805AEC50(CharaTask** list, int count) const {
     return count;
 }
 
-// 0x805AED78
-void TeamAI::fn_805AED78(MoveCommand& command) {
-    if (!(mUnk23E & 1)) {
-        if (command.mSelect == SELECT_SIDE || command.mSelect == SELECT_FORWARD) {
-            if (command.mPointType == 0) {
-                MoveToPoints(command.mPointType, command.mMovePoints, command.mFlags, command.mSelect);
-            } else if (command.mPointType == 1) {
-                MoveToPoints(command.mPointType, command.mHidePoints, command.mFlags, command.mSelect);
-            } else if (command.mPointType == 2) {
-                MoveToPoints(command.mPointType, command.mWarpPoints, command.mFlags, command.mSelect);
-            }
-        } else {
-            mUnk23C = 0;
-            memset(mUnk21C, 0, sizeof(mUnk21C));
-            for (int i = 0; i < mUnk24C; i++) {
-                CharaTask* chara = mUnk250[i];
-                if ((command.mFlags & 4) == 4 && chara == GetLeader()) {
-                    continue;
-                }
-                if (IsAbsent(chara)) {
-                    continue;
-                }
-                switch (command.mPointType) {
-                    case 0:
-                        chara->fn_8016F824(SelectPoint(i, command.mMovePoints->mPoints, SELECT_NEAREST), 0);
-                        break;
-                    case 1:
-                        chara->fn_8016FDCC(SelectPoint(i, command.mHidePoints->mPoints, SELECT_NEAREST), 0);
-                        break;
-                    case 2:
-                        chara->fn_8017039C(SelectPoint(i, command.mWarpPoints->mPoints, SELECT_NEAREST), 0);
-                        break;
-                    default:
-                        return;
-                }
-                if (command.mWait == 2 && mUnk23C != 0) {
-                    break;
-                }
-            }
-        }
-        mUnk23E |= 1;
-    } else if (fn_805AEB38(command.mWait)) {
-        mUnk23E = 0;
-    }
-}
-
 // 0x805AEFA0, 0x805AF1C8, 0x805AF3F0: the id of a point for the member with this index, -1 if there is none
 template <typename T>
 int TeamAI::SelectPoint(int index, T* const* points, int select) {
@@ -466,6 +420,52 @@ void TeamAI::MoveToPoints(int pointType, const gs::PointGroup<T>* group, unsigne
         }
         ++chara;
         ++point;
+    }
+}
+
+// 0x805AED78
+void TeamAI::fn_805AED78(MoveCommand& command) {
+    if (!(mUnk23E & 1)) {
+        if (command.mSelect == SELECT_SIDE || command.mSelect == SELECT_FORWARD) {
+            if (command.mPointType == 0) {
+                MoveToPoints(command.mPointType, command.mMovePoints, command.mFlags, command.mSelect);
+            } else if (command.mPointType == 1) {
+                MoveToPoints(command.mPointType, command.mHidePoints, command.mFlags, command.mSelect);
+            } else if (command.mPointType == 2) {
+                MoveToPoints(command.mPointType, command.mWarpPoints, command.mFlags, command.mSelect);
+            }
+        } else {
+            mUnk23C = 0;
+            memset(mUnk21C, 0, sizeof(mUnk21C));
+            for (int i = 0; i < mUnk24C; i++) {
+                CharaTask* chara = mUnk250[i];
+                if ((command.mFlags & 4) == 4 && chara == GetLeader()) {
+                    continue;
+                }
+                if (IsAbsent(chara)) {
+                    continue;
+                }
+                switch (command.mPointType) {
+                    case 0:
+                        chara->fn_8016F824(SelectPoint(i, command.mMovePoints->mPoints, SELECT_NEAREST), 0);
+                        break;
+                    case 1:
+                        chara->fn_8016FDCC(SelectPoint(i, command.mHidePoints->mPoints, SELECT_NEAREST), 0);
+                        break;
+                    case 2:
+                        chara->fn_8017039C(SelectPoint(i, command.mWarpPoints->mPoints, SELECT_NEAREST), 0);
+                        break;
+                    default:
+                        return;
+                }
+                if (command.mWait == 2 && mUnk23C != 0) {
+                    break;
+                }
+            }
+        }
+        mUnk23E |= 1;
+    } else if (fn_805AEB38(command.mWait)) {
+        mUnk23E = 0;
     }
 }
 

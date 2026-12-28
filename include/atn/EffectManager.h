@@ -9,6 +9,13 @@
 #include "atn/Task.h"
 #include "atn/Vector3.h"
 
+namespace std {
+template <class charT>
+struct char_traits;
+template <class charT, class traits>
+class basic_ostream;
+}  // namespace std
+
 // Sets the key and group of the effects that the next Play calls create. The key can be any address: it is
 // only stored here and compared by EffectManager::GroupCheck and GroupClear.
 namespace atn {
@@ -168,6 +175,9 @@ public:
         PlayEfp(efp, model, Vector3(0.0f, 0.0f, 0.0f), Vector3(0.0f, 0.0f, 0.0f), 1.0f, -1, -1, arg3);
     }
 
+    // Removed by the linker, see EffectManager.cpp.
+    void WriteEffCounts(std::basic_ostream<char, std::char_traits<char> >& stream) const;
+
     static EffectManager* GetInstance() { return instance_; }                // 0x800F7FA0
     void fn_8031564C(int a) { mDirector.mUnk78 = a; }  // 0x8031564C, weak function, name unknown
     void fn_80373084(int a) { mUnkE8 = a; }  // 0x80373084, weak function, name unknown
@@ -179,6 +189,17 @@ public:
     static EffectManager* instance_;  // 0x8087F3C0
 
 private:
+    // What is running of one .eff file. The names are descriptive.
+    struct EffCount {
+        EffCount() : mEmitterNum(0), mParticleNum(0), mModelNum(0), mTrailNum(0), mVertexNum(0) {}
+
+        int mEmitterNum;   // +0x00
+        int mParticleNum;  // +0x04
+        int mModelNum;     // +0x08
+        int mTrailNum;     // +0x0C
+        int mVertexNum;    // +0x10
+    };
+
     // Ends one effect and tells the callback. The names are descriptive.
     void StopById(unsigned int id, int stop);
     void StopByNumber(unsigned int number, int stop);

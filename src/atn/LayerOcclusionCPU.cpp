@@ -47,6 +47,14 @@ static void fn_800B3978(float* destination, const float* source, int width, int 
     }
 }
 
+// Draws the edges of a triangle; inlined twice in 0x800B47AC and its own copy is removed by the linker. It stands here
+// because its constants (0.5, 255 and 0 at 0x80880F40) come before those of the constructor; the name is descriptive.
+void DrawTriangle(const Vector3& point0, const Vector3& point1, const Vector3& point2, const Color& color) {
+    DrawHelper::instance_->DrawLine(point0, point1, 0.0f, color.ToArgb());
+    DrawHelper::instance_->DrawLine(point1, point2, 0.0f, color.ToArgb());
+    DrawHelper::instance_->DrawLine(point2, point0, 0.0f, color.ToArgb());
+}
+
 LayerOcclusionCPU::LayerOcclusionCPU() : IRenderLayer("OcclusionCPU", -1, -1), mUnk2C(0) {
     for (int i = 0; i < 5; i++) {
         int count = 32 >> i;
@@ -278,14 +286,6 @@ static inline float GetFacing(const Vector3& point0, const Vector3& point1, cons
     Vector3 edge2 = point2 - point0;
     Vector3 normal = edge1.CrossProduct(edge2);
     return normal.fn_801A03E8(view);
-}
-
-// Draws the edges of a triangle; the name is descriptive.
-static inline void DrawTriangle(const Vector3& point0, const Vector3& point1, const Vector3& point2,
-                                const Color& color) {
-    DrawHelper::instance_->DrawLine(point0, point1, 0.0f, color.ToArgb());
-    DrawHelper::instance_->DrawLine(point1, point2, 0.0f, color.ToArgb());
-    DrawHelper::instance_->DrawLine(point2, point0, 0.0f, color.ToArgb());
 }
 
 void LayerOcclusionCPU::fn_800B47AC(const unsigned short* indices, int count, int type, int fraction,

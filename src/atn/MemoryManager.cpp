@@ -70,6 +70,8 @@ MemoryManager::MemoryManager() : mUnk00(0), mUnk04(0x20), mUnk38(sBlockSizes1), 
     Init();
 }
 
+MemoryManager::~MemoryManager() {}
+
 void MemoryManager::Init() {
     unsigned char* end = (unsigned char*)OSGetMEM1ArenaHi();
     unsigned char* begin = (unsigned char*)OSGetMEM1ArenaLo();

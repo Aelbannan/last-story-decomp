@@ -22,6 +22,7 @@ public:
 
     // 0x805BDCC0: camera animation by its number, created when it is needed first.
     XSCameraAnimation* GetInstance(unsigned int index);
+    std::string GetName(unsigned int index) const;  // removed by the linker, see XSCAObject.cpp
 
 private:
     typedef std::pair<unsigned char*, XSCameraAnimation*> Instance;

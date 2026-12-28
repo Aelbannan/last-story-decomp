@@ -42,16 +42,8 @@ BOOL __DVDLongFileNameFlag = TRUE;
 
 static u32 currentDirectory = 0;
 
-static char s_dvdfsFileName[] = "dvdfs.c";
-static char s_dvdOpenWarnMsg[] =
-    "Warning: DVDOpen(): file '%s' was not found under %s.\n";
-static char s_dvdReadAsyncPanicMsg[] =
-    "DVDReadAsync(): specified area is out of the file  ";
-static char s_dvdReadPanicMsg[] = "DVDRead(): specified area is out of the file  ";
-
 static void cbForReadAsync(s32 result, DVDCommandBlock* block);
 static void cbForReadSync(s32 result, DVDCommandBlock* block);
-u32 DVDConvertEntrynumToPath(s32 entrynum, char* path, u32 maxlen);
 
 extern OSBootInfo* BootInfo;
 extern const DVDNode* FstStart;
@@ -247,27 +239,14 @@ BOOL DVDFastOpen(s32 entrynum, DVDFileInfo* info) {
 
 
 BOOL DVDOpen(const char* path, DVDFileInfo* info) {
-    s32 entry = DVDConvertPathToEntrynum(path);
+    s32 entry;
+    char currentDir[128];
 
+    entry = DVDConvertPathToEntrynum(path);
     if (entry < 0) {
-        char buf[128];
-        s32 currDir = currentDirectory;
-        u32 len = DVDConvertEntrynumToPath(currDir, buf, 128);
-
-        if (len == 128) {
-            buf[127] = '\0';
-        } else {
-            if (DVDNodeIsFolder(FstStart[currDir])) {
-                if (len == 127) {
-                    buf[len] = '\0';
-                    goto report;
-                }
-                buf[len++] = '/';
-            }
-            buf[len] = '\0';
-        }
-    report:
-        OSReport(s_dvdOpenWarnMsg, path, buf);
+        DVDGetCurrentDir(currentDir, sizeof(currentDir));
+        OSReport("Warning: DVDOpen(): file '%s' was not found under %s.\n", path,
+                 currentDir);
         return FALSE;
     }
 
@@ -295,42 +274,65 @@ static u32 myStrncpy(char* dst, const char* src, u32 maxlen) {
     return maxlen - i;
 }
 
-u32 DVDConvertEntrynumToPath(s32 entrynum, char* path, u32 maxlen) {
-    const DVDNode* cur;
+static u32 entryToPath(u32 entry, char* path, u32 maxlen) {
+    const DVDNode* node;
     const char* name;
-    s32 parent;
-    u32 written;
+    u32 loc;
+    u32 parent;
 
-    if (entrynum == 0) {
+    if (entry == 0) {
         return 0;
     }
 
-    cur = FstStart;
-    cur += entrynum;
+    node = FstStart;
+    node += entry;
     name = FstStringStart;
-    name += DVDNodeGetName(*cur);
-    if (DVDNodeIsFolder(*cur) != 0) {
-        parent = cur->folder.parent;
+    name += DVDNodeGetName(*node);
+    if (DVDNodeIsFolder(*node)) {
+        parent = node->folder.parent;
     } else {
-        s32 i;
-
-        for (i = entrynum; i != 0; i--) {
-            if (DVDNodeIsFolder(*cur) != 0 &&
-                (u32)cur->folder.sibling_next > (u32)entrynum) {
+        for (parent = entry; parent != 0; node--, parent--) {
+            if (DVDNodeIsFolder(*node) && node->folder.sibling_next > entry) {
                 break;
             }
-            cur--;
         }
-        parent = i;
     }
 
-    written = DVDConvertEntrynumToPath(parent, path, maxlen);
-    if (written == maxlen) {
-        return written;
+    loc = entryToPath(parent, path, maxlen);
+    if (loc == maxlen) {
+        return loc;
     }
 
-    path[written++] = '/';
-    return written + myStrncpy(path + written, name, maxlen - written);
+    path[loc++] = '/';
+    loc += myStrncpy(path + loc, name, maxlen - loc);
+    return loc;
+}
+
+// Removed by the linker, like DVDGetCurrentDir below; DVDOpen has both inlined. Reconstructed from the code there
+// (0x805FA3C0 is called with the start directory) and the names of the SDK header; the bodies are not proven.
+BOOL DVDConvertEntrynumToPath(s32 entrynum, char* path, u32 maxlen) {
+    u32 loc;
+
+    loc = entryToPath(entrynum, path, maxlen);
+    if (loc == maxlen) {
+        path[maxlen - 1] = '\0';
+        return FALSE;
+    }
+
+    if (DVDNodeIsFolder(FstStart[entrynum])) {
+        if (loc == maxlen - 1) {
+            path[loc] = '\0';
+            return FALSE;
+        }
+        path[loc++] = '/';
+    }
+
+    path[loc] = '\0';
+    return TRUE;
+}
+
+BOOL DVDGetCurrentDir(char* path, u32 maxlen) {
+    return DVDConvertEntrynumToPath(currentDirectory, path, maxlen);
 }
 
 // unused in Xenoblade retail: DVDChangeDir
@@ -338,11 +340,11 @@ u32 DVDConvertEntrynumToPath(s32 entrynum, char* path, u32 maxlen) {
 BOOL DVDReadAsyncPrio(DVDFileInfo* info, void* dst, s32 size, s32 offset,
                       DVDAsyncCallback callback, s32 prio) {
     if (offset < 0 || (u32)offset > info->size) {
-        OSPanic(s_dvdfsFileName, 845, s_dvdReadAsyncPanicMsg);
+        OSPanic("dvdfs.c", 845, "DVDReadAsync(): specified area is out of the file  ");
     }
     if (offset + size < 0 ||
         (u32)(offset + size) >= info->size + 0x20) {
-        OSPanic(s_dvdfsFileName, 851, s_dvdReadAsyncPanicMsg);
+        OSPanic("dvdfs.c", 851, "DVDReadAsync(): specified area is out of the file  ");
     }
     info->callback = callback;
     DVDReadAbsAsyncPrio(&info->block, dst, size,
@@ -363,11 +365,11 @@ s32 DVDReadPrio(DVDFileInfo* info, void* dst, s32 size, s32 offset, s32 prio) {
     s32 result;
 
     if (offset < 0 || (u32)offset > info->size) {
-        OSPanic(s_dvdfsFileName, 915, s_dvdReadPanicMsg);
+        OSPanic("dvdfs.c", 915, "DVDRead(): specified area is out of the file  ");
     }
     if (offset + size < 0 ||
         (u32)(offset + size) >= info->size + 0x20) {
-        OSPanic(s_dvdfsFileName, 921, s_dvdReadPanicMsg);
+        OSPanic("dvdfs.c", 921, "DVDRead(): specified area is out of the file  ");
     }
     if (DVDReadAbsAsyncPrio(&info->block, dst, size,
                             info->offset + (offset >> 2), cbForReadSync,

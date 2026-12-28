@@ -16,7 +16,7 @@ class Frustum;
 // information at 0x80777510 does not list the base; the reason is unknown.
 class AABBTree : public IRender {
 public:
-    // Nested names and the scoped_ptr<Node> are in the RSO. The out-of-line destructor of Node is 0x80045B98.
+    // Nested names and the scoped_ptr<Node> are in the RSO.
     struct Node {
         // Inlined in 0x80045D7C.
         explicit Node(const AABB& area) : mUnk00(-1), mArea(area) {
@@ -25,11 +25,7 @@ public:
                 mChildren[i] = 0;
             }
         }
-        ~Node() {
-            for (int i = 0; i < 4; i++) {
-                delete mChildren[i];
-            }
-        }
+        ~Node();  // 0x80045B98
 
         // 0x80045C88: finds out which nodes can be seen. The children of a node that is hidden are not tested.
         void fn_80045C88(const Frustum& frustum, int* visible) const;

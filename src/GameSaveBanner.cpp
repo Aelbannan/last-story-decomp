@@ -162,6 +162,13 @@ void GameSaveBanner::fn_803B9638() {
     }
 }
 
+// Removed by the linker. Reconstructed from the text "banner.bin" at 0x8075009D, which stands behind the "" of SetTask;
+// NandManager puts the home directory in front of such a name. The name and body are not proven.
+int GameSaveBanner::SaveRequest(int& error) {
+    MakeBanner();
+    return atn::NandManager::instance_->SaveRequest("banner.bin", (const char*)&mUnk160, GetSize(), 0, error);
+}
+
 void GameSaveBanner::LoopExecute() {}
 
 int GameSaveBanner::GetSize() const { return mUnkC0 * ICON_SIZE + offsetof(NANDBanner, iconTexture); }

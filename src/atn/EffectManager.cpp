@@ -2,6 +2,7 @@
 
 #include <string.h>
 
+#include "std/map.h"
 #include "std/ostream.h"
 
 #include "MemoryTag.h"
@@ -497,12 +498,38 @@ unsigned int EffectManager::fn_8023B724(const EffectManagerCallback::Param& para
     return number;
 }
 
+// Removed by the linker. Reconstructed from the texts "filename,emit,ptcl,model,trace,vertex," at 0x8074309F, "," at
+// 0x807430C6 and "tree::insert length error" at 0x807430C8, which stand behind the text of PlayEx, and from
+// basic_ostream::operator<<(int) at 0x8023BA10 with the functions it needs, which only this file writes out. The numbers
+// are counted like the ones of the director in 0x8022C3F0; the name and body are not proven.
+void EffectManager::WriteEffCounts(std::basic_ostream<char, std::char_traits<char> >& stream) const {
+    std::map<const EffFile*, EffCount> counts;
+    for (const eff::Emitter* emitter = mDirector.GetFirstEmitter(); emitter != 0;
+         emitter = static_cast<const eff::Emitter*>(emitter->mNext)) {
+        EffCount& count = counts[emitter->mFile];
+        const EffectParam* param = emitter->mParam;
+        count.mEmitterNum++;
+        for (const eff::NB_PTCL* particle = static_cast<const eff::NB_PTCL*>(emitter->mParticles); particle != 0;
+             particle = static_cast<const eff::NB_PTCL*>(particle->mNext)) {
+            count.mParticleNum++;
+            if ((param->mFlags & 0x20000) != 0) {
+                int division = param->mSize.z > 1.0f ? (int)param->mSize.z : 1;
+                count.mTrailNum++;
+                count.mVertexNum += division * particle->mTrail.mCount * 2;
+            } else if (emitter->mSub->mEntries[param->mEntry].mType104 == 1) {
+                count.mModelNum++;
+            } else {
+                count.mVertexNum += 4;
+            }
+        }
+    }
+
+    stream << "filename,emit,ptcl,model,trace,vertex," << '\n';
+    for (std::map<const EffFile*, EffCount>::const_iterator it = counts.begin(); it != counts.end(); ++it) {
+        const EffCount& count = it->second;
+        stream << it->first->mHandle.GetName() << "," << count.mEmitterNum << "," << count.mParticleNum << ","
+               << count.mModelNum << "," << count.mTrailNum << "," << count.mVertexNum << "," << '\n';
+    }
+}
+
 }  // namespace atn
-
-// A function of this file that wrote a number to a stream was removed by the linker. The weak functions behind it are
-// left; the only calls are in GameEventScript.cpp.
-namespace std {
-
-template basic_ostream<char, char_traits<char> >& basic_ostream<char, char_traits<char> >::operator<<(int);
-
-}  // namespace std

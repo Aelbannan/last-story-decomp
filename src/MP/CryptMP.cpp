@@ -101,22 +101,3 @@ CryptMP::~CryptMP() {
 }
 
 }  // namespace MP
-
-namespace atn {
-namespace net {
-
-Crypt::~Crypt() {
-    char* bufferA = mBufferA;
-    if (bufferA != 0) {
-        atn::MemoryManager::Instance()->Free(bufferA);
-        mBufferA = 0;
-    }
-    char* bufferB = mBufferB;
-    if (bufferB != 0) {
-        atn::MemoryManager::Instance()->Free(bufferB);
-        mBufferB = 0;
-    }
-}
-
-}  // namespace net
-}  // namespace atn

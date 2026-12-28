@@ -64,8 +64,49 @@ public:
 
     bool IsValid() const { return mMemory != 0; }
 
-    virtual unsigned char* Alloc(unsigned long size, unsigned long align, MemoryTag tag, const char* name);  // slot 1
-    virtual void Free(unsigned char* block);                                                                // slot 2
+    virtual unsigned char* Alloc(unsigned long size, unsigned long align, MemoryTag tag, const char* name) {  // slot 1
+        const BlockSize* blockSize = mSizes;
+        while (blockSize->mSize < size) {
+            blockSize++;
+        }
+        unsigned int* bits = mPools[blockSize - mSizes].mUsedBits;
+        const BlockSize& lastSize = mSizes[mNum - 1];
+        const Pool& lastPool = mPools[mNum - 1];
+        unsigned int* last = lastPool.mUsedBits + lastSize.mWordNum;
+        for (; bits != last; bits++) {
+            unsigned int used = *bits;
+            if (used == 0xFFFFFFFF) {
+                continue;
+            }
+            for (int bit = 0; bit < 32; bit++) {
+                unsigned int mask = 1 << bit;
+                if ((mask & used) != mask) {
+                    *bits |= mask;
+                    unsigned int word = bits - mPools[0].mUsedBits;
+                    int index = FindPool(word);
+                    Pool& pool = mPools[index];
+                    const BlockSize& size = mSizes[index];
+                    unsigned char* result = pool.mBlocks + bit * size.mSize + word * (size.mSize * 32);
+                    pool.mUsedNum++;
+                    pool.mUsedNumMax = pool.mUsedNumMax > pool.mUsedNum ? pool.mUsedNumMax : pool.mUsedNum;
+                    return result;
+                }
+            }
+        }
+        return 0;
+    }
+
+    virtual void Free(unsigned char* block) {  // slot 2
+        for (int i = mNum - 1; i >= 0; i--) {
+            if (mPools[i].mBlocks <= block) {
+                int index = (block - mPools[i].mBlocks) / mSizes[i].mSize;
+                mPools[i].mUsedBits[index / 32] &= ~(1 << (index % 32));
+                mPools[i].mUsedNum--;
+                return;
+            }
+        }
+    }
+
     virtual unsigned char* GetEnd() const {                                                                 // slot 3
         return mPools[mNum - 1].mBlocks + mSizes[mNum - 1].GetBlockBytes();
     }
@@ -88,51 +129,6 @@ private:
     int mNum;                  // +0x0C: N
     Pool mPools[N];            // +0x10
 };
-
-template <int N>
-unsigned char* SmallAllocator<N>::Alloc(unsigned long size, unsigned long align, MemoryTag tag, const char* name) {
-    const BlockSize* blockSize = mSizes;
-    while (blockSize->mSize < size) {
-        blockSize++;
-    }
-    unsigned int* bits = mPools[blockSize - mSizes].mUsedBits;
-    const BlockSize& lastSize = mSizes[mNum - 1];
-    const Pool& lastPool = mPools[mNum - 1];
-    unsigned int* last = lastPool.mUsedBits + lastSize.mWordNum;
-    for (; bits != last; bits++) {
-        unsigned int used = *bits;
-        if (used == 0xFFFFFFFF) {
-            continue;
-        }
-        for (int bit = 0; bit < 32; bit++) {
-            unsigned int mask = 1 << bit;
-            if ((mask & used) != mask) {
-                *bits |= mask;
-                unsigned int word = bits - mPools[0].mUsedBits;
-                int index = FindPool(word);
-                Pool& pool = mPools[index];
-                const BlockSize& size = mSizes[index];
-                unsigned char* result = pool.mBlocks + bit * size.mSize + word * (size.mSize * 32);
-                pool.mUsedNum++;
-                pool.mUsedNumMax = pool.mUsedNumMax > pool.mUsedNum ? pool.mUsedNumMax : pool.mUsedNum;
-                return result;
-            }
-        }
-    }
-    return 0;
-}
-
-template <int N>
-void SmallAllocator<N>::Free(unsigned char* block) {
-    for (int i = mNum - 1; i >= 0; i--) {
-        if (mPools[i].mBlocks <= block) {
-            int index = (block - mPools[i].mBlocks) / mSizes[i].mSize;
-            mPools[i].mUsedBits[index / 32] &= ~(1 << (index % 32));
-            mPools[i].mUsedNum--;
-            return;
-        }
-    }
-}
 
 }  // namespace atn
 
