@@ -9858,7 +9858,7 @@ fn_804714B0__Q23atn9ChunkFileFPcUiQ25boost59function<FPvPCQ23atn11ChunkHeaderPv_
 fn_804716B8__Q23atn9ChunkFileFPCQ23atn11ChunkHeaderPc = .text:0x804716B8; // type:function size:0x918
 fn_80471FD0__3atnFPCsPCsPCfff = .text:0x80471FD0; // type:function size:0x5C
 fn_8047202C__3atnFPCQ23atn11MotionCurvePsf = .text:0x8047202C; // type:function size:0x314
-nonnull__Q35boost75function3<v,Pv,PCQ23atn11ChunkHeader,Pv,Q23std12allocator<v>>5dummyFv = .text:0x80472340; // type:function size:0x4
+nonnull__Q35boost61function3<v,Pv,PCQ23atn11ChunkHeader,Pv,Q23std12allocator<v>>5dummyFv = .text:0x80472340; // type:function size:0x4
 __dt__Q23atn15LoadColliObjectFv = .text:0x80472344; // type:function size:0x58
 VFunc01__Q23atn15LoadColliObjectFv = .text:0x8047239C; // type:function size:0x88
 fn_80472424__Q23atn15LoadColliObjectFPCQ23atn9ColliNodeRCQ23atn9Matrix3x4RCQ23atn7Vector3 = .text:0x80472424; // type:function size:0x610
@@ -12898,7 +12898,7 @@ SetTask__12TutorialTaskFPQ23atn4TaskiP9CharaTask = .text:0x805B9F54; // type:fun
 __ct__12TutorialTaskFPQ23atn4TaskiP9CharaTask = .text:0x805B9FC8; // type:function size:0x154
 __ct__Q212TutorialTask8PageInfoFv = .text:0x805BA11C; // type:function size:0x50
 Query__12TutorialTaskFv = .text:0x805BA16C; // type:function size:0x1E0
-__vc__Q25boost34array<Q212TutorialTask8PageInfo,4>FUi = .text:0x805BA34C; // type:function size:0xC
+__vc__Q25boost34array<Q212TutorialTask8PageInfo,4>FUl = .text:0x805BA34C; // type:function size:0xC
 Start__12TutorialTaskFRCQ23atn6Camera = .text:0x805BA358; // type:function size:0x5CC
 IsLoaded__Q23atn6MotionCFv = .text:0x805BA924; // type:function size:0x14
 fn_805BA938__12TutorialTaskFv = .text:0x805BA938; // type:function size:0x2E0

@@ -135,10 +135,10 @@ const char* ctype<char>::do_narrow(const char* lo, const char* hi, char, char* t
 
 ctype<wchar_t>::ctype(size_t refs) : locale::facet(refs) {
     mClass.insert(L'\0', L'\x08', cntrl);
-    mClass.insert(L'\t', L'\t', space | cntrl | blank);
+    mClass.insert(L'\t', space | cntrl | blank);
     mClass.insert(L'\n', L'\r', space | cntrl);
     mClass.insert(L'\x0E', L'\x1F', cntrl);
-    mClass.insert(L' ', L' ', space | print | blank);
+    mClass.insert(L' ', space | print | blank);
     mClass.insert(L'!', L'/', punct | print | graph);
     mClass.insert(L'0', L'9', digit | print | graph | xdigit);
     mClass.insert(L':', L'@', punct | print | graph);
@@ -148,7 +148,7 @@ ctype<wchar_t>::ctype(size_t refs) : locale::facet(refs) {
     mClass.insert(L'a', L'f', alpha | graph | lower | print | xdigit);
     mClass.insert(L'g', L'z', alpha | graph | lower | print);
     mClass.insert(L'{', L'~', punct | print | graph);
-    mClass.insert(L'\x7F', L'\x7F', cntrl);
+    mClass.insert(L'\x7F', cntrl);
     mLower.insert(numeric_limits<wchar_t>::min(), numeric_limits<wchar_t>::max(), numeric_limits<wchar_t>::min(),
                   numeric_limits<wchar_t>::max());
     mLower.insert(L'A', L'Z', L'a', L'z');

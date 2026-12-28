@@ -37,6 +37,7 @@ public:
 
     void insert(const charT& lo, const charT& hi, const T& first, const T& last);
     void insert(const charT& lo, const charT& hi, const T& value) { insert(lo, hi, value, value); }
+    void insert(const charT& c, const T& value) { insert(c, c, value, value); }
 
     T operator[](const charT& c) const {
         typename vector<range>::const_iterator b = mRanges.begin();

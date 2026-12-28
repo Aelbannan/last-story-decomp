@@ -6,6 +6,10 @@
 #include <float.h>
 #include "PowerPC_EABI_Support/MSL_C/MSL_Common_Embedded/Math/fdlibm.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 #define SIGDIGLEN 36
 
 typedef struct decimal {
@@ -35,5 +39,9 @@ void __minus_dec(decimal*, const decimal*, const decimal*);
 void __num2dec_internal(decimal*, double);
 void __num2dec(const decform*, double, decimal*);
 double __dec2num(const decimal*);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif
