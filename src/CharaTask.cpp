@@ -1368,7 +1368,7 @@ int CharaTask::CalcAIMovement(float* length, atn::Vector3* rotation, float* spee
                     mAIData.mDestPosition = mAIData.mGuardTarget->GetPosition();
                 }
             } else if (mAIData.mActMode == CharaAIData::ACT_GUARD_CIRCLE) {
-                if (AIManager::Instance()->HasNoSkillEffect(this)) {
+                if (AIManager::Instance()->IsOutOfRecoverCircles(this)) {
                     mAIData.mActModeSub = -1;
                 }
             }
@@ -1496,7 +1496,7 @@ int CharaTask::CalcAIMovement(float* length, atn::Vector3* rotation, float* spee
             if (mAIData.mActModeSub == 0) {
                 atn::Vector3 position;
                 float radius;
-                if (AIManager::Instance()->FindNearestSkillEffect(this, &position, &radius)) {
+                if (AIManager::Instance()->FindNearestRecoverCircle(this, &position, &radius)) {
                     mAIData.mActModeSub = 1;
                     pointMove.SetPosition(position, mPosition, 0.0f, CharaPointMove::FLAG_ANY_ROTATION);
                     pointMove.mGoalDistance = 0.75f * radius;

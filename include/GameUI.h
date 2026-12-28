@@ -202,7 +202,7 @@ public:
         InfoParam() : mIsShown(0), mType(0), mItem(0), mSkill(0), mChara(0) {}
 
         int mIsShown;            // +0x00, the text of mInfoBar is set in this frame
-        int mType;               // +0x04, 1: mItem, mSkill and mChara are used, 0: mText
+        int mType;               // +0x04, 0: mText, 1: mItem and mSkill, 2: the weak point of mChara; 2 is never set
         std::wstring mText;      // +0x08
         const db::SkillBase* mItem;   // +0x14, a skill or an item
         const db::SkillBase* mSkill;  // +0x18, its help is shown
@@ -375,7 +375,7 @@ public:
     void AddTargetLock(atn::Vector3 position, atn::Vector3 screenPosition, const atn::Vector2& scale, float distance);
     // 0x803E32EC, name descriptive, keeps the help of the last frame
     void UpdateButtonHelp();
-    // 0x803E3384, name descriptive, takes over the button help and clears it
+    // 0x803E3384, name descriptive, the action is carried out: the help shines up and is cleared
     void ClearButtonHelp();
     // 0x803E3468, name descriptive: writes a button help.
     void SetButtonHelp(atn::D2A_Task* task, atn::D2A_Task* arrow, ButtonHelp* help, int isReaction);
@@ -392,23 +392,23 @@ public:
     void ShowNewMapGathering(int show, int);                                  // 0x803E4434, name descriptive
     void HideNewMap();                                                 // 0x803E4478, name descriptive
     // 0x803E44C4, name descriptive, name of the place
-    void ShowPlaceName(int show, int name, int time);
+    void ShowPlaceName(int show, int place, int time);
     void HidePlaceName();                                              // 0x803E4510, name descriptive, hides it
     // 0x803E454C, name descriptive, clears everything
     void ClearAll();
-    // 0x803E4950, name descriptive, hides the message of an item
+    // 0x803E4950, name descriptive, hides the text of mInfoBar
     void HideInfo();
     void ShowInfo(const wchar_t* text);                                // 0x803E4978, name descriptive, shows a message
     // 0x803E4A20, name descriptive, shows a message for them
     void ShowSkillInfo(const db::SkillBase* item, const db::SkillBase* skill);
     float GetInfoBarRate() const;  // 0x803E4A48, name descriptive
-    // 0x803E4A5C, name descriptive: the enemies sorted by their distance to the player.
+    // 0x803E4A5C, name descriptive: the enemies of the filter by their distance to the player, the farthest first.
     void SortEnemies(atn::static_vector<CharaSortParam, 32>* list, bool (*filter)(CharaTask*));
-    // 0x803E4DD4, name descriptive, is it slowed, see CharaStatus::GetSlowStage
+    // 0x803E4DD4, name descriptive, has it one of the conditions that CharaStatus::GetSlowStage counts
     static bool IsSlowed(CharaTask* chara);
-    // 0x803E4E58 (name descriptive) and 0x803E5200: mark for the hate of an enemy at a character.
+    // 0x803E4E58, name descriptive after the file ui_hate_slow2: one of the marks over an enemy that is slowed.
     void SetHateMark(atn::D3AnimeInstance* anime, CharaTask* chara, atn::Vector3* offset, int isWhite);
-    // 0x803E5200, name descriptive
+    // 0x803E5200, name descriptive: puts the mark over the head and turns it to the camera
     void SetHateMarkPosition(atn::D3AnimeInstance* anime, CharaTask* chara, const atn::Vector3* offset);
     void StartMusicName();                                             // 0x803E58CC, name descriptive, starts ui_music
     // 0x803E58E4, name descriptive, starts arena_clear_xx
@@ -556,7 +556,7 @@ public:
     atn::Texture mIconMark2Shine;                             // +0x0E04
     atn::Texture mIconMark;                                   // +0x0E34
     atn::Texture mIconMarkShine;                              // +0x0E64
-    float mRingScales[32];                                    // +0x0E94, scale of the rings
+    float mRingScales[32];                                    // +0x0E94, added to the size of the rings
     atn::D2A_TaskInstanceFBig* mOverlookInfo[32];                        // +0x0F14
     CharaTask* mOverlookCharas[32];                           // +0x0F94, the characters of mOverlookInfo
     int mOverlookOrder[32];                                   // +0x1014, order of the next frame
@@ -623,7 +623,7 @@ public:
     // +0x2640, texts of the event scripts; if set, event texts also go to 0x803E3BE8
     GameTextMessageWindow* mTextMessageWindow;
     int mIsMapNameShown;                                      // +0x2644, mMapName is shown
-    int mMapNameId;                                           // +0x2648, number of the text of mMapName
+    int mMapNameId;                                           // +0x2648, id of the place in mMapName
     int mMapNameTime;                                         // +0x264C, frames that mMapName stays
     int mMapNameFrame;                                        // +0x2650, frames that mMapName is open
     atn::D2A_Task* mMapName;                                  // +0x2654

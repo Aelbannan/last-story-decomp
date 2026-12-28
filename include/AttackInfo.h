@@ -27,7 +27,7 @@ struct ApplyResult {
     ApplyResult()
         : mKind(KIND_NONE), mAmount(0), mUnk08(0), mLevelChange(0), mComboCount(0), mElement(-1), mDefeated(0),
           mGuardBroken(0), mWeaponSPUsedUp(0), mNoDamageCleared(0) {
-        mAbsorbAttribute = -1;
+        mWeaknessAttribute = -1;
     }
 
     // Does the kind change the HP?
@@ -45,7 +45,7 @@ struct ApplyResult {
         mGuardBroken = 0;
         mWeaponSPUsedUp = 0;
         mNoDamageCleared = 0;
-        mAbsorbAttribute = -1;
+        mWeaknessAttribute = -1;
     }
 
     int mKind;                    // +0x00, 1, 3 or 4 where it is set
@@ -53,8 +53,8 @@ struct ApplyResult {
     int mUnk08;                   // +0x08, always 0; another value would show the popup of the hit
     int mLevelChange;             // +0x0C
     int mComboCount;              // +0x10, a copy of CharaTask::mComboCount in one place
-    int mElement;                 // +0x14, initially -1
-    int mAbsorbAttribute;         // +0x18, attribute that the target absorbs, -1 for none
+    int mElement;                 // +0x14, attribute of the hit, initially -1
+    int mWeaknessAttribute;       // +0x18, attribute of the hit that the target is weak against, -1 for none
     unsigned int mDefeated : 1;   // +0x1C, tested by 0x80151448, 0x8015076C and 0x803111AC
     unsigned int mGuardBroken : 1;  // the hit broke the guard; this and the next two are tested by 0x80151448
     unsigned int mWeaponSPUsedUp : 1;  // the last weapon SP of the attacker was used

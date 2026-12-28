@@ -118,7 +118,7 @@ void CharaAIData::SetAction(int action) {
 // 0x8011C074
 void CharaAIData::StartAction(CharaTask* chara, int action) {
     SetAction(action);
-    if (mActMode == ACT_BATTLE_MOVE || (mActMode == ACT_WAIT && !gAIManager->HasNoSkillEffect(chara))) {
+    if (mActMode == ACT_BATTLE_MOVE || (mActMode == ACT_WAIT && !gAIManager->IsOutOfRecoverCircles(chara))) {
         chara->SetGuard(1);
         chara->SetLookTarget(mTarget);
     } else {
@@ -255,7 +255,7 @@ void CharaAIData::StartGuardHealCircle(CharaTask* chara) {
     StartAction(chara, ACT_GUARD_CIRCLE);
     atn::Vector3 position;
     float radius;
-    if (gAIManager->FindNearestSkillEffect(chara, &position, &radius)) {
+    if (gAIManager->FindNearestRecoverCircle(chara, &position, &radius)) {
         mDestPosition = position;
         mDistance = 0.75f * radius;
     } else {

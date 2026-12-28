@@ -554,19 +554,19 @@ void CharaStatus::SetDead() {
 // 0x8012DF7C
 void CharaStatus::ApplyDamage(int damage, unsigned int condition, const db::SkillBase* skill) {
     int recover = 0;
-    int flag8 = 0;
-    int flag9 = 0;
+    int isInstant = 0;
+    int isPermanent = 0;
     int show = 0;
     int time = 0;
     if (skill != 0) {
         recover = skill->mType == db::Skill::TYPE_RECOVER;
         time = skill->mCondition.mTime;
-        flag8 = (skill->mFlags & db::Skill::FLAG_INSTANT_CONDITION) == db::Skill::FLAG_INSTANT_CONDITION;
-        flag9 = (skill->mFlags & db::Skill::FLAG_PERMANENT_CONDITION) == db::Skill::FLAG_PERMANENT_CONDITION;
+        isInstant = (skill->mFlags & db::Skill::FLAG_INSTANT_CONDITION) == db::Skill::FLAG_INSTANT_CONDITION;
+        isPermanent = (skill->mFlags & db::Skill::FLAG_PERMANENT_CONDITION) == db::Skill::FLAG_PERMANENT_CONDITION;
         show = (skill->mFlags & db::Skill::FLAG_NO_CONDITION_POPUP) != db::Skill::FLAG_NO_CONDITION_POPUP;
     }
     if (!CheckCondition(COND_INVINCIBLE) || (skill != 0 && IsHealMagic(skill))) {
-        if (!recover && (condition & COND_DEAD) == COND_DEAD && flag8) {
+        if (!recover && (condition & COND_DEAD) == COND_DEAD && isInstant) {
             mHP = 0.0f;
         } else {
             mHP -= damage;
@@ -577,7 +577,7 @@ void CharaStatus::ApplyDamage(int damage, unsigned int condition, const db::Skil
             return;
         }
     }
-    int change = SetConditionChange(condition, time, recover, damage, flag8, flag9, show);
+    int change = SetConditionChange(condition, time, recover, damage, isInstant, isPermanent, show);
     if (change != 0 && mOwner != 0 && GameTask::Order() != 0 && GameTask::Order()->IsBattle() &&
         BattleTask::Order() != 0) {
         if (change > 0) {
@@ -646,7 +646,7 @@ bool CharaStatus::IsInvincible() const {
     return (mCondition >> 12) & 1;
 }
 
-// The controls 13 and 14 keep the MP from rising. Inlined in 0x8012E540, the name is descriptive.
+// CTRL_SUB_CHARGE and CTRL_SUB_CHARGE_ATTACK keep the MP from rising. Inlined in 0x8012E540, the name is descriptive.
 static inline bool IsFree(const CharaTask* chara) {
     bool free = true;
     if (chara->GetCtrlMode() == CharaTask::CONTROL_MODE_PROGRAM) {
@@ -1758,8 +1758,8 @@ CharaParamBase CharaStatus::CalcEquipParam(int playerType, int kind0, int slot0,
     float maxHPRate = 0.0f;
     float defRate = 0.0f;
     float atkRate = 0.0f;
-    float mDefRate = 0.0f;
-    float mAtkRate = 0.0f;
+    float magicDefRate = 0.0f;
+    float magicAtkRate = 0.0f;
     for (int i = 0; i < 2; i++) {
         if (i == 1 && playerType != db::PLAYER_TYPE_SEIREN) {
             break;
@@ -1777,7 +1777,7 @@ CharaParamBase CharaStatus::CalcEquipParam(int playerType, int kind0, int slot0,
                 const db::wp::SP& sp = arms->mSPs[j];
                 if (sp.mType == db::wp::SP_TYPE_POWUP && sp.mCondition == db::wp::SP_COND_ANY) {
                     atkRate += 0.01f * sp.mValue;
-                    mAtkRate += 0.01f * sp.mValue;
+                    magicAtkRate += 0.01f * sp.mValue;
                 }
             }
         }
@@ -1796,7 +1796,7 @@ CharaParamBase CharaStatus::CalcEquipParam(int playerType, int kind0, int slot0,
                 const db::wp::SP& sp = equip->mSPs[j];
                 if (sp.mType == db::wp::SP_TYPE_DEFMDEFUP && sp.mCondition == db::wp::SP_COND_ANY) {
                     defRate += 0.01f * sp.mValue;
-                    mDefRate += 0.01f * sp.mValue;
+                    magicDefRate += 0.01f * sp.mValue;
                 }
                 if (sp.mType == db::wp::SP_TYPE_HPMAX && sp.mCondition == db::wp::SP_COND_ANY) {
                     maxHPRate += 0.01f * sp.mValue;
@@ -1805,15 +1805,15 @@ CharaParamBase CharaStatus::CalcEquipParam(int playerType, int kind0, int slot0,
         }
     }
     defRate *= param.mDef;
-    mDefRate *= param.mMDef;
+    magicDefRate *= param.mMDef;
     atkRate *= param.mAtk;
-    mAtkRate *= param.mMAtk;
+    magicAtkRate *= param.mMAtk;
     param.mMaxHP += (int)(param.mMaxHP * maxHPRate);
     param.mMaxHP = MIN(MAX(param.mMaxHP, 1), 99999);
     param.mDef = MIN(MAX(param.mDef + defRate, 1.0f), 9999.0f);
     param.mAtk = MIN(MAX(param.mAtk + atkRate, 1.0f), 9999.0f);
-    param.mMDef = MIN(MAX(param.mMDef + mDefRate, 1.0f), 9999.0f);
-    param.mMAtk = MIN(MAX(param.mMAtk + mAtkRate, 1.0f), 9999.0f);
+    param.mMDef = MIN(MAX(param.mMDef + magicDefRate, 1.0f), 9999.0f);
+    param.mMAtk = MIN(MAX(param.mMAtk + magicAtkRate, 1.0f), 9999.0f);
     param.mAgi = MIN(MAX(param.mAgi, 1.0f), 9999.0f);
     // These six have been limited above already.
     param.mMaxHP = MIN(param.mMaxHP, 99999);

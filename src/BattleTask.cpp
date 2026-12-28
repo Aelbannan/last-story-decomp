@@ -5061,7 +5061,7 @@ void BattleTask::PopupDamage(Battle::ApplyResult& result, const atn::Vector3& po
     memset(text, 0, sizeof(text));
     swprintf(text, sizeof(text) / sizeof(text[0]), L"%d\0", amount);
     gPopupTask->AddPopup(type, text, position, 0, flags, result.mComboCount, result.mLevelChange != 0, attacker, target,
-                         sizeType, result.mElement, result.mAbsorbAttribute);
+                         sizeType, result.mElement, result.mWeaknessAttribute);
 }
 
 // 0x80108F38

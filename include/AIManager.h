@@ -66,9 +66,11 @@ public:
     static AIManager* Instance();
 
     void StartScene();  // 0x80016888, name descriptive: starts the characters of a scene
-    // 0x80016A94, name descriptive: moves a character to a random MovePoint of its area for which the function is true
+    // 0x80016A94, name descriptive: moves a character to a random MovePoint: one for which the
+    // function is true, or without a function one of its area
     void WarpToRandomPoint(CharaTask* chara, boost::function<bool(const gs::MovePoint&)> function);
-    // 0x80016C10, name descriptive: number of a random MovePoint, one of the area if that is not 0; -1 without one
+    // 0x80016C10, name descriptive: number of a random MovePoint, -1 without one. The area counts only without
+    // a function
     int GetRandomMovePoint(int area, boost::function<bool(const gs::MovePoint&)> function);
     void ClearTargets();  // 0x80016FB4, name descriptive: drops all targets, mTeam is 0 for players, 1 for enemies
     void ResetTargets();  // 0x80017060, only calls ClearTargets: when the map changes, name descriptive
@@ -82,13 +84,13 @@ public:
     void AddMaxHate(const CharaTask* chara, const CharaTask* target);
     // 0x80017EB0, name descriptive: sets the gimmick of a character
     void SetAimGimmick(CharaTask* chara, int gimmickId, int no);
-    // 0x80017F18, name descriptive: looks for a position, 0 without one
+    // 0x80017F18, name descriptive: center of the nearest part of its base area, 0 without one
     int FindBaseArea(const CharaTask* chara, atn::Vector3* position);
-    // 0x80018078, name descriptive: is it outside of its AiArea
+    // 0x80018078, name descriptive: is it outside of its base area
     int IsOutOfAiArea(const CharaTask* chara);
-    // Nearest SkillEffect that acts on the character: its position and its radius. 0 without one.
+    // Nearest recover circle that acts on the character: its position and its radius. 0 without one.
     // 0x80018240, name descriptive
-    int FindNearestSkillEffect(const CharaTask* chara, atn::Vector3* position, float* radius);
+    int FindNearestRecoverCircle(const CharaTask* chara, atn::Vector3* position, float* radius);
 
     // 0x80018394, name descriptive: entry of mTargets that aims at the character
     AiTarget* FindTargetByChara(const CharaTask* chara);
@@ -100,8 +102,8 @@ public:
     // 0x80018608, name descriptive: drops it, all of them without a skill
     void RemoveTarget(CharaTask* chara, const db::Skill* skill);
     void UpdateTargets();  // 0x80018834, name descriptive: each frame
-    // Is there no SkillEffect that acts on the character (0x80018BAC, name descriptive)?
-    int HasNoSkillEffect(const CharaTask* chara);
+    // Is the character in none of the recover circles that act on it (0x80018BAC, name descriptive)?
+    int IsOutOfRecoverCircles(const CharaTask* chara);
 
     // Each looks for a MovePoint in a direction and returns its number, 0 or less if there is none. A flag that is not
     // negative allows only the points with this MovePoint::mFlag.
@@ -150,11 +152,11 @@ public:
     int mStepNum;                           // +0x98, number of steps of this frame
     float mGlobalVar[16];                   // +0x9C, numbers of the scripts, "G01" to "G16", label "G%02d"
     int mUnkDC;                             // +0xDC, never read
-    atn::static_vector<AiTarget, 16> mTargets;  // +0xE0
-    AiTarget mUnk424;                       // +0x424, counted down and cleared by Update; nothing sets it
+    atn::static_vector<AiTarget, 16> mTargets;  // +0xE0, nothing adds one
+    AiTarget mUnk424;                       // +0x424, counted down and cleared by UpdateTargets; nothing sets it
     AiTarget mMagicCircleTarget;            // +0x458, all players go to this magic circle and GameUI draws lines to it;
                                             // nothing sets it
-    atn::static_vector<AiTarget, 16> mCharaTargets;  // +0x48C, targets that FindTarget has chosen, by owner
+    atn::static_vector<AiTarget, 16> mCharaTargets;  // +0x48C, targets of AddTarget, one for each owner
     int mAttackTargetFrame;                 // +0x7D0, debug menu number from -1 to 9999
     int mSupportTargetFrame;                // +0x7D4, debug menu number from -1 to 9999
     int mOffensiveWithTarget;               // +0x7D8, on/off value of the debug menu

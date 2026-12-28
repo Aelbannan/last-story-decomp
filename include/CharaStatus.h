@@ -253,7 +253,7 @@ public:
 
     // 0x8029F3AC: mHP as a part of its maximum. The name is descriptive.
     float GetHPRate() const { return mBaseParam.mMaxHP > 0 ? mHP / mBaseParam.mMaxHP : 0.0f; }
-    // Weak function in the game, name descriptive: is condition 4 set.
+    // Weak function in the game, name descriptive: is COND_SILENCE set.
     bool IsSilence() const { return (mCondition & COND_SILENCE) == COND_SILENCE; }  // 0x8029597C
     // Weak function in the game, name descriptive: are all bits of condition set.
     bool CheckCondition(unsigned int condition) const { return (mCondition & condition) == condition; }  // 0x8013A16C
@@ -377,7 +377,7 @@ public:
     void SetDead();  // 0x8012DD70, name descriptive: the HP are used up
     void ApplyDamage(int damage, unsigned int condition, const db::SkillBase* skill);  // 0x8012DF7C, name descriptive
     void ApplyBufferedSkill(const db::SkillBase* skill);  // 0x8012E244, name descriptive
-    bool IsInvincible() const;       // 0x8012E534, name descriptive: condition 0x1000
+    bool IsInvincible() const;       // 0x8012E534, name descriptive: COND_INVINCIBLE
     // 0x8012E540, name descriptive: one frame: HP and MP, timers of the conditions and the buffs
     void Update();
     void AddExplosion(float rate);   // 0x8012F188, name descriptive: adds to mExplosion
@@ -412,7 +412,9 @@ public:
     bool IsJobHeal() const;  // 0x80134290, name descriptive: 3
     // 0x801342B0, a second function with the code of IsJobHeal, tested right behind it; own name unknown
     bool IsJobHealSecond() const;
-    void ApplyDoping(const db::Item* item, int growthKind);  // 0x801342D0, name descriptive
+    // 0x801342D0, name descriptive. growthKind is the number of the db::SkillGrowth for the kinds 8 to 10 of the item,
+    // for the others the kind once more.
+    void ApplyDoping(const db::Item* item, int growthKind);
     void SetRandomLevelAdd();  // 0x8013459C, name descriptive
     // Clears the bit. Inlined in 0x8012CE4C, the name is descriptive.
     void ClearLearned(int no) {
@@ -441,7 +443,7 @@ private:
 
 public:
     int mSkillImmuneCondition;                       // +0x240
-    float mShownHP;                                  // +0x244, copy of mHP
+    float mShownHP;                                  // +0x244, mHP for the bars: rises slowly, falls at once
     int mUnk248;                                     // +0x248, only set by the constructor
     int mConditionTimes[32];                         // +0x24C, timer per condition bit
     atn::static_vector<SkillPack, 4> mSkillPacks;    // +0x2CC

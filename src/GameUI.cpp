@@ -1385,14 +1385,14 @@ void GameUI::UpdateScreen() {
         return;
     }
 
-    int isEvent = GameTask::Order()->GetState() == GameTask::STATE_EVENT && Event::Manager::GetInstance() != 0 &&
-                  Event::Manager::GetInstance()->IsBlackMaskActive();
-    int isPlaying = GameTask::Order()->GetState() == GameTask::STATE_EVENT &&
-                    !(Event::Manager::GetInstance() != 0 && Event::Manager::GetInstance()->IsBlackMaskActive());
+    int isEventWithBars = GameTask::Order()->GetState() == GameTask::STATE_EVENT &&
+                          Event::Manager::GetInstance() != 0 && Event::Manager::GetInstance()->IsBlackMaskActive();
+    int isEventWithoutBars = GameTask::Order()->GetState() == GameTask::STATE_EVENT &&
+                             !(Event::Manager::GetInstance() != 0 && Event::Manager::GetInstance()->IsBlackMaskActive());
     PlayerTask* player = PlayerManager::Order()->GetLeader();
     const GameCamera* camera = &GameTask::Order()->GetCamera();
 
-    if (isEvent) {
+    if (isEventWithBars) {
         ClearReaction();
         for (unsigned int i = 0; i < mTargetLockInfos.size(); i++) {
             mObjectLock[i]->MeltTask();
@@ -1402,7 +1402,7 @@ void GameUI::UpdateScreen() {
             mObjectLock[i]->SetVariablePos("base_scale", 0.01f * mTargetLockInfos[i].mScale.y, 3);
         }
         mTargetLockInfos.clear();
-    } else if (isPlaying || GameTask::Order()->GetState() == GameTask::STATE_PLAY) {
+    } else if (isEventWithoutBars || GameTask::Order()->GetState() == GameTask::STATE_PLAY) {
         // Colour of the screen: the fewer HP the player has, the stronger it is.
         if (GameTask::Order()->GetGlobalFlag(GLOBAL_FLAG_LOW_HP_EFFECT) == 1) {
             atn::RenderConfig::DamageEffect param;
@@ -2144,7 +2144,7 @@ void GameUI::UpdateScreen() {
     }
 
     // Bar with a help text.
-    if (isPlaying || GameTask::Order()->GetState() == GameTask::STATE_PLAY ||
+    if (isEventWithoutBars || GameTask::Order()->GetState() == GameTask::STATE_PLAY ||
         GameTask::Order()->GetState() == GameTask::STATE_REPLAY ||
         GameTask::Order()->GetState() == GameTask::STATE_LEARN_RESULT ||
         GameTask::Order()->GetState() == GameTask::STATE_MP_RESULT ||
@@ -2203,7 +2203,7 @@ void GameUI::UpdateScreen() {
         mInfo.mIsShown = 0;
     }
 
-    if (isPlaying || GameTask::Order()->GetState() == GameTask::STATE_PLAY ||
+    if (isEventWithoutBars || GameTask::Order()->GetState() == GameTask::STATE_PLAY ||
         GameTask::Order()->GetState() == GameTask::STATE_REPLAY ||
         GameTask::Order()->GetState() == GameTask::STATE_BATTLE_VIEW) {
         // Numbers of the healings of the enemies.
@@ -2262,6 +2262,7 @@ void GameUI::UpdateScreen() {
                             isVisible = 1;
                         }
                     }
+                    // BUG: farthest never becomes smaller, so a ninth enemy replaces a nearer one.
                     if (isVisible && enemyDistance < farthest) {
                         distances[index] = enemyDistance;
                         charas[index] = enemy;
@@ -2665,11 +2666,11 @@ void GameUI::UpdateBattleLayouts() {
     FreezeMagicPoints();
 
     GameTask* game = GameTask::Order();
-    bool isEvent = false;
+    bool isEventWithBars = false;
     if (IsEvent(game) && Event::Manager::s_Instance->IsBlackMaskActive()) {
-        isEvent = true;
+        isEventWithBars = true;
     }
-    int isPlaying = GameTask::Order()->GetState() == GameTask::STATE_EVENT &&
+    int isEventWithoutBars = GameTask::Order()->GetState() == GameTask::STATE_EVENT &&
                     (Event::Manager::s_Instance == 0 || !Event::Manager::s_Instance->IsBlackMaskActive());
 
     // Marks for the enemies that are slowed.
@@ -2701,7 +2702,7 @@ void GameUI::UpdateBattleLayouts() {
         }
     }
 
-    if (isPlaying || GameTask::Order()->GetState() == GameTask::STATE_PLAY ||
+    if (isEventWithoutBars || GameTask::Order()->GetState() == GameTask::STATE_PLAY ||
         GameTask::Order()->GetState() == GameTask::STATE_BATTLE_VIEW) {
         for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
             DrawSkillCount(player);
@@ -2821,7 +2822,7 @@ void GameUI::UpdateBattleLayouts() {
         mArenaClear->MeltTask();
     }
 
-    if (isEvent) {
+    if (isEventWithBars) {
         mDiffuseParams.clear();
         mCircleBreak->SetTimerEnd();
     } else if (mDiffuseParams.size() != 0) {
@@ -2924,7 +2925,7 @@ void GameUI::UpdateBattleLayouts() {
     }
     mBarrierParams.clear();
 
-    int isEnabled = !isEvent;
+    int isEnabled = !isEventWithBars;
     if (MP::Manager2::Instance() != 0 && !MP::Manager2::Instance()->IsPlayRunning()) {
         isEnabled = 0;
     }
@@ -4037,14 +4038,14 @@ const wchar_t* GameUI::GetSkillAreaText(const SkillEffect* effect) {
 void GameUI::ResetFriends() {
     mSortedFriends.clear();
     for (int i = 0; i < 6; i++) {
-        PlayerInfo& target = mFriends[i];
-        target.mSlideFrame = 0;
-        target.mChara = 0;
+        PlayerInfo& info = mFriends[i];
+        info.mSlideFrame = 0;
+        info.mChara = 0;
     }
     UpdateFriends(0);
     for (unsigned int i = 0; i < mSortedFriends.size(); i++) {
-        PlayerInfo* target = mSortedFriends[i];
-        target->mSlideFrame = 20;
+        PlayerInfo* info = mSortedFriends[i];
+        info->mSlideFrame = 20;
     }
 }
 
@@ -4127,17 +4128,17 @@ void GameUI::SetPlayerInfo(CharaTask* chara, PlayerInfo* info, int index) {
     int isShown = 1;
     int mode = game->GetGlobalFlag(GLOBAL_FLAG_PLAYER_INFO_MODE);
     PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetCharaTop() : 0;
-    int isBattle = GameTask::Order()->mIsChased;
-    int isHidden = GameTask::Order()->GetGlobalFlag(GLOBAL_FLAG_CROSSBOW_ANYWHERE);
+    int isChased = GameTask::Order()->mIsChased;
+    int isCrossbowAnywhere = GameTask::Order()->GetGlobalFlag(GLOBAL_FLAG_CROSSBOW_ANYWHERE);
     if (mode == 1) {
         if (index != -1 && player != 0) {
-            isShown = isShown && (isBattle != 0 || (player->HasMainArms() && !isHidden));
+            isShown = isShown && (isChased != 0 || (player->HasMainArms() && !isCrossbowAnywhere));
         }
     } else if (mode != 2) {
         if (ChaseManager::sInstance == 0 || ChaseManager::sInstance->GetState() == ChaseManager::STATE_STOPPED) {
             if (player != 0) {
-                isShown = isShown &&
-                          (isBattle != 0 || (player->HasMainArms() && !isHidden) || MP::Manager2::Instance() != 0);
+                isShown = isShown && (isChased != 0 || (player->HasMainArms() && !isCrossbowAnywhere) ||
+                                      MP::Manager2::Instance() != 0);
             }
         }
     }
@@ -5163,13 +5164,13 @@ void GameUI::HideNewMap() {
     }
 }
 
-void GameUI::ShowPlaceName(int show, int name, int time) {
+void GameUI::ShowPlaceName(int show, int place, int time) {
     if (show != 0) {
         mIsMapNameShown = 1;
-        mMapNameId = name;
+        mMapNameId = place;
         mMapNameTime = time;
         mMapNameFrame = 0;
-    } else if (mIsMapNameShown != 0 && mMapNameId == name) {
+    } else if (mIsMapNameShown != 0 && mMapNameId == place) {
         mMapNameFrame = mMapNameTime + 1;
     }
 }

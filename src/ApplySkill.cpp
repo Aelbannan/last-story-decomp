@@ -106,7 +106,7 @@ int Battle::ApplySkillChara(ApplyResult* result, const db::Skill* skill, CharaTa
             }
         }
     }
-    DefeatEvent event;
+    ApplySkillEvent event;
     event.mSkill = skill->mId;
     event.mFlags = flags;
     event.mAttacker = attacker;
@@ -146,7 +146,7 @@ int ApplyItem(Battle::ApplyResult* result, const db::Item* item, CharaTask* atta
         SkillEffectManager::instance_->Play(item, attacker, target, position, rotation, 1.0f,
                                             0);
     }
-    DefeatEvent event;
+    ApplySkillEvent event;
     event.mSkill = item->mId;
     event.mFlags = flags;
     event.mAttacker = attacker;
@@ -472,8 +472,8 @@ float GetStrongestResistance(const float* values, const CharaStatus* target, int
 }
 
 // 0x80040664
-int FindWeakAttribute(const db::SkillBase* skill, CharaStatus* attacker, const CharaStatus* target,
-                      unsigned int flags) {
+int FindAttackAttribute(const db::SkillBase* skill, CharaStatus* attacker, const CharaStatus* target,
+                        unsigned int flags) {
     if ((flags & AttackInfo::FLAG_NO_ATTRIBUTE) == AttackInfo::FLAG_NO_ATTRIBUTE) {
         return -1;
     }
@@ -520,8 +520,8 @@ int FindWeakAttribute(const db::SkillBase* skill, CharaStatus* attacker, const C
 }
 
 // 0x800407F4
-int FindAbsorbAttribute(const db::SkillBase* skill, CharaStatus* attacker, const CharaStatus* target,
-                        unsigned int flags) {
+int FindWeaknessAttribute(const db::SkillBase* skill, CharaStatus* attacker, const CharaStatus* target,
+                          unsigned int flags) {
     int index = -1;
     if ((flags & AttackInfo::FLAG_NO_ATTRIBUTE) == AttackInfo::FLAG_NO_ATTRIBUTE) {
         return -1;
@@ -568,14 +568,14 @@ int FindAbsorbAttribute(const db::SkillBase* skill, CharaStatus* attacker, const
 // 0x80040994
 bool IsAbsorbed(const db::SkillBase* skill, CharaStatus* attacker, const CharaStatus* target, unsigned int flags) {
     bool absorbed = false;
-    bool other = false;
+    bool notAbsorbed = false;
     if ((flags & AttackInfo::FLAG_ATTRIBUTE_FIRE) == AttackInfo::FLAG_ATTRIBUTE_FIRE) {
         bool absorb = target->mBaseParam.mAttributeResists[0] > 0.0f;
         if (absorb) {
             absorbed = true;
         }
         if (!absorb) {
-            other = true;
+            notAbsorbed = true;
         }
     }
     if ((flags & AttackInfo::FLAG_ATTRIBUTE_ICE) == AttackInfo::FLAG_ATTRIBUTE_ICE) {
@@ -584,7 +584,7 @@ bool IsAbsorbed(const db::SkillBase* skill, CharaStatus* attacker, const CharaSt
             absorbed = true;
         }
         if (!absorb) {
-            other = true;
+            notAbsorbed = true;
         }
     }
     if ((flags & AttackInfo::FLAG_ATTRIBUTE_HOLY) == AttackInfo::FLAG_ATTRIBUTE_HOLY) {
@@ -593,7 +593,7 @@ bool IsAbsorbed(const db::SkillBase* skill, CharaStatus* attacker, const CharaSt
             absorbed = true;
         }
         if (!absorb) {
-            other = true;
+            notAbsorbed = true;
         }
     }
     if ((flags & AttackInfo::FLAG_ATTRIBUTE_FOREST) == AttackInfo::FLAG_ATTRIBUTE_FOREST) {
@@ -602,10 +602,10 @@ bool IsAbsorbed(const db::SkillBase* skill, CharaStatus* attacker, const CharaSt
             absorbed = true;
         }
         if (!absorb) {
-            other = true;
+            notAbsorbed = true;
         }
     }
-    if (other) {
+    if (notAbsorbed) {
         return false;
     }
     if (absorbed) {
@@ -632,7 +632,7 @@ int ApplySkillMain(Battle::ApplyResult* result, const db::SkillBase* skill, Char
     result->mAmount = 0;
     result->mUnk08 = 0;
     result->mDefeated = 0;
-    int down = target->IsDead();
+    int wasDead = target->IsDead();
 
     bool hit = rand() % 100 < skill->mSuccessRate;
     if ((flags & AttackInfo::FLAG_AVOIDED) == AttackInfo::FLAG_AVOIDED) {
@@ -721,8 +721,8 @@ int ApplySkillMain(Battle::ApplyResult* result, const db::SkillBase* skill, Char
             target->SetLevelOffset(target->mLevelOffset - level);
         }
         int damage = CalcDamage(skill, attacker, target, flags, option);
-        result->mElement = FindWeakAttribute(skill, attacker, target, flags);
-        result->mAbsorbAttribute = FindAbsorbAttribute(skill, attacker, target, flags);
+        result->mElement = FindAttackAttribute(skill, attacker, target, flags);
+        result->mWeaknessAttribute = FindWeaknessAttribute(skill, attacker, target, flags);
         // In the network game only the console that controls the target changes its HP.
         unsigned int own = 1;
         if (gNetManager != 0 && !gNetManager->IsOffline() && gManager2 != 0) {
@@ -796,7 +796,7 @@ int ApplySkillMain(Battle::ApplyResult* result, const db::SkillBase* skill, Char
         result->mAmount = 0;
         result->mKind = Battle::ApplyResult::KIND_HIT;
     }
-    if (!down && target->CheckCondition(CharaStatus::COND_DEAD)) {
+    if (!wasDead && target->CheckCondition(CharaStatus::COND_DEAD)) {
         result->mDefeated = 1;
     }
     return result->mKind;
@@ -828,7 +828,7 @@ int GetPlayerAttackBonus(int kind, const CharaTask* attacker, const CharaTask* t
             }
         }
     }
-    int front = 0;
+    int isWallBehindTarget = 0;
     if (kind == 0 && type <= 1) {
         atn::Vector3 direction = target->GetPosition() - attacker->GetPosition();
         direction.y = 0.0f;
@@ -838,7 +838,7 @@ int GetPlayerAttackBonus(int kind, const CharaTask* attacker, const CharaTask* t
         atn::ColliList* list = gColliList;
         if (list->FindSegmentHit(0, start, start + direction * (target->GetCollisionRadius() + 8.0f),
                                  target->GetColliMask() | atn::ColliList::QUERY_NO_CHARA, 0, 0)) {
-            front = attacker->IsInFront(target);
+            isWallBehindTarget = attacker->IsInFront(target);
             rate += target->IsBoss() == 1 || gManager2 != 0 ? 0.05f : 0.3f;
         }
     }
@@ -846,7 +846,7 @@ int GetPlayerAttackBonus(int kind, const CharaTask* attacker, const CharaTask* t
         switch (kind) {
         case 0:
             if (type <= 1) {
-                if (front) {
+                if (isWallBehindTarget) {
                     result = 4;
                 } else if (attacker->IsInFront(target)) {
                     if (target->CanSwap(attacker) && rand() % 3 == 0 && gManager2 == 0) {

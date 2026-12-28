@@ -5174,7 +5174,8 @@ struct EnemyHitData : atn::net::FuncMessagePayload {
 
 #pragma pack(pop)
 
-// What the functions of EventHookList get for the events 5 to 15 besides the gimmicks; DefeatEvent is in ApplySkill.h.
+// What the functions of EventHookList get for the events 5 to 15 besides the gimmicks; ApplySkillEvent is in
+// ApplySkill.h.
 // Descriptive names.
 struct ConditionEvent {
     CharaTask* mChara;  // +0x00
@@ -5272,7 +5273,7 @@ void Manager2::OnEvent(int type, void* target, void* param) {
     }
     case 6:
     case 7: {
-        const DefeatEvent* event = (const DefeatEvent*)param;
+        const ApplySkillEvent* event = (const ApplySkillEvent*)param;
         if (event->mDefeated != 0) {
             PlayerInfo* own = MP::Manager2::Instance()->GetMyPlayerInfo();
             for (int i = 0; i < MP::Manager2::Instance()->GetPlayerNum(); i++) {

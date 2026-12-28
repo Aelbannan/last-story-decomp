@@ -149,6 +149,7 @@ void AIManager::Draw() {
                         }
                         if (npc == 0) {
                             npc = NpcManager::instance_->GetCharaBottom();
+                            // BUG: ends only at the present character, so the first one has no way to the last one.
                             while (npc != mDebugTpc || npc->mIsTpc == 0) {
                                 npc = npc->GetPrev();
                             }
@@ -182,6 +183,7 @@ void AIManager::Draw() {
                         }
                         if (npc == 0) {
                             npc = NpcManager::instance_->GetCharaBottom();
+                            // BUG: the same as for mDebugTpc above.
                             while ((npc != 0 && npc != mDebugNpc) || npc->mIsTpc != 0) {
                                 npc = npc->GetPrev();
                             }
@@ -709,9 +711,9 @@ int AIManager::RunBattleScript(CharaTask* chara) {
         }
     }
     if (data->mState == CharaAIData::STATE_INIT) {
-        int region = data->mPointMove.mMovePointType;
+        int movePointType = data->mPointMove.mMovePointType;
         data->mPointMove.mNow = scene->FindMovePoint(chara->GetPosition(), chara->GetColliMask(), data->mAreaID,
-                                                    region, -1.0f, 1);
+                                                    movePointType, -1.0f, 1);
     }
 
     ScriptInput* input = GetScriptInput();
@@ -816,9 +818,9 @@ int AIManager::RunTownScript(CharaTask* chara) {
     }
     int oldState = data->mState;
     if (data->mState == CharaAIData::STATE_INIT) {
-        int region = data->mPointMove.mMovePointType;
+        int movePointType = data->mPointMove.mMovePointType;
         data->mPointMove.mNow = scene->FindMovePoint(chara->GetPosition(), chara->GetColliMask(), data->mAreaID,
-                                                    region, -1.0f, 1);
+                                                    movePointType, -1.0f, 1);
     }
 
     ScriptInput* input = GetScriptInput();
@@ -944,7 +946,7 @@ int AIManager::IsOutOfAiArea(const CharaTask* chara) {
     return result;
 }
 
-int AIManager::FindNearestSkillEffect(const CharaTask* chara, atn::Vector3* position, float* radius) {
+int AIManager::FindNearestRecoverCircle(const CharaTask* chara, atn::Vector3* position, float* radius) {
     float minDistance = 1.0e16f;
     const SkillEffect* nearest = 0;
     for (unsigned int i = 0; i < 32; i++) {
@@ -1008,8 +1010,8 @@ void AIManager::RemoveTarget(CharaTask* chara, const db::Skill* skill) {
                 }
                 mCharaTargets.erase(target);
             } else {
-                const db::Skill* baseSkill = skill->mWeakSkillId > 0 ? db::GetSkill(skill->mWeakSkillId) : 0;
-                if (target->mSkill == skill || (baseSkill != 0 && target->mSkill == baseSkill)) {
+                const db::Skill* weakSkill = skill->mWeakSkillId > 0 ? db::GetSkill(skill->mWeakSkillId) : 0;
+                if (target->mSkill == skill || (weakSkill != 0 && target->mSkill == weakSkill)) {
                     if (gTacView != 0) {
                         gTacView->SetCommandAiTargetTable(target->mOwner, 6);
                     }
@@ -1076,7 +1078,7 @@ void AIManager::UpdateTargets() {
     }
 }
 
-int AIManager::HasNoSkillEffect(const CharaTask* chara) {
+int AIManager::IsOutOfRecoverCircles(const CharaTask* chara) {
     for (unsigned int i = 0; i < 32; i++) {
         const SkillEffect* effect = SkillEffectManager::instance_->GetEffect(i);
         if (effect != 0 && effect->IsActive() && IsRecoverCircle(effect->mSkill) && effect->IsInside(chara, 1)) {
@@ -1311,7 +1313,7 @@ int AIManager::FindHidePoint(atn::Vector3* position, int* edgeSide, const CharaT
     }
 
     int area = chara->mAIData.mAreaID;
-    int subArea = chara->mAIData.mBaseAreaID;
+    int baseArea = chara->mAIData.mBaseAreaID;
     int result = 0;
     int connectIndex = 0;
     GameScene* scene = GameTask::instance_->GetCurrentScene();
@@ -1380,7 +1382,7 @@ int AIManager::FindHidePoint(atn::Vector3* position, int* edgeSide, const CharaT
             if (area > 0 && area != points[j]->mAreaID) {
                 continue;
             }
-            if (subArea > 0 && subArea != points[j]->mBaseAreaID) {
+            if (baseArea > 0 && baseArea != points[j]->mBaseAreaID) {
                 continue;
             }
             if (points[j]->mIsPlayerOnly != 0 && !chara->IsPlayer()) {

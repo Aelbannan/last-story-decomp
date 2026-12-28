@@ -262,7 +262,7 @@ void Em209SmallGolem::Damaged(AttackInfo& info, int unused) {
         info.mResult.mGuardBroken = 0;
         info.mResult.mWeaponSPUsedUp = 0;
         info.mResult.mNoDamageCleared = 0;
-        info.mResult.mAbsorbAttribute = -1;
+        info.mResult.mWeaknessAttribute = -1;
         info.mResult.mKind = Battle::ApplyResult::KIND_BLOCKED;
         info.mIsPopupShown = 0;
         return;

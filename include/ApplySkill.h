@@ -26,27 +26,27 @@ struct ApplyFactor {
     int mComboCount;         // +0x00, number of hits: each one after the first makes the skill stronger
     float mAttackPowerRate;  // +0x04, 80 % of the damage depend on it
     float mUnk08;            // +0x08, never read
-    int mExtraDamage;        // +0x0C, added to the damage, in tenths; from the global flag 218 for the skill 0x133
+    int mExtraDamage;        // +0x0C, added to the damage, in tenths; GLOBAL_FLAG_ARROW_DAMAGE for db::SKILL_ID_ARROW
     float mDamageRate;       // +0x10, factor for the whole damage
-    int mIsBoss;             // +0x14, 1: the defense counts although the skill ignores it
+    int mIsBoss;             // +0x14, 1: SP_TYPE_IGNORE_DEF of the weapon has no effect
 };
 
 extern ApplyFactor gNullFactor;  // 0x807C6B90: the values without a factor
 
 }  // namespace Battle
 
-// Parameter of the events 6 (item) and 7 (skill) of the EventHookList, sizeof 0x18. The name is descriptive.
-struct DefeatEvent {
+// Parameter of the events 6 (item) and 7 (skill) of the EventHookList, which follow each use on a character.
+// sizeof 0x18. The name is descriptive.
+struct ApplySkillEvent {
     CharaTask* mAttacker;    // +0x00
     CharaTask* mTarget;      // +0x04
-    int mSkill;              // +0x08
+    int mSkill;              // +0x08, id of the skill or of the item
     unsigned int mFlags;     // +0x0C
-    int mDefeated;           // +0x10
+    int mDefeated;           // +0x10, Battle::ApplyResult::mDefeated
     float mAttackPowerRate;  // +0x14, Battle::ApplyFactor::mAttackPowerRate, not set for an item
 };
 
-// The flags are the same everywhere: 0x8 the target guards, 0x20 no condition, 0x100000 no attribute, 0x800000 to
-// 0x8000000 an attribute that the weapon adds.
+// The parameter flags is the same everywhere: AttackInfo::FLAG_.
 namespace Battle {
 
 // The two names are in LastWorld_tools.rso.
@@ -75,12 +75,14 @@ void AddWeaponAttributes(float* values, CharaStatus* attacker, unsigned int flag
 // Product with the resistance of the target that is the furthest from 0. With damageOnly 0 for a resistance.
 // 0x80040588, name descriptive
 float GetStrongestResistance(const float* values, const CharaStatus* target, int damageOnly);
-// Index of the attribute that the target is the weakest against, or -1.
+// Index of the attribute that the hit shows: the one that the target is weak against, else that of the flags, or -1.
 // 0x80040664, name descriptive
-int FindWeakAttribute(const db::SkillBase* skill, CharaStatus* attacker, const CharaStatus* target, unsigned int flags);
-// 0x800407F4, name descriptive
-int FindAbsorbAttribute(const db::SkillBase* skill, CharaStatus* attacker, const CharaStatus* target,
+int FindAttackAttribute(const db::SkillBase* skill, CharaStatus* attacker, const CharaStatus* target,
                         unsigned int flags);
+// The same only for a weakness of the target, otherwise -1.
+// 0x800407F4, name descriptive
+int FindWeaknessAttribute(const db::SkillBase* skill, CharaStatus* attacker, const CharaStatus* target,
+                          unsigned int flags);
 // Does the target absorb the skill?
 // 0x80040994, name descriptive
 bool IsAbsorbed(const db::SkillBase* skill, CharaStatus* attacker, const CharaStatus* target, unsigned int flags);
@@ -90,7 +92,7 @@ int ApplySkill(Battle::ApplyResult* result, const db::SkillBase* skill, CharaSta
 int ApplySkillMain(Battle::ApplyResult* result, const db::SkillBase* skill, CharaStatus* attacker, CharaStatus* target,
                    unsigned int flags, const Battle::ApplyFactor* option);  // 0x80040B44, name descriptive
 
-// Bonus of an attack, 0 for none. kind 0 is an attack and 1 a counter-attack.
+// Bonus of an attack, 0 for none. kind 0 is an attack and 1 a counter-attack; 2 and 3 are never used.
 // 0x800413EC, name descriptive: of a player character
 int GetPlayerAttackBonus(int kind, const CharaTask* attacker, const CharaTask* target);
 // 0x800417E8, name descriptive: of the others
