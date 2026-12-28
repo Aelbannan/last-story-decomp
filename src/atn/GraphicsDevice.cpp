@@ -830,12 +830,6 @@ TevState::TevState(const MaterialChunk* material, int fixedCoords)
     }
 }
 
-// Selects a texture for one of the maps. Inlined in 0x80073A6C, 0x800742C8 and 0x800748D8; the name is descriptive.
-static inline void SetTexture(int map, const GXTexObj* texture) {
-    GraphicsDevice& device = *GraphicsDevice::instance_;
-    device.LoadTexObj(texture, map);
-}
-
 // 0x80073194: adds the picture that a light throws on the ground, for example the shadow of the clouds.
 void AddCoverageStage(TevState& state, int flags, CoverageMap* light) {
     if (light != 0 && 0.0f == light->mSize.x && 0.0f == light->mSize.y) {
@@ -1000,8 +994,8 @@ void AddDepthShadowStages(TevState& state, int flags) {
     GXSetTevKColor(konst, shadowColor);
     GXSetTexCoordGen2(rampCoord, GX_TG_MTX3x4, GX_TG_POS, GX_PNMTX0, GX_FALSE, rampMatrix);
     GXSetTexCoordGen2(depthCoord, GX_TG_MTX3x4, GX_TG_POS, GX_PNMTX0, GX_FALSE, depthMatrix);
-    SetTexture(rampMap, &RenderManager::Order()->mDepthRamp);
-    SetTexture(depthMap, static_cast<LayerShadow*>(RenderManager::Order()->mLayers[3])->GetDepthTexture());
+    GraphicsDevice::Order()->LoadTexObj(&RenderManager::Order()->mDepthRamp, rampMap);
+    GraphicsDevice::Order()->LoadTexObj(static_cast<LayerShadow*>(RenderManager::Order()->mLayers[3])->GetDepthTexture(), depthMap);
     LayerShadow* layer = static_cast<LayerShadow*>(RenderManager::Order()->mLayers[3]);
     GXLoadTexMtxImm(layer->GetRampMatrix().m, rampMatrix, GX_MTX_3x4);
     GXLoadTexMtxImm(layer->GetDepthMatrix().m, depthMatrix, GX_MTX_3x4);
@@ -1101,8 +1095,8 @@ void AddProjectedShadowStages(TevState& state, int flags) {
     }
     GXSetTexCoordGen2(shadowCoord, GX_TG_MTX3x4, GX_TG_POS, GX_PNMTX0, GX_FALSE, shadowMatrix);
     GXSetTexCoordGen2(rampCoord, GX_TG_MTX3x4, GX_TG_NRM, GX_PNMTX1, GX_FALSE, rampMatrix);
-    SetTexture(shadowMap, static_cast<LayerShadow*>(RenderManager::instance_->mLayers[3])->GetShadowTexture());
-    SetTexture(rampMap, &RenderManager::instance_->mRampTexObj);
+    GraphicsDevice::Order()->LoadTexObj(static_cast<LayerShadow*>(RenderManager::instance_->mLayers[3])->GetShadowTexture(), shadowMap);
+    GraphicsDevice::Order()->LoadTexObj(&RenderManager::instance_->mRampTexObj, rampMap);
 
     RenderManager* manager = RenderManager::Order();
     Matrix3x4 projection;
@@ -1155,7 +1149,7 @@ void AddSimpleShadowStage(TevState& state, int flags) {
     GXTexCoordID coord = (GXTexCoordID)state.AddProjectedCoord();
     int matrixId = GX_PTTEXMTX0 + map * 3;
     GXSetTexCoordGen2(coord, GX_TG_MTX3x4, GX_TG_POS, GX_PNMTX0, GX_FALSE, matrixId);
-    SetTexture(map, static_cast<LayerShadow*>(RenderManager::Order()->mLayers[3])->GetShadowTexture());
+    GraphicsDevice::Order()->LoadTexObj(static_cast<LayerShadow*>(RenderManager::Order()->mLayers[3])->GetShadowTexture(), map);
 
     RenderManager* manager = RenderManager::Order();
     Matrix3x4 projection;
@@ -1553,8 +1547,9 @@ void GraphicsDevice::SetTexture(int map, const Texture* texture) {
 void GraphicsDevice::LoadTexObj(const GXTexObj* texture, int map) {
     if (mTextures[map] != texture) {
         mTextures[map] = texture;
-        if (texture != 0) {
-            GXLoadTexObj(texture, (GXTexMapID)map);
+        // Inferred: the member is read back, the registers of the functions that inline this ask for it.
+        if (mTextures[map] != 0) {
+            GXLoadTexObj(mTextures[map], (GXTexMapID)map);
         }
     }
 }

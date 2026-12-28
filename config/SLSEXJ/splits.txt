@@ -219,7 +219,7 @@ atn/GraphicsDevice.cpp:
 	.bss        start:0x807C6C08 end:0x807C7028
 	.sdata      start:0x8087D738 end:0x8087D740
 	.sbss       start:0x8087EED8 end:0x8087EEF0
-	.sdata2     start:0x80880A70 end:0x80880AD0
+	.sdata2     start:0x80880A70 end:0x80880ACC
 
 atn/Keyboard.cpp:
 	.text       start:0x8007708C end:0x80077160

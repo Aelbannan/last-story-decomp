@@ -697,7 +697,7 @@ config.libs.append({
         Object(Matching, "atn/DrawHelper.cpp"),
         Object(Matching, "unk/unk_8087EED0.cpp"),
         Object(Matching, "atn/AABB.cpp"),
-        Object(NonMatching, "atn/GraphicsDevice.cpp"),
+        Object(Matching, "atn/GraphicsDevice.cpp"),
         Object(Matching, "atn/Keyboard.cpp"),
         Object(Matching, "atn/D3Anime.cpp"),
         Object(Matching, "atn/D3AnimeInstance.cpp"),
