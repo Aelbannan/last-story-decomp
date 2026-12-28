@@ -174,9 +174,9 @@ void SkillEffectManager::LoopExecute() {
     if (player != 0 && player->mStatus.mHP < 0.3f * player->mStatus.mBaseParam.mMaxHP) {
         PlayHealCircleEff();
     } else if (gManager2 != 0) {
-        for (i = 0; i < 32; i++, effects++) {
-            if (effects->IsActive() && effects->mFrame > 90) {
-                effects->ClearEff(0);
+        for (i = 0; i < 32; i++) {
+            if (effects[i].IsActive() && effects[i].mFrame > 90) {
+                effects[i].ClearEff(0);
             }
         }
     } else {

@@ -740,12 +740,12 @@ int AIManager::RunBattleScript(CharaTask* chara) {
     input->mSkillId = data->mPointMove.mHide;
     input->mArmsNo = chara->mArmsNo;
     input->mBattleMode = data->mBattleMode;
-    // Both arrays give a limit: 24 and 16 numbers here, 25 in the state of the scripts. The second one is inferred from
-    // the way the loops are unrolled.
-    for (int i = 0; i < 24 && i < 25; i++) {
+    // The limits of these two loops are unsigned, as the way they are unrolled shows; that they are the sizes of the arrays
+    // is inferred.
+    for (int i = 0; i < sizeof(data->mVar) / sizeof(data->mVar[0]); i++) {
         input->mVar[i + 1] = data->mVar[i];
     }
-    for (int i = 0; i < 16 && i < 25; i++) {
+    for (int i = 0; i < sizeof(mGlobalVar) / sizeof(mGlobalVar[0]); i++) {
         input->mGlobalVar[i + 1] = mGlobalVar[i];
     }
     for (int i = 0; i < 4; i++) {
@@ -771,10 +771,10 @@ int AIManager::RunBattleScript(CharaTask* chara) {
             }
         }
         data->mBattleMode = output->mBattleMode;
-        for (int i = 0; i < 24 && i < 25; i++) {
+        for (int i = 0; i < sizeof(data->mVar) / sizeof(data->mVar[0]); i++) {
             data->mVar[i] = output->mVar[i + 1];
         }
-        for (int i = 0; i < 16 && i < 25; i++) {
+        for (int i = 0; i < sizeof(mGlobalVar) / sizeof(mGlobalVar[0]); i++) {
             mGlobalVar[i] = output->mGlobalVar[i + 1];
         }
         for (int i = 0; i < 4; i++) {
@@ -825,10 +825,10 @@ int AIManager::RunTownScript(CharaTask* chara) {
         input->mParam[i + 1] = aiTable->mParams[i];
     }
     input->mStartMovePoint = data->mStartMovePoint;
-    for (int i = 0; i < 24 && i < 25; i++) {
+    for (int i = 0; i < sizeof(data->mVar) / sizeof(data->mVar[0]); i++) {
         input->mVar[i + 1] = data->mVar[i];
     }
-    for (int i = 0; i < 16 && i < 25; i++) {
+    for (int i = 0; i < sizeof(mGlobalVar) / sizeof(mGlobalVar[0]); i++) {
         input->mGlobalVar[i + 1] = mGlobalVar[i];
     }
 
@@ -841,10 +841,10 @@ int AIManager::RunTownScript(CharaTask* chara) {
     ScriptOutput* output = GetScriptOutput();
     if (output->mChanged > 0) {
         data->mState = output->mState;
-        for (int i = 0; i < 24 && i < 25; i++) {
+        for (int i = 0; i < sizeof(data->mVar) / sizeof(data->mVar[0]); i++) {
             data->mVar[i] = output->mVar[i + 1];
         }
-        for (int i = 0; i < 16 && i < 25; i++) {
+        for (int i = 0; i < sizeof(mGlobalVar) / sizeof(mGlobalVar[0]); i++) {
             mGlobalVar[i] = output->mGlobalVar[i + 1];
         }
     }

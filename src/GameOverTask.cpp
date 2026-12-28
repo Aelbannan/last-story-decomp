@@ -110,11 +110,11 @@ void GameOverTask::MakeItems() {
     if (GameTask::instance_ != 0 && gHasCheckPoint != 0) {
         if (GameTask::instance_ != 0 && GameTask::instance_->IsRevisitedDungeon()) {
             mMenuKind = 5;
-            for (int i = 0; i < (int)(sizeof(sRevisitItems) / sizeof(sRevisitItems[0])); i++) {
+            for (int i = 0; i < sizeof(sRevisitItems) / sizeof(sRevisitItems[0]); i++) {
                 mItems.push_back(sRevisitItems[i]);
             }
         } else if (mMenuKind == 1) {
-            for (int i = 0; i < (int)(sizeof(sRetryItems) / sizeof(sRetryItems[0])); i++) {
+            for (int i = 0; i < sizeof(sRetryItems) / sizeof(sRetryItems[0]); i++) {
                 mItems.push_back(sRetryItems[i]);
             }
             bool flag = GameTask::instance_->GetGlobalFlag(0xD4) == 1;
@@ -123,23 +123,23 @@ void GameOverTask::MakeItems() {
             }
         } else if (GameTask::instance_->GetGlobalFlag(0x122) == 0) {
             mMenuKind = 0;
-            for (int i = 0; i < (int)(sizeof(sCheckPointItems) / sizeof(sCheckPointItems[0])); i++) {
+            for (int i = 0; i < sizeof(sCheckPointItems) / sizeof(sCheckPointItems[0]); i++) {
                 mItems.push_back(sCheckPointItems[i]);
             }
         } else {
             mMenuKind = 3;
-            for (int i = 0; i < (int)(sizeof(sNoLoadItems) / sizeof(sNoLoadItems[0])); i++) {
+            for (int i = 0; i < sizeof(sNoLoadItems) / sizeof(sNoLoadItems[0]); i++) {
                 mItems.push_back(sNoLoadItems[i]);
             }
         }
     } else if (GameTask::instance_->GetGlobalFlag(0x122) == 0) {
         mMenuKind = 2;
-        for (int i = 0; i < (int)(sizeof(sNoCheckPointItems) / sizeof(sNoCheckPointItems[0])); i++) {
+        for (int i = 0; i < sizeof(sNoCheckPointItems) / sizeof(sNoCheckPointItems[0]); i++) {
             mItems.push_back(sNoCheckPointItems[i]);
         }
     } else {
         mMenuKind = 4;
-        for (int i = 0; i < (int)(sizeof(sTitleOnlyItems) / sizeof(sTitleOnlyItems[0])); i++) {
+        for (int i = 0; i < sizeof(sTitleOnlyItems) / sizeof(sTitleOnlyItems[0]); i++) {
             mItems.push_back(sTitleOnlyItems[i]);
         }
     }

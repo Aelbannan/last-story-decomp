@@ -2982,7 +2982,7 @@ void Manager2::GetPrevChara(int, int* chara) {
 // Removed by the linker. Reconstructed from the table 0x80759B78, which nothing else uses; the name and body are not
 // proven.
 int GetCharaMenuIndex(int chara) {
-    for (int i = 0; i < (int)(sizeof(sCharaMenuOrder) / sizeof(sCharaMenuOrder[0])); i++) {
+    for (int i = 0; i < sizeof(sCharaMenuOrder) / sizeof(sCharaMenuOrder[0]); i++) {
         if (chara == sCharaMenuOrder[i]) {
             return i;
         }

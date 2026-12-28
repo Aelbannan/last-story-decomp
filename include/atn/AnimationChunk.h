@@ -24,7 +24,8 @@ struct AnimationNodeChunk {
         HAS_SCALE = 0x4,
     };
 
-    // Inlined in 0x804707D4 and 0x800A0610. The name is descriptive, the unsigned index is proven by 0x804707D4.
+    // Inlined in 0x804707D4 and 0x800A0610. The name is descriptive. The unsigned index is
+    // inferred: with an int one the loop of 0x804707D4 is optimised, which the game does not show.
     AnimationCurve* GetCurve(unsigned int index) const { return &mCurves[index]; }
 
     unsigned char mUnk00[0x10];  // +0x00, never used

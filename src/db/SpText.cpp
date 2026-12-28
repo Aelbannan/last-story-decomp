@@ -67,18 +67,13 @@ static inline const wchar_t* GetArgumentText(const atn::SimpleArray<ArgumentText
     return 0;
 }
 
-// Record of a table by its number. The unsigned index is proven by the loops of 0x8021B060 and 0x8021C3F4; every other
-// user of the two tables fits it as well.
-static inline Text& GetTypeText(unsigned int index) { return sTypeTexts[index]; }
-static inline SkillText& GetSkillRecord(unsigned int index) { return sSkillTexts[index]; }
-
 // Not static: the start of 0x8021B060 is that of a function with another one in front of it in the file. Which of the
 // helpers that was is not proven.
 const SkillText* GetSkillText(int type, int condition, int argument) {
     for (unsigned int i = 0; i < sSkillTextNum; i++) {
-        if (type == GetSkillRecord(i).mType && condition == GetSkillRecord(i).mCondition &&
-            (argument == 0 || argument == GetSkillRecord(i).mArgument)) {
-            return &GetSkillRecord(i);
+        if (type == sSkillTexts[i].mType && condition == sSkillTexts[i].mCondition &&
+            (argument == 0 || argument == sSkillTexts[i].mArgument)) {
+            return &sSkillTexts[i];
         }
     }
     return 0;
@@ -141,6 +136,8 @@ static inline ArgumentFormat GetArgumentFormat(int type) {
     }
 }
 
+// The tests for ';' and '#' here and in LoadSpText are inferred, see db/TreasureTable.cpp: '\0' alone decides, so they leave
+// no instructions, but without them the compiler optimises the second loop, which the game does not show.
 void LoadSpTypesText() {
     const wchar_t* text;
     int position;
@@ -155,7 +152,8 @@ void LoadSpTypesText() {
     int length = 0;
     csv.SetData((wchar_t*)data, size / 2);
     while (csv.NextLine()) {
-        if (csv.GetNextCell()[0] == L'\0') {
+        const wchar_t* cell = csv.GetNextCell();
+        if (cell[0] != L';' && cell[0] != L'#' && cell[0] == L'\0') {
             csv.GetNextCell();
             length += wcslen(csv.GetNextCell()) + 1;
         }
@@ -166,12 +164,13 @@ void LoadSpTypesText() {
     position = 0;
     csv.SetData((wchar_t*)data, size / 2);
     while (csv.NextLine()) {
-        if (csv.GetNextCell()[0] == L'\0') {
+        const wchar_t* cell = csv.GetNextCell();
+        if (cell[0] != L';' && cell[0] != L'#' && cell[0] == L'\0') {
             csv.GetNextCell();
             text = csv.GetNextCell();
             atn::swprintf(&sTypeBuffer[position], L"%s\0", text);
             if (index < NUM_TYPES) {
-                GetTypeText(index).mText = &sTypeBuffer[position];
+                sTypeTexts[index].mText = &sTypeBuffer[position];
             }
             position += wcslen(text) + 1;
             index++;
@@ -408,7 +407,7 @@ int MakeSpTypeText(wchar_t* text, const db::wp::SP* sp) {
     if (sp != 0) {
         int type = sp->mType;
         int value = sp->mValue;
-        const wchar_t* format = GetTypeText(type).c_str();
+        const wchar_t* format = sTypeTexts[type].c_str();
         switch (type) {
             case 3:
             case 67:
@@ -531,7 +530,8 @@ void LoadSpText() {
     int length = 0;
     sSkillTextNum = 0;
     while (csv.NextLine()) {
-        if (csv.GetNextCell()[0] == L'\0') {
+        const wchar_t* cell = csv.GetNextCell();
+        if (cell[0] != L';' && cell[0] != L'#' && cell[0] == L'\0') {
             csv.GetNextCell();
             csv.GetNextCell();
             csv.GetNextCell();
@@ -546,19 +546,20 @@ void LoadSpText() {
     position = 0;
     csv.SetData((wchar_t*)data, size / 2);
     while (csv.NextLine()) {
-        if (csv.GetNextCell()[0] == L'\0') {
+        const wchar_t* cell = csv.GetNextCell();
+        if (cell[0] != L';' && cell[0] != L'#' && cell[0] == L'\0') {
             int type = atn::atoi(csv.GetNextCell());
             int condition = atn::atoi(csv.GetNextCell());
             int argument = atn::atoi(csv.GetNextCell());
             text = csv.GetNextCell();
             atn::swprintf(&sSkillBuffer[position], L"%s\0", text);
-            GetSkillRecord(index).mType = type;
-            GetSkillRecord(index).mCondition = condition;
-            GetSkillRecord(index).mArgument = argument;
-            GetSkillRecord(index).mText = &sSkillBuffer[position];
+            sSkillTexts[index].mType = type;
+            sSkillTexts[index].mCondition = condition;
+            sSkillTexts[index].mArgument = argument;
+            sSkillTexts[index].mText = &sSkillBuffer[position];
             position += wcslen(text) + 1;
             int showsRate = atn::atoi(csv.GetNextCell());
-            GetSkillRecord(index).mShowsRate = showsRate;
+            sSkillTexts[index].mShowsRate = showsRate;
             index++;
         }
     }
@@ -604,7 +605,7 @@ int MakeSpText(wchar_t* text, const db::wp::SP* sp) {
                     atn::swprintf(text, skill->mText, sArguments1[sp->mValue].mText.c_str());
                     break;
                 case ARGUMENT_TYPE_NAME:
-                    atn::swprintf(text, skill->mText, GetTypeText(sp->mType).c_str());
+                    atn::swprintf(text, skill->mText, sTypeTexts[sp->mType].c_str());
                     break;
                 case ARGUMENT_NUMBER:
                     atn::swprintf(text, skill->mText, sp->mValue);

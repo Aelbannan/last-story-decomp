@@ -569,14 +569,15 @@ void InitScriptState() {
     output->mSkillId = input->mSkillId;
     output->mArmsNo = input->mArmsNo;
     output->mBattleMode = input->mBattleMode;
-    // Both arrays give a limit, see 0x80017128. The second one is inferred: the loops are not unrolled completely.
-    for (int i = 0; i < 25 && i < 25; i++) {
+    // The limits are unsigned, which keeps the loops from being unrolled completely; that they are the sizes of the arrays
+    // is inferred.
+    for (int i = 0; i < sizeof(output->mVar) / sizeof(output->mVar[0]); i++) {
         output->mVar[i] = input->mVar[i];
     }
-    for (int i = 0; i < 25 && i < 25; i++) {
+    for (int i = 0; i < sizeof(output->mGlobalVar) / sizeof(output->mGlobalVar[0]); i++) {
         output->mGlobalVar[i] = input->mGlobalVar[i];
     }
-    for (int i = 0; i < 5 && i < 5; i++) {
+    for (int i = 0; i < sizeof(output->mChara) / sizeof(output->mChara[0]); i++) {
         output->mChara[i] = input->mChara[i];
     }
     ScriptCharas* charas = GetScriptCharas();

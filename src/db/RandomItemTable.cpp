@@ -35,7 +35,7 @@ void LoadRandomItemTable() {
     csv.SetData(data, size);
     while (csv.NextLine()) {
         const char* cell = csv.GetNextCell();
-        if ((unsigned char)cell[0] != ';' && strcmp(cell, "begin") == 0) {
+        if (cell[0] != ';' && strcmp(cell, "begin") == 0) {
             const char* type = csv.GetNextCell();
             if (strcmp(type, "Random") == 0) {
                 sRandomTableNum++;
@@ -52,7 +52,7 @@ void LoadRandomItemTable() {
     int windyIndex = 0;
     while (csv.NextLine()) {
         const char* cell = csv.GetNextCell();
-        if ((unsigned char)cell[0] != ';' && strcmp(cell, "begin") == 0) {
+        if (cell[0] != ';' && strcmp(cell, "begin") == 0) {
             const char* type = csv.GetNextCell();
             if (strcmp(type, "Random") == 0) {
                 RandomItemTable* table = &sRandomTables[randomIndex];
@@ -61,7 +61,7 @@ void LoadRandomItemTable() {
                 table->mType = atoi(csv.GetNextCell());
                 while (csv.NextLine()) {
                     const char* cell = csv.GetNextCell();
-                    if ((unsigned char)cell[0] == ';') {
+                    if (cell[0] == ';') {
                         continue;
                     }
                     if (strcmp(cell, "end") == 0) {
@@ -88,7 +88,7 @@ void LoadRandomItemTable() {
                 table->mLastChapter = atoi(csv.GetNextCell());
                 while (csv.NextLine()) {
                     const char* cell = csv.GetNextCell();
-                    if ((unsigned char)cell[0] == ';') {
+                    if (cell[0] == ';') {
                         continue;
                     }
                     if (strcmp(cell, "end") == 0) {
@@ -193,7 +193,7 @@ void LoadMerchantItemTable() {
     csv.SetData(data, size);
     while (csv.NextLine()) {
         const char* cell = csv.GetNextCell();
-        if ((unsigned char)cell[0] != ';' && strcmp(cell, "begin") == 0) {
+        if (cell[0] != ';' && strcmp(cell, "begin") == 0) {
             sMerchantTableNum++;
         }
     }
@@ -203,14 +203,14 @@ void LoadMerchantItemTable() {
     int index = 0;
     while (csv.NextLine()) {
         const char* cell = csv.GetNextCell();
-        if ((unsigned char)cell[0] != ';' && strcmp(cell, "begin") == 0) {
+        if (cell[0] != ';' && strcmp(cell, "begin") == 0) {
             MerchantItemTable* table = &sMerchantTables[index];
             table->mFirstChapter = atoi(csv.GetNextCell());
             table->mLastChapter = atoi(csv.GetNextCell());
             int i = 0;
             while (csv.NextLine()) {
                 const char* cell = csv.GetNextCell();
-                if ((unsigned char)cell[0] == ';') {
+                if (cell[0] == ';') {
                     continue;
                 }
                 if (strcmp(cell, "end") == 0 || i >= NUM_MERCHANT_ITEMS) {
