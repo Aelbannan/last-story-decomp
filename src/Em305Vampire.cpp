@@ -97,7 +97,7 @@ Em305Vampire::Em305Vampire(atn::Task* parent, const gs::NpcSetPoint* point)
       mSilverArrowCount(1) {
     mUnk12A5_40 = 1;
     mUnk12A5_20 = 1;
-    mStatus.mUnkE8.mUnk9C |= 0x10;
+    mStatus.mBaseParam.mFlags |= 0x10;
     mDoorRoutes.clear();
     mWeakenRoute.clear();
     Event::String path("database/chara/special/");
@@ -188,9 +188,9 @@ bool Em305Vampire::Query() {
                 }
             } while (csv.NextLine());
         }
-        mStatus.mUnk18 |= 0x1C0;
-        mStatus.mUnk18 |= 0x1C015;
-        mStatus.mUnk18 |= 0x3000000;
+        mStatus.mImmuneCondition |= 0x1C0;
+        mStatus.mImmuneCondition |= 0x1C015;
+        mStatus.mImmuneCondition |= 0x3000000;
         if (mUnk1438 != 0) {
             mUnk1438->SetTaskPause(0);
             mUnk1438->FreezeTask();
@@ -229,7 +229,7 @@ void Em305Vampire::LoopExecute() {
         mUnk15A0.Stop(5, 0);
         mUnk15A4.Stop(5, 0);
     } else {
-        if ((mStatus.mUnk0C & 0x20) != 0x20) {
+        if ((mStatus.mCondition & 0x20) != 0x20) {
             if (mActionMode == 7 && mUnk14F8 == 1) {
                 mUnk15A0.Stop(5, 0);
                 if (!mUnk15A4.IsAttachedSound()) {
@@ -296,7 +296,7 @@ void Em305Vampire::Damaged(AttackInfo& info, int a) {
         DamagedSub(info);
     } else if (mUnk1524 <= 0 && info.mSkill->mId != 308) {
         info.mUnk64.mAmount = 0;
-        info.mUnk88 = info.mSkill->mUnkC4;
+        info.mUnk88 = info.mSkill->mHitEffectType;
         info.mUnk84 = 1;
         info.mUnk90 = 1;
         mUnk1504++;
@@ -341,7 +341,7 @@ void Em305Vampire::DamagedSub(AttackInfo& info) {
         mXxxState = 1;
         mXxxTime = 0;
     }
-    if ((mStatus.mUnk0C & 0x20) == 0x20) {
+    if ((mStatus.mCondition & 0x20) == 0x20) {
         fn_802EC280();
     }
 }
@@ -564,7 +564,7 @@ void Em305Vampire::fn_802EB61C() {
     }
     float frame = mModel.GetMotionFrame(0);
     if (2.0f <= frame && frame <= 2.5f) {
-        float hpRate = (float)mStatus.mHP / mStatus.mUnkE8.mUnk84;
+        float hpRate = (float)mStatus.mHP / mStatus.mBaseParam.mMaxHP;
         if (hpRate < mWeaken2to3) {
             mWeakenType = 3;
         } else if (hpRate < mWeaken1to2) {

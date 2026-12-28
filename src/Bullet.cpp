@@ -87,7 +87,7 @@ void Bullet::fn_8010F018(const BulletParam& param, const atn::Vector3& position,
     if (speed > 0.0f) {
         mSpeed = speed;
     } else {
-        mSpeed = mParam.mSkill->mEffect.mUnk38;
+        mSpeed = mParam.mSkill->mEffect.mBulletSpeed;
     }
     mVelocity = direction * mSpeed;
     mPosition = position;
@@ -220,8 +220,8 @@ void Bullet::vfunc2() {
         mUnk98--;
         return;
     }
-    if (mUnk78 >= mParam.mSkill->mEffect.mUnk30 || (mParam.mUnk14 > 1.0f && mUnk78 >= mParam.mUnk14)) {
-        if ((mParam.mSkill->mUnkAC & 0x10000) == 0x10000 || (mParam.mUnk14 > 1.0f && mUnk78 >= mParam.mUnk14)) {
+    if (mUnk78 >= mParam.mSkill->mEffect.mDistance || (mParam.mUnk14 > 1.0f && mUnk78 >= mParam.mUnk14)) {
+        if ((mParam.mSkill->mFlags & 0x10000) == 0x10000 || (mParam.mUnk14 > 1.0f && mUnk78 >= mParam.mUnk14)) {
             atn::ColliEntry entry;
             entry.mPosition = entry.mUnk04 = mPosition;
             entry.mUnk1C = entry.mUnk28 = -mVelocity.GetNormalize();
@@ -235,7 +235,7 @@ void Bullet::vfunc2() {
     mPosition += mVelocity * step;
     mUnk78 += mSpeed * step;
     if ((mParam.mSkill->mUnk02 == 1 || mParam.mSkill->mUnk02 == 5) &&
-        ((mParam.mSkill->mUnkAC & 0x8000) != 0x8000 || (mFlags & 0x10) != 0x10)) {
+        ((mParam.mSkill->mFlags & 0x8000) != 0x8000 || (mFlags & 0x10) != 0x10)) {
         mVelocity.y += step * (-98.1f / (float)(Config::instance_->mUnk030 * Config::instance_->mUnk030));
     }
     if ((mFlags & 0x800000) == 0x800000) {
@@ -330,12 +330,12 @@ void Bullet::fn_801100A0() {
     }
     atn::ColliEntry entry;
     const atn::ColliBase* ignore = &mOwner->mColliCapsule;
-    if ((mParam.mSkill->mUnkAC & 0x8000) == 0x8000 && mUnk78 > mSpeed) {
+    if ((mParam.mSkill->mFlags & 0x8000) == 0x8000 && mUnk78 > mSpeed) {
         ignore = 0;
     }
     int hit;
     if ((mFlags & 0x10) == 0x10) {
-        hit = lbl_8087EE98->FindSphereHit(&entry, mUnk14, mPosition - mUnk14, mParam.mSkill->mEffect.mUnk44, mask, ignore, 0);
+        hit = lbl_8087EE98->FindSphereHit(&entry, mUnk14, mPosition - mUnk14, mParam.mSkill->mEffect.mRadius, mask, ignore, 0);
     } else {
         hit = lbl_8087EE98->FindSegmentHit(&entry, mUnk14, mPosition, mask, ignore, 0);
     }
@@ -389,12 +389,12 @@ void Bullet::fn_80110858(const atn::ColliEntry& entry) {
             return;
         }
     } else if (entry.mOwner != 0 && (entry.mOwner->GetFlags() & 8) == 8) {
-        if ((mFlags & 0x80) != 0x80 && (mParam.mUnk08 == 0 || (mParam.mUnk08 != 0 && mParam.mSkill->mEffect.mUnk4C == 0))) {
-            int damage = mParam.mSkill->mEffect.mUnk08;
+        if ((mFlags & 0x80) != 0x80 && (mParam.mUnk08 == 0 || (mParam.mUnk08 != 0 && mParam.mSkill->mEffect.mExplodeDelay == 0))) {
+            int damage = mParam.mSkill->mEffect.mMagicDamage;
             if (mOwner != 0) {
-                damage += (int)(mParam.mSkill->mEffect.mUnk14 * mOwner->mStatus.mUnkE8.mUnk00);
+                damage += (int)(mParam.mSkill->mEffect.mAtkRate * mOwner->mStatus.mBaseParam.mAtk);
             }
-            int power = mParam.mSkill->mEffect.mUnk28;
+            int power = mParam.mSkill->mEffect.mPower;
             GimmickDamageParam param;
             memset(&param, 0, sizeof(param));
             param.mUnk00 = damage;
@@ -437,7 +437,7 @@ void Bullet::fn_80110858(const atn::ColliEntry& entry) {
     hit = mUnk9C != 0;
     atn::Vector3 position = entry.mPosition;
     atn::Vector3 rotation = atn::GetRotationFromDirection(entry.mUnk28);
-    if ((mParam.mSkill->mUnkAC & 0x8000) == 0x8000) {
+    if ((mParam.mSkill->mFlags & 0x8000) == 0x8000) {
         if (mUnk9C == 0) {
             if ((mFlags & 0x10) == 0x10) {
                 return;
@@ -447,7 +447,7 @@ void Bullet::fn_80110858(const atn::ColliEntry& entry) {
                 mFlags |= 0x12;
                 mVelocity.Set(0.0f, 0.0f, 1e-9f);
                 mSpeed = 1.0f;
-                mUnk78 = mParam.mSkill->mEffect.mUnk30 - 15.0f * (30.0f * mSpeed);
+                mUnk78 = mParam.mSkill->mEffect.mDistance - 15.0f * (30.0f * mSpeed);
                 UpdateMatrix();
                 atn::EffectManager::GetInstance()->SetUnkB8(3);
                 atn::EffectManager::GetInstance()->fn_8023A108(this, 0, 1);
@@ -477,7 +477,7 @@ void Bullet::fn_80110858(const atn::ColliEntry& entry) {
         }
         mVelocity = (mVelocity + atn::Vector3(0.0f, 2.5f, 0.0f)) * 0.5f;
         mSpeed = mVelocity.GetLength();
-        mUnk78 = mParam.mSkill->mEffect.mUnk30 - 30.0f * mSpeed;
+        mUnk78 = mParam.mSkill->mEffect.mDistance - 30.0f * mSpeed;
         type = -1;
         atn::EffectManager::GetInstance()->SetUnkB8(3);
         atn::EffectManager::instance_->GroupClrFlag(this, 0, 2);
@@ -485,7 +485,7 @@ void Bullet::fn_80110858(const atn::ColliEntry& entry) {
         atn::EffectManager::GetInstance()->SetUnkB8(0);
     }
     if (mParam.mUnk08 != 0 && (mFlags & 0x80) != 0x80) {
-        if (mParam.mSkill->mEffect.mUnk4C == 0) {
+        if (mParam.mSkill->mEffect.mExplodeDelay == 0) {
             Explode(position, entry.mUnk28);
         } else {
             mFlags |= 0x100024;
@@ -511,7 +511,7 @@ void Bullet::fn_80110858(const atn::ColliEntry& entry) {
                 type = BattleTask::Order()->fn_800FDB20(mOwner, mUnk9C, no, mParam.mSkill, mUnk7C, position, way,
                                                               mParam.mUnk00, 10);
             }
-            if ((mParam.mSkill->mUnkAC & 0x8000) == 0x8000) {
+            if ((mParam.mSkill->mFlags & 0x8000) == 0x8000) {
                 type = -1;
             }
         }
@@ -521,11 +521,11 @@ void Bullet::fn_80110858(const atn::ColliEntry& entry) {
         if (type >= 0) {
             atn::Vector3 angle = atn::GetRotationFromDirection(-direction);
             if (type == 0 && mUnk9C != 0 && mUnk9C->IsUnkI()) {
-                BattleTask::Order()->fn_80101434(position, angle, mParam.mSkill->mUnkC4, 1);
+                BattleTask::Order()->fn_80101434(position, angle, mParam.mSkill->mHitEffectType, 1);
             } else {
-                BattleTask::Order()->fn_80101434(position, angle, mParam.mSkill->mUnkC4, type);
+                BattleTask::Order()->fn_80101434(position, angle, mParam.mSkill->mHitEffectType, type);
             }
-            if (mParam.mSkill != 0 && mParam.mSkill->mUnkB0 == 1466) {
+            if (mParam.mSkill != 0 && mParam.mSkill->mEffectId == 1466) {
                 atn::SE::Play(SE_NAMES[3], position, 1.0f, 0, -1);
             } else if (type == 0) {
                 atn::SE::Play(SE_NAMES[0], position, 1.0f, 0, -1);
@@ -535,17 +535,17 @@ void Bullet::fn_80110858(const atn::ColliEntry& entry) {
                 atn::SE::Play(SE_NAMES[1], position, 1.0f, 0, -1);
             }
         }
-        const db::Skill* skill = db::GetSkill(mParam.mSkill->mEffect.mUnk58);
+        const db::Skill* skill = db::GetSkill(mParam.mSkill->mEffect.mSubSkillId);
         if (skill != 0 && fn_8021A960(skill) != 0 && (mFlags & 0x80) != 0x80) {
             SkillEffectManager::instance_->Play(skill, mOwner, mUnk9C, position, rotation, 1.0f,
                                                 0);
         }
         GameTask::instance_->fn_80373164(mOwner, entry.mUnk04, hit);
     }
-    if ((mParam.mSkill->mUnkAC & 0x8000) != 0x8000 && mParam.mSkill->mUnk02 != 9) {
+    if ((mParam.mSkill->mFlags & 0x8000) != 0x8000 && mParam.mSkill->mUnk02 != 9) {
         if ((mFlags & 4) == 4) {
             if ((mFlags & 0x20) == 0x20) {
-                mUnk94 = (float)mParam.mSkill->mEffect.mUnk4C;
+                mUnk94 = (float)mParam.mSkill->mEffect.mExplodeDelay;
             } else {
                 mUnk94 = 30.0f;
             }
@@ -597,7 +597,7 @@ void Bullet::fn_80110858(const atn::ColliEntry& entry) {
             GameVoice::instance_->fn_803EAA7C(charas[rand() % charas.size()], 7, 10.0f);
         }
     }
-    if (GameTask::instance_ != 0 && mParam.mSkill != 0 && (mParam.mSkill->mUnkAC & 0x40000) == 0x40000) {
+    if (GameTask::instance_ != 0 && mParam.mSkill != 0 && (mParam.mSkill->mFlags & 0x40000) == 0x40000) {
         GameTask::instance_->SetShake(15, 1.0f, 1.0f);
     }
 }

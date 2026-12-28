@@ -25,15 +25,15 @@ Arms::Arms(int category, int number, int c, CharaTask* owner, int e)
     mMtx.SetIdentity();
     mParam = GetArmsParam(mCategory, mNumber);
     mEffect = fn_802072AC(mCategory, mNumber);
-    if (mParam->mUnk8C.size() != 0) {
-        std::string name = atn::FileGetNameWithoutExtension(mParam->mUnk8C.c_str());
+    if (mParam->mFileName.size() != 0) {
+        std::string name = atn::FileGetNameWithoutExtension(mParam->mFileName.c_str());
         char path[256];
         sprintf(path, "/database/equipment/%s.chr", name.c_str());
         mFile.VFunc01(path);
         mState = 0;
     }
     for (int i = 0; i < 3; i++) {
-        mSkills[i] = db::GetSkill(mParam->mUnkAC[i]);
+        mSkills[i] = db::GetSkill(mParam->mSkillIds[i]);
     }
 }
 
@@ -153,8 +153,8 @@ int Arms::fn_80044C50(const CharaTask* chara) const {
     int result = 0;
     if (mEffect != 0) {
         db::wp::SP sp;
-        sp.mUnk08 = mEffect->mUnk08;
-        sp.mUnk0C = mEffect->mUnk0C;
+        sp.mCondition = mEffect->mCondition;
+        sp.mArgument = mEffect->mArgument;
         if (fn_80045510(sp, chara)) {
             result = 1;
         }
@@ -195,12 +195,12 @@ int Arms::fn_80044E98(int index, int a, const atn::Vector3& b, unsigned int flag
     if (index < 0 || 2 <= index) {
         return 0;
     }
-    if (target != 0 && (target->mUnk12A5_40 == 1 || (target->mStatus.mUnk18 & 1))) {
-        if (mParam->mUnkC4[index].mUnk00 == 0x10) {
+    if (target != 0 && (target->mUnk12A5_40 == 1 || (target->mStatus.mImmuneCondition & 1))) {
+        if (mParam->mSPs[index].mType == 0x10) {
             return 0;
         }
     }
-    return fn_80044FBC(mParam->mUnkC4[index], a, b, flags, attacker, target, skill) != 0;
+    return fn_80044FBC(mParam->mSPs[index], a, b, flags, attacker, target, skill) != 0;
 }
 
 int Arms::fn_80044F54(int index, const CharaTask* chara) const {
@@ -210,7 +210,7 @@ int Arms::fn_80044F54(int index, const CharaTask* chara) const {
     if (index < 0 || 2 <= index) {
         return 0;
     }
-    return fn_80045510(mParam->mUnkC4[index], chara) != 0;
+    return fn_80045510(mParam->mSPs[index], chara) != 0;
 }
 
 int fn_80044FBC(const db::wp::SP& sp, int a, const atn::Vector3& b, unsigned int flags, const CharaTask* attacker,
@@ -221,7 +221,7 @@ int fn_80044FBC(const db::wp::SP& sp, int a, const atn::Vector3& b, unsigned int
     bool special = BattleTask::Order() != 0 ? BattleTask::Order()->fn_8010D770(skill) : false;
     int mode = attacker->GetCtrlMode();
     int subMode = attacker->GetUnk560();
-    switch (sp.mUnk08) {
+    switch (sp.mCondition) {
     case 2:
         if ((attacker->fn_8014FCC4() && (a == 0 || special)) || (attacker->fn_8014FCE8() && (a == 1 || a == 2))) {
             return 1;
@@ -241,26 +241,26 @@ int fn_80044FBC(const db::wp::SP& sp, int a, const atn::Vector3& b, unsigned int
         }
         break;
     case 4:
-        if (sp.mUnk0C > 0 && sp.mUnk0C == target->GetParam()->mUnk120) {
+        if (sp.mArgument > 0 && sp.mArgument == target->GetParam()->mAttribute) {
             return 1;
         }
         break;
     case 5: {
         db::wp::SP hit;
         db::wp::SP guard;
-        hit.mUnk08 = 3;
-        guard.mUnk08 = 23;
+        hit.mCondition = 3;
+        guard.mCondition = 23;
         if (fn_80044FBC(hit, a, b, flags, attacker, target, skill)) {
             break;
         }
         if (fn_80044FBC(guard, a, b, flags, attacker, target, skill)) {
             break;
         }
-        if (sp.mUnk0C > 0 && sp.mUnk0C == target->GetParam()->mUnk122) {
+        if (sp.mArgument > 0 && sp.mArgument == target->GetParam()->mJob) {
             return 1;
         }
-        if ((sp.mUnk0C == 2 && target->GetParam()->mUnk122 == 3) ||
-            (sp.mUnk0C == 3 && target->GetParam()->mUnk122 == 2)) {
+        if ((sp.mArgument == 2 && target->GetParam()->mJob == 3) ||
+            (sp.mArgument == 3 && target->GetParam()->mJob == 2)) {
             return 1;
         }
         break;
@@ -268,26 +268,26 @@ int fn_80044FBC(const db::wp::SP& sp, int a, const atn::Vector3& b, unsigned int
     case 6: {
         db::wp::SP hit;
         db::wp::SP guard;
-        hit.mUnk08 = 3;
-        guard.mUnk08 = 23;
+        hit.mCondition = 3;
+        guard.mCondition = 23;
         if (fn_80044FBC(hit, a, b, flags, attacker, target, skill)) {
             break;
         }
         if (fn_80044FBC(guard, a, b, flags, attacker, target, skill)) {
             break;
         }
-        if (sp.mUnk0C > 0) {
-            if (sp.mUnk0C == target->GetParam()->mUnk121) {
+        if (sp.mArgument > 0) {
+            if (sp.mArgument == target->GetParam()->mRace) {
                 return 1;
             }
-            if (sp.mUnk0C == 6 && target->GetParam()->mUnk121 == 8) {
+            if (sp.mArgument == 6 && target->GetParam()->mRace == 8) {
                 return 1;
             }
         }
         break;
     }
     case 7:
-        switch (sp.mUnk0C) {
+        switch (sp.mArgument) {
         case 1:
             if (target->GetCtrlMode() == 6 && target->GetUnk560() == 29) {
                 return 1;
@@ -304,11 +304,11 @@ int fn_80044FBC(const db::wp::SP& sp, int a, const atn::Vector3& b, unsigned int
         if (target->mUnkFE4 > 0) {
             const CharaTask* previous = target->mUnkFDC;
             if (previous != attacker) {
-                if (sp.mUnk0C == 0) {
+                if (sp.mArgument == 0) {
                     return 1;
                 }
                 if (previous != 0 && previous->fn_8014FCC4() &&
-                    sp.mUnk0C == previous->mUnk648->mParam->mNumber - 300) {
+                    sp.mArgument == previous->mUnk648->mParam->mNumber - 300) {
                     return 1;
                 }
             }
@@ -330,14 +330,14 @@ int fn_80044FBC(const db::wp::SP& sp, int a, const atn::Vector3& b, unsigned int
         }
         break;
     case 15:
-        switch (sp.mUnk0C) {
+        switch (sp.mArgument) {
         case 1:
-            if ((target->mStatus.mUnk0C & 1) == 1) {
+            if ((target->mStatus.mCondition & 1) == 1) {
                 return 1;
             }
             break;
         case 2:
-            if ((target->mStatus.mUnk0C & 0x40) == 0x40) {
+            if ((target->mStatus.mCondition & 0x40) == 0x40) {
                 return 1;
             }
             break;
@@ -356,7 +356,7 @@ int fn_80044FBC(const db::wp::SP& sp, int a, const atn::Vector3& b, unsigned int
     case 19:
         return 1;
     case 20:
-        if (sp.mUnk0C == target->fn_80179A34()) {
+        if (sp.mArgument == target->fn_80179A34()) {
             return 1;
         }
         break;
@@ -385,7 +385,7 @@ int fn_80045510(const db::wp::SP& sp, const CharaTask* chara) {
     if (chara == 0) {
         return 0;
     }
-    switch (sp.mUnk08) {
+    switch (sp.mCondition) {
     case 1:
         return 1;
     case 9:
@@ -394,7 +394,7 @@ int fn_80045510(const db::wp::SP& sp, const CharaTask* chara) {
         }
         break;
     case 10:
-        if (chara->mStatus.mTension >= 1.0f || chara->mStatus.HasUnk2F4()) {
+        if (chara->mStatus.mTension >= 1.0f || chara->mStatus.HasTensionTime()) {
             return 1;
         }
         break;
@@ -430,7 +430,7 @@ int fn_80045510(const db::wp::SP& sp, const CharaTask* chara) {
             if (buffered.mUnk04 != 0) {
                 skill = buffered.mUnk04;
             }
-            if (skill != 0 && skill->mUnk98[1] >= 50) {
+            if (skill != 0 && skill->mParamRates[1] >= 50) {
                 return 1;
             }
         }
@@ -445,8 +445,8 @@ const db::wp::SP* Arms::fn_80045694(int condition, int conditionArg, int kind, i
         result = 0;
         bool found = false;
         for (int i = 0; i < 2; i++) {
-            const db::wp::SP* sp = &mParam->mUnkC4[i];
-            if (sp->mUnk08 == condition && (conditionArg < 0 || sp->mUnk0C == conditionArg)) {
+            const db::wp::SP* sp = &mParam->mSPs[i];
+            if (sp->mCondition == condition && (conditionArg < 0 || sp->mArgument == conditionArg)) {
                 result = sp;
                 found = true;
                 break;
@@ -460,8 +460,8 @@ const db::wp::SP* Arms::fn_80045694(int condition, int conditionArg, int kind, i
         result = 0;
         bool found = false;
         for (int i = 0; i < 2; i++) {
-            const db::wp::SP* sp = &mParam->mUnkC4[i];
-            if (sp->mUnk00 == kind && (kindArg < 0 || sp->mUnk04 == kindArg)) {
+            const db::wp::SP* sp = &mParam->mSPs[i];
+            if (sp->mType == kind && (kindArg < 0 || sp->mValue == kindArg)) {
                 result = sp;
                 found = true;
                 break;

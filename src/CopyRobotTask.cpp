@@ -20,7 +20,7 @@ static const atn::Vector3 sUnk807C7CAC(0.0f, 0.0f, 26.81f);
 
 static inline int ResolveCharaId(int charaId) {
     if (charaId >= 201750 && charaId <= 201759) {
-        return db::GetCharaIdFromPlayerType(Inventory::instance_->mUnk64A0[charaId % 10]);
+        return db::GetCharaIdFromPlayerType(Inventory::instance_->mPlayerTypes[charaId % 10]);
     }
     switch (charaId) {
     case 201708:
@@ -52,7 +52,7 @@ CopyRobotTask::CopyRobotTask(atn::Task* parent, const gs::NpcSetPoint* point)
     mUnk14C8.LoadRequest("/effect/ef_bu017.efp");
     const db::CharaIdTable* table = db::GetCharaIdTableFromCharaId(point->mCharaId);
     std::string path("/database/chara/motion/");
-    path += table->mUnk18;
+    path += table->mMotionName;
     atn::FileChangeExtension(path, "mchr");
     mUnk14D4.VFunc01(path.c_str());
 }

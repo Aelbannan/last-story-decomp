@@ -7,7 +7,7 @@
 #include "atn/static_string.h"
 #include "atn/static_vector.h"
 
-// The names of the types are descriptive.
+// The names of the types and of the members are descriptive.
 
 // Item with its probability, sizeof 0x18. Constructor 0x8021D574, destructor 0x8021CF4C.
 struct RandomItemEntry {
@@ -52,8 +52,8 @@ struct MerchantItemTable {
     int mFirstChapter;                  // +0x000
     int mLastChapter;                   // +0x004
     int mItemIds[NUM_MERCHANT_ITEMS];   // +0x008
-    int mUnk48[NUM_MERCHANT_ITEMS];     // +0x048
-    int mUnk88[NUM_MERCHANT_ITEMS];     // +0x088
+    int mNums[NUM_MERCHANT_ITEMS];      // +0x048
+    int mPrices[NUM_MERCHANT_ITEMS];    // +0x088
     float mRates[NUM_MERCHANT_ITEMS];   // +0x0C8
 };
 

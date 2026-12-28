@@ -203,19 +203,19 @@ MapTask::MapTask(atn::Task* parent, int type, int id, int subId)
     mConfig = db::GetMapIdTableFromId(type, id, subId);
     if (mConfig != 0) {
         char path[256];
-        if (mConfig->mUnk5C[0] != '\0') {
-            sprintf(path, "/database/camera/%s.csv", mConfig->mUnk5C);
+        if (mConfig->mCameraFile[0] != '\0') {
+            sprintf(path, "/database/camera/%s.csv", mConfig->mCameraFile);
             mCameraFile.VFunc01(path);
         }
-        if (mConfig->mUnk60[0] != '\0') {
-            sprintf(path, "/camera/ambient/%s.xsca", mConfig->mUnk60);
+        if (mConfig->mAmbientCameraFile[0] != '\0') {
+            sprintf(path, "/camera/ambient/%s.xsca", mConfig->mAmbientCameraFile);
             mAmbientCamera.VFunc01(path);
         }
         int width = atn::GraphicsDevice::instance_->mWidth / 2;
         int height = atn::GraphicsDevice::instance_->mHeight / 2;
-        if (mConfig->mUnk58 > 0) {
-            width *= mConfig->mUnk58;
-            height *= mConfig->mUnk58;
+        if (mConfig->mReflectScale > 0) {
+            width *= mConfig->mReflectScale;
+            height *= mConfig->mReflectScale;
         }
         if (type == 1) {
             width = atn::GraphicsDevice::instance_->mWidth / 4;
@@ -272,7 +272,7 @@ bool MapTask::Query() {
             mType != 6) {
             GameTask::instance_->GetCamera().fn_8037DD00();
             SetCameraLevel(0, 0, -1, 0);
-            float rate = mConfig != 0 ? mConfig->mUnk64 : 1.0f;
+            float rate = mConfig != 0 ? mConfig->mAmbientCameraRate : 1.0f;
             atn::XSCAObject* xsca = mAmbientCamera.GetXsca();
             GameCamera& camera = GameTask::instance_->GetCamera();
             camera.mUnk8F4 = xsca;

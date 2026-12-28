@@ -54,11 +54,11 @@ void fn_8021CCC4() {
         const char* cell = csv.GetNextCell();
         if (cell[0] != '\0' && cell[0] != ';' && cell[0] != '#') {
             StrategyAi* ai = &sTable[index];
-            ai->mUnk00 = atoi(csv.GetCell());
+            ai->mNo = atoi(csv.GetCell());
             csv.GetNextCell();
             ai->mType = GetType(csv.GetNextCell());
             for (int i = 0; i < 6; i++) {
-                ai->mUnk08[i] = atoi(csv.GetNextCell());
+                ai->mAiNumbers[i] = atoi(csv.GetNextCell());
             }
             index++;
         }
@@ -69,7 +69,7 @@ void fn_8021CCC4() {
 const StrategyAi* fn_8021CF08(int no, int type) {
     for (int i = 0; i < sTableNum; i++) {
         const StrategyAi* ai = &sTable[i];
-        if (ai->mUnk00 == no && ai->mType == type) {
+        if (ai->mNo == no && ai->mType == type) {
             return ai;
         }
     }

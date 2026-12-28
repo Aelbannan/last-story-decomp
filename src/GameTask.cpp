@@ -592,7 +592,7 @@ bool GameTask::Query() {
             } else if (mOption.mUnk18 == 0) {
                 int level = 4;
                 if (mChapter != 0) {
-                    level = mChapter->mUnk54;
+                    level = mChapter->mLevel;
                 }
                 if (stageSelectData_.mEnable != 0) {
                     level += stageSelectData_.mUnk28;
@@ -601,20 +601,20 @@ bool GameTask::Query() {
                     const CharaParam* param = GetPlayerParam(i);
                     if (param != 0) {
                         int kind = 0;
-                        int armsType = param->mUnk11C;
+                        int armsType = param->mArmsType;
                         if (armsType == 3 || armsType == 4) {
                             kind = 1;
                         }
-                        int arms = db::GetLevelWeaponIdByLevel(level + param->mUnk78 - 4, kind);
+                        int arms = db::GetLevelWeaponIdByLevel(level + param->mLv - 4, kind);
                         Inventory::instance_->EquipWeaponByPlayerType(0, arms, 0, i);
                         if (armsType == 2) {
                             Inventory::instance_->EquipWeaponByPlayerType(1, arms, 0, i);
                         }
                         if (armsType == 1) {
                             Inventory::instance_->EquipWeaponByPlayerType(
-                                1, db::GetLevelCrossbowIdByLevel(level + param->mUnk78 - 4, kind), 0, i);
+                                1, db::GetLevelCrossbowIdByLevel(level + param->mLv - 4, kind), 0, i);
                         }
-                        int armor = db::GetLevelArmorIdByLevel(level + param->mUnk78 - 4, kind, mOption.mMapId + i);
+                        int armor = db::GetLevelArmorIdByLevel(level + param->mLv - 4, kind, mOption.mMapId + i);
                         for (int j = 0; j < 4; j++) {
                             Inventory::instance_->EquipProtectorByPlayerType(j, armor, -1, i);
                         }
@@ -741,10 +741,10 @@ bool GameTask::Query() {
                 if (player != 0) {
                     const db::MapIDTable* table =
                         db::GetMapIdTableFromId(mOption.mMapType, mOption.mMapId, mOption.mMapSubId);
-                    int level = player->mStatus.mUnkE8.mUnk78;
+                    int level = player->mStatus.mBaseParam.mLv;
                     const db::ChapterTable* chapter = db::GetChapterTable(mOption.mMapType, mOption.mMapId);
                     if (chapter != 0 && table != 0) {
-                        mGlobalFlag[281] = table->mUnkC0 + (int)(level * table->mUnkC4) - chapter->mUnk54;
+                        mGlobalFlag[281] = table->mLevelBase + (int)(level * table->mLevelRate) - chapter->mLevel;
                     }
                 }
                 for (EnemyTask* enemy = EnemyManager::instance_->GetCharaTop(); enemy != 0; enemy = enemy->GetNext()) {
@@ -768,16 +768,16 @@ void GameTask::fn_80367A40(int arg1) {
         if (Config::instance_->mPlayer.mUnk40 != 0 && mOption.mSaveData == 0 && mChapter != 0) {
             for (int i = 0; i < 7; i++) {
                 db::GetCharaParam(db::GetCharaIdTableFromCharaId(db::GetCharaIdFromPlayerType(i))->mParamName);
-                Inventory::instance_->mStatus[i].mGrowth.mUnk08 = mChapter->mUnk54 - 4;
+                Inventory::instance_->mStatus[i].mGrowth.mLv = mChapter->mLevel - 4;
             }
             if (stageSelectData_.mEnable != 0) {
                 for (int i = 0; i < 7; i++) {
                     db::GetCharaParam(db::GetCharaIdTableFromCharaId(db::GetCharaIdFromPlayerType(i))->mParamName);
-                    Inventory::instance_->mStatus[i].mGrowth.mUnk08 += stageSelectData_.mUnk28;
+                    Inventory::instance_->mStatus[i].mGrowth.mLv += stageSelectData_.mUnk28;
                 }
                 for (EnemyTask* enemy = EnemyManager::instance_->GetCharaTop(); enemy != 0; enemy = enemy->GetNext()) {
-                    if (db::GetGrowthCurve(enemy->mParam->mUnkC8) != 0) {
-                        enemy->mStatus.mGrowth.mUnk08 += stageSelectData_.mUnk2C;
+                    if (db::GetGrowthCurve(enemy->mParam->mGrowthCurveId) != 0) {
+                        enemy->mStatus.mGrowth.mLv += stageSelectData_.mUnk2C;
                         enemy->mStatus.CalcNakedParam();
                         enemy->mStatus.CalcBaseParam();
                         enemy->mStatus.ResetHpMp();
@@ -798,14 +798,14 @@ void GameTask::fn_80367A40(int arg1) {
                 const CharaParam* param =
                     db::GetCharaParam(db::GetCharaIdTableFromCharaId(db::GetCharaIdFromPlayerType(i))->mParamName);
                 CharaGrowth& growth = Inventory::instance_->mStatus[i].mGrowth;
-                int level = (int)growth.mUnk08 + param->mUnk78;
+                int level = (int)growth.mLv + param->mLv;
                 db::GrowthCurve* curve = db::GetGrowthCurve(100);
                 if (curve != 0) {
-                    growth.mUnk0C = curve->mUnk40.Calculate(level) / 2.0f;
-                    growth.mUnk10 = curve->mUnk04.Calculate(level) / 2.0f;
-                    growth.mUnk14 = curve->mUnk10.Calculate(level) / 2.0f;
-                    growth.mUnk18 = curve->mUnk1C.Calculate(level) / 2.0f;
-                    growth.mUnk1C = curve->mUnk28.Calculate(level) / 2.0f;
+                    growth.mMaxHP = curve->mMaxHP.Calculate(level) / 2.0f;
+                    growth.mAtk = curve->mAtk.Calculate(level) / 2.0f;
+                    growth.mMAtk = curve->mMAtk.Calculate(level) / 2.0f;
+                    growth.mDef = curve->mDef.Calculate(level) / 2.0f;
+                    growth.mMDef = curve->mMDef.Calculate(level) / 2.0f;
                 }
             }
         }
@@ -818,22 +818,22 @@ void GameTask::fn_80367A40(int arg1) {
                 player->mStatus.ResetHpMp();
                 Inventory::instance_->mStatus[type] = player->mStatus;
                 Inventory::instance_->mStatus[type].mOwner = 0;
-                Inventory::instance_->mStatus[type].mUnk380.clear();
+                Inventory::instance_->mStatus[type].mBuffSPs.clear();
             }
         }
     }
     for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
         int type = db::GetPlayerTypeFromCharaId(player->mCharaId);
         if ((type < 0 || 7 <= type) && type != 9 && type != 10 && type != 12) {
-            if (mChapter != 0 && player->mParam->mUnkC8 >= 0) {
+            if (mChapter != 0 && player->mParam->mGrowthCurveId >= 0) {
                 if (mGlobalFlag[283] > 0) {
                     const Config::DifficultyInfo& difficulty =
                         Config::instance_->mDifficulty[Config::instance_->mCurrentLevel];
-                    int level = (int)(mChapter->mUnk58 * difficulty.mLevelMul + 0.2f);
+                    int level = (int)(mChapter->mAddLevel * difficulty.mLevelMul + 0.2f);
                     level += difficulty.mLevelAdd;
-                    player->mStatus.mGrowth.mUnk08 += (level + 4 < 60 ? 60 : level + 4) - 4;
+                    player->mStatus.mGrowth.mLv += (level + 4 < 60 ? 60 : level + 4) - 4;
                 } else {
-                    player->mStatus.mGrowth.mUnk08 += mChapter->mUnk54 - 4;
+                    player->mStatus.mGrowth.mLv += mChapter->mLevel - 4;
                 }
             }
             player->mStatus.CalcNakedParam();
@@ -932,11 +932,11 @@ void GameTask::LoopExecute() {
                 mNextSceneInfo.mUnk2C = 2;
                 const db::MapIDTable* table = db::GetMapIdTableFromId(mNextSceneInfo.mMapType, mNextSceneInfo.mMapId,
                                                                   mNextSceneInfo.mMapSubId);
-                if (table != 0 && table->mUnkB8 != 0) {
+                if (table != 0 && table->mCharaIds != 0) {
                     int charaId;
-                    for (int i = 0; (charaId = table->mUnkB8[i]) >= 0; i++) {
+                    for (int i = 0; (charaId = table->mCharaIds[i]) >= 0; i++) {
                         if (charaId >= 199900 && charaId <= 199999) {
-                            charaId = db::GetCharaIdFromPlayerType(Inventory::instance_->mUnk64A0[charaId % 100]);
+                            charaId = db::GetCharaIdFromPlayerType(Inventory::instance_->mPlayerTypes[charaId % 100]);
                         }
                         for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0;
                              player = player->GetNext()) {
@@ -1144,11 +1144,11 @@ void GameTask::LoopExecute() {
                             const db::MapIDTable* table =
                                 db::GetMapIdTableFromId(mNextSceneInfo.mMapType, mNextSceneInfo.mMapId,
                                                         mNextSceneInfo.mMapSubId);
-                            int level = player->mStatus.mUnkE8.mUnk78;
+                            int level = player->mStatus.mBaseParam.mLv;
                             const db::ChapterTable* chapter =
                                 db::GetChapterTable(mNextSceneInfo.mMapType, mNextSceneInfo.mMapId);
                             if (chapter != 0 && table != 0) {
-                                mGlobalFlag[281] = table->mUnkC0 + (int)(level * table->mUnkC4) - chapter->mUnk54;
+                                mGlobalFlag[281] = table->mLevelBase + (int)(level * table->mLevelRate) - chapter->mLevel;
                             }
                         }
                     }
@@ -1250,10 +1250,10 @@ void GameTask::LoopExecute() {
                     const db::MapIDTable* table =
                         db::GetMapIdTableFromId(mNextSceneInfo.mMapType, mNextSceneInfo.mMapId,
                                                 mNextSceneInfo.mMapSubId);
-                    int level = player->mStatus.mUnkE8.mUnk78;
+                    int level = player->mStatus.mBaseParam.mLv;
                     const db::ChapterTable* chapter = db::GetChapterTable(mNextSceneInfo.mMapType, mNextSceneInfo.mMapId);
                     if (chapter != 0 && table != 0) {
-                        mGlobalFlag[281] = table->mUnkC0 + (int)(level * table->mUnkC4) - chapter->mUnk54;
+                        mGlobalFlag[281] = table->mLevelBase + (int)(level * table->mLevelRate) - chapter->mLevel;
                     }
                 }
             }
@@ -1670,7 +1670,7 @@ void GameTask::LoopExecute() {
     if (PlayerManager::instance_ != 0) {
         int num = 0;
         for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
-            if (!player->IsFreezeTask() && (player->mUnk54C & 0x2000) != 0x2000 && player->mParam->mUnk122 == 2) {
+            if (!player->IsFreezeTask() && (player->mUnk54C & 0x2000) != 0x2000 && player->mParam->mJob == 2) {
                 num++;
             }
         }
@@ -2117,7 +2117,7 @@ void GameTask::fn_8036CFA4() {
 // 0x8036D2D0
 inline void GameTask::StartFinishCamera(CharaTask* chara) {
     if (chara->mCtrlMode == 6 && chara->mUnk560 == 132 && mUnkD18.mUnk000 == 0 && chara->mSkill != 0) {
-        BattleEffSeFiles* data = fn_800EFB78(chara->mSkill->mUnkB0);
+        BattleEffSeFiles* data = fn_800EFB78(chara->mSkill->mEffectId);
         if (data != 0 && data->mUnk34.GetXsca() != 0) {
             mUnkD18.fn_80378610(2, chara, chara->mPosition);
             mUnkD18.fn_8037C690(data->mUnk34.GetXsca(), data->mUnk3C.GetXsca());
@@ -2139,7 +2139,7 @@ inline void GameTask::StartFinishCamera(CharaTask* chara) {
 inline void GameTask::StartKagenuiCamera(CharaTask* chara) {
     if (chara->mCtrlMode == 6 && chara->mUnk560 == 14 && mUnkD18.mUnk000 == 0 &&
         chara->mModel.GetMotionFrame(0) < 3.0f && chara->mSkill != 0) {
-        BattleEffSeFiles* data = fn_800EFB78(chara->mSkill->mUnkB0);
+        BattleEffSeFiles* data = fn_800EFB78(chara->mSkill->mEffectId);
         if (data != 0 && data->mUnk34.GetXsca() != 0) {
             mUnkD18.fn_80378610(3, chara, chara->mPosition);
             mUnkD18.fn_8037C690(data->mUnk34.GetXsca(), data->mUnk3C.GetXsca());
@@ -2234,7 +2234,7 @@ void GameTask::fn_8036D2D0() {
             if (chara->mCtrlMode == 6 && chara->mUnk560 == 30 && mUnkD18.mUnk000 == 0 &&
                 chara->mModel.GetMotionFrame(0) < 3.0f + Config::instance_->mPlayer.mMagicCutFrame &&
                 chara->mSkill != 0) {
-                BattleEffSeFiles* data = fn_800EFB78(chara->mSkill->mUnkB0);
+                BattleEffSeFiles* data = fn_800EFB78(chara->mSkill->mEffectId);
                 if (data != 0 && data->mUnk34.GetXsca() != 0) {
                     mUnkD18.fn_80378610(2, chara, chara->mPosition);
                     mUnkD18.fn_8037C690(data->mUnk34.GetXsca(), data->mUnk3C.GetXsca());
@@ -2382,8 +2382,8 @@ PlayerTask* GameTask::fn_8036DDD4() {
         if (friendTask->IsUnkI() && !friendTask->fn_8015EB2C()) {
             continue;
         }
-        if (friendTask->mStatus.mUnk0C == 0 && !(friendTask->mStatus.mHP / friendTask->mStatus.mUnkE8.mUnk84 < 1.0f) &&
-            friendTask->mStatus.mUnk1C >= 0) {
+        if (friendTask->mStatus.mCondition == 0 && !(friendTask->mStatus.mHP / friendTask->mStatus.mBaseParam.mMaxHP < 1.0f) &&
+            friendTask->mStatus.mLevelOffset >= 0) {
             if (friendTask->vfunc59() == 0) {
                 continue;
             }
@@ -2845,14 +2845,14 @@ void GameTask::fn_8036EE0C() {
 }
 
 inline void GameTask::ShowLearnedSkill(PlayerTask* player, int no) {
-    Inventory::Unk6020& info = Inventory::instance_->mUnkDF30;
+    Inventory::Unk6020& info = Inventory::instance_->mLearnResult;
     info.mPlayer = player;
     info.mGrowth = player->mStatus.mGrowth;
-    info.mGrowth.mUnk08 = 0.0f;
-    info.mUnk8C = 0;
-    info.mUnk80 = 0;
-    info.mUnk88 = 0;
-    Inventory::instance_->mUnkDFC0 = no;
+    info.mGrowth.mLv = 0.0f;
+    info.mLevelUpNum = 0;
+    info.mBaseExp = 0;
+    info.mExp = 0;
+    Inventory::instance_->mLearnedSkill = no;
     fn_80371790();
     fn_80374D64();
 }
@@ -2868,7 +2868,7 @@ void GameTask::fn_8036F268(int mapType, int mapId, int mapSubId, int pointId, in
         if (type >= 0 && type <= Inventory::PARTY_MAX - 1) {
             Inventory::instance_->mStatus[type] = player->mStatus;
             Inventory::instance_->mStatus[type].mOwner = 0;
-            Inventory::instance_->mStatus[type].mUnk380.clear();
+            Inventory::instance_->mStatus[type].mBuffSPs.clear();
         }
     }
     mNextSceneInfo.mSaveData = saveData;
@@ -3118,8 +3118,8 @@ void GameTask::fn_8036FE74(atn::Vector3& position, atn::Vector3& rotation) {
     rotation = atn::constant::VEC3_ZERO;
     if (mNextSceneInfo.mSaveData != 0) {
         const GameSaveData* saveData = mNextSceneInfo.mSaveData;
-        position = saveData->mUnk4F5C.mPlayers[0].mPosition;
-        rotation = saveData->mUnk4F5C.mPlayers[0].mRotation;
+        position = saveData->mPlayerInfo.mPlayers[0].mPosition;
+        rotation = saveData->mPlayerInfo.mPlayers[0].mRotation;
     } else if (mNextSceneInfo.mUnk28 != 0) {
         const GameScene* scene = mNextSceneInfo.mUnk28;
         const gs::WarpPoint* point = scene->FindPoint(mNextSceneInfo.mPointId);
@@ -3132,8 +3132,8 @@ void GameTask::fn_8036FE74(atn::Vector3& position, atn::Vector3& rotation) {
         }
     } else if (mOption.mSaveData != 0) {
         const GameSaveData* saveData = mOption.mSaveData;
-        position = saveData->mUnk4F5C.mPlayers[0].mPosition;
-        rotation = saveData->mUnk4F5C.mPlayers[0].mRotation;
+        position = saveData->mPlayerInfo.mPlayers[0].mPosition;
+        rotation = saveData->mPlayerInfo.mPlayers[0].mRotation;
     } else if (mUnk10D8 != 0) {
         const GameScene* scene = mUnk10D8;
         const gs::WarpPoint* point = scene->FindPoint(mOption.mPointId);
@@ -3264,7 +3264,7 @@ void GameTask::SetGlobalFlag(int index, int value, int arg2) {
         const db::TutorialInfo* param = db::GetTutorialInfo(index);
         if (param != 0 && (SetConfig::instance_->mEventUI.mShowTutorial != 0 || index == 435) &&
             (mGlobalFlag[283] == 0 || index == 440 || index == 441)) {
-            if (param->mUnk04 != 0) {
+            if (param->mIsPopup != 0) {
                 fn_80376324(index);
             } else {
                 if (!mUnk56F4.full()) {
@@ -3597,7 +3597,7 @@ void GameTask::fn_8037177C() {
 
 // 0x80371790
 void GameTask::fn_80371790() {
-    const atn::static_vector<Inventory::Unk6020, 8>& levelUps = Inventory::instance_->mUnk601C;
+    const atn::static_vector<Inventory::Unk6020, 8>& levelUps = Inventory::instance_->mMemberExps;
     int count = 0;
     CharaTask* first = 0;
     mUnkD18.fn_803786F0();
@@ -3606,8 +3606,8 @@ void GameTask::fn_80371790() {
     for (unsigned int i = 0; i < levelUps.size(); i++) {
         members.push_back(levelUps[i]);
     }
-    if (Inventory::instance_->GetUnkDF30().mPlayer != 0) {
-        members.push_back(Inventory::instance_->GetUnkDF30());
+    if (Inventory::instance_->GetLearnResult().mPlayer != 0) {
+        members.push_back(Inventory::instance_->GetLearnResult());
     }
     if (mReplayBuffer != 0) {
         mReplayBuffer->fn_80570A18(1);
@@ -3621,7 +3621,7 @@ void GameTask::fn_80371790() {
 
     for (unsigned int i = 0; i < members.size(); i++) {
         const Inventory::Unk6020& member = members[i];
-        if (member.mUnk8C > 0 || member.mPlayer == Inventory::instance_->GetUnkDF30().mPlayer) {
+        if (member.mLevelUpNum > 0 || member.mPlayer == Inventory::instance_->GetLearnResult().mPlayer) {
             CharaTask* chara = member.mPlayer;
             if (chara->IsUnkA()) {
                 if (first == 0) {
@@ -3647,9 +3647,9 @@ void GameTask::fn_80371790() {
                     bool learned = false;
                     if (chara->mCharaId == 1) {
                         int playerType = db::GetPlayerTypeFromCharaId(chara->mCharaId);
-                        for (int j = 1; j <= member.mUnk8C; j++) {
+                        for (int j = 1; j <= member.mLevelUpNum; j++) {
                             const PlayerSkillParam* param =
-                                fn_80219160(playerType, chara->mStatus.mUnk28.mUnk78 - j);
+                                fn_80219160(playerType, chara->mStatus.mNakedParam.mLv - j);
                             if (param != 0) {
                                 for (int k = 0; k < 128; k++) {
                                     if (param->mLearned[k] == 0 && chara->mStatus.IsLearnedSkill(k, 0)) {
@@ -3666,7 +3666,7 @@ void GameTask::fn_80371790() {
                     int playerType = db::GetPlayerTypeFromCharaId(chara->mCharaId);
                     int num = 0;
                     const PlayerSkillParam* param =
-                        fn_80219160(playerType, chara->mStatus.mUnk28.mUnk78 - levelUps[i].mUnk8C);
+                        fn_80219160(playerType, chara->mStatus.mNakedParam.mLv - levelUps[i].mLevelUpNum);
                     if (param != 0) {
                         for (int k = 0; k < 128; k++) {
                             if (param->mLearned[k] == 0 && chara->mStatus.IsLearnedSkill(k, 0)) {
@@ -3674,7 +3674,7 @@ void GameTask::fn_80371790() {
                             }
                         }
                     }
-                    if (Inventory::instance_->mUnkDFC0 > 0) {
+                    if (Inventory::instance_->mLearnedSkill > 0) {
                         learned = true;
                         num++;
                     }
@@ -3682,7 +3682,7 @@ void GameTask::fn_80371790() {
                     chara->ChangeArms(0, 1, 0);
                     if (learned) {
                         chara->mModel.SetMotion(0, 375, 1.0f, 0, 1, 0.1f, 1);
-                    } else if (chara->mParam->mUnk11C == 2) {
+                    } else if (chara->mParam->mArmsType == 2) {
                         chara->mModel.SetMotion(0, 4, 1.0f, 1, 0, 0.1f, 1);
                     } else if (chara->mCharaId == 1) {
                         chara->mModel.SetMotion(0, 5, 1.0f, 1, 0, 0.1f, 1);
@@ -3758,9 +3758,9 @@ void GameTask::fn_803727DC() {
     mUnk10D8->SetTaskPause(0);
     lbl_8087F580->fn_804A2FBC();
     Inventory::instance_->fn_8044D028();
-    if (Inventory::instance_->mUnkDF30.mPlayer != 0) {
-        Inventory::instance_->mUnkDF30.mPlayer = 0;
-        Inventory::instance_->mUnkDFC0 = 0;
+    if (Inventory::instance_->mLearnResult.mPlayer != 0) {
+        Inventory::instance_->mLearnResult.mPlayer = 0;
+        Inventory::instance_->mLearnedSkill = 0;
     }
     if (GameUI::instance_->mUnkD8C == 1 && mGlobalFlag[207] != 0) {
         mCamera.Update();
@@ -4078,7 +4078,7 @@ void GameTask::fn_80373AE8() {
                 mUnk5598--;
                 mReplayBuffer->fn_8056D8CC(mUnk559C - mUnk5598, 1, 1);
                 if (mUnk5614 == mUnk5598 && mUnk55B4 != 0) {
-                    const char* name = fn_800EFE3C(mUnk55B4->mUnkB0);
+                    const char* name = fn_800EFE3C(mUnk55B4->mEffectId);
                     if (name != 0) {
                         atn::SE::Play(name, 1.0f, 0, -1);
                     }
@@ -4332,8 +4332,8 @@ void GameTask::fn_80374964(int state) {
         }
         player->mStatus.fn_80133B30(0);
         player->mStatus.ResetHpMp();
-        player->mStatus.mUnk224 = player->mStatus.mUnkE8.mUnk98;
-        player->mStatus.mUnk2F4 = 0.0f;
+        player->mStatus.mLife = player->mStatus.mBaseParam.mMaxLife;
+        player->mStatus.mTensionTime = 0.0f;
         player->ClearConditionEffect();
         player->fn_80178A6C();
         if (player->mActionMode == 3 || player->mActionMode == 4) {
@@ -4558,7 +4558,7 @@ int GameTask::fn_80375B78(bool arg1) {
         } else if (mGlobalFlag[281] > 0) {
             level = mGlobalFlag[281];
         } else if (arg1) {
-            level = table->mUnkBC;
+            level = table->mLevelAdd;
         }
         if (Config::instance_->mGameOver.mEasyModeType == 1 && arg1) {
             level -= mGlobalFlag[282];
@@ -4576,12 +4576,12 @@ int GameTask::fn_80375D0C() {
     }
     if (chapter != 0) {
         const Config::DifficultyInfo& difficulty = Config::instance_->mDifficulty[Config::instance_->mCurrentLevel];
-        level = (int)(chapter->mUnk54 * difficulty.mLevelMul + 0.2f);
+        level = (int)(chapter->mLevel * difficulty.mLevelMul + 0.2f);
         level += difficulty.mLevelAdd;
     }
     const db::MapIDTable* table = db::GetMapIdTableFromId(mOption.mMapType, mOption.mMapId, mOption.mMapSubId);
     if (table != 0 && table->mMapType == 2) {
-        level += table->mUnkBC;
+        level += table->mLevelAdd;
     }
     return level;
 }
@@ -4685,7 +4685,7 @@ void GameTask::fn_80376324(int no) {
     if (param == 0) {
         return;
     }
-    if (param->mUnk04 != 0) {
+    if (param->mIsPopup != 0) {
         if (mTutorialPopup != 0 || mTutorialTask != 0) {
             if (!mTutorialPopupQueue.full()) {
                 mTutorialPopupQueue.push_back(no);

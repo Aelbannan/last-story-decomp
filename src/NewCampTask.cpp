@@ -372,7 +372,7 @@ void NewCampTask::fn_8052C10C(const OpenOption& option) {
                 } else {
                     Inventory::Order()->GetStatus(member.mPlayerType).fn_8052C668(*chara->GetStatus());
                     Inventory::Order()->GetStatus(member.mPlayerType).SetOwner(0);
-                    Inventory::Order()->GetStatus(member.mPlayerType).ClearUnk380();
+                    Inventory::Order()->GetStatus(member.mPlayerType).ClearBuffSPs();
                 }
                 if (chara != 0 && (!chara->IsQueriedTask() || chara->IsFreezeTask())) {
                     chara = 0;

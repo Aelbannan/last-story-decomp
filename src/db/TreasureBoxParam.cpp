@@ -85,7 +85,7 @@ void fn_8021E0B0() {
                 item.mRate = atn::atof(cell);
                 csv.GetNextCell();
                 item.mItemId = atoi(csv.GetNextCell());
-                item.mUnk04 = atoi(csv.GetNextCell());
+                item.mNum = atoi(csv.GetNextCell());
                 itemIndex++;
                 count++;
                 if (count >= NUM_TREASURE_ITEMS) {
@@ -126,7 +126,7 @@ int fn_8021E4E4(int* itemId, int* num, int id, unsigned int flags) {
         if (index >= 0) {
             const TreasureItem& item = boxParam->mItems[index];
             *itemId = item.mItemId;
-            *num = item.mUnk04;
+            *num = item.mNum;
             return 1;
         }
     }
@@ -153,7 +153,7 @@ static bool IsMoney(int id) {
 
 static bool IsItemKind(int id, int kind) {
     const db::Item* item = id > 0 ? db::GetItem(id) : 0;
-    if (item != 0 && item->mUnkBC == kind) {
+    if (item != 0 && item->mItemType == kind) {
         return true;
     }
     return false;

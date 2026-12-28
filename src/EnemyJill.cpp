@@ -84,11 +84,11 @@ bool EnemyJill::Query() {
         mColMat[0] = atn::RenderConfig::Order()->GetColorMatrix();
         mUnk17A0 = &mColMat[0];
         fn_8032E3DC();
-        mStatus.mUnk18 |= 0x140;
-        mStatus.mUnk18 |= 0x10000;
-        mStatus.mUnk18 |= 0x11;
-        mStatus.mUnk18 |= 0x400000;
-        mStatus.mUnk18 |= 0x4000;
+        mStatus.mImmuneCondition |= 0x140;
+        mStatus.mImmuneCondition |= 0x10000;
+        mStatus.mImmuneCondition |= 0x11;
+        mStatus.mImmuneCondition |= 0x400000;
+        mStatus.mImmuneCondition |= 0x4000;
         return true;
     }
     return false;
@@ -197,7 +197,7 @@ void EnemyJill::LoopExecute() {
                         fn_803333BC();
                         mUnk1598 = 1;
                     } else {
-                        mStatus.mHP = mStatus.mUnkE8.mUnk84 * (0.05f + event.mUnk08);
+                        mStatus.mHP = mStatus.mBaseParam.mMaxHP * (0.05f + event.mUnk08);
                         if (mEventDamageSkill != 0) {
                             BattleTask::Order()->Explode(
                                 this, mEventDamageSkill, BattleTask::Order()->GetHitId(),
@@ -538,7 +538,7 @@ bool EnemyJill::fn_8032FBF4() {
     if (mAIData.mTarget->mSkill == 0) {
         return false;
     }
-    float rate = mStatus.mHP / mStatus.mUnkE8.mUnk84;
+    float rate = mStatus.mHP / mStatus.mBaseParam.mMaxHP;
     for (int i = mEvent.size() - 1; i >= 0; i--) {
         if (GameTask::instance_->GetLocalFlag(mEvent[i].mUnk00) == 0 && rate <= mEvent[i].mUnk08) {
             return true;
@@ -586,7 +586,7 @@ void EnemyJill::fn_8032FDE8() {
             }
             mUnkFC0 = mAIData.mTarget;
             SetControlMode(3);
-            if (mUnk17BC > 5 && (mStatus.mUnk0C & 0x1000000) != 0x1000000) {
+            if (mUnk17BC > 5 && (mStatus.mCondition & 0x1000000) != 0x1000000) {
                 if (rand() % 3 < 2 && fn_8032F314()) {
                     mUnk15A0 = 0;
                     SetAction(11);

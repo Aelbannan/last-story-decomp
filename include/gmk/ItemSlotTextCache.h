@@ -72,7 +72,7 @@ public:
                 const TreasureItem& item = boxParam->mItems[i];
                 if (item.mRate > 0.0f && item.mItemId > 0) {
                     Inventory::CandidateList items;
-                    if (Inventory::instance_->GetRandomDropItemList(items, item.mItemId, item.mUnk04, a)) {
+                    if (Inventory::instance_->GetRandomDropItemList(items, item.mItemId, item.mNum, a)) {
                         for (unsigned int j = 0; j < items.size(); j++) {
                             if (!result.full()) {
                                 result.push_back(items[j]);

@@ -50,17 +50,17 @@ void fn_8021996C() {
         db::Skill& skill = db::sSkills[index];
         skill.mKind = 0;
         skill.fn_80219F84(csv, version, db::sSkillBuffer, db::sSkillText, bufferSize, textSize);
-        skill.mUnkBC = atoi(csv.GetNextCell());
-        skill.mUnkC0 = atoi(csv.GetNextCell());
+        skill.mMPCost = atoi(csv.GetNextCell());
+        skill.mCastTime = atoi(csv.GetNextCell());
         if (strcmp(csv.GetNextCell(), "") == 0) {
-            skill.mUnkC4 = -1;
+            skill.mHitEffectType = -1;
         } else {
-            skill.mUnkC4 = atoi(csv.GetCell() + 2);
+            skill.mHitEffectType = atoi(csv.GetCell() + 2);
         }
-        skill.mUnkC8 = atoi(csv.GetNextCell());
+        skill.mBaseSkillId = atoi(csv.GetNextCell());
         skill.mUnkCC = atoi(csv.GetNextCell());
         skill.mEffect.mUnk5C = atoi(csv.GetNextCell());
-        skill.mEffect.mUnk4C = atoi(csv.GetNextCell());
+        skill.mEffect.mExplodeDelay = atoi(csv.GetNextCell());
         csv.GetNextCell();
         index++;
     }
@@ -120,13 +120,13 @@ const Skill* GetSkillList() { return sSkills; }
 int GetSkillNum() { return sSkillNum; }
 
 Skill::Skill() {
-    mUnkBC = 0;
-    mUnkC0 = 0;
-    mUnkC4 = 1;
+    mMPCost = 0;
+    mCastTime = 0;
+    mHitEffectType = 1;
     mUnkCC = 0;
     mKind = 0;
     mType = 0;
-    mEffect.mUnk50 = 4;
+    mEffect.mTargetType = 4;
 }
 
 }  // namespace db

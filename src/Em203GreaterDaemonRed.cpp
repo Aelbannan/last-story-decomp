@@ -110,12 +110,12 @@ inline bool Em203GreaterDaemonRed::IsChargeEnd() {
     if (mUnk15B4 == 0) {
         return true;
     }
-    if (mUnk15B8 > mUnk15B4->mUnkC0) {
+    if (mUnk15B8 > mUnk15B4->mCastTime) {
         return true;
     }
     mUnk15B8++;
     mUnkFB8 = mUnk15B8;
-    mUnkFBC = mUnk15B4->mUnkC0;
+    mUnkFBC = mUnk15B4->mCastTime;
     return false;
 }
 
@@ -207,10 +207,10 @@ bool Em203GreaterDaemonRed::Query() {
     if (!IsLoading() && !mUnk1660.IsLoading() && !mUnk15BC.IsLoading() && !mUnk15C8.IsLoading() &&
         !mUnk162C.IsLoading() && !mUnk15E4.IsLoading()) {
         fn_80288E30(1.0f);
-        mStatus.mUnk18 |= 0x1C0;
-        mStatus.mUnk18 |= 0x10000;
-        mStatus.mUnk18 |= 0xC219;
-        mStatus.mUnk18 |= 0x3800000;
+        mStatus.mImmuneCondition |= 0x1C0;
+        mStatus.mImmuneCondition |= 0x10000;
+        mStatus.mImmuneCondition |= 0xC219;
+        mStatus.mImmuneCondition |= 0x3800000;
         GameScene* scene = GameTask::Order() != 0 ? GameTask::Order()->GetScene() : 0;
         if (mUnk1660.GetBuffer() != 0 && scene != 0) {
             atn::Csv csv(mUnk1660.GetBuffer(), mUnk1660.GetSize());
@@ -382,11 +382,11 @@ void Em203GreaterDaemonRed::LoopExecute() {
     if (PlayerManager::instance_ != 0) {
         PlayerTask* player = PlayerManager::instance_->GetPlayerByType(1);
         if (player != 0) {
-            if ((mStatus.mUnk0C & 0x20) == 0x20) {
-                player->mStatus.mUnk2FC = 1.0f;
+            if ((mStatus.mCondition & 0x20) == 0x20) {
+                player->mStatus.mTensionRate = 1.0f;
             } else {
                 player->mStatus.AddTension(0.0002f);
-                player->mStatus.mUnk2FC = 3.0f;
+                player->mStatus.mTensionRate = 3.0f;
             }
         }
     }
@@ -431,7 +431,7 @@ void Em203GreaterDaemonRed::LoopExecute() {
             mUnk15FC++;
             break;
         case 12:
-            if ((mStatus.mUnk0C & 4) != 4 && mUnk14C8 == 0) {
+            if ((mStatus.mCondition & 4) != 4 && mUnk14C8 == 0) {
                 mUnk14C4 = 5;
                 ResetAction();
                 mActionMode = 13;
@@ -543,7 +543,7 @@ void Em203GreaterDaemonRed::Damaged(AttackInfo& info, int a) {
     fn_80151448(info);
     DamagedSub(info);
     if (info.mSkill != 0 && mUnk14C8 == 0) {
-        if ((info.mSkill->mUnkAC & 0x40000) == 0x40000) {
+        if ((info.mSkill->mFlags & 0x40000) == 0x40000) {
             if (mUnk14C4 != 6) {
                 mActionMode = 0x14;
                 ResetAction();
@@ -572,7 +572,7 @@ void Em203GreaterDaemonRed::Damaged(AttackInfo& info, int a) {
 }
 
 void Em203GreaterDaemonRed::DamagedSub(AttackInfo& info) {
-    if ((mStatus.mUnk0C & 0x20) == 0x20) {
+    if ((mStatus.mCondition & 0x20) == 0x20) {
         if (mActionMode != 0x16 && mActionMode != 2) {
             fn_8029B59C();
         }
@@ -755,7 +755,7 @@ void Em203GreaterDaemonRed::fn_80296B8C(int force) {
         float limit = mActionMode == 15 ? 0.0f : 0.5f;
         atn::Vector3 front(GetFront());
         if (direction.Dot(front) > limit) {
-            if (length <= 40.0f + mClawID[mUnk14C8]->mEffect.mUnk2C) {
+            if (length <= 40.0f + mClawID[mUnk14C8]->mEffect.mRange) {
                 if (force == 0 || mUnk14B8 > mGrandAttackTime) {
                     fn_8029A928();
                     started = true;
@@ -829,7 +829,7 @@ void Em203GreaterDaemonRed::fn_80297114() {
             atn::Vector3 target(mUnk14B0->GetPosition());
             atn::Vector3 direction(target - position);
             direction.GetNormalize();
-            mStatus.mUnkE8.mUnk2C = 7.0f;
+            mStatus.mBaseParam.mSpread = 7.0f;
             mUnk12CC = 0.0f;
             BattleTask::instance_->Throw(this, mUnk15B4, position, direction, 0, 0x100, 0, 0.0f, 1.0f);
         }
@@ -1468,7 +1468,7 @@ void Em203GreaterDaemonRed::fn_8029BE7C() {
         param.mUnk18 = 10.0f;
         param.mUnk04 = 0.3f;
         param.mUnk0C = mBulletSpeed;
-        param.mUnk14 = mLaserID[mUnk14C8]->mEffect.mUnk48;
+        param.mUnk14 = mLaserID[mUnk14C8]->mEffect.mDuration;
         param.mUnk10 = atn::math::DegreeToRadian(mLimitAngle);
         BattleTask::instance_->Throw(this, mLaserID[mUnk14C8], position, direction, &param, 0x504, 0, 0.0f, 1.0f);
         no++;

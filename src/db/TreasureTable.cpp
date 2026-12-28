@@ -33,10 +33,10 @@ void fn_8021EB04() {
     while (csv.NextLine()) {
         if (csv.GetNextCell()[0] == 0) {
             db::TreasureTable* param = &sTable[index];
-            param->mUnk00 = atoi(csv.GetNextCell());
+            param->mId = atoi(csv.GetNextCell());
             csv.GetNextCell();
             param->mGimmickNo = atoi(csv.GetNextCell());
-            param->mUnk08 = atoi(csv.GetNextCell());
+            param->mTreasureBoxId = atoi(csv.GetNextCell());
             param->mFlagNo = atoi(csv.GetNextCell());
             index++;
         }
@@ -47,7 +47,7 @@ void fn_8021EB04() {
 const db::TreasureTable* db::GetTreasureTable(int id) {
     const db::TreasureTable* param = sTable;
     for (int i = 0; i < sTableNum; i++, param++) {
-        if (param->mUnk00 == id) {
+        if (param->mId == id) {
             return param;
         }
     }

@@ -24,7 +24,7 @@ Em305VampireMp::Em305VampireMp(atn::Task* parent, const gs::NpcSetPoint* point)
     : Em305Vampire(parent, point), mUnk162C(0) {
     mUnk12A5_40 = 1;
     mUnk12A5_20 = 1;
-    mStatus.mUnkE8.mUnk9C |= 0x10;
+    mStatus.mBaseParam.mFlags |= 0x10;
     mDoorRoutes.clear();
     mWeakenRoute.clear();
     Event::String path("database/chara/special/");
@@ -115,9 +115,9 @@ bool Em305VampireMp::Query() {
                 }
             } while (csv.NextLine());
         }
-        mStatus.mUnk18 |= 0x1C0;
-        mStatus.mUnk18 |= 0x1C011;
-        mStatus.mUnk18 |= 0x3000000;
+        mStatus.mImmuneCondition |= 0x1C0;
+        mStatus.mImmuneCondition |= 0x1C011;
+        mStatus.mImmuneCondition |= 0x3000000;
         if (mUnk1438 != 0) {
             mUnk1438->SetTaskPause(0);
             mUnk1438->FreezeTask();
@@ -137,7 +137,7 @@ void Em305VampireMp::LoopExecute() {
         if (mUnk162C > 0) {
             mUnk162C--;
         }
-        float hpRate = mStatus.mHP / mStatus.mUnkE8.mUnk84;
+        float hpRate = mStatus.mHP / mStatus.mBaseParam.mMaxHP;
         if (hpRate < 0.5f) {
             mTackleSkill = mTackleSkills[2];
             mRollingSkill = mRollingSkills[2];
@@ -285,7 +285,7 @@ void Em305VampireMp::Draw() {
     } else {
         mModel.mUnk008.mColor = atn::Color(1.0f, 1.0f, 1.0f, 1.0f);
         mModel.SetNodeVisible("op_02_cloud", 1);
-        if (mStatus.mHP / mStatus.mUnkE8.mUnk84 < 0.5f) {
+        if (mStatus.mHP / mStatus.mBaseParam.mMaxHP < 0.5f) {
             atn::Color color(1.0f, 0.1f, 0.1f, 1.0f);
             if (mModel.FindMaterial("em305_body") != 0) {
                 mModel.FindMaterial("em305_body")->SetUnk18(atn::ToGXColor(color));
@@ -301,7 +301,7 @@ void Em305VampireMp::Draw() {
 void Em305VampireMp::Damaged(AttackInfo& info, int a) {
     if (mUnk1524 <= 0 && info.mSkill->mId != 308) {
         info.mUnk64.mAmount = 0;
-        info.mUnk88 = info.mSkill->mUnkC4;
+        info.mUnk88 = info.mSkill->mHitEffectType;
         info.mUnk84 = 1;
         info.mUnk90 = 1;
         if (!mUnk12A7_04) {
@@ -324,7 +324,7 @@ void Em305VampireMp::Damaged(AttackInfo& info, int a) {
 }
 
 void Em305VampireMp::DamagedSub(AttackInfo& info) {
-    if ((mStatus.mUnk0C & 0x20) == 0x20) {
+    if ((mStatus.mCondition & 0x20) == 0x20) {
         fn_802EC280();
     } else if (info.mSkill->mId == 308) {
         if (mUnk1524 > 0) {
@@ -336,7 +336,7 @@ void Em305VampireMp::DamagedSub(AttackInfo& info) {
                 mUnk1540 = 0;
             }
         }
-    } else if (mStatus.mHP / mStatus.mUnkE8.mUnk84 < 0.85f && mXxxState == 0) {
+    } else if (mStatus.mHP / mStatus.mBaseParam.mMaxHP < 0.85f && mXxxState == 0) {
         mXxxState = 1;
         mXxxTime = 0;
     }

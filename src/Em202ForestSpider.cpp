@@ -47,7 +47,7 @@ Em202ForestSpider::Em202ForestSpider(atn::Task* parent, const gs::NpcSetPoint* p
       mUnk18F0(0), mUnk18F8(0.0f), mUnk1904(1), mUnk1940(1.0f, 1.0f, 1.0f, 1.0f), mUnk1950(1.0f, 1.0f, 1.0f, 1.0f),
       mDebugDisp(0) {
     mUnk12A5_40 = 1;
-    mStatus.mUnkE8.mUnk9C |= 0x10;
+    mStatus.mBaseParam.mFlags |= 0x10;
     mUnk18FC = 0.8f;
     mUnk1900 = 0x40000000;
     Event::String path("database/chara/special/");
@@ -144,10 +144,10 @@ bool Em202ForestSpider::Query() {
                 }
             } while (csv.NextLine());
         }
-        mStatus.mUnk18 |= 0x1C0;
-        mStatus.mUnk18 |= 0x10000;
-        mStatus.mUnk18 |= 0xC219;
-        mStatus.mUnk18 |= 0x3800000;
+        mStatus.mImmuneCondition |= 0x1C0;
+        mStatus.mImmuneCondition |= 0x10000;
+        mStatus.mImmuneCondition |= 0xC219;
+        mStatus.mImmuneCondition |= 0x3800000;
         if (mUnk1438 != 0) {
             mUnk1438->SetTaskPause(0);
             mUnk1438->FreezeTask();
@@ -159,7 +159,7 @@ bool Em202ForestSpider::Query() {
 
 void Em202ForestSpider::LoopExecute() {
     vfunc60();
-    if ((mStatus.mUnk0C & 4) == 4) {
+    if ((mStatus.mCondition & 4) == 4) {
         PlayerTask* player = PlayerManager::instance_->GetPlayerByType(5);
         if (player != 0 && player->IsUnkD()) {
             mStatus.SetConditionWithTime(4, 10, 0);
@@ -175,7 +175,7 @@ void Em202ForestSpider::LoopExecute() {
                     bool hit = false;
                     for (int i = 0; i < 4; i++) {
                         if (mUnk1538[i].mUnk00 != 0) {
-                            float radius = 0.7f * player->mSkill->mEffect.mUnk44;
+                            float radius = 0.7f * player->mSkill->mEffect.mRadius;
                             atn::ColliSegment segment;
                             atn::Vector3 start = mUnk1538[i].mUnk88->GetModel()->GetNodeMatrix("spine")->GetTranslation();
                             atn::Vector3 end = mModel.GetNodeMatrix("head")->GetTranslation();
@@ -446,7 +446,7 @@ void Em202ForestSpider::vfunc62() {
         }
         if (mUnk14DC >= mWaitTime) {
             float distance = (mUnk14D4->mPosition - mPosition).GetLengthXZ();
-            if (mUnk14E0 <= 0 && (mStatus.mUnk0C & 4) != 4) {
+            if (mUnk14E0 <= 0 && (mStatus.mCondition & 4) != 4) {
                 vfunc86();
             } else if (distance <= mAttackDist) {
                 if (mUnk14E4 % 5 == 0) {
@@ -557,7 +557,7 @@ void Em202ForestSpider::vfunc66() {
         // The first thread is for the target.
         int next = 1;
         for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
-            if (!player->IsFreezeTask() && (player->IsAlive() || player->mStatus.mUnk224 > 0)) {
+            if (!player->IsFreezeTask() && (player->IsAlive() || player->mStatus.mLife > 0)) {
                 int index = next;
                 int isTarget = 0;
                 if (player == mUnk18E8) {

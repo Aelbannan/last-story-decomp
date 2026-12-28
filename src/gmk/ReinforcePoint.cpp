@@ -95,30 +95,30 @@ void ReinforcePoint::LoopExecute() {
         if (mState == 3) {
             if (!mUnkF8->CheckFlag(0x10000000)) {
                 mUnkF8->AddUnk54C(0x10000000);
-                mUnkF8->mStatus.mGrowth.mUnk08 += 8.0f;
+                mUnkF8->mStatus.mGrowth.mLv += 8.0f;
                 changed = true;
             }
         } else {
             if (mUnkF8->CheckFlag(0x10000000)) {
                 mUnkF8->ClearUnk54C(0x10000000);
-                mUnkF8->mStatus.mGrowth.mUnk08 -= 8.0f;
+                mUnkF8->mStatus.mGrowth.mLv -= 8.0f;
                 changed = true;
             }
         }
         if (Config::instance_->mCurrentLevel == 3 && mUnkF8->fn_8017CB2C()) {
             if (!mUnkF8->CheckFlag(0x800000)) {
                 mUnkF8->mUnk54C |= 0x800000;
-                mUnkF8->mStatus.mGrowth.mUnk08 += Config::instance_->mDifficulty[Config::instance_->mCurrentLevel].mLevelAddBoss;
-                mUnkF8->mStatus.mGrowth.mUnk10 += 1000.0f;
-                mUnkF8->mStatus.mGrowth.mUnk14 += 1000.0f;
+                mUnkF8->mStatus.mGrowth.mLv += Config::instance_->mDifficulty[Config::instance_->mCurrentLevel].mLevelAddBoss;
+                mUnkF8->mStatus.mGrowth.mAtk += 1000.0f;
+                mUnkF8->mStatus.mGrowth.mMAtk += 1000.0f;
                 changed = true;
             }
         } else {
             if (mUnkF8->CheckFlag(0x800000)) {
                 mUnkF8->mUnk54C &= ~0x800000;
-                mUnkF8->mStatus.mGrowth.mUnk08 -= Config::instance_->mDifficulty[Config::instance_->mCurrentLevel].mLevelAddBoss;
-                mUnkF8->mStatus.mGrowth.mUnk10 -= 1000.0f;
-                mUnkF8->mStatus.mGrowth.mUnk14 -= 1000.0f;
+                mUnkF8->mStatus.mGrowth.mLv -= Config::instance_->mDifficulty[Config::instance_->mCurrentLevel].mLevelAddBoss;
+                mUnkF8->mStatus.mGrowth.mAtk -= 1000.0f;
+                mUnkF8->mStatus.mGrowth.mMAtk -= 1000.0f;
                 changed = true;
             }
         }
@@ -132,7 +132,7 @@ void ReinforcePoint::LoopExecute() {
             mUnkF8->mUnk12A4_02 = 0;
         }
         mUnkF8->mStatus.ResetHpMp();
-        mUnkF8->mStatus.mUnk224 = mUnkF8->mStatus.mUnkE8.mUnk98;
+        mUnkF8->mStatus.mLife = mUnkF8->mStatus.mBaseParam.mMaxLife;
         mUnkF8->mActionMode = 0;
         mUnkF8->fn_8015495C(0, 1, 1, 1);
         mUnkF8->mAIData.fn_8011BE54();

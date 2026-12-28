@@ -186,7 +186,7 @@ void CharaAIData::fn_8011C46C(CharaTask* chara, int time) {
 // 0x8011C4AC
 void CharaAIData::fn_8011C4AC(CharaTask* chara) {
     if (chara->mType == 3 && !chara->IsMainChara() && chara->mStatus.mTension >= 1.0f &&
-        chara->mStatus.mUnk2CC[3].mUnk00[0] > 0) {
+        chara->mStatus.mSkillPacks[3].mSkillIds[0] > 0) {
         if (mTarget != 0 && mTarget->HasAttacker(chara)) {
             mTarget->RemoveAttacker(chara);
         }
@@ -218,8 +218,8 @@ void CharaAIData::fn_8011C610(CharaTask* chara, int a) {
 void CharaAIData::fn_8011C650(CharaTask* chara, unsigned int no, CharaTask* target) {
     StartAction(chara, 7);
     mUnk10C = target;
-    if (no < chara->mStatus.mUnk2CC.size()) {
-        mUnkDC = &chara->mStatus.mUnk2CC[no];
+    if (no < chara->mStatus.mSkillPacks.size()) {
+        mUnkDC = &chara->mStatus.mSkillPacks[no];
     }
 }
 
@@ -377,7 +377,7 @@ void CharaAIData::fn_8011CD1C(CharaTask* chara, int motion0, int motion1, int mo
 
 // 0x8011CD84
 void CharaPickData::SetState(BattleCharaTask* chara, int state) {
-    if (chara != 0 && (chara->mStatus.mUnk0C & 0x80) == 0x80) {
+    if (chara != 0 && (chara->mStatus.mCondition & 0x80) == 0x80) {
         chara->SetNextAction(BattleCharaTask::NextActionCommand(12, state));
         return;
     }
@@ -468,10 +468,10 @@ void CharaPickData::SetState(BattleCharaTask* chara, int state) {
         }
         case 1:
             chara->fn_80171DB0();
-            if ((chara->mStatus.mUnk0C & 0x10) == 0x10) {
+            if ((chara->mStatus.mCondition & 0x10) == 0x10) {
                 chara->fn_8016EB48(0, 0, 0);
                 chara->fn_80167C34();
-            } else if ((chara->mStatus.mUnk0C & 0x40) != 0x40) {
+            } else if ((chara->mStatus.mCondition & 0x40) != 0x40) {
                 chara->fn_8016EB48(0, 0, 0);
             }
             chara->mUnk14A8_04 = 1;

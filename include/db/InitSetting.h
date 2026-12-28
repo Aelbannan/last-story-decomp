@@ -28,7 +28,7 @@ struct InitSetting {
             }
         }
 
-        int mKindRates[10];  // +0x00, "DropItem", by db::Item::mUnkBC
+        int mKindRates[10];  // +0x00, "DropItem", by db::Item::mItemType
         float mWeaponRate;   // +0x28, "DropItemRare", in percent
         float mItemRate;     // +0x2C
         float mItemRate2;    // +0x30

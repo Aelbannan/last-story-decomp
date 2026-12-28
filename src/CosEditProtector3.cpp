@@ -44,12 +44,12 @@ struct ArmorValueLess08 {
             }
             return false;
         }
-        if (fabsf(a.mArmor->mUnk08 - b.mArmor->mUnk08) < FLT_EPSILON) {
+        if (fabsf(a.mArmor->mDef - b.mArmor->mDef) < FLT_EPSILON) {
             const db::Item* itemA = db::GetItem(db::GetItemIdByArmor(a.mArmor));
             const db::Item* itemB = db::GetItem(db::GetItemIdByArmor(b.mArmor));
             return wcscmp(itemA->mName, itemB->mName) < 0;
         }
-        return a.mArmor->mUnk08 > b.mArmor->mUnk08;
+        return a.mArmor->mDef > b.mArmor->mDef;
     }
 };
 
@@ -64,12 +64,12 @@ struct ArmorValueLess0C {
             }
             return false;
         }
-        if (fabsf(a.mArmor->mUnk0C - b.mArmor->mUnk0C) < FLT_EPSILON) {
+        if (fabsf(a.mArmor->mMDef - b.mArmor->mMDef) < FLT_EPSILON) {
             const db::Item* itemA = db::GetItem(db::GetItemIdByArmor(a.mArmor));
             const db::Item* itemB = db::GetItem(db::GetItemIdByArmor(b.mArmor));
             return wcscmp(itemA->mName, itemB->mName) < 0;
         }
-        return a.mArmor->mUnk0C > b.mArmor->mUnk0C;
+        return a.mArmor->mMDef > b.mArmor->mMDef;
     }
 };
 
@@ -87,12 +87,12 @@ struct WeaponValueLess00 {
             }
             return false;
         }
-        if (fabsf(a.mWeapon->mUnk00 - b.mWeapon->mUnk00) < FLT_EPSILON) {
+        if (fabsf(a.mWeapon->mAtk - b.mWeapon->mAtk) < FLT_EPSILON) {
             const db::Item* itemA = db::GetItem(GetItemIdByWeapon(a.mWeapon));
             const db::Item* itemB = db::GetItem(GetItemIdByWeapon(b.mWeapon));
             return wcscmp(itemA->mName, itemB->mName) < 0;
         }
-        return a.mWeapon->mUnk00 > b.mWeapon->mUnk00;
+        return a.mWeapon->mAtk > b.mWeapon->mAtk;
     }
 };
 
@@ -110,12 +110,12 @@ struct WeaponValueLess04 {
             }
             return false;
         }
-        if (fabsf(a.mWeapon->mUnk04 - b.mWeapon->mUnk04) < FLT_EPSILON) {
+        if (fabsf(a.mWeapon->mMAtk - b.mWeapon->mMAtk) < FLT_EPSILON) {
             const db::Item* itemA = db::GetItem(GetItemIdByWeapon(a.mWeapon));
             const db::Item* itemB = db::GetItem(GetItemIdByWeapon(b.mWeapon));
             return wcscmp(itemA->mName, itemB->mName) < 0;
         }
-        return a.mWeapon->mUnk04 > b.mWeapon->mUnk04;
+        return a.mWeapon->mMAtk > b.mWeapon->mMAtk;
     }
 };
 
@@ -626,7 +626,7 @@ void CosEditProtector::fn_801D94D0() {
                 std::vector<ArmorItem>* list = 0;
                 if (armor->mCategory == 0) {
                     if (db::IsArmorDress(armor)) {
-                        if (armor->mUnkA8 == 8) {
+                        if (armor->mType == 8) {
                             list = &mUnk1C9C;
                         } else {
                             list = &mUnk1C90;
@@ -841,7 +841,7 @@ void CosEditProtector::fn_801DC8C8(int playerType, int category, int number) {
         if (color != 0) {
             color->mOptions = -1;
         }
-    } else if (oldArmor != 0 && newArmor != 0 && oldArmor->mUnkA8 != newArmor->mUnkA8) {
+    } else if (oldArmor != 0 && newArmor != 0 && oldArmor->mType != newArmor->mType) {
         CostumeEditParam* color = Inventory::instance_->GetProtectorEditParam(index);
         if (color != 0) {
             color->mOptions = -1;
@@ -868,57 +868,57 @@ const EquipParam* CosEditProtector::fn_801DC9A4(const PlayerPriority* priority, 
         }
         switch (entry.mType) {
             case 1:
-                if (a->mUnk00 > b->mUnk00) {
+                if (a->mAtk > b->mAtk) {
                     return a;
                 }
-                if (a->mUnk00 < b->mUnk00) {
+                if (a->mAtk < b->mAtk) {
                     return b;
                 }
                 break;
             case 2:
-                if (a->mUnk08 > b->mUnk08) {
+                if (a->mDef > b->mDef) {
                     return a;
                 }
-                if (a->mUnk08 < b->mUnk08) {
+                if (a->mDef < b->mDef) {
                     return b;
                 }
                 break;
             case 3:
-                if (a->mUnk04 > b->mUnk04) {
+                if (a->mMAtk > b->mMAtk) {
                     return a;
                 }
-                if (a->mUnk04 < b->mUnk04) {
+                if (a->mMAtk < b->mMAtk) {
                     return b;
                 }
                 break;
             case 4:
-                if (a->mUnk0C > b->mUnk0C) {
+                if (a->mMDef > b->mMDef) {
                     return a;
                 }
-                if (a->mUnk0C < b->mUnk0C) {
+                if (a->mMDef < b->mMDef) {
                     return b;
                 }
                 break;
             case 6: {
                 const db::wp::SP* skillA = 0;
-                if (a->mUnkE4[0].mUnk00 == entry.mNumber && a->mUnkE4[0].mUnk04 > 0) {
-                    skillA = &a->mUnkE4[0];
+                if (a->mSPs[0].mType == entry.mNumber && a->mSPs[0].mValue > 0) {
+                    skillA = &a->mSPs[0];
                 }
-                if (a->mUnkE4[1].mUnk00 == entry.mNumber && a->mUnkE4[1].mUnk04 > 0) {
-                    skillA = &a->mUnkE4[1];
+                if (a->mSPs[1].mType == entry.mNumber && a->mSPs[1].mValue > 0) {
+                    skillA = &a->mSPs[1];
                 }
                 const db::wp::SP* skillB = 0;
-                if (b->mUnkE4[0].mUnk00 == entry.mNumber && b->mUnkE4[0].mUnk04 > 0) {
-                    skillB = &b->mUnkE4[0];
+                if (b->mSPs[0].mType == entry.mNumber && b->mSPs[0].mValue > 0) {
+                    skillB = &b->mSPs[0];
                 }
-                if (b->mUnkE4[1].mUnk00 == entry.mNumber && b->mUnkE4[1].mUnk04 > 0) {
-                    skillB = &b->mUnkE4[1];
+                if (b->mSPs[1].mType == entry.mNumber && b->mSPs[1].mValue > 0) {
+                    skillB = &b->mSPs[1];
                 }
                 if (skillA != 0 && skillB != 0) {
-                    if (skillA->mUnk04 > skillB->mUnk04) {
+                    if (skillA->mValue > skillB->mValue) {
                         return a;
                     }
-                    if (skillA->mUnk04 < skillB->mUnk04) {
+                    if (skillA->mValue < skillB->mValue) {
                         return b;
                     }
                 } else {
@@ -954,57 +954,57 @@ const ArmsParam* CosEditProtector::fn_801DCBA8(const PlayerPriority* priority, c
         }
         switch (entry.mType) {
             case 1:
-                if (a->mUnk00 > b->mUnk00) {
+                if (a->mAtk > b->mAtk) {
                     return a;
                 }
-                if (a->mUnk00 < b->mUnk00) {
+                if (a->mAtk < b->mAtk) {
                     return b;
                 }
                 break;
             case 2:
-                if (a->mUnk08 > b->mUnk08) {
+                if (a->mDef > b->mDef) {
                     return a;
                 }
-                if (a->mUnk08 < b->mUnk08) {
+                if (a->mDef < b->mDef) {
                     return b;
                 }
                 break;
             case 3:
-                if (a->mUnk04 > b->mUnk04) {
+                if (a->mMAtk > b->mMAtk) {
                     return a;
                 }
-                if (a->mUnk04 < b->mUnk04) {
+                if (a->mMAtk < b->mMAtk) {
                     return b;
                 }
                 break;
             case 4:
-                if (a->mUnk0C > b->mUnk0C) {
+                if (a->mMDef > b->mMDef) {
                     return a;
                 }
-                if (a->mUnk0C < b->mUnk0C) {
+                if (a->mMDef < b->mMDef) {
                     return b;
                 }
                 break;
             case 6: {
                 const db::wp::SP* skillA = 0;
-                if (a->mUnkC4[0].mUnk00 == entry.mNumber && a->mUnkC4[0].mUnk04 > 0) {
-                    skillA = &a->mUnkC4[0];
+                if (a->mSPs[0].mType == entry.mNumber && a->mSPs[0].mValue > 0) {
+                    skillA = &a->mSPs[0];
                 }
-                if (a->mUnkC4[1].mUnk00 == entry.mNumber && a->mUnkC4[1].mUnk04 > 0) {
-                    skillA = &a->mUnkC4[1];
+                if (a->mSPs[1].mType == entry.mNumber && a->mSPs[1].mValue > 0) {
+                    skillA = &a->mSPs[1];
                 }
                 const db::wp::SP* skillB = 0;
-                if (b->mUnkC4[0].mUnk00 == entry.mNumber && b->mUnkC4[0].mUnk04 > 0) {
-                    skillB = &b->mUnkC4[0];
+                if (b->mSPs[0].mType == entry.mNumber && b->mSPs[0].mValue > 0) {
+                    skillB = &b->mSPs[0];
                 }
-                if (b->mUnkC4[1].mUnk00 == entry.mNumber && b->mUnkC4[1].mUnk04 > 0) {
-                    skillB = &b->mUnkC4[1];
+                if (b->mSPs[1].mType == entry.mNumber && b->mSPs[1].mValue > 0) {
+                    skillB = &b->mSPs[1];
                 }
                 if (skillA != 0 && skillB != 0) {
-                    if (skillA->mUnk04 > skillB->mUnk04) {
+                    if (skillA->mValue > skillB->mValue) {
                         return a;
                     }
-                    if (skillA->mUnk04 < skillB->mUnk04) {
+                    if (skillA->mValue < skillB->mValue) {
                         return b;
                     }
                 } else {
@@ -1359,7 +1359,7 @@ void CosEditProtector::fn_801E6714() {
             task->SetVariableUv("iconUv01", iconUv);
             if (line.mCharaId >= 0) {
                 const db::CharaIdTable* table = db::GetCharaIdTableFromCharaId(line.mCharaId);
-                int no = table != 0 ? table->mUnk2C : 0;
+                int no = table != 0 ? table->mFaceNo : 0;
                 if (no > 0) {
                     no--;
                     int column = no % 4;
@@ -1411,7 +1411,7 @@ void CosEditProtector::fn_801E6B10() {
                     task->SetVariableString("item01", item->mName);
                 } else {
                     cell = Inventory::instance_->fn_80444C48();
-                    int text = weapon->mUnkB8 + 235;
+                    int text = weapon->mKind + 235;
                     task->SetVariableString("item01", lbl_8087F1E4->GetText(text));
                 }
                 atn::Vector4 iconUv = Inventory::instance_->GetIconUv(cell);
@@ -1419,7 +1419,7 @@ void CosEditProtector::fn_801E6B10() {
                 atn::Vector4 faceUv(1.0f, 1.0f, 1.0f, 1.0f);
                 if (line.mCharaId >= 0) {
                     const db::CharaIdTable* table = db::GetCharaIdTableFromCharaId(line.mCharaId);
-                    int no = table != 0 ? table->mUnk2C : 0;
+                    int no = table != 0 ? table->mFaceNo : 0;
                     if (no > 0) {
                         no--;
                         int column = no % 4;
@@ -1605,11 +1605,11 @@ void CosEditProtector::fn_801E75F8(int playerType, CharaStatus* status, int, Lay
     Inventory::Equipment& equipment = Inventory::Order()->GetEquipment(playerType);
     CharaParamBase param = status->fn_80134800(playerType, 0, 0, 0, 0, 0, 0);
     int values[5];
-    values[0] = (int)param.mUnk00;
-    values[1] = (int)param.mUnk08;
-    values[4] = (int)param.mUnk04;
-    values[3] = (int)param.mUnk0C;
-    values[2] = param.mUnk94;
+    values[0] = (int)param.mAtk;
+    values[1] = (int)param.mDef;
+    values[4] = (int)param.mMAtk;
+    values[3] = (int)param.mMDef;
+    values[2] = param.mAgi;
     int diffs[5];
     memset(diffs, 0, sizeof(diffs));
     if (mUnk7C == 2) {
@@ -1637,11 +1637,11 @@ void CosEditProtector::fn_801E75F8(int playerType, CharaStatus* status, int, Lay
                 }
             }
             CharaParamBase next = status->fn_80134800(playerType, 2, mUnk1E4, item->mNumber, kind, category, number);
-            diffs[0] = (int)next.mUnk00 - (int)param.mUnk00;
-            diffs[1] = (int)next.mUnk08 - (int)param.mUnk08;
+            diffs[0] = (int)next.mAtk - (int)param.mAtk;
+            diffs[1] = (int)next.mDef - (int)param.mDef;
             diffs[2] = 0;
-            diffs[3] = (int)next.mUnk0C - (int)param.mUnk0C;
-            diffs[4] = (int)next.mUnk04 - (int)param.mUnk04;
+            diffs[3] = (int)next.mMDef - (int)param.mMDef;
+            diffs[4] = (int)next.mMAtk - (int)param.mMAtk;
             for (int i = 0; i < 5; i++) {
                 values[i] += diffs[i];
             }
@@ -1653,11 +1653,11 @@ void CosEditProtector::fn_801E75F8(int playerType, CharaStatus* status, int, Lay
         }
         if (weapon != 0) {
             CharaParamBase next = status->fn_80134800(playerType, 1, mUnk1E4, weapon->mNumber, 0, 0, 0);
-            diffs[0] = (int)next.mUnk00 - (int)param.mUnk00;
-            diffs[1] = (int)next.mUnk08 - (int)param.mUnk08;
+            diffs[0] = (int)next.mAtk - (int)param.mAtk;
+            diffs[1] = (int)next.mDef - (int)param.mDef;
             diffs[2] = 0;
-            diffs[3] = (int)next.mUnk0C - (int)param.mUnk0C;
-            diffs[4] = (int)next.mUnk04 - (int)param.mUnk04;
+            diffs[3] = (int)next.mMDef - (int)param.mMDef;
+            diffs[4] = (int)next.mMAtk - (int)param.mMAtk;
             for (int i = 0; i < 5; i++) {
                 values[i] += diffs[i];
             }
@@ -1724,7 +1724,7 @@ void CosEditProtector::fn_801E7D78(atn::D3Anime* anime, const ArmsParam* weapon,
         } else if (!known) {
             wcscpy(text[i], L"?????");
         } else {
-            const db::wp::SP* skill = &weapon->mUnkC4[i];
+            const db::wp::SP* skill = &weapon->mSPs[i];
             if (skill == 0 || !fn_8021C6A4(text[i], skill)) {
                 wcscpy(text[i], L"-----");
             }
@@ -1749,7 +1749,7 @@ void CosEditProtector::fn_801E7EA8(atn::D3Anime* anime, const EquipParam* armor,
         } else if (!known) {
             wcscpy(text[i], L"?????");
         } else {
-            const db::wp::SP* skill = &armor->mUnkE4[i];
+            const db::wp::SP* skill = &armor->mSPs[i];
             if (skill == 0 || !fn_8021C6A4(text[i], skill)) {
                 wcscpy(text[i], L"-----");
             }

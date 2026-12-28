@@ -79,7 +79,7 @@ public:
     inline void RequestEvents();
 
     // GetMap is named in LastWorld_tools.rso.
-    MapTask* GetMap() const { return mMap; }
+    MapTask* GetMap() { return mMap; }
     GameEventScript* GetEventScript() const { return mEventScript; }  // inlined in 0x803B9804, descriptive
     const atn::SimpleArray<gs::EventBox>& GetEventBoxList() const { return mEventBoxList; }
     // The names of the next three are descriptive, after GetEnemySetPointList and GetEventBoxList.

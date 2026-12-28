@@ -30,8 +30,8 @@ private:
     // The skill that is used if the chant is cut short; inlined in 0x801BC97C, the name is descriptive.
     const db::Skill* GetBaseSkill() const {
         const db::Skill* skill = mUnk3C;
-        if (skill->mUnkC8 > 0) {
-            skill = db::GetSkill(skill->mUnkC8);
+        if (skill->mBaseSkillId > 0) {
+            skill = db::GetSkill(skill->mBaseSkillId);
         }
         return skill;
     }

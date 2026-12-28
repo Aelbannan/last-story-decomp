@@ -540,7 +540,7 @@ void Actor::fn_8000F1EC() {
         mSavedVisible = mCharaPuppeteer->GetObject()->IsVisible() ? 1 : 0;
         mSavedColli = !mCharaPuppeteer->GetObject()->IsFreezeTask() &&
                       (mCharaPuppeteer->GetObject()->mColliCapsule.GetFlags() & 1);
-        mUnk18Bit11 = mCharaPuppeteer->GetObject()->mStatus.mUnkE8.CheckParamFlag(1);
+        mUnk18Bit11 = mCharaPuppeteer->GetObject()->mStatus.mBaseParam.CheckParamFlag(1);
         mUnk18Bit10 = mCharaPuppeteer->GetObject()->GetUnk12A5_04() != 0;
         mUnk18Bit9 = mCharaPuppeteer->GetObject()->mMotionCommand.GetUnk10() != 0;
         mUnk24.mNodeVars = mCharaPuppeteer->GetObject()->mModel.mNodeVariations;
@@ -557,7 +557,7 @@ void Actor::fn_8000F1EC() {
         mCharaPuppeteer->GetObject()->SetTaskPause(1);
         mCharaPuppeteer->GetObject()->fn_8016E5F0(1);
         mCharaPuppeteer->GetObject()->mColliCapsule.SetFlags(1);
-        mCharaPuppeteer->GetObject()->mStatus.mUnkE8.fn_802660EC(1);
+        mCharaPuppeteer->GetObject()->mStatus.mBaseParam.fn_802660EC(1);
         mCharaPuppeteer->GetObject()->fn_801446F0();
         mCharaPuppeteer->GetObject()->mSightControl.ClearTarget(0.3f);
         mCharaPuppeteer->GetObject()->mFaceControl.fn_8011EDE0(0);
@@ -631,9 +631,9 @@ void Actor::fn_8000FAE8() {
         mCharaPuppeteer->GetObject()->SetVisible(mSavedVisible);
         mCharaPuppeteer->GetObject()->mColliCapsule.SetFlag(1, mSavedColli == 1);
         if (mUnk18Bit11 == 1) {
-            mCharaPuppeteer->GetObject()->mStatus.mUnkE8.SetParamFlag(1);
+            mCharaPuppeteer->GetObject()->mStatus.mBaseParam.SetParamFlag(1);
         } else {
-            mCharaPuppeteer->GetObject()->mStatus.mUnkE8.fn_802660EC(1);
+            mCharaPuppeteer->GetObject()->mStatus.mBaseParam.fn_802660EC(1);
         }
         if (mUnk18Bit10 == 1) {
             mCharaPuppeteer->GetObject()->PlayModelEfp();

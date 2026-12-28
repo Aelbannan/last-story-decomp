@@ -111,11 +111,11 @@ bool EnemyQuarkSecond::Query() {
         AddUnk54C(0x200);
         fn_80288E30(0.03f);
         mModel.SetHipsOffset("hips", 4.3f, "em211");
-        mStatus.mUnk18 |= 0x1C0;
-        mStatus.mUnk18 |= 0x10015;
-        mStatus.mUnk18 |= 0x40C208;
-        mStatus.mUnk18 |= 0x3880400;
-        mBarrierHpMax = mStatus.mUnkE8.mUnk84 / 5;
+        mStatus.mImmuneCondition |= 0x1C0;
+        mStatus.mImmuneCondition |= 0x10015;
+        mStatus.mImmuneCondition |= 0x40C208;
+        mStatus.mImmuneCondition |= 0x3880400;
+        mBarrierHpMax = mStatus.mBaseParam.mMaxHP / 5;
         GameScene* scene = GameTask::Order() ? GameTask::Order()->GetScene() : 0;
         if (mUnk16B8.GetBuffer() != 0 && scene != 0) {
             atn::Csv csv(mUnk16B8.GetBuffer(), mUnk16B8.GetSize());
@@ -275,11 +275,11 @@ void EnemyQuarkSecond::LoopExecute() {
         mMode = 0;
     }
     if (mMode > 1) {
-        mStatus.SetUnk2FC(1.2f);
+        mStatus.SetTensionRate(1.2f);
     } else if (mMode > 0) {
-        mStatus.SetUnk2FC(0.7f);
+        mStatus.SetTensionRate(0.7f);
     } else {
-        mStatus.SetUnk2FC(0.0f);
+        mStatus.SetTensionRate(0.0f);
     }
     if (mUnk14BC == 1 && mUnk14C4->GetStatus()->mTension >= 1.0f) {
         if (mUnk14C8) {
@@ -732,7 +732,7 @@ void EnemyQuarkSecond::fn_8033D040() {
             mUnk14B8 = 0;
         }
     } else if (mUnk14B4 == 1) {
-        if (mUnk14B8 >= mSonicSkill->mUnkC0) {
+        if (mUnk14B8 >= mSonicSkill->mCastTime) {
             mUnk14B4++;
             mModel.SetMotion(0, 365, 0.0f, 0, 0, 0.1f, 1);
             atn::EffectManager::GetInstance()->GroupClear(this, 1002, 0);
@@ -805,7 +805,7 @@ void EnemyQuarkSecond::fn_8033DB8C() {
                     param.mUnk10 = 1.2566371f;
                     param.mUnk18 = 0.0f;
                     param.mHitId = hitId;
-                    BattleTask::Order()->Throw(this, db::GetSkill(mBurstSkill->mEffect.mUnk58), GetCapsuleCenter(), direction,
+                    BattleTask::Order()->Throw(this, db::GetSkill(mBurstSkill->mEffect.mSubSkillId), GetCapsuleCenter(), direction,
                                                      &param, 0x2006, 0, 0.0f, 1.0f);
                 }
             }
@@ -909,7 +909,7 @@ void EnemyQuarkSecond::fn_8033EF90() {
             mUnk560 = 0x1D;
             SetSkill(mSwordSkill);
             mUnkFB8 = mUnk14B8;
-            mUnkFBC = mSwordSkill->mUnkC0;
+            mUnkFBC = mSwordSkill->mCastTime;
         }
     } else if (mUnk14B4 == 1) {
         mUnkFB8 = mUnk14B8;
@@ -919,7 +919,7 @@ void EnemyQuarkSecond::fn_8033EF90() {
         }
     } else if (mUnk14B4 == 2) {
         mUnkFB8 = mUnk14B8;
-        if (mUnk14B8 >= mSwordSkill->mUnkC0) {
+        if (mUnk14B8 >= mSwordSkill->mCastTime) {
             SetControlMode(3);
             mModel.SetMotion(0, 333, 0.0f, 0, 0, 0.05f, 1);
             mModel.SetMotionSpeed(0, 0.7f);
@@ -994,7 +994,7 @@ void EnemyQuarkSecond::fn_8033F7FC() {
             mPrevSkill = mSkill;
             mSkill = mSwordSkill;
             mUnkFB8 = mUnk14B8;
-            mUnkFBC = mRainSkill[0]->mUnkC0;
+            mUnkFBC = mRainSkill[0]->mCastTime;
         }
     } else if (mUnk14B4 == 1) {
         mUnkFB8 = mUnk14B8;
@@ -1004,7 +1004,7 @@ void EnemyQuarkSecond::fn_8033F7FC() {
         }
     } else if (mUnk14B4 == 2) {
         mUnkFB8 = mUnk14B8;
-        if (mUnk14B8 >= mRainSkill[0]->mUnkC0) {
+        if (mUnk14B8 >= mRainSkill[0]->mCastTime) {
             mUnk14B4++;
             atn::EffectManager::GetInstance()->GroupClear(this, 1002, 1);
             mModel.SetMotion(0, 333, 0.0f, 0, 0, 0.1f, 1);
@@ -1424,7 +1424,7 @@ void EnemyQuarkSecond::fn_803441AC() {
         BattleTask::Order()->Explode(this, mSonicSkill, mUnk1658, mUnk164C + offset,
                                            atn::Vector3(0.0f, angle, 0.0f), 3.0f, 0, 30, -1, -1, 1.0f);
         if (mDebugDisp) {
-            atn::DrawHelper::instance_->DrawLineSphere(mUnk164C + offset, mSonicSkill->mEffect.mUnk44, 1000.0f, 0xFF000000);
+            atn::DrawHelper::instance_->DrawLineSphere(mUnk164C + offset, mSonicSkill->mEffect.mRadius, 1000.0f, 0xFF000000);
         }
     }
     if (mUnk1648 >= mUnk1768) {

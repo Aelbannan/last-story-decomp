@@ -105,10 +105,10 @@ bool Em202MothersSpider::Query() {
                 }
             } while (csv.NextLine());
         }
-        mStatus.mUnk18 |= 0x1C0;
-        mStatus.mUnk18 |= 0x10000;
-        mStatus.mUnk18 |= 0xC219;
-        mStatus.mUnk18 |= 0x3800000;
+        mStatus.mImmuneCondition |= 0x1C0;
+        mStatus.mImmuneCondition |= 0x10000;
+        mStatus.mImmuneCondition |= 0xC219;
+        mStatus.mImmuneCondition |= 0x3800000;
         mUnk12AA_08 = 1;
         fn_802797DC();
         if (mUnk1438 != 0) {
@@ -122,7 +122,7 @@ bool Em202MothersSpider::Query() {
 
 void Em202MothersSpider::LoopExecute() {
     vfunc60();
-    if ((mStatus.mUnk0C & 4) == 4) {
+    if ((mStatus.mCondition & 4) == 4) {
         PlayerTask* player = PlayerManager::instance_->GetPlayerByType(5);
         if (player != 0 && player->IsUnkD()) {
             mStatus.SetConditionWithTime(4, 10, 0);
@@ -138,7 +138,7 @@ void Em202MothersSpider::LoopExecute() {
                     bool hit = false;
                     for (int i = 0; i < 4; i++) {
                         if (mUnk1538[i].mUnk00 != 0) {
-                            float radius = 0.7f * player->mSkill->mEffect.mUnk44;
+                            float radius = 0.7f * player->mSkill->mEffect.mRadius;
                             atn::ColliSegment segment;
                             atn::Vector3 start = mUnk1538[i].mUnk88->GetModel()->GetNodeMatrix("spine")->GetTranslation();
                             atn::Vector3 end = mModel.GetNodeMatrix("head")->GetTranslation();
@@ -238,7 +238,7 @@ void Em202MothersSpider::LoopExecute() {
     }
     for (unsigned int i = 0; i < mUnk1908.size(); i++) {
         if (!mUnk1908[i]->HasBufferedSkill(156, 0) && !mUnk1908[i]->HasBufferedSkill(160, 0)) {
-            mUnk1908[i]->mStatus.mUnkE8.mUnk8C -= mDamageRate;
+            mUnk1908[i]->mStatus.mBaseParam.mHPRecovery -= mDamageRate;
         }
     }
     fn_8014C540();
@@ -269,9 +269,9 @@ void Em202MothersSpider::LoopExecute() {
 
 void Em202MothersSpider::Damaged(AttackInfo& info, int a) {
     if (fn_8021A888(info.mSkill) && info.mAttacker->mType == 3 && !fn_80277B84(info.mAttacker) &&
-        info.mSkill->mUnk74[4] > 0.0f) {
+        info.mSkill->mAttributes[4] > 0.0f) {
         info.mUnk64.mAmount = 0;
-        info.mUnk88 = info.mSkill->mUnkC4;
+        info.mUnk88 = info.mSkill->mHitEffectType;
         info.mUnk84 = 1;
         info.mUnk90 = 0;
         return;
@@ -338,7 +338,7 @@ void Em202MothersSpider::DamagedSub(AttackInfo& info) {
     if (mActionMode == 18) {
         info.mUnk10 *= 0.0f;
     }
-    if ((mStatus.mUnk0C & 0x20) == 0x20) {
+    if ((mStatus.mCondition & 0x20) == 0x20) {
         vfunc87();
         mUnk19C0.Stop(0, 0);
     }
@@ -346,7 +346,7 @@ void Em202MothersSpider::DamagedSub(AttackInfo& info) {
 
 int Em202MothersSpider::GetMagicGuardType(CharaTask* attacker, const db::Skill* skill, const atn::Vector3& a,
                                           const atn::Vector3& b) const {
-    if (fn_8021A888(skill) && attacker->mType == 3 && !fn_80277B84(attacker) && skill->mUnk74[4] > 0.0f) {
+    if (fn_8021A888(skill) && attacker->mType == 3 && !fn_80277B84(attacker) && skill->mAttributes[4] > 0.0f) {
         return 3;
     }
     return 0;
@@ -405,7 +405,7 @@ void Em202MothersSpider::vfunc61() {
 
 void Em202MothersSpider::vfunc62() {
     if (!mUnk1908.empty()) {
-        if ((mUnk1908[0]->mStatus.mUnk0C & 0x20) == 0x20) {
+        if ((mUnk1908[0]->mStatus.mCondition & 0x20) == 0x20) {
             mUnk199C = 1;
         }
         if (mUnk199C != 0) {
@@ -415,7 +415,7 @@ void Em202MothersSpider::vfunc62() {
         }
     }
     if (mUnk14D4 != 0 && mUnk14DC >= mWaitTime) {
-        if (mUnk14E0 <= 0 && (mStatus.mUnk0C & 4) != 4 && mUnk1908.empty()) {
+        if (mUnk14E0 <= 0 && (mStatus.mCondition & 4) != 4 && mUnk1908.empty()) {
             vfunc86();
         } else if ((mUnk14D4->mPosition - mPosition).GetLengthXZ() <= mAttackDist) {
             if (mUnk14E4 % 5 == 0) {

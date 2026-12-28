@@ -71,7 +71,7 @@ Em309Ghoul::Em309Ghoul(atn::Task* parent, const gs::NpcSetPoint* point)
     mUnk1674[1].VFunc01("camera/battle/cm000_em309_01.xsca");
     if (point->mCharaId == 301001) {
         mUnk12A5_40 = 1;
-        mStatus.mUnkE8.mUnk9C |= 0x10;
+        mStatus.mBaseParam.mFlags |= 0x10;
     }
 
     atn::Csv csv(point->mUserData, strlen(point->mUserData));
@@ -168,17 +168,17 @@ bool Em309Ghoul::Query() {
             }
         }
         mUnk56C = 0.08f;
-        mStatus.mUnk18 |= 0x40;
-        mStatus.mUnk18 |= 0x80;
-        mStatus.mUnk18 |= 0x100;
-        mStatus.mUnk18 |= 0x10000;
-        mStatus.mUnk18 |= 0x1;
-        mStatus.mUnk18 |= 0x10;
-        mStatus.mUnk18 |= 0x4000;
-        mStatus.mUnk18 |= 0x1000000;
-        mStatus.mUnk18 |= 0x2000000;
-        mStatus.mUnk18 |= 0x4;
-        mStatus.mUnk18 |= 0x8000;
+        mStatus.mImmuneCondition |= 0x40;
+        mStatus.mImmuneCondition |= 0x80;
+        mStatus.mImmuneCondition |= 0x100;
+        mStatus.mImmuneCondition |= 0x10000;
+        mStatus.mImmuneCondition |= 0x1;
+        mStatus.mImmuneCondition |= 0x10;
+        mStatus.mImmuneCondition |= 0x4000;
+        mStatus.mImmuneCondition |= 0x1000000;
+        mStatus.mImmuneCondition |= 0x2000000;
+        mStatus.mImmuneCondition |= 0x4;
+        mStatus.mImmuneCondition |= 0x8000;
     }
     return result;
 }
@@ -210,7 +210,7 @@ void Em309Ghoul::LoopExecute() {
                 }
                 if (mDebugDisp != 0) {
                     const db::Skill* skill = db::GetSkill(1610);
-                    atn::DrawHelper::instance_->DrawLineSphere(mPosition, mStatus.mUnkE8.mUnk28 + skill->mEffect.mUnk2C, 0.0f,
+                    atn::DrawHelper::instance_->DrawLineSphere(mPosition, mStatus.mBaseParam.mRange + skill->mEffect.mRange, 0.0f,
                                                                0xFFFF0000);
                 }
                 break;
@@ -231,7 +231,7 @@ void Em309Ghoul::LoopExecute() {
                 }
                 if (mDebugDisp != 0) {
                     const db::Skill* skill = db::GetSkill(1611);
-                    atn::DrawHelper::instance_->DrawLineSphere(mPosition, mStatus.mUnkE8.mUnk28 + skill->mEffect.mUnk2C, 0.0f,
+                    atn::DrawHelper::instance_->DrawLineSphere(mPosition, mStatus.mBaseParam.mRange + skill->mEffect.mRange, 0.0f,
                                                                0xFFFF0000);
                 }
                 break;
@@ -372,7 +372,7 @@ void Em309Ghoul::Damaged(AttackInfo& info, int a) {
         }
         fn_80151448(info);
         DamagedSub(info);
-        if ((mStatus.mUnk0C & 0x20) == 0x20) {
+        if ((mStatus.mCondition & 0x20) == 0x20) {
             return;
         }
         if (mActionMode != 10 && mActionMode != 11 && mActionMode != 12) {
@@ -421,7 +421,7 @@ void Em309Ghoul::DamagedSub(AttackInfo& info) {
         mUnk14F0 = 0;
         mUnk14F4 = 0;
     }
-    if ((mStatus.mUnk0C & 0x20) == 0x20) {
+    if ((mStatus.mCondition & 0x20) == 0x20) {
         if (mActionMode == 12) {
             SetDead();
             mUnk14F0 = 0;
@@ -703,7 +703,7 @@ void Em309Ghoul::fn_802FFFF8() {
     int attack = 0;
     if (mUnk14F8 == 0) {
         if (mUnk14F4 > mWaitTime && pointDistance < 20.0f) {
-            if (targetDistance < 0.7f * db::GetSkill(1610)->mEffect.mUnk44) {
+            if (targetDistance < 0.7f * db::GetSkill(1610)->mEffect.mRadius) {
                 attack = 1;
             } else if (atn::Fabs(targetAngle)) {
                 attack = 3;
@@ -717,8 +717,8 @@ void Em309Ghoul::fn_802FFFF8() {
         } else if (leaderDistance < 50.0f && atn::Fabs(leaderAngle) < atn::math::DegreeToRadian(60.0f)) {
             attack = 2;
         } else if (targetPointDistance < mBaseRadius) {
-            if (targetDistance < 0.7f * db::GetSkill(1610)->mEffect.mUnk44 &&
-                atn::Fabs(targetAngle) < db::GetSkill(1610)->mEffect.mUnk3C) {
+            if (targetDistance < 0.7f * db::GetSkill(1610)->mEffect.mRadius &&
+                atn::Fabs(targetAngle) < db::GetSkill(1610)->mEffect.mAngle) {
                 attack = 1;
             }
         } else if (atn::Fabs(targetAngle) < atn::math::DegreeToRadian(30.0f)) {
@@ -726,8 +726,8 @@ void Em309Ghoul::fn_802FFFF8() {
         }
     } else if (mUnk14F4 > mWaitTime) {
         if (targetPointDistance < mBaseRadius) {
-            if (targetDistance < 0.7f * db::GetSkill(1610)->mEffect.mUnk44 &&
-                atn::Fabs(targetAngle) < db::GetSkill(1610)->mEffect.mUnk3C) {
+            if (targetDistance < 0.7f * db::GetSkill(1610)->mEffect.mRadius &&
+                atn::Fabs(targetAngle) < db::GetSkill(1610)->mEffect.mAngle) {
                 attack = 1;
             }
         } else if (atn::Fabs(targetAngle) < atn::math::DegreeToRadian(30.0f)) {

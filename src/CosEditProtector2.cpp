@@ -50,17 +50,17 @@ inline void CosEditProtector::SetColor(int playerType, CharaTask* chara, int ind
 
 inline void CosEditProtector::ApplyColor(int color, CharaTask* chara, int playerType) {
     int index = fn_80117214(mUnk1BB8);
-    const Inventory::UnkD380& colors = Inventory::instance_->GetUnkD380(playerType);
-    if (index < 0 || color != colors.mUnk00[index]) {
+    const Inventory::UnkD380& colors = Inventory::instance_->GetColors(playerType);
+    if (index < 0 || color != colors.mColorNos[index]) {
         SetColor(playerType, chara, index, color, -1, 0);
     }
 }
 
 inline void CosEditProtector::SetEffect(int playerType, CharaTask* chara, unsigned char effect) {
     if (chara != 0) {
-        chara->mStatus.mUnk231 = effect;
+        chara->mStatus.mArmorEffect = effect;
     }
-    Inventory::instance_->mStatus[playerType].mUnk231 = effect;
+    Inventory::instance_->mStatus[playerType].mArmorEffect = effect;
 }
 
 // 0x801D54C0
@@ -221,7 +221,7 @@ void CosEditProtector::fn_801D5AB0() {
             } else {
                 PlaySystemSe(11);
             }
-        } else if (Inventory::instance_->mUnkD540[mUnk1BA4].mUnk00[0] < 0) {
+        } else if (Inventory::instance_->mSavedColors[mUnk1BA4].mColorNos[0] < 0) {
             MenuCommonTask::GetInstance()->OpenMessage(GetMenuText(1, 263));
             PlaySystemSe(11);
         } else {
@@ -270,10 +270,10 @@ void CosEditProtector::fn_801D5F04() {
         mUnk1B90 = 0;
         if (lbl_8087F580->mUnk68 == 0) {
             int playerType = db::GetPlayerTypeFromCharaId(GetEditChara()->mUnk48->mCharaId);
-            const Inventory::UnkD380& colors = Inventory::instance_->mUnkD380[playerType];
-            Inventory::UnkD380& set = Inventory::instance_->mUnkD540[mUnk1BAC];
+            const Inventory::UnkD380& colors = Inventory::instance_->mColors[playerType];
+            Inventory::UnkD380& set = Inventory::instance_->mSavedColors[mUnk1BAC];
             for (int i = 0; i < 8; i++) {
-                set.mUnk00[i] = colors.mUnk00[i];
+                set.mColorNos[i] = colors.mColorNos[i];
             }
             lbl_8087F580->OpenMessage(lbl_8087F1E4->GetText(280));
             fn_801D6F84();
@@ -371,7 +371,7 @@ void CosEditProtector::fn_801D6560() {
             db::CostumeEditInfo* info = fn_801CE7E8(category);
             CostumeEditParam* param = fn_801CE87C(category);
             Protector* protector = GetEditChara()->mUnk48->GetUnk680(category);
-            db::OptionList* list = fn_8020DB18(protector->mParam->mUnkA8, category);
+            db::OptionList* list = fn_8020DB18(protector->mParam->mType, category);
             if (param != 0 && list != 0) {
                 db::OptionName& option = list->mOptions[no];
                 for (unsigned int i = 0; i < 3; i++) {
@@ -502,7 +502,7 @@ void CosEditProtector::fn_801D6AB0() {
         Protector* protector = fn_801CE648(category);
         if (protector->mHidden == 0) {
             db::CostumeEditInfo* info = fn_801CE7E8(category);
-            db::OptionList* list = fn_8020DB18(protector->mParam->mUnkA8, category);
+            db::OptionList* list = fn_8020DB18(protector->mParam->mType, category);
             for (int j = 0; j < list->mNum; j++) {
                 db::OptionName& option = list->mOptions[j];
                 if (option.mFree != 0) {
@@ -571,7 +571,7 @@ void CosEditProtector::fn_801D6C1C(int index) {
             Protector* protector = fn_801CE648(category);
             CostumeEditParam* param = fn_801CE87C(category);
             db::CostumeEditInfo* info = fn_801CE7E8(category);
-            db::OptionList* options = fn_8020DB18(protector->mParam->mUnkA8, category);
+            db::OptionList* options = fn_8020DB18(protector->mParam->mType, category);
             int optionNo = mUnk137C[page][no].mUnk04;
             const db::OptionName* opt = &options->mOptions[optionNo];
             task->SetVariableString("item01", opt->mName.c_str());
@@ -713,13 +713,13 @@ void CosEditProtector::fn_801D7560(int playerType, CharaStatus* status, LayoutPa
     if (part == 0 || anime == 0 || anime->GetModel() == 0) {
         return;
     }
-    fn_801D77A0(&Inventory::instance_->mUnkD380[playerType], mUnkB94, part, anime, -1);
+    fn_801D77A0(&Inventory::instance_->mColors[playerType], mUnkB94, part, anime, -1);
     mUnkB94[8]->SetVisible(0);
 
     char name[0x40];
     sprintf(name, "palette%02d", 8);
     atn::D2A_Task* task = anime->GetModel();
-    int effect = status->mUnk231 - 1;
+    int effect = status->mArmorEffect - 1;
     atn::D3AnimeInstance* icon = effect >= 0 ? mUnk12F8[effect] : 0;
     if (icon != 0 && icon->GetModel() != 0) {
         icon->SetVisible(1);
@@ -749,7 +749,7 @@ void CosEditProtector::SetColorIcons(Inventory::UnkD380* colors, atn::D3AnimeIns
     atn::Vector4 uv(1.0f, 1.0f, 1.0f, 1.0f);
     if (playerType >= 0) {
         const db::CharaIdTable* chara = fn_802091E8(playerType);
-        int face = chara != 0 ? chara->mUnk2C : 0;
+        int face = chara != 0 ? chara->mFaceNo : 0;
         if (face > 0) {
             int x = (face - 1) % 4;
             int y = (face - 1) / 4;
@@ -766,7 +766,7 @@ void CosEditProtector::SetColorIcons(Inventory::UnkD380* colors, atn::D3AnimeIns
         sprintf(name, "palette%02d", i);
         atn::D2ARect rect = anime->GetModel()->GetRect(name);
         icon->GetModel()->SetVariableRect("base_pos", rect);
-        const db::ColorPalette* color = fn_8020BCEC(colors->mUnk00[fn_80117214(i)]);
+        const db::ColorPalette* color = fn_8020BCEC(colors->mColorNos[fn_80117214(i)]);
         if (color != 0) {
             icon->GetModel()->SetVariableFloat("unlock", 1.0f);
             icon->GetModel()->SetVariableColor("paletteColor", 255.0f * (0.25f * color->mColor.r),

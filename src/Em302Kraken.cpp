@@ -198,7 +198,7 @@ Em302Kraken::Em302Kraken(atn::Task* parent, const gs::NpcSetPoint* point)
       mUnk169C(0),
       mDebugDisp(0) {
     mUnk12A5_40 = 1;
-    mStatus.mUnkE8.mUnk9C |= 0x210;
+    mStatus.mBaseParam.mFlags |= 0x210;
     Event::String path("database/chara/special/");
     Event::String name("db_em302_00_00.csv");
     atn::Csv csv(point->mUserData, strlen(point->mUserData));
@@ -351,10 +351,10 @@ bool Em302Kraken::Query() {
                     }
                 } while (csv.NextLine());
             }
-            mStatus.mUnk18 |= 0x1C0;
-            mStatus.mUnk18 |= 0x10000;
-            mStatus.mUnk18 |= 0xC21D;
-            mStatus.mUnk18 |= 0x3800000;
+            mStatus.mImmuneCondition |= 0x1C0;
+            mStatus.mImmuneCondition |= 0x10000;
+            mStatus.mImmuneCondition |= 0xC21D;
+            mStatus.mImmuneCondition |= 0x3800000;
             for (unsigned int i = 0; i < mFootChara.size(); i++) {
                 mFootChara[i]->fn_802E2468(this);
             }
@@ -834,7 +834,7 @@ void Em302Kraken::fn_802DB2D0() {
         }
     }
     if (mUnk14C4 > 60) {
-        fn_802DD1B4(3.0f * (1.0f - mStatus.mHP / mStatus.mUnkE8.mUnk84));
+        fn_802DD1B4(3.0f * (1.0f - mStatus.mHP / mStatus.mBaseParam.mMaxHP));
         int count = 1;
         switch (mUnk14DC) {
         case 2:
@@ -1105,7 +1105,7 @@ const KrakenFootOrder* Em302Kraken::fn_802DC8B0() {
         }
     }
     int max;
-    float rate = mStatus.mHP / mStatus.mUnkE8.mUnk84;
+    float rate = mStatus.mHP / mStatus.mBaseParam.mMaxHP;
     if (rate < 0.5f) {
         max = 8;
     } else if (rate < 0.8f) {
@@ -1131,8 +1131,8 @@ void Em302Kraken::fn_802DCA34(int type, int count) {
     std::vector<PlayerTask*> players;
     players.clear();
     for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
-        if ((player->mStatus.mUnk0C & 1) != 1 && (player->mStatus.mUnk0C & 0x40) != 0x40 &&
-            (player->mStatus.mUnk0C & 0x100) != 0x100 && (player->mStatus.mUnk0C & 0x20) != 0x20) {
+        if ((player->mStatus.mCondition & 1) != 1 && (player->mStatus.mCondition & 0x40) != 0x40 &&
+            (player->mStatus.mCondition & 0x100) != 0x100 && (player->mStatus.mCondition & 0x20) != 0x20) {
             players.push_back(player);
         }
     }

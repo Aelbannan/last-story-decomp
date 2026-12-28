@@ -19,29 +19,29 @@ void BattleEffSeFiles::fn_800EF3EC() {
     }
     mLoaded = 1;
 
-    const char* name04 = mData->mUnk004;
+    const char* name04 = mData->mApplyEfp;
     if (strcmp(name04, "") != 0) {
         mApplyEfp.LoadRequest(name04);
     }
-    const char* name10 = mData->mUnk024;
+    const char* name10 = mData->mLoopEfp;
     if (strcmp(name10, "") != 0) {
         mLoopEfp.LoadRequest(name10);
     }
-    const char* name1C = mData->mUnk044;
+    const char* name1C = mData->mBulletEff;
     if (strcmp(name1C, "") != 0) {
         mBulletEff.LoadRequest(name1C);
     }
-    const char* name28 = mData->mUnk064;
+    const char* name28 = mData->mExplodeEfp;
     if (strcmp(name28, "") != 0) {
         mExplodeEfp.LoadRequest(name28);
     }
-    const char* name34 = mData->mUnk0E4;
+    const char* name34 = mData->mCamera0;
     if (strcmp(name34, "") != 0) {
         char path[256];
         sprintf(path, "/camera/battle/%s.xsca", name34);
         mUnk34.VFunc01(path);
     }
-    const char* name3C = mData->mUnk104;
+    const char* name3C = mData->mCamera1;
     if (strcmp(name3C, "") != 0) {
         char path[256];
         sprintf(path, "/camera/battle/%s.xsca", name3C);
@@ -62,7 +62,7 @@ void fn_800EF588(int mapType, int mapId) {
     for (unsigned int i = 0; i < sUnk8087F034; i++) {
         BattleEffSeFiles& file = sUnk8087F030[i];
         file.mData = fn_80207C08(i);
-        if (sUnk8087D968 == 1 && file.mData->mUnk124 == 0) {
+        if (sUnk8087D968 == 1 && file.mData->mUsedInTown == 0) {
             continue;
         }
         if (sUnk8087D968 == 2 && sUnk8087F038 < 255 && !fn_80207C34(file.mData, sUnk8087F038)) {
@@ -102,7 +102,7 @@ void fn_800EFA18(int mapType, int mapId) {
     for (unsigned int i = 0; i < sUnk8087F034; i++) {
         BattleEffSeFiles& file = sUnk8087F030[i];
         if (sUnk8087D968 == 1) {
-            if (file.mData->mUnk124 == 0) {
+            if (file.mData->mUsedInTown == 0) {
                 file.Release();
             }
         } else if (sUnk8087F038 < 255 && !fn_80207C34(file.mData, sUnk8087F038)) {
@@ -157,7 +157,7 @@ const atn::EfpFile* BattleEffSe::GetExplodeEfp(int id) {
 const char* fn_800EFE3C(int id) {
     BattleEffSeFiles* file = fn_800EFB78(id);
     if (file != 0) {
-        return file->mData->mUnk084;
+        return file->mData->mApplySe;
     }
     return 0;
 }
@@ -165,7 +165,7 @@ const char* fn_800EFE3C(int id) {
 const char* fn_800EFEA0(int id) {
     BattleEffSeFiles* file = fn_800EFB78(id);
     if (file != 0) {
-        return file->mData->mUnk0A4;
+        return file->mData->mLoopSe;
     }
     return 0;
 }
@@ -173,7 +173,7 @@ const char* fn_800EFEA0(int id) {
 const char* fn_800EFF04(int id) {
     BattleEffSeFiles* file = fn_800EFB78(id);
     if (file != 0) {
-        return file->mData->mUnk0C4;
+        return file->mData->mBulletSe;
     }
     return 0;
 }

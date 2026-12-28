@@ -106,12 +106,12 @@ inline bool Em203GreaterDaemonRedMp::IsChargeEnd() {
     if (mUnk15F8 == 0) {
         return true;
     }
-    if (mUnk15FC > mUnk15F8->mUnkC0) {
+    if (mUnk15FC > mUnk15F8->mCastTime) {
         return true;
     }
     mUnk15FC++;
     mUnkFB8 = mUnk15FC;
-    mUnkFBC = mUnk15F8->mUnkC0;
+    mUnkFBC = mUnk15F8->mCastTime;
     return false;
 }
 
@@ -150,11 +150,11 @@ Em203GreaterDaemonRedMp::Em203GreaterDaemonRedMp(atn::Task* parent, const gs::Np
 bool Em203GreaterDaemonRedMp::Query() {
     if (!IsLoading() && !mUnk167C.IsLoading() && !mUnk1668.IsLoading()) {
         fn_80288E30(1.0f);
-        mStatus.mUnk18 |= 0x10000;
-        mStatus.mUnk18 |= 0x2C9;
-        mStatus.mUnk18 |= 0x3800000;
-        mStatus.mUnk18 |= 0x8410;
-        mStatus.mUnk18 |= 0x80004;
+        mStatus.mImmuneCondition |= 0x10000;
+        mStatus.mImmuneCondition |= 0x2C9;
+        mStatus.mImmuneCondition |= 0x3800000;
+        mStatus.mImmuneCondition |= 0x8410;
+        mStatus.mImmuneCondition |= 0x80004;
         GameScene* scene = GameTask::Order() != 0 ? GameTask::Order()->GetScene() : 0;
         const gs::WarpPoint* center = 0;
         if (mUnk167C.GetBuffer() != 0 && scene != 0) {
@@ -422,11 +422,11 @@ int Em203GreaterDaemonRedMp::vfunc65(AttackInfo& info) {
 
 void Em203GreaterDaemonRedMp::DamagedSub(AttackInfo& info) {
     if (!mUnk12A7_04) {
-        if ((mStatus.mUnk0C & 0x20) == 0x20) {
+        if ((mStatus.mCondition & 0x20) == 0x20) {
             if (mUnk1674 == 0) {
                 StartDeath();
             }
-        } else if (mStatus.mHP < mStatus.mUnkE8.mUnk84 * mStunHPRate[mUnk1614]) {
+        } else if (mStatus.mHP < mStatus.mBaseParam.mMaxHP * mStunHPRate[mUnk1614]) {
             mUnk1614 = mUnk1614 + 1 < (int)mStunHPRate.size() - 1 ? mUnk1614 + 1 : (int)mStunHPRate.size() - 1;
         }
     }
@@ -615,7 +615,7 @@ void Em203GreaterDaemonRedMp::fn_8029F148(int force) {
     float limit = mActionMode == 16 ? 0.0f : 0.5f;
     atn::Vector3 front(GetFront());
     if (direction.Dot(front) > limit) {
-        if (length <= 40.0f + mClawID->mEffect.mUnk2C) {
+        if (length <= 40.0f + mClawID->mEffect.mRange) {
             if (force == 0 || mUnk14DC > mGrandAttackTime) {
                 if (mUnk1630 >= 3) {
                     fn_802A2F48();
@@ -697,7 +697,7 @@ void Em203GreaterDaemonRedMp::fn_8029F738() {
                 }
                 atn::Vector3 direction(target - position);
                 direction.GetNormalize();
-                mStatus.mUnkE8.mUnk2C = 7.0f;
+                mStatus.mBaseParam.mSpread = 7.0f;
                 mUnk12CC = 0.0f;
                 BattleTask::instance_->Throw(this, mUnk15F8, position, direction, 0, 0, 0, 0.0f, 1.0f);
             } else if (mUnk15F8 == mDamageCircleID) {
@@ -1276,7 +1276,7 @@ void Em203GreaterDaemonRedMp::fn_802A3D80(int leaderOnly) {
         param.mUnk18 = 10.0f;
         param.mUnk04 = 0.3f;
         param.mUnk0C = mBulletSpeed;
-        param.mUnk14 = mLaserID->mEffect.mUnk48;
+        param.mUnk14 = mLaserID->mEffect.mDuration;
         param.mUnk10 = atn::math::DegreeToRadian(mLimitAngle);
         BattleTask::Order()->Throw(this, mLaserID, position, direction, &param, 0x104, 0, 0.0f, 1.0f);
     }

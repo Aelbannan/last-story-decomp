@@ -29,53 +29,53 @@ void SkillBase::fn_80219F84(atn::Csv& csv, int version, char* buffer, wchar_t* t
     csv.GetNextCell();
     mType = atoi(csv.GetNextCell());
     mUnk10 = atoi(csv.GetNextCell());
-    mUnk03 = atoi(csv.GetNextCell());
+    mConditionRate = atoi(csv.GetNextCell());
     mUnk02 = atoi(csv.GetNextCell());
-    mEffect.mUnk00 = atoi(csv.GetNextCell());
-    mEffect.mUnk04 = atoi(csv.GetNextCell());
-    mEffect.mUnk08 = atoi(csv.GetNextCell());
-    mEffect.mUnk0C = atoi(csv.GetNextCell());
-    mEffect.mUnk14 = atn::atof(csv.GetNextCell());
-    mEffect.mUnk18 = atn::atof(csv.GetNextCell());
-    mEffect.mUnk1C = atn::atof(csv.GetNextCell());
-    mEffect.mUnk20 = atn::atof(csv.GetNextCell());
-    mEffect.mUnk24 = atn::atof(csv.GetNextCell());
-    mEffect.mUnk28 = atoi(csv.GetNextCell());
-    mEffect.mUnk2C = atn::atof(csv.GetNextCell());
-    mEffect.mUnk30 = atn::atof(csv.GetNextCell());
-    mEffect.mUnk34 = atoi(csv.GetNextCell());
-    mEffect.mUnk38 = atn::atof(csv.GetNextCell());
-    mEffect.mUnk3C = atn::math::DegreeToRadian(atn::atof(csv.GetNextCell()));
-    mEffect.mUnk40 = atn::atof(csv.GetNextCell());
-    mEffect.mUnk44 = atn::atof(csv.GetNextCell());
-    mEffect.mUnk48 = atoi(csv.GetNextCell());
-    mEffect.mUnk50 = atoi(csv.GetNextCell());
-    mEffect.mUnk54 = atoi(csv.GetNextCell());
-    mEffect.mUnk58 = atoi(csv.GetNextCell());
+    mEffect.mDamage = atoi(csv.GetNextCell());
+    mEffect.mDamageRand = atoi(csv.GetNextCell());
+    mEffect.mMagicDamage = atoi(csv.GetNextCell());
+    mEffect.mMagicDamageRand = atoi(csv.GetNextCell());
+    mEffect.mAtkRate = atn::atof(csv.GetNextCell());
+    mEffect.mMAtkRate = atn::atof(csv.GetNextCell());
+    mEffect.mDefRate = atn::atof(csv.GetNextCell());
+    mEffect.mMDefRate = atn::atof(csv.GetNextCell());
+    mEffect.mDamageRate = atn::atof(csv.GetNextCell());
+    mEffect.mPower = atoi(csv.GetNextCell());
+    mEffect.mRange = atn::atof(csv.GetNextCell());
+    mEffect.mDistance = atn::atof(csv.GetNextCell());
+    mEffect.mBulletNum = atoi(csv.GetNextCell());
+    mEffect.mBulletSpeed = atn::atof(csv.GetNextCell());
+    mEffect.mAngle = atn::math::DegreeToRadian(atn::atof(csv.GetNextCell()));
+    mEffect.mWidth = atn::atof(csv.GetNextCell());
+    mEffect.mRadius = atn::atof(csv.GetNextCell());
+    mEffect.mDuration = atoi(csv.GetNextCell());
+    mEffect.mTargetType = atoi(csv.GetNextCell());
+    mEffect.mInterval = atoi(csv.GetNextCell());
+    mEffect.mSubSkillId = atoi(csv.GetNextCell());
 
     std::string cell;
     cell = csv.GetNextCell();
     Tokenizer tokens(cell, boost::char_separator<char>(":"));
     int count = 0;
-    memset(mUnk74, 0, sizeof(mUnk74));
+    memset(mAttributes, 0, sizeof(mAttributes));
     for (Tokenizer::iterator it = tokens.begin(); it != tokens.end() && count < 7; it++) {
-        mUnk74[count] = atn::atof(it->c_str());
+        mAttributes[count] = atn::atof(it->c_str());
         count++;
     }
 
     cell = csv.GetNextCell();
-    mCondition.mUnk00 = atoi(cell.c_str());
+    mCondition.mFlags = atoi(cell.c_str());
     const char* value = strchr(cell.c_str(), ':');
     if (value != 0) {
-        mCondition.mUnk04 = atoi(value + 1);
+        mCondition.mTime = atoi(value + 1);
     }
 
-    memset(mUnk98, 0, sizeof(mUnk98));
+    memset(mParamRates, 0, sizeof(mParamRates));
     cell = csv.GetNextCell();
     tokens.assign(cell, boost::char_separator<char>(":"));
     count = 0;
     for (Tokenizer::iterator it = tokens.begin(); it != tokens.end() && count < 4; it++) {
-        mUnk98[count] = atoi(it->c_str());
+        mParamRates[count] = atoi(it->c_str());
         count++;
     }
 
@@ -85,12 +85,12 @@ void SkillBase::fn_80219F84(atn::Csv& csv, int version, char* buffer, wchar_t* t
     for (Tokenizer::iterator it = tokens.begin(); it != tokens.end(); it++) {
     }
 
-    mUnkA8 = atoi(csv.GetNextCell());
+    mHate = atoi(csv.GetNextCell());
     csv.GetNextCell();
     csv.GetNextCell();
     csv.GetNextCell();
-    mUnkAC = atoi(csv.GetNextCell());
-    mUnkB0 = atoi(csv.GetNextCell());
+    mFlags = atoi(csv.GetNextCell());
+    mEffectId = atoi(csv.GetNextCell());
     mEffect.mUnk10 = atoi(csv.GetNextCell());
 }
 
@@ -98,42 +98,42 @@ SkillBase::SkillBase() {
     mKind = 2;
     mType = 12;
     mUnk02 = 10;
-    mUnk03 = 100;
+    mConditionRate = 100;
     mId = 0;
     mUnk10 = 0;
-    mUnkA8 = 0;
-    mUnkAC = 0;
-    mUnkB0 = 0;
-    mDoping.mUnk00 = 0;
-    mDoping.mUnk04 = 0.0f;
-    mEffect.mUnk00 = 0;
-    mEffect.mUnk04 = 0;
-    mEffect.mUnk08 = 0;
-    mEffect.mUnk0C = 0;
+    mHate = 0;
+    mFlags = 0;
+    mEffectId = 0;
+    mDoping.mKind = 0;
+    mDoping.mValue = 0.0f;
+    mEffect.mDamage = 0;
+    mEffect.mDamageRand = 0;
+    mEffect.mMagicDamage = 0;
+    mEffect.mMagicDamageRand = 0;
     mEffect.mUnk10 = 0;
-    mEffect.mUnk14 = 1.0f;
-    mEffect.mUnk18 = 1.0f;
-    mEffect.mUnk1C = 1.0f;
-    mEffect.mUnk20 = 1.0f;
-    mEffect.mUnk24 = 1.0f;
-    mEffect.mUnk28 = 0;
-    mEffect.mUnk2C = 1.0f;
-    mEffect.mUnk30 = 0.0f;
-    mEffect.mUnk34 = 0;
-    mEffect.mUnk38 = 1.0f;
-    mEffect.mUnk3C = 1.5707964f;
-    mEffect.mUnk40 = 0.0f;
-    mEffect.mUnk44 = 30.0f;
-    mEffect.mUnk48 = 100;
-    mEffect.mUnk4C = 0;
-    mEffect.mUnk50 = 6;
-    mEffect.mUnk54 = 0;
-    mEffect.mUnk58 = 0;
+    mEffect.mAtkRate = 1.0f;
+    mEffect.mMAtkRate = 1.0f;
+    mEffect.mDefRate = 1.0f;
+    mEffect.mMDefRate = 1.0f;
+    mEffect.mDamageRate = 1.0f;
+    mEffect.mPower = 0;
+    mEffect.mRange = 1.0f;
+    mEffect.mDistance = 0.0f;
+    mEffect.mBulletNum = 0;
+    mEffect.mBulletSpeed = 1.0f;
+    mEffect.mAngle = 1.5707964f;
+    mEffect.mWidth = 0.0f;
+    mEffect.mRadius = 30.0f;
+    mEffect.mDuration = 100;
+    mEffect.mExplodeDelay = 0;
+    mEffect.mTargetType = 6;
+    mEffect.mInterval = 0;
+    mEffect.mSubSkillId = 0;
     mEffect.mUnk5C = 0;
-    memset(mUnk74, 0, sizeof(mUnk74));
-    mCondition.mUnk00 = 0;
-    mCondition.mUnk04 = 0;
-    memset(mUnk98, 0, sizeof(mUnk98));
+    memset(mAttributes, 0, sizeof(mAttributes));
+    mCondition.mFlags = 0;
+    mCondition.mTime = 0;
+    memset(mParamRates, 0, sizeof(mParamRates));
     mName = 0;
     mHelp = 0;
 }
@@ -172,5 +172,5 @@ int fn_8021A9CC(const db::SkillBase* skill) {
 }
 
 int fn_8021AA48(const db::SkillBase* skill) {
-    return fn_8021A8D0(skill) && skill != 0 && (skill->mUnkAC & 0x20) == 0x20;
+    return fn_8021A8D0(skill) && skill != 0 && (skill->mFlags & 0x20) == 0x20;
 }

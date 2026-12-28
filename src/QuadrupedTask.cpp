@@ -75,9 +75,9 @@ bool QuadrupedTask::Query() {
         mModel.AddCallbackNode("neck");
         mModel.AddCallbackNode("waist");
         mModel.fn_8031F2A4(boost::bind(&QuadrupedTask::fn_805686F4, this, _1, _2));
-        mStatus.mUnk18 |= 0x1C0;
-        mStatus.mUnk18 |= 0x1C015;
-        mStatus.mUnk18 |= 0x3000000;
+        mStatus.mImmuneCondition |= 0x1C0;
+        mStatus.mImmuneCondition |= 0x1C015;
+        mStatus.mImmuneCondition |= 0x3000000;
         atn::Vector3 range((float)M_PI / 2, (float)M_PI, 0.0f);
         mSightControl.SetUnk24(range);
         return true;
@@ -315,7 +315,7 @@ void QuadrupedTask::fn_80567600() {
             }
         }
     } else if (mCtrlMode == 7) {
-        if (mStatus.GetUnk0C_20()) {
+        if (mStatus.GetCondition_20()) {
             speed = 0.0f;
             rotation = mRotation;
         } else {
@@ -397,7 +397,7 @@ void QuadrupedTask::fn_8056796C(float a, const atn::Vector3& direction, float mo
     if (mUnk570 > 1.0f) {
         velocity *= 2.0f;
     }
-    if (!CharaStatus().mUnkE8.CheckParamFlag(1)) {
+    if (!CharaStatus().mBaseParam.CheckParamFlag(1)) {
         mUnk574.y += step * (-98.1f / (Config::instance_->mUnk030 * Config::instance_->mUnk030));
     }
     velocity += mUnk6B8;
@@ -744,7 +744,7 @@ void QuadrupedTask::fn_8056A040(float* speed, atn::Vector3* rotation) {
             *speed = direction.GetLength();
             float radius = mAIData.mTarget->mUnk5B0;
             *speed -= radius;
-            if (*speed > mStatus.mUnkE8.mUnk28) {
+            if (*speed > mStatus.mBaseParam.mRange) {
                 *rotation = atn::GetRotationFromDirection(direction);
             } else {
                 *speed = 0.0f;

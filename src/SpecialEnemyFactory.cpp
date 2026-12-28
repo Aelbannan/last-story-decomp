@@ -167,7 +167,7 @@ EnemyTask* SpecialEnemyBase::fn_805A5378(atn::Task* parent, const gs::NpcSetPoin
     int charaId = point->mCharaId;
     const db::CharaIdTable* table = db::GetCharaIdTableFromCharaId(charaId);
     if (table != 0) {
-        int type = table->mUnk24;
+        int type = table->mSpecialType;
         EnemyTask* enemy = 0;
         switch (type) {
         case TYPE_NECROMANCER:

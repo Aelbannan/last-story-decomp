@@ -45,9 +45,9 @@ void fn_80207310() {
                 }
                 numbers.push_back(atoi(cell));
             }
-            set.mUnk04.Create(numbers.size(), MEMORY_TAG_1, "");
+            set.mItemIds.Create(numbers.size(), MEMORY_TAG_1, "");
             for (unsigned int i = 0; i < numbers.size(); i++) {
-                set.mUnk04[i] = numbers[i];
+                set.mItemIds[i] = numbers[i];
             }
             index++;
         }

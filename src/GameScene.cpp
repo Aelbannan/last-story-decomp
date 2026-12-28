@@ -211,8 +211,8 @@ GameScene::GameScene(atn::Task* parent, int map, int sub, int point)
         }
     }
     mUnk144 = db::GetMapIdTableFromId(map, sub, point);
-    if (mUnk144 != 0 && !atn::SE::fn_800C3118(mUnk144->mUnk68)) {
-        atn::SE::LoadBank(mUnk144->mUnk68);
+    if (mUnk144 != 0 && !atn::SE::fn_800C3118(mUnk144->mSoundBank)) {
+        atn::SE::LoadBank(mUnk144->mSoundBank);
     }
     if (GameVoice::instance_ != 0 && lbl_8087F610 == 0) {
         if (map == 1) {
@@ -242,7 +242,7 @@ GameScene::~GameScene() {
         const db::MapIDTable* next = db::GetMapIdTableFromId(GameTask::instance_->mNextSceneInfo.mMapType,
                                                          GameTask::instance_->mNextSceneInfo.mMapId,
                                                          GameTask::instance_->mNextSceneInfo.mMapSubId);
-        if (next != 0 && next->mMapType != 1 && strcmp(mUnk144->mUnk68, next->mUnk68) == 0) {
+        if (next != 0 && next->mMapType != 1 && strcmp(mUnk144->mSoundBank, next->mSoundBank) == 0) {
             release = 0;
         }
     }
@@ -446,7 +446,7 @@ CharaTask* GameScene::fn_803C0938(int index) {
         CheckPageMode(mFriendSetPointList[index])) {
         int charaId = mFriendSetPointList[index].mCharaId;
         if (charaId >= 199900 && charaId < 200000) {
-            charaId = db::GetCharaIdFromPlayerType(Inventory::instance_->mUnk64A0[charaId % 100]);
+            charaId = db::GetCharaIdFromPlayerType(Inventory::instance_->mPlayerTypes[charaId % 100]);
         }
         PlayerTask* chara = PlayerTask::SetTask(PlayerManager::instance_, 3, charaId);
         chara->SetTaskPause(1);

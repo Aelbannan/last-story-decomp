@@ -53,7 +53,7 @@ int ControlCaught::VFunc01() {
             mUnk0C--;
         }
     }
-    if ((mOwner->mStatus.mUnk0C & 0x20) == 0x20) {
+    if ((mOwner->mStatus.mCondition & 0x20) == 0x20) {
         return 1;
     }
     if (mUnk0C <= 0 && mUnk19) {
@@ -69,7 +69,7 @@ boost::function<void()> ControlCaught::VFunc02() const {
         return boost::bind(&CharaTask::SetProgramControl, mOwner,
                            new (MEMORY_TAG_0, "", "", 0) ControlRelease(mOwner, mUnk14));
     }
-    if (mOwner != 0 && (mOwner->mStatus.mUnk0C & 0x20) == 0x20) {
+    if (mOwner != 0 && (mOwner->mStatus.mCondition & 0x20) == 0x20) {
         mOwner->SetDead();
         atn::Vector3 direction(0.0f, 0.0f, -0.01f);
         atn::Matrix3x4 matrix = atn::RotMatrix('y', mOwner->mRotation.y);
@@ -81,7 +81,7 @@ boost::function<void()> ControlCaught::VFunc02() const {
 }
 
 ControlRelease::ControlRelease(CharaTask* owner, int motionNo) : ControlBase(owner), mUnk08(0) {
-    mUnk08 = (mOwner->mStatus.mUnk0C >> 5) & 1;
+    mUnk08 = (mOwner->mStatus.mCondition >> 5) & 1;
     if (mUnk08 != 0) {
         if (motionNo < 0) {
             motionNo = 0x2E;

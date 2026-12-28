@@ -12,13 +12,14 @@
 
 // First 0x78 bytes of ArmsParam, EquipParam and CharaParamBase: the constructors 0x80205A78, 0x8020E990
 // and 0x8020A3EC set them in the same way and stop at the same place. The name is descriptive.
-// Record of weapon_param.csv, sizeof 0x130. Parser 0x80204E54, constructor 0x80205A78.
+// Record of weapon_param.csv, sizeof 0x130. Parser 0x80204E54, constructor 0x80205A78. The names of the members are
+// descriptive.
 struct ArmsParam : public ParamCommon {
     ArmsParam()  // 0x80205A78
-        : mCategory(3), mNumber(0), mUnkBC(0), mUnkC0(0), mUnkEC(0), mUnkF0(0), mUnk114(0), mUnk118(0), mUnk11C(0),
-          mUnk120(0), mUnk124(0), mUnk128(0), mUnk12C(0) {
-        mUnk20 = 1;
-        memset(mUnkAC, 0, sizeof(mUnkAC));
+        : mCategory(3), mNumber(0), mUserFlags(0), mUnkC0(0), mSortPriority(0), mIsCrossbow(0), mRare(0), mRank(0), mUnk11C(0),
+          mUnk120(0), mPrice(0), mUnk128(0), mFlags(0) {
+        mShotMax = 1;
+        memset(mSkillIds, 0, sizeof(mSkillIds));
         mName = 0;
         mHelp = 0;
     }
@@ -30,23 +31,23 @@ struct ArmsParam : public ParamCommon {
     int mNumber;              // +0x80, digits of column 1; -1: free entry (0x80212714)
     const wchar_t* mName;     // +0x84, first column of the text file
     const wchar_t* mHelp;     // +0x88, second column of the text file
-    atn::static_string<32, char> mUnk8C;   // +0x8C, file name
-    int mUnkAC[3];            // +0xAC
-    int mUnkB8;               // +0xB8, 1 "DAGGER", 2 "SWORD", 3 "S.SWORD", 4 "G.SWORD", 5 "AXE", 6 "HAMMER", 7 "X-BOLT"
-    unsigned int mUnkBC;      // +0xBC, bit flags of the characters that can use it (0x80206D18)
+    atn::static_string<32, char> mFileName;  // +0x8C, file name
+    int mSkillIds[3];         // +0xAC
+    int mKind;                // +0xB8, 1 "DAGGER", 2 "SWORD", 3 "S.SWORD", 4 "G.SWORD", 5 "AXE", 6 "HAMMER", 7 "X-BOLT"
+    unsigned int mUserFlags;  // +0xBC, bit flags of the characters that can use it (0x80206D18)
     int mUnkC0;               // +0xC0
-    db::wp::SP mUnkC4[2];     // +0xC4
-    int mUnkEC;               // +0xEC
-    int mUnkF0;               // +0xF0
-    atn::static_string<16, char> mUnkF4;  // +0xF4
-    atn::static_string<16, char> mUnk104;  // +0x104
-    int mUnk114;              // +0x114
-    int mUnk118;              // +0x118, index of one of five words
+    db::wp::SP mSPs[2];       // +0xC4
+    int mSortPriority;        // +0xEC
+    int mIsCrossbow;          // +0xF0
+    atn::static_string<16, char> mDropMapFirst;  // +0xF4
+    atn::static_string<16, char> mDropMapLast;  // +0x104
+    int mRare;                // +0x114
+    int mRank;                // +0x118, index of one of five words
     int mUnk11C;              // +0x11C, category of another weapon
     int mUnk120;              // +0x120, number of that weapon
-    int mUnk124;              // +0x124
+    int mPrice;               // +0x124
     int mUnk128;              // +0x128
-    unsigned int mUnk12C;     // +0x12C, bit flags; 0x2: refused by 0x80211648
+    unsigned int mFlags;      // +0x12C, bit flags; 0x2: refused by 0x80211648
 };
 
 namespace db {
@@ -54,20 +55,21 @@ namespace db {
 // Record of /boot/weapon_effect.csv, sizeof 0x20. Loader 0x80206F44. LastWorld_tools.rso has the class name with
 // its namespace.
 struct WeaponEffect {
-    WeaponEffect() : mCategory(-1), mNumber(0), mUnk08(0) {}  // 0x80207250
+    WeaponEffect() : mCategory(-1), mNumber(0), mCondition(0) {}  // 0x80207250
 
-    int mCategory;  // +0x00, 0 "ws", 1 "wg", 2 all others
-    int mNumber;    // +0x04, number of the weapon below 1000
-    int mUnk08;     // +0x08, condition for the effect as in db::wp::SP::mUnk08, column 3
-    int mUnk0C;     // +0x0C, argument of the condition; the loader does not set it
+    int mCategory;   // +0x00, 0 "ws", 1 "wg", 2 all others
+    int mNumber;     // +0x04, number of the weapon below 1000
+    int mCondition;  // +0x08, condition for the effect as in db::wp::SP::mCondition, column 3
+    int mArgument;   // +0x0C, argument of the condition; the loader does not set it
     atn::static_string<16, char> mName;  // +0x10, name of the .efp file, column 4
 };
 
 }  // namespace db
 
-// Record of equip_param.csv, sizeof 0x10C. Parser 0x8020DF88, constructor 0x8020E990.
+// Record of equip_param.csv, sizeof 0x10C. Parser 0x8020DF88, constructor 0x8020E990. The names of the members are
+// descriptive.
 struct EquipParam : public ParamCommon {
-    EquipParam() : mCategory(5), mNumber(0), mUnkBC(0), mUnkE0(0) {  // 0x8020E990
+    EquipParam() : mCategory(5), mNumber(0), mSortPriority(0), mUnkE0(0) {  // 0x8020E990
         memset(mUnkAC, 0, sizeof(mUnkAC));
         mName = 0;
         mHelp = 0;
@@ -79,14 +81,14 @@ struct EquipParam : public ParamCommon {
     int mNumber;              // +0x7C, digits of column 1; -1: free entry (0x80212714)
     const wchar_t* mName;     // +0x80, first column of the text file
     const wchar_t* mHelp;     // +0x84, second column of the text file
-    atn::static_string<32, char> mUnk88;   // +0x88, file name; its tenth letter gives mUnkA8
-    int mUnkA8;               // +0xA8, 0..10; 8..10: db::IsArmorDress
-    int mUnkAC[4];            // +0xAC
-    int mUnkBC;               // +0xBC
-    atn::static_string<16, char> mUnkC0;  // +0xC0
-    atn::static_string<16, char> mUnkD0;  // +0xD0
-    int mUnkE0;               // +0xE0
-    db::wp::SP mUnkE4[2];     // +0xE4
+    atn::static_string<32, char> mFileName;  // +0x88, file name; its tenth letter gives mType
+    int mType;                                   // +0xA8, 0..10; 8..10: db::IsArmorDress
+    int mUnkAC[4];                               // +0xAC
+    int mSortPriority;                           // +0xBC
+    atn::static_string<16, char> mDropMapFirst;  // +0xC0
+    atn::static_string<16, char> mDropMapLast;   // +0xD0
+    int mUnkE0;                                  // +0xE0
+    db::wp::SP mSPs[2];                          // +0xE4
 };
 
 namespace db {

@@ -126,10 +126,10 @@ bool EnemyQuarkStand::Query() {
         mUnk17F4->FreezeTask();
         mUnk17F8->SetTaskPause(0);
         mUnk17F8->FreezeTask();
-        mStatus.mUnk18 |= 0x1C0;
-        mStatus.mUnk18 |= 0x10015;
-        mStatus.mUnk18 |= 0x40C208;
-        mStatus.mUnk18 |= 0x3880400;
+        mStatus.mImmuneCondition |= 0x1C0;
+        mStatus.mImmuneCondition |= 0x10015;
+        mStatus.mImmuneCondition |= 0x40C208;
+        mStatus.mImmuneCondition |= 0x3880400;
         GameScene* scene = GameTask::Order() ? GameTask::Order()->GetScene() : 0;
         if (mUnk180C.GetBuffer() != 0 && scene != 0) {
             atn::Csv csv(mUnk180C.GetBuffer(), mUnk180C.GetSize());
@@ -277,11 +277,11 @@ void EnemyQuarkStand::LoopExecute() {
         mMode = 0;
     }
     if (mMode > 1) {
-        mStatus.SetUnk2FC(1.2f);
+        mStatus.SetTensionRate(1.2f);
     } else if (mMode > 0) {
-        mStatus.SetUnk2FC(0.7f);
+        mStatus.SetTensionRate(0.7f);
     } else {
-        mStatus.SetUnk2FC(0.0f);
+        mStatus.SetTensionRate(0.0f);
     }
     PlayerTask* leader = PlayerManager::Order()->GetLeader();
     if (!mUnk1808 && leader->GetPosition().y >= 25.0f) {
@@ -639,9 +639,9 @@ void EnemyQuarkStand::fn_80348FF4() {
             Bullet* bullet = BattleTask::Order()->fn_801010A0();
             if (bullet != 0) {
                 BulletParam param;
-                param.mUnk00 = BattleTask::Order()->fn_8010B250(mLaserSkill->mEffect.mUnk28, 0);
-                param.mEff = BattleEffSe::GetBulletEff(mLaserSkill->mUnkB0);
-                param.mUnk08 = BattleEffSe::GetExplodeEfp(mLaserSkill->mUnkB0);
+                param.mUnk00 = BattleTask::Order()->fn_8010B250(mLaserSkill->mEffect.mPower, 0);
+                param.mEff = BattleEffSe::GetBulletEff(mLaserSkill->mEffectId);
+                param.mUnk08 = BattleEffSe::GetExplodeEfp(mLaserSkill->mEffectId);
                 param.mSkill = mLaserSkill;
                 param.mUnk10 = 0;
                 param.mUnk14 = 0.0f;
@@ -678,7 +678,7 @@ void EnemyQuarkStand::fn_803494AC() {
             mUnk14B8 = 0;
         }
     } else if (mUnk14B4 == 1) {
-        if (mUnk14B8 >= mSonicSkill->mUnkC0) {
+        if (mUnk14B8 >= mSonicSkill->mCastTime) {
             mUnk14B4++;
             mModel.SetMotion(0, 365, 0.0f, 0, 0, 0.1f, 1);
             atn::EffectManager::instance_->GroupClear(this, 1002, 0);
@@ -1188,7 +1188,7 @@ void EnemyQuarkStand::fn_8034ECE8() {
             PlayerTask* player = PlayerManager::Order()->GetLeader();
             BattleTask::Order()->Explode(player, db::GetSkill(1920), BattleTask::Order()->GetHitId(),
                                                mPosition, mRotation, 0.0f, 0, 30, -1, -1, 1.0f);
-            mManamia->mStatus.mUnk2FC = 1.0f;
+            mManamia->mStatus.mTensionRate = 1.0f;
         }
     } else if (mUnk14B4 == 1) {
         if (camera->mTarget == 0) {
@@ -1504,7 +1504,7 @@ void EnemyQuarkStand::fn_8035223C() {
         BattleTask::Order()->Explode(this, mSonicSkill, mUnk16EC, mUnk16E0 + offset,
                                        atn::Vector3(0.0f, angle, 0.0f), 3.0f, 0, 30, -1, -1, 1.0f);
         if (mDebugDisp) {
-            atn::DrawHelper::instance_->DrawLineSphere(mUnk16E0 + offset, mSonicSkill->mEffect.mUnk44, 1000.0f, 0xFF000000);
+            atn::DrawHelper::instance_->DrawLineSphere(mUnk16E0 + offset, mSonicSkill->mEffect.mRadius, 1000.0f, 0xFF000000);
         }
     }
     if (mUnk16DC >= mUnk1CCC) {

@@ -494,7 +494,7 @@ void FinishCamera::Update() {
             if (model.GetMotionFrame(0) >= model.GetMotionEndFrame(0)) {
                 if (lbl_8087F610) {
                     mUnk3A8->mModel.SetMotion(0, mUnk3A8->mUnk484[0], 0.0f, 1, 0, 0.1f, 1);
-                } else if (mUnk3A8->mParam->mUnk11C == 2) {
+                } else if (mUnk3A8->mParam->mArmsType == 2) {
                     mUnk3A8->mModel.SetMotion(0, 4, 1.0f, 1, 0, 0.1f, 1);
                 } else if (mUnk3A8->mCharaId == 1) {
                     mUnk3A8->mModel.SetMotion(0, 5, 1.0f, 1, 0, 0.1f, 1);

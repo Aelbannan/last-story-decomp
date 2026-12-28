@@ -126,8 +126,8 @@ void Popup::LoopExecute() {
                 continue;
             }
 
-            int atkDiff = (int)(dropWeapon->mUnk00 - curWeapon->mUnk00);
-            int matkDiff = (int)(dropWeapon->mUnk04 - curWeapon->mUnk04);
+            int atkDiff = (int)(dropWeapon->mAtk - curWeapon->mAtk);
+            int matkDiff = (int)(dropWeapon->mMAtk - curWeapon->mMAtk);
 
             if (atkDiff > 0) {
                 task->GetVars().SetVariableString("string0006(1)", L"+");
@@ -201,7 +201,7 @@ void Popup::LoopExecute() {
 
             wchar_t spText[256];
             memset(spText, 0, sizeof(spText));
-            fn_8021C6A4(spText, &dropWeapon->mUnkC4[0]);
+            fn_8021C6A4(spText, &dropWeapon->mSPs[0]);
             task->GetVars().SetVariableString("string0016(1)", spText);
             task->GetVars().SetVariableFloat("type", 0.0f);
             task->MeltTask();

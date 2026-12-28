@@ -28,7 +28,7 @@
 #include "gs/NpcSetPoint.h"
 
 inline int Em308InvertCrab::GetWaitTime() const {
-    return mNeedleSkill != 0 ? mNeedleSkill->mEffect.mUnk54 : 90;
+    return mNeedleSkill != 0 ? mNeedleSkill->mEffect.mInterval : 90;
 }
 
 inline void Em308InvertCrab::ResetAction() {
@@ -67,7 +67,7 @@ inline void Em308InvertCrab::StartKeepDistance(CharaTask* target) {
         mModel.mMotionSets[0].mUnk20 = 1.0f;
         mModel.SetMotionSpeed(0, 1.0f);
         mModel.SetMotion(0, 20, 0.0f, 1, 0, 0.1f, 1);
-        mUnk159C = mTackleSkill != 0 ? mTackleSkill->mEffect.mUnk54 : 60;
+        mUnk159C = mTackleSkill != 0 ? mTackleSkill->mEffect.mInterval : 60;
         mUnk1584 = mUnk1580;
     }
 }
@@ -204,10 +204,10 @@ bool Em308InvertCrab::Query() {
                 }
             } while (csv.NextLine());
         }
-        mStatus.mUnk18 |= 0x1C0;
-        mStatus.mUnk18 |= 0x10000;
-        mStatus.mUnk18 |= 0x4218;
-        mStatus.mUnk18 |= 0x3800000;
+        mStatus.mImmuneCondition |= 0x1C0;
+        mStatus.mImmuneCondition |= 0x10000;
+        mStatus.mImmuneCondition |= 0x4218;
+        mStatus.mImmuneCondition |= 0x3800000;
         mUnk159C += rand() % 60;
         mPointMove.mMovePointType = 2;
         atn::MindowsFolder* folder = mUnk15CC.CreateFolder("em308_ParmCrab");
@@ -525,7 +525,7 @@ void Em308InvertCrab::fn_802F389C() {
         if (lbl_8087EE98->FindSphereHitPosition(0, mPosition, move, 3.0f, 0x80000000, 0, 0)) {
             float range = 30.0f;
             if (mTackleSkill != 0) {
-                range = mTackleSkill->mEffect.mUnk2C;
+                range = mTackleSkill->mEffect.mRange;
             }
             if (distance < range) {
                 SetControlMode(3);
@@ -630,7 +630,7 @@ void Em308InvertCrab::fn_802F469C() {
     rotation = atn::GetRotationFromDirection(diff);
     float range = 30.0f;
     if (mTackleSkill != 0) {
-        range = mTackleSkill->mEffect.mUnk2C;
+        range = mTackleSkill->mEffect.mRange;
     }
     if (mUnk1554 >= mEscapeCount && mBasePoints.size() != 0) {
         fn_802F693C(mUnk1580);
@@ -683,7 +683,7 @@ void Em308InvertCrab::fn_802F4A98() {
     } else {
         float range = 30.0f;
         if (mTackleSkill != 0) {
-            range = mTackleSkill->mEffect.mUnk2C;
+            range = mTackleSkill->mEffect.mRange;
         }
         if (distance >= 0.8f * range && distance <= 1.2f * range) {
             mUnk1590 = 1;

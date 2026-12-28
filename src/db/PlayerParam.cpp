@@ -61,7 +61,7 @@ void fn_80218BD4() {
 
 const PlayerSkillParam* fn_80219074(const CharaTask* chara) {
     int playerType = db::GetPlayerTypeFromCharaId(chara->mCharaId);
-    int level = chara->mStatus.mUnk28.mUnk78;
+    int level = chara->mStatus.mNakedParam.mLv;
     return fn_80219160(playerType, level);
 }
 
@@ -96,7 +96,7 @@ int fn_8021921C(const CharaTask* chara, int index) {
         return 0;
     }
     int playerType = db::GetPlayerTypeFromCharaId(chara->mCharaId);
-    int level = chara->mStatus.mUnk28.mUnk78;
+    int level = chara->mStatus.mNakedParam.mLv;
     return GetPlayerSkillNumber(playerType, level, index);
 }
 
@@ -105,7 +105,7 @@ const db::Skill* GetCharaSkill(const CharaTask* chara, int index) {
         return 0;
     }
     int playerType = db::GetPlayerTypeFromCharaId(chara->mCharaId);
-    int level = chara->mStatus.mUnk28.mUnk78;
+    int level = chara->mStatus.mNakedParam.mLv;
     return db::GetPlayerSkill(playerType, level, index);
 }
 

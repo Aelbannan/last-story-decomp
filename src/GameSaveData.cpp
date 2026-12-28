@@ -311,8 +311,8 @@ void GameSaveData::Unk4F5C::fn_803BA408() {
         mPlayers[i].mId = player->mScriptID;
         mPlayers[i].mPosition = player->mPosition;
         mPlayers[i].mRotation = player->mRotation;
-        mPlayers[i].mUnk02 = player->mAIData.mUnkC0;
-        mPlayers[i].mUnk20 = player->mAIData.mUnkB4;
+        mPlayers[i].mBattleMode = player->mAIData.mUnkC0;
+        mPlayers[i].mAreaID = player->mAIData.mUnkB4;
         mPlayers[i].mArms = player->mUnk674;
         if (player->mCtrlMode == 7 || (player->mCtrlMode == 6 && player->mPrevCtrlMode == 7)) {
             mPlayers[i].mFlags |= FLAG_POINT_MOVE;
@@ -372,8 +372,8 @@ void GameSaveData::Unk4F5C::fn_803BA620() {
 
         player->mPosition = mPlayers[index].mPosition;
         player->mRotation = mPlayers[index].mRotation;
-        player->mAIData.mUnkC0 = mPlayers[index].mUnk02;
-        player->mAIData.mUnkB4 = mPlayers[index].mUnk20;
+        player->mAIData.mUnkC0 = mPlayers[index].mBattleMode;
+        player->mAIData.mUnkB4 = mPlayers[index].mAreaID;
         player->mActionMode = 0;
         if ((mPlayers[index].mFlags & FLAG_DEAD) == FLAG_DEAD) {
             player->SetDead();
@@ -414,7 +414,7 @@ void GameSaveData::Unk4F5C::fn_803BA620() {
     }
 }
 
-GameSaveData::Unk539C::Unk539C() : mUnkFC0(0) {}
+GameSaveData::Unk539C::Unk539C() : mSavedMembers(0) {}
 
 // 0x803BAAE0
 void GameSaveData::Unk539C::fn_803BAAE0() {
@@ -422,10 +422,10 @@ void GameSaveData::Unk539C::fn_803BAAE0() {
         PlayerTask* player = PlayerManager::instance_->GetPlayerByType(i);
         if (player != 0) {
             mStatus[i] = player->mStatus;
-            mUnkFC0 |= 1 << i;
+            mSavedMembers |= 1 << i;
         } else {
             mStatus[i] = Inventory::instance_->GetStatus(i);
-            mUnkFC0 |= 1 << i;
+            mSavedMembers |= 1 << i;
         }
     }
 }
@@ -446,14 +446,14 @@ void GameSaveData::Unk539C::fn_803BAD6C() {
     }
     for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
         int no = GetMemberNo(player->mCharaId);
-        if (0 <= no && no < Inventory::PARTY_MAX && (mUnkFC0 & (1 << no)) == 1 << no) {
+        if (0 <= no && no < Inventory::PARTY_MAX && (mSavedMembers & (1 << no)) == 1 << no) {
             player->mStatus.fn_8052C668(mStatus[no]);
             player->mStatus.SetOwner(player);
             player->mStatus.fn_80133B30(0);
             player->mStatus.CalcNakedParam();
             player->mStatus.CalcBaseParam();
             player->mStatus.ResetHpMp();
-            player->mStatus.mUnk224 = player->mStatus.mUnkE8.mUnk98;
+            player->mStatus.mLife = player->mStatus.mBaseParam.mMaxLife;
         }
     }
 }
@@ -464,8 +464,8 @@ bool GameSaveData::Unk539C::fn_803BAE54(MP::EquipData& data, int charaId, int sl
         int no = db::GetPlayerTypeFromCharaId(charaId);
         if (0 <= no && no < Inventory::PARTY_MAX) {
             const CharaStatusBase& status = mStatus[no];
-            data.mBase.mUnk04_4000 = (status.mUnk230 & (1 << slot)) == 1 << slot;
-            data.mBase.mUnk04_3FC0 = status.mUnk231;
+            data.mBase.mUnk04_4000 = (status.mHiddenArmor & (1 << slot)) == 1 << slot;
+            data.mBase.mUnk04_3FC0 = status.mArmorEffect;
             return true;
         }
     }
@@ -497,8 +497,8 @@ void GameSaveData::Unk6360::fn_803BAEF8() {
             data->mFlags |= FLAG_UNK40;
         }
         data->mId = enemy->mScriptID;
-        data->mUnk02 = enemy->mAIData.mUnkC0;
-        data->mUnk08 = enemy->mAIData.mUnkB4;
+        data->mBattleMode = enemy->mAIData.mUnkC0;
+        data->mAreaID = enemy->mAIData.mUnkB4;
         data->mArms = enemy->mUnk674;
         data++;
     }
@@ -509,8 +509,8 @@ void GameSaveData::Unk6360::fn_803BB0E0() {
     Enemy* data = mEnemies;
     for (EnemyTask* enemy = EnemyManager::instance_->GetCharaTop(); enemy != 0; enemy = enemy->GetNext()) {
         if ((data->mFlags & FLAG_VALID) == FLAG_VALID) {
-            enemy->mAIData.mUnkC0 = data->mUnk02;
-            enemy->mAIData.mUnkB4 = data->mUnk08;
+            enemy->mAIData.mUnkC0 = data->mBattleMode;
+            enemy->mAIData.mUnkB4 = data->mAreaID;
             if ((data->mFlags & FLAG_DEAD) == FLAG_DEAD) {
                 enemy->mStatus.fn_8012DD70();
                 enemy->Deactivate();
@@ -602,22 +602,22 @@ void GameSaveData::Unk9E60::fn_803BB584() {
         }
     }
     for (int i = 0; i < 16; i++) {
-        mUnk0004[i] = inventory->GetUnkD540(i);
+        mSavedColors[i] = inventory->GetSavedColors(i);
     }
     for (int i = 0; i < Inventory::PARTY_MAX; i++) {
-        mUnk1004[i] = inventory->mUnkD380[i];
+        mColors[i] = inventory->mColors[i];
     }
     for (int i = 0; i < 28; i++) {
-        mUnk11C4[i] = inventory->GetUnk8450(i);
+        mCostumeEditParams[i] = inventory->GetCostumeEditParams(i);
     }
     for (int i = 0; i < Inventory::PARTY_MAX; i++) {
         mEquipment[i] = inventory->GetEquipment(i);
     }
     for (int i = 0; i < 0x100; i++) {
-        mUnk92B4[i] = inventory->fn_8044D530(i) - 100000;
+        mOverflowItems[i] = inventory->fn_8044D530(i) - 100000;
     }
     for (int i = 0; i < UNK94B4_NUM; i++) {
-        mUnk94B4[i] = inventory->mUnk64A0[i];
+        mPlayerTypes[i] = inventory->mPlayerTypes[i];
     }
     if (GameTask::instance_ != 0) {
         mUnk94C8 = GameTask::instance_->GetUnk5744();
@@ -688,16 +688,16 @@ void GameSaveData::Unk9E60::fn_803BC2D4() {
 
     if (GameLoadTask::saveDataVersion_ >= 3) {
         for (int i = 0; i < 16; i++) {
-            inventory->GetUnkD540(i) = mUnk0004[i];
+            inventory->GetSavedColors(i) = mSavedColors[i];
         }
         for (int i = 0; i < Inventory::PARTY_MAX; i++) {
-            inventory->mUnkD380[i] = mUnk1004[i];
+            inventory->mColors[i] = mColors[i];
         }
         for (int i = 0; i < 28; i++) {
-            inventory->GetUnk8450(i) = mUnk11C4[i];
+            inventory->GetCostumeEditParams(i) = mCostumeEditParams[i];
         }
         for (int i = 0; i < 28; i++) {
-            inventory->GetUnk8450(i) = mUnk11C4[i];
+            inventory->GetCostumeEditParams(i) = mCostumeEditParams[i];
         }
     }
 
@@ -724,10 +724,10 @@ void GameSaveData::Unk9E60::fn_803BC2D4() {
 
     inventory->fn_8044D4F0();
     for (int i = 0; i < 0x100; i++) {
-        inventory->fn_8044D404(mUnk92B4[i] + 100000);
+        inventory->fn_8044D404(mOverflowItems[i] + 100000);
     }
     for (int i = 0; i < UNK94B4_NUM; i++) {
-        inventory->mUnk64A0[i] = mUnk94B4[i];
+        inventory->mPlayerTypes[i] = mPlayerTypes[i];
     }
     if (GameTask::instance_ != 0) {
         GameTask::instance_->mUnk5744 = mUnk94C8;
@@ -743,8 +743,8 @@ bool GameSaveData::Unk9E60::fn_803BD0FC(MP::EquipData& data, int charaId, int sl
         data.mBase.mNumber = equipment.mArmor[slot].mNumber;
         data.mBase.mUnk04_8000 = 0;
         if (equipment.mArmor[slot].mUnk04 >= 0) {
-            data.mBase.mOptions = mUnk11C4[equipment.mArmor[slot].mUnk04].mParam.mOptions;
-            data.mBase.mUnk0C = mUnk1004[no];
+            data.mBase.mOptions = mCostumeEditParams[equipment.mArmor[slot].mUnk04].mParam.mOptions;
+            data.mBase.mUnk0C = mColors[no];
             data.mBase.mUnk04_8000 = 1;
         }
         return true;
@@ -837,7 +837,7 @@ void GameSaveData::Unk9E60::fn_803BD6C0(int type) {
         mEquipment[2].mWeapon[0].mNumber = 504;
         for (int i = 0; i < ITEM_MAX; i++) {
             const db::Item* item = db::GetItemByIndex(i);
-            if (item != 0 && item->mUnkBC == 0 && item->mId != 450 && item->mId != 451 && item->mId != 330 &&
+            if (item != 0 && item->mItemType == 0 && item->mId != 450 && item->mId != 451 && item->mId != 330 &&
                 item->mId != 413) {
                 if (i < OLD_ITEM_MAX + OLD_ITEM2_MAX) {
                     mItems[i].mNum = 0;
@@ -855,10 +855,10 @@ void GameSaveData::Unk133A8::fn_803BD79C() {
         Config::PlayerConfig player = Config::instance_->GetPlayerConfig();
         player.mAlwaysBirdview = (mFlags & FLAG_ALWAYS_BIRDVIEW) == FLAG_ALWAYS_BIRDVIEW;
         Config::instance_->SetPlayerConfig(player);
-        SetConfig::instance_->mController = mUnk08;
-        SetConfig::instance_->mCamera = mUnk24;
-        SetConfig::instance_->mBattleUI = mUnk3C;
-        SetConfig::instance_->mEventUI = mUnk5C;
+        SetConfig::instance_->mController = mController;
+        SetConfig::instance_->mCamera = mCamera;
+        SetConfig::instance_->mBattleUI = mBattleUI;
+        SetConfig::instance_->mEventUI = mEventUI;
         SetConfig::instance_->SetSound(mSound);
         SetConfig::instance_->SetBrightness(mBrightness);
     }
@@ -881,17 +881,17 @@ void GameSaveData::Unk133A8::fn_803BD79C() {
     }
 }
 
-GameSaveData::GameSaveData() : mUnk0000(0) {}
+GameSaveData::GameSaveData() : mIsSaved(0) {}
 
 // Inlined in the next function, the name is descriptive.
 inline void GameSaveData::Unk133A8::Save() {
     mMagic = MAGIC;
     mFlags = 0;
     mFlags |= Config::instance_->mPlayer.mAlwaysBirdview != 0;
-    mUnk08 = SetConfig::instance_->mController;
-    mUnk24 = SetConfig::instance_->mCamera;
-    mUnk3C = SetConfig::instance_->mBattleUI;
-    mUnk5C = SetConfig::instance_->mEventUI;
+    mController = SetConfig::instance_->mController;
+    mCamera = SetConfig::instance_->mCamera;
+    mBattleUI = SetConfig::instance_->mBattleUI;
+    mEventUI = SetConfig::instance_->mEventUI;
     mSound = SetConfig::instance_->mSound;
     mBrightness = SetConfig::instance_->mBrightness;
 }
@@ -902,7 +902,7 @@ inline unsigned int GameSaveData::CalcCrc() const {
 
 // 0x803BDEE4
 void GameSaveData::fn_803BDEE4() {
-    mUnk0000 = 1;
+    mIsSaved = 1;
     if (GameTimer::instance_ != 0) {
         GameTimer::instance_->fn_803CE7E0();
     }
@@ -916,12 +916,12 @@ void GameSaveData::fn_803BDEE4() {
         EnvSeManager::instance_->fn_803608A8();
     }
     mMap.fn_803B9804();
-    mUnk4F5C.fn_803BA408();
-    mUnk539C.fn_803BAAE0();
-    mUnk6360.fn_803BAEF8();
-    mUnk6E60.fn_803BB248();
-    mUnk9E60.fn_803BB584();
-    mUnk133A8.Save();
+    mPlayerInfo.fn_803BA408();
+    mStatusInfo.fn_803BAAE0();
+    mEnemyInfo.fn_803BAEF8();
+    mGimmickInfo.fn_803BB248();
+    mInventoryInfo.fn_803BB584();
+    mConfigInfo.Save();
 
     InitNewGame(mMap.mGlobalFlag[913]);
     mCrc = CalcCrc();
@@ -934,10 +934,10 @@ void GameSaveData::fn_803BE550() {
 
 // 0x803BE590
 void GameSaveData::fn_803BE590() {
-    mUnk9E60.fn_803BC2D4();
-    mUnk539C.Load();
+    mInventoryInfo.fn_803BC2D4();
+    mStatusInfo.Load();
     mMap.fn_803B9C98();
-    mUnk133A8.fn_803BD79C();
+    mConfigInfo.fn_803BD79C();
     if (GameTimer::instance_ != 0) {
         GameTimer::instance_->fn_803CE768();
     }
@@ -974,10 +974,10 @@ inline void GameSaveData::Unk6E60::Load() {
 
 // 0x803BE6B8
 void GameSaveData::fn_803BE6B8() {
-    mUnk4F5C.fn_803BA620();
-    mUnk539C.fn_803BAD6C();
-    mUnk6360.fn_803BB0E0();
-    mUnk6E60.Load();
+    mPlayerInfo.fn_803BA620();
+    mStatusInfo.fn_803BAD6C();
+    mEnemyInfo.fn_803BB0E0();
+    mGimmickInfo.Load();
     if (GameBgm::instance_ != 0) {
         GameBgm::instance_->fn_8037D758();
     }
@@ -1002,7 +1002,7 @@ void GameSaveDataHeader::Create(const GameSaveData& data, const OSCalendarTime& 
     mVersion = VERSION;
     mTime = time;
     mMapNo = data.mMap.mMapNo;
-    mUnk70 = data.mUnk9E60.mUnk94C8;
+    mUnk70 = data.mInventoryInfo.mUnk94C8;
     mSceneNo = data.mMap.mSceneNo;
     mUnk78 = data.mMap.mGlobalFlag[283];
     mUnk7C = data.mMap.mGlobalFlag[285];
@@ -1011,7 +1011,7 @@ void GameSaveDataHeader::Create(const GameSaveData& data, const OSCalendarTime& 
     mMembers.Clear();
     for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
         mMembers.mMembers[num].mCharaId = player->mCharaId;
-        mMembers.mMembers[num].mLevel = player->mStatus.mUnkE8.mUnk78;
+        mMembers.mMembers[num].mLevel = player->mStatus.mBaseParam.mLv;
         num++;
         if (num >= MEMBER_MAX) {
             break;

@@ -38,7 +38,7 @@ inline void ControlAttackBase::SetHitTimes() {
 }
 
 inline float ControlAttackBase::GetStartFrame() const {
-    int level = MIN(5, MAX(0, mOwner->mStatus.mUnkE8.mUnk94 / 100));
+    int level = MIN(5, MAX(0, mOwner->mStatus.mBaseParam.mAgi / 100));
     float frame = sMotionRate[level].mFrame;
     return frame * MIN(1.0f, mOwner->mModel.GetMotionSpeed(0));
 }
@@ -154,7 +154,7 @@ int ControlAttackBase::VFunc12(int a) {
 
 float ControlAttackBase::VFunc22() const {
     const CharaStatus& status = mOwner->mStatus;
-    int level = MIN(5, MAX(0, status.mUnkE8.mUnk94 / 100));
+    int level = MIN(5, MAX(0, status.mBaseParam.mAgi / 100));
     const MotionRate& rate = sMotionRate[level];
     float speed = rate.mSpeed;
     if (status.CheckCondition(0x40)) {
@@ -164,7 +164,7 @@ float ControlAttackBase::VFunc22() const {
         speed *= 0.5f;
     }
     speed *= status.GetMotionSpeedRate();
-    if ((mOwner->mStatus.mUnk14 & 0x2000) == 0x2000) {
+    if ((mOwner->mStatus.mSkillFlags & 0x2000) == 0x2000) {
         speed *= BattleTask::instance_->fn_8010CA34();
     }
     if (SetConfig::instance_->mController.mAttackType != 0 && lbl_8087F610 != 0) {
@@ -416,7 +416,7 @@ ControlAttackSetup::ControlAttackSetup(CharaTask* owner, int time) : ControlBase
         speed *= 0.5f;
     }
     speed *= status.GetMotionSpeedRate();
-    if ((mOwner->mStatus.mUnk14 & 0x2000) == 0x2000) {
+    if ((mOwner->mStatus.mSkillFlags & 0x2000) == 0x2000) {
         speed *= BattleTask::instance_->fn_8010CA34();
     }
     model.mUnk34C = 1;
@@ -456,7 +456,7 @@ int ControlDashAttack::VFunc01() {
     atn::Model& model = mOwner->mModel;
     float move = 0.0f;
     float speed = 1.0f;
-    if ((mOwner->GetPosition() - mUnk1C).GetLength() >= mOwner->mStatus.mUnkE8.mUnk28 - 5.0f &&
+    if ((mOwner->GetPosition() - mUnk1C).GetLength() >= mOwner->mStatus.mBaseParam.mRange - 5.0f &&
         model.GetMotionFrame(0) < 23.0f) {
         move = 1.0f;
         speed *= 1.5f;
@@ -716,7 +716,7 @@ int ControlHitBackBullet::VFunc01() {
             direction.Normalize();
             mUnk1C[i]->fn_80441E8C(direction, mOwner, target);
             if (mUnk1C[i]->GetParam().mSkill != 0) {
-                const char* name = fn_800EFF04(mUnk1C[i]->GetParam().mSkill->mUnkB0);
+                const char* name = fn_800EFF04(mUnk1C[i]->GetParam().mSkill->mEffectId);
                 if (name != 0) {
                     atn::SE::Play(name, mUnk1C[i]->GetPosition(), 1.0f, 0, -1);
                 }

@@ -52,15 +52,15 @@ bool Em002_01BlackSkelton::Query() {
         StartWait();
         mUnk14A8_04 = 0;
         mUnk14BC.clear();
-        mStatus.mUnk18 |= 0x40;
-        mStatus.mUnk18 |= 0x80;
-        mStatus.mUnk18 |= 0x100;
-        mStatus.mUnk18 |= 0x10000;
-        mStatus.mUnk18 |= 0x1;
-        mStatus.mUnk18 |= 0x4000;
-        mStatus.mUnk18 |= 0x8000;
-        mStatus.mUnk18 |= 0x1000000;
-        mStatus.mUnk18 |= 0x2000000;
+        mStatus.mImmuneCondition |= 0x40;
+        mStatus.mImmuneCondition |= 0x80;
+        mStatus.mImmuneCondition |= 0x100;
+        mStatus.mImmuneCondition |= 0x10000;
+        mStatus.mImmuneCondition |= 0x1;
+        mStatus.mImmuneCondition |= 0x4000;
+        mStatus.mImmuneCondition |= 0x8000;
+        mStatus.mImmuneCondition |= 0x1000000;
+        mStatus.mImmuneCondition |= 0x2000000;
         mUnk54C |= 0x1000000;
         return true;
     }
@@ -136,7 +136,7 @@ void Em002_01BlackSkelton::LoopExecute() {
     }
     std::vector<PlayerTask*>::iterator it = mUnk14BC.begin();
     while (it != mUnk14BC.end()) {
-        if (((*it)->mStatus.mUnk0C & 0x20) != 0x20) {
+        if (((*it)->mStatus.mCondition & 0x20) != 0x20) {
             it = mUnk14BC.erase(it);
         } else {
             ++it;
@@ -215,7 +215,7 @@ void Em002_01BlackSkelton::fn_80247DA4() {
             }
         }
         if (!dragged && chara->IsUnkA() && (chara->mUnk54C & 0x2000) != 0x2000 && chara->mUnkC54 != 0 &&
-            (chara->mStatus.mUnk0C & 0x20) == 0x20 && chara->fn_8015EB2C()) {
+            (chara->mStatus.mCondition & 0x20) == 0x20 && chara->fn_8015EB2C()) {
             target = chara;
             break;
         }

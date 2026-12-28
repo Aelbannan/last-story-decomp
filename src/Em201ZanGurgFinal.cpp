@@ -129,14 +129,14 @@ bool Em201ZanGurgFinal::Query() {
         !mUnk15C4.IsLoading() && !mUnk15D0.IsLoading() && !mUnk15DC.IsLoading() && !mUnk15E8.IsLoading() &&
         !mUnk15F4.IsLoading() && !mUnk1600.IsLoading() && !mUnk160C.IsLoading() && !mUnk1618.IsLoading() &&
         !mUnk14B0.IsLoading()) {
-        mStatus.mUnk18 |= 0x1C0;
+        mStatus.mImmuneCondition |= 0x1C0;
         fn_802657FC(0);
-        mStatus.mUnk18 |= 0x10000;
-        mStatus.mUnk18 |= 0xC21D;
-        mStatus.mUnk18 |= 0x3800000;
+        mStatus.mImmuneCondition |= 0x10000;
+        mStatus.mImmuneCondition |= 0xC21D;
+        mStatus.mImmuneCondition |= 0x3800000;
         SetControlMode(2);
         fn_8026580C();
-        mStatus.SetUnk2FC(1.0f);
+        mStatus.SetTensionRate(1.0f);
         if (mUnk1438 != 0) {
             mUnk1438->SetTaskPause(0);
             mUnk1438->FreezeTask();
@@ -147,8 +147,8 @@ bool Em201ZanGurgFinal::Query() {
             mUnk14C8 = 2.0f;
             mStatus.mTension = 0.5f;
             SkillPack skill;
-            skill.mUnk00[0] = 0x616;
-            mStatus.mUnk2CC[3] = skill;
+            skill.mSkillIds[0] = 0x616;
+            mStatus.mSkillPacks[3] = skill;
         } else if (mSequence == 0) {
             mUnk1634 = 1;
         }
@@ -231,9 +231,9 @@ void Em201ZanGurgFinal::LoopExecute() {
             GameTask::Order()->SetLocalFlag(233, 3);
         }
         if (mUnk1634 != 0) {
-            mStatus.SetUnk2FC(1.0f);
+            mStatus.SetTensionRate(1.0f);
         } else {
-            mStatus.SetUnk2FC(0.0f);
+            mStatus.SetTensionRate(0.0f);
         }
     }
     GameTask::Order()->SetGlobalFlag(918, 0, 0);
@@ -247,7 +247,7 @@ void Em201ZanGurgFinal::LoopExecute() {
         SetBaseMotion(25, 448);
         SetBaseMotion(26, 449);
     }
-    mStatus.mUnkE8.fn_802660EC(4);
+    mStatus.mBaseParam.fn_802660EC(4);
     if (mAIData.mUnkC0 == 0 || mUnk14B8 == 0) {
         if (mUnk14B8 == 0) {
             if (mActionMode == 6) {
@@ -295,7 +295,7 @@ void Em201ZanGurgFinal::LoopExecute() {
             fn_80269CBC();
             break;
         case 15:
-            mStatus.mUnkE8.SetParamFlag(4);
+            mStatus.mBaseParam.SetParamFlag(4);
             fn_8026A010();
             break;
         case 17:
@@ -381,7 +381,7 @@ void Em201ZanGurgFinal::Damaged(AttackInfo& info, int a) {
         info.mUnk64.mKind = 3;
         info.mUnk90 = 0;
         info.mUnk84 = 2;
-        info.mUnk88 = info.mSkill->mUnkC4;
+        info.mUnk88 = info.mSkill->mHitEffectType;
         info.mUnk64.mAmount = 0;
         return;
     }
@@ -391,7 +391,7 @@ void Em201ZanGurgFinal::Damaged(AttackInfo& info, int a) {
     if (mActionMode == 12) {
         info.mUnk10 *= 0.0f;
     }
-    if ((info.mSkill->mUnkAC & 0x8000) == 0x8000) {
+    if ((info.mSkill->mFlags & 0x8000) == 0x8000) {
         if ((mUnk54C & 0x1000000) != 0x1000000) {
             fn_8026AF78();
             fn_8016D0A0(0);
@@ -435,7 +435,7 @@ void Em201ZanGurgFinal::Damaged(AttackInfo& info, int a) {
                 info.mUnk64.mKind = 1;
                 info.mUnk90 = 1;
                 info.mUnk84 = 1;
-                info.mUnk88 = info.mSkill->mUnkC4;
+                info.mUnk88 = info.mSkill->mHitEffectType;
                 info.mUnk64.mAmount = 0;
                 info.mUnk94 = info.mUnk0C;
                 atn::EffectManager::GetInstance()->SetGroup(0, 0);
@@ -461,8 +461,8 @@ void Em201ZanGurgFinal::DamagedSub(AttackInfo& info) {
     if (mSequence == 1) {
         if (mUnk1634 == 0) {
             mUnk1658 -= info.mUnk64.mAmount;
-            mStatus.mHP = mStatus.mUnkE8.mUnk84;
-            if (mStatus.GetUnk0C_20()) {
+            mStatus.mHP = mStatus.mBaseParam.mMaxHP;
+            if (mStatus.GetCondition_20()) {
                 mStatus.ClearCondition(0x20);
             }
             if (mUnk1658 <= 0) {
@@ -540,7 +540,7 @@ void Em201ZanGurgFinal::DamagedSub(AttackInfo& info) {
             mUnk14BC = 0;
         }
     }
-    if (mStatus.GetUnk0C_20()) {
+    if (mStatus.GetCondition_20()) {
         atn::EffectManager::GetInstance()->SetGroup(this, 101);
         mStatus.ClearCondition(0x20);
         mStatus.mHP = 1.0f;
@@ -864,7 +864,7 @@ void Em201ZanGurgFinal::fn_8026860C() {
             // The second one follows a magician.
             CharaTask* target = 0;
             for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
-                if (player->IsUnkD() && (player->mParam->mUnk11C == 3 || player->mParam->mUnk11C == 4)) {
+                if (player->IsUnkD() && (player->mParam->mArmsType == 3 || player->mParam->mArmsType == 4)) {
                     target = player;
                     break;
                 }
@@ -961,7 +961,7 @@ void Em201ZanGurgFinal::fn_802692B4() {
                 homing.mUnk18 = 0.0f;
                 homing.mHitId = hitId;
                 battle = BattleTask::Order();
-                battle->Throw(this, db::GetSkill(skill->mEffect.mUnk58), GetCapsuleCenter(), direction, &homing, 0x2006,
+                battle->Throw(this, db::GetSkill(skill->mEffect.mSubSkillId), GetCapsuleCenter(), direction, &homing, 0x2006,
                               0, 0.0f, 1.0f);
             }
         }
@@ -1583,7 +1583,7 @@ void Em201ZanGurgFinal::fn_8026DB8C() {
                     guard = 2;
                 }
                 if (guard != 0) {
-                    int power = skill->mEffect.mUnk28 - chara->mStatus.mUnkE8.mUnk34;
+                    int power = skill->mEffect.mPower - chara->mStatus.mBaseParam.mPowerResist;
                     float force = BattleTask::Order()->fn_8010B250(power, 0);
                     atn::Vector3 move = direction * force * 4.0f;
                     chara->fn_8015D8C0(move, this, 0.1f);
@@ -1613,7 +1613,7 @@ void Em201ZanGurgFinal::fn_8026DB8C() {
                     mUnk1678.y = mPosition.y;
                     mUnk1678.y += 11.0f;
                 } else {
-                    float damage = BattleTask::Order()->fn_8010B250(skill->mEffect.mUnk28, 0);
+                    float damage = BattleTask::Order()->fn_8010B250(skill->mEffect.mPower, 0);
                     BattleTask::Order()->fn_800FDB20(this, chara, 0, skill, mUnk1684, hitPosition, difference.GetNormalize(), damage, 0);
                     BattleTask::Order()->fn_80101434(hitPosition, rotation, 0, 0);
                     atn::SE::Play("SE_BTCOM_006", hitPosition, 1.0f, 0, -1);

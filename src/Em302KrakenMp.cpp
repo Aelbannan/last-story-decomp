@@ -84,7 +84,7 @@ inline void Em302KrakenMp::SetState(int state) {
 // Chooses the enemies to call.
 inline void Em302KrakenMp::SelectReinforce() {
     mUnk1540 = mUnk1548;
-    if (mStatus.mHP / mStatus.mUnkE8.mUnk84 < 0.4f) {
+    if (mStatus.mHP / mStatus.mBaseParam.mMaxHP < 0.4f) {
         mUnk1548 = 4;
     } else {
         int next = 1;
@@ -211,7 +211,7 @@ Em302KrakenMp::Em302KrakenMp(atn::Task* parent, const gs::NpcSetPoint* point)
       mUnk1650(false),
       mDebugDisp(0) {
     mUnk12A5_40 = 1;
-    mStatus.mUnkE8.mUnk9C |= 0x210;
+    mStatus.mBaseParam.mFlags |= 0x210;
     Event::String path("database/chara/special/");
     Event::String name("db_em302_00_00.csv");
     atn::Csv csv(point->mUserData, strlen(point->mUserData));
@@ -337,10 +337,10 @@ bool Em302KrakenMp::Query() {
                     }
                 } while (csv.NextLine());
             }
-            mStatus.mUnk18 |= 0x1C0;
-            mStatus.mUnk18 |= 0x10000;
-            mStatus.mUnk18 |= 0xC21D;
-            mStatus.mUnk18 |= 0x3800000;
+            mStatus.mImmuneCondition |= 0x1C0;
+            mStatus.mImmuneCondition |= 0x10000;
+            mStatus.mImmuneCondition |= 0xC21D;
+            mStatus.mImmuneCondition |= 0x3800000;
             for (unsigned int i = 0; i < mFootChara.size(); i++) {
                 mFootChara[i]->fn_802E5B30(this);
             }
@@ -528,7 +528,7 @@ void Em302KrakenMp::vfunc64() {}
 void Em302KrakenMp::Damaged(AttackInfo& info, int a) {
     if (mUnk14DC == 3) {
         info.mUnk64.mAmount = 0;
-        info.mUnk88 = info.mSkill->mUnkC4;
+        info.mUnk88 = info.mSkill->mHitEffectType;
         info.mUnk84 = 1;
         info.mUnk90 = 0;
         if (!mUnk12A7_04) {
@@ -665,7 +665,7 @@ void Em302KrakenMp::fn_802E03F0() {
             fn_802E1414();
         }
         if (mUnk14E4 == 2) {
-            if (mStatus.mHP / mStatus.mUnkE8.mUnk84 < 0.4f) {
+            if (mStatus.mHP / mStatus.mBaseParam.mMaxHP < 0.4f) {
                 mUnk1540 = mUnk1548;
                 mUnk1548 = 3;
             }

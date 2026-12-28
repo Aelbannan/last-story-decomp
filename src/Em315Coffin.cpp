@@ -31,7 +31,7 @@ Em315Coffin::Em315Coffin(atn::Task* parent, const gs::NpcSetPoint* point)
         sprintf(path, "/database/chara/special/db_em315_00_00.csv\0");
     }
     mUnk14B4.VFunc01(path);
-    mStatus.mUnkE8.mUnk9C |= 0x10;
+    mStatus.mBaseParam.mFlags |= 0x10;
     mUnk14D4 = *fn_80204E04(mType, 1);
     mUnk1564.LoadRequest("/effect/ef_bs023a.efp");
     mUnk1570.LoadRequest("/effect/ef_bs023b.eff");
@@ -67,9 +67,9 @@ bool Em315Coffin::Query() {
     mUnk14D4.mBattleMoveRange = 5.0f * mUnk5B0;
     mModel.SetHipsOffset("hips", 0.5f, "em305");
     fn_80313AAC(mUnk14B4.GetBuffer(), mUnk14B4.GetSize());
-    mStatus.mUnk18 |= 0xC010;
-    mStatus.mUnk18 |= 0x2000000;
-    mStatus.mUnk18 |= 4;
+    mStatus.mImmuneCondition |= 0xC010;
+    mStatus.mImmuneCondition |= 0x2000000;
+    mStatus.mImmuneCondition |= 4;
     if (mUnk1438 != 0) {
         mUnk1438->SetTaskPause(0);
         mUnk1438->FreezeTask();
@@ -278,7 +278,7 @@ void Em315Coffin::vfunc63() {
             SetActionMode(7);
         } else if (mWideAttack.mTimer <= 0 && mSurroundCharas.size() >= 2) {
             SetActionMode(9);
-        } else if (mRayAttack.mTimer <= 0 && mAIData.mTarget->mUnk12A6_04 && mAIData.mTarget->mStatus.mUnk0C == 0) {
+        } else if (mRayAttack.mTimer <= 0 && mAIData.mTarget->mUnk12A6_04 && mAIData.mTarget->mStatus.mCondition == 0) {
             if (mAIData.mTarget->mCtrlMode != 6 || mAIData.mTarget->mUnk560 != 0x7A) {
                 mAIData.mTarget->fn_80164168(mFrame, mRayAttack.mSkillId);
                 SetEventFlag(mCatchNotifyFlag, mAIData.mTarget->mType == 0 ? -1 : mAIData.mTarget->mScriptID);
@@ -286,7 +286,7 @@ void Em315Coffin::vfunc63() {
             mAIData.mTarget->AddAttacker(this);
             SetActionMode(10);
         } else if (mDrainAttack.mTimer <= 0 &&
-                   (mAIData.mTarget->GetSurroundCharas().size() < 2 || mAIData.mTarget->mStatus.mUnk0C != 0)) {
+                   (mAIData.mTarget->GetSurroundCharas().size() < 2 || mAIData.mTarget->mStatus.mCondition != 0)) {
             if (mAIData.mTarget->HasAttacker(this) ? true : mAIData.mTarget->AddAttacker(0) != 0) {
                 mAIData.mTarget->AddAttacker(this);
                 SetActionMode(9);

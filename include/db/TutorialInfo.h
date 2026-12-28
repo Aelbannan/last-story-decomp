@@ -7,14 +7,14 @@
 namespace db {
 
 // Record of /boot/tutorial_table_xx.u16, sizeof 0xEC. Constructor 0x8021F040, destructor 0x8021F054. The name comes
-// from db::GetTutorialInfo in LastWorld_tools.rso.
+// from db::GetTutorialInfo in LastWorld_tools.rso, the names of the members are descriptive.
 struct TutorialInfo {
-    int mNo;                                  // +0x00
-    int mUnk04;                               // +0x04
-    atn::static_string<32, char> mFileName;   // +0x08, file in database/tutorial, or the layout of a popup
-    atn::static_string<64, wchar_t> mUnk28;   // +0x28
-    int mUnkA8;                               // +0xA8
-    atn::static_string<64, char> mComment;    // +0xAC, name of the text in the layout
+    int mNo;                                    // +0x00
+    int mIsPopup;                               // +0x04
+    atn::static_string<32, char> mFileName;     // +0x08, file in database/tutorial, or the layout of a popup
+    atn::static_string<64, wchar_t> mItemText;  // +0x28
+    int mCategory;                              // +0xA8
+    atn::static_string<64, char> mComment;      // +0xAC, name of the text in the layout
 };
 
 const TutorialInfo* GetTutorialInfo(int no);  // 0x8021F09C, 0 if there is none

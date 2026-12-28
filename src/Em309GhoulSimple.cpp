@@ -85,17 +85,17 @@ bool Em309GhoulSimple::Query() {
         if (mSummonHp > 0.0f && mSummonEnemy.size() != 0) {
             mUnk1648 = 1;
         }
-        mStatus.mUnk18 |= 0x40;
-        mStatus.mUnk18 |= 0x80;
-        mStatus.mUnk18 |= 0x100;
-        mStatus.mUnk18 |= 0x10000;
-        mStatus.mUnk18 |= 0x1;
-        mStatus.mUnk18 |= 0x10;
-        mStatus.mUnk18 |= 0x4000;
-        mStatus.mUnk18 |= 0x1000000;
-        mStatus.mUnk18 |= 0x2000000;
-        mStatus.mUnk18 |= 0x4;
-        mStatus.mUnk18 |= 0x8000;
+        mStatus.mImmuneCondition |= 0x40;
+        mStatus.mImmuneCondition |= 0x80;
+        mStatus.mImmuneCondition |= 0x100;
+        mStatus.mImmuneCondition |= 0x10000;
+        mStatus.mImmuneCondition |= 0x1;
+        mStatus.mImmuneCondition |= 0x10;
+        mStatus.mImmuneCondition |= 0x4000;
+        mStatus.mImmuneCondition |= 0x1000000;
+        mStatus.mImmuneCondition |= 0x2000000;
+        mStatus.mImmuneCondition |= 0x4;
+        mStatus.mImmuneCondition |= 0x8000;
         vfunc61();
         return true;
     }
@@ -223,7 +223,7 @@ int Em309GhoulSimple::vfunc65(AttackInfo& info) {
 }
 
 void Em309GhoulSimple::DamagedSub(AttackInfo& info) {
-    if ((mStatus.mUnk0C & 0x20) == 0x20) {
+    if ((mStatus.mCondition & 0x20) == 0x20) {
         SetActionMode(2);
         return;
     }
@@ -315,7 +315,7 @@ void Em309GhoulSimple::SetActionMode(int mode) {
             mAction.mUnk10_10 = 1;
             break;
         case 2:
-            if ((mStatus.mUnk0C & 0x20) == 0x20 && prevMode != 2) {
+            if ((mStatus.mCondition & 0x20) == 0x20 && prevMode != 2) {
                 SetDead();
             }
             PlayMotion(46, 1.0f, 0.0f, 0, 1);
@@ -329,7 +329,7 @@ void Em309GhoulSimple::vfunc63() {
         if (!vfunc60()) {
             SetActionMode(6);
         } else if (mUnk1648 != 0 &&
-                   (mStatus.mUnkE8.mUnk84 > 0 ? mStatus.mHP / mStatus.mUnkE8.mUnk84 : 0.0f) <= mSummonHp) {
+                   (mStatus.mBaseParam.mMaxHP > 0 ? mStatus.mHP / mStatus.mBaseParam.mMaxHP : 0.0f) <= mSummonHp) {
             SetActionMode(14);
         }
     }
@@ -490,21 +490,21 @@ void Em309GhoulSimple::vfunc64() {
                         const db::Skill* skill = db::GetSkill(mAttackLong.mSkillId);
                         for (int i = 0; i < 5; i++) {
                             atn::Vector3 target = position + offset;
-                            position.y += 2.0f * (i * skill->mEffect.mUnk44);
+                            position.y += 2.0f * (i * skill->mEffect.mRadius);
                             BattleTask::instance_->Explode(this, skill, mAction.mUnk0C, target, mRotation, 0.0f, 0, 30, -1,
                                                            -1, 1.0f);
                         }
                         offset.Transform(atn::RotMatrix('y', -(float)M_PI / 12.0f));
                         for (int i = 0; i < 5; i++) {
                             atn::Vector3 target = position + offset;
-                            position.y += 2.0f * (i * skill->mEffect.mUnk44);
+                            position.y += 2.0f * (i * skill->mEffect.mRadius);
                             BattleTask::instance_->Explode(this, skill, mAction.mUnk0C, target, mRotation, 0.0f, 0, 30, -1,
                                                            -1, 1.0f);
                         }
                         offset.Transform(atn::RotMatrix('y', (float)M_PI / 6.0f));
                         for (int i = 0; i < 5; i++) {
                             atn::Vector3 target = position + offset;
-                            position.y += 2.0f * (i * skill->mEffect.mUnk44);
+                            position.y += 2.0f * (i * skill->mEffect.mRadius);
                             BattleTask::instance_->Explode(this, skill, mAction.mUnk0C, target, mRotation, 0.0f, 0, 30, -1,
                                                            -1, 1.0f);
                         }

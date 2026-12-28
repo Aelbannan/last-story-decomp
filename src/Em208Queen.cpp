@@ -119,10 +119,10 @@ bool Em208Queen::Query() {
         ready = false;
     }
     if (ready) {
-        mStatus.mUnk18 |= 0x1C0;
-        mStatus.mUnk18 |= 0x10000;
-        mStatus.mUnk18 |= 0xC21D;
-        mStatus.mUnk18 |= 0x3800000;
+        mStatus.mImmuneCondition |= 0x1C0;
+        mStatus.mImmuneCondition |= 0x10000;
+        mStatus.mImmuneCondition |= 0xC21D;
+        mStatus.mImmuneCondition |= 0x3800000;
         atn::MindowsFolder* folder = mUnk1548.CreateFolder("em208");
         folder->AddBool("DebugDisp", &mDebugDisp, 0, 0);
         folder->AddFloat("Hungry_Jump", &mHungryJump, 0.0f, 1.0f, 0.1f, 0, 0);
@@ -327,8 +327,8 @@ void Em208Queen::Damaged(AttackInfo& info, int a) {
 }
 
 void Em208Queen::DamagedSub(AttackInfo& info) {
-    float oldRate = (mStatus.mHP + info.mUnk64.mAmount) / mStatus.mUnkE8.mUnk84;
-    float rate = mStatus.mHP / mStatus.mUnkE8.mUnk84;
+    float oldRate = (mStatus.mHP + info.mUnk64.mAmount) / mStatus.mBaseParam.mMaxHP;
+    float rate = mStatus.mHP / mStatus.mBaseParam.mMaxHP;
     float limit = 0.0f;
     switch (mUnk14C4) {
     case 0:
@@ -480,7 +480,7 @@ void Em208Queen::fn_802C9BF8() {
                 mUnk1528++;
                 mNowHungryRate -= mHungryJump;
             } else {
-                float rate = mStatus.mHP / mStatus.mUnkE8.mUnk84;
+                float rate = mStatus.mHP / mStatus.mBaseParam.mMaxHP;
                 if (rate < 0.4f) {
                     mUnk150C = 2;
                 } else if (rate < 0.7f) {
@@ -550,7 +550,7 @@ void Em208Queen::fn_802CA490() {
     }
     if (mDebugDisp != 0) {
         const db::Skill* skill = db::GetSkill(1660);
-        atn::DrawHelper::instance_->DrawLineSphere(mPosition, skill->mEffect.mUnk44, 0.0f, 0xFFFF0000);
+        atn::DrawHelper::instance_->DrawLineSphere(mPosition, skill->mEffect.mRadius, 0.0f, 0xFFFF0000);
     }
 }
 
@@ -717,7 +717,7 @@ void Em208Queen::fn_802CB43C() {
             mNowHungryRate += 0.5f;
             CharaStatus& status = mUnk14D0->mStatus;
             int hp = status.mHP;
-            int damage = GetBiteDamage(hp, status.mUnkE8.mUnk84) < 0 ? 0 : GetBiteDamage(hp, status.mUnkE8.mUnk84);
+            int damage = GetBiteDamage(hp, status.mBaseParam.mMaxHP) < 0 ? 0 : GetBiteDamage(hp, status.mBaseParam.mMaxHP);
             status.ApplyDamage(damage, 0, 0);
             atn::Vector3 position = mUnk14D0->GetDamageSphere(0)->mPosition;
             position += atn::Vector3(0.0f, 15.0f, 10.0f) * atn::RotMatrix('y', mUnk14D0->mRotation.y);

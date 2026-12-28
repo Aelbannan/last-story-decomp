@@ -81,7 +81,7 @@ int ControlChaseHeld::VFunc01() {
     int interval = GameTask::Order()->GetGlobalFlag(0xD4) ? 18 : 12;
     if (mUnk10 % interval == 0 && !mOwner->IsUnkG()) {
         CharaStatus* status = mOwner->GetStatus();
-        status->ApplyDamage(status->mUnkE8.mUnk84 * Config::Order()->mChase.mCatchDamage, 0, 0);
+        status->ApplyDamage(status->mBaseParam.mMaxHP * Config::Order()->mChase.mCatchDamage, 0, 0);
     }
     return 0;
 }

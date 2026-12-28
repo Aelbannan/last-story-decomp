@@ -25,7 +25,7 @@ bool Em002Skelton::Query() {
         result = false;
     }
     if (result) {
-        mUnk14B0 = mParam->mUnk98;
+        mUnk14B0 = mParam->mMaxLife;
         if (mUnk1438 != 0) {
             mUnk1438->SetTaskPause(0);
             mUnk1438->FreezeTask();
@@ -43,7 +43,7 @@ void Em002Skelton::vfunc56(AttackInfo& info) {
         mUnk12A4_02 = 1;
         mColliCapsule.ClearFlags(1);
         mUnk12A6_80 = 1;
-        mUnk14B0 = mParam->mUnk98;
+        mUnk14B0 = mParam->mMaxLife;
         Deactivate();
         return;
     }
@@ -56,7 +56,7 @@ void Em002Skelton::vfunc56(AttackInfo& info) {
         }
         fn_800EB49C();
     }
-    if (IsUnkD() && (mStatus.mUnk0C & 0x40) != 0x40 && mAIData.mPick.mState >= 2) {
+    if (IsUnkD() && (mStatus.mCondition & 0x40) != 0x40 && mAIData.mPick.mState >= 2) {
         if (info.mAttacker != 0 && info.mAttacker->mUnk12A4_10) {
             mAIData.mPick.SetState(this, 1);
         } else if (mAIData.mPick.mWarpPointId >= 0 && mAIData.mPick.mState >= 2) {
@@ -94,7 +94,7 @@ void Em002Skelton::vfunc58() {
             fn_800EAECC();
         } else {
             mUnk12A6_80 = 1;
-            mUnk14B0 = mParam->mUnk98;
+            mUnk14B0 = mParam->mMaxLife;
             Deactivate();
             fn_800EE360();
         }

@@ -117,9 +117,9 @@ bool Em306GurgBeast::Query() {
     }
     if (result) {
         fn_802EE9A8(mUnk14B4.GetBuffer(), mUnk14B4.GetSize());
-        mStatus.mUnk18 |= 0x1C0;
-        mStatus.mUnk18 |= 0x1C21D;
-        mStatus.mUnk18 |= 0x3800000;
+        mStatus.mImmuneCondition |= 0x1C0;
+        mStatus.mImmuneCondition |= 0x1C21D;
+        mStatus.mImmuneCondition |= 0x3800000;
         mUnk14E8 = EnemyManager::instance_->FindByField58(mUnk14E4);
         if (mUnk14E8 != 0) {
             atn::Matrix3x4* seat = mModel.GetNodeMatrix("seatpoint");
@@ -619,7 +619,7 @@ void Em306GurgBeast::vfunc64() {
                         mAction.mUnk08 = 8;
                     } else {
                         const db::Skill* skill = db::GetSkill(mSkillId);
-                        BattleTask::Order()->Attack(this, skill, mAction.mUnk0C, 0.0f, skill->mEffect.mUnk48, -1);
+                        BattleTask::Order()->Attack(this, skill, mAction.mUnk0C, 0.0f, skill->mEffect.mDuration, -1);
                     }
                 } else {
                     if (mUnk14D8.Dot(direction) < -0.25881904f) {
@@ -630,7 +630,7 @@ void Em306GurgBeast::vfunc64() {
                         mAction.mUnk08 = 12;
                     } else {
                         const db::Skill* skill = db::GetSkill(mSkillId);
-                        BattleTask::Order()->Attack(this, skill, mAction.mUnk0C, 0.0f, skill->mEffect.mUnk48, -1);
+                        BattleTask::Order()->Attack(this, skill, mAction.mUnk0C, 0.0f, skill->mEffect.mDuration, -1);
                     }
                 }
             }
@@ -720,7 +720,7 @@ void Em306GurgBeast::fn_802F09D4(const atn::Vector3& targetRotation, float power
     move.x *= MIN(1.0f, step);
     move.y *= MIN(1.0f, step);
     move.z *= MIN(1.0f, step);
-    if ((mStatus.mUnkE8.mUnk9C & 1) != 1) {
+    if ((mStatus.mBaseParam.mFlags & 1) != 1) {
         mUnk574.y += step * (-98.1f / (Config::instance_->mUnk030 * Config::instance_->mUnk030));
     }
     move += mUnk574;
@@ -754,7 +754,7 @@ void Em306GurgBeast::fn_802F09D4(const atn::Vector3& targetRotation, float power
     mUnk1560 = move.GetLengthXZ();
     if (mUnk1560 >= 2.0f) {
         const db::Skill* skill = db::GetSkill(mSkillId);
-        BattleTask::instance_->Attack(this, skill, mUnk1540, 0.0f, skill->mEffect.mUnk48, -1);
+        BattleTask::instance_->Attack(this, skill, mUnk1540, 0.0f, skill->mEffect.mDuration, -1);
     }
     mPosition = position;
     if (rotate) {

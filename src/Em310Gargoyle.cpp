@@ -92,10 +92,10 @@ bool Em310Gargoyle::Query() {
         for (int i = 0; i < 3; i++) {
             mUnk1500[i] = EnemyManager::instance_->FindByField58(mRide[i]);
         }
-        mStatus.mUnk18 |= 0x1C0;
-        mStatus.mUnk18 |= 0x10000;
-        mStatus.mUnk18 |= 0xC21D;
-        mStatus.mUnk18 |= 0x3800000;
+        mStatus.mImmuneCondition |= 0x1C0;
+        mStatus.mImmuneCondition |= 0x10000;
+        mStatus.mImmuneCondition |= 0xC21D;
+        mStatus.mImmuneCondition |= 0x3800000;
         atn::MindowsFolder* folder = mUnk1600.CreateFolder("em310");
         folder->AddBool("DebugDisp", &mDebugDisp, 0, 0);
         folder->AddInt("DamageCalcMode", &mDamageCalcMode, 0, 2, 1, 0, 0);
@@ -125,7 +125,7 @@ void Em310Gargoyle::LoopExecute() {
     case 2:
         mUnk1458 = 0.003f;
         mUnk12A5_40 = 1;
-        mStatus.mUnkE8.mUnk9C |= 0x10;
+        mStatus.mBaseParam.mFlags |= 0x10;
         break;
     }
     mUnk500.x = 1.0f;
@@ -296,7 +296,7 @@ void Em310Gargoyle::Damaged(AttackInfo& info, int a) {
         fn_80151448(info);
         DamagedSub(info);
         if (mDamageCalcMode == 0) {
-            mStatus.mUnkE8.mUnk08 = 1000.0f;
+            mStatus.mBaseParam.mDef = 1000.0f;
         }
         break;
     }
@@ -314,7 +314,7 @@ void Em310Gargoyle::DamagedSub(AttackInfo& info) {
                 atn::EffectManager::instance_->PlayEfp(mUnk15D4, &mModel, 1.0f);
             }
         }
-    } else if (info.mUnk64.mAmount > mStatus.mUnkE8.mUnk84 * 0.05f) {
+    } else if (info.mUnk64.mAmount > mStatus.mBaseParam.mMaxHP * 0.05f) {
         mModel.SetMotion(0, 51, 0.0f, 0, 0, 0.1f, 1);
     }
 }

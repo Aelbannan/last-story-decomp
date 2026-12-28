@@ -176,7 +176,7 @@ void ChaseManager::LoopExecute() {
         }
         mUnk4C = mUnk50 = mUnk54 = 0;
         for (EnemyTask* enemy = EnemyManager::instance_->GetCharaTop(); enemy != 0; enemy = enemy->GetNext()) {
-            if (enemy->IsUnkD() && enemy->mUnk60->mUnk24 == 0x35) {
+            if (enemy->IsUnkD() && enemy->mUnk60->mSpecialType == 0x35) {
                 switch (((ChaserGuard*)enemy)->GetState()) {
                 case ChaserGuard::STATE_CAUGHT:
                     mUnk54++;

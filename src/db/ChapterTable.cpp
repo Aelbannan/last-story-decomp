@@ -63,8 +63,8 @@ void fn_80208144() {
     debug.mMapNo = 0;
     debug.mSubNo = 0;
     sprintf(debug.mName, "debug");
-    debug.mUnk54 = 0x14;
-    debug.mUnk58 = 0x10;
+    debug.mLevel = 0x14;
+    debug.mAddLevel = 0x10;
 
     csv.SetData(data, size);
     for (int i = 0; i < 7; i++) {
@@ -79,9 +79,9 @@ void fn_80208144() {
             table.mChapter = atoi(csv.GetNextCell());
             fn_8020805C(csv.GetNextCell(), &table.mMapType, &table.mMapNo, &table.mSubNo);
             strncpy(table.mName, csv.GetNextCell(), sizeof(table.mName));
-            table.mUnk54 = atoi(csv.GetNextCell());
-            table.mUnk58 = atoi(csv.GetNextCell());
-            if (table.mUnk54 > 0) {
+            table.mLevel = atoi(csv.GetNextCell());
+            table.mAddLevel = atoi(csv.GetNextCell());
+            if (table.mLevel > 0) {
                 sChapters[index] = table;
                 index++;
             }

@@ -28,18 +28,18 @@ struct GrowthParse {
 };
 
 // Record of growth_curve.csv, sizeof 0x4C. Constructor 0x8020FD30, destructor 0x8020FBC4, parser
-// 0x8020F84C. The type name is in LastWorld_tools.rso.
+// 0x8020F84C. The type name is in LastWorld_tools.rso, the names of the members are descriptive.
 struct GrowthCurve {
     GrowthCurve();
     ~GrowthCurve();
 
     int mId;              // +0x00
-    GrowthParse mUnk04;   // +0x04, column 3
-    GrowthParse mUnk10;   // +0x10, column 4
-    GrowthParse mUnk1C;   // +0x1C, column 5
-    GrowthParse mUnk28;   // +0x28, column 6
-    GrowthParse mUnk34;   // +0x34, column 7
-    GrowthParse mUnk40;   // +0x40, column 2
+    GrowthParse mAtk;     // +0x04, column 3
+    GrowthParse mMAtk;    // +0x10, column 4
+    GrowthParse mDef;     // +0x1C, column 5
+    GrowthParse mMDef;    // +0x28, column 6
+    GrowthParse mAgi;     // +0x34, column 7
+    GrowthParse mMaxHP;   // +0x40, column 2
 };
 
 // Record of skill_growth.csv and its texts, sizeof 0x18. Constructor 0x8021AEF0, parser

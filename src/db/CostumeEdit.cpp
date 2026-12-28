@@ -119,7 +119,7 @@ void fn_8020C4C8(const Inventory::UnkD380* colors, const db::CostumeEditInfo& in
             if (category == info.mColors[i].mCategory) {
                 atn::Color color;
                 int effectNo;
-                const db::ColorPalette* palette = fn_8020BCEC(colors->mUnk00[category]);
+                const db::ColorPalette* palette = fn_8020BCEC(colors->mColorNos[category]);
                 if (palette == 0) {
                     color = info.mColors[i].mColor;
                     effectNo = 0;
@@ -127,7 +127,7 @@ void fn_8020C4C8(const Inventory::UnkD380* colors, const db::CostumeEditInfo& in
                     color = palette->mColor;
                     effectNo = palette->mNo;
                 }
-                param->mColors[i].mColorNo = colors->mUnk00[category];
+                param->mColors[i].mColorNo = colors->mColorNos[category];
                 param->mColors[i].mEffectNo = effectNo;
                 param->mColors[i].mColor.r = color.r;
                 param->mColors[i].mColor.g = color.g;

@@ -93,22 +93,22 @@ void fn_80204E54() {
         ParseWeaponName(csv.GetNextCell(), weapon.mCategory, weapon.mNumber);
         csv.GetNextCell();
         csv.GetNextCell();
-        weapon.mUnk8C = csv.GetNextCell();
+        weapon.mFileName = csv.GetNextCell();
         weapon.mUnk7C = atoi(csv.GetNextCell());
-        weapon.mUnk00 = atn::atof(csv.GetNextCell());
-        weapon.mUnk04 = atn::atof(csv.GetNextCell());
-        weapon.mUnk08 = atn::atof(csv.GetNextCell());
-        weapon.mUnk0C = atn::atof(csv.GetNextCell());
-        weapon.mUnk10 = atn::atof(csv.GetNextCell());
-        weapon.mUnk14 = atn::atof(csv.GetNextCell());
-        weapon.mUnk28 = atn::atof(csv.GetNextCell());
-        weapon.mUnk2C = atn::atof(csv.GetNextCell());
-        weapon.mUnk20 = atoi(csv.GetNextCell());
-        weapon.mUnk24 = atoi(csv.GetNextCell());
-        weapon.mUnk18 = atn::atof(csv.GetNextCell());
+        weapon.mAtk = atn::atof(csv.GetNextCell());
+        weapon.mMAtk = atn::atof(csv.GetNextCell());
+        weapon.mDef = atn::atof(csv.GetNextCell());
+        weapon.mMDef = atn::atof(csv.GetNextCell());
+        weapon.mGuardDefRate = atn::atof(csv.GetNextCell());
+        weapon.mGuardMDefRate = atn::atof(csv.GetNextCell());
+        weapon.mRange = atn::atof(csv.GetNextCell());
+        weapon.mSpread = atn::atof(csv.GetNextCell());
+        weapon.mShotMax = atoi(csv.GetNextCell());
+        weapon.mReloadTime = atoi(csv.GetNextCell());
+        weapon.mCriticalRate = atn::atof(csv.GetNextCell());
         weapon.mUnk1C = atn::atof(csv.GetNextCell());
-        weapon.mUnk30 = atoi(csv.GetNextCell());
-        weapon.mUnk34 = atoi(csv.GetNextCell());
+        weapon.mPower = atoi(csv.GetNextCell());
+        weapon.mPowerResist = atoi(csv.GetNextCell());
 
         std::string text(csv.GetNextCell());
         Tokenizer tokens(text, boost::char_separator<char>(":"));
@@ -122,51 +122,51 @@ void fn_80204E54() {
         csv.GetNextCell();
         csv.GetNextCell();
         csv.GetNextCell();
-        weapon.mUnkAC[0] = atoi(csv.GetNextCell());
-        weapon.mUnkAC[1] = atoi(csv.GetNextCell());
-        weapon.mUnkAC[2] = atoi(csv.GetNextCell());
-        weapon.mUnkB8 = FindWeaponKind(csv.GetNextCell());
+        weapon.mSkillIds[0] = atoi(csv.GetNextCell());
+        weapon.mSkillIds[1] = atoi(csv.GetNextCell());
+        weapon.mSkillIds[2] = atoi(csv.GetNextCell());
+        weapon.mKind = FindWeaponKind(csv.GetNextCell());
 
         const char* user = csv.GetNextCell();
         if (*user == 0) {
-            weapon.mUnkBC = 0x1F;
+            weapon.mUserFlags = 0x1F;
         }
         if (strcmp(user, "elza") == 0) {
-            weapon.mUnkBC = 0x8000;
+            weapon.mUserFlags = 0x8000;
         } else if (strcmp(user, "yuris") == 0) {
-            weapon.mUnkBC = 0x10000;
+            weapon.mUserFlags = 0x10000;
         } else if (strcmp(user, "kanan") == 0) {
-            weapon.mUnkBC = 0x20000;
+            weapon.mUserFlags = 0x20000;
         } else if (strcmp(user, "quark") == 0) {
-            weapon.mUnkBC = 0x40000;
+            weapon.mUserFlags = 0x40000;
         } else if (strcmp(user, "seiren") == 0) {
-            weapon.mUnkBC = 0x80000;
+            weapon.mUserFlags = 0x80000;
         } else if (strcmp(user, "manamia") == 0) {
-            weapon.mUnkBC = 0x100000;
+            weapon.mUserFlags = 0x100000;
         } else if (strcmp(user, "jackal") == 0) {
-            weapon.mUnkBC = 0x200000;
+            weapon.mUserFlags = 0x200000;
         } else {
             for (int i = 0; i < strlen(user); i++) {
                 if (user[i] != '-') {
-                    weapon.mUnkBC |= 1 << i;
+                    weapon.mUserFlags |= 1 << i;
                 }
             }
         }
 
         weapon.mUnkC0 = atoi(csv.GetNextCell());
         for (int i = 0; i < 2; i++) {
-            weapon.mUnkC4[i].mUnk00 = atoi(csv.GetNextCell());
-            weapon.mUnkC4[i].mUnk04 = atoi(csv.GetNextCell());
-            weapon.mUnkC4[i].mUnk08 = atoi(csv.GetNextCell());
-            weapon.mUnkC4[i].mUnk0C = atoi(csv.GetNextCell());
-            weapon.mUnkC4[i].mUnk10 = atoi(csv.GetNextCell());
+            weapon.mSPs[i].mType = atoi(csv.GetNextCell());
+            weapon.mSPs[i].mValue = atoi(csv.GetNextCell());
+            weapon.mSPs[i].mCondition = atoi(csv.GetNextCell());
+            weapon.mSPs[i].mArgument = atoi(csv.GetNextCell());
+            weapon.mSPs[i].mRate = atoi(csv.GetNextCell());
         }
-        weapon.mUnkEC = atoi(csv.GetNextCell());
-        weapon.mUnkF0 = atoi(csv.GetNextCell());
-        weapon.mUnkF4 = csv.GetNextCell();
-        weapon.mUnk104 = csv.GetNextCell();
-        weapon.mUnk114 = atoi(csv.GetNextCell());
-        weapon.mUnk118 = FindWeaponRank(csv.GetNextCell());
+        weapon.mSortPriority = atoi(csv.GetNextCell());
+        weapon.mIsCrossbow = atoi(csv.GetNextCell());
+        weapon.mDropMapFirst = csv.GetNextCell();
+        weapon.mDropMapLast = csv.GetNextCell();
+        weapon.mRare = atoi(csv.GetNextCell());
+        weapon.mRank = FindWeaponRank(csv.GetNextCell());
 
         const char* name = csv.GetNextCell();
         if (*name != 0) {
@@ -187,10 +187,10 @@ void fn_80204E54() {
         }
         csv.GetNextCell();
         csv.GetNextCell();
-        weapon.mUnk124 = atoi(csv.GetNextCell());
+        weapon.mPrice = atoi(csv.GetNextCell());
         weapon.mUnk128 = atoi(csv.GetNextCell());
         csv.GetNextCell();
-        weapon.mUnk12C = atn::atoi(csv.GetNextCell());
+        weapon.mFlags = atn::atoi(csv.GetNextCell());
         index++;
     }
     for (; index < (int)sWeaponNum; index++) {
@@ -292,7 +292,7 @@ int fn_80206D18(const ArmsParam* weapon, int player, int slot) {
     int result = 0;
     switch (player) {
     case 0:
-        if (weapon->mUnkBC & 0x8001) {
+        if (weapon->mUserFlags & 0x8001) {
             if (slot == 0) {
                 if (weapon->mCategory != 1) {
                     result = 1;
@@ -308,32 +308,32 @@ int fn_80206D18(const ArmsParam* weapon, int player, int slot) {
         }
         break;
     case 3:
-        if ((weapon->mUnkBC & 0x80010) && weapon->mCategory != 1) {
+        if ((weapon->mUserFlags & 0x80010) && weapon->mCategory != 1) {
             result = 1;
         }
         break;
     case 2:
-        if ((weapon->mUnkBC & 0x40001) && slot == 0 && weapon->mCategory != 1) {
+        if ((weapon->mUserFlags & 0x40001) && slot == 0 && weapon->mCategory != 1) {
             result = 1;
         }
         break;
     case 6:
-        if ((weapon->mUnkBC & 0x200008) && slot == 0 && weapon->mCategory != 1) {
+        if ((weapon->mUserFlags & 0x200008) && slot == 0 && weapon->mCategory != 1) {
             result = 1;
         }
         break;
     case 1:
-        if ((weapon->mUnkBC & 0x20002) && slot == 0 && weapon->mCategory != 1) {
+        if ((weapon->mUserFlags & 0x20002) && slot == 0 && weapon->mCategory != 1) {
             result = 1;
         }
         break;
     case 5:
-        if ((weapon->mUnkBC & 0x100004) && slot == 0 && weapon->mCategory != 1) {
+        if ((weapon->mUserFlags & 0x100004) && slot == 0 && weapon->mCategory != 1) {
             result = 1;
         }
         break;
     case 4:
-        if ((weapon->mUnkBC & 0x10002) && slot == 0 && weapon->mCategory != 1) {
+        if ((weapon->mUserFlags & 0x10002) && slot == 0 && weapon->mCategory != 1) {
             result = 1;
         }
         break;
@@ -371,8 +371,8 @@ void fn_80206F44() {
         db::WeaponEffect effect;
         ParseWeaponName(csv.GetNextCell(), effect.mCategory, effect.mNumber);
         csv.GetNextCell();
-        effect.mUnk08 = atoi(csv.GetNextCell());
-        if (effect.mUnk08 > 0) {
+        effect.mCondition = atoi(csv.GetNextCell());
+        if (effect.mCondition > 0) {
             effect.mName = csv.GetNextCell();
             if ((int)strlen(effect.mName.c_str()) != 0) {
                 sWeaponEffects[i] = effect;

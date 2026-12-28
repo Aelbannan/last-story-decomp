@@ -257,7 +257,7 @@ public:
 
     void fn_8013A19C(int a) { mUnk3E39C = a; }  // weak function in the game, name unknown
     int GetHitId();  // 0x800F8548
-    // Fires db::Skill::mUnk48 bullets, homing ones if homing is set. Returns 0 only without a skill.
+    // Fires SkillBase::Effect::mBulletNum bullets, homing ones if homing is set. Returns 0 only without a skill.
     int Throw(CharaTask* owner, const db::Skill* skill, const atn::Vector3& position, const atn::Vector3& direction, const HomingParam* homing, unsigned int flags, int arg7, float arg8, float arg9);  // 0x800F8574
     int Attack(AttackResult* results, int resultMax, CharaTask* attacker, const db::Skill* skill, int hitId, float angle, int arg7, int hitMax);  // 0x800F8C6C
     int Attack(CharaTask* attacker, const db::Skill* skill, int hitId, float arg6, int arg7, int arg8) {  // 0x802F0964

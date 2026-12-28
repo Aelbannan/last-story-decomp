@@ -46,7 +46,7 @@ struct SkillEffect {
     // Inlined in 0x8059D3B4, which tests the address of mUnk080. The name is descriptive.
     void SetRadius(const db::SkillBase* skill) {
         if (skill != 0) {
-            mRadius = skill->mEffect.mUnk44;
+            mRadius = skill->mEffect.mRadius;
         }
     }
 

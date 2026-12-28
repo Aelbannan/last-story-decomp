@@ -340,7 +340,7 @@ int WaitObject::Slot15(GimmickDamageParam* param) {
             continue;
         }
         const Unk51C& state = mUnk51C[mState];
-        if (state.mColli == 0 || param->mUnk2C == 0 || param->mUnk2C->mEffect.mUnk28 < row.mValues[0]) {
+        if (state.mColli == 0 || param->mUnk2C == 0 || param->mUnk2C->mEffect.mPower < row.mValues[0]) {
             continue;
         }
         BattleTask* battle = BattleTask::instance_;

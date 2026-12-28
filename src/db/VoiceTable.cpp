@@ -105,7 +105,7 @@ void fn_8021F47C() {
             }
         }
         for (int i = 0; i < db::VoiceTable::UNK_NUM; i++) {
-            table->mUnk15C[i] = atoi(csv.GetNextCell());
+            table->mMessageIds[i] = atoi(csv.GetNextCell());
         }
         index++;
     }
@@ -201,5 +201,5 @@ int db::VoiceTable::fn_8021FFB0(int index) const {
     if (index < 0 || UNK_NUM <= index) {
         return 0;
     }
-    return mUnk15C[index];
+    return mMessageIds[index];
 }

@@ -100,10 +100,10 @@ bool EnemyTasha::Query() {
     if (mUnk1640.IsLoading() || mUnk1634.IsLoading() || mUnk164C.IsLoading() || mUnk1658.IsLoading()) {
         return false;
     }
-    mStatus.mUnk18 |= 0x100;
-    mStatus.mUnk18 |= 0x10000;
-    mStatus.mUnk18 |= 1;
-    mStatus.mUnk18 |= 0x1000000;
+    mStatus.mImmuneCondition |= 0x100;
+    mStatus.mImmuneCondition |= 0x10000;
+    mStatus.mImmuneCondition |= 1;
+    mStatus.mImmuneCondition |= 0x1000000;
     unsigned int size = mUnk14B4.GetSize();
     fn_80355DD8(mUnk14B4.GetBuffer(), size);
     if (mUnk1438 != 0) {
@@ -232,9 +232,9 @@ void EnemyTasha::LoopExecute() {
             if (GetEventFlag(event.mUnk08) == 1) {
                 mUnk1630 = mUnk162C;
                 mPhase++;
-                mStatus.mHP -= 0.01f * mStatus.mUnkE8.mUnk84;
+                mStatus.mHP -= 0.01f * mStatus.mBaseParam.mMaxHP;
             } else {
-                mStatus.mHP += 0.05f * mStatus.mUnkE8.mUnk84;
+                mStatus.mHP += 0.05f * mStatus.mBaseParam.mMaxHP;
                 if (mEventDamageSkill != 0) {
                     atn::Vector3 position = mAIData.mTarget->mPosition + atn::GetFront(mAIData.mTarget->mRotation);
                     BattleTask* battle = BattleTask::instance_;
@@ -300,7 +300,7 @@ int EnemyTasha::vfunc65(AttackInfo& info) {
     }
     switch (mUnk14E0) {
     case 1:
-        if ((info.mSkill->mCondition.mUnk00 & 0x80000) == 0x80000) {
+        if ((info.mSkill->mCondition.mFlags & 0x80000) == 0x80000) {
             mUnk14E0 = 3;
             mUnk14E8 = 300.0f;
             SkillEffectManager::GetInstance()->Stop(this, mStanceSkill[1]);
@@ -319,8 +319,8 @@ int EnemyTasha::vfunc65(AttackInfo& info) {
         if (skill != 0 && skill->mId >= 503 && skill->mId <= 505) {
             return 0;
         }
-        if ((info.mSkill->mCondition.mUnk00 & 8u) == 8 || (info.mSkill->mCondition.mUnk00 & 0x200u) == 0x200 ||
-            (info.mSkill->mCondition.mUnk00 & 0x800000) == 0x800000) {
+        if ((info.mSkill->mCondition.mFlags & 8u) == 8 || (info.mSkill->mCondition.mFlags & 0x200u) == 0x200 ||
+            (info.mSkill->mCondition.mFlags & 0x800000) == 0x800000) {
             mUnk14E0 = 3;
             mUnk14E8 = 300.0f;
             SkillEffectManager::GetInstance()->Stop(this, mStanceSkill[2]);
@@ -350,7 +350,7 @@ void EnemyTasha::DamagedSub(AttackInfo& info) {
         if (mPhase < 2) {
             int next = mUnk1630 + 1;
             if (next < (int)mEvent.size()) {
-                float hp = mStatus.mUnkE8.mUnk84 * (mEvent[next].mUnk10 - 0.01f);
+                float hp = mStatus.mBaseParam.mMaxHP * (mEvent[next].mUnk10 - 0.01f);
                 if (mStatus.mHP < hp) {
                     mStatus.mHP = hp;
                 }
@@ -395,7 +395,7 @@ void EnemyTasha::DamagedSub(AttackInfo& info) {
     }
     int next = mUnk1630 + 1;
     if (next < (int)mEvent.size()) {
-        float hp = mStatus.mUnkE8.mUnk84 * (mEvent[next].mUnk10 - 0.01f);
+        float hp = mStatus.mBaseParam.mMaxHP * (mEvent[next].mUnk10 - 0.01f);
         if (mStatus.mHP < hp) {
             mStatus.mHP = hp;
         }
@@ -995,7 +995,7 @@ bool EnemyTasha::fn_8035AB78() {
     if (mAIData.mTarget->mSkill == 0) {
         return false;
     }
-    float rate = mStatus.mHP / mStatus.mUnkE8.mUnk84;
+    float rate = mStatus.mHP / mStatus.mBaseParam.mMaxHP;
     for (int i = mEvent.size() - 1; i >= 0; i--) {
         const Unk158C& event = mEvent[i];
         if (GetEventFlag(event.mUnk00) == 0 && rate <= event.mUnk10) {

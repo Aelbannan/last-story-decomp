@@ -19,7 +19,7 @@ public:
         if (BattleTask::instance_ != 0) {
             BattleTask::instance_->fn_801027A4(this);
         }
-        mStatus.mUnk224 = 0;
+        mStatus.mLife = 0;
         mPosition = atn::Vector3(10000.0f, 10000.0f, -10000.0f);
     }
 

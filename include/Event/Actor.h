@@ -248,7 +248,7 @@ public:
             unsigned int mSavedPause : 1;
             unsigned int mSavedVisible : 1;
             unsigned int mSavedColli : 1;
-            unsigned int mUnk18Bit11 : 1;   // bit 1 of CharaParamBase::mUnk9C
+            unsigned int mUnk18Bit11 : 1;   // bit 1 of CharaParamBase::mFlags
             unsigned int mUnk18Bit10 : 1;   // CharaTask::mUnk12A5_04
             unsigned int mUnk18Bit9 : 1;    // CharaMotionCommand::mUnk10
             unsigned int mUnk18Rest1 : 9;

@@ -76,7 +76,7 @@ Em303KrakenFoot::Em303KrakenFoot(atn::Task* parent, const gs::NpcSetPoint* point
     : EnemyTask(parent, point->mCharaId), mUnk14B8(0), mUnk14BC(0), mUnk14C0(0), mYOffset(20.0f), mUnk14CC(0),
       mUnk14D0(0), mSwingSkill(0), mPoundSkill(0), mHoldDamageInterval(0), mCatchDistance(0.0f), mBasePoint(0),
       mUnk14EC(0), mCatchNotifyFlagKind(-1), mCatchNotifyFlag(0), mUnk1504(0), mDebugDisp(0) {
-    mStatus.mUnkE8.mUnk9C |= 0x200;
+    mStatus.mBaseParam.mFlags |= 0x200;
     char path[0x100];
     const char* name = strstr(point->mUserData, "db_name=");
     if (name != 0) {
@@ -135,16 +135,16 @@ bool Em303KrakenFoot::Query() {
         mUnk1438->SetTaskPause(0);
         mUnk1438->FreezeTask();
     }
-    mStatus.mUnk18 |= 0x1C0;
-    mStatus.mUnk18 |= 0x10000;
-    mStatus.mUnk18 |= 0xC21D;
-    mStatus.mUnk18 |= 0x3800000;
+    mStatus.mImmuneCondition |= 0x1C0;
+    mStatus.mImmuneCondition |= 0x10000;
+    mStatus.mImmuneCondition |= 0xC21D;
+    mStatus.mImmuneCondition |= 0x3800000;
     unsigned int size = mUnk14B0.GetSize();
     fn_802E2640(mUnk14B0.GetBuffer(), size);
     mUnk14D4 = mModel.GetNodeMatrix("catch_point");
-    mStatus.mUnkE8.mUnk9C |= 2;
+    mStatus.mBaseParam.mFlags |= 2;
     mUnk54C |= 0x200;
-    mStatus.mUnkE8.mUnk9C |= 0x28;
+    mStatus.mBaseParam.mFlags |= 0x28;
     mPointMove.mMovePointType = 1;
     ChangeActionMode(0);
     return true;
@@ -320,7 +320,7 @@ void Em303KrakenFoot::UpdateDamageSphere() {
     DamageSphere sphere;
     sphere.mRadius = mUnk5B0;
     sphere.mPosition = mPosition + mUnk5A4;
-    if (mStatus.mUnkE8.CheckParamFlag(0x40)) {
+    if (mStatus.mBaseParam.CheckParamFlag(0x40)) {
         sphere.mPosition.y -= sphere.mRadius;
     } else {
         sphere.mPosition.y += sphere.mRadius;

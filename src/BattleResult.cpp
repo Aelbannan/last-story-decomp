@@ -228,25 +228,25 @@ void BattleResult::fn_800F0D14(int type) {
         mLevelUp[i]->SetVariablePos("base_point", memberX, 4);
     }
 
-    const atn::static_vector<Inventory::Unk6020, 8>& members = Inventory::Order()->GetUnk601C();
+    const atn::static_vector<Inventory::Unk6020, 8>& members = Inventory::Order()->GetMemberExps();
     mMemberNum = members.size();
     for (unsigned int i = 0; i < members.size(); i++) {
         mExp[i]->SetTimer(0.0f);
         mExpLoop[i]->SetTimer(0.0f);
-        if (members[i].mUnk8C > 0) {
+        if (members[i].mLevelUpNum > 0) {
             mLevelUp[i]->SetTimer(0.0f);
             mLevelUpLoop[i]->SetTimer(0.0f);
             mIsLevelUp[i] = 1;
         }
 
-        int exp = members[i].mUnk80 + members[i].mUnk84;
+        int exp = members[i].mBaseExp + members[i].mBonusExp;
         PlayerTask* player = members[i].mPlayer;
         CharaStatus* status = player->GetStatus();
         ExpCount count;
-        if (members[i].mUnk8C > 0) {
-            int nextExp = status->GetNextLevelExp(status->mUnk28.mUnk78 - 1);
-            if (members[i].mUnk8C == 1) {
-                int startExp = status->mGrowth.mUnk04 - exp;
+        if (members[i].mLevelUpNum > 0) {
+            int nextExp = status->GetNextLevelExp(status->mNakedParam.mLv - 1);
+            if (members[i].mLevelUpNum == 1) {
+                int startExp = status->mGrowth.mExp - exp;
                 count.mStartRate = (float)(nextExp + startExp) / (float)nextExp;
                 count.mEndRate = 1.0f;
                 count.mStart = startExp;
@@ -257,16 +257,16 @@ void BattleResult::fn_800F0D14(int type) {
                 count.mStartRate = 0.0f;
                 count.mEndRate = 1.0f;
             }
-        } else if (status->mUnk28.mUnk78 >= 99) {
+        } else if (status->mNakedParam.mLv >= 99) {
             count.mStart = 0;
             count.mEnd = 0;
             count.mStartRate = 0.0f;
             count.mEndRate = 0.0f;
         } else {
-            int nextExp = status->GetNextLevelExp(status->mUnk28.mUnk78);
-            int restExp = nextExp - status->mGrowth.mUnk04;
-            count.mStartRate = (float)(status->mGrowth.mUnk04 - exp) / (float)nextExp;
-            count.mEndRate = (float)status->mGrowth.mUnk04 / (float)nextExp;
+            int nextExp = status->GetNextLevelExp(status->mNakedParam.mLv);
+            int restExp = nextExp - status->mGrowth.mExp;
+            count.mStartRate = (float)(status->mGrowth.mExp - exp) / (float)nextExp;
+            count.mEndRate = (float)status->mGrowth.mExp / (float)nextExp;
             count.mStart = exp + restExp;
             count.mEnd = restExp;
         }

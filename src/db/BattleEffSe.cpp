@@ -34,21 +34,21 @@ void fn_802078C4() {
         if (cell[0] != '\0' && cell[0] != ';') {
             db::BattleEffSe& record = sBattleEffSes[index];
             record.mId = atoi(cell);
-            strncpy(record.mUnk004, csv.GetNextCell(), sizeof(record.mUnk004));
-            strncpy(record.mUnk024, csv.GetNextCell(), sizeof(record.mUnk024));
-            strncpy(record.mUnk044, csv.GetNextCell(), sizeof(record.mUnk044));
-            strncpy(record.mUnk064, csv.GetNextCell(), sizeof(record.mUnk064));
-            strncpy(record.mUnk084, csv.GetNextCell(), sizeof(record.mUnk084));
-            strncpy(record.mUnk0A4, csv.GetNextCell(), sizeof(record.mUnk0A4));
-            strncpy(record.mUnk0C4, csv.GetNextCell(), sizeof(record.mUnk0C4));
-            strncpy(record.mUnk0E4, csv.GetNextCell(), sizeof(record.mUnk0E4));
-            strncpy(record.mUnk104, csv.GetNextCell(), sizeof(record.mUnk104));
-            record.mUnk124 = atoi(csv.GetNextCell());
-            memset(record.mUnk128, 0, sizeof(record.mUnk128));
+            strncpy(record.mApplyEfp, csv.GetNextCell(), sizeof(record.mApplyEfp));
+            strncpy(record.mLoopEfp, csv.GetNextCell(), sizeof(record.mLoopEfp));
+            strncpy(record.mBulletEff, csv.GetNextCell(), sizeof(record.mBulletEff));
+            strncpy(record.mExplodeEfp, csv.GetNextCell(), sizeof(record.mExplodeEfp));
+            strncpy(record.mApplySe, csv.GetNextCell(), sizeof(record.mApplySe));
+            strncpy(record.mLoopSe, csv.GetNextCell(), sizeof(record.mLoopSe));
+            strncpy(record.mBulletSe, csv.GetNextCell(), sizeof(record.mBulletSe));
+            strncpy(record.mCamera0, csv.GetNextCell(), sizeof(record.mCamera0));
+            strncpy(record.mCamera1, csv.GetNextCell(), sizeof(record.mCamera1));
+            record.mUsedInTown = atoi(csv.GetNextCell());
+            memset(record.mMapNos, 0, sizeof(record.mMapNos));
             cell = csv.GetNextCell();
             atn::CsvPipe pipe(cell, strlen(cell));
             for (int i = 0; i < 4; i++) {
-                record.mUnk128[i] = atoi(pipe.GetNextCell());
+                record.mMapNos[i] = atoi(pipe.GetNextCell());
             }
             index++;
         }
@@ -68,11 +68,11 @@ const db::BattleEffSe* fn_80207C08(int index) {
 int fn_80207C34(const db::BattleEffSe* record, int number) {
     int result = 1;
     for (int i = 0; i < 4; i++) {
-        if (number == record->mUnk128[i]) {
+        if (number == record->mMapNos[i]) {
             result = 1;
             break;
         }
-        if (record->mUnk128[i] != 0) {
+        if (record->mMapNos[i] != 0) {
             result = 0;
         }
     }

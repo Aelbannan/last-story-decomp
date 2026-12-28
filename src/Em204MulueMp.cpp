@@ -156,7 +156,7 @@ Em204MulueMp::Em204MulueMp(atn::Task* parent, const gs::NpcSetPoint* point)
       mUnk150C(0), mUnk1510(0), mUnk1518(0), mMoveTime(600), mMoveDistMax(1.0e16f), mUnk15F8(0), mUnk15FC(0.0f),
       mUnk1600(1), mUnk1604(18000), mUnk1608(0), mSpinTackleID(0), mDebugDisp(0) {
     mUnk12A5_40 = 1;
-    mStatus.mUnkE8.mUnk9C |= 0x10;
+    mStatus.mBaseParam.mFlags |= 0x10;
     mUnk1524.LoadRequest("ef_sk002b.eff");
     mUnk1530.LoadRequest("ef_sk008d.efp");
     mUnk153C.LoadRequest("ef_uc011.efp");
@@ -262,11 +262,11 @@ bool Em204MulueMp::Query() {
                 }
             } while (csv.NextLine());
         }
-        mStatus.mUnk18 |= 0x10000;
-        mStatus.mUnk18 |= 0xC0;
-        mStatus.mUnk18 |= 0x1000000;
-        mStatus.mUnk18 |= 0x208;
-        mStatus.mUnk18 |= 0x2888414;
+        mStatus.mImmuneCondition |= 0x10000;
+        mStatus.mImmuneCondition |= 0xC0;
+        mStatus.mImmuneCondition |= 0x1000000;
+        mStatus.mImmuneCondition |= 0x208;
+        mStatus.mImmuneCondition |= 0x2888414;
         mUnk54C |= 0x200;
         if (mSpinPoint.size() != 0) {
             mUnk15D4 = mSpinPoint[0]->mPosition;
@@ -295,14 +295,14 @@ void Em204MulueMp::LoopExecute() {
     Update();
     fn_802B4B08();
     for (int i = 0; i < 7; i++) {
-        mStatus.mUnkE8.mUnk54[i] = 0.0f;
+        mStatus.mBaseParam.mAttributeRates[i] = 0.0f;
     }
     if (mUnk1518 == 1) {
-        mStatus.mUnkE8.mUnk54[0] = 4.0f;
-        mStatus.mUnkE8.mUnk54[1] = -4.0f;
+        mStatus.mBaseParam.mAttributeRates[0] = 4.0f;
+        mStatus.mBaseParam.mAttributeRates[1] = -4.0f;
     } else if (mUnk1518 == 2) {
-        mStatus.mUnkE8.mUnk54[0] = -4.0f;
-        mStatus.mUnkE8.mUnk54[1] = 4.0f;
+        mStatus.mBaseParam.mAttributeRates[0] = -4.0f;
+        mStatus.mBaseParam.mAttributeRates[1] = 4.0f;
     }
     if (mModel.GetMotionNo(0) == 320) {
         if (!mUnk1548.IsAttachedSound()) {
@@ -345,12 +345,12 @@ void Em204MulueMp::Damaged(AttackInfo& info, int a) {
 void Em204MulueMp::DamagedSub(AttackInfo& info) {
     if (info.mUnk64.mAmount != 0) {
         mUnk14EC += info.mUnk64.mAmount;
-        if (mUnk14EC >= mStatus.mUnkE8.mUnk84 / 2 && mUnk14E4 == 1) {
+        if (mUnk14EC >= mStatus.mBaseParam.mMaxHP / 2 && mUnk14E4 == 1) {
             mUnk14E4 = 3;
             mUnk14E8 = 0;
         }
     }
-    if ((mStatus.mUnk0C & 0x20) == 0x20) {
+    if ((mStatus.mCondition & 0x20) == 0x20) {
         StartDead();
     }
 }
@@ -370,8 +370,8 @@ void Em204MulueMp::vfunc63() {
         mUnk14D4 = mAIData.mTarget;
     }
     float rate;
-    if (mStatus.mUnkE8.mUnk84 > 0) {
-        rate = mStatus.mHP / mStatus.mUnkE8.mUnk84;
+    if (mStatus.mBaseParam.mMaxHP > 0) {
+        rate = mStatus.mHP / mStatus.mBaseParam.mMaxHP;
     } else {
         rate = 0.0f;
     }
@@ -979,7 +979,7 @@ void Em204MulueMp::fn_802B6F80() {
                 break;
             }
             mUnk14FC++;
-            if (mStatus.mHP / mStatus.mUnkE8.mUnk84 < 0.4f) {
+            if (mStatus.mHP / mStatus.mBaseParam.mMaxHP < 0.4f) {
                 if (rand() % 2 == 0) {
                     fn_802B6A5C(4);
                 } else {

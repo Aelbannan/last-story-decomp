@@ -87,18 +87,18 @@ Em202_01_BSpider::~Em202_01_BSpider() {}
 bool Em202_01_BSpider::Query() {
     if (!IsLoading() && (mUnk1438 == 0 || mUnk1438->IsQueriedTask()) && !mUnk1500.IsLoading() &&
         !mUnk150C.IsLoading() && !mUnk1518.IsLoading() && !mUnk1524.IsLoading() && !mUnk1530.IsLoading()) {
-        mStatus.mUnk18 |= 0x40;
-        mStatus.mUnk18 |= 0x80;
-        mStatus.mUnk18 |= 0x100;
-        mStatus.mUnk18 |= 0x10000;
-        mStatus.mUnk18 |= 0x8;
-        mStatus.mUnk18 |= 0x10;
-        mStatus.mUnk18 |= 0x200;
-        mStatus.mUnk18 |= 0x4000;
-        mStatus.mUnk18 |= 0x8000;
-        mStatus.mUnk18 |= 0x800000;
-        mStatus.mUnk18 |= 0x1000000;
-        mStatus.mUnk18 |= 0x2000000;
+        mStatus.mImmuneCondition |= 0x40;
+        mStatus.mImmuneCondition |= 0x80;
+        mStatus.mImmuneCondition |= 0x100;
+        mStatus.mImmuneCondition |= 0x10000;
+        mStatus.mImmuneCondition |= 0x8;
+        mStatus.mImmuneCondition |= 0x10;
+        mStatus.mImmuneCondition |= 0x200;
+        mStatus.mImmuneCondition |= 0x4000;
+        mStatus.mImmuneCondition |= 0x8000;
+        mStatus.mImmuneCondition |= 0x800000;
+        mStatus.mImmuneCondition |= 0x1000000;
+        mStatus.mImmuneCondition |= 0x2000000;
         mUnk500 *= 4.0f;
         mUnk14C8 = 2;
         if (mUnk1438 != 0) {
@@ -268,7 +268,7 @@ void Em202_01_BSpider::DamagedSub(AttackInfo& info) {
         ResetAction();
         StopEffects();
     }
-    if ((mStatus.mUnk0C & 0x20) == 0x20) {
+    if ((mStatus.mCondition & 0x20) == 0x20) {
         fn_80272660();
     } else if (info.mSkill != 0 && info.mSkill->mId == 6033) {
         StartStun();

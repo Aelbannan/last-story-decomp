@@ -35,7 +35,7 @@ namespace chr {
 static const char* const CHANT_SE_NAME = "SE_BTCOM_031";
 
 static inline bool IsSkillUnkAC_40000(const db::Skill* skill) {
-    return (skill->mUnkAC & 0x40000) == 0x40000;
+    return (skill->mFlags & 0x40000) == 0x40000;
 }
 
 // Color of the magic of a player character.
@@ -128,7 +128,7 @@ int ControlChant::VFunc01() {
         }
         skill = mOwner->mSkill;
         if (skill != 0) {
-            mUnk28 = skill->mEffect.mUnk44;
+            mUnk28 = skill->mEffect.mRadius;
             if (skill->mUnk02 == 4) {
                 mUnk34 = mOwner;
                 mUnk08 = mOwner->GetPosition() + mOwner->GetFront() * 0.1f;
@@ -141,14 +141,14 @@ int ControlChant::VFunc01() {
         }
         if (Config::instance_->GetKeyInput().On(5) != 0) {
             mUnk2C += rate * atn::RenderConfig::instance_->mFrameSpeed * mOwner->mModel.GetUnk350();
-            fn_801C3458(0, baseSkill->mEffect.mUnk44, 1000.0f, 2.0f * (float)M_PI);
+            fn_801C3458(0, baseSkill->mEffect.mRadius, 1000.0f, 2.0f * (float)M_PI);
             if (mUnk34 != 0) {
                 mUnk08 = mUnk34->GetPosition();
             }
             if (skill->mUnk02 == 3 || skill->mUnk02 == 4) {
                 mUnk08 = mUnk14 + mOwner->GetFront() * 0.1f;
             }
-        } else if (mUnk2C >= mUnk38 || (skill != 0 && mUnk2C >= skill->mUnkC0)) {
+        } else if (mUnk2C >= mUnk38 || (skill != 0 && mUnk2C >= skill->mCastTime)) {
             mUnk44 = true;
             result = 1;
             if (skill != 0 && fullSkill == skill && skill->mId >= 6042 && skill->mId <= 6046) {
@@ -164,7 +164,7 @@ int ControlChant::VFunc01() {
         }
     } else {
         skill = mOwner->mSkill;
-        mUnk28 = skill != 0 ? skill->mEffect.mUnk44 : 1.0f;
+        mUnk28 = skill != 0 ? skill->mEffect.mRadius : 1.0f;
         if (!mUnk47) {
             if (mUnk34 == 0 || !mUnk34->IsUnkD()) {
                 mUnk08 = mOwner->mAIData.GetTargetPosition(2);
@@ -194,7 +194,7 @@ int ControlChant::VFunc01() {
                     float length = direction.GetLength();
                     direction.Normalize();
                     unsigned int mask = 0x80000002;
-                    float range = skill != 0 ? skill->mEffect.mUnk44 : 1.0f;
+                    float range = skill != 0 ? skill->mEffect.mRadius : 1.0f;
                     end -= direction * range * 0.8f;
                     if (length > range && atn::ColliList::GetInstance()->FindSegmentHitPosition(0, start, end, 0x80000002, 0, 0) != 0) {
                         atn::Vector3 side(direction.Cross(atn::Vector3(0.0f, 1.0f, 0.0f)));
@@ -242,7 +242,7 @@ int ControlChant::VFunc01() {
         mOwner->SetRotation(rotation);
     }
     float height = 12.0f;
-    if (skill != 0 && (skill->mUnkAC & 0x20) != 0) {
+    if (skill != 0 && (skill->mFlags & 0x20) != 0) {
         height *= 1.5f;
     }
     if (Config::instance_->mUnk040 != 0 && mOwner->mPosition.y - mUnk14.y < height && fn_801C3D1C()) {
@@ -267,7 +267,7 @@ int ControlChant::VFunc01() {
     mOwner->mUnkF7C = mUnk34;
     mOwner->mUnkFB8 = mUnk2C;
     mOwner->mUnk12AA_01 = mUnk45;
-    if ((mOwner->mStatus.mUnk0C & 4) == 4) {
+    if ((mOwner->mStatus.mCondition & 4) == 4) {
         mUnk44 = false;
         result = 1;
     }
@@ -313,8 +313,8 @@ ControlMagic::ControlMagic(CharaTask* owner, CharaTask* target, const atn::Vecto
                     model.SetMotionSpeed(0, 1.2f);
                     BattleTask::instance_->fn_80105B3C(mOwner);
                     mUnk1F = true;
-                    if (skill->mUnkB0 != 0) {
-                        BattleTask::instance_->PlayApplyEfp(skill->mUnkB0, 0, 0, &mOwner->mModel, atn::constant::VEC3_ZERO,
+                    if (skill->mEffectId != 0) {
+                        BattleTask::instance_->PlayApplyEfp(skill->mEffectId, 0, 0, &mOwner->mModel, atn::constant::VEC3_ZERO,
                                                             atn::constant::VEC3_ZERO, 1.0f, atn::Color(1.0f, 1.0f, 1.0f, 1.0f));
                     }
                     break;
@@ -327,8 +327,8 @@ ControlMagic::ControlMagic(CharaTask* owner, CharaTask* target, const atn::Vecto
                         BattleTask::instance_->fn_80105B3C(mOwner);
                     }
                     mUnk1F = true;
-                    if (skill->mUnkB0 != 0) {
-                        BattleTask::instance_->PlayApplyEfp(skill->mUnkB0, 0, 0, &mOwner->mModel, atn::constant::VEC3_ZERO,
+                    if (skill->mEffectId != 0) {
+                        BattleTask::instance_->PlayApplyEfp(skill->mEffectId, 0, 0, &mOwner->mModel, atn::constant::VEC3_ZERO,
                                                             atn::constant::VEC3_ZERO, 1.0f, atn::Color(1.0f, 1.0f, 1.0f, 1.0f));
                     }
                     break;
@@ -336,9 +336,9 @@ ControlMagic::ControlMagic(CharaTask* owner, CharaTask* target, const atn::Vecto
                     model.SetMotion(0, 0x6B, 0.0f, 0, 0, 0.1f, 1);
                     break;
             }
-        } else if ((skill->mUnkAC & 0x20) == 0x20) {
+        } else if ((skill->mFlags & 0x20) == 0x20) {
             model.SetMotion(0, 0x6B, 0.0f, 0, 0, 0.1f, 1);
-        } else if (skill->mUnkC0 <= 0) {
+        } else if (skill->mCastTime <= 0) {
             model.SetMotion(0, 0x6A, 0.0f, 0, 0, 0.1f, 1);
         } else {
             model.SetMotion(0, 0x67, 0.0f, 0, 0, 0.1f, 1);
@@ -487,7 +487,7 @@ int ControlMagic::VFunc01() {
                         homing.mTarget = mUnk14;
                         homing.mUnk10 = 0.04f * (float)M_PI;
                         homing.mUnk18 = 0.0f;
-                        homing.mUnk14 = length / skill->mEffect.mUnk38;
+                        homing.mUnk14 = length / skill->mEffect.mBulletSpeed;
                         BattleTask::instance_->Throw(mOwner, skill, start, direction, &homing, 0x100, 0, 0.0f, 1.0f);
                     } else {
                         BattleTask::instance_->Throw(mOwner, skill, start, direction, 0, 0, 0, 0.0f, mUnk20);
@@ -543,12 +543,12 @@ int ControlMagic::VFunc01() {
                 PlayerTask* player = PlayerManager::instance_->GetCharaTop();
                 Battle::ApplyResult result;
                 Battle::ApplySkillChara(&result, skill, player, player, 0, Battle::gNullFactor, 0, 0);
-                if (skill->mUnkB0 != 0) {
-                    BattleTask::instance_->PlayExplodeEfp(skill->mUnkB0, 0, 0, &player->mModel,
+                if (skill->mEffectId != 0) {
+                    BattleTask::instance_->PlayExplodeEfp(skill->mEffectId, 0, 0, &player->mModel,
                                                           atn::constant::VEC3_ZERO, atn::constant::VEC3_ZERO, 1.0f, atn::Color(1.0f, 1.0f, 1.0f, 1.0f));
-                    BattleTask::instance_->PlayExplodeSe(skill->mUnkB0, mOwner->GetPosition(), 1.0f);
+                    BattleTask::instance_->PlayExplodeSe(skill->mEffectId, mOwner->GetPosition(), 1.0f);
                 }
-                player->mStatus.mMP = player->mStatus.mUnkE8.mUnk88;
+                player->mStatus.mMP = player->mStatus.mBaseParam.mMaxMP;
             } else {
                 Battle::ApplyResult result;
                 if (!mUnk1E) {
@@ -565,11 +565,11 @@ int ControlMagic::VFunc01() {
                 } else {
                     Battle::ApplySkillGround(&result, skill, mOwner, mUnk08, mOwner->GetDirection(), 0);
                 }
-                if (skill->mUnkB0 != 0) {
-                    BattleTask::instance_->PlayApplyEfp(skill->mUnkB0, 0, 0, 0, mOwner->GetPosition(),
+                if (skill->mEffectId != 0) {
+                    BattleTask::instance_->PlayApplyEfp(skill->mEffectId, 0, 0, 0, mOwner->GetPosition(),
                                                         mOwner->GetDirection(), 1.0f,
                                                         atn::Color(1.0f, 1.0f, 1.0f, 1.0f));
-                    BattleTask::instance_->PlayExplodeSe(skill->mUnkB0, mOwner->GetPosition(), 1.0f);
+                    BattleTask::instance_->PlayExplodeSe(skill->mEffectId, mOwner->GetPosition(), 1.0f);
                 }
             }
             if ((mOwner->mType == 0 || mOwner->mType == 3) && fn_8021A984(skill) &&
@@ -622,7 +622,7 @@ int ControlMagic::VFunc01() {
         }
         mOwner->mUnk12AA_04 = 0;
     } else if (model.GetMotionFrame(0) >= model.GetMotionEndFrame(0)) {
-        if (skill->mUnkC0 <= 0) {
+        if (skill->mCastTime <= 0) {
             if (mOwner->mType == 2 || mOwner->mType == 3) {
                 mOwner->SetSkill(0);
                 mOwner->fn_8016DA4C();

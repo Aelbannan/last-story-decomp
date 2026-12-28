@@ -68,7 +68,7 @@ void CrossbowMenuTask::fn_801E9544() {
     mItemIds.clear();
     mUnk160 = 1;
     const ArrowSet* arrowSet = fn_8020787C(GameTask::instance_->GetGlobalFlag(0x64));
-    if (arrowSet == 0 || arrowSet->mUnk04.size() == 0) {
+    if (arrowSet == 0 || arrowSet->mItemIds.size() == 0) {
         mItemIds.push_back(mUnk158);
         for (int i = 0; i < db::GetSkillNum(); i++) {
             int itemId = Inventory::Order()->fn_804446BC(5, db::GetSkillList()[i].mId);
@@ -80,12 +80,12 @@ void CrossbowMenuTask::fn_801E9544() {
         mItemIds.push_back(412);
     } else {
         int found = 0;
-        for (unsigned int i = 0; i < arrowSet->mUnk04.size(); i++) {
-            if (mUnk158 == arrowSet->mUnk04[i]) {
-                mItemIds.insert(mItemIds.begin(), arrowSet->mUnk04[i]);
+        for (unsigned int i = 0; i < arrowSet->mItemIds.size(); i++) {
+            if (mUnk158 == arrowSet->mItemIds[i]) {
+                mItemIds.insert(mItemIds.begin(), arrowSet->mItemIds[i]);
                 found = 1;
             } else {
-                mItemIds.push_back(arrowSet->mUnk04[i]);
+                mItemIds.push_back(arrowSet->mItemIds[i]);
             }
         }
         if (!found && !mItemIds.empty()) {
@@ -204,13 +204,13 @@ void CrossbowMenuTask::fn_801E9B84(int index, int slot) {
     if (lbl_8087F610 != 0 && item->mId == 101) {
         PlayerTask* player = PlayerManager::instance_->GetCharaTop();
         int skillId = 0;
-        if (player->mParam->mUnk11C == 3 || player->mCharaId == 700018) {
-            const db::Skill* skill = db::GetSkill(player->mStatus.mUnk2CC[0].mUnk00[0]);
-            if (skill != 0 && skill->mUnkC8 > 0) {
-                skillId = skill->mUnkC8;
+        if (player->mParam->mArmsType == 3 || player->mCharaId == 700018) {
+            const db::Skill* skill = db::GetSkill(player->mStatus.mSkillPacks[0].mSkillIds[0]);
+            if (skill != 0 && skill->mBaseSkillId > 0) {
+                skillId = skill->mBaseSkillId;
             }
         } else if (player->mCharaId == 700022 || player->mCharaId == 700023) {
-            skillId = player->mStatus.mUnk2CC[1].mUnk00[0];
+            skillId = player->mStatus.mSkillPacks[1].mSkillIds[0];
         }
         if (skillId > 0) {
             const db::Skill* skill = db::GetSkill(skillId);
@@ -270,7 +270,7 @@ int CrossbowMenuTask::fn_801EA01C() const {
     int itemId = mItemIds[mUnk150];
     if (itemId != 0 && Inventory::instance_->GetItemNum(itemId) > 0) {
         const db::Item* item = db::GetItem(itemId);
-        skillId = item->mUnkC4;
+        skillId = item->mSkillId;
         if (itemId == 0x71) {
             skillId += rand() % 3;
         }
@@ -309,12 +309,12 @@ CrossbowMenuTask::ArrowIcon CrossbowMenuTask::fn_801EA11C(const db::Item* item) 
             return sUnk80782900[4];
         }
         for (int i = 0; i < 2; i++) {
-            if (item->mUnkEC[i].mUnk08 == 5 || item->mUnkEC[i].mUnk08 == 6) {
+            if (item->mSPs[i].mCondition == 5 || item->mSPs[i].mCondition == 6) {
                 return sUnk80782900[0];
             }
         }
-        const db::Skill* skill = db::GetSkill(item->mUnkC4);
-        if (skill != 0 && skill->mCondition.mUnk00 != 0) {
+        const db::Skill* skill = db::GetSkill(item->mSkillId);
+        if (skill != 0 && skill->mCondition.mFlags != 0) {
             return sUnk80782900[2];
         }
     }

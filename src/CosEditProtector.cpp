@@ -871,14 +871,14 @@ void CosEditProtector::VFunc23() {
             mUnkB18->GetModel()->SetVariableFloat("sortID", 1.0f);
             mUnkB18->GetModel()->SetVariableFloat("sortSub", 0.0f);
             for (int i = 0; i < 10; i++) {
-                fn_801D77A0(&Inventory::instance_->GetUnkD540(i), mUnkBB8[i], &mUnk50[mUnkB8C], mUnk108[1].mUnk00[i],
+                fn_801D77A0(&Inventory::instance_->GetSavedColors(i), mUnkBB8[i], &mUnk50[mUnkB8C], mUnk108[1].mUnk00[i],
                             -1);
             }
         } else {
             mUnkB18->GetModel()->SetVariableFloat("sortID", 0.0f);
             mUnkB18->GetModel()->SetVariableFloat("sortSub", 1.0f);
             for (unsigned int i = 0; i < mUnk1BD0.size(); i++) {
-                fn_801D77A0(&Inventory::instance_->mUnkD940[mUnk1BD0[i].mUnk00], mUnkBB8[i], &mUnk50[mUnkB8C],
+                fn_801D77A0(&Inventory::instance_->mDefaultColors[mUnk1BD0[i].mUnk00], mUnkBB8[i], &mUnk50[mUnkB8C],
                             mUnk108[1].mUnk00[i], mUnk1BD0[i].mUnk04);
             }
         }
@@ -1330,8 +1330,8 @@ void CosEditProtector::VFunc11(int value) {
         case 8: {
             fn_801CE5B0(7, 1);
             int playerType = GetEditChara()->mUnk4C;
-            Inventory::UnkD380* colors = &Inventory::instance_->mUnkD380[playerType];
-            int index = fn_8020BE40(colors->mUnk00[fn_80117214(mUnk1BB8)]);
+            Inventory::UnkD380* colors = &Inventory::instance_->mColors[playerType];
+            int index = fn_8020BE40(colors->mColorNos[fn_80117214(mUnk1BB8)]);
             mUnk1F8 = index % 8;
             mUnk1FC = index / 8;
             mUnkFC = 1;
@@ -1350,7 +1350,7 @@ void CosEditProtector::VFunc11(int value) {
                 int playerType = GetEditChara()->mUnk4C;
                 status = &Inventory::instance_->mStatus[playerType];
             }
-            int index = fn_8020BF20(status->mUnk231 - 1);
+            int index = fn_8020BF20(status->mArmorEffect - 1);
             mUnk200 = index % 8;
             mUnk204 = index / 8;
             fn_801D7354(mUnkAE0);

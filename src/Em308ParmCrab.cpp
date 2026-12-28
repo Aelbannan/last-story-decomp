@@ -26,7 +26,7 @@
 #include "gs/NpcSetPoint.h"
 
 inline int Em308ParmCrab::GetWaitTime() const {
-    return mNeedleSkill != 0 ? mNeedleSkill->mEffect.mUnk54 : 90;
+    return mNeedleSkill != 0 ? mNeedleSkill->mEffect.mInterval : 90;
 }
 
 inline void Em308ParmCrab::ResetAction() {
@@ -67,7 +67,7 @@ inline void Em308ParmCrab::StartKeepDistance(CharaTask* target) {
         mModel.mMotionSets[0].mUnk20 = 1.0f;
         mModel.SetMotionSpeed(0, 1.0f);
         mModel.SetMotion(0, 20, 0.0f, 1, 0, 0.1f, 1);
-        mUnk15D0 = mTackleSkill != 0 ? mTackleSkill->mEffect.mUnk54 : 60;
+        mUnk15D0 = mTackleSkill != 0 ? mTackleSkill->mEffect.mInterval : 60;
     }
 }
 
@@ -215,10 +215,10 @@ bool Em308ParmCrab::Query() {
                 }
             } while (csv.NextLine());
         }
-        mStatus.mUnk18 |= 0x1C1;
-        mStatus.mUnk18 |= 0x10000;
-        mStatus.mUnk18 |= 0x4010;
-        mStatus.mUnk18 |= 0x3000000;
+        mStatus.mImmuneCondition |= 0x1C1;
+        mStatus.mImmuneCondition |= 0x10000;
+        mStatus.mImmuneCondition |= 0x4010;
+        mStatus.mImmuneCondition |= 0x3000000;
         mUnk15D0 += rand() % 60;
         mUnk1258 = mEffectCharaScale;
         atn::MindowsFolder* folder = mUnk1614.CreateFolder("em308_ParmCrab");
@@ -430,7 +430,7 @@ void Em308ParmCrab::StartAppear(const atn::Vector3& a, const atn::Vector3& b) {
 void Em308ParmCrab::fn_802F8EBC() {
     float power = 0.0f;
     float speed = 1.0f;
-    if ((mStatus.mUnk0C & 0x8000) == 0x8000) {
+    if ((mStatus.mCondition & 0x8000) == 0x8000) {
         speed *= 0.5f;
     }
     speed *= mStatus.GetMotionSpeedRate();
@@ -464,7 +464,7 @@ void Em308ParmCrab::fn_802F8EBC() {
 
 void Em308ParmCrab::fn_802F93F0() {
     mUnk15D4--;
-    if (mBasePoints.size() != 0 && mStatus.mHP / mStatus.mUnkE8.mUnk84 < mEscapeHpRate && mUnk15BC != 0 &&
+    if (mBasePoints.size() != 0 && mStatus.mHP / mStatus.mBaseParam.mMaxHP < mEscapeHpRate && mUnk15BC != 0 &&
         !mUnk15BC->GetUnk12A4_10()) {
         fn_802FC2E0(mUnk15BC);
     }
@@ -491,7 +491,7 @@ void Em308ParmCrab::fn_802F93F0() {
         if (lbl_8087EE98->FindSphereHitPosition(0, mPosition, move, 3.0f, 0x80000000, 0, 0)) {
             float range = 30.0f;
             if (mTackleSkill != 0) {
-                range = mTackleSkill->mEffect.mUnk2C;
+                range = mTackleSkill->mEffect.mRange;
             }
             if (distance < range) {
                 SetControlMode(3);
@@ -604,9 +604,9 @@ void Em308ParmCrab::fn_802FA2F4() {
     rotation = atn::GetRotationFromDirection(diff);
     float range = 30.0f;
     if (mTackleSkill != 0) {
-        range = mTackleSkill->mEffect.mUnk2C;
+        range = mTackleSkill->mEffect.mRange;
     }
-    if (mBasePoints.size() != 0 && mStatus.mHP / mStatus.mUnkE8.mUnk84 < mEscapeHpRate && mUnk15BC != 0 &&
+    if (mBasePoints.size() != 0 && mStatus.mHP / mStatus.mBaseParam.mMaxHP < mEscapeHpRate && mUnk15BC != 0 &&
         !mUnk15BC->GetUnk12A4_10()) {
         fn_802FC2E0(mUnk15BC);
     }
@@ -636,7 +636,7 @@ void Em308ParmCrab::fn_802FA764() {
     atn::Vector3 diff = mUnk15BC->mPosition - mPosition;
     distance = diff.GetLengthXZ();
     rotation = atn::GetRotationFromDirection(diff);
-    if (mBasePoints.size() != 0 && mStatus.mHP / mStatus.mUnkE8.mUnk84 < mEscapeHpRate && mUnk15BC != 0 &&
+    if (mBasePoints.size() != 0 && mStatus.mHP / mStatus.mBaseParam.mMaxHP < mEscapeHpRate && mUnk15BC != 0 &&
         !mUnk15BC->GetUnk12A4_10()) {
         fn_802FC2E0(mUnk15BC);
     }
@@ -658,7 +658,7 @@ void Em308ParmCrab::fn_802FA764() {
     } else {
         float range = 30.0f;
         if (mTackleSkill != 0) {
-            range = mTackleSkill->mEffect.mUnk2C;
+            range = mTackleSkill->mEffect.mRange;
         }
         if (distance >= 0.8f * range && distance <= 1.2f * range) {
             mUnk15CC = 1;
@@ -677,7 +677,7 @@ void Em308ParmCrab::fn_802FA764() {
             distance *= distance / range;
         }
         mRotation.y = atn::GetRotationFromDirection(mUnk15BC->GetPosition() - mPosition).y;
-        if ((mStatus.mUnk0C & 0x2000000) == 0x2000000 || (mStatus.mUnk0C & 0x8000) == 0x8000) {
+        if ((mStatus.mCondition & 0x2000000) == 0x2000000 || (mStatus.mCondition & 0x8000) == 0x8000) {
             speed *= 0.5f;
         }
         speed *= mStatus.GetMotionSpeedRate();

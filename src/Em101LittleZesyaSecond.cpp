@@ -117,10 +117,10 @@ bool Em101LittleZesyaSecond::Query() {
             mUnk1438->SetTaskPause(0);
             mUnk1438->FreezeTask();
         }
-        mStatus.mUnk18 |= 0x1C0;
-        mStatus.mUnk18 |= 0x10000;
-        mStatus.mUnk18 |= 0xC21D;
-        mStatus.mUnk18 |= 0x3800000;
+        mStatus.mImmuneCondition |= 0x1C0;
+        mStatus.mImmuneCondition |= 0x10000;
+        mStatus.mImmuneCondition |= 0xC21D;
+        mStatus.mImmuneCondition |= 0x3800000;
         mStatus.LearnSkill(2);
         mStatus.LearnSkill(3);
         return true;
@@ -318,7 +318,7 @@ void Em101LittleZesyaSecond::DamagedSub(AttackInfo& info) {
         }
     }
     mUnk1548++;
-    if ((mStatus.mUnk0C & 0x20) == 0x20) {
+    if ((mStatus.mCondition & 0x20) == 0x20) {
         fn_802620A8();
     }
 }
@@ -326,10 +326,10 @@ void Em101LittleZesyaSecond::DamagedSub(AttackInfo& info) {
 void Em101LittleZesyaSecond::fn_80261078() {
     atn::Vector3 target(mUnk14B8->GetPosition());
     float length = (target - mPosition).GetLength();
-    float range = mNormalAttack->mEffect.mUnk2C + mStatus.mUnkE8.mUnk28 - 8.0f;
+    float range = mNormalAttack->mEffect.mRange + mStatus.mBaseParam.mRange - 8.0f;
     mUnk14D4 = mStatus.fn_80316F74() ? 40 : 20;
     mUnk14D8 = 90;
-    float hpRate = mStatus.mUnkE8.mUnk84 > 0 ? mStatus.mHP / mStatus.mUnkE8.mUnk84 : 0.0f;
+    float hpRate = mStatus.mBaseParam.mMaxHP > 0 ? mStatus.mHP / mStatus.mBaseParam.mMaxHP : 0.0f;
     if (hpRate < 0.5f) {
         mUnk14D4 /= 2;
         mUnk14D8 /= 4;
@@ -530,7 +530,7 @@ void Em101LittleZesyaSecond::fn_802621D4(atn::Vector3& position, float& angle) {
     atn::Vector3 direction = mUnk14B8->mPosition - mWarpCenterPoint;
     direction.Normalize();
     if (mUnk14E8 == 1) {
-        position = mUnk14B8->mPosition + -direction * (mNormalAttack->mEffect.mUnk2C + mStatus.mUnkE8.mUnk28) * 0.75f;
+        position = mUnk14B8->mPosition + -direction * (mNormalAttack->mEffect.mRange + mStatus.mBaseParam.mRange) * 0.75f;
         position.y += 100.0f;
     } else {
         direction = mPosition - mWarpCenterPoint;

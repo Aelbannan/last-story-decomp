@@ -95,7 +95,7 @@ void Trap::LoopExecute() {
         if (Config::instance_->mUnk48C.fn_8012476C(0x22) != 0) {
             mTimer--;
         }
-        if (mPlayer != 0 && (mPlayer->mStatus.mUnk0C & 0x20) == 0x20) {
+        if (mPlayer != 0 && (mPlayer->mStatus.mCondition & 0x20) == 0x20) {
             ScriptParam param(5);
             ScriptTrigger(&param);
         } else if (mTimer < 0) {

@@ -83,12 +83,12 @@ struct GameSaveData {
             bool IsChara(const CharaTask* chara) const { return mId == chara->mScriptID; }
 
             unsigned short mFlags;       // +0x00
-            unsigned char mUnk02;        // +0x02, CharaAIData::mUnkC0
+            unsigned char mBattleMode;   // +0x02, CharaAIData::mUnkC0
             signed char mArms;           // +0x03, index of the weapon, negative for none
             int mId;                     // +0x04, CharaTask::mScriptID
             atn::Vector3 mPosition;      // +0x08
             atn::Vector3 mRotation;      // +0x14
-            int mUnk20;                  // +0x20, CharaAIData::mUnkB4
+            int mAreaID;                 // +0x20, CharaAIData::mUnkB4
             unsigned short mMoveType;    // +0x24, CharaPointMove::mUnk44
             unsigned short mMoveFlags;   // +0x26, CharaPointMove::mUnk48
             int mMoveId;                 // +0x28, point or character to go to
@@ -123,17 +123,17 @@ struct GameSaveData {
         void Load() const {
             if (Inventory::instance_ != 0) {
                 for (unsigned int i = 0; i < Inventory::PARTY_MAX; i++) {
-                    if ((mUnkFC0 & (1 << i)) == 1 << i) {
+                    if ((mSavedMembers & (1 << i)) == 1 << i) {
                         Inventory::instance_->GetStatus(i).fn_8052C668(mStatus[i]);
                         Inventory::instance_->GetStatus(i).SetOwner(0);
-                        Inventory::instance_->GetStatus(i).ClearUnk380();
+                        Inventory::instance_->GetStatus(i).ClearBuffSPs();
                     }
                 }
             }
         }
         // 0x804D6114, weak, the name is descriptive.
         CharaStatusBase* GetStatus(int index) {
-            if ((mUnkFC0 & (1U << index)) == 1U << index) {
+            if ((mSavedMembers & (1U << index)) == 1U << index) {
                 return &mStatus[index];
             }
             return 0;
@@ -141,15 +141,15 @@ struct GameSaveData {
         // The third member starts again with the level of the first. The name is descriptive.
         void InitNewGame(int type) {
             if (type == 2) {
-                mStatus[2].mGrowth.mUnk08 = mStatus[0].mGrowth.mUnk08;
-                mStatus[2].mUnk28.mUnk78 = mStatus[0].mUnk28.mUnk78;
-                mStatus[2].mUnkE8.mUnk78 = mStatus[0].mUnkE8.mUnk78;
+                mStatus[2].mGrowth.mLv = mStatus[0].mGrowth.mLv;
+                mStatus[2].mNakedParam.mLv = mStatus[0].mNakedParam.mLv;
+                mStatus[2].mBaseParam.mLv = mStatus[0].mBaseParam.mLv;
                 mStatus[2].mTension = 1.0f;
             }
         }
 
         CharaStatusBase mStatus[7];  // +0x000, see CharaStatus.h
-        unsigned int mUnkFC0;        // +0xFC0, one bit for each member that is saved
+        unsigned int mSavedMembers;  // +0xFC0, one bit for each member that is saved
     };
     // The enemies of the scene, sizeof 0xB00. The names in this record are descriptive.
     struct Unk6360 {
@@ -168,10 +168,10 @@ struct GameSaveData {
             Enemy() : mFlags(0) {}
 
             unsigned short mFlags;       // +0x00
-            unsigned char mUnk02;        // +0x02, CharaAIData::mUnkC0
+            unsigned char mBattleMode;   // +0x02, CharaAIData::mUnkC0
             unsigned char mArms;         // +0x03, index of the weapon
             int mId;                     // +0x04, CharaTask::mScriptID
-            int mUnk08;                  // +0x08, CharaAIData::mUnkB4
+            int mAreaID;                 // +0x08, CharaAIData::mUnkB4
             unsigned char mUnk0C[0x20];  // +0x0C, unknown
         };
 
@@ -250,20 +250,20 @@ struct GameSaveData {
 
         enum { UNK94B4_NUM = 19 };
 
-        int mMoney;                            // +0x0000
-        Inventory::UnkD380 mUnk0004[16];       // +0x0004
-        OldItem mOldItems2[OLD_ITEM2_MAX];     // +0x0404, items 0x400 to 0x4FF before version 10
-        Inventory::UnkD380 mUnk1004[7];        // +0x1004
-        CostumeEditParamSet mUnk11C4[28];      // +0x11C4
+        int mMoney;                                  // +0x0000
+        Inventory::UnkD380 mSavedColors[16];         // +0x0004
+        OldItem mOldItems2[OLD_ITEM2_MAX];           // +0x0404, items 0x400 to 0x4FF before version 10
+        Inventory::UnkD380 mColors[7];               // +0x1004
+        CostumeEditParamSet mCostumeEditParams[28];  // +0x11C4
         union {
             Item mItems[ITEM_MAX];             // +0x60F4
             OldItem mOldItems[OLD_ITEM_MAX];   // before version 10
         };
-        Inventory::Equipment mEquipment[7];    // +0x90F4
-        unsigned short mUnk92B4[0x100];        // +0x92B4, ids of the items that could not be added, minus 100000
-        signed char mUnk94B4[UNK94B4_NUM];     // +0x94B4, Inventory::mUnk64A0
-        int mUnk94C8;                          // +0x94C8, GameTask::mUnk5744
-        unsigned char mUnk94CC[0x7C];          // +0x94CC, unknown
+        Inventory::Equipment mEquipment[7];     // +0x90F4
+        unsigned short mOverflowItems[0x100];   // +0x92B4, ids of the items that could not be added, minus 100000
+        signed char mPlayerTypes[UNK94B4_NUM];  // +0x94B4, Inventory::mPlayerTypes
+        int mUnk94C8;                           // +0x94C8, GameTask::mUnk5744
+        unsigned char mUnk94CC[0x7C];           // +0x94CC, unknown
     };
     // The settings of the player, sizeof 0xFC. The names in this record are descriptive.
     struct Unk133A8 {
@@ -275,20 +275,20 @@ struct GameSaveData {
         void Save();
         void InitNewGame(int type) {
             if (type == 2) {
-                mUnk5C.mEventSkipType = 1;
-                mUnk5C.mEventCameraControl = 1;
+                mEventUI.mEventSkipType = 1;
+                mEventUI.mEventCameraControl = 1;
             }
         }
 
-        unsigned int mMagic;       // +0x00
-        unsigned int mFlags;       // +0x04
-        SetConfig::ControllerConfig mUnk08;  // +0x08
-        SetConfig::CameraConfig mUnk24;  // +0x24
-        SetConfig::BattleUIConfig mUnk3C;  // +0x3C
-        SetConfig::EventUIConfig mUnk5C;  // +0x5C
-        SetConfig::SoundConfig mSound;  // +0x78
-        int mBrightness;           // +0x88
-        unsigned char mUnk8C[0x70];  // +0x8C, unknown
+        unsigned int mMagic;                      // +0x00
+        unsigned int mFlags;                      // +0x04
+        SetConfig::ControllerConfig mController;  // +0x08
+        SetConfig::CameraConfig mCamera;          // +0x24
+        SetConfig::BattleUIConfig mBattleUI;      // +0x3C
+        SetConfig::EventUIConfig mEventUI;        // +0x5C
+        SetConfig::SoundConfig mSound;            // +0x78
+        int mBrightness;                          // +0x88
+        unsigned char mUnk8C[0x70];               // +0x8C, unknown
     };
 
     GameSaveData();  // 0x803BDB60
@@ -304,28 +304,28 @@ struct GameSaveData {
     // Checksum of everything before mCrc.
     unsigned int CalcCrc() const;
 
-    Unk539C* GetUnk539C() { return &mUnk539C; }  // 0x804D6140, weak, the name is descriptive
-    Unk9E60* GetUnk9E60() { return &mUnk9E60; }  // inlined in 0x804E46E4
+    Unk539C* GetStatusInfo() { return &mStatusInfo; }        // 0x804D6140, weak, the name is descriptive
+    Unk9E60* GetInventoryInfo() { return &mInventoryInfo; }  // inlined in 0x804E46E4
 
     // Inlined in 0x803BDEE4, the name is descriptive.
     void InitNewGame(int type) {
         mMap.fn_803BA120(type);
-        mUnk4F5C.InitNewGame(type);
-        mUnk539C.InitNewGame(type);
-        mUnk6360.InitNewGame(type);
-        mUnk6E60.InitNewGame(type);
-        mUnk9E60.fn_803BD6C0(type);
-        mUnk133A8.InitNewGame(type);
+        mPlayerInfo.InitNewGame(type);
+        mStatusInfo.InitNewGame(type);
+        mEnemyInfo.InitNewGame(type);
+        mGimmickInfo.InitNewGame(type);
+        mInventoryInfo.fn_803BD6C0(type);
+        mConfigInfo.InitNewGame(type);
     }
 
-    int mUnk0000;                    // +0x0000, 1 when the game was saved
+    int mIsSaved;                    // +0x0000, 1 when the game was saved
     MapInfo mMap;                    // +0x0004
-    Unk4F5C mUnk4F5C;                // +0x4F5C
-    Unk539C mUnk539C;                // +0x539C
-    Unk6360 mUnk6360;                // +0x6360
-    Unk6E60 mUnk6E60;                // +0x6E60
-    Unk9E60 mUnk9E60;                // +0x9E60
-    Unk133A8 mUnk133A8;              // +0x133A8
+    Unk4F5C mPlayerInfo;             // +0x4F5C
+    Unk539C mStatusInfo;             // +0x539C
+    Unk6360 mEnemyInfo;              // +0x6360
+    Unk6E60 mGimmickInfo;            // +0x6E60
+    Unk9E60 mInventoryInfo;          // +0x9E60
+    Unk133A8 mConfigInfo;            // +0x133A8
     unsigned int mCrc;               // +0x134A4
 };
 

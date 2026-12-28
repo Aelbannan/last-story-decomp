@@ -157,10 +157,10 @@ bool Em101ElderZesya::Query() {
         if (!IsLoading() && (mUnk1438 == 0 || mUnk1438->IsQueriedTask()) && !mUnk14B4.IsLoading() &&
             !mUnk15F8.IsLoading() && !mUnk1604.IsLoading() && !mUnk1610.IsLoading() && !mUnk161C.IsLoading() &&
             !mUnk1628.IsLoading() && !mUnk1634.IsLoading()) {
-            mStatus.mUnk18 |= 0x1C0;
-            mStatus.mUnk18 |= 0x10000;
-            mStatus.mUnk18 |= 0xC21D;
-            mStatus.mUnk18 |= 0x3800000;
+            mStatus.mImmuneCondition |= 0x1C0;
+            mStatus.mImmuneCondition |= 0x10000;
+            mStatus.mImmuneCondition |= 0xC21D;
+            mStatus.mImmuneCondition |= 0x3800000;
             mActionMode = 0;
             SetControlMode(2);
             fn_80256384();
@@ -389,7 +389,7 @@ void Em101ElderZesya::LoopExecute() {
             player->fn_80166A54();
             Battle::ApplyResult damage;
             Battle::ApplySkillChara(&damage, db::GetSkill(4010), this, player, 0, Battle::gNullFactor, 0, 0);
-            if ((player->mStatus.mUnk0C & 0x20) != 0x20) {
+            if ((player->mStatus.mCondition & 0x20) != 0x20) {
                 player->StartGetUp();
             } else {
                 player->StartKnockdown(-player->GetFront(), -1, 0);
@@ -412,13 +412,13 @@ void Em101ElderZesya::LoopExecute() {
                 break;
             case 10: {
                 mSkill = mThunder;
-                mUnkFBC = mSkill->mUnkC0;
+                mUnkFBC = mSkill->mCastTime;
                 mUnkFB8 += 1.0f;
                 float maxHeight = 12.0f;
                 if (mPosition.y - mUnk1668.y < maxHeight) {
                     mPosition.y += 0.08f;
                 }
-                if (mUnkFB8 >= mSkill->mUnkC0) {
+                if (mUnkFB8 >= mSkill->mCastTime) {
                     mUnkFB8 = 0.0f;
                     mUnkF7C = mAIData.mTarget;
                     mUnkF60.mUnk0C = mAIData.mTarget->mPosition;
@@ -523,7 +523,7 @@ int Em101ElderZesya::GetMagicGuardType(CharaTask* attacker, const db::Skill* ski
     if (barrier.mState != 2 && barrier.mPoint != 0) {
         atn::Vector3 difference = a - barrier.mPoint->mPosition;
         difference.y = 0.0f;
-        if (difference.GetLength() < sBarrierSize.x && skill->mUnk74[barrier.mElement] < 0.5f) {
+        if (difference.GetLength() < sBarrierSize.x && skill->mAttributes[barrier.mElement] < 0.5f) {
             return 4;
         }
     }
@@ -549,7 +549,7 @@ void Em101ElderZesya::UpdateDamageSphere() {
     const Barrier& barrier = mChantPoint[mUnk1680].mBarrier;
     mDamageSpheres[0].mRadius = mUnk5B0;
     mDamageSpheres[0].mPosition = mPosition + mUnk5A4;
-    if ((mStatus.mUnkE8.mUnk9C & 0x40) == 0x40) {
+    if ((mStatus.mBaseParam.mFlags & 0x40) == 0x40) {
         mDamageSpheres[0].mPosition.y -= mDamageSpheres[0].mRadius;
     } else {
         mDamageSpheres[0].mPosition.y += mDamageSpheres[0].mRadius;
@@ -774,7 +774,7 @@ void Em101ElderZesya::Damaged(AttackInfo& info, int a) {
         info.mUnk64.mKind = 3;
         info.mUnk90 = 0;
         info.mUnk84 = 2;
-        info.mUnk88 = info.mSkill->mUnkC4;
+        info.mUnk88 = info.mSkill->mHitEffectType;
         info.mUnk64.mAmount = 0;
         return;
     }
@@ -786,7 +786,7 @@ void Em101ElderZesya::Damaged(AttackInfo& info, int a) {
                 info.mUnk64.mKind = 4;
                 info.mUnk90 = 0;
                 info.mUnk64.mAmount = 0;
-            } else if (info.mUnk44 == 2 && info.mSkill->mUnk74[barrier.mElement] > 0.5f) {
+            } else if (info.mUnk44 == 2 && info.mSkill->mAttributes[barrier.mElement] > 0.5f) {
                 fn_80259AB4(mUnk1680, 2);
                 mUnk15F4 = 1;
                 mUnk15EC = 0;
@@ -800,11 +800,11 @@ void Em101ElderZesya::Damaged(AttackInfo& info, int a) {
     CharaTask::Damaged(info, a);
     mUnk14C8 += 30;
     mUnk14F0 += info.mUnk64.mAmount;
-    if ((float)mUnk14F0 / mStatus.mUnkE8.mUnk84 > 0.1f) {
+    if ((float)mUnk14F0 / mStatus.mBaseParam.mMaxHP > 0.1f) {
         mUnk14F8 = 1;
         mUnk14F0 = 0;
     }
-    if ((float)mStatus.mHP / mStatus.mUnkE8.mUnk84 < 0.1f) {
+    if ((float)mStatus.mHP / mStatus.mBaseParam.mMaxHP < 0.1f) {
         GameTask::instance_->SetLocalFlag(210, 1);
         for (unsigned int i = 0; i < 4; i++) {
             fn_80259AB4(i, 2);

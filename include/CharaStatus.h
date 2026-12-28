@@ -17,43 +17,43 @@ struct CharaGrowth {
 
     // Inlined in 0x80449ABC.
     CharaGrowth& operator+=(const CharaGrowth& other) {
-        mUnk00 += other.mUnk00;
-        mUnk04 += other.mUnk04;
-        mUnk08 += other.mUnk08;
-        mUnk0C += other.mUnk0C;
-        mUnk10 += other.mUnk10;
-        mUnk14 += other.mUnk14;
-        mUnk18 += other.mUnk18;
-        mUnk1C += other.mUnk1C;
-        mUnk20 += other.mUnk20;
+        mTotalExp += other.mTotalExp;
+        mExp += other.mExp;
+        mLv += other.mLv;
+        mMaxHP += other.mMaxHP;
+        mAtk += other.mAtk;
+        mMAtk += other.mMAtk;
+        mDef += other.mDef;
+        mMDef += other.mMDef;
+        mAgi += other.mAgi;
         for (int i = 0; i < 4; i++) {
-            mUnk44[i] |= other.mUnk44[i];
+            mLearned[i] |= other.mLearned[i];
         }
         return *this;
     }
 
-    // Bit of mUnk44. Inlined in GameTask.cpp.
+    // Bit of mLearned. Inlined in GameTask.cpp.
     bool IsLearnedSkill(int no) const {
-        return (mUnk44[no / 32] & GetMask(no)) == GetMask(no);
+        return (mLearned[no / 32] & GetMask(no)) == GetMask(no);
     }
 
     // Inlined in 0x803701E0; the name of GetMask is descriptive.
     static unsigned int GetMask(int no) { return 1 << (no % 32); }
-    void LearnSkill(int no) { mUnk44[no / 32] |= GetMask(no); }
-    void ForgetSkill(int no) { mUnk44[no / 32] &= ~GetMask(no); }
+    void LearnSkill(int no) { mLearned[no / 32] |= GetMask(no); }
+    void ForgetSkill(int no) { mLearned[no / 32] &= ~GetMask(no); }
 
-    int mUnk00;               // +0x00, all experience
-    int mUnk04;               // +0x04, experience since the last level
-    float mUnk08;             // +0x08, levels, added to CharaParamBase::mUnk78
-    float mUnk0C;             // +0x0C, added to mUnk84, the maximum of the HP
-    float mUnk10;             // +0x10, added to mUnk00
-    float mUnk14;             // +0x14, added to mUnk04
-    float mUnk18;             // +0x18, added to mUnk08
-    float mUnk1C;             // +0x1C, added to mUnk0C
-    int mUnk20;               // +0x20, added to mUnk94
-    int mUnk24[8];            // +0x24, no typed access seen
-    unsigned int mUnk44[4];   // +0x44, 128 bits, one for every number of a db::SkillGrowth
-    unsigned int mUnk54[10];  // +0x54, values of the growth effects from number 8 on
+    int mTotalExp;             // +0x00, all experience
+    int mExp;                  // +0x04, experience since the last level
+    float mLv;                 // +0x08, levels, added to CharaParamBase::mLv
+    float mMaxHP;              // +0x0C, added to mMaxHP
+    float mAtk;                // +0x10, added to ParamCommon::mAtk
+    float mMAtk;               // +0x14, added to ParamCommon::mMAtk
+    float mDef;                // +0x18, added to ParamCommon::mDef
+    float mMDef;               // +0x1C, added to ParamCommon::mMDef
+    int mAgi;                  // +0x20, added to CharaParamBase::mAgi
+    int mUnk24[8];             // +0x24, no typed access seen
+    unsigned int mLearned[4];  // +0x44, 128 bits, one for every number of a db::SkillGrowth
+    unsigned int mUnk54[10];   // +0x54, values of the growth effects from number 8 on
 };
 
 namespace db {
@@ -64,32 +64,33 @@ struct SkillBase;
 namespace wp {
 
 struct SP {
-    SP() : mUnk00(0), mUnk04(0), mUnk08(0), mUnk0C(0), mUnk10(0) {}
+    SP() : mType(0), mValue(0), mCondition(0), mArgument(0), mRate(0) {}
 
-    int mUnk00;  // +0x00
-    int mUnk04;  // +0x04
-    int mUnk08;  // +0x08
-    int mUnk0C;  // +0x0C
-    int mUnk10;  // +0x10
+    int mType;       // +0x00
+    int mValue;      // +0x04
+    int mCondition;  // +0x08
+    int mArgument;   // +0x0C
+    int mRate;       // +0x10
 };
 
 struct BuffSP {
-    BuffSP() : mUnk00(0), mUnk04(0), mUnk08(0), mCount(-1), mUnk10(0) {}
+    BuffSP() : mSP(0), mUnk04(0), mOwner(0), mCount(-1), mUnk10(0) {}
     // Inlined in 0x8010C00C.
     BuffSP(const SP* sp, unsigned int a, const CharaTask* owner, int b, int c)
-        : mUnk00(sp), mUnk04(a), mUnk08(owner), mCount(b), mUnk10(c) {}
+        : mSP(sp), mUnk04(a), mOwner(owner), mCount(b), mUnk10(c) {}
 
-    const SP* mUnk00;          // +0x00
+    const SP* mSP;             // +0x00
     unsigned int mUnk04;       // +0x04
-    const CharaTask* mUnk08;   // +0x08, 0x8013407C removes the entries of the owner itself
-    int mCount;                // +0x0C, initially -1
+    const CharaTask* mOwner;   // +0x08, 0x8013407C removes the entries of the owner itself
+    int mCount;                // +0x0C, initially -1, debug text "SP [%s] count=%d"
     int mUnk10;  // +0x10
 };
 
 }  // namespace wp
 }  // namespace db
 
-// sizeof 0x240 (the constructor clears that many bytes); vtable 0x8077A710, destructor 0x8012AFE8.
+// sizeof 0x240 (the constructor clears that many bytes); vtable 0x8077A710, destructor 0x8012AFE8. The names of the
+// members are descriptive here and in the next class, unless a comment names a text for them.
 class CharaStatusBase {
 public:
     CharaStatusBase();
@@ -99,47 +100,47 @@ public:
     void fn_8052C668(const CharaStatusBase& other) { memcpy(this, &other, sizeof(CharaStatusBase)); }  // 0x8052C668
 
     // 0x8029F3AC: mHP as a part of its maximum. The name is descriptive.
-    float GetHPRate() const { return mUnkE8.mUnk84 > 0 ? mHP / mUnkE8.mUnk84 : 0.0f; }
+    float GetHPRate() const { return mBaseParam.mMaxHP > 0 ? mHP / mBaseParam.mMaxHP : 0.0f; }
     // Weak function in the game, name unknown: is condition 4 set.
-    bool fn_8029597C() const { return (mUnk0C & 4) == 4; }  // 0x8029597C
+    bool fn_8029597C() const { return (mCondition & 4) == 4; }  // 0x8029597C
     // Weak function in the game, name descriptive: are all bits of condition set.
-    bool CheckCondition(unsigned int condition) const { return (mUnk0C & condition) == condition; }  // 0x8013A16C
+    bool CheckCondition(unsigned int condition) const { return (mCondition & condition) == condition; }  // 0x8013A16C
 
     // Inlined in 0x804FB96C, the name is descriptive.
-    bool HasUnk18(unsigned int flags) const { return (mUnk18 & flags) == flags; }
+    bool HasImmuneCondition(unsigned int flags) const { return (mImmuneCondition & flags) == flags; }
 
-    int GetUnk0C_20() const { return (mUnk0C >> 5) & 1; }    // 0x80139F4C
-    int GetUnk0C_800() const { return (mUnk0C >> 11) & 1; }  // 0x80151188
+    int GetCondition_20() const { return (mCondition >> 5) & 1; }    // 0x80139F4C
+    int GetCondition_800() const { return (mCondition >> 11) & 1; }  // 0x80151188
 
     // Inlined four times in 0x800E62AC. The name is descriptive.
-    float GetUnk08Rate() const { return mUnkE8.mUnk88 > 0 ? mMP / mUnkE8.mUnk88 : 0.0f; }
+    float GetMPRate() const { return mBaseParam.mMaxMP > 0 ? mMP / mBaseParam.mMaxMP : 0.0f; }
     // Weak functions in the game, names unknown: is one of two conditions set.
-    bool fn_80267B30() const { return (mUnk0C & 0x80000) == 0x80000 || (mUnk0C & 0x1000000) == 0x1000000; }  // 0x80267B30
-    bool fn_80316F74() const { return (mUnk0C & 8) == 8 || (mUnk0C & 0x200) == 0x200; }                      // 0x80316F74
+    bool fn_80267B30() const { return (mCondition & 0x80000) == 0x80000 || (mCondition & 0x1000000) == 0x1000000; }  // 0x80267B30
+    bool fn_80316F74() const { return (mCondition & 8) == 8 || (mCondition & 0x200) == 0x200; }                      // 0x80316F74
     // Inlined at 0x80307404, 0x803074BC and 0x8030756C.
     bool IsUnkA() const {
-        return fn_80316F74() || (mUnk0C & 0x800000) == 0x800000 || (mUnk0C & 0x1000000) == 0x1000000;
+        return fn_80316F74() || (mCondition & 0x800000) == 0x800000 || (mCondition & 0x1000000) == 0x1000000;
     }
 
     // Some enemies divide (float)mHP by the maximum, others plain mHP. The cast changes no value; it is inferred from the
     // registers of those functions (0x8025E930).
-    float mHP;                 // +0x04, debug label "HP"
-    float mMP;                 // +0x08
-    unsigned int mUnk0C;       // +0x0C, condition flags
-    unsigned int mUnk10;       // +0x10, bit flags
-    unsigned int mUnk14;       // +0x14
-    unsigned int mUnk18;       // +0x18, bit flags
-    int mUnk1C;                // +0x1C
-    float mUnk20;              // +0x20
-    float mUnk24;              // +0x24
-    CharaParamBase mUnk28;     // +0x28
-    CharaParamBase mUnkE8;     // +0xE8, starts as a copy of mUnk28, then has modifiers applied
-    CharaGrowth mGrowth;       // +0x1A8
-    int mUnk224;               // +0x224
-    float mTension;            // +0x228
-    int mUnk22C;               // +0x22C, no typed access seen
-    unsigned char mUnk230;     // +0x230, 4 bits, set by 0x80134774
-    unsigned char mUnk231;     // +0x231, copied with the class at 0x8028D5C8, like the next one
+    float mHP;                         // +0x04, debug label "HP"
+    float mMP;                         // +0x08, debug label "MP"
+    unsigned int mCondition;           // +0x0C, condition flags
+    unsigned int mPermanentCondition;  // +0x10, bit flags
+    unsigned int mSkillFlags;          // +0x14
+    unsigned int mImmuneCondition;     // +0x18, bit flags
+    int mLevelOffset;                  // +0x1C
+    float mUnk20;                      // +0x20
+    float mUnk24;                      // +0x24
+    CharaParamBase mNakedParam;        // +0x28, result of CalcNakedParam
+    CharaParamBase mBaseParam;         // +0xE8, starts as a copy of mNakedParam, then has modifiers applied, result of CalcBaseParam
+    CharaGrowth mGrowth;               // +0x1A8
+    int mLife;                         // +0x224, debug text "Life %d"
+    float mTension;                    // +0x228, the word of AddTension
+    int mUnk22C;                       // +0x22C, no typed access seen
+    unsigned char mHiddenArmor;        // +0x230, 4 bits, set by 0x80134774
+    unsigned char mArmorEffect;        // +0x231, copied with the class at 0x8028D5C8, like the next one
     unsigned char mUnk232[14]; // +0x232
 };
 
@@ -151,24 +152,24 @@ public:
     virtual ~CharaStatus();
 
     // Weak functions in the game, names unknown.
-    void SetUnk231(unsigned char a) { mUnk231 = a; }                                // 0x804D6404
-    const atn::static_vector<SkillPack, 4>& GetUnk2CC() const { return mUnk2CC; }  // inlined in 0x800E9110 and 0x800E62AC
-    void SetSkillPack(unsigned int index, const SkillPack& pack) { mUnk2CC[index] = pack; }  // 0x803396FC
+    void SetArmorEffect(unsigned char a) { mArmorEffect = a; }                      // 0x804D6404
+    const atn::static_vector<SkillPack, 4>& GetSkillPacks() const { return mSkillPacks; }  // inlined in 0x800E9110 and 0x800E62AC
+    void SetSkillPack(unsigned int index, const SkillPack& pack) { mSkillPacks[index] = pack; }  // 0x803396FC
     void SetOwner(CharaTask* owner) { mOwner = owner; }                             // 0x8052C670
     // Inlined in 0x8010B398: the loops there add base and offset at every use, as with fn_80266FA4 of CharaTask.
-    atn::static_vector<db::wp::SP, 6>& GetUnk304() { return mUnk304; }
-    const atn::static_vector<db::wp::BuffSP, 8>& GetUnk380() const { return mUnk380; }
-    void ClearUnk380() { mUnk380.clear(); }                                         // 0x8052C678
-    void SetUnk2FC(float a) { mUnk2FC = a; }                                        // 0x80265804
+    atn::static_vector<db::wp::SP, 6>& GetSPs() { return mSPs; }
+    const atn::static_vector<db::wp::BuffSP, 8>& GetBuffSPs() const { return mBuffSPs; }
+    void ClearBuffSPs() { mBuffSPs.clear(); }                                       // 0x8052C678
+    void SetTensionRate(float a) { mTensionRate = a; }                              // 0x80265804
 
-    // The condition is a bit number tested in mUnk0C; the time is in frames.
+    // The condition is a bit number tested in mCondition; the time is in frames.
     void SetCondition(unsigned int condition, int a);     // 0x8013310C
     int GetSlowStage() const;  // inlined in 0x8012DB04, the name is descriptive
     void ClearCondition(unsigned int condition);          // 0x8013322C
     // The names of the next functions are those of LastWorld_tools.rso whose signature and
     // purpose fit; the condition functions follow each other there in this order.
     int SetConditionChange(unsigned int condition, int a, int b, int c, int d, int e, int f);  // 0x8012F440
-    float GetUnk2F4() const { return mUnk2F4; }
+    float GetTensionTime() const { return mTensionTime; }
     int GetUnk300() const { return mUnk300; }  // inlined in 0x805AC75C, the name is descriptive
 
     // Inlined in 0x803E0E10, the name is descriptive: mUnk300 without the frame that is running after the death.
@@ -183,11 +184,11 @@ public:
         }
         return time;
     }
-    float GetUnk2F8() const { return mUnk2F8; }  // inlined in 0x803E0E10
-    bool HasUnk2F4() const { return GetUnk2F4() > 0.0f; }  // inlined at 0x801A5D3C
+    float GetTensionTimeMax() const { return mTensionTimeMax; }  // inlined in 0x803E0E10
+    bool HasTensionTime() const { return GetTensionTime() > 0.0f; }  // inlined at 0x801A5D3C
     void AddTension(float rate);     // 0x8012F034, adds to mTension
-    void CalcNakedParam();           // 0x8012B3E8, mUnk28 from the level
-    void CalcBaseParam();            // 0x8012B988, mUnkE8 from mUnk28 and the equipment
+    void CalcNakedParam();           // 0x8012B3E8, mNakedParam from the level
+    void CalcBaseParam();            // 0x8012B988, mBaseParam from mNakedParam and the equipment
     void ResetHpMp();                // 0x8012D8B8, also clears the conditions
     int GetNextLevelExp(int level);  // 0x801334CC
     // Names unknown.
@@ -200,8 +201,8 @@ public:
     void fn_8012D714(ParamCommon* param, const ParamCommon* a, const ParamCommon* b);  // adds the mean of two
     // Inlined 12 times in 0x8010B398, the name is descriptive.
     void AddSP(const db::wp::SP& sp) {
-        if (!mUnk304.full()) {
-            mUnk304.push_back(sp);
+        if (!mSPs.full()) {
+            mSPs.push_back(sp);
         }
     }
     float GetMotionSpeedRate() const;  // 0x8012DB04, name descriptive: speed of the motions, 1.0f is normal
@@ -211,10 +212,10 @@ public:
     bool fn_8012E534() const;        // condition 0x1000
     void fn_8012E540();              // one frame: HP and MP, timers of the conditions and the buffs
     void fn_8012F188(float rate);    // adds to mExplosion
-    float GetUnk42C() const { return mExplosion; }  // inlined in 0x80149A30
+    float GetExplosion() const { return mExplosion; }  // inlined in 0x80149A30
     int fn_8012F3D8() const;         // stage of mExplosion, 0 to 3
     void SetConditionWithTime(unsigned int condition, int time, int a);  // 0x80133130, name descriptive
-    int fn_801333A4(unsigned int condition) const;  // mUnk24C of the condition, -1 if there is none
+    int fn_801333A4(unsigned int condition) const;  // mConditionTimes of the condition, -1 if there is none
     void fn_801333E4();              // keeps HP and MP between 0 and the maximum
     int fn_8013354C(int exp, CharaGrowth* growth);  // adds experience, returns the number of new levels
     void fn_80133B30(int levelOffset);
@@ -222,23 +223,23 @@ public:
     // A negative argument stands for any value.
     // Inlined in 0x804EFF78, the name is descriptive.
     void AddUnk304(const db::wp::SP& sp) {
-        if (!mUnk304.full()) {
-            mUnk304.push_back(sp);
+        if (!mSPs.full()) {
+            mSPs.push_back(sp);
         }
     }
-    void RemoveWeaponSP(int id, int a);    // 0x80133E24, name descriptive: removes one entry of mUnk304
-    db::wp::SP* FindWeaponSP(int id);      // 0x80133EE8, name descriptive: element of mUnk304 with this id or null
-    int CalcWeaponSPTotal(int id, int a) const;  // 0x80133F18, name descriptive: sum of mUnk04 in mUnk304
-    int GetWeaponSPNum(int id, int a) const;  // 0x80133F6C, name descriptive: number of entries in mUnk304
+    void RemoveWeaponSP(int id, int a);    // 0x80133E24, name descriptive: removes one entry of mSPs
+    db::wp::SP* FindWeaponSP(int id);      // 0x80133EE8, name descriptive: element of mSPs with this id or null
+    int CalcWeaponSPTotal(int id, int a) const;  // 0x80133F18, name descriptive: sum of mValue in mSPs
+    int GetWeaponSPNum(int id, int a) const;  // 0x80133F6C, name descriptive: number of entries in mSPs
     db::wp::BuffSP* FindBuff(int id, unsigned int a);
     void AddBuffSP(const db::wp::BuffSP& buff, int merge);  // 0x80133FBC, name descriptive
     void fn_8013407C();                    // removes the buffs of the owner
-    const db::wp::BuffSP* FindBuffSP(int id) const;  // 0x80134134, name descriptive: element of mUnk380 with this id or null
-    int CalcBuffSPTotal(int id, int a) const;  // 0x80134168, name descriptive: sum of mUnk04 in mUnk380
-    int fn_801341B8(int id, int a) const;   // sum of mUnk10 in mUnk380
-    // Tests of CharaParam::mUnk122 and mUnk11C of the owner.
+    const db::wp::BuffSP* FindBuffSP(int id) const;  // 0x80134134, name descriptive: element of mBuffSPs with this id or null
+    int CalcBuffSPTotal(int id, int a) const;  // 0x80134168, name descriptive: sum of mUnk04 in mBuffSPs
+    int fn_801341B8(int id, int a) const;   // sum of mUnk10 in mBuffSPs
+    // Tests of CharaParam::mJob and mArmsType of the owner.
     bool fn_80134208() const;  // 0 or 1
-    bool fn_80134234() const;  // mUnk11C is 2
+    bool fn_80134234() const;  // mArmsType is 2
     bool fn_80134250() const;  // 4
     bool fn_80134270() const;  // 2
     bool fn_80134290() const;  // 3
@@ -257,36 +258,36 @@ public:
     void LearnSkill(int no);  // 0x80134674, name descriptive: sets a bit of mUnk1EC
     bool IsLearnedSkill(int no, int a) const;  // 0x801346C8, name descriptive: tests a bit of mUnk1EC; all callers pass 0 for a
     void fn_80134724(int add);
-    void fn_80134774(int no, int on);     // stores a bit of mUnk230
-    bool fn_801347C8(int no) const;       // tests a bit of mUnk230
+    void fn_80134774(int no, int on);     // stores a bit of mHiddenArmor
+    bool fn_801347C8(int no) const;       // tests a bit of mHiddenArmor
     // The parameters of a player character with other equipment, for the menus. A kind is 1 for a weapon and 2 for an
     // armor, the slot is its place and the number that of the ArmsParam or EquipParam.
     CharaParamBase fn_80134800(int playerType, int kind0, int slot0, int number0, int kind1, int slot1, int number1);
 
 private:
-    void UpdateWeaponCondition();             // the condition of ArmsParam::mUnkF0; inlined, the name is descriptive
+    void UpdateWeaponCondition();             // the condition of ArmsParam::mIsCrossbow; inlined, the name is descriptive
     void AddSkillParam(const db::SkillBase* skill);  // inlined in 0x8012E244, the name is descriptive
-    int GetBuffNum(int id);                   // entries of mUnk380 with this id; inlined, the name is descriptive
+    int GetBuffNum(int id);                   // entries of mBuffSPs with this id; inlined, the name is descriptive
 
 public:
-    int mUnk240;                                 // +0x240
-    float mUnk244;                               // +0x244, copy of mHP
-    int mUnk248;                                 // +0x248
-    int mUnk24C[32];                             // +0x24C, timer per condition bit
-    atn::static_vector<SkillPack, 4> mUnk2CC;    // +0x2CC
-    CharaTask* mOwner;                           // +0x2F0
-    float mUnk2F4;                               // +0x2F4, tested by HasUnk2F4 at 0x801A5D3C
-    float mUnk2F8;                               // +0x2F8
-    float mUnk2FC;                               // +0x2FC
-    int mUnk300;                                 // +0x300, timer
-    atn::static_vector<db::wp::SP, 6> mUnk304;   // +0x304
-    atn::static_vector<db::wp::BuffSP, 8> mUnk380;  // +0x380
-    int mUnk424;                                 // +0x424
-    float mUnk428;                               // +0x428
-    float mExplosion;                            // +0x42C
-    int mHateAttLv;                              // +0x430
-    float mUnk434;                               // +0x434
-    float mUnk438;                               // +0x438
+    int mSkillImmuneCondition;                       // +0x240
+    float mShownHP;                                  // +0x244, copy of mHP
+    int mUnk248;                                     // +0x248
+    int mConditionTimes[32];                         // +0x24C, timer per condition bit
+    atn::static_vector<SkillPack, 4> mSkillPacks;    // +0x2CC
+    CharaTask* mOwner;                               // +0x2F0
+    float mTensionTime;                              // +0x2F4, tested by HasTensionTime at 0x801A5D3C
+    float mTensionTimeMax;                           // +0x2F8
+    float mTensionRate;                              // +0x2FC
+    int mUnk300;                                     // +0x300, timer
+    atn::static_vector<db::wp::SP, 6> mSPs;          // +0x304
+    atn::static_vector<db::wp::BuffSP, 8> mBuffSPs;  // +0x380
+    int mLevelAdd;                                   // +0x424
+    float mUnk428;                                   // +0x428
+    float mExplosion;                                // +0x42C, debug text "Explosion %.3f"
+    int mHateAttLv;                                  // +0x430, debug text "HateAtt: Lv%d"
+    float mHateAttTime;                              // +0x434
+    float mHateAttRest;                              // +0x438
 };
 
 #endif  // CHARASTATUS_H

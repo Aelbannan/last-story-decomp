@@ -49,7 +49,7 @@ static inline bool PressKey(atn::Pad::Key a, atn::Pad::Key b) {
 }
 
 static inline bool IsMagicFull(const CharaTask* chara) {
-    return chara->mType != 0 || fabsf(chara->mStatus.GetUnk08Rate() - 1.0f) < FLT_EPSILON;
+    return chara->mType != 0 || fabsf(chara->mStatus.GetMPRate() - 1.0f) < FLT_EPSILON;
 }
 
 static inline bool CanUseMagic(const CharaTask* chara) {
@@ -149,7 +149,7 @@ TacView::TacView(atn::Task* parent)
     mUnk15B0.mArrows[2]->SetTaskPause(1);
     for (int i = 0; i < COMMON_SKILL_NUM; i++) {
         sCommonSkill[i].mId = COMMON_SKILL_ID[i];
-        sCommonSkill[i].mEffect.mUnk50 = 0;
+        sCommonSkill[i].mEffect.mTargetType = 0;
         if (COMMON_SKILL_NAME2[i] < 0) {
             sCommonSkill[i].mName = lbl_8087F1E4->GetText(COMMON_SKILL_NAME[i]);
         } else {
@@ -525,7 +525,7 @@ void TacView::fn_805A96D8(BattleCharaTask* chara, int direction) {
     mUnk54.mUnk00 = chara;
     const db::Skill* skill = mUnk54.mUnk54[direction];
     if (skill != 0) {
-        if (skill->mEffect.mUnk50 == 0) {
+        if (skill->mEffect.mTargetType == 0) {
             mUnk54.mUnk04 = chara;
         } else if (fn_8021A77C(skill) || fn_8021A888(skill)) {
             mUnk54.mUnk04 = chara->mAIData.mTarget;
@@ -555,7 +555,7 @@ void TacView::fn_805A96D8(BattleCharaTask* chara, int direction) {
             case 2:
             case 3:
                 if (kind == 4) {
-                    time = skill->mEffect.mUnk48 + 30;
+                    time = skill->mEffect.mDuration + 30;
                 }
                 break;
             case 1:
@@ -650,7 +650,7 @@ void TacView::fn_805A96D8(BattleCharaTask* chara, int direction) {
                 Unk15D8 area;
                 area.mUnk00 = 1;
                 area.mUnk04 = chara->mPosition;
-                area.mUnk10 = skill->mEffect.mUnk44;
+                area.mUnk10 = skill->mEffect.mRadius;
                 area.mUnk14 = true;
                 mUnk15D8 = area;
                 break;
@@ -661,7 +661,7 @@ void TacView::fn_805A96D8(BattleCharaTask* chara, int direction) {
                 Unk15D8 area;
                 area.mUnk00 = 1;
                 area.mUnk04 = chara->mPosition;
-                area.mUnk10 = skill->mEffect.mUnk44;
+                area.mUnk10 = skill->mEffect.mRadius;
                 area.mUnk14 = true;
                 area.mUnk15 = true;
                 mUnk15D8 = area;
@@ -672,7 +672,7 @@ void TacView::fn_805A96D8(BattleCharaTask* chara, int direction) {
                 Unk15D8 area;
                 area.mUnk00 = 1;
                 area.mUnk04 = chara->mPosition;
-                area.mUnk10 = skill->mEffect.mUnk44;
+                area.mUnk10 = skill->mEffect.mRadius;
                 area.mUnk14 = true;
                 mUnk15D8 = area;
                 break;
@@ -682,7 +682,7 @@ void TacView::fn_805A96D8(BattleCharaTask* chara, int direction) {
         Unk15D8 area;
         area.mUnk00 = 1;
         area.mUnk04 = chara->mPosition;
-        area.mUnk10 = skill->mEffect.mUnk44;
+        area.mUnk10 = skill->mEffect.mRadius;
         area.mUnk14 = true;
         mUnk15D8 = area;
     } else if (fn_8021A888(skill) || skill->mId == 6024 || skill->mId == 6033) {
@@ -773,7 +773,7 @@ void TacView::fn_805AA018(CharaTask* chara, int kind) {
             }
             break;
         default:
-            if (chara->mParam->mUnk122 == 4) {
+            if (chara->mParam->mJob == 4) {
                 if (kind == 11) {
                     chara->fn_8017ABD4(9102);
                     chara->ChangeArms(0, 0, 0);
@@ -1105,7 +1105,7 @@ void TacView::fn_805AB82C(int mode) {
         for (unsigned int i = 0; i < list.size(); i++) {
             BattleCharaTask* chara = list[i];
             if (chara != 0 && !chara->IsFreezeTask() && !chara->IsUnkJ() && chara->GetUnkC54() &&
-                (!chara->GetStatus()->GetUnk0C_20() || chara->GetStatus()->mUnk224 > 0) &&
+                (!chara->GetStatus()->GetCondition_20() || chara->GetStatus()->mLife > 0) &&
                 !chara->GetStatus()->CheckCondition(0x100) && !chara->GetStatus()->CheckCondition(0x10000) &&
                 (!chara->GetStatus()->CheckCondition(0x40) || chara->GetUnkF94()) &&
                 (leader == 0 || leader->GetAIData()->mUnkB4 <= 0 || chara->GetAIData()->mUnkB4 <= 0 ||
@@ -1173,7 +1173,7 @@ void TacView::fn_805ABE78() {
     int type = db::GetPlayerTypeFromCharaId(chara->mCharaId);
     if (0 <= type && type < 7) {
         mUnk54.mUnk64[0] = 5;
-        mUnk54.mUnk74[0] = chara->mStatus.mUnk2CC.size() - 1;
+        mUnk54.mUnk74[0] = chara->mStatus.mSkillPacks.size() - 1;
     }
     if (chara->mStatus.mTension < 1.0f) {
         mUnk54.mUnk50[0] = false;
@@ -1255,7 +1255,7 @@ void TacView::fn_805ABE78() {
             mUnk54.mUnk50[2] = false;
             break;
         default:
-            switch (chara->mParam->mUnk122) {
+            switch (chara->mParam->mJob) {
                 case 1:
                     mUnk54.mUnk64[1] = 6;
                     mUnk54.mUnk84[1] = 0;
@@ -1265,8 +1265,8 @@ void TacView::fn_805ABE78() {
                     mUnk54.mUnk64[1] = 1;
                     mUnk54.mUnk74[1] = 0;
                     mUnk54.mUnk50[1] = !chara->mStatus.CheckCondition(4);
-                    const db::Skill* skill = db::GetSkill(chara->mStatus.mUnk2CC[0].mUnk00[0]);
-                    if (skill != 0 && skill->mUnk74[1] > 0.0f) {
+                    const db::Skill* skill = db::GetSkill(chara->mStatus.mSkillPacks[0].mSkillIds[0]);
+                    if (skill != 0 && skill->mAttributes[1] > 0.0f) {
                         mUnk54.mUnk84[1] = 6;
                     } else {
                         mUnk54.mUnk84[1] = 5;
@@ -1304,7 +1304,7 @@ void TacView::fn_805ABE78() {
         for (PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetCharaTop() : 0; player != 0;
              player = player->GetNext()) {
             if (!player->IsFreezeTask() && !player->IsUnkJ() && player->mParam != 0 &&
-                (player->mParam->mUnk122 == 2 || player->mParam->mUnk122 == 3)) {
+                (player->mParam->mJob == 2 || player->mParam->mJob == 3)) {
                 canSelect = true;
                 break;
             }
@@ -1319,16 +1319,16 @@ void TacView::fn_805ABE78() {
         if (kind < 6) {
             if (0 <= type && type < 7) {
                 if (mUnk54.mUnk74[i] >= 0) {
-                    int id = chara->mStatus.mUnk2CC[mUnk54.mUnk74[i]].mUnk00[0];
+                    int id = chara->mStatus.mSkillPacks[mUnk54.mUnk74[i]].mSkillIds[0];
                     mUnk54.mUnk54[i] = id > 0 ? db::GetSkill(id) : 0;
                 } else {
                     mUnk54.mUnk54[i] = GetCharaSkill(chara, kind);
                 }
             } else {
                 if (mUnk54.mUnk74[i] >= 0) {
-                    mUnk54.mUnk54[i] = db::GetSkill(chara->mStatus.mUnk2CC[mUnk54.mUnk74[i]].mUnk00[0]);
+                    mUnk54.mUnk54[i] = db::GetSkill(chara->mStatus.mSkillPacks[mUnk54.mUnk74[i]].mSkillIds[0]);
                 } else {
-                    mUnk54.mUnk54[i] = db::GetSkill(chara->mStatus.mUnk2CC[i].mUnk00[0]);
+                    mUnk54.mUnk54[i] = db::GetSkill(chara->mStatus.mSkillPacks[i].mSkillIds[0]);
                 }
             }
         } else {
@@ -1386,8 +1386,8 @@ void TacView::fn_805AC75C() {
             }
 
             int hp = chara->mStatus.mHP;
-            float rate = chara->mStatus.mHP / chara->mStatus.mUnkE8.mUnk84;
-            int life = chara->mStatus.mUnk224;
+            float rate = chara->mStatus.mHP / chara->mStatus.mBaseParam.mMaxHP;
+            int life = chara->mStatus.mLife;
             int count = chara->mStatus.GetUnk300();
             mUnk15B0.mSelect->SetVInt("nowHP", hp, 0);
             mUnk15B0.mSelect->GetVars().SetVariableFloat("hpRate", rate);

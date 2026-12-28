@@ -41,7 +41,7 @@ void fn_80207CC0() {
             table.mId = atoi(csv.GetCell());
             sprintf(table.mName, "%s", csv.GetNextCell());
             csv.GetNextCell();
-            table.mUnk24 = atoi(csv.GetNextCell());
+            table.mKeepsPosition = atoi(csv.GetNextCell());
             index++;
         }
     }
@@ -60,7 +60,7 @@ const char* fn_80207EE8(int id) {
 int fn_80207F34(int id) {
     for (int i = 0; i < sBgmIdNum; i++) {
         if (id == sBgmIds[i].mId) {
-            return sBgmIds[i].mUnk24;
+            return sBgmIds[i].mKeepsPosition;
         }
     }
     return 0;

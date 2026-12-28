@@ -107,7 +107,7 @@ int ControlGrappled::VFunc01() {
         mUnk08->SetProgramControl(new (MEMORY_TAG_0, "", "", 0) ControlGrappleThrown(mUnk08, mOwner));
         return 1;
     }
-    mOwner->mStatus.mUnkE8.mUnk8C -= 0.1f;
+    mOwner->mStatus.mBaseParam.mHPRecovery -= 0.1f;
     if (mOwner->mStatus.mHP <= 1.0f) {
         mOwner->SetDead();
         atn::Vector3 direction(0.0f, 0.0f, 2.0f);
@@ -122,7 +122,7 @@ int ControlGrappled::VFunc01() {
 }
 
 boost::function<void()> ControlGrappled::VFunc02() const {
-    if (mOwner->GetStatus()->GetUnk0C_20()) {
+    if (mOwner->GetStatus()->GetCondition_20()) {
         atn::Vector3 direction(0.0f, 0.0f, -2.0f);
         direction.Transform(atn::RotMatrixY(mOwner->GetDirection().y));
         return boost::bind(&CharaTask::StartKnockdown, mOwner, direction, -1, false);

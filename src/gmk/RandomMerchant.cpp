@@ -151,7 +151,7 @@ void RandomMerchant::LoopExecute() {
                     } else {
                         const db::Item* item = db::GetItem(itemId);
                         if (item != 0) {
-                            mUnk2EC0 = 0.2f * (item->mUnkC8 * mUnk2EBC);
+                            mUnk2EC0 = 0.2f * (item->mPrice * mUnk2EBC);
                         }
                     }
                 }

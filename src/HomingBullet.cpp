@@ -69,7 +69,7 @@ void HomingBullet::vfunc2() {
         }
         return;
     }
-    if (mUnk78 >= mParam.mSkill->mEffect.mUnk30) {
+    if (mUnk78 >= mParam.mSkill->mEffect.mDistance) {
         vfunc1(1, 0);
         return;
     }
@@ -117,7 +117,7 @@ void HomingBullet::vfunc2() {
         }
         mHoming.mUnk14 -= step;
         mSpeed += mHoming.mUnk04 * step;
-        float limit = mHoming.mUnk0C + mParam.mSkill->mEffect.mUnk38;
+        float limit = mHoming.mUnk0C + mParam.mSkill->mEffect.mBulletSpeed;
         if (mSpeed > limit) {
             mSpeed = limit;
         }
@@ -217,13 +217,13 @@ int HomingBullet::vfunc5(CharaTask* chara, const atn::Vector3& position) {
                         way.Transform(atn::EulerMatrix(atn::GetRotationFromDirection(back)));
                         atn::Vector3 start = position + back * 5.0f;
                         int skillId = 1517;
-                        if (mParam.mSkill->mUnk74[0] > 0.5f) {
+                        if (mParam.mSkill->mAttributes[0] > 0.5f) {
                             skillId = 1517;
-                        } else if (mParam.mSkill->mUnk74[1] > 0.5f) {
+                        } else if (mParam.mSkill->mAttributes[1] > 0.5f) {
                             skillId = 1518;
-                        } else if (mParam.mSkill->mUnk74[3] > 0.5f) {
+                        } else if (mParam.mSkill->mAttributes[3] > 0.5f) {
                             skillId = 1519;
-                        } else if (mParam.mSkill->mUnk74[4] > 0.5f) {
+                        } else if (mParam.mSkill->mAttributes[4] > 0.5f) {
                             skillId = 1520;
                         }
                         BattleTask::Order()->Throw(chara, db::GetSkill(skillId), start, way, &mHoming, 0, 0, 0.0f, 1.0f);
@@ -254,7 +254,7 @@ int HomingBullet::vfunc5(CharaTask* chara, const atn::Vector3& position) {
                 UpdateMatrix();
                 if (type == 1) {
                     float power = BattleTask::instance_->fn_8010B250(
-                        mParam.mSkill->mEffect.mUnk28 - chara->mStatus.mUnkE8.mUnk34, 0);
+                        mParam.mSkill->mEffect.mPower - chara->mStatus.mBaseParam.mPowerResist, 0);
                     atn::Vector3 speed = direction * power * 5.0f;
                     chara->fn_8015D8C0(speed, mOwner, 0.1f);
                     atn::SE::Play("SE_BTCOM_015", position, 2.0f, 0, -1);

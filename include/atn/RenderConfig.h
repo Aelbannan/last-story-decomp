@@ -294,8 +294,8 @@ public:
         SetColorMatrix(ColorMatrix());
     }
     void ResetShadow() { SetShadowParams(ShadowParam()); }
-    // Inlined in atn/Layer2DBlur.cpp (0x800B2EA0), the names are descriptive.
-    const GodRay& GetGodRay() const { return mGodRay; }
+    // Inlined in atn/Layer2DBlur.cpp (0x800B2EA0), the names of the next two are descriptive.
+    GodRay& GetGodRay() { return mGodRay; }  // not const: symbol in LastWorld_tools.rso
     float Get2DBlurWidth() const { return m2DBlurWidth; }
     float Get2DBlurHeight() const { return m2DBlurHeight; }
     void SetCameraNearClip(float clip) { mCameraNearClip = clip; }

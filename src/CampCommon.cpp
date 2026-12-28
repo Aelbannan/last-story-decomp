@@ -60,7 +60,7 @@ struct ItemCategory {
     int mText;      // +0x00, for list 0 of GetMenuText
     int mIsAll;     // +0x04
     int mOrder;     // +0x08
-    int mKinds[4];  // +0x0C, db::Item::mUnkBC, -1 for none
+    int mKinds[4];  // +0x0C, db::Item::mItemType, -1 for none
 };
 
 static const ItemCategory sItemCategories[] = {
@@ -138,7 +138,7 @@ int fn_8011728C(int category, const db::Item* item) {
             return 1;
         }
     } else if (category == 98) {
-        return item->mUnkBC != 9;
+        return item->mItemType != 9;
     } else {
         if (category < 0 || 7 <= category) {
             return 0;
@@ -147,7 +147,7 @@ int fn_8011728C(int category, const db::Item* item) {
             return 1;
         }
         for (int i = 0; i < 4; i++) {
-            if (sItemCategories[category].mKinds[i] >= 0 && item->mUnkBC == sItemCategories[category].mKinds[i]) {
+            if (sItemCategories[category].mKinds[i] >= 0 && item->mItemType == sItemCategories[category].mKinds[i]) {
                 return 1;
             }
         }
@@ -162,7 +162,7 @@ int fn_801173A8(const db::Item* item) {
     for (int i = 0; i < 6; i++) {
         const ItemCategory* category = &sItemCategories[i];
         for (int j = 0; j < 4; j++) {
-            if (category->mKinds[j] >= 0 && item->mUnkBC == category->mKinds[j]) {
+            if (category->mKinds[j] >= 0 && item->mItemType == category->mKinds[j]) {
                 return category->mOrder;
             }
         }

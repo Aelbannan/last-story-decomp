@@ -293,10 +293,10 @@ int SparkCube::Slot15(GimmickDamageParam* param) {
                 param->mUnk2C->mId == 1925) {
                 return 0;
             }
-            if ((param->mUnk2C->mUnkAC & 0x2000000) == 0x2000000) {
+            if ((param->mUnk2C->mFlags & 0x2000000) == 0x2000000) {
                 return 0;
             }
-            if (param->mUnk2C->mEffect.mUnk28 < 2) {
+            if (param->mUnk2C->mEffect.mPower < 2) {
                 return 0;
             }
         }

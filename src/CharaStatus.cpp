@@ -59,14 +59,14 @@ CharaStatusBase::~CharaStatusBase() {}
 
 // 0x8012B028
 int CharaStatus::fn_8012B028() {
-    return (int)(50.0f * (float)pow((float)MIN(69, mUnk28.mUnk78), 2.0)) - mGrowth.mUnk04;
+    return (int)(50.0f * (float)pow((float)MIN(69, mNakedParam.mLv), 2.0)) - mGrowth.mExp;
 }
 
 // 0x8012B0B0
 CharaStatus::CharaStatus()
-    : mUnk240(0), mUnk248(0), mOwner(0), mUnk2F4(0.0f), mUnk2F8(0.0f), mUnk2FC(1.0f), mUnk300(0), mUnk428(0.0f),
-      mExplosion(0.0f), mHateAttLv(0), mUnk434(0.0f), mUnk438(0.0f) {
-    memset(mUnk24C, 0, sizeof(mUnk24C));
+    : mSkillImmuneCondition(0), mUnk248(0), mOwner(0), mTensionTime(0.0f), mTensionTimeMax(0.0f), mTensionRate(1.0f), mUnk300(0), mUnk428(0.0f),
+      mExplosion(0.0f), mHateAttLv(0), mHateAttTime(0.0f), mHateAttRest(0.0f) {
+    memset(mConditionTimes, 0, sizeof(mConditionTimes));
 }
 
 // 0x8012B3A8
@@ -77,56 +77,56 @@ void CharaStatus::CalcNakedParam() {
     if (mOwner == 0 || mOwner->GetParam() == 0) {
         return;
     }
-    mUnk28 = *mOwner->GetParam();
-    mUnk28.SetParamFlag(mOwner->mUnkC10);
+    mNakedParam = *mOwner->GetParam();
+    mNakedParam.SetParamFlag(mOwner->mUnkC10);
     const db::ChapterTable* chapter = GameTask::Order() != 0 ? GameTask::Order()->mChapter : 0;
     int addLevel = 0;
     int addAttack = 0;
     if (Config::instance_->mPlayer.mUnk40 != 0 && mOwner->mType == 2 && chapter != 0 &&
-        db::GetGrowthCurve(mOwner->GetParam()->mUnkC8) != 0) {
+        db::GetGrowthCurve(mOwner->GetParam()->mGrowthCurveId) != 0) {
         if (mOwner->mUnk12A5_40 == 1 || mOwner->GetParam()->CheckParamFlag(0x20000)) {
-            addLevel = chapter->mUnk58 * Config::instance_->mDifficulty[Config::instance_->mCurrentLevel].mLevelMulBoss +
+            addLevel = chapter->mAddLevel * Config::instance_->mDifficulty[Config::instance_->mCurrentLevel].mLevelMulBoss +
                        0.2f;
             addLevel += Config::instance_->mDifficulty[Config::instance_->mCurrentLevel].mLevelAddBoss;
             addAttack = MAX(0, (addLevel - 70) * 20 + 1000);
         } else {
             addLevel =
-                chapter->mUnk58 * Config::instance_->mDifficulty[Config::instance_->mCurrentLevel].mLevelMul + 0.2f;
+                chapter->mAddLevel * Config::instance_->mDifficulty[Config::instance_->mCurrentLevel].mLevelMul + 0.2f;
             addLevel += Config::instance_->mDifficulty[Config::instance_->mCurrentLevel].mLevelAdd;
-            addLevel = MIN(addLevel, MAX(chapter->mUnk58, 60));
+            addLevel = MIN(addLevel, MAX(chapter->mAddLevel, 60));
         }
     }
     if (GameTask::Order() != 0 && mOwner->mType == 2) {
         addLevel += GameTask::instance_->fn_80375B78(true);
     }
-    int curveId = mOwner->GetParam()->mUnkC8;
-    int level = addLevel + mUnk28.mUnk78;
-    int growLevel = mGrowth.mUnk08;
-    fn_8012C6D4(&mUnk28, growLevel + level, mUnk1C - (CheckCondition(0x400) ? 3 : 0), curveId);
-    mUnk28.mUnk84 += (int)mGrowth.mUnk0C;
-    mUnk28.mUnk00 += mGrowth.mUnk10 + addAttack;
-    mUnk28.mUnk04 += mGrowth.mUnk14 + addAttack;
-    mUnk28.mUnk08 += mGrowth.mUnk18;
-    mUnk28.mUnk0C += mGrowth.mUnk1C;
-    mUnk28.mUnk94 += mGrowth.mUnk20;
+    int curveId = mOwner->GetParam()->mGrowthCurveId;
+    int level = addLevel + mNakedParam.mLv;
+    int growLevel = mGrowth.mLv;
+    fn_8012C6D4(&mNakedParam, growLevel + level, mLevelOffset - (CheckCondition(0x400) ? 3 : 0), curveId);
+    mNakedParam.mMaxHP += (int)mGrowth.mMaxHP;
+    mNakedParam.mAtk += mGrowth.mAtk + addAttack;
+    mNakedParam.mMAtk += mGrowth.mMAtk + addAttack;
+    mNakedParam.mDef += mGrowth.mDef;
+    mNakedParam.mMDef += mGrowth.mMDef;
+    mNakedParam.mAgi += mGrowth.mAgi;
     if (Config::instance_->mPlayer.mUnk40 != 0 && mOwner->mType == 2 && chapter != 0 &&
-        db::GetGrowthCurve(mOwner->GetParam()->mUnkC8) == 0) {
-        mUnk28.mUnk84 =
-            mUnk28.mUnk84 * Config::instance_->mDifficulty[Config::instance_->mCurrentLevel].mHPMul + 0.2f;
-        mUnk28.mUnk84 += Config::instance_->mDifficulty[Config::instance_->mCurrentLevel].mHPAdd;
-        mUnk28.mUnk00 *= Config::instance_->mDifficulty[Config::instance_->mCurrentLevel].mAttack;
-        mUnk28.mUnk00 += Config::instance_->mDifficulty[Config::instance_->mCurrentLevel].mAttackAdd;
-        mUnk28.mUnk04 *= Config::instance_->mDifficulty[Config::instance_->mCurrentLevel].mAttack;
-        mUnk28.mUnk04 += Config::instance_->mDifficulty[Config::instance_->mCurrentLevel].mAttackAdd;
+        db::GetGrowthCurve(mOwner->GetParam()->mGrowthCurveId) == 0) {
+        mNakedParam.mMaxHP =
+            mNakedParam.mMaxHP * Config::instance_->mDifficulty[Config::instance_->mCurrentLevel].mHPMul + 0.2f;
+        mNakedParam.mMaxHP += Config::instance_->mDifficulty[Config::instance_->mCurrentLevel].mHPAdd;
+        mNakedParam.mAtk *= Config::instance_->mDifficulty[Config::instance_->mCurrentLevel].mAttack;
+        mNakedParam.mAtk += Config::instance_->mDifficulty[Config::instance_->mCurrentLevel].mAttackAdd;
+        mNakedParam.mMAtk *= Config::instance_->mDifficulty[Config::instance_->mCurrentLevel].mAttack;
+        mNakedParam.mMAtk += Config::instance_->mDifficulty[Config::instance_->mCurrentLevel].mAttackAdd;
     }
     fn_8012D180();
 }
 
 inline int CharaStatus::GetBuffNum(int id) {
     int count = 0;
-    for (unsigned int i = 0; i < mUnk380.size(); i++) {
-        const db::wp::BuffSP& buff = mUnk380[i];
-        if (buff.mUnk00->mUnk00 == id) {
+    for (unsigned int i = 0; i < mBuffSPs.size(); i++) {
+        const db::wp::BuffSP& buff = mBuffSPs[i];
+        if (buff.mSP->mType == id) {
             count++;
         }
     }
@@ -137,10 +137,10 @@ inline void CharaStatus::UpdateWeaponCondition() {
     if (mOwner == 0) {
         return;
     }
-    mUnk0C &= ~0x100000;
-    mUnk10 &= ~0x100000;
+    mCondition &= ~0x100000;
+    mPermanentCondition &= ~0x100000;
     for (unsigned int i = 0; i < mOwner->fn_80266FA4().size(); i++) {
-        if (mOwner->fn_80266FA4()[i]->mParam->mUnkF0 != 0) {
+        if (mOwner->fn_80266FA4()[i]->mParam->mIsCrossbow != 0) {
             SetCondition(0x100000, 1);
             return;
         }
@@ -152,37 +152,37 @@ void CharaStatus::CalcBaseParam() {
     if (mOwner == 0 || mOwner->GetParam() == 0) {
         return;
     }
-    mUnkE8 = mUnk28;
-    mUnkE8.mUnk78 = MAX(1, mUnkE8.mUnk78 + mUnk1C - (CheckCondition(0x400) ? 3 : 0));
+    mBaseParam = mNakedParam;
+    mBaseParam.mLv = MAX(1, mBaseParam.mLv + mLevelOffset - (CheckCondition(0x400) ? 3 : 0));
     if (mOwner->mType == 2 && (Config::instance_->mGameOver.mEasyModeType == 2 ||
-                               db::GetGrowthCurve(mOwner->GetParam()->mUnkC8) == 0) &&
+                               db::GetGrowthCurve(mOwner->GetParam()->mGrowthCurveId) == 0) &&
         GameTask::Order() != 0) {
         int num = GameTask::instance_->GetGlobalFlag(282);
         if (num > 0) {
             float rate = MAX(0.1f, 1.0f - 0.2f * num);
-            mUnkE8.mUnk84 *= rate;
-            mUnkE8.mUnk00 *= rate;
-            mUnkE8.mUnk04 *= rate;
+            mBaseParam.mMaxHP *= rate;
+            mBaseParam.mAtk *= rate;
+            mBaseParam.mMAtk *= rate;
         }
     }
-    if (mOwner != 0 && mOwner->mType == 2 && mOwner->GetParam()->mUnkC8 >= 0) {
-        mUnkE8.mUnk7C += mUnk424;
+    if (mOwner != 0 && mOwner->mType == 2 && mOwner->GetParam()->mGrowthCurveId >= 0) {
+        mBaseParam.mLevelAdd += mLevelAdd;
     }
     int type = db::GetPlayerTypeFromCharaId(mOwner->mCharaId);
     const Arms* arms = mOwner->mUnk648;
     if (type == 3) {
         const Arms* subArms = mOwner->mUnk64C;
         if (arms != 0 && subArms != 0) {
-            fn_8012D714(&mUnkE8, arms->mParam, subArms->mParam);
+            fn_8012D714(&mBaseParam, arms->mParam, subArms->mParam);
         }
     } else if (arms != 0) {
-        fn_8012D628(&mUnkE8, arms->mParam);
+        fn_8012D628(&mBaseParam, arms->mParam);
     }
     if (!IsMode0Or1()) {
         for (int i = 0; i < 5; i++) {
             const Protector* equipment = mOwner->mUnk680[i];
             if (equipment != 0) {
-                fn_8012D628(&mUnkE8, equipment->mParam);
+                fn_8012D628(&mBaseParam, equipment->mParam);
             }
         }
     }
@@ -192,60 +192,60 @@ void CharaStatus::CalcBaseParam() {
     float add04 = 0.0f;
     float add0C = 0.0f;
     add8C += 0.005f * GetBuffNum(2);
-    add08 += mUnkE8.mUnk08 * CalcBuffSPTotal(28, -1) / 100.0f;
-    add08 += mUnkE8.mUnk08 * CalcBuffSPTotal(29, -1) / 100.0f;
-    add08 += mUnkE8.mUnk08 * CalcBuffSPTotal(36, -1) / 100.0f;
-    add0C += mUnkE8.mUnk0C * CalcBuffSPTotal(30, -1) / 100.0f;
-    add0C += mUnkE8.mUnk0C * CalcBuffSPTotal(31, -1) / 100.0f;
-    add0C += mUnkE8.mUnk0C * CalcBuffSPTotal(36, -1) / 100.0f;
-    add00 += mUnkE8.mUnk00 * CalcBuffSPTotal(32, -1) / 100.0f;
-    add00 += mUnkE8.mUnk00 * CalcBuffSPTotal(33, -1) / 100.0f;
-    add04 += mUnkE8.mUnk04 * CalcBuffSPTotal(32, -1) / 100.0f;
-    add04 += mUnkE8.mUnk04 * CalcBuffSPTotal(33, -1) / 100.0f;
+    add08 += mBaseParam.mDef * CalcBuffSPTotal(28, -1) / 100.0f;
+    add08 += mBaseParam.mDef * CalcBuffSPTotal(29, -1) / 100.0f;
+    add08 += mBaseParam.mDef * CalcBuffSPTotal(36, -1) / 100.0f;
+    add0C += mBaseParam.mMDef * CalcBuffSPTotal(30, -1) / 100.0f;
+    add0C += mBaseParam.mMDef * CalcBuffSPTotal(31, -1) / 100.0f;
+    add0C += mBaseParam.mMDef * CalcBuffSPTotal(36, -1) / 100.0f;
+    add00 += mBaseParam.mAtk * CalcBuffSPTotal(32, -1) / 100.0f;
+    add00 += mBaseParam.mAtk * CalcBuffSPTotal(33, -1) / 100.0f;
+    add04 += mBaseParam.mMAtk * CalcBuffSPTotal(32, -1) / 100.0f;
+    add04 += mBaseParam.mMAtk * CalcBuffSPTotal(33, -1) / 100.0f;
     float rate = 1.0f - GetHPRate();
     rate *= rate;
-    add00 += mUnkE8.mUnk00 * rate * GetBuffNum(39);
-    mUnkE8.mUnk84 += (int)(mUnkE8.mUnk84 * CalcBuffSPTotal(58, -1) / 100.0f);
-    mUnkE8.mUnk8C += add8C;
-    mUnkE8.mUnk08 = MAX(mUnkE8.mUnk08 + add08, 1.0f);
-    mUnkE8.mUnk00 = MAX(mUnkE8.mUnk00 + add00, 1.0f);
-    mUnkE8.mUnk0C = MAX(mUnkE8.mUnk0C + add0C, 1.0f);
-    mUnkE8.mUnk04 = MAX(mUnkE8.mUnk04 + add04, 1.0f);
+    add00 += mBaseParam.mAtk * rate * GetBuffNum(39);
+    mBaseParam.mMaxHP += (int)(mBaseParam.mMaxHP * CalcBuffSPTotal(58, -1) / 100.0f);
+    mBaseParam.mHPRecovery += add8C;
+    mBaseParam.mDef = MAX(mBaseParam.mDef + add08, 1.0f);
+    mBaseParam.mAtk = MAX(mBaseParam.mAtk + add00, 1.0f);
+    mBaseParam.mMDef = MAX(mBaseParam.mMDef + add0C, 1.0f);
+    mBaseParam.mMAtk = MAX(mBaseParam.mMAtk + add04, 1.0f);
     if (mOwner->mType != 2) {
-        mUnkE8.mUnk84 = MIN(mUnkE8.mUnk84, 99999);
-        mUnkE8.mUnk08 = MIN(mUnkE8.mUnk08, 9999.0f);
-        mUnkE8.mUnk00 = MIN(mUnkE8.mUnk00, 9999.0f);
-        mUnkE8.mUnk0C = MIN(mUnkE8.mUnk0C, 9999.0f);
-        mUnkE8.mUnk04 = MIN(mUnkE8.mUnk04, 9999.0f);
-        mUnkE8.mUnk94 = MIN(mUnkE8.mUnk94, 9999);
+        mBaseParam.mMaxHP = MIN(mBaseParam.mMaxHP, 99999);
+        mBaseParam.mDef = MIN(mBaseParam.mDef, 9999.0f);
+        mBaseParam.mAtk = MIN(mBaseParam.mAtk, 9999.0f);
+        mBaseParam.mMDef = MIN(mBaseParam.mMDef, 9999.0f);
+        mBaseParam.mMAtk = MIN(mBaseParam.mMAtk, 9999.0f);
+        mBaseParam.mAgi = MIN(mBaseParam.mAgi, 9999);
     }
     if (FindBuffSP(70) != 0) {
-        mUnkE8.mUnk98 = MIN(MAX(mUnkE8.mUnk98 + CalcBuffSPTotal(70, -1), 1), 5);
-        mUnk224 = MIN(mUnk224, mUnkE8.mUnk98);
+        mBaseParam.mMaxLife = MIN(MAX(mBaseParam.mMaxLife + CalcBuffSPTotal(70, -1), 1), 5);
+        mLife = MIN(mLife, mBaseParam.mMaxLife);
     }
     if (fn_80267B30()) {
-        mUnkE8.mUnk08 -= mUnkE8.mUnk08 * mUnk428;
-        mUnkE8.mUnk0C -= mUnkE8.mUnk0C * mUnk428;
+        mBaseParam.mDef -= mBaseParam.mDef * mUnk428;
+        mBaseParam.mMDef -= mBaseParam.mMDef * mUnk428;
     }
-    mHP = MIN(mHP, mUnkE8.mUnk84);
-    mUnk14 = 0;
+    mHP = MIN(mHP, mBaseParam.mMaxHP);
+    mSkillFlags = 0;
     UpdateWeaponCondition();
 }
 
 // 0x8012C6D4
 void CharaStatus::fn_8012C6D4(CharaParamBase* param, int level, int levelOffset, int curveId) {
-    param->mUnk78 = MAX(1, level);
+    param->mLv = MAX(1, level);
     int curveLevel = MAX(1, level + levelOffset);
     if (mOwner == 0 || mOwner->mType != 2) {
-        param->mUnk78 = MIN(99, MAX(1, level));
+        param->mLv = MIN(99, MAX(1, level));
         curveLevel = MIN(99, MAX(1, level + levelOffset));
     }
     if (lbl_8087F610 == 0 && mOwner != 0 && mOwner->mType == 2) {
         if (GameTask::Order() != 0 && GameTask::Order()->GetGlobalFlag(283) == 0) {
-            param->mUnk78 = MIN(69, MAX(1, level));
+            param->mLv = MIN(69, MAX(1, level));
             curveLevel = MIN(69, MAX(1, level + levelOffset));
         } else {
-            param->mUnk78 = MIN(999, MAX(1, level));
+            param->mLv = MIN(999, MAX(1, level));
             curveLevel = MIN(999, MAX(1, level + levelOffset));
         }
     }
@@ -263,26 +263,26 @@ void CharaStatus::fn_8012C6D4(CharaParamBase* param, int level, int levelOffset,
         }
         int over = MAX(0, curveLevel - limit);
         curveLevel = MIN(curveLevel, limit);
-        param->mUnk84 = MAX(1, (int)curve->mUnk40.Calculate(curveLevel)) + over * 50;
-        param->mUnk00 = MAX(1.0f, curve->mUnk04.Calculate(curveLevel)) + over * 3;
-        param->mUnk08 = MAX(1.0f, curve->mUnk1C.Calculate(curveLevel)) + over * 3;
-        param->mUnk04 = MAX(1.0f, curve->mUnk10.Calculate(curveLevel)) + over * 3;
-        param->mUnk0C = MAX(1.0f, curve->mUnk28.Calculate(curveLevel)) + over * 3;
-        param->mUnk94 = MAX(1, (int)curve->mUnk34.Calculate(curveLevel)) + over * 3;
+        param->mMaxHP = MAX(1, (int)curve->mMaxHP.Calculate(curveLevel)) + over * 50;
+        param->mAtk = MAX(1.0f, curve->mAtk.Calculate(curveLevel)) + over * 3;
+        param->mDef = MAX(1.0f, curve->mDef.Calculate(curveLevel)) + over * 3;
+        param->mMAtk = MAX(1.0f, curve->mMAtk.Calculate(curveLevel)) + over * 3;
+        param->mMDef = MAX(1.0f, curve->mMDef.Calculate(curveLevel)) + over * 3;
+        param->mAgi = MAX(1, (int)curve->mAgi.Calculate(curveLevel)) + over * 3;
     } else {
-        param->mUnk84 = MAX(1, (int)curve->mUnk40.Calculate(curveLevel));
-        param->mUnk00 = MAX(1.0f, curve->mUnk04.Calculate(curveLevel));
-        param->mUnk08 = MAX(1.0f, curve->mUnk1C.Calculate(curveLevel));
-        param->mUnk04 = MAX(1.0f, curve->mUnk10.Calculate(curveLevel));
-        param->mUnk0C = MAX(1.0f, curve->mUnk28.Calculate(curveLevel));
-        param->mUnk94 = MAX(1, (int)curve->mUnk34.Calculate(curveLevel));
+        param->mMaxHP = MAX(1, (int)curve->mMaxHP.Calculate(curveLevel));
+        param->mAtk = MAX(1.0f, curve->mAtk.Calculate(curveLevel));
+        param->mDef = MAX(1.0f, curve->mDef.Calculate(curveLevel));
+        param->mMAtk = MAX(1.0f, curve->mMAtk.Calculate(curveLevel));
+        param->mMDef = MAX(1.0f, curve->mMDef.Calculate(curveLevel));
+        param->mAgi = MAX(1, (int)curve->mAgi.Calculate(curveLevel));
     }
 }
 
 
 // 0x8012CE4C
 void CharaStatus::fn_8012CE4C(int playerType) {
-    const PlayerSkillParam* param = fn_80219160(playerType, mUnk28.mUnk78);
+    const PlayerSkillParam* param = fn_80219160(playerType, mNakedParam.mLv);
     if (param == 0) {
         return;
     }
@@ -353,7 +353,7 @@ void CharaStatus::fn_8012D180() {
     if (0 > type || type >= 7) {
         return;
     }
-    const PlayerSkillParam* param = fn_80219160(type, mUnk28.mUnk78);
+    const PlayerSkillParam* param = fn_80219160(type, mNakedParam.mLv);
     if (param == 0) {
         return;
     }
@@ -433,20 +433,20 @@ void CharaStatus::fn_8012D628(ParamCommon* param, const ParamCommon* add) {
     if (add == 0) {
         return;
     }
-    param->mUnk00 += add->mUnk00;
-    param->mUnk04 += add->mUnk04;
-    param->mUnk08 += add->mUnk08;
-    param->mUnk0C += add->mUnk0C;
-    param->mUnk10 *= add->mUnk10;
-    param->mUnk14 *= add->mUnk14;
-    param->mUnk28 += add->mUnk28;
-    param->mUnk2C += add->mUnk2C;
-    param->mUnk20 += add->mUnk20;
-    param->mUnk24 += add->mUnk24;
-    param->mUnk18 += add->mUnk18;
+    param->mAtk += add->mAtk;
+    param->mMAtk += add->mMAtk;
+    param->mDef += add->mDef;
+    param->mMDef += add->mMDef;
+    param->mGuardDefRate *= add->mGuardDefRate;
+    param->mGuardMDefRate *= add->mGuardMDefRate;
+    param->mRange += add->mRange;
+    param->mSpread += add->mSpread;
+    param->mShotMax += add->mShotMax;
+    param->mReloadTime += add->mReloadTime;
+    param->mCriticalRate += add->mCriticalRate;
     param->mUnk1C += add->mUnk1C;
-    param->mUnk30 += add->mUnk30;
-    param->mUnk34 += add->mUnk34;
+    param->mPower += add->mPower;
+    param->mPowerResist += add->mPowerResist;
 }
 
 // 0x8012D714
@@ -454,29 +454,29 @@ void CharaStatus::fn_8012D714(ParamCommon* param, const ParamCommon* a, const Pa
     if (a == 0 || b == 0) {
         return;
     }
-    param->mUnk00 += (a->mUnk00 + b->mUnk00) / 2.0f;
-    param->mUnk04 += (a->mUnk04 + b->mUnk04) / 2.0f;
-    param->mUnk08 += (a->mUnk08 + b->mUnk08) / 2.0f;
-    param->mUnk0C += (a->mUnk0C + b->mUnk0C) / 2.0f;
-    param->mUnk10 *= (a->mUnk10 + b->mUnk10) / 2.0f;
-    param->mUnk14 *= (a->mUnk14 + b->mUnk14) / 2.0f;
-    param->mUnk28 += (a->mUnk28 + b->mUnk28) / 2.0f;
-    param->mUnk2C += (a->mUnk2C + b->mUnk2C) / 2.0f;
-    param->mUnk20 += (a->mUnk20 + b->mUnk20) / 2;
-    param->mUnk24 += (a->mUnk24 + b->mUnk24) / 2;
-    param->mUnk18 += (a->mUnk18 + b->mUnk18) / 2.0f;
+    param->mAtk += (a->mAtk + b->mAtk) / 2.0f;
+    param->mMAtk += (a->mMAtk + b->mMAtk) / 2.0f;
+    param->mDef += (a->mDef + b->mDef) / 2.0f;
+    param->mMDef += (a->mMDef + b->mMDef) / 2.0f;
+    param->mGuardDefRate *= (a->mGuardDefRate + b->mGuardDefRate) / 2.0f;
+    param->mGuardMDefRate *= (a->mGuardMDefRate + b->mGuardMDefRate) / 2.0f;
+    param->mRange += (a->mRange + b->mRange) / 2.0f;
+    param->mSpread += (a->mSpread + b->mSpread) / 2.0f;
+    param->mShotMax += (a->mShotMax + b->mShotMax) / 2;
+    param->mReloadTime += (a->mReloadTime + b->mReloadTime) / 2;
+    param->mCriticalRate += (a->mCriticalRate + b->mCriticalRate) / 2.0f;
     param->mUnk1C += (a->mUnk1C + b->mUnk1C) / 2.0f;
-    param->mUnk30 += (a->mUnk30 + b->mUnk30) / 2;
-    param->mUnk34 += (a->mUnk34 + b->mUnk34) / 2;
+    param->mPower += (a->mPower + b->mPower) / 2;
+    param->mPowerResist += (a->mPowerResist + b->mPowerResist) / 2;
 }
 
 // 0x8012D8B8
 void CharaStatus::ResetHpMp() {
-    mHP = mUnkE8.mUnk84;
+    mHP = mBaseParam.mMaxHP;
     if (mOwner != 0 && mOwner->mType == 0) {
         mMP = 0.0f;
     } else {
-        mMP = mUnkE8.mUnk88;
+        mMP = mBaseParam.mMaxMP;
     }
     ClearCondition(0xFFFFFFFF);
     if (mOwner != 0) {
@@ -484,8 +484,8 @@ void CharaStatus::ResetHpMp() {
     }
     mUnk300 = CalcBuffSPTotal(57, -1);
     mUnk428 = 0.0f;
-    mUnk244 = mHP;
-    mUnk14 = 0;
+    mShownHP = mHP;
+    mSkillFlags = 0;
 }
 
 inline int CharaStatus::GetSlowStage() const {
@@ -505,9 +505,9 @@ inline int CharaStatus::GetSlowStage() const {
 float CharaStatus::GetMotionSpeedRate() const {
     int stage = GetSlowStage();
     float speed = 1.0f - 0.1f * stage;
-    if ((mUnk18 & 0x8) == 0 && (mUnk18 & 0x800000) == 0) {
-        if (CheckCondition(0x800) && mUnk434 < 180.0f) {
-            speed = MIN(MAX(speed - 0.6f * (180.0f - mUnk434) / 180.0f, 0.05f), 1.0f);
+    if ((mImmuneCondition & 0x8) == 0 && (mImmuneCondition & 0x800000) == 0) {
+        if (CheckCondition(0x800) && mHateAttTime < 180.0f) {
+            speed = MIN(MAX(speed - 0.6f * (180.0f - mHateAttTime) / 180.0f, 0.05f), 1.0f);
         }
         if (CheckCondition(0x800) && mOwner != 0) {
             if (mOwner->mAIData.GetTarget() != 0 && mOwner->mAIData.GetTarget()->mStatus.FindBuffSP(0x44) != 0) {
@@ -538,14 +538,14 @@ void CharaStatus::fn_8012DD70() {
         mOwner->fn_80166544();
     }
     ClearCondition(0xFFFFFFFF);
-    mUnk0C |= 0x20;
-    if (mUnk300 <= 0 && mUnk224 > 0) {
-        mUnk224--;
+    mCondition |= 0x20;
+    if (mUnk300 <= 0 && mLife > 0) {
+        mLife--;
     }
     mUnk428 = 0.0f;
     mHateAttLv = 0;
-    mUnk434 = 0.0f;
-    mUnk438 = 0.0f;
+    mHateAttTime = 0.0f;
+    mHateAttRest = 0.0f;
 }
 
 // 0x8012DF7C
@@ -557,10 +557,10 @@ void CharaStatus::ApplyDamage(int a, unsigned int b, const db::SkillBase* skill)
     int time = 0;
     if (skill != 0) {
         recover = skill->mType == 2;
-        time = skill->mCondition.mUnk04;
-        flag8 = (skill->mUnkAC & 0x100) == 0x100;
-        flag9 = (skill->mUnkAC & 0x200) == 0x200;
-        show = (skill->mUnkAC & 0x200000) != 0x200000;
+        time = skill->mCondition.mTime;
+        flag8 = (skill->mFlags & 0x100) == 0x100;
+        flag9 = (skill->mFlags & 0x200) == 0x200;
+        show = (skill->mFlags & 0x200000) != 0x200000;
     }
     if (!CheckCondition(0x1000) || (skill != 0 && fn_8021A8D0(skill))) {
         if (!recover && (b & 0x20) == 0x20 && flag8) {
@@ -596,19 +596,19 @@ void CharaStatus::ApplyDamage(int a, unsigned int b, const db::SkillBase* skill)
 inline void CharaStatus::AddSkillParam(const db::SkillBase* skill) {
     float magic;
     float attack;
-    magic = attack = skill->mUnk98[0] / 100.0f;
-    if ((skill->mUnkAC & 0x20) == 0x20) {
+    magic = attack = skill->mParamRates[0] / 100.0f;
+    if ((skill->mFlags & 0x20) == 0x20) {
         attack = 0.0f;
     }
-    if ((skill->mUnkAC & 2) == 2) {
+    if ((skill->mFlags & 2) == 2) {
         magic = 0.0f;
     }
-    mUnkE8.mUnk00 += mUnkE8.mUnk00 * attack;
-    mUnkE8.mUnk04 += mUnkE8.mUnk04 * magic;
-    float defense = skill->mUnk98[1] / 100.0f;
-    mUnkE8.mUnk08 += mUnkE8.mUnk08 * defense;
-    mUnkE8.mUnk0C += mUnkE8.mUnk0C * defense;
-    mUnk14 |= skill->mUnkAC;
+    mBaseParam.mAtk += mBaseParam.mAtk * attack;
+    mBaseParam.mMAtk += mBaseParam.mMAtk * magic;
+    float defense = skill->mParamRates[1] / 100.0f;
+    mBaseParam.mDef += mBaseParam.mDef * defense;
+    mBaseParam.mMDef += mBaseParam.mMDef * defense;
+    mSkillFlags |= skill->mFlags;
 }
 
 // 0x8012E244
@@ -617,28 +617,28 @@ void CharaStatus::fn_8012E244(const db::SkillBase* skill) {
         AddSkillParam(skill);
         return;
     }
-    if (skill->mUnk98[2] < 0.0f) {
+    if (skill->mParamRates[2] < 0.0f) {
         if (mOwner->GetParam()->CheckParamFlag(0x40000)) {
-            mUnkE8.mUnk8C -= 0.0001f;
-        } else if (fn_80040588(skill->mUnk74, this, 0) <= 0.0f) {
-            mUnkE8.mUnk8C += skill->mUnk98[2] / 100.0f;
+            mBaseParam.mHPRecovery -= 0.0001f;
+        } else if (fn_80040588(skill->mAttributes, this, 0) <= 0.0f) {
+            mBaseParam.mHPRecovery += skill->mParamRates[2] / 100.0f;
         }
     } else {
-        mUnkE8.mUnk8C += skill->mUnk98[2] / 100.0f;
+        mBaseParam.mHPRecovery += skill->mParamRates[2] / 100.0f;
     }
-    mUnkE8.mUnk90 += skill->mUnk98[3] / 100.0f;
+    mBaseParam.mMPRecovery += skill->mParamRates[3] / 100.0f;
     AddSkillParam(skill);
     int recover = 0;
     if (fn_8021A8D0(skill)) {
         recover = 1;
     }
-    SetConditionChange(skill->mCondition.mUnk00, skill->mCondition.mUnk04, recover, 0, (skill->mUnkAC & 0x100) == 0x100,
-                       (skill->mUnkAC & 0x200) == 0x200, (skill->mUnkAC & 0x200000) != 0x200000);
+    SetConditionChange(skill->mCondition.mFlags, skill->mCondition.mTime, recover, 0, (skill->mFlags & 0x100) == 0x100,
+                       (skill->mFlags & 0x200) == 0x200, (skill->mFlags & 0x200000) != 0x200000);
 }
 
 // 0x8012E534
 bool CharaStatus::fn_8012E534() const {
-    return (mUnk0C >> 12) & 1;
+    return (mCondition >> 12) & 1;
 }
 
 // The controls 13 and 14 keep the MP from rising. Inlined in 0x8012E540, the name is descriptive.
@@ -657,13 +657,13 @@ static inline bool IsFree(const CharaTask* chara) {
 
 // 0x8012E540
 void CharaStatus::fn_8012E540() {
-    if (!CheckCondition(0x1000) && (mUnk0C & 0x20) != 0x20 && mOwner != 0 && !mOwner->mUnk12A7_04) {
-        mHP += mUnkE8.mUnk84 * mUnkE8.mUnk8C / 30.0f;
+    if (!CheckCondition(0x1000) && (mCondition & 0x20) != 0x20 && mOwner != 0 && !mOwner->mUnk12A7_04) {
+        mHP += mBaseParam.mMaxHP * mBaseParam.mHPRecovery / 30.0f;
         if (mHP < 1.0f) {
             CharaTask* attacker = 0;
             const atn::static_vector<CharaTask::BufferedSkill, 8>& skills = mOwner->mBufferedSkills;
             for (const CharaTask::BufferedSkill* p = skills.begin(); p != skills.end(); p++) {
-                if (fn_8021A960(p->mSkill) && p->mSkill->mUnk98[2] < 0.0f && (p->mSkill->mUnkAC & 0x20) == 0x20) {
+                if (fn_8021A960(p->mSkill) && p->mSkill->mParamRates[2] < 0.0f && (p->mSkill->mFlags & 0x20) == 0x20) {
                     attacker = p->mChara;
                     break;
                 }
@@ -684,7 +684,7 @@ void CharaStatus::fn_8012E540() {
                 mHP = 1.0f;
             }
         } else {
-            mHP = MIN(mHP, mUnkE8.mUnk84);
+            mHP = MIN(mHP, mBaseParam.mMaxHP);
         }
     }
     if (!CheckCondition(0x20) && !CheckCondition(0x4000000)) {
@@ -694,13 +694,13 @@ void CharaStatus::fn_8012E540() {
                 if (FindBuffSP(5) != 0) {
                     rate *= 1.0f + CalcBuffSPTotal(5, -1) / 100.0f;
                 }
-                mMP += rate * (mUnkE8.mUnk88 * mUnkE8.mUnk90 / 30.0f);
+                mMP += rate * (mBaseParam.mMaxMP * mBaseParam.mMPRecovery / 30.0f);
             }
         } else {
-            mMP += mUnkE8.mUnk88 * mUnkE8.mUnk90 / 30.0f;
+            mMP += mBaseParam.mMaxMP * mBaseParam.mMPRecovery / 30.0f;
         }
-        if (mMP > mUnkE8.mUnk88) {
-            mMP = mUnkE8.mUnk88;
+        if (mMP > mBaseParam.mMaxMP) {
+            mMP = mBaseParam.mMaxMP;
         }
         if (mMP < 0.0f) {
             mMP = 0.0f;
@@ -708,15 +708,15 @@ void CharaStatus::fn_8012E540() {
     }
     for (int i = 0; i < 32; i++) {
         int bit = 1 << i;
-        if (CheckCondition(bit) && mUnk24C[i] > 0) {
-            mUnk24C[i]--;
+        if (CheckCondition(bit) && mConditionTimes[i] > 0) {
+            mConditionTimes[i]--;
             if (mOwner != 0 && mOwner->mType == 0) {
                 if (Config::instance_->mUnk48C.fn_8012476C(0x22) && (bit & 0x80) == bit) {
-                    mUnk24C[i] -= 4;
+                    mConditionTimes[i] -= 4;
                 }
-                mUnk24C[i] = MAX(mUnk24C[i], 0);
+                mConditionTimes[i] = MAX(mConditionTimes[i], 0);
             }
-            if (mUnk24C[i] == 0) {
+            if (mConditionTimes[i] == 0) {
                 ClearCondition(1 << i);
                 if ((bit & 1) == bit) {
                     atn::Vector3 direction(0.0f, 0.0f, -0.001f);
@@ -748,10 +748,10 @@ void CharaStatus::fn_8012E540() {
                     }
                 }
             }
-            if ((bit & 0x400000) == bit && mUnk24C[i] % 90 == 0) {
+            if ((bit & 0x400000) == bit && mConditionTimes[i] % 90 == 0) {
                 Battle::ApplyResult result;
                 result.mKind = 1;
-                result.mAmount = MAX(mUnkE8.mUnk84 / 20, 1);
+                result.mAmount = MAX(mBaseParam.mMaxHP / 20, 1);
                 if (mHP <= result.mAmount) {
                     result.mAmount = mHP - 1.0f;
                 }
@@ -767,14 +767,14 @@ void CharaStatus::fn_8012E540() {
         }
     }
     if (SkillEffectManager::GetInstance() != 0 && !SkillEffectManager::GetInstance()->IsDeletedTask() &&
-        !SkillEffectManager::GetInstance()->IsFreezeTask() && HasUnk2F4() &&
+        !SkillEffectManager::GetInstance()->IsFreezeTask() && HasTensionTime() &&
         !(mOwner->mCtrlMode == 6 && mOwner->mUnk560 == 0x84)) {
-        mUnk2F4 -= atn::RenderConfig::instance_->GetFrameStep();
+        mTensionTime -= atn::RenderConfig::instance_->GetFrameStep();
     }
-    db::wp::BuffSP* buff = mUnk380.begin();
-    while (buff != mUnk380.end()) {
+    db::wp::BuffSP* buff = mBuffSPs.begin();
+    while (buff != mBuffSPs.end()) {
         if (buff->mCount == 0) {
-            mUnk380.erase(buff);
+            mBuffSPs.erase(buff);
         } else if (buff->mCount > 0) {
             buff->mCount--;
             buff++;
@@ -783,14 +783,14 @@ void CharaStatus::fn_8012E540() {
         }
     }
     if (CheckCondition(0x800)) {
-        mUnk434 += atn::RenderConfig::instance_->GetFrameStep();
+        mHateAttTime += atn::RenderConfig::instance_->GetFrameStep();
     } else if (mHateAttLv > 0) {
-        mUnk438 -= atn::RenderConfig::instance_->GetFrameStep();
-        if (mUnk438 < 0.0f) {
+        mHateAttRest -= atn::RenderConfig::instance_->GetFrameStep();
+        if (mHateAttRest < 0.0f) {
             mHateAttLv = 0;
         }
     }
-    mUnk244 += MIN(0.005f * mHP, mHP - mUnk244);
+    mShownHP += MIN(0.005f * mHP, mHP - mShownHP);
 }
 
 // 0x8012F034
@@ -800,11 +800,11 @@ void CharaStatus::AddTension(float rate) {
         if (GetCharaSkill(mOwner, 5) == 0) {
             return;
         }
-    } else if (mUnk2CC[3].mUnk00[0] <= 0) {
+    } else if (mSkillPacks[3].mSkillIds[0] <= 0) {
         return;
     }
     float before = mTension;
-    rate *= mUnk2FC;
+    rate *= mTensionRate;
     rate *= 1.0f + CalcBuffSPTotal(0x35, -1) / 100.0f;
     if (mOwner != 0 && mOwner->mCharaId == 1) {
         rate *= sRates[MIN(4, mGrowth.mUnk54[0])];
@@ -866,17 +866,17 @@ int CharaStatus::fn_8012F3D8() const {
 // 0x8012F440
 int CharaStatus::SetConditionChange(unsigned int condition, int time, int clear, int damage, int a, int permanent,
                                     int show) {
-    unsigned int before = mUnk0C;
+    unsigned int before = mCondition;
     if (damage > 0) {
         ClearCondition(0x10);
     }
     if (clear != 0) {
-        if (permanent != 0 || (mUnk10 & condition) == 0) {
+        if (permanent != 0 || (mPermanentCondition & condition) == 0) {
             ClearCondition(condition);
         } else {
             for (int i = 0; i < 32; i++) {
                 unsigned int bit = 1 << i;
-                if ((condition & bit) == bit && (mUnk10 & bit) != bit) {
+                if ((condition & bit) == bit && (mPermanentCondition & bit) != bit) {
                     ClearCondition(bit);
                 }
             }
@@ -885,8 +885,8 @@ int CharaStatus::SetConditionChange(unsigned int condition, int time, int clear,
         SetCondition(condition, permanent);
     }
     int change = 0;
-    unsigned int immune = mUnk18 | mUnk240;
-    if ((before & 0x20) == 0x20 && (mUnk0C & 0x20) != 0x20) {
+    unsigned int immune = mImmuneCondition | mSkillImmuneCondition;
+    if ((before & 0x20) == 0x20 && (mCondition & 0x20) != 0x20) {
         mOwner->SetTaskPause(0);
         mOwner->mActionMode = 0;
         if (mOwner->mType == 0) {
@@ -898,13 +898,13 @@ int CharaStatus::SetConditionChange(unsigned int condition, int time, int clear,
             mUnk300--;
         }
     }
-    if ((before & 0x20) != 0x20 && (mUnk0C & 0x20) == 0x20) {
-        mUnk0C &= ~0x20;
+    if ((before & 0x20) != 0x20 && (mCondition & 0x20) == 0x20) {
+        mCondition &= ~0x20;
         fn_8012DD70();
     }
-    if ((before & 1) == 1 && (mUnk0C & 1) != 1) {
+    if ((before & 1) == 1 && (mCondition & 1) != 1) {
         mOwner->fn_80168048();
-    } else if ((before & 1) != 1 && (mUnk0C & 1) == 1) {
+    } else if ((before & 1) != 1 && (mCondition & 1) == 1) {
         if ((immune & 1) == 0 && mOwner->GetUnk12A5_40() != 1) {
             if (a != 0) {
                 SetConditionWithTime(1, 1, permanent);
@@ -921,9 +921,9 @@ int CharaStatus::SetConditionChange(unsigned int condition, int time, int clear,
             change = -1;
         }
     }
-    if ((before & 0x400000) == 0x400000 && (mUnk0C & 0x400000) != 0x400000) {
+    if ((before & 0x400000) == 0x400000 && (mCondition & 0x400000) != 0x400000) {
         mOwner->fn_80168190();
-    } else if ((before & 0x400000) != 0x400000 && (mUnk0C & 0x400000) == 0x400000) {
+    } else if ((before & 0x400000) != 0x400000 && (mCondition & 0x400000) == 0x400000) {
         if ((immune & 0x400001) == 0) {
             SetConditionWithTime(0x400000, time > 0 ? time : 900, permanent);
             mOwner->fn_80168170();
@@ -936,9 +936,9 @@ int CharaStatus::SetConditionChange(unsigned int condition, int time, int clear,
             change = -1;
         }
     }
-    if ((before & 0x8000) == 0x8000 && (mUnk0C & 0x8000) != 0x8000) {
+    if ((before & 0x8000) == 0x8000 && (mCondition & 0x8000) != 0x8000) {
         mOwner->fn_801687D8();
-    } else if ((before & 0x8000) != 0x8000 && (mUnk0C & 0x8000) == 0x8000) {
+    } else if ((before & 0x8000) != 0x8000 && (mCondition & 0x8000) == 0x8000) {
         if ((immune & 0x8000) == 0) {
             SetConditionWithTime(0x8000, time > 0 ? time : 300, permanent);
             mOwner->fn_80168788();
@@ -951,11 +951,11 @@ int CharaStatus::SetConditionChange(unsigned int condition, int time, int clear,
             change = -1;
         }
     }
-    if ((before & 0x100) == 0x100 && (mUnk0C & 0x100) != 0x100) {
+    if ((before & 0x100) == 0x100 && (mCondition & 0x100) != 0x100) {
         mOwner->fn_80167038();
-    } else if ((before & 0x100) != 0x100 && (mUnk0C & 0x100) == 0x100) {
-        if ((immune & 0x100) == 0 && (mUnk0C & 0x40) != 0x40 && (mUnk0C & 0x10000) != 0x10000 &&
-            (mUnk0C & 0x10) != 0x10 && !mOwner->IsPlayer()) {
+    } else if ((before & 0x100) != 0x100 && (mCondition & 0x100) == 0x100) {
+        if ((immune & 0x100) == 0 && (mCondition & 0x40) != 0x40 && (mCondition & 0x10000) != 0x10000 &&
+            (mCondition & 0x10) != 0x10 && !mOwner->IsPlayer()) {
             if (mOwner->GetType() == 2) {
                 mOwner->fn_80166D3C(0);
                 change = 1;
@@ -971,9 +971,9 @@ int CharaStatus::SetConditionChange(unsigned int condition, int time, int clear,
             change = -1;
         }
     }
-    if ((before & 0x40) == 0x40 && (mUnk0C & 0x40) != 0x40) {
+    if ((before & 0x40) == 0x40 && (mCondition & 0x40) != 0x40) {
         mOwner->fn_80166544();
-    } else if ((before & 0x40) != 0x40 && (mUnk0C & 0x40) == 0x40) {
+    } else if ((before & 0x40) != 0x40 && (mCondition & 0x40) == 0x40) {
         if ((immune & 0x40) == 0) {
             if (a != 0) {
                 mOwner->fn_8016624C(1);
@@ -989,12 +989,12 @@ int CharaStatus::SetConditionChange(unsigned int condition, int time, int clear,
             change = -1;
         }
     }
-    if ((before & 0x80) == 0x80 && (mUnk0C & 0x80) != 0x80) {
+    if ((before & 0x80) == 0x80 && (mCondition & 0x80) != 0x80) {
         mOwner->fn_80166A54();
     } else if (clear == 0 && (condition & 0x80) == 0x80) {
-        if ((immune & 0x80) == 0 && (mUnk0C & 0x40) != 0x40 && (mUnk0C & 0x100) != 0x100 &&
-            (mUnk0C & 0x4000) != 0x4000 &&
-            (mUnk0C & 0x10000) != 0x10000 && (mUnk0C & 0x10) != 0x10) {
+        if ((immune & 0x80) == 0 && (mCondition & 0x40) != 0x40 && (mCondition & 0x100) != 0x100 &&
+            (mCondition & 0x4000) != 0x4000 &&
+            (mCondition & 0x10000) != 0x10000 && (mCondition & 0x10) != 0x10) {
             SetConditionWithTime(0x80, time > 0 ? time : 150, permanent);
             if ((before & 0x80) != 0x80) {
                 mOwner->fn_8016676C();
@@ -1008,11 +1008,11 @@ int CharaStatus::SetConditionChange(unsigned int condition, int time, int clear,
             change = -1;
         }
     }
-    if ((before & 0x10000) == 0x10000 && (mUnk0C & 0x10000) != 0x10000) {
+    if ((before & 0x10000) == 0x10000 && (mCondition & 0x10000) != 0x10000) {
         mOwner->fn_80167640();
-    } else if ((before & 0x10000) != 0x10000 && (mUnk0C & 0x10000) == 0x10000) {
-        if ((immune & 0x10000) == 0 && (mUnk0C & 0x40) != 0x40 && (mUnk0C & 0x100) != 0x100 &&
-            (mUnk0C & 0x4000) != 0x4000 && (mUnk0C & 0x80) != 0x80 && (mUnk0C & 0x10) != 0x10) {
+    } else if ((before & 0x10000) != 0x10000 && (mCondition & 0x10000) == 0x10000) {
+        if ((immune & 0x10000) == 0 && (mCondition & 0x40) != 0x40 && (mCondition & 0x100) != 0x100 &&
+            (mCondition & 0x4000) != 0x4000 && (mCondition & 0x80) != 0x80 && (mCondition & 0x10) != 0x10) {
             if (mOwner->mType == 2) {
                 mOwner->fn_80167344(0);
                 change = 1;
@@ -1028,11 +1028,11 @@ int CharaStatus::SetConditionChange(unsigned int condition, int time, int clear,
             change = -1;
         }
     }
-    if ((before & 0x10) == 0x10 && (mUnk0C & 0x10) != 0x10) {
+    if ((before & 0x10) == 0x10 && (mCondition & 0x10) != 0x10) {
         if (mOwner->mCtrlMode == 6 && mOwner->mUnk560 == 0x6A) {
             mOwner->fn_80167C34();
         }
-    } else if ((before & 0x10) != 0x10 && (mUnk0C & 0x10) == 0x10) {
+    } else if ((before & 0x10) != 0x10 && (mCondition & 0x10) == 0x10) {
         if ((immune & 0x10) == 0) {
             mOwner->fn_8016794C();
             if (show != 0) {
@@ -1044,11 +1044,11 @@ int CharaStatus::SetConditionChange(unsigned int condition, int time, int clear,
             change = -1;
         }
     }
-    if ((before & 0x4000) == 0x4000 && (mUnk0C & 0x4000) != 0x4000) {
+    if ((before & 0x4000) == 0x4000 && (mCondition & 0x4000) != 0x4000) {
         mOwner->fn_801684A0();
-    } else if ((before & 0x4000) != 0x4000 && (mUnk0C & 0x4000) == 0x4000) {
-        if ((immune & 0x4000) == 0 && (mUnk0C & 0x40) != 0x40 && (mUnk0C & 0x100) != 0x100 &&
-            (mUnk0C & 0x10000) != 0x10000 && (mUnk0C & 0x80) != 0x80 && (mUnk0C & 0x10) != 0x10) {
+    } else if ((before & 0x4000) != 0x4000 && (mCondition & 0x4000) == 0x4000) {
+        if ((immune & 0x4000) == 0 && (mCondition & 0x40) != 0x40 && (mCondition & 0x100) != 0x100 &&
+            (mCondition & 0x10000) != 0x10000 && (mCondition & 0x80) != 0x80 && (mCondition & 0x10) != 0x10) {
             if (show != 0) {
                 BattleTask::Order()->PopupCondition(mOwner->GetCapsuleCenter(), 0x4000);
             }
@@ -1058,8 +1058,8 @@ int CharaStatus::SetConditionChange(unsigned int condition, int time, int clear,
             change = -1;
         }
     }
-    if ((before & 0x20000) == 0x20000 && (mUnk0C & 0x20000) != 0x20000) {
-    } else if ((before & 0x20000) != 0x20000 && (mUnk0C & 0x20000) == 0x20000) {
+    if ((before & 0x20000) == 0x20000 && (mCondition & 0x20000) != 0x20000) {
+    } else if ((before & 0x20000) != 0x20000 && (mCondition & 0x20000) == 0x20000) {
         if ((immune & 0x20000) == 0) {
             change = 1;
         } else {
@@ -1067,9 +1067,9 @@ int CharaStatus::SetConditionChange(unsigned int condition, int time, int clear,
             change = -1;
         }
     }
-    if ((before & 4) == 4 && (mUnk0C & 4) != 4) {
+    if ((before & 4) == 4 && (mCondition & 4) != 4) {
         mOwner->fn_80168E60();
-    } else if ((before & 4) != 4 && (mUnk0C & 4) == 4) {
+    } else if ((before & 4) != 4 && (mCondition & 4) == 4) {
         if ((immune & 4) == 0) {
             SetConditionWithTime(4, time > 0 ? time : 600, permanent);
             mOwner->fn_80168E04();
@@ -1082,9 +1082,9 @@ int CharaStatus::SetConditionChange(unsigned int condition, int time, int clear,
             change = -1;
         }
     }
-    if ((before & 2) == 2 && (mUnk0C & 2) != 2) {
+    if ((before & 2) == 2 && (mCondition & 2) != 2) {
         mOwner->fn_80168E60();
-    } else if ((before & 2) != 2 && (mUnk0C & 2) == 2) {
+    } else if ((before & 2) != 2 && (mCondition & 2) == 2) {
         if ((immune & 2) == 0) {
             SetConditionWithTime(2, time > 0 ? time : 450, permanent);
             mOwner->fn_80168E80();
@@ -1097,11 +1097,11 @@ int CharaStatus::SetConditionChange(unsigned int condition, int time, int clear,
             change = -1;
         }
     }
-    if ((before & 8) == 8 && (mUnk0C & 8) != 8) {
-    } else if ((before & 8) != 8 && (mUnk0C & 8) == 8) {
+    if ((before & 8) == 8 && (mCondition & 8) != 8) {
+    } else if ((before & 8) != 8 && (mCondition & 8) == 8) {
         if ((immune & 8) == 0) {
             SetConditionWithTime(8, time > 0 ? time : 600, permanent);
-            if (show != 0 && ((before & 0x400) == 0x400 || (mUnk0C & 0x400) != 0x400)) {
+            if (show != 0 && ((before & 0x400) == 0x400 || (mCondition & 0x400) != 0x400)) {
                 BattleTask::Order()->PopupCondition(mOwner->GetCapsuleCenter(), 8);
             }
             change = 1;
@@ -1110,8 +1110,8 @@ int CharaStatus::SetConditionChange(unsigned int condition, int time, int clear,
             change = -1;
         }
     }
-    if ((before & 0x200) == 0x200 && (mUnk0C & 0x200) != 0x200) {
-    } else if ((before & 0x200) != 0x200 && (mUnk0C & 0x200) == 0x200) {
+    if ((before & 0x200) == 0x200 && (mCondition & 0x200) != 0x200) {
+    } else if ((before & 0x200) != 0x200 && (mCondition & 0x200) == 0x200) {
         if ((immune & 0x208) == 0) {
             SetConditionWithTime(0x200, time > 0 ? time : 600, permanent);
             if (show != 0) {
@@ -1123,9 +1123,9 @@ int CharaStatus::SetConditionChange(unsigned int condition, int time, int clear,
             change = -1;
         }
     }
-    if ((before & 0x80000) == 0x80000 && (mUnk0C & 0x80000) != 0x80000) {
+    if ((before & 0x80000) == 0x80000 && (mCondition & 0x80000) != 0x80000) {
         mOwner->fn_80168F3C();
-    } else if ((before & 0x80000) != 0x80000 && (mUnk0C & 0x80000) == 0x80000) {
+    } else if ((before & 0x80000) != 0x80000 && (mCondition & 0x80000) == 0x80000) {
         if ((immune & 0x80000) == 0) {
             BattleTask::Order()->fn_801067D0(mOwner, &mOwner->mModel);
             SetConditionWithTime(0x80000, time > 0 ? time : 600, permanent);
@@ -1140,8 +1140,8 @@ int CharaStatus::SetConditionChange(unsigned int condition, int time, int clear,
             mUnk428 = 0.0f;
         }
     }
-    if ((before & 0x40000) == 0x40000 && (mUnk0C & 0x40000) != 0x40000) {
-    } else if ((before & 0x40000) != 0x40000 && (mUnk0C & 0x40000) == 0x40000) {
+    if ((before & 0x40000) == 0x40000 && (mCondition & 0x40000) != 0x40000) {
+    } else if ((before & 0x40000) != 0x40000 && (mCondition & 0x40000) == 0x40000) {
         if ((immune & 0x40000) == 0) {
             BattleTask::Order()->fn_801067D0(mOwner, &mOwner->mModel);
             if (show != 0) {
@@ -1154,13 +1154,13 @@ int CharaStatus::SetConditionChange(unsigned int condition, int time, int clear,
             change = -1;
         }
     }
-    if ((before & 0x400) == 0x400 && (mUnk0C & 0x400) != 0x400) {
+    if ((before & 0x400) == 0x400 && (mCondition & 0x400) != 0x400) {
         mOwner->fn_80168F94();
-    } else if ((before & 0x400) != 0x400 && (mUnk0C & 0x400) == 0x400) {
+    } else if ((before & 0x400) != 0x400 && (mCondition & 0x400) == 0x400) {
         if ((immune & 0x400) == 0) {
             SetConditionWithTime(0x400, time > 0 ? time : 600, permanent);
             mOwner->fn_80168F5C();
-            if (show != 0 && ((before & 0x1000000) == 0x1000000 || (mUnk0C & 0x1000000) != 0x1000000)) {
+            if (show != 0 && ((before & 0x1000000) == 0x1000000 || (mCondition & 0x1000000) != 0x1000000)) {
                 BattleTask::Order()->PopupCondition(mOwner->GetCapsuleCenter(), 0x400);
             }
             change = 1;
@@ -1169,8 +1169,8 @@ int CharaStatus::SetConditionChange(unsigned int condition, int time, int clear,
             change = -1;
         }
     }
-    if ((before & 0x1000000) == 0x1000000 && (mUnk0C & 0x1000000) != 0x1000000) {
-    } else if ((before & 0x1000000) != 0x1000000 && (mUnk0C & 0x1000000) == 0x1000000) {
+    if ((before & 0x1000000) == 0x1000000 && (mCondition & 0x1000000) != 0x1000000) {
+    } else if ((before & 0x1000000) != 0x1000000 && (mCondition & 0x1000000) == 0x1000000) {
         if ((immune & 0x1000000) == 0) {
             SetConditionWithTime(0x1000000, time > 0 ? time : 240, permanent);
             if (show != 0) {
@@ -1182,11 +1182,11 @@ int CharaStatus::SetConditionChange(unsigned int condition, int time, int clear,
             change = -1;
         }
     }
-    if ((before & 0x800000) == 0x800000 && (mUnk0C & 0x800000) != 0x800000) {
-    } else if ((before & 0x800000) != 0x800000 && (mUnk0C & 0x800000) == 0x800000) {
+    if ((before & 0x800000) == 0x800000 && (mCondition & 0x800000) != 0x800000) {
+    } else if ((before & 0x800000) != 0x800000 && (mCondition & 0x800000) == 0x800000) {
         if ((immune & 0x800008) == 0) {
             SetConditionWithTime(0x800000, time > 0 ? time : 600, permanent);
-            if (show != 0 && ((before & 0x1000000) == 0x1000000 || (mUnk0C & 0x1000000) != 0x1000000)) {
+            if (show != 0 && ((before & 0x1000000) == 0x1000000 || (mCondition & 0x1000000) != 0x1000000)) {
                 BattleTask::Order()->PopupCondition(mOwner->GetCapsuleCenter(), 0x800000);
             }
             change = 1;
@@ -1195,11 +1195,11 @@ int CharaStatus::SetConditionChange(unsigned int condition, int time, int clear,
             change = -1;
         }
     }
-    if ((before & 0x2000000) == 0x2000000 && (mUnk0C & 0x2000000) != 0x2000000) {
+    if ((before & 0x2000000) == 0x2000000 && (mCondition & 0x2000000) != 0x2000000) {
         if (BattleTask::Order() != 0) {
             BattleTask::Order()->fn_80107FC8(&mOwner->mModel);
         }
-    } else if ((before & 0x2000000) != 0x2000000 && (mUnk0C & 0x2000000) == 0x2000000) {
+    } else if ((before & 0x2000000) != 0x2000000 && (mCondition & 0x2000000) == 0x2000000) {
         if ((immune & 0x2000000) == 0) {
             if (BattleTask::Order() != 0) {
                 BattleTask::Order()->fn_80107F20(&mOwner->mModel, &mOwner->mModel, mOwner->GetConditionEffScale());
@@ -1225,16 +1225,16 @@ int CharaStatus::SetConditionChange(unsigned int condition, int time, int clear,
         } else {
             position = mOwner->mPosition;
         }
-        BattleTask::instance_->fn_80101524(position, mOwner->mRotation, before, mUnk0C, mOwner);
+        BattleTask::instance_->fn_80101524(position, mOwner->mRotation, before, mCondition, mOwner);
     }
     return change;
 }
 
 // 0x8013310C
 void CharaStatus::SetCondition(unsigned int condition, int a) {
-    mUnk0C |= condition;
+    mCondition |= condition;
     if (a != 0) {
-        mUnk10 |= condition;
+        mPermanentCondition |= condition;
     }
 }
 
@@ -1243,18 +1243,18 @@ void CharaStatus::SetConditionWithTime(unsigned int condition, int time, int a) 
     SetCondition(condition, a);
     for (int i = 0; i < 32; i++) {
         if ((condition & (1 << i)) == (1 << i)) {
-            mUnk24C[i] = time;
+            mConditionTimes[i] = time;
         }
     }
 }
 
 // 0x8013322C
 void CharaStatus::ClearCondition(unsigned int condition) {
-    mUnk0C &= ~condition;
-    mUnk10 &= ~condition;
+    mCondition &= ~condition;
+    mPermanentCondition &= ~condition;
     for (int i = 0; i < 32; i++) {
         if ((condition & (1 << i)) == (1 << i)) {
-            mUnk24C[i] = 0;
+            mConditionTimes[i] = 0;
         }
     }
     UpdateWeaponCondition();
@@ -1264,7 +1264,7 @@ void CharaStatus::ClearCondition(unsigned int condition) {
 int CharaStatus::fn_801333A4(unsigned int condition) const {
     for (int i = 0; i < 32; i++) {
         if ((condition & (1 << i)) == (1 << i)) {
-            return mUnk24C[i];
+            return mConditionTimes[i];
         }
     }
     return -1;
@@ -1272,8 +1272,8 @@ int CharaStatus::fn_801333A4(unsigned int condition) const {
 
 // 0x801333E4
 void CharaStatus::fn_801333E4() {
-    mHP = MIN(MAX(mHP, 0.0f), mUnkE8.mUnk84);
-    mMP = MIN(MAX(mMP, 0.0f), mUnkE8.mUnk88);
+    mHP = MIN(MAX(mHP, 0.0f), mBaseParam.mMaxHP);
+    mMP = MIN(MAX(mMP, 0.0f), mBaseParam.mMaxMP);
 }
 
 // 0x801334CC
@@ -1286,23 +1286,23 @@ int CharaStatus::GetNextLevelExp(int level) {
 
 // 0x8013354C
 int CharaStatus::fn_8013354C(int exp, CharaGrowth* growth) {
-    int oldLevel = mUnk28.mUnk78;
+    int oldLevel = mNakedParam.mLv;
     if (oldLevel >= 99) {
         return 0;
     }
     exp += (int)(exp * CalcBuffSPTotal(44, -1) / 100.0f);
     int num = 0;
     int next = GetNextLevelExp(oldLevel);
-    mGrowth.mUnk00 += exp;
-    mGrowth.mUnk04 += exp;
-    while (mGrowth.mUnk04 >= next) {
-        if (mUnk28.mUnk78 >= 99) {
+    mGrowth.mTotalExp += exp;
+    mGrowth.mExp += exp;
+    while (mGrowth.mExp >= next) {
+        if (mNakedParam.mLv >= 99) {
             break;
         }
-        mUnk28.mUnk78++;
-        mGrowth.mUnk08 += 1.0f;
-        mGrowth.mUnk04 -= next;
-        next = GetNextLevelExp(mUnk28.mUnk78);
+        mNakedParam.mLv++;
+        mGrowth.mLv += 1.0f;
+        mGrowth.mExp -= next;
+        next = GetNextLevelExp(mNakedParam.mLv);
         num++;
     }
     if (num > 0) {
@@ -1310,47 +1310,47 @@ int CharaStatus::fn_8013354C(int exp, CharaGrowth* growth) {
     }
     if (num > 0) {
         CharaParam before;
-        fn_8012C6D4(&before, oldLevel, 0, mOwner->GetParam()->mUnkC8);
+        fn_8012C6D4(&before, oldLevel, 0, mOwner->GetParam()->mGrowthCurveId);
         CharaParam after;
-        fn_8012C6D4(&after, mUnk28.mUnk78, 0, mOwner->GetParam()->mUnkC8);
-        growth->mUnk08 = after.mUnk78 - before.mUnk78;
-        growth->mUnk0C = after.mUnk84 - before.mUnk84;
-        growth->mUnk10 = after.mUnk00 - before.mUnk00;
-        growth->mUnk18 = after.mUnk08 - before.mUnk08;
-        growth->mUnk14 = after.mUnk04 - before.mUnk04;
-        growth->mUnk1C = after.mUnk0C - before.mUnk0C;
-        growth->mUnk20 = after.mUnk94 - before.mUnk94;
+        fn_8012C6D4(&after, mNakedParam.mLv, 0, mOwner->GetParam()->mGrowthCurveId);
+        growth->mLv = after.mLv - before.mLv;
+        growth->mMaxHP = after.mMaxHP - before.mMaxHP;
+        growth->mAtk = after.mAtk - before.mAtk;
+        growth->mDef = after.mDef - before.mDef;
+        growth->mMAtk = after.mMAtk - before.mMAtk;
+        growth->mMDef = after.mMDef - before.mMDef;
+        growth->mAgi = after.mAgi - before.mAgi;
     }
     return num;
 }
 
 // 0x80133B30
 void CharaStatus::fn_80133B30(int levelOffset) {
-    bool higher = levelOffset > mUnk1C;
-    mUnk1C = levelOffset;
+    bool higher = levelOffset > mLevelOffset;
+    mLevelOffset = levelOffset;
     CalcNakedParam();
     CalcBaseParam();
     if (!higher) {
-        mHP = MIN(mHP, mUnkE8.mUnk84);
+        mHP = MIN(mHP, mBaseParam.mMaxHP);
     }
 }
 
 // 0x80133BD8
 int CharaStatus::fn_80133BD8(int a) const {
-    int level = mUnkE8.mUnk78;
+    int level = mBaseParam.mLv;
     if (GameTask::Order() != 0 && GameTask::Order()->mChapter != 0) {
-        level = GameTask::Order()->mChapter->mUnk54;
-        level += mUnkE8.mUnk7C;
+        level = GameTask::Order()->mChapter->mLevel;
+        level += mBaseParam.mLevelAdd;
         level += GameTask::Order()->fn_80375B78(true);
     }
-    if (db::GetGrowthCurve(mOwner->GetParam()->mUnkC8) != 0) {
+    if (db::GetGrowthCurve(mOwner->GetParam()->mGrowthCurveId) != 0) {
         if (mOwner->mUnk12A5_40 == 1 || mOwner->GetParam()->CheckParamFlag(0x20000)) {
             level += Config::instance_->mDifficulty[Config::instance_->mCurrentLevel].mLevelAddBoss;
         } else {
             level += Config::instance_->mDifficulty[Config::instance_->mCurrentLevel].mLevelAdd;
         }
     }
-    level += (int)mGrowth.mUnk08;
+    level += (int)mGrowth.mLv;
     if (lbl_8087F610 == 0 || a != 0) {
         const LevelEntry* entry = FindLevelEntry(mOwner->mCharaId);
         if (entry != 0) {
@@ -1373,10 +1373,10 @@ int CharaStatus::fn_80133BD8(int a) const {
 
 // 0x80133E24
 void CharaStatus::RemoveWeaponSP(int id, int a) {
-    db::wp::SP* sp = mUnk304.begin();
-    while (sp != mUnk304.end()) {
-        if ((a < 0 || sp->mUnk08 == a) && (id < 0 || sp->mUnk00 == id)) {
-            mUnk304.erase(sp);
+    db::wp::SP* sp = mSPs.begin();
+    while (sp != mSPs.end()) {
+        if ((a < 0 || sp->mCondition == a) && (id < 0 || sp->mType == id)) {
+            mSPs.erase(sp);
         } else {
             sp++;
         }
@@ -1385,9 +1385,9 @@ void CharaStatus::RemoveWeaponSP(int id, int a) {
 
 // 0x80133EE8
 db::wp::SP* CharaStatus::FindWeaponSP(int id) {
-    for (unsigned int i = 0; i < mUnk304.size(); i++) {
-        db::wp::SP& sp = mUnk304[i];
-        if (sp.mUnk00 == id) {
+    for (unsigned int i = 0; i < mSPs.size(); i++) {
+        db::wp::SP& sp = mSPs[i];
+        if (sp.mType == id) {
             return &sp;
         }
     }
@@ -1397,10 +1397,10 @@ db::wp::SP* CharaStatus::FindWeaponSP(int id) {
 // 0x80133F18
 int CharaStatus::CalcWeaponSPTotal(int id, int a) const {
     int sum = 0;
-    for (unsigned int i = 0; i < mUnk304.size(); i++) {
-        const db::wp::SP& sp = mUnk304[i];
-        if ((id < 0 || sp.mUnk00 == id) && (a < 0 || sp.mUnk08 == a)) {
-            sum += sp.mUnk04;
+    for (unsigned int i = 0; i < mSPs.size(); i++) {
+        const db::wp::SP& sp = mSPs[i];
+        if ((id < 0 || sp.mType == id) && (a < 0 || sp.mCondition == a)) {
+            sum += sp.mValue;
         }
     }
     return sum;
@@ -1409,20 +1409,20 @@ int CharaStatus::CalcWeaponSPTotal(int id, int a) const {
 // 0x80133F6C
 int CharaStatus::GetWeaponSPNum(int id, int a) const {
     int count = 0;
-    for (unsigned int i = 0; i < mUnk304.size(); i++) {
-        const db::wp::SP& sp = mUnk304[i];
-        if ((id < 0 || sp.mUnk00 == id) && (a < 0 || sp.mUnk08 == a)) {
+    for (unsigned int i = 0; i < mSPs.size(); i++) {
+        const db::wp::SP& sp = mSPs[i];
+        if ((id < 0 || sp.mType == id) && (a < 0 || sp.mCondition == a)) {
             count++;
         }
     }
     return count;
 }
 
-// Element of mUnk380 with this id and mUnk04 or null (inlined, the name is descriptive).
+// Element of mBuffSPs with this id and mUnk04 or null (inlined, the name is descriptive).
 inline db::wp::BuffSP* CharaStatus::FindBuff(int id, unsigned int a) {
-    for (unsigned int i = 0; i < mUnk380.size(); i++) {
-        db::wp::BuffSP& buff = mUnk380[i];
-        if (buff.mUnk00->mUnk00 == id && buff.mUnk04 == a) {
+    for (unsigned int i = 0; i < mBuffSPs.size(); i++) {
+        db::wp::BuffSP& buff = mBuffSPs[i];
+        if (buff.mSP->mType == id && buff.mUnk04 == a) {
             return &buff;
         }
     }
@@ -1432,14 +1432,14 @@ inline db::wp::BuffSP* CharaStatus::FindBuff(int id, unsigned int a) {
 // 0x80133FBC
 void CharaStatus::AddBuffSP(const db::wp::BuffSP& buff, int merge) {
     if (merge != 0) {
-        db::wp::BuffSP* found = FindBuff(buff.mUnk00->mUnk00, buff.mUnk04);
+        db::wp::BuffSP* found = FindBuff(buff.mSP->mType, buff.mUnk04);
         if (found != 0) {
             found->mCount = buff.mCount;
             return;
         }
     }
-    if (!mUnk380.full()) {
-        mUnk380.push_back(buff);
+    if (!mBuffSPs.full()) {
+        mBuffSPs.push_back(buff);
     }
 }
 
@@ -1448,10 +1448,10 @@ void CharaStatus::fn_8013407C() {
     if (mOwner == 0) {
         return;
     }
-    db::wp::BuffSP* buff = mUnk380.begin();
-    while (buff != mUnk380.end()) {
-        if (buff->mUnk08 == mOwner) {
-            mUnk380.erase(buff);
+    db::wp::BuffSP* buff = mBuffSPs.begin();
+    while (buff != mBuffSPs.end()) {
+        if (buff->mOwner == mOwner) {
+            mBuffSPs.erase(buff);
         } else {
             buff++;
         }
@@ -1460,9 +1460,9 @@ void CharaStatus::fn_8013407C() {
 
 // 0x80134134
 const db::wp::BuffSP* CharaStatus::FindBuffSP(int id) const {
-    for (unsigned int i = 0; i < mUnk380.size(); i++) {
-        const db::wp::BuffSP& buff = mUnk380[i];
-        if (buff.mUnk00->mUnk00 == id) {
+    for (unsigned int i = 0; i < mBuffSPs.size(); i++) {
+        const db::wp::BuffSP& buff = mBuffSPs[i];
+        if (buff.mSP->mType == id) {
             return &buff;
         }
     }
@@ -1472,10 +1472,10 @@ const db::wp::BuffSP* CharaStatus::FindBuffSP(int id) const {
 // 0x80134168
 int CharaStatus::CalcBuffSPTotal(int id, int a) const {
     int sum = 0;
-    for (unsigned int i = 0; i < mUnk380.size(); i++) {
-        const db::wp::BuffSP& buff = mUnk380[i];
-        if (buff.mUnk00->mUnk00 == id && (a < 0 || buff.mUnk00->mUnk08 == a)) {
-            sum += buff.mUnk00->mUnk04;
+    for (unsigned int i = 0; i < mBuffSPs.size(); i++) {
+        const db::wp::BuffSP& buff = mBuffSPs[i];
+        if (buff.mSP->mType == id && (a < 0 || buff.mSP->mCondition == a)) {
+            sum += buff.mSP->mValue;
         }
     }
     return sum;
@@ -1484,10 +1484,10 @@ int CharaStatus::CalcBuffSPTotal(int id, int a) const {
 // 0x801341B8
 int CharaStatus::fn_801341B8(int id, int a) const {
     int sum = 0;
-    for (unsigned int i = 0; i < mUnk380.size(); i++) {
-        const db::wp::BuffSP& buff = mUnk380[i];
-        if (buff.mUnk00->mUnk00 == id && (a < 0 || buff.mUnk00->mUnk08 == a)) {
-            sum += buff.mUnk00->mUnk10;
+    for (unsigned int i = 0; i < mBuffSPs.size(); i++) {
+        const db::wp::BuffSP& buff = mBuffSPs[i];
+        if (buff.mSP->mType == id && (a < 0 || buff.mSP->mCondition == a)) {
+            sum += buff.mSP->mRate;
         }
     }
     return sum;
@@ -1495,39 +1495,39 @@ int CharaStatus::fn_801341B8(int id, int a) const {
 
 // 0x80134208
 bool CharaStatus::fn_80134208() const {
-    return mOwner->GetParam()->mUnk122 == 1 || mOwner->GetParam()->mUnk122 == 0;
+    return mOwner->GetParam()->mJob == 1 || mOwner->GetParam()->mJob == 0;
 }
 
 // 0x80134234
 bool CharaStatus::fn_80134234() const {
-    return mOwner->GetParam()->mUnk11C == 2;
+    return mOwner->GetParam()->mArmsType == 2;
 }
 
 // 0x80134250
 bool CharaStatus::fn_80134250() const {
-    return mOwner->GetParam()->mUnk122 == 4;
+    return mOwner->GetParam()->mJob == 4;
 }
 
 // 0x80134270
 bool CharaStatus::fn_80134270() const {
-    return mOwner->GetParam()->mUnk122 == 2;
+    return mOwner->GetParam()->mJob == 2;
 }
 
 // 0x80134290
 bool CharaStatus::fn_80134290() const {
-    return mOwner->GetParam()->mUnk122 == 3;
+    return mOwner->GetParam()->mJob == 3;
 }
 
 // 0x801342B0
 bool CharaStatus::fn_801342B0() const {
-    return mOwner->GetParam()->mUnk122 == 3;
+    return mOwner->GetParam()->mJob == 3;
 }
 
 // 0x801342D0
 void CharaStatus::fn_801342D0(const db::Item* item, int a) {
     float value = 0.0f;
-    int kind = item->mDoping.mUnk00;
-    float add = item->mDoping.mUnk04;
+    int kind = item->mDoping.mKind;
+    float add = item->mDoping.mValue;
     if (1 <= kind && kind <= 7) {
         value = add;
         kind = a;
@@ -1541,39 +1541,39 @@ void CharaStatus::fn_801342D0(const db::Item* item, int a) {
     int message = -1;
     switch (kind) {
         case 1:
-            mGrowth.mUnk10 += value;
-            mUnk28.mUnk00 += value;
-            mUnkE8.mUnk00 += value;
+            mGrowth.mAtk += value;
+            mNakedParam.mAtk += value;
+            mBaseParam.mAtk += value;
             message = 24;
             break;
         case 2:
-            mGrowth.mUnk18 += value;
-            mUnk28.mUnk08 += value;
-            mUnkE8.mUnk08 += value;
+            mGrowth.mDef += value;
+            mNakedParam.mDef += value;
+            mBaseParam.mDef += value;
             message = 25;
             break;
         case 3:
-            mGrowth.mUnk14 += value;
-            mUnk28.mUnk04 += value;
-            mUnkE8.mUnk04 += value;
+            mGrowth.mMAtk += value;
+            mNakedParam.mMAtk += value;
+            mBaseParam.mMAtk += value;
             message = 26;
             break;
         case 4:
-            mGrowth.mUnk1C += value;
-            mUnk28.mUnk0C += value;
-            mUnkE8.mUnk0C += value;
+            mGrowth.mMDef += value;
+            mNakedParam.mMDef += value;
+            mBaseParam.mMDef += value;
             message = 27;
             break;
         case 5:
-            mGrowth.mUnk20 += (int)value;
-            mUnk28.mUnk94 += (int)value;
-            mUnkE8.mUnk94 += (int)value;
+            mGrowth.mAgi += (int)value;
+            mNakedParam.mAgi += (int)value;
+            mBaseParam.mAgi += (int)value;
             message = 28;
             break;
         case 6:
-            mGrowth.mUnk0C += value;
-            mUnk28.mUnk84 += (int)value;
-            mUnkE8.mUnk84 += (int)value;
+            mGrowth.mMaxHP += value;
+            mNakedParam.mMaxHP += (int)value;
+            mBaseParam.mMaxHP += (int)value;
             message = 23;
             break;
         case 8:
@@ -1612,12 +1612,12 @@ void CharaStatus::fn_8013459C() {
         int value = rand() % 100;
         for (int i = 0; i < 6; i++) {
             if (value < sLevelRates[i][0]) {
-                mUnk424 = sLevelRates[i][1];
+                mLevelAdd = sLevelRates[i][1];
                 break;
             }
         }
     } else {
-        mUnk424 = 0;
+        mLevelAdd = 0;
     }
 }
 
@@ -1637,15 +1637,15 @@ bool CharaStatus::IsLearnedSkill(int no, int a) const {
         return false;
     }
     int bit = 1 << (no % 32);
-    return (mGrowth.mUnk44[no / 32] & bit) == bit;
+    return (mGrowth.mLearned[no / 32] & bit) == bit;
 }
 
 // 0x80134724
 void CharaStatus::fn_80134724(int add) {
     mHateAttLv = MIN(MAX(mHateAttLv + add, 0), 4);
-    mUnk434 = 0.0f;
+    mHateAttTime = 0.0f;
     if (mHateAttLv > 0) {
-        mUnk438 = 150.0f;
+        mHateAttRest = 150.0f;
     }
 }
 
@@ -1658,9 +1658,9 @@ void CharaStatus::fn_80134774(int no, int on) {
         return;
     }
     if (on != 0) {
-        mUnk230 |= 1 << no;
+        mHiddenArmor |= 1 << no;
     } else {
-        mUnk230 &= ~(1 << no);
+        mHiddenArmor &= ~(1 << no);
     }
 }
 
@@ -1669,7 +1669,7 @@ bool CharaStatus::fn_801347C8(int no) const {
     if (0 <= no) {
         if (no < 4) {
             int bit = 1 << no;
-            return (mUnk230 & bit) == bit;
+            return (mHiddenArmor & bit) == bit;
         }
     }
     return false;
@@ -1684,14 +1684,14 @@ CharaParamBase CharaStatus::fn_80134800(int playerType, int kind0, int slot0, in
         return param;
     }
     param = *base;
-    fn_8012C6D4(&param, param.mUnk78 + (int)mGrowth.mUnk08, mUnk1C - (CheckCondition(0x400) ? 3 : 0), base->mUnkC8);
-    param.mUnk84 += (int)mGrowth.mUnk0C;
-    param.mUnk00 += mGrowth.mUnk10;
-    param.mUnk04 += mGrowth.mUnk14;
-    param.mUnk08 += mGrowth.mUnk18;
-    param.mUnk0C += mGrowth.mUnk1C;
-    param.mUnk94 += mGrowth.mUnk20;
-    param.mUnk78 = MAX(1, param.mUnk78 + mUnk1C - (CheckCondition(0x400) ? 3 : 0));
+    fn_8012C6D4(&param, param.mLv + (int)mGrowth.mLv, mLevelOffset - (CheckCondition(0x400) ? 3 : 0), base->mGrowthCurveId);
+    param.mMaxHP += (int)mGrowth.mMaxHP;
+    param.mAtk += mGrowth.mAtk;
+    param.mMAtk += mGrowth.mMAtk;
+    param.mDef += mGrowth.mDef;
+    param.mMDef += mGrowth.mMDef;
+    param.mAgi += mGrowth.mAgi;
+    param.mLv = MAX(1, param.mLv + mLevelOffset - (CheckCondition(0x400) ? 3 : 0));
     const Inventory::Equipment& equipment = Inventory::instance_->mEquipment[playerType];
     if (playerType == 3) {
         int weapon0 = equipment.mWeapon[0].mNumber;
@@ -1752,10 +1752,10 @@ CharaParamBase CharaStatus::fn_80134800(int playerType, int kind0, int slot0, in
         const ArmsParam* arms = GetArmsParam(0, weapon);
         if (arms != 0) {
             for (int j = 0; j < 2; j++) {
-                const db::wp::SP& sp = arms->mUnkC4[j];
-                if (sp.mUnk00 == 32 && sp.mUnk08 == 1) {
-                    rate00 += 0.01f * sp.mUnk04;
-                    rate04 += 0.01f * sp.mUnk04;
+                const db::wp::SP& sp = arms->mSPs[j];
+                if (sp.mType == 32 && sp.mCondition == 1) {
+                    rate00 += 0.01f * sp.mValue;
+                    rate04 += 0.01f * sp.mValue;
                 }
             }
         }
@@ -1771,33 +1771,33 @@ CharaParamBase CharaStatus::fn_80134800(int playerType, int kind0, int slot0, in
         const EquipParam* equip = db::GetEquipParam(i, armor);
         if (equip != 0) {
             for (int j = 0; j < 2; j++) {
-                const db::wp::SP& sp = equip->mUnkE4[j];
-                if (sp.mUnk00 == 36 && sp.mUnk08 == 1) {
-                    rate08 += 0.01f * sp.mUnk04;
-                    rate0C += 0.01f * sp.mUnk04;
+                const db::wp::SP& sp = equip->mSPs[j];
+                if (sp.mType == 36 && sp.mCondition == 1) {
+                    rate08 += 0.01f * sp.mValue;
+                    rate0C += 0.01f * sp.mValue;
                 }
-                if (sp.mUnk00 == 58 && sp.mUnk08 == 1) {
-                    rate84 += 0.01f * sp.mUnk04;
+                if (sp.mType == 58 && sp.mCondition == 1) {
+                    rate84 += 0.01f * sp.mValue;
                 }
             }
         }
     }
-    rate08 *= param.mUnk08;
-    rate0C *= param.mUnk0C;
-    rate00 *= param.mUnk00;
-    rate04 *= param.mUnk04;
-    param.mUnk84 += (int)(param.mUnk84 * rate84);
-    param.mUnk84 = MIN(MAX(param.mUnk84, 1), 99999);
-    param.mUnk08 = MIN(MAX(param.mUnk08 + rate08, 1.0f), 9999.0f);
-    param.mUnk00 = MIN(MAX(param.mUnk00 + rate00, 1.0f), 9999.0f);
-    param.mUnk0C = MIN(MAX(param.mUnk0C + rate0C, 1.0f), 9999.0f);
-    param.mUnk04 = MIN(MAX(param.mUnk04 + rate04, 1.0f), 9999.0f);
-    param.mUnk94 = MIN(MAX(param.mUnk94, 1.0f), 9999.0f);
-    param.mUnk84 = MIN(param.mUnk84, 99999);
-    param.mUnk08 = MIN(param.mUnk08, 9999.0f);
-    param.mUnk00 = MIN(param.mUnk00, 9999.0f);
-    param.mUnk0C = MIN(param.mUnk0C, 9999.0f);
-    param.mUnk04 = MIN(param.mUnk04, 9999.0f);
-    param.mUnk94 = MIN(param.mUnk94, 9999);
+    rate08 *= param.mDef;
+    rate0C *= param.mMDef;
+    rate00 *= param.mAtk;
+    rate04 *= param.mMAtk;
+    param.mMaxHP += (int)(param.mMaxHP * rate84);
+    param.mMaxHP = MIN(MAX(param.mMaxHP, 1), 99999);
+    param.mDef = MIN(MAX(param.mDef + rate08, 1.0f), 9999.0f);
+    param.mAtk = MIN(MAX(param.mAtk + rate00, 1.0f), 9999.0f);
+    param.mMDef = MIN(MAX(param.mMDef + rate0C, 1.0f), 9999.0f);
+    param.mMAtk = MIN(MAX(param.mMAtk + rate04, 1.0f), 9999.0f);
+    param.mAgi = MIN(MAX(param.mAgi, 1.0f), 9999.0f);
+    param.mMaxHP = MIN(param.mMaxHP, 99999);
+    param.mDef = MIN(param.mDef, 9999.0f);
+    param.mAtk = MIN(param.mAtk, 9999.0f);
+    param.mMDef = MIN(param.mMDef, 9999.0f);
+    param.mMAtk = MIN(param.mMAtk, 9999.0f);
+    param.mAgi = MIN(param.mAgi, 9999);
     return param;
 }

@@ -75,7 +75,7 @@ public:
     int mState;                            // +0x284, 0 file, 1 parse, 2 model, 3 ready
     int mUnk288;                           // +0x288, -1
     int mUnk28C;                           // +0x28C
-    const db::Skill* mSkills[3];           // +0x290, ArmsParam::mUnkAC
+    const db::Skill* mSkills[3];           // +0x290, ArmsParam::mSkillIds
     boost::scoped_ptr<atn::EfpFile> mEfp;  // +0x29C
     int mEfpPlaying;                       // +0x2A0
     db::WeaponEffect* mEffect;             // +0x2A4, 0 if the weapon has none

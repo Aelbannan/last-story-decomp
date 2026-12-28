@@ -27,17 +27,17 @@ static const float PI = 3.1415927f;
 const atn::Color lbl_807C8398(0.7f, 0.2f, 0.2f, 1.0f);
 
 inline int Em202SpiderBase::GetNeedleWaitFrame() const {
-    return mNeedle != 0 ? mNeedle->mEffect.mUnk54 : 90;
+    return mNeedle != 0 ? mNeedle->mEffect.mInterval : 90;
 }
 
 inline int Em202SpiderBase::GetTackleWaitFrame() const {
-    return mTackle != 0 ? mTackle->mEffect.mUnk54 : 60;
+    return mTackle != 0 ? mTackle->mEffect.mInterval : 60;
 }
 
 inline float Em202SpiderBase::GetTackleDistance() const {
     float distance = 30.0f;
     if (mTackle != 0) {
-        distance = mTackle->mEffect.mUnk2C;
+        distance = mTackle->mEffect.mRange;
     }
     return distance;
 }
@@ -211,10 +211,10 @@ bool Em202SpiderBase::Query() {
                 }
             } while (csv.NextLine());
         }
-        mStatus.mUnk18 |= 0x1C0;
-        mStatus.mUnk18 |= 0x10000;
-        mStatus.mUnk18 |= 0x4218;
-        mStatus.mUnk18 |= 0x3800000;
+        mStatus.mImmuneCondition |= 0x1C0;
+        mStatus.mImmuneCondition |= 0x10000;
+        mStatus.mImmuneCondition |= 0x4218;
+        mStatus.mImmuneCondition |= 0x3800000;
         mUnk15D4.CreateFolder("em308_ParmCrab")->AddBool("DebugDisp", &mDebugDisp, 0, 0);
         if (mUnk1438 != 0) {
             mUnk1438->SetTaskPause(0);
@@ -375,7 +375,7 @@ void Em202SpiderBase::DamagedSub(AttackInfo& info) {
         mUnk151C.Stop(15, 0);
         atn::EffectManager::instance_->GroupClear(this, 200, 0);
     }
-    if ((mStatus.mUnk0C & 0x20) == 0x20) {
+    if ((mStatus.mCondition & 0x20) == 0x20) {
         fn_80287788();
     } else if (info.mSkill != 0 && info.mSkill->mId == 6033) {
         StartStun();

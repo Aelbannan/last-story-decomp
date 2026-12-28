@@ -199,7 +199,7 @@ Em204Mulue::Em204Mulue(atn::Task* parent, const gs::NpcSetPoint* point)
       mUnk15E8(0.0f), mUnk15EC(1), mUnk15F4(1.0f, 1.0f, 1.0f, 1.0f), mUnk1604(1.0f, 1.0f, 1.0f, 1.0f), mUnk1644(0),
       mUnk1648(1), mSpinTackleID(0), mStunFlag(100), mThrustFlag(101), mHintFlag(0), mDebugDisp(0), mCommentary(0) {
     mUnk12A5_40 = 1;
-    mStatus.mUnkE8.mUnk9C |= 0x10;
+    mStatus.mBaseParam.mFlags |= 0x10;
     mUnk1614.SetIdentity();
     mUnk14FC.LoadRequest("ef_sk015a.efp");
     mUnk1508.LoadRequest("ef_sk002b.eff");
@@ -307,10 +307,10 @@ bool Em204Mulue::Query() {
                 }
             } while (csv.NextLine());
         }
-        mStatus.mUnk18 |= 0x1C0;
-        mStatus.mUnk18 |= 0x10000;
-        mStatus.mUnk18 |= 0xC219;
-        mStatus.mUnk18 |= 0x3800000;
+        mStatus.mImmuneCondition |= 0x1C0;
+        mStatus.mImmuneCondition |= 0x10000;
+        mStatus.mImmuneCondition |= 0xC219;
+        mStatus.mImmuneCondition |= 0x3800000;
         mUnk54C |= 0x200;
         if (mSpinPoint.size() != 0) {
             mUnk15C4 = mSpinPoint[0]->mPosition;
@@ -581,7 +581,7 @@ void Em204Mulue::DamagedSub(AttackInfo& info) {
                 ResetAction();
             }
         }
-        if (mUnk14D0 >= mStatus.mUnkE8.mUnk84 / 2 && mUnk14C4 == 1) {
+        if (mUnk14D0 >= mStatus.mBaseParam.mMaxHP / 2 && mUnk14C4 == 1) {
             mUnk14C4 = 3;
             mUnk14CC = 0;
         }
@@ -591,7 +591,7 @@ void Em204Mulue::DamagedSub(AttackInfo& info) {
             mUnk14C8 = 0;
         }
     }
-    if ((mStatus.mUnk0C & 0x20) == 0x20) {
+    if ((mStatus.mCondition & 0x20) == 0x20) {
         fn_802ABF6C();
     }
 }
@@ -845,7 +845,7 @@ void Em204Mulue::fn_802A8BBC() {
             }
         }
         if (target != 0) {
-            if ((target->mStatus.mUnk0C & 0x80) == 0x80) {
+            if ((target->mStatus.mCondition & 0x80) == 0x80) {
                 target->mStatus.ClearCondition(0x80);
                 target->fn_80166A54();
             }
@@ -891,7 +891,7 @@ void Em204Mulue::fn_802A91D0() {
     }
     if (mUnk1644 != 0 && mUnk14C0 % 30 == 0) {
         CharaStatus& status = mUnk1644->mStatus;
-        int damage = mStatus.mUnkE8.mUnk78 * 20;
+        int damage = mStatus.mBaseParam.mLv * 20;
         int hp = (int)status.mHP;
         damage = (damage < hp - 1 ? damage : hp - 1) < 0 ? 0 : (damage < hp - 1 ? damage : hp - 1);
         status.ApplyDamage(damage, 0, 0);
@@ -998,7 +998,7 @@ void Em204Mulue::fn_802A9ADC(int aimed, int arg) {
             bullet->Shoot(param, position, direction, this, -1, 0, -1.0f);
         }
     } else {
-        for (int i = 0; i < mStingID->mEffect.mUnk34; i++) {
+        for (int i = 0; i < mStingID->mEffect.mBulletNum; i++) {
             Bullet* bullet = BattleTask::instance_->fn_801010A0();
             if (bullet == 0) {
                 break;
@@ -1402,7 +1402,7 @@ void Em204Mulue::fn_802AC0E0() {
             fn_802AAF2C();
             break;
         case 6:
-            if (mStatus.mHP / mStatus.mUnkE8.mUnk84 < mSpinTackleHpRate && mUnk14E0 < mSpinTackleMax &&
+            if (mStatus.mHP / mStatus.mBaseParam.mMaxHP < mSpinTackleHpRate && mUnk14E0 < mSpinTackleMax &&
                 mUnk14E8 >= mSpinTackleInterval) {
                 fn_802AB510(2);
                 mUnk14E8 = 0;

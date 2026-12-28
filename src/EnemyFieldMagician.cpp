@@ -105,10 +105,10 @@ bool EnemyFieldMagician::Query() {
     }
     if (EnemyTask::Query()) {
         fn_8032C964();
-        mStatus.mUnk18 |= 0x140;
-        mStatus.mUnk18 |= 0x10000;
-        mStatus.mUnk18 |= 5;
-        mStatus.mUnk18 |= 0x400000;
+        mStatus.mImmuneCondition |= 0x140;
+        mStatus.mImmuneCondition |= 0x10000;
+        mStatus.mImmuneCondition |= 5;
+        mStatus.mImmuneCondition |= 0x400000;
         return true;
     }
     return false;
@@ -334,7 +334,7 @@ void EnemyFieldMagician::Damaged(AttackInfo& info, int a) {
             if (direction.Dot(-GetFront()) >= 0.0f) {
                 bool weak = mUnk160C > 0;
                 bool damage = false;
-                if (info.mSkill->mType == 1 && info.mSkill->mUnk74[2] < 0.1f) {
+                if (info.mSkill->mType == 1 && info.mSkill->mAttributes[2] < 0.1f) {
                     SetFieldColli(false, true);
                     mUnk160C = mFieldWeakTime;
                     info.mUnk90 = 0;

@@ -212,18 +212,18 @@ bool Em003LesserDaemon::Query() {
         mUnk1510.IsLoading() || mUnk151C.IsLoading() || mUnk1540.IsLoading() || mUnk154C.IsLoading() ||
         mUnk1558.IsLoading() || mUnk1564.IsLoading() || mUnk1570.IsLoading() || mUnk1534.IsLoading() ||
         mUnk1528.IsLoading() || mUnk157C.IsLoading())) {
-        mStatus.mUnk18 |= 0x40;
-        mStatus.mUnk18 |= 0x80;
-        mStatus.mUnk18 |= 0x100;
-        mStatus.mUnk18 |= 0x10000;
-        mStatus.mUnk18 |= 0x1;
-        mStatus.mUnk18 |= 0x4;
-        mStatus.mUnk18 |= 0x8;
-        mStatus.mUnk18 |= 0x200;
-        mStatus.mUnk18 |= 0x8000;
-        mStatus.mUnk18 |= 0x800000;
-        mStatus.mUnk18 |= 0x1000000;
-        mStatus.mUnk18 |= 0x2000000;
+        mStatus.mImmuneCondition |= 0x40;
+        mStatus.mImmuneCondition |= 0x80;
+        mStatus.mImmuneCondition |= 0x100;
+        mStatus.mImmuneCondition |= 0x10000;
+        mStatus.mImmuneCondition |= 0x1;
+        mStatus.mImmuneCondition |= 0x4;
+        mStatus.mImmuneCondition |= 0x8;
+        mStatus.mImmuneCondition |= 0x200;
+        mStatus.mImmuneCondition |= 0x8000;
+        mStatus.mImmuneCondition |= 0x800000;
+        mStatus.mImmuneCondition |= 0x1000000;
+        mStatus.mImmuneCondition |= 0x2000000;
         const GameScene* scene = GameTask::instance_->mUnk10D8;
         if (mUnk1588.GetBuffer() != 0 && GameTask::instance_ != 0 && GameTask::instance_->mUnk10D8 != 0) {
             unsigned int size = mUnk1588.GetSize();
@@ -578,14 +578,14 @@ void Em003LesserDaemon::Damaged(AttackInfo& info, int a) {
             if (info.mSkill != 0) {
                 bool isStrong = false;
                 if (info.mAttacker != 0 && info.mAttacker->mStatus.FindWeaponSP(63) != 0) {
-                    db::wp::SP* skills = info.mAttacker->mStatus.mUnk304.begin();
-                    for (unsigned int i = 0; i < info.mAttacker->mStatus.mUnk304.size(); i++) {
-                        if (skills[i].mUnk00 == 63 && skills[i].mUnk04 == 7) {
+                    db::wp::SP* skills = info.mAttacker->mStatus.mSPs.begin();
+                    for (unsigned int i = 0; i < info.mAttacker->mStatus.mSPs.size(); i++) {
+                        if (skills[i].mType == 63 && skills[i].mValue == 7) {
                             isStrong = true;
                         }
                     }
                 }
-                if (info.mSkill->mUnk74[6] > 0.0f || isStrong) {
+                if (info.mSkill->mAttributes[6] > 0.0f || isStrong) {
                     info.mUnk64.mUnk14 = 6;
                     damage *= 2;
                 }
@@ -614,7 +614,7 @@ void Em003LesserDaemon::Damaged(AttackInfo& info, int a) {
                 }
             }
             atn::EffectManager::instance_->PlayEx(&mUnk1528, -1, 0, 0, &position, &rotation, 1.0f, 0, 0, -1, 1);
-            if (mPiyoBarrierBreak == 0 || info.mSkill == 0 || (info.mSkill->mCondition.mUnk00 & 0x4000u) != 0x4000) {
+            if (mPiyoBarrierBreak == 0 || info.mSkill == 0 || (info.mSkill->mCondition.mFlags & 0x4000u) != 0x4000) {
                 return;
             }
         } else {

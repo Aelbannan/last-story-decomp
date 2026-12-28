@@ -238,7 +238,7 @@ void ChaserGuard::fn_8017E650() {
             return;
         }
         for (EnemyTask* enemy = EnemyManager::instance_->GetCharaTop(); enemy != 0; enemy = enemy->GetNext()) {
-            if (enemy != this && enemy->IsActiveChara() && enemy->mUnk60->mUnk24 == 0x35) {
+            if (enemy != this && enemy->IsActiveChara() && enemy->mUnk60->mSpecialType == 0x35) {
                 ChaserGuard* guard = static_cast<ChaserGuard*>(enemy);
                 if (guard->mUnk1504 != 0 && (guard->mPosition - mPosition).GetSquareLength() < 1600.0f) {
                     mUnk14D4 = 0;

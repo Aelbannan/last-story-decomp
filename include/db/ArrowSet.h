@@ -6,8 +6,8 @@
 
 // Record of arrow_set.csv, sizeof 0xC. Constructor 0x802077F8, destructor 0x80207808. The name is descriptive.
 struct ArrowSet {
-    int mId;                       // +0x00
-    atn::SimpleArray<int> mUnk04;  // +0x04, the numbers from column 3 on
+    int mId;                         // +0x00
+    atn::SimpleArray<int> mItemIds;  // +0x04, the numbers from column 3 on
 };
 
 void fn_80207310();                      // reads /boot/arrow_set.csv

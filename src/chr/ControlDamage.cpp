@@ -174,7 +174,7 @@ ControlKnockdown::ControlKnockdown(CharaTask* owner, const atn::Vector3& directi
         int no = rand() % 3;
         if (fromUnk72) {
             model.SetMotion(0, 0x30, 0.0f, 0, 0, 0.1f, 1);
-        } else if ((mOwner->mStatus.mUnk0C & 0x20) == 0x20) {
+        } else if ((mOwner->mStatus.mCondition & 0x20) == 0x20) {
             if (model.GetMotion(0x2E + no) != 0) {
                 model.SetMotion(0, 0x2E + no, 0.0f, 0, 0, 0.1f, 1);
             } else {
@@ -211,7 +211,7 @@ ControlKnockdown::ControlKnockdown(CharaTask* owner, const atn::Vector3& directi
         }
     }
     if (GameVoice::instance_ != 0 && !mOwner->mUnk12A7_04) {
-        if ((mOwner->mStatus.mUnk0C & 0x20) == 0x20) {
+        if ((mOwner->mStatus.mCondition & 0x20) == 0x20) {
             GameVoice::instance_->PlayBattleVoice(owner, 0xA, 0, 1.0f, 10.0f);
             if (mOwner->mType == 0 && GameTask::instance_ != 0 && !GameTask::instance_->GetGlobalFlag(0xB6)) {
                 GameTask::instance_->SetGlobalFlag(0xB6, 1, 0);

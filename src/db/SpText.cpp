@@ -406,8 +406,8 @@ void fn_8021B2F8() {
 
 int fn_8021BE98(wchar_t* text, const db::wp::SP* sp) {
     if (sp != 0) {
-        int type = sp->mUnk00;
-        int value = sp->mUnk04;
+        int type = sp->mType;
+        int value = sp->mValue;
         const wchar_t* format = GetTypeText(type).c_str();
         switch (type) {
             case 3:
@@ -498,8 +498,8 @@ int fn_8021BFA0(wchar_t* text, int condition, int argument) {
             const db::CharaIdTable* table = 0;
             for (unsigned int i = 0; i < db::GetCharaIdTableSize(); i++) {
                 table = db::GetCharaIdTableFromIndex(i);
-                if (strlen(table->mUnk10) >= 13) {
-                    int id = atoi(table->mUnk10 + 2) * 10000 + atoi(table->mUnk10 + 8) * 100 + atoi(table->mUnk10 + 11);
+                if (strlen(table->mFileName) >= 13) {
+                    int id = atoi(table->mFileName + 2) * 10000 + atoi(table->mFileName + 8) * 100 + atoi(table->mFileName + 11);
                     if (id == argument) {
                         break;
                     }
@@ -566,7 +566,7 @@ void fn_8021C3F4() {
 
 static inline int GetConditionText(wchar_t* text, const db::wp::SP* sp) {
     if (sp != 0) {
-        return fn_8021BFA0(text, sp->mUnk08, sp->mUnk0C);
+        return fn_8021BFA0(text, sp->mCondition, sp->mArgument);
     }
     return 0;
 }
@@ -593,39 +593,39 @@ int GetCombinedText(wchar_t* text, const db::wp::SP* sp) {
 
 int fn_8021C6A4(wchar_t* text, const db::wp::SP* sp) {
     if (sp != 0) {
-        const SkillText* skill = GetSkillText(sp->mUnk00, sp->mUnk08, sp->mUnk0C);
+        const SkillText* skill = GetSkillText(sp->mType, sp->mCondition, sp->mArgument);
         if (skill != 0 && skill->mText[0] != L'\0') {
-            switch (GetArgumentFormat(sp->mUnk00)) {
+            switch (GetArgumentFormat(sp->mType)) {
                 case ARGUMENT_NONE:
                     atn::swprintf(text, skill->mText);
                     break;
                 case ARGUMENT_TEXT:
-                    atn::swprintf(text, skill->mText, sArguments1[sp->mUnk04].mText.c_str());
+                    atn::swprintf(text, skill->mText, sArguments1[sp->mValue].mText.c_str());
                     break;
                 case ARGUMENT_TYPE_NAME:
-                    atn::swprintf(text, skill->mText, GetTypeText(sp->mUnk00).c_str());
+                    atn::swprintf(text, skill->mText, GetTypeText(sp->mType).c_str());
                     break;
                 case ARGUMENT_NUMBER:
-                    atn::swprintf(text, skill->mText, sp->mUnk04);
+                    atn::swprintf(text, skill->mText, sp->mValue);
                     break;
                 case ARGUMENT_NUMBER_50:
-                    atn::swprintf(text, skill->mText, sp->mUnk04 / 50 + 1);
+                    atn::swprintf(text, skill->mText, sp->mValue / 50 + 1);
                     break;
                 case ARGUMENT_NUMBER_2:
-                    atn::swprintf(text, skill->mText, sp->mUnk04 / 2 + 1);
+                    atn::swprintf(text, skill->mText, sp->mValue / 2 + 1);
                     break;
                 case ARGUMENT_TENTH:
-                    atn::swprintf(text, skill->mText, sp->mUnk04 / 10.0f);
+                    atn::swprintf(text, skill->mText, sp->mValue / 10.0f);
                     break;
                 case ARGUMENT_PERCENT:
-                    atn::swprintf(text, skill->mText, 1.0f + sp->mUnk04 / 100.0f);
+                    atn::swprintf(text, skill->mText, 1.0f + sp->mValue / 100.0f);
                     break;
             }
             if (skill->mShowsRate != 0) {
                 if (atn::GetLangType() == 2 || atn::GetLangType() == 3) {
-                    atn::swprintf(text, L"%s(%d %%)", text, sp->mUnk10);
+                    atn::swprintf(text, L"%s(%d %%)", text, sp->mRate);
                 } else {
-                    atn::swprintf(text, L"%s(%d%%)", text, sp->mUnk10);
+                    atn::swprintf(text, L"%s(%d%%)", text, sp->mRate);
                 }
             }
             return 1;

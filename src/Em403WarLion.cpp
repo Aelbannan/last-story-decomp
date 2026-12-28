@@ -86,7 +86,7 @@ Em403WarLion::Em403WarLion(atn::Task* parent, int charaId)
       mUnk14F4(0), mUnk1598(0), mUnk15CC(0), mUnk15D0(0), mUnk15D4(0), mUnk15D8(0), mUnk15DC(0), mUnk15E0(0),
       mUnk15E4(0), mUnk15E8(0), mUnk15EC(0), mUnk15F0(0), mUnk15F4(0), mDebugDisp(0) {
     mUnk12A5_40 = 1;
-    mStatus.mUnkE8.mUnk9C |= 0x10;
+    mStatus.mBaseParam.mFlags |= 0x10;
     mUnk1524.Clear();
     mUnk15FC.LoadRequest("/effect/ef_bs001a.efp");
     mUnk14A8_80 = 1;
@@ -106,10 +106,10 @@ bool Em403WarLion::Query() {
         result = false;
     }
     if (result) {
-        mStatus.mUnk18 |= 0x1C0;
-        mStatus.mUnk18 |= 0x10000;
-        mStatus.mUnk18 |= 0x8219;
-        mStatus.mUnk18 |= 0x2800000;
+        mStatus.mImmuneCondition |= 0x1C0;
+        mStatus.mImmuneCondition |= 0x10000;
+        mStatus.mImmuneCondition |= 0x8219;
+        mStatus.mImmuneCondition |= 0x2800000;
         mUnk56C = 0.125f;
         mUnk500.x = 0.8f;
         mUnk500.z = 1.0f;
@@ -306,7 +306,7 @@ void Em403WarLion::Damaged(AttackInfo& info, int a) {
         return;
     }
     info.mUnk10 *= 0.0f;
-    if (mActionMode == 11 && (info.mSkill->mCondition.mUnk00 & 0x4000u) == 0x4000) {
+    if (mActionMode == 11 && (info.mSkill->mCondition.mFlags & 0x4000u) == 0x4000) {
         info.mUnk64.mAmount = 0;
         info.mUnk90 = 1;
         return;
@@ -346,12 +346,12 @@ void Em403WarLion::DamagedSub(AttackInfo& info) {
     if (mCtrlMode == 6 && mUnk560 == 0x17) {
         StartDamageReaction(mUnk6B8, -1);
     }
-    if ((info.mSkill->mCondition.mUnk00 & 0x1000000) == 0x1000000) {
+    if ((info.mSkill->mCondition.mFlags & 0x1000000) == 0x1000000) {
         mStatus.SetConditionWithTime(0x4000, 10, 0);
         mStatus.ClearCondition(0x1000000);
     }
-    if ((mStatus.mUnk0C & 0x4000) == 0x4000 &&
-        ((info.mSkill->mCondition.mUnk00 & 0x4000u) == 0x4000 || (info.mSkill->mCondition.mUnk00 & 0x1000000) == 0x1000000 ||
+    if ((mStatus.mCondition & 0x4000) == 0x4000 &&
+        ((info.mSkill->mCondition.mFlags & 0x4000u) == 0x4000 || (info.mSkill->mCondition.mFlags & 0x1000000) == 0x1000000 ||
          (info.mAttacker != 0 && info.mAttacker->mStatus.FindWeaponSP(24) != 0))) {
         ResetAction(20);
         mStatus.ClearCondition(0x4000);
@@ -501,7 +501,7 @@ void Em403WarLion::fn_80324A38(float speed, const atn::Vector3& direction, float
     if (mUnk570 > 1.0f) {
         move *= 2.0f;
     }
-    if (!((mStatus.mUnkE8.mUnk9C & 1) == 1)) {
+    if (!((mStatus.mBaseParam.mFlags & 1) == 1)) {
         mUnk574.y += step * (-98.1f / (Config::instance_->mUnk030 * Config::instance_->mUnk030));
     }
     move += mUnk6B8;

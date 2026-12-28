@@ -1329,7 +1329,7 @@ void D2AMpMenuLobby::fn_804C18A8() {
                                                             lbl_8087F610->fn_804FA890(member->mUnk30));
             mSlots[i].mProfile->GetVars().SetVariableString(
                 "string0001(1)", lbl_8087F610->fn_804FA7CC(lbl_8087F610->GetMode(), map));
-            int pattern = table != 0 ? table->mUnk2C : 0;
+            int pattern = table != 0 ? table->mFaceNo : 0;
             mSlots[i].mFace->GetVars().SetVariableFloat("patternIndex", pattern);
             mSlots[i].mFace->GetVars().SetVariableColor("col0006", pattern == 0 ? 255 : 0, 0);
         }

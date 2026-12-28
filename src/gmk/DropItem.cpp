@@ -151,7 +151,7 @@ void DropItem::LoopExecute() {
                 if (bullet.GetOwner() == 0 || bullet.GetOwner()->mType != 0) {
                     continue;
                 }
-                if (bullet.GetParam().mSkill != 0 && (bullet.GetParam().mSkill->mUnkAC & 0x8000) == 0x8000) {
+                if (bullet.GetParam().mSkill != 0 && (bullet.GetParam().mSkill->mFlags & 0x8000) == 0x8000) {
                     continue;
                 }
                 if (bullet.IsUnk200000()) {
@@ -564,7 +564,7 @@ int DropItem::fn_8040B394(int itemId) {
         }
     } else if (itemId == ITEM_MONEY || itemId == ITEM_MONEY_2) {
         kind = 5;
-    } else if (item != 0 && item->mUnkBC == 5) {
+    } else if (item != 0 && item->mItemType == 5) {
         kind = 4;
     }
     if (item != 0 && item->mId == 411) {

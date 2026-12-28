@@ -34,9 +34,9 @@ EnemyTask::EnemyTask(atn::Task* parent, int charaId) : BattleCharaTask(parent, 2
     mUnk12A5_01 = 0;
     mUnkF18 = mUnkF14;
     mUnkF14 = 1;
-    if (mParam->mUnkD0 > 0) {
+    if (mParam->mTreasureId > 0) {
         mUnk1438 = GimmickCommon::SetTask(GimmickManager::instance_, 0x4650, mUnique);
-        mUnk1438->Slot24(mParam->mUnkD0, 1);
+        mUnk1438->Slot24(mParam->mTreasureId, 1);
         mUnk1438->SetTaskPause(1);
     }
 }
@@ -125,10 +125,10 @@ int EnemyTask::GetAttackedSpecialType(CharaTask* attacker) {
             if ((mActionMode < 0 || mActionMode > 1) && mActionMode != 5) {
                 enable = false;
             }
-            if ((mStatus.mUnk0C & 0x40) == 0x40 || (mStatus.mUnk0C & 0x80) == 0x80) {
+            if ((mStatus.mCondition & 0x40) == 0x40 || (mStatus.mCondition & 0x80) == 0x80) {
                 enable = false;
             }
-            if (last->mStatus.mUnk224 >= 1) {
+            if (last->mStatus.mLife >= 1) {
                 enable = false;
             }
         }

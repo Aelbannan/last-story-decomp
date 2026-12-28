@@ -8,7 +8,7 @@ struct PlayerPriority {
     // sizeof 8
     struct Entry {
         int mType;    // +0x00, 1 "ATK", 2 "DEF", 3 "MATK", 4 "MDEF", 5 "AGI", 6 a special effect, 0 end
-        int mNumber;  // +0x04, only for type 6, db::wp::SP::mUnk00
+        int mNumber;  // +0x04, only for type 6, db::wp::SP::mType
     };
 
     int mPlayerType;     // +0x00

@@ -45,25 +45,25 @@ struct BattleEffSeFiles {
     }
 
     const db::BattleEffSe* mData;  // +0x00
-    atn::EfpFile mApplyEfp;    // +0x04, from db::BattleEffSe::mUnk004
-    atn::EfpFile mLoopEfp;     // +0x10, from db::BattleEffSe::mUnk024
-    atn::EffFile mBulletEff;   // +0x1C, from db::BattleEffSe::mUnk044, effect of a bullet
-    atn::EfpFile mExplodeEfp;  // +0x28, from db::BattleEffSe::mUnk064
-    atn::LH_Xsca mUnk34;       // +0x34, from db::BattleEffSe::mUnk0E4, camera of a special attack
-    atn::LH_Xsca mUnk3C;       // +0x3C, from db::BattleEffSe::mUnk104, camera of a special attack
+    atn::EfpFile mApplyEfp;    // +0x04, from db::BattleEffSe::mApplyEfp
+    atn::EfpFile mLoopEfp;     // +0x10, from db::BattleEffSe::mLoopEfp
+    atn::EffFile mBulletEff;   // +0x1C, from db::BattleEffSe::mBulletEff, effect of a bullet
+    atn::EfpFile mExplodeEfp;  // +0x28, from db::BattleEffSe::mExplodeEfp
+    atn::LH_Xsca mUnk34;       // +0x34, from db::BattleEffSe::mCamera0, camera of a special attack
+    atn::LH_Xsca mUnk3C;       // +0x3C, from db::BattleEffSe::mCamera1, camera of a special attack
     int mLoaded;               // +0x44
 };
 
-// id is db::BattleEffSe::mId, for example SkillBase::mUnkB0. All of them return 0 without a record; those for files
+// id is db::BattleEffSe::mId, for example SkillBase::mEffectId. All of them return 0 without a record; those for files
 // also while the file is loading or if there is none.
 void fn_800EF588(int mapType, int mapId);     // creates the table and requests the files for the map
 void fn_800EF8DC();                           // deletes the table
 int fn_800EF91C();                            // are files of the table loading
 void fn_800EFA18(int mapType, int mapId);     // releases and requests files for another map
 BattleEffSeFiles* fn_800EFB78(int id);
-const char* fn_800EFE3C(int id);              // db::BattleEffSe::mUnk084, name of a sound
-const char* fn_800EFEA0(int id);              // db::BattleEffSe::mUnk0A4
-const char* fn_800EFF04(int id);              // db::BattleEffSe::mUnk0C4, name of the sound of a shot
+const char* fn_800EFE3C(int id);              // db::BattleEffSe::mApplySe, name of a sound
+const char* fn_800EFEA0(int id);              // db::BattleEffSe::mLoopSe
+const char* fn_800EFF04(int id);              // db::BattleEffSe::mBulletSe, name of the sound of a shot
 
 // The names are in LastWorld_tools.rso.
 class BattleEffSe {

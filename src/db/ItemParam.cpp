@@ -91,12 +91,12 @@ void fn_80210ACC() {
         db::Item& item = db::sItems[index];
         item.mKind = 1;
         item.fn_80219F84(csv, version, db::sItemBuffer, db::sItemText, bufferSize, textSize);
-        item.mUnk03 = 100;
-        item.mUnkBC = atoi(csv.GetNextCell());
+        item.mConditionRate = 100;
+        item.mItemType = atoi(csv.GetNextCell());
         csv.GetNextCell();
         csv.GetNextCell();
-        item.mUnkC4 = atoi(csv.GetNextCell());
-        item.mUnkC8 = atoi(csv.GetNextCell());
+        item.mSkillId = atoi(csv.GetNextCell());
+        item.mPrice = atoi(csv.GetNextCell());
         atoi(csv.GetNextCell());
         atoi(csv.GetNextCell());
         atoi(csv.GetNextCell());
@@ -111,44 +111,44 @@ void fn_80210ACC() {
         atoi(csv.GetNextCell());
         atoi(csv.GetNextCell());
         atoi(csv.GetNextCell());
-        item.mUnkC0 = FindItemMenu(csv.GetNextCell());
-        item.mUnkC1 = FindItemUser(csv.GetNextCell());
-        item.mUnkC2 = atoi(csv.GetNextCell());
-        item.mUnkC3 = atoi(csv.GetNextCell());
-        item.mUnkCC = csv.GetNextCell();
-        if (item.mUnkCC == "0" || item.mUnkCC == "-1") {
-            item.mUnkCC.clear();
+        item.mUseType = FindItemMenu(csv.GetNextCell());
+        item.mUser = FindItemUser(csv.GetNextCell());
+        item.mRare = atoi(csv.GetNextCell());
+        item.mDropNum = atoi(csv.GetNextCell());
+        item.mDropMapFirst = csv.GetNextCell();
+        if (item.mDropMapFirst == "0" || item.mDropMapFirst == "-1") {
+            item.mDropMapFirst.clear();
         }
-        item.mUnkDC = csv.GetNextCell();
-        if (item.mUnkDC == "0" || item.mUnkDC == "-1") {
-            item.mUnkDC.clear();
+        item.mDropMapLast = csv.GetNextCell();
+        if (item.mDropMapLast == "0" || item.mDropMapLast == "-1") {
+            item.mDropMapLast.clear();
         }
         for (int i = 0; i < 2; i++) {
-            item.mUnkEC[i].mUnk00 = atoi(csv.GetNextCell());
-            item.mUnkEC[i].mUnk04 = atoi(csv.GetNextCell());
-            item.mUnkEC[i].mUnk08 = atoi(csv.GetNextCell());
-            item.mUnkEC[i].mUnk0C = atoi(csv.GetNextCell());
-            item.mUnkEC[i].mUnk10 = atoi(csv.GetNextCell());
+            item.mSPs[i].mType = atoi(csv.GetNextCell());
+            item.mSPs[i].mValue = atoi(csv.GetNextCell());
+            item.mSPs[i].mCondition = atoi(csv.GetNextCell());
+            item.mSPs[i].mArgument = atoi(csv.GetNextCell());
+            item.mSPs[i].mRate = atoi(csv.GetNextCell());
         }
-        item.mDoping.mUnk00 = atoi(csv.GetNextCell());
-        item.mDoping.mUnk04 = atn::atof(csv.GetNextCell());
+        item.mDoping.mKind = atoi(csv.GetNextCell());
+        item.mDoping.mValue = atn::atof(csv.GetNextCell());
         item.mUnk114 = csv.GetNextCell();
-        item.mUnk130 = atoi(csv.GetNextCell());
+        item.mUpgradePrice = atoi(csv.GetNextCell());
         for (int i = 0; i < 4; i++) {
-            item.mUnk11C[i] = atoi(csv.GetNextCell());
-            item.mUnk12C[i] = atoi(csv.GetNextCell());
+            item.mMaterialIds[i] = atoi(csv.GetNextCell());
+            item.mMaterialNums[i] = atoi(csv.GetNextCell());
         }
-        item.mUnk134 = atoi(csv.GetNextCell());
-        item.mUnkBE = atoi(csv.GetNextCell());
+        item.mUpgradeId = atoi(csv.GetNextCell());
+        item.mIconNo = atoi(csv.GetNextCell());
         index++;
     }
     for (; index < db::sItemNum; index++) {
         db::Item& item = db::sItems[index];
         item.mKind = 1;
         item.mId = -1;
-        item.mUnkBC = 10;
-        item.mUnkCC.clear();
-        item.mUnkDC.clear();
+        item.mItemType = 10;
+        item.mDropMapFirst.clear();
+        item.mDropMapLast.clear();
     }
     atn::FileFreeBuffer(data, false);
     fn_80211244();
@@ -223,27 +223,27 @@ int GetItemIndex(int id) {
 namespace db {
 
 Item::Item()
-    : mUnkBC(1), mUnkBE(0), mUnkC0(0), mUnkC1(0), mUnkC2(0), mUnkC3(1), mUnkC4(0), mUnkC8(0) {
-    mUnk130 = 0;
-    mUnk134 = 0;
+    : mItemType(1), mIconNo(0), mUseType(0), mUser(0), mRare(0), mDropNum(1), mSkillId(0), mPrice(0) {
+    mUpgradePrice = 0;
+    mUpgradeId = 0;
     mKind = 1;
     mType = 2;
-    mEffect.mUnk50 = 0;
-    memset(mUnk11C, 0, sizeof(mUnk11C));
-    memset(mUnk12C, 0, sizeof(mUnk12C));
+    mEffect.mTargetType = 0;
+    memset(mMaterialIds, 0, sizeof(mMaterialIds));
+    memset(mMaterialNums, 0, sizeof(mMaterialNums));
 }
 
 }  // namespace db
 
 int fn_80211648(const db::Item* item) {
-    if (item->mUnkBC == 0 || item->mUnkBC == 8) {
+    if (item->mItemType == 0 || item->mItemType == 8) {
         return 0;
     }
     if (item->mId == 101) {
         return 0;
     }
     if (db::IsWeaponItemId(item->mId)) {
-        if ((db::GetWeaponByItemId(item->mId)->mUnk12C & 2) == 2) {
+        if ((db::GetWeaponByItemId(item->mId)->mFlags & 2) == 2) {
             return 0;
         }
         if (item->mId == 100621 && GameTask::instance_ != 0 && GameTask::instance_->GetGlobalFlag(283) == 0) {
@@ -251,7 +251,7 @@ int fn_80211648(const db::Item* item) {
         }
     }
     if (db::IsArmorItemId(item->mId)) {
-        int type = db::GetArmorByItemId(item->mId)->mUnkA8;
+        int type = db::GetArmorByItemId(item->mId)->mType;
         if (type >= 8 && type <= 10) {
             return 0;
         }
@@ -260,7 +260,7 @@ int fn_80211648(const db::Item* item) {
 }
 
 int fn_80211734(const db::Item* item) {
-    if (item->mUnkBC == 0) {
+    if (item->mItemType == 0) {
         return 1;
     }
     return item->mId == 101;
@@ -316,7 +316,7 @@ int fn_80211940(const db::Item* item, int num) {
             *result = *item;
             result->mId += num * UPGRADE_ITEM_ID;
             result->mName = fn_80211770(result->mId, i);
-            result->mUnkC8 += num * 5000;
+            result->mPrice += num * 5000;
             if (db::IsWeaponItemId(result->mId)) {
                 for (unsigned int j = 0; j < NUM_FREE_WEAPONS; j++) {
                     ArmsParam* weapon = db::GetArmsParamByIndex(db::GetArmsParamNumber() - NUM_FREE_WEAPONS + j);
@@ -410,11 +410,11 @@ void fn_80212840(ArmsParam* result, const ArmsParam* weapon, int num) {
     // The first upgrades give the most.
     int points = MIN(num, 15) * 200 + MIN(MAX(0, num - 15), 15) * 100 +
                  MIN(MAX(0, num - 30), 20) * 50 + MAX(0, num - 50) * 20;
-    float sum = source->mUnk00 + source->mUnk04;
+    float sum = source->mAtk + source->mMAtk;
     if (sum > 0.001f) {
-        float rate = source->mUnk00 / sum;
-        result->mUnk00 += points * rate;
-        result->mUnk04 += points * (1.0f - rate);
+        float rate = source->mAtk / sum;
+        result->mAtk += points * rate;
+        result->mMAtk += points * (1.0f - rate);
     }
 }
 
@@ -427,10 +427,10 @@ void fn_80212C34(EquipParam* result, const EquipParam* armor, int num) {
     if (db::IsArmorDress(source)) {
         points += num * 30;
     }
-    float sum = source->mUnk08 + source->mUnk0C;
+    float sum = source->mDef + source->mMDef;
     if (sum > 0.001f) {
-        float rate = source->mUnk08 / sum;
-        result->mUnk08 += points * rate;
-        result->mUnk0C += points * (1.0f - rate);
+        float rate = source->mDef / sum;
+        result->mDef += points * rate;
+        result->mMDef += points * (1.0f - rate);
     }
 }

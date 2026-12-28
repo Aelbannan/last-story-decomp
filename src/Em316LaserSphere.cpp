@@ -102,10 +102,10 @@ bool Em316LaserSphere::Query() {
                 }
             } while (csv.NextLine());
         }
-        mStatus.mUnk18 |= 0x1C0;
-        mStatus.mUnk18 |= 0x10000;
-        mStatus.mUnk18 |= 0xC21D;
-        mStatus.mUnk18 |= 0x2880000;
+        mStatus.mImmuneCondition |= 0x1C0;
+        mStatus.mImmuneCondition |= 0x10000;
+        mStatus.mImmuneCondition |= 0xC21D;
+        mStatus.mImmuneCondition |= 0x2880000;
         if (mTarget <= 0) {
             mUnk14D4 = PlayerManager::instance_->GetCharaTop();
         } else {
@@ -172,8 +172,8 @@ void Em316LaserSphere::LoopExecute() {
             fn_803176D0();
             mIsCountUpdated = 1;
         }
-        if (mStatus.fn_80316F74() || (mStatus.mUnk0C & 0x800000) == 0x800000 ||
-            (mStatus.mUnk0C & 0x1000000) == 0x1000000) {
+        if (mStatus.fn_80316F74() || (mStatus.mCondition & 0x800000) == 0x800000 ||
+            (mStatus.mCondition & 0x1000000) == 0x1000000) {
             atn::Material* material = mModel.FindMaterial("em316_light");
             atn::Color color(material->GetUnk18());
             color.r = MAX(0.2f, color.r - 0.1f);
@@ -232,7 +232,7 @@ inline void Em316LaserSphere::StartStagger() {
 void Em316LaserSphere::DamagedSub(AttackInfo& info) {
     if (IsUnkI()) {
         fn_8031A484();
-    } else if (info.mSkill != 0 && (info.mSkill->mCondition.mUnk00 & 0x800000) == 0x800000) {
+    } else if (info.mSkill != 0 && (info.mSkill->mCondition.mFlags & 0x800000) == 0x800000) {
         StartStagger();
     } else {
         fn_80319C10();
@@ -354,7 +354,7 @@ void Em316LaserSphere::fn_80317EF8() {
     } else {
         int wait = mMoveWait;
         wait += rand() % mMoveWait;
-        if (mStatus.fn_80316F74() || (mStatus.mUnk0C & 0x800000) == 0x800000) {
+        if (mStatus.fn_80316F74() || (mStatus.mCondition & 0x800000) == 0x800000) {
             wait *= 3;
         }
         if (mUnk1520 > wait) {
@@ -377,10 +377,10 @@ void Em316LaserSphere::fn_80318594() {
 // Moves from mUnk1504 to mUnk1510. Returns true at the end.
 bool Em316LaserSphere::Move() {
     float speed = 0.34f;
-    if (mStatus.fn_80316F74() || (mStatus.mUnk0C & 0x800000) == 0x800000) {
+    if (mStatus.fn_80316F74() || (mStatus.mCondition & 0x800000) == 0x800000) {
         speed *= 0.1f;
     }
-    if ((mStatus.mUnk0C & 0x1000000) == 0x1000000) {
+    if ((mStatus.mCondition & 0x1000000) == 0x1000000) {
         speed *= 0.01f;
     }
     mUnk151C += speed * atn::RenderConfig::instance_->GetFrameStep();
@@ -479,7 +479,7 @@ void Em316LaserSphere::fn_80318F98() {}
 inline void Em316LaserSphere::SetLaserWait() {
     int wait = mLaserWait;
     mUnk1574 = wait + rand() % wait;
-    if (mStatus.fn_80316F74() || (mStatus.mUnk0C & 0x800000) == 0x800000) {
+    if (mStatus.fn_80316F74() || (mStatus.mCondition & 0x800000) == 0x800000) {
         mUnk1574 *= 2;
     }
 }
@@ -608,10 +608,10 @@ void Em316LaserSphere::fn_803199A4() {
         fn_80319C10();
     } else {
         float rate = 0.35f;
-        if (mStatus.fn_80316F74() || (mStatus.mUnk0C & 0x800000) == 0x800000) {
+        if (mStatus.fn_80316F74() || (mStatus.mCondition & 0x800000) == 0x800000) {
             rate *= 0.1f;
         }
-        if ((mStatus.mUnk0C & 0x1000000) == 0x1000000) {
+        if ((mStatus.mCondition & 0x1000000) == 0x1000000) {
             rate *= 0.01f;
         }
         mUnk1534 = atn::Lerp(mUnk1534, mUnk1538, rate);

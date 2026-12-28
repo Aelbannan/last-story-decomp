@@ -64,19 +64,19 @@ void fn_8020DF88() {
         }
         csv.GetNextCell();
         csv.GetNextCell();
-        armor.mUnk88 = csv.GetNextCell();
-        armor.mUnk00 = atn::atof(csv.GetNextCell());
-        armor.mUnk04 = atn::atof(csv.GetNextCell());
-        armor.mUnk08 = atn::atof(csv.GetNextCell());
-        armor.mUnk0C = atn::atof(csv.GetNextCell());
-        armor.mUnk10 = atn::atof(csv.GetNextCell());
-        armor.mUnk14 = atn::atof(csv.GetNextCell());
-        armor.mUnk28 = atn::atof(csv.GetNextCell());
-        armor.mUnk2C = atn::atof(csv.GetNextCell());
-        armor.mUnk18 = atn::atof(csv.GetNextCell());
+        armor.mFileName = csv.GetNextCell();
+        armor.mAtk = atn::atof(csv.GetNextCell());
+        armor.mMAtk = atn::atof(csv.GetNextCell());
+        armor.mDef = atn::atof(csv.GetNextCell());
+        armor.mMDef = atn::atof(csv.GetNextCell());
+        armor.mGuardDefRate = atn::atof(csv.GetNextCell());
+        armor.mGuardMDefRate = atn::atof(csv.GetNextCell());
+        armor.mRange = atn::atof(csv.GetNextCell());
+        armor.mSpread = atn::atof(csv.GetNextCell());
+        armor.mCriticalRate = atn::atof(csv.GetNextCell());
         armor.mUnk1C = atn::atof(csv.GetNextCell());
-        armor.mUnk30 = atoi(csv.GetNextCell());
-        armor.mUnk34 = atoi(csv.GetNextCell());
+        armor.mPower = atoi(csv.GetNextCell());
+        armor.mPowerResist = atoi(csv.GetNextCell());
 
         std::string text(csv.GetNextCell());
         Tokenizer tokens(text, boost::char_separator<char>(":"));
@@ -93,16 +93,16 @@ void fn_8020DF88() {
         for (int i = 0; i < 4; i++) {
             armor.mUnkAC[i] = atoi(csv.GetNextCell());
         }
-        armor.mUnkBC = atoi(csv.GetNextCell());
-        armor.mUnkC0 = csv.GetNextCell();
-        armor.mUnkD0 = csv.GetNextCell();
+        armor.mSortPriority = atoi(csv.GetNextCell());
+        armor.mDropMapFirst = csv.GetNextCell();
+        armor.mDropMapLast = csv.GetNextCell();
         armor.mUnkE0 = atoi(csv.GetNextCell());
         for (int i = 0; i < 2; i++) {
-            armor.mUnkE4[i].mUnk00 = atoi(csv.GetNextCell());
-            armor.mUnkE4[i].mUnk04 = atoi(csv.GetNextCell());
-            armor.mUnkE4[i].mUnk08 = atoi(csv.GetNextCell());
-            armor.mUnkE4[i].mUnk0C = atoi(csv.GetNextCell());
-            armor.mUnkE4[i].mUnk10 = atoi(csv.GetNextCell());
+            armor.mSPs[i].mType = atoi(csv.GetNextCell());
+            armor.mSPs[i].mValue = atoi(csv.GetNextCell());
+            armor.mSPs[i].mCondition = atoi(csv.GetNextCell());
+            armor.mSPs[i].mArgument = atoi(csv.GetNextCell());
+            armor.mSPs[i].mRate = atoi(csv.GetNextCell());
         }
         csv.GetNextCell();
         for (int i = 0; i < 4; i++) {
@@ -113,44 +113,44 @@ void fn_8020DF88() {
         csv.GetNextCell();
         csv.GetNextCell();
 
-        armor.mUnkA8 = -1;
-        if (armor.mUnk88.c_str()[0] == 'p' && armor.mUnk88.c_str()[1] == 'c') {
-            switch (armor.mUnk88.c_str()[9]) {
+        armor.mType = -1;
+        if (armor.mFileName.c_str()[0] == 'p' && armor.mFileName.c_str()[1] == 'c') {
+            switch (armor.mFileName.c_str()[9]) {
             case 'a':
-                armor.mUnkA8 = 0;
+                armor.mType = 0;
                 break;
             case 'b':
-                armor.mUnkA8 = 1;
+                armor.mType = 1;
                 break;
             case 'd':
-                armor.mUnkA8 = 2;
+                armor.mType = 2;
                 break;
             case 'f':
-                armor.mUnkA8 = 3;
+                armor.mType = 3;
                 break;
             case 'g':
-                armor.mUnkA8 = 4;
+                armor.mType = 4;
                 break;
             case 'j':
-                armor.mUnkA8 = 5;
+                armor.mType = 5;
                 break;
             case 'l':
-                armor.mUnkA8 = 6;
+                armor.mType = 6;
                 break;
             case 'm':
-                armor.mUnkA8 = 7;
+                armor.mType = 7;
                 break;
             case 'w':
-                armor.mUnkA8 = 8;
+                armor.mType = 8;
                 break;
             case 'x':
-                armor.mUnkA8 = 9;
+                armor.mType = 9;
                 break;
             case 'y':
-                armor.mUnkA8 = 10;
+                armor.mType = 10;
                 break;
             default:
-                armor.mUnkA8 = -1;
+                armor.mType = -1;
                 break;
             }
         }
@@ -249,7 +249,7 @@ int IsArmorDress(const EquipParam* armor) {
     if (armor == 0) {
         return 0;
     }
-    return armor->mUnkA8 == 8 || armor->mUnkA8 == 9 || armor->mUnkA8 == 10;
+    return armor->mType == 8 || armor->mType == 9 || armor->mType == 10;
 }
 
 int GetItemIdByArmor(const EquipParam* armor) {
@@ -289,14 +289,14 @@ int fn_8020F0AC(const EquipParam* armor, int player) {
     case 2:
     case 6:
     case 4:
-        if (armor->mUnkA8 != 9 && armor->mUnkA8 != 10) {
+        if (armor->mType != 9 && armor->mType != 10) {
             result = 1;
         }
         break;
     case 3:
     case 1:
     case 5:
-        if (armor->mUnkA8 != 8) {
+        if (armor->mType != 8) {
             result = 1;
         }
         break;

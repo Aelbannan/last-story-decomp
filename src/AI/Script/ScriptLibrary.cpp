@@ -57,10 +57,10 @@ inline int GetRate(int kind, const CharaTask* chara) {
     int rate = -1;
     switch (kind) {
         case 0:
-            rate = 100.0f * (chara->mStatus.mHP / chara->mStatus.mUnkE8.mUnk84);
+            rate = 100.0f * (chara->mStatus.mHP / chara->mStatus.mBaseParam.mMaxHP);
             break;
         case 1:
-            rate = 100.0f * (chara->mStatus.mMP / chara->mStatus.mUnkE8.mUnk88);
+            rate = 100.0f * (chara->mStatus.mMP / chara->mStatus.mBaseParam.mMaxMP);
             break;
     }
     return rate;
@@ -175,7 +175,7 @@ int fn_8001AC54(CharaTask** list) {
     for (int i = 0; i < LIST_MAX; i++) {
         if (list[i] != 0) {
             hp += list[i]->mStatus.mHP;
-            max += list[i]->mStatus.mUnkE8.mUnk84;
+            max += list[i]->mStatus.mBaseParam.mMaxHP;
         }
     }
     if (fabsf(max) < FLT_EPSILON) {
@@ -224,7 +224,7 @@ void fn_8001AEDC(int command, ScriptArg a, ScriptArg b, ScriptArg c, ScriptArg d
             }
             const CharaStatus* status = self->GetStatus();
             if (status->fn_80134270() || status->fn_80134290() || status->fn_801342B0()) {
-                time += status->GetUnk0C_800() ? 60 : 0;
+                time += status->GetCondition_800() ? 60 : 0;
             }
             if (status->FindBuffSP(26) != 0) {
                 time = MAX((int)(1.5f * time), 60);
@@ -414,14 +414,14 @@ int fn_8001BB04(const CharaTask* chara, int slot, const CharaTask* target) {
     int result = 1;
     if (chara != 0 && target != 0 && slot < 4) {
         float distance = (target->mPosition - chara->mPosition).GetLength();
-        const SkillPack& pack = chara->mStatus.mUnk2CC[slot];
+        const SkillPack& pack = chara->mStatus.mSkillPacks[slot];
         for (int i = 0; i < 2; i++) {
-            int id = pack.mUnk00[i];
+            int id = pack.mSkillIds[i];
             if (id > 0) {
                 const db::Skill* skill = db::GetSkill(id);
                 if (skill != 0) {
-                    float range = skill->mType == 0 ? skill->mEffect.mUnk2C + chara->mStatus.mUnkE8.mUnk28
-                                                    : skill->mEffect.mUnk30;
+                    float range = skill->mType == 0 ? skill->mEffect.mRange + chara->mStatus.mBaseParam.mRange
+                                                    : skill->mEffect.mDistance;
                     if (distance >= 0.9f * range) {
                         result = 0;
                         break;
@@ -436,7 +436,7 @@ int fn_8001BB04(const CharaTask* chara, int slot, const CharaTask* target) {
 int HasEnoughMp(const CharaTask* chara, int slot) {
     int result = 0;
     if (chara != 0 && slot < 4) {
-        result = fn_8003F440(chara, &chara->mStatus.mUnk2CC[slot]);
+        result = fn_8003F440(chara, &chara->mStatus.mSkillPacks[slot]);
     }
     return result;
 }
@@ -452,7 +452,7 @@ int fn_8001BC80(const CharaTask* chara, int slot) {
 int fn_8001BCB4(const CharaTask* chara, int slot) {
     int result = 0;
     if (chara != 0 && slot < 4) {
-        int id = chara->mStatus.mUnk2CC[slot].mUnk00[0];
+        int id = chara->mStatus.mSkillPacks[slot].mSkillIds[0];
         if (id > 0 && db::GetSkill(id) != 0) {
             result = 1;
         }
@@ -477,7 +477,7 @@ float fn_8001BD14(const CharaTask* chara) {
                     break;
             }
             if (chara->mType == 3 && GameTask::instance_ != 0 && GameTask::instance_->GetGlobalFlag(10) > 0) {
-                if (chara->mParam != 0 && (chara->mParam->mUnk122 == 4 || chara->mParam->mUnk122 == 2)) {
+                if (chara->mParam != 0 && (chara->mParam->mJob == 4 || chara->mParam->mJob == 2)) {
                     result *= 3.0f;
                 }
             }
@@ -515,8 +515,8 @@ int fn_8001BEB0(const CharaTask* chara) {
 
 int fn_8001BEE0(const CharaTask* chara) {
     int result = 0;
-    if (chara != 0 && chara->mStatus.mUnkE8.mUnk84 > 0) {
-        result = 100.0f * (chara->mStatus.mHP / chara->mStatus.mUnkE8.mUnk84);
+    if (chara != 0 && chara->mStatus.mBaseParam.mMaxHP > 0) {
+        result = 100.0f * (chara->mStatus.mHP / chara->mStatus.mBaseParam.mMaxHP);
     }
     return result;
 }

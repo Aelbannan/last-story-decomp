@@ -401,7 +401,7 @@ void ShopBase::fn_805807A8() {
             } else {
                 const ArmsParam* weapon = db::GetWeaponByItemId(entry->mItemId);
                 if (weapon != 0) {
-                    mUnkAC[i]->SetVariableString("itemName", lbl_8087F1E4->GetText(weapon->mUnkB8 + MENU_TEXT_WEAPON));
+                    mUnkAC[i]->SetVariableString("itemName", lbl_8087F1E4->GetText(weapon->mKind + MENU_TEXT_WEAPON));
                 } else {
                     mUnkAC[i]->SetVariableString("itemName", L"WEAPON");
                 }
@@ -536,9 +536,9 @@ void ShopBase::fn_805811E0(int id) {
     for (int i = 0; i < 2; i++) {
         const db::wp::SP* skill = 0;
         if (armor != 0) {
-            skill = &armor->mUnkE4[i];
+            skill = &armor->mSPs[i];
         } else if (weapon != 0) {
-            skill = &weapon->mUnkC4[i];
+            skill = &weapon->mSPs[i];
         }
         if (skill != 0 && fn_8021C6A4(text, skill)) {
             mUnk98[i]->MeltTask();
@@ -561,17 +561,17 @@ void ShopBase::fn_805811E0(int id) {
     int values[5];
     memset(values, 0, sizeof(values));
     if (param != 0) {
-        values[0] = param->mUnk00;
-        values[1] = param->mUnk08;
+        values[0] = param->mAtk;
+        values[1] = param->mDef;
         values[2] = 0;
-        values[3] = param->mUnk0C;
-        values[4] = param->mUnk04;
+        values[3] = param->mMDef;
+        values[4] = param->mMAtk;
     }
     if (lower != 0) {
-        values[0] += (int)lower->mUnk00;
-        values[1] += (int)lower->mUnk08;
-        values[3] += (int)lower->mUnk0C;
-        values[4] += (int)lower->mUnk04;
+        values[0] += (int)lower->mAtk;
+        values[1] += (int)lower->mDef;
+        values[3] += (int)lower->mMDef;
+        values[4] += (int)lower->mMAtk;
     }
     for (int i = 0; i < 3; i++) {
         int line = isWeapon != 0 ? sWeaponParams[i] : sArmorParams[i];
@@ -692,10 +692,10 @@ static int GetBuyPrice(const db::Item* item, int num, float rate) {
     if (item == 0) {
         return 0;
     }
-    if (item->mUnkBC == ITEM_TYPE_MARKET && lbl_8087F578 != 0) {
+    if (item->mItemType == ITEM_TYPE_MARKET && lbl_8087F578 != 0) {
         return rate * (num * lbl_8087F578->fn_804A251C(item->mId));
     }
-    return rate * (item->mUnkC8 * num);
+    return rate * (item->mPrice * num);
 }
 
 void ShopBase::VFunc12(const char* text, unsigned int size) {
@@ -791,10 +791,10 @@ struct SellItemLess {
         if (categoryA != categoryB) {
             return categoryA < categoryB;
         }
-        if (itemA->mUnkBC != itemB->mUnkBC) {
-            return itemA->mUnkBC < itemB->mUnkBC;
+        if (itemA->mItemType != itemB->mItemType) {
+            return itemA->mItemType < itemB->mItemType;
         }
-        if (itemA->mUnkBC != 2 && itemB->mUnkBC != 2 && itemA->mUnkBC != 3 && itemB->mUnkBC != 3) {
+        if (itemA->mItemType != 2 && itemB->mItemType != 2 && itemA->mItemType != 3 && itemB->mItemType != 3) {
             return a.mUnk58 < b.mUnk58;
         }
         if (a.mUnk48 != 0 && b.mUnk48 == 0) {
@@ -816,11 +816,11 @@ struct SellItemLess {
         }
         const wchar_t* nameA = itemA->mName;
         if (a.mUnk48 == 0 && weaponA != 0) {
-            nameA = lbl_8087F1E4->GetText(weaponA->mUnkB8 + MENU_TEXT_WEAPON);
+            nameA = lbl_8087F1E4->GetText(weaponA->mKind + MENU_TEXT_WEAPON);
         }
         const wchar_t* nameB = itemB->mName;
         if (b.mUnk48 == 0 && weaponB != 0) {
-            nameB = lbl_8087F1E4->GetText(weaponB->mUnkB8 + MENU_TEXT_WEAPON);
+            nameB = lbl_8087F1E4->GetText(weaponB->mKind + MENU_TEXT_WEAPON);
         }
         // The names without the number of upgrades
         wchar_t textA[64];
@@ -1004,20 +1004,20 @@ int ShopBase::fn_80584DDC(const db::Item* item, int isOwned, float rate, float i
     if (item == 0) {
         return 0;
     }
-    if (item->mUnkBC == ITEM_TYPE_MARKET) {
+    if (item->mItemType == ITEM_TYPE_MARKET) {
         if (lbl_8087F578 != 0) {
             return marketRate * (rate * lbl_8087F578->fn_804A251C(item->mId));
         }
-        return marketRate * (item->mUnkC8 * rate);
+        return marketRate * (item->mPrice * rate);
     }
     if (isOwned == 0) {
         const ArmsParam* weapon = db::GetWeaponByItemId(item->mId);
         if (weapon != 0) {
-            return weapon->mUnk124 * rate;
+            return weapon->mPrice * rate;
         }
         return 10;
     }
-    return itemRate * (0.5f * item->mUnkC8 * rate);
+    return itemRate * (0.5f * item->mPrice * rate);
 }
 
 int ShopBase::fn_80584F48(const db::Item* item, float rate) {
@@ -1026,7 +1026,7 @@ int ShopBase::fn_80584F48(const db::Item* item, float rate) {
     }
     const ArmsParam* weapon = db::GetWeaponByItemId(item->mId);
     if (weapon != 0) {
-        return weapon->mUnk124 * rate;
+        return weapon->mPrice * rate;
     }
     return 0;
 }

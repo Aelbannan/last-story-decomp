@@ -79,7 +79,7 @@ inline int ItemSlot::IsRare() const {
     if (mItem == 0) {
         return 0;
     }
-    if (mItem->mUnkC2 != 0) {
+    if (mItem->mRare != 0) {
         return 1;
     }
     if (GameTask::instance_ != 0 && GameTask::instance_->GetCurrentMap() != 0) {
@@ -499,9 +499,9 @@ void ItemSlot::fn_80450778() {
         if (BattleTask::instance_ != 0) {
             BattleTask::instance_->AddLogEvent(3, 0, mNum, 0);
         }
-    } else if ((mItem != 0 && mItem->mUnkC0 == 3) || (mItem->mUnkAC & 0x100) == 0x100) {
+    } else if ((mItem != 0 && mItem->mUseType == 3) || (mItem->mFlags & 0x100) == 0x100) {
         PlayerTask* player = PlayerManager::instance_->GetCharaTop();
-        const db::Skill* skill = mItem->mUnkC4 > 0 ? db::GetSkill(mItem->mUnkC4) : 0;
+        const db::Skill* skill = mItem->mSkillId > 0 ? db::GetSkill(mItem->mSkillId) : 0;
         if (player != 0 && skill != 0 && (lbl_8087F610 == 0 || player->IsUnkD())) {
             Battle::ApplyResult result;
             Battle::ApplySkillChara(&result, skill, player, player, 0, Battle::gNullFactor, 0, 0);
@@ -514,12 +514,12 @@ void ItemSlot::fn_80450778() {
         if (BattleTask::instance_ != 0) {
             if (db::IsWeaponItemId(mItem->mId) && !mUnkEC_40) {
                 BattleTask::instance_->AddLogEvent(2, 0, mItem->mId, mNum);
-            } else if (mItem->mUnkBC != 6) {
+            } else if (mItem->mItemType != 6) {
                 BattleTask::instance_->AddLogEvent(1, 0, mItem->mId, mNum);
             }
         }
     }
-    if (mItem != 0 && mItem->mDoping.mUnk00 != 0 && GameUI::instance_ != 0) {
+    if (mItem != 0 && mItem->mDoping.mKind != 0 && GameUI::instance_ != 0) {
         GameUI::instance_->StartItemGet(mItem->mId, mNum, 1);
     }
 }
@@ -571,7 +571,7 @@ int ItemSlot::fn_80450B84(int tableId, int itemId, int a) {
                 const TreasureItem& item = boxParam->mItems[i];
                 if (item.mRate > 0.0f && item.mItemId > 0) {
                     Inventory::CandidateList items;
-                    if (Inventory::instance_->GetRandomDropItemList(items, item.mItemId, item.mUnk04, a)) {
+                    if (Inventory::instance_->GetRandomDropItemList(items, item.mItemId, item.mNum, a)) {
                         for (unsigned int j = 0; j < items.size(); j++) {
                             list.push_back(items[j]);
                         }
@@ -601,7 +601,7 @@ int ItemSlot::fn_804515A8(wchar_t* text) {
                     const TreasureItem& item = boxParam->mItems[i];
                     if (item.mRate > 0.0f && item.mItemId > 0) {
                         Inventory::CandidateList items;
-                        if (Inventory::instance_->GetRandomDropItemList(items, item.mItemId, item.mUnk04, 0)) {
+                        if (Inventory::instance_->GetRandomDropItemList(items, item.mItemId, item.mNum, 0)) {
                             for (unsigned int j = 0; j < items.size(); j++) {
                                 list.push_back(items[j]);
                                 list.back().mRate = MAX(item.mRate / items.size(), 1.0f);

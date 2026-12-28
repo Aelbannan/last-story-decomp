@@ -541,21 +541,21 @@ void NewCampPartsBase::SetPartCursor(atn::D2A_TaskInstanceBase<32, 8>* task, con
 void fn_80511AE0(atn::D2A_Task* task, CharaStatus* status, int playerType, int isFull) {
     if (task != 0) {
         CharaParamBase param = status->fn_80134800(playerType, 0, 0, 0, 0, 0, 0);
-        float expRate = status->mGrowth.mUnk04 / MAX(1.0f, (float)(status->mGrowth.mUnk04 + status->fn_8012B028()));
-        if (param.mUnk78 >= 99) {
+        float expRate = status->mGrowth.mExp / MAX(1.0f, (float)(status->mGrowth.mExp + status->fn_8012B028()));
+        if (param.mLv >= 99) {
             expRate = 0.0f;
         }
         if (isFull) {
-            task->SetVInt("nowHP", param.mUnk84, 0);
+            task->SetVInt("nowHP", param.mMaxHP, 0);
             task->SetVariableFloat("hpRate", 1.0f);
         } else {
             task->SetVInt("nowHP", (int)status->mHP, 0);
-            task->SetVariableFloat("hpRate", status->mHP / MAX(1.0f, (float)param.mUnk84));
+            task->SetVariableFloat("hpRate", status->mHP / MAX(1.0f, (float)param.mMaxHP));
         }
-        task->SetVInt("nowLv", param.mUnk78, 0);
+        task->SetVInt("nowLv", param.mLv, 0);
         task->SetVariableFloat("expRate", expRate);
         task->SetVariableFloat("tpRate", MIN(1.0f, MAX(0.0f, status->mTension)));
-        const db::Skill* skill = db::GetPlayerSkill(playerType, status->mUnk28.mUnk78, 5);
+        const db::Skill* skill = db::GetPlayerSkill(playerType, status->mNakedParam.mLv, 5);
         task->SetVariableFloat("tpOn", skill != 0);
     }
 }
@@ -563,21 +563,21 @@ void fn_80511AE0(atn::D2A_Task* task, CharaStatus* status, int playerType, int i
 void fn_80511DA0(atn::D2A_TaskInstanceBase<32, 8>* task, CharaStatus* status, int playerType, int isFull) {
     if (task != 0) {
         CharaParamBase param = status->fn_80134800(playerType, 0, 0, 0, 0, 0, 0);
-        float expRate = status->mGrowth.mUnk04 / MAX(1.0f, (float)(status->mGrowth.mUnk04 + status->fn_8012B028()));
-        if (param.mUnk78 >= 99) {
+        float expRate = status->mGrowth.mExp / MAX(1.0f, (float)(status->mGrowth.mExp + status->fn_8012B028()));
+        if (param.mLv >= 99) {
             expRate = 0.0f;
         }
         if (isFull) {
-            task->SetVariableNumber("nowHP", param.mUnk84, 0);
+            task->SetVariableNumber("nowHP", param.mMaxHP, 0);
             task->SetVariableFloat("hpRate", 1.0f);
         } else {
             task->SetVariableNumber("nowHP", (int)status->mHP, 0);
-            task->SetVariableFloat("hpRate", status->mHP / MAX(1.0f, (float)param.mUnk84));
+            task->SetVariableFloat("hpRate", status->mHP / MAX(1.0f, (float)param.mMaxHP));
         }
-        task->SetVariableNumber("nowLv", param.mUnk78, 0);
+        task->SetVariableNumber("nowLv", param.mLv, 0);
         task->SetVariableFloat("expRate", expRate);
         task->SetVariableFloat("tpRate", MIN(1.0f, MAX(0.0f, status->mTension)));
-        const db::Skill* skill = db::GetPlayerSkill(playerType, status->mUnk28.mUnk78, 5);
+        const db::Skill* skill = db::GetPlayerSkill(playerType, status->mNakedParam.mLv, 5);
         task->SetVariableFloat("tpOn", skill != 0);
     }
 }

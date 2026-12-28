@@ -13,7 +13,7 @@ namespace chr {
 
 ControlDive::ControlDive(CharaTask* owner, const atn::Vector3& direction) : ControlBase(owner) {
     mOwner->mUnk560 = 2;
-    mOwner->mStatus.mUnk18 |= 0x20000;
+    mOwner->mStatus.mImmuneCondition |= 0x20000;
     mUnk08 = direction;
     atn::Model& model = mOwner->mModel;
     if (mOwner->mUnk12A4_80) {
@@ -48,13 +48,13 @@ int ControlDive::VFunc01() {
                                      mOwner->mAIData.mPointMove.GetUnkA0(), -1.0f, 1);
         }
         result = 1;
-        mOwner->mStatus.mUnk18 &= ~0x20000;
+        mOwner->mStatus.mImmuneCondition &= ~0x20000;
     }
     mOwner->fn_8013CB68(1.0f, atn::GetRotationFromDirection(mUnk08), speed, 0);
     return result;
 }
 
-void ControlDive::VFunc05() { mOwner->mStatus.mUnk18 &= ~0x20000; }
+void ControlDive::VFunc05() { mOwner->mStatus.mImmuneCondition &= ~0x20000; }
 
 ControlSwatTurn::ControlSwatTurn(CharaTask* owner, const atn::Vector3& a, int b)
     : ControlBase(owner), mUnk14(b) {

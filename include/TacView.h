@@ -83,7 +83,7 @@ public:
         bool mUnk50[4];              // +0x50, can it be selected
         const db::Skill* mUnk54[4];  // +0x54
         int mUnk64[4];               // +0x64, kind of the command: a number of 0x80219344 or, from 6 on, a common one
-        int mUnk74[4];               // +0x74, index in CharaStatus::mUnk2CC
+        int mUnk74[4];               // +0x74, index in CharaStatus::mSkillPacks
         int mUnk84[4];               // +0x84, number of the icon
         int mUnk94;                  // +0x94
     };

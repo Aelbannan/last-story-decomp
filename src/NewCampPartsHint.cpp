@@ -38,7 +38,7 @@ static const NewCampPartsBase::PartName sPartNames[NewCampPartsHint::PART_NUM] =
 static const char* const sLocatorSetName = "hint_board";
 
 static const struct {
-    int mCategory;  // +0x00, for db::TutorialInfo::mUnkA8, -1 for all
+    int mCategory;  // +0x00, for db::TutorialInfo::mCategory, -1 for all
     int mText;      // +0x04, for GameTextList
 } sCategories[NewCampPartsHint::CATEGORY_NUM] = {{1, 367}, {2, 368}, {3, 369}, {4, 370}, {5, 372}, {6, 371}, {-1, 366}};
 
@@ -202,8 +202,8 @@ inline void NewCampPartsHint::MakeList() {
     int num = fn_8021F094();
     for (int i = 0; i < num; i++) {
         const db::TutorialInfo* info = fn_8021F0D4(i);
-        if (info != 0 && GameTask::instance_->GetGlobalFlag(info->mNo) > 0 && info->mUnkA8 < 7 &&
-            (category < 0 || info->mUnkA8 == category)) {
+        if (info != 0 && GameTask::instance_->GetGlobalFlag(info->mNo) > 0 && info->mCategory < 7 &&
+            (category < 0 || info->mCategory == category)) {
             mUnk12C.push_back(info);
         }
     }
@@ -369,7 +369,7 @@ void NewCampPartsHint::SetState(int state) {
             fn_80516548();
             if (mUnkEC < (int)mUnk12C.size()) {
                 const db::TutorialInfo* info = mUnk12C[mUnkEC];
-                if (info->mUnk04 != 0) {
+                if (info->mIsPopup != 0) {
                     mUnk128 = 1;
                     if (GameTask::instance_ != 0) {
                         GameTask::instance_->fn_803766E4();
@@ -442,8 +442,8 @@ void NewCampPartsHint::fn_80516548() {
             if (index < (int)mUnk12C.size()) {
                 const db::TutorialInfo* info = mUnk12C[index];
                 if (info != 0 && GameTask::instance_->GetGlobalFlag(info->mNo) >= 1) {
-                    model->SetVariableString("item", info->mUnk28.c_str());
-                    if (info->mUnk04 != 0) {
+                    model->SetVariableString("item", info->mItemText.c_str());
+                    if (info->mIsPopup != 0) {
                         model->SetVariableUv("iconUvMask", atn::Vector4(0.5f, 0.0f, 1.0f, 1.0f));
                         model->SetVariableColor("iconCol", 200.0f, 230.0f, 255.0f);
                     } else {

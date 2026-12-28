@@ -28,14 +28,14 @@ static const char* const SE_LOCK_ON = "SE_UICOM_011";
 
 SpecialEnemyBase::SpecialEnemyBase(atn::Task* parent, const gs::NpcSetPoint* point)
     : EnemyTask(parent, point->mCharaId), mSetPoint(point) {
-    mStatus.mUnk18 |= 0x1;
-    mStatus.mUnk18 |= 0x10;
-    mStatus.mUnk18 |= 0x40;
-    mStatus.mUnk18 |= 0x80;
-    mStatus.mUnk18 |= 0x100;
-    mStatus.mUnk18 |= 0x4000;
-    mStatus.mUnk18 |= 0x10000;
-    mStatus.mUnk18 |= 0x2000000;
+    mStatus.mImmuneCondition |= 0x1;
+    mStatus.mImmuneCondition |= 0x10;
+    mStatus.mImmuneCondition |= 0x40;
+    mStatus.mImmuneCondition |= 0x80;
+    mStatus.mImmuneCondition |= 0x100;
+    mStatus.mImmuneCondition |= 0x4000;
+    mStatus.mImmuneCondition |= 0x10000;
+    mStatus.mImmuneCondition |= 0x2000000;
 }
 
 SpecialEnemyBase::~SpecialEnemyBase() {}
@@ -104,7 +104,7 @@ void SpecialEnemyBase::fn_805A40BC() {
 }
 
 void SpecialEnemyBase::fn_805A418C(AttackInfo& info) {
-    if ((mStatus.mUnk0C & 0x40) != 0x40 && !mAIData.mPick.fn_8011D21C()) {
+    if ((mStatus.mCondition & 0x40) != 0x40 && !mAIData.mPick.fn_8011D21C()) {
         if (info.mAttacker != 0 && info.mAttacker->mUnk12A4_10) {
             mAIData.mPick.SetState(this, 1);
         } else if (mAIData.mPick.mWarpPointId >= 0 && mAIData.mPick.mState >= 2) {
@@ -290,7 +290,7 @@ void SpecialEnemyBase::SetSyncState(const SyncState* state) {
 
 void SpecialEnemyBase::vfunc68(AttackInfo& info) {
     EventHookList::GetInstance()->Call(8, this, &info);
-    if ((mStatus.mUnk0C & 0x20) == 0x20) {
+    if ((mStatus.mCondition & 0x20) == 0x20) {
         SetDead();
     }
 }

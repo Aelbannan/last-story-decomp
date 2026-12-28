@@ -33,7 +33,7 @@ Protector::Protector(int kind, int number, int slot, CharaTask* owner, CostumeEd
         return;
     }
     mParam = db::GetEquipParam(kind, number);
-    atn::static_string<32, char> name(mParam->mUnk88);
+    atn::static_string<32, char> name(mParam->mFileName);
     if (mHidden && 0 <= mKind && mKind < 4) {
         name = sHiddenModels[mKind];
         mEditParam = 0;
@@ -66,7 +66,7 @@ Protector::Protector(int kind, int number, int slot, CharaTask* owner, CostumeEd
     if (Config::instance_->mUnk18C && kind == 0) {
         int type = db::GetPlayerTypeFromCharaId(mOwner->mCharaId);
         if (type < Inventory::PARTY_MAX) {
-            int* colors = Inventory::instance_->mUnkD380[type].mUnk00;
+            int* colors = Inventory::instance_->mColors[type].mColorNos;
             for (int i = 0; i < 8; i++) {
                 colors[i] = rand() % 64;
             }
@@ -273,7 +273,7 @@ void Protector::fn_80564344() {
                     mEditParam->mOptions = info->mOptions;
                     fn_8020C4C8(&info->mUnk0C, *mEditInfo, mEditParam);
                 } else {
-                    fn_8020C4C8(&Inventory::instance_->mUnkD380[type], *mEditInfo, mEditParam);
+                    fn_8020C4C8(&Inventory::instance_->mColors[type], *mEditInfo, mEditParam);
                 }
             }
         }
@@ -470,13 +470,13 @@ void Protector::fn_805660E0() {
     }
     int type = mOwner != 0 ? db::GetPlayerTypeFromCharaId(mOwner->mCharaId) : -1;
     if (lbl_8087F610 != 0) {
-        if (mOwner == 0 || mOwner->mStatus.mUnk231 == 0) {
+        if (mOwner == 0 || mOwner->mStatus.mArmorEffect == 0) {
             fn_8056639C(1);
             return;
         }
     } else {
         if (type < 0 || type >= Inventory::PARTY_MAX || Inventory::instance_ == 0 ||
-            Inventory::instance_->mStatus[type].mUnk231 == 0) {
+            Inventory::instance_->mStatus[type].mArmorEffect == 0) {
             fn_8056639C(1);
             return;
         }
@@ -495,9 +495,9 @@ void Protector::fn_805660E0() {
     mEffectTime = 20;
     int no;
     if (lbl_8087F610 != 0) {
-        no = mOwner->mStatus.mUnk231 - 1;
+        no = mOwner->mStatus.mArmorEffect - 1;
     } else {
-        no = Inventory::instance_->mStatus[type].mUnk231 - 1;
+        no = Inventory::instance_->mStatus[type].mArmorEffect - 1;
     }
     if (GameTask::instance_ != 0 && GameTask::instance_->fn_803754C4()) {
         atn::EffectManager::instance_->mDirector.mUnk70 = 1;

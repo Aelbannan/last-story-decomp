@@ -74,7 +74,7 @@ public:
     void fn_8059D26C(int a);
     void fn_8059D3B4(CharaTask* chara);
 
-    // 0x8059C5E0: the first active effect of this owner and this skill whose Skill::mUnkAC has all these flags; 0 is any.
+    // 0x8059C5E0: the first active effect of this owner and this skill whose Skill::mFlags has all these flags; 0 is any.
     SkillEffect* fn_8059C5E0(const CharaTask* owner, int skillId, int flags);
 
     // Inlined in Em205Ogre; the name is descriptive.

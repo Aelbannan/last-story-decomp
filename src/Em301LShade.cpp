@@ -157,7 +157,7 @@ Em301LShade::Em301LShade(atn::Task* parent, const gs::NpcSetPoint* point)
       mFirstAppearNumber(0),
       mUnk16AC(0) {
     mUnk12A5_40 = 1;
-    mStatus.mUnkE8.mUnk9C |= 0x10;
+    mStatus.mBaseParam.mFlags |= 0x10;
     Event::String path("database/chara/special/");
     Event::String name("db_em301_00_00.csv");
     atn::Csv csv(point->mUserData, strlen(point->mUserData));
@@ -268,12 +268,12 @@ bool Em301LShade::Query() {
                 }
             } while (csv.NextLine());
         }
-        mStatus.mUnk18 |= 0x1C0;
-        mStatus.mUnk18 |= 0x10000;
-        mStatus.mUnk18 |= 0xC219;
-        mStatus.mUnk18 |= 0x3800000;
-        mStatus.mUnk18 |= 0x4;
-        mStatus.mUnk18 |= 0x80000;
+        mStatus.mImmuneCondition |= 0x1C0;
+        mStatus.mImmuneCondition |= 0x10000;
+        mStatus.mImmuneCondition |= 0xC219;
+        mStatus.mImmuneCondition |= 0x3800000;
+        mStatus.mImmuneCondition |= 0x4;
+        mStatus.mImmuneCondition |= 0x80000;
         if (mHeadPoint.mUnk14.fn_802D0B6C()) {
             mHeadPoint.mMatrix = mModel.GetNodeMatrix("head");
             mHeadPoint.mRadius = 5.0f;
@@ -467,7 +467,7 @@ void Em301LShade::Damaged(AttackInfo& info, int a) {
         info.mUnk8C = 0;
         return;
     }
-    if (info.mSkill->mUnk74[0] > 0.0f) {
+    if (info.mSkill->mAttributes[0] > 0.0f) {
         if (mUnk15E8 <= 0) {
             mUnk15E4 = 0;
             StopModelEfp(1);
@@ -480,7 +480,7 @@ void Em301LShade::Damaged(AttackInfo& info, int a) {
             }
         }
         mUnk15E8 = 450;
-    } else if (info.mSkill->mUnk74[3] > 0.0f) {
+    } else if (info.mSkill->mAttributes[3] > 0.0f) {
         if (mUnk15E8 <= 0) {
             mUnk15E4 = 1;
             StopModelEfp(1);
@@ -504,7 +504,7 @@ void Em301LShade::Damaged(AttackInfo& info, int a) {
     }
     if (isHit == 0) {
         for (int i = 0; i < 7; i++) {
-            if (info.mSkill->mUnk74[i] > 0.01f) {
+            if (info.mSkill->mAttributes[i] > 0.01f) {
                 isHit = 1;
                 break;
             }
@@ -967,7 +967,7 @@ void Em301LShade::fn_802D5020() {
     }
     if (mUnk14E8 > 120) {
         if (mUnk152C == 0) {
-            fn_802D67F8(3.0f * (1.0f - mStatus.mHP / mStatus.mUnkE8.mUnk84));
+            fn_802D67F8(3.0f * (1.0f - mStatus.mHP / mStatus.mBaseParam.mMaxHP));
             if (mUnk1510 == 3 && mReinforceNotifyFlag.mUnk00 >= 0) {
                 SetEventFlag(mReinforceNotifyFlag, 1);
             }
@@ -1074,7 +1074,7 @@ void Em301LShade::fn_802D5D18(int a) {
     case 0:
         for (PlayerTask* chara = FriendManager::instance_->GetFriendTop(); chara != 0; chara = chara->GetNext()) {
             if (db::GetPlayerTypeFromCharaId(chara->mCharaId) == 2) {
-                if ((chara->mStatus.mUnk0C & 0x40) != 0x40 && (chara->mStatus.mUnk0C & 0x100) != 0x100) {
+                if ((chara->mStatus.mCondition & 0x40) != 0x40 && (chara->mStatus.mCondition & 0x100) != 0x100) {
                     chara->mStatus.SetCondition(0x100, 0);
                     chara->fn_80166D3C(1);
                     result = 1;
@@ -1086,9 +1086,9 @@ void Em301LShade::fn_802D5D18(int a) {
     case 1: {
         atn::static_vector<CharaTask*, 16> charas;
         for (PlayerTask* chara = FriendManager::instance_->GetFriendTop(); chara != 0; chara = chara->GetNext()) {
-            if ((chara->mStatus.mUnk0C & 0x100) != 0x100 && (chara->mStatus.mUnk0C & 0x40) != 0x40 &&
+            if ((chara->mStatus.mCondition & 0x100) != 0x100 && (chara->mStatus.mCondition & 0x40) != 0x40 &&
                 chara->IsAlive() && chara->IsMainChara() &&
-                (mBigShade == 0 || db::GetPlayerTypeFromCharaId(chara->mCharaId) == 2 || chara->mStatus.mUnk224 > 1)) {
+                (mBigShade == 0 || db::GetPlayerTypeFromCharaId(chara->mCharaId) == 2 || chara->mStatus.mLife > 1)) {
                 charas.push_back(chara);
             }
         }
@@ -1117,7 +1117,7 @@ int Em301LShade::fn_802D6004() {
     mUnk15AC.clear();
     Unk15AC element;
     for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
-        if ((player->mStatus.mUnk0C & 0x100) == 0x100) {
+        if ((player->mStatus.mCondition & 0x100) == 0x100) {
             element.mUnk00 = player;
             element.mUnk10 = player->GetModel()->GetNodeMatrix("hips")->GetTranslation();
             element.mUnk04 = element.mUnk10;
@@ -1199,7 +1199,7 @@ int Em301LShade::fn_802D7058() {
         }
     }
     for (PlayerTask* chara = FriendManager::instance_->GetFriendTop(); chara != 0; chara = chara->GetNext()) {
-        if ((chara->mStatus.mUnk0C & 0x20) != 0x20 && (chara->mStatus.mUnk0C & 0x100) == 0x100) {
+        if ((chara->mStatus.mCondition & 0x20) != 0x20 && (chara->mStatus.mCondition & 0x100) == 0x100) {
             return 0;
         }
     }

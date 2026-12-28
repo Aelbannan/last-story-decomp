@@ -121,10 +121,10 @@ LastCocoonEgg::LastCocoonEgg(atn::Task* parent, const gs::NpcSetPoint* point)
       mUnk190C(0), mUnk1910(0), mUnk1914(0.0f, 0.0f, 0.0f), mUnk194C(2), mUnk1980(0), mUnk1984(0),
       mUnk2558(0), mUnk255C(0.1f), mDebugDisp(0), mThrowPower(40.0f), mGrowScaling(1) {
     mUnk12A5_40 = 1;
-    GetStatus()->mUnkE8.SetParamFlag(0x10);
-    GetStatus()->mUnkE8.SetParamFlag(2);
-    GetStatus()->mUnkE8.SetParamFlag(8);
-    GetStatus()->mUnkE8.SetParamFlag(0x20);
+    GetStatus()->mBaseParam.SetParamFlag(0x10);
+    GetStatus()->mBaseParam.SetParamFlag(2);
+    GetStatus()->mBaseParam.SetParamFlag(8);
+    GetStatus()->mBaseParam.SetParamFlag(0x20);
     Event::String path("database/chara/special/");
     Event::String name("db_last_cocoon.csv");
     Event::String text(point->mUserData);
@@ -166,12 +166,12 @@ bool LastCocoonEgg::Query() {
     if (!IsLoading() && !mParamFile.IsLoading() && !mUnk14EC.IsLoading() && !mUnk1928.IsLoading() &&
         !mUnk1934.IsLoading() && !mUnk1940.IsLoading() && !mUnk1950.IsLoading() && !mUnk195C.IsLoading() &&
         !mUnk1988.IsLoading() && !mUnk1994.IsLoading() && !mUnk252C.IsLoading() && !mUnk2538.IsLoading()) {
-        mStatus.mUnk18 |= 0x1C0;
-        mStatus.mUnk18 |= 0x10000;
-        mStatus.mUnk18 |= 0x15;
-        mStatus.mUnk18 |= 0x400000;
-        mStatus.mUnk18 |= 0xC208;
-        mStatus.mUnk18 |= 0x3880000;
+        mStatus.mImmuneCondition |= 0x1C0;
+        mStatus.mImmuneCondition |= 0x10000;
+        mStatus.mImmuneCondition |= 0x15;
+        mStatus.mImmuneCondition |= 0x400000;
+        mStatus.mImmuneCondition |= 0xC208;
+        mStatus.mImmuneCondition |= 0x3880000;
         fn_8045817C();
         if (mParamFile.GetBuffer() != 0 && GameTask::Order() != 0) {
             if (GameTask::Order()->GetScene() != 0) {
@@ -473,7 +473,7 @@ void LastCocoonEgg::fn_8045531C() {
 void LastCocoonEgg::fn_80455638() {
     for (unsigned int i = 0; i < mPlayerStates.size(); i++) {
         PlayerState& state = mPlayerStates[i];
-        int flag = (state.mChara->mStatus.mUnk0C >> 17) & 1;
+        int flag = (state.mChara->mStatus.mCondition >> 17) & 1;
         if (state.mPrevFlag == 0 && flag != 0) {
             GameTask::instance_->SetLocalFlag(state.mFlagId, 1);
         }
@@ -658,10 +658,10 @@ void LastCocoonEgg::fn_804562E4() {
             front.Transform(atn::RotMatrixY(angle));
             atn::Matrix3x4 matrix = atn::EulerMatrix(atn::GetRotationFromDirection(front));
             const db::Skill* skill = db::GetSkill(0x5AC);
-            for (int j = 0; j < skill->mEffect.mUnk34; j++) {
+            for (int j = 0; j < skill->mEffect.mBulletNum; j++) {
                 atn::Vector3 direction(0.0f, 0.0f, 1.0f);
                 direction.Transform(
-                    atn::RotMatrixY(atn::math::DegreeToRadian(mStatus.mUnkE8.mUnk2C) * RANDOM_RATE()));
+                    atn::RotMatrixY(atn::math::DegreeToRadian(mStatus.mBaseParam.mSpread) * RANDOM_RATE()));
                 direction.Transform(atn::RotMatrixZ(2.0f * (float)M_PI * RANDOM_RATE()));
                 direction.Transform(matrix);
                 atn::Vector3 position = GetCenter();

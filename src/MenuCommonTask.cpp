@@ -555,10 +555,10 @@ void fn_804A4934(MenuCommonTask::Layout* task, int index, int num, int rowNum) {
 
 static void SetFaceUv(atn::D2A_Task* task, const db::CharaIdTable* chara, int columnNum, int rowNum) {
     atn::Vector4 uv(0.0f, 0.0f, 0.0f, 0.0f);
-    if (chara != 0 && chara->mUnk2C > 0 && chara->mUnk2C < columnNum * rowNum) {
+    if (chara != 0 && chara->mFaceNo > 0 && chara->mFaceNo < columnNum * rowNum) {
         int x;
         int y;
-        int no = chara->mUnk2C - 1;
+        int no = chara->mFaceNo - 1;
         x = no % 4;
         y = no / 4;
         uv = atn::Vector4(1.0f / columnNum * x, 1.0f / rowNum * y, 1.0f / columnNum * (x + 1), 1.0f / rowNum * (y + 1));
@@ -576,8 +576,8 @@ void fn_804A4AEC(atn::D2A_Task* task, const db::CharaIdTable* chara, int columnN
 void fn_804A4CE4(MenuCommonTask::Layout* task, int playerType, int columnNum, int rowNum) {
     const db::CharaIdTable* chara = fn_802091E8(playerType);
     atn::Vector4 uv(0.0f, 0.0f, 0.0f, 0.0f);
-    if (chara != 0 && chara->mUnk2C > 0 && chara->mUnk2C < columnNum * rowNum) {
-        int no = chara->mUnk2C - 1;
+    if (chara != 0 && chara->mFaceNo > 0 && chara->mFaceNo < columnNum * rowNum) {
+        int no = chara->mFaceNo - 1;
         int x = no % 4;
         int y = no / 4;
         uv = atn::Vector4(1.0f / columnNum * x, 1.0f / rowNum * y, 1.0f / columnNum * (x + 1), 1.0f / rowNum * (y + 1));

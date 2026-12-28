@@ -228,10 +228,10 @@ void SelectMember::fn_80571FDC() {
                     }
                 }
                 if (selected) {
-                    Inventory::instance_->mUnk64A0[front] = i;
+                    Inventory::instance_->mPlayerTypes[front] = i;
                     front++;
                 } else {
-                    Inventory::instance_->mUnk64A0[back] = i;
+                    Inventory::instance_->mPlayerTypes[back] = i;
                     back--;
                 }
             }
@@ -292,7 +292,7 @@ void SelectMember::fn_80572294() {
     if (jump != 0) {
         const db::MapIDTable* table = db::GetMapIdTableFromId(jump->mMapType, jump->mMapNo, jump->mSubNo);
         if (table != 0) {
-            mUnkA8 = table->mUnk54;
+            mUnkA8 = table->mMemberMax;
         }
     }
 }
@@ -334,11 +334,11 @@ void SelectMember::fn_80572454() {
             CharaStatus* status = player != 0 ? &player->mStatus : &Inventory::instance_->mStatus[member.mUnk00];
 
             CharaParamBase param = status->fn_80134800(member.mUnk00, 0, 0, 0, 0, 0, 0);
-            mUnk4C[i]->SetVariableNumber("nowLv", param.mUnk78, 0);
+            mUnk4C[i]->SetVariableNumber("nowLv", param.mLv, 0);
 
             float expRate =
-                status->mGrowth.mUnk04 / MAX(1.0f, (float)(status->mGrowth.mUnk04 + status->fn_8012B028()));
-            if (param.mUnk78 >= 99) {
+                status->mGrowth.mExp / MAX(1.0f, (float)(status->mGrowth.mExp + status->fn_8012B028()));
+            if (param.mLv >= 99) {
                 expRate = 0.0f;
             }
             mUnk4C[i]->SetVariableFloat("expRate", expRate);

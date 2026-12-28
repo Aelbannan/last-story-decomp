@@ -442,7 +442,7 @@ float Cannonball::fn_803FB830() const {
     if (mUnk4F8 > 0) {
         const db::Skill* skill = db::GetSkill(mUnk4F8);
         if (skill != 0) {
-            return skill->mEffect.mUnk44;
+            return skill->mEffect.mRadius;
         }
     }
     return 10.0f;

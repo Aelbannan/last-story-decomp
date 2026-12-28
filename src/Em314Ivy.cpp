@@ -146,9 +146,9 @@ bool Em314Ivy::Query() {
         }
     }
     mUnk1454 = 0;
-    mStatus.mUnk18 |= 0x1C0;
-    mStatus.mUnk18 |= 0x1C010;
-    mStatus.mUnk18 |= 0x2000000;
+    mStatus.mImmuneCondition |= 0x1C0;
+    mStatus.mImmuneCondition |= 0x1C010;
+    mStatus.mImmuneCondition |= 0x2000000;
     mUnk14A8_04 = 0;
     vfunc61();
     StoreDamageSpheres();
@@ -209,7 +209,7 @@ int Em314Ivy::vfunc65(AttackInfo& info) {
     if (mActionMode == 7 || mActionMode == 8 || mActionMode == 10) {
         return false;
     }
-    if ((info.mSkill->mUnkAC & 4) != 4 && info.mUnk44 == 1) {
+    if ((info.mSkill->mFlags & 4) != 4 && info.mUnk44 == 1) {
         return false;
     }
     info.mUnk10 *= 0.0f;
@@ -218,7 +218,7 @@ int Em314Ivy::vfunc65(AttackInfo& info) {
 
 void Em314Ivy::DamagedSub(AttackInfo& info) {
     if (mStrong == 0 || (mUnk14E4 != 0 && mUnk14E4->mType != 0) || info.mUnk64.mUnk1C_80 ||
-        (mStatus.mUnk0C & 0x20) == 0x20) {
+        (mStatus.mCondition & 0x20) == 0x20) {
         if (mActionMode == 11 || mActionMode == 13) {
             mUnk15A4 = 1;
         } else {
@@ -226,7 +226,7 @@ void Em314Ivy::DamagedSub(AttackInfo& info) {
             mUnk15A4 = 1;
         }
     }
-    if ((mStatus.mUnk0C & 0x20) == 0x20) {
+    if ((mStatus.mCondition & 0x20) == 0x20) {
         mStatus.ResetHpMp();
         mUnk54C |= 0x2000;
     }

@@ -80,12 +80,12 @@ bool Em204BigMulue::Query() {
             damageFolder->AddFloat(name, &mDamageColli[i].mRadius, 0.0f, 9999.0f, 1.0f, 0, 0);
         }
     }
-    mStatus.mUnk18 |= 0x1C0;
-    mStatus.mUnk18 |= 0x10000;
-    mStatus.mUnk18 |= 0xC219;
-    mStatus.mUnk18 |= 0x1800000;
-    mStatus.mUnk18 |= 0x4;
-    mStatus.mUnk18 &= ~0x2000000;
+    mStatus.mImmuneCondition |= 0x1C0;
+    mStatus.mImmuneCondition |= 0x10000;
+    mStatus.mImmuneCondition |= 0xC219;
+    mStatus.mImmuneCondition |= 0x1800000;
+    mStatus.mImmuneCondition |= 0x4;
+    mStatus.mImmuneCondition &= ~0x2000000;
     mColliCapsule.ClearFlags(0x80000000);
     UpdateCollision();
     for (int i = 0; i < mPartsColli.size(); i++) {
@@ -176,7 +176,7 @@ void Em204BigMulue::LoopExecute() {
         }
         vfunc63();
     }
-    if (mStatus.mHP / mStatus.mUnkE8.mUnk84 <= 0.4f) {
+    if (mStatus.mHP / mStatus.mBaseParam.mMaxHP <= 0.4f) {
         mUnk14D4 = 1;
     } else {
         mUnk14D4 = 0;
@@ -246,7 +246,7 @@ int Em204BigMulue::vfunc65(AttackInfo& info) {
 }
 
 void Em204BigMulue::DamagedSub(AttackInfo& info) {
-    if ((mStatus.mUnk0C & 0x20) == 0x20) {
+    if ((mStatus.mCondition & 0x20) == 0x20) {
         SetActionMode(2);
         return;
     }
@@ -259,12 +259,12 @@ void Em204BigMulue::DamagedSub(AttackInfo& info) {
             SetActionMode(14);
         }
     } else if (mAction.mState == 2 || mAction.mState == 0) {
-        float rate = mStatus.mHP / mStatus.mUnkE8.mUnk84;
+        float rate = mStatus.mHP / mStatus.mBaseParam.mMaxHP;
         mUnk1550 += rate * rate;
         if (mUnk1550 > 5.0f) {
             mUnk14DC = 3;
             SetActionMode(14);
-        } else if (info.mSkill != 0 && (info.mSkill->mCondition.mUnk00 & 0x2000000) == 0x2000000) {
+        } else if (info.mSkill != 0 && (info.mSkill->mCondition.mFlags & 0x2000000) == 0x2000000) {
             mUnk14DC = 3;
             SetActionMode(14);
         }
@@ -438,7 +438,7 @@ void Em204BigMulue::SetActionMode(int mode) {
             }
             break;
         case 2:
-            if ((mStatus.mUnk0C & 0x20) == 0x20 && prevMode != 2) {
+            if ((mStatus.mCondition & 0x20) == 0x20 && prevMode != 2) {
                 SetDead();
             }
             mModel.mUnk34C = 1;

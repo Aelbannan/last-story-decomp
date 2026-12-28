@@ -38,7 +38,7 @@ public:
 
     static BattleResult* SetTask(atn::Task* parent);  // 0x800EFF68
 
-    void fn_800F0D14(int type);  // 0x800F0D14: starts to show the result of Inventory::mUnk601C and mTreasures
+    void fn_800F0D14(int type);  // 0x800F0D14: starts to show the result of Inventory::mMemberExps and mTreasures
     void fn_800F1378();          // 0x800F1378: hides it
     void fn_800F13B0();          // 0x800F13B0: clears mTreasures
 

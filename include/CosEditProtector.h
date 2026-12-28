@@ -55,7 +55,7 @@ public:
 
     // sizeof 0x8.
     struct Unk1BD4 {
-        int mUnk00;  // +0x00, index in Inventory::mUnkD940
+        int mUnk00;  // +0x00, index in Inventory::mDefaultColors
         int mUnk04;  // +0x04, type of the player
     };
 

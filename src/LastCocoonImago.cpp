@@ -217,7 +217,7 @@ inline void LastCocoonImago::ControlAction9() {
         BattleTask::instance_->Attack(0, 0, this, skill, mUnk590, 0.0f, 30, -1);
         if (mDebugDisp != 0) {
             atn::DrawHelper::instance_->DrawLineSphere(
-                mPosition, mStatus.mUnkE8.mUnk28 + skill->mEffect.mUnk2C, 0.0f, 0xFFFF0000);
+                mPosition, mStatus.mBaseParam.mRange + skill->mEffect.mRange, 0.0f, 0xFFFF0000);
         }
     }
 }
@@ -289,10 +289,10 @@ LastCocoonImago::LastCocoonImago(atn::Task* parent, const gs::NpcSetPoint* point
 bool LastCocoonImago::Query() {
     if (!IsLoading() && !mUnk14F0.IsLoading() && !mParamFile.IsLoading() && !mCamera.IsLoading() &&
         !mUnk196C.IsLoading()) {
-        mStatus.mUnk18 |= 0x1C0;
-        mStatus.mUnk18 |= 0x10000;
-        mStatus.mUnk18 |= 0xC219;
-        mStatus.mUnk18 |= 0x3800000;
+        mStatus.mImmuneCondition |= 0x1C0;
+        mStatus.mImmuneCondition |= 0x10000;
+        mStatus.mImmuneCondition |= 0xC219;
+        mStatus.mImmuneCondition |= 0x3800000;
         atn::MindowsFolder* folder = mMindows.CreateFolder("LastCocoonImago");
         folder->AddBool("DebugDisp", &mDebugDisp, 0, 0);
         if (mParamFile.GetBuffer() != 0 && GameTask::instance_ != 0) {
@@ -457,7 +457,7 @@ void LastCocoonImago::Damaged(AttackInfo& info, int a) {
     info.mUnk10 *= 0.0f;
     if (mActionMode == 14 || mActionMode == 12) {
         info.mUnk0C |= 0x80;
-    } else if (!mStatus.fn_80267B30() && (info.mSkill->mCondition.mUnk00 & 0x80000) != 0x80000) {
+    } else if (!mStatus.fn_80267B30() && (info.mSkill->mCondition.mFlags & 0x80000) != 0x80000) {
         info.mUnk0C |= 8;
     }
     if (info.mUnk40 == 1) {
@@ -475,12 +475,12 @@ void LastCocoonImago::DamagedSub(AttackInfo& info) {
         return;
     }
     if (mActionMode == 14) {
-        if ((mStatus.mUnk0C & 0x20) == 0x20) {
+        if ((mStatus.mCondition & 0x20) == 0x20) {
             fn_8045EB60();
         }
         return;
     }
-    if ((mStatus.mUnk0C & 0x20) == 0x20) {
+    if ((mStatus.mCondition & 0x20) == 0x20) {
         fn_8045EB60();
         return;
     }
@@ -497,7 +497,7 @@ void LastCocoonImago::DamagedSub(AttackInfo& info) {
             StartAction7(direction);
         }
     } else if (info.mUnk40 == 1) {
-        if (info.mSkill->mEffect.mUnk28 >= 3 && mActionMode != 7) {
+        if (info.mSkill->mEffect.mPower >= 3 && mActionMode != 7) {
             atn::Vector3 direction = info.mUnk28 * 5.0f;
             direction.y = 0.0f;
             if (mUnk18EC != 0) {
@@ -526,8 +526,8 @@ atn::Vector3 LastCocoonImago::GetTargetPosition(int a) const {
 
 bool LastCocoonImago::HasWeakPoint(wchar_t* name) const {
     if (BattleTask::instance_ != 0 && BattleTask::instance_->mUnk3E2E8 != &mUnk18FC && mParam != 0 &&
-        mParam->mUnkC4 > 0 && GameTask::instance_ != 0) {
-        const GameMessage* entry = GameTask::instance_->mUnk54F4.GetMessage(mParam->mUnkC4);
+        mParam->mWeakPointMessageId > 0 && GameTask::instance_ != 0) {
+        const GameMessage* entry = GameTask::instance_->mUnk54F4.GetMessage(mParam->mWeakPointMessageId);
         if (entry != 0) {
             wcscpy(name, entry->mText);
             return true;
@@ -969,7 +969,7 @@ void LastCocoonImago::fn_8045D3A4() {
     } else {
         atn::RenderConfig::instance_->mMotionBlur.mEnabled = 0;
     }
-    if (mModel.GetMotionFrame(0) >= 200.0f && (mStatus.mUnk0C & 0x20) != 0x20) {
+    if (mModel.GetMotionFrame(0) >= 200.0f && (mStatus.mCondition & 0x20) != 0x20) {
         GameTask::instance_->mCamera.fn_80392D2C(camera, 1.0f / 30.0f);
         StartAction14();
         mModel.SetMotion(0, 0x30, 0.0f, 1, 0, 0.025f, 1);

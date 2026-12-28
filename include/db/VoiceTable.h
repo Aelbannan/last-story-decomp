@@ -16,7 +16,7 @@ struct VoiceTable {
 
     int mId;                                           // +0x000, number in the name of the character
     atn::ptr_string_base<char, 0> mVoices[VOICE_NUM];  // +0x004
-    int mUnk15C[UNK_NUM];                              // +0x15C
+    int mMessageIds[UNK_NUM];                          // +0x15C
 };
 
 }  // namespace db

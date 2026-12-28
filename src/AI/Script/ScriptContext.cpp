@@ -19,7 +19,7 @@ void fn_800142CC(TeamAIManager::Team* team) { lbl_8087EE64 = team; }
 
 int fn_800142D4(const CharaTask* chara) {
     int time = 0;
-    if ((chara->mStatus.mUnk14 & 0x2000) == 0x2000) {
+    if ((chara->mStatus.mSkillFlags & 0x2000) == 0x2000) {
         time = Config::instance_->mUnk0A4;
     }
     if (0.0f < chara->mStatus.GetMotionSpeedRate() && chara->mStatus.GetMotionSpeedRate() < 1.0f) {
@@ -30,7 +30,7 @@ int fn_800142D4(const CharaTask* chara) {
 
 int fn_800143E8(const CharaTask* chara) {
     int time = 0;
-    if ((chara->mStatus.mUnk14 & 0x2000) == 0x2000) {
+    if ((chara->mStatus.mSkillFlags & 0x2000) == 0x2000) {
         time = Config::instance_->mUnk0A4;
     }
     if (0.0f < chara->mStatus.GetMotionSpeedRate() && chara->mStatus.GetMotionSpeedRate() < 1.0f) {

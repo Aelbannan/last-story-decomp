@@ -13,22 +13,22 @@ namespace db {
 struct Item : public SkillBase {
     Item();  // 0x8021154C
 
-    short mUnkBC;             // +0xBC, 1 by default; 0 and 8 are refused by 0x80211648
-    short mUnkBE;             // +0xBE, last column
-    signed char mUnkC0;       // +0xC0, index of "menu", "batt", "bowg", "inst", "scri", "trap"
-    signed char mUnkC1;       // +0xC1, index of "all", "elza"
-    signed char mUnkC2;       // +0xC2
-    signed char mUnkC3;       // +0xC3, 1 by default
-    int mUnkC4;               // +0xC4
-    int mUnkC8;               // +0xC8
-    atn::static_string<16, char> mUnkCC;  // +0xCC, cleared by the parser when it has one of two values
-    atn::static_string<16, char> mUnkDC;  // +0xDC, the same
-    wp::SP mUnkEC[2];         // +0xEC
-    atn::static_string<8, char> mUnk114;  // +0x114
-    int mUnk11C[4];           // +0x11C, number of an item, four pairs with mUnk12C
-    signed char mUnk12C[4];   // +0x12C
-    int mUnk130;              // +0x130
-    int mUnk134;              // +0x134
+    short mItemType;                             // +0xBC, 1 by default; 0 and 8 are refused by 0x80211648
+    short mIconNo;                               // +0xBE, last column
+    signed char mUseType;                        // +0xC0, index of "menu", "batt", "bowg", "inst", "scri", "trap"
+    signed char mUser;                           // +0xC1, index of "all", "elza"
+    signed char mRare;                           // +0xC2
+    signed char mDropNum;                        // +0xC3, 1 by default
+    int mSkillId;                                // +0xC4
+    int mPrice;                                  // +0xC8
+    atn::static_string<16, char> mDropMapFirst;  // +0xCC, cleared by the parser when it has one of two values
+    atn::static_string<16, char> mDropMapLast;   // +0xDC, the same
+    wp::SP mSPs[2];                              // +0xEC
+    atn::static_string<8, char> mUnk114;         // +0x114
+    int mMaterialIds[4];                         // +0x11C, number of an item, four pairs with mMaterialNums
+    signed char mMaterialNums[4];                // +0x12C
+    int mUpgradePrice;                           // +0x130
+    int mUpgradeId;                              // +0x134
 };
 
 Item* GetItem(int id);            // 0x80211480, 0 if there is none
@@ -43,7 +43,7 @@ struct EquipParam;
 void fn_80210ACC();                                 // reads item_param.csv and its texts
 void fn_80211244();                                 // reads the texts alone
 int fn_80211648(const db::Item* item);
-int fn_80211734(const db::Item* item);              // the id is 101 or mUnkBC is 0
+int fn_80211734(const db::Item* item);              // the id is 101 or mItemType is 0
 int fn_8021175C(const db::Item* item);              // the id is 101
 const wchar_t* fn_80211770(int id, int index);      // makes the name of an upgraded item; index -1: only for a moment
 int fn_80211940(const db::Item* item, int num);     // makes the record of an upgraded item, returns its id or 0

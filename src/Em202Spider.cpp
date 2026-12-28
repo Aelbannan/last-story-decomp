@@ -163,7 +163,7 @@ Em202Spider::Em202Spider(atn::Task* parent, const gs::NpcSetPoint* point)
       mUnk1538(0),
       mUnk153C(0.0f), mUnk1544(0), mUnk1548(0), mUnk154C(1), mUnk1598(1.0f, 1.0f, 1.0f, 1.0f) {
     mUnk12A5_40 = 1;
-    mStatus.mUnkE8.mUnk9C |= 0x10;
+    mStatus.mBaseParam.mFlags |= 0x10;
     mCtrlMode = 3;
     mNeedlePoint.clear();
     mOuterPoint.clear();
@@ -248,10 +248,10 @@ bool Em202Spider::Query() {
                 }
             } while (csv.NextLine());
         }
-        mStatus.mUnk18 |= 0x1C0;
-        mStatus.mUnk18 |= 0x10000;
-        mStatus.mUnk18 |= 0xC219;
-        mStatus.mUnk18 |= 0x3800000;
+        mStatus.mImmuneCondition |= 0x1C0;
+        mStatus.mImmuneCondition |= 0x10000;
+        mStatus.mImmuneCondition |= 0xC219;
+        mStatus.mImmuneCondition |= 0x3800000;
         mUnk14E0 = mUnk5B0;
         mUnk5B0 = 25.0f;
         if (mUnk1438 != 0) {
@@ -444,7 +444,7 @@ void Em202Spider::DamagedSub(AttackInfo& info) {
         ResetAction();
         StopEffects();
     }
-    if ((mStatus.mUnk0C & 0x20) == 0x20) {
+    if ((mStatus.mCondition & 0x20) == 0x20) {
         fn_802829DC();
         return;
     }
@@ -531,8 +531,8 @@ void Em202Spider::fn_8027EB14() {
         if (mUnk151C != 0) {
             rate *= 2.0f;
             if (mDashSkill != 0) {
-                SpecialEnemyBase::fn_805A507C(mPosition, GetFront(), 20, mDashSkill->mEffect.mUnk44,
-                                              mDashSkill->mEffect.mUnk3C);
+                SpecialEnemyBase::fn_805A507C(mPosition, GetFront(), 20, mDashSkill->mEffect.mRadius,
+                                              mDashSkill->mEffect.mAngle);
                 BattleTask::instance_->Attack(0, 0, this, mDashSkill, mUnk590, rotation.y - mRotation.y, 30, -1);
             }
         }

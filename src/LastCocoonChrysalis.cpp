@@ -24,8 +24,8 @@ typedef boost::tokenizer<boost::char_separator<char> > Tokenizer;
 LastCocoonChrysalis::LastCocoonChrysalis(atn::Task* parent, const gs::NpcSetPoint* point)
     : EnemyTask(parent, point->mCharaId), mUnk14B8(0), mUnk14BC(0), mUnk14C0(0), mUnk14C4(0), mDebugDisp(0) {
     mUnk12A5_40 = 1;
-    mStatus.mUnk18 |= 0x40;
-    mStatus.mUnk18 |= 0x1000000;
+    mStatus.mImmuneCondition |= 0x40;
+    mStatus.mImmuneCondition |= 0x1000000;
     Event::String path("database/chara/special/");
     Event::String name("db_last_cocoon.csv");
     Event::String text(point->mUserData);

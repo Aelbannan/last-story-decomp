@@ -4,10 +4,10 @@
 
 // One thing that a treasure box can hold. sizeof 0x0C.
 struct TreasureItem {
-    TreasureItem() : mItemId(0), mUnk04(0), mRate(0.0f) {}  // 0x8021E42C
+    TreasureItem() : mItemId(0), mNum(0), mRate(0.0f) {}    // 0x8021E42C
 
     int mItemId;  // +0x00
-    int mUnk04;   // +0x04
+    int mNum;     // +0x04
     float mRate;  // +0x08
 };
 

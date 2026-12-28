@@ -31,7 +31,7 @@ Em205Ogre::Em205Ogre(atn::Task* parent, const gs::NpcSetPoint* point)
     : SpecialEnemyBase(parent, point), mUnk14D8(0.0f, 0.0f, 0.0f), mAttackDistance(40.0f), mSkillId(1040),
       mSwingSkillId(1041), mSpitSkillId(1042), mWaitFrame(90), mHealCircle(0), mUnk14FC(0), mHealCircleMoveHpMin(0),
       mHealCircleMoveHpMax(100), mUnk150C(0) {
-    mStatus.mUnk18 &= ~0x40;
+    mStatus.mImmuneCondition &= ~0x40;
     // Both literals are followed by a second zero in the string pool (0x80746837, 0x80746863).
     char name[0x100];
     char path[0x100];
@@ -72,12 +72,12 @@ bool Em205Ogre::Query() {
         mUnk1438->FreezeTask();
     }
     vfunc61();
-    mStatus.mUnk18 |= 0x8;
-    mStatus.mUnk18 |= 0x200;
-    mStatus.mUnk18 |= 0x8000;
-    mStatus.mUnk18 |= 0x800000;
-    mStatus.mUnk18 |= 0x1000000;
-    mStatus.mUnk18 |= 0x2000000;
+    mStatus.mImmuneCondition |= 0x8;
+    mStatus.mImmuneCondition |= 0x200;
+    mStatus.mImmuneCondition |= 0x8000;
+    mStatus.mImmuneCondition |= 0x800000;
+    mStatus.mImmuneCondition |= 0x1000000;
+    mStatus.mImmuneCondition |= 0x2000000;
     return true;
 }
 
@@ -129,7 +129,7 @@ int Em205Ogre::vfunc65(AttackInfo& info) {
 }
 
 void Em205Ogre::DamagedSub(AttackInfo& info) {
-    if ((mStatus.mUnk0C & 0x20) == 0x20) {
+    if ((mStatus.mCondition & 0x20) == 0x20) {
         SetActionMode(2);
         return;
     }
@@ -218,7 +218,7 @@ void Em205Ogre::SetActionMode(int mode) {
             SetControlMode(2);
             break;
         case 2:
-            if ((mStatus.mUnk0C & 0x20) == 0x20 && prevMode != 2) {
+            if ((mStatus.mCondition & 0x20) == 0x20 && prevMode != 2) {
                 SetDead();
             }
             PlayMotion(46, 1.0f, 0.0f, 0, 1);
@@ -230,7 +230,7 @@ void Em205Ogre::SetActionMode(int mode) {
 
 // Remaining hit points in percent, at least 1 while there are any. Inlined, the name is descriptive.
 inline int Em205Ogre::GetHpPercent() const {
-    int percent = 100.0f * (mStatus.mUnkE8.mUnk84 > 0 ? mStatus.mHP / mStatus.mUnkE8.mUnk84 : 0.0f);
+    int percent = 100.0f * (mStatus.mBaseParam.mMaxHP > 0 ? mStatus.mHP / mStatus.mBaseParam.mMaxHP : 0.0f);
     if (percent <= 0 && mStatus.mHP > 0.0f) {
         percent = 1;
     }

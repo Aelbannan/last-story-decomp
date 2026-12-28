@@ -88,7 +88,7 @@ Em206EggMonster::Em206EggMonster(atn::Task* parent, int charaId)
       mUnk158C(0), mUnk1590(0), mUnk1594(0), mUnk15C8(0), mUnk15CC(-1), mUnk15F0(0), mUnk15F4(0), mUnk15F8(0),
       mUnk15FC(0), mUnk1700(0), mDebugDisp(0) {
     mUnk12A5_40 = 1;
-    mStatus.mUnkE8.mUnk9C |= 0x10;
+    mStatus.mBaseParam.mFlags |= 0x10;
     atn::Color ambient(0.0f, 0.0f, 0.0f, 1.0f);
     atn::Color diffuse(1.0f, 1.0f, 1.0f, 1.0f);
     atn::Color specular(1.0f, 1.0f, 1.0f, 1.0f);
@@ -133,11 +133,11 @@ bool Em206EggMonster::Query() {
         !mUnk16A4.IsLoading() && !mUnk16F4.IsLoading()) {
         atn::MindowsFolder* folder = mUnk170C.CreateFolder("em305");
         folder->AddBool("DebugDisp", &mDebugDisp, 0, 0);
-        mStatus.mUnk18 |= 0x1C0;
-        mStatus.mUnk18 |= 0x10000;
-        mStatus.mUnk18 |= 0xC218;
-        mStatus.mUnk18 |= 0x3800000;
-        mStatus.mUnk18 |= 0x401;
+        mStatus.mImmuneCondition |= 0x1C0;
+        mStatus.mImmuneCondition |= 0x10000;
+        mStatus.mImmuneCondition |= 0xC218;
+        mStatus.mImmuneCondition |= 0x3800000;
+        mStatus.mImmuneCondition |= 0x401;
         mUnkC10 &= ~0x2000;
         mUnk1600.SetFlags(3);
         mUnk1600.SetOwner(this);
@@ -396,7 +396,7 @@ void Em206EggMonster::Damaged(AttackInfo& info, int a) {
         if (GameTask::instance_->GetLocalFlag(0xFC) == 0 && mUnk15F4 == 0) {
             info.mUnk0C |= 0x200000;
             mUnk15F8++;
-            if (((float)mStatus.mHP / mStatus.mUnkE8.mUnk84 < 0.85f || mUnk15F8 >= 3) &&
+            if (((float)mStatus.mHP / mStatus.mBaseParam.mMaxHP < 0.85f || mUnk15F8 >= 3) &&
                 GameTask::instance_->mUnk5694 == 0) {
                 mUnk1590 = 0;
                 mUnk590 = BattleTask::instance_->GetHitId();
@@ -441,12 +441,12 @@ void Em206EggMonster::Damaged(AttackInfo& info, int a) {
 }
 
 void Em206EggMonster::DamagedSub(AttackInfo& info) {
-    if ((mStatus.mUnk0C & 0x20) == 0x20) {
+    if ((mStatus.mCondition & 0x20) == 0x20) {
         fn_802C4B70();
         return;
     }
     if (GameTask::instance_->GetLocalFlag(0xFC) == 0) {
-        float rate = (float)mStatus.mHP / mStatus.mUnkE8.mUnk84;
+        float rate = (float)mStatus.mHP / mStatus.mBaseParam.mMaxHP;
         if (rate < 0.5f && GameTask::instance_->mUnk5694 == 0) {
             mUnk1590 = 0;
             mUnk590 = BattleTask::instance_->GetHitId();
@@ -464,8 +464,8 @@ void Em206EggMonster::DamagedSub(AttackInfo& info) {
 }
 
 bool Em206EggMonster::HasWeakPoint(wchar_t* name) const {
-    if (GameTask::instance_->mUnk5694 == 0 && mParam != 0 && mParam->mUnkC4 > 0 && GameTask::instance_ != 0) {
-        const GameMessage* entry = GameTask::instance_->mUnk54F4.GetMessage(mParam->mUnkC4);
+    if (GameTask::instance_->mUnk5694 == 0 && mParam != 0 && mParam->mWeakPointMessageId > 0 && GameTask::instance_ != 0) {
+        const GameMessage* entry = GameTask::instance_->mUnk54F4.GetMessage(mParam->mWeakPointMessageId);
         if (entry != 0) {
             wcscpy(name, entry->mText);
             return true;
@@ -1065,7 +1065,7 @@ void Em206EggMonster::fn_802C653C() {
 }
 
 void Em206EggMonster::fn_802C6878(CharaTask* chara, atn::Vector3& position) {
-    if (chara != 0 && ((chara->mStatus.mUnk0C & 0x20) == 0x20 || chara->mAIData.mUnkC0 == 0)) {
+    if (chara != 0 && ((chara->mStatus.mCondition & 0x20) == 0x20 || chara->mAIData.mUnkC0 == 0)) {
         chara->mUnk12A6_80 = 0;
         chara->MeltTask();
         chara->Activate();
@@ -1164,7 +1164,7 @@ void Em206EggMonster::fn_802C6DF4() {
                     const db::Skill* skill = mUnk1700 != 0 ? db::GetSkill(0x583) : db::GetSkill(0x579);
                     BattleTask::instance_->fn_800FDB20(this, mUnk1524, 0, skill, 10000, mUnk14F4.GetTranslation(),
                                                        mUnk14DC, 0.0f, 30);
-                    if ((mUnk1524->mStatus.mUnk0C & 0x20) != 0x20) {
+                    if ((mUnk1524->mStatus.mCondition & 0x20) != 0x20) {
                         mUnk1524->StartDamageReaction(direction, 0x33);
                     }
                 }

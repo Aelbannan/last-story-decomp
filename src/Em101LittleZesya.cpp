@@ -182,7 +182,7 @@ Em101LittleZesya::Em101LittleZesya(atn::Task* parent, const gs::NpcSetPoint* poi
     } while (csv.NextLine());
     Event::String fileName(path + name);
     mUnk14B0.VFunc01(fileName.c_str());
-    mParam->mUnk9C |= 0x1000;
+    mParam->mFlags |= 0x1000;
     atn::MindowsFolder* folder = mUnk15C8.CreateFolder("Em101LittleZesya");
     folder->AddBool("DebugDisp", &mDebugDisp, 0, 0);
     folder->AddInt("WaitFrame", &mWaitFrame, 0, 1000000, 1, 0, 0);
@@ -198,10 +198,10 @@ Em101LittleZesya::~Em101LittleZesya() {}
 bool Em101LittleZesya::Query() {
     if (!IsLoading() && (mUnk1438 == 0 || mUnk1438->IsQueriedTask()) && !mUnk156C.IsLoading() &&
         !mUnk1578.IsLoading() && !mUnk1584.IsLoading() && !mUnk14B0.IsLoading()) {
-        mStatus.mUnk18 |= 0x1C0;
-        mStatus.mUnk18 |= 0x10000;
-        mStatus.mUnk18 |= 0xC21D;
-        mStatus.mUnk18 |= 0x3800000;
+        mStatus.mImmuneCondition |= 0x1C0;
+        mStatus.mImmuneCondition |= 0x10000;
+        mStatus.mImmuneCondition |= 0xC21D;
+        mStatus.mImmuneCondition |= 0x3800000;
         mActionMode = 0;
         SetControlMode(3);
         fn_8025CFF4();
@@ -346,7 +346,7 @@ void Em101LittleZesya::fn_8025D90C() {
     if (mNormalAttack == 0) {
         return;
     }
-    float range = mNormalAttack->mEffect.mUnk2C + mStatus.mUnkE8.mUnk28;
+    float range = mNormalAttack->mEffect.mRange + mStatus.mBaseParam.mRange;
     mUnk1538 = mStatus.fn_80316F74() ? 150 : 50;
     mUnk153C = mStatus.fn_80316F74() ? 240 : 80;
     if (mUnk1530->IsUnk16AC() == false) {
@@ -425,8 +425,8 @@ void Em101LittleZesya::fn_8025E834() {
 }
 
 void Em101LittleZesya::fn_8025E930() {
-    mStatus.mUnkE8.mUnk8C += mRecoverRate;
-    if ((float)mStatus.mHP / mStatus.mUnkE8.mUnk84 >= 0.99f) {
+    mStatus.mBaseParam.mHPRecovery += mRecoverRate;
+    if ((float)mStatus.mHP / mStatus.mBaseParam.mMaxHP >= 0.99f) {
         EndAction();
     }
 }
@@ -473,7 +473,7 @@ void Em101LittleZesya::fn_8025EAE4() {
         param.mUnk18 = 10.0f;
         param.mUnk04 = 0.3f;
         param.mUnk0C = 2.5f;
-        param.mUnk14 = mLightSword->mEffect.mUnk48;
+        param.mUnk14 = mLightSword->mEffect.mDuration;
         param.mUnk10 = (float)M_PI / 6.0f;
         BattleTask::instance_->Throw(this, mLightSword, position, direction, &param, 0x24, 30, 0.0f, 1.0f);
         no++;
@@ -538,7 +538,7 @@ void Em101LittleZesya::Damaged(AttackInfo& info, int a) {
             info.mUnk64.mKind = 3;
             info.mUnk90 = 0;
             info.mUnk84 = 2;
-            info.mUnk88 = info.mSkill->mUnkC4;
+            info.mUnk88 = info.mSkill->mHitEffectType;
             info.mUnk64.mAmount = 0;
             return;
         case 11:
@@ -563,7 +563,7 @@ void Em101LittleZesya::DamagedSub(AttackInfo& info) {
             mUnk14F4 = 0;
         }
     }
-    float hpRate = mStatus.mHP / mStatus.mUnkE8.mUnk84;
+    float hpRate = mStatus.mHP / mStatus.mBaseParam.mMaxHP;
     if (hpRate < 0.5f) {
         if (info.mAttacker != 0 && info.mAttacker->mType == 0 && GameTask::instance_->GetLocalFlag(107) == 0) {
             GameTask::instance_->SetLocalFlag(107, 1);
@@ -578,9 +578,9 @@ void Em101LittleZesya::DamagedSub(AttackInfo& info) {
         }
     }
     if (hpRate < 0.2f) {
-        mStatus.mHP = 0.2f * mStatus.mUnkE8.mUnk84;
+        mStatus.mHP = 0.2f * mStatus.mBaseParam.mMaxHP;
     }
-    if ((mStatus.mUnk0C & 0x20) == 0x20) {
+    if ((mStatus.mCondition & 0x20) == 0x20) {
         mStatus.ClearCondition(0x20);
         StartDamageReaction(info.mUnk28 * 2.0f, -1);
     }

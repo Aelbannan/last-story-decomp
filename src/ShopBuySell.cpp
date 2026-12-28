@@ -449,7 +449,7 @@ void ShopBuySell::fn_80586220() {
             } else {
                 const ArmsParam* weapon = db::GetWeaponByItemId(shopItem->mItemId);
                 if (weapon != 0) {
-                    mUnkAC[i]->SetVariableString("itemName", lbl_8087F1E4->GetText(weapon->mUnkB8 + 235));
+                    mUnkAC[i]->SetVariableString("itemName", lbl_8087F1E4->GetText(weapon->mKind + 235));
                 } else {
                     mUnkAC[i]->SetVariableString("itemName", L"WEAPON");
                 }
@@ -473,7 +473,7 @@ void ShopBuySell::fn_80586220() {
 
 void ShopBuySell::fn_80586624(int itemId) {
     const db::Item* item = db::GetItem(itemId);
-    if (item != 0 && (item->mUnkBC == 2 || item->mUnkBC == 3 || item->mUnkBC == 6)) {
+    if (item != 0 && (item->mItemType == 2 || item->mItemType == 3 || item->mItemType == 6)) {
         mUnk25B6C->MeltTask();
         int row = 0;
         fn_805866F8(itemId, 0, row++);
@@ -502,9 +502,9 @@ void ShopBuySell::fn_805866F8(int itemId, int playerType, int row) {
     list->SetVRect("basePos", rect);
     list->GetVars().SetVariableString("name", chara->mShortName);
 
-    if (chara->mUnk2C > 0) {
-        int col = (chara->mUnk2C - 1) % 4;
-        int rowIdx = (chara->mUnk2C - 1) / 4;
+    if (chara->mFaceNo > 0) {
+        int col = (chara->mFaceNo - 1) % 4;
+        int rowIdx = (chara->mFaceNo - 1) / 4;
         atn::Vector4 uv(0.25f * col, 0.5f * rowIdx, 0.25f * (col + 1), 0.5f * (rowIdx + 1));
         list->SetVariableUv("uv0001", uv);
         list->SetVariableUv("mask_uv0001", uv);
@@ -527,8 +527,8 @@ void ShopBuySell::fn_805866F8(int itemId, int playerType, int row) {
             list->GetVars().SetVariableFloat("cantEquip", 1.0f);
         }
         if (current != 0 && target != 0) {
-            diff[0] = (int)target->mUnk00 - (int)current->mUnk00;
-            diff[1] = (int)target->mUnk04 - (int)current->mUnk04;
+            diff[0] = (int)target->mAtk - (int)current->mAtk;
+            diff[1] = (int)target->mMAtk - (int)current->mMAtk;
             diff[2] = 0;
         }
         for (int i = 0; i < PARAM_MAX; i++) {
@@ -551,8 +551,8 @@ void ShopBuySell::fn_805866F8(int itemId, int playerType, int row) {
                 const EquipParam* dress = db::GetEquipParam(0, number);
                 const EquipParam* baseArmor = db::GetEquipParam(0, number % 1000);
                 if (dress != 0 && baseArmor != 0) {
-                    bonusDef = dress->mUnk08 - baseArmor->mUnk08;
-                    bonusMdef = dress->mUnk0C - baseArmor->mUnk0C;
+                    bonusDef = dress->mDef - baseArmor->mDef;
+                    bonusMdef = dress->mMDef - baseArmor->mMDef;
                 }
                 if (category == 0) {
                     bonusDef *= -0.5f;
@@ -564,8 +564,8 @@ void ShopBuySell::fn_805866F8(int itemId, int playerType, int row) {
             }
         }
         if (current != 0 && target != 0) {
-            diff[0] = (int)target->mUnk08 - (int)(current->mUnk08 + bonusDef);
-            diff[1] = (int)target->mUnk0C - (int)(current->mUnk0C + bonusMdef);
+            diff[0] = (int)target->mDef - (int)(current->mDef + bonusDef);
+            diff[1] = (int)target->mMDef - (int)(current->mMDef + bonusMdef);
             diff[2] = 0;
         }
         for (int i = 0; i < PARAM_MAX; i++) {

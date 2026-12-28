@@ -135,7 +135,7 @@ ControlGmkTrapBat::ControlGmkTrapBat(CharaTask* owner, float damage) : ControlBa
 }
 
 int ControlGmkTrapBat::VFunc01() {
-    mOwner->mStatus.mUnkE8.mUnk8C -= mUnk08;
+    mOwner->mStatus.mBaseParam.mHPRecovery -= mUnk08;
     if (mOwner->mStatus.mHP <= 2.0f) {
         mOwner->SetDead();
         return 1;
@@ -144,7 +144,7 @@ int ControlGmkTrapBat::VFunc01() {
 }
 
 boost::function<void()> ControlGmkTrapBat::VFunc02() const {
-    if ((mOwner->mStatus.mUnk0C & 0x20) == 0x20) {
+    if ((mOwner->mStatus.mCondition & 0x20) == 0x20) {
         atn::Vector3 direction(0.0f, 0.0f, -0.01f);
         atn::Matrix3x4 matrix = atn::RotMatrix('y', mOwner->mRotation.y);
         direction.Transform(matrix);

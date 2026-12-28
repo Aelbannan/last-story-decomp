@@ -788,7 +788,7 @@ public:
                             push.z * MIN(1.0f, (1.0f - 0.8f) * step));
     }
     bool IsUnkA() const { return !IsFreezeTask() && !IsDeletedTask(); }
-    bool IsUnkI() const { return (mStatus.mUnk0C & 0x20) == 0x20; }  // condition 5
+    bool IsUnkI() const { return (mStatus.mCondition & 0x20) == 0x20; }  // condition 5
     bool IsUnkB() const { return IsUnkA() && !IsUnkI(); }
     int IsUnkQ() const { return IsFreezeTask() || IsDeletedTask(); }  // inlined in 0x8056B3D8
     bool IsUnkJ() const { return (mUnk54C & 0x2000) == 0x2000; }  // set when the HP is used up (0x803112F8)
@@ -814,7 +814,7 @@ public:
     bool IsUnkD() const { return IsUnkB() && !IsUnkC(); }  // 0x8013C480 where it is not inlined
     // The same check through IsUnkQ, inlined in 0x8041BAC0, 0x80417F40, 0x805AE5EC and 0x80258CE4: the code differs from IsUnkD.
     // The name is descriptive.
-    bool IsAlive() const { return !IsUnkQ() && (mStatus.mUnk0C & 0x20) != 0x20 && !IsUnkC(); }
+    bool IsAlive() const { return !IsUnkQ() && (mStatus.mCondition & 0x20) != 0x20 && !IsUnkC(); }
 
     // The same check as IsUnkD, but both task flags are tested directly. Inlined twice in 0x80548E74; the names are
     // descriptive.

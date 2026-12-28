@@ -7,7 +7,7 @@
 namespace db {
 
 // Record of map_id_table_xx.u16, map_motion_table.csv and map_chara_list.csv, sizeof 0xCC.
-// Constructor 0x802174E8, parsers 0x80216CD0 and 0x802174F4.
+// Constructor 0x802174E8, parsers 0x80216CD0 and 0x802174F4. The names of the members are descriptive.
 struct MapIDTable {
     MapIDTable() : mCharaFlags(0) {}
 
@@ -17,27 +17,28 @@ struct MapIDTable {
     int mMapNo;                // +0x48, first number of mFileName
     int mSubNo;                // +0x4C, second number of mFileName
     int mUnk50;                // +0x50
-    int mUnk54;                // +0x54
-    int mUnk58;                // +0x58
-    char* mUnk5C;              // +0x5C
-    char* mUnk60;              // +0x60
-    float mUnk64;              // +0x64
-    char* mUnk68;              // +0x68
+    int mMemberMax;                // +0x54
+    int mReflectScale;                // +0x58
+    char* mCameraFile;              // +0x5C
+    char* mAmbientCameraFile;              // +0x60
+    float mAmbientCameraRate;              // +0x64
+    char* mSoundBank;              // +0x68
     char* mEfpName;            // +0x6C, ColliAttrManager loads it
-    char* mUnk70;              // +0x70
+    char* mTextureName;              // +0x70
     int mAttrIds[16];          // +0x74, for ColliAttrManager::LoadAttr
     unsigned int mCharaFlags;  // +0xB4, one bit for each of the 32 columns of map_motion_table.csv
-    int* mUnkB8;               // +0xB8, numbers from map_chara_list.csv, ended by -1; 0 if there is no line
-    int mUnkBC;                // +0xBC
-    int mUnkC0;                // +0xC0
-    float mUnkC4;              // +0xC4
+    int* mCharaIds;               // +0xB8, numbers from map_chara_list.csv, ended by -1; 0 if there is no line
+    int mLevelAdd;                // +0xBC
+    int mLevelBase;                // +0xC0
+    float mLevelRate;              // +0xC4
     int mUnkC8;                // +0xC8
 };
 
-// Record of chapter_list.csv, sizeof 0x64. Constructor 0x802085B4, parser 0x80208144.
+// Record of chapter_list.csv, sizeof 0x64. Constructor 0x802085B4, parser 0x80208144. The names of the members are
+// descriptive.
 struct ChapterTable {
     ChapterTable()
-        : mChapter(0), mMapType(-1), mMapNo(0), mSubNo(0), mUnk54(0), mUnk58(0), mPrev(0), mNext(0) {}
+        : mChapter(0), mMapType(-1), mMapNo(0), mSubNo(0), mLevel(0), mAddLevel(0), mPrev(0), mNext(0) {}
 
     int mUnk00;           // +0x00, first column
     int mChapter;         // +0x04, second column, ascending
@@ -45,8 +46,8 @@ struct ChapterTable {
     int mMapNo;           // +0x0C
     int mSubNo;           // +0x10
     char mName[0x40];     // +0x14, "debug" in the first record
-    int mUnk54;           // +0x54
-    int mUnk58;           // +0x58
+    int mLevel;           // +0x54
+    int mAddLevel;        // +0x58
     ChapterTable* mPrev;  // +0x5C
     ChapterTable* mNext;  // +0x60
 };

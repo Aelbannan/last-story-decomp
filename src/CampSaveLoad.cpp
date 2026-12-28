@@ -223,9 +223,9 @@ bool CampSaveLoad::Query() {
                 const GameSaveDataHeader& header = GetHeader(i);
                 if (header.IsEnable()) {
                     const db::MapIDTable* map = db::GetMapIdTableFromId(header.mMapNo.mType, header.mMapNo.mId, header.mMapNo.mSubId);
-                    if (map != 0 && strcmp(map->mUnk70, "\0") != 0) {
+                    if (map != 0 && strcmp(map->mTextureName, "\0") != 0) {
                         std::string name = "data/texture/";
-                        name += map->mUnk70;
+                        name += map->mTextureName;
                         name += ".texture";
                         mUnk17C[i].LoadRequest(name.c_str());
                     }
@@ -934,9 +934,9 @@ void CampSaveLoad::fn_8011B018(int slot, const GameSaveDataHeader& header) {
         atn::swprintf(text, L"%d:%02d:%02d", minutes / 60, minutes % 60, seconds % 60);
         task->SetVariableString("dayStr", text);
         const db::MapIDTable* map = db::GetMapIdTableFromId(header.mMapNo.mType, header.mMapNo.mId, header.mMapNo.mSubId);
-        if (map != 0 && strcmp(map->mUnk70, "\0") != 0) {
+        if (map != 0 && strcmp(map->mTextureName, "\0") != 0) {
             std::string name = "data/texture/";
-            name += map->mUnk70;
+            name += map->mTextureName;
             name += ".texture";
             task->fn_801F4D80("thumbnail", name.c_str());
         }

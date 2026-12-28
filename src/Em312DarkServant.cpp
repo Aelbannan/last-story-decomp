@@ -78,15 +78,15 @@ bool Em312DarkServant::Query() {
     }
     unsigned int size = mUnk14B4.GetSize();
     fn_8030DEB0(mUnk14B4.GetBuffer(), size);
-    mStatus.mUnk18 |= 0x100;
-    mStatus.mUnk18 |= 0x10000;
-    mStatus.mUnk18 |= 0x8;
-    mStatus.mUnk18 |= 0x10;
-    mStatus.mUnk18 |= 0x200;
-    mStatus.mUnk18 |= 0x4000;
-    mStatus.mUnk18 |= 0x8000;
-    mStatus.mUnk18 |= 0x800000;
-    mStatus.mUnk18 |= 0x2000000;
+    mStatus.mImmuneCondition |= 0x100;
+    mStatus.mImmuneCondition |= 0x10000;
+    mStatus.mImmuneCondition |= 0x8;
+    mStatus.mImmuneCondition |= 0x10;
+    mStatus.mImmuneCondition |= 0x200;
+    mStatus.mImmuneCondition |= 0x4000;
+    mStatus.mImmuneCondition |= 0x8000;
+    mStatus.mImmuneCondition |= 0x800000;
+    mStatus.mImmuneCondition |= 0x2000000;
     if (mUnk1438 != 0) {
         mUnk1438->SetTaskPause(0);
         mUnk1438->FreezeTask();
@@ -177,14 +177,14 @@ int Em312DarkServant::vfunc65(AttackInfo& info) {
 }
 
 void Em312DarkServant::DamagedSub(AttackInfo& info) {
-    if ((mStatus.mUnk0C & 0x20) == 0x20) {
+    if ((mStatus.mCondition & 0x20) == 0x20) {
         SetActionMode(2);
         return;
     }
     if (info.mUnk44 != 1) {
         mUnk14E0++;
     }
-    if ((mStatus.mUnk0C & 0x4000) == 0x4000) {
+    if ((mStatus.mCondition & 0x4000) == 0x4000) {
         mUnk14E0 = mDamageCountMax;
     }
     if (fn_8030E490()) {
@@ -201,7 +201,7 @@ void Em312DarkServant::fn_8030E4AC() {
     if (mActionMode != 13) {
         SetActionMode(13);
         fn_80310084();
-        if ((mStatus.mUnk0C & 0x4000) != 0x4000) {
+        if ((mStatus.mCondition & 0x4000) != 0x4000) {
             mStatus.SetCondition(0x4000, 0);
         }
     }
@@ -209,7 +209,7 @@ void Em312DarkServant::fn_8030E4AC() {
 
 void Em312DarkServant::fn_8030E530() {
     mUnk14E0 = 0;
-    if ((mStatus.mUnk0C & 0x4000) == 0x4000) {
+    if ((mStatus.mCondition & 0x4000) == 0x4000) {
         mStatus.SetConditionChange(0x4000, 0, 1, 0, 0, 0, 1);
     }
     if (mUnk14D8 != 0 && IsUnkJ()) {
@@ -282,7 +282,7 @@ void Em312DarkServant::SetActionMode(int mode) {
             }
             break;
         case 2:
-            if ((mStatus.mUnk0C & 0x20) == 0x20 && prevMode != 2) {
+            if ((mStatus.mCondition & 0x20) == 0x20 && prevMode != 2) {
                 SetDead();
             }
             mAction.mUnk10_40 = 0;
@@ -318,7 +318,7 @@ void Em312DarkServant::vfunc63() {
         if (mActionMode != 9 && mUnk14D8 == 0 && mUnk14D4 != 0) {
             mAIData.mPrevTarget = mAIData.mTarget = mUnk14D4->mAIData.mTarget;
         }
-        if (mUnk14D4 != 0 && (mUnk14D4->mStatus.mUnk0C & 0x20) == 0x20) {
+        if (mUnk14D4 != 0 && (mUnk14D4->mStatus.mCondition & 0x20) == 0x20) {
             SetActionMode(2);
         }
     }
@@ -335,8 +335,8 @@ void Em312DarkServant::vfunc63() {
                 if (mUnk14E0 >= mDamageCountMax) {
                     SetActionMode(13);
                 } else if (mUnk14D4 != 0 &&
-                           (mUnk14D4->mStatus.mUnkE8.mUnk84 > 0
-                                ? mUnk14D4->mStatus.mHP / mUnk14D4->mStatus.mUnkE8.mUnk84
+                           (mUnk14D4->mStatus.mBaseParam.mMaxHP > 0
+                                ? mUnk14D4->mStatus.mHP / mUnk14D4->mStatus.mBaseParam.mMaxHP
                                 : 0.0f) < 0.5f) {
                     SetActionMode(7);
                 } else {
@@ -352,7 +352,7 @@ void Em312DarkServant::vfunc63() {
             }
             atn::Vector3 difference = mAIData.mTarget->mPosition - mPosition;
             if (mAction.mUnk10_80 || mAction.mState == 0 || difference.GetSquareLength() < mAttackLength * mAttackLength) {
-                if (mUnk156C <= 0 && (mStatus.mUnk0C & 4) != 4) {
+                if (mUnk156C <= 0 && (mStatus.mCondition & 4) != 4) {
                     SetActionMode(12);
                 } else if (mUnk14DC >= mAttackCountMax && mUnk14D8 != 0) {
                     SetActionMode(11);
@@ -372,7 +372,7 @@ void Em312DarkServant::vfunc63() {
             }
             atn::Vector3 difference = mAIData.mTarget->mPosition - mPosition;
             if (mAction.mUnk10_80 || difference.GetSquareLength() < mAttackLength * mAttackLength) {
-                if (mUnk156C <= 0 && (mStatus.mUnk0C & 4) != 4) {
+                if (mUnk156C <= 0 && (mStatus.mCondition & 4) != 4) {
                     SetActionMode(12);
                 } else if (mUnk14DC >= mAttackCountMax && mUnk14D8 != 0) {
                     SetActionMode(11);
@@ -382,8 +382,8 @@ void Em312DarkServant::vfunc63() {
                     SetActionMode(9);
                 }
             } else if (mUnk14D4 != 0 &&
-                       (mUnk14D4->mStatus.mUnkE8.mUnk84 > 0
-                            ? mUnk14D4->mStatus.mHP / mUnk14D4->mStatus.mUnkE8.mUnk84
+                       (mUnk14D4->mStatus.mBaseParam.mMaxHP > 0
+                            ? mUnk14D4->mStatus.mHP / mUnk14D4->mStatus.mBaseParam.mMaxHP
                             : 0.0f) < 0.5f) {
                 atn::Vector3 toMaster = mUnk14D4->mPosition - mPosition;
                 if (toMaster.GetSquareLength() > mMoveRadius * mMoveRadius) {

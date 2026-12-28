@@ -84,7 +84,7 @@ int ControlCdnStone::VFunc01() {
     }
     if (mOwner->mType != 2 || (mOwner->mUnk54C & 0x2000) != 0x2000) {
         mOwner->fn_8013CB68(0.0f, mOwner->mRotation, 1.0f, 0);
-        if ((mOwner->mStatus.mUnk0C & 0x20) == 0x20) {
+        if ((mOwner->mStatus.mCondition & 0x20) == 0x20) {
             return 1;
         }
     }
@@ -98,7 +98,7 @@ int ControlCdnStone::VFunc01() {
 }
 
 boost::function<void()> ControlCdnStone::VFunc02() const {
-    if (mOwner != 0 && (mOwner->mStatus.mUnk0C & 0x20) == 0x20) {
+    if (mOwner != 0 && (mOwner->mStatus.mCondition & 0x20) == 0x20) {
         mOwner->SetDead();
         atn::Vector3 direction(0.0f, 0.0f, -0.01f);
         atn::Matrix3x4 matrix = atn::RotMatrix('y', mOwner->mRotation.y);
@@ -204,11 +204,11 @@ ControlCdnBetray::ControlCdnBetray(CharaTask* owner, int a, int b) : ControlBase
 int ControlCdnBetray::VFunc01() {
     atn::Model& model = mOwner->mModel;
     if (mUnk0C != 0) {
-        if ((mOwner->mStatus.mUnk0C & 0x10000) != 0x10000) {
+        if ((mOwner->mStatus.mCondition & 0x10000) != 0x10000) {
             return 1;
         }
     } else {
-        if ((mOwner->mStatus.mUnk0C & 0x100) != 0x100) {
+        if ((mOwner->mStatus.mCondition & 0x100) != 0x100) {
             BattleTask::instance_->fn_80107850(&model);
             return 1;
         }
@@ -382,7 +382,7 @@ int ControlCdnPiyo::VFunc01() {
         break;
     case 1:
         mOwner->mUnk6B8 = atn::Vector3(0.0f, 0.0f, 0.0f);
-        if (mUnk0C < 0.0f || (mOwner->mStatus.mUnk0C & 0x4000) != 0x4000) {
+        if (mUnk0C < 0.0f || (mOwner->mStatus.mCondition & 0x4000) != 0x4000) {
             result = 1;
         }
         break;

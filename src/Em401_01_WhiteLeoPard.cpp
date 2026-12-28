@@ -64,7 +64,7 @@ Em401_01_WhiteLeoPard::Em401_01_WhiteLeoPard(atn::Task* parent, const gs::NpcSet
       mInterval(50),
       mAttackTime(1000) {
     mUnk12A5_40 = 1;
-    mStatus.mUnkE8.mUnk9C |= 0x10;
+    mStatus.mBaseParam.mFlags |= 0x10;
     mUnk14F4 = 0.0f;
     mUnk14F8 = 0.0f;
     mUnk14FC = 30.0f;
@@ -94,10 +94,10 @@ bool Em401_01_WhiteLeoPard::Query() {
         result = false;
     }
     if (result) {
-        mStatus.mUnk18 |= 0x140;
-        mStatus.mUnk18 |= 0x10000;
-        mStatus.mUnk18 |= 0xC219;
-        mStatus.mUnk18 |= 0x3800000;
+        mStatus.mImmuneCondition |= 0x140;
+        mStatus.mImmuneCondition |= 0x10000;
+        mStatus.mImmuneCondition |= 0xC219;
+        mStatus.mImmuneCondition |= 0x3800000;
         if (mUnk1438 != 0) {
             mUnk1438->SetTaskPause(0);
             mUnk1438->FreezeTask();
@@ -461,7 +461,7 @@ void Em401_01_WhiteLeoPard::fn_803209E0(float speed, const atn::Vector3& directi
     if (mUnk570 > 1.0f) {
         move *= 2.0f;
     }
-    if (!((mStatus.mUnkE8.mUnk9C & 1) == 1)) {
+    if (!((mStatus.mBaseParam.mFlags & 1) == 1)) {
         mUnk574.y += step * (-98.1f / (Config::instance_->mUnk030 * Config::instance_->mUnk030));
     }
     move += mUnk6B8;

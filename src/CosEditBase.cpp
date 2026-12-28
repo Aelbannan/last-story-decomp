@@ -567,14 +567,14 @@ void CosEditBase::fn_801CEA98(int playerType, CharaTask* chara, int category, in
     if (arg6 != 0) {
         if (mUnk210 < 0 && mUnk214 >= 0) {
             Inventory* inventory = Inventory::instance_;
-            Inventory::UnkD380& colors = inventory->mUnkD380[playerType];
+            Inventory::UnkD380& colors = inventory->mColors[playerType];
             if (mUnk218 != 0) {
-                colors = inventory->mUnkD940[mUnk214];
+                colors = inventory->mDefaultColors[mUnk214];
             } else {
-                colors = inventory->mUnkD540[mUnk214];
+                colors = inventory->mSavedColors[mUnk214];
             }
         } else {
-            Inventory::instance_->mUnkD380[playerType].mUnk00[mUnk210] = mUnk21C;
+            Inventory::instance_->mColors[playerType].mColorNos[mUnk210] = mUnk21C;
         }
     }
     Inventory::instance_->mStatus[playerType].fn_80134774(category, hide);

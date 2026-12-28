@@ -25,7 +25,7 @@ Em316LastLaser::Em316LastLaser(atn::Task* parent, const gs::NpcSetPoint* point)
       mUnk14D4(0.0f, 0.0f, 0.0f), mUnk14E0(0.0f, 0.0f, 0.0f), mAppearMoveRate(0.25f), mUnk1500(0.0f, 0.0f, 0.0f),
       mUnk150C(0.0f, 0.0f, 0.0f), mUnk1518(0.0f, 0.0f, 0.0f), mUnk1530(90), mDebugDisp(1), mDebugLog(0), mUnk15C8(4),
       mUnk15CC(8) {
-    GetStatus()->mUnkE8.SetParamFlag(0x10);
+    GetStatus()->mBaseParam.SetParamFlag(0x10);
     Event::String path("database/chara/special/");
     Event::String name("db_em601_00_00.csv");
     typedef boost::tokenizer<boost::char_separator<char> > Tokenizer;
@@ -68,13 +68,13 @@ bool Em316LastLaser::Query() {
                 }
             } while (csv.NextLine());
         }
-        mStatus.mUnk18 |= 0x1C0;
-        mStatus.mUnkE8.mUnk9C |= 0x2;
+        mStatus.mImmuneCondition |= 0x1C0;
+        mStatus.mBaseParam.mFlags |= 0x2;
         mUnk54C |= 0x200;
-        mStatus.mUnkE8.mUnk9C |= 0x28;
-        mStatus.mUnk18 |= 0x10000;
-        mStatus.mUnk18 |= 0xC21D;
-        mStatus.mUnk18 |= 0x3880000;
+        mStatus.mBaseParam.mFlags |= 0x28;
+        mStatus.mImmuneCondition |= 0x10000;
+        mStatus.mImmuneCondition |= 0xC21D;
+        mStatus.mImmuneCondition |= 0x3880000;
         mLaserTrace.mLineEffect = &mUnk1574;
         mLaserTrace.mEndEffect = &mUnk1580;
         mUnk14C8 = mPosition;
@@ -300,7 +300,7 @@ void Em316LastLaser::fn_8031CA30() {
                     atn::Vector3 rotation = atn::GetRotationFromDirection(-direction);
                     BattleTask::instance_->fn_800FDB20(this, chara, 0, skill, mUnk590, entry.mPosition, mUnk1500, 0.1f,
                                                        15);
-                    BattleTask::instance_->fn_80101434(entry.mPosition, rotation, skill->mUnkC4, 0);
+                    BattleTask::instance_->fn_80101434(entry.mPosition, rotation, skill->mHitEffectType, 0);
                     atn::SE::Play("SE_BTCOM_006", entry.mPosition, 1.0f, 0, -1);
                 }
             }

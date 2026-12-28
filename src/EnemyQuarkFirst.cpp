@@ -131,10 +131,10 @@ bool EnemyQuarkFirst::Query() {
         return false;
     }
     fn_80334FDC(mUnk14B4.GetBuffer(), mUnk14B4.GetSize());
-    mStatus.mUnk18 |= 0x140;
-    mStatus.mUnk18 |= 0x10000;
-    mStatus.mUnk18 |= 0x209;
-    mStatus.mUnk18 |= 0x3800000;
+    mStatus.mImmuneCondition |= 0x140;
+    mStatus.mImmuneCondition |= 0x10000;
+    mStatus.mImmuneCondition |= 0x209;
+    mStatus.mImmuneCondition |= 0x3800000;
     if (mUnk1438 != 0) {
         mUnk1438->SetTaskPause(0);
         mUnk1438->FreezeTask();
@@ -144,9 +144,9 @@ bool EnemyQuarkFirst::Query() {
     mStatus.LearnSkill(3);
     int skillId = mJumpAttack->mId;
     SkillPack skill;
-    skill.mUnk00[0] = skillId;
-    mStatus.mUnk2CC[3] = skill;
-    mStatus.mUnk2FC = 2.0f;
+    skill.mSkillIds[0] = skillId;
+    mStatus.mSkillPacks[3] = skill;
+    mStatus.mTensionRate = 2.0f;
     return true;
 }
 
@@ -193,7 +193,7 @@ void EnemyQuarkFirst::fn_80334FDC(const char* text, unsigned int size) {
 }
 
 void EnemyQuarkFirst::LoopExecute() {
-    float hpRate = mStatus.mHP / mStatus.mUnkE8.mUnk84;
+    float hpRate = mStatus.mHP / mStatus.mBaseParam.mMaxHP;
     if (hpRate <= 0.4f) {
         mPhase = 2;
     } else if (hpRate <= 0.6f) {
@@ -203,9 +203,9 @@ void EnemyQuarkFirst::LoopExecute() {
     }
     SetBaseMotion(0, 326);
     SetBaseMotion(1, 327);
-    mStatus.mUnk2FC = 2.0f;
+    mStatus.mTensionRate = 2.0f;
     if (mManamia != 0) {
-        mManamia->mStatus.mUnk2FC = 1.5f;
+        mManamia->mStatus.mTensionRate = 1.5f;
     }
     if (mAIData.mTarget == 0) {
         mAIData.mTarget = PlayerManager::instance_->GetCharaTop();
@@ -257,12 +257,12 @@ void EnemyQuarkFirst::LoopExecute() {
 }
 
 int EnemyQuarkFirst::vfunc65(AttackInfo& info) {
-    if (mActionMode == 2 || mActionMode == 10 || (mStatus.mUnk0C & 0x20) == 0x20) {
+    if (mActionMode == 2 || mActionMode == 10 || (mStatus.mCondition & 0x20) == 0x20) {
         return false;
     }
     int isGuard = 0;
     if (mUnk14D8 == 1) {
-        if ((info.mSkill->mCondition.mUnk00 & 0x80000) == 0x80000) {
+        if ((info.mSkill->mCondition.mFlags & 0x80000) == 0x80000) {
             mUnk14D8 = 2;
             mUnk14E0 = 300.0f;
             SkillEffectManager::instance_->Stop(this, mStanceSkill[1]);
@@ -286,7 +286,7 @@ int EnemyQuarkFirst::vfunc65(AttackInfo& info) {
 }
 
 void EnemyQuarkFirst::DamagedSub(AttackInfo& info) {
-    if ((mStatus.mUnk0C & 0x20) == 0x20) {
+    if ((mStatus.mCondition & 0x20) == 0x20) {
         SetActionMode(2);
         atn::Vector3 force = info.mUnk28 * 5.0f;
         force.y = 0.0f;

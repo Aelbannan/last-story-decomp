@@ -98,9 +98,9 @@ Em303KrakenFootMp::Em303KrakenFootMp(atn::Task* parent, const gs::NpcSetPoint* p
     : SpecialEnemyBase(parent, point), mUnk14DC(0), mUnk14E0(0), mUnk14E4(0), mYOffset(20.0f), mUnk14F0(0),
       mUnk14F4(0), mSwingSkill(0), mPoundSkill(0), mUnk1500(0), mBasePoint(0), mUnk1508(false), mUnk150C(1),
       mDebugDisp(0) {
-    mStatus.mUnk18 |= 0x40;
-    mStatus.mUnk18 |= 0x1000000;
-    mStatus.mUnkE8.mUnk9C |= 0x200;
+    mStatus.mImmuneCondition |= 0x40;
+    mStatus.mImmuneCondition |= 0x1000000;
+    mStatus.mBaseParam.mFlags |= 0x200;
     char path[0x100];
     const char* name = strstr(point->mUserData, "db_name=");
     if (name != 0) {
@@ -135,15 +135,15 @@ bool Em303KrakenFootMp::Query() {
         mUnk1438->SetTaskPause(0);
         mUnk1438->FreezeTask();
     }
-    mStatus.mUnk18 |= 0x1C0;
-    mStatus.mUnk18 |= 0x10000;
-    mStatus.mUnk18 |= 0xC21D;
-    mStatus.mUnk18 |= 0x3800000;
+    mStatus.mImmuneCondition |= 0x1C0;
+    mStatus.mImmuneCondition |= 0x10000;
+    mStatus.mImmuneCondition |= 0xC21D;
+    mStatus.mImmuneCondition |= 0x3800000;
     unsigned int size = mUnk14D4.GetSize();
     fn_802E5CD0(mUnk14D4.GetBuffer(), size);
-    mStatus.mUnkE8.mUnk9C |= 2;
+    mStatus.mBaseParam.mFlags |= 2;
     mUnk54C |= 0x200;
-    mStatus.mUnkE8.mUnk9C |= 0x28;
+    mStatus.mBaseParam.mFlags |= 0x28;
     mPointMove.mMovePointType = 1;
     ChangeActionMode(0);
     return true;
@@ -372,7 +372,7 @@ void Em303KrakenFootMp::UpdateDamageSphere() {
     DamageSphere sphere;
     sphere.mRadius = mUnk5B0;
     sphere.mPosition = mPosition + mUnk5A4;
-    if (mStatus.mUnkE8.CheckParamFlag(0x40)) {
+    if (mStatus.mBaseParam.CheckParamFlag(0x40)) {
         sphere.mPosition.y -= sphere.mRadius;
     } else {
         sphere.mPosition.y += sphere.mRadius;

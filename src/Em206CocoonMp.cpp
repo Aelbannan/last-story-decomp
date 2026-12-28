@@ -263,11 +263,11 @@ Em206CocoonMp::Em206CocoonMp(atn::Task* parent, const gs::NpcSetPoint* point)
 
 bool Em206CocoonMp::Query() {
     if (!IsLoading() && !mUnk14D4.IsLoading() && !mUnk191C.IsLoading()) {
-        mStatus.mUnk18 |= 0xC1D1;
-        mStatus.mUnk18 |= 0x1010000;
-        mStatus.mUnk18 |= 0x208;
-        mStatus.mUnk18 |= 0x2800000;
-        mStatus.mUnk18 |= 0x4;
+        mStatus.mImmuneCondition |= 0xC1D1;
+        mStatus.mImmuneCondition |= 0x1010000;
+        mStatus.mImmuneCondition |= 0x208;
+        mStatus.mImmuneCondition |= 0x2800000;
+        mStatus.mImmuneCondition |= 0x4;
         atn::MindowsFolder* folder = mUnk1928.CreateFolder("Em206CocoonMp");
         folder->AddBool("DebugDisp", &mDebugDisp, 0, 0);
         mUnk56C = 0.05f;
@@ -307,7 +307,7 @@ void Em206CocoonMp::LoopExecute() {
 
 void Em206CocoonMp::Damaged(AttackInfo& info, int a) {
     info.mUnk10 *= 0.0f;
-    if (!mStatus.fn_80267B30() && (info.mSkill->mCondition.mUnk00 & 0x80000) != 0x80000) {
+    if (!mStatus.fn_80267B30() && (info.mSkill->mCondition.mFlags & 0x80000) != 0x80000) {
         info.mUnk0C |= 8;
     }
     if (info.mUnk40 == 1) {
@@ -330,11 +330,11 @@ void Em206CocoonMp::Damaged(AttackInfo& info, int a) {
 }
 
 void Em206CocoonMp::DamagedSub(AttackInfo& info) {
-    if ((mStatus.mUnk0C & 0x20) == 0x20) {
+    if ((mStatus.mCondition & 0x20) == 0x20) {
         if (mUnk1914 == 0) {
             StartDead();
         }
-    } else if (mUnk14F0 != 0 && (mActionMode == 13 || mActionMode == 14) && (info.mSkill->mCondition.mUnk00 & 0x4000u) == 0x4000) {
+    } else if (mUnk14F0 != 0 && (mActionMode == 13 || mActionMode == 14) && (info.mSkill->mCondition.mFlags & 0x4000u) == 0x4000) {
         StartDown();
     }
 }
@@ -826,7 +826,7 @@ void Em206CocoonMp::fn_802BE180() {
         CalcBaseMatrix();
         BattleTask::instance_->Attack(0, 0, this, skill, mUnk590, 0.0f, 30, -1);
         if (mDebugDisp != 0) {
-            atn::DrawHelper::instance_->DrawLineSphere(mPosition, mStatus.mUnkE8.mUnk28 + skill->mEffect.mUnk2C, 0.0f,
+            atn::DrawHelper::instance_->DrawLineSphere(mPosition, mStatus.mBaseParam.mRange + skill->mEffect.mRange, 0.0f,
                                                        0xFFFF0000);
         }
     }

@@ -122,7 +122,7 @@ public:
     GimmickCommon* mUnkD0;       // +0xD0, found by its id in the list of GimmickManager (0x80017EB0)
     TeamAI* mUnkD4;               // +0xD4, team that it belongs to
     unsigned int mActionFlag;    // +0xD8, bit flags
-    SkillPack* mUnkDC;           // +0xDC, element of CharaStatus::mUnk2CC
+    SkillPack* mUnkDC;           // +0xDC, element of CharaStatus::mSkillPacks
     unsigned short mUnkE0_8000 : 1;  // +0xE0
     unsigned short mActEndFlg : 1;   // the action has failed or is over
     unsigned short mUnkE0_2000 : 1;  // last argument of the actions 20 to 22

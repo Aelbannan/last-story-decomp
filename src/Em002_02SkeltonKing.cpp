@@ -23,10 +23,10 @@ Em002_02SkeltonKing::Em002_02SkeltonKing(atn::Task* parent, const gs::NpcSetPoin
 
 bool Em002_02SkeltonKing::Query() {
     if (EnemyTask::Query()) {
-        mStatus.mUnk18 |= 0x100;
-        mStatus.mUnk18 |= 0x10000;
-        mStatus.mUnk18 |= 0x10;
-        mStatus.mUnk18 |= 0x40;
+        mStatus.mImmuneCondition |= 0x100;
+        mStatus.mImmuneCondition |= 0x10000;
+        mStatus.mImmuneCondition |= 0x10;
+        mStatus.mImmuneCondition |= 0x40;
         const atn::Matrix3x4* node = mModel.GetNodeMatrix("neck");
         atn::Vector3 position = node != 0 ? node->GetTranslation() : atn::constant::VEC3_ZERO;
         mUnk14B0.Set(position, 5.0f);
@@ -41,7 +41,7 @@ bool Em002_02SkeltonKing::Query() {
 
 void Em002_02SkeltonKing::LoopExecute() {
     mUnk14B0.ClearFlags(1);
-    if ((mStatus.mUnk0C & 0x20) != 0x20) {
+    if ((mStatus.mCondition & 0x20) != 0x20) {
         mUnk14B0.SetFlags(1);
     }
     switch (mActionMode) {
@@ -89,7 +89,7 @@ CharaTask* Em002_02SkeltonKing::fn_80249224() {
     float nearestLength = 1.0e16f;
     CharaTask* nearest = 0;
     for (EnemyTask* enemy = EnemyManager::instance_->GetCharaTop(); enemy != 0; enemy = enemy->GetNext()) {
-        if (enemy->IsUnkD() && enemy != this && (enemy->mStatus.mUnk0C & 0x40) != 0x40 && mUnk1500 != enemy &&
+        if (enemy->IsUnkD() && enemy != this && (enemy->mStatus.mCondition & 0x40) != 0x40 && mUnk1500 != enemy &&
             enemy->mCtrlMode == 2) {
             atn::Vector3 diff = enemy->mPosition - mPosition;
             float length = diff.GetSquareLength();
@@ -184,7 +184,7 @@ void Em002_02SkeltonKing::Damaged(AttackInfo& info, int a) {
     info.mUnk10 *= 0.0f;
     fn_80151448(info);
     DamagedSub(info);
-    if ((mStatus.mUnk0C & 0x20) == 0x20) {
+    if ((mStatus.mCondition & 0x20) == 0x20) {
         if (mCtrlMode != 6 || mUnk560 != 0x17) {
             StartKnockdown(knockBack, -1, 0);
         }

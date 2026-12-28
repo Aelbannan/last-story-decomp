@@ -45,7 +45,7 @@ bool EnemySeaLizerd::Query() {
         mUnk14B8 = mThrowWaitTime / 2;
         mUnk14A8_01 = 1;
         mUnk54C |= 0x400;
-        mStatus.mUnk18 |= 0x4;
+        mStatus.mImmuneCondition |= 0x4;
         return true;
     }
     return false;
@@ -167,14 +167,14 @@ void EnemySeaLizerd::fn_80354EE4() {
             // Speed upwards that makes the object fall onto the target.
             float squareLength = direction.x * direction.x + direction.z * direction.z;
             float distance = sqrt(squareLength);
-            float time = distance / skill->mEffect.mUnk38;
+            float time = distance / skill->mEffect.mBulletSpeed;
             float gravity = -98.1f / (Config::instance_->mUnk030 * Config::instance_->mUnk030);
             float speed = direction.y / time + -0.5f * time * gravity;
             direction.y = 0.0f;
             direction.Normalize();
-            direction *= skill->mEffect.mUnk38;
+            direction *= skill->mEffect.mBulletSpeed;
             direction.y = speed;
-            float power = skill->mEffect.mUnk38;
+            float power = skill->mEffect.mBulletSpeed;
             float scale = 1.0f / power;
             direction *= scale;
             BattleTask::instance_->Throw(this, skill, position, direction, 0, 0, 0, 0.0f, 1.0f);

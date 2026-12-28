@@ -15,9 +15,9 @@
 typedef boost::tokenizer<boost::char_separator<char> > Tokenizer;
 
 // Words of four columns; the parser stores their index.
-static const char* const sWords120[] = {"aN", "aI", "aF", "aW", "aE", "aH", "aD", "aS"};
-static const char* const sWords121[] = {"SP", "HM", "GG", "LZ", "UD", "GI", "BS", "RN", "MN", "DM"};
-static const char* const sWords122[] = {"cX", "cF", "cM", "cH", "cA"};
+static const char* const sAttributeWords[] = {"aN", "aI", "aF", "aW", "aE", "aH", "aD", "aS"};
+static const char* const sRaceWords[] = {"SP", "HM", "GG", "LZ", "UD", "GI", "BS", "RN", "MN", "DM"};
+static const char* const sJobWords[] = {"cX", "cF", "cM", "cH", "cA"};
 static const char* const sWords123[] = {"sN", "sM", "sW", "sR"};
 
 static const char* const sFileName = "/boot/chara_param.csv";
@@ -60,37 +60,37 @@ void fn_80209960() {
         memset(&sCharaParams[index], 0, sizeof(CharaParam));
         sCharaParams[index].mNameCrc = atn::crc32(name);
         csv.GetNextCell();
-        sCharaParams[index].mUnk78 = atoi(csv.GetNextCell());
-        sCharaParams[index].mUnk7C = atoi(csv.GetNextCell());
-        sCharaParams[index].mUnkC8 = atoi(csv.GetNextCell());
+        sCharaParams[index].mLv = atoi(csv.GetNextCell());
+        sCharaParams[index].mLevelAdd = atoi(csv.GetNextCell());
+        sCharaParams[index].mGrowthCurveId = atoi(csv.GetNextCell());
         sCharaParams[index].mUnkCC = atoi(csv.GetNextCell());
         sCharaParams[index].mUnk80 = atoi(csv.GetNextCell());
-        sCharaParams[index].mUnk98 = atoi(csv.GetNextCell());
-        sCharaParams[index].mUnk84 = atoi(csv.GetNextCell());
-        sCharaParams[index].mUnk88 = atoi(csv.GetNextCell());
-        if (sCharaParams[index].mUnk88 <= 0) {
-            sCharaParams[index].mUnk88 = 100;
+        sCharaParams[index].mMaxLife = atoi(csv.GetNextCell());
+        sCharaParams[index].mMaxHP = atoi(csv.GetNextCell());
+        sCharaParams[index].mMaxMP = atoi(csv.GetNextCell());
+        if (sCharaParams[index].mMaxMP <= 0) {
+            sCharaParams[index].mMaxMP = 100;
         }
-        sCharaParams[index].mUnk00 = atn::atof(csv.GetNextCell());
-        sCharaParams[index].mUnk04 = atn::atof(csv.GetNextCell());
-        sCharaParams[index].mUnk08 = atn::atof(csv.GetNextCell());
-        sCharaParams[index].mUnk0C = atn::atof(csv.GetNextCell());
-        sCharaParams[index].mUnk10 = atn::atof(csv.GetNextCell());
-        sCharaParams[index].mUnk14 = atn::atof(csv.GetNextCell());
-        sCharaParams[index].mUnk94 = atoi(csv.GetNextCell());
-        sCharaParams[index].mUnk28 = atn::atof(csv.GetNextCell());
-        sCharaParams[index].mUnk2C = atn::atof(csv.GetNextCell());
-        sCharaParams[index].mUnk20 = atoi(csv.GetNextCell());
-        sCharaParams[index].mUnk24 = atoi(csv.GetNextCell());
-        sCharaParams[index].mUnk18 = atn::atof(csv.GetNextCell());
+        sCharaParams[index].mAtk = atn::atof(csv.GetNextCell());
+        sCharaParams[index].mMAtk = atn::atof(csv.GetNextCell());
+        sCharaParams[index].mDef = atn::atof(csv.GetNextCell());
+        sCharaParams[index].mMDef = atn::atof(csv.GetNextCell());
+        sCharaParams[index].mGuardDefRate = atn::atof(csv.GetNextCell());
+        sCharaParams[index].mGuardMDefRate = atn::atof(csv.GetNextCell());
+        sCharaParams[index].mAgi = atoi(csv.GetNextCell());
+        sCharaParams[index].mRange = atn::atof(csv.GetNextCell());
+        sCharaParams[index].mSpread = atn::atof(csv.GetNextCell());
+        sCharaParams[index].mShotMax = atoi(csv.GetNextCell());
+        sCharaParams[index].mReloadTime = atoi(csv.GetNextCell());
+        sCharaParams[index].mCriticalRate = atn::atof(csv.GetNextCell());
         sCharaParams[index].mUnk1C = atn::atof(csv.GetNextCell());
-        sCharaParams[index].mUnk30 = atoi(csv.GetNextCell());
-        sCharaParams[index].mUnk34 = atoi(csv.GetNextCell());
-        sCharaParams[index].mUnk134 = atn::atof(csv.GetNextCell());
-        sCharaParams[index].mUnk8C = atn::atof(csv.GetNextCell());
-        sCharaParams[index].mUnk90 = atn::atof(csv.GetNextCell());
-        if (sCharaParams[index].mUnk90 <= 0.0f) {
-            sCharaParams[index].mUnk90 = 5.0f;
+        sCharaParams[index].mPower = atoi(csv.GetNextCell());
+        sCharaParams[index].mPowerResist = atoi(csv.GetNextCell());
+        sCharaParams[index].mMoveSpeed = atn::atof(csv.GetNextCell());
+        sCharaParams[index].mHPRecovery = atn::atof(csv.GetNextCell());
+        sCharaParams[index].mMPRecovery = atn::atof(csv.GetNextCell());
+        if (sCharaParams[index].mMPRecovery <= 0.0f) {
+            sCharaParams[index].mMPRecovery = 5.0f;
         }
 
         std::string cell(csv.GetNextCell());
@@ -104,7 +104,7 @@ void fn_80209960() {
         tokens.assign(cell, boost::char_separator<char>(":"));
         count = 0;
         for (Tokenizer::iterator it = tokens.begin(); it != tokens.end() && count < 7; it++) {
-            sCharaParams[index].mUnk54[count] = atn::atof(it->c_str());
+            sCharaParams[index].mAttributeRates[count] = atn::atof(it->c_str());
             count++;
         }
 
@@ -112,21 +112,21 @@ void fn_80209960() {
         sCharaParams[index].mUnk128 = atoi(csv.GetNextCell());
         sCharaParams[index].mUnk12C = atoi(csv.GetNextCell());
         sCharaParams[index].mUnk130 = atoi(csv.GetNextCell());
-        sCharaParams[index].mUnkD0 = atoi(csv.GetNextCell());
-        sCharaParams[index].mUnk11C = atoi(csv.GetNextCell());
+        sCharaParams[index].mTreasureId = atoi(csv.GetNextCell());
+        sCharaParams[index].mArmsType = atoi(csv.GetNextCell());
         for (int i = 0; i < 4; i++) {
             if (strcmp(csv.GetNextCell(), "") == 0) {
-                sCharaParams[index].mUnkD4[i] = 3;
-                sCharaParams[index].mUnkD8[i] = 0;
+                sCharaParams[index].mArmsCategories[i] = 3;
+                sCharaParams[index].mArmsNumbers[i] = 0;
             } else {
                 if (strncmp(csv.GetCell(), "ws", 2) == 0) {
-                    sCharaParams[index].mUnkD4[i] = 0;
+                    sCharaParams[index].mArmsCategories[i] = 0;
                 } else if (strncmp(csv.GetCell(), "wg", 2) == 0) {
-                    sCharaParams[index].mUnkD4[i] = 1;
+                    sCharaParams[index].mArmsCategories[i] = 1;
                 } else {
-                    sCharaParams[index].mUnkD4[i] = 2;
+                    sCharaParams[index].mArmsCategories[i] = 2;
                 }
-                sCharaParams[index].mUnkD8[i] = atoi(csv.GetCell() + 2);
+                sCharaParams[index].mArmsNumbers[i] = atoi(csv.GetCell() + 2);
             }
         }
         for (int i = 0; i < 4; i++) {
@@ -135,21 +135,21 @@ void fn_80209960() {
             std::string skills(csv.GetNextCell());
             Tokenizer skillTokens(skills, boost::char_separator<char>(":"));
             for (Tokenizer::iterator it = skillTokens.begin(); it != skillTokens.end() && skillCount < 2; ++it) {
-                pack.mUnk00[skillCount] = atoi(it->c_str());
+                pack.mSkillIds[skillCount] = atoi(it->c_str());
                 skillCount++;
             }
-            sCharaParams[index].mUnkE8[i] = pack;
+            sCharaParams[index].mSkillPacks[i] = pack;
         }
         for (int i = 0; i < 5; i++) {
-            sCharaParams[index].mUnk108[i] = atoi(csv.GetNextCell() + 2);
+            sCharaParams[index].mProtectorNumbers[i] = atoi(csv.GetNextCell() + 2);
         }
-        sCharaParams[index].mUnk9C = atoi(csv.GetNextCell());
+        sCharaParams[index].mFlags = atoi(csv.GetNextCell());
         sCharaParams[index].mUnk138 = atn::atof(csv.GetNextCell());
-        sCharaParams[index].mUnk120 = fn_802098E0(csv.GetNextCell(), sWords120, 8);
-        sCharaParams[index].mUnk121 = fn_802098E0(csv.GetNextCell(), sWords121, 10);
-        sCharaParams[index].mUnk122 = fn_802098E0(csv.GetNextCell(), sWords122, 5);
+        sCharaParams[index].mAttribute = fn_802098E0(csv.GetNextCell(), sAttributeWords, 8);
+        sCharaParams[index].mRace = fn_802098E0(csv.GetNextCell(), sRaceWords, 10);
+        sCharaParams[index].mJob = fn_802098E0(csv.GetNextCell(), sJobWords, 5);
         sCharaParams[index].mUnk123 = fn_802098E0(csv.GetNextCell(), sWords123, 4);
-        sCharaParams[index].mUnkC4 = atoi(csv.GetNextCell());
+        sCharaParams[index].mWeakPointMessageId = atoi(csv.GetNextCell());
         index++;
     }
     atn::Loader::Order()->FreeFile(data);

@@ -339,11 +339,11 @@ void NewCampPartsStatus::fn_8052793C() {
         fn_80511DA0(instance, status, member->mPlayerType, chara == 0);
 
         CharaParamBase param = status->fn_80134800(member->mPlayerType, 0, 0, 0, 0, 0, 0);
-        instance->SetVariableNumber("atk_param", (int)param.mUnk00, 0);
-        instance->SetVariableNumber("def_param", (int)param.mUnk08, 0);
-        instance->SetVariableNumber("matk_param", (int)param.mUnk04, 0);
-        instance->SetVariableNumber("mdef_param", (int)param.mUnk0C, 0);
-        instance->SetVariableNumber("agi_param", param.mUnk94, 0);
+        instance->SetVariableNumber("atk_param", (int)param.mAtk, 0);
+        instance->SetVariableNumber("def_param", (int)param.mDef, 0);
+        instance->SetVariableNumber("matk_param", (int)param.mMAtk, 0);
+        instance->SetVariableNumber("mdef_param", (int)param.mMDef, 0);
+        instance->SetVariableNumber("agi_param", param.mAgi, 0);
         instance->SetVariableFloat("atk_updw_disp", 0.0f);
         instance->SetVariableFloat("def_updw_disp", 0.0f);
         instance->SetVariableFloat("matk_updw_disp", 0.0f);
@@ -568,7 +568,7 @@ void NewCampPartsStatus::SetState(int state) {
         case STATE_TUTORIAL: {
             const db::TutorialInfo* info = db::GetTutorialInfo(mUnk11C[mUnk118].mSkills[mUnk5D8].mTutorial);
             if (info != 0) {
-                if (info->mUnk04 != 0) {
+                if (info->mIsPopup != 0) {
                     if (GameTask::instance_ != 0) {
                         GameTask::instance_->fn_803766E4();
                         GameTask::instance_->fn_80376324(info->mNo);

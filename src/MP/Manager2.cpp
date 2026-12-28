@@ -165,7 +165,7 @@ struct CharaPacket {
     unsigned char mUnk12_04 : 1;
     unsigned char mUnk12_02 : 1;
     unsigned char mUnk12_01 : 1;
-    unsigned char mCondition80000 : 1;    // +0x13, one bit of CharaStatus::mUnk0C each
+    unsigned char mCondition80000 : 1;    // +0x13, one bit of CharaStatus::mCondition each
     unsigned char mCondition4 : 1;
     unsigned char mCondition2000000 : 1;
     unsigned char mCondition400000 : 1;
@@ -758,7 +758,7 @@ struct PlayerFlagData : atn::net::FuncMessagePayload {
 struct PlayerLifeData : atn::net::FuncMessagePayload {
     unsigned char mId;      // +0x00
     unsigned char mDead;    // +0x01
-    unsigned char mUnk02;   // +0x02, CharaStatus::mUnk224
+    unsigned char mUnk02;   // +0x02, CharaStatus::mLife
 };
 
 // Message 0x1004: the rules that the host has chosen.
@@ -872,7 +872,7 @@ void Manager2::LoopExecute() {
     for (int i = 0; i < GetPlayerNum(); i++) {
         PlayerInfo* player = GetPlayer(i);
         if (player != 0 && player->mValid == 1 && player->mChara != 0) {
-            if (player->mChara->GetStatus()->GetUnk0C_20() == 1 || fn_804CF634(player->mChara)) {
+            if (player->mChara->GetStatus()->GetCondition_20() == 1 || fn_804CF634(player->mChara)) {
                 fn_804D0090(player->mChara->GetColliCapsule(), 0);
             } else {
                 fn_804D0090(player->mChara->GetColliCapsule(), 1);
@@ -1116,8 +1116,8 @@ void Manager2::LoopExecute() {
             mUnk9770->SetTaskPause(0);
             atn::EffectManager::GetInstance()->PlayEfp(mUnk9968, 0, 1);
             if (mSaveLoad->GetSaveData() != 0) {
-                if (mSaveLoad->GetSaveData()->GetUnk539C()->GetStatus(0) != 0) {
-                    mUnk550 = mSaveLoad->GetSaveData()->GetUnk539C()->GetStatus(0)->mUnk28.mUnk78;
+                if (mSaveLoad->GetSaveData()->GetStatusInfo()->GetStatus(0) != 0) {
+                    mUnk550 = mSaveLoad->GetSaveData()->GetStatusInfo()->GetStatus(0)->mNakedParam.mLv;
                 }
                 mSaveLoad->GetSaveData()->fn_803BE590();
             }
@@ -1472,20 +1472,20 @@ void Manager2::LoopExecute() {
                     if (player->mEquip.mEquip0.mUnk04_8000) {
                         if (GetMode() != GAME_MODE_RAID && player->mChara->GetParam() != 0) {
                             for (int j = 0; j < 4; j++) {
-                                if (player->mChara->GetParam()->mUnkD8[j] > 0) {
-                                    ArmsParam* arms = GetArmsParam(player->mChara->GetParam()->mUnkD4[j],
-                                                                   player->mChara->GetParam()->mUnkD8[j]);
+                                if (player->mChara->GetParam()->mArmsNumbers[j] > 0) {
+                                    ArmsParam* arms = GetArmsParam(player->mChara->GetParam()->mArmsCategories[j],
+                                                                   player->mChara->GetParam()->mArmsNumbers[j]);
                                     player->mChara->fn_80266FA4()[j]->SetParam(arms);
                                 }
                             }
                             for (int j = 0; j < 5; j++) {
-                                if (player->mChara->GetParam()->mUnk108[j] >= 0 && player->mChara->GetUnk680(j) != 0) {
+                                if (player->mChara->GetParam()->mProtectorNumbers[j] >= 0 && player->mChara->GetUnk680(j) != 0) {
                                     player->mChara->GetUnk680(j)->SetParam(
-                                        db::GetEquipParam(j, player->mChara->GetParam()->mUnk108[j]));
+                                        db::GetEquipParam(j, player->mChara->GetParam()->mProtectorNumbers[j]));
                                 }
                             }
                         }
-                        player->mChara->GetStatus()->SetUnk231(player->mEquip.mEquip0.mUnk04_3FC0);
+                        player->mChara->GetStatus()->SetArmorEffect(player->mEquip.mEquip0.mUnk04_3FC0);
                     }
                 }
             }
@@ -1593,16 +1593,16 @@ void Manager2::LoopExecute() {
             PlayerInfo* player = &mPlayers[i];
             if (player->mValid == 1 && player->mChara != 0) {
                 int power = fn_804D6424();
-                player->mChara->GetStatus()->mUnk224 = power;
+                player->mChara->GetStatus()->mLife = power;
                 if (mUnk604 != 0) {
-                    int level = player->mChara->GetStatus()->mUnkE8.mUnk78;
+                    int level = player->mChara->GetStatus()->mBaseParam.mLv;
                     if (mMode540 == GAME_MODE_PLAYER || mMode540 == GAME_MODE_TEAM || mMode540 == GAME_MODE_RAID) {
                         if (mMode540 == GAME_MODE_RAID) {
                             level = 80 - level;
                         } else {
                             level = 60 - level;
                         }
-                        player->mChara->GetStatus()->mGrowth.mUnk08 = level;
+                        player->mChara->GetStatus()->mGrowth.mLv = level;
                     }
                     const atn::net::Manager::Player* console =
                         ManagerMP::Instance()->GetPlayer(player->mId);
@@ -1613,7 +1613,7 @@ void Manager2::LoopExecute() {
                         player->mChara->SetIdTable(&player->mUnk004);
                     }
                     const CharaParam* own = player->mChara->GetParam();
-                    if (own != 0 && own->mUnkC8 >= 0) {
+                    if (own != 0 && own->mGrowthCurveId >= 0) {
                         char name[256];
                         sprintf(name, "%s\0", player->mChara->GetIdTable()->mParamName);
                         int length = strlen(name);
@@ -1628,7 +1628,7 @@ void Manager2::LoopExecute() {
                         }
                     }
                     for (int j = 0; j < 4; j++) {
-                        player->mChara->GetStatus()->SetSkillPack(j, player->mChara->GetParam()->mUnkE8[j]);
+                        player->mChara->GetStatus()->SetSkillPack(j, player->mChara->GetParam()->mSkillPacks[j]);
                     }
                     player->mChara->GetStatus()->CalcNakedParam();
                     player->mChara->GetStatus()->CalcBaseParam();
@@ -1670,9 +1670,9 @@ void Manager2::LoopExecute() {
         for (int i = 0; i < (int)mEntries.size(); i++) {
             ListEntry* entry = &mEntries[i];
             if (entry->mChara != 0) {
-                if (entry->mChara->GetParam()->mUnkC8 >= 0) {
+                if (entry->mChara->GetParam()->mGrowthCurveId >= 0) {
                     int level = 56;
-                    entry->mChara->GetStatus()->mGrowth.mUnk08 = level;
+                    entry->mChara->GetStatus()->mGrowth.mLv = level;
                 }
                 entry->mChara->GetStatus()->CalcNakedParam();
                 entry->mChara->GetStatus()->CalcBaseParam();
@@ -2159,9 +2159,9 @@ void Manager2::fn_804D87B4() {
 
 // Reads a piece of the equipment from the save file and sends it.
 inline void SendEquip(GameSaveData* save, EquipBase& equip, int chara, int slot, EquipData* data) {
-    bool found = save->mUnk9E60.fn_803BD0FC(*data, chara, slot);
+    bool found = save->mInventoryInfo.fn_803BD0FC(*data, chara, slot);
     if (found) {
-        found &= save->mUnk539C.fn_803BAE54(*data, chara, slot);
+        found &= save->mStatusInfo.fn_803BAE54(*data, chara, slot);
     }
     if (found) {
         equip = data->mBase;
@@ -2170,7 +2170,7 @@ inline void SendEquip(GameSaveData* save, EquipBase& equip, int chara, int slot,
 }
 
 inline void SendWeapon(GameSaveData* save, PlayerInfo* player, int chara, int slot, WeaponData* data) {
-    if (save->mUnk9E60.fn_803BD22C(*data, chara, slot)) {
+    if (save->mInventoryInfo.fn_803BD22C(*data, chara, slot)) {
         player->mEquip.mWeapon[slot] = data->mWeapon;
         ManagerMP::Instance()->GetPacketPack()->AddMessage(-1, 0x100A, data, 1);
     }
@@ -3443,7 +3443,7 @@ void Manager2::fn_804DF314() {
         player->mUnkD50 = -1;
         player->mUnkD4C = 0;
         if (player->mChara != 0) {
-            player->mChara->mStatus.mUnk224 = 0;
+            player->mChara->mStatus.mLife = 0;
         }
     }
 }
@@ -3548,7 +3548,7 @@ void Manager2::fn_804E4490() {
     mResult.mUnk9678 = 1;
     if (db::IsWeaponItemId(mResult.mUnk9674) || db::IsArmorItemId(mResult.mUnk9674)) {
         // Ten of the same piece of equipment are enough.
-        if (mSaveLoad->mUnk48 != 0 && mSaveLoad->mUnk48->GetUnk9E60()->fn_803BD49C(mResult.mUnk9674) >= 10) {
+        if (mSaveLoad->mUnk48 != 0 && mSaveLoad->mUnk48->GetInventoryInfo()->fn_803BD49C(mResult.mUnk9674) >= 10) {
             switch (mResult.mUnk9674) {
             case 0x1890D:
                 mResult.mUnk9674 = 691;
@@ -3587,7 +3587,7 @@ void Manager2::fn_804E4490() {
 void Manager2::fn_804E49A8() {
     if (mResult.mUnk9674 > 0 && db::GetItem(mResult.mUnk9674) != 0) {
         if (mSaveLoad->mUnk48 != 0) {
-            if (mSaveLoad->mUnk48->GetUnk9E60()->fn_803BD2B0(mResult.mUnk9674, mResult.mUnk9678)) {
+            if (mSaveLoad->mUnk48->GetInventoryInfo()->fn_803BD2B0(mResult.mUnk9674, mResult.mUnk9678)) {
                 mSaveLoad->fn_80502730();
             }
         }
@@ -3755,12 +3755,12 @@ void Manager2::fn_804E4EB4() {
         int touched = 0;
         if (player->mUnkD48 == MP::Manager2::Instance()->GetRespawnTime()) {
             if (mMode540 != GAME_MODE_RAID && player->mChara != 0 && !GetUnk5A8()) {
-                player->mChara->mStatus.mUnk224 = player->mChara->mStatus.mUnkE8.mUnk98;
+                player->mChara->mStatus.mLife = player->mChara->mStatus.mBaseParam.mMaxLife;
             }
             atn::net::Packet<PlayerLifeData> packet(0x103B);
             packet.GetData()->mId = player->mId;
             packet.GetData()->mDead = 1;
-            packet.GetData()->mUnk02 = player->mChara == 0 ? 0 : player->mChara->mStatus.mUnk224;
+            packet.GetData()->mUnk02 = player->mChara == 0 ? 0 : player->mChara->mStatus.mLife;
             ManagerMP::Instance()->GetPacketPack()->AddMessage(-1, 0x103B, packet.GetData(), 1);
             player->mUnkE4++;
             int score = -5;
@@ -3769,7 +3769,7 @@ void Manager2::fn_804E4EB4() {
             }
             fn_804DB1C8(player->mChara, score);
             if (mMode540 == GAME_MODE_RAID && mRule.mUnk564 < 0 && player == GetMyPlayerInfo() && player->mChara != 0 &&
-                player->mChara->mStatus.mUnk224 <= 0) {
+                player->mChara->mStatus.mLife <= 0) {
                 fn_804EA60C(fn_804DB3B8() + 120, 1);
                 if (GameBgm::instance_ != 0) {
                     GameBgm::instance_->ChangeBgm(1341, 0.7f, 15, 1, 0);
@@ -3789,7 +3789,7 @@ void Manager2::fn_804E4EB4() {
             }
         }
         if (--player->mUnkD48 <= 0) {
-            if (!GetUnk5A8() || player->mChara->mStatus.mUnk224 > 0) {
+            if (!GetUnk5A8() || player->mChara->mStatus.mLife > 0) {
                 player->mUnkD50 = 150;
                 if (player != 0 && player->mChara != 0) {
                     player->mUnkD4C |= 0xC00;
@@ -3831,7 +3831,7 @@ void Manager2::fn_804E4EB4() {
                 }
             }
         }
-        if (!GetUnk5A8() || player->mChara->mStatus.mUnk224 > 0) {
+        if (!GetUnk5A8() || player->mChara->mStatus.mLife > 0) {
             GetMyPlayerInfo();
         }
     }
@@ -3894,7 +3894,7 @@ void Manager2::fn_804E5BC8() {
             memset(teamNum, 0, sizeof(teamNum));
             for (int i = 0; i < Instance()->GetPlayerNum(); i++) {
                 PlayerInfo* player = Instance()->GetPlayer(i);
-                if (player->mValid == 1 && player->mChara != 0 && player->mChara->mStatus.mUnk224 > 0) {
+                if (player->mValid == 1 && player->mChara != 0 && player->mChara->mStatus.mLife > 0) {
                     teamNum[player->mTeam]++;
                 }
             }
@@ -3906,7 +3906,7 @@ void Manager2::fn_804E5BC8() {
             int num = 0;
             for (int i = 0; i < Instance()->GetPlayerNum(); i++) {
                 PlayerInfo* player = Instance()->GetPlayer(i);
-                if (player->mValid == 1 && player->mChara != 0 && player->mChara->mStatus.mUnk224 > 0) {
+                if (player->mValid == 1 && player->mChara != 0 && player->mChara->mStatus.mLife > 0) {
                     num++;
                 }
             }
@@ -3923,7 +3923,7 @@ void Manager2::fn_804E5BC8() {
                     CharaTask* chara = player->mChara;
                     if (chara != 0 && !chara->mUnk12AB_02) {
                         if (!chara->mStatus.CheckCondition(0x20) || !chara->fn_8015EB2C() ||
-                            chara->mStatus.mUnk224 > 0) {
+                            chara->mStatus.mLife > 0) {
                             lost = 0;
                             break;
                         }
@@ -3936,7 +3936,7 @@ void Manager2::fn_804E5BC8() {
                     CharaTask* chara = mEntries[i].mChara;
                     if (chara != 0 && !chara->IsFreezeTask() && chara->GetUnk12A5_40() == 1) {
                         if (!chara->mStatus.CheckCondition(0x20) ||
-                            (!chara->fn_804E6510() && (!chara->GetUnk12A5_01() || chara->mStatus.mUnk224 > 0))) {
+                            (!chara->fn_804E6510() && (!chara->GetUnk12A5_01() || chara->mStatus.mLife > 0))) {
                             won = 0;
                             break;
                         }
@@ -5299,8 +5299,8 @@ void Manager2::fn_804EB938(int type, void* target, void* param) {
         packet.mData.mUnk08 = event->mUnk14;
         packet.mData.mUnk0C = event->mTarget != 0 ? event->mTarget->mUnkFE4 : 1;
         if (event->mAttacker != 0) {
-            for (unsigned int i = 0; i < event->mAttacker->GetStatus()->mUnk304.size(); i++) {
-                packet.mData.mSPs[i] = event->mAttacker->GetStatus()->mUnk304[i];
+            for (unsigned int i = 0; i < event->mAttacker->GetStatus()->mSPs.size(); i++) {
+                packet.mData.mSPs[i] = event->mAttacker->GetStatus()->mSPs[i];
             }
         }
         packet.mData.mAttacker = lbl_8087F610->GetTargetId(event->mAttacker);
@@ -5399,7 +5399,7 @@ void Manager2::fn_804EB938(int type, void* target, void* param) {
         const db::Skill* skill = db::GetSkill(event->mSkill);
         if (skill != 0) {
             // A skill that heals or helps has to arrive.
-            if ((skill->mType != 1 && skill->mType != 0) || skill->mEffect.mUnk58 > 0 || skill->mEffect.mUnk5C > 0) {
+            if ((skill->mType != 1 && skill->mType != 0) || skill->mEffect.mSubSkillId > 0 || skill->mEffect.mUnk5C > 0) {
                 reliable = 1;
             }
         }
@@ -5976,7 +5976,7 @@ void fn_804EEB38() {
         return;
     }
     BulletParam param;
-    param.mEff = BattleEffSe::GetBulletEff(skill->mUnkB0);
+    param.mEff = BattleEffSe::GetBulletEff(skill->mEffectId);
     param.mSkill = skill;
     Bullet* bullet = BattleTask::instance_->fn_801010A0();
     if (bullet == 0) {
@@ -6000,7 +6000,7 @@ void fn_804EED80() {
         return;
     }
     BulletParam param;
-    param.mEff = BattleEffSe::GetBulletEff(skill->mUnkB0);
+    param.mEff = BattleEffSe::GetBulletEff(skill->mEffectId);
     param.mSkill = skill;
     HomingParam homing;
     homing.mTarget = MP::Manager2::Instance()->GetTarget(data->mTarget);
@@ -6235,9 +6235,9 @@ void fn_804EFF78(PlayerInfo* player, unsigned char type) {
     }
     EventHookList::GetInstance()->SetEnabled(0);
     if (attacker != 0) {
-        attacker->mStatus.mUnk304.clear();
+        attacker->mStatus.mSPs.clear();
         for (int i = 0; i < MP::Manager2::Instance()->fn_804F1064(); i++) {
-            if (data->mSPs[i].mUnk00 != 0) {
+            if (data->mSPs[i].mType != 0) {
                 attacker->GetStatus()->AddUnk304(data->mSPs[i]);
                 BattleTask::instance_->fn_80109864(&data->mSPs[i], attacker);
             }
@@ -6259,7 +6259,7 @@ void fn_804EFF78(PlayerInfo* player, unsigned char type) {
                     flags |= 0x400;
                 }
             }
-            if ((skill->mUnkAC & 0x8000) == 0x8000 && (target->mUnk54C & 0x1000000) != 0x1000000) {
+            if ((skill->mFlags & 0x8000) == 0x8000 && (target->mUnk54C & 0x1000000) != 0x1000000) {
                 if (target->mUnk1208 != 0) {
                     EventHookList::GetInstance()->SetEnabled(1);
                     target->fn_801750FC();
@@ -6279,7 +6279,7 @@ void fn_804EFF78(PlayerInfo* player, unsigned char type) {
                 if (target->mStatus.CheckCondition(0x20) && skill->mId != 10001) {
                     damage = 0;
                 }
-                if ((target->mStatus.mUnk14 & 1) == 1 &&
+                if ((target->mStatus.mSkillFlags & 1) == 1 &&
                     !fn_8021A8D0(skill) && (skill->mId == 322 || skill->mId == 305)) {
                     damage = 0;
                 }
@@ -6330,12 +6330,12 @@ void fn_804EFF78(PlayerInfo* player, unsigned char type) {
                     }
                 }
             }
-            if ((skill->mCondition.mUnk00 & 0x4000u) == 0x4000 && target->mStatus.CheckCondition(0x4000)) {
-                target->fn_801681B0(-target->GetFront(), 0, (skill->mUnkAC >> 9) & 1);
+            if ((skill->mCondition.mFlags & 0x4000u) == 0x4000 && target->mStatus.CheckCondition(0x4000)) {
+                target->fn_801681B0(-target->GetFront(), 0, (skill->mFlags >> 9) & 1);
             }
             if (damage) {
                 BattleTask* battle = BattleTask::instance_;
-                if (battle != 0 && (skill->mUnkAC & 0x80000) != 0x80000 && skill->mType != 6 && skill->mType != 5 &&
+                if (battle != 0 && (skill->mFlags & 0x80000) != 0x80000 && skill->mType != 6 && skill->mType != 5 &&
                     skill->mType != 3 && skill->mId != 6004 && skill->mId != 20428) {
                     battle->PopupDamage(result, target->GetChantCountPos(), attacker, 0, flags, 0);
                 }
@@ -6885,12 +6885,12 @@ void fn_804F39D8() {
     }
     if (data->mDead) {
         if (player->mChara != 0) {
-            player->mChara->mStatus.mUnk224 = data->mUnk02;
-            player->mChara->mStatus.mUnk0C |= 0x20;
+            player->mChara->mStatus.mLife = data->mUnk02;
+            player->mChara->mStatus.mCondition |= 0x20;
         }
     } else if (player->mChara != 0) {
         fn_805011D0(player);
-        player->mChara->mStatus.mUnk0C &= ~0x20;
+        player->mChara->mStatus.mCondition &= ~0x20;
     }
 }
 
@@ -7129,13 +7129,10 @@ int Manager2::fn_804F50E0(PlayerInfo* player, unsigned short chara, unsigned sho
             if (console != 0) {
                 atn::swprintf(text, L"%s: %s\0", console->mName, voice->GetText());
                 text[63] = 0;
-                int color;
-                if (player == GetMyPlayerInfo()) {
-                    color = 0xAAFFFFAA;
-                } else {
-                    color = -1;
-                }
-                LogMessageTask::instance_->fn_8047961C(text, color, 0, 9);
+                // BUG: the colour of the own player has two digits too many (inferred). Cut to 32 bits it is 0xAAFFFFAA, the
+                // only log colour whose alpha is not FF; probably 0xFFFFFFAA was meant. The code shows that the constant is
+                // wider than 32 bits (both arms stay at 0x804F538C); the first two digits are lost and not proven.
+                LogMessageTask::instance_->fn_8047961C(text, player == GetMyPlayerInfo() ? 0xFFAAFFFFAA : 0xFFFFFFFF, 0, 9);
             }
         } else {
             int own = 0;
@@ -8008,62 +8005,62 @@ bool Manager2::fn_804FB96C(PlayerTask* player) const {
         if (mGameTask->GetGlobalFlag(37) == 1) {
             return false;
         }
-        cheat = cheat || status.mUnk28.mUnk84 > 10000;
-        cheat = cheat || status.mUnk28.mUnk00 > 2000.0f;
-        cheat = cheat || status.mUnk28.mUnk04 > 7000.0f;
-        cheat = cheat || status.mUnk28.mUnk08 > 2000.0f;
-        cheat = cheat || status.mUnk28.mUnk0C > 800.0f;
-        cheat = cheat || status.mUnk28.mUnk94 > 200;
-        cheat = cheat || status.mUnk28.mUnk34 > 1;
-        cheat = cheat || status.mUnk28.mUnk98 > 5;
-        cheat = cheat || status.mGrowth.mUnk08 > 80.0f;
+        cheat = cheat || status.mNakedParam.mMaxHP > 10000;
+        cheat = cheat || status.mNakedParam.mAtk > 2000.0f;
+        cheat = cheat || status.mNakedParam.mMAtk > 7000.0f;
+        cheat = cheat || status.mNakedParam.mDef > 2000.0f;
+        cheat = cheat || status.mNakedParam.mMDef > 800.0f;
+        cheat = cheat || status.mNakedParam.mAgi > 200;
+        cheat = cheat || status.mNakedParam.mPowerResist > 1;
+        cheat = cheat || status.mNakedParam.mMaxLife > 5;
+        cheat = cheat || status.mGrowth.mLv > 80.0f;
     } else {
         if (mMode540 == GAME_MODE_TEAM) {
-            cheat = cheat || status.mUnk28.mUnk84 > 5500;
+            cheat = cheat || status.mNakedParam.mMaxHP > 5500;
         } else {
-            cheat = cheat || status.mUnk28.mUnk84 > 4000;
+            cheat = cheat || status.mNakedParam.mMaxHP > 4000;
         }
-        cheat = cheat || status.mUnk28.mUnk00 > 2000.0f;
-        cheat = cheat || status.mUnk28.mUnk04 > 5000.0f;
-        cheat = cheat || status.mUnk28.mUnk08 > 1500.0f;
-        cheat = cheat || status.mUnk28.mUnk0C > 800.0f;
-        cheat = cheat || status.mUnk28.mUnk94 > 250;
-        cheat = cheat || status.mUnk28.mUnk34 > 3;
-        cheat = cheat || status.mGrowth.mUnk08 > 60.0f;
+        cheat = cheat || status.mNakedParam.mAtk > 2000.0f;
+        cheat = cheat || status.mNakedParam.mMAtk > 5000.0f;
+        cheat = cheat || status.mNakedParam.mDef > 1500.0f;
+        cheat = cheat || status.mNakedParam.mMDef > 800.0f;
+        cheat = cheat || status.mNakedParam.mAgi > 250;
+        cheat = cheat || status.mNakedParam.mPowerResist > 3;
+        cheat = cheat || status.mGrowth.mLv > 60.0f;
     }
-    cheat = cheat || status.mUnkE8.mUnk28 > 50.0f;
+    cheat = cheat || status.mBaseParam.mRange > 50.0f;
     cheat = cheat || player->GetMoveSpeed() > 1.5f;
-    cheat = cheat || status.mUnk28.mUnk18 > 0.2f;
-    cheat = cheat || status.mUnk28.mUnk8C > 0.01f;
-    cheat = cheat || status.mUnk28.CheckParamFlag(0x400);
-    cheat = cheat || status.mUnk28.CheckParamFlag(0x800);
-    cheat = cheat || status.mUnk28.CheckParamFlag(0x2000);
-    cheat = cheat || status.mUnk28.CheckParamFlag(0x8000);
-    cheat = cheat || status.mUnk28.CheckParamFlag(0x40000);
-    cheat = cheat || status.mUnk28.CheckParamFlag(0x10000);
-    cheat = cheat || status.HasUnk18(0x1);
-    cheat = cheat || status.HasUnk18(0x4);
-    cheat = cheat || status.HasUnk18(0x10);
-    cheat = cheat || status.HasUnk18(0x20);
-    cheat = cheat || status.HasUnk18(0x40);
-    cheat = cheat || status.HasUnk18(0x80);
-    cheat = cheat || status.HasUnk18(0x4000);
-    cheat = cheat || status.HasUnk18(0x8000);
-    cheat = cheat || status.HasUnk18(0x80000);
-    cheat = cheat || status.HasUnk18(0x400000);
-    cheat = cheat || status.HasUnk18(0x1000000);
-    cheat = cheat || status.HasUnk18(0x2000000);
-    cheat = cheat || status.HasUnk18(0x4000000);
+    cheat = cheat || status.mNakedParam.mCriticalRate > 0.2f;
+    cheat = cheat || status.mNakedParam.mHPRecovery > 0.01f;
+    cheat = cheat || status.mNakedParam.CheckParamFlag(0x400);
+    cheat = cheat || status.mNakedParam.CheckParamFlag(0x800);
+    cheat = cheat || status.mNakedParam.CheckParamFlag(0x2000);
+    cheat = cheat || status.mNakedParam.CheckParamFlag(0x8000);
+    cheat = cheat || status.mNakedParam.CheckParamFlag(0x40000);
+    cheat = cheat || status.mNakedParam.CheckParamFlag(0x10000);
+    cheat = cheat || status.HasImmuneCondition(0x1);
+    cheat = cheat || status.HasImmuneCondition(0x4);
+    cheat = cheat || status.HasImmuneCondition(0x10);
+    cheat = cheat || status.HasImmuneCondition(0x20);
+    cheat = cheat || status.HasImmuneCondition(0x40);
+    cheat = cheat || status.HasImmuneCondition(0x80);
+    cheat = cheat || status.HasImmuneCondition(0x4000);
+    cheat = cheat || status.HasImmuneCondition(0x8000);
+    cheat = cheat || status.HasImmuneCondition(0x80000);
+    cheat = cheat || status.HasImmuneCondition(0x400000);
+    cheat = cheat || status.HasImmuneCondition(0x1000000);
+    cheat = cheat || status.HasImmuneCondition(0x2000000);
+    cheat = cheat || status.HasImmuneCondition(0x4000000);
     cheat = cheat || status.CheckCondition(0x1000);
     cheat = cheat || status.CheckCondition(0x200000);
     cheat = cheat || player->CheckFlag(4);
     cheat = cheat || player->mUnk12AB_02;
-    cheat = cheat || status.mGrowth.mUnk0C > 0.1f;
-    cheat = cheat || status.mGrowth.mUnk10 > 0.1f;
-    cheat = cheat || status.mGrowth.mUnk14 > 0.1f;
-    cheat = cheat || status.mGrowth.mUnk18 > 0.1f;
-    cheat = cheat || status.mGrowth.mUnk1C > 0.1f;
-    cheat = cheat || status.mGrowth.mUnk20 > 0;
+    cheat = cheat || status.mGrowth.mMaxHP > 0.1f;
+    cheat = cheat || status.mGrowth.mAtk > 0.1f;
+    cheat = cheat || status.mGrowth.mMAtk > 0.1f;
+    cheat = cheat || status.mGrowth.mDef > 0.1f;
+    cheat = cheat || status.mGrowth.mMDef > 0.1f;
+    cheat = cheat || status.mGrowth.mAgi > 0;
     return cheat;
 }
 

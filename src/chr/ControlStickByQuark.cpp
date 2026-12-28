@@ -203,7 +203,7 @@ int ControlThrust::VFunc01() {
                 }
             }
         }
-        if (mUnk18 != 0 && (mUnk18->mStatus.mUnk0C & 0x20) == 0x20) {
+        if (mUnk18 != 0 && (mUnk18->mStatus.mCondition & 0x20) == 0x20) {
             GameCamera& camera = GameTask::instance_->mCamera;
             if (model.GetMotionFrame(0) > 42.0f && model.GetMotionFrame(0) <= 75.0f) {
                 atn::RenderConfig::MBlur param = atn::RenderConfig::instance_->GetMotionBlur();
@@ -277,7 +277,7 @@ ControlThrustForKraken::ControlThrustForKraken(CharaTask* owner, Em302Kraken* ta
     : ControlBase(owner) {
     mOwner->mActionMode = 0;
     mOwner->SetUnk560(0x4D);
-    if (target->mUnk60->mUnk24 == 30) {
+    if (target->mUnk60->mSpecialType == 30) {
         atn::EffectManager::instance_->PlayEfp(target->mUnk15F4, &mOwner->mUnk648->mModel, 1.0f);
     }
     mUnk08 = position;
@@ -576,7 +576,7 @@ int ControlThrustForCocoon::VFunc01() {
     if (model.GetMotionFrame(0) >= model.GetMotionEndFrame(0)) {
         return 1;
     }
-    if ((mUnk24->mStatus.mUnk0C & 0x20) != 0x20 && model.GetMotionFrame(0) >= 240.0f) {
+    if ((mUnk24->mStatus.mCondition & 0x20) != 0x20 && model.GetMotionFrame(0) >= 240.0f) {
         return 1;
     }
     return 0;
@@ -641,7 +641,7 @@ int ControlStickSwordSp::fn_80196C68() const {
 }
 
 int ControlMatHoldGuard::VFunc01() {
-    if ((mOwner->mStatus.mUnk0C & 0x20) == 0x20) {
+    if ((mOwner->mStatus.mCondition & 0x20) == 0x20) {
         mOwner->SetDead();
         return 1;
     }
@@ -711,7 +711,7 @@ ControlMatHoldPre::ControlMatHoldPre(CharaTask* owner, CharaTask* holder) : Cont
 int ControlMatHoldPre::VFunc01() {
     atn::Model& model = *mOwner->GetModel();
     model.SetMotionSpeed(0, mUnk08->mModel.GetMotionSpeed(0));
-    if ((mOwner->mStatus.mUnk0C & 0x20) == 0x20) {
+    if ((mOwner->mStatus.mCondition & 0x20) == 0x20) {
         mOwner->SetDead();
         return 1;
     }
@@ -745,7 +745,7 @@ ControlMatHold::ControlMatHold(CharaTask* owner, atn::Matrix3x4* node)
 }
 
 int ControlMatHold::VFunc01() {
-    if ((mOwner->mStatus.mUnk0C & 0x20) == 0x20) {
+    if ((mOwner->mStatus.mCondition & 0x20) == 0x20) {
         mOwner->mUnkF1C = 0;
         mOwner->SetDead();
         return 1;
@@ -1219,7 +1219,7 @@ void ControlThreadDead::VFunc05() { mOwner->mColliCapsule.SetFlags(1); }
 
 ControlThreadRelease::ControlThreadRelease(CharaTask* owner) : ControlBase(owner) {
     atn::Model& model = *mOwner->GetModel();
-    if ((mOwner->mStatus.mUnk0C & 0x20) == 0x20) {
+    if ((mOwner->mStatus.mCondition & 0x20) == 0x20) {
         model.mUnk34C = 1;
         model.mMotionSets[0].mUnk20 = 1.0f;
         model.SetMotion(0, 0x32, 0.0f, 1, 0, 0.1f, 1);
@@ -1337,7 +1337,7 @@ ControlAbsorbedHP::ControlAbsorbedHP(CharaTask* owner, CharaTask* attacker, cons
 
 int ControlAbsorbedHP::VFunc01() {
     atn::Model& model = *mOwner->GetModel();
-    if ((mOwner->mStatus.mUnk0C & 0x20) == 0x20) {
+    if ((mOwner->mStatus.mCondition & 0x20) == 0x20) {
         mOwner->SetDead();
         return 1;
     }

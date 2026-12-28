@@ -443,7 +443,7 @@ void ShopUpGrade::VFunc06(int state) {
         Entry* entry = &mUnk260A4[mUnk2608C[mUnk26088]];
         const db::Item* item = db::GetItem(entry->mItemId);
         if (item != 0) {
-            int newId = item->mUnk134;
+            int newId = item->mUpgradeId;
             if (entry->mPlayerType < 0) {
                 newId = fn_8058D998(entry, 1);
             } else {
@@ -775,7 +775,7 @@ void ShopUpGrade::fn_8058D6DC() {
 
 int ShopUpGrade::fn_8058D7FC(Entry* entry) {
     const db::Item* item = db::GetItem(entry->mItemId);
-    const db::Item* next = db::GetItem(item->mUnk134);
+    const db::Item* next = db::GetItem(item->mUpgradeId);
     if (entry->mIsKnown == 0) {
         return 8;
     }
@@ -797,9 +797,9 @@ int ShopUpGrade::fn_8058D7FC(Entry* entry) {
         }
     } else {
         for (int i = 0; i < MATERIAL_MAX; i++) {
-            const db::Item* material = db::GetItem(item->mUnk11C[i]);
-            if (material != 0 && item->mUnk11C[i] != 0) {
-                if (Inventory::instance_->GetItemNum(material->mId) < item->mUnk12C[i]) {
+            const db::Item* material = db::GetItem(item->mMaterialIds[i]);
+            if (material != 0 && item->mMaterialIds[i] != 0) {
+                if (Inventory::instance_->GetItemNum(material->mId) < item->mMaterialNums[i]) {
                     return 14;
                 }
             }
@@ -824,7 +824,7 @@ int ShopUpGrade::fn_8058D998(Entry* entry, int addItem) {
     int newId = 0;
     const db::Item* item = db::GetItem(entry->mItemId);
     if (item != 0) {
-        newId = item->mUnk134;
+        newId = item->mUpgradeId;
         const db::Item* next = db::GetItem(newId);
         if (next == 0) {
             Inventory::instance_->SubItem(MATERIAL_EXTRA, 1);
@@ -834,9 +834,9 @@ int ShopUpGrade::fn_8058D998(Entry* entry, int addItem) {
             }
         } else {
             for (int i = 0; i < MATERIAL_MAX; i++) {
-                const db::Item* material = db::GetItem(item->mUnk11C[i]);
-                if (material != 0 && item->mUnk11C[i] != 0) {
-                    Inventory::instance_->SubItem(material->mId, item->mUnk12C[i]);
+                const db::Item* material = db::GetItem(item->mMaterialIds[i]);
+                if (material != 0 && item->mMaterialIds[i] != 0) {
+                    Inventory::instance_->SubItem(material->mId, item->mMaterialNums[i]);
                 }
             }
             Inventory::instance_->fn_8044D6AC(entry->mPrice);
@@ -918,12 +918,12 @@ struct ArmorValueLess {
             }
             return false;
         }
-        if (fabsf(armorA->mUnk08 - armorB->mUnk08) < FLT_EPSILON) {
+        if (fabsf(armorA->mDef - armorB->mDef) < FLT_EPSILON) {
             const db::Item* itemA = db::GetItem(a.mItemId);
             const db::Item* itemB = db::GetItem(b.mItemId);
             return wcscmp(itemA->mName, itemB->mName) < 0;
         }
-        return armorA->mUnk08 > armorB->mUnk08;
+        return armorA->mDef > armorB->mDef;
     }
 };
 
@@ -982,12 +982,12 @@ struct WeaponValueLess {
             }
             return false;
         }
-        if (fabsf(weaponA->mUnk00 - weaponB->mUnk00) < FLT_EPSILON) {
+        if (fabsf(weaponA->mAtk - weaponB->mAtk) < FLT_EPSILON) {
             const db::Item* itemA = db::GetItem(a.mItemId);
             const db::Item* itemB = db::GetItem(b.mItemId);
             return wcscmp(itemA->mName, itemB->mName) < 0;
         }
-        return weaponA->mUnk00 > weaponB->mUnk00;
+        return weaponA->mAtk > weaponB->mAtk;
     }
 };
 
@@ -998,17 +998,17 @@ static bool IsShopArmor(int shopType, const EquipParam* armor) {
         switch (shopType) {
         case 0:
         case 1:
-            if (!(armor->mUnkA8 >= 8 && armor->mUnkA8 <= 10)) {
+            if (!(armor->mType >= 8 && armor->mType <= 10)) {
                 result = true;
             }
             break;
         case 2:
-            if (armor->mUnkA8 == 9 || armor->mUnkA8 == 10) {
+            if (armor->mType == 9 || armor->mType == 10) {
                 result = true;
             }
             break;
         case 3:
-            if (armor->mUnkA8 == 8) {
+            if (armor->mType == 8) {
                 result = true;
             }
             break;
@@ -1049,7 +1049,7 @@ void ShopUpGrade::fn_8058DB14() {
                 if (members[i] == 0 && j == 1) {
                     weapon = GetArmsParam(1, equipment->mWeapon[j].mNumber);
                 }
-                if (weapon != 0 && weapon->mUnkF0 == isCrossbow) {
+                if (weapon != 0 && weapon->mIsCrossbow == isCrossbow) {
                     fn_805969D8(GetItemIdByWeapon(weapon), members[i], j, 1);
                 }
             }
@@ -1060,7 +1060,7 @@ void ShopUpGrade::fn_8058DB14() {
                 int id = item->mId;
                 if (db::IsWeaponItemId(id) && inventory->GetItemNumByIndex(i) > 0) {
                     const ArmsParam* weapon = db::GetWeaponByItemId(id);
-                    if (weapon != 0 && weapon->mUnkF0 == isCrossbow) {
+                    if (weapon != 0 && weapon->mIsCrossbow == isCrossbow) {
                         fn_805969D8(id, -1, -1, 1);
                     }
                 }
@@ -1116,7 +1116,7 @@ void ShopUpGrade::fn_805969D8(int id, int playerType, int slot, int isKnown) {
     if (item == 0) {
         return;
     }
-    if (db::GetItem(item->mUnk134) == 0) {
+    if (db::GetItem(item->mUpgradeId) == 0) {
         hasExtra = 0;
         if (GameTask::instance_ != 0 && GameTask::instance_->GetGlobalFlag(FLAG_EXTRA_UPGRADE) > 0) {
             hasExtra = 1;
@@ -1129,7 +1129,7 @@ void ShopUpGrade::fn_805969D8(int id, int playerType, int slot, int isKnown) {
             hasExtra = 0;
         }
         if (hasExtra != 0 && isKnown != 0) {
-            entry.mPrice = item->mUnkC8 / 500 * 100 + 500;
+            entry.mPrice = item->mPrice / 500 * 100 + 500;
             entry.mCanUpgrade = 1;
         } else {
             entry.mPrice = 0;
@@ -1143,11 +1143,11 @@ void ShopUpGrade::fn_805969D8(int id, int playerType, int slot, int isKnown) {
         if (GameTask::instance_ != 0 && GameTask::instance_->GetGlobalFlag(FLAG_EXTRA_UPGRADE) > 0) {
             hasExtra = 1;
         }
-        if (hasExtra == 0 && item->mUnk11C[0] == MATERIAL_EXTRA) {
+        if (hasExtra == 0 && item->mMaterialIds[0] == MATERIAL_EXTRA) {
             entry.mPrice = 0;
             entry.mCanUpgrade = 0;
         } else {
-            entry.mPrice = item->mUnk130;
+            entry.mPrice = item->mUpgradePrice;
             if (GameTask::instance_ != 0) {
                 int discount = GameTask::instance_->GetGlobalFlag(FLAG_DISCOUNT);
                 entry.mPrice = entry.mPrice * (100 - discount) / 100;
@@ -1291,7 +1291,7 @@ void ShopUpGrade::fn_80597558(Entry* entry) {
 
     int isExtra = 0;
     const db::Item* item = db::GetItem(entry->mItemId);
-    const db::Item* next = db::GetItem(item->mUnk134);
+    const db::Item* next = db::GetItem(item->mUpgradeId);
     const EquipParam* newArmor = 0;
     const EquipParam* newLower = 0;
     const ArmsParam* newWeapon = 0;
@@ -1346,11 +1346,11 @@ void ShopUpGrade::fn_80597558(Entry* entry) {
             }
         } else {
             for (int i = 0; i < MATERIAL_MAX; i++) {
-                const db::Item* material = db::GetItem(item->mUnk11C[i]);
-                if (material != 0 && item->mUnk11C[i] != 0) {
+                const db::Item* material = db::GetItem(item->mMaterialIds[i]);
+                if (material != 0 && item->mMaterialIds[i] != 0) {
                     int num = inventory->GetItemNum(material->mId);
-                    fn_80598534(mUnk25BBC[i], material, -1, item->mUnk12C[i], num, 1);
-                    if (item->mUnk12C[i] <= num) {
+                    fn_80598534(mUnk25BBC[i], material, -1, item->mMaterialNums[i], num, 1);
+                    if (item->mMaterialNums[i] <= num) {
                         mUnk25BBC[i]->SetVariableColor("itemCol", 255.0f, 255.0f, 255.0f);
                     } else {
                         mUnk25BBC[i]->SetVariableColor("itemCol", 128.0f, 128.0f, 128.0f);
@@ -1365,9 +1365,9 @@ void ShopUpGrade::fn_80597558(Entry* entry) {
     for (int i = 0; i < SKILL_MAX; i++) {
         const db::wp::SP* skill = 0;
         if (newArmor != 0) {
-            skill = &newArmor->mUnkE4[i];
+            skill = &newArmor->mSPs[i];
         } else if (newWeapon != 0) {
-            skill = &newWeapon->mUnkC4[i];
+            skill = &newWeapon->mSPs[i];
         }
         wchar_t text[256];
         mUnk25BB0[i]->MeltTask();
@@ -1419,31 +1419,31 @@ void ShopUpGrade::fn_80597558(Entry* entry) {
     memset(before, 0, sizeof(before));
     memset(after, 0, sizeof(after));
     if (param != 0) {
-        before[0] = (int)param->mUnk00;
-        before[1] = (int)param->mUnk08;
+        before[0] = (int)param->mAtk;
+        before[1] = (int)param->mDef;
         before[2] = 0;
-        before[3] = (int)param->mUnk0C;
-        before[4] = (int)param->mUnk04;
+        before[3] = (int)param->mMDef;
+        before[4] = (int)param->mMAtk;
     }
     if (lowerParam != 0) {
-        before[0] += (int)lowerParam->mUnk00;
-        before[1] += (int)lowerParam->mUnk08;
-        before[3] += (int)lowerParam->mUnk0C;
-        before[4] += (int)lowerParam->mUnk04;
+        before[0] += (int)lowerParam->mAtk;
+        before[1] += (int)lowerParam->mDef;
+        before[3] += (int)lowerParam->mMDef;
+        before[4] += (int)lowerParam->mMAtk;
     }
     int change[5];
     memset(change, 0, sizeof(change));
     if (param != 0 && newParam != 0) {
-        change[0] = (int)newParam->mUnk00 - (int)param->mUnk00;
-        change[1] = (int)newParam->mUnk08 - (int)param->mUnk08;
+        change[0] = (int)newParam->mAtk - (int)param->mAtk;
+        change[1] = (int)newParam->mDef - (int)param->mDef;
         change[2] = 0;
-        change[3] = (int)newParam->mUnk0C - (int)param->mUnk0C;
-        change[4] = (int)newParam->mUnk04 - (int)param->mUnk04;
+        change[3] = (int)newParam->mMDef - (int)param->mMDef;
+        change[4] = (int)newParam->mMAtk - (int)param->mMAtk;
         if (lowerParam != 0 && newLowerParam != 0) {
-            change[0] += (int)newLowerParam->mUnk00 - (int)lowerParam->mUnk00;
-            change[1] += (int)newLowerParam->mUnk08 - (int)lowerParam->mUnk08;
-            change[3] += (int)newLowerParam->mUnk0C - (int)lowerParam->mUnk0C;
-            change[4] += (int)newLowerParam->mUnk04 - (int)lowerParam->mUnk04;
+            change[0] += (int)newLowerParam->mAtk - (int)lowerParam->mAtk;
+            change[1] += (int)newLowerParam->mDef - (int)lowerParam->mDef;
+            change[3] += (int)newLowerParam->mMDef - (int)lowerParam->mMDef;
+            change[4] += (int)newLowerParam->mMAtk - (int)lowerParam->mMAtk;
         }
         for (int i = 0; i < 5; i++) {
             after[i] = before[i] + change[i];
@@ -1507,7 +1507,7 @@ void ShopUpGrade::fn_80598534(Layout* layout, const db::Item* item, int price, i
         if (isKnown == 0) {
             const ArmsParam* weapon = db::GetWeaponByItemId(item->mId);
             if (weapon != 0) {
-                layout->SetVariableString("itemName", lbl_8087F1E4->GetText(weapon->mUnkB8 + 235));
+                layout->SetVariableString("itemName", lbl_8087F1E4->GetText(weapon->mKind + 235));
             } else {
                 layout->SetVariableString("itemName", L"--");
             }

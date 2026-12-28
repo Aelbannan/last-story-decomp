@@ -44,7 +44,7 @@ ControlWallUp::ControlWallUp(CharaTask* owner, const atn::Vector3& a, const atn:
     model->SetMotionSpeed(0, 1.3f);
     mOwner->SetSkill(db::GetSkill(205));
     mOwner->mUnkF60.mUnk0C = mUnk08;
-    mOwner->mUnkF60.mUnk18 = mOwner->mSkill->mEffect.mUnk44;
+    mOwner->mUnkF60.mUnk18 = mOwner->mSkill->mEffect.mRadius;
     mUnk48 = mUnk14.y;
 }
 
@@ -89,7 +89,7 @@ int ControlWallUp::VFunc01() {
             }
         }
         mOwner->mUnkF60.mUnk0C = mUnk08;
-        mOwner->mUnkF60.mUnk18 = mOwner->mSkill->mEffect.mUnk44;
+        mOwner->mUnkF60.mUnk18 = mOwner->mSkill->mEffect.mRadius;
         atn::Vector3 start(mOwner->GetPosition());
         start.y = 10.0f + mUnk14.y;
         atn::Vector3 end(mUnk08);
@@ -226,7 +226,7 @@ int ControlWallSlash::VFunc01() {
             mUnk30 = 1;
             mOwner->fn_8016DA4C();
             Hit(mOwner->mSkill, mOwner->GetPosition(), mOwner->GetDirection());
-            if (mOwner->mStatus.HasUnk2F4()) {
+            if (mOwner->mStatus.HasTensionTime()) {
                 const db::Skill* bonusSkill = db::GetSkill(5013);
                 BattleTask* bonusTask = BattleTask::Order();
                 bonusTask->fn_800FB4B0(mOwner, bonusSkill, bonusTask->GetHitId(), mOwner->GetPosition(), 0, 30, -1, 1);

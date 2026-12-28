@@ -75,23 +75,23 @@ void fn_80204958() {
             param.mNumber = GetNumber(name);
             strncpy(param.mName, csv.GetNextCell(), sizeof(param.mName));
             csv.GetNextCell();
-            param.mUnk28 = atn::atof(csv.GetNextCell());
-            param.mUnk2C = atn::atof(csv.GetNextCell());
+            param.mNoticeBattleRange = atn::atof(csv.GetNextCell());
+            param.mNoticePlayerRange = atn::atof(csv.GetNextCell());
             param.mBattleMoveRange = atn::atof(csv.GetNextCell());
             param.mUnk34 = atn::atof(csv.GetNextCell());
             param.mUnk38 = atn::atof(csv.GetNextCell());
-            param.mUnk3C = atoi(csv.GetNextCell());
-            param.mUnk40 = atoi(csv.GetNextCell());
-            param.mUnk44 = atoi(csv.GetNextCell());
-            param.mUnk48 = atoi(csv.GetNextCell());
-            param.mUnk4C = atn::atof(csv.GetNextCell());
-            param.mUnk50 = atn::atof(csv.GetNextCell());
+            param.mAttackTimeMean = atoi(csv.GetNextCell());
+            param.mAttackTimeWidth = atoi(csv.GetNextCell());
+            param.mWaitTimeMean = atoi(csv.GetNextCell());
+            param.mWaitTimeWidth = atoi(csv.GetNextCell());
+            param.mSightRange = atn::atof(csv.GetNextCell());
+            param.mSightAngle = atn::atof(csv.GetNextCell());
             param.mUnk54 = atn::atof(csv.GetNextCell());
             param.mUnk58 = atn::atof(csv.GetNextCell());
             param.mUnk5C = atn::atof(csv.GetNextCell());
             param.mUnk60 = atn::atof(csv.GetNextCell());
             for (int i = 0; i < 9; i++) {
-                param.mUnk64[i] = atn::atof(csv.GetNextCell());
+                param.mParams[i] = atn::atof(csv.GetNextCell());
             }
             param.mUnk88 = atoi(csv.GetNextCell());
             param.mUnk8C = atoi(csv.GetNextCell());

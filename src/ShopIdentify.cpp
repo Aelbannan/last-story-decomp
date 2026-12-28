@@ -449,7 +449,7 @@ void ShopIdentify::fn_80589AF8() {
             } else {
                 const ArmsParam* weapon = db::GetWeaponByItemId(entry->mItemId);
                 if (weapon != 0) {
-                    mUnk25B74[i]->SetVariableString("itemName", lbl_8087F1E4->GetText(weapon->mUnkB8 + 235));
+                    mUnk25B74[i]->SetVariableString("itemName", lbl_8087F1E4->GetText(weapon->mKind + 235));
                 } else {
                     mUnk25B74[i]->SetVariableString("itemName", L"WEAPON");
                 }
@@ -503,7 +503,7 @@ void ShopIdentify::fn_8058A0F4(Entry* entry) {
     const ArmsParam* weapon = db::GetWeaponByItemId(entry->mItemId);
     std::wstring name;
     if (weapon != 0) {
-        name = lbl_8087F1E4->GetText(weapon->mUnkB8 + 235);
+        name = lbl_8087F1E4->GetText(weapon->mKind + 235);
     }
     mUnk25B9C->GetVars().SetVariableString("before", fn_801170C8(0, 10080, name.c_str()));
     mUnk25B9C->GetVars().SetVariableString("after", item->mName);

@@ -38,11 +38,11 @@ void fn_8021ED08() {
         if (cell[0] != L';') {
             db::TutorialInfo* info = &sTable[index];
             info->mNo = atn::atoi(cell);
-            info->mUnk04 = atn::atoi(csv.GetNextCell());
+            info->mIsPopup = atn::atoi(csv.GetNextCell());
             atn::Font::Order()->fn_8006F5E8(text, csv.GetNextCell());
             info->mFileName = text.c_str();
-            info->mUnk28 = csv.GetNextCell();
-            info->mUnkA8 = atn::atoi(csv.GetNextCell());
+            info->mItemText = csv.GetNextCell();
+            info->mCategory = atn::atoi(csv.GetNextCell());
             atn::Font::Order()->fn_8006F5E8(text, csv.GetNextCell());
             info->mComment = text.c_str();
             index++;

@@ -215,8 +215,8 @@ void fn_8021DBEC() {
                     break;
                 }
                 table->mItemIds[i] = atoi(csv.GetNextCell());
-                table->mUnk48[i] = atoi(csv.GetNextCell());
-                table->mUnk88[i] = atoi(csv.GetNextCell());
+                table->mNums[i] = atoi(csv.GetNextCell());
+                table->mPrices[i] = atoi(csv.GetNextCell());
                 table->mRates[i] = atn::atof(csv.GetNextCell());
                 i++;
             }
@@ -254,8 +254,8 @@ int fn_8021DECC(const MerchantItemTable* table, int* itemId, int* value48, int* 
         }
         if (value < table->mRates[i]) {
             *itemId = table->mItemIds[i];
-            *value48 = table->mUnk48[i];
-            *value88 = table->mUnk88[i];
+            *value48 = table->mNums[i];
+            *value88 = table->mPrices[i];
             return 1;
         }
         value -= table->mRates[i];

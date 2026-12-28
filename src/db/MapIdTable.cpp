@@ -130,19 +130,19 @@ void fn_80216CD0() {
         wcsncpy(map.mName, csv.GetNextCell(), 0x20);
         csv.GetNextCell();
         map.mUnk50 = atn::atoi(csv.GetNextCell());
-        map.mUnk54 = atn::atoi(csv.GetNextCell());
-        map.mUnk58 = atn::atoi(csv.GetNextCell());
-        position = ReadSjisCell(&map.mUnk5C, csv.GetNextCell(), sMapIdText, position);
-        position = ReadSjisCell(&map.mUnk60, csv.GetNextCell(), sMapIdText, position);
-        map.mUnk64 = atn::atof(csv.GetNextCell());
-        position = ReadSjisCell(&map.mUnk68, csv.GetNextCell(), sMapIdText, position);
+        map.mMemberMax = atn::atoi(csv.GetNextCell());
+        map.mReflectScale = atn::atoi(csv.GetNextCell());
+        position = ReadSjisCell(&map.mCameraFile, csv.GetNextCell(), sMapIdText, position);
+        position = ReadSjisCell(&map.mAmbientCameraFile, csv.GetNextCell(), sMapIdText, position);
+        map.mAmbientCameraRate = atn::atof(csv.GetNextCell());
+        position = ReadSjisCell(&map.mSoundBank, csv.GetNextCell(), sMapIdText, position);
         position = ReadSjisCell(&map.mEfpName, csv.GetNextCell(), sMapIdText, position);
-        position = ReadSjisCell(&map.mUnk70, csv.GetNextCell(), sMapIdText, position);
+        position = ReadSjisCell(&map.mTextureName, csv.GetNextCell(), sMapIdText, position);
         for (int i = 0; i < 16; i++) {
             map.mAttrIds[i] = atn::atoi(csv.GetNextCell());
         }
-        map.mUnkB8 = 0;
-        map.mUnkBC = 0;
+        map.mCharaIds = 0;
+        map.mLevelAdd = 0;
         index++;
     }
     atn::Loader::sInstance->FreeFile(data);
@@ -159,9 +159,9 @@ void fn_80216CD0() {
             subCsv.GetNextCell();
             db::MapIDTable* map = FindMapId(name);
             if (map != 0) {
-                map->mUnkBC = atn::atoi(subCsv.GetNextCell());
-                map->mUnkC4 = atn::atof(subCsv.GetNextCell());
-                map->mUnkC0 = atn::atoi(subCsv.GetNextCell());
+                map->mLevelAdd = atn::atoi(subCsv.GetNextCell());
+                map->mLevelRate = atn::atof(subCsv.GetNextCell());
+                map->mLevelBase = atn::atoi(subCsv.GetNextCell());
                 map->mUnkC8 = atn::atoi(subCsv.GetNextCell());
             }
         }
@@ -218,14 +218,14 @@ void fn_802174F4() {
         if (map == 0) {
             return;
         }
-        map->mUnkB8 = &sMapCharas[index];
+        map->mCharaIds = &sMapCharas[index];
         int count = 0;
         const char* cell = csv.GetNextCell();
         while ((int)strlen(cell) != 0) {
-            map->mUnkB8[count++] = atoi(cell);
+            map->mCharaIds[count++] = atoi(cell);
             cell = csv.GetNextCell();
         }
-        map->mUnkB8[count++] = -1;
+        map->mCharaIds[count++] = -1;
         index += count;
     }
     atn::Loader::sInstance->FreeFile(data);

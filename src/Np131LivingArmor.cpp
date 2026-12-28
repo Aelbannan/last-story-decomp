@@ -57,9 +57,9 @@ bool Np131LivingArmor::Query() {
         return false;
     }
     if (BattleCharaTask::Query()) {
-        mStatus.mUnk18 |= 0x180;
-        mStatus.mUnk18 |= 0x10041;
-        mUnk14EC = 0.8f * mStatus.mUnkE8.mUnk84;
+        mStatus.mImmuneCondition |= 0x180;
+        mStatus.mImmuneCondition |= 0x10041;
+        mUnk14EC = 0.8f * mStatus.mBaseParam.mMaxHP;
         return true;
     }
     return false;
@@ -211,7 +211,7 @@ void Np131LivingArmor::fn_80546B88() {
         mRotation = mUnk14DC->mRotation;
         mActionMode = 7;
         mStatus.ResetHpMp();
-        mStatus.mUnk224 = 0;
+        mStatus.mLife = 0;
         mColliCapsule.SetFlags(1);
         fn_8015495C(0, 1, 1, 1);
         mAIData.mUnkC0 = 1;
@@ -247,7 +247,7 @@ void Np131LivingArmor::Damaged(AttackInfo& info, int a) {
         info.mUnk64.mKind = 3;
         info.mUnk90 = 0;
         info.mUnk84 = 2;
-        info.mUnk88 = info.mSkill->mUnkC4;
+        info.mUnk88 = info.mSkill->mHitEffectType;
         info.mUnk64.mAmount = 0;
         return;
     }

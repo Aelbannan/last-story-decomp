@@ -111,7 +111,7 @@ Em201ZanGurg::Em201ZanGurg(atn::Task* parent, const gs::NpcSetPoint* point)
     Event::String fileName(path + name);
     mUnk14B0.VFunc01(fileName.c_str());
     mUnk12A5_40 = 1;
-    mStatus.mUnkE8.mUnk9C |= 0x10;
+    mStatus.mBaseParam.mFlags |= 0x10;
     mUnk16DC = 0;
     mAttackFrequicy = 10;
     mUnk16F8.LoadRequest("/effect/ef_sk026a.efp");
@@ -123,10 +123,10 @@ bool Em201ZanGurg::Query() {
     if (!IsLoading() && (mUnk1438 == 0 || mUnk1438->IsQueriedTask()) && !mUnk16F8.IsLoading() &&
         !mUnk14B0.IsLoading()) {
         fn_80262E6C(mUnk14B0.GetBuffer(), mUnk14B0.GetSize());
-        mStatus.mUnk18 |= 0x1C0;
-        mStatus.mUnk18 |= 0x10000;
-        mStatus.mUnk18 |= 0xC21D;
-        mStatus.mUnk18 |= 0x3800000;
+        mStatus.mImmuneCondition |= 0x1C0;
+        mStatus.mImmuneCondition |= 0x10000;
+        mStatus.mImmuneCondition |= 0xC21D;
+        mStatus.mImmuneCondition |= 0x3800000;
         mUnk56C = 0.1f;
         mUnk12A4_01 = 0;
         mModel.SetMaterialColor("em201_arm_l", atn::Color(0.49803925f, 0.49803925f, 0.49803925f, 0.0f),
@@ -217,7 +217,7 @@ void Em201ZanGurg::Draw() {
 void Em201ZanGurg::Damaged(AttackInfo& info, int a) {
     info.mUnk10 *= 0.0f;
     if (mAIType == 1) {
-        mStatus.mUnkE8.mUnk08 -= rand() % 50 + 300;
+        mStatus.mBaseParam.mDef -= rand() % 50 + 300;
     } else {
         if (info.mAttacker != 0) {
             if (info.mUnk44 == 0) {
@@ -230,7 +230,7 @@ void Em201ZanGurg::Damaged(AttackInfo& info, int a) {
         info.mUnk64.mKind = 1;
         info.mUnk90 = 1;
         info.mUnk84 = 1;
-        info.mUnk88 = info.mSkill->mUnkC4;
+        info.mUnk88 = info.mSkill->mHitEffectType;
         info.mUnk64.mAmount = 0;
         info.mUnk94 |= 0x8008;
         DamageInfo damage;
@@ -243,7 +243,7 @@ void Em201ZanGurg::Damaged(AttackInfo& info, int a) {
     DamagedSub(info);
     mUnk16DC -= 20;
     if (mAIType == 1) {
-        mStatus.mUnkE8.mUnk08 = 5000.0f;
+        mStatus.mBaseParam.mDef = 5000.0f;
     }
 }
 
@@ -350,13 +350,13 @@ void Em201ZanGurg::fn_8026442C() {
 
 void Em201ZanGurg::fn_8026474C() {
     mSkill = db::GetSkill(mMagicSkillId);
-    mUnkFBC = mSkill->mUnkC0;
-    if (mUnkFB8 < mSkill->mUnkC0) {
+    mUnkFBC = mSkill->mCastTime;
+    if (mUnkFB8 < mSkill->mCastTime) {
         mUnkFB8 += 1.0f;
         if (mModel.GetMotionFrame(0) >= 20.0f) {
             mModel.SetMotionSpeed(0, 0.1f);
         }
-        if (mUnkFB8 == mSkill->mUnkC0) {
+        if (mUnkFB8 == mSkill->mCastTime) {
             mActionMode = 10;
             mUnk560 = 0x1E;
             float frame = mModel.GetMotionFrame(0);

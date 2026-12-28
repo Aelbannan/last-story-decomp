@@ -10,69 +10,70 @@
 
 struct ParamCommon {
     ParamCommon()
-        : mUnk00(0.0f), mUnk04(0.0f), mUnk08(0.0f), mUnk0C(0.0f), mUnk10(1.0f), mUnk14(1.0f),
-          mUnk18(0.0f), mUnk1C(0.0f), mUnk20(0), mUnk24(0), mUnk28(0.0f), mUnk2C(0.0f),
-          mUnk30(0), mUnk34(0) {
+        : mAtk(0.0f), mMAtk(0.0f), mDef(0.0f), mMDef(0.0f), mGuardDefRate(1.0f), mGuardMDefRate(1.0f),
+          mCriticalRate(0.0f), mUnk1C(0.0f), mShotMax(0), mReloadTime(0), mRange(0.0f), mSpread(0.0f),
+          mPower(0), mPowerResist(0) {
         for (int i = 0; i < 7; i++) {
             mUnk38[i] = 0.0f;
-            mUnk54[i] = 0.0f;
+            mAttributeRates[i] = 0.0f;
         }
     }
 
-    float mUnk00;     // +0x00
-    float mUnk04;     // +0x04
-    float mUnk08;     // +0x08
-    float mUnk0C;     // +0x0C
-    float mUnk10;     // +0x10
-    float mUnk14;     // +0x14
-    float mUnk18;     // +0x18
-    float mUnk1C;     // +0x1C
-    int mUnk20;       // +0x20, no column in equip_param.csv
-    int mUnk24;       // +0x24, no column in equip_param.csv
-    float mUnk28;     // +0x28
-    float mUnk2C;     // +0x2C
-    int mUnk30;       // +0x30
-    int mUnk34;       // +0x34
-    float mUnk38[7];  // +0x38, one column, separated
-    float mUnk54[7];  // +0x54, only chara_param.csv has a column for it
-    int mUnk70[2];    // +0x70, copied, but neither the constructors nor the parsers write it
+    float mAtk;                // +0x00, debug text "Atk %.2f"
+    float mMAtk;               // +0x04, debug text "MAtk %.2f"
+    float mDef;                // +0x08, debug text "Def %.2f"
+    float mMDef;               // +0x0C, debug text "MDef %.2f"
+    float mGuardDefRate;       // +0x10
+    float mGuardMDefRate;      // +0x14
+    float mCriticalRate;       // +0x18
+    float mUnk1C;              // +0x1C
+    int mShotMax;              // +0x20, no column in equip_param.csv
+    int mReloadTime;           // +0x24, no column in equip_param.csv
+    float mRange;              // +0x28
+    float mSpread;             // +0x2C
+    int mPower;                // +0x30
+    int mPowerResist;          // +0x34
+    float mUnk38[7];           // +0x38, one column, separated
+    float mAttributeRates[7];  // +0x54, only chara_param.csv has a column for it
+    int mUnk70[2];             // +0x70, copied, but neither the constructors nor the parsers write it
 };
 
 // sizeof 0xC0: the block 0x8012C6D4 copies as a unit out of the character parameter
 // table. The type name is in LastWorld_tools.rso; that it is this block is inferred.
 // 0x8012D628 combines two blocks: +0x10 and +0x14 multiply, +0x00..+0x34 otherwise add.
+// The names of the members are descriptive, also in ParamCommon, unless a comment names a text for them.
 class CharaParamBase : public ParamCommon {
 public:
     CharaParamBase()
-        : mUnk78(1), mUnk7C(0), mUnk80(0), mUnk84(0), mUnk88(0),
-          mUnk8C(0.0f), mUnk90(0.0f), mUnk94(0), mUnk98(0), mUnk9C(0) {}
+        : mLv(1), mLevelAdd(0), mUnk80(0), mMaxHP(0), mMaxMP(0),
+          mHPRecovery(0.0f), mMPRecovery(0.0f), mAgi(0), mMaxLife(0), mFlags(0) {}
 
     // Weak function in the game, name descriptive.
-    bool CheckParamFlag(unsigned int mask) const { return (mUnk9C & mask) == mask; }  // 0x801404E0
-    void SetParamFlag(unsigned int flags) { mUnk9C |= flags; }  // 0x802660FC, name descriptive
-    void fn_802660EC(unsigned int flags) { mUnk9C &= ~flags; }  // 0x802660EC
+    bool CheckParamFlag(unsigned int mask) const { return (mFlags & mask) == mask; }  // 0x801404E0
+    void SetParamFlag(unsigned int flags) { mFlags |= flags; }  // 0x802660FC, name descriptive
+    void fn_802660EC(unsigned int flags) { mFlags &= ~flags; }  // 0x802660EC
 
-    int mUnk78;        // +0x78
-    int mUnk7C;        // +0x7C
-    int mUnk80;        // +0x80
-    int mUnk84;        // +0x84, bit flags
-    int mUnk88;        // +0x88
-    float mUnk8C;      // +0x8C
-    float mUnk90;      // +0x90
-    int mUnk94;        // +0x94
-    int mUnk98;        // +0x98
-    unsigned int mUnk9C;  // +0x9C
-    int mUnkA0[8];     // +0xA0, copied but never written by the constructor; type unknown
+    int mLv;              // +0x78, debug text "Lv %d"
+    int mLevelAdd;        // +0x7C
+    int mUnk80;           // +0x80
+    int mMaxHP;           // +0x84
+    int mMaxMP;           // +0x88
+    float mHPRecovery;    // +0x8C
+    float mMPRecovery;    // +0x90
+    int mAgi;             // +0x94, menu variable "oldAgi"
+    int mMaxLife;         // +0x98
+    unsigned int mFlags;  // +0x9C, bit flags
+    int mUnkA0[8];        // +0xA0, copied but never written by the constructor; type unknown
 };
 
 struct SkillPack {
     SkillPack() { memset(this, 0, sizeof(*this)); }  // inlined in 0x800E2F20
     SkillPack(int id) {                              // 0x80339718
         memset(this, 0, sizeof(*this));
-        mUnk00[0] = id;
+        mSkillIds[0] = id;
     }
 
-    int mUnk00[2];  // +0x00, numbers of two skills, the second one is 0 for most
+    int mSkillIds[2];  // +0x00, numbers of two skills, the second one is 0 for most
 };
 
 #endif  // DB_CHARAPARAMBASE_H

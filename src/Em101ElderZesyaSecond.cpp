@@ -38,7 +38,7 @@ inline int Em101ElderZesyaSecond::CountNearPlayers(const atn::Vector3& position,
     atn::Vector3 center(position);
     int count = 0;
     for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
-        if ((player->mStatus.mUnk0C & 0x20) != 0x20) {
+        if ((player->mStatus.mCondition & 0x20) != 0x20) {
             if ((player->mPosition - center).GetSquareLength() < range * range) {
                 count++;
             }
@@ -111,11 +111,11 @@ bool Em101ElderZesyaSecond::Query() {
                 }
             } while (csv.NextLine());
         }
-        mStatus.mUnk18 |= 0x141;
-        mStatus.mUnk18 |= 0x10000;
-        mStatus.mUnk18 |= 0x21C;
-        mStatus.mUnk18 |= 0x80C000;
-        mStatus.mUnk18 |= 0x3000000;
+        mStatus.mImmuneCondition |= 0x141;
+        mStatus.mImmuneCondition |= 0x10000;
+        mStatus.mImmuneCondition |= 0x21C;
+        mStatus.mImmuneCondition |= 0x80C000;
+        mStatus.mImmuneCondition |= 0x3000000;
         atn::Sphere shape;
         shape.mRadius = 20.0f;
         shape.mCenter = atn::Vector3(0.0f, -10000.0f, 0.0f);
@@ -298,10 +298,10 @@ void Em101ElderZesyaSecond::Damaged(AttackInfo& info, int a) {
     } else if (mUnk1554 != 0) {
         if (info.mAttacker != 0 && info.mSkill != 0) {
             bool broken = false;
-            if (mUnk15D4 == 0 && info.mSkill->mUnk74[3] > 0.0f) {
+            if (mUnk15D4 == 0 && info.mSkill->mAttributes[3] > 0.0f) {
                 broken = true;
             }
-            if (mUnk15D4 == 1 && info.mSkill->mUnk74[0] > 0.0f) {
+            if (mUnk15D4 == 1 && info.mSkill->mAttributes[0] > 0.0f) {
                 broken = true;
             }
             if (broken) {
@@ -352,7 +352,7 @@ void Em101ElderZesyaSecond::DamagedSub(AttackInfo& info) {
             StartDamageReaction(info.mUnk28 * 2.0f, -1);
         }
     }
-    if ((mStatus.mUnk0C & 0x20) == 0x20) {
+    if ((mStatus.mCondition & 0x20) == 0x20) {
         if (GameTask::instance_->GetLocalFlag(38) > 0 && info.mAttacker != 0 && info.mAttacker->mType == 0) {
             ClearConditionEffect();
             fn_80178A6C();
@@ -396,10 +396,10 @@ void Em101ElderZesyaSecond::fn_8025B9EC() {
 void Em101ElderZesyaSecond::fn_8025BD1C() {
     bool isEnd = false;
     mSkill = db::GetSkill(mSkillIds[mUnk14E0]);
-    mUnkFBC = mSkill->mUnkC0;
-    if (mUnkFB8 < mSkill->mUnkC0) {
+    mUnkFBC = mSkill->mCastTime;
+    if (mUnkFB8 < mSkill->mCastTime) {
         mUnkFB8 += 1.0f;
-        if (mUnkFB8 == mSkill->mUnkC0) {
+        if (mUnkFB8 == mSkill->mCastTime) {
             isEnd = true;
         }
     } else {
@@ -550,10 +550,10 @@ int Em101ElderZesyaSecond::GetMagicGuardType(CharaTask* attacker, const db::Skil
                                              const atn::Vector3& b) const {
     if (mUnk1554 != 0 && skill != 0) {
         bool broken = false;
-        if (mUnk15D4 == 0 && skill->mUnk74[3] > 0.0f) {
+        if (mUnk15D4 == 0 && skill->mAttributes[3] > 0.0f) {
             broken = true;
         }
-        if (mUnk15D4 == 1 && skill->mUnk74[0] > 0.0f) {
+        if (mUnk15D4 == 1 && skill->mAttributes[0] > 0.0f) {
             broken = true;
         }
         if (!broken) {

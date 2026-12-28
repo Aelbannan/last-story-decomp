@@ -63,12 +63,12 @@ void LoadGrowthCurve() {
                 GrowthCurve& curve = sGrowthCurves[index];
                 curve.mId = atoi(cell);
                 csv.GetNextCell();
-                curve.mUnk40.Read(csv, tree);
-                curve.mUnk04.Read(csv, tree);
-                curve.mUnk10.Read(csv, tree);
-                curve.mUnk1C.Read(csv, tree);
-                curve.mUnk28.Read(csv, tree);
-                curve.mUnk34.Read(csv, tree);
+                curve.mMaxHP.Read(csv, tree);
+                curve.mAtk.Read(csv, tree);
+                curve.mMAtk.Read(csv, tree);
+                curve.mDef.Read(csv, tree);
+                curve.mMDef.Read(csv, tree);
+                curve.mAgi.Read(csv, tree);
                 index++;
             }
         }

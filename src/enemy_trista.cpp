@@ -126,10 +126,10 @@ bool EnemyTrista::Query() {
     if (result) {
         mActionMode = 6;
         fn_8035C1B4();
-        mStatus.mUnk18 |= 0x1C0;
-        mStatus.mUnk18 |= 0x10000;
-        mStatus.mUnk18 |= 1;
-        mStatus.mUnk18 |= 0x1000000;
+        mStatus.mImmuneCondition |= 0x1C0;
+        mStatus.mImmuneCondition |= 0x10000;
+        mStatus.mImmuneCondition |= 1;
+        mStatus.mImmuneCondition |= 0x1000000;
         return true;
     }
     return false;
@@ -555,7 +555,7 @@ inline bool EnemyTrista::IsInvalidSkill(const db::Skill* skill) {
 inline void EnemyTrista::KeepEventHp() {
     int next = mUnk14D4 + 1;
     if (next < (int)mEvent.size()) {
-        float hp = mStatus.mUnkE8.mUnk84 * (mEvent[next].mUnk08 - 0.01f);
+        float hp = mStatus.mBaseParam.mMaxHP * (mEvent[next].mUnk08 - 0.01f);
         if (mStatus.mHP < hp) {
             mStatus.mHP = hp;
         }
@@ -617,11 +617,11 @@ bool EnemyTrista::fn_8035DA94() {
     }
     float distance = (mAIData.mTarget->mPosition - mPosition).GetLength();
     float range =
-        mAIData.mTarget->mUnk560 == 14 ? skill->mEffect.mUnk44 : skill->mEffect.mUnk2C + mAIData.mTarget->mStatus.mUnkE8.mUnk28;
+        mAIData.mTarget->mUnk560 == 14 ? skill->mEffect.mRadius : skill->mEffect.mRange + mAIData.mTarget->mStatus.mBaseParam.mRange;
     if (distance > 8.0f + range) {
         return false;
     }
-    float rate = mStatus.mHP / mStatus.mUnkE8.mUnk84;
+    float rate = mStatus.mHP / mStatus.mBaseParam.mMaxHP;
     for (unsigned int i = 0; i < mEvent.size(); i++) {
         const Unk1544& event = mEvent[i];
         if (GameTask::instance_->GetLocalFlag(event.mUnk00) == 0 && rate <= event.mUnk08) {

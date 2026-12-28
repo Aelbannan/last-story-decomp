@@ -42,11 +42,11 @@ Em209SmallGolem::Em209SmallGolem(atn::Task* parent, const gs::NpcSetPoint* point
       mAttackInterval(60), mNeedleInterval(150),
       mUnk1540(0), mFriendsParam(0), mUnk1548(false), mEnemyReboot(false), mUnk154C(0),
       mDebugDisp(0) {
-    GetStatus()->mUnkE8.SetParamFlag(0x10);
-    GetStatus()->mUnkE8.SetParamFlag(2);
-    GetStatus()->mUnkE8.SetParamFlag(8);
-    GetStatus()->mUnkE8.SetParamFlag(0x20);
-    mStatus.mUnk18 |= 0x40;
+    GetStatus()->mBaseParam.SetParamFlag(0x10);
+    GetStatus()->mBaseParam.SetParamFlag(2);
+    GetStatus()->mBaseParam.SetParamFlag(8);
+    GetStatus()->mBaseParam.SetParamFlag(0x20);
+    mStatus.mImmuneCondition |= 0x40;
     Event::String path("database/chara/special/");
     Event::String name("db_last_cocoon.csv");
     Event::String data(point->mUserData);
@@ -73,8 +73,8 @@ bool Em209SmallGolem::Query() {
         folder->AddBool("DebugDisp", &mDebugDisp, 0, 0);
         folder->AddColorRGB("StoneColor", &mStoneColor, 0.0f, 1.0f, 0.01f, 0, 0);
         mUnk1540 = mParam;
-        mStatus.mUnk18 |= 0xC2D8;
-        mStatus.mUnk18 |= 0x3800000;
+        mStatus.mImmuneCondition |= 0xC2D8;
+        mStatus.mImmuneCondition |= 0x3800000;
         if (mUnk14B0.GetBuffer() != 0) {
             atn::Csv csv(mUnk14B0.GetBuffer(), mUnk14B0.GetSize());
             do {
@@ -188,7 +188,7 @@ void Em209SmallGolem::LoopExecute() {
             }
             if (mDebugDisp) {
                 const db::Skill* skill = db::GetSkill(mAttackSkill);
-                float radius = mStatus.mUnkE8.mUnk28 + skill->mEffect.mUnk2C;
+                float radius = mStatus.mBaseParam.mRange + skill->mEffect.mRange;
                 atn::DrawHelper::instance_->DrawLineSphere(mPosition, radius, 0.0f, 0xFFFF0000);
             }
             break;
@@ -451,7 +451,7 @@ void Em209SmallGolem::fn_802CF728() {
             }
         }
         mStatus.ResetHpMp();
-        mStatus.mUnk224 = mStatus.mUnkE8.mUnk98;
+        mStatus.mLife = mStatus.mBaseParam.mMaxLife;
         StartWait();
     }
 }

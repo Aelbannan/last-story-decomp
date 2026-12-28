@@ -147,13 +147,13 @@ Em005DoppelGanger::~Em005DoppelGanger() {
 bool Em005DoppelGanger::Query() {
     if (!IsLoading() && (mUnk1438 == 0 || mUnk1438->IsQueriedTask()) && !mUnk1508.IsLoading() &&
         !mUnk14C8.IsLoading() && !mUnk14E0.IsLoading() && !mUnk14EC.IsLoading() && !mUnk14D4.IsLoading()) {
-        mStatus.mUnk18 |= 0x40;
-        mStatus.mUnk18 |= 0x80;
-        mStatus.mUnk18 |= 0x100;
-        mStatus.mUnk18 |= 0x10000;
-        mStatus.mUnk18 |= 0x1;
-        mStatus.mUnk18 |= 0x10;
-        mStatus.mUnk18 |= 0x4000;
+        mStatus.mImmuneCondition |= 0x40;
+        mStatus.mImmuneCondition |= 0x80;
+        mStatus.mImmuneCondition |= 0x100;
+        mStatus.mImmuneCondition |= 0x10000;
+        mStatus.mImmuneCondition |= 0x1;
+        mStatus.mImmuneCondition |= 0x10;
+        mStatus.mImmuneCondition |= 0x4000;
         mUnkC10 |= 2;
         const GameScene* scene = GameTask::instance_->GetScene();
         if (mUnk1508.GetBuffer() != 0 && scene != 0) {
@@ -211,7 +211,7 @@ bool Em005DoppelGanger::Query() {
         mStatus.CalcNakedParam();
         mStatus.CalcBaseParam();
         for (int i = 0; i < 4; i++) {
-            mStatus.mUnk2CC[i] = mParam->mUnkE8[i];
+            mStatus.mSkillPacks[i] = mParam->mSkillPacks[i];
         }
         SetVisible(0);
         return true;
@@ -261,7 +261,7 @@ void Em005DoppelGanger::LoopExecute() {
             if ((mUnk14FC->mPosition - mUnk1530).GetLength() < mUnk153C) {
                 mUnk1544++;
                 if (mStatus.GetHPRate() > 0.5f) {
-                    mStatus.mHP -= 0.02f * mStatus.mUnkE8.mUnk84 / 30.0f;
+                    mStatus.mHP -= 0.02f * mStatus.mBaseParam.mMaxHP / 30.0f;
                 }
                 if (mUnk154C == 0 && mUnk14FC != 0) {
                     mUnk154C = 1;
@@ -309,7 +309,7 @@ void Em005DoppelGanger::LoopExecute() {
                 continue;
             }
             if (effect->mPosition.z > lbl_807C830C.z) {
-                const atn::EfpFile* efp = BattleEffSe::GetLoopEfp(effect->mSkill->mUnkB0);
+                const atn::EfpFile* efp = BattleEffSe::GetLoopEfp(effect->mSkill->mEffectId);
                 if (efp != 0) {
                     atn::EffectManager::GetInstance()->GroupClear(&mUnk1530, 0, 1);
                     mUnk1540 = 180;
@@ -427,7 +427,7 @@ void Em005DoppelGanger::LoopExecute() {
                 fn_8015495C(0, 1, 1, 1);
                 fn_8016EB48(0, 0, 0);
             }
-            if ((mStatus.mUnk0C & 0x20) == 0x20 && mActionMode != 2) {
+            if ((mStatus.mCondition & 0x20) == 0x20 && mActionMode != 2) {
                 SetDead();
             }
             fn_800E9ED8();
@@ -492,7 +492,7 @@ void Em005DoppelGanger::LoopExecute() {
         }
         lbl_8087F3D8 = 1;
     }
-    if (mUnk14BC != 0 && (mStatus.mUnk0C & 4) == 4 && GameTask::Order()->GetLocalFlag(235) == 0) {
+    if (mUnk14BC != 0 && (mStatus.mCondition & 4) == 4 && GameTask::Order()->GetLocalFlag(235) == 0) {
         GameTask::Order()->SetLocalFlag(235, 1);
     }
 }
@@ -556,7 +556,7 @@ void Em005DoppelGanger::DamagedSub(AttackInfo& info) {
         mUnk14B8 = 0;
         mUnk590 = BattleTask::instance_->GetHitId();
     }
-    if ((mStatus.mUnk0C & 0x20) == 0x20) {
+    if ((mStatus.mCondition & 0x20) == 0x20) {
         if (mUnk14BC == 0) {
             mStatus.mHP = 1.0f;
             mStatus.ClearCondition(0x20);

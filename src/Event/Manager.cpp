@@ -906,7 +906,7 @@ void Manager::fn_8047FCC0() {
 
 CharaTask* Manager::fn_8047FF70(int kind, int charaId, const atn::Vector3& position, float rotation) {
     if (charaId >= 199900 && charaId <= 199999) {
-        charaId = db::GetCharaIdFromPlayerType(Inventory::instance_->mUnk64A0[charaId % 100]);
+        charaId = db::GetCharaIdFromPlayerType(Inventory::instance_->mPlayerTypes[charaId % 100]);
     }
     CharaTask* chara;
     if (kind == 0) {
@@ -919,7 +919,7 @@ CharaTask* Manager::fn_8047FF70(int kind, int charaId, const atn::Vector3& posit
         chara->SetType(kind);
         if (chara->mParam != 0) {
             for (int i = 0; i < 4; i++) {
-                chara->EquipArms(chara->mParam->mUnkD4[i], chara->mParam->mUnkD8[i], -1);
+                chara->EquipArms(chara->mParam->mArmsCategories[i], chara->mParam->mArmsNumbers[i], -1);
             }
         }
     }
@@ -928,7 +928,7 @@ CharaTask* Manager::fn_8047FF70(int kind, int charaId, const atn::Vector3& posit
     }
     chara->mPosition = position;
     chara->mRotation = atn::Vector3(0.0f, rotation, 0.0f);
-    chara->mStatus.mUnkE8.mUnk9C |= 1;
+    chara->mStatus.mBaseParam.mFlags |= 1;
     chara->SetControlMode(9);
     chara->mColliCapsule.SetFlags(1);
     mUnk1A70.push_back(chara);
@@ -1057,7 +1057,7 @@ void Manager::fn_804805F0(Sequence* sequence, unsigned int flags) {
             atn::AudioDevice::Order()->LoadBankStatic(groups, 2);
         }
         if (table != 0) {
-            atn::SE::LoadBank(table->mUnk68);
+            atn::SE::LoadBank(table->mSoundBank);
         }
         if (ColliAttrManager::instance_ == 0) {
             ColliAttrManager::SetTask(this);

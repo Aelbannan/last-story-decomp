@@ -171,7 +171,7 @@ void SkillEffectManager::LoopExecute() {
         effects[i].fn_80599458(mUnk2928);
     }
     PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetCharaTop() : 0;
-    if (player != 0 && player->mStatus.mHP < 0.3f * player->mStatus.mUnkE8.mUnk84) {
+    if (player != 0 && player->mStatus.mHP < 0.3f * player->mStatus.mBaseParam.mMaxHP) {
         fn_8059D17C();
     } else if (lbl_8087F610 != 0) {
         for (i = 0; i < 32; i++, effects++) {
@@ -242,9 +242,9 @@ void SkillEffectManager::fn_8059B8AC(const db::SkillBase* skill, CharaTask* owne
         if (effect != 0) {
             effectSkill = effect->GetSkill();
         }
-        if (effect != 0 && effect->IsActive() && (effectSkill->mUnkAC & 0x40) != 0x40) {
+        if (effect != 0 && effect->IsActive() && (effectSkill->mFlags & 0x40) != 0x40) {
             atn::Vector3 diff = effect->mPosition - position;
-            float range = effect->GetRadius() + 0.3f * skill->mEffect.mUnk44;
+            float range = effect->GetRadius() + 0.3f * skill->mEffect.mRadius;
             if (diff.GetSquareLength() < range * range) {
                 int flag = 1;
                 if (effect->mOwner->IsSameSide(owner, 1)) {
@@ -252,8 +252,8 @@ void SkillEffectManager::fn_8059B8AC(const db::SkillBase* skill, CharaTask* owne
                     const db::Skill* nextSkill =
                         effectSkill->mEffect.mUnk5C > 0 ? db::GetSkill(effectSkill->mEffect.mUnk5C) : 0;
                     if (nextSkill != 0) {
-                        if ((skill->mUnkAC & 0x20) != 0x20 && nextSkill->mUnkC8 > 0) {
-                            nextSkill = db::GetSkill(nextSkill->mUnkC8);
+                        if ((skill->mFlags & 0x20) != 0x20 && nextSkill->mBaseSkillId > 0) {
+                            nextSkill = db::GetSkill(nextSkill->mBaseSkillId);
                         }
                         if (fn_8021A8D0(nextSkill) || fn_8021A918(nextSkill)) {
                             list2.push_back(std::make_pair(nextSkill, lbl_8087F610 == 0 ? effect->mOwner : owner));
@@ -266,7 +266,7 @@ void SkillEffectManager::fn_8059B8AC(const db::SkillBase* skill, CharaTask* owne
                     }
                 }
                 if (flag != 0) {
-                    const db::Skill* clearSkill = db::GetSkill(effectSkill->mEffect.mUnk58);
+                    const db::Skill* clearSkill = db::GetSkill(effectSkill->mEffect.mSubSkillId);
                     ClearSkill(clearSkill, effect->mOwner);
                     const db::Skill* nextSkill =
                         effectSkill->mEffect.mUnk5C > 0 ? db::GetSkill(effectSkill->mEffect.mUnk5C) : 0;
@@ -283,9 +283,9 @@ void SkillEffectManager::fn_8059B8AC(const db::SkillBase* skill, CharaTask* owne
             BattleTask* battle = BattleTask::instance_;
             battle->fn_800FB4B0(list2[i].second, list2[i].first, battle->GetHitId(), position, 1, 30, -1, 0);
             if (list2[i].first != 0 && owner != 0) {
-                BattleTask::instance_->PlayApplyEfp(list2[i].first->mUnkB0, 0, 0, 0, owner->mPosition, owner->mRotation,
+                BattleTask::instance_->PlayApplyEfp(list2[i].first->mEffectId, 0, 0, 0, owner->mPosition, owner->mRotation,
                                                     1.0f, atn::Color(1.0f, 1.0f, 1.0f, 1.0f));
-                BattleTask::instance_->PlayExplodeSe(list2[i].first->mUnkB0, owner->mPosition, 1.0f);
+                BattleTask::instance_->PlayExplodeSe(list2[i].first->mEffectId, owner->mPosition, 1.0f);
             }
         }
         if (GameUI::instance_ != 0) {
@@ -356,8 +356,8 @@ void SkillEffectManager::fn_8059C088(CharaTask* chara) {
             chara->fn_801784BC(effect, 0);
         } else if (fn_8021A960(effect->mSkill) && effect->fn_80599D64(chara, 0)) {
             const db::Skill* skill = effect->mSkill;
-            if (skill->mUnk74[0] > 0.0f || skill->mUnk74[1] > 0.0f || skill->mUnk74[4] > 0.0f ||
-                skill->mUnk74[3] > 0.0f) {
+            if (skill->mAttributes[0] > 0.0f || skill->mAttributes[1] > 0.0f || skill->mAttributes[4] > 0.0f ||
+                skill->mAttributes[3] > 0.0f) {
                 chara->fn_801784BC(effect, 1);
             }
         }
@@ -398,7 +398,7 @@ SkillEffect* SkillEffectManager::fn_8059C5E0(const CharaTask* owner, int skillId
             if (skillId > 0 && skillId != effect->mSkill->mId) {
                 continue;
             }
-            if (flags > 0 && (flags & effect->mSkill->mUnkAC) != flags) {
+            if (flags > 0 && (flags & effect->mSkill->mFlags) != flags) {
                 continue;
             }
             return effect;
@@ -412,7 +412,7 @@ bool SkillEffectManager::fn_8059C6E0(const db::Skill* skill, const CharaTask* ow
     if (skill == 0) {
         return false;
     }
-    return fn_8059C5E0(owner, skill->mId, skill->mUnkAC) != 0;
+    return fn_8059C5E0(owner, skill->mId, skill->mFlags) != 0;
 }
 
 // 0x8059C804
@@ -494,10 +494,10 @@ void SkillEffectManager::fn_8059CCB0(CharaTask* chara, int group, const atn::Eff
         return;
     }
     ArmsParam* param = chara->mUnk648->mParam;
-    if (strlen(param->mUnk8C.c_str()) == 0) {
+    if (strlen(param->mFileName.c_str()) == 0) {
         return;
     }
-    float scale = param->mUnkB8 == 1 ? 0.5f : 1.0f;
+    float scale = param->mKind == 1 ? 0.5f : 1.0f;
     atn::Vector3 pos(offset * scale);
     if (IsSpecialWeapon(chara)) {
         pos.y += -9.0f * scale;
@@ -505,7 +505,7 @@ void SkillEffectManager::fn_8059CCB0(CharaTask* chara, int group, const atn::Eff
     atn::eff::nbEffGroup(chara, group);
     atn::EffectManager::GetInstance()->PlayEx(eff, -1, 3, chara->mUnk648->GetModelBase(), &pos, 0, scale, 0, 0, -1, 1);
     if (chara->mUnk64C != 0) {
-        float scale2 = chara->mUnk64C->mParam->mUnkB8 == 1 ? 0.5f : 1.0f;
+        float scale2 = chara->mUnk64C->mParam->mKind == 1 ? 0.5f : 1.0f;
         pos = offset * scale2;
         if (IsSpecialWeapon(chara)) {
             pos.y += -9.0f * scale2;
@@ -623,9 +623,9 @@ void SkillEffectManager::fn_8059D3B4(CharaTask* chara) {
             continue;
         }
         const db::Skill* skill = effect->mSkill;
-        if (fn_8021A960(skill) && (skill->mCondition.mUnk00 & 1u) != 1u &&
-            (skill->mCondition.mUnk00 & 0x400000u) != 0x400000u &&
-            (skill->mCondition.mUnk00 & 0x40u) != 0x40u) {
+        if (fn_8021A960(skill) && (skill->mCondition.mFlags & 1u) != 1u &&
+            (skill->mCondition.mFlags & 0x400000u) != 0x400000u &&
+            (skill->mCondition.mFlags & 0x40u) != 0x40u) {
             atn::Vector3 pos = chara->mPosition;
             atn::Vector3 rot = chara->mRotation;
             if (fn_8059A29C(pos, rot, 0)) {

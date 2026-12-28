@@ -52,11 +52,11 @@ int ControlAttractHateCharge::VFunc01() {
                 CharaTask::AttractHateParam hateParam;
                 hateParam.mUnk00 = 1.0f;
                 hateParam.mUnk04 = (float)param->mUnk48;
-                hateParam.mUnk08 = (float)param->mUnk4C;
+                hateParam.mUnk08 = (float)param->mAttractTime;
                 hateParam.mUnk0C = (float)config->mPlayer.mHateAttackedDelayFrame;
                 mOwner->fn_80164B00(hateParam);
             }
-            BattleTask::instance_->fn_80102A40(0, mOwner, param->mUnk28, param->mUnk2C);
+            BattleTask::instance_->fn_80102A40(0, mOwner, param->mHate, param->mMinHate);
             for (GimmickCommon* gimmick = GimmickManager::instance_->GetHead(); gimmick != 0;
                  gimmick = gimmick->GetNext()) {
                 switch (gimmick->GetKind()) {
@@ -107,7 +107,7 @@ ControlOverdrive::ControlOverdrive(CharaTask* owner, int skillId)
         mUnk0D = true;
         const db::Skill* skill = db::GetSkill(mSkillId);
         if (BattleTask::instance_ != 0) {
-            BattleTask::instance_->PlayApplyEfp(skill->mUnkB0, 0, 0, &mOwner->mModel, atn::constant::VEC3_ZERO, atn::constant::VEC3_ZERO, 1.0f,
+            BattleTask::instance_->PlayApplyEfp(skill->mEffectId, 0, 0, &mOwner->mModel, atn::constant::VEC3_ZERO, atn::constant::VEC3_ZERO, 1.0f,
                                                 atn::Color(1.0f, 1.0f, 1.0f, 1.0f));
         }
     }
@@ -138,9 +138,9 @@ int ControlOverdrive::VFunc01() {
         mOwner->SetSkill(skill);
         float rate = 1.0f;
         rate += (float)mOwner->mStatus.CalcBuffSPTotal(0x36, -1) / 100.0f;
-        int time = (int)((float)skill->mEffect.mUnk48 * rate);
-        mOwner->mStatus.mUnk2F4 = (float)time;
-        mOwner->mStatus.mUnk2F8 = (float)time;
+        int time = (int)((float)skill->mEffect.mDuration * rate);
+        mOwner->mStatus.mTensionTime = (float)time;
+        mOwner->mStatus.mTensionTimeMax = (float)time;
         BattleTask::Order()->fn_800FB4B0(mOwner, skill, BattleTask::Order()->GetHitId(), mOwner->mPosition,
                                                0, 30, -1, 0);
         mOwner->mStatus.mTension = 0.0f;

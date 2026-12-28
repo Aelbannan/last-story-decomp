@@ -35,7 +35,7 @@ MarketTask::MarketTask(atn::Task* parent)
             break;
         }
         const db::Item* item = db::GetItemByIndex(i);
-        if (item->mUnkBC == 9 && item->mUnkC8 > 0) {
+        if (item->mItemType == 9 && item->mPrice > 0) {
             mEntries.push_back(MarketEntry(item->mId, flag04, flag08, flag0C));
             flag04++;
             flag08++;
@@ -139,10 +139,10 @@ int MarketTask::fn_804A251C(int id) const {
                 rate *= 4.0f;
             }
 
-            int price = (int)(item->mUnkC8 * rate / 100.0f);
+            int price = (int)(item->mPrice * rate / 100.0f);
             return (price / 10) * 10;
         }
-        return item->mUnkC8;
+        return item->mPrice;
     }
     return 0;
 }

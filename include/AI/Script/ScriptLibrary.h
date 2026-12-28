@@ -72,7 +72,7 @@ int fn_8001BB04(const CharaTask* chara, int slot, const CharaTask* target);  // 
 int HasEnoughMp(const CharaTask* chara, int slot);  // 0x8001BC38, name descriptive: has it enough MP
 int fn_8001BC80(const CharaTask* chara, int slot);
 int fn_8001BCB4(const CharaTask* chara, int slot);  // is there a skill
-float fn_8001BD14(const CharaTask* chara);          // AiParam::mBattleMoveRange to mUnk38 for its weapon
+float fn_8001BD14(const CharaTask* chara);          // AiParam::mBattleMoveRange, mUnk34 and mUnk38 for its weapon
 int fn_8001BE00(const CharaTask* chara);            // can it act
 int fn_8001BE90(const CharaTask* chara);            // is it not frozen
 int fn_8001BEB0(const CharaTask* chara);

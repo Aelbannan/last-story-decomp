@@ -141,16 +141,16 @@ void fn_80208BE8(const char* fileName) {
         if (atn::GetLangType() != 0) {
             table.mShortName = table.mName;
         }
-        nameSize = ReadSjisCell(&table.mUnk0C, csv.GetNextCell(), sNameBuffer, nameSize);
-        nameSize = ReadSjisCell(&table.mUnk10, csv.GetNextCell(), sNameBuffer, nameSize);
+        nameSize = ReadSjisCell(&table.mDebugName, csv.GetNextCell(), sNameBuffer, nameSize);
+        nameSize = ReadSjisCell(&table.mFileName, csv.GetNextCell(), sNameBuffer, nameSize);
         nameSize = ReadSjisCell(&table.mParamName, csv.GetNextCell(), sNameBuffer, nameSize);
-        nameSize = ReadSjisCell(&table.mUnk18, csv.GetNextCell(), sNameBuffer, nameSize);
-        nameSize = ReadSjisCell(&table.mUnk1C, csv.GetNextCell(), sNameBuffer, nameSize);
-        nameSize = ReadSjisCell(&table.mUnk20, csv.GetNextCell(), sNameBuffer, nameSize);
+        nameSize = ReadSjisCell(&table.mMotionName, csv.GetNextCell(), sNameBuffer, nameSize);
+        nameSize = ReadSjisCell(&table.mMotCmdName, csv.GetNextCell(), sNameBuffer, nameSize);
+        nameSize = ReadSjisCell(&table.mExtName, csv.GetNextCell(), sNameBuffer, nameSize);
         ConvertToSjis(buffer, csv.GetNextCell(), 0x40);
-        table.mUnk24 = SpecialEnemyBase::fn_805A52F8(buffer);
-        nameSize = ReadSjisCell(&table.mUnk28, csv.GetNextCell(), sNameBuffer, nameSize);
-        table.mUnk2C = atn::atoi(csv.GetNextCell());
+        table.mSpecialType = SpecialEnemyBase::fn_805A52F8(buffer);
+        nameSize = ReadSjisCell(&table.mVoiceName, csv.GetNextCell(), sNameBuffer, nameSize);
+        table.mFaceNo = atn::atoi(csv.GetNextCell());
         index++;
     }
     atn::FileFreeBuffer(data, false);

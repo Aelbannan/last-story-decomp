@@ -63,10 +63,10 @@ struct ItemTypeLess {
         if (categoryA != categoryB) {
             return categoryA < categoryB;
         }
-        if (itemA->mUnkBC != itemB->mUnkBC) {
-            return itemA->mUnkBC < itemB->mUnkBC;
+        if (itemA->mItemType != itemB->mItemType) {
+            return itemA->mItemType < itemB->mItemType;
         }
-        if (itemA->mUnkBC != 2 && itemB->mUnkBC != 2 && itemA->mUnkBC != 3 && itemB->mUnkBC != 3) {
+        if (itemA->mItemType != 2 && itemB->mItemType != 2 && itemA->mItemType != 3 && itemB->mItemType != 3) {
             return a.mItemIndex < b.mItemIndex;
         }
         if (a.mIsOwned != 0 && b.mIsOwned == 0) {
@@ -88,11 +88,11 @@ struct ItemTypeLess {
         }
         const wchar_t* nameA = itemA->mName;
         if (a.mIsOwned == 0 && weaponA != 0) {
-            nameA = lbl_8087F1E4->GetText(weaponA->mUnkB8 + 235);
+            nameA = lbl_8087F1E4->GetText(weaponA->mKind + 235);
         }
         const wchar_t* nameB = itemB->mName;
         if (b.mIsOwned == 0 && weaponB != 0) {
-            nameB = lbl_8087F1E4->GetText(weaponB->mUnkB8 + 235);
+            nameB = lbl_8087F1E4->GetText(weaponB->mKind + 235);
         }
         wchar_t baseA[64];
         wchar_t baseB[64];
@@ -454,7 +454,7 @@ void NewCampPartsItem::fn_8051B168() {
                     } else {
                         const ArmsParam* weapon = db::GetWeaponByItemId(item->mId);
                         model->SetVariableString("num", L"1");
-                        model->SetVariableString("item", lbl_8087F1E4->GetText(weapon->mUnkB8 + 235));
+                        model->SetVariableString("item", lbl_8087F1E4->GetText(weapon->mKind + 235));
                         icon = Inventory::instance_->fn_80444C48();
                     }
                     atn::Vector4 uv = Inventory::instance_->GetIconUv(icon);

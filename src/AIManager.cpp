@@ -300,7 +300,7 @@ void AIManager::Draw() {
             helper->DrawFont(valueX, textY, z - 1.0f, fontSize, fontSize, text, 0xD0FFFFFF, true, 1, 0.0f, false);
             textY += lineHeight;
             helper->DrawFont(nameX, textY, z - 1.0f, fontSize, fontSize, "Name", nameColor, true, 1, 0.0f, false);
-            sprintf(text, "%s\0", chara->mUnk60->mUnk0C);
+            sprintf(text, "%s\0", chara->mUnk60->mDebugName);
             helper->DrawFont(valueX, textY, z - 1.0f, fontSize, fontSize, text, 0xD0FFFFFF, true, 1, 0.0f, false);
             textY += lineHeight;
             helper->DrawFont(nameX, textY, z - 1.0f, fontSize, fontSize, "ScriptID", nameColor, true, 1, 0.0f, false);
@@ -465,8 +465,8 @@ void AIManager::Draw() {
             if (param != 0 && aiParam != 0) {
                 atn::Vector3 position = chara->mPosition;
                 atn::Vector3 rotation = chara->mRotation;
-                helper->DrawFan(position.x, position.y + 3.0f, position.z, rotation.y, z, aiParam->mUnk4C,
-                                atn::math::DegreeToRadian(aiParam->mUnk50), 12, 0xFFFFFF00);
+                helper->DrawFan(position.x, position.y + 3.0f, position.z, rotation.y, z, aiParam->mSightRange,
+                                atn::math::DegreeToRadian(aiParam->mSightAngle), 12, 0xFFFFFF00);
                 helper->fn_80063200(position.x, 3.0f + position.y, position.z, z, aiParam->mUnk58, 12, 0xFFFF9900);
             }
             if (data->mPointMove.mHide > 0) {
@@ -692,11 +692,11 @@ int AIManager::fn_80017128(CharaTask* chara) {
     float hp = 0.0f;
     float mp = 0.0f;
     if (!chara->IsUnkI()) {
-        if (chara->mStatus.mUnkE8.mUnk84 > 0) {
-            hp = 100.0f * chara->mStatus.mHP / chara->mStatus.mUnkE8.mUnk84;
+        if (chara->mStatus.mBaseParam.mMaxHP > 0) {
+            hp = 100.0f * chara->mStatus.mHP / chara->mStatus.mBaseParam.mMaxHP;
         }
-        if (chara->mStatus.mUnkE8.mUnk88 > 0) {
-            mp = 100.0f * chara->mStatus.mMP / chara->mStatus.mUnkE8.mUnk88;
+        if (chara->mStatus.mBaseParam.mMaxMP > 0) {
+            mp = 100.0f * chara->mStatus.mMP / chara->mStatus.mBaseParam.mMaxMP;
         }
     }
     if (data->mState == 0) {
@@ -726,12 +726,12 @@ int AIManager::fn_80017128(CharaTask* chara) {
         input->mUnk40 *= 3;
         input->mUnk44 *= 3;
     }
-    input->mWaitTimeMean = aiParam->mUnk44;
-    input->mWaitTimeWidth = aiParam->mUnk48;
-    input->mAttackTimeMean = aiParam->mUnk3C;
-    input->mAttackTimeWidth = aiParam->mUnk40;
+    input->mWaitTimeMean = aiParam->mWaitTimeMean;
+    input->mWaitTimeWidth = aiParam->mWaitTimeWidth;
+    input->mAttackTimeMean = aiParam->mAttackTimeMean;
+    input->mAttackTimeWidth = aiParam->mAttackTimeWidth;
     for (int i = 0; i < 9; i++) {
-        input->mParam[i + 1] = aiParam->mUnk64[i];
+        input->mParam[i + 1] = aiParam->mParams[i];
     }
     input->mHpPercent = hp;
     input->mUnk5C = mp;
@@ -820,7 +820,7 @@ int AIManager::fn_8001794C(CharaTask* chara) {
     input->mUnk34 = aiParam->mUnk5C;
     input->mUnk38 = aiParam->mUnk60;
     for (int i = 0; i < 9; i++) {
-        input->mParam[i + 1] = aiParam->mUnk64[i];
+        input->mParam[i + 1] = aiParam->mParams[i];
     }
     input->mUnk60 = data->mUnk08;
     for (int i = 0; i < 24 && i < 25; i++) {
@@ -996,7 +996,7 @@ void AIManager::RemoveTarget(CharaTask* chara, const db::Skill* skill) {
                 }
                 mUnk48C.erase(target);
             } else {
-                const db::Skill* baseSkill = skill->mUnkC8 > 0 ? db::GetSkill(skill->mUnkC8) : 0;
+                const db::Skill* baseSkill = skill->mBaseSkillId > 0 ? db::GetSkill(skill->mBaseSkillId) : 0;
                 if (target->mSkill == skill || (baseSkill != 0 && target->mSkill == baseSkill)) {
                     if (lbl_8087F9F8 != 0) {
                         lbl_8087F9F8->fn_805AA018(target->mOwner, 6);

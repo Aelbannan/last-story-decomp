@@ -35,14 +35,14 @@ public:
 
     // What one member has got, sizeof 0x90. Filled by 0x80449ABC.
     struct Unk6020 {
-        Unk6020() : mPlayer(0), mUnk80(0), mUnk84(0), mUnk88(0), mUnk8C(0) {}
+        Unk6020() : mPlayer(0), mBaseExp(0), mBonusExp(0), mExp(0), mLevelUpNum(0) {}
 
         PlayerTask* mPlayer;  // +0x00
         CharaGrowth mGrowth;  // +0x04, filled by 0x8013354C
-        int mUnk80;           // +0x80, share of mUnk6014
-        int mUnk84;           // +0x84, share of mUnk6018
-        int mUnk88;           // +0x88, sum of both
-        int mUnk8C;           // +0x8C, result of 0x8013354C
+        int mBaseExp;         // +0x80, share of Inventory::mBaseExp
+        int mBonusExp;        // +0x84, share of Inventory::mBonusExp
+        int mExp;             // +0x88, sum of both
+        int mLevelUpNum;      // +0x8C, number of the new levels, result of 0x8013354C
     };
 
     // Something that 0x80445130 can draw, sizeof 0x0C. The names of the members are descriptive.
@@ -72,12 +72,12 @@ public:
     struct UnkD380 {
         UnkD380() {
             for (int i = 0; i < 8; i++) {
-                mUnk00[i] = -1;
+                mColorNos[i] = -1;
             }
             memset(mUnk20, 0, sizeof(mUnk20));
         }
 
-        int mUnk00[8];
+        int mColorNos[8];
         int mUnk20[8];
     };
 
@@ -86,9 +86,9 @@ public:
     static void Initialize();   // 0x80442F10: creates instance_
     static void Destroy();      // 0x80442F68: deletes it
     // Weak functions, the names are descriptive.
-    atn::static_vector<Unk6020, 8>& GetUnk601C() { return mUnk601C; }  // inlined in 0x800F0D14 and 0x803D83A8; the name is descriptive
-    static Inventory* Order() { return instance_; }                    // 0x801D80B4, name in LastWorld_tools.rso, assigned by elimination
-    const Unk6020& GetUnkDF30() const { return mUnkDF30; }
+    atn::static_vector<Unk6020, 8>& GetMemberExps() { return mMemberExps; }  // inlined in 0x800F0D14 and 0x803D83A8; the name is descriptive
+    static Inventory* Order() { return instance_; }                          // 0x801D80B4, name in LastWorld_tools.rso, assigned by elimination
+    const Unk6020& GetLearnResult() const { return mLearnResult; }
     Equipment& GetEquipment(int no) { return mEquipment[no]; }         // 0x801D80A0
 
     int IsLoading();             // 0x8044386C: is mFile still loading
@@ -113,7 +113,7 @@ public:
     // return the item, its number and if it could be added.
     int AddTreasureBoxItem(int treasureId, int showMessage, int index, const PlayerTask* player, int force, int* itemId,
                            int* num, int* success);
-    int fn_804446BC(int kind, int value) const;    // 0x804446BC: id of the item with these mUnkBC and mUnkC4, or 0
+    int fn_804446BC(int kind, int value) const;    // 0x804446BC: id of the item with these mItemType and mSkillId, or 0
     int fn_80444828(int no) const;                 // 0x80444828: id of the item with the name db 0x8020BD3C gives
     int fn_8044493C(int no) const;                 // 0x8044493C: the same with 0x8020BD78
     int fn_80444A50(int no) const;                 // 0x80444A50: the same with 0x8020BDAC
@@ -134,8 +134,8 @@ public:
     // Inlined in 0x804439FC, almost the same as 0x8044D404.
     void AddLostItem(int id) {
         const db::Item* item = db::GetItem(id);
-        if (item != 0 && item->mUnkBC == 2 && !mUnkDB2C.full()) {
-            mUnkDB2C.push_back(id);
+        if (item != 0 && item->mItemType == 2 && !mOverflowItems.full()) {
+            mOverflowItems.push_back(id);
         }
     }
 
@@ -148,12 +148,12 @@ public:
     static void fn_804491F4(int& first, int& second, int level, int num, int base, float rate);
     // 0x80449448: changes them by the difference between the level of a member and another level.
     static void fn_80449448(int& first, int& second, int playerLevel, int level);
-    // 0x80449A18: adds the rewards to mUnk6014 and mUnk6018
+    // 0x80449A18: adds the rewards to mBaseExp and mBonusExp
     void AddExp(CharaTask* attacker, int level, int num, int base, float rate);
     void fn_80449ABC(const CharaTask* attacker, int level);  // 0x80449ABC: gives them to the players
 
-    void fn_8044D028();                       // 0x8044D028: clears mUnk601C
-    CostumeEditParam* GetProtectorEditParam(int index);  // 0x8044D034: from mUnk8450, 0 if there is none
+    void fn_8044D028();                       // 0x8044D028: clears mMemberExps
+    CostumeEditParam* GetProtectorEditParam(int index);  // 0x8044D034: from mCostumeEditParams, 0 if there is none
     // The equipment of a member, by the id of the character or by the number no of the member.
     void EquipProtector(int slot, int number, int a, int charaId);   // 0x8044D060: sets an armor
     void EquipProtectorByPlayerType(int slot, int number, int a, int no);  // 0x8044D0DC: the same
@@ -177,20 +177,20 @@ public:
 
 
     // Inlined in 0x801D6188, the name is descriptive.
-    UnkD380& GetUnkD380(int index) { return mUnkD380[index]; }
+    UnkD380& GetColors(int index) { return mColors[index]; }
     // The next two are inlined in 0x803BB584 and 0x803BC2D4, the names are descriptive.
-    CostumeEditParamSet& GetUnk8450(int index) { return mUnk8450[index]; }
-    UnkD380& GetUnkD540(int index) { return mUnkD540[index]; }
+    CostumeEditParamSet& GetCostumeEditParams(int index) { return mCostumeEditParams[index]; }
+    UnkD380& GetSavedColors(int index) { return mSavedColors[index]; }
 
     CharaStatus& GetStatus(int playerType) { return mStatus[playerType]; }  // 0x805282AC, name descriptive
 
     // Map that the chances of an item are taken from in place of the current one. Inlined at 0x8043845C; the name is
     // descriptive.
     void SetMap(int enable, int mapType, int mapNo, int subNo) {
-        mUnkDB14 = enable;
+        mUseMap = enable;
         mMapType = mapType;
         mMapNo = mapNo;
-        mUnkDB20 = subNo;
+        mSubNo = subNo;
         mUnkDB24 = 0;
         mUnkDB28 = 0;
     }
@@ -200,30 +200,30 @@ public:
     ItemStruct mItems[ITEM_MAX];                  // +0x0000
     int mMoney;                                   // +0x6000, 1000 at the start, at most 999999
     int mUnk6004[2];                              // +0x6004
-    int mUnk600C[2];                              // +0x600C
-    int mUnk6014;                                 // +0x6014
-    int mUnk6018;                                 // +0x6018
-    atn::static_vector<Unk6020, 8> mUnk601C;      // +0x601C
-    int mUnk64A0[19];                             // +0x64A0, 0 to 18
+    int mGivenExp[2];                             // +0x600C, sum of the experience that was given
+    int mBaseExp;                                 // +0x6014, experience that is not given yet
+    int mBonusExp;                                // +0x6018, the same for the part that depends on the enemy
+    atn::static_vector<Unk6020, 8> mMemberExps;   // +0x601C
+    int mPlayerTypes[19];                         // +0x64A0, 0 to 18 at the start
     CharaStatus mStatus[PARTY_MAX];               // +0x64EC
     Equipment mEquipment[PARTY_MAX];              // +0x8290
-    CostumeEditParamSet mUnk8450[28];             // +0x8450
-    UnkD380 mUnkD380[PARTY_MAX];                  // +0xD380
-    UnkD380 mUnkD540[16];                         // +0xD540
-    UnkD380 mUnkD940[PARTY_MAX];                  // +0xD940
+    CostumeEditParamSet mCostumeEditParams[28];   // +0x8450
+    UnkD380 mColors[PARTY_MAX];                   // +0xD380
+    UnkD380 mSavedColors[16];                     // +0xD540
+    UnkD380 mDefaultColors[PARTY_MAX];            // +0xD940
     atn::LH_Binary mFile;                         // +0xDB00
     int mUnkDB08;                                 // +0xDB08, 1 when mFile is not needed any more
     int mUnkDB0C;                                 // +0xDB0C
     int mUnkDB10;                                 // +0xDB10
-    int mUnkDB14;                                 // +0xDB14, the next three are set
+    int mUseMap;                                  // +0xDB14, the next three are set
     int mMapType;                                 // +0xDB18, for db::GetChapterTable
     int mMapNo;                                   // +0xDB1C
-    int mUnkDB20;                                 // +0xDB20
+    int mSubNo;                                   // +0xDB20
     int mUnkDB24;                                 // +0xDB24
     int mUnkDB28;                                 // +0xDB28
-    atn::static_vector<int, 256> mUnkDB2C;        // +0xDB2C, items that could not be added
-    Unk6020 mUnkDF30;                             // +0xDF30
-    int mUnkDFC0;                                 // +0xDFC0
+    atn::static_vector<int, 256> mOverflowItems;  // +0xDB2C, items that could not be added
+    Unk6020 mLearnResult;                         // +0xDF30
+    int mLearnedSkill;                            // +0xDFC0, for db::GetSkillGrowth
 };
 
 #endif  // INVENTORY_H

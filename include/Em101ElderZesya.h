@@ -44,7 +44,7 @@ public:
         }
 
         int mState;                        // +0x00, 0 and 1: there, 2: gone; index of the active row of mObjects
-        int mElement;                      // +0x04, index in db::Skill::mUnk74 and mBarrierColor
+        int mElement;                      // +0x04, index in db::Skill::mAttributes and mBarrierColor
         atn::ColliObject* mObjects[3][3];  // +0x08, owned; one row for each state, left out for state 2
         const gs::WarpPoint* mPoint;    // +0x2C
     };

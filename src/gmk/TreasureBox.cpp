@@ -191,7 +191,7 @@ int TreasureBox::ScriptTrigger(ScriptParam* param) {
         int itemId = 0;
         int num = 0;
         if (mTreasure != 0) {
-            boxParam = db::GetTreasureBoxParam(mTreasure->mUnk08);
+            boxParam = db::GetTreasureBoxParam(mTreasure->mTreasureBoxId);
         }
         if (boxParam != 0) {
             mUnk55C = boxParam->CalcPatternIndex(
@@ -199,8 +199,8 @@ int TreasureBox::ScriptTrigger(ScriptParam* param) {
             if (mUnk55C >= 0) {
                 const TreasureItem& entry = boxParam->mItems[mUnk55C];
                 itemId = entry.mItemId;
-                num = entry.mUnk04;
-                mUnk654 = ItemSlot::fn_80450B84(mTreasure->mUnk08, 0, 1);
+                num = entry.mNum;
+                mUnk654 = ItemSlot::fn_80450B84(mTreasure->mTreasureBoxId, 0, 1);
                 if (Inventory::instance_ != 0) {
                     Inventory::instance_->CheckRandomDropItem(itemId, num, 1);
                 }
@@ -217,7 +217,7 @@ int TreasureBox::ScriptTrigger(ScriptParam* param) {
                 }
             }
             mUnk560.fn_8044E418(mPosition + atn::Vector3(0.0f, 12.0f, 0.0f), 30, 15, item, num, showName,
-                                mTreasure != 0 ? mTreasure->mUnk08 : 0);
+                                mTreasure != 0 ? mTreasure->mTreasureBoxId : 0);
         }
         break;
     }

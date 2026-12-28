@@ -105,7 +105,7 @@ int Em006DarkMaster::vfunc65(AttackInfo& info) {
         return true;
     }
     if (info.mSkill != 0) {
-        if ((info.mSkill->mCondition.mUnk00 & 4u) == 4 ||
+        if ((info.mSkill->mCondition.mFlags & 4u) == 4 ||
             (info.mAttacker != 0 && info.mAttacker->mStatus.FindWeaponSP(25) != 0)) {
             mStatus.ApplyDamage(0, 4, info.mSkill);
         }
@@ -121,7 +121,7 @@ int Em006DarkMaster::vfunc65(AttackInfo& info) {
 }
 
 void Em006DarkMaster::DamagedSub(AttackInfo& info) {
-    if ((mStatus.mUnk0C & 0x20) == 0x20) {
+    if ((mStatus.mCondition & 0x20) == 0x20) {
         SetActionMode(2);
     } else if (mActionMode != 9 ||
                (info.mAttacker != 0 && db::GetPlayerTypeFromCharaId(info.mAttacker->mCharaId) == 0)) {
@@ -134,7 +134,7 @@ void Em006DarkMaster::DamagedSub(AttackInfo& info) {
             }
             mStatus.SetConditionChange(4, 0, 1, 0, 0, 0, 1);
         }
-        if ((mStatus.mUnk0C & 4) == 4) {
+        if ((mStatus.mCondition & 4) == 4) {
             for (unsigned int i = 0; i < mUnk14D8.size(); i++) {
                 Em312DarkServant* servant = mUnk14D8[i];
                 if (servant->mUnk14D4 == this && servant->IsUnkD()) {
@@ -197,7 +197,7 @@ void Em006DarkMaster::SetActionMode(int mode) {
         mAction.mUnk10_40 = 0;
         break;
     case 2:
-        if ((mStatus.mUnk0C & 0x20) == 0x20 && prevMode != 2) {
+        if ((mStatus.mCondition & 0x20) == 0x20 && prevMode != 2) {
             SetDead();
         }
         mAction.mUnk10_40 = 0;

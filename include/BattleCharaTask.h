@@ -125,7 +125,7 @@ public:
         if (mUnk14A8_20 && player.mAttackGuardWait > 0.0f && mModel.GetMotionFrame(0) >= frame) {
             float rest = mModel.GetMotionEndFrame(0) - frame;
             float speed = rest / (rest + player.mAttackGuardWait);
-            if ((mStatus.mUnk14 & 0x2000) == 0x2000) {
+            if ((mStatus.mSkillFlags & 0x2000) == 0x2000) {
                 speed *= BattleTask::instance_->fn_8010CA34();
             }
             mModel.SetMotionSpeed(0, speed);
@@ -144,7 +144,7 @@ public:
     int mUnk1450;                          // +0x1450, counter
     int mUnk1454;                          // +0x1454, initially 1
     float mUnk1458;                        // +0x1458, initially 1.0
-    int mUnk145C;                          // +0x145C, index in CharaStatus::mUnk2CC
+    int mUnk145C;                          // +0x145C, index in CharaStatus::mSkillPacks
     int mUnk1460;                          // +0x1460
     const gs::WarpPoint* mUnk1464;  // +0x1464, result of the inlined search 0x800EC204
     int mUnk1468;                          // +0x1468, not set by the constructor and no access seen; type unknown

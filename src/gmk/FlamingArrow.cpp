@@ -224,7 +224,7 @@ void FlamingArrow::LoopExecute() {
     offset.Transform(atn::RotMatrixY(2.0f * (float)M_PI * RANDOM_RATE()));
     target += offset;
     atn::Vector3 direction;
-    float speed = skill->mEffect.mUnk38;
+    float speed = skill->mEffect.mBulletSpeed;
     if (skill->mUnk02 == 1) {
         direction = target - mPoint->mPosition;
         direction.y = 0.0f;

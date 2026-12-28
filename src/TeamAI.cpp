@@ -68,7 +68,7 @@ static inline bool IsAbsent(const CharaTask* chara) {
 inline CharaTask* TeamAI::GetMagician() const {
     for (int i = 0; i < mMemberNum; i++) {
         CharaTask* chara = mUnk250[i];
-        if (chara->mParam->mUnk122 == 2) {
+        if (chara->mParam->mJob == 2) {
             return chara;
         }
     }
@@ -113,7 +113,7 @@ float TeamAI::fn_805AE458() {
     for (int i = 0; i < mMemberNum; i++) {
         const CharaStatus& status = mUnk250[i]->mStatus;
         hp += status.mHP;
-        maximum += status.mUnkE8.mUnk84;
+        maximum += status.mBaseParam.mMaxHP;
     }
     if (maximum == 0) {
         return 0.0f;
@@ -136,7 +136,7 @@ float TeamAI::fn_805AE5EC() {
             if (chara->IsFreezeTask()) {
                 continue;
             }
-            if (chara->IsAlive() || chara->mStatus.mUnk224 > 0) {
+            if (chara->IsAlive() || chara->mStatus.mLife > 0) {
                 count++;
             }
         }
@@ -154,7 +154,7 @@ float TeamAI::fn_805AE750() {
         return 0.0f;
     }
     const CharaStatus& status = leader->mStatus;
-    return 100.0f * status.mHP / status.mUnkE8.mUnk84;
+    return 100.0f * status.mHP / status.mBaseParam.mMaxHP;
 }
 
 // 0x805AE7B8
@@ -173,7 +173,7 @@ int TeamAI::fn_805AE7B8() const {
 void TeamAI::fn_805AE868(int value) {
     for (int i = 0; i < mMemberNum; i++) {
         CharaTask* chara = mUnk250[i];
-        chara->mStatus.mHP = value * chara->mStatus.mUnkE8.mUnk84 / 100.0f;
+        chara->mStatus.mHP = value * chara->mStatus.mBaseParam.mMaxHP / 100.0f;
         chara->mStatus.fn_801333E4();
         if (value <= 0 && BattleTask::instance_ != 0) {
             BattleTask::instance_->ExecDeadDamage(0, chara, -chara->GetFront());

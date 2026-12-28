@@ -154,10 +154,10 @@ bool Em203GreaterDaemon::Query() {
         !mUnk195C.IsLoading() && !mUnk15D8.IsLoading() && !mUnk1634.IsLoading()) {
         mPointMove.SetUnkA0(2);
         fn_80288E30(1.0f);
-        mStatus.mUnk18 |= 0x1C0;
-        mStatus.mUnk18 |= 0x10000;
-        mStatus.mUnk18 |= 0xC219;
-        mStatus.mUnk18 |= 0x3800000;
+        mStatus.mImmuneCondition |= 0x1C0;
+        mStatus.mImmuneCondition |= 0x10000;
+        mStatus.mImmuneCondition |= 0xC219;
+        mStatus.mImmuneCondition |= 0x3800000;
         GameScene* scene = GameTask::Order()->GetScene();
         if (mUnk1984.GetBuffer() != 0 && scene != 0) {
             atn::Csv csv(mUnk1984.GetBuffer(), mUnk1984.GetSize());
@@ -277,8 +277,8 @@ inline void Em203GreaterDaemon::UpdateGroundWait() {
     atn::Vector3 target(mUnk14B0->GetPosition());
     atn::Vector3 distance(target - mPosition);
     distance.GetLengthXZ();
-    if ((mStatus.mUnk0C & 4) != 4) {
-        if (mStatus.mHP / mStatus.mUnkE8.mUnk84 < 0.4f) {
+    if ((mStatus.mCondition & 4) != 4) {
+        if (mStatus.mHP / mStatus.mBaseParam.mMaxHP < 0.4f) {
             mUnk14C0 = 4;
         } else {
             mUnk14C0 = 0;
@@ -377,7 +377,7 @@ void Em203GreaterDaemon::Damaged(AttackInfo& info, int a) {
     fn_80151448(info);
     DamagedSub(info);
     if (mActionMode != 21 && info.mSkill != 0) {
-        if ((info.mSkill->mUnkAC & 0x40000) == 0x40000) {
+        if ((info.mSkill->mFlags & 0x40000) == 0x40000) {
             if (IsStunEnable(mActionMode)) {
                 mActionMode = 20;
                 ResetAction();
@@ -394,7 +394,7 @@ void Em203GreaterDaemon::Damaged(AttackInfo& info, int a) {
                 mUnk1974 = 0;
                 atn::EffectManager::GetInstance()->GroupClear(this, -2, 1);
             }
-        } else if (!down && (mStatus.mUnk0C & 4) == 4) {
+        } else if (!down && (mStatus.mCondition & 4) == 4) {
             ResetAction();
             mActionMode = 19;
             SetControlMode(3);
@@ -413,7 +413,7 @@ void Em203GreaterDaemon::Damaged(AttackInfo& info, int a) {
 }
 
 void Em203GreaterDaemon::DamagedSub(AttackInfo& info) {
-    if (mStatus.mHP / mStatus.mUnkE8.mUnk84 < 0.1f && mUnk14C8 == 0) {
+    if (mStatus.mHP / mStatus.mBaseParam.mMaxHP < 0.1f && mUnk14C8 == 0) {
         mUnk14C8 = 1;
         if (mStatus.CheckCondition(4)) {
             mStatus.ClearCondition(4);
@@ -421,7 +421,7 @@ void Em203GreaterDaemon::DamagedSub(AttackInfo& info) {
         }
     }
     if (mActionMode >= 6 && mActionMode <= 12 && info.mSkill != 0 && info.mUnk44 == 2) {
-        const db::Skill* skill = db::GetSkill(info.mSkill->mEffect.mUnk58);
+        const db::Skill* skill = db::GetSkill(info.mSkill->mEffect.mSubSkillId);
         if (info.mAttacker != 0 && skill != 0 && skill->mId != 0 && skill->mUnk02 != 7) {
             info.mUnk94 |= 0x20000000;
             atn::Vector3 position(mPosition + (info.mAttacker->mPosition - mPosition) * 0.5f);
@@ -691,7 +691,7 @@ void Em203GreaterDaemon::fn_8028B47C() {
         if (!skill.empty()) {
             switch (skill[mUnk1628]) {
             case 1:
-                if (mStatus.mHP / mStatus.mUnkE8.mUnk84 < 0.4f) {
+                if (mStatus.mHP / mStatus.mBaseParam.mMaxHP < 0.4f) {
                     fn_8029055C();
                 } else if (fn_80291390(mFlareID)) {
                     fn_8028F8E4();
@@ -704,7 +704,7 @@ void Em203GreaterDaemon::fn_8028B47C() {
                 fn_8028FA60();
                 break;
             case 3:
-                if ((float)mStatus.mHP / mStatus.mUnkE8.mUnk84 < 0.5f) {
+                if ((float)mStatus.mHP / mStatus.mBaseParam.mMaxHP < 0.5f) {
                     fn_8028F998();
                 } else if (fn_80291390(mFlareID)) {
                     fn_8028F8E4();
@@ -747,12 +747,12 @@ void Em203GreaterDaemon::fn_8028B75C(int force) {
     float limit = -0.5f;
     atn::Vector3 front(GetFront());
     if (direction.Dot(front) > limit) {
-        if (length <= 45.0f + mClawID->mEffect.mUnk2C) {
+        if (length <= 45.0f + mClawID->mEffect.mRange) {
             if (force == 0 || mUnk14B8 > mGrandAttackTime) {
                 fn_8028FDB0();
             }
-        } else if ((mStatus.mUnk0C & 4) != 4) {
-            if (mStatus.mHP / mStatus.mUnkE8.mUnk84 < 0.4f) {
+        } else if ((mStatus.mCondition & 4) != 4) {
+            if (mStatus.mHP / mStatus.mBaseParam.mMaxHP < 0.4f) {
                 mUnk14C0 = 4;
             } else {
                 mUnk14C0 = 0;
@@ -987,7 +987,7 @@ void Em203GreaterDaemon::fn_8028D5C8() {
             param.mUnk18 = 5.0f;
             param.mUnk04 = 0.3f;
             param.mUnk0C = mBulletSpeed;
-            param.mUnk14 = mLaserID->mEffect.mUnk48;
+            param.mUnk14 = mLaserID->mEffect.mDuration;
             param.mUnk10 = atn::math::DegreeToRadian(mLimitAngle);
             BattleTask::Order()->Throw(mArganan, mAbsorbSkill, position, direction, &param, 4, 0, 0.0f, 1.0f);
             atn::eff::nbEffGroup(0, 0);
@@ -1413,7 +1413,7 @@ void Em203GreaterDaemon::fn_80290AB4() {
         param.mUnk18 = 10.0f;
         param.mUnk04 = 0.3f;
         param.mUnk0C = mBulletSpeed;
-        param.mUnk14 = mLaserID->mEffect.mUnk48;
+        param.mUnk14 = mLaserID->mEffect.mDuration;
         param.mUnk10 = atn::math::DegreeToRadian(mLimitAngle);
         BattleTask::Order()->Throw(this, mLaserID, position, direction, &param, 0x504, 0, 0.0f, 1.0f);
         no++;
@@ -1434,7 +1434,7 @@ void Em203GreaterDaemon::fn_8029101C(CharaTask* target, float angle) {
     param.mUnk18 = 10.0f;
     param.mUnk04 = 0.6f;
     param.mUnk0C = mBulletSpeed;
-    param.mUnk14 = mLaserID->mEffect.mUnk48;
+    param.mUnk14 = mLaserID->mEffect.mDuration;
     param.mUnk10 = atn::math::DegreeToRadian(mLimitAngle);
     BattleTask::Order()->Throw(this, mSpecialBreathID, position, direction, &param, 4, 0, 0.0f, 1.0f);
 }
@@ -1454,12 +1454,12 @@ bool Em203GreaterDaemon::fn_802913B0() {
     if (mUnk15D0 == 0) {
         return true;
     }
-    if (mUnk15D4 > mUnk15D0->mUnkC0) {
+    if (mUnk15D4 > mUnk15D0->mCastTime) {
         return true;
     }
     mUnk15D4++;
     mUnkFB8 = mUnk15D4;
-    mUnkFBC = mUnk15D0->mUnkC0;
+    mUnkFBC = mUnk15D0->mCastTime;
     return false;
 }
 
@@ -1510,7 +1510,7 @@ void Em203GreaterDaemon::fn_8029207C() {
         mUnk14A8_04 = 0;
         int no = 0;
         for (PlayerTask* player = PlayerManager::Order()->GetCharaTop(); player != 0; player = player->GetNext()) {
-            if (player->IsUnkD() && (player->mStatus.mUnk0C & 0x100) != 0x100 && player != mArganan) {
+            if (player->IsUnkD() && (player->mStatus.mCondition & 0x100) != 0x100 && player != mArganan) {
                 fn_802915F4(player, no, true);
                 no++;
             }

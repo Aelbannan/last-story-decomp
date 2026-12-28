@@ -135,7 +135,7 @@ public:
     // The color that fn_801CEA98 sets: one number or a whole set of the Inventory.
     int mUnk210;                              // +0x210, index in Inventory::UnkD380, -1: a whole set
     int mUnk214;                              // +0x214, number of the set, -1: one color
-    int mUnk218;                              // +0x218, 1: the set is from mUnkD940, 0: from mUnkD540
+    int mUnk218;                              // +0x218, 1: the set is from Inventory::mDefaultColors, 0: from mSavedColors
     short mUnk21C;                            // +0x21C, number of the color
     atn::Camera mUnk220;                      // +0x220, constructed at 0x801CCF44
     float mUnk414;                            // +0x414, 0x801CCFA8, width / height of the picture

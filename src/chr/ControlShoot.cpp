@@ -13,7 +13,7 @@ namespace chr {
 enum { MOTION_SHOOT_FROM_25 = 0x17D, MOTION_SHOOT_FROM_26 = 0x17E };
 
 // Inlined, name descriptive.
-static inline int HasPushBack(const db::Skill* skill) { return skill != 0 ? (skill->mUnkAC & 0x20) != 0 : 0; }
+static inline int HasPushBack(const db::Skill* skill) { return skill != 0 ? (skill->mFlags & 0x20) != 0 : 0; }
 
 ControlShoot::ControlShoot(CharaTask* owner, int skillId, const atn::Vector3& position, const atn::Vector3& direction)
     : ControlBase(owner), mSkill(db::GetSkill(skillId)), mUnk0C(position), mUnk18(direction), mUnk28(1) {
@@ -98,7 +98,7 @@ ControlShoot::ControlShoot(CharaTask* owner, int skillId, const atn::Vector3& po
         BattleTask::instance_->Throw(mOwner, mSkill, mUnk0C, mUnk18, 0, 0, 0, 0.0f, 1.0f);
     }
     CharaStatus& status = mOwner->mStatus;
-    int value = status.mUnkE8.mUnk94;
+    int value = status.mBaseParam.mAgi;
     if (lbl_8087F610 != 0) {
         value -= 100;
     }
@@ -115,7 +115,7 @@ ControlShoot::ControlShoot(CharaTask* owner, int skillId, const atn::Vector3& po
         speed *= mOwner->mStatus.CalcBuffSPTotal(0x43, -1) / 10.0f;
     }
     model.SetMotionSpeed(0, speed);
-    int wait = MAX(0, (int)(mSkill->mEffect.mUnk54 * rate));
+    int wait = MAX(0, (int)(mSkill->mEffect.mInterval * rate));
     if (mOwner->mType == 0) {
         wait = MIN(40, wait);
     }
@@ -129,9 +129,9 @@ ControlShoot::ControlShoot(CharaTask* owner, int skillId, const atn::Vector3& po
         lbl_8087F120->fn_801EA0B4();
     }
     mOwner->mUnkFB0 = 0;
-    mOwner->mUnkFB4 = mSkill->mEffect.mUnk34 + mOwner->GetUnkFB4();
-    if (mOwner->mUnkFB4 >= mOwner->mStatus.mUnkE8.mUnk20) {
-        mOwner->mUnkFB0 = rate * mOwner->mStatus.mUnkE8.mUnk24;
+    mOwner->mUnkFB4 = mSkill->mEffect.mBulletNum + mOwner->GetUnkFB4();
+    if (mOwner->mUnkFB4 >= mOwner->mStatus.mBaseParam.mShotMax) {
+        mOwner->mUnkFB0 = rate * mOwner->mStatus.mBaseParam.mReloadTime;
         mOwner->mUnkFB4 = 0;
     }
     if (pushBack && mOwner->mType == 0 && GameTask::instance_ != 0) {

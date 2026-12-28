@@ -114,7 +114,7 @@ int db::IsRareItem(const Item* item, int mapType, int mapNo, int subNo) {
     if (IsWeaponItemId(item->mId)) {
         const ArmsParam* weapon = GetWeaponByItemId(item->mId);
         const ItemRare* rare = fn_80213B08(mapType, mapNo, subNo);
-        return weapon->mUnk114 != 0 || (rare != 0 && rare->Contains(1, weapon->GetNumber(), weapon->mCategory));
+        return weapon->mRare != 0 || (rare != 0 && rare->Contains(1, weapon->GetNumber(), weapon->mCategory));
     }
     if (IsArmorItemId(item->mId)) {
         const EquipParam* armor = GetArmorByItemId(item->mId);
@@ -122,5 +122,5 @@ int db::IsRareItem(const Item* item, int mapType, int mapNo, int subNo) {
         return rare != 0 && rare->Contains(2, armor->GetNumber(), armor->mCategory);
     }
     const ItemRare* rare = fn_80213B08(mapType, mapNo, subNo);
-    return item->mUnkC2 != 0 || (rare != 0 && rare->Contains(0, item->mId, 0));
+    return item->mRare != 0 || (rare != 0 && rare->Contains(0, item->mId, 0));
 }

@@ -193,7 +193,7 @@ bool fn_803B3D2C(std::wstring& text) {
                 memset(name, 0, sizeof(name));
                 int num = 1;
                 if (item.mItemId == ITEM_MONEY || item.mItemId == ITEM_MONEY_2) {
-                    num = item.mUnk04;
+                    num = item.mNum;
                 }
                 if (Inventory::GetItemMessage(name, item.mItemId, num, 1)) {
                     word += name;

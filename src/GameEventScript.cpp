@@ -1414,7 +1414,7 @@ void GameEventScript::UpdatePages(const atn::SimpleArray<gs::NpcSetPoint>& point
                             }
                             if (reset) {
                                 chara->mStatus.ResetHpMp();
-                                chara->mStatus.mUnk224 = chara->mStatus.mUnkE8.mUnk98;
+                                chara->mStatus.mLife = chara->mStatus.mBaseParam.mMaxLife;
                                 chara->mActionMode = 0;
                                 chara->SetTaskPause(0);
                                 if (chara->GetUnk12A4_02()) {
@@ -2905,7 +2905,7 @@ void GameEventScript::fn_8039F9A4(CharaTask* chara, const gs::ScriptCommand* com
     int value = 0;
     switch (com->mInfo) {
     case 0:
-        value = (int)chara->mStatus.mHP * 100 / chara->mStatus.mUnkE8.mUnk84;
+        value = (int)chara->mStatus.mHP * 100 / chara->mStatus.mBaseParam.mMaxHP;
         if (value == 0 && chara->mStatus.mHP > 0.0f) {
             value = 1;
         }
@@ -2914,7 +2914,7 @@ void GameEventScript::fn_8039F9A4(CharaTask* chara, const gs::ScriptCommand* com
         value = chara->GetMoveSpeed() * 100.0f;
         break;
     case 2:
-        value = chara->mStatus.mUnkE8.mUnk9C & 1;
+        value = chara->mStatus.mBaseParam.mFlags & 1;
         break;
     case 3:
         value = chara->mAIData.mUnkC0;
@@ -2948,13 +2948,13 @@ void GameEventScript::fn_8039F9A4(CharaTask* chara, const gs::ScriptCommand* com
         value = chara->IsUnkJ();
         break;
     case 10:
-        value = chara->mStatus.mUnk224;
+        value = chara->mStatus.mLife;
         break;
     case 11:
-        value = chara->mStatus.mUnk28.mUnk78;
+        value = chara->mStatus.mNakedParam.mLv;
         break;
     case 12:
-        value = chara->mStatus.mUnk1C;
+        value = chara->mStatus.mLevelOffset;
         break;
     case 13:
         if (chara->mAIData.mPick.mFirstState == 0 || chara->mAIData.mPick.mFirstState == 2) {
@@ -2969,7 +2969,7 @@ void GameEventScript::fn_8039F9A4(CharaTask* chara, const gs::ScriptCommand* com
         value = chara->mUnkF14;
         break;
     case 15:
-        value = chara->mParam->mUnk122;
+        value = chara->mParam->mJob;
         break;
     case 16:
         if (chara->mAIData.mPick.mState == 0) {
@@ -2999,7 +2999,7 @@ void GameEventScript::fn_8039FBFC(CharaTask* chara, const gs::ScriptCommand* com
     int value = GetValue(com->mValueType, com->mValue);
     switch (com->mInfo) {
     case 0:
-        chara->mStatus.mHP = value * chara->mStatus.mUnkE8.mUnk84 / 100.0f;
+        chara->mStatus.mHP = value * chara->mStatus.mBaseParam.mMaxHP / 100.0f;
         chara->mStatus.fn_801333E4();
         if (value <= 0.0f && BattleTask::instance_ != 0) {
             BattleTask::instance_->ExecDeadDamage(0, chara, atn::Vector3(0.0f, 1.0f, 0.0f));
@@ -3015,9 +3015,9 @@ void GameEventScript::fn_8039FBFC(CharaTask* chara, const gs::ScriptCommand* com
         break;
     case 2:
         if (value != 0) {
-            chara->mStatus.mUnkE8.mUnk9C |= 1;
+            chara->mStatus.mBaseParam.mFlags |= 1;
         } else {
-            chara->mStatus.mUnkE8.mUnk9C &= ~1;
+            chara->mStatus.mBaseParam.mFlags &= ~1;
         }
         break;
     case 3:
@@ -3053,13 +3053,13 @@ void GameEventScript::fn_8039FBFC(CharaTask* chara, const gs::ScriptCommand* com
         }
         break;
     case 10:
-        chara->mStatus.mUnk224 = value;
+        chara->mStatus.mLife = value;
         if (value < 5) {
             chara->mStatus.mUnk300 = 0;
         }
         break;
     case 11:
-        chara->mStatus.mGrowth.mUnk08 += value - chara->mStatus.mUnk28.mUnk78;
+        chara->mStatus.mGrowth.mLv += value - chara->mStatus.mNakedParam.mLv;
         chara->mStatus.CalcNakedParam();
         chara->mStatus.CalcBaseParam();
         chara->mStatus.ResetHpMp();
@@ -3210,7 +3210,7 @@ void GameEventScript::ExecComAimGimmick(ExecResult& result, const gs::ScriptComm
                     chara9 = player;
                     break;
                 default:
-                    if (player->mParam->mUnk122 == 2) {
+                    if (player->mParam->mJob == 2) {
                         other = player;
                     }
                     break;
@@ -3635,7 +3635,7 @@ void GameEventScript::fn_803A1DB0(ExecResult& result, const gs::ScriptCommand* c
             GameTask::instance_->fn_80373118();
         } else if (com->mEventId == 804 || com->mEventId == 1248) {
             for (PlayerTask* task = PlayerManager::instance_->GetCharaTop(); task != 0; task = task->GetNext()) {
-                if (task->IsMainChara() && (task->mStatus.mUnk0C & 0x20) == 0x20) {
+                if (task->IsMainChara() && (task->mStatus.mCondition & 0x20) == 0x20) {
                     task->mStatus.ResetHpMp();
                     task->mActionMode = 0;
                 }
@@ -5074,7 +5074,7 @@ void GameEventScript::fn_803A6F90(ExecResult& result, const gs::ScriptCommand* c
     CharaTask* chara = GetChara(com->mCharaType, com->mCharaId);
     if (chara != 0) {
         unsigned int mask = 1 << com->mCondition;
-        SetFlag(com->mFlagType, com->mFlagIndex, (chara->mStatus.mUnk0C & mask) == mask);
+        SetFlag(com->mFlagType, com->mFlagIndex, (chara->mStatus.mCondition & mask) == mask);
     }
     result.mNext = GetNextCommand(com);
     result.mWait = 0;
@@ -5799,7 +5799,7 @@ void GameEventScript::fn_803A9C40(ExecResult& result, const gs::ScriptCommand* c
     mUnkC0 = 0;
     if (chara != 0) {
         mUnkC0 = (chara->mUnk54C & 4) != 0;
-        mUnkC4 = (chara->mStatus.mUnk0C & 0x1000) != 0;
+        mUnkC4 = (chara->mStatus.mCondition & 0x1000) != 0;
         chara->mStatus.ClearCondition(0xFFFFFFFF);
         chara->ClearConditionEffect();
         chara->mUnk54C |= 4;
@@ -6022,15 +6022,15 @@ void GameEventScript::fn_803AAAE4(ExecResult& result, const gs::ScriptCommand* c
         if (param != 0) {
             const db::ChapterTable* chapter = GameTask::instance_ != 0 ? GameTask::instance_->mChapter : 0;
             int bonus = 0;
-            if (Config::instance_->mPlayer.mUnk40 != 0 && db::GetGrowthCurve(param->mUnkC8) != 0 && chapter != 0) {
+            if (Config::instance_->mPlayer.mUnk40 != 0 && db::GetGrowthCurve(param->mGrowthCurveId) != 0 && chapter != 0) {
                 const Config::DifficultyInfo& difficulty = Config::instance_->mDifficulty[Config::instance_->mCurrentLevel];
-                bonus = (int)(chapter->mUnk58 * difficulty.mLevelMul + 0.2f);
+                bonus = (int)(chapter->mAddLevel * difficulty.mLevelMul + 0.2f);
                 bonus += difficulty.mLevelAdd;
             }
-            int exp = param->mUnk78;
+            int exp = param->mLv;
             int money = param->mUnk80;
             if (GameTask::instance_ != 0 && GameTask::instance_->mChapter != 0) {
-                exp = param->mUnk7C + GameTask::instance_->fn_80375D0C();
+                exp = param->mLevelAdd + GameTask::instance_->fn_80375D0C();
             }
             Inventory::instance_->AddExp(0, exp + bonus, money, 0, 1.0f);
         }
