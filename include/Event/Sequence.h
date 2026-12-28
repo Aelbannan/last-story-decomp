@@ -3,6 +3,10 @@
 #ifndef EVENT_SEQUENCE_H
 #define EVENT_SEQUENCE_H
 
+#include "boost/shared_ptr.h"
+
+#include "Event/CommonData.h"
+
 #include "Event/Action.h"
 #include "Event/AnimationData.h"
 #include "Event/CameraData.h"
@@ -23,7 +27,6 @@
 #include "atn/Task.h"
 #include "atn/Vector3.h"
 #include "atn/static_string.h"
-#include "boost/shared_ptr.h"
 #include "std/basic_string.h"
 #include "std/vector.h"
 
@@ -129,6 +132,7 @@ public:
 
     // Not in the game, see Sequence::ReserveData.
     void Reserve(int count) { mData.reserve(count); }
+    void Resize(int count);  // not in the game, see Sequence::ResizePaths
     int GetCount() const { return mData.size(); }
     T& operator[](int index) { return mData[index]; }
 
@@ -163,6 +167,11 @@ template <typename T>
 T* DataManager<T>::Add(const char* name, int id) {
     mData.push_back(T(mSequence, name, id));
     return &mData.back();
+}
+
+template <typename T>
+void DataManager<T>::Resize(int count) {
+    mData.resize(count);
 }
 
 template <typename T>
@@ -420,7 +429,7 @@ public:
     BezierCurve* FindCurve(int id);                   // 0x80543064
     void SetContinueEffect(unsigned int index, int effectId, int group);  // 0x805430A4
     int GetContinueEffect(unsigned int index, int effectId);              // 0x805430C0: -1 if it has another effect
-    void AddEquipment(int actorId, int category, int number);  // removed by the linker
+    void ResizePaths(int count);  // removed by the linker
 
     // In the file that runs the actions (0x8054E578).
     void fn_8054F9E0();                     // 0x8054F9E0: plays

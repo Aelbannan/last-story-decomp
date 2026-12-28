@@ -6,8 +6,8 @@
 // The part of <iostream> that every file gets: the counted initialisers of the standard streams.
 namespace std {
 
-static ios_base::Init sStreamInit;
-static ios_base::WideInit sWideStreamInit;
+static __nInit sStreamInit;
+static __wInit sWideStreamInit;
 
 }  // namespace std
 

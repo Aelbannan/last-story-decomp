@@ -247,6 +247,9 @@ public:
     typedef typename base::size_type size_type;
 
     explicit __vec_deleter_helper(Allocator allocator) : base(allocator), mBegin(0) {}
+
+    // End of the elements. A function of its own is inferred from the registers in 0x804D0328.
+    T* end() { return this->mData + mBegin + this->mSize; }
     // Destroys all elements, from the end (0x80544844, 0x80545294).
     ~__vec_deleter_helper();
 
@@ -260,7 +263,7 @@ public:
     void push_front(T* first, T* last);
 
     void append(size_type n, const T& value, __vec_bool<true>) {
-        T* to = this->mData + mBegin + this->mSize;
+        T* to = end();
         for (; n != 0; --n) {
             *to = value;
             ++to;
@@ -276,7 +279,7 @@ public:
         }
     }
     void append_default(size_type n, __vec_bool<true>) {
-        memset(this->mData + mBegin + this->mSize, 0, n * sizeof(T));
+        memset(end(), 0, n * sizeof(T));
         this->mSize += n;
     }
     void append_default(size_type n, __vec_bool<false>) {
@@ -397,10 +400,6 @@ public:
         }
     }
 
-    // New capacity for n more elements (0x80544654, 0x8054474C, 0x804FC8D0). Not const: push_back shares one load of the
-    // capacity with it, resize (0x8032BE88) does not.
-    size_type grow_by(size_type n);
-
     // Asks for more memory behind the elements (0x8049003C). The tag says whether the allocator can do that, which it
     // never can; it is inferred from the order of the loads in 0x8000E18C. The unused capacity leaves its comparisons in
     // 0x80484088 and 0x80542050.
@@ -482,6 +481,10 @@ public:
     void reserve(size_type n) { reserve(n, __vec_bool<false>()); }
     void reserve(size_type n, __vec_bool<false>);
 
+    // New capacity for n more elements (0x80544654, 0x8054474C, 0x804FC8D0). Not const: push_back shares one load of the
+    // capacity with it, resize (0x8032BE88) does not.
+    size_type grow_by(size_type n);
+
 private:
     void copy(const T* first, const T* last) {
         size_type count = distance(first, last);
@@ -547,7 +550,7 @@ void __vec_constructor<T, Allocator, IsPod>::append_realloc(size_type n, const T
     buffer.allocate(this->mSize + n, this->grow_by(this->mSize + n - this->cap()));
     buffer.mBegin = this->mSize;
     buffer.append(n, value);
-    buffer.push_front(this->mData, this->mData + this->mSize);
+    buffer.push_front(this->mData, this->end());
     this->forget();
     swap(this->cap(), buffer.cap());
     swap(this->mData, buffer.mData);
@@ -560,7 +563,7 @@ void __vec_constructor<T, Allocator, IsPod>::append_realloc(size_type n) {
     buffer.allocate(this->mSize + n, this->grow_by(this->mSize + n - this->cap()));
     buffer.mBegin = this->mSize;
     buffer.append_default(n);
-    buffer.push_front(this->mData, this->mData + this->mSize);
+    buffer.push_front(this->mData, this->end());
     this->forget();
     swap(this->cap(), buffer.cap());
     swap(this->mData, buffer.mData);
@@ -572,7 +575,7 @@ void __vec_constructor<T, Allocator, IsPod>::reserve(size_type n, __vec_bool<fal
     if (n > this->capacity()) {
         __vec_deleter<T, Allocator> buffer;
         buffer.allocate(n);
-        buffer.append(this->mData, this->mData + this->mSize);
+        buffer.append(this->mData, this->end());
         this->forget();
         swap(this->cap(), buffer.cap());
         swap(this->mData, buffer.mData);

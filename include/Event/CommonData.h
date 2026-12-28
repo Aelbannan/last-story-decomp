@@ -14,6 +14,8 @@ namespace Event {
 typedef std::string String;
 
 class Sequence;
+template <typename T>
+class DataManager;
 
 // One resource of a sequence, sizeof 0x18.
 class CommonData {

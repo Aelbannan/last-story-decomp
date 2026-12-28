@@ -48,7 +48,7 @@ console_outputbuf<charT, traits>::console_outputbuf(FILE* file) : mFile(file) {
 
 namespace std {
 
-// Memory of a stream object, which Init::Init constructs.
+// Memory of a stream object, which __nInit and __wInit construct.
 template <class T>
 union stream_storage {
     char data[sizeof(T)];
@@ -69,8 +69,8 @@ stream_storage<wostream> wcout;  // 0x80832938
 stream_storage<wostream> wclog;  // 0x80832980
 stream_storage<wostream> wcerr;  // 0x808329C8
 
-int ios_base::Init::sCount;
-int ios_base::WideInit::sCount;
+int __nInit::sCount;
+int __wInit::sCount;
 
 static mutex& stream_mutex_object() {
     static mutex m;
@@ -87,7 +87,7 @@ static mutex& stream_mutex() {
 }
 
 #pragma dont_inline on
-ios_base::Init::Init() {
+__nInit::__nInit() {
     scoped_lock<mutex> lock(stream_mutex());
     static Metrowerks::console_inputbuf<char, char_traits<char> > in(stdin);
     static Metrowerks::console_outputbuf<char, char_traits<char> > out(stdout);
@@ -98,7 +98,7 @@ ios_base::Init::Init() {
         new (&cerr) ostream(&err);
         new (&clog) ostream(&err);
         ((istream&)cin).tie(&(ostream&)cout);
-        ((ostream&)cerr).setf(unitbuf);
+        ((ostream&)cerr).setf(ios_base::unitbuf);
         ((ostream&)cerr).tie(&(ostream&)cout);
         in.pubsetbuf(0, 0);
         out.pubsetbuf(0, 0);
@@ -108,7 +108,7 @@ ios_base::Init::Init() {
 
 #pragma dont_inline reset
 
-ios_base::Init::~Init() {
+__nInit::~__nInit() {
     scoped_lock<mutex> lock(stream_mutex());
     if (--sCount == 0) {
         ((ostream&)cout).flush();
@@ -122,7 +122,7 @@ ios_base::Init::~Init() {
 }
 
 #pragma dont_inline on
-ios_base::WideInit::WideInit() {
+__wInit::__wInit() {
     scoped_lock<mutex> lock(stream_mutex());
     static Metrowerks::console_inputbuf<wchar_t, char_traits<wchar_t> > in(stdin);
     static Metrowerks::console_outputbuf<wchar_t, char_traits<wchar_t> > out(stdout);
@@ -133,7 +133,7 @@ ios_base::WideInit::WideInit() {
         new (&wcerr) wostream(&err);
         new (&wclog) wostream(&err);
         ((wistream&)wcin).tie(&(wostream&)wcout);
-        ((wostream&)wcerr).setf(unitbuf);
+        ((wostream&)wcerr).setf(ios_base::unitbuf);
         ((wostream&)wcerr).tie(&(wostream&)wcout);
         in.pubsetbuf(0, 0);
         out.pubsetbuf(0, 0);
@@ -143,7 +143,7 @@ ios_base::WideInit::WideInit() {
 
 #pragma dont_inline reset
 
-ios_base::WideInit::~WideInit() {
+__wInit::~__wInit() {
     scoped_lock<mutex> lock(stream_mutex());
     if (--sCount == 0) {
         ((wostream&)wcout).flush();
@@ -156,10 +156,12 @@ ios_base::WideInit::~WideInit() {
     }
 }
 
-}  // namespace std
+// Removed by the linker. Reconstructed from the 0x18 bytes of .bss at 0x80832A58, behind the records for the destructors of
+// the six buffers: two more such records, of two local statics. LastWorld_tools.rso shows that the initialisers of the
+// streams are classes of their own, so the class of the C++ standard had to make one of each; the body is not proven.
+ios_base::Init::Init() {
+    static __nInit narrow;
+    static __wInit wide;
+}
 
-// Not linked: the .bss of the game has 0x18 more bytes at 0x80832A58, behind the records for the destructors of the
-// buffers. Two more records fit, those of two local statics of a function that the linker removed: such a function with
-// one Init and one WideInit gives the right .bss. The other trace is the order of the weak destructors behind
-// ~WideInit: the game has the one of wostream before the one of wistream (0x8068C370), so an inline function in front of
-// ~WideInit names the destructor of wostream first. What the two functions are is not known.
+}  // namespace std

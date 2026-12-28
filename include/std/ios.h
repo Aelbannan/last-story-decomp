@@ -27,30 +27,37 @@ private:
 
 typedef fpos<int> streampos;
 
+// Counted initialiser of the narrow standard streams; <iostream> puts one in every file. LastWorld_tools.rso imports the
+// constructor and the destructor of both classes from the game by these names.
+class __nInit {
+public:
+    __nInit();   // 0x8068B770
+    ~__nInit();  // 0x8068BC30
+
+private:
+    static int sCount;  // 0x80880378
+};
+
+// Same for the wide standard streams.
+class __wInit {
+public:
+    __wInit();   // 0x8068BD60
+    ~__wInit();  // 0x8068C240
+
+private:
+    static int sCount;  // 0x8088037C
+};
+
 // sizeof 0x34. The layout comes from the destructor at 0x8068B50C and from the users of the stream classes; the names of
 // the private members are descriptive.
 class ios_base {
 public:
     class failure;
 
-    // Counted initialiser of the narrow standard streams; <iostream> puts one in every file.
+    // The class that the C++ standard asks for. The game does not use it.
     class Init {
     public:
-        Init();   // 0x8068B770
-        ~Init();  // 0x8068BC30
-
-    private:
-        static int sCount;  // 0x80880378
-    };
-
-    // Same for the wide standard streams. The library's own name is not known.
-    class WideInit {
-    public:
-        WideInit();   // 0x8068BD60
-        ~WideInit();  // 0x8068C240
-
-    private:
-        static int sCount;  // 0x8088037C
+        Init();
     };
 
     enum event { erase_event, imbue_event, copyfmt_event };

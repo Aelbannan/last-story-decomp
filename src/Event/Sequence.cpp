@@ -988,14 +988,12 @@ int Sequence::GetContinueEffect(unsigned int index, int effectId) {
     return -1;
 }
 
-// Removed by the linker. Reconstructed from the text "Memory allocation failure" of vector<Actor::Equipment> at 0x807945EC,
-// behind that of the curves: this file added elements itself. The game reads the vector (0x8000ECC8), but no function that
-// is left fills it; the name and body are not proven.
-void Sequence::AddEquipment(int actorId, int category, int number) {
-    Actor* actor = mActors.Find(actorId);
-    if (actor != 0) {
-        actor->mEquipment.push_back(Actor::Equipment(category, number));
-    }
+// Removed by the linker. Reconstructed from the functions of vector<Path> that this file still emits (0x8054474C,
+// 0x80545294, 0x805455D0 and 0x80545B94) while push_back_slow, construct and append are only in the file of the parser: the
+// vector was made longer here without a push_back. The copy constructors 0x80543730, 0x805437E8 and 0x80543C04 stand in the
+// order that a member of DataManager outside of the class gives; the name and body are not proven.
+void Sequence::ResizePaths(int count) {
+    mPaths.Resize(count);
 }
 
 int StringData::check() const {
@@ -1013,9 +1011,5 @@ int DummyData::check() const {
 void DummyData::release() {}
 
 void DummyData::load() {}
-
-// Only mActors.Add is still called; the function that added a path was removed by the linker, but the vector functions
-// of the paths are left, because the parser (0x8057AD7C) uses them.
-template Path* DataManager<Path>::Add(const char*, int);
 
 }  // namespace Event

@@ -35,15 +35,14 @@ inline ModelInstanceEntry::ModelInstanceEntry(const char* name) : mUnk008(0), mU
 ModelInstanceEntry* ModelInstanceEntry::fn_8009F788(const char* name) {
     std::string leaf = FileGetLeaf(name);
     unsigned int nameCrc = crc32(leaf.c_str());
-    for (EntryList::iterator it = GetEntryList().begin(); it != GetEntryList().end(); ++it) {
-        ModelInstanceEntry* entry = *it;
-        if (entry != 0 && nameCrc == entry->mNameCrc) {
-            return entry;
+    for (EntryList::iterator it = GetEntryList().begin(); it != GetEntryList().end(); it++) {
+        if (*it != 0 && nameCrc == (*it)->mNameCrc) {
+            return *it;
         }
     }
     ModelInstanceEntry* entry = new (MEMORY_TAG_6, "", "", 0) ModelInstanceEntry(name);
     bool isStored = false;
-    for (EntryList::iterator it = GetEntryList().begin(); it != GetEntryList().end(); ++it) {
+    for (EntryList::iterator it = GetEntryList().begin(); it != GetEntryList().end(); it++) {
         if (*it == 0) {
             *it = entry;
             isStored = true;

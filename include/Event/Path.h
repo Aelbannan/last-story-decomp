@@ -17,7 +17,8 @@ struct Point {
 // Way through a list of points, sizeof 0x84.
 class Path : public CommonData {
 public:
-    Path(Sequence* owner, const char* name, int id) : CommonData(owner, name, id), mUnk18(1) {}
+    // The defaults are for Sequence::ResizePaths; not proven.
+    Path(Sequence* owner = 0, const char* name = "", int id = 0) : CommonData(owner, name, id), mUnk18(1) {}
 
     // Weak: they follow the vtable at the end of Camera.cpp, the first file that has a Path (0x80116EA8).
     virtual void load() {}

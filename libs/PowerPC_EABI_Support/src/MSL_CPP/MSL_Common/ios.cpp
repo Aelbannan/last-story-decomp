@@ -34,7 +34,7 @@ ios_base::~ios_base() {
 // buffers in this file: it follows the first function that calls pubsetbuf for wide streams. The function is the one of
 // the C++ standard; the name and body are not proven.
 bool ios_base::sync_with_stdio(bool sync) {
-    static bool synchronized = true;  // Init::Init and WideInit::WideInit set all buffers to size 0
+    static bool synchronized = true;  // __nInit and __wInit set all buffers to size 0
     bool old = synchronized;
     if (sync != old) {
         streamsize size = sync ? 0 : 0x1000;  // any size but 0 turns the buffering on

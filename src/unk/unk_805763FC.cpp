@@ -1,10 +1,11 @@
 // Reads the binary file of an Event::Sequence: chunks of an identifier, a size and the data. The file name is not known.
+#include "atn/File.h"
+
 #include "Event/Manager.h"
 #include "Event/Sequence.h"
 #include "MemoryTag.h"
 #include "Unk8006969C.h"
 #include "atn/Crc.h"
-#include "atn/File.h"
 #include "atn/Vector2.h"
 #include "db/MapTable.h"
 
