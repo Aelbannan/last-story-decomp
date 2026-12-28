@@ -196,6 +196,7 @@ public:
     };
 
     void fn_804AF520(int state);   // 0x804AF520: next state
+    void ShowProfile();            // inlined in 0x804AF520, descriptive name: own name and experience
     void fn_804B0A78();            // 0x804B0A78: ends the previous state
     void fn_804B12F8();            // 0x804B12F8: input of the title
     void fn_804B1528();            // 0x804B1528: input of the choice of the match

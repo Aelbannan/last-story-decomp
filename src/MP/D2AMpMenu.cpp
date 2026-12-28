@@ -280,13 +280,18 @@ void D2AMpMenu::fn_804AF520(int state) {
             D2AMpMenuFriend::fn_804B6988(this);
             atn::D2A_Task::Play(mInfoBack, 1.0f, 0);
             break;
-        case STATE_CONNECT:
-            mUnkDC = lbl_8087F628 != 0 && !SCCheckPCMessageRestriction();
+        case STATE_CONNECT: {
+            bool isAllowed = false;
+            if (lbl_8087F628 != 0 && !SCCheckPCMessageRestriction()) {
+                isAllowed = true;
+            }
+            mUnkDC = isAllowed;
             atn::D2A_Task::Play(mConnect, 1.0f, 1);
             mConnect->GetVars().SetVariableString("cmd01", lbl_8087F86C->GetText(250));
             mConnect->GetVars().SetVariableString("string0003(1)", lbl_8087F86C->GetText(250));
             lbl_8087F610->SetState(STATE_REGISTER);
             break;
+        }
         case STATE_DISCONNECT:
             lbl_8087F588->fn_804AC96C(0, 1.0f, 1, 0);
             lbl_8087F588->fn_804AD000(lbl_8087F86C->GetText(232), 0);
@@ -294,7 +299,7 @@ void D2AMpMenu::fn_804AF520(int state) {
             lbl_8087F588->FreezeTask();
             mCursor = cursor;
             break;
-        case STATE_MATCH: {
+        case STATE_MATCH:
             mUnkE0 = 1;
             lbl_8087F580->SetTaskPause(0);
             lbl_8087F580->fn_804A2F98();
@@ -325,13 +330,7 @@ void D2AMpMenu::fn_804AF520(int state) {
                     }
                 }
             }
-            wchar_t text[64] = {0};
-            atn::net::UserData* user = lbl_8087F628->GetUserData();
-            int exp = user->GetSetting()->mExp;
-            mProfile->GetVars().SetVariableString("string0027(2)(1)", user->GetName());
-            atn::swprintf(text, L"%d", exp);
-            mProfile->GetVars().SetVariableString("string0008(1)(1)", text);
-            mProfile->GetVars().SetVariableString("string0007(1)(1)", lbl_8087F610->fn_804FA890(exp));
+            ShowProfile();
             lbl_8087F5A0->fn_804B47E0(-1, 0);
             if (lbl_8087F5C4 != 0) {
                 lbl_8087F5C4->DeleteTask();
@@ -340,7 +339,6 @@ void D2AMpMenu::fn_804AF520(int state) {
                 lbl_8087F5D4->DeleteTask();
             }
             break;
-        }
         case STATE_GAME:
             FitCursor(mGameBase, "cmd01", "cursorPos1(1)");
             FitCursor(mGameBase, "string0006(1)", "pos0003(1)");
@@ -428,6 +426,18 @@ void D2AMpMenu::Slot5() {}
 
 void D2AMpMenu::Slot6() {}
 
+// Removed by the linker. Reconstructed from the registers and the strings of fn_804AF520, where it is inlined; the name
+// and body are not proven.
+void D2AMpMenu::ShowProfile() {
+    wchar_t text[64] = {0};
+    atn::net::UserData* user = lbl_8087F628->GetUserData();
+    int exp = user->GetSetting()->mExp;
+    mProfile->GetVars().SetVariableString("string0027(2)(1)", user->GetName());
+    atn::swprintf(text, L"%d", exp);
+    mProfile->GetVars().SetVariableString("string0008(1)(1)", text);
+    mProfile->GetVars().SetVariableString("string0007(1)(1)", lbl_8087F610->fn_804FA890(exp));
+}
+
 void D2AMpMenu::fn_804B0A78() {
     switch (mPrevState) {
     case STATE_QUIT:
@@ -465,9 +475,8 @@ void D2AMpMenu::fn_804B0A78() {
         if (lbl_8087F860 != 0) {
             if (lbl_8087F860->mUnk25B8 != 0) {
                 atn::net::UserData* user = lbl_8087F628->GetUserData();
-                const wchar_t* name = lbl_8087F860->GetText();
-                if (wcsncmp(user->GetName(), name, 8) != 0) {
-                    user->fn_8050EFD0(name, 0);
+                if (wcsncmp(user->GetName(), lbl_8087F860->GetText(), 8) != 0) {
+                    user->fn_8050EFD0(lbl_8087F860->GetText(), 0);
                     user->GetSetting()->mExp = 0;
                     user->fn_8050EAEC();
                     fn_804F7EF4(user, 0x9F0);
