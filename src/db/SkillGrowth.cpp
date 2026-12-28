@@ -21,6 +21,9 @@ static wchar_t* sSkillGrowthText;
 
 }  // namespace db
 
+// In the loops over the texts the tests for ';' and '#' are inferred: '\0' alone decides, so they leave no instructions. But
+// the compiler then joins the tests of the first character and does not optimise the loop around them, as in the game. The
+// loops over the numbers above have the same test.
 void LoadSkillGrowth() {
     atn::Csv csv;
     atn::CsvU textCsv;
@@ -43,8 +46,7 @@ void LoadSkillGrowth() {
     while (csv.NextLine()) {
         const char* cell = csv.GetNextCell();
         if (cell[0] != ';' && cell[0] != '#' && strcmp(cell, "") == 0) {
-            // Inferred: the code of the game needs an unsigned index here, how it was written is not known.
-            db::SkillGrowth& growth = db::sSkillGrowths[(unsigned int)index];
+            db::SkillGrowth& growth = db::sSkillGrowths[index];
             growth.mId = atoi(csv.GetNextCell());
             csv.GetNextCell();
             growth.mSkillId = atoi(csv.GetNextCell());
@@ -57,7 +59,8 @@ void LoadSkillGrowth() {
     int textSize = 0;
     textCsv.SetData((wchar_t*)data, size / 2);
     while (textCsv.NextLine()) {
-        if (textCsv.GetNextCell()[0] == L'\0') {
+        const wchar_t* cell = textCsv.GetNextCell();
+        if (cell[0] != L';' && cell[0] != L'#' && cell[0] == L'\0') {
             textCsv.GetNextCell();
             textSize += wcslen(textCsv.GetNextCell()) + 1;
             textSize += wcslen(textCsv.GetNextCell()) + 1;
@@ -69,11 +72,11 @@ void LoadSkillGrowth() {
     int position = 0;
     textCsv.SetData((wchar_t*)data, size / 2);
     while (textCsv.NextLine()) {
-        if (textCsv.GetNextCell()[0] == L'\0') {
+        const wchar_t* cell = textCsv.GetNextCell();
+        if (cell[0] != L';' && cell[0] != L'#' && cell[0] == L'\0') {
             textCsv.GetNextCell();
-            // Inferred: the code of the game needs an unsigned index here, how it was written is not known.
-            db::SkillGrowth& growth = db::sSkillGrowths[(unsigned int)index];
-            const wchar_t* cell = textCsv.GetNextCell();
+            db::SkillGrowth& growth = db::sSkillGrowths[index];
+            cell = textCsv.GetNextCell();
             atn::swprintf(db::sSkillGrowthText + position, L"%s", cell);
             growth.mName.mText = db::sSkillGrowthText + position;
             position += wcslen(cell) + 1;

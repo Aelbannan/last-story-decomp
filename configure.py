@@ -622,7 +622,7 @@ config.libs.append({
         Object(Matching, "MP/SaveLoad.cpp"),
         Object(Matching, "MP/SoftKeyboard.cpp"),
         Object(Matching, "MP/Text.cpp"),
-        Object(NonMatching, "MP/Table.cpp"),
+        Object(Matching, "MP/Table.cpp"),
         Object(Matching, "atn/AnimEngine.cpp"),
         Object(Matching, "atn/net/Crypt.cpp"),
         Object(Matching, "atn/net/Manager.cpp"),

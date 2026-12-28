@@ -241,12 +241,15 @@ static int ShuffleItems(atn::static_vector<int, 16>& order, const ItemTable::Gro
     return 1;
 }
 
+// The test for ';' is inferred: '\0' alone decides, so it leaves no instructions. But the compiler then joins the two tests
+// and does not optimise the loop around them, as in the game. The other tables here have the same test.
 void PlayMessageTable::Parse(const char* data, unsigned int size) {
     atn::CsvU csv((const wchar_t*)data, size / sizeof(wchar_t));
 
     int length = 0;
     while (csv.NextLine()) {
-        if (*csv.GetNextCell() != 0) {
+        const wchar_t* cell = csv.GetNextCell();
+        if (*cell == L';' || *cell != L'\0') {
             continue;
         }
         csv.GetNextCell();
@@ -261,7 +264,8 @@ void PlayMessageTable::Parse(const char* data, unsigned int size) {
     csv.SetData((const wchar_t*)data, size / sizeof(wchar_t));
     int position = 0;
     while (csv.NextLine()) {
-        if (*csv.GetNextCell() != 0) {
+        const wchar_t* cell = csv.GetNextCell();
+        if (*cell == L';' || *cell != L'\0') {
             continue;
         }
         PlayMessage voice;

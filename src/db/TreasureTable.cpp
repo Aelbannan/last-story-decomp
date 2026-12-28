@@ -13,6 +13,8 @@ static const char* const sFileName = "/boot/treasure_list.csv";
 static db::TreasureTable* sTable;
 static int sTableNum;
 
+// The tests for ';' and '#' are inferred: '\0' alone decides, so they leave no instructions. But the compiler then joins the
+// tests of the first character and does not optimise the loop around them, as in the game. The other tables have the same test.
 void LoadTreasureTable() {
     atn::Csv csv;
     if (sTable != 0) {
@@ -22,7 +24,8 @@ void LoadTreasureTable() {
     char* data = atn::Loader::Order()->ReadFile(sFileName, &size, 0x20);
     csv.SetData(data, size);
     while (csv.NextLine()) {
-        if (csv.GetNextCell()[0] == 0) {
+        const char* cell = csv.GetNextCell();
+        if (cell[0] != ';' && cell[0] != '#' && cell[0] == '\0') {
             sTableNum++;
         }
     }
@@ -31,9 +34,9 @@ void LoadTreasureTable() {
     int index = 0;
     csv.SetData(data, size);
     while (csv.NextLine()) {
-        if (csv.GetNextCell()[0] == 0) {
-            // Inferred: the code of the game needs an unsigned index here, how it was written is not known.
-            db::TreasureTable* param = &sTable[(unsigned int)index];
+        const char* cell = csv.GetNextCell();
+        if (cell[0] != ';' && cell[0] != '#' && cell[0] == '\0') {
+            db::TreasureTable* param = &sTable[index];
             param->mId = atoi(csv.GetNextCell());
             csv.GetNextCell();
             param->mGimmickNo = atoi(csv.GetNextCell());
