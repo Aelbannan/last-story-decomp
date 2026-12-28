@@ -335,14 +335,15 @@ atn::Vector3 ControlThrustForKraken::VFunc03() const {
     return mUnk14 + (mUnk14 - mUnk08).GetNormalize() * 30.0f;
 }
 
+// Motions of the thrust; the second one begins further away.
+// Follows the public decompilation of the European version (TheSoraHD/TheLastStoryDecomp, CC0).
+enum { MOTION_THRUST_QUARK = 0x215, MOTION_THRUST_QUARK_FAR = 0x216 };
+
 ControlThrustForQuarkStand::ControlThrustForQuarkStand(CharaTask* owner, CharaTask* target, int kind)
     : ControlBase(owner), mUnk08(target), mUnk0C(kind), mUnk28(0) {
     mOwner->SetUnk560(0x89);
     atn::Model& model = *mOwner->GetModel();
-    int motion = 0x215;
-    if (mUnk0C == 2) {
-        motion = 0x216;
-    }
+    int motion = mUnk0C == 2 ? MOTION_THRUST_QUARK_FAR : MOTION_THRUST_QUARK;
     model.mUnk34C = 1;
     model.mMotionSets[0].mUnk20 = 1.0f;
     model.SetMotion(0, motion, 1.0f, 0, 0, 0.1f, 1);

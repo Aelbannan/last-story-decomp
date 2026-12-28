@@ -785,7 +785,7 @@ config.libs.append({
         Object(Matching, "atn/Bgm.cpp"),
         Object(Matching, "atn/Camera.cpp"),
         Object(Matching, "unk/unk_8004B20C.cpp"),
-        Object(NonMatching, "atn/File.cpp"),
+        Object(Matching, "atn/File.cpp"),
         Object(Matching, "atn/SoundHandle.cpp"),
         Object(NonMatching, "atn/TextAnimation.cpp"),
         Object(NonMatching, "atn/StringUtil.cpp"),

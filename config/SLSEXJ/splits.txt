@@ -190,10 +190,10 @@ atn/FadeCommon.cpp:
 
 atn/File.cpp:
 	.text       start:0x8006A950 end:0x8006C6A0
-	.rodata     start:0x80731460 end:0x80731510
-	.data       start:0x80777BC0 end:0x80777BF8
+	.rodata     start:0x80731460 end:0x8073150B
+	.data       start:0x80777BC0 end:0x80777BF2
 	.sbss       start:0x8087EEC0 end:0x8087EEC8
-	.sdata2     start:0x80880A18 end:0x80880A38
+	.sdata2     start:0x80880A18 end:0x80880A34
 
 atn/Font.cpp:
 	.text       start:0x8006C6A0 end:0x8006FAB0

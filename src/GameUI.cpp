@@ -1229,7 +1229,13 @@ void GameUI::fn_803D2194() {
 }
 
 // Updates everything on the screen. Every part is frozen first; what is needed in this frame goes on again.
+// Follows the public decompilation of the European version (TheSoraHD/TheLastStoryDecomp, CC0).
 void GameUI::fn_803D2A6C() {
+    int seconds;
+    float farthest;
+    float enemyDistance;
+    float playerDistance;
+    int isLeftChanged;
     if (mPlayer.mIconHelpLoop->IsFreezeTask()) {
         mPlayer.mIconHelpLoop->fn_803D2A60();
     }
@@ -1516,7 +1522,7 @@ void GameUI::fn_803D2A6C() {
                 mReactionOpen[mUnk764.mUnk18]->fn_803D2A54();
             }
         }
-        int isLeftChanged = 0;
+        isLeftChanged = 0;
         if (mUnk7C0.mUnk00 != mUnk7F8.mUnk00) {
             isLeftChanged = 1;
             memcpy(&mUnk7DC, &mUnk7F8, sizeof(mUnk7DC));
@@ -1760,7 +1766,7 @@ void GameUI::fn_803D2A6C() {
                         if (current == 0) {
                             int time = (int)(chara->GetUnkFBC() - chara->GetUnkFB8());
                             int frame = fn_803CE8A8(time);
-                            int seconds = fn_803CE854(time);
+                            seconds = fn_803CE854(time);
                             if (seconds < 0) {
                                 seconds = 0;
                             }
@@ -1811,7 +1817,8 @@ void GameUI::fn_803D2A6C() {
             int count = 0;
             for (EnemyTask* enemy = EnemyManager::GetInstance()->GetHead(); enemy != 0; enemy = enemy->GetNext()) {
                 const CharaStatus* status = enemy->GetStatus();
-                float rate = status->mHP / (float)status->mUnkE8.mUnk84;
+                float hp = status->mHP;
+                float rate = hp / (float)status->mUnkE8.mUnk84;
                 float mpRate = status->mUnkE8.mUnk88 > 0 ? status->mUnk08 / status->mUnkE8.mUnk88 : 0.0f;
                 if (enemy->GetUnk12A5_40()) {
                     int isVisible = 1;
@@ -2055,8 +2062,9 @@ void GameUI::fn_803D2A6C() {
                     atn::Vector3 rotation = atn::fn_80011034(direction);
                     atn::Vector3 scaleMin(mAccessIconSizeMin, mAccessIconSizeMin, mAccessIconSizeMin);
                     atn::Vector3 scaleMax(mAccessIconSizeMax, mAccessIconSizeMax, mAccessIconSizeMax);
+                    float rate;
                     float range = MAX(mAccessIconDistMin, MIN(mAccessIconDistMax, distance));
-                    float rate = range / (mAccessIconDistMax - mAccessIconDistMin);
+                    rate = range / (mAccessIconDistMax - mAccessIconDistMin);
                     atn::Vector3 scale(1.0f, 1.0f, 1.0f);
                     scale = atn::Lerp(scaleMax, scaleMin, rate);
                     if (open != 0) {
@@ -2212,7 +2220,7 @@ void GameUI::fn_803D2A6C() {
             }
             float distances[8];
             CharaTask* charas[8];
-            float farthest = 1.0e16f;
+            farthest = 1.0e16f;
             int index = 0;
             for (int i = 0; i < 8; i++) {
                 distances[i] = farthest;
@@ -2222,10 +2230,10 @@ void GameUI::fn_803D2A6C() {
                 if (!enemy->GetStatus()->GetUnk0C_20() && enemy->IsUnkD() && !enemy->IsUnkJ() &&
                     enemy->GetAIData()->mUnkC0 != 0 && enemy->GetUnk12A4_04() && !enemy->GetUnk12A5_40() &&
                     !(MP::Manager2::Instance() != 0 && MP::Manager2::Instance()->fn_804EB014(enemy))) {
-                    float distance = (center - enemy->GetPosition()).GetSquareLength();
-                    distance *= enemy->GetUnk1458();
+                    enemyDistance = (center - enemy->GetPosition()).GetSquareLength();
+                    enemyDistance *= enemy->GetUnk1458();
                     if (fn_803E6C88(enemy)) {
-                        distance = 0.01f;
+                        enemyDistance = 0.01f;
                     }
                     int isVisible = 0;
                     if (TacView::GetInstance() != 0 && TacView::GetInstance()->GetUnkA70()) {
@@ -2233,12 +2241,12 @@ void GameUI::fn_803D2A6C() {
                             isVisible = 1;
                         }
                     } else if (camera->GetMode() != 6 || MP::Manager2::Instance() != 0) {
-                        if (distance < 900.0f || (enemy->GetCtrlMode() == 6 && enemy->GetUnk560() == 0x16)) {
+                        if (enemyDistance < 900.0f || (enemy->GetCtrlMode() == 6 && enemy->GetUnk560() == 0x16)) {
                             isVisible = 1;
                         }
                     }
-                    if (isVisible && distance < farthest) {
-                        distances[index] = distance;
+                    if (isVisible && enemyDistance < farthest) {
+                        distances[index] = enemyDistance;
                         charas[index] = enemy;
                         index = 7;
                         for (int i = 6; i >= 0; i--) {
@@ -2253,8 +2261,8 @@ void GameUI::fn_803D2A6C() {
                 if (!chara->GetStatus()->GetUnk0C_20() && chara->IsUnkD() && chara->IsVisible() &&
                     chara->GetUnk12A4_04() &&
                     !(MP::Manager2::Instance() != 0 && MP::Manager2::Instance()->fn_804EB014(chara))) {
-                    float distance = (center - chara->GetPosition()).GetSquareLength();
-                    distance *= chara->GetUnk1458();
+                    playerDistance = (center - chara->GetPosition()).GetSquareLength();
+                    playerDistance *= chara->GetUnk1458();
                     int isVisible = 0;
                     if (TacView::GetInstance() != 0 && TacView::GetInstance()->GetUnkA70()) {
                         if (TacView::GetInstance()->GetUnk15D8().mUnk00 == 1) {
@@ -2262,12 +2270,12 @@ void GameUI::fn_803D2A6C() {
                         }
                     } else if (camera->GetMode() != 6 || MP::Manager2::Instance() != 0) {
                         if (MP::Manager2::Instance() != 0 &&
-                            (distance < 900.0f || (chara->GetCtrlMode() == 6 && chara->GetUnk560() == 0x16))) {
+                            (playerDistance < 900.0f || (chara->GetCtrlMode() == 6 && chara->GetUnk560() == 0x16))) {
                             isVisible = 1;
                         }
                     }
-                    if (isVisible && distance < farthest) {
-                        distances[index] = distance;
+                    if (isVisible && playerDistance < farthest) {
+                        distances[index] = playerDistance;
                         charas[index] = chara;
                         index = 7;
                         for (int i = 6; i >= 0; i--) {
@@ -4043,6 +4051,7 @@ void GameUI::fn_803E0D84() {
     mOneshotParams.clear();
 }
 
+// Follows the public decompilation of the European version (TheSoraHD/TheLastStoryDecomp, CC0).
 void GameUI::fn_803E0E10(CharaTask* chara, PlayerInfo* info, int index) {
     if (MP::Manager2::Instance() != 0 && (MP::Manager2::Instance()->mUnk50C != 0 || MP::Manager2::Instance()->mState != 30)) {
         return;
@@ -4130,12 +4139,13 @@ void GameUI::fn_803E0E10(CharaTask* chara, PlayerInfo* info, int index) {
     info->mUnk44 = tension;
     int life = MAX(0, MIN(5, chara->mStatus.mUnk224));
 
+    int isEnabled;
     int exp = chara->mStatus.mGrowth.mUnk04;
     int next = chara->mStatus.fn_8012B028();
     float expRate = (float)exp / (float)(exp + next);
     float slide = info->mUnk00 / 20.0f;
     int hasMagic = fn_80219344(chara, 1) != 0;
-    int isEnabled = 1;
+    isEnabled = 1;
     if (GameTask::GetInstance() != 0 && GameTask::GetInstance()->GetGlobalFlag(0x88)) {
         isEnabled = 0;
     }

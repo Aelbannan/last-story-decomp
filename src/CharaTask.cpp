@@ -8534,6 +8534,9 @@ bool CharaTask::fn_80172EFC(const atn::Vector3& position, const atn::Vector3& di
             entry.mUnk28.fn_801A03E8(-forward) > 0.8660254f) {
             atn::Vector3 wallPosition = entry.mUnk04;
             atn::Vector3 normal = entry.mUnk28;
+            // Not used, probably left over from the same loop in chr::ControlCharge (shortest length). Its 1e16f
+            // stands between the two limits of this function (0x80881B3C).
+            float length = 1e16f;
             bool corner = false;
             for (int i = 0; i < 2; i++) {
                 atn::Vector3 side = forward.fn_8013C394(atn::Vector3(0.0f, 1.0f, 0.0f));

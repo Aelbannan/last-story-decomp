@@ -530,23 +530,29 @@ unsigned int Font::fn_8006F5E8(std::string& dest, const wchar_t* text) {
     return length;
 }
 
+// Follows the public decompilation of the European version (TheSoraHD/TheLastStoryDecomp, CC0).
 int Font::fn_8006F684(const char* data, unsigned int size) {
     if (data == 0) {
         return 0;
     }
+    unsigned int unicode;
+    int sjisHigh;
     for (unsigned int i = 0; i < size; i += 4) {
         unsigned short sjis = *(const unsigned short*)&data[i];
         if (sjis == 0xFFFF) {
             break;
         }
-        unsigned short unicode = *(const unsigned short*)&data[i + 2];
+        unicode = *(const unsigned short*)&data[i + 2];
+        sjisHigh = HIBYTE(sjis);
+        unsigned short high = HIBYTE(unicode);
+        unsigned short low = LOBYTE(unicode);
         // The game has a pass for every table: remains of the unrolled loop are left at 0x8006F6E8.
         for (int j = 0; j < 2; j++) {
             if (j == 0) {
-                mUnicodeToSjis[HIBYTE(unicode)][LOBYTE(unicode)] = sjis;
-            } else if (HIBYTE(sjis) >= 0x80) {
-                unsigned short high = HIBYTE(sjis) - 0x80;
-                mSjisToUnicode[high][LOBYTE(sjis)] = unicode;
+                mUnicodeToSjis[high][low] = sjis;
+            } else if (sjisHigh >= 0x80) {
+                unsigned short row = sjisHigh - 0x80;
+                mSjisToUnicode[row][LOBYTE(sjis)] = unicode;
             }
         }
     }

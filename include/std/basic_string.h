@@ -308,14 +308,6 @@ public:
         b.get(p2, n2);
         join(p1, n1, p2, n2);
     }
-    basic_string(const charT* a, const basic_string& b) {
-        clear_rep();
-        size_type n1 = traits::length(a);
-        size_type n2;
-        const charT* p2;
-        b.get(p2, n2);
-        join(a, n1, p2, n2);
-    }
     basic_string(const basic_string& a, const charT* b) {
         clear_rep();
         size_type n2 = traits::length(b);
@@ -326,6 +318,9 @@ public:
     }
 
 private:
+    template <typename C, typename T, typename A>
+    friend basic_string<C, T, A> operator+(const C* a, const basic_string<C, T, A>& b);
+
     enum { short_capacity = (3 * sizeof(unsigned long) - sizeof(charT)) / sizeof(charT) };
 
     struct rep_s {
@@ -741,7 +736,15 @@ basic_string<charT, traits, Allocator> operator+(const basic_string<charT, trait
 
 template <typename charT, typename traits, typename Allocator>
 basic_string<charT, traits, Allocator> operator+(const charT* a, const basic_string<charT, traits, Allocator>& b) {
-    return basic_string<charT, traits, Allocator>(a, b);
+    typedef typename basic_string<charT, traits, Allocator>::size_type size_type;
+    basic_string<charT, traits, Allocator> result;
+    size_type n1 = traits::length(a);
+    size_type n2;
+    const charT* p2;
+    b.get(p2, n2);
+    result.reserve(n1 + n2);
+    result.replace(0, 0, a, a + n1).replace(n1, 0, p2, p2 + n2);
+    return result;
 }
 
 template <typename charT, typename traits, typename Allocator>
