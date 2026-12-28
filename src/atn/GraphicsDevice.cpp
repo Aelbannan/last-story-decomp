@@ -822,7 +822,7 @@ TevState::TevState(const MaterialChunk* material, int fixedCoords)
 
 // Selects a texture for one of the maps. Inlined in 0x80073A6C, 0x800742C8 and 0x800748D8; the name is descriptive.
 static inline void SetTexture(int map, const GXTexObj* texture) {
-    GraphicsDevice& device = *GraphicsDevice::GetInstance();
+    GraphicsDevice& device = *GraphicsDevice::instance_;
     device.fn_800763FC(texture, map);
 }
 
@@ -1089,8 +1089,8 @@ static void fn_800742C8(TevState& state, int flags) {
     }
     GXSetTexCoordGen2(shadowCoord, GX_TG_MTX3x4, GX_TG_POS, GX_PNMTX0, GX_FALSE, shadowMatrix);
     GXSetTexCoordGen2(rampCoord, GX_TG_MTX3x4, GX_TG_NRM, GX_PNMTX1, GX_FALSE, rampMatrix);
-    SetTexture(shadowMap, static_cast<LayerShadow*>(RenderManager::GetInstance()->mLayers[3])->GetShadowTexture());
-    SetTexture(rampMap, &RenderManager::GetInstance()->mUnk530);
+    SetTexture(shadowMap, static_cast<LayerShadow*>(RenderManager::instance_->mLayers[3])->GetShadowTexture());
+    SetTexture(rampMap, &RenderManager::instance_->mUnk530);
 
     RenderManager* manager = RenderManager::GetInstance();
     Matrix3x4 projection;
