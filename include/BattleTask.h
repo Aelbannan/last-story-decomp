@@ -297,8 +297,8 @@ public:
     void fn_80107574();
     // Pops up the amount of a damage or a recovery at a position. flags go to the PopupTask; with skipZero an empty
     // damage shows nothing.
-    void fn_80108C10(Battle::ApplyResult& result, const atn::Vector3& position, const CharaTask* attacker,
-                     const CharaTask* target, unsigned int flags, int skipZero);
+    void fn_80108C10(Battle::ApplyResult& result, const atn::Vector3& position, CharaTask* attacker,
+                     CharaTask* target, unsigned int flags, int skipZero);
     // Adds the line of an event of the battle to the LogMessageTask. The kind selects the text and its arguments: a
     // number of an item, a weapon, a skill or a text, or plain numbers.
     void fn_801092C8(int kind, const CharaTask* chara, int a, int b);

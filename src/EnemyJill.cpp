@@ -95,7 +95,7 @@ bool EnemyJill::Query() {
 }
 
 void EnemyJill::fn_8032E3DC() {
-    atn::Csv csv((const char*)mUnk14B0.GetBuffer(), mUnk14B0.GetSize());
+    atn::Csv csv(mUnk14B0.GetBuffer(), mUnk14B0.GetSize());
     do {
         const char* cell = csv.GetNextCell();
         if (cell[0] == ';' || cell[0] == '\0') {

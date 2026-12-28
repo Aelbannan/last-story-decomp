@@ -124,7 +124,7 @@ bool Item::Slot16(const atn::Vector3& position, const atn::Vector3& direction, i
     return false;
 }
 
-void Item::Slot17(atn::Task* chara) {
+void Item::Slot17(CharaTask* chara) {
     if (Slot22()) {
         mDropItem->mUnk194 = 1;
     }

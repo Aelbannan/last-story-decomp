@@ -206,7 +206,7 @@ bool Em204MulueMp::Query() {
         mTacklePoint.clear();
         if (mUnk1850.GetBuffer() != 0 && GameTask::instance_ != 0 && GameTask::instance_->mUnk10D8 != 0) {
             unsigned int size = mUnk1850.GetSize();
-            atn::Csv csv((const char*)mUnk1850.GetBuffer(), size);
+            atn::Csv csv(mUnk1850.GetBuffer(), size);
             do {
                 const char* cell = csv.GetNextCell();
                 if (strcmp(cell, "MoveTime") == 0) {

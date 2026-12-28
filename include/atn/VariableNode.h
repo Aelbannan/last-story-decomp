@@ -15,7 +15,7 @@ public:
         }
         return 0.0f;
     }
-    virtual int GetType() { return 2; }
+    virtual int GetType() const { return 2; }
 
     float* GetVariable() const { return mValuePtr; }
     void SetVariable(float* variable) { mValuePtr = variable; }

@@ -156,7 +156,7 @@ bool Em005DoppelGanger::Query() {
         mUnkC10 |= 2;
         const GameScene* scene = GameTask::instance_->GetScene();
         if (mUnk1508.GetBuffer() != 0 && scene != 0) {
-            atn::Csv csv((const char*)mUnk1508.GetBuffer(), mUnk1508.GetSize());
+            atn::Csv csv(mUnk1508.GetBuffer(), mUnk1508.GetSize());
             do {
                 const char* cell = csv.GetNextCell();
                 if (strcmp(cell, "JumpPoint") == 0) {

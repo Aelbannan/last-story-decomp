@@ -252,7 +252,7 @@ bool Em302Kraken::Query() {
               mUnk1618.IsLoading() || mUnk1624.IsLoading() || mUnk1684.IsLoading())) {
             if (mUnk1684.GetBuffer() != 0 && GameTask::Order() != 0 &&
                 GameTask::Order()->GetScene() != 0) {
-                atn::Csv csv((const char*)mUnk1684.GetBuffer(), mUnk1684.GetSize());
+                atn::Csv csv(mUnk1684.GetBuffer(), mUnk1684.GetSize());
                 do {
                     const char* cell = csv.GetNextCell();
                     if (strcmp(cell, "appear_point") == 0) {

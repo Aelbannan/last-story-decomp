@@ -199,7 +199,7 @@ bool Em301LShade::Query() {
           mUnk1614.IsLoading() || mUnk15F0[0].IsLoading() || mUnk15F0[1].IsLoading() || mUnk1650.IsLoading())) {
         if (mUnk1650.GetBuffer() != 0 && GameTask::Order() != 0 && GameTask::Order()->GetScene() != 0) {
             unsigned int size = mUnk1650.GetSize();
-            atn::Csv csv((const char*)mUnk1650.GetBuffer(), size);
+            atn::Csv csv(mUnk1650.GetBuffer(), size);
             do {
                 const char* cell = csv.GetNextCell();
                 if (strcmp(cell, "appear_point") == 0) {

@@ -53,7 +53,7 @@ namespace db {
 
 // Splits a map name like "wd000_00".
 int GetMapIdFromName(const char* name, int& mapType, int& mapNo, int& subNo);  // 0x80216AFC
-const MapIdTable* GetMapIdTableFromId(int mapType, int mapNo, int subNo);      // 0x8021771C, 0 if there is none
+MapIdTable* GetMapIdTableFromId(int mapType, int mapNo, int subNo);      // 0x8021771C, 0 if there is none
 
 // 0x802085E0, the first record if there is none
 const ChapterTable* GetChapterTable(int mapType, int mapNo);

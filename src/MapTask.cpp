@@ -420,7 +420,7 @@ static int GetRenderConfigUnk398(int type, int id, int subId) {
 }
 
 void MapTask::fn_8049ED90() {
-    atn::CsvTab csv((const char*)mMapFile.GetBuffer(), mMapFile.GetSize());
+    atn::CsvTab csv(mMapFile.GetBuffer(), mMapFile.GetSize());
     if (GetUnk0F4() == 0) {
         atn::RenderManager::instance_->fn_800C16B4()->SetUnk074(0);
         atn::RenderManager::instance_->fn_800C16B4()->fn_800C289C(0);
@@ -640,7 +640,7 @@ void MapTask::fn_804A04AC(int level, int a, int b, const gs::CameraBox* box) {
     }
     GameCamera& camera = GameTask::instance_->mCamera;
     if (mCameraFile.GetBuffer() != 0) {
-        camera.fn_8037E12C((const char*)mCameraFile.GetBuffer(), mCameraFile.GetSize(), level, a);
+        camera.fn_8037E12C(mCameraFile.GetBuffer(), mCameraFile.GetSize(), level, a);
     }
     camera.mUnkC20 = box;
     if (b == 1) {

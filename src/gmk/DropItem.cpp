@@ -424,7 +424,7 @@ int DropItem::ScriptTrigger(ScriptParam* param) {
                     mUnk17C = 1;
                 }
             } else if (!db::IsArmorItemId(mUnk158) && mUnk158 == ITEM_MONEY) {
-                mUnk15C = Inventory::GetRandomGold(static_cast<const PlayerTask*>(param->mUnk10));
+                mUnk15C = Inventory::GetRandomGold(param->mUnk10);
             }
             hasItem = 1;
         }

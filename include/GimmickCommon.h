@@ -34,7 +34,7 @@ struct GimmickDamageParam {
     int mUnk04[3];           // +0x04
     atn::Vector3 mUnk10;     // +0x10, position of the hit (0x800FAB80)
     atn::Vector3 mUnk1C;     // +0x1C, direction used by gmk::Brazier (0x80407C68)
-    atn::Task* mUnk28;       // +0x28, read by gmk::FragileObject (0x803F3F0C)
+    CharaTask* mUnk28;       // +0x28, read by gmk::FragileObject (0x803F3F0C)
     const db::Skill* mUnk2C;  // +0x2C (0x800FAB80)
 };
 
@@ -71,7 +71,7 @@ public:
     virtual int ScriptTrigger(gmk::ScriptParam* param) { return 0; }  // slot 14 0x80012714
     virtual int Slot15(GimmickDamageParam* param) { return 0; }  // slot 15 0x800FA4F4
     virtual bool Slot16(const atn::Vector3& position, const atn::Vector3& direction, int arg);  // slot 16 0x803EDE34
-    virtual void Slot17(atn::Task* chara);                      // slot 17 0x803EDF1C
+    virtual void Slot17(CharaTask* chara);                      // slot 17 0x803EDF1C
     virtual const atn::ColliBase* Slot18() const { return 0; }  // slot 18 0x802AEABC
     virtual atn::Vector3 Slot19() const { return mPosition; }   // slot 19 0x800EB488
     virtual float Slot20() const { return 0.0f; }               // slot 20 0x800FA4EC

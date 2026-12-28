@@ -148,7 +148,7 @@ bool Em308InvertCrab::Query() {
     if (!IsLoading() && (mUnk1438 == 0 || mUnk1438->IsQueriedTask()) && !mUnk15AC.IsLoading() &&
         !mUnk1518.IsLoading() && !mUnk14D8.IsLoading() && !mUnk15B8.IsLoading() && !mUnk15C4.IsLoading()) {
         if (mUnk15C4.GetBuffer() != 0 && GameTask::instance_ != 0 && GameTask::instance_->mUnk10D8 != 0) {
-            atn::Csv csv((const char*)mUnk15C4.GetBuffer(), mUnk15C4.GetSize());
+            atn::Csv csv(mUnk15C4.GetBuffer(), mUnk15C4.GetSize());
             do {
                 const char* cell = csv.GetNextCell();
                 if (strcmp(cell, "NormalAttack") == 0) {

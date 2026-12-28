@@ -44,7 +44,7 @@ bool Em006DarkMaster::Query() {
         return false;
     }
     unsigned int size = mUnk14B4.GetSize();
-    fn_80254808((const char*)mUnk14B4.GetBuffer(), size);
+    fn_80254808(mUnk14B4.GetBuffer(), size);
     if (mUnk1438 != 0) {
         mUnk1438->SetTaskPause(0);
         mUnk1438->FreezeTask();

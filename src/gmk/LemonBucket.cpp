@@ -307,7 +307,7 @@ bool LemonBucket::Slot16(const atn::Vector3& position, const atn::Vector3& direc
     return false;
 }
 
-void LemonBucket::Slot17(atn::Task* chara) {
+void LemonBucket::Slot17(CharaTask* chara) {
     if (mState == 1) {
         ScriptParam param(3);
         ScriptTrigger(&param);

@@ -168,7 +168,7 @@ void Arms::fn_80044CCC() {
     if (mEfp && !mEfpPlaying && atn::EffectManager::instance_ != 0) {
         atn::EffectManager::instance_->mDirector.mUnk6C = 2;
         // The key is only compared; here it is the model, although the declaration says atn::Task.
-        atn::eff::nbEffGroup((const atn::Task*)&mModel, 0);
+        atn::eff::nbEffGroup(&mModel, 0);
         atn::EffectManager::instance_->PlayEfp(*mEfp, &mModel, 1.0f);
         atn::EffectManager::instance_->mDirector.mUnk6C = 0;
         mEfpPlaying = 1;

@@ -25,7 +25,7 @@ void GameSaveLoadBackgroundCommon::fn_803B8160(int slot) {
     if (atn::NandManager::instance_ != 0) {
         int error;
         fn_803B8200(1);
-        atn::NandManager::instance_->SaveRequest(name, (const char*)mUnk150, sizeof(GameSaveWriteBuffer), offset, error);
+        atn::NandManager::instance_->SaveRequest(name, mUnk150, sizeof(GameSaveWriteBuffer), offset, error);
     }
 }
 
@@ -33,7 +33,7 @@ void GameSaveLoadBackgroundCommon::fn_803B8200(int allocate) {
     mUnk154 = true;
 
     if (allocate) {
-        mUnk150 = new (MEMORY_TAG_1, "", "", 0) unsigned char[sizeof(GameSaveWriteBuffer)];
+        mUnk150 = new (MEMORY_TAG_1, "", "", 0) char[sizeof(GameSaveWriteBuffer)];
         memset(mUnk150, 0, sizeof(GameSaveWriteBuffer));
     }
 }

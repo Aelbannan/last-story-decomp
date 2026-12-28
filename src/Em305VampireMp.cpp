@@ -54,7 +54,7 @@ bool Em305VampireMp::Query() {
         !mUnk157C.IsLoading() && !mUnk1588.IsLoading() && !mUnk14D4.IsLoading() && !IsLoading()) {
         fn_802EC38C();
         if (mUnk14D4.GetBuffer() != 0 && GameTask::instance_ != 0 && GameTask::instance_->mUnk10D8 != 0) {
-            atn::Csv csv((const char*)mUnk14D4.GetBuffer(), mUnk14D4.GetSize());
+            atn::Csv csv(mUnk14D4.GetBuffer(), mUnk14D4.GetSize());
             do {
                 const char* cell = csv.GetNextCell();
                 if (strcmp(cell, "weaken_route") == 0) {

@@ -140,7 +140,7 @@ bool Em303KrakenFootMp::Query() {
     mStatus.mUnk18 |= 0xC21D;
     mStatus.mUnk18 |= 0x3800000;
     unsigned int size = mUnk14D4.GetSize();
-    fn_802E5CD0((const char*)mUnk14D4.GetBuffer(), size);
+    fn_802E5CD0(mUnk14D4.GetBuffer(), size);
     mStatus.mUnkE8.mUnk9C |= 2;
     mUnk54C |= 0x200;
     mStatus.mUnkE8.mUnk9C |= 0x28;

@@ -408,7 +408,7 @@ void LaserTrace::fn_8031E8BC(const atn::Vector3& position, const atn::Vector3& n
         return;
     }
     if (!atn::EffectManager::GetInstance()->GroupCheck(this, 0)) {
-        atn::EffectManager::GetInstance()->fn_800F7FA8((const atn::Task*)this, 0);
+        atn::EffectManager::GetInstance()->fn_800F7FA8(this, 0);
         atn::EffectManager::GetInstance()->PlayEx(mEndEffect, -1, 6, &mPosition, 0, 0, 1.0f, 0, 0, -1, 1);
     }
     atn::Vector3 move = position - mLastLine->mStart;

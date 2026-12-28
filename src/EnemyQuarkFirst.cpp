@@ -130,7 +130,7 @@ bool EnemyQuarkFirst::Query() {
     if (mUnk1528.IsLoading() || mUnk1534.IsLoading()) {
         return false;
     }
-    fn_80334FDC((const char*)mUnk14B4.GetBuffer(), mUnk14B4.GetSize());
+    fn_80334FDC(mUnk14B4.GetBuffer(), mUnk14B4.GetSize());
     mStatus.mUnk18 |= 0x140;
     mStatus.mUnk18 |= 0x10000;
     mStatus.mUnk18 |= 0x209;

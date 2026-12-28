@@ -539,7 +539,7 @@ void GimmickCommon::fn_803ECBD4(atn::ModelBase& model, int calcMatrix) {
     matrix.SetTranslation(mPosition.x, mPosition.y, mPosition.z);
     model.fn_80316E38(matrix);
     if (calcMatrix) {
-        model.CalcMatrixStack(static_cast<atn::MotionBuffer*>(0), 0);
+        model.CalcMatrixStack(0, 0);
     }
 }
 
@@ -668,4 +668,4 @@ bool GimmickCommon::Slot16(const atn::Vector3& position, const atn::Vector3& dir
     return false;
 }
 
-void GimmickCommon::Slot17(atn::Task* chara) {}
+void GimmickCommon::Slot17(CharaTask* chara) {}

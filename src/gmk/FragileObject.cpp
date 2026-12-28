@@ -516,7 +516,7 @@ int FragileObject::Slot15(GimmickDamageParam* param) {
     if (mUnk288 == 0) {
         return 0;
     }
-    if (mId == 1051 && param->mUnk28 != 0 && static_cast<CharaTask*>(param->mUnk28)->mType == 2) {
+    if (mId == 1051 && param->mUnk28 != 0 && param->mUnk28->mType == 2) {
         return 0;
     }
     if (mState < 4) {

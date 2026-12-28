@@ -950,7 +950,7 @@ void D2AMpMenu::DrawCursor(atn::D2A_Task* task) {
         char name[64];
         sprintf(name, "top_cursor%d", mCursor + 1);
         atn::D2ARect rect = task->GetRect(name);
-        lbl_8087F580->fn_804A53D4(static_cast<atn::D2A_Task*>(0), 0, &rect, 0);
+        lbl_8087F580->fn_804A53D4(0, 0, &rect, 0);
         const wchar_t* text = fn_804B424C(mState, mCursor);
         if (wcscmp(text, L"") != 0) {
             lbl_8087F580->fn_804A3C24(text, 0);

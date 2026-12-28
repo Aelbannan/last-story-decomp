@@ -358,7 +358,7 @@ void ParseFormula::Write(unsigned char* code, const BaseNode* node, int* positio
         return;
     }
 
-    int type = const_cast<BaseNode*>(node)->GetType();
+    int type = node->GetType();
     if (type == 1) {
         code[(*position)++] = CODE_VALUE;
         memcpy(&code[*position], &static_cast<const ValueNode*>(node)->GetValue(), sizeof(float));

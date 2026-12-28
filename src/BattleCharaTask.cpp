@@ -2064,7 +2064,7 @@ void BattleCharaTask::vfunc57() {
     if (mUnkF50 == 0 && !fn_80175AEC() && !(mCtrlMode == 6 && mUnk560 == 101)) {
         if (lbl_8087F610 != 0) {
             if (mUnk1450 == 0) {
-                EventHookList::GetInstance()->Call(5, this, (gmk::ScriptParam*)0);
+                EventHookList::GetInstance()->Call(5, this, 0);
                 mColliCapsule.ClearFlags(1);
                 SetTaskPause(1);
                 mUnk1450 = 1;
@@ -2080,7 +2080,7 @@ void BattleCharaTask::vfunc57() {
                 Battle::ApplySkillChara(&result, skill, this, this, 0, Battle::gNullFactor, 0, 0);
             }
         } else {
-            EventHookList::GetInstance()->Call(5, this, (gmk::ScriptParam*)0);
+            EventHookList::GetInstance()->Call(5, this, 0);
             mColliCapsule.ClearFlags(1);
             if (mStatus.mUnk224 <= 0) {
                 SetTaskPause(1);

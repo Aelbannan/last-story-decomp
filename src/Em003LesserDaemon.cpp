@@ -227,7 +227,7 @@ bool Em003LesserDaemon::Query() {
         const GameScene* scene = GameTask::instance_->mUnk10D8;
         if (mUnk1588.GetBuffer() != 0 && GameTask::instance_ != 0 && GameTask::instance_->mUnk10D8 != 0) {
             unsigned int size = mUnk1588.GetSize();
-            atn::Csv csv((const char*)mUnk1588.GetBuffer(), size);
+            atn::Csv csv(mUnk1588.GetBuffer(), size);
             do {
                 const char* cell = csv.GetNextCell();
                 if (strcmp(cell, "NormalAttackID") == 0) {

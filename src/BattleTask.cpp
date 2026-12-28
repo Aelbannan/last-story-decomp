@@ -4888,8 +4888,8 @@ void BattleTask::fn_80108A5C(CharaTask* chara, const atn::Vector3& rotation) {
 }
 
 // 0x80108C10
-void BattleTask::fn_80108C10(Battle::ApplyResult& result, const atn::Vector3& position, const CharaTask* attacker,
-                             const CharaTask* target, unsigned int flags, int skipZero) {
+void BattleTask::fn_80108C10(Battle::ApplyResult& result, const atn::Vector3& position, CharaTask* attacker,
+                             CharaTask* target, unsigned int flags, int skipZero) {
     if (!result.IsDamage() || (skipZero && result.mAmount == 0 && result.mUnk0C == 0)) {
         return;
     }

@@ -47,7 +47,7 @@ public:
                     ControlAction();
                     mUnk1450 = 0;
                 } else if (mUnk1450 == 0) {
-                    EventHookList::GetInstance()->Call(5, this, (AttackInfo*)0);
+                    EventHookList::GetInstance()->Call(5, this, 0);
                     mColliCapsule.ClearFlags(1);
                     SetTaskPause(1);
                     mUnk14B4 = 1;

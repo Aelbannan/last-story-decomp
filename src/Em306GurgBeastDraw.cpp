@@ -116,7 +116,7 @@ bool Em306GurgBeast::Query() {
         result = false;
     }
     if (result) {
-        fn_802EE9A8((const char*)mUnk14B4.GetBuffer(), mUnk14B4.GetSize());
+        fn_802EE9A8(mUnk14B4.GetBuffer(), mUnk14B4.GetSize());
         mStatus.mUnk18 |= 0x1C0;
         mStatus.mUnk18 |= 0x1C21D;
         mStatus.mUnk18 |= 0x3800000;

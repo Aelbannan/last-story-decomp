@@ -683,8 +683,8 @@ static inline float GetComboPitch(int combo) {
 
 // 0x8054D798
 void PopupTask::fn_8054D798(int type, const wchar_t* text, const atn::Vector3& position, int value, unsigned int flags,
-                            int combo, bool arg6, const CharaTask* attacker, const CharaTask* target, int arg9,
-                            int element, int arg11) {
+                            int combo, bool arg6, CharaTask* attacker, CharaTask* target, int arg9, int element,
+                            int arg11) {
     if (mUnk4C.full()) {
         return;
     }
@@ -699,7 +699,7 @@ void PopupTask::fn_8054D798(int type, const wchar_t* text, const atn::Vector3& p
     }
     bool isHeal = false;
     if (target != 0 && target->mType == 2 && type == 1) {
-        GameUI::Order()->fn_803E6BF0(const_cast<CharaTask*>(target), atn::atoi(text));
+        GameUI::Order()->fn_803E6BF0(target, atn::atoi(text));
         isHeal = true;
     }
 
@@ -791,7 +791,7 @@ void PopupTask::fn_8054D798(int type, const wchar_t* text, const atn::Vector3& p
             break;
         }
         }
-        if (attacker != 0 && combo > 1 && !const_cast<CharaTask*>(attacker)->fn_8017A450()) {
+        if (attacker != 0 && combo > 1 && !attacker->fn_8017A450()) {
             param.mUnk94 = fn_8054E52C(target, combo);
             if (param.mUnk94 != 0) {
                 param.mUnk84 = combo;

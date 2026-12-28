@@ -202,7 +202,7 @@ void Em201ZanGurgFinal::LoopExecute() {
         mStatus.mUnk228 = 0.0f;
         if (mUnk14EC == 0) {
             atn::EffectManager::GetInstance()->GroupClear(&mUnk15AC, 0, 1);
-            atn::EffectManager::GetInstance()->fn_800F7FA8((const atn::Task*)&mUnk15A0, 0);
+            atn::EffectManager::GetInstance()->fn_800F7FA8(&mUnk15A0, 0);
             atn::EffectManager::GetInstance()->SetUnkB8(2);
             atn::EffectManager::GetInstance()->PlayEfp(mUnk15A0, &mModel, 1);
             atn::EffectManager::GetInstance()->SetUnkB8(0);
@@ -763,11 +763,11 @@ void Em201ZanGurgFinal::SetComboParam(CharaTask* attacker) {
 void Em201ZanGurgFinal::PlayModelEfp() {
     bool play = mUnk121C && !mUnk12A5_04;
     if (play) {
-        atn::EffectManager::GetInstance()->fn_800F7FA8((const atn::Task*)mUnk121C.get(), 0);
+        atn::EffectManager::GetInstance()->fn_800F7FA8(mUnk121C.get(), 0);
         atn::EffectManager::GetInstance()->SetUnkB8(2);
         atn::EffectManager::GetInstance()->PlayEfp(*mUnk121C, &mModel, 1);
         atn::EffectManager::GetInstance()->SetUnkB8(0);
-        atn::EffectManager::GetInstance()->fn_800F7FA8((const atn::Task*)&mUnk15A0, 0);
+        atn::EffectManager::GetInstance()->fn_800F7FA8(&mUnk15A0, 0);
         atn::EffectManager::GetInstance()->SetUnkB8(2);
         atn::EffectManager::GetInstance()->PlayEfp(mUnk15A0, &mModel, 1);
         atn::EffectManager::GetInstance()->SetUnkB8(0);
@@ -1095,7 +1095,7 @@ void Em201ZanGurgFinal::fn_8026A34C() {
         fn_8026AF78();
         mUnk14EC = 900;
     } else if (fabsf(mModel.GetMotionFrame(0) - 80.0f) < FLT_EPSILON) {
-        atn::EffectManager::GetInstance()->fn_800F7FA8((const atn::Task*)&mUnk15AC, 0);
+        atn::EffectManager::GetInstance()->fn_800F7FA8(&mUnk15AC, 0);
         atn::EffectManager::GetInstance()->PlayEfp(mUnk15AC, &mModel, 1);
     } else if (fabsf(mModel.GetMotionFrame(0) - 60.0f) < FLT_EPSILON) {
         GameTask::Order()->SetShake(35, 0.3f, 0.3f);

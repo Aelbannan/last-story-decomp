@@ -105,7 +105,7 @@ bool EnemyTasha::Query() {
     mStatus.mUnk18 |= 1;
     mStatus.mUnk18 |= 0x1000000;
     unsigned int size = mUnk14B4.GetSize();
-    fn_80355DD8((const char*)mUnk14B4.GetBuffer(), size);
+    fn_80355DD8(mUnk14B4.GetBuffer(), size);
     if (mUnk1438 != 0) {
         mUnk1438->SetTaskPause(0);
         mUnk1438->FreezeTask();

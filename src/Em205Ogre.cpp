@@ -65,7 +65,7 @@ bool Em205Ogre::Query() {
     if (mUnk1514 && mUnk1514->IsLoading()) {
         return false;
     }
-    fn_802B7AF8((const char*)mUnk14B4.GetBuffer(), mUnk14B4.GetSize());
+    fn_802B7AF8(mUnk14B4.GetBuffer(), mUnk14B4.GetSize());
     mUnk149C = 2.5f * mScale.y;
     if (mUnk1438 != 0) {
         mUnk1438->SetTaskPause(0);

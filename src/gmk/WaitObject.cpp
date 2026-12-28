@@ -465,7 +465,7 @@ bool WaitObject::Slot16(const atn::Vector3& position, const atn::Vector3& direct
     return false;
 }
 
-void WaitObject::Slot17(atn::Task* chara) {
+void WaitObject::Slot17(CharaTask* chara) {
     for (unsigned int i = 0; i < mUnk634.size(); i++) {
         const Unk638& row = mUnk634[i];
         if (row.mState == mState && row.mType == Unk638::TYPE_TOUCH) {

@@ -243,7 +243,7 @@ bool Em204Mulue::Query() {
         fn_802A7970();
         mTacklePoint.clear();
         if (mUnk1844.GetBuffer() != 0 && GameTask::instance_ != 0 && GameTask::instance_->mUnk10D8 != 0) {
-            atn::Csv csv((const char*)mUnk1844.GetBuffer(), mUnk1844.GetSize());
+            atn::Csv csv(mUnk1844.GetBuffer(), mUnk1844.GetSize());
             do {
                 const char* cell = csv.GetNextCell();
                 if (strcmp(cell, "StaggTime") == 0) {

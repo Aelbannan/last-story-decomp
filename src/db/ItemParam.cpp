@@ -192,7 +192,7 @@ extern "C" void fn_80211244() {
 
 namespace db {
 
-const Item* GetItem(int id) {
+Item* GetItem(int id) {
     int index = fn_8021150C(id);
     if (index >= 0) {
         return &sItems[index];
@@ -202,7 +202,7 @@ const Item* GetItem(int id) {
 
 int GetItemNum() { return sItemNum; }
 
-const Item* GetItemByIndex(int index) {
+Item* GetItemByIndex(int index) {
     if (index < 0 || sItemNum <= index) {
         return 0;
     }
@@ -313,7 +313,7 @@ int fn_80211940(const db::Item* item, int num) {
         }
     }
     for (unsigned int i = 0; i < NUM_FREE_ITEMS; i++) {
-        db::Item* result = (db::Item*)db::GetItemByIndex(db::sItemNum - NUM_FREE_ITEMS + i);
+        db::Item* result = db::GetItemByIndex(db::sItemNum - NUM_FREE_ITEMS + i);
         if (result->mId < 0) {
             *result = *item;
             result->mId += num * UPGRADE_ITEM_ID;

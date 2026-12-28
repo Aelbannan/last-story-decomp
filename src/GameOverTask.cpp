@@ -71,7 +71,7 @@ GameOverTask::~GameOverTask() {
 bool GameOverTask::Query() {
     if (IsChildTaskAllQueried() && !mUnk54.IsLoading()) {
         atn::eff::nbEffGroup(this, 0);
-        atn::EffectManager::instance_->PlayEfp(mUnk54, (const atn::ModelBase*)0, 1.0f);
+        atn::EffectManager::instance_->PlayEfp(mUnk54, 0, 1.0f);
 
         fn_804A39EC(mUnk48, 0.0f, 1, 1.0f, 0);
 

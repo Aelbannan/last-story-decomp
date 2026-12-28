@@ -77,7 +77,7 @@ bool Em312DarkServant::Query() {
         return false;
     }
     unsigned int size = mUnk14B4.GetSize();
-    fn_8030DEB0((const char*)mUnk14B4.GetBuffer(), size);
+    fn_8030DEB0(mUnk14B4.GetBuffer(), size);
     mStatus.mUnk18 |= 0x100;
     mStatus.mUnk18 |= 0x10000;
     mStatus.mUnk18 |= 0x8;

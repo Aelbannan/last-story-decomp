@@ -285,7 +285,7 @@ int SparkCube::Slot15(GimmickDamageParam* param) {
     }
     if (mId != 48000) {
         if (param->mUnk28 == 0 ||
-            (static_cast<CharaTask*>(param->mUnk28)->mType != 2 && lbl_8087F610 == 0)) {
+            (param->mUnk28->mType != 2 && lbl_8087F610 == 0)) {
             return 0;
         }
         if (param->mUnk2C != 0) {

@@ -140,7 +140,7 @@ bool Em303KrakenFoot::Query() {
     mStatus.mUnk18 |= 0xC21D;
     mStatus.mUnk18 |= 0x3800000;
     unsigned int size = mUnk14B0.GetSize();
-    fn_802E2640((const char*)mUnk14B0.GetBuffer(), size);
+    fn_802E2640(mUnk14B0.GetBuffer(), size);
     mUnk14D4 = mModel.GetNodeMatrix("catch_point");
     mStatus.mUnkE8.mUnk9C |= 2;
     mUnk54C |= 0x200;

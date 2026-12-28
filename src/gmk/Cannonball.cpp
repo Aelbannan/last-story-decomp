@@ -427,15 +427,14 @@ bool Cannonball::Slot22() {
     return mPoint->mUnk7C != 0 && mUnk4C8 == 0 && mVisible != 0;
 }
 
-void Cannonball::Slot17(atn::Task* chara) {
+void Cannonball::Slot17(CharaTask* chara) {
     if (chara == 0) {
         return;
     }
-    CharaTask* task = (CharaTask*)chara;
-    if (task->mUnk1208 != 0) {
-        task->fn_801750FC();
+    if (chara->mUnk1208 != 0) {
+        chara->fn_801750FC();
     } else {
-        task->fn_80174E04(this);
+        chara->fn_80174E04(this);
     }
 }
 

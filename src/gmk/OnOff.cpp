@@ -445,7 +445,7 @@ bool OnOff::Slot16(const atn::Vector3& position, const atn::Vector3& direction, 
     return false;
 }
 
-void OnOff::Slot17(atn::Task* chara) {}
+void OnOff::Slot17(CharaTask* chara) {}
 
 void OnOff::Slot13(atn::Scene* scene) {
     mModel.SetScene(scene);

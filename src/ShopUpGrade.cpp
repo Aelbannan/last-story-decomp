@@ -93,7 +93,7 @@ static void fn_8058AAC0() {
                 }
             }
             if (!found) {
-                fn_80212714(const_cast<db::Item*>(db::GetItem(item->mId)));
+                fn_80212714(db::GetItem(item->mId));
                 item->mId = -1;
             }
         }

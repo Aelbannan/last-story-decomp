@@ -20,7 +20,7 @@ public:
     char mName[0x100];       // +0x48, file name
     bool mUnk148;            // +0x148, set by the GameSaveBackground constructor
     unsigned int mSize;      // +0x14C, bytes to transfer
-    unsigned char* mUnk150;  // +0x150, 0x13560 bytes allocated by 0x803B8200
+    char* mUnk150;           // +0x150, 0x13560 bytes allocated by 0x803B8200
     bool mUnk154;            // +0x154, true while the transfer is running
 };
 

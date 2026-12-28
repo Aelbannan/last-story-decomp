@@ -66,7 +66,7 @@ bool Em204BigMulue::Query() {
     if (mUnk1A6C.IsLoading() || mUnk1A60.IsLoading() || mUnk1A78.IsLoading()) {
         return false;
     }
-    fn_802AC8E8((const char*)mUnk14B4.GetBuffer(), mUnk14B4.GetSize());
+    fn_802AC8E8(mUnk14B4.GetBuffer(), mUnk14B4.GetSize());
     if (mUnk1A9C != 0) {
         atn::MindowsFolder* folder = mUnk1A9C->AddFolder("PartsColli");
         for (unsigned int i = 0; i < mPartsColli.size(); i++) {

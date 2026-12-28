@@ -1374,11 +1374,11 @@ void ModelBase::fn_80094778(const char* name) {
     }
 }
 
-ModelNodeVariation* ModelBase::GetNodeVariation(const char* name) const {
+const ModelNodeVariation* ModelBase::GetNodeVariation(const char* name) const {
     unsigned int crc = crc32(name);
     for (unsigned int i = 0; i < mNodeVariations.size(); i++) {
         if (crc == mNodeVariations[i].mNameCrc) {
-            return (ModelNodeVariation*)&mNodeVariations[i];
+            return &mNodeVariations[i];
         }
     }
     return 0;

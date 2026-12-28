@@ -94,12 +94,12 @@ bool Em314Ivy::Query() {
     if (mUnk14B4.IsLoading()) {
         return false;
     }
-    fn_80310C64((const char*)mUnk14B4.GetBuffer(), mUnk14B4.GetSize());
+    fn_80310C64(mUnk14B4.GetBuffer(), mUnk14B4.GetSize());
     if (mUnk1438 != 0) {
         mUnk1438->SetTaskPause(0);
         mUnk1438->FreezeTask();
     }
-    fn_80310C64((const char*)mUnk14B4.GetBuffer(), mUnk14B4.GetSize());
+    fn_80310C64(mUnk14B4.GetBuffer(), mUnk14B4.GetSize());
     vfunc61();
 
     // Collects the points of the scene that are connected with the nearest one, then the neighbours of those.

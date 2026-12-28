@@ -31,9 +31,9 @@ struct Item : public SkillBase {
     int mUnk134;              // +0x134
 };
 
-const Item* GetItem(int id);            // 0x80211480, 0 if there is none
+Item* GetItem(int id);            // 0x80211480, 0 if there is none
 int GetItemNum();                       // 0x802114D8
-const Item* GetItemByIndex(int index);  // 0x802114E0
+Item* GetItemByIndex(int index);  // 0x802114E0
 
 }  // namespace db
 

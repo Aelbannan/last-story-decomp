@@ -375,7 +375,7 @@ int MotionObject::Slot15(GimmickDamageParam* param) {
         return 0;
     }
     if (mId == 28120) {
-        CharaTask* attacker = static_cast<CharaTask*>(param->mUnk28);
+        CharaTask* attacker = param->mUnk28;
         if (attacker == 0 || !attacker->IsPlayer()) {
             return 0;
         }
@@ -415,16 +415,15 @@ bool MotionObject::Slot16(const atn::Vector3& position, const atn::Vector3& dire
     return false;
 }
 
-void MotionObject::Slot17(atn::Task* chara) {
+void MotionObject::Slot17(CharaTask* chara) {
     if (mUnk2160[mState].mUnk00 != 0) {
-        CharaTask* task = static_cast<CharaTask*>(chara);
         atn::Vector3 pos = mUnk2160[mState].mUnk14;
         pos.fn_80011410(mModels[mState].mUnk008.mMtx);
         atn::Vector3 rot = mRotation;
         rot.y = atn::NormalizeAngle(rot.y + mUnk2160[mState].mUnk20);
-        task->mPosition = pos;
-        task->mRotation = rot;
-        task->SetProgramControl(new (MEMORY_TAG_1, "", "", 0) chr::ControlBreakOpen(task, this));
+        chara->mPosition = pos;
+        chara->mRotation = rot;
+        chara->SetProgramControl(new (MEMORY_TAG_1, "", "", 0) chr::ControlBreakOpen(chara, this));
     }
 }
 

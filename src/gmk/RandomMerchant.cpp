@@ -391,7 +391,7 @@ bool RandomMerchant::Slot16(const atn::Vector3& position, const atn::Vector3& di
     return false;
 }
 
-void RandomMerchant::Slot17(atn::Task* chara) {
+void RandomMerchant::Slot17(CharaTask* chara) {
     if (mState == 1) {
         if (mUnk4DC == 2) {
             if (mUnk3054 >= 0) {

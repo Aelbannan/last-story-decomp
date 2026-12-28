@@ -660,7 +660,7 @@ void CharaStatus::fn_8012E540() {
     if (!fn_8013A16C(0x1000) && (mUnk0C & 0x20) != 0x20 && mOwner != 0 && !mOwner->mUnk12A7_04) {
         mHP += mUnkE8.mUnk84 * mUnkE8.mUnk8C / 30.0f;
         if (mHP < 1.0f) {
-            const CharaTask* attacker = 0;
+            CharaTask* attacker = 0;
             const atn::static_vector<CharaTask::BufferedSkill, 8>& skills = mOwner->mBufferedSkills;
             for (const CharaTask::BufferedSkill* p = skills.begin(); p != skills.end(); p++) {
                 if (fn_8021A960(p->mSkill) && p->mSkill->mUnk98[2] < 0.0f && (p->mSkill->mUnkAC & 0x20) == 0x20) {
@@ -676,7 +676,7 @@ void CharaStatus::fn_8012E540() {
                         lbl_8087F610->mUnk99BC = 1;
                     }
                 }
-                BattleTask::instance_->fn_800FDE60(const_cast<CharaTask*>(attacker), mOwner, -mOwner->fn_8014052C());
+                BattleTask::instance_->fn_800FDE60(attacker, mOwner, -mOwner->fn_8014052C());
                 if (lbl_8087F610 != 0) {
                     lbl_8087F610->mUnk99BC = old;
                 }

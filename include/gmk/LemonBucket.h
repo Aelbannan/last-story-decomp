@@ -26,7 +26,7 @@ public:
     virtual atn::Model* GetCurrentModel();
     virtual int ScriptTrigger(ScriptParam* param);
     virtual bool Slot16(const atn::Vector3& position, const atn::Vector3& direction, int arg);
-    virtual void Slot17(atn::Task* chara);
+    virtual void Slot17(CharaTask* chara);
     virtual bool Slot22();
     virtual void Slot25(atn::MindowsFolder* folder);
     virtual void Slot26(int state);

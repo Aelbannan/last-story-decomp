@@ -191,7 +191,7 @@ GameScene::GameScene(atn::Task* parent, int map, int sub, int point)
         mUnk11C.LoadRequest(path);
     }
 
-    mMap = (MapTask*)MapTask::SetTask(this, map, sub, point);
+    mMap = MapTask::SetTask(this, map, sub, point);
     if (TownTask::instance_ != 0) {
         TownTask::instance_->mUnk128 = 1;
     }
@@ -274,7 +274,7 @@ inline void GameScene::LoadFiles(atn::LH_Binary* files) {
     for (unsigned int i = 0; i < 3; i++) {
         if (files[i].GetBuffer() != 0 && files[i].GetSize() != 0) {
             unsigned int size = files[i].GetSize();
-            LoadScene((const char*)files[i].GetBuffer(), size, i);
+            LoadScene(files[i].GetBuffer(), size, i);
         }
     }
 }

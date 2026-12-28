@@ -68,7 +68,7 @@ bool Em315Coffin::Query() {
     }
     mUnk14D4.mUnk30 = 5.0f * mUnk5B0;
     mModel.SetHipsOffset("hips", 0.5f, "em305");
-    fn_80313AAC((const char*)mUnk14B4.GetBuffer(), mUnk14B4.GetSize());
+    fn_80313AAC(mUnk14B4.GetBuffer(), mUnk14B4.GetSize());
     mStatus.mUnk18 |= 0xC010;
     mStatus.mUnk18 |= 0x2000000;
     mStatus.mUnk18 |= 4;

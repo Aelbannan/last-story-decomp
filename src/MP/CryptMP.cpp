@@ -63,7 +63,7 @@ int CryptMP::addChecksum(char* dest, unsigned int size, const char* data, unsign
     if (offset + 2 > size) {
         return 0;
     }
-    memcpy(dest + offset, (const char*)&checksum, 2);
+    memcpy(dest + offset, &checksum, 2);
     return 1;
 }
 
@@ -83,7 +83,7 @@ int CryptMP::verifyChecksum(char* buffer, int size) {
     cursor++;
     unsigned short checksum = OSCalcCRC16((const u8*)buffer, cursor - buffer);
     unsigned short stored;
-    memcpy((char*)&stored, cursor, 2);
+    memcpy(&stored, cursor, 2);
     return checksum == stored;
 }
 

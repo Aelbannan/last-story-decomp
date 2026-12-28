@@ -135,7 +135,7 @@ bool Em308ParmCrab::Query() {
     if (!IsLoading() && (mUnk1438 == 0 || mUnk1438->IsQueriedTask()) && !mUnk15F4.IsLoading() &&
         !mUnk1520.IsLoading() && !mUnk14DC.IsLoading() && !mUnk1600.IsLoading() && !mUnk160C.IsLoading()) {
         if (mUnk160C.GetBuffer() != 0 && GameTask::instance_ != 0 && GameTask::instance_->mUnk10D8 != 0) {
-            atn::Csv csv((const char*)mUnk160C.GetBuffer(), mUnk160C.GetSize());
+            atn::Csv csv(mUnk160C.GetBuffer(), mUnk160C.GetSize());
             do {
                 const char* cell = csv.GetNextCell();
                 if (strcmp(cell, "NormalAttack") == 0) {

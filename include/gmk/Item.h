@@ -27,7 +27,7 @@ public:
     virtual void Slot6();
     virtual int ScriptTrigger(ScriptParam* param);
     virtual bool Slot16(const atn::Vector3& position, const atn::Vector3& direction, int arg);
-    virtual void Slot17(atn::Task* chara);
+    virtual void Slot17(CharaTask* chara);
     virtual bool Slot22();
 
     static Item* SetTask(atn::Task* parent, const gs::GimmickPoint* point);  // 0x803FBFA8

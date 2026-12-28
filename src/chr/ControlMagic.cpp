@@ -512,7 +512,7 @@ int ControlMagic::VFunc01() {
                 const char* nodes[] = {"neck", "leftarm", "rightarm", "hips", "leftleg", "rightleg"};
                 for (int i = 0; i < num; i++) {
                     HomingParam homing;
-                    homing.mTarget = targets.size() == 0 ? static_cast<CharaTask*>(PlayerManager::instance_->GetCharaTop())
+                    homing.mTarget = targets.size() == 0 ? PlayerManager::instance_->GetCharaTop()
                                                          : targets[rand() % targets.size()];
                     homing.mUnk10 = 0.1f * (float)M_PI;
                     atn::Vector3 way;

@@ -12,13 +12,13 @@ class Texture;
 class CompositedTextureHandle {
 public:
     CompositedTextureHandle();       // 0x800D87A4
-    void fn_800D87B0();              // 0x800D87B0: adds a reference
+    void fn_800D87B0() const;        // 0x800D87B0: adds a reference
     void fn_800D87C4();              // 0x800D87C4: gives the reference back
     Texture* fn_800D8808() const;    // 0x800D8808
 
     CompositedTexture* GetTexture() const { return mTexture; }
     CompositedTextureHandle& operator=(const CompositedTextureHandle& other) {  // inlined in 0x80095750
-        const_cast<CompositedTextureHandle&>(other).fn_800D87B0();
+        other.fn_800D87B0();
         mTexture = other.mTexture;
         return *this;
     }

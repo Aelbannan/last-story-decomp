@@ -94,7 +94,7 @@ public:
     virtual int ScriptTrigger(ScriptParam* param);
     virtual int Slot15(GimmickDamageParam* param);
     virtual bool Slot16(const atn::Vector3& position, const atn::Vector3& direction, int arg);
-    virtual void Slot17(atn::Task* chara);
+    virtual void Slot17(CharaTask* chara);
     virtual const atn::ColliBase* Slot18() const;
     virtual atn::Vector3 Slot19() const;
     virtual float Slot20() const;

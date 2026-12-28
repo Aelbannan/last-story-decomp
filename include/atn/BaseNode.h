@@ -7,7 +7,7 @@ class BaseNode {
 public:
     virtual ~BaseNode() {}
     virtual float Eval() = 0;
-    virtual int GetType() = 0;
+    virtual int GetType() const = 0;
 };
 
 }  // namespace atn

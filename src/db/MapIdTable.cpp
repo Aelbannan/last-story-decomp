@@ -180,7 +180,7 @@ extern "C" void fn_80216CD0() {
             int mapNo;
             int subNo;
             db::GetMapIdFromName(name, mapType, mapNo, subNo);
-            MapIdTable* map = (MapIdTable*)db::GetMapIdTableFromId(mapType, mapNo, subNo);
+            MapIdTable* map = db::GetMapIdTableFromId(mapType, mapNo, subNo);
             if (map != 0) {
                 motionCsv.GetNextCell();
                 for (int i = 0; i < 32; i++) {
@@ -233,12 +233,12 @@ extern "C" void fn_802174F4() {
 
 namespace db {
 
-const MapIdTable* GetMapIdTableFromId(int mapType, int mapNo, int subNo) {
+MapIdTable* GetMapIdTableFromId(int mapType, int mapNo, int subNo) {
     if (mapType == 4) {
         mapType = 3;
     }
     for (unsigned int i = 0; i < sMapIdNum; i++) {
-        const MapIdTable* map = &sMapIds[i];
+        MapIdTable* map = &sMapIds[i];
         if (map->mMapType == mapType && map->mMapNo == mapNo && map->mSubNo == subNo) {
             return map;
         }

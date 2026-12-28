@@ -60,7 +60,7 @@ bool Em309GhoulSimple::Query() {
             return false;
         }
         unsigned int size = mUnk14B4.GetSize();
-        fn_80306078((const char*)mUnk14B4.GetBuffer(), size);
+        fn_80306078(mUnk14B4.GetBuffer(), size);
         if (mUnk15B8 > 0.0f && mUnk1574.size() != 0) {
             mUnk163C.LoadRequest(mUnk15BC.c_str());
         }

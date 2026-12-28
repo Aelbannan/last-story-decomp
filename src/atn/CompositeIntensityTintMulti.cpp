@@ -11,7 +11,7 @@ namespace atn {
 
 CompositedTextureHandle::CompositedTextureHandle() : mTexture(0) {}
 
-void CompositedTextureHandle::fn_800D87B0() {
+void CompositedTextureHandle::fn_800D87B0() const {
     if (mTexture != 0) {
         mTexture->AddReference();
     }

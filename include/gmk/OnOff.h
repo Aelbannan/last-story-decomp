@@ -36,7 +36,7 @@ public:
     virtual void Slot13(atn::Scene* scene);
     virtual int ScriptTrigger(ScriptParam* param);
     virtual bool Slot16(const atn::Vector3& position, const atn::Vector3& direction, int arg);
-    virtual void Slot17(atn::Task* chara);
+    virtual void Slot17(CharaTask* chara);
 
     static OnOff* SetTask(atn::Task* parent, int id, int no);  // 0x803F744C
     static OnOff* SetTask(atn::Task* parent, const gs::GimmickPoint* point);  // 0x803F74D0

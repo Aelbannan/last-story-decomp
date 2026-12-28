@@ -1199,9 +1199,9 @@ void Em202ForestSpider::fn_80279280() {
                             atn::EffectManager::GetInstance()->PlayEfp(thread->mUnkA4, 0,
                                                                        thread->mUnk28.GetTranslation(),
                                                                        atn::fn_80011034(thread->mUnk10), 1.0f);
-                            atn::EffectManager::GetInstance()->fn_800F7FA8((const atn::Task*)thread, 102);
+                            atn::EffectManager::GetInstance()->fn_800F7FA8(thread, 102);
                             atn::EffectManager::GetInstance()->PlayEfp(thread->mUnkC8, thread->mUnk88->GetModel(), 1);
-                            atn::EffectManager::GetInstance()->fn_800F7FA8((const atn::Task*)thread, 103);
+                            atn::EffectManager::GetInstance()->fn_800F7FA8(thread, 103);
                             atn::EffectManager::GetInstance()->PlayEfp(thread->mUnkD4, thread->mUnk88->GetModel(), 1);
                         } else {
                             thread->mUnk28.SetTranslation(end);

@@ -210,7 +210,7 @@ public:
     void fn_80094420(const SimpleVector<ModelNodeVariation>& variations);  // 0x80094420: replaces all
     void fn_80094778(const char* name);                        // 0x80094778: removes the one of the node
     void ClearNodeVariationAll();                              // only inlined in 0x80094420
-    ModelNodeVariation* GetNodeVariation(const char* name) const;  // 0x800948F0: null if there is none
+    const ModelNodeVariation* GetNodeVariation(const char* name) const;  // 0x800948F0: null if there is none
     // 0x80094958: colors of all materials with this name
     void fn_80094958(const char* name, const Color& a, const Color& b, const Color& c);
     Material* GetMaterialVariation(const char* name) const;    // 0x80094B6C

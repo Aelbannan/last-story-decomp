@@ -5142,7 +5142,7 @@ void CharaTask::fn_8014F960(int notify) {
             ChangeArms(0, 0, 0);
         }
         if (notify) {
-            EventHookList::GetInstance()->Call(9, this, (int*)0);
+            EventHookList::GetInstance()->Call(9, this, 0);
         }
     }
 }
@@ -9218,7 +9218,7 @@ const db::Skill* CharaTask::FindBufferedSkill(int id, unsigned int a) const {
 }
 
 // 0x80178668
-bool CharaTask::fn_80178668(const db::Skill* skill, const db::SkillBase* a, int b, const CharaTask* chara, int c) {
+bool CharaTask::fn_80178668(const db::Skill* skill, const db::SkillBase* a, int b, CharaTask* chara, int c) {
     for (BufferedSkill* buffered = mBufferedSkills.begin(); buffered != mBufferedSkills.end(); buffered++) {
         if (buffered->mSkill == skill &&
             (buffered->mChara == 0 || chara == 0 || buffered->mChara->fn_8016F3D0(chara, 1))) {
